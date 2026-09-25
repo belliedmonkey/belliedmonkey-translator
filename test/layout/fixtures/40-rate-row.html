@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Rating prompt row: after the last translation, once, only on the 3rd successful session</title>
+<title>Rating prompt row: after the last translation, once, once the install has 3+ successes across 2+ days</title>
 <style>
   body { font-family: sans-serif; margin: 0; padding: 24px; max-width: 720px; }
   p { margin: 0 0 14px; line-height: 1.7; }
@@ -20,7 +20,8 @@
 {
   "name": "rate-row",
   "unitCount": 4,
-  "storage": { "mtOkSessions": 2 },
+  "cfg": { "learnEnabled": true },
+  "storage": { "mtOkSessions": 2, "mtOkDays": ["2020-01-01"] },
   "rateRow": { "count": 1 }
 }
 </script>
