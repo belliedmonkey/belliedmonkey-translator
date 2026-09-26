@@ -1,5 +1,5 @@
-> **生成的文件，不要手改。** 由 `node scripts/gen-aso-mac.js` 从 `aso.md` + `aso-mac-section.json` 生成：
-> 只比 `aso.md` 多一节「快速翻译（Mac App）」，别的逐字相同。**macOS 两线用这一份，iOS 两线用 `aso.md`**（Gate J-1）。
+> **生成的文件，不要手改。** 由 `node scripts/gen-aso-platforms.js` 从 `aso.md` + `aso-mac-section.json` 生成：
+> 只比 `aso.md` 多一节「快速翻译（Mac App）」，别的逐字相同。**macOS 两线用这一份**（Gate J-1）；`aso.md` 是底稿，不直接上传。
 
 # App Store 商店文案（ASO）
 
