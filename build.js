@@ -147,7 +147,17 @@ function flipSyncFlag(text, what, direction) {
 // 读**源码树**那一份，不是产物 —— 判据要在改写之前就定下来，否则会读到自己刚写的值。
 function chinaBackend() {
   const cfg = require('./extension/learn/backend.config.js');
-  return (cfg && cfg.china) || { ready: false, url: '', anonKey: '' };
+  const cn = (cfg && cfg.china) || { ready: false, url: '', anonKey: '' };
+  // BEL-260: `previousUrl` is the **source** top-level url sentinel
+  // (`https://backend.invalid`), not the injected active url. Reading the source
+  // text directly is deliberate: backendInject.install() puts an injected config
+  // in the require cache, so cfg.url here is already the Tokyo host. Using that
+  // would put `*.supabase.co` into previousUrl and fail the China gate — and it
+  // would describe the previous backend as Tokyo instead of the documented
+  // "not CN" sentinel.
+  const src = fs.readFileSync(path.join(ROOT, 'extension', 'learn', 'backend.config.js'), 'utf8');
+  const previousUrl = (/^  url: '([^']*)',/m.exec(src) || [])[1] || '';
+  return Object.assign({}, cn, { previousUrl });
 }
 function chinaBackendReady() {
   const cn = chinaBackend();
@@ -185,7 +195,7 @@ function switchBackend(text, what, cn) {
   // BEL-260：空 previousUrl 是**禁止项**，不是「等同于当前后端」。priorBackend() 会把它
   // 退成 CN，于是老会话/无记录的主库被误判成本机 CN 主库，CN 账号拿到空库，旧卡看不见
   // （2026-09-22 的形状）。这里 fail closed，防止上游源码被改成空 url 后静默写出空哨兵。
-  const prev = (/^  url: '([^']*)',/m.exec(text) || [])[1] || '';
+  const prev = (cn && cn.previousUrl) || (/^  url: '([^']*)',/m.exec(text) || [])[1] || '';
   if (!prev) {
     console.error(`✗ backend switch: ${what} 的顶层 url 为空 —— 不能写入空的 previousUrl（BEL-260）`);
     process.exit(1);
