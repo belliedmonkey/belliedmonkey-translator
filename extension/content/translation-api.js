@@ -276,6 +276,7 @@ Rules:
         kind: ctx.kind, chars: ctx.chars, units: ctx.units, est_tokens: ctx.est_tokens,
         stream: 'none', think: 'unknown',
       };
+      if (ctx.op_id) p.op_id = ctx.op_id;
       if (ctx.surface) p.surface = ctx.surface;
       if (ctx.attempt) p.attempt = ctx.attempt;
       if (Number.isInteger(ctx.queue_ms)) p.queue_ms = ctx.queue_ms;
@@ -804,6 +805,7 @@ Rules:
     const ctx = {
       telemetry: !!(opts && opts.telemetry), kind, surface, chars, units: 1,
       est_tokens: Math.ceil(chars / 4), queue_ms: 0, attempt: 1,
+      ...(opts && opts.op_id ? { op_id: String(opts.op_id) } : {}),
     };
     const queuedAt = Date.now();
     const emitFail = (err) => {

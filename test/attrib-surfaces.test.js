@@ -195,8 +195,8 @@ describe('BEL-267 — real relay surfaces reach the wire', () => {
     // the extension host above is exercised end-to-end. This locks the App wrapper's
     // argument so the two hosts cannot drift.
     const src = fs.readFileSync(path.join(ROOT, 'src', 'app', 'docs-model.js'), 'utf8');
-    const m = /TranslationAPI\.translate\([\s\S]{0,500}?\{ surface: 'doc'[^}]*\}\)/.exec(src);
-    ok(m, "docs-model must pass { surface: 'doc' } to TranslationAPI.translate");
+    const m = /TranslationAPI\.translate\([\s\S]{0,500}?surface: 'doc'[\s\S]{0,200}?op_id: opId[\s\S]{0,80}?\)/.exec(src);
+    ok(m, "docs-model must pass surface=doc and explicit op_id to TranslationAPI.translate");
   });
 
   test('quick: the Mac quick panel sends surface=quick and host=app', async () => {
