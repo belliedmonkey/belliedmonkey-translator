@@ -140,7 +140,8 @@ create table if not exists public.bt_events (
   host         text        not null,               -- safari / chrome / firefox / app
   device       text        not null default '',
   ui           text        not null default '',
-  build        int,                                -- BEL-294：App 的 CFBundleVersion；扩展/老客户端为 NULL
+  build        int,                                -- BEL-294：App/Safari 的 CFBundleVersion；Chrome/Firefox/老客户端为 NULL
+  event_id     text,                               -- t1284：一次事件一个；重试/重放不变；老客户端 NULL
   name         text        not null,               -- 事件名，白名单见 build/telemetry.config.js
   props        jsonb       not null default '{}'::jsonb,
   received_at  timestamptz not null default now()
@@ -148,6 +149,12 @@ create table if not exists public.bt_events (
 
 -- 已有库的幂等迁移：create table if not exists 不会补列。
 alter table public.bt_events add column if not exists build int;
+-- t1284: stable event identity; NULL is allowed for rows from older clients.
+alter table public.bt_events add column if not exists event_id text;
+-- Multiple NULL event_id rows remain distinct (PostgreSQL unique semantics).
+-- For new rows PostgREST uses this index as on_conflict=(install_id,event_id).
+create unique index if not exists bt_events_install_event_uidx
+  on public.bt_events (install_id, event_id);
 
 create index if not exists bt_events_install_idx  on public.bt_events (install_id);
 create index if not exists bt_events_received_idx on public.bt_events (received_at);

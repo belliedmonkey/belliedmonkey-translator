@@ -24,7 +24,8 @@
       ""
     ],
     "ui": "lang",
-    "build": "int"
+    "build": "int",
+    "event_id": "id"
   },
   "events": {
     "installed": {},

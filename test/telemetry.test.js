@@ -190,7 +190,8 @@ describe('MTTelemetry — 白名单在客户端就守住', () => {
     const e = q(store, T)[0];
     eq(e.ts, '2026-09-05T12:34:00Z');
     const env = T._envelope('11111111-2222-4333-8444-555555555555', e);
-    eq(Object.keys(env).sort().join(','), 'device,flavor,host,install_id,name,props,ts,ui,v');
+    eq(Object.keys(env).sort().join(','), 'device,event_id,flavor,host,install_id,name,props,ts,ui,v');
+    ok(/^[0-9a-f]{16}$/.test(env.event_id), 'event_id 16hex');
     eq(env.host, 'safari'); eq(env.device, 'iPhone'); eq(env.ui, 'zh'); eq(env.v, '9.9.9'); eq(env.flavor, 'global');
   });
 });

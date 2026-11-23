@@ -222,12 +222,19 @@ post-1.19.4 窗里海外 App 是 `installed` → `asr_entry` → `translate_ok`�
 **BEL-295 `build`。** 公共信封加 `build: int`（可缺）。`v` 是营销版本，回答不了「同版本
 的哪一次构建」；App 从原生 caps 的 `CFBundleVersion` 取（iOS / macOS 同一份
 `MTAudioBridge`，documentStart 注入 `MT_APP_CAPS`，`NativeAudio.caps()` 合并它），
-拿不到就**整键省略**，不写 0；扩展没有独立包构建号，同样省略。服务端把 `build` 列入
-「可缺省例外」（与 `device` / `ui` 同组），1.23.3 老客户端不带它不会整条拒。
+拿不到就**整键省略**，不写 0。Safari 包装层从工程的
+`CURRENT_PROJECT_VERSION`（即 appex 的 `CFBundleVersion`）在构建时写入
+`window.MT_BUILD`，WebExtension 读它，**不用营销版冒充**；Chrome/Firefox 没有原生
+包构建号，仍省略。服务端把 `build` 列入「可缺省例外」（与 `device` / `ui` 同组），
+1.23.3 老客户端不带它不会整条拒。
 
 **BEL-296 `op_id`。** 只加在 `translate_start / translate_ok / translate_fail` 与
 `engine_test`：16-hex，`id` 型，一次用户操作一个。客户端在 `translate_start` 生成，
 同一次操作的 terminal 沿用；`engine_test` 每次测试生成一个。老行没有这个键 ⇒ NULL。
+**t1284 `event_id`。** 可选公共键，16-hex，一次**事件**一个；入队时生成，队列重试/
+批次重放不变。它**不是 `op_id`**：一个页面操作可以合法地产生多段 `translate_req`，
+同 `op_id` 的多个不同 `event_id` 必须保留。服务端按 `(install_id,event_id)` 唯一
+索引去重；老客户端没有 `event_id` ⇒ NULL，历史行原样保留，不按 `op_id` 删/合并。
 **不给 `grant_debited / grant_debit_fail` 加**：那两条是服务端记账事件；下载继续用
 `download_id`，`launch_id` 不替代 `op_id`。
 
