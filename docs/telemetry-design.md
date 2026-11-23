@@ -150,7 +150,7 @@ from `MTFeedback.device()`) · `ui` (UI language, coarse: `zh`, `en`, …) ·
 | `mic_permission` | `permission_state: prompted \| granted \| denied \| restricted \| not_determined` · `kind: mic \| system` · 可选 `engine` · `locale_pair` · `surface: listen \| live_caption` | App 读到麦克风（或 Mac 系统录音）权限的结果。系统框弹出记 `prompted`，框关掉记最终态；回到前台（含从系统设置返回）再读一次。同一种 `kind`+状态不重复记。**不是**自由文本 | `src/app/listen-model.js`：原生 `mic-perm`（启动 / 回前台 / 请求回调）与 `mic-state` 的 granted·denied·waiting-permission。扩展不发（§3.16） |
 | `asr_start` | 可选 `engine` · `locale_pair` · `surface: listen \| live_caption` | App 里用户**真的开始一场听译或实时字幕**（开麦那一下），每场一次。打开页面只算 `asr_entry` | `src/app/listen-model.js` `micStart()`；若在开麦前就停机，由 `asr_fail` 补记这一条，使「开了又失败」成对 |
 | `asr_fail` | `fail_reason`（短枚举，见 §3.16）· 可选 `engine` · `locale_pair` | 这一场听译/字幕**停机**，每场第一条。用户暂停、点结束、断线重连中途都不算。`fail_reason` 禁止塞系统长文 | `src/app/listen-model.js` `halt()`（`socket-retry` 除外）与开麦前的名额已满 |
-| `translate_start` | 可选 `engine` · `locale_pair` · `kind: page \| subtitle \| doc \| quick` · `surface: listen \| live_caption \| quick \| doc \| web_caption`（仅 App，可缺） · `op_id`（16-hex，在这一刻生成；同一次操作的 ok/fail 沿用） | 页面翻译每会话一条 `kind:'page'`（BEL-290）；App 这场已经有识别文字、**并且翻译请求即将发出**，每场一次。没配引擎、请求没发出去，不记 —— 那一格就是「听过但翻译没跑」 | `extension/content/content-webpage.js` `enable()` · `src/app/listen-model.js`：`translate()` / `passRow()` / `segCall()` 真正调用翻译之前 |
+| `translate_start` | 可选 `engine` · `locale_pair` · `kind: page \| subtitle \| doc \| quick` · `surface: listen \| live_caption \| quick \| doc \| web_caption`（仅 App，可缺） · `op_id`（16-hex，在这一刻生成；同一次操作的 ok/fail 沿用） | 页面翻译每会话一条 `kind:'page'`（BEL-290）；App 听译这场已经有识别文字、**并且翻译请求即将发出**，每场一次。App 文档翻译不发 start，改由 t1288 在首个真实 doc 请求时生成显式 `op_id`，req/ok/fail 共享；没请求就不生成。 | `extension/content/content-webpage.js` `enable()` · `src/app/listen-model.js`：`translate()` / `passRow()` / `segCall()` 真正调用翻译之前 · `src/shared/doc-view.js` `ensureDocOp()`（t1288 显式 op，不是 start） |
 | `translate_req` | `provider` `model` `kind` `surface` `op_id` `result: ok\|fail` `chars` `units` `est_tokens` `in_tok` `out_tok` `tok_src: provider\|estimate\|none` `total_ms` `queue_ms` `net_ms` `recv_ms` `ttft_ms`（可缺） `think: unknown\|none\|reported` `think_tok`（可缺） `stream: none\|sse` `attempt` `fallback: none\|route\|retry` `code` `status` `route` `timeout_ms` | **每次真正发出的整句翻译请求一条**（t1217u，§3.18）。只发计数/枚举/毫秒；非流式下 `ttft_ms` 整键省略，`think` 当前一律 `unknown`；provider 返回 usage 时 `tok_src=provider`，否则估算并标 `estimate` | `extension/content/translation-api.js` `emitTranslateReq`（`callChatAPI` 成功 / `translate()` 最终失败 / `translateGoogle`）；`opts.telemetry` 由 page / subtitle / doc / quick 四条用户路径显式打开 |
 | `telemetry_off` | — | the user turns the switch off | settings switch `change` |
 | `offline_video_asr_task` | `result: ok \| fail \| cancelled` · `code`（失败或取消时，见 §3.15；成功不带 `code`） | Mac App 一条完整视频离线字幕任务结束。**不是**听译漏斗，扩展不发 | `app/offline-video-asr.js`（只发 `result` 与 `code`） |
@@ -228,9 +228,10 @@ post-1.19.4 窗里海外 App 是 `installed` → `asr_entry` → `translate_ok`�
 包构建号，仍省略。服务端把 `build` 列入「可缺省例外」（与 `device` / `ui` 同组），
 1.23.3 老客户端不带它不会整条拒。
 
-**BEL-296 `op_id`。** 只加在 `translate_start / translate_ok / translate_fail` 与
-`engine_test`：16-hex，`id` 型，一次用户操作一个。客户端在 `translate_start` 生成，
-同一次操作的 terminal 沿用；`engine_test` 每次测试生成一个。老行没有这个键 ⇒ NULL。
+**BEL-296 `op_id`。** 只加在 `translate_start / translate_ok / translate_fail`、`translate_req` 与
+`engine_test`：16-hex，`id` 型，一次用户操作一个。页面/listen 由 `translate_start` 生成；
+App 文档由首请求时的显式 op 生成并贯穿 req/ok/fail（t1288）；`engine_test` 每次测试生成一个。
+老行没有这个键 ⇒ NULL。
 **t1284 `event_id`。** 可选公共键，16-hex，一次**事件**一个；入队时生成，队列重试/
 批次重放不变。它**不是 `op_id`**：一个页面操作可以合法地产生多段 `translate_req`，
 同 `op_id` 的多个不同 `event_id` 必须保留。服务端按 `(install_id,event_id)` 唯一
