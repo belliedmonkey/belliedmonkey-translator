@@ -515,6 +515,11 @@ var MTTelemetry = (() => {
   // 这是 buildNo 的唯一实现：Sentry 的 dist 也调 MTTelemetry.buildNo()。
   function buildNo() {
     try {
+      // t1284: Safari WebExtension cannot read its Info.plist at runtime. The
+      // packaging step writes the real CFBundleVersion here. Never fall back to
+      // the marketing version.
+      const direct = window.MT_BUILD;
+      if (Number.isInteger(direct) && direct > 0 && direct < 1e10) return direct;
       const pick = (c) => {
         if (!c || typeof c !== 'object') return undefined;
         const n = c.build;
@@ -541,6 +546,16 @@ var MTTelemetry = (() => {
   // 记「当前这次操作」，不进存储 —— 它是会话标识，不是安装/启动标识。
   const opIds = Object.create(null);
   function newOpId() {
+    try {
+      const b = new Uint8Array(8);
+      crypto.getRandomValues(b);
+      return [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+    } catch (_) { return ''; }
+  }
+  // t1284: stable identity of one emitted event. Unlike op_id (one user
+  // operation, many legitimate segments), this id is created once when the
+  // event enters the queue and survives retries / batch replays.
+  function newEventId() {
     try {
       const b = new Uint8Array(8);
       crypto.getRandomValues(b);
@@ -593,6 +608,7 @@ var MTTelemetry = (() => {
       install_id: id, ts: e.ts, v: version(), flavor: buildFlavor(), host: host(),
       device: device(), ui: ui(), name: e.name, props: e.props,
     };
+    if (e.event_id) out.event_id = e.event_id;
     const b = buildNo(); if (b !== undefined) out.build = b;
     return out;
   }
@@ -636,6 +652,7 @@ var MTTelemetry = (() => {
       if (!(await enabled())) return false;
       const e = shape(name, withOpId(name, props), now);
       if (!e) return false;
+      e.event_id = newEventId();
       // grant_exhausted（telemetry-design §3.4）：09-08 进注册表，到 09-19 全仓库**零发送点**，
       // 线上 0 行 —— 而它是「这笔钱该不该继续花」的唯一依据。挂在这里而不是某个调用方：
       // credit_exhausted 会从网页、字幕、文档、App 听译四条路上来，挂在任何一条上都会漏另外

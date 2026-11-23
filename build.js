@@ -72,6 +72,9 @@ const backendInjection = backendInject.install(ROOT);
 // BEL-280: TEST-BUILD-ONLY relay 400 probe. Exact enum or the build fails (see
 // build/test400.js); unset ⇒ every emitted bundle gets the sentinels replaced by ''.
 const test400 = require('./build/test400.js');
+// t1284: only build-safari passes this (from CURRENT_PROJECT_VERSION); other
+// hosts leave it unset and keep emitting no build key.
+const BUILD_NUMBER = require('./build/build-number.js').buildNumberFromEnv(process.env);
 const TEST400_REASON = test400.reasonFromEnv(process.env);
 // 免费额度三档的模型名：与三张注册表、中继 /spec 同源（BEL-236 单源）。
 const GRANT_MODELS = require('./build/grant-models.config.js');
@@ -482,6 +485,7 @@ function generateProviders(dir, flavor) {
   let body = `window.MT_GRANT = ${JSON.stringify(grantCfg)};\n`
     + `window.MT_FLAVOR = ${JSON.stringify(flavor)};\n`
     + `window.MT_VERSION = ${JSON.stringify(require('./package.json').version)};\n`
+    + (BUILD_NUMBER !== undefined ? `window.MT_BUILD = ${BUILD_NUMBER};\n` : '')
     + `window.MT_TELEMETRY = ${JSON.stringify(telemetry)};\n`
     + `window.MT_SYNC_ENABLED = ${JSON.stringify(syncOn)};\n`
     + `window.MT_DEFAULT_TARGET_LANG = ${JSON.stringify(dtl[1])};\n`

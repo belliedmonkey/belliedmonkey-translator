@@ -116,6 +116,26 @@ if ! xcrun --find safari-web-extension-converter &>/dev/null; then
   exit 1
 fi
 
+# t1284: the Safari wrapper is a WebExtension and cannot read its own
+# Info.plist at runtime. Pass the same real build number (CFBundleVersion /
+# CURRENT_PROJECT_VERSION) into the generated providers.gen.js. Never use the
+# marketing VERSION. For an existing project, read the current build number
+# before build.js overwrites the generated extension; for a first generation,
+# a caller-supplied BUILD_NUMBER is the only source.
+PBX_FOR_BUILD=$(find "$SAFARI_PROJECT" -name project.pbxproj 2>/dev/null | head -1)
+if [ -z "${BUILD_NUMBER:-}" ] && [ -n "$PBX_FOR_BUILD" ]; then
+  BUILD_NUMBER=$(grep -ohE "CURRENT_PROJECT_VERSION = [^;]*" "$PBX_FOR_BUILD" | head -1 | sed 's/.*= //')
+fi
+if [ -z "${BUILD_NUMBER:-}" ]; then
+  # A clean first conversion has no project yet; the converter's default
+  # CURRENT_PROJECT_VERSION is 1. Keep the generated extension value equal to
+  # that real build number instead of leaving it absent forever.
+  BUILD_NUMBER=1
+fi
+if [ -n "${BUILD_NUMBER:-}" ]; then
+  export MT_BUILD_NUMBER="$BUILD_NUMBER"
+fi
+
 # ── Step 1: 构建 web extension ──────────────────────────────────────────
 echo ""
 echo "▶ Step 1/3  构建扩展文件…"

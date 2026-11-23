@@ -30,6 +30,10 @@ const COMMON = {
   // 可缺：扩展没有独立的包构建号 ⇒ **整键省略**；App 从原生 caps().build
   // （CFBundleVersion）取，拿不到也不写 0 占位。服务端对它按「可缺省」处理。
   build: 'int',
+  // t1284: stable identity of one emitted event, created once in the client
+  // queue and preserved across retries/replays. Optional for old clients.
+  // NOT op_id: one page operation legitimately owns many segment requests.
+  event_id: 'id',
 };
 
 // BEL-223（2026-11-08）：归因用的**五个功能面**。这不是「入口」（那是 asr_entry.surface
