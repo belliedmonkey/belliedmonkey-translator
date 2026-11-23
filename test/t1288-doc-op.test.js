@@ -34,9 +34,9 @@ function loadTel() {
 describe('t1288 — document operation lifecycle', () => {
   test('doc-view passes an explicit op through translate and terminal events', () => {
     const src = read('src/shared/doc-view.js');
-    ok(/deps\.translate\(text,\s*s,\s*ensureDocOp\(\)\)/.test(src), 'doc request does not receive explicit op');
-    ok(/op_id:\s*state\.docOp/.test(src), 'doc ok does not carry explicit op');
-    ok(/fail\.op_id\s*=\s*state\.docOp/.test(src), 'doc fail does not carry explicit op');
+    ok(/deps\.translate\(text,\s*s,\s*ensureDocOp\(opState\)\)/.test(src), 'doc request does not receive explicit op');
+    ok(/op_id:\s*opState\.op/.test(src), 'doc ok does not carry explicit op');
+    ok(/fail\.op_id\s*=\s*opState\.op/.test(src), 'doc fail does not carry explicit op');
     ok(!/track\(\s*'translate_start'/.test(src), 'doc path must not emit a page start');
   });
 

@@ -156,6 +156,7 @@ const DocView = (() => {
       track('doc_open', { kind: rec.kind, pages: reader.pages });
       state.okSent = false;
       state.docOp = null;
+      state.docOpState = newDocOpState();
       state.counters = { page: Object.assign({}, (rec.captured && rec.captured.byPage) || {}), total: (rec.captured && rec.captured.total) || 0 };
       renderShell();
       await gotoPage(Math.min(Math.max(1, page || 1), reader.pages));
@@ -287,6 +288,11 @@ const DocView = (() => {
     // lazily on the first translate call (not for empty/cached pages), then
     // passed into every request and terminal event. This is not a start event;
     // it is the operation identity that telemetry_req/ok/fail share.
+    //
+    // The operation object is captured by each engine (see startEngine). A late
+    // callback from an old document must never consume the new document's op or
+    // okSent state.
+    function newDocOpState() { return { op: null, okSent: false }; }
     function newDocOpId() {
       try {
         const b = new Uint8Array(8);
@@ -298,27 +304,28 @@ const DocView = (() => {
         return s;
       }
     }
-    function ensureDocOp() {
-      if (!state.docOp) state.docOp = newDocOpId();
-      return state.docOp;
+    function ensureDocOp(opState) {
+      if (!opState.op) opState.op = newDocOpId();
+      return opState.op;
     }
     function startEngine(units, s) {
       stopEngine();
       state.units = units;
       inferDocLang(units, s);
       const cur = state.cur;
+      const opState = state.docOpState || newDocOpState();
       // translate_fail（telemetry-design §3.4 裁定 B）：这条路此前只有成功数没有失败数，成功率
       // 算不出来。**每页至多一条** —— 这个 engine 本来就是按页建的，一页里十段全 401 是一件事。
       // 没有文件名、页文本、地址：只有引擎 id、错误码、状态码、通路。
       let failSent = false;
       const engine = TranslationCore.createEngine({
-        translate: (text) => deps.translate(text, s, ensureDocOp()),
+        translate: (text) => deps.translate(text, s, ensureDocOp(opState)),
         targetLang: () => (settingsCache && settingsCache.targetLang) || s.targetLang || TranslationCore.DEFAULT_TARGET_LANG,
         selectActive: (us) => us.filter((u) => u.page === cur),
         window: { AHEAD_MS: 0, GRACE_MS: 0, MAX_PER_TICK: 4, MAX_RETRIES: 3, RETRY_GAP_MS: 800 },
         // §3.11 A：以前这里写死 ms: 0 —— 一个假的读数混在同一列里。文档这条路没有
         // 「从开启到第一段译文」可言（翻的是当前这一页），所以干脆不发这个字段。
-        onOk: () => { if (!state.okSent) { state.okSent = true; track('translate_ok', Object.assign({ provider: String(s.provider || ''), kind: 'doc', surface: 'doc' }, state.docOp ? { op_id: state.docOp } : {})); } },
+        onOk: () => { if (!opState.okSent) { opState.okSent = true; track('translate_ok', Object.assign({ provider: String(s.provider || ''), kind: 'doc', surface: 'doc' }, opState.op ? { op_id: opState.op } : {})); } },
         onFail: (e) => {
           if (failSent) return;
           failSent = true;
@@ -330,7 +337,7 @@ const DocView = (() => {
             route: (e && e.route === 'proxy') ? 'proxy' : ((e && e.route === 'direct') ? 'direct' : ''),
           };
           if (Number.isInteger(e && e.ms)) fail.ms = e.ms;
-          if (state.docOp) fail.op_id = state.docOp;
+          if (opState.op) fail.op_id = opState.op;
           track('translate_fail', fail);
         },
       });
