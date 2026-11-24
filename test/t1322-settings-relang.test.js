@@ -23,3 +23,10 @@ test('DEF-001: paintNow derives the summary/current-value strings from t()', () 
     assert.ok(paint.includes(needle), `paintNow missing ${needle}`);
   }
 });
+
+test('DEF-001: repaint also follows PageText locale when no SettingsStore bus fires', () => {
+  const src2 = fs.readFileSync(path.join(ROOT, 'src/app/settings-view.jsx'), 'utf8');
+  assert.match(src2, /const visibleUiLang = PageText\.getUiLang\(\)/);
+  assert.match(src2, /\[visibleUiLang\]/);
+  assert.match(src2, /visibleUiLang === uiLangNow\.current/);
+});
