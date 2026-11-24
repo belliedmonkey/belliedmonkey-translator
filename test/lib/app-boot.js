@@ -183,7 +183,7 @@ function bootApp(opts = {}) {
     },
     AppDriving: { wire() {}, paintStatic() {}, refreshEntry() {}, start() {}, stop() {} },
     AppListen: { wire() {}, open() {}, accountChanged() {}, refreshEntry() {} },
-    AppDocs: { wire() {} },
+    AppDocs: { wire() {}, paintStatic() {} },
     LearnDialog: { confirm: async () => true },
     LearnGrant,
     LearnStore: {
