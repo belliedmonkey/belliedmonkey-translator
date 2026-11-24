@@ -1326,9 +1326,13 @@ export default function SettingsView() {
     $('ui-lang').addEventListener('change', async () => {
       const v = $('ui-lang').value || 'auto';
       await settingsModel.set({ uiLang: v });
-      uiLangNow.current = v;
       try { PageText.setUiLang(v); } catch (_) {}
       populateStatic();
+      // The two locale effects use uiLangNow as their guard. Setting it here
+      // before paintNow() would make both guards think the sheet was already
+      // painted and skip the only call that refreshes the summary state and
+      // the grant card. Let paintNow() own that marker after the actual paint.
+      await paintNow();
       try { document.documentElement.lang = PageText.effectiveLocale().replace('_', '-'); } catch (_) {}
       try { AppDriving.refreshEntry(); } catch (_) {}
     });
