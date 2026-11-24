@@ -1896,7 +1896,15 @@ export default function SettingsView() {
       const stored = cur.uiLang || 'auto';
       if (stored !== uiLangNow.current) {
         uiLangNow.current = stored;
+        // populateStatic() only refills the <select> labels. The main-screen
+        // summary values (界面语言 / 译成), the quota-card title and every
+        // renderGrant-derived string are React state / command-side outputs;
+        // without a full paint they keep the previous locale. Re-run paintNow
+        // after the selects have been refilled so every derived string is t()
+        // again. This is the same path as a normal settings paint, not a
+        // hard-coded replacement of the three visible strings.
         populateStatic();
+        paintNow().catch(() => {});
       }
     });
     return () => { alive = false; };
