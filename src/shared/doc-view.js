@@ -115,6 +115,7 @@ const DocView = (() => {
       const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
       const kind = DocCore.sniffKind(file.name, head);
       if (kind === 'unsupported') { showList(t('doc_unsupported_kind', '不支持这种格式（支持 PDF、.docx、纯文本、图片）。.doc 请在 Word 里另存为 .docx。'), true); return; }
+      if (!file.size) { showList(t('doc_page_empty', '这一页没有可擷取的文字。'), true); return; }
       if (file.size > DocCore.CAPS.MAX_FILE_BYTES) { showList(t('doc_too_large', '文件太大（上限 30 MB）。'), true); return; }
       // 免费额度在用 ⇒ 图片在选文件那一刻就拦：不读取、不入库、不发请求（用户裁定 2026-09-11）。
       if (kind === 'image' && deps.grantActive(s)) { track('doc_open', { kind: 'image', pages: 0 }); showList(t('doc_grant_no_image', '免费额度不能识别图片 —— 用自己的 API key。'), true); return; }
@@ -402,8 +403,11 @@ const DocView = (() => {
         try { await deps.write(draft, DocCore.sourceFor(state.doc)); wrote++; } catch (_) { continue; }
         state.counters.page[state.cur] = (state.counters.page[state.cur] || 0) + 1; state.counters.total++;
       }
-      u._written = true;
-      if (wrote) { state.doc.captured = { total: state.counters.total, byPage: state.counters.page }; try { await deps.store.touch(state.doc.id, { captured: state.doc.captured }); } catch (_) {} }
+      if (wrote) {
+        u._written = true;
+        state.doc.captured = { total: state.counters.total, byPage: state.counters.page };
+        try { await deps.store.touch(state.doc.id, { captured: state.doc.captured }); } catch (_) {}
+      }
     }
 
     showList();
