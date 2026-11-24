@@ -21,6 +21,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import PageText from '../lib/i18n.js';
+import settingsLocaleText from './settings-locale.js';
 import Registry from '../lib/registry.js';
 import { withUtm } from '../shared/utm.js';
 import SettingsStore from '../store/settings-store.js';
@@ -1203,11 +1204,17 @@ export default function SettingsView() {
     // 主屏行的值直接取下拉当前显示的文字（界面语言 / 译成都是 t() 或 endonym 出来的，
     // 不在这里再写一份中文表）。
     try {
-      setUiLangText(($('ui-lang').selectedOptions[0] || {}).textContent || '');
+      const uiChoice = (($('ui-lang').selectedOptions[0] || {}).textContent || '');
+      const targetChoice = (($('target-lang').selectedOptions[0] || {}).textContent || '');
+      const localeText = settingsLocaleText(t, {
+        uiLangText: uiChoice,
+        targetLang: cur.targetLang,
+        targetLangText: targetChoice,
+      });
+      setUiLangText(localeText.uiLangText);
       // 「跟随界面语言（简体中文）」太长，行值只留短句；具体跟到哪门语言由子页说明。
-      setTargetLangText(cur.targetLang
-        ? (($('target-lang').selectedOptions[0] || {}).textContent || '')
-        : t('settings_value_follow', '跟随界面语言'));
+      setTargetLangText(localeText.targetLangText);
+      setFollowLabel(localeText.followLabel);
     } catch (_) {}
     setSignedIn(!!session);
     $('daily').value = cur.learnDailyNew != null ? cur.learnDailyNew : 15;
