@@ -1191,8 +1191,13 @@ export default function SettingsView() {
     const hooks = settingsModel.hooks();
     const say = hooks.say || (() => {});
     const cur = await settingsModel.get(settingsModel.KEYS);
-    $('ui-lang').value = cur.uiLang || 'auto';
-    uiLangNow.current = cur.uiLang || 'auto';
+    // PageText is the in-memory language that the visible UI was just repainted
+    // with. Storage can still be one event behind while the SettingsView React
+    // tree has already switched; using PageText here avoids reverting the select
+    // and the derived row labels to the previous locale.
+    const visibleUiLang = PageText.getUiLang() || 'auto';
+    $('ui-lang').value = visibleUiLang;
+    uiLangNow.current = visibleUiLang;
     $('target-lang').value = cur.targetLang || '';
     updateFollowLabel();
     // 主屏行的值直接取下拉当前显示的文字（界面语言 / 译成都是 t() 或 endonym 出来的，
@@ -1909,6 +1914,20 @@ export default function SettingsView() {
     });
     return () => { alive = false; };
   }, [detail, busGen]);
+
+  // uiLang can change without a SettingsStore bus event (the shell's storage
+  // listener calls PageText.setUiLang and React re-renders the static labels).
+  // Observe the actual PageText locale too: otherwise the JSX goes English /
+  // Chinese while the state-derived Settings rows and quota-card title keep the
+  // old language. paintNow() reads PageText for the visible select value, so
+  // this path is safe even if the storage event has not settled yet.
+  const visibleUiLang = PageText.getUiLang();
+  useLayoutEffect(() => {
+    if (visibleUiLang === uiLangNow.current) return;
+    uiLangNow.current = visibleUiLang;
+    populateStatic();
+    paintNow().catch(() => {});
+  }, [visibleUiLang]);
 
   // ─── BEL-231：主屏五组 + 子页导航 ─────────────────────────────────────────
   // 一行一入口；行只负责 setPage。所有子页始终挂载（按字面量读控件、零 null 保护），
