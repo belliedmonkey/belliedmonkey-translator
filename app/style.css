@@ -1398,7 +1398,9 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
    --bg / --card-bg / --text / --text-secondary / --border / --accent / --link /
    --accent-track / --sage；圆角 16。行高 44；卡片外边距 16、内边距 16；
    分隔线左缩进 16（屏幕 x=32）；字号 17 / 13 / 30。 */
-#settings-title { margin: 4px 16px 0; font-size: 30px; line-height: 1.15; font-weight: 700; color: var(--text); }
+/* 34 是 r2 的主屏大标题（子页 #settings-subpage-title 仍是 30）。
+   选择器必须压过下面的 `#app-settings h2`（1,0,1），否则会落回 1.25rem=20px。 */
+#app-settings #settings-title { margin: 4px 16px 0; font-size: 34px; line-height: 1.15; font-weight: 700; color: var(--text); }
 #settings-subpage-head { display: flex; flex-direction: column; gap: 4px; padding: 0 16px; }
 #settings-subpage-back {
   align-self: flex-start; background: none; border: 0; color: var(--link);
@@ -1409,9 +1411,12 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 #settings-home { display: flex; flex-direction: column; gap: 24px; }
 
 .settings-quota-card {
-  margin: 0 16px; background: var(--card-bg); border-radius: 16px; padding: 16px;
-  display: flex; flex-direction: column; gap: 12px; color: var(--text);
+  margin: 0 16px; background: var(--card-bg); border-radius: 16px; padding: 16px 16px 15px;
+  display: flex; flex-direction: column; gap: 4px; color: var(--text);
 }
+/* r2 的额度卡是 358×136：标题 / 金额 / 进度 / 已用·重新领取四行；
+   卡头到金额 4，金额→进度 9、进度→已用 4（视觉位置按 390pt 稿校过）。 */
+#app-settings #grant-card { display: flex; flex-direction: column; gap: 9px; }
 /* BEL-233 r3：额度卡也会落在「引擎与密钥」子页（与一键卡同一位置）。子页 pane
    已经有 16 的左右内边距，不能再叠额度卡自己的 16；主屏那颗不受影响。 */
 #app-settings .settings-pane .settings-quota-card { margin: 0; }
@@ -1423,13 +1428,19 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 }
 #app-settings .settings-quota-head .mode-tabs .mode-tab-hint { font-size: 11px; }
 .settings-quota-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+/* r2 主屏卡右上角是「明细 ›」，不是一个 segmented。点它进引擎页（额度卡的
+   动作用户在那里仍能操作）。 */
+#app-settings .settings-quota-head .settings-quota-detail {
+  min-height: 0; padding: 0; font-size: 13px; font-weight: 600; line-height: 1.45;
+}
 .settings-quota-body, .settings-quota-note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
 .settings-quota-amount { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .settings-quota-left { font-size: 30px; font-weight: 700; line-height: 1.1; }
 .settings-quota-total { font-size: 17px; color: var(--text-secondary); }
 .settings-quota-bar { height: 4px; border-radius: 2px; background: var(--accent-track); overflow: hidden; }
 .settings-quota-fill { height: 100%; background: var(--accent); }
-.settings-quota-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text-secondary); }
+.settings-quota-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+#app-settings .settings-quota-foot .settings-quota-link { min-height: 0; line-height: 1.45; }
 .settings-quota-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 #app-settings .settings-quota-link {
   background: none; border: 0; border-radius: 0; color: var(--link);
@@ -1440,6 +1451,12 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 
 .settings-group { display: flex; flex-direction: column; }
 .settings-group-title { margin: 0 16px 8px 32px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+/* r2 子页：分组标题在卡外。子页 pane 已有 16 的左右内边距，标题再缩进 16
+   ⇒ 屏幕 x=32，与主屏分组标题同一条线。 */
+.settings-card-group { display: flex; flex-direction: column; }
+#app-settings .settings-card-group > .settings-group-title {
+  margin: 0 0 8px 16px; font-size: 13px; font-weight: 600; color: var(--text-secondary);
+}
 .settings-group-card { margin: 0 16px; background: var(--card-bg); border-radius: 16px; overflow: hidden; }
 .settings-row {
   display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px;
@@ -1509,6 +1526,17 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
   -webkit-appearance: none; margin: 0;
 }
 .settings-switch-row { justify-content: space-between; }
+/* 复习提醒：真实时间取存储里的 learnReviewRemind（默认 21:00），用原生 time
+   输入就地改；视觉上只留右侧 17 号值，不画成一颗表单药丸。 */
+#app-settings .settings-remind-row > input[type=time] {
+  flex: none; width: auto; max-width: none; min-width: 0;
+  background: transparent; border: 0; border-radius: 0; padding: 0;
+  font: inherit; font-size: 17px; line-height: 1.45; color: var(--text-secondary);
+  text-align: right; -webkit-appearance: none; appearance: none;
+}
+#app-settings .settings-remind-row > input[type=time]::-webkit-calendar-picker-indicator {
+  display: none;
+}
 #app-settings .settings-switch {
   -webkit-appearance: none; appearance: none; flex: none;
   width: 51px; height: 31px; min-width: 51px; margin: 0; padding: 0;
@@ -1528,7 +1556,7 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
    --range-pct 由 paintNow / input 事件写（行内 style，不另造一份值）。 */
 #app-settings #tts-rate {
   -webkit-appearance: none; appearance: none;
-  height: 4px; border-radius: 2px; border: 0;
+  height: 4px; padding: 0; border-radius: 2px; border: 0;
   background: var(--accent-track);
 }
 #app-settings #tts-rate::-webkit-slider-thumb {
@@ -1559,15 +1587,37 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
    宽窗（≥720）有自己的覆盖，这条查询不碰它。 */
 @media (max-width: 719.98px) {
   #app-settings { margin: 0 -20px; }
-  /* 「← 返回」是 button.link，自带 6 的内边距；补 10 让文字仍从 16 起。 */
-  #app-settings #settings-back { margin-left: 10px; }
+  /* r2：主屏右上「完成」17 bold，不再是左上「← 返回」。仍是 #settings-back
+     那一个 closeSettings 出口，只是位置与字重按稿收。 */
+  #app-settings #settings-back {
+    align-self: flex-end;
+    margin: -4px 16px 0 10px;
+    padding: 0;
+    min-height: 44px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--link);
+    text-decoration: none;
+  }
+  /* r2：子页左上「返回」无箭头、17 号，整体比旧版上移约 6；标题与它之间留 7。 */
+  #app-settings #settings-subpage-head { margin-top: -6px; gap: 7px; }
   /* `#app-settings h2`(1,0,1) 也压过 `#settings-title`(1,0,0) 的 16 边距；补回来，
      免得吃掉 body 的 20 之后大标题贴到屏幕边。字号不动。 */
-  #app-settings #settings-title { margin: 4px 16px 0; }
+  #app-settings #settings-title { margin: -7px 16px 0; }
+  /* 大标题与额度卡之间按稿收 9（#app-settings 的 14 栏间距 − 9）。 */
+  #app-settings #settings-home { margin-top: -9px; }
   /* `#app-settings h3`(1,0,1) 一直压过 `.settings-group-title`(0,1,0)：分组的 32 左边距
      和 13 字号都没生效（实测 0 / 15.2px，左缘只剩 body 的 20；质量读到的 20.7 是字形墨迹）。窄窗用 (1,1,0)
      把 r2 的这两个值要回来；宽窗按本轮要求保持原样。 */
   #app-settings .settings-group-title { margin: 0 16px 8px 32px; font-size: 13px; }
+  /* r2 子页的纵向节奏：标题在卡外时，朗读组紧贴顶栏，复习组再落回稿上的
+     y=368 / 卡 y=388。只动 <720 的这一页，别把主屏的 24 组间距带出去。 */
+  #app-settings #sec-langpacks > .settings-card-group:nth-of-type(2) { margin-top: -9px; }
+  #app-settings #sec-langpacks > .settings-card-group:nth-of-type(3) { margin-top: 10px; }
+  #app-settings #sec-langpacks .settings-card-group > .settings-group-title { margin-bottom: 6px; }
+  #app-settings #sec-langpacks #g-speech-read .settings-slider-row { padding-bottom: 13px; }
+  #app-settings #sec-langpacks #speech-hint { margin-top: -7px; }
+  #app-settings #sec-langpacks .settings-card-group:nth-of-type(3) > .settings-group-title { margin-bottom: 4px; }
 }
 
 /* 对话 · 实时字幕块的旧系统态：本机识别器不可用 ⇒ 只留标题 + 一句（#listen-pack-row 里那句）。

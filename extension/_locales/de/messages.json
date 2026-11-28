@@ -4327,6 +4327,18 @@
   "settings_group_speech": {
     "message": "Vorlesen & Wiederholen"
   },
+  "settings_back": {
+    "message": "Zurück"
+  },
+  "settings_row_auto_read": {
+    "message": "Automatisch vorlesen"
+  },
+  "settings_row_remind": {
+    "message": "Wiederholungserinnerung"
+  },
+  "settings_quota_detail": {
+    "message": "Details"
+  },
   "settings_row_tts_rate": {
     "message": "Geschwindigkeit"
   },

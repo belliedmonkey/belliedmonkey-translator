@@ -4327,6 +4327,18 @@
   "settings_group_speech": {
     "message": "القراءة والمراجعة"
   },
+  "settings_back": {
+    "message": "رجوع"
+  },
+  "settings_row_auto_read": {
+    "message": "قراءة تلقائية"
+  },
+  "settings_row_remind": {
+    "message": "تذكير المراجعة"
+  },
+  "settings_quota_detail": {
+    "message": "التفاصيل"
+  },
   "settings_row_tts_rate": {
     "message": "السرعة"
   },

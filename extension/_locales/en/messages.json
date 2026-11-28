@@ -4327,6 +4327,18 @@
   "settings_group_speech": {
     "message": "Speech & review"
   },
+  "settings_back": {
+    "message": "Back"
+  },
+  "settings_row_auto_read": {
+    "message": "Auto-speak"
+  },
+  "settings_row_remind": {
+    "message": "Review reminder"
+  },
+  "settings_quota_detail": {
+    "message": "Details"
+  },
   "settings_row_tts_rate": {
     "message": "Speed"
   },
