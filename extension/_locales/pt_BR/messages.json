@@ -4327,6 +4327,18 @@
   "settings_group_speech": {
     "message": "Leitura e revisão"
   },
+  "settings_back": {
+    "message": "Voltar"
+  },
+  "settings_row_auto_read": {
+    "message": "Leitura automática"
+  },
+  "settings_row_remind": {
+    "message": "Lembrete de revisão"
+  },
+  "settings_quota_detail": {
+    "message": "Detalhes"
+  },
   "settings_row_tts_rate": {
     "message": "Velocidade"
   },

@@ -4160,6 +4160,18 @@
   "settings_group_speech": {
     "message": "पढ़ना और दोहराना"
   },
+  "settings_back": {
+    "message": "वापस"
+  },
+  "settings_row_auto_read": {
+    "message": "स्वतः पढ़ें"
+  },
+  "settings_row_remind": {
+    "message": "समीक्षा अनुस्मारक"
+  },
+  "settings_quota_detail": {
+    "message": "विवरण"
+  },
   "settings_row_tts_rate": {
     "message": "गति"
   },

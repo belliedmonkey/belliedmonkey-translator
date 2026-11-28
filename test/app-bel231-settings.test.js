@@ -62,6 +62,9 @@ describe('BEL-231 · 主屏：额度卡 + 五组', () => {
     ok(/border-radius\s*:\s*16px/.test(quota), '额度卡圆角不是 16：' + quota);
     const amount = rule('.settings-quota-left');
     ok(/font-size\s*:\s*30px/.test(amount), '额度大数字不是 30：' + amount);
+    const homeTitle = rule('#app-settings #settings-title');
+    ok(/font-size\s*:\s*34px/.test(homeTitle), '主屏大标题不是 34：' + homeTitle);
+    ok(/font-weight\s*:\s*700/.test(homeTitle), '主屏大标题不是 bold：' + homeTitle);
     const pageTitle = rule('#settings-subpage-title');
     ok(/font-size\s*:\s*30px/.test(pageTitle), '子页大标题不是 30：' + pageTitle);
     // 颜色只用共享 token（不出现 r2 表里的裸 hex）。
@@ -125,11 +128,11 @@ describe('BEL-231 · 子页导航与返回', () => {
     }
   });
 
-  test('窄窗「← 返回」回主屏；宽窗 #settings-back 是「完成」、侧栏切组', () => {
-    ok(/id="settings-subpage-back"[\s\S]{0,80}\{t\('app_review_back', '← 返回'\)\}/.test(VIEW),
-      '窄窗子页返回不是 ← 返回');
-    ok(/hidden=\{!wide && page !== 'home'\}>\{wide \? t\('app_set_done', '完成'\) : t\('app_review_back', '← 返回'\)\}/.test(VIEW),
-      '窄窗 ← 返回 / 宽窗 完成 的出口不对');
+  test('窄窗子页「返回」回主屏；主屏 #settings-back 是「完成」、侧栏切组', () => {
+    ok(/id="settings-subpage-back"[\s\S]{0,100}\{t\('settings_back', '返回'\)\}/.test(VIEW),
+      '窄窗子页返回不是无箭头的「返回」');
+    ok(/hidden=\{!wide && page !== 'home'\}>\{t\('app_set_done', '完成'\)\}/.test(VIEW),
+      '主屏出口不是「完成」（窄窗也不该退回 ← 返回）');
     ok(/function showPane\(secId\) \{[\s\S]{0,160}setPage\(secId\)/.test(VIEW),
       '宽窗侧栏没有切组（showPane 只 setPage）');
     ok(/onClick=\{\(\) => showPane\(p\.sec\)\}/.test(VIEW), '侧栏项没有接 showPane');
@@ -148,7 +151,7 @@ describe('BEL-231 · 子页导航与返回', () => {
 });
 
 describe('BEL-231 · 朗读与复习（唯一按 r2 完整实现的子页）', () => {
-  test('语音模式 select / 音色 / 语速 slider / 每天新卡 stepper / 自动朗读 / hint', () => {
+  test('语音模式 / 音色 / 语速 slider / 复习三行（每天新卡 / 自动朗读 / 复习提醒）', () => {
     const page = VIEW.slice(VIEW.indexOf('id="sec-langpacks"'), VIEW.indexOf('id="sec-features"'));
     ok(/id="tts-mode"[\s\S]{0,400}id="tts-mode-off"[\s\S]{0,400}id="tts-mode-audio-first"/.test(page),
       '朗读子页没有语音模式 select（三档）');
@@ -158,14 +161,34 @@ describe('BEL-231 · 朗读与复习（唯一按 r2 完整实现的子页）', (
     ok(/id="tts-rate-out"/.test(page), '语速没有 1.0× 读数');
     ok(/id="daily" type="number" min="1" max="200"/.test(page), '每天新卡不是 1–200 的 number');
     ok(/id="daily-minus"/.test(page) && /id="daily-plus"/.test(page), '每天新卡没有 stepper 按钮');
-    ok(/id="daily-hint"/.test(page), '每天新卡没有 hint');
-    ok(/id="tts-auto" type="checkbox"/.test(page), '自动朗读开关不在朗读子页');
+    // r2 复习卡是三行：每天新卡 / 自动朗读（开关）/ 复习提醒（带时间）。
+    // 旧的「步进器 + 说明 + 开关」把复习提醒整行换掉了，这一条钉回来。
+    ok(!/id="daily-hint"/.test(page), 'r2 复习卡不应再有「每天新卡」说明行');
+    ok(/id="tts-auto" type="checkbox"/.test(page), '自动朗读开关不在复习卡');
+    ok(/id="review-remind" type="time"/.test(page), '复习卡没有复习提醒时间');
+    ok(/settings_row_remind/.test(page) && /settings_row_auto_read/.test(page),
+      '复习提醒 / 自动朗读的行文案 key 没用上');
     ok(/id="speech-hint"/.test(page), '缺少「语速只影响朗读」的 hint');
     ok(/settings_row_tts_rate/.test(page) && /settings_row_tts_voice/.test(page)
       && /settings_row_daily/.test(page), 'r2 的行文案 key 没用上');
     ok(/settings-stepper button/.test(CSS), 'stepper 没有样式');
     ok(/\.settings-switch\s*\{[^}]*width\s*:\s*51px;\s*height\s*:\s*31px/.test(CSS),
       'r2 开关不是 51×31');
+    // 分组标题在卡外：两个 h3.settings-group-title 都出现在卡片 div 之前。
+    ok(/<h3 className="settings-group-title">\{t\('tts_section'/.test(page),
+      '「朗读」标题不在卡外的 settings-group-title 上');
+    ok(/<h3 className="settings-group-title">\{t\('review_section'/.test(page),
+      '「复习」标题不在卡外的 settings-group-title 上');
+    ok(page.indexOf("t('tts_section'") < page.indexOf('id="g-speech-read"'),
+      '「朗读」标题仍画在卡内');
+    ok(page.indexOf("t('review_section'") < page.indexOf('id="g-speech-review"'),
+      '「复习」标题仍画在卡内');
+    // 语速轨道 326×4、旋钮 26：padding 必须清零，否则全局 input 的 12px 上下
+    // 内边距会把 4px 轨道撑回 24。
+    const rate = rule('#app-settings #tts-rate');
+    ok(/height\s*:\s*4px/.test(rate) && /padding\s*:\s*0/.test(rate), '语速轨道不是 4 高：' + rate);
+    ok(/#app-settings #tts-rate::-webkit-slider-thumb\s*\{[^}]*width\s*:\s*26px;\s*height\s*:\s*26px/.test(CSS),
+      '语速旋钮不是 26');
   });
 
   test('旧控件仍只有一份：tts-mode / tts-rate / tts-auto / daily / tts-voice', () => {

@@ -4327,6 +4327,18 @@
   "settings_group_speech": {
     "message": "読み上げと復習"
   },
+  "settings_back": {
+    "message": "戻る"
+  },
+  "settings_row_auto_read": {
+    "message": "自動読み上げ"
+  },
+  "settings_row_remind": {
+    "message": "復習リマインダー"
+  },
+  "settings_quota_detail": {
+    "message": "詳細"
+  },
   "settings_row_tts_rate": {
     "message": "速度"
   },

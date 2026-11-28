@@ -63,6 +63,9 @@ const SETTINGS_SCHEMA = (() => {
     // ── learning layer ────────────────────────────────────────────────────
     learnEnabled:    { default: false, surfaces: ['options', 'popup', 'review', 'docs', 'quick', 'handoff', 'listen', 'onboard', 'app'] },
     learnDailyNew:   { default: 15,    surfaces: ['options', 'popup', 'review', 'app'] },  // = LearnScheduler.DEFAULTS.dailyNew
+    // BEL-231 r2「复习提醒」：每天提醒复习的钟点（HH:MM）。当前只做设置项与卡面
+    // 回显，系统通知不在本补丁范围内；默认 21:00 只是稿上的示意值。
+    learnReviewRemind: { default: '21:00', surfaces: ['app'] },
     learnRules:      { default: null,  surfaces: ['options', 'popup', 'review', 'docs', 'quick', 'handoff', 'listen', 'onboard', 'app'] },
     docCapture:      { default: true,  surfaces: ['options', 'docs', 'app'] },
     docPrefetch:     { default: false, surfaces: ['docs', 'app'] },
