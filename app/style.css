@@ -1407,7 +1407,15 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
   font: inherit; font-size: 17px; min-height: 44px; padding: 0; cursor: pointer;
   text-decoration: none;
 }
-#settings-subpage-title { margin: 0 0 8px; font-size: 30px; line-height: 1.15; font-weight: 700; color: var(--text); }
+#settings-subpage-title {
+  /* BEL-335：r2 子页稿标题墨迹 y106–132；iOS 真机 30/700 系统字体墨迹 y107.33–134.33
+     （顶 +1.33、底 +2.33，墨迹本身比稿高 1pt）。只平移标题块，不改字号/字重/行高/字体：
+     上移 1.83pt 后真机实测顶 -0.33、底 +0.67，两边都落回间距硬门 ±1pt。margin-bottom 等量补回，
+     标题的 margin box 总高仍 = 行盒 + 8，顶栏高度与下面的朗读/复习卡片位置不动；
+     「返回」和主页「完成」不跟着动。 */
+  margin: -1.83px 0 9.83px;
+  font-size: 30px; line-height: 1.15; font-weight: 700; color: var(--text);
+}
 #settings-home { display: flex; flex-direction: column; gap: 24px; }
 
 .settings-quota-card {
