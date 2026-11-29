@@ -184,6 +184,11 @@ const listenModel = (() => {
   // start() 只读一次（:2244），旧快照里是 A 的 provider/apiKey，不递增就会继续
   // 拿 A 的令牌发请求、并把结果写进 B 的界面。
   let acctEpoch = 0;
+  // BEL-323：换号后要等新账号的 claim 落盘再读 cfg。accountChanged() 只做同步复位，
+  // refreshAccountConfig() 负责按 B 重新读；这个标记让后者知道「旧 socket 已被 gen
+  // 作废」——即使 B 的令牌为空也要把识别路重新接上，而不是让页面停在再用不动的旧 socket。
+  let accountReset = false;
+  let cfgReloadSeq = 0;
   let speakingRid = 0;      // 正在朗读哪一行（0 = 没在读）
   const sq = C.makeSpeakQueue();     // 朗读队列（裁定 7：排队逐句读完）
   const echo = C.makeEchoGuard();    // 回声闸第一层：自己读出去的别再当成一句话收回来
@@ -2650,6 +2655,19 @@ const listenModel = (() => {
     acctEpoch++;
     gen++;
     cfg = null;
+    accountReset = true;
+    // BEL-323：停泵闸（credit_exhausted 的停机卡 +「去改通道 / 填自己的 Key」两个出口）
+    // 是内存态，只在 start() 里重建。换号/退出若不复位，它会把上一账号的用尽态一直画在
+    // 新账号的同一场会话上 —— 这就是 2026-11-27 用户实测到的残留。
+    const wasHalted = trHalt.blocksPump();
+    trHalt = createHalt();
+    // 停机时挂过的那条「额度用完，点此看怎么继续」也属于上一账号；其它行内提示不动。
+    if (wasHalted && noteGo === 'grant-card') note('');
+    // 余额同样是账号级缓存：先清掉，等 refreshAccountConfig() 按新账号重读。留着 A 的
+    // $0.20/$0.20 会让换号后的额度条/停机面说出一个不属于 B 的数字。
+    grantBalance = null;
+    grantOn = false;
+    try { Quota.clear(); } catch (_) {}
     sq.clear(); speakingRid = 0;
     // 旧账号的断句路由器还挂着计时器/在途请求：先停掉。它的 emit/fallback 本来就会
     // 按 gen 丢弃，但留着计时器没有意义，且 segCtx 读不到 cfg。
@@ -2657,6 +2675,43 @@ const listenModel = (() => {
     seg = null; segDegrade = false; segSpeakN = 0;
     if (inc) { try { inc.reset(); } catch (_) {} }
     try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
+    // 同一帧就把用尽态收掉，不等下一次 storage 事件 / 重新进场。
+    try { canvas.view('state'); canvas.view('history'); canvas.view('meter'); } catch (_) {}
+  }
+  // BEL-323：账号切换的第二步。shell 的 show() 在 B 的 claim 落盘之后调这里，用新账号的
+  // 设置重读 cfg，并把已经被 gen 作废的识别路重新接上 —— 仍是同一场会话（session/gen 的
+  // 「场」不变；只有 socket 回调的 gen 前进），所以不需要杀进程或重新开一场。
+  async function refreshAccountConfig() {
+    if (!session || !signedInNow()) return false;
+    const myEpoch = acctEpoch;
+    const seq = ++cfgReloadSeq;
+    let c;
+    try { c = await readCfg(); } catch (_) { return false; }
+    if (seq !== cfgReloadSeq || myEpoch !== acctEpoch || !signedInNow()) return false;
+    const oldKey = (cfg && cfg.tr && cfg.tr.apiKey) || '';
+    const newKey = (c && c.tr && c.tr.apiKey) || '';
+    const wasReset = accountReset;
+    accountReset = false;
+    cfg = c;
+    // 旧 socket 的事件处理器捕获的是旧 gen，换号后它们全被丢弃；只换 cfg 不重开，页面
+    // 会「看起来好了」却再也收不到新句子。重开前先按新 cfg 重建断句路由，行为与
+    // start() 一致（模型断句路仍在，而不是悄悄降级成旧串句器）。
+    const listening = phase === 'listening';
+    const active = listening || phase === 'paused' || phase === 'halted'
+      || phase === 'preparing' || phase === 'downloading';
+    if (active && (wasReset || (listening && oldKey !== newKey))) {
+      if (seg) { try { seg.dispose(); } catch (_) {} }
+      seg = null; segDegrade = false; segSpeakN = 0;
+      segRoute = segRouteMode();
+      seg = makeSeg(gen);
+      pttApplySeg();
+      if (listening) {
+        try { closeSocket(); } catch (_) {}
+        try { openSocket(); } catch (_) {}
+      }
+    }
+    try { canvas.view('state'); canvas.view('history'); canvas.view('meter'); } catch (_) {}
+    return true;
   }
   async function start() {
     if (phase !== 'idle' && phase !== 'ended') return;
@@ -4104,6 +4159,8 @@ const listenModel = (() => {
     wire, open, leave, start, pause, resume, end, refreshEntry,
     // BEL-230 Q1：shell 的 show() 在退出/换号时调；递增账号 epoch、清 cfg、停 TTS。
     accountChanged,
+    // BEL-323：B 的 claim 落盘后由 shell 调；按新账号重读 cfg、复位额度缓存并重开识别路。
+    refreshAccountConfig,
     // 视图动作（原 addEventListener 的 handler 们）
     toggle, flipRow, toggleShowRaw, openShow, closeShow, speakNow, speakShownRow, floatBtn,
     copyAll, langChange, noteTap, setAutoSpeak, setSubsCapture, setEphemeral,
