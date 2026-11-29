@@ -2087,6 +2087,7 @@ export default function SettingsView() {
                       {t('grant_reclaim', '重新领取')}
                     </button>
                   </div>
+                  {quotaCard.note ? <p className="settings-quota-note">{quotaCard.note}</p> : null}
                 </>
               ) : (
                 <>
