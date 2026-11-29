@@ -4328,6 +4328,18 @@
   "settings_group_speech": {
     "message": "朗读与复习"
   },
+  "settings_back": {
+    "message": "返回"
+  },
+  "settings_row_auto_read": {
+    "message": "自动朗读"
+  },
+  "settings_row_remind": {
+    "message": "复习提醒"
+  },
+  "settings_quota_detail": {
+    "message": "明细"
+  },
   "settings_row_tts_rate": {
     "message": "语速"
   },

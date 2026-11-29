@@ -4327,6 +4327,18 @@
   "settings_group_speech": {
     "message": "읽기 및 복습"
   },
+  "settings_back": {
+    "message": "뒤로"
+  },
+  "settings_row_auto_read": {
+    "message": "자동 읽기"
+  },
+  "settings_row_remind": {
+    "message": "복습 알림"
+  },
+  "settings_quota_detail": {
+    "message": "상세"
+  },
   "settings_row_tts_rate": {
     "message": "속도"
   },

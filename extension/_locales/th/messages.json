@@ -4140,6 +4140,18 @@
   "settings_group_speech": {
     "message": "การอ่านและการทบทวน"
   },
+  "settings_back": {
+    "message": "กลับ"
+  },
+  "settings_row_auto_read": {
+    "message": "อ่านอัตโนมัติ"
+  },
+  "settings_row_remind": {
+    "message": "เตือนทบทวน"
+  },
+  "settings_quota_detail": {
+    "message": "รายละเอียด"
+  },
   "settings_row_tts_rate": {
     "message": "ความเร็ว"
   },

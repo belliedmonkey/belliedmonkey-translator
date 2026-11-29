@@ -99,7 +99,7 @@ describe('BEL-198 · Mac ≥720 桌面布局（认关四窗）', () => {
       '主屏 #settings-home 的 hidden 不是由 page 派生');
   });
 
-  test('BEL-212：#settings-rail 包 nav+back；back 不是 nav 子节点；<720 仍 ← 返回', () => {
+  test('BEL-212：#settings-rail 包 nav+back；back 不是 nav 子节点；<720 也是「完成」', () => {
     const rail = (VIEW.match(/<div[^>]*id="settings-rail"[^>]*>/) || [])[0] || '';
     ok(rail, 'settings-view.jsx 里没有 #settings-rail');
     ok(!/\shidden(\s|=|>)/.test(rail), '#settings-rail 带了 hidden 属性：' + rail);
@@ -113,12 +113,12 @@ describe('BEL-198 · Mac ≥720 桌面布局（认关四窗）', () => {
       '#settings-back 必须在 #settings-nav 之后、rail 脚上，不得进 nav');
     ok(!VIEW.slice(iNav, iNavClose).includes('id="settings-back"'),
       '#settings-back 进了 #settings-nav —— 窄窗 nav display:none 会把返回藏掉');
-    ok(/wide \? t\('app_set_done', '完成'\) : t\('app_review_back', '← 返回'\)/.test(VIEW),
-      '宽窗文案不是完成 / 窄窗不是 ← 返回');
+    ok(/hidden=\{!wide && page !== 'home'\}>\{t\('app_set_done', '完成'\)\}/.test(VIEW),
+      '主屏出口不是统一的「完成」');
     ok(VIEW.indexOf('id="settings-title"') > iBack,
-      '窄窗 contents 下流里 title 必须在 back 之后，才保持页顶「← 返回」');
-    ok(/#settings-back\s*\{\s*align-self:\s*flex-start/.test(narrow),
-      '窄窗 #settings-back 不再是页顶链');
+      '窄窗 contents 下流里 title 必须在 back 之后，才保持右上「完成」在标题之上');
+    ok(/#app-settings #settings-back\s*\{[^}]*align-self:\s*flex-end/.test(narrow),
+      '窄窗 #settings-back 不再是右上「完成」');
   });
 
   test('BEL-212：Esc 冒泡先守卫 #agent-confirm / .ld-mask，再 closeSettings', () => {
@@ -233,7 +233,7 @@ describe('BEL-231 · 主屏入口与子页导航', () => {
       'engine_keys_row 没有打开引擎子页');
   });
 
-  test('主屏 = 额度卡 + 5 组；子页 = ← 返回 + 大标题', () => {
+  test('主屏 = 额度卡 + 5 组；子页 = 返回 + 大标题', () => {
     ok(/id="settings-home"/.test(VIEW), '没有主屏 #settings-home');
     for (const key of ['language', 'speech', 'features', 'account', 'about']) {
       ok(new RegExp(`renderGroup\\('${key}'\\)`).test(VIEW), `主屏缺组：${key}`);
@@ -245,9 +245,9 @@ describe('BEL-231 · 主屏入口与子页导航', () => {
       '子页大标题没有跟 page 走');
   });
 
-  test('窄窗 ← 返回 / 宽窗 完成 两个出口都在，且宽窗有内容区 ← 返回', () => {
-    ok(/hidden=\{!wide && page !== 'home'\}>\{wide \? t\('app_set_done', '完成'\) : t\('app_review_back', '← 返回'\)\}/.test(VIEW),
-      '#settings-back 的窄/宽文案或 hidden 不对');
+  test('主屏「完成」/ 宽窗 完成 两个出口都在，且宽窗有内容区 ← 返回', () => {
+    ok(/hidden=\{!wide && page !== 'home'\}>\{t\('app_set_done', '完成'\)\}/.test(VIEW),
+      '#settings-back 的文案或 hidden 不对');
     ok(/id="settings-page-back"/.test(VIEW), 'BEL-217 的 #settings-page-back 丢了');
   });
 });
@@ -295,8 +295,8 @@ describe('BEL-217 · 宽窗设置内容顶栏「← 返回」', () => {
     ok(iPage > iBack, '#settings-page-back 的绑定不在 #settings-back 之后');
     ok((MODEL.match(/settings-page-back/g) || []).length === 1,
       '#settings-page-back 在 shell-model.js 里绑了不止一次');
-    ok(/wide \? t\('app_set_done', '完成'\) : t\('app_review_back', '← 返回'\)/.test(VIEW),
-      '#settings-back 的宽窗「完成」/窄窗「← 返回」文案被改');
+    ok(/hidden=\{!wide && page !== 'home'\}>\{t\('app_set_done', '完成'\)\}/.test(VIEW),
+      '#settings-back 的「完成」文案被改');
     ok(/getElementById\('agent-confirm'\)/.test(MODEL) && /\.ld-mask/.test(MODEL),
       'Esc 守卫（#agent-confirm / .ld-mask）被动了');
   });

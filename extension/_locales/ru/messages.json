@@ -4327,6 +4327,18 @@
   "settings_group_speech": {
     "message": "Озвучивание и повторение"
   },
+  "settings_back": {
+    "message": "Назад"
+  },
+  "settings_row_auto_read": {
+    "message": "Авточтение"
+  },
+  "settings_row_remind": {
+    "message": "Напоминание о повторении"
+  },
+  "settings_quota_detail": {
+    "message": "Подробнее"
+  },
   "settings_row_tts_rate": {
     "message": "Скорость"
   },
