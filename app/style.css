@@ -1592,7 +1592,11 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
   #app-settings #settings-back {
     align-self: flex-end;
     margin: -4px 16px 0 10px;
-    padding: 0;
+    /* BEL-334：真机系统字体把 17/700 的墨迹基线压低了 2.33pt（稿 67–82，
+       真机 69.33–84.33；同页 17/400 的「返回」在门内）。44pt 盒与命中框不动，
+       只把内容盒的竖向中心抬 padding-bottom/2 = 2.33pt，把墨迹送回 67–82。
+       不要改成字号/字重/行高/transform：前三个改字号契约，transform 会带着命中框一起跑。 */
+    padding: 0 0 4.66px;
     min-height: 44px;
     font-size: 17px;
     font-weight: 700;
