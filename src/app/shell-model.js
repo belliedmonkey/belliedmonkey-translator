@@ -2549,6 +2549,16 @@ export function bootShell() {
     // 「翻译引擎未配置，前往 设置 › 引擎 选一个」。判据：test/home-engine.test.js。
     // 领取已并行启动，这里等它落地 —— 令牌晚一步落地，状态行就会读成「引擎不通」。
     await claimP;
+    // BEL-323：B 的令牌/余额落盘之后，让还在内存里的听译会话按新账号重读 cfg 并把
+    // 被换号作废的识别路接回来。accountChanged() 在退出/换号那一刻已经清掉上一账号的
+    // 停机卡与余额；这一步决定「同一场会话能不能继续听」，也是后续用量记在 B 上的前提。
+    if (session) {
+      try {
+        if (typeof AppListen !== 'undefined' && AppListen.refreshAccountConfig) {
+          await AppListen.refreshAccountConfig();
+        }
+      } catch (_) { /* 读不到设置不挡首屏；下一次进场 open() 仍会重读 */ }
+    }
     // 登录即把**朗读**引擎钉到设备内置（2026-10-01 裁定：登录完三样都该就位，这一屏直接能用）。
     // 三样的来源各不相同，所以只有这一格要写：
     //   · 翻译 —— 随额度到账（上面那次 claim）；
