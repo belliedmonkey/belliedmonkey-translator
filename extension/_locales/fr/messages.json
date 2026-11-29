@@ -4327,6 +4327,18 @@
   "settings_group_speech": {
     "message": "Lecture & révision"
   },
+  "settings_back": {
+    "message": "Retour"
+  },
+  "settings_row_auto_read": {
+    "message": "Lecture automatique"
+  },
+  "settings_row_remind": {
+    "message": "Rappel de révision"
+  },
+  "settings_quota_detail": {
+    "message": "Détails"
+  },
   "settings_row_tts_rate": {
     "message": "Vitesse"
   },

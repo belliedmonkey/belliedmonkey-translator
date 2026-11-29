@@ -1206,6 +1206,8 @@ export default function SettingsView() {
     } catch (_) {}
     setSignedIn(!!session);
     $('daily').value = cur.learnDailyNew != null ? cur.learnDailyNew : 15;
+    $('review-remind').value = /^\d{2}:\d{2}$/.test(String(cur.learnReviewRemind || ''))
+      ? cur.learnReviewRemind : '21:00';
     $('tts-mode').value = cur.ttsMode || 'off';
     // 不认识的 id（换 flavor / 降级安装 / 厂商下架）落到**哨兵**，不是第一个引擎 ——
     // 落到第一个引擎等于替用户做了一个他没做过的选择。
@@ -1388,6 +1390,11 @@ export default function SettingsView() {
       });
     });
     $('tts-auto').addEventListener('change', () => settingsModel.set({ ttsAutoPlay: $('tts-auto').checked }));
+    $('review-remind').addEventListener('change', () => {
+      const v = /^\d{2}:\d{2}$/.test($('review-remind').value) ? $('review-remind').value : '21:00';
+      $('review-remind').value = v;
+      settingsModel.set({ learnReviewRemind: v });
+    });
     $('tts-rate').addEventListener('input', () => {
       $('tts-rate-out').textContent = Number($('tts-rate').value).toFixed(1) + '×';
       paintRatePct();
@@ -2037,6 +2044,11 @@ export default function SettingsView() {
         <div className="settings-quota-head">
           <span className="settings-quota-title">{quotaCard ? quotaCard.title : t('grant_title', '免费额度')}</span>
           {withTabs ? (
+            <button type="button" className="settings-quota-link settings-quota-detail"
+              onClick={openEngine}>
+              {t('settings_quota_detail', '明细')} <span aria-hidden="true">›</span>
+            </button>
+          ) : (
             <div className="mode-tabs" id="quota-mode-tabs" role="tablist" hidden={!quickAvail}>
               <button id="quota-mode-quick" type="button" role="tab" aria-selected={!detail}
                 className={!detail ? '' : 'mode-tab-muted'}
@@ -2051,7 +2063,7 @@ export default function SettingsView() {
                 {!wide && !detail ? <small className="mode-tab-hint"> {t('opt_mode_quick_hint_other', '选用将作废一键配置')}</small> : null}
               </button>
             </div>
-          ) : null}
+          )}
         </div>
         <section id="grant-card" hidden={!grantVisible}>
           {quotaCard ? (
@@ -2082,6 +2094,10 @@ export default function SettingsView() {
                   {quotaCard.note ? <p className="settings-quota-note">{quotaCard.note}</p> : null}
                 </>
               )}
+              {/* r2 卡面只有稿上的四件事（标题 / 金额 / 进度 / 已用·重新领取）。
+                  主屏额度卡（withTabs）在额度态下不再另起两条动作行 —— 这两条动作在
+                  「明细 ›」打开的引擎页仍原样可用。 */}
+              {!(withTabs && quotaCard.progress) ? (
               <div className="settings-quota-links">
                 {!quotaCard.progress && quotaCard.action ? (
                   <button type="button" className="settings-quota-link" data-quota-link={quotaCard.action.id}
@@ -2104,6 +2120,7 @@ export default function SettingsView() {
                   {t('settings_quota_community', '加入社群')}
                 </button>
               </div>
+              ) : null}
             </>
           ) : null}
         </section>
@@ -2138,7 +2155,7 @@ export default function SettingsView() {
           ))}
         </nav>
         <button id="settings-back" type="button" className="link"
-          hidden={!wide && page !== 'home'}>{wide ? t('app_set_done', '完成') : t('app_review_back', '← 返回')}</button>
+          hidden={!wide && page !== 'home'}>{t('app_set_done', '完成')}</button>
       </div>
       <h2 id="settings-title" hidden={!wide && page !== 'home'}>{t('app_set_title', '设置')}</h2>
 
@@ -2146,7 +2163,7 @@ export default function SettingsView() {
           #settings-page-back 负责关闭设置，所以这一条只在 <720 出现。 */}
       <div id="settings-subpage-head" hidden={wide || page === 'home'}>
         <button id="settings-subpage-back" type="button" className="link"
-          onClick={() => goPage('home')}>{t('app_review_back', '← 返回')}</button>
+          onClick={() => goPage('home')}>{t('settings_back', '返回')}</button>
         <h1 id="settings-subpage-title">{subpageTitle(page, t)}</h1>
       </div>
 
@@ -2232,44 +2249,51 @@ export default function SettingsView() {
       <div className="sec settings-pane" id="sec-langpacks" hidden={page !== 'sec-langpacks'}>
         <div className="sec-head"><div className="sec-title"><h3>{t('settings_group_speech', '朗读与复习')}</h3></div></div>
 
-        <div className="sgroup settings-card" id="g-speech-read">
-          <h3>{t('tts_section', '朗读')}</h3>
-          <div className="settings-field-row">
-            <label htmlFor="tts-mode" id="tts-mode-label">{t('tts_mode', '语音模式')}</label>
-            <select id="tts-mode">
-              <option value="off" id="tts-mode-off">{t('tts_mode_off', '关闭')}</option>
-              <option value="assist" id="tts-mode-assist">{t('tts_mode_assist', '显示原文，可点播放')}</option>
-              <option value="audio-first" id="tts-mode-audio-first">{t('tts_mode_audio_first', '先听后看（原文先隐藏）')}</option>
-            </select>
-          </div>
-          <div className="settings-field-row">
-            <label htmlFor="tts-voice" id="tts-voice-label">{t('settings_row_tts_voice', '音色')}</label>
-            <select id="tts-voice"></select>
-          </div>
-          <div className="settings-slider-row" id="app-tts-section">
+        <div className="settings-card-group">
+          <h3 className="settings-group-title">{t('tts_section', '朗读')}</h3>
+          <div className="sgroup settings-card" id="g-speech-read">
             <div className="settings-field-row">
-              <label htmlFor="tts-rate" id="tts-rate-label">{t('settings_row_tts_rate', '语速')}</label>
-              <output id="tts-rate-out"></output>
+              <label htmlFor="tts-mode" id="tts-mode-label">{t('tts_mode', '语音模式')}</label>
+              <select id="tts-mode">
+                <option value="off" id="tts-mode-off">{t('tts_mode_off', '关闭')}</option>
+                <option value="assist" id="tts-mode-assist">{t('tts_mode_assist', '显示原文，可点播放')}</option>
+                <option value="audio-first" id="tts-mode-audio-first">{t('tts_mode_audio_first', '先听后看（原文先隐藏）')}</option>
+              </select>
             </div>
-            <input id="tts-rate" type="range" min="0.5" max="1.5" step="0.1" />
+            <div className="settings-field-row">
+              <label htmlFor="tts-voice" id="tts-voice-label">{t('settings_row_tts_voice', '音色')}</label>
+              <select id="tts-voice"></select>
+            </div>
+            <div className="settings-slider-row" id="app-tts-section">
+              <div className="settings-field-row">
+                <label htmlFor="tts-rate" id="tts-rate-label">{t('settings_row_tts_rate', '语速')}</label>
+                <output id="tts-rate-out"></output>
+              </div>
+              <input id="tts-rate" type="range" min="0.5" max="1.5" step="0.1" />
+            </div>
           </div>
         </div>
 
-        <div className="sgroup settings-card" id="g-speech-review">
-          <h3>{t('review_section', '复习')}</h3>
-          <div className="settings-field-row">
-            <label htmlFor="daily" id="daily-label">{t('settings_row_daily', '每天新卡')}</label>
-            <div className="settings-stepper">
-              <button id="daily-minus" type="button" aria-label={t('settings_stepper_minus', '减少')}>−</button>
-              <input id="daily" type="number" min="1" max="200" step="1" inputMode="numeric" />
-              <button id="daily-plus" type="button" aria-label={t('settings_stepper_plus', '增加')}>+</button>
+        <div className="settings-card-group">
+          <h3 className="settings-group-title">{t('review_section', '复习')}</h3>
+          <div className="sgroup settings-card" id="g-speech-review">
+            <div className="settings-field-row">
+              <label htmlFor="daily" id="daily-label">{t('settings_row_daily', '每天新卡')}</label>
+              <div className="settings-stepper">
+                <button id="daily-minus" type="button" aria-label={t('settings_stepper_minus', '减少')}>−</button>
+                <input id="daily" type="number" min="1" max="200" step="1" inputMode="numeric" />
+                <button id="daily-plus" type="button" aria-label={t('settings_stepper_plus', '增加')}>+</button>
+              </div>
             </div>
+            <label className="settings-field-row settings-switch-row">
+              <span id="tts-auto-label">{t('settings_row_auto_read', '自动朗读')}</span>
+              <input id="tts-auto" type="checkbox" className="settings-switch" />
+            </label>
+            <label className="settings-field-row settings-remind-row">
+              <span id="review-remind-label">{t('settings_row_remind', '复习提醒')}</span>
+              <input id="review-remind" type="time" step="60" />
+            </label>
           </div>
-          <p className="note" id="daily-hint">{t('settings_daily_hint', '每天引入多少张新卡；到上限后只复习旧卡。')}</p>
-          <label className="settings-field-row settings-switch-row">
-            <span id="tts-auto-label">{t('app_set_tts_auto', '显示译文时自动朗读')}</span>
-            <input id="tts-auto" type="checkbox" className="settings-switch" />
-          </label>
         </div>
         <p className="note" id="speech-hint">{t('settings_speech_hint', '语速只影响朗读，不影响字幕与译文。')}</p>
 
