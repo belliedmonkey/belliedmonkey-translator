@@ -1073,6 +1073,34 @@ App 原生那一步（`apple-result` 带 `error`）经 `LearnAuth.noteAuthFail('
   让只有 1–2 条事件的短页面不必等满 10 条阈值。`tm:last` 的 5 s 软锁、先清后发、
   失败回队列、≤50 条 / 64 KB、`keepalive:true` 都不变。
 
+### 4.2 200 + rejected 不是成功（BEL-229，2026-11-30）
+
+ingest 对非法事件仍回 **HTTP 200**，拒收信息只在 body 的 `rejected` 里。此前客户端只看
+`r.ok` / `resp.ok`，于是「发了但整条被拒」被当成成功、队列被清空，线上看起来像「没发」。
+现在两条发送路径（直连 `sendDirect`、SW 代发 `sendViaRuntime`）都解析同一个响应契约
+`{ accepted: N, rejected: [...] }`，并交给 `sendVerdict()` 决定这一批的去留：
+
+- `accepted` 覆盖本批 **且** `rejected` 为空 ⇒ 整批清；这是唯一会整批清空的形状。
+- `accepted: 0` / `rejected` 非空 ⇒ 一条都不清；事件留在队列并累加内部字段 `_r`。
+- 部分接受 ⇒ 能定位到被拒位置（`rejected` 元素是 0 基下标、`{index}` / `{i}`、
+  `{seq}` / `{batch_seq}` 或 `"3:reason"`）时只清被接受的；定位不到就保守保留整批，
+  宁可让服务端按 batch 去重，也不把被拒事件当成功清掉。
+- 同一条事件第 3 次仍被拒（`SRV_REJ_MAX`）⇒ 从队列拿掉，不冒充成功。
+
+本机可观测计数（`chrome.storage.local`，纯数字，不含事件内容 / 账号 / 密钥）：
+
+| 键 | 含义 |
+|---|---|
+| `mtTelemetryServerRejected` | 服务端明确拒收的事件数（发了但被拒） |
+| `mtTelemetryServerDropped` | 拒收到上限后从队列拿掉的事件数 |
+| `mtTelemetryDirectFail` | 没发出去 / 非 2xx 传输失败（原有语义，不动） |
+| `mtTelemetryDropped` | 队列超过 200 条丢最旧（原有语义，不动） |
+
+与 BEL-294/BEL-298 的 `mt:tm:rech`（客户端 `shape()` 丢键环）**分开**：那是入队前的键
+校验，这里是服务端对已发送事件的拒收。SW 只把 `accepted` / `rejected` 这一层契约带回来，
+路由、端点白名单、体限与降级逻辑不变。2xx 但没有 body（老部署 / 代理剥掉）仍按历史上的
+「2xx 即成功」处理 —— 否则升级后的客户端会对老 ingest 永远重试，最后按上限丢掉整批。
+
 ## 5. What the user sees
 
 - **Onboarding, last screen**, one sentence with a link to the privacy section:
