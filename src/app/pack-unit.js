@@ -74,6 +74,25 @@ export function packSizeFromSpec(spec) {
   return Math.min(Math.max(Math.floor(total), 0), 9999999999);
 }
 
+// BEL-327：VAD 建检测器失败（reason=load）或其它不可归因失败（reason=other）时，
+// 手动重试允许**一次**「删掉本地候选再下」——专门清掉同大小残件。不能无限重载：
+// 预算一旦花掉，后续手动重试只走普通再下；只有这次重试成功后 `settle(true)` 才重新
+// 给下一次新的失败（新的损坏）留一次机会。
+export const VAD_REPAIR_REASONS = ['load', 'other'];
+export function createVadRepairBudget() {
+  let spent = false;
+  return {
+    take(reason) {
+      const r = String(reason == null ? '' : reason).toLowerCase();
+      if (spent || VAD_REPAIR_REASONS.indexOf(r) < 0) return false;
+      spent = true;
+      return true;
+    },
+    settle(ok) { if (ok) spent = false; },
+    isSpent() { return spent; },
+  };
+}
+
 // BEL-293：ModelSources.run 的 attempts 最后一级就是这次失败的 tier。
 // 只有 cache / server / server-alt / builtin / builtin-alt 是真实换源层级；
 // 没有 attempts（直调原生 / 清单单地址）⇒ 返回空串，调用方整键省略（不写 none）。

@@ -14,6 +14,7 @@ const { describe, test, ok } = require('./harness');
 const ROOT = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const SWIFT = read('app/native/speech-bridge.swift');
+const GATE = read('app/native/model-gate.swift');
 const TTS = read('extension/learn/tts.js');
 const SETTINGS = read('src/app/settings-view.jsx');
 const SHELL = read('src/app/shell-model.js');
@@ -68,5 +69,18 @@ describe('离线语音包：后台可续传（真机 -1005 之后）', () => {
     ok(/case 'sha':/.test(TTS) && /case 'load':/.test(TTS), "reason() 没认 'sha' / 'load'");
     ok(/LearnTTS\.reason\(r\.why \|\| r\.reason/.test(SETTINGS), '设置页仍直接插原生值');
     ok(/LearnTTS\.reason\(String\(e\.why/.test(SHELL), '首启页仍直接插原生值');
+  });
+});
+
+// BEL-327：错误页 / 短响应 / 大小不符必须在 sha256 之前被拦住，不能先把字节当模型哈希。
+describe('BEL-327 · 下载完成先过闸再哈希', () => {
+  test('HTTP / Content-Type / 声明大小 / 实际字节数在返回临时文件前检查', () => {
+    ok(/MTModelDownloadGate\.validate\(/.test(SWIFT), '下载完成没有过 MTModelDownloadGate');
+    const fin = SWIFT.slice(SWIFT.indexOf('didFinishDownloadingTo location: URL)'),
+      SWIFT.indexOf('func urlSession(_ s: URLSession, task: URLSessionTask, didCompleteWithError'));
+    ok(fin.indexOf('MTModelDownloadGate.validate(') < fin.indexOf('moveItem(at: location, to: keep)'),
+      '闸门在把临时文件交出去之后才检查 —— 调用方会先拿到错误页');
+    ok(/case \.http, \.content: return "http"/.test(GATE), 'HTTP/正文错误没有归 http');
+    ok(/case \.size: return "sha"/.test(GATE), '大小不符/短响应没有归 sha（hash 分桶）');
   });
 });

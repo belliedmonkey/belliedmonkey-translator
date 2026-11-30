@@ -532,6 +532,9 @@ const BLOCKS = [
   { name: 'mt-review-bridge', src: 'review-bridge.swift', label: 'review bridge' },
   // macOS 的 <input type=file>（§9.7 文档翻译 D5）：没有 runOpenPanel 就是死按钮。attach 见下。
   { name: 'mt-file-panel', src: 'file-panel-bridge.swift', label: 'file panel bridge' },
+  // BEL-327：模型下载的「这不是模型正文」闸（HTTP / Content-Type / 声明大小 / 短响应）。
+  // 必须在 speech-bridge 之前贴入 —— 后者在 fetch 完成与 VAD install 两处引用它。
+  { name: 'mt-model-gate', src: 'model-gate.swift', label: 'model download gate' },
   // 设备内置转写 + 设备内置朗读（learning-design §9.6.1）。attach 见 patchViewController 的 install 行；
   // 它要链接 app/native/vendor/ 的本地 SwiftPM 包，见 patchSwiftPackage。
   { name: 'mt-speech-bridge', src: 'speech-bridge.swift', label: 'speech bridge' },
