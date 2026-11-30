@@ -3784,6 +3784,30 @@
   "firstrun_packs_stt_slow": {
     "message": "System language pack download stalled — check the network and try again."
   },
+  "firstrun_packs_system_wait": {
+    "message": "Waiting for the system language pack — up to about 2 minutes"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "The system language pack didn't return within 2 minutes. You can try again. This isn't necessarily a network problem."
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "Retry in {n}s"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "Try again later in Settings"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "This language pack failed file verification (load or checksum failure). It will not retry automatically for now; you can try again later in Settings › Language Packs."
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "This language pack has reached today's retry limit. You can choose \"Add packs later and continue\" and try again in Settings later."
+  },
+  "firstrun_packs_disk_full": {
+    "message": "Not enough device storage. Free up space and try again."
+  },
+  "firstrun_packs_unsupported": {
+    "message": "This device doesn't support this language pack."
+  },
   "engine_status_ok": {
     "message": "Set up with your account: translation · speech-to-text · read-aloud — usable right here"
   },

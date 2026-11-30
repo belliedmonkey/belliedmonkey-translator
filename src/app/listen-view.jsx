@@ -354,7 +354,7 @@ export function ListenView() {
         </div>
         <p id="app-listen-prep" className="note" hidden={!nv.prepShown || mv.sub}>{nv.prepText}</p>
         <progress id="app-listen-prep-bar" hidden={!nv.prepBar || mv.sub} value={nv.prepPct || 0} max="100" />
-        <button id="app-listen-prep-retry" type="button" className="listen-prep-retry" hidden={!nv.prepRetry || mv.sub} onClick={listenModel.retryPacks}>{nv.prepRetry}</button>
+        <button id="app-listen-prep-retry" type="button" className="listen-prep-retry" hidden={!nv.prepRetry || mv.sub} disabled={!!nv.prepRetryDisabled} onClick={listenModel.retryPacks}>{nv.prepRetry}</button>
         <p id="app-listen-ready-sub" className="note" hidden={!nv.readySub || mv.sub}>{nv.readySub}</p>
         <p id="app-listen-partial" className="listen-partial" hidden={mv.sub || mv.partialsHidden}>{nv.partial}</p>
         <p id="app-listen-partial-tr" className="listen-partial-tr" hidden={mv.sub || mv.partialsHidden}>{nv.partialTr}</p>

@@ -3784,6 +3784,30 @@
   "firstrun_packs_stt_slow": {
     "message": "시스템 음성 팩 다운로드가 멈췄습니다 — 네트워크를 확인하고 다시 눌러 주세요."
   },
+  "firstrun_packs_system_wait": {
+    "message": "시스템 언어 팩을 기다리는 중입니다. 최대 약 2분"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "시스템 언어 팩이 이 2분 동안 반환되지 않았습니다. 다시 시도할 수 있습니다. 네트워크가 끊긴 것은 아닐 수 있습니다."
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "{n}초 후 다시 시도"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "나중에 설정에서 다시 시도"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "이 언어 팩의 파일 검증에 실패했습니다(로드 또는 체크섬 실패). 지금은 자동으로 다시 시도하지 않습니다. 나중에 설정 › 언어 팩에서 다시 시도할 수 있습니다."
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "이 언어 팩은 오늘의 재시도 한도에 도달했습니다. \"나중에 팩을 추가하고 계속\"을 선택한 뒤 나중에 설정에서 다시 시도할 수 있습니다."
+  },
+  "firstrun_packs_disk_full": {
+    "message": "기기 저장 공간이 부족합니다. 공간을 확보한 뒤 다시 시도하세요."
+  },
+  "firstrun_packs_unsupported": {
+    "message": "이 기기는 이 언어 팩을 지원하지 않습니다."
+  },
   "engine_status_ok": {
     "message": "로그인으로 설정 완료: 번역 · 받아쓰기 · 읽어주기 — 이 화면에서 바로 쓸 수 있습니다"
   },
