@@ -36,7 +36,7 @@ import * as PackProgress from './pack-progress.js';
 import * as ASRQuota from './asr-quota.js';   // 识别语言名额的本机记忆（第 5 轮 A / 改稿 H）
 import * as MicPerm from './mic-permission.js';   // BEL-273：进听译前的麦克风权限状态机
 import * as TelemetrySession from './telemetry-session.js';   // BEL-223/225/226 的 launch_id/surface/gate
-import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec } from './pack-unit.js';   // BEL-290：两处裸 ensureVad 的 start→ok/fail
+import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, createVadRepairBudget } from './pack-unit.js';   // BEL-290：两处裸 ensureVad 的 start→ok/fail
 import * as PackPending from './pack-pending.js';   // BEL-269：跳过包屏后入口必须说「包未就绪」
 import { createHalt, meterText, failSurface } from './n26-session.js';
 import * as Quota from '../shared/quota.js';   // P1-1：余额的唯一运行时来源（刷新 / stale / 同口径）
@@ -128,6 +128,9 @@ const listenModel = (() => {
   let warmJob = 0;
   let warmTail = Promise.resolve();
   let inflight = null;
+  // BEL-327：reason=load/other 的手动「删候选再下」预算（一次）；只在 retryPacks() 消费。
+  const vadRepairBudget = createVadRepairBudget();
+  let lastVadFailReason = '';
   // 用法（learning-design §9.8）：'conv' = 对话 · 实时听译；'subtitle' = 实时字幕。差别查 ListenCore.MODES。
   let mode = 'conv';
   let subsReason = '';   // 实时字幕入口最近一次的判定（'' / hidden / no-live / no-key / os / device-os）
@@ -1670,12 +1673,17 @@ const listenModel = (() => {
           const p = cancellable(reportPackUnit(TelemetrySession, vadUnitInfo, () => {
             // stampBase 与 info 是同一个对象：失败时 reportPackUnit 会读到最后的 progress。
             vadInfo = vadUnitInfo;
-            return NativeSpeech.ensureVad(vm, stampBase);
+            return NativeSpeech.ensureVad(vm, stampBase).catch((e) => {
+              lastVadFailReason = String((e && e.reason) || '');
+              throw e;
+            });
           }, (e) => packFailCode(e, 'vad')));
           inflight = p;
           await racePack(p);
           if (warmJob !== job) return;
           prep.assets.vad = true;
+          vadRepairBudget.settle(true);
+          lastVadFailReason = '';
         }
       }
       if (!prep.assets.lid) {
@@ -1751,7 +1759,7 @@ const listenModel = (() => {
     });
     return Promise.race([promise, timeout]).finally(() => { if (timer) clearTimeout(timer); });
   }
-  function retryPacks() {
+  async function retryPacks() {
     // 重试必须**真的重新发起**（第 4 轮问题 2）：清掉这一门缓存的结论、撤掉还挂着的那次
     // ensureAssets，再走和进场/切语言同一条「探针 → 缺则 ensureAssets（重发 stt-assets）」的路。
     // 原来 `if (!prep.stalled) return;` + 只重探针 ⇒ 探针结论过时的时候点了等于没点。
@@ -1760,6 +1768,13 @@ const listenModel = (() => {
     prep.stalled = false;
     if (inflight && inflight.cancel) { try { inflight.cancel(); } catch (_) {} }
     inflight = null;
+    // BEL-327：load/other 的手动重试先删本地候选（一次限额），再走同一条补包路。
+    if (lastVadFailReason && vadRepairBudget.take(lastVadFailReason)) {
+      const vm = vadModel();
+      if (vm && typeof NativeSpeech !== 'undefined' && NativeSpeech.resetVad) {
+        try { await NativeSpeech.resetVad(vm); } catch (_) {}
+      }
+    }
     warmPacks();
   }
   /** 点一下：开 / 停收音（改稿 D 的核心）。返回 false = 没接（字幕模式 / 设备不支持 / 这一侧还没下好）。 */
@@ -2900,11 +2915,15 @@ const listenModel = (() => {
             }
           }), (e) => packFailCode(e, 'vad'));
           prep.assets.vad = true;
+          vadRepairBudget.settle(true);
+          lastVadFailReason = '';
           // BEL-188 Q7：VAD **不计入**这一轮的 dlGen。ensureVad 成功不等于这一轮真下过
           // （模型本来就在时它照样回成功、进度回调也可能回一帧 100%），而 VAD 本来就不拦
           // 听译（失败退回能量门）。原来这里无条件 +1，冷启动首点「开始」会把它当成
           // 「这一轮下过包」而在开麦前 return。ASR 真下载由上面的 downloadAsrLangs 计。
         } catch (e) {
+          // BEL-327：记下 VAD 的失败原因；retryPacks() 据此决定是否删候选再下（一次）。
+          lastVadFailReason = String((e && e.reason) || '');
           if (ptt) { halt('assets', e && e.reason); return false; }
         }
       }

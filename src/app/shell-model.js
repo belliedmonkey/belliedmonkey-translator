@@ -49,7 +49,7 @@ import { createAppleFailureUi, classifyAppleResult } from './apple-native.js'; /
 // BEL-226/268 的下载单元遥测（start → ok/fail + 失败 code 表）。抽到 pack-unit.js
 // 是因为 listen-model 的两处裸 ensureVad 也要用同一份契约；这里 re-export 保持
 // shell-model 的既有出口（测试与调用点都从 ShellModel.reportPackUnit 读）。
-import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, packTierFromAttempts } from './pack-unit.js';
+import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, packTierFromAttempts, createVadRepairBudget } from './pack-unit.js';
 export { reportPackUnit };
 
 // BEL-197: Google provider callbacks land on `scheme://auth` (intl `belliedmonkey`,
@@ -897,6 +897,9 @@ export function bootShell() {
   let packAsrUnsupported = false;   // 该语种系统不支持识别 ⇒ 唯一允许的降级口
   let packLidReady = false;
   let packVadReady = false;
+  // BEL-327：reason=load/other 的手动「删候选再下」预算（一次）。只由用户点重试消费。
+  const vadRepairBudget = createVadRepairBudget();
+  let lastVadFailReason = '';
   // BEL-268：本次整批下载当前走到哪一阶段（base/asr/tts/vad）。main 这条线仍是
   // 「一次流程一条 start/ok/fail」，没有 per-unit token；失败在 runFirstRunPacks 的
   // catch 里统一上报，所以阶段要在这里记住。
@@ -2100,6 +2103,14 @@ export function bootShell() {
       if (cell) cell.hidden = false;
       return;
     }
+    // BEL-327：load/other 的手动重试先删本地候选（一次限额），清掉同大小残件再下。
+    // 只在用户的「重试」手势里触发；心跳/自动重试不走这里。
+    if (lastVadFailReason && vadRepairBudget.take(lastVadFailReason)) {
+      const vad = vadSpec();
+      if (vad && typeof NativeSpeech !== 'undefined' && NativeSpeech.resetVad) {
+        try { await NativeSpeech.resetVad(vad); } catch (_) {}
+      }
+    }
     await runFirstRunPacks('user');
   }
 
@@ -2184,9 +2195,17 @@ export function bootShell() {
           // VAD 直调原生，没有换源链 ⇒ 不写 tier（判不出就整键省略）。
           size: packSizeFromSpec(vad), progress: 0,
         };
-        await runPackUnit(packInfo, () => NativeSpeech.ensureVad(vad, onProg), 'vad');
+        try {
+          await runPackUnit(packInfo, () => NativeSpeech.ensureVad(vad, onProg), 'vad');
+        } catch (e) {
+          // BEL-327：记住失败原因，下一次「用户手动重试」才有资格删候选再下。
+          lastVadFailReason = String((e && e.reason) || '');
+          throw e;
+        }
+        packVadReady = true;
+        vadRepairBudget.settle(true);   // 这次真装成了 ⇒ 下一次新损坏可再用一次
+        lastVadFailReason = '';
       }
-      packVadReady = true;
     }
     if (!packLidReady && typeof NativeSpeech !== 'undefined' && NativeSpeech.ensureLid) {
       const lid = lidSpec();
