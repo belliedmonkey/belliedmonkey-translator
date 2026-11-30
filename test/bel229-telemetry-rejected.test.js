@@ -165,6 +165,13 @@ describe('BEL-229 · 直连：200 + rejected 不清队列', () => {
     eq(queue(T, store)[0]._r, 1);
   });
 
+  test('200 + body 是 JSON 字符串（非契约对象）⇒ 不当成功', async () => {
+    const { T, store } = loadDirect(async () => ({ ok: true, status: 200, json: async () => 'ok' }));
+    seed(T, store, 1);
+    eq(await flushNow(T, store), false);
+    eq(queue(T, store).length, 1);
+  });
+
   test('200 + 没有 body（老部署 / 测试桩）⇒ 沿用 2xx 即成功', async () => {
     const { T, store } = loadDirect(async () => ({ ok: true, status: 200 }));
     seed(T, store, 2);
