@@ -9,9 +9,9 @@ var NativeSpeech = (() => {
   const CHANNEL = 'mtSpeech';
 
   const PROTOCOL = {
-    toNative: ['stt-probe', 'stt-assets', 'stt-release', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'network',
+    toNative: ['stt-probe', 'stt-assets', 'stt-release', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'vad-reset', 'network',
       'grok-stt-open', 'grok-stt-pcm', 'grok-stt-cut', 'grok-stt-close'],
-    fromNative: ['stt-state', 'stt-quota', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'network',
+    fromNative: ['stt-state', 'stt-quota', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'vad-reset-done', 'network',
       'grok-stt-event'],
   };
 
@@ -56,6 +56,8 @@ var NativeSpeech = (() => {
   // 只有话音才累计进 LID。**装不上不影响听译**（原生退回能量门）。
   let vadProbe = { ok: false, reason: 'no-bridge' };
   let vadWaiters = [];
+  const vadResetWaiters = new Map();   // BEL-327：删候选 → 回执（req → finish）
+  let vadResetSeq = 0;
   let netKind = 'unknown';
   let netWaiters = [];
   const netListeners = [];
@@ -157,6 +159,13 @@ var NativeSpeech = (() => {
     if (t === 'vad-state') {
       vadProbe = { ok: msg.state === 'ready', reason: msg.state === 'ready' ? '' : String(msg.reason || msg.state || 'assets') };
       wake(vadWaiters, vadProbe);
+      return;
+    }
+    if (t === 'vad-reset-done') {
+      // BEL-327：删候选完成才让调用方去 ensureVad；否则会与旧文件抢跑。
+      const done = vadResetWaiters.get(String(msg.req || ''));
+      if (done) { vadResetWaiters.delete(String(msg.req || '')); done(true); }
+      vadProbe = { ok: false, reason: 'assets' };
       return;
     }
     if (t === 'lid-result' || t === 'lid-live') {
@@ -391,6 +400,24 @@ var NativeSpeech = (() => {
   }
   /** 最近一次 VAD 探测结论。 */
   function vadResult() { return vadProbe; }
+  /** BEL-327：手动重试的「删掉本地候选再下」。等原生删完再返回，最多等 2 s。 */
+  function resetVad(model) {
+    if (!available()) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const req = 'vr' + (++vadResetSeq);
+      let done = false;
+      const finish = (ok) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        vadResetWaiters.delete(req);
+        resolve(!!ok);
+      };
+      const timer = setTimeout(() => finish(false), 2000);
+      vadResetWaiters.set(req, finish);
+      if (!post({ type: 'vad-reset', models: [model], req })) finish(false);
+    });
+  }
 
   // 蜂窝 / Wi-Fi（改稿 F）。桥不在时退回 navigator.connection；探不到就报 unknown，不拦下载。
   function networkKind() {
@@ -505,6 +532,6 @@ var NativeSpeech = (() => {
   }
 
   return { CHANNEL, PROTOCOL, available, probe, probeResult, probeUrl, supportedLocales, quota, releaseSlots, ensureAssets, sttOpen, ttsProbe: ttsProbeRun, ttsLangs, systemVoice, speak, stop, _fromNative, diagAudio,
-    lidProbe: lidProbeRun, ensureLid, onLid, lidLatest, lidPause, vadProbe: vadProbeRun, ensureVad, vadResult,
+    lidProbe: lidProbeRun, ensureLid, onLid, lidLatest, lidPause, vadProbe: vadProbeRun, ensureVad, vadResult, resetVad,
     networkKind, onNetwork };
 })();
