@@ -3784,6 +3784,30 @@
   "firstrun_packs_stt_slow": {
     "message": "O download do pacote de voz do sistema travou — verifique a conexão e tente de novo."
   },
+  "firstrun_packs_system_wait": {
+    "message": "Aguardando o pacote de idioma do sistema — até cerca de 2 minutos"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "O pacote de idioma do sistema não respondeu nesses 2 minutos. Você pode tentar de novo. Isso não é necessariamente um problema de rede."
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "Tentar novamente em {n} s"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "Tentar mais tarde nos Ajustes"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "Este pacote de idioma falhou na verificação de arquivos (falha de carregamento ou checksum). Por enquanto não será tentado automaticamente; você pode tentar mais tarde em Ajustes › Pacotes de idioma."
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "Este pacote de idioma atingiu o limite de tentativas de hoje. Você pode escolher “Adicionar pacotes mais tarde e continuar” e tentar mais tarde nos Ajustes."
+  },
+  "firstrun_packs_disk_full": {
+    "message": "Espaço no dispositivo insuficiente. Libere espaço e tente de novo."
+  },
+  "firstrun_packs_unsupported": {
+    "message": "Este dispositivo não suporta este pacote de idioma."
+  },
   "engine_status_ok": {
     "message": "Configurado com a sua conta: tradução · transcrição · leitura — usável aqui"
   },

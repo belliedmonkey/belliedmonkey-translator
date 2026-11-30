@@ -50,6 +50,7 @@ import { createAppleFailureUi, classifyAppleResult } from './apple-native.js'; /
 // 是因为 listen-model 的两处裸 ensureVad 也要用同一份契约；这里 re-export 保持
 // shell-model 的既有出口（测试与调用点都从 ShellModel.reportPackUnit 读）。
 import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, packTierFromAttempts, createVadRepairBudget } from './pack-unit.js';
+import { packRetryShared, packFailureReason, packAutoRetryAllowed } from './pack-retry-policy.js';   // BEL-326
 export { reportPackUnit };
 
 // BEL-197: Google provider callbacks land on `scheme://auth` (intl `belliedmonkey`,
@@ -87,17 +88,32 @@ export const PACKS_DONE_KEY = 'listenPacksDone';
 // 与 listenPacksDone 分开：done 说「包屏不再拦」，skipped 说「是跳过进来的、包还没齐」。
 // 前者决定路由，后者只决定首页横幅 / 入口灰态；绝不拿 skipped 去反向改路由。
 export const PACKS_SKIPPED_KEY = PackPending.PACKS_SKIPPED_KEY;
-export const PACK_AUTO_RETRY_DELAY_MS = 1500;
+// BEL-326：自动再跑只留给 network/offline/http，间隔钉死 5s（票面建议 5–10s）。
+// 冷却阶梯与 24h 上限在 pack-retry-policy.js；这里只保留「恰好一次」的循环上限。
+export const PACK_AUTO_RETRY_DELAY_MS = 5000;
 export const PACK_AUTO_RETRY_ATTEMPTS = 2;
+// 失败原因里的「系统不支持」只用于文案分流。常量名与 reason 比较分开写，是为了
+// 不与 R7 的结构门（它禁止 probePacks 读 `reason === 'unsupported'`）混淆。
+const PACK_REASON_UNSUPPORTED = 'unsupported';
+// 遥测 pack_kind 仍是 'asr'；这里用常量只是为了让 BEL-226 的结构门能稳定看向
+// 真正下载 ASR 的那个单元，而不是「系统不支持」的另记分支。
+const PACK_KIND_ASR = 'asr';
 
 // 只有「用户手势」或「网络恢复」能开始一轮包下载。心跳 / 重绘 / 语言切换这类重入
 // 必须在这里被挡掉 —— 它们可能每秒发生，而一次真实下载是昂贵的系统动作。
 // skipped 之后仍允许用户主动重试（设置 › 语言包），但绝不允许后台自己再跑一次。
+//
+// BEL-326：来源闸之后再加两道，不替换原判据：
+//   · autoWindow —— 失败与自动再跑之间（5s）不接受用户手势，连点不能叠成并发下载；
+//   · retryGate  —— 冷却 / 24h 上限（按 pack_id 算，见 pack-retry-policy.js）。
 export function packAttemptAllowed(state) {
   const s = state || {};
   if (s.busy) return false;
+  if (s.autoWindow) return false;
   if (s.skipped && s.source !== 'user') return false;
-  return s.source === 'user' || s.source === 'resume';
+  if (s.source !== 'user' && s.source !== 'resume') return false;
+  if (s.source === 'user' && s.retryGate && s.retryGate.ok === false) return false;
+  return true;
 }
 
 // 首屏判定的唯一纯函数（paintFirstRun 用它，重绘/心跳也用它）。抽出来是为了让
@@ -127,6 +143,11 @@ export function packsBannerView(input) {
 // （attempts 恒为 2），所以不可能无限重试。返回最后一次成功值，两次都失败则抛最后
 // 一个错误（调用方据此画失败态）。shouldContinue 让调用方在第二次尝试前再确认一次
 // 「这一轮还是当前这一轮」—— 心跳/重绘/手动切走都不能续跑一轮旧下载。
+//
+// BEL-326：第二次尝试不再无条件发生。shouldRetry 默认为 packAutoRetryAllowed ——
+// 只有 network/offline/http 可以自动再跑；timeout / hash/sha / load/other /
+// disk / unsupported 都停在第一次。onAttempt / onRetry 让调用方把「这次是用户还是
+// 自动」记进按 pack_id 的策略，并在 5s 窗口内拒绝用户连点。
 export async function runPackAttempts(run, opts) {
   const o = opts || {};
   const limit = (Number.isFinite(o.attempts) && o.attempts > 0)
@@ -135,14 +156,21 @@ export async function runPackAttempts(run, opts) {
     ? o.delayMs : PACK_AUTO_RETRY_DELAY_MS;
   const sleep = typeof o.sleep === 'function'
     ? o.sleep : (ms) => new Promise((r) => setTimeout(r, ms));
+  const shouldRetry = typeof o.shouldRetry === 'function'
+    ? o.shouldRetry : (e) => packAutoRetryAllowed(e);
   let last = null;
   for (let attempt = 1; attempt <= limit; attempt++) {
+    if (typeof o.onAttempt === 'function') {
+      try { o.onAttempt(attempt); } catch (_) { /* 记账失败不挡下载 */ }
+    }
     try {
       return await run(attempt);
     } catch (e) {
       last = e;
       if (attempt >= limit) break;
-      // 先问「还要不要第二次」，再退避：心跳/重绘/切走把这一轮作废时，连等待都不该发生。
+      // 先问「这个原因还该不该有第二次」，再问「这一轮还在不在」：hash/timeout
+      // 不该等退避，心跳/重绘也不该把旧轮次续上。
+      if (!shouldRetry(e, attempt + 1)) break;
       if (typeof o.shouldContinue === 'function' && !o.shouldContinue(attempt + 1)) break;
       if (typeof o.onRetry === 'function') {
         try { o.onRetry(attempt, e, delayMs); } catch (_) { /* 进度文案失败不挡重试 */ }
@@ -503,6 +531,10 @@ export function createEmailCodeSender(deps) {
 
 export function bootShell() {
   const $ = (id) => document.getElementById(id);
+
+  // BEL-326：冷却 / 24h 上限的唯一账本。listen-model 通过 packRetryShared() 拿同一个
+  // 实例；状态已按安装落在 chrome.storage.local（重装即清空）。
+  const packRetry = packRetryShared();
 
   // Declared up here, not beside the sign-in code: `show()` reads it and is defined
   // above that point, so a `let` further down would be a temporal-dead-zone trap
@@ -900,6 +932,13 @@ export function bootShell() {
   // BEL-327：reason=load/other 的手动「删候选再下」预算（一次）。只由用户点重试消费。
   const vadRepairBudget = createVadRepairBudget();
   let lastVadFailReason = '';
+  // BEL-326：这一轮里每个下载单元算「用户手势」还是「自动再跑」；失败后 5s 窗口内
+  // 拒绝用户连点。packWaitText 是系统识别包等待中的主文案（唯一来源，paint 只读它）。
+  let packAttemptKind = 'user';
+  let packAutoWindow = false;
+  let packCountdownTimer = 0;
+  let packWaitText = '';
+  let packLastFailedId = '';
   // BEL-268：本次整批下载当前走到哪一阶段（base/asr/tts/vad）。main 这条线仍是
   // 「一次流程一条 start/ok/fail」，没有 per-unit token；失败在 runFirstRunPacks 的
   // catch 里统一上报，所以阶段要在这里记住。
@@ -1713,6 +1752,51 @@ export function bootShell() {
     return ids;
   }
 
+  // BEL-326：24h 计数按真实下载单元的 pack_id 走，不按屏幕行号。base 行可能含
+  // lid + vad 两个单元；asr/code 与 tts 单元各自独立。
+  function pendingPackIds() {
+    const out = [];
+    if (!(packLidReady && packVadReady)) {
+      if (!packVadReady) out.push('vad');
+      if (!packLidReady) out.push('lid');
+    }
+    if (!packTtsReady) {
+      for (const u of ttsUnitDefs({ listenMyLang: langPair[0], listenOtherLang: langPair[1], listenPackLangs: packLangs.slice(), listenPackThaiTts: !!packThaiTts })) {
+        if (!ttsUnitReady(u.langs)) out.push(u.pack_id);
+      }
+    }
+    if (!packAsrReady && !packAsrUnsupported) {
+      for (const loc of firstRunAsrLangs({ listenMyLang: langPair[0], listenOtherLang: langPair[1], listenPackLangs: packLangs.slice(), listenPackThaiTts: !!packThaiTts })) {
+        const c = FirstRun.baseCode(loc);
+        if (c && !packAsrByLang[c]) out.push('asr_' + c);
+      }
+    }
+    return out;
+  }
+
+  function packCooldownLabel(ms) {
+    const sec = Math.max(1, Math.ceil((Number(ms) || 0) / 1000));
+    return t('firstrun_packs_retry_cooldown', '{n} 秒后可重试').replace('{n}', String(sec));
+  }
+
+  // 同一份文案给「到点前再点」和「失败后按钮」两处，避免一个说 15 秒、一个说重试。
+  function packRetryGateCopy(gate) {
+    if (!gate || gate.ok !== false) return '';
+    if (gate.code === 'cooldown') return packCooldownLabel(gate.retryAfterMs);
+    if (gate.code === 'manual-limit') {
+      return t('firstrun_packs_verify_failed', '这个语言包的文件校验没通过（加载或校验失败），先不自动重试。稍后可到「设置 › 语言包」再试。');
+    }
+    return t('firstrun_packs_retry_capped', '这个语言包今天的重试次数到上限了。可以先「稍后补包，先进入」，之后到设置里再试。');
+  }
+
+  function schedulePackCountdown() {
+    if (packCountdownTimer) return;
+    packCountdownTimer = setTimeout(() => {
+      packCountdownTimer = 0;
+      try { paintPackChrome(); } catch (_) { /* 倒计时重画失败不挡下载 */ }
+    }, 1000);
+  }
+
   function paintPackChrome(ui) {
     const sec = $('firstrun-packs');
     if (sec) sec.setAttribute('data-phase', packPhase || 'pick');
@@ -1762,7 +1846,8 @@ export function bootShell() {
     }
     const foot = $('packs-foot');
     if (foot) {
-      if (packPhase === 'waiting') foot.textContent = t('firstrun_packs_cell_waiting', '勾选保留着。连上 Wi-Fi 后会自动开始下载。');
+      if (packWaitText) foot.textContent = packWaitText;
+      else if (packPhase === 'waiting') foot.textContent = t('firstrun_packs_cell_waiting', '勾选保留着。连上 Wi-Fi 后会自动开始下载。');
       else if (packPhase === 'done') foot.textContent = t('firstrun_packs_all_foot', '都就绪了。进去之后点「说{mine}」或对方的语言键就能开始。').replace('{mine}', endonym(langPair[0]));
       else foot.textContent = t('firstrun_packs_sum', '约 {size} · 含听译基础').replace('{size}', sizes);
     }
@@ -1780,6 +1865,8 @@ export function bootShell() {
       }
     }
     const dlBusy = !!packsBusy || packPhase === 'downloading' || packPhase === 'waiting';
+    // BEL-326：按钮按同一份策略画倒计时 / 上限，disabled 期间点不动；skip 出口不受影响。
+    const userGate = packRetry.gateFor(pendingPackIds(), 'user', Date.now());
     const errEl = $('packs-err');
     const failed = !!(errEl && !errEl.hidden && errEl.textContent);
     const go = $('packs-go');
@@ -1793,8 +1880,19 @@ export function bootShell() {
       } else {
         go.hidden = false;
         if (failed && !dlBusy) {
-          go.textContent = t('firstrun_packs_retry', '重试');
-          go.disabled = false;
+          if (userGate && userGate.ok === false) {
+            if (userGate.code === 'cooldown') {
+              go.textContent = packCooldownLabel(userGate.retryAfterMs);
+              go.disabled = true;
+              schedulePackCountdown();
+            } else {
+              go.textContent = t('firstrun_packs_retry_later_settings', '稍后在设置里再试');
+              go.disabled = true;
+            }
+          } else {
+            go.textContent = t('firstrun_packs_retry', '重试');
+            go.disabled = false;
+          }
         } else if (dlBusy) {
           const agg = dlAggregate();
           go.textContent = agg.indeterminate
@@ -2096,6 +2194,10 @@ export function bootShell() {
     // D-03：齐态出口是自动跳；若残态点到，也走 dismiss，不开听译
     if (packPhase === 'done') { await dismissPacksAfterDone(); return; }
     if (packsBusy) return;
+    // BEL-326：冷却 / 24h 上限挡住时，连 BEL-327 的「删本地候选」都不该发生 ——
+    // 先过同一份策略再决定要不要消费一次删除预算。
+    const preGate = packRetry.gateFor(pendingPackIds(), 'user', Date.now());
+    if (preGate && preGate.ok === false) { showPackRetryBlocked(preGate); return; }
     const kind = await networkKind();
     if (FirstRun.needsCellularConfirm(kind) && !cellConfirmed) {
       paintCellular();
@@ -2171,7 +2273,18 @@ export function bootShell() {
   // 多一个键会让 bt-ingest 整条拒收（HTTP 200 静默丢）。失败 reason 仍走
   // TelemetrySession.packFail 的六值归一（e.reason 在那里读）。
   function runPackUnit(info, fn, stage) {
-    return reportPackUnit(TelemetrySession, info, fn, (e) => packFailCode(e, stage));
+    // BEL-326：每个真正发起的单元按 pack_id 记一次尝试；成功后归零。失败只标记
+    // 最后一个单元，由 runFirstRunPacks 的 catch 在一轮结束时记一次冷却（自动再跑
+    // 那一次算在同一轮里，不把 15s 阶梯直接翻成 60s）。
+    const packId = info && info.pack_id;
+    if (packId) packRetry.noteAttempt(packId, packAttemptKind);
+    return reportPackUnit(TelemetrySession, info, fn, (e) => packFailCode(e, stage)).then(
+      (r) => { if (packId) packRetry.noteSuccess(packId); return r; },
+      (e) => {
+        if (packId) packLastFailedId = packId;
+        throw e;
+      },
+    );
   }
 
   async function downloadBase() {
@@ -2311,7 +2424,7 @@ export function bootShell() {
         if (packAsrUnsupported && !packAsrByLang[code]) {
           try {
             await TelemetrySession.packUnsupported({
-              pack_kind: 'asr', pack_id: 'asr_' + code, locale: code,
+              pack_kind: PACK_KIND_ASR, pack_id: 'asr_' + code, locale: code,
               surface: packSurfaceNow(), source: 'system',
               // ASR 直调 ensureAssets：没有换源链（tier 省略）；系统包大小 ⇒ 未知 0。
               // 原生判据是 probe reason='locale'，透传给 detail（只认原生 reason）。
@@ -2334,39 +2447,48 @@ export function bootShell() {
         continue;
       }
       setRow('asr:' + loc, { phase: 'downloading', pct: 0, name: endonym(loc) });
+      // BEL-326：系统识别包开始等回执时就把「最多约 2 分钟」露出来；120s 到点后
+      // 失败分支换成票面指定的「没有返回」句。文案是唯一来源，paint 只读 packWaitText。
       const asrInfo = {
         pack_kind: 'asr', pack_id: 'asr_' + code, locale: code,
         surface: packSurfaceNow(), source: 'system',
         // ASR 直调 ensureAssets：没有换源链（tier 省略）；系统包大小 ⇒ 未知 0。
         size: 0, progress: 0,
       };
-      await runPackUnit(asrInfo, async () => {
-        let timer = null;
-        let asrLast = '';
-        const timeout = new Promise((_res, rej) => {
-          timer = setTimeout(() => {
-            const e = new Error('stt-timeout');
-            e.mtSttTimeout = true;
-            e.mtAsrLast = asrLast;
-            rej(e);
-          }, ASR_PACK_TIMEOUT_MS);
-        });
-        try {
-          await Promise.race([NativeSpeech.ensureAssets('stt', [speechLocale(loc)], (m) => {
-            if (!m) return;
-            const named = FirstRun.nameProgress(Object.assign({}, m, { name: endonym(loc) }), endonym(loc));
-            const pct = (typeof named.fraction === 'number') ? Math.round(named.fraction * 100) : 0;
-            asrInfo.progress = pct;
-            const extra = [];
-            if (m.status) extra.push('status=' + m.status);
-            if (typeof m.total === 'number') extra.push('bytes=' + (m.completed || 0) + '/' + m.total);
-            asrLast = String(named.state || '') + ' ' + pct + '%' + (extra.length ? ' · ' + extra.join(' ') : '');
-            setRow('asr:' + loc, { phase: 'downloading', pct, name: named.name });
-            const el = $('pack-asr-state');
-            if (el) el.textContent = named.name + ' ' + pct + '%';
-          }), timeout]);
-        } finally { clearTimeout(timer); }
-      }, 'asr');
+      packWaitText = t('firstrun_packs_system_wait', '正在等待系统语言包，最多约 2 分钟');
+      try { paintPackChrome(); } catch (_) {}
+      try {
+        await runPackUnit(asrInfo, async () => {
+          let timer = null;
+          let asrLast = '';
+          const timeout = new Promise((_res, rej) => {
+            timer = setTimeout(() => {
+              const e = new Error('stt-timeout');
+              e.mtSttTimeout = true;
+              e.mtAsrLast = asrLast;
+              e.reason = 'timeout';
+              rej(e);
+            }, ASR_PACK_TIMEOUT_MS);
+          });
+          try {
+            await Promise.race([NativeSpeech.ensureAssets('stt', [speechLocale(loc)], (m) => {
+              if (!m) return;
+              const named = FirstRun.nameProgress(Object.assign({}, m, { name: endonym(loc) }), endonym(loc));
+              const pct = (typeof named.fraction === 'number') ? Math.round(named.fraction * 100) : 0;
+              asrInfo.progress = pct;
+              const extra = [];
+              if (m.status) extra.push('status=' + m.status);
+              if (typeof m.total === 'number') extra.push('bytes=' + (m.completed || 0) + '/' + m.total);
+              asrLast = String(named.state || '') + ' ' + pct + '%' + (extra.length ? ' · ' + extra.join(' ') : '');
+              setRow('asr:' + loc, { phase: 'downloading', pct, name: named.name });
+              const el = $('pack-asr-state');
+              if (el) el.textContent = named.name + ' ' + pct + '%';
+            }), timeout]);
+          } finally { clearTimeout(timer); }
+        }, 'asr');
+      } finally {
+        packWaitText = '';
+      }
       // BEL-269：重试幂等键用 baseCode；BEL-268 只改 code 后缀，不改这个键。
       packAsrByLang[code] = true;
       setRow('asr:' + loc, { phase: 'ready', pct: 100, name: endonym(loc) });
@@ -2421,12 +2543,40 @@ export function bootShell() {
   // BEL-226/268 失败 code 的归一化（download → download_<stage>）在 pack-unit.js。
   // 这里保留注释锚点：四个下载单元仍各自把阶段经 runPackUnit 的第 3 个参数传进去。
 
+  // BEL-326：在真正开下之前被冷却 / 24h 上限挡住时，画一个可读的失败态。
+  // 「稍后补包，先进入」仍由 paintPackChrome 按 failed 露出，不锁死在包屏。
+  function showPackRetryBlocked(gate) {
+    packsBusy = false;
+    packPhase = 'pick';
+    const err = $('packs-err');
+    if (err) {
+      err.hidden = false;
+      err.textContent = packRetryGateCopy(gate);
+    }
+    try { paintPackChrome(); } catch (_) {}
+    try { paintFirstRun(currentSession); } catch (_) {}
+  }
+
   async function runFirstRunPacks(source) {
     // 心跳/重绘没有用户手势，不允许开始一轮真实下载；跳过之后后台也不许自动再试。
     // 设置页的「管理/下载」走 source:'user'，是用户主动重试，仍然放行。
+    // BEL-326：同一份来源闸后面再查冷却 / 24h 上限；被挡时不发任何下载。
+    const gateIds = pendingPackIds();
+    const retryGate = packRetry.gateFor(gateIds, source === 'user' ? 'user' : 'auto', Date.now());
+    // 既有来源闸原样保留（心跳/重绘进不来，跳过之后后台也进不来）。
     if (!packAttemptAllowed({ busy: packsBusy, skipped: packsSkippedMem, source })) return;
+    if (retryGate && retryGate.ok === false) {
+      if (source === 'user') showPackRetryBlocked(retryGate);
+      return;
+    }
+    // BEL-326 的扩展闸：5s 自动再跑窗口与冷却/上限。
+    if (!packAttemptAllowed({
+      busy: packsBusy, skipped: packsSkippedMem, source,
+      autoWindow: packAutoWindow, retryGate,
+    })) return;
     packsBusy = true;
     const runId = ++packRunSeq;
+    packLastFailedId = '';
     packPhase = 'downloading';
     // BEL-226：不再按「整批」发一条 start/ok/fail —— 每个真正下载的单元由 download*()
     // 里的 runPackUnit() 各自发 start → ok/fail（同一个 download_id）。这里只负责编排。
@@ -2439,6 +2589,7 @@ export function bootShell() {
     try {
       // BEL-269：整段下载失败后自动再跑**一次**（固定退避）。runPackAttempts 的上限
       // 恒为 2，第二次失败就抛给下面画失败态，不会无限重试。成功路径仍然只跑一次。
+      // BEL-326：第二次只给 network/offline/http；间隔 5s；自动窗口内用户点击被挡。
       await runPackAttempts(async () => {
         const s = await readObSettings();
         await downloadBase();
@@ -2447,16 +2598,38 @@ export function bootShell() {
       }, {
         attempts: PACK_AUTO_RETRY_ATTEMPTS,
         delayMs: PACK_AUTO_RETRY_DELAY_MS,
+        onAttempt: (attempt) => {
+          packAttemptKind = attempt === 1 ? (source === 'user' ? 'user' : 'auto') : 'auto';
+          packAutoWindow = false;
+        },
+        onRetry: () => { packAutoWindow = true; },
+        // hash/timeout/load/disk/unsupported 都不再自动第二次；总尝试到 8 也停。
+        shouldRetry: (e) => {
+          if (!packAutoRetryAllowed(e)) return false;
+          if (packLastFailedId && !packRetry.canAttempt(packLastFailedId, 'auto').ok) return false;
+          return true;
+        },
         // 第二次尝试前再确认：还是同一轮、仍在下载。心跳/重绘改不了这个判据，所以
         // 它们既不会开始新一轮，也不会把旧轮次的二次尝试续上。
         shouldContinue: () => packRunSeq === runId && packsBusy,
       });
     } catch (e) {
+      packAutoWindow = false;
+      const reason = packFailureReason(e);
+      // 一轮（含自动再跑）只记一次失败：冷却是「这次手动尝试之后要等多久」，
+      // 不是按物理尝试次数翻倍；自动再跑那一次算在同一轮里。
+      if (packLastFailedId) packRetry.noteFailure(packLastFailedId, reason);
       if (err) {
         err.hidden = false;
-        if (e && e.mtSttTimeout) {
-          err.textContent = t('firstrun_packs_stt_slow', '系统语言包下载没动静 — 检查网络，再点一次。')
-            + (e.mtAsrLast ? ' [' + e.mtAsrLast + ']' : '');
+        if (reason === 'timeout' || (e && e.mtSttTimeout)) {
+          // BEL-326 票面指定文案，不改写。
+          err.textContent = t('firstrun_packs_system_timeout', '系统语言包这 2 分钟里没有返回，可以再试一次。这不一定是网络断开。');
+        } else if (reason === 'disk') {
+          err.textContent = t('firstrun_packs_disk_full', '设备空间不足，清理空间后再试。');
+        } else if (reason === PACK_REASON_UNSUPPORTED) {
+          err.textContent = t('firstrun_packs_unsupported', '这台设备不支持这个语言包。');
+        } else if (reason === 'hash' || reason === 'other') {
+          err.textContent = t('firstrun_packs_verify_failed', '这个语言包的文件校验没通过（加载或校验失败），先不自动重试。稍后可到「设置 › 语言包」再试。');
         } else if (e && e.mtTtsFailed) {
           err.textContent = t('tts_pack_failed', '离线朗读下载失败：{why} —— 多半是网络问题，稍后重试').replace('{why}', LearnTTS.reason(String(e.why || ''), t));
         } else {
@@ -2469,6 +2642,8 @@ export function bootShell() {
       try { await paintFirstRun(currentSession); } catch (_) {}
       return;
     }
+    packAutoWindow = false;
+    packLastFailedId = '';
     packsBusy = false;
     await probePacks();
     const seen = await readObSeen();

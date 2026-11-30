@@ -3785,6 +3785,30 @@
   "firstrun_packs_stt_slow": {
     "message": "系統語音包下載沒有動靜 — 檢查網路，再點一次。"
   },
+  "firstrun_packs_system_wait": {
+    "message": "正在等待系統語言包，最多約 2 分鐘"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "系統語言包這 2 分鐘裡沒有回傳，可以再試一次。這不一定是網路斷線。"
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "{n} 秒後可重試"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "稍後在設定裡再試"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "這個語言包的檔案校驗沒通過（載入或校驗失敗），先不自動重試。稍後可到「設定 › 語言包」再試。"
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "這個語言包今天的重試次數到上限了。可以先「稍後補包，先進入」，之後到設定裡再試。"
+  },
+  "firstrun_packs_disk_full": {
+    "message": "裝置空間不足，清理空間後再試。"
+  },
+  "firstrun_packs_unsupported": {
+    "message": "這台裝置不支援這個語言包。"
+  },
   "engine_status_ok": {
     "message": "登入已配好：翻譯 · 轉寫 · 朗讀 —— 這一屏可以直接用"
   },

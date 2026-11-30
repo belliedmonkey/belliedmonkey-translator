@@ -3784,6 +3784,30 @@
   "firstrun_packs_stt_slow": {
     "message": "システム音声パックのダウンロードが進みません — 通信を確認して、もう一度。"
   },
+  "firstrun_packs_system_wait": {
+    "message": "システム言語パックを待っています（最大約 2 分）"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "システム言語パックがこの 2 分間で返ってきませんでした。もう一度試せます。これは必ずしもネットワーク切断ではありません。"
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "{n} 秒後に再試行できます"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "後で設定で再試行"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "この言語パックはファイル検証に失敗しました（読み込みまたはチェックサム失敗）。自動再試行は行いません。後で「設定 › 言語パック」から再試行できます。"
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "この言語パックは本日の再試行上限に達しました。「後でパックを追加して先に進む」を選び、後で設定から再試行できます。"
+  },
+  "firstrun_packs_disk_full": {
+    "message": "デバイスの空き容量が不足しています。容量を空けてから再試行してください。"
+  },
+  "firstrun_packs_unsupported": {
+    "message": "このデバイスはこの言語パックに対応していません。"
+  },
   "engine_status_ok": {
     "message": "サインインで設定済み：翻訳・文字起こし・読み上げ —— この画面ですぐ使えます"
   },

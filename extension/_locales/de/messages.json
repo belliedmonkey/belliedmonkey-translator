@@ -3784,6 +3784,30 @@
   "firstrun_packs_stt_slow": {
     "message": "Der Download des System-Sprachpakets hängt — Verbindung prüfen und erneut versuchen."
   },
+  "firstrun_packs_system_wait": {
+    "message": "Warten auf das Systemsprachpaket – bis zu etwa 2 Minuten"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "Das Systemsprachpaket ist innerhalb von 2 Minuten nicht zurückgekommen. Du kannst es erneut versuchen. Das ist nicht unbedingt ein Netzwerkproblem."
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "Erneut versuchen in {n} s"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "Später in den Einstellungen erneut versuchen"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "Die Dateiprüfung dieses Sprachpakets ist fehlgeschlagen (Laden oder Prüfsumme). Es wird vorerst nicht automatisch erneut versucht; du kannst es später unter Einstellungen › Sprachpakete erneut versuchen."
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "Dieses Sprachpaket hat das heutige Wiederholungslimit erreicht. Du kannst „Pakete später hinzufügen und fortfahren“ wählen und es später in den Einstellungen erneut versuchen."
+  },
+  "firstrun_packs_disk_full": {
+    "message": "Nicht genügend Gerätespeicher. Speicherplatz freigeben und erneut versuchen."
+  },
+  "firstrun_packs_unsupported": {
+    "message": "Dieses Gerät unterstützt dieses Sprachpaket nicht."
+  },
   "engine_status_ok": {
     "message": "Mit der Anmeldung eingerichtet: Übersetzen · Transkription · Vorlesen — hier sofort nutzbar"
   },

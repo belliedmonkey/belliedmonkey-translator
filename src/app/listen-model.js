@@ -37,6 +37,7 @@ import * as ASRQuota from './asr-quota.js';   // 识别语言名额的本机记�
 import * as MicPerm from './mic-permission.js';   // BEL-273：进听译前的麦克风权限状态机
 import * as TelemetrySession from './telemetry-session.js';   // BEL-223/225/226 的 launch_id/surface/gate
 import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, createVadRepairBudget } from './pack-unit.js';   // BEL-290：两处裸 ensureVad 的 start→ok/fail
+import { packRetryShared, packFailureReason } from './pack-retry-policy.js';   // BEL-326：冷却/24h 上限（与首启包屏同一份规则）
 import * as PackPending from './pack-pending.js';   // BEL-269：跳过包屏后入口必须说「包未就绪」
 import { createHalt, meterText, failSurface } from './n26-session.js';
 import * as Quota from '../shared/quota.js';   // P1-1：余额的唯一运行时来源（刷新 / stale / 同口径）
@@ -117,6 +118,9 @@ const listenModel = (() => {
     probed: false, running: false, pct: 0, name: '', forCode: '', stalled: false,
     readyUntil: 0, flashUntil: 0, didDownload: false,
     assets: { asr: {}, tts: {}, lid: false, vad: false },
+    // BEL-326：系统识别包等待中的主文案、失败 pack_id / 原因，以及被冷却/上限挡住时
+    // 要画在重试按钮上的倒计时。warmPacks 每次开始都重置这些一次性状态。
+    waitingAsr: false, failedPackId: '', failedReason: '', retryGate: null,
     // 第 5 轮 A7/A8：名额已满（独立于下载失败 / 网络问题的一类）。
     // null | { need, max, reserved, pick, lastUsed, sheetOpen, restoring }
     quotaFull: null,
@@ -131,6 +135,12 @@ const listenModel = (() => {
   // BEL-327：reason=load/other 的手动「删候选再下」预算（一次）；只在 retryPacks() 消费。
   const vadRepairBudget = createVadRepairBudget();
   let lastVadFailReason = '';
+  // BEL-326：与首启包屏共用同一个冷却/24h 账本；下一次 warmPacks 是用户手势还是
+  // 进入自动补包。retryPacks 置 'user'，warmPacks 取走并复位。
+  const packRetry = packRetryShared();
+  let nextAttemptSource = 'auto';
+  let prepRetryTimer = 0;
+  const PACK_REASON_UNSUPPORTED = 'unsupported';
   // 用法（learning-design §9.8）：'conv' = 对话 · 实时听译；'subtitle' = 实时字幕。差别查 ListenCore.MODES。
   let mode = 'conv';
   let subsReason = '';   // 实时字幕入口最近一次的判定（'' / hidden / no-live / no-key / os / device-os）
@@ -1573,6 +1583,8 @@ const listenModel = (() => {
     // BEL-269：跳过包屏后，听译页的「进入即补包」必须停下来 —— 它没有用户手势，
     // 而且正是它把「包没齐」表现成一个没有尽头的 preparing。补包只走包页/设置里的
     // 显式「下载」，两条入口都不会在心跳或重绘里被触发。
+    const attemptSource = nextAttemptSource;
+    nextAttemptSource = 'auto';
     if (PackPending.packsPendingSync()) return;
     const job = ++warmJob;
     if (inflight && inflight.cancel) inflight.cancel();
@@ -1589,11 +1601,11 @@ const listenModel = (() => {
         canvas.view('state');
       }
     }
-    const run = warmTail.then(() => warmBody(job));
+    const run = warmTail.then(() => warmBody(job, attemptSource));
     warmTail = run.then(() => {}, () => {});
     return run;
   }
-  async function warmBody(job) {
+  async function warmBody(job, attemptSource) {
     if (warmJob !== job) return;
     if (mode === 'subtitle' || !deviceBridge()) { prep.probed = true; canvas.view('state'); return; }
     const langs = pairLangs();
@@ -1645,6 +1657,10 @@ const listenModel = (() => {
     prep.running = true;
     prep.didDownload = true;
     prep.stalled = false;
+    prep.failedPackId = '';
+    prep.failedReason = '';
+    prep.retryGate = null;
+    prep.waitingAsr = false;
     canvas.view('state');
     const baseName = t('firstrun_packs_base', '基础组件');
     // BEL-293：当前 VAD 单元的归因上下文（无换源链 ⇒ 不写 tier；progress 来自已有回调）。
@@ -1660,6 +1676,16 @@ const listenModel = (() => {
       if (!prep.assets.vad) {
         const vm = vadModel();
         if (vm && NativeSpeech.ensureVad) {
+          // BEL-326：同一份冷却 / 24h 上限也管听译页的补包；被挡住时不再发下载。
+          const gate = packRetry.canAttempt('vad', attemptSource, Date.now());
+          if (!gate.ok) {
+            prep.stalled = true;
+            prep.failedPackId = 'vad';
+            prep.retryGate = gate;
+            canvas.view('state');
+            return;
+          }
+          packRetry.noteAttempt('vad', attemptSource);
           showPrep(job, PackProgress.beginLangProgress('vad', baseName));
           // BEL-290：预热/开麦前的裸 ensureVad 也要有 start→ok/fail。warmBody 开头
           // `mode === 'subtitle'` 已 return，所以这条只在对话听译页 ⇒ surface=listen。
@@ -1675,6 +1701,9 @@ const listenModel = (() => {
             vadInfo = vadUnitInfo;
             return NativeSpeech.ensureVad(vm, stampBase).catch((e) => {
               lastVadFailReason = String((e && e.reason) || '');
+              packRetry.noteFailure('vad', packFailureReason(e));
+              prep.failedPackId = 'vad';
+              prep.failedReason = packFailureReason(e);
               throw e;
             });
           }, (e) => packFailCode(e, 'vad')));
@@ -1682,6 +1711,7 @@ const listenModel = (() => {
           await racePack(p);
           if (warmJob !== job) return;
           prep.assets.vad = true;
+          packRetry.noteSuccess('vad');
           vadRepairBudget.settle(true);
           lastVadFailReason = '';
         }
@@ -1689,27 +1719,69 @@ const listenModel = (() => {
       if (!prep.assets.lid) {
         const lm = lidModel();
         if (lm && NativeSpeech.ensureLid) {
+          // BEL-326：base 行拆成 lid + vad 两个 pack_id，各记各的冷却/次数。
+          const gate = packRetry.canAttempt('lid', attemptSource, Date.now());
+          if (!gate.ok) {
+            prep.stalled = true;
+            prep.failedPackId = 'lid';
+            prep.retryGate = gate;
+            canvas.view('state');
+            return;
+          }
+          packRetry.noteAttempt('lid', attemptSource);
           showPrep(job, PackProgress.beginLangProgress('lid', baseName));
           const p = cancellable(NativeSpeech.ensureLid(lm, stampBase));
           inflight = p;
-          await racePack(p);
+          try {
+            await racePack(p);
+          } catch (e) {
+            packRetry.noteFailure('lid', packFailureReason(e));
+            prep.failedPackId = 'lid';
+            prep.failedReason = packFailureReason(e);
+            throw e;
+          }
           if (warmJob !== job) return;
           prep.assets.lid = true;
+          packRetry.noteSuccess('lid');
         }
       }
       if (missingAsr.length) {
-        const dl = await PackProgress.downloadAsrLangs(missingAsr, {
-          generation: job,
-          current: () => warmJob,
-          toLocale: (c) => C.toLocale(c),
-          nameOf: (c) => endonymOf(c),
-          track: (p) => { inflight = p; },
-          ensureAssets: (kind, spec, onProgress, ms) => NativeSpeech.ensureAssets(kind, spec, onProgress, ms),
-          onState: (s) => showPrep(job, s),
-        });
+        // BEL-326：按 pack_id 先过冷却 / 24h 上限；任一门被挡住就停在这一屏，
+        // 按钮画倒计时（不再发 ensureAssets）。
+        for (const code of missingAsr) {
+          const gate = packRetry.canAttempt('asr_' + C.baseCode(code), attemptSource, Date.now());
+          if (!gate.ok) {
+            prep.stalled = true;
+            prep.failedPackId = 'asr_' + C.baseCode(code);
+            prep.retryGate = gate;
+            canvas.view('state');
+            return;
+          }
+        }
+        for (const code of missingAsr) packRetry.noteAttempt('asr_' + C.baseCode(code), attemptSource);
+        prep.waitingAsr = true;
+        canvas.view('state');
+        let dl;
+        try {
+          dl = await PackProgress.downloadAsrLangs(missingAsr, {
+            generation: job,
+            current: () => warmJob,
+            toLocale: (c) => C.toLocale(c),
+            nameOf: (c) => endonymOf(c),
+            track: (p) => { inflight = p; },
+            ensureAssets: (kind, spec, onProgress, ms) => NativeSpeech.ensureAssets(kind, spec, onProgress, ms),
+            onState: (s) => showPrep(job, s),
+          });
+        } finally {
+          prep.waitingAsr = false;
+        }
         if (warmJob !== job) return;
         const bad = dl.find((x) => !x.ok);
         if (bad) {
+          const reason = packFailureReason({ reason: bad.reason, mtSttTimeout: !!bad.stalled });
+          packRetry.noteFailure('asr_' + bad.code, reason);
+          prep.failedPackId = 'asr_' + bad.code;
+          prep.failedReason = reason;
           // A8：Code=11（原生协议码 'locales'）归「名额已满」，不按下载失败/网络说。
           if (bad.reason === 'locales') {
             try { quotaMemCache = await ASRQuota.readMemory(); } catch (_) {}
@@ -1719,9 +1791,13 @@ const listenModel = (() => {
           }
           prep.stalled = true;
           prep.readyUntil = 0;
+          canvas.view('state');
           return;
         }
-        for (const code of missingAsr) prep.assets.asr[code] = true;
+        for (const code of missingAsr) {
+          prep.assets.asr[code] = true;
+          packRetry.noteSuccess('asr_' + C.baseCode(code));
+        }
       }
       prep.stalled = false;
       prep.readyUntil = Date.now() + 4000;
@@ -1763,7 +1839,26 @@ const listenModel = (() => {
     // 重试必须**真的重新发起**（第 4 轮问题 2）：清掉这一门缓存的结论、撤掉还挂着的那次
     // ensureAssets，再走和进场/切语言同一条「探针 → 缺则 ensureAssets（重发 stt-assets）」的路。
     // 原来 `if (!prep.stalled) return;` + 只重探针 ⇒ 探针结论过时的时候点了等于没点。
+    //
+    // BEL-326：先过与首启包屏同一份冷却 / 24h 上限；被挡住时连重探/删候选都不做。
+    // 正在自动补包（含 5s 自动再跑窗口）时也不接受第二次用户手势。
+    if (prep.running) return;
+    const pending = [];
+    if (!prep.assets.vad) pending.push('vad');
+    if (!prep.assets.lid) pending.push('lid');
+    for (const code of pairLangs()) {
+      if (!prep.assets.asr[code]) pending.push('asr_' + C.baseCode(code));
+    }
+    const gate = packRetry.gateFor(pending, 'user', Date.now());
+    if (gate && gate.ok === false) {
+      prep.retryGate = gate;
+      prep.failedPackId = gate.packId || prep.failedPackId;
+      prep.stalled = true;
+      canvas.view('state');
+      return;
+    }
     prep.quotaFull = null;   // 名额已满那张卡片有自己的出路（让出一门并补回）；重试先撤掉它
+    prep.retryGate = null;
     if (prep.forCode) prep.assets.asr[prep.forCode] = false;
     prep.stalled = false;
     if (inflight && inflight.cancel) { try { inflight.cancel(); } catch (_) {} }
@@ -1775,6 +1870,7 @@ const listenModel = (() => {
         try { await NativeSpeech.resetVad(vm); } catch (_) {}
       }
     }
+    nextAttemptSource = 'user';
     warmPacks();
   }
   /** 点一下：开 / 停收音（改稿 D 的核心）。返回 false = 没接（字幕模式 / 设备不支持 / 这一侧还没下好）。 */
@@ -4206,15 +4302,52 @@ const listenModel = (() => {
         if (prep.assets.asr[code]) readyNames.push(endonymOf(code));
       }
       const stalled = !!(chrome && chrome.card === 'not-ready' && prep.stalled);
+      // BEL-326：系统识别包等待中用票面主文案；120s 到点无回执换成票面第二句。
+      const waitingSystem = !!(prep.waitingAsr && !stalled);
       const prepText = prepLoading
         ? t('listen_prep_loading', '正在读取设置与语言包…')
         : stalled
-        ? t('firstrun_packs_stt_slow', '系统语音包下载没动静 — 检查网络，再点一次。')
+        ? (prep.failedReason === 'timeout'
+          ? t('firstrun_packs_system_timeout', '系统语言包这 2 分钟里没有返回，可以再试一次。这不一定是网络断开。')
+          : prep.failedReason === 'disk'
+            ? t('firstrun_packs_disk_full', '设备空间不足，清理空间后再试。')
+            : prep.failedReason === PACK_REASON_UNSUPPORTED
+              ? t('firstrun_packs_unsupported', '这台设备不支持这个语言包。')
+              : (prep.failedReason === 'hash' || prep.failedReason === 'other')
+                ? t('firstrun_packs_verify_failed', '这个语言包的文件校验没通过（加载或校验失败），先不自动重试。稍后可到「设置 › 语言包」再试。')
+                : t('firstrun_packs_stt_slow', '系统语音包下载没动静 — 检查网络，再点一次。'))
+        : waitingSystem
+        ? t('firstrun_packs_system_wait', '正在等待系统语言包，最多约 2 分钟')
         : !prepProgress
           ? t('listen_prep_checking', '准备中 · 正在检查语言包')
           : (readyNames.length
             ? fillPrepDetail(t('listen_prep_detail', '{what}下载中 · {pct}% · {ready}已就绪'), prep.name || '', prep.pct || 0, readyNames.join('、'))
             : fillPrepDetail(t('listen_prep_downloading', '{what}下载中 · {pct}%'), prep.name || '', prep.pct || 0, ''));
+      // BEL-326：失败后重试按钮同样按 pack_id 画冷却倒计时 / 上限，且 disabled。
+      let prepRetry = '';
+      let prepRetryDisabled = false;
+      if (stalled) {
+        const retryGate = prep.failedPackId
+          ? packRetry.canAttempt(prep.failedPackId, 'user', Date.now())
+          : { ok: true };
+        if (retryGate && retryGate.ok === false) {
+          prepRetryDisabled = true;
+          if (retryGate.code === 'cooldown') {
+            prepRetry = t('firstrun_packs_retry_cooldown', '{n} 秒后可重试')
+              .replace('{n}', String(Math.max(1, Math.ceil((Number(retryGate.retryAfterMs) || 0) / 1000))));
+            if (!prepRetryTimer) {
+              prepRetryTimer = setTimeout(() => {
+                prepRetryTimer = 0;
+                try { canvas.view('state'); } catch (_) { /* 倒计时重画失败不挡重试 */ }
+              }, 1000);
+            }
+          } else {
+            prepRetry = t('firstrun_packs_retry_later_settings', '稍后在设置里再试');
+          }
+        } else {
+          prepRetry = t('tts_pack_retry', '重试');
+        }
+      }
       const readySub = (chrome && chrome.card === 'ready-tap')
         ? t('listen_ready_tap_sub', '不会自动开始 · 点「说{mine}」或「{other}」开始收音')
           .replace('{mine}', endonymOf(cfg && cfg.myLang))
@@ -4228,7 +4361,8 @@ const listenModel = (() => {
         prepText,
         prepBar: !!(chrome && chrome.card === 'not-ready' && !stalled && prepProgress),
         prepPct: prepLoading ? 0 : (prep.pct || 0),
-        prepRetry: stalled ? t('tts_pack_retry', '重试') : '',
+        prepRetry,
+        prepRetryDisabled,
         readySub,
       };
     },
