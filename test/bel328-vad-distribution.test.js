@@ -1,0 +1,148 @@
+// test/bel328-vad-distribution.test.js — BEL-328：VAD 与 LID 同一套分发/换边
+//
+// 本令只做「票面里、且不改生产分发」的部分：
+//   1. 客户端 VAD 清单有 `urlAlt`（两个 flavor 都走同一条中继），mtDeviceVadFor 按 flavor 解成字符串；
+//   2. VAD 下载走 LID 既有的 ModelSources urlAlt 链，不另起并行状态机；
+//   3. 仓库里能看到 VAD 的中继选源目标稿，并写明现网仍是固定 302、?src=other 不换边；
+//   4. TLS 排查有书面结论（未定因/未复现，不把小样本写成根因）。
+//
+// 这里钉的是**仓库与客户端**；不宣称现网已经换边、不宣称国际源已有对象。
+const fs = require('fs');
+const path = require('path');
+const { describe, test, ok, eq, deepEq, loadModule } = require('./harness');
+
+const ROOT = path.join(__dirname, '..');
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const CFG = read('app/device-models.config.js');
+const SOURCES = read('app/model-sources.js');
+const SHELL = read('src/app/shell-model.js');
+const LISTEN = read('src/app/listen-model.js');
+const RELAY = JSON.parse(read('deploy/models-relay/sources.json'));
+const CADDY = read('deploy/models-relay/Caddyfile.target');
+const RELAY_README = read('deploy/models-relay/README.md');
+const TLS_DOC = read('docs/bel328-vad-relay-tls-triage.md');
+
+const RELAY_VAD = 'https://api.belliedmonkey.com/models/silero_vad.onnx';
+const RELAY_ALT = RELAY_VAD + '?src=other';
+const VAD_SHA = '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6';
+
+describe('BEL-328 · VAD 清单与 flavor 解析', () => {
+  const M = loadModule('../app/device-models.config.js', { window: {} });
+
+  test('VAD 两个 flavor 的 url / urlAlt 都只写中继；urlAlt 逐字是 ?src=other', () => {
+    const raw = M.MT_DEVICE_VAD.files[0];
+    deepEq(raw.url, { global: RELAY_VAD, china: RELAY_VAD });
+    deepEq(raw.urlAlt, { global: RELAY_ALT, china: RELAY_ALT });
+    for (const flavor of ['china', 'global']) {
+      const f = M.mtDeviceVadFor(flavor).files[0];
+      eq(f.url, RELAY_VAD, flavor + ' url');
+      eq(f.urlAlt, RELAY_ALT, flavor + ' urlAlt');
+      ok(/^https:\/\/api\.belliedmonkey\.com\/models\//.test(f.url), flavor + ' url 不是中继');
+      ok(/^https:\/\/api\.belliedmonkey\.com\/models\//.test(f.urlAlt), flavor + ' urlAlt 不是中继');
+      ok(!/modelscope|huggingface|hf-mirror|cdn-lfs|github/i.test(f.url + f.urlAlt), flavor + ' 直连第三方托管');
+    }
+  });
+
+  test('mtDeviceVadFor 把 urlAlt 解成字符串（与 mtDeviceLidModelsFor 同形）', () => {
+    for (const flavor of ['china', 'global']) {
+      const vad = M.mtDeviceVadFor(flavor).files[0];
+      const lid = M.mtDeviceLidModelsFor(flavor).files[0];
+      eq(typeof vad.url, 'string', flavor + ' VAD url 不是字符串');
+      eq(typeof vad.urlAlt, 'string', flavor + ' VAD urlAlt 不是字符串');
+      eq(typeof lid.urlAlt, 'string', flavor + ' LID urlAlt 不是字符串');
+      ok(vad.urlAlt.indexOf('silero_vad.onnx') >= 0, flavor + ' VAD urlAlt 路径不对');
+    }
+  });
+
+  test('VAD 的 size / sha256 锚点一个字节都没动', () => {
+    ok(/path: 'silero_vad\.onnx', size: 643854,\s*sha256: '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6'/.test(CFG),
+      'VAD 锚点被改动了');
+    eq(M.MT_DEVICE_VAD.files[0].size, 643854);
+    eq(M.MT_DEVICE_VAD.files[0].sha256, VAD_SHA);
+  });
+
+  test('BEL-269 / 327 / 326 的既有锚点没被拆（LID / TTS / SenseVoice）', () => {
+    const anchors = [
+      [/path: 'speechbrain-ecapa-voxlingua107\.zip', size: 39614532,\s*sha256: 'f4fa066c9d949bff6709ef432fd4f56922ca288bf4825d219e4e2ada52d7eda1'/, 'LID ECAPA'],
+      [/path: 'kokoro-zh-en\.zip', size: 146767700,\s*sha256: '5bab4f620353a5d80f98f8bd0a5e68cbeedccfb1c68c53baa83b834a0e926326'/, 'TTS Kokoro'],
+      [/path: 'vits-mms-tha\.zip', size: 105167496,\s*sha256: '26ee310a040d3444a9240ba3591b0bee7b316ba9cbd6da9de6e582db97089250'/, 'TTS Thai'],
+      [/path: 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17\.zip',[\s\S]{0,160}?size: 160304482,[\s\S]{0,80}?sha256: '286a4b89c62be15c78f195b908bf746c80a655f07588346ee0383a8f20f21e04'/, 'SenseVoice'],
+    ];
+    for (const [re, name] of anchors) ok(re.test(CFG), name + ' 的 size/sha256 锚点被改动了');
+  });
+});
+
+describe('BEL-328 · VAD 下载走 LID 既有 urlAlt 链', () => {
+  test('ModelSources 查表把 vad 与 tts/lid 放同一张表', () => {
+    ok(/kind=in\.\(tts,lid,vad\)/.test(SOURCES), 'bt_model_sources 查询没有 vad');
+    ok(/urlAlt/.test(SOURCES), 'ModelSources 里没有 urlAlt 兜底');
+  });
+
+  test('三处 VAD 下载入口都接 ModelSources.run(spec[0])，失败才回直调', () => {
+    const entries = SHELL.match(/ModelSources\.run\(\[vad\][\s\S]{0,260}?NativeSpeech\.ensureVad\(spec\[0\]/g) || [];
+    eq(entries.length, 1, '首启包屏 VAD 没走 ModelSources');
+    const listenRuns = LISTEN.match(/ModelSources\.run\(\[(?:vad|vm)\][\s\S]{0,260}?NativeSpeech\.ensureVad\(spec\[0\]/g) || [];
+    eq(listenRuns.length, 2, '听译页两处 VAD 下载没有都走 ModelSources');
+    ok((SHELL.match(/packTierFromAttempts\(r\.attempts\)/g) || []).length >= 2, 'VAD/LID 失败 tier 没有记录');
+    ok((LISTEN.match(/packTierFromAttempts\(r\.attempts\)/g) || []).length >= 2, '听译两处 VAD 失败 tier 没有记录');
+    ok(/ModelSources\.run\(\[lid\]/.test(SHELL), '首启 LID 既有 ModelSources 路径被拆了');
+    ok(/NativeSpeech\.ensureLid\(lm/.test(LISTEN), '听译 LID 既有直调路径被拆了');
+  });
+
+  test('BEL-327 的删候选预算 / 失败原因记录仍在', () => {
+    ok(/vadRepairBudget\.take\(lastVadFailReason\)/.test(SHELL), '首启 VAD 删候选预算丢了');
+    ok(/vadRepairBudget\.take\(lastVadFailReason\)/.test(LISTEN), '听译 VAD 删候选预算丢了');
+    ok(/lastVadFailReason = String\(\(e && e\.reason\) \|\| ''\)/.test(SHELL), '首启 VAD 失败原因丢了');
+    ok(/lastVadFailReason = String\(\(e && e\.reason\) \|\| ''\)/.test(LISTEN), '听译 VAD 失败原因丢了');
+  });
+});
+
+describe('BEL-328 · 仓库里的中继选源目标稿（只写入仓库）', () => {
+  test('VAD 与 LID 在 sources.json 里同形：同 kind 维度、默认/换边关系相反', () => {
+    const lid = RELAY.files['speechbrain-ecapa-voxlingua107.zip'];
+    const vad = RELAY.files['silero_vad.onnx'];
+    ok(lid && vad, 'sources.json 缺 LID 或 VAD 条目');
+    deepEq(Object.keys(vad).sort(), Object.keys(lid).sort(), 'VAD 与 LID 的选源字段不同形');
+    eq(vad.kind, 'vad');
+    eq(lid.kind, 'lid');
+    deepEq(vad.default, { china: 'cn', global: 'intl' });
+    deepEq(vad.other, { china: 'intl', global: 'cn' });
+    deepEq(vad.default, lid.default);
+    deepEq(vad.other, lid.other);
+    eq(vad.handle, '/models/silero_vad.onnx');
+    eq(vad.response, '302');
+  });
+
+  test('目标稿 Caddyfile 两条都是 reverse_proxy（不是固定 redir）', () => {
+    ok(/handle \/models\/silero_vad\.onnx \{[\s\S]*?reverse_proxy bt-models:8000[\s\S]*?header_up X-Real-IP/.test(CADDY),
+      'VAD handle 不是 bt-models 按 IP 选源');
+    ok(/handle \/models\/speechbrain-ecapa-voxlingua107\.zip \{[\s\S]*?reverse_proxy bt-models:8000[\s\S]*?header_up X-Real-IP/.test(CADDY),
+      'LID handle 不是 bt-models 按 IP 选源');
+    ok(!/^\s*redir\s/m.test(CADDY), '目标片段里仍有固定 redir');
+  });
+
+  test('README 写明现网差异：仍固定 302、?src=other 仍不换边、本 PR 未部署', () => {
+    ok(/固定\s*302/.test(RELAY_README), 'README 没写现网仍是固定 302');
+    ok(/\?src=other[^\n]*不(?:会)?换边|换边不生效/.test(RELAY_README), 'README 没写现网 ?src=other 仍不换边');
+    ok(/不部署|未部署/.test(RELAY_README), 'README 没写本 PR 不部署');
+    ok(/不重载 Caddy|不改生产/.test(RELAY_README), 'README 没写不改生产');
+    ok(!/modelscope\.cn|huggingface\.co|hf-mirror/.test(read('deploy/models-relay/sources.json')
+      + CADDY + RELAY_README), '公开目标稿写入了真实上游地址');
+  });
+});
+
+describe('BEL-328 · TLS 只读排查书面结论', () => {
+  test('结论是「未定因/未复现」，不把小样本写成根因', () => {
+    ok(/没有定因|未定因/.test(TLS_DOC), 'TLS 文档没有明确「未定因」');
+    ok(/没有复现|未复现/.test(TLS_DOC), 'TLS 文档没有明确「未复现」');
+    ok(/不能写成「国际链路坏了」|不能写成「中继 VAD TLS 配置有错」/.test(TLS_DOC), 'TLS 文档没有禁止误结论');
+    ok(/第一跳|目标 CDN/.test(TLS_DOC), 'TLS 文档没有区分第一跳/目标 CDN');
+    ok(/2\/6|小样本/.test(TLS_DOC), 'TLS 文档没有交代小样本');
+  });
+
+  test('文档记录了杭州方向无断开与现网响应差异', () => {
+    ok(/20× 302|20 次 HEAD/.test(TLS_DOC) || /30 次 HEAD/.test(TLS_DOC), 'TLS 文档缺少样本数');
+    ok(/cache-control: no-store/.test(TLS_DOC) && /via/.test(TLS_DOC), 'TLS 文档缺少响应头差异');
+    ok(/TLS 1\.3|TLSv1\.3/.test(TLS_DOC), 'TLS 文档缺少 TLS 版本');
+  });
+});

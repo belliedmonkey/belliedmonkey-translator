@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 0,
+  "relayBase": "https://api.belliedmonkey.com/models/",
+  "note": "Public source-selection policy only. Upstream host URLs and the bt-models/Caddy deployment stay in the private hosted/compliance repos (BOUNDARY.md §2). This file is NOT deployed by BEL-328; it records the target shape verified against live behavior on 2026-11-30.",
+  "sourceAliases": {
+    "cn": "modelscope",
+    "intl": "huggingface"
+  },
+  "files": {
+    "speechbrain-ecapa-voxlingua107.zip": {
+      "kind": "lid",
+      "handle": "/models/speechbrain-ecapa-voxlingua107.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
+    "silero_vad.onnx": {
+      "kind": "vad",
+      "handle": "/models/silero_vad.onnx",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    }
+  }
+}

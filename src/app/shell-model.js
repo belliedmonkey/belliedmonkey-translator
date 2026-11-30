@@ -2305,11 +2305,27 @@ export function bootShell() {
         packInfo = {
           pack_kind: 'vad', pack_id: 'vad', surface: packSurfaceNow(),
           source: packSourceFromSpec(vad),
-          // VAD 直调原生，没有换源链 ⇒ 不写 tier（判不出就整键省略）。
+          // VAD 与 LID 同一套 ModelSources：tier 在失败时才确定；直调路径不写 tier。
           size: packSizeFromSpec(vad), progress: 0,
         };
         try {
-          await runPackUnit(packInfo, () => NativeSpeech.ensureVad(vad, onProg), 'vad');
+          await runPackUnit(packInfo, async () => {
+            if (typeof ModelSources !== 'undefined' && ModelSources && typeof ModelSources.run === 'function') {
+              const r = await ModelSources.run([vad], flavorNow(), (spec) => NativeSpeech.ensureVad(spec[0], onProg));
+              if (r && r.ok === false) {
+                packInfo.tier = packTierFromAttempts(r.attempts);
+                throw Object.assign(new Error(String(r.why || 'vad')), {
+                  mtBaseFailed: true,
+                  reason: r.why || 'download',
+                  tier: packInfo.tier,
+                  size: packInfo.size,
+                  progress: packInfo.progress,
+                });
+              }
+            } else {
+              await NativeSpeech.ensureVad(vad, onProg);
+            }
+          }, 'vad');
         } catch (e) {
           // BEL-327：记住失败原因，下一次「用户手动重试」才有资格删候选再下。
           lastVadFailReason = String((e && e.reason) || '');

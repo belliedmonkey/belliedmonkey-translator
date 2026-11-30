@@ -77,8 +77,12 @@ const getRange = (url, bytes, hops = 0) => new Promise((resolve) => {
   let bad = 0, checked = 0;
   for (const m of [...MT_DEVICE_TTS_MODELS, MT_DEVICE_LID, MT_DEVICE_VAD]) {
     for (const f of m.files) {
+      // BEL-328：urlAlt 也是要真下得到的地址（VAD 与 LID 同形）；默认与备源都探。
       const urls = ['global', 'china']
-        .map((fl) => [fl, f.url[fl]])
+        .flatMap((fl) => [
+          [fl + ' url', f.url && f.url[fl]],
+          [fl + ' urlAlt', f.urlAlt && f.urlAlt[fl]],
+        ])
         .filter(([, u]) => typeof u === 'string' && u);
       for (const [tag, u] of urls) {
         checked++;

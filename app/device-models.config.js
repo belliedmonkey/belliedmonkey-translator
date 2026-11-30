@@ -187,13 +187,25 @@ var MT_DEVICE_VAD = {
       global: MT_MODEL_RELAY + 'silero_vad.onnx',
       china: MT_MODEL_RELAY + 'silero_vad.onnx',
     },
+    // BEL-328：备源 = 同一条中继的 `?src=other`，与 LID 逐字同形。按 IP 选源由服务端
+    // `bt-models` 做，真实托管不写在这里；客户端只认得 api.belliedmonkey.com。
+    // 发布前现网仍是固定 302 到国内源，`?src=other` 不会换边 —— 见 deploy/models-relay/README.md。
+    urlAlt: {
+      global: MT_MODEL_RELAY + 'silero_vad.onnx?src=other',
+      china: MT_MODEL_RELAY + 'silero_vad.onnx?src=other',
+    },
   }],
 };
 
+// 给原生的形状：url / urlAlt 按 flavor 解开成字符串（原生不认 flavor）。
+// BEL-328：VAD 之前只解了 url，与 LID 不同形；换边下载会拿到对象而不是字符串。
 function mtDeviceVadFor(flavor) {
   const f = flavor === 'china' ? 'china' : 'global';
   return Object.assign({}, MT_DEVICE_VAD, {
-    files: MT_DEVICE_VAD.files.map((x) => Object.assign({}, x, { url: typeof x.url === 'string' ? x.url : x.url[f] })),
+    files: MT_DEVICE_VAD.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
   });
 }
 
