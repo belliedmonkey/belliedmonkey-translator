@@ -3784,6 +3784,30 @@
   "firstrun_packs_stt_slow": {
     "message": "La descarga del paquete de voz del sistema está bloqueada — revisa la conexión e inténtalo de nuevo."
   },
+  "firstrun_packs_system_wait": {
+    "message": "Esperando el paquete de idioma del sistema: hasta unos 2 minutos"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "El paquete de idioma del sistema no respondió en estos 2 minutos. Puedes intentarlo de nuevo. No es necesariamente un problema de red."
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "Reintentar en {n} s"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "Intentar más tarde en Ajustes"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "Este paquete de idioma no superó la verificación de archivos (error de carga o de suma de comprobación). Por ahora no se reintentará automáticamente; puedes intentarlo más tarde en Ajustes › Paquetes de idioma."
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "Este paquete de idioma alcanzó el límite de reintentos de hoy. Puedes elegir «Añadir paquetes más tarde y continuar» e intentarlo más tarde en Ajustes."
+  },
+  "firstrun_packs_disk_full": {
+    "message": "No hay suficiente espacio en el dispositivo. Libera espacio e inténtalo de nuevo."
+  },
+  "firstrun_packs_unsupported": {
+    "message": "Este dispositivo no admite este paquete de idioma."
+  },
   "engine_status_ok": {
     "message": "Configurado con tu cuenta: traducción · transcripción · lectura — usable aquí mismo"
   },
