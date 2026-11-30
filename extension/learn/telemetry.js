@@ -364,7 +364,10 @@ var MTTelemetry = (() => {
         }
       } catch (_) {}
     }
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+    if (data === null || data === undefined) return null;             // 没有 body
+    if (typeof data !== 'object' || Array.isArray(data)) {            // 有 body 但不是契约对象
+      return { accepted: null, rejected: [], contract: false };
+    }
     const accepted = Number.isInteger(data.accepted) && data.accepted >= 0 ? data.accepted : null;
     return {
       accepted,
