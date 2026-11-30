@@ -4302,6 +4302,13 @@ export function bootShell() {
       });
     } catch (_) {}
 
+    // BEL-266：owner 纠正必须在**后端开关之前**。后台关闭的构建会从下面直接
+    // return（同步未启用），但「老安装上 BYOK key 带着 grant* owner」与同步无关：
+    // 不纠正，第一条翻译/朗读请求就会被 key_owner_mismatch 拦在自家配置外。
+    // 与 ensureDefaults 共用同一份 ownerCorrectionPatch + ownerFix257 标记，重复
+    // 调用是 no-op。
+    try { await settingsModel.correctKeyOwners(); } catch (_) {}
+
     // The app must honour the SAME shipping switch as the extension. `MT_BACKEND
     // .enabled === false` promises there is "no path to an account or to our server"
     // — and an app whose entire job is signing in and pulling is exactly such a path.

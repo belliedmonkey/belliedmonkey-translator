@@ -985,9 +985,13 @@ export default function SettingsView() {
       apiBaseUrl: $('notes-base-url').value.trim(),
       apiModel: $('notes-model').value.trim(),
     };
-    await settingsModel.set(cfgNow);
+    // BEL-266：App 的 notes 组用的是 chat 那组键（provider/apiKey），所以 owner
+    // 写 apiKeyOwner。与 key 同一笔落盘 —— 分开写会留一个「key 换了、owner 还是
+    // 上一家」的窗口（下一次解析请求正好撞 key_owner_mismatch）。
+    const saved = await settingsModel.saveModelKey(cfgNow, 'apiKey', cfgNow.apiKey, cfgNow.provider);
     LearnNotes.configure({
       provider: cfgNow.provider, apiKey: cfgNow.apiKey,
+      keyOwner: saved.apiKeyOwner || '',
       baseUrl: cfgNow.apiBaseUrl, model: cfgNow.apiModel,
     });
   }
@@ -1012,10 +1016,13 @@ export default function SettingsView() {
       sttBaseUrl: $('stt-base-url').value.trim(),
       sttModel: $('stt-model').value.trim(),
     };
-    await settingsModel.set(c);
+    // BEL-266：手动填 STT key / 换 STT 引擎都把 sttKeyOwner 一起重写。owner 跟
+    // **写入时选中的引擎**走，不沿用存储里的旧引擎值。
+    const saved = await settingsModel.saveModelKey(c, 'sttApiKey', c.sttApiKey, c.sttEngine);
     if (typeof LearnSpeech !== 'undefined') {
       LearnSpeech.configure({
         engineId: c.sttEngine, apiKey: c.sttApiKey,
+        keyOwner: saved.sttKeyOwner || '',
         baseUrl: c.sttBaseUrl, model: c.sttModel,
       });
     }
@@ -1340,7 +1347,11 @@ export default function SettingsView() {
         const id = sel.value;
         // Voice names don't carry across engines (a voiceURI means nothing to a
         // speech endpoint, 'alloy' means nothing to the system) — reset it.
-        await settingsModel.set({ ttsEngine: id, ttsVoice: '' });
+        // BEL-266：换引擎同时把 ttsKeyOwner 重写成**新选中的引擎**，不沿用旧值。
+        // owner 与 ttsEngine/key 同一笔落盘，下一次朗读请求立刻按新归属判。
+        const ttsKey = $('tts-api-key').value.trim();
+        const saved = await settingsModel.saveModelKey({ ttsEngine: id, ttsVoice: '' },
+          'ttsApiKey', ttsKey, id);
         // 选了引擎而朗读模式还是「关」= 配好了却永远不出声的语音。一键配置早就是这条
         // 规则（quick-setup.js：ttsMode off → assist）；手动路径不做，配完 key ▶ 照样不出现。
         if (id && $('tts-mode').value === 'off') {
@@ -1351,7 +1362,8 @@ export default function SettingsView() {
         await paintVoices('');
         settingsModel.liveTtsConfigure({
           engineId: $('tts-engine').value,
-          apiKey: $('tts-api-key').value.trim(),
+          apiKey: ttsKey,
+          keyOwner: saved.ttsKeyOwner || '',
           baseUrl: $('tts-base-url').value.trim(),
           model: $('tts-model').value.trim(),
           voice: $('tts-voice').value,
@@ -1364,16 +1376,19 @@ export default function SettingsView() {
     });
     for (const id of ['tts-api-key', 'tts-base-url', 'tts-model']) {
       $(id).addEventListener('change', async () => {
-        await settingsModel.set({
+        // BEL-266：手动填 TTS key 也写 ttsKeyOwner；vendor 取写入时下拉里的当前值。
+        const c = {
           ttsApiKey: $('tts-api-key').value.trim(),
           ttsBaseUrl: $('tts-base-url').value.trim(),
           ttsModel: $('tts-model').value.trim(),
-        });
+        };
+        const saved = await settingsModel.saveModelKey(c, 'ttsApiKey', c.ttsApiKey, $('tts-engine').value);
         settingsModel.liveTtsConfigure({
           engineId: $('tts-engine').value,
-          apiKey: $('tts-api-key').value.trim(),
-          baseUrl: $('tts-base-url').value.trim(),
-          model: $('tts-model').value.trim(),
+          apiKey: c.ttsApiKey,
+          keyOwner: saved.ttsKeyOwner || '',
+          baseUrl: c.ttsBaseUrl,
+          model: c.ttsModel,
           voice: $('tts-voice').value,
         });
       });
