@@ -281,7 +281,20 @@ async function handleTelemetrySend(msg) {
   const timer = setTimeout(() => ctrl.abort(), TELEMETRY_TIMEOUT_MS);
   try {
     const r = await fetch(msg.url, Object.assign({}, init, { signal: ctrl.signal }));
-    return { ok: !!(r && r.ok), status: (r && r.status) || 0 };
+    const out = { ok: !!(r && r.ok), status: (r && r.status) || 0 };
+    // BEL-229：ingest 对非法事件仍回 HTTP 200，拒收信息只在 body 里。SW 只把
+    // accepted / rejected 这一层契约带回内容脚本；发送与放行逻辑一个字都不改。
+    if (r && r.ok && typeof r.json === 'function') {
+      try {
+        const data = await r.json();
+        if (data && typeof data === 'object' && !Array.isArray(data)) {
+          out.bodyPresent = true;
+          if (Number.isInteger(data.accepted) && data.accepted >= 0) out.accepted = data.accepted;
+          if (Array.isArray(data.rejected)) out.rejected = data.rejected;
+        }
+      } catch (_) {}
+    }
+    return out;
   } catch (e) {
     return { ok: false, error: String((e && e.name) || (e && e.message) || e) };
   } finally {
