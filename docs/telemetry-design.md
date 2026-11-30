@@ -1091,7 +1091,7 @@ ingest 对非法事件仍回 **HTTP 200**，拒收信息只在 body 的 `rejecte
 
 | 键 | 含义 |
 |---|---|
-| `mtTelemetryServerRejected` | 服务端明确拒收的事件数（发了但被拒） |
+| `mtTelemetryServerRejected` | 服务端明确拒收的事件数（按每次发送尝试、按条计） |
 | `mtTelemetryServerDropped` | 拒收到上限后从队列拿掉的事件数 |
 | `mtTelemetryDirectFail` | 没发出去 / 非 2xx 传输失败（原有语义，不动） |
 | `mtTelemetryDropped` | 队列超过 200 条丢最旧（原有语义，不动） |
