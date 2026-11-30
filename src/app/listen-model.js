@@ -36,7 +36,7 @@ import * as PackProgress from './pack-progress.js';
 import * as ASRQuota from './asr-quota.js';   // 识别语言名额的本机记忆（第 5 轮 A / 改稿 H）
 import * as MicPerm from './mic-permission.js';   // BEL-273：进听译前的麦克风权限状态机
 import * as TelemetrySession from './telemetry-session.js';   // BEL-223/225/226 的 launch_id/surface/gate
-import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, createVadRepairBudget } from './pack-unit.js';   // BEL-290：两处裸 ensureVad 的 start→ok/fail
+import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, packTierFromAttempts, createVadRepairBudget } from './pack-unit.js';   // BEL-290：两处裸 ensureVad 的 start→ok/fail；BEL-328：VAD 换源 tier
 import { packRetryShared, packFailureReason } from './pack-retry-policy.js';   // BEL-326：冷却/24h 上限（与首启包屏同一份规则）
 import * as PackPending from './pack-pending.js';   // BEL-269：跳过包屏后入口必须说「包未就绪」
 import { createHalt, meterText, failSurface } from './n26-session.js';
@@ -1693,19 +1693,33 @@ const listenModel = (() => {
           // 原生 ensureVad 本身照旧不因取消而中断。
           const vadUnitInfo = {
             pack_kind: 'vad', pack_id: 'vad', surface: 'listen', source: packSourceFromSpec(vm),
-            // VAD 直调 ensureVad：没有换源链 ⇒ tier 省略；大小取清单声明值。
+            // BEL-328：VAD 与 LID 同一套 ModelSources；tier 在失败时才确定，直调路径不写 tier。
             size: packSizeFromSpec(vm), progress: 0,
           };
-          const p = cancellable(reportPackUnit(TelemetrySession, vadUnitInfo, () => {
+          const p = cancellable(reportPackUnit(TelemetrySession, vadUnitInfo, async () => {
             // stampBase 与 info 是同一个对象：失败时 reportPackUnit 会读到最后的 progress。
             vadInfo = vadUnitInfo;
-            return NativeSpeech.ensureVad(vm, stampBase).catch((e) => {
+            try {
+              if (typeof ModelSources !== 'undefined' && ModelSources && typeof ModelSources.run === 'function') {
+                const r = await ModelSources.run([vm], Registry.flavor() || 'global',
+                  (spec) => NativeSpeech.ensureVad(spec[0], stampBase));
+                if (r && r.ok === false) {
+                  vadUnitInfo.tier = packTierFromAttempts(r.attempts);
+                  throw Object.assign(new Error(String(r.why || 'vad')), {
+                    mtBaseFailed: true, reason: r.why || 'download', tier: vadUnitInfo.tier,
+                    size: vadUnitInfo.size, progress: vadUnitInfo.progress,
+                  });
+                }
+              } else {
+                await NativeSpeech.ensureVad(vm, stampBase);
+              }
+            } catch (e) {
               lastVadFailReason = String((e && e.reason) || '');
               packRetry.noteFailure('vad', packFailureReason(e));
               prep.failedPackId = 'vad';
               prep.failedReason = packFailureReason(e);
               throw e;
-            });
+            }
           }, (e) => packFailCode(e, 'vad')));
           inflight = p;
           await racePack(p);
@@ -2994,22 +3008,37 @@ const listenModel = (() => {
         // BEL-293：这次 VAD 单元的归因上下文；进度仍来自既有 onProg。
         const vadUnitInfo = {
           pack_kind: 'vad', pack_id: 'vad', surface: funnelSurface(), source: packSourceFromSpec(vm),
-          // VAD 直调 ensureVad：没有换源链 ⇒ tier 省略。
+          // BEL-328：VAD 与 LID 同一套 ModelSources；tier 在失败时才确定，直调路径不写 tier。
           size: packSizeFromSpec(vm), progress: 0,
+        };
+        const onVadProg = (m) => {
+          const named = FirstRun.nameProgress(Object.assign({}, m, { name: baseName }), baseName);
+          dlLang = named.name;
+          prep.name = named.name;
+          if (typeof named.fraction === 'number') {
+            prep.pct = Math.round(named.fraction * 100);
+            vadUnitInfo.progress = prep.pct;
+          }
         };
         try {
           // BEL-290：实时听译首启的裸 ensureVad 也接同一条 start→ok/fail。
           // ensurePacksForPair 被对话与实时字幕的 beginPipeline 共用（start() 不分模式），
           // 所以面按当前页面报：对话 listen / 字幕 live_caption（funnelSurface 的既有判据）。
-          await reportPackUnit(TelemetrySession, vadUnitInfo, () => NativeSpeech.ensureVad(vm, (m) => {
-            const named = FirstRun.nameProgress(Object.assign({}, m, { name: baseName }), baseName);
-            dlLang = named.name;
-            prep.name = named.name;
-            if (typeof named.fraction === 'number') {
-              prep.pct = Math.round(named.fraction * 100);
-              vadUnitInfo.progress = prep.pct;
+          await reportPackUnit(TelemetrySession, vadUnitInfo, async () => {
+            if (typeof ModelSources !== 'undefined' && ModelSources && typeof ModelSources.run === 'function') {
+              const r = await ModelSources.run([vm], Registry.flavor() || 'global',
+                (spec) => NativeSpeech.ensureVad(spec[0], onVadProg));
+              if (r && r.ok === false) {
+                vadUnitInfo.tier = packTierFromAttempts(r.attempts);
+                throw Object.assign(new Error(String(r.why || 'vad')), {
+                  mtBaseFailed: true, reason: r.why || 'download', tier: vadUnitInfo.tier,
+                  size: vadUnitInfo.size, progress: vadUnitInfo.progress,
+                });
+              }
+            } else {
+              await NativeSpeech.ensureVad(vm, onVadProg);
             }
-          }), (e) => packFailCode(e, 'vad'));
+          }, (e) => packFailCode(e, 'vad'));
           prep.assets.vad = true;
           vadRepairBudget.settle(true);
           lastVadFailReason = '';

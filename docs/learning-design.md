@@ -3562,6 +3562,9 @@ zh → th → ko → fr → ja → es → la → ru → ur → ko → el → ar 
    代价：清晰音频上第一句的预览再晚 ~1.5s。
 2. **silero VAD 只把话音喂给 LID**（`MTDeviceVad`，644KB，走既有模型通道、sha256 钉住）。
    `MTDeviceLid.feed(_:speech:)` 的 `speech` 现在由它给（拿不到 VAD ⇒ 退回原来的能量门）。
+   **2026-11-30 BEL-328**：VAD 与 LID 登记进同一张 `bt_model_sources`（`kind=vad`），客户端补
+   `urlAlt=?src=other`，下载失败走 LID 同一条 `ModelSources` 换边链。现网中继仍是固定 302 到国内源，
+   `?src=other` 不会换边 —— 发布许可前不要写成已生效；公仓 `deploy/models-relay/` 只是目标稿。
    实测它单独不够：**只喂 VAD 确认的语音段，whisper-tiny 在这条音频上仍只有 19% 判成泰语**
    （`en 4 / de 3 / th 4 / sv 2 / es·fi·la·fr·pt·ms·da·zh 各 1`，VAD 判出 43% 的声音是语音）。
 
