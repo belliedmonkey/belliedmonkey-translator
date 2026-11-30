@@ -141,6 +141,22 @@ describe('BEL-229 · 直连：200 + rejected 不清队列', () => {
     eq(store[T.KEYS.srvRej], 1);
   });
 
+  test('队列内部字段 _r / _b 绝不进请求体', async () => {
+    const bodies = [];
+    const { T, store } = loadDirect(async (url, init) => {
+      bodies.push(JSON.parse(init.body));
+      return json({ accepted: 0, rejected: [{ index: 0 }] });
+    });
+    seed(T, store, 1);
+    await flushNow(T, store);
+    ok(queue(T, store)[0]._b, '第一次发送应给队列项带上内部 batch id');
+    await flushNow(T, store);
+    const row = bodies[bodies.length - 1][0];
+    ok(!('_r' in row), '_r 不能进请求体');
+    ok(!('_b' in row), '_b 不能进请求体');
+    deepEq(Object.keys(row).sort(), ['device', 'flavor', 'host', 'install_id', 'name', 'props', 'ts', 'ui', 'v']);
+  });
+
   test('200 + 有 body 但没有 accepted ⇒ 不当成功（保留队列）', async () => {
     const { T, store } = loadDirect(async () => json({ rejected: [] }));
     seed(T, store, 1);
