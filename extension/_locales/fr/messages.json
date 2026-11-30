@@ -3784,6 +3784,30 @@
   "firstrun_packs_stt_slow": {
     "message": "Le téléchargement du pack vocal système est bloqué — vérifiez la connexion et réessayez."
   },
+  "firstrun_packs_system_wait": {
+    "message": "En attente du pack de langue système — jusqu'à environ 2 minutes"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "Le pack de langue système n'a pas répondu dans ces 2 minutes. Vous pouvez réessayer. Ce n'est pas forcément un problème de réseau."
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "Réessayer dans {n} s"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "Réessayer plus tard dans Réglages"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "Ce pack de langue a échoué à la vérification des fichiers (échec de chargement ou de somme de contrôle). Il ne sera pas réessayé automatiquement pour l'instant ; vous pouvez réessayer plus tard dans Réglages › Packs de langue."
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "Ce pack de langue a atteint la limite de tentatives du jour. Vous pouvez choisir « Ajouter des packs plus tard et continuer » puis réessayer plus tard dans Réglages."
+  },
+  "firstrun_packs_disk_full": {
+    "message": "Espace de stockage insuffisant. Libérez de l'espace et réessayez."
+  },
+  "firstrun_packs_unsupported": {
+    "message": "Cet appareil ne prend pas en charge ce pack de langue."
+  },
   "engine_status_ok": {
     "message": "Configuré avec votre compte : traduction · transcription · lecture — utilisable ici"
   },

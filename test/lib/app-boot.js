@@ -18,7 +18,7 @@ const { makeChrome } = require('../stubs');
 // AppShell renders these sections with `hidden` in the markup. Every other
 // looked-up element is visible by default, like the real document.
 const HIDDEN_BY_DEFAULT = new Set([
-  'signed-out', 'signed-in', 'firstrun-packs', 'packs-pending', 'packs-skip',
+  'signed-out', 'signed-in', 'firstrun-packs', 'packs-pending', 'packs-skip', 'packs-err',
 ]);
 
 function makeElement(id) {
@@ -164,7 +164,7 @@ function bootApp(opts = {}) {
       reason: () => 'test',
       ensureDeviceReady: async () => ({ ok: true }),
     },
-    NativeSpeech: {
+    NativeSpeech: Object.assign({
       // The three kinds are probed through these two surfaces: ASR assets,
       // TTS device status and the lid/vad base components.
       probe: async () => (probe.ready
@@ -174,7 +174,7 @@ function bootApp(opts = {}) {
       lidProbe: async () => ({ ok: probe.ready }),
       vadProbe: async () => ({ ok: probe.ready }),
       onNetwork: () => () => {},
-    },
+    }, opts.nativeSpeech || {}),
     NativeAudio: {
       available: () => true,
       audioCaps: () => ({ system: 'ok' }),

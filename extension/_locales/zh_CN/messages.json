@@ -3785,6 +3785,30 @@
   "firstrun_packs_stt_slow": {
     "message": "系统语言包下载没动静 — 检查网络，再点一次。"
   },
+  "firstrun_packs_system_wait": {
+    "message": "正在等待系统语言包，最多约 2 分钟"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "系统语言包这 2 分钟里没有返回，可以再试一次。这不一定是网络断开。"
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "{n} 秒后可重试"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "稍后在设置里再试"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "这个语言包的文件校验没通过（加载或校验失败），先不自动重试。稍后可到「设置 › 语言包」再试。"
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "这个语言包今天的重试次数到上限了。可以先「稍后补包，先进入」，之后到设置里再试。"
+  },
+  "firstrun_packs_disk_full": {
+    "message": "设备空间不足，清理空间后再试。"
+  },
+  "firstrun_packs_unsupported": {
+    "message": "这台设备不支持这个语言包。"
+  },
   "engine_status_ok": {
     "message": "登录已配好：翻译 · 转写 · 朗读 —— 这一屏可以直接用"
   },
