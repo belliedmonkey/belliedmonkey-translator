@@ -7,10 +7,13 @@
 // ── 协议（app/native-speech.js 的 PROTOCOL 与这里逐字对表，npm test 钉住）──────────
 //   JS → 原生：stt-probe {locales} · stt-assets {locales} · stt-start {locales, vadMs?, vadLevel?, zhAsrE1Arm?, senseVoiceModels?} · stt-stop
 //             tts-probe {models} · tts-assets {models} · tts-speak {id, text, lang, rate?} · tts-stop
+//             vad-probe {models} · vad-assets {models} · vad-reset {models, req}
 //   原生 → JS：stt-state {state: ready|unsupported|failed|ended, reason?, assets?}
-//             assets-progress {kind: stt|tts, locale, fraction, state: downloading|installed|failed|missing|unsupported}
+//             assets-progress {kind: stt|tts|lid|vad, locale, fraction, state: downloading|installed|failed|missing|unsupported}
 //             stt-partial {locale, text, conf} · stt-final {locale, text, conf, alts, t0, t1}
 //             tts-state {state: ready|assets|failed, langs, reason?} · tts-start {id} · tts-end {id} · tts-failed {id, reason}
+//             lid-state {state: ready|assets|failed} · vad-state {state: ready|assets|failed, reason?}
+//             vad-reset-done {req}
 //
 // ── 音频从哪儿来 ───────────────────────────────────────────────────────────────
 // 不第二次装 tap。MTAudioBridge 的 micSink 把 inputNode 原生格式的缓冲交到这里，转成 analyzer 要的
@@ -219,6 +222,8 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             }
         case "vad-probe":  MTDeviceVad.shared.probe(models: body["models"])
         case "vad-assets": MTDeviceVad.shared.install(models: body["models"])
+        // BEL-327：手动「删掉本地候选再下」的一次性出口（JS 侧限额，见 pack-unit.js）。
+        case "vad-reset":  MTDeviceVad.shared.resetCandidate(models: body["models"], req: (body["req"] as? String) ?? "")
         case "network":    emit(["type": "network", "kind": netKind])
         case "tts-speak":  if (body["backend"] as? String) == "system" { system.speak(body) } else { speech.speak(body) }
         case "tts-stop":   speech.stop(); system.stop()
@@ -1075,7 +1080,7 @@ final class MTDeviceSpeech {
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
                         let before = done
                         var lastEmit = 0.0
-                        let tmp = try await MTDeviceSpeech.fetch(url) { [weak self] frac in
+                        let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { [weak self] frac in
                             // ≤ 4 次/秒：每个字节回调都过桥会把主线程淹掉
                             let now = Date().timeIntervalSince1970
                             guard now - lastEmit >= 0.25 else { return }
@@ -1516,6 +1521,7 @@ final class MTBackgroundDownloader: NSObject, URLSessionDownloadDelegate {
 
     private struct Job {
         let url: URL
+        let expectedSize: Int64?            // BEL-327：清单声明大小（nil/0 = 未知）
         let progress: (Double) -> Void
         let completion: (Result<URL, Error>) -> Void
         let attempt: Int
@@ -1540,15 +1546,17 @@ final class MTBackgroundDownloader: NSObject, URLSessionDownloadDelegate {
         session = URLSession(configuration: cfg, delegate: self, delegateQueue: nil)
     }
 
-    func fetch(_ url: URL, progress: @escaping (Double) -> Void) async throws -> URL {
+    /// `expectedSize` 来自清单（`files[].size`）。给了就在返回临时文件之前核对 HTTP 状态、
+    /// Content-Type、声明长度与实际字节数；BEL-327 要的是「不是模型正文就别拿去哈希」。
+    func fetch(_ url: URL, expectedSize: Int64? = nil, progress: @escaping (Double) -> Void) async throws -> URL {
         try await withCheckedThrowingContinuation { c in
             q.async {
-                self.start(url, attempt: 0, resumeData: nil, progress: progress) { r in c.resume(with: r) }
+                self.start(url, attempt: 0, resumeData: nil, expectedSize: expectedSize, progress: progress) { r in c.resume(with: r) }
             }
         }
     }
 
-    private func start(_ url: URL, attempt: Int, resumeData: Data?, progress: @escaping (Double) -> Void,
+    private func start(_ url: URL, attempt: Int, resumeData: Data?, expectedSize: Int64?, progress: @escaping (Double) -> Void,
                        completion: @escaping (Result<URL, Error>) -> Void) {
         let task: URLSessionDownloadTask
         if let rd = resumeData, !rd.isEmpty {
@@ -1556,7 +1564,7 @@ final class MTBackgroundDownloader: NSObject, URLSessionDownloadDelegate {
         } else {
             task = session.downloadTask(with: url)
         }
-        jobs[task.taskIdentifier] = Job(url: url, progress: progress, completion: completion, attempt: attempt)
+        jobs[task.taskIdentifier] = Job(url: url, expectedSize: expectedSize, progress: progress, completion: completion, attempt: attempt)
         task.resume()
     }
 
@@ -1575,8 +1583,23 @@ final class MTBackgroundDownloader: NSObject, URLSessionDownloadDelegate {
     }
 
     func urlSession(_ s: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
-        if let h = downloadTask.response as? HTTPURLResponse, !(200..<300).contains(h.statusCode) {
-            settle(downloadTask, .failure(URLError(.badServerResponse))); return
+        var job: Job?
+        q.sync { job = jobs[downloadTask.taskIdentifier] }
+        let status = (downloadTask.response as? HTTPURLResponse)?.statusCode ?? 0
+        let mime = downloadTask.response?.mimeType
+        let declared = downloadTask.response?.expectedContentLength ?? -1
+        let attrs = try? FileManager.default.attributesOfItem(atPath: location.path)
+        let actual = (attrs?[.size] as? NSNumber)?.int64Value ?? 0
+        // BEL-327：先过闸（HTTP / 明显非模型 Content-Type / 大小 / 短响应），再交给
+        // 调用方的 Data(contentsOf:)+sha256。闸门失败在这里就删临时文件并收尾。
+        do {
+            try MTModelDownloadGate.validate(status: status, mime: mime,
+                                             expectedSize: job?.expectedSize ?? 0,
+                                             declaredLength: declared, actualSize: actual,
+                                             head: MTModelDownloadGate.readHead(location))
+        } catch {
+            try? FileManager.default.removeItem(at: location)
+            settle(downloadTask, .failure(error)); return
         }
         let keep = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         do { try FileManager.default.moveItem(at: location, to: keep); settle(downloadTask, .success(keep)) }
@@ -1597,7 +1620,7 @@ final class MTBackgroundDownloader: NSObject, URLSessionDownloadDelegate {
         let delay = (n - 1) < Self.backoff.count ? Self.backoff[n - 1] : 300
         q.asyncAfter(deadline: .now() + delay) {
             self.q.sync { _ = self.jobs.removeValue(forKey: task.taskIdentifier) }
-            self.start(job.url, attempt: n, resumeData: rd, progress: job.progress) { r in job.completion(r) }
+            self.start(job.url, attempt: n, resumeData: rd, expectedSize: job.expectedSize, progress: job.progress) { r in job.completion(r) }
         }
     }
 }
@@ -1626,6 +1649,9 @@ private func mtPrepareCode(_ error: Error) -> String {
 
 /// 下载失败 ⇒ **协议码**（不是文案、也不是系统原文）。人话由 JS 用既有 i18n 键拼。
 private func mtdlCode(_ error: Error) -> String {
+    // BEL-327：下载闸门自己的归因（http / sha）优先。非 2xx / 非模型正文 = http；
+    // 声明大小不符 / 短响应 = sha（既有 hash 分桶）。
+    if let gate = error as? MTModelGateFailure { return gate.protocolCode }
     let e = error as NSError
     guard e.domain == NSURLErrorDomain else { return "load" }
     switch e.code {
@@ -1760,7 +1786,7 @@ final class MTDeviceLid {
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
                         let before = done
                         var lastEmit = 0.0
-                        let tmp = try await MTDeviceSpeech.fetch(url) { [weak self] frac in
+                        let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { [weak self] frac in
                             let now = Date().timeIntervalSince1970
                             guard now - lastEmit >= 0.25 else { return }
                             lastEmit = now
@@ -2006,12 +2032,18 @@ final class MTDeviceVad {
             return Model(dir: dir, model: model, files: fs)
         }
     }
+    /// BEL-327：与 LID 同一条安装戳判据 —— 只有**下载后哈希通过**才写
+    /// `.installed-<sha256>`，`installed()` 必须见到这枚戳。只比大小会放过同大小的
+    /// 残件（托管错误页/半截文件恰好同尺寸时永远跳过再下）。
     private func installed(_ m: Model) -> Bool {
+        guard !m.files.isEmpty else { return false }
         let fm = FileManager.default
         let d = root.appendingPathComponent(m.dir, isDirectory: true)
         for f in m.files {
+            guard fm.fileExists(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path) else { return false }
             let p = d.appendingPathComponent(f.path)
-            guard let a = try? fm.attributesOfItem(atPath: p.path), (a[.size] as? Int) == f.size else { return false }
+            guard let a = try? fm.attributesOfItem(atPath: p.path),
+                  (a[.size] as? NSNumber)?.int64Value == Int64(f.size) else { return false }
         }
         return fm.fileExists(atPath: d.appendingPathComponent(m.model).path)
     }
@@ -2020,8 +2052,8 @@ final class MTDeviceVad {
         models = parse(v)
         let ok = models.contains(where: installed)
         emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": ok ? 1 : 0, "state": ok ? "installed" : "missing"])
-        emit?(["type": "vad-state", "state": ok ? "ready" : "assets"])
-        load()
+        // 只有检测器真建起来才发 ready；没装则是 assets，建失败由 load() 发 failed/load。
+        if ok { _ = load() } else { emit?(["type": "vad-state", "state": "assets"]) }
     }
 
     /// 单文件下载 + sha256 校验（与 LID 同形，但它是一个普通文件，不是 zip）。
@@ -2035,39 +2067,80 @@ final class MTDeviceVad {
                         try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
                         var lastEmit = 0.0
-                        let tmp = try await MTDeviceSpeech.fetch(url) { [weak self] frac in
+                        let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { [weak self] frac in
                             let now = Date().timeIntervalSince1970
                             guard now - lastEmit >= 0.25 else { return }
                             lastEmit = now
                             DispatchQueue.main.async { self?.emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": frac, "state": "downloading"]) }
                         }
+                        // BEL-327：fetch 已按响应头查过；这里再按落盘文件复核一次，
+                        // 任何非模型正文/短响应都在 Data(contentsOf:) + sha256 之前被拦住。
+                        try MTModelDownloadGate.validateDownloadedFile(tmp, expectedSize: Int64(f.size))
                         let data = try Data(contentsOf: tmp)
                         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
                         guard digest == f.sha256.lowercased() else { try? FileManager.default.removeItem(at: tmp); throw URLError(.cannotDecodeContentData) }
                         let dst = d.appendingPathComponent(f.path)
                         try? FileManager.default.removeItem(at: dst)
                         try FileManager.default.moveItem(at: tmp, to: dst)
+                        // 哈希通过才落戳（LID/TTS 同一条 `.installed-<sha256>` 约定）。
+                        FileManager.default.createFile(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path, contents: Data())
                     } catch {
                         emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": 0, "state": "failed", "reason": mtdlCode(error)])
-                        emit?(["type": "vad-state", "state": "failed"])
+                        emit?(["type": "vad-state", "state": "failed", "reason": mtdlCode(error)])
                         return
                     }
                 }
                 emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": 1, "state": "installed"])
             }
-            emit?(["type": "vad-state", "state": "ready"])
-            load()
+            // 装载器失败会自己发 `vad-state failed reason=load`；这里不再抢发 ready。
+            guard models.contains(where: installed) else {
+                emit?(["type": "vad-state", "state": "assets"])
+                return
+            }
+            _ = load()
         }
     }
 
-    /// 建检测器（幂等）。
-    func load() {
-        guard vad == nil, let m = models.first(where: installed) else { return }
+    /// 建检测器（幂等）。返回 false 只有两种可能：没装（assets）或 sherpa 建失败（load）。
+    /// BEL-327：建失败必须发 `reason=load`，且**不能先发 ready** —— 否则 JS 侧会先看到
+    /// 「VAD 已就绪」，随后只拿到能量门兜底，却没有任何失败事件可归因。
+    @discardableResult
+    func load() -> Bool {
+        guard let m = models.first(where: installed) else { return false }
+        if vad != nil {
+            emit?(["type": "vad-state", "state": "ready"])
+            return true
+        }
         let p = root.appendingPathComponent(m.dir, isDirectory: true).appendingPathComponent(m.model).path
         let silero = sherpaOnnxSileroVadModelConfig(model: p, threshold: 0.5, minSilenceDuration: 0.25,
                                                     minSpeechDuration: 0.25, windowSize: 512, maxSpeechDuration: 5.0)
         var c = sherpaOnnxVadModelConfig(sileroVad: silero, sampleRate: 16000, numThreads: 1)
-        vad = SherpaOnnxCreateVoiceActivityDetector(&c, 30.0)
+        guard let v = SherpaOnnxCreateVoiceActivityDetector(&c, 30.0) else {
+            vad = nil
+            emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": 0, "state": "failed", "reason": "load"])
+            emit?(["type": "vad-state", "state": "failed", "reason": "load"])
+            return false
+        }
+        vad = v
+        pending.removeAll(keepingCapacity: true)
+        lastSpeech = 0
+        emit?(["type": "vad-state", "state": "ready"])
+        return true
+    }
+
+    /// BEL-327：手动重试的「删掉本地候选再下」出口。只删 VAD 自己的目录（模型 + 安装戳），
+    /// 不碰 LID/TTS；JS 侧用一次限额保证它不会被连点成无限重载。
+    func resetCandidate(models v: Any?, req: String) {
+        models = parse(v)
+        if let v = vad { SherpaOnnxDestroyVoiceActivityDetector(v) }
+        vad = nil
+        pending.removeAll(keepingCapacity: true)
+        lastSpeech = 0
+        for m in models {
+            let d = root.appendingPathComponent(m.dir, isDirectory: true)
+            try? FileManager.default.removeItem(at: d)
+        }
+        emit?(["type": "vad-reset-done", "req": req])
     }
 
     func reset() {

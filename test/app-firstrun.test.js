@@ -1182,3 +1182,22 @@ describe('BEL-268 pack_download_fail 的 reason / 阶段后缀', () => {
       'pack_download_fail 的字段里出现了 stage —— 未知属性会让 bt-ingest 整条拒收');
   });
 });
+
+// BEL-327：VAD 建检测器失败（reason=load）必须上报，且手动重试只有一次「删候选再下」。
+// 结构门在首启这一屏也钉一遍：失败不能被静默吞成能量门兜底；预算不能被连点成无限重载。
+describe('BEL-327 · VAD load 失败与一次删候选', () => {
+  test('检测器失败 reason=load；首启手动重试消费一次删候选预算', () => {
+    const swift = read('app/native/speech-bridge.swift');
+    const vad = swift.slice(swift.indexOf('final class MTDeviceVad'));
+    ok(/"vad-state", "state": "failed", "reason": "load"/.test(vad),
+      'VAD 建检测器失败没有发 vad-state failed reason=load');
+    ok(/vad-reset/.test(vad) && /vad-reset-done/.test(vad), '缺手动删候选的请求/回执');
+    const shell = stripComments(read('src/app/shell-model.js'));
+    ok(/vadRepairBudget\.take\(lastVadFailReason\)/.test(shell),
+      '首启包屏的「重试」没有接一次删候选预算');
+    const Unit = loadSrc('src/app/pack-unit.js', 'PackUnit').PackUnit;
+    const b = Unit.createVadRepairBudget();
+    eq(b.take('load'), true, 'load 第一次应允许删候选');
+    eq(b.take('load'), false, 'load 第二次不该再删候选（防连点无限重载）');
+  });
+});
