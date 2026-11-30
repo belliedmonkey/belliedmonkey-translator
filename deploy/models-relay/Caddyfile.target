@@ -1,0 +1,23 @@
+# deploy/models-relay/Caddyfile.target — BEL-328 目标片段（只进仓库，**未部署**）
+#
+# 这是从现网 2026-11-30 只读回读到的 handle 形状里，**只抽 /models/ 两条**的目标写法；
+# 不是完整生产 Caddyfile，也不要在没有发布许可时覆盖生产文件。
+#
+# 现网（2026-11-30 只读）：VAD 仍是固定 `redir` 到国内源，查询串 `src=other` 被忽略；
+# LID 已走 bt-models 的按 IP 选源。目标形态是让 VAD 与 LID 逐字同形：
+# Caddy 只把真实对端 IP 用 header_up 写入，选源由 bt-models 按 IP 决定。
+#
+# release 条件：先把 VAD 登记进 hosted 的 functions/bt-models/models.json，再替换
+# 现网 VAD handle，最后按发布令重载；本 PR 只写仓库，不重载、不切流量。
+
+handle /models/silero_vad.onnx {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
+handle /models/speechbrain-ecapa-voxlingua107.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
