@@ -1017,6 +1017,16 @@ App 原生那一步（`apple-result` 带 `error`）经 `LearnAuth.noteAuthFail('
   local storage counter `mtTelemetryDropped` plus
   `console.warn('[mt] telemetry dropped', n)` — a drop is never silent. The counter is
   local storage, not a telemetry event.
+- **SW-side outcome accounting**: the service worker does not silently discard either.
+  Every `telemetrySend` is counted in `chrome.storage.local` — `mtSwTelemetrySent`
+  (2xx requests), `mtSwTelemetryErrors` (failed requests), `mtSwTelemetryDropped`
+  (refused before fetch: bad request / over 64 KB / URL not on the build's ingest
+  allowlist) — with the last failure code in `mtSwTelemetryLastError`, and a matching
+  `console.info('[mt] telemetry sw sent', …)` / `console.warn('[mt] telemetry sw
+  failed'|'dropped', …)`. The content side records `mtTelemetrySwFail` whenever a SW
+  probe or `telemetrySend` round trip fails, separately from
+  `mtTelemetryDirectFail`; together they answer "CSP page: which leg failed?" The
+  counters are plain numbers in local storage — no event payload, URL, host or account.
 - **Endpoint** global: `MT_BACKEND.url + '/functions/v1/bt-ingest'`. China: `MT_BACKEND.china.url + '/functions/v1/bt-ingest'` (in-country; never `*.supabase.co`). `build.js` emits `window.MT_TELEMETRY = { url, spec }` into `providers.gen.js` (which content scripts already
   load). China is `null` only while `china.ready` is false. **No anon key**: the function is deployed `--no-verify-jwt`, so content scripts
   never load `backend.config.js` — `build.js`'s standing rule is that the anon key must
@@ -1095,6 +1105,11 @@ ingest 对非法事件仍回 **HTTP 200**，拒收信息只在 body 的 `rejecte
 | `mtTelemetryServerDropped` | 拒收到上限后从队列拿掉的事件数 |
 | `mtTelemetryDirectFail` | 没发出去 / 非 2xx 传输失败（原有语义，不动） |
 | `mtTelemetryDropped` | 队列超过 200 条丢最旧（原有语义，不动） |
+| `mtTelemetrySwFail` | SW 探测或 `telemetrySend` 往返失败（BEL-277；与直连失败分开） |
+| `mtSwTelemetrySent` | SW 成功送达 ingest 的请求数（BEL-277，SW 侧） |
+| `mtSwTelemetryErrors` | SW 发送失败 / 被拒的请求数（BEL-277，SW 侧） |
+| `mtSwTelemetryDropped` | SW 在 fetch 前就拒绝的请求数（坏请求 / >64KB / URL 不在白名单） |
+| `mtSwTelemetryLastError` | 最近一次 SW 失败码（仅错误名或 `http_<status>`，截 64 字符） |
 
 与 BEL-294/BEL-298 的 `mt:tm:rech`（客户端 `shape()` 丢键环）**分开**：那是入队前的键
 校验，这里是服务端对已发送事件的拒收。SW 只把 `accepted` / `rejected` 这一层契约带回来，

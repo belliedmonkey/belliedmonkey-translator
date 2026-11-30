@@ -62,13 +62,24 @@ function contentSandbox(opts = {}) {
 function backgroundLoader(opts = {}) {
   const listeners = [];
   const calls = [];
+  const logs = [];
+  const store = Object.assign({}, opts.store || {});
   const chrome = {
     runtime: {
       getURL: (p) => 'chrome-extension://abcdef/' + (p || ''),
       onInstalled: { addListener: () => {} },
       onMessage: { addListener: (fn) => listeners.push(fn) },
     },
-    storage: { local: { get: (k, cb) => cb && cb({}), set: (o, cb) => cb && cb(), remove: (k, cb) => cb && cb() } },
+    storage: { local: {
+      get: (keys, cb) => {
+        const out = {};
+        for (const k of (Array.isArray(keys) ? keys : [keys])) if (k in store) out[k] = store[k];
+        cb && cb(out);
+        return Promise.resolve(out);
+      },
+      set: (o, cb) => { Object.assign(store, o); cb && cb(); return Promise.resolve(); },
+      remove: (keys, cb) => { for (const k of (Array.isArray(keys) ? keys : [keys])) delete store[k]; cb && cb(); return Promise.resolve(); },
+    } },
     action: { setBadgeText: () => {}, setBadgeBackgroundColor: () => {} },
   };
   const fetchImpl = async (url, init) => {
@@ -80,11 +91,17 @@ function backgroundLoader(opts = {}) {
     if (opts.ingestError) throw opts.ingestError;
     return opts.ingestResponse || { ok: true, status: 200 };
   };
+  const consoleImpl = {
+    log: (...a) => logs.push(['log', ...a]),
+    info: (...a) => logs.push(['info', ...a]),
+    warn: (...a) => logs.push(['warn', ...a]),
+    error: (...a) => logs.push(['error', ...a]),
+  };
   loadModule('./background.js', {
-    chrome, fetch: fetchImpl, AbortController, URL, setTimeout, clearTimeout, console,
+    chrome, fetch: fetchImpl, AbortController, URL, setTimeout, clearTimeout, console: consoleImpl,
   });
   eq(listeners.length >= 1, true, 'background 没有注册 onMessage 监听器');
-  return { listeners, calls };
+  return { listeners, calls, logs, store };
 }
 
 function sendBackground(listeners, msg) {
@@ -258,20 +275,31 @@ describe('BEL-277 SW — background 端点白名单 / 体限 / 失败', () => {
   const body = JSON.stringify([{ name: 'heartbeat' }]);
 
   test('命中本 build ingest ⇒ fetch 发出，返回 ok:true', async () => {
-    const { listeners, calls } = backgroundLoader();
+    const { listeners, calls, logs, store } = backgroundLoader();
     const r = await sendBackground(listeners, { action: 'telemetrySend', url: INGEST, init: { method: 'POST', body } });
     deepEq(r, { ok: true, status: 200 });
     eq(calls.length, 1);
     eq(calls[0].url, INGEST);
     eq(calls[0].init.body, body);
+    await tick(0);
+    eq(store.mtSwTelemetrySent, 1, 'SW 成功没有落 mtSwTelemetrySent');
+    eq(store.mtSwTelemetryErrors, undefined);
+    ok(logs.some((l) => l[0] === 'info' && l[1] === '[mt] telemetry sw sent'),
+      'SW 成功没有日志 —— 页面 Console 看不到后台，日志是唯一的成功回执');
   });
 
   test('其他 host 拒绝（不 fetch）', async () => {
-    const { listeners, calls } = backgroundLoader();
+    const { listeners, calls, logs, store } = backgroundLoader();
     const r = await sendBackground(listeners, { action: 'telemetrySend', url: 'https://evil.test/functions/v1/bt-ingest', init: { method: 'POST', body } });
     eq(r.ok, false);
     eq(r.error, 'url_not_allowed');
     eq(calls.length, 0, '被拒绝的 URL 仍然被 fetch 了');
+    await tick(0);
+    eq(store.mtSwTelemetryDropped, 1, 'SW 拒绝的请求没有落 dropped 计数');
+    eq(store.mtSwTelemetryErrors, 1);
+    eq(store.mtSwTelemetryLastError, 'url_not_allowed');
+    ok(logs.some((l) => l[0] === 'warn' && l[1] === '[mt] telemetry sw dropped'),
+      'SW 丢弃没有 warn');
   });
 
   test('同 host 的其他 path / query / http 拒绝', async () => {
@@ -302,18 +330,37 @@ describe('BEL-277 SW — background 端点白名单 / 体限 / 失败', () => {
   });
 
   test('ingest 非 2xx ⇒ {ok:false,status}（内容脚本据此回队列）', async () => {
-    const { listeners } = backgroundLoader({ ingestResponse: { ok: false, status: 503 } });
+    const { listeners, logs, store } = backgroundLoader({ ingestResponse: { ok: false, status: 503 } });
     const r = await sendBackground(listeners, { action: 'telemetrySend', url: INGEST, init: { method: 'POST', body } });
     eq(r.ok, false);
     eq(r.status, 503);
+    await tick(0);
+    eq(store.mtSwTelemetryErrors, 1, 'SW 失败没有落 mtSwTelemetryErrors');
+    eq(store.mtSwTelemetryLastError, 'http_503');
+    eq(store.mtSwTelemetrySent, undefined);
+    ok(logs.some((l) => l[0] === 'warn' && l[1] === '[mt] telemetry sw failed'),
+      'SW 失败没有日志 —— 失败静默');
+  });
+
+  test('SW fetch 抛错 ⇒ errors 计数 + lastError，不静默', async () => {
+    const { listeners, logs, store } = backgroundLoader({ ingestError: new TypeError('Failed to fetch') });
+    const r = await sendBackground(listeners, { action: 'telemetrySend', url: INGEST, init: { method: 'POST', body } });
+    eq(r.ok, false);
+    eq(r.error, 'TypeError');
+    await tick(0);
+    eq(store.mtSwTelemetryErrors, 1);
+    eq(store.mtSwTelemetryLastError, 'TypeError');
+    ok(logs.some((l) => l[0] === 'warn' && l[1] === '[mt] telemetry sw failed'));
   });
 
   test('端点清单读取失败 ⇒ fail closed（全拒绝）', async () => {
-    const { listeners, calls } = backgroundLoader({ allowlistError: true });
+    const { listeners, calls, store } = backgroundLoader({ allowlistError: true });
     const r = await sendBackground(listeners, { action: 'telemetrySend', url: INGEST, init: { method: 'POST', body } });
     eq(r.ok, false);
     eq(r.error, 'url_not_allowed');
     eq(calls.length, 0);
+    await tick(0);
+    eq(store.mtSwTelemetryDropped, 1);
   });
 
   test('非 telemetrySend 消息不占回话权（不影响 getSettings / proxyFetch）', async () => {

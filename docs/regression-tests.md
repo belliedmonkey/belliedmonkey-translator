@@ -459,7 +459,11 @@ Markers: `#mt-tw-overlay` + `.mt-tw-orig`/`.mt-tw-trans` (overlay), `#mt-tw-btn`
 - [ ] **Double-injection guard.** On iOS Safari, where content scripts may inject
   twice per frame. **Expected:** the second run bails (`window.__mtMainLoaded`) — no
   duplicated translators, no paragraph translated/appended twice. *(content-main
-  re-entry guard.)*
+  re-entry guard. Do **not** probe `__mtMainLoaded` from the page main world or the
+  page Console as a readiness gate — it lives in the content script's isolated world
+  and reads `undefined` there even when the extension is healthy, which manufactures
+  a false BLOCKED. Gate on `#mt-fab` / `#mt-yt-btn` or evaluate in the content-script
+  context.)*
 
 - [ ] **Service-worker-undefined-after-lock → fetch stays in content script.** On iOS
   Safari, lock the device, unlock, then translate. **Expected:** translation still
