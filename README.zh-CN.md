@@ -263,7 +263,7 @@ Web Component 也覆盖了 —— 开放的 shadow root 会被遍历，所以把
 
 这里不给产品质量、延迟或成本排名。两条索引：
 
-- 全链路阶段和各业务形态的计划：[`docs/baselines/README.md`](docs/baselines/README.md)。那里的端到端仍是待测。计划正文抄自仍开放的 [PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663)，HEAD `e5a17a1c046a4df370c95ba2731b20e2e14eaeea`。该 PR 继续开放。本树没有它的 `eval/` 实现，把说明收进来也不是合并那个 PR。
+- 全链路阶段和各业务形态的清点：[`docs/baselines/README.md`](docs/baselines/README.md)。机器可读矩阵是 12 形态 × 11 阶段（132 格）。`node eval/baselines/check.js` 核对证据摘录还在源码里。`measurement` 仍是 `none`。端到端质量、延迟、成本仍待测。真实失败样本仍是 0。[PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663) 已关闭且未合并；本树的 `eval/baselines/` 是把那套离线入口重放过来供评审，不是合并，也不是质量通过。
 - 36 条 SpeechAnalyzer 与 SenseVoice 组件实验和 partial LLM 评委：[`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md)。下一步研究说明：[`OPENBOT-HANDOFF.zh.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/OPENBOT-HANDOFF.zh.md)。封袋原文是 [`README.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/README.md)。
 
 归档文件里能核对的组件事实（`ranking` 为 false，不是产品分，也不是排行榜）：
@@ -278,7 +278,7 @@ Web Component 也覆盖了 —— 开放的 shadow root 会被遍历，所以把
 
 ## 效果与业界水位（2026-11）
 
-大肚猴听译/字幕当前管线：**端上 SpeechAnalyzer → VAD/LID/切句 → 云端 qwen plus（修正+翻译）→ 本地 TTS**。（仅认 App Store 上架路径；研究 tip 另标。）更完整的说明见 [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md)。后来的源码清点在 [`docs/baselines/inventory.md`](docs/baselines/inventory.md)，那是 PR #663 上的读数，不是一次新测量。
+下面这张表是 [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md) 里的 2026-11 快照。这些数字没有按分形态协议重测，只作历史引用。当前树实际接了哪条路由，写在 [`docs/baselines/inventory.md`](docs/baselines/inventory.md)。那份清点是接线刷新，测量仍待测。
 
 | 维度 | 我们（有数） | 业界公开锚（第三方/厂商） | 差距一句话 |
 |---|---|---|---|
@@ -425,7 +425,7 @@ npm run test:layout   # 44 个排版 fixture，跑在真实无头 Chrome 上（N
 | 文档 | 它拥有什么 |
 |---|---|
 | [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md) | 已归档的 36 条组件记录。评委 partial，人审 0，不是产品排名。 |
-| [`docs/baselines/README.md`](docs/baselines/README.md) | 从仍开放的 PR #663 抄来的分形态计划。端到端未测。该 PR 的 `eval/` 代码不在本树。 |
+| [`docs/baselines/README.md`](docs/baselines/README.md) | 分形态清点，以及离线检查 `eval/baselines/check.js`。端到端仍待测。不是质量通过。 |
 | [`docs/domain-design.md`](docs/domain-design.md) | 领域模型：`source → Extractor → units → Engine → Renderer`、零站点选择器规则、provider 注册表。**改这里必须先过人工评审。** |
 | [`docs/verification-spec.md`](docs/verification-spec.md) | 一切如何被验证。全矩阵规则、各平台的坑、诚实性规则。 |
 | [`docs/interaction-spec.md`](docs/interaction-spec.md) | 面向用户的交互与排版约束。 |

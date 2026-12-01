@@ -1,6 +1,6 @@
 # 全链路基线
 
-> 2026-11-14 归档注：本文件正文抄自仍开放的 PR #663 HEAD `e5a17a1c`，说明见 [ARCHIVAL-NOTE.md](ARCHIVAL-NOTE.md)。`eval/baselines/` 不在本分支。端到端仍待测。36 条组件记录在 [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/`](../qa/experiments/sa-sv-36-llm-judge-20261113/README.md)。
+> 2026-12-01：计划正文仍来自已关闭且未合并的 [PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663)（归档说明见 [ARCHIVAL-NOTE.md](ARCHIVAL-NOTE.md)）。`eval/baselines/` 现已按那个分支重放到当前 main，供离线检查。这不是合并 #663，评委复验仍是 FAIL，端到端仍待测。BEL-251 不因本索引存在而完成。36 条组件记录在 [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/`](../qa/experiments/sa-sv-36-llm-judge-20261113/README.md)。
 
 适用范围：仓库 `package.json` 版本见 `eval/baselines/inventory.json` 的 `sourceVersion`。这是源码清点与协议，不是一次端到端测量。
 
@@ -10,7 +10,11 @@
 
 | 文档 | 内容 | 状态 |
 |---|---|---|
-| [inventory.md](inventory.md) | 业务形态 × 阶段 × 证据 | 源码契约已钉；真机行为待测 |
+| [inventory.md](inventory.md) | 12 形态 × 11 阶段，132 格（适用 54 / 不适用 71 / 待核 7） | 接线刷新；测量仍是 `none`；真机行为待测 |
+| [attribution.md](attribution.md) | 分阶段归因与级联放大 | 协议；待测 |
+| [regression.md](regression.md) | 冻结集版本与三轴分开记 | 协议；真实失败集仍是 0；待测 |
+| [version-governance.md](version-governance.md) | 何种变更建议重跑 | 只建议，不切换；待测 |
+| [evidence-pointers.md](evidence-pointers.md) | 已有会话与源码限制的指针 | 不是质量通过；待测 |
 | [samples.md](samples.md) | 授权、脱敏、样本版本 | 规范已写；真实样本 0 条，冻结集为空 |
 | [protocol.md](protocol.md) | 分阶段归因、质量/延迟/成本口径、回归 | 口径已写；质量运行器未跑 |
 | [forms/realtime.md](forms/realtime.md) | 实时听译、实时字幕各自的端到端协议 | 协议；待测 |
@@ -32,7 +36,7 @@
 
 ## 和历史水位的关系
 
-[`docs/benchmark-waterlevel.md`](../benchmark-waterlevel.md) 保持原表。其中「端上 SpeechAnalyzer → … → 云端 qwen plus」描述的是 2026-10 快照。当前源码里，听译/字幕的翻译模型来自当场设置；免费额度对话档的钉扎在 `build/grant-models.config.js`；注册表条目 `qwen` 的 `defaultModel` 仍是另一处。intl Mac 的中文听写还有 `e1_b1` 臂。这些差异是清点结论，不是新的分数。
+[`docs/benchmark-waterlevel.md`](../benchmark-waterlevel.md) 保持原表，本索引不改它的数字。文件自己的期次是 2026-11，未按本协议重测的数字只作历史引用。当前源码里，听译/字幕的翻译模型来自当场设置；免费额度对话档的钉扎在 `build/grant-models.config.js`；注册表条目 `qwen` 的 `defaultModel` 仍是另一处。中文听写默认从 2026-11-28 起覆盖 Mac 与 iOS、global 与 china（用户可关）；真机臂仍待核。这些差异是清点结论，不是新的分数。
 
 ## 形态一览
 
@@ -59,7 +63,7 @@
 
 - 改注册表默认模型、听译路由、提示词或形态入口时，更新 `eval/baselines/inventory.json` 里对应摘录，并让 `node eval/baselines/check.js` 通过。
 - `package.json` 的 version 变更时，同步 `sourceVersion`，并在本索引写明这次版本是否重测。未重测就继续写待测。
-- 冻结集一旦有了版本号，改样本必须新版本。本批还没有冻结集。
+- 真实失败冻结集仍空（`frozen-sets.json`）。公开对照 `fleurs-public-asr-v1` 已有版本，`kind` 是 `public-comparison`，不是真实失败集。改它的条目必须新 id，不就地改 v1。
 - 门槛只作为建议交给人工裁定，写进 `thresholds` 之前视为未生效。现在该数组是空的。
 - 产品行为改动不在本目录实施。
 

@@ -2,7 +2,9 @@
 
 机器可读的同一份清点是 [`eval/baselines/inventory.json`](../../eval/baselines/inventory.json)。本页是给人读的索引。每一格的状态和证据摘录以 JSON 为准，`node eval/baselines/check.js` 会核对摘录还在源文件里。
 
-读数日期写在 JSON 的 `readOn`。产品版本写在 `sourceVersion`。本页所有质量、延迟、成本都是 **待测**。
+读数日期写在 JSON 的 `readOn`（2026-12-01）。对照的 `origin/main` 是 `a6e1de92ad53b90ecc46ece697ea4c35f7d218b4`。产品版本写在 `sourceVersion`（与 `package.json` 同为 1.23.5）。`measurement` 保持 `none`，`inventoryKind` 是 `wiring-refresh`。本页所有质量、延迟、成本都是 **待测**。
+
+科学家盒子上的研究树（`/workspace/research/three-tracks-20261123/baseline-acceptance/bel-250-refresh-20261201/`，inventory sha256 `ce4f7d39af28dba3c1613746d654f3f1c37e6daeb15d7a4e76559a1633434fbc`）在这台机器上没有挂载。这里的 JSON 是按当日源码和已公布的 12×11 计数重建的，不是那份文件的逐字节拷贝。格子正文里写「待核」的，状态就是 `pending`。
 
 状态词：
 
@@ -41,13 +43,19 @@
 
 网页文字、预制字幕、文档翻译都不经过 1 或 2。
 
+### cascade 分句契约
+
+这是相邻阶段 `cascade-segment-contract`，不是已出货的正式文本。`docs/cascade-segment-contract.md` 不在本检出。开放的 [PR #754](https://github.com/belliedmonkey/belliedmonkey-translator/pull/754)（head `485cbfc1`）未合并，不能写成现网能力。
+
+对话听译和实时字幕这两格是 `applies`：现网已经有模型断句或串句，字幕还有自己的行切分。其余 10 个形态是 `not-applicable`。适用只表示这条阶段和该形态有关，不是契约已落地，也不是质量通过。质量 **待测**。
+
 ## 听译和实时字幕怎么分
 
 两条都从 App 首页进 `listenModel.open`。参数是 `'subtitle'` 才是实时字幕，否则是对话。会话开始时钉 `mode`。
 
 对话在通用对话形状的引擎上可以走模型断句。字幕模式 `segRouteMode` 直接 `legacy`，注释写明字幕有自己的行协议。字幕的采集在系统声可用时用 system，否则用 mic。
 
-intl Mac、中国版以外、`zhAsrE1 !== false` 时，中文听写臂是 `e1_b1`（SenseVoice 清单随 `stt-start` 下发，VAD 锁 `sil0.5_thr0.3_max8`）。其余是 `sa`（SpeechAnalyzer）。这是路由事实，不是质量结论。
+2026-11-28（`9e1fb515d9d53f828924c005cb344de9dcaab870`，BEL-19）起，JS 默认在 Mac 与 iOS、global 与 china 上钉 `e1_b1`（用户显式关掉除外）。SenseVoice 清单随 `stt-start` 下发，VAD 锁 `sil0.5_thr0.3_max8`。原生 `resolveArm` 接受显式 `e1_b1`，可用范围是 iOS 26 / macOS 26，模型未就绪回退 `sa`。`speech-bridge.swift` 仍有「Release 恒 sa」注释，与函数正文不一致，真机臂 **待核**。这是路由事实，不是质量结论。
 
 ## 模型与提示词钉在哪
 
@@ -61,17 +69,27 @@ intl Mac、中国版以外、`zhAsrE1 !== false` 时，中文听写臂是 `e1_b1
 | `qwen_asr` 的 `qwen-audio-3.0-asr-flash` | `build/stt.config.js` | 中国版注册的整段转写条目，不是听译默认臂 |
 | 四条提示 | `P_CORRECT` `P_SEG_PROMPT` `P_PAGE` `P_OCR` | 修正+翻译、断句+翻译、页译、识图 |
 
-听译实际发出的模型是当场 `cfg.tr.model`。空字符串表示走该 provider 的默认。2026-10 水位里的 “qwen plus” 不能代替这个规则。
+听译实际发出的模型是当场 `cfg.tr.model`。空字符串表示走该 provider 的默认。水位文件里的 “qwen plus” 是历史快照，不能代替这个规则。实时音频对话助手不是听译，也不是实时字幕。未合并的登记变更不写成现网能力。
 
 ## 矩阵
 
-完整 12 形态 × 10 阶段在 JSON 的 `cells`。形态 id：
+完整 12 形态 × 11 阶段在 JSON 的 `cells`，共 132 格。汇总（检查器会重算）：
+
+| 公布用词 | 格子状态 | 格数 |
+|---|---|---|
+| 适用 | `applies` + `route-dependent` + `opt-in` | 54 |
+| 不适用 | `not-applicable` | 71 |
+| 待核 | `pending` | 7 |
+
+待核的 7 格仍是：点按转写的 VAD 与 LID，Mac 离线桥的 VAD、LID、切段与呈现，系统翻译弹层如何切段。真机听写臂的注释冲突写在听译/字幕的 ASR 格备注里，那两格仍是 `route-dependent`（计入适用），不另开第 8 个待核格。
+
+形态 id：
 
 `realtime-listen` · `realtime-subtitles` · `webpage-text` · `webpage-youtube` · `webpage-x-video` · `webpage-podcast-timed` · `webpage-ai-transcript` · `document` · `adjacent-mac-offline-file` · `adjacent-quick` · `adjacent-system-translate` · `adjacent-agent-host`
 
 阶段 id：
 
-`vad` · `lid` · `asr` · `segmentation` · `sentence-correction` · `translation` · `tts` · `ocr` · `extract` · `render`
+`vad` · `lid` · `asr` · `segmentation` · `cascade-segment-contract` · `sentence-correction` · `translation` · `tts` · `ocr` · `extract` · `render`
 
 读某一格时同时看 `note`。`not-applicable` 也有证据，避免以后把「没写」当成「没查」。
 
@@ -84,3 +102,5 @@ intl Mac、中国版以外、`zhAsrE1 !== false` 时，中文听写臂是 `e1_b1
 ## 场景
 
 口音、噪声、专名、数字、纠正过度、语义保真：没有授权样本，所以覆盖格全部留空。计划见 [samples.md](samples.md)。
+
+已有证据只作指针，不作质量通过，见 [evidence-pointers.md](evidence-pointers.md)。归因、回归和版本治理见 [attribution.md](attribution.md)、[regression.md](regression.md)、[version-governance.md](version-governance.md)。
