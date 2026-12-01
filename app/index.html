@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>大肚猴翻译</title>
-  <!-- First paint, before Style.css and before the shell decides which screen to
-       reveal. Cream + ink are the palette's --bg / --text (build/palette.config.js).
-       This block sits ahead of the stylesheet link so the linked sheet wins once it
-       loads (including dark mode); until then the window is not a white empty frame. -->
+  <!-- Web colors for the document's own first composite, before Style.css.
+       Cream + ink are the palette's --bg / --text (build/palette.config.js).
+       The linked sheet wins once it loads, including dark mode. These rules do
+       not paint while WebKit is still on its default white, so they are not the
+       Mac window's first frame — app/native/boot-curtain.swift is. -->
   <style>html,body{background:#f5ead8;color:#201e1d}</style>
   <!-- ../ is load-bearing: the Safari converter puts Main.html in Base.lproj/ while
        Script.js and Style.css sit at the bundle root. Same-directory hrefs 404 and the
@@ -16,9 +17,11 @@
 </head>
 <body>
   <!-- Outside #app on purpose: React replaces #app, and every screen section starts
-       hidden. This line is the only content in the first painted frame while settings
-       and language packs are still being read. The shell hides it when a real screen
-       is revealed. Percentage copy does not belong here. -->
+       hidden. This line is the web content while settings and language packs are
+       still being read. On Mac the window is already visible before this document
+       composites, so the native curtain is what the first window frame shows; this
+       line is what that curtain comes down onto. The shell hides it when a real
+       screen is revealed. Percentage copy does not belong here. -->
   <p id="app-boot-prep" data-i18n="listen_prep_loading">正在读取设置与语言包…</p>
   <main id="app">
     <!-- <main id="app"> 的十个 section 自 PR6a（React 迁移）起由 src/app/main.jsx
