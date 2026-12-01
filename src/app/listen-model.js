@@ -1068,6 +1068,19 @@ const listenModel = (() => {
       });
     } catch (_) { return 'legacy'; }
   }
+  // 行上的 ASR 区间只从路由器/串句器交来的 asr 抄。不进提示词，不进遥测，不进 draftFor。
+  function stampAsr(row, asr) {
+    if (!row) return;
+    const q = asr && asr.range_quality;
+    const t0 = asr && asr.t0, t1 = asr && asr.t1;
+    if ((q === 'exact' || q === 'approx') && Number.isInteger(t0) && Number.isInteger(t1) && t1 > t0 && !(asr && asr.range_unavailable)) {
+      const out = { t0: t0, t1: t1, range_quality: q };
+      if (asr.covers === 'batch' || asr.covers === 'pieces') out.covers = asr.covers;
+      row.asr = out;
+      return;
+    }
+    row.asr = { range_unavailable: true, range_quality: 'unavailable' };
+  }
   // 模型断出的段落成行（emit 回调）。译文已随段带回 ⇒ 不再走 passRow；行出生即有 tr。
   // 旧会话的迟到回执由 makeSeg 的包装按 gen 丢弃，这里不用再判。
   function segEmit(list, meta) {
@@ -1078,6 +1091,7 @@ const listenModel = (() => {
       const pinned = pinnedFor(base, meta && meta.feedAt);
       const row = C.addFinal(session, item.source, now(), cfg, Object.assign({}, routeDeps, { who, pinned }));
       if (!row) continue;
+      stampAsr(row, meta && meta.asr);
       row.lat = { final: now(), engine: 'device', seg: 'model', pass: meta.ms != null ? meta.ms : 0,
         segFeedAt: meta.feedAt || 0, segSentAt: meta.sentAt || 0, segEmitAt: now() };
       row.tr = item.translation || ''; row.trErr = !row.tr; row.trBusy = false; row.trTemp = false;
@@ -1098,6 +1112,7 @@ const listenModel = (() => {
     const pinned = !!(pttForce && pttLangOf(pttForce.side) === base);
     const row = C.addFinal(session, text, now(), cfg, Object.assign({}, routeDeps, { who, pinned }));
     if (!row) return;
+    stampAsr(row, meta && meta.asr);
     row.lat = { final: now(), engine: 'device', seg: 'fallback' };
     row.srcLocale = (meta && meta.locale) || '';
     row.raw = row.text;   // 原句上屏，修正稿回来换正体 —— 与旧路 onFinal 的本机分支同形
@@ -1952,9 +1967,9 @@ const listenModel = (() => {
     // 方案 4：这条文字在句头闸里已经等过 idleMs（1.5s）才放行 —— 把那段等待算作「已等过一次空闲」，
     // 放行后直接送模型，不再等第二次空闲（waited=true，见 listen-core 的 feed）。
     // 方案 1（R12）：补救文字带着它的音频区间（rescued/t0/t1）一起进账本，供同区间 final 去重。
-    const feedOpts = { waited: true, rescued: !!(meta && meta.rescued), t0: meta && meta.t0, t1: meta && meta.t1 };
+    const feedOpts = C.asrOptsFromFinal(meta || {}, { waited: true, rescued: !!(meta && meta.rescued) });
     if (seg && segRoute === 'model' && !segDegrade && mode === 'conv' && sock) seg.feed(locale, text, feedOpts);
-    else if (cutter) cutter.add(locale, text);
+    else if (cutter) cutter.add(locale, text, feedOpts);
     refreshPartial();
   }
   function drainGateHeld() {
@@ -2178,9 +2193,9 @@ const listenModel = (() => {
     }
     const grokRoute = !!(nativeLocales && thaiLocale);
     const me = C.toLocale(cfg.myLang);
-    const cut = C.makeStreamCutter((locale, sent) => {
+    const cut = C.makeStreamCutter((locale, sent, info) => {
       if (myGen !== gen || cutter !== cut || !sock) return;
-      onFinal(sent, { who: locale === me ? 'me' : 'them', locale });
+      onFinal(sent, { who: locale === me ? 'me' : 'them', locale, asr: info && info.asr });
     });
     cutter = cut;
     const gate = C.makeFinalGate(Object.assign({}, routeDeps, {   // 低置信拉丁句头闸（唯一入口之内过）
@@ -2205,7 +2220,7 @@ const listenModel = (() => {
         if (myGen !== gen || !text) return;
         // R15：候补转交已经等过那一次空闲（transfer gate 的 waitMs = SEG_IDLE_MS），
         // 入账带 waited ⇒ 路由器不再重复等第二个 1.5s 空闲（r14 g2 实测 4.08–4.49s → 目标 2–2.6s）。
-        if (useSeg()) seg.feed(locale, text, { rescued: true, waited: true, t0: cand && cand.t0, t1: cand && cand.t1 });
+        if (useSeg()) seg.feed(locale, text, C.asrOptsFromFinal(cand, { rescued: true, waited: true }));
         refreshPartial();
       },
     });
@@ -2288,13 +2303,16 @@ const listenModel = (() => {
       // R14 ⑤：补回的句首临时稿先于正式 final 进账本（它覆盖的音频在前）。
       if (texts.length && lead) {
         diagBump('rescue', 'lead', { text: lead });
-        if (useSeg()) seg.feed(ev.locale, lead, { force: false, rescued: true, t0: ev && ev.t0, t1: ev && ev.t0 });
-        else cut.add(ev.locale, lead);
+        // 句首补救覆盖的是这条 final 的音频，端点用事件自己的 [t0,t1)，不得收成点。
+        const leadOpts = C.asrOptsFromFinal(ev, { force: false, rescued: true });
+        if (useSeg()) seg.feed(ev.locale, lead, leadOpts);
+        else cut.add(ev.locale, lead, leadOpts);
       }
       for (const tt of texts) {
-        // R14：补救文字（from-partial）带着 rescued 进账本；t0/t1 只作参考，去重改按文字对齐。
-        if (useSeg()) seg.feed(ev.locale, tt, { force: dec.force, rescued: !!ev.rescued, t0: ev.t0, t1: ev.t1 });
-        else cut.add(ev.locale, tt);
+        // R14：补救文字（from-partial）带着 rescued 进账本；去重按文字，区间只界定是不是同一句。
+        const piece = C.asrOptsFromFinal(ev, { force: dec.force, rescued: !!ev.rescued });
+        if (useSeg()) seg.feed(ev.locale, tt, piece);
+        else cut.add(ev.locale, tt, piece);
       }
       refreshPartial();
     };
@@ -2357,9 +2375,9 @@ const listenModel = (() => {
       // 基线单路：开关关或本场无 th。开臂时只多传 E1 三键，其余参数不变。
       sock = NativeSpeech.sttOpen({
         locales,
-        // 只有**模型断句路**才降静音定稿门槛到 600ms（第五轮 P2-2）：行界已由账本+模型断句决定，
-        // 定稿碎一点不会再切行，只是更早进账本。走旧路（Google / qwen-mt / 降级）时两个模式
-        // 都维持原节奏（旧路的行界仍由标点/长度决定，不能改）。
+        // 只有**模型断句路**才把静音定稿门槛设为 600ms（相对原生默认 400ms 抬高 200ms）。
+        // 原生 final 因此更晚、更粗；行界仍由账本 + 模型断句决定。走旧路（Google / qwen-mt /
+        // 降级）时不传 vadMs，两个模式都维持原生默认 400ms。
         vadMs,
         // BEL-19 E1：Debug 臂；会话开始读一次（下一会话再生效）。关臂 ⇒ 不传 / sa，原生 ≡ 基线。
         zhAsrE1Arm: (cfg && cfg.zhAsrE1Arm === 'e1_b1') ? 'e1_b1' : 'sa',
@@ -2445,6 +2463,7 @@ const listenModel = (() => {
     const deps = Object.assign({}, routeDeps, meta && meta.who ? { who: meta.who } : {}, pttRow ? { pinned: true } : {});
     const row = C.addFinal(session, text, now(), cfg, deps);
     if (!row) return;
+    stampAsr(row, meta && meta.asr);
     // 改稿 D：**收音是一整段**（点一下开始、再点一下停）—— 还在收音就绝不能撤强制语言。
     // 撤了的话下一句既没有判词（LID 被收音暂停着）又没有强制语言 ⇒ 归属闸整句丢
     // （2026-10-09 用户真机：中英两个键切换几次之后「不再转写+翻译」，就是这个）。

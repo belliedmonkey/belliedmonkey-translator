@@ -643,11 +643,77 @@ var ListenCore = (() => {
   // 的 t1。那是**续接**，不是「同一段音频的重识别」。旧的 `a0<=b1 && b0<=a1` 把首尾相接也算重叠，
   // 方案 1 的替换逻辑于是把句首片换成续接片（r12 §4.1，P1-en-auto-1 丢 `Please make 3 copies of this`）。
   // 有限数检查保留：缺 t0/t1 的片一律不算重叠（由调用方各自决定怎么处置）。
+  // 零长（t1<=t0）也不是区间：交叠时长为 0，区间内部的一个点不算重叠。
   // **这是全文件唯一的区间重叠判据** —— rescue 替换/裁剪、句头闸 overlapCjk、noteOtherText
   // 都调它；只有「紧接」（HOLD_GAP_MS 内的邻接）与「时长」两类判据不用它（见各自注释）。
   function overlapTs(a0, a1, b0, b1) {
     if (!(Number.isFinite(a0) && Number.isFinite(a1) && Number.isFinite(b0) && Number.isFinite(b1))) return false;
+    if (!(a0 < a1 && b0 < b1)) return false;
     return a0 < b1 && b0 < a1;
+  }
+
+  // ── 交付段回溯的 ASR 音频区间（BEL-20，docs/cascade-segment-contract.md）────────
+  // 时钟是整数毫秒，区间半开 [t0,t1)。缺任何一片、零长点、Dictation、显式不可用、
+  // 未知质量、或片与片之间有空隙 ⇒ 整段 range_unavailable，不留空、不编造跨空隙的外包，
+  // 也不把 exact 改写成 approx。后.t0 == 前.t1 是同一段连续音频，可以并。
+  function asrUnavailable() {
+    return { range_unavailable: true, range_quality: 'unavailable' };
+  }
+  function asrMs(n) {
+    const x = Number(n);
+    if (!Number.isFinite(x)) return null;
+    return Math.round(x);
+  }
+  function asrRangeUnion(pieces) {
+    const list = Array.isArray(pieces) ? pieces : [];
+    if (!list.length) return asrUnavailable();
+    const norm = [];
+    let approx = false;
+    for (const p of list) {
+      if (!p || p.dictation || p.range_unavailable || p.range_quality === 'unavailable') return asrUnavailable();
+      const q = p.range_quality;
+      if (q && q !== 'exact' && q !== 'approx') return asrUnavailable();
+      const t0 = asrMs(p.t0), t1 = asrMs(p.t1);
+      if (t0 == null || t1 == null || t1 <= t0) return asrUnavailable();
+      if (q === 'approx') approx = true;
+      norm.push({ t0, t1 });
+    }
+    norm.sort((a, b) => (a.t0 - b.t0) || (a.t1 - b.t1));
+    let t0 = norm[0].t0, t1 = norm[0].t1;
+    for (let i = 1; i < norm.length; i++) {
+      if (norm[i].t0 > t1) return asrUnavailable();
+      if (norm[i].t1 > t1) t1 = norm[i].t1;
+    }
+    return approx
+      ? { t0: t0, t1: t1, range_quality: 'approx' }
+      : { t0: t0, t1: t1, range_quality: 'exact' };
+  }
+  // 从一条 final 取出要跟着文字走的区间选项。调用方不得把 t1 收成 t0：这里照抄事件自己的端点。
+  // Dictation / 显式不可用 / 未知质量：不抄 t0/t1。没有质量字段时只抄时刻，正长度由并集标 exact。
+  function asrOptsFromFinal(ev, extra) {
+    const e = ev || {};
+    const x = extra || {};
+    const out = {};
+    if ('force' in x) out.force = x.force;
+    if ('rescued' in x) out.rescued = x.rescued;
+    if ('waited' in x) out.waited = x.waited;
+    const q = e.range_quality != null ? e.range_quality : x.range_quality;
+    const dict = !!(e.dictation || e.asr === 'dictation' || x.dictation);
+    if (dict || e.range_unavailable || x.range_unavailable || q === 'unavailable' || (q && q !== 'exact' && q !== 'approx')) {
+      out.range_unavailable = true;
+      out.range_quality = 'unavailable';
+      if (dict) out.dictation = true;
+      return out;
+    }
+    if (q === 'approx' || q === 'exact') {
+      out.range_quality = q;
+      if (e.t0 != null) out.t0 = e.t0;
+      if (e.t1 != null) out.t1 = e.t1;
+      return out;
+    }
+    if (e.t0 != null) out.t0 = e.t0;
+    if (e.t1 != null) out.t1 = e.t1;
+    return out;
   }
 
   // 两条路都适用（自动听 / 按住说）；按住说另有 pause() 关麦前的立即放行，停止/换边/结束也是立即裁决。
@@ -945,35 +1011,79 @@ var ListenCore = (() => {
     const flushMs = o.flushMs || STREAM_FLUSH_MS;
     const maxAgeMs = o.maxAgeMs || STREAM_MAX_MS;
     const setT = o.setTimeout || setTimeout, clearT = o.clearTimeout || clearTimeout;
-    const streams = {};   // locale → { buf, timer, hard }
+    const streams = {};   // locale → { buf, pieces, timer, hard }
     const join = joinFrag;
     // 只有标点/空白的「句子」（识别器把上一句的句号单独吐出来时常见）不算句子 —— 真机上会成一行「.」
     const HAS_WORD = /[\p{L}\p{N}]/u;
+    // 旧路 TERM 不含 SEG_ABBR。缩写白名单只在模型路兜底 hardCutSentences。
+    // Mr. / p.m. 在这里仍切开。这是现网旧路行为，本拍不改。
+    function pieceSpans(pieces) {
+      const spans = [];
+      let buf = '';
+      for (const p of pieces || []) {
+        const text = String(p.text || '');
+        const next = join(buf, text);
+        spans.push({ piece: p, start: next.length - text.length, end: next.length });
+        buf = next;
+      }
+      return { spans, buf };
+    }
+    function asrForSpan(pieces, from, to) {
+      if (!(to > from)) return asrUnavailable();
+      const hit = [];
+      for (const s of pieceSpans(pieces).spans) {
+        if (s.end <= from || s.start >= to) continue;
+        // 切口落在一片内部：这一句没有可回溯的子区间，不编造。
+        if (s.start < from || s.end > to) return asrUnavailable();
+        hit.push(s.piece);
+      }
+      return hit.length ? asrRangeUnion(hit) : asrUnavailable();
+    }
+    function resyncPieces(st) {
+      if (pieceSpans(st.pieces).buf === st.buf) return;
+      st.pieces = st.buf ? [Object.assign({ text: st.buf }, asrUnavailable())] : [];
+    }
+    function dropPrefix(st, cutAt) {
+      const keep = [];
+      for (const s of pieceSpans(st.pieces).spans) {
+        if (s.end <= cutAt) continue;
+        if (s.start < cutAt) keep.push(Object.assign({ text: st.buf.slice(cutAt, s.end) }, asrUnavailable()));
+        else keep.push(s.piece);
+      }
+      st.pieces = keep;
+      st.buf = st.buf.slice(cutAt).replace(/^\s+/, '');
+      resyncPieces(st);
+    }
     function emitDone(locale, st) {
-      let buf = st.buf;
+      const buf = st.buf;
       const TERM = /[。！？!?]["'”’)\]]?|\.(?=\s|$)/g;
       let last = 0, m;
       while ((m = TERM.exec(buf))) {
         const end = m.index + m[0].length;
         const sent = buf.slice(last, end).trim();
-        if (sent && HAS_WORD.test(sent)) onSentence(locale, sent);
+        if (sent && HAS_WORD.test(sent)) onSentence(locale, sent, { asr: asrForSpan(st.pieces, last, end) });
         last = end;
       }
-      st.buf = buf.slice(last).replace(/^\s+/, '');
+      if (last > 0) dropPrefix(st, last);
     }
     function flush(locale) {
       const st = streams[locale]; if (!st) return;
       if (st.timer) { clearT(st.timer); st.timer = 0; }
       if (st.hard) { clearT(st.hard); st.hard = 0; }
       emitDone(locale, st);
-      const rest = st.buf.trim(); st.buf = '';
-      if (rest && HAS_WORD.test(rest)) onSentence(locale, rest);
+      const rest = st.buf.trim();
+      const asr = asrRangeUnion(st.pieces);
+      st.buf = ''; st.pieces = [];
+      if (rest && HAS_WORD.test(rest)) onSentence(locale, rest, { asr });
     }
     return {
-      add(locale, text) {
+      add(locale, text, opts) {
         const t = String(text || '').trim(); if (!t) return;
-        const st = streams[locale] || (streams[locale] = { buf: '', timer: 0, hard: 0 });
+        const st = streams[locale] || (streams[locale] = { buf: '', pieces: [], timer: 0, hard: 0 });
+        if (!st.pieces) st.pieces = [];
         st.buf = join(st.buf, t);
+        st.pieces.push(Object.assign({ text: t }, asrRangeUnion([asrOptsFromFinal(opts || {})])));
+        resyncPieces(st);
         emitDone(locale, st);
         if (st.timer) { clearT(st.timer); st.timer = 0; }
         if (!st.buf) { if (st.hard) { clearT(st.hard); st.hard = 0; } return; }
@@ -1279,8 +1389,8 @@ var ListenCore = (() => {
   // 去重本身按文字（R14），这个窗口只界定「同一段话」的范围。
   // R15：界定「同一段话」改用**音频区间**（trimAgainstRescueOut）——正式 final 与临时稿真交叠、
   // 或 final.t0 - 临时稿.t1 ≤ GAP，才允许按文字裁剪；否则清掉临时稿、两条都留。真机 g3 的句距
-  // 音频 3.6–5.1s 由此与「同句续接片（0–1.0s）」分开。SEG_RESCUE_KEEP_MS 只在正式 final 或
-  // 临时稿缺 t0/t1 时兜底（到达间隔 ≤ 本值）。
+  // 音频 3.6–5.1s 由此与「同句续接片（0–1.0s）」分开。零长点（t1<=t0）不算音频区间。
+  // SEG_RESCUE_KEEP_MS 只在任一侧没有正长度区间时兜底（到达间隔 ≤ 本值）。
   const SEG_RESCUE_KEEP_MS = 1500;
   const SEG_RESCUE_GAP_MS = 1500;   // 音频区间版「同一句」的相邻容差（final.t0 − ro.t1）
   // 「≤2 词的片」：空格分词 ≤2；无空格文字（中日韩泰）按字数 ≤4（否则整句无空格会恒算 1 词）。
@@ -1618,6 +1728,20 @@ var ListenCore = (() => {
     }
     function headRun(lc) { const rs = runsOf(lc); return rs.length ? rs[0] : []; }
     function legacyPayload(text) { return { kind: 'legacy', texts: hardCutSentences(text) }; }
+    function pieceView(r) {
+      if (!r || r.dictation || r.range_unavailable || r.range_quality === 'unavailable') return asrUnavailable();
+      return { t0: r.t0, t1: r.t1, range_quality: r.range_quality };
+    }
+    // 多句共用一个并集时标明 covers:'batch'：这是整批的音频，不是逐句量出来的子区间。
+    function withAsr(payload, pieces) {
+      let asr = asrRangeUnion(pieces);
+      const n = (payload && payload.texts && payload.texts.length) || (payload && payload.rows && payload.rows.length) || 0;
+      if (n > 1 && (asr.range_quality === 'exact' || asr.range_quality === 'approx')) asr = Object.assign({ covers: 'batch' }, asr);
+      payload.asr = asr;
+      return payload;
+    }
+    function legacyFrom(recs) { return withAsr(legacyPayload(joinAll(recs)), (recs || []).map(pieceView)); }
+    function legacyFromIds(ids, text) { return withAsr(legacyPayload(text), ids.map(byId).filter(Boolean).map(pieceView)); }
     function attach(ids, payload) {
       const recs = ids.map(byId).filter(Boolean);
       if (!recs.length) return;
@@ -1639,10 +1763,10 @@ var ListenCore = (() => {
           if (rows.length) {
             lastEmit[rec.locale] = String(rows[rows.length - 1].source || '');
             emits += rows.length;
-            queue.push({ type: 'rows', rows, meta: { locale: rec.locale, ms: c.ms, force: c.force, orig: c.orig, pos: rec.pos, feedAt: c.feedAt, sentAt: c.sentAt } });
+            queue.push({ type: 'rows', rows, meta: { locale: rec.locale, ms: c.ms, force: c.force, orig: c.orig, pos: rec.pos, feedAt: c.feedAt, sentAt: c.sentAt, asr: c.asr || asrUnavailable() } });
           }
         } else if (c.kind === 'legacy') {
-          for (const t of c.texts) { fallbacks++; lastEmit[rec.locale] = t; queue.push({ type: 'legacy', text: t, locale: rec.locale }); }
+          for (const t of c.texts) { fallbacks++; lastEmit[rec.locale] = t; queue.push({ type: 'legacy', text: t, locale: rec.locale, asr: c.asr || asrUnavailable() }); }
           // 补救片可能只是这一批里的一条（legacy 载荷挂在**批首**记录上）——载荷里带着「这批含补救片」
           // 的标记，按整批上屏的文字做 rescueOut（R14：已出行 ⇒ 后续正式 final 只追加不重叠部分）。
           if (c.rescue || rec.rescued) {
@@ -1747,13 +1871,14 @@ var ListenCore = (() => {
     }
     // 已出行的补救文字：返回「可追加的剩余部分」（'' = 整条重复、不追加；原样 = 无可去重）。
     // **按文字**去重（R14）；时间只用来界定「是不是同一句」（R15）：
-    //   · 正式 final 与临时稿都有 t0/t1 ⇒ 只有音频区间真交叠（overlapTs）或 final.t0 − ro.t1 ≤
-    //     SEG_RESCUE_GAP_MS 才允许按文字裁剪；
-    //   · 有一边缺 t0/t1 ⇒ 退回「到达间隔 ≤ SEG_RESCUE_KEEP_MS」的窗口；
+    //   · 正式 final 与临时稿都有正长度区间（t1>t0）⇒ 只有音频区间真交叠（overlapTs）或
+    //     final.t0 − ro.t1 ≤ SEG_RESCUE_GAP_MS 才允许按文字裁剪；
+    //   · 有一边缺区间，或是零长点 ⇒ 退回「到达间隔 ≤ SEG_RESCUE_KEEP_MS」的窗口；
     //   · 不同句 ⇒ 清掉这条临时稿、两条都留（宁可重复不丢字）。
+    function positiveAudio(t0, t1) { return Number.isFinite(t0) && Number.isFinite(t1) && t1 > t0; }
     function sameRescueSentence(ro, t0, t1) {
-      const fOk = Number.isFinite(t0) && Number.isFinite(t1);
-      const rOk = Number.isFinite(ro && ro.t0) && Number.isFinite(ro && ro.t1);
+      const fOk = positiveAudio(t0, t1);
+      const rOk = positiveAudio(ro && ro.t0, ro && ro.t1);
       if (fOk && rOk) return overlapTs(t0, t1, ro.t0, ro.t1) || (t0 - ro.t1) <= SEG_RESCUE_GAP_MS;
       return (now() - (ro.at || 0)) <= SEG_RESCUE_KEEP_MS;
     }
@@ -1777,7 +1902,7 @@ var ListenCore = (() => {
       for (const n of queue) {
         try {
           if (n.type === 'rows') d.emit(n.rows, n.meta);
-          else d.fallback(n.text, { locale: n.locale });
+          else d.fallback(n.text, { locale: n.locale, asr: n.asr || asrUnavailable() });
         } catch (e) {
           // 界面层出行报错：只记一条诊断，路由器状态已经落定，后面的话照常出行。
           noteFail('notify');
@@ -1789,7 +1914,7 @@ var ListenCore = (() => {
       if (!recs.length) return;
       // 这一批里若有 partial 补救片，把「这批含临时稿」带进 legacy 载荷（R14：已出行后按文字去重）。
       const resc = recs.filter((r) => r.rescued).pop();
-      const p = legacyPayload(joinAll(recs));
+      const p = legacyFrom(recs);
       if (resc) { p.rescue = true; p.rescueT0 = resc.t0; p.rescueT1 = resc.t1; }
       commit(recs.map((r) => r.id), p);
     }
@@ -2057,12 +2182,35 @@ var ListenCore = (() => {
       const carried = Math.max(0, ...L(lc).filter((r) => b.ids.indexOf(r.id) >= 0).map((r) => r.calls));
       const consumed = rem ? bt.slice(0, bt.length - rem.length) : bt;
       const closingEnd = phase === 'closing' && (closeReason === 'end' || closeReason === 'degrade');
-      attach(b.ids, { kind: 'rows', rows: segs, ms, force, orig: consumed, feedAt: batchFeedAt(b), sentAt: b.sentAt });
+      // 先记下每片的原文和区间，再裁 remainder。整片被裁空 → 区间跟 remainder 走；
+      // 一片被裁短（切口在片内）→ 消费段和 remainder 都不可用，不拆一个区间。
+      const snap = b.ids.map((id) => {
+        const r = byId(id);
+        return r ? { id: id, text: r.text, view: pieceView(r) } : null;
+      }).filter(Boolean);
+      if (rem) trimBatchTail(b, rem);
+      const consumedViews = [], remViews = [];
+      let straddled = false;
+      for (const s of snap) {
+        const r = byId(s.id);
+        if (!r) { straddled = true; continue; }
+        if (!String(r.text || '')) remViews.push(s.view);
+        else if (r.text !== s.text) straddled = true;
+        else consumedViews.push(s.view);
+      }
+      if (rem && !straddled && !remViews.length) straddled = true;
+      const rowsPayload = { kind: 'rows', rows: segs, ms, force, orig: consumed, feedAt: batchFeedAt(b), sentAt: b.sentAt };
+      attach(b.ids, straddled ? Object.assign(rowsPayload, { asr: asrUnavailable() }) : withAsr(rowsPayload, consumedViews));
       if (rem) {
-        trimBatchTail(b, rem);   // 先把 remainder 这段从批记录尾部去掉（否则账本里同一段文字出现两次）
-        insertAfter(b.ids[b.ids.length - 1], closingEnd
-          ? { id: ++seq, pos: remPos(b), locale: lc, text: rem, at: now(), state: 'wait', calls: carried, commit: legacyPayload(rem) }
-          : { id: ++seq, pos: remPos(b), locale: lc, text: rem, at: now(), state: 'wait', calls: carried });
+        const asrRem = straddled ? asrUnavailable() : asrRangeUnion(remViews);
+        const usable = asrRem.range_quality === 'exact' || asrRem.range_quality === 'approx';
+        const rec = {
+          id: ++seq, pos: remPos(b), locale: lc, text: rem, at: now(), state: 'wait', calls: carried,
+          t0: usable ? asrRem.t0 : NaN, t1: usable ? asrRem.t1 : NaN,
+          range_quality: usable ? asrRem.range_quality : 'unavailable', range_unavailable: !usable,
+        };
+        if (closingEnd) rec.commit = withAsr(legacyPayload(rem), [pieceView(rec)]);
+        insertAfter(b.ids[b.ids.length - 1], rec);
         M(lc).lastFeedAt = now();   // remainder 是新到的待处理文字：空闲计时从它重新起算
       }
       M(lc).extraWaited = false;
@@ -2113,7 +2261,7 @@ var ListenCore = (() => {
       finishBatch(b);
     }
     function settleBatchToLegacy(b) {
-      commit(b.ids, legacyPayload(b.text));
+      commit(b.ids, legacyFromIds(b.ids, b.text));
       flush();
       if (phase === 'closing' && !ledger.length && !inFlight && (closeReason === 'end' || closeReason === 'degrade')) finishClosing();
     }
@@ -2138,7 +2286,7 @@ var ListenCore = (() => {
       const b = inFlight; if (!b) return;
       b.voided = true; inFlight = null;
       if (endTimer) { clearT(endTimer); endTimer = 0; }
-      commit(b.ids, legacyPayload(b.text));
+      commit(b.ids, legacyFromIds(b.ids, b.text));
       flush();
       if (b.settled) { const f = b.settled; b.settled = null; try { f(); } catch (_) {} }
       if (phase === 'closing' && !ledger.length && (closeReason === 'end' || closeReason === 'degrade')) finishClosing();
@@ -2146,7 +2294,7 @@ var ListenCore = (() => {
     function degradeAll(reason) {
       phase = 'closing'; closeReason = 'degrade';
       if (inFlight) voidInflightToLegacy();
-      for (const lc of Object.keys(heldBatch)) { commit(heldBatch[lc].ids, legacyPayload(heldBatch[lc].text)); delete heldBatch[lc]; }
+      for (const lc of Object.keys(heldBatch)) { const hb = heldBatch[lc]; commit(hb.ids, legacyFromIds(hb.ids, hb.text)); delete heldBatch[lc]; }
       for (const run of allRuns()) legacyRecs(run);
       flush();
       if (d.onDegrade) d.onDegrade(reason);
@@ -2163,7 +2311,7 @@ var ListenCore = (() => {
       const jobs = [];
       if (closeReason === 'end') {
         // 等待中的：立即交旧路。扣住的结果（还没出行）：也交旧路（会话要关了）
-        for (const lc of Object.keys(heldBatch)) { const b = heldBatch[lc]; delete heldBatch[lc]; commit(b.ids, legacyPayload(b.text)); }
+        for (const lc of Object.keys(heldBatch)) { const b = heldBatch[lc]; delete heldBatch[lc]; commit(b.ids, legacyFromIds(b.ids, b.text)); }
         for (const lc of locales()) for (const run of runsOf(lc)) legacyRecs(run);
         flush();
         if (inFlight) {
@@ -2193,6 +2341,10 @@ var ListenCore = (() => {
         const rescued = !!o.rescued;
         const t0 = Number(o.t0), t1 = Number(o.t1);
         const tsOk = Number.isFinite(t0) && Number.isFinite(t1);
+        const asrIn = asrOptsFromFinal(o);
+        // 零长点、Dictation、显式不可用不记成区间。去重的音频窗只用正长度；点退回到达时间窗。
+        const positive = tsOk && t1 > t0 && !asrIn.range_unavailable && !asrIn.dictation;
+        const audioT0 = positive ? t0 : NaN, audioT1 = positive ? t1 : NaN;
         // R14：临时稿（partial 补救文字）不再按音频区间去重，改成按**文字**——
         //   ① 临时稿整段等于紧挨着的上一条正式 final 的结尾 ⇒ 丢掉临时稿（rescue:dup-prev）；
         //   ② 正式 final 来：先按已出行的临时稿文字去掉重叠前缀，再在未出行的临时稿里对齐让位。
@@ -2210,15 +2362,20 @@ var ListenCore = (() => {
           // 两种状态互斥：有**未出行**的临时稿 ⇒ 文字对齐让它让位；临时稿都已出行 ⇒ 只追加不重叠部分。
           const al = trimRescueByAlign(lc, t);
           if (al === 'none' || al === 'emitted') {
-            const rest = trimAgainstRescueOut(lc, t, t0, t1);
+            const rest = trimAgainstRescueOut(lc, t, audioT0, audioT1);
             if (!rest) return;      // 整条都是已出行补救文字的重复 ⇒ 不追加
             t = rest;
           }
         }
-        const rec = { id: ++seq, pos: ++posSeq, locale: lc, text: t, at: now(), state: 'wait', calls: 0, commit: null, rescued, t0, t1 };
+        const rec = {
+          id: ++seq, pos: ++posSeq, locale: lc, text: t, at: now(), state: 'wait', calls: 0, commit: null, rescued,
+          t0: audioT0, t1: audioT1,
+          range_quality: positive ? (asrIn.range_quality === 'approx' ? 'approx' : 'exact') : 'unavailable',
+          range_unavailable: !positive, dictation: !!asrIn.dictation,
+        };
         if (!rescued && normDupText(t)) lastFormalRec[lc] = { text: t, t1, at: now() };
         if (degradedNow() || (phase === 'closing' && (closeReason === 'end' || closeReason === 'degrade'))) {
-          rec.commit = legacyPayload(t); ledger.push(rec); flush(); return;
+          rec.commit = legacyFrom([rec]); ledger.push(rec); flush(); return;
         }
         ledger.push(rec);
         const st = M(lc);
@@ -2432,6 +2589,7 @@ var ListenCore = (() => {
     LISTEN_PASS, LISTEN_CONTEXT_ROWS, buildListenPrompt, parseListenReply, acceptCorrection, contextRows,
 
     SEG_SOFT, SEG_HARD, SEG_IDLE_MS, SEG_RELEASE_MS, SEG_MAX_CALLS, SEG_END_WAIT_MS, SEG_PARTIAL_MS, segCounts, segRouteOf, segRouteFor, segIsFragment, segShortPiece, normDupText, joinFrag, finalAdmit, intakeDecide, lidPairLangs, buildSegPrompt, parseSegReply, hardCutSentences, makeSegmentRouter,
+    asrRangeUnion, asrOptsFromFinal,
 
     toLocale, scriptOfLocale, acceptDeviceFinal, rejectDeviceFinal, makeFinalGate, makeStreamCutter, LATIN_MIN_CONF, STREAM_FLUSH_MS, STREAM_MAX_MS,
     overlapTs,
