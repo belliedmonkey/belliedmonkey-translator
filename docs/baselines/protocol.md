@@ -1,6 +1,8 @@
 # 评测协议
 
-本协议约束以后的测量怎么记。它不产生分数。质量、延迟、成本在有授权冻结集之前全部 **待测**。`eval/baselines/inventory.json` 的 `measurement` 必须保持 `none`，`thresholds` 必须保持空数组，`compositeScore` 必须保持 null。检查器锁这三件事。
+本协议约束以后的测量怎么记。它不产生分数。质量、延迟、成本在有授权冻结集之前全部 **待测**。`eval/baselines/inventory.json` 的 `measurement` 必须保持 `none`，`inventoryKind` 保持 `wiring-refresh`，`thresholds` 必须保持空数组，`compositeScore` 必须保持 null。检查器锁这些事。
+
+运行记录的形状在 [`eval/baselines/record.js`](../../eval/baselines/record.js)：环境、版本、配置、提示词和路由钉在 `pin` 里；质量、延迟、成本各是各的对象。归因见 [attribution.md](attribution.md)，回归见 [regression.md](regression.md)，版本治理见 [version-governance.md](version-governance.md)。建议阈值必须标成建议，不能变成闸门。
 
 ## 运行器现在能做什么
 

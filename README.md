@@ -287,7 +287,7 @@ sounds and is why the architecture looks unusual. See
 
 Product quality, latency, and cost are not ranked in this section. Two indexes:
 
-- Stage and business-form plans: [`docs/baselines/README.md`](docs/baselines/README.md). End-to-end cells there are still unmeasured. The plan text was copied from open [PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663) at `e5a17a1c046a4df370c95ba2731b20e2e14eaeea`. That pull request stays open. This tree does not include its `eval/` implementation, and filing the notes is not a merge of that pull request.
+- Stage and business-form inventory: [`docs/baselines/README.md`](docs/baselines/README.md). The machine-readable matrix is 12 forms × 11 stages (132 cells). `node eval/baselines/check.js` checks that the evidence excerpts are still in source. Measurement stays `none`. End-to-end quality, latency, and cost are still unmeasured (待测). Real-user failure samples are still 0. [PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663) was closed unmerged; this tree's `eval/baselines/` is a review landing of that harness, not a merge, and not a quality pass.
 - The 36-item SpeechAnalyzer vs SenseVoice component study and its partial LLM judge: [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md). Handoff for the next research step: [`OPENBOT-HANDOFF.zh.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/OPENBOT-HANDOFF.zh.md). The sealed package note is [`README.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/README.md).
 
 Facts that the archived files can be checked against (`ranking` is false; this is not a product score and not a leaderboard):
@@ -302,7 +302,7 @@ Scripts in the experiment directory reproduce isolated evidence. They are not a 
 
 ## Effect vs industry waterline (2026-11)
 
-Live interpret / caption pipeline today: **on-device SpeechAnalyzer → VAD/LID/segmentation → cloud qwen plus (repair + translate) → local TTS** (App Store path only; research tips labeled separately). Full table and notes: [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md). The later source inventory is [`docs/baselines/inventory.md`](docs/baselines/inventory.md); it is a reading recorded on PR #663, not a new measurement.
+The table below is the 2026-11 snapshot in [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md). Those numbers were not re-measured under the per-form protocol. Read them as historical reference only (仅作历史引用). Which route the current tree actually wires is in [`docs/baselines/inventory.md`](docs/baselines/inventory.md). That inventory is a wiring refresh, still unmeasured (待测).
 
 | Dimension | Ours (measured) | Public industry anchor | Gap |
 |---|---|---|---|
@@ -480,7 +480,7 @@ green badge imply coverage it doesn't have.
 | Document | What it owns |
 |---|---|
 | [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md) | Archived 36-item component records. Partial judge, human review 0, no product ranking. |
-| [`docs/baselines/README.md`](docs/baselines/README.md) | Per-form plans copied from open PR #663. Unmeasured end to end. The `eval/` code from that PR is not in this tree. |
+| [`docs/baselines/README.md`](docs/baselines/README.md) | Per-form inventory and the offline checker `eval/baselines/check.js`. Unmeasured end to end (待测). Not a quality pass. |
 | [`docs/domain-design.md`](docs/domain-design.md) | The domain model: `source → Extractor → units → Engine → Renderer`, the zero-site-selectors rule, provider registry. **Changes here need human review first.** |
 | [`docs/verification-spec.md`](docs/verification-spec.md) | How anything is verified. The full-matrix rule, per-surface traps, honesty rules. |
 | [`docs/interaction-spec.md`](docs/interaction-spec.md) | User-facing interaction and layout constraints. |

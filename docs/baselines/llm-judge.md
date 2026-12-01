@@ -1,6 +1,6 @@
 # LLM 评委
 
-> 2026-11-14 归档注：见 [ARCHIVAL-NOTE.md](ARCHIVAL-NOTE.md)。下文是 PR #663 `e5a17a1c` 的计划原文。独立复验仍判定该 HEAD 的补评包 FAIL，剩余阻塞是 origin-lock 成败列表未与 origin 判决交叉核验。官方 v1/v2 付费跑保持 `partial`，证据在实验记录，不要把下文「没有已经发生的调用」或「六项都已拒绝」读成入口已通过。本分支没有 `eval/baselines/judge/run-judge.js`，不要按下文命令付费。
+> 2026-11-14 归档注，2026-12-01 补记：见 [ARCHIVAL-NOTE.md](ARCHIVAL-NOTE.md)。下文是 PR #663 `e5a17a1c` 的计划原文。独立复验仍判定该 HEAD 的补评包 FAIL，剩余阻塞是 origin-lock 成败列表未与 origin 判决交叉核验。官方 v1/v2 付费跑保持 `partial`，证据在实验记录，不要把下文「没有已经发生的调用」或「六项都已拒绝」读成入口已通过。`eval/baselines/judge/run-judge.js` 已随评测目录重放，仍不要按下文命令付费。端到端仍待测。
 
 这是独立研究入口，不是产品桥，不是默认链路，也不是发布。索引见 [`docs/baselines/README.md`](README.md)。端到端仍 **待测**。
 

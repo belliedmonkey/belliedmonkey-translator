@@ -1,20 +1,25 @@
-# 计划文档的来源（2026-11-14）
+# 计划文档的来源（2026-11-14，2026-12-01 补记）
 
-本目录的计划正文从仍开放的
+本目录的计划正文在 2026-11-14 从当时仍开放的
 [PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663)
 HEAD `e5a17a1c046a4df370c95ba2731b20e2e14eaeea`
 （分支 `cursor/baseline-inventory-1706`）**只读抄出**。抄的是 `docs/baselines/**/*.md`。
-没有 cherry-pick，没有并入该 PR 的 `eval/baselines/**`、`test/**` 或 workflow。
+那一次没有 cherry-pick，没有并入该 PR 的 `eval/baselines/**`、`test/**` 或 workflow。
 
-记录这些计划不等于合并 PR #663。该 PR 在写入时仍是 open，HEAD 仍是上面的
-`e5a17a1c`，其中的评委实现没有通过独立复验。
+该 PR 已于 2026-11-19 关闭且未合并。关闭时的 head 是
+`544f78f563e16e02c0ae214352597b804e8406e1`。评委实现没有通过独立复验。
 
-## 本检出没有那些命令
+2026-12-01 的评审用分支把 `eval/baselines/` 和 `test/baseline-protocol.test.js`
+按那个已关闭分支重放到当时的 `origin/main`
+`a6e1de92ad53b90ecc46ece697ea4c35f7d218b4` 上，并按当日源码刷新清点。
+这仍然不是合并 PR #663。产品运行时没有改。
 
-下文里的 `node eval/baselines/...` 指向的文件不在这个分支。它们不是产品执行入口，
-也不能在这里直接拿来付费。隔离的证据复现脚本在
+## 命令在评测目录，不是产品入口
+
+`node eval/baselines/...` 现在指向本树的评测文件。它们不是产品执行入口，
+也不能拿来付费。隔离的证据复现脚本仍在
 [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/`](../qa/experiments/sa-sv-36-llm-judge-20261113/README.md)，
-路径区别见该目录的 `SCRIPTS-AND-PATHS.md`。
+路径区别见该目录的 `SCRIPTS-AND-PATHS.md`。端到端仍待测。
 
 ## 哪几句不能当成最新结论
 
