@@ -569,10 +569,15 @@ export function bootShell() {
   const t = (k, fb) => PageText.t(k, fb);
 
   // Cold start: both content sections stay hidden until show() finishes reading
-  // settings and language packs. That gap used to paint as an empty cream window,
-  // and the loading sentence lived only inside a hidden listen section, so a DOM
-  // read could see it while the window did not. #app-boot-prep is outside those
-  // sections and is the first painted content. It never carries a percent template.
+  // settings and language packs. #app-boot-prep is outside those sections and is
+  // the web content for that wait. It never carries a percent template.
+  //
+  // On Mac the titled window is already on screen before WebKit composites this
+  // document, so this element is not the window's first frame. The native curtain
+  // (app/native/boot-curtain.swift) is. These two frames only tell that curtain
+  // it may leave: the first callback is before a paint, the second runs after
+  // one has happened. Dropping the curtain any earlier uncovers the web view's
+  // default white again.
   let bootPrepFrameWaited = false;
   function armBootPrep() {
     const el = $('app-boot-prep');
@@ -588,18 +593,32 @@ export function bootShell() {
     el.hidden = true;
     el.dataset.done = '1';
   }
+  function signalBootCurtainPainted() {
+    const el = $('app-boot-prep');
+    if (!el || el.hidden) return;
+    const text = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+    // A percent mark means a download template. The curtain stays up rather
+    // than uncovering that, or uncovering an empty line.
+    if (!text || text.indexOf('%') !== -1) return;
+    try {
+      const w = (typeof window !== 'undefined') ? window : null;
+      const handlers = w && w.webkit && w.webkit.messageHandlers;
+      const curtain = handlers && handlers.mtBootCurtain;
+      if (curtain) curtain.postMessage('painted');
+    } catch (_) {}
+  }
   function waitBootPrepFrame() {
     if (bootPrepFrameWaited) return Promise.resolve();
     bootPrepFrameWaited = true;
     armBootPrep();
-    // Two frames: the first callback is before paint, the second is after it.
-    // Resolved promises alone do not paint, so a fully cached boot would hide
-    // this line and reveal the home screen in the same turn.
     return new Promise((resolve) => {
       const raf = (typeof requestAnimationFrame === 'function')
         ? requestAnimationFrame
         : (fn) => setTimeout(fn, 0);
-      raf(() => raf(() => resolve()));
+      raf(() => raf(() => {
+        signalBootCurtainPainted();
+        resolve();
+      }));
     });
   }
   armBootPrep();
@@ -4319,8 +4338,9 @@ export function bootShell() {
   // ─── Boot ─────────────────────────────────────────────────────────────────
 
   (async () => {
-    // Yield a real frame before any screen is revealed. armBootPrep already ran
-    // synchronously, so this frame's content is the loading line.
+    // Keep the loading line up for a real frame before any screen is revealed.
+    // The nested frame callback is also what tells the native curtain it can
+    // leave; the curtain itself was already the window's first content.
     await waitBootPrepFrame();
     paintStatic();
     // BEL-225：冷启一条 app_open，**必须在任何登录墙判定之前**。这里在
