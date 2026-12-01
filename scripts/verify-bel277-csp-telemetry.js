@@ -57,8 +57,12 @@ async function main() {
     req.on('data', (c) => (body += c));
     req.on('end', () => {
       received.push({ url: req.url, method: req.method, ct: req.headers['content-type'], body });
+      // 真 ingest 的 2xx 契约是 {accepted, rejected} —— 只回 {"ok":true} 会被
+      // BEL-229 正确判成「契约不完整、保留队列」。本桩必须按真契约回话。
+      let accepted = 0;
+      try { const rows = JSON.parse(body); accepted = Array.isArray(rows) ? rows.length : 0; } catch (_) {}
       res.writeHead(200, { 'content-type': 'application/json' });
-      res.end('{"ok":true}');
+      res.end(JSON.stringify({ accepted, rejected: [] }));
     });
   });
   await new Promise((r) => ingest.listen(0, '127.0.0.1', r));
@@ -77,12 +81,21 @@ async function main() {
 
   const chrome = await launchChrome(['--ignore-certificate-errors', '--allow-insecure-localhost']);
   const cdp = await CDP.connect(chrome.port);
+  // 页面主世界 / 浏览器日志里的 CSP 报错必须为空 —— 票面的症状就是这里出现
+  // 「Refused to connect ... connect-src」。收 Log + Runtime.consoleAPICalled。
+  const pageLogs = [];
+  cdp.on('Log.entryAdded', (p) => { if (p && p.entry) pageLogs.push(String(p.entry.text || '')); });
+  cdp.on('Runtime.consoleAPICalled', (p) => {
+    const parts = (p && p.args) || [];
+    pageLogs.push(parts.map((a) => String((a && (a.value || a.description)) || '')).join(' '));
+  });
   try {
     await cdp.send('Extensions.loadUnpacked', { path: dist });
     const { targetId } = await cdp.send('Target.createTarget', { url: pageUrl });
     const { sessionId: sid } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
     await cdp.send('Page.enable', {}, sid);
     await cdp.send('Runtime.enable', {}, sid);
+    await cdp.send('Log.enable', {}, sid);
     const contexts = [];
     cdp.on('Runtime.executionContextCreated', (p) => contexts.push(p.context));
     await cdp.send('Page.navigate', { url: pageUrl }, sid);
@@ -106,15 +119,27 @@ async function main() {
     const probe = await cdp.send('Runtime.evaluate', {
       expression: `(async () => {
         const out = {};
-        // ① CSP 页上仍报得出去：track/flush 只能走 SW。
+        // ① CSP 页上仍报得出去：track/flush 只能走 SW。三条是票面点名的事件，
+        //    不是只有 heartbeat —— 成功标准要的是 subtitle_on(site:youtube) /
+        //    translate_ok(web_caption) 的形状。
         out.track = await MTTelemetry.track('heartbeat');
+        out.subOn = await MTTelemetry.track('subtitle_on', { site: 'youtube' });
+        out.trOk = await MTTelemetry.track('translate_ok', { provider: 'deepseek', kind: 'subtitle', ms: 42, surface: 'web_caption' });
         out.flush = await MTTelemetry.flush();
-        // ② SW 对非本 build URL 必须拒绝。
+        // ② SW 侧结局计数：必须在下面故意拒一个外站 URL **之前**读 —— 那次拒绝
+        //    本来就会 +1 errors / +1 dropped，不能拿来判正常发送。
+        out.stats = await new Promise((resolve) => {
+          try {
+            chrome.storage.local.get(['mtSwTelemetrySent', 'mtSwTelemetryErrors',
+              'mtSwTelemetryDropped', 'mtSwTelemetryLastError'], (r) => resolve(r || {}));
+          } catch (_) { resolve({}); }
+        });
+        // ③ SW 对非本 build URL 必须拒绝。
         out.rejected = await new Promise((resolve) => {
           chrome.runtime.sendMessage({ action: 'telemetrySend', url: 'https://evil.test/functions/v1/bt-ingest',
             init: { method: 'POST', body: '[]' } }, resolve);
         });
-        // ③ 同一 CSP 页面上菜单仍然开得出（本页不在静态条目的 bounded 列表里 ⇒ DOM 回退）。
+        // ④ 同一 CSP 页面上菜单仍然开得出（本页不在静态条目的 bounded 列表里 ⇒ DOM 回退）。
         const btn = document.createElement('button'); btn.id = 'csp-btn'; document.body.appendChild(btn);
         out.via = SubtitleAdapter._openMenu({ id: 'csp-menu', btn, closeMenu: () => {} , rows: [
           { kind: 'row', label: '行甲', checked: true, onClick: () => {} },
@@ -133,6 +158,7 @@ async function main() {
     await new Promise((r) => setTimeout(r, 300));
 
     if (!v.track || !v.flush) throw new Error(`CSP 页上遥测没报出去：${JSON.stringify(v)}`);
+    if (!v.subOn || !v.trOk) throw new Error(`subtitle_on / translate_ok 没有入队：${JSON.stringify(v)}`);
     if (!v.rejected || v.rejected.ok !== false || v.rejected.error !== 'url_not_allowed') {
       throw new Error(`SW 没拒绝外站 URL：${JSON.stringify(v.rejected)}`);
     }
@@ -142,10 +168,24 @@ async function main() {
     if (!Array.isArray(rows) || !rows.some((e) => e.name === 'heartbeat')) {
       throw new Error(`ingest body 里没有 heartbeat：${received[0].body}`);
     }
+    const subOn = rows.find((e) => e.name === 'subtitle_on');
+    const trOk = rows.find((e) => e.name === 'translate_ok');
+    if (!subOn || subOn.props.site !== 'youtube') throw new Error(`subtitle_on 缺 site:youtube：${received[0].body}`);
+    if (!trOk || trOk.props.surface !== 'web_caption') throw new Error(`translate_ok 缺 surface=web_caption：${received[0].body}`);
     if (!/text\/plain/.test(received[0].ct || '')) throw new Error(`content-type 不是 text/plain：${received[0].ct}`);
-    console.log(`① CSP connect-src 'none' 下仍上报（${rows.length} 条，含 heartbeat → 本地 ingest，content-type=${received[0].ct}）`);
+    const stats = v.stats || {};
+    if (!(Number(stats.mtSwTelemetrySent) >= 1)) {
+      throw new Error(`SW 侧没有成功计数（页面 Console 看不到后台，这是成功回执）：${JSON.stringify(stats)}`);
+    }
+    if (Number(stats.mtSwTelemetryErrors) > 0) {
+      throw new Error(`SW 侧记了失败：${JSON.stringify(stats)}`);
+    }
+    const cspLogs = pageLogs.filter((t) => /Content Security Policy|Refused to connect[^\n]*bt-ingest/i.test(t));
+    if (cspLogs.length) throw new Error(`页面 Console 仍有 CSP 报错：${JSON.stringify(cspLogs.slice(0, 3))}`);
+    console.log(`① CSP connect-src 'none' 下仍上报（${rows.length} 条，含 heartbeat / subtitle_on(site:youtube) / translate_ok(web_caption) → 本地 ingest，content-type=${received[0].ct}）`);
     console.log(`② 外站 URL 被 SW 拒绝（${v.rejected.error}），没有成为开放代理`);
     console.log(`③ 同一 CSP 页面菜单开启（via=${v.via}, rows=4）`);
+    console.log(`④ SW 侧成功回执：sent=${stats.mtSwTelemetrySent} errors=${stats.mtSwTelemetryErrors || 0} dropped=${stats.mtSwTelemetryDropped || 0}；页面 Console CSP 报错 0 条`);
     console.log('PASS: BEL-277 CSP fixture (real Chrome)');
   } finally {
     cdp.close();

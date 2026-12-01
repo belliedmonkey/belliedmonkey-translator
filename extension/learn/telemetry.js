@@ -26,7 +26,7 @@
 // 管，失败时事件留在队列等下一次 flush。端点**不带任何 key**（build.js 的铁律：
 // anon key 不进内容脚本）。
 var MTTelemetry = (() => {
-  const K = { on: 'tm:on', id: 'tm:id', queue: 'tm:queue', day: 'tm:day', once: 'tm:once', last: 'tm:last', dropped: 'mtTelemetryDropped', directFail: 'mtTelemetryDirectFail', srvRej: 'mtTelemetryServerRejected', srvDrop: 'mtTelemetryServerDropped' };
+  const K = { on: 'tm:on', id: 'tm:id', queue: 'tm:queue', day: 'tm:day', once: 'tm:once', last: 'tm:last', dropped: 'mtTelemetryDropped', directFail: 'mtTelemetryDirectFail', swFail: 'mtTelemetrySwFail', srvRej: 'mtTelemetryServerRejected', srvDrop: 'mtTelemetryServerDropped' };
   const FLUSH_AT = 10, FLUSH_MS = 60 * 1000, FLUSH_MS_SAFARI = 10 * 1000, QUEUE_CAP = 200;
   // BEL-277：http/https 内容脚本不再直接 fetch（页面 CSP 的 connect-src 可以把它
   // 整个拦掉），改由 service worker 代发。扩展页 / App 仍走直连 —— 只有网页上下文
@@ -284,6 +284,7 @@ var MTTelemetry = (() => {
           // 探针失败要留在本机计数器里（不是事件），并 warn；但不冒充「直连失败」——
           // 直连还没试过。这里只加计数，警告由下面这一条 ping failed 承担。
           bumpDirectFail();
+          bumpSwFail();
           try { console.warn('[mt] telemetry ping failed', reason || 'unavailable'); } catch (_) {}
         }
         resolve(ok);
@@ -390,6 +391,23 @@ var MTTelemetry = (() => {
       } catch (_) {}
     }, async () => {});
     directFailChain = run.catch(() => {});
+    return run;
+  }
+  // BEL-277：SW 往返失败（探针不通 / telemetrySend 超时 / throw / {ok:false}）的
+  // 本机计数。与 mtTelemetryDirectFail 分开：前者是「后台这条腿没成」，后者是
+  // 「直连这条腿也没成」。两个数放在一起才能回答「CSP 页上到底卡在哪一条」。
+  // 只在内容页写；扩展页 / App 不走 SW。fire-and-forget —— 失败路径本身不能因为
+  // 存储桥慢而拖住 flush（Safari 内容脚本的 storage 回调可能根本不回）。
+  let swFailChain = Promise.resolve();
+  function bumpSwFail() {
+    const run = swFailChain.then(async () => {
+      try {
+        const r = await sget([K.swFail]);
+        const prev = Number(r[K.swFail]) || 0;
+        await sset({ [K.swFail]: prev + 1 });
+      } catch (_) {}
+    }, async () => {});
+    swFailChain = run.catch(() => {});
     return run;
   }
   // BEL-229：服务端拒收 / 触顶丢弃的本机计数。与 mtTelemetryDirectFail（没发 / 传输失败）
@@ -778,6 +796,8 @@ var MTTelemetry = (() => {
         // 立刻整页降级，并把**这一批**用直连重发一次；同一个 batch id / header
         // （global）原样复用，服务端按 (install_id, batch_id, batch_seq) 去重。
         pageTransport = 'direct';
+        // 计数不 await：失败路径不能被存储桥拖慢（见 bumpSwFail 注释）。
+        bumpSwFail();
         try { console.warn('[mt] telemetry sw failed, page downgraded'); } catch (_) {}
       }
     }
@@ -957,7 +977,7 @@ var MTTelemetry = (() => {
     if (r[K.id]) {
       await send([envelope(r[K.id], { name: 'telemetry_off', props: {}, ts: ts() })]);
     }
-    await sremove([K.id, K.queue, K.once, K.day, K.last, K.dropped, K.directFail, K.srvRej, K.srvDrop]);
+    await sremove([K.id, K.queue, K.once, K.day, K.last, K.dropped, K.directFail, K.swFail, K.srvRej, K.srvDrop]);
     await sset({ [K.on]: false });
     idFlight = null;                           // 下次打开要生成新 id，不能复用内存里的旧的
     initFlight = null;
