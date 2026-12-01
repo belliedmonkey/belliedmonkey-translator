@@ -399,21 +399,47 @@ var DocCore = (() => {
         if (r === 'tr' || r === 'thead' || r === 'tbody' || r === 'tfoot') rowsOf(c, acc);
       }
     }
+    // pdf.js 只在属主为 Table、且整数大于 1 时把 ColSpan/RowSpan 写成 colSpan/rowSpan。
+    // 缺属性、不是整数、小于 2、或大于 256，都保持 1。不读坐标。
+    function structSpan(node, camel, pascal) {
+      if (!node) return 1;
+      const raw = node[camel] != null ? node[camel] : node[pascal];
+      if (!Number.isInteger(raw) || raw < 2 || raw > 256) return 1;
+      return raw;
+    }
     function tableBlock(n) {
       const trs = [];
       rowsOf(n, trs);
       const anyTh = trs.some((tr) => (tr.children || []).some((c) => roleOf(c) === 'th'));
-      const rows = trs.map((tr, ri) => {
+      const grid = [];
+      trs.forEach((tr, ri) => {
         const cells = (tr.children || []).filter((c) => roleOf(c) === 'td' || roleOf(c) === 'th');
-        return {
-          cells: cells.map((c, ci) => ({
-            row: ri, col: ci, colspan: 1, rowspan: 1,
-            header: roleOf(c) === 'th' || (!anyTh && ri === 0),
-            text: joinRuns(piecesOf(c)),
-          })),
-        };
+        grid[ri] = grid[ri] || [];
+        let c = 0;
+        for (const cellNode of cells) {
+          while (grid[ri][c]) c++;
+          const colspan = structSpan(cellNode, 'colSpan', 'ColSpan');
+          const rowspan = Math.min(structSpan(cellNode, 'rowSpan', 'RowSpan'), trs.length - ri);
+          const cell = {
+            row: ri, col: c, colspan, rowspan,
+            header: roleOf(cellNode) === 'th' || (!anyTh && ri === 0),
+            text: joinRuns(piecesOf(cellNode)),
+          };
+          grid[ri][c] = cell;
+          for (let rr = ri; rr < ri + rowspan; rr++) {
+            grid[rr] = grid[rr] || [];
+            for (let k = 0; k < colspan; k++) {
+              if (rr === ri && k === 0) continue;
+              if (!grid[rr][c + k]) grid[rr][c + k] = 'covered';
+            }
+          }
+          c += colspan;
+        }
       });
-      return { kind: 'table', region: 'body', rows };
+      return {
+        kind: 'table', region: 'body',
+        rows: grid.map((row) => ({ cells: (row || []).filter((x) => x && x !== 'covered') })),
+      };
     }
     const blocks = [];
     function walk(n) {

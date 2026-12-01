@@ -496,12 +496,16 @@ translate a page; never the whole document at once*.
    `th`|`td`. `mt-docs` stays at `DB_VERSION` 1. A pdf or docx page cached before
    this rule (no `ir`) is parsed again; OCR pages and plain-text pages are kept.
    `ir: 1` is this parser. This rule repairs structure. It is not a claim that the
-   translation is semantically right. The vendored pdf.js structure tree does not
-   expose colspan or rowspan, so a header that visually spans two columns stays
-   one cell per structure node. Guessing a span from the x position is outside
-   this rule. PyMuPDF and Marker weights are not in the product. Ruled but
-   untagged PDFs, Docling, and writing the translation back out as a
-   word-processor file are outside this rule until a later review.
+   translation is semantically right. pdf.js serializes a TH or TD attribute
+   ColSpan or RowSpan as `colSpan` or `rowSpan` when the attribute owner is
+   Table and the value is an integer greater than 1. The reader copies that
+   span onto the grid cell and later rows skip the columns it covers. An integer
+   greater than 256, or any value that is not an integer greater than 1, stays
+   1. A node with no such attribute stays one cell, so a header row with fewer
+   cells than the data rows is not stretched. Guessing a span from the x position is outside
+   this rule. PyMuPDF and Marker weights are not in the
+   product. Ruled but untagged PDFs, Docling, and writing the translation back
+   out as a word-processor file are outside this rule until a later review.
 
 Module consequences are in §6 (`DocCore` / `DocReader` / `DocStore` / `DocView`); the
 learning-side contract (anchor kind `doc`, caps) is `docs/learning-design.md` §9.7.
