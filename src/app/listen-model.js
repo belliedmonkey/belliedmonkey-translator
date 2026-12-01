@@ -157,6 +157,7 @@ const listenModel = (() => {
   let seg = null, segDegrade = false, segRoute = 'legacy';
   let finalGate = null;   // 当前 socket 的「低置信句头闸」（收口时要放行扣住的那一小片）
   let xferGate = null;    // R14 ②：中文路 → 英文路的候补转交计时器（每场一个，随 socket 生命周期）
+  let xtalkGate = null;   // BEL-337：对话 / PTT 同一段音频两路 final 只留一句（字幕模式保持 null）
   // 诊断计数（只有原因/计数；内容字段只在本机，见 diag-log 的 scrub）。
   // ★ 桶必须**先建**：gateDiag 走 'gate'，第七轮漏了这个桶 ⇒ segDiag['gate'] 为 undefined，
   //   diagBump 抛 TypeError 被句头闸的 try/catch 吞掉 —— 所有 gate:hold/release/drop 一条都没记上。
@@ -1240,8 +1241,11 @@ const listenModel = (() => {
   // NativeSpeech.sttOpen 本来就是照 socket 的返回形状做的。
   function openSocket() { openDevice(gen); }
   function closeSocket() {
+    // 先把串台闸扣着的片放进行（sock 还在），再拆 socket。放行后的计时器不再跨 socket。
+    if (xtalkGate) { try { xtalkGate.flush(); } catch (_) {} }
     const s = sock; sock = null;
     cutter = null;
+    if (xtalkGate) { try { xtalkGate.cancel(); } catch (_) {} xtalkGate = null; }
     if (xferGate) { try { xferGate.cancel(); } catch (_) {} xferGate = null; }   // R14：候补计时器不跨 socket
     try { if (s) s.close(); } catch (_) {}
   }
@@ -1945,6 +1949,19 @@ const listenModel = (() => {
     diagBump(bucket, reason, extra);
   }
   // 裁决=放行：这条片已经过完所有闸（朗读/归属/回声/置信）——直接进账本，不再重新裁决。
+  // 进账本的唯一出口（模型断句缓冲或旧串句器）。对话路先过串台闸；字幕路 xtalkGate 恒为 null。
+  function rawFeedRecognized(locale, text, opts) {
+    const o = opts || {};
+    const feedOpts = { waited: !!o.waited, rescued: !!o.rescued, force: !!o.force, t0: o.t0, t1: o.t1 };
+    if (seg && segRoute === 'model' && !segDegrade && mode === 'conv' && sock) seg.feed(locale, text, feedOpts);
+    else if (cutter) cutter.add(locale, text);
+    refreshPartial();
+  }
+  function feedRecognized(locale, text, opts) {
+    if (!text) return;
+    if (xtalkGate && mode === 'conv') { xtalkGate.offer(Object.assign({ locale, text }, opts || {})); return; }
+    rawFeedRecognized(locale, text, opts);
+  }
   function releaseGateText(locale, text, meta) {
     if (!text) return;
     const base = C.baseCode(locale);
@@ -1952,10 +1969,9 @@ const listenModel = (() => {
     // 方案 4：这条文字在句头闸里已经等过 idleMs（1.5s）才放行 —— 把那段等待算作「已等过一次空闲」，
     // 放行后直接送模型，不再等第二次空闲（waited=true，见 listen-core 的 feed）。
     // 方案 1（R12）：补救文字带着它的音频区间（rescued/t0/t1）一起进账本，供同区间 final 去重。
-    const feedOpts = { waited: true, rescued: !!(meta && meta.rescued), t0: meta && meta.t0, t1: meta && meta.t1 };
-    if (seg && segRoute === 'model' && !segDegrade && mode === 'conv' && sock) seg.feed(locale, text, feedOpts);
-    else if (cutter) cutter.add(locale, text);
-    refreshPartial();
+    feedRecognized(locale, text, {
+      waited: true, rescued: !!(meta && meta.rescued), t0: meta && meta.t0, t1: meta && meta.t1, conf: meta && meta.conf,
+    });
   }
   function drainGateHeld() {
     if (!finalGate || !cfg) return;
@@ -2162,6 +2178,7 @@ const listenModel = (() => {
   }
   function openDevice(myGen) {
     if (xferGate) { try { xferGate.cancel(); } catch (_) {} xferGate = null; }   // R14：重连时清掉旧场的候补计时器
+    if (xtalkGate) { try { xtalkGate.cancel(); } catch (_) {} xtalkGate = null; }
     const locales = sessionLocales();
     // ── 泰语 Grok 路由（1.21.2 产品开关；与原生互斥）────────────────────────────
     // 开关开且本场有 th 时，把 th 从原生 stt-start 里摘出来单独走 GrokStt：同一路 PCM 只喂
@@ -2189,6 +2206,21 @@ const listenModel = (() => {
       onDiag: (kind, text, why) => gateDiag(kind, text, why),
     }));
     finalGate = gate;
+    // BEL-337：只在对话 / PTT 上比较两路 final 的音频区间。字幕「只开视频语言」不经过这道闸。
+    xtalkGate = (mode === 'conv') ? C.makeDualFinalArbiter({
+      now: () => Date.now(), setTimeout, clearTimeout,
+      onDiag: (kind, text, why) => gateDiag(kind, text, why),
+      onCommit: (item) => {
+        if (myGen !== gen || !item) return;
+        rawFeedRecognized(item.locale, item.text, item);
+      },
+      onDrop: (item) => {
+        if (myGen !== gen || !item || !seg || !seg.dropWaitText) return;
+        let pulled = false;
+        try { pulled = !!seg.dropWaitText(item.locale, item.text); } catch (_) { pulled = false; }
+        if (!pulled) gateDiag('xtalk:late', item.text, 'sent');
+      },
+    }) : null;
     const segActive = seg;   // 这一路 socket 存活期间喂的账本（closeSocket 不清 seg，重连接着喂）
     const useSeg = () => !!(segRoute === 'model' && seg && !segDegrade && mode === 'conv');
     // R14 ②：中文路纯拉丁短结果的候补转交（只限中文路 → 英文路）。等待一次空闲（自动听）或
@@ -2205,8 +2237,7 @@ const listenModel = (() => {
         if (myGen !== gen || !text) return;
         // R15：候补转交已经等过那一次空闲（transfer gate 的 waitMs = SEG_IDLE_MS），
         // 入账带 waited ⇒ 路由器不再重复等第二个 1.5s 空闲（r14 g2 实测 4.08–4.49s → 目标 2–2.6s）。
-        if (useSeg()) seg.feed(locale, text, { rescued: true, waited: true, t0: cand && cand.t0, t1: cand && cand.t1 });
-        refreshPartial();
+        feedRecognized(locale, text, { rescued: true, waited: true, t0: cand && cand.t0, t1: cand && cand.t1 });
       },
     });
     xferGate = xfer;
@@ -2288,13 +2319,12 @@ const listenModel = (() => {
       // R14 ⑤：补回的句首临时稿先于正式 final 进账本（它覆盖的音频在前）。
       if (texts.length && lead) {
         diagBump('rescue', 'lead', { text: lead });
-        if (useSeg()) seg.feed(ev.locale, lead, { force: false, rescued: true, t0: ev && ev.t0, t1: ev && ev.t0 });
-        else cut.add(ev.locale, lead);
+        feedRecognized(ev.locale, lead, { force: false, rescued: true, t0: ev && ev.t0, t1: ev && ev.t0, conf: ev && ev.conf });
       }
       for (const tt of texts) {
         // R14：补救文字（from-partial）带着 rescued 进账本；t0/t1 只作参考，去重改按文字对齐。
-        if (useSeg()) seg.feed(ev.locale, tt, { force: dec.force, rescued: !!ev.rescued, t0: ev.t0, t1: ev.t1 });
-        else cut.add(ev.locale, tt);
+        // BEL-337：对话路在这里过同一段音频的串台闸（字幕路 xtalkGate 为 null，原样进账本）。
+        feedRecognized(ev.locale, tt, { force: dec.force, rescued: !!ev.rescued, t0: ev.t0, t1: ev.t1, conf: ev && ev.conf });
       }
       refreshPartial();
     };

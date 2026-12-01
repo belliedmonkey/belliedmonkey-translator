@@ -896,6 +896,179 @@ var ListenCore = (() => {
     };
   }
 
+  // ── 对话 / PTT：同一段音频上的中英双识别器串台（BEL-337）────────────────────────
+  // 两路识别器吃的是同一段麦克风，final 带同一条时间轴上的 t0/t1（SpeechTranscriber
+  // 的 audioTimeRange）。文字系闸拦得住「中文路吐出拉丁字母」，拦不住英文路对这段中文
+  // 吐出的乱码/噪声（文字系对得上 en，置信度也常常 ≥ LATIN_MIN_CONF），于是两句一起进账本。
+  //
+  // 这里只做一件事：两路 final 的音频区间是**同一段**（交叠时长 ≥ 较短一段的一半）时，
+  // 账本只留质量更高的那一句。乱码英文 / 填充噪声让给可懂句。首尾相接（t0 == 上一句 t1）
+  // 与只擦到边界的下一句不是同一段 —— 中文一句说完、英文一句接上，两句都留、各归各的路。
+  // 字幕模式不走这里（只开视频语言那一路，见 listen-model 的 mode === 'conv'）。
+  // 没有 t0/t1 的 final（DictationTranscriber）无法对齐，不在这里互相比。
+  const CROSSTALK_HOLD_MS = 600;
+  const CROSSTALK_STRETCH = 0.5;
+  const CROSSTALK_RECENT_MAX = 12;
+  const XTALK_FILLER_WORD = /^(?:uh+|um+|ah+|er+|hm+|hmm+|oh+|mm+)$/i;
+  const XTALK_FUNC_WORD = /^(?:a|an|the|to|of|and|or|we|i|you|he|she|it|they|can|could|please|yes|no|is|are|was|were|this|that|for|with|from|on|in|at|ok|okay|sure|hello|hi)$/i;
+  const XTALK_CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+  function xtalkWords(text) { return String(text || '').match(/[A-Za-z']+/g) || []; }
+  function xtalkCjkCount(text) {
+    const m = String(text || '').match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu);
+    return m ? m.length : 0;
+  }
+  function xtalkHasCjk(text) { return XTALK_CJK.test(String(text || '')); }
+  // 乱码/噪声的形状（构造夹具就按这些形，不靠一份词典）：
+  //   · 整段是填充音（uh / um / …）或几乎没有字母
+  //   · 标题体短词串（Rugua, Ting, Xing, Cho）—— 英文路把中文音频听成的拼音碎片
+  //   · 含一个 ≥7 字母且连续 4 个辅音的词（字母沙拉）
+  function crosstalkShape(text) {
+    const t = String(text || '').trim();
+    if (!t) return true;
+    if (xtalkHasCjk(t)) return false;
+    const letters = t.match(/[\p{L}\p{N}]/gu);
+    if (!letters || letters.length < 2) return true;
+    const ws = xtalkWords(t);
+    if (ws.length && ws.every((w) => XTALK_FILLER_WORD.test(w))) return true;
+    const titled = ws.length >= 3 && ws.every((w) => /^[A-Z][a-z]+$/.test(w) && w.length <= 6) && !ws.some((w) => XTALK_FUNC_WORD.test(w));
+    if (titled) return true;
+    if (ws.some((w) => w.length >= 7 && /[^aeiouy]{4,}/i.test(w))) return true;
+    return false;
+  }
+  // 同一段：真交叠，且交叠占较短区间的一半以上。首尾相接不是同一段（overlapTs 已排除）。
+  function sameStretch(a0, a1, b0, b1) {
+    const A0 = Number(a0), A1 = Number(a1), B0 = Number(b0), B1 = Number(b1);
+    if (!overlapTs(A0, A1, B0, B1)) return false;
+    const dur = Math.min(A1, B1) - Math.max(A0, B0);
+    const shorter = Math.min(A1 - A0, B1 - B0);
+    return shorter > 0 && dur / shorter >= CROSSTALK_STRETCH;
+  }
+  function xtalkScore(f) {
+    const text = String((f && f.text) || '');
+    const conf = (f && typeof f.conf === 'number' && f.conf >= 0) ? f.conf : 0.5;
+    if (crosstalkShape(text)) return 0.05 * conf;
+    const cjk = xtalkCjkCount(text);
+    if (cjk >= 4) return 1 + conf;
+    const ws = xtalkWords(text);
+    if (ws.length >= 2 && ws.some((w) => XTALK_FUNC_WORD.test(w)) && conf >= 0.7) return 1 + conf;
+    if (cjk >= 1) return 0.4 + conf;
+    return 0.4 + conf * 0.5;
+  }
+  // 对话路在进账本之前过这一道。onCommit 才是进账本；onDrop 把已经进了缓冲、还没送模型的那条抽回来。
+  function makeDualFinalArbiter(deps) {
+    const d = deps || {};
+    const setT = d.setTimeout || setTimeout, clearT = d.clearTimeout || clearTimeout;
+    const holdMs = d.holdMs || CROSSTALK_HOLD_MS;
+    const pending = [];
+    const recent = [];
+    function diag(kind, text, why) { if (d.onDiag) { try { d.onDiag(kind, text, why || ''); } catch (_) {} } }
+    function unpend(item) {
+      const i = pending.indexOf(item);
+      if (i >= 0) pending.splice(i, 1);
+      if (item.timer) { clearT(item.timer); item.timer = 0; }
+      item.pending = false;
+    }
+    function rivalsOf(f) {
+      const base = baseCode(f && f.locale);
+      const out = [];
+      for (const o of pending.concat(recent)) {
+        if (!o || o === f) continue;
+        if (baseCode(o.locale) === base) continue;
+        if (!sameStretch(f.t0, f.t1, o.t0, o.t1)) continue;
+        out.push(o);
+      }
+      return out;
+    }
+    function commitNow(item) {
+      if (item.committed) return;
+      item.committed = true;
+      item.pending = false;
+      recent.push(item);
+      if (recent.length > CROSSTALK_RECENT_MAX) recent.shift();
+      if (d.onCommit) { try { d.onCommit(item); } catch (_) {} }
+    }
+    function dropItem(item, why) {
+      if (!item || item.dropped) return;
+      item.dropped = true;
+      if (item.pending) unpend(item);
+      if (item.committed) {
+        const i = recent.indexOf(item);
+        if (i >= 0) recent.splice(i, 1);
+        item.committed = false;
+        if (d.onDrop) { try { d.onDrop(item); } catch (_) {} }
+      }
+      diag('xtalk:drop', item.text, why);
+    }
+    // 同一段里只留分高的那条。分相同就留已经进账本的那条，避免来回抽。
+    function resolve(a, b) {
+      const sa = xtalkScore(a), sb = xtalkScore(b);
+      const winner = sa > sb ? a : (sb > sa ? b : (b.committed ? b : a));
+      const loser = winner === a ? b : a;
+      dropItem(loser, crosstalkShape(loser.text) ? 'shape' : 'stretch');
+      if (!winner.committed && !winner.dropped) {
+        if (winner.pending) unpend(winner);
+        commitNow(winner);
+        diag('xtalk:keep', winner.text, 'stretch');
+      }
+    }
+    function consider(f) {
+      for (let n = 0; n < 4 && f && !f.dropped; n++) {
+        const list = rivalsOf(f);
+        if (!list.length) break;
+        let best = list[0];
+        for (const o of list) if (xtalkScore(o) > xtalkScore(best)) best = o;
+        resolve(f, best);
+      }
+      return !!f.committed || !!f.dropped;
+    }
+    return {
+      offer(raw) {
+        const f = {
+          locale: raw && raw.locale, text: String((raw && raw.text) || '').trim(),
+          t0: raw && raw.t0, t1: raw && raw.t1,
+          conf: raw && raw.conf, waited: !!(raw && raw.waited),
+          rescued: !!(raw && raw.rescued), force: !!(raw && raw.force),
+          pending: false, committed: false, dropped: false, timer: 0,
+        };
+        if (!f.text) return;
+        if (consider(f)) return;
+        // 乱码/噪声先扣一小段，等同一段上的另一路 final。可懂句直接进账本（不给每句加等待）。
+        // waited：句头闸已经等过重叠裁决，这里不再扣第二次。
+        if (f.waited || !crosstalkShape(f.text)) { commitNow(f); return; }
+        f.pending = true;
+        pending.push(f);
+        diag('xtalk:hold', f.text, 'shape');
+        f.timer = setT(() => {
+          f.timer = 0;
+          if (!f.pending || f.dropped) return;
+          if (consider(f)) return;
+          unpend(f);
+          f.waited = true;
+          commitNow(f);
+          diag('xtalk:keep', f.text, 'hold');
+        }, holdMs);
+      },
+      // 关麦 / 换路：扣着的乱码若始终没有更强的另一路，按「被选中的那一路仍可能噪声误识」放行。
+      flush() {
+        const items = pending.slice();
+        for (const it of items) {
+          if (!it.pending || it.dropped) continue;
+          if (consider(it)) continue;
+          unpend(it);
+          it.waited = true;
+          commitNow(it);
+        }
+      },
+      cancel() {
+        for (const it of pending.splice(0)) {
+          if (it.timer) clearT(it.timer);
+          it.pending = false;
+        }
+      },
+      pendingCount() { return pending.length; },
+    };
+  }
+
   // 半句层的归属、跨语言定稿仲裁、置信度三档分（pickPartial / makeFinalArbiter / arbScore）
   // **2026-10-07 全部退场** —— 判「这段音频是哪门语言」改由端上 LID 模型给（§9.6.1.3），
   // 见下面的 lidBase / sideMatchesLid 与 src/app/listen-model.js 的两处闸。留下的是**同一路之内**
@@ -2185,6 +2358,21 @@ var ListenCore = (() => {
     }
 
     return {
+      // 同一段音频上输给另一路的 final：还在 wait、没送模型的那条从缓冲抽掉。
+      // 已经在飞 / 已出行的抽不回来（调用方记 xtalk:late）。
+      dropWaitText(lc, text) {
+        const want = normDupText(text);
+        if (!want) return false;
+        for (let i = ledger.length - 1; i >= 0; i--) {
+          const r = ledger[i];
+          if (r.locale !== lc || r.state !== 'wait' || r.commit) continue;
+          if (normDupText(r.text) !== want) continue;
+          ledger.splice(i, 1);
+          schedule();
+          return true;
+        }
+        return false;
+      },
       feed(lc, text, opts) {
         let t = String(text || '').trim();
         if (!t || disposed) return;
@@ -2433,7 +2621,7 @@ var ListenCore = (() => {
 
     SEG_SOFT, SEG_HARD, SEG_IDLE_MS, SEG_RELEASE_MS, SEG_MAX_CALLS, SEG_END_WAIT_MS, SEG_PARTIAL_MS, segCounts, segRouteOf, segRouteFor, segIsFragment, segShortPiece, normDupText, joinFrag, finalAdmit, intakeDecide, lidPairLangs, buildSegPrompt, parseSegReply, hardCutSentences, makeSegmentRouter,
 
-    toLocale, scriptOfLocale, acceptDeviceFinal, rejectDeviceFinal, makeFinalGate, makeStreamCutter, LATIN_MIN_CONF, STREAM_FLUSH_MS, STREAM_MAX_MS,
+    toLocale, scriptOfLocale, acceptDeviceFinal, rejectDeviceFinal, makeFinalGate, makeDualFinalArbiter, crosstalkShape, sameStretch, makeStreamCutter, LATIN_MIN_CONF, STREAM_FLUSH_MS, STREAM_MAX_MS,
     overlapTs,
     alignWords, canonWord, wordNear, alignFinalInTemp, alignBeforeWord, isTailDup, trimDupSource,
     rescueLead, isXferCandidate, xferClean, makeTransferGate, XFER_MAX_WORDS,
