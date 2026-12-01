@@ -25,6 +25,7 @@
 import PageText from '../lib/i18n.js';
 import Registry from '../lib/registry.js';
 import SETTINGS_SCHEMA from '../store/schema.js';
+import { ownerPatchForKey } from '../shared/owner.js';
 import * as TelemetrySession from './telemetry-session.js';
 
 // Same i18n as everything else (interaction-spec 「界面语言」: no hardcoded copy).
@@ -64,6 +65,50 @@ let accountEpoch = 0;
 function bumpAccountEpoch() { accountEpoch++; return accountEpoch; }
 function currentAccountEpoch() { return accountEpoch; }
 
+// BEL-266：key 保存时把「key + owner」写成同一个 patch。owner 的判定在
+// shared/owner.js（唯一判定点），这里只负责把它和 App 的其它字段合并。
+// `bmg_` 走 ownerFor 的槽位规则（grant / grant_speech / grant_stt）—— App 的
+// key 输入框允许用户粘贴额度令牌，所以不能像扩展设置页那样直接拒绝。
+function keyOwnerPatch(key, value, explicitVendor) {
+  return ownerPatchForKey(key, value, explicitVendor);
+}
+
+function withKeyOwner(patch, key, value, explicitVendor) {
+  return Object.assign({}, patch || {}, keyOwnerPatch(key, value, explicitVendor));
+}
+
+// 落盘版：一笔 set 里同时写 key 与 owner。拆成两次写会留下「key 已换、owner
+// 还是上一家」的窗口，下一次请求正好撞上守卫。
+async function saveModelKey(patch, key, value, explicitVendor) {
+  const merged = withKeyOwner(patch, key, value, explicitVendor);
+  await set(merged);
+  return merged;
+}
+
+// BEL-257 的一次性纠正逻辑。**不写盘**：ensureDefaults 把它并进自己那一笔，
+// correctKeyOwners 单独调用时也不拆成两笔。ownerFix257 标记让整段只跑一次；
+// patch 为空的那次也要落标记，否则每次启动都会重扫。
+function ownerCorrectionPatch(cur) {
+  const patch = {};
+  if (cur && cur[OWNER_FIX_KEY] !== true) {
+    Object.assign(patch, LearnGrant.migrateOwners(cur));
+    patch[OWNER_FIX_KEY] = true;
+  }
+  return patch;
+}
+
+// BEL-266：把这一次性纠正做成**独立入口**。它不再绑在 ensureDefaults 上 ——
+// App 的 backend-off 启动会提前 return（同步未启用），#quick 面板根本不跑
+// bootShell；两条路都在这里走同一份纠正，legacy 用户升级后的第一次请求不再
+// 落在「owner 还是 grant*」的旧值上。
+async function correctKeyOwners() {
+  const cur = await get(KEYS.concat([OWNER_FIX_KEY]));
+  const patch = ownerCorrectionPatch(cur);
+  if (!Object.keys(patch).length) return false;
+  await set(patch);
+  return true;
+}
+
 // `learnEnabled` 被强制打开，因为「有没有材料来源」在 App 上确实为真：材料经同步
 // 进来，浏览器的采集开关不归这个面管。
 //
@@ -87,10 +132,7 @@ async function ensureDefaults() {
   // owner 就清空（守卫对空 owner 不判），bmg_ + grant 原样保留，key 一个字节
   // 不动。ownerFix257 让整段只跑一次；patch 为空的那次也要落标记，否则每次
   // 启动都会重扫。标记走 raw storage —— 它不是设置，不进 SETTINGS_SCHEMA。
-  if (cur[OWNER_FIX_KEY] !== true) {
-    Object.assign(patch, LearnGrant.migrateOwners(cur));
-    patch[OWNER_FIX_KEY] = true;
-  }
+  Object.assign(patch, ownerCorrectionPatch(cur));
   if (Object.keys(patch).length) await set(patch);
 }
 
@@ -511,6 +553,7 @@ export default {
   KEYS, DETAIL_KEY, get, set, ensureDefaults, engineById, sttSupportedBases, myLangOf,
   priceText, tallyText, writeRules, liveTtsConfigure, syncLiveTts, markEngineChosen, trackEngineSet,
   claimAndApply, classifyGrantFailure, grantFailureView, applyQuickSetup,
+  keyOwnerPatch, withKeyOwner, saveModelKey, correctKeyOwners,
   bumpAccountEpoch, currentAccountEpoch,
   bind, hooks, notifySettingsShown, onSettingsShown, currentSession,
   requestDetail, onDetailRequest, readStoredDetail, writeStoredDetail,

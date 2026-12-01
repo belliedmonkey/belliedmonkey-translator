@@ -54,11 +54,14 @@
 
   // BEL-257：迁移 owner。老安装没有 apiKeyOwner —— 就地补一个再让 RequestShape
   // 重读缓存，否则「A 的 key 发给 B」这条门在升级后的第一次请求上看不见。
-  // `bmg_` 的 owner 一律是 grant id（即使当前 provider 是 vendor）：保留令牌但
-  // 让第一条请求命中 grant_token_wrong_engine，零外发；用户点「改回免费额度」即可恢复。
+  // BEL-266：**非 bmg_ 的 key 一律留空 owner**。迁移不可能知道一把 BYOK key 是哪家
+  // 发的；拿存储里的引擎去猜正是 BEL-257 修掉的 bug（「自有 key + 引擎停在免费额度」
+  // 会被记成 grant）。空 owner = 不判归属，用户保存/替换 key 时由保存路径写回正确
+  // 厂商。`bmg_` 的 owner 仍是 grant id（即使当前 provider 是 vendor）：保留令牌，
+  // 让第一条请求命中 grant_token_wrong_engine，零外发。
   if (settings.apiKeyOwner === undefined) {
     const k = String(settings.apiKey || '');
-    const owner = !k ? '' : (/^bmg_/i.test(k) ? 'grant' : TranslationAPI.resolveProvider(settings.provider));
+    const owner = !k ? '' : (/^bmg_/i.test(k) ? 'grant' : '');
     settings.apiKeyOwner = owner;
     try { chrome.storage.local.set({ apiKeyOwner: owner }); } catch (_) {}
     try { RequestShape.refresh(); } catch (_) {}
