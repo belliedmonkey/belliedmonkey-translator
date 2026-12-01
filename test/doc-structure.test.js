@@ -248,8 +248,16 @@ describe('DocCore.blocksFromStruct — 同一行拼接，不同行加空格', ()
 function structItems(rows) {
   const items = [];
   for (const row of rows) for (const cell of row) {
+    const runs = cell.runs || [{ text: cell.text, x: cell.x, w: cell.w, y: cell.y }];
     items.push({ type: 'beginMarkedContentProps', id: cell.id });
-    items.push({ str: cell.text, transform: [12, 0, 0, 12, cell.x || 10, cell.y || 100] });
+    for (const run of runs) {
+      const item = {
+        str: run.text == null ? '' : run.text,
+        transform: [12, 0, 0, 12, run.x == null ? 10 : run.x, run.y == null ? 100 : run.y],
+      };
+      if (run.w != null) item.width = run.w;
+      items.push(item);
+    }
     items.push({ type: 'endMarkedContent' });
   }
   return items;
@@ -363,6 +371,96 @@ describe('DocCore.blocksFromStruct — 只抄结构树上的跨列跨行', () =>
     eq(blocks[0].rows[0].cells.length, 1);
     eq(blocks[0].rows[0].cells[0].colspan, 1);
     eq(blocks[0].rows[0].cells[0].rowspan, 1);
+  });
+
+  test('4 格表头按几何对齐到 7 格数据行，空白跑不占列', () => {
+    const header = [
+      { id: 'h0', text: 'Response', x: 0, w: 20 },
+      { id: 'h1', text: 'Q3', runs: [{ text: ' ', x: 15, w: 14 }, { text: 'Q3', x: 30, w: 50 }] },
+      { id: 'h2', text: 'Q6', x: 90, w: 50 },
+      { id: 'h3', text: 'Q9', x: 150, w: 50 },
+    ];
+    const data = (tag, y) => [10, 40, 70, 100, 130, 160, 190].map((x, i) => ({
+      id: tag + i,
+      text: i === 1 ? '73' : i === 2 ? '90%' : ('n' + i),
+      x: x - 5, w: 10, y,
+    }));
+    const rows = [header, data('a', 40), data('b', 20)];
+    const tree = structTree(rows);
+    const before = JSON.stringify(tree);
+    const blocks = D.blocksFromStruct(tree, structItems(rows), 19);
+    eq(JSON.stringify(tree), before);
+    const h = blocks[0].rows[0].cells;
+    eq(h.map((c) => c.colspan).join(','), '1,2,2,2');
+    eq(h.map((c) => c.col).join(','), '0,1,3,5');
+    eq(blocks[0].rows[1].cells.map((c) => c.text).join('|'), 'n0|73|90%|n3|n4|n5|n6');
+    eq(blocks[0].rows[1].cells.map((c) => c.colspan).join(','), '1,1,1,1,1,1,1');
+    eq(blocks[0].rows[1].cells.map((c) => c.col).join(','), '0,1,2,3,4,5,6');
+    const texts = unitTexts(blocks);
+    ok(texts.includes('73') && texts.includes('90%'));
+    ok(!texts.some((t) => t.includes('73') && t.includes('90%')));
+    const nodes = D.viewNodes(blocks, D.unitsFor(19, blocks));
+    eq(nodes[0].rows[0].cells.map((c) => c.colspan).join(','), '1,2,2,2');
+    eq(nodes[0].rows[1].cells[1].units[0].text, '73');
+    eq(nodes[0].rows[1].cells[2].units[0].text, '90%');
+  });
+
+  test('3 格表头按几何对齐到 5 格数据行', () => {
+    const header = [
+      { id: 'h0', text: 'Response', x: 0, w: 20 },
+      { id: 'h1', text: 'Q1', x: 30, w: 50 },
+      { id: 'h2', text: 'Q2', x: 90, w: 50 },
+    ];
+    const data = (tag, y) => [10, 40, 70, 100, 130].map((x, i) => ({
+      id: tag + i, text: 'd' + i, x: x - 5, w: 10, y,
+    }));
+    const rows = [header, data('a', 40), data('b', 20)];
+    const blocks = D.blocksFromStruct(structTree(rows), structItems(rows), 18);
+    eq(blocks[0].rows[0].cells.map((c) => c.colspan).join(','), '1,2,2');
+    eq(blocks[0].rows[0].cells.map((c) => c.col).join(','), '0,1,3');
+    eq(blocks[0].rows[1].cells.length, 5);
+    ok(blocks[0].rows[1].cells.every((c) => c.colspan === 1 && c.rowspan === 1));
+    eq(blocks[0].rows[2].cells.map((c) => c.col).join(','), '0,1,2,3,4');
+  });
+
+  test('真实 ColSpan 不被几何改写，也不写回节点', () => {
+    const rows = [
+      [
+        { id: 'g', text: 'Group', ColSpan: 2, x: 0, w: 80 },
+        { id: 'end', text: 'End', x: 90, w: 20 },
+      ],
+      [0, 1, 2, 3].map((i) => ({ id: 'a' + i, text: 'A' + i, x: 10 + i * 30 - 5, w: 10, y: 40 })),
+      [0, 1, 2, 3].map((i) => ({ id: 'b' + i, text: 'B' + i, x: 10 + i * 30 - 5, w: 10, y: 20 })),
+    ];
+    const tree = structTree(rows);
+    const before = JSON.stringify(tree);
+    const blocks = D.blocksFromStruct(tree, structItems(rows), 4);
+    eq(JSON.stringify(tree), before);
+    eq(blocks[0].rows[0].cells[0].colspan, 2);
+    eq(blocks[0].rows[0].cells[0].col, 0);
+    eq(blocks[0].rows[0].cells[1].text, 'End');
+    eq(blocks[0].rows[0].cells[1].col, 2);
+    eq(blocks[0].rows[0].cells[1].colspan, 1);
+    ok(blocks[0].rows[1].cells.every((c) => c.colspan === 1));
+    eq(blocks[0].rows[1].cells.map((c) => c.col).join(','), '0,1,2,3');
+  });
+
+  test('列对不齐时不猜跨列', () => {
+    const header = [
+      { id: 'h0', text: 'A', x: 0, w: 50 },
+      { id: 'h1', text: 'B', x: 0, w: 50 },
+      { id: 'h2', text: 'C', x: 60, w: 20 },
+      { id: 'h3', text: 'D', x: 90, w: 110 },
+    ];
+    const data = (tag, y) => [10, 40, 70, 100, 130, 160, 190].map((x, i) => ({
+      id: tag + i, text: 'n' + i, x: x - 5, w: 10, y,
+    }));
+    const rows = [header, data('a', 40), data('b', 20)];
+    const blocks = D.blocksFromStruct(structTree(rows), structItems(rows), 19);
+    eq(blocks[0].rows.map((r) => r.cells.length).join(','), '4,7,7');
+    ok(blocks[0].rows.every((r) => r.cells.every((c) => c.colspan === 1 && c.rowspan === 1)));
+    eq(blocks[0].rows[0].cells.map((c) => c.col).join(','), '0,1,2,3');
+    eq(blocks[0].rows[1].cells.map((c) => c.col).join(','), '0,1,2,3,4,5,6');
   });
 });
 

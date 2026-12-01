@@ -366,6 +366,87 @@ var DocCore = (() => {
     }
     return s.replace(/[ \t]{2,}/g, ' ').trim();
   }
+  // 非空白文字的墨迹。空白跑是格内留白，不拿来定列。缺宽度或旋转的跑不算。
+  function inkOf(runs) {
+    let L = Infinity, R = -Infinity;
+    for (const r of runs || []) {
+      if (!r || typeof r.x !== 'number' || typeof r.w !== 'number' || !(r.w > 0)) continue;
+      if (!/\S/.test(r.str || '')) continue;
+      L = Math.min(L, r.x);
+      R = Math.max(R, r.x + r.w);
+    }
+    if (!(R > L)) return null;
+    return { L: L, R: R, C: (L + R) / 2 };
+  }
+  function medianNum(xs) {
+    const s = xs.slice().sort((a, b) => a - b);
+    const n = s.length;
+    if (!n) return null;
+    if (n % 2) return s[(n - 1) / 2];
+    return (s[n / 2 - 1] + s[n / 2]) / 2;
+  }
+  // 同一列在众数行或最宽一致行上的内容中心。中心不严格从左到右，这张网格作废。
+  function columnCenters(width, counts, inks) {
+    const cols = [];
+    for (let i = 0; i < width; i++) {
+      const cs = [];
+      for (let r = 0; r < counts.length; r++) {
+        if (counts[r] !== width) continue;
+        const ink = inks[r][i];
+        if (ink) cs.push(ink.C);
+      }
+      if (!cs.length) return null;
+      cols.push(medianNum(cs));
+    }
+    for (let i = 1; i < cols.length; i++) {
+      if (!(cols[i] > cols[i - 1] + 1)) return null;
+    }
+    return cols;
+  }
+  function chooseColumnGrid(counts, inks) {
+    if (!counts.length) return null;
+    const freq = new Map();
+    for (const n of counts) freq.set(n, (freq.get(n) || 0) + 1);
+    const ranked = [...freq.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+    const mode = ranked[0][0];
+    const modeTied = ranked.length > 1 && ranked[1][1] === ranked[0][1];
+    const widest = counts.reduce((a, b) => Math.max(a, b), 0);
+    const cand = [];
+    if (!modeTied && freq.get(mode) >= 2) cand.push(mode);
+    if (freq.get(widest) >= 2 && !cand.includes(widest)) cand.push(widest);
+    cand.sort((a, b) => b - a);
+    for (const width of cand) {
+      const centers = columnCenters(width, counts, inks);
+      if (centers) return centers;
+    }
+    return null;
+  }
+  // 短行的墨迹必须把列中心切成互不重叠、首尾相接的连续段，否则这一行保持 1。
+  function assignShortRow(rowInk, centers) {
+    const hits = [];
+    for (let i = 0; i < rowInk.length; i++) {
+      const ink = rowInk[i];
+      if (!ink) return null;
+      const h = [];
+      for (let c = 0; c < centers.length; c++) {
+        const x = centers[c];
+        if (x >= ink.L - 1 && x <= ink.R + 1) h.push(c);
+      }
+      if (!h.length) return null;
+      for (let k = 1; k < h.length; k++) if (h[k] !== h[k - 1] + 1) return null;
+      hits.push(h);
+    }
+    let expect = 0;
+    const spans = [];
+    for (const h of hits) {
+      if (h[0] !== expect) return null;
+      spans.push(h.length);
+      expect = h[h.length - 1] + 1;
+    }
+    if (expect !== centers.length) return null;
+    if (spans.every((s) => s === 1)) return null;
+    return spans;
+  }
   function blocksFromStruct(tree, items, pageNo) {
     const texts = new Map();
     const stack = [];
@@ -381,8 +462,16 @@ var DocCore = (() => {
       if (!id) continue;
       let bucket = texts.get(id);
       if (!bucket) { bucket = []; texts.set(id, bucket); }
-      const y = Array.isArray(it.transform) ? it.transform[5] : undefined;
-      bucket.push({ str: it.str, y: typeof y === 'number' ? y : undefined });
+      const trn = Array.isArray(it.transform) ? it.transform : null;
+      const y = trn ? trn[5] : undefined;
+      const rotated = trn && (Math.abs(trn[1] || 0) > 0.2 || Math.abs(trn[2] || 0) > 0.2);
+      const x = trn && !rotated && typeof trn[4] === 'number' ? trn[4] : undefined;
+      bucket.push({
+        str: it.str,
+        y: typeof y === 'number' ? y : undefined,
+        x: typeof x === 'number' ? x : undefined,
+        w: typeof it.width === 'number' ? it.width : undefined,
+      });
     }
     function piecesOf(n) {
       if (!n) return [];
@@ -400,7 +489,8 @@ var DocCore = (() => {
       }
     }
     // pdf.js 只在属主为 Table、且整数大于 1 时把 ColSpan/RowSpan 写成 colSpan/rowSpan。
-    // 缺属性、不是整数、小于 2、或大于 256，都保持 1。不读坐标。
+    // 缺属性、不是整数、小于 2、或大于 256，都保持 1。任一格有真实跨度时，整表不改写。
+    // 整表都没有真实跨度时，短行才按墨迹对齐到列中心。推出来的 colspan 不写回节点。
     function structSpan(node, camel, pascal) {
       if (!node) return 1;
       const raw = node[camel] != null ? node[camel] : node[pascal];
@@ -412,19 +502,27 @@ var DocCore = (() => {
       rowsOf(n, trs);
       const anyTh = trs.some((tr) => (tr.children || []).some((c) => roleOf(c) === 'th'));
       const grid = [];
+      const inks = [];
+      let anyReal = false;
       trs.forEach((tr, ri) => {
         const cells = (tr.children || []).filter((c) => roleOf(c) === 'td' || roleOf(c) === 'th');
         grid[ri] = grid[ri] || [];
+        inks[ri] = [];
         let c = 0;
         for (const cellNode of cells) {
           while (grid[ri][c]) c++;
-          const colspan = structSpan(cellNode, 'colSpan', 'ColSpan');
-          const rowspan = Math.min(structSpan(cellNode, 'rowSpan', 'RowSpan'), trs.length - ri);
+          const rawCol = structSpan(cellNode, 'colSpan', 'ColSpan');
+          const rawRow = structSpan(cellNode, 'rowSpan', 'RowSpan');
+          if (rawCol > 1 || rawRow > 1) anyReal = true;
+          const colspan = rawCol;
+          const rowspan = Math.min(rawRow, trs.length - ri);
+          const pieces = piecesOf(cellNode);
           const cell = {
             row: ri, col: c, colspan, rowspan,
             header: roleOf(cellNode) === 'th' || (!anyTh && ri === 0),
-            text: joinRuns(piecesOf(cellNode)),
+            text: joinRuns(pieces),
           };
+          inks[ri].push(inkOf(pieces));
           grid[ri][c] = cell;
           for (let rr = ri; rr < ri + rowspan; rr++) {
             grid[rr] = grid[rr] || [];
@@ -436,6 +534,24 @@ var DocCore = (() => {
           c += colspan;
         }
       });
+      if (!anyReal) {
+        const centers = chooseColumnGrid(inks.map((row) => row.length), inks);
+        if (centers) {
+          inks.forEach((rowInk, ri) => {
+            if (rowInk.length >= centers.length) return;
+            const spans = assignShortRow(rowInk, centers);
+            if (!spans) return;
+            const row = (grid[ri] || []).filter((x) => x && x !== 'covered');
+            if (row.length !== spans.length) return;
+            let col = 0;
+            for (let i = 0; i < row.length; i++) {
+              row[i].colspan = spans[i];
+              row[i].col = col;
+              col += spans[i];
+            }
+          });
+        }
+      }
       return {
         kind: 'table', region: 'body',
         rows: grid.map((row) => ({ cells: (row || []).filter((x) => x && x !== 'covered') })),
