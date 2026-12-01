@@ -237,11 +237,81 @@ describe('DocCore.blocksFromStruct — 同一行拼接，不同行加空格', ()
     eq(blocks[0].rows[1].cells[0].text, 'that we write');
     eq(blocks[1].text, 'A body paragraph.');
     ok(!blocks[0].rows[0].cells.some((c) => c.text.includes('41') && c.text.includes('87%')));
+    ok(blocks[0].rows[0].cells.every((c) => c.colspan === 1 && c.rowspan === 1));
+    eq(blocks[0].rows[1].cells[0].colspan, 1);
     const nodes = D.viewNodes(blocks, D.unitsFor(16, blocks));
     eq(nodes[0].type, 'table');
     eq(nodes[0].rows[0].cells[1].units[0].text, '41');
     eq(nodes[1].type, 'unit');
     eq(D.gridCounts(blocks).cells, 4);
+  });
+
+  function markAt(id, str, x, y, extra) {
+    const item = { str, transform: [12, 0, 0, 12, x, y], height: 12 };
+    if (extra) Object.assign(item, extra);
+    return [
+      { type: 'beginMarkedContentProps', id },
+      item,
+      { type: 'endMarkedContent' },
+    ];
+  }
+  function td(id) { return { role: 'TD', children: [{ type: 'content', id }] }; }
+
+  test('没有能分开的列坐标时，短表头不编造 colspan', () => {
+    const tree = { role: 'Table', children: [
+      { role: 'TR', children: [td('a'), td('b')] },
+      { role: 'TR', children: [td('c'), td('d'), td('e'), td('f')] },
+    ] };
+    const items = ['a', 'b', 'c', 'd', 'e', 'f'].flatMap((id) => markAt(id, id, 10, 40));
+    const blocks = D.blocksFromStruct(tree, items, 1);
+    ok(blocks[0].rows.every((r) => r.cells.every((c) => c.colspan === 1)));
+    eq(blocks[0].rows.map((r) => r.cells.length).join(','), '2,4');
+  });
+
+  test('节点自带 colSpan / rowSpan 时照抄，不用坐标把下一行改成跨列', () => {
+    const tree = { role: 'Table', children: [
+      { role: 'TR', children: [
+        { role: 'TD', rowSpan: 2, children: [{ type: 'content', id: 'down' }] },
+        { role: 'TD', children: [{ type: 'content', id: 'b1' }] },
+        { role: 'TD', children: [{ type: 'content', id: 'b2' }] },
+      ] },
+      { role: 'TR', children: [
+        { role: 'TD', children: [{ type: 'content', id: 'c1' }] },
+        { role: 'TD', children: [{ type: 'content', id: 'c2' }] },
+      ] },
+    ] };
+    const items = [
+      ...markAt('down', 'Down', 0, 100),
+      ...markAt('b1', 'B1', 100, 100),
+      ...markAt('b2', 'B2', 200, 100),
+      ...markAt('c1', 'C1', 100, 80),
+      ...markAt('c2', 'C2', 200, 80),
+    ];
+    const blocks = D.blocksFromStruct(tree, items, 1);
+    eq(blocks[0].rows[0].cells[0].rowspan, 2);
+    eq(blocks[0].rows[0].cells[0].text, 'Down');
+    eq(blocks[0].rows[1].cells.map((c) => c.colspan).join(','), '1,1');
+    eq(blocks[0].rows[1].cells.map((c) => c.text).join('|'), 'C1|C2');
+    const spanned = { role: 'Table', children: [
+      { role: 'TR', children: [
+        { role: 'TD', colSpan: 2, children: [{ type: 'content', id: 'across' }] },
+        { role: 'TD', children: [{ type: 'content', id: 'right' }] },
+      ] },
+      { role: 'TR', children: [td('x'), td('y'), td('z')] },
+    ] };
+    const items2 = [
+      ...markAt('across', 'Across', 0, 40),
+      ...markAt('right', 'Right', 0, 40),
+      ...markAt('x', '1', 0, 20),
+      ...markAt('y', '2', 0, 20),
+      ...markAt('z', '3', 0, 20),
+    ];
+    const b2 = D.blocksFromStruct(spanned, items2, 1);
+    eq(b2[0].rows[0].cells[0].colspan, 2);
+    eq(b2[0].rows[0].cells[0].col, 0);
+    eq(b2[0].rows[0].cells[1].col, 2);
+    eq(b2[0].rows[0].cells.map((c) => c.text).join('|'), 'Across|Right');
+    ok(b2[0].rows[1].cells.every((c) => c.colspan === 1));
   });
 });
 
