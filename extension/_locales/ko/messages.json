@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "이 페이지: {units}단락 · 약 {chars}자"
   },
+  "doc_page_stat_grid": {
+    "message": "이 페이지: {units}개 단위 · 표 {tables}개 · 약 {chars}자"
+  },
+  "doc_region_header": {
+    "message": "머리글"
+  },
+  "doc_region_footer": {
+    "message": "바닥글"
+  },
   "doc_go_settings": {
     "message": "설정으로 →"
   },

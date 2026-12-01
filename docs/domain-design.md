@@ -479,6 +479,29 @@ translate a page; never the whole document at once*.
    sentence pointing to "use your own API key". Images go only to the user's own
    endpoint, never through the relay. The privacy copy ships in the same version
    (`release-checklist` §2).
+7. **A table is a grid of cells, not a paragraph.** *(Added 2026-12-01, BEL-317.
+   Rules 1–6 are unchanged.)* `.docx` tables are read from `w:tbl` / `w:tr` / `w:tc`,
+   including `gridSpan`, `vMerge` and a table nested in a cell. A vertical-merge
+   continuation is not a second unit. Tagged PDF tables are read from the structure
+   tree the vendored pdf.js already returns; runs on the same line are joined, and a
+   line break becomes a space. Each non-empty cell is one atomic translation unit.
+   A row is never concatenated into one request, and the 80-unit cap in rule 4 does
+   not flatten cells to get back under the cap. A `.docx` reader page that would
+   exceed the cap continues the table on the next reader page, one row at a time. A
+   PDF page stays one reader page, and its cells stay separate even when there are
+   more than 80. A page whose structure tree has no non-empty cell — untagged PDFs
+   included — keeps rule 2's text-item grouping. Header and footer parts
+   (`word/header*.xml`, `word/footer*.xml`) are their own reader pages, translated,
+   not mixed into the body and not dropped. The reader paints `table` / `tr` /
+   `th`|`td`. `mt-docs` stays at `DB_VERSION` 1. A pdf or docx page cached before
+   this rule (no `ir`) is parsed again; OCR pages and plain-text pages are kept.
+   `ir: 1` is this parser. This rule repairs structure. It is not a claim that the
+   translation is semantically right. The vendored pdf.js structure tree does not
+   expose colspan or rowspan, so a header that visually spans two columns stays
+   one cell per structure node. Guessing a span from the x position is outside
+   this rule. PyMuPDF and Marker weights are not in the product. Ruled but
+   untagged PDFs, Docling, and writing the translation back out as a
+   word-processor file are outside this rule until a later review.
 
 Module consequences are in §6 (`DocCore` / `DocReader` / `DocStore` / `DocView`); the
 learning-side contract (anchor kind `doc`, caps) is `docs/learning-design.md` §9.7.
@@ -1241,10 +1264,10 @@ in PR3, not assumed.
 | `PodcastTranslator` | `content/content-podcast.js` | audio subtitles (§2.2): resolve an existing timed transcript (in-page VTT/SRT, RSS `podcast:transcript`, or Spotify synced DOM) → cues → `mergeSentences` → same Engine → viewport-anchored overlay; synced to the `<audio>` element's `currentTime`. Supplies the §2.4 offer (`unavailableAction`) and starts an `AsrSource` session on the user's tap |
 | `AsrSource` | `content/asr-source.js` | the §2.4 source: resolves the media URL, runs tier A (fetch bytes → transcription endpoint → cues) or tier B (CORS probe → crossorigin reload → `captureStream` / `createMediaElementSource` → PCM → `WsTranscribe`), the 3-second silence guard, and one `AbortController` per session. Pushes closed sentences into the harness; never touches the Engine directly |
 | `WsTranscribe` | `content/ws-transcribe.js` | the live-tier transport: one WebSocket client with per-vendor message adapters keyed by the registry's `liveType` (`ws-openai` subprotocol key + `input_audio_buffer.append`; `ws-gemini` `?key=` + `realtimeInput.audio` with the 10-minute reconnect; `ws-meta`). Emits `{kind:'partial'|'final', text, startMs?, endMs?}`; connect timeout, idle heartbeat, never a silent close |
-| `DocCore` | `learn/doc-core.js` | the §2.5 source's pure logic (both hosts): `docId` (content hash), text-item → paragraph grouping for pdf.js pages, pagination for `.docx`/text (`maxChars` / `maxParas`), `unitsFor(page)` (sentence split above ~1 200 chars), `pageStats`, and the learning-side `sourceFor` / `draftFor` / `shouldWrite` with the per-page / per-document caps (`CAPS`). No DOM, no storage — unit-tested in the vm harness |
-| `DocReader` | `learn/doc-reader.js` | file IO: `sniff` (extension + magic bytes), `openPdf(bytes, pdfjs)` → `{pages, textOf(n), imageOf(n)}`, `openDocx(bytes)` (own zip central-directory reader + `DecompressionStream('deflate-raw')` + `DOMParser` over `word/document.xml`), `openText`, `openImage` (canvas downscale → JPEG data URL). pdf.js is injected, never required — the app may hand in a native bridge instead |
+| `DocCore` | `learn/doc-core.js` | the §2.5 source's pure logic (both hosts): `docId` (content hash), text-item → paragraph grouping for pdf.js pages that have no tagged table, `blocksFromDocumentXml` / `blocksFromStruct` (§2.5 rule 7), `paginate` / `paginateBlocks`, `unitsFor(page)` (sentence split above ~1 200 chars; table cells stay atomic), `viewNodes`, `pageStats`, and the learning-side `sourceFor` / `draftFor` / `shouldWrite` with the per-page / per-document caps (`CAPS`). No DOM, no storage — unit-tested in the vm harness |
+| `DocReader` | `learn/doc-reader.js` | file IO: `sniff` (extension + magic bytes), `openPdf(bytes, pdfjs)` → `{pages, textOf(n), imageOf(n)}` (structure tree when a page has a non-empty table, otherwise the text layer), `openDocx(bytes)` (own zip central-directory reader + `DecompressionStream('deflate-raw')` + a depth-aware scan of `word/document.xml` and `word/header*.xml` / `word/footer*.xml`), `openText`, `openImage` (canvas downscale → JPEG data URL). pdf.js is injected, never required — the app may hand in a native bridge instead |
 | `DocStore` | `learn/doc-store.js` | the separate IndexedDB `mt-docs` (documents, page texts, OCR results, translations keyed by provider/base/model). Never synced, never in the corpus store, wiped alongside 「清除本机全部数据」 |
-| `DocView` | `learn/doc-view.js` | the reader (both hosts, ids prefixed `docv-`): document list, pager, original + translation per paragraph, ★, retry rows; owns the page-scoped `createEngine` and its tick; reports through callbacks (`pickFile`, `translate`, `ocr`, `onShown`, `onStar`, `onDelete`) and touches no storage itself |
+| `DocView` | `src/shared/doc-view.js` (built to `learn/doc-view.js`) | the reader (both hosts, ids prefixed `docv-`): document list, pager, original + translation per paragraph or per table cell, ★, retry rows; owns the page-scoped `createEngine` and its tick; reports through callbacks (`pickFile`, `translate`, `ocr`, `onShown`, `onStar`, `onDelete`) and touches no storage itself |
 | `HandoffCore` | `app/quick-core.js` | the §2.6 source's pure logic (vm-testable): target-language choice incl. the same-language reversal, the clipboard traps (empty / same-as-last / concealed marker), the 2 000-character capture cap, paragraph splitting for long hand-overs, and reading-order assembly of Vision line boxes |
 | `AppHandoff` | `app/handoff.js` | the single corpus writer for §2.6 (app main page only): `ingest(records)` runs the ordinary gates and `LearnStore.mergeBatch`; drains the iOS App Group inbox on launch / foreground and receives the macOS panel's relayed captures. Anchor kind `handoff` (`learning-design` §9.9) |
 | `AppQuick` | `app/quick.js` | the macOS quick-translate panel page: the shipped bundle in `#quick` mode (boots only `TranslationAPI` + i18n + error copy — no sync, no telemetry init, no `LearnStore`); talks to native over `mtQuick` |

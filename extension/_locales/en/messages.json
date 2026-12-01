@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "This page: {units} paragraphs · about {chars} characters"
   },
+  "doc_page_stat_grid": {
+    "message": "This page: {units} units · {tables} tables · about {chars} characters"
+  },
+  "doc_region_header": {
+    "message": "Header"
+  },
+  "doc_region_footer": {
+    "message": "Footer"
+  },
   "doc_go_settings": {
     "message": "Settings →"
   },

@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "Esta página: {units} parágrafos · cerca de {chars} caracteres"
   },
+  "doc_page_stat_grid": {
+    "message": "Esta página: {units} unidades · {tables} tabelas · cerca de {chars} caracteres"
+  },
+  "doc_region_header": {
+    "message": "Cabeçalho"
+  },
+  "doc_region_footer": {
+    "message": "Rodapé"
+  },
   "doc_go_settings": {
     "message": "Ajustes →"
   },

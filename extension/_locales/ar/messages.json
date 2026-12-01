@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "هذه الصفحة: {units} فقرة · نحو {chars} حرفًا"
   },
+  "doc_page_stat_grid": {
+    "message": "هذه الصفحة: {units} وحدة · {tables} جداول · نحو {chars} حرفًا"
+  },
+  "doc_region_header": {
+    "message": "رأس الصفحة"
+  },
+  "doc_region_footer": {
+    "message": "تذييل الصفحة"
+  },
   "doc_go_settings": {
     "message": "الإعدادات ←"
   },
