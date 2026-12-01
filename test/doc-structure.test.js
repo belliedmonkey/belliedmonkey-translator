@@ -227,8 +227,13 @@ describe('DocCore.blocksFromStruct — 同一行拼接，不同行加空格', ()
     const blocks = D.blocksFromStruct(tree, items, 16);
     eq(blocks[0].kind, 'table');
     eq(blocks[0].rows[0].cells[0].text, 'home after we');
+    eq(blocks[0].rows[0].cells[0].col, 0);
+    eq(blocks[0].rows[0].cells[0].colspan, 1);
+    eq(blocks[0].rows[0].cells[0].rowspan, 1);
     eq(blocks[0].rows[0].cells[1].text, '41');
+    eq(blocks[0].rows[0].cells[1].col, 1);
     eq(blocks[0].rows[0].cells[2].text, '87%');
+    eq(blocks[0].rows[0].cells[2].col, 2);
     eq(blocks[0].rows[1].cells[0].text, 'that we write');
     eq(blocks[1].text, 'A body paragraph.');
     ok(!blocks[0].rows[0].cells.some((c) => c.text.includes('41') && c.text.includes('87%')));
@@ -237,6 +242,127 @@ describe('DocCore.blocksFromStruct — 同一行拼接，不同行加空格', ()
     eq(nodes[0].rows[0].cells[1].units[0].text, '41');
     eq(nodes[1].type, 'unit');
     eq(D.gridCounts(blocks).cells, 4);
+  });
+});
+
+function structItems(rows) {
+  const items = [];
+  for (const row of rows) for (const cell of row) {
+    items.push({ type: 'beginMarkedContentProps', id: cell.id });
+    items.push({ str: cell.text, transform: [12, 0, 0, 12, cell.x || 10, cell.y || 100] });
+    items.push({ type: 'endMarkedContent' });
+  }
+  return items;
+}
+function structTree(rows) {
+  return {
+    role: 'Document',
+    children: [{
+      role: 'Table',
+      children: [
+        { role: 'THead', children: [{ role: 'TR', children: rows[0].map(structCell) }] },
+        { role: 'TBody', children: rows.slice(1).map((row) => ({ role: 'TR', children: row.map(structCell) })) },
+      ],
+    }],
+  };
+}
+function structCell(cell) {
+  const node = { role: cell.role || 'TD', children: [{ type: 'content', id: cell.id }] };
+  if (cell.colSpan != null) node.colSpan = cell.colSpan;
+  if (cell.rowSpan != null) node.rowSpan = cell.rowSpan;
+  if (cell.ColSpan != null) node.ColSpan = cell.ColSpan;
+  if (cell.RowSpan != null) node.RowSpan = cell.RowSpan;
+  if (cell.extra) Object.assign(node, cell.extra);
+  return node;
+}
+
+describe('DocCore.blocksFromStruct — 只抄结构树上的跨列跨行', () => {
+  test('pdf.js 的 colSpan / rowSpan 写入格子，下一行跳过被占的列', () => {
+    const rows = [
+      [
+        { id: 'across', text: 'Across', role: 'TH', colSpan: 2, rowSpan: 2, x: 10 },
+        { id: 'yes', text: 'YES', role: 'TH', x: 200 },
+      ],
+      [
+        { id: 'n73', text: '73', x: 200, y: 80 },
+      ],
+    ];
+    const blocks = D.blocksFromStruct(structTree(rows), structItems(rows), 19);
+    eq(blocks.length, 1);
+    const row0 = blocks[0].rows[0].cells;
+    eq(row0.length, 2);
+    eq(row0[0].text, 'Across');
+    eq(row0[0].col, 0);
+    eq(row0[0].colspan, 2);
+    eq(row0[0].rowspan, 2);
+    eq(row0[0].header, true);
+    eq(row0[1].text, 'YES');
+    eq(row0[1].col, 2);
+    eq(row0[1].colspan, 1);
+    eq(row0[1].rowspan, 1);
+    const row1 = blocks[0].rows[1].cells;
+    eq(row1.length, 1);
+    eq(row1[0].text, '73');
+    eq(row1[0].col, 2);
+    eq(row1[0].colspan, 1);
+    eq(row1[0].rowspan, 1);
+    eq(row1[0].header, false);
+    const texts = unitTexts(blocks);
+    eq(texts.filter((t) => t === 'Across').length, 1);
+    eq(texts.filter((t) => t === '73').length, 1);
+    ok(!texts.some((t) => t.includes('Across') && t.includes('73')));
+    const nodes = D.viewNodes(blocks, D.unitsFor(19, blocks));
+    eq(nodes[0].rows[0].cells[0].colspan, 2);
+    eq(nodes[0].rows[0].cells[0].rowspan, 2);
+    eq(nodes[0].rows[1].cells[0].colspan, 1);
+    eq(nodes[0].rows[0].cells[0].id, 'p19t0r0c0');
+    eq(nodes[0].rows[1].cells[0].id, 'p19t0r1c2');
+  });
+
+  test('PDF 名 ColSpan / RowSpan 同样生效', () => {
+    const rows = [
+      [{ id: 'g', text: 'Group', ColSpan: 3, x: 4 }],
+      [
+        { id: 'a', text: '73', x: 4, y: 40 },
+        { id: 'b', text: '90%', x: 80, y: 40 },
+        { id: 'c', text: '4', x: 120, y: 40 },
+      ],
+    ];
+    const blocks = D.blocksFromStruct(structTree(rows), structItems(rows), 3);
+    eq(blocks[0].rows[0].cells.length, 1);
+    eq(blocks[0].rows[0].cells[0].colspan, 3);
+    eq(blocks[0].rows[0].cells[0].col, 0);
+    eq(blocks[0].rows[1].cells.map((c) => c.col).join(','), '0,1,2');
+    eq(blocks[0].rows[1].cells.map((c) => c.text).join('|'), '73|90%|4');
+  });
+
+  test('表头比数据行少格、又没有 span 时不补跨列', () => {
+    const header = ['Group', 'Yes', '%', 'No'].map((text, i) => ({
+      id: 'h' + i, text, x: 10 + i * 40, extra: { bbox: [i, 0, i + 1, 1] },
+    }));
+    const data = ['How well', '73', '90%', '4', '9%', '2', '4%'].map((text, i) => ({
+      id: 'd' + i, text, x: 10 + i * 30, y: 40,
+      colSpan: i === 0 ? '2' : 1,
+      rowSpan: i === 1 ? 2.5 : 0,
+    }));
+    const rows = [header, data];
+    const blocks = D.blocksFromStruct(structTree(rows), structItems(rows), 19);
+    eq(blocks[0].rows.map((r) => r.cells.length).join(','), '4,7');
+    ok(blocks[0].rows.every((r) => r.cells.every((c) => c.colspan === 1 && c.rowspan === 1)));
+    eq(blocks[0].rows[1].cells[1].text, '73');
+    eq(blocks[0].rows[1].cells[2].text, '90%');
+    eq(blocks[0].rows[1].cells.map((c) => c.col).join(','), '0,1,2,3,4,5,6');
+    const texts = unitTexts(blocks);
+    ok(texts.includes('73') && texts.includes('90%'));
+    ok(!texts.some((t) => t.includes('73') && t.includes('90%')));
+  });
+
+  test('大于 256 的整数不当成跨列', () => {
+    const rows = [[{ id: 'wide', text: 'Wide', colSpan: 257 }]];
+    const blocks = D.blocksFromStruct(structTree(rows), structItems(rows), 1);
+    eq(blocks[0].rows[0].cells.length, 1);
+    eq(blocks[0].rows[0].cells[0].colspan, 1);
+    eq(blocks[0].rows[0].cells[0].rowspan, 1);
   });
 });
 

@@ -33,6 +33,12 @@ colspan/rowspan（另有一笔改动在途，尚未合入）。无标记画线 P
 这次仍只改清点与本目录的说法。产品解析器没有因这次清点而改。样本仍是 0，冻结集仍空。
 这不是质量通过，也不是 BEL-251、BEL-250、BEL-248、BEL-249 或 BEL-317 完成。
 
+[#761](https://github.com/belliedmonkey/belliedmonkey-translator/pull/761) 以
+`0ed23d5b05dee40afcb8394835abcc29665131b8` 合入上述清点。随后的结构树跨列改动把
+`comparedTo` 改到这一提交。阅读器照抄属主为 Table、整数 2 到 256 的 ColSpan/RowSpan；
+没有这些属性的格子仍是 1。walk 重读的 14 表 / 65 行 / 254 个格子元素（245 个非空）与
+rowspan 合计 258、footer4 的 1 表 / 3 行 / 5 格保持不变。不重测听译。仍不是质量通过。
+
 ## 命令在评测目录，不是产品入口
 
 `node eval/baselines/...` 现在指向本树的评测文件。它们不是产品执行入口，
