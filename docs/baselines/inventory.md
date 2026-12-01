@@ -2,7 +2,7 @@
 
 机器可读的同一份清点是 [`eval/baselines/inventory.json`](../../eval/baselines/inventory.json)。本页是给人读的索引。每一格的状态和证据摘录以 JSON 为准，`node eval/baselines/check.js` 会核对摘录还在源文件里。
 
-读数日期写在 JSON 的 `readOn`（2026-12-01）。对照的 `origin/main` 是 `a6e1de92ad53b90ecc46ece697ea4c35f7d218b4`。产品版本写在 `sourceVersion`（与 `package.json` 同为 1.23.5）。`measurement` 保持 `none`，`inventoryKind` 是 `wiring-refresh`。本页所有质量、延迟、成本都是 **待测**。
+读数日期写在 JSON 的 `readOn`（2026-12-01）。对照的 `origin/main` 是 `372a4c7bfd4aa2f673da6ca2c6b644cc09a0c801`。在它之前，授权合入的是 [#754](https://github.com/belliedmonkey/belliedmonkey-translator/pull/754)（`a1876d3f`，cascade 分句契约）、[#755](https://github.com/belliedmonkey/belliedmonkey-translator/pull/755)（`34daa672`，文档表格保持网格）和 [#757](https://github.com/belliedmonkey/belliedmonkey-translator/pull/757)（同一提交，离线评测入口）。早先那次接线刷新对照的是 `a6e1de92ad53b90ecc46ece697ea4c35f7d218b4`，那一笔只作历史，不再当作当前源码。产品版本写在 `sourceVersion`（与 `package.json` 同为 1.23.5）。`measurement` 保持 `none`，`inventoryKind` 是 `wiring-refresh`。样本仍是 0，冻结集仍空。本页所有质量、延迟、成本都是 **待测**。这不是质量通过，也不是 BEL-251 完成。
 
 科学家盒子上的研究树（`/workspace/research/three-tracks-20261123/baseline-acceptance/bel-250-refresh-20261201/`，inventory sha256 `ce4f7d39af28dba3c1613746d654f3f1c37e6daeb15d7a4e76559a1633434fbc`）在这台机器上没有挂载。这里的 JSON 是按当日源码和已公布的 12×11 计数重建的，不是那份文件的逐字节拷贝。格子正文里写「待核」的，状态就是 `pending`。
 
@@ -45,9 +45,9 @@
 
 ### cascade 分句契约
 
-这是相邻阶段 `cascade-segment-contract`，不是已出货的正式文本。`docs/cascade-segment-contract.md` 不在本检出。开放的 [PR #754](https://github.com/belliedmonkey/belliedmonkey-translator/pull/754)（head `485cbfc1`）未合并，不能写成现网能力。
+这是相邻阶段 `cascade-segment-contract`。对表文本已经在本检出：[`docs/cascade-segment-contract.md`](../cascade-segment-contract.md)，随 [#754](https://github.com/belliedmonkey/belliedmonkey-translator/pull/754) 合入 `a1876d3f`。效果门不标绿，读数见 [`docs/status/bel20-effect-baseline-9a9cad9b.md`](../status/bel20-effect-baseline-9a9cad9b.md)。合入文本不是质量通过，也不是 BEL-20 或 BEL-251 完成。
 
-对话听译和实时字幕这两格是 `applies`：现网已经有模型断句或串句，字幕还有自己的行切分。其余 10 个形态是 `not-applicable`。适用只表示这条阶段和该形态有关，不是契约已落地，也不是质量通过。质量 **待测**。
+对话听译这一格是 `applies`：契约允许的形状走模型断句，否则走旧路。实时字幕也是 `applies`，但是因为字幕有自己的行切分，而且契约写明字幕留在旧路，不在交付范围内。其余 10 个形态是 `not-applicable`：它们不读这条契约。不适用不是因为文本还没合并。质量 **待测**。
 
 ## 听译和实时字幕怎么分
 
@@ -69,7 +69,7 @@
 | `qwen_asr` 的 `qwen-audio-3.0-asr-flash` | `build/stt.config.js` | 中国版注册的整段转写条目，不是听译默认臂 |
 | 四条提示 | `P_CORRECT` `P_SEG_PROMPT` `P_PAGE` `P_OCR` | 修正+翻译、断句+翻译、页译、识图 |
 
-听译实际发出的模型是当场 `cfg.tr.model`。空字符串表示走该 provider 的默认。水位文件里的 “qwen plus” 是历史快照，不能代替这个规则。实时音频对话助手不是听译，也不是实时字幕。未合并的登记变更不写成现网能力。
+听译实际发出的模型是当场 `cfg.tr.model`。空字符串表示走该 provider 的默认。水位文件里的 “qwen plus” 是历史快照，不能代替这个规则。实时音频对话助手不是听译，也不是实时字幕。#754 与 #755 已在本对照提交里，按本页后文写它们的边界。仍未合并的登记变更不写成现网能力。
 
 ## 矩阵
 
