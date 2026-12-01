@@ -1,0 +1,323 @@
+// test/listen-bel337.test.js — BEL-337：对话 / PTT 中英双识别器串台。
+//
+// 2026-11-08 的逐句原文不在本仓（抽核目录不在这台机器上），下面的夹具按两类形状构造，
+// 不把当时的句子编回去：
+//   · 串台：同一段音频上，一路是可懂中文，另一路是拼音碎片或填充噪声；
+//   · 真双语：中文一句结束之后英文一句才开始（首尾相接或只擦到边界），两句都留。
+// 旧的文字系 / 置信度断言留在 listen 的原文件里，这里只加新夹具。
+const fs = require('fs');
+const path = require('path');
+const { test, ok, eq } = require('./harness');
+const C = require('../app/listen-core.js');
+
+const ZH = '如果定金周五之前到账';
+const EN_CLEAR = 'We can ship the first batch.';
+const EN_GARBLED = 'Rugua, Ting, Xing, Cho';
+const EN_NOISE = 'uh uh uh';
+
+function clock() {
+  let t = 1e6, seq = 1;
+  const timers = new Map();
+  return {
+    now: () => t,
+    setT: (fn, ms) => { const id = seq++; timers.set(id, { fn, at: t + (ms || 0) }); return id; },
+    clearT: (id) => { timers.delete(id); },
+    advance(ms) {
+      const end = t + ms;
+      for (;;) {
+        let n = null;
+        for (const [id, x] of timers) if (x.at <= end && (!n || x.at < n.x.at)) n = { id, x };
+        if (!n) break;
+        timers.delete(n.id);
+        t = Math.max(t, n.x.at);
+        n.x.fn();
+      }
+      t = end;
+    },
+  };
+}
+
+function ledgerArb(opts) {
+  const clk = clock();
+  const commits = [];
+  const drops = [];
+  const arb = C.makeDualFinalArbiter(Object.assign({
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT, holdMs: 600,
+    onCommit: (it) => commits.push({ locale: it.locale, text: it.text }),
+    onDrop: (it) => {
+      drops.push(it.text);
+      const i = commits.findIndex((c) => c.text === it.text && c.locale === it.locale);
+      if (i >= 0) commits.splice(i, 1);
+    },
+  }, opts || {}));
+  return { arb, clk, commits, drops };
+}
+
+test('串台：可懂中文先到，乱码英文落在同一段音频上 ⇒ 账本只留中文', () => {
+  const { arb, commits } = ledgerArb();
+  arb.offer({ locale: 'zh-CN', text: ZH, conf: 0.91, t0: 1000, t1: 4200 });
+  arb.offer({ locale: 'en-US', text: EN_GARBLED, conf: 0.62, t0: 1100, t1: 4000 });
+  eq(commits.length, 1);
+  eq(commits[0].locale, 'zh-CN');
+  eq(commits[0].text, ZH);
+  eq(arb.pendingCount(), 0);
+});
+
+test('串台：乱码英文先到（先扣住），随后同一段上的可懂中文 ⇒ 只提交中文', () => {
+  const { arb, commits } = ledgerArb();
+  arb.offer({ locale: 'en-US', text: EN_GARBLED, conf: 0.88, t0: 1000, t1: 4200 });
+  eq(commits.length, 0, '拼音碎片不该在对手到达前就进账本');
+  eq(arb.pendingCount(), 1);
+  arb.offer({ locale: 'zh-CN', text: ZH, conf: 0.9, t0: 1000, t1: 4100 });
+  eq(commits.length, 1);
+  eq(commits[0].text, ZH);
+  eq(arb.pendingCount(), 0);
+});
+
+test('串台：同一段上的填充噪声让给可懂中文', () => {
+  const { arb, commits } = ledgerArb();
+  arb.offer({ locale: 'zh-CN', text: ZH, conf: 0.86, t0: 0, t1: 3000 });
+  arb.offer({ locale: 'en-US', text: EN_NOISE, conf: 0.77, t0: 200, t1: 2800 });
+  eq(commits.map((c) => c.text).join('|'), ZH);
+});
+
+test('真双语：中文一句结束后英文一句首尾相接 ⇒ 两句都留，归属各自的 locale', () => {
+  const { arb, commits } = ledgerArb();
+  arb.offer({ locale: 'zh-CN', text: ZH, conf: 0.9, t0: 0, t1: 2500 });
+  arb.offer({ locale: 'en-US', text: EN_CLEAR, conf: 0.93, t0: 2500, t1: 5200 });
+  eq(commits.length, 2);
+  eq(commits[0].locale, 'zh-CN');
+  eq(commits[0].text, ZH);
+  eq(commits[1].locale, 'en-US');
+  eq(commits[1].text, EN_CLEAR);
+});
+
+test('真双语：下一句只擦到上一句尾部（交叠不到较短段的一半）⇒ 两句都留', () => {
+  const { arb, commits } = ledgerArb();
+  arb.offer({ locale: 'zh-CN', text: ZH, conf: 0.9, t0: 0, t1: 2000 });
+  arb.offer({ locale: 'en-US', text: EN_CLEAR, conf: 0.95, t0: 1900, t1: 4000 });
+  eq(commits.length, 2);
+  eq(commits[0].locale, 'zh-CN');
+  eq(commits[1].locale, 'en-US');
+});
+
+test('同一段上两句都像完整的话 ⇒ 只留分更高的一句，不两路同时进账本', () => {
+  const { arb, commits, drops } = ledgerArb();
+  arb.offer({ locale: 'en-US', text: EN_CLEAR, conf: 0.8, t0: 0, t1: 3000 });
+  arb.offer({ locale: 'zh-CN', text: ZH, conf: 0.95, t0: 0, t1: 3000 });
+  eq(commits.length, 1);
+  eq(commits[0].text, ZH);
+  ok(drops.indexOf(EN_CLEAR) >= 0, '已经进账本的较低分那句要抽回');
+});
+
+test('交叠达到较短段的一半算同一段；不到一半算两句', () => {
+  ok(C.sameStretch(0, 1000, 500, 1500), '一半交叠是同一段');
+  ok(!C.sameStretch(0, 1000, 600, 1600), '四成交叠不是同一段');
+  ok(!C.sameStretch(0, 2000, 2000, 4000), '首尾相接不是同一段');
+  ok(C.crosstalkShape(EN_GARBLED));
+  ok(C.crosstalkShape(EN_NOISE));
+  ok(!C.crosstalkShape(EN_CLEAR));
+  ok(!C.crosstalkShape(ZH));
+  ok(!C.crosstalkShape('contract and send.'), '续接片不是拼音碎片');
+});
+
+test('没有对手的乱码在扣住到期或关麦时仍会放行（被选中的那一路上的噪声误识还在）', () => {
+  const held = ledgerArb();
+  held.arb.offer({ locale: 'en-US', text: EN_GARBLED, conf: 0.62, t0: 0, t1: 2000 });
+  eq(held.commits.length, 0);
+  held.clk.advance(600);
+  eq(held.commits.length, 1);
+  eq(held.commits[0].text, EN_GARBLED);
+
+  const flushed = ledgerArb();
+  flushed.arb.offer({ locale: 'en-US', text: EN_NOISE, conf: 0.5, t0: 0, t1: 800 });
+  flushed.arb.flush();
+  eq(flushed.commits.length, 1);
+  eq(flushed.commits[0].text, EN_NOISE);
+});
+
+test('抽回只拿得走还在 wait 的缓冲；可懂句留下', () => {
+  const clk = clock();
+  const r = C.makeSegmentRouter({
+    call: async () => '{"segments":[],"remainder":""}',
+    emit: () => {},
+    fallback: () => {},
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT,
+  });
+  const arb = C.makeDualFinalArbiter({
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT,
+    onCommit: (it) => r.feed(it.locale, it.text, { t0: it.t0, t1: it.t1, waited: !!it.waited }),
+    onDrop: (it) => r.dropWaitText(it.locale, it.text),
+  });
+  arb.offer({ locale: 'en-US', text: EN_CLEAR, conf: 0.8, t0: 0, t1: 3000 });
+  ok(r.pending('en-US').indexOf('ship') >= 0);
+  arb.offer({ locale: 'zh-CN', text: ZH, conf: 0.95, t0: 0, t1: 3000 });
+  eq(r.pending('en-US'), '');
+  ok(r.pending('zh-CN').indexOf('定金') >= 0);
+});
+
+test('对话模型只在 conv 上装串台闸', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src/app/listen-model.js'), 'utf8');
+  ok(/xtalkGate = \(mode === 'conv'\) \? C\.makeDualFinalArbiter\(/.test(src), '字幕路不应装这道闸');
+  ok(/feedRecognized\(/.test(src), '定稿进账本要走串台闸这一出口');
+});
+
+// ── 从按钮到账本：生产 intake 会把两路 final 送进这道闸 ─────────────────────────
+const { loadSrc } = require('./harness');
+
+function mkEl() {
+  return { hidden: false, disabled: false, textContent: '', value: '', style: {},
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    addEventListener() {}, setAttribute() {}, removeAttribute() {}, appendChild() {},
+    querySelector() { return mkEl(); }, querySelectorAll() { return []; }, getAttribute() { return ''; } };
+}
+let CLK_BASE = 1_800_000_000_000;
+function fakeClock() {
+  let t = (CLK_BASE += 1_000_000_000), seq = 1;
+  const timers = new Map();
+  const flush = async () => { for (let i = 0; i < 80; i++) await Promise.resolve(); };
+  return {
+    now: () => t,
+    setT: (fn, ms) => { const id = seq++; timers.set(id, { fn, at: t + (Number(ms) || 0) }); return id; },
+    clearT: (id) => { timers.delete(id); },
+    async runTo(ms) {
+      const end = t + ms;
+      for (;;) {
+        let n = null;
+        for (const [id, x] of timers) if (x.at <= end && (!n || x.at < n.x.at)) n = { id, x };
+        if (!n) break;
+        timers.delete(n.id);
+        t = Math.max(t, n.x.at);
+        n.x.fn();
+        await flush();
+      }
+      t = end;
+      await flush();
+    },
+  };
+}
+async function openConv(side) {
+  const captured = { h: null, onEvent: null };
+  const clk = fakeClock();
+  const sb = {
+    window: {
+      addEventListener() {}, removeEventListener() {}, AudioContext: function () {}, webkitAudioContext: function () {},
+      // 注册表不在这个沙箱里时，两门语言都会被读成 en，中文 final 进不了归属闸。
+      MT_LANGS: [{ code: 'zh', scripts: ['Han'] }, { code: 'en', scripts: ['Latin'] }],
+    },
+    document: { getElementById: () => mkEl(), querySelector: () => mkEl(), querySelectorAll: () => [], addEventListener() {}, createElement: () => mkEl(), body: mkEl(), documentElement: mkEl(), hidden: false },
+    navigator: { platform: 'MacIntel', maxTouchPoints: 0, language: 'zh-CN', userAgent: 'test', mediaDevices: { getUserMedia: async () => ({ getTracks: () => [] }) } },
+    btoa: (s) => Buffer.from(s, 'binary').toString('base64'), atob: (s) => Buffer.from(s, 'base64').toString('binary'),
+    chrome: { storage: { local: {
+      get: (k, cb) => cb({ listenOtherLang: 'en', listenMyLang: 'zh', listenAutoSpeak: false, listenCapture: false }),
+      set: (o, cb) => { if (cb) cb(); },
+    }, onChanged: { addListener() {} } }, runtime: { getURL: (u) => u } },
+    ListenCore: C, NativeAudio: {
+      available: () => true, suspends: () => false, audioCaps: () => ({ system: 'ok' }),
+      micStart: (rate, h) => { captured.h = h; return true; }, micStop: () => {}, recordMode: () => {},
+      sessionStart: () => {}, sessionStop: () => {}, onEvent: () => {}, onTick: () => {},
+      playingState: () => {}, nowPlaying: () => {},
+      subtitleShow: () => {}, subtitleState: () => {}, subtitleConfig: () => {}, subtitleHide: () => {}, subtitleFloat: () => {},
+    },
+    NativeSpeech: {
+      available: () => true,
+      probeResult: () => ({ ok: true, reason: '', assets: 'installed', locales: [] }),
+      probe: async () => ({ ok: true, reason: '', assets: 'installed', locales: [] }),
+      ensureAssets: async () => ({ ok: true }),
+      ensureLid: async () => ({ ok: true }),
+      ensureVad: async () => ({ ok: true }),
+      lidPause: () => {}, diagAudio: () => {},
+      onLid: () => () => {},
+      sttOpen: (x) => { captured.onEvent = x.onEvent; return { sendPcm: () => true, close() {}, cut() {} }; },
+    },
+    DiagLog: { push: () => {} },
+    MTTelemetry: { track: () => {}, once: () => {} }, MTFeedback: {},
+    LearnNotes: { resolveConfig: () => ({ provider: 'deepseek', apiKey: 'k', baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat' }), shouldCapture: () => false, langAllowed: () => true },
+    LearnRules: { dominantScript: (t) => (/[\u4e00-\u9fff]/.test(String(t || '')) ? 'Han' : (/[A-Za-z]/.test(String(t || '')) ? 'Latin' : null)) },
+    LearnDialog: { confirm: async () => true },
+    TranslationAPI: {
+      resolveProvider: () => 'deepseek',
+      listenPass: async (p) => {
+        const b = String((p && p.user) || '').split('待处理文本：').pop().split('\n\n是否强制收尾')[0].trim();
+        return JSON.stringify({ segments: [{ source: b, translation: 'tr' }], remainder: '' });
+      },
+      translate: async () => 'tr',
+    },
+    EngineState: { byId: () => ({ id: 'deepseek', type: 'chat-compat', defaultModel: 'deepseek-chat' }) },
+    WireFormat: { formatFor: () => 'chat-compat', resolveEndpoint: () => 'https://api.deepseek.com/chat/completions', translationModelName: () => false },
+    Date: { now: () => clk.now() },
+    setTimeout: (fn, ms) => clk.setT(fn, ms), clearTimeout: (id) => clk.clearT(id),
+    setInterval: (fn, ms) => clk.setT(fn, ms), clearInterval: (id) => clk.clearT(id),
+    console, URL,
+  };
+  const ctx = loadSrc('src/app/listen-model.js', 'AppListen', sb);
+  const A = ctx.AppListen;
+  A.open('conv');
+  await clk.runTo(0);
+  A.setAutoSpeak(false);
+  A.pttToggle(side);
+  await clk.runTo(0);
+  if (captured.h && captured.h.onState) captured.h.onState('granted', '');
+  await clk.runTo(0);
+  return { A, captured, clk };
+}
+const rowTexts = (A) => A._debug().rows.map((r) => r.text);
+const joined = (A) => rowTexts(A).join('\n');
+
+test('生产路径 · 串台：按住中文说完再换到英文，同一段上的乱码英文不进行', async () => {
+  const { A, captured, clk } = await openConv('me');
+  const t0 = 5000;
+  captured.onEvent('final', { locale: 'zh-CN', text: ZH, conf: 0.91, t0, t1: t0 + 3200 });
+  await clk.runTo(0);
+  A.pttToggle('other');
+  await clk.runTo(0);
+  captured.onEvent('final', { locale: 'en-US', text: EN_GARBLED, conf: 0.62, t0, t1: t0 + 3000 });
+  await clk.runTo(0);
+  A.pttToggle('other');
+  await clk.runTo(2200);
+  const text = joined(A);
+  ok(text.indexOf('定金') >= 0, '可懂中文应当进行：' + text);
+  ok(text.indexOf('Rugua') < 0, '串台乱码不应当进行：' + text);
+  const gate = (A._debug().seg.diag || {}).gate || {};
+  ok((gate['xtalk:drop'] || 0) >= 1, '应当记下串台丢弃：' + JSON.stringify(gate));
+  try { await A.leave(); } catch (_) {}
+});
+
+test('生产路径 · 串台：乱码英文先被英文键收下，换到中文后同一段的可懂句留下、乱码不进行', async () => {
+  const { A, captured, clk } = await openConv('other');
+  const t0 = 8000;
+  captured.onEvent('final', { locale: 'en-US', text: EN_GARBLED, conf: 0.84, t0, t1: t0 + 3000 });
+  await clk.runTo(0);
+  eq(rowTexts(A).length, 0, '拼音碎片还在扣住，不该已经成行');
+  A.pttToggle('me');
+  await clk.runTo(0);
+  captured.onEvent('final', { locale: 'zh-CN', text: ZH, conf: 0.9, t0, t1: t0 + 3000 });
+  await clk.runTo(0);
+  A.pttToggle('me');
+  await clk.runTo(2200);
+  const text = joined(A);
+  ok(text.indexOf('定金') >= 0, '可懂中文应当进行：' + text);
+  ok(text.indexOf('Rugua') < 0, '先到的乱码不应当进行：' + text);
+  try { await A.leave(); } catch (_) {}
+});
+
+test('生产路径 · 真双语：中文一句接英文一句（首尾相接）两句都在，一边一句', async () => {
+  const { A, captured, clk } = await openConv('me');
+  const t0 = 10000;
+  captured.onEvent('final', { locale: 'zh-CN', text: ZH, conf: 0.92, t0, t1: t0 + 2400 });
+  await clk.runTo(0);
+  A.pttToggle('other');
+  await clk.runTo(0);
+  captured.onEvent('final', { locale: 'en-US', text: EN_CLEAR, conf: 0.94, t0: t0 + 2400, t1: t0 + 5200 });
+  await clk.runTo(0);
+  A.pttToggle('other');
+  await clk.runTo(2200);
+  const rows = A._debug().rows;
+  const zh = rows.filter((r) => String(r.text).indexOf('定金') >= 0);
+  const en = rows.filter((r) => /ship the first batch/i.test(r.text));
+  eq(zh.length, 1, '中文句应当有且只有一行：' + JSON.stringify(rows.map((r) => r.text)));
+  eq(en.length, 1, '英文句应当有且只有一行：' + JSON.stringify(rows.map((r) => r.text)));
+  eq(zh[0].who, 'me');
+  eq(en[0].who, 'them');
+  try { await A.leave(); } catch (_) {}
+});
