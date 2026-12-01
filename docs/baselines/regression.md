@@ -22,6 +22,6 @@
 
 ## 现在的集
 
-真实失败样本目录 `eval/baselines/samples.json` 仍是 `samples-0`，记录数 0。`eval/baselines/frozen-sets.json` 的 `sets` 仍是空的。公开对照 `eval/baselines/asr/fleurs-public-v1.json` 的 `kind` 是 `public-comparison`，`notAUserFailureSet` 为 true。它不进入真实失败目录。BEL-249 未完成，这个 0 是残余，不是「已经没有失败」。
+真实失败样本目录 `eval/baselines/samples.json` 仍是 `samples-0`，记录数 0。`eval/baselines/frozen-sets.json` 只有 `bel251-set-20261201-s0`，真实用户失败样本数是 0。它不是官方跑次，也不是质量通过。公开对照 `eval/baselines/asr/fleurs-public-v1.json` 的 `kind` 是 `public-comparison`，`notAUserFailureSet` 为 true。它不进入真实失败目录。BEL-249 未完成，这个 0 是残余，不是「已经没有失败」。
 
 公开对照和真实失败集不共用一个版本号。

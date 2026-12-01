@@ -1,6 +1,6 @@
 # 评测协议
 
-本协议约束以后的测量怎么记。它不产生分数。质量、延迟、成本在有授权冻结集之前全部 **待测**。`eval/baselines/inventory.json` 的 `measurement` 必须保持 `none`，`inventoryKind` 保持 `wiring-refresh`，`thresholds` 必须保持空数组，`compositeScore` 必须保持 null。检查器锁这些事。
+本协议约束以后的测量怎么记。它不产生分数。`bel251-set-20261201-s0` 是 t178s1328 授权的空目录切集，真实用户失败样本数是 0。它不是测量。质量、延迟、成本仍全部 **待测**。`eval/baselines/inventory.json` 的 `measurement` 必须保持 `none`，`inventoryKind` 保持 `wiring-refresh`，`thresholds` 必须保持空数组，`compositeScore` 必须保持 null。检查器锁这些事。
 
 运行记录的形状在 [`eval/baselines/record.js`](../../eval/baselines/record.js)：环境、版本、配置、提示词和路由钉在 `pin` 里；质量、延迟、成本各是各的对象。归因见 [attribution.md](attribution.md)，回归见 [regression.md](regression.md)，版本治理见 [version-governance.md](version-governance.md)。建议阈值必须标成建议，不能变成闸门。
 
@@ -10,7 +10,8 @@
 
 - 每个证据摘录仍能在指定文件里找到
 - 每个形态 × 每个阶段恰好一格
-- 样本目录为空，工具夹具被拒绝
+- 样本目录仍为空，工具夹具被拒绝
+- 冻结集恰好是 `bel251-set-20261201-s0`。检查器拒绝把它记成官方跑次、质量通过、金标译文或分数
 - README 仍链到本索引和历史水位
 - 基线文档没有把未测结果写成已经通过
 
@@ -18,7 +19,7 @@
 
 `node eval/baselines/default-chain-check.js` 读默认链路目录。真实新集合是空的，所以退出码是 2，`status` 为 `blocked`，产品分和端到端分都是 null。`--selftest` 只证明校验器能拒绝合成夹具，输出里 `synthetic` 为 true，不能当成实测。
 
-质量运行器要等 `samples.json` 出现授权记录，并按形态写下冻结集版本之后再做。在那之前加一个会打印分数的空壳，不算基建完成。
+质量运行器仍要等 `samples.json` 出现授权记录。`bel251-set-20261201-s0` 的真实用户失败样本数是 0，不满足这一等待，也不得据此打印官方分数。在授权记录入库之前，加一个会打印分数的空壳，不算基建完成。
 
 ## 一次将来的运行要钉什么
 
