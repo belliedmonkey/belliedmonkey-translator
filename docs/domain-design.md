@@ -498,14 +498,27 @@ translate a page; never the whole document at once*.
    `ir: 1` is this parser. This rule repairs structure. It is not a claim that the
    translation is semantically right. pdf.js serializes a TH or TD attribute
    ColSpan or RowSpan as `colSpan` or `rowSpan` when the attribute owner is
-   Table and the value is an integer greater than 1. The reader copies that
-   span onto the grid cell and later rows skip the columns it covers. An integer
+   Table and the value is an integer greater than 1. The reader copies that span onto the grid cell
+   and later rows skip the columns it covers. An integer
    greater than 256, or any value that is not an integer greater than 1, stays
-   1. A node with no such attribute stays one cell, so a header row with fewer
-   cells than the data rows is not stretched. Guessing a span from the x position is outside
-   this rule. PyMuPDF and Marker weights are not in the
-   product. Ruled but untagged PDFs, Docling, and writing the translation back
-   out as a word-processor file are outside this rule until a later review.
+   1. A copied span is never replaced by geometry. When no cell in the table
+   has such an attribute, a shorter row may take an inferred colspan from the
+   substantive ink of its cells. Whitespace-only runs are padding and do not
+   count. The column grid is the median content-center of each column on the
+   modal row width, or on the widest width when at least two rows share that
+   width and those centers increase left to right. The short row is stretched
+   only when its cells' ink partitions those centers into contiguous spans.
+   The page-19 shape is the example: a 4-cell header over 7-cell data rows,
+   where 73 and 90% are already separate cells, aligns as colspan 1, 2, 2, 2.
+   A 3-cell header over 5-cell data rows is the same class and aligns as
+   1, 2, 2. A row whose ink does not partition the centers stays colspan 1.
+   The inferred number is a reader grid span. It is not written back onto the
+   structure node, and it is not a /ColSpan from the file. Rowspan is not
+   inferred. PyMuPDF and Marker weights are not in the product. Ruled but untagged PDFs,
+   Docling, and writing the translation back out as a
+   word-processor file are outside this rule until a later review. This
+   aligns a short structure-tree row. It is not a claim that the translation
+   is semantically right.
 
 Module consequences are in §6 (`DocCore` / `DocReader` / `DocStore` / `DocView`); the
 learning-side contract (anchor kind `doc`, caps) is `docs/learning-design.md` §9.7.
