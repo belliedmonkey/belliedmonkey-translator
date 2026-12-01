@@ -1290,6 +1290,15 @@ CDP endpoint. This bypasses **both** the `--load-extension` block **and** the GU
 # then open the test URL and eval  !!document.querySelector('#mt-fab')
 ```
 
+**⚠️ Readiness gate — never read `window.__mtMainLoaded` from the page main world.**
+It is assigned **inside the content script's isolated world**, so a page-world
+`Runtime.evaluate` (and the page Console) sees `undefined` even when the extension is
+perfectly healthy. Using it as a hard gate produces a false BLOCKED. Gate on something
+both worlds share — `#mt-fab` / `#mt-yt-btn`, or the `data-mt-injected` attribute
+written by `content-main.js` — or evaluate inside the extension's isolated context.
+This is a gate rule only; `__mtMainLoaded` itself remains the content script's
+double-init guard.
+
 Alternatives if you prefer: `chrome://extensions` → Developer mode → **Load unpacked** →
 `dist/` (GUI, has the file-picker keyboard-nav caveat); or **Chrome for Testing**
 (`npx @puppeteer/browsers install chrome`), whose automation build still honors

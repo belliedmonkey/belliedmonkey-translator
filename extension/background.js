@@ -270,13 +270,87 @@ function isAllowedIngestUrl(url, allow) {
   });
 }
 
+// BEL-277 ①：SW 侧**结果计数 + 日志**。内容脚本失败会降级直连，但在 CSP 严格页上
+// 直连也会被拦，事后只看「表里 0 行」分不清是没发、被拒、还是进了队列 —— 票面
+// 就是这个形状。这里把每次 telemetrySend 的结局落成**纯数字**（与内容层的
+// mtTelemetryDropped / mtTelemetryDirectFail 同一类本机诊断，不是遥测事件，不含
+// 事件正文 / URL / 账号）：
+//   mtSwTelemetrySent     2xx 送达的请求数
+//   mtSwTelemetryErrors   失败的请求数（含被白名单/体限拒绝、非 2xx、超时）
+//   mtSwTelemetryDropped  **确实没发出去**的请求数（白名单 / 体限 / 坏请求）
+//   mtSwTelemetryLastError 最近一次失败码（仅错误名/状态，截 64 字符）
+// 读改写串行化：并发的两次发送不能各读到旧值、都写成 1。
+const TELEMETRY_STATS = {
+  sent: 'mtSwTelemetrySent',
+  errors: 'mtSwTelemetryErrors',
+  dropped: 'mtSwTelemetryDropped',
+  lastError: 'mtSwTelemetryLastError',
+};
+let telemetryStatsChain = Promise.resolve();
+function telemetryStatsUpdate(patch) {
+  const keys = Object.keys(patch || {});
+  if (!keys.length) return Promise.resolve();
+  const run = telemetryStatsChain.then(() => new Promise((resolve) => {
+    let done = false;
+    let timer = null;
+    const finish = (cur) => {
+      if (done) return;
+      done = true;
+      if (timer !== null) clearTimeout(timer);
+      const next = {};
+      for (const k of keys) {
+        const v = patch[k];
+        next[k] = typeof v === 'number' ? (Number(cur && cur[k]) || 0) + v : v;
+      }
+      try {
+        const s = chrome.storage && chrome.storage.local;
+        if (s && typeof s.set === 'function') s.set(next, () => {});
+      } catch (_) {}
+      resolve();
+    };
+    try {
+      const s = chrome.storage && chrome.storage.local;
+      if (!s || typeof s.get !== 'function') return finish({});
+      // 回调不是靠得住的：Safari 的 storage 回调可能永远不来。计数不是发送路径，
+      // 不能因此把后续计数一起钉死；500ms 后按「没读到旧值」继续写。
+      timer = setTimeout(() => finish({}), 500);
+      const ret = s.get(keys, (cur) => finish(cur || {}));
+      if (ret && typeof ret.then === 'function') ret.then((cur) => finish(cur || {}), () => finish({}));
+    } catch (_) { finish({}); }
+  }), () => {});
+  telemetryStatsChain = run.catch(() => {});
+  return run;
+}
+function telemetrySwLog(level, message, detail) {
+  try {
+    const fn = console && console[level];
+    if (typeof fn === 'function') fn.call(console, '[mt] telemetry sw ' + message, detail);
+  } catch (_) {}
+}
+function telemetrySwFail(error, status, dropped) {
+  const code = String(error || (status ? 'http_' + status : 'unknown')).slice(0, 64);
+  const patch = { [TELEMETRY_STATS.errors]: 1, [TELEMETRY_STATS.lastError]: code };
+  if (dropped) patch[TELEMETRY_STATS.dropped] = 1;
+  telemetryStatsUpdate(patch);
+  telemetrySwLog('warn', dropped ? 'dropped' : 'failed', { error: code, status: status || 0 });
+}
+
 async function handleTelemetrySend(msg) {
   const init = (msg && msg.init) || {};
   const body = init.body;
-  if (typeof msg.url !== 'string' || typeof body !== 'string') return { ok: false, error: 'bad_request' };
-  if (telemetryBytes(body) > TELEMETRY_BODY_MAX) return { ok: false, error: 'body_too_large' };
+  if (typeof msg.url !== 'string' || typeof body !== 'string') {
+    telemetrySwFail('bad_request', 0, true);
+    return { ok: false, error: 'bad_request' };
+  }
+  if (telemetryBytes(body) > TELEMETRY_BODY_MAX) {
+    telemetrySwFail('body_too_large', 0, true);
+    return { ok: false, error: 'body_too_large' };
+  }
   const allow = await ingestAllowlist();
-  if (!isAllowedIngestUrl(msg.url, allow)) return { ok: false, error: 'url_not_allowed' };
+  if (!isAllowedIngestUrl(msg.url, allow)) {
+    telemetrySwFail('url_not_allowed', 0, true);
+    return { ok: false, error: 'url_not_allowed' };
+  }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TELEMETRY_TIMEOUT_MS);
   try {
@@ -294,9 +368,21 @@ async function handleTelemetrySend(msg) {
         }
       } catch (_) {}
     }
+    if (out.ok) {
+      telemetryStatsUpdate({ [TELEMETRY_STATS.sent]: 1, [TELEMETRY_STATS.lastError]: '' });
+      telemetrySwLog('info', 'sent', {
+        status: out.status,
+        accepted: Number.isInteger(out.accepted) ? out.accepted : null,
+        rejected: Array.isArray(out.rejected) ? out.rejected.length : 0,
+      });
+    } else {
+      telemetrySwFail('http_' + out.status, out.status, false);
+    }
     return out;
   } catch (e) {
-    return { ok: false, error: String((e && e.name) || (e && e.message) || e) };
+    const name = String((e && e.name) || (e && e.message) || e || 'fetch_failed');
+    telemetrySwFail(name, 0, false);
+    return { ok: false, error: name };
   } finally {
     clearTimeout(timer);
   }

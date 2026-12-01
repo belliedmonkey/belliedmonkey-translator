@@ -194,14 +194,19 @@ async function findExtensionContext(cdp, sessionId, isolatedCtxs) {
   while (Date.now() < deadline) {
     for (const ctxId of [...isolatedCtxs].reverse()) {
       try {
+        // BEL-277：就绪门槛必须是**两个世界都看得见**的事实。`__mtMainLoaded`
+        // 只在内容脚本的 isolated world 里赋值，页面主世界 / 主世界 Console 读不到；
+        // 拿它当硬门槛会假 BLOCKED。data-mt-injected 是 content-main 写在共享 DOM
+        // 上的属性，谁读都一样。
         const ok = await evalIn(cdp, sessionId, ctxId,
-          "typeof WebpageTranslator === 'object' && window.__mtMainLoaded === true");
+          "typeof WebpageTranslator === 'object' && document.documentElement.hasAttribute('data-mt-injected')");
         if (ok === true) return ctxId;
       } catch (_) { /* stale context — keep looking */ }
     }
     await new Promise((r) => setTimeout(r, 200));
   }
-  throw new Error('extension isolated world never became ready (content scripts not injected?)');
+  throw new Error('extension isolated world never became ready (content scripts not injected? ' +
+    'checked WebpageTranslator + data-mt-injected, not the isolated-only __mtMainLoaded)');
 }
 
 // Count only FINAL states, not placeholders: the renderer injects a counted

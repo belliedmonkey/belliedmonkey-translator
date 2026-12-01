@@ -444,8 +444,10 @@ is dead until Safari is force-quit.
 So the standard MV3 architecture is inverted here: **every provider `fetch()` runs in the
 content script** ([`extension/content/translation-api.js`](extension/content/translation-api.js)),
 and content scripts read settings straight from `chrome.storage.local` rather than asking the
-worker. [`extension/background.js`](extension/background.js) is 339 lines that handle defaults,
-badge text and cache clearing — it is never on the critical path.
+worker. [`extension/background.js`](extension/background.js) is 425 lines that handle defaults,
+badge text, cache clearing and best-effort anonymous telemetry forwarding (BEL-277: the page's
+CSP can block a content-script `fetch`, so the worker relays the ingest POST) — it is never on
+the translation critical path.
 
 ### How subtitles are acquired
 

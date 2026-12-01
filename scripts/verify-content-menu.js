@@ -77,14 +77,17 @@ async function main() {
     }
     console.log(`① FAB + SVG OK（.mt-fab-off/.mt-fab-on 共 ${f.states} 组）`);
 
-    // 找扩展的 isolated world：逐上下文探测 content-main 的全局。哨兵出现时
-    // content-main（清单最后一个）已跑完，其 isolated world 的 contextCreated
-    // 事件必然已派发（同一 socket 保序）。
+    // 找扩展的 isolated world：逐上下文探测**内容脚本自己的全局**。BEL-277：
+    // 不要再用 window.__mtMainLoaded 当就绪门槛 —— 它只在 isolated world 里赋值，
+    // 页面主世界 / 主世界 Console 读不到，拿它设门会假 BLOCKED。SubtitleAdapter
+    // 是内容脚本上下文里真实存在的对象；DOM 侧已有的 data-mt-injected / #mt-fab
+    // 是共享世界的兜底。
     let extContextId = null;
     for (const ctx of contexts) {
       try {
         const r = await cdp.send('Runtime.evaluate', {
-          expression: "typeof window.__mtMainLoaded === 'boolean'",
+          expression: "typeof window.SubtitleAdapter === 'object' && " +
+            "(document.documentElement.hasAttribute('data-mt-injected') || !!document.getElementById('mt-fab'))",
           contextId: ctx.id,
         }, sid);
         if (r.result && r.result.value === true) { extContextId = ctx.id; break; }
@@ -92,7 +95,7 @@ async function main() {
     }
     if (!extContextId) {
       throw new Error(`扩展 isolated world 没找到（收到 ${contexts.length} 个上下文、` +
-        '逐个探测 __mtMainLoaded 全部落空 —— 监听时序或内容脚本没跑）');
+        '逐个探测 SubtitleAdapter / data-mt-injected / #mt-fab 全部落空 —— 监听时序或内容脚本没跑）');
     }
 
     // isolated world 里静态 host 优先 / DOM 回退 + 开/关菜单。
