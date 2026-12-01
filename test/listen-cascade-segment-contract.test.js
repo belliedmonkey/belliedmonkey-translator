@@ -41,7 +41,7 @@ function makeRouter(opts) {
   const emits = [];
   const calls = [];
   let n = 0;
-  const r = C.makeSegmentRouter({
+  const r = C.makeSegmentRouter(Object.assign({
     call: async (prompt, info) => {
       calls.push({ prompt, info });
       const reply = o.reply ? o.reply(prompt, info, n++) : null;
@@ -53,7 +53,7 @@ function makeRouter(opts) {
     ctx: () => ({ userTmpl: 'BUF:\n{buffer}\nFORCE:{force}', srcName: 'en', dstName: 'zh' }),
     now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT,
     idleMs: 1500, endWaitMs: 3000,
-  });
+  }, o.deps || {}));
   return { r, clk, emits, calls };
 }
 const sources = (emits) => emits.flatMap((e) => (e.rows || []).map((row) => row.source));
@@ -274,6 +274,77 @@ describe('BEL-20 模型路交付段', () => {
     }, { id: 's1', startedAt: 1000, mode: 'conv' }, { label: 'L', lang: 'en', otherLang: 'zh', targetLang: 'zh' });
     const s = JSON.stringify(d);
     ok(!s.includes('424242') && !s.includes('515151') && !s.includes('range_quality'), s);
+  });
+});
+
+describe('已提交后缀不再作为下一句句首', () => {
+  const norm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  const echo = {
+    reply: (_p, info) => JSON.stringify({ segments: [{ source: info.buffer, translation: 'T' }], remainder: '' }),
+  };
+  test('去标点后的真后缀从下一句句首去掉，新词单独成行，不并进上一句', async () => {
+    eq(C.committedPrefixNormLen('Mr. Smith right 5 PM yesterday.', '5 PM yesterday 这报价已经包含 tax and'), 12);
+    eq(C.peelCommittedPrefix('Mr. Smith right 5 P.M. yesterday.', '5 PM yesterday, 这报价已经包含 tax and'), '这报价已经包含 tax and');
+    eq(C.committedPrefixNormLen('We finished yesterday.', 'daylight savings start tomorrow morning.'), 0);
+    eq(C.committedPrefixNormLen('Please make 3 copies.', 'Please make 3 copies.'), 0);
+    eq(C.committedPrefixNormLen('Yes, please.', 'please.'), 0);
+    const { r, clk, calls, emits } = makeRouter(echo);
+    r.feed('en-US', 'Mr. Smith right 5 PM yesterday.');
+    await clk.advance(1600); await settleTick();
+    eq(sources(emits)[0], 'Mr. Smith right 5 PM yesterday.');
+    r.feed('en-US', '5 PM yesterday 这报价已经包含 tax and');
+    await clk.advance(1600); await settleTick();
+    eq(calls.length, 2);
+    eq(norm(calls[1].info.buffer).includes('5pmyesterday'), false, calls[1].info.buffer);
+    ok(calls[1].info.buffer.includes('这报价已经包含'), calls[1].info.buffer);
+    ok(calls[1].info.buffer.includes('tax'), calls[1].info.buffer);
+    const lines = sources(emits);
+    eq(lines.length, 2, JSON.stringify(lines));
+    eq(lines[0], 'Mr. Smith right 5 PM yesterday.');
+    eq(lines[1], '这报价已经包含 tax and');
+    ok(!lines[0].includes('这报价'));
+    const joined = norm(lines.join(''));
+    eq(joined.indexOf('5pmyesterday'), joined.lastIndexOf('5pmyesterday'));
+  });
+  test('同一批里的后一条 final 在送模型前去掉重叠，新词仍在', async () => {
+    const { r, clk, calls, emits } = makeRouter(echo);
+    r.feed('en-US', 'Mr. Smith right 5 PM yesterday.');
+    r.feed('en-US', '5 PM yesterday 这报价已经包含 tax and');
+    await clk.advance(1600); await settleTick();
+    eq(calls.length, 1, JSON.stringify(calls.map((c) => c.info.buffer)));
+    const buf = norm(calls[0].info.buffer);
+    const at = buf.indexOf('5pmyesterday');
+    ok(at >= 0, calls[0].info.buffer);
+    eq(buf.indexOf('5pmyesterday', at + 1), -1, calls[0].info.buffer);
+    ok(buf.includes('这报价已经包含'));
+    ok(norm(sources(emits).join('')).includes('这报价已经包含'));
+  });
+  test('下一句只剩已提交的尾时不再出重叠行', async () => {
+    const { r, clk, calls, emits } = makeRouter(echo);
+    r.feed('en-US', 'Mr. Smith right 5 PM yesterday.');
+    await clk.advance(1600); await settleTick();
+    r.feed('en-US', '5 P.M. yesterday.');
+    await clk.advance(1600); await settleTick();
+    eq(calls.length, 1);
+    eq(sources(emits).length, 1);
+    eq(sources(emits)[0], 'Mr. Smith right 5 PM yesterday.');
+  });
+  test('不是已提交后缀的句首整句保留', async () => {
+    const { r, clk, calls, emits } = makeRouter(echo);
+    r.feed('en-US', 'Mr. Smith right 5 PM yesterday.');
+    await clk.advance(1600); await settleTick();
+    r.feed('en-US', 'Dr. Jones came at 9 a.m. today and stayed late.');
+    await clk.advance(1600); await settleTick();
+    eq(calls[1].info.buffer, 'Dr. Jones came at 9 a.m. today and stayed late.');
+    eq(sources(emits)[1], 'Dr. Jones came at 9 a.m. today and stayed late.');
+  });
+  test('关掉这段剥除后，重叠句首会再次被送出', async () => {
+    const { r, clk, calls } = makeRouter(Object.assign({ deps: { noCommittedDedup: true } }, echo));
+    r.feed('en-US', 'Mr. Smith right 5 PM yesterday.');
+    await clk.advance(1600); await settleTick();
+    r.feed('en-US', '5 PM yesterday 这报价已经包含 tax and');
+    await clk.advance(1600); await settleTick();
+    ok(norm(calls[1].info.buffer).startsWith('5pmyesterday'), calls[1].info.buffer);
   });
 });
 
