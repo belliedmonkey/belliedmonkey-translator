@@ -298,8 +298,14 @@ describe('BEL-20 源码与效果门对表', () => {
     const iDecide = intake.indexOf('C.intakeDecide');
     const iClear = intake.indexOf('delete partialBy[base]');
     const iPush = intake.indexOf('gate.push');
-    const iFeed = intake.indexOf('seg.feed');
+    const iFeed = intake.indexOf('feedRecognized(');
     ok(iDecide >= 0 && iDecide < iClear && iClear < iPush && iPush < iFeed);
+    const rawAt = model.indexOf('function rawFeedRecognized');
+    const feedAt = model.indexOf('function feedRecognized');
+    ok(rawAt >= 0 && feedAt > rawAt);
+    const raw = model.slice(rawAt, feedAt);
+    ok(raw.indexOf('C.asrOptsFromFinal') >= 0 && raw.indexOf('seg.feed') > raw.indexOf('C.asrOptsFromFinal'));
+    ok(raw.indexOf('cutter.add') > raw.indexOf('seg.feed'));
     ok(!/rejectDeviceFinal/.test(intake));
     ok(/const shortForce = !d\.noShortForce && frag && segShortPiece\(txt\) && !partialSpeaking\(lc, st\.lastFeedAt\)/.test(core));
     ok(/kind === 'partial'[\s\S]{0,700}acceptDeviceFinal\(ev, routeDeps\)\) onPartial/.test(model));
