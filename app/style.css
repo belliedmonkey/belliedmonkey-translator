@@ -81,6 +81,10 @@ html, body {
   height: 100%;
 }
 
+/* Cold-start line in index.html. Visible until the shell reveals a real screen.
+   Inherits color from body so dark mode does not keep the inline first-paint ink. */
+#app-boot-prep { margin: 0; padding: 28px 24px; font-size: 1.05rem; }
+
 body {
   background: var(--bg);
   color: var(--fg);
