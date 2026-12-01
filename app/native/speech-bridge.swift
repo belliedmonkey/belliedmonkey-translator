@@ -10,7 +10,7 @@
 //             vad-probe {models} · vad-assets {models} · vad-reset {models, req}
 //   原生 → JS：stt-state {state: ready|unsupported|failed|ended, reason?, assets?}
 //             assets-progress {kind: stt|tts|lid|vad, locale, fraction, state: downloading|installed|failed|missing|unsupported}
-//             stt-partial {locale, text, conf} · stt-final {locale, text, conf, alts, t0, t1}
+//             stt-partial {locale, text, conf} · stt-final {locale, text, conf, alts?, t0?, t1?, range_quality?}
 //             tts-state {state: ready|assets|failed, langs, reason?} · tts-start {id} · tts-end {id} · tts-failed {id, reason}
 //             lid-state {state: ready|assets|failed} · vad-state {state: ready|assets|failed, reason?}
 //             vad-reset-done {req}
@@ -880,18 +880,23 @@ final class MTDeviceTranscriber {
             payload["alts"] = r.alternatives.dropFirst().prefix(3).map { String($0.characters) }
             payload["t0"] = Int(r.range.start.seconds * 1000)
             payload["t1"] = Int(r.range.end.seconds * 1000)
+            payload["range_quality"] = "exact"
         }
         emit?(payload)
     }
 
     /// 落回 `DictationTranscriber` 的会话走这一条（2026-10-04）。
     /// 与 `deliver` 的差别是**它没有 audioTimeRange / 置信度**（那两样是 SpeechTranscriber 的属性），
-    /// 所以字幕时间戳与备选译法在这条路上为空 —— 语言能力优先，代价如实记在 learning-design 里。
+    /// 所以这条 final 标 `range_quality=unavailable`，不编造 t0/t1。语言能力优先。
     private func deliverDictation(_ locale: String, _ r: DictationTranscriber.Result) {
-        emit?(["type": r.isFinal ? "stt-final" : "stt-partial",
-               "locale": locale,
-               "text": String(r.text.characters),
-               "conf": -1])
+        var payload: [String: Any] = [
+            "type": r.isFinal ? "stt-final" : "stt-partial",
+            "locale": locale,
+            "text": String(r.text.characters),
+            "conf": -1,
+        ]
+        if r.isFinal { payload["range_quality"] = "unavailable" }
+        emit?(payload)
     }
 
     /// 由 MTAudioBridge 的 tap 线程调用：转格式、喂 analyzer、顺手做静音检测。
