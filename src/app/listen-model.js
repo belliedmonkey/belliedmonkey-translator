@@ -158,6 +158,12 @@ const listenModel = (() => {
   let finalGate = null;   // 当前 socket 的「低置信句头闸」（收口时要放行扣住的那一小片）
   let xferGate = null;    // R14 ②：中文路 → 英文路的候补转交计时器（每场一个，随 socket 生命周期）
   let xtalkGate = null;   // BEL-337：对话 / PTT 同一段音频两路 final 只留一句（字幕模式保持 null）
+  // Finals already handed to the live crosstalk arbiter in this socket. A later
+  // intake pass for the same span must not feed it a second time.
+  let liveOffered = new Set();
+  function liveKey(locale, text, t0, t1) {
+    return [locale || '', String(text || '').trim(), Number(t0), Number(t1)].join('\0');
+  }
   // 诊断计数（只有原因/计数；内容字段只在本机，见 diag-log 的 scrub）。
   // ★ 桶必须**先建**：gateDiag 走 'gate'，第七轮漏了这个桶 ⇒ segDiag['gate'] 为 undefined，
   //   diagBump 抛 TypeError 被句头闸的 try/catch 吞掉 —— 所有 gate:hold/release/drop 一条都没记上。
@@ -1979,7 +1985,14 @@ const listenModel = (() => {
   }
   function feedRecognized(locale, text, opts) {
     if (!text) return;
-    if (xtalkGate && mode === 'conv') { xtalkGate.offer(Object.assign({ locale, text }, opts || {})); return; }
+    if (xtalkGate && mode === 'conv') {
+      const o = opts || {};
+      const k = liveKey(locale, text, o.t0, o.t1);
+      if (liveOffered.has(k)) return;
+      liveOffered.add(k);
+      xtalkGate.offer(Object.assign({ locale, text }, o));
+      return;
+    }
     rawFeedRecognized(locale, text, opts);
   }
   function releaseGateText(locale, text, meta) {
@@ -2199,6 +2212,7 @@ const listenModel = (() => {
     return all;
   }
   function openDevice(myGen) {
+    liveOffered = new Set();
     if (xferGate) { try { xferGate.cancel(); } catch (_) {} xferGate = null; }   // R14：重连时清掉旧场的候补计时器
     if (xtalkGate) { try { xtalkGate.cancel(); } catch (_) {} xtalkGate = null; }
     const locales = sessionLocales();
@@ -2228,6 +2242,7 @@ const listenModel = (() => {
       onDiag: (kind, text, why) => gateDiag(kind, text, why),
     }));
     finalGate = gate;
+    const liveSpans = [];
     // BEL-337：只在对话 / PTT 上比较两路 final 的音频区间。字幕「只开视频语言」不经过这道闸。
     xtalkGate = (mode === 'conv') ? C.makeDualFinalArbiter({
       now: () => Date.now(), setTimeout, clearTimeout,
@@ -2237,7 +2252,11 @@ const listenModel = (() => {
         rawFeedRecognized(item.locale, item.text, item);
       },
       onDrop: (item) => {
-        if (myGen !== gen || !item || !seg || !seg.dropWaitText) return;
+        if (myGen !== gen || !item) return;
+        for (const s of liveSpans) {
+          if (s.locale === item.locale && s.text === String(item.text || '').trim() && s.t0 === Number(item.t0) && s.t1 === Number(item.t1)) s.dropped = true;
+        }
+        if (!seg || !seg.dropWaitText) return;
         let pulled = false;
         try { pulled = !!seg.dropWaitText(item.locale, item.text); } catch (_) { pulled = false; }
         if (!pulled) gateDiag('xtalk:late', item.text, 'sent');
@@ -2268,6 +2287,47 @@ const listenModel = (() => {
       },
     });
     xferGate = xfer;
+    // Both recognizers' positive-length finals, including ones attribution would
+    // reject. Same-stretch and abutting decisions read this list before the
+    // transfer prefilter (en-letter-pre) can drop a span, and before a rejected
+    // final is thrown away without ever becoming a ledger row.
+    function spanOf(ev) {
+      if (!(xtalkGate && mode === 'conv') || !ev) return null;
+      const t0 = Number(ev.t0), t1 = Number(ev.t1);
+      const text = String(ev.text || '').trim();
+      if (!text || !Number.isFinite(t0) || !Number.isFinite(t1) || !(t1 > t0)) return null;
+      return {
+        locale: ev.locale, base: C.baseCode(ev.locale), text, t0, t1, conf: ev.conf, ev,
+        offered: false, dropped: false, xferHold: 0, abutNoted: false, mustKeep: false,
+      };
+    }
+    function offerLive(s) {
+      if (!s || s.dropped || !xtalkGate) return;
+      if (s.xferHold) { clearTimeout(s.xferHold); s.xferHold = 0; }
+      const k = liveKey(s.locale, s.text, s.t0, s.t1);
+      if (liveOffered.has(k)) { s.offered = true; return; }
+      liveOffered.add(k);
+      s.offered = true;
+      xtalkGate.offer({
+        locale: s.locale, text: s.text, t0: s.t0, t1: s.t1, conf: s.conf,
+        range_quality: s.ev && s.ev.range_quality,
+        rescued: !!(s.ev && s.ev.rescued),
+        waited: !!(s.ev && s.ev.waited),
+      });
+    }
+    function noteAbut(s) {
+      if (!s || s.abutNoted) return;
+      s.abutNoted = true;
+      gateDiag('xtalk:keep', s.text, 'abut');
+    }
+    function rememberSpan(s) {
+      liveSpans.push(s);
+      if (liveSpans.length > 16) liveSpans.shift();
+    }
+    function clearPartial(b) {
+      delete partialBy[b];
+      refreshPartial();
+    }
     // ── 识别定稿的**唯一入口**（方案 §四）：所有闸按顺序过一遍，然后才分给「模型断句」或「旧路」。
     //   顺序：① 正在朗读这门语言 → ② 换边宽限 / LID 归属 → ③ 回声文本相似度 → ④ 清识别中 → ⑤ 低置信句头闸 → 分流。
     //   回声只按文本相似度判（不按置信度），所以不会因为朗读丢掉用户自己插的话。
@@ -2293,6 +2353,29 @@ const listenModel = (() => {
         diagBump('final', 'from-partial', { text: p.text });
       } else if (pNow && base === 'en') {
         lead = C.rescueLead(ev.text, pNow.text);
+      }
+      // Live ledger: compare this span with the other recognizer before attribution
+      // or the transfer prefilter can swallow it. A zero-length interval is not a
+      // span (spanOf requires t1 > t0). Abutting (t1 == t0) is not sameStretch.
+      const span = spanOf(ev);
+      if (span) {
+        const rivals = liveSpans.filter((o) => o.base && o.base !== span.base && !o.dropped
+          && C.sameStretch(span.t0, span.t1, o.t0, o.t1));
+        rememberSpan(span);
+        if (rivals.length) {
+          if (xferGate) { try { xferGate.cancel(); } catch (_) {} }
+          for (const o of rivals) offerLive(o);
+          offerLive(span);
+          clearPartial(base);
+          return;
+        }
+        const abutters = liveSpans.filter((o) => o !== span && o.base && o.base !== span.base && !o.dropped
+          && (o.t1 === span.t0 || span.t1 === o.t0));
+        if (abutters.length) {
+          span.mustKeep = true;
+          for (const o of abutters) { offerLive(o); noteAbut(o); }
+          noteAbut(span);
+        }
       }
       // R14 ②：归属语言（英文）这一路给了带字母的结果 ⇒ 记时刻；中文路的候补就此作废。
       const lidB = C.baseCode(lidPair());
@@ -2324,7 +2407,16 @@ const listenModel = (() => {
       if (!dec.admit) {
         diagBump('intake', dec.reason);
         if (dec.reason === 'echo') { delete partialBy[base]; refreshPartial(); }
+        // Abutting partner must still be written. Echo stays dropped.
+        if (span && span.mustKeep && dec.reason !== 'echo') {
+          if (xferGate) { try { xferGate.cancel(); } catch (_) {} }
+          offerLive(span);
+          clearPartial(base);
+          return;
+        }
         // R14 ②：中文路被归属闸拒掉的纯拉丁短结果 ⇒ 先当候补，等一次空闲 / 等停止收音再裁决。
+        // The span is already in liveSpans, so a later same-stretch partner can still
+        // score it. en-letter-pre only drops the transfer, not that later comparison.
         if (dec.xfer && xferGate) {
           xferGate.offer({
             text: C.xferClean(ev.text), locale: localeForBase(lidB),
