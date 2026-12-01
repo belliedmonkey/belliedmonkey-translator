@@ -20,6 +20,19 @@ HEAD `e5a17a1c046a4df370c95ba2731b20e2e14eaeea`
 这次改的是清点与本目录的说法。产品运行时、解析器和界面没有因这次清点而改。
 样本仍是 0，冻结集仍空。这不是质量通过，也不是 BEL-251 完成。
 
+同日再后，[#760](https://github.com/belliedmonkey/belliedmonkey-translator/pull/760)
+（`a600aa5f`）把 `comparedTo` 留在 `372a4c7b`，正文仍把官方 Ofsted DOCX 的
+walk abort 写成未恢复。随后 [#759](https://github.com/belliedmonkey/belliedmonkey-translator/pull/759)
+（`41df7079f80f8c2f51c4f117a52901055a51649b`）合入，walk 已能走完正文表。
+[#758](https://github.com/belliedmonkey/belliedmonkey-translator/pull/758)
+（`dbd4b0ce67722111fb8d8bb792759df911c78b25`）随后合入听译仲裁，不改文档解析。
+再一次清点把 `comparedTo` 改到这一提交，并记下 DocCore 重读（解析字节与 `41df7079` 相同）：正文 14 表 / 65 行 /
+254 个格子元素（245 个非空），rowspan 合计 258（4 个空的 vMerge 延续格是已覆盖的槽，
+254+4=258）；footer4 单独是 1 表 / 3 行 / 5 格。官方文件不入库。pdf.js 仍不给出真实
+colspan/rowspan（另有一笔改动在途，尚未合入）。无标记画线 PDF 仍没有几何回退。
+这次仍只改清点与本目录的说法。产品解析器没有因这次清点而改。样本仍是 0，冻结集仍空。
+这不是质量通过，也不是 BEL-251、BEL-250、BEL-248、BEL-249 或 BEL-317 完成。
+
 ## 命令在评测目录，不是产品入口
 
 `node eval/baselines/...` 现在指向本树的评测文件。它们不是产品执行入口，
