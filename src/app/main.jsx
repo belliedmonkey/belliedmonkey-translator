@@ -89,6 +89,16 @@ window.AppDriving = drivingModel;
 // `AppQuick.boot();` 之间只许空白。所以画布挂载放在分叉**之后**（boot() 先把状态
 // 备好 —— 语种选项、quick-ready —— 随后 flushSync 挂 QuickView，第一帧就是完整
 // 面板；原生对 quick-ready 的任何回包都排在 JS 当前任务之后，赶不到挂载前面）。
+// BEL-266：#quick 面板不跑 bootShell，ensureDefaults / correctKeyOwners 自然也不在
+// 它的路径上。只开菜单栏面板、从不开主窗的机器同样需要那次 owner 纠正 —— 与
+// bootShell 共用同一个入口（ownerFix257 只跑一次，两边重复调用是 no-op）。
+// 不 await：面板的翻译由用户随后触发，纠正写盘后 RequestShape 的 onChanged 缓存
+// 自己会刷新；把 boot 卡在一次存储读上反而会拖慢 quick-ready。
+try {
+  if (typeof AppQuick !== 'undefined' && AppQuick.isQuickMode()) {
+    settingsModel.correctKeyOwners().catch(() => {});
+  }
+} catch (_) {}
 if (typeof AppQuick !== 'undefined' && AppQuick.isQuickMode()) {
   AppQuick.boot();
 } else {
