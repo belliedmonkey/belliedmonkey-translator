@@ -10,9 +10,9 @@
 
 ## 仍站得住的源码限制
 
-对照 `dbd4b0ce67722111fb8d8bb792759df911c78b25`。[#760](https://github.com/belliedmonkey/belliedmonkey-translator/pull/760)（`a600aa5f`）把清点对照改到 `372a4c7bfd4aa2f673da6ca2c6b644cc09a0c801`，当时 [#759](https://github.com/belliedmonkey/belliedmonkey-translator/pull/759) 还没合入。#759（`41df7079`）随后合入，官方 Ofsted DOCX 的 walk abort 已不在当前 main 上。[#758](https://github.com/belliedmonkey/belliedmonkey-translator/pull/758)（`dbd4b0ce`）再合入听译仲裁，不改文档解析。这次清点不重测听译。早先对照 `a6e1de92ad53b90ecc46ece697ea4c35f7d218b4` 时，文档表还写着「双栏 / 表格不做特判」，[#755](https://github.com/belliedmonkey/belliedmonkey-translator/pull/755) 尚未合入。那句摘录已经不在 `extension/learn/doc-core.js`。
+对照 `0ed23d5b05dee40afcb8394835abcc29665131b8`。[#761](https://github.com/belliedmonkey/belliedmonkey-translator/pull/761) 把清点落到这一提交。walk 重读仍是下面这一笔，这次不重测听译。[#760](https://github.com/belliedmonkey/belliedmonkey-translator/pull/760)（`a600aa5f`）把清点对照改到 `372a4c7bfd4aa2f673da6ca2c6b644cc09a0c801`，当时 [#759](https://github.com/belliedmonkey/belliedmonkey-translator/pull/759) 还没合入。#759（`41df7079`）随后合入，官方 Ofsted DOCX 的 walk abort 已不在当前 main 上。[#758](https://github.com/belliedmonkey/belliedmonkey-translator/pull/758)（`dbd4b0ce`）再合入听译仲裁，不改文档解析。早先对照 `a6e1de92ad53b90ecc46ece697ea4c35f7d218b4` 时，文档表还写着「双栏 / 表格不做特判」，[#755](https://github.com/belliedmonkey/belliedmonkey-translator/pull/755) 尚未合入。那句摘录已经不在 `extension/learn/doc-core.js`。
 
-- 文档表格：[#755](https://github.com/belliedmonkey/belliedmonkey-translator/pull/755) 已合入（`34daa672`）。`docx` 的 `w:tbl` 保持为表；带标记的 PDF 走结构树。这不是质量通过。pdf.js 仍不给出真实 colspan/rowspan（另有一笔改动在途，尚未合入）。无标记画线 PDF 仍没有几何回退，结构树失败或没有格子时回落文本项。[#759](https://github.com/belliedmonkey/belliedmonkey-translator/pull/759)（`41df7079`）已修好官方 Ofsted DOCX 的 walk abort。本清点用 DocCore 重读了官方文件（sha256 `60b1171cd91b2481dc230b34bb889867a65dff37a98f99343956b456dc946881`，625592 字节，不入库）：正文 14 表 / 65 行 / 254 个格子元素，245 个非空；rowspan 合计 258，因为 4 个空的 vMerge 延续格是已覆盖的槽（254+4=258）。footer4 单独是 1 表 / 3 行 / 5 格，不混进正文。这恢复的是源表格网格，不是翻译，也不是新分数。
+- 文档表格：[#755](https://github.com/belliedmonkey/belliedmonkey-translator/pull/755) 已合入（`34daa672`）。`docx` 的 `w:tbl` 保持为表；带标记的 PDF 走结构树。这不是质量通过。pdf.js 只在结构节点带有属主为 Table 的 ColSpan/RowSpan（整数大于 1，且不超过 256）时给出 `colSpan` / `rowSpan`，阅读器照抄；没有这些属性的格子仍是 1。无标记画线 PDF 仍没有几何回退，结构树失败或没有格子时回落文本项。[#759](https://github.com/belliedmonkey/belliedmonkey-translator/pull/759)（`41df7079`）已修好官方 Ofsted DOCX 的 walk abort。本清点用 DocCore 重读了官方文件（sha256 `60b1171cd91b2481dc230b34bb889867a65dff37a98f99343956b456dc946881`，625592 字节，不入库）：正文 14 表 / 65 行 / 254 个格子元素，245 个非空；rowspan 合计 258，因为 4 个空的 vMerge 延续格是已覆盖的槽（254+4=258）。footer4 单独是 1 表 / 3 行 / 5 格，不混进正文。这恢复的是源表格网格，不是翻译，也不是新分数。
 - 双栏：无结构树的页仍按 y 再按 x。没有专门的双栏处理。
 - 播客叠层：`extension/content/content-main.js` 的 `isTextOnlyPodcast` 仍排除 Apple Podcasts 与小宇宙。这两处不走播客字幕叠层。
 - YouTube：预制字幕仍是叠层路径；没有逐词退路。端到端未按本协议重测。
@@ -29,7 +29,7 @@ FLEURS 公开 16 句在 [`eval/baselines/asr/fleurs-public-v1.json`](../../eval/
 ## 已合入，仍不得写成质量通过
 
 - [PR #754](https://github.com/belliedmonkey/belliedmonkey-translator/pull/754) 已合入 `a1876d3f`。契约文本在 main。效果门不标绿。没有新的冻结集跑次。
-- [PR #755](https://github.com/belliedmonkey/belliedmonkey-translator/pull/755) 已合入 `34daa672`。docx 与带标记 PDF 的表保持为网格。pdf.js 仍没有真实 colspan/rowspan（另有一笔改动在途，尚未合入）。无标记画线 PDF 仍没有几何回退。
+- [PR #755](https://github.com/belliedmonkey/belliedmonkey-translator/pull/755) 已合入 `34daa672`。docx 与带标记 PDF 的表保持为网格。pdf.js 只在结构节点带有属主为 Table 的 ColSpan/RowSpan（整数大于 1，且不超过 256）时给出 `colSpan` / `rowSpan`，阅读器照抄；没有这些属性的格子仍是 1。无标记画线 PDF 仍没有几何回退。
 - [PR #757](https://github.com/belliedmonkey/belliedmonkey-translator/pull/757) 已合入 `372a4c7b`。它把离线评测入口放进 main。`measurement` 仍是 `none`，样本仍是 0，冻结集仍空。这不是 BEL-251 完成。
 - [PR #760](https://github.com/belliedmonkey/belliedmonkey-translator/pull/760) 已合入 `a600aa5f`。它把清点对照改到 `372a4c7b`。那一版仍把官方 Ofsted DOCX 的 walk abort 写成未恢复，因为 #759 当时还没合入。
 - [PR #759](https://github.com/belliedmonkey/belliedmonkey-translator/pull/759) 已合入 `41df7079`。它修好了官方 Ofsted DOCX 的 walk。本清点重读：正文 14 表 / 65 行 / 254 个格子元素（245 个非空），rowspan 合计 258（4 个空的 vMerge 延续格是已覆盖的槽）。footer4 仍是单独的 1 表 / 3 行 / 5 格。这恢复的是源表格网格，不是质量通过，也不是 BEL-317 完成。
