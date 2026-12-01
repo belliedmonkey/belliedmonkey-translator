@@ -2,5 +2,5 @@
   "schema": "belliedmonkey.baseline-samples.v1",
   "version": "samples-0",
   "records": [],
-  "blocked": "No authorized, redacted real failure sample is in this repository. This batch did not read production content, credentials, or paid-model outputs. An empty catalog is the record, not a completed sample set."
+  "blocked": "Owner authorization t178s1328 (2026-12-01, Asia/Shanghai) confirmed this catalog is empty and allowed one frozen set, bel251-set-20261201-s0, to be cut at count 0. No authorized, redacted real failure sample is in this repository. records stays empty. Licensed or public materials are not real-user records and were not added. This batch did not read production content, credentials, or paid-model outputs. An empty catalog is the record, not a completed sample set."
 }

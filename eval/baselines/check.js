@@ -121,6 +121,86 @@ function checkInventory(inv) {
   return errors;
 }
 
+const FROZEN_SET_ID = 'bel251-set-20261201-s0';
+const FROZEN_PIN = 'f9f804ecdcd82618b0e5c43854651233195dba6c';
+const STRUCTURE_TIP = 'a14ec5d550c92ab55183f8db25da18f0abdf6a51';
+const PDF_SHA = '73a7e9c0f9df3de7426e6694ced841a6217128782a096bc794d6f95e07a61022';
+const DOCX_SHA = '60b1171cd91b2481dc230b34bb889867a65dff37a98f99343956b456dc946881';
+const OUT_OF_GOLD = [
+  'listenTranslate',
+  'ocr',
+  'untaggedRuledPdfGeometry',
+  'currentTipTranslation',
+  'currentTipUi',
+  'currentTipLatency',
+  'currentTipCost',
+];
+
+function sameInts(got, expected) {
+  return Array.isArray(got) && got.length === expected.length && got.every((n, i) => n === expected[i]);
+}
+
+function checkFrozenSet(frozen) {
+  const errors = [];
+  if (!frozen || frozen.schema !== 'belliedmonkey.baseline-frozen-sets.v1') errors.push('frozen schema');
+  if (!Array.isArray(frozen.sets) || frozen.sets.length !== 1) {
+    errors.push('frozen sets must be the one authorized empty cut');
+    return errors;
+  }
+  const set = frozen.sets[0];
+  if (!set || set.id !== FROZEN_SET_ID || set.setVersion !== FROZEN_SET_ID) errors.push('frozen set id');
+  if (set.kind !== 'authorized-empty-catalog') errors.push('frozen set kind');
+  if (set.productPin !== FROZEN_PIN) errors.push('frozen set pin');
+  if (!set.pinDrift || set.pinDrift.requestedTip !== STRUCTURE_TIP || set.pinDrift.pinnedTip !== FROZEN_PIN) {
+    errors.push('frozen set pin drift');
+  }
+  if (set.packageVersionIsReleaseClaim !== false) errors.push('package version must not be a release claim');
+  if (set.realUserFailureSampleCount !== 0 || set.confirmedEmptyCatalog !== true) errors.push('real-user count');
+  if (set.zeroFilledByLicensedOrPublicMaterials !== false) errors.push('licensed material must not fill the zero');
+  const catalog = set.catalog || {};
+  if (catalog.version !== 'samples-0' || catalog.records !== 0 || catalog.status !== 'confirmed-empty') {
+    errors.push('frozen catalog');
+  }
+  const auth = set.authorization || {};
+  if (auth.widget !== 't178s1328' || auth.allowsCutAtZero !== true || auth.confirmsNoRealSamples !== true) {
+    errors.push('frozen authorization');
+  }
+  if (set.officialRun !== false || set.qualityPass !== false) errors.push('frozen set is not a run or a quality pass');
+  if (set.semanticHumanReview !== 0 || set.goldTranslations !== 0) errors.push('no gold');
+  if (set.measurement !== 'none' || set.compositeScore !== null) errors.push('frozen set must not carry a score');
+  if (!Array.isArray(set.thresholds) || set.thresholds.length !== 0) errors.push('frozen set thresholds must stay empty');
+  const anchors = set.structureAnchors || {};
+  if (anchors.independentlyVerifiedOn !== STRUCTURE_TIP || anchors.remeasuredOnThisPin !== false) {
+    errors.push('structure anchors were not remeasured on this pin');
+  }
+  if (anchors.officialFilesInTree !== false) errors.push('official source files must stay out of the tree');
+  const pdf = anchors.pdf || {};
+  const docx = anchors.docx || {};
+  if (pdf.sha256 !== PDF_SHA || pdf.bytes !== 454719 || pdf.taggedTables !== 14) errors.push('pdf structure anchor');
+  if (!sameInts(pdf.page19HeaderColspan, [1, 2, 2, 2]) || !sameInts(pdf.page19HeaderColumns, [0, 1, 3, 5])) {
+    errors.push('pdf page 19 header');
+  }
+  if (!sameInts(pdf.pages18HeaderColspan, [1, 2, 2]) || !sameInts(pdf.pages20HeaderColspan, [1, 2, 2]) || !sameInts(pdf.pages21HeaderColspan, [1, 2, 2])) {
+    errors.push('pdf short headers');
+  }
+  const footer = docx.footer4 || {};
+  if (docx.sha256 !== DOCX_SHA || docx.bytes !== 625592 || docx.bodyTables !== 14 || docx.bodyRows !== 65 || docx.bodyCellElements !== 254 || docx.coveredEmptySlots !== 4 || docx.rowspanSum !== 258) {
+    errors.push('docx structure anchor');
+  }
+  if (footer.tables !== 1 || footer.rows !== 3 || footer.cells !== 5) errors.push('docx footer anchor');
+  const out = set.outOfGold || {};
+  for (const key of OUT_OF_GOLD) {
+    if (out[key] !== 'not-passed') errors.push('out of gold ' + key);
+  }
+  if (!frozen.blocked || /cannot be cut until samples-0 is replaced/.test(frozen.blocked)) {
+    errors.push('blocked still forbids the authorized cut');
+  }
+  if (!/new version id/.test(frozen.blocked) || !frozen.blocked.includes(FROZEN_SET_ID)) {
+    errors.push('blocked must name this set and keep the new-version rule');
+  }
+  return errors;
+}
+
 function checkCatalogs() {
   const errors = [];
   const samples = readJson('eval/baselines/samples.json');
@@ -128,10 +208,10 @@ function checkCatalogs() {
   const tool = readJson('eval/baselines/fixtures/tool-only-sample.json');
   const chain = checkCatalog();
   if (samples.schema !== 'belliedmonkey.baseline-samples.v1') errors.push('samples schema');
+  if (samples.version !== 'samples-0') errors.push('samples version must stay samples-0');
   if (!Array.isArray(samples.records) || samples.records.length !== 0) errors.push('samples catalog must stay empty');
-  if (!samples.blocked) errors.push('samples blocked reason');
-  if (frozen.schema !== 'belliedmonkey.baseline-frozen-sets.v1') errors.push('frozen schema');
-  if (!Array.isArray(frozen.sets) || frozen.sets.length !== 0) errors.push('frozen sets must stay empty');
+  if (!samples.blocked || !samples.blocked.includes('t178s1328')) errors.push('samples blocked reason');
+  errors.push(...checkFrozenSet(frozen));
   const gate = sampleEligible(tool);
   if (gate.ok || gate.reason !== 'tool-only') errors.push('tool-only fixture must be rejected');
   const unlabeled = sampleEligible({
@@ -238,7 +318,7 @@ function main() {
   const inv = loadInventory();
   console.log('baseline protocol check ok');
   console.log('forms ' + inv.forms.length + ' · stages ' + inv.stages.length + ' · cells ' + inv.cells.length);
-  console.log('measurement ' + inv.measurement + ' · samples 0 · frozen sets 0 · thresholds 0');
+  console.log('measurement ' + inv.measurement + ' · samples 0 · frozen sets 1 (' + FROZEN_SET_ID + ', not a quality pass) · thresholds 0');
 }
 
 if (require.main === module) main();
