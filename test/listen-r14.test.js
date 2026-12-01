@@ -359,7 +359,7 @@ async function replay(key, opt) {
     const texts = gate.push({ locale: ev.locale, text, conf: ev.conf, rescued, t0: ev.t0, t1: ev.t1 });
     if (texts.length && lead) {
       diags.push({ kind: 'rescue:lead', text: lead });
-      seg.feed(ev.locale, lead, { rescued: true, t0: ev.t0, t1: ev.t0 });
+      seg.feed(ev.locale, lead, C.asrOptsFromFinal(ev, { rescued: true }));
     }
     for (const tt of texts) seg.feed(ev.locale, tt, { rescued, t0: ev.t0, t1: ev.t1 });
   };
@@ -593,7 +593,7 @@ async function runR14Fuzz(seed) {
       return;
     }
     const texts = gate.push({ locale: ev.locale, text, conf: ev.conf, rescued, t0: ev.t0, t1: ev.t1 });
-    if (texts.length && lead) seg.feed(ev.locale, lead, { rescued: true, t0: ev.t0, t1: ev.t0 });
+    if (texts.length && lead) seg.feed(ev.locale, lead, C.asrOptsFromFinal(ev, { rescued: true }));
     for (const tt of texts) seg.feed(ev.locale, tt, { rescued, t0: ev.t0, t1: ev.t1 });
   };
   let t = 1000;

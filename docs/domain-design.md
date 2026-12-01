@@ -618,6 +618,15 @@ Added 2026-10-28（BEL-103，产品已认 ARCH-SHORT）。这条管线只做一�
 6. **遥测单独一条** `offline_video_asr_task`（`docs/telemetry-design.md`）。只带 `result` / `code`。不写听译漏斗，也不拿来和本机听写比。
 7. **学习层不挂。** 不写 `LearnStore`，不把 hyp 送进 Collector。capture 仍只读翻译 Renderer 已经显示过的东西。
 
+### 2.9 听译 cascade 分句 — 交付段回溯 ASR 区间 (核心约束 — do not break)
+
+Added 2026-12-01（BEL-20）。可对表文本是 [`docs/cascade-segment-contract.md`](docs/cascade-segment-contract.md)。它对的是 2026-11-28 r1（SHA256 `94518834e78d0707c4e63b2e91e5b5e8eb7632dd2eae4e2d04f59e516e6aaa0e`）：架构 ACCEPT，产品 SPOTCHECK-R1=PASS，2026-12-01 t133u 授权开工。本段只钉边界。触发、阈值和区间算法以那份契约为准，不在这里再写一遍。
+
+1. **网页、YouTube、播客管线不读这条契约。** 删掉听译分句，那些路径的输出不变。
+2. **一条会话只选一次路。** 模型断句，或旧路的标点 / 空闲缓冲。字幕模式留在旧路，不在本契约的交付范围内。
+3. **交付段回溯识别音频。** 整数毫秒区间加 `range_quality`，或者显式 `range_unavailable`。不把墙钟当成音频钟。学习草稿 `draftFor` 不抄这个区间；capture 仍是汇，不是源。
+4. **效果门本拍不标绿。** 重复、丢句首、切坏、降级率、时延要先在开工基线 `9a9cad9bf3375fdb0a7456a11d92609f100cd4b0` 上有读数。BEL-91 的研究数字不是现网门，也不接进产品。
+
 ## 3. Generality — DomSegmenter uses only standard HTML semantics
 
 `DomSegmenter` relies on: block/inline classification (by computed `display` —

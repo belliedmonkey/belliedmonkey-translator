@@ -1669,7 +1669,7 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       '"zhAsrE1Arm"', '"lane"', '"senseVoiceModels"', '"zh"',
       // 第 4 轮：请求 id（stt-probe / stt-assets 与它们的终态一一对应，防跨轮串话）。协议字段名，非文案。
       '"req"',
-      '"text"', '"conf"', '"alts"', '"t0"', '"t1"', '"langs"', '"id"', '"lang"', '"rate"', '"models"', '"dir"', '"model"',
+      '"text"', '"conf"', '"alts"', '"t0"', '"t1"', '"range_quality"', '"exact"', '"unavailable"', '"langs"', '"id"', '"lang"', '"rate"', '"models"', '"dir"', '"model"',
       '"tokens"', '"dataDir"', '"files"', '"path"', '"url"', '"sha256"', '"size"',
       // 引擎类型（2026-10-03，高质量语音）：清单里的 `type` 值与 Kokoro 多出来的字段名 ——
       // 都是**协议值**（清单字段），不是文案。
