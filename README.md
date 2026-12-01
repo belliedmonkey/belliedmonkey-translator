@@ -26,7 +26,7 @@
   &nbsp;
   <a href="https://chromewebstore.google.com/detail/ilnmffeejeohomjelipejdldhkjeoinf"><img alt="Add to Chrome" src="https://img.shields.io/badge/Chrome-Add%20extension-4285F4?logo=googlechrome&logoColor=white"></a>
   &nbsp;
-  <a href="https://addons.mozilla.org/firefox/addon/belliedmonkey-translator/"><img alt="Add to Firefox" src="https://img.shields.io/badge/Firefox-Add%20extension-FF7139?logo=firefoxbrowser&logoColor=white"></a>
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/%E5%A4%A7%E8%82%9A%E7%8C%B4%E7%BF%BB%E8%AF%91/"><img alt="Add to Firefox" src="https://img.shields.io/badge/Firefox-Add%20extension-FF7139?logo=firefoxbrowser&logoColor=white"></a>
 </p>
 <p align="center">
   <a href="https://belliedmonkey.cc/#install"><b>Install guide →</b></a>
@@ -65,7 +65,7 @@ Install from a store — building from source is for contributors, not for using
 |---|---|
 | **iPhone · iPad · Mac** (app + Safari extension) | [**App Store**](https://apps.apple.com/app/belliedmonkey-translator/id6787190032) — one app record covers all three; iOS 16.4 / macOS 13.3 or later |
 | **Chrome · Edge** (desktop) | [**Chrome Web Store**](https://chromewebstore.google.com/detail/ilnmffeejeohomjelipejdldhkjeoinf) — or skip the store-review lag and grab the [**latest ZIP**](https://github.com/belliedmonkey/belliedmonkey-translator/releases/latest/download/belliedmonkey-translator-chrome.zip); steps below |
-| **Firefox** (desktop · Android) | [**Firefox Add-ons**](https://addons.mozilla.org/firefox/addon/belliedmonkey-translator/) |
+| **Firefox** (desktop · Android) | [**Firefox Add-ons**](https://addons.mozilla.org/en-US/firefox/addon/%E5%A4%A7%E8%82%9A%E7%8C%B4%E7%BF%BB%E8%AF%91/) |
 | **Mainland China** | A separate edition, [**大肚猴翻译**](https://apps.apple.com/cn/app/id6789718038), with mainland engines only — site at [belliedmonkey.com](https://belliedmonkey.com/) |
 | **iPhone Chrome / Firefox** | Not possible — iOS forbids browser extensions outside Safari. This is a platform rule, not a gap in this project |
 

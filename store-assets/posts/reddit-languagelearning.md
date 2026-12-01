@@ -50,5 +50,5 @@ language pairs read badly? I'm the only developer, and the fixes usually ship wi
 
 App Store: https://apps.apple.com/app/belliedmonkey-translator/id6787190032
 Chrome: https://chromewebstore.google.com/detail/ilnmffeejeohomjelipejdldhkjeoinf
-Firefox: https://addons.mozilla.org/firefox/addon/belliedmonkey-translator/
+Firefox: https://addons.mozilla.org/en-US/firefox/addon/%E5%A4%A7%E8%82%9A%E7%8C%B4%E7%BF%BB%E8%AF%91/
 Source: https://github.com/belliedmonkey/belliedmonkey-translator
