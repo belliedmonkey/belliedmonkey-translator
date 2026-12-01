@@ -145,6 +145,42 @@ describe('DocCore.blocksFromDocumentXml — 格子不拍扁', () => {
     eq(many.length, D.CAPS.PAGE_MAX_UNITS);
     ok(/p199$/.test(many[many.length - 1].text));
   });
+
+  test('文本框里的自闭合 w:p 不截断后面的表', () => {
+    const drawing = `<w:p w:rsidR="0034746F" w:rsidRDefault="00D20D24"><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>`
+      + `<w:r><mc:AlternateContent><mc:Choice><w:drawing><w:txbxContent>`
+      + `<w:p w:rsidR="00F1133F" w:rsidRDefault="00F1133F"/>`
+      + `<w:p w:rsidR="00F1133F" />`
+      + `<w:p><w:r><w:t>Inside the text box</w:t></w:r></w:p>`
+      + `</w:txbxContent></w:drawing></mc:Choice>`
+      + `<mc:Fallback><w:pict><w:txbxContent><w:p w:rsidR="00F1133F"/></w:txbxContent></w:pict></mc:Fallback>`
+      + `</mc:AlternateContent></w:r></w:p>`;
+    const xml = `<w:document><w:body>`
+      + `<w:p><w:r><w:t>Before the drawing</w:t></w:r></w:p>`
+      + drawing
+      + table([['No of YP', '%'], ['23', '47'], ['', '2']])
+      + `<w:p w:rsidR="002E55A9"/>`
+      + `<w:p><w:r><w:t>After the table</w:t></w:r></w:p>`
+      + `</w:body></w:document>`;
+    const b = blocksOf(xml);
+    const tables = b.filter((x) => x.kind === 'table');
+    eq(tables.length, 1);
+    eq(tables[0].rows.length, 3);
+    eq(tables[0].rows[0].cells.length, 2);
+    eq(tables[0].rows[1].cells[0].text, '23');
+    eq(tables[0].rows[1].cells[1].text, '47');
+    eq(tables[0].rows[2].cells.map((c) => c.text).join('|'), '|2');
+    ok(b.some((x) => x.text === 'Before the drawing'));
+    ok(b.some((x) => x.text === 'Inside the text box'));
+    ok(b.some((x) => x.text === 'After the table'));
+    const nodes = D.viewNodes(tables, D.unitsFor(1, tables));
+    eq(nodes[0].type, 'table');
+    eq(nodes[0].rows.length, 3);
+    eq(nodes[0].rows[2].cells.length, 2);
+    eq(D.gridCounts(b).tables, 1);
+    eq(D.gridCounts(b).rows, 3);
+    eq(D.gridCounts(b).cells, 6);
+  });
 });
 
 describe('DocCore.blocksFromStruct — 同一行拼接，不同行加空格', () => {

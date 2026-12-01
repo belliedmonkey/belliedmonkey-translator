@@ -140,10 +140,23 @@ var DocCore = (() => {
     }
     return -1;
   }
+  // 自闭合标签（<w:p …/>，斜线前可以有空白）没有配对的结束标签。
+  // 只看起点不够：文本框画在段落里面，内层空段也是自闭合的。把它当成开标签
+  // 会让深度一直留到文件末尾，spanOf 返回 null，整份 document.xml 在这里停住。
+  function tagGt(xml, start) { return xml.indexOf('>', start); }
+  function selfCloses(xml, start, gt) {
+    let i = gt - 1;
+    while (i > start) {
+      const c = xml.charCodeAt(i);
+      if (c === 32 || c === 9 || c === 10 || c === 13) { i--; continue; }
+      return c === 47;
+    }
+    return false;
+  }
   function spanOf(xml, start, name) {
-    const gt = xml.indexOf('>', start);
+    const gt = tagGt(xml, start);
     if (gt < 0) return null;
-    if (xml.charCodeAt(gt - 1) === 47) return [start, gt + 1];
+    if (selfCloses(xml, start, gt)) return [start, gt + 1];
     const close = '</' + name + '>';
     let depth = 1;
     let i = gt + 1;
@@ -152,9 +165,10 @@ var DocCore = (() => {
       const nextClose = xml.indexOf(close, i);
       if (nextClose < 0) return null;
       if (nextOpen >= 0 && nextOpen < nextClose) {
-        depth++;
-        const gt2 = xml.indexOf('>', nextOpen);
-        i = (gt2 < 0 ? nextOpen : gt2) + 1;
+        const gt2 = tagGt(xml, nextOpen);
+        if (gt2 < 0) return null;
+        if (!selfCloses(xml, nextOpen, gt2)) depth++;
+        i = gt2 + 1;
       } else {
         depth--;
         i = nextClose + close.length;
