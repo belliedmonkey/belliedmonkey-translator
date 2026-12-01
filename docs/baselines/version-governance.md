@@ -8,7 +8,7 @@
 |---|---|---|
 | 源码版本 | `package.json` 的 version，清点里的 `sourceVersion` 必须相同 | 版本号变了就改 `sourceVersion`。没重测就继续写待测 |
 | 清点读数 | `readOn` 2026-12-01，`comparedTo` 为当时的 `origin/main` | 再读源码就新写 `readOn` 和 `comparedTo`。不沿用旧 SHA |
-| 真实失败冻结集 | `frozen-sets.json` 空，`samples-0` | 有授权记录之后才能有 `setVersion`。改条目必须新版本，旧版本文件留下 |
+| 真实失败冻结集 | `frozen-sets.json` 只有 `bel251-set-20261201-s0`；`samples-0` 记录数仍是 0 | 2026-12-01 t178s1328 确认没有真实样本，允许按 0 切这一版。它不是官方跑次，也不是质量通过。改条目或再切一集必须新 `setVersion`，旧 id 留下。空数组是这一版之前的历史钉。2026-12-01 的清点正文没有因这次切集重写 |
 | 公开对照 | `fleurs-public-asr-v1`，`kind: public-comparison` | 改入选句、顺序、参考文本或校验和，新 id（例如 v2）。不就地改 v1 |
 | 一次运行 | 单独目录，钉 git、版本、flavor、平台、provider、模型、提示词、路由、集版本 | 不覆盖上一次目录 |
 

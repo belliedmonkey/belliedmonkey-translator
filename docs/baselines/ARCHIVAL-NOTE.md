@@ -18,7 +18,7 @@ HEAD `e5a17a1c046a4df370c95ba2731b20e2e14eaeea`
 把评测入口落到 `372a4c7bfd4aa2f673da6ca2c6b644cc09a0c801`。清点的 `comparedTo`
 随后改到这一提交。`a6e1de92` 仍是那次重放的历史基线，不再是当前源码对照。
 这次改的是清点与本目录的说法。产品运行时、解析器和界面没有因这次清点而改。
-样本仍是 0，冻结集仍空。这不是质量通过，也不是 BEL-251 完成。
+样本仍是 0，当时冻结集仍空。这不是质量通过，也不是 BEL-251 完成。
 
 同日再后，[#760](https://github.com/belliedmonkey/belliedmonkey-translator/pull/760)
 （`a600aa5f`）把 `comparedTo` 留在 `372a4c7b`，正文仍把官方 Ofsted DOCX 的
@@ -30,7 +30,7 @@ walk abort 写成未恢复。随后 [#759](https://github.com/belliedmonkey/bell
 254 个格子元素（245 个非空），rowspan 合计 258（4 个空的 vMerge 延续格是已覆盖的槽，
 254+4=258）；footer4 单独是 1 表 / 3 行 / 5 格。官方文件不入库。pdf.js 仍不给出真实
 colspan/rowspan（另有一笔改动在途，尚未合入）。无标记画线 PDF 仍没有几何回退。
-这次仍只改清点与本目录的说法。产品解析器没有因这次清点而改。样本仍是 0，冻结集仍空。
+这次仍只改清点与本目录的说法。产品解析器没有因这次清点而改。样本仍是 0，当时冻结集仍空。
 这不是质量通过，也不是 BEL-251、BEL-250、BEL-248、BEL-249 或 BEL-317 完成。
 
 [#761](https://github.com/belliedmonkey/belliedmonkey-translator/pull/761) 以
@@ -46,8 +46,14 @@ ColSpan/RowSpan 时，短行可以按非空白墨迹对齐：4 格表头对 7 �
 也不是文件里的 /ColSpan。不推 rowspan。无标记画线 PDF 仍没有几何回退。本地官方咨询
 PDF（sha256 `73a7e9c0f9df3de7426e6694ced841a6217128782a096bc794d6f95e07a61022`，
 454719 字节，不入库）第 19 页表头从四个 1 变成 1、2、2、2，第 18、20、21 页从三个 1
-变成 1、2、2。73 与 90% 仍是分开的格子。样本仍是 0，冻结集仍空。这不是质量通过，
+变成 1、2、2。73 与 90% 仍是分开的格子。样本仍是 0。这不是质量通过，
 也不是 BEL-251、BEL-250、BEL-248、BEL-249 或 BEL-317 完成。
+
+上述各段是切集之前的清点记录，当时 `frozen-sets.json` 的 `sets` 仍是空数组。
+2026-12-01 t178s1328 确认没有真实用户失败样本，允许按 0 切
+`bel251-set-20261201-s0`。`samples` 记录仍是 0。这一版钉在当时的
+`origin/main`，不是官方跑次，不是质量通过，也不是 BEL-251、BEL-249、BEL-248、
+BEL-254 或 BEL-317 完成。清点的 `measurement` 仍是 `none`。
 
 ## 命令在评测目录，不是产品入口
 

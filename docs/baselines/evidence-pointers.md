@@ -18,19 +18,19 @@
 - YouTube：预制字幕仍是叠层路径；没有逐词退路。端到端未按本协议重测。
 - cascade 分句：[#754](https://github.com/belliedmonkey/belliedmonkey-translator/pull/754) 已合入（`a1876d3f`），对表文本在 `docs/cascade-segment-contract.md`。效果门不标绿。字幕留在旧路。网页、播客和文档不读这条契约。
 
-科学家 2026-12-01 的刷新把网页单页、文档表格、播客和 YouTube 称作既有负结果。研究树不在这台机器上，那些负结果的原始跑次没有抄进本仓库。上面几条是当前 main 上仍能指到的源码事实。官方 Ofsted DOCX 的 walk abort 不再是残余：#759 已在 main，本清点按上面的 254 与 258 重读了源表格网格。这不是质量通过。样本仍是 0，冻结集仍空。不是 BEL-251、BEL-250、BEL-248、BEL-249 或 BEL-317 完成。
+科学家 2026-12-01 的刷新把网页单页、文档表格、播客和 YouTube 称作既有负结果。研究树不在这台机器上，那些负结果的原始跑次没有抄进本仓库。上面几条是当前 main 上仍能指到的源码事实。官方 Ofsted DOCX 的 walk abort 不再是残余：#759 已在 main，本清点按上面的 254 与 258 重读了源表格网格。这不是质量通过。样本记录仍是 0。`bel251-set-20261201-s0` 是授权的空目录切集，不是 BEL-251、BEL-250、BEL-248、BEL-249 或 BEL-317 完成。
 
 ## 公开对照与真实失败
 
 FLEURS 公开 16 句在 [`eval/baselines/asr/fleurs-public-v1.json`](../../eval/baselines/asr/fleurs-public-v1.json)，`kind` 为 `public-comparison`。音频在 gitignore 的缓存里。它不是真实用户失败集。
 
-真实失败样本仍是 0（BEL-249 未完成）。`eval/baselines/samples.json` 的 `records` 为空。
+真实失败样本仍是 0（BEL-249 未完成）。`eval/baselines/samples.json` 的 `records` 为空。`frozen-sets.json` 的 `bel251-set-20261201-s0` 记录的就是这个 0，不是质量通过。
 
 ## 已合入，仍不得写成质量通过
 
 - [PR #754](https://github.com/belliedmonkey/belliedmonkey-translator/pull/754) 已合入 `a1876d3f`。契约文本在 main。效果门不标绿。没有新的冻结集跑次。
 - [PR #755](https://github.com/belliedmonkey/belliedmonkey-translator/pull/755) 已合入 `34daa672`。docx 与带标记 PDF 的表保持为网格。pdf.js 只在结构节点带有属主为 Table 的 ColSpan/RowSpan（整数大于 1，且不超过 256）时给出 `colSpan` / `rowSpan`，阅读器照抄，且不改写这份真实跨度。整张表都没有这些属性时，短行可以按非空白墨迹对齐；对不齐保持 1。推出来的数不写回结构节点。不推 rowspan。无标记画线 PDF 仍没有几何回退。
-- [PR #757](https://github.com/belliedmonkey/belliedmonkey-translator/pull/757) 已合入 `372a4c7b`。它把离线评测入口放进 main。`measurement` 仍是 `none`，样本仍是 0，冻结集仍空。这不是 BEL-251 完成。
+- [PR #757](https://github.com/belliedmonkey/belliedmonkey-translator/pull/757) 已合入 `372a4c7b`。它把离线评测入口放进 main。`measurement` 仍是 `none`，样本仍是 0，当时冻结集仍空。这不是 BEL-251 完成。
 - [PR #760](https://github.com/belliedmonkey/belliedmonkey-translator/pull/760) 已合入 `a600aa5f`。它把清点对照改到 `372a4c7b`。那一版仍把官方 Ofsted DOCX 的 walk abort 写成未恢复，因为 #759 当时还没合入。
 - [PR #759](https://github.com/belliedmonkey/belliedmonkey-translator/pull/759) 已合入 `41df7079`。它修好了官方 Ofsted DOCX 的 walk。本清点重读：正文 14 表 / 65 行 / 254 个格子元素（245 个非空），rowspan 合计 258（4 个空的 vMerge 延续格是已覆盖的槽）。footer4 仍是单独的 1 表 / 3 行 / 5 格。这恢复的是源表格网格，不是质量通过，也不是 BEL-317 完成。
 

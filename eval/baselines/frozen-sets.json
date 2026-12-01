@@ -1,5 +1,87 @@
 {
   "schema": "belliedmonkey.baseline-frozen-sets.v1",
-  "sets": [],
-  "blocked": "A frozen set cannot be cut until samples-0 is replaced by an authorized catalog. Changing a future set requires a new version id. This file is the empty pin, not a measured split."
+  "sets": [
+    {
+      "id": "bel251-set-20261201-s0",
+      "setVersion": "bel251-set-20261201-s0",
+      "kind": "authorized-empty-catalog",
+      "productPin": "f9f804ecdcd82618b0e5c43854651233195dba6c",
+      "packageVersion": "1.23.5",
+      "packageVersionIsReleaseClaim": false,
+      "pinDrift": {
+        "requestedTip": "a14ec5d550c92ab55183f8db25da18f0abdf6a51",
+        "pinnedTip": "f9f804ecdcd82618b0e5c43854651233195dba6c",
+        "note": "origin/main moved after a14ec5d550c92ab55183f8db25da18f0abdf6a51 (PR #764). The only later commit is f9f804ecdcd82618b0e5c43854651233195dba6c, BEL-317 PDF real merge-cell probe and synthetic tests (scripts/doc-structure-merge-cells.mjs and test/doc-structure.test.js). That commit says reader files stay as landed in #763 and #764. This set pins the then-current main SHA and does not keep the stale tip."
+      },
+      "realUserFailureSampleCount": 0,
+      "confirmedEmptyCatalog": true,
+      "zeroFilledByLicensedOrPublicMaterials": false,
+      "catalog": {
+        "version": "samples-0",
+        "records": 0,
+        "status": "confirmed-empty",
+        "note": "The owner confirmed there is no authorized real-user failure sample. This zero is that empty catalog. Licensed and public materials do not fill it, and none were added to samples.json."
+      },
+      "authorization": {
+        "widget": "t178s1328",
+        "date": "2026-12-01",
+        "timezone": "Asia/Shanghai",
+        "statement": "确认没有真实样本，允许按 0 切冻结集",
+        "confirmsNoRealSamples": true,
+        "allowsCutAtZero": true
+      },
+      "officialRun": false,
+      "qualityPass": false,
+      "semanticHumanReview": 0,
+      "goldTranslations": 0,
+      "measurement": "none",
+      "compositeScore": null,
+      "thresholds": [],
+      "historicalEmptyPin": {
+        "sets": [],
+        "note": "The empty sets array before this commit is the historical pin. This commit adds the first set. It does not rewrite that emptiness into a measured split."
+      },
+      "structureAnchors": {
+        "role": "structure-only",
+        "independentlyVerifiedOn": "a14ec5d550c92ab55183f8db25da18f0abdf6a51",
+        "remeasuredOnThisPin": false,
+        "officialFilesInTree": false,
+        "note": "Anchors below were independently verified on a14ec5d550c92ab55183f8db25da18f0abdf6a51. This cut did not re-run them on f9f804ecdcd82618b0e5c43854651233195dba6c. Official PDF and DOCX are referenced by sha256 and are not committed. These are structure anchors only: not gold translations, not a quality pass, and not an official run.",
+        "pdf": {
+          "sha256": "73a7e9c0f9df3de7426e6694ced841a6217128782a096bc794d6f95e07a61022",
+          "bytes": 454719,
+          "taggedTables": 14,
+          "page19HeaderColspan": [1, 2, 2, 2],
+          "page19HeaderColumns": [0, 1, 3, 5],
+          "pages18HeaderColspan": [1, 2, 2],
+          "pages20HeaderColspan": [1, 2, 2],
+          "pages21HeaderColspan": [1, 2, 2]
+        },
+        "docx": {
+          "sha256": "60b1171cd91b2481dc230b34bb889867a65dff37a98f99343956b456dc946881",
+          "bytes": 625592,
+          "bodyTables": 14,
+          "bodyRows": 65,
+          "bodyCellElements": 254,
+          "coveredEmptySlots": 4,
+          "rowspanSum": 258,
+          "footer4": {
+            "tables": 1,
+            "rows": 3,
+            "cells": 5
+          }
+        }
+      },
+      "outOfGold": {
+        "listenTranslate": "not-passed",
+        "ocr": "not-passed",
+        "untaggedRuledPdfGeometry": "not-passed",
+        "currentTipTranslation": "not-passed",
+        "currentTipUi": "not-passed",
+        "currentTipLatency": "not-passed",
+        "currentTipCost": "not-passed"
+      }
+    }
+  ],
+  "blocked": "t178s1328 (2026-12-01, Asia/Shanghai) confirmed there is no authorized real-user failure sample and allowed this one cut at count 0. That cut is bel251-set-20261201-s0. It is not an official run and not a quality pass. The previous empty sets array is the historical pin; this file now holds that one set. Changing a future set requires a new version id. samples-0 stays an empty catalog; licensed or public material does not fill the zero."
 }
