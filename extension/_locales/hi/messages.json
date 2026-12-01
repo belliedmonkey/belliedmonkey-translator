@@ -2645,6 +2645,15 @@
   "doc_page_stat": {
     "message": "यह पेज: {units} अनुच्छेद · लगभग {chars} अक्षर"
   },
+  "doc_page_stat_grid": {
+    "message": "यह पेज: {units} इकाइयाँ · {tables} तालिकाएँ · लगभग {chars} अक्षर"
+  },
+  "doc_region_header": {
+    "message": "शीर्षलेख"
+  },
+  "doc_region_footer": {
+    "message": "पादलेख"
+  },
   "doc_go_settings": {
     "message": "सेटिंग →"
   },

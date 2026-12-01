@@ -6,14 +6,18 @@
 //
 //   sniffKind          文件是什么（魔数优先，后缀其次）
 //   docId              内容地址（大小 + 头尾采样），同一文件在两端得到同一个 id
-//   paragraphsFromTextItems   pdf.js 文本项 → 行 → 段
-//   paginate           docx / 文本的段落 → 页（maxChars / maxParas，尊重分页提示）
-//   unitsFor           一页的段落 → 引擎单元（超长段按句切；每页上限）
+//   paragraphsFromTextItems   pdf.js 文本项 → 行 → 段（无表格标记时的回落）
+//   blocksFromStruct   带标记的 PDF 结构树 → 块（标题 / 段落 / 表）
+//   blocksFromDocumentXml  docx 的 word/document.xml → 块（w:tbl 保持为表）
+//   paginate / paginateBlocks
+//   unitsFor           一页的块 → 引擎单元。表以单元格为原子，超页时不把格子拼起来
+//   viewNodes          块 + 单元 → 阅读器节点（表仍是表）
 //   sourceFor / draftFor / shouldWrite   进语料的形状与七条门（§9.7）
 'use strict';
 
 var DocCore = (() => {
   // 用户裁定（2026-09-11）：每页最多 10 句、每份最多 100 句进语料。不做设置键。
+    const IR = 1;
   const CAPS = {
     PER_PAGE: 10, PER_DOC: 100,
     PAGE_MAX_CHARS: 1800, PAGE_MAX_PARAS: 60,   // docx / 文本分页
@@ -70,7 +74,8 @@ var DocCore = (() => {
   // ─── pdf.js 文本项 → 段落 ───────────────────────────────────────────
   // items: [{ str, transform: [a,b,c,d,x,y], width, height, hasEOL }]（getTextContent().items）。
   // 行 = y 相近（|dy| < 0.5 行高）的项按 x 排序拼起来；段 = 行距明显大于行高（> 1.45×）或
-  // 空行处断开。页码行（纯数字、短）丢掉。双栏 / 表格不做特判 —— 那是 v2 的 fixture。
+  // 空行处断开。页码行（纯数字、短）丢掉。带标记的表格走 blocksFromStruct；这里只接
+  // 没有可用结构树的页。
   function paragraphsFromTextItems(items) {
     const list = (items || []).filter((it) => it && typeof it.str === 'string' && it.str.trim() && Array.isArray(it.transform));
     if (!list.length) return [];
@@ -110,6 +115,339 @@ var DocCore = (() => {
     return paras.map((p) => ({ text: p.text }));
   }
 
+  // ─── 结构 IR（BEL-317）──────────────────────────────────────────────
+  // 块：{ kind: 'heading'|'paragraph'|'table', id, text?, heading?, region?, rows? }。
+  // 表的格子是一等对象。这里不引入 Docling / Marker 权重，也不引入 PyMuPDF。
+  function unescapeXml(s) {
+    return String(s || '').replace(/&(lt|gt|amp|quot|apos|#x[0-9a-fA-F]+|#\d+);/g, (m, k) => {
+      if (k === 'lt') return '<'; if (k === 'gt') return '>'; if (k === 'amp') return '&'; if (k === 'quot') return '"'; if (k === 'apos') return "'";
+      return String.fromCodePoint(k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10));
+    });
+  }
+  function tagAt(xml, i, name) {
+    if (xml.charCodeAt(i) !== 60) return false;
+    if (xml.slice(i + 1, i + 1 + name.length) !== name) return false;
+    const c = xml.charCodeAt(i + 1 + name.length);
+    return c === 62 || c === 47 || c === 32 || c === 9 || c === 10 || c === 13;
+  }
+  function findTag(xml, name, from) {
+    let i = from || 0;
+    while (i < xml.length) {
+      const j = xml.indexOf('<' + name, i);
+      if (j < 0) return -1;
+      if (tagAt(xml, j, name)) return j;
+      i = j + 2;
+    }
+    return -1;
+  }
+  function spanOf(xml, start, name) {
+    const gt = xml.indexOf('>', start);
+    if (gt < 0) return null;
+    if (xml.charCodeAt(gt - 1) === 47) return [start, gt + 1];
+    const close = '</' + name + '>';
+    let depth = 1;
+    let i = gt + 1;
+    while (i < xml.length && depth) {
+      const nextOpen = findTag(xml, name, i);
+      const nextClose = xml.indexOf(close, i);
+      if (nextClose < 0) return null;
+      if (nextOpen >= 0 && nextOpen < nextClose) {
+        depth++;
+        const gt2 = xml.indexOf('>', nextOpen);
+        i = (gt2 < 0 ? nextOpen : gt2) + 1;
+      } else {
+        depth--;
+        i = nextClose + close.length;
+        if (!depth) return [start, i];
+      }
+    }
+    return null;
+  }
+  function stripTag(xml, name) {
+    let out = '';
+    let i = 0;
+    while (i < xml.length) {
+      const j = findTag(xml, name, i);
+      if (j < 0) { out += xml.slice(i); break; }
+      out += xml.slice(i, j);
+      const sp = spanOf(xml, j, name);
+      if (!sp) { out += xml.slice(j); break; }
+      i = sp[1];
+    }
+    return out;
+  }
+  function textFromXml(xml) {
+    let text = '';
+    const tok = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:tab\s*\/>|<w:br(?:\s[^>]*)?\/>|<w:cr\s*\/>/g;
+    let t;
+    while ((t = tok.exec(xml))) {
+      const s = t[0];
+      if (s.startsWith('<w:tab')) text += ' ';
+      else if (s.startsWith('<w:br') || s.startsWith('<w:cr')) text += '\n';
+      else if (t[1] != null) text += unescapeXml(t[1]);
+    }
+    return text.replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
+  }
+  function textFromParagraphs(xml) {
+    const parts = [];
+    let i = 0;
+    while (i < xml.length) {
+      const p = findTag(xml, 'w:p', i);
+      if (p < 0) break;
+      const sp = spanOf(xml, p, 'w:p');
+      if (!sp) break;
+      const text = textFromXml(xml.slice(p, sp[1]));
+      if (text) parts.push(text);
+      i = sp[1];
+    }
+    return parts.join('\n').trim();
+  }
+  function paragraphBlock(xml) {
+    const style = /<w:pStyle\s+w:val="([^"]*)"/.exec(xml);
+    const outline = /<w:outlineLvl\s+w:val="(\d+)"/.exec(xml);
+    const heading = !!(style && /^(heading|title)/i.test(style[1])) || !!(outline && Number(outline[1]) <= 8);
+    const pageBreak = /<w:lastRenderedPageBreak\s*\/>/.test(xml) || /<w:br\b[^>]*w:type="page"/.test(xml);
+    return { text: textFromXml(xml), heading, level: heading ? (outline ? Number(outline[1]) + 1 : 1) : 0, pageBreak };
+  }
+  function vMergeOf(tcXml) {
+    const pr = /<w:tcPr\b[^>]*>[\s\S]*?<\/w:tcPr>/.exec(tcXml);
+    if (!pr) return null;
+    const vm = /<w:vMerge\b([^>]*)\/?>/.exec(pr[0]);
+    if (!vm) return null;
+    const val = /w:val="([^"]*)"/.exec(vm[1] || '');
+    if (val && val[1] === 'restart') return 'restart';
+    return 'continue';
+  }
+  function parseTable(xml) {
+    const rawRows = [];
+    let i = 0;
+    while (i < xml.length) {
+      const tr = findTag(xml, 'w:tr', i);
+      if (tr < 0) break;
+      const sp = spanOf(xml, tr, 'w:tr');
+      if (!sp) break;
+      rawRows.push(xml.slice(tr, sp[1]));
+      i = sp[1];
+    }
+    const grid = [];
+    rawRows.forEach((trXml, r) => {
+      const trPr = (/<w:trPr\b[^>]*>[\s\S]*?<\/w:trPr>/.exec(trXml) || [''])[0];
+      const headerM = /<w:tblHeader\b([^>]*)\/?>/.exec(trPr);
+      const header = !!headerM && !/w:val="(?:0|false|off)"/i.test(headerM[1] || '');
+      const beforeM = /<w:gridBefore\s+w:val="(\d+)"/.exec(trPr);
+      const gridBefore = beforeM ? (parseInt(beforeM[1], 10) || 0) : 0;
+      const tcs = [];
+      let j = 0;
+      while (j < trXml.length) {
+        const tc = findTag(trXml, 'w:tc', j);
+        if (tc < 0) break;
+        const sp = spanOf(trXml, tc, 'w:tc');
+        if (!sp) break;
+        tcs.push(trXml.slice(tc, sp[1]));
+        j = sp[1];
+      }
+      grid[r] = grid[r] || [];
+      let c = gridBefore;
+      for (const tcXml of tcs) {
+        while (grid[r][c]) c++;
+        const pr = (/<w:tcPr\b[^>]*>[\s\S]*?<\/w:tcPr>/.exec(tcXml) || [''])[0];
+        const spanM = /<w:gridSpan\s+w:val="(\d+)"/.exec(pr);
+        const colspan = spanM ? Math.max(1, parseInt(spanM[1], 10) || 1) : 1;
+        if (vMergeOf(tcXml) === 'continue') {
+          let origin = null;
+          for (let rr = r - 1; rr >= 0 && !origin; rr--) {
+            const slot = grid[rr] && grid[rr][c];
+            if (slot && slot !== 'covered') origin = slot;
+          }
+          if (origin) origin.rowspan += 1;
+          for (let k = 0; k < colspan; k++) grid[r][c + k] = 'covered';
+          c += colspan;
+          continue;
+        }
+        const nested = [];
+        let stripped = '';
+        let cursor = 0;
+        while (cursor < tcXml.length) {
+          const nt = findTag(tcXml, 'w:tbl', cursor);
+          if (nt < 0) { stripped += tcXml.slice(cursor); break; }
+          stripped += tcXml.slice(cursor, nt);
+          const nsp = spanOf(tcXml, nt, 'w:tbl');
+          if (!nsp) { stripped += tcXml.slice(nt); break; }
+          nested.push(parseTable(tcXml.slice(nt, nsp[1])));
+          cursor = nsp[1];
+        }
+        const cell = {
+          row: r, col: c, colspan, rowspan: 1, header,
+          text: textFromParagraphs(stripped),
+          nested: nested.length ? nested : undefined,
+        };
+        grid[r][c] = cell;
+        for (let k = 1; k < colspan; k++) grid[r][c + k] = 'covered';
+        c += colspan;
+      }
+    });
+    return { kind: 'table', region: 'body', rows: grid.map((row) => ({ cells: (row || []).filter((x) => x && x !== 'covered') })) };
+  }
+  function blocksFromDocumentXml(xml) {
+    let src = stripTag(stripTag(String(xml || ''), 'w:del'), 'mc:Fallback');
+    const blocks = [];
+    let pendingBreak = false;
+    let i = 0;
+    while (i < src.length) {
+      const p = findTag(src, 'w:p', i);
+      const t = findTag(src, 'w:tbl', i);
+      if (p < 0 && t < 0) break;
+      if (t >= 0 && (p < 0 || t < p)) {
+        const sp = spanOf(src, t, 'w:tbl');
+        if (!sp) break;
+        const table = parseTable(src.slice(t, sp[1]));
+        table.pageBreak = pendingBreak;
+        pendingBreak = false;
+        blocks.push(table);
+        i = sp[1];
+      } else {
+        const sp = spanOf(src, p, 'w:p');
+        if (!sp) break;
+        const para = paragraphBlock(src.slice(p, sp[1]));
+        i = sp[1];
+        if (!para.text && !para.pageBreak) continue;
+        if (!para.text) { pendingBreak = true; continue; }
+        blocks.push({
+          kind: para.heading ? 'heading' : 'paragraph',
+          text: para.text,
+          heading: para.heading,
+          level: para.level || undefined,
+          region: 'body',
+          pageBreak: para.pageBreak || pendingBreak,
+        });
+        pendingBreak = false;
+      }
+    }
+    return blocks;
+  }
+  function roleOf(n) {
+    const r = n && n.role;
+    let s = '';
+    if (typeof r === 'string') s = r;
+    else if (r && typeof r.name === 'string') s = r.name;
+    else if (r) s = String(r);
+    const slash = s.lastIndexOf('/');
+    if (slash >= 0) s = s.slice(slash + 1);
+    return s.toLowerCase();
+  }
+  function joinRuns(runs) {
+    let s = '';
+    let prev = null;
+    for (const r of runs || []) {
+      const str = r && r.str ? String(r.str) : '';
+      if (!str) continue;
+      if (!s) { s = str; prev = r; continue; }
+      const y0 = prev && typeof prev.y === 'number' ? prev.y : null;
+      const y1 = typeof r.y === 'number' ? r.y : null;
+      const same = y0 != null && y1 != null && Math.abs(y0 - y1) < 1.5;
+      if (same || /\s$/.test(s) || /^\s/.test(str)) s += str;
+      else if (DENSE.test(s.slice(-1)) && DENSE.test(str[0])) s += str;
+      else s += ' ' + str;
+      prev = r;
+    }
+    return s.replace(/[ \t]{2,}/g, ' ').trim();
+  }
+  function blocksFromStruct(tree, items, pageNo) {
+    const texts = new Map();
+    const stack = [];
+    for (const it of items || []) {
+      if (!it) continue;
+      if (it.type === 'beginMarkedContentProps' || it.type === 'beginMarkedContent') {
+        if (it.id) stack.push(it.id);
+        continue;
+      }
+      if (it.type === 'endMarkedContent') { stack.pop(); continue; }
+      if (typeof it.str !== 'string') continue;
+      const id = stack[stack.length - 1];
+      if (!id) continue;
+      let bucket = texts.get(id);
+      if (!bucket) { bucket = []; texts.set(id, bucket); }
+      const y = Array.isArray(it.transform) ? it.transform[5] : undefined;
+      bucket.push({ str: it.str, y: typeof y === 'number' ? y : undefined });
+    }
+    function piecesOf(n) {
+      if (!n) return [];
+      if (n.type === 'content') return texts.get(n.id) || [];
+      const out = [];
+      for (const c of n.children || []) out.push(...piecesOf(c));
+      return out;
+    }
+    function rowsOf(n, acc) {
+      const role = roleOf(n);
+      if (role === 'tr') { acc.push(n); return; }
+      for (const c of n.children || []) {
+        const r = roleOf(c);
+        if (r === 'tr' || r === 'thead' || r === 'tbody' || r === 'tfoot') rowsOf(c, acc);
+      }
+    }
+    function tableBlock(n) {
+      const trs = [];
+      rowsOf(n, trs);
+      const anyTh = trs.some((tr) => (tr.children || []).some((c) => roleOf(c) === 'th'));
+      const rows = trs.map((tr, ri) => {
+        const cells = (tr.children || []).filter((c) => roleOf(c) === 'td' || roleOf(c) === 'th');
+        return {
+          cells: cells.map((c, ci) => ({
+            row: ri, col: ci, colspan: 1, rowspan: 1,
+            header: roleOf(c) === 'th' || (!anyTh && ri === 0),
+            text: joinRuns(piecesOf(c)),
+          })),
+        };
+      });
+      return { kind: 'table', region: 'body', rows };
+    }
+    const blocks = [];
+    function walk(n) {
+      if (!n || n.type === 'content') return;
+      const role = roleOf(n);
+      if (role === 'artifact') return;
+      if (role === 'table') { blocks.push(tableBlock(n)); return; }
+      if (/^h[1-6]$/.test(role)) {
+        const text = joinRuns(piecesOf(n));
+        if (text) blocks.push({ kind: 'heading', text, heading: true, level: Number(role.slice(1)), region: 'body' });
+        return;
+      }
+      if (role === 'p' || role === 'li' || role === 'caption') {
+        const text = joinRuns(piecesOf(n));
+        if (text) blocks.push({ kind: 'paragraph', text, heading: false, region: 'body' });
+        return;
+      }
+      for (const c of n.children || []) walk(c);
+    }
+    walk(tree);
+    const p = pageNo || 1;
+    let ti = 0, bi = 0;
+    for (const b of blocks) {
+      if (b.kind === 'table') {
+        b.id = 'p' + p + 't' + (ti++);
+        for (const row of b.rows) for (const cell of row.cells) cell.id = b.id + 'r' + cell.row + 'c' + cell.col;
+      } else b.id = 'p' + p + 'b' + (bi++);
+    }
+    return blocks;
+  }
+  function hasGrid(blocks) {
+    return (blocks || []).some((b) => b && b.kind === 'table' && (b.rows || []).some((r) => (r.cells || []).some((c) => String(c.text || '').trim())));
+  }
+  function assignBlockIds(blocks, state) {
+    const st = state || { t: 0, b: 0 };
+    for (const block of blocks || []) {
+      if (!block) continue;
+      if (block.kind === 'table') {
+        if (!block.id) block.id = 't' + (st.t++);
+        for (const row of block.rows || []) for (const cell of row.cells || []) {
+          if (!cell.id) cell.id = block.id + 'r' + cell.row + 'c' + cell.col;
+          if (cell.nested) assignBlockIds(cell.nested, st);
+        }
+      } else if (!block.id) block.id = 'b' + (st.b++);
+    }
+    return blocks;
+  }
+
   // ─── docx / 文本的段落 → 页 ─────────────────────────────────────────
   function paginate(paras, opts) {
     const o = Object.assign({ maxChars: CAPS.PAGE_MAX_CHARS, maxParas: CAPS.PAGE_MAX_PARAS }, opts || {});
@@ -126,7 +464,7 @@ var DocCore = (() => {
     return pages;
   }
 
-  // ─── 一页的段落 → 引擎单元 ─────────────────────────────────────────
+  // ─── 一页的块 → 引擎单元 ───────────────────────────────────────────
   function splitLong(text, max) {
     const sents = (typeof LearnModel !== 'undefined' && LearnModel.splitSentences) ? LearnModel.splitSentences(text) : text.split(/(?<=[.!?。！？])\s*/);
     const out = []; let buf = '';
@@ -138,19 +476,164 @@ var DocCore = (() => {
     if (buf.trim()) out.push(buf.trim());
     return out.length ? out : [text];
   }
+  function blockKey(block, i) { return (block && block.id) || ('b' + i); }
+  function cellKey(block, i, cell) {
+    if (cell && cell.id) return cell.id;
+    return blockKey(block, i) + 'r' + (cell && cell.row || 0) + 'c' + (cell && cell.col || 0);
+  }
+  function textParts(text) {
+    const s = String(text || '').trim();
+    if (!s) return [];
+    return s.length > CAPS.UNIT_SPLIT_CHARS ? splitLong(s, CAPS.UNIT_SPLIT_CHARS) : [s];
+  }
+  function pushCell(units, page, block, i, cell) {
+    const parts = textParts(cell && cell.text);
+    parts.forEach((t, j) => units.push({
+      page, idx: i, sub: j, text: t, heading: !!(cell && cell.header),
+      kind: 'cell', blockId: blockKey(block, i), cellId: cellKey(block, i, cell),
+      atomic: true, region: (block && block.region) || 'body',
+    }));
+    for (const nested of (cell && cell.nested) || []) emitTable(units, page, nested, i);
+  }
+  function emitTable(units, page, block, i) {
+    for (const row of (block && block.rows) || []) for (const cell of row.cells || []) pushCell(units, page, block, i, cell);
+  }
   function unitsFor(page, paras) {
     const units = [];
     (paras || []).forEach((p, i) => {
-      const text = p && p.text ? String(p.text).trim() : '';
-      if (!text) return;
-      const parts = text.length > CAPS.UNIT_SPLIT_CHARS ? splitLong(text, CAPS.UNIT_SPLIT_CHARS) : [text];
-      parts.forEach((t, j) => units.push({ page, idx: i, sub: j, text: t, heading: !!p.heading }));
+      if (p && p.kind === 'table') { emitTable(units, page, p, i); return; }
+      const parts = textParts(p && p.text);
+      parts.forEach((t, j) => units.push({
+        page, idx: i, sub: j, text: t, heading: !!p.heading,
+        kind: (p && p.kind) || 'paragraph', blockId: blockKey(p, i),
+        atomic: false, region: (p && p.region) || 'body',
+      }));
     });
-    // 每页上限：超出的合并进最后一个单元（不丢内容，只是少发几次请求）
+    // 段落仍可合并到每页上限。格子是原子的：合并停在格子前，不把两格拼成一次请求。
     while (units.length > CAPS.PAGE_MAX_UNITS) {
-      const last = units.pop(); units[units.length - 1].text += '\n' + last.text;
+      let i = units.length - 1;
+      while (i > 0 && (units[i].atomic || units[i - 1].atomic)) i--;
+      if (i <= 0) break;
+      units[i - 1].text += '\n' + units[i].text;
+      units.splice(i, 1);
     }
     return units;
+  }
+  function rowLoad(row) {
+    let n = 0, chars = 0;
+    for (const cell of (row && row.cells) || []) {
+      n += textParts(cell && cell.text).length;
+      chars += String((cell && cell.text) || '').trim().length;
+      for (const nested of (cell && cell.nested) || []) {
+        for (const nrow of nested.rows || []) { const sub = rowLoad(nrow); n += sub.n; chars += sub.chars; }
+      }
+    }
+    return { n, chars };
+  }
+  function paginateBlocks(blocks, opts) {
+    const o = Object.assign({ maxChars: CAPS.PAGE_MAX_CHARS, maxParas: CAPS.PAGE_MAX_PARAS, maxUnits: CAPS.PAGE_MAX_UNITS }, opts || {});
+    const pages = [];
+    let cur = [], units = 0, chars = 0, paras = 0;
+    function flush() {
+      if (!cur.length) return;
+      pages.push(cur);
+      cur = []; units = 0; chars = 0; paras = 0;
+    }
+    function addPara(block) {
+      const text = block && block.text ? String(block.text).trim() : '';
+      if (!text) return;
+      const n = textParts(text).length;
+      if (block.pageBreak && cur.length) flush();
+      if (cur.length && (units + n > o.maxUnits || chars + text.length > o.maxChars || paras >= o.maxParas)) flush();
+      cur.push(Object.assign({}, block, { text }));
+      units += n; chars += text.length; paras += 1;
+    }
+    function addTable(block) {
+      if (block.pageBreak && cur.length) flush();
+      let rows = [], u = 0, c = 0;
+      const emit = () => {
+        if (!rows.length) return;
+        const prev = cur[cur.length - 1];
+        const same = prev && prev.kind === 'table' && prev.id && prev.id === block.id;
+        if (same && units + u <= o.maxUnits && chars + c <= o.maxChars && paras < o.maxParas) {
+          prev.rows = prev.rows.concat(rows);
+          units += u; chars += c;
+          rows = []; u = 0; c = 0;
+          return;
+        }
+        if (cur.length && (units + u > o.maxUnits || chars + c > o.maxChars || paras >= o.maxParas)) flush();
+        cur.push({ kind: 'table', id: block.id, region: block.region || 'body', rows: rows.slice(), pageBreak: false });
+        units += u; chars += c; paras += 1;
+        rows = []; u = 0; c = 0;
+      };
+      for (const row of block.rows || []) {
+        const load = rowLoad(row);
+        const alone = load.n > o.maxUnits || load.chars > o.maxChars;
+        if (rows.length && (alone || u + load.n > o.maxUnits || c + load.chars > o.maxChars)) emit();
+        rows.push(row); u += load.n; c += load.chars;
+        if (alone) emit();
+      }
+      emit();
+    }
+    for (const block of blocks || []) {
+      if (!block) continue;
+      if (block.kind === 'table') addTable(block);
+      else addPara(block);
+    }
+    if (cur.length) pages.push(cur);
+    return pages;
+  }
+  function viewNodes(blocks, units) {
+    const byBlock = new Map();
+    const byCell = new Map();
+    for (const u of units || []) {
+      if (!u) continue;
+      const key = u.cellId || u.blockId;
+      if (!key) continue;
+      const map = u.cellId ? byCell : byBlock;
+      let list = map.get(key);
+      if (!list) { list = []; map.set(key, list); }
+      list.push(u);
+    }
+    const nodes = [];
+    (blocks || []).forEach((block, i) => {
+      if (!block) return;
+      if (block.kind === 'table') {
+        nodes.push({
+          type: 'table', id: blockKey(block, i), region: block.region || 'body',
+          rows: (block.rows || []).map((row) => ({
+            cells: (row.cells || []).map((cell) => ({
+              id: cellKey(block, i, cell),
+              header: !!cell.header,
+              colspan: cell.colspan || 1,
+              rowspan: cell.rowspan || 1,
+              text: cell.text || '',
+              nested: (cell.nested && cell.nested.length) ? viewNodes(cell.nested, units).filter((n) => n.type === 'table') : [],
+              units: byCell.get(cellKey(block, i, cell)) || [],
+            })),
+          })),
+        });
+        return;
+      }
+      const list = byBlock.get(blockKey(block, i)) || [];
+      list.forEach((u) => nodes.push({ type: 'unit', region: block.region || u.region || 'body', heading: !!block.heading, unit: u }));
+    });
+    return nodes;
+  }
+  function gridCounts(blocks) {
+    let tables = 0, rows = 0, cells = 0;
+    function walk(list) {
+      for (const b of list || []) {
+        if (!b || b.kind !== 'table') continue;
+        tables++;
+        for (const row of b.rows || []) {
+          rows++;
+          for (const cell of row.cells || []) { cells++; if (cell.nested) walk(cell.nested); }
+        }
+      }
+    }
+    walk(blocks);
+    return { tables, rows, cells };
   }
   function pageStats(units) {
     return { units: (units || []).length, chars: (units || []).reduce((n, u) => n + (u.text ? u.text.length : 0), 0) };
@@ -192,7 +675,12 @@ var DocCore = (() => {
     return true;
   }
 
-  return { CAPS, sniffKind, docId, stripExt, paragraphsFromTextItems, paginate, unitsFor, pageStats, sourceFor, draftFor, shouldWrite, _fnv16: fnv16 };
+  return {
+    IR, CAPS, sniffKind, docId, stripExt, paragraphsFromTextItems, unescapeXml,
+    blocksFromDocumentXml, blocksFromStruct, hasGrid, assignBlockIds,
+    paginate, paginateBlocks, unitsFor, viewNodes, gridCounts, pageStats,
+    sourceFor, draftFor, shouldWrite, _fnv16: fnv16,
+  };
 })();
 
 if (typeof window !== 'undefined') window.DocCore = DocCore;
