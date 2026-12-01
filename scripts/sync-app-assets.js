@@ -20,8 +20,9 @@
 //   3. `Info.plist` — the microphone usage string the 说 exercise needs, and the iOS
 //      App's `UIBackgroundModes: audio` (播客模式 §9.5 background playback).
 //   4. `project.pbxproj` — the macOS audio-input sandbox entitlement.
-//   5. the macOS `Main.storyboard` — a window the user can actually resize, and a
-//      menu bar with an Edit menu, without which ⌘V does not paste.
+//   5. the macOS `Main.storyboard` — a window the user can actually resize, a
+//      menu bar with an Edit menu, without which ⌘V does not paste, and a
+//      loading sentence in front of a hidden web view so a nib draw is not white.
 //   6. `ViewController.swift` again — `app/native/audio-bridge.swift` pasted in as a
 //      marker-delimited block (§9.5's native half: audio session + media remote).
 //
@@ -34,6 +35,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
+const { ramps: PALETTE_RAMPS } = require(path.join(ROOT, 'build', 'palette.config.js'));
 // 每个工程灌**它自己 flavor** 的宿主 App 包。以前只有一个 `dist-app/`，两棵树都灌它，
 // 于是中国版 App 带的是国际版引擎注册表 —— 设置页列出 ChatGPT / Claude / Google，而它
 // 旁边的中国版扩展早就把这些滤掉了。同一个产品两套标准，1.6.4 就这么出货了。
@@ -500,6 +502,24 @@ function patchViewController(sharedDir) {
     notes.push('✗ open-url bridge: userContentController 锚点缺失');
   }
 
+  // Mac cold start. The storyboard window is already visible while WebKit is
+  // still on its default white; the document's loading line paints later.
+  // Install the curtain at the top of viewDidLoad, before that interval.
+  const CURTAIN_NEEDLE = 'MTBootCurtain.shared.install';
+  const CURTAIN_LINES = '#if os(macOS)\n'
+    + '        MTBootCurtain.shared.install(hostView: self.view, webView: self.webView)\n'
+    + '#endif';
+  if (src.includes(CURTAIN_NEEDLE)) {
+    notes.push('boot curtain already patched');
+  } else if (src.includes('super.viewDidLoad()')) {
+    src = src.replace(
+      'super.viewDidLoad()',
+      'super.viewDidLoad()\n' + CURTAIN_LINES);
+    notes.push(src.includes(CURTAIN_NEEDLE) ? 'boot curtain patched' : '✗ boot curtain: insert failed');
+  } else {
+    notes.push('✗ boot curtain: viewDidLoad anchor missing');
+  }
+
   fs.writeFileSync(f, src);
   return notes.join(' · ');
 }
@@ -555,6 +575,9 @@ const BLOCKS = [
   // 快速翻译的菜单栏常驻 + mtQuick 桥（learning-design §9.9）。整份 #if os(macOS)；attach 见 patchViewController 的
   // install 行；AppDelegate「关窗不退出」那一处与实时字幕共用一条补丁，见 DELEGATE_PATCHES。
   { name: 'mt-resident', src: 'resident.swift', label: 'resident' },
+  // Mac cold start: an opaque loading sentence in front of the web view, installed
+  // from viewDidLoad, so the window's first content is not the web view's white.
+  { name: 'mt-boot-curtain', src: 'boot-curtain.swift', label: 'boot curtain' },
   { name: 'mt-hotkey', src: 'hotkey.swift', label: 'hotkey' },
   { name: 'mt-quick-panel', src: 'quick-panel.swift', label: 'quick panel' },
   // 右键「服务」的提供方（M-4）。Info.plist 的 NSServices 条目与 ServicesMenu.strings 见上面的 PLIST_KEYS / SERVICES_L10N。
@@ -1468,6 +1491,70 @@ function patchMacWindowXml(src) {
   return { xml: out, note: `window patched (${notes.join(' · ')})` };
 }
 
+// The Mac storyboard window is on screen before WebKit composites Main.html.
+// Hide the web view in the nib and put the loading sentence in front of it, so
+// a draw of the nib is that sentence rather than the web view's default white.
+// viewDidLoad replaces this field with the localized curtain and unhides the
+// web view only once that curtain is in front. Resize runs first: the field
+// must use the resized content rect or it leaves a white margin.
+function listenPrepLoadingZh() {
+  const f = path.join(ROOT, 'extension', '_locales', 'zh_CN', 'messages.json');
+  const msg = JSON.parse(fs.readFileSync(f, 'utf8')).listen_prep_loading.message;
+  if (!msg || msg.includes('%')) throw new Error('listen_prep_loading is missing or has a percent');
+  return msg;
+}
+
+function xmlEscape(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+}
+
+function srgbAttrs(hex) {
+  const n = parseInt(String(hex).replace('#', ''), 16);
+  const ch = (v) => String(Math.round((v / 255) * 1e6) / 1e6);
+  return `red="${ch((n >> 16) & 255)}" green="${ch((n >> 8) & 255)}" blue="${ch(n & 255)}" alpha="1" colorSpace="custom" customColorSpace="sRGB"`;
+}
+
+function patchMacBootCurtainXml(src) {
+  if (src.includes('<!-- mt-boot-curtain -->')) {
+    return { xml: src, note: 'boot curtain already in storyboard' };
+  }
+  const open = src.match(/<wkWebView\b[^>]*>/);
+  if (!open || src.indexOf('</wkWebView>') < 0) {
+    return { xml: src, note: '✗ boot curtain: wkWebView not found — converter layout changed?' };
+  }
+  const tag = open[0];
+  const tagged = /\bhidden="/.test(tag)
+    ? tag.replace(/\bhidden="[^"]*"/, 'hidden="YES"')
+    : tag.replace('<wkWebView', '<wkWebView hidden="YES"');
+  let xml = src.replace(tag, tagged);
+  const closeAt = xml.indexOf('</wkWebView>');
+  const inner = xml.slice(xml.indexOf('<wkWebView'), closeAt);
+  const rect = inner.match(/\bwidth="([\d.]+)"\s+height="([\d.]+)"/);
+  const w = rect ? rect[1] : '820';
+  const h = rect ? rect[2] : '640';
+  const title = xmlEscape(listenPrepLoadingZh());
+  const block = [
+    '<!-- mt-boot-curtain -->',
+    `<textField identifier="mt-boot-curtain" tag="7701" wantsLayer="YES" horizontalHuggingPriority="1" verticalHuggingPriority="1" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="mt-boot-curtain-field">`,
+    `<rect key="frame" x="0.0" y="0.0" width="${w}" height="${h}"/>`,
+    '<autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>',
+    `<textFieldCell key="cell" selectable="NO" editable="NO" lineBreakMode="clipping" title="${title}" id="mt-boot-curtain-cell">`,
+    '<font key="font" metaFont="system" size="17"/>',
+    `<color key="textColor" ${srgbAttrs(PALETTE_RAMPS.ink)}/>`,
+    `<color key="backgroundColor" ${srgbAttrs(PALETTE_RAMPS.cream)}/>`,
+    '</textFieldCell>',
+    '</textField>',
+  ].join('\n');
+  xml = xml.slice(0, closeAt + '</wkWebView>'.length) + '\n' + block + xml.slice(closeAt + '</wkWebView>'.length);
+  return { xml, note: 'boot curtain in storyboard' };
+}
+
+function patchMacStoryboardXml(src) {
+  const sized = patchMacWindowXml(src);
+  const curtain = patchMacBootCurtainXml(sized.xml);
+  return { xml: curtain.xml, note: `${sized.note} · ${curtain.note}` };
+}
+
 
 // Duo P0 T6 / A9：iOS Main.storyboard WKWebView 去掉 fixedFrame，钉到父视图四边。
 // 国际 + 中国同构（两棵 safari-project* 各跑一次）。运行时 sync 还会再 pin 约束兜底。
@@ -1509,7 +1596,7 @@ function patchMacWindow(sharedDir) {
   const f = path.join(appRoot, 'macOS (App)', 'Base.lproj', 'Main.storyboard');
   if (!fs.existsSync(f)) return 'no macOS storyboard';
   const src = fs.readFileSync(f, 'utf8');
-  const { xml, note } = patchMacWindowXml(src);
+  const { xml, note } = patchMacStoryboardXml(src);
   if (xml !== src) fs.writeFileSync(f, xml);
   return note;
 }
@@ -2171,7 +2258,7 @@ function main() {
 if (require.main === module) main();
 
 module.exports = {
-  classifyProject, patchViewController, patchIosWebViewStoryboard, patchMacWindowXml, patchMacMenuXml,
+  classifyProject, patchViewController, patchIosWebViewStoryboard, patchMacWindowXml, patchMacBootCurtainXml, patchMacStoryboardXml, patchMacMenuXml,
   patchAudioBridgeSwift, patchMarkerBlockSwift, BLOCKS, patchSwiftPackageText, patchMacDeploymentTarget, patchDeploymentTargets,
   patchPlistXml, patchInfoPlists, PLIST_KEYS,
   PLIST_L10N, PLIST_L10N_KEYS, infoPlistStringsText, patchPbxprojInfoPlistStrings, patchInfoPlistStrings,
