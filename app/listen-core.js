@@ -1597,6 +1597,50 @@ var ListenCore = (() => {
     for (let k = max; k >= SEG_DUP_MIN; k--) if (lastNorm.slice(-k) === newNorm.slice(0, k)) return k;
     return 0;
   }
+  // 归一化串里第 normPos 个字母/数字（0 起）在原文中的下标。
+  function normCharIndex(raw, normPos) {
+    const str = String(raw == null ? '' : raw);
+    let cnt = 0;
+    for (let i = 0; i < str.length; i++) {
+      if (!/[\p{L}\p{N}]/u.test(str.charAt(i))) continue;
+      if (cnt === normPos) return i;
+      cnt++;
+    }
+    return -1;
+  }
+  // 已上屏（或同一批里已经进账、即将上屏）文本的**真后缀**再次出现在下一句句首时的长度。
+  // 去标点空白、折大小写。必须同时满足：
+  //   · ≥SEG_DUP_MIN，且是上一句的真后缀（上一句在这段重叠之前还有字）——整句再说一遍不在这里切；
+  //   · 重叠在两头都落在词界上，不从词中间切开（yesterday / daylight 不切）；
+  //   · 重叠至少两个词。单个词（Yes, please. 后面又来的 please）不切，否则会把后句的词削掉。
+  // 返回 0 表示不切。整句复述留给「真说了两遍都留」。
+  function committedPrefixNormLen(lastRaw, newRaw) {
+    const lastN = normDupText(lastRaw), newN = normDupText(newRaw);
+    if (!lastN || !newN) return 0;
+    const max = Math.min(lastN.length - 1, newN.length);
+    const neu = String(newRaw == null ? '' : newRaw);
+    for (let k = max; k >= SEG_DUP_MIN; k--) {
+      if (lastN.slice(-k) !== newN.slice(0, k)) continue;
+      const lastStart = normCharIndex(lastRaw, lastN.length - k);
+      if (lastStart < 0) continue;
+      if (lastStart > 0 && /[\p{L}\p{N}]/u.test(String(lastRaw).charAt(lastStart - 1))) continue;
+      const newStart = normCharIndex(neu, 0);
+      const newEnd = normCharIndex(neu, k - 1);
+      if (newStart < 0 || newEnd < 0) continue;
+      const after = newEnd + 1;
+      if (after < neu.length && /[\p{L}\p{N}]/u.test(neu.charAt(after))) continue;
+      if (alignTokens(neu.slice(newStart, newEnd + 1)).length < 2) continue;
+      return k;
+    }
+    return 0;
+  }
+  // 去掉新句句首那段已提交后缀。切完没有新词则返回 ''（不再另出一行）。
+  function peelCommittedPrefix(prevText, text) {
+    const s = String(text || '').trim();
+    const k = committedPrefixNormLen(prevText, s);
+    if (!k) return s;
+    return s.slice(rawIndexAfterNorm(s, k)).replace(LEAD_PUNCT, '').trim();
+  }
   // 新文本的归一化**前缀**出现在 hay 归一化文本里的最长长度（用于「补救文字已出行 ⇒ 只追加不
   // 重叠部分」：' Please make' / ' 3' 都已被已出行的补救文字覆盖 ⇒ 整条不追加）。
   function normSubstrPrefixLen(hay, neu) {
@@ -1612,7 +1656,7 @@ var ListenCore = (() => {
   //   · 临时稿 = 从 partial 救回的文字（rescued），不再信它的 t0/t1，只记到达时刻；
   //   · 后来的正式 final 在临时稿里对齐 ⇒ 临时稿让位（只留对齐点之前的部分，空则删）；
   //   · 对不上 ⇒ 两条都留（宁可偶尔重复，也不丢字），记 rescue:nomatch；
-  //   · 两条**正式 final** 之间永不去重（真说了两遍就都留）。
+  //   · 整句再说一遍的两条正式 final 都留。已上屏句的真后缀再当下一句句首时，送模型前剥掉。
   const ALIGN_MIN_RUN = 2;    // 至少连续对齐这么多词才算「对上了」（单词噪音不算）
   const ALIGN_FUZZ_MIN = 4;   // 允许 1 处字母差异的词的长度下限（短词只许完全相等，避免 of/to 这类误配）
   const ALIGN_NUM_WORDS = {
@@ -1993,7 +2037,7 @@ var ListenCore = (() => {
     //     对不上 ⇒ 两条都留（宁可重复不丢字），记 rescue:nomatch；
     //   · 已出行的临时稿：正式 final 去掉已出行的重叠前缀，只追加剩余（trimAgainstRescueOut）；
     //   · 临时稿整段是紧挨着的上一条正式 final 的结尾 ⇒ 丢掉临时稿（rescue:dup-prev）；
-    //   · 两条**正式 final** 之间永不去重。
+    //   · 整句再说一遍的两条正式 final 都留。已上屏真后缀再当下一句句首时，feed 里先剥掉。
     const RESCUE_DUP_GAP_MS = 300;   // 「紧挨着」的音频邻接容差（与句头闸 HOLD_DUP_GAP_MS 同值）
     function findRescueWait(lc) {
       for (let i = ledger.length - 1; i >= 0; i--) {
@@ -2562,6 +2606,24 @@ var ListenCore = (() => {
             t = rest;
           }
         }
+        // 已上屏（以及同一批里还没送出的）句子的真后缀，不得再当下一句的句首送进模型。
+        // lat.pass 与「emit − sent」量的都是这一次断句调用（doSend 的 t0 到回复）。
+        // 对照里这截时延变长，是因为句首补救不再收成点之后，后句不再被 1500ms 音频窗整句裁掉，
+        // 调用要翻译的字变多；其中已经上过屏的尾巴是纯重复的那一部分。这里只剥这段真后缀，
+        // 新词原样留下。不把 vadMs 从 600 改回 400，也不把整句复述裁掉。
+        if (!rescued && !d.noCommittedDedup) {
+          const priors = [];
+          if (lastEmit[lc]) priors.push(lastEmit[lc]);
+          const pend = pendingText(lc);
+          if (pend) priors.push(pend);
+          for (const prev of priors) {
+            const peeled = peelCommittedPrefix(prev, t);
+            if (peeled === t) continue;
+            if (d.onDiag) { try { d.onDiag('feed:trim-committed', { text: t, why: 'n=' + committedPrefixNormLen(prev, t) }); } catch (_) {} }
+            t = peeled;
+            if (!t) return;
+          }
+        }
         const rec = {
           id: ++seq, pos: ++posSeq, locale: lc, text: t, at: now(), state: 'wait', calls: 0, commit: null, rescued,
           t0: audioT0, t1: audioT1,
@@ -2788,7 +2850,7 @@ var ListenCore = (() => {
 
     toLocale, scriptOfLocale, acceptDeviceFinal, rejectDeviceFinal, makeFinalGate, makeDualFinalArbiter, crosstalkShape, sameStretch, makeStreamCutter, LATIN_MIN_CONF, STREAM_FLUSH_MS, STREAM_MAX_MS,
     overlapTs,
-    alignWords, canonWord, wordNear, alignFinalInTemp, alignBeforeWord, isTailDup, trimDupSource,
+    alignWords, canonWord, wordNear, alignFinalInTemp, alignBeforeWord, isTailDup, trimDupSource, committedPrefixNormLen, peelCommittedPrefix,
     rescueLead, isXferCandidate, xferClean, makeTransferGate, XFER_MAX_WORDS,
     fillPrepDetail,
     QUOTA_STATES, quotaStateOf, quotaRows, canYield, pickYield, quotaSelectPlan,
