@@ -10,13 +10,15 @@
 
 ## 仍站得住的源码限制
 
-对照 `a6e1de92ad53b90ecc46ece697ea4c35f7d218b4`：
+对照 `372a4c7bfd4aa2f673da6ca2c6b644cc09a0c801`。早先对照 `a6e1de92ad53b90ecc46ece697ea4c35f7d218b4` 时，文档表还写着「双栏 / 表格不做特判」，[#755](https://github.com/belliedmonkey/belliedmonkey-translator/pull/755) 尚未合入。那句摘录已经不在 `extension/learn/doc-core.js`。
 
-- 文档表格：`extension/learn/doc-core.js` 仍写「双栏 / 表格不做特判」。开放的 [PR #755](https://github.com/belliedmonkey/belliedmonkey-translator/pull/755)（head `b25468ca`）未合并，不是已出货的表格网格。
+- 文档表格：[#755](https://github.com/belliedmonkey/belliedmonkey-translator/pull/755) 已合入（`34daa672`）。`docx` 的 `w:tbl` 保持为表；带标记的 PDF 走结构树。这不是质量通过。pdf.js 仍不给出真实 colspan/rowspan。无标记画线 PDF 仍没有几何回退，结构树失败或没有格子时回落文本项。后来的研究提取仍未恢复官方 Ofsted DOCX 表网格 14/65/258（walk abort）。本仓库没有那次提取的原始跑次，本清点也没有重跑，没有新分数。
+- 双栏：无结构树的页仍按 y 再按 x。没有专门的双栏处理。
 - 播客叠层：`extension/content/content-main.js` 的 `isTextOnlyPodcast` 仍排除 Apple Podcasts 与小宇宙。这两处不走播客字幕叠层。
-- YouTube：预制字幕仍是叠层路径；没有逐词退路。端到端未按本协议重测。开放 PR 不写成现网修复。
+- YouTube：预制字幕仍是叠层路径；没有逐词退路。端到端未按本协议重测。
+- cascade 分句：[#754](https://github.com/belliedmonkey/belliedmonkey-translator/pull/754) 已合入（`a1876d3f`），对表文本在 `docs/cascade-segment-contract.md`。效果门不标绿。字幕留在旧路。网页、播客和文档不读这条契约。
 
-科学家 2026-12-01 的刷新把网页单页、文档表格、播客和 YouTube 称作既有负结果。研究树不在这台机器上，那些负结果的原始跑次没有抄进本仓库。上面三条是当前 main 上仍能指到的源码事实。
+科学家 2026-12-01 的刷新把网页单页、文档表格、播客和 YouTube 称作既有负结果。研究树不在这台机器上，那些负结果的原始跑次没有抄进本仓库。上面几条是当前 main 上仍能指到的源码事实。Ofsted 的 14/65/258 是后来研究提取的残余（walk abort），本树没有那次跑次，也没有重跑。样本仍是 0，冻结集仍空。
 
 ## 公开对照与真实失败
 
@@ -24,8 +26,12 @@ FLEURS 公开 16 句在 [`eval/baselines/asr/fleurs-public-v1.json`](../../eval/
 
 真实失败样本仍是 0（BEL-249 未完成）。`eval/baselines/samples.json` 的 `records` 为空。
 
+## 已合入，仍不得写成质量通过
+
+- [PR #754](https://github.com/belliedmonkey/belliedmonkey-translator/pull/754) 已合入 `a1876d3f`。契约文本在 main。效果门不标绿。没有新的冻结集跑次。
+- [PR #755](https://github.com/belliedmonkey/belliedmonkey-translator/pull/755) 已合入 `34daa672`。docx 与带标记 PDF 的表保持为网格。pdf.js 仍没有真实 colspan/rowspan。无标记画线 PDF 仍没有几何回退。官方 Ofsted DOCX 表网格 14/65/258 在后来的研究提取里仍未恢复（walk abort）。
+- [PR #757](https://github.com/belliedmonkey/belliedmonkey-translator/pull/757) 已合入 `372a4c7b`。它把离线评测入口放进 main。`measurement` 仍是 `none`，样本仍是 0，冻结集仍空。这不是 BEL-251 完成。
+
 ## 未合并、不得写成已出货
 
-- [PR #754](https://github.com/belliedmonkey/belliedmonkey-translator/pull/754) cascade 分句契约，head `485cbfc1`
-- [PR #755](https://github.com/belliedmonkey/belliedmonkey-translator/pull/755) 文档表格网格，head `b25468ca`
 - [PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663) 已于 2026-11-19 关闭且未合并。本树的 `eval/baselines/` 是对照那个分支重放到当前 main 上的评测入口，不是合并那个 PR，也不是把它的评委复验从 FAIL 改成通过。
