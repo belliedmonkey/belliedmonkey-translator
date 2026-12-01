@@ -28,7 +28,7 @@
   &nbsp;
   <a href="https://chromewebstore.google.com/detail/ilnmffeejeohomjelipejdldhkjeoinf"><img alt="Chrome 扩展" src="https://img.shields.io/badge/Chrome-安装扩展-4285F4?logo=googlechrome&logoColor=white"></a>
   &nbsp;
-  <a href="https://addons.mozilla.org/firefox/addon/belliedmonkey-translator/"><img alt="Firefox 扩展" src="https://img.shields.io/badge/Firefox-安装扩展-FF7139?logo=firefoxbrowser&logoColor=white"></a>
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/%E5%A4%A7%E8%82%9A%E7%8C%B4%E7%BF%BB%E8%AF%91/"><img alt="Firefox 扩展" src="https://img.shields.io/badge/Firefox-安装扩展-FF7139?logo=firefoxbrowser&logoColor=white"></a>
 </p>
 <p align="center">
   <a href="https://belliedmonkey.com/"><b>中国站 belliedmonkey.com</b></a>
@@ -65,7 +65,7 @@
 |---|---|
 | **iPhone · iPad · Mac**（App + Safari 扩展） | [**App Store**](https://apps.apple.com/app/belliedmonkey-translator/id6787190032) —— 三个平台共用同一个 App 记录；需要 iOS 16.4 / macOS 13.3 或更新 |
 | **Chrome · Edge**（桌面） | [**Chrome 网上应用店**](https://chromewebstore.google.com/detail/ilnmffeejeohomjelipejdldhkjeoinf) —— 商店审核慢，也可直接下载[**最新 ZIP**](https://github.com/belliedmonkey/belliedmonkey-translator/releases/latest/download/belliedmonkey-translator-chrome.zip)，步骤见下 |
-| **Firefox**（桌面 · Android） | [**Firefox 附加组件**](https://addons.mozilla.org/firefox/addon/belliedmonkey-translator/) |
+| **Firefox**（桌面 · Android） | [**Firefox 附加组件**](https://addons.mozilla.org/en-US/firefox/addon/%E5%A4%A7%E8%82%9A%E7%8C%B4%E7%BF%BB%E8%AF%91/) |
 | **中国大陆** | 另一个版本：[**大肚猴翻译**](https://apps.apple.com/cn/app/id6789718038)，只带境内引擎，站点在 [belliedmonkey.com](https://belliedmonkey.com/) |
 | **iPhone 上的 Chrome / Firefox** | 做不到 —— iOS 禁止 Safari 以外的浏览器装扩展。这是平台规则，不是本项目的缺口 |
 
