@@ -568,6 +568,42 @@ export function bootShell() {
   // shared-byte i18n; test/src-boundaries.test.js pins the whitelist.)
   const t = (k, fb) => PageText.t(k, fb);
 
+  // Cold start: both content sections stay hidden until show() finishes reading
+  // settings and language packs. That gap used to paint as an empty cream window,
+  // and the loading sentence lived only inside a hidden listen section, so a DOM
+  // read could see it while the window did not. #app-boot-prep is outside those
+  // sections and is the first painted content. It never carries a percent template.
+  let bootPrepFrameWaited = false;
+  function armBootPrep() {
+    const el = $('app-boot-prep');
+    if (!el || el.dataset.done) return;
+    el.hidden = false;
+    // Always the loading sentence. A percent template is never painted here,
+    // including when the static fallback is still the only text in the element.
+    el.textContent = t('listen_prep_loading', '正在读取设置与语言包…');
+  }
+  function retireBootPrep() {
+    const el = $('app-boot-prep');
+    if (!el) return;
+    el.hidden = true;
+    el.dataset.done = '1';
+  }
+  function waitBootPrepFrame() {
+    if (bootPrepFrameWaited) return Promise.resolve();
+    bootPrepFrameWaited = true;
+    armBootPrep();
+    // Two frames: the first callback is before paint, the second is after it.
+    // Resolved promises alone do not paint, so a fully cached boot would hide
+    // this line and reveal the home screen in the same turn.
+    return new Promise((resolve) => {
+      const raf = (typeof requestAnimationFrame === 'function')
+        ? requestAnimationFrame
+        : (fn) => setTimeout(fn, 0);
+      raf(() => raf(() => resolve()));
+    });
+  }
+  armBootPrep();
+
   const say = (msg, isErr) => {
     const el = $('status');
     el.textContent = msg || '';
@@ -1331,6 +1367,7 @@ export function bootShell() {
       paintPacksPending();
       return;
     }
+    retireBootPrep();
     sec.hidden = false;
     $('signed-out').hidden = true;
     $('signed-in').hidden = true;
@@ -2718,6 +2755,7 @@ export function bootShell() {
     // 现在：**判定先行**（只探两个设备包 —— 原生往返，快），额度领取与它**并行**启动、
     // 稍后再 await。判定不看引擎（`firstrun.step` 只吃 loggedIn / 两个包 / seen），所以并行安全。
     if (!session) {
+      retireBootPrep();
       $('signed-out').hidden = false;
       $('signed-in').hidden = true;
     } else {
@@ -2747,7 +2785,10 @@ export function bootShell() {
     const claimP = session ? autoClaimGrant().catch(() => { /* 领不到不挡首屏 */ }) : Promise.resolve();
     try { await paintFirstRun(session); } catch (_) {}
     // paintFirstRun 非 packs 时只判定、不揭屏；这里把首页露出来（屏 2 由它自己露）。
-    if (session && firstRunScreen !== 'packs') { $('signed-in').hidden = false; }
+    if (session && firstRunScreen !== 'packs') {
+      retireBootPrep();
+      $('signed-in').hidden = false;
+    }
     paintPacksPending();   // 首页已揭：包还没齐的话，横幅必须在同一帧里就位
     // 登录已落定 ⇒ 清登录等待文案（2026-10-06 真机：成功跳到「先把两个语音包下好」后，
     // 页尾仍挂「正在登录…」—— #status 游离于各 section 之外，任何屏都看得见它，而成功
@@ -4278,6 +4319,9 @@ export function bootShell() {
   // ─── Boot ─────────────────────────────────────────────────────────────────
 
   (async () => {
+    // Yield a real frame before any screen is revealed. armBootPrep already ran
+    // synchronously, so this frame's content is the loading line.
+    await waitBootPrepFrame();
     paintStatic();
     // BEL-225：冷启一条 app_open，**必须在任何登录墙判定之前**。这里在
     // `LearnAuth.currentStable()` / `show()` 之前启动；appOpen 自己读会话只用来填

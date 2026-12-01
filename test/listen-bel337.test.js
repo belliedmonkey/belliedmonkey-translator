@@ -351,3 +351,66 @@ test('生产路径 · 真双语：中文一句接英文一句（首尾相接）�
   eq(en[0].who, 'them');
   try { await A.leave(); } catch (_) {}
 });
+
+function gateOf(A) { return (A._debug().seg.diag || {}).gate || {}; }
+
+test('活路径 · 归属闸会丢掉的另一路，同一段仍只留高分句', async () => {
+  const { A, captured, clk } = await openConv('me');
+  const t0 = 24998;
+  // English arrives first. Holding Chinese, attribution rejects it, so it never
+  // used to reach the arbiter. It overlaps the Chinese sentence.
+  captured.onEvent('final', { locale: 'en-US', text: ' tomorrow morning.', conf: 0.4445, t0: 26318, t1: 29597 });
+  await clk.runTo(0);
+  captured.onEvent('final', { locale: 'zh-CN', text: '一批货', conf: 0.737, t0, t1: 29597 });
+  await clk.runTo(0);
+  A.pttToggle('me');
+  await clk.runTo(2200);
+  const text = joined(A);
+  ok(text.indexOf('morning') < 0, '同一段的低分英文不应当留下：' + text);
+  const gate = gateOf(A);
+  ok((gate['xtalk:drop'] || 0) >= 1, '活路径要记下丢掉的那句：' + JSON.stringify(gate));
+  try { await A.leave(); } catch (_) {}
+});
+
+test('活路径 · 首尾相接 t1==t0 两句都留，零长点不算交叠', async () => {
+  const { A, captured, clk } = await openConv('me');
+  captured.onEvent('final', { locale: 'zh-CN', text: '周五', conf: 0.577, t0: 43549, t1: 46999 });
+  await clk.runTo(0);
+  // Still holding Chinese, so this English final would be attribution-rejected.
+  // It only abuts (t0 == previous t1). Both sentences have to reach the ledger.
+  captured.onEvent('final', { locale: 'en-US', text: 'Tomorrow morning.', conf: 0.2555, t0: 46999, t1: 48498 });
+  await clk.runTo(0);
+  // A zero-length stamp on the boundary is not an overlap and must not delete either sentence.
+  captured.onEvent('final', { locale: 'en-US', text: 'uh', conf: 0.2, t0: 46999, t1: 46999 });
+  await clk.runTo(0);
+  A.pttToggle('me');
+  await clk.runTo(2200);
+  const rows = A._debug().rows.map((r) => r.text);
+  const blob = rows.join('\n');
+  ok(blob.indexOf('周五') >= 0, '相接的中文应当留下：' + JSON.stringify(rows));
+  ok(/Tomorrow morning/.test(blob), '相接的英文应当留下：' + JSON.stringify(rows));
+  ok(blob.indexOf('uh') < 0, '零长区间不应当成一句：' + JSON.stringify(rows));
+  const gate = gateOf(A);
+  ok((gate['xtalk:keep'] || 0) >= 1, '相接应当有留下的记录：' + JSON.stringify(gate));
+  try { await A.leave(); } catch (_) {}
+});
+
+test('活路径 · 前置过滤不得吞掉同一段的高分句', async () => {
+  const { A, captured, clk } = await openConv('other');
+  captured.onEvent('final', { locale: 'en-US', text: 'Tomorrow morning.', conf: 0.2555, t0: 46999, t1: 48498 });
+  await clk.runTo(0);
+  // Chinese recognizer heard the same stretch as a Latin word. The transfer
+  // prefilter used to drop it (en-letter-pre) before the arbiter could score it.
+  captured.onEvent('final', { locale: 'zh-CN', text: 'morning', conf: 0.756, t0: 46999, t1: 48498 });
+  await clk.runTo(0);
+  A.pttToggle('other');
+  await clk.runTo(2200);
+  const text = joined(A);
+  ok(text.indexOf('morning') >= 0, '高分的那句应当进账本，而不是被前置过滤吃掉：' + text);
+  ok(!/Tomorrow morning/.test(text), '同一段的低分句不应当留下：' + text);
+  const gate = gateOf(A);
+  ok((gate['xtalk:drop'] || 0) >= 1, '应当走串台丢弃而不是只走前置过滤：' + JSON.stringify(gate));
+  const intake = (A._debug().seg.diag || {}).intake || {};
+  ok(!intake['xfer-drop'], '前置过滤不应当把这条证据记成丢弃：' + JSON.stringify(intake));
+  try { await A.leave(); } catch (_) {}
+});
