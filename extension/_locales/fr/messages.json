@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "Cette page : {units} paragraphes · environ {chars} caractères"
   },
+  "doc_page_stat_grid": {
+    "message": "Cette page : {units} unités · {tables} tableaux · environ {chars} caractères"
+  },
+  "doc_region_header": {
+    "message": "En-tête"
+  },
+  "doc_region_footer": {
+    "message": "Pied de page"
+  },
   "doc_go_settings": {
     "message": "Réglages →"
   },

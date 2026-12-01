@@ -39,14 +39,22 @@ const DOC_XML = `<?xml version="1.0"?><w:document xmlns:w="x"><w:body>
 </w:body></w:document>`;
 
 describe('DocReader.openDocx', () => {
-  test('deflate (method 8)：段落、标题、tab、实体、域代码不混入、分页提示、表格内段落', async () => {
+  test('deflate (method 8)：段落、标题、tab、实体、域代码不混入、分页提示、表格保持为格子', async () => {
     const d = await R.openDocx(makeZip({ 'word/document.xml': DOC_XML, '[Content_Types].xml': '<x/>' }, 8));
     eq(d.kind, 'docx');
     const all = []; for (let n = 1; n <= d.pages; n++) all.push(...await d.textOf(n));
-    deepEq(all.map((p) => p.text), ['Title here', 'First paragraph & more. tabbed', 'Second one with field.', 'Third on a new page.', 'Cell text']);
+    const texts = [];
+    for (const b of all) {
+      if (b.kind === 'table') { for (const row of b.rows) for (const cell of row.cells) texts.push(cell.text); }
+      else texts.push(b.text);
+    }
+    deepEq(texts, ['Title here', 'First paragraph & more. tabbed', 'Second one with field.', 'Third on a new page.', 'Cell text']);
     ok(all[0].heading, 'Heading1 标为 heading');
+    eq(all[all.length - 1].kind, 'table');
     eq(d.pages, 2, 'lastRenderedPageBreak 处分页');
-    eq((await d.textOf(2))[0].text, 'Third on a new page.');
+    const page2 = await d.textOf(2);
+    eq(page2[0].text, 'Third on a new page.');
+    eq(page2[1].rows[0].cells[0].text, 'Cell text');
   });
   test('stored (method 0) 也能读', async () => {
     const d = await R.openDocx(makeZip({ 'word/document.xml': DOC_XML }, 0));

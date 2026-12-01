@@ -2813,6 +2813,15 @@
   "doc_page_stat": {
     "message": "本頁 {units} 段 · 約 {chars} 字"
   },
+  "doc_page_stat_grid": {
+    "message": "本頁 {units} 個單元 · {tables} 張表 · 約 {chars} 字"
+  },
+  "doc_region_header": {
+    "message": "頁首"
+  },
+  "doc_region_footer": {
+    "message": "頁尾"
+  },
   "doc_go_settings": {
     "message": "去設定 →"
   },

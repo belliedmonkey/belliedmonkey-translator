@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "このページ：{units} 段落 · 約 {chars} 文字"
   },
+  "doc_page_stat_grid": {
+    "message": "このページ: {units} ユニット · {tables} 表 · 約 {chars} 字"
+  },
+  "doc_region_header": {
+    "message": "ヘッダー"
+  },
+  "doc_region_footer": {
+    "message": "フッター"
+  },
   "doc_go_settings": {
     "message": "設定へ →"
   },

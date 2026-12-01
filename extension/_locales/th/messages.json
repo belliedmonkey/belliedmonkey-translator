@@ -2637,6 +2637,15 @@
   "doc_page_stat": {
     "message": "หน้านี้: {units} ย่อหน้า · ประมาณ {chars} ตัวอักษร"
   },
+  "doc_page_stat_grid": {
+    "message": "หน้านี้: {units} หน่วย · {tables} ตาราง · ประมาณ {chars} ตัวอักษร"
+  },
+  "doc_region_header": {
+    "message": "ส่วนหัว"
+  },
+  "doc_region_footer": {
+    "message": "ส่วนท้าย"
+  },
   "doc_go_settings": {
     "message": "การตั้งค่า →"
   },

@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "Diese Seite: {units} Absätze · etwa {chars} Zeichen"
   },
+  "doc_page_stat_grid": {
+    "message": "Diese Seite: {units} Einheiten · {tables} Tabellen · etwa {chars} Zeichen"
+  },
+  "doc_region_header": {
+    "message": "Kopfzeile"
+  },
+  "doc_region_footer": {
+    "message": "Fußzeile"
+  },
   "doc_go_settings": {
     "message": "Einstellungen →"
   },

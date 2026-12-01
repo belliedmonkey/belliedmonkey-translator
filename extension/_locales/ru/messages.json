@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "Эта страница: {units} абзацев · около {chars} символов"
   },
+  "doc_page_stat_grid": {
+    "message": "Эта страница: {units} фрагментов · таблиц: {tables} · около {chars} символов"
+  },
+  "doc_region_header": {
+    "message": "Верхний колонтитул"
+  },
+  "doc_region_footer": {
+    "message": "Нижний колонтитул"
+  },
   "doc_go_settings": {
     "message": "Настройки →"
   },

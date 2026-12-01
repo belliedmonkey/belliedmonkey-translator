@@ -1,0 +1,247 @@
+// test/doc-structure.test.js — BEL-317：表是格子，不是被拍扁的段落。
+const { describe, test, ok, eq, deepEq, loadModule } = require('./harness');
+
+function load() {
+  const ctx = loadModule(['content/learn-model.js', 'learn/doc-core.js', 'learn/doc-reader.js'],
+    { window: {}, DecompressionStream, Response, TextDecoder, TextEncoder, Blob, Uint8Array });
+  return ctx;
+}
+const ctx = load();
+const D = ctx.DocCore;
+const R = ctx.DocReader;
+
+function cell(text, pr) {
+  return `<w:tc>${pr ? `<w:tcPr>${pr}</w:tcPr>` : ''}<w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:tc>`;
+}
+function table(matrix, opt) {
+  const o = opt || {};
+  const rows = matrix.map((row, ri) => {
+    const cells = row.map((spec) => {
+      const text = spec && typeof spec === 'object' ? spec.text : spec;
+      const pr = [];
+      if (spec && spec.span) pr.push(`<w:gridSpan w:val="${spec.span}"/>`);
+      if (spec && spec.vmerge) pr.push(`<w:vMerge w:val="${spec.vmerge}"/>`);
+      return cell(text == null ? '' : text, pr.join(''));
+    }).join('');
+    const header = o.header && o.header.includes(ri) ? '<w:trPr><w:tblHeader/></w:trPr>' : '';
+    return `<w:tr>${header}${cells}</w:tr>`;
+  }).join('');
+  return `<w:tbl><w:tblPr/>${rows}</w:tbl>`;
+}
+function blocksOf(xml) { return D.assignBlockIds(D.blocksFromDocumentXml(xml)); }
+function cellTexts(block) {
+  const out = [];
+  for (const row of block.rows || []) for (const c of row.cells || []) out.push(c.text);
+  return out;
+}
+function unitTexts(blocks) { return D.unitsFor(1, blocks).map((u) => u.text); }
+
+describe('DocCore.blocksFromDocumentXml — 格子不拍扁', () => {
+  test('Idea 4 的 5×7：两行问句和六个数字各自独立', () => {
+    const header = ['Question', 'YES', '%', 'No', '%', "Don't know", '%'];
+    const rows = [
+      header,
+      ['How well the home is doing (47 replies)', '41', '87%', '4', '9%', '2', '4%'],
+      ['What the home does well (48 replies)', '30', '63%', '10', '21%', '8', '17%'],
+      ['Something else', '1', '2%', '2', '4%', '3', '6%'],
+      ['And a last row', '5', '10%', '6', '12%', '7', '14%'],
+    ];
+    const b = blocksOf(table(rows, { header: [0] }));
+    eq(b.length, 1);
+    eq(b[0].rows.length, 5);
+    eq(b[0].rows[0].cells.length, 7);
+    eq(b[0].rows[1].cells[0].text, 'How well the home is doing (47 replies)');
+    eq(b[0].rows[2].cells[0].text, 'What the home does well (48 replies)');
+    ok(b[0].rows[0].cells.every((c) => c.header), 'tblHeader 的行是表头');
+    const units = D.unitsFor(1, b);
+    eq(units.length, 35);
+    ok(units.every((u) => u.kind === 'cell' && u.atomic));
+    ok(!units.some((u) => u.text.includes('41') && u.text.includes('87%')));
+    ok(units.some((u) => u.text === '41') && units.some((u) => u.text === '87%'));
+  });
+
+  test('Likert 6×3：同意程度和人数不在同一格', () => {
+    const rows = [
+      ['', 'No of YP (49)', '%'],
+      ['I strongly agree', '23', '47'],
+      ['I agree', '16', '33'],
+      ['I neither agree nor disagree', '6', '12'],
+      ['I disagree', '3', '6'],
+      ['I strongly disagree', '1', '2'],
+    ];
+    const b = blocksOf(table(rows));
+    eq(b[0].rows.length, 6);
+    eq(b[0].rows[0].cells.length, 3);
+    deepEq(cellTexts(b[0]), rows.flat());
+    const units = unitTexts(b);
+    ok(units.includes('I strongly agree') && units.includes('23') && units.includes('47'));
+    ok(!units.some((u) => u.includes('23') && u.includes('47')));
+  });
+
+  test('gridSpan / vMerge：合并格不重复成第二个单元', () => {
+    const xml = table([
+      [{ text: 'Across', span: 2 }, 'Right'],
+      [{ text: 'Down', vmerge: 'restart' }, 'B1', 'B2'],
+      [{ text: '', vmerge: 'continue' }, 'C1', 'C2'],
+    ]);
+    const b = blocksOf(xml);
+    const row0 = b[0].rows[0].cells;
+    eq(row0.length, 2);
+    eq(row0[0].colspan, 2);
+    eq(row0[0].text, 'Across');
+    const down = b[0].rows[1].cells[0];
+    eq(down.text, 'Down');
+    eq(down.rowspan, 2);
+    eq(b[0].rows[2].cells.map((c) => c.text).join('|'), 'C1|C2');
+    const texts = unitTexts(b);
+    eq(texts.filter((t) => t === 'Down').length, 1);
+    eq(texts.filter((t) => t === 'Across').length, 1);
+    ok(!texts.includes(''));
+  });
+
+  test('嵌套表留在格子里，不写进父格的字符串', () => {
+    const xml = `<w:tbl><w:tr><w:tc><w:p><w:r><w:t>outer</w:t></w:r></w:p>`
+      + `<w:tbl><w:tr><w:tc><w:p><w:r><w:t>inner</w:t></w:r></w:p></w:tc></w:tr></w:tbl>`
+      + `</w:tc></w:tr></w:tbl>`;
+    const b = blocksOf(xml);
+    eq(b[0].rows[0].cells.length, 1);
+    eq(b[0].rows[0].cells[0].text, 'outer');
+    eq(b[0].rows[0].cells[0].nested[0].rows[0].cells[0].text, 'inner');
+    deepEq(unitTexts(b).sort(), ['inner', 'outer']);
+    const nodes = D.viewNodes(b, D.unitsFor(1, b));
+    eq(nodes[0].rows[0].cells[0].nested.length, 1);
+    eq(D.gridCounts(b).tables, 2);
+  });
+
+  test('一百行的表按行换页，格子文本不被拼起来', () => {
+    const rows = Array.from({ length: 100 }, (_, i) => [`c${i}`]);
+    const b = blocksOf(table(rows));
+    const pages = D.paginateBlocks(b);
+    ok(pages.length >= 2);
+    const seen = [];
+    pages.forEach((page, i) => {
+      const units = D.unitsFor(i + 1, page);
+      ok(units.length <= D.CAPS.PAGE_MAX_UNITS, 'page ' + (i + 1) + ' has ' + units.length);
+      for (const u of units) {
+        ok(/^c\d+$/.test(u.text), u.text);
+        ok(u.atomic);
+        seen.push(u.text);
+      }
+    });
+    deepEq(seen, rows.map((r) => r[0]));
+  });
+
+  test('一行超过 80 格时整行留下，仍然不合并', () => {
+    const row = [Array.from({ length: 90 }, (_, i) => `h${i}`)];
+    const pages = D.paginateBlocks(blocksOf(table(row)));
+    eq(pages.length, 1);
+    const units = D.unitsFor(1, pages[0]);
+    eq(units.length, 90);
+    ok(units.every((u) => u.atomic && /^h\d+$/.test(u.text)));
+  });
+
+  test('纯段落的 200 段合并行为不变', () => {
+    const many = D.unitsFor(1, Array.from({ length: 200 }, (_, i) => ({ text: 'p' + i })));
+    eq(many.length, D.CAPS.PAGE_MAX_UNITS);
+    ok(/p199$/.test(many[many.length - 1].text));
+  });
+});
+
+describe('DocCore.blocksFromStruct — 同一行拼接，不同行加空格', () => {
+  test('hom+e 在同一 y；that 与 we 不在同一行；数字不进同一格', () => {
+    const tree = {
+      role: 'Document',
+      children: [{
+        role: 'Table',
+        children: [{
+          role: 'TR',
+          children: [
+            { role: 'TD', children: [{ type: 'content', id: 'home' }] },
+            { role: 'TD', children: [{ type: 'content', id: 'n1' }] },
+            { role: 'TD', children: [{ type: 'content', id: 'n2' }] },
+          ],
+        }, {
+          role: 'TR',
+          children: [
+            { role: 'TD', children: [{ type: 'content', id: 'wrapA' }, { type: 'content', id: 'wrapB' }] },
+          ],
+        }],
+      }, {
+        role: 'P',
+        children: [{ type: 'content', id: 'para' }],
+      }],
+    };
+    const mark = (id, str, y) => [
+      { type: 'beginMarkedContentProps', id },
+      { str, transform: [12, 0, 0, 12, 10, y] },
+      { type: 'endMarkedContent' },
+    ];
+    const items = [
+      ...mark('home', 'hom', 680.9),
+      ...mark('home2', 'ignored', 1),
+      { type: 'beginMarkedContentProps', id: 'home' },
+      { str: 'e after we', transform: [12, 0, 0, 12, 40, 680.9] },
+      { type: 'endMarkedContent' },
+      ...mark('n1', '41', 680),
+      ...mark('n2', '87%', 680),
+      ...mark('wrapA', 'that', 707.5),
+      ...mark('wrapB', 'we write', 694.2),
+      ...mark('para', 'A body paragraph.', 640),
+    ];
+    const blocks = D.blocksFromStruct(tree, items, 16);
+    eq(blocks[0].kind, 'table');
+    eq(blocks[0].rows[0].cells[0].text, 'home after we');
+    eq(blocks[0].rows[0].cells[1].text, '41');
+    eq(blocks[0].rows[0].cells[2].text, '87%');
+    eq(blocks[0].rows[1].cells[0].text, 'that we write');
+    eq(blocks[1].text, 'A body paragraph.');
+    ok(!blocks[0].rows[0].cells.some((c) => c.text.includes('41') && c.text.includes('87%')));
+    const nodes = D.viewNodes(blocks, D.unitsFor(16, blocks));
+    eq(nodes[0].type, 'table');
+    eq(nodes[0].rows[0].cells[1].units[0].text, '41');
+    eq(nodes[1].type, 'unit');
+    eq(D.gridCounts(blocks).cells, 4);
+  });
+});
+
+function makeZip(files) {
+  const enc = (s) => Buffer.from(s, 'utf8');
+  const parts = [], central = []; let off = 0;
+  for (const [name, text] of Object.entries(files)) {
+    const raw = enc(text); const n = enc(name);
+    const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4);
+    lh.writeUInt32LE(raw.length, 18); lh.writeUInt32LE(raw.length, 22); lh.writeUInt16LE(n.length, 26);
+    parts.push(lh, n, raw);
+    const ch = Buffer.alloc(46); ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 6);
+    ch.writeUInt32LE(raw.length, 20); ch.writeUInt32LE(raw.length, 24); ch.writeUInt16LE(n.length, 28); ch.writeUInt32LE(off, 42);
+    central.push(ch, n);
+    off += lh.length + n.length + raw.length;
+  }
+  const cd = Buffer.concat(central);
+  const eocd = Buffer.alloc(22); eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(Object.keys(files).length, 8); eocd.writeUInt16LE(Object.keys(files).length, 10);
+  eocd.writeUInt32LE(cd.length, 12); eocd.writeUInt32LE(off, 16);
+  return new Uint8Array(Buffer.concat([...parts, cd, eocd]));
+}
+
+describe('DocReader.openDocx — 页眉页脚单独成页', () => {
+  test('footer4 的表不混进正文，也不丢掉', async () => {
+    const body = `<?xml version="1.0"?><w:document xmlns:w="x"><w:body>`
+      + `<w:p><w:r><w:t>Body paragraph.</w:t></w:r></w:p>`
+      + table([['Body cell']])
+      + `</w:body></w:document>`;
+    const footer = `<?xml version="1.0"?><w:ftr xmlns:w="x"><w:p><w:r><w:t>Open Government Licence</w:t></w:r></w:p>`
+      + table([['Licence cell']]) + `</w:ftr>`;
+    const d = await R.openDocx(makeZip({ 'word/document.xml': body, 'word/footer4.xml': footer }));
+    eq(d.pages, 2);
+    const p1 = await d.textOf(1);
+    const p2 = await d.textOf(2);
+    ok(p1.every((b) => b.region === 'body'));
+    ok(!JSON.stringify(p1).includes('Licence cell'));
+    ok(!JSON.stringify(p1).includes('Open Government Licence'));
+    eq(p2[0].region, 'footer');
+    ok(p2.some((b) => b.kind === 'table' && b.rows[0].cells[0].text === 'Licence cell'));
+    const units = D.unitsFor(2, p2);
+    ok(units.some((u) => u.text === 'Licence cell' && u.kind === 'cell'));
+  });
+});
