@@ -23,6 +23,14 @@ import AppKit
 import WebKit
 
 final class MTBootCurtainView: NSView {
+    /// NSView.tag is get-only. The nib placeholder is an NSTextField, so the
+    /// storyboard can store this integer on that control. This subclass reports
+    /// the same integer from the getter. install and retire find either view by
+    /// this mark or by the mt-boot-curtain identifier, and never assign tag.
+    static let mark = 7701
+
+    override var tag: Int { Self.mark }
+
     let label = NSTextField(labelWithString: "")
     var onAppearance: (() -> Void)?
 
@@ -69,9 +77,6 @@ final class MTBootCurtainView: NSView {
 final class MTBootCurtain: NSObject, WKScriptMessageHandler {
     static let shared = MTBootCurtain()
     static let channel = "mtBootCurtain"
-    /// Marks both the nib placeholder and the view built here, so install can
-    /// remove the placeholder even if Interface Builder did not keep `identifier`.
-    private static let mark = 7701
 
     // Light matches build/palette.config.js ramps.cream / ramps.ink.
     // Dark matches the app shell override in app/style.css, not the shared slate ramp.
@@ -121,11 +126,10 @@ final class MTBootCurtain: NSObject, WKScriptMessageHandler {
     func install(hostView: NSView, webView: WKWebView) {
         self.webView = webView
         if curtain == nil {
-            for sub in hostView.subviews where sub.tag == Self.mark || sub.identifier?.rawValue == "mt-boot-curtain" {
+            for sub in hostView.subviews where sub.tag == MTBootCurtainView.mark || sub.identifier?.rawValue == "mt-boot-curtain" {
                 sub.removeFromSuperview()
             }
             let view = MTBootCurtainView(frame: hostView.bounds)
-            view.tag = Self.mark
             view.identifier = NSUserInterfaceItemIdentifier("mt-boot-curtain")
             view.autoresizingMask = [.width, .height]
             view.onAppearance = { [weak self] in self?.applyColors() }
@@ -161,7 +165,7 @@ final class MTBootCurtain: NSObject, WKScriptMessageHandler {
         let host = curtain?.superview ?? webView?.superview
         curtain?.removeFromSuperview()
         curtain = nil
-        host?.subviews.filter { $0.tag == Self.mark || $0.identifier?.rawValue == "mt-boot-curtain" }.forEach { $0.removeFromSuperview() }
+        host?.subviews.filter { $0.tag == MTBootCurtainView.mark || $0.identifier?.rawValue == "mt-boot-curtain" }.forEach { $0.removeFromSuperview() }
         webView?.isHidden = false
     }
 
