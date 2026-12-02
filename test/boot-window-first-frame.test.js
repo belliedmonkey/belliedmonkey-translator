@@ -9,7 +9,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { test, ok, eq } = require('./harness');
 const {
-  BLOCKS, patchViewController, patchMacStoryboardXml,
+  BLOCKS, patchViewController, patchMarkerBlockSwift, patchMacStoryboardXml,
 } = require('../scripts/sync-app-assets.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -270,6 +270,34 @@ test('the shipped window shows the loading sentence before it is visible', () =>
   ok(!/0%/.test(swift), 'the curtain file must not carry a percent template');
 
   ok(BLOCKS.some((b) => b.src === 'boot-curtain.swift' && b.name === 'mt-boot-curtain'));
+});
+
+test('the curtain mark compiles without assigning NSView.tag', () => {
+  const swift = fs.readFileSync(path.join(ROOT, 'app', 'native', 'boot-curtain.swift'), 'utf8');
+  ok(!/\.tag\s*=(?!=)/.test(swift), 'NSView.tag is get-only; the curtain must not assign it');
+  ok(/static let mark = 7701/.test(swift));
+  ok(/override var tag: Int \{\s*Self\.mark\s*\}/.test(swift),
+    'the runtime curtain reports its mark by overriding the getter');
+  const install = methodBody(swift, 'install');
+  const retire = methodBody(swift, 'retire');
+  ok(/sub\.tag == MTBootCurtainView\.mark/.test(install));
+  ok(/identifier\?\.rawValue == "mt-boot-curtain"/.test(install));
+  ok(/NSUserInterfaceItemIdentifier\("mt-boot-curtain"\)/.test(install));
+  ok(!/\.tag\s*=(?!=)/.test(install));
+  ok(/\$0\.tag == MTBootCurtainView\.mark/.test(retire));
+  ok(/identifier\?\.rawValue == "mt-boot-curtain"/.test(retire));
+  const controller = patchedController();
+  ok(controller.includes('MTBootCurtain.shared.install'));
+  ok(!/\.tag\s*=(?!=)/.test(controller), 'the viewDidLoad install patch must not assign tag');
+  const block = BLOCKS.find((b) => b.name === 'mt-boot-curtain' && b.src === 'boot-curtain.swift');
+  ok(block);
+  const pasted = patchMarkerBlockSwift('import WebKit\n', swift, block).swift;
+  ok(pasted.includes('override var tag: Int { Self.mark }'));
+  ok(pasted.includes('NSUserInterfaceItemIdentifier("mt-boot-curtain")'));
+  ok(!/\.tag\s*=(?!=)/.test(pasted), 'the synced curtain block must not assign tag');
+  const storyboard = patchMacStoryboardXml(STORYBOARD).xml;
+  ok(storyboard.includes('identifier="mt-boot-curtain"'));
+  ok(storyboard.includes('tag="7701"'), 'the nib text field keeps a stored control mark');
 });
 
 test('curtain colors are the palette cream and the app shell dark override', () => {

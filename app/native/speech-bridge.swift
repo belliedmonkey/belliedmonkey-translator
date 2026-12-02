@@ -1129,8 +1129,8 @@ final class MTDeviceSpeech {
     /// 2026-09-12 真机实测就是这样）。调用方限频。
     /// **2026-10-04 起走 `MTBackgroundDownloader`**（后台会话 + 断点续传 + 自动重试），
     /// 原因见那个类的注释 —— 真机上最小化 + 断网会以 -1005 收场，而 resume data 明明就在手边。
-    static func fetch(_ url: URL, progress: @escaping (Double) -> Void) async throws -> URL {
-        try await MTBackgroundDownloader.shared.fetch(url, progress: progress)
+    static func fetch(_ url: URL, expectedSize: Int64? = nil, progress: @escaping (Double) -> Void) async throws -> URL {
+        try await MTBackgroundDownloader.shared.fetch(url, expectedSize: expectedSize, progress: progress)
     }
 
     private func loadedLangs() -> [String] { models.values.filter { installed($0) }.map { $0.lang }.sorted() }

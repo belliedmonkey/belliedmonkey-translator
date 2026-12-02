@@ -1497,6 +1497,8 @@ function patchMacWindowXml(src) {
 // viewDidLoad replaces this field with the localized curtain and unhides the
 // web view only once that curtain is in front. Resize runs first: the field
 // must use the resized content rect or it leaves a white margin.
+// The placeholder is an NSTextField, so its tag attribute is the nib's stored
+// NSControl mark. The runtime curtain is an NSView and must not assign tag.
 function listenPrepLoadingZh() {
   const f = path.join(ROOT, 'extension', '_locales', 'zh_CN', 'messages.json');
   const msg = JSON.parse(fs.readFileSync(f, 'utf8')).listen_prep_loading.message;
