@@ -226,7 +226,7 @@ var RequestShape = (() => {
 
   // ─── 高级参数（用户设的；未设 = 键不存在）────────────────────────────────
   const ADV_KEYS = ['reqTemperature', 'reqMaxTokens', 'reqTimeoutSec', 'reqConcurrency',
-    'reqCustomParams', 'reqTranslationReasoning'];
+    'reqCustomParams', 'reqTranslationReasoning', 'reqTranslationPrompt'];
 
   // BEL-257：四把 flow key，记录每个槽里的凭证属于哪个引擎。**不进 SAVE_KEYS**
   // （它们是流程元数据，不是设置页字段；宿主单独写，见 src/store/schema.js）。
@@ -296,6 +296,12 @@ var RequestShape = (() => {
       if (k === 'reqTranslationReasoning') {
         const v = String(raw).trim().toLowerCase();
         if (v === 'on' || v === 'off') out[k] = v;
+        continue;
+      }
+      // BEL-322：自定义翻译提示词，原样保留（只 trim 首尾），不是数值。
+      if (k === 'reqTranslationPrompt') {
+        const v = String(raw);
+        if (v.trim()) out[k] = v.trim();
         continue;
       }
       const n = Number(raw);
