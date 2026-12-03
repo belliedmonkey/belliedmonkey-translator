@@ -107,6 +107,9 @@ const SETTINGS_SCHEMA = (() => {
     reqTimeoutSec:   { default: '', surfaces: ['options'] },
     reqConcurrency:  { default: '', surfaces: ['options'] },
     reqCustomParams: { default: '', surfaces: ['options'], note: 'read-only: surfaced, never written by saveAll' },
+    // BEL-320：翻译推理开关。空 / off = 关闭（建议默认）；on = 打开。
+    // App 与扩展共用同一套翻译请求，两面都要能改。
+    reqTranslationReasoning: { default: '', surfaces: ['options', 'app'] },
     // ── flow markers ──────────────────────────────────────────────────────
     extObSeen:       { default: false, surfaces: ['popup'], note: '[flow] onboarding seen' },
     grantTail:       { default: '',    surfaces: ['popup', 'docs', 'quick', 'onboard', 'app'], note: '[flow] masked key tail' },

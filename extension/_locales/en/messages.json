@@ -4517,5 +4517,11 @@
   "fail_streak_next": {
     "message": "This engine hasn't succeeded 3 times in a row; the latest was HTTP 429 (rate limit). Most of the time it's a configuration or quota issue, and switching engines is faster; you can also try once more.",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "Use reasoning when translating"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "Off by default. Some OpenRouter models spend the output budget on reasoning, so a slightly longer paragraph may return no translation. Closable models have reasoning turned off; models that require reasoning are lowered to the lowest effort. Turn this on if you want reasoning back."
   }
 }

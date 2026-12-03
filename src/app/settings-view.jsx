@@ -1232,7 +1232,15 @@ export default function SettingsView() {
     $('notes-api-key').value = cur.apiKey || '';
     $('notes-base-url').value = cur.apiBaseUrl || '';
     $('notes-model').value = cur.apiModel || '';
+    if ($('adv-translation-reasoning')) {
+      $('adv-translation-reasoning').checked = cur.reqTranslationReasoning === 'on';
+    }
     paintNotesFields(cur.provider || '');
+    try {
+      if (typeof RequestShape !== 'undefined' && RequestShape.prefetchOpenRouterCatalog) {
+        RequestShape.prefetchOpenRouterCatalog();
+      }
+    } catch (_) {}
     // `!== false`：默认开，且不需要往存储里播种默认值（见 src/app/driving-model.js 同款读法）。
     $('drive-play-notes').checked = cur.drivePlayNotes !== false;
     $('listen-capture').checked = cur.listenCapture !== false;
@@ -1435,6 +1443,13 @@ export default function SettingsView() {
     });
     for (const id of ['notes-api-key', 'notes-base-url', 'notes-model']) {
       $(id).addEventListener('change', saveNotesCfg);
+    }
+    if ($('adv-translation-reasoning')) {
+      $('adv-translation-reasoning').addEventListener('change', () => {
+        settingsModel.set({
+          reqTranslationReasoning: $('adv-translation-reasoning').checked ? 'on' : 'off',
+        });
+      });
     }
     wireShapeHint('notes-base-url', 'test-notes-note');
 
@@ -2479,6 +2494,11 @@ export default function SettingsView() {
               <input id="notes-model" type="text" autoComplete="off" autoCapitalize="none"
                 autoCorrect="off" spellCheck="false" />
             </label>
+            <label className="check" id="notes-reasoning-row">
+              <input id="adv-translation-reasoning" type="checkbox" />
+              <span id="adv-translation-reasoning-label">{t('label_adv_translation_reasoning', '翻译时使用推理')}</span>
+            </label>
+            <p className="note" id="adv-translation-reasoning-note">{t('options_adv_translation_reasoning_hint', '默认关闭。部分 OpenRouter 模型会把输出额度用在思考上，稍长段落可能翻不出正文。可关闭的模型会关掉推理；必须推理的模型会降到最低档。需要更强推理时再打开。')}</p>
           </details>
           <label className="field adv-only" hidden={!detail}>
             <button id="btn-test-notes" type="button">{t('engine_test', '测试连接')}</button>

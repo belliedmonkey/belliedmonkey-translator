@@ -4517,5 +4517,11 @@
   "fail_streak_next": {
     "message": "Este motor não teve sucesso 3 vezes seguidas; a última foi HTTP 429 (limite de taxa). Na maioria das vezes é configuração ou cota, trocar de motor é mais rápido; você também pode tentar mais uma vez.",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "Usar raciocínio na tradução"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "Desativado por padrão. Alguns modelos OpenRouter gastam o orçamento de saída com raciocínio, e um parágrafo um pouco mais longo pode voltar sem o texto traduzido. Modelos que podem ser desligados são desligados; os que exigem raciocínio descem ao nível mais baixo. Ligue se quiser o raciocínio de volta."
   }
 }
