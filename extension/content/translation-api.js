@@ -31,7 +31,7 @@ var TranslationAPI = (() => {
   // works regardless of the target language). ───────────────────────────
   function buildSystemPrompt(targetLang) {
     const name = LANG_NAMES[targetLang] || targetLang;
-    return `You are a professional translator. Translate the user's text into ${name}.
+    let prompt = `You are a professional translator. Translate the user's text into ${name}.
 Rules:
 1. Output ONLY the translation — no explanations, notes, or extra content.
 2. Preserve the original formatting and line breaks.
@@ -39,6 +39,15 @@ Rules:
    DO translate ordinary words, place names, and loanwords (including katakana) —
    never leave foreign-script text untranslated.
 4. Make the translation natural and fluent in the target language.`;
+    // BEL-322：用户自定义提示词并入 system（人名、专名、文风）。默认空。
+    // 不是开放任意 JSON 请求体；只追加到指令文本。
+    const extra = (typeof RequestShape !== 'undefined' && RequestShape.prefs)
+      ? String((RequestShape.prefs() || {}).reqTranslationPrompt || '').trim()
+      : '';
+    if (extra) {
+      prompt += '\n\nAdditional instructions from the user (names, proper nouns, and style):\n' + extra;
+    }
+    return prompt;
   }
 
   // ─── Shared transport: timeout + uniform error (status + Retry-After) ──

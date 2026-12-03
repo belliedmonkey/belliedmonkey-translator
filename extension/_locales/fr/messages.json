@@ -4523,5 +4523,14 @@
   },
   "options_adv_translation_reasoning_hint": {
     "message": "Désactivé par défaut. Certains modèles OpenRouter consomment le budget de sortie pour le raisonnement, et un paragraphe un peu plus long peut revenir sans texte traduit. Les modèles désactivables sont coupés ; ceux qui exigent le raisonnement passent au niveau le plus bas. Réactivez-le si vous en avez besoin."
+  },
+  "label_adv_translation_prompt": {
+    "message": "Invite de traduction personnalisée"
+  },
+  "options_adv_translation_prompt_placeholder": {
+    "message": "Exemple : ne pas traduire le nom « Ada » ; ton écrit, adapté à la lecture."
+  },
+  "options_adv_translation_prompt_hint": {
+    "message": "Vide par défaut. Fusionnée dans les instructions de traduction envoyées au modèle, pour les noms, les noms propres et le style de lecture. N’ouvre pas de corps de requête JSON arbitraire."
   }
 }

@@ -1239,6 +1239,9 @@ export default function SettingsView() {
       const v = cur.reqMaxTokens;
       $('adv-max-tokens').value = (v === '' || v == null) ? '' : String(v);
     }
+    if ($('adv-translation-prompt')) {
+      $('adv-translation-prompt').value = cur.reqTranslationPrompt || '';
+    }
     paintNotesFields(cur.provider || '');
     try {
       if (typeof RequestShape !== 'undefined' && RequestShape.prefetchOpenRouterCatalog) {
@@ -1471,6 +1474,15 @@ export default function SettingsView() {
       };
       $('adv-max-tokens').addEventListener('change', saveMax);
       $('adv-max-tokens').addEventListener('blur', saveMax);
+    }
+    if ($('adv-translation-prompt')) {
+      const savePrompt = () => {
+        const v = String($('adv-translation-prompt').value || '').trim();
+        $('adv-translation-prompt').value = v;
+        settingsModel.set({ reqTranslationPrompt: v });
+      };
+      $('adv-translation-prompt').addEventListener('change', savePrompt);
+      $('adv-translation-prompt').addEventListener('blur', savePrompt);
     }
     wireShapeHint('notes-base-url', 'test-notes-note');
 
@@ -2530,6 +2542,12 @@ export default function SettingsView() {
               </datalist>
             </label>
             <p className="note" id="adv-max-tokens-note">{t('options_adv_max_tokens_hint', '只作用于翻译路径，默认 2000。可填 16–32000，也可选用 2048 / 4096 / 8192。上限高于默认思考消耗，稍长段落抬高后仍能留下译文。听译校正额度 512 不受此项影响。')}</p>
+            <label className="field" id="notes-translation-prompt-field">
+              <span id="adv-translation-prompt-label">{t('label_adv_translation_prompt', '自定义翻译提示词')}</span>
+              <textarea id="adv-translation-prompt" rows={4} autoComplete="off" autoCapitalize="none" spellCheck="false"
+                placeholder={t('options_adv_translation_prompt_placeholder', '例如：人名「Ada」保持不译；语气偏书面，适合阅读。')} />
+            </label>
+            <p className="note" id="adv-translation-prompt-note">{t('options_adv_translation_prompt_hint', '默认空。会并入发给模型的翻译指令，用于人名、专名和阅读文风。不会开放任意 JSON 请求体。')}</p>
           </details>
           <label className="field adv-only" hidden={!detail}>
             <button id="btn-test-notes" type="button">{t('engine_test', '测试连接')}</button>

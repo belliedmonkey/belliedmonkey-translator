@@ -4523,5 +4523,14 @@
   },
   "options_adv_translation_reasoning_hint": {
     "message": "Standardmäßig aus. Manche OpenRouter-Modelle verbrauchen das Ausgabelimit fürs Nachdenken, sodass ein etwas längerer Absatz ohne Übersetzungstext zurückkommen kann. Abschaltbare Modelle werden ausgeschaltet; Modelle mit Pflicht-Reasoning werden auf die niedrigste Stufe gesetzt. Einschalten, wenn Sie Reasoning wieder wollen."
+  },
+  "label_adv_translation_prompt": {
+    "message": "Eigenes Übersetzungs-Prompt"
+  },
+  "options_adv_translation_prompt_placeholder": {
+    "message": "z. B.: den Namen „Ada“ nicht übersetzen; schriftlicher Stil zum Lesen."
+  },
+  "options_adv_translation_prompt_hint": {
+    "message": "Standardmäßig leer. Wird in die an das Modell gesendeten Übersetzungsanweisungen übernommen, für Namen, Eigennamen und Lesestil. Es werden keine beliebigen JSON-Requestkörper geöffnet."
   }
 }
