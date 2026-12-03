@@ -4163,10 +4163,10 @@
     "message": "無料枠を使い切りました"
   },
   "fail_credit_next": {
-    "message": "経路を変えるか、自分の API Key を入力してください。"
+    "message": "無料枠カードを開けば、残高の確認、アカウントの切り替え、自分の Key への変更ができます。"
   },
   "fail_go_grant": {
-    "message": "経路を変える"
+    "message": "残高を見る"
   },
   "fail_fill_key": {
     "message": "自分の Key を入力"
@@ -4175,7 +4175,7 @@
     "message": "プールは一時的に使えません"
   },
   "fail_grant_next": {
-    "message": "使い切ったのではありません。しばらくしてから再試行するか、経路を変えてください。"
+    "message": "使い切ったのではありません。しばらくしてから再試行するか、残高を見てください。"
   },
   "fail_model_title": {
     "message": "モデルは無料の対象外です"

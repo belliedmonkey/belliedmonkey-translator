@@ -119,7 +119,8 @@ describe('BEL-274 — provider 402 is UI-only and halts the run', () => {
     eq(FS.surface('credit_exhausted').next, EN.fail_credit_next);
     eq(FS.surface('credit_exhausted').anchor, '#grant');
     eq(FS.surface('credit_exhausted').primary.label, EN.fail_go_grant);
-    eq(FS.surface('credit_exhausted').secondary.label, EN.fail_fill_key);
+    eq(EN.fail_go_grant, 'View credit');
+    eq(FS.surface('credit_exhausted').secondary, null);
     ok(TC.haltMessage('credit_exhausted') !== TC.haltMessage('provider_402'),
       'the relay pool and the user account are different sentences');
     const credit = TC.createEngine({

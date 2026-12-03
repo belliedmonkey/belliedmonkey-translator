@@ -4163,10 +4163,10 @@
     "message": "Free credit used up"
   },
   "fail_credit_next": {
-    "message": "Switch channel, or enter your own API key."
+    "message": "Open the free-credit card to view your balance, switch accounts, or use your own key."
   },
   "fail_go_grant": {
-    "message": "Switch channel"
+    "message": "View credit"
   },
   "fail_fill_key": {
     "message": "Enter your own key"
@@ -4175,7 +4175,7 @@
     "message": "Credit pool unavailable"
   },
   "fail_grant_next": {
-    "message": "You did not use it up. Try again later, or switch channel."
+    "message": "You did not use it up. Try again later, or view your credit."
   },
   "fail_model_title": {
     "message": "Model is not on the free list"
