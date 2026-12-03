@@ -24,6 +24,7 @@ export const SAVE_KEYS = [
   'ttsMode', 'ttsAutoPlay', 'ttsEngine', 'ttsBaseUrl', 'ttsApiKey', 'ttsModel', 'ttsVoice', 'ttsRate',
   'notesProvider', 'notesApiKey', 'notesBaseUrl', 'notesModel',
   'reqTemperature', 'reqMaxTokens', 'reqTimeoutSec', 'reqConcurrency',
+  'reqTranslationReasoning',
   'sttEngine', 'sttApiKey', 'sttBaseUrl', 'sttModel',
 ];
 

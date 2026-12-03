@@ -4518,5 +4518,11 @@
   "fail_streak_next": {
     "message": "同一个引擎连续 3 次没成功，最近一次是 HTTP 429（限流）。多数时候是配置或限额的问题，换引擎更快；想再试一次也可以。",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "翻译时使用推理"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "默认关闭。部分 OpenRouter 模型会把输出额度用在思考上，稍长段落可能翻不出正文。可关闭的模型会关掉推理；必须推理的模型会降到最低档。需要更强推理时再打开。"
   }
 }
