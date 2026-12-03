@@ -11,9 +11,12 @@ var TranslationAPI = (() => {
   const BASE_BACKOFF_MS = 500;
   const JITTER_MS = 400;
   const MAX_RETRIES = 3;
-  // 翻译的输出预算。解析那条是 3000（notes.js，那里有「给推理留头寸」的论证）——
-  // 两个值各自待在自己的论证旁边，是这次归并里唯一不该归并的东西。
-  const MAX_OUT_TRANSLATION = 2000;
+  // 翻译的缺省输出预算。用户可在引擎高级设置里改（reqMaxTokens，默认仍 2000，
+  // 钳制 16–32000）。解析那条是 3000（notes.js）；听译校正是 budget: 512，
+  // 两者都不走翻译上限。常数从 RequestShape 来，避免两处各写一个 2000。
+  const MAX_OUT_TRANSLATION = (typeof RequestShape !== 'undefined'
+    && RequestShape.DEFAULT_MAX_OUT_TRANSLATION)
+    || 2000;
 
   // ─── Language display names ───────────────────────────────────────────
   const LANG_NAMES = {

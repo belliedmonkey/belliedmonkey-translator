@@ -280,10 +280,10 @@
     "message": "留空使用 0.3。数值越低译文越稳定。"
   },
   "label_adv_max_tokens": {
-    "message": "单次最大输出长度"
+    "message": "翻译最大输出 Token"
   },
   "options_adv_max_tokens_hint": {
-    "message": "留空使用 2000。长段落被截断时可调高。"
+    "message": "只作用于翻译路径，默认 2000。可填 16–32000，也可选用 2048 / 4096 / 8192。上限高于默认思考消耗，稍长段落抬高后仍能留下译文。听译校正额度 512 不受此项影响。"
   },
   "label_adv_timeout": {
     "message": "单次请求超时（秒）"

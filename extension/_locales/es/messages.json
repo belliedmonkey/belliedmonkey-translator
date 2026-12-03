@@ -280,10 +280,10 @@
     "message": "En blanco usa 0,3. Cuanto más bajo, más estable la traducción."
   },
   "label_adv_max_tokens": {
-    "message": "Longitud máxima de salida por solicitud"
+    "message": "Tokens máximos de salida de traducción"
   },
   "options_adv_max_tokens_hint": {
-    "message": "En blanco usa 2000. Súbelo si se cortan los párrafos largos."
+    "message": "Solo afecta a la traducción. Valor predeterminado: 2000. Introduzca 16–32000, o elija 2048 / 4096 / 8192. El límite supera con claridad el consumo habitual de razonamiento, así que al subirlo un párrafo un poco más largo aún puede conservar el texto traducido. El presupuesto de corrección 512 no cambia."
   },
   "label_adv_timeout": {
     "message": "Tiempo de espera por solicitud (segundos)"
