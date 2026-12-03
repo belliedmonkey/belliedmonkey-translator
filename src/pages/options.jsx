@@ -2038,11 +2038,16 @@ function Options() {
                 <p className="hint" id="adv-temperature-note">{advCaps.temperature === false ? T('options_adv_unsupported', '当前模型不接受此参数，本次不会发送。') : ''}</p>
               </div>
               <div className="field">
-                <label htmlFor="adv-max-tokens"><span>{T('label_adv_max_tokens', '单次最大输出长度')}</span> <span className="optional">{T('label_optional', '（可选）')}</span></label>
-                <input type="number" id="adv-max-tokens" ref={advMaxRef} step="100" min="16" max="32000" placeholder="2000"
+                <label htmlFor="adv-max-tokens"><span>{T('label_adv_max_tokens', '翻译最大输出 Token')}</span> <span className="optional">{T('label_optional', '（可选）')}</span></label>
+                <input type="number" id="adv-max-tokens" ref={advMaxRef} list="adv-max-tokens-presets" step="100" min="16" max="32000" placeholder="2000"
                   defaultValue={s.reqMaxTokens === '' || s.reqMaxTokens == null ? '' : String(s.reqMaxTokens)}
                   onChange={advNumInput('reqMaxTokens')} onBlur={() => { advNumBlur(); advNumRefresh(); }} disabled={advCaps.budget === false} />
-                <p className="hint">{T('options_adv_max_tokens_hint', '留空使用 2000。长段落被截断时可调高。')}</p>
+                <datalist id="adv-max-tokens-presets">
+                  <option value="2048" />
+                  <option value="4096" />
+                  <option value="8192" />
+                </datalist>
+                <p className="hint">{T('options_adv_max_tokens_hint', '只作用于翻译路径，默认 2000。可填 16–32000，也可选用 2048 / 4096 / 8192。上限高于默认思考消耗，稍长段落抬高后仍能留下译文。听译校正额度 512 不受此项影响。')}</p>
                 <p className="hint" id="adv-max-tokens-note">{advCaps.budget === false ? T('options_adv_unsupported', '当前模型不接受此参数，本次不会发送。') : ''}</p>
               </div>
               <div className="field">

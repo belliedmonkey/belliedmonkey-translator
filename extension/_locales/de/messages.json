@@ -280,10 +280,10 @@
     "message": "Leer = 0,3. Niedriger bedeutet gleichmäßigere Übersetzungen."
   },
   "label_adv_max_tokens": {
-    "message": "Max. Ausgabelänge pro Anfrage"
+    "message": "Max. Ausgabetokens für die Übersetzung"
   },
   "options_adv_max_tokens_hint": {
-    "message": "Leer = 2000. Erhöhen, wenn lange Absätze abgeschnitten werden."
+    "message": "Gilt nur für die Übersetzung. Standard 2000. Eingabe 16–32000 oder 2048 / 4096 / 8192. Die Obergrenze liegt klar über typischem Reasoning-Verbrauch, sodass ein etwas längerer Absatz nach dem Anheben noch einen Übersetzungstext behält. Das Korrekturbudget 512 ist unberührt."
   },
   "label_adv_timeout": {
     "message": "Zeitlimit pro Anfrage (Sekunden)"

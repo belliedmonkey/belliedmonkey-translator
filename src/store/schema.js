@@ -103,7 +103,8 @@ const SETTINGS_SCHEMA = (() => {
     // them; '' must stay '' here or options.html would paint a value the user
     // never chose.
     reqTemperature:  { default: '', surfaces: ['options'] },
-    reqMaxTokens:    { default: '', surfaces: ['options'] },
+    // BEL-321：翻译路径最大输出 token。空 = 默认 2000；钳制见 RequestShape.CLAMP。
+    reqMaxTokens:    { default: '', surfaces: ['options', 'app'] },
     reqTimeoutSec:   { default: '', surfaces: ['options'] },
     reqConcurrency:  { default: '', surfaces: ['options'] },
     reqCustomParams: { default: '', surfaces: ['options'], note: 'read-only: surfaced, never written by saveAll' },

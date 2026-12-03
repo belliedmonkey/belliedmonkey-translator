@@ -263,12 +263,26 @@ var RequestShape = (() => {
     // 下限 0.01 而不是 0：至少一家（minimax）拒收 0，而「0」在数值输入框里是用户最
     // 容易打出来的边界值。
     reqTemperature: [0.01, 2],
+    // BEL-321：翻译路径最大输出。下限避免填 0；上限 32000 明显高于默认思考消耗
+    // （客户例里 reasoning 用满 2000），稍长段落抬上限后仍能留下译文。
     reqMaxTokens: [16, 32000],
     reqTimeoutSec: [5, 120],
     reqConcurrency: [1, 16],
   };
   let _prefs = {};
   let _ready = null;
+
+  // 翻译路径缺省输出预算。设置留空时用它；不是听译校正的 512，也不覆盖 OCR。
+  const DEFAULT_MAX_OUT_TRANSLATION = 2000;
+  const TRANSLATION_MAX_TOKEN_PRESETS = Object.freeze([2048, 4096, 8192]);
+
+  // 只有 intent==='translate' 才采用用户的 reqMaxTokens。听译校正 / 解析 / 识图
+  // 继续用调用方传入的 budget（512 / 3000 / 等），避免翻译上限把校正额度抬飞。
+  function requestedTranslationMax(prefs, o) {
+    if (!o || o.intent !== 'translate') return undefined;
+    if (prefs && prefs.reqMaxTokens > 0) return prefs.reqMaxTokens;
+    return undefined;
+  }
 
   // 「空即未设」在这一个函数里判定，别处不许再判一次。'' / null / undefined / NaN /
   // 越界 一律 ⇒ 该键不出现在 _prefs 里 ⇒ 三态里的「用户没设」。
@@ -650,7 +664,7 @@ var RequestShape = (() => {
     if (o.image && fmt !== 'chat-compat') return { error: 'vision_unsupported', caps };
 
     if (fmt === 'messages-compat') {
-      const budget = (p.reqMaxTokens > 0) ? p.reqMaxTokens : o.budget;
+      const budget = requestedTranslationMax(p, o) || o.budget;
       return {
         headers: grantHeaders({
           'Content-Type': 'application/json',
@@ -680,7 +694,7 @@ var RequestShape = (() => {
       // chat-compat 内部生效——那是唯一真有名字分裂的形状。
       put(body, 'max_output_tokens',
         optional(caps.budget === undefined ? undefined : caps.budget !== false,
-          p.reqMaxTokens, o.budget));
+          requestedTranslationMax(p, o), o.budget));
       // 表存的是 chat-compat 的写法，这条形状只有一处不同：reasoning_effort 要写成
       // 嵌套的 reasoning.effort，顶层写法会 400，原话为证：「In the Responses API,
       // this parameter has moved to 'reasoning.effort'」（实测）。其余字段原样带过去。
@@ -710,7 +724,7 @@ var RequestShape = (() => {
       // 也丢掉：模型的任务由 translation_options 定义，不由提示词定义。
       put(body, 'temperature', optional(caps.temperature, p.reqTemperature, DEFAULT_TEMPERATURE));
       if (caps.budget !== false) {
-        put(body, 'max_tokens', optional(true, p.reqMaxTokens, o.budget));
+        put(body, 'max_tokens', optional(true, requestedTranslationMax(p, o), o.budget));
       }
       applyTranslationReasoningSwitch(body, o, 'chat', p);
       return { headers: grantHeaders(bearer), body: applyCustom(body, o.providerId), extract: extractChat, caps };
@@ -916,7 +930,7 @@ var RequestShape = (() => {
     const budgetName = (typeof caps.budget === 'string') ? caps.budget : 'max_tokens';
     put(body, budgetName,
       optional(caps.budget === undefined ? undefined : caps.budget !== false,
-        p.reqMaxTokens, o.budget));
+        requestedTranslationMax(p, o), o.budget));
     // 最后合并 ⇒ 用户覆盖表。这一行就是「用户赢」。
     return { headers: grantHeaders(bearer), body: applyCustom(body, o.providerId), extract: extractChat, caps };
   }
@@ -994,7 +1008,9 @@ var RequestShape = (() => {
     // 测试直接对它们断言，避免再抄一份 grant id 列表。
     GRANT_IDS, grantHosts, isGrantEndpoint, ownerOf, preflightError, hostOfUrl,
     extractChat, extractMessages, extractResponses, stripThink,
-    DEFAULT_TEMPERATURE, UNKNOWN, ADV_KEYS, CLAMP, translateLang, starvedByReasoning, applyReasoning,
+    DEFAULT_TEMPERATURE, DEFAULT_MAX_OUT_TRANSLATION, TRANSLATION_MAX_TOKEN_PRESETS,
+    UNKNOWN, ADV_KEYS, CLAMP, translateLang, starvedByReasoning, applyReasoning,
+    requestedTranslationMax,
     ingestOpenRouterCatalog, resetOpenRouterCatalog, prefetchOpenRouterCatalog, openRouterCatalogEntry, openRouterReasoningFragment,
     applyTranslationReasoningSwitch, translationReasoningOn, isOpenRouterRequest,
     OPENROUTER_CATALOG_URL, OPENROUTER_REASONING_FALLBACK,
