@@ -4517,5 +4517,11 @@
   "fail_streak_next": {
     "message": "Diese Engine hatte 3 Fehlschläge in Folge; der letzte war HTTP 429 (Ratenlimit). Meist liegt es an der Konfiguration oder am Kontingent, ein Engine-Wechsel ist schneller; du kannst es auch noch einmal versuchen.",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "Beim Übersetzen Reasoning verwenden"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "Standardmäßig aus. Manche OpenRouter-Modelle verbrauchen das Ausgabelimit fürs Nachdenken, sodass ein etwas längerer Absatz ohne Übersetzungstext zurückkommen kann. Abschaltbare Modelle werden ausgeschaltet; Modelle mit Pflicht-Reasoning werden auf die niedrigste Stufe gesetzt. Einschalten, wenn Sie Reasoning wieder wollen."
   }
 }

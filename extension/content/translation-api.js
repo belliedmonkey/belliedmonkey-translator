@@ -548,6 +548,9 @@ Rules:
       // translate-compat 用它替代提示词里的目标语言；别的形状忽略它。
       targetLang,
       budget: MAX_OUT_TRANSLATION,
+      // BEL-320：只有翻译路径带这个意图。听译校正 / 识图 / 语种探测走 listenPass
+      // 或 ocr，不关、不降档推理，也不改 budget: 512。
+      intent: 'translate',
     });
     // 「这次按哪一行表发的、实际发了哪些字段」—— 设置页与 verify-provider 都要它。
     // 没有这两行的话，「我们发了什么」又只能靠读源码或抓包去猜。

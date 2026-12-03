@@ -4517,5 +4517,11 @@
   "fail_streak_next": {
     "message": "このエンジンは 3 回連続で成功していません。直近は HTTP 429（レート制限）でした。多くは設定か利用上限の問題で、エンジンを変えるほうが早いです。もう一度試すこともできます。",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "翻訳時に推論を使う"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "初期値はオフです。一部の OpenRouter モデルは出力予算を思考に使い、少し長い段落だと本文の訳が出ないことがあります。切れるモデルは推論をオフにし、必須のモデルは最も低い努力度に下げます。推論が必要ならオンにしてください。"
   }
 }

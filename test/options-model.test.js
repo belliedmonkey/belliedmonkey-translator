@@ -14,8 +14,8 @@ const M = loadSrc('src/pages/options-model.js', 'OptionsModel').OptionsModel;
 const SCHEMA = loadSrc('src/store/schema.js', 'SETTINGS_SCHEMA').SETTINGS_SCHEMA;
 
 describe('SAVE_KEYS 对账 schema（saveNow 的键域）', () => {
-  test('33 个键、无重复', () => {
-    eq(M.SAVE_KEYS.length, 33, '数量变了就要连着 options.jsx 的 saveNow 一起看');
+  test('34 个键、无重复', () => {
+    eq(M.SAVE_KEYS.length, 34, '数量变了就要连着 options.jsx 的 saveNow 一起看');
     eq(new Set(M.SAVE_KEYS).size, M.SAVE_KEYS.length, '有重复键');
   });
 
