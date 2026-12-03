@@ -4523,5 +4523,14 @@
   },
   "options_adv_translation_reasoning_hint": {
     "message": "初期値はオフです。一部の OpenRouter モデルは出力予算を思考に使い、少し長い段落だと本文の訳が出ないことがあります。切れるモデルは推論をオフにし、必須のモデルは最も低い努力度に下げます。推論が必要ならオンにしてください。"
+  },
+  "label_adv_translation_prompt": {
+    "message": "カスタム翻訳プロンプト"
+  },
+  "options_adv_translation_prompt_placeholder": {
+    "message": "例：人名「Ada」はそのまま。読みやすい書き言葉で。"
+  },
+  "options_adv_translation_prompt_hint": {
+    "message": "初期値は空です。モデルに送る翻訳指示へ併合され、人名・固有名詞・読み向けの文体に使います。任意の JSON リクエスト本文は開きません。"
   }
 }

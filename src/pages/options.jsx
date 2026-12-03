@@ -487,6 +487,10 @@ function Options() {
       const el = (typeof document !== 'undefined') && document.getElementById('adv-translation-reasoning');
       if (el) patch.reqTranslationReasoning = el.checked ? 'on' : 'off';
     }
+    {
+      const el = (typeof document !== 'undefined') && document.getElementById('adv-translation-prompt');
+      if (el) patch.reqTranslationPrompt = String(el.value || '').trim();
+    }
     patch.learnDailyNew = dailyNewClamp(dailyNewRef.current ? dailyNewRef.current.value : '', LearnScheduler.DEFAULTS.dailyNew);
     // 键域兜一道：setMany 对未知键整单拒绝，SAVE_KEYS 之外的一个都不能混进来。
     const filtered = {};
@@ -2049,6 +2053,13 @@ function Options() {
                 </datalist>
                 <p className="hint">{T('options_adv_max_tokens_hint', '只作用于翻译路径，默认 2000。可填 16–32000，也可选用 2048 / 4096 / 8192。上限高于默认思考消耗，稍长段落抬高后仍能留下译文。听译校正额度 512 不受此项影响。')}</p>
                 <p className="hint" id="adv-max-tokens-note">{advCaps.budget === false ? T('options_adv_unsupported', '当前模型不接受此参数，本次不会发送。') : ''}</p>
+              </div>
+              <div className="field">
+                <label htmlFor="adv-translation-prompt"><span>{T('label_adv_translation_prompt', '自定义翻译提示词')}</span> <span className="optional">{T('label_optional', '（可选）')}</span></label>
+                <textarea id="adv-translation-prompt" rows={4} placeholder={T('options_adv_translation_prompt_placeholder', '例如：人名「Ada」保持不译；语气偏书面，适合阅读。')}
+                  defaultValue={s.reqTranslationPrompt || ''}
+                  onBlur={async (e) => { await SettingsStore.set('reqTranslationPrompt', String(e.target.value || '').trim()); }} />
+                <p className="hint">{T('options_adv_translation_prompt_hint', '默认空。会并入发给模型的翻译指令，用于人名、专名和阅读文风。不会开放任意 JSON 请求体。')}</p>
               </div>
               <div className="field">
                 <label htmlFor="adv-timeout"><span>{T('label_adv_timeout', '单次请求超时（秒）')}</span> <span className="optional">{T('label_optional', '（可选）')}</span></label>
