@@ -4163,10 +4163,10 @@
     "message": "Crédito gratis agotado"
   },
   "fail_credit_next": {
-    "message": "Cambia de canal o escribe tu propia API Key."
+    "message": "Abre la tarjeta de crédito gratis para ver el saldo, cambiar de cuenta o usar tu propia clave."
   },
   "fail_go_grant": {
-    "message": "Cambiar de canal"
+    "message": "Ver crédito"
   },
   "fail_fill_key": {
     "message": "Escribir mi Key"
@@ -4175,7 +4175,7 @@
     "message": "El fondo no está disponible"
   },
   "fail_grant_next": {
-    "message": "No se te acabó. Prueba más tarde o cambia de canal."
+    "message": "No se te acabó. Prueba más tarde o ve el crédito."
   },
   "fail_model_title": {
     "message": "El modelo no está en la lista gratis"

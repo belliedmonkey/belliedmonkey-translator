@@ -4163,10 +4163,10 @@
     "message": "무료 한도를 다 썼습니다"
   },
   "fail_credit_next": {
-    "message": "경로를 바꾸거나, 자신의 API Key를 입력하세요."
+    "message": "무료 한도 카드를 열면 한도를 확인하고, 계정을 바꾸거나, 자신의 Key를 사용할 수 있습니다."
   },
   "fail_go_grant": {
-    "message": "경로 바꾸기"
+    "message": "한도 보기"
   },
   "fail_fill_key": {
     "message": "자신의 Key 입력"
@@ -4175,7 +4175,7 @@
     "message": "풀을 잠시 쓸 수 없습니다"
   },
   "fail_grant_next": {
-    "message": "다 쓴 것이 아닙니다. 나중에 다시 시도하거나 경로를 바꾸세요."
+    "message": "다 쓴 것이 아닙니다. 나중에 다시 시도하거나 한도를 확인하세요."
   },
   "fail_model_title": {
     "message": "모델이 무료 목록에 없습니다"

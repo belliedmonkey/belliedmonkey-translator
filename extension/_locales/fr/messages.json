@@ -4163,10 +4163,10 @@
     "message": "Crédit gratuit épuisé"
   },
   "fail_credit_next": {
-    "message": "Changez de canal, ou saisissez votre propre clé API."
+    "message": "Ouvrez la carte de crédit gratuit pour voir le solde, changer de compte, ou utiliser votre propre clé."
   },
   "fail_go_grant": {
-    "message": "Changer de canal"
+    "message": "Voir le crédit"
   },
   "fail_fill_key": {
     "message": "Saisir ma clé"
@@ -4175,7 +4175,7 @@
     "message": "Le pool est indisponible"
   },
   "fail_grant_next": {
-    "message": "Ce n'est pas vous qui l'avez épuisé. Réessayez plus tard ou changez de canal."
+    "message": "Ce n'est pas vous qui l'avez épuisé. Réessayez plus tard ou consultez le crédit."
   },
   "fail_model_title": {
     "message": "Le modèle n’est pas sur la liste gratuite"

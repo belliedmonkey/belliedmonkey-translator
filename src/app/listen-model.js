@@ -2936,7 +2936,7 @@ const listenModel = (() => {
     gen++;
     cfg = null;
     accountReset = true;
-    // BEL-323：停泵闸（credit_exhausted 的停机卡 +「去改通道 / 填自己的 Key」两个出口）
+    // BEL-323：停泵闸（credit_exhausted 的停机卡 +「去看额度」主按钮）
     // 是内存态，只在 start() 里重建。换号/退出若不复位，它会把上一账号的用尽态一直画在
     // 新账号的同一场会话上 —— 这就是 2026-11-27 用户实测到的残留。
     const wasHalted = trHalt.blocksPump();
