@@ -4524,5 +4524,14 @@
   },
   "options_adv_translation_reasoning_hint": {
     "message": "默认关闭。部分 OpenRouter 模型会把输出额度用在思考上，稍长段落可能翻不出正文。可关闭的模型会关掉推理；必须推理的模型会降到最低档。需要更强推理时再打开。"
+  },
+  "label_adv_translation_prompt": {
+    "message": "自定义翻译提示词"
+  },
+  "options_adv_translation_prompt_placeholder": {
+    "message": "例如：人名「Ada」保持不译；语气偏书面，适合阅读。"
+  },
+  "options_adv_translation_prompt_hint": {
+    "message": "默认空。会并入发给模型的翻译指令，用于人名、专名和阅读文风。不会开放任意 JSON 请求体。"
   }
 }

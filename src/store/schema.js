@@ -111,6 +111,8 @@ const SETTINGS_SCHEMA = (() => {
     // BEL-320：翻译推理开关。空 / off = 关闭（建议默认）；on = 打开。
     // App 与扩展共用同一套翻译请求，两面都要能改。
     reqTranslationReasoning: { default: '', surfaces: ['options', 'app'] },
+    // BEL-322：自定义翻译提示词。空 = 只用内置 system 指令；并入翻译 system，不是 JSON 请求体。
+    reqTranslationPrompt: { default: '', surfaces: ['options', 'app'] },
     // ── flow markers ──────────────────────────────────────────────────────
     extObSeen:       { default: false, surfaces: ['popup'], note: '[flow] onboarding seen' },
     grantTail:       { default: '',    surfaces: ['popup', 'docs', 'quick', 'onboard', 'app'], note: '[flow] masked key tail' },
