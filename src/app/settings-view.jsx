@@ -1235,6 +1235,10 @@ export default function SettingsView() {
     if ($('adv-translation-reasoning')) {
       $('adv-translation-reasoning').checked = cur.reqTranslationReasoning === 'on';
     }
+    if ($('adv-max-tokens')) {
+      const v = cur.reqMaxTokens;
+      $('adv-max-tokens').value = (v === '' || v == null) ? '' : String(v);
+    }
     paintNotesFields(cur.provider || '');
     try {
       if (typeof RequestShape !== 'undefined' && RequestShape.prefetchOpenRouterCatalog) {
@@ -1450,6 +1454,23 @@ export default function SettingsView() {
           reqTranslationReasoning: $('adv-translation-reasoning').checked ? 'on' : 'off',
         });
       });
+    }
+    if ($('adv-max-tokens')) {
+      const clampMax = (raw) => {
+        const cl = (typeof RequestShape !== 'undefined' && RequestShape.CLAMP && RequestShape.CLAMP.reqMaxTokens) || [16, 32000];
+        const t = String(raw == null ? '' : raw).trim();
+        if (!t) return '';
+        const n = Number(t);
+        if (!isFinite(n)) return '';
+        return Math.max(cl[0], Math.min(cl[1], Math.round(n)));
+      };
+      const saveMax = () => {
+        const v = clampMax($('adv-max-tokens').value);
+        $('adv-max-tokens').value = v === '' ? '' : String(v);
+        settingsModel.set({ reqMaxTokens: v });
+      };
+      $('adv-max-tokens').addEventListener('change', saveMax);
+      $('adv-max-tokens').addEventListener('blur', saveMax);
     }
     wireShapeHint('notes-base-url', 'test-notes-note');
 
@@ -2499,6 +2520,16 @@ export default function SettingsView() {
               <span id="adv-translation-reasoning-label">{t('label_adv_translation_reasoning', '翻译时使用推理')}</span>
             </label>
             <p className="note" id="adv-translation-reasoning-note">{t('options_adv_translation_reasoning_hint', '默认关闭。部分 OpenRouter 模型会把输出额度用在思考上，稍长段落可能翻不出正文。可关闭的模型会关掉推理；必须推理的模型会降到最低档。需要更强推理时再打开。')}</p>
+            <label className="field" id="notes-max-tokens-field">
+              <span id="adv-max-tokens-label">{t('label_adv_max_tokens', '翻译最大输出 Token')}</span>
+              <input id="adv-max-tokens" type="number" list="adv-max-tokens-presets" step="100" min="16" max="32000" placeholder="2000" autoComplete="off" />
+              <datalist id="adv-max-tokens-presets">
+                <option value="2048" />
+                <option value="4096" />
+                <option value="8192" />
+              </datalist>
+            </label>
+            <p className="note" id="adv-max-tokens-note">{t('options_adv_max_tokens_hint', '只作用于翻译路径，默认 2000。可填 16–32000，也可选用 2048 / 4096 / 8192。上限高于默认思考消耗，稍长段落抬高后仍能留下译文。听译校正额度 512 不受此项影响。')}</p>
           </details>
           <label className="field adv-only" hidden={!detail}>
             <button id="btn-test-notes" type="button">{t('engine_test', '测试连接')}</button>

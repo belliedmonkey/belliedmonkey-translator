@@ -280,10 +280,10 @@
     "message": "Blank uses 0.3. Lower is steadier."
   },
   "label_adv_max_tokens": {
-    "message": "Max output per request"
+    "message": "Max translation output tokens"
   },
   "options_adv_max_tokens_hint": {
-    "message": "Blank uses 2000. Raise it if long paragraphs get cut off."
+    "message": "Applies only to translation. Default 2000. Enter 16–32000, or pick 2048 / 4096 / 8192. The upper bound is well above default reasoning use, so raising it can still leave a translation body. The listen-correct budget of 512 is not affected."
   },
   "label_adv_timeout": {
     "message": "Request timeout (seconds)"
