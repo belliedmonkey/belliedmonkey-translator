@@ -1,9 +1,9 @@
 // test/bel323-exhausted-switch.test.js — BEL-323：听译额度用尽后，换到仍有额度的
-// 账号，用尽态（停机卡 + 「去改通道 / 填自己的 Key」两个出口）必须在**同一场会话**
+// 账号，用尽态（停机卡 + 「去看额度」主按钮）必须在**同一场会话**
 // 里及时消失；余额与后续用量都归新账号。
 //
 // 事故形态（2026-11-27 用户实测）：A 的免费额度用尽 ⇒ 翻译泵停机、结果区画出
-// credit_exhausted 停机卡；退出 A、登录 B（或应用内换号）⇒ 卡与两个按钮仍留在
+// credit_exhausted 停机卡；退出 A、登录 B（或应用内换号）⇒ 卡与主按钮仍留在
 // 页面上，A 的旧 cfg / 余额也还挂在内存里。根因有三个，缺一都不算修好：
 //   1. trHalt（n26-session 的停泵闸）只在 start() 里重建 —— 换号路径从不复位；
 //   2. accountChanged() 把 cfg 置空后没有为 B 重新读一次 ⇒ 继续听时一句都译不出来，
@@ -232,7 +232,8 @@ describe('BEL-323 — 听译额度用尽后换号，停机面与旧令牌必须�
     const before = A.failView();
     eq(before.shown, true, '用尽后没有停机卡');
     eq(before.primary.landing, 'grant-card');
-    eq(before.secondary.landing, 'notes-provider');
+    eq(before.primary.label, '去看额度');
+    eq(before.secondary, null);
     eq(before.meter, '$0.20 / $0.20');
     eq(box.tokens[0], A_TOKEN, '用尽那一句不是用 A 的令牌发的');
     const sessionId = A._debug().id;
@@ -247,7 +248,7 @@ describe('BEL-323 — 听译额度用尽后换号，停机面与旧令牌必须�
     eq(A._debug().id, sessionId, '换号把会话换掉了 —— 不是「同一场会话」');
     eq(A._debug().n26.halted, false, '换号后停泵闸还关着');
     eq(A._debug().n26.code, '');
-    eq(A.failView().shown, false, '换号后停机卡 / 换 key 两个按钮仍留在页面上');
+    eq(A.failView().shown, false, '换号后停机卡仍留在页面上');
     eq(A._debug().cfgReady, true, '换号后没有为 B 重新读 cfg —— 下一句仍会拿 A 的令牌或直接不发');
     const meter = A.meterView();
     eq(meter.shown, true, '换号后额度条没换到 B');

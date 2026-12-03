@@ -4164,10 +4164,10 @@
     "message": "免费额度用完"
   },
   "fail_credit_next": {
-    "message": "去改通道，或填自己的 API Key。"
+    "message": "打开免费额度卡，可查看额度、换账号，或改用自己的 Key。"
   },
   "fail_go_grant": {
-    "message": "去改通道"
+    "message": "去看额度"
   },
   "fail_fill_key": {
     "message": "填自己的 Key"
@@ -4176,7 +4176,7 @@
     "message": "池子暂不可用"
   },
   "fail_grant_next": {
-    "message": "不是你用完了，稍后再试或改通道。"
+    "message": "不是你用完了，稍后再试或去看额度。"
   },
   "fail_model_title": {
     "message": "模型不在免费名单"

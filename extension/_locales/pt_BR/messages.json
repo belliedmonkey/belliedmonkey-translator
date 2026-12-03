@@ -4163,10 +4163,10 @@
     "message": "Crédito grátis esgotado"
   },
   "fail_credit_next": {
-    "message": "Troque o canal ou informe sua própria API Key."
+    "message": "Abra o cartão de crédito grátis para ver o saldo, trocar de conta ou usar sua própria Key."
   },
   "fail_go_grant": {
-    "message": "Trocar de canal"
+    "message": "Ver crédito"
   },
   "fail_fill_key": {
     "message": "Informar minha Key"
@@ -4175,7 +4175,7 @@
     "message": "O pool está indisponível"
   },
   "fail_grant_next": {
-    "message": "Não foi você que esgotou. Tente de novo mais tarde ou troque o canal."
+    "message": "Não foi você que esgotou. Tente de novo mais tarde ou veja o crédito."
   },
   "fail_model_title": {
     "message": "O modelo não está na lista grátis"

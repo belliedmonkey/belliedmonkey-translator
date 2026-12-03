@@ -4163,10 +4163,10 @@
     "message": "Freiguthaben aufgebraucht"
   },
   "fail_credit_next": {
-    "message": "Kanal wechseln oder eigenen API-Key eintragen."
+    "message": "Öffnen Sie die Freiguthaben-Karte, um den Stand zu prüfen, das Konto zu wechseln oder einen eigenen Key zu verwenden."
   },
   "fail_go_grant": {
-    "message": "Kanal wechseln"
+    "message": "Guthaben ansehen"
   },
   "fail_fill_key": {
     "message": "Eigenen Key eintragen"
@@ -4175,7 +4175,7 @@
     "message": "Pool gerade nicht verfügbar"
   },
   "fail_grant_next": {
-    "message": "Nicht aufgebraucht. Später erneut versuchen oder den Kanal wechseln."
+    "message": "Nicht aufgebraucht. Später erneut versuchen oder das Guthaben ansehen."
   },
   "fail_model_title": {
     "message": "Modell steht nicht auf der Freiliste"
