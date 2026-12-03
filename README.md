@@ -121,6 +121,14 @@ re-applying it drifts silently ([#51](https://github.com/belliedmonkey/belliedmo
 
 ---
 
+## What's new (1.23.4)
+
+- **First-launch language packs**: if the first download fails, you can enter the app now and finish the packs later.
+- **Free credit**: a failed claim no longer shows “quota used up”; a dropped network or a timeout asks you to retry.
+- **Sign-in**: if Sign in with Apple fails, you can retry or use email / Google instead.
+- **Error messages**: translation failures are more precise and split by cause.
+- Own-key tokens and free-credit tokens stay isolated.
+
 ## What's new (1.23.3)
 
 - **Merged back the user-visible surfaces already shipped on 1.23.2-intl**: the Thai speech route with a key kept on this device, the caption desk and Split View caption layout, and the Duo home cards.
