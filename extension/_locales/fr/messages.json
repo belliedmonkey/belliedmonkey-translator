@@ -4517,5 +4517,11 @@
   "fail_streak_next": {
     "message": "Ce moteur n'a pas réussi 3 fois d'affilée ; le dernier était HTTP 429 (limite de débit). Le plus souvent, c'est la configuration ou le quota, changer de moteur est plus rapide ; vous pouvez aussi réessayer.",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "Utiliser le raisonnement pour la traduction"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "Désactivé par défaut. Certains modèles OpenRouter consomment le budget de sortie pour le raisonnement, et un paragraphe un peu plus long peut revenir sans texte traduit. Les modèles désactivables sont coupés ; ceux qui exigent le raisonnement passent au niveau le plus bas. Réactivez-le si vous en avez besoin."
   }
 }

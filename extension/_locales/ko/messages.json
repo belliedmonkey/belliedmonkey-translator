@@ -4517,5 +4517,11 @@
   "fail_streak_next": {
     "message": "이 엔진은 3회 연속 성공하지 못했고, 마지막은 HTTP 429(속도 제한)였습니다. 대부분 설정이나 한도 문제라 엔진을 바꾸는 편이 빠릅니다. 한 번 더 시도할 수도 있습니다.",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "번역할 때 추론 사용"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "기본값은 끄기입니다. 일부 OpenRouter 모델은 출력 한도를 사고에 써서, 조금 긴 문단에서는 본문 번역이 나오지 않을 수 있습니다. 끌 수 있는 모델은 추론을 끄고, 필수인 모델은 가장 낮은 단계로 내립니다. 추론이 필요하면 켜세요."
   }
 }

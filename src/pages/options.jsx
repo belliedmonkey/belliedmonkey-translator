@@ -483,6 +483,10 @@ function Options() {
     patch.reqMaxTokens = advNumClamp(advMaxRef.current ? advMaxRef.current.value : '', cl.reqMaxTokens);
     patch.reqTimeoutSec = advNumClamp(advTimeoutRef.current ? advTimeoutRef.current.value : '', cl.reqTimeoutSec);
     patch.reqConcurrency = advNumClamp(advConcRef.current ? advConcRef.current.value : '', cl.reqConcurrency);
+    {
+      const el = (typeof document !== 'undefined') && document.getElementById('adv-translation-reasoning');
+      if (el) patch.reqTranslationReasoning = el.checked ? 'on' : 'off';
+    }
     patch.learnDailyNew = dailyNewClamp(dailyNewRef.current ? dailyNewRef.current.value : '', LearnScheduler.DEFAULTS.dailyNew);
     // 键域兜一道：setMany 对未知键整单拒绝，SAVE_KEYS 之外的一个都不能混进来。
     const filtered = {};
@@ -1610,6 +1614,12 @@ function Options() {
 
   const btnAdvanced = () => {
     setAdvOpen(!advOpen);
+    // BEL-320：打开高级参数时刷新公开目录（无 key，非付费探针）。失败保持快照。
+    try {
+      if (typeof RequestShape !== 'undefined' && RequestShape.prefetchOpenRouterCatalog) {
+        RequestShape.prefetchOpenRouterCatalog();
+      }
+    } catch (_) {}
   };
 
   // 输入时只更新提示（不写存储），失焦时才落盘 —— 打字过程中每个字符都写一次存储
@@ -2010,6 +2020,15 @@ function Options() {
               <button id="btn-advanced" className="secondary" onClick={btnAdvanced}>{T('options_advanced', '高级参数')}</button>
             </div>
             <div id="advanced-config" hidden={!advOpen}>
+              <div className="field row">
+                <label htmlFor="adv-translation-reasoning">{T('label_adv_translation_reasoning', '翻译时使用推理')}</label>
+                <label className="switch">
+                  <input type="checkbox" id="adv-translation-reasoning" checked={s.reqTranslationReasoning === 'on'}
+                    onChange={async (e) => { await SettingsStore.set('reqTranslationReasoning', e.target.checked ? 'on' : 'off'); }} />
+                  <span className="slider" />
+                </label>
+                <p className="hint">{T('options_adv_translation_reasoning_hint', '默认关闭。部分 OpenRouter 模型会把输出额度用在思考上，稍长段落可能翻不出正文。可关闭的模型会关掉推理；必须推理的模型会降到最低档。需要更强推理时再打开。')}</p>
+              </div>
               <div className="field">
                 <label htmlFor="adv-temperature"><span>{T('label_adv_temperature', '随机度 temperature')}</span> <span className="optional">{T('label_optional', '（可选）')}</span></label>
                 <input type="number" id="adv-temperature" ref={advTempRef} step="0.1" min="0.01" max="2" placeholder="0.3"
