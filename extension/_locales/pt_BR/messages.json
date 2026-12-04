@@ -4532,5 +4532,23 @@
   },
   "options_adv_translation_prompt_hint": {
     "message": "Vazio por padrão. É incorporado às instruções de tradução enviadas ao modelo, para nomes, nomes próprios e o estilo de leitura. Não abre corpos JSON arbitrários."
+  },
+  "grant_receipt_title": {
+    "message": "Crédito grátis pronto"
+  },
+  "grant_receipt_body": {
+    "message": "Seu crédito de teste foi resgatado. Tente um início real do microfone com Ouvir ou Legendas ao vivo — só abrir a página não conta. Confirmação de dispositivo e microfone vem antes; nada inicia sozinho."
+  },
+  "grant_receipt_cta_listen": {
+    "message": "Começar a primeira escuta"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "Começar as primeiras legendas ao vivo"
+  },
+  "grant_receipt_dismiss": {
+    "message": "Agora não"
+  },
+  "grant_companion_tip": {
+    "message": "Acompanhamento único: diga uma ou duas frases e espere a tradução. Depois do primeiro sucesso, este aviso não volta."
   }
 }

@@ -43,6 +43,7 @@ import * as FirstRun from './firstrun.js';   // 首屏三段式的纯判定（#5
 import * as PackProgress from './pack-progress.js';
 import * as ASRQuota from './asr-quota.js';   // 识别语言名额的本机记忆（第 5 轮 A / 改稿 H）
 import * as TelemetrySession from './telemetry-session.js';   // BEL-223/225/226 的冷启会话
+import * as GrantFirstValue from './grant-first-value.js'; // BEL-342 领额回执+陪跑
 import * as PackPending from './pack-pending.js';   // BEL-269：首页「语言包未就绪」的共享真值
 import { withUtm } from '../shared/utm.js'; // BEL-155 官网外链 UTM
 import { createAppleFailureUi, classifyAppleResult } from './apple-native.js'; // BEL-272 原生 Apple 失败出口
@@ -869,7 +870,15 @@ export function bootShell() {
     write: (patch) => new Promise((res) => {
       try { chrome.storage.local.set(patch, res); } catch (_) { res(); }
     }),
-    claimAndApply: (o) => settingsModel.claimAndApply(o),
+    claimAndApply: async (o) => {
+      const r = await settingsModel.claimAndApply(Object.assign({ path: 'silent' }, o || {}));
+      try {
+        if (r && r.claimed && !r.stale) {
+          GrantFirstValue.afterSilentClaim(r.claimed).catch(() => {});
+        }
+      } catch (_) {}
+      return r;
+    },
   });
   // 退出登录的清理由 show(null) 调用，判据与换号相同（clearForAccountSwitch）。
   // 这里**没有** `if (cur.grantTail)`：尾号丢了也必须靠 ^bmg_ 前缀清掉旧令牌。
@@ -907,8 +916,16 @@ export function bootShell() {
     // selfTest:false —— 登录那一刻弹一张三行自检卡会盖住引导；那一刻的回执就是引导下一屏
     // 「就地试一句」本身（真的翻一句，比三行「通了」更像证据）。
     try {
-      await settingsModel.claimAndApply({ overwrite: false, selfTest: false });
+      const claimedRes = await settingsModel.claimAndApply({
+        overwrite: false, selfTest: false, path: 'silent',
+      });
       claimFailed = false;
+      // BEL-342：仅第一次静默成功领取（!reused）触发回执/陪跑；失败路径不进。
+      try {
+        if (claimedRes && claimedRes.claimed && !claimedRes.stale) {
+          GrantFirstValue.afterSilentClaim(claimedRes.claimed).catch(() => {});
+        }
+      } catch (_) {}
     } catch (e) {
       claimFailed = true;          // 交给状态行去说人话；错误本身仍然由 autoClaimGrant 的 catch 吞掉
       throw e;
@@ -4396,6 +4413,13 @@ export function bootShell() {
     // P1-2：listen 的「从哪来」只认这个显式 getter；启动恢复时 currentSession
     // 已由 show()/LearnAuth 落定，杀进程重开也能回到正确的首页。
     AppListen.wire({ openSettings, session: () => currentSession });
+    // BEL-342：回执 CTA 只走现网两张入口（listenModel.open / open('subtitle')），不自动开麦。
+    try {
+      GrantFirstValue.bind({
+        openListen: () => { try { AppListen.open(); } catch (_) {} },
+        openLiveCaption: () => { try { AppListen.open('subtitle'); } catch (_) {} },
+      });
+    } catch (_) {}
     AppDocs.wire({ openSettings });
     // 快速翻译（§9.9）：macOS 才有原生半边；别的壳上 quick-probe 没人回，这一行就是空操作。
     // 确认框用页内的 LearnDialog —— App 里 window.confirm 恒为 false。

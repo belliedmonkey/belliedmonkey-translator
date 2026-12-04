@@ -36,6 +36,7 @@ import * as PackProgress from './pack-progress.js';
 import * as ASRQuota from './asr-quota.js';   // 识别语言名额的本机记忆（第 5 轮 A / 改稿 H）
 import * as MicPerm from './mic-permission.js';   // BEL-273：进听译前的麦克风权限状态机
 import * as TelemetrySession from './telemetry-session.js';   // BEL-223/225/226 的 launch_id/surface/gate
+import * as GrantFirstValue from './grant-first-value.js'; // BEL-342 陪跑停掉 / 离开收口
 import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, packTierFromAttempts, createVadRepairBudget } from './pack-unit.js';   // BEL-290：两处裸 ensureVad 的 start→ok/fail；BEL-328：VAD 换源 tier
 import { packRetryShared, packFailureReason } from './pack-retry-policy.js';   // BEL-326：冷却/24h 上限（与首启包屏同一份规则）
 import * as PackPending from './pack-pending.js';   // BEL-269：跳过包屏后入口必须说「包未就绪」
@@ -518,6 +519,13 @@ const listenModel = (() => {
     if ((!ok || packsPending) && !trackedNoLive) {
       trackedNoLive = true;
       try { if (typeof MTTelemetry !== 'undefined') MTTelemetry.track('asr_entry', { surface: 'app_home', result: 'no_live' }); } catch (_) {}
+      // BEL-342：回执资格快照 —— 设备不可用 vs 仅包未就绪要分开（工作流 2 只吃前者）。
+      try {
+        TelemetrySession.noteHomeNoLive({
+          deviceUnavailable: !ok,
+          packsPending: !!packsPending,
+        });
+      } catch (_) {}
     }
     // 写序同原文的 DOM 写序：refreshEntry **先**写对话行，refreshSubtitleEntry 在里面读它
     // 刚写的文案做「合成一句」比对 —— 所以这里先落 listen 数据，再 await 字幕行，最后统一 bump。
@@ -950,6 +958,8 @@ const listenModel = (() => {
         MTTelemetry.track('translate_ok', { provider: tmProvider(), kind: 'subtitle', surface: funnelSurface() });
       }
     } catch (_) {}
+    // BEL-342：首次 translate_ok 后停掉陪跑（stopped_after_ok），本安装不再出示。
+    try { GrantFirstValue.onTranslateOk(funnelSurface()); } catch (_) {}
   }
   function tmFail(e) {
     if (!session || !e) return;
@@ -3502,6 +3512,8 @@ const listenModel = (() => {
     if (seg) { try { seg.dispose(); } catch (_) {} }   // P1-1：清掉计时器，停掉旧会话的在途
     seg = null; segDegrade = false; segSpeakN = 0;
     $('app-listen').hidden = true;   // shell 级直写（JSX 恒 true，React 不覆盖 —— 头注释）
+    // BEL-342：陪跑界面结束（finished ≠ 开麦/成功）。
+    try { GrantFirstValue.onCompanionFinished(); } catch (_) {}
     // 离开时按**当下**的登录态回，而不是永远回进入时那一页：会话期间真退出了，
     // 这里也必须落到登录页，不能拿旧的 cameFrom 冒充。
     cameFrom = sourceNow();

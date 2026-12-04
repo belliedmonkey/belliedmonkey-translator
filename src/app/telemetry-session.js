@@ -90,6 +90,68 @@ function uuid() {
 
 export function launchId() { return LAUNCH_ID; }
 
+// ── BEL-342 首页探测快照（同一次冷启）────────────────────────────────────
+// 回执判定要等「这次首页探测」：listen-model refreshEntry / asr_entry no_live 写入这里。
+// 无可用探测时 gate_result / os_meets_min 整键省略（令文锁定）。
+let homeProbe = {
+  ready: false,
+  gate_result: '',
+  os_meets_min: undefined,
+  home_no_live: false,
+  device_unavailable: false,
+  packs_pending: false,
+};
+const homeProbeWaiters = [];
+
+function notifyHomeProbe() {
+  const snap = homeProbeSnapshot();
+  while (homeProbeWaiters.length) {
+    const w = homeProbeWaiters.shift();
+    try { w(snap); } catch (_) {}
+  }
+}
+
+export function homeProbeSnapshot() {
+  return {
+    ready: !!homeProbe.ready,
+    gate_result: homeProbe.gate_result || '',
+    os_meets_min: homeProbe.os_meets_min,
+    home_no_live: !!homeProbe.home_no_live,
+    device_unavailable: !!homeProbe.device_unavailable,
+    packs_pending: !!homeProbe.packs_pending,
+  };
+}
+
+export function noteHomeNoLive(info) {
+  const o = (info && typeof info === 'object') ? info : {};
+  homeProbe.home_no_live = true;
+  if (o.deviceUnavailable === true) homeProbe.device_unavailable = true;
+  if (o.packsPending === true) homeProbe.packs_pending = true;
+  // no_live 本身也算一次首页探测结论（即使 live_gate 尚未 ready）。
+  if (!homeProbe.ready && homeProbe.device_unavailable) homeProbe.ready = true;
+  notifyHomeProbe();
+}
+
+export function waitHomeProbe(timeoutMs) {
+  if (homeProbe.ready) return Promise.resolve(homeProbeSnapshot());
+  const ms = Math.max(0, Number(timeoutMs) || 0);
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (snap) => {
+      if (done) return;
+      done = true;
+      resolve(snap || homeProbeSnapshot());
+    };
+    homeProbeWaiters.push(finish);
+    if (ms > 0) {
+      setTimeout(() => finish(homeProbeSnapshot()), ms);
+    }
+  });
+}
+
+function hex32Id() { return hex32(uuid()); }
+export function newReceiptId() { return hex32Id(); }
+
 // ── 存储小工具（App 用 chrome.storage.local；测试给假体）────────────────────
 function storage() {
   try { return chrome.storage && chrome.storage.local; } catch (_) { return null; }
@@ -558,6 +620,22 @@ export function liveGate(info) {
   else if (meets === false || meets === 'false') p.os_meets_min = 'false';
   const loc = idValue(o.probeLocale);
   if (loc) p.probe_locale = loc;
+  // BEL-342：主窗首页探测快照（回执资格判定）。快译窗不进。
+  try {
+    if (!isQuickWindow() && (p.window === 'main' || !o.window)) {
+      if (surface === 'listen' || surface === 'live_caption') {
+        homeProbe.gate_result = result;
+        if (p.os_meets_min === 'true') homeProbe.os_meets_min = true;
+        else if (p.os_meets_min === 'false') homeProbe.os_meets_min = false;
+        if (result === 'os_below_min' || (result !== 'ok' && result !== 'probe_timeout')) {
+          homeProbe.device_unavailable = true;
+        }
+        if (result === 'ok') homeProbe.device_unavailable = false;
+        homeProbe.ready = true;
+        notifyHomeProbe();
+      }
+    }
+  } catch (_) {}
   return track('live_gate', p);
 }
 
@@ -1104,6 +1182,54 @@ async function packsReadyOne(state) {
   } catch (_) { return false; }
 }
 
+// ── BEL-342 grant_receipt / grant_companion ────────────────────────────────
+const RECEIPT_ACTIONS = ['shown', 'dismissed', 'cta', 'suppressed'];
+const RECEIPT_ELIG = ['eligible', 'gate_suppressed'];
+const COMPANION_ACTIONS = ['started', 'finished', 'stopped_after_ok'];
+const COMPANION_SURFACES = ['listen', 'live_caption'];
+
+export function grantReceipt(info) {
+  const o = (info && typeof info === 'object') ? info : {};
+  const action = RECEIPT_ACTIONS.indexOf(o.action) >= 0 ? o.action : '';
+  const eligibility = RECEIPT_ELIG.indexOf(o.eligibility) >= 0 ? o.eligibility : '';
+  if (!action || !eligibility) return false;
+  const receipt_id = idValue(o.receipt_id) || '';
+  if (!receipt_id) return false;
+  const p = {
+    action,
+    eligibility,
+    receipt_id,
+    launch_id: LAUNCH_ID,
+  };
+  // surface 仅 action=cta
+  if (action === 'cta' && COMPANION_SURFACES.indexOf(o.surface) >= 0) p.surface = o.surface;
+  if (LIVE_GATE_RESULTS.indexOf(o.gate_result) >= 0) p.gate_result = o.gate_result;
+  if (o.os_meets_min === true || o.os_meets_min === 'true') p.os_meets_min = 'true';
+  else if (o.os_meets_min === false || o.os_meets_min === 'false') p.os_meets_min = 'false';
+  if (o.home_no_live === true || o.home_no_live === 'true') p.home_no_live = 'true';
+  else if (o.home_no_live === false || o.home_no_live === 'false') p.home_no_live = 'false';
+  return track('grant_receipt', p);
+}
+
+export function grantCompanion(info) {
+  const o = (info && typeof info === 'object') ? info : {};
+  const action = COMPANION_ACTIONS.indexOf(o.action) >= 0 ? o.action : '';
+  const surface = COMPANION_SURFACES.indexOf(o.surface) >= 0 ? o.surface : '';
+  const eligibility = RECEIPT_ELIG.indexOf(o.eligibility) >= 0 ? o.eligibility : 'eligible';
+  if (!action || !surface) return false;
+  // 正确实现下 started 必须是 eligible；若 gate_suppressed 仍 started，视为本包失败（令文）。
+  // 这里仍按调用方传入的值发出，便于测试抓住误放行；产品路径不得传入 gate_suppressed+started。
+  const receipt_id = idValue(o.receipt_id) || '';
+  if (!receipt_id) return false;
+  return track('grant_companion', {
+    action,
+    surface,
+    eligibility,
+    receipt_id,
+    launch_id: LAUNCH_ID,
+  });
+}
+
 // 测试/调试出口（不进产物面）：不改变线上行为。
 export const _KEYS = K;
 export const _track = track;
@@ -1121,4 +1247,13 @@ export const _resetForTest = () => {
   surfaceFlight = null;
   currentSurface = '';
   launchPatched = false;
+  homeProbe = {
+    ready: false,
+    gate_result: '',
+    os_meets_min: undefined,
+    home_no_live: false,
+    device_unavailable: false,
+    packs_pending: false,
+  };
+  homeProbeWaiters.length = 0;
 };
