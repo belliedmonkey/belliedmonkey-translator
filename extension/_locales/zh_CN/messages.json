@@ -4533,5 +4533,23 @@
   },
   "options_adv_translation_prompt_hint": {
     "message": "默认空。会并入发给模型的翻译指令，用于人名、专名和阅读文风。不会开放任意 JSON 请求体。"
+  },
+  "grant_receipt_title": {
+    "message": "免费额度已就绪"
+  },
+  "grant_receipt_body": {
+    "message": "已领取试用额度。用听译或实时字幕试一次真实开麦——不是打开页面就算成功。开麦前仍会确认设备和麦克风，不会自动开麦。"
+  },
+  "grant_receipt_cta_listen": {
+    "message": "开始第一次听译"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "开始第一次实时字幕"
+  },
+  "grant_receipt_dismiss": {
+    "message": "先看看"
+  },
+  "grant_companion_tip": {
+    "message": "第一次陪跑：对着手机说一两句，等出现译文。成功后本提示不再出现。"
   }
 }

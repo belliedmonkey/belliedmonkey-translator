@@ -241,6 +241,30 @@ const EVENTS = {
   // （仅支持与滥用排查，不进第三方；telemetry-design 原则 7）。
   grant_claimed: {},
   grant_exhausted: {},
+
+  // ── BEL-342 / 2026-12-05 工作流 1：领额回执 + 一次性陪跑（包 A App 发送；登记与包 B 同合同）──
+  // 合同：grant-first-value-events-spec-2026-12-05.md（产品令 order-rd-grant-receipt-companion-ws1）。
+  // launch_id / receipt_id：卡面写 UUID，注册表按 'id'（32-hex）收 —— 同 app_open.launch_id。
+  // surface 仅 grant_receipt{action=cta} 与 grant_companion 使用；其它 action 客户端不发该键。
+  // gate_result / os_meets_min：无可用探测时整键省略（不要假值）。home_no_live 是判定快照。
+  grant_receipt: {
+    launch_id: 'id',
+    receipt_id: 'id',
+    action: ['shown', 'dismissed', 'cta', 'suppressed'],
+    eligibility: ['eligible', 'gate_suppressed'],
+    surface: ['listen', 'live_caption'],
+    gate_result: ['script_missing', 'channel_missing', 'os_below_min', 'no_transcriber',
+      'locale_unsupported', 'probe_timeout', 'ok'],
+    os_meets_min: ['true', 'false'],
+    home_no_live: ['true', 'false'],
+  },
+  grant_companion: {
+    launch_id: 'id',
+    receipt_id: 'id',
+    action: ['started', 'finished', 'stopped_after_ok'],
+    surface: ['listen', 'live_caption'],
+    eligibility: ['eligible', 'gate_suppressed'],
+  },
   // ── BEL-224／225／226（2026-11-08）归因遥测 ──────────────────────────────────
   // 本拍（P0）只登记名字、属性与枚举；**客户端发送点留 P1**（BEL-223/225/226）。
   // 事件正文仍守规则 4：没有 user_id / 邮箱 / 凭证 / 原文 / URL。user_id 只进第一方
@@ -605,6 +629,15 @@ const SEAMS = {
   // 层，两宿主同一次编译）。file 指源码，门禁对源码核 track 字面量 —— 同 onboarding_done 先例。
   grant_claimed: SHARED('src/shared/grant.js'),
   grant_exhausted: SHARED('extension/learn/telemetry.js'),
+
+  grant_receipt: [
+    { host: 'ext', none: '工作流 1 回执只在 App；扩展侧本拍不发' },
+    { host: 'app', file: 'src/app/telemetry-session.js', match: "track('grant_receipt'" },
+  ],
+  grant_companion: [
+    { host: 'ext', none: '工作流 1 陪跑只在 App；扩展侧本拍不发' },
+    { host: 'app', file: 'src/app/telemetry-session.js', match: "track('grant_companion'" },
+  ],
   // BEL-224／225／226（2026-11-08）：P0 已登记白名单；P1（本拍）只接 App 侧。
   // extension/ 在 1.23.3 冻结（CWS 在审），所以 ext 侧仍是 none；这不是漏接。
   // App 的发送点全部收在 src/app/telemetry-session.js 一处（launch_id 也只有一个生成点）。

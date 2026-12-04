@@ -4532,5 +4532,23 @@
   },
   "options_adv_translation_prompt_hint": {
     "message": "Blank by default. Merged into the translation instructions sent to the model, for names, proper nouns, and reading style. This does not open arbitrary JSON request bodies."
+  },
+  "grant_receipt_title": {
+    "message": "Free credit is ready"
+  },
+  "grant_receipt_body": {
+    "message": "Your trial credit is claimed. Try a real mic start with Listen or Live captions — opening a page alone does not count as success. Device and mic confirmation still come first; nothing auto-starts."
+  },
+  "grant_receipt_cta_listen": {
+    "message": "Start first Listen"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "Start first Live captions"
+  },
+  "grant_receipt_dismiss": {
+    "message": "Not now"
+  },
+  "grant_companion_tip": {
+    "message": "One-time companion: say a line or two and wait for a translation. This tip will not show again after the first success."
   }
 }
