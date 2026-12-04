@@ -248,6 +248,58 @@
     },
     "grant_claimed": {},
     "grant_exhausted": {},
+    "grant_receipt": {
+      "launch_id": "id",
+      "receipt_id": "id",
+      "action": [
+        "shown",
+        "dismissed",
+        "cta",
+        "suppressed"
+      ],
+      "eligibility": [
+        "eligible",
+        "gate_suppressed"
+      ],
+      "surface": [
+        "listen",
+        "live_caption"
+      ],
+      "gate_result": [
+        "script_missing",
+        "channel_missing",
+        "os_below_min",
+        "no_transcriber",
+        "locale_unsupported",
+        "probe_timeout",
+        "ok"
+      ],
+      "os_meets_min": [
+        "true",
+        "false"
+      ],
+      "home_no_live": [
+        "true",
+        "false"
+      ]
+    },
+    "grant_companion": {
+      "launch_id": "id",
+      "receipt_id": "id",
+      "action": [
+        "started",
+        "finished",
+        "stopped_after_ok"
+      ],
+      "surface": [
+        "listen",
+        "live_caption"
+      ],
+      "eligibility": [
+        "eligible",
+        "gate_suppressed"
+      ]
+    },
     "grant_debited": {
       "surface": [
         "listen",

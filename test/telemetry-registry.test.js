@@ -44,7 +44,8 @@ describe('telemetry registry — 白名单是唯一登记处', () => {
   // BEL-290（2026-11-17 产品定稿）：事件 37→41。枚举逐字钉住 —— 少一个值客户端会
   // 整条丢（同 unknown_prop 的形状），多一个值则会把没评审的取值放进线上表。
   test('BEL-290：事件 37→41 与四个新事件的 props / 扩展枚举', () => {
-    eq(Object.keys(cfg.EVENTS).length, 41);
+    // BEL-342（2026-12-05）：+grant_receipt / +grant_companion ⇒ 41→43。BEL-290 四事件 props 钉值不变。
+    eq(Object.keys(cfg.EVENTS).length, 43);
     eq(cfg.EVENTS.setup_apply_ok.surface.join(','), 'ext_settings,app_feature,onboard');
     eq(cfg.EVENTS.setup_apply_ok.wrote.join(','), 'none,any');
     eq(cfg.EVENTS.setup_apply_ok.replaced.join(','), 'none,grant');
@@ -56,6 +57,26 @@ describe('telemetry registry — 白名单是唯一登记处', () => {
     eq(cfg.EVENTS.engine_test.surface.slice(-3).join(','), 'setup_quick,setup_fields,setup_onboard');
     eq(cfg.EVENTS.translate_start.kind.join(','), 'page,subtitle,doc,quick');
     eq(cfg.EVENTS.translate_start.surface.join(','), 'listen,live_caption,quick,doc,web_caption');
+  });
+
+  test('BEL-342：grant_receipt / grant_companion 白名单 props 与枚举', () => {
+    const r = cfg.EVENTS.grant_receipt;
+    const c = cfg.EVENTS.grant_companion;
+    eq(r.launch_id, 'id');
+    eq(r.receipt_id, 'id');
+    eq(r.action.join(','), 'shown,dismissed,cta,suppressed');
+    eq(r.eligibility.join(','), 'eligible,gate_suppressed');
+    eq(r.surface.join(','), 'listen,live_caption');
+    eq(r.gate_result.join(','), cfg.EVENTS.live_gate.result.join(','));
+    eq(r.os_meets_min.join(','), 'true,false');
+    eq(r.home_no_live.join(','), 'true,false');
+    eq(c.launch_id, 'id');
+    eq(c.receipt_id, 'id');
+    eq(c.action.join(','), 'started,finished,stopped_after_ok');
+    eq(c.surface.join(','), 'listen,live_caption');
+    eq(c.eligibility.join(','), 'eligible,gate_suppressed');
+    eq(Object.keys(cfg.EVENTS.grant_claimed).length, 0);
+    eq(cfg.EVENTS.live_gate.result.join(','), 'script_missing,channel_missing,os_below_min,no_transcriber,locale_unsupported,probe_timeout,ok');
   });
 });
 

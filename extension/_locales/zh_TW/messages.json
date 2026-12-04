@@ -4533,5 +4533,23 @@
   },
   "options_adv_translation_prompt_hint": {
     "message": "預設空。會併入發給模型的翻譯指令，用於人名、專名和閱讀文風。不會開放任意 JSON 請求體。"
+  },
+  "grant_receipt_title": {
+    "message": "免費額度已就緒"
+  },
+  "grant_receipt_body": {
+    "message": "已領取試用額度。用聽譯或即時字幕試一次真實開麥——不是打開頁面就算成功。開麥前仍會確認裝置和麥克風，不會自動開麥。"
+  },
+  "grant_receipt_cta_listen": {
+    "message": "開始第一次聽譯"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "開始第一次即時字幕"
+  },
+  "grant_receipt_dismiss": {
+    "message": "先看看"
+  },
+  "grant_companion_tip": {
+    "message": "第一次陪跑：對著手機說一兩句，等出現譯文。成功後本提示不再出現。"
   }
 }

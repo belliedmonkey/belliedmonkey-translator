@@ -4532,5 +4532,23 @@
   },
   "options_adv_translation_prompt_hint": {
     "message": "기본값은 비움입니다. 모델에 보내는 번역 지시에 합쳐지며, 인명·고유명사·읽기 문체에 씁니다. 임의의 JSON 요청 본문은 열지 않습니다."
+  },
+  "grant_receipt_title": {
+    "message": "무료 크레딧이 준비되었습니다"
+  },
+  "grant_receipt_body": {
+    "message": "체험 크레딧을 받았습니다. 듣기 통역 또는 실시간 자막으로 실제로 마이크를 시작해 보세요. 페이지만 여는 것은 성공이 아닙니다. 시작 전에 기기와 마이크 확인이 있으며 자동으로 시작되지 않습니다."
+  },
+  "grant_receipt_cta_listen": {
+    "message": "첫 듣기 통역 시작"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "첫 실시간 자막 시작"
+  },
+  "grant_receipt_dismiss": {
+    "message": "나중에"
+  },
+  "grant_companion_tip": {
+    "message": "일회 가이드: 한두 문장을 말하고 번역을 기다립니다. 첫 성공 후에는 다시 표시되지 않습니다."
   }
 }

@@ -4532,5 +4532,23 @@
   },
   "options_adv_translation_prompt_hint": {
     "message": "初期値は空です。モデルに送る翻訳指示へ併合され、人名・固有名詞・読み向けの文体に使います。任意の JSON リクエスト本文は開きません。"
+  },
+  "grant_receipt_title": {
+    "message": "無料クレジットの準備ができました"
+  },
+  "grant_receipt_body": {
+    "message": "トライアルクレジットを受け取りました。聞き取り翻訳またはライブ字幕で、実際にマイクを開始してみてください。ページを開いただけでは成功になりません。開始前に端末とマイクの確認があり、自動では始まりません。"
+  },
+  "grant_receipt_cta_listen": {
+    "message": "初めての聞き取り翻訳を開始"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "初めてのライブ字幕を開始"
+  },
+  "grant_receipt_dismiss": {
+    "message": "あとで"
+  },
+  "grant_companion_tip": {
+    "message": "初回ガイド：短い一文を話して訳文を待ちます。初回成功後はこの案内は出ません。"
   }
 }

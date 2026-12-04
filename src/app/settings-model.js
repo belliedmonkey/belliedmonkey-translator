@@ -490,7 +490,8 @@ async function claimAndApply(opts) {
   if (wroteAny && o.selfTest !== false) {
     try { if (typeof AppSetupDone !== 'undefined') await AppSetupDone.show(plan.tests); } catch (_) {}
   }
-  return { wroteAny, plan };
+  // BEL-342：把 claimed（含 reused）交回调用方；回执只在 !reused 的静默领取后触发。
+  return { wroteAny, plan, claimed };
 }
 
 // ── 宿主 → 设置页的三条通路（旧 wire(opts) 单例换成 bind + 两个订阅口）──────

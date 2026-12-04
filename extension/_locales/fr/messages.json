@@ -4532,5 +4532,23 @@
   },
   "options_adv_translation_prompt_hint": {
     "message": "Vide par défaut. Fusionnée dans les instructions de traduction envoyées au modèle, pour les noms, les noms propres et le style de lecture. N’ouvre pas de corps de requête JSON arbitraire."
+  },
+  "grant_receipt_title": {
+    "message": "Le crédit gratuit est prêt"
+  },
+  "grant_receipt_body": {
+    "message": "Votre crédit d’essai est reçu. Essayez un vrai démarrage micro avec Écouter ou Sous-titres en direct — ouvrir une page ne compte pas. Confirmation appareil et micro d’abord ; rien ne démarre tout seul."
+  },
+  "grant_receipt_cta_listen": {
+    "message": "Démarrer la première écoute"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "Démarrer les premiers sous-titres en direct"
+  },
+  "grant_receipt_dismiss": {
+    "message": "Plus tard"
+  },
+  "grant_companion_tip": {
+    "message": "Accompagnement unique : dites une ou deux phrases et attendez la traduction. Après le premier succès, ce message ne revient pas."
   }
 }
