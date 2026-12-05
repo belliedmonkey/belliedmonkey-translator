@@ -927,13 +927,34 @@ final class MTDeviceTranscriber {
     private let maxUtterMs: Double = 5000
     private var stopped = false
 
-    init(locales: [String], vadMs: Double, vadLevel: Double, emitPolicy: String? = nil) {
+    init(locales: [String], vadMs: Double, vadLevel: Double, emitPolicy: String? = nil,
+         sharedEmitGate: MTDeviceEmitGate? = nil) {
         self.locales = locales; self.vadMs = vadMs; self.vadLevel = vadLevel
         let policy = (emitPolicy ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         self.emitPolicy = policy
         // 契约与 app/listen-core.js 的 makeDeviceEmitGate / deviceEmitDecide 对齐；
         // 夹具真源：test/fixtures/bel337-device-emit-decide.json（JS 单测钉死）。
-        self.emitGate = (policy == "conv-stretch-gate") ? MTDeviceEmitGate(holdMs: 0.6) : nil
+        // sharedEmitGate：E1 注入同一闸实例，供 SA deliver 与 SV onSvSegment 共享 peer 窗。
+        if let shared = sharedEmitGate {
+            self.emitGate = shared
+        } else {
+            self.emitGate = (policy == "conv-stretch-gate") ? MTDeviceEmitGate(holdMs: 0.6) : nil
+        }
+    }
+
+    /// BEL-337：E1 SV 就绪出口复用**同一** emitGate（不得另建独立闸）。
+    func offerEmit(_ payload: [String: Any], emit: @escaping ([String: Any]) -> Void) {
+        if let gate = emitGate {
+            gate.offer(payload, emit: emit)
+        } else {
+            emit(payload)
+        }
+    }
+
+    /// E1 stop：先用外层 emit 冲闸，再清 sa.emit，避免共享闸里 SV hold 误走 routeSaEvent。
+    func flushEmitGate(emit: @escaping ([String: Any]) -> Void) {
+        emitGate?.flush(emit: emit)
+        emitGate?.cancel()
     }
 
     /// 进程内**已经 reserve 过的 locale**（短码 → Locale）。

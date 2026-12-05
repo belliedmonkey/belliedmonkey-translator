@@ -62,9 +62,9 @@ enum RecognizerFactory {
                      emitPolicy: String? = nil) -> AnyObject {
         let base = lane.split(separator: "-").first.map(String.init)?.lowercased() ?? lane.lowercased()
         if arm == .e1_b1 && base == "zh" {
-            // E1 旁路不装 BEL-337 emit 闸（本拍范围 = MTDeviceTranscriber.deliver）。
+            // BEL-337：E1 默认臂须把 emitPolicy 接到内层 SA，并与 SV 就绪出口共享同一闸。
             return MTE1B1Transcriber(locales: locales, vadMs: vadMs, vadLevel: vadLevel,
-                                     senseVoiceModels: senseVoiceModels)
+                                     senseVoiceModels: senseVoiceModels, emitPolicy: emitPolicy)
         }
         return MTDeviceTranscriber(locales: locales, vadMs: vadMs, vadLevel: vadLevel,
                                    emitPolicy: emitPolicy)
@@ -291,6 +291,8 @@ final class MTE1B1Transcriber {
     var emit: (([String: Any]) -> Void)?
     private let sa: MTDeviceTranscriber
     private let locales: [String]
+    /// BEL-337：与内层 SA 共享的同一 emit 闸（conv-stretch-gate）；nil = 闸关。
+    private let sharedEmitGate: MTDeviceEmitGate?
     // 唯一硬锁：只有 start() 里 SV 根本装不起来才置 true（本会话没有 E1 可能）。
     private var sessionLockedToSa = false
     private var fallbackReason: MTE1FallbackReason?
@@ -315,9 +317,15 @@ final class MTE1B1Transcriber {
     private var svModels: Any?
 #endif
 
-    init(locales: [String], vadMs: Double, vadLevel: Double, senseVoiceModels: Any?) {
+    init(locales: [String], vadMs: Double, vadLevel: Double, senseVoiceModels: Any?,
+         emitPolicy: String? = nil) {
         self.locales = locales
-        self.sa = MTDeviceTranscriber(locales: locales, vadMs: vadMs, vadLevel: vadLevel)
+        let policy = (emitPolicy ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let gate: MTDeviceEmitGate? = (policy == "conv-stretch-gate") ? MTDeviceEmitGate(holdMs: 0.6) : nil
+        self.sharedEmitGate = gate
+        // 注入同一闸：硬回退 / 软放行 SA deliver 与 SV onSvSegment 共享 peer 窗。
+        self.sa = MTDeviceTranscriber(locales: locales, vadMs: vadMs, vadLevel: vadLevel,
+                                      emitPolicy: emitPolicy, sharedEmitGate: gate)
 #if canImport(SherpaOnnx)
         self.svModels = senseVoiceModels
 #endif
@@ -346,6 +354,9 @@ final class MTE1B1Transcriber {
         sa.pcm16Tap = nil
         // 说一句就停、不等 15s：先回放被扣住的 SA 定稿，再清 emit（否则最后一句永远丢）。
         flushPendingSaFinals()
+        // 共享闸：先用外层 emit 冲掉 hold（含 SV 路径），再清 sa.emit，避免误走 routeSaEvent。
+        sharedEmitGate?.flush { [weak self] kept in self?.emit?(kept) }
+        sharedEmitGate?.cancel()
         sa.emit = nil
 #if canImport(SherpaOnnx)
         svVad.reset()
@@ -581,7 +592,13 @@ final class MTE1B1Transcriber {
         ]
         // engine_lang 仅参考（不进听译去重）
         if !out.lang.isEmpty { payload["engine_lang"] = out.lang }
-        emit?(payload)
+        // BEL-337 §3=A：SV 就绪定稿走**同一** sharedEmitGate（与 sa.deliver 共享 peer 窗），
+        // 不得另建独立闸；land_drop 已在上方 return，与闸正交。
+        if let gate = sharedEmitGate {
+            gate.offer(payload) { [weak self] kept in self?.emit?(kept) }
+        } else {
+            emit?(payload)
+        }
     }
 #endif
 

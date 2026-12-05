@@ -267,3 +267,52 @@ describe('BEL-19 中文默认 SenseVoice — 设置行与 13 语文案', () => {
       '默认开启，仅中文（zh）。首次使用会在后台下载约 160MB；下载完成前及失败时仍用系统听写，完成后的下一次会话生效。关闭后回到系统听写。');
   });
 });
+
+describe('BEL-337 E1 emitPolicy / shared emit gate', () => {
+  test('e1_b1+zh make 把 emitPolicy 传入 MTE1B1Transcriber（不得再写「E1 不装闸」）', () => {
+    const make = member('static func make(lane:', '// MARK: - SenseVoice');
+    ok(/MTE1B1Transcriber\([\s\S]*emitPolicy: emitPolicy/.test(make),
+      'MTE1B1Transcriber 构造未带 emitPolicy');
+    ok(!/E1 旁路不装 BEL-337 emit 闸/.test(SWIFT_E1), '反目标注释仍在');
+    ok(!/不装 BEL-337 emit 闸/.test(SWIFT_E1), '仍声称 E1 不装闸');
+  });
+
+  test('MTE1B1Transcriber.init 构造唯一 sa 时注入 sharedEmitGate + emitPolicy', () => {
+    const init = member(
+      'init(locales: [String], vadMs: Double, vadLevel: Double, senseVoiceModels: Any?',
+      'func start()');
+    ok(/emitPolicy: String\? = nil/.test(init), 'init 无 emitPolicy 参数');
+    ok(/sharedEmitGate/.test(init), 'init 未建 sharedEmitGate');
+    ok(/conv-stretch-gate/.test(init), 'init 未按 conv-stretch-gate 建闸');
+    ok(/MTDeviceTranscriber\([\s\S]*sharedEmitGate: gate/.test(init),
+      'sa 构造未注入 sharedEmitGate');
+    ok(/emitPolicy: emitPolicy/.test(init), 'sa 构造未带 emitPolicy');
+    const saCtor = (SWIFT_E1.match(/self\.sa = MTDeviceTranscriber\(/g) || []).length;
+    eq(saCtor, 1, 'E1 sa 构造点不是一处');
+  });
+
+  test('onSvSegment 在 emit 前走同一 sharedEmitGate.offer（§3=A 源码钉）', () => {
+    const fn = member('private func onSvSegment(samples:', '#endif');
+    ok(/sharedEmitGate/.test(fn), 'onSvSegment 未引用 sharedEmitGate');
+    ok(/gate\.offer\(payload\)/.test(fn), 'onSvSegment 未 gate.offer(payload)');
+    const land = fn.indexOf('wasPassthrough && startIdx');
+    const offer = fn.indexOf('gate.offer(payload)');
+    ok(land >= 0 && offer > land, 'land_drop 未位于 gate.offer 之前');
+    ok(/if let gate = sharedEmitGate/.test(fn), '无 sharedEmitGate 分支');
+  });
+
+  test('speech-bridge 暴露 offerEmit；与 E1 共享闸同一 MTDeviceEmitGate 类', () => {
+    ok(/func offerEmit\(_ payload: \[String: Any\], emit:/.test(SWIFT_SB),
+      'MTDeviceTranscriber 无 offerEmit');
+    ok(/sharedEmitGate: MTDeviceEmitGate\?/.test(SWIFT_SB),
+      'MTDeviceTranscriber.init 无 sharedEmitGate 参数');
+    ok(/class MTDeviceEmitGate/.test(SWIFT_SB), '缺 MTDeviceEmitGate');
+  });
+
+  test('arm=sa / lane!=zh 仍走现货 SA（带 emitPolicy）', () => {
+    const make = member('static func make(lane:', '// MARK: - SenseVoice');
+    ok(/return MTDeviceTranscriber\([\s\S]*emitPolicy: emitPolicy\)/.test(make),
+      '非 E1 出口未传 emitPolicy');
+  });
+});
+
