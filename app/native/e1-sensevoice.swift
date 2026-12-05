@@ -58,13 +58,16 @@ enum RecognizerFactory {
     /// `lane` = 主识别语言基码（zh / en / …）。非 zh 或 arm=sa ⇒ 现货 SA。
     static func make(lane: String, arm: MTE1Arm,
                      locales: [String], vadMs: Double, vadLevel: Double,
-                     senseVoiceModels: Any? = nil) -> AnyObject {
+                     senseVoiceModels: Any? = nil,
+                     emitPolicy: String? = nil) -> AnyObject {
         let base = lane.split(separator: "-").first.map(String.init)?.lowercased() ?? lane.lowercased()
         if arm == .e1_b1 && base == "zh" {
+            // E1 旁路不装 BEL-337 emit 闸（本拍范围 = MTDeviceTranscriber.deliver）。
             return MTE1B1Transcriber(locales: locales, vadMs: vadMs, vadLevel: vadLevel,
                                      senseVoiceModels: senseVoiceModels)
         }
-        return MTDeviceTranscriber(locales: locales, vadMs: vadMs, vadLevel: vadLevel)
+        return MTDeviceTranscriber(locales: locales, vadMs: vadMs, vadLevel: vadLevel,
+                                   emitPolicy: emitPolicy)
     }
 }
 
