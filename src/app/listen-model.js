@@ -2530,6 +2530,8 @@ const listenModel = (() => {
         // 仅当本会话 locales 含 zh 时 lane=zh，否则工厂不会开 E1 臂
         lane: (locales || []).some((x) => String(x).toLowerCase().split(/[-_]/)[0] === 'zh') ? 'zh' : String((locales && locales[0]) || 'en'),
         senseVoiceModels: e1Models,
+        // BEL-337：仅对话 / PTT 装原生 emit 闸；字幕不传（闸 off）。
+        emitPolicy: (mode === 'conv') ? 'conv-stretch-gate' : undefined,
         onEvent,
       });
       return;
@@ -2545,6 +2547,7 @@ const listenModel = (() => {
         zhAsrE1Arm: (cfg && cfg.zhAsrE1Arm === 'e1_b1') ? 'e1_b1' : 'sa',
         lane: (nativeLocales || []).some((x) => String(x).toLowerCase().split(/[-_]/)[0] === 'zh') ? 'zh' : String((nativeLocales && nativeLocales[0]) || 'en'),
         senseVoiceModels: e1Models,
+        emitPolicy: (mode === 'conv') ? 'conv-stretch-gate' : undefined,
       }));
     }
     try {

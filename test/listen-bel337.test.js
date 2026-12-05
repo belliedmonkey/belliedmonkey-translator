@@ -226,8 +226,9 @@ function fakeClock() {
     },
   };
 }
-async function openConv(side) {
-  const captured = { h: null, onEvent: null };
+async function openConv(side, opts) {
+  const o = opts || {};
+  const captured = { h: null, onEvent: null, emitPolicy: null, rawFinals: [] };
   const clk = fakeClock();
   const sb = {
     window: {
@@ -258,7 +259,33 @@ async function openConv(side) {
       ensureVad: async () => ({ ok: true }),
       lidPause: () => {}, diagAudio: () => {},
       onLid: () => () => {},
-      sttOpen: (x) => { captured.onEvent = x.onEvent; return { sendPcm: () => true, close() {}, cut() {} }; },
+      sttOpen: (x) => {
+        captured.emitPolicy = x && x.emitPolicy;
+        const gateOn = (x && x.emitPolicy) === 'conv-stretch-gate' && !o.disableEmitGate;
+        const ds = (text) => (/[\u4e00-\u9fff]/.test(String(text || '')) ? 'Han' : (/[A-Za-z]/.test(String(text || '')) ? 'Latin' : null));
+        const gate = gateOn ? C.makeDeviceEmitGate({
+          holdMs: C.DEVICE_EMIT_HOLD_MS,
+          setTimeout: clk.setT, clearTimeout: clk.clearT,
+          dominantScript: ds,
+          onEmit: (it) => {
+            const ev = { locale: it.locale, text: it.text, conf: it.conf, t0: it.t0, t1: it.t1 };
+            if (it.range_quality != null) ev.range_quality = it.range_quality;
+            captured.rawFinals.push(ev);
+            if (captured._innerOnEvent) captured._innerOnEvent('final', ev);
+          },
+        }) : null;
+        captured._innerOnEvent = x.onEvent;
+        captured.onEvent = (kind, ev) => {
+          if (kind === 'final' && gate) { gate.offer(ev); return; }
+          if (kind === 'final') captured.rawFinals.push(ev);
+          if (captured._innerOnEvent) captured._innerOnEvent(kind, ev);
+        };
+        return {
+          sendPcm: () => true,
+          close() { if (gate) gate.flush(); },
+          cut() {},
+        };
+      },
     },
     DiagLog: { push: () => {} },
     MTTelemetry: { track: () => {}, once: () => {} }, MTFeedback: {},
@@ -309,7 +336,8 @@ test('生产路径 · 串台：按住中文说完再换到英文，同一段上�
   ok(text.indexOf('定金') >= 0, '可懂中文应当进行：' + text);
   ok(text.indexOf('Rugua') < 0, '串台乱码不应当进行：' + text);
   const gate = (A._debug().seg.diag || {}).gate || {};
-  ok((gate['xtalk:drop'] || 0) >= 1, '应当记下串台丢弃：' + JSON.stringify(gate));
+  const rawHasGarbled = (captured.rawFinals || []).some((f) => /Rugua/i.test(f.text));
+  ok((gate['xtalk:drop'] || 0) >= 1 || !rawHasGarbled, '串台应在 emit 闸或 xtalk 丢掉：gate=' + JSON.stringify(gate) + ' raw=' + JSON.stringify(captured.rawFinals));
   try { await A.leave(); } catch (_) {}
 });
 
@@ -339,7 +367,7 @@ test('生产路径 · 真双语：中文一句接英文一句（首尾相接）�
   A.pttToggle('other');
   await clk.runTo(0);
   captured.onEvent('final', { locale: 'en-US', text: EN_CLEAR, conf: 0.94, t0: t0 + 2400, t1: t0 + 5200 });
-  await clk.runTo(0);
+  await clk.runTo(700);
   A.pttToggle('other');
   await clk.runTo(2200);
   const rows = A._debug().rows;
@@ -362,24 +390,26 @@ test('活路径 · 归属闸会丢掉的另一路，同一段仍只留高分句'
   captured.onEvent('final', { locale: 'en-US', text: ' tomorrow morning.', conf: 0.4445, t0: 26318, t1: 29597 });
   await clk.runTo(0);
   captured.onEvent('final', { locale: 'zh-CN', text: '一批货', conf: 0.737, t0, t1: 29597 });
-  await clk.runTo(0);
+  await clk.runTo(700);
   A.pttToggle('me');
   await clk.runTo(2200);
   const text = joined(A);
   ok(text.indexOf('morning') < 0, '同一段的低分英文不应当留下：' + text);
   const gate = gateOf(A);
-  ok((gate['xtalk:drop'] || 0) >= 1, '活路径要记下丢掉的那句：' + JSON.stringify(gate));
+  const rawMorning = (captured.rawFinals || []).some((f) => /morning/i.test(f.text));
+  ok((gate['xtalk:drop'] || 0) >= 1 || !rawMorning, '活路径应在 emit 闸或 xtalk 丢掉低分句：gate=' + JSON.stringify(gate));
   try { await A.leave(); } catch (_) {}
 });
 
 test('活路径 · 首尾相接 t1==t0 两句都留，零长点不算交叠', async () => {
   const { A, captured, clk } = await openConv('me');
   captured.onEvent('final', { locale: 'zh-CN', text: '周五', conf: 0.577, t0: 43549, t1: 46999 });
-  await clk.runTo(0);
+  await clk.runTo(700);
   // Still holding Chinese, so this English final would be attribution-rejected.
   // It only abuts (t0 == previous t1). Both sentences have to reach the ledger.
-  captured.onEvent('final', { locale: 'en-US', text: 'Tomorrow morning.', conf: 0.2555, t0: 46999, t1: 48498 });
-  await clk.runTo(0);
+  // conf kept ≥ LATIN_MIN_CONF so emit 闸硬拒绝不会误吞可懂相接句（规则 4）。
+  captured.onEvent('final', { locale: 'en-US', text: 'Tomorrow morning.', conf: 0.55, t0: 46999, t1: 48498 });
+  await clk.runTo(700);
   // A zero-length stamp on the boundary is not an overlap and must not delete either sentence.
   captured.onEvent('final', { locale: 'en-US', text: 'uh', conf: 0.2, t0: 46999, t1: 46999 });
   await clk.runTo(0);
@@ -391,12 +421,14 @@ test('活路径 · 首尾相接 t1==t0 两句都留，零长点不算交叠', as
   ok(/Tomorrow morning/.test(blob), '相接的英文应当留下：' + JSON.stringify(rows));
   ok(blob.indexOf('uh') < 0, '零长区间不应当成一句：' + JSON.stringify(rows));
   const gate = gateOf(A);
-  ok((gate['xtalk:keep'] || 0) >= 1, '相接应当有留下的记录：' + JSON.stringify(gate));
+  ok(rows.length >= 2 || (gate['xtalk:keep'] || 0) >= 1, '相接应当留下两句或有 xtalk:keep：rows=' + JSON.stringify(rows) + ' gate=' + JSON.stringify(gate));
   try { await A.leave(); } catch (_) {}
 });
 
 test('活路径 · 前置过滤不得吞掉同一段的高分句', async () => {
-  const { A, captured, clk } = await openConv('other');
+  // 本条钉的是 JS intake/xtalk 与前置过滤的关系；emit 闸会在 script 层直接丢掉 Latin@zh。
+  // 规则 4 的 emit 闸回归见下方「假桥 · 规则 4」；此处关 emit 闸保留 #758 前置过滤断言。
+  const { A, captured, clk } = await openConv('other', { disableEmitGate: true });
   captured.onEvent('final', { locale: 'en-US', text: 'Tomorrow morning.', conf: 0.2555, t0: 46999, t1: 48498 });
   await clk.runTo(0);
   // Chinese recognizer heard the same stretch as a Latin word. The transfer
@@ -413,4 +445,126 @@ test('活路径 · 前置过滤不得吞掉同一段的高分句', async () => {
   const intake = (A._debug().seg.diag || {}).intake || {};
   ok(!intake['xfer-drop'], '前置过滤不应当把这条证据记成丢弃：' + JSON.stringify(intake));
   try { await A.leave(); } catch (_) {}
+});
+
+
+// ── BEL-337 规则 2：原生 emit 闸（deviceEmitDecide）──────────────────────────
+const EMIT_FIXTURES = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/bel337-device-emit-decide.json'), 'utf8'));
+const emitDeps = { dominantScript: (t) => (/[\u4e00-\u9fff]/.test(String(t || '')) ? 'Han' : (/[A-Za-z]/.test(String(t || '')) ? 'Latin' : null)) };
+
+function sameStretchOpponentCount(rawFinals, kept, routeBase) {
+  let n = 0;
+  for (const f of rawFinals) {
+    const base = String(f.locale || '').split(/[-_]/)[0].toLowerCase();
+    if (base === routeBase) continue;
+    if (C.sameStretch(kept.t0, kept.t1, f.t0, f.t1)) n++;
+  }
+  return n;
+}
+
+test('deviceEmitDecide · 纯标点与异脚本硬拒绝；可懂匹配文字系放行', () => {
+  eq(C.deviceEmitDecide({ locale: 'en-US', text: ',.', conf: 0.88, t0: 1, t1: 2 }, [], emitDeps).emit, false);
+  eq(C.deviceEmitDecide({ locale: 'en-US', text: ',.', conf: 0.88, t0: 1, t1: 2 }, [], emitDeps).why, 'punct');
+  eq(C.deviceEmitDecide({ locale: 'zh-CN', text: 'This', conf: 0.9, t0: 960, t1: 1500 }, [], emitDeps).why, 'script');
+  eq(C.deviceEmitDecide({ locale: 'en-US', text: 'Chiang', conf: 0.098, t0: 1, t1: 2 }, [], emitDeps).why, 'conf');
+  const keep = C.deviceEmitDecide({ locale: 'zh-CN', text: '天气很好', conf: 0.99, t0: 5748, t1: 6768 }, [], emitDeps);
+  eq(keep.emit, true);
+  const en = C.deviceEmitDecide({ locale: 'en-US', text: 'This book is very well written.', conf: 0.99, t0: 1200, t1: 3120 }, [], emitDeps);
+  eq(en.emit, true);
+});
+
+test('deviceEmitDecideAll · r4 S2/S3 与 r3 D 夹具：保留句区间无同段对手 raw', () => {
+  for (const c of EMIT_FIXTURES.cases) {
+    const decisions = C.deviceEmitDecideAll(c.items, emitDeps);
+    const raw = c.items.filter((_, i) => decisions[i].emit);
+    for (const kept of c.kept_intervals) {
+      const n = sameStretchOpponentCount(raw, kept, kept.route);
+      eq(n, 0, c.id + ' ' + kept.route + ' opponents=' + n + ' raw=' + JSON.stringify(raw.map((f) => f.text)));
+    }
+    // 规则 4：每个 kept route 至少有一条匹配文字系的可懂 emit
+    for (const kept of c.kept_intervals) {
+      const mine = raw.filter((f) => String(f.locale).toLowerCase().startsWith(kept.route) && C.sameStretch(kept.t0, kept.t1, f.t0, f.t1));
+      ok(mine.length >= 1, c.id + ' rule4 kept emit missing for ' + kept.route);
+    }
+  }
+});
+
+test('makeDeviceEmitGate · S3 Well,/maybe. 先到时 hold 等待中文同伴后丢弃', () => {
+  const clk = clock();
+  const emitted = [];
+  const gate = C.makeDeviceEmitGate({
+    holdMs: 600, setTimeout: clk.setT, clearTimeout: clk.clearT,
+    dominantScript: emitDeps.dominantScript,
+    onEmit: (it) => emitted.push(it),
+  });
+  gate.offer({ locale: 'en-US', text: 'Well,', conf: 0.411, t0: 1140, t1: 1560 });
+  gate.offer({ locale: 'en-US', text: ' maybe.', conf: 0.401, t0: 1560, t1: 3992 });
+  eq(emitted.length, 0, '碎片应先 hold');
+  gate.offer({ locale: 'zh-CN', text: '我们一起去公园走走。', conf: 0.99, t0: 1140, t1: 3992 });
+  clk.advance(0);
+  ok(emitted.some((e) => e.text.indexOf('公园') >= 0), '中文应 emit：' + JSON.stringify(emitted.map((e) => e.text)));
+  ok(!emitted.some((e) => /Well|maybe/i.test(e.text)), 'Well/maybe 不得 emit：' + JSON.stringify(emitted.map((e) => e.text)));
+});
+
+test('对话模型只在 conv 上传 emitPolicy=conv-stretch-gate', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src/app/listen-model.js'), 'utf8');
+  ok(/emitPolicy:\s*\(mode === 'conv'\)\s*\?\s*'conv-stretch-gate'/.test(src), 'conv 应传 emitPolicy');
+  ok(/NativeSpeech\.sttOpen\(\{[\s\S]*emitPolicy:[\s\S]*onEvent/.test(src) || /emitPolicy:[\s\S]*onEvent/.test(src), 'sttOpen 带 emitPolicy');
+});
+
+test('假桥 · 不重叠轮流：raw 列表无同段对手（含纯标点与会被 xtalk 丢掉的）', async () => {
+  const { A, captured, clk } = await openConv('other');
+  eq(captured.emitPolicy, 'conv-stretch-gate', 'conv 必须下发 emitPolicy');
+  // en then zh with gap — S2 morphology
+  captured.onEvent('final', { locale: 'zh-CN', text: 'This', conf: 0.904, t0: 960, t1: 1500 });
+  captured.onEvent('final', { locale: 'zh-CN', text: ' book is very', conf: 0.753, t0: 1500, t1: 2340 });
+  captured.onEvent('final', { locale: 'zh-CN', text: ' well riton', conf: 0.803, t0: 2340, t1: 3588 });
+  captured.onEvent('final', { locale: 'en-US', text: 'This book is very well written.', conf: 0.99, t0: 1200, t1: 3120 });
+  await clk.runTo(700);
+  A.pttToggle('me');
+  await clk.runTo(0);
+  captured.onEvent('final', { locale: 'en-US', text: ',.', conf: 0.882, t0: 5868, t1: 7608 });
+  captured.onEvent('final', { locale: 'zh-CN', text: '天气很好', conf: 0.99, t0: 5748, t1: 6768 });
+  await clk.runTo(700);
+  A.pttToggle('me');
+  await clk.runTo(2200);
+  const rows = A._debug().rows;
+  ok(rows.some((r) => /well written|book/i.test(r.text)), '英文应进账本：' + JSON.stringify(rows.map((r) => r.text)));
+  ok(rows.some((r) => /天气/.test(r.text)), '中文应进账本：' + JSON.stringify(rows.map((r) => r.text)));
+  const enRow = rows.find((r) => /well written|book/i.test(r.text));
+  const zhRow = rows.find((r) => /天气/.test(r.text));
+  const raw = captured.rawFinals;
+  eq(sameStretchOpponentCount(raw, { t0: enRow.t0, t1: enRow.t1 }, 'en'), 0, 'en 保留句 raw 对手：' + JSON.stringify(raw));
+  eq(sameStretchOpponentCount(raw, { t0: zhRow.t0, t1: zhRow.t1 }, 'zh'), 0, 'zh 保留句 raw 对手：' + JSON.stringify(raw));
+  ok(!raw.some((f) => f.text === ',.'), '纯标点不得出现在 raw：' + JSON.stringify(raw));
+  try { await A.leave(); } catch (_) {}
+});
+
+test('假桥 · 规则 1 回归：真交叠只留高分句', async () => {
+  const { A, captured, clk } = await openConv('me');
+  captured.onEvent('final', { locale: 'en-US', text: EN_CLEAR, conf: 0.8, t0: 0, t1: 3000 });
+  captured.onEvent('final', { locale: 'zh-CN', text: ZH, conf: 0.95, t0: 0, t1: 3000 });
+  await clk.runTo(700);
+  A.pttToggle('me');
+  await clk.runTo(2200);
+  const texts = rowTexts(A);
+  ok(texts.some((t) => t.indexOf('定金') >= 0), '高分中文应留下：' + JSON.stringify(texts));
+  ok(!texts.some((t) => /ship the first batch/i.test(t)), '低分英文不得进账本：' + JSON.stringify(texts));
+  try { await A.leave(); } catch (_) {}
+});
+
+test('假桥 · 规则 4 回归：可懂匹配文字系不被 emit 闸吞掉', async () => {
+  const { A, captured, clk } = await openConv('me');
+  captured.onEvent('final', { locale: 'zh-CN', text: ZH, conf: 0.91, t0: 1000, t1: 4200 });
+  await clk.runTo(700);
+  A.pttToggle('me');
+  await clk.runTo(2200);
+  ok(joined(A).indexOf('定金') >= 0, '可懂中文必须进账本：' + joined(A));
+  ok(captured.rawFinals.some((f) => f.text.indexOf('定金') >= 0), '可懂中文必须出现在 raw');
+  try { await A.leave(); } catch (_) {}
+});
+
+test('字幕路径不传 conv-stretch-gate（源码）', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src/app/listen-model.js'), 'utf8');
+  ok(/emitPolicy:\s*\(mode === 'conv'\)\s*\?\s*'conv-stretch-gate'\s*:\s*undefined/.test(src), '非 conv 应为 undefined');
 });

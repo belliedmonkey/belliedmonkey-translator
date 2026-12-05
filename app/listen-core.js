@@ -1138,6 +1138,204 @@ var ListenCore = (() => {
           it.pending = false;
         }
       },
+
+      pendingCount() { return pending.length; },
+    };
+  }
+
+  // ── BEL-337 规则 2：对话 / PTT 原生 emit 闸（deviceEmitDecide / makeDeviceEmitGate）──
+  // 质量拍在 NativeSpeech._fromNative 外包一层记账：JS 账本闸（#758）之后的丢弃消灭不了
+  // raw stt-final。本闸的契约给原生 deliver 与假桥共用：同段对手 / 纯标点 / 异文字系 /
+  // 低置信拉丁碎片在 emit 之前就不发出。字幕不装。hold 默认与 CROSSTALK_HOLD_MS 同量级。
+  const DEVICE_EMIT_HOLD_MS = CROSSTALK_HOLD_MS;
+  const DEVICE_EMIT_RECENT_MAX = CROSSTALK_RECENT_MAX;
+  function deviceEmitDominantScript(text, deps) {
+    if (deps && typeof deps.dominantScript === 'function') {
+      try { return deps.dominantScript(text); } catch (_) { return null; }
+    }
+    const t = String(text || '');
+    if (/[\p{Script=Han}]/u.test(t)) return 'Han';
+    if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(t)) return 'Kana';
+    if (/[\p{Script=Hangul}]/u.test(t)) return 'Hangul';
+    if (/[A-Za-z]/.test(t)) return 'Latin';
+    return null;
+  }
+  // 硬拒绝（无同伴也丢）：'' = 可通过后续同段仲裁。why ∈ empty|punct|script|conf
+  function deviceEmitHardReject(f, deps) {
+    const text = String((f && f.text) || '').trim();
+    if (!text) return 'empty';
+    if (!HAS_LETTER.test(text)) return 'punct';
+    const want = scriptOfLocale(f && f.locale);
+    const got = deviceEmitDominantScript(text, deps);
+    if (want && got && got !== want) {
+      if (!(want === 'Han' && got === 'Kana')) return 'script';
+    }
+    if (want === 'Latin' && typeof (f && f.conf) === 'number' && f.conf >= 0 && f.conf < LATIN_MIN_CONF) return 'conf';
+    return '';
+  }
+  // 纯函数：一条候选相对同伴们是否应 emit。peers 不含自身。
+  // 返回 { emit:boolean, why:string }；why 为 emit|punct|script|conf|empty|stretch|shape|force
+  function deviceEmitDecide(candidate, peers, deps) {
+    const hard = deviceEmitHardReject(candidate, deps);
+    if (hard) return { emit: false, why: hard };
+    const list = Array.isArray(peers) ? peers : [];
+    let best = null;
+    for (const o of list) {
+      if (!o || o === candidate) continue;
+      if (baseCode(o.locale) === baseCode(candidate && candidate.locale)) continue;
+      if (deviceEmitHardReject(o, deps)) continue;
+      if (!sameStretch(candidate && candidate.t0, candidate && candidate.t1, o.t0, o.t1)) continue;
+      if (!best || xtalkScore(o) > xtalkScore(best)) best = o;
+    }
+    if (!best) return { emit: true, why: 'emit' };
+    const sa = xtalkScore(candidate), sb = xtalkScore(best);
+    if (sa > sb) return { emit: true, why: 'stretch' };
+    if (sb > sa) return { emit: false, why: crosstalkShape(candidate && candidate.text) ? 'shape' : 'stretch' };
+    // 平分：已强制 / 已 emit 的同伴优先留下；否则候选让路（避免双发）
+    if (candidate && candidate.force) return { emit: true, why: 'force' };
+    if (best.emitted || best.force) return { emit: false, why: 'stretch' };
+    return { emit: false, why: 'stretch' };
+  }
+  // 一批 finals 的裁决表（夹具 / Swift 镜像用）。不改输入；返回同序 {emit, why}。
+  function deviceEmitDecideAll(items, deps) {
+    const arr = Array.isArray(items) ? items : [];
+    const out = [];
+    for (let i = 0; i < arr.length; i++) {
+      const peers = arr.filter((_, j) => j !== i);
+      out.push(deviceEmitDecide(arr[i], peers, deps));
+    }
+    // 同段组内只允许一个 emit：若 deviceEmitDecide 因平分/顺序放出多个，再收一刀
+    for (let i = 0; i < arr.length; i++) {
+      if (!out[i].emit) continue;
+      for (let j = i + 1; j < arr.length; j++) {
+        if (!out[j].emit) continue;
+        if (baseCode(arr[i].locale) === baseCode(arr[j].locale)) continue;
+        if (!sameStretch(arr[i].t0, arr[i].t1, arr[j].t0, arr[j].t1)) continue;
+        const si = xtalkScore(arr[i]), sj = xtalkScore(arr[j]);
+        if (si >= sj) { out[j] = { emit: false, why: 'stretch' }; }
+        else { out[i] = { emit: false, why: 'stretch' }; break; }
+      }
+    }
+    return out;
+  }
+  function makeDeviceEmitGate(deps) {
+    const d = deps || {};
+    const setT = d.setTimeout || setTimeout, clearT = d.clearTimeout || clearTimeout;
+    const holdMs = d.holdMs != null ? d.holdMs : DEVICE_EMIT_HOLD_MS;
+    const pending = [];
+    const recent = [];
+    function diag(kind, text, why) { if (d.onDiag) { try { d.onDiag(kind, text, why || ''); } catch (_) {} } }
+    function unpend(item) {
+      const i = pending.indexOf(item);
+      if (i >= 0) pending.splice(i, 1);
+      if (item.timer) { clearT(item.timer); item.timer = 0; }
+      item.pending = false;
+    }
+    function peersOf(f) {
+      const out = [];
+      for (const o of pending.concat(recent)) {
+        if (!o || o === f || o.dropped) continue;
+        if (baseCode(o.locale) === baseCode(f && f.locale)) continue;
+        if (!sameStretch(f.t0, f.t1, o.t0, o.t1)) continue;
+        out.push(o);
+      }
+      return out;
+    }
+    function emitNow(item) {
+      if (!item || item.emitted || item.dropped) return;
+      item.emitted = true;
+      item.pending = false;
+      recent.push(item);
+      if (recent.length > DEVICE_EMIT_RECENT_MAX) recent.shift();
+      if (d.onEmit) { try { d.onEmit(item); } catch (_) {} }
+      diag('emit:keep', item.text, 'emit');
+    }
+    function dropNow(item, why) {
+      if (!item || item.dropped) return;
+      item.dropped = true;
+      if (item.pending) unpend(item);
+      if (d.onDrop) { try { d.onDrop(item, why || ''); } catch (_) {} }
+      diag('emit:drop', item.text, why || '');
+    }
+    function resolvePair(a, b) {
+      const decA = deviceEmitDecide(a, [b], d);
+      if (!decA.emit) { dropNow(a, decA.why); if (!b.emitted && !b.dropped && !b.pending) emitNow(b); else if (b.pending) { unpend(b); emitNow(b); } return; }
+      const decB = deviceEmitDecide(b, [a], d);
+      if (!decB.emit) { dropNow(b, decB.why); if (!a.emitted && !a.dropped) { if (a.pending) unpend(a); emitNow(a); } return; }
+      // 双方都自认可 emit（平分边缘）：留分高者
+      const sa = xtalkScore(a), sb = xtalkScore(b);
+      const winner = sa >= sb ? a : b;
+      const loser = winner === a ? b : a;
+      dropNow(loser, 'stretch');
+      if (winner.pending) unpend(winner);
+      if (!winner.emitted) emitNow(winner);
+    }
+    function consider(f) {
+      for (let n = 0; n < 4 && f && !f.dropped && !f.emitted; n++) {
+        const list = peersOf(f);
+        if (!list.length) break;
+        let best = list[0];
+        for (const o of list) if (xtalkScore(o) > xtalkScore(best)) best = o;
+        resolvePair(f, best);
+      }
+      return !!(f && (f.emitted || f.dropped));
+    }
+    return {
+      offer(raw) {
+        const src = raw || {};
+        const f = {
+          locale: src.locale, text: String(src.text || '').trim(),
+          t0: src.t0, t1: src.t1, conf: src.conf,
+          force: !!src.force,
+          pending: false, emitted: false, dropped: false, timer: 0,
+        };
+        if (src.range_quality != null) f.range_quality = src.range_quality;
+        if (src.range_unavailable) f.range_unavailable = true;
+        if (src.dictation) f.dictation = true;
+        const hard = deviceEmitHardReject(f, d);
+        if (hard) { dropNow(f, hard); return; }
+        // 无可靠区间：只能做硬闸（已过），直接 emit（Dictation 残差）
+        if (!(Number.isFinite(Number(f.t0)) && Number.isFinite(Number(f.t1)) && Number(f.t0) < Number(f.t1))) {
+          emitNow(f);
+          return;
+        }
+        if (consider(f)) return;
+        // 可懂高置信：立即 emit（进 recent），让后到的同段弱对手被丢掉，且不拖过 PTT 归属窗。
+        // 短词 / 低置信 / 乱码形状：hold，等同伴（S3 Well,/maybe. 完全依赖入窗）。
+        function shouldHold(item) {
+          if (crosstalkShape(item.text)) return true;
+          if (typeof item.conf === 'number' && item.conf >= 0 && item.conf < 0.7) return true;
+          const ws = xtalkWords(item.text);
+          if (ws.length > 0 && ws.length <= 2 && !xtalkHasCjk(item.text)) return true;
+          return false;
+        }
+        if (f.force || !shouldHold(f)) { emitNow(f); return; }
+        f.pending = true;
+        pending.push(f);
+        diag('emit:hold', f.text, crosstalkShape(f.text) ? 'shape' : 'wait');
+        f.timer = setT(() => {
+          f.timer = 0;
+          if (!f.pending || f.dropped || f.emitted) return;
+          if (consider(f)) return;
+          unpend(f);
+          emitNow(f);
+        }, holdMs);
+      },
+      flush() {
+        const items = pending.slice();
+        for (const it of items) {
+          if (!it.pending || it.dropped || it.emitted) continue;
+          if (consider(it)) continue;
+          unpend(it);
+          emitNow(it);
+        }
+      },
+      cancel() {
+        for (const it of pending.splice(0)) {
+          if (it.timer) clearT(it.timer);
+          it.pending = false;
+        }
+      },
       pendingCount() { return pending.length; },
     };
   }
@@ -2848,7 +3046,7 @@ var ListenCore = (() => {
     SEG_SOFT, SEG_HARD, SEG_IDLE_MS, SEG_RELEASE_MS, SEG_MAX_CALLS, SEG_END_WAIT_MS, SEG_PARTIAL_MS, segCounts, segRouteOf, segRouteFor, segIsFragment, segShortPiece, normDupText, joinFrag, finalAdmit, intakeDecide, lidPairLangs, buildSegPrompt, parseSegReply, hardCutSentences, makeSegmentRouter,
     asrRangeUnion, asrOptsFromFinal,
 
-    toLocale, scriptOfLocale, acceptDeviceFinal, rejectDeviceFinal, makeFinalGate, makeDualFinalArbiter, crosstalkShape, sameStretch, makeStreamCutter, LATIN_MIN_CONF, STREAM_FLUSH_MS, STREAM_MAX_MS,
+    toLocale, scriptOfLocale, acceptDeviceFinal, rejectDeviceFinal, makeFinalGate, makeDualFinalArbiter, deviceEmitHardReject, deviceEmitDecide, deviceEmitDecideAll, makeDeviceEmitGate, DEVICE_EMIT_HOLD_MS, crosstalkShape, sameStretch, makeStreamCutter, LATIN_MIN_CONF, STREAM_FLUSH_MS, STREAM_MAX_MS,
     overlapTs,
     alignWords, canonWord, wordNear, alignFinalInTemp, alignBeforeWord, isTailDup, trimDupSource, committedPrefixNormLen, peelCommittedPrefix,
     rescueLead, isXferCandidate, xferClean, makeTransferGate, XFER_MAX_WORDS,
