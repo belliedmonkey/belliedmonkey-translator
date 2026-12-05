@@ -159,6 +159,7 @@ const listenModel = (() => {
   let finalGate = null;   // 当前 socket 的「低置信句头闸」（收口时要放行扣住的那一小片）
   let xferGate = null;    // R14 ②：中文路 → 英文路的候补转交计时器（每场一个，随 socket 生命周期）
   let xtalkGate = null;   // BEL-337：对话 / PTT 同一段音频两路 final 只留一句（字幕模式保持 null）
+  let attribCatchupFlush = () => {};  // BEL-337：换门后补收 attrib 丢片（openDevice 内重绑）
   // Finals already handed to the live crosstalk arbiter in this socket. A later
   // intake pass for the same span must not feed it a second time.
   let liveOffered = new Set();
@@ -1353,6 +1354,7 @@ const listenModel = (() => {
         if (!lang || lang === lidLang) return;   // 同一门语言重复报：不算新的（稳定性按「换的那一刻」起算）
         lidLang = lang;
         lidLangAt = Date.now();
+        try { attribCatchupFlush(); } catch (_) {}
         // 字幕处在「自动」时，把认出来的那门记在内存里 —— 下次进场的候选就是它（「自动」只能覆盖
         // 上次见过的那门 + 译成，这是「两门并行」天然的限制，如实记）。**不写进 subtitleVideoLang**：
         // 写进去，用户选的「自动」下次就变成了一门具体语言（#590 iOS 3 / C）。
@@ -2048,6 +2050,7 @@ const listenModel = (() => {
     pttForceOn(side);
     pttApplySeg();
     try { if (deviceBridge() && NativeSpeech.lidPause) NativeSpeech.lidPause(true); } catch (_) {}
+    try { attribCatchupFlush(); } catch (_) {}
   }
   /** 方案 1（单一入口）：退出收音态。清收音态 + 强制语言 + 原生判定暂停 + seg.setPtt(false)。 */
   function pttExit() {
@@ -2223,6 +2226,7 @@ const listenModel = (() => {
   }
   function openDevice(myGen) {
     liveOffered = new Set();
+    attribCatchupFlush = () => {};
     if (xferGate) { try { xferGate.cancel(); } catch (_) {} xferGate = null; }   // R14：重连时清掉旧场的候补计时器
     if (xtalkGate) { try { xtalkGate.cancel(); } catch (_) {} xtalkGate = null; }
     const locales = sessionLocales();
@@ -2338,6 +2342,78 @@ const listenModel = (() => {
       delete partialBy[b];
       refreshPartial();
     }
+    // BEL-337：attrib 换门补收队列（对话 / PTT）。字幕不装。不恢复已撤的旧定稿扣住队列。
+    const attribCatchup = [];
+    function clearAttribCatchup() {
+      for (const it of attribCatchup) {
+        if (it && it.timer) { try { clearTimeout(it.timer); } catch (_) {} }
+      }
+      attribCatchup.length = 0;
+    }
+    function catchupOpts() {
+      const textOf = (t) => String(t || '');
+      return {
+        mode,
+        candidates: cfg ? [cfg.myLang, cfg.otherLang] : [],
+        registry: cfg && cfg.registry,
+      };
+    }
+    function commitAttribCatchup(item, why) {
+      if (myGen !== gen || !sock || !item || !item.ev) return;
+      const ev = item.ev;
+      const base = item.base;
+      diagBump('intake', 'attrib-catchup', { text: item.text, why: why || '' });
+      try {
+        if (finalGate && finalGate.noteOtherText) {
+          finalGate.noteOtherText(base, String(item.text || ''), ev && ev.t0, ev && ev.t1);
+        }
+      } catch (_) {}
+      delete partialBy[base];
+      const texts = gate.push(ev);
+      if (texts.length && item.lead) {
+        diagBump('rescue', 'lead', { text: item.lead });
+        const leadOpts = C.asrOptsFromFinal(ev, { force: false, rescued: true });
+        if (typeof ev.conf === 'number') leadOpts.conf = ev.conf;
+        feedRecognized(ev.locale, item.lead, leadOpts);
+      }
+      for (const tt of texts) {
+        const piece = C.asrOptsFromFinal(ev, { force: false, rescued: !!ev.rescued });
+        if (typeof ev.conf === 'number') piece.conf = ev.conf;
+        feedRecognized(ev.locale, tt, piece);
+      }
+      refreshPartial();
+    }
+    function flushAttribCatchup(reason) {
+      if (mode !== 'conv' || myGen !== gen) return;
+      if (!attribCatchup.length) return;
+      const items = attribCatchup.splice(0).sort((a, b) => (Number(a.t0) || 0) - (Number(b.t0) || 0));
+      const keep = [];
+      const common = catchupOpts();
+      for (const item of items) {
+        const dec = C.attribCatchupDecide(Object.assign({}, common, {
+          phase: 'flush',
+          base: item.base,
+          locale: item.locale,
+          lid: lidPair(),
+          lidRaw: lidLang,
+          text: item.text,
+          script: routeDeps.dominantScript(String(item.text || '')),
+          wantScript: C.scriptOfLocale(item.locale),
+          shapeGarbage: C.crosstalkShape(String(item.text || '')),
+        }));
+        if (dec.action === 'admit') {
+          if (item.timer) { try { clearTimeout(item.timer); } catch (_) {} item.timer = 0; }
+          commitAttribCatchup(item, dec.why || reason || '');
+        } else if (dec.action === 'hold') {
+          keep.push(item);
+        } else if (item.timer) {
+          try { clearTimeout(item.timer); } catch (_) {}
+          item.timer = 0;
+        }
+      }
+      for (const it of keep) attribCatchup.push(it);
+    }
+    attribCatchupFlush = () => { try { flushAttribCatchup('lid'); } catch (_) {} };
     // ── 识别定稿的**唯一入口**（方案 §四）：所有闸按顺序过一遍，然后才分给「模型断句」或「旧路」。
     //   顺序：① 正在朗读这门语言 → ② 换边宽限 / LID 归属 → ③ 回声文本相似度 → ④ 清识别中 → ⑤ 低置信句头闸 → 分流。
     //   回声只按文本相似度判（不按置信度），所以不会因为朗读丢掉用户自己插的话。
@@ -2424,6 +2500,46 @@ const listenModel = (() => {
           clearPartial(base);
           return;
         }
+        // BEL-337：attrib 且文字系/形匹配本路 ⇒ 短窗补收（对话 / PTT；字幕不启）。
+        if (dec.reason === 'attrib' && mode === 'conv') {
+          const offer = C.attribCatchupDecide(Object.assign({}, catchupOpts(), {
+            phase: 'offer',
+            base,
+            locale: ev && ev.locale,
+            lid: lidPair(),
+            lidRaw: lidLang,
+            text: String((ev && ev.text) || ''),
+            script: routeDeps.dominantScript(String((ev && ev.text) || '')),
+            wantScript: C.scriptOfLocale(ev && ev.locale),
+            shapeGarbage: C.crosstalkShape(String((ev && ev.text) || '')),
+          }));
+          if (offer.action === 'hold') {
+            const item = {
+              base, locale: ev.locale, text: String((ev && ev.text) || ''),
+              ev, span, lead, t0: ev && ev.t0, t1: ev && ev.t1, timer: 0,
+            };
+            item.timer = setTimeout(() => {
+              item.timer = 0;
+              const i = attribCatchup.indexOf(item);
+              if (i < 0) return;
+              attribCatchup.splice(i, 1);
+              const timed = C.attribCatchupDecide(Object.assign({}, catchupOpts(), {
+                phase: 'flush',
+                base: item.base,
+                locale: item.locale,
+                lid: lidPair(),
+                lidRaw: lidLang,
+                text: item.text,
+                script: routeDeps.dominantScript(String(item.text || '')),
+                wantScript: C.scriptOfLocale(item.locale),
+                shapeGarbage: C.crosstalkShape(String(item.text || '')),
+              }));
+              if (timed.action === 'admit') commitAttribCatchup(item, timed.why || 'timeout');
+            }, C.ATTRIB_CATCHUP_MS);
+            attribCatchup.push(item);
+            return;
+          }
+        }
         // R14 ②：中文路被归属闸拒掉的纯拉丁短结果 ⇒ 先当候补，等一次空闲 / 等停止收音再裁决。
         // The span is already in liveSpans, so a later same-stretch partner can still
         // score it. en-letter-pre only drops the transfer, not that later comparison.
@@ -2435,6 +2551,8 @@ const listenModel = (() => {
         }
         return;
       }
+      // 当前片已可进：先冲刷同场待补收片（按 t0），避免只留下后半截。
+      try { flushAttribCatchup('pre-admit'); } catch (_) {}
       if (dec.note) noLidLast = dec.note;
       if (dec.markUsed && pttSwitch) pttSwitch.used = true;
       // 告诉句头闸「另一门语言收到了这条定稿」：**唯一**裁决入口 noteOtherText ——

@@ -568,3 +568,137 @@ test('字幕路径不传 conv-stretch-gate（源码）', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src/app/listen-model.js'), 'utf8');
   ok(/emitPolicy:\s*\(mode === 'conv'\)\s*\?\s*'conv-stretch-gate'\s*:\s*undefined/.test(src), '非 conv 应为 undefined');
 });
+
+// ── BEL-337 账本残留：attrib 换门补收（r7 S1/S3/S4 形；不改官方包文件）────────
+test('attribCatchupDecide：字幕不启；串台形/错路文字系 drop；offer→hold；flush 可 script-unique', () => {
+  eq(typeof C.makeLidHold, 'undefined', '不得恢复 makeLidHold');
+  ok(typeof C.attribCatchupDecide === 'function', '应导出 attribCatchupDecide');
+  ok(C.ATTRIB_CATCHUP_MS >= 1000 && C.ATTRIB_CATCHUP_MS <= 1500, '补收窗应在 1–1.5s');
+  const common = { mode: 'conv', candidates: ['zh', 'en'], registry: null };
+  eq(C.attribCatchupDecide(Object.assign({}, common, {
+    phase: 'offer', mode: 'subtitle', base: 'en', locale: 'en-US', lid: 'zh',
+    text: 'The children are playing in the', script: 'Latin', wantScript: 'Latin', shapeGarbage: false,
+  })).action, 'drop', '字幕默认不启补收');
+  eq(C.attribCatchupDecide(Object.assign({}, common, {
+    phase: 'offer', base: 'en', locale: 'en-US', lid: 'zh',
+    text: EN_GARBLED, script: 'Latin', wantScript: 'Latin', shapeGarbage: C.crosstalkShape(EN_GARBLED),
+  })).action, 'drop', '串台形不得补收');
+  eq(C.attribCatchupDecide(Object.assign({}, common, {
+    phase: 'offer', base: 'zh', locale: 'zh-CN', lid: 'en',
+    text: 'hello world friends', script: 'Latin', wantScript: 'Han', shapeGarbage: false,
+  })).action, 'drop', '错路拉丁不得补收');
+  const hold = C.attribCatchupDecide(Object.assign({}, common, {
+    phase: 'offer', base: 'en', locale: 'en-US', lid: 'zh',
+    text: ',... The children are playing in the', script: 'Latin', wantScript: 'Latin', shapeGarbage: false,
+  }));
+  eq(hold.action, 'hold');
+  const flushEn = C.attribCatchupDecide(Object.assign({}, common, {
+    phase: 'flush', base: 'en', locale: 'en-US', lid: 'zh',
+    text: ',... The children are playing in the', script: 'Latin', wantScript: 'Latin', shapeGarbage: false,
+  }));
+  eq(flushEn.action, 'admit');
+  eq(flushEn.why, 'script-unique');
+  const flushLid = C.attribCatchupDecide(Object.assign({}, common, {
+    phase: 'flush', base: 'zh', locale: 'zh-CN', lid: 'zh',
+    text: '我把外套挂在椅', script: 'Han', wantScript: 'Han', shapeGarbage: false,
+  }));
+  eq(flushLid.action, 'admit');
+  eq(flushLid.why, 'lid-caught');
+});
+
+test('生产路径 · S1/S3 形：显式 lid=上一门(zh) 时 en 主体被 attrib，短窗补收后账本不得仅尾词', async () => {
+  // 夹具显式构造「上一门 lid」（按住中文 ⇒ pttForce=zh），不依赖真麦碰巧。
+  const { A, captured, clk } = await openConv('me');
+  eq(A._debug().lid, 'zh', '夹具必须钉住上一门 lid=zh：' + JSON.stringify(A._debug()));
+  captured.onEvent('final', { locale: 'zh-CN', text: '柜台上放着一本杂志', conf: 0.9, t0: 1440, t1: 4396 });
+  await clk.runTo(0);
+  // en 主体在 lid=zh 下到达（与 r7 S1 数值同形）
+  captured.onEvent('final', {
+    locale: 'en-US', text: ',... The children are playing in the', conf: 0.785, t0: 4516, t1: 8116,
+  });
+  await clk.runTo(0);
+  ok(!rowTexts(A).some((t) => /children|playing/i.test(t)), '补收窗未到前主体不应已因误放行进账本');
+  // 短窗到期 ⇒ script-unique 窄放行
+  await clk.runTo(C.ATTRIB_CATCHUP_MS);
+  await clk.runTo(0);
+  // 尾词在仍可能为 zh 归属时到达；同样走补收或随后放行
+  captured.onEvent('final', { locale: 'en-US', text: ' yard.', conf: 0.967, t0: 8116, t1: 9197 });
+  await clk.runTo(C.ATTRIB_CATCHUP_MS);
+  A.pttToggle('me');
+  await clk.runTo(2200);
+  const texts = rowTexts(A);
+  const enBlob = texts.filter((t) => /[A-Za-z]/.test(t)).join(' | ');
+  ok(/children|playing/i.test(enBlob), '英文账本须含主体，不得仅尾词：' + JSON.stringify(texts));
+  ok(!/^yard\.?$/i.test(enBlob.trim()) && !texts.every((t) => !/[A-Za-z]/.test(t) || /^[\s,.…]*yard\.?$/i.test(t)),
+    '不得只留下 yard.：' + JSON.stringify(texts));
+  const intake = ((A._debug().seg || {}).diag || {}).intake || {};
+  ok((intake['attrib-catchup'] || 0) >= 1 || /children|playing/i.test(enBlob),
+    '应有 attrib-catchup 诊断或主体已入账：' + JSON.stringify(intake));
+  try { await A.leave(); } catch (_) {}
+});
+
+test('生产路径 · S4 形：显式 lid=en 时三段 zh 被 attrib，短窗补收后须有中文账本行', async () => {
+  const { A, captured, clk } = await openConv('other');
+  eq(A._debug().lid, 'en', '夹具必须钉住上一门 lid=en');
+  captured.onEvent('final', {
+    locale: 'en-US', text: 'They planted flowers beside the house.', conf: 0.95, t0: 1140, t1: 3960,
+  });
+  await clk.runTo(700);
+  // 三段中文在 lid=en 下连续到达（r7 S4 数值）
+  captured.onEvent('final', { locale: 'zh-CN', text: '我把外套挂在椅', conf: 0.998, t0: 6913, t1: 8533 });
+  captured.onEvent('final', { locale: 'zh-CN', text: '背', conf: 0.958, t0: 8533, t1: 8713 });
+  captured.onEvent('final', { locale: 'zh-CN', text: '上。', conf: 0.811, t0: 8713, t1: 8995 });
+  await clk.runTo(0);
+  ok(!rowTexts(A).some((t) => /[\u4e00-\u9fff]/.test(t)), '补收前不应已有中文行：' + JSON.stringify(rowTexts(A)));
+  await clk.runTo(C.ATTRIB_CATCHUP_MS);
+  A.pttToggle('other');
+  await clk.runTo(2200);
+  const texts = rowTexts(A);
+  ok(texts.some((t) => /外套|椅|背/.test(t)), '补收后须有中文账本行：' + JSON.stringify(texts));
+  ok(texts.some((t) => /planted|flowers|house/i.test(t)), '英文全句仍应保留：' + JSON.stringify(texts));
+  try { await A.leave(); } catch (_) {}
+});
+
+test('生产路径 · 对照：LID 已对齐的碎片仍收全；串台形不得被补收放进账本', async () => {
+  const { A, captured, clk } = await openConv('other');
+  eq(A._debug().lid, 'en');
+  // S2 形：归属已是 en，英文碎片直接过闸
+  captured.onEvent('final', { locale: 'en-US', text: ' small bird is sitting on the', conf: 0.999, t0: 1440, t1: 2700 });
+  captured.onEvent('final', { locale: 'en-US', text: 'A', conf: 0.995, t0: 1140, t1: 1440 });
+  captured.onEvent('final', { locale: 'en-US', text: ' fence.', conf: 0.927, t0: 2700, t1: 3891 });
+  await clk.runTo(700);
+  // 换到中文侧后再收中文（对齐）
+  A.pttToggle('me');
+  await clk.runTo(0);
+  eq(A._debug().lid, 'zh');
+  captured.onEvent('final', { locale: 'zh-CN', text: '请把雨伞靠在门边', conf: 0.99, t0: 4071, t1: 8490 });
+  await clk.runTo(700);
+  A.pttToggle('me');
+  await clk.runTo(2200);
+  const texts = rowTexts(A);
+  ok(texts.some((t) => /bird|fence|sitting/i.test(t)), '对齐路径英文应收全：' + JSON.stringify(texts));
+  ok(texts.some((t) => /雨伞|门边/.test(t)), '对齐路径中文应收全：' + JSON.stringify(texts));
+  try { await A.leave(); } catch (_) {}
+
+  // 串台形：按住中文时英文拼音碎片不得经补收进账本
+  const b = await openConv('me');
+  b.captured.onEvent('final', { locale: 'zh-CN', text: ZH, conf: 0.91, t0: 1000, t1: 4200 });
+  await b.clk.runTo(0);
+  b.captured.onEvent('final', { locale: 'en-US', text: EN_GARBLED, conf: 0.62, t0: 5000, t1: 8000 });
+  await b.clk.runTo(C.ATTRIB_CATCHUP_MS + 100);
+  b.A.pttToggle('me');
+  await b.clk.runTo(2200);
+  const blob = joined(b.A);
+  ok(blob.indexOf('定金') >= 0, '中文应在：' + blob);
+  ok(blob.indexOf('Rugua') < 0, '串台拼音不得被补收放进账本：' + blob);
+  try { await b.A.leave(); } catch (_) {}
+});
+
+test('源码：attrib 补收用新名，不得恢复 makeLidHold 符号', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src/app/listen-model.js'), 'utf8');
+  const core = fs.readFileSync(path.join(__dirname, '..', 'app/listen-core.js'), 'utf8');
+  ok(/attribCatchupDecide/.test(src) && /attrib-catchup/.test(src), 'model 应接线补收');
+  ok(/attribCatchupDecide/.test(core) && /ATTRIB_CATCHUP_MS/.test(core), 'core 应有纯函数');
+  ok(!/makeLidHold|lidHold|LID_HOLD_MAX_MS|LID_CONFIRM_FINAL_MS/.test(src), 'model 不得恢复旧扣住队列');
+  ok(!/function makeLidHold/.test(core), 'core 不得恢复 makeLidHold');
+});
