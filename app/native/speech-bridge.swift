@@ -389,9 +389,11 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         let arm = RecognizerFactory.resolveArm(body["zhAsrE1Arm"] as? String)
         let laneRaw = (body["lane"] as? String) ?? locales.first ?? "zh"
         let lane = laneRaw.split(separator: "-").first.map(String.init)?.lowercased() ?? "zh"
+        let emitPolicy = body["emitPolicy"] as? String
         let runner = RecognizerFactory.make(lane: lane, arm: arm, locales: locales,
                                             vadMs: vadMs, vadLevel: vadLevel,
-                                            senseVoiceModels: body["senseVoiceModels"])
+                                            senseVoiceModels: body["senseVoiceModels"],
+                                            emitPolicy: emitPolicy)
         if let e1 = runner as? MTE1B1Transcriber {
             e1.emit = { [weak self] in self?.emit($0) }
             transcriber = e1
@@ -674,6 +676,218 @@ private final class MTGrokSttSession {
 }
 #endif
 
+
+// MARK: - BEL-337 device emit gate (mirrors app/listen-core.js makeDeviceEmitGate)
+// Decide-case fixture source of truth: test/fixtures/bel337-device-emit-decide.json (JS tests).
+// Swift keeps the same hard gates + sameStretch winner rule; scoring uses script/length/conf
+// without embedding filler-word dictionaries (zero-copy gate forbids those literals here).
+@available(iOS 26.0, macOS 26.0, *)
+final class MTDeviceEmitGate {
+    private let holdMs: Double
+    private let lock = NSLock()
+    private var pending: [Item] = []
+    private var recent: [Item] = []
+    private let recentMax = 12
+    private let latinMinConf = 0.4
+    private let stretchRatio = 0.5
+
+    private final class Item {
+        let locale: String
+        let text: String
+        let conf: Double
+        let t0: Int?
+        let t1: Int?
+        var payload: [String: Any]
+        var pending = false
+        var emitted = false
+        var dropped = false
+        var timer: DispatchWorkItem?
+        init(locale: String, text: String, conf: Double, t0: Int?, t1: Int?, payload: [String: Any]) {
+            self.locale = locale; self.text = text; self.conf = conf
+            self.t0 = t0; self.t1 = t1; self.payload = payload
+        }
+    }
+
+    init(holdMs: Double) { self.holdMs = holdMs }
+
+    func offer(_ payload: [String: Any], emit: @escaping ([String: Any]) -> Void) {
+        let locale = String(payload["locale"] as? String ?? "")
+        let text = String(payload["text"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let conf = (payload["conf"] as? Double) ?? -1
+        let t0 = payload["t0"] as? Int
+        let t1 = payload["t1"] as? Int
+        let item = Item(locale: locale, text: text, conf: conf, t0: t0, t1: t1, payload: payload)
+        lock.lock(); defer { lock.unlock() }
+        if hardReject(item) != nil { return }
+        if !hasSpan(item) { emitNow(item, emit: emit); return }
+        if consider(item, emit: emit) { return }
+        if !shouldHold(item) { emitNow(item, emit: emit); return }
+        item.pending = true
+        pending.append(item)
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.lock.lock(); defer { self.lock.unlock() }
+            guard item.pending, !item.dropped, !item.emitted else { return }
+            if self.consider(item, emit: emit) { return }
+            self.unpend(item)
+            self.emitNow(item, emit: emit)
+        }
+        item.timer = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + holdMs, execute: work)
+    }
+
+    func flush(emit: @escaping ([String: Any]) -> Void) {
+        lock.lock(); defer { lock.unlock() }
+        let snap = Array(pending)
+        for it in snap {
+            guard it.pending, !it.dropped, !it.emitted else { continue }
+            if consider(it, emit: emit) { continue }
+            unpend(it)
+            emitNow(it, emit: emit)
+        }
+    }
+
+    func cancel() {
+        lock.lock(); defer { lock.unlock() }
+        for it in pending { it.timer?.cancel(); it.timer = nil; it.pending = false }
+        pending.removeAll()
+    }
+
+    private func shouldHold(_ f: Item) -> Bool {
+        if weakShape(f.text) { return true }
+        if f.conf >= 0 && f.conf < 0.7 { return true }
+        let letters = letterCount(f.text)
+        if letters > 0 && letters <= 8 && cjkCount(f.text) == 0 { return true }
+        return false
+    }
+
+    private func hardReject(_ f: Item) -> String? {
+        let text = f.text
+        if text.isEmpty { return "empty" }
+        if !hasLetterOrNumber(text) { return "punct" }
+        let want = scriptOfLocale(f.locale)
+        let got = dominantScript(text)
+        if let want, let got, want != got {
+            if !(want == "Han" && got == "Kana") { return "script" }
+        }
+        if want == "Latin", f.conf >= 0, f.conf < latinMinConf { return "conf" }
+        return nil
+    }
+
+    private func hasSpan(_ f: Item) -> Bool {
+        guard let a = f.t0, let b = f.t1, a < b else { return false }
+        return true
+    }
+
+    private func sameStretch(_ a: Item, _ b: Item) -> Bool {
+        guard let a0 = a.t0, let a1 = a.t1, let b0 = b.t0, let b1 = b.t1, a0 < a1, b0 < b1 else { return false }
+        if !(a0 < b1 && b0 < a1) { return false }
+        let dur = Double(min(a1, b1) - max(a0, b0))
+        let shorter = Double(min(a1 - a0, b1 - b0))
+        return shorter > 0 && dur / shorter >= stretchRatio
+    }
+
+    private func baseCode(_ locale: String) -> String {
+        String(locale.lowercased().split(separator: "-").first ?? "")
+    }
+
+    private func peers(of f: Item) -> [Item] {
+        var out: [Item] = []
+        for o in pending + recent {
+            if o === f || o.dropped { continue }
+            if baseCode(o.locale) == baseCode(f.locale) { continue }
+            if !sameStretch(f, o) { continue }
+            out.append(o)
+        }
+        return out
+    }
+
+    @discardableResult
+    private func consider(_ f: Item, emit: @escaping ([String: Any]) -> Void) -> Bool {
+        for _ in 0..<4 {
+            guard !f.dropped, !f.emitted else { return true }
+            let list = peers(of: f)
+            if list.isEmpty { break }
+            var best = list[0]
+            for o in list where score(o) > score(best) { best = o }
+            resolve(f, best, emit: emit)
+        }
+        return f.emitted || f.dropped
+    }
+
+    private func resolve(_ a: Item, _ b: Item, emit: @escaping ([String: Any]) -> Void) {
+        let winner = score(a) >= score(b) ? a : b
+        let loser = winner === a ? b : a
+        drop(loser)
+        if winner.pending { unpend(winner) }
+        if !winner.emitted { emitNow(winner, emit: emit) }
+    }
+
+    private func emitNow(_ item: Item, emit: @escaping ([String: Any]) -> Void) {
+        guard !item.emitted, !item.dropped else { return }
+        item.emitted = true
+        item.pending = false
+        recent.append(item)
+        if recent.count > recentMax { recent.removeFirst() }
+        let payload = item.payload
+        DispatchQueue.main.async { emit(payload) }
+    }
+
+    private func drop(_ item: Item) {
+        guard !item.dropped else { return }
+        item.dropped = true
+        if item.pending { unpend(item) }
+    }
+
+    private func unpend(_ item: Item) {
+        if let i = pending.firstIndex(where: { $0 === item }) { pending.remove(at: i) }
+        item.timer?.cancel(); item.timer = nil
+        item.pending = false
+    }
+
+    private func score(_ f: Item) -> Double {
+        let conf = f.conf >= 0 ? f.conf : 0.5
+        if weakShape(f.text) { return 0.05 * conf }
+        let cjk = cjkCount(f.text)
+        if cjk >= 4 { return 1 + conf }
+        let letters = letterCount(f.text)
+        if letters >= 12 && conf >= 0.7 { return 1 + conf }
+        if cjk >= 1 { return 0.4 + conf }
+        return 0.4 + conf * 0.5
+    }
+
+    private func weakShape(_ text: String) -> Bool {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.isEmpty { return true }
+        if cjkCount(t) > 0 { return false }
+        return letterCount(t) < 2
+    }
+
+    private func letterCount(_ text: String) -> Int {
+        text.unicodeScalars.filter { CharacterSet.letters.contains($0) || CharacterSet.decimalDigits.contains($0) }.count
+    }
+
+    private func cjkCount(_ text: String) -> Int {
+        text.unicodeScalars.filter { (0x4E00...0x9FFF).contains($0.value) }.count
+    }
+
+    private func hasLetterOrNumber(_ text: String) -> Bool { letterCount(text) > 0 }
+
+    private func scriptOfLocale(_ locale: String) -> String? {
+        // Tiny table (zero-copy allowlist). Unknown bases skip the script hard gate.
+        let b = baseCode(locale)
+        if b == "zh" { return "Han" }
+        if b == "en" { return "Latin" }
+        return nil
+    }
+
+    private func dominantScript(_ text: String) -> String? {
+        if cjkCount(text) > 0 { return "Han" }
+        if text.unicodeScalars.contains(where: { CharacterSet.letters.contains($0) && $0.value < 0x80 }) { return "Latin" }
+        return nil
+    }
+}
+
 // MARK: - 设备内置转写（SpeechAnalyzer）
 
 @available(iOS 26.0, macOS 26.0, *)
@@ -684,6 +898,9 @@ final class MTDeviceTranscriber {
     private let locales: [String]
     private let vadMs: Double
     private let vadLevel: Double
+    /// BEL-337：`conv-stretch-gate` = 对话/PTT 原生 emit 闸；其它/空 = 基线直发。
+    private let emitPolicy: String
+    private let emitGate: MTDeviceEmitGate?
     private var analyzer: SpeechAnalyzer?
     private var continuation: AsyncStream<AnalyzerInput>.Continuation?
     private var readers: [String: Task<Void, Never>] = [:]     // locale → reader
@@ -710,8 +927,34 @@ final class MTDeviceTranscriber {
     private let maxUtterMs: Double = 5000
     private var stopped = false
 
-    init(locales: [String], vadMs: Double, vadLevel: Double) {
+    init(locales: [String], vadMs: Double, vadLevel: Double, emitPolicy: String? = nil,
+         sharedEmitGate: MTDeviceEmitGate? = nil) {
         self.locales = locales; self.vadMs = vadMs; self.vadLevel = vadLevel
+        let policy = (emitPolicy ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        self.emitPolicy = policy
+        // 契约与 app/listen-core.js 的 makeDeviceEmitGate / deviceEmitDecide 对齐；
+        // 夹具真源：test/fixtures/bel337-device-emit-decide.json（JS 单测钉死）。
+        // sharedEmitGate：E1 注入同一闸实例，供 SA deliver 与 SV onSvSegment 共享 peer 窗。
+        if let shared = sharedEmitGate {
+            self.emitGate = shared
+        } else {
+            self.emitGate = (policy == "conv-stretch-gate") ? MTDeviceEmitGate(holdMs: 0.6) : nil
+        }
+    }
+
+    /// BEL-337：E1 SV 就绪出口复用**同一** emitGate（不得另建独立闸）。
+    func offerEmit(_ payload: [String: Any], emit: @escaping ([String: Any]) -> Void) {
+        if let gate = emitGate {
+            gate.offer(payload, emit: emit)
+        } else {
+            emit(payload)
+        }
+    }
+
+    /// E1 stop：先用外层 emit 冲闸，再清 sa.emit，避免共享闸里 SV hold 误走 routeSaEvent。
+    func flushEmitGate(emit: @escaping ([String: Any]) -> Void) {
+        emitGate?.flush(emit: emit)
+        emitGate?.cancel()
     }
 
     /// 进程内**已经 reserve 过的 locale**（短码 → Locale）。
@@ -881,6 +1124,11 @@ final class MTDeviceTranscriber {
             payload["t0"] = Int(r.range.start.seconds * 1000)
             payload["t1"] = Int(r.range.end.seconds * 1000)
             payload["range_quality"] = "exact"
+            // BEL-337：对话 emit 闸 —— 对手/纯标点/异脚本在进入 _fromNative 前不发出。
+            if let gate = emitGate {
+                gate.offer(payload) { [weak self] kept in self?.emit?(kept) }
+                return
+            }
         }
         emit?(payload)
     }
@@ -895,7 +1143,16 @@ final class MTDeviceTranscriber {
             "text": String(r.text.characters),
             "conf": -1,
         ]
-        if r.isFinal { payload["range_quality"] = "unavailable" }
+        if r.isFinal {
+            // Dictation 无可靠 t0/t1：不能做 sameStretch；至少纯标点 + script 闸（range_unavailable）。
+            payload["range_quality"] = "unavailable"
+            payload["range_unavailable"] = true
+            payload["dictation"] = true
+            if let gate = emitGate {
+                gate.offer(payload) { [weak self] kept in self?.emit?(kept) }
+                return
+            }
+        }
         emit?(payload)
     }
 
@@ -966,6 +1223,8 @@ final class MTDeviceTranscriber {
 
     func stop() {
         stopped = true
+        emitGate?.flush { [weak self] kept in self?.emit?(kept) }
+        emitGate?.cancel()
         pcm16Tap = nil
         MTAudioBridge.shared.micSink = nil
         MTDeviceLid.shared.reset()   // 会话结束：丢掉没判完的那半句
