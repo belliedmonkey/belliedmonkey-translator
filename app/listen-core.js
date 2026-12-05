@@ -1632,6 +1632,51 @@ var ListenCore = (() => {
     return { admit: true, markUsed: adm.markUsed, force: !!adm.markUsed, reason: '', xfer: false, fallback: adm.fallback || '', note: adm.note || null };
   }
 
+  // BEL-337 账本残留：对话 / PTT 上，已进桥但因 lidPair() 暂时为空或停在上一门被 attrib
+  // 拒绝的 raw final，不得永久丢弃。本纯函数只回答 hold / admit / drop；真正的短窗与
+  // feedRecognized 在 listen-model。字幕默认不启（mode=subtitle ⇒ drop）。
+  // 不恢复已撤的旧定稿扣住队列 / 旧 1.5s 整句扣住语义。
+  const ATTRIB_CATCHUP_MS = 1200;
+  function attribCatchupDecide(o) {
+    const p = o || {};
+    if (p.mode === 'subtitle') return { action: 'drop', why: 'subtitle' };
+    const base = baseCode(p.base);
+    const text = String(p.text || '').replace(/\s+/g, ' ').trim();
+    if (!base || !text) return { action: 'drop', why: 'empty' };
+    if (p.shapeGarbage) return { action: 'drop', why: 'shape' };
+    const want = p.wantScript || scriptOfLocale(p.locale || toLocale(base));
+    const got = p.script || null;
+    if (want && got && got !== want) {
+      if (!(want === 'Han' && got === 'Kana')) return { action: 'drop', why: 'script' };
+    }
+    if (!got) return { action: 'drop', why: 'script' };
+    const lid = baseCode(p.lid);
+    const phase = p.phase || 'offer';
+    if (phase === 'offer') {
+      // 仅因归属瞬时错位才进入补收；调用方应已确认 intakeDecide reason=attrib。
+      return { action: 'hold', why: 'attrib-lag' };
+    }
+    // flush：LID 已对齐，或文字系在两门候选里唯一匹配本路（窄兜底）。
+    if (lid && lid === base) return { action: 'admit', why: 'lid-caught' };
+    const cands = [];
+    for (const x of (p.candidates || [])) {
+      const c = baseCode(x);
+      if (c && cands.indexOf(c) < 0) cands.push(c);
+    }
+    if (cands.length >= 1 && got) {
+      const hit = cands.filter((c) => {
+        if (p.registry) {
+          const set = scriptsOf(c, p.registry);
+          if (set.size) return set.has(got);
+        }
+        const w = scriptOfLocale(toLocale(c));
+        return !!(w && w === got);
+      });
+      if (hit.length === 1 && hit[0] === base) return { action: 'admit', why: 'script-unique' };
+    }
+    return { action: 'drop', why: 'timeout' };
+  }
+
   // 断句+翻译 prompt（规则五条 2026-10-10 用户批准，措辞可微调、规则不改）。
   // 模板由调用方注入：生产里 listen-model 用 t('listen_seg_system', '<中文模板>') 传进来
   // （出货代码的中文只许出现在 t() 的 fallback 位，而 listen-core 没有 t）；这里的
@@ -3043,7 +3088,7 @@ var ListenCore = (() => {
 
     LISTEN_PASS, LISTEN_CONTEXT_ROWS, buildListenPrompt, parseListenReply, acceptCorrection, contextRows,
 
-    SEG_SOFT, SEG_HARD, SEG_IDLE_MS, SEG_RELEASE_MS, SEG_MAX_CALLS, SEG_END_WAIT_MS, SEG_PARTIAL_MS, segCounts, segRouteOf, segRouteFor, segIsFragment, segShortPiece, normDupText, joinFrag, finalAdmit, intakeDecide, lidPairLangs, buildSegPrompt, parseSegReply, hardCutSentences, makeSegmentRouter,
+    SEG_SOFT, SEG_HARD, SEG_IDLE_MS, SEG_RELEASE_MS, SEG_MAX_CALLS, SEG_END_WAIT_MS, SEG_PARTIAL_MS, segCounts, segRouteOf, segRouteFor, segIsFragment, segShortPiece, normDupText, joinFrag, finalAdmit, intakeDecide, attribCatchupDecide, ATTRIB_CATCHUP_MS, lidPairLangs, buildSegPrompt, parseSegReply, hardCutSentences, makeSegmentRouter,
     asrRangeUnion, asrOptsFromFinal,
 
     toLocale, scriptOfLocale, acceptDeviceFinal, rejectDeviceFinal, makeFinalGate, makeDualFinalArbiter, deviceEmitHardReject, deviceEmitDecide, deviceEmitDecideAll, makeDeviceEmitGate, DEVICE_EMIT_HOLD_MS, crosstalkShape, sameStretch, makeStreamCutter, LATIN_MIN_CONF, STREAM_FLUSH_MS, STREAM_MAX_MS,
