@@ -1986,9 +1986,15 @@ var ListenCore = (() => {
   }
   // R14 ⑤：以标点开头的正式 final（识别器把句首吞了）—— 把 final 文字在 partial 里对齐，取
   // 对齐位置**之前**的部分作为句首临时稿补回（对不上 / 不以标点开头 ⇒ 返回 ''）。
+  // R14 ⑤：以**真正句首标点**开头的正式 final（识别器把句首吞了）—— 把 final 文字在 partial
+  // 里对齐，取对齐位置之前的部分作为句首临时稿补回。仅前导空白不算触发（BEL-337 r9：空格开头
+  // 的中段 final 误补 lead 会抹掉多词临时稿）。不以标点开头 / 对不上 ⇒ 返回 ''。
   function rescueLead(finalText, partialText) {
     const ft = String(finalText == null ? '' : finalText);
     if (!LEAD_PUNCT.test(ft)) return '';
+    // 剥掉前导空白后仍须以真正句首标点开头（, . … ; : ! ? 等）；空白 alone 不触发。
+    const afterWs = ft.replace(/^\s+/u, '');
+    if (!/^[,.\u2026;:!?、。，…]/u.test(afterWs)) return '';
     const al = alignFinalInTemp(partialText, ft);
     return (al && al.before) ? al.before : '';
   }
@@ -2180,7 +2186,20 @@ var ListenCore = (() => {
     function byId(id) { for (const r of ledger) if (r.id === id) return r; return null; }
     function locales() { const s = new Set(Object.keys(meta)); for (const r of ledger) s.add(r.locale); return [...s]; }
     function pendRecs(lc) { return L(lc); }   // 账本里所有记录（含已挂提交、等按序 flush 的）都是「未上屏」文字
-    function joinAll(recs) { return recs.map((r) => r.text).reduce((a, b) => joinFrag(a, b), ''); }
+    // BEL-337 r9：组 batch / doSend 前对含正长度 t0/t1 的记录按 t0（再 t1）排序再拼接，
+    // 使缓冲词序跟音频/进桥序一致。不改 ledger 本身 / runsOf 跨语言到达序与 flush 契约。
+    function sortRecsByAudio(recs) {
+      return (recs || []).map((r, i) => ({ r, i })).sort((A, B) => {
+        const aOk = Number.isFinite(A.r.t0) && Number.isFinite(A.r.t1) && A.r.t1 > A.r.t0;
+        const bOk = Number.isFinite(B.r.t0) && Number.isFinite(B.r.t1) && B.r.t1 > B.r.t0;
+        if (aOk && bOk) {
+          if (A.r.t0 !== B.r.t0) return A.r.t0 - B.r.t0;
+          if (A.r.t1 !== B.r.t1) return A.r.t1 - B.r.t1;
+        }
+        return A.i - B.i;
+      }).map((x) => x.r);
+    }
+    function joinAll(recs) { return sortRecsByAudio(recs).map((r) => r.text).reduce((a, b) => joinFrag(a, b), ''); }
     function pendingText(lc) { return joinAll(pendRecs(lc)); }
     function pendingAll() { return locales().map((lc) => ({ locale: lc, text: pendingText(lc) })).filter((x) => x.text); }
     // 该语言账本里**连续**的待处理段（批/旧路提交都不跨别的语言的记录 —— 上屏顺序才严格）
@@ -2331,9 +2350,13 @@ var ListenCore = (() => {
         if (d.onDiag) { try { d.onDiag('rescue:nomatch', { text: t, rem: String(temp.text).slice(0, 200) }); } catch (_) {} }
         return 'nomatch';
       }
-      if (d.onDiag) { try { d.onDiag('rescue:trim', { text: t, rem: al.before || '' }); } catch (_) {} }
-      if (!al.before) { const i = ledger.indexOf(temp); if (i >= 0) ledger.splice(i, 1); }
-      else { temp.text = al.before; temp.at = now(); }
+      // before==='' 时若匹配段之后还有词，留下后缀（「The old」+「The」⇒ 留「old」），
+      // 不得整段 splice（BEL-337 r9 S2/S4）。非空 before 分支仍只留 before（R14：后续 formal 续接）。
+      const after = alignAfterTokens(temp.text, al.hi + al.len);
+      const rem = al.before ? al.before : (after || '');
+      if (d.onDiag) { try { d.onDiag('rescue:trim', { text: t, rem: rem || '' }); } catch (_) {} }
+      if (!rem) { const i = ledger.indexOf(temp); if (i >= 0) ledger.splice(i, 1); }
+      else { temp.text = rem; temp.at = now(); }
       return 'trim';
     }
     // 已出行的补救文字：返回「可追加的剩余部分」（'' = 整条重复、不追加；原样 = 无可去重）。

@@ -702,3 +702,111 @@ test('源码：attrib 补收用新名，不得恢复 makeLidHold 符号', () => 
   ok(!/makeLidHold|lidHold|LID_HOLD_MAX_MS|LID_CONFIRM_FINAL_MS/.test(src), 'model 不得恢复旧扣住队列');
   ok(!/function makeLidHold/.test(core), 'core 不得恢复 makeLidHold');
 });
+
+
+// ── BEL-337 rescue 残留：r9 S1/S2/S4 形（数值复制自 r9 摘要；不改官方包）────────
+test('rescueLead：仅前导空白不得触发；真标点仍可补', () => {
+  const partial = 'The students are waiting in the hallway.';
+  eq(C.rescueLead(' students are waiting in the', partial), '', '仅空白 ⇒ 不补');
+  eq(C.rescueLead('students are waiting in the', partial), '', '无标点 ⇒ 不补');
+  eq(C.rescueLead('. and send them to Mr.', 'make 3 copies of this contract and send them to Mr. Zhang'),
+    'make 3 copies of this contract', '真句首标点仍可补');
+});
+
+test('生产路径 · S1 形：中段空格先到 + The + hallway ⇒ 行文本须含句首 The', async () => {
+  const { A, captured, clk } = await openConv('other');
+  eq(A._debug().lid, 'en');
+  // 模拟 partial，供旧路径对齐；收紧后空白不得触发 lead
+  captured.onEvent('partial', {
+    locale: 'en-US', text: 'The students are waiting in the hallway.', conf: 0.9, t0: 6196, t1: 8476,
+  });
+  await clk.runTo(0);
+  captured.onEvent('final', { locale: 'en-US', text: ' students are waiting in the', conf: 0.99, t0: 6496, t1: 7696 });
+  captured.onEvent('final', { locale: 'en-US', text: 'The', conf: 0.99, t0: 6196, t1: 6496 });
+  captured.onEvent('final', { locale: 'en-US', text: ' hallway.', conf: 0.99, t0: 7696, t1: 8476 });
+  await clk.runTo(700);
+  A.pttToggle('other');
+  await clk.runTo(2200);
+  const texts = rowTexts(A);
+  const enBlob = texts.filter((t) => /[A-Za-z]/.test(t)).join(' | ');
+  ok(/\bThe\b/i.test(enBlob) && /students/i.test(enBlob) && /hallway/i.test(enBlob),
+    '须含句首 The 与主体：' + JSON.stringify(texts));
+  ok(!/^Students\b/.test(enBlob.trim()) || /\bThe\b/.test(enBlob),
+    '不得只剩 Students… 缺 The：' + JSON.stringify(texts));
+  const intake = ((A._debug().seg || {}).diag || {}).intake || {};
+  ok(!(intake['rescue-lead'] > 0), '空白中段不得 rescue-lead：' + JSON.stringify(intake));
+  try { await A.leave(); } catch (_) {}
+});
+
+test('生产路径 · S2 形：乱序 The/old/clock/wall ⇒ 不得把 old 挪到 wall 前', async () => {
+  const { A, captured, clk } = await openConv('other');
+  eq(A._debug().lid, 'en');
+  captured.onEvent('partial', {
+    locale: 'en-US', text: 'The old clock is hanging on the wall.', conf: 0.9, t0: 1200, t1: 3891,
+  });
+  await clk.runTo(0);
+  // 到达序（与 r9）：中段 → The → old → wall
+  captured.onEvent('final', { locale: 'en-US', text: ' clock is hanging on the', conf: 0.99, t0: 1800, t1: 3000 });
+  captured.onEvent('final', { locale: 'en-US', text: 'The', conf: 0.99, t0: 1200, t1: 1500 });
+  captured.onEvent('final', { locale: 'en-US', text: ' old', conf: 0.99, t0: 1500, t1: 1800 });
+  captured.onEvent('final', { locale: 'en-US', text: ' wall.', conf: 0.99, t0: 3000, t1: 3891 });
+  await clk.runTo(700);
+  A.pttToggle('other');
+  await clk.runTo(2200);
+  const texts = rowTexts(A);
+  const enBlob = texts.filter((t) => /[A-Za-z]/.test(t)).join(' ');
+  ok(/The\s+old\s+clock/i.test(enBlob) || (/old/.test(enBlob) && /clock/.test(enBlob) && !/old\s+wall/i.test(enBlob)),
+    '词序须跟进桥/音频，不得 old wall：' + JSON.stringify(texts));
+  ok(!/hanging on the old wall/i.test(enBlob), '不得把 old 挪到 wall 前：' + JSON.stringify(texts));
+  try { await A.leave(); } catch (_) {}
+});
+
+test('生产路径 · S4 形：乱序 feed ⇒ 不得收成 farmer\'s field 残片', async () => {
+  const { A, captured, clk } = await openConv('other');
+  eq(A._debug().lid, 'en');
+  captured.onEvent('partial', {
+    locale: 'en-US', text: 'The farmer is walking across the field.', conf: 0.9, t0: 1200, t1: 3960,
+  });
+  await clk.runTo(0);
+  captured.onEvent('final', { locale: 'en-US', text: ' is walking across the', conf: 0.99, t0: 2040, t1: 3000 });
+  captured.onEvent('final', { locale: 'en-US', text: 'The', conf: 0.99, t0: 1200, t1: 1500 });
+  captured.onEvent('final', { locale: 'en-US', text: ' farmer', conf: 0.99, t0: 1500, t1: 2040 });
+  captured.onEvent('final', { locale: 'en-US', text: ' field.', conf: 0.99, t0: 3000, t1: 3960 });
+  await clk.runTo(700);
+  A.pttToggle('other');
+  await clk.runTo(2200);
+  const texts = rowTexts(A);
+  const enBlob = texts.filter((t) => /[A-Za-z]/.test(t)).join(' ');
+  ok(/The\s+farmer/i.test(enBlob) && /walking/i.test(enBlob) && /field/i.test(enBlob),
+    '须含 The farmer 与主体：' + JSON.stringify(texts));
+  ok(!/farmer'?s field/i.test(enBlob) || /The\s+farmer\s+is walking/i.test(enBlob),
+    '不得收成 farmer\'s field 残片：' + JSON.stringify(texts));
+  try { await A.leave(); } catch (_) {}
+});
+
+test('生产路径 · S3 对照形：单条含 She 主体经补收进账本；不走空白 rescue 误链', async () => {
+  const { A, captured, clk } = await openConv('me');
+  eq(A._debug().lid, 'zh');
+  captured.onEvent('final', { locale: 'zh-CN', text: '柜台上放着一本杂志', conf: 0.9, t0: 1440, t1: 4396 });
+  await clk.runTo(0);
+  // 真标点开头、主体已在 formal 内（r9 S3 形）——不得依赖空白 rescueLead
+  captured.onEvent('final', {
+    locale: 'en-US', text: ',... She found a letter under the', conf: 0.9, t0: 4885, t1: 8200,
+  });
+  await clk.runTo(0);
+  ok(!rowTexts(A).some((t) => /She\s+found/i.test(t)), '补收窗未到前主体不应已进账本');
+  await clk.runTo(C.ATTRIB_CATCHUP_MS);
+  await clk.runTo(0);
+  captured.onEvent('final', { locale: 'en-US', text: ' pillow.', conf: 0.95, t0: 8200, t1: 8845 });
+  await clk.runTo(C.ATTRIB_CATCHUP_MS);
+  A.pttToggle('me');
+  await clk.runTo(2200);
+  const texts = rowTexts(A);
+  const enBlob = texts.filter((t) => /[A-Za-z]/.test(t)).join(' | ');
+  ok(/She\s+found/i.test(enBlob) && /letter/i.test(enBlob),
+    'S3 形主体须经补收进账本：' + JSON.stringify(texts));
+  const intake = ((A._debug().seg || {}).diag || {}).intake || {};
+  ok((intake['attrib-catchup'] || 0) >= 1, 'attrib-catchup 路径须保留：' + JSON.stringify(intake));
+  ok(!(intake['rescue-lead'] > 0), 'S3 形不得误走空白 rescue-lead：' + JSON.stringify(intake));
+  try { await A.leave(); } catch (_) {}
+});
