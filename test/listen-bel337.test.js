@@ -810,3 +810,131 @@ test('生产路径 · S3 对照形：单条含 She 主体经补收进账本；�
   ok(!(intake['rescue-lead'] > 0), 'S3 形不得误走空白 rescue-lead：' + JSON.stringify(intake));
   try { await A.leave(); } catch (_) {}
 });
+
+
+// ── BEL-337 r10 后：S4 账本分段（shape 误伤 + waited 加速）────────────────
+function r10Clock() {
+  let t = 0; const timers = new Map(); let seq = 1;
+  return {
+    now: () => t,
+    setT: (fn, ms) => { const id = seq++; timers.set(id, { fn, at: t + (ms || 0) }); return id; },
+    clearT: (id) => { timers.delete(id); },
+    async advance(ms) {
+      const end = t + ms;
+      for (;;) {
+        let n = null;
+        for (const [id, x] of timers) if (x.at <= end && (!n || x.at < n.x.at)) n = { id, x };
+        if (!n) break;
+        timers.delete(n.id);
+        t = Math.max(t, n.x.at);
+        n.x.fn();
+        await Promise.resolve(); await Promise.resolve();
+      }
+      t = end; await Promise.resolve();
+    },
+  };
+}
+const r10Settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); await new Promise((r) => setTimeout(r, 0)); };
+const r10Buf = (p) => {
+  const u = String((p && p.user) || '');
+  if (u.indexOf('BUF:\n') >= 0) return u.split('BUF:\n')[1].split('\nFORCE:')[0].trim();
+  return String((p && p.buffer) || '');
+};
+
+test('crosstalkShape：landscape 等可读单词语不得误伤；标题体拼音串仍 shape', () => {
+  ok(!C.crosstalkShape('landscape'), 'landscape 不得 shape');
+  ok(!C.crosstalkShape(' landscape'), '前导空白的 landscape 不得 shape');
+  ok(!C.crosstalkShape(' taxi.'), 'taxi. 对照仍非 shape');
+  ok(C.crosstalkShape(EN_GARBLED), 'Rugua, Ting, Xing, Cho 仍 shape');
+  ok(C.crosstalkShape(EN_NOISE), '填充噪声仍 shape');
+  ok(C.crosstalkShape('bcdfghjkl'), '无元音辅音串仍 shape');
+});
+
+test('路由器 · r10 S4 形：三片 en final 收成单行且含 outside.', async () => {
+  const clk = r10Clock();
+  const emitted = [];
+  const r = C.makeSegmentRouter({
+    call: async (p, opts) => {
+      const buf = (opts && opts.buffer) != null ? String(opts.buffer) : r10Buf(p);
+      return JSON.stringify({ segments: [{ source: buf, translation: 'T' }], remainder: '' });
+    },
+    emit: (rows) => { for (const row of rows) emitted.push(row.source); },
+    fallback: (text) => emitted.push(text),
+    ctx: () => ({ userTmpl: 'BUF:\n{buffer}\nFORCE:{force}' }),
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT, idleMs: 1500,
+  });
+  const arb = C.makeDualFinalArbiter({
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT, holdMs: 600,
+    onCommit: (it) => r.feed(it.locale, it.text, C.asrOptsFromFinal(it, { waited: !!it.waited })),
+  });
+  arb.offer({ locale: 'en-US', text: 'The artist is painting a', conf: 0.999, t0: 1200, t1: 2580 });
+  await clk.advance(50); await r10Settle();
+  arb.offer({ locale: 'en-US', text: ' landscape', conf: 0.977, t0: 2580, t1: 3180 });
+  await clk.advance(50); await r10Settle();
+  arb.offer({ locale: 'en-US', text: ' outside.', conf: 0.948, t0: 3180, t1: 3960 });
+  await clk.advance(1600); await r10Settle();
+  eq(emitted.length, 1, '不得拆成两条同路行：' + JSON.stringify(emitted));
+  ok(/landscape/i.test(emitted[0]) && /outside/i.test(emitted[0]),
+    '单行须含 landscape 与 outside.：' + JSON.stringify(emitted));
+  ok(!emitted.some((x) => /^outside\.?$/i.test(String(x).trim())),
+    '不得单独出行 outside.：' + JSON.stringify(emitted));
+});
+
+test('路由器 · S1 对照形：两条 final（含 taxi.）仍单行', async () => {
+  const clk = r10Clock();
+  const emitted = [];
+  const r = C.makeSegmentRouter({
+    call: async (p, opts) => {
+      const buf = (opts && opts.buffer) != null ? String(opts.buffer) : r10Buf(p);
+      return JSON.stringify({ segments: [{ source: buf, translation: 'T' }], remainder: '' });
+    },
+    emit: (rows) => { for (const row of rows) emitted.push(row.source); },
+    fallback: (text) => emitted.push(text),
+    ctx: () => ({ userTmpl: 'BUF:\n{buffer}\nFORCE:{force}' }),
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT, idleMs: 1500,
+  });
+  const arb = C.makeDualFinalArbiter({
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT, holdMs: 600,
+    onCommit: (it) => r.feed(it.locale, it.text, C.asrOptsFromFinal(it, { waited: !!it.waited })),
+  });
+  arb.offer({ locale: 'en-US', text: ',... The driver is waiting beside the', conf: 0.9, t0: 4885, t1: 8305 });
+  await clk.advance(200); await r10Settle();
+  arb.offer({ locale: 'en-US', text: ' taxi.', conf: 0.95, t0: 8305, t1: 9585 });
+  await clk.advance(1600); await r10Settle();
+  eq(emitted.length, 1, 'S1 对照须单行：' + JSON.stringify(emitted));
+  ok(/taxi/i.test(emitted[0]) && /driver/i.test(emitted[0]), '须含 taxi 与主体：' + JSON.stringify(emitted));
+});
+
+test('shape-hold 600ms 到期无对手：不得无条件 waited 加速冲刷同句续接', async () => {
+  const clk = r10Clock();
+  const emitted = [];
+  const xtalk = [];
+  const r = C.makeSegmentRouter({
+    call: async (p, opts) => {
+      const buf = (opts && opts.buffer) != null ? String(opts.buffer) : r10Buf(p);
+      return JSON.stringify({ segments: [{ source: buf, translation: 'T' }], remainder: '' });
+    },
+    emit: (rows) => { for (const row of rows) emitted.push(row.source); },
+    fallback: (text) => emitted.push(text),
+    ctx: () => ({ userTmpl: 'BUF:\n{buffer}\nFORCE:{force}' }),
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT, idleMs: 1500,
+  });
+  const arb = C.makeDualFinalArbiter({
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT, holdMs: 600,
+    onCommit: (it) => r.feed(it.locale, it.text, C.asrOptsFromFinal(it, { waited: !!it.waited })),
+    onDiag: (k, text, why) => xtalk.push({ k, text, why }),
+  });
+  arb.offer({ locale: 'en-US', text: 'Please make three', conf: 0.99, t0: 1000, t1: 2000 });
+  await clk.advance(20); await r10Settle();
+  ok(C.crosstalkShape('bcdfghjkl'), '夹具词须仍 shape');
+  arb.offer({ locale: 'en-US', text: 'bcdfghjkl', conf: 0.5, t0: 2000, t1: 2600 });
+  await clk.advance(20); await r10Settle();
+  ok(xtalk.some((d) => d.k === 'xtalk:hold'), '应走过 shape hold：' + JSON.stringify(xtalk));
+  await clk.advance(600); await r10Settle();
+  ok(xtalk.some((d) => d.k === 'xtalk:keep' && d.why === 'hold'), 'hold 到期 keep：' + JSON.stringify(xtalk));
+  arb.offer({ locale: 'en-US', text: ' copies.', conf: 0.99, t0: 2600, t1: 3200 });
+  await clk.advance(1600); await r10Settle();
+  eq(emitted.length, 1, 'shape-hold 后不得拆行：' + JSON.stringify(emitted) + ' xtalk=' + JSON.stringify(xtalk));
+  ok(/Please make three/i.test(emitted[0]) && /copies/i.test(emitted[0]),
+    '须含前后片：' + JSON.stringify(emitted));
+});

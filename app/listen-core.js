@@ -1000,7 +1000,11 @@ var ListenCore = (() => {
     if (ws.length && ws.every((w) => XTALK_FILLER_WORD.test(w))) return true;
     const titled = ws.length >= 3 && ws.every((w) => /^[A-Z][a-z]+$/.test(w) && w.length <= 6) && !ws.some((w) => XTALK_FUNC_WORD.test(w));
     if (titled) return true;
-    if (ws.some((w) => w.length >= 7 && /[^aeiouy]{4,}/i.test(w))) return true;
+    // BEL-337 r10：单词语、含元音的可读拉丁词（如 landscape）不是字母沙拉；
+    // 连续 4 辅音启发式只用于多词串，或单词语且几乎无元音的沙拉。
+    const salad = (w) => w.length >= 7 && /[^aeiouy]{4,}/i.test(w);
+    if (ws.length >= 2 && ws.some(salad)) return true;
+    if (ws.length === 1 && salad(ws[0]) && !/[aeiouy]/i.test(ws[0])) return true;
     return false;
   }
   // 同一段：真交叠，且交叠占较短区间的一半以上。首尾相接不是同一段（overlapTs 已排除零长与相接）。
@@ -1116,7 +1120,10 @@ var ListenCore = (() => {
           if (!f.pending || f.dropped) return;
           if (consider(f)) return;
           unpend(f);
-          f.waited = true;
+          // BEL-337 r10：shape-hold 默认仅 600ms，不等于已等过整段 idle（1.5s）。
+          // 无条件 waited=true 会让 feed 回拨 idleMs 并立即冲刷，把同句续接拆成两行。
+          // 仅当本次 hold 时长确实 ≥ idle 量级时才标 waited（句头闸另路已带 waited 入 offer）。
+          if (holdMs >= (d.idleMs || 1500)) f.waited = true;
           commitNow(f);
           diag('xtalk:keep', f.text, 'hold');
         }, holdMs);
