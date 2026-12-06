@@ -702,3 +702,239 @@ test('源码：attrib 补收用新名，不得恢复 makeLidHold 符号', () => 
   ok(!/makeLidHold|lidHold|LID_HOLD_MAX_MS|LID_CONFIRM_FINAL_MS/.test(src), 'model 不得恢复旧扣住队列');
   ok(!/function makeLidHold/.test(core), 'core 不得恢复 makeLidHold');
 });
+
+
+// ── BEL-337 rescue 残留：r9 S1/S2/S4 形（数值复制自 r9 摘要；不改官方包）────────
+test('rescueLead：仅前导空白不得触发；真标点仍可补', () => {
+  const partial = 'The students are waiting in the hallway.';
+  eq(C.rescueLead(' students are waiting in the', partial), '', '仅空白 ⇒ 不补');
+  eq(C.rescueLead('students are waiting in the', partial), '', '无标点 ⇒ 不补');
+  eq(C.rescueLead('. and send them to Mr.', 'make 3 copies of this contract and send them to Mr. Zhang'),
+    'make 3 copies of this contract', '真句首标点仍可补');
+});
+
+test('生产路径 · S1 形：中段空格先到 + The + hallway ⇒ 行文本须含句首 The', async () => {
+  const { A, captured, clk } = await openConv('other');
+  eq(A._debug().lid, 'en');
+  // 模拟 partial，供旧路径对齐；收紧后空白不得触发 lead
+  captured.onEvent('partial', {
+    locale: 'en-US', text: 'The students are waiting in the hallway.', conf: 0.9, t0: 6196, t1: 8476,
+  });
+  await clk.runTo(0);
+  captured.onEvent('final', { locale: 'en-US', text: ' students are waiting in the', conf: 0.99, t0: 6496, t1: 7696 });
+  captured.onEvent('final', { locale: 'en-US', text: 'The', conf: 0.99, t0: 6196, t1: 6496 });
+  captured.onEvent('final', { locale: 'en-US', text: ' hallway.', conf: 0.99, t0: 7696, t1: 8476 });
+  await clk.runTo(700);
+  A.pttToggle('other');
+  await clk.runTo(2200);
+  const texts = rowTexts(A);
+  const enBlob = texts.filter((t) => /[A-Za-z]/.test(t)).join(' | ');
+  ok(/\bThe\b/i.test(enBlob) && /students/i.test(enBlob) && /hallway/i.test(enBlob),
+    '须含句首 The 与主体：' + JSON.stringify(texts));
+  ok(!/^Students\b/.test(enBlob.trim()) || /\bThe\b/.test(enBlob),
+    '不得只剩 Students… 缺 The：' + JSON.stringify(texts));
+  const intake = ((A._debug().seg || {}).diag || {}).intake || {};
+  ok(!(intake['rescue-lead'] > 0), '空白中段不得 rescue-lead：' + JSON.stringify(intake));
+  try { await A.leave(); } catch (_) {}
+});
+
+test('生产路径 · S2 形：乱序 The/old/clock/wall ⇒ 不得把 old 挪到 wall 前', async () => {
+  const { A, captured, clk } = await openConv('other');
+  eq(A._debug().lid, 'en');
+  captured.onEvent('partial', {
+    locale: 'en-US', text: 'The old clock is hanging on the wall.', conf: 0.9, t0: 1200, t1: 3891,
+  });
+  await clk.runTo(0);
+  // 到达序（与 r9）：中段 → The → old → wall
+  captured.onEvent('final', { locale: 'en-US', text: ' clock is hanging on the', conf: 0.99, t0: 1800, t1: 3000 });
+  captured.onEvent('final', { locale: 'en-US', text: 'The', conf: 0.99, t0: 1200, t1: 1500 });
+  captured.onEvent('final', { locale: 'en-US', text: ' old', conf: 0.99, t0: 1500, t1: 1800 });
+  captured.onEvent('final', { locale: 'en-US', text: ' wall.', conf: 0.99, t0: 3000, t1: 3891 });
+  await clk.runTo(700);
+  A.pttToggle('other');
+  await clk.runTo(2200);
+  const texts = rowTexts(A);
+  const enBlob = texts.filter((t) => /[A-Za-z]/.test(t)).join(' ');
+  ok(/The\s+old\s+clock/i.test(enBlob) || (/old/.test(enBlob) && /clock/.test(enBlob) && !/old\s+wall/i.test(enBlob)),
+    '词序须跟进桥/音频，不得 old wall：' + JSON.stringify(texts));
+  ok(!/hanging on the old wall/i.test(enBlob), '不得把 old 挪到 wall 前：' + JSON.stringify(texts));
+  try { await A.leave(); } catch (_) {}
+});
+
+test('生产路径 · S4 形：乱序 feed ⇒ 不得收成 farmer\'s field 残片', async () => {
+  const { A, captured, clk } = await openConv('other');
+  eq(A._debug().lid, 'en');
+  captured.onEvent('partial', {
+    locale: 'en-US', text: 'The farmer is walking across the field.', conf: 0.9, t0: 1200, t1: 3960,
+  });
+  await clk.runTo(0);
+  captured.onEvent('final', { locale: 'en-US', text: ' is walking across the', conf: 0.99, t0: 2040, t1: 3000 });
+  captured.onEvent('final', { locale: 'en-US', text: 'The', conf: 0.99, t0: 1200, t1: 1500 });
+  captured.onEvent('final', { locale: 'en-US', text: ' farmer', conf: 0.99, t0: 1500, t1: 2040 });
+  captured.onEvent('final', { locale: 'en-US', text: ' field.', conf: 0.99, t0: 3000, t1: 3960 });
+  await clk.runTo(700);
+  A.pttToggle('other');
+  await clk.runTo(2200);
+  const texts = rowTexts(A);
+  const enBlob = texts.filter((t) => /[A-Za-z]/.test(t)).join(' ');
+  ok(/The\s+farmer/i.test(enBlob) && /walking/i.test(enBlob) && /field/i.test(enBlob),
+    '须含 The farmer 与主体：' + JSON.stringify(texts));
+  ok(!/farmer'?s field/i.test(enBlob) || /The\s+farmer\s+is walking/i.test(enBlob),
+    '不得收成 farmer\'s field 残片：' + JSON.stringify(texts));
+  try { await A.leave(); } catch (_) {}
+});
+
+test('生产路径 · S3 对照形：单条含 She 主体经补收进账本；不走空白 rescue 误链', async () => {
+  const { A, captured, clk } = await openConv('me');
+  eq(A._debug().lid, 'zh');
+  captured.onEvent('final', { locale: 'zh-CN', text: '柜台上放着一本杂志', conf: 0.9, t0: 1440, t1: 4396 });
+  await clk.runTo(0);
+  // 真标点开头、主体已在 formal 内（r9 S3 形）——不得依赖空白 rescueLead
+  captured.onEvent('final', {
+    locale: 'en-US', text: ',... She found a letter under the', conf: 0.9, t0: 4885, t1: 8200,
+  });
+  await clk.runTo(0);
+  ok(!rowTexts(A).some((t) => /She\s+found/i.test(t)), '补收窗未到前主体不应已进账本');
+  await clk.runTo(C.ATTRIB_CATCHUP_MS);
+  await clk.runTo(0);
+  captured.onEvent('final', { locale: 'en-US', text: ' pillow.', conf: 0.95, t0: 8200, t1: 8845 });
+  await clk.runTo(C.ATTRIB_CATCHUP_MS);
+  A.pttToggle('me');
+  await clk.runTo(2200);
+  const texts = rowTexts(A);
+  const enBlob = texts.filter((t) => /[A-Za-z]/.test(t)).join(' | ');
+  ok(/She\s+found/i.test(enBlob) && /letter/i.test(enBlob),
+    'S3 形主体须经补收进账本：' + JSON.stringify(texts));
+  const intake = ((A._debug().seg || {}).diag || {}).intake || {};
+  ok((intake['attrib-catchup'] || 0) >= 1, 'attrib-catchup 路径须保留：' + JSON.stringify(intake));
+  ok(!(intake['rescue-lead'] > 0), 'S3 形不得误走空白 rescue-lead：' + JSON.stringify(intake));
+  try { await A.leave(); } catch (_) {}
+});
+
+
+// ── BEL-337 r10 后：S4 账本分段（shape 误伤 + waited 加速）────────────────
+function r10Clock() {
+  let t = 0; const timers = new Map(); let seq = 1;
+  return {
+    now: () => t,
+    setT: (fn, ms) => { const id = seq++; timers.set(id, { fn, at: t + (ms || 0) }); return id; },
+    clearT: (id) => { timers.delete(id); },
+    async advance(ms) {
+      const end = t + ms;
+      for (;;) {
+        let n = null;
+        for (const [id, x] of timers) if (x.at <= end && (!n || x.at < n.x.at)) n = { id, x };
+        if (!n) break;
+        timers.delete(n.id);
+        t = Math.max(t, n.x.at);
+        n.x.fn();
+        await Promise.resolve(); await Promise.resolve();
+      }
+      t = end; await Promise.resolve();
+    },
+  };
+}
+const r10Settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); await new Promise((r) => setTimeout(r, 0)); };
+const r10Buf = (p) => {
+  const u = String((p && p.user) || '');
+  if (u.indexOf('BUF:\n') >= 0) return u.split('BUF:\n')[1].split('\nFORCE:')[0].trim();
+  return String((p && p.buffer) || '');
+};
+
+test('crosstalkShape：landscape 等可读单词语不得误伤；标题体拼音串仍 shape', () => {
+  ok(!C.crosstalkShape('landscape'), 'landscape 不得 shape');
+  ok(!C.crosstalkShape(' landscape'), '前导空白的 landscape 不得 shape');
+  ok(!C.crosstalkShape(' taxi.'), 'taxi. 对照仍非 shape');
+  ok(C.crosstalkShape(EN_GARBLED), 'Rugua, Ting, Xing, Cho 仍 shape');
+  ok(C.crosstalkShape(EN_NOISE), '填充噪声仍 shape');
+  ok(C.crosstalkShape('bcdfghjkl'), '无元音辅音串仍 shape');
+});
+
+test('路由器 · r10 S4 形：三片 en final 收成单行且含 outside.', async () => {
+  const clk = r10Clock();
+  const emitted = [];
+  const r = C.makeSegmentRouter({
+    call: async (p, opts) => {
+      const buf = (opts && opts.buffer) != null ? String(opts.buffer) : r10Buf(p);
+      return JSON.stringify({ segments: [{ source: buf, translation: 'T' }], remainder: '' });
+    },
+    emit: (rows) => { for (const row of rows) emitted.push(row.source); },
+    fallback: (text) => emitted.push(text),
+    ctx: () => ({ userTmpl: 'BUF:\n{buffer}\nFORCE:{force}' }),
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT, idleMs: 1500,
+  });
+  const arb = C.makeDualFinalArbiter({
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT, holdMs: 600,
+    onCommit: (it) => r.feed(it.locale, it.text, C.asrOptsFromFinal(it, { waited: !!it.waited })),
+  });
+  arb.offer({ locale: 'en-US', text: 'The artist is painting a', conf: 0.999, t0: 1200, t1: 2580 });
+  await clk.advance(50); await r10Settle();
+  arb.offer({ locale: 'en-US', text: ' landscape', conf: 0.977, t0: 2580, t1: 3180 });
+  await clk.advance(50); await r10Settle();
+  arb.offer({ locale: 'en-US', text: ' outside.', conf: 0.948, t0: 3180, t1: 3960 });
+  await clk.advance(1600); await r10Settle();
+  eq(emitted.length, 1, '不得拆成两条同路行：' + JSON.stringify(emitted));
+  ok(/landscape/i.test(emitted[0]) && /outside/i.test(emitted[0]),
+    '单行须含 landscape 与 outside.：' + JSON.stringify(emitted));
+  ok(!emitted.some((x) => /^outside\.?$/i.test(String(x).trim())),
+    '不得单独出行 outside.：' + JSON.stringify(emitted));
+});
+
+test('路由器 · S1 对照形：两条 final（含 taxi.）仍单行', async () => {
+  const clk = r10Clock();
+  const emitted = [];
+  const r = C.makeSegmentRouter({
+    call: async (p, opts) => {
+      const buf = (opts && opts.buffer) != null ? String(opts.buffer) : r10Buf(p);
+      return JSON.stringify({ segments: [{ source: buf, translation: 'T' }], remainder: '' });
+    },
+    emit: (rows) => { for (const row of rows) emitted.push(row.source); },
+    fallback: (text) => emitted.push(text),
+    ctx: () => ({ userTmpl: 'BUF:\n{buffer}\nFORCE:{force}' }),
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT, idleMs: 1500,
+  });
+  const arb = C.makeDualFinalArbiter({
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT, holdMs: 600,
+    onCommit: (it) => r.feed(it.locale, it.text, C.asrOptsFromFinal(it, { waited: !!it.waited })),
+  });
+  arb.offer({ locale: 'en-US', text: ',... The driver is waiting beside the', conf: 0.9, t0: 4885, t1: 8305 });
+  await clk.advance(200); await r10Settle();
+  arb.offer({ locale: 'en-US', text: ' taxi.', conf: 0.95, t0: 8305, t1: 9585 });
+  await clk.advance(1600); await r10Settle();
+  eq(emitted.length, 1, 'S1 对照须单行：' + JSON.stringify(emitted));
+  ok(/taxi/i.test(emitted[0]) && /driver/i.test(emitted[0]), '须含 taxi 与主体：' + JSON.stringify(emitted));
+});
+
+test('shape-hold 600ms 到期无对手：不得无条件 waited 加速冲刷同句续接', async () => {
+  const clk = r10Clock();
+  const emitted = [];
+  const xtalk = [];
+  const r = C.makeSegmentRouter({
+    call: async (p, opts) => {
+      const buf = (opts && opts.buffer) != null ? String(opts.buffer) : r10Buf(p);
+      return JSON.stringify({ segments: [{ source: buf, translation: 'T' }], remainder: '' });
+    },
+    emit: (rows) => { for (const row of rows) emitted.push(row.source); },
+    fallback: (text) => emitted.push(text),
+    ctx: () => ({ userTmpl: 'BUF:\n{buffer}\nFORCE:{force}' }),
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT, idleMs: 1500,
+  });
+  const arb = C.makeDualFinalArbiter({
+    now: clk.now, setTimeout: clk.setT, clearTimeout: clk.clearT, holdMs: 600,
+    onCommit: (it) => r.feed(it.locale, it.text, C.asrOptsFromFinal(it, { waited: !!it.waited })),
+    onDiag: (k, text, why) => xtalk.push({ k, text, why }),
+  });
+  arb.offer({ locale: 'en-US', text: 'Please make three', conf: 0.99, t0: 1000, t1: 2000 });
+  await clk.advance(20); await r10Settle();
+  ok(C.crosstalkShape('bcdfghjkl'), '夹具词须仍 shape');
+  arb.offer({ locale: 'en-US', text: 'bcdfghjkl', conf: 0.5, t0: 2000, t1: 2600 });
+  await clk.advance(20); await r10Settle();
+  ok(xtalk.some((d) => d.k === 'xtalk:hold'), '应走过 shape hold：' + JSON.stringify(xtalk));
+  await clk.advance(600); await r10Settle();
+  ok(xtalk.some((d) => d.k === 'xtalk:keep' && d.why === 'hold'), 'hold 到期 keep：' + JSON.stringify(xtalk));
+  arb.offer({ locale: 'en-US', text: ' copies.', conf: 0.99, t0: 2600, t1: 3200 });
+  await clk.advance(1600); await r10Settle();
+  eq(emitted.length, 1, 'shape-hold 后不得拆行：' + JSON.stringify(emitted) + ' xtalk=' + JSON.stringify(xtalk));
+  ok(/Please make three/i.test(emitted[0]) && /copies/i.test(emitted[0]),
+    '须含前后片：' + JSON.stringify(emitted));
+});
