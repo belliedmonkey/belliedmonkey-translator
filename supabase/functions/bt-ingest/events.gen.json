@@ -781,6 +781,82 @@
         "busy"
       ]
     },
+    "listen_rescue_obs": {
+      "launch_id": "id",
+      "surface": [
+        "listen",
+        "live_caption"
+      ],
+      "locale_pair": "id",
+      "lead_punct_seen": [
+        "none",
+        "punct",
+        "unknown"
+      ],
+      "en_partial_at_punct": [
+        "yes",
+        "no",
+        "mixed",
+        "na",
+        "unknown"
+      ],
+      "rescue_lead_before": [
+        "nonempty",
+        "empty",
+        "no_partial",
+        "na",
+        "unknown",
+        "mixed"
+      ],
+      "intake_primary": [
+        "admit",
+        "attrib_hold",
+        "attrib_catchup",
+        "echo",
+        "other",
+        "mixed",
+        "unknown"
+      ],
+      "attrib_catchup_seen": [
+        "true",
+        "false"
+      ],
+      "rescue_kind": [
+        "none",
+        "lead",
+        "trim",
+        "nomatch",
+        "from_partial",
+        "multi"
+      ],
+      "default_t0_join": [
+        "yes",
+        "no",
+        "unknown"
+      ],
+      "rem_head_class": [
+        "none",
+        "lead_punct_like",
+        "other",
+        "unknown"
+      ],
+      "rem_mismatch_seen": [
+        "true",
+        "false"
+      ],
+      "punct_final_n": [
+        "0",
+        "1",
+        "2",
+        "3_plus"
+      ],
+      "rescue_lead_n": [
+        "0",
+        "1",
+        "2",
+        "3_plus"
+      ]
+    },
     "telemetry_off": {}
   },
   "limits": {

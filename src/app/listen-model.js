@@ -37,6 +37,7 @@ import * as ASRQuota from './asr-quota.js';   // 识别语言名额的本机记�
 import * as MicPerm from './mic-permission.js';   // BEL-273：进听译前的麦克风权限状态机
 import * as TelemetrySession from './telemetry-session.js';   // BEL-223/225/226 的 launch_id/surface/gate
 import * as GrantFirstValue from './grant-first-value.js'; // BEL-342 陪跑停掉 / 离开收口
+import { makeListenRescueObs } from './listen-rescue-obs.js'; // 听译救援旁证 listen_rescue_obs
 import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, packTierFromAttempts, createVadRepairBudget } from './pack-unit.js';   // BEL-290：两处裸 ensureVad 的 start→ok/fail；BEL-328：VAD 换源 tier
 import { packRetryShared, packFailureReason } from './pack-retry-policy.js';   // BEL-326：冷却/24h 上限（与首启包屏同一份规则）
 import * as PackPending from './pack-pending.js';   // BEL-269：跳过包屏后入口必须说「包未就绪」
@@ -114,6 +115,8 @@ const listenModel = (() => {
   // （2026-09-08 去掉了 'speaking'：不再有「按住我说」，双方自由说话、归属按语言判）
   // 放大展示（给对方看）不是 phase：它是历史行上的一个叠层，底下照常在听（showRid）。
   let phase = 'idle';
+  let rescueObs = null;   // 本场 listen_rescue_obs 累加器（每场至多 1 条）
+
   // 改稿 G：下载进度与「这一侧能不能开口」不走会话相位。相位仍只描述一场正在进行的听译。
   let prep = {
     probed: false, running: false, pct: 0, name: '', forCode: '', stalled: false,
@@ -742,6 +745,43 @@ const listenModel = (() => {
   function track(name, props) {
     try { if (typeof MTTelemetry !== 'undefined') MTTelemetry.track(name, props || {}); } catch (_) {}
   }
+  // 听译救援旁证：没有口播脚本时，现网遥测不能单独证明「前缀当时确实被定稿丢掉」；
+  // 它只能证明「真句首标点定稿 +（可选）partial 在/不在 + before 空/非空 + 有无 rescue-* + 其它收句路径旁证」。
+  function resetRescueObs() {
+    rescueObs = makeListenRescueObs({
+      track: (name, props) => track(name, props),
+      getSurface: () => funnelSurface(),
+      getLocalePair: () => {
+        try {
+          const p = funnelProps();
+          return p.locale_pair || '';
+        } catch (_) { return ''; }
+      },
+      enabled: () => {
+        try {
+          if (typeof MTTelemetry === 'undefined' || !MTTelemetry) return false;
+          if (typeof MTTelemetry.enabled === 'function') return !!MTTelemetry.enabled();
+          return true;
+        } catch (_) { return false; }
+      },
+    });
+  }
+  function flushRescueObs() {
+    try {
+      if (!rescueObs) return;
+      // 默认 t0 旁证：多片 en final 且出行行数更少 ⇒ 合并旁证；判不清保持 unknown（不得编造 yes）
+      try {
+        const snap = rescueObs.snapshot && rescueObs.snapshot();
+        if (snap && snap.enFinalPieces >= 2 && session && Array.isArray(session.rows)) {
+          const enRows = session.rows.filter((r) => C.baseCode(r.locale || r.lang) === 'en' || (!r.locale && r.who === 'them')).length;
+          // 粗判：行数明显少于片数才记 yes；否则 unknown（N7 注释：yes ≠ 救援已证明）
+          if (enRows > 0 && enRows < snap.enFinalPieces) rescueObs.noteJoinSignal('yes');
+          else rescueObs.noteJoinSignal('unknown');
+        }
+      } catch (_) {}
+      rescueObs.flush();
+    } catch (_) {}
+  }
   // asr_fail.fail_reason：短枚举。系统长文（NSError 描述）一律收成 capture，不进事件。
   function asrFailReason(reason, why) {
     const w = String(why || '');
@@ -1205,7 +1245,15 @@ const listenModel = (() => {
       // 额度用完 / key 被拒：原文已由路由器交出。整场停，不再交旧路（#590 K）。
       // 文案是已有的 haltMessage，不是新的一句。
       // 方案要求：清理（dispose）只能在 settle 之后；账本不为空 ⇒ 漏了一个出口 —— 记诊断。
-      onFail: (reason, extra) => diagBump('fail', reason, extra),
+      onFail: (reason, extra) => {
+        diagBump('fail', reason, extra);
+        try {
+          if (rescueObs && String(reason) === 'remainder-mismatch') {
+            const rem = extra && (extra.rem != null ? extra.rem : extra.remainder);
+            rescueObs.noteRemainderMismatch(rem != null ? rem : null);
+          }
+        } catch (_) {}
+      },
       onDiag: (kind, extra) => routerDiag(kind, extra),   // 方案 1/2（R12）：rescue:replace / emit:trim-dup
       onLeak: (left) => {
         try { if (typeof DiagLog !== 'undefined' && DiagLog.push) DiagLog.push('seg', { reason: 'dispose-nonempty', calls: r.state().calls, json_bad: (left || []).length }); } catch (_) {}
@@ -1980,6 +2028,11 @@ const listenModel = (() => {
     const bucket = i > 0 ? s.slice(0, i) : 'seg';
     const reason = i > 0 ? s.slice(i + 1) : s;
     diagBump(bucket, reason, extra);
+    try {
+      if (rescueObs && bucket === 'rescue' && (reason === 'trim' || reason === 'nomatch' || reason === 'lead')) {
+        rescueObs.noteDiagRescue(reason);
+      }
+    } catch (_) {}
   }
   // 裁决=放行：这条片已经过完所有闸（朗读/归属/回声/置信）——直接进账本，不再重新裁决。
   // 进账本的唯一出口（模型断句缓冲或旧串句器）。对话路先过串台闸；字幕路 xtalkGate 恒为 null。
@@ -2363,6 +2416,7 @@ const listenModel = (() => {
       const ev = item.ev;
       const base = item.base;
       diagBump('intake', 'attrib-catchup', { text: item.text, why: why || '' });
+      try { if (rescueObs) rescueObs.noteAttribCatchup(); } catch (_) {}
       try {
         if (finalGate && finalGate.noteOtherText) {
           finalGate.noteOtherText(base, String(item.text || ''), ev && ev.t0, ev && ev.t1);
@@ -2372,6 +2426,7 @@ const listenModel = (() => {
       const texts = gate.push(ev);
       if (texts.length && item.lead) {
         diagBump('rescue', 'lead', { text: item.lead });
+        try { if (rescueObs) rescueObs.noteDiagRescue('lead'); } catch (_) {}
         const leadOpts = C.asrOptsFromFinal(ev, { force: false, rescued: true });
         if (typeof ev.conf === 'number') leadOpts.conf = ev.conf;
         feedRecognized(ev.locale, item.lead, leadOpts);
@@ -2433,13 +2488,32 @@ const listenModel = (() => {
       // final 的字母占非空白字符 <50%（'to make...............' 这种被识别器吐成一串点）**且**
       // 同句 2.5s 内 partial 的字母数更多时，也用 partial。数字/标点等其它字符的占比不参与判据。
       // 救回时打 `rescued` 标记：句头闸据此不再按原 final 的低 conf 丢（工程问题 1）。
+      let fromPartial = false;
       if (partialWorthRescue(ev, pNow, Date.now())) {
         const p = pNow;
         ev = Object.assign({}, ev, { text: p.text, rescued: true });
         diagBump('final', 'from-partial', { text: p.text });
+        fromPartial = true;
+        try { if (rescueObs) rescueObs.noteDiagRescue('from_partial'); } catch (_) {}
       } else if (pNow && base === 'en') {
         lead = C.rescueLead(ev.text, pNow.text);
       }
+      // listen_rescue_obs：句首标点 / partial / before 旁证（字符类对齐 rescueLead；不可观测标未知）
+      try {
+        if (rescueObs && base === 'en') {
+          const hasPartial = !!(pNow && String(pNow.text || ''));
+          let leadVal = null;
+          if (!fromPartial && hasPartial) leadVal = lead;
+          else if (!hasPartial) leadVal = null;
+          rescueObs.noteEnFinal({
+            base: 'en',
+            text: String((ev && ev.text) || ''),
+            hasPartial: hasPartial ? true : false,
+            lead: (!fromPartial && hasPartial) ? lead : null,
+            fromPartial,
+          });
+        }
+      } catch (_) {}
       // Live ledger: compare this span with the other recognizer before attribution
       // or the transfer prefilter can swallow it. A zero-length interval is not a
       // span (spanOf requires t1 > t0). Abutting (t1 == t0) is not sameStretch.
@@ -2492,6 +2566,13 @@ const listenModel = (() => {
       });
       if (!dec.admit) {
         diagBump('intake', dec.reason);
+        try {
+          if (rescueObs) {
+            if (dec.reason === 'attrib') rescueObs.noteAttribHold();
+            else if (dec.reason === 'echo') rescueObs.noteEcho();
+            else rescueObs.noteIntakeOther(dec.reason);
+          }
+        } catch (_) {}
         if (dec.reason === 'echo') { delete partialBy[base]; refreshPartial(); }
         // Abutting partner must still be written. Echo stays dropped.
         if (span && span.mustKeep && dec.reason !== 'echo') {
@@ -2553,6 +2634,7 @@ const listenModel = (() => {
       }
       // 当前片已可进：先冲刷同场待补收片（按 t0），避免只留下后半截。
       try { flushAttribCatchup('pre-admit'); } catch (_) {}
+      try { if (rescueObs) rescueObs.noteAdmit(); } catch (_) {}
       if (dec.note) noLidLast = dec.note;
       if (dec.markUsed && pttSwitch) pttSwitch.used = true;
       // 告诉句头闸「另一门语言收到了这条定稿」：**唯一**裁决入口 noteOtherText ——
@@ -2566,6 +2648,7 @@ const listenModel = (() => {
       // R14 ⑤：补回的句首临时稿先于正式 final 进账本（它覆盖的音频在前）。
       if (texts.length && lead) {
         diagBump('rescue', 'lead', { text: lead });
+        try { if (rescueObs) rescueObs.noteDiagRescue('lead'); } catch (_) {}
         // 句首补救覆盖的是这条 final 的音频，端点用事件自己的 [t0,t1)，不得收成点。
         const leadOpts = C.asrOptsFromFinal(ev, { force: false, rescued: true });
         if (typeof ev.conf === 'number') leadOpts.conf = ev.conf;
@@ -3138,6 +3221,7 @@ const listenModel = (() => {
     // live_caption。这里不再重复发一条只有 ok 的门事件。
     if (!liveCapable()) { note(needText(unavailableReason()), true); return; }
     session = C.newSession(now(), Math.random(), mode);
+    resetRescueObs();
     lidOn();   // 新会话：LID 语言从头判（§9.6.1.3，半句/定稿归属的唯一判据）
     try { chrome.storage.local.get(['listenLangManual'], (st) => { langManual = !!st.listenLangManual; canvas.view('state'); }); } catch (_) {}
     diagAudioArm(session.id);
@@ -3506,6 +3590,10 @@ const listenModel = (() => {
     if ((reason === 'device' || reason === 'socket') && (why === 'locale' || why === 'assets') && langRevert) { revertLangIfNeeded(); return; }
     if (reason !== 'socket-retry') noteAsrFail(reason, why);
     phase = 'halted'; pauseReason = reason;
+    // listen_rescue_obs：具名 halt 且不会自动续听时发；socket-retry / locked 会续听，不在中途 flush
+    if (reason !== 'socket-retry' && reason !== 'locked') {
+      try { flushRescueObs(); } catch (_) {}
+    }
     C.pause(session, now());
     // 停了听就别再读积压的译文 —— 那些话的上下文已经过去了
     sq.clear(); speakingRid = 0;
@@ -3616,6 +3704,8 @@ const listenModel = (() => {
         MTFeedback.noteValueMoment('listen').catch(() => {});
       }
     } catch (_) {}
+    // listen_rescue_obs：正常结束，发送至多 1 条会话级旁证（发送门在累加器内）
+    try { flushRescueObs(); } catch (_) {}
     return settleP;   // leave() 要 await 它：收尾（≤3s）之后再清账本
   }
   // 返回 = 结束会话（语料已逐句写了，不丢）；还在听时先确认一下（用户 09-07 裁定 B）。
@@ -4738,6 +4828,7 @@ const listenModel = (() => {
           cfg = { myLang: 'zh', otherLang: 'en', tr: { provider: '', apiKey: '' }, fontScale: 1 };
         }
         session = C.newSession(now(), Math.random(), mode || 'subtitle');
+        resetRescueObs();
         session.ephemeral = true;
       }
       phase = 'listening';

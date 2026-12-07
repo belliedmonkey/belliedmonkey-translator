@@ -1,6 +1,8 @@
 # Telemetry design — anonymous usage events（匿名用量事件）
 
 > Status: **design approved 2026-09-05; backend (PR-D1) live; client + copy (PR-D2/D3) implemented the same day.**
+> **2026-12-07 amendment**：注册表加会话级 `listen_rescue_obs`（听译救援路径旁证；每场至多 1 条；仅 App；中国 ≡ 国际）。封闭字段见 §3 表与 §3.18。不发音频与文本。不能单独证明前缀被定稿丢掉且未补回。本修订是客户端白名单与落码；**不是**生产 ingest 已部署、已批准回读。仍没有 `listen_session` / `listen_first_line`。
+>
 > **2026-12-05 amendment（BEL-342 工作流 1）**：注册表加 `grant_receipt` / `grant_companion`（领额回执 + 一次性陪跑路径层）。合同见产品提案 grant-first-value-events-spec-2026-12-05。不改 `live_gate` / `grant_claimed` / `asr_start` / `translate_ok` / `grant_debited` 语义；不替换锁定结果指标。中国站与国际站同一事件名。
 > **2026-09-10 amendment（第八期，待人评审）**：加第六问（§1）、`translate_fail.code` 加 `auth`、新事件
 > `rate_prompt` / `ext_banner`（§3）、修 `translate_ok` 的 Seam、§8 的 smoke 断言这次真正落地并加自动化守卫。
@@ -153,6 +155,7 @@ from `MTFeedback.device()`) · `ui` (UI language, coarse: `zh`, `en`, …) ·
 | `mic_permission` | `permission_state: prompted \| granted \| denied \| restricted \| not_determined` · `kind: mic \| system` · 可选 `engine` · `locale_pair` · `surface: listen \| live_caption` | App 读到麦克风（或 Mac 系统录音）权限的结果。系统框弹出记 `prompted`，框关掉记最终态；回到前台（含从系统设置返回）再读一次。同一种 `kind`+状态不重复记。**不是**自由文本 | `src/app/listen-model.js`：原生 `mic-perm`（启动 / 回前台 / 请求回调）与 `mic-state` 的 granted·denied·waiting-permission。扩展不发（§3.16） |
 | `asr_start` | 可选 `engine` · `locale_pair` · `surface: listen \| live_caption` | App 里用户**真的开始一场听译或实时字幕**（开麦那一下），每场一次。打开页面只算 `asr_entry` | `src/app/listen-model.js` `micStart()`；若在开麦前就停机，由 `asr_fail` 补记这一条，使「开了又失败」成对 |
 | `asr_fail` | `fail_reason`（短枚举，见 §3.16）· 可选 `engine` · `locale_pair` | 这一场听译/字幕**停机**，每场第一条。用户暂停、点结束、断线重连中途都不算。`fail_reason` 禁止塞系统长文 | `src/app/listen-model.js` `halt()`（`socket-retry` 除外）与开麦前的名额已满 |
+| `listen_rescue_obs` | `launch_id: id` · `surface: listen \| live_caption` · `locale_pair: id` · `lead_punct_seen: none \| punct \| unknown` · `en_partial_at_punct: yes \| no \| mixed \| na \| unknown` · `rescue_lead_before: nonempty \| empty \| no_partial \| na \| unknown \| mixed` · `intake_primary: admit \| attrib_hold \| attrib_catchup \| echo \| other \| mixed \| unknown` · `attrib_catchup_seen: true \| false` · `rescue_kind: none \| lead \| trim \| nomatch \| from_partial \| multi` · `default_t0_join: yes \| no \| unknown` · `rem_head_class: none \| lead_punct_like \| other \| unknown` · `rem_mismatch_seen: true \| false` · `punct_final_n` / `rescue_lead_n: 0 \| 1 \| 2 \| 3_plus` | 一场听译**正常结束或具名 halt（非自动续听）**时至多 1 条。救援路径旁证：是否出现真句首标点定稿、partial 是否在、before 空/非空、有无 `rescue-*`、是否走归属补收等。**不含语音与文字**。发送门：`lead_punct_seen≠none` 或 `rescue_kind≠none` 或 `attrib_catchup_seen` 或 `rem_mismatch_seen`；全无则不发。不能单独证明「前缀被定稿丢掉且未补回」。扩展与 CLI 不发。中国 ≡ 国际。本登记是客户端白名单修订，**不是**生产 ingest 已批准、已在发 | `src/app/listen-rescue-obs.js`（累加器 `flush` → `track('listen_rescue_obs'`）；钩在 `src/app/listen-model.js` |
 | `translate_start` | 可选 `engine` · `locale_pair` · `kind: page \| subtitle \| doc \| quick` · `surface: listen \| live_caption \| quick \| doc \| web_caption`（仅 App，可缺） · `op_id`（16-hex，在这一刻生成；同一次操作的 ok/fail 沿用） | 页面翻译每会话一条 `kind:'page'`（BEL-290）；App 这场已经有识别文字、**并且翻译请求即将发出**，每场一次。没配引擎、请求没发出去，不记 —— 那一格就是「听过但翻译没跑」 | `extension/content/content-webpage.js` `enable()` · `src/app/listen-model.js`：`translate()` / `passRow()` / `segCall()` 真正调用翻译之前 |
 | `telemetry_off` | — | the user turns the switch off | settings switch `change` |
 | `offline_video_asr_task` | `result: ok \| fail \| cancelled` · `code`（失败或取消时，见 §3.15；成功不带 `code`） | Mac App 一条完整视频离线字幕任务结束。**不是**听译漏斗，扩展不发 | `app/offline-video-asr.js`（只发 `result` 与 `code`） |
@@ -993,6 +996,21 @@ App 原生那一步（`apple-result` 带 `error`）经 `LearnAuth.noteAuthFail('
 
 **边界与隐私**：不带账号、邮箱、手机号、令牌、任何正文或地址；只有枚举与数字。中国版自 2026-10-29 起把同一条发往境内 ingest（原则 6）；本机环只在没有遥测 URL 时兜底。
 注册表的 `FORBIDDEN_KEY_WORDS` 是机器判据 —— 谁往属性名里塞内容/身份类的词，测试直接红。
+
+### 3.18 2026-12-07：听译救援路径旁证（`listen_rescue_obs`）
+
+会话级事件，每场听译正常结束或具名 halt（`socket-retry` / `locked` 自动续听除外）至多 1 条。仅 App，`surface: listen | live_caption`。扩展与 CLI 不发。中国 flavor 白名单 ≡ 国际。
+
+**发送门**（至少其一才发，避免空噪声）：`lead_punct_seen ≠ none`，或 `rescue_kind ≠ none`，或 `attrib_catchup_seen = true`，或 `rem_mismatch_seen = true`。
+
+**字段**只准封闭枚举 / 布尔字符串 / 分桶数字；取值在客户端算好再 `track`。永不发音频、口播原文、译文、partial / lead / remainder / 账本行原文，或 `diagBump` 的 `text` / `rem` / 自由 `why`。
+
+**句首标点字符类**与源码 `rescueLead` / `LEAD_PUNCT` 对齐（含 ASCII `;`，**不含**全角「；」U+FF1B）。不可观测时标 `unknown` / `na` / `no_partial`，不得回填。
+
+**口径：** 没有口播脚本时，现网遥测不能单独证明「前缀当时确实被定稿丢掉」；它只能证明「真句首标点定稿 +（可选）partial 在/不在 + before 空/非空 + 有无 `rescue-*` + 其它收句路径旁证」。`default_t0_join=yes` ≠ 救援已证明。埋点出现过 ≠ 可进 1.23.5 / Done。
+
+本登记进入客户端 `EVENTS` / `SEAMS` / 生成的 `events.gen.json` 草稿以便同版对齐；**不是**东京或中国站生产 ingest 部署授权。
+
 
 ## 4. Transport
 
