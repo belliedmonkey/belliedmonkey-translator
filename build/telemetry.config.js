@@ -511,6 +511,30 @@ const EVENTS = {
       'model_missing', 'model_hash_mismatch', 'download_failed', 'disk_low',
       'oom', 'sidecar_crash', 'cancelled', 'timeout', 'empty_hyp', 'pin_mismatch', 'busy'],
   },
+  // ── 听译救援路径旁证（2026-12-07）：会话级 listen_rescue_obs ────────────────
+  // 方案：bel337-rescue-miss-production-telemetry-plan-2026-12-07（PLAN-ONLY 已抽核/短核）。
+  // 每场听译正常结束或具名 halt（非自动续听）至多 1 条；仅 App；中国 ≡ 国际。
+  // 发送门：lead_punct_seen≠none 或 rescue_kind≠none 或 attrib_catchup_seen 或 rem_mismatch_seen。
+  // 字段只准封闭枚举 / 布尔字符串 / 分桶；永不发音频与文本。
+  // 没有口播脚本时，现网遥测不能单独证明「前缀当时确实被定稿丢掉」；它只能证明
+  // 「真句首标点定稿 +（可选）partial 在/不在 + before 空/非空 + 有无 rescue-* + 其它收句路径旁证」。
+  // 本登记是客户端白名单修订；不是生产 ingest 已批准、已在发。
+  listen_rescue_obs: {
+    launch_id: 'id',
+    surface: ['listen', 'live_caption'],
+    locale_pair: 'id',
+    lead_punct_seen: ['none', 'punct', 'unknown'],
+    en_partial_at_punct: ['yes', 'no', 'mixed', 'na', 'unknown'],
+    rescue_lead_before: ['nonempty', 'empty', 'no_partial', 'na', 'unknown', 'mixed'],
+    intake_primary: ['admit', 'attrib_hold', 'attrib_catchup', 'echo', 'other', 'mixed', 'unknown'],
+    attrib_catchup_seen: ['true', 'false'],
+    rescue_kind: ['none', 'lead', 'trim', 'nomatch', 'from_partial', 'multi'],
+    default_t0_join: ['yes', 'no', 'unknown'],
+    rem_head_class: ['none', 'lead_punct_like', 'other', 'unknown'],
+    rem_mismatch_seen: ['true', 'false'],
+    punct_final_n: ['0', '1', '2', '3_plus'],
+    rescue_lead_n: ['0', '1', '2', '3_plus'],
+  },
   telemetry_off: {},       // 服务端收到即删该 install_id 的全部行，不落这一条
 };
 
@@ -727,6 +751,10 @@ const SEAMS = {
   offline_video_asr_task: [
     { host: 'ext', none: '完整视频离线字幕只在 Mac App；扩展没有这条入口，也不进听译漏斗' },
     { host: 'app', file: 'app/offline-video-asr.js', match: "track('offline_video_asr_task'" },
+  ],
+  listen_rescue_obs: [
+    { host: 'ext', none: '听译救援旁证只在 App 听译/实时字幕；扩展不发' },
+    { host: 'app', file: 'src/app/listen-rescue-obs.js', match: "track('listen_rescue_obs'" },
   ],
   telemetry_off: SHARED('extension/learn/telemetry.js'),
 };

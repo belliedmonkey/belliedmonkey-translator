@@ -4603,6 +4603,17 @@ Every surface that currently says "no telemetry", and what replaces it — all i
 The Gate B sentence above ("**not** Usage Data, since there is still no telemetry")
 is superseded by this table; it is left in place as history.
 
+#### Gate D field list amendment (2026-12-07) — `listen_rescue_obs`
+
+The verbatim one-sentence disclosure above（匿名用量、事件体不带文本）still holds and is **not** rewritten. This amendment only extends the **per-surface field list** obligation: when the client emits `listen_rescue_obs`, privacy pages and this Gate must list the event and its closed fields in the same version.
+
+| Event | Closed fields (no audio, no text) | Meaning |
+|---|---|---|
+| `listen_rescue_obs` | `launch_id` · `surface: listen \| live_caption` · `locale_pair` · `lead_punct_seen` · `en_partial_at_punct` · `rescue_lead_before` · `intake_primary` · `attrib_catchup_seen` · `rescue_kind` · `default_t0_join` · `rem_head_class` · `rem_mismatch_seen` · `punct_final_n` · `rescue_lead_n` | Listen-session end: rescue-path side evidence — whether a true lead-punctuation final appeared, whether a rescue path ran, whether attribution catch-up ran, etc. Never speech or wording. Cannot alone prove a prefix was dropped and not restored. App only; China ≡ intl. Not production-ingest approved by this docs edit alone. |
+
+`default_t0_join=yes` is side evidence only — **not** proof of rescue. Short-check / product spot-check of the landing must pass before anyone claims Gate D is signed for ship.
+
+
 ### Gate E — ships with 对话 · 实时听译 (§9.6)
 
 Same shape as Gate C, extended from "one recording, discarded after the transcript" to
