@@ -45,7 +45,8 @@ describe('telemetry registry — 白名单是唯一登记处', () => {
   // 整条丢（同 unknown_prop 的形状），多一个值则会把没评审的取值放进线上表。
   test('BEL-290：事件 37→41 与四个新事件的 props / 扩展枚举', () => {
     // BEL-342（2026-12-05）：+grant_receipt / +grant_companion ⇒ 41→43。BEL-290 四事件 props 钉值不变。
-    eq(Object.keys(cfg.EVENTS).length, 43);
+    // 2026-12-07：+listen_rescue_obs ⇒ 43→44（救援路径旁证；不合入前仍是提案登记）。
+    eq(Object.keys(cfg.EVENTS).length, 44);
     eq(cfg.EVENTS.setup_apply_ok.surface.join(','), 'ext_settings,app_feature,onboard');
     eq(cfg.EVENTS.setup_apply_ok.wrote.join(','), 'none,any');
     eq(cfg.EVENTS.setup_apply_ok.replaced.join(','), 'none,grant');
@@ -77,6 +78,19 @@ describe('telemetry registry — 白名单是唯一登记处', () => {
     eq(c.eligibility.join(','), 'eligible,gate_suppressed');
     eq(Object.keys(cfg.EVENTS.grant_claimed).length, 0);
     eq(cfg.EVENTS.live_gate.result.join(','), 'script_missing,channel_missing,os_below_min,no_transcriber,locale_unsupported,probe_timeout,ok');
+  });
+
+  test('listen_rescue_obs：会话级救援旁证封闭字段', () => {
+    const e = cfg.EVENTS.listen_rescue_obs;
+    eq(e.launch_id, 'id');
+    eq(e.locale_pair, 'id');
+    eq(e.surface.join(','), 'listen,live_caption');
+    eq(e.lead_punct_seen.join(','), 'none,punct,unknown');
+    eq(e.rescue_kind.join(','), 'none,lead,trim,nomatch,from_partial,multi');
+    eq(e.attrib_catchup_seen.join(','), 'true,false');
+    eq(e.rem_mismatch_seen.join(','), 'true,false');
+    eq(e.punct_final_n.join(','), '0,1,2,3_plus');
+    eq(e.rescue_lead_n.join(','), '0,1,2,3_plus');
   });
 });
 
