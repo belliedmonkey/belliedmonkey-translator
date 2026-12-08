@@ -338,6 +338,54 @@ describe('已提交后缀不再作为下一句句首', () => {
     eq(calls[1].info.buffer, 'Dr. Jones came at 9 a.m. today and stayed late.');
     eq(sources(emits)[1], 'Dr. Jones came at 9 a.m. today and stayed late.');
   });
+  test('abbr-mr-am：整句之后的第二遍 5 p.m. / 9 a.m. 不再另成定稿', async () => {
+    const SENT = 'Mr. Smith arrived at 5 p.m.';
+    const AM = 'Dr. Jones came at 9 a.m.';
+    eq(C.peelCommittedPrefix(SENT, 'arrived at 5 p.m. 5 p.m.'), '');
+    eq(C.peelCommittedPrefix(SENT, '5 p.m. 5 p.m.'), '');
+    eq(C.peelCommittedPrefix(SENT, 'at 5 p.m. 5 p.m.'), '');
+    eq(C.peelCommittedPrefix(SENT, SENT + ' 5 p.m.'), '');
+    eq(C.peelCommittedPrefix(SENT, '5 p.m. 5 p.m. 5 p.m.'), '');
+    eq(C.peelCommittedPrefix(AM, 'at 9 a.m. 9 a.m.'), '');
+    eq(C.peelCommittedPrefix(SENT, SENT), SENT);
+    eq(C.peelCommittedPrefix(SENT, '5 p.m. The meeting continued after lunch.'), 'The meeting continued after lunch.');
+    eq(C.peelCommittedPrefix(SENT, SENT + ' yesterday.'), SENT + ' yesterday.');
+    eq(C.peelCommittedPrefix(SENT, '5 p.m. yesterday.'), 'yesterday.');
+    const { r, clk, calls, emits } = makeRouter(echo);
+    r.feed('en-US', SENT);
+    await clk.advance(1600); await settleTick();
+    r.feed('en-US', 'arrived at 5 p.m. 5 p.m.');
+    r.feed('en-US', '5 p.m. 5 p.m.');
+    r.feed('en-US', SENT + ' 5 p.m.');
+    r.feed('en-US', AM);
+    await clk.advance(1600); await settleTick();
+    const lines = sources(emits);
+    eq(lines.length, 2, JSON.stringify(lines));
+    eq(lines[0], SENT);
+    eq(lines[1], AM);
+    eq(lines.filter((s) => norm(s) === '5pm' || norm(s) === '9am').length, 0, JSON.stringify(lines));
+    eq(calls.length, 2, JSON.stringify(calls.map((c) => c.info.buffer)));
+  });
+  test('模型把 5 p.m. 既写入段又写入 remainder 时不再另出定稿', async () => {
+    const SENT = 'Mr. Smith arrived at 5 p.m.';
+    const split = {
+      reply: () => JSON.stringify({
+        segments: [
+          { source: SENT, translation: 'T' },
+          { source: '5 p.m.', translation: '下午五点' },
+        ],
+        remainder: '5 p.m.',
+      }),
+    };
+    const { r, clk, emits } = makeRouter(split);
+    r.feed('en-US', SENT + ' 5 p.m.');
+    await clk.advance(1600); await settleTick();
+    await clk.advance(3200); await settleTick();
+    const lines = sources(emits);
+    eq(lines.length, 1, JSON.stringify(lines));
+    eq(lines[0], SENT);
+    eq(lines.some((s) => s.trim() === '5 p.m.'), false, JSON.stringify(lines));
+  });
   test('关掉这段剥除后，重叠句首会再次被送出', async () => {
     const { r, clk, calls } = makeRouter(Object.assign({ deps: { noCommittedDedup: true } }, echo));
     r.feed('en-US', 'Mr. Smith right 5 PM yesterday.');
