@@ -2,6 +2,8 @@
 // Proves the checker, not translation quality. The synthetic fixture is tool-only.
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
 const { describe, test, ok, eq } = require('./harness');
 const {
   loadInventory, sampleEligible, checkAll,
@@ -103,6 +105,45 @@ describe('baseline protocol — inventory contract, not a quality score', () => 
       compositeScore: null,
     });
     eq(publicAsFailure.ok, false);
+  });
+
+  test('s0 stays the only catalog set; the licensed-public file is not a quality pass', () => {
+    const root = path.join(__dirname, '..');
+    const frozen = JSON.parse(fs.readFileSync(path.join(root, 'eval/baselines/frozen-sets.json'), 'utf8'));
+    const samples = JSON.parse(fs.readFileSync(path.join(root, 'eval/baselines/samples.json'), 'utf8'));
+    eq(frozen.sets.length, 1);
+    eq(frozen.sets[0].id, 'bel251-set-20261201-s0');
+    eq(frozen.sets[0].setVersion, 'bel251-set-20261201-s0');
+    eq(frozen.sets[0].kind, 'authorized-empty-catalog');
+    eq(samples.version, 'samples-0');
+    eq(samples.records.length, 0);
+    const lp = JSON.parse(fs.readFileSync(path.join(root, 'eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json'), 'utf8'));
+    eq(lp.id, 'bel251-lp-documents-20261208-v1');
+    eq(lp.kind, 'licensed-public-input');
+    eq(lp.realUserFailureSet, false);
+    eq(lp.realUserFailureSampleCount, 0);
+    eq(lp.fillsRealUserZero, false);
+    eq(lp.goldTranslations, 0);
+    eq(lp.officialRun, false);
+    eq(lp.qualityPass, false);
+    eq(lp.semanticHumanReview, 0);
+    eq(lp.measurement, 'none');
+    eq(lp.compositeScore, null);
+    eq(lp.thresholds.length, 0);
+    eq(lp.officialFilesInTree, false);
+    eq(lp.entries.length, 2);
+    eq(lp.entries[0].sha256, '60b1171cd91b2481dc230b34bb889867a65dff37a98f99343956b456dc946881');
+    eq(lp.entries[0].structureAnchors.tables, 14);
+    eq(lp.entries[0].structureAnchors.rows, 65);
+    eq(lp.entries[0].structureAnchors.cells, 254);
+    eq(lp.entries[0].structureAnchors.rowspanSum, 258);
+    eq(lp.entries[0].structureAnchors.nonemptyCells, 245);
+    eq(lp.entries[0].structureAnchors.footer4.tables, 1);
+    eq(lp.entries[0].structureAnchors.footer4.rows, 3);
+    eq(lp.entries[0].structureAnchors.footer4.cells, 5);
+    eq(lp.entries[1].sha256, '73a7e9c0f9df3de7426e6694ced841a6217128782a096bc794d6f95e07a61022');
+    eq(lp.entries[1].structureAnchors.visibleDataTablePages.join(','), '12,14,15,16,17,18,19,20,21');
+    ok(checkAll().length === 0, 'licensed-public set must keep the offline check green');
   });
 
   test('editing a frozen set requires a new version', () => {
