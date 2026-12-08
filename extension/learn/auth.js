@@ -116,6 +116,127 @@ var LearnAuth = (() => {
     } catch (_) { /* 埋点永远不能挡住登录 */ }
   }
 
+
+  // ─── auth_ok + bt_auth_ok（BEL-330：解冻扩展宿主）──────────────────────────
+  //
+  // App 侧走 TelemetrySession.noteAuthOk（host=app）。扩展三宿主（safari /
+  // chrome / firefox）在本文件登录成功且 opts.login===true 的路径上报：
+  //   · 匿名 auth_ok：不带 user_id；method 用 authMethodFrom（空则整键省略，不发假值）
+  //   · 第一方 bt_auth_ok：host 必须是实际扩展宿主，不得写成 app
+  // 遥测关则两条都不做；refresh / 恢复会话不发（sessionFrom 不带 login:true）。
+  // App 宿主（webkit messageHandlers）在这里直接跳过，避免与 noteAuthOk 双发。
+  let AUTH_OK_LAUNCH_ID = '';
+  function authOkLaunchId() {
+    if (AUTH_OK_LAUNCH_ID) return AUTH_OK_LAUNCH_ID;
+    try {
+      const b = new Uint8Array(16);
+      crypto.getRandomValues(b);
+      b[6] = (b[6] & 0x0f) | 0x40;
+      b[8] = (b[8] & 0x3f) | 0x80;
+      let s = '';
+      for (let i = 0; i < 16; i++) s += b[i].toString(16).padStart(2, '0');
+      AUTH_OK_LAUNCH_ID = s;
+    } catch (_) {
+      AUTH_OK_LAUNCH_ID = '00000000000000000000000000000001';
+    }
+    return AUTH_OK_LAUNCH_ID;
+  }
+  function extAuthHost() {
+    try {
+      const mh = window.webkit && window.webkit.messageHandlers;
+      if (mh && (mh.controller || mh.mtQuick)) return 'app';
+    } catch (_) {}
+    try {
+      if (typeof browser !== 'undefined' && browser.runtime && browser.runtime.getBrowserInfo) {
+        return 'firefox';
+      }
+    } catch (_) {}
+    const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+    if (/Firefox/i.test(ua)) return 'firefox';
+    if (/Safari/i.test(ua) && !/Chrome|Chromium|CriOS|Edg\//i.test(ua)) return 'safari';
+    return 'chrome';
+  }
+  function authOkFlavor() {
+    try {
+      const f = (typeof window !== 'undefined' && window.MT_FLAVOR) || '';
+      if (String(f).toLowerCase() === 'china') return 'china';
+    } catch (_) {}
+    return 'global';
+  }
+  async function reportBtAuthOk(o) {
+    const auth = String((o && o.accessToken) || '');
+    if (!auth) return false;
+    const backend = (typeof MT_BACKEND !== 'undefined') ? MT_BACKEND : null;
+    if (!backend || !backend.url) return false;
+    const host = o.host;
+    if (host !== 'safari' && host !== 'chrome' && host !== 'firefox') return false;
+    let installId = null;
+    try {
+      if (typeof MTTelemetry !== 'undefined' && MTTelemetry && typeof MTTelemetry.installId === 'function') {
+        const got = await MTTelemetry.installId();
+        installId = (got && got.id) || null;
+      }
+    } catch (_) { installId = null; }
+    const headers = {
+      Authorization: 'Bearer ' + auth,
+      'content-type': 'application/json',
+      'x-mt-method': String(o.method || ''),
+      'x-mt-host': host,
+      'x-mt-flavor': authOkFlavor(),
+      'x-mt-provider': String(o.provider || ''),
+    };
+    if (installId) headers['x-mt-install-id'] = installId;
+    const body = {
+      install_id: installId,
+      method: String(o.method || ''),
+      host: host,
+      flavor: authOkFlavor(),
+      provider: o.provider,
+    };
+    try {
+      const res = await fetch(backend.url + '/functions/v1/bt-auth-ok', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+      });
+      return !!(res && res.ok);
+    } catch (_) {
+      return false;
+    }
+  }
+  function authOk(provider, session) {
+    try {
+      const host = extAuthHost();
+      // App 宿主由 TelemetrySession.noteAuthOk 负责；这里只发扩展三宿主。
+      if (host !== 'safari' && host !== 'chrome' && host !== 'firefox') {
+        return Promise.resolve(false);
+      }
+      if (!session || !session.accessToken) return Promise.resolve(false);
+      const p = AUTH_PROVIDERS.includes(provider) ? provider : 'unknown';
+      const method = (session.authMethod === 'signup' || session.authMethod === 'signin')
+        ? session.authMethod : '';
+      return (async () => {
+        if (typeof MTTelemetry === 'undefined' || !MTTelemetry) return false;
+        if (typeof MTTelemetry.enabled === 'function') {
+          if (!(await MTTelemetry.enabled())) return false;
+        } else if (typeof MTTelemetry.track !== 'function') {
+          return false;
+        }
+        const event = { surface: 'login', provider: p, launch_id: authOkLaunchId() };
+        if (method) event.method = method;
+        try { MTTelemetry.track('auth_ok', event); } catch (_) {}
+        return reportBtAuthOk({
+          accessToken: session.accessToken,
+          provider: p,
+          method: method,
+          host: host,
+        });
+      })().catch(() => false);
+    } catch (_) {
+      return Promise.resolve(false);
+    }
+  }
+
   // ─── Session persistence (chrome.storage.local, §8.4.1) ──────────────────
   //
   // The one rule both functions obey: a FAILED read/write is never latched as
@@ -287,7 +408,9 @@ var LearnAuth = (() => {
       const json = await post('/verify', field === 'phone'
         ? { type: 'sms', phone: normPhone(who), token: String(code || '').trim() }
         : { type: 'email', email: String(who || '').trim(), token: String(code || '').trim() });
-      return store(sessionFrom(json, { login: true }));
+      const session = await store(sessionFrom(json, { login: true }));
+      authOk(field, session);
+      return session;
     } catch (e) {
       authFail(field, 'verify', e);
       throw e;
@@ -307,7 +430,9 @@ var LearnAuth = (() => {
         email: String(email || '').trim(),
         password: String(password || ''),
       });
-      return store(sessionFrom(json, { login: true }));
+      const session = await store(sessionFrom(json, { login: true }));
+      authOk('email', session);
+      return session;
     } catch (e) {
       authFail('email', 'password', e);
       throw e;
@@ -648,7 +773,9 @@ var LearnAuth = (() => {
         auth_code: String(ticket.code),
         code_verifier: pending.verifier,
       });
-      return store(sessionFrom(json, { login: true }));
+      const session = await store(sessionFrom(json, { login: true }));
+      authOk(provider, session);
+      return session;
     } catch (e) {
       authFail(provider, 'exchange', e);
       throw e;
@@ -681,7 +808,9 @@ var LearnAuth = (() => {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const json = await post('/token?grant_type=id_token', body);
-        return store(sessionFrom(json, { login: true }));
+        const session = await store(sessionFrom(json, { login: true }));
+        authOk(String(provider), session);
+        return session;
       } catch (e) {
         last = e;
         if (!retryable(e) || attempt === 2) break;
@@ -692,7 +821,7 @@ var LearnAuth = (() => {
     throw last;
   }
 
-  function _reset() { cached = null; loaded = false; loadError = null; refreshing = null; listeners.length = 0; }
+  function _reset() { cached = null; loaded = false; loadError = null; refreshing = null; listeners.length = 0; AUTH_OK_LAUNCH_ID = ''; authFails = 0; }
 
   return {
     signIn, verify, signInPassword, token, expireAccess, signOut, deleteAccount,
@@ -700,6 +829,7 @@ var LearnAuth = (() => {
     current, currentStable, userId, displayName, bindCorpus, takeRehome, otherAccountOnDevice,
     cachedSession, lastLoadError, onChange,
     noteAuthFail: authFail,
+    noteAuthOk: authOk,
     _reset,
   };
 })();
