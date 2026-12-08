@@ -308,6 +308,16 @@ Facts that the archived files can be checked against (`ranking` is false; this i
 
 Scripts in the experiment directory reproduce isolated evidence. They are not a product entry and are not a way to place a paid call. A separate DeepSeek research card, [BEL-258](https://linear.app/belliedmonkey/issue/BEL-258/研究评估deepseek-全能力-api-能否成为一键配置新选择), is open and has no experiment in this archive.
 
+## Verifiable highlights
+
+Facts already recorded in this tree. Quality, latency, and cost under the per-form protocol are still unmeasured (待测).
+
+- The baseline index is [`docs/baselines/README.md`](docs/baselines/README.md): 12 forms × 11 stages. `node eval/baselines/check.js` checks that the evidence excerpts are still in source. `measurement` stays `none`. Real-user failure samples stay 0.
+- The protocol is [`docs/baselines/protocol.md`](docs/baselines/protocol.md). The extract-only runner is `node eval/baselines/runner/run.js --mode extract`. `--mode translate` is refused in this revision, and `--allow-translate` is refused too. An extract run records `requests: 0`, `billed: "none"`, `officialRun: false`, and `qualityPass: false`. It does not print a score.
+- Licensed public document inputs live outside `frozen-sets.json`, and a changed set is a new `setVersion`. v1 is [`eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json`](eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json) (Ofsted consultation-outcome DOCX and PDF). v2 is [`eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json`](eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json) (those two entries, plus the TNA Open Government Licence guidance PDF and the DWP Leader's Guide on Accessibility v0.1 DOCX). Both files set `kind` to `licensed-public-input`, `officialRun` to false, and `qualityPass` to false. `eval/baselines/frozen-sets.json` is still only the empty catalog slice `bel251-set-20261201-s0`.
+- The document form is [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md). That form is still 待测.
+- The table in the next section is the 2026-11 snapshot in [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md). Those numbers were not re-measured under this protocol. Read them as historical reference only.
+
 ## Effect vs industry waterline (2026-11)
 
 The table below is the 2026-11 snapshot in [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md). Those numbers were not re-measured under the per-form protocol. Read them as historical reference only (仅作历史引用). Which route the current tree actually wires is in [`docs/baselines/inventory.md`](docs/baselines/inventory.md). That inventory is a wiring refresh, still unmeasured (待测).
@@ -489,6 +499,8 @@ green badge imply coverage it doesn't have.
 |---|---|
 | [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md) | Archived 36-item component records. Partial judge, human review 0, no product ranking. |
 | [`docs/baselines/README.md`](docs/baselines/README.md) | Per-form inventory and the offline checker `eval/baselines/check.js`. Unmeasured end to end (待测). Not a quality pass. |
+| [`docs/baselines/protocol.md`](docs/baselines/protocol.md) | Extract-only runner, licensed input sets v1 and v2. `officialRun` and `qualityPass` stay false. Translate mode is refused. |
+| [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md) | Document-form protocol. Still 待测. |
 | [`docs/domain-design.md`](docs/domain-design.md) | The domain model: `source → Extractor → units → Engine → Renderer`, the zero-site-selectors rule, provider registry. **Changes here need human review first.** |
 | [`docs/verification-spec.md`](docs/verification-spec.md) | How anything is verified. The full-matrix rule, per-surface traps, honesty rules. |
 | [`docs/interaction-spec.md`](docs/interaction-spec.md) | User-facing interaction and layout constraints. |
