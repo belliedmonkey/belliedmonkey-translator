@@ -63,7 +63,7 @@
 
 - 改注册表默认模型、听译路由、提示词或形态入口时，更新 `eval/baselines/inventory.json` 里对应摘录，并让 `node eval/baselines/check.js` 通过。
 - `package.json` 的 version 变更时，同步 `sourceVersion`，并在本索引写明这次版本是否重测。未重测就继续写待测。
-- 真实失败样本仍是 0。`frozen-sets.json` 只有授权空切集 `bel251-set-20261201-s0`，不是质量通过。许可输入文件 `eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json` 的 `kind` 是 `licensed-public-input`，不填这个 0，也不是质量通过。抽取跑法在 [protocol.md](protocol.md)。公开对照 `fleurs-public-asr-v1` 已有版本，`kind` 是 `public-comparison`，不是真实失败集。改它的条目必须新 id，不就地改 v1。再改产品冻结集也必须新 id。
+- 真实失败样本仍是 0。`frozen-sets.json` 只有授权空切集 `bel251-set-20261201-s0`，不是质量通过。许可输入文件 `eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json` 的 `kind` 是 `licensed-public-input`，不填这个 0，也不是质量通过。同目录的 `bel251-lp-documents-20261208-v2.json` 是后一版许可输入，仍不是质量通过，也不是官方跑次。抽取跑法在 [protocol.md](protocol.md)。公开对照 `fleurs-public-asr-v1` 已有版本，`kind` 是 `public-comparison`，不是真实失败集。改它的条目必须新 id，不就地改 v1。再改产品冻结集也必须新 id。
 - 门槛只作为建议交给人工裁定，写进 `thresholds` 之前视为未生效。现在该数组是空的。
 - 产品行为改动不在本目录实施。
 
