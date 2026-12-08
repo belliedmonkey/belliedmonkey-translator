@@ -8,7 +8,7 @@
 //   docId              内容地址（大小 + 头尾采样），同一文件在两端得到同一个 id
 //   paragraphsFromTextItems   pdf.js 文本项 → 行 → 段（无表格标记时的回落）
 //   blocksFromStruct   带标记的 PDF 结构树 → 块（标题 / 段落 / 表）
-//   blocksFromDocumentXml  docx 的 word/document.xml → 块（w:tbl 保持为表）
+//   blocksFromDocumentXml  docx 的 word/document.xml → 块（w:tbl 保持为表；w:numPr 记在段落上）
 //   paginate / paginateBlocks
 //   unitsFor           一页的块 → 引擎单元。表以单元格为原子，超页时不把格子拼起来
 //   viewNodes          块 + 单元 → 阅读器节点（表仍是表）
@@ -116,8 +116,10 @@ var DocCore = (() => {
   }
 
   // ─── 结构 IR（BEL-317）──────────────────────────────────────────────
-  // 块：{ kind: 'heading'|'paragraph'|'table', id, text?, heading?, region?, rows? }。
-  // 表的格子是一等对象。这里不引入 Docling / Marker 权重，也不引入 PyMuPDF。
+  // 块：{ kind: 'heading'|'paragraph'|'table', id, text?, heading?, region?, rows?, list? }。
+  // list（BEL-343）只挂在段落 / 标题上：{ numId, ilvl, fmt:'bullet'|'decimal', marker }。
+  // 编号是阅读器的标记，不写进单元 text。表的格子是一等对象。
+  // 这里不引入 Docling / Marker 权重，也不引入 PyMuPDF。
   function unescapeXml(s) {
     return String(s || '').replace(/&(lt|gt|amp|quot|apos|#x[0-9a-fA-F]+|#\d+);/g, (m, k) => {
       if (k === 'lt') return '<'; if (k === 'gt') return '>'; if (k === 'amp') return '&'; if (k === 'quot') return '"'; if (k === 'apos') return "'";
@@ -223,6 +225,125 @@ var DocCore = (() => {
     const pageBreak = /<w:lastRenderedPageBreak\s*\/>/.test(xml) || /<w:br\b[^>]*w:type="page"/.test(xml);
     return { text: textFromXml(xml), heading, level: heading ? (outline ? Number(outline[1]) + 1 : 1) : 0, pageBreak };
   }
+  // w:numId 0（或缺失）不是列表。ilvl 缺省 0。属性顺序不固定。
+  function numPrOf(xml) {
+    const pr = /<w:numPr\b[^>]*>[\s\S]*?<\/w:numPr>/.exec(xml);
+    if (!pr) return null;
+    const numIdM = /<w:numId\b[^>]*w:val="(\d+)"/.exec(pr[0]);
+    if (!numIdM) return null;
+    const numId = parseInt(numIdM[1], 10);
+    if (!numId) return null;
+    const ilvlM = /<w:ilvl\b[^>]*w:val="(\d+)"/.exec(pr[0]);
+    return { numId, ilvl: ilvlM ? parseInt(ilvlM[1], 10) : 0 };
+  }
+  function parseLvl(xml) {
+    const ilvlM = /<w:lvl\b[^>]*w:ilvl="(\d+)"/.exec(xml);
+    const fmtM = /<w:numFmt\b[^>]*w:val="([^"]*)"/.exec(xml);
+    const textM = /<w:lvlText\b[^>]*w:val="([^"]*)"/.exec(xml);
+    const startM = /<w:start\b[^>]*w:val="(\d+)"/.exec(xml);
+    return {
+      ilvl: ilvlM ? parseInt(ilvlM[1], 10) : 0,
+      fmt: fmtM ? fmtM[1] : 'decimal',
+      text: textM ? unescapeXml(textM[1]) : '',
+      start: startM ? parseInt(startM[1], 10) : 1,
+    };
+  }
+  // numbering.xml：abstractNum → 各级 numFmt / lvlText；numId → abstractNum，可被 lvlOverride 改写。
+  function parseNumbering(xml) {
+    const src = String(xml || '');
+    const abstracts = new Map();
+    let i = 0;
+    while (i < src.length) {
+      const a = findTag(src, 'w:abstractNum', i);
+      if (a < 0) break;
+      const sp = spanOf(src, a, 'w:abstractNum');
+      if (!sp) break;
+      const chunk = src.slice(a, sp[1]);
+      const idM = /<w:abstractNum\b[^>]*w:abstractNumId="(\d+)"/.exec(chunk);
+      const levels = {};
+      let j = 0;
+      while (j < chunk.length) {
+        const lv = findTag(chunk, 'w:lvl', j);
+        if (lv < 0) break;
+        const lsp = spanOf(chunk, lv, 'w:lvl');
+        if (!lsp) break;
+        const lvl = parseLvl(chunk.slice(lv, lsp[1]));
+        levels[lvl.ilvl] = lvl;
+        j = lsp[1];
+      }
+      if (idM) abstracts.set(idM[1], levels);
+      i = sp[1];
+    }
+    const nums = new Map();
+    i = 0;
+    while (i < src.length) {
+      const n = findTag(src, 'w:num', i);
+      if (n < 0) break;
+      const sp = spanOf(src, n, 'w:num');
+      if (!sp) break;
+      const chunk = src.slice(n, sp[1]);
+      const numIdM = /<w:num\b[^>]*w:numId="(\d+)"/.exec(chunk);
+      const absM = /<w:abstractNumId\b[^>]*w:val="(\d+)"/.exec(chunk);
+      if (numIdM && absM && numIdM[1] !== '0') {
+        const levels = {};
+        const base = abstracts.get(absM[1]) || {};
+        for (const k of Object.keys(base)) levels[k] = Object.assign({}, base[k]);
+        let j = 0;
+        while (j < chunk.length) {
+          const o = findTag(chunk, 'w:lvlOverride', j);
+          if (o < 0) break;
+          const osp = spanOf(chunk, o, 'w:lvlOverride');
+          if (!osp) break;
+          const ox = chunk.slice(o, osp[1]);
+          const ilvlM = /<w:lvlOverride\b[^>]*w:ilvl="(\d+)"/.exec(ox);
+          const ilvl = ilvlM ? parseInt(ilvlM[1], 10) : 0;
+          const startM = /<w:startOverride\b[^>]*w:val="(\d+)"/.exec(ox);
+          const lv = findTag(ox, 'w:lvl', 0);
+          if (lv >= 0) {
+            const lsp = spanOf(ox, lv, 'w:lvl');
+            if (lsp) levels[ilvl] = parseLvl(ox.slice(lv, lsp[1]));
+          } else if (startM) {
+            const prev = levels[ilvl] || { fmt: 'decimal', text: '%' + (ilvl + 1) + '.', start: 1 };
+            levels[ilvl] = Object.assign({}, prev, { start: parseInt(startM[1], 10) });
+          }
+          j = osp[1];
+        }
+        nums.set(numIdM[1], levels);
+      }
+      i = sp[1];
+    }
+    return nums;
+  }
+  function levelDef(numbering, numId, ilvl) {
+    const levels = numbering && numbering.get(String(numId));
+    if (levels && levels[ilvl]) return levels[ilvl];
+    return { fmt: 'decimal', text: '%' + (ilvl + 1) + '.', start: 1 };
+  }
+  // 符号字体的项目符号（U+F0B7 等）在阅读器里不是字。ilvl 0 画实心，更深画空心。
+  function visibleBullet(lvlText, ilvl) {
+    const t = String(lvlText || '').trim();
+    if (t && !/%[1-9]/.test(t) && !/[\uE000-\uF8FF]/.test(t)) return t;
+    return ilvl > 0 ? '○' : '●';
+  }
+  function paintDecimal(tmpl, ilvl, counts) {
+    const src = tmpl && /%[1-9]/.test(tmpl) ? tmpl : ('%' + (ilvl + 1) + '.');
+    return src.replace(/%([1-9])/g, (_, n) => String(counts[parseInt(n, 10) - 1] || 0));
+  }
+  function listFor(numPr, numbering, counters) {
+    if (!numPr) return null;
+    const def = levelDef(numbering, numPr.numId, numPr.ilvl);
+    if (String(def.fmt || '').toLowerCase() === 'none') return null;
+    const ilvl = numPr.ilvl;
+    let counts = counters.get(numPr.numId);
+    if (!counts) { counts = []; counters.set(numPr.numId, counts); }
+    for (let k = ilvl + 1; k < counts.length; k++) counts[k] = null;
+    const start = def.start || 1;
+    counts[ilvl] = counts[ilvl] == null ? start : counts[ilvl] + 1;
+    for (let k = 0; k < ilvl; k++) if (counts[k] == null) counts[k] = 1;
+    const fmt = String(def.fmt || '').toLowerCase() === 'bullet' ? 'bullet' : 'decimal';
+    const marker = fmt === 'bullet' ? visibleBullet(def.text, ilvl) : paintDecimal(def.text, ilvl, counts);
+    return { numId: numPr.numId, ilvl, fmt, marker };
+  }
   function vMergeOf(tcXml) {
     const pr = /<w:tcPr\b[^>]*>[\s\S]*?<\/w:tcPr>/.exec(tcXml);
     if (!pr) return null;
@@ -302,8 +423,10 @@ var DocCore = (() => {
     });
     return { kind: 'table', region: 'body', rows: grid.map((row) => ({ cells: (row || []).filter((x) => x && x !== 'covered') })) };
   }
-  function blocksFromDocumentXml(xml) {
+  function blocksFromDocumentXml(xml, numberingXml) {
     let src = stripTag(stripTag(String(xml || ''), 'w:del'), 'mc:Fallback');
+    const numbering = parseNumbering(numberingXml);
+    const counters = new Map();
     const blocks = [];
     let pendingBreak = false;
     let i = 0;
@@ -322,18 +445,22 @@ var DocCore = (() => {
       } else {
         const sp = spanOf(src, p, 'w:p');
         if (!sp) break;
-        const para = paragraphBlock(src.slice(p, sp[1]));
+        const slice = src.slice(p, sp[1]);
+        const para = paragraphBlock(slice);
         i = sp[1];
         if (!para.text && !para.pageBreak) continue;
         if (!para.text) { pendingBreak = true; continue; }
-        blocks.push({
+        const block = {
           kind: para.heading ? 'heading' : 'paragraph',
           text: para.text,
           heading: para.heading,
           level: para.level || undefined,
           region: 'body',
           pageBreak: para.pageBreak || pendingBreak,
-        });
+        };
+        const list = listFor(numPrOf(slice), numbering, counters);
+        if (list) block.list = list;
+        blocks.push(block);
         pendingBreak = false;
       }
     }
@@ -739,6 +866,49 @@ var DocCore = (() => {
     if (cur.length) pages.push(cur);
     return pages;
   }
+  // 连续的 list 段落收成一棵树。更深的 ilvl 挂在前一个更浅条目下；
+  // 没有更浅父级时留在根上，阅读器按 ilvl 补缩进。
+  function nestList(run) {
+    const root = [];
+    const stack = [{ ilvl: -1, children: root }];
+    for (const node of run) {
+      const ilvl = node.list.ilvl || 0;
+      while (stack.length > 1 && stack[stack.length - 1].ilvl >= ilvl) stack.pop();
+      const item = {
+        ilvl,
+        fmt: node.list.fmt === 'bullet' ? 'bullet' : 'decimal',
+        marker: node.list.marker || '',
+        heading: !!node.heading,
+        unit: node.unit,
+        children: [],
+      };
+      stack[stack.length - 1].children.push(item);
+      stack.push(item);
+    }
+    return root;
+  }
+  function groupListNodes(nodes) {
+    const out = [];
+    let i = 0;
+    while (i < nodes.length) {
+      const n = nodes[i];
+      if (n && n.type === 'unit' && n.list) {
+        const region = n.region || 'body';
+        const run = [];
+        while (i < nodes.length) {
+          const cur = nodes[i];
+          if (!cur || cur.type !== 'unit' || !cur.list || (cur.region || 'body') !== region) break;
+          run.push(cur);
+          i++;
+        }
+        out.push({ type: 'list', region, items: nestList(run) });
+      } else {
+        out.push(n);
+        i++;
+      }
+    }
+    return out;
+  }
   function viewNodes(blocks, units) {
     const byBlock = new Map();
     const byCell = new Map();
@@ -771,10 +941,14 @@ var DocCore = (() => {
         });
         return;
       }
-      const list = byBlock.get(blockKey(block, i)) || [];
-      list.forEach((u) => nodes.push({ type: 'unit', region: block.region || u.region || 'body', heading: !!block.heading, unit: u }));
+      const parts = byBlock.get(blockKey(block, i)) || [];
+      parts.forEach((u, ui) => nodes.push({
+        type: 'unit', region: block.region || u.region || 'body', heading: !!block.heading,
+        list: ui === 0 && block.list ? block.list : undefined,
+        unit: u,
+      }));
     });
-    return nodes;
+    return groupListNodes(nodes);
   }
   function gridCounts(blocks) {
     let tables = 0, rows = 0, cells = 0;
