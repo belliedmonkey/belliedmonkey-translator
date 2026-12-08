@@ -1,0 +1,136 @@
+{
+  "schema": "belliedmonkey.baseline-licensed-public-set.v1",
+  "id": "bel251-lp-documents-20261208-v2",
+  "setVersion": "bel251-lp-documents-20261208-v2",
+  "kind": "licensed-public-input",
+  "realUserFailureSet": false,
+  "realUserFailureSampleCount": 0,
+  "fillsRealUserZero": false,
+  "goldTranslations": 0,
+  "officialRun": false,
+  "qualityPass": false,
+  "semanticHumanReview": 0,
+  "measurement": "none",
+  "compositeScore": null,
+  "thresholds": [],
+  "officialFilesInTree": false,
+  "note": "Licensed/public document inputs only. New setVersion. Copies the two Ofsted entries from bel251-lp-documents-20261208-v1 and adds the TNA OGL information-provider guidance PDF. Does not edit v1, does not fill the real-user failure zero in samples-0, does not rewrite bel251-set-20261201-s0, and is not an official run, a quality pass, a gold translation, or a measurement. The DWP Leaders' guide on accessibility v0.1 DOCX is not an entry: box path sources/leaders-guide-on-accessibility-v0.1.docx, expected sha256 c6652b14fa13f99871681bd36a04b10aa40889a56b6430781930083158fc2341, expected 42664 bytes. This machine had no copy; https://accessibility-manual.dwp.gov.uk/public/docs/leaders-guide-on-accessibility-v0.1.docx returned HTTP 503; the file is not in the public dwp/accessibility-manual tree or the Wayback CDX. Those bytes were not verified and were not fabricated. Official DOCX and PDF bytes stay outside git.",
+  "license": {
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "pointer": "OGL / per-entry license",
+    "record": "per-entry",
+    "publicationPage": "https://www.nationalarchives.gov.uk/information-management/re-using-public-sector-information/licensing-for-re-use/guidance-for-information-providers/",
+    "attribution": "Entries keep their own publisher attribution. The copied Ofsted pair is Ofsted, Children's homes inspection framework: A report on the responses to the consultation (February 2015, reference 150032). The added PDF is The National Archives, Open Government Licence: Guidance for information providers. Contains public sector information licensed under the Open Government Licence v3.0.",
+    "exclusions": "Logos and any material marked otherwise are not covered."
+  },
+  "entries": [
+    {
+      "id": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+      "format": "docx",
+      "kind": "licensed-public-input",
+      "realUserFailureSet": false,
+      "fillsRealUserZero": false,
+      "goldTranslations": 0,
+      "officialRun": false,
+      "qualityPass": false,
+      "semanticHumanReview": 0,
+      "measurement": "none",
+      "compositeScore": null,
+      "sha256": "60b1171cd91b2481dc230b34bb889867a65dff37a98f99343956b456dc946881",
+      "bytes": 625592,
+      "filenameHint": "Consultation_outcome_report_CHs_final.docx",
+      "downloadUrl": "https://assets.publishing.service.gov.uk/media/5a8056f0ed915d74e622de2a/Consultation_outcome_report_CHs_final.docx",
+      "license": {
+        "name": "Open Government Licence v3.0",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+        "pointer": "OGL / LICENSE.json"
+      },
+      "structureAnchors": {
+        "source": "STRUCTURE.json body grid, read as product cell elements: 14 tables / 65 rows / 254 origin cells, rowspan sum 258, nonempty 245, footer4 1/3/5",
+        "role": "structure-only",
+        "notGold": true,
+        "tables": 14,
+        "rows": 65,
+        "cells": 254,
+        "rowspanSum": 258,
+        "nonemptyCells": 245,
+        "coveredEmptySlots": 4,
+        "footer4": {
+          "tables": 1,
+          "rows": 3,
+          "cells": 5
+        },
+        "note": "STRUCTURE.json counts w:tc as 258. That sum is the rowspan total. Origin cell elements are 254; 4 empty vMerge continuation slots are covered (254+4=258). nonempty 245 counts origin cells with text. footer4 is word/footer4.xml and is not part of the body 14/65/254 denominator."
+      }
+    },
+    {
+      "id": "ofsted-childrens-homes-consultation-outcome-2015-pdf",
+      "format": "pdf",
+      "kind": "licensed-public-input",
+      "realUserFailureSet": false,
+      "fillsRealUserZero": false,
+      "goldTranslations": 0,
+      "officialRun": false,
+      "qualityPass": false,
+      "semanticHumanReview": 0,
+      "measurement": "none",
+      "compositeScore": null,
+      "sha256": "73a7e9c0f9df3de7426e6694ced841a6217128782a096bc794d6f95e07a61022",
+      "bytes": 454719,
+      "filenameHint": "Consultation_outcome_report_CHs_final.pdf",
+      "downloadUrl": "https://assets.publishing.service.gov.uk/media/5a804809ed915d74e33f984c/Consultation_outcome_report_CHs_final.pdf",
+      "license": {
+        "name": "Open Government Licence v3.0",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+        "pointer": "OGL / LICENSE.json"
+      },
+      "structureAnchors": {
+        "source": "PDF-TABLE-PAGE-INVENTORY.json visible data-table pages",
+        "role": "structure-only",
+        "notGold": true,
+        "visibleDataTablePages": [
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "note": "Layout inventory of visible data-table pages. The file has no /Table /TR /TH /TD name to use as a cell denominator. Do not treat pdfinfo page count 21 as a product page gold, and do not copy the DOCX 14/65/254 counts onto this PDF. The runner compares this list with pages where the product struct tree yields a non-empty table."
+      }
+    },
+    {
+      "id": "tna-ogl-information-provider-guidance-pdf",
+      "format": "pdf",
+      "kind": "licensed-public-input",
+      "realUserFailureSet": false,
+      "fillsRealUserZero": false,
+      "goldTranslations": 0,
+      "officialRun": false,
+      "qualityPass": false,
+      "semanticHumanReview": 0,
+      "measurement": "none",
+      "compositeScore": null,
+      "sha256": "b5fb17ca371d1c13cfcdc4ba8403ecce41e0e6844d4dfe26204054f553f21980",
+      "bytes": 95531,
+      "filenameHint": "ogl-information-provider-guidance.pdf",
+      "downloadUrl": "https://cdn.nationalarchives.gov.uk/documents/information-management/ogl-information-provider-guidance.pdf",
+      "license": {
+        "name": "Open Government Licence v3.0",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+        "pointer": "OGL / LICENSE.json"
+      },
+      "structureAnchors": {
+        "source": "product extractPdf on the sha256-verified file; source struct tree counted separately as 1 L and 3 LI",
+        "role": "structure-only",
+        "notGold": true,
+        "visibleDataTablePages": [],
+        "note": "Short single-column PDF. Not a complex-table sample and not for table extrapolation. This extract returned pdfjsPages 2, structTables 0, and visibleDataTablePages []. Units were 32 paragraphs, all region body, and no list kind. The source struct tree has 1 L and 3 LI; blocksFromStruct maps role li to kind paragraph, so the product unit list has no list type. pdfjsPages and structTables are observations on the run summary, not anchors."
+      }
+    }
+  ]
+}
