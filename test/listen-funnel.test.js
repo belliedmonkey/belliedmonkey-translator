@@ -236,6 +236,10 @@ test('BEL-223：iOS ≥26 而识别器没开放 ⇒ no_transcriber + os_meets_mi
   }
   const listen = gates.find((e) => e[1].surface === 'listen');
   eq(listen[1].os_version, 'ios_26_0', 'UA 版本仍照发');
+  eq(listen[1].floor_os_major, 26);
+  eq(listen[1].device_os_major, 26);
+  eq(listen[1].os_version_source, 'ua');
+  eq(listen[1].probe_native_kind, 'no_transcriber');
 });
 
 test('BEL-223：iOS <26 ⇒ os_below_min + os_meets_min=false', async () => {
@@ -253,6 +257,10 @@ test('BEL-223：iOS <26 ⇒ os_below_min + os_meets_min=false', async () => {
     eq(g[1].result, 'os_below_min', surface + ' result');
     eq(g[1].os_meets_min, 'false', surface + ' os_meets_min');
     eq(g[1].reason_copy_class, 'need_os', surface + ' reason_copy_class');
+    eq(g[1].floor_os_major, 26, surface + ' floor');
+    eq(g[1].device_os_major, 18, surface + ' device major');
+    eq(g[1].os_version_source, 'ua', surface + ' source');
+    eq(g[1].probe_native_kind, 'os_api', surface + ' probe kind');
   }
 });
 
@@ -271,6 +279,10 @@ test('BEL-223：Mac UA 读不到版本 + 同一探针 ⇒ os_below_min，不编 
     eq(g[1].result, 'os_below_min', surface + ' result');
     eq(g[1].os_meets_min, 'false', surface + ' os_meets_min');
     ok(!('os_version' in g[1]), surface + ' 不该编 os_version');
+    eq(g[1].floor_os_major, 26, surface + ' floor');
+    eq(g[1].os_version_source, 'missing', surface + ' source');
+    eq(g[1].probe_native_kind, 'ua_unreadable', surface + ' probe kind');
+    ok(!('device_os_major' in g[1]), surface + ' 不该发 device_os_major');
   }
 });
 
