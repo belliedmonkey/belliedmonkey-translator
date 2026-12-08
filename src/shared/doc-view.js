@@ -53,25 +53,24 @@ const DocView = (() => {
     .docv-unit .star { width:auto; padding:2px 8px; font-size:1em; background:none; border:1px solid var(--border, #ddd); color:var(--text-secondary, inherit); }
     .docv-unit .star.on { color:var(--accent, #c67139); border-color:var(--accent, #c67139); }
     .docv-scroll { overflow-x:auto; max-width:100%; }
-    .docv-table { width:100%; border-collapse:collapse; }
-    .docv-table th, .docv-table td { border:1px solid var(--border, #ddd); padding:6px 8px; vertical-align:top; text-align:start; min-width:4.5em; }
+    .docv-table { width:max-content; min-width:100%; border-collapse:collapse; }
+    .docv-table th, .docv-table td { border:1px solid var(--border, #ddd); padding:6px 8px; vertical-align:top; text-align:start; min-width:12em; }
     .docv-cell { display:flex; gap:8px; align-items:flex-start; }
-    .docv-cell .body { flex:1; min-width:0; }
-    .docv-cell .orig { margin:0 0 4px; white-space:pre-wrap; }
+    .docv-cell .body { flex:1; min-width:6em; }
+    .docv-cell .orig { margin:0 0 4px; white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; }
     .docv-cell .orig.heading { font-weight:700; }
-    .docv-cell .tr { margin:0; white-space:pre-wrap; color:var(--sage-text, #56633f); border-top:1px solid var(--border, #ddd); padding-top:4px; }
+    .docv-cell .tr { margin:0; white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; color:var(--sage-text, #56633f); border-top:1px solid var(--border, #ddd); padding-top:4px; }
     .docv-cell .tr.pending { color:var(--text-secondary, inherit); font-style:italic; }
     .docv-cell .tr.error { color:var(--danger, #c0392b); cursor:pointer; text-decoration:underline; }
-    .docv-cell .star { width:auto; padding:2px 8px; font-size:1em; background:none; border:1px solid var(--border, #ddd); color:var(--text-secondary, inherit); }
+    .docv-cell .star { width:auto; padding:2px 8px; font-size:1em; background:none; border:1px solid var(--border, #ddd); color:var(--text-secondary, inherit); flex:0 0 auto; }
     .docv-cell .star.on { color:var(--accent, #c67139); border-color:var(--accent, #c67139); }
+    .docv-ol { list-style:none; margin:0; padding:0; }
+    .docv-li { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:flex-start; margin:0 0 8px; }
+    .docv-marker { flex:0 0 auto; min-width:1.5em; line-height:1.5; }
+    .docv-li > .docv-unit { flex:1 1 8em; min-width:0; }
+    .docv-li > .docv-ol { flex:1 0 100%; margin:6px 0 0; padding:0; }
     .docv-on { outline:2px solid var(--accent, #c67139); outline-offset:1px; }
     .docv-region { margin:12px 0 0; font-size:.8em; color:var(--text-secondary, inherit); }
-    @media (min-width: 720px) {
-      .docv-cell .body { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:20px; align-items:start; }
-      .docv-cell .body .orig { margin:0; }
-      .docv-cell .body .docv-parts { border-top:0; border-left:1px solid var(--line, var(--border, #ddd)); padding:0 0 0 20px; }
-      .docv-cell .body .tr { border-top:0; padding-top:0; }
-    }
     .docv-lang { display:flex; gap:6px; align-items:center; font-size:.85em; color:var(--text-secondary, inherit); }
     .docv-lang select { width:auto; }
     .docv-back { width:auto; padding:4px 10px; font-size:.9em; }
@@ -413,20 +412,40 @@ const DocView = (() => {
       scroll.append(table);
       return scroll;
     }
+    function renderList(items, s) {
+      if (!items || !items.length) return null;
+      const list = el(items[0].fmt === 'bullet' ? 'ul' : 'ol', 'docv-ol');
+      for (const item of items) {
+        const li = el('li', 'docv-li');
+        const ilvl = item.ilvl || 0;
+        if (ilvl > 0) li.style.marginLeft = (Math.min(ilvl, 8) * 1.5) + 'em';
+        li.append(el('span', 'docv-marker', item.marker || ''), renderUnit(item.unit, !!item.heading, s));
+        if (item.children && item.children.length) {
+          const child = renderList(item.children, s);
+          if (child) li.append(child);
+        }
+        list.append(li);
+      }
+      return list;
+    }
     function renderPage(units, engine, s) {
       shell.page.textContent = ''; rows = new Map();
       const blocks = state.pageBlocks || [];
       const nodes = DocCore.viewNodes(blocks, units);
       let seen = 'body';
-      nodes.forEach((node) => {
+      for (const node of nodes) {
         const region = node.region || 'body';
         if (region !== 'body' && region !== seen) {
           const label = region === 'header' ? t('doc_region_header', '页眉') : t('doc_region_footer', '页脚');
           shell.page.append(el('p', 'docv-region', label));
         }
         seen = region;
-        shell.page.append(node.type === 'table' ? renderTable(node, s, false) : renderUnit(node.unit, !!node.heading, s));
-      });
+        if (node.type === 'table') shell.page.append(renderTable(node, s, false));
+        else if (node.type === 'list') {
+          const list = renderList(node.items, s);
+          if (list) shell.page.append(list);
+        } else shell.page.append(renderUnit(node.unit, !!node.heading, s));
+      }
     }
     function tick(engine, s) {
       if (state.engine !== engine) return;

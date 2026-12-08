@@ -2,6 +2,7 @@
 //
 //   openPdf(bytes, pdfjs)   pdf.js（由 pdfjs-loader 注入，绝不在这里 import）：按页取结构树，没有表再回落到文本项
 //   openDocx(bytes)          自写 zip 目录解析 + DecompressionStream('deflate-raw') + word/document.xml 的表与段落
+//                            （word/numbering.xml 的 numPr 记在段落 list 上）
 //   openText(bytes)          纯文本 / Markdown：空行分段
 //   openImage(file, maxPx)   浏览器：缩到长边 maxPx 的 JPEG data URL（发多模态引擎识别用）
 //
@@ -70,19 +71,36 @@ var DocReader = (() => {
       for (const row of b.rows || []) for (const cell of row.cells || []) if (cell.nested) setRegion(cell.nested, region);
     }
   }
+  async function numberingXmlOf(b, entries) {
+    let name = 'word/numbering.xml';
+    const rels = await zipRead(b, entries, 'word/_rels/document.xml.rels');
+    if (rels) {
+      const relXml = new TextDecoder('utf-8').decode(rels);
+      const m = /Type="[^"]*\/numbering"[^>]*Target="([^"]+)"/.exec(relXml)
+        || /Target="([^"]+)"[^>]*Type="[^"]*\/numbering"/.exec(relXml);
+      if (m) {
+        let t = m[1].replace(/^\//, '').replace(/^\.\.\//, '');
+        if (!/^word\//.test(t)) t = 'word/' + t;
+        name = t;
+      }
+    }
+    const part = await zipRead(b, entries, name);
+    return part ? new TextDecoder('utf-8').decode(part) : '';
+  }
   async function openDocx(bytes) {
     const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
     const entries = zipEntries(b);
     const xmlBytes = await zipRead(b, entries, 'word/document.xml');
     if (!xmlBytes) throw named('not_docx', 'word/document.xml missing');
     const xml = new TextDecoder('utf-8').decode(xmlBytes);
-    const blocks = DocCore.blocksFromDocumentXml(xml);
+    const numberingXml = await numberingXmlOf(b, entries);
+    const blocks = DocCore.blocksFromDocumentXml(xml, numberingXml);
     setRegion(blocks, 'body');
     const names = [...entries.keys()];
     async function appendPart(name, region) {
       const part = await zipRead(b, entries, name);
       if (!part) return;
-      const bs = DocCore.blocksFromDocumentXml(new TextDecoder('utf-8').decode(part));
+      const bs = DocCore.blocksFromDocumentXml(new TextDecoder('utf-8').decode(part), numberingXml);
       if (!bs.length) return;
       setRegion(bs, region);
       bs[0].pageBreak = true;

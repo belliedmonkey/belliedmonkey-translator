@@ -2098,8 +2098,8 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
    钉着）。三屏都不是设置页那种五节 IA，所以这里不造 220 侧栏：
    · 包屏 = 一条 560 的列，CTA 跟列宽走，不是窗宽；语言行仍一行一语言。
    · 文档 = 顶栏 + 960 主列；段落 .docv-unit 只在 #app-docs 作用域里分栏，
-     文件列表仍单列。表格格子 .docv-cell 在同一断点分栏，并且 doc-view.js 的
-     共享 STYLE 里也有一份（扩展 docs 页没有 #app-docs）。段落规则仍不写进共享 STYLE。
+     文件列表仍单列。表格格子不再在这个断点左右拆开（BEL-345）：原文在上、译文在下，
+     宽表靠 doc-view.js 的列最小宽度横向滚动。段落规则仍不写进共享 STYLE。
    · 播客 = 卡内原文 | 译文左右，notes 通栏在卡底；2×N 键不变，键高仍由窄窗
      基线的 min-height:64px 决定，字号 1.25 / 1.05 也不在这里改小。 */
 @media (min-width: 720px) {
@@ -2138,19 +2138,7 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
     border-left: 1px solid var(--line);
     padding: 0 0 0 20px;
   }
-  /* 表格格子同一断点左右分栏。无作用域的 .docv-cell .body 不许出现在这份 CSS 里。 */
-  :where(#app-docs) .docv-cell .body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 20px;
-    align-items: start;
-  }
-  :where(#app-docs) .docv-cell .body .orig { margin: 0; }
-  :where(#app-docs) .docv-cell .body .docv-parts {
-    border-top: 0;
-    border-left: 1px solid var(--line);
-    padding: 0 0 0 20px;
-  }
+  /* 表格格子不在这里左右分栏（BEL-345）。无作用域的 .docv-cell .body 也不许出现。 */
   /* 文件列表（.docv-list）保持单列 —— 不写列，也不给它 grid-template-columns。 */
 
   /* —— 播客：卡内左右分栏，不是侧栏 —— */

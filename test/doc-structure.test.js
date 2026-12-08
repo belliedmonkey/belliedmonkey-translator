@@ -575,3 +575,103 @@ describe('DocReader.openDocx — 页眉页脚单独成页', () => {
     ok(units.some((u) => u.text === 'Licence cell' && u.kind === 'cell'));
   });
 });
+
+const NUM_XML = `<?xml version="1.0"?><w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:abstractNum w:abstractNumId="0">
+    <w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl>
+    <w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="○"/></w:lvl>
+  </w:abstractNum>
+  <w:abstractNum w:abstractNumId="1">
+    <w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="●"/></w:lvl>
+  </w:abstractNum>
+  <w:abstractNum w:abstractNumId="2">
+    <w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="&#xF0B7;"/></w:lvl>
+    <w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="&#xF0B7;"/></w:lvl>
+  </w:abstractNum>
+  <w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>
+  <w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>
+  <w:num w:numId="3"><w:abstractNumId w:val="2"/></w:num>
+  <w:num w:numId="4"><w:abstractNumId w:val="0"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="5"/></w:lvlOverride></w:num>
+</w:numbering>`;
+function numPara(text, numId, ilvl) {
+  const pr = numId == null ? '' : `<w:pPr><w:numPr><w:numId w:val="${numId}"/><w:ilvl w:val="${ilvl || 0}"/></w:numPr></w:pPr>`;
+  return `<w:p>${pr}<w:r><w:t>${text}</w:t></w:r></w:p>`;
+}
+
+describe('DocCore DOCX numPr — BEL-343', () => {
+  const body = [
+    numPara('Use clear, simple design', 1, 0),
+    numPara('Make sure the service works', 1, 0),
+    numPara('accessibility is baked into', 1, 1),
+    numPara('workarounds', 1, 1),
+    numPara('Makes sure', null),
+    numPara('how non-compliant', 3, 1),
+    numPara('A plain sentence', null),
+    numPara('Policy ask', 2, 0),
+    numPara('Between', null),
+    numPara('Restarted', 4, 0),
+    numPara('Not a list', 0, 0),
+  ].join('');
+
+  test('decimal / bullet / ilvl 1，标记不进单元文本', () => {
+    const blocks = D.blocksFromDocumentXml(`<w:document><w:body>${body}</w:body></w:document>`, NUM_XML);
+    const lists = blocks.filter((b) => b.list);
+    deepEq(lists.map((b) => b.list.marker), ['1.', '2.', '○', '○', '○', '●', '5.']);
+    deepEq(lists.map((b) => b.list.fmt), ['decimal', 'decimal', 'bullet', 'bullet', 'bullet', 'bullet', 'decimal']);
+    deepEq(lists.map((b) => b.list.ilvl), [0, 0, 1, 1, 1, 0, 0]);
+    ok(blocks.some((b) => b.text === 'Makes sure' && !b.list));
+    ok(blocks.some((b) => b.text === 'A plain sentence' && !b.list));
+    ok(blocks.some((b) => b.text === 'Not a list' && !b.list));
+    const units = D.unitsFor(1, blocks);
+    ok(units.some((u) => u.text === 'Use clear, simple design'));
+    ok(!units.some((u) => /^\d+\./.test(u.text) || u.text.includes('○') || u.text.includes('●')));
+  });
+
+  test('没有 numbering.xml 时 numPr 仍按 decimal 计数，不拍成普通段', () => {
+    const xml = `<w:body>${numPara('One', 1, 0)}${numPara('Two', 1, 0)}</w:body>`;
+    const blocks = D.blocksFromDocumentXml(xml);
+    deepEq(blocks.map((b) => b.list && b.list.marker), ['1.', '2.']);
+  });
+
+  test('viewNodes 把连续列表收成树，二级挂在前一条下，中间普通段拆开', () => {
+    const blocks = D.assignBlockIds(D.blocksFromDocumentXml(`<w:body>${body}</w:body>`, NUM_XML));
+    const nodes = D.viewNodes(blocks, D.unitsFor(1, blocks));
+    const lists = nodes.filter((n) => n.type === 'list');
+    eq(lists.length, 4);
+    eq(lists[0].items.length, 2);
+    eq(lists[0].items[0].marker, '1.');
+    eq(lists[0].items[0].children.length, 0);
+    eq(lists[0].items[1].marker, '2.');
+    eq(lists[0].items[1].children.length, 2);
+    eq(lists[0].items[1].children[0].marker, '○');
+    eq(lists[0].items[1].children[0].ilvl, 1);
+    eq(lists[0].items[1].children[1].marker, '○');
+    ok(nodes.some((n) => n.type === 'unit' && n.unit.text === 'Makes sure'));
+    eq(lists[1].items.length, 1);
+    eq(lists[1].items[0].ilvl, 1);
+    eq(lists[1].items[0].marker, '○');
+    eq(lists[2].items[0].marker, '●');
+    eq(lists[3].items[0].marker, '5.');
+    ok(lists[0].items[0].unit.text === 'Use clear, simple design');
+  });
+
+  test('openDocx 读 rels 指向的 numbering.xml', async () => {
+    const rels = `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+      + `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>`
+      + `</Relationships>`;
+    const doc = `<?xml version="1.0"?><w:document xmlns:w="x"><w:body>`
+      + numPara('Use clear, simple design', 1, 0)
+      + numPara('Make sure the service works', 1, 0)
+      + numPara('accessibility is baked into', 1, 1)
+      + `</w:body></w:document>`;
+    const d = await R.openDocx(makeZip({
+      'word/document.xml': doc,
+      'word/_rels/document.xml.rels': rels,
+      'word/numbering.xml': NUM_XML,
+    }));
+    const page = await d.textOf(1);
+    deepEq(page.map((b) => b.list && b.list.marker), ['1.', '2.', '○']);
+    eq(page[2].list.ilvl, 1);
+    eq(page[2].list.fmt, 'bullet');
+  });
+});
