@@ -156,7 +156,7 @@ describe('baseline protocol — inventory contract, not a quality score', () => 
     eq(v2.measurement, 'none');
     eq(v2.compositeScore, null);
     eq(v2.officialFilesInTree, false);
-    eq(v2.entries.length, 3);
+    eq(v2.entries.length, 4);
     eq(v2.entries[0].sha256, lp.entries[0].sha256);
     eq(v2.entries[1].sha256, lp.entries[1].sha256);
     eq(JSON.stringify(v2.entries[0].structureAnchors), JSON.stringify(lp.entries[0].structureAnchors));
@@ -165,7 +165,12 @@ describe('baseline protocol — inventory contract, not a quality score', () => 
     eq(v2.entries[2].sha256, 'b5fb17ca371d1c13cfcdc4ba8403ecce41e0e6844d4dfe26204054f553f21980');
     eq(v2.entries[2].bytes, 95531);
     eq(v2.entries[2].structureAnchors.visibleDataTablePages.length, 0);
-    ok(!v2.entries.some((entry) => String(entry.sha256 || '').indexOf('c6652b14') === 0), 'unverified DWP bytes must not be an entry');
+    eq(v2.entries[3].id, 'dwp-leaders-guide-on-accessibility-v0.1-docx');
+    eq(v2.entries[3].sha256, 'c6652b14fa13f99871681bd36a04b10aa40889a56b6430781930083158fc2341');
+    eq(v2.entries[3].bytes, 42664);
+    eq(v2.entries[3].structureAnchors.tables, 0);
+    eq(v2.entries[3].qualityPass, false);
+    eq(v2.entries[3].measurement, 'none');
     ok(checkAll().length === 0, 'licensed-public set must keep the offline check green');
   });
 

@@ -14,14 +14,14 @@
   "compositeScore": null,
   "thresholds": [],
   "officialFilesInTree": false,
-  "note": "Licensed/public document inputs only. New setVersion. Copies the two Ofsted entries from bel251-lp-documents-20261208-v1 and adds the TNA OGL information-provider guidance PDF. Does not edit v1, does not fill the real-user failure zero in samples-0, does not rewrite bel251-set-20261201-s0, and is not an official run, a quality pass, a gold translation, or a measurement. The DWP Leaders' guide on accessibility v0.1 DOCX is not an entry: box path sources/leaders-guide-on-accessibility-v0.1.docx, expected sha256 c6652b14fa13f99871681bd36a04b10aa40889a56b6430781930083158fc2341, expected 42664 bytes. This machine had no copy; https://accessibility-manual.dwp.gov.uk/public/docs/leaders-guide-on-accessibility-v0.1.docx returned HTTP 503; the file is not in the public dwp/accessibility-manual tree or the Wayback CDX. Those bytes were not verified and were not fabricated. Official DOCX and PDF bytes stay outside git.",
+  "note": "Licensed/public document inputs only. New setVersion. Copies the two Ofsted entries from bel251-lp-documents-20261208-v1 and adds the TNA OGL information-provider guidance PDF plus the DWP Leader's Guide on Accessibility v0.1 DOCX. Does not edit v1, does not fill the real-user failure zero in samples-0, does not rewrite bel251-set-20261201-s0, and is not an official run, a quality pass, a gold translation, or a measurement. Official DOCX and PDF bytes stay outside git.",
   "license": {
     "name": "Open Government Licence v3.0",
     "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
     "pointer": "OGL / per-entry license",
     "record": "per-entry",
     "publicationPage": "https://www.nationalarchives.gov.uk/information-management/re-using-public-sector-information/licensing-for-re-use/guidance-for-information-providers/",
-    "attribution": "Entries keep their own publisher attribution. The copied Ofsted pair is Ofsted, Children's homes inspection framework: A report on the responses to the consultation (February 2015, reference 150032). The added PDF is The National Archives, Open Government Licence: Guidance for information providers. Contains public sector information licensed under the Open Government Licence v3.0.",
+    "attribution": "Entries keep their own publisher attribution. The copied Ofsted pair is Ofsted, Children's homes inspection framework: A report on the responses to the consultation (February 2015, reference 150032). The TNA PDF is The National Archives, Open Government Licence: Guidance for information providers. The DWP DOCX is the cross-government Leader's Guide on Accessibility v0.1, published from the DWP Accessibility Manual. Contains public sector information licensed under the Open Government Licence v3.0.",
     "exclusions": "Logos and any material marked otherwise are not covered."
   },
   "entries": [
@@ -130,6 +130,45 @@
         "notGold": true,
         "visibleDataTablePages": [],
         "note": "Short single-column PDF. Not a complex-table sample and not for table extrapolation. This extract returned pdfjsPages 2, structTables 0, and visibleDataTablePages []. Units were 32 paragraphs, all region body, and no list kind. The source struct tree has 1 L and 3 LI; blocksFromStruct maps role li to kind paragraph, so the product unit list has no list type. pdfjsPages and structTables are observations on the run summary, not anchors."
+      }
+    },
+    {
+      "id": "dwp-leaders-guide-on-accessibility-v0.1-docx",
+      "format": "docx",
+      "kind": "licensed-public-input",
+      "realUserFailureSet": false,
+      "fillsRealUserZero": false,
+      "goldTranslations": 0,
+      "officialRun": false,
+      "qualityPass": false,
+      "semanticHumanReview": 0,
+      "measurement": "none",
+      "compositeScore": null,
+      "sha256": "c6652b14fa13f99871681bd36a04b10aa40889a56b6430781930083158fc2341",
+      "bytes": 42664,
+      "filenameHint": "leaders-guide-on-accessibility-v0.1.docx",
+      "downloadUrl": "https://accessibility-manual.dwp.gov.uk/public/docs/leaders-guide-on-accessibility-v0.1.docx",
+      "license": {
+        "name": "Open Government Licence v3.0",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+        "pointer": "OGL / LICENSE.json"
+      },
+      "structureAnchors": {
+        "source": "product extractDocx on the sha256-verified file; source word/document.xml counted separately as 139 opening w:numPr",
+        "role": "structure-only",
+        "notGold": true,
+        "tables": 0,
+        "rows": 0,
+        "cells": 0,
+        "rowspanSum": 0,
+        "nonemptyCells": 0,
+        "coveredEmptySlots": 0,
+        "footer4": {
+          "tables": 0,
+          "rows": 0,
+          "cells": 0
+        },
+        "note": "Source word/document.xml has 139 opening w:numPr tags. Product extract has no list type: units were 302, of which 72 heading and 230 paragraph, and none with kind list. Body tables are 0. This records the extract result. It is not a list-structure gold and not a quality pass."
       }
     }
   ]
