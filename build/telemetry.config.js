@@ -678,7 +678,8 @@ const SEAMS = {
     { host: 'app', file: 'src/app/telemetry-session.js', match: "track('app_open'" },
   ],
   auth_ok: [
-    { host: 'ext', none: 'extension/ 在本拍冻结（CWS 1.23.3 在审）；auth_ok 只接 App' },
+    // BEL-330：解冻扩展宿主；App 仍走 telemetry-session，扩展走 learn/auth.js 登录成功口。
+    { host: 'ext', file: 'extension/learn/auth.js', match: "track('auth_ok'" },
     { host: 'app', file: 'src/app/telemetry-session.js', match: "surface: 'login'" },
   ],
   live_gate: [

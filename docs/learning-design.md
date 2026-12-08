@@ -4603,6 +4603,17 @@ Every surface that currently says "no telemetry", and what replaces it — all i
 The Gate B sentence above ("**not** Usage Data, since there is still no telemetry")
 is superseded by this table; it is left in place as history.
 
+#### Gate D field list amendment (2026-12-08) — extension `auth_ok`
+
+The verbatim one-sentence disclosure above（匿名用量、事件体不带文本）still holds and is **not** rewritten. This amendment extends the **per-surface field list** so privacy pages and this Gate list extension login-success reporting in the same version: anonymous `auth_ok` on Safari / Chrome / Firefox (closed `provider` / `method` enums; no `user_id` on the anonymous event) and the first-party `bt_auth_ok` account↔install ledger with `host` = actual extension host. China ≡ intl. Does **not** unfreeze other ext-frozen events, merge, deploy production ingest, or publish live privacy pages.
+
+| Event / ledger | Closed fields (no page content, no tokens) | Meaning |
+|---|---|---|
+| `auth_ok` （扩展解冻） | `surface: login` · `launch_id` · `provider: apple \| google \| email \| phone \| unknown` · `method: signup \| signin`（空 method 整键省略） | Extension login success (login:true paths only). Anonymous; never carries `user_id`. Refresh / session restore do not emit. China ≡ intl. |
+| `bt_auth_ok` （第一方窄口，扩展同发） | `user_id` ↔ `install_id` · `host: safari \| chrome \| firefox` · `provider` · `method` · `flavor` | First-party sign-in ledger for support/abuse only; not third-party analytics. Telemetry off deletes matching rows (existing principle). Host must not be written as `app` from the extension path. |
+
+Short-check / product spot-check of the landing must pass before anyone claims Gate D is signed for ship. Measuring coverage ≠ proving extension login conversion.
+
 #### Gate D field list amendment (2026-12-07) — `listen_rescue_obs`
 
 The verbatim one-sentence disclosure above（匿名用量、事件体不带文本）still holds and is **not** rewritten. This amendment only extends the **per-surface field list** obligation: when the client emits `listen_rescue_obs`, privacy pages and this Gate must list the event and its closed fields in the same version.
