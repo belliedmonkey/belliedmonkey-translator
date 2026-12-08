@@ -1885,11 +1885,44 @@ var ListenCore = (() => {
     return 0;
   }
   // 去掉新句句首那段已提交后缀。切完没有新词则返回 ''（不再另出一行）。
+  // 识别器会把缩写尾巴再说一遍：已上屏 `…at 5 p.m.` 之后又来 `arrived at 5 p.m. 5 p.m.`
+  // 或 `Mr. Smith arrived at 5 p.m. 5 p.m.`。第一刀只剥掉句首那一段真后缀，剩下的
+  // `5 p.m.` 被当成新词单独成行（ampm-split，也是一条无意义重复定稿）。这里继续剥，
+  // 直到剩下的不再是已提交尾巴；整句再说一遍（新文本就是上一句，没有多出来的尾巴）仍保留。
+  // 不改 SEG_DUP_MIN / 两词下限 / 600ms 静音门槛。
+  function onlyRepeatedCommittedTail(prevNorm, nextNorm) {
+    if (!prevNorm || !nextNorm.startsWith(prevNorm) || nextNorm.length <= prevNorm.length) return false;
+    let extra = nextNorm.slice(prevNorm.length);
+    while (extra) {
+      let cut = 0;
+      const max = Math.min(prevNorm.length - 1, extra.length);
+      for (let k = max; k >= SEG_DUP_MIN; k--) {
+        if (prevNorm.slice(-k) === extra.slice(0, k)) { cut = k; break; }
+      }
+      if (!cut) return false;
+      extra = extra.slice(cut);
+    }
+    return true;
+  }
   function peelCommittedPrefix(prevText, text) {
-    const s = String(text || '').trim();
-    const k = committedPrefixNormLen(prevText, s);
-    if (!k) return s;
-    return s.slice(rawIndexAfterNorm(s, k)).replace(LEAD_PUNCT, '').trim();
+    let s = String(text || '').trim();
+    const orig = s;
+    const prevNorm = normDupText(prevText);
+    for (let guard = 0; s && guard < 8; guard++) {
+      const k = committedPrefixNormLen(prevText, s);
+      if (!k) break;
+      const rest = s.slice(rawIndexAfterNorm(s, k)).replace(LEAD_PUNCT, '').trim();
+      if (rest === s) break;
+      s = rest;
+    }
+    if (s === orig) {
+      if (onlyRepeatedCommittedTail(prevNorm, normDupText(s))) return '';
+      return s;
+    }
+    if (!s) return '';
+    const left = normDupText(s);
+    if (left && left.length < prevNorm.length && prevNorm.endsWith(left)) return '';
+    return s;
   }
   // 新文本的归一化**前缀**出现在 hay 归一化文本里的最长长度（用于「补救文字已出行 ⇒ 只追加不
   // 重叠部分」：' Please make' / ' 3' 都已被已出行的补救文字覆盖 ⇒ 整条不追加）。
@@ -2282,12 +2315,18 @@ var ListenCore = (() => {
     function trimDupRows(lc, rows, orig) {
       const list = rows || [];
       let last = lastEmit[lc] || '';
-      if (!last) return list;
+      if (!last && list.length < 2) return list;
       const out = [];
       for (let row of list) {
         let src = String((row && row.source) || '');
         const rest = trimDupSource(last, src, orig);
-        if (rest && rest !== src) {
+        if (rest !== src) {
+          if (!normDupText(rest)) {
+            // 整段都是上一句已经包含的尾巴（第二遍 5 p.m. / a.m. / Mr.）。空串是假值，
+            // 旧条件 `if (rest && …)` 会把这行原样留下，整句之后又吐出一条 `5 p.m.`。
+            if (d.onDiag) { try { d.onDiag('emit:trim-dup', { text: src, why: 'tail-only' }); } catch (_) {} }
+            continue;
+          }
           const L = normDupText(src).length - normDupText(rest).length;
           if (d.onDiag) { try { d.onDiag('emit:trim-dup', { text: src, why: 'n=' + L }); } catch (_) {} }
           src = rest;
@@ -2673,10 +2712,23 @@ var ListenCore = (() => {
       applyResult(b, segs0, rem0, now() - t0, !!b.force);
       finishBatch(b);
     }
+    // 模型把已经写进段里的缩写尾巴又放进 remainder（段是整句 `…5 p.m.`，remainder 又是 `5 p.m.`）。
+    // 这段尾巴稍后会单独再送一次，成为整句之后的第二条定稿。段里已经有它就不再入账。
+    function remainderCoveredBySegments(segs, rem) {
+      const r = normDupText(rem);
+      if (!r) return false;
+      const joined = normDupText((segs || []).map((x) => (x && x.source) || '').join(''));
+      if (!joined || r.length > joined.length) return false;
+      return joined.endsWith(r);
+    }
     function applyResult(b, segs, rem, ms, force) {
       const lc = b.locale;
       const bt = String(b.text || '').trim();
       const carried = Math.max(0, ...L(lc).filter((r) => b.ids.indexOf(r.id) >= 0).map((r) => r.calls));
+      if (rem && remainderCoveredBySegments(segs, rem)) {
+        if (d.onDiag) { try { d.onDiag('emit:drop-abbr-tail', { text: rem }); } catch (_) {} }
+        rem = '';
+      }
       const consumed = rem ? bt.slice(0, bt.length - rem.length) : bt;
       const closingEnd = phase === 'closing' && (closeReason === 'end' || closeReason === 'degrade');
       // 先记下每片的原文和区间，再裁 remainder。整片被裁空 → 区间跟 remainder 走；
