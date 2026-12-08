@@ -15,8 +15,8 @@
 | [regression.md](regression.md) | 冻结集版本与三轴分开记 | 协议；真实失败集仍是 0；待测 |
 | [version-governance.md](version-governance.md) | 何种变更建议重跑 | 只建议，不切换；待测 |
 | [evidence-pointers.md](evidence-pointers.md) | 已有会话与源码限制的指针 | 不是质量通过；待测 |
-| [samples.md](samples.md) | 授权、脱敏、样本版本 | 规范已写；真实样本 0 条，冻结集为空 |
-| [protocol.md](protocol.md) | 分阶段归因、质量/延迟/成本口径、回归 | 口径已写；质量运行器未跑 |
+| [samples.md](samples.md) | 授权、脱敏、样本版本 | 规范已写；真实样本 0 条；空切集 s0 仍在；许可输入不填这个 0 |
+| [protocol.md](protocol.md) | 分阶段归因、质量/延迟/成本口径、回归、抽取运行器 | 口径已写；质量运行器未跑；抽取不是测量 |
 | [forms/realtime.md](forms/realtime.md) | 实时听译、实时字幕各自的端到端协议 | 协议；待测 |
 | [forms/web.md](forms/web.md) | 网页文字，以及四种预制媒体路径 | 协议；待测 |
 | [forms/documents.md](forms/documents.md) | 文档，以及不能并进上两类的相邻形态 | 协议；待测 |
@@ -63,7 +63,7 @@
 
 - 改注册表默认模型、听译路由、提示词或形态入口时，更新 `eval/baselines/inventory.json` 里对应摘录，并让 `node eval/baselines/check.js` 通过。
 - `package.json` 的 version 变更时，同步 `sourceVersion`，并在本索引写明这次版本是否重测。未重测就继续写待测。
-- 真实失败样本仍是 0。`frozen-sets.json` 只有授权空切集 `bel251-set-20261201-s0`，不是质量通过。公开对照 `fleurs-public-asr-v1` 已有版本，`kind` 是 `public-comparison`，不是真实失败集。改它的条目必须新 id，不就地改 v1。再改产品冻结集也必须新 id。
+- 真实失败样本仍是 0。`frozen-sets.json` 只有授权空切集 `bel251-set-20261201-s0`，不是质量通过。许可输入文件 `eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json` 的 `kind` 是 `licensed-public-input`，不填这个 0，也不是质量通过。抽取跑法在 [protocol.md](protocol.md)。公开对照 `fleurs-public-asr-v1` 已有版本，`kind` 是 `public-comparison`，不是真实失败集。改它的条目必须新 id，不就地改 v1。再改产品冻结集也必须新 id。
 - 门槛只作为建议交给人工裁定，写进 `thresholds` 之前视为未生效。现在该数组是空的。
 - 产品行为改动不在本目录实施。
 
