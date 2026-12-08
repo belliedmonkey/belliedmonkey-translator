@@ -413,6 +413,22 @@
       "reused_prior_state": [
         "true",
         "false"
+      ],
+      "floor_os_major": "int",
+      "device_os_major": "int",
+      "os_version_source": [
+        "ua",
+        "native",
+        "missing"
+      ],
+      "probe_native_kind": [
+        "ok",
+        "os_api",
+        "no_transcriber",
+        "ua_unreadable",
+        "timeout",
+        "locale",
+        "other"
       ]
     },
     "grant_claim_fail": {

@@ -4614,6 +4614,16 @@ The verbatim one-sentence disclosure above（匿名用量、事件体不带文�
 
 Short-check / product spot-check of the landing must pass before anyone claims Gate D is signed for ship. Measuring coverage ≠ proving extension login conversion.
 
+#### Gate D field list amendment (2026-12-08) — `live_gate` floor对照四键
+
+The verbatim one-sentence disclosure above（匿名用量、事件体不带文本）still holds and is **not** rewritten. This amendment only extends the **per-surface field list** for the existing `live_gate` event（不另起事件名）: privacy pages and this Gate must list the four closed floor-contrast fields in the same version. China ≡ intl. No audio, no transcript text. Does **not** authorize UI copy / re-probe / grey-card changes, merge, or production ingest deploy.
+
+| Event | Closed fields (no audio, no text) | Meaning |
+|---|---|---|
+| `live_gate` （既有事件扩属性） | 既有字段保持 · 新增 `floor_os_major`（int=26，功能门槛）· `device_os_major`（int，读不到省略）· `os_version_source: ua \| native \| missing` · `probe_native_kind: ok \| os_api \| no_transcriber \| ua_unreadable \| timeout \| locale \| other` | Home-entry gate: add machine-vs-floor contrast. `probe_native_kind` is taken **before** `result` is composed; must not be reverse-inferred from `result`. App only; China ≡ intl. Not production-ingest approved by this docs edit alone. |
+
+Short-check / product spot-check of the landing must pass before anyone claims Gate D is signed for ship. This amendment does **not** claim true-below vs misclassification is already resolved.
+
 #### Gate D field list amendment (2026-12-07) — `listen_rescue_obs`
 
 The verbatim one-sentence disclosure above（匿名用量、事件体不带文本）still holds and is **not** rewritten. This amendment only extends the **per-surface field list** obligation: when the client emits `listen_rescue_obs`, privacy pages and this Gate must list the event and its closed fields in the same version.

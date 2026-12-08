@@ -359,8 +359,13 @@ describe('BEL-223 live_gate / grant_claim_fail / launch_id', () => {
     eq(p.first_refresh, 'true');
     eq(p.reused_prior_state, 'false');
     ok(/^[0-9a-f]{32}$/.test(p.launch_id), 'live_gate 必须带同一次启动的 launch_id');
-    deepEq(Object.keys(p).sort(), ['first_refresh', 'launch_id', 'ok', 'os_meets_min',
-      'os_version', 'probe_locale', 'reason_copy_class', 'result', 'reused_prior_state',
+    eq(p.floor_os_major, 26);
+    eq(p.device_os_major, 26);
+    eq(p.os_version_source, 'ua');
+    eq(p.probe_native_kind, 'ok');
+    deepEq(Object.keys(p).sort(), ['device_os_major', 'first_refresh', 'floor_os_major',
+      'launch_id', 'ok', 'os_meets_min', 'os_version', 'os_version_source', 'probe_locale',
+      'probe_native_kind', 'reason_copy_class', 'result', 'reused_prior_state',
       'surface', 'window'].sort());
   });
 
@@ -389,6 +394,10 @@ describe('BEL-223 live_gate / grant_claim_fail / launch_id', () => {
     eq(events[0].props.result, 'no_transcriber');
     eq(events[0].props.os_version, 'ios_26_1');
     eq(events[0].props.os_meets_min, 'true', 'no_transcriber 的前提是系统够新');
+    eq(events[0].props.floor_os_major, 26);
+    eq(events[0].props.device_os_major, 26);
+    eq(events[0].props.os_version_source, 'ua');
+    eq(events[0].props.probe_native_kind, 'no_transcriber', '分流在 result 之前：≥26 + reason:os');
   });
 
   test('live_gate：复用上次结论 / 第二次刷新 都记成字符串布尔', () => {
@@ -404,6 +413,63 @@ describe('BEL-223 live_gate / grant_claim_fail / launch_id', () => {
     a.TS.liveGate({ surface: 'quick', ok: true, result: 'ok', firstRefresh: true });
     eq(a.events.length, 0);
     eq(a.TS.windowKind(), 'quick');
+  });
+
+  test('live_gate 门槛对照：主版本可读且 <26 → 四键齐且 floor=26 / probe=os_api', () => {
+    const { TS, events } = load({
+      navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)' },
+    });
+    TS.liveGate({ surface: 'listen', ok: false, bridgeState: 'ok', probeReason: 'os', firstRefresh: true });
+    const p = events[0].props;
+    eq(p.result, 'os_below_min', '既有 result 语义不变');
+    eq(p.floor_os_major, 26);
+    eq(p.device_os_major, 18);
+    eq(p.os_version_source, 'ua');
+    eq(p.probe_native_kind, 'os_api');
+    eq(p.os_version, 'ios_18_7');
+    ok(!('text' in p) && !('audio' in p) && !('transcript' in p), '不发文本/音频');
+  });
+
+  test('live_gate 门槛对照：≥26 但无转写器 → probe_native_kind=no_transcriber 与 result 并存', () => {
+    const { TS, events } = load({
+      navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)' },
+    });
+    TS.liveGate({ surface: 'live_caption', ok: false, bridgeState: 'ok', probeReason: 'os', firstRefresh: true });
+    const p = events[0].props;
+    eq(p.result, 'no_transcriber');
+    eq(p.probe_native_kind, 'no_transcriber');
+    eq(p.floor_os_major, 26);
+    eq(p.device_os_major, 26);
+    eq(p.os_version_source, 'ua');
+    eq(p.os_meets_min, 'true');
+  });
+
+  test('live_gate 门槛对照：UA/原生读不到 → os_version_source=missing，省略 device/os_version', () => {
+    const { TS, events } = load({
+      navigator: { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15' },
+    });
+    TS.liveGate({ surface: 'listen', ok: false, bridgeState: 'ok', probeReason: 'os', firstRefresh: true });
+    const p = events[0].props;
+    eq(p.result, 'os_below_min', '既有 Mac 归类语义不变');
+    eq(p.floor_os_major, 26);
+    eq(p.os_version_source, 'missing');
+    eq(p.probe_native_kind, 'ua_unreadable');
+    ok(!('device_os_major' in p), '读不到不发 device_os_major（勿发 0）');
+    ok(!('os_version' in p), '读不到不编 os_version');
+    ok(!('text' in p) && !('audio' in p), '不发文本/音频');
+  });
+
+  test('live_gate 门槛对照：不发文本/音频字段（成功路径）', () => {
+    const { TS, events } = load({
+      navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)' },
+    });
+    TS.liveGate({ surface: 'listen', ok: true, bridgeState: 'ok', probeReason: '', result: 'ok', firstRefresh: true });
+    const p = events[0].props;
+    eq(p.probe_native_kind, 'ok');
+    eq(p.floor_os_major, 26);
+    for (const bad of ['text', 'audio', 'transcript', 'hyp', 'content', 'message', 'url']) {
+      ok(!(bad in p), '不得出现键 ' + bad);
+    }
   });
 
   test('grant_claim_fail 的 code 归一化到注册表七值', () => {
