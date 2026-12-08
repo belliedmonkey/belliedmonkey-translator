@@ -57,14 +57,113 @@ function sha256Text(text) {
   return crypto.createHash('sha256').update(String(text), 'utf8').digest('hex');
 }
 
-function shapeUnits(units) {
-  return (units || []).map((unit) => ({
-    id: (unit.cellId || unit.blockId || ('p' + unit.page + 'i' + unit.idx)) + '#' + (unit.sub || 0),
-    page: unit.page,
-    kind: unit.kind,
-    region: unit.region || 'body',
-    textSha256: sha256Text(unit.text || ''),
-  }));
+// DocCore.unitsFor copies page, text, kind, and blockId, and leaves block.list
+// behind. The optional list lives on the DocReader page block (domain rule 8:
+// kind stays heading or paragraph). Copy the four list fields onto every unit
+// that still points at that block, including a sentence split that shares one
+// blockId. A unit with no list does not grow the key.
+function listField(list) {
+  if (!list || typeof list !== 'object' || Array.isArray(list)) return null;
+  if (!Object.prototype.hasOwnProperty.call(list, 'numId')) return null;
+  return {
+    numId: list.numId,
+    ilvl: list.ilvl,
+    fmt: list.fmt,
+    marker: list.marker,
+  };
+}
+
+function listsByBlockId(pageBlocks) {
+  const byId = new Map();
+  for (const block of pageBlocks || []) {
+    if (!block || block.kind === 'table' || !block.id) continue;
+    const list = listField(block.list);
+    if (list) byId.set(block.id, list);
+  }
+  return byId;
+}
+
+function shapeUnits(units, pageBlocks) {
+  const lists = listsByBlockId(pageBlocks);
+  return (units || []).map((unit) => {
+    const shaped = {
+      id: (unit.cellId || unit.blockId || ('p' + unit.page + 'i' + unit.idx)) + '#' + (unit.sub || 0),
+      page: unit.page,
+      kind: unit.kind,
+      region: unit.region || 'body',
+      textSha256: sha256Text(unit.text || ''),
+    };
+    const list = lists.get(unit.blockId);
+    if (list) shaped.list = list;
+    return shaped;
+  });
+}
+
+function countBlockLists(blocks) {
+  const acc = { blocks: 0, bullet: 0, decimal: 0, other: 0 };
+  for (const block of blocks || []) {
+    if (!block || !block.list) continue;
+    acc.blocks += 1;
+    if (block.list.fmt === 'bullet') acc.bullet += 1;
+    else if (block.list.fmt === 'decimal') acc.decimal += 1;
+    else acc.other += 1;
+  }
+  return acc;
+}
+
+function countUnitLists(units) {
+  const acc = { units: 0, bullet: 0, decimal: 0, other: 0 };
+  for (const unit of units || []) {
+    if (!unit || !unit.list) continue;
+    acc.units += 1;
+    if (unit.list.fmt === 'bullet') acc.bullet += 1;
+    else if (unit.list.fmt === 'decimal') acc.decimal += 1;
+    else acc.other += 1;
+  }
+  return acc;
+}
+
+// word/numbering.xml, or the numbering part named by document.xml.rels.
+// Same resolution as DocReader.openDocx. The direct blocksFromDocumentXml
+// calls below only feed the table summary and this observation; units.json
+// still takes list from the opened page blocks.
+async function readNumberingXml(DocReader, raw, entries) {
+  let name = 'word/numbering.xml';
+  const rels = await DocReader.zipRead(raw, entries, 'word/_rels/document.xml.rels');
+  if (rels) {
+    const relXml = new TextDecoder('utf-8').decode(rels);
+    const match = /Type="[^"]*\/numbering"[^>]*Target="([^"]+)"/.exec(relXml)
+      || /Target="([^"]+)"[^>]*Type="[^"]*\/numbering"/.exec(relXml);
+    if (match) {
+      let target = match[1].replace(/^\//, '').replace(/^\.\.\//, '');
+      if (!/^word\//.test(target)) target = 'word/' + target;
+      name = target;
+    }
+  }
+  const part = await DocReader.zipRead(raw, entries, name);
+  return part ? new TextDecoder('utf-8').decode(part) : '';
+}
+
+function listObservation(units, bodyBlocks, footerBlocks) {
+  const onUnits = countUnitLists(units);
+  const body = countBlockLists(bodyBlocks);
+  const footer = countBlockLists(footerBlocks);
+  return {
+    role: 'structure-only',
+    notGold: true,
+    name: 'docx-list',
+    unitsWithList: onUnits.units,
+    bullet: onUnits.bullet,
+    decimal: onUnits.decimal,
+    otherFmt: onUnits.other,
+    bodyBlocksWithList: body.blocks,
+    bodyBullet: body.bullet,
+    bodyDecimal: body.decimal,
+    footer4BlocksWithList: footer.blocks,
+    footer4Bullet: footer.bullet,
+    footer4Decimal: footer.decimal,
+    note: 'unitsWithList counts optional list fields copied onto shaped units from DocReader page blocks by blockId. kind stays heading or paragraph. body* and footer4* count list on the pre-pagination blocksFromDocumentXml calls for word/document.xml and word/footer4.xml after numbering.xml is passed. Not a list gold and not a quality pass.',
+  };
 }
 
 async function extractDocx(product, bytes) {
@@ -78,9 +177,10 @@ async function extractDocx(product, bytes) {
     throw err;
   }
   const footerXml = await DocReader.zipRead(raw, entries, 'word/footer4.xml');
+  const numberingXml = await readNumberingXml(DocReader, raw, entries);
   const dec = new TextDecoder('utf-8');
-  const bodyBlocks = DocCore.blocksFromDocumentXml(dec.decode(docXml));
-  const footerBlocks = footerXml ? DocCore.blocksFromDocumentXml(dec.decode(footerXml)) : [];
+  const bodyBlocks = DocCore.blocksFromDocumentXml(dec.decode(docXml), numberingXml);
+  const footerBlocks = footerXml ? DocCore.blocksFromDocumentXml(dec.decode(footerXml), numberingXml) : [];
   const body = summarizeTables(bodyBlocks);
   const footer = summarizeTables(footerBlocks);
   const opened = await DocReader.openDocx(raw);
@@ -88,7 +188,7 @@ async function extractDocx(product, bytes) {
   try {
     for (let n = 1; n <= opened.pages; n++) {
       const page = await opened.textOf(n);
-      units.push(...shapeUnits(DocCore.unitsFor(n, page)));
+      units.push(...shapeUnits(DocCore.unitsFor(n, page), page));
     }
   } finally {
     try { opened.close(); } catch (_) { /* reader close is best-effort */ }
@@ -104,7 +204,7 @@ async function extractDocx(product, bytes) {
       coveredEmptySlots: body.rowspanSum - body.cells,
       footer4: { tables: footer.tables, rows: footer.rows, cells: footer.cells },
     },
-    observations: [],
+    observations: [listObservation(units, bodyBlocks, footerBlocks)],
     units,
   };
 }
@@ -153,7 +253,7 @@ async function extractPdf(product, bytes) {
           headerColspans: tables.map((table) => ((table.rows && table.rows[0] && table.rows[0].cells) || []).map((cell) => cell.colspan || 1)),
         });
       }
-      units.push(...shapeUnits(DocCore.unitsFor(n, pageBlocks)));
+      units.push(...shapeUnits(DocCore.unitsFor(n, pageBlocks), pageBlocks));
     }
     return {
       format: 'pdf',
