@@ -318,6 +318,7 @@ describe('DocCore.blocksFromStruct — 同一行拼接，不同行加空格', ()
 function structItems(rows) {
   const items = [];
   for (const row of rows) for (const cell of row) {
+    if (cell.childless) continue;
     const runs = cell.runs || [{ text: cell.text, x: cell.x, w: cell.w, y: cell.y }];
     items.push({ type: 'beginMarkedContentProps', id: cell.id });
     for (const run of runs) {
@@ -345,7 +346,8 @@ function structTree(rows) {
   };
 }
 function structCell(cell) {
-  const node = { role: cell.role || 'TD', children: [{ type: 'content', id: cell.id }] };
+  const node = { role: cell.role || 'TD' };
+  if (!cell.childless) node.children = [{ type: 'content', id: cell.id }];
   if (cell.colSpan != null) node.colSpan = cell.colSpan;
   if (cell.rowSpan != null) node.rowSpan = cell.rowSpan;
   if (cell.ColSpan != null) node.ColSpan = cell.ColSpan;
@@ -491,6 +493,150 @@ describe('DocCore.blocksFromStruct — 只抄结构树上的跨列跨行', () =>
     eq(blocks[0].rows[1].cells.length, 5);
     ok(blocks[0].rows[1].cells.every((c) => c.colspan === 1 && c.rowspan === 1));
     eq(blocks[0].rows[2].cells.map((c) => c.col).join(','), '0,1,2,3,4');
+  });
+
+  test('没有整数 RowSpan 时，无内容子节点的延续格并进正上方，colspan 仍按墨迹', () => {
+    const header = [
+      { id: 'h0', text: 'Response', x: 0, w: 20 },
+      { id: 'h1', text: 'Q3', runs: [{ text: ' ', x: 15, w: 14 }, { text: 'Q3', x: 30, w: 50 }] },
+      { id: 'h2', text: 'Q6', x: 90, w: 50 },
+      { id: 'h3', text: 'Q9', x: 150, w: 50 },
+    ];
+    const sub = [{ id: 'cont', childless: true }].concat(
+      ['Number', '%', 'Number', '%', 'Number', '%'].map((text, i) => ({
+        id: 's' + i, text, x: 40 + i * 30, w: 20, y: 70,
+      }))
+    );
+    const data = (tag, y) => [10, 40, 70, 100, 130, 160, 190].map((x, i) => ({
+      id: tag + i,
+      text: i === 1 ? '73' : i === 2 ? '90%' : ('n' + i),
+      x: x - 5, w: 10, y,
+    }));
+    const rows = [header, sub, data('a', 40), data('b', 20)];
+    const tree = structTree(rows);
+    const before = JSON.stringify(tree);
+    const blocks = D.blocksFromStruct(tree, structItems(rows), 19);
+    eq(JSON.stringify(tree), before);
+    const h = blocks[0].rows[0].cells;
+    eq(h.map((c) => c.colspan).join(','), '1,2,2,2');
+    eq(h.map((c) => c.col).join(','), '0,1,3,5');
+    eq(h[0].text, 'Response');
+    eq(h[0].rowspan, 2);
+    eq(h.slice(1).every((c) => c.rowspan === 1), true);
+    const row1 = blocks[0].rows[1].cells;
+    eq(row1.length, 6);
+    eq(row1.map((c) => c.col).join(','), '1,2,3,4,5,6');
+    eq(row1.map((c) => c.text).join('|'), 'Number|%|Number|%|Number|%');
+    ok(row1.every((c) => c.rowspan === 1 && c.colspan === 1));
+    eq(blocks[0].rows[2].cells.map((c) => c.text).join('|'), 'n0|73|90%|n3|n4|n5|n6');
+    eq(blocks[0].rows[2].cells[0].col, 0);
+    eq(blocks[0].rows[2].cells[0].rowspan, 1);
+    const texts = unitTexts(blocks);
+    eq(texts.filter((t) => t === 'Response').length, 1);
+    ok(texts.includes('73') && texts.includes('90%'));
+    ok(!texts.some((t) => t.includes('73') && t.includes('90%')));
+    const nodes = D.viewNodes(blocks, D.unitsFor(19, blocks));
+    eq(nodes[0].rows[0].cells[0].rowspan, 2);
+    eq(nodes[0].rows[0].cells.map((c) => c.colspan).join(','), '1,2,2,2');
+    eq(nodes[0].rows[1].cells[0].text, 'Number');
+    eq(nodes[0].rows[1].cells[0].colspan, 1);
+  });
+
+  test('3 格表头下的空延续格并成 rowspan 2，数据行不并', () => {
+    const header = [
+      { id: 'h0', text: 'Response', x: 0, w: 20 },
+      { id: 'h1', text: 'Q1', x: 30, w: 50 },
+      { id: 'h2', text: 'Q2', x: 90, w: 50 },
+    ];
+    const sub = [{ id: 'cont', childless: true }].concat(
+      ['Number', '%', 'Number', '%'].map((text, i) => ({
+        id: 's' + i, text, x: 40 + i * 30, w: 20, y: 70,
+      }))
+    );
+    const data = (tag, y) => [10, 40, 70, 100, 130].map((x, i) => ({
+      id: tag + i, text: 'd' + i, x: x - 5, w: 10, y,
+    }));
+    const rows = [header, sub, data('a', 40)];
+    const blocks = D.blocksFromStruct(structTree(rows), structItems(rows), 18);
+    eq(blocks[0].rows[0].cells.map((c) => c.colspan).join(','), '1,2,2');
+    eq(blocks[0].rows[0].cells[0].rowspan, 2);
+    eq(blocks[0].rows[0].cells[0].text, 'Response');
+    eq(blocks[0].rows[1].cells.map((c) => c.text).join('|'), 'Number|%|Number|%');
+    eq(blocks[0].rows[1].cells.map((c) => c.col).join(','), '1,2,3,4');
+    eq(blocks[0].rows[2].cells.length, 5);
+    eq(blocks[0].rows[2].cells[0].text, 'd0');
+    eq(blocks[0].rows[2].cells[0].rowspan, 1);
+  });
+
+  test('只有空白文字的格子不并成 rowspan', () => {
+    const rows = [
+      [
+        { id: 'h', text: 'Response', x: 0, w: 40 },
+        { id: 'q', text: 'Q', x: 80, w: 20 },
+      ],
+      [
+        { id: 'blank', text: ' ', x: 0, w: 10, y: 40 },
+        { id: 'n', text: '73', x: 80, w: 10, y: 40 },
+      ],
+    ];
+    const blocks = D.blocksFromStruct(structTree(rows), structItems(rows), 19);
+    eq(blocks[0].rows[0].cells[0].rowspan, 1);
+    eq(blocks[0].rows[1].cells.length, 2);
+    eq(blocks[0].rows[1].cells[0].text, '');
+    eq(blocks[0].rows[1].cells[0].col, 0);
+    eq(blocks[0].rows[1].cells[1].text, '73');
+  });
+
+  test('连续两个无内容延续格叠成 rowspan 3', () => {
+    const rows = [
+      [
+        { id: 'a', text: 'Response', x: 0, w: 30 },
+        { id: 'b', text: 'Q', x: 60, w: 20 },
+      ],
+      [
+        { id: 'v1', childless: true },
+        { id: 'c', text: 'n', x: 60, w: 10, y: 40 },
+      ],
+      [
+        { id: 'v2', childless: true },
+        { id: 'd', text: 'm', x: 60, w: 10, y: 20 },
+      ],
+    ];
+    const blocks = D.blocksFromStruct(structTree(rows), structItems(rows), 19);
+    eq(blocks[0].rows[0].cells[0].text, 'Response');
+    eq(blocks[0].rows[0].cells[0].rowspan, 3);
+    eq(blocks[0].rows[0].cells[1].rowspan, 1);
+    eq(blocks[0].rows[1].cells.map((c) => c.text).join('|'), 'n');
+    eq(blocks[0].rows[1].cells[0].col, 1);
+    eq(blocks[0].rows[2].cells.map((c) => c.text).join('|'), 'm');
+    eq(blocks[0].rows[2].cells[0].col, 1);
+  });
+
+  test('表里已有整数 RowSpan 时，不再把无内容格并上去', () => {
+    const rows = [
+      [
+        { id: 'a', text: 'Down', rowSpan: 2, x: 0, w: 20 },
+        { id: 'b', text: 'B', x: 40, w: 10 },
+        { id: 'c', text: 'C', x: 80, w: 10 },
+      ],
+      [
+        { id: 'v', childless: true },
+        { id: 'd', text: 'D', x: 80, w: 10, y: 40 },
+      ],
+      [
+        { id: 'e', text: 'E', x: 0, w: 10, y: 20 },
+        { id: 'f', text: 'F', x: 40, w: 10, y: 20 },
+        { id: 'g', text: 'G', x: 80, w: 10, y: 20 },
+      ],
+    ];
+    const blocks = D.blocksFromStruct(structTree(rows), structItems(rows), 4);
+    eq(blocks[0].rows[0].cells[0].rowspan, 2);
+    eq(blocks[0].rows[0].cells[0].text, 'Down');
+    eq(blocks[0].rows[0].cells[1].rowspan, 1);
+    eq(blocks[0].rows[1].cells.map((c) => c.text).join('|'), '|D');
+    eq(blocks[0].rows[1].cells[0].col, 1);
+    eq(blocks[0].rows[1].cells[0].rowspan, 1);
+    eq(blocks[0].rows[2].cells.map((c) => c.text).join('|'), 'E|F|G');
   });
 
   test('真实 ColSpan 不被几何改写，也不写回节点', () => {

@@ -607,6 +607,12 @@ var DocCore = (() => {
       for (const c of n.children || []) out.push(...piecesOf(c));
       return out;
     }
+    function hasContent(n) {
+      if (!n) return false;
+      if (n.type === 'content') return true;
+      for (const c of n.children || []) if (hasContent(c)) return true;
+      return false;
+    }
     function rowsOf(n, acc) {
       const role = roleOf(n);
       if (role === 'tr') { acc.push(n); return; }
@@ -616,8 +622,9 @@ var DocCore = (() => {
       }
     }
     // pdf.js 只在属主为 Table、且整数大于 1 时把 ColSpan/RowSpan 写成 colSpan/rowSpan。
-    // 缺属性、不是整数、小于 2、或大于 256，都保持 1。任一格有真实跨度时，整表不改写。
+    // 缺属性、不是整数、小于 2、或大于 256，都保持 1。任一格有真实跨度时，整表不改写 colspan。
     // 整表都没有真实跨度时，短行才按墨迹对齐到列中心。推出来的 colspan 不写回节点。
+    // 整表都没有整数 RowSpan 时，没有内容子节点的格子才可能是纵向延续（见 absorbVacantContinuations）。
     function structSpan(node, camel, pascal) {
       if (!node) return 1;
       const raw = node[camel] != null ? node[camel] : node[pascal];
@@ -630,7 +637,9 @@ var DocCore = (() => {
       const anyTh = trs.some((tr) => (tr.children || []).some((c) => roleOf(c) === 'th'));
       const grid = [];
       const inks = [];
+      const vacant = new Set();
       let anyReal = false;
+      let anyRealRow = false;
       trs.forEach((tr, ri) => {
         const cells = (tr.children || []).filter((c) => roleOf(c) === 'td' || roleOf(c) === 'th');
         grid[ri] = grid[ri] || [];
@@ -641,6 +650,7 @@ var DocCore = (() => {
           const rawCol = structSpan(cellNode, 'colSpan', 'ColSpan');
           const rawRow = structSpan(cellNode, 'rowSpan', 'RowSpan');
           if (rawCol > 1 || rawRow > 1) anyReal = true;
+          if (rawRow > 1) anyRealRow = true;
           const colspan = rawCol;
           const rowspan = Math.min(rawRow, trs.length - ri);
           const pieces = piecesOf(cellNode);
@@ -649,6 +659,7 @@ var DocCore = (() => {
             header: roleOf(cellNode) === 'th' || (!anyTh && ri === 0),
             text: joinRuns(pieces),
           };
+          if (!hasContent(cellNode)) vacant.add(cell);
           inks[ri].push(inkOf(pieces));
           grid[ri][c] = cell;
           for (let rr = ri; rr < ri + rowspan; rr++) {
@@ -677,6 +688,43 @@ var DocCore = (() => {
               col += spans[i];
             }
           });
+        }
+      }
+      // 源里没有整数 RowSpan 时，Word 常把纵向合并的延续格写成一个没有内容子节点的 TD。
+      // 它和正上方同一列、同一 colspan、并且 rowspan 正好接到这一行的格子合成一个 rowspan。
+      // 只有空白跑的格子有内容子节点，留在原处。墨迹 colspan 先算完，延续格仍算进行宽。
+      // 已经抄到整数 RowSpan 的表不再推断。不写回结构节点。无结构树的画线表不进这里。
+      if (!anyRealRow) {
+        const covering = (row, col) => {
+          if (!row) return null;
+          for (const x of row) {
+            if (!x || x === 'covered') continue;
+            const span = x.colspan || 1;
+            if (col >= x.col && col < x.col + span) return x;
+          }
+          return null;
+        };
+        for (let ri = 1; ri < grid.length; ri++) {
+          const row = grid[ri] || [];
+          for (let i = 0; i < row.length; i++) {
+            const cell = row[i];
+            if (!cell || cell === 'covered' || !vacant.has(cell)) continue;
+            const span = cell.colspan || 1;
+            let origin = null;
+            for (let rr = ri - 1; rr >= 0 && !origin; rr--) {
+              const cand = covering(grid[rr], cell.col);
+              if (!cand || vacant.has(cand)) continue;
+              if (cand.col === cell.col && (cand.colspan || 1) === span && cand.row + (cand.rowspan || 1) === ri) {
+                origin = cand;
+              }
+              break;
+            }
+            if (!origin) continue;
+            const next = (origin.rowspan || 1) + (cell.rowspan || 1);
+            if (next > grid.length - origin.row || next > 256) continue;
+            origin.rowspan = next;
+            row[i] = 'covered';
+          }
         }
       }
       return {
