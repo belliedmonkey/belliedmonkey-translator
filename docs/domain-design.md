@@ -513,8 +513,25 @@ translate a page; never the whole document at once*.
    A 3-cell header over 5-cell data rows is the same class and aligns as
    1, 2, 2. A row whose ink does not partition the centers stays colspan 1.
    The inferred number is a reader grid span. It is not written back onto the
-   structure node, and it is not a /ColSpan from the file. Rowspan is not
-   inferred. PyMuPDF and Marker weights are not in the product. Ruled but untagged PDFs,
+   structure node, and it is not a /ColSpan from the file. When no cell in the
+   table has an integer RowSpan greater than 1, a structure cell with no
+   content child — not a cell whose only text is whitespace — is a vertical
+   continuation if the cell directly above it starts on the same column and
+   has the same colspan, and that upper cell's rowspan already ends on this
+   row. The continuation is dropped from the grid and that upper rowspan grows
+   by the continuation's rowspan, capped at the remaining rows and at 256.
+   The Ofsted page-19 shape is the example: the header cell "Response" has no
+   /RowSpan, and the next row's first cell has no children, so the reader grid
+   gives Response rowspan 2 and the next row starts at the next column. Pages
+   18, 20 and 21 are the same continuation under a 3-cell header. A
+   whitespace-only cell under a value stays a cell. This pass runs after the
+   ink colspan pass, so the continuation still counts in the row width used
+   to align a short header. A table that already has an integer RowSpan
+   greater than 1 does not infer any further rowspan. A copied span is never
+   replaced. The inferred rowspan is not written back onto the structure
+   node, and it is not a /RowSpan from the file. *(Rowspan inference added
+   2026-12-08, BEL-344. The copied-span and untagged-ruled exclusions are
+   unchanged.)* PyMuPDF and Marker weights are not in the product. Ruled but untagged PDFs,
    Docling, and writing the translation back out as a
    word-processor file are outside this rule until a later review. This
    aligns a short structure-tree row. It is not a claim that the translation
