@@ -277,6 +277,16 @@ Web Component 也覆盖了 —— 开放的 shadow root 会被遍历，所以把
 
 实验目录里的脚本只复现隔离证据，不是产品入口，也不能直接拿去付费。DeepSeek 只有一张未做实验的研究卡：[BEL-258](https://linear.app/belliedmonkey/issue/BEL-258/研究评估deepseek-全能力-api-能否成为一键配置新选择)。
 
+## 可验证的亮点
+
+这一节只写当前树里已经记下的事实。按分形态协议，质量、延迟、成本仍待测。
+
+- 基线索引是 [`docs/baselines/README.md`](docs/baselines/README.md)：12 形态 × 11 阶段。`node eval/baselines/check.js` 核对证据摘录还在源码里。`measurement` 仍是 `none`。真实失败样本仍是 0。
+- 协议是 [`docs/baselines/protocol.md`](docs/baselines/protocol.md)。抽取运行器是 `node eval/baselines/runner/run.js --mode extract`。这一版拒绝 `--mode translate`，加上 `--allow-translate` 也拒绝。一次抽取记下 `requests: 0`、`billed: "none"`、`officialRun: false`、`qualityPass: false`。stdout 不打印分数。
+- 许可公开文档输入不写进 `frozen-sets.json`，改集就是新的 `setVersion`。v1 是 [`eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json`](eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json)（Ofsted 咨询结果报告的 DOCX 与 PDF）。v2 是 [`eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json`](eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json)（抄入 v1 的两条，再加上 TNA《Open Government Licence: Guidance for information providers》PDF，以及 DWP Leader's Guide on Accessibility v0.1 DOCX）。两份文件的 `kind` 都是 `licensed-public-input`，`officialRun` 与 `qualityPass` 都是 false。`eval/baselines/frozen-sets.json` 仍只有空目录切集 `bel251-set-20261201-s0`。
+- 文档形态是 [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md)。这一形态仍待测。
+- 下一节的表是 [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md) 里的 2026-11 快照。这些数字没有按本协议重测，只作历史引用。
+
 ## 效果与业界水位（2026-11）
 
 下面这张表是 [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md) 里的 2026-11 快照。这些数字没有按分形态协议重测，只作历史引用。当前树实际接了哪条路由，写在 [`docs/baselines/inventory.md`](docs/baselines/inventory.md)。那份清点是接线刷新，测量仍待测。
@@ -427,6 +437,8 @@ npm run test:layout   # 44 个排版 fixture，跑在真实无头 Chrome 上（N
 |---|---|
 | [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md) | 已归档的 36 条组件记录。评委 partial，人审 0，不是产品排名。 |
 | [`docs/baselines/README.md`](docs/baselines/README.md) | 分形态清点，以及离线检查 `eval/baselines/check.js`。端到端仍待测。不是质量通过。 |
+| [`docs/baselines/protocol.md`](docs/baselines/protocol.md) | 抽取运行器，以及许可输入集 v1 与 v2。`officialRun` 与 `qualityPass` 仍是 false。翻译模式会被拒绝。 |
+| [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md) | 文档形态协议。仍待测。 |
 | [`docs/domain-design.md`](docs/domain-design.md) | 领域模型：`source → Extractor → units → Engine → Renderer`、零站点选择器规则、provider 注册表。**改这里必须先过人工评审。** |
 | [`docs/verification-spec.md`](docs/verification-spec.md) | 一切如何被验证。全矩阵规则、各平台的坑、诚实性规则。 |
 | [`docs/interaction-spec.md`](docs/interaction-spec.md) | 面向用户的交互与排版约束。 |
