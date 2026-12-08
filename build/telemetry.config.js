@@ -321,6 +321,12 @@ const EVENTS = {
     launch_id: 'id',
     first_refresh: ['true', 'false'],
     reused_prior_state: ['true', 'false'],
+    // 工作流 2 门槛对照（功能门槛 26，非安装门槛）。中国 ≡ 国际。禁文本/音频。
+    floor_os_major: 'int',
+    device_os_major: 'int',
+    os_version_source: ['ua', 'native', 'missing'],
+    probe_native_kind: ['ok', 'os_api', 'no_transcriber', 'ua_unreadable',
+      'timeout', 'locale', 'other'],
   },
   // 领取失败（BEL-223）。code 是旧 P0 的七个文案键（保留以收 1.23.3 老行）；
   // reason / copy_class / path 是本轮补的真实原因、文案类别与入口路径。

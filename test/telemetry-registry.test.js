@@ -78,6 +78,10 @@ describe('telemetry registry — 白名单是唯一登记处', () => {
     eq(c.eligibility.join(','), 'eligible,gate_suppressed');
     eq(Object.keys(cfg.EVENTS.grant_claimed).length, 0);
     eq(cfg.EVENTS.live_gate.result.join(','), 'script_missing,channel_missing,os_below_min,no_transcriber,locale_unsupported,probe_timeout,ok');
+    eq(cfg.EVENTS.live_gate.floor_os_major, 'int');
+    eq(cfg.EVENTS.live_gate.device_os_major, 'int');
+    eq(cfg.EVENTS.live_gate.os_version_source.join(','), 'ua,native,missing');
+    eq(cfg.EVENTS.live_gate.probe_native_kind.join(','), 'ok,os_api,no_transcriber,ua_unreadable,timeout,locale,other');
   });
 
   test('listen_rescue_obs：会话级救援旁证封闭字段', () => {
