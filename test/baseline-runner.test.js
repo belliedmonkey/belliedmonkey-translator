@@ -18,6 +18,7 @@ const { compareRuns, main: repeatMain } = require('../eval/baselines/runner/repe
 const ROOT = path.join(__dirname, '..');
 const S0 = 'bel251-set-20261201-s0';
 const LP = 'bel251-lp-documents-20261208-v1';
+const LP2 = 'bel251-lp-documents-20261208-v2';
 
 function capture(fn) {
   const err = [];
@@ -88,6 +89,15 @@ describe('baseline runner — extract only, not a quality pass', () => {
     eq(lp.ok, true);
     eq(lp.set.entries.length, 2);
     eq(lp.set.qualityPass, false);
+    const v2 = findSet(ROOT, LP2);
+    eq(v2.ok, true);
+    eq(v2.set.entries.length, 4);
+    eq(v2.set.qualityPass, false);
+    eq(v2.set.officialRun, false);
+    eq(v2.set.measurement, 'none');
+    eq(v2.set.entries[2].sha256, 'b5fb17ca371d1c13cfcdc4ba8403ecce41e0e6844d4dfe26204054f553f21980');
+    eq(v2.set.entries[3].sha256, 'c6652b14fa13f99871681bd36a04b10aa40889a56b6430781930083158fc2341');
+    eq(v2.set.entries[3].bytes, 42664);
   });
 
   test('the CLI refuses s0, unknown sets, and translate', async () => {
