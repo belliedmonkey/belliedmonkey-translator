@@ -201,6 +201,95 @@ function checkFrozenSet(frozen) {
   return errors;
 }
 
+const LP_SCHEMA = 'belliedmonkey.baseline-licensed-public-set.v1';
+
+function checkLicensedPublicSet(set, label) {
+  const errors = [];
+  const where = label || 'licensed-public set';
+  if (!set || typeof set !== 'object' || Array.isArray(set)) {
+    errors.push(where + ' missing');
+    return errors;
+  }
+  if (set.schema !== LP_SCHEMA) errors.push(where + ' schema');
+  if (!set.id || set.id !== set.setVersion) errors.push(where + ' id');
+  if (set.id === FROZEN_SET_ID || set.setVersion === FROZEN_SET_ID) errors.push(where + ' must not rewrite s0');
+  if (set.kind !== 'licensed-public-input') errors.push(where + ' kind');
+  if (set.realUserFailureSet !== false) errors.push(where + ' realUserFailureSet');
+  if (set.realUserFailureSampleCount !== 0) errors.push(where + ' realUserFailureSampleCount');
+  if (set.fillsRealUserZero !== false) errors.push(where + ' fillsRealUserZero');
+  if (set.goldTranslations !== 0) errors.push(where + ' goldTranslations');
+  if (set.officialRun !== false) errors.push(where + ' officialRun');
+  if (set.qualityPass !== false) errors.push(where + ' qualityPass');
+  if (set.semanticHumanReview !== 0) errors.push(where + ' semanticHumanReview');
+  if (set.measurement !== 'none') errors.push(where + ' measurement');
+  if (set.compositeScore !== null) errors.push(where + ' compositeScore');
+  if (!Array.isArray(set.thresholds) || set.thresholds.length !== 0) errors.push(where + ' thresholds');
+  if (set.officialFilesInTree !== false) errors.push(where + ' official files must stay out of the tree');
+  const license = set.license;
+  if (!license || typeof license !== 'object' || typeof license.name !== 'string' || !license.name) {
+    errors.push(where + ' license');
+  } else if (typeof license.url !== 'string' || !/^https?:\/\//.test(license.url)) {
+    errors.push(where + ' license url');
+  }
+  if (!Array.isArray(set.entries) || set.entries.length === 0) errors.push(where + ' entries');
+  else {
+    const seen = new Set();
+    for (const entry of set.entries) {
+      if (!entry || typeof entry !== 'object') {
+        errors.push(where + ' entry');
+        continue;
+      }
+      if (!entry.id || seen.has(entry.id)) errors.push(where + ' entry id');
+      seen.add(entry.id);
+      if (entry.kind !== 'licensed-public-input') errors.push(where + ' entry kind ' + entry.id);
+      if (!/^[0-9a-f]{64}$/.test(entry.sha256 || '')) errors.push(where + ' entry sha256 ' + entry.id);
+      if (!Number.isInteger(entry.bytes) || entry.bytes <= 0) errors.push(where + ' entry bytes ' + entry.id);
+      if (typeof entry.format !== 'string' || !entry.format) errors.push(where + ' entry format ' + entry.id);
+      if (entry.realUserFailureSet !== false) errors.push(where + ' entry realUserFailureSet ' + entry.id);
+      if (entry.fillsRealUserZero !== false) errors.push(where + ' entry fillsRealUserZero ' + entry.id);
+      if (entry.goldTranslations !== 0) errors.push(where + ' entry goldTranslations ' + entry.id);
+      if (entry.officialRun !== false) errors.push(where + ' entry officialRun ' + entry.id);
+      if (entry.qualityPass !== false) errors.push(where + ' entry qualityPass ' + entry.id);
+      if (entry.semanticHumanReview !== 0) errors.push(where + ' entry semanticHumanReview ' + entry.id);
+      if (entry.measurement !== 'none') errors.push(where + ' entry measurement ' + entry.id);
+      if (entry.compositeScore !== null) errors.push(where + ' entry compositeScore ' + entry.id);
+      const anchors = entry.structureAnchors;
+      if (!anchors || typeof anchors !== 'object' || Array.isArray(anchors)) {
+        errors.push(where + ' entry anchors ' + entry.id);
+      }
+    }
+  }
+  return errors;
+}
+
+function checkExtraFrozenSets() {
+  const dir = path.join(ROOT, 'eval/baselines/frozen-sets');
+  if (!fs.existsSync(dir)) return [];
+  const errors = [];
+  const seen = new Set();
+  const names = fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
+  for (const name of names) {
+    let set = null;
+    try {
+      set = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+    } catch (e) {
+      errors.push(name + ' json');
+      continue;
+    }
+    if (!set || name !== set.setVersion + '.json') errors.push(name + ' filename');
+    if (set && seen.has(set.setVersion)) errors.push(name + ' duplicate setVersion');
+    if (set && set.setVersion) seen.add(set.setVersion);
+    errors.push(...checkLicensedPublicSet(set, name));
+  }
+  return errors;
+}
+
+function licensedPublicSetCount() {
+  const dir = path.join(ROOT, 'eval/baselines/frozen-sets');
+  if (!fs.existsSync(dir)) return 0;
+  return fs.readdirSync(dir).filter((name) => name.endsWith('.json')).length;
+}
+
 function checkCatalogs() {
   const errors = [];
   const samples = readJson('eval/baselines/samples.json');
@@ -212,6 +301,7 @@ function checkCatalogs() {
   if (!Array.isArray(samples.records) || samples.records.length !== 0) errors.push('samples catalog must stay empty');
   if (!samples.blocked || !samples.blocked.includes('t178s1328')) errors.push('samples blocked reason');
   errors.push(...checkFrozenSet(frozen));
+  errors.push(...checkExtraFrozenSets());
   const gate = sampleEligible(tool);
   if (gate.ok || gate.reason !== 'tool-only') errors.push('tool-only fixture must be rejected');
   const unlabeled = sampleEligible({
@@ -318,7 +408,8 @@ function main() {
   const inv = loadInventory();
   console.log('baseline protocol check ok');
   console.log('forms ' + inv.forms.length + ' · stages ' + inv.stages.length + ' · cells ' + inv.cells.length);
-  console.log('measurement ' + inv.measurement + ' · samples 0 · frozen sets 1 (' + FROZEN_SET_ID + ', not a quality pass) · thresholds 0');
+  const extra = licensedPublicSetCount();
+  console.log('measurement ' + inv.measurement + ' · samples 0 · frozen sets 1 (' + FROZEN_SET_ID + ', not a quality pass) · licensed-public input sets ' + extra + ' (not a quality pass, not official) · thresholds 0');
 }
 
 if (require.main === module) main();
@@ -328,6 +419,9 @@ module.exports = {
   loadInventory,
   sampleEligible,
   checkInventory,
+  checkLicensedPublicSet,
+  checkExtraFrozenSets,
+  licensedPublicSetCount,
   checkCatalogs,
   checkDocs,
   checkAll,

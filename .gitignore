@@ -57,3 +57,6 @@ app/native/vendor/
 
 # 回归证据（第三十批起）：命令输出、截图、汇总表 —— 本地留存，不进仓库。
 out-reg/
+
+# BEL-251 extract runs are local outputs. Licensed inputs stay outside the tree.
+eval/baselines/runs/
