@@ -51,6 +51,7 @@ var FailSurface = (() => {
         next: t('fail_credit_next', '打开免费额度卡，可查看额度、换账号，或改用自己的 Key。'),
         rowNote: t('fail_credit_title', '免费额度用完'),
         primary: actionBtn(t('fail_go_grant', '去看额度'), 'open', { anchor: anchor }),
+        secondary: actionBtn(t('fail_fill_key', '填自己的 Key'), 'open', { anchor: '#engine' }),
       });
     }
     // provider_402（BEL-274）：提供方回的 402 —— **用户自己的账户**没钱了。与

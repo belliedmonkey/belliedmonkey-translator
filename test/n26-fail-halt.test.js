@@ -218,7 +218,11 @@ describe('N26 fail-surface — 下一步锚点', () => {
     eq(credit.primary.label, '去看额度');
     eq(credit.primary.action, 'open');
     eq(credit.primary.anchor, '#grant');
-    eq(credit.secondary, null);
+    eq(credit.secondary.label, '填自己的 Key');
+    eq(credit.secondary.action, 'open');
+    eq(credit.secondary.anchor, '#engine');
+    ok(!/retry|重试/i.test([credit.next, credit.primary.label, credit.secondary.label].join(' ')),
+      '额度用完卡不提供重试');
     const grantDown = FS.surface('grant_unavailable');
     eq(grantDown.anchor, '#grant');
     eq(grantDown.title, '池子暂不可用');
