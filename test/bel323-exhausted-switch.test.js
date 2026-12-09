@@ -233,7 +233,9 @@ describe('BEL-323 — 听译额度用尽后换号，停机面与旧令牌必须�
     eq(before.shown, true, '用尽后没有停机卡');
     eq(before.primary.landing, 'grant-card');
     eq(before.primary.label, '去看额度');
-    eq(before.secondary, null);
+    eq(before.secondary.label, '填自己的 Key');
+    eq(before.secondary.action, 'open');
+    eq(before.secondary.landing, 'notes-provider');
     eq(before.meter, '$0.20 / $0.20');
     eq(box.tokens[0], A_TOKEN, '用尽那一句不是用 A 的令牌发的');
     const sessionId = A._debug().id;
