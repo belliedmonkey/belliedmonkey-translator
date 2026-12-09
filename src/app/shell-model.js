@@ -739,6 +739,7 @@ export function bootShell() {
     $('today-label').textContent = t('app_today_due', '今天待复习');
     for (const id of ['modes-label', 'modes-label2']) { const e = $(id); if (e) e.textContent = t('app_modes_label', '听'); }
     AppDriving.paintStatic();
+    AppDocs.paintStatic();
     paintAppEmptyState();
     // 包未就绪横幅也跟着界面语言重画（它可能正好在切语言时挂着）。
     paintPacksPending();
