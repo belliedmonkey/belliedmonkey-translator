@@ -127,7 +127,7 @@ re-applying it drifts silently ([#51](https://github.com/belliedmonkey/belliedmo
 - **OpenRouter reasoning for translation**: in the engine’s Advanced parameters, “Use reasoning when translating” is off by default. Models that let you turn reasoning off have it turned off; models that require reasoning are set to the lowest reasoning effort. You can turn it back on.
 - **Max translation output tokens**: you can set the maximum number of output tokens for translation. The default is 2000, and you can enter 16–32000 or pick 2048 / 4096 / 8192.
 - **Custom translation prompt**: you can add your own instructions to the translation request, for example to keep names and proper nouns unchanged or to set a reading style. It is blank by default.
-- **Free credit used up**: the stop card now has a single button, “View credit”, which opens the free-credit card.
+- **Free credit used up**: the stop card has two buttons: “View credit”, which opens the free-credit card, and “Enter your own key”.
 
 ## What's new (1.23.4)
 
