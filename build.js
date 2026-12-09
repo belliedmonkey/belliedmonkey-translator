@@ -864,9 +864,14 @@ function generateLangs(dir) {
 function patchManifestForFirefox() {
   const manifestPath = path.join(DIST, 'manifest.json');
   const m = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  m.background = { scripts: ['background.js'] };
+  // background.js starts with `import './vendor/sentry.min.js';` — a classic
+  // background script rejects that with "SyntaxError: import declarations may
+  // only appear at top level of a module" and the whole extension never starts.
+  // Firefox supports MV3 event pages with background.type "module", so keep the
+  // Firefox `scripts` shape (no service worker) and load it as an ES module.
+  m.background = { scripts: ['background.js'], type: 'module' };
   fs.writeFileSync(manifestPath, JSON.stringify(m, null, 2));
-  log('Patched manifest.json for Firefox (background.scripts)');
+  log('Patched manifest.json for Firefox (background.scripts, type=module)');
 }
 
 // ─── Generate icons ────────────────────────────────────────────────────────
