@@ -27,6 +27,25 @@
 // docs-model 直接 import 本文件。ESM 天然严格模式，旧 'use strict' 指令随之去掉。
 const DocView = (() => {
   const TICK_MS = 350;
+  // 宽表阅读页（BEL-347）：一行至少 4 个格子。一格现有下限是 12em，正文 15px 时
+  // 180px；扩展 .page 是 border-box 的 680px，左右各 16px 内边距，内容宽 648px。
+  // 3 格（540px）放得下，4 格（720px）放不下。colspan 不另算：下限写在格子上，
+  // 一行 3 格即使跨度加起来更多，最小宽度仍是 3×12em。嵌套表单独看。
+  const WIDE_TABLE_ROW_CELLS = 4;
+  function wideTableReadingPage(nodes) {
+    function wide(node) {
+      if (!node || node.type !== 'table') return false;
+      for (const row of node.rows || []) {
+        if ((row.cells || []).length >= WIDE_TABLE_ROW_CELLS) return true;
+        for (const cell of row.cells || []) {
+          for (const child of cell.nested || []) if (wide(child)) return true;
+        }
+      }
+      return false;
+    }
+    for (const node of nodes || []) if (wide(node)) return true;
+    return false;
+  }
   const STYLE = `
     .docv-wrap { display:flex; flex-direction:column; gap:12px; }
     .docv-top { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
@@ -218,6 +237,7 @@ const DocView = (() => {
       shell.pos.textContent = n + ' / ' + reader.pages;
       shell.prev.disabled = n <= 1; shell.next.disabled = n >= reader.pages;
       shell.page.textContent = '';
+      shell.page.classList.remove('docv-wide-table');
       shell.msg.hidden = true; shell.msg.className = 'docv-msg';
       const s = await settings();
       let units;
@@ -433,6 +453,7 @@ const DocView = (() => {
       shell.page.textContent = ''; rows = new Map();
       const blocks = state.pageBlocks || [];
       const nodes = DocCore.viewNodes(blocks, units);
+      shell.page.classList.toggle('docv-wide-table', wideTableReadingPage(nodes));
       let seen = 'body';
       for (const node of nodes) {
         const region = node.region || 'body';
@@ -499,7 +520,7 @@ const DocView = (() => {
     return { showList, openDoc, upload, state };
   }
 
-  return { mount };
+  return { mount, wideTableReadingPage };
 })();
 
 export default DocView;
