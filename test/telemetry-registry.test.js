@@ -46,7 +46,8 @@ describe('telemetry registry — 白名单是唯一登记处', () => {
   test('BEL-290：事件 37→41 与四个新事件的 props / 扩展枚举', () => {
     // BEL-342（2026-12-05）：+grant_receipt / +grant_companion ⇒ 41→43。BEL-290 四事件 props 钉值不变。
     // 2026-12-07：+listen_rescue_obs ⇒ 43→44（救援路径旁证；不合入前仍是提案登记）。
-    eq(Object.keys(cfg.EVENTS).length, 44);
+    // t1217u：+translate_req ⇒ 44→45。
+    eq(Object.keys(cfg.EVENTS).length, 45);
     eq(cfg.EVENTS.setup_apply_ok.surface.join(','), 'ext_settings,app_feature,onboard');
     eq(cfg.EVENTS.setup_apply_ok.wrote.join(','), 'none,any');
     eq(cfg.EVENTS.setup_apply_ok.replaced.join(','), 'none,grant');
@@ -58,6 +59,20 @@ describe('telemetry registry — 白名单是唯一登记处', () => {
     eq(cfg.EVENTS.engine_test.surface.slice(-3).join(','), 'setup_quick,setup_fields,setup_onboard');
     eq(cfg.EVENTS.translate_start.kind.join(','), 'page,subtitle,doc,quick');
     eq(cfg.EVENTS.translate_start.surface.join(','), 'listen,live_caption,quick,doc,web_caption');
+    // t1217u：每请求归因事件。枚举逐字钉住，防止「顺手多一个自由文本字段」。
+    eq(cfg.EVENTS.translate_req.kind.join(','), 'page,subtitle,doc,quick');
+    eq(cfg.EVENTS.translate_req.surface.join(','), 'listen,live_caption,quick,doc,web_caption');
+    eq(cfg.EVENTS.translate_req.result.join(','), 'ok,fail');
+    eq(cfg.EVENTS.translate_req.tok_src.join(','), 'provider,estimate,none');
+    eq(cfg.EVENTS.translate_req.think.join(','), 'unknown,none,reported');
+    eq(cfg.EVENTS.translate_req.stream.join(','), 'none,sse');
+    eq(cfg.EVENTS.translate_req.fallback.join(','), 'none,route,retry');
+    // 2026-11-20 t1220：`code:'http'` 被通用字符串守卫（含 http 即拒）丢掉过；必须是
+    // 与 translate_fail 同一份 enum，不能退回 'id'。
+    eq(cfg.EVENTS.translate_req.code.join(','), cfg.EVENTS.translate_fail.code.join(','));
+    ok(cfg.EVENTS.translate_req.code.includes('http'), 'http must be an allowed code');
+    eq(cfg.EVENTS.translate_req.ttft_ms, 'int');
+    eq(cfg.EVENTS.translate_req.recv_ms, 'int');
   });
 
   test('BEL-342：grant_receipt / grant_companion 白名单 props 与枚举', () => {
