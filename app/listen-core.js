@@ -643,11 +643,77 @@ var ListenCore = (() => {
   // 的 t1。那是**续接**，不是「同一段音频的重识别」。旧的 `a0<=b1 && b0<=a1` 把首尾相接也算重叠，
   // 方案 1 的替换逻辑于是把句首片换成续接片（r12 §4.1，P1-en-auto-1 丢 `Please make 3 copies of this`）。
   // 有限数检查保留：缺 t0/t1 的片一律不算重叠（由调用方各自决定怎么处置）。
+  // 零长（t1<=t0）也不是区间：交叠时长为 0，区间内部的一个点不算重叠。
   // **这是全文件唯一的区间重叠判据** —— rescue 替换/裁剪、句头闸 overlapCjk、noteOtherText
   // 都调它；只有「紧接」（HOLD_GAP_MS 内的邻接）与「时长」两类判据不用它（见各自注释）。
   function overlapTs(a0, a1, b0, b1) {
     if (!(Number.isFinite(a0) && Number.isFinite(a1) && Number.isFinite(b0) && Number.isFinite(b1))) return false;
+    if (!(a0 < a1 && b0 < b1)) return false;
     return a0 < b1 && b0 < a1;
+  }
+
+  // ── 交付段回溯的 ASR 音频区间（BEL-20，docs/cascade-segment-contract.md）────────
+  // 时钟是整数毫秒，区间半开 [t0,t1)。缺任何一片、零长点、Dictation、显式不可用、
+  // 未知质量、或片与片之间有空隙 ⇒ 整段 range_unavailable，不留空、不编造跨空隙的外包，
+  // 也不把 exact 改写成 approx。后.t0 == 前.t1 是同一段连续音频，可以并。
+  function asrUnavailable() {
+    return { range_unavailable: true, range_quality: 'unavailable' };
+  }
+  function asrMs(n) {
+    const x = Number(n);
+    if (!Number.isFinite(x)) return null;
+    return Math.round(x);
+  }
+  function asrRangeUnion(pieces) {
+    const list = Array.isArray(pieces) ? pieces : [];
+    if (!list.length) return asrUnavailable();
+    const norm = [];
+    let approx = false;
+    for (const p of list) {
+      if (!p || p.dictation || p.range_unavailable || p.range_quality === 'unavailable') return asrUnavailable();
+      const q = p.range_quality;
+      if (q && q !== 'exact' && q !== 'approx') return asrUnavailable();
+      const t0 = asrMs(p.t0), t1 = asrMs(p.t1);
+      if (t0 == null || t1 == null || t1 <= t0) return asrUnavailable();
+      if (q === 'approx') approx = true;
+      norm.push({ t0, t1 });
+    }
+    norm.sort((a, b) => (a.t0 - b.t0) || (a.t1 - b.t1));
+    let t0 = norm[0].t0, t1 = norm[0].t1;
+    for (let i = 1; i < norm.length; i++) {
+      if (norm[i].t0 > t1) return asrUnavailable();
+      if (norm[i].t1 > t1) t1 = norm[i].t1;
+    }
+    return approx
+      ? { t0: t0, t1: t1, range_quality: 'approx' }
+      : { t0: t0, t1: t1, range_quality: 'exact' };
+  }
+  // 从一条 final 取出要跟着文字走的区间选项。调用方不得把 t1 收成 t0：这里照抄事件自己的端点。
+  // Dictation / 显式不可用 / 未知质量：不抄 t0/t1。没有质量字段时只抄时刻，正长度由并集标 exact。
+  function asrOptsFromFinal(ev, extra) {
+    const e = ev || {};
+    const x = extra || {};
+    const out = {};
+    if ('force' in x) out.force = x.force;
+    if ('rescued' in x) out.rescued = x.rescued;
+    if ('waited' in x) out.waited = x.waited;
+    const q = e.range_quality != null ? e.range_quality : x.range_quality;
+    const dict = !!(e.dictation || e.asr === 'dictation' || x.dictation);
+    if (dict || e.range_unavailable || x.range_unavailable || q === 'unavailable' || (q && q !== 'exact' && q !== 'approx')) {
+      out.range_unavailable = true;
+      out.range_quality = 'unavailable';
+      if (dict) out.dictation = true;
+      return out;
+    }
+    if (q === 'approx' || q === 'exact') {
+      out.range_quality = q;
+      if (e.t0 != null) out.t0 = e.t0;
+      if (e.t1 != null) out.t1 = e.t1;
+      return out;
+    }
+    if (e.t0 != null) out.t0 = e.t0;
+    if (e.t1 != null) out.t1 = e.t1;
+    return out;
   }
 
   // 两条路都适用（自动听 / 按住说）；按住说另有 pause() 关麦前的立即放行，停止/换边/结束也是立即裁决。
@@ -896,6 +962,391 @@ var ListenCore = (() => {
     };
   }
 
+  // ── 对话 / PTT：同一段音频上的中英双识别器串台（BEL-337）────────────────────────
+  // 两路识别器吃的是同一段麦克风，final 带同一条时间轴上的 t0/t1（SpeechTranscriber
+  // 的 audioTimeRange）。文字系闸拦得住「中文路吐出拉丁字母」，拦不住英文路对这段中文
+  // 吐出的乱码/噪声（文字系对得上 en，置信度也常常 ≥ LATIN_MIN_CONF），于是两句一起进账本。
+  //
+  // 这里只做一件事：两路 final 的音频区间是**同一段**（交叠时长 ≥ 较短一段的一半）时，
+  // 账本只留质量更高的那一句。乱码英文 / 填充噪声让给可懂句。首尾相接（t0 == 上一句 t1）
+  // 与只擦到边界的下一句不是同一段 —— 中文一句说完、英文一句接上，两句都留、各归各的路。
+  // 字幕模式不走这里（只开视频语言那一路，见 listen-model 的 mode === 'conv'）。
+  // 没有 t0/t1 的 final（DictationTranscriber）无法对齐，不在这里互相比。
+  // 区间质量（range_quality / range_unavailable / dictation）只是跟着留下的那一句走，
+  // 不参与打分，也不改端点（BEL-20：不得把 t1 收成 t0，不得把 approx 收成 exact）。
+  const CROSSTALK_HOLD_MS = 600;
+  const CROSSTALK_STRETCH = 0.5;
+  const CROSSTALK_RECENT_MAX = 12;
+  const XTALK_FILLER_WORD = /^(?:uh+|um+|ah+|er+|hm+|hmm+|oh+|mm+)$/i;
+  const XTALK_FUNC_WORD = /^(?:a|an|the|to|of|and|or|we|i|you|he|she|it|they|can|could|please|yes|no|is|are|was|were|this|that|for|with|from|on|in|at|ok|okay|sure|hello|hi)$/i;
+  const XTALK_CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+  function xtalkWords(text) { return String(text || '').match(/[A-Za-z']+/g) || []; }
+  function xtalkCjkCount(text) {
+    const m = String(text || '').match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu);
+    return m ? m.length : 0;
+  }
+  function xtalkHasCjk(text) { return XTALK_CJK.test(String(text || '')); }
+  // 乱码/噪声的形状（构造夹具就按这些形，不靠一份词典）：
+  //   · 整段是填充音（uh / um / …）或几乎没有字母
+  //   · 标题体短词串（Rugua, Ting, Xing, Cho）—— 英文路把中文音频听成的拼音碎片
+  //   · 含一个 ≥7 字母且连续 4 个辅音的词（字母沙拉）
+  function crosstalkShape(text) {
+    const t = String(text || '').trim();
+    if (!t) return true;
+    if (xtalkHasCjk(t)) return false;
+    const letters = t.match(/[\p{L}\p{N}]/gu);
+    if (!letters || letters.length < 2) return true;
+    const ws = xtalkWords(t);
+    if (ws.length && ws.every((w) => XTALK_FILLER_WORD.test(w))) return true;
+    const titled = ws.length >= 3 && ws.every((w) => /^[A-Z][a-z]+$/.test(w) && w.length <= 6) && !ws.some((w) => XTALK_FUNC_WORD.test(w));
+    if (titled) return true;
+    // BEL-337 r10：单词语、含元音的可读拉丁词（如 landscape）不是字母沙拉；
+    // 连续 4 辅音启发式只用于多词串，或单词语且几乎无元音的沙拉。
+    const salad = (w) => w.length >= 7 && /[^aeiouy]{4,}/i.test(w);
+    if (ws.length >= 2 && ws.some(salad)) return true;
+    if (ws.length === 1 && salad(ws[0]) && !/[aeiouy]/i.test(ws[0])) return true;
+    return false;
+  }
+  // 同一段：真交叠，且交叠占较短区间的一半以上。首尾相接不是同一段（overlapTs 已排除零长与相接）。
+  function sameStretch(a0, a1, b0, b1) {
+    const A0 = Number(a0), A1 = Number(a1), B0 = Number(b0), B1 = Number(b1);
+    if (!overlapTs(A0, A1, B0, B1)) return false;
+    const dur = Math.min(A1, B1) - Math.max(A0, B0);
+    const shorter = Math.min(A1 - A0, B1 - B0);
+    return shorter > 0 && dur / shorter >= CROSSTALK_STRETCH;
+  }
+  function xtalkScore(f) {
+    const text = String((f && f.text) || '');
+    const conf = (f && typeof f.conf === 'number' && f.conf >= 0) ? f.conf : 0.5;
+    if (crosstalkShape(text)) return 0.05 * conf;
+    const cjk = xtalkCjkCount(text);
+    if (cjk >= 4) return 1 + conf;
+    const ws = xtalkWords(text);
+    if (ws.length >= 2 && ws.some((w) => XTALK_FUNC_WORD.test(w)) && conf >= 0.7) return 1 + conf;
+    if (cjk >= 1) return 0.4 + conf;
+    return 0.4 + conf * 0.5;
+  }
+  // 对话路在进账本之前过这一道。onCommit 才是进账本；onDrop 把已经进了缓冲、还没送模型的那条抽回来。
+  function makeDualFinalArbiter(deps) {
+    const d = deps || {};
+    const setT = d.setTimeout || setTimeout, clearT = d.clearTimeout || clearTimeout;
+    const holdMs = d.holdMs || CROSSTALK_HOLD_MS;
+    const pending = [];
+    const recent = [];
+    function diag(kind, text, why) { if (d.onDiag) { try { d.onDiag(kind, text, why || ''); } catch (_) {} } }
+    function unpend(item) {
+      const i = pending.indexOf(item);
+      if (i >= 0) pending.splice(i, 1);
+      if (item.timer) { clearT(item.timer); item.timer = 0; }
+      item.pending = false;
+    }
+    function rivalsOf(f) {
+      const base = baseCode(f && f.locale);
+      const out = [];
+      for (const o of pending.concat(recent)) {
+        if (!o || o === f) continue;
+        if (baseCode(o.locale) === base) continue;
+        if (!sameStretch(f.t0, f.t1, o.t0, o.t1)) continue;
+        out.push(o);
+      }
+      return out;
+    }
+    function commitNow(item) {
+      if (item.committed) return;
+      item.committed = true;
+      item.pending = false;
+      recent.push(item);
+      if (recent.length > CROSSTALK_RECENT_MAX) recent.shift();
+      if (d.onCommit) { try { d.onCommit(item); } catch (_) {} }
+    }
+    function dropItem(item, why) {
+      if (!item || item.dropped) return;
+      item.dropped = true;
+      if (item.pending) unpend(item);
+      if (item.committed) {
+        const i = recent.indexOf(item);
+        if (i >= 0) recent.splice(i, 1);
+        item.committed = false;
+        if (d.onDrop) { try { d.onDrop(item); } catch (_) {} }
+      }
+      diag('xtalk:drop', item.text, why);
+    }
+    // 同一段里只留分高的那条。分相同就留已经进账本的那条，避免来回抽。
+    function resolve(a, b) {
+      const sa = xtalkScore(a), sb = xtalkScore(b);
+      const winner = sa > sb ? a : (sb > sa ? b : (b.committed ? b : a));
+      const loser = winner === a ? b : a;
+      dropItem(loser, crosstalkShape(loser.text) ? 'shape' : 'stretch');
+      if (!winner.committed && !winner.dropped) {
+        if (winner.pending) unpend(winner);
+        commitNow(winner);
+        diag('xtalk:keep', winner.text, 'stretch');
+      }
+    }
+    function consider(f) {
+      for (let n = 0; n < 4 && f && !f.dropped; n++) {
+        const list = rivalsOf(f);
+        if (!list.length) break;
+        let best = list[0];
+        for (const o of list) if (xtalkScore(o) > xtalkScore(best)) best = o;
+        resolve(f, best);
+      }
+      return !!f.committed || !!f.dropped;
+    }
+    return {
+      offer(raw) {
+        const src = raw || {};
+        const f = {
+          locale: src.locale, text: String(src.text || '').trim(),
+          t0: src.t0, t1: src.t1,
+          conf: src.conf, waited: !!src.waited,
+          rescued: !!src.rescued, force: !!src.force,
+          pending: false, committed: false, dropped: false, timer: 0,
+        };
+        if (src.range_quality != null) f.range_quality = src.range_quality;
+        if (src.range_unavailable) f.range_unavailable = true;
+        if (src.dictation) f.dictation = true;
+        if (src.asr === 'dictation') f.asr = 'dictation';
+        if (!f.text) return;
+        if (consider(f)) return;
+        // 乱码/噪声先扣一小段，等同一段上的另一路 final。可懂句直接进账本（不给每句加等待）。
+        // waited：句头闸已经等过重叠裁决，这里不再扣第二次。
+        if (f.waited || !crosstalkShape(f.text)) { commitNow(f); return; }
+        f.pending = true;
+        pending.push(f);
+        diag('xtalk:hold', f.text, 'shape');
+        f.timer = setT(() => {
+          f.timer = 0;
+          if (!f.pending || f.dropped) return;
+          if (consider(f)) return;
+          unpend(f);
+          // BEL-337 r10：shape-hold 默认仅 600ms，不等于已等过整段 idle（1.5s）。
+          // 无条件 waited=true 会让 feed 回拨 idleMs 并立即冲刷，把同句续接拆成两行。
+          // 仅当本次 hold 时长确实 ≥ idle 量级时才标 waited（句头闸另路已带 waited 入 offer）。
+          if (holdMs >= (d.idleMs || 1500)) f.waited = true;
+          commitNow(f);
+          diag('xtalk:keep', f.text, 'hold');
+        }, holdMs);
+      },
+      // 关麦 / 换路：扣着的乱码若始终没有更强的另一路，按「被选中的那一路仍可能噪声误识」放行。
+      flush() {
+        const items = pending.slice();
+        for (const it of items) {
+          if (!it.pending || it.dropped) continue;
+          if (consider(it)) continue;
+          unpend(it);
+          it.waited = true;
+          commitNow(it);
+        }
+      },
+      cancel() {
+        for (const it of pending.splice(0)) {
+          if (it.timer) clearT(it.timer);
+          it.pending = false;
+        }
+      },
+
+      pendingCount() { return pending.length; },
+    };
+  }
+
+  // ── BEL-337 规则 2：对话 / PTT 原生 emit 闸（deviceEmitDecide / makeDeviceEmitGate）──
+  // 质量拍在 NativeSpeech._fromNative 外包一层记账：JS 账本闸（#758）之后的丢弃消灭不了
+  // raw stt-final。本闸的契约给原生 deliver 与假桥共用：同段对手 / 纯标点 / 异文字系 /
+  // 低置信拉丁碎片在 emit 之前就不发出。字幕不装。hold 默认与 CROSSTALK_HOLD_MS 同量级。
+  const DEVICE_EMIT_HOLD_MS = CROSSTALK_HOLD_MS;
+  const DEVICE_EMIT_RECENT_MAX = CROSSTALK_RECENT_MAX;
+  function deviceEmitDominantScript(text, deps) {
+    if (deps && typeof deps.dominantScript === 'function') {
+      try { return deps.dominantScript(text); } catch (_) { return null; }
+    }
+    const t = String(text || '');
+    if (/[\p{Script=Han}]/u.test(t)) return 'Han';
+    if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(t)) return 'Kana';
+    if (/[\p{Script=Hangul}]/u.test(t)) return 'Hangul';
+    if (/[A-Za-z]/.test(t)) return 'Latin';
+    return null;
+  }
+  // 硬拒绝（无同伴也丢）：'' = 可通过后续同段仲裁。why ∈ empty|punct|script|conf
+  function deviceEmitHardReject(f, deps) {
+    const text = String((f && f.text) || '').trim();
+    if (!text) return 'empty';
+    if (!HAS_LETTER.test(text)) return 'punct';
+    const want = scriptOfLocale(f && f.locale);
+    const got = deviceEmitDominantScript(text, deps);
+    if (want && got && got !== want) {
+      if (!(want === 'Han' && got === 'Kana')) return 'script';
+    }
+    if (want === 'Latin' && typeof (f && f.conf) === 'number' && f.conf >= 0 && f.conf < LATIN_MIN_CONF) return 'conf';
+    return '';
+  }
+  // 纯函数：一条候选相对同伴们是否应 emit。peers 不含自身。
+  // 返回 { emit:boolean, why:string }；why 为 emit|punct|script|conf|empty|stretch|shape|force
+  function deviceEmitDecide(candidate, peers, deps) {
+    const hard = deviceEmitHardReject(candidate, deps);
+    if (hard) return { emit: false, why: hard };
+    const list = Array.isArray(peers) ? peers : [];
+    let best = null;
+    for (const o of list) {
+      if (!o || o === candidate) continue;
+      if (baseCode(o.locale) === baseCode(candidate && candidate.locale)) continue;
+      if (deviceEmitHardReject(o, deps)) continue;
+      if (!sameStretch(candidate && candidate.t0, candidate && candidate.t1, o.t0, o.t1)) continue;
+      if (!best || xtalkScore(o) > xtalkScore(best)) best = o;
+    }
+    if (!best) return { emit: true, why: 'emit' };
+    const sa = xtalkScore(candidate), sb = xtalkScore(best);
+    if (sa > sb) return { emit: true, why: 'stretch' };
+    if (sb > sa) return { emit: false, why: crosstalkShape(candidate && candidate.text) ? 'shape' : 'stretch' };
+    // 平分：已强制 / 已 emit 的同伴优先留下；否则候选让路（避免双发）
+    if (candidate && candidate.force) return { emit: true, why: 'force' };
+    if (best.emitted || best.force) return { emit: false, why: 'stretch' };
+    return { emit: false, why: 'stretch' };
+  }
+  // 一批 finals 的裁决表（夹具 / Swift 镜像用）。不改输入；返回同序 {emit, why}。
+  function deviceEmitDecideAll(items, deps) {
+    const arr = Array.isArray(items) ? items : [];
+    const out = [];
+    for (let i = 0; i < arr.length; i++) {
+      const peers = arr.filter((_, j) => j !== i);
+      out.push(deviceEmitDecide(arr[i], peers, deps));
+    }
+    // 同段组内只允许一个 emit：若 deviceEmitDecide 因平分/顺序放出多个，再收一刀
+    for (let i = 0; i < arr.length; i++) {
+      if (!out[i].emit) continue;
+      for (let j = i + 1; j < arr.length; j++) {
+        if (!out[j].emit) continue;
+        if (baseCode(arr[i].locale) === baseCode(arr[j].locale)) continue;
+        if (!sameStretch(arr[i].t0, arr[i].t1, arr[j].t0, arr[j].t1)) continue;
+        const si = xtalkScore(arr[i]), sj = xtalkScore(arr[j]);
+        if (si >= sj) { out[j] = { emit: false, why: 'stretch' }; }
+        else { out[i] = { emit: false, why: 'stretch' }; break; }
+      }
+    }
+    return out;
+  }
+  function makeDeviceEmitGate(deps) {
+    const d = deps || {};
+    const setT = d.setTimeout || setTimeout, clearT = d.clearTimeout || clearTimeout;
+    const holdMs = d.holdMs != null ? d.holdMs : DEVICE_EMIT_HOLD_MS;
+    const pending = [];
+    const recent = [];
+    function diag(kind, text, why) { if (d.onDiag) { try { d.onDiag(kind, text, why || ''); } catch (_) {} } }
+    function unpend(item) {
+      const i = pending.indexOf(item);
+      if (i >= 0) pending.splice(i, 1);
+      if (item.timer) { clearT(item.timer); item.timer = 0; }
+      item.pending = false;
+    }
+    function peersOf(f) {
+      const out = [];
+      for (const o of pending.concat(recent)) {
+        if (!o || o === f || o.dropped) continue;
+        if (baseCode(o.locale) === baseCode(f && f.locale)) continue;
+        if (!sameStretch(f.t0, f.t1, o.t0, o.t1)) continue;
+        out.push(o);
+      }
+      return out;
+    }
+    function emitNow(item) {
+      if (!item || item.emitted || item.dropped) return;
+      item.emitted = true;
+      item.pending = false;
+      recent.push(item);
+      if (recent.length > DEVICE_EMIT_RECENT_MAX) recent.shift();
+      if (d.onEmit) { try { d.onEmit(item); } catch (_) {} }
+      diag('emit:keep', item.text, 'emit');
+    }
+    function dropNow(item, why) {
+      if (!item || item.dropped) return;
+      item.dropped = true;
+      if (item.pending) unpend(item);
+      if (d.onDrop) { try { d.onDrop(item, why || ''); } catch (_) {} }
+      diag('emit:drop', item.text, why || '');
+    }
+    function resolvePair(a, b) {
+      const decA = deviceEmitDecide(a, [b], d);
+      if (!decA.emit) { dropNow(a, decA.why); if (!b.emitted && !b.dropped && !b.pending) emitNow(b); else if (b.pending) { unpend(b); emitNow(b); } return; }
+      const decB = deviceEmitDecide(b, [a], d);
+      if (!decB.emit) { dropNow(b, decB.why); if (!a.emitted && !a.dropped) { if (a.pending) unpend(a); emitNow(a); } return; }
+      // 双方都自认可 emit（平分边缘）：留分高者
+      const sa = xtalkScore(a), sb = xtalkScore(b);
+      const winner = sa >= sb ? a : b;
+      const loser = winner === a ? b : a;
+      dropNow(loser, 'stretch');
+      if (winner.pending) unpend(winner);
+      if (!winner.emitted) emitNow(winner);
+    }
+    function consider(f) {
+      for (let n = 0; n < 4 && f && !f.dropped && !f.emitted; n++) {
+        const list = peersOf(f);
+        if (!list.length) break;
+        let best = list[0];
+        for (const o of list) if (xtalkScore(o) > xtalkScore(best)) best = o;
+        resolvePair(f, best);
+      }
+      return !!(f && (f.emitted || f.dropped));
+    }
+    return {
+      offer(raw) {
+        const src = raw || {};
+        const f = {
+          locale: src.locale, text: String(src.text || '').trim(),
+          t0: src.t0, t1: src.t1, conf: src.conf,
+          force: !!src.force,
+          pending: false, emitted: false, dropped: false, timer: 0,
+        };
+        if (src.range_quality != null) f.range_quality = src.range_quality;
+        if (src.range_unavailable) f.range_unavailable = true;
+        if (src.dictation) f.dictation = true;
+        const hard = deviceEmitHardReject(f, d);
+        if (hard) { dropNow(f, hard); return; }
+        // 无可靠区间：只能做硬闸（已过），直接 emit（Dictation 残差）
+        if (!(Number.isFinite(Number(f.t0)) && Number.isFinite(Number(f.t1)) && Number(f.t0) < Number(f.t1))) {
+          emitNow(f);
+          return;
+        }
+        if (consider(f)) return;
+        // 可懂高置信：立即 emit（进 recent），让后到的同段弱对手被丢掉，且不拖过 PTT 归属窗。
+        // 短词 / 低置信 / 乱码形状：hold，等同伴（S3 Well,/maybe. 完全依赖入窗）。
+        function shouldHold(item) {
+          if (crosstalkShape(item.text)) return true;
+          if (typeof item.conf === 'number' && item.conf >= 0 && item.conf < 0.7) return true;
+          const ws = xtalkWords(item.text);
+          if (ws.length > 0 && ws.length <= 2 && !xtalkHasCjk(item.text)) return true;
+          return false;
+        }
+        if (f.force || !shouldHold(f)) { emitNow(f); return; }
+        f.pending = true;
+        pending.push(f);
+        diag('emit:hold', f.text, crosstalkShape(f.text) ? 'shape' : 'wait');
+        f.timer = setT(() => {
+          f.timer = 0;
+          if (!f.pending || f.dropped || f.emitted) return;
+          if (consider(f)) return;
+          unpend(f);
+          emitNow(f);
+        }, holdMs);
+      },
+      flush() {
+        const items = pending.slice();
+        for (const it of items) {
+          if (!it.pending || it.dropped || it.emitted) continue;
+          if (consider(it)) continue;
+          unpend(it);
+          emitNow(it);
+        }
+      },
+      cancel() {
+        for (const it of pending.splice(0)) {
+          if (it.timer) clearT(it.timer);
+          it.pending = false;
+        }
+      },
+      pendingCount() { return pending.length; },
+    };
+  }
+
   // 半句层的归属、跨语言定稿仲裁、置信度三档分（pickPartial / makeFinalArbiter / arbScore）
   // **2026-10-07 全部退场** —— 判「这段音频是哪门语言」改由端上 LID 模型给（§9.6.1.3），
   // 见下面的 lidBase / sideMatchesLid 与 src/app/listen-model.js 的两处闸。留下的是**同一路之内**
@@ -945,35 +1396,79 @@ var ListenCore = (() => {
     const flushMs = o.flushMs || STREAM_FLUSH_MS;
     const maxAgeMs = o.maxAgeMs || STREAM_MAX_MS;
     const setT = o.setTimeout || setTimeout, clearT = o.clearTimeout || clearTimeout;
-    const streams = {};   // locale → { buf, timer, hard }
+    const streams = {};   // locale → { buf, pieces, timer, hard }
     const join = joinFrag;
     // 只有标点/空白的「句子」（识别器把上一句的句号单独吐出来时常见）不算句子 —— 真机上会成一行「.」
     const HAS_WORD = /[\p{L}\p{N}]/u;
+    // 旧路 TERM 不含 SEG_ABBR。缩写白名单只在模型路兜底 hardCutSentences。
+    // Mr. / p.m. 在这里仍切开。这是现网旧路行为，本拍不改。
+    function pieceSpans(pieces) {
+      const spans = [];
+      let buf = '';
+      for (const p of pieces || []) {
+        const text = String(p.text || '');
+        const next = join(buf, text);
+        spans.push({ piece: p, start: next.length - text.length, end: next.length });
+        buf = next;
+      }
+      return { spans, buf };
+    }
+    function asrForSpan(pieces, from, to) {
+      if (!(to > from)) return asrUnavailable();
+      const hit = [];
+      for (const s of pieceSpans(pieces).spans) {
+        if (s.end <= from || s.start >= to) continue;
+        // 切口落在一片内部：这一句没有可回溯的子区间，不编造。
+        if (s.start < from || s.end > to) return asrUnavailable();
+        hit.push(s.piece);
+      }
+      return hit.length ? asrRangeUnion(hit) : asrUnavailable();
+    }
+    function resyncPieces(st) {
+      if (pieceSpans(st.pieces).buf === st.buf) return;
+      st.pieces = st.buf ? [Object.assign({ text: st.buf }, asrUnavailable())] : [];
+    }
+    function dropPrefix(st, cutAt) {
+      const keep = [];
+      for (const s of pieceSpans(st.pieces).spans) {
+        if (s.end <= cutAt) continue;
+        if (s.start < cutAt) keep.push(Object.assign({ text: st.buf.slice(cutAt, s.end) }, asrUnavailable()));
+        else keep.push(s.piece);
+      }
+      st.pieces = keep;
+      st.buf = st.buf.slice(cutAt).replace(/^\s+/, '');
+      resyncPieces(st);
+    }
     function emitDone(locale, st) {
-      let buf = st.buf;
+      const buf = st.buf;
       const TERM = /[。！？!?]["'”’)\]]?|\.(?=\s|$)/g;
       let last = 0, m;
       while ((m = TERM.exec(buf))) {
         const end = m.index + m[0].length;
         const sent = buf.slice(last, end).trim();
-        if (sent && HAS_WORD.test(sent)) onSentence(locale, sent);
+        if (sent && HAS_WORD.test(sent)) onSentence(locale, sent, { asr: asrForSpan(st.pieces, last, end) });
         last = end;
       }
-      st.buf = buf.slice(last).replace(/^\s+/, '');
+      if (last > 0) dropPrefix(st, last);
     }
     function flush(locale) {
       const st = streams[locale]; if (!st) return;
       if (st.timer) { clearT(st.timer); st.timer = 0; }
       if (st.hard) { clearT(st.hard); st.hard = 0; }
       emitDone(locale, st);
-      const rest = st.buf.trim(); st.buf = '';
-      if (rest && HAS_WORD.test(rest)) onSentence(locale, rest);
+      const rest = st.buf.trim();
+      const asr = asrRangeUnion(st.pieces);
+      st.buf = ''; st.pieces = [];
+      if (rest && HAS_WORD.test(rest)) onSentence(locale, rest, { asr });
     }
     return {
-      add(locale, text) {
+      add(locale, text, opts) {
         const t = String(text || '').trim(); if (!t) return;
-        const st = streams[locale] || (streams[locale] = { buf: '', timer: 0, hard: 0 });
+        const st = streams[locale] || (streams[locale] = { buf: '', pieces: [], timer: 0, hard: 0 });
+        if (!st.pieces) st.pieces = [];
         st.buf = join(st.buf, t);
+        st.pieces.push(Object.assign({ text: t }, asrRangeUnion([asrOptsFromFinal(opts || {})])));
+        resyncPieces(st);
         emitDone(locale, st);
         if (st.timer) { clearT(st.timer); st.timer = 0; }
         if (!st.buf) { if (st.hard) { clearT(st.hard); st.hard = 0; } return; }
@@ -1144,6 +1639,51 @@ var ListenCore = (() => {
     return { admit: true, markUsed: adm.markUsed, force: !!adm.markUsed, reason: '', xfer: false, fallback: adm.fallback || '', note: adm.note || null };
   }
 
+  // BEL-337 账本残留：对话 / PTT 上，已进桥但因 lidPair() 暂时为空或停在上一门被 attrib
+  // 拒绝的 raw final，不得永久丢弃。本纯函数只回答 hold / admit / drop；真正的短窗与
+  // feedRecognized 在 listen-model。字幕默认不启（mode=subtitle ⇒ drop）。
+  // 不恢复已撤的旧定稿扣住队列 / 旧 1.5s 整句扣住语义。
+  const ATTRIB_CATCHUP_MS = 1200;
+  function attribCatchupDecide(o) {
+    const p = o || {};
+    if (p.mode === 'subtitle') return { action: 'drop', why: 'subtitle' };
+    const base = baseCode(p.base);
+    const text = String(p.text || '').replace(/\s+/g, ' ').trim();
+    if (!base || !text) return { action: 'drop', why: 'empty' };
+    if (p.shapeGarbage) return { action: 'drop', why: 'shape' };
+    const want = p.wantScript || scriptOfLocale(p.locale || toLocale(base));
+    const got = p.script || null;
+    if (want && got && got !== want) {
+      if (!(want === 'Han' && got === 'Kana')) return { action: 'drop', why: 'script' };
+    }
+    if (!got) return { action: 'drop', why: 'script' };
+    const lid = baseCode(p.lid);
+    const phase = p.phase || 'offer';
+    if (phase === 'offer') {
+      // 仅因归属瞬时错位才进入补收；调用方应已确认 intakeDecide reason=attrib。
+      return { action: 'hold', why: 'attrib-lag' };
+    }
+    // flush：LID 已对齐，或文字系在两门候选里唯一匹配本路（窄兜底）。
+    if (lid && lid === base) return { action: 'admit', why: 'lid-caught' };
+    const cands = [];
+    for (const x of (p.candidates || [])) {
+      const c = baseCode(x);
+      if (c && cands.indexOf(c) < 0) cands.push(c);
+    }
+    if (cands.length >= 1 && got) {
+      const hit = cands.filter((c) => {
+        if (p.registry) {
+          const set = scriptsOf(c, p.registry);
+          if (set.size) return set.has(got);
+        }
+        const w = scriptOfLocale(toLocale(c));
+        return !!(w && w === got);
+      });
+      if (hit.length === 1 && hit[0] === base) return { action: 'admit', why: 'script-unique' };
+    }
+    return { action: 'drop', why: 'timeout' };
+  }
+
   // 断句+翻译 prompt（规则五条 2026-10-10 用户批准，措辞可微调、规则不改）。
   // 模板由调用方注入：生产里 listen-model 用 t('listen_seg_system', '<中文模板>') 传进来
   // （出货代码的中文只许出现在 t() 的 fallback 位，而 listen-core 没有 t）；这里的
@@ -1279,8 +1819,8 @@ var ListenCore = (() => {
   // 去重本身按文字（R14），这个窗口只界定「同一段话」的范围。
   // R15：界定「同一段话」改用**音频区间**（trimAgainstRescueOut）——正式 final 与临时稿真交叠、
   // 或 final.t0 - 临时稿.t1 ≤ GAP，才允许按文字裁剪；否则清掉临时稿、两条都留。真机 g3 的句距
-  // 音频 3.6–5.1s 由此与「同句续接片（0–1.0s）」分开。SEG_RESCUE_KEEP_MS 只在正式 final 或
-  // 临时稿缺 t0/t1 时兜底（到达间隔 ≤ 本值）。
+  // 音频 3.6–5.1s 由此与「同句续接片（0–1.0s）」分开。零长点（t1<=t0）不算音频区间。
+  // SEG_RESCUE_KEEP_MS 只在任一侧没有正长度区间时兜底（到达间隔 ≤ 本值）。
   const SEG_RESCUE_KEEP_MS = 1500;
   const SEG_RESCUE_GAP_MS = 1500;   // 音频区间版「同一句」的相邻容差（final.t0 − ro.t1）
   // 「≤2 词的片」：空格分词 ≤2；无空格文字（中日韩泰）按字数 ≤4（否则整句无空格会恒算 1 词）。
@@ -1307,6 +1847,83 @@ var ListenCore = (() => {
     for (let k = max; k >= SEG_DUP_MIN; k--) if (lastNorm.slice(-k) === newNorm.slice(0, k)) return k;
     return 0;
   }
+  // 归一化串里第 normPos 个字母/数字（0 起）在原文中的下标。
+  function normCharIndex(raw, normPos) {
+    const str = String(raw == null ? '' : raw);
+    let cnt = 0;
+    for (let i = 0; i < str.length; i++) {
+      if (!/[\p{L}\p{N}]/u.test(str.charAt(i))) continue;
+      if (cnt === normPos) return i;
+      cnt++;
+    }
+    return -1;
+  }
+  // 已上屏（或同一批里已经进账、即将上屏）文本的**真后缀**再次出现在下一句句首时的长度。
+  // 去标点空白、折大小写。必须同时满足：
+  //   · ≥SEG_DUP_MIN，且是上一句的真后缀（上一句在这段重叠之前还有字）——整句再说一遍不在这里切；
+  //   · 重叠在两头都落在词界上，不从词中间切开（yesterday / daylight 不切）；
+  //   · 重叠至少两个词。单个词（Yes, please. 后面又来的 please）不切，否则会把后句的词削掉。
+  // 返回 0 表示不切。整句复述留给「真说了两遍都留」。
+  function committedPrefixNormLen(lastRaw, newRaw) {
+    const lastN = normDupText(lastRaw), newN = normDupText(newRaw);
+    if (!lastN || !newN) return 0;
+    const max = Math.min(lastN.length - 1, newN.length);
+    const neu = String(newRaw == null ? '' : newRaw);
+    for (let k = max; k >= SEG_DUP_MIN; k--) {
+      if (lastN.slice(-k) !== newN.slice(0, k)) continue;
+      const lastStart = normCharIndex(lastRaw, lastN.length - k);
+      if (lastStart < 0) continue;
+      if (lastStart > 0 && /[\p{L}\p{N}]/u.test(String(lastRaw).charAt(lastStart - 1))) continue;
+      const newStart = normCharIndex(neu, 0);
+      const newEnd = normCharIndex(neu, k - 1);
+      if (newStart < 0 || newEnd < 0) continue;
+      const after = newEnd + 1;
+      if (after < neu.length && /[\p{L}\p{N}]/u.test(neu.charAt(after))) continue;
+      if (alignTokens(neu.slice(newStart, newEnd + 1)).length < 2) continue;
+      return k;
+    }
+    return 0;
+  }
+  // 去掉新句句首那段已提交后缀。切完没有新词则返回 ''（不再另出一行）。
+  // 识别器会把缩写尾巴再说一遍：已上屏 `…at 5 p.m.` 之后又来 `arrived at 5 p.m. 5 p.m.`
+  // 或 `Mr. Smith arrived at 5 p.m. 5 p.m.`。第一刀只剥掉句首那一段真后缀，剩下的
+  // `5 p.m.` 被当成新词单独成行（ampm-split，也是一条无意义重复定稿）。这里继续剥，
+  // 直到剩下的不再是已提交尾巴；整句再说一遍（新文本就是上一句，没有多出来的尾巴）仍保留。
+  // 不改 SEG_DUP_MIN / 两词下限 / 600ms 静音门槛。
+  function onlyRepeatedCommittedTail(prevNorm, nextNorm) {
+    if (!prevNorm || !nextNorm.startsWith(prevNorm) || nextNorm.length <= prevNorm.length) return false;
+    let extra = nextNorm.slice(prevNorm.length);
+    while (extra) {
+      let cut = 0;
+      const max = Math.min(prevNorm.length - 1, extra.length);
+      for (let k = max; k >= SEG_DUP_MIN; k--) {
+        if (prevNorm.slice(-k) === extra.slice(0, k)) { cut = k; break; }
+      }
+      if (!cut) return false;
+      extra = extra.slice(cut);
+    }
+    return true;
+  }
+  function peelCommittedPrefix(prevText, text) {
+    let s = String(text || '').trim();
+    const orig = s;
+    const prevNorm = normDupText(prevText);
+    for (let guard = 0; s && guard < 8; guard++) {
+      const k = committedPrefixNormLen(prevText, s);
+      if (!k) break;
+      const rest = s.slice(rawIndexAfterNorm(s, k)).replace(LEAD_PUNCT, '').trim();
+      if (rest === s) break;
+      s = rest;
+    }
+    if (s === orig) {
+      if (onlyRepeatedCommittedTail(prevNorm, normDupText(s))) return '';
+      return s;
+    }
+    if (!s) return '';
+    const left = normDupText(s);
+    if (left && left.length < prevNorm.length && prevNorm.endsWith(left)) return '';
+    return s;
+  }
   // 新文本的归一化**前缀**出现在 hay 归一化文本里的最长长度（用于「补救文字已出行 ⇒ 只追加不
   // 重叠部分」：' Please make' / ' 3' 都已被已出行的补救文字覆盖 ⇒ 整条不追加）。
   function normSubstrPrefixLen(hay, neu) {
@@ -1322,7 +1939,7 @@ var ListenCore = (() => {
   //   · 临时稿 = 从 partial 救回的文字（rescued），不再信它的 t0/t1，只记到达时刻；
   //   · 后来的正式 final 在临时稿里对齐 ⇒ 临时稿让位（只留对齐点之前的部分，空则删）；
   //   · 对不上 ⇒ 两条都留（宁可偶尔重复，也不丢字），记 rescue:nomatch；
-  //   · 两条**正式 final** 之间永不去重（真说了两遍就都留）。
+  //   · 整句再说一遍的两条正式 final 都留。已上屏句的真后缀再当下一句句首时，送模型前剥掉。
   const ALIGN_MIN_RUN = 2;    // 至少连续对齐这么多词才算「对上了」（单词噪音不算）
   const ALIGN_FUZZ_MIN = 4;   // 允许 1 处字母差异的词的长度下限（短词只许完全相等，避免 of/to 这类误配）
   const ALIGN_NUM_WORDS = {
@@ -1409,9 +2026,15 @@ var ListenCore = (() => {
   }
   // R14 ⑤：以标点开头的正式 final（识别器把句首吞了）—— 把 final 文字在 partial 里对齐，取
   // 对齐位置**之前**的部分作为句首临时稿补回（对不上 / 不以标点开头 ⇒ 返回 ''）。
+  // R14 ⑤：以**真正句首标点**开头的正式 final（识别器把句首吞了）—— 把 final 文字在 partial
+  // 里对齐，取对齐位置之前的部分作为句首临时稿补回。仅前导空白不算触发（BEL-337 r9：空格开头
+  // 的中段 final 误补 lead 会抹掉多词临时稿）。不以标点开头 / 对不上 ⇒ 返回 ''。
   function rescueLead(finalText, partialText) {
     const ft = String(finalText == null ? '' : finalText);
     if (!LEAD_PUNCT.test(ft)) return '';
+    // 剥掉前导空白后仍须以真正句首标点开头（, . … ; : ! ? 等）；空白 alone 不触发。
+    const afterWs = ft.replace(/^\s+/u, '');
+    if (!/^[,.\u2026;:!?、。，…]/u.test(afterWs)) return '';
     const al = alignFinalInTemp(partialText, ft);
     return (al && al.before) ? al.before : '';
   }
@@ -1603,7 +2226,20 @@ var ListenCore = (() => {
     function byId(id) { for (const r of ledger) if (r.id === id) return r; return null; }
     function locales() { const s = new Set(Object.keys(meta)); for (const r of ledger) s.add(r.locale); return [...s]; }
     function pendRecs(lc) { return L(lc); }   // 账本里所有记录（含已挂提交、等按序 flush 的）都是「未上屏」文字
-    function joinAll(recs) { return recs.map((r) => r.text).reduce((a, b) => joinFrag(a, b), ''); }
+    // BEL-337 r9：组 batch / doSend 前对含正长度 t0/t1 的记录按 t0（再 t1）排序再拼接，
+    // 使缓冲词序跟音频/进桥序一致。不改 ledger 本身 / runsOf 跨语言到达序与 flush 契约。
+    function sortRecsByAudio(recs) {
+      return (recs || []).map((r, i) => ({ r, i })).sort((A, B) => {
+        const aOk = Number.isFinite(A.r.t0) && Number.isFinite(A.r.t1) && A.r.t1 > A.r.t0;
+        const bOk = Number.isFinite(B.r.t0) && Number.isFinite(B.r.t1) && B.r.t1 > B.r.t0;
+        if (aOk && bOk) {
+          if (A.r.t0 !== B.r.t0) return A.r.t0 - B.r.t0;
+          if (A.r.t1 !== B.r.t1) return A.r.t1 - B.r.t1;
+        }
+        return A.i - B.i;
+      }).map((x) => x.r);
+    }
+    function joinAll(recs) { return sortRecsByAudio(recs).map((r) => r.text).reduce((a, b) => joinFrag(a, b), ''); }
     function pendingText(lc) { return joinAll(pendRecs(lc)); }
     function pendingAll() { return locales().map((lc) => ({ locale: lc, text: pendingText(lc) })).filter((x) => x.text); }
     // 该语言账本里**连续**的待处理段（批/旧路提交都不跨别的语言的记录 —— 上屏顺序才严格）
@@ -1618,6 +2254,20 @@ var ListenCore = (() => {
     }
     function headRun(lc) { const rs = runsOf(lc); return rs.length ? rs[0] : []; }
     function legacyPayload(text) { return { kind: 'legacy', texts: hardCutSentences(text) }; }
+    function pieceView(r) {
+      if (!r || r.dictation || r.range_unavailable || r.range_quality === 'unavailable') return asrUnavailable();
+      return { t0: r.t0, t1: r.t1, range_quality: r.range_quality };
+    }
+    // 多句共用一个并集时标明 covers:'batch'：这是整批的音频，不是逐句量出来的子区间。
+    function withAsr(payload, pieces) {
+      let asr = asrRangeUnion(pieces);
+      const n = (payload && payload.texts && payload.texts.length) || (payload && payload.rows && payload.rows.length) || 0;
+      if (n > 1 && (asr.range_quality === 'exact' || asr.range_quality === 'approx')) asr = Object.assign({ covers: 'batch' }, asr);
+      payload.asr = asr;
+      return payload;
+    }
+    function legacyFrom(recs) { return withAsr(legacyPayload(joinAll(recs)), (recs || []).map(pieceView)); }
+    function legacyFromIds(ids, text) { return withAsr(legacyPayload(text), ids.map(byId).filter(Boolean).map(pieceView)); }
     function attach(ids, payload) {
       const recs = ids.map(byId).filter(Boolean);
       if (!recs.length) return;
@@ -1639,10 +2289,10 @@ var ListenCore = (() => {
           if (rows.length) {
             lastEmit[rec.locale] = String(rows[rows.length - 1].source || '');
             emits += rows.length;
-            queue.push({ type: 'rows', rows, meta: { locale: rec.locale, ms: c.ms, force: c.force, orig: c.orig, pos: rec.pos, feedAt: c.feedAt, sentAt: c.sentAt } });
+            queue.push({ type: 'rows', rows, meta: { locale: rec.locale, ms: c.ms, force: c.force, orig: c.orig, pos: rec.pos, feedAt: c.feedAt, sentAt: c.sentAt, asr: c.asr || asrUnavailable() } });
           }
         } else if (c.kind === 'legacy') {
-          for (const t of c.texts) { fallbacks++; lastEmit[rec.locale] = t; queue.push({ type: 'legacy', text: t, locale: rec.locale }); }
+          for (const t of c.texts) { fallbacks++; lastEmit[rec.locale] = t; queue.push({ type: 'legacy', text: t, locale: rec.locale, asr: c.asr || asrUnavailable() }); }
           // 补救片可能只是这一批里的一条（legacy 载荷挂在**批首**记录上）——载荷里带着「这批含补救片」
           // 的标记，按整批上屏的文字做 rescueOut（R14：已出行 ⇒ 后续正式 final 只追加不重叠部分）。
           if (c.rescue || rec.rescued) {
@@ -1665,12 +2315,18 @@ var ListenCore = (() => {
     function trimDupRows(lc, rows, orig) {
       const list = rows || [];
       let last = lastEmit[lc] || '';
-      if (!last) return list;
+      if (!last && list.length < 2) return list;
       const out = [];
       for (let row of list) {
         let src = String((row && row.source) || '');
         const rest = trimDupSource(last, src, orig);
-        if (rest && rest !== src) {
+        if (rest !== src) {
+          if (!normDupText(rest)) {
+            // 整段都是上一句已经包含的尾巴（第二遍 5 p.m. / a.m. / Mr.）。空串是假值，
+            // 旧条件 `if (rest && …)` 会把这行原样留下，整句之后又吐出一条 `5 p.m.`。
+            if (d.onDiag) { try { d.onDiag('emit:trim-dup', { text: src, why: 'tail-only' }); } catch (_) {} }
+            continue;
+          }
           const L = normDupText(src).length - normDupText(rest).length;
           if (d.onDiag) { try { d.onDiag('emit:trim-dup', { text: src, why: 'n=' + L }); } catch (_) {} }
           src = rest;
@@ -1689,7 +2345,7 @@ var ListenCore = (() => {
     //     对不上 ⇒ 两条都留（宁可重复不丢字），记 rescue:nomatch；
     //   · 已出行的临时稿：正式 final 去掉已出行的重叠前缀，只追加剩余（trimAgainstRescueOut）；
     //   · 临时稿整段是紧挨着的上一条正式 final 的结尾 ⇒ 丢掉临时稿（rescue:dup-prev）；
-    //   · 两条**正式 final** 之间永不去重。
+    //   · 整句再说一遍的两条正式 final 都留。已上屏真后缀再当下一句句首时，feed 里先剥掉。
     const RESCUE_DUP_GAP_MS = 300;   // 「紧挨着」的音频邻接容差（与句头闸 HOLD_DUP_GAP_MS 同值）
     function findRescueWait(lc) {
       for (let i = ledger.length - 1; i >= 0; i--) {
@@ -1740,20 +2396,25 @@ var ListenCore = (() => {
         if (d.onDiag) { try { d.onDiag('rescue:nomatch', { text: t, rem: String(temp.text).slice(0, 200) }); } catch (_) {} }
         return 'nomatch';
       }
-      if (d.onDiag) { try { d.onDiag('rescue:trim', { text: t, rem: al.before || '' }); } catch (_) {} }
-      if (!al.before) { const i = ledger.indexOf(temp); if (i >= 0) ledger.splice(i, 1); }
-      else { temp.text = al.before; temp.at = now(); }
+      // before==='' 时若匹配段之后还有词，留下后缀（「The old」+「The」⇒ 留「old」），
+      // 不得整段 splice（BEL-337 r9 S2/S4）。非空 before 分支仍只留 before（R14：后续 formal 续接）。
+      const after = alignAfterTokens(temp.text, al.hi + al.len);
+      const rem = al.before ? al.before : (after || '');
+      if (d.onDiag) { try { d.onDiag('rescue:trim', { text: t, rem: rem || '' }); } catch (_) {} }
+      if (!rem) { const i = ledger.indexOf(temp); if (i >= 0) ledger.splice(i, 1); }
+      else { temp.text = rem; temp.at = now(); }
       return 'trim';
     }
     // 已出行的补救文字：返回「可追加的剩余部分」（'' = 整条重复、不追加；原样 = 无可去重）。
     // **按文字**去重（R14）；时间只用来界定「是不是同一句」（R15）：
-    //   · 正式 final 与临时稿都有 t0/t1 ⇒ 只有音频区间真交叠（overlapTs）或 final.t0 − ro.t1 ≤
-    //     SEG_RESCUE_GAP_MS 才允许按文字裁剪；
-    //   · 有一边缺 t0/t1 ⇒ 退回「到达间隔 ≤ SEG_RESCUE_KEEP_MS」的窗口；
+    //   · 正式 final 与临时稿都有正长度区间（t1>t0）⇒ 只有音频区间真交叠（overlapTs）或
+    //     final.t0 − ro.t1 ≤ SEG_RESCUE_GAP_MS 才允许按文字裁剪；
+    //   · 有一边缺区间，或是零长点 ⇒ 退回「到达间隔 ≤ SEG_RESCUE_KEEP_MS」的窗口；
     //   · 不同句 ⇒ 清掉这条临时稿、两条都留（宁可重复不丢字）。
+    function positiveAudio(t0, t1) { return Number.isFinite(t0) && Number.isFinite(t1) && t1 > t0; }
     function sameRescueSentence(ro, t0, t1) {
-      const fOk = Number.isFinite(t0) && Number.isFinite(t1);
-      const rOk = Number.isFinite(ro && ro.t0) && Number.isFinite(ro && ro.t1);
+      const fOk = positiveAudio(t0, t1);
+      const rOk = positiveAudio(ro && ro.t0, ro && ro.t1);
       if (fOk && rOk) return overlapTs(t0, t1, ro.t0, ro.t1) || (t0 - ro.t1) <= SEG_RESCUE_GAP_MS;
       return (now() - (ro.at || 0)) <= SEG_RESCUE_KEEP_MS;
     }
@@ -1777,7 +2438,7 @@ var ListenCore = (() => {
       for (const n of queue) {
         try {
           if (n.type === 'rows') d.emit(n.rows, n.meta);
-          else d.fallback(n.text, { locale: n.locale });
+          else d.fallback(n.text, { locale: n.locale, asr: n.asr || asrUnavailable() });
         } catch (e) {
           // 界面层出行报错：只记一条诊断，路由器状态已经落定，后面的话照常出行。
           noteFail('notify');
@@ -1789,7 +2450,7 @@ var ListenCore = (() => {
       if (!recs.length) return;
       // 这一批里若有 partial 补救片，把「这批含临时稿」带进 legacy 载荷（R14：已出行后按文字去重）。
       const resc = recs.filter((r) => r.rescued).pop();
-      const p = legacyPayload(joinAll(recs));
+      const p = legacyFrom(recs);
       if (resc) { p.rescue = true; p.rescueT0 = resc.t0; p.rescueT1 = resc.t1; }
       commit(recs.map((r) => r.id), p);
     }
@@ -2051,18 +2712,54 @@ var ListenCore = (() => {
       applyResult(b, segs0, rem0, now() - t0, !!b.force);
       finishBatch(b);
     }
+    // 模型把已经写进段里的缩写尾巴又放进 remainder（段是整句 `…5 p.m.`，remainder 又是 `5 p.m.`）。
+    // 这段尾巴稍后会单独再送一次，成为整句之后的第二条定稿。段里已经有它就不再入账。
+    function remainderCoveredBySegments(segs, rem) {
+      const r = normDupText(rem);
+      if (!r) return false;
+      const joined = normDupText((segs || []).map((x) => (x && x.source) || '').join(''));
+      if (!joined || r.length > joined.length) return false;
+      return joined.endsWith(r);
+    }
     function applyResult(b, segs, rem, ms, force) {
       const lc = b.locale;
       const bt = String(b.text || '').trim();
       const carried = Math.max(0, ...L(lc).filter((r) => b.ids.indexOf(r.id) >= 0).map((r) => r.calls));
+      if (rem && remainderCoveredBySegments(segs, rem)) {
+        if (d.onDiag) { try { d.onDiag('emit:drop-abbr-tail', { text: rem }); } catch (_) {} }
+        rem = '';
+      }
       const consumed = rem ? bt.slice(0, bt.length - rem.length) : bt;
       const closingEnd = phase === 'closing' && (closeReason === 'end' || closeReason === 'degrade');
-      attach(b.ids, { kind: 'rows', rows: segs, ms, force, orig: consumed, feedAt: batchFeedAt(b), sentAt: b.sentAt });
+      // 先记下每片的原文和区间，再裁 remainder。整片被裁空 → 区间跟 remainder 走；
+      // 一片被裁短（切口在片内）→ 消费段和 remainder 都不可用，不拆一个区间。
+      const snap = b.ids.map((id) => {
+        const r = byId(id);
+        return r ? { id: id, text: r.text, view: pieceView(r) } : null;
+      }).filter(Boolean);
+      if (rem) trimBatchTail(b, rem);
+      const consumedViews = [], remViews = [];
+      let straddled = false;
+      for (const s of snap) {
+        const r = byId(s.id);
+        if (!r) { straddled = true; continue; }
+        if (!String(r.text || '')) remViews.push(s.view);
+        else if (r.text !== s.text) straddled = true;
+        else consumedViews.push(s.view);
+      }
+      if (rem && !straddled && !remViews.length) straddled = true;
+      const rowsPayload = { kind: 'rows', rows: segs, ms, force, orig: consumed, feedAt: batchFeedAt(b), sentAt: b.sentAt };
+      attach(b.ids, straddled ? Object.assign(rowsPayload, { asr: asrUnavailable() }) : withAsr(rowsPayload, consumedViews));
       if (rem) {
-        trimBatchTail(b, rem);   // 先把 remainder 这段从批记录尾部去掉（否则账本里同一段文字出现两次）
-        insertAfter(b.ids[b.ids.length - 1], closingEnd
-          ? { id: ++seq, pos: remPos(b), locale: lc, text: rem, at: now(), state: 'wait', calls: carried, commit: legacyPayload(rem) }
-          : { id: ++seq, pos: remPos(b), locale: lc, text: rem, at: now(), state: 'wait', calls: carried });
+        const asrRem = straddled ? asrUnavailable() : asrRangeUnion(remViews);
+        const usable = asrRem.range_quality === 'exact' || asrRem.range_quality === 'approx';
+        const rec = {
+          id: ++seq, pos: remPos(b), locale: lc, text: rem, at: now(), state: 'wait', calls: carried,
+          t0: usable ? asrRem.t0 : NaN, t1: usable ? asrRem.t1 : NaN,
+          range_quality: usable ? asrRem.range_quality : 'unavailable', range_unavailable: !usable,
+        };
+        if (closingEnd) rec.commit = withAsr(legacyPayload(rem), [pieceView(rec)]);
+        insertAfter(b.ids[b.ids.length - 1], rec);
         M(lc).lastFeedAt = now();   // remainder 是新到的待处理文字：空闲计时从它重新起算
       }
       M(lc).extraWaited = false;
@@ -2113,7 +2810,7 @@ var ListenCore = (() => {
       finishBatch(b);
     }
     function settleBatchToLegacy(b) {
-      commit(b.ids, legacyPayload(b.text));
+      commit(b.ids, legacyFromIds(b.ids, b.text));
       flush();
       if (phase === 'closing' && !ledger.length && !inFlight && (closeReason === 'end' || closeReason === 'degrade')) finishClosing();
     }
@@ -2138,7 +2835,7 @@ var ListenCore = (() => {
       const b = inFlight; if (!b) return;
       b.voided = true; inFlight = null;
       if (endTimer) { clearT(endTimer); endTimer = 0; }
-      commit(b.ids, legacyPayload(b.text));
+      commit(b.ids, legacyFromIds(b.ids, b.text));
       flush();
       if (b.settled) { const f = b.settled; b.settled = null; try { f(); } catch (_) {} }
       if (phase === 'closing' && !ledger.length && (closeReason === 'end' || closeReason === 'degrade')) finishClosing();
@@ -2146,7 +2843,7 @@ var ListenCore = (() => {
     function degradeAll(reason) {
       phase = 'closing'; closeReason = 'degrade';
       if (inFlight) voidInflightToLegacy();
-      for (const lc of Object.keys(heldBatch)) { commit(heldBatch[lc].ids, legacyPayload(heldBatch[lc].text)); delete heldBatch[lc]; }
+      for (const lc of Object.keys(heldBatch)) { const hb = heldBatch[lc]; commit(hb.ids, legacyFromIds(hb.ids, hb.text)); delete heldBatch[lc]; }
       for (const run of allRuns()) legacyRecs(run);
       flush();
       if (d.onDegrade) d.onDegrade(reason);
@@ -2163,7 +2860,7 @@ var ListenCore = (() => {
       const jobs = [];
       if (closeReason === 'end') {
         // 等待中的：立即交旧路。扣住的结果（还没出行）：也交旧路（会话要关了）
-        for (const lc of Object.keys(heldBatch)) { const b = heldBatch[lc]; delete heldBatch[lc]; commit(b.ids, legacyPayload(b.text)); }
+        for (const lc of Object.keys(heldBatch)) { const b = heldBatch[lc]; delete heldBatch[lc]; commit(b.ids, legacyFromIds(b.ids, b.text)); }
         for (const lc of locales()) for (const run of runsOf(lc)) legacyRecs(run);
         flush();
         if (inFlight) {
@@ -2185,6 +2882,21 @@ var ListenCore = (() => {
     }
 
     return {
+      // 同一段音频上输给另一路的 final：还在 wait、没送模型的那条从缓冲抽掉。
+      // 已经在飞 / 已出行的抽不回来（调用方记 xtalk:late）。
+      dropWaitText(lc, text) {
+        const want = normDupText(text);
+        if (!want) return false;
+        for (let i = ledger.length - 1; i >= 0; i--) {
+          const r = ledger[i];
+          if (r.locale !== lc || r.state !== 'wait' || r.commit) continue;
+          if (normDupText(r.text) !== want) continue;
+          ledger.splice(i, 1);
+          schedule();
+          return true;
+        }
+        return false;
+      },
       feed(lc, text, opts) {
         let t = String(text || '').trim();
         if (!t || disposed) return;
@@ -2193,6 +2905,10 @@ var ListenCore = (() => {
         const rescued = !!o.rescued;
         const t0 = Number(o.t0), t1 = Number(o.t1);
         const tsOk = Number.isFinite(t0) && Number.isFinite(t1);
+        const asrIn = asrOptsFromFinal(o);
+        // 零长点、Dictation、显式不可用不记成区间。去重的音频窗只用正长度；点退回到达时间窗。
+        const positive = tsOk && t1 > t0 && !asrIn.range_unavailable && !asrIn.dictation;
+        const audioT0 = positive ? t0 : NaN, audioT1 = positive ? t1 : NaN;
         // R14：临时稿（partial 补救文字）不再按音频区间去重，改成按**文字**——
         //   ① 临时稿整段等于紧挨着的上一条正式 final 的结尾 ⇒ 丢掉临时稿（rescue:dup-prev）；
         //   ② 正式 final 来：先按已出行的临时稿文字去掉重叠前缀，再在未出行的临时稿里对齐让位。
@@ -2210,15 +2926,38 @@ var ListenCore = (() => {
           // 两种状态互斥：有**未出行**的临时稿 ⇒ 文字对齐让它让位；临时稿都已出行 ⇒ 只追加不重叠部分。
           const al = trimRescueByAlign(lc, t);
           if (al === 'none' || al === 'emitted') {
-            const rest = trimAgainstRescueOut(lc, t, t0, t1);
+            const rest = trimAgainstRescueOut(lc, t, audioT0, audioT1);
             if (!rest) return;      // 整条都是已出行补救文字的重复 ⇒ 不追加
             t = rest;
           }
         }
-        const rec = { id: ++seq, pos: ++posSeq, locale: lc, text: t, at: now(), state: 'wait', calls: 0, commit: null, rescued, t0, t1 };
+        // 已上屏（以及同一批里还没送出的）句子的真后缀，不得再当下一句的句首送进模型。
+        // lat.pass 与「emit − sent」量的都是这一次断句调用（doSend 的 t0 到回复）。
+        // 对照里这截时延变长，是因为句首补救不再收成点之后，后句不再被 1500ms 音频窗整句裁掉，
+        // 调用要翻译的字变多；其中已经上过屏的尾巴是纯重复的那一部分。这里只剥这段真后缀，
+        // 新词原样留下。不把 vadMs 从 600 改回 400，也不把整句复述裁掉。
+        if (!rescued && !d.noCommittedDedup) {
+          const priors = [];
+          if (lastEmit[lc]) priors.push(lastEmit[lc]);
+          const pend = pendingText(lc);
+          if (pend) priors.push(pend);
+          for (const prev of priors) {
+            const peeled = peelCommittedPrefix(prev, t);
+            if (peeled === t) continue;
+            if (d.onDiag) { try { d.onDiag('feed:trim-committed', { text: t, why: 'n=' + committedPrefixNormLen(prev, t) }); } catch (_) {} }
+            t = peeled;
+            if (!t) return;
+          }
+        }
+        const rec = {
+          id: ++seq, pos: ++posSeq, locale: lc, text: t, at: now(), state: 'wait', calls: 0, commit: null, rescued,
+          t0: audioT0, t1: audioT1,
+          range_quality: positive ? (asrIn.range_quality === 'approx' ? 'approx' : 'exact') : 'unavailable',
+          range_unavailable: !positive, dictation: !!asrIn.dictation,
+        };
         if (!rescued && normDupText(t)) lastFormalRec[lc] = { text: t, t1, at: now() };
         if (degradedNow() || (phase === 'closing' && (closeReason === 'end' || closeReason === 'degrade'))) {
-          rec.commit = legacyPayload(t); ledger.push(rec); flush(); return;
+          rec.commit = legacyFrom([rec]); ledger.push(rec); flush(); return;
         }
         ledger.push(rec);
         const st = M(lc);
@@ -2431,11 +3170,12 @@ var ListenCore = (() => {
 
     LISTEN_PASS, LISTEN_CONTEXT_ROWS, buildListenPrompt, parseListenReply, acceptCorrection, contextRows,
 
-    SEG_SOFT, SEG_HARD, SEG_IDLE_MS, SEG_RELEASE_MS, SEG_MAX_CALLS, SEG_END_WAIT_MS, SEG_PARTIAL_MS, segCounts, segRouteOf, segRouteFor, segIsFragment, segShortPiece, normDupText, joinFrag, finalAdmit, intakeDecide, lidPairLangs, buildSegPrompt, parseSegReply, hardCutSentences, makeSegmentRouter,
+    SEG_SOFT, SEG_HARD, SEG_IDLE_MS, SEG_RELEASE_MS, SEG_MAX_CALLS, SEG_END_WAIT_MS, SEG_PARTIAL_MS, segCounts, segRouteOf, segRouteFor, segIsFragment, segShortPiece, normDupText, joinFrag, finalAdmit, intakeDecide, attribCatchupDecide, ATTRIB_CATCHUP_MS, lidPairLangs, buildSegPrompt, parseSegReply, hardCutSentences, makeSegmentRouter,
+    asrRangeUnion, asrOptsFromFinal,
 
-    toLocale, scriptOfLocale, acceptDeviceFinal, rejectDeviceFinal, makeFinalGate, makeStreamCutter, LATIN_MIN_CONF, STREAM_FLUSH_MS, STREAM_MAX_MS,
+    toLocale, scriptOfLocale, acceptDeviceFinal, rejectDeviceFinal, makeFinalGate, makeDualFinalArbiter, deviceEmitHardReject, deviceEmitDecide, deviceEmitDecideAll, makeDeviceEmitGate, DEVICE_EMIT_HOLD_MS, crosstalkShape, sameStretch, makeStreamCutter, LATIN_MIN_CONF, STREAM_FLUSH_MS, STREAM_MAX_MS,
     overlapTs,
-    alignWords, canonWord, wordNear, alignFinalInTemp, alignBeforeWord, isTailDup, trimDupSource,
+    alignWords, canonWord, wordNear, alignFinalInTemp, alignBeforeWord, isTailDup, trimDupSource, committedPrefixNormLen, peelCommittedPrefix,
     rescueLead, isXferCandidate, xferClean, makeTransferGate, XFER_MAX_WORDS,
     fillPrepDetail,
     QUOTA_STATES, quotaStateOf, quotaRows, canYield, pickYield, quotaSelectPlan,

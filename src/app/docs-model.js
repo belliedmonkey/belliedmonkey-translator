@@ -126,17 +126,27 @@ function open(docId, page) {
 // （入口两卡的文案与点击监听保留命令式 —— 卡片在 AppShell 静态 JSX 里，uiLang 变化
 // 经 shell-model 的 populateStatic 重涂，React 对没变的 vdom 不回写 DOM，互不打架。）
 const ENTRY_SUFFIXES = ['', '2'];
-function wire(o) {
-  opts = o || {};
+let wired = false;
+function paintStatic() {
   for (const sfx of ENTRY_SUFFIXES) {
     const entry = $('app-docs-entry' + sfx);
     if (!entry) continue;
     const title = entry.querySelector('.mode-title'); (title || entry).textContent = t('doc_open_page', '翻译文档（PDF / Word / 图片）');
     const hint = $('app-docs-entry-hint' + sfx); if (hint) hint.textContent = t('doc_app_entry_hint', '打开一页翻一页；译文可收进复习');
+  }
+}
+function wire(o) {
+  opts = o || {};
+  paintStatic();
+  if (wired) return;
+  wired = true;
+  for (const sfx of ENTRY_SUFFIXES) {
+    const entry = $('app-docs-entry' + sfx);
+    if (!entry) continue;
     entry.hidden = false;
     entry.addEventListener('click', () => open(null));
   }
 }
 
-const api = { wire, open, leave, READ_KEYS };
+const api = { wire, paintStatic, open, leave, READ_KEYS };
 export default api;

@@ -1666,10 +1666,10 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       // 字段
       '"type"', '"state"', '"reason"', '"assets"', '"kind"', '"locale"', '"fraction"', '"locales"', '"vadMs"', '"vadLevel"',
       // BEL-19 E1：stt-start 的臂 / lane / SenseVoice 清单字段（协议 id 与语言码，非文案）
-      '"zhAsrE1Arm"', '"lane"', '"senseVoiceModels"', '"zh"',
+      '"zhAsrE1Arm"', '"lane"', '"senseVoiceModels"', '"zh"', '"en"',
       // 第 4 轮：请求 id（stt-probe / stt-assets 与它们的终态一一对应，防跨轮串话）。协议字段名，非文案。
       '"req"',
-      '"text"', '"conf"', '"alts"', '"t0"', '"t1"', '"langs"', '"id"', '"lang"', '"rate"', '"models"', '"dir"', '"model"',
+      '"text"', '"conf"', '"alts"', '"t0"', '"t1"', '"range_quality"', '"exact"', '"unavailable"', '"range_unavailable"', '"dictation"', '"langs"', '"id"', '"lang"', '"rate"', '"models"', '"dir"', '"model"',
       '"tokens"', '"dataDir"', '"files"', '"path"', '"url"', '"sha256"', '"size"',
       // 引擎类型（2026-10-03，高质量语音）：清单里的 `type` 值与 Kokoro 多出来的字段名 ——
       // 都是**协议值**（清单字段），不是文案。
@@ -1706,6 +1706,10 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       // 识别语言名额（第 5 轮 A / 改稿 H，2026-10-12）：stt-release 让出、stt-quota 回名额快照，
       // maxReserved/reserved 是 `AssetInventory.maximumReservedLocales` / `.reservedLocales` 的字段名。
       '"stt-release"', '"stt-quota"', '"maxReserved"', '"reserved"',
+      // BEL-337：对话/PTT 原生 emit 闸策略 id / 硬拒绝 why / 文字系名（非文案）
+      '"emitPolicy"', '"conv-stretch-gate"', '"emit:drop"', '"emit:keep"', '"emit:hold"',
+      '"empty"', '"punct"', '"script"', '"conf"', '"stretch"', '"shape"', '"force"', '"wait"',
+      '"Han"', '"Kana"', '"Hangul"', '"Latin"', '"Thai"', '"Cyrillic"', '"Arabic"',
       // 步 2b：Grok STT 原生鉴权 WebSocket。四条 JS→原生、一条原生→JS，外加带进来的
       // 请求/事件字段名与服务端 transcript 事件名 —— 全是协议 id，界面文案在 JS。
       '"grok-stt-open"', '"grok-stt-pcm"', '"grok-stt-cut"', '"grok-stt-close"', '"grok-stt-event"',
@@ -1716,7 +1720,8 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       '"partial"', '"final"', '"ready"',
       '"ws"', '"wss"', '"server"', '"client"', '"done"', '"error"', '"close"', '"socket"',
       // 语音活动检测（VAD，2026-10-07）：协议 id 与目录名（都非文案）。
-      '"vad-probe"', '"vad-assets"', '"vad-state"', '"vad"', '"mt-vad"',
+      // BEL-327：vad-reset / vad-reset-done 是手动「删候选再下」的请求与回执 id。
+      '"vad-probe"', '"vad-assets"', '"vad-state"', '"vad-reset"', '"vad-reset-done"', '"vad"', '"mt-vad"',
       // 蜂窝确认（改稿 F，2026-10-11）：NWPathMonitor 只报接口种类，不报地址。
       '"network"', '"cellular"', '"wifi"', '"unknown"', '"mt.speech.network"',
       // LID 引擎选择 + ECAPA 实验引擎的计时/诊断字段（2026-10-08，§9.6.1.3）。

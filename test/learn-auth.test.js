@@ -684,3 +684,193 @@ describe('BEL-223 auth_ok.method：GoTrue 登录响应时间戳', () => {
     eq('authMethod' in restored, false, '会话恢复后不许把上次的 method 当这次回执');
   });
 });
+
+
+// ─── BEL-330：扩展登录成功 auth_ok + bt_auth_ok（解冻扩展宿主）──────────────
+describe('BEL-330 扩展 auth_ok / bt_auth_ok', () => {
+  const C = '2026-11-01T00:00:00.000Z';
+  const at = (ms) => new Date(Date.parse(C) + ms).toISOString();
+  const resp = (created, last) => ({
+    access_token: 'a', refresh_token: 'r', expires_in: 3600,
+    user: { id: 'u-1', email: 'x@y.com', created_at: created, last_sign_in_at: last },
+  });
+
+  function loadAuthOk(opts) {
+    const o = opts || {};
+    const stored = Object.assign({}, o.seed || {});
+    const PageSettings = {
+      read: async (keys) => ({ ok: true,
+        data: Object.fromEntries((keys || []).filter((k) => k in stored).map((k) => [k, stored[k]])) }),
+      write: async (items) => { Object.assign(stored, items); return { ok: true }; },
+      removeKeys: async (keys) => { for (const k of keys) delete stored[k]; return { ok: true }; },
+    };
+    const LearnStore = { getMeta: async () => null, setMeta: async () => {} };
+    const sent = [];
+    const fetches = [];
+    const enabled = o.enabled !== false;
+    const hostUa = o.ua || 'Mozilla/5.0 (Macintosh; Intel Mac OS X) Chrome/120.0.0.0 Safari/537.36';
+    const win = {
+      MT_FLAVOR: o.flavor || 'global',
+      navigator: { userAgent: hostUa },
+    };
+    if (o.appHost) {
+      win.webkit = { messageHandlers: { controller: {} } };
+    }
+    const MTTelemetry = {
+      enabled: async () => enabled,
+      installId: async () => ({ id: '11111111-1111-4111-8111-111111111111', fresh: false }),
+      track: (name, props) => sent.push({ name, props }),
+    };
+    const ctx = loadModule('learn/auth.js', {
+      window: win,
+      navigator: win.navigator,
+      MT_BACKEND: { url: 'https://x.example', anonKey: 'anon', table: 'bt_chunks' },
+      PageSettings, LearnStore,
+      crypto: require('crypto').webcrypto,
+      TextEncoder,
+      btoa: (s) => Buffer.from(s, 'binary').toString('base64'),
+      MTTelemetry,
+      fetch: async (url, init) => {
+        fetches.push({ url: String(url), init });
+        if (String(url).includes('/functions/v1/bt-auth-ok')) {
+          return { ok: true, status: 200, text: async () => '{}' };
+        }
+        if (typeof o.fetchImpl === 'function') return o.fetchImpl(url, init);
+        return okResponse(resp(C, at(3600000)));
+      },
+    });
+    return { A: ctx.LearnAuth, sent, fetches, stored };
+  }
+
+  async function flush(p) {
+    if (p && typeof p.then === 'function') await p;
+    await new Promise((r) => setImmediate(r));
+    await new Promise((r) => setImmediate(r));
+  }
+
+  test('signin：匿名 auth_ok + bt_auth_ok（host=chrome）', async () => {
+    const { A, sent, fetches } = loadAuthOk();
+    const s = await A.verify('x@y.com', '123456');
+    eq(s.authMethod, 'signin');
+    await flush(A.noteAuthOk('email', s));
+    // login path also fired; dedupe by reading last auth_ok
+    const oks = sent.filter((e) => e.name === 'auth_ok');
+    ok(oks.length >= 1, '应发 auth_ok');
+    const ev = oks[oks.length - 1].props;
+    eq(ev.surface, 'login');
+    eq(ev.provider, 'email');
+    eq(ev.method, 'signin');
+    ok(/^[a-f0-9]{32}$/.test(ev.launch_id), 'launch_id 应为 32-hex');
+    const posts = fetches.filter((f) => f.url.includes('bt-auth-ok'));
+    ok(posts.length >= 1, '应 POST bt-auth-ok');
+    const body = JSON.parse(posts[posts.length - 1].init.body);
+    eq(body.host, 'chrome');
+    eq(body.provider, 'email');
+    eq(body.method, 'signin');
+    eq(posts[posts.length - 1].init.headers['x-mt-host'], 'chrome');
+  });
+
+  test('signup：method=signup', async () => {
+    const { A, sent } = loadAuthOk({
+      fetchImpl: async () => okResponse(resp(C, C)),
+    });
+    const s = await A.verify('x@y.com', '123456');
+    eq(s.authMethod, 'signup');
+    await flush(null);
+    for (let i = 0; i < 10 && !sent.some((e) => e.name === 'auth_ok'); i++) {
+      await new Promise((r) => setImmediate(r));
+    }
+    const ev = sent.find((e) => e.name === 'auth_ok').props;
+    eq(ev.method, 'signup');
+  });
+
+  test('空 method 不发假 signup/signin（整键省略）', async () => {
+    const { A, sent, fetches } = loadAuthOk();
+    const s = {
+      accessToken: 'tok',
+      userId: 'u',
+      authMethod: '',
+    };
+    await flush(A.noteAuthOk('email', s));
+    eq(sent.length, 1);
+    eq('method' in sent[0].props, false, '空 method 必须整键省略');
+    const body = JSON.parse(fetches[0].init.body);
+    eq(body.method, '', 'bt_auth_ok.method 空串表示不知道');
+  });
+
+  test('遥测开关关闭：auth_ok 与 bt-auth-ok 都不发', async () => {
+    const { A, sent, fetches } = loadAuthOk({ enabled: false });
+    const s = await A.verify('x@y.com', '123456');
+    await flush(null);
+    for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r));
+    eq(sent.length, 0, '关掉时不能发 auth_ok');
+    eq(fetches.filter((f) => f.url.includes('bt-auth-ok')).length, 0,
+      '关掉时不能 POST bt-auth-ok');
+    // 直接再调一次确认 noteAuthOk 也守闸
+    await flush(A.noteAuthOk('email', s));
+    eq(sent.length, 0);
+    eq(fetches.filter((f) => f.url.includes('bt-auth-ok')).length, 0);
+  });
+
+  test('三宿主 host：safari / chrome / firefox', async () => {
+    const cases = [
+      ['safari', 'Mozilla/5.0 (Macintosh; Intel Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15'],
+      ['chrome', 'Mozilla/5.0 (Macintosh; Intel Mac OS X) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'],
+      ['firefox', 'Mozilla/5.0 (Macintosh; Intel Mac OS X) Gecko/20100101 Firefox/121.0'],
+    ];
+    for (const [host, ua] of cases) {
+      const { A, fetches } = loadAuthOk({ ua });
+      await flush(A.noteAuthOk('google', {
+        accessToken: 'tok', authMethod: 'signin', userId: 'u',
+      }));
+      const posts = fetches.filter((f) => f.url.includes('bt-auth-ok'));
+      eq(posts.length, 1, host);
+      eq(JSON.parse(posts[0].init.body).host, host);
+      eq(posts[0].init.headers['x-mt-host'], host);
+    }
+  });
+
+  test('App 宿主跳过扩展 authOk（避免与 TelemetrySession 双发）', async () => {
+    const { A, sent, fetches } = loadAuthOk({ appHost: true });
+    await flush(A.noteAuthOk('apple', {
+      accessToken: 'tok', authMethod: 'signin', userId: 'u',
+    }));
+    eq(sent.length, 0);
+    eq(fetches.filter((f) => f.url.includes('bt-auth-ok')).length, 0);
+  });
+
+  test('refresh 不发 auth_ok（无 login:true）', async () => {
+    const body = resp(C, at(3600000));
+    const expired = {
+      accessToken: 'old', refreshToken: 'r', expiresAt: Date.now() - 1000,
+      userId: 'u-1', backend: 'https://x.example',
+    };
+    const { A, sent, fetches } = loadAuthOk({ seed: { learnAuth: expired } });
+    eq(await A.token(), 'a');
+    for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r));
+    eq(sent.filter((e) => e.name === 'auth_ok').length, 0);
+    eq(fetches.filter((f) => f.url.includes('bt-auth-ok')).length, 0);
+  });
+
+  test('auth_fail 路径不被 auth_ok 破坏', async () => {
+    const { A, sent } = loadAuthOk({
+      fetchImpl: async () => errResponse(400, { error_code: 'invalid_credentials' }),
+    });
+    let e = null;
+    try { await A.signInPassword('a@b.c', 'wrong'); } catch (x) { e = x; }
+    eq(e && e.code, 'invalid_credentials');
+    // loadAuthOk 的 MTTelemetry.track 会收到 auth_fail；不应出现 auth_ok
+    eq(sent.filter((e2) => e2.name === 'auth_ok').length, 0);
+    eq(sent.filter((e2) => e2.name === 'auth_fail').length, 1);
+  });
+
+  test('登录成功路径静态接线：四条 login:true 后都调 authOk', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const src = fs.readFileSync(path.join(__dirname, '..', 'extension/learn/auth.js'), 'utf8');
+    eq((src.match(/sessionFrom\(json, \{ login: true \}\)/g) || []).length, 4);
+    eq((src.match(/authOk\(/g) || []).length >= 5, true); // 4 paths + definition uses function authOk
+    ok(/noteAuthOk:\s*authOk/.test(src), '应导出 noteAuthOk');
+    ok(/track\('auth_ok'/.test(src), '发送口应有 track auth_ok');
+  });
+});

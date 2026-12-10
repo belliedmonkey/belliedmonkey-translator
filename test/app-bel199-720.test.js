@@ -5,7 +5,8 @@
 // 不假装跑了浏览器（真实视口由 test:app / 真机截图验收）：
 //   · #firstrun-packs 宽窗主列 560；#packs-go 跟主列走，不拉满窗；语言行仍一行一语言。
 //   · #app-docs 顶栏 + #app-docs-root 960；阅读器 .docv-unit 在 :where(#app-docs) 作用域内
-//     原文 | 译文左右；文件列表仍单列；doc-view.js 的共享 STYLE 一个字不动。
+//     原文 | 译文左右；文件列表仍单列。段落的分栏不进 doc-view.js。
+//     表格格子不再左右分栏（BEL-345）：上下叠，列有最小宽度，宽表横向滚动。
 //   · #app-drive 卡内原文 | 译文左右，notes 通栏；仍 2 列键；min-height:64px 与
 //     1.25 / 1.05 字号保持；没有 220 侧栏。
 //   · 以上 max-width / grid 全部只在 @media (min-width: 720px) 里；<720 回落现单栏。
@@ -102,6 +103,18 @@ describe('BEL-199 · Mac ≥720 桌面布局（包屏 / 文档 / 播客）', () 
     const tr = rule(wide, ':where(#app-docs) .docv-unit .body .tr');
     ok(/border-left\s*:\s*1px solid var\(--line\)/.test(tr), '宽窗译文列没有左侧分隔线：' + tr);
     ok(/border-top\s*:\s*0/.test(tr), '宽窗译文还留着窄窗的顶部分隔线：' + tr);
+    ok(!/:where\(#app-docs\) \.docv-cell \.body\s*\{[^}]*display\s*:\s*grid/.test(wide),
+      '宽窗仍把表格格子拆成左右栏（BEL-345 改为上下叠）');
+    ok(!/(^|\n)\s*\.docv-cell \.body\s*\{[^}]*display\s*:\s*grid/.test(wide),
+      '宽窗 .docv-cell .body 出现了无 #app-docs 作用域的分栏规则');
+    ok(!/docv-cell \.body\s*\{[^}]*display\s*:\s*grid/.test(DOC_VIEW),
+      'doc-view.js 仍按视口把表格格子拆成左右栏');
+    ok(/\.docv-table \{[^}]*width:max-content/.test(DOC_VIEW) && /\.docv-table \{[^}]*min-width:100%/.test(DOC_VIEW),
+      '宽表没有 width:max-content / min-width:100%，横向滚动不会发生');
+    ok(/\.docv-table th, \.docv-table td \{[^}]*min-width:12em/.test(DOC_VIEW),
+      '表格列没有 12em 最小宽度');
+    ok(/\.docv-cell \.orig \{[^}]*overflow-wrap:break-word/.test(DOC_VIEW),
+      '格子原文仍会按字符拆开（overflow-wrap 不是 break-word）');
     // 只许在 #app-docs 作用域里 —— 不允许无作用域的 .docv-unit .body 分栏规则。
     ok(!/(^|\n)\s*\.docv-unit \.body\s*\{[^}]*display\s*:\s*grid/.test(wide),
       '宽窗 .docv-unit .body 出现了无 #app-docs 作用域的分栏规则 —— 扩展 docs 页会跟着变');
@@ -158,6 +171,8 @@ describe('BEL-199 · Mac ≥720 桌面布局（包屏 / 文档 / 播客）', () 
       '#app-docs-root 的 960 主列跑到了窄窗');
     ok(!/\.docv-unit \.body\s*\{[^}]*display\s*:\s*grid/.test(narrow),
       '阅读器双栏跑到了窄窗');
+    ok(!/\.docv-cell \.body\s*\{[^}]*display\s*:\s*grid/.test(narrow),
+      '表格格子双栏跑到了窄窗');
     ok(!/\.drive-card\s*\{[^}]*grid-template-columns/.test(narrow),
       '驾驶卡两栏跑到了窄窗');
     ok(!/#app-drive[^{]*\{[^}]*max-width\s*:\s*960px/.test(narrow),

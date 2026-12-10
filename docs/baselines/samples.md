@@ -1,6 +1,6 @@
 # 样本授权、脱敏与版本
 
-本文件是规范。目录 [`eval/baselines/samples.json`](../../eval/baselines/samples.json) 的 `records` 现在是空的。冻结集 [`eval/baselines/frozen-sets.json`](../../eval/baselines/frozen-sets.json) 也是空的。真实失败样本 **待测** 的前置条件还没满足：没有可入库的授权材料。
+本文件是规范。目录 [`eval/baselines/samples.json`](../../eval/baselines/samples.json) 的 `records` 现在是空的。冻结集 [`eval/baselines/frozen-sets.json`](../../eval/baselines/frozen-sets.json) 只有 t178s1328 授权按 0 切出的 `bel251-set-20261201-s0`。真实失败样本 **待测** 的前置条件还没满足：没有可入库的授权材料。许可材料不填这个 0。
 
 本批没有读取生产日志、生产录音、账号内容或凭据，也没有编造失败句。
 
@@ -51,7 +51,7 @@
 | `document` | 0 |
 | 相邻形态 | 0，且即使以后有，也不能顶替上面的形态 |
 
-因此没有真实失败冻结集、没有人工金标、没有 LLM judge 校准集。这些都 **待测**。
+因此没有可测的真实失败条目、没有人工金标、没有 LLM judge 校准集。`bel251-set-20261201-s0` 只记录授权的空目录。这些都 **待测**。
 
 ## 默认链路目录
 
@@ -65,6 +65,6 @@ FLEURS `en_us` / `cmn_hans_cn` test 各 8 句在 [`asr-public.md`](asr-public.md
 
 ## 版本
 
-- 目录版本现在是 `samples-0`，表示「空，且被阻塞」
-- 第一批真实样本入库时改为新的版本号，并同时给每个要测的形态写冻结集版本
+- 目录版本现在是 `samples-0`，记录仍为空。t178s1328 确认这个空目录，并允许按 0 切 `bel251-set-20261201-s0`
+- 第一批真实样本入库时改为新的目录版本号，并同时新切冻结集版本，不改写 `bel251-set-20261201-s0`
 - 训练集、调参集、最终测试集必须分开。本批三者都不存在

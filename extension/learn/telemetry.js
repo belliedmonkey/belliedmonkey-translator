@@ -26,7 +26,7 @@
 // 管，失败时事件留在队列等下一次 flush。端点**不带任何 key**（build.js 的铁律：
 // anon key 不进内容脚本）。
 var MTTelemetry = (() => {
-  const K = { on: 'tm:on', id: 'tm:id', queue: 'tm:queue', day: 'tm:day', once: 'tm:once', last: 'tm:last', dropped: 'mtTelemetryDropped', directFail: 'mtTelemetryDirectFail' };
+  const K = { on: 'tm:on', id: 'tm:id', queue: 'tm:queue', day: 'tm:day', once: 'tm:once', last: 'tm:last', dropped: 'mtTelemetryDropped', directFail: 'mtTelemetryDirectFail', swFail: 'mtTelemetrySwFail', srvRej: 'mtTelemetryServerRejected', srvDrop: 'mtTelemetryServerDropped' };
   const FLUSH_AT = 10, FLUSH_MS = 60 * 1000, FLUSH_MS_SAFARI = 10 * 1000, QUEUE_CAP = 200;
   // BEL-277：http/https 内容脚本不再直接 fetch（页面 CSP 的 connect-src 可以把它
   // 整个拦掉），改由 service worker 代发。扩展页 / App 仍走直连 —— 只有网页上下文
@@ -39,6 +39,10 @@ var MTTelemetry = (() => {
   const PING_TIMEOUT_MS = 400;
   const SW_TIMEOUT_MS = 15000, BODY_MAX = 64 * 1024;
   const STR_MAX = 64;
+  // BEL-229：服务端**明确拒收**同一事件的尝试上限。HTTP 200 + rejected 的事件不能被
+  // 当成发送成功清掉，但也不能无限重试把队列永远卡住 —— 第 3 次仍被拒就从队列拿掉，
+  // 记进本机计数（mtTelemetryServerDropped），不冒充成功。
+  const SRV_REJ_MAX = 3;
   let flushTimer = null;
 
   function spec() {
@@ -280,6 +284,7 @@ var MTTelemetry = (() => {
           // 探针失败要留在本机计数器里（不是事件），并 warn；但不冒充「直连失败」——
           // 直连还没试过。这里只加计数，警告由下面这一条 ping failed 承担。
           bumpDirectFail();
+          bumpSwFail();
           try { console.warn('[mt] telemetry ping failed', reason || 'unavailable'); } catch (_) {}
         }
         resolve(ok);
@@ -306,27 +311,70 @@ var MTTelemetry = (() => {
     return pageProbe;
   }
 
-  // SW 不可用 / 非 2xx / 超时 ⇒ false，调用方把批次放回队列。回调式与 Promise 式
-  // 两种 sendMessage 都接；两种都不到就由 SW_TIMEOUT_MS 兜底，绝不悬着。
+  // SW 不可用 / 非 2xx / 超时 ⇒ ok:false，调用方把批次放回队列（BEL-304 的降级路径）。
+  // BEL-229：2xx 时把响应体里的 accepted / rejected 一并带回来 —— ingest 对非法事件
+  // 仍回 HTTP 200，只看 resp.ok 会把「整条被拒」当成成功。SW 只补这一层契约，不重写。
   function sendViaRuntime(url, init) {
     return new Promise((resolve) => {
       let done = false;
-      const finish = (ok) => { if (done) return; done = true; clearTimeout(timer); resolve(ok); };
-      const timer = setTimeout(() => finish(false), SW_TIMEOUT_MS);
+      const finish = (res) => { if (done) return; done = true; clearTimeout(timer); resolve(normalizeReply(res)); };
+      const timer = setTimeout(() => finish(null), SW_TIMEOUT_MS);
       try {
         const runtime = part('runtime');
-        if (!runtime || typeof runtime.sendMessage !== 'function') return finish(false);
+        if (!runtime || typeof runtime.sendMessage !== 'function') return finish(null);
         const ret = runtime.sendMessage({ action: 'telemetrySend', url, init }, (resp) => {
           let lastError = null;
           try { lastError = runtime.lastError; } catch (_) {}
-          if (lastError) return finish(false);
-          finish(!!(resp && resp.ok));
+          if (lastError) return finish(null);
+          finish(resp);
         });
         if (ret && typeof ret.then === 'function') {
-          ret.then((resp) => finish(!!(resp && resp.ok)), () => finish(false));
+          ret.then((resp) => finish(resp), () => finish(null));
         }
-      } catch (_) { finish(false); }
+      } catch (_) { finish(null); }
     });
+  }
+
+  // SW 回话 → 统一的发送结果。`body` 三档：
+  //   'ok'        —— 带回整数 accepted，按契约判；
+  //   'none'      —— 只回 {ok:true}（老 SW / 测试桩）/ 没有 body：沿用历史上「2xx 即成功」；
+  //   'malformed' —— 有 body 但没有 accepted：契约不完整，不算成功（保留队列）。
+  function normalizeReply(resp) {
+    if (!resp || typeof resp !== 'object') return { ok: false, accepted: null, rejected: [], body: 'none' };
+    const ok = !!resp.ok;
+    const accepted = ok && Number.isInteger(resp.accepted) && resp.accepted >= 0 ? resp.accepted : null;
+    const rejected = ok && Array.isArray(resp.rejected) ? resp.rejected : [];
+    let body = 'none';
+    if (ok && accepted !== null) body = 'ok';
+    else if (ok && resp.bodyPresent) body = 'malformed';
+    return { ok, accepted, rejected, body };
+  }
+
+  // 读 ingest 的响应体。返回 { accepted, rejected, contract } 或 null（没有 body）。
+  // 读失败绝不抛：发送路径的失败只能由返回值表达，不能把 flush 打断。
+  async function readIngestBody(r) {
+    let data = null;
+    try {
+      if (r && typeof r.json === 'function') data = await r.json();
+    } catch (_) {}
+    if (data === null || data === undefined) {
+      try {
+        if (r && typeof r.text === 'function') {
+          const t = await r.text();
+          if (t) data = JSON.parse(t);
+        }
+      } catch (_) {}
+    }
+    if (data === null || data === undefined) return null;             // 没有 body
+    if (typeof data !== 'object' || Array.isArray(data)) {            // 有 body 但不是契约对象
+      return { accepted: null, rejected: [], contract: false };
+    }
+    const accepted = Number.isInteger(data.accepted) && data.accepted >= 0 ? data.accepted : null;
+    return {
+      accepted,
+      rejected: Array.isArray(data.rejected) ? data.rejected : [],
+      contract: accepted !== null,
+    };
   }
 
   // 本机直连失败计数（storage，不是事件）。探针失败与直连 fetch 失败都进这里；
@@ -345,6 +393,38 @@ var MTTelemetry = (() => {
     directFailChain = run.catch(() => {});
     return run;
   }
+  // BEL-277：SW 往返失败（探针不通 / telemetrySend 超时 / throw / {ok:false}）的
+  // 本机计数。与 mtTelemetryDirectFail 分开：前者是「后台这条腿没成」，后者是
+  // 「直连这条腿也没成」。两个数放在一起才能回答「CSP 页上到底卡在哪一条」。
+  // 只在内容页写；扩展页 / App 不走 SW。fire-and-forget —— 失败路径本身不能因为
+  // 存储桥慢而拖住 flush（Safari 内容脚本的 storage 回调可能根本不回）。
+  let swFailChain = Promise.resolve();
+  function bumpSwFail() {
+    const run = swFailChain.then(async () => {
+      try {
+        const r = await sget([K.swFail]);
+        const prev = Number(r[K.swFail]) || 0;
+        await sset({ [K.swFail]: prev + 1 });
+      } catch (_) {}
+    }, async () => {});
+    swFailChain = run.catch(() => {});
+    return run;
+  }
+  // BEL-229：服务端拒收 / 触顶丢弃的本机计数。与 mtTelemetryDirectFail（没发 / 传输失败）
+  // 分开记，线上才分得清「发了但被拒」和「根本没发出去」。只累加数字，不写事件内容。
+  let srvCountChain = Promise.resolve();
+  function bumpServerCount(key, n) {
+    if (!n || n < 1) return Promise.resolve();
+    const run = srvCountChain.then(async () => {
+      try {
+        const r = await sget([key]);
+        const prev = Number(r[key]) || 0;
+        await sset({ [key]: prev + n });
+      } catch (_) {}
+    }, async () => {});
+    srvCountChain = run.catch(() => {});
+    return run;
+  }
   // BEL-304：直连失败是可观测的，但**不是丢弃**。队列仍由 flush 放回；
   // CSP 挡住直连时事件留在队列里等下个扩展页 / 下一页。
   async function noteDirectFail(reason) {
@@ -354,12 +434,20 @@ var MTTelemetry = (() => {
   async function sendDirect(url, init) {
     try {
       const r = await fetch(url, init);
-      if (r && r.ok) return true;
+      if (r && r.ok) {
+        const body = await readIngestBody(r);
+        return {
+          ok: true,
+          accepted: body && body.contract ? body.accepted : null,
+          rejected: body ? body.rejected : [],
+          body: !body ? 'none' : (body.contract ? 'ok' : 'malformed'),
+        };
+      }
       await noteDirectFail('http_' + String((r && r.status) || 0));
-      return false;
+      return { ok: false, accepted: null, rejected: [], body: 'none' };
     } catch (e) {
       await noteDirectFail(String((e && (e.name || e.message)) || e || 'fetch_failed'));
-      return false;
+      return { ok: false, accepted: null, rejected: [], body: 'none' };
     }
   }
 
@@ -686,9 +774,9 @@ var MTTelemetry = (() => {
     flushTimer = setTimeout(() => { flushTimer = null; flush(); }, flushMs());
   }
   async function send(events, batchId) {
-    const sp = spec(); if (!sp || !sp.url) return false;
+    const sp = spec(); if (!sp || !sp.url) return { ok: false, accepted: null, rejected: [], body: 'none' };
     const body = JSON.stringify(events);
-    if (byteLen(body) > BODY_MAX) return false;
+    if (byteLen(body) > BODY_MAX) return { ok: false, accepted: null, rejected: [], body: 'none' };
     const headers = { 'content-type': 'text/plain' };
     const init = { method: 'POST', body, keepalive: true, headers };
     // `x-mt-batch` 只在 global 加：东京 v76 的 CORS/唯一索引已放行该头；CN 的
@@ -706,12 +794,16 @@ var MTTelemetry = (() => {
         pageTransport = ok ? 'sw' : 'direct';
       }
       if (pageTransport === 'sw') {
-        const ok = await sendViaRuntime(sp.url, init);
-        if (ok) return true;
+        const res = await sendViaRuntime(sp.url, init);
+        // BEL-229：2xx 就是「送达」。送达但 rejected 非空由 flush 处理，**不能**
+        // 再当成 SW 失败去直连重发一遍 —— 那会把同一批被拒事件发两次。
+        if (res && res.ok) return res;
         // 探头只证明消息到了后台；这里才是「后台发不发得出去」的判决。
         // 立刻整页降级，并把**这一批**用直连重发一次；同一个 batch id / header
         // （global）原样复用，服务端按 (install_id, batch_id, batch_seq) 去重。
         pageTransport = 'direct';
+        // 计数不 await：失败路径不能被存储桥拖慢（见 bumpSwFail 注释）。
+        bumpSwFail();
         try { console.warn('[mt] telemetry sw failed, page downgraded'); } catch (_) {}
       }
     }
@@ -725,6 +817,67 @@ var MTTelemetry = (() => {
     if (!flushFlight) flushFlight = flushOnce().finally(() => { flushFlight = null; });
     return flushFlight;
   }
+
+  // ── BEL-229：把「传输结果」判成「这一批事件的去留」──────────────────────────
+  // fail    —— 没送达 / 非 2xx：整批放回，不算服务端拒收；
+  // all     —— 2xx 且 accepted 覆盖本批（或老部署没有 body）：整批清；
+  // none    —— 2xx 但一条都没被接受：整批保留（直到 _r 触顶）；
+  // partial —— 2xx 且部分接受：只清被接受的，保留被拒的。
+  function sendVerdict(res, n) {
+    if (!res || !res.ok) return { kind: 'fail', accepted: 0, rejected: 0 };
+    // 没有 body（老部署 / 代理剥掉）：沿用历史上「2xx 即成功」。真正的 ingest 一直
+    // 返回 {accepted, rejected}；这条只为不把老部署变成「永远重试到最后丢掉整批」。
+    if (res.body === 'none') return { kind: 'all', accepted: n, rejected: 0, legacy: true };
+    const acc = Number.isInteger(res.accepted) ? Math.min(Math.max(res.accepted, 0), n) : 0;
+    const list = Array.isArray(res.rejected) ? res.rejected : [];
+    // 唯一会整批清空的形状：accepted 覆盖本批，**且** rejected 为空。
+    // accepted=n 却还带 rejected 是自相矛盾的响应 —— 按「不许把 rejected 当成功」保守保留。
+    if (res.body === 'ok' && acc >= n) {
+      if (!list.length) return { kind: 'all', accepted: n, rejected: 0 };
+      return { kind: 'none', accepted: 0, rejected: n, list };
+    }
+    // 有 body 却没有 accepted：契约不完整，不能当成功。
+    if (res.body !== 'ok' || acc <= 0) return { kind: 'none', accepted: 0, rejected: n, list };
+    return { kind: 'partial', accepted: acc, rejected: n - acc, list };
+  }
+
+  // rejected 数组的元素形状不同版本可能不同：0 基下标、{index}/{i}/{idx}/{pos}、
+  // {seq}/{batch_seq}（1 基）、或 "3:unknown_event" 这种带位置的字符串。能定位就
+  // 精确定位；定位不完整就返回 null（调用方保守地保留整批）。
+  function rejectedPositions(list, n) {
+    const raw = [];
+    for (const it of (Array.isArray(list) ? list : [])) {
+      let v = null, oneBased = false;
+      if (Number.isInteger(it)) v = it;
+      else if (it && typeof it === 'object') {
+        for (const k of ['index', 'i', 'idx', 'pos']) {
+          if (Number.isInteger(it[k])) { v = it[k]; break; }
+        }
+        if (v === null) for (const k of ['seq', 'batch_seq']) {
+          if (Number.isInteger(it[k])) { v = it[k]; oneBased = true; break; }
+        }
+      } else if (typeof it === 'string') {
+        const m = /^(?:#|idx[=:]?|index[=:]?)?(\d+)(?:$|[\s:])/i.exec(it.trim());
+        if (m) v = Number(m[1]);
+      }
+      if (!Number.isInteger(v)) continue;
+      if (v === n) oneBased = true;      // 只有 1 基才可能出现 n
+      if (v === 0) oneBased = false;
+      raw.push({ v, oneBased });
+    }
+    if (!raw.length) return null;
+    // 同一批里位置基准必须一致；混用说明形状不认识，保守保留整批。
+    const bases = new Set(raw.map((x) => (x.oneBased ? 1 : 0)));
+    if (bases.size > 1) return null;
+    const base = raw[0].oneBased ? 1 : 0;
+    const out = new Set();
+    for (const { v } of raw) {
+      const i = v - base;
+      if (i >= 0 && i < n) out.add(i);
+    }
+    return out.size ? out : null;
+  }
+
   async function flushOnce() {
     try {
       if (!(await enabled())) return false;
@@ -735,7 +888,7 @@ var MTTelemetry = (() => {
       // 成对重复。storage 没有原子操作，用 tm:last 当 5 秒的软锁：窗口从「读到写」缩到
       // 一次 get 的往返；剩下的重复由日聚合的 count(distinct install_id) 吸收。
       if (Number(r[K.last]) && Date.now() - Number(r[K.last]) < 5000) { schedule(); return false; }
-      // 先清再发：发失败放回队尾。
+      // 先清再发：结果回来后按 accepted / rejected 逐条决定去留（BEL-229）。
       await sset({ [K.queue]: [], [K.last]: Date.now() });
       const { id } = await installId();
       // 一批 ≤50 条，且编码后 ≤64KB —— SW 的体限不是「发送后才发现」的失败。
@@ -759,8 +912,13 @@ var MTTelemetry = (() => {
         batchId = (typeof prev === 'string' && /^[0-9a-f]{16}$/.test(prev)) ? prev : newBatchId();
         for (const e of picked) { if (e && typeof e === 'object') e._b = batchId; }
       }
-      const ok = await send(batch, batchId);
-      if (!ok) {
+      const res = await send(batch, batchId);
+      const verdict = sendVerdict(res, picked.length);
+      if (verdict.kind === 'all') return true;
+
+      if (verdict.kind === 'fail') {
+        // 没送达 / 非 2xx：整批放回。**不动** `_r` —— 传输失败不是服务端拒收，
+        // 不消耗重试预算（那由 mtTelemetryDirectFail 单独计数）。
         const r2 = await sget([K.queue]);
         const q2 = Array.isArray(r2[K.queue]) ? r2[K.queue] : [];
         const merged = q.concat(q2);
@@ -771,8 +929,49 @@ var MTTelemetry = (() => {
         if (over) for (const e of keep) { if (e && typeof e === 'object') delete e._b; }
         await sset({ [K.queue]: keep });
         if (over) await noteDropped(over);
+        return false;
       }
-      return ok;
+
+      // 送达但没有全部接受。只保留被拒的；被接受的清掉。定位不到具体哪条时保守
+      // 保留整批 —— 宁可重发被服务端按 batch 去重，也不能把被拒的当成功清掉。
+      let keepIdx = new Set(picked.map((_, i) => i));
+      if (verdict.kind === 'partial') {
+        const pos = rejectedPositions(verdict.list, picked.length);
+        if (pos && pos.size >= verdict.rejected) keepIdx = pos;
+      }
+      const kept = [];
+      let dropped = 0;
+      for (let i = 0; i < picked.length; i += 1) {
+        if (!keepIdx.has(i)) continue;                 // 已被接受：清出队列
+        const e = picked[i];
+        const n = (Number(e && e._r) || 0) + 1;
+        if (n >= SRV_REJ_MAX) { dropped += 1; continue; }   // 触顶：拿掉并计数
+        if (e && typeof e === 'object') { e._r = n; kept.push(e); }
+      }
+      // 批次组成变了（清掉已接受 / 触顶拿掉），seq 会前移：换新 batch id，免得服务端
+      // 把 A 当成 B 去重（与溢出那条同一理由）。
+      if (kept.length !== picked.length) {
+        for (const e of kept) { if (e && typeof e === 'object') delete e._b; }
+      }
+      const r2 = await sget([K.queue]);
+      const q2 = Array.isArray(r2[K.queue]) ? r2[K.queue] : [];
+      const merged = kept.concat(q2);
+      const over = Math.max(0, merged.length - QUEUE_CAP);
+      const keep = over ? merged.slice(over) : merged;
+      if (over) for (const e of keep) { if (e && typeof e === 'object') delete e._b; }
+      await sset({ [K.queue]: keep });
+      if (over) await noteDropped(over);
+      // 可观测：服务端拒收（发了但被拒）与触顶丢弃分开记，且都是纯数字。
+      if (verdict.rejected) await bumpServerCount(K.srvRej, verdict.rejected);
+      if (dropped) {
+        await bumpServerCount(K.srvDrop, dropped);
+        try { console.warn('[mt] telemetry server-rejected dropped', dropped); } catch (_) {}
+      }
+      if (verdict.rejected) {
+        try { console.warn('[mt] telemetry server rejected', verdict.rejected); } catch (_) {}
+      }
+      if (kept.length) schedule();
+      return false;
     } catch (_) { return false; }
   }
 
@@ -784,7 +983,7 @@ var MTTelemetry = (() => {
     if (r[K.id]) {
       await send([envelope(r[K.id], { name: 'telemetry_off', props: {}, ts: ts() })]);
     }
-    await sremove([K.id, K.queue, K.once, K.day, K.last, K.dropped, K.directFail]);
+    await sremove([K.id, K.queue, K.once, K.day, K.last, K.dropped, K.directFail, K.swFail, K.srvRej, K.srvDrop]);
     await sset({ [K.on]: false });
     idFlight = null;                           // 下次打开要生成新 id，不能复用内存里的旧的
     initFlight = null;
@@ -911,7 +1110,7 @@ var MTTelemetry = (() => {
     // 测试与调试
     _shape: shape, _okValue: okValue, _envelope: envelope, host, device, KEYS: K, FLUSH_AT, QUEUE_CAP,
     SW_TIMEOUT_MS, BODY_MAX, REJ_KEY, PING_TIMEOUT_MS, FLUSH_MS, FLUSH_MS_SAFARI,
-    STORAGE_TIMEOUT_MS,
+    STORAGE_TIMEOUT_MS, SRV_REJ_MAX, _sendVerdict: sendVerdict,
     // 本机诊断（没有遥测规格时的 auth_fail）：只读出口，给测试与设备容器回读用。
     _diag: diag, DIAG_KEY: DIAG_KEY, DIAG_CAP: DIAG_CAP,
   };

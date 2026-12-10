@@ -43,8 +43,11 @@ describe('telemetry registry — 白名单是唯一登记处', () => {
   });
   // BEL-290（2026-11-17 产品定稿）：事件 37→41。枚举逐字钉住 —— 少一个值客户端会
   // 整条丢（同 unknown_prop 的形状），多一个值则会把没评审的取值放进线上表。
-  test('BEL-290：事件 37→41，t1217u 加 translate_req = 42', () => {
-    eq(Object.keys(cfg.EVENTS).length, 42);
+  test('BEL-290：事件 37→41 与四个新事件的 props / 扩展枚举', () => {
+    // BEL-342（2026-12-05）：+grant_receipt / +grant_companion ⇒ 41→43。BEL-290 四事件 props 钉值不变。
+    // 2026-12-07：+listen_rescue_obs ⇒ 43→44（救援路径旁证；不合入前仍是提案登记）。
+    // t1217u：+translate_req ⇒ 44→45。
+    eq(Object.keys(cfg.EVENTS).length, 45);
     eq(cfg.EVENTS.setup_apply_ok.surface.join(','), 'ext_settings,app_feature,onboard');
     eq(cfg.EVENTS.setup_apply_ok.wrote.join(','), 'none,any');
     eq(cfg.EVENTS.setup_apply_ok.replaced.join(','), 'none,grant');
@@ -70,6 +73,43 @@ describe('telemetry registry — 白名单是唯一登记处', () => {
     ok(cfg.EVENTS.translate_req.code.includes('http'), 'http must be an allowed code');
     eq(cfg.EVENTS.translate_req.ttft_ms, 'int');
     eq(cfg.EVENTS.translate_req.recv_ms, 'int');
+  });
+
+  test('BEL-342：grant_receipt / grant_companion 白名单 props 与枚举', () => {
+    const r = cfg.EVENTS.grant_receipt;
+    const c = cfg.EVENTS.grant_companion;
+    eq(r.launch_id, 'id');
+    eq(r.receipt_id, 'id');
+    eq(r.action.join(','), 'shown,dismissed,cta,suppressed');
+    eq(r.eligibility.join(','), 'eligible,gate_suppressed');
+    eq(r.surface.join(','), 'listen,live_caption');
+    eq(r.gate_result.join(','), cfg.EVENTS.live_gate.result.join(','));
+    eq(r.os_meets_min.join(','), 'true,false');
+    eq(r.home_no_live.join(','), 'true,false');
+    eq(c.launch_id, 'id');
+    eq(c.receipt_id, 'id');
+    eq(c.action.join(','), 'started,finished,stopped_after_ok');
+    eq(c.surface.join(','), 'listen,live_caption');
+    eq(c.eligibility.join(','), 'eligible,gate_suppressed');
+    eq(Object.keys(cfg.EVENTS.grant_claimed).length, 0);
+    eq(cfg.EVENTS.live_gate.result.join(','), 'script_missing,channel_missing,os_below_min,no_transcriber,locale_unsupported,probe_timeout,ok');
+    eq(cfg.EVENTS.live_gate.floor_os_major, 'int');
+    eq(cfg.EVENTS.live_gate.device_os_major, 'int');
+    eq(cfg.EVENTS.live_gate.os_version_source.join(','), 'ua,native,missing');
+    eq(cfg.EVENTS.live_gate.probe_native_kind.join(','), 'ok,os_api,no_transcriber,ua_unreadable,timeout,locale,other');
+  });
+
+  test('listen_rescue_obs：会话级救援旁证封闭字段', () => {
+    const e = cfg.EVENTS.listen_rescue_obs;
+    eq(e.launch_id, 'id');
+    eq(e.locale_pair, 'id');
+    eq(e.surface.join(','), 'listen,live_caption');
+    eq(e.lead_punct_seen.join(','), 'none,punct,unknown');
+    eq(e.rescue_kind.join(','), 'none,lead,trim,nomatch,from_partial,multi');
+    eq(e.attrib_catchup_seen.join(','), 'true,false');
+    eq(e.rem_mismatch_seen.join(','), 'true,false');
+    eq(e.punct_final_n.join(','), '0,1,2,3_plus');
+    eq(e.rescue_lead_n.join(','), '0,1,2,3_plus');
   });
 });
 

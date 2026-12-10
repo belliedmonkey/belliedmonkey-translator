@@ -60,6 +60,7 @@
     "tel:packs": "node scripts/tel-packs.js",
     "diag:judge": "node scripts/diag-judge.js",
     "test:lid": "swiftc -O app/native/lid-ecapa.swift scripts/test-lid-policy.swift -o \"$TMPDIR/mt-lid-policy\" -framework CoreML -framework Accelerate -framework AVFoundation && \"$TMPDIR/mt-lid-policy\"",
+    "test:model-gate": "swiftc app/native/model-gate.swift scripts/test-model-gate.swift -o \"$TMPDIR/mt-model-gate\" && \"$TMPDIR/mt-model-gate\"",
     "test:copy": "node scripts/verify-copy-draft.js"
   },
   "engines": {

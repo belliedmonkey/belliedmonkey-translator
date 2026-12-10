@@ -50,8 +50,9 @@ var ModelSources = (() => {
     const b = backend(); if (!b) return null;
     const f = deps.fetch || (typeof fetch === 'function' ? fetch : null); if (!f) return null;
     try {
-      // 两类模型同一张表：tts（朗读包）+ lid（语种识别包）。加 kind 就两处同改：这里与那个单测。
-      const u = b.url + '/rest/v1/bt_model_sources?select=path,url,url_alt&kind=in.(tts,lid)&flavor=eq.' + encodeURIComponent(flavor) + '&active=is.true';
+      // 三类模型同一张表：tts（朗读包）+ lid（语种识别包）+ vad（语音活动检测）。
+      // BEL-328：VAD 也走 `?src=other` 换边，登记进同一套选源；加 kind 就两处同改：这里与那个单测。
+      const u = b.url + '/rest/v1/bt_model_sources?select=path,url,url_alt&kind=in.(tts,lid,vad)&flavor=eq.' + encodeURIComponent(flavor) + '&active=is.true';
       const r = await withTimeout(f(u, { headers: { apikey: b.anonKey, Authorization: 'Bearer ' + b.anonKey, Accept: 'application/json' } }), TIMEOUT_MS);
       if (!r || !r.ok) return null;
       const rows = await r.json();

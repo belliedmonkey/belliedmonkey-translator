@@ -479,6 +479,79 @@ translate a page; never the whole document at once*.
    sentence pointing to "use your own API key". Images go only to the user's own
    endpoint, never through the relay. The privacy copy ships in the same version
    (`release-checklist` §2).
+7. **A table is a grid of cells, not a paragraph.** *(Added 2026-12-01, BEL-317.
+   Rules 1–6 are unchanged.)* `.docx` tables are read from `w:tbl` / `w:tr` / `w:tc`,
+   including `gridSpan`, `vMerge` and a table nested in a cell. A vertical-merge
+   continuation is not a second unit. Tagged PDF tables are read from the structure
+   tree the vendored pdf.js already returns; runs on the same line are joined, and a
+   line break becomes a space. Each non-empty cell is one atomic translation unit.
+   A row is never concatenated into one request, and the 80-unit cap in rule 4 does
+   not flatten cells to get back under the cap. A `.docx` reader page that would
+   exceed the cap continues the table on the next reader page, one row at a time. A
+   PDF page stays one reader page, and its cells stay separate even when there are
+   more than 80. A page whose structure tree has no non-empty cell — untagged PDFs
+   included — keeps rule 2's text-item grouping. Header and footer parts
+   (`word/header*.xml`, `word/footer*.xml`) are their own reader pages, translated,
+   not mixed into the body and not dropped. The reader paints `table` / `tr` /
+   `th`|`td`. `mt-docs` stays at `DB_VERSION` 1. A pdf or docx page cached before
+   this rule (no `ir`) is parsed again; OCR pages and plain-text pages are kept.
+   `ir: 1` is this parser. This rule repairs structure. It is not a claim that the
+   translation is semantically right. pdf.js serializes a TH or TD attribute
+   ColSpan or RowSpan as `colSpan` or `rowSpan` when the attribute owner is
+   Table and the value is an integer greater than 1. The reader copies that span onto the grid cell
+   and later rows skip the columns it covers. An integer
+   greater than 256, or any value that is not an integer greater than 1, stays
+   1. A copied span is never replaced by geometry. When no cell in the table
+   has such an attribute, a shorter row may take an inferred colspan from the
+   substantive ink of its cells. Whitespace-only runs are padding and do not
+   count. The column grid is the median content-center of each column on the
+   modal row width, or on the widest width when at least two rows share that
+   width and those centers increase left to right. The short row is stretched
+   only when its cells' ink partitions those centers into contiguous spans.
+   The page-19 shape is the example: a 4-cell header over 7-cell data rows,
+   where 73 and 90% are already separate cells, aligns as colspan 1, 2, 2, 2.
+   A 3-cell header over 5-cell data rows is the same class and aligns as
+   1, 2, 2. A row whose ink does not partition the centers stays colspan 1.
+   The inferred number is a reader grid span. It is not written back onto the
+   structure node, and it is not a /ColSpan from the file. When no cell in the
+   table has an integer RowSpan greater than 1, a structure cell with no
+   content child — not a cell whose only text is whitespace — is a vertical
+   continuation if the cell directly above it starts on the same column and
+   has the same colspan, and that upper cell's rowspan already ends on this
+   row. The continuation is dropped from the grid and that upper rowspan grows
+   by the continuation's rowspan, capped at the remaining rows and at 256.
+   The Ofsted page-19 shape is the example: the header cell "Response" has no
+   /RowSpan, and the next row's first cell has no children, so the reader grid
+   gives Response rowspan 2 and the next row starts at the next column. Pages
+   18, 20 and 21 are the same continuation under a 3-cell header. A
+   whitespace-only cell under a value stays a cell. This pass runs after the
+   ink colspan pass, so the continuation still counts in the row width used
+   to align a short header. A table that already has an integer RowSpan
+   greater than 1 does not infer any further rowspan. A copied span is never
+   replaced. The inferred rowspan is not written back onto the structure
+   node, and it is not a /RowSpan from the file. *(Rowspan inference added
+   2026-12-08, BEL-344. The copied-span and untagged-ruled exclusions are
+   unchanged.)* PyMuPDF and Marker weights are not in the product. Ruled but untagged PDFs,
+   Docling, and writing the translation back out as a
+   word-processor file are outside this rule until a later review. This
+   aligns a short structure-tree row. It is not a claim that the translation
+   is semantically right.
+8. **A DOCX list item stays a paragraph and carries its marker.** *(Added
+   2026-12-08, BEL-343. Rules 1–7 are unchanged.)* `w:numPr` (`w:numId`,
+   `w:ilvl`) is read with `word/numbering.xml` (the numbering part named by
+   `word/_rels/document.xml.rels`, otherwise `word/numbering.xml`). `numId` 0
+   is not a list. The block kind stays `heading` or `paragraph`. Optional
+   `list` is `{ numId, ilvl, fmt, marker }` where `fmt` is `bullet` only when
+   `numFmt` is bullet and `decimal` otherwise. `marker` is the level text with
+   `%n` filled from counters in document order. ilvl 0 and 1 are the depths
+   this rule requires; a deeper level uses the same fields. A bullet whose
+   level text is a symbol-font private-use character is shown as `●` at ilvl 0
+   and `○` below that. The marker is reader chrome. It is not prepended to the
+   translation unit, so the learning sink still sees the paragraph text alone.
+   The reader groups consecutive list blocks of one region into `ol` / `ul` /
+   `li`, nested by `ilvl`. A run whose items start below ilvl 0 is indented by
+   that level. This rule does not cover PDF lists, and it does not claim the
+   wording was reviewed.
 
 Module consequences are in §6 (`DocCore` / `DocReader` / `DocStore` / `DocView`); the
 learning-side contract (anchor kind `doc`, caps) is `docs/learning-design.md` §9.7.
@@ -617,6 +690,15 @@ Added 2026-10-28（BEL-103，产品已认 ARCH-SHORT）。这条管线只做一�
 5. **编译与入口隔离。** 原生文件整份 `#if os(macOS)`，install 行也在 `#if os(macOS)` 里。Feature flag `offlineVideoAsr` 默认关，且只在 macOS 桥存在时页面才发得动。不 import 听译 SA client、流式泵，不改默认翻译引擎。
 6. **遥测单独一条** `offline_video_asr_task`（`docs/telemetry-design.md`）。只带 `result` / `code`。不写听译漏斗，也不拿来和本机听写比。
 7. **学习层不挂。** 不写 `LearnStore`，不把 hyp 送进 Collector。capture 仍只读翻译 Renderer 已经显示过的东西。
+
+### 2.9 听译 cascade 分句 — 交付段回溯 ASR 区间 (核心约束 — do not break)
+
+Added 2026-12-01（BEL-20）。可对表文本是 [`docs/cascade-segment-contract.md`](docs/cascade-segment-contract.md)。它对的是 2026-11-28 r1（SHA256 `94518834e78d0707c4e63b2e91e5b5e8eb7632dd2eae4e2d04f59e516e6aaa0e`）：架构 ACCEPT，产品 SPOTCHECK-R1=PASS，2026-12-01 t133u 授权开工。本段只钉边界。触发、阈值和区间算法以那份契约为准，不在这里再写一遍。
+
+1. **网页、YouTube、播客管线不读这条契约。** 删掉听译分句，那些路径的输出不变。
+2. **一条会话只选一次路。** 模型断句，或旧路的标点 / 空闲缓冲。字幕模式留在旧路，不在本契约的交付范围内。
+3. **交付段回溯识别音频。** 整数毫秒区间加 `range_quality`，或者显式 `range_unavailable`。不把墙钟当成音频钟。学习草稿 `draftFor` 不抄这个区间；capture 仍是汇，不是源。
+4. **效果门本拍不标绿。** 重复、丢句首、切坏、降级率、时延要先在开工基线 `9a9cad9bf3375fdb0a7456a11d92609f100cd4b0` 上有读数。BEL-91 的研究数字不是现网门，也不接进产品。
 
 ## 3. Generality — DomSegmenter uses only standard HTML semantics
 
@@ -1241,10 +1323,10 @@ in PR3, not assumed.
 | `PodcastTranslator` | `content/content-podcast.js` | audio subtitles (§2.2): resolve an existing timed transcript (in-page VTT/SRT, RSS `podcast:transcript`, or Spotify synced DOM) → cues → `mergeSentences` → same Engine → viewport-anchored overlay; synced to the `<audio>` element's `currentTime`. Supplies the §2.4 offer (`unavailableAction`) and starts an `AsrSource` session on the user's tap |
 | `AsrSource` | `content/asr-source.js` | the §2.4 source: resolves the media URL, runs tier A (fetch bytes → transcription endpoint → cues) or tier B (CORS probe → crossorigin reload → `captureStream` / `createMediaElementSource` → PCM → `WsTranscribe`), the 3-second silence guard, and one `AbortController` per session. Pushes closed sentences into the harness; never touches the Engine directly |
 | `WsTranscribe` | `content/ws-transcribe.js` | the live-tier transport: one WebSocket client with per-vendor message adapters keyed by the registry's `liveType` (`ws-openai` subprotocol key + `input_audio_buffer.append`; `ws-gemini` `?key=` + `realtimeInput.audio` with the 10-minute reconnect; `ws-meta`). Emits `{kind:'partial'|'final', text, startMs?, endMs?}`; connect timeout, idle heartbeat, never a silent close |
-| `DocCore` | `learn/doc-core.js` | the §2.5 source's pure logic (both hosts): `docId` (content hash), text-item → paragraph grouping for pdf.js pages, pagination for `.docx`/text (`maxChars` / `maxParas`), `unitsFor(page)` (sentence split above ~1 200 chars), `pageStats`, and the learning-side `sourceFor` / `draftFor` / `shouldWrite` with the per-page / per-document caps (`CAPS`). No DOM, no storage — unit-tested in the vm harness |
-| `DocReader` | `learn/doc-reader.js` | file IO: `sniff` (extension + magic bytes), `openPdf(bytes, pdfjs)` → `{pages, textOf(n), imageOf(n)}`, `openDocx(bytes)` (own zip central-directory reader + `DecompressionStream('deflate-raw')` + `DOMParser` over `word/document.xml`), `openText`, `openImage` (canvas downscale → JPEG data URL). pdf.js is injected, never required — the app may hand in a native bridge instead |
+| `DocCore` | `learn/doc-core.js` | the §2.5 source's pure logic (both hosts): `docId` (content hash), text-item → paragraph grouping for pdf.js pages that have no tagged table, `blocksFromDocumentXml` / `blocksFromStruct` (§2.5 rule 7; DOCX `w:numPr` list markers are rule 8), `paginate` / `paginateBlocks`, `unitsFor(page)` (sentence split above ~1 200 chars; table cells stay atomic), `viewNodes` (consecutive list blocks become one `list` node), `pageStats`, and the learning-side `sourceFor` / `draftFor` / `shouldWrite` with the per-page / per-document caps (`CAPS`). No DOM, no storage — unit-tested in the vm harness |
+| `DocReader` | `learn/doc-reader.js` | file IO: `sniff` (extension + magic bytes), `openPdf(bytes, pdfjs)` → `{pages, textOf(n), imageOf(n)}` (structure tree when a page has a non-empty table, otherwise the text layer), `openDocx(bytes)` (own zip central-directory reader + `DecompressionStream('deflate-raw')` + a depth-aware scan of `word/document.xml`, `word/numbering.xml`, and `word/header*.xml` / `word/footer*.xml`), `openText`, `openImage` (canvas downscale → JPEG data URL). pdf.js is injected, never required — the app may hand in a native bridge instead |
 | `DocStore` | `learn/doc-store.js` | the separate IndexedDB `mt-docs` (documents, page texts, OCR results, translations keyed by provider/base/model). Never synced, never in the corpus store, wiped alongside 「清除本机全部数据」 |
-| `DocView` | `learn/doc-view.js` | the reader (both hosts, ids prefixed `docv-`): document list, pager, original + translation per paragraph, ★, retry rows; owns the page-scoped `createEngine` and its tick; reports through callbacks (`pickFile`, `translate`, `ocr`, `onShown`, `onStar`, `onDelete`) and touches no storage itself |
+| `DocView` | `src/shared/doc-view.js` (built to `learn/doc-view.js`) | the reader (both hosts, ids prefixed `docv-`): document list, pager, original + translation per paragraph or per table cell, list markers as `ol`/`ul`/`li` (§2.5 rule 8), ★, retry rows. Table cells stack original above translation and wide tables scroll (§ interaction-spec 表格, BEL-345). Owns the page-scoped `createEngine` and its tick; reports through callbacks (`pickFile`, `translate`, `ocr`, `onShown`, `onStar`, `onDelete`) and touches no storage itself |
 | `HandoffCore` | `app/quick-core.js` | the §2.6 source's pure logic (vm-testable): target-language choice incl. the same-language reversal, the clipboard traps (empty / same-as-last / concealed marker), the 2 000-character capture cap, paragraph splitting for long hand-overs, and reading-order assembly of Vision line boxes |
 | `AppHandoff` | `app/handoff.js` | the single corpus writer for §2.6 (app main page only): `ingest(records)` runs the ordinary gates and `LearnStore.mergeBatch`; drains the iOS App Group inbox on launch / foreground and receives the macOS panel's relayed captures. Anchor kind `handoff` (`learning-design` §9.9) |
 | `AppQuick` | `app/quick.js` | the macOS quick-translate panel page: the shipped bundle in `#quick` mode (boots only `TranslationAPI` + i18n + error copy — no sync, no telemetry init, no `LearnStore`); talks to native over `mtQuick` |

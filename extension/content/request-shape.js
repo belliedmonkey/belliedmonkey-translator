@@ -226,7 +226,7 @@ var RequestShape = (() => {
 
   // ─── 高级参数（用户设的；未设 = 键不存在）────────────────────────────────
   const ADV_KEYS = ['reqTemperature', 'reqMaxTokens', 'reqTimeoutSec', 'reqConcurrency',
-    'reqCustomParams'];
+    'reqCustomParams', 'reqTranslationReasoning', 'reqTranslationPrompt'];
 
   // BEL-257：四把 flow key，记录每个槽里的凭证属于哪个引擎。**不进 SAVE_KEYS**
   // （它们是流程元数据，不是设置页字段；宿主单独写，见 src/store/schema.js）。
@@ -263,12 +263,26 @@ var RequestShape = (() => {
     // 下限 0.01 而不是 0：至少一家（minimax）拒收 0，而「0」在数值输入框里是用户最
     // 容易打出来的边界值。
     reqTemperature: [0.01, 2],
+    // BEL-321：翻译路径最大输出。下限避免填 0；上限 32000 明显高于默认思考消耗
+    // （客户例里 reasoning 用满 2000），稍长段落抬上限后仍能留下译文。
     reqMaxTokens: [16, 32000],
     reqTimeoutSec: [5, 120],
     reqConcurrency: [1, 16],
   };
   let _prefs = {};
   let _ready = null;
+
+  // 翻译路径缺省输出预算。设置留空时用它；不是听译校正的 512，也不覆盖 OCR。
+  const DEFAULT_MAX_OUT_TRANSLATION = 2000;
+  const TRANSLATION_MAX_TOKEN_PRESETS = Object.freeze([2048, 4096, 8192]);
+
+  // 只有 intent==='translate' 才采用用户的 reqMaxTokens。听译校正 / 解析 / 识图
+  // 继续用调用方传入的 budget（512 / 3000 / 等），避免翻译上限把校正额度抬飞。
+  function requestedTranslationMax(prefs, o) {
+    if (!o || o.intent !== 'translate') return undefined;
+    if (prefs && prefs.reqMaxTokens > 0) return prefs.reqMaxTokens;
+    return undefined;
+  }
 
   // 「空即未设」在这一个函数里判定，别处不许再判一次。'' / null / undefined / NaN /
   // 越界 一律 ⇒ 该键不出现在 _prefs 里 ⇒ 三态里的「用户没设」。
@@ -278,6 +292,18 @@ var RequestShape = (() => {
       const raw = res[k];
       if (raw === '' || raw == null) continue;
       if (k === 'reqCustomParams') { out[k] = raw; continue; }   // 不是数值，见下
+      // BEL-320：翻译推理开关。不是数值，不能走 CLAMP。缺省 / 空 = 关闭。
+      if (k === 'reqTranslationReasoning') {
+        const v = String(raw).trim().toLowerCase();
+        if (v === 'on' || v === 'off') out[k] = v;
+        continue;
+      }
+      // BEL-322：自定义翻译提示词，原样保留（只 trim 首尾），不是数值。
+      if (k === 'reqTranslationPrompt') {
+        const v = String(raw);
+        if (v.trim()) out[k] = v.trim();
+        continue;
+      }
       const n = Number(raw);
       if (!isFinite(n)) continue;
       const [lo, hi] = CLAMP[k];
@@ -479,6 +505,102 @@ var RequestShape = (() => {
   // 把表里的推理片段合并进请求体。只有一条形状差异需要翻译（见下），其余原样带过去。
   // 白名单在 registry.test.js 那一侧钉住 —— 这里不做校验，是因为运行时悄悄丢掉一个
   // 字段比发出去更难查：发错了服务端会说话，丢掉了没有任何一方会说话。
+  // ─── BEL-320：翻译路径的 OpenRouter 推理开关 ────────────────────────────
+  // 面向翻译，默认关闭。按现网 GET /api/v1/models 的 reasoning 字段分流：
+  //   mandatory:false → reasoning.enabled:false
+  //   mandatory:true  → reasoning.effort:"low"（不可发 enabled:false / effort:"none"）
+  // 目录拉取失败时用下面这份公开目录快照（2026-12-03，无 key 的 GET，不是付费探针）。
+  // 用户打开开关后不发本开关的关闭/降档片段；能力表里已有的实测推理片段仍照常合并。
+  const OPENROUTER_CATALOG_URL = 'https://openrouter.ai/api/v1/models';
+  const OPENROUTER_REASONING_FALLBACK = Object.freeze({
+    'deepseek/deepseek-v4.1-flash': Object.freeze({
+      mandatory: false, default_enabled: true,
+      supported_efforts: Object.freeze(['max', 'high', 'low', 'none']),
+    }),
+    'qwen/qwen3.7-flash': Object.freeze({
+      mandatory: false, default_enabled: true,
+    }),
+    'z-ai/glm-5.3-flash': Object.freeze({
+      mandatory: true, default_enabled: true,
+      supported_efforts: Object.freeze(['max', 'high', 'low']),
+    }),
+  });
+  let _openRouterCatalog = null;   // id → {mandatory, ...}；null = 尚未摄入现网目录
+
+  function translationReasoningOn(prefs) {
+    return prefs && String(prefs.reqTranslationReasoning || '').toLowerCase() === 'on';
+  }
+
+  function isOpenRouterRequest(url, providerId) {
+    const host = (typeof WireFormat !== 'undefined' && WireFormat.hostOf)
+      ? WireFormat.hostOf(url) : '';
+    if (host === 'openrouter.ai') return true;
+    return String(providerId || '') === 'openrouter';
+  }
+
+  function ingestOpenRouterCatalog(payload) {
+    const rows = payload && (payload.data || payload.models);
+    if (!Array.isArray(rows)) return _openRouterCatalog;
+    const map = Object.assign({}, _openRouterCatalog || {});
+    for (const row of rows) {
+      if (!row || typeof row !== 'object') continue;
+      const id = String(row.id || '').trim();
+      if (!id) continue;
+      const r = row.reasoning;
+      if (!r || typeof r !== 'object') continue;
+      map[id] = {
+        mandatory: r.mandatory === true,
+        default_enabled: r.default_enabled === true,
+        supported_efforts: Array.isArray(r.supported_efforts) ? r.supported_efforts.slice() : undefined,
+      };
+    }
+    _openRouterCatalog = map;
+    return _openRouterCatalog;
+  }
+
+  function resetOpenRouterCatalog() { _openRouterCatalog = null; }
+
+  // 无 key 的公开目录拉取。失败保持快照/已摄入缓存，不抛。不是付费生成探针。
+  function prefetchOpenRouterCatalog(fetchFn) {
+    const f = fetchFn || (typeof fetch === 'function' ? fetch : null);
+    if (!f) return Promise.resolve(null);
+    return Promise.resolve(f(OPENROUTER_CATALOG_URL, { method: 'GET' })).then((res) => {
+      if (!res || res.ok === false) return null;
+      if (typeof res.json === 'function') return res.json();
+      return res;
+    }).then((data) => data ? ingestOpenRouterCatalog(data) : null).catch(() => null);
+  }
+
+  function openRouterCatalogEntry(model) {
+    const id = String(model == null ? '' : model).trim();
+    if (!id) return null;
+    const live = _openRouterCatalog || {};
+    if (live[id]) return live[id];
+    const base = id.split(':')[0];
+    if (base !== id && live[base]) return live[base];
+    if (OPENROUTER_REASONING_FALLBACK[id]) return OPENROUTER_REASONING_FALLBACK[id];
+    if (base !== id && OPENROUTER_REASONING_FALLBACK[base]) return OPENROUTER_REASONING_FALLBACK[base];
+    return null;
+  }
+
+  // 根据目录条目构造关闭/降档片段。没有目录信息就不要猜，免得对不支持的模型发 400。
+  function openRouterReasoningFragment(model) {
+    const entry = openRouterCatalogEntry(model);
+    if (!entry) return null;
+    if (entry.mandatory === true) return { reasoning: { effort: 'low' } };
+    if (entry.mandatory === false) return { reasoning: { enabled: false } };
+    return null;
+  }
+
+  // 只在翻译意图下、且开关未打开时，把关闭/降档合并进请求体（覆盖能力表里同名字段）。
+  // 自定义参数仍在 applyCustom 里最后合并，用户赢。
+  function applyTranslationReasoningSwitch(body, o, shape, prefs) {
+    if (!o || o.intent !== 'translate') return;
+    if (translationReasoningOn(prefs || _prefs)) return;
+    if (!isOpenRouterRequest(o.url, o.providerId)) return;
+    applyReasoning(body, openRouterReasoningFragment(o.model), shape);
+  }
+
   function applyReasoning(body, frag, shape) {
     if (!frag || typeof frag !== 'object') return;
     for (const k of Object.keys(frag)) {
@@ -548,7 +670,7 @@ var RequestShape = (() => {
     if (o.image && fmt !== 'chat-compat') return { error: 'vision_unsupported', caps };
 
     if (fmt === 'messages-compat') {
-      const budget = (p.reqMaxTokens > 0) ? p.reqMaxTokens : o.budget;
+      const budget = requestedTranslationMax(p, o) || o.budget;
       return {
         headers: grantHeaders({
           'Content-Type': 'application/json',
@@ -559,11 +681,14 @@ var RequestShape = (() => {
         }),
         // max_tokens 在这条链路上是**协议必填**，不是可选字段：表说 false 也照发。
         // 一行观测表不能推翻一条 API 契约。
-        body: applyCustom(put({
-          model: o.model, max_tokens: budget, system: o.system,
-          messages: [{ role: 'user', content: o.user }],
-        }, 'temperature', optional(caps.temperature, p.reqTemperature, DEFAULT_TEMPERATURE)),
-        o.providerId),
+        body: (function () {
+          const body = put({
+            model: o.model, max_tokens: budget, system: o.system,
+            messages: [{ role: 'user', content: o.user }],
+          }, 'temperature', optional(caps.temperature, p.reqTemperature, DEFAULT_TEMPERATURE));
+          applyTranslationReasoningSwitch(body, o, 'chat', p);
+          return applyCustom(body, o.providerId);
+        })(),
         extract: extractMessages, caps,
       };
     }
@@ -575,11 +700,12 @@ var RequestShape = (() => {
       // chat-compat 内部生效——那是唯一真有名字分裂的形状。
       put(body, 'max_output_tokens',
         optional(caps.budget === undefined ? undefined : caps.budget !== false,
-          p.reqMaxTokens, o.budget));
+          requestedTranslationMax(p, o), o.budget));
       // 表存的是 chat-compat 的写法，这条形状只有一处不同：reasoning_effort 要写成
       // 嵌套的 reasoning.effort，顶层写法会 400，原话为证：「In the Responses API,
       // this parameter has moved to 'reasoning.effort'」（实测）。其余字段原样带过去。
       applyReasoning(body, caps.reasoning, 'responses');
+      applyTranslationReasoningSwitch(body, o, 'responses', p);
       return { headers: grantHeaders(bearer), body: applyCustom(body, o.providerId), extract: extractResponses, caps };
     }
 
@@ -604,8 +730,9 @@ var RequestShape = (() => {
       // 也丢掉：模型的任务由 translation_options 定义，不由提示词定义。
       put(body, 'temperature', optional(caps.temperature, p.reqTemperature, DEFAULT_TEMPERATURE));
       if (caps.budget !== false) {
-        put(body, 'max_tokens', optional(true, p.reqMaxTokens, o.budget));
+        put(body, 'max_tokens', optional(true, requestedTranslationMax(p, o), o.budget));
       }
+      applyTranslationReasoningSwitch(body, o, 'chat', p);
       return { headers: grantHeaders(bearer), body: applyCustom(body, o.providerId), extract: extractChat, caps };
     }
 
@@ -805,10 +932,11 @@ var RequestShape = (() => {
     // glm-4.6 同一种坏法（24 秒、1995 tok、0 字）；连不以推理著称的 deepseek-v4-flash
     // 也在为每个段落思考 278 tok。三家的字段各不相同，所以表里存的是字段本身。
     applyReasoning(body, caps.reasoning, 'chat');
+    applyTranslationReasoningSwitch(body, o, 'chat', p);
     const budgetName = (typeof caps.budget === 'string') ? caps.budget : 'max_tokens';
     put(body, budgetName,
       optional(caps.budget === undefined ? undefined : caps.budget !== false,
-        p.reqMaxTokens, o.budget));
+        requestedTranslationMax(p, o), o.budget));
     // 最后合并 ⇒ 用户覆盖表。这一行就是「用户赢」。
     return { headers: grantHeaders(bearer), body: applyCustom(body, o.providerId), extract: extractChat, caps };
   }
@@ -886,7 +1014,12 @@ var RequestShape = (() => {
     // 测试直接对它们断言，避免再抄一份 grant id 列表。
     GRANT_IDS, grantHosts, isGrantEndpoint, ownerOf, preflightError, hostOfUrl,
     extractChat, extractMessages, extractResponses, stripThink,
-    DEFAULT_TEMPERATURE, UNKNOWN, ADV_KEYS, CLAMP, translateLang, starvedByReasoning, applyReasoning,
+    DEFAULT_TEMPERATURE, DEFAULT_MAX_OUT_TRANSLATION, TRANSLATION_MAX_TOKEN_PRESETS,
+    UNKNOWN, ADV_KEYS, CLAMP, translateLang, starvedByReasoning, applyReasoning,
+    requestedTranslationMax,
+    ingestOpenRouterCatalog, resetOpenRouterCatalog, prefetchOpenRouterCatalog, openRouterCatalogEntry, openRouterReasoningFragment,
+    applyTranslationReasoningSwitch, translationReasoningOn, isOpenRouterRequest,
+    OPENROUTER_CATALOG_URL, OPENROUTER_REASONING_FALLBACK,
     // 设置页用 CUSTOM_FORBIDDEN 来告诉用户「哪些键会被忽略」。它必须是**同一份**常量 ——
     // 界面上说的和运行时做的不一致，比不说更糟。
     customFor, applyCustom, CUSTOM_FORBIDDEN,

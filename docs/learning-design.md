@@ -3134,6 +3134,10 @@ https://claude.ai/code/artifact/36a2cded-50a7-4713-a854-d5bdf327e40f 。
 **App 专属**，理由与播客模式同一条：它要一个能在锁屏后继续录音的音频会话，而 Safari
 扩展页没有任何会话可言（§9.5 开头）。iPhone 优先，macOS App 同步做（用户 09-06 裁定）。
 
+听译分句的可对表文本在 `docs/cascade-segment-contract.md`（BEL-20，边界见
+`docs/domain-design.md` §2.9）。交付段可以带识别音频的整数毫秒区间，供回溯这一句对应哪一段
+音频。`draftFor` 的锚点仍是墙钟上的会话偏移，不抄 `row.asr`。删掉这段区间，进语料的草稿不变。
+
 ### 它写什么：定稿句对，作为新来源「对话」
 
 与播客模式相反，**这个模式写**。每一句定稿（转写闭合成整句 + 译文到达）都是一次真实的
@@ -3562,6 +3566,9 @@ zh → th → ko → fr → ja → es → la → ru → ur → ko → el → ar 
    代价：清晰音频上第一句的预览再晚 ~1.5s。
 2. **silero VAD 只把话音喂给 LID**（`MTDeviceVad`，644KB，走既有模型通道、sha256 钉住）。
    `MTDeviceLid.feed(_:speech:)` 的 `speech` 现在由它给（拿不到 VAD ⇒ 退回原来的能量门）。
+   **2026-11-30 BEL-328**：VAD 与 LID 登记进同一张 `bt_model_sources`（`kind=vad`），客户端补
+   `urlAlt=?src=other`，下载失败走 LID 同一条 `ModelSources` 换边链。现网中继仍是固定 302 到国内源，
+   `?src=other` 不会换边 —— 发布许可前不要写成已生效；公仓 `deploy/models-relay/` 只是目标稿。
    实测它单独不够：**只喂 VAD 确认的语音段，whisper-tiny 在这条音频上仍只有 19% 判成泰语**
    （`en 4 / de 3 / th 4 / sv 2 / es·fi·la·fr·pt·ms·da·zh 各 1`，VAD 判出 43% 的声音是语音）。
 
@@ -3952,6 +3959,9 @@ macOS 26 ⇒ 不冲突。
 按 `pencil-draft` 先出稿过审。
 
 ## 9.7 文档翻译 (document translation) — 两端（2026-09-11）
+
+*(2026-12-01, BEL-317.)* 翻译单元可以是一个单元格。`mt-docs` 的页可以存结构块，并带 `ir: 1`；库仍是 v1，不 bump `DB_VERSION`。采集上限不变（每页 10 句、每份 100 句）。这不是译文质量的结论。
+
 把 domain-design §2.5 那条「上传的文件是第四种来源」落到学习层：用户上传 PDF / Word /
 图片，阅读器**打开一页翻一页**；读过的页里的句对进语料，来源类别叫**「文档」**，默认开
 （设置项「文档进复习」`docCapture`），且**限量**。
@@ -4592,6 +4602,38 @@ Every surface that currently says "no telemetry", and what replaces it — all i
 
 The Gate B sentence above ("**not** Usage Data, since there is still no telemetry")
 is superseded by this table; it is left in place as history.
+
+#### Gate D field list amendment (2026-12-08) — extension `auth_ok`
+
+The verbatim one-sentence disclosure above（匿名用量、事件体不带文本）still holds and is **not** rewritten. This amendment extends the **per-surface field list** so privacy pages and this Gate list extension login-success reporting in the same version: anonymous `auth_ok` on Safari / Chrome / Firefox (closed `provider` / `method` enums; no `user_id` on the anonymous event) and the first-party `bt_auth_ok` account↔install ledger with `host` = actual extension host. China ≡ intl. Does **not** unfreeze other ext-frozen events, merge, deploy production ingest, or publish live privacy pages.
+
+| Event / ledger | Closed fields (no page content, no tokens) | Meaning |
+|---|---|---|
+| `auth_ok` （扩展解冻） | `surface: login` · `launch_id` · `provider: apple \| google \| email \| phone \| unknown` · `method: signup \| signin`（空 method 整键省略） | Extension login success (login:true paths only). Anonymous; never carries `user_id`. Refresh / session restore do not emit. China ≡ intl. |
+| `bt_auth_ok` （第一方窄口，扩展同发） | `user_id` ↔ `install_id` · `host: safari \| chrome \| firefox` · `provider` · `method` · `flavor` | First-party sign-in ledger for support/abuse only; not third-party analytics. Telemetry off deletes matching rows (existing principle). Host must not be written as `app` from the extension path. |
+
+Short-check / product spot-check of the landing must pass before anyone claims Gate D is signed for ship. Measuring coverage ≠ proving extension login conversion.
+
+#### Gate D field list amendment (2026-12-08) — `live_gate` floor对照四键
+
+The verbatim one-sentence disclosure above（匿名用量、事件体不带文本）still holds and is **not** rewritten. This amendment only extends the **per-surface field list** for the existing `live_gate` event（不另起事件名）: privacy pages and this Gate must list the four closed floor-contrast fields in the same version. China ≡ intl. No audio, no transcript text. Does **not** authorize UI copy / re-probe / grey-card changes, merge, or production ingest deploy.
+
+| Event | Closed fields (no audio, no text) | Meaning |
+|---|---|---|
+| `live_gate` （既有事件扩属性） | 既有字段保持 · 新增 `floor_os_major`（int=26，功能门槛）· `device_os_major`（int，读不到省略）· `os_version_source: ua \| native \| missing` · `probe_native_kind: ok \| os_api \| no_transcriber \| ua_unreadable \| timeout \| locale \| other` | Home-entry gate: add machine-vs-floor contrast. `probe_native_kind` is taken **before** `result` is composed; must not be reverse-inferred from `result`. App only; China ≡ intl. Not production-ingest approved by this docs edit alone. |
+
+Short-check / product spot-check of the landing must pass before anyone claims Gate D is signed for ship. This amendment does **not** claim true-below vs misclassification is already resolved.
+
+#### Gate D field list amendment (2026-12-07) — `listen_rescue_obs`
+
+The verbatim one-sentence disclosure above（匿名用量、事件体不带文本）still holds and is **not** rewritten. This amendment only extends the **per-surface field list** obligation: when the client emits `listen_rescue_obs`, privacy pages and this Gate must list the event and its closed fields in the same version.
+
+| Event | Closed fields (no audio, no text) | Meaning |
+|---|---|---|
+| `listen_rescue_obs` | `launch_id` · `surface: listen \| live_caption` · `locale_pair` · `lead_punct_seen` · `en_partial_at_punct` · `rescue_lead_before` · `intake_primary` · `attrib_catchup_seen` · `rescue_kind` · `default_t0_join` · `rem_head_class` · `rem_mismatch_seen` · `punct_final_n` · `rescue_lead_n` | Listen-session end: rescue-path side evidence — whether a true lead-punctuation final appeared, whether a rescue path ran, whether attribution catch-up ran, etc. Never speech or wording. Cannot alone prove a prefix was dropped and not restored. App only; China ≡ intl. Not production-ingest approved by this docs edit alone. |
+
+`default_t0_join=yes` is side evidence only — **not** proof of rescue. Short-check / product spot-check of the landing must pass before anyone claims Gate D is signed for ship.
+
 
 ### Gate E — ships with 对话 · 实时听译 (§9.6)
 

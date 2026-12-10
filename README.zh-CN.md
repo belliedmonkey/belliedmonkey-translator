@@ -28,7 +28,7 @@
   &nbsp;
   <a href="https://chromewebstore.google.com/detail/ilnmffeejeohomjelipejdldhkjeoinf"><img alt="Chrome 扩展" src="https://img.shields.io/badge/Chrome-安装扩展-4285F4?logo=googlechrome&logoColor=white"></a>
   &nbsp;
-  <a href="https://addons.mozilla.org/firefox/addon/belliedmonkey-translator/"><img alt="Firefox 扩展" src="https://img.shields.io/badge/Firefox-安装扩展-FF7139?logo=firefoxbrowser&logoColor=white"></a>
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/%E5%A4%A7%E8%82%9A%E7%8C%B4%E7%BF%BB%E8%AF%91/"><img alt="Firefox 扩展" src="https://img.shields.io/badge/Firefox-安装扩展-FF7139?logo=firefoxbrowser&logoColor=white"></a>
 </p>
 <p align="center">
   <a href="https://belliedmonkey.com/"><b>中国站 belliedmonkey.com</b></a>
@@ -65,7 +65,7 @@
 |---|---|
 | **iPhone · iPad · Mac**（App + Safari 扩展） | [**App Store**](https://apps.apple.com/app/belliedmonkey-translator/id6787190032) —— 三个平台共用同一个 App 记录；需要 iOS 16.4 / macOS 13.3 或更新 |
 | **Chrome · Edge**（桌面） | [**Chrome 网上应用店**](https://chromewebstore.google.com/detail/ilnmffeejeohomjelipejdldhkjeoinf) —— 商店审核慢，也可直接下载[**最新 ZIP**](https://github.com/belliedmonkey/belliedmonkey-translator/releases/latest/download/belliedmonkey-translator-chrome.zip)，步骤见下 |
-| **Firefox**（桌面 · Android） | [**Firefox 附加组件**](https://addons.mozilla.org/firefox/addon/belliedmonkey-translator/) |
+| **Firefox**（桌面 · Android） | [**Firefox 附加组件**](https://addons.mozilla.org/en-US/firefox/addon/%E5%A4%A7%E8%82%9A%E7%8C%B4%E7%BF%BB%E8%AF%91/) |
 | **中国大陆** | 另一个版本：[**大肚猴翻译**](https://apps.apple.com/cn/app/id6789718038)，只带境内引擎，站点在 [belliedmonkey.com](https://belliedmonkey.com/) |
 | **iPhone 上的 Chrome / Firefox** | 做不到 —— iOS 禁止 Safari 以外的浏览器装扩展。这是平台规则，不是本项目的缺口 |
 
@@ -151,6 +151,8 @@ macOS 上的「允许未签名的扩展」开关**每次重启 Safari 都会复�
 - **免费、GPL-3.0**；登录后可领一份我们出的 0.2 美元免费额度
 - **文档翻译** —— 上传 PDF、Word 或图片（扫描页走你自己的多模态引擎），打开一页翻一页、双语对照；读过的句子可进复习（每页、每份都有上限）
 - **Agent 插件（1.22.0）** —— Claude Code 与 Codex 可通过本机 MCP（stdio）驱动大肚猴翻译。七个动作与 App 一致：就绪检查、打开设置、实时字幕、网页翻译、视频字幕、学习采集、讲解或练习。敏感动作会先在本机请你确认。面向连接流程的远程 MCP 已上线（见下方 Agent 插件）；它只做编排，网页、字幕与麦克风仍在本机。
+- **这一版的新变化（1.23.5）** —— App 第一次静默领取免费额度成功后，会出示一张回执，上面有「开始第一次听译」和「开始第一次实时字幕」两个入口；选一个就进入一次性陪跑，第一次翻译成功后陪跑结束。回执不会自动开麦，开麦前仍会照常确认设备和麦克风。引擎的「高级参数」里，「翻译时使用推理」对 OpenRouter 默认关闭：可以关掉推理的模型会关掉，必须推理的模型会降到最低档，需要时可以再打开。同一处可以设置「翻译最大输出 Token」：默认 2000，可填 16–32000，也可选用 2048 / 4096 / 8192。还可以填写「自定义翻译提示词」，例如让人名、专名保持不译，或指定阅读文风，默认留空。免费额度用完时，停机卡有两个按钮：「去看额度」打开免费额度卡，「填自己的 Key」直接去填自己的 Key。
+- **这一版的新变化（1.23.4）** —— 首启语言包下载失败时，可以先进入应用、稍后补包。领取免费额度失败时不再误报「额度已用完」，断网与超时会提示重试。用 Apple 登录失败时，可重试或改用邮箱 / Google。翻译失败提示更准确，并按原因区分。自有 key 与免费额度令牌继续隔离。
 - **这一版的新变化（1.23.3）** —— 合回 1.23.2-intl 已上架的用户可见面：泰语语音识别（Grok）与只留在本机的 Key、字幕台与分屏字幕布局、Duo 首页卡片。同时带上 197/198/199/212：默认浏览器引导、Mac 登录与设置在 ≥720 窗口宽度的布局、Mac 首次启用/文档/播客的宽窗布局，以及设置侧栏「完成」回到首页。
 - **配额与字幕默认**：切回已缓存的语言包后，「配额已满」提示卡会立刻消失。字幕的视频语言默认改为「自动」。
 - **Mac 设置与听译行**：宽窗口下字幕与语言行保持一行；设置页有「返回」回到上一级，「完成」仍关闭设置。
@@ -161,6 +163,7 @@ macOS 上的「允许未签名的扩展」开关**每次重启 Safari 都会复�
 
 听译仍在持续改进，这一版不声称已经完成。
 
+- **这一版的新变化（1.23.2）** —— 中国版的免费额度翻译恢复正常。实时字幕与对话的中文译文此前每一句都会失败，原因是 App 里内置的中继地址失效；现在改走新的中继，译文恢复。
 - **这一版的新变化（1.22.3）** —— Safari 扩展一旦碰到终局失败就立刻停下，不再自动翻完这一页或剩下的字幕：免费额度用完（`credit_exhausted`）、额度池暂不可用（`grant_unavailable`）、模型不在免费名单（`model_not_allowed`）、或密钥被拒绝（`auth`）。Chrome 与 Firefox 走同一处停机。超时要连续失败 5 次才暂停。普通的 HTTP 错误、网络错误或限流（429）仍只在这一行上重试，不会被当成密钥无效。需要确认的 Agent 动作仍只在本机请你确认。编程宿主通过 MCP 驱动翻译时，网页翻译、视频字幕翻译和讲解或练习可以用宿主订阅付账，也可以用宿主自己的密钥，中国版和国际版都一样。App 会记下第一次听译的步骤（权限、开始、失败、翻译有没有发出）用来改进听译，不含音频，也不含原文或译文。语言包下载时有一条总进度，进度条旁边是百分比和大约体积。下载成功后这一屏会自己离开：首次启用回到首页，从设置里开始的则回到设置。设置里有「语言包与朗读」，用来看语言包和朗读的状态。选语言时标题是「选择语言」，说明是「勾选你要听译的语言」；下载时标题是「正在下载」，说明是「可以切到后台，下完再回来」。在「一键」和「分项」之间切换会先请你确认，免得没在用的那一种配置被悄悄盖掉。听译的句子列表把最新一句放在最上面。
 - **这一版的新变化（1.23.1）** —— Mac 窗口宽度 ≥720 时，App 首页把「对话 · 实时听译」与「实时字幕」并排成两张等高卡片，不再上下各占满一行。每张卡的动作按钮只写界面语言的一句、收在卡内右下角；固定英文对照移到标题下方。App 深色外观改用设计稿的暖棕黑，扩展的三个页面仍用共享配色。Mac 的设置里可以「连接此设备到助手」：先在本机确认，然后才把这台 Mac 的可达状态告诉已经接上的助手；深链或 MCP 入站要打开设置时，也会先在本机确认。那张确认卡只说明会打开设置页 —— 不开麦、不读页、不写学习库。
 - **这一版的新变化（1.22.4）** —— 中国版的匿名用量事件现在与国际版是同一套：用了哪些功能，以及免费额度是领取了还是用完了。不含网页内容，不含音频，不含原文。这些事件仍在境内上报。设置里一个开关可以关掉，和国际版一样。
@@ -262,7 +265,7 @@ Web Component 也覆盖了 —— 开放的 shadow root 会被遍历，所以把
 
 这里不给产品质量、延迟或成本排名。两条索引：
 
-- 全链路阶段和各业务形态的计划：[`docs/baselines/README.md`](docs/baselines/README.md)。那里的端到端仍是待测。计划正文抄自仍开放的 [PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663)，HEAD `e5a17a1c046a4df370c95ba2731b20e2e14eaeea`。该 PR 继续开放。本树没有它的 `eval/` 实现，把说明收进来也不是合并那个 PR。
+- 全链路阶段和各业务形态的清点：[`docs/baselines/README.md`](docs/baselines/README.md)。机器可读矩阵是 12 形态 × 11 阶段（132 格）。`node eval/baselines/check.js` 核对证据摘录还在源码里。`measurement` 仍是 `none`。端到端质量、延迟、成本仍待测。真实失败样本仍是 0。[PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663) 已关闭且未合并；本树的 `eval/baselines/` 是把那套离线入口重放过来供评审，不是合并，也不是质量通过。
 - 36 条 SpeechAnalyzer 与 SenseVoice 组件实验和 partial LLM 评委：[`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md)。下一步研究说明：[`OPENBOT-HANDOFF.zh.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/OPENBOT-HANDOFF.zh.md)。封袋原文是 [`README.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/README.md)。
 
 归档文件里能核对的组件事实（`ranking` 为 false，不是产品分，也不是排行榜）：
@@ -275,9 +278,19 @@ Web Component 也覆盖了 —— 开放的 shadow root 会被遍历，所以把
 
 实验目录里的脚本只复现隔离证据，不是产品入口，也不能直接拿去付费。DeepSeek 只有一张未做实验的研究卡：[BEL-258](https://linear.app/belliedmonkey/issue/BEL-258/研究评估deepseek-全能力-api-能否成为一键配置新选择)。
 
+## 可验证的亮点
+
+这一节只写当前树里已经记下的事实。按分形态协议，质量、延迟、成本仍待测。
+
+- 基线索引是 [`docs/baselines/README.md`](docs/baselines/README.md)：12 形态 × 11 阶段。`node eval/baselines/check.js` 核对证据摘录还在源码里。`measurement` 仍是 `none`。真实失败样本仍是 0。
+- 协议是 [`docs/baselines/protocol.md`](docs/baselines/protocol.md)。抽取运行器是 `node eval/baselines/runner/run.js --mode extract`。这一版拒绝 `--mode translate`，加上 `--allow-translate` 也拒绝。一次抽取记下 `requests: 0`、`billed: "none"`、`officialRun: false`、`qualityPass: false`。stdout 不打印分数。
+- 许可公开文档输入不写进 `frozen-sets.json`，改集就是新的 `setVersion`。v1 是 [`eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json`](eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json)（Ofsted 咨询结果报告的 DOCX 与 PDF）。v2 是 [`eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json`](eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json)（抄入 v1 的两条，再加上 TNA《Open Government Licence: Guidance for information providers》PDF，以及 DWP Leader's Guide on Accessibility v0.1 DOCX）。两份文件的 `kind` 都是 `licensed-public-input`，`officialRun` 与 `qualityPass` 都是 false。`eval/baselines/frozen-sets.json` 仍只有空目录切集 `bel251-set-20261201-s0`。
+- 文档形态是 [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md)。这一形态仍待测。
+- 下一节的表是 [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md) 里的 2026-11 快照。这些数字没有按本协议重测，只作历史引用。
+
 ## 效果与业界水位（2026-11）
 
-大肚猴听译/字幕当前管线：**端上 SpeechAnalyzer → VAD/LID/切句 → 云端 qwen plus（修正+翻译）→ 本地 TTS**。（仅认 App Store 上架路径；研究 tip 另标。）更完整的说明见 [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md)。后来的源码清点在 [`docs/baselines/inventory.md`](docs/baselines/inventory.md)，那是 PR #663 上的读数，不是一次新测量。
+下面这张表是 [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md) 里的 2026-11 快照。这些数字没有按分形态协议重测，只作历史引用。当前树实际接了哪条路由，写在 [`docs/baselines/inventory.md`](docs/baselines/inventory.md)。那份清点是接线刷新，测量仍待测。
 
 | 维度 | 我们（有数） | 业界公开锚（第三方/厂商） | 差距一句话 |
 |---|---|---|---|
@@ -393,8 +406,9 @@ Web Component 也覆盖了 —— 开放的 shadow root 会被遍历，所以把
 所以这里把标准的 MV3 架构倒了过来：**所有服务商的 `fetch()` 都在 content script 里执行**
 （[`extension/content/translation-api.js`](extension/content/translation-api.js)），
 content script 直接从 `chrome.storage.local` 读设置，而不是去问 worker。
-[`extension/background.js`](extension/background.js) 只有 326 行，负责默认值、角标和清缓存 ——
-它从不在关键路径上。
+[`extension/background.js`](extension/background.js) 只有 425 行，负责默认值、角标、清缓存和
+尽力而为的匿名遥测转发（BEL-277：页面 CSP 能拦住内容脚本的 `fetch`，所以 ingest 的 POST 由
+worker 代发）—— 它从不在翻译的关键路径上。
 
 ### 字幕是怎么拿到的
 
@@ -423,7 +437,9 @@ npm run test:layout   # 44 个排版 fixture，跑在真实无头 Chrome 上（N
 | 文档 | 它拥有什么 |
 |---|---|
 | [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md) | 已归档的 36 条组件记录。评委 partial，人审 0，不是产品排名。 |
-| [`docs/baselines/README.md`](docs/baselines/README.md) | 从仍开放的 PR #663 抄来的分形态计划。端到端未测。该 PR 的 `eval/` 代码不在本树。 |
+| [`docs/baselines/README.md`](docs/baselines/README.md) | 分形态清点，以及离线检查 `eval/baselines/check.js`。端到端仍待测。不是质量通过。 |
+| [`docs/baselines/protocol.md`](docs/baselines/protocol.md) | 抽取运行器，以及许可输入集 v1 与 v2。`officialRun` 与 `qualityPass` 仍是 false。翻译模式会被拒绝。 |
+| [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md) | 文档形态协议。仍待测。 |
 | [`docs/domain-design.md`](docs/domain-design.md) | 领域模型：`source → Extractor → units → Engine → Renderer`、零站点选择器规则、provider 注册表。**改这里必须先过人工评审。** |
 | [`docs/verification-spec.md`](docs/verification-spec.md) | 一切如何被验证。全矩阵规则、各平台的坑、诚实性规则。 |
 | [`docs/interaction-spec.md`](docs/interaction-spec.md) | 面向用户的交互与排版约束。 |

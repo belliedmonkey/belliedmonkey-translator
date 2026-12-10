@@ -26,6 +26,10 @@ export const KEYS = ['grantBalance', 'grantTail', 'apiKey', 'ttsApiKey', 'sttApi
 
 let last = null;               // 最后一次已知快照（含 stale 标记）
 let inflight = null;           // 合并同一次进前台的并发刷新
+// BEL-323：账号代际。换号 / 退出时 clear() 递增它；clear() 之前发出、之后才回来的
+// 刷新属于上一账号，**一个字节都不许写**（否则 A 的 $0.20/$0.20 会在 B 登录后
+// 覆盖 storage 里 B 的余额，设置页于是仍显示「用尽」）。
+let generation = 0;
 let watching = false;
 const subscribers = new Set();
 
@@ -142,8 +146,11 @@ export function refresh(opts) {
   const storage = o.storage || null;
   const now = typeof o.now === 'function' ? o.now : Date.now;
   if (inflight) return inflight;
-  inflight = (async () => {
+  const gen = generation;
+  const stale = () => gen !== generation;
+  const p = (async () => {
     const settings = o.settings || await read(storage, KEYS);
+    if (stale()) return noopResult(null, 'account_changed');
     const prev = normalize(settings && settings.grantBalance) || current();
 
     // 没有额度规格（中国版官方额度 / 关闭的构建）或翻译槽不是额度：没有可刷的。
@@ -154,6 +161,7 @@ export function refresh(opts) {
     if (!token) return noopResult(prev, 'signed_out');
 
     if (!o.force && prev && LearnGrant.fresh(prev, now())) {
+      if (stale()) return noopResult(null, 'account_changed');
       notify(prev, { source: 'cache' });
       return { ok: true, code: 'fresh', balance: current() };
     }
@@ -171,35 +179,43 @@ export function refresh(opts) {
         headers: { Authorization: 'Bearer ' + token },
       });
     } catch (_) {
-      return markStale(storage, prev, 'offline', now);
+      return markStale(storage, prev, 'offline', now, stale);
     }
-    if (!res || !res.ok) return markStale(storage, prev, 'http_' + ((res && res.status) || 0), now);
+    if (stale()) return noopResult(null, 'account_changed');
+    if (!res || !res.ok) return markStale(storage, prev, 'http_' + ((res && res.status) || 0), now, stale);
     let body = {};
-    try { body = await res.json(); } catch (_) { return markStale(storage, prev, 'bad_json', now); }
+    try { body = await res.json(); } catch (_) { return markStale(storage, prev, 'bad_json', now, stale); }
+    if (stale()) return noopResult(null, 'account_changed');
     const spent = Number(body && body.spent_usd);
     const limit = Number(body && body.limit_usd);
     if (!Number.isFinite(spent) || !Number.isFinite(limit) || !(limit > 0)) {
-      return markStale(storage, prev, 'bad_body', now);
+      return markStale(storage, prev, 'bad_body', now, stale);
     }
+    if (stale()) return noopResult(null, 'account_changed');
     const bal = { spentUsd: spent, limitUsd: limit, at: now() };
     await write(storage, { grantBalance: bal });
+    if (stale()) return noopResult(null, 'account_changed');
     notify(bal, { source: 'refresh' });
     return { ok: true, code: '', balance: current() };
-  })().finally(() => { inflight = null; });
-  return inflight;
+  })().finally(() => { if (inflight === p) inflight = null; });
+  inflight = p;
+  return p;
 }
 
-async function markStale(storage, prev, code, now) {
+async function markStale(storage, prev, code, now, stale) {
+  if (stale && stale()) return noopResult(null, 'account_changed');
   const at = now();
   if (!prev) return noopResult(null, code);
   const bal = Object.assign({}, prev, { stale: true, staleReason: code, staleAt: at });
   await write(storage, { grantBalance: bal });
+  if (stale && stale()) return noopResult(null, 'account_changed');
   notify(bal, { source: 'stale', code });
   return noopResult(current(), code, { stale: true });
 }
 
 // 退出登录 / 清本机数据时由宿主清掉内存快照，避免下一次 refresh 用另一个账号的余额。
 export function clear() {
+  generation += 1;     // 在途刷新的回执到此作废
   last = null;
   inflight = null;
   notify(null, { source: 'clear' });

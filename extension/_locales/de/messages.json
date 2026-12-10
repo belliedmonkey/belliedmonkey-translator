@@ -280,10 +280,10 @@
     "message": "Leer = 0,3. Niedriger bedeutet gleichmäßigere Übersetzungen."
   },
   "label_adv_max_tokens": {
-    "message": "Max. Ausgabelänge pro Anfrage"
+    "message": "Max. Ausgabetokens für die Übersetzung"
   },
   "options_adv_max_tokens_hint": {
-    "message": "Leer = 2000. Erhöhen, wenn lange Absätze abgeschnitten werden."
+    "message": "Gilt nur für die Übersetzung. Standard 2000. Eingabe 16–32000 oder 2048 / 4096 / 8192. Die Obergrenze liegt klar über typischem Reasoning-Verbrauch, sodass ein etwas längerer Absatz nach dem Anheben noch einen Übersetzungstext behält. Das Korrekturbudget 512 ist unberührt."
   },
   "label_adv_timeout": {
     "message": "Zeitlimit pro Anfrage (Sekunden)"
@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "Diese Seite: {units} Absätze · etwa {chars} Zeichen"
   },
+  "doc_page_stat_grid": {
+    "message": "Diese Seite: {units} Einheiten · {tables} Tabellen · etwa {chars} Zeichen"
+  },
+  "doc_region_header": {
+    "message": "Kopfzeile"
+  },
+  "doc_region_footer": {
+    "message": "Fußzeile"
+  },
   "doc_go_settings": {
     "message": "Einstellungen →"
   },
@@ -3784,6 +3793,30 @@
   "firstrun_packs_stt_slow": {
     "message": "Der Download des System-Sprachpakets hängt — Verbindung prüfen und erneut versuchen."
   },
+  "firstrun_packs_system_wait": {
+    "message": "Warten auf das Systemsprachpaket – bis zu etwa 2 Minuten"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "Das Systemsprachpaket ist innerhalb von 2 Minuten nicht zurückgekommen. Du kannst es erneut versuchen. Das ist nicht unbedingt ein Netzwerkproblem."
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "Erneut versuchen in {n} s"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "Später in den Einstellungen erneut versuchen"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "Die Dateiprüfung dieses Sprachpakets ist fehlgeschlagen (Laden oder Prüfsumme). Es wird vorerst nicht automatisch erneut versucht; du kannst es später unter Einstellungen › Sprachpakete erneut versuchen."
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "Dieses Sprachpaket hat das heutige Wiederholungslimit erreicht. Du kannst „Pakete später hinzufügen und fortfahren“ wählen und es später in den Einstellungen erneut versuchen."
+  },
+  "firstrun_packs_disk_full": {
+    "message": "Nicht genügend Gerätespeicher. Speicherplatz freigeben und erneut versuchen."
+  },
+  "firstrun_packs_unsupported": {
+    "message": "Dieses Gerät unterstützt dieses Sprachpaket nicht."
+  },
   "engine_status_ok": {
     "message": "Mit der Anmeldung eingerichtet: Übersetzen · Transkription · Vorlesen — hier sofort nutzbar"
   },
@@ -3979,6 +4012,9 @@
   "listen_ptt_preparing_why": {
     "message": "Das lokale Erkennungspaket wird vorbereitet…"
   },
+  "listen_ptt_subtitle_only": {
+    "message": "Im Untertitelmodus gibt es keine Gesprächs-Mikrofontasten"
+  },
   "listen_pill_pct": {
     "message": "{lang} {pct}%"
   },
@@ -4127,10 +4163,10 @@
     "message": "Freiguthaben aufgebraucht"
   },
   "fail_credit_next": {
-    "message": "Kanal wechseln oder eigenen API-Key eintragen."
+    "message": "Öffnen Sie die Freiguthaben-Karte, um den Stand zu prüfen, das Konto zu wechseln oder einen eigenen Key zu verwenden."
   },
   "fail_go_grant": {
-    "message": "Kanal wechseln"
+    "message": "Guthaben ansehen"
   },
   "fail_fill_key": {
     "message": "Eigenen Key eintragen"
@@ -4139,7 +4175,7 @@
     "message": "Pool gerade nicht verfügbar"
   },
   "fail_grant_next": {
-    "message": "Nicht aufgebraucht. Später erneut versuchen oder den Kanal wechseln."
+    "message": "Nicht aufgebraucht. Später erneut versuchen oder das Guthaben ansehen."
   },
   "fail_model_title": {
     "message": "Modell steht nicht auf der Freiliste"
@@ -4324,6 +4360,18 @@
   "settings_group_speech": {
     "message": "Vorlesen & Wiederholen"
   },
+  "settings_back": {
+    "message": "Zurück"
+  },
+  "settings_row_auto_read": {
+    "message": "Automatisch vorlesen"
+  },
+  "settings_row_remind": {
+    "message": "Wiederholungserinnerung"
+  },
+  "settings_quota_detail": {
+    "message": "Details"
+  },
   "settings_row_tts_rate": {
     "message": "Geschwindigkeit"
   },
@@ -4469,5 +4517,38 @@
   "fail_streak_next": {
     "message": "Diese Engine hatte 3 Fehlschläge in Folge; der letzte war HTTP 429 (Ratenlimit). Meist liegt es an der Konfiguration oder am Kontingent, ein Engine-Wechsel ist schneller; du kannst es auch noch einmal versuchen.",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "Beim Übersetzen Reasoning verwenden"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "Standardmäßig aus. Manche OpenRouter-Modelle verbrauchen das Ausgabelimit fürs Nachdenken, sodass ein etwas längerer Absatz ohne Übersetzungstext zurückkommen kann. Abschaltbare Modelle werden ausgeschaltet; Modelle mit Pflicht-Reasoning werden auf die niedrigste Stufe gesetzt. Einschalten, wenn Sie Reasoning wieder wollen."
+  },
+  "label_adv_translation_prompt": {
+    "message": "Eigenes Übersetzungs-Prompt"
+  },
+  "options_adv_translation_prompt_placeholder": {
+    "message": "z. B.: den Namen „Ada“ nicht übersetzen; schriftlicher Stil zum Lesen."
+  },
+  "options_adv_translation_prompt_hint": {
+    "message": "Standardmäßig leer. Wird in die an das Modell gesendeten Übersetzungsanweisungen übernommen, für Namen, Eigennamen und Lesestil. Es werden keine beliebigen JSON-Requestkörper geöffnet."
+  },
+  "grant_receipt_title": {
+    "message": "Kostenloses Guthaben ist bereit"
+  },
+  "grant_receipt_body": {
+    "message": "Ihr Testguthaben ist abgeholt. Starten Sie das Mikrofon echt mit Zuhören oder Live-Untertiteln — nur eine Seite öffnen zählt nicht. Geräte- und Mikrofonbestätigung kommen zuerst; nichts startet automatisch."
+  },
+  "grant_receipt_cta_listen": {
+    "message": "Erstes Zuhören starten"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "Erste Live-Untertitel starten"
+  },
+  "grant_receipt_dismiss": {
+    "message": "Später"
+  },
+  "grant_companion_tip": {
+    "message": "Einmalige Begleitung: sagen Sie ein bis zwei Sätze und warten Sie auf die Übersetzung. Nach dem ersten Erfolg erscheint dieser Hinweis nicht mehr."
   }
 }

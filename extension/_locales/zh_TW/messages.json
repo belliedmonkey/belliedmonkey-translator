@@ -280,10 +280,10 @@
     "message": "留空使用 0.3。數值越低譯文越穩定。"
   },
   "label_adv_max_tokens": {
-    "message": "單次最大輸出長度"
+    "message": "翻譯最大輸出 Token"
   },
   "options_adv_max_tokens_hint": {
-    "message": "留空使用 2000。長段落被截斷時可調高。"
+    "message": "只作用於翻譯路徑，預設 2000。可填 16–32000，也可選用 2048 / 4096 / 8192。上限高於預設思考消耗，稍長段落調高後仍能留下譯文。聽譯校正額度 512 不受此項影響。"
   },
   "label_adv_timeout": {
     "message": "單次請求逾時（秒）"
@@ -2813,6 +2813,15 @@
   "doc_page_stat": {
     "message": "本頁 {units} 段 · 約 {chars} 字"
   },
+  "doc_page_stat_grid": {
+    "message": "本頁 {units} 個單元 · {tables} 張表 · 約 {chars} 字"
+  },
+  "doc_region_header": {
+    "message": "頁首"
+  },
+  "doc_region_footer": {
+    "message": "頁尾"
+  },
   "doc_go_settings": {
     "message": "去設定 →"
   },
@@ -3785,6 +3794,30 @@
   "firstrun_packs_stt_slow": {
     "message": "系統語音包下載沒有動靜 — 檢查網路，再點一次。"
   },
+  "firstrun_packs_system_wait": {
+    "message": "正在等待系統語言包，最多約 2 分鐘"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "系統語言包這 2 分鐘裡沒有回傳，可以再試一次。這不一定是網路斷線。"
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "{n} 秒後可重試"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "稍後在設定裡再試"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "這個語言包的檔案校驗沒通過（載入或校驗失敗），先不自動重試。稍後可到「設定 › 語言包」再試。"
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "這個語言包今天的重試次數到上限了。可以先「稍後補包，先進入」，之後到設定裡再試。"
+  },
+  "firstrun_packs_disk_full": {
+    "message": "裝置空間不足，清理空間後再試。"
+  },
+  "firstrun_packs_unsupported": {
+    "message": "這台裝置不支援這個語言包。"
+  },
   "engine_status_ok": {
     "message": "登入已配好：翻譯 · 轉寫 · 朗讀 —— 這一屏可以直接用"
   },
@@ -3980,6 +4013,9 @@
   "listen_ptt_preparing_why": {
     "message": "正在準備本機辨識包…"
   },
+  "listen_ptt_subtitle_only": {
+    "message": "即時字幕模式沒有對話收音鍵"
+  },
   "listen_pill_pct": {
     "message": "{lang} {pct}%"
   },
@@ -4128,10 +4164,10 @@
     "message": "免費額度用完"
   },
   "fail_credit_next": {
-    "message": "去改通道，或填自己的 API Key。"
+    "message": "打開免費額度卡，可查看額度、換帳號，或改用自己的 Key。"
   },
   "fail_go_grant": {
-    "message": "去改通道"
+    "message": "去看額度"
   },
   "fail_fill_key": {
     "message": "填自己的 Key"
@@ -4140,7 +4176,7 @@
     "message": "池子暫不可用"
   },
   "fail_grant_next": {
-    "message": "不是你用完了，稍後再試或改通道。"
+    "message": "不是你用完了，稍後再試或去看額度。"
   },
   "fail_model_title": {
     "message": "模型不在免費名單"
@@ -4325,6 +4361,18 @@
   "settings_group_speech": {
     "message": "朗讀與複習"
   },
+  "settings_back": {
+    "message": "返回"
+  },
+  "settings_row_auto_read": {
+    "message": "自動朗讀"
+  },
+  "settings_row_remind": {
+    "message": "複習提醒"
+  },
+  "settings_quota_detail": {
+    "message": "明細"
+  },
   "settings_row_tts_rate": {
     "message": "語速"
   },
@@ -4470,5 +4518,38 @@
   "fail_streak_next": {
     "message": "同一個引擎連續 3 次沒成功，最近一次是 HTTP 429（限流）。多數時候是設定或限額的問題，換引擎更快；想再試一次也可以。",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "翻譯時使用推理"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "預設關閉。部分 OpenRouter 模型會把輸出額度用在思考上，稍長段落可能翻不出正文。可關閉的模型會關掉推理；必須推理的模型會降到最低檔。需要更強推理時再打開。"
+  },
+  "label_adv_translation_prompt": {
+    "message": "自訂翻譯提示詞"
+  },
+  "options_adv_translation_prompt_placeholder": {
+    "message": "例如：人名「Ada」保持不譯；語氣偏書面，適合閱讀。"
+  },
+  "options_adv_translation_prompt_hint": {
+    "message": "預設空。會併入發給模型的翻譯指令，用於人名、專名和閱讀文風。不會開放任意 JSON 請求體。"
+  },
+  "grant_receipt_title": {
+    "message": "免費額度已就緒"
+  },
+  "grant_receipt_body": {
+    "message": "已領取試用額度。用聽譯或即時字幕試一次真實開麥——不是打開頁面就算成功。開麥前仍會確認裝置和麥克風，不會自動開麥。"
+  },
+  "grant_receipt_cta_listen": {
+    "message": "開始第一次聽譯"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "開始第一次即時字幕"
+  },
+  "grant_receipt_dismiss": {
+    "message": "先看看"
+  },
+  "grant_companion_tip": {
+    "message": "第一次陪跑：對著手機說一兩句，等出現譯文。成功後本提示不再出現。"
   }
 }

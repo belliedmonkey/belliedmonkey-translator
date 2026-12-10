@@ -33,7 +33,8 @@ function setup(o) {
     const files = spec.map((m) => (m.files || [])[0] || {});
     const urls = files.map((f) => f.url);
     calls.downloads.push({ urls, sha: files.map((f) => f.sha256), size: files.map((f) => f.size) });
-    const bad = (o.failHosts || []).some((h) => urls.some((u) => u.startsWith('https://' + h + '/')));
+    const bad = (o.failHosts || []).some((h) => urls.some((u) => u.startsWith('https://' + h + '/')))
+      || (o.failDefaultOnly && urls.some((u) => u.indexOf('src=other') < 0));
     if (bad) throw { reason: 'download' };
   };
   const MS = o.models || MODELS;
@@ -50,7 +51,8 @@ describe('ModelSources.run —— 用户口述的五种情形', () => {
     deepEq(store.data.deviceModelSources.china, { 'piper-zh.zip': 'https://srv/piper-zh.zip', 'piper-en.zip': 'https://srv/piper-en.zip' });
     ok(!JSON.stringify(store.data).includes('https://alt/'), '备用地址不进缓存');
     // 2026-10-08：kind 从只管 tts 放开到 tts + lid（语种识别包走同一套查表）
-    ok(/kind=in\.\(tts,lid\)&flavor=eq\.china&active=is\.true/.test(calls.lastUrl), calls.lastUrl);
+    // BEL-328：再把 vad 加进同一张表（VAD 也要走 ?src=other 换边）
+    ok(/kind=in\.\(tts,lid,vad\)&flavor=eq\.china&active=is\.true/.test(calls.lastUrl), calls.lastUrl);
   });
   test('② 有缓存 ⇒ 先探；可用直接下，不问服务器', async () => {
     const cache = { 'piper-zh.zip': 'https://cached/piper-zh.zip', 'piper-en.zip': 'https://cached/piper-en.zip' };
@@ -180,6 +182,57 @@ describe('M-02…M-04 · 语种识别包（kind=lid）也走同一条查表/探�
       const r = await run();
       ok(r.ok && r.source === 'builtin', server + ' ⇒ 兜到清单的内置地址下完（' + JSON.stringify(r).slice(0, 120) + '）');
       ok(calls.downloads.every((d) => d.sha[0] === 'f'.repeat(64)), server + '：每一级用的都是清单里的 sha256');
+    }
+  });
+});
+
+// ── BEL-328 M-05：VAD 也走 LID 那条 urlAlt 换边路 ────────────────────────────
+// 现网 VAD 仍是固定 302（?src=other 不换边），但客户端清单与下载链必须先与 LID 同形；
+// 这里钉的是**客户端路径**，不宣称现网已经换边。
+describe('M-05 · VAD（kind=vad）与 LID 同一套 urlAlt 换边', () => {
+  const CFG = loadModule('../app/device-models.config.js', { window: {} });
+  const VAD = [CFG.mtDeviceVadFor('china')];
+  const VAD_URL = 'https://api.belliedmonkey.com/models/silero_vad.onnx';
+  const VAD_ALT = VAD_URL + '?src=other';
+  const VAD_SHA = '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6';
+  const VAD_ROWS = [{ path: 'silero_vad.onnx', url: 'https://srv/vad.onnx', url_alt: 'https://alt/vad.onnx' }];
+
+  test('M-05a 表里有 vad 行 ⇒ 用表里的默认地址；sha256/size 仍是清单锚点', async () => {
+    const { calls, run } = setup({ models: VAD, rows: VAD_ROWS });
+    const r = await run();
+    ok(r.ok && r.source === 'server', JSON.stringify(r));
+    deepEq(calls.downloads[0].urls, ['https://srv/vad.onnx']);
+    eq(calls.downloads[0].sha[0], VAD_SHA);
+    eq(calls.downloads[0].size[0], 643854);
+  });
+
+  test('M-05b 默认源失败 ⇒ 用表里的 url_alt；地址变了、sha256 不变', async () => {
+    const { calls, run } = setup({ models: VAD, rows: VAD_ROWS, failHosts: ['srv'] });
+    const r = await run();
+    ok(r.ok && r.source === 'server-alt', JSON.stringify(r));
+    deepEq(calls.downloads.map((d) => d.urls[0]), ['https://srv/vad.onnx', 'https://alt/vad.onnx']);
+    eq(calls.downloads[1].sha[0], VAD_SHA);
+    eq(calls.downloads[1].size[0], 643854);
+  });
+
+  test('M-05c 表里没有 vad 行 ⇒ 清单内置默认失败后走清单 urlAlt（不另起状态机）', async () => {
+    const { calls, run } = setup({ models: VAD, server: 'down', failDefaultOnly: true });
+    const r = await run();
+    ok(r.ok && r.source === 'builtin-alt', JSON.stringify(r));
+    deepEq(calls.downloads.map((d) => d.urls[0]), [VAD_URL, VAD_ALT]);
+    ok(calls.downloads.every((d) => d.sha[0] === VAD_SHA), '换边后 sha256 不能变');
+  });
+
+  test('M-05d VAD 的 url/urlAlt 两个 flavor 都只写中继，且 urlAlt 带 ?src=other', async () => {
+    for (const flavor of ['china', 'global']) {
+      const f = CFG.mtDeviceVadFor(flavor).files[0];
+      eq(typeof f.url, 'string', flavor + ' url 不是字符串');
+      eq(typeof f.urlAlt, 'string', flavor + ' urlAlt 不是字符串（原生会拿到对象）');
+      eq(f.url, VAD_URL);
+      eq(f.urlAlt, VAD_ALT);
+      ok(f.url.startsWith('https://api.belliedmonkey.com/models/'), flavor + ' url 不是中继');
+      ok(f.urlAlt.startsWith('https://api.belliedmonkey.com/models/'), flavor + ' urlAlt 不是中继');
+      ok(!/modelscope|huggingface|hf-mirror|github/i.test(f.url + f.urlAlt), flavor + ' 直连了境外/第三方托管');
     }
   });
 });

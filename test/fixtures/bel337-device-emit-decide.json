@@ -1,0 +1,68 @@
+{
+  "note": "Numerical finals copied from r4 S2/S3 and r3 D official summaries for BEL-337 emit-gate tests. Do not rewrite official QA packs. JS deviceEmitDecideAll and Swift MTDeviceEmitGate share this contract.",
+  "cases": [
+    {
+      "id": "r4-S2",
+      "items": [
+        { "locale": "zh-CN", "text": "This", "conf": 0.904, "t0": 960, "t1": 1500 },
+        { "locale": "zh-CN", "text": " book is very", "conf": 0.7533333333333333, "t0": 1500, "t1": 2340 },
+        { "locale": "zh-CN", "text": " well riton", "conf": 0.8035000000000001, "t0": 2340, "t1": 3588 },
+        { "locale": "en-US", "text": "This", "conf": 0.999, "t0": 1200, "t1": 1500 },
+        { "locale": "en-US", "text": " book is very well", "conf": 0.99875, "t0": 1500, "t1": 2340 },
+        { "locale": "en-US", "text": " written.", "conf": 0.943, "t0": 2340, "t1": 3120 },
+        { "locale": "en-US", "text": ",.", "conf": 0.411, "t0": 5868, "t1": 7608 },
+        { "locale": "zh-CN", "text": "今", "conf": 0.999, "t0": 3768, "t1": 5748 },
+        { "locale": "zh-CN", "text": "天天气很", "conf": 0.9995, "t0": 5748, "t1": 6768 },
+        { "locale": "zh-CN", "text": "好。", "conf": 0.878, "t0": 6768, "t1": 7884 }
+      ],
+      "kept_intervals": [
+        { "route": "en", "t0": 1200, "t1": 3120 },
+        { "route": "zh", "t0": 5748, "t1": 6768 }
+      ]
+    },
+    {
+      "id": "r4-S3",
+      "items": [
+        { "locale": "zh-CN", "text": "我们一起去公园", "conf": 0.994, "t0": 1140, "t1": 2700 },
+        { "locale": "zh-CN", "text": "走走。", "conf": 0.92, "t0": 2700, "t1": 3992 },
+        { "locale": "en-US", "text": "Well,", "conf": 0.411, "t0": 1140, "t1": 1560 },
+        { "locale": "en-US", "text": " maybe.", "conf": 0.401, "t0": 1560, "t1": 3992 },
+        { "locale": "zh-CN", "text": "I life the", "conf": 0.948, "t0": 5912, "t1": 6872 },
+        { "locale": "zh-CN", "text": " keys on", "conf": 0.857, "t0": 6872, "t1": 7292 },
+        { "locale": "zh-CN", "text": " the", "conf": 0.791, "t0": 7292, "t1": 7472 },
+        { "locale": "zh-CN", "text": " kitchen table.", "conf": 0.853, "t0": 7472, "t1": 8894 },
+        { "locale": "en-US", "text": ",... I", "conf": 0.499, "t0": 4232, "t1": 6392 },
+        { "locale": "en-US", "text": " left the keys on the kitchen", "conf": 0.999, "t0": 6392, "t1": 7532 },
+        { "locale": "en-US", "text": " table.", "conf": 0.946, "t0": 7532, "t1": 8894 }
+      ],
+      "kept_intervals": [
+        { "route": "zh", "t0": 1140, "t1": 3992 },
+        { "route": "en", "t0": 6392, "t1": 8894 }
+      ]
+    },
+    {
+      "id": "r3-D",
+      "items": [
+        { "locale": "zh-CN", "text": "我们明天上午", "conf": 0.988, "t0": 960, "t1": 2280 },
+        { "locale": "zh-CN", "text": " 10:00开", "conf": 0.805, "t0": 2280, "t1": 3120 },
+        { "locale": "zh-CN", "text": "会。", "conf": 0.578, "t0": 3120, "t1": 4093 },
+        { "locale": "en-US", "text": "Well, the ming", "conf": 0.278, "t0": 900, "t1": 1680 },
+        { "locale": "en-US", "text": " Chiang", "conf": 0.098, "t0": 1680, "t1": 2340 },
+        { "locale": "en-US", "text": " wu", "conf": 0.137, "t0": 2340, "t1": 2460 },
+        { "locale": "en-US", "text": " shidian", "conf": 0.061, "t0": 2460, "t1": 3000 },
+        { "locale": "en-US", "text": " kai", "conf": 0.09, "t0": 3000, "t1": 3240 },
+        { "locale": "en-US", "text": " wei.", "conf": 0.264, "t0": 3240, "t1": 4019 },
+        { "locale": "zh-CN", "text": "我到会 couldou plaend me", "conf": 0.502, "t0": 4093, "t1": 7093 },
+        { "locale": "zh-CN", "text": " theport tomorrow", "conf": 0.813, "t0": 7093, "t1": 8233 },
+        { "locale": "zh-CN", "text": " morning？", "conf": 0.843, "t0": 8233, "t1": 9096 },
+        { "locale": "en-US", "text": ",.", "conf": 0.019, "t0": 4093, "t1": 4993 },
+        { "locale": "en-US", "text": " Could you please send me the report tomorrow", "conf": 0.937, "t0": 4993, "t1": 7693 },
+        { "locale": "en-US", "text": " morning?", "conf": 0.977, "t0": 7693, "t1": 9073 }
+      ],
+      "kept_intervals": [
+        { "route": "zh", "t0": 960, "t1": 4093 },
+        { "route": "en", "t0": 4993, "t1": 9073 }
+      ]
+    }
+  ]
+}

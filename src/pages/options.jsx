@@ -483,6 +483,14 @@ function Options() {
     patch.reqMaxTokens = advNumClamp(advMaxRef.current ? advMaxRef.current.value : '', cl.reqMaxTokens);
     patch.reqTimeoutSec = advNumClamp(advTimeoutRef.current ? advTimeoutRef.current.value : '', cl.reqTimeoutSec);
     patch.reqConcurrency = advNumClamp(advConcRef.current ? advConcRef.current.value : '', cl.reqConcurrency);
+    {
+      const el = (typeof document !== 'undefined') && document.getElementById('adv-translation-reasoning');
+      if (el) patch.reqTranslationReasoning = el.checked ? 'on' : 'off';
+    }
+    {
+      const el = (typeof document !== 'undefined') && document.getElementById('adv-translation-prompt');
+      if (el) patch.reqTranslationPrompt = String(el.value || '').trim();
+    }
     patch.learnDailyNew = dailyNewClamp(dailyNewRef.current ? dailyNewRef.current.value : '', LearnScheduler.DEFAULTS.dailyNew);
     // 键域兜一道：setMany 对未知键整单拒绝，SAVE_KEYS 之外的一个都不能混进来。
     const filtered = {};
@@ -1610,6 +1618,12 @@ function Options() {
 
   const btnAdvanced = () => {
     setAdvOpen(!advOpen);
+    // BEL-320：打开高级参数时刷新公开目录（无 key，非付费探针）。失败保持快照。
+    try {
+      if (typeof RequestShape !== 'undefined' && RequestShape.prefetchOpenRouterCatalog) {
+        RequestShape.prefetchOpenRouterCatalog();
+      }
+    } catch (_) {}
   };
 
   // 输入时只更新提示（不写存储），失焦时才落盘 —— 打字过程中每个字符都写一次存储
@@ -2010,6 +2024,15 @@ function Options() {
               <button id="btn-advanced" className="secondary" onClick={btnAdvanced}>{T('options_advanced', '高级参数')}</button>
             </div>
             <div id="advanced-config" hidden={!advOpen}>
+              <div className="field row">
+                <label htmlFor="adv-translation-reasoning">{T('label_adv_translation_reasoning', '翻译时使用推理')}</label>
+                <label className="switch">
+                  <input type="checkbox" id="adv-translation-reasoning" checked={s.reqTranslationReasoning === 'on'}
+                    onChange={async (e) => { await SettingsStore.set('reqTranslationReasoning', e.target.checked ? 'on' : 'off'); }} />
+                  <span className="slider" />
+                </label>
+                <p className="hint">{T('options_adv_translation_reasoning_hint', '默认关闭。部分 OpenRouter 模型会把输出额度用在思考上，稍长段落可能翻不出正文。可关闭的模型会关掉推理；必须推理的模型会降到最低档。需要更强推理时再打开。')}</p>
+              </div>
               <div className="field">
                 <label htmlFor="adv-temperature"><span>{T('label_adv_temperature', '随机度 temperature')}</span> <span className="optional">{T('label_optional', '（可选）')}</span></label>
                 <input type="number" id="adv-temperature" ref={advTempRef} step="0.1" min="0.01" max="2" placeholder="0.3"
@@ -2019,12 +2042,24 @@ function Options() {
                 <p className="hint" id="adv-temperature-note">{advCaps.temperature === false ? T('options_adv_unsupported', '当前模型不接受此参数，本次不会发送。') : ''}</p>
               </div>
               <div className="field">
-                <label htmlFor="adv-max-tokens"><span>{T('label_adv_max_tokens', '单次最大输出长度')}</span> <span className="optional">{T('label_optional', '（可选）')}</span></label>
-                <input type="number" id="adv-max-tokens" ref={advMaxRef} step="100" min="16" max="32000" placeholder="2000"
+                <label htmlFor="adv-max-tokens"><span>{T('label_adv_max_tokens', '翻译最大输出 Token')}</span> <span className="optional">{T('label_optional', '（可选）')}</span></label>
+                <input type="number" id="adv-max-tokens" ref={advMaxRef} list="adv-max-tokens-presets" step="100" min="16" max="32000" placeholder="2000"
                   defaultValue={s.reqMaxTokens === '' || s.reqMaxTokens == null ? '' : String(s.reqMaxTokens)}
                   onChange={advNumInput('reqMaxTokens')} onBlur={() => { advNumBlur(); advNumRefresh(); }} disabled={advCaps.budget === false} />
-                <p className="hint">{T('options_adv_max_tokens_hint', '留空使用 2000。长段落被截断时可调高。')}</p>
+                <datalist id="adv-max-tokens-presets">
+                  <option value="2048" />
+                  <option value="4096" />
+                  <option value="8192" />
+                </datalist>
+                <p className="hint">{T('options_adv_max_tokens_hint', '只作用于翻译路径，默认 2000。可填 16–32000，也可选用 2048 / 4096 / 8192。上限高于默认思考消耗，稍长段落抬高后仍能留下译文。听译校正额度 512 不受此项影响。')}</p>
                 <p className="hint" id="adv-max-tokens-note">{advCaps.budget === false ? T('options_adv_unsupported', '当前模型不接受此参数，本次不会发送。') : ''}</p>
+              </div>
+              <div className="field">
+                <label htmlFor="adv-translation-prompt"><span>{T('label_adv_translation_prompt', '自定义翻译提示词')}</span> <span className="optional">{T('label_optional', '（可选）')}</span></label>
+                <textarea id="adv-translation-prompt" rows={4} placeholder={T('options_adv_translation_prompt_placeholder', '例如：人名「Ada」保持不译；语气偏书面，适合阅读。')}
+                  defaultValue={s.reqTranslationPrompt || ''}
+                  onBlur={async (e) => { await SettingsStore.set('reqTranslationPrompt', String(e.target.value || '').trim()); }} />
+                <p className="hint">{T('options_adv_translation_prompt_hint', '默认空。会并入发给模型的翻译指令，用于人名、专名和阅读文风。不会开放任意 JSON 请求体。')}</p>
               </div>
               <div className="field">
                 <label htmlFor="adv-timeout"><span>{T('label_adv_timeout', '单次请求超时（秒）')}</span> <span className="optional">{T('label_optional', '（可选）')}</span></label>

@@ -1,9 +1,9 @@
 {
   "extension_name": {
-    "message": "BelliedMonkey: Bilingual + Review"
+    "message": "BelliedMonkey Translator"
   },
   "extension_description": {
-    "message": "Bilingual pages and dual subtitles. Sentences you truly read become spaced-repetition cards. Bring your own key."
+    "message": "Free bilingual page translation & YouTube dual subtitles. Sentences become review cards. Bring your own AI key."
   },
   "action_title": {
     "message": "BelliedMonkey Translator"
@@ -280,10 +280,10 @@
     "message": "Blank uses 0.3. Lower is steadier."
   },
   "label_adv_max_tokens": {
-    "message": "Max output per request"
+    "message": "Max translation output tokens"
   },
   "options_adv_max_tokens_hint": {
-    "message": "Blank uses 2000. Raise it if long paragraphs get cut off."
+    "message": "Applies only to translation. Default 2000. Enter 16–32000, or pick 2048 / 4096 / 8192. The upper bound is well above default reasoning use, so raising it can still leave a translation body. The listen-correct budget of 512 is not affected."
   },
   "label_adv_timeout": {
     "message": "Request timeout (seconds)"
@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "This page: {units} paragraphs · about {chars} characters"
   },
+  "doc_page_stat_grid": {
+    "message": "This page: {units} units · {tables} tables · about {chars} characters"
+  },
+  "doc_region_header": {
+    "message": "Header"
+  },
+  "doc_region_footer": {
+    "message": "Footer"
+  },
   "doc_go_settings": {
     "message": "Settings →"
   },
@@ -3784,6 +3793,30 @@
   "firstrun_packs_stt_slow": {
     "message": "System language pack download stalled — check the network and try again."
   },
+  "firstrun_packs_system_wait": {
+    "message": "Waiting for the system language pack — up to about 2 minutes"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "The system language pack didn't return within 2 minutes. You can try again. This isn't necessarily a network problem."
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "Retry in {n}s"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "Try again later in Settings"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "This language pack failed file verification (load or checksum failure). It will not retry automatically for now; you can try again later in Settings › Language Packs."
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "This language pack has reached today's retry limit. You can choose \"Add packs later and continue\" and try again in Settings later."
+  },
+  "firstrun_packs_disk_full": {
+    "message": "Not enough device storage. Free up space and try again."
+  },
+  "firstrun_packs_unsupported": {
+    "message": "This device doesn't support this language pack."
+  },
   "engine_status_ok": {
     "message": "Set up with your account: translation · speech-to-text · read-aloud — usable right here"
   },
@@ -3979,6 +4012,9 @@
   "listen_ptt_preparing_why": {
     "message": "Preparing the on-device recognition pack…"
   },
+  "listen_ptt_subtitle_only": {
+    "message": "Subtitle mode has no conversation mic keys"
+  },
   "listen_pill_pct": {
     "message": "{lang} {pct}%"
   },
@@ -4127,10 +4163,10 @@
     "message": "Free credit used up"
   },
   "fail_credit_next": {
-    "message": "Switch channel, or enter your own API key."
+    "message": "Open the free-credit card to view your balance, switch accounts, or use your own key."
   },
   "fail_go_grant": {
-    "message": "Switch channel"
+    "message": "View credit"
   },
   "fail_fill_key": {
     "message": "Enter your own key"
@@ -4139,7 +4175,7 @@
     "message": "Credit pool unavailable"
   },
   "fail_grant_next": {
-    "message": "You did not use it up. Try again later, or switch channel."
+    "message": "You did not use it up. Try again later, or view your credit."
   },
   "fail_model_title": {
     "message": "Model is not on the free list"
@@ -4324,6 +4360,18 @@
   "settings_group_speech": {
     "message": "Speech & review"
   },
+  "settings_back": {
+    "message": "Back"
+  },
+  "settings_row_auto_read": {
+    "message": "Auto-speak"
+  },
+  "settings_row_remind": {
+    "message": "Review reminder"
+  },
+  "settings_quota_detail": {
+    "message": "Details"
+  },
   "settings_row_tts_rate": {
     "message": "Speed"
   },
@@ -4469,5 +4517,38 @@
   "fail_streak_next": {
     "message": "This engine hasn't succeeded 3 times in a row; the latest was HTTP 429 (rate limit). Most of the time it's a configuration or quota issue, and switching engines is faster; you can also try once more.",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "Use reasoning when translating"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "Off by default. Some OpenRouter models spend the output budget on reasoning, so a slightly longer paragraph may return no translation. Closable models have reasoning turned off; models that require reasoning are lowered to the lowest effort. Turn this on if you want reasoning back."
+  },
+  "label_adv_translation_prompt": {
+    "message": "Custom translation prompt"
+  },
+  "options_adv_translation_prompt_placeholder": {
+    "message": "For example: keep the name “Ada” unchanged; use a written style suited to reading."
+  },
+  "options_adv_translation_prompt_hint": {
+    "message": "Blank by default. Merged into the translation instructions sent to the model, for names, proper nouns, and reading style. This does not open arbitrary JSON request bodies."
+  },
+  "grant_receipt_title": {
+    "message": "Free credit is ready"
+  },
+  "grant_receipt_body": {
+    "message": "Your trial credit is claimed. Try a real mic start with Listen or Live captions — opening a page alone does not count as success. Device and mic confirmation still come first; nothing auto-starts."
+  },
+  "grant_receipt_cta_listen": {
+    "message": "Start first Listen"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "Start first Live captions"
+  },
+  "grant_receipt_dismiss": {
+    "message": "Not now"
+  },
+  "grant_companion_tip": {
+    "message": "One-time companion: say a line or two and wait for a translation. This tip will not show again after the first success."
   }
 }

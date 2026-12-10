@@ -280,10 +280,10 @@
     "message": "Vide = 0,3. Plus la valeur est basse, plus la traduction est stable."
   },
   "label_adv_max_tokens": {
-    "message": "Longueur de sortie max par requête"
+    "message": "Jetons de sortie max. pour la traduction"
   },
   "options_adv_max_tokens_hint": {
-    "message": "Vide = 2000. Augmentez si les longs paragraphes sont coupés."
+    "message": "S’applique uniquement à la traduction. Valeur par défaut : 2000. Saisissez 16–32000, ou choisissez 2048 / 4096 / 8192. Le plafond dépasse nettement la consommation de raisonnement par défaut, donc un paragraphe un peu plus long peut encore garder un texte traduit. Le budget de correction 512 n’est pas modifié."
   },
   "label_adv_timeout": {
     "message": "Délai d’expiration (secondes)"
@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "Cette page : {units} paragraphes · environ {chars} caractères"
   },
+  "doc_page_stat_grid": {
+    "message": "Cette page : {units} unités · {tables} tableaux · environ {chars} caractères"
+  },
+  "doc_region_header": {
+    "message": "En-tête"
+  },
+  "doc_region_footer": {
+    "message": "Pied de page"
+  },
   "doc_go_settings": {
     "message": "Réglages →"
   },
@@ -3784,6 +3793,30 @@
   "firstrun_packs_stt_slow": {
     "message": "Le téléchargement du pack vocal système est bloqué — vérifiez la connexion et réessayez."
   },
+  "firstrun_packs_system_wait": {
+    "message": "En attente du pack de langue système — jusqu'à environ 2 minutes"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "Le pack de langue système n'a pas répondu dans ces 2 minutes. Vous pouvez réessayer. Ce n'est pas forcément un problème de réseau."
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "Réessayer dans {n} s"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "Réessayer plus tard dans Réglages"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "Ce pack de langue a échoué à la vérification des fichiers (échec de chargement ou de somme de contrôle). Il ne sera pas réessayé automatiquement pour l'instant ; vous pouvez réessayer plus tard dans Réglages › Packs de langue."
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "Ce pack de langue a atteint la limite de tentatives du jour. Vous pouvez choisir « Ajouter des packs plus tard et continuer » puis réessayer plus tard dans Réglages."
+  },
+  "firstrun_packs_disk_full": {
+    "message": "Espace de stockage insuffisant. Libérez de l'espace et réessayez."
+  },
+  "firstrun_packs_unsupported": {
+    "message": "Cet appareil ne prend pas en charge ce pack de langue."
+  },
   "engine_status_ok": {
     "message": "Configuré avec votre compte : traduction · transcription · lecture — utilisable ici"
   },
@@ -3979,6 +4012,9 @@
   "listen_ptt_preparing_why": {
     "message": "Préparation du pack de reconnaissance local…"
   },
+  "listen_ptt_subtitle_only": {
+    "message": "Le mode sous-titres n'a pas de touches micro de conversation"
+  },
   "listen_pill_pct": {
     "message": "{lang} {pct}%"
   },
@@ -4127,10 +4163,10 @@
     "message": "Crédit gratuit épuisé"
   },
   "fail_credit_next": {
-    "message": "Changez de canal, ou saisissez votre propre clé API."
+    "message": "Ouvrez la carte de crédit gratuit pour voir le solde, changer de compte, ou utiliser votre propre clé."
   },
   "fail_go_grant": {
-    "message": "Changer de canal"
+    "message": "Voir le crédit"
   },
   "fail_fill_key": {
     "message": "Saisir ma clé"
@@ -4139,7 +4175,7 @@
     "message": "Le pool est indisponible"
   },
   "fail_grant_next": {
-    "message": "Ce n'est pas vous qui l'avez épuisé. Réessayez plus tard ou changez de canal."
+    "message": "Ce n'est pas vous qui l'avez épuisé. Réessayez plus tard ou consultez le crédit."
   },
   "fail_model_title": {
     "message": "Le modèle n’est pas sur la liste gratuite"
@@ -4324,6 +4360,18 @@
   "settings_group_speech": {
     "message": "Lecture & révision"
   },
+  "settings_back": {
+    "message": "Retour"
+  },
+  "settings_row_auto_read": {
+    "message": "Lecture automatique"
+  },
+  "settings_row_remind": {
+    "message": "Rappel de révision"
+  },
+  "settings_quota_detail": {
+    "message": "Détails"
+  },
   "settings_row_tts_rate": {
     "message": "Vitesse"
   },
@@ -4469,5 +4517,38 @@
   "fail_streak_next": {
     "message": "Ce moteur n'a pas réussi 3 fois d'affilée ; le dernier était HTTP 429 (limite de débit). Le plus souvent, c'est la configuration ou le quota, changer de moteur est plus rapide ; vous pouvez aussi réessayer.",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "Utiliser le raisonnement pour la traduction"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "Désactivé par défaut. Certains modèles OpenRouter consomment le budget de sortie pour le raisonnement, et un paragraphe un peu plus long peut revenir sans texte traduit. Les modèles désactivables sont coupés ; ceux qui exigent le raisonnement passent au niveau le plus bas. Réactivez-le si vous en avez besoin."
+  },
+  "label_adv_translation_prompt": {
+    "message": "Invite de traduction personnalisée"
+  },
+  "options_adv_translation_prompt_placeholder": {
+    "message": "Exemple : ne pas traduire le nom « Ada » ; ton écrit, adapté à la lecture."
+  },
+  "options_adv_translation_prompt_hint": {
+    "message": "Vide par défaut. Fusionnée dans les instructions de traduction envoyées au modèle, pour les noms, les noms propres et le style de lecture. N’ouvre pas de corps de requête JSON arbitraire."
+  },
+  "grant_receipt_title": {
+    "message": "Le crédit gratuit est prêt"
+  },
+  "grant_receipt_body": {
+    "message": "Votre crédit d’essai est reçu. Essayez un vrai démarrage micro avec Écouter ou Sous-titres en direct — ouvrir une page ne compte pas. Confirmation appareil et micro d’abord ; rien ne démarre tout seul."
+  },
+  "grant_receipt_cta_listen": {
+    "message": "Démarrer la première écoute"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "Démarrer les premiers sous-titres en direct"
+  },
+  "grant_receipt_dismiss": {
+    "message": "Plus tard"
+  },
+  "grant_companion_tip": {
+    "message": "Accompagnement unique : dites une ou deux phrases et attendez la traduction. Après le premier succès, ce message ne revient pas."
   }
 }

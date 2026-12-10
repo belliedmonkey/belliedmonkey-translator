@@ -21,6 +21,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import PageText from '../lib/i18n.js';
+import settingsLocaleText from './settings-locale.js';
 import Registry from '../lib/registry.js';
 import { withUtm } from '../shared/utm.js';
 import SettingsStore from '../store/settings-store.js';
@@ -985,9 +986,13 @@ export default function SettingsView() {
       apiBaseUrl: $('notes-base-url').value.trim(),
       apiModel: $('notes-model').value.trim(),
     };
-    await settingsModel.set(cfgNow);
+    // BEL-266：App 的 notes 组用的是 chat 那组键（provider/apiKey），所以 owner
+    // 写 apiKeyOwner。与 key 同一笔落盘 —— 分开写会留一个「key 换了、owner 还是
+    // 上一家」的窗口（下一次解析请求正好撞 key_owner_mismatch）。
+    const saved = await settingsModel.saveModelKey(cfgNow, 'apiKey', cfgNow.apiKey, cfgNow.provider);
     LearnNotes.configure({
       provider: cfgNow.provider, apiKey: cfgNow.apiKey,
+      keyOwner: saved.apiKeyOwner || '',
       baseUrl: cfgNow.apiBaseUrl, model: cfgNow.apiModel,
     });
   }
@@ -1012,10 +1017,13 @@ export default function SettingsView() {
       sttBaseUrl: $('stt-base-url').value.trim(),
       sttModel: $('stt-model').value.trim(),
     };
-    await settingsModel.set(c);
+    // BEL-266：手动填 STT key / 换 STT 引擎都把 sttKeyOwner 一起重写。owner 跟
+    // **写入时选中的引擎**走，不沿用存储里的旧引擎值。
+    const saved = await settingsModel.saveModelKey(c, 'sttApiKey', c.sttApiKey, c.sttEngine);
     if (typeof LearnSpeech !== 'undefined') {
       LearnSpeech.configure({
         engineId: c.sttEngine, apiKey: c.sttApiKey,
+        keyOwner: saved.sttKeyOwner || '',
         baseUrl: c.sttBaseUrl, model: c.sttModel,
       });
     }
@@ -1191,21 +1199,34 @@ export default function SettingsView() {
     const hooks = settingsModel.hooks();
     const say = hooks.say || (() => {});
     const cur = await settingsModel.get(settingsModel.KEYS);
-    $('ui-lang').value = cur.uiLang || 'auto';
-    uiLangNow.current = cur.uiLang || 'auto';
+    // PageText is the in-memory language that the visible UI was just repainted
+    // with. Storage can still be one event behind while the SettingsView React
+    // tree has already switched; using PageText here avoids reverting the select
+    // and the derived row labels to the previous locale.
+    const visibleUiLang = PageText.getUiLang() || 'auto';
+    $('ui-lang').value = visibleUiLang;
+    uiLangNow.current = visibleUiLang;
     $('target-lang').value = cur.targetLang || '';
     updateFollowLabel();
     // 主屏行的值直接取下拉当前显示的文字（界面语言 / 译成都是 t() 或 endonym 出来的，
     // 不在这里再写一份中文表）。
     try {
-      setUiLangText(($('ui-lang').selectedOptions[0] || {}).textContent || '');
+      const uiChoice = (($('ui-lang').selectedOptions[0] || {}).textContent || '');
+      const targetChoice = (($('target-lang').selectedOptions[0] || {}).textContent || '');
+      const localeText = settingsLocaleText(t, {
+        uiLangText: uiChoice,
+        targetLang: cur.targetLang,
+        targetLangText: targetChoice,
+      });
+      setUiLangText(localeText.uiLangText);
       // 「跟随界面语言（简体中文）」太长，行值只留短句；具体跟到哪门语言由子页说明。
-      setTargetLangText(cur.targetLang
-        ? (($('target-lang').selectedOptions[0] || {}).textContent || '')
-        : t('settings_value_follow', '跟随界面语言'));
+      setTargetLangText(localeText.targetLangText);
+      setFollowLabel(localeText.followLabel);
     } catch (_) {}
     setSignedIn(!!session);
     $('daily').value = cur.learnDailyNew != null ? cur.learnDailyNew : 15;
+    $('review-remind').value = /^\d{2}:\d{2}$/.test(String(cur.learnReviewRemind || ''))
+      ? cur.learnReviewRemind : '21:00';
     $('tts-mode').value = cur.ttsMode || 'off';
     // 不认识的 id（换 flavor / 降级安装 / 厂商下架）落到**哨兵**，不是第一个引擎 ——
     // 落到第一个引擎等于替用户做了一个他没做过的选择。
@@ -1223,7 +1244,22 @@ export default function SettingsView() {
     $('notes-api-key').value = cur.apiKey || '';
     $('notes-base-url').value = cur.apiBaseUrl || '';
     $('notes-model').value = cur.apiModel || '';
+    if ($('adv-translation-reasoning')) {
+      $('adv-translation-reasoning').checked = cur.reqTranslationReasoning === 'on';
+    }
+    if ($('adv-max-tokens')) {
+      const v = cur.reqMaxTokens;
+      $('adv-max-tokens').value = (v === '' || v == null) ? '' : String(v);
+    }
+    if ($('adv-translation-prompt')) {
+      $('adv-translation-prompt').value = cur.reqTranslationPrompt || '';
+    }
     paintNotesFields(cur.provider || '');
+    try {
+      if (typeof RequestShape !== 'undefined' && RequestShape.prefetchOpenRouterCatalog) {
+        RequestShape.prefetchOpenRouterCatalog();
+      }
+    } catch (_) {}
     // `!== false`：默认开，且不需要往存储里播种默认值（见 src/app/driving-model.js 同款读法）。
     $('drive-play-notes').checked = cur.drivePlayNotes !== false;
     $('listen-capture').checked = cur.listenCapture !== false;
@@ -1314,9 +1350,13 @@ export default function SettingsView() {
     $('ui-lang').addEventListener('change', async () => {
       const v = $('ui-lang').value || 'auto';
       await settingsModel.set({ uiLang: v });
-      uiLangNow.current = v;
       try { PageText.setUiLang(v); } catch (_) {}
       populateStatic();
+      // The two locale effects use uiLangNow as their guard. Setting it here
+      // before paintNow() would make both guards think the sheet was already
+      // painted and skip the only call that refreshes the summary state and
+      // the grant card. Let paintNow() own that marker after the actual paint.
+      await paintNow();
       try { document.documentElement.lang = PageText.effectiveLocale().replace('_', '-'); } catch (_) {}
       try { AppDriving.refreshEntry(); } catch (_) {}
     });
@@ -1338,7 +1378,11 @@ export default function SettingsView() {
         const id = sel.value;
         // Voice names don't carry across engines (a voiceURI means nothing to a
         // speech endpoint, 'alloy' means nothing to the system) — reset it.
-        await settingsModel.set({ ttsEngine: id, ttsVoice: '' });
+        // BEL-266：换引擎同时把 ttsKeyOwner 重写成**新选中的引擎**，不沿用旧值。
+        // owner 与 ttsEngine/key 同一笔落盘，下一次朗读请求立刻按新归属判。
+        const ttsKey = $('tts-api-key').value.trim();
+        const saved = await settingsModel.saveModelKey({ ttsEngine: id, ttsVoice: '' },
+          'ttsApiKey', ttsKey, id);
         // 选了引擎而朗读模式还是「关」= 配好了却永远不出声的语音。一键配置早就是这条
         // 规则（quick-setup.js：ttsMode off → assist）；手动路径不做，配完 key ▶ 照样不出现。
         if (id && $('tts-mode').value === 'off') {
@@ -1349,7 +1393,8 @@ export default function SettingsView() {
         await paintVoices('');
         settingsModel.liveTtsConfigure({
           engineId: $('tts-engine').value,
-          apiKey: $('tts-api-key').value.trim(),
+          apiKey: ttsKey,
+          keyOwner: saved.ttsKeyOwner || '',
           baseUrl: $('tts-base-url').value.trim(),
           model: $('tts-model').value.trim(),
           voice: $('tts-voice').value,
@@ -1362,16 +1407,19 @@ export default function SettingsView() {
     });
     for (const id of ['tts-api-key', 'tts-base-url', 'tts-model']) {
       $(id).addEventListener('change', async () => {
-        await settingsModel.set({
+        // BEL-266：手动填 TTS key 也写 ttsKeyOwner；vendor 取写入时下拉里的当前值。
+        const c = {
           ttsApiKey: $('tts-api-key').value.trim(),
           ttsBaseUrl: $('tts-base-url').value.trim(),
           ttsModel: $('tts-model').value.trim(),
-        });
+        };
+        const saved = await settingsModel.saveModelKey(c, 'ttsApiKey', c.ttsApiKey, $('tts-engine').value);
         settingsModel.liveTtsConfigure({
           engineId: $('tts-engine').value,
-          apiKey: $('tts-api-key').value.trim(),
-          baseUrl: $('tts-base-url').value.trim(),
-          model: $('tts-model').value.trim(),
+          apiKey: c.ttsApiKey,
+          keyOwner: saved.ttsKeyOwner || '',
+          baseUrl: c.ttsBaseUrl,
+          model: c.ttsModel,
           voice: $('tts-voice').value,
         });
       });
@@ -1388,6 +1436,11 @@ export default function SettingsView() {
       });
     });
     $('tts-auto').addEventListener('change', () => settingsModel.set({ ttsAutoPlay: $('tts-auto').checked }));
+    $('review-remind').addEventListener('change', () => {
+      const v = /^\d{2}:\d{2}$/.test($('review-remind').value) ? $('review-remind').value : '21:00';
+      $('review-remind').value = v;
+      settingsModel.set({ learnReviewRemind: v });
+    });
     $('tts-rate').addEventListener('input', () => {
       $('tts-rate-out').textContent = Number($('tts-rate').value).toFixed(1) + '×';
       paintRatePct();
@@ -1413,6 +1466,39 @@ export default function SettingsView() {
     });
     for (const id of ['notes-api-key', 'notes-base-url', 'notes-model']) {
       $(id).addEventListener('change', saveNotesCfg);
+    }
+    if ($('adv-translation-reasoning')) {
+      $('adv-translation-reasoning').addEventListener('change', () => {
+        settingsModel.set({
+          reqTranslationReasoning: $('adv-translation-reasoning').checked ? 'on' : 'off',
+        });
+      });
+    }
+    if ($('adv-max-tokens')) {
+      const clampMax = (raw) => {
+        const cl = (typeof RequestShape !== 'undefined' && RequestShape.CLAMP && RequestShape.CLAMP.reqMaxTokens) || [16, 32000];
+        const t = String(raw == null ? '' : raw).trim();
+        if (!t) return '';
+        const n = Number(t);
+        if (!isFinite(n)) return '';
+        return Math.max(cl[0], Math.min(cl[1], Math.round(n)));
+      };
+      const saveMax = () => {
+        const v = clampMax($('adv-max-tokens').value);
+        $('adv-max-tokens').value = v === '' ? '' : String(v);
+        settingsModel.set({ reqMaxTokens: v });
+      };
+      $('adv-max-tokens').addEventListener('change', saveMax);
+      $('adv-max-tokens').addEventListener('blur', saveMax);
+    }
+    if ($('adv-translation-prompt')) {
+      const savePrompt = () => {
+        const v = String($('adv-translation-prompt').value || '').trim();
+        $('adv-translation-prompt').value = v;
+        settingsModel.set({ reqTranslationPrompt: v });
+      };
+      $('adv-translation-prompt').addEventListener('change', savePrompt);
+      $('adv-translation-prompt').addEventListener('blur', savePrompt);
     }
     wireShapeHint('notes-base-url', 'test-notes-note');
 
@@ -1896,11 +1982,33 @@ export default function SettingsView() {
       const stored = cur.uiLang || 'auto';
       if (stored !== uiLangNow.current) {
         uiLangNow.current = stored;
+        // populateStatic() only refills the <select> labels. The main-screen
+        // summary values (界面语言 / 译成), the quota-card title and every
+        // renderGrant-derived string are React state / command-side outputs;
+        // without a full paint they keep the previous locale. Re-run paintNow
+        // after the selects have been refilled so every derived string is t()
+        // again. This is the same path as a normal settings paint, not a
+        // hard-coded replacement of the three visible strings.
         populateStatic();
+        paintNow().catch(() => {});
       }
     });
     return () => { alive = false; };
   }, [detail, busGen]);
+
+  // uiLang can change without a SettingsStore bus event (the shell's storage
+  // listener calls PageText.setUiLang and React re-renders the static labels).
+  // Observe the actual PageText locale too: otherwise the JSX goes English /
+  // Chinese while the state-derived Settings rows and quota-card title keep the
+  // old language. paintNow() reads PageText for the visible select value, so
+  // this path is safe even if the storage event has not settled yet.
+  const visibleUiLang = PageText.getUiLang();
+  useLayoutEffect(() => {
+    if (visibleUiLang === uiLangNow.current) return;
+    uiLangNow.current = visibleUiLang;
+    populateStatic();
+    paintNow().catch(() => {});
+  }, [visibleUiLang]);
 
   // ─── BEL-231：主屏五组 + 子页导航 ─────────────────────────────────────────
   // 一行一入口；行只负责 setPage。所有子页始终挂载（按字面量读控件、零 null 保护），
@@ -2037,6 +2145,11 @@ export default function SettingsView() {
         <div className="settings-quota-head">
           <span className="settings-quota-title">{quotaCard ? quotaCard.title : t('grant_title', '免费额度')}</span>
           {withTabs ? (
+            <button type="button" className="settings-quota-link settings-quota-detail"
+              onClick={openEngine}>
+              {t('settings_quota_detail', '明细')} <span aria-hidden="true">›</span>
+            </button>
+          ) : (
             <div className="mode-tabs" id="quota-mode-tabs" role="tablist" hidden={!quickAvail}>
               <button id="quota-mode-quick" type="button" role="tab" aria-selected={!detail}
                 className={!detail ? '' : 'mode-tab-muted'}
@@ -2051,7 +2164,7 @@ export default function SettingsView() {
                 {!wide && !detail ? <small className="mode-tab-hint"> {t('opt_mode_quick_hint_other', '选用将作废一键配置')}</small> : null}
               </button>
             </div>
-          ) : null}
+          )}
         </div>
         <section id="grant-card" hidden={!grantVisible}>
           {quotaCard ? (
@@ -2075,6 +2188,7 @@ export default function SettingsView() {
                       {t('grant_reclaim', '重新领取')}
                     </button>
                   </div>
+                  {quotaCard.note ? <p className="settings-quota-note">{quotaCard.note}</p> : null}
                 </>
               ) : (
                 <>
@@ -2082,6 +2196,10 @@ export default function SettingsView() {
                   {quotaCard.note ? <p className="settings-quota-note">{quotaCard.note}</p> : null}
                 </>
               )}
+              {/* r2 卡面只有稿上的四件事（标题 / 金额 / 进度 / 已用·重新领取）。
+                  主屏额度卡（withTabs）在额度态下不再另起两条动作行 —— 这两条动作在
+                  「明细 ›」打开的引擎页仍原样可用。 */}
+              {!(withTabs && quotaCard.progress) ? (
               <div className="settings-quota-links">
                 {!quotaCard.progress && quotaCard.action ? (
                   <button type="button" className="settings-quota-link" data-quota-link={quotaCard.action.id}
@@ -2104,6 +2222,7 @@ export default function SettingsView() {
                   {t('settings_quota_community', '加入社群')}
                 </button>
               </div>
+              ) : null}
             </>
           ) : null}
         </section>
@@ -2138,7 +2257,7 @@ export default function SettingsView() {
           ))}
         </nav>
         <button id="settings-back" type="button" className="link"
-          hidden={!wide && page !== 'home'}>{wide ? t('app_set_done', '完成') : t('app_review_back', '← 返回')}</button>
+          hidden={!wide && page !== 'home'}>{t('app_set_done', '完成')}</button>
       </div>
       <h2 id="settings-title" hidden={!wide && page !== 'home'}>{t('app_set_title', '设置')}</h2>
 
@@ -2146,7 +2265,7 @@ export default function SettingsView() {
           #settings-page-back 负责关闭设置，所以这一条只在 <720 出现。 */}
       <div id="settings-subpage-head" hidden={wide || page === 'home'}>
         <button id="settings-subpage-back" type="button" className="link"
-          onClick={() => goPage('home')}>{t('app_review_back', '← 返回')}</button>
+          onClick={() => goPage('home')}>{t('settings_back', '返回')}</button>
         <h1 id="settings-subpage-title">{subpageTitle(page, t)}</h1>
       </div>
 
@@ -2232,44 +2351,51 @@ export default function SettingsView() {
       <div className="sec settings-pane" id="sec-langpacks" hidden={page !== 'sec-langpacks'}>
         <div className="sec-head"><div className="sec-title"><h3>{t('settings_group_speech', '朗读与复习')}</h3></div></div>
 
-        <div className="sgroup settings-card" id="g-speech-read">
-          <h3>{t('tts_section', '朗读')}</h3>
-          <div className="settings-field-row">
-            <label htmlFor="tts-mode" id="tts-mode-label">{t('tts_mode', '语音模式')}</label>
-            <select id="tts-mode">
-              <option value="off" id="tts-mode-off">{t('tts_mode_off', '关闭')}</option>
-              <option value="assist" id="tts-mode-assist">{t('tts_mode_assist', '显示原文，可点播放')}</option>
-              <option value="audio-first" id="tts-mode-audio-first">{t('tts_mode_audio_first', '先听后看（原文先隐藏）')}</option>
-            </select>
-          </div>
-          <div className="settings-field-row">
-            <label htmlFor="tts-voice" id="tts-voice-label">{t('settings_row_tts_voice', '音色')}</label>
-            <select id="tts-voice"></select>
-          </div>
-          <div className="settings-slider-row" id="app-tts-section">
+        <div className="settings-card-group">
+          <h3 className="settings-group-title">{t('tts_section', '朗读')}</h3>
+          <div className="sgroup settings-card" id="g-speech-read">
             <div className="settings-field-row">
-              <label htmlFor="tts-rate" id="tts-rate-label">{t('settings_row_tts_rate', '语速')}</label>
-              <output id="tts-rate-out"></output>
+              <label htmlFor="tts-mode" id="tts-mode-label">{t('tts_mode', '语音模式')}</label>
+              <select id="tts-mode">
+                <option value="off" id="tts-mode-off">{t('tts_mode_off', '关闭')}</option>
+                <option value="assist" id="tts-mode-assist">{t('tts_mode_assist', '显示原文，可点播放')}</option>
+                <option value="audio-first" id="tts-mode-audio-first">{t('tts_mode_audio_first', '先听后看（原文先隐藏）')}</option>
+              </select>
             </div>
-            <input id="tts-rate" type="range" min="0.5" max="1.5" step="0.1" />
+            <div className="settings-field-row">
+              <label htmlFor="tts-voice" id="tts-voice-label">{t('settings_row_tts_voice', '音色')}</label>
+              <select id="tts-voice"></select>
+            </div>
+            <div className="settings-slider-row" id="app-tts-section">
+              <div className="settings-field-row">
+                <label htmlFor="tts-rate" id="tts-rate-label">{t('settings_row_tts_rate', '语速')}</label>
+                <output id="tts-rate-out"></output>
+              </div>
+              <input id="tts-rate" type="range" min="0.5" max="1.5" step="0.1" />
+            </div>
           </div>
         </div>
 
-        <div className="sgroup settings-card" id="g-speech-review">
-          <h3>{t('review_section', '复习')}</h3>
-          <div className="settings-field-row">
-            <label htmlFor="daily" id="daily-label">{t('settings_row_daily', '每天新卡')}</label>
-            <div className="settings-stepper">
-              <button id="daily-minus" type="button" aria-label={t('settings_stepper_minus', '减少')}>−</button>
-              <input id="daily" type="number" min="1" max="200" step="1" inputMode="numeric" />
-              <button id="daily-plus" type="button" aria-label={t('settings_stepper_plus', '增加')}>+</button>
+        <div className="settings-card-group">
+          <h3 className="settings-group-title">{t('review_section', '复习')}</h3>
+          <div className="sgroup settings-card" id="g-speech-review">
+            <div className="settings-field-row">
+              <label htmlFor="daily" id="daily-label">{t('settings_row_daily', '每天新卡')}</label>
+              <div className="settings-stepper">
+                <button id="daily-minus" type="button" aria-label={t('settings_stepper_minus', '减少')}>−</button>
+                <input id="daily" type="number" min="1" max="200" step="1" inputMode="numeric" />
+                <button id="daily-plus" type="button" aria-label={t('settings_stepper_plus', '增加')}>+</button>
+              </div>
             </div>
+            <label className="settings-field-row settings-switch-row">
+              <span id="tts-auto-label">{t('settings_row_auto_read', '自动朗读')}</span>
+              <input id="tts-auto" type="checkbox" className="settings-switch" />
+            </label>
+            <label className="settings-field-row settings-remind-row">
+              <span id="review-remind-label">{t('settings_row_remind', '复习提醒')}</span>
+              <input id="review-remind" type="time" step="60" />
+            </label>
           </div>
-          <p className="note" id="daily-hint">{t('settings_daily_hint', '每天引入多少张新卡；到上限后只复习旧卡。')}</p>
-          <label className="settings-field-row settings-switch-row">
-            <span id="tts-auto-label">{t('app_set_tts_auto', '显示译文时自动朗读')}</span>
-            <input id="tts-auto" type="checkbox" className="settings-switch" />
-          </label>
         </div>
         <p className="note" id="speech-hint">{t('settings_speech_hint', '语速只影响朗读，不影响字幕与译文。')}</p>
 
@@ -2439,6 +2565,27 @@ export default function SettingsView() {
               <input id="notes-model" type="text" autoComplete="off" autoCapitalize="none"
                 autoCorrect="off" spellCheck="false" />
             </label>
+            <label className="check" id="notes-reasoning-row">
+              <input id="adv-translation-reasoning" type="checkbox" />
+              <span id="adv-translation-reasoning-label">{t('label_adv_translation_reasoning', '翻译时使用推理')}</span>
+            </label>
+            <p className="note" id="adv-translation-reasoning-note">{t('options_adv_translation_reasoning_hint', '默认关闭。部分 OpenRouter 模型会把输出额度用在思考上，稍长段落可能翻不出正文。可关闭的模型会关掉推理；必须推理的模型会降到最低档。需要更强推理时再打开。')}</p>
+            <label className="field" id="notes-max-tokens-field">
+              <span id="adv-max-tokens-label">{t('label_adv_max_tokens', '翻译最大输出 Token')}</span>
+              <input id="adv-max-tokens" type="number" list="adv-max-tokens-presets" step="100" min="16" max="32000" placeholder="2000" autoComplete="off" />
+              <datalist id="adv-max-tokens-presets">
+                <option value="2048" />
+                <option value="4096" />
+                <option value="8192" />
+              </datalist>
+            </label>
+            <p className="note" id="adv-max-tokens-note">{t('options_adv_max_tokens_hint', '只作用于翻译路径，默认 2000。可填 16–32000，也可选用 2048 / 4096 / 8192。上限高于默认思考消耗，稍长段落抬高后仍能留下译文。听译校正额度 512 不受此项影响。')}</p>
+            <label className="field" id="notes-translation-prompt-field">
+              <span id="adv-translation-prompt-label">{t('label_adv_translation_prompt', '自定义翻译提示词')}</span>
+              <textarea id="adv-translation-prompt" rows={4} autoComplete="off" autoCapitalize="none" spellCheck="false"
+                placeholder={t('options_adv_translation_prompt_placeholder', '例如：人名「Ada」保持不译；语气偏书面，适合阅读。')} />
+            </label>
+            <p className="note" id="adv-translation-prompt-note">{t('options_adv_translation_prompt_hint', '默认空。会并入发给模型的翻译指令，用于人名、专名和阅读文风。不会开放任意 JSON 请求体。')}</p>
           </details>
           <label className="field adv-only" hidden={!detail}>
             <button id="btn-test-notes" type="button">{t('engine_test', '测试连接')}</button>
@@ -2478,14 +2625,15 @@ export default function SettingsView() {
           </label>
           <p className="note" id="listen-autospeak-note">{t('listen_autospeak_note',
             '整句翻译完之后自动读出来。对方说的读给你听，你说的读给对方听。')}</p>
-          {/* BEL-19 E1 A 层：中文默认开。仅 macOS 非中国版常显（中国/iOS 仍 hidden）。 */}
+          {/* BEL-19 E1 A 层：中文默认开。App 的两个宿主（macOS / iOS）× 两个 flavor 常显；
+              行为门在 listen-model（lane==zh 才走 SenseVoice）。 */}
           <label className="check" id="listen-e1-row"
-            hidden={!listenModel.isMacHost() || isChinaFlavor()}>
+            hidden={!listenModel.isMacHost() && !listenModel.isIOSHost()}>
             <input id="listen-e1" type="checkbox" />
             <span id="listen-e1-label">{t('app_e1_label', '中文听译 SenseVoice')}</span>
           </label>
           <p className="note" id="listen-e1-note"
-            hidden={!listenModel.isMacHost() || isChinaFlavor()}>
+            hidden={!listenModel.isMacHost() && !listenModel.isIOSHost()}>
             {t('app_e1_note', '默认开启，仅中文（zh）。首次使用会在后台下载约 160MB；下载完成前及失败时仍用系统听写，完成后的下一次会话生效。关闭后回到系统听写。')}
           </p>
           {/* 1.21.2 泰语 Grok BYOK（Pencil B-01/02/03）。china flavor 整块隐藏。 */}

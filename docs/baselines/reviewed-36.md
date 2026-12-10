@@ -1,6 +1,6 @@
 # 已听审 36 条的组件实验
 
-> 2026-11-14 归档注：见 [ARCHIVAL-NOTE.md](ARCHIVAL-NOTE.md)。下文原分与 hash 保持原文。文末「评委还没有真实调用」是写该段时的状态；其后的官方 v1/v2 是永久 `partial`，见实验记录。`node eval/baselines/asr/run-reviewed-36.js` 不在本分支。
+> 2026-11-14 归档注，2026-12-01 补记：见 [ARCHIVAL-NOTE.md](ARCHIVAL-NOTE.md)。下文原分与 hash 保持原文。文末「评委还没有真实调用」是写该段时的状态；其后的官方 v1/v2 是永久 `partial`，见实验记录。`node eval/baselines/asr/run-reviewed-36.js` 已随评测目录重放，重放不是新的一次测量。端到端仍待测。
 
 这是独立组件研究，不是产品桥，不是默认链路，也不是发布。索引见 [`docs/baselines/README.md`](README.md)。端到端仍 **待测**。
 

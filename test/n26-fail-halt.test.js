@@ -213,7 +213,23 @@ describe('N26 fail-surface — 下一步锚点', () => {
     eq(credit.halt, true);
     eq(credit.showAutoRetry, false);
     eq(credit.anchor, '#grant');
+    eq(credit.title, '免费额度用完');
+    eq(credit.next, '打开免费额度卡，可查看额度、换账号，或改用自己的 Key。');
+    eq(credit.primary.label, '去看额度');
     eq(credit.primary.action, 'open');
+    eq(credit.primary.anchor, '#grant');
+    eq(credit.secondary.label, '填自己的 Key');
+    eq(credit.secondary.action, 'open');
+    eq(credit.secondary.anchor, '#engine');
+    ok(!/retry|重试/i.test([credit.next, credit.primary.label, credit.secondary.label].join(' ')),
+      '额度用完卡不提供重试');
+    const grantDown = FS.surface('grant_unavailable');
+    eq(grantDown.anchor, '#grant');
+    eq(grantDown.title, '池子暂不可用');
+    eq(grantDown.next, '不是你用完了，稍后再试或去看额度。');
+    eq(grantDown.primary.label, '去看额度');
+    eq(grantDown.primary.action, 'open');
+    eq(grantDown.secondary, null);
     eq(FS.surface('grant_unavailable').anchor, '#grant');
     eq(FS.surface('model_not_allowed').anchor, '#grant');
     const noBase = FS.surface('no_base');
@@ -227,10 +243,12 @@ describe('N26 fail-surface — 下一步锚点', () => {
     eq(auth.anchor, '#engine');
     eq(auth.primary.anchor, '#engine');
     ok(auth.secondary && auth.secondary.anchor === '#grant');
+    eq(auth.secondary.label, '改用免费通道');
     const timeout = FS.surface('timeout');
     eq(timeout.halt, true);
     eq(timeout.showAutoRetry, false);
     eq(timeout.primary.action, 'retry');
+    eq(timeout.secondary.label, '改免费通道');
     eq(timeout.anchor, '');
     const row = FS.row('timeout');
     eq(row.retry, true);

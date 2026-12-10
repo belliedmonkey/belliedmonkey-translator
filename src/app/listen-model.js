@@ -36,7 +36,10 @@ import * as PackProgress from './pack-progress.js';
 import * as ASRQuota from './asr-quota.js';   // 识别语言名额的本机记忆（第 5 轮 A / 改稿 H）
 import * as MicPerm from './mic-permission.js';   // BEL-273：进听译前的麦克风权限状态机
 import * as TelemetrySession from './telemetry-session.js';   // BEL-223/225/226 的 launch_id/surface/gate
-import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec } from './pack-unit.js';   // BEL-290：两处裸 ensureVad 的 start→ok/fail
+import * as GrantFirstValue from './grant-first-value.js'; // BEL-342 陪跑停掉 / 离开收口
+import { makeListenRescueObs } from './listen-rescue-obs.js'; // 听译救援旁证 listen_rescue_obs
+import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, packTierFromAttempts, createVadRepairBudget } from './pack-unit.js';   // BEL-290：两处裸 ensureVad 的 start→ok/fail；BEL-328：VAD 换源 tier
+import { packRetryShared, packFailureReason } from './pack-retry-policy.js';   // BEL-326：冷却/24h 上限（与首启包屏同一份规则）
 import * as PackPending from './pack-pending.js';   // BEL-269：跳过包屏后入口必须说「包未就绪」
 import { createHalt, meterText, failSurface } from './n26-session.js';
 import * as Quota from '../shared/quota.js';   // P1-1：余额的唯一运行时来源（刷新 / stale / 同口径）
@@ -51,6 +54,15 @@ const listenModel = (() => {
   const t = (k, fb) => PageText.t(k, fb);
   // macOS 宿主：有物理键盘、没有触屏 —— 「按住」的提示要把空格说出来（interaction-spec「macOS」）。
   const isMacHost = () => { try { return /^Mac/.test(navigator.platform || '') && !(navigator.maxTouchPoints > 0); } catch (_) { return false; } };
+  // iOS 宿主：iPhone/iPad（含 iPadOS 13+ 的桌面 UA —— platform 报 MacIntel、maxTouchPoints > 0）。
+  // 只用来判断「这台设备能不能跑 App 的端侧 SenseVoice」，与 macOS 判定互斥。
+  const isIOSHost = () => {
+    try {
+      const p = navigator.platform || '';
+      if (/^(iPhone|iPad|iPod)/.test(p)) return true;
+      return /^Mac/.test(p) && navigator.maxTouchPoints > 0;
+    } catch (_) { return false; }
+  };
   const C = ListenCore;
   const PROCESSOR_FRAMES = 4096;
   const SOURCE_LABEL = () => t('listen_source_label', '对话');
@@ -103,11 +115,16 @@ const listenModel = (() => {
   // （2026-09-08 去掉了 'speaking'：不再有「按住我说」，双方自由说话、归属按语言判）
   // 放大展示（给对方看）不是 phase：它是历史行上的一个叠层，底下照常在听（showRid）。
   let phase = 'idle';
+  let rescueObs = null;   // 本场 listen_rescue_obs 累加器（每场至多 1 条）
+
   // 改稿 G：下载进度与「这一侧能不能开口」不走会话相位。相位仍只描述一场正在进行的听译。
   let prep = {
     probed: false, running: false, pct: 0, name: '', forCode: '', stalled: false,
     readyUntil: 0, flashUntil: 0, didDownload: false,
     assets: { asr: {}, tts: {}, lid: false, vad: false },
+    // BEL-326：系统识别包等待中的主文案、失败 pack_id / 原因，以及被冷却/上限挡住时
+    // 要画在重试按钮上的倒计时。warmPacks 每次开始都重置这些一次性状态。
+    waitingAsr: false, failedPackId: '', failedReason: '', retryGate: null,
     // 第 5 轮 A7/A8：名额已满（独立于下载失败 / 网络问题的一类）。
     // null | { need, max, reserved, pick, lastUsed, sheetOpen, restoring }
     quotaFull: null,
@@ -119,6 +136,15 @@ const listenModel = (() => {
   let warmJob = 0;
   let warmTail = Promise.resolve();
   let inflight = null;
+  // BEL-327：reason=load/other 的手动「删候选再下」预算（一次）；只在 retryPacks() 消费。
+  const vadRepairBudget = createVadRepairBudget();
+  let lastVadFailReason = '';
+  // BEL-326：与首启包屏共用同一个冷却/24h 账本；下一次 warmPacks 是用户手势还是
+  // 进入自动补包。retryPacks 置 'user'，warmPacks 取走并复位。
+  const packRetry = packRetryShared();
+  let nextAttemptSource = 'auto';
+  let prepRetryTimer = 0;
+  const PACK_REASON_UNSUPPORTED = 'unsupported';
   // 用法（learning-design §9.8）：'conv' = 对话 · 实时听译；'subtitle' = 实时字幕。差别查 ListenCore.MODES。
   let mode = 'conv';
   let subsReason = '';   // 实时字幕入口最近一次的判定（'' / hidden / no-live / no-key / os / device-os）
@@ -135,6 +161,14 @@ const listenModel = (() => {
   let seg = null, segDegrade = false, segRoute = 'legacy';
   let finalGate = null;   // 当前 socket 的「低置信句头闸」（收口时要放行扣住的那一小片）
   let xferGate = null;    // R14 ②：中文路 → 英文路的候补转交计时器（每场一个，随 socket 生命周期）
+  let xtalkGate = null;   // BEL-337：对话 / PTT 同一段音频两路 final 只留一句（字幕模式保持 null）
+  let attribCatchupFlush = () => {};  // BEL-337：换门后补收 attrib 丢片（openDevice 内重绑）
+  // Finals already handed to the live crosstalk arbiter in this socket. A later
+  // intake pass for the same span must not feed it a second time.
+  let liveOffered = new Set();
+  function liveKey(locale, text, t0, t1) {
+    return [locale || '', String(text || '').trim(), Number(t0), Number(t1)].join('\0');
+  }
   // 诊断计数（只有原因/计数；内容字段只在本机，见 diag-log 的 scrub）。
   // ★ 桶必须**先建**：gateDiag 走 'gate'，第七轮漏了这个桶 ⇒ segDiag['gate'] 为 undefined，
   //   diagBump 抛 TypeError 被句头闸的 try/catch 吞掉 —— 所有 gate:hold/release/drop 一条都没记上。
@@ -175,6 +209,11 @@ const listenModel = (() => {
   // start() 只读一次（:2244），旧快照里是 A 的 provider/apiKey，不递增就会继续
   // 拿 A 的令牌发请求、并把结果写进 B 的界面。
   let acctEpoch = 0;
+  // BEL-323：换号后要等新账号的 claim 落盘再读 cfg。accountChanged() 只做同步复位，
+  // refreshAccountConfig() 负责按 B 重新读；这个标记让后者知道「旧 socket 已被 gen
+  // 作废」——即使 B 的令牌为空也要把识别路重新接上，而不是让页面停在再用不动的旧 socket。
+  let accountReset = false;
+  let cfgReloadSeq = 0;
   let speakingRid = 0;      // 正在朗读哪一行（0 = 没在读）
   const sq = C.makeSpeakQueue();     // 朗读队列（裁定 7：排队逐句读完）
   const echo = C.makeEchoGuard();    // 回声闸第一层：自己读出去的别再当成一句话收回来
@@ -286,8 +325,10 @@ const listenModel = (() => {
           captureOn: sub ? s.subtitleCapture !== false : s.listenCapture !== false,
           mode: sub ? 'subtitle' : 'conv',
           lidEngine: s.lidEngine === 'whisper' ? 'whisper' : 'ecapa',
-          // BEL-19 E1 A 层：中文默认开（未存过 / true）；显式 false 关；China flavor / iOS 仍 sa。
-          zhAsrE1Arm: (isMacHost() && Registry.flavor() !== 'china' && s.zhAsrE1 !== false)
+          // BEL-19 E1 A 层：中文默认开（未存过 / true）；显式 false 关。
+          // 2026-11-28 起覆盖 App 的两个宿主（macOS + iOS）、两个 flavor（global + china）：
+          // 中国版 iOS / 中国版 Mac / 国际站 iOS 与国际站 Mac 同一条读时默认，不写 seed。
+          zhAsrE1Arm: ((isMacHost() || isIOSHost()) && s.zhAsrE1 !== false)
             ? 'e1_b1' : 'sa',
           lidThreshold: Number(s.lidThreshold) > 0 ? Number(s.lidThreshold) : 6,
           lidCpuOnly: s.lidCpuOnly === true,
@@ -416,6 +457,7 @@ const listenModel = (() => {
     return r.ok ? '' : (r.reason === 'locale' ? 'locale' : 'os');
   }
   function needText(reason) {
+    if (!reason) return '';
     return reason === 'locale'
       ? t('listen_need_locale', '本机识别器不支持这门语言 —— 换一种语言试试')
       : t('listen_need_os', '对话 · 实时字幕需要 iOS 26 / macOS 26');
@@ -481,6 +523,13 @@ const listenModel = (() => {
     if ((!ok || packsPending) && !trackedNoLive) {
       trackedNoLive = true;
       try { if (typeof MTTelemetry !== 'undefined') MTTelemetry.track('asr_entry', { surface: 'app_home', result: 'no_live' }); } catch (_) {}
+      // BEL-342：回执资格快照 —— 设备不可用 vs 仅包未就绪要分开（工作流 2 只吃前者）。
+      try {
+        TelemetrySession.noteHomeNoLive({
+          deviceUnavailable: !ok,
+          packsPending: !!packsPending,
+        });
+      } catch (_) {}
     }
     // 写序同原文的 DOM 写序：refreshEntry **先**写对话行，refreshSubtitleEntry 在里面读它
     // 刚写的文案做「合成一句」比对 —— 所以这里先落 listen 数据，再 await 字幕行，最后统一 bump。
@@ -696,6 +745,43 @@ const listenModel = (() => {
   }
   function track(name, props) {
     try { if (typeof MTTelemetry !== 'undefined') MTTelemetry.track(name, props || {}); } catch (_) {}
+  }
+  // 听译救援旁证：没有口播脚本时，现网遥测不能单独证明「前缀当时确实被定稿丢掉」；
+  // 它只能证明「真句首标点定稿 +（可选）partial 在/不在 + before 空/非空 + 有无 rescue-* + 其它收句路径旁证」。
+  function resetRescueObs() {
+    rescueObs = makeListenRescueObs({
+      track: (name, props) => track(name, props),
+      getSurface: () => funnelSurface(),
+      getLocalePair: () => {
+        try {
+          const p = funnelProps();
+          return p.locale_pair || '';
+        } catch (_) { return ''; }
+      },
+      enabled: () => {
+        try {
+          if (typeof MTTelemetry === 'undefined' || !MTTelemetry) return false;
+          if (typeof MTTelemetry.enabled === 'function') return !!MTTelemetry.enabled();
+          return true;
+        } catch (_) { return false; }
+      },
+    });
+  }
+  function flushRescueObs() {
+    try {
+      if (!rescueObs) return;
+      // 默认 t0 旁证：多片 en final 且出行行数更少 ⇒ 合并旁证；判不清保持 unknown（不得编造 yes）
+      try {
+        const snap = rescueObs.snapshot && rescueObs.snapshot();
+        if (snap && snap.enFinalPieces >= 2 && session && Array.isArray(session.rows)) {
+          const enRows = session.rows.filter((r) => C.baseCode(r.locale || r.lang) === 'en' || (!r.locale && r.who === 'them')).length;
+          // 粗判：行数明显少于片数才记 yes；否则 unknown（N7 注释：yes ≠ 救援已证明）
+          if (enRows > 0 && enRows < snap.enFinalPieces) rescueObs.noteJoinSignal('yes');
+          else rescueObs.noteJoinSignal('unknown');
+        }
+      } catch (_) {}
+      rescueObs.flush();
+    } catch (_) {}
   }
   // asr_fail.fail_reason：短枚举。系统长文（NSError 描述）一律收成 capture，不进事件。
   function asrFailReason(reason, why) {
@@ -914,6 +1000,8 @@ const listenModel = (() => {
         MTTelemetry.track('translate_ok', { provider: tmProvider(), kind: 'subtitle', surface: funnelSurface() });
       }
     } catch (_) {}
+    // BEL-342：首次 translate_ok 后停掉陪跑（stopped_after_ok），本安装不再出示。
+    try { GrantFirstValue.onTranslateOk(funnelSurface()); } catch (_) {}
   }
   function tmFail(e) {
     if (!session || !e) return;
@@ -1039,6 +1127,19 @@ const listenModel = (() => {
       });
     } catch (_) { return 'legacy'; }
   }
+  // 行上的 ASR 区间只从路由器/串句器交来的 asr 抄。不进提示词，不进遥测，不进 draftFor。
+  function stampAsr(row, asr) {
+    if (!row) return;
+    const q = asr && asr.range_quality;
+    const t0 = asr && asr.t0, t1 = asr && asr.t1;
+    if ((q === 'exact' || q === 'approx') && Number.isInteger(t0) && Number.isInteger(t1) && t1 > t0 && !(asr && asr.range_unavailable)) {
+      const out = { t0: t0, t1: t1, range_quality: q };
+      if (asr.covers === 'batch' || asr.covers === 'pieces') out.covers = asr.covers;
+      row.asr = out;
+      return;
+    }
+    row.asr = { range_unavailable: true, range_quality: 'unavailable' };
+  }
   // 模型断出的段落成行（emit 回调）。译文已随段带回 ⇒ 不再走 passRow；行出生即有 tr。
   // 旧会话的迟到回执由 makeSeg 的包装按 gen 丢弃，这里不用再判。
   function segEmit(list, meta) {
@@ -1049,6 +1150,7 @@ const listenModel = (() => {
       const pinned = pinnedFor(base, meta && meta.feedAt);
       const row = C.addFinal(session, item.source, now(), cfg, Object.assign({}, routeDeps, { who, pinned }));
       if (!row) continue;
+      stampAsr(row, meta && meta.asr);
       row.lat = { final: now(), engine: 'device', seg: 'model', pass: meta.ms != null ? meta.ms : 0,
         segFeedAt: meta.feedAt || 0, segSentAt: meta.sentAt || 0, segEmitAt: now() };
       row.tr = item.translation || ''; row.trErr = !row.tr; row.trBusy = false; row.trTemp = false;
@@ -1069,6 +1171,7 @@ const listenModel = (() => {
     const pinned = !!(pttForce && pttLangOf(pttForce.side) === base);
     const row = C.addFinal(session, text, now(), cfg, Object.assign({}, routeDeps, { who, pinned }));
     if (!row) return;
+    stampAsr(row, meta && meta.asr);
     row.lat = { final: now(), engine: 'device', seg: 'fallback' };
     row.srcLocale = (meta && meta.locale) || '';
     row.raw = row.text;   // 原句上屏，修正稿回来换正体 —— 与旧路 onFinal 的本机分支同形
@@ -1143,7 +1246,15 @@ const listenModel = (() => {
       // 额度用完 / key 被拒：原文已由路由器交出。整场停，不再交旧路（#590 K）。
       // 文案是已有的 haltMessage，不是新的一句。
       // 方案要求：清理（dispose）只能在 settle 之后；账本不为空 ⇒ 漏了一个出口 —— 记诊断。
-      onFail: (reason, extra) => diagBump('fail', reason, extra),
+      onFail: (reason, extra) => {
+        diagBump('fail', reason, extra);
+        try {
+          if (rescueObs && String(reason) === 'remainder-mismatch') {
+            const rem = extra && (extra.rem != null ? extra.rem : extra.remainder);
+            rescueObs.noteRemainderMismatch(rem != null ? rem : null);
+          }
+        } catch (_) {}
+      },
       onDiag: (kind, extra) => routerDiag(kind, extra),   // 方案 1/2（R12）：rescue:replace / emit:trim-dup
       onLeak: (left) => {
         try { if (typeof DiagLog !== 'undefined' && DiagLog.push) DiagLog.push('seg', { reason: 'dispose-nonempty', calls: r.state().calls, json_bad: (left || []).length }); } catch (_) {}
@@ -1211,8 +1322,11 @@ const listenModel = (() => {
   // NativeSpeech.sttOpen 本来就是照 socket 的返回形状做的。
   function openSocket() { openDevice(gen); }
   function closeSocket() {
+    // 先把串台闸扣着的片放进行（sock 还在），再拆 socket。放行后的计时器不再跨 socket。
+    if (xtalkGate) { try { xtalkGate.flush(); } catch (_) {} }
     const s = sock; sock = null;
     cutter = null;
+    if (xtalkGate) { try { xtalkGate.cancel(); } catch (_) {} xtalkGate = null; }
     if (xferGate) { try { xferGate.cancel(); } catch (_) {} xferGate = null; }   // R14：候补计时器不跨 socket
     try { if (s) s.close(); } catch (_) {}
   }
@@ -1289,6 +1403,7 @@ const listenModel = (() => {
         if (!lang || lang === lidLang) return;   // 同一门语言重复报：不算新的（稳定性按「换的那一刻」起算）
         lidLang = lang;
         lidLangAt = Date.now();
+        try { attribCatchupFlush(); } catch (_) {}
         // 字幕处在「自动」时，把认出来的那门记在内存里 —— 下次进场的候选就是它（「自动」只能覆盖
         // 上次见过的那门 + 译成，这是「两门并行」天然的限制，如实记）。**不写进 subtitleVideoLang**：
         // 写进去，用户选的「自动」下次就变成了一门具体语言（#590 iOS 3 / C）。
@@ -1554,6 +1669,8 @@ const listenModel = (() => {
     // BEL-269：跳过包屏后，听译页的「进入即补包」必须停下来 —— 它没有用户手势，
     // 而且正是它把「包没齐」表现成一个没有尽头的 preparing。补包只走包页/设置里的
     // 显式「下载」，两条入口都不会在心跳或重绘里被触发。
+    const attemptSource = nextAttemptSource;
+    nextAttemptSource = 'auto';
     if (PackPending.packsPendingSync()) return;
     const job = ++warmJob;
     if (inflight && inflight.cancel) inflight.cancel();
@@ -1570,11 +1687,11 @@ const listenModel = (() => {
         canvas.view('state');
       }
     }
-    const run = warmTail.then(() => warmBody(job));
+    const run = warmTail.then(() => warmBody(job, attemptSource));
     warmTail = run.then(() => {}, () => {});
     return run;
   }
-  async function warmBody(job) {
+  async function warmBody(job, attemptSource) {
     if (warmJob !== job) return;
     if (mode === 'subtitle' || !deviceBridge()) { prep.probed = true; canvas.view('state'); return; }
     const langs = pairLangs();
@@ -1626,6 +1743,10 @@ const listenModel = (() => {
     prep.running = true;
     prep.didDownload = true;
     prep.stalled = false;
+    prep.failedPackId = '';
+    prep.failedReason = '';
+    prep.retryGate = null;
+    prep.waitingAsr = false;
     canvas.view('state');
     const baseName = t('firstrun_packs_base', '基础组件');
     // BEL-293：当前 VAD 单元的归因上下文（无换源链 ⇒ 不写 tier；progress 来自已有回调）。
@@ -1641,6 +1762,16 @@ const listenModel = (() => {
       if (!prep.assets.vad) {
         const vm = vadModel();
         if (vm && NativeSpeech.ensureVad) {
+          // BEL-326：同一份冷却 / 24h 上限也管听译页的补包；被挡住时不再发下载。
+          const gate = packRetry.canAttempt('vad', attemptSource, Date.now());
+          if (!gate.ok) {
+            prep.stalled = true;
+            prep.failedPackId = 'vad';
+            prep.retryGate = gate;
+            canvas.view('state');
+            return;
+          }
+          packRetry.noteAttempt('vad', attemptSource);
           showPrep(job, PackProgress.beginLangProgress('vad', baseName));
           // BEL-290：预热/开麦前的裸 ensureVad 也要有 start→ok/fail。warmBody 开头
           // `mode === 'subtitle'` 已 return，所以这条只在对话听译页 ⇒ surface=listen。
@@ -1648,44 +1779,109 @@ const listenModel = (() => {
           // 原生 ensureVad 本身照旧不因取消而中断。
           const vadUnitInfo = {
             pack_kind: 'vad', pack_id: 'vad', surface: 'listen', source: packSourceFromSpec(vm),
-            // VAD 直调 ensureVad：没有换源链 ⇒ tier 省略；大小取清单声明值。
+            // BEL-328：VAD 与 LID 同一套 ModelSources；tier 在失败时才确定，直调路径不写 tier。
             size: packSizeFromSpec(vm), progress: 0,
           };
-          const p = cancellable(reportPackUnit(TelemetrySession, vadUnitInfo, () => {
+          const p = cancellable(reportPackUnit(TelemetrySession, vadUnitInfo, async () => {
             // stampBase 与 info 是同一个对象：失败时 reportPackUnit 会读到最后的 progress。
             vadInfo = vadUnitInfo;
-            return NativeSpeech.ensureVad(vm, stampBase);
+            try {
+              if (typeof ModelSources !== 'undefined' && ModelSources && typeof ModelSources.run === 'function') {
+                const r = await ModelSources.run([vm], Registry.flavor() || 'global',
+                  (spec) => NativeSpeech.ensureVad(spec[0], stampBase));
+                if (r && r.ok === false) {
+                  vadUnitInfo.tier = packTierFromAttempts(r.attempts);
+                  throw Object.assign(new Error(String(r.why || 'vad')), {
+                    mtBaseFailed: true, reason: r.why || 'download', tier: vadUnitInfo.tier,
+                    size: vadUnitInfo.size, progress: vadUnitInfo.progress,
+                  });
+                }
+              } else {
+                await NativeSpeech.ensureVad(vm, stampBase);
+              }
+            } catch (e) {
+              lastVadFailReason = String((e && e.reason) || '');
+              packRetry.noteFailure('vad', packFailureReason(e));
+              prep.failedPackId = 'vad';
+              prep.failedReason = packFailureReason(e);
+              throw e;
+            }
           }, (e) => packFailCode(e, 'vad')));
           inflight = p;
           await racePack(p);
           if (warmJob !== job) return;
           prep.assets.vad = true;
+          packRetry.noteSuccess('vad');
+          vadRepairBudget.settle(true);
+          lastVadFailReason = '';
         }
       }
       if (!prep.assets.lid) {
         const lm = lidModel();
         if (lm && NativeSpeech.ensureLid) {
+          // BEL-326：base 行拆成 lid + vad 两个 pack_id，各记各的冷却/次数。
+          const gate = packRetry.canAttempt('lid', attemptSource, Date.now());
+          if (!gate.ok) {
+            prep.stalled = true;
+            prep.failedPackId = 'lid';
+            prep.retryGate = gate;
+            canvas.view('state');
+            return;
+          }
+          packRetry.noteAttempt('lid', attemptSource);
           showPrep(job, PackProgress.beginLangProgress('lid', baseName));
           const p = cancellable(NativeSpeech.ensureLid(lm, stampBase));
           inflight = p;
-          await racePack(p);
+          try {
+            await racePack(p);
+          } catch (e) {
+            packRetry.noteFailure('lid', packFailureReason(e));
+            prep.failedPackId = 'lid';
+            prep.failedReason = packFailureReason(e);
+            throw e;
+          }
           if (warmJob !== job) return;
           prep.assets.lid = true;
+          packRetry.noteSuccess('lid');
         }
       }
       if (missingAsr.length) {
-        const dl = await PackProgress.downloadAsrLangs(missingAsr, {
-          generation: job,
-          current: () => warmJob,
-          toLocale: (c) => C.toLocale(c),
-          nameOf: (c) => endonymOf(c),
-          track: (p) => { inflight = p; },
-          ensureAssets: (kind, spec, onProgress, ms) => NativeSpeech.ensureAssets(kind, spec, onProgress, ms),
-          onState: (s) => showPrep(job, s),
-        });
+        // BEL-326：按 pack_id 先过冷却 / 24h 上限；任一门被挡住就停在这一屏，
+        // 按钮画倒计时（不再发 ensureAssets）。
+        for (const code of missingAsr) {
+          const gate = packRetry.canAttempt('asr_' + C.baseCode(code), attemptSource, Date.now());
+          if (!gate.ok) {
+            prep.stalled = true;
+            prep.failedPackId = 'asr_' + C.baseCode(code);
+            prep.retryGate = gate;
+            canvas.view('state');
+            return;
+          }
+        }
+        for (const code of missingAsr) packRetry.noteAttempt('asr_' + C.baseCode(code), attemptSource);
+        prep.waitingAsr = true;
+        canvas.view('state');
+        let dl;
+        try {
+          dl = await PackProgress.downloadAsrLangs(missingAsr, {
+            generation: job,
+            current: () => warmJob,
+            toLocale: (c) => C.toLocale(c),
+            nameOf: (c) => endonymOf(c),
+            track: (p) => { inflight = p; },
+            ensureAssets: (kind, spec, onProgress, ms) => NativeSpeech.ensureAssets(kind, spec, onProgress, ms),
+            onState: (s) => showPrep(job, s),
+          });
+        } finally {
+          prep.waitingAsr = false;
+        }
         if (warmJob !== job) return;
         const bad = dl.find((x) => !x.ok);
         if (bad) {
+          const reason = packFailureReason({ reason: bad.reason, mtSttTimeout: !!bad.stalled });
+          packRetry.noteFailure('asr_' + bad.code, reason);
+          prep.failedPackId = 'asr_' + bad.code;
+          prep.failedReason = reason;
           // A8：Code=11（原生协议码 'locales'）归「名额已满」，不按下载失败/网络说。
           if (bad.reason === 'locales') {
             try { quotaMemCache = await ASRQuota.readMemory(); } catch (_) {}
@@ -1695,9 +1891,13 @@ const listenModel = (() => {
           }
           prep.stalled = true;
           prep.readyUntil = 0;
+          canvas.view('state');
           return;
         }
-        for (const code of missingAsr) prep.assets.asr[code] = true;
+        for (const code of missingAsr) {
+          prep.assets.asr[code] = true;
+          packRetry.noteSuccess('asr_' + C.baseCode(code));
+        }
       }
       prep.stalled = false;
       prep.readyUntil = Date.now() + 4000;
@@ -1735,15 +1935,42 @@ const listenModel = (() => {
     });
     return Promise.race([promise, timeout]).finally(() => { if (timer) clearTimeout(timer); });
   }
-  function retryPacks() {
+  async function retryPacks() {
     // 重试必须**真的重新发起**（第 4 轮问题 2）：清掉这一门缓存的结论、撤掉还挂着的那次
     // ensureAssets，再走和进场/切语言同一条「探针 → 缺则 ensureAssets（重发 stt-assets）」的路。
     // 原来 `if (!prep.stalled) return;` + 只重探针 ⇒ 探针结论过时的时候点了等于没点。
+    //
+    // BEL-326：先过与首启包屏同一份冷却 / 24h 上限；被挡住时连重探/删候选都不做。
+    // 正在自动补包（含 5s 自动再跑窗口）时也不接受第二次用户手势。
+    if (prep.running) return;
+    const pending = [];
+    if (!prep.assets.vad) pending.push('vad');
+    if (!prep.assets.lid) pending.push('lid');
+    for (const code of pairLangs()) {
+      if (!prep.assets.asr[code]) pending.push('asr_' + C.baseCode(code));
+    }
+    const gate = packRetry.gateFor(pending, 'user', Date.now());
+    if (gate && gate.ok === false) {
+      prep.retryGate = gate;
+      prep.failedPackId = gate.packId || prep.failedPackId;
+      prep.stalled = true;
+      canvas.view('state');
+      return;
+    }
     prep.quotaFull = null;   // 名额已满那张卡片有自己的出路（让出一门并补回）；重试先撤掉它
+    prep.retryGate = null;
     if (prep.forCode) prep.assets.asr[prep.forCode] = false;
     prep.stalled = false;
     if (inflight && inflight.cancel) { try { inflight.cancel(); } catch (_) {} }
     inflight = null;
+    // BEL-327：load/other 的手动重试先删本地候选（一次限额），再走同一条补包路。
+    if (lastVadFailReason && vadRepairBudget.take(lastVadFailReason)) {
+      const vm = vadModel();
+      if (vm && typeof NativeSpeech !== 'undefined' && NativeSpeech.resetVad) {
+        try { await NativeSpeech.resetVad(vm); } catch (_) {}
+      }
+    }
+    nextAttemptSource = 'user';
     warmPacks();
   }
   /** 点一下：开 / 停收音（改稿 D 的核心）。返回 false = 没接（字幕模式 / 设备不支持 / 这一侧还没下好）。 */
@@ -1802,8 +2029,38 @@ const listenModel = (() => {
     const bucket = i > 0 ? s.slice(0, i) : 'seg';
     const reason = i > 0 ? s.slice(i + 1) : s;
     diagBump(bucket, reason, extra);
+    try {
+      if (rescueObs && bucket === 'rescue' && (reason === 'trim' || reason === 'nomatch' || reason === 'lead')) {
+        rescueObs.noteDiagRescue(reason);
+      }
+    } catch (_) {}
   }
   // 裁决=放行：这条片已经过完所有闸（朗读/归属/回声/置信）——直接进账本，不再重新裁决。
+  // 进账本的唯一出口（模型断句缓冲或旧串句器）。对话路先过串台闸；字幕路 xtalkGate 恒为 null。
+  // 区间仍走 asrOptsFromFinal：串台闸只决定留哪一句，不改端点、不收成点。
+  function rawFeedRecognized(locale, text, opts) {
+    const o = opts || {};
+    const extra = {};
+    if ('waited' in o) extra.waited = !!o.waited;
+    if ('rescued' in o) extra.rescued = !!o.rescued;
+    if ('force' in o) extra.force = !!o.force;
+    const feedOpts = C.asrOptsFromFinal(o, extra);
+    if (seg && segRoute === 'model' && !segDegrade && mode === 'conv' && sock) seg.feed(locale, text, feedOpts);
+    else if (cutter) cutter.add(locale, text, feedOpts);
+    refreshPartial();
+  }
+  function feedRecognized(locale, text, opts) {
+    if (!text) return;
+    if (xtalkGate && mode === 'conv') {
+      const o = opts || {};
+      const k = liveKey(locale, text, o.t0, o.t1);
+      if (liveOffered.has(k)) return;
+      liveOffered.add(k);
+      xtalkGate.offer(Object.assign({ locale, text }, o));
+      return;
+    }
+    rawFeedRecognized(locale, text, opts);
+  }
   function releaseGateText(locale, text, meta) {
     if (!text) return;
     const base = C.baseCode(locale);
@@ -1811,9 +2068,10 @@ const listenModel = (() => {
     // 方案 4：这条文字在句头闸里已经等过 idleMs（1.5s）才放行 —— 把那段等待算作「已等过一次空闲」，
     // 放行后直接送模型，不再等第二次空闲（waited=true，见 listen-core 的 feed）。
     // 方案 1（R12）：补救文字带着它的音频区间（rescued/t0/t1）一起进账本，供同区间 final 去重。
-    const feedOpts = { waited: true, rescued: !!(meta && meta.rescued), t0: meta && meta.t0, t1: meta && meta.t1 };
-    if (seg && segRoute === 'model' && !segDegrade && mode === 'conv' && sock) seg.feed(locale, text, feedOpts);
-    else if (cutter) cutter.add(locale, text);
+    const m = meta || {};
+    const feedOpts = C.asrOptsFromFinal(m, { waited: true, rescued: !!m.rescued });
+    if (typeof m.conf === 'number') feedOpts.conf = m.conf;
+    feedRecognized(locale, text, feedOpts);
     refreshPartial();
   }
   function drainGateHeld() {
@@ -1846,6 +2104,7 @@ const listenModel = (() => {
     pttForceOn(side);
     pttApplySeg();
     try { if (deviceBridge() && NativeSpeech.lidPause) NativeSpeech.lidPause(true); } catch (_) {}
+    try { attribCatchupFlush(); } catch (_) {}
   }
   /** 方案 1（单一入口）：退出收音态。清收音态 + 强制语言 + 原生判定暂停 + seg.setPtt(false)。 */
   function pttExit() {
@@ -1932,11 +2191,13 @@ const listenModel = (() => {
       disabled: permWaiting || mineChrome.disabled,
       mineDisabled: permWaiting || mineChrome.disabled,
       otherDisabled: permWaiting || otherChrome.disabled,
-      whyText: canUse
-        ? ((mineChrome.hint === 'preparing' || otherChrome.hint === 'preparing')
-          ? t('listen_ptt_preparing_why', '正在准备本机识别包…')
-          : '')
-        : needText(unavailableReason()),
+      whyText: sub
+        ? t('listen_ptt_subtitle_only', '实时字幕模式没有对话收音键')
+        : canUse
+          ? ((mineChrome.hint === 'preparing' || otherChrome.hint === 'preparing')
+            ? t('listen_ptt_preparing_why', '正在准备本机识别包…')
+            : '')
+          : needText(unavailableReason()),
     };
   }
   // 这里曾经有一道「整句落行要判词稳住 1.5s」的闸（2026-10-08 上午，`1ae1280a`）—— 为挡 whisper
@@ -2018,7 +2279,10 @@ const listenModel = (() => {
     return all;
   }
   function openDevice(myGen) {
+    liveOffered = new Set();
+    attribCatchupFlush = () => {};
     if (xferGate) { try { xferGate.cancel(); } catch (_) {} xferGate = null; }   // R14：重连时清掉旧场的候补计时器
+    if (xtalkGate) { try { xtalkGate.cancel(); } catch (_) {} xtalkGate = null; }
     const locales = sessionLocales();
     // ── 泰语 Grok 路由（1.21.2 产品开关；与原生互斥）────────────────────────────
     // 开关开且本场有 th 时，把 th 从原生 stt-start 里摘出来单独走 GrokStt：同一路 PCM 只喂
@@ -2035,9 +2299,9 @@ const listenModel = (() => {
     }
     const grokRoute = !!(nativeLocales && thaiLocale);
     const me = C.toLocale(cfg.myLang);
-    const cut = C.makeStreamCutter((locale, sent) => {
+    const cut = C.makeStreamCutter((locale, sent, info) => {
       if (myGen !== gen || cutter !== cut || !sock) return;
-      onFinal(sent, { who: locale === me ? 'me' : 'them', locale });
+      onFinal(sent, { who: locale === me ? 'me' : 'them', locale, asr: info && info.asr });
     });
     cutter = cut;
     const gate = C.makeFinalGate(Object.assign({}, routeDeps, {   // 低置信拉丁句头闸（唯一入口之内过）
@@ -2046,6 +2310,26 @@ const listenModel = (() => {
       onDiag: (kind, text, why) => gateDiag(kind, text, why),
     }));
     finalGate = gate;
+    const liveSpans = [];
+    // BEL-337：只在对话 / PTT 上比较两路 final 的音频区间。字幕「只开视频语言」不经过这道闸。
+    xtalkGate = (mode === 'conv') ? C.makeDualFinalArbiter({
+      now: () => Date.now(), setTimeout, clearTimeout,
+      onDiag: (kind, text, why) => gateDiag(kind, text, why),
+      onCommit: (item) => {
+        if (myGen !== gen || !item) return;
+        rawFeedRecognized(item.locale, item.text, item);
+      },
+      onDrop: (item) => {
+        if (myGen !== gen || !item) return;
+        for (const s of liveSpans) {
+          if (s.locale === item.locale && s.text === String(item.text || '').trim() && s.t0 === Number(item.t0) && s.t1 === Number(item.t1)) s.dropped = true;
+        }
+        if (!seg || !seg.dropWaitText) return;
+        let pulled = false;
+        try { pulled = !!seg.dropWaitText(item.locale, item.text); } catch (_) { pulled = false; }
+        if (!pulled) gateDiag('xtalk:late', item.text, 'sent');
+      },
+    }) : null;
     const segActive = seg;   // 这一路 socket 存活期间喂的账本（closeSocket 不清 seg，重连接着喂）
     const useSeg = () => !!(segRoute === 'model' && seg && !segDegrade && mode === 'conv');
     // R14 ②：中文路纯拉丁短结果的候补转交（只限中文路 → 英文路）。等待一次空闲（自动听）或
@@ -2062,11 +2346,130 @@ const listenModel = (() => {
         if (myGen !== gen || !text) return;
         // R15：候补转交已经等过那一次空闲（transfer gate 的 waitMs = SEG_IDLE_MS），
         // 入账带 waited ⇒ 路由器不再重复等第二个 1.5s 空闲（r14 g2 实测 4.08–4.49s → 目标 2–2.6s）。
-        if (useSeg()) seg.feed(locale, text, { rescued: true, waited: true, t0: cand && cand.t0, t1: cand && cand.t1 });
+        if (useSeg()) {
+          const opts = C.asrOptsFromFinal(cand, { rescued: true, waited: true });
+          if (cand && typeof cand.conf === 'number') opts.conf = cand.conf;
+          feedRecognized(locale, text, opts);
+        }
         refreshPartial();
       },
     });
     xferGate = xfer;
+    // Both recognizers' positive-length finals, including ones attribution would
+    // reject. Same-stretch and abutting decisions read this list before the
+    // transfer prefilter (en-letter-pre) can drop a span, and before a rejected
+    // final is thrown away without ever becoming a ledger row.
+    function spanOf(ev) {
+      if (!(xtalkGate && mode === 'conv') || !ev) return null;
+      const t0 = Number(ev.t0), t1 = Number(ev.t1);
+      const text = String(ev.text || '').trim();
+      if (!text || !Number.isFinite(t0) || !Number.isFinite(t1) || !(t1 > t0)) return null;
+      return {
+        locale: ev.locale, base: C.baseCode(ev.locale), text, t0, t1, conf: ev.conf, ev,
+        offered: false, dropped: false, xferHold: 0, abutNoted: false, mustKeep: false,
+      };
+    }
+    function offerLive(s) {
+      if (!s || s.dropped || !xtalkGate) return;
+      if (s.xferHold) { clearTimeout(s.xferHold); s.xferHold = 0; }
+      const k = liveKey(s.locale, s.text, s.t0, s.t1);
+      if (liveOffered.has(k)) { s.offered = true; return; }
+      liveOffered.add(k);
+      s.offered = true;
+      xtalkGate.offer({
+        locale: s.locale, text: s.text, t0: s.t0, t1: s.t1, conf: s.conf,
+        range_quality: s.ev && s.ev.range_quality,
+        rescued: !!(s.ev && s.ev.rescued),
+        waited: !!(s.ev && s.ev.waited),
+      });
+    }
+    function noteAbut(s) {
+      if (!s || s.abutNoted) return;
+      s.abutNoted = true;
+      gateDiag('xtalk:keep', s.text, 'abut');
+    }
+    function rememberSpan(s) {
+      liveSpans.push(s);
+      if (liveSpans.length > 16) liveSpans.shift();
+    }
+    function clearPartial(b) {
+      delete partialBy[b];
+      refreshPartial();
+    }
+    // BEL-337：attrib 换门补收队列（对话 / PTT）。字幕不装。不恢复已撤的旧定稿扣住队列。
+    const attribCatchup = [];
+    function clearAttribCatchup() {
+      for (const it of attribCatchup) {
+        if (it && it.timer) { try { clearTimeout(it.timer); } catch (_) {} }
+      }
+      attribCatchup.length = 0;
+    }
+    function catchupOpts() {
+      const textOf = (t) => String(t || '');
+      return {
+        mode,
+        candidates: cfg ? [cfg.myLang, cfg.otherLang] : [],
+        registry: cfg && cfg.registry,
+      };
+    }
+    function commitAttribCatchup(item, why) {
+      if (myGen !== gen || !sock || !item || !item.ev) return;
+      const ev = item.ev;
+      const base = item.base;
+      diagBump('intake', 'attrib-catchup', { text: item.text, why: why || '' });
+      try { if (rescueObs) rescueObs.noteAttribCatchup(); } catch (_) {}
+      try {
+        if (finalGate && finalGate.noteOtherText) {
+          finalGate.noteOtherText(base, String(item.text || ''), ev && ev.t0, ev && ev.t1);
+        }
+      } catch (_) {}
+      delete partialBy[base];
+      const texts = gate.push(ev);
+      if (texts.length && item.lead) {
+        diagBump('rescue', 'lead', { text: item.lead });
+        try { if (rescueObs) rescueObs.noteDiagRescue('lead'); } catch (_) {}
+        const leadOpts = C.asrOptsFromFinal(ev, { force: false, rescued: true });
+        if (typeof ev.conf === 'number') leadOpts.conf = ev.conf;
+        feedRecognized(ev.locale, item.lead, leadOpts);
+      }
+      for (const tt of texts) {
+        const piece = C.asrOptsFromFinal(ev, { force: false, rescued: !!ev.rescued });
+        if (typeof ev.conf === 'number') piece.conf = ev.conf;
+        feedRecognized(ev.locale, tt, piece);
+      }
+      refreshPartial();
+    }
+    function flushAttribCatchup(reason) {
+      if (mode !== 'conv' || myGen !== gen) return;
+      if (!attribCatchup.length) return;
+      const items = attribCatchup.splice(0).sort((a, b) => (Number(a.t0) || 0) - (Number(b.t0) || 0));
+      const keep = [];
+      const common = catchupOpts();
+      for (const item of items) {
+        const dec = C.attribCatchupDecide(Object.assign({}, common, {
+          phase: 'flush',
+          base: item.base,
+          locale: item.locale,
+          lid: lidPair(),
+          lidRaw: lidLang,
+          text: item.text,
+          script: routeDeps.dominantScript(String(item.text || '')),
+          wantScript: C.scriptOfLocale(item.locale),
+          shapeGarbage: C.crosstalkShape(String(item.text || '')),
+        }));
+        if (dec.action === 'admit') {
+          if (item.timer) { try { clearTimeout(item.timer); } catch (_) {} item.timer = 0; }
+          commitAttribCatchup(item, dec.why || reason || '');
+        } else if (dec.action === 'hold') {
+          keep.push(item);
+        } else if (item.timer) {
+          try { clearTimeout(item.timer); } catch (_) {}
+          item.timer = 0;
+        }
+      }
+      for (const it of keep) attribCatchup.push(it);
+    }
+    attribCatchupFlush = () => { try { flushAttribCatchup('lid'); } catch (_) {} };
     // ── 识别定稿的**唯一入口**（方案 §四）：所有闸按顺序过一遍，然后才分给「模型断句」或「旧路」。
     //   顺序：① 正在朗读这门语言 → ② 换边宽限 / LID 归属 → ③ 回声文本相似度 → ④ 清识别中 → ⑤ 低置信句头闸 → 分流。
     //   回声只按文本相似度判（不按置信度），所以不会因为朗读丢掉用户自己插的话。
@@ -2086,12 +2489,54 @@ const listenModel = (() => {
       // final 的字母占非空白字符 <50%（'to make...............' 这种被识别器吐成一串点）**且**
       // 同句 2.5s 内 partial 的字母数更多时，也用 partial。数字/标点等其它字符的占比不参与判据。
       // 救回时打 `rescued` 标记：句头闸据此不再按原 final 的低 conf 丢（工程问题 1）。
+      let fromPartial = false;
       if (partialWorthRescue(ev, pNow, Date.now())) {
         const p = pNow;
         ev = Object.assign({}, ev, { text: p.text, rescued: true });
         diagBump('final', 'from-partial', { text: p.text });
+        fromPartial = true;
+        try { if (rescueObs) rescueObs.noteDiagRescue('from_partial'); } catch (_) {}
       } else if (pNow && base === 'en') {
         lead = C.rescueLead(ev.text, pNow.text);
+      }
+      // listen_rescue_obs：句首标点 / partial / before 旁证（字符类对齐 rescueLead；不可观测标未知）
+      try {
+        if (rescueObs && base === 'en') {
+          const hasPartial = !!(pNow && String(pNow.text || ''));
+          let leadVal = null;
+          if (!fromPartial && hasPartial) leadVal = lead;
+          else if (!hasPartial) leadVal = null;
+          rescueObs.noteEnFinal({
+            base: 'en',
+            text: String((ev && ev.text) || ''),
+            hasPartial: hasPartial ? true : false,
+            lead: (!fromPartial && hasPartial) ? lead : null,
+            fromPartial,
+          });
+        }
+      } catch (_) {}
+      // Live ledger: compare this span with the other recognizer before attribution
+      // or the transfer prefilter can swallow it. A zero-length interval is not a
+      // span (spanOf requires t1 > t0). Abutting (t1 == t0) is not sameStretch.
+      const span = spanOf(ev);
+      if (span) {
+        const rivals = liveSpans.filter((o) => o.base && o.base !== span.base && !o.dropped
+          && C.sameStretch(span.t0, span.t1, o.t0, o.t1));
+        rememberSpan(span);
+        if (rivals.length) {
+          if (xferGate) { try { xferGate.cancel(); } catch (_) {} }
+          for (const o of rivals) offerLive(o);
+          offerLive(span);
+          clearPartial(base);
+          return;
+        }
+        const abutters = liveSpans.filter((o) => o !== span && o.base && o.base !== span.base && !o.dropped
+          && (o.t1 === span.t0 || span.t1 === o.t0));
+        if (abutters.length) {
+          span.mustKeep = true;
+          for (const o of abutters) { offerLive(o); noteAbut(o); }
+          noteAbut(span);
+        }
       }
       // R14 ②：归属语言（英文）这一路给了带字母的结果 ⇒ 记时刻；中文路的候补就此作废。
       const lidB = C.baseCode(lidPair());
@@ -2122,8 +2567,64 @@ const listenModel = (() => {
       });
       if (!dec.admit) {
         diagBump('intake', dec.reason);
+        try {
+          if (rescueObs) {
+            if (dec.reason === 'attrib') rescueObs.noteAttribHold();
+            else if (dec.reason === 'echo') rescueObs.noteEcho();
+            else rescueObs.noteIntakeOther(dec.reason);
+          }
+        } catch (_) {}
         if (dec.reason === 'echo') { delete partialBy[base]; refreshPartial(); }
+        // Abutting partner must still be written. Echo stays dropped.
+        if (span && span.mustKeep && dec.reason !== 'echo') {
+          if (xferGate) { try { xferGate.cancel(); } catch (_) {} }
+          offerLive(span);
+          clearPartial(base);
+          return;
+        }
+        // BEL-337：attrib 且文字系/形匹配本路 ⇒ 短窗补收（对话 / PTT；字幕不启）。
+        if (dec.reason === 'attrib' && mode === 'conv') {
+          const offer = C.attribCatchupDecide(Object.assign({}, catchupOpts(), {
+            phase: 'offer',
+            base,
+            locale: ev && ev.locale,
+            lid: lidPair(),
+            lidRaw: lidLang,
+            text: String((ev && ev.text) || ''),
+            script: routeDeps.dominantScript(String((ev && ev.text) || '')),
+            wantScript: C.scriptOfLocale(ev && ev.locale),
+            shapeGarbage: C.crosstalkShape(String((ev && ev.text) || '')),
+          }));
+          if (offer.action === 'hold') {
+            const item = {
+              base, locale: ev.locale, text: String((ev && ev.text) || ''),
+              ev, span, lead, t0: ev && ev.t0, t1: ev && ev.t1, timer: 0,
+            };
+            item.timer = setTimeout(() => {
+              item.timer = 0;
+              const i = attribCatchup.indexOf(item);
+              if (i < 0) return;
+              attribCatchup.splice(i, 1);
+              const timed = C.attribCatchupDecide(Object.assign({}, catchupOpts(), {
+                phase: 'flush',
+                base: item.base,
+                locale: item.locale,
+                lid: lidPair(),
+                lidRaw: lidLang,
+                text: item.text,
+                script: routeDeps.dominantScript(String(item.text || '')),
+                wantScript: C.scriptOfLocale(item.locale),
+                shapeGarbage: C.crosstalkShape(String(item.text || '')),
+              }));
+              if (timed.action === 'admit') commitAttribCatchup(item, timed.why || 'timeout');
+            }, C.ATTRIB_CATCHUP_MS);
+            attribCatchup.push(item);
+            return;
+          }
+        }
         // R14 ②：中文路被归属闸拒掉的纯拉丁短结果 ⇒ 先当候补，等一次空闲 / 等停止收音再裁决。
+        // The span is already in liveSpans, so a later same-stretch partner can still
+        // score it. en-letter-pre only drops the transfer, not that later comparison.
         if (dec.xfer && xferGate) {
           xferGate.offer({
             text: C.xferClean(ev.text), locale: localeForBase(lidB),
@@ -2132,6 +2633,9 @@ const listenModel = (() => {
         }
         return;
       }
+      // 当前片已可进：先冲刷同场待补收片（按 t0），避免只留下后半截。
+      try { flushAttribCatchup('pre-admit'); } catch (_) {}
+      try { if (rescueObs) rescueObs.noteAdmit(); } catch (_) {}
       if (dec.note) noLidLast = dec.note;
       if (dec.markUsed && pttSwitch) pttSwitch.used = true;
       // 告诉句头闸「另一门语言收到了这条定稿」：**唯一**裁决入口 noteOtherText ——
@@ -2145,13 +2649,18 @@ const listenModel = (() => {
       // R14 ⑤：补回的句首临时稿先于正式 final 进账本（它覆盖的音频在前）。
       if (texts.length && lead) {
         diagBump('rescue', 'lead', { text: lead });
-        if (useSeg()) seg.feed(ev.locale, lead, { force: false, rescued: true, t0: ev && ev.t0, t1: ev && ev.t0 });
-        else cut.add(ev.locale, lead);
+        try { if (rescueObs) rescueObs.noteDiagRescue('lead'); } catch (_) {}
+        // 句首补救覆盖的是这条 final 的音频，端点用事件自己的 [t0,t1)，不得收成点。
+        const leadOpts = C.asrOptsFromFinal(ev, { force: false, rescued: true });
+        if (typeof ev.conf === 'number') leadOpts.conf = ev.conf;
+        // BEL-337：对话路在这里过同一段音频的串台闸（字幕路 xtalkGate 为 null，原样进账本）。
+        feedRecognized(ev.locale, lead, leadOpts);
       }
       for (const tt of texts) {
-        // R14：补救文字（from-partial）带着 rescued 进账本；t0/t1 只作参考，去重改按文字对齐。
-        if (useSeg()) seg.feed(ev.locale, tt, { force: dec.force, rescued: !!ev.rescued, t0: ev.t0, t1: ev.t1 });
-        else cut.add(ev.locale, tt);
+        // R14：补救文字（from-partial）带着 rescued 进账本；去重按文字，区间只界定是不是同一句。
+        const piece = C.asrOptsFromFinal(ev, { force: dec.force, rescued: !!ev.rescued });
+        if (typeof ev.conf === 'number') piece.conf = ev.conf;
+        feedRecognized(ev.locale, tt, piece);
       }
       refreshPartial();
     };
@@ -2214,15 +2723,17 @@ const listenModel = (() => {
       // 基线单路：开关关或本场无 th。开臂时只多传 E1 三键，其余参数不变。
       sock = NativeSpeech.sttOpen({
         locales,
-        // 只有**模型断句路**才降静音定稿门槛到 600ms（第五轮 P2-2）：行界已由账本+模型断句决定，
-        // 定稿碎一点不会再切行，只是更早进账本。走旧路（Google / qwen-mt / 降级）时两个模式
-        // 都维持原节奏（旧路的行界仍由标点/长度决定，不能改）。
+        // 只有**模型断句路**才把静音定稿门槛设为 600ms（相对原生默认 400ms 抬高 200ms）。
+        // 原生 final 因此更晚、更粗；行界仍由账本 + 模型断句决定。走旧路（Google / qwen-mt /
+        // 降级）时不传 vadMs，两个模式都维持原生默认 400ms。
         vadMs,
         // BEL-19 E1：Debug 臂；会话开始读一次（下一会话再生效）。关臂 ⇒ 不传 / sa，原生 ≡ 基线。
         zhAsrE1Arm: (cfg && cfg.zhAsrE1Arm === 'e1_b1') ? 'e1_b1' : 'sa',
         // 仅当本会话 locales 含 zh 时 lane=zh，否则工厂不会开 E1 臂
         lane: (locales || []).some((x) => String(x).toLowerCase().split(/[-_]/)[0] === 'zh') ? 'zh' : String((locales && locales[0]) || 'en'),
         senseVoiceModels: e1Models,
+        // BEL-337：仅对话 / PTT 装原生 emit 闸；字幕不传（闸 off）。
+        emitPolicy: (mode === 'conv') ? 'conv-stretch-gate' : undefined,
         onEvent,
       });
       return;
@@ -2238,6 +2749,7 @@ const listenModel = (() => {
         zhAsrE1Arm: (cfg && cfg.zhAsrE1Arm === 'e1_b1') ? 'e1_b1' : 'sa',
         lane: (nativeLocales || []).some((x) => String(x).toLowerCase().split(/[-_]/)[0] === 'zh') ? 'zh' : String((nativeLocales && nativeLocales[0]) || 'en'),
         senseVoiceModels: e1Models,
+        emitPolicy: (mode === 'conv') ? 'conv-stretch-gate' : undefined,
       }));
     }
     try {
@@ -2302,6 +2814,7 @@ const listenModel = (() => {
     const deps = Object.assign({}, routeDeps, meta && meta.who ? { who: meta.who } : {}, pttRow ? { pinned: true } : {});
     const row = C.addFinal(session, text, now(), cfg, deps);
     if (!row) return;
+    stampAsr(row, meta && meta.asr);
     // 改稿 D：**收音是一整段**（点一下开始、再点一下停）—— 还在收音就绝不能撤强制语言。
     // 撤了的话下一句既没有判词（LID 被收音暂停着）又没有强制语言 ⇒ 归属闸整句丢
     // （2026-10-09 用户真机：中英两个键切换几次之后「不再转写+翻译」，就是这个）。
@@ -2637,6 +3150,19 @@ const listenModel = (() => {
     acctEpoch++;
     gen++;
     cfg = null;
+    accountReset = true;
+    // BEL-323：停泵闸（credit_exhausted 的停机卡 +「去看额度」主按钮）
+    // 是内存态，只在 start() 里重建。换号/退出若不复位，它会把上一账号的用尽态一直画在
+    // 新账号的同一场会话上 —— 这就是 2026-11-27 用户实测到的残留。
+    const wasHalted = trHalt.blocksPump();
+    trHalt = createHalt();
+    // 停机时挂过的那条「额度用完，点此看怎么继续」也属于上一账号；其它行内提示不动。
+    if (wasHalted && noteGo === 'grant-card') note('');
+    // 余额同样是账号级缓存：先清掉，等 refreshAccountConfig() 按新账号重读。留着 A 的
+    // $0.20/$0.20 会让换号后的额度条/停机面说出一个不属于 B 的数字。
+    grantBalance = null;
+    grantOn = false;
+    try { Quota.clear(); } catch (_) {}
     sq.clear(); speakingRid = 0;
     // 旧账号的断句路由器还挂着计时器/在途请求：先停掉。它的 emit/fallback 本来就会
     // 按 gen 丢弃，但留着计时器没有意义，且 segCtx 读不到 cfg。
@@ -2644,6 +3170,43 @@ const listenModel = (() => {
     seg = null; segDegrade = false; segSpeakN = 0;
     if (inc) { try { inc.reset(); } catch (_) {} }
     try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
+    // 同一帧就把用尽态收掉，不等下一次 storage 事件 / 重新进场。
+    try { canvas.view('state'); canvas.view('history'); canvas.view('meter'); } catch (_) {}
+  }
+  // BEL-323：账号切换的第二步。shell 的 show() 在 B 的 claim 落盘之后调这里，用新账号的
+  // 设置重读 cfg，并把已经被 gen 作废的识别路重新接上 —— 仍是同一场会话（session/gen 的
+  // 「场」不变；只有 socket 回调的 gen 前进），所以不需要杀进程或重新开一场。
+  async function refreshAccountConfig() {
+    if (!session || !signedInNow()) return false;
+    const myEpoch = acctEpoch;
+    const seq = ++cfgReloadSeq;
+    let c;
+    try { c = await readCfg(); } catch (_) { return false; }
+    if (seq !== cfgReloadSeq || myEpoch !== acctEpoch || !signedInNow()) return false;
+    const oldKey = (cfg && cfg.tr && cfg.tr.apiKey) || '';
+    const newKey = (c && c.tr && c.tr.apiKey) || '';
+    const wasReset = accountReset;
+    accountReset = false;
+    cfg = c;
+    // 旧 socket 的事件处理器捕获的是旧 gen，换号后它们全被丢弃；只换 cfg 不重开，页面
+    // 会「看起来好了」却再也收不到新句子。重开前先按新 cfg 重建断句路由，行为与
+    // start() 一致（模型断句路仍在，而不是悄悄降级成旧串句器）。
+    const listening = phase === 'listening';
+    const active = listening || phase === 'paused' || phase === 'halted'
+      || phase === 'preparing' || phase === 'downloading';
+    if (active && (wasReset || (listening && oldKey !== newKey))) {
+      if (seg) { try { seg.dispose(); } catch (_) {} }
+      seg = null; segDegrade = false; segSpeakN = 0;
+      segRoute = segRouteMode();
+      seg = makeSeg(gen);
+      pttApplySeg();
+      if (listening) {
+        try { closeSocket(); } catch (_) {}
+        try { openSocket(); } catch (_) {}
+      }
+    }
+    try { canvas.view('state'); canvas.view('history'); canvas.view('meter'); } catch (_) {}
+    return true;
   }
   async function start() {
     if (phase !== 'idle' && phase !== 'ended') return;
@@ -2659,6 +3222,7 @@ const listenModel = (() => {
     // live_caption。这里不再重复发一条只有 ok 的门事件。
     if (!liveCapable()) { note(needText(unavailableReason()), true); return; }
     session = C.newSession(now(), Math.random(), mode);
+    resetRescueObs();
     lidOn();   // 新会话：LID 语言从头判（§9.6.1.3，半句/定稿归属的唯一判据）
     try { chrome.storage.local.get(['listenLangManual'], (st) => { langManual = !!st.listenLangManual; canvas.view('state'); }); } catch (_) {}
     diagAudioArm(session.id);
@@ -2815,28 +3379,47 @@ const listenModel = (() => {
         // BEL-293：这次 VAD 单元的归因上下文；进度仍来自既有 onProg。
         const vadUnitInfo = {
           pack_kind: 'vad', pack_id: 'vad', surface: funnelSurface(), source: packSourceFromSpec(vm),
-          // VAD 直调 ensureVad：没有换源链 ⇒ tier 省略。
+          // BEL-328：VAD 与 LID 同一套 ModelSources；tier 在失败时才确定，直调路径不写 tier。
           size: packSizeFromSpec(vm), progress: 0,
+        };
+        const onVadProg = (m) => {
+          const named = FirstRun.nameProgress(Object.assign({}, m, { name: baseName }), baseName);
+          dlLang = named.name;
+          prep.name = named.name;
+          if (typeof named.fraction === 'number') {
+            prep.pct = Math.round(named.fraction * 100);
+            vadUnitInfo.progress = prep.pct;
+          }
         };
         try {
           // BEL-290：实时听译首启的裸 ensureVad 也接同一条 start→ok/fail。
           // ensurePacksForPair 被对话与实时字幕的 beginPipeline 共用（start() 不分模式），
           // 所以面按当前页面报：对话 listen / 字幕 live_caption（funnelSurface 的既有判据）。
-          await reportPackUnit(TelemetrySession, vadUnitInfo, () => NativeSpeech.ensureVad(vm, (m) => {
-            const named = FirstRun.nameProgress(Object.assign({}, m, { name: baseName }), baseName);
-            dlLang = named.name;
-            prep.name = named.name;
-            if (typeof named.fraction === 'number') {
-              prep.pct = Math.round(named.fraction * 100);
-              vadUnitInfo.progress = prep.pct;
+          await reportPackUnit(TelemetrySession, vadUnitInfo, async () => {
+            if (typeof ModelSources !== 'undefined' && ModelSources && typeof ModelSources.run === 'function') {
+              const r = await ModelSources.run([vm], Registry.flavor() || 'global',
+                (spec) => NativeSpeech.ensureVad(spec[0], onVadProg));
+              if (r && r.ok === false) {
+                vadUnitInfo.tier = packTierFromAttempts(r.attempts);
+                throw Object.assign(new Error(String(r.why || 'vad')), {
+                  mtBaseFailed: true, reason: r.why || 'download', tier: vadUnitInfo.tier,
+                  size: vadUnitInfo.size, progress: vadUnitInfo.progress,
+                });
+              }
+            } else {
+              await NativeSpeech.ensureVad(vm, onVadProg);
             }
-          }), (e) => packFailCode(e, 'vad'));
+          }, (e) => packFailCode(e, 'vad'));
           prep.assets.vad = true;
+          vadRepairBudget.settle(true);
+          lastVadFailReason = '';
           // BEL-188 Q7：VAD **不计入**这一轮的 dlGen。ensureVad 成功不等于这一轮真下过
           // （模型本来就在时它照样回成功、进度回调也可能回一帧 100%），而 VAD 本来就不拦
           // 听译（失败退回能量门）。原来这里无条件 +1，冷启动首点「开始」会把它当成
           // 「这一轮下过包」而在开麦前 return。ASR 真下载由上面的 downloadAsrLangs 计。
         } catch (e) {
+          // BEL-327：记下 VAD 的失败原因；retryPacks() 据此决定是否删候选再下（一次）。
+          lastVadFailReason = String((e && e.reason) || '');
           if (ptt) { halt('assets', e && e.reason); return false; }
         }
       }
@@ -3008,6 +3591,10 @@ const listenModel = (() => {
     if ((reason === 'device' || reason === 'socket') && (why === 'locale' || why === 'assets') && langRevert) { revertLangIfNeeded(); return; }
     if (reason !== 'socket-retry') noteAsrFail(reason, why);
     phase = 'halted'; pauseReason = reason;
+    // listen_rescue_obs：具名 halt 且不会自动续听时发；socket-retry / locked 会续听，不在中途 flush
+    if (reason !== 'socket-retry' && reason !== 'locked') {
+      try { flushRescueObs(); } catch (_) {}
+    }
     C.pause(session, now());
     // 停了听就别再读积压的译文 —— 那些话的上下文已经过去了
     sq.clear(); speakingRid = 0;
@@ -3118,6 +3705,8 @@ const listenModel = (() => {
         MTFeedback.noteValueMoment('listen').catch(() => {});
       }
     } catch (_) {}
+    // listen_rescue_obs：正常结束，发送至多 1 条会话级旁证（发送门在累加器内）
+    try { flushRescueObs(); } catch (_) {}
     return settleP;   // leave() 要 await 它：收尾（≤3s）之后再清账本
   }
   // 返回 = 结束会话（语料已逐句写了，不丢）；还在听时先确认一下（用户 09-07 裁定 B）。
@@ -3135,6 +3724,8 @@ const listenModel = (() => {
     if (seg) { try { seg.dispose(); } catch (_) {} }   // P1-1：清掉计时器，停掉旧会话的在途
     seg = null; segDegrade = false; segSpeakN = 0;
     $('app-listen').hidden = true;   // shell 级直写（JSX 恒 true，React 不覆盖 —— 头注释）
+    // BEL-342：陪跑界面结束（finished ≠ 开麦/成功）。
+    try { GrantFirstValue.onCompanionFinished(); } catch (_) {}
     // 离开时按**当下**的登录态回，而不是永远回进入时那一页：会话期间真退出了，
     // 这里也必须落到登录页，不能拿旧的 cameFrom 冒充。
     cameFrom = sourceNow();
@@ -4091,6 +4682,8 @@ const listenModel = (() => {
     wire, open, leave, start, pause, resume, end, refreshEntry,
     // BEL-230 Q1：shell 的 show() 在退出/换号时调；递增账号 epoch、清 cfg、停 TTS。
     accountChanged,
+    // BEL-323：B 的 claim 落盘后由 shell 调；按新账号重读 cfg、复位额度缓存并重开识别路。
+    refreshAccountConfig,
     // 视图动作（原 addEventListener 的 handler 们）
     toggle, flipRow, toggleShowRaw, openShow, closeShow, speakNow, speakShownRow, floatBtn,
     copyAll, langChange, noteTap, setAutoSpeak, setSubsCapture, setEphemeral,
@@ -4117,15 +4710,52 @@ const listenModel = (() => {
         if (prep.assets.asr[code]) readyNames.push(endonymOf(code));
       }
       const stalled = !!(chrome && chrome.card === 'not-ready' && prep.stalled);
+      // BEL-326：系统识别包等待中用票面主文案；120s 到点无回执换成票面第二句。
+      const waitingSystem = !!(prep.waitingAsr && !stalled);
       const prepText = prepLoading
         ? t('listen_prep_loading', '正在读取设置与语言包…')
         : stalled
-        ? t('firstrun_packs_stt_slow', '系统语音包下载没动静 — 检查网络，再点一次。')
+        ? (prep.failedReason === 'timeout'
+          ? t('firstrun_packs_system_timeout', '系统语言包这 2 分钟里没有返回，可以再试一次。这不一定是网络断开。')
+          : prep.failedReason === 'disk'
+            ? t('firstrun_packs_disk_full', '设备空间不足，清理空间后再试。')
+            : prep.failedReason === PACK_REASON_UNSUPPORTED
+              ? t('firstrun_packs_unsupported', '这台设备不支持这个语言包。')
+              : (prep.failedReason === 'hash' || prep.failedReason === 'other')
+                ? t('firstrun_packs_verify_failed', '这个语言包的文件校验没通过（加载或校验失败），先不自动重试。稍后可到「设置 › 语言包」再试。')
+                : t('firstrun_packs_stt_slow', '系统语音包下载没动静 — 检查网络，再点一次。'))
+        : waitingSystem
+        ? t('firstrun_packs_system_wait', '正在等待系统语言包，最多约 2 分钟')
         : !prepProgress
           ? t('listen_prep_checking', '准备中 · 正在检查语言包')
           : (readyNames.length
             ? fillPrepDetail(t('listen_prep_detail', '{what}下载中 · {pct}% · {ready}已就绪'), prep.name || '', prep.pct || 0, readyNames.join('、'))
             : fillPrepDetail(t('listen_prep_downloading', '{what}下载中 · {pct}%'), prep.name || '', prep.pct || 0, ''));
+      // BEL-326：失败后重试按钮同样按 pack_id 画冷却倒计时 / 上限，且 disabled。
+      let prepRetry = '';
+      let prepRetryDisabled = false;
+      if (stalled) {
+        const retryGate = prep.failedPackId
+          ? packRetry.canAttempt(prep.failedPackId, 'user', Date.now())
+          : { ok: true };
+        if (retryGate && retryGate.ok === false) {
+          prepRetryDisabled = true;
+          if (retryGate.code === 'cooldown') {
+            prepRetry = t('firstrun_packs_retry_cooldown', '{n} 秒后可重试')
+              .replace('{n}', String(Math.max(1, Math.ceil((Number(retryGate.retryAfterMs) || 0) / 1000))));
+            if (!prepRetryTimer) {
+              prepRetryTimer = setTimeout(() => {
+                prepRetryTimer = 0;
+                try { canvas.view('state'); } catch (_) { /* 倒计时重画失败不挡重试 */ }
+              }, 1000);
+            }
+          } else {
+            prepRetry = t('firstrun_packs_retry_later_settings', '稍后在设置里再试');
+          }
+        } else {
+          prepRetry = t('tts_pack_retry', '重试');
+        }
+      }
       const readySub = (chrome && chrome.card === 'ready-tap')
         ? t('listen_ready_tap_sub', '不会自动开始 · 点「说{mine}」或「{other}」开始收音')
           .replace('{mine}', endonymOf(cfg && cfg.myLang))
@@ -4139,7 +4769,8 @@ const listenModel = (() => {
         prepText,
         prepBar: !!(chrome && chrome.card === 'not-ready' && !stalled && prepProgress),
         prepPct: prepLoading ? 0 : (prep.pct || 0),
-        prepRetry: stalled ? t('tts_pack_retry', '重试') : '',
+        prepRetry,
+        prepRetryDisabled,
         readySub,
       };
     },
@@ -4148,7 +4779,7 @@ const listenModel = (() => {
     noteView: () => ({ text: noteMsg, err: noteErr, go: !!noteGo }),
     historyView, summaryView, showView, pipNoteText, pipFloatShown,
     entryView: (sfx) => ({ listen: entryState[sfx], subs: subsEntryState[sfx] }),
-    langOptions, langLabel, copyText, isMacHost,
+    langOptions, langLabel, copyText, isMacHost, isIOSHost,
     setOpenEnginePicker, changeEngine, anyLangUnsupported,
     // 视图直写 pip 预览矩形的通道（几何感知在画布，去重与发桥在模型）
     pipRectUpdate,
@@ -4198,6 +4829,7 @@ const listenModel = (() => {
           cfg = { myLang: 'zh', otherLang: 'en', tr: { provider: '', apiKey: '' }, fontScale: 1 };
         }
         session = C.newSession(now(), Math.random(), mode || 'subtitle');
+        resetRescueObs();
         session.ephemeral = true;
       }
       phase = 'listening';

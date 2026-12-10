@@ -1,7 +1,8 @@
 // learn/doc-reader.js — 文档翻译的文件 IO（domain-design §2.5 规则 2）。
 //
-//   openPdf(bytes, pdfjs)   pdf.js（由 pdfjs-loader 注入，绝不在这里 import）：按页取文本 / 渲成图
-//   openDocx(bytes)          自写 zip 目录解析 + DecompressionStream('deflate-raw') + word/document.xml 段落抽取
+//   openPdf(bytes, pdfjs)   pdf.js（由 pdfjs-loader 注入，绝不在这里 import）：按页取结构树，没有表再回落到文本项
+//   openDocx(bytes)          自写 zip 目录解析 + DecompressionStream('deflate-raw') + word/document.xml 的表与段落
+//                            （word/numbering.xml 的 numPr 记在段落 list 上）
 //   openText(bytes)          纯文本 / Markdown：空行分段
 //   openImage(file, maxPx)   浏览器：缩到长边 maxPx 的 JPEG data URL（发多模态引擎识别用）
 //
@@ -55,38 +56,36 @@ var DocReader = (() => {
     throw named('unsupported_zip', 'method ' + e.method);
   }
 
-  // ─── docx：word/document.xml → 段落 ─────────────────────────────────
-  // 正则扫描而不是 DOMParser：两个宿主与 Node 测试都跑得动，且 w:p 不会嵌套。
-  function unescapeXml(s) {
-    return s.replace(/&(lt|gt|amp|quot|apos|#x[0-9a-fA-F]+|#\d+);/g, (m, k) => {
-      if (k === 'lt') return '<'; if (k === 'gt') return '>'; if (k === 'amp') return '&'; if (k === 'quot') return '"'; if (k === 'apos') return "'";
-      return String.fromCodePoint(k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10));
-    });
-  }
+  // ─── docx：word/document.xml → 结构块 ──────────────────────────────
+  // 表留在 DocCore.blocksFromDocumentXml。这里只把非表块摊平，给还在要「段落列表」的调用方。
+  function unescapeXml(s) { return DocCore.unescapeXml(s); }
   function paragraphsFromDocumentXml(xml) {
-    const paras = [];
-    const re = /<w:p(?:\s[^>]*)?>([\s\S]*?)<\/w:p>/g;
-    let m;
-    while ((m = re.exec(xml))) {
-      const body = m[1];
-      let text = '';
-      const tok = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:t(?:\s[^>]*)?\/>|<w:tab\s*\/>|<w:br(?:\s[^>]*)?\/>|<w:cr\s*\/>/g;
-      let t;
-      while ((t = tok.exec(body))) {
-        const s = t[0];
-        if (s.startsWith('<w:tab')) text += ' ';
-        else if (s.startsWith('<w:br') || s.startsWith('<w:cr')) text += '\n';
-        else if (t[1] != null) text += unescapeXml(t[1]);
-      }
-      text = text.replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
-      const style = /<w:pStyle\s+w:val="([^"]*)"/.exec(body);
-      const heading = !!(style && /^(heading|title|Heading|Title)/.test(style[1]));
-      const pageBreak = /<w:lastRenderedPageBreak\s*\/>/.test(body) || /<w:br\s+w:type="page"\s*\/>/.test(body);
-      if (!text && !pageBreak) continue;
-      if (!text) { if (paras.length) paras[paras.length - 1].breakAfter = true; continue; }
-      paras.push({ text, heading, pageBreak: pageBreak || !!(paras.length && paras[paras.length - 1].breakAfter) });
+    return DocCore.blocksFromDocumentXml(xml).filter((b) => b.kind !== 'table').map((b) => ({
+      text: b.text, heading: !!b.heading, pageBreak: !!b.pageBreak,
+    }));
+  }
+  function setRegion(blocks, region) {
+    for (const b of blocks || []) {
+      b.region = region;
+      if (b.kind !== 'table') continue;
+      for (const row of b.rows || []) for (const cell of row.cells || []) if (cell.nested) setRegion(cell.nested, region);
     }
-    return paras.map((p) => ({ text: p.text, heading: p.heading, pageBreak: p.pageBreak }));
+  }
+  async function numberingXmlOf(b, entries) {
+    let name = 'word/numbering.xml';
+    const rels = await zipRead(b, entries, 'word/_rels/document.xml.rels');
+    if (rels) {
+      const relXml = new TextDecoder('utf-8').decode(rels);
+      const m = /Type="[^"]*\/numbering"[^>]*Target="([^"]+)"/.exec(relXml)
+        || /Target="([^"]+)"[^>]*Type="[^"]*\/numbering"/.exec(relXml);
+      if (m) {
+        let t = m[1].replace(/^\//, '').replace(/^\.\.\//, '');
+        if (!/^word\//.test(t)) t = 'word/' + t;
+        name = t;
+      }
+    }
+    const part = await zipRead(b, entries, name);
+    return part ? new TextDecoder('utf-8').decode(part) : '';
   }
   async function openDocx(bytes) {
     const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
@@ -94,8 +93,25 @@ var DocReader = (() => {
     const xmlBytes = await zipRead(b, entries, 'word/document.xml');
     if (!xmlBytes) throw named('not_docx', 'word/document.xml missing');
     const xml = new TextDecoder('utf-8').decode(xmlBytes);
-    const paras = paragraphsFromDocumentXml(xml);
-    const pages = DocCore.paginate(paras);
+    const numberingXml = await numberingXmlOf(b, entries);
+    const blocks = DocCore.blocksFromDocumentXml(xml, numberingXml);
+    setRegion(blocks, 'body');
+    const names = [...entries.keys()];
+    async function appendPart(name, region) {
+      const part = await zipRead(b, entries, name);
+      if (!part) return;
+      const bs = DocCore.blocksFromDocumentXml(new TextDecoder('utf-8').decode(part), numberingXml);
+      if (!bs.length) return;
+      setRegion(bs, region);
+      bs[0].pageBreak = true;
+      blocks.push(...bs);
+    }
+    const headers = names.filter((n) => /^word\/header\d*\.xml$/i.test(n)).sort();
+    const footers = names.filter((n) => /^word\/footer\d*\.xml$/i.test(n)).sort();
+    for (const n of headers) await appendPart(n, 'header');
+    for (const n of footers) await appendPart(n, 'footer');
+    DocCore.assignBlockIds(blocks);
+    const pages = DocCore.paginateBlocks(blocks);
     return { kind: 'docx', pages: pages.length, textOf: async (n) => pages[n - 1] || [], imageOf: null, close() {} };
   }
 
@@ -118,11 +134,19 @@ var DocReader = (() => {
     const doc = await task.promise;
     return {
       kind: 'pdf', pages: doc.numPages,
-      // 文本层：pdf.js 文本项 → 段落；空（扫描件）⇒ []，调用方按 vision 决定要不要发图。
+      // 带标记的表走结构树；格子没有字、或结构树读失败，才回落到文本项。空（扫描件）⇒ []。
       textOf: async (n) => {
         const p = await doc.getPage(n);
-        const tc = await p.getTextContent();
-        return DocCore.paragraphsFromTextItems(tc.items);
+        let tree = null;
+        try { tree = await p.getStructTree(); } catch (_) { tree = null; }
+        let tc = null;
+        try { tc = await p.getTextContent({ includeMarkedContent: true }); }
+        catch (_) { try { tc = await p.getTextContent(); } catch (e) { throw e; } }
+        const items = tc && tc.items ? tc.items : [];
+        let blocks = [];
+        try { blocks = DocCore.blocksFromStruct(tree, items, n); } catch (_) { blocks = []; }
+        if (DocCore.hasGrid(blocks)) return blocks;
+        return DocCore.paragraphsFromTextItems(items.filter((it) => it && typeof it.str === 'string'));
       },
       // 渲成长边 maxPx 的 JPEG（识图用）。只在浏览器里有 canvas。
       imageOf: async (n, maxPx) => {

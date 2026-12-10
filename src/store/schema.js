@@ -63,6 +63,9 @@ const SETTINGS_SCHEMA = (() => {
     // ── learning layer ────────────────────────────────────────────────────
     learnEnabled:    { default: false, surfaces: ['options', 'popup', 'review', 'docs', 'quick', 'handoff', 'listen', 'onboard', 'app'] },
     learnDailyNew:   { default: 15,    surfaces: ['options', 'popup', 'review', 'app'] },  // = LearnScheduler.DEFAULTS.dailyNew
+    // BEL-231 r2「复习提醒」：每天提醒复习的钟点（HH:MM）。当前只做设置项与卡面
+    // 回显，系统通知不在本补丁范围内；默认 21:00 只是稿上的示意值。
+    learnReviewRemind: { default: '21:00', surfaces: ['app'] },
     learnRules:      { default: null,  surfaces: ['options', 'popup', 'review', 'docs', 'quick', 'handoff', 'listen', 'onboard', 'app'] },
     docCapture:      { default: true,  surfaces: ['options', 'docs', 'app'] },
     docPrefetch:     { default: false, surfaces: ['docs', 'app'] },
@@ -100,10 +103,16 @@ const SETTINGS_SCHEMA = (() => {
     // them; '' must stay '' here or options.html would paint a value the user
     // never chose.
     reqTemperature:  { default: '', surfaces: ['options'] },
-    reqMaxTokens:    { default: '', surfaces: ['options'] },
+    // BEL-321：翻译路径最大输出 token。空 = 默认 2000；钳制见 RequestShape.CLAMP。
+    reqMaxTokens:    { default: '', surfaces: ['options', 'app'] },
     reqTimeoutSec:   { default: '', surfaces: ['options'] },
     reqConcurrency:  { default: '', surfaces: ['options'] },
     reqCustomParams: { default: '', surfaces: ['options'], note: 'read-only: surfaced, never written by saveAll' },
+    // BEL-320：翻译推理开关。空 / off = 关闭（建议默认）；on = 打开。
+    // App 与扩展共用同一套翻译请求，两面都要能改。
+    reqTranslationReasoning: { default: '', surfaces: ['options', 'app'] },
+    // BEL-322：自定义翻译提示词。空 = 只用内置 system 指令；并入翻译 system，不是 JSON 请求体。
+    reqTranslationPrompt: { default: '', surfaces: ['options', 'app'] },
     // ── flow markers ──────────────────────────────────────────────────────
     extObSeen:       { default: false, surfaces: ['popup'], note: '[flow] onboarding seen' },
     grantTail:       { default: '',    surfaces: ['popup', 'docs', 'quick', 'onboard', 'app'], note: '[flow] masked key tail' },

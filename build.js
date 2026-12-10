@@ -864,9 +864,14 @@ function generateLangs(dir) {
 function patchManifestForFirefox() {
   const manifestPath = path.join(DIST, 'manifest.json');
   const m = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  m.background = { scripts: ['background.js'] };
+  // background.js starts with `import './vendor/sentry.min.js';` — a classic
+  // background script rejects that with "SyntaxError: import declarations may
+  // only appear at top level of a module" and the whole extension never starts.
+  // Firefox supports MV3 event pages with background.type "module", so keep the
+  // Firefox `scripts` shape (no service worker) and load it as an ES module.
+  m.background = { scripts: ['background.js'], type: 'module' };
   fs.writeFileSync(manifestPath, JSON.stringify(m, null, 2));
-  log('Patched manifest.json for Firefox (background.scripts)');
+  log('Patched manifest.json for Firefox (background.scripts, type=module)');
 }
 
 // ─── Generate icons ────────────────────────────────────────────────────────
@@ -1563,6 +1568,15 @@ validateManifest(DIST, isFirefox);
 //   BEL-273: +10838 bytes (i18n table +5419 × 2 blocks); 7932 over the old budget;
 //   global and firefox both measure 4305753.
 // 2026-11-19 回补 BEL-274 失败面 13 locale × 9 条文案；PIN 仍 4305753，+150KB 预算覆盖增量。
+// 2026-12-05 再钉 4477497（#776 / BEL-342 WS1 领额回执 + 一次性陪跑）：4305753 → 4477497，
+//   +171744 字节，是自上次钉以来的累计增长（含既有页面进 content 表的量，非本单独有）；
+//   本单增量主要为 i18n-messages.js（13 locale × grant_receipt_* / grant_companion_tip
+//   App 回执文案，× 2 个 content_scripts 块）+ providers.gen.js（grant_receipt /
+//   grant_companion 白名单登记，× 2 块）；CI global/firefox 实测同为 4477497；
+//   该增量越过旧 PIN+150KB 预算 18144 字节，故显式重钉，未改 BUDGET。未删回执/陪跑/
+//   事件合同行为；App-only key 仍进 content 表属既知债（见 2026-10-12 注释），本拍不拆。
+//   BEL-342: +~19KB this PR (i18n×2 + providers×2); 18144 over the old budget;
+//   global and firefox both measure 4477497.
 function contentSyncBytesGate(distDir) {
   const manifest = JSON.parse(fs.readFileSync(path.join(distDir, "manifest.json"), "utf8"));
   let total = 0;
@@ -1576,7 +1590,7 @@ function contentSyncBytesGate(distDir) {
       total += fs.statSync(p).size;
     }
   }
-  const PIN = 4305753;
+  const PIN = 4477497;
   const BUDGET = 150 * 1024;
   if (total > PIN + BUDGET) {
     throw new Error(`contentSyncBytesGate: 同步注入面 ${total} 字节 > 基线 ${PIN}+150KB。` +

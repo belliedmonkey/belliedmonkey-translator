@@ -7,10 +7,13 @@
 // ── 协议（app/native-speech.js 的 PROTOCOL 与这里逐字对表，npm test 钉住）──────────
 //   JS → 原生：stt-probe {locales} · stt-assets {locales} · stt-start {locales, vadMs?, vadLevel?, zhAsrE1Arm?, senseVoiceModels?} · stt-stop
 //             tts-probe {models} · tts-assets {models} · tts-speak {id, text, lang, rate?} · tts-stop
+//             vad-probe {models} · vad-assets {models} · vad-reset {models, req}
 //   原生 → JS：stt-state {state: ready|unsupported|failed|ended, reason?, assets?}
-//             assets-progress {kind: stt|tts, locale, fraction, state: downloading|installed|failed|missing|unsupported}
-//             stt-partial {locale, text, conf} · stt-final {locale, text, conf, alts, t0, t1}
+//             assets-progress {kind: stt|tts|lid|vad, locale, fraction, state: downloading|installed|failed|missing|unsupported}
+//             stt-partial {locale, text, conf} · stt-final {locale, text, conf, alts?, t0?, t1?, range_quality?}
 //             tts-state {state: ready|assets|failed, langs, reason?} · tts-start {id} · tts-end {id} · tts-failed {id, reason}
+//             lid-state {state: ready|assets|failed} · vad-state {state: ready|assets|failed, reason?}
+//             vad-reset-done {req}
 //
 // ── 音频从哪儿来 ───────────────────────────────────────────────────────────────
 // 不第二次装 tap。MTAudioBridge 的 micSink 把 inputNode 原生格式的缓冲交到这里，转成 analyzer 要的
@@ -219,6 +222,8 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             }
         case "vad-probe":  MTDeviceVad.shared.probe(models: body["models"])
         case "vad-assets": MTDeviceVad.shared.install(models: body["models"])
+        // BEL-327：手动「删掉本地候选再下」的一次性出口（JS 侧限额，见 pack-unit.js）。
+        case "vad-reset":  MTDeviceVad.shared.resetCandidate(models: body["models"], req: (body["req"] as? String) ?? "")
         case "network":    emit(["type": "network", "kind": netKind])
         case "tts-speak":  if (body["backend"] as? String) == "system" { system.speak(body) } else { speech.speak(body) }
         case "tts-stop":   speech.stop(); system.stop()
@@ -384,9 +389,11 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         let arm = RecognizerFactory.resolveArm(body["zhAsrE1Arm"] as? String)
         let laneRaw = (body["lane"] as? String) ?? locales.first ?? "zh"
         let lane = laneRaw.split(separator: "-").first.map(String.init)?.lowercased() ?? "zh"
+        let emitPolicy = body["emitPolicy"] as? String
         let runner = RecognizerFactory.make(lane: lane, arm: arm, locales: locales,
                                             vadMs: vadMs, vadLevel: vadLevel,
-                                            senseVoiceModels: body["senseVoiceModels"])
+                                            senseVoiceModels: body["senseVoiceModels"],
+                                            emitPolicy: emitPolicy)
         if let e1 = runner as? MTE1B1Transcriber {
             e1.emit = { [weak self] in self?.emit($0) }
             transcriber = e1
@@ -669,6 +676,218 @@ private final class MTGrokSttSession {
 }
 #endif
 
+
+// MARK: - BEL-337 device emit gate (mirrors app/listen-core.js makeDeviceEmitGate)
+// Decide-case fixture source of truth: test/fixtures/bel337-device-emit-decide.json (JS tests).
+// Swift keeps the same hard gates + sameStretch winner rule; scoring uses script/length/conf
+// without embedding filler-word dictionaries (zero-copy gate forbids those literals here).
+@available(iOS 26.0, macOS 26.0, *)
+final class MTDeviceEmitGate {
+    private let holdMs: Double
+    private let lock = NSLock()
+    private var pending: [Item] = []
+    private var recent: [Item] = []
+    private let recentMax = 12
+    private let latinMinConf = 0.4
+    private let stretchRatio = 0.5
+
+    private final class Item {
+        let locale: String
+        let text: String
+        let conf: Double
+        let t0: Int?
+        let t1: Int?
+        var payload: [String: Any]
+        var pending = false
+        var emitted = false
+        var dropped = false
+        var timer: DispatchWorkItem?
+        init(locale: String, text: String, conf: Double, t0: Int?, t1: Int?, payload: [String: Any]) {
+            self.locale = locale; self.text = text; self.conf = conf
+            self.t0 = t0; self.t1 = t1; self.payload = payload
+        }
+    }
+
+    init(holdMs: Double) { self.holdMs = holdMs }
+
+    func offer(_ payload: [String: Any], emit: @escaping ([String: Any]) -> Void) {
+        let locale = String(payload["locale"] as? String ?? "")
+        let text = String(payload["text"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let conf = (payload["conf"] as? Double) ?? -1
+        let t0 = payload["t0"] as? Int
+        let t1 = payload["t1"] as? Int
+        let item = Item(locale: locale, text: text, conf: conf, t0: t0, t1: t1, payload: payload)
+        lock.lock(); defer { lock.unlock() }
+        if hardReject(item) != nil { return }
+        if !hasSpan(item) { emitNow(item, emit: emit); return }
+        if consider(item, emit: emit) { return }
+        if !shouldHold(item) { emitNow(item, emit: emit); return }
+        item.pending = true
+        pending.append(item)
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.lock.lock(); defer { self.lock.unlock() }
+            guard item.pending, !item.dropped, !item.emitted else { return }
+            if self.consider(item, emit: emit) { return }
+            self.unpend(item)
+            self.emitNow(item, emit: emit)
+        }
+        item.timer = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + holdMs, execute: work)
+    }
+
+    func flush(emit: @escaping ([String: Any]) -> Void) {
+        lock.lock(); defer { lock.unlock() }
+        let snap = Array(pending)
+        for it in snap {
+            guard it.pending, !it.dropped, !it.emitted else { continue }
+            if consider(it, emit: emit) { continue }
+            unpend(it)
+            emitNow(it, emit: emit)
+        }
+    }
+
+    func cancel() {
+        lock.lock(); defer { lock.unlock() }
+        for it in pending { it.timer?.cancel(); it.timer = nil; it.pending = false }
+        pending.removeAll()
+    }
+
+    private func shouldHold(_ f: Item) -> Bool {
+        if weakShape(f.text) { return true }
+        if f.conf >= 0 && f.conf < 0.7 { return true }
+        let letters = letterCount(f.text)
+        if letters > 0 && letters <= 8 && cjkCount(f.text) == 0 { return true }
+        return false
+    }
+
+    private func hardReject(_ f: Item) -> String? {
+        let text = f.text
+        if text.isEmpty { return "empty" }
+        if !hasLetterOrNumber(text) { return "punct" }
+        let want = scriptOfLocale(f.locale)
+        let got = dominantScript(text)
+        if let want, let got, want != got {
+            if !(want == "Han" && got == "Kana") { return "script" }
+        }
+        if want == "Latin", f.conf >= 0, f.conf < latinMinConf { return "conf" }
+        return nil
+    }
+
+    private func hasSpan(_ f: Item) -> Bool {
+        guard let a = f.t0, let b = f.t1, a < b else { return false }
+        return true
+    }
+
+    private func sameStretch(_ a: Item, _ b: Item) -> Bool {
+        guard let a0 = a.t0, let a1 = a.t1, let b0 = b.t0, let b1 = b.t1, a0 < a1, b0 < b1 else { return false }
+        if !(a0 < b1 && b0 < a1) { return false }
+        let dur = Double(min(a1, b1) - max(a0, b0))
+        let shorter = Double(min(a1 - a0, b1 - b0))
+        return shorter > 0 && dur / shorter >= stretchRatio
+    }
+
+    private func baseCode(_ locale: String) -> String {
+        String(locale.lowercased().split(separator: "-").first ?? "")
+    }
+
+    private func peers(of f: Item) -> [Item] {
+        var out: [Item] = []
+        for o in pending + recent {
+            if o === f || o.dropped { continue }
+            if baseCode(o.locale) == baseCode(f.locale) { continue }
+            if !sameStretch(f, o) { continue }
+            out.append(o)
+        }
+        return out
+    }
+
+    @discardableResult
+    private func consider(_ f: Item, emit: @escaping ([String: Any]) -> Void) -> Bool {
+        for _ in 0..<4 {
+            guard !f.dropped, !f.emitted else { return true }
+            let list = peers(of: f)
+            if list.isEmpty { break }
+            var best = list[0]
+            for o in list where score(o) > score(best) { best = o }
+            resolve(f, best, emit: emit)
+        }
+        return f.emitted || f.dropped
+    }
+
+    private func resolve(_ a: Item, _ b: Item, emit: @escaping ([String: Any]) -> Void) {
+        let winner = score(a) >= score(b) ? a : b
+        let loser = winner === a ? b : a
+        drop(loser)
+        if winner.pending { unpend(winner) }
+        if !winner.emitted { emitNow(winner, emit: emit) }
+    }
+
+    private func emitNow(_ item: Item, emit: @escaping ([String: Any]) -> Void) {
+        guard !item.emitted, !item.dropped else { return }
+        item.emitted = true
+        item.pending = false
+        recent.append(item)
+        if recent.count > recentMax { recent.removeFirst() }
+        let payload = item.payload
+        DispatchQueue.main.async { emit(payload) }
+    }
+
+    private func drop(_ item: Item) {
+        guard !item.dropped else { return }
+        item.dropped = true
+        if item.pending { unpend(item) }
+    }
+
+    private func unpend(_ item: Item) {
+        if let i = pending.firstIndex(where: { $0 === item }) { pending.remove(at: i) }
+        item.timer?.cancel(); item.timer = nil
+        item.pending = false
+    }
+
+    private func score(_ f: Item) -> Double {
+        let conf = f.conf >= 0 ? f.conf : 0.5
+        if weakShape(f.text) { return 0.05 * conf }
+        let cjk = cjkCount(f.text)
+        if cjk >= 4 { return 1 + conf }
+        let letters = letterCount(f.text)
+        if letters >= 12 && conf >= 0.7 { return 1 + conf }
+        if cjk >= 1 { return 0.4 + conf }
+        return 0.4 + conf * 0.5
+    }
+
+    private func weakShape(_ text: String) -> Bool {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.isEmpty { return true }
+        if cjkCount(t) > 0 { return false }
+        return letterCount(t) < 2
+    }
+
+    private func letterCount(_ text: String) -> Int {
+        text.unicodeScalars.filter { CharacterSet.letters.contains($0) || CharacterSet.decimalDigits.contains($0) }.count
+    }
+
+    private func cjkCount(_ text: String) -> Int {
+        text.unicodeScalars.filter { (0x4E00...0x9FFF).contains($0.value) }.count
+    }
+
+    private func hasLetterOrNumber(_ text: String) -> Bool { letterCount(text) > 0 }
+
+    private func scriptOfLocale(_ locale: String) -> String? {
+        // Tiny table (zero-copy allowlist). Unknown bases skip the script hard gate.
+        let b = baseCode(locale)
+        if b == "zh" { return "Han" }
+        if b == "en" { return "Latin" }
+        return nil
+    }
+
+    private func dominantScript(_ text: String) -> String? {
+        if cjkCount(text) > 0 { return "Han" }
+        if text.unicodeScalars.contains(where: { CharacterSet.letters.contains($0) && $0.value < 0x80 }) { return "Latin" }
+        return nil
+    }
+}
+
 // MARK: - 设备内置转写（SpeechAnalyzer）
 
 @available(iOS 26.0, macOS 26.0, *)
@@ -679,6 +898,9 @@ final class MTDeviceTranscriber {
     private let locales: [String]
     private let vadMs: Double
     private let vadLevel: Double
+    /// BEL-337：`conv-stretch-gate` = 对话/PTT 原生 emit 闸；其它/空 = 基线直发。
+    private let emitPolicy: String
+    private let emitGate: MTDeviceEmitGate?
     private var analyzer: SpeechAnalyzer?
     private var continuation: AsyncStream<AnalyzerInput>.Continuation?
     private var readers: [String: Task<Void, Never>] = [:]     // locale → reader
@@ -705,8 +927,34 @@ final class MTDeviceTranscriber {
     private let maxUtterMs: Double = 5000
     private var stopped = false
 
-    init(locales: [String], vadMs: Double, vadLevel: Double) {
+    init(locales: [String], vadMs: Double, vadLevel: Double, emitPolicy: String? = nil,
+         sharedEmitGate: MTDeviceEmitGate? = nil) {
         self.locales = locales; self.vadMs = vadMs; self.vadLevel = vadLevel
+        let policy = (emitPolicy ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        self.emitPolicy = policy
+        // 契约与 app/listen-core.js 的 makeDeviceEmitGate / deviceEmitDecide 对齐；
+        // 夹具真源：test/fixtures/bel337-device-emit-decide.json（JS 单测钉死）。
+        // sharedEmitGate：E1 注入同一闸实例，供 SA deliver 与 SV onSvSegment 共享 peer 窗。
+        if let shared = sharedEmitGate {
+            self.emitGate = shared
+        } else {
+            self.emitGate = (policy == "conv-stretch-gate") ? MTDeviceEmitGate(holdMs: 0.6) : nil
+        }
+    }
+
+    /// BEL-337：E1 SV 就绪出口复用**同一** emitGate（不得另建独立闸）。
+    func offerEmit(_ payload: [String: Any], emit: @escaping ([String: Any]) -> Void) {
+        if let gate = emitGate {
+            gate.offer(payload, emit: emit)
+        } else {
+            emit(payload)
+        }
+    }
+
+    /// E1 stop：先用外层 emit 冲闸，再清 sa.emit，避免共享闸里 SV hold 误走 routeSaEvent。
+    func flushEmitGate(emit: @escaping ([String: Any]) -> Void) {
+        emitGate?.flush(emit: emit)
+        emitGate?.cancel()
     }
 
     /// 进程内**已经 reserve 过的 locale**（短码 → Locale）。
@@ -875,18 +1123,37 @@ final class MTDeviceTranscriber {
             payload["alts"] = r.alternatives.dropFirst().prefix(3).map { String($0.characters) }
             payload["t0"] = Int(r.range.start.seconds * 1000)
             payload["t1"] = Int(r.range.end.seconds * 1000)
+            payload["range_quality"] = "exact"
+            // BEL-337：对话 emit 闸 —— 对手/纯标点/异脚本在进入 _fromNative 前不发出。
+            if let gate = emitGate {
+                gate.offer(payload) { [weak self] kept in self?.emit?(kept) }
+                return
+            }
         }
         emit?(payload)
     }
 
     /// 落回 `DictationTranscriber` 的会话走这一条（2026-10-04）。
     /// 与 `deliver` 的差别是**它没有 audioTimeRange / 置信度**（那两样是 SpeechTranscriber 的属性），
-    /// 所以字幕时间戳与备选译法在这条路上为空 —— 语言能力优先，代价如实记在 learning-design 里。
+    /// 所以这条 final 标 `range_quality=unavailable`，不编造 t0/t1。语言能力优先。
     private func deliverDictation(_ locale: String, _ r: DictationTranscriber.Result) {
-        emit?(["type": r.isFinal ? "stt-final" : "stt-partial",
-               "locale": locale,
-               "text": String(r.text.characters),
-               "conf": -1])
+        var payload: [String: Any] = [
+            "type": r.isFinal ? "stt-final" : "stt-partial",
+            "locale": locale,
+            "text": String(r.text.characters),
+            "conf": -1,
+        ]
+        if r.isFinal {
+            // Dictation 无可靠 t0/t1：不能做 sameStretch；至少纯标点 + script 闸（range_unavailable）。
+            payload["range_quality"] = "unavailable"
+            payload["range_unavailable"] = true
+            payload["dictation"] = true
+            if let gate = emitGate {
+                gate.offer(payload) { [weak self] kept in self?.emit?(kept) }
+                return
+            }
+        }
+        emit?(payload)
     }
 
     /// 由 MTAudioBridge 的 tap 线程调用：转格式、喂 analyzer、顺手做静音检测。
@@ -956,6 +1223,8 @@ final class MTDeviceTranscriber {
 
     func stop() {
         stopped = true
+        emitGate?.flush { [weak self] kept in self?.emit?(kept) }
+        emitGate?.cancel()
         pcm16Tap = nil
         MTAudioBridge.shared.micSink = nil
         MTDeviceLid.shared.reset()   // 会话结束：丢掉没判完的那半句
@@ -1075,7 +1344,7 @@ final class MTDeviceSpeech {
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
                         let before = done
                         var lastEmit = 0.0
-                        let tmp = try await MTDeviceSpeech.fetch(url) { [weak self] frac in
+                        let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { [weak self] frac in
                             // ≤ 4 次/秒：每个字节回调都过桥会把主线程淹掉
                             let now = Date().timeIntervalSince1970
                             guard now - lastEmit >= 0.25 else { return }
@@ -1119,8 +1388,8 @@ final class MTDeviceSpeech {
     /// 2026-09-12 真机实测就是这样）。调用方限频。
     /// **2026-10-04 起走 `MTBackgroundDownloader`**（后台会话 + 断点续传 + 自动重试），
     /// 原因见那个类的注释 —— 真机上最小化 + 断网会以 -1005 收场，而 resume data 明明就在手边。
-    static func fetch(_ url: URL, progress: @escaping (Double) -> Void) async throws -> URL {
-        try await MTBackgroundDownloader.shared.fetch(url, progress: progress)
+    static func fetch(_ url: URL, expectedSize: Int64? = nil, progress: @escaping (Double) -> Void) async throws -> URL {
+        try await MTBackgroundDownloader.shared.fetch(url, expectedSize: expectedSize, progress: progress)
     }
 
     private func loadedLangs() -> [String] { models.values.filter { installed($0) }.map { $0.lang }.sorted() }
@@ -1516,6 +1785,7 @@ final class MTBackgroundDownloader: NSObject, URLSessionDownloadDelegate {
 
     private struct Job {
         let url: URL
+        let expectedSize: Int64?            // BEL-327：清单声明大小（nil/0 = 未知）
         let progress: (Double) -> Void
         let completion: (Result<URL, Error>) -> Void
         let attempt: Int
@@ -1540,15 +1810,17 @@ final class MTBackgroundDownloader: NSObject, URLSessionDownloadDelegate {
         session = URLSession(configuration: cfg, delegate: self, delegateQueue: nil)
     }
 
-    func fetch(_ url: URL, progress: @escaping (Double) -> Void) async throws -> URL {
+    /// `expectedSize` 来自清单（`files[].size`）。给了就在返回临时文件之前核对 HTTP 状态、
+    /// Content-Type、声明长度与实际字节数；BEL-327 要的是「不是模型正文就别拿去哈希」。
+    func fetch(_ url: URL, expectedSize: Int64? = nil, progress: @escaping (Double) -> Void) async throws -> URL {
         try await withCheckedThrowingContinuation { c in
             q.async {
-                self.start(url, attempt: 0, resumeData: nil, progress: progress) { r in c.resume(with: r) }
+                self.start(url, attempt: 0, resumeData: nil, expectedSize: expectedSize, progress: progress) { r in c.resume(with: r) }
             }
         }
     }
 
-    private func start(_ url: URL, attempt: Int, resumeData: Data?, progress: @escaping (Double) -> Void,
+    private func start(_ url: URL, attempt: Int, resumeData: Data?, expectedSize: Int64?, progress: @escaping (Double) -> Void,
                        completion: @escaping (Result<URL, Error>) -> Void) {
         let task: URLSessionDownloadTask
         if let rd = resumeData, !rd.isEmpty {
@@ -1556,7 +1828,7 @@ final class MTBackgroundDownloader: NSObject, URLSessionDownloadDelegate {
         } else {
             task = session.downloadTask(with: url)
         }
-        jobs[task.taskIdentifier] = Job(url: url, progress: progress, completion: completion, attempt: attempt)
+        jobs[task.taskIdentifier] = Job(url: url, expectedSize: expectedSize, progress: progress, completion: completion, attempt: attempt)
         task.resume()
     }
 
@@ -1575,8 +1847,23 @@ final class MTBackgroundDownloader: NSObject, URLSessionDownloadDelegate {
     }
 
     func urlSession(_ s: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
-        if let h = downloadTask.response as? HTTPURLResponse, !(200..<300).contains(h.statusCode) {
-            settle(downloadTask, .failure(URLError(.badServerResponse))); return
+        var job: Job?
+        q.sync { job = jobs[downloadTask.taskIdentifier] }
+        let status = (downloadTask.response as? HTTPURLResponse)?.statusCode ?? 0
+        let mime = downloadTask.response?.mimeType
+        let declared = downloadTask.response?.expectedContentLength ?? -1
+        let attrs = try? FileManager.default.attributesOfItem(atPath: location.path)
+        let actual = (attrs?[.size] as? NSNumber)?.int64Value ?? 0
+        // BEL-327：先过闸（HTTP / 明显非模型 Content-Type / 大小 / 短响应），再交给
+        // 调用方的 Data(contentsOf:)+sha256。闸门失败在这里就删临时文件并收尾。
+        do {
+            try MTModelDownloadGate.validate(status: status, mime: mime,
+                                             expectedSize: job?.expectedSize ?? 0,
+                                             declaredLength: declared, actualSize: actual,
+                                             head: MTModelDownloadGate.readHead(location))
+        } catch {
+            try? FileManager.default.removeItem(at: location)
+            settle(downloadTask, .failure(error)); return
         }
         let keep = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         do { try FileManager.default.moveItem(at: location, to: keep); settle(downloadTask, .success(keep)) }
@@ -1597,7 +1884,7 @@ final class MTBackgroundDownloader: NSObject, URLSessionDownloadDelegate {
         let delay = (n - 1) < Self.backoff.count ? Self.backoff[n - 1] : 300
         q.asyncAfter(deadline: .now() + delay) {
             self.q.sync { _ = self.jobs.removeValue(forKey: task.taskIdentifier) }
-            self.start(job.url, attempt: n, resumeData: rd, progress: job.progress) { r in job.completion(r) }
+            self.start(job.url, attempt: n, resumeData: rd, expectedSize: job.expectedSize, progress: job.progress) { r in job.completion(r) }
         }
     }
 }
@@ -1626,6 +1913,9 @@ private func mtPrepareCode(_ error: Error) -> String {
 
 /// 下载失败 ⇒ **协议码**（不是文案、也不是系统原文）。人话由 JS 用既有 i18n 键拼。
 private func mtdlCode(_ error: Error) -> String {
+    // BEL-327：下载闸门自己的归因（http / sha）优先。非 2xx / 非模型正文 = http；
+    // 声明大小不符 / 短响应 = sha（既有 hash 分桶）。
+    if let gate = error as? MTModelGateFailure { return gate.protocolCode }
     let e = error as NSError
     guard e.domain == NSURLErrorDomain else { return "load" }
     switch e.code {
@@ -1760,7 +2050,7 @@ final class MTDeviceLid {
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
                         let before = done
                         var lastEmit = 0.0
-                        let tmp = try await MTDeviceSpeech.fetch(url) { [weak self] frac in
+                        let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { [weak self] frac in
                             let now = Date().timeIntervalSince1970
                             guard now - lastEmit >= 0.25 else { return }
                             lastEmit = now
@@ -2006,12 +2296,18 @@ final class MTDeviceVad {
             return Model(dir: dir, model: model, files: fs)
         }
     }
+    /// BEL-327：与 LID 同一条安装戳判据 —— 只有**下载后哈希通过**才写
+    /// `.installed-<sha256>`，`installed()` 必须见到这枚戳。只比大小会放过同大小的
+    /// 残件（托管错误页/半截文件恰好同尺寸时永远跳过再下）。
     private func installed(_ m: Model) -> Bool {
+        guard !m.files.isEmpty else { return false }
         let fm = FileManager.default
         let d = root.appendingPathComponent(m.dir, isDirectory: true)
         for f in m.files {
+            guard fm.fileExists(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path) else { return false }
             let p = d.appendingPathComponent(f.path)
-            guard let a = try? fm.attributesOfItem(atPath: p.path), (a[.size] as? Int) == f.size else { return false }
+            guard let a = try? fm.attributesOfItem(atPath: p.path),
+                  (a[.size] as? NSNumber)?.int64Value == Int64(f.size) else { return false }
         }
         return fm.fileExists(atPath: d.appendingPathComponent(m.model).path)
     }
@@ -2020,8 +2316,8 @@ final class MTDeviceVad {
         models = parse(v)
         let ok = models.contains(where: installed)
         emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": ok ? 1 : 0, "state": ok ? "installed" : "missing"])
-        emit?(["type": "vad-state", "state": ok ? "ready" : "assets"])
-        load()
+        // 只有检测器真建起来才发 ready；没装则是 assets，建失败由 load() 发 failed/load。
+        if ok { _ = load() } else { emit?(["type": "vad-state", "state": "assets"]) }
     }
 
     /// 单文件下载 + sha256 校验（与 LID 同形，但它是一个普通文件，不是 zip）。
@@ -2035,39 +2331,80 @@ final class MTDeviceVad {
                         try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
                         var lastEmit = 0.0
-                        let tmp = try await MTDeviceSpeech.fetch(url) { [weak self] frac in
+                        let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { [weak self] frac in
                             let now = Date().timeIntervalSince1970
                             guard now - lastEmit >= 0.25 else { return }
                             lastEmit = now
                             DispatchQueue.main.async { self?.emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": frac, "state": "downloading"]) }
                         }
+                        // BEL-327：fetch 已按响应头查过；这里再按落盘文件复核一次，
+                        // 任何非模型正文/短响应都在 Data(contentsOf:) + sha256 之前被拦住。
+                        try MTModelDownloadGate.validateDownloadedFile(tmp, expectedSize: Int64(f.size))
                         let data = try Data(contentsOf: tmp)
                         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
                         guard digest == f.sha256.lowercased() else { try? FileManager.default.removeItem(at: tmp); throw URLError(.cannotDecodeContentData) }
                         let dst = d.appendingPathComponent(f.path)
                         try? FileManager.default.removeItem(at: dst)
                         try FileManager.default.moveItem(at: tmp, to: dst)
+                        // 哈希通过才落戳（LID/TTS 同一条 `.installed-<sha256>` 约定）。
+                        FileManager.default.createFile(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path, contents: Data())
                     } catch {
                         emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": 0, "state": "failed", "reason": mtdlCode(error)])
-                        emit?(["type": "vad-state", "state": "failed"])
+                        emit?(["type": "vad-state", "state": "failed", "reason": mtdlCode(error)])
                         return
                     }
                 }
                 emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": 1, "state": "installed"])
             }
-            emit?(["type": "vad-state", "state": "ready"])
-            load()
+            // 装载器失败会自己发 `vad-state failed reason=load`；这里不再抢发 ready。
+            guard models.contains(where: installed) else {
+                emit?(["type": "vad-state", "state": "assets"])
+                return
+            }
+            _ = load()
         }
     }
 
-    /// 建检测器（幂等）。
-    func load() {
-        guard vad == nil, let m = models.first(where: installed) else { return }
+    /// 建检测器（幂等）。返回 false 只有两种可能：没装（assets）或 sherpa 建失败（load）。
+    /// BEL-327：建失败必须发 `reason=load`，且**不能先发 ready** —— 否则 JS 侧会先看到
+    /// 「VAD 已就绪」，随后只拿到能量门兜底，却没有任何失败事件可归因。
+    @discardableResult
+    func load() -> Bool {
+        guard let m = models.first(where: installed) else { return false }
+        if vad != nil {
+            emit?(["type": "vad-state", "state": "ready"])
+            return true
+        }
         let p = root.appendingPathComponent(m.dir, isDirectory: true).appendingPathComponent(m.model).path
         let silero = sherpaOnnxSileroVadModelConfig(model: p, threshold: 0.5, minSilenceDuration: 0.25,
                                                     minSpeechDuration: 0.25, windowSize: 512, maxSpeechDuration: 5.0)
         var c = sherpaOnnxVadModelConfig(sileroVad: silero, sampleRate: 16000, numThreads: 1)
-        vad = SherpaOnnxCreateVoiceActivityDetector(&c, 30.0)
+        guard let v = SherpaOnnxCreateVoiceActivityDetector(&c, 30.0) else {
+            vad = nil
+            emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": 0, "state": "failed", "reason": "load"])
+            emit?(["type": "vad-state", "state": "failed", "reason": "load"])
+            return false
+        }
+        vad = v
+        pending.removeAll(keepingCapacity: true)
+        lastSpeech = 0
+        emit?(["type": "vad-state", "state": "ready"])
+        return true
+    }
+
+    /// BEL-327：手动重试的「删掉本地候选再下」出口。只删 VAD 自己的目录（模型 + 安装戳），
+    /// 不碰 LID/TTS；JS 侧用一次限额保证它不会被连点成无限重载。
+    func resetCandidate(models v: Any?, req: String) {
+        models = parse(v)
+        if let v = vad { SherpaOnnxDestroyVoiceActivityDetector(v) }
+        vad = nil
+        pending.removeAll(keepingCapacity: true)
+        lastSpeech = 0
+        for m in models {
+            let d = root.appendingPathComponent(m.dir, isDirectory: true)
+            try? FileManager.default.removeItem(at: d)
+        }
+        emit?(["type": "vad-reset-done", "req": req])
     }
 
     func reset() {

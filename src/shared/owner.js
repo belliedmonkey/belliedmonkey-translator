@@ -46,5 +46,23 @@ function ownerFor(slot, key, explicitVendor, grantId) {
   return vendor;
 }
 
-export { ownerFor, GRANT_OWNER_BY_SLOT };
-export default { ownerFor, GRANT_OWNER_BY_SLOT };
+// 存储键 → 槽位 / owner 键。BEL-266：设置页（扩展与 App）的保存路径都用这一张表，
+// 避免两处各写一份「哪个 key 归哪个 owner」而在下一次改动里漂开。
+const SLOT_BY_KEY = {
+  apiKey: 'chat', ttsApiKey: 'tts', sttApiKey: 'stt', notesApiKey: 'notes',
+};
+const OWNER_BY_KEY = {
+  apiKey: 'apiKeyOwner', ttsApiKey: 'ttsKeyOwner',
+  sttApiKey: 'sttKeyOwner', notesApiKey: 'notesKeyOwner',
+};
+
+// 一次保存的「key + owner」patch。value 为空 ⇒ owner 也清空（空 key 没有归属）。
+// 只算不写：宿主决定是否连同别的字段一笔落盘。
+function ownerPatchForKey(key, value, explicitVendor) {
+  const ownerKey = OWNER_BY_KEY[key];
+  if (!ownerKey) return {};
+  return { [ownerKey]: ownerFor(SLOT_BY_KEY[key], value, explicitVendor) };
+}
+
+export { ownerFor, ownerPatchForKey, GRANT_OWNER_BY_SLOT, SLOT_BY_KEY, OWNER_BY_KEY };
+export default { ownerFor, ownerPatchForKey, GRANT_OWNER_BY_SLOT, SLOT_BY_KEY, OWNER_BY_KEY };

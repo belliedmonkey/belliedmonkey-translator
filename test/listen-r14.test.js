@@ -129,6 +129,9 @@ describe('R14 ① — 文字对齐（数字=数词、长词 1 字母差、带数
     eq(C.rescueLead(',.......... and send them to Mr.', 'Please make 3 copies of this contract and send them to Mr. Zang\'s office before 5 PM.'), 'Please make 3 copies of this contract');
     eq(C.rescueLead('and send them to Mr.', partial), '', '不以标点开头 ⇒ 不走句首补回');
     eq(C.rescueLead('. unrelated words here', partial), '', '对不上 ⇒ 不补');
+    // BEL-337 r9：仅前导空白不得触发句首补回（空白不算真正句首标点）
+    eq(C.rescueLead(' students are waiting in the', 'The students are waiting in the hallway.'), '', '仅前导空白 ⇒ 不补');
+    eq(C.rescueLead(' students are waiting in the', partial), '', '仅前导空白 + 无关 partial ⇒ 不补');
   });
   test('isTailDup：临时稿整段是上一条正式 final 的结尾且音频邻接', () => {
     ok(C.isTailDup('Yes, please.', 'Please', 60, 300), '结尾 + 邻接');
@@ -197,6 +200,23 @@ describe('R14 ② — 临时稿按文字对齐让位（不再按音频区间）'
     r.feed('en-US', 'and this is the real final', { t0: 2000, t1: 2500 });
     eq(diagN(diags, 'rescue:nomatch'), 1, '没有记 rescue:nomatch：' + JSON.stringify(diags));
     eq(r.pending('en-US'), 'completely unrelated temp draft and this is the real final');
+  });
+  test('★ BEL-337：trim 在 before==="" 时留下匹配后后缀（The old + The ⇒ 留 old）', async () => {
+    const { r, diags } = makeRouter({});
+    r.feed('en-US', 'The old', { rescued: true, t0: 1200, t1: 1800 });
+    r.feed('en-US', 'The', { t0: 1200, t1: 1500 });
+    ok(diagN(diags, 'rescue:trim') >= 1, '应走 rescue:trim：' + JSON.stringify(diags.map((d) => d.kind)));
+    // t0 排序后 pending 应为 The + old
+    eq(r.pending('en-US'), 'The old', '不得整段抹掉多词临时稿：' + JSON.stringify(r.pending('en-US')));
+  });
+  test('★ BEL-337：乱序 feed 按 t0 拼缓冲（S2 形词序）', async () => {
+    const { r } = makeRouter({});
+    // 到达序：中段 → The → old → wall；音频序 The → old → clock → wall
+    r.feed('en-US', ' clock is hanging on the', { t0: 1800, t1: 3000 });
+    r.feed('en-US', 'The', { t0: 1200, t1: 1500 });
+    r.feed('en-US', ' old', { t0: 1500, t1: 1800 });
+    r.feed('en-US', ' wall.', { t0: 3000, t1: 3891 });
+    eq(r.pending('en-US'), 'The old clock is hanging on the wall.', '缓冲须跟音频序：' + JSON.stringify(r.pending('en-US')));
   });
   test('★ 两条正式 final 之间永不去重：真重复两遍都保留', async () => {
     const { r, clk, ev } = makeRouter({});
@@ -359,7 +379,7 @@ async function replay(key, opt) {
     const texts = gate.push({ locale: ev.locale, text, conf: ev.conf, rescued, t0: ev.t0, t1: ev.t1 });
     if (texts.length && lead) {
       diags.push({ kind: 'rescue:lead', text: lead });
-      seg.feed(ev.locale, lead, { rescued: true, t0: ev.t0, t1: ev.t0 });
+      seg.feed(ev.locale, lead, C.asrOptsFromFinal(ev, { rescued: true }));
     }
     for (const tt of texts) seg.feed(ev.locale, tt, { rescued, t0: ev.t0, t1: ev.t1 });
   };
@@ -593,7 +613,7 @@ async function runR14Fuzz(seed) {
       return;
     }
     const texts = gate.push({ locale: ev.locale, text, conf: ev.conf, rescued, t0: ev.t0, t1: ev.t1 });
-    if (texts.length && lead) seg.feed(ev.locale, lead, { rescued: true, t0: ev.t0, t1: ev.t0 });
+    if (texts.length && lead) seg.feed(ev.locale, lead, C.asrOptsFromFinal(ev, { rescued: true }));
     for (const tt of texts) seg.feed(ev.locale, tt, { rescued, t0: ev.t0, t1: ev.t1 });
   };
   let t = 1000;

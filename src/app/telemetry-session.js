@@ -41,6 +41,11 @@ const LIVE_GATE_RESULTS = ['script_missing', 'channel_missing', 'os_below_min', 
   'locale_unsupported', 'probe_timeout', 'ok'];
 const LIVE_GATE_WINDOWS = ['main', 'quick', 'other'];
 const LIVE_GATE_COPY = ['need_os', 'switch_locale', 'other'];
+// 听译/实时字幕功能门槛主版本（安装门槛不得写入 floor_os_major）。
+const LIVE_GATE_FLOOR_OS_MAJOR = 26;
+const LIVE_GATE_OS_SOURCES = ['ua', 'native', 'missing'];
+const LIVE_GATE_PROBE_NATIVE = ['ok', 'os_api', 'no_transcriber', 'ua_unreadable',
+  'timeout', 'locale', 'other'];
 
 const K = {
   lastSurface: 'tm:lastSurface',
@@ -89,6 +94,68 @@ function uuid() {
 }
 
 export function launchId() { return LAUNCH_ID; }
+
+// ── BEL-342 首页探测快照（同一次冷启）────────────────────────────────────
+// 回执判定要等「这次首页探测」：listen-model refreshEntry / asr_entry no_live 写入这里。
+// 无可用探测时 gate_result / os_meets_min 整键省略（令文锁定）。
+let homeProbe = {
+  ready: false,
+  gate_result: '',
+  os_meets_min: undefined,
+  home_no_live: false,
+  device_unavailable: false,
+  packs_pending: false,
+};
+const homeProbeWaiters = [];
+
+function notifyHomeProbe() {
+  const snap = homeProbeSnapshot();
+  while (homeProbeWaiters.length) {
+    const w = homeProbeWaiters.shift();
+    try { w(snap); } catch (_) {}
+  }
+}
+
+export function homeProbeSnapshot() {
+  return {
+    ready: !!homeProbe.ready,
+    gate_result: homeProbe.gate_result || '',
+    os_meets_min: homeProbe.os_meets_min,
+    home_no_live: !!homeProbe.home_no_live,
+    device_unavailable: !!homeProbe.device_unavailable,
+    packs_pending: !!homeProbe.packs_pending,
+  };
+}
+
+export function noteHomeNoLive(info) {
+  const o = (info && typeof info === 'object') ? info : {};
+  homeProbe.home_no_live = true;
+  if (o.deviceUnavailable === true) homeProbe.device_unavailable = true;
+  if (o.packsPending === true) homeProbe.packs_pending = true;
+  // no_live 本身也算一次首页探测结论（即使 live_gate 尚未 ready）。
+  if (!homeProbe.ready && homeProbe.device_unavailable) homeProbe.ready = true;
+  notifyHomeProbe();
+}
+
+export function waitHomeProbe(timeoutMs) {
+  if (homeProbe.ready) return Promise.resolve(homeProbeSnapshot());
+  const ms = Math.max(0, Number(timeoutMs) || 0);
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (snap) => {
+      if (done) return;
+      done = true;
+      resolve(snap || homeProbeSnapshot());
+    };
+    homeProbeWaiters.push(finish);
+    if (ms > 0) {
+      setTimeout(() => finish(homeProbeSnapshot()), ms);
+    }
+  });
+}
+
+function hex32Id() { return hex32(uuid()); }
+export function newReceiptId() { return hex32Id(); }
 
 // ── 存储小工具（App 用 chrome.storage.local；测试给假体）────────────────────
 function storage() {
@@ -270,6 +337,31 @@ function osVersionId() {
 function osMajor() {
   const m = /^ios_(\d+)/.exec(osVersionId());
   return m ? Number(m[1]) : null;
+}
+
+function majorFromOsVersionId(osv) {
+  const m = /^ios_(\d+)/.exec(String(osv || ''));
+  return m ? Number(m[1]) : null;
+}
+
+// probe_native_kind：必须在汇成 result **之前**从原始桥/探针输入取值，禁止用最终 result 反推。
+function probeNativeKindFromRaw(o, major) {
+  if (LIVE_GATE_PROBE_NATIVE.indexOf(o.probeNativeKind) >= 0) return o.probeNativeKind;
+  const bridge = (o.bridgeState === 'script_missing' || o.bridgeState === 'channel_missing')
+    ? o.bridgeState : '';
+  if (bridge) return 'other';
+  if (o.ok === true || o.ok === 'true') return 'ok';
+  const reason = String(o.probeReason || '');
+  if (reason === 'timeout') return 'timeout';
+  if (reason === 'locale') return 'locale';
+  if (reason === 'no-bridge') return 'other';
+  if (reason === 'os') {
+    if (major == null) return 'ua_unreadable';
+    if (major >= LIVE_GATE_FLOOR_OS_MAJOR) return 'no_transcriber';
+    return 'os_api';
+  }
+  if (o.ok === false || o.ok === 'false') return 'no_transcriber';
+  return 'other';
 }
 
 function liveCopyClass(result) {
@@ -514,6 +606,31 @@ export function liveGate(info) {
   const surface = validSurface(o.surface) ? o.surface : currentSurfaceSync();
   const bridge = (o.bridgeState === 'script_missing' || o.bridgeState === 'channel_missing')
     ? o.bridgeState : '';
+  // 版本对照键：先算本机主版本与来源，再算 probe_native_kind，最后才汇 result。
+  // floor=功能门槛 26（非安装门槛）。读不到版本时 source=missing，并省略 device/os_version。
+  const uaOsv = osVersionId();
+  const rawOsv = o.osVersion != null && String(o.osVersion) !== '' ? o.osVersion : uaOsv;
+  const osv = idValue(rawOsv);
+  let deviceMajor = null;
+  if (typeof o.deviceOsMajor === 'number' && Number.isFinite(o.deviceOsMajor)) {
+    deviceMajor = Math.trunc(o.deviceOsMajor);
+  } else {
+    deviceMajor = majorFromOsVersionId(osv);
+    if (deviceMajor == null) deviceMajor = osMajor();
+  }
+  let osSource = LIVE_GATE_OS_SOURCES.indexOf(o.osVersionSource) >= 0 ? o.osVersionSource : '';
+  if (!osSource) {
+    // 现网默认只从 UA 读；调用方显式 nativeOsVersion / osVersionSource:'native' 才记 native。
+    if (!osv) osSource = 'missing';
+    else if (o.nativeOsVersion === true) osSource = 'native';
+    else osSource = 'ua';
+  }
+  if (osSource === 'missing') {
+    deviceMajor = null;
+  }
+  // probe_native_kind 必须在 result 汇成之前取值（用原始桥/探针 + 本机主版本）。
+  const probeNativeKind = probeNativeKindFromRaw(o, deviceMajor);
+  // 对 reason:'os' 分流：用上面已得的 deviceMajor（missing 时为 null），保持既有 result 语义。
   let result = LIVE_GATE_RESULTS.indexOf(o.result) >= 0 ? o.result : '';
   if (!result) {
     if (bridge) {
@@ -527,8 +644,11 @@ export function liveGate(info) {
       else if (reason === 'no-bridge') result = 'channel_missing';
       // 原生 reason:'os' 同时覆盖「系统低于 26」与「SpeechTranscriber.isAvailable=false」。
       // UA 能读到 iOS 主版本时，≥26 就归 no_transcriber，否则（含 Mac 读不到版本）归
-      // os_below_min —— 原生桥没有分开报这两个原因，缺口见 RESULT。
-      else if (reason === 'os') result = (osMajor() != null && osMajor() >= 26) ? 'no_transcriber' : 'os_below_min';
+      // os_below_min —— 语义不变；分流细节改由 probe_native_kind 表达。
+      else if (reason === 'os') {
+        const maj = deviceMajor != null ? deviceMajor : osMajor();
+        result = (maj != null && maj >= LIVE_GATE_FLOOR_OS_MAJOR) ? 'no_transcriber' : 'os_below_min';
+      }
       else result = 'no_transcriber';
     }
   }
@@ -543,9 +663,12 @@ export function liveGate(info) {
     launch_id: LAUNCH_ID,
     reason_copy_class: LIVE_GATE_COPY.indexOf(o.reasonCopyClass) >= 0
       ? o.reasonCopyClass : liveCopyClass(result),
+    floor_os_major: LIVE_GATE_FLOOR_OS_MAJOR,
+    os_version_source: osSource,
+    probe_native_kind: probeNativeKind,
   };
-  const osv = idValue(o.osVersion || osVersionId());
-  if (osv) p.os_version = osv;
+  if (osSource !== 'missing' && osv) p.os_version = osv;
+  if (deviceMajor != null) p.device_os_major = deviceMajor;
   // os_meets_min：调用方能从探针确定就显式给；没给时只按 result 能确定的填，
   // 桥/超时这种「不知道」就省略键 —— 不发一个猜的布尔。
   // no_transcriber 的前提是系统已够新（只是识别器没开放），所以也归 true。
@@ -558,6 +681,22 @@ export function liveGate(info) {
   else if (meets === false || meets === 'false') p.os_meets_min = 'false';
   const loc = idValue(o.probeLocale);
   if (loc) p.probe_locale = loc;
+  // BEL-342：主窗首页探测快照（回执资格判定）。快译窗不进。
+  try {
+    if (!isQuickWindow() && (p.window === 'main' || !o.window)) {
+      if (surface === 'listen' || surface === 'live_caption') {
+        homeProbe.gate_result = result;
+        if (p.os_meets_min === 'true') homeProbe.os_meets_min = true;
+        else if (p.os_meets_min === 'false') homeProbe.os_meets_min = false;
+        if (result === 'os_below_min' || (result !== 'ok' && result !== 'probe_timeout')) {
+          homeProbe.device_unavailable = true;
+        }
+        if (result === 'ok') homeProbe.device_unavailable = false;
+        homeProbe.ready = true;
+        notifyHomeProbe();
+      }
+    }
+  } catch (_) {}
   return track('live_gate', p);
 }
 
@@ -1104,6 +1243,54 @@ async function packsReadyOne(state) {
   } catch (_) { return false; }
 }
 
+// ── BEL-342 grant_receipt / grant_companion ────────────────────────────────
+const RECEIPT_ACTIONS = ['shown', 'dismissed', 'cta', 'suppressed'];
+const RECEIPT_ELIG = ['eligible', 'gate_suppressed'];
+const COMPANION_ACTIONS = ['started', 'finished', 'stopped_after_ok'];
+const COMPANION_SURFACES = ['listen', 'live_caption'];
+
+export function grantReceipt(info) {
+  const o = (info && typeof info === 'object') ? info : {};
+  const action = RECEIPT_ACTIONS.indexOf(o.action) >= 0 ? o.action : '';
+  const eligibility = RECEIPT_ELIG.indexOf(o.eligibility) >= 0 ? o.eligibility : '';
+  if (!action || !eligibility) return false;
+  const receipt_id = idValue(o.receipt_id) || '';
+  if (!receipt_id) return false;
+  const p = {
+    action,
+    eligibility,
+    receipt_id,
+    launch_id: LAUNCH_ID,
+  };
+  // surface 仅 action=cta
+  if (action === 'cta' && COMPANION_SURFACES.indexOf(o.surface) >= 0) p.surface = o.surface;
+  if (LIVE_GATE_RESULTS.indexOf(o.gate_result) >= 0) p.gate_result = o.gate_result;
+  if (o.os_meets_min === true || o.os_meets_min === 'true') p.os_meets_min = 'true';
+  else if (o.os_meets_min === false || o.os_meets_min === 'false') p.os_meets_min = 'false';
+  if (o.home_no_live === true || o.home_no_live === 'true') p.home_no_live = 'true';
+  else if (o.home_no_live === false || o.home_no_live === 'false') p.home_no_live = 'false';
+  return track('grant_receipt', p);
+}
+
+export function grantCompanion(info) {
+  const o = (info && typeof info === 'object') ? info : {};
+  const action = COMPANION_ACTIONS.indexOf(o.action) >= 0 ? o.action : '';
+  const surface = COMPANION_SURFACES.indexOf(o.surface) >= 0 ? o.surface : '';
+  const eligibility = RECEIPT_ELIG.indexOf(o.eligibility) >= 0 ? o.eligibility : 'eligible';
+  if (!action || !surface) return false;
+  // 正确实现下 started 必须是 eligible；若 gate_suppressed 仍 started，视为本包失败（令文）。
+  // 这里仍按调用方传入的值发出，便于测试抓住误放行；产品路径不得传入 gate_suppressed+started。
+  const receipt_id = idValue(o.receipt_id) || '';
+  if (!receipt_id) return false;
+  return track('grant_companion', {
+    action,
+    surface,
+    eligibility,
+    receipt_id,
+    launch_id: LAUNCH_ID,
+  });
+}
+
 // 测试/调试出口（不进产物面）：不改变线上行为。
 export const _KEYS = K;
 export const _track = track;
@@ -1121,4 +1308,13 @@ export const _resetForTest = () => {
   surfaceFlight = null;
   currentSurface = '';
   launchPatched = false;
+  homeProbe = {
+    ready: false,
+    gate_result: '',
+    os_meets_min: undefined,
+    home_no_live: false,
+    device_unavailable: false,
+    packs_pending: false,
+  };
+  homeProbeWaiters.length = 0;
 };

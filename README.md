@@ -26,7 +26,7 @@
   &nbsp;
   <a href="https://chromewebstore.google.com/detail/ilnmffeejeohomjelipejdldhkjeoinf"><img alt="Add to Chrome" src="https://img.shields.io/badge/Chrome-Add%20extension-4285F4?logo=googlechrome&logoColor=white"></a>
   &nbsp;
-  <a href="https://addons.mozilla.org/firefox/addon/belliedmonkey-translator/"><img alt="Add to Firefox" src="https://img.shields.io/badge/Firefox-Add%20extension-FF7139?logo=firefoxbrowser&logoColor=white"></a>
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/%E5%A4%A7%E8%82%9A%E7%8C%B4%E7%BF%BB%E8%AF%91/"><img alt="Add to Firefox" src="https://img.shields.io/badge/Firefox-Add%20extension-FF7139?logo=firefoxbrowser&logoColor=white"></a>
 </p>
 <p align="center">
   <a href="https://belliedmonkey.cc/#install"><b>Install guide →</b></a>
@@ -65,7 +65,7 @@ Install from a store — building from source is for contributors, not for using
 |---|---|
 | **iPhone · iPad · Mac** (app + Safari extension) | [**App Store**](https://apps.apple.com/app/belliedmonkey-translator/id6787190032) — one app record covers all three; iOS 16.4 / macOS 13.3 or later |
 | **Chrome · Edge** (desktop) | [**Chrome Web Store**](https://chromewebstore.google.com/detail/ilnmffeejeohomjelipejdldhkjeoinf) — or skip the store-review lag and grab the [**latest ZIP**](https://github.com/belliedmonkey/belliedmonkey-translator/releases/latest/download/belliedmonkey-translator-chrome.zip); steps below |
-| **Firefox** (desktop · Android) | [**Firefox Add-ons**](https://addons.mozilla.org/firefox/addon/belliedmonkey-translator/) |
+| **Firefox** (desktop · Android) | [**Firefox Add-ons**](https://addons.mozilla.org/en-US/firefox/addon/%E5%A4%A7%E8%82%9A%E7%8C%B4%E7%BF%BB%E8%AF%91/) |
 | **Mainland China** | A separate edition, [**大肚猴翻译**](https://apps.apple.com/cn/app/id6789718038), with mainland engines only — site at [belliedmonkey.com](https://belliedmonkey.com/) |
 | **iPhone Chrome / Firefox** | Not possible — iOS forbids browser extensions outside Safari. This is a platform rule, not a gap in this project |
 
@@ -121,6 +121,22 @@ re-applying it drifts silently ([#51](https://github.com/belliedmonkey/belliedmo
 
 ---
 
+## What's new (1.23.5)
+
+- **Free-credit receipt**: after the app silently claims your free credit for the first time, it shows a receipt with two choices, “Start first Listen” and “Start first Live captions”. Picking one starts a one-time companion that ends after your first successful translation. The receipt does not turn on the microphone by itself; the usual device and microphone confirmation still comes first.
+- **OpenRouter reasoning for translation**: in the engine’s Advanced parameters, “Use reasoning when translating” is off by default. Models that let you turn reasoning off have it turned off; models that require reasoning are set to the lowest reasoning effort. You can turn it back on.
+- **Max translation output tokens**: you can set the maximum number of output tokens for translation. The default is 2000, and you can enter 16–32000 or pick 2048 / 4096 / 8192.
+- **Custom translation prompt**: you can add your own instructions to the translation request, for example to keep names and proper nouns unchanged or to set a reading style. It is blank by default.
+- **Free credit used up**: the stop card has two buttons: “View credit”, which opens the free-credit card, and “Enter your own key”.
+
+## What's new (1.23.4)
+
+- **First-launch language packs**: if the first download fails, you can enter the app now and finish the packs later.
+- **Free credit**: a failed claim no longer shows “quota used up”; a dropped network or a timeout asks you to retry.
+- **Sign-in**: if Sign in with Apple fails, you can retry or use email / Google instead.
+- **Error messages**: translation failures are more precise and split by cause.
+- Own-key tokens and free-credit tokens stay isolated.
+
 ## What's new (1.23.3)
 
 - **Merged back the user-visible surfaces already shipped on 1.23.2-intl**: the Thai speech route with a key kept on this device, the caption desk and Split View caption layout, and the Duo home cards.
@@ -132,6 +148,10 @@ re-applying it drifts silently ([#51](https://github.com/belliedmonkey/belliedmo
 - **Own key vs free credit**: tapping “use your own key” on the quota card opens one-tap setup in the app (it does not jump to OpenAI). While free credit is in use, one-tap setup is hidden; one-tap setup has a control to switch back to free credit.
 - **Account switch**: switching accounts no longer keeps the previous account’s exhausted credit token.
 - Live interpretation is still a work in progress; this release does not claim it is finished.
+
+## What's new (1.23.2)
+
+- On the China edition, free-quota translation is restored. Live subtitles and conversation Chinese translations had been failing on every line because the relay address built into the app was no longer valid; the app now uses the new relay, so those translations work again.
 
 ## What it does
 
@@ -283,7 +303,7 @@ sounds and is why the architecture looks unusual. See
 
 Product quality, latency, and cost are not ranked in this section. Two indexes:
 
-- Stage and business-form plans: [`docs/baselines/README.md`](docs/baselines/README.md). End-to-end cells there are still unmeasured. The plan text was copied from open [PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663) at `e5a17a1c046a4df370c95ba2731b20e2e14eaeea`. That pull request stays open. This tree does not include its `eval/` implementation, and filing the notes is not a merge of that pull request.
+- Stage and business-form inventory: [`docs/baselines/README.md`](docs/baselines/README.md). The machine-readable matrix is 12 forms × 11 stages (132 cells). `node eval/baselines/check.js` checks that the evidence excerpts are still in source. Measurement stays `none`. End-to-end quality, latency, and cost are still unmeasured (待测). Real-user failure samples are still 0. [PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663) was closed unmerged; this tree's `eval/baselines/` is a review landing of that harness, not a merge, and not a quality pass.
 - The 36-item SpeechAnalyzer vs SenseVoice component study and its partial LLM judge: [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md). Handoff for the next research step: [`OPENBOT-HANDOFF.zh.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/OPENBOT-HANDOFF.zh.md). The sealed package note is [`README.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/README.md).
 
 Facts that the archived files can be checked against (`ranking` is false; this is not a product score and not a leaderboard):
@@ -296,9 +316,19 @@ Facts that the archived files can be checked against (`ranking` is false; this i
 
 Scripts in the experiment directory reproduce isolated evidence. They are not a product entry and are not a way to place a paid call. A separate DeepSeek research card, [BEL-258](https://linear.app/belliedmonkey/issue/BEL-258/研究评估deepseek-全能力-api-能否成为一键配置新选择), is open and has no experiment in this archive.
 
+## Verifiable highlights
+
+Facts already recorded in this tree. Quality, latency, and cost under the per-form protocol are still unmeasured (待测).
+
+- The baseline index is [`docs/baselines/README.md`](docs/baselines/README.md): 12 forms × 11 stages. `node eval/baselines/check.js` checks that the evidence excerpts are still in source. `measurement` stays `none`. Real-user failure samples stay 0.
+- The protocol is [`docs/baselines/protocol.md`](docs/baselines/protocol.md). The extract-only runner is `node eval/baselines/runner/run.js --mode extract`. `--mode translate` is refused in this revision, and `--allow-translate` is refused too. An extract run records `requests: 0`, `billed: "none"`, `officialRun: false`, and `qualityPass: false`. It does not print a score.
+- Licensed public document inputs live outside `frozen-sets.json`, and a changed set is a new `setVersion`. v1 is [`eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json`](eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json) (Ofsted consultation-outcome DOCX and PDF). v2 is [`eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json`](eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json) (those two entries, plus the TNA Open Government Licence guidance PDF and the DWP Leader's Guide on Accessibility v0.1 DOCX). Both files set `kind` to `licensed-public-input`, `officialRun` to false, and `qualityPass` to false. `eval/baselines/frozen-sets.json` is still only the empty catalog slice `bel251-set-20261201-s0`.
+- The document form is [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md). That form is still 待测.
+- The table in the next section is the 2026-11 snapshot in [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md). Those numbers were not re-measured under this protocol. Read them as historical reference only.
+
 ## Effect vs industry waterline (2026-11)
 
-Live interpret / caption pipeline today: **on-device SpeechAnalyzer → VAD/LID/segmentation → cloud qwen plus (repair + translate) → local TTS** (App Store path only; research tips labeled separately). Full table and notes: [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md). The later source inventory is [`docs/baselines/inventory.md`](docs/baselines/inventory.md); it is a reading recorded on PR #663, not a new measurement.
+The table below is the 2026-11 snapshot in [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md). Those numbers were not re-measured under the per-form protocol. Read them as historical reference only (仅作历史引用). Which route the current tree actually wires is in [`docs/baselines/inventory.md`](docs/baselines/inventory.md). That inventory is a wiring refresh, still unmeasured (待测).
 
 | Dimension | Ours (measured) | Public industry anchor | Gap |
 |---|---|---|---|
@@ -440,8 +470,10 @@ is dead until Safari is force-quit.
 So the standard MV3 architecture is inverted here: **every provider `fetch()` runs in the
 content script** ([`extension/content/translation-api.js`](extension/content/translation-api.js)),
 and content scripts read settings straight from `chrome.storage.local` rather than asking the
-worker. [`extension/background.js`](extension/background.js) is 326 lines that handle defaults,
-badge text and cache clearing — it is never on the critical path.
+worker. [`extension/background.js`](extension/background.js) is 425 lines that handle defaults,
+badge text, cache clearing and best-effort anonymous telemetry forwarding (BEL-277: the page's
+CSP can block a content-script `fetch`, so the worker relays the ingest POST) — it is never on
+the translation critical path.
 
 ### How subtitles are acquired
 
@@ -474,7 +506,9 @@ green badge imply coverage it doesn't have.
 | Document | What it owns |
 |---|---|
 | [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md) | Archived 36-item component records. Partial judge, human review 0, no product ranking. |
-| [`docs/baselines/README.md`](docs/baselines/README.md) | Per-form plans copied from open PR #663. Unmeasured end to end. The `eval/` code from that PR is not in this tree. |
+| [`docs/baselines/README.md`](docs/baselines/README.md) | Per-form inventory and the offline checker `eval/baselines/check.js`. Unmeasured end to end (待测). Not a quality pass. |
+| [`docs/baselines/protocol.md`](docs/baselines/protocol.md) | Extract-only runner, licensed input sets v1 and v2. `officialRun` and `qualityPass` stay false. Translate mode is refused. |
+| [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md) | Document-form protocol. Still 待测. |
 | [`docs/domain-design.md`](docs/domain-design.md) | The domain model: `source → Extractor → units → Engine → Renderer`, the zero-site-selectors rule, provider registry. **Changes here need human review first.** |
 | [`docs/verification-spec.md`](docs/verification-spec.md) | How anything is verified. The full-matrix rule, per-surface traps, honesty rules. |
 | [`docs/interaction-spec.md`](docs/interaction-spec.md) | User-facing interaction and layout constraints. |

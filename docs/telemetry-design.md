@@ -1,6 +1,12 @@
 # Telemetry design — anonymous usage events（匿名用量事件）
 
 > Status: **design approved 2026-09-05; backend (PR-D1) live; client + copy (PR-D2/D3) implemented the same day.**
+> **2026-12-08 amendment（BEL-330）**：解冻扩展宿主对匿名事件 `auth_ok` 的发送（Safari / Chrome / Firefox）；字段语义与 App 一致；匿名事件仍不带 `user_id`；第一方 `bt_auth_ok` 仍记 `user_id`↔`install_id`，且 `host` 为实际扩展宿主。中国站 ≡ 国际站同一事件名与属性集。补齐测量 ≠ 已证明扩展登录转化率；旧窗 0 条不得回填。不解冻 `live_gate` / `grant_claim_fail` / `app_open` / `pack_*` 等其它 ext 冻结事件。本修订是客户端白名单与落码；**不是**生产 ingest 部署、现网隐私发布或合入授权。
+>
+> **2026-12-07 amendment**：注册表加会话级 `listen_rescue_obs`（听译救援路径旁证；每场至多 1 条；仅 App；中国 ≡ 国际）。封闭字段见 §3 表与 §3.18。不发音频与文本。不能单独证明前缀被定稿丢掉且未补回。本修订是客户端白名单与落码；**不是**生产 ingest 已部署、已批准回读。仍没有 `listen_session` / `listen_first_line`。
+>
+> **2026-12-08 amendment**：`live_gate` 增 `floor_os_major` / `device_os_major` / `os_version_source` / `probe_native_kind`（功能门槛对照；不另起事件；不改 result 语义；先不改 UI）。中国 ≡ 国际。详见 §3.19。
+> **2026-12-05 amendment（BEL-342 工作流 1）**：注册表加 `grant_receipt` / `grant_companion`（领额回执 + 一次性陪跑路径层）。合同见产品提案 grant-first-value-events-spec-2026-12-05。不改 `live_gate` / `grant_claimed` / `asr_start` / `translate_ok` / `grant_debited` 语义；不替换锁定结果指标。中国站与国际站同一事件名。
 > **2026-09-10 amendment（第八期，待人评审）**：加第六问（§1）、`translate_fail.code` 加 `auth`、新事件
 > `rate_prompt` / `ext_banner`（§3）、修 `translate_ok` 的 Seam、§8 的 smoke 断言这次真正落地并加自动化守卫。
 > 起因写在 §3.1。
@@ -141,6 +147,8 @@ from `MTFeedback.device()`) · `ui` (UI language, coarse: `zh`, `en`, …) ·
 | `review_session` | `graded` · `result: opened \| done \| left \| nothing_due` · `left`（int，离开时还剩几张） | **打开**：露出第一张卡立刻发 `opened`（每轮一条，§3.10 —— 唯一不依赖「善终」的观测点）。**结局**：**`done` = 评过分**（`graded ≥ 1`）—— 清空牌组、做满一组（5 张）后收尾、或评过几张就走，都算善终（**2026-09-27 用户裁定**：「完成 1 卡也要记，只要进入了学习学了一小会都算学了」）· **`left` = 一张都没评**（`graded === 0`：露出过卡但没学）· 一进来就没有到期卡（`nothing_due`，那一轮根本没开始）—— 三者互斥、每次打开至多一条（2026-09-22 §3.7 A，2026-09-24 §3.10，**2026-09-27 改口径**：此前的 `done` 只含「清空牌组」，**改前改后的 `done` 装机数不可直接比较**） | `review.js` `sessOpened()`（opened）· `sessEnd()`：`!deck.length` 分支与 `group-stop`（done）· `leave()` 按 `sess.graded > 0` 分流出 done / left（2026-09-27）· `pagehide` / `visibilitychange→hidden`（left，仅一张没评时）· `sessNothingDue()`（nothing_due） |
 | `grant_claimed` | — | 一次**新的**领取成功（服务端回 `reused` 的不记：读余额、重新登录拿回同一枚） | `learn/grant.js` 的 `claim()` 落定处 —— 两宿主同一份字节，不在调用方（§3.4） |
 | `grant_exhausted` | — | 首次因额度用完而翻译失败（每装机一次） | `learn/telemetry.js` 内部：`translate_fail{code:'credit_exhausted'}` 经过 `track()` 时带出（§3.4） |
+| `grant_receipt` | `launch_id` · `receipt_id` · `action: shown \| dismissed \| cta \| suppressed` · `eligibility: eligible \| gate_suppressed` · `surface: listen \| live_caption`（仅 `cta`）· `gate_result` / `os_meets_min`（可缺）· `home_no_live` | 工作流 1 领额回执的出示 / 关闭 / 主按钮 / 门禁抑制（BEL-342 / 2026-12-05）。`reused=true` 不发。中国站与国际站同一事件名 | `src/app/telemetry-session.js` `grantReceipt()` ← `src/app/grant-first-value.js`（App only） |
+| `grant_companion` | `launch_id` · `receipt_id` · `action: started \| finished \| stopped_after_ok` · `surface: listen \| live_caption` · `eligibility: eligible \| gate_suppressed` | 工作流 1 一次性陪跑的开始 / 本轮结束 / 首次成功后停掉（BEL-342 / 2026-12-05）。本身不是开麦，也不是 `translate_ok`。中国站与国际站同一事件名 | `src/app/telemetry-session.js` `grantCompanion()` ← `src/app/grant-first-value.js` / `listen-model.js`（App only） |
 | `sync_on` | — | first successful sync (once per install) | subscribe to `sync.js` `onStatus` `done` |
 | `rate_prompt` | `action: shown \| tap \| dismiss \| requested`（`requested` 2026-09-25，§3.12） | **App** 在收获时刻向系统发出评分请求（`requested`，requestReview 不回调，**不是曝光**）。`shown` / `tap` / `dismiss` 是**旧口径**（1.16.x 及更早：译文末尾「去商店给个评分」那一行）—— §3.12 第三轮起新版本不再发，服务端为老客户端照收 | `learn/feedback.js` `noteValueMoment()`（requested，App）。~~挂上即等于 `mtRatingAskedAt` 落盘~~ —— 这半句从来不成立，见 §3.12 |
 | `review_nudge` | `action: shown \| seen \| tap \| dismiss \| no_app` | 译文末尾「今天读过的句子，去复习 →」被挂上 / 真进入视线（至少一半、连续 ≥1 秒）/ 被点 / 被关 / 点了但没人接住 scheme（`no_app`，只 Safari）。**目的地由 `host` 区分**：`safari` → App 的复习屏（只给已登录且开了学习的人），`chrome` / `firefox` → 扩展自己的复习页（开了学习即可）。每装机每本地日至多 1 条 `shown`、每 90 天至多 5 条（2026-09-25，§3.12） | `content-webpage.js` `placeRateRow()`、`watchSeen()` 与行内两个 click handler；Safari 那一跳的 `AppLink.open` 兜底回调 |
@@ -150,6 +158,7 @@ from `MTFeedback.device()`) · `ui` (UI language, coarse: `zh`, `en`, …) ·
 | `mic_permission` | `permission_state: prompted \| granted \| denied \| restricted \| not_determined` · `kind: mic \| system` · 可选 `engine` · `locale_pair` · `surface: listen \| live_caption` | App 读到麦克风（或 Mac 系统录音）权限的结果。系统框弹出记 `prompted`，框关掉记最终态；回到前台（含从系统设置返回）再读一次。同一种 `kind`+状态不重复记。**不是**自由文本 | `src/app/listen-model.js`：原生 `mic-perm`（启动 / 回前台 / 请求回调）与 `mic-state` 的 granted·denied·waiting-permission。扩展不发（§3.16） |
 | `asr_start` | 可选 `engine` · `locale_pair` · `surface: listen \| live_caption` | App 里用户**真的开始一场听译或实时字幕**（开麦那一下），每场一次。打开页面只算 `asr_entry` | `src/app/listen-model.js` `micStart()`；若在开麦前就停机，由 `asr_fail` 补记这一条，使「开了又失败」成对 |
 | `asr_fail` | `fail_reason`（短枚举，见 §3.16）· 可选 `engine` · `locale_pair` | 这一场听译/字幕**停机**，每场第一条。用户暂停、点结束、断线重连中途都不算。`fail_reason` 禁止塞系统长文 | `src/app/listen-model.js` `halt()`（`socket-retry` 除外）与开麦前的名额已满 |
+| `listen_rescue_obs` | `launch_id: id` · `surface: listen \| live_caption` · `locale_pair: id` · `lead_punct_seen: none \| punct \| unknown` · `en_partial_at_punct: yes \| no \| mixed \| na \| unknown` · `rescue_lead_before: nonempty \| empty \| no_partial \| na \| unknown \| mixed` · `intake_primary: admit \| attrib_hold \| attrib_catchup \| echo \| other \| mixed \| unknown` · `attrib_catchup_seen: true \| false` · `rescue_kind: none \| lead \| trim \| nomatch \| from_partial \| multi` · `default_t0_join: yes \| no \| unknown` · `rem_head_class: none \| lead_punct_like \| other \| unknown` · `rem_mismatch_seen: true \| false` · `punct_final_n` / `rescue_lead_n: 0 \| 1 \| 2 \| 3_plus` | 一场听译**正常结束或具名 halt（非自动续听）**时至多 1 条。救援路径旁证：是否出现真句首标点定稿、partial 是否在、before 空/非空、有无 `rescue-*`、是否走归属补收等。**不含语音与文字**。发送门：`lead_punct_seen≠none` 或 `rescue_kind≠none` 或 `attrib_catchup_seen` 或 `rem_mismatch_seen`；全无则不发。不能单独证明「前缀被定稿丢掉且未补回」。扩展与 CLI 不发。中国 ≡ 国际。本登记是客户端白名单修订，**不是**生产 ingest 已批准、已在发 | `src/app/listen-rescue-obs.js`（累加器 `flush` → `track('listen_rescue_obs'`）；钩在 `src/app/listen-model.js` |
 | `translate_start` | 可选 `engine` · `locale_pair` · `kind: page \| subtitle \| doc \| quick` · `surface: listen \| live_caption \| quick \| doc \| web_caption`（仅 App，可缺） · `op_id`（16-hex，在这一刻生成；同一次操作的 ok/fail 沿用） | 页面翻译每会话一条 `kind:'page'`（BEL-290）；App 这场已经有识别文字、**并且翻译请求即将发出**，每场一次。没配引擎、请求没发出去，不记 —— 那一格就是「听过但翻译没跑」 | `extension/content/content-webpage.js` `enable()` · `src/app/listen-model.js`：`translate()` / `passRow()` / `segCall()` 真正调用翻译之前 |
 | `translate_req` | `provider` `model` `kind` `surface` `op_id` `result: ok\|fail` `chars` `units` `est_tokens` `in_tok` `out_tok` `tok_src: provider\|estimate\|none` `total_ms` `queue_ms` `net_ms` `recv_ms` `ttft_ms`（可缺） `think: unknown\|none\|reported` `think_tok`（可缺） `stream: none\|sse` `attempt` `fallback: none\|route\|retry` `code` `status` `route` `timeout_ms` | **每次真正发出的整句翻译请求一条**（t1217u，§3.18）。只发计数/枚举/毫秒；非流式下 `ttft_ms` 整键省略，`think` 当前一律 `unknown`；provider 返回 usage 时 `tok_src=provider`，否则估算并标 `estimate` | `extension/content/translation-api.js` `emitTranslateReq`（`callChatAPI` 成功 / `translate()` 最终失败 / `translateGoogle`）；`opts.telemetry` 由 page / subtitle / doc / quick 四条用户路径显式打开 |
 | `telemetry_off` | — | the user turns the switch off | settings switch `change` |
@@ -157,13 +166,26 @@ from `MTFeedback.device()`) · `ui` (UI language, coarse: `zh`, `en`, …) ·
 | `grant_debited` | `surface: listen \| live_caption \| quick \| doc \| web_caption` · `kind: chat \| tts \| stt` | 免费额度**记账成功**时记一条（BEL-224）：回答「哪个功能面、哪一档真的花掉了额度」。只在 `bt_grant_charge` 写成功那一步记，不按请求或重试记；不带金额、模型、内容 | hosted `bt_grant_charge` 调用点（`functions/bt-relay`；P0 落码，P1 客户端补 `install_id` / `surface`） |
 | `grant_debit_fail` | `surface: listen \| live_caption \| quick \| doc \| web_caption` · `kind: chat \| tts \| stt` | 免费额度**记账失败**时记一条（BEL-224）：把「花了但没记上」与「没花」分开。失败不另造错误枚举，靠事件名区分；不带金额、内容 | hosted `bt_grant_charge` 调用点（同上；P0 落码，P1 客户端补 `install_id` / `surface`） |
 | `app_open` | `launch_id`（id 型，32-hex，一次冷启一个）· `surface: login \| packs \| app_home`（打开时落在哪一屏，可缺；旧五面 `listen \| live_caption \| quick \| doc \| web_caption` 仍照收）· `auth_state: signed_in \| signed_out \| unknown` | App 冷启、**登录墙之前**也记（BEL-225）：回答「谁打开了 App、打开时是否已登录、落在哪一屏」。`launch_id` 把同一次启动的事件串起来，不是安装 id，也不是账号；`unknown` 只给启动瞬间会话还没读出来（不带 `surface`）；quick 面板不是这三屏也不带 | P1 `src/app` 冷启 init 之后（P0 只登记白名单） |
-| `auth_ok` | `surface: login`（旧五面照收）· `launch_id` · `provider: apple \| google \| email \| phone \| unknown` · `method: signup \| signin` | 一次**登录成功**（BEL-223）：把 signup 与 signin 分开，回答「哪个登录方式真的成功」。匿名事件不带 user_id；user_id 只进第一方 `bt_auth_ok`（BEL-222），该表的 `install_id` 与事件、用量行可对上（仅支持与滥用排查，不进第三方） | hosted `bt-auth-ok` 第一方落表 + P1 客户端登录成功上报（P0 落码） |
-| `live_gate` | `surface: listen \| live_caption \| quick \| doc \| web_caption` · `ok: 'true' \| 'false'`（旧 P0 保留）· `result: script_missing \| channel_missing \| os_below_min \| no_transcriber \| locale_unsupported \| probe_timeout \| ok` · `os_version`（id 型归一化）· `os_meets_min` · `probe_locale` · `reason_copy_class: need_os \| switch_locale \| other` · `window: main \| quick \| other` · `launch_id` · `first_refresh` · `reused_prior_state` | 首页入口的**开门判定**（BEL-223）：回答「这次能不能开、卡在哪一步」。判断顺序与现网一致：先桥后探针；探测成功也记 `ok`。`asr_entry.result:'no_live'` 暂时继续记 | `src/app/listen-model.js` `refreshEntry()` / `refreshSubtitleEntry()` → `TelemetrySession.liveGate()`（P1） |
+| `auth_ok` | `surface: login`（旧五面照收）· `launch_id` · `provider: apple \| google \| email \| phone \| unknown` · `method: signup \| signin` | 一次**登录成功**（BEL-223 / BEL-330）：**App + 扩展（safari / chrome / firefox）**均发送；把 signup 与 signin 分开，回答「哪个登录方式真的成功」。匿名事件不带 user_id；user_id 只进第一方 `bt_auth_ok`（BEL-222），该表的 `install_id` 与事件、用量行可对上（仅支持与滥用排查，不进第三方）；扩展侧 `bt_auth_ok.host` 为实际扩展宿主。中国 ≡ 国际。补齐测量 ≠ 已证明扩展登录转化率；旧窗 0 条不得回填 | `src/app/telemetry-session.js` `noteAuthOk`（App）· `extension/learn/auth.js` `authOk`（扩展三宿主；refresh 不发）· hosted `bt-auth-ok` |
+| `live_gate` | `surface: listen \| live_caption \| quick \| doc \| web_caption` · `ok: 'true' \| 'false'`（旧 P0 保留）· `result: script_missing \| channel_missing \| os_below_min \| no_transcriber \| locale_unsupported \| probe_timeout \| ok` · `os_version`（id 型归一化）· `os_meets_min` · `probe_locale` · `reason_copy_class: need_os \| switch_locale \| other` · `window: main \| quick \| other` · `launch_id` · `first_refresh` · `reused_prior_state` · `floor_os_major: int`（功能门槛主版本，听译/字幕钉 **26**，非安装门槛）· `device_os_major: int`（本机主版本；读不到则**省略键**，勿发 0）· `os_version_source: ua \| native \| missing` · `probe_native_kind: ok \| os_api \| no_transcriber \| ua_unreadable \| timeout \| locale \| other`（在汇成 `result` **之前**取值，禁止用最终 result 反推） | 首页入口的**开门判定**（BEL-223）：回答「这次能不能开、卡在哪一步」。判断顺序与现网一致：先桥后探针；探测成功也记 `ok`。`asr_entry.result:'no_live'` 暂时继续记。新增四键只服务「本机 vs 功能门槛」对照，**不**改 `result`/`ok`/`os_meets_min`/`reason_copy_class` 语义，**不**授权 UI/文案。中国 ≡ 国际。不含语音与文字 | `src/app/listen-model.js` `refreshEntry()` / `refreshSubtitleEntry()` → `TelemetrySession.liveGate()`（P1） |
 | `grant_claim_fail` | `surface: listen \| live_caption \| quick \| doc \| web_caption` · `code`（旧 P0 七值保留）· `reason: network \| busy \| server \| revoked \| other` · `copy_class: revoked \| retryable` · `path: silent \| manual` | 免费额度**领取失败**（BEL-223）：回答「领取卡在哪一类、哪条入口」。`code` 过渡期同发；文案不改。不记账号、令牌或错误长文 | `src/app/settings-model.js` `claimAndApply()` 失败分支 → `TelemetrySession.grantClaimFail()`（P1） |
 | `pack_download_start` | `setup_id`（id 型，32-hex）· `surface: listen \| live_caption \| quick \| doc \| web_caption \| first_run_packs \| settings_packs` · `pack_kind: asr \| tts \| lid \| vad` · `pack_id`（id 型）· `locale`（id 型，可缺；共享包写 `zh-en`，lid / vad 没有语言）· `download_id`（id 型，32-hex）· `launch_id`（id 型，32-hex）· `source: system \| github \| modelscope \| other` · `attempt`（int） | 语言包下载开始（BEL-226）：`setup_id` 是一条「把包配齐」流程的 id，跨启动保持不变，start / ok / fail 共用它；`download_id` 是这一次真实下载尝试，三态共用；`attempt` 是同一 setup 内同一 `pack_id` 的第几次尝试（持久化、跨启动继续）。回答「有没有开始下、下哪一类、哪个单元」 | `src/app/pack-unit.js` 的 `reportPackUnit`（唯一 start/ok/fail 出口）· `src/app/shell-model.js` 首启包屏四个单元 · `src/app/listen-model.js` 两处 VAD 预热 |
 | `pack_download_ok` | `setup_id` · `surface`（同上并集）· `pack_kind` · `pack_id` · `locale`（可缺）· `download_id` · `launch_id` · `source` · `attempt` | 语言包下载**安装/校验通过**（BEL-226）：只在 `await` 下载正常返回后发，进度 100% 不算成功；与 start / fail 用同一个 `download_id` + `setup_id` 串成一条流程；不带包名、路径或大小明细 | 同 `pack_download_start`（`src/app/pack-unit.js`） |
 | `pack_download_fail` | `setup_id` · `surface`（同上并集）· `pack_kind` · `pack_id` · `locale`（可缺）· `download_id` · `launch_id` · `source` · `attempt` · `reason: network \| timeout \| disk \| hash \| unsupported \| other` · `code`（id 型：小写字母/数字/`_`/`-`，≤32）· `tier: cache \| server \| server-alt \| builtin \| builtin-alt`（BEL-293：失败落在哪一级下载链；只有 LID/TTS 有真实换源链，ASR/VAD 直调原生 ⇒ **整个键省略**，不写 `none`）· `detail: sha \| offline \| http \| load \| timeout \| cancelled \| no-bridge \| no-engine \| locales \| locale \| analyzer \| assets \| format \| os \| download \| failed \| lang（为 TTS/ASR 后续复用预留，当前 pack-download 路径不产生） \| unsupported（预留） \| probe \| blocked（预留） \| superseded（预留） \| other`（**闭枚举 22 值**，BEL-293 定稿 2026-11-17；只取原生 `e.reason`，且必须在 `packFailReason()` 归一前取；`locale` 与 `locales` 不合并、连字符保持 `no-engine` / `no-bridge`；`sha_mismatch` 客户端 alias 成 `sha`；`enospc` 不在表内、落 `other`，磁盘满靠 `reason:'disk'` 表达；未知值 ⇒ `other` 但事件照发；**绝不含 message / URL / 原文**；1.23.3 老行没有这个键，视图里是 NULL，不回填成 `other`） · `size`（int，声明包大小，未知 0）· `progress`（int，0–100，失败时最后进度，未知 0） | 语言包下载失败（BEL-226 / BEL-293）：`code` 只用 id 型，不塞系统长文或路径；TTS 保留 `code:'tts_failed'`，把 `why` 放进 `detail`（看板前缀不变）。`reason` 仍是六值分类，`detail` 才是协议码 —— 回答「哪一步失败、失败在哪个面、哪条链、什么协议码」 | 同 `pack_download_start`（`src/app/pack-unit.js`；`packFail` 统一补 `tier/detail/size/progress`） |
 | `packs_ready` | `setup_id` · `selection_id` · `launch_id` · `surface` · `ready_kind: base \| asr \| tts \| all \| downloaded \| preexisting \| mixed` · `asr_required` / `asr_ready` / `tts_required` / `tts_ready` / `base_ready` / `required_count` / `ready_count`（int / `'true' \| 'false'`） | 语言包**齐了**的过渡（BEL-226）：按 setup_id + selection_id 的就绪过渡去重，同一 selection 只发一次；`required` / `ready` 只记数量，不记语言名单 | P1 `src/app` 「包齐了」过渡处（P0 只登记白名单） |
+
+### 3.19 2026-12-08：`live_gate` 门槛对照四键（工作流 2，先不改 UI）
+
+在既有 `live_gate` 上新增闭类属性，使事件内可做「本机主版本 vs 功能门槛」对照。**不另起事件名。** 中国站与国际站同一事件名、同一属性集。本修订服务诊断对照；**不**宣称已分清真低于 / 误分类；**不**授权入口文案、灰卡、角标、CTA、「重新探测」或改门禁分类逻辑。
+
+| 属性（非事件名） | 类型 | 取值 | 语义 |
+| --- | --- | --- | --- |
+| floor_os_major | int | 钉 **26** | 听译 / 实时字幕**功能**门槛主版本（安装门槛不得写入） |
+| device_os_major | int | 本机主版本 | 参与本次开门比较的一侧；读不到则**省略该键**（不要发 0） |
+| os_version_source | 枚举 | `ua` / `native` / `missing` | 版本从哪来；Mac/读不到须显式 `missing` |
+| probe_native_kind | 枚举 | `ok` / `os_api` / `no_transcriber` / `ua_unreadable` / `timeout` / `locale` / `other` | 原生/探针原因在 JS 汇成 `result` **之前**的分流；拆开 `reason:'os'` 双因合流 |
+
+兼容：既有 `os_version` 继续发（可读时）；不可读时省略 `os_version` 并设 `os_version_source=missing`。既有 `result` / `ok` / `os_meets_min` / `reason_copy_class` **语义不变**。不发音频、不发可还原口头内容的文本。本登记是客户端白名单修订，**不是**生产 ingest 已批准、已在发。
 
 ### 3.15 2026-10-28（BEL-103，产品已认 ARCH-SHORT）：Mac 完整视频离线字幕
 
@@ -1016,6 +1038,21 @@ App 原生那一步（`apple-result` 带 `error`）经 `LearnAuth.noteAuthFail('
 **边界与隐私**：不带账号、邮箱、手机号、令牌、任何正文或地址；只有枚举与数字。中国版自 2026-10-29 起把同一条发往境内 ingest（原则 6）；本机环只在没有遥测 URL 时兜底。
 注册表的 `FORBIDDEN_KEY_WORDS` 是机器判据 —— 谁往属性名里塞内容/身份类的词，测试直接红。
 
+### 3.18 2026-12-07：听译救援路径旁证（`listen_rescue_obs`）
+
+会话级事件，每场听译正常结束或具名 halt（`socket-retry` / `locked` 自动续听除外）至多 1 条。仅 App，`surface: listen | live_caption`。扩展与 CLI 不发。中国 flavor 白名单 ≡ 国际。
+
+**发送门**（至少其一才发，避免空噪声）：`lead_punct_seen ≠ none`，或 `rescue_kind ≠ none`，或 `attrib_catchup_seen = true`，或 `rem_mismatch_seen = true`。
+
+**字段**只准封闭枚举 / 布尔字符串 / 分桶数字；取值在客户端算好再 `track`。永不发音频、口播原文、译文、partial / lead / remainder / 账本行原文，或 `diagBump` 的 `text` / `rem` / 自由 `why`。
+
+**句首标点字符类**与源码 `rescueLead` / `LEAD_PUNCT` 对齐（含 ASCII `;`，**不含**全角「；」U+FF1B）。不可观测时标 `unknown` / `na` / `no_partial`，不得回填。
+
+**口径：** 没有口播脚本时，现网遥测不能单独证明「前缀当时确实被定稿丢掉」；它只能证明「真句首标点定稿 +（可选）partial 在/不在 + before 空/非空 + 有无 `rescue-*` + 其它收句路径旁证」。`default_t0_join=yes` ≠ 救援已证明。埋点出现过 ≠ 可进 1.23.5 / Done。
+
+本登记进入客户端 `EVENTS` / `SEAMS` / 生成的 `events.gen.json` 草稿以便同版对齐；**不是**东京或中国站生产 ingest 部署授权。
+
+
 ## 4. Transport
 
 - **Client module** `extension/learn/telemetry.js` (`MTTelemetry`). `track(name, props)`
@@ -1042,6 +1079,16 @@ App 原生那一步（`apple-result` 带 `error`）经 `LearnAuth.noteAuthFail('
   local storage counter `mtTelemetryDropped` plus
   `console.warn('[mt] telemetry dropped', n)` — a drop is never silent. The counter is
   local storage, not a telemetry event.
+- **SW-side outcome accounting**: the service worker does not silently discard either.
+  Every `telemetrySend` is counted in `chrome.storage.local` — `mtSwTelemetrySent`
+  (2xx requests), `mtSwTelemetryErrors` (failed requests), `mtSwTelemetryDropped`
+  (refused before fetch: bad request / over 64 KB / URL not on the build's ingest
+  allowlist) — with the last failure code in `mtSwTelemetryLastError`, and a matching
+  `console.info('[mt] telemetry sw sent', …)` / `console.warn('[mt] telemetry sw
+  failed'|'dropped', …)`. The content side records `mtTelemetrySwFail` whenever a SW
+  probe or `telemetrySend` round trip fails, separately from
+  `mtTelemetryDirectFail`; together they answer "CSP page: which leg failed?" The
+  counters are plain numbers in local storage — no event payload, URL, host or account.
 - **Endpoint** global: `MT_BACKEND.url + '/functions/v1/bt-ingest'`. China: `MT_BACKEND.china.url + '/functions/v1/bt-ingest'` (in-country; never `*.supabase.co`). `build.js` emits `window.MT_TELEMETRY = { url, spec }` into `providers.gen.js` (which content scripts already
   load). China is `null` only while `china.ready` is false. **No anon key**: the function is deployed `--no-verify-jwt`, so content scripts
   never load `backend.config.js` — `build.js`'s standing rule is that the anon key must
@@ -1097,6 +1144,39 @@ App 原生那一步（`apple-result` 带 `error`）经 `LearnAuth.noteAuthFail('
   其余宿主仍 60 s；`init()` 另一次性挂 `pagehide` 与 `visibilitychange(hidden)`，
   让只有 1–2 条事件的短页面不必等满 10 条阈值。`tm:last` 的 5 s 软锁、先清后发、
   失败回队列、≤50 条 / 64 KB、`keepalive:true` 都不变。
+
+### 4.2 200 + rejected 不是成功（BEL-229，2026-11-30）
+
+ingest 对非法事件仍回 **HTTP 200**，拒收信息只在 body 的 `rejected` 里。此前客户端只看
+`r.ok` / `resp.ok`，于是「发了但整条被拒」被当成成功、队列被清空，线上看起来像「没发」。
+现在两条发送路径（直连 `sendDirect`、SW 代发 `sendViaRuntime`）都解析同一个响应契约
+`{ accepted: N, rejected: [...] }`，并交给 `sendVerdict()` 决定这一批的去留：
+
+- `accepted` 覆盖本批 **且** `rejected` 为空 ⇒ 整批清；这是唯一会整批清空的形状。
+- `accepted: 0` / `rejected` 非空 ⇒ 一条都不清；事件留在队列并累加内部字段 `_r`。
+- 部分接受 ⇒ 能定位到被拒位置（`rejected` 元素是 0 基下标、`{index}` / `{i}`、
+  `{seq}` / `{batch_seq}` 或 `"3:reason"`）时只清被接受的；定位不到就保守保留整批，
+  宁可让服务端按 batch 去重，也不把被拒事件当成功清掉。
+- 同一条事件第 3 次仍被拒（`SRV_REJ_MAX`）⇒ 从队列拿掉，不冒充成功。
+
+本机可观测计数（`chrome.storage.local`，纯数字，不含事件内容 / 账号 / 密钥）：
+
+| 键 | 含义 |
+|---|---|
+| `mtTelemetryServerRejected` | 服务端明确拒收的事件数（按每次发送尝试、按条计） |
+| `mtTelemetryServerDropped` | 拒收到上限后从队列拿掉的事件数 |
+| `mtTelemetryDirectFail` | 没发出去 / 非 2xx 传输失败（原有语义，不动） |
+| `mtTelemetryDropped` | 队列超过 200 条丢最旧（原有语义，不动） |
+| `mtTelemetrySwFail` | SW 探测或 `telemetrySend` 往返失败（BEL-277；与直连失败分开） |
+| `mtSwTelemetrySent` | SW 成功送达 ingest 的请求数（BEL-277，SW 侧） |
+| `mtSwTelemetryErrors` | SW 发送失败 / 被拒的请求数（BEL-277，SW 侧） |
+| `mtSwTelemetryDropped` | SW 在 fetch 前就拒绝的请求数（坏请求 / >64KB / URL 不在白名单） |
+| `mtSwTelemetryLastError` | 最近一次 SW 失败码（仅错误名或 `http_<status>`，截 64 字符） |
+
+与 BEL-294/BEL-298 的 `mt:tm:rech`（客户端 `shape()` 丢键环）**分开**：那是入队前的键
+校验，这里是服务端对已发送事件的拒收。SW 只把 `accepted` / `rejected` 这一层契约带回来，
+路由、端点白名单、体限与降级逻辑不变。2xx 但没有 body（老部署 / 代理剥掉）仍按历史上的
+「2xx 即成功」处理 —— 否则升级后的客户端会对老 ingest 永远重试，最后按上限丢掉整批。
 
 ## 5. What the user sees
 

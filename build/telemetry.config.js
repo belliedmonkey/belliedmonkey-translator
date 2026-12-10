@@ -237,6 +237,30 @@ const EVENTS = {
   // （仅支持与滥用排查，不进第三方；telemetry-design 原则 7）。
   grant_claimed: {},
   grant_exhausted: {},
+
+  // ── BEL-342 / 2026-12-05 工作流 1：领额回执 + 一次性陪跑（包 A App 发送；登记与包 B 同合同）──
+  // 合同：grant-first-value-events-spec-2026-12-05.md（产品令 order-rd-grant-receipt-companion-ws1）。
+  // launch_id / receipt_id：卡面写 UUID，注册表按 'id'（32-hex）收 —— 同 app_open.launch_id。
+  // surface 仅 grant_receipt{action=cta} 与 grant_companion 使用；其它 action 客户端不发该键。
+  // gate_result / os_meets_min：无可用探测时整键省略（不要假值）。home_no_live 是判定快照。
+  grant_receipt: {
+    launch_id: 'id',
+    receipt_id: 'id',
+    action: ['shown', 'dismissed', 'cta', 'suppressed'],
+    eligibility: ['eligible', 'gate_suppressed'],
+    surface: ['listen', 'live_caption'],
+    gate_result: ['script_missing', 'channel_missing', 'os_below_min', 'no_transcriber',
+      'locale_unsupported', 'probe_timeout', 'ok'],
+    os_meets_min: ['true', 'false'],
+    home_no_live: ['true', 'false'],
+  },
+  grant_companion: {
+    launch_id: 'id',
+    receipt_id: 'id',
+    action: ['started', 'finished', 'stopped_after_ok'],
+    surface: ['listen', 'live_caption'],
+    eligibility: ['eligible', 'gate_suppressed'],
+  },
   // ── BEL-224／225／226（2026-11-08）归因遥测 ──────────────────────────────────
   // 本拍（P0）只登记名字、属性与枚举；**客户端发送点留 P1**（BEL-223/225/226）。
   // 事件正文仍守规则 4：没有 user_id / 邮箱 / 凭证 / 原文 / URL。user_id 只进第一方
@@ -293,6 +317,12 @@ const EVENTS = {
     launch_id: 'id',
     first_refresh: ['true', 'false'],
     reused_prior_state: ['true', 'false'],
+    // 工作流 2 门槛对照（功能门槛 26，非安装门槛）。中国 ≡ 国际。禁文本/音频。
+    floor_os_major: 'int',
+    device_os_major: 'int',
+    os_version_source: ['ua', 'native', 'missing'],
+    probe_native_kind: ['ok', 'os_api', 'no_transcriber', 'ua_unreadable',
+      'timeout', 'locale', 'other'],
   },
   // 领取失败（BEL-223）。code 是旧 P0 的七个文案键（保留以收 1.23.3 老行）；
   // reason / copy_class / path 是本轮补的真实原因、文案类别与入口路径。
@@ -497,6 +527,30 @@ const EVENTS = {
       'model_missing', 'model_hash_mismatch', 'download_failed', 'disk_low',
       'oom', 'sidecar_crash', 'cancelled', 'timeout', 'empty_hyp', 'pin_mismatch', 'busy'],
   },
+  // ── 听译救援路径旁证（2026-12-07）：会话级 listen_rescue_obs ────────────────
+  // 方案：bel337-rescue-miss-production-telemetry-plan-2026-12-07（PLAN-ONLY 已抽核/短核）。
+  // 每场听译正常结束或具名 halt（非自动续听）至多 1 条；仅 App；中国 ≡ 国际。
+  // 发送门：lead_punct_seen≠none 或 rescue_kind≠none 或 attrib_catchup_seen 或 rem_mismatch_seen。
+  // 字段只准封闭枚举 / 布尔字符串 / 分桶；永不发音频与文本。
+  // 没有口播脚本时，现网遥测不能单独证明「前缀当时确实被定稿丢掉」；它只能证明
+  // 「真句首标点定稿 +（可选）partial 在/不在 + before 空/非空 + 有无 rescue-* + 其它收句路径旁证」。
+  // 本登记是客户端白名单修订；不是生产 ingest 已批准、已在发。
+  listen_rescue_obs: {
+    launch_id: 'id',
+    surface: ['listen', 'live_caption'],
+    locale_pair: 'id',
+    lead_punct_seen: ['none', 'punct', 'unknown'],
+    en_partial_at_punct: ['yes', 'no', 'mixed', 'na', 'unknown'],
+    rescue_lead_before: ['nonempty', 'empty', 'no_partial', 'na', 'unknown', 'mixed'],
+    intake_primary: ['admit', 'attrib_hold', 'attrib_catchup', 'echo', 'other', 'mixed', 'unknown'],
+    attrib_catchup_seen: ['true', 'false'],
+    rescue_kind: ['none', 'lead', 'trim', 'nomatch', 'from_partial', 'multi'],
+    default_t0_join: ['yes', 'no', 'unknown'],
+    rem_head_class: ['none', 'lead_punct_like', 'other', 'unknown'],
+    rem_mismatch_seen: ['true', 'false'],
+    punct_final_n: ['0', '1', '2', '3_plus'],
+    rescue_lead_n: ['0', '1', '2', '3_plus'],
+  },
   telemetry_off: {},       // 服务端收到即删该 install_id 的全部行，不落这一条
 };
 
@@ -615,6 +669,15 @@ const SEAMS = {
   // 层，两宿主同一次编译）。file 指源码，门禁对源码核 track 字面量 —— 同 onboarding_done 先例。
   grant_claimed: SHARED('src/shared/grant.js'),
   grant_exhausted: SHARED('extension/learn/telemetry.js'),
+
+  grant_receipt: [
+    { host: 'ext', none: '工作流 1 回执只在 App；扩展侧本拍不发' },
+    { host: 'app', file: 'src/app/telemetry-session.js', match: "track('grant_receipt'" },
+  ],
+  grant_companion: [
+    { host: 'ext', none: '工作流 1 陪跑只在 App；扩展侧本拍不发' },
+    { host: 'app', file: 'src/app/telemetry-session.js', match: "track('grant_companion'" },
+  ],
   // BEL-224／225／226（2026-11-08）：P0 已登记白名单；P1（本拍）只接 App 侧。
   // extension/ 在 1.23.3 冻结（CWS 在审），所以 ext 侧仍是 none；这不是漏接。
   // App 的发送点全部收在 src/app/telemetry-session.js 一处（launch_id 也只有一个生成点）。
@@ -631,7 +694,8 @@ const SEAMS = {
     { host: 'app', file: 'src/app/telemetry-session.js', match: "track('app_open'" },
   ],
   auth_ok: [
-    { host: 'ext', none: 'extension/ 在本拍冻结（CWS 1.23.3 在审）；auth_ok 只接 App' },
+    // BEL-330：解冻扩展宿主；App 仍走 telemetry-session，扩展走 learn/auth.js 登录成功口。
+    { host: 'ext', file: 'extension/learn/auth.js', match: "track('auth_ok'" },
     { host: 'app', file: 'src/app/telemetry-session.js', match: "surface: 'login'" },
   ],
   live_gate: [
@@ -707,6 +771,10 @@ const SEAMS = {
   offline_video_asr_task: [
     { host: 'ext', none: '完整视频离线字幕只在 Mac App；扩展没有这条入口，也不进听译漏斗' },
     { host: 'app', file: 'app/offline-video-asr.js', match: "track('offline_video_asr_task'" },
+  ],
+  listen_rescue_obs: [
+    { host: 'ext', none: '听译救援旁证只在 App 听译/实时字幕；扩展不发' },
+    { host: 'app', file: 'src/app/listen-rescue-obs.js', match: "track('listen_rescue_obs'" },
   ],
   telemetry_off: SHARED('extension/learn/telemetry.js'),
 };

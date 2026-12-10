@@ -27,6 +27,25 @@
 // docs-model 直接 import 本文件。ESM 天然严格模式，旧 'use strict' 指令随之去掉。
 const DocView = (() => {
   const TICK_MS = 350;
+  // 宽表阅读页（BEL-347）：一行至少 4 个格子。一格现有下限是 12em，正文 15px 时
+  // 180px；扩展 .page 是 border-box 的 680px，左右各 16px 内边距，内容宽 648px。
+  // 3 格（540px）放得下，4 格（720px）放不下。colspan 不另算：下限写在格子上，
+  // 一行 3 格即使跨度加起来更多，最小宽度仍是 3×12em。嵌套表单独看。
+  const WIDE_TABLE_ROW_CELLS = 4;
+  function wideTableReadingPage(nodes) {
+    function wide(node) {
+      if (!node || node.type !== 'table') return false;
+      for (const row of node.rows || []) {
+        if ((row.cells || []).length >= WIDE_TABLE_ROW_CELLS) return true;
+        for (const cell of row.cells || []) {
+          for (const child of cell.nested || []) if (wide(child)) return true;
+        }
+      }
+      return false;
+    }
+    for (const node of nodes || []) if (wide(node)) return true;
+    return false;
+  }
   const STYLE = `
     .docv-wrap { display:flex; flex-direction:column; gap:12px; }
     .docv-top { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
@@ -52,6 +71,25 @@ const DocView = (() => {
     .docv-unit .tr.error { color:var(--danger, #c0392b); cursor:pointer; text-decoration:underline; }
     .docv-unit .star { width:auto; padding:2px 8px; font-size:1em; background:none; border:1px solid var(--border, #ddd); color:var(--text-secondary, inherit); }
     .docv-unit .star.on { color:var(--accent, #c67139); border-color:var(--accent, #c67139); }
+    .docv-scroll { overflow-x:auto; max-width:100%; }
+    .docv-table { width:max-content; min-width:100%; border-collapse:collapse; }
+    .docv-table th, .docv-table td { border:1px solid var(--border, #ddd); padding:6px 8px; vertical-align:top; text-align:start; min-width:12em; }
+    .docv-cell { display:flex; gap:8px; align-items:flex-start; }
+    .docv-cell .body { flex:1; min-width:6em; }
+    .docv-cell .orig { margin:0 0 4px; white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; }
+    .docv-cell .orig.heading { font-weight:700; }
+    .docv-cell .tr { margin:0; white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; color:var(--sage-text, #56633f); border-top:1px solid var(--border, #ddd); padding-top:4px; }
+    .docv-cell .tr.pending { color:var(--text-secondary, inherit); font-style:italic; }
+    .docv-cell .tr.error { color:var(--danger, #c0392b); cursor:pointer; text-decoration:underline; }
+    .docv-cell .star { width:auto; padding:2px 8px; font-size:1em; background:none; border:1px solid var(--border, #ddd); color:var(--text-secondary, inherit); flex:0 0 auto; }
+    .docv-cell .star.on { color:var(--accent, #c67139); border-color:var(--accent, #c67139); }
+    .docv-ol { list-style:none; margin:0; padding:0; }
+    .docv-li { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:flex-start; margin:0 0 8px; }
+    .docv-marker { flex:0 0 auto; min-width:1.5em; line-height:1.5; }
+    .docv-li > .docv-unit { flex:1 1 8em; min-width:0; }
+    .docv-li > .docv-ol { flex:1 0 100%; margin:6px 0 0; padding:0; }
+    .docv-on { outline:2px solid var(--accent, #c67139); outline-offset:1px; }
+    .docv-region { margin:12px 0 0; font-size:.8em; color:var(--text-secondary, inherit); }
     .docv-lang { display:flex; gap:6px; align-items:center; font-size:.85em; color:var(--text-secondary, inherit); }
     .docv-lang select { width:auto; }
     .docv-back { width:auto; padding:4px 10px; font-size:.9em; }
@@ -65,7 +103,7 @@ const DocView = (() => {
     const t = deps.t || ((k, fb) => fb);
     const track = deps.track || (() => {});
     const el = (tag, cls, txt) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
-    const state = { view: 'list', doc: null, reader: null, cur: 1, units: [], engine: null, timer: null, epoch: 0, counters: null, settings: null, okSent: false, pageMsg: '' };
+    const state = { view: 'list', doc: null, reader: null, cur: 1, units: [], pageBlocks: null, engine: null, timer: null, epoch: 0, counters: null, settings: null, okSent: false, pageMsg: '' };
     let settingsCache = null;
     async function settings() { settingsCache = await deps.readSettings(); return settingsCache; }
 
@@ -115,6 +153,7 @@ const DocView = (() => {
       const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
       const kind = DocCore.sniffKind(file.name, head);
       if (kind === 'unsupported') { showList(t('doc_unsupported_kind', '不支持这种格式（支持 PDF、.docx、纯文本、图片）。.doc 请在 Word 里另存为 .docx。'), true); return; }
+      if (!file.size) { showList(t('doc_page_empty', '这一页没有可擷取的文字。'), true); return; }
       if (file.size > DocCore.CAPS.MAX_FILE_BYTES) { showList(t('doc_too_large', '文件太大（上限 30 MB）。'), true); return; }
       // 免费额度在用 ⇒ 图片在选文件那一刻就拦：不读取、不入库、不发请求（用户裁定 2026-09-11）。
       if (kind === 'image' && deps.grantActive(s)) { track('doc_open', { kind: 'image', pages: 0 }); showList(t('doc_grant_no_image', '免费额度不能识别图片 —— 用自己的 API key。'), true); return; }
@@ -198,6 +237,7 @@ const DocView = (() => {
       shell.pos.textContent = n + ' / ' + reader.pages;
       shell.prev.disabled = n <= 1; shell.next.disabled = n >= reader.pages;
       shell.page.textContent = '';
+      shell.page.classList.remove('docv-wide-table');
       shell.msg.hidden = true; shell.msg.className = 'docv-msg';
       const s = await settings();
       let units;
@@ -216,16 +256,20 @@ const DocView = (() => {
     }
 
     // 一页的单元：优先本机缓存；PDF 无文字层 ⇒ 识图（受额度 / vision 门控）。
+    // pdf/docx 上没有 ir 的旧缓存是拍扁的段落，丢掉重解析。txt 与识图结果保持原样。
     async function unitsForPage(n, s, epoch) {
       const id = state.doc.id;
+      const kind = state.doc.kind;
       let cached = null; try { cached = await deps.store.getPage(id, n); } catch (_) {}
-      let paras = cached && Array.isArray(cached.paras) ? cached.paras : null;
+      const fresh = !!(cached && cached.ir === DocCore.IR && Array.isArray(cached.paras));
+      const legacyOk = !!(cached && Array.isArray(cached.paras) && (cached.ocr || kind === 'txt' || kind === 'image'));
+      const trustTr = fresh || legacyOk;
+      let blocks = trustTr ? cached.paras : null;
       let ocrUsed = !!(cached && cached.ocr);
-      if (!paras) {
-        paras = await state.reader.textOf(n);
+      if (!trustTr) {
+        blocks = await state.reader.textOf(n);
         if (epoch !== state.epoch) return null;
-        if (!paras.length && state.reader.imageOf) {
-          // 扫描页 / 图片：额度在用 ⇒ 拦（用户裁定）；引擎不支持 ⇒ 说明并 0 次请求。
+        if (!blocks.length && state.reader.imageOf) {
           if (deps.grantActive(s)) { pageMessage(t('doc_grant_no_image', '免费额度不能识别图片 —— 用自己的 API key。'), true, '#quick'); return null; }
           if (deps.visionOf(s) === false) { pageMessage(t('doc_no_vision', '当前引擎不支持识别图片 · 去设置换模型'), true, '#engine'); return null; }
           pageMessage(t('doc_ocr_running', '正在识别这一页…'), false);
@@ -233,7 +277,7 @@ const DocView = (() => {
             const dataUri = await state.reader.imageOf(n, 1600);
             const text = await deps.ocr(dataUri, s);
             if (epoch !== state.epoch) return null;
-            paras = String(text || '').split(/\n\s*\n/).map((x) => x.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean).map((x) => ({ text: x }));
+            blocks = String(text || '').split(/\n\s*\n/).map((x) => x.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean).map((x) => ({ text: x }));
             ocrUsed = true;
             shell.msg.hidden = true;
           } catch (e) {
@@ -242,19 +286,26 @@ const DocView = (() => {
             else pageMessage(t('doc_ocr_failed', '识别失败：') + ((e && e.message) || ''), true);
             return null;
           }
-          if (!paras.length) { pageMessage(t('doc_page_empty', '这一页没有可提取的文字。'), false); return []; }
+          if (!blocks.length) { pageMessage(t('doc_page_empty', '这一页没有可提取的文字。'), false); return []; }
         }
-        try { await deps.store.putPage(id, n, { paras, ocr: ocrUsed }); } catch (_) {}
+        try { await deps.store.putPage(id, n, { paras: blocks, ir: DocCore.IR, ocr: ocrUsed }); } catch (_) {}
+        cached = { paras: blocks, ir: DocCore.IR, ocr: ocrUsed };
       }
-      const units = DocCore.unitsFor(n, paras);
-      // 译文缓存：同一引擎三元组才复用；不同则显示「用旧引擎译的 · 重译」
-      if (cached && cached.tr && cached.triple === deps.engineTriple(s)) {
+      if (epoch !== state.epoch) return null;
+      if (n === state.cur) state.pageBlocks = blocks;
+      const units = DocCore.unitsFor(n, blocks);
+      if (trustTr && cached && cached.tr && cached.triple === deps.engineTriple(s)) {
         units.forEach((u, i) => { if (cached.tr[i]) u.tr = cached.tr[i]; });
-      } else if (cached && cached.tr && cached.triple && cached.triple !== deps.engineTriple(s)) {
+      } else if (trustTr && cached && cached.tr && cached.triple && cached.triple !== deps.engineTriple(s)) {
         pageMessage(t('doc_old_engine', '这一页的译文是用旧引擎译的 —— 已按现在的引擎重译。'), false);
       }
       const st = DocCore.pageStats(units);
-      shell.stat.textContent = t('doc_page_stat', '本页 {units} 段 · 约 {chars} 字').replace('{units}', String(st.units)).replace('{chars}', String(st.chars));
+      const grid = DocCore.gridCounts(blocks);
+      if (n === state.cur && shell) {
+        shell.stat.textContent = grid.tables
+          ? t('doc_page_stat_grid', '本页 {units} 个单元 · {tables} 张表 · 约 {chars} 字').replace('{units}', String(st.units)).replace('{tables}', String(grid.tables)).replace('{chars}', String(st.chars))
+          : t('doc_page_stat', '本页 {units} 段 · 约 {chars} 字').replace('{units}', String(st.units)).replace('{chars}', String(st.chars));
+      }
       return units;
     }
     function pageMessage(text, bad, hash) {
@@ -320,19 +371,103 @@ const DocView = (() => {
       tick(engine, s);
     }
     let rows = new Map();
+    function renderStar(u, s) {
+      const star = el('button', 'star', u.starred ? '★' : '☆'); star.type = 'button'; star.title = t('doc_star', '收进复习');
+      if (u.starred) star.classList.add('on');
+      star.addEventListener('click', (e) => {
+        e.stopPropagation();
+        u.starred = !u.starred; star.textContent = u.starred ? '★' : '☆'; star.classList.toggle('on', !!u.starred);
+        if (u.starred) maybeWrite(u, s, true);
+      });
+      return star;
+    }
+    function renderTr(u) {
+      const tr = el('p', 'tr pending', t('doc_translating', '⏳ 翻译中…'));
+      tr.addEventListener('click', (e) => e.stopPropagation());
+      rows.set(u, { tr, key: '' });
+      return tr;
+    }
+    function renderUnit(u, heading, s) {
+      const row = el('div', 'docv-unit');
+      const body = el('div', 'body');
+      body.append(el('p', 'orig' + (heading ? ' heading' : ''), u.text), renderTr(u));
+      row.append(body, renderStar(u, s));
+      row.addEventListener('click', () => row.classList.toggle('docv-on'));
+      return row;
+    }
+    function renderTable(node, s, nested) {
+      const table = el('table', 'docv-table');
+      const tb = el('tbody');
+      for (const row of node.rows || []) {
+        const tr = el('tr');
+        for (const cell of row.cells || []) {
+          const td = el(cell.header ? 'th' : 'td');
+          if (cell.id) td.dataset.cell = cell.id;
+          if (cell.colspan > 1) td.colSpan = cell.colspan;
+          if (cell.rowspan > 1) td.rowSpan = cell.rowspan;
+          const box = el('div', 'docv-cell');
+          const body = el('div', 'body');
+          body.append(el('p', 'orig' + (cell.header ? ' heading' : ''), cell.text || ''));
+          if (cell.units && cell.units.length) {
+            const parts = el('div', 'docv-parts');
+            for (const u of cell.units) parts.append(renderTr(u));
+            body.append(parts);
+          }
+          for (const child of cell.nested || []) body.append(renderTable(child, s, true));
+          box.append(body);
+          if (cell.units && cell.units.length === 1) box.append(renderStar(cell.units[0], s));
+          else if (cell.units && cell.units.length > 1) {
+            const stars = el('div', 'docv-stars');
+            for (const u of cell.units) stars.append(renderStar(u, s));
+            box.append(stars);
+          }
+          td.append(box);
+          td.addEventListener('click', () => td.classList.toggle('docv-on'));
+          tr.append(td);
+        }
+        tb.append(tr);
+      }
+      table.append(tb);
+      if (nested) return table;
+      const scroll = el('div', 'docv-scroll');
+      scroll.append(table);
+      return scroll;
+    }
+    function renderList(items, s) {
+      if (!items || !items.length) return null;
+      const list = el(items[0].fmt === 'bullet' ? 'ul' : 'ol', 'docv-ol');
+      for (const item of items) {
+        const li = el('li', 'docv-li');
+        const ilvl = item.ilvl || 0;
+        if (ilvl > 0) li.style.marginLeft = (Math.min(ilvl, 8) * 1.5) + 'em';
+        li.append(el('span', 'docv-marker', item.marker || ''), renderUnit(item.unit, !!item.heading, s));
+        if (item.children && item.children.length) {
+          const child = renderList(item.children, s);
+          if (child) li.append(child);
+        }
+        list.append(li);
+      }
+      return list;
+    }
     function renderPage(units, engine, s) {
       shell.page.textContent = ''; rows = new Map();
-      units.forEach((u, i) => {
-        const row = el('div', 'docv-unit'); row.dataset.idx = String(i);
-        const body = el('div', 'body');
-        const orig = el('p', 'orig' + (u.heading ? ' heading' : ''), u.text);
-        const tr = el('p', 'tr pending', t('doc_translating', '⏳ 翻译中…'));
-        body.append(orig, tr);
-        const star = el('button', 'star', '☆'); star.type = 'button'; star.title = t('doc_star', '收进复习');
-        star.addEventListener('click', () => { u.starred = !u.starred; star.textContent = u.starred ? '★' : '☆'; star.classList.toggle('on', !!u.starred); if (u.starred) maybeWrite(u, s, true); });
-        row.append(body, star); shell.page.append(row);
-        rows.set(u, { tr, key: '' });
-      });
+      const blocks = state.pageBlocks || [];
+      const nodes = DocCore.viewNodes(blocks, units);
+      shell.page.classList.toggle('docv-wide-table', wideTableReadingPage(nodes));
+      let seen = 'body';
+      for (const node of nodes) {
+        const region = node.region || 'body';
+        if (region !== 'body' && region !== seen) {
+          const label = region === 'header' ? t('doc_region_header', '页眉') : t('doc_region_footer', '页脚');
+          shell.page.append(el('p', 'docv-region', label));
+        }
+        seen = region;
+        if (node.type === 'table') shell.page.append(renderTable(node, s, false));
+        else if (node.type === 'list') {
+          const list = renderList(node.items, s);
+          if (list) shell.page.append(list);
+        } else shell.page.append(renderUnit(node.unit, !!node.heading, s));
+      }
     }
     function tick(engine, s) {
       if (state.engine !== engine) return;
@@ -374,15 +509,18 @@ const DocView = (() => {
         try { await deps.write(draft, DocCore.sourceFor(state.doc)); wrote++; } catch (_) { continue; }
         state.counters.page[state.cur] = (state.counters.page[state.cur] || 0) + 1; state.counters.total++;
       }
-      u._written = true;
-      if (wrote) { state.doc.captured = { total: state.counters.total, byPage: state.counters.page }; try { await deps.store.touch(state.doc.id, { captured: state.doc.captured }); } catch (_) {} }
+      if (wrote) {
+        u._written = true;
+        state.doc.captured = { total: state.counters.total, byPage: state.counters.page };
+        try { await deps.store.touch(state.doc.id, { captured: state.doc.captured }); } catch (_) {}
+      }
     }
 
     showList();
     return { showList, openDoc, upload, state };
   }
 
-  return { mount };
+  return { mount, wideTableReadingPage };
 })();
 
 export default DocView;

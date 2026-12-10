@@ -280,10 +280,10 @@
     "message": "En blanco usa 0,3. Cuanto más bajo, más estable la traducción."
   },
   "label_adv_max_tokens": {
-    "message": "Longitud máxima de salida por solicitud"
+    "message": "Tokens máximos de salida de traducción"
   },
   "options_adv_max_tokens_hint": {
-    "message": "En blanco usa 2000. Súbelo si se cortan los párrafos largos."
+    "message": "Solo afecta a la traducción. Valor predeterminado: 2000. Introduzca 16–32000, o elija 2048 / 4096 / 8192. El límite supera con claridad el consumo habitual de razonamiento, así que al subirlo un párrafo un poco más largo aún puede conservar el texto traducido. El presupuesto de corrección 512 no cambia."
   },
   "label_adv_timeout": {
     "message": "Tiempo de espera por solicitud (segundos)"
@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "Esta página: {units} párrafos · unos {chars} caracteres"
   },
+  "doc_page_stat_grid": {
+    "message": "Esta página: {units} unidades · {tables} tablas · unos {chars} caracteres"
+  },
+  "doc_region_header": {
+    "message": "Encabezado"
+  },
+  "doc_region_footer": {
+    "message": "Pie"
+  },
   "doc_go_settings": {
     "message": "Ajustes →"
   },
@@ -3784,6 +3793,30 @@
   "firstrun_packs_stt_slow": {
     "message": "La descarga del paquete de voz del sistema está bloqueada — revisa la conexión e inténtalo de nuevo."
   },
+  "firstrun_packs_system_wait": {
+    "message": "Esperando el paquete de idioma del sistema: hasta unos 2 minutos"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "El paquete de idioma del sistema no respondió en estos 2 minutos. Puedes intentarlo de nuevo. No es necesariamente un problema de red."
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "Reintentar en {n} s"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "Intentar más tarde en Ajustes"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "Este paquete de idioma no superó la verificación de archivos (error de carga o de suma de comprobación). Por ahora no se reintentará automáticamente; puedes intentarlo más tarde en Ajustes › Paquetes de idioma."
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "Este paquete de idioma alcanzó el límite de reintentos de hoy. Puedes elegir «Añadir paquetes más tarde y continuar» e intentarlo más tarde en Ajustes."
+  },
+  "firstrun_packs_disk_full": {
+    "message": "No hay suficiente espacio en el dispositivo. Libera espacio e inténtalo de nuevo."
+  },
+  "firstrun_packs_unsupported": {
+    "message": "Este dispositivo no admite este paquete de idioma."
+  },
   "engine_status_ok": {
     "message": "Configurado con tu cuenta: traducción · transcripción · lectura — usable aquí mismo"
   },
@@ -3979,6 +4012,9 @@
   "listen_ptt_preparing_why": {
     "message": "Preparando el paquete de reconocimiento local…"
   },
+  "listen_ptt_subtitle_only": {
+    "message": "El modo de subtítulos no tiene teclas de micrófono para conversación"
+  },
   "listen_pill_pct": {
     "message": "{lang} {pct}%"
   },
@@ -4127,10 +4163,10 @@
     "message": "Crédito gratis agotado"
   },
   "fail_credit_next": {
-    "message": "Cambia de canal o escribe tu propia API Key."
+    "message": "Abre la tarjeta de crédito gratis para ver el saldo, cambiar de cuenta o usar tu propia clave."
   },
   "fail_go_grant": {
-    "message": "Cambiar de canal"
+    "message": "Ver crédito"
   },
   "fail_fill_key": {
     "message": "Escribir mi Key"
@@ -4139,7 +4175,7 @@
     "message": "El fondo no está disponible"
   },
   "fail_grant_next": {
-    "message": "No se te acabó. Prueba más tarde o cambia de canal."
+    "message": "No se te acabó. Prueba más tarde o ve el crédito."
   },
   "fail_model_title": {
     "message": "El modelo no está en la lista gratis"
@@ -4324,6 +4360,18 @@
   "settings_group_speech": {
     "message": "Lectura y repaso"
   },
+  "settings_back": {
+    "message": "Atrás"
+  },
+  "settings_row_auto_read": {
+    "message": "Lectura automática"
+  },
+  "settings_row_remind": {
+    "message": "Recordatorio de repaso"
+  },
+  "settings_quota_detail": {
+    "message": "Detalles"
+  },
   "settings_row_tts_rate": {
     "message": "Velocidad"
   },
@@ -4469,5 +4517,38 @@
   "fail_streak_next": {
     "message": "Este motor no ha tenido éxito 3 veces seguidas; el último fue HTTP 429 (límite de velocidad). Casi siempre es la configuración o la cuota, cambiar de motor es más rápido; también puedes intentarlo otra vez.",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "Usar razonamiento al traducir"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "Desactivado por defecto. Algunos modelos de OpenRouter gastan el presupuesto de salida en el razonamiento, y un párrafo un poco más largo puede volver sin texto traducido. Los modelos que se pueden desactivar se apagan; los que lo exigen bajan al esfuerzo mínimo. Actívelo si quiere el razonamiento de nuevo."
+  },
+  "label_adv_translation_prompt": {
+    "message": "Indicación de traducción personalizada"
+  },
+  "options_adv_translation_prompt_placeholder": {
+    "message": "Por ejemplo: no traducir el nombre «Ada»; tono formal, adecuado para leer."
+  },
+  "options_adv_translation_prompt_hint": {
+    "message": "Vacío por defecto. Se incorpora a las instrucciones de traducción enviadas al modelo, para nombres, nombres propios y el estilo de lectura. No abre cuerpos JSON arbitrarios."
+  },
+  "grant_receipt_title": {
+    "message": "El crédito gratis está listo"
+  },
+  "grant_receipt_body": {
+    "message": "Ya tienes el crédito de prueba. Prueba un inicio real del micrófono con Escuchar o Subtítulos en vivo: solo abrir una página no cuenta. Primero se confirma el dispositivo y el micrófono; nada arranca solo."
+  },
+  "grant_receipt_cta_listen": {
+    "message": "Empezar la primera Escucha"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "Empezar los primeros subtítulos en vivo"
+  },
+  "grant_receipt_dismiss": {
+    "message": "Ahora no"
+  },
+  "grant_companion_tip": {
+    "message": "Acompañamiento único: di una o dos frases y espera la traducción. Tras el primer éxito, este aviso no vuelve."
   }
 }

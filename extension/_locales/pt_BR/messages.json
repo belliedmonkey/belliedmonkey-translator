@@ -280,10 +280,10 @@
     "message": "Em branco usa 0,3. Quanto menor, mais estável a tradução."
   },
   "label_adv_max_tokens": {
-    "message": "Tamanho máximo de saída por requisição"
+    "message": "Máximo de tokens de saída da tradução"
   },
   "options_adv_max_tokens_hint": {
-    "message": "Em branco usa 2000. Aumente se parágrafos longos forem cortados."
+    "message": "Vale só para a tradução. Padrão 2000. Digite 16–32000 ou escolha 2048 / 4096 / 8192. O limite é bem maior que o consumo padrão de raciocínio, então um parágrafo um pouco mais longo ainda pode guardar o texto traduzido. O orçamento de correção 512 não é afetado."
   },
   "label_adv_timeout": {
     "message": "Tempo limite por requisição (segundos)"
@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "Esta página: {units} parágrafos · cerca de {chars} caracteres"
   },
+  "doc_page_stat_grid": {
+    "message": "Esta página: {units} unidades · {tables} tabelas · cerca de {chars} caracteres"
+  },
+  "doc_region_header": {
+    "message": "Cabeçalho"
+  },
+  "doc_region_footer": {
+    "message": "Rodapé"
+  },
   "doc_go_settings": {
     "message": "Ajustes →"
   },
@@ -3784,6 +3793,30 @@
   "firstrun_packs_stt_slow": {
     "message": "O download do pacote de voz do sistema travou — verifique a conexão e tente de novo."
   },
+  "firstrun_packs_system_wait": {
+    "message": "Aguardando o pacote de idioma do sistema — até cerca de 2 minutos"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "O pacote de idioma do sistema não respondeu nesses 2 minutos. Você pode tentar de novo. Isso não é necessariamente um problema de rede."
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "Tentar novamente em {n} s"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "Tentar mais tarde nos Ajustes"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "Este pacote de idioma falhou na verificação de arquivos (falha de carregamento ou checksum). Por enquanto não será tentado automaticamente; você pode tentar mais tarde em Ajustes › Pacotes de idioma."
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "Este pacote de idioma atingiu o limite de tentativas de hoje. Você pode escolher “Adicionar pacotes mais tarde e continuar” e tentar mais tarde nos Ajustes."
+  },
+  "firstrun_packs_disk_full": {
+    "message": "Espaço no dispositivo insuficiente. Libere espaço e tente de novo."
+  },
+  "firstrun_packs_unsupported": {
+    "message": "Este dispositivo não suporta este pacote de idioma."
+  },
   "engine_status_ok": {
     "message": "Configurado com a sua conta: tradução · transcrição · leitura — usável aqui"
   },
@@ -3979,6 +4012,9 @@
   "listen_ptt_preparing_why": {
     "message": "Preparando o pacote de reconhecimento local…"
   },
+  "listen_ptt_subtitle_only": {
+    "message": "O modo de legendas não tem teclas de microfone de conversa"
+  },
   "listen_pill_pct": {
     "message": "{lang} {pct}%"
   },
@@ -4127,10 +4163,10 @@
     "message": "Crédito grátis esgotado"
   },
   "fail_credit_next": {
-    "message": "Troque o canal ou informe sua própria API Key."
+    "message": "Abra o cartão de crédito grátis para ver o saldo, trocar de conta ou usar sua própria Key."
   },
   "fail_go_grant": {
-    "message": "Trocar de canal"
+    "message": "Ver crédito"
   },
   "fail_fill_key": {
     "message": "Informar minha Key"
@@ -4139,7 +4175,7 @@
     "message": "O pool está indisponível"
   },
   "fail_grant_next": {
-    "message": "Não foi você que esgotou. Tente de novo mais tarde ou troque o canal."
+    "message": "Não foi você que esgotou. Tente de novo mais tarde ou veja o crédito."
   },
   "fail_model_title": {
     "message": "O modelo não está na lista grátis"
@@ -4324,6 +4360,18 @@
   "settings_group_speech": {
     "message": "Leitura e revisão"
   },
+  "settings_back": {
+    "message": "Voltar"
+  },
+  "settings_row_auto_read": {
+    "message": "Leitura automática"
+  },
+  "settings_row_remind": {
+    "message": "Lembrete de revisão"
+  },
+  "settings_quota_detail": {
+    "message": "Detalhes"
+  },
   "settings_row_tts_rate": {
     "message": "Velocidade"
   },
@@ -4469,5 +4517,38 @@
   "fail_streak_next": {
     "message": "Este motor não teve sucesso 3 vezes seguidas; a última foi HTTP 429 (limite de taxa). Na maioria das vezes é configuração ou cota, trocar de motor é mais rápido; você também pode tentar mais uma vez.",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "Usar raciocínio na tradução"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "Desativado por padrão. Alguns modelos OpenRouter gastam o orçamento de saída com raciocínio, e um parágrafo um pouco mais longo pode voltar sem o texto traduzido. Modelos que podem ser desligados são desligados; os que exigem raciocínio descem ao nível mais baixo. Ligue se quiser o raciocínio de volta."
+  },
+  "label_adv_translation_prompt": {
+    "message": "Prompt de tradução personalizado"
+  },
+  "options_adv_translation_prompt_placeholder": {
+    "message": "Ex.: manter o nome “Ada” sem traduzir; tom escrito, adequado para leitura."
+  },
+  "options_adv_translation_prompt_hint": {
+    "message": "Vazio por padrão. É incorporado às instruções de tradução enviadas ao modelo, para nomes, nomes próprios e o estilo de leitura. Não abre corpos JSON arbitrários."
+  },
+  "grant_receipt_title": {
+    "message": "Crédito grátis pronto"
+  },
+  "grant_receipt_body": {
+    "message": "Seu crédito de teste foi resgatado. Tente um início real do microfone com Ouvir ou Legendas ao vivo — só abrir a página não conta. Confirmação de dispositivo e microfone vem antes; nada inicia sozinho."
+  },
+  "grant_receipt_cta_listen": {
+    "message": "Começar a primeira escuta"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "Começar as primeiras legendas ao vivo"
+  },
+  "grant_receipt_dismiss": {
+    "message": "Agora não"
+  },
+  "grant_companion_tip": {
+    "message": "Acompanhamento único: diga uma ou duas frases e espere a tradução. Depois do primeiro sucesso, este aviso não volta."
   }
 }

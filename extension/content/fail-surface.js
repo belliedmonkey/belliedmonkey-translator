@@ -48,9 +48,9 @@ var FailSurface = (() => {
         halt: true,
         anchor: anchor,
         title: t('fail_credit_title', '免费额度用完'),
-        next: t('fail_credit_next', '去改通道，或填自己的 API Key。'),
+        next: t('fail_credit_next', '打开免费额度卡，可查看额度、换账号，或改用自己的 Key。'),
         rowNote: t('fail_credit_title', '免费额度用完'),
-        primary: actionBtn(t('fail_go_grant', '去改通道'), 'open', { anchor: anchor }),
+        primary: actionBtn(t('fail_go_grant', '去看额度'), 'open', { anchor: anchor }),
         secondary: actionBtn(t('fail_fill_key', '填自己的 Key'), 'open', { anchor: '#engine' }),
       });
     }
@@ -99,9 +99,9 @@ var FailSurface = (() => {
         halt: true,
         anchor: anchor,
         title: t('fail_grant_title', '池子暂不可用'),
-        next: t('fail_grant_next', '不是你用完了，稍后再试或改通道。'),
+        next: t('fail_grant_next', '不是你用完了，稍后再试或去看额度。'),
         rowNote: t('fail_grant_title', '池子暂不可用'),
-        primary: actionBtn(t('fail_go_grant', '去改通道'), 'open', { anchor: anchor }),
+        primary: actionBtn(t('fail_go_grant', '去看额度'), 'open', { anchor: anchor }),
       });
     }
     if (code === 'model_not_allowed') {

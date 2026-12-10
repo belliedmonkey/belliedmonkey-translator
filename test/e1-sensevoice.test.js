@@ -70,14 +70,17 @@ describe('E1 关臂 ≡ 基线 SA', () => {
     ok(zhArm >= 0 && b1 > zhArm && fallback > b1,
       'e1_b1 未限 zh（lane!=zh 应走 MTDeviceTranscriber）');
   });
-  test('JS 只认 schema：未存过/true 才 e1_b1，显式 false 才 sa', () => {
+  test('JS 只认 schema：App 两宿主（Mac/iOS）× 两 flavor，未存过/true 才 e1_b1，显式 false 才 sa', () => {
     const lm = read('src/app/listen-model.js');
     ok(!/zh_asr_e1_arm/.test(lm), 'listen-model 仍引用旧开发键 zh_asr_e1_arm');
     ok(!/testBridge/.test(lm), 'listen-model 仍留 testBridge');
-    ok(/zhAsrE1Arm:\s*\(isMacHost\(\)\s*&&\s*Registry\.flavor\(\)\s*!==\s*'china'\s*&&\s*s\.zhAsrE1\s*!==\s*false\)\s*\?\s*'e1_b1'\s*:\s*'sa'/.test(lm),
-      '听译未按 intl Mac + zhAsrE1 !== false 选臂');
+    ok(/const isIOSHost = \(\) => \{/.test(lm), 'listen-model 没定义 isIOSHost');
+    ok(/zhAsrE1Arm:\s*\(\(isMacHost\(\)\s*\|\|\s*isIOSHost\(\)\)\s*&&\s*s\.zhAsrE1\s*!==\s*false\)\s*\?\s*'e1_b1'\s*:\s*'sa'/.test(lm),
+      '听译未按 Mac/iOS + zhAsrE1 !== false 选臂');
+    ok(!/zhAsrE1Arm:[^\n]*Registry\.flavor/.test(lm), '中文默认开的门仍带 flavor 限制');
     ok(!lm.includes('__mtTest'), 'listen-model 含 __mtTest 字面量（出货包会带测试桥）');
     ok(/zhAsrE1Arm: \(cfg && cfg\.zhAsrE1Arm === 'e1_b1'\) \? 'e1_b1' : 'sa'/.test(lm), 'sttOpen 未传臂');
+    ok(/isMacHost, isIOSHost/.test(lm), 'settings 需要的 isIOSHost 未导出');
     const resume = lm.slice(lm.indexOf('async function resume()'), lm.indexOf('function resumeByUser'));
     ok(resume && !/readCfg/.test(resume), 'resume() 重读了 readCfg（会话应钉住本场臂）');
     const schema = read('src/store/schema.js');
@@ -219,19 +222,21 @@ describe('BEL-19 中文默认 SenseVoice — 设置行与 13 语文案', () => {
   const M = {};
   for (const l of LOCALES) M[l] = JSON.parse(read('extension/_locales/' + l + '/messages.json'));
 
-  test('设置页读 !== false；行常显（去 adv-only / !detail），China/iOS 仍 hidden', () => {
+  test('设置页读 !== false；行常显（去 adv-only / !detail），Mac/iOS × flavor 都露出', () => {
     ok(/\$\('listen-e1'\)\.checked = cur\.zhAsrE1 !== false;/.test(VIEW),
       '设置页回填仍不是 cur.zhAsrE1 !== false');
     ok(ROW, '找不到 listen-e1-row 的 label 开标签');
     ok(!/adv-only/.test(ROW), 'listen-e1-row 仍带 adv-only');
     ok(!/!detail/.test(ROW), 'listen-e1-row 仍被 !detail 隐藏');
-    ok(/hidden=\{!listenModel\.isMacHost\(\) \|\| isChinaFlavor\(\)\}/.test(ROW),
-      'listen-e1-row 未保留 Mac 非中国 hidden 门');
+    ok(/hidden=\{!listenModel\.isMacHost\(\) && !listenModel\.isIOSHost\(\)\}/.test(ROW),
+      'listen-e1-row 未按 Mac/iOS 两宿主常显');
+    ok(!/isChinaFlavor\(\)/.test(ROW), 'listen-e1-row 仍被中国版隐藏');
     ok(NOTE, '找不到 listen-e1-note 的开标签');
     ok(!/adv-only/.test(NOTE), 'listen-e1-note 仍带 adv-only');
     ok(!/!detail/.test(NOTE), 'listen-e1-note 仍被 !detail 隐藏');
-    ok(/hidden=\{!listenModel\.isMacHost\(\) \|\| isChinaFlavor\(\)\}/.test(NOTE),
-      'listen-e1-note 未保留 Mac 非中国 hidden 门');
+    ok(/hidden=\{!listenModel\.isMacHost\(\) && !listenModel\.isIOSHost\(\)\}/.test(NOTE),
+      'listen-e1-note 未按 Mac/iOS 两宿主常显');
+    ok(!/isChinaFlavor\(\)/.test(NOTE), 'listen-e1-note 仍被中国版隐藏');
   });
 
   test('13 语 app_e1_note 含 160，且不再以旧「默认关闭」前缀开头', () => {
@@ -262,3 +267,52 @@ describe('BEL-19 中文默认 SenseVoice — 设置行与 13 语文案', () => {
       '默认开启，仅中文（zh）。首次使用会在后台下载约 160MB；下载完成前及失败时仍用系统听写，完成后的下一次会话生效。关闭后回到系统听写。');
   });
 });
+
+describe('BEL-337 E1 emitPolicy / shared emit gate', () => {
+  test('e1_b1+zh make 把 emitPolicy 传入 MTE1B1Transcriber（不得再写「E1 不装闸」）', () => {
+    const make = member('static func make(lane:', '// MARK: - SenseVoice');
+    ok(/MTE1B1Transcriber\([\s\S]*emitPolicy: emitPolicy/.test(make),
+      'MTE1B1Transcriber 构造未带 emitPolicy');
+    ok(!/E1 旁路不装 BEL-337 emit 闸/.test(SWIFT_E1), '反目标注释仍在');
+    ok(!/不装 BEL-337 emit 闸/.test(SWIFT_E1), '仍声称 E1 不装闸');
+  });
+
+  test('MTE1B1Transcriber.init 构造唯一 sa 时注入 sharedEmitGate + emitPolicy', () => {
+    const init = member(
+      'init(locales: [String], vadMs: Double, vadLevel: Double, senseVoiceModels: Any?',
+      'func start()');
+    ok(/emitPolicy: String\? = nil/.test(init), 'init 无 emitPolicy 参数');
+    ok(/sharedEmitGate/.test(init), 'init 未建 sharedEmitGate');
+    ok(/conv-stretch-gate/.test(init), 'init 未按 conv-stretch-gate 建闸');
+    ok(/MTDeviceTranscriber\([\s\S]*sharedEmitGate: gate/.test(init),
+      'sa 构造未注入 sharedEmitGate');
+    ok(/emitPolicy: emitPolicy/.test(init), 'sa 构造未带 emitPolicy');
+    const saCtor = (SWIFT_E1.match(/self\.sa = MTDeviceTranscriber\(/g) || []).length;
+    eq(saCtor, 1, 'E1 sa 构造点不是一处');
+  });
+
+  test('onSvSegment 在 emit 前走同一 sharedEmitGate.offer（§3=A 源码钉）', () => {
+    const fn = member('private func onSvSegment(samples:', '#endif');
+    ok(/sharedEmitGate/.test(fn), 'onSvSegment 未引用 sharedEmitGate');
+    ok(/gate\.offer\(payload\)/.test(fn), 'onSvSegment 未 gate.offer(payload)');
+    const land = fn.indexOf('wasPassthrough && startIdx');
+    const offer = fn.indexOf('gate.offer(payload)');
+    ok(land >= 0 && offer > land, 'land_drop 未位于 gate.offer 之前');
+    ok(/if let gate = sharedEmitGate/.test(fn), '无 sharedEmitGate 分支');
+  });
+
+  test('speech-bridge 暴露 offerEmit；与 E1 共享闸同一 MTDeviceEmitGate 类', () => {
+    ok(/func offerEmit\(_ payload: \[String: Any\], emit:/.test(SWIFT_SB),
+      'MTDeviceTranscriber 无 offerEmit');
+    ok(/sharedEmitGate: MTDeviceEmitGate\?/.test(SWIFT_SB),
+      'MTDeviceTranscriber.init 无 sharedEmitGate 参数');
+    ok(/class MTDeviceEmitGate/.test(SWIFT_SB), '缺 MTDeviceEmitGate');
+  });
+
+  test('arm=sa / lane!=zh 仍走现货 SA（带 emitPolicy）', () => {
+    const make = member('static func make(lane:', '// MARK: - SenseVoice');
+    ok(/return MTDeviceTranscriber\([\s\S]*emitPolicy: emitPolicy\)/.test(make),
+      '非 E1 出口未传 emitPolicy');
+  });
+});
+

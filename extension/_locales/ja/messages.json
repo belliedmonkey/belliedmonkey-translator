@@ -280,10 +280,10 @@
     "message": "空欄なら 0.3。低いほど訳文が安定します。"
   },
   "label_adv_max_tokens": {
-    "message": "1 回あたりの最大出力長"
+    "message": "翻訳の最大出力トークン"
   },
   "options_adv_max_tokens_hint": {
-    "message": "空欄なら 2000。長い段落が途切れる場合は上げてください。"
+    "message": "翻訳経路にのみ適用され、初期値は 2000 です。16–32000 を入力するか、2048 / 4096 / 8192 を選べます。上限は通常の思考消費より十分大きく、少し長い段落でも上げれば訳文を残できます。聞き取り校正の 512 には影響しません。"
   },
   "label_adv_timeout": {
     "message": "リクエストのタイムアウト（秒）"
@@ -2812,6 +2812,15 @@
   "doc_page_stat": {
     "message": "このページ：{units} 段落 · 約 {chars} 文字"
   },
+  "doc_page_stat_grid": {
+    "message": "このページ: {units} ユニット · {tables} 表 · 約 {chars} 字"
+  },
+  "doc_region_header": {
+    "message": "ヘッダー"
+  },
+  "doc_region_footer": {
+    "message": "フッター"
+  },
   "doc_go_settings": {
     "message": "設定へ →"
   },
@@ -3784,6 +3793,30 @@
   "firstrun_packs_stt_slow": {
     "message": "システム音声パックのダウンロードが進みません — 通信を確認して、もう一度。"
   },
+  "firstrun_packs_system_wait": {
+    "message": "システム言語パックを待っています（最大約 2 分）"
+  },
+  "firstrun_packs_system_timeout": {
+    "message": "システム言語パックがこの 2 分間で返ってきませんでした。もう一度試せます。これは必ずしもネットワーク切断ではありません。"
+  },
+  "firstrun_packs_retry_cooldown": {
+    "message": "{n} 秒後に再試行できます"
+  },
+  "firstrun_packs_retry_later_settings": {
+    "message": "後で設定で再試行"
+  },
+  "firstrun_packs_verify_failed": {
+    "message": "この言語パックはファイル検証に失敗しました（読み込みまたはチェックサム失敗）。自動再試行は行いません。後で「設定 › 言語パック」から再試行できます。"
+  },
+  "firstrun_packs_retry_capped": {
+    "message": "この言語パックは本日の再試行上限に達しました。「後でパックを追加して先に進む」を選び、後で設定から再試行できます。"
+  },
+  "firstrun_packs_disk_full": {
+    "message": "デバイスの空き容量が不足しています。容量を空けてから再試行してください。"
+  },
+  "firstrun_packs_unsupported": {
+    "message": "このデバイスはこの言語パックに対応していません。"
+  },
   "engine_status_ok": {
     "message": "サインインで設定済み：翻訳・文字起こし・読み上げ —— この画面ですぐ使えます"
   },
@@ -3979,6 +4012,9 @@
   "listen_ptt_preparing_why": {
     "message": "端末の認識パックを準備しています…"
   },
+  "listen_ptt_subtitle_only": {
+    "message": "リアルタイム字幕モードには会話用のマイクキーはありません"
+  },
   "listen_pill_pct": {
     "message": "{lang} {pct}%"
   },
@@ -4127,10 +4163,10 @@
     "message": "無料枠を使い切りました"
   },
   "fail_credit_next": {
-    "message": "経路を変えるか、自分の API Key を入力してください。"
+    "message": "無料枠カードを開けば、残高の確認、アカウントの切り替え、自分の Key への変更ができます。"
   },
   "fail_go_grant": {
-    "message": "経路を変える"
+    "message": "残高を見る"
   },
   "fail_fill_key": {
     "message": "自分の Key を入力"
@@ -4139,7 +4175,7 @@
     "message": "プールは一時的に使えません"
   },
   "fail_grant_next": {
-    "message": "使い切ったのではありません。しばらくしてから再試行するか、経路を変えてください。"
+    "message": "使い切ったのではありません。しばらくしてから再試行するか、残高を見てください。"
   },
   "fail_model_title": {
     "message": "モデルは無料の対象外です"
@@ -4324,6 +4360,18 @@
   "settings_group_speech": {
     "message": "読み上げと復習"
   },
+  "settings_back": {
+    "message": "戻る"
+  },
+  "settings_row_auto_read": {
+    "message": "自動読み上げ"
+  },
+  "settings_row_remind": {
+    "message": "復習リマインダー"
+  },
+  "settings_quota_detail": {
+    "message": "詳細"
+  },
   "settings_row_tts_rate": {
     "message": "速度"
   },
@@ -4469,5 +4517,38 @@
   "fail_streak_next": {
     "message": "このエンジンは 3 回連続で成功していません。直近は HTTP 429（レート制限）でした。多くは設定か利用上限の問題で、エンジンを変えるほうが早いです。もう一度試すこともできます。",
     "description": "BEL-274 fail surface"
+  },
+  "label_adv_translation_reasoning": {
+    "message": "翻訳時に推論を使う"
+  },
+  "options_adv_translation_reasoning_hint": {
+    "message": "初期値はオフです。一部の OpenRouter モデルは出力予算を思考に使い、少し長い段落だと本文の訳が出ないことがあります。切れるモデルは推論をオフにし、必須のモデルは最も低い努力度に下げます。推論が必要ならオンにしてください。"
+  },
+  "label_adv_translation_prompt": {
+    "message": "カスタム翻訳プロンプト"
+  },
+  "options_adv_translation_prompt_placeholder": {
+    "message": "例：人名「Ada」はそのまま。読みやすい書き言葉で。"
+  },
+  "options_adv_translation_prompt_hint": {
+    "message": "初期値は空です。モデルに送る翻訳指示へ併合され、人名・固有名詞・読み向けの文体に使います。任意の JSON リクエスト本文は開きません。"
+  },
+  "grant_receipt_title": {
+    "message": "無料クレジットの準備ができました"
+  },
+  "grant_receipt_body": {
+    "message": "トライアルクレジットを受け取りました。聞き取り翻訳またはライブ字幕で、実際にマイクを開始してみてください。ページを開いただけでは成功になりません。開始前に端末とマイクの確認があり、自動では始まりません。"
+  },
+  "grant_receipt_cta_listen": {
+    "message": "初めての聞き取り翻訳を開始"
+  },
+  "grant_receipt_cta_live_caption": {
+    "message": "初めてのライブ字幕を開始"
+  },
+  "grant_receipt_dismiss": {
+    "message": "あとで"
+  },
+  "grant_companion_tip": {
+    "message": "初回ガイド：短い一文を話して訳文を待ちます。初回成功後はこの案内は出ません。"
   }
 }

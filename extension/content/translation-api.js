@@ -11,9 +11,12 @@ var TranslationAPI = (() => {
   const BASE_BACKOFF_MS = 500;
   const JITTER_MS = 400;
   const MAX_RETRIES = 3;
-  // 翻译的输出预算。解析那条是 3000（notes.js，那里有「给推理留头寸」的论证）——
-  // 两个值各自待在自己的论证旁边，是这次归并里唯一不该归并的东西。
-  const MAX_OUT_TRANSLATION = 2000;
+  // 翻译的缺省输出预算。用户可在引擎高级设置里改（reqMaxTokens，默认仍 2000，
+  // 钳制 16–32000）。解析那条是 3000（notes.js）；听译校正是 budget: 512，
+  // 两者都不走翻译上限。常数从 RequestShape 来，避免两处各写一个 2000。
+  const MAX_OUT_TRANSLATION = (typeof RequestShape !== 'undefined'
+    && RequestShape.DEFAULT_MAX_OUT_TRANSLATION)
+    || 2000;
 
   // ─── Language display names ───────────────────────────────────────────
   const LANG_NAMES = {
@@ -28,7 +31,7 @@ var TranslationAPI = (() => {
   // works regardless of the target language). ───────────────────────────
   function buildSystemPrompt(targetLang) {
     const name = LANG_NAMES[targetLang] || targetLang;
-    return `You are a professional translator. Translate the user's text into ${name}.
+    let prompt = `You are a professional translator. Translate the user's text into ${name}.
 Rules:
 1. Output ONLY the translation — no explanations, notes, or extra content.
 2. Preserve the original formatting and line breaks.
@@ -36,6 +39,15 @@ Rules:
    DO translate ordinary words, place names, and loanwords (including katakana) —
    never leave foreign-script text untranslated.
 4. Make the translation natural and fluent in the target language.`;
+    // BEL-322：用户自定义提示词并入 system（人名、专名、文风）。默认空。
+    // 不是开放任意 JSON 请求体；只追加到指令文本。
+    const extra = (typeof RequestShape !== 'undefined' && RequestShape.prefs)
+      ? String((RequestShape.prefs() || {}).reqTranslationPrompt || '').trim()
+      : '';
+    if (extra) {
+      prompt += '\n\nAdditional instructions from the user (names, proper nouns, and style):\n' + extra;
+    }
+    return prompt;
   }
 
   // ─── Shared transport: timeout + uniform error (status + Retry-After) ──
@@ -652,6 +664,9 @@ Rules:
       // translate-compat 用它替代提示词里的目标语言；别的形状忽略它。
       targetLang,
       budget: MAX_OUT_TRANSLATION,
+      // BEL-320：只有翻译路径带这个意图。听译校正 / 识图 / 语种探测走 listenPass
+      // 或 ocr，不关、不降档推理，也不改 budget: 512。
+      intent: 'translate',
     });
     // 「这次按哪一行表发的、实际发了哪些字段」—— 设置页与 verify-provider 都要它。
     // 没有这两行的话，「我们发了什么」又只能靠读源码或抓包去猜。
