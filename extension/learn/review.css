@@ -37,6 +37,9 @@ body {
 }
 
 .page { max-width: 680px; margin: 0 auto; padding: 16px; }
+/* BEL-347：宽表阅读页的页栏跟窗口走。普通正文页、文档列表、复习页仍是上面的 680px。
+   标记由阅读器写在 #docv-page 上（一行至少 4 格，含嵌套表）。列宽不在这里改。 */
+.page:has(.docv-page.docv-wide-table) { max-width: none; }
 
 .bar {
   display: flex; align-items: baseline; justify-content: space-between;
