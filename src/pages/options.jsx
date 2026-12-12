@@ -67,6 +67,9 @@ import { render as renderQuickSetup } from '../shared/quick-setup-view.jsx';
 import { render as renderEngineFields } from './engine-fields-view.jsx';
 import * as LearnGrant from '../shared/grant.js';
 import * as Quota from '../shared/quota.js';
+import {
+  detectAccountSwitch, clearGrantAfterSignOut, clearGrantAfterDelete,
+} from '../shared/account-cleanup.js';
 import { render as renderGrant } from '../shared/grant-view.jsx';
 import * as SourcesView from '../shared/sources-view-view.jsx';
 import DepLineView from '../shared/dep-line-view.jsx';
@@ -725,20 +728,23 @@ function Options() {
   // 挂在 refreshSyncUI 上：那是所有登录路径的汇合点（邮箱验证码 / 第三方回跳 /
   // 打开设置页时已经登录）。判据：test/grant-one-implementation.test.js。
   const autoClaimRef = useRef(false);
+  const lastUserIdRef = useRef('');
+  const accountEpochRef = useRef(0);
   const autoClaimGrant = async () => {
     if (autoClaimRef.current) return;
     autoClaimRef.current = true;
+    const myEpoch = accountEpochRef.current;
     try {
       if (!LearnGrant.enabled()) return;
       const rd = await PageSettings.read(READ_KEYS);
-      // 读不出已存设置就不写 —— 往一份读不出来的档案上盖配置，正是「你的 key 静默变成
-      // 免费通道」那一类事故（与手动「领取」同一条纪律）。
-      if (!rd || !rd.ok) return;
+      if (!rd || !rd.ok || myEpoch !== accountEpochRef.current) return;
       const cur = rd.data || {};
       if (LearnGrant.active(cur)) return;              // 已经在用额度，不必再领
       const claimed = await LearnGrant.claim();
+      if (myEpoch !== accountEpochRef.current) return;
       const plan = LearnGrant.plan(claimed, cur, window, { overwrite: false });
       await applyQuickSetup(plan);
+      if (myEpoch !== accountEpochRef.current) return;
       try { chrome.storage.local.set(plan.marks); } catch (_) {}
       await paintGrant();
     } catch (_) { /* 自动领取失败不打断页面；手动「领取」仍在 */ }
@@ -746,9 +752,23 @@ function Options() {
 
   // ── 同步（可选）────────────────────────────────────────────────────────────
   const refreshSyncUI = async () => {
+    const gs = await LearnAuth.currentStable();
+    const nextUid = (gs && gs.userId) || '';
+    // BEL-354 / BEL-324：检测 A→B 换号（含未走退出的直接 OAuth 切号），先清旧号额度令牌/缓存/grant 记录再续新号。
+    if (detectAccountSwitch(lastUserIdRef.current, nextUid)) {
+      accountEpochRef.current += 1;
+      autoClaimRef.current = false;
+      await clearGrantAfterDelete({
+        storage: chrome.storage.local,
+        LearnGrant,
+        Quota,
+        LearnSync: null,
+      });
+      setApplyEpoch((x) => x + 1);
+    }
+    if (nextUid) lastUserIdRef.current = nextUid;
     // 额度卡跟着登录态走；refreshSyncUI 在页面加载与每次登录/退出后都会跑。
     try { await paintGrant(); } catch (_) {}
-    const gs = await LearnAuth.currentStable();
     try { await LearnAuth.bindCorpus(gs); } catch (_) {}
     setSess(gs);
     if (!gs) {
@@ -846,22 +866,27 @@ function Options() {
 
   const btnSyncOut = async () => {
     await withBusy('btn-sync-out', async () => {
-      // 免费额度在用时先确认一次；退出清掉三槽令牌与 grantTail / grantBalance。
+      // 免费额度在用时先确认一次；退出清掉三槽令牌、grantTail / grantBalance 与内存 Quota 缓存。
       const cur = await new Promise((res) => chrome.storage.local.get(['apiKey', 'ttsApiKey', 'sttApiKey', 'grantTail'], (v) => res(v || {})));
       if (LearnGrant.active(cur)) {
         const go = await LearnDialog.confirm(t('grant_signout_confirm', '退出登录后免费额度会停用（余额保留，再登录就回来）。要退出吗？'), { ok: t('sync_signout', '退出登录') });
         if (!go) return;
       }
+      accountEpochRef.current += 1;
       await LearnAuth.signOut();
-      // BEL-230 Q1 / 1.23.4 C2：**无条件**清。判据是 `^bmg_` 前缀 + 旧尾号（与换号
-      // 共用），所以 grantTail 已经丢了也要把三槽里的旧令牌清掉；用户自己的 key 不动。
-      // clearOnSignOut 保留 grant 记录（只有 hash 与时间），卡面才会说「余额保留着」。
-      const c = LearnGrant.clearOnSignOut(cur);
-      await new Promise((res) => chrome.storage.local.set(c.writes, () => chrome.storage.local.remove(['grantTail', 'grantBalance'], res)));
+      // BEL-354 / BEL-230：无条件按 ^bmg_ 清三槽并走共享清理（含 Quota.clear / LearnSync.forget / applyEpoch）。
+      const plan = LearnGrant.clearOnSignOut(cur);
+      await clearGrantAfterSignOut({
+        storage: chrome.storage.local,
+        LearnGrant,
+        plan,
+        Quota,
+        LearnSync,
+      });
+      try { Quota.clear(); } catch (_) {}
       // 同一次页面会话里再登录另一个账号时，自动领取要能再跑一次。
       autoClaimRef.current = false;
-      // The corpus stays. Signing out is not a reason to lose what you learned.
-      await LearnSync.forget();
+      setApplyEpoch((x) => x + 1);
       await refreshSyncUI();
       setSyncMsg(t('sync_signed_out', '已退出登录。本机的学习库原样保留。'));
     });
@@ -870,11 +895,20 @@ function Options() {
   const btnSyncDelete = async () => {
     await withBusy('btn-sync-delete', async () => {
       // busy() 在这里是保命的：双击曾经对着一个不可逆端点发出两次删除。
-      if (!window.confirm(t('sync_delete_confirm', '删除云端数据与账号？服务器上的所有内容与这个账号都会被删除，无法恢复。本机的学习库会保留。'))) return;
+      if (!(await LearnDialog.confirm(t('sync_delete_confirm', '删除云端数据与账号？服务器上的所有内容与这个账号都会被删除，无法恢复。本机的学习库会保留。'), { danger: true }))) return;
       setSyncMsg(t('sync_deleting', '删除中…'));
       try {
         const r = await LearnAuth.deleteAccount();
-        await LearnSync.forget();
+        accountEpochRef.current += 1;
+        await clearGrantAfterDelete({
+          storage: chrome.storage.local,
+          LearnGrant,
+          Quota,
+          LearnSync,
+        });
+        autoClaimRef.current = false;
+        lastUserIdRef.current = '';
+        setApplyEpoch((x) => x + 1);
         await refreshSyncUI();
         setSyncMsg(r.account
           ? t('sync_deleted', '云端数据与账号都已删除。本机的学习库保留。')
@@ -928,8 +962,8 @@ function Options() {
       items, sources, rules: sRef.current.learnRules || null, t: tRef.current,
       onDelete: async ({ host, itemIds, sourceIds }) => {
         if (!itemIds.length) { showToast(t('learn_delete_none', '这个来源已没有可删的卡')); return; }
-        if (!window.confirm(t('learn_delete_confirm', '删除 {host} 的 {n} 张卡？会同步到所有设备，不可恢复。')
-          .replace('{host}', host).replace('{n}', String(itemIds.length)))) return;
+        if (!(await LearnDialog.confirm(t('learn_delete_confirm', '删除 {host} 的 {n} 张卡？会同步到所有设备，不可恢复。')
+          .replace('{host}', host).replace('{n}', String(itemIds.length)), { danger: true }))) return;
         try {
           // 文档来源（§9.7）：删卡连文档本体一起删（确认框已写明）。
           for (const sid of (sourceIds || [])) {
@@ -1496,6 +1530,7 @@ function Options() {
   useEffect(() => {
     const dt = t('options_title', '大肚猴翻译 · 设置');
     if (dt) document.title = dt;
+    try { document.documentElement.lang = PageText.effectiveLocale().replace('_', '-'); } catch (_) {}
   }, [uiLangNow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 语音：音色列表按引擎重建（原 updateTtsUI 的列表半边）。**没有回落到第一个引擎**
@@ -1520,7 +1555,7 @@ function Options() {
       if (cur && !opts.some((o) => o.value === cur)) await SettingsStore.set('ttsVoice', '');
     })();
     return () => { alive = false; };
-  }, [s.ttsEngine, voicesTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s.ttsEngine, voicesTick, uiLangNow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 平台音色表迟到：a voice list built before the platform published its voices
   // would stay empty forever.
@@ -1542,7 +1577,7 @@ function Options() {
       voice: s.ttsVoice || '',
       rate: Number(s.ttsRate) > 0 ? Number(s.ttsRate) : 1,
     });
-  }, [s.ttsEngine, s.ttsBaseUrl, s.ttsApiKey, s.ttsModel, s.ttsVoice, s.ttsRate]);
+  }, [s.ttsEngine, s.ttsBaseUrl, s.ttsApiKey, s.ttsKeyOwner, s.ttsModel, s.ttsVoice, s.ttsRate]);
 
   // 语音缓存行跟引擎走；试听完成后由 setTimeout 里 bump tick 再刷。
   useEffect(() => { refreshTtsCache(); }, [s.ttsEngine, ttsCacheTick]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1872,7 +1907,7 @@ function Options() {
 
   const btnClearLearn = async () => {
     await withBusy('btn-clear-learn', async () => {
-      if (!window.confirm(t('learn_clear_confirm', '清空学习库？所有已采集的句子与复习进度都会被删除，且无法恢复。'))) return;
+      if (!(await LearnDialog.confirm(t('learn_clear_confirm', '清空学习库？所有已采集的句子与复习进度都会被删除，且无法恢复。'), { danger: true }))) return;
       try {
         await LearnStore.clearAll();
         // §7.5 清空守卫：用户要的清空不许下次打开由备份还魂。
@@ -1921,7 +1956,7 @@ function Options() {
     await withBusy('btn-wipe-all', async () => {
       // 兜底串必须整条写在 t() 的第二个参数上，不能用 + 拆行：拆了之后第二段的中文
       // 就不在兜底位上，零硬编码文案那道门禁会红（它是对的 —— 那正是漏译的形状）。
-      if (!window.confirm(t('options_wipe_confirm', '清除这台设备上的全部数据？API Key、全部设置、已采集的句子与复习进度都会被删除，并会退出登录。此操作无法撤销。\n\n已同步到云端的内容不受影响 —— 重新登录会把它们同步回来。'))) return;
+      if (!(await LearnDialog.confirm(t('options_wipe_confirm', '清除这台设备上的全部数据？API Key、全部设置、已采集的句子与复习进度都会被删除，并会退出登录。此操作无法撤销。\n\n已同步到云端的内容不受影响 —— 重新登录会把它们同步回来。'), { danger: true }))) return;
       const r = await wipeEverything(t).catch((e) => ({ leftover: ['(' + ((e && e.message) || e) + ')'], dbsLeft: [] }));
       if (r.leftover.length || r.dbsLeft.length) {
         // 说实话，并且**说得出剩了什么**。半清干净了却报「已清除」仍然是更糟的那一边。
@@ -1999,7 +2034,7 @@ function Options() {
           </section>
 
           {/* 永不同屏，但路必须有：详细档顶上一行指回快速档。 */}
-          <p className="hint adv-only" id="adv-hint" hidden={detail}>
+          <p className="hint adv-only" id="adv-hint" hidden={!detail}>
             <button type="button" className="link-btn" id="adv-hint-go" onClick={advHintGo}>{T('opt_adv_hint', '一键配置在「一键」里 →')}</button>
           </p>
 

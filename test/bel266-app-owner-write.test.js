@@ -159,32 +159,31 @@ describe('BEL-266 — App 手动保存 TTS/STT key 写对应 owner（读回存�
   });
 });
 
-describe('BEL-266 — 换引擎后 owner 跟随新引擎（不沿用旧值）', () => {
-  test('TTS 换引擎：ttsEngine 变了，ttsKeyOwner 跟着新引擎', async () => {
+describe('BEL-266 / BEL-352 — 换引擎不改 owner（保 BEL-257 跨厂隔离）；仅保存新 key 才更新 owner', () => {
+  test('TTS 换引擎：不覆写 ttsKeyOwner，防止旧厂商 key 发往新厂商', async () => {
     const h = loadAppSettings({
       ttsEngine: 'openai_speech', ttsApiKey: USER, ttsKeyOwner: 'openai_speech',
     });
-    // 设置页 tts-engine change 的同一笔 patch。
-    const saved = await h.Settings.saveModelKey({ ttsEngine: 'deepseek_tts', ttsVoice: '' },
-      'ttsApiKey', USER, 'deepseek_tts');
-    eq(saved.ttsEngine, 'deepseek_tts');
-    eq(saved.ttsKeyOwner, 'deepseek_tts');
-    eq(h.store.ttsKeyOwner, 'deepseek_tts', '旧引擎 owner 不许留下');
+    await h.Settings.set({ ttsEngine: 'deepseek_tts', ttsVoice: '' });
+    eq(h.store.ttsEngine, 'deepseek_tts');
+    eq(h.store.ttsKeyOwner, 'openai_speech', '换引擎不许改写旧 key 的 owner');
     eq(h.store.ttsApiKey, USER, '换引擎不改 key 字节');
   });
 
-  test('STT 换引擎：sttEngine 变了，sttKeyOwner 跟着新引擎', async () => {
+  test('STT 换引擎：不覆写 sttKeyOwner；显式保存新 key 时更新 owner', async () => {
     const h = loadAppSettings({
       sttEngine: 'openai_transcribe', sttApiKey: USER, sttKeyOwner: 'openai_transcribe',
     });
+    await h.Settings.set({ sttEngine: 'qwencloud_asr' });
+    eq(h.store.sttEngine, 'qwencloud_asr');
+    eq(h.store.sttKeyOwner, 'openai_transcribe', '只换下拉不改 owner');
     const saved = await h.Settings.saveModelKey({ sttEngine: 'qwencloud_asr', sttApiKey: USER },
       'sttApiKey', USER, 'qwencloud_asr');
-    eq(saved.sttEngine, 'qwencloud_asr');
+    eq(saved.sttKeyOwner, 'qwencloud_asr');
     eq(h.store.sttKeyOwner, 'qwencloud_asr');
-    eq(h.store.sttApiKey, USER);
   });
 
-  test('换引擎时 key 清空：owner 也清空，不留给上一个引擎', async () => {
+  test('手动清空 key：owner 也清空，不留给上一个引擎', async () => {
     const h = loadAppSettings({ ttsEngine: 'openai_speech', ttsApiKey: USER, ttsKeyOwner: 'openai_speech' });
     await h.Settings.saveModelKey({ ttsEngine: 'deepseek_tts' }, 'ttsApiKey', '', 'deepseek_tts');
     eq(h.store.ttsKeyOwner, '', '空 key 没有归属可谈');
@@ -301,16 +300,18 @@ describe('BEL-266 — 三条启动路径都接上同一份纠正', () => {
       'MAIN_ONLY 的 quick 分叉形状被改坏了');
   });
 
-  test('settings-view：TTS/STT/notes 的保存都走 owner-aware 的 saveModelKey', () => {
+  test('settings-view：手动保存 TTS/STT/notes key 走 saveModelKey 写 owner，仅切引擎下拉不改 owner（BEL-352）', () => {
     const src = read('src/app/settings-view.jsx');
-    ok(/saveModelKey\(\{ ttsEngine: id, ttsVoice: '' \},\s*\n\s*'ttsApiKey', ttsKey, id\)/.test(src),
-      'TTS 换引擎没有写 ttsKeyOwner');
     ok(/saveModelKey\(c, 'ttsApiKey', c\.ttsApiKey, \$\('tts-engine'\)\.value\)/.test(src),
       '手动 TTS key 没有写 ttsKeyOwner');
     ok(/saveModelKey\(c, 'sttApiKey', c\.sttApiKey, c\.sttEngine\)/.test(src),
-      '手动 STT key / 换 STT 引擎没有写 sttKeyOwner');
+      '手动 STT key 没有写 sttKeyOwner');
     ok(/saveModelKey\(cfgNow, 'apiKey', cfgNow\.apiKey, cfgNow\.provider\)/.test(src),
-      'App notes 组没有写 apiKeyOwner');
+      'App notes 组手动 key 没有写 apiKeyOwner');
+    ok(/saveNotesCfg\(\{\s*updateOwner:\s*false\s*\}\)/.test(src),
+      'notes-provider 切换必须保持 updateOwner:false');
+    ok(/saveSttCfg\(\{\s*updateOwner:\s*false\s*\}\)/.test(src),
+      'stt-engine 切换必须保持 updateOwner:false');
   });
 
   test('content-main：非 bmg_ 的 legacy key 一律留空 owner，不再拿引擎猜', () => {

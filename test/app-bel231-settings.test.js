@@ -28,8 +28,8 @@ describe('BEL-231 · 主屏：额度卡 + 五组', () => {
     ok(/id="settings-home"/.test(VIEW), '没有主屏 #settings-home');
     ok(/id="settings-quota"/.test(VIEW), '主屏没有额度卡');
     ok(/id="grant-card"/.test(VIEW), '额度卡 id grant-card 丢了');
-    ok(/id="quota-mode-quick"/.test(VIEW) && /id="quota-mode-detail"/.test(VIEW),
-      '额度卡上没有一键 / 分项 segmented');
+    ok(!/id="quota-mode-tabs"/.test(VIEW),
+      'BEL-353：引擎子页已有 #mode-tabs，额度卡不得再重复画 #quota-mode-tabs');
     ok(/id="mode-quick"/.test(VIEW) && /id="mode-detail"/.test(VIEW),
       '引擎子页没有一键 / 分项 segmented（宽窗 rail 进不去主屏）');
     ok(/settings-quota-bar/.test(VIEW) && /settings-quota-fill/.test(VIEW),
@@ -229,9 +229,9 @@ describe('BEL-231 · 旧控件都在（只搬壳，不丢功能）', () => {
     ok(!dup.length, '重复 id：' + dup.join(', '));
   });
 
-  test('BEL-230 / BEL-230 ACCEPT-1 的出口还在：一键卡按 grantActive 收起', () => {
-    ok(/!grantActive[\s\S]{0,120}id="quick-setup-card"/.test(VIEW),
-      '一键卡没有按 grantActive 条件渲染');
+  test('BEL-230 / BEL-233 r3：一键卡按 grantActive / keyMode 与额度卡互斥条件渲染', () => {
+    ok(/\{!grantActive \|\| keyMode \?\s*\(\s*<section className="quick-only" id="quick-setup-card" hidden=\{detail \|\| !quickAvail\}>/.test(VIEW),
+      '一键卡没有按 !grantActive || keyMode 条件渲染');
     ok(/setGrantActive\(/.test(VIEW) && /LearnGrant\.activeIn\(cur,\s*'chat'\)/.test(VIEW),
       "settings-view 没有从 LearnGrant.activeIn(cur, 'chat') 算出 grantActive");
   });
