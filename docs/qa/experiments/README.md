@@ -10,5 +10,6 @@
 | [`e2e-b2-chain-20261118/`](e2e-b2-chain-20261118/REPORT.md) | 端到端链路第一次真跑：音频 → SpeechAnalyzer → 翻译 → 判审 + 机械检查。ASR 36/36 复现，译文 22/36 复现；聚合仍 22/36，噪声底约 ±2 条。附 `docs/qa/checks/` 的专名/数字检查器 |
 | [`e2e-b2c-noise-20261118/`](e2e-b2c-noise-20261118/REPORT.md) | 翻译阶段可复现性：`seed` 被接受但不被遵守（6 次重复 2–5 种输出），评委条目级 12/12 稳定；边界 item 一次采样等于掷硬币。给出重复采样协议与成本（N=3 → ±2 点，N=12 → ±1 点），聚合器 `docs/qa/checks/repro-aggregate.js` 已进测试 |
 | [`e2e-b1c-judge-gold-20261118/`](e2e-b1c-judge-gold-20261118/REPORT.md) | 50 条评委金标与校准结果。金标是**草案派生**（用户接受草案、0 格修改）：条目级 TPR judge-a 62.5% / judge-b 82.3%，双评委任一判错覆盖 14/17，漏掉的 3 条全是专名/品牌/职衔 |
+| [`bel20-nondiag-effect-gate-20261212/`](bel20-nondiag-effect-gate-20261212/REPORT.md) | BEL-20 / BEL-350 实时听译纯非诊 4 轮 iPhone 效果门对照（PR #800/#801）：5 项工程不回归指标全持平或优于基线（`dup 0.00%` / `drop 0.76%` / `badCut 0.00%` / `fallback 1.33%` / `lat.pass p50 2644 ms`、`abbr2 4/4`），`PASS-WITH-ACCEPT`（限于 iPhone 国际版 `zh/en` 模型路，含 `E0/R0/B15/2A` 残余、`semanticHumanReview=0`） |
 
 全链路阶段和业务形态的计划索引在 [`docs/baselines/README.md`](../../baselines/README.md)。那份索引从仍开放的 PR #663 抄出计划正文，不含其未复验实现。

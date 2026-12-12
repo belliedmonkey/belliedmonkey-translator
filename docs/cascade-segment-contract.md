@@ -8,6 +8,8 @@ BRIEF SHA256：`94518834e78d0707c4e63b2e91e5b5e8eb7632dd2eae4e2d04f59e516e6aaa0e
 效果门：不标绿。见 `docs/status/bel20-effect-baseline-9a9cad9b.md`。
 本文件不是 1.23.5 的发布说明，也不把 BEL-20 或 BEL-91 标成完成。
 
+> **2026-12-12 收口注**：2026-12-09 `BEL-346` 裁定将 BEL-20 纳入 1.23.5；原生 `MTDeviceEmitGate` 受控补救与跨语种弱噪声覆盖修补已随 PR #800（`d08ac7a0`）与 PR #801（`65fc29ab`）合入 `main`。2026-12-12 纯非诊 4 轮 iPhone 真机对照见 [`docs/qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md`](qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md) 与 [`docs/status/bel20-effect-baseline-9a9cad9b.md`](status/bel20-effect-baseline-9a9cad9b.md)（**效果门条件通过 `PASS-WITH-ACCEPT`，严格限于 iPhone 国际版 `zh/en` 模型路 5 项工程不回归门**；多端/视觉补验转 `BEL-365`，泰语重叠与语义人审转 `BEL-366`）。`BEL-91` 仍保持未完成；1.23.5 发布说明维持「听译仍在持续改进，不声称已完成」。
+
 域设计只在 `docs/domain-design.md` §2.9 留边界。阈值以本节为准。
 
 ## 1. 两条合法的路
