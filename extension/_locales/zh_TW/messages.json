@@ -2245,7 +2245,7 @@
     "message": "清空"
   },
   "diag_hint": {
-    "message": "排障用的本機記錄（模型下載 / 語音引擎 / 登入階段，約 200 條）。不含你說過或翻譯過的任何文字。只在你點「複製」並主動貼給別人時才會離開這台裝置。"
+    "message": "本機保留最近約 200 筆排障記錄，不含任何正文或金鑰。點「複製」可將記錄貼給開發者排查；清空只會刪除本機快取。"
   },
   "diag_copied": {
     "message": "已複製"
@@ -4398,7 +4398,7 @@
     "message": "剩餘"
   },
   "settings_quota_used": {
-    "message": "已用 {spent} · 每日重置"
+    "message": "已用 {spent}"
   },
   "settings_quota_community": {
     "message": "加入社群"
@@ -4551,5 +4551,32 @@
   },
   "grant_companion_tip": {
     "message": "第一次陪跑：對著手機說一兩句，等出現譯文。成功後本提示不再出現。"
+  },
+  "settings_quota_used_of": {
+    "message": "已用 / {limit}"
+  },
+  "settings_quota_left_once": {
+    "message": "剩餘 {left} · 每帳號一次性額度"
+  },
+  "grant_refresh_balance": {
+    "message": "重新整理餘額"
+  },
+  "grant_body_exhausted_short": {
+    "message": "免費額度已用完。填入自己的 API Key 即可繼續。"
+  },
+  "diag_upload_group": {
+    "message": "匿名診斷回報"
+  },
+  "diag_local_group": {
+    "message": "本機診斷記錄"
+  },
+  "diag_audio_group": {
+    "message": "診斷錄音（選用）"
+  },
+  "diag_upload_toggle": {
+    "message": "自動傳送匿名診斷事件"
+  },
+  "diag_upload_hint": {
+    "message": "預設開啟。僅傳送隨機安裝 ID、事件名稱與計數（模型下載、引擎載入、登入階段等），不含你讀過或翻譯過的任何文字、URL、帳號或金鑰。關閉後即刻停止自動傳送。"
   }
 }

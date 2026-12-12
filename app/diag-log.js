@@ -111,8 +111,34 @@ var DiagLog = (() => {
   // 节奏：启动后 5s 一发 + 每 40 条一发 + 失败类事件（tts_engine/dl fail）即时一发；只上传
   // lastUploaded 之后的新条目（时间戳游标，重复无害——服务端按 install 取最新）。
   const UPKEY = 'mtDiagUploadedAt';
+  const OPT_KEY = 'mtDiagUpload';
   const BATCH = 40;
   let uploading = false;
+  let uploadOptCache = null;
+
+  function isUploadEnabled() {
+    if (uploadOptCache !== null) return Promise.resolve(uploadOptCache);
+    return new Promise((res) => {
+      try {
+        chrome.storage.local.get([OPT_KEY], (v) => {
+          uploadOptCache = !(v && v[OPT_KEY] === false);
+          res(uploadOptCache);
+        });
+      } catch (_) {
+        uploadOptCache = true;
+        res(true);
+      }
+    });
+  }
+
+  function setUploadEnabled(on) {
+    const val = !!on;
+    uploadOptCache = val;
+    return new Promise((res) => {
+      try { chrome.storage.local.set({ [OPT_KEY]: val }, () => res(val)); }
+      catch (_) { res(val); }
+    });
+  }
 
   function backend() {
     const b = (typeof window !== 'undefined' && window.MT_BACKEND) || null;
@@ -121,6 +147,7 @@ var DiagLog = (() => {
 
   async function doUpload() {
     if (uploading) return;
+    if (!(await isUploadEnabled())) return;
     const b = backend();
     if (!b) return;
     ensure();
@@ -153,6 +180,7 @@ var DiagLog = (() => {
   let lastUploadedAt = 0;
   let scheduled = false;
   function schedule(delay) {
+    if (uploadOptCache === false) return;
     if (scheduled) return;
     scheduled = true;
     setTimeout(() => { scheduled = false; doUpload(); }, delay || 1200);
@@ -173,11 +201,12 @@ var DiagLog = (() => {
 
   // 对外：事件落盘后调用（捕获点不用知道节奏）
   function note(kind) {
+    if (uploadOptCache === false) return;
     if (kind === 'tts_engine' || kind === 'dl') { schedule(400); return; }   // 失败类：快发
     if (buf && buf.length % BATCH === 0) schedule();
   }
 
-  return { push, all, exportText, clear, doUpload, SCHEMA, MAX, KEY, scrub, CONTENT_FIELDS };
+  return { push, all, exportText, clear, doUpload, isUploadEnabled, setUploadEnabled, SCHEMA, MAX, KEY, OPT_KEY, scrub, CONTENT_FIELDS };
 })();
 
 // 启动后 5s 一发（把上一场留下的、以及开机探测先发走）；此后由事件节奏驱动。

@@ -51,27 +51,26 @@ function compileQuotaCard() {
   }).code;
   // renderQuotaCard 的闭包：事件回调里的引用不会在渲染期执行，但属性表达式会。
   const names = [
-    'quotaCard', 't', 'openEngine', 'quickAvail', 'detail', 'switchMode', 'wide',
-    'grantVisible', 'quotaLeft', 'quotaLimit', 'quotaPct', 'quotaSpent',
-    'grantAction', 'settingsModel', 'setKeyMode',
+    'quotaCard', 't', 'openEngine', 'grantVisible',
+    'quotaLeft', 'quotaLimit', 'quotaPct', 'quotaSpent', 'quotaStale',
+    'grantAction', 'refreshQuota', 'grantBusy', 'settingsModel', 'setKeyMode',
   ];
   const factory = new Function('h', 'Fragment', ...names, js + '\nreturn renderQuotaCard;');
-  return (quotaCard, { left = 0, withTabs = false } = {}) => factory(
+  return (quotaCard, { left = 0, limit = 0.2, spent = 0.2, stale = false, withTabs = false } = {}) => factory(
     h,
     'Fragment',
     quotaCard,
     (key, fallback) => fallback,
     () => {},
     true,
-    false,
-    () => {},
-    true,
-    true,
     left,
-    5,
-    0,
-    5,
+    limit,
+    limit > 0 && left != null ? Math.max(0, Math.min(100, (left / limit) * 100)) : 0,
+    spent,
+    stale,
     () => {},
+    () => {},
+    { current: false },
     { currentSession: () => ({}) },
     () => {},
   )(withTabs);
@@ -94,50 +93,40 @@ const renderQuotaCard = compileQuotaCard();
 const CARD_BASE = {
   progress: true,
   title: '免费额度',
-  body: '还剩 $5.00 免费额度',
-  action: { id: 'claim', text: '重新领取' },
+  body: '免费额度已用完。填入自己的 API Key 即可继续。',
 };
 
-describe('BEL-237 · 耗尽额度卡的「不增额」说明可见', () => {
-  test('★ 耗尽且带进度条：settings-quota-note 在 settings-quota-foot 之后画出中文说明', () => {
-    const zh = JSON.parse(fs.readFileSync(
-      path.join(ROOT, 'extension/_locales/zh_CN/messages.json'), 'utf8'));
-    const noteText = zh.grant_exhausted_reclaim_note.message;
-    eq(noteText, '重新领取不会增加额度 —— 只是把同一账号的额度重新找回。',
-      'zh_CN 的 grant_exhausted_reclaim_note 文案被改了');
-
-    // 与 grant.js exhausted 分支同形：progress.left=0，note 有值。
+describe('BEL-237 / BEL-355 · 额度卡说明位置、P1-1 口径与零重新领取（r3 签署）', () => {
+  test('★ 带 note 的进度卡：settings-quota-note 仍位于 settings-quota-foot 之后', () => {
+    const noteText = '补充说明';
     const tree = renderQuotaCard({
       ...CARD_BASE, progress: { left: 0 }, note: noteText,
     }, { left: 0 });
     const notes = byClass(tree, 'settings-quota-note');
-    eq(notes.length, 1, '耗尽卡的进度条分支没有画出 settings-quota-note');
-    ok(textOf(notes[0]).includes(noteText),
-      'settings-quota-note 里不是 grant_exhausted_reclaim_note 的中文：' + textOf(notes[0]));
+    eq(notes.length, 1, '带 note 的进度条分支没有画出 settings-quota-note');
+    ok(textOf(notes[0]).includes(noteText));
 
-    // 位置：必须是「已用 · 重新领取」那行之后，不是金额 / 进度条中间。
     const all = walk(tree);
     const foot = all.findIndex((n) => n.props && n.props.className === 'settings-quota-foot');
     const note = all.findIndex((n) => n.props && n.props.className === 'settings-quota-note');
     const amount = all.findIndex((n) => n.props && n.props.className === 'settings-quota-amount');
     const bar = all.findIndex((n) => n.props && n.props.className === 'settings-quota-bar');
-    ok(foot > -1, '耗尽卡没有 settings-quota-foot');
-    ok(amount > -1 && bar > -1, '耗尽卡没有金额 / 进度条');
-    ok(note > foot, '说明没有放在「已用 · 重新领取」之后（foot=' + foot + ', note=' + note + '）');
-    ok(note > amount && note > bar, '说明插进了金额或进度条中间');
+    ok(foot > -1 && amount > -1 && bar > -1, '额度卡缺核心结构');
+    ok(note > foot && note > amount && note > bar, '说明没有放在 settings-quota-foot 之后');
   });
 
-  test('★ 未耗尽、带进度条（active / low）：不凭空多出说明行', () => {
+  test('★ 未耗尽、带进度条（active / low）：不凭空多出说明行，且无重新领取按钮', () => {
     for (const [label, note] of [['active', ''], ['low', '']]) {
       const tree = renderQuotaCard({
-        ...CARD_BASE, progress: { left: 2 }, note,
-      }, { left: 2 });
+        ...CARD_BASE, progress: { left: 0.14 }, note,
+      }, { left: 0.14, spent: 0.06, limit: 0.2, withTabs: true });
       eq(byClass(tree, 'settings-quota-note').length, 0,
         label + ' 卡不该有 settings-quota-note');
-      eq(byClass(tree, 'settings-quota-foot').length, 1, label + ' 卡的已用行不见了');
+      eq(byClass(tree, 'settings-quota-foot').length, 1, label + ' 卡的底行不见了');
+      const links = walk(tree).filter((n) => n.props && n.props['data-quota-link']).map((n) => n.props['data-quota-link']);
+      eq(links.join(','), '', label + ' 主屏正常卡不应有多余按钮：' + links.join(','));
     }
-    // note 缺省（undefined）同样不能多一行（防止 `!== undefined` 之类写反）。
-    const tree = renderQuotaCard({ ...CARD_BASE, progress: { left: 2 } }, { left: 2 });
+    const tree = renderQuotaCard({ ...CARD_BASE, progress: { left: 0.14 } }, { left: 0.14, spent: 0.06 });
     eq(byClass(tree, 'settings-quota-note').length, 0, 'note 缺省时也画出了说明行');
   });
 
@@ -151,13 +140,13 @@ describe('BEL-237 · 耗尽额度卡的「不增额」说明可见', () => {
     ok(textOf(notes[0]).includes('说明仍在'), 'else 分支的 note 文案不对：' + textOf(notes[0]));
   });
 
-  test('★ 主屏（withTabs）耗尽态仍不另起 byo / community 动作行', () => {
+  test('★ BEL-355 r3：主屏耗尽态给出 byo + community 出口且零重新领取', () => {
     const tree = renderQuotaCard({
-      ...CARD_BASE, progress: { left: 0 }, note: '说明',
-    }, { left: 0, withTabs: true });
+      ...CARD_BASE, progress: { left: 0 },
+    }, { left: 0, spent: 0.2, limit: 0.2, withTabs: true });
     const links = walk(tree)
       .filter((n) => n.props && n.props['data-quota-link'])
       .map((n) => n.props['data-quota-link']);
-    eq(links.join(','), 'reclaim', '主屏耗尽卡多出了动作行：' + links.join(','));
+    eq(links.join(','), 'byo,community', '主屏耗尽卡出口应为 byo,community：' + links.join(','));
   });
 });

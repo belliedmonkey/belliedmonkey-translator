@@ -2244,7 +2244,7 @@
     "message": "Leeren"
   },
   "diag_hint": {
-    "message": "Lokale Aufzeichnungen zur Fehlerbehebung (Modell-Downloads / Sprach-Engines / Anmeldephasen, ca. 200 Einträge). Enthält nichts von dem, was du gesagt oder übersetzt hast. Verlässt das Gerät nur, wenn du es selbst kopierst und jemandem einfügst."
+    "message": "Speichert lokal etwa die letzten 200 Einträge zur Fehlersuche ohne Texte oder Schlüssel. Über Kopieren kannst du sie weitergeben; Leeren löscht nur den lokalen Zwischenspeicher."
   },
   "diag_copied": {
     "message": "Kopiert"
@@ -4397,7 +4397,7 @@
     "message": "übrig"
   },
   "settings_quota_used": {
-    "message": "Verbraucht {spent} · Täglich zurückgesetzt"
+    "message": "Verbraucht {spent}"
   },
   "settings_quota_community": {
     "message": "Community beitreten"
@@ -4550,5 +4550,32 @@
   },
   "grant_companion_tip": {
     "message": "Einmalige Begleitung: sagen Sie ein bis zwei Sätze und warten Sie auf die Übersetzung. Nach dem ersten Erfolg erscheint dieser Hinweis nicht mehr."
+  },
+  "settings_quota_used_of": {
+    "message": "Verbraucht / {limit}"
+  },
+  "settings_quota_left_once": {
+    "message": "Noch {left} · Einmalig pro Konto"
+  },
+  "grant_refresh_balance": {
+    "message": "Guthaben aktualisieren"
+  },
+  "grant_body_exhausted_short": {
+    "message": "Gratisguthaben aufgebraucht. Füge deinen eigenen API-Schlüssel hinzu, um fortzufahren."
+  },
+  "diag_upload_group": {
+    "message": "Anonyme Diagnose"
+  },
+  "diag_local_group": {
+    "message": "Lokales Diagnoseprotokoll"
+  },
+  "diag_audio_group": {
+    "message": "Diagnose-Audio (optional)"
+  },
+  "diag_upload_toggle": {
+    "message": "Anonyme Diagnoseereignisse automatisch senden"
+  },
+  "diag_upload_hint": {
+    "message": "Standardmäßig aktiv. Sendet nur eine zufällige Installations-ID, Ereignisnamen und Zähler (Modell-Downloads, Engine-Start, Anmeldung) – niemals gelesene oder übersetzte Texte, URLs, Konten oder Schlüssel. Beim Ausschalten stoppt der Versand sofort."
   }
 }

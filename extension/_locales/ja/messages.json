@@ -2244,7 +2244,7 @@
     "message": "クリア"
   },
   "diag_hint": {
-    "message": "トラブルシューティング用の端末内記録（モデルDL / 音声エンジン / ログイン段階、約200件）。話した内容・翻訳文は一切含まれません。コピーして自分で貼り付ける時だけ端末外に出ます。"
+    "message": "端末に直近約 200 件の診断記録を保存します（本文やキーは含みません）。「コピー」で開発者へ共有でき、「消去」は端末キャッシュのみ削除します。"
   },
   "diag_copied": {
     "message": "コピーしました"
@@ -4397,7 +4397,7 @@
     "message": "残り"
   },
   "settings_quota_used": {
-    "message": "使用済み {spent} · 毎日リセット"
+    "message": "使用済み {spent}"
   },
   "settings_quota_community": {
     "message": "コミュニティに参加"
@@ -4550,5 +4550,32 @@
   },
   "grant_companion_tip": {
     "message": "初回ガイド：短い一文を話して訳文を待ちます。初回成功後はこの案内は出ません。"
+  },
+  "settings_quota_used_of": {
+    "message": "使用済み / {limit}"
+  },
+  "settings_quota_left_once": {
+    "message": "残り {left} · アカウントごとに1回限り"
+  },
+  "grant_refresh_balance": {
+    "message": "残高を更新"
+  },
+  "grant_body_exhausted_short": {
+    "message": "無料クレジットを使い切りました。ご自身の API キーを入力して続けられます。"
+  },
+  "diag_upload_group": {
+    "message": "匿名診断の送信"
+  },
+  "diag_local_group": {
+    "message": "ローカル診断ログ"
+  },
+  "diag_audio_group": {
+    "message": "診断用音声（任意）"
+  },
+  "diag_upload_toggle": {
+    "message": "匿名診断イベントを自動送信"
+  },
+  "diag_upload_hint": {
+    "message": "既定でオンです。ランダムなインストール ID・イベント名・回数（モデル取得、エンジン読込、ログイン段階など）のみ送信し、閲覧や翻訳の本文・URL・アカウント・キーは一切含みません。オフにすると自動送信を即座に停止します。"
   }
 }

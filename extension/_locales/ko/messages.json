@@ -2244,7 +2244,7 @@
     "message": "비우기"
   },
   "diag_hint": {
-    "message": "문제 해결용 기기 기록(모델 다운로드 / 음성 엔진 / 로그인 단계, 약 200건). 말하거나 번역한 내용은 절대 포함되지 않습니다. 직접 복사해 붙여넣을 때만 기기를 벗어납니다."
+    "message": "기기에 최근 약 200건의 문제 해결 기록을 보관하며 본문이나 키는 포함하지 않습니다. 복사를 눌러 개발자에게 전달할 수 있고, 지우기는 기기 캐시만 삭제합니다."
   },
   "diag_copied": {
     "message": "복사됨"
@@ -4397,7 +4397,7 @@
     "message": "남음"
   },
   "settings_quota_used": {
-    "message": "사용 {spent} · 매일 초기화"
+    "message": "사용함 {spent}"
   },
   "settings_quota_community": {
     "message": "커뮤니티 참여"
@@ -4550,5 +4550,32 @@
   },
   "grant_companion_tip": {
     "message": "일회 가이드: 한두 문장을 말하고 번역을 기다립니다. 첫 성공 후에는 다시 표시되지 않습니다."
+  },
+  "settings_quota_used_of": {
+    "message": "사용함 / {limit}"
+  },
+  "settings_quota_left_once": {
+    "message": "잔여 {left} · 계정당 1회 제공"
+  },
+  "grant_refresh_balance": {
+    "message": "잔액 새로고침"
+  },
+  "grant_body_exhausted_short": {
+    "message": "무료 크레딧을 모두 사용했습니다. 본인 API 키를 입력해 계속하세요."
+  },
+  "diag_upload_group": {
+    "message": "익명 진단 전송"
+  },
+  "diag_local_group": {
+    "message": "기기 진단 로그"
+  },
+  "diag_audio_group": {
+    "message": "진단 녹음(선택)"
+  },
+  "diag_upload_toggle": {
+    "message": "익명 진단 이벤트 자동 전송"
+  },
+  "diag_upload_hint": {
+    "message": "기본적으로 켜져 있습니다. 임의 설치 ID, 이벤트 이름과 횟수(모델 다운로드, 엔진 로드, 로그인 단계 등)만 전송하며, 읽거나 번역한 본문·URL·계정·키는 포함되지 않습니다. 끄면 자동 전송이 즉시 중단됩니다."
   }
 }

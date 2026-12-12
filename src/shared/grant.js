@@ -420,13 +420,8 @@ export function cardFor(status, opts) {
           left: 0, limit, spent: Number((o.balance && o.balance.spentUsd) || limit),
           text: spentText(o.balance, { t, now: o.now }) || (money(limit) + ' / ' + money(limit)),
         },
-        // BEL-230：额度用完后也给一条**重领**的路。换号/换设备之后旧令牌可能已
-        // 失效，而服务端是幂等的：同一个账号重领回同一枚，余额刷新；换了账号则
-        // 拿到新令牌。宿主接的仍是 `claim`（与手动重领 chip 同一条），成功后重画。
-        action: { id: 'claim', text: t('grant_reclaim', '重新领取') },
-        // BEL-237：重领是**幂等**的（同一账号拿回同一枚，余额刷新），不是再领一份。
-        // 不写这句，用户会以为点一次多一份额度；写完还是会在用完时点，但不会再误会。
-        note: t('grant_exhausted_reclaim_note', '重新领取不会增加额度 —— 只是把同一账号的额度重新找回。'),
+        // BEL-355（2026-12-12 选项 1 裁定）：彻底移除误导性的「重新领取」按钮与解释句，
+        // 换号/重登已由 BEL-230/BEL-354 自动清理并领取；用尽态只留两个真实出口。
         links: [byo, community],
       });
     case 'unavailable':

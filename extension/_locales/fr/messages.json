@@ -2244,7 +2244,7 @@
     "message": "Effacer"
   },
   "diag_hint": {
-    "message": "Enregistrements locaux pour le dépannage (téléchargements de modèles / moteurs vocaux / étapes de connexion, ~200 entrées). Ne contient aucun de vos textes parlés ou traduits. Ne quitte l’appareil que si vous le copiez et le collez vous-même."
+    "message": "Conserve environ les 200 dernières entrées locales de dépannage, sans texte ni clé. Appuyez sur Copier pour les partager avec un développeur ; Effacer supprime uniquement le cache local."
   },
   "diag_copied": {
     "message": "Copié"
@@ -4397,7 +4397,7 @@
     "message": "restant"
   },
   "settings_quota_used": {
-    "message": "Utilisé {spent} · Réinitialisé chaque jour"
+    "message": "Utilisé {spent}"
   },
   "settings_quota_community": {
     "message": "Rejoindre la communauté"
@@ -4550,5 +4550,32 @@
   },
   "grant_companion_tip": {
     "message": "Accompagnement unique : dites une ou deux phrases et attendez la traduction. Après le premier succès, ce message ne revient pas."
+  },
+  "settings_quota_used_of": {
+    "message": "Utilisé / {limit}"
+  },
+  "settings_quota_left_once": {
+    "message": "Reste {left} · Offre unique par compte"
+  },
+  "grant_refresh_balance": {
+    "message": "Actualiser le solde"
+  },
+  "grant_body_exhausted_short": {
+    "message": "Crédit gratuit épuisé. Ajoutez votre propre clé API pour continuer."
+  },
+  "diag_upload_group": {
+    "message": "Diagnostics anonymes"
+  },
+  "diag_local_group": {
+    "message": "Journal de diagnostic local"
+  },
+  "diag_audio_group": {
+    "message": "Audio de diagnostic (facultatif)"
+  },
+  "diag_upload_toggle": {
+    "message": "Envoyer automatiquement les événements de diagnostic anonymes"
+  },
+  "diag_upload_hint": {
+    "message": "Activé par défaut. Envoie uniquement un identifiant d'installation aléatoire, les noms d'événements et des compteurs (téléchargements de modèles, chargement du moteur, connexion) — jamais de texte lu ou traduit, ni URL, compte ou clé. La désactivation arrête immédiatement l'envoi automatique."
   }
 }
