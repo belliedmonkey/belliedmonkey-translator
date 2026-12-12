@@ -26,6 +26,28 @@ const { CDP } = require(path.join(ROOT, 'test/layout/cdp.js'));
 const { sandboxDist } = require(path.join(ROOT, 'scripts/lib/dist-sandbox.js'));
 const DocCore = require(path.join(ROOT, 'extension/learn/doc-core.js'));
 
+const ARGV = process.argv.slice(2);
+const FLAVOR = (() => {
+  const i = ARGV.indexOf('--flavor');
+  if (i >= 0 && ARGV[i + 1] === 'china') return 'china';
+  return ARGV.includes('--flavor=china') ? 'china' : 'global';
+})();
+const VP = (() => {
+  if (ARGV.includes('--narrow')) return { width: 390, height: 844, mobile: true };
+  if (ARGV.includes('--wide')) return { width: 1024, height: 768, mobile: false };
+  const i = ARGV.indexOf('--viewport');
+  const raw = i >= 0 ? String(ARGV[i + 1] || '') : '';
+  const m = raw.match(/^(\d+)x(\d+)$/i);
+  if (m) {
+    const w = parseInt(m[1], 10);
+    const h = parseInt(m[2], 10);
+    return { width: w, height: h, mobile: w < 720 };
+  }
+  return null;
+})();
+const DIST_DIR = FLAVOR === 'china' ? 'dist-china' : 'dist';
+const APP_DIR = FLAVOR === 'china' ? 'dist-app-china' : 'dist-app';
+
 const CONC = 3;
 let ok = true;
 const fail = (m) => { ok = false; console.log('  ✗ ' + m); };
@@ -127,9 +149,9 @@ function makePng(w, h) {
   await new Promise((r) => srv.on('listening', r));
   const port = srv.address().port;
   const ENDPOINT = `http://127.0.0.1:${port}/v1/chat/completions`;
-  const runDist = sandboxDist(path.join(ROOT, 'dist'), { telemetry: false });
+  const runDist = sandboxDist(path.join(ROOT, DIST_DIR), { telemetry: false });
 
-  const chrome = await launchChrome();
+  const chrome = await launchChrome(VP ? [`--window-size=${VP.width},${VP.height}`] : []);
   let cdp;
   try {
     cdp = await CDP.connect(chrome.port);
@@ -306,8 +328,8 @@ function makePng(w, h) {
     // ── App 段：宿主 App 的同一份渲染器 + pdf.js 走 blob 路（D0 探针的那条）─────────
     console.log('App 段');
     {
-      const APP = path.join(ROOT, 'dist-app');
-      for (const f of ['Main.html', 'Script.js', 'Style.css']) if (!fs.existsSync(path.join(APP, f))) throw new Error('dist-app/' + f + ' 不在 —— 先跑 node build.js');
+      const APP = path.join(ROOT, APP_DIR);
+      for (const f of ['Main.html', 'Script.js', 'Style.css']) if (!fs.existsSync(path.join(APP, f))) throw new Error(APP_DIR + '/' + f + ' 不在 —— 先跑 node build.js' + (FLAVOR === 'china' ? ' --flavor china' : ''));
       const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' };
       const asrv = http.createServer((q, r) => {
         const rel = q.url === '/' ? '/Base.lproj/Main.html' : q.url.split('?')[0];
@@ -325,6 +347,11 @@ function makePng(w, h) {
         await cdp.send('Runtime.enable', {}, asid);
         await cdp.send('Page.enable', {}, asid);
         await cdp.send('DOM.enable', {}, asid);
+        if (VP) {
+          await cdp.send('Emulation.setDeviceMetricsOverride', {
+            width: VP.width, height: VP.height, deviceScaleFactor: 2, mobile: VP.mobile,
+          }, asid);
+        }
         const alogs = [];
         cdp.on('Runtime.exceptionThrown', (p, s2) => { if (s2 === asid) alogs.push('EXC ' + ((p.exceptionDetails.exception && p.exceptionDetails.exception.description) || p.exceptionDetails.text)); });
         const aev = async (expr) => {

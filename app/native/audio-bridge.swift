@@ -150,6 +150,10 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
         // 安全解包，不是 `as!`：一个形状对不上的 body 应该被忽略，不该让 App 崩掉。
         guard let body = message.body as? [String: Any],
               let type = body["type"] as? String else { return }
+#if DEBUG
+        let _sp = MTPerfSpans.begin("audio.msg")
+        defer { MTPerfSpans.end(_sp, meta: type) }
+#endif
         switch type {
         case "session-start":  startSession()
         case "session-stop":   stopSession()
@@ -264,6 +268,10 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
     }
 
     private func micStart(rate: Double, deliverPcm: Bool = true, system: Bool = false) {
+#if DEBUG
+        let _sp = MTPerfSpans.begin("audio.micStart")
+        defer { MTPerfSpans.end(_sp, meta: system ? "system" : "mic") }
+#endif
         micStop()
         micRate = rate
         micDeliverPcm = deliverPcm

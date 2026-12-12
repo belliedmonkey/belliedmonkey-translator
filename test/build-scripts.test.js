@@ -671,7 +671,9 @@ describe('sync-app-assets: audio bridge block (§9.5)', () => {
         '","', '"w"', '"h"',
         // BEL-294/BEL-295：原生 caps 的构建号来自 CFBundleVersion；页面在 documentStart 读它。
         '"build"', '"CFBundleVersion"', '"window.MT_APP_CAPS = \\(json);"',
-        '"window.NativeAudio && window.NativeAudio._fromNative(\\(json))"']);
+        '"window.NativeAudio && window.NativeAudio._fromNative(\\(json))"',
+        // BEL-361：#if DEBUG MTPerfSpans 探针名（仅 Debug 编入，Release 剥离，非文案）
+        '"audio.msg"', '"audio.micStart"']);
       for (const lit of strings) {
         ok(allowed.has(lit), `原生侧出现了非协议字符串（可能是文案）：${lit}`);
       }
@@ -1737,7 +1739,9 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       '"SpeechBrainECAPAVoxLingua107"', '"SpeechBrainECAPAVoxLingua107.mlmodelc"',   // 侧载产物名/目录名（非文案）
       '"labels.json"', '"mel_features"', '"rewriteFix"',   // ECAPA 轻量修正开关（H2 / L-16）
       // M-05 / H5：解压用的**同级暂存目录前缀**（原子换入），非文案
-      '".staging-"']);
+      '".staging-"',
+      // BEL-361：#if DEBUG MTPerfSpans 探针名与后端前缀（仅 Debug 编入，Release 剥离，非文案）
+      '"speech.msg"', '"speech.sttProbe"', '"speech.ttsProbe"', '"speech.ttsSpeak"', '"device:"', '"system:"']);
     for (const lit of strings) ok(allowed.has(lit), `原生侧出现了非协议字符串（可能是文案）：${lit}`);
   });
 

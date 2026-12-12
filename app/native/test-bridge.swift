@@ -11,15 +11,108 @@
 // 端点（只绑 127.0.0.1，8790–8799 扫第一个空口 —— 开发机上固定口会被占，2026-10-05
 // 实测本机 8790 躺着一个 Python http.server；消费者 scripts/test-mac.js 与模拟器层 ——
 // 模拟器进程就是 Mac 进程，它的 127.0.0.1 就是宿主的，驱动对同一段范围逐个 /ping 找活的）：
-//   GET  /ping   → {"ok":true,"bridge":"mt-test"}            驱动脚本等 App 起来
-//   POST /eval   → body 是 JS 源码，在 WKWebView 里求值，回执 {"ok":true,"result":…}
+//   GET  /ping        → {"ok":true,"bridge":"mt-test"}            驱动脚本等 App 起来
+//   POST /eval        → body 是 JS 源码，在 WKWebView 里求值，回执 {"ok":true,"result":…}
+//   GET  /perf        → JSON 数组，返回原生热桥 MTPerfSpans 环形缓冲里的 span
+//   POST /perf/reset  → 清空 MTPerfSpans 环形缓冲，回执 {"ok":true}
 //
 // evaluateJavaScript 是同步回执（不等 Promise）：异步操作由页面侧 __mtTest.runAsync()
 // 落到 __mtTest.last() 里轮询取 —— 端点保持极简，不是一个通用服务器。
 // ─────────────────────────────────────────────────────────────────────────────
 import Foundation
 import Network
+import QuartzCore
 import WebKit
+
+/// BEL-361 (T2-0)：原生热桥 DEBUG-only 环形性能 span 缓冲（512 条，NSLock 线程安全）。
+/// 整份随 test-bridge.swift 裹在 `#if DEBUG ... #endif` 内；Release 包零符号。
+struct MTPerfSpanToken {
+    let name: String
+    let startSec: CFTimeInterval
+    let isMainThread: Bool
+    let wallMs: Double
+}
+
+final class MTPerfSpans {
+    static let shared = MTPerfSpans()
+    static let capacity = 512
+
+    private struct Entry {
+        let name: String
+        let durMs: Double
+        let isMainThread: Bool
+        let ts: Double
+        let meta: String
+    }
+
+    private let lock = NSLock()
+    private var ring: [Entry] = []
+
+    static func begin(_ name: String) -> MTPerfSpanToken {
+        MTPerfSpanToken(
+            name: name,
+            startSec: CACurrentMediaTime(),
+            isMainThread: Thread.isMainThread,
+            wallMs: Date().timeIntervalSince1970 * 1000.0
+        )
+    }
+
+    static func end(_ token: MTPerfSpanToken, meta: String = "") {
+        let durMs = (CACurrentMediaTime() - token.startSec) * 1000.0
+        shared.append(Entry(
+            name: token.name,
+            durMs: (durMs * 100.0).rounded() / 100.0,
+            isMainThread: token.isMainThread,
+            ts: token.wallMs.rounded(),
+            meta: meta
+        ))
+    }
+
+    static func record(_ name: String, durMs: Double, meta: String = "") {
+        shared.append(Entry(
+            name: name,
+            durMs: (durMs * 100.0).rounded() / 100.0,
+            isMainThread: Thread.isMainThread,
+            ts: (Date().timeIntervalSince1970 * 1000.0).rounded(),
+            meta: meta
+        ))
+    }
+
+    private func append(_ entry: Entry) {
+        lock.lock()
+        if ring.count >= Self.capacity {
+            ring.removeFirst(ring.count - Self.capacity + 1)
+        }
+        ring.append(entry)
+        lock.unlock()
+    }
+
+    static func reset() {
+        shared.lock.lock()
+        shared.ring.removeAll(keepingCapacity: true)
+        shared.lock.unlock()
+    }
+
+    static func snapshotJSON() -> String {
+        shared.lock.lock()
+        let snap = shared.ring
+        shared.lock.unlock()
+        let arr: [[String: Any]] = snap.map { e in
+            [
+                "name": e.name,
+                "durMs": e.durMs,
+                "isMainThread": e.isMainThread,
+                "ts": e.ts,
+                "meta": e.meta,
+            ]
+        }
+        guard let data = try? JSONSerialization.data(withJSONObject: arr),
+              let json = String(data: data, encoding: .utf8) else {
+            return "[]"
+        }
+        return json
+    }
+}
 
 final class MTTestBridge {
     static let shared = MTTestBridge()
@@ -87,8 +180,8 @@ final class MTTestBridge {
     }
 
     /// 极简 HTTP/1.1 解析：头 + Content-Length 定 body。头没收全 / body 没收全都返回
-    /// nil（等下一包）。只认识 /ping 与 /eval，别的一律 404。
-    private static func parse(_ raw: Data) -> (path: String, body: Data)? {
+    /// nil（等下一包）。只认识 /ping、/eval、/perf、/perf/reset，别的一律 404。
+    private static func parse(_ raw: Data) -> (method: String, path: String, body: Data)? {
         guard let headEnd = raw.range(of: Data("\r\n\r\n".utf8)) else { return nil }
         guard let head = String(data: raw[..<headEnd.lowerBound], encoding: .utf8) else { return nil }
         let lines = head.components(separatedBy: "\r\n")
@@ -104,12 +197,19 @@ final class MTTestBridge {
         }
         let bodyStart = headEnd.upperBound
         guard raw.count - bodyStart >= length else { return nil }
-        return (String(parts[1]), raw[bodyStart..<bodyStart + length])
+        let rawPath = String(parts[1])
+        let cleanPath = rawPath.split(separator: "?", maxSplits: 1).first.map(String.init) ?? rawPath
+        return (String(parts[0]).uppercased(), cleanPath, raw[bodyStart..<bodyStart + length])
     }
 
-    private func respond(_ conn: NWConnection, to req: (path: String, body: Data)) {
+    private func respond(_ conn: NWConnection, to req: (method: String, path: String, body: Data)) {
         if req.path == "/ping" {
             send(conn, 200, #"{"ok":true,"bridge":"mt-test"}"#)
+        } else if req.path == "/perf" && req.method == "GET" {
+            send(conn, 200, MTPerfSpans.snapshotJSON())
+        } else if req.path == "/perf/reset" && req.method == "POST" {
+            MTPerfSpans.reset()
+            send(conn, 200, #"{"ok":true}"#)
         } else if req.path == "/eval" {
             guard let js = String(data: req.body, encoding: .utf8), !js.isEmpty else {
                 send(conn, 400, #"{"ok":false,"error":"empty body"}"#)

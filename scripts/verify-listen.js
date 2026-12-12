@@ -21,7 +21,27 @@ const ROOT = path.join(__dirname, '..');
 const { launchChrome } = require(path.join(ROOT, 'test/layout/chrome.js'));
 const { CDP } = require(path.join(ROOT, 'test/layout/cdp.js'));
 
-const SRC = path.join(ROOT, 'dist-app');
+const ARGV = process.argv.slice(2);
+const FLAVOR = (() => {
+  const i = ARGV.indexOf('--flavor');
+  if (i >= 0 && ARGV[i + 1] === 'china') return 'china';
+  return ARGV.includes('--flavor=china') ? 'china' : 'global';
+})();
+const VP = (() => {
+  if (ARGV.includes('--narrow')) return { width: 390, height: 844, mobile: true };
+  if (ARGV.includes('--wide')) return { width: 1024, height: 768, mobile: false };
+  const i = ARGV.indexOf('--viewport');
+  const raw = i >= 0 ? String(ARGV[i + 1] || '') : '';
+  const m = raw.match(/^(\d+)x(\d+)$/i);
+  if (m) {
+    const w = parseInt(m[1], 10);
+    const h = parseInt(m[2], 10);
+    return { width: w, height: h, mobile: w < 720 };
+  }
+  return null;
+})();
+const APP_DIR = FLAVOR === 'china' ? 'dist-app-china' : 'dist-app';
+const SRC = path.join(ROOT, APP_DIR);
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -136,7 +156,7 @@ const FAKE_BRIDGES = `(() => {
 
 (async () => {
   for (const f of ['Main.html', 'Script.js', 'Style.css']) {
-    if (!fs.existsSync(path.join(SRC, f))) { console.error(`✗ dist-app/${f} 不存在 —— 先跑 node build.js`); process.exit(1); }
+    if (!fs.existsSync(path.join(SRC, f))) { console.error(`✗ ${APP_DIR}/${f} 不存在 —— 先跑 node build.js${FLAVOR === 'china' ? ' --flavor china' : ''}`); process.exit(1); }
   }
   // dist-app 是**构建产物**。只检查它存在是不够的：2026-09-08 实测，删掉了一个按钮却
   // 没重新构建，这个脚本照旧跑旧包、照旧打印「全部通过」—— 一个宣称验证了某功能的测试，
@@ -157,7 +177,9 @@ const FAKE_BRIDGES = `(() => {
   }
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const chrome = await launchChrome(['--autoplay-policy=no-user-gesture-required']);
+  const chromeArgs = ['--autoplay-policy=no-user-gesture-required'];
+  if (VP) chromeArgs.push(`--window-size=${VP.width},${VP.height}`);
+  const chrome = await launchChrome(chromeArgs);
   const problems = [];
   const need = (c, msg) => { if (!c) problems.push(msg); };
   let cdp, sessionId;
@@ -172,6 +194,11 @@ const FAKE_BRIDGES = `(() => {
     await cdp.send('Runtime.enable', {}, sessionId);
     cdp.listeners.push({ event: 'Runtime.exceptionThrown', fn: (p) => problems.push('EXCEPTION ' + ((p.exceptionDetails.exception || {}).description || p.exceptionDetails.text)) });
     await cdp.send('Page.enable', {}, sessionId);
+    if (VP) {
+      await cdp.send('Emulation.setDeviceMetricsOverride', {
+        width: VP.width, height: VP.height, deviceScaleFactor: 2, mobile: VP.mobile,
+      }, sessionId);
+    }
     await cdp.send('Page.navigate', { url: base + '/Base.lproj/Main.html' }, sessionId);
     await sleep(2000);
 

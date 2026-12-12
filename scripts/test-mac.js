@@ -10,6 +10,8 @@
 //   npm run test:mac -- --skip-build # App 已在跑（Debug 包），只连端点
 //   npm run test:mac -- --probe      # 只出能力探针报告（step 0）
 //   npm run test:mac -- --eval '<js>' # 对在跑的 App 一次性求值（调试用）
+//   npm run test:mac -- --flavor china --wide --rt --out /tmp/mac-rt.json  # BEL-361 (T2-0) 双层 RT + /perf
+//   npm run test:mac -- --flavor global --narrow --skip-build --rt         # 窄窗 RT 探测
 //
 // 两个环境事实（写在这儿免得下次重新发现）：
 //   · Debug 包与正版同 bundle id + 同 team ⇒ **Keychain 共享，登录态被继承** —— 包屏/
@@ -29,9 +31,54 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const PROJ = path.join(ROOT, 'safari-project', 'BelliedMonkey Translator', 'BelliedMonkey Translator.xcodeproj');
-const SCHEME = 'BelliedMonkey Translator (macOS)';
-const DD = path.join(ROOT, '.local', 'mac-debug-dd');
+const ARGV = process.argv.slice(2);
+const FLAVOR = (() => {
+  const i = ARGV.indexOf('--flavor');
+  if (i >= 0 && ARGV[i + 1] === 'china') return 'china';
+  return ARGV.includes('--flavor=china') ? 'china' : 'global';
+})();
+const VIEWPORT_MODE = ARGV.includes('--narrow') ? 'narrow' : (ARGV.includes('--wide') ? 'wide' : null);
+const RT_MODE = ARGV.includes('--rt');
+const RT_OUT = ARGV.indexOf('--out') >= 0 ? ARGV[ARGV.indexOf('--out') + 1] : null;
+const RT_ITERS = (() => {
+  const i = ARGV.indexOf('--iters');
+  const n = i >= 0 ? parseInt(ARGV[i + 1], 10) : 10;
+  return Number.isFinite(n) && n > 0 ? n : 10;
+})();
+const BUNDLE_ID = FLAVOR === 'china' ? 'com.belliedmonkeytranslator.cn' : 'com.belliedmonkeytranslator';
+
+function resolveMacProject(flavor) {
+  if (flavor !== 'china') {
+    return {
+      proj: path.join(ROOT, 'safari-project', 'BelliedMonkey Translator', 'BelliedMonkey Translator.xcodeproj'),
+      scheme: 'BelliedMonkey Translator (macOS)',
+    };
+  }
+  const baseDir = path.join(ROOT, 'safari-project-china');
+  let proj = path.join(baseDir, '大肚猴翻译', '大肚猴翻译.xcodeproj');
+  if (fs.existsSync(baseDir)) {
+    for (const name of fs.readdirSync(baseDir)) {
+      const sub = path.join(baseDir, name);
+      if (!fs.statSync(sub).isDirectory()) continue;
+      const hit = fs.readdirSync(sub).find((f) => f.endsWith('.xcodeproj'));
+      if (hit) { proj = path.join(sub, hit); break; }
+    }
+  }
+  let scheme = '大肚猴翻译 (macOS)';
+  if (fs.existsSync(proj)) {
+    try {
+      const info = JSON.parse(execSync(`xcodebuild -project "${proj}" -list -json`, { encoding: 'utf8' }));
+      const list = (info && info.project && info.project.schemes) || [];
+      scheme = list.find((s) => /\(macOS\)/i.test(s)) || list[0] || scheme;
+    } catch (_) {}
+  }
+  return { proj, scheme };
+}
+
+const MAC_TARGET = resolveMacProject(FLAVOR);
+const PROJ = MAC_TARGET.proj;
+const SCHEME = MAC_TARGET.scheme;
+const DD = path.join(ROOT, '.local', FLAVOR === 'china' ? 'mac-debug-dd-china' : 'mac-debug-dd');
 const PORTS = [];
 for (let p = 8790; p <= 8799; p++) PORTS.push(p);
 let BASE = null;   // 找到活口后钉住（8790–8799 扫第一个 —— 开发机上固定口会被占）
@@ -108,11 +155,60 @@ async function waitPing(ms) {
   return false;
 }
 
+async function getPerfSpans() {
+  const r = await fetch(`${BASE}/perf`);
+  if (!r.ok) throw new Error(`/perf HTTP ${r.status}`);
+  return r.json();
+}
+
+async function resetPerfSpans() {
+  const r = await fetch(`${BASE}/perf/reset`, { method: 'POST', body: '' });
+  if (!r.ok) throw new Error(`/perf/reset HTTP ${r.status}`);
+  return r.json();
+}
+
+function limitProvidersChina(text, what, keep) {
+  const re = /^ {2}providers:\s*\[[^\]]*\],/m;
+  if (!re.test(text)) return text;
+  const list = keep.map((p) => `'${p}'`).join(', ');
+  return text.replace(re, `  providers: [${list}], // CHINA build`);
+}
+
+function resizeMacWindow(mode) {
+  if (!mode) return;
+  const size = mode === 'narrow' ? '{390, 844}' : '{1024, 768}';
+  const appName = FLAVOR === 'china' ? '大肚猴翻译' : 'BelliedMonkey Translator';
+  try {
+    execSync(`osascript -e 'tell application "System Events" to tell process "${appName}" to set size of window 1 to ${size}'`,
+      { env: cleanEnv(), stdio: 'ignore' });
+    log(`  ✓ Mac 窗口已调至 ${mode} (${size})`);
+  } catch (e) {
+    log(`  （提示：未能经 System Events 调整 Mac 窗口大小 ${mode}：${e.message || e}）`);
+  }
+}
+
 // ── 构建 ─────────────────────────────────────────────────────────────────────
 function buildBundleWithHarness() {
-  log('▶ 重建 App 包（带 __mtTest）→ dist-app/');
   const { buildAppBundle } = require(path.join(ROOT, 'build', 'app-bundle.js'));
   const { buildExtBundle } = require(path.join(ROOT, 'build', 'ext-bundle.js'));
+  if (FLAVOR === 'china') {
+    log('▶ 刷 dist-china 并重建中国版 App 包（带 __mtTest）→ dist-app-china/');
+    const b = spawnSync('node', [path.join(ROOT, 'build.js'), '--flavor', 'china'], { stdio: 'inherit', env: cleanEnv() });
+    if (b.status !== 0) die('node build.js --flavor china 失败');
+    const distChina = path.join(ROOT, 'dist-china');
+    buildAppBundle(path.join(ROOT, 'dist-app-china'), log, {
+      genRoot: distChina,
+      flavor: 'china',
+      sentryFlavor: 'china',
+      rewriteHostLiterals: true,
+      limitProviders: limitProvidersChina,
+      testHarness: true,
+    });
+    buildExtBundle(path.join(ROOT, 'dist-app-china'), log, { genRoot: distChina });
+    log('  （正常 node build.js --flavor china 会把 harness 冲掉 —— 出货包不带它）');
+    return;
+  }
+  log('▶ 重建 App 包（带 __mtTest）→ dist-app/');
   // 两个都要写：app:sync 的过期守卫比对 FILES 五件（Main/Script/Style/ExtEngine/ExtCopy），
   // 只刷前三件会被拦 —— 这不是守卫刁难，是「灌进工程的必须是完整一套」的纪律。
   buildAppBundle(path.join(ROOT, 'dist-app'), log, { testHarness: true });
@@ -121,12 +217,14 @@ function buildBundleWithHarness() {
 }
 
 function runAppSync() {
-  // app:sync 有一条过期守卫：**两个 flavor 的 dist 都必须比源码新**（缺一边就拒绝整次同步）。
-  // 本脚本只重建 global 的 dist-app，所以这里先把 china 那份也刷出来 —— 否则整轮 M1–M9 会停在
-  // 「✗ dist-app-china/ 比源码旧」，看起来像功能回归，其实一行都没跑。
-  log('▶ 刷 dist-china（app:sync 要求两个 flavor 都新）');
-  const b = spawnSync('node', [path.join(ROOT, 'build.js'), '--flavor', 'china'], { stdio: 'ignore', env: cleanEnv() });
-  if (b.status !== 0) die('node build.js --flavor china 失败');
+  if (FLAVOR !== 'china') {
+    // app:sync 有一条过期守卫：**两个 flavor 的 dist 都必须比源码新**（缺一边就拒绝整次同步）。
+    // 本脚本只重建 global 的 dist-app，所以这里先把 china 那份也刷出来 —— 否则整轮 M1–M9 会停在
+    // 「✗ dist-app-china/ 比源码旧」，看起来像功能回归，其实一行都没跑。
+    log('▶ 刷 dist-china（app:sync 要求两个 flavor 都新）');
+    const b = spawnSync('node', [path.join(ROOT, 'build.js'), '--flavor', 'china'], { stdio: 'ignore', env: cleanEnv() });
+    if (b.status !== 0) die('node build.js --flavor china 失败');
+  }
   log('▶ app:sync（补丁 ViewController + 把 dist-app 灌进工程树）');
   const r = spawnSync('node', [path.join(ROOT, 'scripts', 'sync-app-assets.js')], { stdio: 'inherit', env: cleanEnv() });
   if (r.status !== 0) die('app:sync 失败');
@@ -155,9 +253,9 @@ function findProduct() {
 function launch() {
   const app = findProduct();
   // 同 bundle id：先温和退出在跑的那份（可能是正版 —— 验证完重开即可），再开 Debug 包。
-  try { execSync(`osascript -e 'quit app id "com.belliedmonkeytranslator"'`, { env: cleanEnv(), stdio: 'ignore' }); } catch (_) {}
+  try { execSync(`osascript -e 'quit app id "${BUNDLE_ID}"'`, { env: cleanEnv(), stdio: 'ignore' }); } catch (_) {}
   // 真退出要等进程真的走掉：`open` 的 -600（procNotFound）多半就是与「正在退出」抢。
-  try { execSync('pkill -f "BelliedMonkey Translator.app/Contents/MacOS" || true', { env: cleanEnv(), stdio: 'ignore' }); } catch (_) {}
+  try { execSync(`pkill -f "${path.basename(app)}/Contents/MacOS" || true`, { env: cleanEnv(), stdio: 'ignore' }); } catch (_) {}
   sleep(1800);
   log('▶ 起 Debug 包：' + app);
   let last = null;
@@ -186,7 +284,7 @@ function shot(tag) {
 // 陈旧的 stt-stop 回执与重试风暴（2026-10-05 实测：ready→ended→granted→ended 循环到
 // 「转写连接中断」），换新进程即消 —— 风暴本身的根因另立 issue 追。
 async function relaunchApp() {
-  try { execSync(`osascript -e 'quit app id "com.belliedmonkeytranslator"'`, { env: cleanEnv(), stdio: 'ignore' }); } catch (_) {}
+  try { execSync(`osascript -e 'quit app id "${BUNDLE_ID}"'`, { env: cleanEnv(), stdio: 'ignore' }); } catch (_) {}
   sleep(1500);
   const app = findProduct();
   // open 偶发 -600（LaunchServices 与退出竞态）—— 重试三记，间隔 2s。
@@ -954,6 +1052,121 @@ async function runCases() {
   return fail;
 }
 
+async function runMacRtSuite() {
+  log(`\n═══ BEL-361 (T2-0) Mac Tier 1 RT Suite (flavor=${FLAVOR}, viewport=${VIEWPORT_MODE || 'current'}, N=${RT_ITERS}) ═══`);
+  if (VIEWPORT_MODE) {
+    resizeMacWindow(VIEWPORT_MODE);
+    await sleep(500);
+  }
+  await resetPerfSpans();
+  const jsResJson = await runAsync(`(async () => {
+    const N = ${RT_ITERS};
+    const $ = (id) => document.getElementById(id);
+    const rt = window.__mtTest && window.__mtTest.rt;
+    if (!rt) throw new Error('window.__mtTest.rt missing');
+    const isWide = window.innerWidth >= 720;
+    const settle = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    rt.install();
+    rt.reset();
+
+    if ($('signed-in') && !$('signed-in').hidden) {
+      for (let i = 0; i < N; i++) {
+        if ($('settings-counts')) $('settings-counts').textContent = '';
+        await rt.measure('gear_open_settings',
+          () => { $('gear').click(); },
+          () => !$('app-settings').hidden && ($('settings-counts').textContent || '').length > 0,
+          { timeoutMs: 5000 });
+        await settle();
+
+        if (!isWide && $('engine_keys_row') && !$('settings-home').hidden) {
+          await rt.measure('settings_drill_engines',
+            () => { $('engine_keys_row').click(); },
+            () => !$('sec-engines').hidden,
+            { timeoutMs: 3000 });
+          await settle();
+          await rt.measure('settings_subpage_back',
+            () => { $('settings-subpage-back').click(); },
+            () => !$('settings-home').hidden,
+            { timeoutMs: 3000 });
+          await settle();
+        } else if (isWide) {
+          const panes = ['sec-langpacks', 'sec-features', 'sec-account', 'sec-about', 'sec-language'];
+          const tgt = panes[i % panes.length];
+          await rt.measure('settings_sidebar_switch',
+            () => { const b = document.querySelector('#settings-nav button[data-sec="' + tgt + '"]'); if (b) b.click(); },
+            () => !$(tgt).hidden,
+            { timeoutMs: 3000 });
+          await settle();
+        }
+
+        if ($('app-counts')) $('app-counts').textContent = '';
+        await rt.measure('settings_close',
+          () => { $('settings-back').click(); },
+          () => $('app-settings').hidden && !$('signed-in').hidden && ($('app-counts').textContent || '').length > 0,
+          { timeoutMs: 5000 });
+        await settle();
+      }
+      for (let i = 0; i < N; i++) {
+        await rt.measure('review_enter',
+          () => { $('review').click(); },
+          () => !$('review-view').hidden,
+          { timeoutMs: 5000 });
+        await settle();
+        if ($('app-counts')) $('app-counts').textContent = '';
+        await rt.measure('review_back',
+          () => { $('review-back').click(); },
+          () => $('review-view').hidden && !$('signed-in').hidden && ($('app-counts').textContent || '').length > 0,
+          { timeoutMs: 5000 });
+        await settle();
+      }
+      if ($('app-docs-entry') && !$('app-docs-entry').hidden) {
+        for (let i = 0; i < N; i++) {
+          await rt.measure('docs_enter',
+            () => { $('app-docs-entry').click(); },
+            () => !$('app-docs').hidden,
+            { timeoutMs: 4000 });
+          await settle();
+          await rt.measure('docs_back',
+            () => { $('app-docs-back').click(); },
+            () => $('app-docs').hidden && !$('signed-in').hidden,
+            { timeoutMs: 4000 });
+          await settle();
+        }
+      }
+    }
+    return JSON.stringify({
+      width: window.innerWidth,
+      height: window.innerHeight,
+      signedIn: !!($('signed-in') && !$('signed-in').hidden),
+      summary: rt.summary(),
+    });
+  })()`, 180000);
+
+  const jsRes = JSON.parse(jsResJson);
+  const nativeSpans = await getPerfSpans();
+  const report = {
+    schema: 'bel361-tier1-mac-rt-v1',
+    generatedAt: new Date().toISOString(),
+    flavor: FLAVOR,
+    viewport: { width: jsRes.width, height: jsRes.height, mode: VIEWPORT_MODE || (jsRes.width >= 720 ? 'wide' : 'narrow') },
+    iters: RT_ITERS,
+    signedIn: jsRes.signedIn,
+    jsSummary: jsRes.summary,
+    nativeSpans,
+  };
+  log('\n── Mac JS Button RT (P50 / P90 / P99 ms) ──');
+  for (const r of (jsRes.summary && jsRes.summary.rows) || []) {
+    log(`  ${r.label.padEnd(26)} fb=${r.rt_fb_ms.p50}/${r.rt_fb_ms.p90}/${r.rt_fb_ms.p99}  done=${r.rt_done_ms.p50}/${r.rt_done_ms.p90}/${r.rt_done_ms.p99}  maxGap=${r.maxFrameGapMs}ms`);
+  }
+  log(`  Native /perf spans: ${nativeSpans.length}`);
+  if (RT_OUT) {
+    fs.mkdirSync(path.dirname(path.resolve(RT_OUT)), { recursive: true });
+    fs.writeFileSync(RT_OUT, JSON.stringify(report, null, 2));
+    log(`✓ JSON 报告已写入 ${RT_OUT}`);
+  }
+  return 0;
+}
+
 // ── main ─────────────────────────────────────────────────────────────────────
 async function main() {
   try { await stashS(evalOk); } catch (_) {}   // 先存原值（拿不到就继续，不挡测试）
@@ -987,6 +1200,12 @@ async function main() {
   log('▶ 等 /ping …');
   if (!(await waitPing(90000))) { shot('no-ping'); die('90s 内 /ping 不通 —— 端点没起来（DEBUG 条件没编进？端口被占？）'); }
   log('  ✓ 端点通了（' + BASE + '）');
+
+  if (RT_MODE) {
+    return runMacRtSuite();
+  }
+
+  if (VIEWPORT_MODE) resizeMacWindow(VIEWPORT_MODE);
 
   await probe();
   if (probeOnly) return 0;

@@ -184,6 +184,10 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any], let type = body["type"] as? String else { return }
+#if DEBUG
+        let _sp = MTPerfSpans.begin("speech.msg")
+        defer { MTPerfSpans.end(_sp, meta: type) }
+#endif
         switch type {
         case "stt-probe":  sttProbe(locales: strings(body["locales"]), req: (body["req"] as? String) ?? "")
         case "diag-audio":
@@ -277,6 +281,10 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             emit(["type": "stt-state", "state": "unsupported", "reason": "os", "req": req]); return
         }
         Task {
+#if DEBUG
+            let _sp = MTPerfSpans.begin("speech.sttProbe")
+            defer { MTPerfSpans.end(_sp, meta: locales.joined(separator: ",")) }
+#endif
             guard SpeechTranscriber.isAvailable else {
                 self.emit(["type": "stt-state", "state": "unsupported", "reason": "os", "req": req]); return
             }
@@ -1712,6 +1720,10 @@ final class MTDeviceSpeech {
 
     /// tts-state 同时带系统语音后端的可用语言（`system` / `systemLangs`），JS 的 `browser` 引擎据此决定走原生还是 WebKit。
     func probe(models v: Any?, systemLangs: [String]) {
+#if DEBUG
+        let _sp = MTPerfSpans.begin("speech.ttsProbe")
+        defer { MTPerfSpans.end(_sp) }
+#endif
         let list = parse(v)
         for m in list { models[m.lang] = m }
 #if canImport(SherpaOnnx)
@@ -1793,6 +1805,10 @@ final class MTDeviceSpeech {
 
     func speak(_ body: [String: Any]) {
         guard let id = body["id"] as? String, let text = body["text"] as? String, let lang = body["lang"] as? String else { return }
+#if DEBUG
+        let _sp = MTPerfSpans.begin("speech.ttsSpeak")
+        defer { MTPerfSpans.end(_sp, meta: "device:" + lang) }
+#endif
         let rate = (body["rate"] as? Double) ?? 1.0
 #if canImport(SherpaOnnx)
         guard let m = models[lang], installed(m) else { emit?(["type": "tts-failed", "id": id, "reason": "lang"]); return }
@@ -1955,6 +1971,10 @@ final class MTSystemSpeech: NSObject {
 
     func speak(_ body: [String: Any]) {
         guard let id = body["id"] as? String, let text = body["text"] as? String, let lang = body["lang"] as? String else { return }
+#if DEBUG
+        let _sp = MTPerfSpans.begin("speech.ttsSpeak")
+        defer { MTPerfSpans.end(_sp, meta: "system:" + lang) }
+#endif
         let rate = (body["rate"] as? Double) ?? 1.0
         let preferred = (body["voice"] as? String) ?? ""
         guard let voice = MTSystemSpeech.pick(lang: lang, preferred: preferred) else { emit?(["type": "tts-failed", "id": id, "reason": "lang"]); return }

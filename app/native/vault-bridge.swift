@@ -28,6 +28,10 @@ final class MTVault: NSObject, WKScriptMessageHandler {
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any], let type = body["type"] as? String else { return }
+#if DEBUG
+        let _sp = MTPerfSpans.begin("vault.msg")
+        defer { MTPerfSpans.end(_sp, meta: type) }
+#endif
         switch type {
         case "vault-sync": sync(body)
         case "vault-clear": clear()
@@ -39,6 +43,10 @@ final class MTVault: NSObject, WKScriptMessageHandler {
     }
 
     private func sync(_ body: [String: Any]) {
+#if DEBUG
+        let _sp = MTPerfSpans.begin("vault.write")
+        defer { MTPerfSpans.end(_sp) }
+#endif
         let nonSecret = (body["nonSecret"] as? [String: Any]) ?? [:]
         let secret = (body["secret"] as? [String: Any]) ?? [:]
 

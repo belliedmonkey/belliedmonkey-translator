@@ -36,6 +36,10 @@ final class MTSecureStore: NSObject, WKScriptMessageHandler {
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any], let type = body["type"] as? String else { return }
+#if DEBUG
+        let _sp = MTPerfSpans.begin("secureStore.msg")
+        defer { MTPerfSpans.end(_sp, meta: type) }
+#endif
         let account = ((body["account"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let req = (body["req"] as? String) ?? ""
         guard !account.isEmpty, account.count <= 64, !account.contains("/"), !account.contains("..") else {
