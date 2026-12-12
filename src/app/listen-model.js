@@ -245,9 +245,38 @@ const listenModel = (() => {
   // hidden=false 是空操作。视图静态渲染，不需要状态。
 
   // 画布：视图挂载时赋实现（listen-view.jsx），默认 no-op。
+  // BEL-362 P0-3：batchView 把 open()/配置回填里连续多次 canvas.view 合并成 1 次 flushSync，
+  // 消除 listen_enter / subs_enter 首帧 7–9× 同步重渲染爆发；批次外调用仍同步直达。
+  let viewImpl = (_area) => {};
+  let viewBatchDepth = 0;
+  let viewBatchDirty = false;
+  let viewBatchArea = '';
+  function flushCanvasView(area) {
+    if (viewBatchDepth > 0) {
+      viewBatchDirty = true;
+      viewBatchArea = area || viewBatchArea || 'state';
+      return;
+    }
+    viewImpl(area);
+  }
+  function batchView(fn) {
+    viewBatchDepth++;
+    try {
+      return fn();
+    } finally {
+      viewBatchDepth--;
+      if (viewBatchDepth === 0 && viewBatchDirty) {
+        const area = viewBatchArea;
+        viewBatchDirty = false;
+        viewBatchArea = '';
+        viewImpl(area);
+      }
+    }
+  }
   const canvas = {
     entry() {},                       // 入口卡（独立 store，不连坐主视图）
-    view(_area) {},                   // 'mode' | 'clock' | 'state' | 'note' | 'now' | 'history' | 'show' | 'summary' | 'pip' | 'langs'
+    get view() { return flushCanvasView; },
+    set view(fn) { viewImpl = typeof fn === 'function' ? fn : (() => {}); },
     pipRectOn() {},                   // 视图挂载时覆盖：启/停 pip 预览矩形的几何监听
     pipRectOff() {},
   };
@@ -321,6 +350,11 @@ const listenModel = (() => {
           targetLang: target,
           myLang,
           autoSpeak: !sub && s.listenAutoSpeak !== false,
+          rawAutoSpeak: s.listenAutoSpeak !== false,
+          subtitleCapture: s.subtitleCapture !== false,
+          selMyLang: B(s.listenMyLang) || B(s.uiLang !== 'auto' ? s.uiLang : '')
+            || B(navigator.language) || 'zh',
+          selOtherLang: B(s.listenOtherLang) || 'en',
           fontScale: C.fontStep(s.subtitleFontScale, 0),
           captureOn: sub ? s.subtitleCapture !== false : s.listenCapture !== false,
           mode: sub ? 'subtitle' : 'conv',
@@ -487,6 +521,21 @@ const listenModel = (() => {
       // 会把全局结论换成别的 round 的（第 4 轮问题 1/4）。
       probe = deviceBridge() ? await NativeSpeech.probe(locales) : null;
       ok = deviceBridge() && !!(probe && probe.ok);
+      // BEL-362 P0-3：已知语言包全部装好时顺手同步 prep.assets，避免重进对话页再发一轮重复探针。
+      if (packsPending) {
+        prep.probed = false;
+      } else if (ok && FirstRun.asrInstalled(probe)) {
+        for (const loc of locales) {
+          const code = FirstRun.baseCode(loc);
+          if (code) prep.assets.asr[code] = true;
+        }
+        try {
+          if (NativeSpeech.lidResult && NativeSpeech.lidResult() && NativeSpeech.lidResult().ok) prep.assets.lid = true;
+        } catch (_) {}
+        try {
+          if (NativeSpeech.vadResult && NativeSpeech.vadResult() && NativeSpeech.vadResult().ok) prep.assets.vad = true;
+        } catch (_) {}
+      }
     } catch (_) { ok = false; }
     try { canvas.view('langs'); } catch (_) {}   // 探到支持的语种清单 ⇒ 下拉只列支持的
     // 探针没落定（超时）**不是**「不可用」：保留上一次入口状态，别把已就绪的入口灰掉。
@@ -1695,31 +1744,57 @@ const listenModel = (() => {
     if (warmJob !== job) return;
     if (mode === 'subtitle' || !deviceBridge()) { prep.probed = true; canvas.view('state'); return; }
     const langs = pairLangs();
+    const needAsr = langs.filter((c) => prep.assets.asr[c] !== true);
+    const needLid = prep.assets.lid !== true;
+    const needVad = prep.assets.vad !== true;
+    // BEL-362 P0-3：当前语言对的 ASR + LID + VAD 均已确认就绪且无名额卡时直接复用缓存，零重复探针。
+    if (!needAsr.length && !needLid && !needVad && !prep.quotaFull) {
+      prep.probed = true;
+      prep.running = false;
+      prep.stalled = false;
+      prep.quotaFull = null;
+      canvas.view('state');
+      return;
+    }
+    const toProbeAsr = prep.quotaFull ? langs : needAsr;
     try {
-      for (const code of langs) {
-        if (warmJob !== job) return;
-        let ready = false;
-        try {
-          const r = await NativeSpeech.probe([C.toLocale(code)]);
-          ready = FirstRun.asrInstalled(r);
-        } catch (_) { ready = false; }
-        if (warmJob !== job) return;
-        prep.assets.asr[code] = ready;
+      const tasks = [];
+      for (const code of toProbeAsr) {
+        tasks.push((async () => {
+          let ready = false;
+          try {
+            const r = await NativeSpeech.probe([C.toLocale(code)]);
+            ready = FirstRun.asrInstalled(r);
+          } catch (_) { ready = false; }
+          if (warmJob !== job) return;
+          prep.assets.asr[code] = ready;
+        })());
       }
-      try {
-        const lm = lidModel();
-        if (lm && NativeSpeech.lidProbe) {
-          const lr = await NativeSpeech.lidProbe(lm);
-          prep.assets.lid = !!(lr && lr.ok);
-        } else prep.assets.lid = true;
-      } catch (_) { prep.assets.lid = false; }
-      try {
-        const vm = vadModel();
-        if (vm && NativeSpeech.vadProbe) {
-          const vr = await NativeSpeech.vadProbe(vm);
-          prep.assets.vad = !!(vr && vr.ok);
-        } else prep.assets.vad = true;
-      } catch (_) { prep.assets.vad = false; }
+      if (needLid) {
+        tasks.push((async () => {
+          try {
+            const lm = lidModel();
+            if (lm && NativeSpeech.lidProbe) {
+              const lr = await NativeSpeech.lidProbe(lm);
+              if (warmJob !== job) return;
+              prep.assets.lid = !!(lr && lr.ok);
+            } else prep.assets.lid = true;
+          } catch (_) { if (warmJob === job) prep.assets.lid = false; }
+        })());
+      }
+      if (needVad) {
+        tasks.push((async () => {
+          try {
+            const vm = vadModel();
+            if (vm && NativeSpeech.vadProbe) {
+              const vr = await NativeSpeech.vadProbe(vm);
+              if (warmJob !== job) return;
+              prep.assets.vad = !!(vr && vr.ok);
+            } else prep.assets.vad = true;
+          } catch (_) { if (warmJob === job) prep.assets.vad = false; }
+        })());
+      }
+      if (tasks.length) await Promise.all(tasks);
     } catch (_) {}
     if (warmJob !== job) return;
     prep.probed = true;
@@ -3429,7 +3504,7 @@ const listenModel = (() => {
     // 用户什么都没点，不该因为 LID 听到一门新语言就悄悄下 105MB（2026-10-07 真机批 28：
     // 首启按 zh/en 下好之后进听译，LID 认出泰语 ⇒ 又开下泰语朗读包、卡在「准备中…」）。
     // 没有那个包不影响听译：朗读那一步会回落系统语音（既有行为）。
-    if (!epopts.skipTts && deviceTts() && !ptt && deviceBridge()) {
+    if (!epopts.skipTts && deviceTts() && mode !== 'subtitle' && !ptt && deviceBridge()) {
       // 四处首播同一个下载入口（§9.1.1）：模型缺失时 LearnTTS.ensureDeviceReady 自己下载，
       // 进度回到这里画成 downloading 态（与转写语言包共用一种态）。
       const rd = await LearnTTS.ensureDeviceReady((m) => {
@@ -3680,9 +3755,13 @@ const listenModel = (() => {
     if (seg) {
       const s0 = seg;
       // 收尾（第四轮）：settle('end') 把等待中的立即交旧路、在飞那段最多等 3s（超时作废），
-      // 之后才 dispose。调用方（leave）要 await 这个 promise，别在收尾前清账本。
-      try { settleP = Promise.resolve(s0.settle('end')).then(() => { try { s0.dispose(); } catch (_) {} }); }
-      catch (_) { try { s0.dispose(); } catch (_) {} }
+      // 之后才 dispose（成功或异常都必须收掉计时器）。
+      try {
+        settleP = Promise.resolve(s0.settle('end')).then(
+          () => { try { s0.dispose(); } catch (_) {} },
+          () => { try { s0.dispose(); } catch (_) {} },
+        );
+      } catch (_) { try { s0.dispose(); } catch (_) {} }
     }
     segSpeakN = 0;
     if (inc) inc.reset();
@@ -3713,15 +3792,18 @@ const listenModel = (() => {
   // 页内确认（LearnDialog）：App 的 WKWebView 没有原生确认框，window.confirm 恒为 false。
   // 离开页 = 用户主动结束会话。布局/尺寸变化路径禁止调用 leave（INV-1）。
   async function leave() {
+    let settleBg = null;
     if (session && phase !== 'ended' && phase !== 'idle') {
       const ask = session.mode === 'subtitle' ? t('subtitle_leave_confirm', '还在听。离开会结束这次字幕，已出的句子保留。') : t('listen_leave_confirm', '还在听。离开会结束这次对话，已听的句子保留。');
       if (!(await LearnDialog.confirm(ask, { ok: t('listen_leave_ok', '结束并离开') }))) return;
-      await end();   // 「结束并离开」也走 end 流程：最多等 3 秒收尾，再清理（第四轮 P1-3）
+      // BEL-362 P0-3：立即切回首页，不卡在 s0.settle('end')（最多 3s）上；
+      // end() 已同步停麦/关 socket/停保活，并在后台完成 s0.settle('end') -> s0.dispose()。
+      settleBg = end();
     }
     gen++;
     if (clockTimer) { clearInterval(clockTimer); clockTimer = 0; }
     session = null; phase = 'idle';
-    if (seg) { try { seg.dispose(); } catch (_) {} }   // P1-1：清掉计时器，停掉旧会话的在途
+    if (!settleBg && seg) { try { seg.dispose(); } catch (_) {} }   // P1-1：清掉计时器，停掉旧会话的在途
     seg = null; segDegrade = false; segSpeakN = 0;
     $('app-listen').hidden = true;   // shell 级直写（JSX 恒 true，React 不覆盖 —— 头注释）
     // BEL-342：陪跑界面结束（finished ≠ 开麦/成功）。
@@ -3732,9 +3814,11 @@ const listenModel = (() => {
     // 两个首页互斥：显式来源之外的那一页也压住，避免退出时两页同时可见。
     $('signed-in').hidden = cameFrom !== 'signed-in';
     $('signed-out').hidden = cameFrom !== 'signed-out';
+    if (settleBg && typeof settleBg.catch === 'function') settleBg.catch(() => {});
     // 回首页时把入口状态按**当下的系统真实资产状态**重算一次（第 4 轮问题 1）：会话期间
     // 的探针（切语言触发的 storage 变更）可能留下过时结论，离开不重算就会把入口钉成灰的。
-    try { await refreshEntry(); } catch (_) {}
+    // 不阻塞切页返回，在后台完成刷新。
+    try { Promise.resolve(refreshEntry()).catch(() => {}); } catch (_) {}
   }
   // P1-2：当前登录态只从宿主显式注入的 getter 读（shell 的 currentSession）。
   // 没有 getter 就是「未知 → 按未登录处理」；绝不读 #signed-in.hidden 猜。
@@ -3789,36 +3873,63 @@ const listenModel = (() => {
     $(cameFrom).hidden = true;
     refreshGrantBalance(true);
     $('app-listen').hidden = false;   // shell 级直写（同上）
-    note('');
-    paintMode();
-    canvas.view('history'); canvas.view('now'); canvas.view('summary');   // 原开页收小结卡：原 :712 直写 hidden=true
-    // BEL-273：进入听译/字幕就预检麦克风权限（只读，不弹框）。
-    micPermEnter();
-    if (mode === 'subtitle') {
-      readCfg().then((c) => { if (mode === 'subtitle' && !session) { cfg = c; canvas.view('state'); } });
+    // BEL-362 P0-3：把 open() 同步阶段的 note / paintMode / history / now / summary / micPermEnter / state
+    // 全部合并为 1 次 flushSync，消除进入听译/实时字幕时的 7–9× 连续整树提交。
+    batchView(() => {
+      note('');
+      paintMode(true);
+      canvas.view('history'); canvas.view('now'); canvas.view('summary');   // 原开页收小结卡：原 :712 直写 hidden=true
+      // BEL-273：进入听译/字幕就预检麦克风权限（只读，不弹框）。
+      micPermEnter();
       canvas.view('state');
+    });
+    if (mode === 'subtitle') {
+      readCfg().then((c) => {
+        if (mode === 'subtitle' && !session) {
+          batchView(() => {
+            cfg = c;
+            subsCaptureVal = c.subtitleCapture !== false;
+            canvas.view('mode');
+            canvas.view('state');
+          });
+        }
+      });
       return;
     }
     // 对话页（改稿 D，2026-10-09）**不再一进来就开麦**：点底部那两个键才开始收音 / 开麦。
     // 只把配置读起来（语言名、灰掉原因要它），会话建在第一次点键那一刻。
-    readCfg().then((c) => { if (!session) { cfg = c; keepLangSel(); canvas.view('state'); warmPacks(); } });
-    canvas.view('state');
+    readCfg().then((c) => {
+      if (!session) {
+        batchView(() => {
+          cfg = c;
+          mySelVal = c.selMyLang || mySelVal;
+          otherSelVal = c.selOtherLang || otherSelVal;
+          autoSpeakVal = c.rawAutoSpeak !== false;
+          subsCaptureVal = c.subtitleCapture !== false;
+          canvas.view('mode');
+          canvas.view('state');
+          warmPacks();
+        });
+      }
+    });
   }
 
   // 两种用法共用这一页：只切文案与几个只属于对话的控件（§9.8 表：没有 ↔ / 给对方看 / 朗读 / 锁屏卡）。
-  function paintMode() {
+  function paintMode(skipStorage) {
     const sub = mode === 'subtitle';
     const caps = bridged() ? NativeAudio.audioCaps() : null;
     // 文案按原生报的能力分 Mac / iPhone（有系统声音 = Mac）；还不知道时退回宿主形态
     const macLike = caps ? caps.system !== 'unsupported' : isMacHost();
-    try {
-      chrome.storage.local.get(['listenOtherLang', 'subtitleVideoLang', 'subtitleCapture'], (st) => {
-        st = st || {};
-        if (!sub) otherSelVal = C.baseCode(st.listenOtherLang) || 'en';
-        subsCaptureVal = st.subtitleCapture !== false;
-        canvas.view('mode');
-      });
-    } catch (_) {}
+    if (!skipStorage) {
+      try {
+        chrome.storage.local.get(['listenOtherLang', 'subtitleVideoLang', 'subtitleCapture'], (st) => {
+          st = st || {};
+          if (!sub) otherSelVal = C.baseCode(st.listenOtherLang) || 'en';
+          subsCaptureVal = st.subtitleCapture !== false;
+          canvas.view('mode');
+        });
+      } catch (_) {}
+    }
     canvas.view('mode');
   }
   // modeView：paintMode 的静态部分数据化（macLike 在渲染时现算，与原同步涂写同一时点）。

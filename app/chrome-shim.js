@@ -26,16 +26,57 @@
   // `chrome.runtime.lastError` and `drain.js` passes key arrays, so a Promise-only
   // shim would silently do nothing in both.
   const PREFIX = 'mt:';
+  // BEL-362 P0-4 (SYS-1)：按需 O(k) 读取 + 内存解析缓存，避免每次 storage.local.get(keys)
+  // 全表扫 localStorage + 重复 JSON.parse；同时以 raw 字符串比对兜底同窗直写 localStorage，
+  // 并在 set / remove / clear / 跨窗 storage 事件中精准更新或失效。
+  const cache = new Map();
+  const MISSING = Symbol('missing');
+  const cloneVal = (v) => {
+    if (v === null || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(cloneVal);
+    const out = {};
+    for (const k of Object.keys(v)) {
+      if (v[k] !== undefined) out[k] = cloneVal(v[k]);
+    }
+    return out;
+  };
+  const readOne = (k) => {
+    const raw = localStorage.getItem(PREFIX + k);
+    if (raw == null) {
+      cache.delete(k);
+      return MISSING;
+    }
+    const hit = cache.get(k);
+    if (hit && hit.raw === raw) return cloneVal(hit.val);
+    try {
+      const val = JSON.parse(raw);
+      cache.set(k, { raw, val });
+      return cloneVal(val);
+    } catch (_) {
+      cache.delete(k);
+      return MISSING;
+    }
+  };
   const readAll = () => {
     const out = {};
     for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.indexOf(PREFIX) === 0) {
-        try { out[k.slice(PREFIX.length)] = JSON.parse(localStorage.getItem(k)); } catch (_) {}
+      const fk = localStorage.key(i);
+      if (fk && fk.indexOf(PREFIX) === 0) {
+        const k = fk.slice(PREFIX.length);
+        const v = readOne(k);
+        if (v !== MISSING) out[k] = v;
       }
     }
     return out;
   };
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('storage', (e) => {
+      if (!e || e.key == null) { cache.clear(); return; }
+      if (typeof e.key === 'string' && e.key.indexOf(PREFIX) === 0) {
+        cache.delete(e.key.slice(PREFIX.length));
+      }
+    });
+  }
 
   // ─── App-side defaults that must exist BEFORE the first read ─────────────
   // **这里曾经同步播种 `ttsMode: 'assist'`，2026-09-04 去掉了。**
@@ -69,15 +110,38 @@
   };
   const parse = (raw) => { try { return JSON.parse(raw); } catch (_) { return undefined; } };
 
+  const runtime = {
+    // 平时为 undefined；QuotaExceededError 等写入失败在回调期短暂挂出，随后复位。
+    lastError: undefined,
+    getURL: (p) => p,
+    // The review page's 「设置」 link. Stage 4 gives the app its own settings; until
+    // then this must not throw and must not open a browser window pointing at an
+    // extension URL that does not exist here.
+    openOptionsPage: () => { throw new Error('app has no options page yet'); },
+  };
+
   const storage = {
     onChanged,
     get(query, cb) {
-      const all = readAll();
       let out;
-      if (query == null) out = all;
-      else if (typeof query === 'string') out = ({ [query]: all[query] });
-      else if (Array.isArray(query)) { out = {}; for (const k of query) if (k in all) out[k] = all[k]; }
-      else { out = {}; for (const k of Object.keys(query)) out[k] = (k in all) ? all[k] : query[k]; }
+      if (query == null) {
+        out = readAll();
+      } else if (typeof query === 'string') {
+        const v = readOne(query);
+        out = ({ [query]: v === MISSING ? undefined : v });
+      } else if (Array.isArray(query)) {
+        out = {};
+        for (const k of query) {
+          const v = readOne(k);
+          if (v !== MISSING) out[k] = v;
+        }
+      } else {
+        out = {};
+        for (const k of Object.keys(query)) {
+          const v = readOne(k);
+          out[k] = (v !== MISSING) ? v : query[k];
+        }
+      }
       // Asynchronous on purpose. The real API is, and callers written against a
       // synchronous fake break the moment they meet the real one.
       setTimeout(() => cb && cb(out), 0);
@@ -87,22 +151,31 @@
       let writeErr = null;
       for (const [k, v] of Object.entries(items || {})) {
         const prev = localStorage.getItem(PREFIX + k);
+        const prevHit = cache.get(k);
         let next;
-        try { next = JSON.stringify(v); } catch (e) { if (!writeErr) writeErr = (e && e.message) || 'settings serialize failed'; continue; }
-        try { localStorage.setItem(PREFIX + k, next); } catch (e) { if (!writeErr) writeErr = (e && e.message) || 'settings write failed'; continue; }
+        try { next = JSON.stringify(v); } catch (e) { if (!writeErr) writeErr = { message: String((e && e.message) || 'settings serialize failed') }; continue; }
+        if (next === undefined) continue;
+        try {
+          localStorage.setItem(PREFIX + k, next);
+        } catch (e) {
+          if (!writeErr) writeErr = { message: String((e && (e.message || e.name)) || 'storage set failed') };
+          continue;
+        }
+        const storedVal = cloneVal(v);
+        cache.set(k, { raw: next, val: storedVal });
         if (prev === next) continue;
         const c = {};
-        if (prev != null) c.oldValue = parse(prev);
+        if (prev != null) c.oldValue = (prevHit && prevHit.raw === prev) ? cloneVal(prevHit.val) : parse(prev);
         c.newValue = v;
         changes[k] = c;
       }
       // 回调先于派发排队：调用方 await 完 set() 时监听器还没跑，与真 API 一致。
-      // BEL-352 / BEL-290：localStorage 写满或拒绝时经 chrome.runtime.lastError 透传，
+      // BEL-352 / BEL-290 / BEL-362：localStorage 写满或拒绝时经 chrome.runtime.lastError 透传，
       // 绝不静默吞错导致界面假称「已保存」。
       setTimeout(() => {
         if (cb) {
-          window.chrome.runtime.lastError = writeErr ? { message: String(writeErr) } : undefined;
-          try { cb(); } finally { window.chrome.runtime.lastError = undefined; }
+          runtime.lastError = writeErr || undefined;
+          try { cb(); } finally { runtime.lastError = undefined; }
         }
       }, 0);
       emit(changes);
@@ -111,10 +184,31 @@
       const changes = {};
       for (const k of [].concat(keys || [])) {
         const prev = localStorage.getItem(PREFIX + k);
+        const prevHit = cache.get(k);
+        cache.delete(k);
         localStorage.removeItem(PREFIX + k);
         if (prev == null) continue;
-        changes[k] = { oldValue: parse(prev) };
+        changes[k] = { oldValue: (prevHit && prevHit.raw === prev) ? cloneVal(prevHit.val) : parse(prev) };
       }
+      setTimeout(() => cb && cb(), 0);
+      emit(changes);
+    },
+    clear(cb) {
+      const changes = {};
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const fk = localStorage.key(i);
+        if (fk && fk.indexOf(PREFIX) === 0) keys.push(fk.slice(PREFIX.length));
+      }
+      for (const k of keys) {
+        const prev = localStorage.getItem(PREFIX + k);
+        const prevHit = cache.get(k);
+        localStorage.removeItem(PREFIX + k);
+        if (prev != null) {
+          changes[k] = { oldValue: (prevHit && prevHit.raw === prev) ? cloneVal(prevHit.val) : parse(prev) };
+        }
+      }
+      cache.clear();
       setTimeout(() => cb && cb(), 0);
       emit(changes);
     },
@@ -122,16 +216,7 @@
 
   window.chrome = Object.assign(window.chrome || {}, {
     storage: { local: storage, onChanged },
-    runtime: {
-      // Always undefined: nothing here can produce an extension-messaging error, and
-      // `page-settings.js` reads it on every get.
-      lastError: undefined,
-      getURL: (p) => p,
-      // The review page's 「设置」 link. Stage 4 gives the app its own settings; until
-      // then this must not throw and must not open a browser window pointing at an
-      // extension URL that does not exist here.
-      openOptionsPage: () => { throw new Error('app has no options page yet'); },
-    },
+    runtime,
     i18n: {
       // `i18n.js` consults the bundled MT_I18N_MESSAGES table FIRST and only falls
       // through to chrome.i18n, so returning '' here is not a loss — it just makes the

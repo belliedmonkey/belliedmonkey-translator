@@ -1256,73 +1256,95 @@ export function bootShell() {
   async function probePacks() {
     const s = await readObSettings();
     // 名额快照与本机记忆（第 5 轮 A2）：上限由系统当场报，不写死 5。
-    try { quotaMem = await ASRQuota.readMemory(); } catch (_) {}
     try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech.quota) quotaSnap = NativeSpeech.quota(); } catch (_) {}
-    if (typeof LearnTTS !== 'undefined' && LearnTTS.deviceStatus) {
-      try {
-        LearnTTS.configure(Object.assign({}, LearnTTS.config, {
-          engineId: DEVICE_TTS_ENGINE, apiKey: '', baseUrl: '', model: '', voice: '',
-        }));
-        packTtsProbeLangs = firstRunLocales(s).map((x) => FirstRun.baseCode(x));
-        const st = await LearnTTS.deviceStatus(DEVICE_TTS_ENGINE, firstRunLocales(s));
-        packTtsReady = !!(st && st.ready);
-        // ttsProbe 报的已装语言：packs_ready 的 tts 分项要按单元算，不能拿整批 ready 代替。
-        packTtsLangs = (st && Array.isArray(st.langs)) ? st.langs.map((x) => FirstRun.baseCode(x)) : [];
-      } catch (_) { packTtsReady = false; packTtsLangs = []; }
-    } else { packTtsReady = false; packTtsProbeLangs = []; packTtsLangs = []; }
-    if (typeof NativeSpeech !== 'undefined' && NativeSpeech.probe) {
-      try {
-        const asrLangs = firstRunAsrLangs(s);
-        // 这条判据跨了**三层**，词表各不同 —— 2026-10-03 就是在这里连错两次：
-        //   桥（app/native/speech-bridge.swift）发 `stt-state {state:'unsupported', reason:'locale'|'os'}`
-        //   → 包装器（app/native-speech.js）**吃掉 state**，规范化成 `{ok:false, reason, assets, locales}`
-        //   → 这里能读到的只有 `{ok, reason, assets}`。
-        // 判据按 firstrun.js 的裁定收紧：只有「这个语种不支持」（reason='locale'）可降级；
-        // OS 太旧（'os'）、缺桥（'no-bridge'）、还在探（'pending'）都不行。
-        // 每一门单独探、单独认。一次聚合探针的 ready/installed 不能代表后来勾上的另一门
-        // （2026-10-11 真机：包屏把 日本語/한국어 标成已就绪，听译页却在等下载）。
-        packAsrByLang = {};
-        if (!asrLangs.length) {
-          packAsrReady = true;
-          packAsrUnsupported = false;
-        } else {
-          let unsupported = 0;
-          for (const code of asrLangs) {
-            const r = await NativeSpeech.probe([speechLocale(code)]);
-            if (r && r.ok === false && r.reason === 'locale') {
-              unsupported++;
-              packAsrByLang[code] = false;
-            } else {
-              packAsrByLang[code] = FirstRun.asrInstalled(r);
+
+    // BEL-362 P0-6：所有独立探针（名额记忆 / 设备 TTS / 逐门 ASR / LID / VAD）并行执行，
+    // 消除冷启与包屏里串行排队等待。
+    const memTask = (async () => {
+      try { quotaMem = await ASRQuota.readMemory(); } catch (_) {}
+    })();
+
+    const ttsTask = (async () => {
+      if (typeof LearnTTS !== 'undefined' && LearnTTS.deviceStatus) {
+        try {
+          LearnTTS.configure(Object.assign({}, LearnTTS.config, {
+            engineId: DEVICE_TTS_ENGINE, apiKey: '', baseUrl: '', model: '', voice: '',
+          }));
+          packTtsProbeLangs = firstRunLocales(s).map((x) => FirstRun.baseCode(x));
+          const st = await LearnTTS.deviceStatus(DEVICE_TTS_ENGINE, firstRunLocales(s));
+          packTtsReady = !!(st && st.ready);
+          // ttsProbe 报的已装语言：packs_ready 的 tts 分项要按单元算，不能拿整批 ready 代替。
+          packTtsLangs = (st && Array.isArray(st.langs)) ? st.langs.map((x) => FirstRun.baseCode(x)) : [];
+        } catch (_) { packTtsReady = false; packTtsLangs = []; }
+      } else { packTtsReady = false; packTtsProbeLangs = []; packTtsLangs = []; }
+    })();
+
+    const asrTask = (async () => {
+      if (typeof NativeSpeech !== 'undefined' && NativeSpeech.probe) {
+        try {
+          const asrLangs = firstRunAsrLangs(s);
+          // 这条判据跨了**三层**，词表各不同 —— 2026-10-03 就是在这里连错两次：
+          //   桥（app/native/speech-bridge.swift）发 `stt-state {state:'unsupported', reason:'locale'|'os'}`
+          //   → 包装器（app/native-speech.js）**吃掉 state**，规范化成 `{ok:false, reason, assets, locales}`
+          //   → 这里能读到的只有 `{ok, reason, assets}`。
+          // 判据按 firstrun.js 的裁定收紧：只有「这个语种不支持」（reason='locale'）可降级；
+          // OS 太旧（'os'）、缺桥（'no-bridge'）、还在探（'pending'）都不行。
+          // 每一门单独探、单独认（并行发出，仍按 req 各自收尾）。
+          packAsrByLang = {};
+          if (!asrLangs.length) {
+            packAsrReady = true;
+            packAsrUnsupported = false;
+          } else {
+            const results = await Promise.all(
+              asrLangs.map((code) => NativeSpeech.probe([speechLocale(code)]).catch(() => null))
+            );
+            let unsupported = 0;
+            for (let i = 0; i < asrLangs.length; i++) {
+              const code = asrLangs[i];
+              const r = results[i];
+              if (r && r.ok === false && r.reason === 'locale') {
+                unsupported++;
+                packAsrByLang[code] = false;
+              } else {
+                packAsrByLang[code] = FirstRun.asrInstalled(r);
+              }
             }
+            await memTask;
+            // 「装过」只记本 App 真占着名额的（r6）：探针看到 .installed 可能只是系统听写 / Siri
+            // 下过的共享模型，记成「装过」会被画成「未就绪 · 可补回」—— 我们从没占过它，谈不上补回。
+            let held = [];
+            try { held = ((typeof NativeSpeech !== 'undefined' && NativeSpeech.quota && NativeSpeech.quota().reserved) || []).map((x) => FirstRun.baseCode(x)); } catch (_) { held = []; }
+            ASRQuota.markInstalled(quotaMem, asrLangs.filter((code) => packAsrByLang[code] && held.indexOf(code) >= 0));
+            packAsrUnsupported = unsupported === asrLangs.length;
+            packAsrReady = FirstRun.readiness(
+              { asr: packAsrByLang, tts: {}, lid: true, vad: true },
+              { asrLangs: asrLangs, ttsLangs: [], base: false },
+            ).asrPack;
           }
-          // 「装过」只记本 App 真占着名额的（r6）：探针看到 .installed 可能只是系统听写 / Siri
-          // 下过的共享模型，记成「装过」会被画成「未就绪 · 可补回」—— 我们从没占过它，谈不上补回。
-          let held = [];
-          try { held = ((typeof NativeSpeech !== 'undefined' && NativeSpeech.quota && NativeSpeech.quota().reserved) || []).map((x) => FirstRun.baseCode(x)); } catch (_) { held = []; }
-          ASRQuota.markInstalled(quotaMem, asrLangs.filter((code) => packAsrByLang[code] && held.indexOf(code) >= 0));
-          packAsrUnsupported = unsupported === asrLangs.length;
-          packAsrReady = FirstRun.readiness(
-            { asr: packAsrByLang, tts: {}, lid: true, vad: true },
-            { asrLangs: asrLangs, ttsLangs: [], base: false },
-          ).asrPack;
-        }
-        try { ASRQuota.saveInstalled(quotaMem); } catch (_) {}
-        try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech.quota) quotaSnap = NativeSpeech.quota(); } catch (_) {}
-      } catch (_) { packAsrReady = false; packAsrUnsupported = false; packAsrByLang = {}; }
-    } else { packAsrReady = false; packAsrUnsupported = false; packAsrByLang = {}; }
-    packLidReady = false;
-    packVadReady = false;
-    if (typeof NativeSpeech !== 'undefined' && NativeSpeech.lidProbe && NativeSpeech.vadProbe) {
-      try {
-        const lid = lidSpec();
-        const vad = vadSpec();
-        const lr = lid ? await NativeSpeech.lidProbe(lid) : { ok: true };
-        const vr = vad ? await NativeSpeech.vadProbe(vad) : { ok: true };
-        packLidReady = !!(lr && lr.ok);
-        packVadReady = !!(vr && vr.ok);
-      } catch (_) { packLidReady = false; packVadReady = false; }
-    }
+          try { ASRQuota.saveInstalled(quotaMem); } catch (_) {}
+          try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech.quota) quotaSnap = NativeSpeech.quota(); } catch (_) {}
+        } catch (_) { packAsrReady = false; packAsrUnsupported = false; packAsrByLang = {}; }
+      } else { packAsrReady = false; packAsrUnsupported = false; packAsrByLang = {}; }
+    })();
+
+    const baseTask = (async () => {
+      packLidReady = false;
+      packVadReady = false;
+      if (typeof NativeSpeech !== 'undefined' && NativeSpeech.lidProbe && NativeSpeech.vadProbe) {
+        try {
+          const lid = lidSpec();
+          const vad = vadSpec();
+          const [lr, vr] = await Promise.all([
+            lid ? NativeSpeech.lidProbe(lid) : Promise.resolve({ ok: true }),
+            vad ? NativeSpeech.vadProbe(vad) : Promise.resolve({ ok: true }),
+          ]);
+          packLidReady = !!(lr && lr.ok);
+          packVadReady = !!(vr && vr.ok);
+        } catch (_) { packLidReady = false; packVadReady = false; }
+      }
+    })();
+
+    await Promise.all([memTask, ttsTask, asrTask, baseTask]);
     // BEL-226：每次探包后交给过渡去重器。只在「未齐 → 齐」时发一条（按 kind），
     // 重复探、重启后仍齐都不会再发；从齐变不齐再变齐可再记（见 telemetry-session.js）。
     try { TelemetrySession.packsReady(packReadinessCounts(s)); } catch (_) {}
@@ -1374,16 +1396,41 @@ export function bootShell() {
     // 默认勾选读系统语言（getUILanguage），不是「对方的语言」。
     let ui = 'en';
     try { ui = FirstRun.baseCode(chrome.i18n.getUILanguage()); } catch (_) { ui = 'en'; }
-    await loadPackSelection(ui);
+    // BEL-362 P0-6：先并行读存储标记（packsDone / packsSkipped / onboardingSeen / 已选语言），
+    // 已完成首启且非跳过/管理/下载态时直接放行首页，不在冷启首屏前阻塞 await probePacks()。
+    let done = false;
+    let skipped = false;
+    let seen = false;
+    [, done, skipped, seen] = await Promise.all([
+      loadPackSelection(ui),
+      readPacksDone(),
+      readPacksSkipped(),
+      readObSeen(),
+    ]);
+    if (done && !skipped && !packsManage && packPhase !== 'done'
+        && packPhase !== 'downloading' && packPhase !== 'waiting') {
+      firstRunScreen = firstRunScreenFor({
+        session: !!session,
+        packsDone: done,
+        packsManage: !!packsManage,
+        packPhase,
+        asrPack: true,
+        ttsPack: true,
+        basePack: true,
+      });
+      if (firstRunScreen !== 'packs') {
+        sec.hidden = true;
+        paintPacksPending();
+        return;
+      }
+    }
     await probePacks();
     // 系统可能在我们没点任何东西时自己把包下齐了：真齐了就把「跳过」旗收掉，
     // 免得横幅/入口灰态与 app_open 一直按旧失败状态走。
     if (packsSkippedMem && packsReadyNow()) {
       try { await writePacksDone(); } catch (_) {}
+      done = true;
     }
-    const seen = await readObSeen();
-    let done = await readPacksDone();
-    const skipped = await readPacksSkipped();
     const probed = Object.assign(packsState(session), { onboardingSeen: seen });
     // 1.19.3 升上来的老用户没有这个标记：这一次探针全齐就补记，下次冷启动不再看探针。
     if (!done && FirstRun.step(probed) === 'home') {

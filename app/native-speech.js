@@ -39,6 +39,20 @@ var NativeSpeech = (() => {
   // 会拿到首启包屏探针（或反过来）的结论，于是「资产已就绪」被误判成缺失。旧壳不带 `req` 时
   // 仍走旧的「唤醒全部」，行为不变。
   let sttWaiters = [], ttsWaiters = [];
+  // BEL-362 P0-5：ttsProbe 在途去重 + 短 TTL 缓存，消除设置页单次打开/切页触发 2–3 次重复 tts-probe。
+  const TTS_PROBE_TTL_MS = 10000;
+  const ttsProbeCache = new Map();     // key -> { at, val }
+  const ttsProbeInflight = new Map();  // key -> Promise
+  let ttsProbeEpoch = 0;
+  function ttsProbeKey(models) {
+    if (!Array.isArray(models) || !models.length) return '';
+    return models.map((m) => String((m && (m.dir || m.lang)) || '')).sort().join('|');
+  }
+  function invalidateTtsProbe() {
+    ttsProbeEpoch++;
+    ttsProbeCache.clear();
+    ttsProbeInflight.clear();
+  }
   let sttReqSeq = 0;
   const sttProbeReqs = new Map();   // req → finish(snapshot)：stt-probe 的收尾
   const sttAssetReqs = new Map();   // req → finish(sttProbe)：stt-assets 的收尾
@@ -305,6 +319,7 @@ var NativeSpeech = (() => {
         if (settled) return;
         settled = true;
         detach();
+        if (kind === 'tts') invalidateTtsProbe();
         if (err) reject(err); else resolve(r);
       };
       // 进度也要认 req：并发两轮时，A 的 failed 不能把 B 判死（第 4 轮）。
@@ -325,7 +340,7 @@ var NativeSpeech = (() => {
         timer = setTimeout(() => settle({ reason: 'timeout' }), ms);
       }
       if (kind === 'stt') { sttWaiters.push(finish); if (req) sttAssetReqs.set(req, finish); post({ type: 'stt-assets', locales: spec, req }); }
-      else { ttsWaiters.push(finish); post({ type: 'tts-assets', models: spec }); }
+      else { invalidateTtsProbe(); ttsWaiters.push(finish); post({ type: 'tts-assets', models: spec }); }
     });
     // 切到另一门时把这一轮的 waiter 摘掉并拒绝，下一轮才能单独等自己的 stt-state。
     promise.cancel = () => { if (settle) settle({ reason: 'cancelled' }); };
@@ -369,6 +384,8 @@ var NativeSpeech = (() => {
   }
   /** 最近一条判词 { lang, ms, at, kind } | null。 */
   function lidLatest() { return lidLast; }
+  /** 最近一次 LID 探测结论。 */
+  function lidResult() { return lidProbe; }
 
   // ── 语音活动检测（VAD，2026-10-07）───────────────────────────────────────────
   /** 探 VAD 装没装。{ ok, reason }。 */
@@ -487,13 +504,33 @@ var NativeSpeech = (() => {
 
   // ── 朗读 ─────────────────────────────────────────────────────────────────
   /** 探本机朗读：models 是清单（见 listen.js 的 DEVICE_TTS_MODELS）。结论 { ok, reason, langs }。 */
-  function ttsProbeRun(models) {
+  function ttsProbeRun(models, opts) {
     if (!available()) { ttsProbe = { ok: false, reason: 'no-bridge', langs: [], system: false, systemLangs: [] }; return Promise.resolve(ttsProbe); }
     lastModels = models || lastModels;
-    return new Promise((resolve) => {
-      ttsWaiters.push(resolve);
-      if (!post({ type: 'tts-probe', models: lastModels })) { ttsProbe = { ok: false, reason: 'no-bridge', langs: [], system: false, systemLangs: [] }; wake(ttsWaiters, ttsProbe); }
+    const key = ttsProbeKey(lastModels);
+    const force = !!(opts && opts.force);
+    if (!force) {
+      const hit = ttsProbeCache.get(key);
+      if (hit && (Date.now() - hit.at) < TTS_PROBE_TTL_MS) return Promise.resolve(hit.val);
+      const pending = ttsProbeInflight.get(key);
+      if (pending) return pending;
+    }
+    const myEpoch = ttsProbeEpoch;
+    const p = new Promise((resolve) => {
+      ttsWaiters.push((res) => {
+        if (ttsProbeInflight.get(key) === p) ttsProbeInflight.delete(key);
+        if (myEpoch === ttsProbeEpoch && res && res.reason !== 'no-bridge') {
+          ttsProbeCache.set(key, { at: Date.now(), val: res });
+        }
+        resolve(res);
+      });
+      if (!post({ type: 'tts-probe', models: lastModels })) {
+        ttsProbe = { ok: false, reason: 'no-bridge', langs: [], system: false, systemLangs: [] };
+        wake(ttsWaiters, ttsProbe);
+      }
     });
+    ttsProbeInflight.set(key, p);
+    return p;
   }
   function ttsLangs() { return ttsProbe.langs.slice(); }
   /**
@@ -533,7 +570,7 @@ var NativeSpeech = (() => {
     post({ type: 'tts-stop' });
   }
 
-  return { CHANNEL, PROTOCOL, available, probe, probeResult, probeUrl, supportedLocales, quota, releaseSlots, ensureAssets, sttOpen, ttsProbe: ttsProbeRun, ttsLangs, systemVoice, speak, stop, _fromNative, diagAudio,
-    lidProbe: lidProbeRun, ensureLid, onLid, lidLatest, lidPause, vadProbe: vadProbeRun, ensureVad, vadResult, resetVad,
+  return { CHANNEL, PROTOCOL, available, probe, probeResult, probeUrl, supportedLocales, quota, releaseSlots, ensureAssets, sttOpen, ttsProbe: ttsProbeRun, invalidateTtsProbe, ttsLangs, systemVoice, speak, stop, _fromNative, diagAudio,
+    lidProbe: lidProbeRun, ensureLid, onLid, lidLatest, lidResult, lidPause, vadProbe: vadProbeRun, ensureVad, vadResult, resetVad,
     networkKind, onNetwork };
 })();
