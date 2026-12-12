@@ -698,6 +698,10 @@ final class MTDeviceEmitGate {
     private let recentMax = 12
     private let latinMinConf = 0.4
     private let stretchRatio = 0.5
+    // BEL-350：跨语种（!en）覆盖英文补救候选的分层门槛（同语种 en 与 Dictation conf<0 仍任意正交叠即覆盖）。
+    private let crossCoverStrongConf = 0.7
+    private let crossCoverWeakFloorConf = 0.40
+    private let crossCoverMergedRatio = 0.30
     // BEL-20 PLAN-v8 接口 5：独立会话级 enEmitted（绝不复用 recentMax = 12 的 recent）。
     private var enEmitted: [[String]] = []
     private var lastEnPartial: PartialSnap? = nil
@@ -721,6 +725,9 @@ final class MTDeviceEmitGate {
         let basePayload: [String: Any]
         var active = true
         var cancelTimer: (() -> Void)?
+        var weakCrossIntervals: [(Int, Int)] = []
+        var weakCrossCjk = 0
+        var weakCrossLetters = 0
         init(locale: String, p0: String, p0Words: [String], t0: Int, t1: Int, basePayload: [String: Any]) {
             self.locale = locale; self.p0 = p0; self.p0Words = p0Words
             self.t0 = t0; self.t1 = t1; self.basePayload = basePayload
@@ -924,14 +931,29 @@ final class MTDeviceEmitGate {
             // 不得误消费等待期内新到达的下一句 partial。
             if !isRescued, var snap = lastEnPartial { snap.consumed = true; lastEnPartial = snap }
         }
-        // BEL-20 接口 2 & 3：任一放行项实时扫描 pendingRescues，命中 covered / continued 立刻取消。
+        // BEL-20 接口 2 & 3 + BEL-350：任一放行项实时扫描 pendingRescues，命中合格 covered 或 en continued 立刻取消。
         if let i0 = item.t0, let i1 = item.t1, i0 < i1, !pendingRescues.isEmpty {
             var keep: [RescueCandidate] = []
             for cand in pendingRescues {
                 guard cand.active else { continue }
                 if i0 < cand.t1 && cand.t0 < i1 {
-                    cand.active = false; cand.cancelTimer?(); cand.cancelTimer = nil
-                    onRescueDiag?("no-rescue-covered", cand.p0)
+                    if isImmediateCover(item) {
+                        cand.active = false; cand.cancelTimer?(); cand.cancelTimer = nil
+                        onRescueDiag?("no-rescue-covered", cand.p0)
+                    } else if item.conf >= crossCoverWeakFloorConf {
+                        cand.weakCrossIntervals.append((max(cand.t0, i0), min(cand.t1, i1)))
+                        cand.weakCrossCjk += cjkCount(item.text)
+                        cand.weakCrossLetters += letterCount(item.text)
+                        if weakCrossThresholdMet(cand.t1 - cand.t0, intervals: cand.weakCrossIntervals,
+                                                 cjk: cand.weakCrossCjk, letters: cand.weakCrossLetters) {
+                            cand.active = false; cand.cancelTimer?(); cand.cancelTimer = nil
+                            onRescueDiag?("no-rescue-covered", cand.p0)
+                        } else {
+                            keep.append(cand)
+                        }
+                    } else {
+                        keep.append(cand)
+                    }
                 } else if isEn && i0 >= cand.t0 && i0 <= cand.t1 + rescueContinuedGapMs {
                     cand.active = false; cand.cancelTimer?(); cand.cancelTimer = nil
                     onRescueDiag?("no-rescue-continued", cand.p0)
@@ -999,20 +1021,63 @@ final class MTDeviceEmitGate {
         return nil
     }
 
-    // MARK: - BEL-20 PLAN-v8 纯标点塌陷受控补救与 enEmitted 重叠防护
+    // MARK: - BEL-20 PLAN-v8 / BEL-350 纯标点塌陷受控补救、跨语种覆盖分层与 enEmitted 重叠防护
 
-    private func hasPositiveOverlapInRecent(_ t0: Int, _ t1: Int) -> Bool {
+    private func isImmediateCover(_ item: Item) -> Bool {
+        if baseCode(item.locale) == "en" { return true }
+        if item.conf < 0 || item.conf >= crossCoverStrongConf { return true }
+        if cjkCount(item.text) >= 4 { return true }
+        return false
+    }
+
+    private static func mergedSpanMs(_ intervals: [(Int, Int)]) -> Int {
+        guard !intervals.isEmpty else { return 0 }
+        let sorted = intervals.sorted { $0.0 == $1.0 ? $0.1 < $1.1 : $0.0 < $1.0 }
+        var total = 0
+        var cur0 = sorted[0].0
+        var cur1 = sorted[0].1
+        for iv in sorted.dropFirst() {
+            if iv.0 <= cur1 {
+                if iv.1 > cur1 { cur1 = iv.1 }
+            } else {
+                total += cur1 - cur0
+                cur0 = iv.0
+                cur1 = iv.1
+            }
+        }
+        return total + (cur1 - cur0)
+    }
+
+    private func weakCrossThresholdMet(_ candDur: Int, intervals: [(Int, Int)], cjk: Int, letters: Int) -> Bool {
+        if cjk >= 4 { return true }
+        if cjk == 0 && letters >= 8 { return true }
+        guard candDur > 0 else { return false }
+        return Double(MTDeviceEmitGate.mergedSpanMs(intervals)) / Double(candDur) >= crossCoverMergedRatio
+    }
+
+    private func evaluateRecentCover(_ t0: Int, _ t1: Int) -> (covered: Bool, intervals: [(Int, Int)], cjk: Int, letters: Int) {
+        var intervals: [(Int, Int)] = []
+        var cjk = 0
+        var letters = 0
         for o in recent where !o.dropped {
             guard let o0 = o.t0, let o1 = o.t1, o0 < o1 else { continue }
-            if o0 < t1 && t0 < o1 { return true }
+            guard o0 < t1 && t0 < o1 else { continue }
+            if isImmediateCover(o) { return (true, [], 0, 0) }
+            if o.conf >= crossCoverWeakFloorConf {
+                intervals.append((max(t0, o0), min(t1, o1)))
+                cjk += cjkCount(o.text)
+                letters += letterCount(o.text)
+            }
         }
-        return false
+        let met = weakCrossThresholdMet(t1 - t0, intervals: intervals, cjk: cjk, letters: letters)
+        return (met, intervals, cjk, letters)
     }
 
     private func maybeSchedulePunctRescue(_ item: Item, emit: @escaping ([String: Any]) -> Void) {
         guard baseCode(item.locale) == "en" else { return }
         guard let r0 = item.t0, let r1 = item.t1, r0 < r1 else { return }
-        if hasPositiveOverlapInRecent(r0, r1) {
+        let recentCov = evaluateRecentCover(r0, r1)
+        if recentCov.covered {
             onRescueDiag?("no-rescue-covered", item.text)
             return
         }
@@ -1022,6 +1087,9 @@ final class MTDeviceEmitGate {
         lastEnPartial = snap
         let cand = RescueCandidate(locale: item.locale, p0: snap.text, p0Words: snap.normWords,
                                    t0: r0, t1: r1, basePayload: item.payload)
+        cand.weakCrossIntervals = recentCov.intervals
+        cand.weakCrossCjk = recentCov.cjk
+        cand.weakCrossLetters = recentCov.letters
         pendingRescues.append(cand)
         cand.cancelTimer = scheduleAfterProvider(rescueSettleMs) { [weak self] in
             guard let self else { return }
@@ -1035,7 +1103,9 @@ final class MTDeviceEmitGate {
     }
 
     private func finalizeRescueCandidate(_ cand: RescueCandidate, emit: @escaping ([String: Any]) -> Void) {
-        if hasPositiveOverlapInRecent(cand.t0, cand.t1) {
+        if weakCrossThresholdMet(cand.t1 - cand.t0, intervals: cand.weakCrossIntervals,
+                                 cjk: cand.weakCrossCjk, letters: cand.weakCrossLetters)
+            || evaluateRecentCover(cand.t0, cand.t1).covered {
             onRescueDiag?("no-rescue-covered", cand.p0)
             return
         }

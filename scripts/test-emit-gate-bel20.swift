@@ -416,6 +416,142 @@ func runStateMachineSuite() {
         check(realOut.count == 1 && (realOut[0]["text"] as? String) == "Dr. Lee will call at 9 AM tomorrow.", "#70 real DispatchQueue.main path emits rescued P0")
         realGate.cancel()
     }
+
+    // ── BEL-350 (#71-#78)：跨语种 no-rescue-covered 分层覆盖判据 ──
+    do {
+        // #71: 复现 2026-12-12 V3 真机 r3 gid=8 — en-US [4093-8490] 塌缩后，zh-CN '这le' (conf=0.3785) 600ms 释放不误杀 abbr2
+        let clk = FakeClock()
+        let gate = makeTestGate(clk)
+        var emitted: [[String: Any]] = []
+        var diags: [String] = []
+        gate.onRescueDiag = { r, _ in diags.append(r) }
+        gate.offer(["type": "stt-final", "locale": "zh-CN", "text": "这le", "conf": 0.3785, "t0": 5593, "t1": 6133, "range_quality": "exact"]) { emitted.append($0) }
+        gate.notePartial(locale: "en-US", text: "Dr. Lee will call at 9 AM tomorrow")
+        gate.offer(["type": "stt-final", "locale": "en-US", "text": "............", "conf": 0.044, "t0": 4093, "t1": 8490, "range_quality": "exact"]) { emitted.append($0) }
+        clk.advance(600) // zh-CN '这le' hold-release 放行
+        check(emitted.count == 1 && (emitted[0]["text"] as? String) == "这le", "#71 zh-CN noise releases at 600ms")
+        check(diags.isEmpty, "#71 low-conf cross-lane noise must not cancel en rescue")
+        clk.advance(1450)
+        check(emitted.count == 2 && (emitted[1]["text"] as? String) == "Dr. Lee will call at 9 AM tomorrow" && (emitted[1]["rescued"] as? Bool) == true, "#71 abbr2 rescues despite zh-CN '这le' conf=0.3785")
+        check(diags == ["rescue-emit"], "#71 diag records rescue-emit")
+    }
+
+    do {
+        // #72: 跨语种高置信单字（conf >= 0.70）立刻 no-rescue-covered
+        let clk = FakeClock()
+        let gate = makeTestGate(clk)
+        var emitted: [[String: Any]] = []
+        var diags: [String] = []
+        gate.onRescueDiag = { r, _ in diags.append(r) }
+        gate.notePartial(locale: "en-US", text: "J")
+        gate.offer(["type": "stt-final", "locale": "en-US", "text": ".", "conf": 0.2, "t0": 13350, "t1": 13998, "range_quality": "exact"]) { emitted.append($0) }
+        gate.offer(["type": "stt-final", "locale": "zh-CN", "text": "这", "conf": 0.70, "t0": 13410, "t1": 13998, "range_quality": "exact"]) { emitted.append($0) }
+        clk.advance(2100)
+        check(emitted.count == 1 && (emitted[0]["text"] as? String) == "这", "#72 high-conf single CJK cancels en rescue")
+        check(diags == ["no-rescue-covered"], "#72 diag is no-rescue-covered")
+    }
+
+    do {
+        // #73: 跨语种无置信度（Dictation conf = -1.0，如泰语）立刻 fail-safe no-rescue-covered
+        let clk = FakeClock()
+        let gate = makeTestGate(clk)
+        var emitted: [[String: Any]] = []
+        var diags: [String] = []
+        gate.onRescueDiag = { r, _ in diags.append(r) }
+        gate.notePartial(locale: "en-US", text: "Some stray english partial")
+        gate.offer(["type": "stt-final", "locale": "en-US", "text": "...", "conf": 0.2, "t0": 2000, "t1": 5000, "range_quality": "exact"]) { emitted.append($0) }
+        gate.offer(["type": "stt-final", "locale": "th-TH", "text": "ครับ", "conf": -1.0, "t0": 2500, "t1": 3100, "range_quality": "exact"]) { emitted.append($0) }
+        clk.advance(2100)
+        check(emitted.count == 1 && (emitted[0]["locale"] as? String) == "th-TH", "#73 Dictation conf=-1 immediately covers en rescue")
+        check(diags == ["no-rescue-covered"], "#73 diag is no-rescue-covered")
+    }
+
+    do {
+        // #74: 跨语种强汉字正文（cjk >= 4，即使 conf = 0.35）立刻 no-rescue-covered
+        let clk = FakeClock()
+        let gate = makeTestGate(clk)
+        var emitted: [[String: Any]] = []
+        var diags: [String] = []
+        gate.onRescueDiag = { r, _ in diags.append(r) }
+        gate.notePartial(locale: "en-US", text: "Chug p eating")
+        gate.offer(["type": "stt-final", "locale": "en-US", "text": "....", "conf": 0.2, "t0": 38000, "t1": 42000, "range_quality": "exact"]) { emitted.append($0) }
+        gate.offer(["type": "stt-final", "locale": "zh-CN", "text": "之前要确认", "conf": 0.35, "t0": 39000, "t1": 39800, "range_quality": "exact"]) { emitted.append($0) }
+        clk.advance(2100)
+        check(emitted.count == 1 && (emitted[0]["text"] as? String) == "之前要确认", "#74 strong CJK (cjk>=4) covers even at conf=0.35")
+        check(diags == ["no-rescue-covered"], "#74 diag is no-rescue-covered")
+    }
+
+    do {
+        // #75: 轻声多片真实中文（单片 0.40<=conf<0.70 且 cjk<4，累计 cjk>=4 或合并重叠>=30%）在 offer 与等待期均触发 covered
+        let clk = FakeClock()
+        let gate = makeTestGate(clk)
+        var emitted: [[String: Any]] = []
+        var diags: [String] = []
+        gate.onRescueDiag = { r, _ in diags.append(r) }
+        gate.notePartial(locale: "en-US", text: "Hallucinated english text")
+        gate.offer(["type": "stt-final", "locale": "en-US", "text": "....", "conf": 0.2, "t0": 26000, "t1": 30000, "range_quality": "exact"]) { emitted.append($0) }
+        gate.offer(["type": "stt-final", "locale": "zh-CN", "text": "周五", "conf": 0.61, "t0": 26300, "t1": 26900, "range_quality": "exact"]) { emitted.append($0) }
+        clk.advance(600) // 首片 2 字 15% 重叠未达门槛
+        check(diags.isEmpty, "#75 first soft zh chunk (2 cjk, 15%) does not yet cancel")
+        gate.offer(["type": "stt-final", "locale": "zh-CN", "text": "之前到", "conf": 0.45, "t0": 26900, "t1": 27400, "range_quality": "exact"]) { emitted.append($0) }
+        clk.advance(600) // 第二片放行后累计 cjk=5 >= 4 → 取消
+        check(diags == ["no-rescue-covered"], "#75 cumulative soft zh chunks (cjk=5) cancel en rescue")
+        clk.advance(1500)
+        check(emitted.count == 2, "#75 no en rescue emitted after cumulative zh cover")
+
+        // 合并重叠占比 >= 30%（非 CJK 3 字，如 1200ms / 4000ms = 30%）
+        let clk2 = FakeClock()
+        let gate2 = makeTestGate(clk2)
+        var diags2: [String] = []
+        gate2.onRescueDiag = { r, _ in diags2.append(r) }
+        gate2.offer(["type": "stt-final", "locale": "zh-CN", "text": "周一", "conf": 0.55, "t0": 1000, "t1": 1600, "range_quality": "exact"]) { _ in }
+        gate2.offer(["type": "stt-final", "locale": "zh-CN", "text": "好", "conf": 0.50, "t0": 1600, "t1": 2200, "range_quality": "exact"]) { _ in }
+        clk2.advance(650) // 两片已入 recent，cjk=3 < 4 但合并重叠 1200/4000 = 30%
+        gate2.notePartial(locale: "en-US", text: "Stray english sentence")
+        gate2.offer(["type": "stt-final", "locale": "en-US", "text": "....", "conf": 0.2, "t0": 1000, "t1": 5000, "range_quality": "exact"]) { _ in }
+        check(diags2 == ["no-rescue-covered"], "#75 offer-time recent cumulative ratio >= 30% triggers covered")
+    }
+
+    do {
+        // #76: 同语种 en-US 低置信重叠（conf=0.45）仍立刻 no-rescue-covered（不削弱同语种去重）
+        let clk = FakeClock()
+        let gate = makeTestGate(clk)
+        var emitted: [[String: Any]] = []
+        var diags: [String] = []
+        gate.onRescueDiag = { r, _ in diags.append(r) }
+        gate.notePartial(locale: "en-US", text: "Dr. Lee will call at 9 AM tomorrow.")
+        gate.offer(["type": "stt-final", "locale": "en-US", "text": "....", "conf": 0.2, "t0": 5000, "t1": 8500, "range_quality": "exact"]) { emitted.append($0) }
+        gate.offer(["type": "stt-final", "locale": "en-US", "text": "call", "conf": 0.45, "t0": 6000, "t1": 6400, "range_quality": "exact"]) { emitted.append($0) }
+        clk.advance(2100)
+        check(emitted.count == 1 && (emitted[0]["text"] as? String) == "call", "#76 same-lane low-conf en still cancels en rescue")
+        check(diags == ["no-rescue-covered"], "#76 diag is no-rescue-covered")
+    }
+
+    do {
+        // #77: 区间合并防双计 — 两条同区间 [5000-5500] 弱跨语种碎片（各 12.5%、合并仍 12.5% < 30%、cjk=2 < 4）不误拦
+        let clk = FakeClock()
+        let gate = makeTestGate(clk)
+        var emitted: [[String: Any]] = []
+        gate.notePartial(locale: "en-US", text: "Dr. Lee will call at 9 AM tomorrow.")
+        gate.offer(["type": "stt-final", "locale": "en-US", "text": "....", "conf": 0.2, "t0": 4000, "t1": 8000, "range_quality": "exact"]) { emitted.append($0) }
+        gate.offer(["type": "stt-final", "locale": "zh-CN", "text": "这", "conf": 0.50, "t0": 5000, "t1": 5500, "range_quality": "exact"]) { emitted.append($0) }
+        gate.offer(["type": "stt-final", "locale": "zh-CN", "text": "了", "conf": 0.50, "t0": 5000, "t1": 5500, "range_quality": "exact"]) { emitted.append($0) }
+        clk.advance(2100)
+        check(emitted.contains { ($0["rescued"] as? Bool) == true }, "#77 interval merge prevents double-counting overlapping weak spans")
+    }
+
+    do {
+        // #78: offer 前 recent 已有 zh-CN '这le' conf=0.3785，仍允许进 rescue-hold 并成功获救
+        let clk = FakeClock()
+        let gate = makeTestGate(clk)
+        var emitted: [[String: Any]] = []
+        gate.offer(["type": "stt-final", "locale": "zh-CN", "text": "这le", "conf": 0.3785, "t0": 5593, "t1": 6133, "range_quality": "exact"]) { emitted.append($0) }
+        clk.advance(650) // 已入 recent
+        gate.notePartial(locale: "en-US", text: "Dr. Lee will call at 9 AM tomorrow")
+        gate.offer(["type": "stt-final", "locale": "en-US", "text": "............", "conf": 0.044, "t0": 4093, "t1": 8490, "range_quality": "exact"]) { emitted.append($0) }
+        clk.advance(2050)
+        check(emitted.count == 2 && (emitted[1]["rescued"] as? Bool) == true, "#78 offer-time weak noise in recent does not block abbr2 rescue")
+    }
 }
 
 @available(macOS 26.0, iOS 26.0, *)
@@ -539,6 +675,110 @@ func runBatch36ReplayIfAvailable() {
     check(counts["no-rescue-dup-emitted"] == 2, "batch36 dup-emitted == 2 (got \(counts["no-rescue-dup-emitted"] ?? -1))")
 }
 
+/// BEL-350 真实置信度重放（保留 2026-12-12 两拍 8 轮真实 conf）：
+/// 验证 7c631e34 r3 gid=8 误拦转为 rescue-emit，同时 27/27 条真阳性 no-rescue-covered 零漏放。
+@available(macOS 26.0, iOS 26.0, *)
+func runReal1212ReplayIfAvailable() {
+    let qaRoot = ProcessInfo.processInfo.environment["MT_BEL20_QA_DIR"] ?? (NSHomeDirectory() + "/qa")
+    let dirs = [
+        qaRoot + "/bel20-v8-device-run-20261212/captures-gate",
+        qaRoot + "/bel20-v3-ondevice-20261212/captures-gate",
+    ]
+    var files: [String] = []
+    for d in dirs {
+        guard let list = try? FileManager.default.contentsOfDirectory(atPath: d) else { continue }
+        for fn in list.sorted() where fn.contains("-round4-zhentail__mt-emitgate-diag-20261212-") && fn.hasSuffix(".jsonl") {
+            files.append(d + "/" + fn)
+        }
+    }
+    guard files.count == 8 else { return }
+
+    var tpCoveredKept = 0
+    var fpAbbr2Fixed = 0
+    for full in files {
+        guard let txt = try? String(contentsOfFile: full, encoding: .utf8) else { continue }
+        var recs: [[String: Any]] = []
+        for line in txt.split(separator: "\n") {
+            if let d = line.data(using: .utf8),
+               let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+               (j["session"] as? Int) == 2 {
+                recs.append(j)
+            }
+        }
+        let passes = recs.filter {
+            ($0["phase"] as? String) == "decide" && ($0["verdict"] as? String) == "pass" && ($0["reason"] as? String) != "rescue-emit"
+        }
+        let coveredEvents = recs.filter {
+            ($0["phase"] as? String) == "rescue" && ($0["reason"] as? String) == "no-rescue-covered"
+        }
+        for cov in coveredEvents {
+            let gid = cov["gid"] as? Int ?? -1
+            let t0 = cov["t0"] as? Int ?? 0
+            let t1 = cov["t1"] as? Int ?? 0
+            guard t0 < t1 else { continue }
+            let p0 = (cov["p0"] as? String) ?? "Stray placeholder text"
+            let punctMono: Double = recs.first {
+                ($0["phase"] as? String) == "decide" && ($0["gid"] as? Int) == gid && ($0["reason"] as? String) == "punct"
+            }?["mono_ms"] as? Double ?? 0.0
+
+            let clk = FakeClock()
+            let gate = makeTestGate(clk)
+            var diagReason: String? = nil
+            gate.onRescueDiag = { reason, _ in if diagReason == nil { diagReason = reason } }
+
+            // 按真实 conf 喂入 punct 之前的所有 pass
+            for p in passes where ((p["mono_ms"] as? Double) ?? 0) < punctMono {
+                var pl: [String: Any] = [
+                    "type": "stt-final",
+                    "locale": p["locale"] as? String ?? "",
+                    "text": p["text"] as? String ?? "",
+                    "conf": (p["conf"] as? Double) ?? -1.0,
+                    "range_quality": "exact",
+                ]
+                if let pt0 = p["t0"] as? Int, let pt1 = p["t1"] as? Int { pl["t0"] = pt0; pl["t1"] = pt1 }
+                gate.offer(pl) { _ in }
+                clk.advance(700)
+            }
+            clk.advance(250)
+            gate.notePartial(locale: "en-US", text: p0)
+            gate.offer([
+                "type": "stt-final", "locale": "en-US", "text": "........",
+                "conf": 0.2, "t0": t0, "t1": t1, "range_quality": "exact",
+            ]) { _ in }
+
+            let later = passes
+                .filter { let m = ($0["mono_ms"] as? Double) ?? 0; return m >= punctMono && m <= punctMono + 2000.0 }
+                .sorted { (($0["mono_ms"] as? Double) ?? 0) < (($1["mono_ms"] as? Double) ?? 0) }
+            var curOffset = 0.0
+            for p in later {
+                let off = max(0.0, ((p["mono_ms"] as? Double) ?? punctMono) - punctMono)
+                if off > curOffset { clk.advance(off - curOffset); curOffset = off }
+                var pl: [String: Any] = [
+                    "type": "stt-final",
+                    "locale": p["locale"] as? String ?? "",
+                    "text": p["text"] as? String ?? "",
+                    "conf": (p["conf"] as? Double) ?? -1.0,
+                    "range_quality": "exact",
+                ]
+                if let pt0 = p["t0"] as? Int, let pt1 = p["t1"] as? Int { pl["t0"] = pt0; pl["t1"] = pt1 }
+                gate.offer(pl) { _ in }
+            }
+            clk.advance(max(0.0, 2100.0 - curOffset))
+
+            let isR3FalseBlock = full.hasSuffix("20261212-185319.jsonl") && gid == 8
+            if isR3FalseBlock {
+                check(diagReason == "rescue-emit", "real1212 r3 gid=8 must rescue (got \(diagReason ?? "nil"))")
+                fpAbbr2Fixed += 1
+            } else {
+                check(diagReason == "no-rescue-covered", "real1212 \(URL(fileURLWithPath: full).lastPathComponent) gid=\(gid) must stay no-rescue-covered (got \(diagReason ?? "nil"))")
+                tpCoveredKept += 1
+            }
+        }
+    }
+    check(fpAbbr2Fixed == 1, "real1212 fixed r3 false-block == 1 (got \(fpAbbr2Fixed))")
+    check(tpCoveredKept == 27, "real1212 preserved all 27 true-positive covered (got \(tpCoveredKept))")
+}
+
 @main
 struct EmitGateBel20Tests {
     static func main() {
@@ -546,6 +786,7 @@ struct EmitGateBel20Tests {
             runRulesSuite()
             runStateMachineSuite()
             runBatch36ReplayIfAvailable()
+            runReal1212ReplayIfAvailable()
         } else {
             FileHandle.standardError.write("SKIP: macOS 26+ required\n".data(using: .utf8)!)
             exit(1)
