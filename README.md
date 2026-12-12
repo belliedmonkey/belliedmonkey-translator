@@ -309,7 +309,7 @@ sounds and is why the architecture looks unusual. See
 |---|---|---|
 | **Master catalog** | All 6 evaluation tracks in one place, positive and negative results alike | [`docs/evaluations.md`](docs/evaluations.md) |
 | **Candidate model decisions** | Evaluated & rejected models — incl. `Gemini 4 Live Translate` (`rejected`, BEL-340), `Gemini Transcribe Live 1` (`rejected`, BEL-348), plus self-hosted ASR/MT & TTS candidates | [`models/README.md`](models/README.md) |
-| **Reproducible QA & E2E studies** | 6 archived experiments (`sa-sv-36`, `e2e-b1`, `b1b`, `b1c`, `b2`, `b2c`): ASR vs MT bottlenecks, judge calibration, `seed` non-determinism, and self-corrections | [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) |
+| **Reproducible QA & E2E studies** | 7 archived experiments (`sa-sv-36`, `e2e-b1`–`b2c`, `bel20-nondiag-effect-gate`): ASR vs MT bottlenecks, judge calibration, `seed` non-determinism, and iPhone live-interpret effect gate | [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) |
 | **Live parameter & latency ledger** | 74 real-endpoint measurements across 16 API hosts (`19 adopted` · `34 rejected` · `15 reachable`), reasoning-token sweeps, ASR/TTS & Chrome CORS probes | [`docs/model-recommendations.md`](docs/model-recommendations.md) |
 | **Per-form baseline harness** | 12 forms × 11 stages (132 cells), offline extract-only runner, ear-checked FLEURS/ASCEND sets | [`docs/baselines/README.md`](docs/baselines/README.md) |
 | **Industry waterline & contracts** | 2026-11 waterline snapshot + live-interpret cascade segmentation contract (`BEL-20`) | [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md) · [`docs/cascade-segment-contract.md`](docs/cascade-segment-contract.md) |
@@ -522,7 +522,7 @@ green badge imply coverage it doesn't have.
 | [`docs/evaluations.md`](docs/evaluations.md) | Master public index of all evaluations, benchmarks, and model-selection experiments (including rejected models and negative results). Enforced by `test/evaluations-index.test.js`. |
 | [`models/README.md`](models/README.md) | Candidate model evaluation ledger (`spike` / `watch` / `candidate` / `adopted` / `parked` / `rejected`), enforced by `test/models-index.test.js`. |
 | [`docs/model-recommendations.md`](docs/model-recommendations.md) | Generated live-endpoint parameter, latency, and reachability ledger from `build/perf-ledger.config.js` + `build/recommend.config.js`. |
-| [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) | Index of all 6 reproducible QA / E2E experiments (including the archived 36-item component study). |
+| [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) | Index of all 7 reproducible QA / E2E experiments (including the archived 36-item component study and BEL-20 non-diag effect gate). |
 | [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md) | Archived 36-item component records. Partial judge, human review 0, no product ranking. |
 | [`docs/baselines/README.md`](docs/baselines/README.md) | Per-form inventory and the offline checker `eval/baselines/check.js`. Unmeasured end to end (待测). Not a quality pass. |
 | [`docs/baselines/protocol.md`](docs/baselines/protocol.md) | Extract-only runner, licensed input sets v1 and v2. `officialRun` and `qualityPass` stay false. Translate mode is refused. |
