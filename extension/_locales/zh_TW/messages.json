@@ -4578,5 +4578,14 @@
   },
   "diag_upload_hint": {
     "message": "預設開啟。僅傳送隨機安裝 ID、事件名稱與計數（模型下載、引擎載入、登入階段等），不含你讀過或翻譯過的任何文字、URL、帳號或金鑰。關閉後即刻停止自動傳送。"
+  },
+  "engine_keys_status_grant": {
+    "message": "免費額度 · 剩 {left}"
+  },
+  "engine_keys_status_test_failed": {
+    "message": "連線測試失敗 · 需檢查"
+  },
+  "options_browser_ext_group": {
+    "message": "瀏覽器擴充功能專屬"
   }
 }

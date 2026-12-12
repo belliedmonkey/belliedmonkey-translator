@@ -63,12 +63,9 @@ const SETTINGS_SCHEMA = (() => {
     // ── learning layer ────────────────────────────────────────────────────
     learnEnabled:    { default: false, surfaces: ['options', 'popup', 'review', 'docs', 'quick', 'handoff', 'listen', 'onboard', 'app'] },
     learnDailyNew:   { default: 15,    surfaces: ['options', 'popup', 'review', 'app'] },  // = LearnScheduler.DEFAULTS.dailyNew
-    // BEL-231 r2「复习提醒」：每天提醒复习的钟点（HH:MM）。当前只做设置项与卡面
-    // 回显，系统通知不在本补丁范围内；默认 21:00 只是稿上的示意值。
-    learnReviewRemind: { default: '21:00', surfaces: ['app'] },
     learnRules:      { default: null,  surfaces: ['options', 'popup', 'review', 'docs', 'quick', 'handoff', 'listen', 'onboard', 'app'] },
     docCapture:      { default: true,  surfaces: ['options', 'docs', 'app'] },
-    docPrefetch:     { default: false, surfaces: ['docs', 'app'] },
+    docPrefetch:     { default: false, surfaces: ['docs', 'options', 'app'] },
     // ── speech: TTS ───────────────────────────────────────────────────────
     ttsMode:         { default: 'off', surfaces: ['options', 'review', 'onboard', 'app'] },
     ttsAutoPlay:     { default: false, surfaces: ['options', 'review', 'onboard', 'app'] },
@@ -102,12 +99,14 @@ const SETTINGS_SCHEMA = (() => {
     // concurrency 5, budget-based maxTokens) live at the call sites that apply
     // them; '' must stay '' here or options.html would paint a value the user
     // never chose.
-    reqTemperature:  { default: '', surfaces: ['options'] },
+    reqTemperature:  { default: '', surfaces: ['options', 'app'] },
     // BEL-321：翻译路径最大输出 token。空 = 默认 2000；钳制见 RequestShape.CLAMP。
     reqMaxTokens:    { default: '', surfaces: ['options', 'app'] },
-    reqTimeoutSec:   { default: '', surfaces: ['options'] },
-    reqConcurrency:  { default: '', surfaces: ['options'] },
-    reqCustomParams: { default: '', surfaces: ['options'], note: 'read-only: surfaced, never written by saveAll' },
+    reqTimeoutSec:   { default: '', surfaces: ['options', 'app'] },
+    reqConcurrency:  { default: '', surfaces: ['options', 'app'] },
+    // 3D（2026-12-13 裁定）：双端设置页均不再开放任意 JSON 请求体输入框；
+    // 键仅保留给 content 传输层（request-shape.js）向后兼容读回。
+    reqCustomParams: { default: '', surfaces: ['content'], note: 'legacy transport-only read-back; UI retired (3D)' },
     // BEL-320：翻译推理开关。空 / off = 关闭（建议默认）；on = 打开。
     // App 与扩展共用同一套翻译请求，两面都要能改。
     reqTranslationReasoning: { default: '', surfaces: ['options', 'app'] },

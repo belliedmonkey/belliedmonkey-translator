@@ -118,7 +118,7 @@ describe('宿主不许绕过 EngineTest', () => {
     const src = strip(read('src/app/settings-view.jsx'));
     ok(!src.includes('LearnNotes.test()'), 'src/app/settings-view.jsx 又直接调 LearnNotes.test()');
     ok(!src.includes('LearnSpeech.test()'), 'src/app/settings-view.jsx 又直接调 LearnSpeech.test()');
-    ok(handlerOf(src, 'btn-test-notes').includes('EngineTest.notes('), 'btn-test-notes 没走 EngineTest');
+    ok(handlerOf(src, 'btn-test-notes').includes('EngineTest.translation('), 'btn-test-notes 没走 EngineTest.translation');
     ok(handlerOf(src, 'btn-test-stt').includes('EngineTest.stt('), 'btn-test-stt 没走 EngineTest');
   });
 
@@ -128,11 +128,13 @@ describe('宿主不许绕过 EngineTest', () => {
     const src = strip(read('src/pages/options.jsx'));
     ok(blockAfter(src, 'const btnTestProvider =', 1200).includes('EngineTest.translation('),
       'btn-test-provider 又自己拼了一份');
-    // TranslationAPI.translate 在这个文件里只剩一处合法用途：§4.2d 长段卡的逐句重译。
-    const direct = (src.match(/TranslationAPI\.translate\(/g) || []).length;
-    eq(direct, 1);
-    ok(blockAfter(src, 'healByRetranslate', 400).includes('TranslationAPI.translate('),
-      '仅剩的那一处不是长段卡治愈 —— 有人又在别处直接发请求了');
+    // §10.10：长段卡逐句重译已统一迁进 shared/settings/CorpusDataSection.jsx；
+    // options.jsx 零直接调用，CorpusDataSection.jsx 仅剩 healByRetranslate 一处合法用途。
+    eq((src.match(/TranslationAPI\.translate\(/g) || []).length, 0);
+    const corpusSrc = strip(read('src/shared/settings/CorpusDataSection.jsx'));
+    eq((corpusSrc.match(/TranslationAPI\.translate\(/g) || []).length, 1);
+    ok(blockAfter(corpusSrc, 'healByRetranslate', 500).includes('TranslationAPI.translate('),
+      'CorpusDataSection 仅剩的那一处不是长段卡治愈 —— 有人又在别处直接发请求了');
   });
 
   test('两个宿主的「试听」都先判地址（它是播放不是探活，所以只补这一句）', () => {
@@ -144,8 +146,8 @@ describe('宿主不许绕过 EngineTest', () => {
 });
 
 describe('每个地址输入框都挂了失焦判定', () => {
-  test('扩展：共用组件一处挂全（options + 引导页）', () => {
-    const src = strip(read('src/pages/engine-fields-view.jsx'));
+  test('双端共用组件一处挂全（options + onboard + App settings-view）', () => {
+    const src = strip(read('src/shared/engine-fields-view.jsx'));
     ok(src.includes('EngineTest.shapeHint('), 'engine-fields-view.jsx 没有失焦判定');
     ok(blockAfter(src, "addEventListener('blur'", 200).length > 0, '没有挂 blur');
   });

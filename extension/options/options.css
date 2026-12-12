@@ -471,3 +471,263 @@ button:disabled, input:disabled, select:disabled {
 /* N24v2：一键/分项互斥态（结构；像素后补） */
 .mode-tabs button.mode-tab-muted { opacity: .55; }
 .mode-tabs .mode-tab-hint { font-size: .75em; font-weight: 400; opacity: .9; }
+
+/* ─── BEL-357 / §10.10 · 双端共享 720px 响应式设置壳（100% Organic token，零新增裸 hex）── */
+#test-tts-note { white-space: pre-line; overflow-wrap: anywhere; }
+.yt-color-preview { background: var(--text); padding: 2px 6px; border-radius: 2px; }
+.card-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.3px;
+  margin-bottom: 6px;
+}
+
+/* 共享 5 组行与分组卡（<720 窄屏主屏 + 宽屏功能入口） */
+#settings-nav { display: none; }
+#settings-rail { display: contents; }
+#settings-title { font-size: 28px; font-weight: 700; margin: 4px 4px 16px; color: var(--text); }
+#settings-subpage-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 4px 16px;
+}
+#settings-subpage-back {
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-deep);
+  cursor: pointer;
+}
+#settings-subpage-title { font-size: 26px; font-weight: 700; margin: 0; color: var(--text); }
+
+.settings-group { margin-bottom: 18px; }
+.settings-group-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 0 12px 8px;
+}
+.settings-group-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.settings-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.settings-row:hover { background: var(--section-bg); }
+.settings-row + .settings-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 1px;
+  background: var(--border);
+}
+.settings-row-label { flex: 1 1 auto; min-width: 0; font-weight: 500; }
+.settings-row-value {
+  flex: 0 1 auto;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 55%;
+}
+.settings-row-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.settings-row-badge--ok,
+.settings-row-badge--grant {
+  background: var(--section-bg);
+  color: var(--sage-text);
+}
+.settings-row-badge--bad {
+  background: var(--section-bg);
+  color: var(--danger);
+}
+.settings-row-badge--muted {
+  background: var(--section-bg);
+  color: var(--text-secondary);
+}
+.settings-row-chevron { color: var(--text-secondary); font-size: 18px; line-height: 1; }
+
+/* 共享 <GrantCard />（Wave 0B 选项 1） */
+.settings-quota-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.settings-quota-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.settings-quota-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.settings-quota-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.settings-quota-left { font-size: 28px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.settings-quota-total { font-size: 13.5px; color: var(--text-secondary); }
+.settings-quota-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent-track, var(--border));
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.settings-quota-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+.settings-quota-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.settings-quota-body { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px; }
+.settings-quota-note { font-size: 12.5px; color: var(--text-secondary); margin-top: 8px; }
+.settings-quota-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+.settings-quota-link,
+.card button.settings-quota-link {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  min-height: 36px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent-deep);
+  text-decoration: none;
+  cursor: pointer;
+}
+.settings-quota-link:hover,
+.card button.settings-quota-link:hover {
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* 共享 <AdvancedParams /> 快捷 Token 预设（BEL-358） */
+.adv-presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.card button.adv-preset-btn,
+.adv-preset-btn {
+  padding: 4px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text);
+  cursor: pointer;
+}
+.card button.adv-preset-btn.active,
+.adv-preset-btn.active {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+
+/* 共享 <CorpusDataSection /> 50MB 云配额条（BEL-359） */
+.corpus-quota-box { margin: 8px 0 12px; }
+.corpus-quota-box .cache-status { margin-top: 0; margin-bottom: 6px; }
+
+/* ≥720px 桌面双栏：220px 5 顶侧栏 + 右侧内容区（与 App 同一断点） */
+@media (min-width: 720px) {
+  .page.options-shell {
+    max-width: 980px;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+  .options-shell #settings-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: sticky;
+    top: 24px;
+  }
+  .options-shell .page-header { padding: 4px 8px 8px; }
+  .options-shell .page-header h1 { font-size: 17px; gap: 10px; }
+  .options-shell #settings-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .options-shell .settings-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+  .options-shell .settings-nav-item:hover { background: var(--section-bg); }
+  .options-shell .settings-nav-item[aria-current="page"] {
+    background: var(--card-bg);
+    color: var(--accent-deep);
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
+  }
+  .options-shell #settings-title,
+  .options-shell #settings-subpage-head { display: none; }
+  .options-shell .options-main { grid-column: 2; min-width: 0; }
+}

@@ -49,7 +49,7 @@ import { withUtm } from '../shared/utm.js';
 import { render as renderQuickSetup } from '../shared/quick-setup-view.jsx';
 import * as LearnGrant from '../shared/grant.js';
 import { render as renderGrant } from '../shared/grant-view.jsx';
-import { render as renderEngineFields } from './engine-fields-view.jsx';
+import { render as renderEngineFields } from '../shared/engine-fields-view.jsx';
 
 // 引导页是独立的一页，打开即出现 ⇒ 这一行就是「引导出现」的时刻（telemetry-design §3.9）。
 const shownAt = Date.now();

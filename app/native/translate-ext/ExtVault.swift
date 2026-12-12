@@ -43,10 +43,15 @@ struct MTExtConfig {
             "apiModel": (obj["model"] as? String) ?? "",
         ]
         for k in ["targetLang", "uiLang", "grantTail"] { seed[k] = (obj[k] as? String) ?? "" }
-        // 请求参数（超时 / 重试 / 并发 / 退避 / 分段上限）：**缺席与 0 是两件事** ——
+        // 请求参数（超时 / 重试 / 并发 / 退避 / 分段上限 / 最大输出 / 随机度）：**缺席与 0 是两件事** ——
         // 缺席让 translation-api 用它自己的默认值，写 0 会让它立刻超时。
-        for k in ["reqTimeoutSec", "reqRetries", "reqConcurrency", "reqBackoffMs", "reqMaxChars"] {
+        for k in ["reqTimeoutSec", "reqRetries", "reqConcurrency", "reqBackoffMs", "reqMaxChars",
+                  "reqMaxTokens", "reqTemperature"] {
             if let v = obj[k] as? NSNumber { seed[k] = v }
+        }
+        // BEL-358：结构化翻译参数（推理开关 / 自定义翻译提示词）镜像到系统翻译扩展。
+        for k in ["reqTranslationReasoning", "reqTranslationPrompt"] {
+            if let v = obj[k] as? String, !v.isEmpty { seed[k] = v }
         }
         let (_, key) = MTVaultNames.keychainGet("apiKey")
         seed["apiKey"] = key ?? ""

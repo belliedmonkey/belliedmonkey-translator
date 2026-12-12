@@ -2772,3 +2772,27 @@ IX 线框半稿，非 pen.dev 真机稿）。范围只到**首页入口区**；�
 - CLI 没有确认卡。没有 elicitation 时回执是 `need_confirm`，正文「需要你在本机点确认」。确认卡只在 App。
 - 在途时主次按钮 disabled，并降到 45% 不透明度。
 
+## 双端统一设置页（BEL-357 / BEL-349 / BEL-358 / BEL-359 / BEL-360 · 2026-12-13）
+
+设计基线：`design/pencil/BEL-unified-settings-v2.pen`（2× 导出 `design/pencil/exports/BEL-unified-settings/unified-settings-r2@2x.png`，评审记录 `design/pencil/BEL-unified-settings.review.md`，2026-12-13 人工批准）；领域设计见 `docs/domain-design.md` §10.10。
+
+### 唯一断点 720px 与四形态规则
+
+App（iPhone / iPad / Mac）与浏览器扩展（桌面 Chrome / Firefox / Safari + Safari iOS）共用唯一响应式外壳 `src/shared/settings/SettingsShell.jsx`，**只按窗口宽度 `720px` 分档，不按设备分叉，不展开二级侧栏树**：
+
+| 形态 | 触发条件 | 导航与交互规则 |
+|---|---|---|
+| **窄（Mobile）** | iPhone、iPad 分屏 / Slide Over、Mac 缩窗、Safari iOS 扩展 **< 720px** | 主屏 = 1 张共享额度卡（`<GrantCard withDetailLink />`）+ BEL-231 五组卡片（`语言` / `朗读与复习` / `功能` / `账号与数据` / `关于`）；点击行下钻子页，顶栏为无箭头「返回」+ 大标题；命中区 ≥ 44pt；开关 51×31。 |
+| **宽 · iPad** | iPad 全屏 **≥ 720px**（触控口径） | 左 220px 五顶侧栏 + 右侧单 pane（所有 `.sec` 常量挂载，只切派生 `hidden`，守 §10.4）；**不依赖 hover**；命中区 ≥ 44pt；`<select>` 原生弹层；保留 Wave 0B r3 诊断三卡（`#sec-diag`）。 |
+| **宽 · Mac** | Mac 窗口 **≥ 720px**（指针口径） | 同宽窗五顶侧栏骨架；支持 hover 态；40×24 桌面开关（保留 ≥44px 行命中区）；Mac 专属能力门控卡收口于「功能」组。 |
+| **扩展 Options** | 桌面浏览器 **≥ 720px** + Safari iOS **< 720px** | 与 App 100% 同源 `SettingsShell`（默认宽窗落地引擎页、侧栏高亮「功能」；窄屏落地五组主屏）；浏览器专属「显示样式」卡收口于「功能」末尾并带「浏览器扩展专属」分组眉；锚点（`#sync` / `#learn` / `#stt` / `#tts` / `#review` / `#grant` / `#engine*`）切换目标 pane 后再滚动聚焦。 |
+
+### 五项统一不变量
+
+1. **免费额度卡单源化（BEL-357 / Wave 0B 选项 1）**：App 废除自绘 `renderQuotaCard()`，双端统一渲染 `src/shared/grant-view.jsx`（`<GrantCard />`）。口径统一为 `$spent 已用 / $limit` + `剩余 {left} · 每账号一次性额度`；`stale` 态显示「上次已知余额 · 未刷新」+「刷新余额」；用尽态仅给「用自己的 key」「加入社群」双出口；全链路零「每日重置」/「Resets daily」/「重新领取」；扩展侧同步接入 BEL-271 共享重试与失败分类（`LearnGrant.claimWithRetry` / `grantFailureView`）。
+2. **引擎字段、5 态摘要与自检统一（BEL-349）**：双端统一采用 `src/shared/engine-fields-view.jsx` 命令式孤岛，全部 3–4 个能力槽统一提供密钥显隐眼睛按钮（chat `#toggle-eye`，其余 `#<key>-eye`）、地址失焦形状校验（`EngineTest.shapeHint`）与 `grantOnly` / `device-` 选中保活。`engine_keys_row` / `wide-engine-keys-row` 按 `EngineFields.engineSummaryStatus()` 准确区分五态：`连接测试失败 · 需检查` > `免费额度 · 剩 $X` > `{p} · 一键已配` > `分项已配` > `未配置`。进入引擎页**只做导航，绝不静默覆写 `optDetailMode`**。App 翻译引擎自检统一走真实 `EngineTest.translation(..., { surface: 'setup_fields' })`；扩展 TTS 试听前先 `await saveNow()` 并写独立 `#test-tts-note`（不污染缓存行）。
+3. **6 项结构化高级参数与 iOS 镜像（BEL-358 / 选项 3D）**：双端统一渲染 `src/shared/settings/AdvancedParams.jsx`，包含 6 项结构化参数（`reqTranslationReasoning`、`reqMaxTokens` + `2048/4096/8192` 快捷预设、`reqTranslationPrompt`、`reqTemperature`、`reqTimeoutSec`、`reqConcurrency`）并接入 `advCaps` 与 `RequestShape.refresh()`；**彻底移除原始 JSON 输入框 `#adv-custom` / `reqCustomParams` UI**（传输层保持向后兼容）；不受 `!detail` 门控（免费额度/一键模式用户同样可展开微调）。`reqTranslationReasoning` / `reqMaxTokens` / `reqTranslationPrompt` / `reqTemperature` 同步镜像至 `app/vault-mirror.js` 与 `app/native/translate-ext/ExtVault.swift`。
+4. **学习库与本机数据平权 + 选项 3A 清理（BEL-359）**：**彻底移除未接线的 `#review-remind` 控件与 `learnReviewRemind` schema 键（选项 3A）**；统一 `ttsRate` 数值类型与 `targetLang` 首项「跟随界面语言」，为扩展补齐 `#doc-prefetch` 开关。双端统一渲染 `src/shared/settings/CorpusDataSection.jsx`：50MB 云同步配额条（`LearnSync.usage()`）、存储压力告警（`LearnStore.pressure()`）、三阶段长段卡拆分（`splitLongItems → healUnalignable → healByRetranslate`）、`.mtlearn` 导出/导入、`tr:*` 翻译缓存清除、清空学习库、以及回读验净的「清除本机全部数据」（App 侧同步清 `DocStore` / `AppVault` / `AppSecureStore` / `Quota` / `LearnSync`）。全域零 `window.confirm`（统一走 `LearnDialog.confirm`），零裸 hex 颜色（100% Organic 共享 token）。
+5. **存储与读失败告警收口（BEL-360）**：`SettingsStore.has(key)` 精确区分「存储真实落键」与「schema 默认兜底」；App 设置页迁移经 `SettingsStore` 读写并在 `status === 'error'` 时展示与扩展同口径的 `#setup-note` 读失败告警条。
+
+

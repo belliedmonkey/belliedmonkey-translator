@@ -7,7 +7,7 @@
 // EngineFields.SLOTS / .visibility / .isDevice（§8.10 回读判据），app-ui.js 载入即挂好。
 //
 // 设置页（两宿主）不走这个壳：它们直接 import ./engine-fields.js 与
-// ../pages/engine-fields-view.jsx（React 挂载），宿主入口各自引到。
+// ./engine-fields-view.jsx（React 挂载），宿主入口各自引到。
 import EngineFields from './engine-fields.js';
 
 try { window.EngineFields = EngineFields; } catch (_) {}

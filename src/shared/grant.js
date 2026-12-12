@@ -503,7 +503,99 @@ export function popupRow(settings, opts) {
   return null;                                  // 一切正常：不占那一行
 }
 
+// ── BEL-271（P0）：领取失败分类 + 一次瞬时重试（两宿主共用唯一实现）────────────
+// 只有 network 与真正的 5xx 瞬时失败自动重试一次；401/403/revoked/429/池子空了一个都不重试。
+// `poolEmpty` 只认服务端明确返回的 unavailable / grant_unavailable（带 HTTP status），
+// 断网 / 超时 / 5xx 绝不误报成「池子空了」。
+const GRANT_RETRY_BACKOFF_MS = 600;
+const GRANT_REASON = ['network', 'busy', 'server', 'revoked', 'other'];
+
+function grantStatusOf(err) {
+  return Number(err && typeof err === 'object' ? err.status : 0) || 0;
+}
+function grantCodeOf(err) {
+  return String((err && typeof err === 'object' ? err.code : err) || '').toLowerCase();
+}
+function classifyReason(code, status, poolEmpty) {
+  if (code === 'offline' || code === 'network' || code === 'timeout' || code === 'fetch') return 'network';
+  if (code === 'busy' || code === 'rate_limited' || status === 429) return 'busy';
+  if (code === 'revoked' || code === 'grant_revoked' || code === 'signed_out'
+      || code === 'auth' || status === 401 || status === 403) return 'revoked';
+  if (poolEmpty || code === 'unavailable' || code === 'grant_unavailable'
+      || code === 'grant_misconfigured') return 'other';
+  if (code === 'server' || status >= 500) return 'server';
+  return 'other';
+}
+
+export function classifyGrantFailure(err) {
+  const code = grantCodeOf(err);
+  const status = grantStatusOf(err);
+  const given = String(err && typeof err === 'object' ? err.reason : '').toLowerCase();
+  const poolEmpty = !!(err && typeof err === 'object'
+    && (err.poolEmpty === true
+      || (status > 0 && (code === 'unavailable' || code === 'grant_unavailable'))));
+  const reason = GRANT_REASON.indexOf(given) >= 0 ? given : classifyReason(code, status, poolEmpty);
+  const transient = !poolEmpty && (reason === 'network' || (reason === 'server' && status >= 500));
+  return { code, status, reason, poolEmpty, transient, retryable: transient };
+}
+
+export function grantFailureView(err, tFn) {
+  const t = typeof tFn === 'function' ? tFn : ((k, fb) => fb);
+  const f = classifyGrantFailure(err);
+  const code = f.code;
+  let copy;
+  if (f.poolEmpty) {
+    copy = t('grant_err_unavailable', '不是你用完了 —— 是我们这边的免费额度池空了，正在补。先用自己的 key，或者稍后再来。');
+  } else if (f.reason === 'network' || (f.reason === 'server' && f.status >= 500)) {
+    copy = t('app_offline', '连不上服务器，检查网络后重试。');
+  } else if (f.reason === 'revoked') {
+    copy = t('grant_err_revoked', '这份免费额度已经停用了（退出登录或删除账号会停用它）。重新登录同一个账号就会回来，余额不变。');
+  } else if (code === 'grant_misconfigured' || code === 'misconfigured'
+      || (code === 'grant_unavailable' && f.status === 0)) {
+    copy = t('grant_err_misconfigured', '免费额度这条路我们这边配错了，已经记下。这不是你的问题；先用自己的 key。');
+  } else if (code === 'grant_invalid' || code === 'invalid') {
+    copy = t('grant_err_invalid', '这份免费额度认不出来了。到设置里重新领一次。');
+  } else if (f.reason === 'busy') {
+    copy = t('grant_err_busy', '这会儿请求太密了，等几秒再试。');
+  } else {
+    copy = String((err && err.message) || err);
+  }
+  return Object.assign({}, f, { copy });
+}
+
+function annotateGrantFailure(err, f, attempts) {
+  if (!err || typeof err !== 'object') return;
+  try {
+    err.reason = f.reason;
+    err.poolEmpty = f.poolEmpty;
+    err.retryable = f.transient;
+    err.attempts = attempts;
+  } catch (_) {}
+}
+
+export async function claimWithRetry(opts) {
+  const o = opts || {};
+  const runClaim = typeof o.claimFn === 'function' ? o.claimFn : (() => claim(o.deps));
+  let attempts = 0;
+  for (;;) {
+    attempts++;
+    try {
+      return await runClaim();
+    } catch (e) {
+      const f = classifyGrantFailure(e);
+      if (f.transient && attempts <= 1) {
+        const wait = Number(o.retryDelayMs);
+        await new Promise((res) => setTimeout(res, wait >= 0 ? wait : GRANT_RETRY_BACKOFF_MS));
+        continue;
+      }
+      annotateGrantFailure(e, f, attempts);
+      throw e;
+    }
+  }
+}
+
 export default {
-  spec, enabled, claim, plan, platform, status, active, activeIn,
+  spec, enabled, claim, claimWithRetry, classifyGrantFailure, grantFailureView,
+  plan, platform, status, active, activeIn,
   fresh, leftUsd, spentText, clearOnSignOut, clearForAccountSwitch, migrateOwners, tail, cardFor, officialCard, popupRow, toastKey, CACHE_MS, LOW_USD,
 };

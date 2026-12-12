@@ -409,18 +409,30 @@ async function evalIn(cdp, sessionId, expression, contextId) {
       // （2026-09-01 / 09-02 两次真机实测）。清单收回它真正管的那几个。
       // 2026-09-17 设置页信息架构：转写成了自己的槽卡 stt-card；「快速 / 详细」只管「引擎与密钥」一节。
       const ENGINE_CARDS = ['engine-card', 'tts-card', 'stt-card'];
-      const mode1 = JSON.parse(await evalIn(cdp, sessionId, `(()=>{const vis=${vis};
-        return JSON.stringify({quick:vis(document.getElementById('quick-setup-card')),
-          adv:${JSON.stringify(ENGINE_CARDS)}
-            .filter(id=>vis(document.getElementById(id))),
-          // 反过来也要断言：采集开关与登录入口在**快速模式下必须看得见** ——
-          // 它们是这个产品的另外两个入口，藏起来等于没有。
-          learn:vis(document.getElementById('learn-card')),
-          sync:vis(document.getElementById('sync-section')),
-          // 2026-09-17：②③④ 三节与档位无关 —— 复习偏好 / 学习库 / 缓存在快速档必须可见（此前 tts-mode、cache-card 是 adv-only）
-          review:vis(document.getElementById('review-card')), ttsMode:vis(document.getElementById('tts-mode')), daily:vis(document.getElementById('learn-daily-new')),
-          data:vis(document.getElementById('data-card')), cache:vis(document.getElementById('cache-card')), docs:vis(document.getElementById('docs-card')),
-          sttInQuick:vis(document.getElementById('stt-engine'))});})()`));
+      // BEL-357：设置页采用 720px 5 顶侧栏单 pane 外壳；逐组切侧栏检验「快速档只收起引擎槽卡，其余组内容始终可见」。
+      const mode1 = JSON.parse(await evalIn(cdp, sessionId, `(async ()=>{const vis=${vis};
+        const go=(sec)=>{const b=document.querySelector('#settings-nav [data-sec="'+sec+'"]');if(b)b.click();};
+        const wait=()=>new Promise(r=>setTimeout(r,80));
+        // 当前在 sec-engines（宽窗默认落点）
+        const quick=vis(document.getElementById('quick-setup-card'));
+        const adv=${JSON.stringify(ENGINE_CARDS)}.filter(id=>vis(document.getElementById(id)));
+        go('sec-features'); await wait();
+        const learn=vis(document.getElementById('learn-card'));
+        const docs=vis(document.getElementById('docs-card'));
+        go('sec-langpacks'); await wait();
+        const review=vis(document.getElementById('review-card'));
+        const ttsMode=vis(document.getElementById('tts-mode'));
+        const daily=vis(document.getElementById('learn-daily-new'));
+        const sttInQuick=vis(document.getElementById('stt-engine'));
+        go('sec-account'); await wait();
+        const sync=vis(document.getElementById('sync-section'));
+        const data=vis(document.getElementById('data-card'));
+        const cache=vis(document.getElementById('cache-card'));
+        // 切回引擎子页继续后续详细档验收
+        go('sec-features'); await wait();
+        const row=document.getElementById('wide-engine-keys-row')||document.getElementById('engine_keys_row');
+        if(row)row.click(); await wait();
+        return JSON.stringify({quick,adv,learn,sync,review,ttsMode,daily,data,cache,docs,sttInQuick});})()`, true));
       for (const [k, label] of [['review', '复习卡 #review-card'], ['ttsMode', '语音模式 #tts-mode'], ['daily', '每日新卡 #learn-daily-new'], ['data', '学习库 #data-card'], ['cache', '缓存 #cache-card'], ['docs', '文档翻译 #docs-card']]) {
         if (!mode1[k]) problems.push(`快速视图里 ${label} 不可见 —— 2026-09-17 起「快速 / 详细」只管「引擎与密钥」一节，其余三节永远可见`);
       }
@@ -489,65 +501,36 @@ async function evalIn(cdp, sessionId, expression, contextId) {
         console.log('过期快照 ✓ 一键卡读到了「详细」里刚敲的 key，没有覆盖它');
       }
 
-      // ── 自定义参数：按引擎存，最容易坏在「切引擎」这一步 ──────────────────
-      //
-      // 它是按 providerId 索引的一张表，而设置页上只有一个输入框。切引擎时若不重新
-      // 回填，输入框里留着上一个引擎的内容，用户随手一改就把 A 的参数存到了 B 名下。
-      // 那种坏法在「值存住了吗」这个断言下完全隐形 —— 值确实存住了，只是存错了地方。
-      const CUSTOM = '{"thinking":{"type":"disabled"}}';
-      await evalIn(cdp, sessionId, `(() => {
-        const p = document.getElementById('provider');
-        p.value = 'custom_chat'; p.dispatchEvent(new Event('change', { bubbles: true }));
-        return 1;
-      })()`);
-      await sleep(900);
-      // 输入 + 失焦：这一框「输入只更新提示，失焦才落盘」（JSON 打到一半不许
-      // 入库），所以打字仿真 = input 事件 + focusout 事件（React 的 onBlur 走
-      // 会冒泡的 focusout）。
-      await evalIn(cdp, sessionId, `(() => {
-        const c = document.getElementById('adv-custom');
-        c.value = ${JSON.stringify(CUSTOM)};
-        c.dispatchEvent(new Event('input', { bubbles: true }));
-        c.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
-        return 1;
-      })()`);
-      await sleep(900);
-
-      // 切到别的引擎：输入框必须**清空**（那个引擎没设过）
-      await evalIn(cdp, sessionId, `(() => {
-        const p = document.getElementById('provider');
-        p.value = 'deepseek'; p.dispatchEvent(new Event('change', { bubbles: true }));
-        return 1;
-      })()`);
-      await sleep(900);
-      const onOther = await evalIn(cdp, sessionId, `document.getElementById('adv-custom').value`);
-      if (String(onOther).trim()) {
-        problems.push(`切到别的引擎后自定义参数没清空（读到 ${JSON.stringify(onOther)}）`
-          + ' —— 用户随手一改就会把上一个引擎的参数存到这个引擎名下');
+      // ── BEL-358（选项 3D）：6 项结构化高级参数（零原始 JSON #adv-custom 输入框）──
+      const hasRawCustom = await evalIn(cdp, sessionId, `!!document.getElementById('adv-custom')`);
+      if (hasRawCustom) {
+        problems.push('选项 3D 已下线原始 JSON 输入框，但 DOM 里仍存在 #adv-custom');
+      } else {
+        await evalIn(cdp, sessionId, `(() => {
+          const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+          const setTa = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+          if (document.getElementById('advanced-config').hidden) document.getElementById('btn-advanced').click();
+          const m = document.getElementById('adv-max-tokens');
+          set.call(m, '4096');
+          m.dispatchEvent(new Event('input', { bubbles: true }));
+          m.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+          const pr = document.getElementById('adv-translation-prompt');
+          setTa.call(pr, 'Keep Ada untouched.');
+          pr.dispatchEvent(new Event('input', { bubbles: true }));
+          pr.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+          return 1;
+        })()`);
+        await sleep(900);
+        const storedAdv = JSON.parse(await evalIn(cdp, sessionId,
+          `new Promise(r => chrome.storage.local.get(['reqMaxTokens','reqTranslationPrompt'], v => r(JSON.stringify(v))))`));
+        if (Number(storedAdv.reqMaxTokens) !== 4096 || storedAdv.reqTranslationPrompt !== 'Keep Ada untouched.') {
+          problems.push(`结构化高级参数未落盘: ${JSON.stringify(storedAdv)}`);
+        } else {
+          notes.push('选项 3D 结构化高级参数（零 #adv-custom）落盘 ✓');
+        }
+        await evalIn(cdp, sessionId,
+          `new Promise(r => chrome.storage.local.remove(['reqMaxTokens','reqTranslationPrompt'], () => r(1)))`);
       }
-
-      // 切回来：必须还在
-      await evalIn(cdp, sessionId, `(() => {
-        const p = document.getElementById('provider');
-        p.value = 'custom_chat'; p.dispatchEvent(new Event('change', { bubbles: true }));
-        return 1;
-      })()`);
-      await sleep(900);
-      const back2 = await evalIn(cdp, sessionId, `document.getElementById('adv-custom').value`);
-      if (String(back2) !== CUSTOM) {
-        problems.push(`切回原引擎后自定义参数丢了（读到 ${JSON.stringify(back2)}）`);
-      }
-
-      // 存储里必须是**按引擎索引的一张表**，而不是一个裸字符串
-      const storedCustom = JSON.parse(await evalIn(cdp, sessionId,
-        `new Promise(r => chrome.storage.local.get(['reqCustomParams'], v => r(JSON.stringify(v.reqCustomParams || null))))`));
-      if (!storedCustom || storedCustom.custom_chat !== CUSTOM || 'deepseek' in storedCustom) {
-        problems.push(`reqCustomParams 结构不对: ${JSON.stringify(storedCustom)}`);
-      }
-      notes.push(`自定义参数 按引擎隔离 ✓（存储键: ${Object.keys(storedCustom || {}).join(',')}）`);
-      // 清掉，后面那段翻译要的是干净配置
-      await evalIn(cdp, sessionId,
-        `new Promise(r => chrome.storage.local.remove(['reqCustomParams'], () => r(1)))`);
       for (const e of errs) problems.push(`options 交互期异常: ${e}`);
       off();
       await cdp.send('Target.closeTarget', { targetId });

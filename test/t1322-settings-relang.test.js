@@ -13,7 +13,9 @@ const src = fs.readFileSync(path.join(ROOT, 'src/app/settings-view.jsx'), 'utf8'
 test('DEF-001: uiLang change repaints all derived Settings values', () => {
   // The bug was: select labels were refilled, but React state / grant card
   // strings were not. The effect must call paintNow(), not only populateStatic().
-  const effect = src.slice(src.indexOf('useLayoutEffect(() => {'), src.indexOf('}, [detail, busGen]'));
+  const end = src.indexOf('}, [detail, busGen]');
+  const start = src.lastIndexOf('useLayoutEffect(() => {', end);
+  const effect = src.slice(start, end);
   match(effect, /stored !== uiLangNow\.current/);
   match(effect, /populateStatic\(\)/);
   match(effect, /paintNow\(\)/);

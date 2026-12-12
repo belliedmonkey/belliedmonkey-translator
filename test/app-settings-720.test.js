@@ -17,6 +17,7 @@ const { describe, test, ok } = require('./harness');
 const ROOT = path.join(__dirname, '..');
 const CSS = fs.readFileSync(path.join(ROOT, 'app/style.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const VIEW = fs.readFileSync(path.join(ROOT, 'src/app/settings-view.jsx'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const SETTINGS_SHELL = fs.readFileSync(path.join(ROOT, 'src/shared/settings/SettingsShell.jsx'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const SHELL = fs.readFileSync(path.join(ROOT, 'src/app/AppShell.jsx'), 'utf8');
 const MODEL = fs.readFileSync(path.join(ROOT, 'src/app/shell-model.js'), 'utf8');
 const WIDE_Q = '(min-width: 720px)';
@@ -95,27 +96,27 @@ describe('BEL-198 · Mac ≥720 桌面布局（认关四窗）', () => {
       '≥720 #settings-back 被收到 30');
     ok(/#app-settings \.sec\s*\{[^}]*grid-column\s*:\s*2[^}]*grid-row\s*:\s*1/.test(wide),
       '各 .sec 没有落在右栏同一格（单 pane）');
-    ok(/id="settings-home" hidden=\{page !== 'home'\}/.test(VIEW),
+    ok(/id="settings-home" hidden=\{page !== 'home'\}/.test(SETTINGS_SHELL),
       '主屏 #settings-home 的 hidden 不是由 page 派生');
   });
 
   test('BEL-212：#settings-rail 包 nav+back；back 不是 nav 子节点；<720 也是「完成」', () => {
-    const rail = (VIEW.match(/<div[^>]*id="settings-rail"[^>]*>/) || [])[0] || '';
-    ok(rail, 'settings-view.jsx 里没有 #settings-rail');
+    const rail = (SETTINGS_SHELL.match(/<div[^>]*id="settings-rail"[^>]*>/) || [])[0] || '';
+    ok(rail, 'SettingsShell.jsx 里没有 #settings-rail');
     ok(!/\shidden(\s|=|>)/.test(rail), '#settings-rail 带了 hidden 属性：' + rail);
     ok(/#settings-rail\s*\{\s*display\s*:\s*contents/.test(narrow),
       '窄窗 #settings-rail 不是 display:contents');
-    const iRail = VIEW.indexOf('id="settings-rail"');
-    const iNav = VIEW.indexOf('id="settings-nav"');
-    const iBack = VIEW.indexOf('id="settings-back"');
-    const iNavClose = VIEW.indexOf('</nav>', iNav);
-    ok(iRail >= 0 && iNav > iRail && iBack > iNavClose,
-      '#settings-back 必须在 #settings-nav 之后、rail 脚上，不得进 nav');
-    ok(!VIEW.slice(iNav, iNavClose).includes('id="settings-back"'),
+    const iRail = SETTINGS_SHELL.indexOf('id="settings-rail"');
+    const iNav = SETTINGS_SHELL.indexOf('id="settings-nav"');
+    const iNavClose = SETTINGS_SHELL.indexOf('</nav>', iNav);
+    const iFooter = SETTINGS_SHELL.indexOf('{railFooterEl', iNavClose);
+    ok(iRail >= 0 && iNav > iRail && iFooter > iNavClose,
+      'railFooterEl（#settings-back）必须在 #settings-nav 之后、rail 脚上，不得进 nav');
+    ok(!SETTINGS_SHELL.slice(iNav, iNavClose).includes('railFooterEl'),
       '#settings-back 进了 #settings-nav —— 窄窗 nav display:none 会把返回藏掉');
-    ok(/hidden=\{!wide && page !== 'home'\}>\{t\('app_set_done', '完成'\)\}/.test(VIEW),
+    ok(/railFooterEl=\{[\s\S]{0,140}id="settings-back"[\s\S]{0,120}hidden=\{!wide && page !== 'home'\}>\{t\('app_set_done', '完成'\)\}/.test(VIEW),
       '主屏出口不是统一的「完成」');
-    ok(VIEW.indexOf('id="settings-title"') > iBack,
+    ok(SETTINGS_SHELL.indexOf('id="settings-title"') > iFooter,
       '窄窗 contents 下流里 title 必须在 back 之后，才保持右上「完成」在标题之上');
     ok(/#app-settings #settings-back\s*\{[^}]*align-self:\s*flex-end/.test(narrow),
       '窄窗 #settings-back 不再是右上「完成」');
@@ -134,23 +135,22 @@ describe('BEL-198 · Mac ≥720 桌面布局（认关四窗）', () => {
   });
 
   test('侧栏是 CSS 显隐：nav 没有 hidden 属性，窄窗默认 display:none', () => {
-    const tag = (VIEW.match(/<nav[^>]*id="settings-nav"[^>]*>/) || [])[0] || '';
-    ok(tag, 'settings-view.jsx 里没有 #settings-nav');
+    const tag = (SETTINGS_SHELL.match(/<nav[^>]*id="settings-nav"[^>]*>/) || [])[0] || '';
+    ok(tag, 'SettingsShell.jsx 里没有 #settings-nav');
     ok(!/\shidden(\s|=|>)/.test(tag), '#settings-nav 带了 hidden 属性 —— 显隐只能走 CSS：' + tag);
     ok(/#settings-nav\s*\{\s*display\s*:\s*none/.test(CSS),
       '窄窗默认没有把 #settings-nav 藏掉');
   });
 
   test('五顶顺序与 id：语言 / 朗读与复习 / 功能 / 账号与数据 / 关于', () => {
-    const ids = [...VIEW.matchAll(/^\s*\{ sec: '([^']+)'/gm)].map((m) => m[1]);
+    const ids = [...SETTINGS_SHELL.matchAll(/^\s*\{ sec: '([^']+)'/gm)].map((m) => m[1]);
     const want = ['sec-language', 'sec-langpacks', 'sec-features', 'sec-account', 'sec-about'];
     ok(JSON.stringify(ids) === JSON.stringify(want), '侧栏五顶不对：' + JSON.stringify(ids));
     for (const id of want) {
       ok(new RegExp(`<div className="sec settings-pane" id="${id}"`).test(VIEW), `缺少 .sec#${id}`);
     }
-    // 五组的标签来自各自的主屏组名；不再用旧的「引擎与密钥」当第一顶。
     for (const key of ['settings_group_language', 'settings_group_speech', 'opt_sec_features', 'opt_sec_account']) {
-      ok(VIEW.includes(key), '侧栏标签没有走 ' + key);
+      ok(SETTINGS_SHELL.includes(key), '侧栏标签没有走 ' + key);
     }
   });
 
@@ -170,8 +170,8 @@ describe('BEL-198 · Mac ≥720 桌面布局（认关四窗）', () => {
   });
 
   test('缩过 720：组页回主屏；宽窗用 page 派生 hidden、不 remove', () => {
-    ok(/matchMedia\('\(min-width: 720px\)'\)/.test(VIEW), '没有 matchMedia(\'(min-width: 720px)\')');
-    ok(/setPage\(\(p\) => \(p === 'sec-language' \|\| p === 'sec-features' \|\| p === 'sec-account' \|\| p === 'sec-about'/.test(VIEW),
+    ok(/WIDE_QUERY\s*=\s*'\(min-width: 720px\)'/.test(SETTINGS_SHELL), 'SettingsShell 没有 720px 唯一断点');
+    ok(/useWideBreakpoint\(/.test(VIEW) && /GROUP_PAGES\.has\(p\)\s*\?\s*'home'\s*:\s*p/.test(VIEW),
       '缩过断点时没有把组页送回主屏');
     ok(/p === 'home' \? 'sec-language' : p/.test(VIEW), '放大到宽窗时没有从主屏落到第一组');
     for (const id of ['sec-language', 'sec-langpacks', 'sec-features', 'sec-account', 'sec-about',
@@ -213,11 +213,12 @@ describe('BEL-198 · Mac ≥720 桌面布局（认关四窗）', () => {
       'r2 的 iOS 开关不是 51×31');
   });
 
-  test('分项：#notes-base-url 在分项主行、不在高级参数 details 里', () => {
-    const iBase = VIEW.indexOf('id="notes-base-field"');
-    const iDetails = VIEW.indexOf('id="notes-adv-params"');
-    ok(iBase >= 0 && iDetails > iBase, '#notes-base-field 还折在 #notes-adv-params 里');
-    ok(VIEW.slice(iBase, iDetails).includes('id="notes-base-url"'), '#notes-base-url 不在主行字段里');
+  test('分项：#notes-base-url 在分项主行（#notes-core 孤岛内）、不在高级参数面板里', () => {
+    const iCore = VIEW.indexOf('id="notes-core"');
+    const iAdv = VIEW.indexOf('id="notes-adv-params"');
+    ok(iCore >= 0 && iAdv > iCore, '#notes-core 不在 #notes-adv-params 之前');
+    const efView = fs.readFileSync(path.join(ROOT, 'src/shared/engine-fields-view.jsx'), 'utf8');
+    ok(efView.includes("rowPrefix") && efView.includes("'base-field'"), 'engine-fields-view 未生成 notes-base-field 主行');
   });
 });
 
@@ -234,14 +235,16 @@ describe('BEL-231 · 主屏入口与子页导航', () => {
   });
 
   test('主屏 = 额度卡 + 5 组；子页 = 返回 + 大标题', () => {
-    ok(/id="settings-home"/.test(VIEW), '没有主屏 #settings-home');
+    ok(/id="settings-home"/.test(SETTINGS_SHELL), '没有主屏 #settings-home');
     for (const key of ['language', 'speech', 'features', 'account', 'about']) {
       ok(new RegExp(`renderGroup\\('${key}'\\)`).test(VIEW), `主屏缺组：${key}`);
     }
-    ok(/id="settings-subpage-head"/.test(VIEW), '没有窄窗子页顶栏');
-    ok(/id="settings-subpage-back"[\s\S]{0,120}onClick=\{\(\) => goPage\('home'\)\}/.test(VIEW),
+    ok(/id="settings-subpage-head"/.test(SETTINGS_SHELL), '没有窄窗子页顶栏');
+    ok(/onBackHome=\{\(\) => goPage\('home'\)\}/.test(VIEW)
+      && /id="settings-subpage-back"[\s\S]{0,120}onClick=\{onBackHome\}/.test(SETTINGS_SHELL),
       '子页返回不是回主屏');
-    ok(/id="settings-subpage-title">\{subpageTitle\(page, t\)\}/.test(VIEW),
+    ok(/id="settings-subpage-title">\{subpageTitle\}/.test(SETTINGS_SHELL)
+      && /subpageTitle=\{subpageTitle\(page, t\)\}/.test(VIEW),
       '子页大标题没有跟 page 走');
   });
 
@@ -256,9 +259,10 @@ describe('BEL-217 · 宽窗设置内容顶栏「← 返回」', () => {
   test('DOM：全局 #settings-page-back 在 #app-settings 下、#settings-rail 前，始终渲染、恒 ← 返回', () => {
     const iSettings = VIEW.indexOf('id="app-settings"');
     const iPage = VIEW.indexOf('id="settings-page-back"');
-    const iRail = VIEW.indexOf('id="settings-rail"');
     ok(iSettings >= 0 && iPage > iSettings, '#settings-page-back 不在 #app-settings 下');
-    ok(iPage < iRail, '#settings-page-back 不在 #settings-rail 之前');
+    const iPageSlot = SETTINGS_SHELL.indexOf('{pageBackEl');
+    const iRail = SETTINGS_SHELL.indexOf('id="settings-rail"');
+    ok(iPageSlot >= 0 && iPageSlot < iRail, 'pageBackEl（#settings-page-back）不在 #settings-rail 之前');
 
     const open = VIEW.lastIndexOf('<', iPage);
     const tag = VIEW.slice(open, VIEW.indexOf('>', iPage) + 1);
@@ -268,11 +272,9 @@ describe('BEL-217 · 宽窗设置内容顶栏「← 返回」', () => {
     ok(/t\('app_review_back',\s*'← 返回'\)/.test(body), '文案不是 t(app_review_back, ← 返回)：' + body);
     ok(!/\bwide\s*\?/.test(body), '文案跟着 wide 变了 —— 宽窗必须仍是 ← 返回：' + body);
 
-    const head = VIEW.indexOf('className="sec-head"');
-    const nav = VIEW.indexOf('id="settings-nav"');
-    const navEnd = VIEW.indexOf('</nav>', nav);
-    ok(!(iPage > head && iPage < VIEW.indexOf('</div>', head)), '#settings-page-back 进了 .sec-head');
-    ok(!(iPage > nav && iPage < navEnd), '#settings-page-back 进了 #settings-nav');
+    const nav = SETTINGS_SHELL.indexOf('id="settings-nav"');
+    const navEnd = SETTINGS_SHELL.indexOf('</nav>', nav);
+    ok(!(iPageSlot > nav && iPageSlot < navEnd), '#settings-page-back 进了 #settings-nav');
   });
 
   test('CSS：<720 display:none；≥720 grid-column:2 / grid-row:1；.sec-head 左让位', () => {

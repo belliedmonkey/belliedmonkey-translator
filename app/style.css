@@ -2195,3 +2195,62 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
 
 /* 来源列表限高：条目无限拉长时整页会把「泰语识别（Grok）」顶到滚不到的地方 */
 #app-settings #app-sources { max-height: 240px; overflow-y: auto; }
+
+/* BEL-349 / BEL-358 / BEL-359 / BEL-360：双端共享设置组件补充样式（100% Organic token，零裸 hex） */
+#app-settings #setup-note {
+  margin: 0 16px 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm, 12px);
+  border: 1.5px solid var(--accent);
+  background: var(--card-bg);
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+#app-settings .settings-row-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#app-settings .settings-row-badge--ok,
+#app-settings .settings-row-badge--grant {
+  background: var(--field);
+  color: var(--sage-strong, var(--text));
+}
+#app-settings .settings-row-badge--bad {
+  background: var(--field);
+  color: var(--danger);
+}
+#app-settings .settings-row-badge--muted {
+  background: var(--field);
+  color: var(--text-secondary);
+}
+#app-settings .adv-presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+#app-settings .adv-preset-btn {
+  padding: 6px 12px;
+  min-height: 36px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--line, var(--border));
+  background: var(--field);
+  color: var(--fg, var(--text));
+  cursor: pointer;
+}
+#app-settings .adv-preset-btn.active {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+#app-settings .corpus-quota-box { margin: 8px 0 12px; }
+#app-settings .corpus-quota-box .cache-status { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 6px; }
+#app-settings .ef-slot { gap: 10px; }
+#app-settings .ef-row { flex-direction: column; align-items: stretch; gap: 6px; }
+#app-settings .ef-row label { opacity: 1; font-size: 0.9rem; color: var(--text-secondary); }
+#app-settings .ef-eye { min-width: 44px; min-height: 44px; border-color: var(--line, var(--border)); color: var(--text-secondary); }

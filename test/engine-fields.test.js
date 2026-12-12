@@ -229,11 +229,14 @@ describe('src/app/settings-view.jsx 也不许有第二份同能力的判断', ()
       + hits.map(([n, l]) => `${n}: ${l.trim()}`).join('\n  '));
   });
 
-  test('三组引擎配置都接在组件的判据上（App 没有翻译引擎那一组）', () => {
-    const n = (src.match(/EngineFields\.visibility\(/g) || []).length;
-    eq(n, 3,
-      `只接上了 ${n} 组，期望 3 组 —— 朗读 / 解析 / 转写。App 没有网页翻译，`
-      + '所以没有 chat 那一组；漏掉的任何一组都会另写一套并慢慢漂走');
+  test('三组引擎配置全都接在共享 renderEngineFields 孤岛上（朗读 / 解析 / 转写，一组都不落）', () => {
+    ok(/from\s+['"]\.\.\/shared\/engine-fields-view\.jsx['"]/.test(src),
+      'settings-view.jsx 必须从 src/shared/engine-fields-view.jsx import renderEngineFields');
+    const slots = [...src.matchAll(/slot:\s*'(tts|notes|stt)'/g)].map((m) => m[1]);
+    eq(new Set(slots).size, 3,
+      `只接上了 ${new Set(slots).size} 组（${slots.join('/') || '空'}），期望 tts/notes/stt 3 组`);
+    const renders = (src.match(/renderEngineFields\(/g) || []).length;
+    eq(renders, 1, `renderEngineFields 出现 ${renders} 次 —— 应由统一循环渲染三组，避免按组手写漂移`);
   });
 
   test('下拉一律用组件填，不许再手写 createElement(\'option\') 塞引擎', () => {
@@ -251,9 +254,9 @@ describe('src/app/settings-view.jsx 也不许有第二份同能力的判断', ()
       + bad.map(([n, l]) => `${n}: ${l.trim()}`).join('\n  '));
   });
 
-  test('输入框 id 从 SLOTS 取，不是第八份手抄表', () => {
-    ok(/EngineFields\.SLOTS\[/.test(src),
-      'src/app/settings-view.jsx 没有从 EngineFields.SLOTS 取 id —— 这个仓库已经有七份手抄的'
+  test('输入框与键映射从 SLOTS / 共享组件取，不是第八份手抄表', () => {
+    ok(/EngineFields\.SLOTS\b/.test(src),
+      'src/app/settings-view.jsx 没有引用 EngineFields.SLOTS —— 这个仓库已经有七份手抄的'
       + '设置键表了，第八份只会让「改一处、另外七处不红」再发生一次');
     for (const id of ['notes-key', 'notes-base', 'stt-key', 'stt-base']) {
       ok(!new RegExp(`['"]${id}['"]`).test(src),
@@ -439,7 +442,7 @@ describe('目标语言 = build/target-langs.config.js', () => {
   for (const [label, file, follow] of [
     // 设置页的语言项随 React 迁移（PR5）搬进 JSX —— 对账面跟着搬：静态 option
     // 就是渲染出的全部选项，源码文本照样逐项可对。
-    ['扩展设置页', path.join('src', 'pages', 'options.jsx'), false],
+    ['扩展设置页', path.join('src', 'pages', 'options.jsx'), true],
     // 弹窗的语言项随 React 迁移（PR3）搬进 JSX —— 对账面跟着搬：静态 option
     // 就是渲染出的全部选项，源码文本照样逐项可对。
     ['扩展弹窗', path.join('src', 'pages', 'popup.jsx'), false],

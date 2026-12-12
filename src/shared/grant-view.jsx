@@ -1,29 +1,170 @@
-// shared/grant-view.jsx — 免费额度卡的渲染半边（PR7b 起）。
+// shared/grant-view.jsx — 免费额度卡的**唯一**渲染实现（BEL-357 / Wave 0B 选项 1）。
 //
-// 纯逻辑（cardFor / officialCard / status / plan…）在 src/shared/grant.js；本文件
-// 是旧 render() 的后继，保持**命令式**而不是改写为 JSX —— 卡面是一个由宿主状态
-// （status / balance / busy / onAction）驱动的**重画型**视图：宿主每次拿到新余额、
-// 换登录态就整卡重画一次（旧 render 的 box.textContent='' 全量重画语义）。React
-// 重渲染对「命令式 append 进来的子树」没有保真承诺（extras 注入、进度条 style
-//.width 都是直改 DOM），所以容器内部归 render 所有，React 永不进去 —— 与
-// engine-fields-view.jsx / quick-setup-view.jsx 同一条命令式契约。
-
-import { cardFor, officialCard } from './grant.js';
-
-// render(box, opts) —— 只画，不碰存储、不发请求。动作由 host 接。
-//   opts: { t, status, balance, onAction(id), busy }
+// 提供两套同源出口：
+//   1. <GrantCard /> React 组件：App 设置页与扩展选项页同源渲染，废除 App 侧重复的
+//      renderQuotaCard()；完整落实 Wave 0B BEL-355 选项 1 裁定：
+//        · 正常态：$spent 已用 / $limit + 剩余 · 每账号一次性额度；
+//        · stale 态：上次已知余额 · 未刷新 + 「刷新余额」（data-quota-link="refresh"）；
+//        · 用尽态：诚实提示 + 「用自己的 key」「加入社群」双出口；
+//        · 中国版：官方免费额度卡（officialCard，真 <a href> 外部链接）。
+//   2. render(box, opts) 命令式孤岛出口：供引导页 onboard.jsx 复用，同步落实选项 1
+//      口径与 stale 刷新余额入口。
 //
-// named export：三个宿主（options / onboard / App settings-view）的额度卡挂载点是
-// 命令式孤岛（§10.9），依赖这个 render 的两条旧语义：空壳时写 `box.hidden = true`
-// 并 return null（宿主随后读 `box.hidden` 回读），返回 card 供宿主拼摘要行 —— 所以
-// 宿主保孤岛、named import 这里的 render，调用点逐字保留。
+// 零裸 hex：全部颜色通过 Organic 共享 CSS 变量。
+
+import { cardFor, officialCard, leftUsd, fresh } from './grant.js';
+
+export function GrantCard({
+  t: tProp,
+  status,
+  card: givenCard,
+  balance,
+  busy = false,
+  flavor,
+  keyUrl,
+  withDetailLink = false,
+  onDetail,
+  onAction,
+  onRefresh,
+  id = 'settings-quota',
+  cardId = 'grant-card',
+  boxId,
+  className,
+  hidden,
+}) {
+  const t = tProp || ((k, fb) => fb);
+  const card = givenCard !== undefined
+    ? givenCard
+    : (cardFor(status, { t, balance }) || officialCard({ t, flavor, keyUrl }));
+  const bal = balance || null;
+  const rawLeft = leftUsd(bal);
+  const left = rawLeft != null
+    ? rawLeft
+    : (card && card.progress && card.progress.left != null ? Number(card.progress.left) : null);
+  const limit = Number((bal && bal.limitUsd) || (card && card.progress && card.progress.limit) || 0);
+  const spent = Number((bal && bal.spentUsd != null ? bal.spentUsd : null) ?? (card && card.progress && card.progress.spent) ?? 0);
+  const pct = limit > 0
+    ? Math.max(0, Math.min(100, (spent / limit) * 100))
+    : 0;
+  const stale = !!(bal && (bal.stale === true || !fresh(bal)));
+  const isExhausted = left === 0 || status === 'exhausted';
+  const showProgress = !!(card && card.progress && left != null);
+  const showLinks = !!(card && (!withDetailLink || isExhausted || !showProgress));
+
+  // 进度卡（active / low / exhausted）在展开面或用尽态给出 byo + community 双出口；
+  // 非进度卡（none / signed_out / unclaimed / replaced / unavailable / 中国版 officialCard）
+  // 严格按 card.links 渲染（含真 <a href> 外链）。
+  let links = [];
+  if (showLinks) {
+    if (showProgress) {
+      links = [
+        { id: 'byo', text: t('grant_byo', '用自己的 key') },
+        { id: 'community', text: t('settings_quota_community', '加入社群') },
+      ];
+    } else if (Array.isArray(card.links)) {
+      links = card.links.map((l) => (l.id === 'community'
+        ? Object.assign({}, l, { text: t('settings_quota_community', '加入社群') })
+        : l));
+    }
+  }
+
+  const inner = card ? (
+    <>
+      {showProgress ? (
+        <>
+          <div className="settings-quota-amount">
+            <span className="settings-quota-left">{'$' + Number(spent).toFixed(2)}</span>
+            <span className="settings-quota-total">
+              {t('settings_quota_used_of', '已用 / {limit}')
+                .replace('{limit}', '$' + Number(limit).toFixed(2))}
+            </span>
+          </div>
+          <div className="settings-quota-bar">
+            <div className="settings-quota-fill" style={{ width: pct + '%' }} />
+          </div>
+          <div className="settings-quota-foot">
+            {stale ? (
+              <>
+                <span className="settings-quota-stale">{t('grant_balance_stale', '上次已知余额 · 未刷新')}</span>
+                <button type="button" className="settings-quota-link settings-quota-refresh"
+                  data-quota-link="refresh" disabled={!!busy}
+                  onClick={() => { if (onRefresh) onRefresh(); else if (onAction) onAction('refresh'); }}>
+                  {t('grant_refresh_balance', '刷新余额')}
+                </button>
+              </>
+            ) : isExhausted ? (
+              <span>{t('grant_body_exhausted_short', '免费额度已用完。填入自己的 API Key 即可继续。')}</span>
+            ) : (
+              <span>
+                {t('settings_quota_left_once', '剩余 {left} · 每账号一次性额度')
+                  .replace('{left}', '$' + Number(left).toFixed(2))}
+              </span>
+            )}
+          </div>
+          {card.note ? <p className="settings-quota-note">{card.note}</p> : null}
+        </>
+      ) : (
+        <>
+          <p className="settings-quota-body">{card.body}</p>
+          {card.steps && card.steps.length ? (
+            <ol className="gr-steps">
+              {card.steps.map((st, idx) => <li key={idx}>{st}</li>)}
+            </ol>
+          ) : null}
+          {card.note ? <p className="settings-quota-note">{card.note}</p> : null}
+        </>
+      )}
+      {showLinks && (card.action || links.length > 0) ? (
+        <div className="settings-quota-links">
+          {card.action ? (
+            <button type="button" className="settings-quota-link settings-quota-action"
+              data-quota-link={card.action.id} disabled={!!busy}
+              onClick={() => onAction && onAction(card.action.id)}>
+              {busy ? t('grant_claiming', '领取中…') : card.action.text}
+            </button>
+          ) : null}
+          {links.map((l) => (l.href ? (
+            <a key={l.id} className="settings-quota-link" data-quota-link={l.id}
+              href={l.href} target="_blank" rel="noopener">
+              {l.text}
+            </a>
+          ) : (
+            <button key={l.id} type="button" className="settings-quota-link"
+              data-quota-link={l.id}
+              onClick={() => onAction && onAction(l.id)}>
+              {l.text}
+            </button>
+          )))}
+        </div>
+      ) : null}
+    </>
+  ) : null;
+
+  return (
+    <section className={'settings-quota-card' + (className ? ' ' + className : '')}
+      id={id} hidden={hidden || !card}>
+      <div className="settings-quota-head">
+        <span className="settings-quota-title">{card ? card.title : t('grant_title', '免费额度')}</span>
+        {withDetailLink ? (
+          <button type="button" className="settings-quota-link settings-quota-detail"
+            onClick={onDetail}>
+            {t('settings_quota_detail', '明细')} <span aria-hidden="true">›</span>
+          </button>
+        ) : null}
+      </div>
+      <section id={cardId} hidden={!card}>
+        {boxId ? <div id={boxId}>{inner}</div> : inner}
+      </section>
+    </section>
+  );
+}
+
+// 命令式孤岛出口（供引导页 onboard.jsx 保留原调用约定与 box.hidden 回读语义）。
 export function render(box, opts) {
   if (!box) return null;
   const o = opts || {};
   const t = o.t || ((k, d) => d);
   const doc = box.ownerDocument;
-  // 两张卡共用这一个位置：有我们的额度时画额度卡，中国版画官方额度那张。
-  // 二者互斥（officialCard 在 enabled() 时返回 null），所以不会同时出现。
   const card = cardFor(o.status, o) || officialCard(o);
   box.textContent = '';
   if (!card) { box.hidden = true; return null; }
@@ -43,24 +184,27 @@ export function render(box, opts) {
   if (card.progress) {
     const bar = el('div', 'gr-bar');
     const fill = el('div', 'gr-fill');
-    // 数字是 spent / limit，进度条也按已用比例填 —— 数字往前走、条也往前走。
     const pct = card.progress.limit > 0
       ? Math.max(0, Math.min(100, (card.progress.spent / card.progress.limit) * 100)) : 0;
     fill.style.width = pct + '%';
     bar.append(fill);
     wrap.append(bar);
     wrap.append(el('p', 'gr-num', card.progress.text));
+    const bal = o.balance || null;
+    if (bal && (bal.stale === true || !fresh(bal)) && typeof o.onAction === 'function') {
+      const refBtn = el('button', 'gr-refresh', t('grant_refresh_balance', '刷新余额'));
+      refBtn.type = 'button';
+      refBtn.disabled = !!o.busy;
+      refBtn.addEventListener('click', () => o.onAction('refresh'));
+      wrap.append(refBtn);
+    }
   }
 
   if (card.action) {
-    // secondary：并排还有别的填色按钮时降级。两个填色按钮并排等于没有主按钮 ——
-    // 用户要先做一次「该点哪个」的判断，而这两张卡的意义就是省掉判断。
     const b = el('button', 'gr-action' + (o.secondary ? ' secondary' : ''),
       o.busy ? t('grant_claiming', '领取中…') : card.action.text);
     b.type = 'button';
     b.disabled = !!o.busy;
-    // IO 在途时禁按（画布状态 S2）。不禁的话双击就是两次领取请求 —— 服务端幂等
-    // 挡得住，但界面会闪两次，而用户读到的是「我是不是点坏了」。
     b.addEventListener('click', () => { if (o.onAction) o.onAction(card.action.id); });
     wrap.append(b);
   }
@@ -75,8 +219,6 @@ export function render(box, opts) {
     const row = el('div', 'gr-links');
     for (const l of card.links) {
       const a = el('a', 'gr-link', l.text);
-      // 带 href 的链接**就让它是链接**（中国版那张卡去的是外部控制台）：真链接可以
-      // 长按复制、可以在新标签打开，而一个 href="#" 加 onclick 的假链接三样都做不到。
       if (l.href) { a.href = l.href; a.target = '_blank'; a.rel = 'noopener'; }
       else {
         a.href = '#';
@@ -95,23 +237,21 @@ let grantStyled = false;
 const GRANT_STYLE = `
   .gr-wrap { display:flex; flex-direction:column; gap:8px; }
   .gr-title { margin:0; font-size:1em; }
-  /* 次要文字走 --text-secondary，不走 opacity：透明度把 4.5:1 压成 3.4:1，
-     而三个宿主的样式表里没有一张管它（2026-09-06 深浅色核查的结论）。 */
   .gr-body { margin:0; font-size:.9em; color:var(--text-secondary, inherit); }
   .gr-note { margin:0; font-size:.85em; color:var(--text-secondary, inherit); }
   .gr-num { margin:0; font-size:.85em; color:var(--text-secondary, inherit); }
-  .gr-bar { height:6px; border-radius:3px; background:var(--border, #ddd); overflow:hidden; }
-  .gr-fill { height:100%; background:var(--accent, #6b8f71); }
+  .gr-bar { height:6px; border-radius:3px; background:var(--accent-track, var(--border)); overflow:hidden; }
+  .gr-fill { height:100%; background:var(--accent); }
   .gr-links { display:flex; gap:12px; flex-wrap:wrap; }
   .gr-steps { margin:0; padding-left:1.2em; font-size:.9em; color:var(--text-secondary, inherit); }
   .gr-steps li { margin:2px 0; }
-  /* 链接必须自带颜色：这三个宿主原来没有一张样式表给 <a> 上色，
-     浏览器默认蓝在深色底上是 1.9:1（2026-09-06 报障）。 */
   .gr-link { font-size:.85em; color:var(--link, inherit); text-decoration:underline; cursor:pointer; }
-  .gr-action { align-self:flex-start; }
+  .gr-action, .gr-refresh { align-self:flex-start; }
 `;
 function injectGrantStyle(doc) {
   if (grantStyled || !doc || !doc.head) return;
   const el = doc.createElement('style'); el.textContent = GRANT_STYLE; doc.head.appendChild(el);
   grantStyled = true;
 }
+
+export default GrantCard;

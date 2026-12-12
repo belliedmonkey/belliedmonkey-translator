@@ -61,9 +61,15 @@ function useSettingsStatus() {
     () => SettingsStore.getSnapshot().status);
 }
 
+function useSettingsError() {
+  return useSyncExternalStore(SettingsStore.subscribe,
+    () => SettingsStore.getSnapshot().error,
+    () => SettingsStore.getSnapshot().error);
+}
+
 // uiLang as a reactive value — i18n's useT() is built on this.
 function useUiLang() {
   return useSyncExternalStore(PageText.subscribe, PageText.getUiLang, PageText.getUiLang);
 }
 
-export { useSetting, useSettings, useSettingsStatus, useView, useUiLang };
+export { useSetting, useSettings, useSettingsStatus, useSettingsError, useView, useUiLang };

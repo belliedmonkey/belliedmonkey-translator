@@ -4577,5 +4577,14 @@
   },
   "diag_upload_hint": {
     "message": "既定でオンです。ランダムなインストール ID・イベント名・回数（モデル取得、エンジン読込、ログイン段階など）のみ送信し、閲覧や翻訳の本文・URL・アカウント・キーは一切含みません。オフにすると自動送信を即座に停止します。"
+  },
+  "engine_keys_status_grant": {
+    "message": "無料クレジット · 残り {left}"
+  },
+  "engine_keys_status_test_failed": {
+    "message": "接続テスト失敗 · 要確認"
+  },
+  "options_browser_ext_group": {
+    "message": "ブラウザ拡張機能専用"
   }
 }

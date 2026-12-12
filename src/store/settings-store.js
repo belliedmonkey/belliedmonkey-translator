@@ -92,6 +92,10 @@ const SettingsStore = (() => {
     const v = values[key];
     return v === undefined ? SETTINGS_SCHEMA.defaultFor(key) : v;
   }
+  // BEL-360：精确区分「存储里真实写过该键」与「缺键走 schema 默认兜底」。
+  function has(key) {
+    return Object.prototype.hasOwnProperty.call(values, key);
+  }
   function getSnapshot() { return snapshot; }
   function isReady() { return inited; }
 
@@ -202,7 +206,7 @@ const SettingsStore = (() => {
   }
 
   bindStorage();
-  return { init, get, getSnapshot, isReady, set, setMany, subscribe, subscribeKey };
+  return { init, get, has, getSnapshot, isReady, set, setMany, subscribe, subscribeKey };
 })();
 
 export default SettingsStore;

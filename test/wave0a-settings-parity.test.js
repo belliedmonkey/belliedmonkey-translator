@@ -61,7 +61,7 @@ describe('BEL-352 — QuickSetup 契约、keyOwner 隔离、TTS 清端点、删�
     ok(/keyOwner\s*:/.test(voiceBlock), 'tts-voice change 调 liveTtsConfigure 漏传 keyOwner');
 
     const testStart = VIEW.indexOf("$('btn-tts-test').addEventListener('click'");
-    const testEnd = VIEW.indexOf("$('split-long').addEventListener", testStart);
+    const testEnd = VIEW.indexOf("$('feedback-mail').addEventListener", testStart);
     const testBlock = VIEW.slice(testStart, testEnd);
     ok(/keyOwner\s*:/.test(testBlock), 'btn-tts-test 调 liveTtsConfigure 漏传 keyOwner');
   });

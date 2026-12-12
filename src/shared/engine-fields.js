@@ -220,6 +220,51 @@ export function fieldLabels(slot, t) {
   };
 }
 
+// BEL-349：引擎与密钥行的 5 态摘要（纯函数，两端同源）。
+// 优先级：最近连接测试失败 > 免费额度在用 > 一键已配 > 分项已配 > 未配置。
+export function engineSummaryStatus(s, opts) {
+  const o = opts || {};
+  const t = typeof o.t === 'function' ? o.t : ((k, fb) => fb);
+  if (o.lastTestFailed) {
+    return {
+      kind: 'test_failed',
+      tone: 'bad',
+      text: t('engine_keys_status_test_failed', '连接测试失败 · 需检查'),
+    };
+  }
+  if (o.grantActive) {
+    const left = o.grantLeftUsd;
+    const text = (left != null && Number.isFinite(Number(left)))
+      ? t('engine_keys_status_grant', '免费额度 · 剩 {left}')
+        .replace('{left}', '$' + Number(left).toFixed(2))
+      : t('grant_title', '免费额度');
+    return { kind: 'grant', tone: 'grant', text };
+  }
+  const rep = o.quickRep || null;
+  if (rep) {
+    const raw = (rep.chat && (rep.chat.label || rep.chat.id)) || rep.host || '';
+    const name = typeof raw === 'string' ? raw : (raw.global || raw.china || rep.host || '');
+    return {
+      kind: 'quick',
+      tone: 'ok',
+      text: t('engine_keys_status_quick', '{p} · 一键已配').replace('{p}', name),
+    };
+  }
+  const st = s || {};
+  if (o.needsSetup === false || (o.needsSetup === undefined && String(st.apiKey || '').trim())) {
+    return {
+      kind: 'detail',
+      tone: 'ok',
+      text: t('engine_keys_status_detail', '分项已配'),
+    };
+  }
+  return {
+    kind: 'none',
+    tone: 'muted',
+    text: t('engine_keys_status_none', '未配置'),
+  };
+}
+
 export const STYLE = `
   .ef-slot { display:flex; flex-direction:column; gap:6px; }
   .ef-test { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
@@ -234,6 +279,8 @@ export const STYLE = `
   .ef-row input, .ef-row select { flex:1 1 8em; min-width:0; }
   .ef-row .input-row { flex:1 1 8em; min-width:0; display:flex; gap:6px; align-items:center; }
   .ef-row .input-row input { flex:1 1 auto; }
+  .ef-eye { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; min-width:36px; min-height:36px; padding:6px 8px; border:1px solid var(--border); border-radius:8px; background:transparent; color:var(--text-secondary); cursor:pointer; }
+  .ef-eye:hover { color:var(--text); border-color:var(--text-secondary); }
   .ef-field-note { flex:1 0 100%; margin:2px 0 0; font-size:.82rem; color:var(--danger); }
 `;
 
@@ -244,4 +291,6 @@ export function injectStyle(doc) {
   styled = true;
 }
 
-export default { labelOf, visibility, populate, SLOTS, isDevice, fieldLabels, STYLE, injectStyle };
+export default {
+  labelOf, visibility, populate, SLOTS, isDevice, fieldLabels, engineSummaryStatus, STYLE, injectStyle,
+};

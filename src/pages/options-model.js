@@ -20,7 +20,7 @@ import { ownerFor } from '../shared/owner.js';
 export const SAVE_KEYS = [
   'provider', 'apiKey', 'apiBaseUrl', 'apiModel',
   'targetLang', 'uiLang', 'textColor', 'ytTextColor', 'fontSize', 'showFab',
-  'learnEnabled', 'docCapture', 'learnDailyNew',
+  'learnEnabled', 'docCapture', 'docPrefetch', 'learnDailyNew',
   'ttsMode', 'ttsAutoPlay', 'ttsEngine', 'ttsBaseUrl', 'ttsApiKey', 'ttsModel', 'ttsVoice', 'ttsRate',
   'notesProvider', 'notesApiKey', 'notesBaseUrl', 'notesModel',
   'reqTemperature', 'reqMaxTokens', 'reqTimeoutSec', 'reqConcurrency',
