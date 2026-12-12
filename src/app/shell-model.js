@@ -151,6 +151,18 @@ export function packsBannerView(input) {
 // 只有 network/offline/http 可以自动再跑；timeout / hash/sha / load/other /
 // disk / unsupported 都停在第一次。onAttempt / onRetry 让调用方把「这次是用户还是
 // 自动」记进按 pack_id 的策略，并在 5s 窗口内拒绝用户连点。
+// BEL-364 P2-2：首启包两条独立下载链并行编排 —— HTTP（基础 VAD/LID + 离线朗读 TTS）与
+// Apple 系统识别包（SpeechAnalyzer / MobileAsset）彼此不争通道，且各自写不同行与就绪位。
+// 任一链先败立刻向调用方抛错（不在 HTTP 秒败时干等 120s 系统包超时），同时吞掉另一链迟到的
+// rejection，防止 Node/WebKit 泄漏 unhandledRejection。
+export async function runParallelPackChains(httpChainFn, asrChainFn) {
+  const httpP = Promise.resolve().then(() => httpChainFn());
+  const asrP = Promise.resolve().then(() => asrChainFn());
+  httpP.catch(() => {});
+  asrP.catch(() => {});
+  await Promise.all([httpP, asrP]);
+}
+
 export async function runPackAttempts(run, opts) {
   const o = opts || {};
   const limit = (Number.isFinite(o.attempts) && o.attempts > 0)
@@ -2402,7 +2414,12 @@ export function bootShell() {
     return reportPackUnit(TelemetrySession, info, fn, (e) => packFailCode(e, stage)).then(
       (r) => { if (packId) packRetry.noteSuccess(packId); return r; },
       (e) => {
-        if (packId) packLastFailedId = packId;
+        if (packId) {
+          packLastFailedId = packId;
+          if (e && typeof e === 'object' && !e.mtPackId) {
+            try { e.mtPackId = packId; } catch (_) {}
+          }
+        }
         throw e;
       },
     );
@@ -2729,9 +2746,14 @@ export function bootShell() {
       // BEL-326：第二次只给 network/offline/http；间隔 5s；自动窗口内用户点击被挡。
       await runPackAttempts(async () => {
         const s = await readObSettings();
-        await downloadBase();
-        await downloadTts(s);
-        await downloadAsr(s);
+        // BEL-364 P2-2：HTTP（基础包 + 离线朗读）与 Apple 系统识别包并行下载，缩短首启总耗时。
+        await runParallelPackChains(
+          async () => {
+            await downloadBase();
+            await downloadTts(s);
+          },
+          () => downloadAsr(s),
+        );
       }, {
         attempts: PACK_AUTO_RETRY_ATTEMPTS,
         delayMs: PACK_AUTO_RETRY_DELAY_MS,
@@ -2755,7 +2777,8 @@ export function bootShell() {
       const reason = packFailureReason(e);
       // 一轮（含自动再跑）只记一次失败：冷却是「这次手动尝试之后要等多久」，
       // 不是按物理尝试次数翻倍；自动再跑那一次算在同一轮里。
-      if (packLastFailedId) packRetry.noteFailure(packLastFailedId, reason);
+      const failedId = (e && e.mtPackId) || packLastFailedId;
+      if (failedId) packRetry.noteFailure(failedId, reason);
       if (err) {
         err.hidden = false;
         if (reason === 'timeout' || (e && e.mtSttTimeout)) {
