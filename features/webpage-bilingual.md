@@ -38,7 +38,15 @@
 | 5 | §2.E，`npx web-ext run` 临时 profile，WebDriver BiDi。点 `#mt-fab` 的现成写法在 `scripts/win-matrix/firefox.js`。同上，不要为了脚本里的供应商检查改去免费 Google |
 | 8 | `/win-matrix`。`scripts/win-matrix/chromium.js` 与 `firefox.js` 点的就是 `#mt-fab`。从 Mac 经网络驱动 Omarchy 上的 Windows VM，不进虚拟机里点鼠标 |
 
-这台机器上能直接收日志的传输门（不点按钮）：
+本机没有矩阵那几行时，技能自带的助手走同一条用户路径：装上这次的 `dist/`，把夹具提供方和 `apiKeyOwner` 写成同一个注册表 id（要 key、要自填 `/chat/completions` 地址的那一条，不是某一个供应商，也不是免费 Google），然后点 `#mt-fab`。
+
+```bash
+node .claude/skills/verify-belliedmonkey/run.js --feature webpage -- node .claude/skills/verify-belliedmonkey/drive-webpage-fab.js
+```
+
+通过时：按钮 title 是「关闭翻译」，至少一段 `.mt-translation` 含夹具标记且不是「翻译中」或失败行，本机端点收到了原文。Linux 上的这次通过不把矩阵任一行写成通过。
+
+这台机器上另有一条传输门（不点按钮）：
 
 ```bash
 node .claude/skills/verify-belliedmonkey/run.js --feature webpage -- npm run test:smoke

@@ -109,6 +109,7 @@ node .claude/skills/verify-belliedmonkey/doctor.js --app "/绝对路径/….app"
 开发自验用仓库已有的门，把输出收进证据目录：
 
 ```bash
+node .claude/skills/verify-belliedmonkey/run.js --feature webpage -- node .claude/skills/verify-belliedmonkey/drive-webpage-fab.js
 node .claude/skills/verify-belliedmonkey/run.js --feature webpage -- npm run test:smoke
 node .claude/skills/verify-belliedmonkey/run.js --feature listen -- npm run test:listen
 node .claude/skills/verify-belliedmonkey/run.js --feature onboard -- npm run test:onboard
@@ -134,6 +135,8 @@ MT_VERIFY_ALLOW_TEST_MAC=1 node .claude/skills/verify-belliedmonkey/run.js --fea
 
 - `npm run test:smoke` 调用 `WebpageTranslator.enable()`，不点 `#mt-fab`。一键卡把 `apiKeyOwner` 写成 `qwencloud`，后面的夹具 `storage.set` 只换 `apiKey`、不清 owner，`request-shape.js` 在 fetch 前拒绝。页面是「翻译失败,点此重试」。`scripts/verify-extension-smoke.js` 与 `extension/content/request-shape.js` 相对 main 没有本技能的改动。
 - `npm run test:listen` 会点 `#app-listen-entry`，但 `open()` 不再因此进入 `listening`。见 `features/listen-live.md`。
+
+网页双语的用户路径是点 `#mt-fab`。`drive-webpage-fab.js` 做这件事：夹具提供方从注册表里取「要 key、要自填 chat/completions 地址」的那一条，`apiKeyOwner` 写成同一个 id，然后点按钮。它不调用 `WebpageTranslator.enable()`，也不把供应商写成某一个名字。
 
 ## Evidence
 
@@ -184,12 +187,13 @@ node .claude/skills/verify-belliedmonkey/cleanup.js .local/verify-belliedmonkey/
 | `run.js` | Doctor → 一条已有驱动 → 证据目录 |
 | `cleanup.js` | 只停 `pids.json` 里的子进程，不删证据 |
 | `chrome-forward.sh` | 可选的 `CHROME_BIN`。转发到真正的 Chrome，并加上容器用的 `--no-sandbox` |
+| `drive-webpage-fab.js` | 网页双语的用户路径：点 `#mt-fab`，夹具是本机非 Google 端点 |
 
-四份都在 `.claude/skills/verify-belliedmonkey/`，且可执行。调用方式就是上面四节里的命令，工作目录是仓库根。
+这些脚本都在 `.claude/skills/verify-belliedmonkey/`，且可执行。调用方式就是上面各节里的命令，工作目录是仓库根。
 
 ```bash
 node .claude/skills/verify-belliedmonkey/doctor.js
-node .claude/skills/verify-belliedmonkey/run.js --feature webpage -- npm run test:smoke
+node .claude/skills/verify-belliedmonkey/run.js --feature webpage -- node .claude/skills/verify-belliedmonkey/drive-webpage-fab.js
 node .claude/skills/verify-belliedmonkey/cleanup.js .local/verify-belliedmonkey/<run-id>
 # 仅当 Doctor 说启动器找不到 Chrome，或容器里沙箱让 Chrome 起不来：
 CHROME_BIN="$PWD/.claude/skills/verify-belliedmonkey/chrome-forward.sh" \

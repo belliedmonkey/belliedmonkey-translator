@@ -17,7 +17,7 @@ const DOCTOR = path.join(__dirname, 'doctor.js');
 const TIMEOUT_MS = 8 * 60 * 1000;
 
 const FIXTURE = {
-  webpage: [/test:smoke\b/, /verify-extension-smoke\.js/],
+  webpage: [/test:smoke\b/, /verify-extension-smoke\.js/, /drive-webpage-fab\.js/],
   youtube: [],
   listen: [/test:listen\b/, /verify-listen\.js/],
   onboard: [/test:onboard\b/, /verify-onboard\.js/, /test:signin\b/, /verify-signin-flow\.js/, /test:app\b/, /verify-app-bundle\.js/],
@@ -135,7 +135,7 @@ const logPath = path.join(evidence, 'drive.log');
 fs.writeFileSync(path.join(evidence, 'command.txt'), joined + '\n');
 const child = spawn(command[0], command.slice(1), {
   cwd: ROOT,
-  env: process.env,
+  env: Object.assign({}, process.env, { MT_VERIFY_EVIDENCE: evidence }),
   detached: true,
   stdio: ['ignore', 'pipe', 'pipe'],
 });
@@ -175,7 +175,9 @@ function finish(code, extra) {
     fixtureGate: fixture,
     finishedAt: new Date().toISOString(),
   }, extra || {});
-  if (feature === 'webpage' && fixture) {
+  if (feature === 'webpage' && /drive-webpage-fab\.js/.test(joined)) {
+    verdict.doesNotProve = 'Linux 上的 Chrome 不在 verification-spec §1 的 11 行矩阵里。这次若通过，只说明在这台机器上点了 #mt-fab，并且本机非 Google 端点收到了原文。不代表矩阵任一行通过。';
+  } else if (feature === 'webpage' && fixture) {
     verdict.doesNotProve = 'verify-extension-smoke.js 在内容脚本里调用 WebpageTranslator.enable()，没有点 #mt-fab。页面译文和端点收包证明的是传输门，不是用户点了悬浮按钮。Linux 上的 Chrome 不在 verification-spec §1 的 11 行矩阵里。';
   }
   if (/test:mac\b|test-mac\.js/.test(joined)) {
