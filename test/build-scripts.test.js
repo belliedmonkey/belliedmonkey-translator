@@ -2326,7 +2326,9 @@ describe('quick screenshot — app/native/screen-ocr.swift', () => {
   });
   test('② 像素只经一条路离开原生：用户点了「用我的识图引擎再试」（quick-ocr-cloud）', () => {
     eq((panel.match(/lastImageDataURL\(\)/g) || []).length, 1, '把截图编码交出去的调用点只该有一处');
-    ok(/case "quick-ocr-cloud":\s*send\(\["type": "quick-image", "dataUri": MTScreenShot\.shared\.lastImageDataURL\(\) \?\? ""\]\)/.test(panel));
+    const cloudCase = panel.slice(panel.indexOf('case "quick-ocr-cloud":'), panel.indexOf('default:', panel.indexOf('case "quick-ocr-cloud":')));
+    ok(/MTScreenShot\.shared\.lastImageDataURL\(\)/.test(cloudCase) && /send\(\["type": "quick-image", "dataUri":/.test(cloudCase),
+      'quick-ocr-cloud 必须经 lastImageDataURL() 发送 quick-image');
     ok(!/lastImageDataURL/.test(res), '主页面那一头拿不到截图');
     ok(/func hide\(\) \{\s*stopDismissWatch\(\)\s*MTScreenShot\.shared\.discardImage\(\)/.test(panel), '面板收起时该丢弃截图');
     ok(/func pickRegion[\s\S]*?lastImage = nil/.test(c), '下一次框选开始时该丢弃上一张');

@@ -24,115 +24,24 @@ private enum MTHttpResult {
     case failure(String)
 }
 
-private final class MTHttpRunner: NSObject, URLSessionDataDelegate {
+private final class MTHttpTaskState {
     let id: String
-    private let request: URLRequest
-    private let maxBytes: Int
-    private let timeout: TimeInterval
-    private let done: (MTHttpResult) -> Void
+    let maxBytes: Int
+    let done: (MTHttpResult) -> Void
 
-    private var session: URLSession!
-    private var task: URLSessionDataTask?
-    private var response: HTTPURLResponse?
-    private var data = Data()
-    private var finished = false
-    private let stateLock = NSLock()
+    var task: URLSessionDataTask?
+    var response: HTTPURLResponse?
+    var data = Data()
+    var finished = false
 
-    init(id: String, request: URLRequest, maxBytes: Int, timeout: TimeInterval,
-         done: @escaping (MTHttpResult) -> Void) {
+    init(id: String, maxBytes: Int, done: @escaping (MTHttpResult) -> Void) {
         self.id = id
-        self.request = request
         self.maxBytes = maxBytes
-        self.timeout = timeout
         self.done = done
-        super.init()
-
-        let conf = URLSessionConfiguration.ephemeral
-        conf.httpCookieStorage = nil
-        conf.httpShouldSetCookies = false
-        conf.requestCachePolicy = .reloadIgnoringLocalCacheData
-        conf.timeoutIntervalForRequest = timeout
-        conf.timeoutIntervalForResource = timeout
-        session = URLSession(configuration: conf, delegate: self, delegateQueue: nil)
-    }
-
-    func start() {
-        var req = request
-        req.timeoutInterval = timeout
-        let t = session.dataTask(with: req)
-        task = t
-        t.resume()
-    }
-
-    func cancel() {
-        stateLock.lock()
-        if finished { stateLock.unlock(); return }
-        finished = true
-        stateLock.unlock()
-        task?.cancel()
-        session.invalidateAndCancel()
-    }
-
-    private func finish(_ result: MTHttpResult) {
-        stateLock.lock()
-        if finished { stateLock.unlock(); return }
-        finished = true
-        stateLock.unlock()
-        session.finishTasksAndInvalidate()
-        done(result)
-    }
-
-    // 不跟随重定向：Authorization 不能被带到另一个主机。30x 作为状态码回页面。
-    func urlSession(_ session: URLSession, task: URLSessionTask,
-                    willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest,
-                    completionHandler: @escaping (URLRequest?) -> Void) {
-        completionHandler(nil)
-    }
-
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask,
-                    didReceive response: URLResponse,
-                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
-        self.response = response as? HTTPURLResponse
-        completionHandler(.allow)
-    }
-
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        stateLock.lock()
-        if finished { stateLock.unlock(); return }
-        if self.data.count + data.count > maxBytes {
-            finished = true
-            stateLock.unlock()
-            task?.cancel()
-            session.invalidateAndCancel()
-            done(.failure("too_large"))
-            return
-        }
-        self.data.append(data)
-        stateLock.unlock()
-    }
-
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        if let err = error as NSError? {
-            if err.code == NSURLErrorCancelled { return }
-            finish(.failure(err.code == NSURLErrorTimedOut ? "timeout" : "network"))
-            return
-        }
-        guard let r = response else { finish(.failure("network")); return }
-        var headers: [String: String] = [:]
-        for (k, v) in r.allHeaderFields {
-            let name = String(describing: k).lowercased()
-            // 不透传 Set-Cookie；URLSession 已经解压/重组过的内容，长度与编码头不再成立。
-            if ["set-cookie", "content-encoding", "content-length", "transfer-encoding"].contains(name) {
-                continue
-            }
-            headers[name] = String(describing: v)
-        }
-        finish(.response(status: r.statusCode, headers: headers, body: data))
     }
 }
 
-final class MTHttpBridge: NSObject, WKScriptMessageHandler {
+final class MTHttpBridge: NSObject, WKScriptMessageHandler, URLSessionDataDelegate {
     static let shared = MTHttpBridge()
     /// 运行期总开关：关掉之后新请求一律拒绝，页面回退到浏览器 CORS。
     static var enabled = true
@@ -153,7 +62,30 @@ final class MTHttpBridge: NSObject, WKScriptMessageHandler {
 
     private let installed = NSHashTable<WKWebView>.weakObjects()
     private let lock = NSLock()
-    private var runners: [String: MTHttpRunner] = [:]
+    private var tasksById: [String: MTHttpTaskState] = [:]
+    private var tasksByTaskId: [Int: MTHttpTaskState] = [:]
+
+    /// 专用后台委托队列 + 单个共享 ephemeral URLSession（BEL-363 SYS-3）：
+    /// 跨连续请求复用 TLS 会话与 HTTP/2 连接，同时禁 cookie / 禁缓存、永不按请求销毁。
+    private lazy var delegateQueue: OperationQueue = {
+        let q = OperationQueue()
+        q.name = "mt.http.delegate"
+        q.maxConcurrentOperationCount = 1
+        q.qualityOfService = .userInitiated
+        return q
+    }()
+
+    private lazy var sharedSession: URLSession = {
+        let conf = URLSessionConfiguration.ephemeral
+        conf.httpCookieStorage = nil
+        conf.httpShouldSetCookies = false
+        conf.urlCache = nil
+        conf.requestCachePolicy = .reloadIgnoringLocalCacheData
+        conf.timeoutIntervalForRequest = Self.hardTimeout
+        conf.timeoutIntervalForResource = Self.hardTimeout
+        conf.httpMaximumConnectionsPerHost = 6
+        return URLSession(configuration: conf, delegate: self, delegateQueue: delegateQueue)
+    }()
 
     private lazy var rules: [Rule] = {
         guard let data = Self.allowJson.data(using: .utf8),
@@ -204,10 +136,19 @@ final class MTHttpBridge: NSObject, WKScriptMessageHandler {
 #endif
 
         if (body["cancel"] as? Bool) == true {
+            var taskToCancel: URLSessionDataTask?
             lock.lock()
-            let runner = runners.removeValue(forKey: id)
+            if let state = tasksById.removeValue(forKey: id) {
+                if !state.finished {
+                    state.finished = true
+                    taskToCancel = state.task
+                }
+                if let tid = state.task?.taskIdentifier {
+                    tasksByTaskId.removeValue(forKey: tid)
+                }
+            }
             lock.unlock()
-            runner?.cancel()
+            taskToCancel?.cancel()
             return
         }
 
@@ -244,38 +185,113 @@ final class MTHttpBridge: NSObject, WKScriptMessageHandler {
 #if DEBUG
         let _reqSpan = MTPerfSpans.begin("http.fetch")
 #endif
-        let runner = MTHttpRunner(id: id, request: req,
-                                  maxBytes: Self.maxResponseBytes,
-                                  timeout: Self.hardTimeout) { [weak self, weak webView] result in
+        let task = sharedSession.dataTask(with: req)
+        let state = MTHttpTaskState(id: id, maxBytes: Self.maxResponseBytes) { [weak self, weak webView] result in
 #if DEBUG
             MTPerfSpans.end(_reqSpan, meta: method)
 #endif
-            guard let self = self else { return }
-            // 先把 runner 摘掉，再判 webView：页面已经销毁时也不能把这一条留在字典里。
-            self.lock.lock()
-            self.runners.removeValue(forKey: id)
-            self.lock.unlock()
-            guard let webView = webView else { return }
+            guard let self = self, let webView = webView else { return }
             guard Self.enabled else {
                 self.respond(["id": id, "error": "disabled"], to: webView)
                 return
             }
-            switch result {
-            case .response(let status, let headers, let data):
-                self.respond([
-                    "id": id,
-                    "status": status,
-                    "headers": headers,
-                    "bodyBase64": data.base64EncodedString(),
-                ], to: webView)
-            case .failure(let code):
-                self.respond(["id": id, "error": code], to: webView)
+            // 大响应体 base64 编码 + JSON 序列化派发到后台并发队列，既不占主线程，也不卡住 delegateQueue 上的其它流。
+            DispatchQueue.global(qos: .userInitiated).async { [weak self, weak webView] in
+                guard let self = self, let webView = webView else { return }
+                switch result {
+                case .response(let status, let headers, let data):
+                    self.respond([
+                        "id": id,
+                        "status": status,
+                        "headers": headers,
+                        "bodyBase64": data.base64EncodedString(),
+                    ], to: webView)
+                case .failure(let code):
+                    self.respond(["id": id, "error": code], to: webView)
+                }
             }
         }
+        state.task = task
         lock.lock()
-        runners[id] = runner
+        tasksById[id] = state
+        tasksByTaskId[task.taskIdentifier] = state
         lock.unlock()
-        runner.start()
+        task.resume()
+    }
+
+    // ── URLSessionDataDelegate（运行在非主线程 delegateQueue）─────────────────
+    // 不跟随重定向：Authorization 不能被带到另一个主机。30x 作为状态码回页面。
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask,
+                    didReceive response: URLResponse,
+                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        lock.lock()
+        tasksByTaskId[dataTask.taskIdentifier]?.response = response as? HTTPURLResponse
+        lock.unlock()
+        completionHandler(.allow)
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        var overflowDone: ((MTHttpResult) -> Void)?
+        var taskToCancel: URLSessionDataTask?
+        lock.lock()
+        if let state = tasksByTaskId[dataTask.taskIdentifier], !state.finished {
+            if state.data.count + data.count > state.maxBytes {
+                state.finished = true
+                tasksByTaskId.removeValue(forKey: dataTask.taskIdentifier)
+                if tasksById[state.id] === state { tasksById.removeValue(forKey: state.id) }
+                overflowDone = state.done
+                taskToCancel = state.task
+            } else {
+                state.data.append(data)
+            }
+        }
+        lock.unlock()
+        if let done = overflowDone {
+            taskToCancel?.cancel()
+            done(.failure("too_large"))
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        var done: ((MTHttpResult) -> Void)?
+        var resp: HTTPURLResponse?
+        var buf = Data()
+        lock.lock()
+        if let state = tasksByTaskId.removeValue(forKey: task.taskIdentifier) {
+            if tasksById[state.id] === state { tasksById.removeValue(forKey: state.id) }
+            if !state.finished {
+                state.finished = true
+                done = state.done
+                resp = state.response
+                buf = state.data
+            }
+        }
+        lock.unlock()
+        guard let finish = done else { return }
+
+        if let err = error as NSError? {
+            if err.code == NSURLErrorCancelled { return }
+            finish(.failure(err.code == NSURLErrorTimedOut ? "timeout" : "network"))
+            return
+        }
+        guard let r = resp else { finish(.failure("network")); return }
+        var headers: [String: String] = [:]
+        for (k, v) in r.allHeaderFields {
+            let name = String(describing: k).lowercased()
+            // 不透传 Set-Cookie；URLSession 已经解压/重组过的内容，长度与编码头不再成立。
+            if ["set-cookie", "content-encoding", "content-length", "transfer-encoding"].contains(name) {
+                continue
+            }
+            headers[name] = String(describing: v)
+        }
+        finish(.response(status: r.statusCode, headers: headers, body: buf))
     }
 
     // ── 安全 ──────────────────────────────────────────────────────────────

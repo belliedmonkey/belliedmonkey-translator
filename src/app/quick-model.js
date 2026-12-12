@@ -29,6 +29,7 @@
 
 import PageText from '../lib/i18n.js';
 import SETTINGS_SCHEMA from '../store/schema.js';
+import TARGET_LANGS from '../../build/target-langs.config.js';
 
 const t = (k, fb) => PageText.t(k, fb);
 const CHANNEL = 'mtQuick';
@@ -38,6 +39,7 @@ const PROTOCOL = {
   fromNative: ['quick-show', 'quick-ocr', 'quick-image'],
 };
 const SLOW_MS = 5000;
+const MAX_CONCURRENCY = 3;   // BEL-363 SYS-6：多段有界并发上限 3，严格保序并支持首错即停
 const SRC_MAX_PX = 168;      // 与 style.css 的 #qk-src max-height 同值。固定像素，不按窗口高度算：窗口高度是内容决定的
 const SHOT_ASKED = 'quickShotAsked';   // 录屏权限：我们自己那句话说过没有（说过之后直接是「等重开」那一态）
 // PR9：READ_KEYS 手抄清单已删，键表 = schema 的 quick 面（含 notes×4，resolveConfig 用）。
@@ -195,14 +197,47 @@ async function run(forceLang) {
   const onGrant = typeof LearnGrant !== 'undefined' && LearnGrant.active && LearnGrant.active(s);
   const slow = setTimeout(() => { if (my === gen) { note(onGrant ? t('sys_slow', '还在翻 —— 免费额度走我们的中转，比自己的 key 慢。') : t('quick_slow', '还在翻…')); fit(); } }, SLOW_MS);
   fit();
-  const t0 = Date.now(); const out = [];
+  const t0 = Date.now(); const out = new Array(units.length);
   try {
-    for (let i = 0; i < units.length; i++) {
-      // 逐段出：第一段到了就先显示，不等整篇
-      const r = await TranslationAPI.translate(units[i], choice.lang, TranslationAPI.resolveProvider(tr.provider), tr.apiKey, tr.baseUrl || '', tr.model || '', { surface: 'quick', kind: 'quick', telemetry: true });
-      if (my !== gen) { clearTimeout(slow); return; }
-      out.push(r); rows[i].k = 'tr'; rows[i].text = r; bump(); fit();
-    }
+    // BEL-363 SYS-6：多段采用有界并发（上限 3）翻译，结果按原下标回填 rows[i]/out[i] 严格保序，
+    // 任意一段到达即原位渲染，首个错误立刻中止并发并展示错误。
+    await new Promise((resolve, reject) => {
+      let nextIdx = 0;
+      let active = 0;
+      let settled = false;
+      const finish = (err) => {
+        if (settled) return;
+        settled = true;
+        if (err) reject(err); else resolve();
+      };
+      const pump = () => {
+        if (settled) return;
+        if (my !== gen) { clearTimeout(slow); finish(); return; }
+        while (!settled && active < MAX_CONCURRENCY && nextIdx < units.length) {
+          const i = nextIdx++;
+          active++;
+          (async () => {
+            try {
+              const r = await TranslationAPI.translate(units[i], choice.lang, TranslationAPI.resolveProvider(tr.provider), tr.apiKey, tr.baseUrl || '', tr.model || '', { surface: 'quick', kind: 'quick', telemetry: true });
+              active--;
+              if (my !== gen) { clearTimeout(slow); finish(); return; }
+              if (settled) return;
+              out[i] = r; rows[i].k = 'tr'; rows[i].text = r; bump(); fit();
+              if (nextIdx >= units.length && active === 0) finish();
+              else pump();
+            } catch (err) {
+              active--;
+              if (my !== gen) { clearTimeout(slow); finish(); return; }
+              if (settled) return;
+              finish(err);
+            }
+          })();
+        }
+        if (!settled && active === 0 && nextIdx >= units.length) finish();
+      };
+      pump();
+    });
+    if (my !== gen) { clearTimeout(slow); return; }
   } catch (e) {
     clearTimeout(slow); if (my !== gen) return;
     note('');
@@ -307,10 +342,16 @@ function _fromNative(msg) {
 
 function boot() {
   document.documentElement.classList.add('quick-mode');
-  // 目标语言的选项从设置页那个选择器克隆（同一份文档里），不另抄一份清单；去掉「跟随界面语言」。
-  // （原 paintStatic 的 cloneNode：现在读的是 AppShell 静态 JSX 渲染出的同一批 option。）
-  const src = $('target-lang');
-  if (src && !vs.langOptions.length) for (const o of src.options) if (o.value) vs.langOptions.push({ value: o.value, text: o.textContent });
+  // 目标语言的选项：#quick 模式跳过 <AppShell /> 挂载（无 #target-lang DOM）时直接读唯一注册表
+  // build/target-langs.config.js，仍不另抄清单；去掉「跟随界面语言」。
+  if (!vs.langOptions.length) {
+    const src = $('target-lang');
+    if (src && src.options && src.options.length) {
+      for (const o of src.options) if (o.value) vs.langOptions.push({ value: o.value, text: o.textContent });
+    } else {
+      for (const l of TARGET_LANGS) vs.langOptions.push({ value: l.id, text: l.endonym });
+    }
+  }
   bump();
   // 面板是**独立的一次页面加载**，有它自己的 i18n —— 主壳或设置页调过
   // setUiLang 不算数。不补这一句，英文用户看到的面板标题、「复制译文」和那句

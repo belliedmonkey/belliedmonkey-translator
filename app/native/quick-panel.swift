@@ -69,6 +69,7 @@ final class MTQuickPanel: NSObject, WKScriptMessageHandler {
     private var topLeft = NSPoint.zero
     private var monitors: [Any] = []
     private var ownChangeCount = -1
+    private var shotGen: UInt64 = 0
 
     /// 用户想不想用增强取词（页面经 quick-config 给）。真的用不用，每次按键时再读一次系统权限。
     var enhanced = false
@@ -324,6 +325,7 @@ final class MTQuickPanel: NSObject, WKScriptMessageHandler {
     func hide() {
         stopDismissWatch()
         MTScreenShot.shared.discardImage()                     // 截图只留到面板收起为止
+        shotGen &+= 1
         pinned = false
         panel?.orderOut(nil)
     }
@@ -370,7 +372,15 @@ final class MTQuickPanel: NSObject, WKScriptMessageHandler {
             MTQuickCapture.relaunch()
         case "quick-ocr-cloud":
             // 用户点了「用我的识图引擎再试」：只有这一条会把截图的像素交给页面（screen-ocr.swift 不变量 ②）。
-            send(["type": "quick-image", "dataUri": MTScreenShot.shared.lastImageDataURL() ?? ""])
+            // BEL-363 SYS-6：PNG 编码与 base64 放到后台队列，避免阻塞主线程。
+            let gen = shotGen
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let uri = MTScreenShot.shared.lastImageDataURL() ?? ""
+                DispatchQueue.main.async {
+                    guard let self = self, self.shotGen == gen else { return }
+                    self.send(["type": "quick-image", "dataUri": uri])
+                }
+            }
         default:
             break
         }

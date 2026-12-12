@@ -18,6 +18,9 @@
 #if os(iOS)
 final class MTVault: NSObject, WKScriptMessageHandler {
     static let shared = MTVault()
+    /// Keychain / App Group / handoff-inbox I/O 全走专用串行后台队列（BEL-363 SYS-2）：
+    /// 避免阻塞主线程，同时保持 vault-sync / inbox-drain / inbox-ack 的严格 FIFO 原子序。
+    private let ioQueue = DispatchQueue(label: "mt.vault.io", qos: .userInitiated)
     private weak var webView: WKWebView?
 
     /// ViewController 就绪时调一次（见 patchViewController 的 install 行）。
@@ -33,12 +36,25 @@ final class MTVault: NSObject, WKScriptMessageHandler {
         defer { MTPerfSpans.end(_sp, meta: type) }
 #endif
         switch type {
-        case "vault-sync": sync(body)
-        case "vault-clear": clear()
-        case "inbox-drain": drain()
-        case "inbox-ack": ack(names: (body["names"] as? [String]) ?? [])
-        case "inbox-clear": clearInbox()
-        default: break   // 不认识的消息安静丢掉：JS 那边的协议表是权威，这里不猜
+        case "vault-sync", "vault-clear", "inbox-drain", "inbox-ack", "inbox-clear":
+            break
+        default:
+            return   // 不认识的消息安静丢掉：JS 那边的协议表是权威，这里不猜
+        }
+        ioQueue.async { [weak self] in
+            guard let self = self else { return }
+#if DEBUG
+            let _io = MTPerfSpans.begin("vault.io")
+            defer { MTPerfSpans.end(_io, meta: type) }
+#endif
+            switch type {
+            case "vault-sync": self.sync(body)
+            case "vault-clear": self.clear()
+            case "inbox-drain": self.drain()
+            case "inbox-ack": self.ack(names: (body["names"] as? [String]) ?? [])
+            case "inbox-clear": self.clearInbox()
+            default: break
+            }
         }
     }
 

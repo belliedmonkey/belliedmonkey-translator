@@ -663,6 +663,16 @@ var LearnStore = (() => {
     })).catch(() => ({ count: 0, bytes: 0 }));
   }
 
+  // BEL-363 SYS-6：单次只读事务一次取回所有已缓存音频键（不读字节、不触发 LRU 写），
+  // 供驾驶预载算账做批量查询，替代逐卡 N 次 getAudio()。
+  function audioKeys() {
+    let keys = [];
+    return tx(['audio'], 'readonly', (s) => {
+      const r = s.audio.getAllKeys();
+      r.onsuccess = () => { keys = r.result || []; };
+    }).then(() => new Set(keys)).catch(() => new Set());
+  }
+
   function clearAudio() { return tx(['audio'], 'readwrite', (s) => { s.audio.clear(); }); }
 
   function clearAll() {
@@ -702,6 +712,6 @@ var LearnStore = (() => {
     getNote, putNote,
     doomedFor, staleTombs, staleDels,   // pure — exported for the suite, see above
     pressure, bumpPressure, clearPressure, clearKnown,
-    getAudio, putAudio, evictAudioIfNeeded, audioStats, clearAudio,
+    getAudio, putAudio, evictAudioIfNeeded, audioStats, audioKeys, clearAudio,
   };
 })();

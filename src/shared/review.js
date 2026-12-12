@@ -357,24 +357,38 @@ export function boot() {
   function reasonText(reason) { return LearnTTS.reason(reason, t); }
 
   // 语言未知的卡（Safari 采集、文档没选语言的那些）在被看到时补上语言（2026-09-13 用户裁定「就算真的未知，
-  // 也应该靠 AI 推断」）：先按脚本猜（同步、免费），拉丁字母问一次翻译引擎；猜到就写回这张卡并落盘，
+  // 也应该靠 AI 推断」）：先按脚本猜（同步、免费），拉丁字母在后台问一次翻译引擎；猜到就写回这张卡并落盘，
   // 此后朗读、按语言的练习都不再把它当 und。一张卡只问一次（langAsked）；引擎没配 / 出错 ⇒ 保持 und，不报错。
+  // BEL-363 SYS-6：绝不阻塞卡片渲染（避免 iOS Safari 上 und 卡片卡死在网络请求上）。
   const langAsking = new Map();
-  async function backfillLang(item) {
+  function backfillLang(item) {
     if (!item || (item.lang && item.lang !== 'und') || item.langAsked) return;
-    if (langAsking.has(item.id)) return langAsking.get(item.id);
+    let code = '';
+    try { code = (typeof LearnRules !== 'undefined' && LearnRules.guessLang) ? LearnRules.guessLang(item.text) : ''; } catch (_) {}
+    if (code) {
+      item.lang = code;
+      item.langAsked = true;
+      try { Promise.resolve(LearnStore.putItem(item)).catch(() => {}); } catch (_) {}
+      return;
+    }
+    if (langAsking.has(item.id)) return;
     const run = (async () => {
-      let code = '';
-      try { code = (typeof LearnRules !== 'undefined' && LearnRules.guessLang) ? LearnRules.guessLang(item.text) : ''; } catch (_) {}
-      if (!code && typeof TranslationAPI !== 'undefined' && TranslationAPI.detectLanguage && settings.provider) {
-        try { code = await TranslationAPI.detectLanguage(item.text, TranslationAPI.resolveProvider(settings.provider), settings.apiKey || '', settings.apiBaseUrl || '', settings.apiModel || ''); } catch (_) { code = ''; }
+      let detected = '';
+      if (typeof TranslationAPI !== 'undefined' && TranslationAPI.detectLanguage && settings.provider) {
+        try {
+          detected = await TranslationAPI.detectLanguage(
+            item.text, TranslationAPI.resolveProvider(settings.provider),
+            settings.apiKey || '', settings.apiBaseUrl || '', settings.apiModel || ''
+          );
+        } catch (_) { detected = ''; }
       }
       item.langAsked = true;
-      if (code) item.lang = code;
+      if (detected) item.lang = detected;
       try { await LearnStore.putItem(item); } catch (_) {}
+      if (detected && deck[idx] === item) setupAudio(item, true);
     })();
     langAsking.set(item.id, run);
-    try { await run; } finally { langAsking.delete(item.id); }
+    run.finally(() => { langAsking.delete(item.id); });
   }
 
 
@@ -442,7 +456,7 @@ export function boot() {
     $('play').textContent = t('tts_play', '▶ 听一遍');
     if (ttsMode === 'off') { box.hidden = true; return; }
     box.hidden = false;
-    await backfillLang(item);
+    backfillLang(item);
     const av = await LearnTTS.available(item.lang, undefined, item.text);
     $('play').disabled = !av.ok;
     if (!av.ok) { setNote(reasonText(av.reason)); return; }
@@ -807,7 +821,7 @@ export function boot() {
     // must be known BEFORE staging: a listen card whose language cannot be spoken
     // is a read card, not a broken one. `caps.speak` stays false until the speak
     // pipeline lands (§9.4).
-    await backfillLang(item);
+    backfillLang(item);
     const av = ttsMode !== 'off' ? await LearnTTS.available(item.lang, undefined, item.text) : { ok: false };
     // §9.4 — speak exists only while an engine is configured AND the mic API is
     // present AND this session has not been denied the mic.
@@ -895,6 +909,7 @@ export function boot() {
       ? t('learn_practice_progress', '练习 {i} / {n}')
           .replace('{i}', String(idx + 1)).replace('{n}', String(deck.length))
       : t('learn_progress', '本轮进度') + ' ' + (idx + 1) + ' / ' + deck.length;
+    maybeShowHowto();
   }
 
   async function grade(g, sources) {
@@ -920,6 +935,9 @@ export function boot() {
   async function gradeInner(g, sources, item) {
     LearnTTS.stop();
     const now = Date.now();
+    // BEL-363 SYS-6：评分前记录本卡旧状态与旧 due，评分后增量维护计数（免每张卡全表重扫）。
+    const prevState = LearnScheduler.stateFor(item);
+    const prevDue = LearnScheduler.dueCount([item], now, sched);
 
     // §5.2/§5.4 — a pass at ≥「记得」 stamps this form's skill timestamp, on every
     // path and EVERY time (the freshness window reads the stamp, so refreshing it
@@ -954,7 +972,7 @@ export function boot() {
       idx++;
       if (idx >= deck.length) { await endPractice(); return; }
       show(sources);
-      await refreshCounts();
+      if (!applyCountDelta(prevState, prevDue, item, now)) await refreshCounts();
       return;
     }
 
@@ -976,10 +994,10 @@ export function boot() {
       extraMode = false;
       skillQueue = [];
       idx++;
-      refreshPressure();
+      if (!$('pressure').hidden) refreshPressure();
       if (idx >= deck.length) { await start(); return; }
       show(sources);
-      await refreshCounts();
+      if (!applyCountDelta(prevState, prevDue, item, now)) await refreshCounts();
       return;
     }
 
@@ -998,6 +1016,7 @@ export function boot() {
 
     doneThisRun++;
     if (!practicing) { sess.graded++; inGroup++; }
+    const deltaApplied = applyCountDelta(prevState, prevDue, item, now);
 
     // §5.4 — a second stale skill re-renders the SAME card once more before the
     // deck moves on. Skipped after a fail: the card just lapsed and is coming back
@@ -1006,25 +1025,25 @@ export function boot() {
       skillQueue = skillQueue.slice(1);
       extraMode = true;
       show(sources);
-      await refreshCounts();
+      if (!deltaApplied) await refreshCounts();
       return;
     }
 
     skillQueue = [];
     idx++;
-    refreshPressure();
+    if (!$('pressure').hidden) refreshPressure();
     if (idx >= deck.length) { await start(); return; }
     // 够一组了：停在完成态。**只有还有卡时才停** —— 正好清空的那一次仍然走
     // #nothing-due（那一屏才是「今天的复习做完了」）。
     if (!practicing && inGroup >= GROUP) { await showGroupDone(sources); return; }
     show(sources);
-    await refreshCounts();
+    if (!deltaApplied) await refreshCounts();
   }
 
   // 一组做完了。这一屏要回答三件事，顺序不能反：**你来过**（习惯条）·
   // 还剩多少（陈述，不催促）· 要不要再来一组（可选）。
   async function showGroupDone(sources) {
-    const { due } = await refreshCounts();
+    const due = countSnap ? countSnap.due : (await refreshCounts()).due;
     $('card').hidden = true;
     $('empty').hidden = true;
     $('nothing-due').hidden = true;
@@ -1104,20 +1123,46 @@ export function boot() {
     } catch (_) { box.hidden = true; }
   }
 
-  async function refreshCounts() {
-    const items = await LearnStore.allItems();
-    const now = Date.now();
-    const due = LearnScheduler.dueCount(items, now, sched);
-    const st = await LearnStore.stats();
+  let countSnap = null;
+  function paintCounts(snap) {
+    if (!snap) return;
+    const by = snap.by || {};
     // 总计在前（interaction-spec「多设备同步一致性」：每设备显示总条目数 + 各状态数，
     // 同一账号同步后逐字一致）。
     $('counts').textContent =
-      t('learn_count_total', '总计') + ' ' + (st.total || 0) + ' · ' +
-      t('learn_count_due', '待复习') + ' ' + due + ' · ' +
-      t('learn_count_learning', '学习中') + ' ' + (st.by.learning || 0) + ' · ' +
-      t('learn_count_new', '候选') + ' ' + (st.by.candidate || 0) + ' · ' +
-      t('learn_count_known', '已掌握') + ' ' + (st.by.known || 0);
-    return { items, due, st };
+      t('learn_count_total', '总计') + ' ' + (snap.total || 0) + ' · ' +
+      t('learn_count_due', '待复习') + ' ' + (snap.due || 0) + ' · ' +
+      t('learn_count_learning', '学习中') + ' ' + (by.learning || 0) + ' · ' +
+      t('learn_count_new', '候选') + ' ' + (by.candidate || 0) + ' · ' +
+      t('learn_count_known', '已掌握') + ' ' + (by.known || 0);
+  }
+  function computeCounts(items, now) {
+    const by = { candidate: 0, learning: 0, known: 0, muted: 0 };
+    for (const it of items) {
+      const st = LearnScheduler.stateFor(it);
+      by[st] = (by[st] || 0) + 1;
+    }
+    const due = LearnScheduler.dueCount(items, now, sched);
+    return { total: items.length, due, by };
+  }
+  function applyCountDelta(prevState, prevDue, item, now) {
+    if (!countSnap) return false;
+    const nextState = LearnScheduler.stateFor(item);
+    const nextDue = LearnScheduler.dueCount([item], now, sched);
+    if (prevState !== nextState) {
+      if (countSnap.by[prevState] > 0) countSnap.by[prevState] -= 1;
+      countSnap.by[nextState] = (countSnap.by[nextState] || 0) + 1;
+    }
+    countSnap.due = Math.max(0, countSnap.due - prevDue + nextDue);
+    paintCounts(countSnap);
+    return true;
+  }
+  async function refreshCounts(preloadedItems) {
+    const items = Array.isArray(preloadedItems) ? preloadedItems : await LearnStore.allItems();
+    const now = Date.now();
+    countSnap = computeCounts(items, now);
+    paintCounts(countSnap);
+    return { items, due: countSnap.due, st: { total: countSnap.total, by: countSnap.by } };
   }
 
   // ─── 常驻同步状态行（interaction-spec「多设备同步一致性」，2026-08-09 用户裁定）──
@@ -1244,25 +1289,26 @@ export function boot() {
     extraMode = false;         // §5.4 — a rebuild abandons any pending second exercise
     skillQueue = [];
     $('practice-note').hidden = true;
-    const { items } = await refreshCounts();
-    poolItems = items;   // §9.3 — local distractor/foil material for the variants
     const now = Date.now();
-
-    const srcList = await LearnStore.allSources();
+    const [items, srcList, reviews] = await Promise.all([
+      LearnStore.allItems(),
+      LearnStore.allSources(),
+      LearnStore.allReviews(),
+      markVisit(now),
+    ]);
+    await refreshCounts(items);
+    poolItems = items;   // §9.3 — local distractor/foil material for the variants
     const sources = new Map(srcList.map((s) => [s.id, s]));
 
     // Account-level daily budget: derived from the SYNCED review log (first
     // non-practice review per card, UTC day), not device-local meta — one
     // account, one budget, every device (interaction-spec「多设备同步一致性」).
-    const newToday = LearnScheduler.introducedToday(await LearnStore.allReviews(), now);
-
-    // 来过就记一天（#386）。放在分支**之前** —— 有没有到期卡都算来过，
-    // 那正是裁定的意思：目标是回来，不是刷完。
-    await markVisit(now);
+    const newToday = LearnScheduler.introducedToday(reviews, now);
     // 重建牌堆 = 新的一组（组计数只在「连着评」的那一段里有意义）。
     inGroup = 0;
     nothingDueSent = false;
     if ($('group-done')) $('group-done').hidden = true;
+    scheduleIdle(() => { refreshPressure(); });
 
     deck = LearnScheduler.buildDeck(items, now, sched, newToday);
     idx = 0;
@@ -1443,7 +1489,7 @@ export function boot() {
     $('group-done').hidden = true;
     if (idx >= deck.length) { await start(); return; }
     show(groupSources || currentSources);
-    await refreshCounts();
+    if (countSnap) paintCounts(countSnap); else await refreshCounts();
   });
   $('group-stop').addEventListener('click', async () => {
     inGroup = 0;
@@ -1705,6 +1751,29 @@ export function boot() {
   });
 
 
+  // One-time explainer (§5.1): shown above the first card ever seen, non-blocking,
+  // dismissed forever. Not shown over the empty state — grading advice before there
+  // is anything to grade would explain the wrong thing.
+  let howtoChecked = false;
+  function maybeShowHowto() {
+    if (howtoChecked) return;
+    howtoChecked = true;
+    LearnStore.getMeta('howtoSeen', 0).then((seen) => {
+      if (!seen && !$('card').hidden) $('howto').hidden = false;
+    }).catch(() => {});
+  }
+  function scheduleIdle(fn) {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(() => { try { fn(); } catch (_) {} }, { timeout: 1500 });
+    else setTimeout(() => { try { fn(); } catch (_) {} }, 0);
+  }
+  $('howto-ok').addEventListener('click', async (e) => {
+    // Meta write is IO too (全局原则) — though the panel hides first, so this is
+    // belt-and-braces against a double-fire of the write.
+    e.currentTarget.disabled = true;
+    $('howto').hidden = true;
+    await LearnStore.setMeta('howtoSeen', 1);
+  });
+
   // Bind the corpus before anything reads it: which database this surface uses
   // depends on who is signed in (§ account switch).
   //
@@ -1730,12 +1799,19 @@ export function boot() {
   if (typeof LearnBackup !== 'undefined') {
     try { await LearnBackup.restoreIfEmpty(); } catch (_) {}
   }
-  await LearnDrain.run();
-  if (typeof LearnBackup !== 'undefined') {
-    try { LearnBackup.maybeRun(); } catch (_) {}      // fire-and-forget snapshot
+  // BEL-363 SYS-6：App 冷启时 #review-view 默认隐藏，跳过冗余的 start()/allItems()/pressure()
+  // 扫描（真正进入复习页时 shell-model 会调 LearnReview.start()）；扩展复习页直出首卡，
+  // 将 LearnBackup.maybeRun / refreshPressure / 初始同步状态行延后到空闲执行。
+  const hiddenInApp = AppLink.inApp() && $('review-view') && $('review-view').hidden;
+  if (!hiddenInApp) {
+    await LearnDrain.run();
+    await start();
+    if (typeof LearnBackup !== 'undefined') {
+      scheduleIdle(() => { try { LearnBackup.maybeRun(); } catch (_) {} });
+    }
+  } else {
+    scheduleIdle(() => { LearnDrain.run().catch(() => {}); });
   }
-  await refreshPressure();
-  await start();
 
   // §8.8 修订版 — opening this page is an ENTRY, and entry FORCES a sync
   // (interaction-spec「多设备同步一致性」: 每次进入即同步，绕过节流). Still
@@ -1748,9 +1824,11 @@ export function boot() {
     LearnSync.onStatus(async (ev) => {
       renderSyncStatus(ev);
       if (ev.state === 'done') {
-        await refreshCounts();
-        if (ev.pulled && (ev.pulled.cards || ev.pulled.reviews) && $('card').hidden) {
-          await start();
+        if (!(AppLink.inApp() && $('review-view') && $('review-view').hidden)) {
+          await refreshCounts();
+          if (ev.pulled && (ev.pulled.cards || ev.pulled.reviews) && $('card').hidden) {
+            await start();
+          }
         }
         // A sync that just landed material is a good, already-quiet moment to
         // refresh the local backup (§7.5) — throttled inside maybeRun.
@@ -1760,22 +1838,26 @@ export function boot() {
       }
     });
     // 初始态：还没跑同步之前，用上一次成功时间铺底；无记录且已登录则等首跑覆盖。
-    (async () => {
-      if (Registry.backend()?.enabled) {
-        const lastOk = await LearnStore.getMeta(LearnSync.LAST_OK, 0).catch(() => 0);
-        const session = await LearnAuth.current().catch(() => null);
-        // Storage-read failure ≠ signed out (§8.4.1): the session may be fine
-        // and merely unreadable this instant. Say that, never 「未登录」.
-        if (!session && LearnAuth.lastLoadError()) renderSyncStatus({ state: 'storage_error', at: Date.now() });
-        else if (!session) renderSyncStatus({ state: 'signed_out', at: Date.now() });
-        else if (lastOk) renderSyncStatus({ state: 'done', at: lastOk });
-        // 跨面交接的按钮。**排在链条之后**，不是插在 if/else 中间 ——
-        // 插进去是语法错误，而它的表现不是报一行错，是整个 review.js 不解析、
-        // 复习页一片空白（2026-09-02 我自己刚踩过一次）。
-        renderGoApp();
-      }
-    })().catch(() => {});
-    LearnSync.autoSync(Date.now(), { force: true }).catch(() => {});
+    scheduleIdle(() => {
+      (async () => {
+        if (Registry.backend()?.enabled) {
+          const lastOk = await LearnStore.getMeta(LearnSync.LAST_OK, 0).catch(() => 0);
+          const session = await LearnAuth.current().catch(() => null);
+          // Storage-read failure ≠ signed out (§8.4.1): the session may be fine
+          // and merely unreadable this instant. Say that, never 「未登录」.
+          if (!session && LearnAuth.lastLoadError()) renderSyncStatus({ state: 'storage_error', at: Date.now() });
+          else if (!session) renderSyncStatus({ state: 'signed_out', at: Date.now() });
+          else if (lastOk) renderSyncStatus({ state: 'done', at: lastOk });
+          // 跨面交接的按钮。**排在链条之后**，不是插在 if/else 中间 ——
+          // 插进去是语法错误，而它的表现不是报一行错，是整个 review.js 不解析、
+          // 复习页一片空白（2026-09-02 我自己刚踩过一次）。
+          renderGoApp();
+        }
+      })().catch(() => {});
+    });
+    if (!hiddenInApp) {
+      LearnSync.autoSync(Date.now(), { force: true }).catch(() => {});
+    }
     // 断网自愈：网络回来立刻补一次进入级同步，而不是等下一次打开页面。
     try {
       window.addEventListener('online', () => {
@@ -1783,20 +1865,6 @@ export function boot() {
       });
     } catch (_) {}
   }
-
-  // One-time explainer (§5.1): shown above the first card ever seen, non-blocking,
-  // dismissed forever. Not shown over the empty state — grading advice before there
-  // is anything to grade would explain the wrong thing.
-  if (!$('card').hidden && !(await LearnStore.getMeta('howtoSeen', 0))) {
-    $('howto').hidden = false;
-  }
-  $('howto-ok').addEventListener('click', async (e) => {
-    // Meta write is IO too (全局原则) — though the panel hides first, so this is
-    // belt-and-braces against a double-fire of the write.
-    e.currentTarget.disabled = true;
-    $('howto').hidden = true;
-    await LearnStore.setMeta('howtoSeen', 1);
-  });
 })();
 
 // 用量事件：扩展页打开即 flush + 当日心跳（docs/telemetry-design.md §4）。
