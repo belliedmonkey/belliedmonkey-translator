@@ -25,7 +25,20 @@ if (!fs.existsSync(pidsPath)) {
   process.exit(1);
 }
 const pids = JSON.parse(fs.readFileSync(pidsPath, 'utf8'));
-const expected = Array.isArray(pids.command) ? pids.command.join(' ') : '';
+const cmdTokens = Array.isArray(pids.command)
+  ? pids.command.map((s) => String(s || '').trim()).filter(Boolean)
+  : [];
+
+function matchesCommand(line, tokens) {
+  if (!line || !tokens.length) return false;
+  const bin = path.basename(tokens[0]);
+  if (!bin || !line.includes(bin)) return false;
+  if (tokens.length === 1) return true;
+  return tokens.slice(1).every((arg) => {
+    const base = path.basename(arg);
+    return line.includes(arg) || (base && line.includes(base));
+  });
+}
 
 function cmdline(pid) {
   const proc = '/proc/' + pid + '/cmdline';
@@ -45,8 +58,7 @@ const pid = pids.child;
 let action = 'child already exited';
 if (pid && pid !== process.pid && pid > 1 && alive(pid)) {
   const line = cmdline(pid) || '';
-  const token = expected.split(' ')[0];
-  if (token && line.includes(token)) {
+  if (matchesCommand(line, cmdTokens)) {
     try { process.kill(-pid, 'SIGTERM'); } catch (_) {
       try { process.kill(pid, 'SIGTERM'); } catch (_) {}
     }

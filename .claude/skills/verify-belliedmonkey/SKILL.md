@@ -90,7 +90,7 @@ node .claude/skills/verify-belliedmonkey/doctor.js --app "/绝对路径/….app"
 
 | 字段 | 含义 |
 |---|---|
-| `dist.fresh` | 该 flavor 的 `dist/` 或 `dist-china/` 在，`manifest.json` 的 version 等于 `package.json`，且 `extension/` 里没有比产物新的源文件 |
+| `dist.fresh` | 该 flavor 的 `dist/` 或 `dist-china/` 在，`manifest.json` 的 version 等于 `package.json`，且 `extension/`、扩展侧 `src/` 与 `build/` 里没有比产物新的源文件 |
 | `app` | 传了 `--app` 才去跑 `scripts/check-app-freshness.js`。没传则 `checked: false`，任何已安装的 App 包都不能当证据 |
 | `provider` | 读 `.local/keys.md` 的 `provider` 槽（verification-spec §0.3），对照 `build/providers.config.js`。通过时 `phrase` 为「已配置一个非免费 Google 的提供方」。不要求某一个具体供应商。key 与端点地址不打出来 |
 | `debugBridge.ports` | `127.0.0.1:8790`–`8799` 上谁回答了 `GET /ping` 且 `bridge` 为 `mt-test`（`app/native/test-bridge.swift`）。别的进程占着口会标 `occupied`。ping 通只说明有一个 DEBUG 包在听 |

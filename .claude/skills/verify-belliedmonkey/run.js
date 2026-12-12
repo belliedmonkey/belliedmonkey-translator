@@ -135,7 +135,7 @@ const logPath = path.join(evidence, 'drive.log');
 fs.writeFileSync(path.join(evidence, 'command.txt'), joined + '\n');
 const child = spawn(command[0], command.slice(1), {
   cwd: ROOT,
-  env: Object.assign({}, process.env, { MT_VERIFY_EVIDENCE: evidence }),
+  env: Object.assign({}, process.env, { MT_VERIFY_EVIDENCE: evidence, MT_VERIFY_FLAVOR: flavor }),
   detached: true,
   stdio: ['ignore', 'pipe', 'pipe'],
 });
@@ -175,10 +175,13 @@ function finish(code, extra) {
     fixtureGate: fixture,
     finishedAt: new Date().toISOString(),
   }, extra || {});
+  const linuxNote = process.platform === 'linux'
+    ? 'Linux 上的 Chrome 不在 verification-spec §1 的 11 行矩阵里。'
+    : '';
   if (feature === 'webpage' && /drive-webpage-fab\.js/.test(joined)) {
-    verdict.doesNotProve = 'Linux 上的 Chrome 不在 verification-spec §1 的 11 行矩阵里。这次若通过，只说明在这台机器上点了 #mt-fab，并且本机非 Google 端点收到了原文。不代表矩阵任一行通过。';
+    verdict.doesNotProve = linuxNote + '本驱动使用本机夹具端点与存储预置，只说明在这台机器上点了 #mt-fab 且本机非 Google 端点收到了原文；不证明真实供应商端点，也不代表 verification-spec §1 的 11 行矩阵通过。';
   } else if (feature === 'webpage' && fixture) {
-    verdict.doesNotProve = 'verify-extension-smoke.js 在内容脚本里调用 WebpageTranslator.enable()，没有点 #mt-fab。页面译文和端点收包证明的是传输门，不是用户点了悬浮按钮。Linux 上的 Chrome 不在 verification-spec §1 的 11 行矩阵里。';
+    verdict.doesNotProve = 'verify-extension-smoke.js 在内容脚本里调用 WebpageTranslator.enable()，没有点 #mt-fab。页面译文和端点收包证明的是传输门，不是用户点了悬浮按钮。' + linuxNote + '不代表 11 行矩阵通过。';
   }
   if (/test:mac\b|test-mac\.js/.test(joined)) {
     verdict.doesNotProve = 'test-mac.js 会退出 com.belliedmonkeytranslator（含正版）。文件头写明翻译走免费引擎，译文不能当成提供方通过。';

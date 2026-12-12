@@ -176,8 +176,11 @@ function sourceNewerThanDist(distRel) {
   const srcRoot = path.join(ROOT, 'extension');
   const distRoot = path.join(ROOT, distRel);
   const stale = [];
+  const pushStale = (rel) => {
+    if (stale.length < 20 && !stale.includes(rel)) stale.push(rel);
+  };
   const walk = (dir, depth) => {
-    if (depth > 8 || stale.length > 20) return;
+    if (depth > 8 || stale.length >= 20) return;
     let entries;
     try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return; }
     for (const e of entries) {
@@ -192,12 +195,51 @@ function sourceNewerThanDist(distRel) {
       let distStat = null;
       try { distStat = fs.statSync(dist); } catch (_) { distStat = null; }
       if (!distStat || srcStat.mtimeMs > distStat.mtimeMs + 1000) {
-        stale.push(rel);
-        if (stale.length > 20) return;
+        pushStale(rel);
+        if (stale.length >= 20) return;
       }
     }
   };
   if (fs.existsSync(srcRoot) && fs.existsSync(distRoot)) walk(srcRoot, 0);
+
+  // build.js bundles extension-side src/ (everything except src/app/) and build/ configs into dist/.
+  let distMtime = null;
+  try { distMtime = fs.statSync(path.join(distRoot, 'manifest.json')).mtimeMs; } catch (_) { distMtime = null; }
+  if (distMtime != null && stale.length < 20) {
+    try {
+      const uiCfg = require(path.join(ROOT, 'build', 'ui-entries.config.js'));
+      for (const entry of (uiCfg && uiCfg.ENTRIES) || []) {
+        if (!entry || !entry.out) continue;
+        const outPath = path.join(distRoot, entry.out);
+        if (!fs.existsSync(outPath)) pushStale(entry.out);
+      }
+    } catch (_) {}
+    const checkTree = (dir, skipNames, depth) => {
+      if (depth > 8 || stale.length >= 20) return;
+      let entries;
+      try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return; }
+      for (const e of entries) {
+        if (e.name === 'node_modules' || e.name.startsWith('.') || skipNames.has(e.name)) continue;
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) { checkTree(full, skipNames, depth + 1); continue; }
+        if (!e.isFile() || !/\.(js|jsx|css|json)$/.test(e.name)) continue;
+        let st;
+        try { st = fs.statSync(full); } catch (_) { continue; }
+        if (st.mtimeMs > distMtime + 1000) {
+          pushStale(path.relative(ROOT, full));
+          if (stale.length >= 20) return;
+        }
+      }
+    };
+    const buildJs = path.join(ROOT, 'build.js');
+    try {
+      if (fs.statSync(buildJs).mtimeMs > distMtime + 1000) pushStale('build.js');
+    } catch (_) {}
+    const buildDir = path.join(ROOT, 'build');
+    if (fs.existsSync(buildDir)) checkTree(buildDir, new Set(['app-bundle.js']), 0);
+    const srcDir = path.join(ROOT, 'src');
+    if (fs.existsSync(srcDir)) checkTree(srcDir, new Set(['app']), 0);
+  }
   return stale;
 }
 
