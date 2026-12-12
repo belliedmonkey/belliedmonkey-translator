@@ -47,9 +47,12 @@ import { boot as bootReview } from '../shared/review.js'; // PR7c：复习面（
 
 // AppShell 是常量 vdom（零 props/state，见 AppShell.jsx 头注释），只渲染这一次；
 // flushSync 保证返回时 DOM 已在 —— 下面的分叉与 bootShell 都同步摸得到它。
-flushSync(() => {
-  createRoot(document.getElementById('app')).render(<AppShell />);
-});
+// BEL-363 SYS-6：#quick 面板只挂 #quick-root，跳过 <AppShell /> 挂载（避免无谓的主壳挂载开销）。
+if (!quickModel.isQuickMode()) {
+  flushSync(() => {
+    createRoot(document.getElementById('app')).render(<AppShell />);
+  });
+}
 
 // 界面语言的存储值在 bootShell 之前预读：设置页（SettingsView）的静态标签由
 // useT 驱动，locale 要在第一次整页重画之前就位（AppShell 的 mount 时点 t 不受

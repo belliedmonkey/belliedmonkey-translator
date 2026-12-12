@@ -38,6 +38,7 @@ final class MTScreenShot {
     static var visionWarm: Bool { UserDefaults.standard.bool(forKey: warmKey) }
 
     private var overlays: [MTShotOverlayWindow] = []
+    private let lastImageLock = NSLock()
     private var lastImage: CGImage?                      // 只为「用我的识图引擎再试」留着；见 ②
     private var onRegion: ((CGImage?) -> Void)?
 
@@ -46,7 +47,7 @@ final class MTScreenShot {
     /// 回调：nil = 取消（Esc / 太小 / 截不到）。回调恒在主线程。
     func pickRegion(_ done: @escaping (CGImage?) -> Void) {
         cancelOverlays()
-        lastImage = nil
+        lastImageLock.lock(); lastImage = nil; lastImageLock.unlock()
         onRegion = done
         for screen in NSScreen.screens {
             let w = MTShotOverlayWindow(screen: screen) { [weak self] rect, scr in self?.finishPick(rect: rect, screen: scr) }
@@ -73,7 +74,10 @@ final class MTScreenShot {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
             Task {
                 let img = await MTScreenShot.capture(rect: r, on: screen)
-                await MainActor.run { self.lastImage = img; done?(img) }
+                await MainActor.run {
+                    self.lastImageLock.lock(); self.lastImage = img; self.lastImageLock.unlock()
+                    done?(img)
+                }
             }
         }
     }
@@ -139,7 +143,10 @@ final class MTScreenShot {
 
     /// 只有用户点了那个按钮才会被调用：把内存里那一张编码成 data URL 交给面板页。长边压到 1600。
     func lastImageDataURL() -> String? {
-        guard let img = lastImage else { return nil }
+        lastImageLock.lock()
+        let snap = lastImage
+        lastImageLock.unlock()
+        guard let img = snap else { return nil }
         let long = CGFloat(max(img.width, img.height))
         let k = min(1, 1600 / long)
         let rep = NSBitmapImageRep(cgImage: img)
@@ -156,7 +163,7 @@ final class MTScreenShot {
         return "data:image/png;base64," + png.base64EncodedString()
     }
 
-    func discardImage() { lastImage = nil }
+    func discardImage() { lastImageLock.lock(); lastImage = nil; lastImageLock.unlock() }
 }
 
 /// 一块屏一层：变暗、十字光标、拖出矩形（矩形里不变暗）、右下角标尺寸、Esc 取消。

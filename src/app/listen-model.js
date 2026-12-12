@@ -1503,7 +1503,25 @@ const listenModel = (() => {
   let pttSwitch = null;
   // 点停之后给收口留的一点时间：cut 出去的那一片要等识别器吐 final，立刻关麦会把它丢掉。
   const PTT_STOP_GRACE_MS = 450;
+  // BEL-363 PTT：停麦宽限期内收到对应语言定稿后缩短为 50ms 微宽限（保留紧随的第二片定稿，
+  // 总时长不超过原 450ms 上限），不再在尾词已到时仍空等 450ms。
+  const PTT_STOP_FINAL_SETTLE_MS = 50;
   let pttStopTimer = 0;
+  let pttStopDeadline = 0;
+  function pttOnFinalDuringStop(base) {
+    if (!pttStopTimer || !ptt) return;
+    const want = pttLangOf(ptt.side);
+    if (want && base && want !== base) return;
+    const remaining = Math.max(0, pttStopDeadline - Date.now());
+    const delay = Math.min(PTT_STOP_FINAL_SETTLE_MS, remaining);
+    clearTimeout(pttStopTimer);
+    pttStopTimer = setTimeout(() => {
+      pttStopTimer = 0;
+      pttStopDeadline = 0;
+      try { if (cutter && cutter.flushAll) cutter.flushAll(); } catch (_) {}
+      pause('user');
+    }, delay);
+  }
   // 自动续听要恢复的收音侧（断线重连 / 来电结束）；只有 halt 的那两种自动续会用到。
   let resumeSide = '';
   /// 按住/锁定期间**朗读队列暂停**（2026-10-08 评审定）：按下时停掉正在播的那一句并把队列冻住，
@@ -2079,7 +2097,7 @@ const listenModel = (() => {
     // BEL-273：开麦前过权限门。未决定先解释、拒绝给「去设置」，被挡的这一次记在 pending。
     if (!micPermCanStart({ kind: 'ptt', side })) return false;
     // 开始收音。**顺序不能反**：`start()` 内部会 `pttAbort()`（清收音态），先设会被它清掉。
-    if (pttStopTimer) { clearTimeout(pttStopTimer); pttStopTimer = 0; }   // 收尾间隙里又点了 ⇒ 继续录
+    if (pttStopTimer) { clearTimeout(pttStopTimer); pttStopTimer = 0; pttStopDeadline = 0; }   // 收尾间隙里又点了 ⇒ 继续录
     if (phase === 'idle' || phase === 'ended') start();
     else if (phase === 'paused' || phase === 'halted') resumeByUser();
     pttBegin(side);
@@ -2162,7 +2180,8 @@ const listenModel = (() => {
     // 模型断句路：收口片落进缓冲后由 pause() 里的 force 收尾统一送出（cut 的 final 晚
     // 0.4–0.9s 到，这里不抢 —— 抢了会把尾巴留在缓冲里没人管）。
     // 句头闸的放行**不在这里**（太早：final 还没进闸）——统一走 pttExit/pause 的「关麦前放行」。
-    pttStopTimer = setTimeout(() => { pttStopTimer = 0; pause('user'); }, PTT_STOP_GRACE_MS);
+    pttStopDeadline = Date.now() + PTT_STOP_GRACE_MS;
+    pttStopTimer = setTimeout(() => { pttStopTimer = 0; pttStopDeadline = 0; pause('user'); }, PTT_STOP_GRACE_MS);
     canvas.view('state');
   }
   /** 方案 1（单一入口）：进入收音态。`seg.setPtt(true)` **只在这里**做。
@@ -2194,6 +2213,7 @@ const listenModel = (() => {
    *  因为 hold 的片要等 final 到 —— pttStop 之后 0.4–0.9s，不能在这之前放）。 */
   function pttAbort() {
     if (pttStopTimer) { clearTimeout(pttStopTimer); pttStopTimer = 0; }
+    pttStopDeadline = 0;
     if (!ptt && !pttForce) return;
     pttExit();
   }
@@ -2603,6 +2623,7 @@ const listenModel = (() => {
           for (const o of rivals) offerLive(o);
           offerLive(span);
           clearPartial(base);
+          pttOnFinalDuringStop(base);
           return;
         }
         const abutters = liveSpans.filter((o) => o !== span && o.base && o.base !== span.base && !o.dropped
@@ -2655,6 +2676,7 @@ const listenModel = (() => {
           if (xferGate) { try { xferGate.cancel(); } catch (_) {} }
           offerLive(span);
           clearPartial(base);
+          pttOnFinalDuringStop(base);
           return;
         }
         // BEL-337：attrib 且文字系/形匹配本路 ⇒ 短窗补收（对话 / PTT；字幕不启）。
@@ -2738,6 +2760,7 @@ const listenModel = (() => {
         feedRecognized(ev.locale, tt, piece);
       }
       refreshPartial();
+      pttOnFinalDuringStop(base);
     };
     const vadMs = (mode === 'conv' && segRoute === 'model') ? 600 : undefined;
     // 主动 close 时的 close 事件不算掉线：GrokStt.close() **同步** fire('close')，而改语言那条路

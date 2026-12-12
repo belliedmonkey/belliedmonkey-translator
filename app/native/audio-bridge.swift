@@ -200,6 +200,13 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
     private var micConverterIn: AVAudioFormat?
     private var micOutFormat: AVAudioFormat?
     private var micRate: Double = 24000
+    /// 音频会话与引擎启停专用串行后台队列（BEL-363 PTT）：避免 AVAudioSession.setActive /
+    /// AVAudioEngine.start 阻塞主线程；队列名沿用 channel 常量，零新增字面量。
+    private let audioQueue = DispatchQueue(label: MTAudioBridge.channel, qos: .userInitiated)
+    private let micStateLock = NSLock()
+    private var micGen = 0
+    private func bumpMicGen() { micStateLock.lock(); micGen += 1; micStateLock.unlock() }
+    private func currentMicGen() -> Int { micStateLock.lock(); defer { micStateLock.unlock() }; return micGen }
     /// 本机路（§9.6.1）：`mic-start {deliver: 'level'}` ⇒ 不发 base64 PCM，只发 `mic-level {rms}`（≤10 Hz）。
     /// 每秒十几块 base64 的主线程往返在云端路是必需的（socket 在 JS），本机路里是纯浪费 —— 音频
     /// 留在原生，由 micSink 直接交给识别器。
@@ -273,6 +280,7 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
         defer { MTPerfSpans.end(_sp, meta: system ? "system" : "mic") }
 #endif
         micStop()
+        let gen = currentMicGen()
         micRate = rate
         micDeliverPcm = deliverPcm
         if system {
@@ -285,9 +293,9 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
             return
         }
         requestMicPermission { [weak self] granted in
-            guard let self = self else { return }
+            guard let self = self, gen == self.currentMicGen() else { return }
             guard granted else { self.emit(["type": "mic-state", "state": "denied"]); return }
-            self.micBegin(rate: rate)
+            self.micBegin(rate: rate, gen: gen)
         }
     }
 
@@ -387,54 +395,65 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
 #endif
     }
 
-    private func micBegin(rate: Double) {
+    private func micBegin(rate: Double, gen: Int? = nil) {
+        let expectedGen = gen ?? currentMicGen()
+        audioQueue.async { [weak self] in
+            guard let self = self, expectedGen == self.currentMicGen() else { return }
 #if os(iOS)
-        // 录音会话：不管 JS 有没有先发 record-mode，这里都把类别钉成可录的那一档。
-        // 漏掉这一步的表现是「权限给了、tap 装了、块里全是 0」—— 查起来极贵。
-        let session = AVAudioSession.sharedInstance()
-        do {
-            try session.setCategory(.playAndRecord, mode: .default, options: recordOptions)
-            try session.setActive(true)
-        } catch {
-            emitMicFailure(error)
-            return
-        }
+            // 录音会话：不管 JS 有没有先发 record-mode，这里都把类别钉成可录的那一档。
+            // 漏掉这一步的表现是「权限给了、tap 装了、块里全是 0」—— 查起来极贵。
+            // 若 startSession 已以同类别/同档位激活，则跳过重复 setActive(true)（BEL-363 PTT）。
+            let session = AVAudioSession.sharedInstance()
+            let recordOptions = self.recordOptions
+            let desired: MTSessionConfig = self.recordProfile == "subtitle" ? .recordSubtitle : .recordConv
+            if !(self.sessionActive && self.activeSessionConfig == desired) {
+                do {
+                    try session.setCategory(.playAndRecord, mode: .default, options: recordOptions)
+                    try session.setActive(true)
+                    self.sessionActive = true
+                    self.activeSessionConfig = desired
+                } catch {
+                    self.emitMicFailure(error)
+                    return
+                }
+            }
 #endif
-        let engine = AVAudioEngine()
-        let input = engine.inputNode
-        let inFormat = input.outputFormat(forBus: 0)
-        guard inFormat.sampleRate > 0, inFormat.channelCount > 0 else {
-            emit(["type": "mic-state", "state": "failed", "reason": "native",
-                  "native_code": "AVAudioEngine:input-format"])
-            return
-        }
-        guard let outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: rate, channels: 1, interleaved: true),
-              let converter = AVAudioConverter(from: inFormat, to: outFormat) else {
-            emit(["type": "mic-state", "state": "failed", "reason": "native",
-                  "native_code": "AVAudioEngine:converter"])
-            return
-        }
-        resetPreRoll()
-        micEngine = engine
-        micConverter = converter
-        micConverterIn = inFormat
-        micOutFormat = outFormat
-        input.installTap(onBus: 0, bufferSize: 4096, format: inFormat) { [weak self] buffer, _ in
-            self?.micDeliver(buffer)
-        }
-        do {
-            engine.prepare()
-            try engine.start()
-        } catch {
-            input.removeTap(onBus: 0)
-            micEngine = nil; micConverter = nil; micConverterIn = nil; micOutFormat = nil
-            emitMicFailure(error)
-            return
-        }
-        emit(["type": "mic-state", "state": "granted"])
+            let engine = AVAudioEngine()
+            let input = engine.inputNode
+            let inFormat = input.outputFormat(forBus: 0)
+            guard inFormat.sampleRate > 0, inFormat.channelCount > 0 else {
+                self.emit(["type": "mic-state", "state": "failed", "reason": "native",
+                           "native_code": "AVAudioEngine:input-format"])
+                return
+            }
+            guard let outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: rate, channels: 1, interleaved: true),
+                  let converter = AVAudioConverter(from: inFormat, to: outFormat) else {
+                self.emit(["type": "mic-state", "state": "failed", "reason": "native",
+                           "native_code": "AVAudioEngine:converter"])
+                return
+            }
+            self.resetPreRoll()
+            self.micEngine = engine
+            self.micConverter = converter
+            self.micConverterIn = inFormat
+            self.micOutFormat = outFormat
+            input.installTap(onBus: 0, bufferSize: 4096, format: inFormat) { [weak self] buffer, _ in
+                self?.micDeliver(buffer)
+            }
+            do {
+                engine.prepare()
+                try engine.start()
+            } catch {
+                input.removeTap(onBus: 0)
+                self.micEngine = nil; self.micConverter = nil; self.micConverterIn = nil; self.micOutFormat = nil
+                self.emitMicFailure(error)
+                return
+            }
+            self.emit(["type": "mic-state", "state": "granted"])
 #if os(iOS)
-        checkHeadphones()
+            self.checkHeadphones()
 #endif
+        }
     }
 
     private func micDeliver(_ raw: AVAudioPCMBuffer) {
@@ -485,6 +504,7 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
     }
 
     private func micStop() {
+        bumpMicGen()
 #if os(macOS)
         if let tap = systemTap {
             systemTap = nil
@@ -496,12 +516,14 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
             return
         }
 #endif
-        guard let engine = micEngine else { return }
-        engine.inputNode.removeTap(onBus: 0)
-        engine.stop()
-        micEngine = nil; micConverter = nil; micConverterIn = nil; micOutFormat = nil
-        resetPreRoll()
-        emit(["type": "mic-state", "state": "ended"])
+        audioQueue.async { [weak self] in
+            guard let self = self, let engine = self.micEngine else { return }
+            engine.inputNode.removeTap(onBus: 0)
+            engine.stop()
+            self.micEngine = nil; self.micConverter = nil; self.micConverterIn = nil; self.micOutFormat = nil
+            self.resetPreRoll()
+            self.emit(["type": "mic-state", "state": "ended"])
+        }
     }
 
     /// 实时听译要的是「一边录一边（可能）放」的会话；播客模式仍是只放不录。
@@ -510,13 +532,29 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
     private var sweptOrphans = false   // 冷启动对账只做一次（见 sweepOrphanActivities）
 
     private func setRecordMode(_ body: [String: Any]) {
-        recordMode = (body["on"] as? Bool) ?? false
+        let on = (body["on"] as? Bool) ?? false
 #if os(iOS)
-        recordProfile = recordMode ? ((body["profile"] as? String) ?? "conv") : "conv"
+        let profile = on ? ((body["profile"] as? String) ?? "conv") : "conv"
 #endif
+        audioQueue.async { [weak self] in
+            guard let self = self else { return }
+            self.recordMode = on
+#if os(iOS)
+            self.recordProfile = profile
+#endif
+        }
     }
 
 #if os(iOS)
+    /// 已激活的音频会话类别/档位（BEL-363 PTT）：避免连续同配置重复调用 setActive(true)。
+    private enum MTSessionConfig: Equatable {
+        case playback
+        case recordConv
+        case recordSubtitle
+    }
+    private var sessionActive = false
+    private var activeSessionConfig: MTSessionConfig?
+
     /// 这次录音会话的档（§9.8 协议补充决定 16）。**所有重申类别的地方都按它**：建会话、起引擎、playing-state 重申、
     /// 路由变化后重起 —— 硬写对话档的 .allowBluetooth 会让字幕档连着 AirPods 时被强切通话音质。
     private var recordProfile = "conv"
@@ -536,38 +574,49 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
 #endif
 
     private func startSession() {
-#if os(iOS)
-        let session = AVAudioSession.sharedInstance()
-        do {
-            // .playback = 「这是内容音频，静音键不该关掉它，后台要继续」。
-            // .spokenAudio = 口播语义：蓝牙/车机路由与「暂停别人的播客」都按这个来。
-            // 不加 .mixWithOthers —— 播客模式就是要接管，混着播等于两个人同时说话。
-            if recordMode {
-                // .playAndRecord + 扬声器 + 蓝牙 + 可混音：线下对话手机放桌上，声音要从外放出、耳机要能用；
-                // **可混音是必须的** —— 页内的保活音频与朗读走 WebKit 自己（GPU 进程）的音频会话，不可混音的
-                // 录音会话会被它当场打断（2026-09-07 真机：TestFlight 84 一进来就「录音被系统停止了」）。
-                try session.setCategory(.playAndRecord, mode: .default, options: recordOptions)
-            } else {
-                try session.setCategory(.playback, mode: .spokenAudio, options: [])
-            }
-            try session.setActive(true)
-        } catch {
-            // 建不起来就如实说，让 JS 退回「隐藏即暂停」的老行为，而不是继续假装能后台播。
-            emit(["type": "session-failed", "reason": String(describing: error)])
-            return
-        }
-#endif
         installCommands()
         // 冷启动对账：这一进程的第一次起会话，先把上一次被杀留下的残留活动 / Now Playing 清掉。
         if !sweptOrphans { sweptOrphans = true; sweepOrphanActivities() }
-        // `suspends` 是 JS 用来判断「隐藏之后还能不能出声」的唯一依据。由原生报，
-        // 而不是让 JS 去嗅 UA —— domain-design §5.3 规则 2 禁止用 UA 做能力判断，
-        // 而这恰恰是一个平台能力问题：iOS 会挂起进程，macOS 不会。
+        audioQueue.async { [weak self] in
+            guard let self = self else { return }
 #if os(iOS)
-        emit(["type": "session-ready", "platform": "ios", "suspends": true])
-#else
-        emit(["type": "session-ready", "platform": "macos", "suspends": false])
+            let session = AVAudioSession.sharedInstance()
+            let recordOptions = self.recordOptions
+            let desired: MTSessionConfig = self.recordMode
+                ? (self.recordProfile == "subtitle" ? .recordSubtitle : .recordConv)
+                : .playback
+            if !(self.sessionActive && self.activeSessionConfig == desired) {
+                do {
+                    // .playback = 「这是内容音频，静音键不该关掉它，后台要继续」。
+                    // .spokenAudio = 口播语义：蓝牙/车机路由与「暂停别人的播客」都按这个来。
+                    // 不加 .mixWithOthers —— 播客模式就是要接管，混着播等于两个人同时说话。
+                    if self.recordMode {
+                        // .playAndRecord + 扬声器 + 蓝牙 + 可混音：线下对话手机放桌上，声音要从外放出、耳机要能用；
+                        // **可混音是必须的** —— 页内的保活音频与朗读走 WebKit 自己（GPU 进程）的音频会话，不可混音的
+                        // 录音会话会被它当场打断（2026-09-07 真机：TestFlight 84 一进来就「录音被系统停止了」）。
+                        try session.setCategory(.playAndRecord, mode: .default, options: recordOptions)
+                    } else {
+                        try session.setCategory(.playback, mode: .spokenAudio, options: [])
+                    }
+                    try session.setActive(true)
+                    self.sessionActive = true
+                    self.activeSessionConfig = desired
+                } catch {
+                    // 建不起来就如实说，让 JS 退回「隐藏即暂停」的老行为，而不是继续假装能后台播。
+                    self.emit(["type": "session-failed", "reason": String(describing: error)])
+                    return
+                }
+            }
 #endif
+            // `suspends` 是 JS 用来判断「隐藏之后还能不能出声」的唯一依据。由原生报，
+            // 而不是让 JS 去嗅 UA —— domain-design §5.3 规则 2 禁止用 UA 做能力判断，
+            // 而这恰恰是一个平台能力问题：iOS 会挂起进程，macOS 不会。
+#if os(iOS)
+            self.emit(["type": "session-ready", "platform": "ios", "suspends": true])
+#else
+            self.emit(["type": "session-ready", "platform": "macos", "suspends": false])
+#endif
+        }
     }
 
     /// 启动对账（改稿 D，2026-10-09）：上一次进程被杀（强杀 / 崩溃 / 被系统回收 / Mac 上 Cmd-Q）时，    /// 我们没机会走 `stopSession()` —— 而 ActivityKit 的活动是**系统渲染**的，不保证跟着进程一起消失，
@@ -587,10 +636,14 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
         micStop()
         endActivity()
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        audioQueue.async { [weak self] in
 #if os(iOS)
-        // .notifyOthersOnDeactivation：让刚才被我们打断的那个 App 能自己恢复。
-        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+            // .notifyOthersOnDeactivation：让刚才被我们打断的那个 App 能自己恢复。
+            try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+            self?.sessionActive = false
+            self?.activeSessionConfig = nil
 #endif
+        }
     }
 
     private func installCommands() {
@@ -789,10 +842,16 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
             // 实时听译（§9.6）也发这条消息（锁屏卡片的播放态），那时必须重申成**可录**的
             // 那一档 —— 2026-09-07 真机实证：结束再开始时这句把类别打回 .playback，
             // 麦克风引擎随即起不来（第一次能成只是因为权限查询把引擎启动排到了它后面）。
-            if recordMode || micEngine != nil {
-                try? AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .default, options: recordOptions)
-            } else {
-                try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [])
+            audioQueue.async { [weak self] in
+                guard let self = self else { return }
+                let recordOptions = self.recordOptions
+                if self.recordMode || self.micEngine != nil {
+                    try? AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .default, options: recordOptions)
+                    self.activeSessionConfig = self.recordProfile == "subtitle" ? .recordSubtitle : .recordConv
+                } else {
+                    try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [])
+                    self.activeSessionConfig = .playback
+                }
             }
         }
 #endif
@@ -807,7 +866,15 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
         if type == .began {
             emit(["type": "interrupt", "phase": "begin"])
             // 录音中被打断（来电等）：引擎已被系统停掉，如实说，JS 那边停在具名态。
-            if micEngine != nil { micStop(); emit(["type": "mic-state", "state": "interrupted"]) }
+            audioQueue.async { [weak self] in
+                guard let self = self else { return }
+                self.sessionActive = false
+                self.activeSessionConfig = nil
+                if self.micEngine != nil {
+                    self.micStop()
+                    self.emit(["type": "mic-state", "state": "interrupted"])
+                }
+            }
             return
         }
         let options = AVAudioSession.InterruptionOptions(
@@ -828,7 +895,11 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
         //
         // 只在真的要接着播时才激活。`test/build-scripts.test.js` 有一条断言钉住这个顺序。
         if shouldResume {
-            try? AVAudioSession.sharedInstance().setActive(true)
+            audioQueue.async { [weak self] in
+                guard let self = self else { return }
+                try? AVAudioSession.sharedInstance().setActive(true)
+                self.sessionActive = true
+            }
         }
         emit(["type": "interrupt", "phase": "end", "resume": shouldResume])
     }
@@ -839,20 +910,21 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
     }
 
     @objc private func onEngineConfigChange(_ note: Notification) {
-        guard let engine = micEngine, (note.object as? AVAudioEngine) === engine else { return }
+        guard let changed = note.object as? AVAudioEngine else { return }
         let sink = micSink
-        DispatchQueue.main.async { [weak self] in
-            guard let self = self, self.micEngine === engine else { return }
-            engine.inputNode.removeTap(onBus: 0)
-            engine.stop()
-            self.micEngine = nil; self.micConverter = nil; self.micOutFormat = nil
-            self.micBegin(rate: self.micRate)
+        audioQueue.async { [weak self] in
+            guard let self = self, self.micEngine === changed else { return }
+            changed.inputNode.removeTap(onBus: 0)
+            changed.stop()
+            self.micEngine = nil; self.micConverter = nil; self.micConverterIn = nil; self.micOutFormat = nil
+            let gen = self.currentMicGen()
+            self.micBegin(rate: self.micRate, gen: gen)
             self.micSink = sink
         }
     }
 
     @objc private func onRouteChange(_ note: Notification) {
-        DispatchQueue.main.async { [weak self] in self?.checkHeadphones() }
+        audioQueue.async { [weak self] in self?.checkHeadphones() }
         guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
               AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable else { return }
         // 耳机被拔了。暂停，且重连时**不**自动播 —— 拔掉耳机后从外放里冒出声音是所有

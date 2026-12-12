@@ -25,6 +25,9 @@ final class MTSecureStore: NSObject, WKScriptMessageHandler {
     /// 与 vault 的 mt.vault 分开：本服务只服务 App 私有项，不进共享组。
     private static let service = "mt.secure"
 
+    /// Keychain 读写删全走专用串行后台队列（BEL-363 SYS-2）：避免阻塞主线程，同时保持同账号
+    /// set/get/clear 的严格 FIFO 顺序。
+    private let ioQueue = DispatchQueue(label: "mt.secure.io", qos: .userInitiated)
     private weak var webView: WKWebView?
 
     func install(webView: WKWebView) {
@@ -46,24 +49,32 @@ final class MTSecureStore: NSObject, WKScriptMessageHandler {
             ack(type: "secure-ack", account: account, present: false, status: Int(errSecParam), req: req, value: nil)
             return
         }
-        switch type {
-        case "secure-set":
-            let value = (body["value"] as? String) ?? ""
-            let st = Self.keychainSet(account, value)
-            ack(type: "secure-ack", account: account, present: !value.isEmpty && st == errSecSuccess,
-                status: Int(st), req: req, value: nil)
-        case "secure-get":
-            let (st, val) = Self.keychainGet(account)
-            let present = (st == errSecSuccess && !(val ?? "").isEmpty)
-            // 值只进页面内存回调；ack 形状不含 value 字段名以外的旁路。
-            ack(type: "secure-value", account: account, present: present,
-                status: Int(st == errSecItemNotFound ? errSecSuccess : st), req: req,
-                value: present ? val : nil)
-        case "secure-clear":
-            let st = Self.keychainSet(account, "")
-            ack(type: "secure-ack", account: account, present: false, status: Int(st), req: req, value: nil)
-        default:
-            break
+        guard type == "secure-set" || type == "secure-get" || type == "secure-clear" else { return }
+        let value = (body["value"] as? String) ?? ""
+        ioQueue.async { [weak self] in
+            guard let self = self else { return }
+#if DEBUG
+            let _io = MTPerfSpans.begin("secureStore.io")
+            defer { MTPerfSpans.end(_io, meta: type) }
+#endif
+            switch type {
+            case "secure-set":
+                let st = Self.keychainSet(account, value)
+                self.ack(type: "secure-ack", account: account, present: !value.isEmpty && st == errSecSuccess,
+                    status: Int(st), req: req, value: nil)
+            case "secure-get":
+                let (st, val) = Self.keychainGet(account)
+                let present = (st == errSecSuccess && !(val ?? "").isEmpty)
+                // 值只进页面内存回调；ack 形状不含 value 字段名以外的旁路。
+                self.ack(type: "secure-value", account: account, present: present,
+                    status: Int(st == errSecItemNotFound ? errSecSuccess : st), req: req,
+                    value: present ? val : nil)
+            case "secure-clear":
+                let st = Self.keychainSet(account, "")
+                self.ack(type: "secure-ack", account: account, present: false, status: Int(st), req: req, value: nil)
+            default:
+                break
+            }
         }
     }
 

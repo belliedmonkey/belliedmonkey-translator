@@ -26,7 +26,8 @@
 // 兼容行退役：扩展页经 doc-view-host.js（同名覆盖产物）挂回 window.DocView，App 的
 // docs-model 直接 import 本文件。ESM 天然严格模式，旧 'use strict' 指令随之去掉。
 const DocView = (() => {
-  const TICK_MS = 350;
+  // BEL-363 SYS-6：翻译引擎改为事件/回调驱动，仅在单段报错等待 RETRY_GAP_MS(800) 后排一次补拍。
+  const RETRY_WAIT_MS = 820;
   // 宽表阅读页（BEL-347）：一行至少 4 个格子。一格现有下限是 12em，正文 15px 时
   // 180px；扩展 .page 是 border-box 的 680px，左右各 16px 内边距，内容宽 648px。
   // 3 格（540px）放得下，4 格（720px）放不下。colspan 不另算：下限写在格子上，
@@ -103,9 +104,22 @@ const DocView = (() => {
     const t = deps.t || ((k, fb) => fb);
     const track = deps.track || (() => {});
     const el = (tag, cls, txt) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
-    const state = { view: 'list', doc: null, reader: null, cur: 1, units: [], pageBlocks: null, engine: null, timer: null, epoch: 0, counters: null, settings: null, okSent: false, pageMsg: '' };
+    const state = { view: 'list', doc: null, reader: null, cur: 1, units: [], pageBlocks: null, engine: null, tickTimer: null, retryTimer: null, epoch: 0, counters: null, settings: null, okSent: false, pageMsg: '' };
     let settingsCache = null;
+    let pdfWarmed = false;
+    let uploading = false;
     async function settings() { settingsCache = await deps.readSettings(); return settingsCache; }
+    function warmPdfJs() {
+      if (pdfWarmed || typeof deps.pdfjs !== 'function') return;
+      const run = () => {
+        if (pdfWarmed) return;
+        if (container && typeof container.closest === 'function' && container.closest('[hidden]')) return;
+        pdfWarmed = true;
+        try { Promise.resolve(deps.pdfjs()).catch(() => { pdfWarmed = false; }); } catch (_) { pdfWarmed = false; }
+      };
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 2000 });
+      else setTimeout(run, 300);
+    }
 
     container.textContent = '';
     const wrap = el('div', 'docv-wrap'); wrap.id = 'docv-root';
@@ -142,31 +156,44 @@ const DocView = (() => {
         row.append(title, meta, del); list.append(row);
       }
       wrap.append(list);
-      up.addEventListener('click', () => upload());
+      up.addEventListener('click', () => upload(up));
+      warmPdfJs();
     }
 
     // ── 上传 ────────────────────────────────────────────────────────────
-    async function upload() {
-      const file = await deps.pickFile();
-      if (!file) return;
-      const s = await settings();
-      const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
-      const kind = DocCore.sniffKind(file.name, head);
-      if (kind === 'unsupported') { showList(t('doc_unsupported_kind', '不支持这种格式（支持 PDF、.docx、纯文本、图片）。.doc 请在 Word 里另存为 .docx。'), true); return; }
-      if (!file.size) { showList(t('doc_page_empty', '这一页没有可擷取的文字。'), true); return; }
-      if (file.size > DocCore.CAPS.MAX_FILE_BYTES) { showList(t('doc_too_large', '文件太大（上限 30 MB）。'), true); return; }
-      // 免费额度在用 ⇒ 图片在选文件那一刻就拦：不读取、不入库、不发请求（用户裁定 2026-09-11）。
-      if (kind === 'image' && deps.grantActive(s)) { track('doc_open', { kind: 'image', pages: 0 }); showList(t('doc_grant_no_image', '免费额度不能识别图片 —— 用自己的 API key。'), true); return; }
-      if (kind === 'image' && deps.visionOf(s) === false) { showList(t('doc_no_vision', '当前引擎不支持识别图片 · 去设置换模型'), true); return; }
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const id = DocCore.docId(bytes, file.name);
-      let existing = null; try { existing = await deps.store.get(id); } catch (_) {}
-      const rec = existing || { id, title: file.name, kind, pages: 0, size: bytes.length, addedAt: Date.now(), lastPage: 1, captured: { total: 0, byPage: {} }, lang: '' };
-      rec.openedAt = Date.now();
-      if (kind === 'image') rec.image = await deps.blobToDataUrl(file, 1600);
-      else rec.bytes = bytes;
-      try { await deps.store.put(rec); await deps.store.evict(DocCore.CAPS.MAX_DOCS); } catch (e) { showList(t('doc_store_failed', '保存文档失败：') + ((e && e.message) || ''), true); return; }
-      openDoc(id, rec.lastPage || 1);
+    async function upload(upBtn) {
+      if (uploading) return;
+      uploading = true;
+      const btn = upBtn || doc.getElementById('docv-upload');
+      if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+      try {
+        const file = await deps.pickFile();
+        if (!file) return;
+        // 选完文件在异步读盘/解析前立刻给出读取反馈，不让列表页卡着没反应。
+        const m = doc.getElementById('docv-msg');
+        if (m) { m.textContent = t('doc_opening', '正在读取…'); m.className = 'docv-msg'; m.hidden = false; }
+        const s = await settings();
+        const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+        const kind = DocCore.sniffKind(file.name, head);
+        if (kind === 'unsupported') { showList(t('doc_unsupported_kind', '不支持这种格式（支持 PDF、.docx、纯文本、图片）。.doc 请在 Word 里另存为 .docx。'), true); return; }
+        if (!file.size) { showList(t('doc_page_empty', '这一页没有可擷取的文字。'), true); return; }
+        if (file.size > DocCore.CAPS.MAX_FILE_BYTES) { showList(t('doc_too_large', '文件太大（上限 30 MB）。'), true); return; }
+        // 免费额度在用 ⇒ 图片在选文件那一刻就拦：不读取、不入库、不发请求（用户裁定 2026-09-11）。
+        if (kind === 'image' && deps.grantActive(s)) { track('doc_open', { kind: 'image', pages: 0 }); showList(t('doc_grant_no_image', '免费额度不能识别图片 —— 用自己的 API key。'), true); return; }
+        if (kind === 'image' && deps.visionOf(s) === false) { showList(t('doc_no_vision', '当前引擎不支持识别图片 · 去设置换模型'), true); return; }
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const id = DocCore.docId(bytes, file.name);
+        let existing = null; try { existing = await deps.store.get(id); } catch (_) {}
+        const rec = existing || { id, title: file.name, kind, pages: 0, size: bytes.length, addedAt: Date.now(), lastPage: 1, captured: { total: 0, byPage: {} }, lang: '' };
+        rec.openedAt = Date.now();
+        if (kind === 'image') rec.image = await deps.blobToDataUrl(file, 1600);
+        else rec.bytes = bytes;
+        try { await deps.store.put(rec); await deps.store.evict(DocCore.CAPS.MAX_DOCS); } catch (e) { showList(t('doc_store_failed', '保存文档失败：') + ((e && e.message) || ''), true); return; }
+        openDoc(id, rec.lastPage || 1);
+      } finally {
+        uploading = false;
+        if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+      }
     }
 
     // ── 打开一份文档 ────────────────────────────────────────────────────
@@ -331,8 +358,21 @@ const DocView = (() => {
       if (sel && code && [...sel.options].some((o) => o.value === code)) sel.value = code;
     }
 
-    // ── 页级引擎 ────────────────────────────────────────────────────────
-    function stopEngine() { if (state.timer) { clearInterval(state.timer); state.timer = null; } state.engine = null; state.units = []; }
+    // ── 页级引擎（事件/回调驱动，零 setInterval 轮询）─────────────────────
+    function stopEngine() {
+      if (state.tickTimer) { clearTimeout(state.tickTimer); state.tickTimer = null; }
+      if (state.retryTimer) { clearTimeout(state.retryTimer); state.retryTimer = null; }
+      state.engine = null;
+      state.units = [];
+    }
+    function scheduleTick(engine, s) {
+      if (state.engine !== engine || state.tickTimer) return;
+      state.tickTimer = setTimeout(() => { state.tickTimer = null; tick(engine, s); }, 0);
+    }
+    function scheduleRetryTick(engine, s) {
+      if (state.engine !== engine || state.retryTimer) return;
+      state.retryTimer = setTimeout(() => { state.retryTimer = null; tick(engine, s); }, RETRY_WAIT_MS);
+    }
     function startEngine(units, s) {
       stopEngine();
       state.units = units;
@@ -342,32 +382,40 @@ const DocView = (() => {
       // 算不出来。**每页至多一条** —— 这个 engine 本来就是按页建的，一页里十段全 401 是一件事。
       // 没有文件名、页文本、地址：只有引擎 id、错误码、状态码、通路。
       let failSent = false;
-      const engine = TranslationCore.createEngine({
-        translate: (text) => deps.translate(text, s),
+      let engine = null;
+      engine = TranslationCore.createEngine({
+        translate: (text) => Promise.resolve(deps.translate(text, s)).then(
+          (out) => { scheduleTick(engine, s); return out; },
+          (err) => { scheduleTick(engine, s); scheduleRetryTick(engine, s); throw err; }
+        ),
         targetLang: () => (settingsCache && settingsCache.targetLang) || s.targetLang || TranslationCore.DEFAULT_TARGET_LANG,
         selectActive: (us) => us.filter((u) => u.page === cur),
         window: { AHEAD_MS: 0, GRACE_MS: 0, MAX_PER_TICK: 4, MAX_RETRIES: 3, RETRY_GAP_MS: 800 },
         // §3.11 A：以前这里写死 ms: 0 —— 一个假的读数混在同一列里。文档这条路没有
         // 「从开启到第一段译文」可言（翻的是当前这一页），所以干脆不发这个字段。
-        onOk: () => { if (!state.okSent) { state.okSent = true; track('translate_ok', { provider: String(s.provider || ''), kind: 'doc', surface: 'doc' }); } },
+        onOk: () => {
+          if (!state.okSent) { state.okSent = true; track('translate_ok', { provider: String(s.provider || ''), kind: 'doc', surface: 'doc' }); }
+          scheduleTick(engine, s);
+        },
         onFail: (e) => {
-          if (failSent) return;
-          failSent = true;
-          const fail = {
-            provider: String(s.provider || ''),
-            kind: 'doc',
-            code: (e && typeof e.code === 'string') ? e.code : 'network',
-            ...(Number.isInteger(e && e.status) ? { status: e.status } : {}),
-            route: (e && e.route === 'proxy') ? 'proxy' : ((e && e.route === 'direct') ? 'direct' : ''),
-          };
-          if (Number.isInteger(e && e.ms)) fail.ms = e.ms;
-          track('translate_fail', fail);
+          if (!failSent) {
+            failSent = true;
+            const fail = {
+              provider: String(s.provider || ''),
+              kind: 'doc',
+              code: (e && typeof e.code === 'string') ? e.code : 'network',
+              ...(Number.isInteger(e && e.status) ? { status: e.status } : {}),
+              route: (e && e.route === 'proxy') ? 'proxy' : ((e && e.route === 'direct') ? 'direct' : ''),
+            };
+            if (Number.isInteger(e && e.ms)) fail.ms = e.ms;
+            track('translate_fail', fail);
+          }
+          scheduleTick(engine, s);
         },
       });
       engine.setUnits(units);
       state.engine = engine;
       renderPage(units, engine, s);
-      state.timer = setInterval(() => tick(engine, s), TICK_MS);
       tick(engine, s);
     }
     let rows = new Map();
@@ -473,16 +521,19 @@ const DocView = (() => {
       if (state.engine !== engine) return;
       engine.pump();
       let changed = false;
+      let hasPending = false;
       for (const u of state.units) {
         const r = rows.get(u); if (!r) continue;
         const st = engine.stateOf(u);
+        if (st.state !== 'done' && st.state !== 'error') hasPending = true;
         const key = st.state + '|' + (st.translation ? 'T' : '');
         if (key === r.key) continue;
         r.key = key;
         if (st.translation) { r.tr.textContent = st.translation; r.tr.className = 'tr'; r.tr.onclick = null; maybeWrite(u, s, false); changed = true; }
-        else if (st.state === 'error') { r.tr.textContent = t('doc_translate_failed', '翻译失败 · 点此重试'); r.tr.className = 'tr error'; r.tr.onclick = () => { engine.retry(u); r.key = ''; }; }
+        else if (st.state === 'error') { r.tr.textContent = t('doc_translate_failed', '翻译失败 · 点此重试'); r.tr.className = 'tr error'; r.tr.onclick = () => { engine.retry(u); r.key = ''; tick(engine, s); }; }
         else { r.tr.textContent = t('doc_translating', '⏳ 翻译中…'); r.tr.className = 'tr pending'; }
       }
+      if (!hasPending && state.retryTimer) { clearTimeout(state.retryTimer); state.retryTimer = null; }
       if (changed) persistTr(s);
     }
     let persistTimer = null;

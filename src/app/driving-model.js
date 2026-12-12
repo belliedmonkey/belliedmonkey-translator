@@ -860,19 +860,36 @@ async function preloadPlan(days) {
   const audioCacheable = !!(e && e.returnsAudio);
   // 语音引擎配坏了（缺地址 / 缺 key）会让每一段合成都失败。不在账单上先说，用户就会
   // 点下确认、等一分钟，然后收到一整屏具名失败 —— 那些字都是对的，只是来晚了。
-  const av = audioCacheable ? await LearnTTS.available(uiLang) : { ok: true };
+  // BEL-363 SYS-6：单次批量取回所有音频缓存键（getAllKeys），避免逐卡 N 次串行 getAudio() 事务与字节反序列化；
+  // 仅在测试桩未提供 audioKeys() 时回退逐条查询。
+  const [av, cachedAudioKeys, cardHits] = await Promise.all([
+    audioCacheable ? LearnTTS.available(uiLang) : Promise.resolve({ ok: true }),
+    (audioCacheable && typeof LearnStore.audioKeys === 'function')
+      ? LearnStore.audioKeys().catch(() => null)
+      : Promise.resolve(null),
+    Promise.all(r.deck.map((it) => Promise.all([
+      it.tr ? Promise.resolve(null) : LearnTranslateFill.cached(it.id),
+      (playNotes && notesOk) ? LearnNotes.cached(it.id) : Promise.resolve(null),
+    ]))),
+  ]);
   const wantNotes = playNotes && notesOk;
   const canFill = LearnTranslateFill.capable();
+  const hasAudio = async (text, lang) => {
+    if (cachedAudioKeys) {
+      try { return cachedAudioKeys.has(LearnTTS.cacheKey(text, lang)); } catch (_) { return false; }
+    }
+    return audioCached(text, lang);
+  };
 
   const cards = [];
   let audioMissing = 0, notesMissing = 0, trMissing = 0;
-  for (const it of r.deck) {
-    const hitTr = it.tr ? null : await LearnTranslateFill.cached(it.id);
+  for (let i = 0; i < r.deck.length; i++) {
+    const it = r.deck[i];
+    const [hitTr, hitNotes] = cardHits[i];
     const tr = it.tr || (hitTr && hitTr.data) || '';
     const needTr = !it.tr && !tr && canFill;
     if (needTr) trMissing++;
 
-    const hitNotes = wantNotes ? await LearnNotes.cached(it.id) : null;
     const notesLineList = hitNotes ? LearnDriving.notesToLines(hitNotes.data, notesLabels()) : [];
     const needNotes = wantNotes && !hitNotes;
     if (needNotes) notesMissing++;
@@ -880,7 +897,7 @@ async function preloadPlan(days) {
     let missing = 0;
     if (audioCacheable) {
       for (const seg of segmentsOf(it, tr, notesLineList)) {
-        if (!(await audioCached(seg.text, seg.lang))) missing++;
+        if (!(await hasAudio(seg.text, seg.lang))) missing++;
       }
       // 还没生成的译文/解析，它们的音频也还不存在 —— 计入待合成，否则账单会少报。
       //
@@ -897,7 +914,7 @@ async function preloadPlan(days) {
 
   const tail = tailSegment();
   const tailMissing = !!(audioCacheable && cards.length && tail.text
-    && !(await audioCached(tail.text, tail.lang)));
+    && !(await hasAudio(tail.text, tail.lang)));
   if (tailMissing) audioMissing++;
 
   return {

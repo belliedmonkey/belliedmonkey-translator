@@ -48,8 +48,19 @@ function readSettings() {
 function pickFile() {
   return new Promise((resolve) => {
     const input = $('app-docs-file');
-    const done = () => { input.removeEventListener('change', done); const f = input.files && input.files[0]; input.value = ''; resolve(f || null); };
-    input.addEventListener('change', done);
+    let settled = false;
+    const finish = (file) => {
+      if (settled) return;
+      settled = true;
+      input.removeEventListener('change', onChange);
+      input.removeEventListener('cancel', onCancel);
+      input.value = '';
+      resolve(file || null);
+    };
+    const onChange = () => finish(input.files && input.files[0]);
+    const onCancel = () => finish(null);
+    input.addEventListener('change', onChange);
+    input.addEventListener('cancel', onCancel);
     input.click();
   });
 }
