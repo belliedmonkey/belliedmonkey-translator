@@ -20,8 +20,9 @@
 
 1. 打开宿主 App。2026-10-01 起 App 要先登录，未登录首屏只有登录（Apple / Google / 邮箱）。引导没走完时先走 `app-onboarding.md`。
 2. 首页折叠线以内两个实心按钮之一是「开始听译」。它可能在首屏以下，点之前要滑到能点中的位置。
-3. 点「开始听译」。允许麦克风。
-4. 对另一台设备播放语料（不要用人声，verification-spec §0.5）。屏幕上先出对方的原文，再出译文。
+3. 点「开始听译」。这一下打开听译页，不开始收音。`listen-model.js` 的 `open()`（2026-10-09）写明：点底部两个键才开麦。
+4. 点底部「我」或「对方」（`#app-listen-ptt-mine` / `#app-listen-ptt-other`）。允许麦克风。
+5. 对另一台设备播放语料（不要用人声，verification-spec §0.5）。屏幕上先出对方的原文，再出译文。
 
 算通过：历史里有一行，原文与译文都在，译文不是占位；本机假端点或真实端点收到了这次翻译请求；真麦克风那一路还要报帧率，rms 不能恒为 0（恒 0 是没采到声，不是房间安静）。
 
@@ -55,6 +56,7 @@ MT_VERIFY_ALLOW_TEST_MAC=1 node .claude/skills/verify-belliedmonkey/run.js --fea
 
 - 首页「开始听译」在屏外时，裸点会落在首页上，后面的断言全在错误的页面上（`docs/regression-tests.md` §9.0.1）。
 - `test:listen` 要 Node ≥22，并且先有 `dist-app/`（`npm run app:sync`）。只跑了 `node build.js` 还没有宿主包。
-- `test:mac` 与正版共享 bundle id。Cleanup 一节：它会把正版退出。国际版与中国版不要同时装（§2.0）。`test-mac.js` 还没接中国版 flavor。
+- `npm run test:listen` 在点完 `#app-listen-entry` 之后立刻等 `phase === 'listening'`。当前 `open()` 不再开麦，所以这一等在 10 秒时抛「超时：B: 进入 listening」，`phase` 仍是 `idle`，`cameFrom` 是 `signed-out`。2026-12-12 在本机跑的就是这个结果（`verdict.json` 的 `passed` 为 false）。不改产品代码的话，这条现成脚本在当前 main 上走不完。补点底部键是改测试，不是这条脚本已经会做的事。
+- `test:mac` 与正版共享 bundle id。Cleanup 一节：它会把正版退出。国际版与中国版不要同时装（§2.0）。`test-mac.js` 还没接中国版 flavor。本机没有 macOS，没有跑它。
 - 全零的麦克风读数是失败。报的时候带上帧率和 dBFS。
 - 语言识别还没稳住时，屏幕上只有「正在说…」或「正在识别语言…」。不要把这段空白判成没翻。

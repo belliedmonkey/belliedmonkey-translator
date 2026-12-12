@@ -128,7 +128,12 @@ MT_VERIFY_ALLOW_TEST_MAC=1 node .claude/skills/verify-belliedmonkey/run.js --fea
 
 没有这个环境变量，`run.js` 不会启动 `test:mac`。原因见 Cleanup。
 
-这次命令的退出码就是门的退出码。`verdict.json` 里 `passed` 只表示这条命令退出 0。功能文件里的「用户看见什么算过」没被这条命令覆盖到的，写进 `doesNotProve`，不要升格成那个功能通过。
+这次命令的退出码就是门的退出码。`verdict.json` 里 `passed` 只表示这条命令退出 0。退出码不是 0 就不是通过，不要把失败日志写成跑通。功能文件里的「用户看见什么算过」没被这条命令覆盖到的，写进 `doesNotProve`，不要升格成那个功能通过。
+
+当前 main 上，这两条现成脚本都走不完，而且都不是改产品代码能在本技能里绕开的：
+
+- `npm run test:smoke` 调用 `WebpageTranslator.enable()`，不点 `#mt-fab`。一键卡把 `apiKeyOwner` 写成 `qwencloud`，后面的夹具 `storage.set` 只换 `apiKey`、不清 owner，`request-shape.js` 在 fetch 前拒绝。页面是「翻译失败,点此重试」。`scripts/verify-extension-smoke.js` 与 `extension/content/request-shape.js` 相对 main 没有本技能的改动。
+- `npm run test:listen` 会点 `#app-listen-entry`，但 `open()` 不再因此进入 `listening`。见 `features/listen-live.md`。
 
 ## Evidence
 
