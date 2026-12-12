@@ -42,6 +42,8 @@
 | [Confucius4-R2T2](confucius4-r2t2.md) | ASR · 真流式（中 / 英） | 自托管（GPU；另有 GGUF / llama.cpp） | 代码 Apache-2.0 · **权重自定义许可** | `watch` | 2026-09-30 |
 | [Confucius4-T3PO](confucius4-t3po.md) | 同传 · 文本流式（中 ↔ 英） | 自托管（14B，需 GPU） | 代码 Apache-2.0 · **权重许可未核实** | `spike` | 2026-09-30 |
 | [Microsoft MAI-Voice-2.1](mai-voice-2.1.md) | TTS · 朗读（多语种，**含中文**） | OpenRouter 托管（专有，不自托管） | 专有 | `candidate` | 2026-10-02 |
+| [Gemini 4 Live Translate](gemini-4-live-translate.md) | 实时语音翻译（端到端） | Google 云端（Live API v1beta） | 专有（国区不可达） | `rejected` | 2026-12-12 |
+| [Gemini Transcribe Live 1](gemini-transcribe-1-live.md) | ASR · 云端流式（多语种） | Google 云端（WebSocket） | 专有（国区不可达） | `rejected` | 2026-12-12 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 
