@@ -915,11 +915,14 @@ final class MTDeviceEmitGate {
         item.pending = false
         recent.append(item)
         if recent.count > recentMax { recent.removeFirst() }
+        let isRescued = (item.payload["rescued"] as? Bool) == true
         let isEn = baseCode(item.locale) == "en"
         if isEn {
             let words = MTDeviceEmitGate.normalizeWords(item.text)
             if !words.isEmpty { enEmitted.append(words) }
-            if var snap = lastEnPartial { snap.consumed = true; lastEnPartial = snap }
+            // 接口 4：仅正常 stt-final 放行时消费 lastEnPartial；延迟 2000ms 的补发自身已在建候选时消费，
+            // 不得误消费等待期内新到达的下一句 partial。
+            if !isRescued, var snap = lastEnPartial { snap.consumed = true; lastEnPartial = snap }
         }
         // BEL-20 接口 2 & 3：任一放行项实时扫描 pendingRescues，命中 covered / continued 立刻取消。
         if let i0 = item.t0, let i1 = item.t1, i0 < i1, !pendingRescues.isEmpty {

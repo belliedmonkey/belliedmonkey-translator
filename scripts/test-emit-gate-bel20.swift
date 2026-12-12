@@ -337,6 +337,22 @@ func runStateMachineSuite() {
         gate.offer(["type": "stt-final", "locale": "en-US", "text": "yesterday.", "conf": 0.25, "t0": 38000, "t1": 38800, "range_quality": "exact"]) { emitted.append($0) }
         clk.advance(2500)
         check(emitted.count == 3, "#68 zh punct / dictation punct / conf reject never trigger rescue")
+
+        // 延迟 2000ms 的 rescue-emit 不得误消费等待期内新到达的下一句 partial (#68b)
+        let clkNext = FakeClock()
+        let gateNext = makeTestGate(clkNext)
+        var outNext: [[String: Any]] = []
+        gateNext.notePartial(locale: "en-US", text: "Ms. Chen will fly to Boston.")
+        gateNext.offer(["type": "stt-final", "locale": "en-US", "text": "........", "conf": 0.2, "t0": 1000, "t1": 3000, "range_quality": "exact"]) { outNext.append($0) }
+        clkNext.advance(1200)
+        // 等待期内下一句新 partial 到达
+        gateNext.notePartial(locale: "en-US", text: "Prof. Lin met Mr. Zhou at three.")
+        clkNext.advance(800) // 2000ms：第一句 rescue-emit 放行
+        check(outNext.count == 1 && (outNext[0]["text"] as? String) == "Ms. Chen will fly to Boston.", "#68b first rescue emits at 2000ms")
+        clkNext.advance(200) // 下一句同样塌陷为 punct，距其 partial 仅 1000ms <= 2500ms
+        gateNext.offer(["type": "stt-final", "locale": "en-US", "text": "........", "conf": 0.2, "t0": 6000, "t1": 8500, "range_quality": "exact"]) { outNext.append($0) }
+        clkNext.advance(2000)
+        check(outNext.count == 2 && (outNext[1]["text"] as? String) == "Prof. Lin met Mr. Zhou at three.", "#68b delayed rescue must not clobber fresh partial of next sentence")
     }
 
     // ── #69: enEmitted 独立于 recentMax=12（30 条后第 1 条仍能命中 no-rescue-dup-emitted）──
@@ -404,7 +420,8 @@ func runStateMachineSuite() {
 
 @available(macOS 26.0, iOS 26.0, *)
 func runBatch36ReplayIfAvailable() {
-    let path = "/Users/belliedmonkey/qa/bel20-abbr2-fix-plan-20261212/work-v8/recompute-v8.json"
+    let qaRoot = ProcessInfo.processInfo.environment["MT_BEL20_QA_DIR"] ?? (NSHomeDirectory() + "/qa")
+    let path = qaRoot + "/bel20-abbr2-fix-plan-20261212/work-v8/recompute-v8.json"
     guard FileManager.default.fileExists(atPath: path),
           let data = try? Data(contentsOf: URL(fileURLWithPath: path)),
           let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -413,7 +430,7 @@ func runBatch36ReplayIfAvailable() {
     }
     check(records.count == 36, "batch36 loaded 36 records")
     var counts: [String: Int] = ["rescue-emit": 0, "no-rescue-covered": 0, "no-rescue-continued": 0, "no-rescue-dup-emitted": 0]
-    let diagDir = "/Users/belliedmonkey/qa/bel20-emitgate-diag-run-20261211/captures-gate"
+    let diagDir = qaRoot + "/bel20-emitgate-diag-run-20261211/captures-gate"
     let gateFiles: [String: String] = [
         "r1": "caf203f3-round1-zhen__mt-emitgate-diag-20261211-160237.jsonl",
         "r2": "caf203f3-round2-zhen__mt-emitgate-diag-20261211-160532.jsonl",
