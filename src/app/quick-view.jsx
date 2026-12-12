@@ -11,11 +11,23 @@ import quickModel from './quick-model.js';
 
 // 画布接线（listen-view.jsx 同构）：模型的每个 bump 在这里被钉成同步提交 —— bump 返回时
 // DOM 已是新的，模型紧跟着的 fit()（rAF 量高度）量到的是本次渲染的结果。
+// BEL-364 P2-1 (SYS-5)：微任务合批 flushSync，将 renderDone/错误分支同帧多次 bump() 合并为 1 次提交，
+// 仍在 rAF fit() 与 await 续行前落定 DOM。
 let viewVersion = 0;
 const viewSubs = new Set();
+let viewPending = false;
+const scheduleMicro = typeof queueMicrotask === 'function'
+  ? queueMicrotask
+  : (fn) => Promise.resolve().then(fn);
+function flushView() {
+  viewPending = false;
+  flushSync(() => { viewSubs.forEach((f) => f()); });
+}
 quickModel.canvas.view = () => {
   viewVersion += 1;
-  flushSync(() => { viewSubs.forEach((f) => f()); });
+  if (viewPending) return;
+  viewPending = true;
+  scheduleMicro(flushView);
 };
 const subView = (f) => { viewSubs.add(f); return () => viewSubs.delete(f); };
 

@@ -47,8 +47,48 @@ final class MTQuickCapture {
         }
     }
 
+    private static let pollIntervalUs: useconds_t = 10_000
+    private static let maxSnapshotBytes = 2 * 1024 * 1024
+    private static let heavyPromisedTypes: Set<NSPasteboard.PasteboardType> = [
+        .tiff,
+        .pdf,
+        NSPasteboard.PasteboardType("com.apple.pict"),
+        NSPasteboard.PasteboardType("com.apple.flat-rtfd"),
+    ]
+    private static let lightTypes: Set<NSPasteboard.PasteboardType> = [
+        .string,
+        .html,
+        .rtf,
+        .URL,
+        .fileURL,
+        .png,
+    ]
+
     static func snapshot(_ pb: NSPasteboard) -> Snapshot {
-        (pb.pasteboardItems ?? []).map { item in item.types.compactMap { t in item.data(forType: t).map { (t, $0) } } }
+        var usedBytes = 0
+        var out: Snapshot = []
+        for item in pb.pasteboardItems ?? [] {
+            let types = item.types
+            let hasPng = types.contains(.png)
+            let hasLight = types.contains { lightTypes.contains($0) }
+            let ordered = types.sorted { a, b in
+                let la = lightTypes.contains(a) ? 0 : 1
+                let lb = lightTypes.contains(b) ? 0 : 1
+                return la < lb
+            }
+            var pairs: [(NSPasteboard.PasteboardType, Data)] = []
+            for t in ordered {
+                if hasPng && t == .tiff { continue }
+                if hasLight && heavyPromisedTypes.contains(t) { continue }
+                if usedBytes >= maxSnapshotBytes { break }
+                guard let data = item.data(forType: t) else { continue }
+                if usedBytes + data.count > maxSnapshotBytes { continue }
+                usedBytes += data.count
+                pairs.append((t, data))
+            }
+            if !pairs.isEmpty { out.append(pairs) }
+        }
+        return out
     }
 
     static func restore(_ snap: Snapshot, to pb: NSPasteboard) {
@@ -76,7 +116,7 @@ final class MTQuickCapture {
             let held: CGEventFlags = [.maskControl, .maskAlternate, .maskShift]
             let t0 = Date()
             while !CGEventSource.flagsState(.combinedSessionState).intersection(held).isEmpty, Date().timeIntervalSince(t0) < 0.4 {
-                usleep(10_000)
+                usleep(pollIntervalUs)
             }
 
             let src = CGEventSource(stateID: .combinedSessionState)
@@ -88,7 +128,7 @@ final class MTQuickCapture {
             up?.post(tap: .cghidEventTap)
 
             let t1 = Date()
-            while pb.changeCount == count, Date().timeIntervalSince(t1) < 0.3 { usleep(10_000) }
+            while pb.changeCount == count, Date().timeIntervalSince(t1) < 0.3 { usleep(pollIntervalUs) }
             if pb.changeCount == count { finish(.text("")); return }
 
             let marks = (pb.types ?? []).map { $0.rawValue }

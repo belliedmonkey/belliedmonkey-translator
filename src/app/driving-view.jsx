@@ -23,11 +23,22 @@ import drivingModel from './driving-model.js';
 // flushSync 是模型契约：原代码每个 paint() 调用点之后 DOM 已是新的（verify-learn-flow
 // 的同步读靠它），React 默认异步调度会把提交推迟到下一个宏任务 —— 同步断言全部扑空。
 // bump 的来源（模型动作、TTS 链、探针回调）都不在 React 渲染期内，flushSync 合法。
+// BEL-364 P2-1 (SYS-5)：微任务合批 flushSync，同一 JS tick 内连续 paint() 合并为 1 次提交。
 let viewVersion = 0;
 const viewSubs = new Set();
+let viewPending = false;
+const scheduleMicro = typeof queueMicrotask === 'function'
+  ? queueMicrotask
+  : (fn) => Promise.resolve().then(fn);
+function flushView() {
+  viewPending = false;
+  flushSync(() => { viewSubs.forEach((f) => f()); });
+}
 drivingModel.canvas.view = () => {
   viewVersion += 1;
-  flushSync(() => { viewSubs.forEach((f) => f()); });
+  if (viewPending) return;
+  viewPending = true;
+  scheduleMicro(flushView);
 };
 const subView = (f) => { viewSubs.add(f); return () => viewSubs.delete(f); };
 

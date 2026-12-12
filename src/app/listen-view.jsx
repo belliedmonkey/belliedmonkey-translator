@@ -19,7 +19,7 @@
 // 同一条路）：React 对「vdom 没变的属性」不写 DOM，两套写入互不打架。
 
 import { flushSync } from 'react-dom';
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import PageText from '../lib/i18n.js';
 import listenModel from './listen-model.js';
 
@@ -30,17 +30,37 @@ const $ = (id) => document.getElementById(id);
 // （verify-listen 的同步读全靠它），React 默认的异步调度会把提交推迟到下一个宏任务
 // —— 同步断言全部扑空。bump 的三个来源（模型动作、探针回调、onTick）都不在 React
 // 渲染期内，flushSync 合法。
+// BEL-364 P2-1 (SYS-5)：微任务合批 flushSync。同一 JS tick 内连续多次 canvas.view /
+// canvas.entry 合并成 1 次同步提交；因微任务早于 await 续行、rAF 与下一次绘制执行，
+// verify-listen 与交互读数仍拿到最新 DOM，同时避免 20Hz 电平 / 连续状态切换重复排布。
 let viewVersion = 0;
 let entryVersion = 0;
 const viewSubs = new Set();
 const entrySubs = new Set();
+let viewPending = false;
+let entryPending = false;
+const scheduleMicro = typeof queueMicrotask === 'function'
+  ? queueMicrotask
+  : (fn) => Promise.resolve().then(fn);
+function flushView() {
+  viewPending = false;
+  flushSync(() => { viewSubs.forEach((f) => f()); });
+}
+function flushEntry() {
+  entryPending = false;
+  flushSync(() => { entrySubs.forEach((f) => f()); });
+}
 listenModel.canvas.view = () => {
   viewVersion += 1;
-  flushSync(() => { viewSubs.forEach((f) => f()); });
+  if (viewPending) return;
+  viewPending = true;
+  scheduleMicro(flushView);
 };
 listenModel.canvas.entry = () => {
   entryVersion += 1;
-  flushSync(() => { entrySubs.forEach((f) => f()); });
+  if (entryPending) return;
+  entryPending = true;
+  scheduleMicro(flushEntry);
 };
 const subView = (f) => { viewSubs.add(f); return () => viewSubs.delete(f); };
 const subEntry = (f) => { entrySubs.add(f); return () => entrySubs.delete(f); };
@@ -181,68 +201,166 @@ function ListenEntryNeeds({ sfx = '' }) {
   );
 }
 
-// ── 历史列表行（原 renderHistory :1245-1341 的 JSX 版；列表内容原就是每次重建的动态节点）──
-function HistoryRows({ hv }) {
+// ── 历史列表行（原 renderHistory :1245-1341 的 JSX 版）─────────────────────────
+// BEL-364 P2-1 (SYS-5)：React.memo(HistoryRows) + React.memo(HistoryRow)。
+// listenModel.historyView() 每次渲染返回新快照；浅值比较让 meter(20Hz) / clock(1Hz) /
+// now(partial) 高频刷新零开销跳过整棵历史树，单行译文到达时其余历史行也不重绘。
+function historyRowEqual(a, b) {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.row === b.row
+    && a.row.rid === b.row.rid
+    && a.who === b.who
+    && a.pinned === b.pinned
+    && a.langLabel === b.langLabel
+    && a.guessed === b.guessed
+    && a.whoTitle === b.whoTitle
+    && a.text === b.text
+    && a.hasRaw === b.hasRaw
+    && a.showRaw === b.showRaw
+    && a.raw === b.raw
+    && a.trErr === b.trErr
+    && a.halted === b.halted
+    && a.trFailed === b.trFailed
+    && a.tr === b.tr
+    && a.trTemp === b.trTemp
+    && a.canSpeak === b.canSpeak
+    && a.speaking === b.speaking
+    && a.ttsFallback === b.ttsFallback
+    && a.starred === b.starred
+    && a.starable === b.starable;
+}
+
+function historyRowPropsEqual(prev, next) {
+  return prev.sub === next.sub
+    && prev.whoMe === next.whoMe
+    && prev.whoThem === next.whoThem
+    && prev.rawLabel === next.rawLabel
+    && prev.trFailed === next.trFailed
+    && prev.pending === next.pending
+    && prev.reading === next.reading
+    && prev.readAloud === next.readAloud
+    && prev.showOther === next.showOther
+    && prev.swapToThem === next.swapToThem
+    && prev.swapToMe === next.swapToMe
+    && prev.starLabel === next.starLabel
+    && historyRowEqual(prev.r, next.r);
+}
+
+const HistoryRow = memo(function HistoryRow({
+  r, sub, whoMe, whoThem, rawLabel, trFailed, pending,
+  reading, readAloud, showOther, swapToThem, swapToMe, starLabel, ttsFallbackText,
+}) {
+  return (
+    <div className={'listen-row' + (r.who === 'me' ? ' me' : '')}>
+      {!sub && (
+        <span className={'listen-who' + (r.guessed ? ' guessed' : '')} title={r.guessed ? r.whoTitle : undefined}>
+          {r.langLabel || (r.who === 'me' ? whoMe : whoThem)}
+        </span>
+      )}
+      <div className="listen-body" role="button" onClick={sub ? undefined : () => listenModel.openShow(r.row)}>
+        <div className="listen-orig">{r.text}</div>
+        {/* 本机路：修正后与识别原文不同时，行尾小字可点展开原文（不静默改字） */}
+        {r.hasRaw && (
+          <button type="button" className="listen-raw-toggle" aria-expanded={r.showRaw ? 'true' : 'false'}
+            onClick={(e) => { e.stopPropagation(); listenModel.toggleShowRaw(r.row); }}>{rawLabel}</button>
+        )}
+        {r.hasRaw && r.showRaw && <div className="listen-raw">{r.raw}</div>}
+        {r.trErr ? (
+          r.halted ? (
+            <div className="listen-tr halt">{r.trFailed}</div>
+          ) : (
+            <button type="button" className="listen-tr-retry"
+              onClick={(e) => { e.stopPropagation(); listenModel.retranslate(r.row, true); }}>{trFailed}</button>
+          )
+        ) : (
+          <div className={'listen-tr' + (r.tr ? (r.trTemp ? ' temp' : '') : ' pending')}>{r.tr || pending}</div>
+        )}
+        {r.tr && !sub && (
+          // 两边的行都给「朗读」与「给对方看」（§9.8 字幕单向：都不给）
+          <div className="listen-row-acts">
+            {r.canSpeak && (
+              <button type="button" className={'listen-act' + (r.speaking ? ' on' : '')}
+                onClick={(e) => { e.stopPropagation(); listenModel.speakNow(r.row); }}>
+                {r.speaking ? reading : readAloud}
+              </button>
+            )}
+            <button type="button" className="listen-act"
+              onClick={(e) => { e.stopPropagation(); listenModel.openShow(r.row); }}>{showOther}</button>
+            {r.ttsFallback ? <span className="listen-tts-fallback">{ttsFallbackText(r.ttsFallback)}</span> : null}
+          </div>
+        )}
+      </div>
+      {!sub && !r.pinned && (
+        // ↔ 换语言。无障碍名说的是**结果**（换成哪门说的），不是符号本身。
+        // 按住说的行 `pinned` ⇒ 不画：那句的语言是刚按下去那个人指定的，没有「判错」。
+        <button type="button" className="listen-swap" aria-label={r.who === 'me' ? swapToThem : swapToMe}
+          onClick={(e) => { e.stopPropagation(); listenModel.flipRow(r.row); }}>↔</button>
+      )}
+      {r.starable && (
+        // 「这次不留记录」时星整个不出现：星的唯一语义是「绕过一切门确保进复习」
+        <button type="button" className={'listen-star' + (r.starred ? ' on' : '')} aria-label={starLabel}
+          onClick={(e) => { e.stopPropagation(); listenModel.toggleStar(r.row); }}>{r.starred ? '★' : '☆'}</button>
+      )}
+    </div>
+  );
+}, historyRowPropsEqual);
+
+function historyViewEqual(prev, next) {
+  const a = prev.hv;
+  const b = next.hv;
+  if (a === b) return true;
+  if (!a || !b) return false;
+  if (a.sub !== b.sub
+    || a.listeningText !== b.listeningText
+    || a.emptyText !== b.emptyText
+    || a.whoMe !== b.whoMe
+    || a.whoThem !== b.whoThem
+    || a.rawLabel !== b.rawLabel
+    || a.trFailed !== b.trFailed
+    || a.pending !== b.pending
+    || a.reading !== b.reading
+    || a.readAloud !== b.readAloud
+    || a.showOther !== b.showOther
+    || a.swapToThem !== b.swapToThem
+    || a.swapToMe !== b.swapToMe
+    || a.starLabel !== b.starLabel) return false;
+  const ar = a.rows || [];
+  const br = b.rows || [];
+  if (ar.length !== br.length) return false;
+  for (let i = 0; i < ar.length; i++) {
+    if (!historyRowEqual(ar[i], br[i])) return false;
+  }
+  return true;
+}
+
+const HistoryRows = memo(function HistoryRows({ hv }) {
   return (
     <>
       {!hv.rows.length && hv.listeningText && <div className="listen-empty listen-listening" id="app-listen-listening">{hv.listeningText}</div>}
       {!hv.rows.length && <div className="listen-empty">{hv.emptyText}</div>}
       {hv.rows.map((r) => (
-        <div key={r.row.rid} className={'listen-row' + (r.who === 'me' ? ' me' : '')}>
-          {!hv.sub && (
-            <span className={'listen-who' + (r.guessed ? ' guessed' : '')} title={r.guessed ? r.whoTitle : undefined}>
-              {r.langLabel || (r.who === 'me' ? hv.whoMe : hv.whoThem)}
-            </span>
-          )}
-          <div className="listen-body" role="button" onClick={hv.sub ? undefined : () => listenModel.openShow(r.row)}>
-            <div className="listen-orig">{r.text}</div>
-            {/* 本机路：修正后与识别原文不同时，行尾小字可点展开原文（不静默改字） */}
-            {r.hasRaw && (
-              <button type="button" className="listen-raw-toggle" aria-expanded={r.showRaw ? 'true' : 'false'}
-                onClick={(e) => { e.stopPropagation(); listenModel.toggleShowRaw(r.row); }}>{hv.rawLabel}</button>
-            )}
-            {r.hasRaw && r.showRaw && <div className="listen-raw">{r.raw}</div>}
-            {r.trErr ? (
-              r.halted ? (
-                <div className="listen-tr halt">{r.trFailed}</div>
-              ) : (
-                <button type="button" className="listen-tr-retry"
-                  onClick={(e) => { e.stopPropagation(); listenModel.retranslate(r.row, true); }}>{hv.trFailed}</button>
-              )
-            ) : (
-              <div className={'listen-tr' + (r.tr ? (r.trTemp ? ' temp' : '') : ' pending')}>{r.tr || hv.pending}</div>
-            )}
-            {r.tr && !hv.sub && (
-              // 两边的行都给「朗读」与「给对方看」（§9.8 字幕单向：都不给）
-              <div className="listen-row-acts">
-                {r.canSpeak && (
-                  <button type="button" className={'listen-act' + (r.speaking ? ' on' : '')}
-                    onClick={(e) => { e.stopPropagation(); listenModel.speakNow(r.row); }}>
-                    {r.speaking ? hv.reading : hv.readAloud}
-                  </button>
-                )}
-                <button type="button" className="listen-act"
-                  onClick={(e) => { e.stopPropagation(); listenModel.openShow(r.row); }}>{hv.showOther}</button>
-                {r.ttsFallback ? <span className="listen-tts-fallback">{hv.ttsFallbackText(r.ttsFallback)}</span> : null}
-              </div>
-            )}
-          </div>
-          {!hv.sub && !r.pinned && (
-            // ↔ 换语言。无障碍名说的是**结果**（换成哪门说的），不是符号本身。
-            // 按住说的行 `pinned` ⇒ 不画：那句的语言是刚按下去那个人指定的，没有「判错」。
-            <button type="button" className="listen-swap" aria-label={r.who === 'me' ? hv.swapToThem : hv.swapToMe}
-              onClick={(e) => { e.stopPropagation(); listenModel.flipRow(r.row); }}>↔</button>
-          )}
-          {r.starable && (
-            // 「这次不留记录」时星整个不出现：星的唯一语义是「绕过一切门确保进复习」
-            <button type="button" className={'listen-star' + (r.starred ? ' on' : '')} aria-label={hv.starLabel}
-              onClick={(e) => { e.stopPropagation(); listenModel.toggleStar(r.row); }}>{r.starred ? '★' : '☆'}</button>
-          )}
-        </div>
+        <HistoryRow
+          key={r.row.rid}
+          r={r}
+          sub={hv.sub}
+          whoMe={hv.whoMe}
+          whoThem={hv.whoThem}
+          rawLabel={hv.rawLabel}
+          trFailed={hv.trFailed}
+          pending={hv.pending}
+          reading={hv.reading}
+          readAloud={hv.readAloud}
+          showOther={hv.showOther}
+          swapToThem={hv.swapToThem}
+          swapToMe={hv.swapToMe}
+          starLabel={hv.starLabel}
+          ttsFallbackText={hv.ttsFallbackText}
+        />
       ))}
     </>
   );
-}
+}, historyViewEqual);
 
 // 话筒图标（改稿 E）：单色内联 SVG，跟随文字色（currentColor）—— 不用 emoji，
 // 免得每个平台长得不一样、也不吃主题色。
