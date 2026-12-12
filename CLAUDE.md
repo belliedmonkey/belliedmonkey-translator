@@ -80,6 +80,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 > 307 短链而不是第三方码（§3）；文案与它描述的功能必须同版上线（§4）；别人后台的界面会撒谎，
 > 判据一律是独立回读（§5）。
 >
+> **Linear 状态实时同步（强制，2026-12-12 用户裁定）：** 每次动作（开干、推/合 PR、验证/评测、
+> 建后续单、停点变化、用户裁定、认关）都必须同步更新对应的 Linear 相关项（`BEL-*`），确保
+> Linear 永远保有最新项目状态；详规与无通路兜底见 [`AGENTS.md`](AGENTS.md)「Linear 状态实时同步」。
+>
 ## 待办（人要做的事）
 
 **所有需要用户人工去做、或要等外部结果的事，一律写进 `.local/TODO.md`**（gitignored，
