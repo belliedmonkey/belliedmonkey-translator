@@ -1,6 +1,6 @@
 # App Button RT Pre-Optimization Baseline (BEL-361 / T2-0)
 
-> **Status**: Tier 0 (4 cells, Headless Chrome CDP, `$0.00`, zero external network) **MEASURED** on `2026-12-12`. Tier 1 (Mac App + iOS Simulator) and Tier 2 (Real iPhone / iPad / Mac) + Native Swift `/perf` spans are **`UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)`** — zero fabricated or estimated numbers.
+> **Status**: **Tier 0 (4 cells, Headless Chrome CDP)** AND **Tier 1 (8 cells: Mac App Debug ×4 + iOS Simulator Debug ×4, real WKWebView + native Swift `/perf`)** are **MEASURED (12/16 cells)** on `2026-12-12` at `$0.00` (offline placeholder backend, zero external spend). Tier 2 (Real iPhone / iPad / Mac USB) and un-triggered audio/HTTP/vault native spans remain **`UNMEASURED (pending Tier 2 Real Device / audio runs)`** — zero fabricated or estimated numbers.
 
 - **Ticket**: `BEL-361` (`T2-0`: Dual-Layer Button RT Probes + 16-Cell Matrix Script Upgrades + Tier 0 Pre-Optimization RT Baseline) / Parent: `BEL-339`
 - **Branch / Base Commit**: `feat/t2-0-app-rt-baseline-bel361` (branched from `dc5fd0cb`)
@@ -23,9 +23,9 @@
 | Tier | Surface / Cell | Global · Narrow (`390×844`) | Global · Wide (`1024×768`) | China · Narrow (`390×844`) | China · Wide (`1024×768`) |
 |---|---|---|---|---|---|
 | **Tier 0** | Headless Chrome CDP (`scripts/verify-app-rt.js`, 1× + 4× diagnostic) | **MEASURED** (20 btns · 200 samples) | **MEASURED** (17 btns · 170 samples) | **MEASURED** (20 btns · 200 samples) | **MEASURED** (17 btns · 170 samples) |
-| **Tier 1** | Mac App Debug (`scripts/test-mac.js --rt`, JS + `/perf`) | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` |
-| **Tier 1** | iOS Simulator Debug (`scripts/test-ios-sim.js --rt`, JS + `/perf`) | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` (iPhone) | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` (iPad) | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` (iPhone) | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` (iPad) |
-| **Tier 2** | Real Devices (iPhone / iPad / Mac, USB + real WKWebView) | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` |
+| **Tier 1** | Mac App Debug (`scripts/test-mac.js --rt`, JS + `/perf`, `N=5`) | **MEASURED** (`390×791`, 8 btns · 40 spans) | **MEASURED** (`1024×736`, 7 btns · 33 spans) | **MEASURED** (`390×791`, 8 btns · 40 spans) | **MEASURED** (`1024×736`, 7 btns · 33 spans) |
+| **Tier 1** | iOS Simulator Debug (`scripts/test-ios-sim.js --rt`, JS + `/perf`, `N=5`) | **MEASURED** (`390×844` iPhone 14, 8 btns · 45 spans) | **MEASURED** (`1032×1376` iPad Pro 13", 7 btns · 37 spans) | **MEASURED** (`390×844` iPhone 14, 8 btns · 40 spans) | **MEASURED** (`1032×1376` iPad Pro 13", 7 btns · 32 spans) |
+| **Tier 2** | Real Devices (iPhone / iPad / Mac, USB + real WKWebView) | `UNMEASURED (pending Tier 2 Real Device)` | `UNMEASURED (pending Tier 2 Real Device)` | `UNMEASURED (pending Tier 2 Real Device)` | `UNMEASURED (pending Tier 2 Real Device)` |
 
 ---
 
@@ -168,18 +168,37 @@ Source artifact: `/tmp/bel361-tier0-rt-cpu4x.json` (`2026-12-12T15:21:54.363Z`, 
 
 ---
 
-## 5. Native Swift Hot-Bridge Spans (`MTPerfSpans` via `GET /perf`)
+## 5. Tier 1 Native WKWebView & Swift Hot-Bridge Spans (`MTPerfSpans` via `GET /perf`, 8 Cells MEASURED)
+
+Source artifacts: `/Users/belliedmonkey/qa/bel361-t2-rt-baseline-20261212/tier1-out/tier1-{mac,sim}-{global,china}-{wide,narrow,iphone,ipad}.json` (`2026-12-12`, `N = 5`, `$0.00`, `MT_ALLOW_PLACEHOLDER_BACKEND=1`, zero external requests).
+
+### 5.1 Tier 1 Button RT Summary Across All 8 Native Cells (P50 / P90 / P99 ms & `MaxGap`)
+
+| Cell (Viewport) | `gear_open_settings` (C2 100ms) | `settings_drill_engines` / `sidebar_switch` (C1 50ms) | `settings_close` | `review_enter` | `docs_enter` |
+|---|---|---|---|---|---|
+| **Mac · Global · Wide** (`1024×736`) | **`114 / 136.8 / 148.7`** (`MaxGap 133ms`, 5 jank) | **`33 / 73.6 / 97.4`** (`MaxGap 87ms`, 1 jank) | `33 / 33.6 / 34.0` | `33 / 34 / 34` | `33 / 34 / 34` |
+| **Mac · Global · Narrow** (`390×791`) | **`117 / 121.4 / 122.8`** (`MaxGap 108ms`, 5 jank) | **`100 / 100 / 100`** (`MaxGap 84ms`, 5 jank) | `33 / 33.6 / 34.0` | `32 / 33.6 / 34.0` | `34 / 34 / 34` |
+| **Mac · China · Wide** (`1024×736`) | **`180 / 185.2 / 185.9`** (`MaxGap 172ms`, 8 jank) | **`33 / 73.2 / 97.3`** (`MaxGap 86ms`, 1 jank) | `33 / 33.6 / 34.0` | `33 / 35 / 35` | `34 / 34.6 / 35.0` |
+| **Mac · China · Narrow** (`390×791`) | **`177 / 181.2 / 181.9`** (`MaxGap 161ms`, 9 jank) | **`84 / 84 / 84`** (`MaxGap 82ms`, 5 jank) | `33 / 33.6 / 34.0` | `33 / 33.6 / 34.0` | `34 / 35.2 / 35.9` |
+| **iOS Sim · Global · iPhone** (`390×844`) | `52 / 76.8 / 90.5` (`MaxGap 76ms`, 1 jank) | **`50 / 50.6 / 51.0`** (`MaxGap 41ms`, at C1 limit) | `33 / 34 / 34` | `34 / 37.4 / 38.8` | `33 / 34.2 / 34.9` |
+| **iOS Sim · Global · iPad** (`1032×1376`) | `34 / 75.4 / 80.4` (`MaxGap 64ms`, 1 jank) | **`48 / 85.2 / 107.5`** (`MaxGap 105ms`, 1 jank) | `33 / 33.6 / 34.0` | `33 / 33.6 / 34.0` | `33 / 34 / 34` |
+| **iOS Sim · China · iPhone** (`390×844`) | **`67 / 104.2 / 126.5`** (`MaxGap 96ms`, 4 jank) | **`34 / 53.8 / 65.7`** (`MaxGap 38ms`, >C1 50ms) | `33 / 34.6 / 35.0` | `33 / 48.4 / 57.0` | `34 / 34 / 34` |
+| **iOS Sim · China · iPad** (`1032×1376`) | **`67 / 97.6 / 116.0`** (`MaxGap 98ms`, 5 jank) | **`33 / 76.0 / 99.4`** (`MaxGap 97ms`, 1 jank) | `33 / 33.6 / 34.0` | `34 / 34 / 34` | `33 / 49.4 / 58.0` |
+
+> **Tier 1 Top Native Finding (Smoking Gun)**: On every Settings open (`gear_open_settings`), narrow drill (`settings_drill_engines`), and wide sidebar switch to `sec-langpacks`, JS fires `tts-probe` (2–3× per open+drill on China Mac!), and [`app/native/speech-bridge.swift`](../../app/native/speech-bridge.swift#L213) synchronously calls `MTSystemSpeech.langs()` (`AVSpeechSynthesisVoice.speechVoices()`) **on the main thread**, stalling macOS for **`80.5–103.8 ms`** and iOS Simulator for **`22.3–72.5 ms`** per call. Combined with synchronous main-thread `speech.sttProbe` (**`13.3–19.8 ms`** on Mac) and cold Keychain `secureStore.msg(secure-get)` (**`38.09 ms`** on Mac), this directly pushes `gear_open_settings` to **`121–186 ms`** (Mac) / **`75–127 ms`** (iOS Sim) and `settings_drill_engines` / `settings_sidebar_switch` to **`51–107.5 ms`** (up to 2× the C1 50 ms budget).
+
+### 5.2 Native Swift Spans Read Back via `GET /perf`
 
 Instrumentation is wired under `#if DEBUG ... #endif` across all 6 native bridges and exposed via `GET /perf` / `POST /perf/reset` in [`app/native/test-bridge.swift`](../../app/native/test-bridge.swift). Zero symbols compile into Release builds.
 
 | Span Name | Bridge Source | Main Thread? | Tier 1 Mac (Global / China) | Tier 1 iOS Sim (iPhone / iPad) | Tier 2 Real Device |
-|---|---|---|---:|---:|---:|
-| `speech.msg` / `speech.sttProbe` / `speech.ttsProbe` / `speech.ttsSpeak` | [`app/native/speech-bridge.swift`](../../app/native/speech-bridge.swift) | Mixed (dispatch main / Task bg) | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` |
-| `audio.msg` / `audio.micStart` | [`app/native/audio-bridge.swift`](../../app/native/audio-bridge.swift) | Main | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` |
-| `http.msg` / `http.fetch` | [`app/native/http-bridge.swift`](../../app/native/http-bridge.swift) | Dispatch main / callback bg | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` |
-| `secureStore.msg` | [`app/native/secure-store-bridge.swift`](../../app/native/secure-store-bridge.swift) | Main (Keychain sync I/O) | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` |
-| `vault.msg` / `vault.write` | [`app/native/vault-bridge.swift`](../../app/native/vault-bridge.swift) | Main (iOS only, Keychain + UserDefaults) | N/A (iOS only) | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` |
-| `quickPanel.msg` / `quickPanel.present` | [`app/native/quick-panel.swift`](../../app/native/quick-panel.swift) | Main (macOS only) | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` | N/A (macOS only) | `UNMEASURED (pending Tier 1 Mac/Sim & Tier 2 Real Device)` |
+|---|---|---|---|---|---|
+| `speech.msg(tts-probe)` | [`app/native/speech-bridge.swift`](../../app/native/speech-bridge.swift#L213) | **100% Main** (`AVSpeechSynthesisVoice.speechVoices()`) | Global: `p50 83.8–86.0 / max 103.8 ms` (`n=16`); China: `p50 80.5–84.5 / max 98.0 ms` (`n=26`) | Global: `p50 22.3–25.2 / max 26.3 ms` (`n=26`); China: `p50 23.2–23.5 / max 72.5 ms` (`n=26`) | `UNMEASURED (pending Tier 2 Real Device)` |
+| `speech.sttProbe` | [`app/native/speech-bridge.swift`](../../app/native/speech-bridge.swift) | **100% Main** | Global: `p50 13.9–14.8 / max 19.8 ms` (`n=10`); China: `p50 13.3–16.3 / max 16.9 ms` (`n=10`) | `0.01–0.02 ms` (`n=20`, simulator unsupported fast-return) | `UNMEASURED (pending Tier 2 Real Device)` |
+| `speech.ttsProbe` (sherpa dir check) | [`app/native/speech-bridge.swift`](../../app/native/speech-bridge.swift) | Main | `p50 0.29–0.45 / max 0.47 ms` | `p50 0.37–0.39 / max 1.97 ms` | `UNMEASURED (pending Tier 2 Real Device)` |
+| `secureStore.msg(secure-get)` | [`app/native/secure-store-bridge.swift`](../../app/native/secure-store-bridge.swift) | **100% Main** (Keychain sync I/O) | Global: `p50 0.42–0.49 / max 38.09 ms` (cold Keychain spike!) | Global: `p50 0.41–0.46 / max 0.62 ms` | `UNMEASURED (pending Tier 2 Real Device)` |
+| `quickPanel.msg(quick-ready)` | [`app/native/quick-panel.swift`](../../app/native/quick-panel.swift) | Main (macOS only) | `0.00–0.02 ms` (`n=2`); `quickPanel.present`: `UNMEASURED (hotkey test)` | N/A (macOS only) | `UNMEASURED (pending Tier 2 Real Device)` |
+| `audio.msg` / `audio.micStart` / `http.fetch` / `vault.msg` | `audio/http/vault-bridge.swift` | Main / Mixed | `UNMEASURED (not triggered in nav-only $0 RT suite)` | `UNMEASURED (not triggered in nav-only $0 RT suite)` | `UNMEASURED (pending Tier 2 Real Device)` |
 
 ---
 

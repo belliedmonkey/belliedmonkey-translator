@@ -317,8 +317,46 @@ async function runProbe() {
   return { page: parsed, nativeSpanCount: nativeSpans.length, nativeSummary: summarizeNativeSpans(nativeSpans) };
 }
 
+async function waitHarnessReady(ms) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    try {
+      const r = await evalJs('!!(window.__mtTest && window.__mtTest.rt && typeof window.show === "function")');
+      if (r && r.ok && r.result === true) return true;
+    } catch (_) {}
+    await sleep(250);
+  }
+  return false;
+}
+
 async function runRtSuite(opts) {
   log(`\n═══ Tier 1 iOS Simulator RT Suite (${opts.flavor} · ${opts.device} · N=${opts.iters}) ═══`);
+  if (!(await waitHarnessReady(30000))) die('30s 内 window.__mtTest.rt 未就绪');
+  const wasSignedIn = await evalOk('!!(document.getElementById("signed-in") && !document.getElementById("signed-in").hidden)').catch(() => false);
+  if (!wasSignedIn) {
+    await runAsync(`(async () => {
+      await new Promise((r) => chrome.storage.local.set({
+        learnAuth: {
+          accessToken: 'offline-rt-probe',
+          refreshToken: 'offline-rt-refresh',
+          expiresAt: Date.now() + 86400 * 365 * 1000,
+          email: 'rt-probe@example.invalid',
+          phone: null,
+          userId: '00000000-0000-4000-8000-000000000361',
+        },
+        listenPacksDone: 1,
+      }, r));
+      return 'seeded';
+    })()`, 10000);
+    await evalJs('location.reload()').catch(() => {});
+    await sleep(1500);
+    if (!(await waitHarnessReady(30000))) die('reload 后 window.__mtTest.rt 未就绪');
+    for (let k = 0; k < 40; k++) {
+      const ok = await evalOk('!!(document.getElementById("signed-in") && !document.getElementById("signed-in").hidden)').catch(() => false);
+      if (ok) break;
+      await sleep(200);
+    }
+  }
   await resetPerfSpans();
   const jsSummaryJson = await runAsync(`(async () => {
     const N = ${opts.iters};

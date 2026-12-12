@@ -177,14 +177,20 @@ function limitProvidersChina(text, what, keep) {
 function resizeMacWindow(mode) {
   if (!mode) return;
   const size = mode === 'narrow' ? '{390, 844}' : '{1024, 768}';
-  const appName = FLAVOR === 'china' ? '大肚猴翻译' : 'BelliedMonkey Translator';
-  try {
-    execSync(`osascript -e 'tell application "System Events" to tell process "${appName}" to set size of window 1 to ${size}'`,
-      { env: cleanEnv(), stdio: 'ignore' });
-    log(`  ✓ Mac 窗口已调至 ${mode} (${size})`);
-  } catch (e) {
-    log(`  （提示：未能经 System Events 调整 Mac 窗口大小 ${mode}：${e.message || e}）`);
+  const names = FLAVOR === 'china'
+    ? ['BelliedMonkey Translator CN', '大肚猴翻译']
+    : ['BelliedMonkey Translator', '大肚猴翻译'];
+  let ok = false;
+  for (const appName of names) {
+    try {
+      execSync(`osascript -e 'tell application "System Events" to tell process "${appName}" to set size of window 1 to ${size}'`,
+        { env: cleanEnv(), stdio: 'ignore' });
+      log(`  ✓ Mac 窗口已调至 ${mode} (${size}) [${appName}]`);
+      ok = true;
+      break;
+    } catch (_) {}
   }
+  if (!ok) log(`  （提示：未能经 System Events 调整 Mac 窗口大小 ${mode}）`);
 }
 
 // ── 构建 ─────────────────────────────────────────────────────────────────────
@@ -1052,11 +1058,52 @@ async function runCases() {
   return fail;
 }
 
+async function waitHarnessReady(ms) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    try {
+      const r = await evalJs('!!(window.__mtTest && window.__mtTest.rt && typeof window.show === "function")');
+      if (r && r.ok && r.result === true) return true;
+    } catch (_) {}
+    await sleep(250);
+  }
+  return false;
+}
+
 async function runMacRtSuite() {
   log(`\n═══ BEL-361 (T2-0) Mac Tier 1 RT Suite (flavor=${FLAVOR}, viewport=${VIEWPORT_MODE || 'current'}, N=${RT_ITERS}) ═══`);
+  if (!(await waitHarnessReady(30000))) die('30s 内 window.__mtTest.rt 未就绪');
   if (VIEWPORT_MODE) {
     resizeMacWindow(VIEWPORT_MODE);
     await sleep(500);
+  }
+  // 未登录环境（如 china Debug 首次启动）注入离线临时会话 + listenPacksDone=1 并 reload 进入 #signed-in（零外网/$0.00）
+  const wasSignedIn = await evalOk('!!(document.getElementById("signed-in") && !document.getElementById("signed-in").hidden)');
+  let injectedAuth = false;
+  if (!wasSignedIn) {
+    await runAsync(`(async () => {
+      await new Promise((r) => chrome.storage.local.set({
+        learnAuth: {
+          accessToken: 'offline-rt-probe',
+          refreshToken: 'offline-rt-refresh',
+          expiresAt: Date.now() + 86400 * 365 * 1000,
+          email: 'rt-probe@example.invalid',
+          phone: null,
+          userId: '00000000-0000-4000-8000-000000000361',
+        },
+        listenPacksDone: 1,
+      }, r));
+      return 'seeded';
+    })()`, 10000);
+    injectedAuth = true;
+    await evalJs('location.reload()').catch(() => {});
+    await sleep(1500);
+    if (!(await waitHarnessReady(30000))) die('reload 后 window.__mtTest.rt 未就绪');
+    for (let k = 0; k < 40; k++) {
+      const ok = await evalOk('!!(document.getElementById("signed-in") && !document.getElementById("signed-in").hidden)').catch(() => false);
+      if (ok) break;
+      await sleep(200);
+    }
   }
   await resetPerfSpans();
   const jsResJson = await runAsync(`(async () => {
@@ -1220,7 +1267,8 @@ const restoreVolume = () => {
   if (!volBefore || volRestored) return;
   volRestored = true;
   try {
-    execSync(`osascript -e 'set volume output muted ${volBefore.muted === 'true' ? 'true' : 'false'}' -e 'set volume output volume ${Number(volBefore.volume) || 50}'`
+    // 注意顺序：macOS 上先设 output volume 再设 output muted，否则设音量会自动取消静音！
+    execSync(`osascript -e 'set volume output volume ${Number(volBefore.volume) || 50}' -e 'set volume output muted ${volBefore.muted === 'true' ? 'true' : 'false'}'`
       + (inputVol ? ` -e 'set volume input volume ${inputVol}'` : ''));
     const now = {
       muted: execSync(`osascript -e 'output muted of (get volume settings)'`).toString().trim(),
