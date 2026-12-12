@@ -232,38 +232,37 @@ function historyRowEqual(a, b) {
 }
 
 function historyRowPropsEqual(prev, next) {
-  return prev.sub === next.sub
-    && prev.whoMe === next.whoMe
-    && prev.whoThem === next.whoThem
-    && prev.rawLabel === next.rawLabel
-    && prev.trFailed === next.trFailed
-    && prev.pending === next.pending
-    && prev.reading === next.reading
-    && prev.readAloud === next.readAloud
-    && prev.showOther === next.showOther
-    && prev.swapToThem === next.swapToThem
-    && prev.swapToMe === next.swapToMe
-    && prev.starLabel === next.starLabel
+  const a = prev.hv;
+  const b = next.hv;
+  return a.sub === b.sub
+    && a.whoMe === b.whoMe
+    && a.whoThem === b.whoThem
+    && a.rawLabel === b.rawLabel
+    && a.trFailed === b.trFailed
+    && a.pending === b.pending
+    && a.reading === b.reading
+    && a.readAloud === b.readAloud
+    && a.showOther === b.showOther
+    && a.swapToThem === b.swapToThem
+    && a.swapToMe === b.swapToMe
+    && a.starLabel === b.starLabel
     && historyRowEqual(prev.r, next.r);
 }
 
-const HistoryRow = memo(function HistoryRow({
-  r, sub, whoMe, whoThem, rawLabel, trFailed, pending,
-  reading, readAloud, showOther, swapToThem, swapToMe, starLabel, ttsFallbackText,
-}) {
+const HistoryRow = memo(function HistoryRow({ r, hv }) {
   return (
     <div className={'listen-row' + (r.who === 'me' ? ' me' : '')}>
-      {!sub && (
+      {!hv.sub && (
         <span className={'listen-who' + (r.guessed ? ' guessed' : '')} title={r.guessed ? r.whoTitle : undefined}>
-          {r.langLabel || (r.who === 'me' ? whoMe : whoThem)}
+          {r.langLabel || (r.who === 'me' ? hv.whoMe : hv.whoThem)}
         </span>
       )}
-      <div className="listen-body" role="button" onClick={sub ? undefined : () => listenModel.openShow(r.row)}>
+      <div className="listen-body" role="button" onClick={hv.sub ? undefined : () => listenModel.openShow(r.row)}>
         <div className="listen-orig">{r.text}</div>
         {/* 本机路：修正后与识别原文不同时，行尾小字可点展开原文（不静默改字） */}
         {r.hasRaw && (
           <button type="button" className="listen-raw-toggle" aria-expanded={r.showRaw ? 'true' : 'false'}
-            onClick={(e) => { e.stopPropagation(); listenModel.toggleShowRaw(r.row); }}>{rawLabel}</button>
+            onClick={(e) => { e.stopPropagation(); listenModel.toggleShowRaw(r.row); }}>{hv.rawLabel}</button>
         )}
         {r.hasRaw && r.showRaw && <div className="listen-raw">{r.raw}</div>}
         {r.trErr ? (
@@ -271,35 +270,35 @@ const HistoryRow = memo(function HistoryRow({
             <div className="listen-tr halt">{r.trFailed}</div>
           ) : (
             <button type="button" className="listen-tr-retry"
-              onClick={(e) => { e.stopPropagation(); listenModel.retranslate(r.row, true); }}>{trFailed}</button>
+              onClick={(e) => { e.stopPropagation(); listenModel.retranslate(r.row, true); }}>{hv.trFailed}</button>
           )
         ) : (
-          <div className={'listen-tr' + (r.tr ? (r.trTemp ? ' temp' : '') : ' pending')}>{r.tr || pending}</div>
+          <div className={'listen-tr' + (r.tr ? (r.trTemp ? ' temp' : '') : ' pending')}>{r.tr || hv.pending}</div>
         )}
-        {r.tr && !sub && (
+        {r.tr && !hv.sub && (
           // 两边的行都给「朗读」与「给对方看」（§9.8 字幕单向：都不给）
           <div className="listen-row-acts">
             {r.canSpeak && (
               <button type="button" className={'listen-act' + (r.speaking ? ' on' : '')}
                 onClick={(e) => { e.stopPropagation(); listenModel.speakNow(r.row); }}>
-                {r.speaking ? reading : readAloud}
+                {r.speaking ? hv.reading : hv.readAloud}
               </button>
             )}
             <button type="button" className="listen-act"
-              onClick={(e) => { e.stopPropagation(); listenModel.openShow(r.row); }}>{showOther}</button>
-            {r.ttsFallback ? <span className="listen-tts-fallback">{ttsFallbackText(r.ttsFallback)}</span> : null}
+              onClick={(e) => { e.stopPropagation(); listenModel.openShow(r.row); }}>{hv.showOther}</button>
+            {r.ttsFallback ? <span className="listen-tts-fallback">{hv.ttsFallbackText(r.ttsFallback)}</span> : null}
           </div>
         )}
       </div>
-      {!sub && !r.pinned && (
+      {!hv.sub && !r.pinned && (
         // ↔ 换语言。无障碍名说的是**结果**（换成哪门说的），不是符号本身。
         // 按住说的行 `pinned` ⇒ 不画：那句的语言是刚按下去那个人指定的，没有「判错」。
-        <button type="button" className="listen-swap" aria-label={r.who === 'me' ? swapToThem : swapToMe}
+        <button type="button" className="listen-swap" aria-label={r.who === 'me' ? hv.swapToThem : hv.swapToMe}
           onClick={(e) => { e.stopPropagation(); listenModel.flipRow(r.row); }}>↔</button>
       )}
       {r.starable && (
         // 「这次不留记录」时星整个不出现：星的唯一语义是「绕过一切门确保进复习」
-        <button type="button" className={'listen-star' + (r.starred ? ' on' : '')} aria-label={starLabel}
+        <button type="button" className={'listen-star' + (r.starred ? ' on' : '')} aria-label={hv.starLabel}
           onClick={(e) => { e.stopPropagation(); listenModel.toggleStar(r.row); }}>{r.starred ? '★' : '☆'}</button>
       )}
     </div>
@@ -339,25 +338,7 @@ const HistoryRows = memo(function HistoryRows({ hv }) {
     <>
       {!hv.rows.length && hv.listeningText && <div className="listen-empty listen-listening" id="app-listen-listening">{hv.listeningText}</div>}
       {!hv.rows.length && <div className="listen-empty">{hv.emptyText}</div>}
-      {hv.rows.map((r) => (
-        <HistoryRow
-          key={r.row.rid}
-          r={r}
-          sub={hv.sub}
-          whoMe={hv.whoMe}
-          whoThem={hv.whoThem}
-          rawLabel={hv.rawLabel}
-          trFailed={hv.trFailed}
-          pending={hv.pending}
-          reading={hv.reading}
-          readAloud={hv.readAloud}
-          showOther={hv.showOther}
-          swapToThem={hv.swapToThem}
-          swapToMe={hv.swapToMe}
-          starLabel={hv.starLabel}
-          ttsFallbackText={hv.ttsFallbackText}
-        />
-      ))}
+      {hv.rows.map((r) => <HistoryRow key={r.row.rid} r={r} hv={hv} />)}
     </>
   );
 }, historyViewEqual);
