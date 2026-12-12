@@ -20,8 +20,14 @@ const LOCALES = fs.readdirSync(LOCALES_DIR)
 
 function functionSource(src, signature) {
   const at = src.indexOf(signature);
-  ok(at > -1, 'settings-view.jsx 里找不到 ' + signature);
-  const open = src.indexOf('{', at + signature.length - 1);
+  ok(at > -1, '找不到 ' + signature);
+  let p = src.indexOf('(', at);
+  let pDepth = 0;
+  for (; p < src.length; p += 1) {
+    if (src[p] === '(') pDepth += 1;
+    else if (src[p] === ')') { pDepth -= 1; if (pDepth === 0) break; }
+  }
+  const open = src.indexOf('{', p);
   ok(open > -1, signature + ' 没有函数体');
   let depth = 0; let q = '';
   for (let j = open; j < src.length; j += 1) {
@@ -43,27 +49,29 @@ function functionSource(src, signature) {
   throw new Error(signature + ' 的大括号配不平');
 }
 
-function compileQuotaCard(viewSrc) {
+function compileQuotaCard(grantViewSrc) {
   const { transformSync } = require('esbuild');
   const h = (type, props, ...children) => ({ type, props: props || {}, children });
-  const raw = functionSource(viewSrc, 'function renderQuotaCard(withTabs)');
+  const raw = functionSource(grantViewSrc, 'export function GrantCard(')
+    .replace(/^export\s+/, '');
   const js = transformSync(raw, {
     loader: 'jsx', jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment',
   }).code;
-  const names = [
-    'quotaCard', 't', 'openEngine', 'grantVisible',
-    'quotaLeft', 'quotaLimit', 'quotaPct', 'quotaSpent', 'quotaStale',
-    'grantAction', 'refreshQuota', 'grantBusy', 'settingsModel', 'setKeyMode',
-  ];
-  const factory = new Function('h', 'Fragment', ...names, js + '\nreturn renderQuotaCard;');
-  return (quotaCard, { left = 0.14, limit = 0.2, spent = 0.06, stale = false, withTabs = false } = {}) => {
-    const pct = limit > 0 && left != null ? Math.max(0, Math.min(100, (left / limit) * 100)) : 0;
-    return factory(
-      h, 'Fragment', quotaCard, (k, fb) => fb, () => {}, true,
-      left, limit, pct, spent, stale,
-      () => {}, () => {}, { current: false }, { currentSession: () => ({}) }, () => {},
-    )(withTabs);
-  };
+  const leftUsd = (bal) => (bal && bal.limitUsd != null && bal.spentUsd != null
+    ? Math.max(0, Number(bal.limitUsd) - Number(bal.spentUsd)) : null);
+  const fresh = (bal) => !!(bal && !bal.stale);
+  const factory = new Function('h', 'Fragment', 'cardFor', 'officialCard', 'leftUsd', 'fresh', js + '\nreturn GrantCard;');
+  const GrantCard = factory(h, 'Fragment', () => null, () => null, leftUsd, fresh);
+  return (quotaCard, { left = 0.14, limit = 0.2, spent = 0.06, stale = false, withTabs = false } = {}) => GrantCard({
+    t: (k, fb) => fb,
+    card: quotaCard,
+    balance: left != null ? { limitUsd: limit, spentUsd: spent, stale } : null,
+    busy: false,
+    withDetailLink: withTabs,
+    onDetail: () => {},
+    onRefresh: () => {},
+    onAction: () => {},
+  });
 }
 
 function walk(node, out = []) {
@@ -118,11 +126,13 @@ describe('BEL-355 — 免费额度真实口径（P1-1 + 零每日重置 + 选项
     deepEq(c.links.map((l) => l.id).sort(), ['byo', 'community']);
   });
 
-  test('App renderQuotaCard：正常态 P1-1 同口径无重新领取；stale 态出刷新余额；用尽态双出口无重新领取', () => {
+  test('共享 GrantCard（双端同源）：正常态 P1-1 同口径无重新领取；stale 态出刷新余额；用尽态双出口无重新领取', () => {
     const VIEW = read('src/app/settings-view.jsx');
-    ok(!/每日重置/.test(VIEW), 'settings-view.jsx 源码仍含「每日重置」');
-    ok(!/data-quota-link="reclaim"/.test(VIEW), 'settings-view.jsx 仍保留 data-quota-link="reclaim"');
-    const render = compileQuotaCard(VIEW);
+    const GRANT_VIEW = read('src/shared/grant-view.jsx');
+    ok(!/每日重置/.test(VIEW) && !/每日重置/.test(GRANT_VIEW), '源码仍含「每日重置」');
+    ok(!/data-quota-link="reclaim"/.test(VIEW) && !/data-quota-link="reclaim"/.test(GRANT_VIEW),
+      '源码仍保留 data-quota-link="reclaim"');
+    const render = compileQuotaCard(GRANT_VIEW);
 
     // 1. 正常使用态
     const normal = render({ title: '免费额度', progress: { left: 0.14, limit: 0.2, spent: 0.06 } },

@@ -86,15 +86,15 @@ describe('BEL-233 r3 · 两张卡互斥（chat 槽判据）', () => {
   });
 
   test('★ 额度卡 / 一键卡是条件渲染（不是 hidden）：额度态不出 quick，key 态不出 quota', () => {
-    // 引擎子页顶：同一位置二选一。
-    ok(/\{grantActive && !keyMode && page === 'sec-engines' \? renderQuotaCard\(false\) : null\}/.test(VIEW_NO_COMMENTS),
+    // 引擎子页顶：同一位置二选一（共享 <GrantCard />）。
+    ok(/\{grantActive && !keyMode && page === 'sec-engines' \? \(\s*<GrantCard\b/.test(VIEW_NO_COMMENTS),
       '引擎子页的额度卡没有按 grantActive 条件渲染');
     const quick = /\{!grantActive \|\| keyMode \? \(\s*<section className="quick-only" id="quick-setup-card" hidden=\{detail \|\| !quickAvail\}>/.exec(VIEW_NO_COMMENTS);
     ok(quick, '一键卡没有按 grantActive / keyMode 条件渲染');
     ok(!/id="quick-setup-card"[^>]*hidden=\{detail \|\| !quickAvail \|\| grantActive\}/.test(VIEW_NO_COMMENTS),
       '一键卡还留着「额度在用只 hidden」的旧写法');
     // 主屏那颗额度卡同样条件渲染；key 态下整个 #settings-quota 不在 DOM。
-    ok(/\{grantActive && !keyMode && page === 'home' \? renderQuotaCard\(true\) : null\}/.test(VIEW_NO_COMMENTS),
+    ok(/\{grantActive && !keyMode && page === 'home' \? \(\s*<GrantCard\b/.test(VIEW_NO_COMMENTS),
       '主屏额度卡没有按 grantActive 条件渲染');
     // 分项档三组与卡片无关，两态都在。
     ok(/renderGroup\('speech'\)/.test(VIEW_NO_COMMENTS)
@@ -105,8 +105,8 @@ describe('BEL-233 r3 · 两张卡互斥（chat 槽判据）', () => {
   });
 
   test('★ 额度卡「用自己的 key」切到 key 态：keyMode 先置位，取消再撤回', () => {
-    const byo = VIEW_NO_COMMENTS.slice(VIEW_NO_COMMENTS.indexOf('data-quota-link="byo"'),
-      VIEW_NO_COMMENTS.indexOf('data-quota-link="community"'));
+    const fn = functionSource(VIEW_NO_COMMENTS, 'async function handleGrantCardAction(id)');
+    const byo = fn.slice(fn.indexOf("id === 'byo'"));
     ok(/setKeyMode\(true\)/.test(byo), '点「用自己的 key」没有切到 key 态');
     ok(/const moved = await grantAction\('byo'/.test(byo), '没有走 grantAction(byo)');
     ok(/if \(!moved\) setKeyMode\(false\)/.test(byo), '分项档取消后没有撤回 key 态');

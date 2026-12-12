@@ -4577,5 +4577,14 @@
   },
   "diag_upload_hint": {
     "message": "On by default. Sends only a random install ID, event names and counters (model downloads, engine loading, sign-in stages) — never any text you read or translate, URLs, accounts or keys. Turning it off stops automatic uploads immediately."
+  },
+  "engine_keys_status_grant": {
+    "message": "Free credit · {left} left"
+  },
+  "engine_keys_status_test_failed": {
+    "message": "Connection test failed · Check settings"
+  },
+  "options_browser_ext_group": {
+    "message": "Browser extension"
   }
 }

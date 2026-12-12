@@ -4577,5 +4577,14 @@
   },
   "diag_upload_hint": {
     "message": "기본적으로 켜져 있습니다. 임의 설치 ID, 이벤트 이름과 횟수(모델 다운로드, 엔진 로드, 로그인 단계 등)만 전송하며, 읽거나 번역한 본문·URL·계정·키는 포함되지 않습니다. 끄면 자동 전송이 즉시 중단됩니다."
+  },
+  "engine_keys_status_grant": {
+    "message": "무료 크레딧 · {left} 남음"
+  },
+  "engine_keys_status_test_failed": {
+    "message": "연결 테스트 실패 · 확인 필요"
+  },
+  "options_browser_ext_group": {
+    "message": "브라우저 확장 전용"
   }
 }

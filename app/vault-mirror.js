@@ -35,6 +35,7 @@
   //   flavor                  国际版 / 中国版（未配置态的主按钮不同）
   const NON_SECRET = ['provider', 'baseUrl', 'model', 'targetLang', 'uiLang',
     'reqTimeoutSec', 'reqRetries', 'reqConcurrency', 'reqBackoffMs', 'reqMaxChars',
+    'reqTranslationReasoning', 'reqMaxTokens', 'reqTranslationPrompt', 'reqTemperature',
     'grantTail', 'learnEnabled', 'learnLangs', 'handoffCapture', 'sysTranslateFontScale', 'flavor'];
 
   // 读哪些原始键才能算出上面那些。`LearnNotes.resolveConfig` 的「解析引擎优先」规则
@@ -42,7 +43,9 @@
   const READ = ['provider', 'apiKey', 'apiBaseUrl', 'apiModel',
     'notesProvider', 'notesApiKey', 'notesBaseUrl', 'notesModel',
     'targetLang', 'uiLang', 'reqTimeoutSec', 'reqRetries', 'reqConcurrency',
-    'reqBackoffMs', 'reqMaxChars', 'grantTail', 'learnEnabled', 'learnRules',
+    'reqBackoffMs', 'reqMaxChars',
+    'reqTranslationReasoning', 'reqMaxTokens', 'reqTranslationPrompt', 'reqTemperature',
+    'grantTail', 'learnEnabled', 'learnRules',
     'handoffCapture', 'sysTranslateFontScale'];
 
   // onChanged 上哪些键变了要重新镜像。别的键变了不发 —— 每一次 sync 都是一次
@@ -96,6 +99,10 @@
       reqConcurrency: s.reqConcurrency,
       reqBackoffMs: s.reqBackoffMs,
       reqMaxChars: s.reqMaxChars,
+      reqTranslationReasoning: s.reqTranslationReasoning,
+      reqMaxTokens: s.reqMaxTokens,
+      reqTranslationPrompt: s.reqTranslationPrompt,
+      reqTemperature: s.reqTemperature,
       grantTail: s.grantTail || '',
       learnEnabled: s.learnEnabled !== false,
       learnLangs: rules.langs || null,

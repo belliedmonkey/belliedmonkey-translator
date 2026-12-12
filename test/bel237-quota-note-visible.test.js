@@ -13,12 +13,18 @@ const path = require('path');
 const { describe, test, ok, eq } = require('./harness');
 
 const ROOT = path.join(__dirname, '..');
-const VIEW = fs.readFileSync(path.join(ROOT, 'src/app/settings-view.jsx'), 'utf8');
+const GRANT_VIEW = fs.readFileSync(path.join(ROOT, 'src/shared/grant-view.jsx'), 'utf8');
 
 function functionSource(src, signature) {
   const at = src.indexOf(signature);
-  ok(at > -1, 'settings-view.jsx 里找不到 ' + signature);
-  const open = src.indexOf('{', at + signature.length - 1);
+  ok(at > -1, '找不到 ' + signature);
+  let p = src.indexOf('(', at);
+  let pDepth = 0;
+  for (; p < src.length; p += 1) {
+    if (src[p] === '(') pDepth += 1;
+    else if (src[p] === ')') { pDepth -= 1; if (pDepth === 0) break; }
+  }
+  const open = src.indexOf('{', p);
   ok(open > -1, signature + ' 没有函数体');
   let depth = 0; let q = '';
   for (let j = open; j < src.length; j += 1) {
@@ -45,35 +51,25 @@ const h = (type, props, ...children) => ({ type, props: props || {}, children })
 
 function compileQuotaCard() {
   const { transformSync } = require('esbuild');
-  const raw = functionSource(VIEW, 'function renderQuotaCard(withTabs)');
+  const raw = functionSource(GRANT_VIEW, 'export function GrantCard(').replace(/^export\s+/, '');
   const js = transformSync(raw, {
     loader: 'jsx', jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment',
   }).code;
-  // renderQuotaCard 的闭包：事件回调里的引用不会在渲染期执行，但属性表达式会。
-  const names = [
-    'quotaCard', 't', 'openEngine', 'grantVisible',
-    'quotaLeft', 'quotaLimit', 'quotaPct', 'quotaSpent', 'quotaStale',
-    'grantAction', 'refreshQuota', 'grantBusy', 'settingsModel', 'setKeyMode',
-  ];
-  const factory = new Function('h', 'Fragment', ...names, js + '\nreturn renderQuotaCard;');
-  return (quotaCard, { left = 0, limit = 0.2, spent = 0.2, stale = false, withTabs = false } = {}) => factory(
-    h,
-    'Fragment',
-    quotaCard,
-    (key, fallback) => fallback,
-    () => {},
-    true,
-    left,
-    limit,
-    limit > 0 && left != null ? Math.max(0, Math.min(100, (left / limit) * 100)) : 0,
-    spent,
-    stale,
-    () => {},
-    () => {},
-    { current: false },
-    { currentSession: () => ({}) },
-    () => {},
-  )(withTabs);
+  const leftUsd = (bal) => (bal && bal.limitUsd != null && bal.spentUsd != null
+    ? Math.max(0, Number(bal.limitUsd) - Number(bal.spentUsd)) : null);
+  const fresh = (bal) => !!(bal && !bal.stale);
+  const factory = new Function('h', 'Fragment', 'cardFor', 'officialCard', 'leftUsd', 'fresh', js + '\nreturn GrantCard;');
+  const GrantCard = factory(h, 'Fragment', () => null, () => null, leftUsd, fresh);
+  return (quotaCard, { left = 0, limit = 0.2, spent = 0.2, stale = false, withTabs = false } = {}) => GrantCard({
+    t: (key, fallback) => fallback,
+    card: quotaCard,
+    balance: left != null ? { limitUsd: limit, spentUsd: spent, stale } : null,
+    busy: false,
+    withDetailLink: withTabs,
+    onDetail: () => {},
+    onRefresh: () => {},
+    onAction: () => {},
+  });
 }
 
 function walk(node, out = []) {

@@ -13,6 +13,15 @@ const { describe, test, ok, eq } = require('./harness');
 const ROOT = path.join(__dirname, '..');
 const VIEW = fs.readFileSync(path.join(ROOT, 'src/app/settings-view.jsx'), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '');
+const SETTINGS_SHELL = fs.readFileSync(path.join(ROOT, 'src/shared/settings/SettingsShell.jsx'), 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, '');
+const GRANT_VIEW = fs.readFileSync(path.join(ROOT, 'src/shared/grant-view.jsx'), 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, '');
+const CORPUS_VIEW = fs.readFileSync(path.join(ROOT, 'src/shared/settings/CorpusDataSection.jsx'), 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, '');
+const EF_RULES = fs.readFileSync(path.join(ROOT, 'src/shared/engine-fields.js'), 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, '');
+const COMBINED = VIEW + '\n' + SETTINGS_SHELL + '\n' + GRANT_VIEW + '\n' + CORPUS_VIEW;
 const CSS = fs.readFileSync(path.join(ROOT, 'app/style.css'), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '');
 const MODEL = fs.readFileSync(path.join(ROOT, 'src/app/shell-model.js'), 'utf8');
@@ -24,22 +33,21 @@ const rule = (sel) => {
 };
 
 describe('BEL-231 · 主屏：额度卡 + 五组', () => {
-  test('主屏结构：额度卡（segmented / 进度条 / 大数字 / 三条链接） + 五组', () => {
-    ok(/id="settings-home"/.test(VIEW), '没有主屏 #settings-home');
-    ok(/id="settings-quota"/.test(VIEW), '主屏没有额度卡');
-    ok(/id="grant-card"/.test(VIEW), '额度卡 id grant-card 丢了');
-    ok(!/id="quota-mode-tabs"/.test(VIEW),
+  test('主屏结构：额度卡（共享 GrantCard / 进度条 / 大数字 / 选项 1 链接） + 五组', () => {
+    ok(/id="settings-home"/.test(SETTINGS_SHELL), '没有主屏 #settings-home');
+    ok(/id = 'settings-quota'/.test(GRANT_VIEW) && /<GrantCard\b/.test(VIEW), '主屏没有共享额度卡 GrantCard');
+    ok(/cardId = 'grant-card'/.test(GRANT_VIEW), '额度卡 id grant-card 丢了');
+    ok(!/id="quota-mode-tabs"/.test(COMBINED),
       'BEL-353：引擎子页已有 #mode-tabs，额度卡不得再重复画 #quota-mode-tabs');
     ok(/id="mode-quick"/.test(VIEW) && /id="mode-detail"/.test(VIEW),
       '引擎子页没有一键 / 分项 segmented（宽窗 rail 进不去主屏）');
-    ok(/settings-quota-bar/.test(VIEW) && /settings-quota-fill/.test(VIEW),
+    ok(/settings-quota-bar/.test(GRANT_VIEW) && /settings-quota-fill/.test(GRANT_VIEW),
       '额度卡没有进度条');
-    ok(/settings-quota-left/.test(VIEW) && /settings-quota-total/.test(VIEW),
-      '额度卡没有 $剩余 / $总额');
-    for (const k of ['refresh', 'byo', 'community']) {
-      ok(new RegExp(`data-quota-link="${k}"`).test(VIEW), `额度卡缺链接：${k}`);
-    }
-    ok(!/data-quota-link="reclaim"/.test(VIEW), 'BEL-355 r3：额度卡不得再留「重新领取」按钮');
+    ok(/settings-quota-left/.test(GRANT_VIEW) && /settings-quota-total/.test(GRANT_VIEW),
+      '额度卡没有 $已用 / $总额');
+    ok(/data-quota-link="refresh"/.test(GRANT_VIEW), '额度卡缺刷新余额链接');
+    ok(/id:\s*'byo'/.test(GRANT_VIEW) && /id:\s*'community'/.test(GRANT_VIEW), '额度卡缺 byo / community 链接');
+    ok(!/data-quota-link="reclaim"/.test(COMBINED), 'BEL-355 r3：额度卡不得再留「重新领取」按钮');
     for (const g of ['language', 'speech', 'features', 'account', 'about']) {
       ok(new RegExp(`renderGroup\\('${g}'\\)`).test(VIEW), `主屏缺组：${g}`);
     }
@@ -115,9 +123,10 @@ describe('BEL-231 · 主屏：额度卡 + 五组', () => {
 describe('BEL-231 · 子页导航与返回', () => {
   test('主屏点行 → 子页；子页返回 → 主屏', () => {
     ok(/function goPage\(id\) \{[\s\S]{0,160}setPage\(id\)/.test(VIEW), '没有 goPage(id)');
-    ok(/onClick=\{\(\) => goPage\('home'\)\}/.test(VIEW), '子页返回不是回主屏');
-    ok(/id="settings-subpage-head"/.test(VIEW), '没有子页顶栏');
-    ok(/id="settings-subpage-title">\{subpageTitle\(page, t\)\}/.test(VIEW),
+    ok(/onBackHome=\{\(\) => goPage\('home'\)\}/.test(VIEW), '子页返回不是回主屏');
+    ok(/id="settings-subpage-head"/.test(SETTINGS_SHELL), '没有子页顶栏');
+    ok(/id="settings-subpage-title">\{subpageTitle\}/.test(SETTINGS_SHELL)
+      && /subpageTitle=\{subpageTitle\(page, t\)\}/.test(VIEW),
       '子页大标题没有跟 page 走');
     // 组行统一走 goPage(target)（engine 行是同一件事的具名入口）。
     ok(/onClick=\{onClick \|\| \(\(\) => goPage\(target\)\)\}/.test(VIEW),
@@ -130,14 +139,15 @@ describe('BEL-231 · 子页导航与返回', () => {
   });
 
   test('窄窗子页「返回」回主屏；主屏 #settings-back 是「完成」、侧栏切组', () => {
-    ok(/id="settings-subpage-back"[\s\S]{0,100}\{t\('settings_back', '返回'\)\}/.test(VIEW),
+    ok(/id="settings-subpage-back"[\s\S]{0,120}\{t\('settings_back', '返回'\)\}/.test(SETTINGS_SHELL),
       '窄窗子页返回不是无箭头的「返回」');
     ok(/hidden=\{!wide && page !== 'home'\}>\{t\('app_set_done', '完成'\)\}/.test(VIEW),
       '主屏出口不是「完成」（窄窗也不该退回 ← 返回）');
     ok(/function showPane\(secId\) \{[\s\S]{0,160}setPage\(secId\)/.test(VIEW),
       '宽窗侧栏没有切组（showPane 只 setPage）');
-    ok(/onClick=\{\(\) => showPane\(p\.sec\)\}/.test(VIEW), '侧栏项没有接 showPane');
-    ok(/aria-current=\{wide && railForPage\(page\) === p\.sec \? 'page' : undefined\}/.test(VIEW),
+    ok(/onSelectPane=\{showPane\}/.test(VIEW) && /onClick=\{\(\) => onSelectPane\(p\.sec\)\}/.test(SETTINGS_SHELL),
+      '侧栏项没有接 showPane');
+    ok(/aria-current=\{wide && activeRail === p\.sec \? 'page' : undefined\}/.test(SETTINGS_SHELL),
       '侧栏高亮不是由 page 派生');
   });
 
@@ -166,9 +176,9 @@ describe('BEL-231 · 朗读与复习（唯一按 r2 完整实现的子页）', (
     // 旧的「步进器 + 说明 + 开关」把复习提醒整行换掉了，这一条钉回来。
     ok(!/id="daily-hint"/.test(page), 'r2 复习卡不应再有「每天新卡」说明行');
     ok(/id="tts-auto" type="checkbox"/.test(page), '自动朗读开关不在复习卡');
-    ok(/id="review-remind" type="time"/.test(page), '复习卡没有复习提醒时间');
-    ok(/settings_row_remind/.test(page) && /settings_row_auto_read/.test(page),
-      '复习提醒 / 自动朗读的行文案 key 没用上');
+    // 选项 3A（2026-12-13 用户签署）：彻底移除未接线的死控件 #review-remind。
+    ok(!/id="review-remind"/.test(page), '3A：死控件 #review-remind 必须已移除');
+    ok(/settings_row_auto_read/.test(page), '自动朗读的行文案 key 没用上');
     ok(/id="speech-hint"/.test(page), '缺少「语速只影响朗读」的 hint');
     ok(/settings_row_tts_rate/.test(page) && /settings_row_tts_voice/.test(page)
       && /settings_row_daily/.test(page), 'r2 的行文案 key 没用上');
@@ -204,21 +214,27 @@ describe('BEL-231 · 朗读与复习（唯一按 r2 完整实现的子页）', (
 });
 
 describe('BEL-231 · 旧控件都在（只搬壳，不丢功能）', () => {
-  test('引擎 / 语言 / 功能 / 账号 / 关于的内部 id 一个不少', () => {
-    const ids = [
-      'grant-card', 'quick-setup-card', 'mode-quick', 'mode-detail',
+  test('引擎 / 语言 / 功能 / 账号 / 关于的内部 id 一个不少（含共享组件产出的孤岛/卡 id）', () => {
+    const viewIds = [
+      'quick-setup-card', 'mode-quick', 'mode-detail',
       'ui-lang', 'target-lang', 'app-langs', 'app-sources',
-      'notes-provider', 'notes-api-key', 'notes-base-url', 'notes-model',
-      'stt-engine', 'stt-api-key', 'stt-base-url', 'stt-model',
-      'tts-engine', 'tts-api-key', 'tts-base-url', 'tts-model', 'tts-voice',
+      'tts-core', 'stt-core', 'notes-core', 'tts-voice',
       'listen-capture', 'subtitle-capture', 'listen-autospeak', 'thai-grok-block',
       'quick-enabled', 'doc-capture', 'doc-prefetch', 'drive-play-notes',
-      'pair-device-btn', 'settings-signout', 'delete-account', 'settings-counts',
+      'pair-device-btn', 'settings-signout', 'delete-account',
       'telemetry-on', 'diag-copy', 'diag-clear', 'feedback-mail', 'feedback-rate',
       'langpacks-state', 'set-pack-manage', 'langpacks-tts-state',
     ];
-    const missing = ids.filter((id) => !new RegExp(`id="${id}"`).test(VIEW));
+    const missing = viewIds.filter((id) => !new RegExp(`id="${id}"`).test(VIEW));
     ok(!missing.length, '这些 id 丢了：' + missing.join(', '));
+    // 共享组件产出的核心 id：grant-card（GrantCard）、12 个引擎框（EngineFields.SLOTS）、settings-counts（CorpusDataSection）。
+    ok(/cardId = 'grant-card'/.test(GRANT_VIEW), 'GrantCard 丢了 grant-card');
+    ok(/'settings-counts'/.test(CORPUS_VIEW), 'CorpusDataSection 丢了 App stats id settings-counts');
+    for (const id of ['notes-provider', 'notes-api-key', 'notes-base-url', 'notes-model',
+      'stt-engine', 'stt-api-key', 'stt-base-url', 'stt-model',
+      'tts-engine', 'tts-api-key', 'tts-base-url', 'tts-model']) {
+      ok(EF_RULES.includes(`'${id}'`), 'EngineFields.SLOTS 缺少 id：' + id);
+    }
   });
 
   test('所有 id 唯一（不双挂载）', () => {

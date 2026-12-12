@@ -69,6 +69,16 @@ function sharedInputs(metafile) {
   return out;
 }
 
+const REQUIRED_SETTINGS_SHARED = [
+  'src/shared/settings/SettingsShell.jsx',
+  'src/shared/settings/AdvancedParams.jsx',
+  'src/shared/settings/CorpusDataSection.jsx',
+  'src/shared/engine-fields-view.jsx',
+  'src/shared/grant-view.jsx',
+  'src/shared/grant.js',
+  'src/shared/account-cleanup.js',
+];
+
 function checkSharedParity({ appEntry, entries }) {
   const es = esbuild();
   const appShared = sharedInputs(es.buildSync(buildOptions({
@@ -78,13 +88,16 @@ function checkSharedParity({ appEntry, entries }) {
     metafile: true,
   })).metafile);
   const extShared = new Set();
+  let optionsShared = null;
   for (const { entry } of (entries || [])) {
-    for (const f of sharedInputs(es.buildSync(buildOptions({
+    const inputs = sharedInputs(es.buildSync(buildOptions({
       entryPoints: [path.join(ROOT, entry)],
       outdir: 'metafile-check/ui',
       write: false,
       metafile: true,
-    })).metafile)) extShared.add(f);
+    })).metafile);
+    for (const f of inputs) extShared.add(f);
+    if (entry === 'src/pages/options.jsx') optionsShared = inputs;
   }
   const missApp = [...extShared].filter((f) => !appShared.has(f));
   const missExt = [...appShared].filter((f) => !extShared.has(f));
@@ -93,6 +106,17 @@ function checkSharedParity({ appEntry, entries }) {
     if (missApp.length) lines.push('  扩展挂了、App 没挂：' + missApp.join(', '));
     if (missExt.length) lines.push('  App 挂了、扩展没挂：' + missExt.join(', '));
     throw new Error(lines.join('\n'));
+  }
+  // §10.10：双端设置页核心共享模块必须同时打入 App 与 Extension options。
+  if (optionsShared) {
+    const missAppReq = REQUIRED_SETTINGS_SHARED.filter((f) => !appShared.has(f));
+    const missOptReq = REQUIRED_SETTINGS_SHARED.filter((f) => !optionsShared.has(f));
+    if (missAppReq.length || missOptReq.length) {
+      const lines = ['§10.10 设置页单源门：缺少必需的共享模块'];
+      if (missAppReq.length) lines.push('  App 缺少：' + missAppReq.join(', '));
+      if (missOptReq.length) lines.push('  Extension options 缺少：' + missOptReq.join(', '));
+      throw new Error(lines.join('\n'));
+    }
   }
   return { app: [...appShared].sort(), ext: [...extShared].sort() };
 }

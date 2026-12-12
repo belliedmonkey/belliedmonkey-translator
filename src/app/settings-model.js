@@ -14,18 +14,21 @@
 // model to drift — changing a value here changes what those modules see next time
 // they read, with no plumbing in between.
 //
-// 为什么这里的读写走 **raw chrome.storage.local**、不经 SettingsStore：
-// schema 的 default 会把「键不存在」伪装成「已配默认值」—— QuickSetup.prefill /
-// claimAndApply / ensureDefaults 必须分得清「用户从没配过」和「配了默认」的差别，
-// 而 SettingsStore.get() 的 default 兜底恰恰抹掉这个差别。写入同样走 raw set：
-// 写进 storage 后由 SettingsStore 的总线把新值送回快照（订阅者自动重画），model
-// 自己不再维护第二份快照 —— 旧 set() 尾上那截 depsOnWrite() 正则重画就此退役
-// （依赖行的重画改由 settings-view 订阅 store 总线承担，见那边的头注释）。
+// BEL-360（2026-12-13 §10.10）：schema 键的读写统一收口到 SettingsStore
+// （经 PageSettings.read / write，透传 ok:false 读失败语义，并用 SettingsStore.has(key)
+// 精确区分「存储里真实落过该键」与「缺键走 schema 默认兜底」）；非 schema 流程键
+// （optDetailMode / ownerFix257 / grant / quickEnhanced 等）走 raw storage。
 
 import PageText from '../lib/i18n.js';
 import Registry from '../lib/registry.js';
 import SETTINGS_SCHEMA from '../store/schema.js';
+import SettingsStore from '../store/settings-store.js';
 import { ownerPatchForKey } from '../shared/owner.js';
+import {
+  classifyGrantFailure as sharedClassifyGrantFailure,
+  grantFailureView as sharedGrantFailureView,
+  claimWithRetry as sharedClaimWithRetry,
+} from '../shared/grant.js';
 import * as TelemetrySession from './telemetry-session.js';
 
 // Same i18n as everything else (interaction-spec 「界面语言」: no hardcoded copy).
@@ -37,6 +40,7 @@ const t = PageText.t;
 // [flow] 标记（engineChosen/grantTail/grantBalance/onboardSeen/onboardResume），
 // 一次 get 无害。
 const KEYS = SETTINGS_SCHEMA.keysFor('app');
+const APP_KEY_SET = new Set(KEYS);
 
 // 「快速 | 详细」两档的模式键。UI 状态不是配置，不进 SETTINGS_SCHEMA（options.jsx
 // 同一条裁定）—— 也因此 SettingsStore 的 onStorageChanged 会跳过它：读写必须走 raw。
@@ -46,11 +50,95 @@ const DETAIL_KEY = 'optDetailMode';
 // 「这台设备的坏 owner 已经修过了吗」，不该出现在任何设置页或默认值表里。
 const OWNER_FIX_KEY = 'ownerFix257';
 
-function get(keys) {
-  return new Promise((res) => chrome.storage.local.get(keys, res));
+function hasPageSettings() {
+  return typeof PageSettings !== 'undefined' && PageSettings && typeof PageSettings.read === 'function';
 }
-function set(items) {
-  return new Promise((res) => chrome.storage.local.set(items, res));
+
+function rawGet(keys) {
+  return new Promise((res) => chrome.storage.local.get(keys, (v) => res(v || {})));
+}
+function rawSet(items) {
+  return new Promise((res, rej) => {
+    try {
+      chrome.storage.local.set(items, () => {
+        const le = (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.lastError) || null;
+        if (le) rej(new Error(le.message || String(le)));
+        else res();
+      });
+    } catch (e) { rej(e); }
+  });
+}
+
+async function initStore() {
+  if (!hasPageSettings()) return { ok: true, error: null };
+  return SettingsStore.init(KEYS);
+}
+
+function storeStatus() {
+  return SettingsStore.getSnapshot().status;
+}
+
+function storeError() {
+  return SettingsStore.getSnapshot().error;
+}
+
+function has(key) {
+  return SettingsStore.has(key);
+}
+
+// BEL-360：schema 键统一走 SettingsStore（用 has(k) 保留「缺键 ≠ 默认值」的精确语义，
+// 且在 status==='error' 时不伪造默认值）；非 schema 键走 raw storage。
+async function get(keys) {
+  const arr = Array.isArray(keys) ? keys : (typeof keys === 'string' ? [keys] : Object.keys(keys || {}));
+  if (!hasPageSettings()) return rawGet(keys);
+  const schemaKeys = [];
+  const extraKeys = [];
+  for (const k of arr) {
+    if (APP_KEY_SET.has(k)) schemaKeys.push(k);
+    else extraKeys.push(k);
+  }
+  const out = {};
+  if (schemaKeys.length) {
+    if (!SettingsStore.isReady()) await SettingsStore.init(KEYS);
+    if (SettingsStore.getSnapshot().status === 'ok') {
+      for (const k of schemaKeys) {
+        if (SettingsStore.has(k)) out[k] = SettingsStore.get(k);
+      }
+    }
+  }
+  if (extraKeys.length) {
+    Object.assign(out, await rawGet(extraKeys));
+  }
+  return out;
+}
+
+async function set(items) {
+  const patch = items || {};
+  const keys = Object.keys(patch);
+  if (!keys.length) return;
+  if (!hasPageSettings()) { await rawSet(patch); return; }
+  const schemaPatch = {};
+  const rawPatch = {};
+  for (const k of keys) {
+    if (k in SETTINGS_SCHEMA.spec) schemaPatch[k] = patch[k];
+    else rawPatch[k] = patch[k];
+  }
+  const hasSchema = Object.keys(schemaPatch).length > 0;
+  const hasRaw = Object.keys(rawPatch).length > 0;
+  if (hasSchema && !hasRaw) {
+    const r = await SettingsStore.setMany(schemaPatch);
+    if (r && r.ok === false) throw new Error(r.error || 'settings write failed');
+    return;
+  }
+  if (!hasSchema && hasRaw) {
+    const r = await PageSettings.write(rawPatch);
+    if (r && r.ok === false) throw new Error(r.error || 'settings write failed');
+    return;
+  }
+  // 混合写（如 ensureDefaults 带 ownerFix257、claimAndApply 带 grant mark）：保持单笔原子落盘，再同步 store。
+  const r = await PageSettings.write(patch);
+  if (r && r.ok === false) throw new Error(r.error || 'settings write failed');
+  await SettingsStore.init(KEYS);
 }
 
 // BEL-230 Q1：**账号**代际。它不是听译的会话 gen（listen-model 里另有一个），也不是
@@ -323,114 +411,20 @@ async function trackEngineSet(expectedEpoch) {
   } catch (_) {}
 }
 
-// BEL-271（P0）：领取失败的分类与**一次**自动重试。
-//
-// 旧行为：`claim()` 抛什么就原样往上传，UI 只看 `e.code === 'grant_unavailable'`
-// 就置「池子空了」；而网络失败 / 超时 / 5xx 在票面上全被归一成 legacy `unavailable`。
-// 于是连不上也显示「池子空了」，且一次都不重试。这里把两件事分开：
-//   · 分类用**已存在的** reason 五值（network / busy / server / revoked / other）
-//     加 HTTP status，legacy `code` 七值原样保留（telemetry-session 的那张表）。
-//   · 只有 network 与真正的 5xx 瞬时失败自动重试一次；401/403/revoked/429/池子空了
-//     一次都不重试（重试它们只会再失败一次，还会让用户以为是我们这边的问题）。
-const GRANT_RETRY_BACKOFF_MS = 600;
-const GRANT_REASON = ['network', 'busy', 'server', 'revoked', 'other'];
-
-function grantStatusOf(err) {
-  return Number(err && typeof err === 'object' ? err.status : 0) || 0;
-}
-function grantCodeOf(err) {
-  return String((err && typeof err === 'object' ? err.code : err) || '').toLowerCase();
-}
-
-// 纯函数：UI 与遥测共用同一份判定。`poolEmpty` 只认**服务端明确的池子空了** ——
-// grant.js 在 body.error 是 `unavailable` / `grant_unavailable` 时置 poolEmpty；
-// 本地的 `grant_unavailable`（没有 status，规格缺失）不算池子空了。
-// 分类表放在这一层（而不是只在 telemetry-session）：UI 也要用它决定文案与
-// 「池子空了」状态，而两个宿主/两条分支的 telemetry 形状不一定同步。reason 先看
-// 上游已经标好的值（幂等），没有才按 code + status 现算。
-function classifyReason(code, status, poolEmpty) {
-  if (code === 'offline' || code === 'network' || code === 'timeout' || code === 'fetch') return 'network';
-  if (code === 'busy' || code === 'rate_limited' || status === 429) return 'busy';
-  if (code === 'revoked' || code === 'grant_revoked' || code === 'signed_out'
-      || code === 'auth' || status === 401 || status === 403) return 'revoked';
-  if (poolEmpty || code === 'unavailable' || code === 'grant_unavailable'
-      || code === 'grant_misconfigured') return 'other';
-  if (code === 'server' || status >= 500) return 'server';
-  return 'other';
-}
-
+// BEL-271（P0）：失败分类与一次瞬时重试已收敛至 src/shared/grant.js（双端共用唯一实现）。
+// 这里薄转发并保持对外导出签名不变，供 settings-view 与测试调用。
 export function classifyGrantFailure(err) {
-  const code = grantCodeOf(err);
-  const status = grantStatusOf(err);
-  const given = String(err && typeof err === 'object' ? err.reason : '').toLowerCase();
-  const poolEmpty = !!(err && typeof err === 'object'
-    && (err.poolEmpty === true
-      || (status > 0 && (code === 'unavailable' || code === 'grant_unavailable'))));
-  const reason = GRANT_REASON.indexOf(given) >= 0 ? given : classifyReason(code, status, poolEmpty);
-  // 瞬时 = 网络/超时，或服务端 5xx（没有具名 error 的那种）。池子空了即使带 503
-  // 也不重试：它不是「这一次抖了」，重试只会再撞一次空池。
-  const transient = !poolEmpty && (reason === 'network' || (reason === 'server' && status >= 500));
-  return { code, status, reason, poolEmpty, transient, retryable: transient };
+  return sharedClassifyGrantFailure(err);
 }
 
-// UI 的 catch 只读这个：是否进入「池子空了」+ 该说哪句话。文案全部复用既有 key，
-// 不新增 key（i18n 的 13 份表一字不动）。网络/超时/5xx 给可重试的「连不上」，
-// 绝不出现「池子空了」。
 export function grantFailureView(err) {
-  const f = classifyGrantFailure(err);
-  const code = f.code;
-  let copy;
-  if (f.poolEmpty) {
-    copy = t('grant_err_unavailable', '不是你用完了 —— 是我们这边的免费额度池空了，正在补。先用自己的 key，或者稍后再来。');
-  } else if (f.reason === 'network' || (f.reason === 'server' && f.status >= 500)) {
-    copy = t('app_offline', '连不上服务器，检查网络后重试。');
-  } else if (f.reason === 'revoked') {
-    // 401/403 的响应体可能同时带一个 grant_invalid（失败矩阵里的 401 就是）；
-    // reason 已经按 status 判成 revoked，文案必须先按 revoked 收口，否则会被下面
-    // 的 code 分支改写成「认不出来了」—— 与票面的 copy_class=revoked 自相矛盾。
-    copy = t('grant_err_revoked', '这份免费额度已经停用了（退出登录或删除账号会停用它）。重新登录同一个账号就会回来，余额不变。');
-  } else if (code === 'grant_misconfigured' || code === 'misconfigured'
-      || (code === 'grant_unavailable' && f.status === 0)) {
-    copy = t('grant_err_misconfigured', '免费额度这条路我们这边配错了，已经记下。这不是你的问题；先用自己的 key。');
-  } else if (code === 'grant_invalid' || code === 'invalid') {
-    copy = t('grant_err_invalid', '这份免费额度认不出来了。到设置里重新领一次。');
-  } else if (f.reason === 'busy') {
-    copy = t('grant_err_busy', '这会儿请求太密了，等几秒再试。');
-  } else {
-    copy = String((err && err.message) || err);
-  }
-  return Object.assign({}, f, { copy });
+  return sharedGrantFailureView(err, t);
 }
 
-function annotateGrantFailure(err, f, attempts) {
-  if (!err || typeof err !== 'object') return;
-  try {
-    err.reason = f.reason;
-    err.poolEmpty = f.poolEmpty;
-    err.retryable = f.transient;
-    err.attempts = attempts;
-  } catch (_) {}
-}
-
-// 只重试一次。`o.retryDelayMs` 是测试口（生产不传 = 600ms 退避）；不写成 0
-// 是为了让真实用户那一次重试真的等一拍，而不是紧接着再打一次。
 async function claimWithRetry(o) {
-  let attempts = 0;
-  for (;;) {
-    attempts++;
-    try {
-      return await LearnGrant.claim();
-    } catch (e) {
-      const f = classifyGrantFailure(e);
-      if (f.transient && attempts <= 1) {
-        const wait = Number(o && o.retryDelayMs);
-        await new Promise((res) => setTimeout(res, wait >= 0 ? wait : GRANT_RETRY_BACKOFF_MS));
-        continue;
-      }
-      annotateGrantFailure(e, f, attempts);
-      throw e;
-    }
-  }
+  return sharedClaimWithRetry(Object.assign({}, o, {
+    claimFn: () => LearnGrant.claim(),
+  }));
 }
 
 // 领额度 → 写进三槽 → 记 engine_set → 三行自检回执。**这一段是共用的**：
@@ -514,8 +508,9 @@ function hooks() { return _hooks || {}; }
 // 是 async、shell 的 openSettings「paint 之后再滚」要等它跑完；换通知制后时序由
 // 返回值保住。requestDetail 同理：shell 要「切完档再滚」，订阅者的 setDetailFn
 // 返回 promise，收集后 await。
-function notifySettingsShown(session) {
+async function notifySettingsShown(session) {
   _session = session || null;
+  try { await initStore(); } catch (_) {}
   const ps = _shownSubs.map((fn) => { try { return fn(); } catch (_) { return null; } });
   return Promise.all(ps).then(() => {});
 }
@@ -551,7 +546,7 @@ function writeStoredDetail(on) {
 }
 
 export default {
-  KEYS, DETAIL_KEY, get, set, ensureDefaults, engineById, sttSupportedBases, myLangOf,
+  KEYS, DETAIL_KEY, initStore, storeStatus, storeError, has, get, set, ensureDefaults, engineById, sttSupportedBases, myLangOf,
   priceText, tallyText, writeRules, liveTtsConfigure, syncLiveTts, markEngineChosen, trackEngineSet,
   claimAndApply, classifyGrantFailure, grantFailureView, applyQuickSetup,
   keyOwnerPatch, withKeyOwner, saveModelKey, correctKeyOwners,

@@ -4577,5 +4577,14 @@
   },
   "diag_upload_hint": {
     "message": "Standardmäßig aktiv. Sendet nur eine zufällige Installations-ID, Ereignisnamen und Zähler (Modell-Downloads, Engine-Start, Anmeldung) – niemals gelesene oder übersetzte Texte, URLs, Konten oder Schlüssel. Beim Ausschalten stoppt der Versand sofort."
+  },
+  "engine_keys_status_grant": {
+    "message": "Gratis-Guthaben · {left} übrig"
+  },
+  "engine_keys_status_test_failed": {
+    "message": "Verbindungstest fehlgeschlagen · Prüfen"
+  },
+  "options_browser_ext_group": {
+    "message": "Browser-Erweiterung"
   }
 }

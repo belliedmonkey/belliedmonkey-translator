@@ -4578,5 +4578,14 @@
   },
   "diag_upload_hint": {
     "message": "默认开启。仅发送随机安装 ID、事件名与计数（模型下载、引擎加载、登录阶段等），不含你读过或翻译过的任何文字、URL、账号或密钥。关闭后即刻停止自动发送。"
+  },
+  "engine_keys_status_grant": {
+    "message": "免费额度 · 剩 {left}"
+  },
+  "engine_keys_status_test_failed": {
+    "message": "连接测试失败 · 需检查"
+  },
+  "options_browser_ext_group": {
+    "message": "浏览器扩展专属"
   }
 }

@@ -4577,5 +4577,14 @@
   },
   "diag_upload_hint": {
     "message": "Ativado por padrão. Envia apenas um ID de instalação aleatório, nomes de eventos e contadores (downloads de modelos, carregamento do motor, login) — nunca textos lidos ou traduzidos, URLs, contas ou chaves. Desativar interrompe o envio imediatamente."
+  },
+  "engine_keys_status_grant": {
+    "message": "Crédito grátis · resta {left}"
+  },
+  "engine_keys_status_test_failed": {
+    "message": "Teste falhou · Verificar"
+  },
+  "options_browser_ext_group": {
+    "message": "Extensão do navegador"
   }
 }

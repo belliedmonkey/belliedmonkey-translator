@@ -14,6 +14,8 @@ const { describe, test, ok, eq } = require('./harness');
 const ROOT = path.join(__dirname, '..');
 const VIEW = fs.readFileSync(path.join(ROOT, 'src/app/settings-view.jsx'), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '');
+const SETTINGS_SHELL = fs.readFileSync(path.join(ROOT, 'src/shared/settings/SettingsShell.jsx'), 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, '');
 const CSS = fs.readFileSync(path.join(ROOT, 'app/style.css'), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -39,7 +41,8 @@ describe('BEL-335 · 设置子页标题光学微调', () => {
     eq(-top, bottom - 8, '上移量必须由 margin-bottom 等量补回（原 margin-bottom = 8px）');
     // 只许用外边距平移；transform / top 会把标题行盒或后续布局带走。
     ok(!/(?:transform|translate|position)\s*:/.test(title), '标题混入了位移/定位写法：' + title);
-    ok(/id="settings-subpage-title">\{subpageTitle\(page, t\)\}/.test(VIEW),
+    ok(/id="settings-subpage-title">\{subpageTitle\}/.test(SETTINGS_SHELL)
+      && /subpageTitle=\{subpageTitle\(page, t\)\}/.test(VIEW),
       '子页标题文案/数据源被改');
   });
 
@@ -52,7 +55,8 @@ describe('BEL-335 · 设置子页标题光学微调', () => {
     const head = ruleIn(narrow, '#app-settings #settings-subpage-head');
     ok(/margin-top\s*:\s*-6px/.test(head), '子页顶栏整体位移被改：' + head);
     ok(/gap\s*:\s*7px/.test(head), '子页顶栏节奏被改：' + head);
-    ok(/id="settings-subpage-back"[\s\S]{0,120}\{t\('settings_back', '返回'\)\}/.test(VIEW),
+    ok(/id="settings-subpage-back"[\s\S]{0,120}\{t\('settings_back', '返回'\)\}/.test(SETTINGS_SHELL)
+      && /onBackHome=\{\(\) => goPage\('home'\)\}/.test(VIEW),
       '子页「返回」文案/出口被改');
   });
 

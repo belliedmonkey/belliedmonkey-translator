@@ -4577,5 +4577,14 @@
   },
   "diag_upload_hint": {
     "message": "Activé par défaut. Envoie uniquement un identifiant d'installation aléatoire, les noms d'événements et des compteurs (téléchargements de modèles, chargement du moteur, connexion) — jamais de texte lu ou traduit, ni URL, compte ou clé. La désactivation arrête immédiatement l'envoi automatique."
+  },
+  "engine_keys_status_grant": {
+    "message": "Crédit gratuit · {left} restant"
+  },
+  "engine_keys_status_test_failed": {
+    "message": "Échec du test · À vérifier"
+  },
+  "options_browser_ext_group": {
+    "message": "Extension navigateur"
   }
 }
