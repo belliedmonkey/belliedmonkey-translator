@@ -287,15 +287,25 @@ governed by the same human-review rule above. Key invariants:
   gate** over `dist-china/` (fails on `/ChatGPT|OpenAI|Claude|api.openai|api.anthropic/i`).
   Any change to china-flavor providers/labels must keep that gate green.
 
+## Linear 状态实时同步（强制，2026-12-12 用户裁定）
+
+**每次动作都必须同步更新对应的 Linear 相关项（`BEL-*`），确保 Linear 永远反映项目的最新状态。**
+
+- **必须更新的时机**：开始推进（状态 / 进展）、提交或合入 PR、完成测试 / 验证 / 评测、发现附带问题需另建后续单（并关联原票）、停点变化或阻塞解除、收到用户新裁定、以及认关结案。
+- **更新内容要求**：每次评论或建单须写明 **做了什么、实测/回读结果与证据指针（commit / PR / 报告路径或校验摘要）、当前停点或下一步**；严禁写入任何密钥、令牌、邮箱或用户敏感信息。
+- **关票边界**：只有满足验收且获用户明确认关许可时，才可将票标为 `Done`；未获许可只更新评论与进展，不擅自关票。
+- **无写入通路时的诚实兜底**：若当前机器或会话未配置 Linear API / MCP / CLI，**不得假装已更新，也不得绕过鉴权**；必须在当次汇报中明确标注「Linear 未写入（阻塞）」，同步给出可直接落单的完整文本与目标状态，待通路恢复后第一时间补齐。
+
 ## Change documentation — every change gets a GitHub issue
 
-**All changes must be recorded in a GitHub issue** (`gh issue create`) that
-captures, for each problem addressed: the **problem** (what was wrong + how it was
-observed), the **solution** (what changed and where), and the **reasoning behind
-it** (root cause, why this approach, trade-offs/alternatives considered). Keep the
-issue updated as related work lands, and reference it from commits/PRs. The goal
-is a durable record of not just *what* changed but *why* — so the thinking behind
-each fix is preserved, not just the diff.
+**All changes must be recorded in a GitHub issue** (`gh issue create`) — or in the
+corresponding **Linear issue (`BEL-*`)**, which is the live source of truth for
+project task tracking (see above) — capturing, for each problem addressed: the
+**problem** (what was wrong + how it was observed), the **solution** (what changed
+and where), and the **reasoning behind it** (root cause, why this approach,
+trade-offs/alternatives considered). Keep the issue updated as related work lands,
+and reference it from commits/PRs. The goal is a durable record of not just *what*
+changed but *why* — so the thinking behind each fix is preserved, not just the diff.
 
 ## Release state — never inferred from this repo
 
