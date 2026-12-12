@@ -527,23 +527,41 @@ TestFlight 上发现哑 / 回声 / 语言对跳掉 → 再出包」的循环，�
 | 抽查 | iPhone 14 Pro（USB） | iOS 硬件差异点 | devicectl / XCUITest |
 | 终验 | iPhone 15 Pro（TestFlight） | 听感、中断、锁屏 | 用户 |
 
-**机制（三件，全部 DEBUG-only，Release 包里符号不存在）：**
+**机制（三件 + BEL-361 双层 RT 探针，全部 DEBUG-only，Release 包里符号不存在）：**
 
 1. `app/test-harness.js` → `window.__mtTest`（`say` / `partial` / `runAsync` / `state` /
-   `waitFor`）。只在 `buildAppBundle` 收到 `opts.testHarness` 时进包；正常 `node build.js`
+   `waitFor` / `rt`）。只在 `buildAppBundle` 收到 `opts.testHarness` 时进包；正常 `node build.js`
    不带它（npm test 有门：不带该 opt 构建出的 Script.js 出现 `__mtTest` 即红）。它自己
    不发起任何网络请求 —— 没有端点的包里它是死代码。**只注入事件、只读状态，不替 App
    做决定**：`say()` 伪装的是「麦克风听到了这句」（原生事件 `stt-final`），朗读走页面
    自己的真管线 —— 模拟器层（无声学回环）与 Mac 层（真回环）因此能用同一份 case。
-2. `app/native/test-bridge.swift` → `MTTestBridge`：DEBUG-only 的 localhost 控制端点，
+   - **BEL-361 (T2-0) JS 侧按钮 RT 探针（`window.__mtTest.rt`）**：暴露 `install()` / `start()` /
+     `measure(label, triggerFn, donePred, opts)` / `summary()` / `reset()` / `spans()` / `percentile(arr, p)`；
+     通过 `MutationObserver` + 双 `requestAnimationFrame` 量 `rt_fb_ms`、通过 `donePred` + `rAF` 量
+     `rt_done_ms`，同时收集 `PerformanceObserver({ entryTypes: ['longtask'] })`（不可用时优雅降级）
+     与 `rAF` 帧间隔 `maxFrameGapMs`（>50ms 记卡帧）。
+2. `app/native/test-bridge.swift` → `MTTestBridge` + `MTPerfSpans`：DEBUG-only 的 localhost 控制端点，
    只绑 127.0.0.1，在 127.0.0.1:8790–8799 扫第一个空口（开发机上固定口会被占 ——
    2026-10-05 实测本机 8790 躺着一个 Python http.server；驱动对同一段范围逐个 /ping
-   找活的），`GET /ping` 探活、`POST /eval` 在 WKWebView 里求值 JS 回 JSON。
-   整份 `#if DEBUG` —— 编译器裁掉，不是运行时关掉。抽查（发版前随手跑一次）：
-   `strings <Release 可执行文件> | grep MTTestBridge` ⇒ 必须为空。
-3. `scripts/test-mac.js`（`npm run test:mac`）：重建带 harness 的 App 包 → `app:sync` →
-   xcodebuild macOS Debug → 起 App → 等 `/ping` → 跑 case → `screencapture` 留证。
-   iOS 模拟器层复用同一个端点：模拟器进程就是 Mac 进程，它的 127.0.0.1 就是宿主的。
+   找活的），端点列表：
+   - `GET /ping` 探活、`POST /eval` 在 WKWebView 里求值 JS 回 JSON；
+   - `GET /perf` 返回 `MTPerfSpans` 线程安全环形缓冲（512 条，记录 `name` / `durMs` / `isMainThread` / `ts` / `meta`）的 JSON 数组；
+   - `POST /perf/reset` 清空原生 span 缓冲。
+   6 条原生热桥（`speech-bridge.swift` / `audio-bridge.swift` / `http-bridge.swift` /
+   `secure-store-bridge.swift` / `vault-bridge.swift` / `quick-panel.swift`）的埋点 100% 裹在
+   `#if DEBUG ... #endif` 内；整份 `test-bridge.swift` 同样 `#if DEBUG` —— 编译器裁掉，不是运行时关掉。
+   抽查（发版前随手跑一次）：`strings <Release 可执行文件> | grep -E 'MTTestBridge|MTPerfSpans'` ⇒ 必须为空。
+3. 矩阵驱动脚本：
+   - `scripts/verify-app-rt.js`（Tier 0 无头 Chrome CDP）：按出货 `Base.lproj/Main.html` 布局
+     驱动 `--flavor global` / `--flavor china` × 窄（`390×844`）/ 宽（`1024×768`），临时构建带
+     `testHarness: true` 的包（绝不污染 `dist-app*`），零网络 `$0.00` 跑 N=10 核心按钮 RT 基准，
+     产出结构化 JSON 与 Markdown 汇总（预优化基线落盘 `docs/baselines/app-rt-baseline-pre-opt.md`）。
+   - `scripts/test-mac.js`（`npm run test:mac`，Tier 1 Mac 音频 + RT 台）：重建带 harness 的 App 包 → `app:sync` →
+     xcodebuild macOS Debug → 起 App → 等 `/ping` → 跑 case → `screencapture` 留证；支持 `--flavor china`、
+     `--wide` / `--narrow`、`--rt`（采集 JS RT + `GET /perf` 原生 span）。
+   - `scripts/test-ios-sim.js`（Tier 1 iOS 模拟器驱动）：复用同一 `127.0.0.1:8790–8799` 端点
+     （模拟器进程就是 Mac 进程，它的 127.0.0.1 就是宿主的），支持 `--flavor global|china`、
+     `--device iphone|ipad`、`--skip-build`、`--probe`、`--rt`（联动 `/perf` 与 `/perf/reset`）。
    沙盒注意：App Store 包是 sandboxed，**监听端口要 `ENABLE_INCOMING_NETWORK_CONNECTIONS`**
    —— 驱动只在这条 Debug 命令行上给；Release 归档不带它，App Store 的 entitlement 一个
    字节不变。判据是端点真的 /ping 得通，不是「构建没报错」。

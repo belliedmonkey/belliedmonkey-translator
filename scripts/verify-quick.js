@@ -19,7 +19,27 @@ const { launchChrome } = require(path.join(ROOT, 'test/layout/chrome.js'));
 const { CDP } = require(path.join(ROOT, 'test/layout/cdp.js'));
 const { installSweep, sweepBoth, setScheme } = require(path.join(ROOT, 'scripts/lib/sweep.js'));
 
-const SRC = path.join(ROOT, 'dist-app');
+const ARGV = process.argv.slice(2);
+const FLAVOR = (() => {
+  const i = ARGV.indexOf('--flavor');
+  if (i >= 0 && ARGV[i + 1] === 'china') return 'china';
+  return ARGV.includes('--flavor=china') ? 'china' : 'global';
+})();
+const VP = (() => {
+  if (ARGV.includes('--narrow')) return { width: 390, height: 844, mobile: true };
+  if (ARGV.includes('--wide')) return { width: 1024, height: 768, mobile: false };
+  const i = ARGV.indexOf('--viewport');
+  const raw = i >= 0 ? String(ARGV[i + 1] || '') : '';
+  const m = raw.match(/^(\d+)x(\d+)$/i);
+  if (m) {
+    const w = parseInt(m[1], 10);
+    const h = parseInt(m[2], 10);
+    return { width: w, height: h, mobile: w < 720 };
+  }
+  return null;
+})();
+const APP_DIR = FLAVOR === 'china' ? 'dist-app-china' : 'dist-app';
+const SRC = path.join(ROOT, APP_DIR);
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 setTimeout(() => { console.log('\n✗ 超时（120s），没有结论'); process.exit(2); }, 120000).unref();
@@ -81,11 +101,11 @@ const PRELUDE = `(() => {
 
 async function main() {
   for (const f of ['Main.html', 'Script.js', 'Style.css']) {
-    if (!fs.existsSync(path.join(SRC, f))) { console.error(`✗ dist-app/${f} 不存在 —— 先跑 node build.js`); process.exit(1); }
+    if (!fs.existsSync(path.join(SRC, f))) { console.error(`✗ ${APP_DIR}/${f} 不存在 —— 先跑 node build.js${FLAVOR === 'china' ? ' --flavor china' : ''}`); process.exit(1); }
   }
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const chrome = await launchChrome(['--window-size=420,520']);
+  const chrome = await launchChrome([`--window-size=${VP ? `${VP.width},${VP.height}` : '420,520'}`]);
   const problems = [];
   const need = (c, msg) => { if (!c) problems.push(msg); else process.stdout.write('.'); };
   let cdp, sessionId;
@@ -97,6 +117,11 @@ async function main() {
     await cdp.send('Runtime.enable', {}, sessionId);
     cdp.listeners.push({ event: 'Runtime.exceptionThrown', fn: (p) => problems.push('EXCEPTION ' + ((p.exceptionDetails.exception || {}).description || p.exceptionDetails.text)) });
     await cdp.send('Page.enable', {}, sessionId);
+    if (VP) {
+      await cdp.send('Emulation.setDeviceMetricsOverride', {
+        width: VP.width, height: VP.height, deviceScaleFactor: 2, mobile: VP.mobile,
+      }, sessionId);
+    }
     const E = (x) => evalIn(cdp, sessionId, x);
     const show = (m) => E(`(AppQuick._fromNative(${JSON.stringify(Object.assign({ type: 'quick-show' }, m))}), 'ok')`);
     const dom = async () => JSON.parse(await E(`JSON.stringify({

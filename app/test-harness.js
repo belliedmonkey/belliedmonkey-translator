@@ -57,8 +57,371 @@
   // 保活定时器（ka()）。
   let kaTimer = null;
 
+  // ── BEL-361 (T2-0)：双层按钮 RT 探针（JS 侧）─────────────────────────────
+  // 只挂在 testHarness 构建上，不发任何请求；配合原生 MTPerfSpans（/perf）做端到端归因。
+  const rtState = {
+    installed: false,
+    po: null,
+    longTasks: [],
+    spans: [],
+  };
+
+  function rtPerfNow() {
+    try {
+      if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+        return performance.now();
+      }
+    } catch (_) {}
+    return Date.now();
+  }
+
+  function rtRound2(v) {
+    return Math.round(Number(v) * 100) / 100;
+  }
+
+  function rtPercentile(arr, p) {
+    const nums = (Array.isArray(arr) ? arr : [])
+      .filter((x) => typeof x === 'number' && Number.isFinite(x))
+      .sort((a, b) => a - b);
+    if (!nums.length) return null;
+    if (nums.length === 1) return rtRound2(nums[0]);
+    const clamped = Math.max(0, Math.min(100, Number(p) || 0));
+    const pos = (clamped / 100) * (nums.length - 1);
+    const lo = Math.floor(pos);
+    const hi = Math.ceil(pos);
+    if (lo === hi) return rtRound2(nums[lo]);
+    return rtRound2(nums[lo] + (nums[hi] - nums[lo]) * (pos - lo));
+  }
+
+  function rtStats(arr) {
+    const nums = (Array.isArray(arr) ? arr : [])
+      .filter((x) => typeof x === 'number' && Number.isFinite(x));
+    if (!nums.length) return { p50: null, p90: null, p99: null, max: null, n: 0 };
+    let mx = nums[0];
+    for (let i = 1; i < nums.length; i++) if (nums[i] > mx) mx = nums[i];
+    return {
+      p50: rtPercentile(nums, 50),
+      p90: rtPercentile(nums, 90),
+      p99: rtPercentile(nums, 99),
+      max: rtRound2(mx),
+      n: nums.length,
+    };
+  }
+
+  function rtInstall() {
+    if (rtState.installed) return true;
+    rtState.installed = true;
+    try {
+      if (typeof PerformanceObserver === 'function') {
+        const po = new PerformanceObserver((list) => {
+          try {
+            const entries = (list && typeof list.getEntries === 'function') ? list.getEntries() : [];
+            for (let i = 0; i < entries.length; i++) {
+              const e = entries[i];
+              if (!e) continue;
+              rtState.longTasks.push({
+                name: String(e.name || 'longtask'),
+                startTime: rtRound2(e.startTime || 0),
+                duration: rtRound2(e.duration || 0),
+              });
+              if (rtState.longTasks.length > 512) rtState.longTasks.shift();
+            }
+          } catch (_) {}
+        });
+        po.observe({ entryTypes: ['longtask'] });
+        rtState.po = po;
+      }
+    } catch (_) {
+      rtState.po = null;
+    }
+    return true;
+  }
+
+  function rtStop() {
+    if (rtState.po) {
+      try { rtState.po.disconnect(); } catch (_) {}
+      rtState.po = null;
+    }
+    rtState.installed = false;
+    return true;
+  }
+
+  function rtReset() {
+    rtState.spans = [];
+    rtState.longTasks = [];
+    return true;
+  }
+
+  function rtResolveTargets(rootOpt) {
+    const out = [];
+    if (rootOpt) {
+      const node = typeof rootOpt === 'string'
+        ? (typeof document !== 'undefined' && document.querySelector ? document.querySelector(rootOpt) : null)
+        : rootOpt;
+      if (node) out.push(node);
+      return out;
+    }
+    const app = el('app');
+    const rev = el('review-view');
+    if (app) out.push(app);
+    if (rev && rev !== app) out.push(rev);
+    if (!out.length && typeof document !== 'undefined') {
+      const fb = document.body || document.documentElement;
+      if (fb) out.push(fb);
+    }
+    return out;
+  }
+
+  function rtMeasure(label, triggerFn, donePred, opts) {
+    rtInstall();
+    const o = opts || {};
+    const timeoutMs = Number(o.timeoutMs) > 0 ? Number(o.timeoutMs) : 5000;
+    const pollMs = Number(o.pollMs) > 0 ? Number(o.pollMs) : 8;
+    const raf = (typeof requestAnimationFrame === 'function')
+      ? (cb) => requestAnimationFrame(cb)
+      : (cb) => setTimeout(() => cb(rtPerfNow()), 16);
+    const caf = (typeof cancelAnimationFrame === 'function')
+      ? (id) => cancelAnimationFrame(id)
+      : (id) => clearTimeout(id);
+
+    return new Promise((resolve) => {
+      const t0 = rtPerfNow();
+      const ltStartIdx = rtState.longTasks.length;
+      let prevRaf = t0;
+      let maxFrameGapMs = 0;
+      let jankFrames = 0;
+      let rafTicks = 0;
+      let mutated = false;
+      let fbAt = null;
+      let fbScheduled = false;
+      let doneAt = null;
+      let doneScheduled = false;
+      let finished = false;
+      let syncMs = 0;
+      let rafHandle = null;
+      let pollHandle = null;
+      let timeoutHandle = null;
+      let mo = null;
+
+      function cleanup() {
+        if (mo) { try { mo.disconnect(); } catch (_) {} mo = null; }
+        if (rafHandle != null) { try { caf(rafHandle); } catch (_) {} rafHandle = null; }
+        if (pollHandle != null) { clearInterval(pollHandle); pollHandle = null; }
+        if (timeoutHandle != null) { clearTimeout(timeoutHandle); timeoutHandle = null; }
+      }
+
+      function finish(timedOut) {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        const tEnd = rtPerfNow();
+        const ltSlice = [];
+        let ltMax = 0;
+        for (let i = Math.max(0, ltStartIdx - 4); i < rtState.longTasks.length; i++) {
+          const lt = rtState.longTasks[i];
+          const ltEnd = lt.startTime + lt.duration;
+          if (ltEnd >= t0 - 1 && lt.startTime <= tEnd + 1) {
+            ltSlice.push(lt);
+            if (lt.duration > ltMax) ltMax = lt.duration;
+          }
+        }
+        const finalFb = fbAt == null ? null : rtRound2(fbAt);
+        let finalDone = doneAt == null ? null : rtRound2(doneAt);
+        if (finalFb != null && finalDone != null && finalDone < finalFb) {
+          finalDone = finalFb;
+        }
+        const rec = {
+          label: String(label || 'unnamed'),
+          t0: rtRound2(t0),
+          sync_ms: rtRound2(syncMs),
+          rt_fb_ms: finalFb,
+          rt_done_ms: finalDone,
+          timedOut: !!timedOut,
+          mutated,
+          maxFrameGapMs: rtRound2(maxFrameGapMs),
+          jankFrames,
+          longTaskCount: ltSlice.length,
+          longTaskMaxMs: rtRound2(ltMax),
+          longTasks: ltSlice,
+        };
+        rtState.spans.push(rec);
+        if (rtState.spans.length > 1000) rtState.spans.shift();
+        resolve(rec);
+      }
+
+      function maybeFinish() {
+        if (finished) return;
+        if (doneAt != null && fbAt != null) finish(false);
+      }
+
+      function scheduleFb() {
+        if (fbScheduled || finished) return;
+        fbScheduled = true;
+        raf(() => {
+          if (finished) return;
+          raf(() => {
+            if (finished) return;
+            if (fbAt == null) fbAt = rtPerfNow() - t0;
+            maybeFinish();
+          });
+        });
+      }
+
+      function scheduleDone() {
+        if (doneScheduled || finished) return;
+        doneScheduled = true;
+        if (!fbScheduled) scheduleFb();
+        if (rafTicks < 1) {
+          // 同步落定时保证落到提交帧后（双 rAF），与 rt_fb_ms 同口径。
+          raf(() => {
+            if (finished) return;
+            raf(() => {
+              if (finished) return;
+              doneAt = rtPerfNow() - t0;
+              if (fbAt == null) fbAt = doneAt;
+              maybeFinish();
+            });
+          });
+        } else {
+          raf(() => {
+            if (finished) return;
+            doneAt = rtPerfNow() - t0;
+            if (fbAt == null) fbAt = doneAt;
+            maybeFinish();
+          });
+        }
+      }
+
+      function checkDone() {
+        if (doneScheduled || finished) return;
+        if (typeof donePred !== 'function') {
+          if (mutated) scheduleDone();
+          return;
+        }
+        let ok = false;
+        try { ok = !!donePred(); } catch (_) { ok = false; }
+        if (ok) scheduleDone();
+      }
+
+      function tickFrame() {
+        if (finished) return;
+        const now = rtPerfNow();
+        const gap = now - prevRaf;
+        if (gap > maxFrameGapMs) maxFrameGapMs = gap;
+        if (gap > 50) jankFrames++;
+        prevRaf = now;
+        rafTicks++;
+        checkDone();
+        if (!finished) rafHandle = raf(tickFrame);
+      }
+
+      if (typeof MutationObserver === 'function') {
+        try {
+          mo = new MutationObserver(() => {
+            if (finished) return;
+            if (!mutated) {
+              mutated = true;
+              scheduleFb();
+            }
+            checkDone();
+          });
+          const targets = rtResolveTargets(o.root);
+          for (let i = 0; i < targets.length; i++) {
+            mo.observe(targets[i], {
+              attributes: true,
+              childList: true,
+              subtree: true,
+              characterData: true,
+            });
+          }
+        } catch (_) { mo = null; }
+      }
+
+      rafHandle = raf(tickFrame);
+      pollHandle = setInterval(checkDone, pollMs);
+      timeoutHandle = setTimeout(() => finish(true), timeoutMs);
+
+      try {
+        const ret = typeof triggerFn === 'function' ? triggerFn() : null;
+        syncMs = rtPerfNow() - t0;
+        if (ret && typeof ret.then === 'function') {
+          ret.then(() => { checkDone(); }, () => { checkDone(); });
+        }
+      } catch (_) {
+        syncMs = rtPerfNow() - t0;
+      }
+
+      if (typeof donePred === 'function') checkDone();
+    });
+  }
+
+  function rtSummary() {
+    const groups = Object.create(null);
+    const order = [];
+    for (let i = 0; i < rtState.spans.length; i++) {
+      const s = rtState.spans[i];
+      if (!groups[s.label]) {
+        groups[s.label] = [];
+        order.push(s.label);
+      }
+      groups[s.label].push(s);
+    }
+    const byLabel = {};
+    const rows = [];
+    for (let i = 0; i < order.length; i++) {
+      const label = order[i];
+      const list = groups[label];
+      const syncVals = list.filter((x) => !x.timedOut && x.sync_ms != null).map((x) => x.sync_ms);
+      const fbVals = list.filter((x) => !x.timedOut && x.rt_fb_ms != null).map((x) => x.rt_fb_ms);
+      const doneVals = list.filter((x) => !x.timedOut && x.rt_done_ms != null).map((x) => x.rt_done_ms);
+      const timedOut = list.filter((x) => x.timedOut).length;
+      let maxGap = 0;
+      let jank = 0;
+      let ltCount = 0;
+      let ltMax = 0;
+      for (let j = 0; j < list.length; j++) {
+        if (list[j].maxFrameGapMs > maxGap) maxGap = list[j].maxFrameGapMs;
+        jank += list[j].jankFrames || 0;
+        ltCount += list[j].longTaskCount || 0;
+        if (list[j].longTaskMaxMs > ltMax) ltMax = list[j].longTaskMaxMs;
+      }
+      const row = {
+        label,
+        n: list.length,
+        ok: list.length - timedOut,
+        timedOut,
+        sync_ms: rtStats(syncVals),
+        rt_fb_ms: rtStats(fbVals),
+        rt_done_ms: rtStats(doneVals),
+        maxFrameGapMs: rtRound2(maxGap),
+        jankFrames: jank,
+        longTaskCount: ltCount,
+        longTaskMaxMs: rtRound2(ltMax),
+      };
+      byLabel[label] = row;
+      rows.push(row);
+    }
+    return {
+      total: rtState.spans.length,
+      byLabel,
+      rows,
+    };
+  }
+
   window.__mtTest = {
-    v: 2,   // 2 = 加了 H1（LID 注入）与 H3（按住说驱动）
+    v: 3,   // 3 = 加了 BEL-361 (T2-0) 双层按钮 RT 探针 __mtTest.rt
+
+    // BEL-361 (T2-0) JS 侧按钮 RT 探针
+    rt: {
+      install: rtInstall,
+      start: rtInstall,
+      stop: rtStop,
+      reset: rtReset,
+      spans: () => rtState.spans.slice(),
+      measure: rtMeasure,
+      summary: rtSummary,
+      percentile: rtPercentile,
+    },
 
     // 「麦克风听到了一句定稿」。conf 默认 0.95：回声闸的判据是文本相似度，不是置信度，
     // 这里只是让下游的置信度过滤不拦它。

@@ -198,6 +198,10 @@ final class MTHttpBridge: NSObject, WKScriptMessageHandler {
               installed.contains(webView),
               let body = message.body as? [String: Any],
               let id = body["id"] as? String else { return }
+#if DEBUG
+        let _sp = MTPerfSpans.begin("http.msg")
+        defer { MTPerfSpans.end(_sp, meta: (body["cancel"] as? Bool) == true ? "cancel" : String(body["method"] as? String ?? "GET").uppercased()) }
+#endif
 
         if (body["cancel"] as? Bool) == true {
             lock.lock()
@@ -237,9 +241,15 @@ final class MTHttpBridge: NSObject, WKScriptMessageHandler {
             }
         }
 
+#if DEBUG
+        let _reqSpan = MTPerfSpans.begin("http.fetch")
+#endif
         let runner = MTHttpRunner(id: id, request: req,
                                   maxBytes: Self.maxResponseBytes,
                                   timeout: Self.hardTimeout) { [weak self, weak webView] result in
+#if DEBUG
+            MTPerfSpans.end(_reqSpan, meta: method)
+#endif
             guard let self = self else { return }
             // 先把 runner 摘掉，再判 webView：页面已经销毁时也不能把这一条留在字典里。
             self.lock.lock()

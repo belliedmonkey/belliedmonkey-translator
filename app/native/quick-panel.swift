@@ -258,6 +258,10 @@ final class MTQuickPanel: NSObject, WKScriptMessageHandler {
     }
 
     private func present(_ message: [String: Any], focus: Bool, force: Bool = false) {
+#if DEBUG
+        let _sp = MTPerfSpans.begin("quickPanel.present")
+        defer { MTPerfSpans.end(_sp, meta: (message["via"] as? String) ?? "") }
+#endif
         buildIfNeeded(force: force)
         guard let p = panel else { return }
         var m = message
@@ -328,6 +332,10 @@ final class MTQuickPanel: NSObject, WKScriptMessageHandler {
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any], let type = body["type"] as? String else { return }
+#if DEBUG
+        let _sp = MTPerfSpans.begin("quickPanel.msg")
+        defer { MTPerfSpans.end(_sp, meta: type) }
+#endif
         switch type {
         case "quick-ready":
             ready = true
