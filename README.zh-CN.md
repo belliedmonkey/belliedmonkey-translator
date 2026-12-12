@@ -271,7 +271,7 @@ Web Component 也覆盖了 —— 开放的 shadow root 会被遍历，所以把
 |---|---|---|
 | **总索引** | 全部六类评测与实验汇总（肯定结论与否定结论同等留档） | [`docs/evaluations.md`](docs/evaluations.md) |
 | **候选模型评测与拒选** | 含 `Gemini 4 Live Translate`（`rejected`，BEL-340）、`Gemini Transcribe Live 1`（`rejected`，BEL-348）及自托管 ASR/同传/TTS 候选 | [`models/README.md`](models/README.md) |
-| **可复现 QA 与端到端实验** | 6 项完整实验（`sa-sv-36`、`e2e-b1`、`b1b`、`b1c`、`b2`、`b2c`）：识别与翻译瓶颈、评委校准、`seed` 不可控复现与自我纠偏 | [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) |
+| **可复现 QA 与端到端实验** | 7 项完整实验（`sa-sv-36`、`e2e-b1`–`b2c`、`bel20-nondiag-effect-gate`）：识别与翻译瓶颈、评委校准、`seed` 不可控复现与 iPhone 听译效果门对照 | [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) |
 | **真实端点参数与性能台账** | 16 个主机 74 条实测（`19 采纳` · `34 否决` · `15 可达`），含思考 token 扫描、ASR/TTS 与真 Chrome CORS 探针 | [`docs/model-recommendations.md`](docs/model-recommendations.md) |
 | **分形态基线协议与夹具** | 12 形态 × 11 阶段（132 格）清点、只抽取离线运行器、已听审 FLEURS/ASCEND 参考集 | [`docs/baselines/README.md`](docs/baselines/README.md) |
 | **业界水位与分句契约** | 2026-11 水位快照 + 听译 cascade 分句契约（`BEL-20`） | [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md) · [`docs/cascade-segment-contract.md`](docs/cascade-segment-contract.md) |
@@ -453,7 +453,7 @@ npm run test:layout   # 44 个排版 fixture，跑在真实无头 Chrome 上（N
 | [`docs/evaluations.md`](docs/evaluations.md) | 公开评测与实验总索引（含否决模型与负面结论）。由 `test/evaluations-index.test.js` 门禁守护。 |
 | [`models/README.md`](models/README.md) | 候选模型台账（`spike` / `watch` / `candidate` / `adopted` / `parked` / `rejected`），由 `test/models-index.test.js` 守护。 |
 | [`docs/model-recommendations.md`](docs/model-recommendations.md) | 自动生成的真实端点参数、延迟与可达性台账（来源 `build/perf-ledger.config.js` + `build/recommend.config.js`）。 |
-| [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) | 全部 6 项可复现 QA / 端到端实验索引（含 36 条组件研究）。 |
+| [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) | 全部 7 项可复现 QA / 端到端实验索引（含 36 条组件研究与 BEL-20 纯非诊效果门对照）。 |
 | [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md) | 已归档的 36 条组件记录。评委 partial，人审 0，不是产品排名。 |
 | [`docs/baselines/README.md`](docs/baselines/README.md) | 分形态清点，以及离线检查 `eval/baselines/check.js`。端到端仍待测。不是质量通过。 |
 | [`docs/baselines/protocol.md`](docs/baselines/protocol.md) | 抽取运行器，以及许可输入集 v1 与 v2。`officialRun` 与 `qualityPass` 仍是 false。翻译模式会被拒绝。 |
