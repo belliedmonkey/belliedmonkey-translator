@@ -2255,3 +2255,29 @@ React 页挂载尚未翻转的共享渲染器时：ref 容器挂载，React **�
      —— 键的**登记处**出现键名不是「读取」。
 8. **死代码就地死**：搬移时发现「定义了但没有任何调用点」的旧代码
    （popup 的 `PROVIDERS`/`providerById`）不搬、在 PR 描述里点名，不留进 JSX。
+
+### 10.10 Wave 1 双端设置页最大化统一修订（BEL-357 / BEL-349 / BEL-358 / BEL-359 / BEL-360 — 2026-12-13 已过人审）
+
+> **Status**：2026-12-13 00:12 CST 获用户本人人工评审通过（原话「1.r2设计稿和domain design都评审通过」），与 `design/pencil/BEL-unified-settings-v2.pen`（`.review.md`）共同作为 Wave 1 Track 1 编码基线。
+> **问题**：Wave 0 盘点显示 App 设置页（`src/app/settings-view.jsx` + `settings-model.js`）与扩展选项页（`src/pages/options.jsx` + `options-model.js`）在架构、组件与读写层存在结构性分叉——App 自绘额度卡、裸读 `chrome.storage.local`、缺 50MB 云配额与 `.mtlearn` 导入导出、缺实测翻译按钮；扩展仍停在单列长瀑布且暴露任意 JSON `reqCustomParams`、缺 `docPrefetch` 与统一 5 组导航。
+
+本修订把 §10.2 / §10.3 / §10.4 落到「**同一套响应式设置壳 + 同一套共享业务区块 + 单一 `SettingsStore`**」，仅对物理能力不可跨越项采用声明式能力门控行（Capability-Gated Rows）：
+
+1. **`SettingsStore` 单源收口（修订 §10.2）**：
+   - `src/store/settings-store.js` 新增只读存在性探针 **`has(key)`**（判断存储中是否真实落过该键，与 `get(key)` 的 schema 兜底语义严格区分），纯 JS、零 React 依赖。
+   - App `src/app/settings-model.js` 与 `src/app/settings-view.jsx` 彻底退掉直接读写 `chrome.storage.local` 的分支，改由 `SettingsStore`（经 `PageSettings.read/write`）单一读写，并共用读失败告警条（`ok: false` 永不静默覆写默认值）。
+   - `SETTINGS_SCHEMA`（`src/store/schema.js`）：
+     - 按用户 **3A** 裁定删除死键 `learnReviewRemind`（无通知实现、无消费端）。
+     - 按用户 **3D** 裁定两端统一不开放任意 JSON 请求体（下线扩展 `reqCustomParams` 输入框；仅保留 6 项结构化高级参数：`reqTranslationReasoning` / `reqMaxTokens` / `reqTranslationPrompt` / `reqTemperature` / `reqTimeoutSec` / `reqConcurrency`）。
+     - 统一 `docPrefetch`、6 项 `req*`、`ttsRate`（数字存储）、`targetLang`（`''` = 跟随界面语言）的 `surfaces` 同时覆盖 `'options'` 与 `'app'`。
+2. **共享设置壳与共享模块清单（扩充 §10.3）**：
+   - 将 `src/pages/engine-fields-view.jsx` 升格迁移至 **`src/shared/engine-fields-view.jsx`**（保留 §10.5 命令式孤岛契约与全部 19 个既有 DOM id，两端全槽统一眼睛图标、形状提示、`grantOnly` 选中保活与 `EngineTest` `surface:'setup_fields'`）。
+   - 新增 **`src/shared/settings/`** 三件套，供 `options.jsx` 与 `settings-view.jsx` 同源 import：
+     - `SettingsShell.jsx`：BEL-231 Organic 5 组响应式外壳（`<720px` 单栏下钻 / `≥720px` 220px 5 顶侧栏），通过 `caps` 声明宿主物理能力差异（扩展专属：网页译文字号/配色/悬浮球/YouTube 双语字幕；App 专属：原生离线语音包/听译字幕/Mac 快捷键与服务菜单/MCP 设备桥/iOS 系统翻译）。
+     - `AdvancedParams.jsx`：双端唯一 6 项结构化高级参数面板 + `advCaps` 禁用逻辑 + `RequestShape.refresh()`，同步镜像至 `app/vault-mirror.js` 与 `app/native/translate-ext/ExtVault.swift`。
+     - `CorpusDataSection.jsx`：双端唯一学习库统计、`LearnStore.pressure()`、3 阶段 `#split-long`、`.mtlearn` 导出/导入、`tr:*` 缓存清理、50MB 云配额条（`LearnSync.usage()`）与清除本机全部数据（App 钩子联动 `DocStore` / `AppVault` / `AppSecureStore`）。
+   - 废除 App `settings-view.jsx` 内自绘 `renderQuotaCard()`：两宿主统一渲染 **`src/shared/grant-view.jsx`**（保留 Wave 0B `BEL-355` 选项 1 裁定：零「每日重置」、零「重新领取」、`$spent 已用 / $limit`、`stale` 态「刷新余额」、用尽态双出口、中国版 `officialCard`）。
+3. **不变量与机器执法（沿用 §10.3 / §10.4 / §10.8）**：
+   - **esbuild metafile 对账门扩展**：校验扩展 `options` 产物与 App UI 产物必须同源引入 `src/shared/settings/{SettingsShell,AdvancedParams,CorpusDataSection}.jsx`、`src/shared/engine-fields-view.jsx`、`src/shared/grant-view.jsx`、`src/shared/grant.js`、`src/shared/account-cleanup.js`。
+   - **新增 `test/settings-parity.test.js`**：跨宿主静态与行为门禁，钉死 `SETTINGS_SCHEMA` 双端对齐、零 `window.confirm`、`EngineTest` `surface` 与 `keyOwner` 隔离、`QuickSetup` `{ok,data}` 契约、以及 `learnReviewRemind` / `reqCustomParams` UI 不回潮。
+   - **§10.4 `hidden` 与既有 id 纪律不变**：两端所有既定测试与原生桥锚点 id 保持始终挂载，仅以派生 `hidden` 切换可见性。
