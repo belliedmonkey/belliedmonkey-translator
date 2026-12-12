@@ -46,6 +46,8 @@ import * as TelemetrySession from './telemetry-session.js';   // BEL-223/225/226
 import * as GrantFirstValue from './grant-first-value.js'; // BEL-342 领额回执+陪跑
 import * as PackPending from './pack-pending.js';   // BEL-269：首页「语言包未就绪」的共享真值
 import { withUtm } from '../shared/utm.js'; // BEL-155 官网外链 UTM
+import * as Quota from '../shared/quota.js'; // BEL-354：登出/删号清内存额度缓存
+import { detectAccountSwitch, clearGrantAfterSignOut, clearGrantAfterDelete } from '../shared/account-cleanup.js'; // BEL-354：双端共享账号清理
 import { createAppleFailureUi, classifyAppleResult } from './apple-native.js'; // BEL-272 原生 Apple 失败出口
 // BEL-226/268 的下载单元遥测（start → ok/fail + 失败 code 表）。抽到 pack-unit.js
 // 是因为 listen-model 的两处裸 ensureVad 也要用同一份契约；这里 re-export 保持
@@ -396,9 +398,7 @@ export function createGoogleAuthFlow(options) {
 // 所以「账号真的变了」只在这里判一次。同一账号重复登录（userId 没变）不触发 ——
 // 那一次 claim 已经由 _autoClaimed 的 single-flight 挡掉，不重复领。
 export function accountSwitched(prev, next) {
-  const a = prev && prev.userId ? String(prev.userId) : '';
-  const b = next && next.userId ? String(next.userId) : '';
-  return !!a && !!b && a !== b;
+  return detectAccountSwitch(prev && prev.userId, next && next.userId);
 }
 
 // 换号串行步骤：清三槽 → 重新 claim。做成依赖注入的单个 async 函数，是为了让
@@ -1231,7 +1231,7 @@ export function bootShell() {
       ? t('engine_status_fix_tts', '朗读引擎未配置，前往 设置 › 朗读 选择语音')
       : t('engine_status_fix_translate', '翻译引擎未配置，前往 设置 › 引擎 选一个');
     chip.setAttribute('aria-label', chip.textContent);
-    chip.onclick = () => openSettings(miss === 'tts' ? 'tts-engine' : 'engine');
+    chip.onclick = () => openSettings(miss === 'tts' ? 'tts-engine' : 'sec-engines');
   }
 
   // 登录即就位：朗读那格钉到设备内置（2026-10-01 裁定）。用户选过就不动 —— 与额度领取
@@ -3935,6 +3935,29 @@ export function bootShell() {
     }
   });
 
+  // BEL-354：顶栏 #signout 与设置页 #settings-signout 共用同一份退出确认 + 共享账号清理（Quota.clear / LearnSync.forget / 删号清 grant）。
+  async function confirmAndSignOut(opts) {
+    const o = opts || {};
+    if (!o.skipConfirm) {
+      const cur = await new Promise((res) => chrome.storage.local.get(['apiKey', 'ttsApiKey', 'sttApiKey', 'grantTail'], (v) => res(v || {})));
+      const active = typeof LearnGrant !== 'undefined' && LearnGrant.active(cur);
+      if (active) {
+        const go = await LearnDialog.confirm(t('grant_signout_confirm', '退出登录后免费额度会停用（余额保留，再登录就回来）。要退出吗？'), { ok: t('app_set_signout', '退出登录') });
+        if (!go) return false;
+      }
+    }
+    await LearnAuth.signOut();
+    const deps = {
+      storage: chrome.storage.local,
+      LearnGrant: typeof LearnGrant !== 'undefined' ? LearnGrant : null,
+      Quota,
+      LearnSync: typeof LearnSync !== 'undefined' ? LearnSync : null,
+    };
+    if (o.deleted) await clearGrantAfterDelete(deps);
+    else await clearGrantAfterSignOut(deps);
+    return true;
+  }
+
   $('signout').addEventListener('click', async (e) => {
     // 菜单里的「退出」：先把菜单收起，再走登录态切换（视图会整屏换掉）。
     closeAcctMenu();
@@ -3942,11 +3965,10 @@ export function bootShell() {
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
-      await LearnAuth.signOut();
-      // The corpus deliberately survives sign-out, exactly as it does in the extension
-      // (`sync.js` `forget()` — "turning sync off leaves the local corpus untouched").
-      await show(null);
-      say('');
+      if (await confirmAndSignOut()) {
+        await show(null);
+        say('');
+      }
     } finally { btn.disabled = false; }
   });
 
@@ -4186,6 +4208,10 @@ export function bootShell() {
     paintExtRestore();
     say('');
     if (!anchorId) return;
+    // BEL-353：额度态下 #quick-setup-card 按 BEL-233 r3 条件渲染未挂载；落点指向它时先切入 keyMode 使其挂载再定位。
+    if (anchorId === 'quick-setup-card' && !$(anchorId)) {
+      await settingsModel.requestDetail(false, { keyMode: true });
+    }
     const el = $(anchorId);
     if (!el) return;
     // 落点在「引擎与密钥」的某一档里 ⇒ 先切到那一档（2026-09-17 设置页信息架构：档位只管第一节，
@@ -4439,17 +4465,8 @@ export function bootShell() {
       // 判断只放在这一处 —— 设置页自己 postMessage 的话，宿主判断就成了两份。
       openExternal,
       onSignIn: () => { show(null); },
-      onSignOut: async () => {
-        // 同扩展设置页（F06）：额度在用先确认。真正的清理由 show(null) 统一做 ——
-        // 这里再清一份会变成第二处判据，这正是上一版 `if (cur.grantTail)` 漏清的来源。
-        const cur = await new Promise((res) => chrome.storage.local.get(['apiKey', 'ttsApiKey', 'sttApiKey', 'grantTail'], (v) => res(v || {})));
-        const active = typeof LearnGrant !== 'undefined' && LearnGrant.active(cur);
-        if (active) {
-          const go = await LearnDialog.confirm(t('grant_signout_confirm', '退出登录后免费额度会停用（余额保留，再登录就回来）。要退出吗？'), { ok: t('app_set_signout', '退出登录') });
-          if (!go) return;
-        }
-        await LearnAuth.signOut();
-        await show(null);
+      onSignOut: async (opts) => {
+        if (await confirmAndSignOut(opts)) await show(null);
       },
     });
 

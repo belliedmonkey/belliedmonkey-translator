@@ -103,7 +103,10 @@
     try {
       chrome.storage.onChanged.addListener((ch) => {
         if (!ch) return;
-        if (ch.uiLang) paintStatic();
+        if (ch.uiLang) {
+          try { if (typeof PageI18n !== 'undefined' && PageI18n.setUiLang) PageI18n.setUiLang(ch.uiLang.newValue || 'auto'); } catch (_) {}
+          paintStatic();
+        }
         if (ch.uiLang || ch.provider || ch.handoffCapture || ch.learnEnabled || ch.sysTranslateFontScale) paint();
       });
     } catch (_) {}

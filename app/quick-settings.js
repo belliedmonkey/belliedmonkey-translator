@@ -127,7 +127,17 @@
     $('quick-screen-privacy').addEventListener('click', () => Q().openPane('screen'));
     $('quick-services-go').addEventListener('click', () => Q().openPane('services'));
     Q().onCaps(() => paint()); Q().onClashes(() => paint());
-    try { chrome.storage.onChanged.addListener((ch) => { if (ch && (ch.quickHotkeys || ch.quickCapture || ch.learnEnabled || ch.uiLang)) { if (ch.uiLang) paintStatic(); paint(); } }); } catch (_) {}
+    try {
+      chrome.storage.onChanged.addListener((ch) => {
+        if (ch && (ch.quickHotkeys || ch.quickCapture || ch.learnEnabled || ch.uiLang)) {
+          if (ch.uiLang) {
+            try { if (typeof PageI18n !== 'undefined' && PageI18n.setUiLang) PageI18n.setUiLang(ch.uiLang.newValue || 'auto'); } catch (_) {}
+            paintStatic();
+          }
+          paint();
+        }
+      });
+    } catch (_) {}
     paint();
   }
 

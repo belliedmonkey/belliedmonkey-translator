@@ -87,10 +87,18 @@ const step = (s) => { STEP = s; if (process.env.WIPE_TRACE) console.log('  … '
     if (s0.key !== 'sk-wipe-test') problems.push('apiKey 没种进去 —— 后面的断言会空转');
 
     // ── 点它 ────────────────────────────────────────────────────────────────
-    // confirm 打桩成「确定」。按钮本体是 busy() 包的，点完要等它走完。
+    // BEL-354：options.jsx 已将全部确认框统一为页内 LearnDialog.confirm（零 window.confirm）。
+    // 先点「清除本机全部数据」，再点确认框里的主确认键 `.ld-ok`。
     step('click wipe');
-    await evalIn(cdp, sessionId,
-      `(() => { window.confirm = () => true; document.getElementById('btn-wipe-all').click(); return 1; })()`);
+    await evalIn(cdp, sessionId, `(async () => {
+      document.getElementById('btn-wipe-all').click();
+      for (let i = 0; i < 40; i++) {
+        const ok = document.querySelector('.ld-mask .ld-ok');
+        if (ok) { ok.click(); return 1; }
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      return 0;
+    })()`, true);
     await sleep(6000);
 
     // ── 回读 ────────────────────────────────────────────────────────────────

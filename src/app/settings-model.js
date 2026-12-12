@@ -530,8 +530,8 @@ function currentSession() {
   return (typeof h.session === 'function') ? h.session() : null;
 }
 
-function requestDetail(on) {
-  const ps = _detailSubs.map((fn) => { try { return fn(!!on); } catch (_) { return null; } });
+function requestDetail(on, opts) {
+  const ps = _detailSubs.map((fn) => { try { return fn(!!on, opts || null); } catch (_) { return null; } });
   return Promise.all(ps).then(() => {});
 }
 function onDetailRequest(fn) { _detailSubs.push(fn); }

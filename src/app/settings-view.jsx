@@ -613,9 +613,17 @@ export default function SettingsView() {
         if (!itemIds.length) { say(t('learn_delete_none', '这个来源已没有可删的卡')); return; }
         if (!(await LearnDialog.confirm(t('learn_delete_confirm', '删除 {host} 的 {n} 张卡？会同步到所有设备，不可恢复。')
           .replace('{host}', host).replace('{n}', String(itemIds.length)), { danger: true }))) return;
-        const n = await LearnStore.deleteItems(itemIds, Date.now()).catch(() => 0);
-        await LearnStore.deleteSourcesIfOrphan(sourceIds).catch(() => {});
-        say(t('learn_delete_done', '已删除 {n} 张卡').replace('{n}', String(n)));
+        try {
+          // BEL-352：与扩展 options.jsx 一致 —— 删文档来源时连 DocStore 文档本体一起删，不吞错。
+          for (const sid of (sourceIds || [])) {
+            if (/^doc:/.test(sid) && typeof DocStore !== 'undefined') { try { await DocStore.remove(sid.slice(4)); } catch (_) {} }
+          }
+          const n = await LearnStore.deleteItems(itemIds, Date.now());
+          await LearnStore.deleteSourcesIfOrphan(sourceIds);
+          say(t('learn_delete_done', '已删除 {n} 张卡').replace('{n}', String(n)));
+        } catch (_) {
+          say(t('toast_learn_clear_failed', '清空失败'), true);
+        }
         if (Registry.backend() && Registry.backend().enabled) {
           LearnSync.autoSync(Date.now(), { force: true }).catch(() => {});
         }
@@ -729,6 +737,13 @@ export default function SettingsView() {
   // setDetailState 或 store 订阅触发重渲染，组件自己重算 quick / live。
   function goDeps(slot) {
     const id = slot === 'notes' ? 'notes-provider' : slot === 'stt' ? 'stt-engine' : slot === 'tts' ? 'tts-engine' : 'quick-setup-card';
+    const targetSec = (slot === 'tts' || slot === 'stt') ? 'sec-langpacks' : 'sec-engines';
+    // BEL-353：DepLineView 跨子页跳转必须先切到目标子页（若目标是「一键卡」同步置 keyMode=true）。
+    flushSync(() => {
+      pageRef.current = targetSec;
+      setPage(targetSec);
+      if (slot === 'chat') setKeyMode(true);
+    });
     setDetailFn(slot !== 'chat');
     const el = $(id); if (!el) return;
     try { el.scrollIntoView({ block: 'center' }); } catch (_) {}
@@ -930,11 +945,14 @@ export default function SettingsView() {
     // 2026-09-07 用户报「详细里有、快速里空」—— App 这里原来根本没传 prefill。
     let pre = null;
     try { pre = QuickSetup.prefill(await settingsModel.get(settingsModel.KEYS)); } catch (_) { pre = null; }
+    // BEL-352：readSettings 必须走 PageSettings.read 返回 { ok, data }，不能返回裸 settingsModel.get()。
+    const readQuick = () => (typeof PageSettings !== 'undefined' && PageSettings.read
+      ? PageSettings.read(settingsModel.KEYS)
+      : settingsModel.get(settingsModel.KEYS).then((data) => ({ ok: true, data: data || {} })));
     renderQuickSetup($('quick-setup'), {
       t,
       prefill: pre,
-      // 现读而不是快照：拿旧快照判「配没配过」会覆盖用户刚在「详细」里输入的 key。
-      readSettings: () => settingsModel.get(settingsModel.KEYS),
+      readSettings: readQuick,
       replaceKeyTail: () => new Promise((res) => chrome.storage.local.get(['grantTail'], (v) => res((v && v.grantTail) || ''))),
       targetLang: '',
       // BEL-290：setup_apply_* 的归属面 —— 这是 App 设置页。
@@ -979,20 +997,28 @@ export default function SettingsView() {
   // so without this the 解析 entry would stay closed until the next launch and
   // a freshly pasted key would look like a broken feature. The gate itself is
   // re-asked per card (`capable()`), so the next card picks this up live.
-  async function saveNotesCfg() {
+  async function saveNotesCfg(opts) {
+    const updateOwner = !(opts && opts.updateOwner === false);
     const cfgNow = {
       provider: $('notes-provider').value,
       apiKey: $('notes-api-key').value.trim(),
       apiBaseUrl: $('notes-base-url').value.trim(),
       apiModel: $('notes-model').value.trim(),
     };
-    // BEL-266：App 的 notes 组用的是 chat 那组键（provider/apiKey），所以 owner
-    // 写 apiKeyOwner。与 key 同一笔落盘 —— 分开写会留一个「key 换了、owner 还是
-    // 上一家」的窗口（下一次解析请求正好撞 key_owner_mismatch）。
-    const saved = await settingsModel.saveModelKey(cfgNow, 'apiKey', cfgNow.apiKey, cfgNow.provider);
+    let keyOwner = '';
+    if (updateOwner) {
+      // BEL-266 / BEL-352：只在 key 输入框显式变更时写 apiKeyOwner（与 key 同笔落盘）；
+      // 仅切换下拉或改地址/模型时不动 apiKeyOwner，保留 BEL-257 跨厂商防串用守卫。
+      const saved = await settingsModel.saveModelKey(cfgNow, 'apiKey', cfgNow.apiKey, cfgNow.provider);
+      keyOwner = saved.apiKeyOwner || '';
+    } else {
+      await settingsModel.set(cfgNow);
+      const curOwner = await settingsModel.get(['apiKeyOwner']);
+      keyOwner = (curOwner && curOwner.apiKeyOwner) || '';
+    }
     LearnNotes.configure({
       provider: cfgNow.provider, apiKey: cfgNow.apiKey,
-      keyOwner: saved.apiKeyOwner || '',
+      keyOwner,
       baseUrl: cfgNow.apiBaseUrl, model: cfgNow.apiModel,
     });
   }
@@ -1010,20 +1036,28 @@ export default function SettingsView() {
   // §9.4 in the app: write the SAME keys review.js reads and reconfigure
   // LearnSpeech immediately — capable() is re-asked per card, so the next card
   // picks a freshly configured engine up live (same reasoning as the notes key).
-  async function saveSttCfg() {
+  async function saveSttCfg(opts) {
+    const updateOwner = !(opts && opts.updateOwner === false);
     const c = {
       sttEngine: $('stt-engine').value,
       sttApiKey: $('stt-api-key').value.trim(),
       sttBaseUrl: $('stt-base-url').value.trim(),
       sttModel: $('stt-model').value.trim(),
     };
-    // BEL-266：手动填 STT key / 换 STT 引擎都把 sttKeyOwner 一起重写。owner 跟
-    // **写入时选中的引擎**走，不沿用存储里的旧引擎值。
-    const saved = await settingsModel.saveModelKey(c, 'sttApiKey', c.sttApiKey, c.sttEngine);
+    let keyOwner = '';
+    if (updateOwner) {
+      // BEL-266 / BEL-352：仅在显式保存 STT key 时更新 sttKeyOwner；只切引擎/地址/模型不改 owner。
+      const saved = await settingsModel.saveModelKey(c, 'sttApiKey', c.sttApiKey, c.sttEngine);
+      keyOwner = saved.sttKeyOwner || '';
+    } else {
+      await settingsModel.set(c);
+      const curOwner = await settingsModel.get(['sttKeyOwner']);
+      keyOwner = (curOwner && curOwner.sttKeyOwner) || '';
+    }
     if (typeof LearnSpeech !== 'undefined') {
       LearnSpeech.configure({
         engineId: c.sttEngine, apiKey: c.sttApiKey,
-        keyOwner: saved.sttKeyOwner || '',
+        keyOwner,
         baseUrl: c.sttBaseUrl, model: c.sttModel,
       });
     }
@@ -1213,10 +1247,15 @@ export default function SettingsView() {
     try {
       const uiChoice = (($('ui-lang').selectedOptions[0] || {}).textContent || '');
       const targetChoice = (($('target-lang').selectedOptions[0] || {}).textContent || '');
+      const followCode = (typeof AppTargetLang !== 'undefined' && AppTargetLang.resolve)
+        ? AppTargetLang.resolve({ uiLang: visibleUiLang }, navigator.language) : '';
+      const followOpt = followCode && [...$('target-lang').options].find((o) => o.value === followCode);
+      const followLangLabel = (followOpt && followOpt.textContent) || followCode || uiChoice;
       const localeText = settingsLocaleText(t, {
         uiLangText: uiChoice,
         targetLang: cur.targetLang,
         targetLangText: targetChoice,
+        followLangLabel,
       });
       setUiLangText(localeText.uiLangText);
       // 「跟随界面语言（简体中文）」太长，行值只留短句；具体跟到哪门语言由子页说明。
@@ -1376,13 +1415,16 @@ export default function SettingsView() {
       sel.disabled = true;
       try {
         const id = sel.value;
-        // Voice names don't carry across engines (a voiceURI means nothing to a
-        // speech endpoint, 'alloy' means nothing to the system) — reset it.
-        // BEL-266：换引擎同时把 ttsKeyOwner 重写成**新选中的引擎**，不沿用旧值。
-        // owner 与 ttsEngine/key 同一笔落盘，下一次朗读请求立刻按新归属判。
+        // BEL-352：换语音引擎清空旧自定义端点（与 notes/stt 和扩展一致），且绝不改写 ttsKeyOwner
+        // （保留 BEL-257 跨厂商防串用守卫）。
+        const cleared = clearEndpointOnEngineSwitch('tts-base-url');
         const ttsKey = $('tts-api-key').value.trim();
-        const saved = await settingsModel.saveModelKey({ ttsEngine: id, ttsVoice: '' },
-          'ttsApiKey', ttsKey, id);
+        const patch = { ttsEngine: id, ttsVoice: '' };
+        if (cleared) patch.ttsBaseUrl = '';
+        await settingsModel.set(patch);
+        if (cleared) say(t('toast_endpoint_cleared', '换引擎了，接口地址已清空'));
+        const curOwner = await settingsModel.get(['ttsKeyOwner']);
+        const ttsKeyOwner = (curOwner && curOwner.ttsKeyOwner) || '';
         // 选了引擎而朗读模式还是「关」= 配好了却永远不出声的语音。一键配置早就是这条
         // 规则（quick-setup.js：ttsMode off → assist）；手动路径不做，配完 key ▶ 照样不出现。
         if (id && $('tts-mode').value === 'off') {
@@ -1394,7 +1436,7 @@ export default function SettingsView() {
         settingsModel.liveTtsConfigure({
           engineId: $('tts-engine').value,
           apiKey: ttsKey,
-          keyOwner: saved.ttsKeyOwner || '',
+          keyOwner: ttsKeyOwner,
           baseUrl: $('tts-base-url').value.trim(),
           model: $('tts-model').value.trim(),
           voice: $('tts-voice').value,
@@ -1407,17 +1449,25 @@ export default function SettingsView() {
     });
     for (const id of ['tts-api-key', 'tts-base-url', 'tts-model']) {
       $(id).addEventListener('change', async () => {
-        // BEL-266：手动填 TTS key 也写 ttsKeyOwner；vendor 取写入时下拉里的当前值。
         const c = {
           ttsApiKey: $('tts-api-key').value.trim(),
           ttsBaseUrl: $('tts-base-url').value.trim(),
           ttsModel: $('tts-model').value.trim(),
         };
-        const saved = await settingsModel.saveModelKey(c, 'ttsApiKey', c.ttsApiKey, $('tts-engine').value);
+        let keyOwner = '';
+        if (id === 'tts-api-key') {
+          // BEL-266 / BEL-352：只在手动编辑 TTS key 时写 ttsKeyOwner；改地址/模型不覆写 owner。
+          const saved = await settingsModel.saveModelKey(c, 'ttsApiKey', c.ttsApiKey, $('tts-engine').value);
+          keyOwner = saved.ttsKeyOwner || '';
+        } else {
+          await settingsModel.set(c);
+          const curOwner = await settingsModel.get(['ttsKeyOwner']);
+          keyOwner = (curOwner && curOwner.ttsKeyOwner) || '';
+        }
         settingsModel.liveTtsConfigure({
           engineId: $('tts-engine').value,
           apiKey: c.ttsApiKey,
-          keyOwner: saved.ttsKeyOwner || '',
+          keyOwner,
           baseUrl: c.ttsBaseUrl,
           model: c.ttsModel,
           voice: $('tts-voice').value,
@@ -1427,9 +1477,11 @@ export default function SettingsView() {
     wireShapeHint('tts-base-url', 'test-tts-note');
     $('tts-voice').addEventListener('change', async () => {
       await settingsModel.set({ ttsVoice: $('tts-voice').value });
+      const curOwner = await settingsModel.get(['ttsKeyOwner']);
       settingsModel.liveTtsConfigure({
         engineId: $('tts-engine').value,
         apiKey: $('tts-api-key').value.trim(),
+        keyOwner: (curOwner && curOwner.ttsKeyOwner) || '',
         baseUrl: $('tts-base-url').value.trim(),
         model: $('tts-model').value.trim(),
         voice: $('tts-voice').value,
@@ -1461,11 +1513,11 @@ export default function SettingsView() {
     $('notes-provider').addEventListener('change', async () => {
       const cleared = clearEndpointOnEngineSwitch('notes-base-url');
       paintNotesFields($('notes-provider').value);
-      await saveNotesCfg();
+      await saveNotesCfg({ updateOwner: false });
       if (cleared) say(t('toast_endpoint_cleared', '换引擎了，接口地址已清空'));
     });
     for (const id of ['notes-api-key', 'notes-base-url', 'notes-model']) {
-      $(id).addEventListener('change', saveNotesCfg);
+      $(id).addEventListener('change', () => saveNotesCfg({ updateOwner: id === 'notes-api-key' }));
     }
     if ($('adv-translation-reasoning')) {
       $('adv-translation-reasoning').addEventListener('change', () => {
@@ -1626,11 +1678,11 @@ export default function SettingsView() {
     $('stt-engine').addEventListener('change', async () => {
       const cleared = clearEndpointOnEngineSwitch('stt-base-url');
       paintSttFields($('stt-engine').value);
-      await saveSttCfg();
+      await saveSttCfg({ updateOwner: false });
       if (cleared) say(t('toast_endpoint_cleared', '换引擎了，接口地址已清空'));
     });
     for (const id of ['stt-api-key', 'stt-base-url', 'stt-model']) {
-      $(id).addEventListener('change', saveSttCfg);
+      $(id).addEventListener('change', () => saveSttCfg({ updateOwner: id === 'stt-api-key' }));
     }
     wireShapeHint('stt-base-url', 'test-stt-note');
 
@@ -1644,7 +1696,7 @@ export default function SettingsView() {
     // （provider/apiKey/apiBaseUrl/apiModel，见 saveNotesCfg），不带 notes 那组独立键 ⇒
     // LearnNotes.resolveConfig 解析出来与 saveNotesCfg 配的是同一份 cfg。
     $('btn-test-notes').addEventListener('click', runTest('btn-test-notes', 'test-notes-note', async () => {
-      await saveNotesCfg();
+      await saveNotesCfg({ updateOwner: false });
       return EngineTest.notes({
         provider: $('notes-provider').value,
         apiKey: $('notes-api-key').value.trim(),
@@ -1653,7 +1705,7 @@ export default function SettingsView() {
       });
     }));
     $('btn-test-stt').addEventListener('click', runTest('btn-test-stt', 'test-stt-note', async () => {
-      await saveSttCfg();
+      await saveSttCfg({ updateOwner: false });
       // 2026-09-17 之前这里对「设备内置转写」分流到 EngineTest.device；那条注册表条目已删
       // （实时转写固定为设备内置，不是可选引擎），这一档只剩说 HTTP 的端点。
       // `LearnSpeech` 没加载时 EngineTest.stt 自己抛 no_engine，不必在这里再判一次。
@@ -1674,9 +1726,11 @@ export default function SettingsView() {
       if (hint) { note.textContent = '✗ ' + hint; btn.disabled = false; return; }
       note.textContent = t('tts_testing', '正在合成…');
       try {
+        const curOwner = await settingsModel.get(['ttsKeyOwner']);
         settingsModel.liveTtsConfigure({
           engineId: $('tts-engine').value,
           apiKey: $('tts-api-key').value.trim(),
+          keyOwner: (curOwner && curOwner.ttsKeyOwner) || '',
           baseUrl: $('tts-base-url').value.trim(),
           model: $('tts-model').value.trim(),
           voice: $('tts-voice').value,
@@ -1852,9 +1906,15 @@ export default function SettingsView() {
       $('delete-account').disabled = true;
       say(t('app_set_deleting', '正在删除…'));
       try {
-        await LearnAuth.deleteAccount();
+        const r = await LearnAuth.deleteAccount();
+        if (r && r.account === false) {
+          say(t('sync_deleted_partial', '云端数据已删除，但账号没能删掉（{why}）。可以重试或联系我们。')
+            .replace('{why}', String(r.reason || '')), true);
+          return;
+        }
         say(t('app_set_deleted', '账号已删除。'));
-        await settingsModel.hooks().onSignOut();
+        // BEL-354：删号成功后直接执行登出与令牌/同步游标清理，不再弹出第二次退出确认框。
+        await settingsModel.hooks().onSignOut({ skipConfirm: true, deleted: true });
       } catch (e) {
         say(String((e && e.message) || e), true);
       } finally {
@@ -1917,6 +1977,7 @@ export default function SettingsView() {
           setPage(sec.id);
           if (sec.id === 'sec-langpacks') { try { repaintEngineFields(); } catch (_) {} }
         }
+        if (el.id === 'quick-setup-card' || el.closest('#quick-setup-card')) setKeyMode(true);
         requestAnimationFrame(() => {
           try { el.scrollIntoView({ block: 'center' }); } catch (_) {}
         });
@@ -1957,8 +2018,17 @@ export default function SettingsView() {
     return paintNow();
   }), []);
 
-  // shell 要切「快速 / 详细」档（旧 setDetail 的时序位）。
-  useEffect(() => settingsModel.onDetailRequest((on) => setDetailFn(on)), []);
+  // shell 要切「快速 / 详细」档（旧 setDetail 的时序位）；opts.keyMode 时同步切到引擎页并挂起一键卡。
+  useEffect(() => settingsModel.onDetailRequest((on, opts) => {
+    if (opts && opts.keyMode) {
+      flushSync(() => {
+        pageRef.current = 'sec-engines';
+        setPage('sec-engines');
+        setKeyMode(true);
+      });
+    }
+    return setDetailFn(on);
+  }), []);
 
   // 依赖行：任何一次设置写入（raw chrome.storage → shim onChanged → store 总线）
   // 都会送来新快照 —— 旧 depsOnWrite 正则退役后的替代通路。
@@ -1990,6 +2060,8 @@ export default function SettingsView() {
         // again. This is the same path as a normal settings paint, not a
         // hard-coded replacement of the three visible strings.
         populateStatic();
+        // BEL-353：界面语言变化时清空 #quick-setup，让随后的 paintNow → setupQuickCard 按新语种重画。
+        if ($('quick-setup') && $('quick-setup').replaceChildren) $('quick-setup').replaceChildren();
         paintNow().catch(() => {});
       }
     });
@@ -2007,6 +2079,8 @@ export default function SettingsView() {
     if (visibleUiLang === uiLangNow.current) return;
     uiLangNow.current = visibleUiLang;
     populateStatic();
+    // BEL-353：PageText.setUiLang 先触发这一支；同步清空 #quick-setup 让 paintNow 按新语种重画。
+    if ($('quick-setup') && $('quick-setup').replaceChildren) $('quick-setup').replaceChildren();
     paintNow().catch(() => {});
   }, [visibleUiLang]);
 
@@ -2149,22 +2223,7 @@ export default function SettingsView() {
               onClick={openEngine}>
               {t('settings_quota_detail', '明细')} <span aria-hidden="true">›</span>
             </button>
-          ) : (
-            <div className="mode-tabs" id="quota-mode-tabs" role="tablist" hidden={!quickAvail}>
-              <button id="quota-mode-quick" type="button" role="tab" aria-selected={!detail}
-                className={!detail ? '' : 'mode-tab-muted'}
-                onClick={() => switchMode(true)}>
-                {!wide && !detail ? '✓ ' : ''}{t('opt_mode_quick', '一键')}
-                {!wide && detail ? <small className="mode-tab-hint"> {t('opt_mode_detail_hint_other', '选用将覆盖分项配置')}</small> : null}
-              </button>
-              <button id="quota-mode-detail" type="button" role="tab" aria-selected={detail}
-                className={detail ? '' : 'mode-tab-muted'}
-                onClick={() => switchMode(false)}>
-                {!wide && detail ? '✓ ' : ''}{t('opt_mode_detail', '分项')}
-                {!wide && !detail ? <small className="mode-tab-hint"> {t('opt_mode_quick_hint_other', '选用将作废一键配置')}</small> : null}
-              </button>
-            </div>
-          )}
+          ) : null}
         </div>
         <section id="grant-card" hidden={!grantVisible}>
           {quotaCard ? (
@@ -2494,10 +2553,12 @@ export default function SettingsView() {
           <button id="mode-quick" type="button" role="tab" aria-selected={!detail}
             className={!detail ? '' : 'mode-tab-muted'}>
             {!wide && !detail ? '✓ ' : ''}{t('opt_mode_quick', '一键')}
+            {!wide && detail ? <small className="mode-tab-hint"> {t('opt_mode_detail_hint_other', '选用将覆盖分项配置')}</small> : null}
           </button>
           <button id="mode-detail" type="button" role="tab" aria-selected={detail}
             className={detail ? '' : 'mode-tab-muted'}>
             {!wide && detail ? '✓ ' : ''}{t('opt_mode_detail', '分项')}
+            {!wide && !detail ? <small className="mode-tab-hint"> {t('opt_mode_quick_hint_other', '选用将作废一键配置')}</small> : null}
           </button>
         </div>
         {/* BEL-233 r3：额度卡与一键配置卡在这个位置二选一，按 chat 槽的存储判据

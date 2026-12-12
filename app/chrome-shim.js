@@ -84,11 +84,12 @@
     },
     set(items, cb) {
       const changes = {};
+      let writeErr = null;
       for (const [k, v] of Object.entries(items || {})) {
         const prev = localStorage.getItem(PREFIX + k);
         let next;
-        try { next = JSON.stringify(v); } catch (_) { continue; }
-        try { localStorage.setItem(PREFIX + k, next); } catch (_) { continue; }
+        try { next = JSON.stringify(v); } catch (e) { if (!writeErr) writeErr = (e && e.message) || 'settings serialize failed'; continue; }
+        try { localStorage.setItem(PREFIX + k, next); } catch (e) { if (!writeErr) writeErr = (e && e.message) || 'settings write failed'; continue; }
         if (prev === next) continue;
         const c = {};
         if (prev != null) c.oldValue = parse(prev);
@@ -96,7 +97,14 @@
         changes[k] = c;
       }
       // 回调先于派发排队：调用方 await 完 set() 时监听器还没跑，与真 API 一致。
-      setTimeout(() => cb && cb(), 0);
+      // BEL-352 / BEL-290：localStorage 写满或拒绝时经 chrome.runtime.lastError 透传，
+      // 绝不静默吞错导致界面假称「已保存」。
+      setTimeout(() => {
+        if (cb) {
+          window.chrome.runtime.lastError = writeErr ? { message: String(writeErr) } : undefined;
+          try { cb(); } finally { window.chrome.runtime.lastError = undefined; }
+        }
+      }, 0);
       emit(changes);
     },
     remove(keys, cb) {

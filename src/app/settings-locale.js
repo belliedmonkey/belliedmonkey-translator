@@ -11,8 +11,11 @@ export default function settingsLocaleText(t, opts = {}) {
   const targetLangText = opts.targetLang
     ? (opts.targetLangText || opts.targetLang)
     : t('settings_value_follow', '跟随界面语言');
+  // BEL-353：括号内必须是具体被跟随的语种名（如「简体中文」/「English」），绝不可把
+  // 「跟随界面语言」本身再塞进括号拼出「跟随界面语言（跟随界面语言）」。
+  const followLang = opts.followLangLabel || uiLangText;
   const followLabel = t('target_lang_follow', '跟随界面语言（{lang}）')
-    .replace('{lang}', targetLangText);
+    .replace('{lang}', followLang);
   const quotaTitle = t('grant_title', '免费额度');
   return { uiLangText, targetLangText, followLabel, quotaTitle };
 }
