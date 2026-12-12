@@ -296,6 +296,22 @@ governed by the same human-review rule above. Key invariants:
 - **关票边界**：只有满足验收且获用户明确认关许可时，才可将票标为 `Done`；未获许可只更新评论与进展，不擅自关票。
 - **无写入通路时的诚实兜底**：若当前机器或会话未配置 Linear API / MCP / CLI，**不得假装已更新，也不得绕过鉴权**；必须在当次汇报中明确标注「Linear 未写入（阻塞）」，同步给出可直接落单的完整文本与目标状态，待通路恢复后第一时间补齐。
 
+## 公开评测与实验台账（强制，2026-12-12 用户裁定）
+
+**凡完成的模型选型评测、性能/延迟实验与基线研究——包括测过决定不采用的否定结论——脱敏去秘后都必须公开落进本仓库，汇总至 [`docs/evaluations.md`](docs/evaluations.md)，并由 [`README.md`](README.md) 与 [`README.zh-CN.md`](README.zh-CN.md) 索引。**
+
+- **目的**：让外部用户与贡献者清楚看到大肚猴翻译的每一次模型取舍与工程判断都基于可复核的严肃实验，而不是拍脑袋或营销话术。
+- **对号落账（不造第二套孤岛）**：
+  - 候选模型调研 / 评测 / 拒选 → `models/<slug>.md` + `models/README.md`（由 `test/models-index.test.js` 守护）；
+  - 真实端点参数 / 延迟 / 可达性实测 → `/perf-tune` 落 `build/perf-ledger.config.js` 并更新 `docs/model-recommendations.md`（由 `test/perf-ledger.test.js` 守护）；
+  - 可复现组件 / 端到端实验 → `docs/qa/experiments/<exp-id>/` + `docs/qa/experiments/README.md`；
+  - 分形态基线协议与参考集 → `docs/baselines/` + `eval/baselines/`；
+  - 以上任何新增或状态变更，**同步更新总索引 `docs/evaluations.md`**（由 `test/evaluations-index.test.js` 守护）。
+- **诚实与去敏铁律**：
+  - 每项公开记录必须写清 **日期、样本/数据集、口径来源（自测 / 第三方 / 厂商自报）、`qualityPass` 与语义人审数、以及最终产品裁定（`adopted` / `rejected` / `parked` / `watch` / `pending`）**；严禁把研究脚本时延或组件自动分混写成产品端到端通过。
+  - **否定结果与自我纠偏必须留档**，不得只展示好看的数据或静默删除失败实验。
+  - 落仓前必须去敏：严禁出现密钥、令牌、邮箱、原始设备 UDID、用户隐私数据或仅供私域机器访问的本地路径（如 `/workspace/...`）。
+
 ## Change documentation — every change gets a GitHub issue
 
 **All changes must be recorded in a GitHub issue** (`gh issue create`) — or in the
