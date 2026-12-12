@@ -308,7 +308,10 @@ export function ListenView() {
 
   // P0-B：列表新→旧、贴顶跟滚；用户上滚不打断跟滚（产品闸：始终 scrollTop=0）。
   // 旧语义是贴底（atBottom → scrollHeight）；现货翻序后改贴顶，不再保留「离顶即停跟」闸。
+  // BEL-362 P0-3：空列表（open() 首帧）不写 scrollTop，避免 #app-listen 刚解除 hidden 就触发同步全树强制回流。
+  const rowCount = hv.rows.length;
   useLayoutEffect(() => {
+    if (!rowCount) return;
     const el = $('app-listen-history');
     if (el) el.scrollTop = 0;
   });

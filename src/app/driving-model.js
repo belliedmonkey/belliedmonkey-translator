@@ -93,6 +93,19 @@ let notesSeq = 0;
 // 窗口：没有这个计数器，先发起的那次 openCard 会在回来后把旧卡的 plan 盖上去。gen 挡
 // 不住它 —— gen 只在开始/停止时变，换卡不变。
 let cardSeq = 0;
+// BEL-362 P0-2：封面绘制代际与延后句柄，退出播客或切卡时取消尚未执行的首帧后封面任务。
+let artSeq = 0;
+let artRaf1 = 0;
+let artRaf2 = 0;
+let artTimer = 0;
+
+function cancelScheduledArtwork() {
+  artSeq++;
+  if (artRaf1 && typeof cancelAnimationFrame === 'function') { try { cancelAnimationFrame(artRaf1); } catch (_) {} }
+  if (artRaf2 && typeof cancelAnimationFrame === 'function') { try { cancelAnimationFrame(artRaf2); } catch (_) {} }
+  if (artTimer) { clearTimeout(artTimer); }
+  artRaf1 = 0; artRaf2 = 0; artTimer = 0;
+}
 
 // 会话页的文本状态（PR6d）：renderCard / note() / execFetchNotes 写这里，视图层渲染。
 const vs = { cardText: '', cardTr: '', cardNotes: '', noteText: '' };
@@ -377,26 +390,62 @@ function paintNowPlaying(active, pauseLike) {
 // 而且改它不花任何东西。封面只承载卡级为真的事实。
 function pushArtwork(item) {
   if (!item || !NativeAudio.mediaAvailable()) return;
+  const myGen = gen;
+  const myCardSeq = cardSeq;
+  const hasNotes = notesLines.length > 0;
+  const isLocal = notesActive >= 0;
+  const artKey = item.id + (hasNotes ? ':n' : '');
+  const payload = {
+    badge: progressText(),
+    text: item.text || '',
+    tr: item.tr || filledTr || '',
+    notes: hasNotes ? { lines: notesLines.slice(), active: notesActive } : null,
+  };
   try {
-    const url = NowPlayingArt.render({
-      badge: progressText(),
-      text: item.text || '',
-      tr: item.tr || filledTr || '',
-      notes: notesLines.length ? { lines: notesLines, active: notesActive } : null,
-    });
-    if (!url) return;
-    // 逐行高亮走**不过桥**的那条（只更新 mediaSession 的 blob），卡级才过桥一次。
-    // 一张 1024² PNG ≈123 KB，跟着每一行过桥就是白烧 —— 而 iOS 上锁屏读的正是
-    // mediaSession，所以逐行完全够。过桥那一次是给 macOS 的。
-    if (notesActive >= 0) {
-      NativeAudio.artworkLocal(url);
-    } else {
-      // 卡级过桥。去重键带上「解析有没有铺上」：一张卡会推两次 —— 开卡一次，
-      // 解析文本回来后再一次（封面从"没有解析"变成"三行压暗铺着"）。只按卡片 id
-      // 去重的话，第二次会被自己的去重静默吃掉，锁屏上永远看不到解析区。
-      NativeAudio.artwork(item.id + (notesLines.length ? ':n' : ''), url);
-    }
+    const p = (typeof NowPlayingArt.renderAsync === 'function')
+      ? NowPlayingArt.renderAsync(payload)
+      : Promise.resolve(NowPlayingArt.render(payload));
+    Promise.resolve(p).then((url) => {
+      if (!url || myGen !== gen || myCardSeq !== cardSeq || state.name === 'idle') return;
+      // 逐行高亮走**不过桥**的那条（只更新 mediaSession 的 blob），卡级才过桥一次。
+      // 一张 1024² PNG ≈123 KB，跟着每一行过桥就是白烧 —— 而 iOS 上锁屏读的正是
+      // mediaSession，所以逐行完全够。过桥那一次是给 macOS 的。
+      if (isLocal) {
+        NativeAudio.artworkLocal(url);
+      } else {
+        // 卡级过桥。去重键带上「解析有没有铺上」：一张卡会推两次 —— 开卡一次，
+        // 解析文本回来后再一次（封面从"没有解析"变成"三行压暗铺着"）。只按卡片 id
+        // 去重的话，第二次会被自己的去重静默吃掉，锁屏上永远看不到解析区。
+        NativeAudio.artwork(artKey, url);
+      }
+    }).catch(() => { /* 画不出封面绝不影响播放 */ });
   } catch (_) { /* 画不出封面绝不影响播放 */ }
+}
+
+// BEL-362 P0-2：开卡首帧先完成播客界面提交，再延后绘制 1024² 锁屏封面（双 rAF + setTimeout），
+// 消除 drive_enter 57–160ms 主线程长任务卡帧；提前退场或切卡时由 artSeq/gen/cardSeq 取消。
+function scheduleArtworkAfterPaint(item, myGen, mySeq) {
+  if (!item || !NativeAudio.mediaAvailable()) return;
+  cancelScheduledArtwork();
+  const myArt = artSeq;
+  const run = () => {
+    artRaf1 = 0; artRaf2 = 0; artTimer = 0;
+    if (myArt !== artSeq || myGen !== gen || mySeq !== cardSeq || state.name === 'idle') return;
+    pushArtwork(item);
+  };
+  if (typeof requestAnimationFrame === 'function') {
+    artRaf1 = requestAnimationFrame(() => {
+      artRaf1 = 0;
+      if (myArt !== artSeq || myGen !== gen || mySeq !== cardSeq || state.name === 'idle') return;
+      artRaf2 = requestAnimationFrame(() => {
+        artRaf2 = 0;
+        if (myArt !== artSeq || myGen !== gen || mySeq !== cardSeq || state.name === 'idle') return;
+        artTimer = setTimeout(run, 0);
+      });
+    });
+  } else {
+    artTimer = setTimeout(run, 0);
+  }
 }
 
 function note(msg) { vs.noteText = msg || ''; bump(); }
@@ -595,7 +644,7 @@ async function openCard() {
     hasTr: !!(item.tr || filledTr),
   });
   renderCard(item);
-  pushArtwork(item);
+  scheduleArtworkAfterPaint(item, myGen, mySeq);
   warmCard(item, myGen, mySeq);
   warmNext(myGen, mySeq);
   dispatch('card_ready');
@@ -970,6 +1019,7 @@ async function start() {
 // Full stop: exit the session entirely (view switching is the app shell's).
 function stop() {
   gen++;
+  cancelScheduledArtwork();
   dispatch('tap_stop');
   // 会话结束就把「正在播放」收掉。留着它等于在锁屏上放一张点了没反应的幽灵卡片，
   // 而且会一直占着系统的 Now Playing 位置。

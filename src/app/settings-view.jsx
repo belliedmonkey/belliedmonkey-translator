@@ -194,6 +194,12 @@ export default function SettingsView() {
   const listenPackBusy = useRef(false);
   const grantBusy = useRef(false);
   const grantUnavailable = useRef(false);
+  // BEL-362 P0-5：paintGrant SWR 30s TTL + 在途去重，以及 detail 切换跳过冗余存储读。
+  const GRANT_TTL_MS = 30000;
+  const grantLastRefreshAt = useRef(0);
+  const grantRefreshInflight = useRef(null);
+  const grantPaintSeq = useRef(0);
+  const lastBusGenRef = useRef(-1);
   const [depsSettings, setDepsSettings] = useState(null);   // 依赖行的设置快照（旧 depsRef）
   const detailRef = useRef(false);
 
@@ -362,8 +368,21 @@ export default function SettingsView() {
     h.paint({ hiddenAll: off });
   }
 
-  function paintTtsFields(engineId) {
+  function updateTtsPackVisibility(engineId) {
+    const row = $('tts-offline-row');
+    if (!row) return;
+    const e = settingsModel.engineById(engineId);
+    const dev = !!(e && e.type === 'device-speech');
+    row.hidden = (!detailRef.current && pageRef.current !== 'sec-langpacks') || !dev;
+  }
+
+  function paintTtsFieldLayout(engineId) {
     paintSlotHandle(ttsCoreHandleRef);
+    updateTtsPackVisibility(engineId);
+  }
+
+  function paintTtsFields(engineId) {
+    paintTtsFieldLayout(engineId);
     paintTtsPack(engineId);
   }
 
@@ -598,8 +617,8 @@ export default function SettingsView() {
   // ─── 来源治理 (§4.1/§7.4/§8.9) ─────────────────────────────────────────
   // 规则写入在 settings-model.writeRules（写完按后端开关强制同步一次）；
   // 这里只管把 SourcesView 摆出来，动作回调写完重画自己。
-  async function paintGovernance(say) {
-    const cur = await settingsModel.get(['learnRules']);
+  async function paintGovernance(say, pre) {
+    const cur = (pre && pre.cur) ? pre.cur : await settingsModel.get(['learnRules']);
     const rules = cur.learnRules || null;
     const langsBox = $('app-langs');
     const srcBox = $('app-sources');
@@ -616,7 +635,9 @@ export default function SettingsView() {
     });
     setLearnLangs((rules && Array.isArray(rules.langs)) ? rules.langs.slice() : null);
 
-    const [items, sources] = await Promise.all([LearnStore.allItems(), LearnStore.allSources()]);
+    const [items, sources] = (pre && pre.items && pre.sources)
+      ? [pre.items, pre.sources]
+      : await Promise.all([LearnStore.allItems(), LearnStore.allSources()]);
     setSourceCount(sources.length);
     SourcesView.render(srcBox, {
       items, sources, rules, t,
@@ -672,9 +693,9 @@ export default function SettingsView() {
   //     整体式的读写去管一个跟配置无关的东西。
   //   · 这个 flavor 没有可一键的平台时不留空壳（quickAvail）——「只藏不给路
   //     是退化，不是简化」。
-  // 让三档引擎的显隐重新说一次话。只读 DOM 当前选中的引擎，不碰存储。
+  // 让三档引擎的显隐重新说一次话。只读 DOM 当前选中的引擎，不碰存储也不发设备 TTS 探针。
   function repaintEngineFields() {
-    try { paintTtsFields($('tts-engine').value); } catch (_) {}
+    try { paintTtsFieldLayout($('tts-engine').value); } catch (_) {}
     try { paintSttFields($('stt-engine').value); } catch (_) {}
     try { paintNotesFields($('notes-provider').value); } catch (_) {}
   }
@@ -768,7 +789,7 @@ export default function SettingsView() {
     await settingsModel.applyQuickSetup(plan);
     await settingsModel.markEngineChosen(plan);
     await paintNow();
-    try { await paintGrant(session); } catch (_) {}   // 同扩展设置页：一键卡写完后重画额度卡（F07）
+    try { await paintGrant(session, { force: true }); } catch (_) {}   // 同扩展设置页：一键卡写完后重画额度卡（F07）
     await settingsModel.trackEngineSet();
     // 回执**不在这里显示**。这一刻自检还没跑（onApply 在自检之前调用），此时说任何
     // 结论都是猜的 —— 2026-09-20 真机实测：标题「可以用了」与一个 ✗ 并排挂了几十秒。
@@ -778,39 +799,68 @@ export default function SettingsView() {
   // ── 免费额度（§8.10 / BEL-357）──────────────────────────────────────────
   //
   // 与扩展设置页共享同一份 LearnGrant.cardFor / officialCard 与 <GrantCard />。
-  async function paintGrant(session) {
-    let cur = {};
-    try { cur = await settingsModel.get(settingsModel.KEYS.concat(['grant', 'grantTail', 'grantBalance'])); } catch (_) {}
-    // P1-1：进设置页先拉一次余额。force 忽略 10 分钟缓存；失败时 quota 保留上次值
-    // 并打 stale，卡面的底行标注「上次已知余额 · 未刷新」+「刷新余额」。
-    try {
-      const q = await Quota.refresh({ settings: cur, force: true });
-      if (q && q.balance) cur.grantBalance = q.balance;
-    } catch (_) {}
-    const status = LearnGrant.status(cur, { signedIn: !!session, unavailable: grantUnavailable.current });
-    const cardOpts = {
-      t: tRef.current,
-      flavor: Registry.flavor(),
-      keyUrl: ((Registry.providers() || []).find((x) => x.keyUrl) || {}).keyUrl || '',
-      balance: cur.grantBalance || null,
+  // BEL-362 P0-5：SWR — 先按已缓存余额立刻渲染，再按 30s TTL + 在途去重静默刷新。
+  async function paintGrant(session, opts) {
+    const o = opts || {};
+    const seq = ++grantPaintSeq.current;
+    let baseCur = (o.cur && typeof o.cur === 'object') ? Object.assign({}, o.cur) : {};
+    if (!o.cur) {
+      try { baseCur = await settingsModel.get(settingsModel.KEYS.concat(['grant', 'grantTail', 'grantBalance'])); } catch (_) {}
+    }
+    const commitGrant = (cur) => {
+      const status = LearnGrant.status(cur, { signedIn: !!session, unavailable: grantUnavailable.current });
+      const cardOpts = {
+        t: tRef.current,
+        flavor: Registry.flavor(),
+        keyUrl: ((Registry.providers() || []).find((x) => x.keyUrl) || {}).keyUrl || '',
+        balance: cur.grantBalance || null,
+      };
+      const card = LearnGrant.cardFor(status, cardOpts) || LearnGrant.officialCard(cardOpts);
+      const hasGrant = !!card;
+      flushSync(() => {
+        setGrantVisible(hasGrant);
+        setGrantState({ status, card: card || null, balance: cur.grantBalance || null, signedIn: !!session });
+        // BEL-233 r3：判据收窄到 chat 槽：翻译走额度才算「额度态」。
+        try {
+          setGrantActive(!!(typeof LearnGrant !== 'undefined' && LearnGrant.enabled && LearnGrant.enabled()
+            && LearnGrant.activeIn && LearnGrant.activeIn(cur, 'chat')));
+        } catch (_) { setGrantActive(false); }
+      });
     };
-    const card = LearnGrant.cardFor(status, cardOpts) || LearnGrant.officialCard(cardOpts);
-    const hasGrant = !!card;
-    flushSync(() => {
-      setGrantVisible(hasGrant);
-      setGrantState({ status, card: card || null, balance: cur.grantBalance || null, signedIn: !!session });
-      // BEL-233 r3：判据收窄到 chat 槽：翻译走额度才算「额度态」。
-      try {
-        setGrantActive(!!(typeof LearnGrant !== 'undefined' && LearnGrant.enabled && LearnGrant.enabled()
-          && LearnGrant.activeIn && LearnGrant.activeIn(cur, 'chat')));
-      } catch (_) { setGrantActive(false); }
-    });
+
+    const prevJson = JSON.stringify(baseCur.grantBalance || null);
+    commitGrant(baseCur);
+    if (o.skipRefresh) return;
+
+    const now = Date.now();
+    const force = !!o.force;
+    if (!force && grantLastRefreshAt.current && (now - grantLastRefreshAt.current) < GRANT_TTL_MS) return;
+    if (!grantRefreshInflight.current) {
+      grantRefreshInflight.current = Promise.resolve()
+        .then(() => Quota.refresh({ settings: baseCur, force: true }))
+        .catch(() => null)
+        .finally(() => {
+          grantLastRefreshAt.current = Date.now();
+          grantRefreshInflight.current = null;
+        });
+    }
+    const applyBg = grantRefreshInflight.current.then((q) => {
+      if (seq !== grantPaintSeq.current) return;
+      if (!q || !q.balance) return;
+      const nextJson = JSON.stringify(q.balance);
+      if (nextJson === prevJson) return;
+      commitGrant(Object.assign({}, baseCur, { grantBalance: q.balance }));
+    }).catch(() => {});
+    if (force) await applyBg;
   }
 
   // 回前台时也刷一次：设置页可能停在前台很久，或者从其它 App 切回来。
+  // BEL-362 P0-5：设置页处于隐藏态时不做无用刷额度。
   useEffect(() => {
     const onVis = () => {
       if (document.hidden) return;
+      const panel = $('app-settings');
+      if (!panel || panel.hidden) return;
       try { paintGrant(settingsModel.currentSession()).catch(() => {}); } catch (_) {}
     };
     document.addEventListener('visibilitychange', onVis);
@@ -891,7 +941,7 @@ export default function SettingsView() {
         '改回免费额度会替换掉你现在填的 key。要继续吗？'));
       if (!ok) return;
     }
-    grantBusy.current = true; await paintGrant(session);
+    grantBusy.current = true; await paintGrant(session, { skipRefresh: true });
     try {
       await settingsModel.claimAndApply({ overwrite: id === 'restore', say: hooks.say, path: 'manual' });
     } catch (e) {
@@ -903,7 +953,7 @@ export default function SettingsView() {
       if (hooks.say) hooks.say(fail.copy);
     } finally {
       grantBusy.current = false;
-      await paintGrant(session);
+      await paintGrant(session, { force: true });
       await paintNow();
     }
   }
@@ -928,7 +978,7 @@ export default function SettingsView() {
     // 回显：已经配过的 key 要在卡上看得见（QuickSetup.prefill：翻译那一路优先，退到朗读/转写）。
     // 2026-09-07 用户报「详细里有、快速里空」—— App 这里原来根本没传 prefill。
     let pre = null;
-    try { pre = QuickSetup.prefill(await settingsModel.get(settingsModel.KEYS)); } catch (_) { pre = null; }
+    try { pre = QuickSetup.prefill((opts && opts.cur) || await settingsModel.get(settingsModel.KEYS)); } catch (_) { pre = null; }
     // BEL-352：readSettings 必须走 PageSettings.read 返回 { ok, data }，不能返回裸 settingsModel.get()。
     const readQuick = () => (typeof PageSettings !== 'undefined' && PageSettings.read
       ? PageSettings.read(settingsModel.KEYS)
@@ -1217,14 +1267,25 @@ export default function SettingsView() {
     const session = settingsModel.currentSession();
     const hooks = settingsModel.hooks();
     const say = hooks.say || (() => {});
-    const cur = await settingsModel.get(settingsModel.KEYS);
+    // BEL-362 P0-5：在首个 await 之前同步标记 uiLangNow.current，防止 #ui-lang 切换后
+    // React 提交触发 useLayoutEffect([visibleUiLang]) 并发再跑一遍重复的 paintNow()。
+    const visibleUiLang = PageText.getUiLang() || 'auto';
+    uiLangNow.current = visibleUiLang;
+    // 并行拉取全部独立数据源（一次 storage 读覆盖主表 + 额度 + 治理规则，并与 IDB 读并发）。
+    const [cur, stats, reviews, items, sources] = await Promise.all([
+      settingsModel.get(settingsModel.KEYS.concat(['grant', 'grantTail', 'grantBalance', 'learnRules'])),
+      LearnStore.stats().catch(() => ({ total: 0, by: {} })),
+      LearnStore.allReviews().catch(() => []),
+      LearnStore.allItems().catch(() => []),
+      LearnStore.allSources().catch(() => []),
+    ]);
     // PageText is the in-memory language that the visible UI was just repainted
     // with. Storage can still be one event behind while the SettingsView React
     // tree has already switched; using PageText here avoids reverting the select
     // and the derived row labels to the previous locale.
-    const visibleUiLang = PageText.getUiLang() || 'auto';
-    $('ui-lang').value = visibleUiLang;
-    uiLangNow.current = visibleUiLang;
+    const latestUiLang = PageText.getUiLang() || 'auto';
+    $('ui-lang').value = latestUiLang;
+    uiLangNow.current = latestUiLang;
     $('target-lang').value = cur.targetLang || '';
     updateFollowLabel();
     // 主屏行的值直接取下拉当前显示的文字（界面语言 / 译成都是 t() 或 endonym 出来的，
@@ -1252,8 +1313,7 @@ export default function SettingsView() {
     $('tts-mode').value = cur.ttsMode || 'off';
     // 三组引擎孤岛同步存储值（不重建节点，保留 grantOnly / device- 选中保活与眼睛按钮）。
     populateStatic(cur);
-    paintTtsPack($('tts-engine').value);
-    await paintVoices(cur.ttsVoice || '');
+    paintTtsFields($('tts-engine').value);
     $('tts-auto').checked = !!cur.ttsAutoPlay;
     $('tts-rate').value = cur.ttsRate != null ? cur.ttsRate : 1;
     $('tts-rate-out').textContent = Number($('tts-rate').value).toFixed(1) + '×';
@@ -1278,7 +1338,6 @@ export default function SettingsView() {
     setDepsSettings(Object.assign({}, cur));
     $('listen-autospeak').checked = cur.listenAutoSpeak !== false;
     $('listen-e1').checked = cur.zhAsrE1 !== false;
-    await paintThaiGrok(cur);
     $('doc-capture').checked = cur.docCapture !== false;
     if ($('quick-enabled')) $('quick-enabled').checked = cur.quickEnabled !== false;
     $('doc-prefetch').checked = !!cur.docPrefetch;
@@ -1288,13 +1347,21 @@ export default function SettingsView() {
     $('account-who').textContent = LearnAuth.displayName(session);
     paintPairStatus();
 
-    const stats = await LearnStore.stats();
+    if ($('settings-counts')) {
+      $('settings-counts').textContent =
+        stats.total + ' ' + t('app_unit_cards', '张卡') + ' · '
+        + reviews.length + ' ' + t('app_unit_reviews', '条复习记录')
+        + ' · ' + ((stats.by && stats.by.known) || 0) + ' ' + t('app_unit_known', '已掌握');
+    }
     setCorpusTotal(stats.total);
     setCorpusTick((x) => x + 1);
 
-    await paintGovernance(say);
-    await paintGrant(session);          // 额度卡排在一键卡之前（界面上也在它上面）
-    await setupQuickCard(session, say);
+    await Promise.all([
+      paintVoices(cur.ttsVoice || ''),
+      paintThaiGrok(cur),
+      paintGovernance(say, { cur, items, sources }),
+      paintGrant(session, { cur }).then(() => setupQuickCard(session, say, { cur })),
+    ]);
   }
 
   // ── 接线（旧 wire() 的全部 addEventListener，一次性）──────────────────────
@@ -1387,6 +1454,12 @@ export default function SettingsView() {
           $('tts-mode').value = 'assist';
           await settingsModel.set({ ttsMode: 'assist' });
         }
+        // 显式切语音引擎时清掉短 TTL 缓存，确保拿到最新模型状态（verify-listen S3/S4c）。
+        try {
+          if (typeof NativeSpeech !== 'undefined' && NativeSpeech.invalidateTtsProbe) {
+            NativeSpeech.invalidateTtsProbe();
+          }
+        } catch (_) {}
         paintTtsFields(id);
         await paintVoices('');
         settingsModel.liveTtsConfigure({
@@ -1889,6 +1962,9 @@ export default function SettingsView() {
   // selected，重填会把下拉落回哨兵、等下一次 paintNow 恢复 —— 旧
   // AppSettings.paintStatic 同款行为，不是本 PR 新引入。
   useLayoutEffect(() => {
+    // 仅 detail 档位切换而存储总线未变时，不重复读存储与重刷 depsSettings。
+    if (lastBusGenRef.current === busGen && depsSettings) return undefined;
+    lastBusGenRef.current = busGen;
     let alive = true;
     settingsModel.get(settingsModel.KEYS).then((cur) => {
       if (!alive) return;
@@ -2057,7 +2133,7 @@ export default function SettingsView() {
   async function refreshQuota() {
     if (grantBusy.current) return;
     grantBusy.current = true;
-    try { await paintGrant(settingsModel.currentSession()); }
+    try { await paintGrant(settingsModel.currentSession(), { force: true }); }
     finally { grantBusy.current = false; }
   }
 

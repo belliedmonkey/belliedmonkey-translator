@@ -210,7 +210,15 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         case "grok-stt-cut":   grokSttCut(body)
         case "grok-stt-close": grokSttClose(body)
 #endif
-        case "tts-probe":  speech.probe(models: body["models"], systemLangs: system.langs())
+        case "tts-probe":
+            let modelsPayload = body["models"]
+            if let cached = system.cachedLangsIfFresh() {
+                speech.probe(models: modelsPayload, systemLangs: cached)
+            } else {
+                system.langsAsync { [weak self] langs in
+                    self?.speech.probe(models: modelsPayload, systemLangs: langs)
+                }
+            }
         case "tts-assets": speech.download(models: body["models"])
         case "lid-probe":  MTDeviceLid.shared.probe(models: body["models"])
         case "lid-assets": MTDeviceLid.shared.install(models: body["models"])
@@ -280,7 +288,8 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         guard #available(iOS 26.0, macOS 26.0, *) else {
             emit(["type": "stt-state", "state": "unsupported", "reason": "os", "req": req]); return
         }
-        Task {
+        Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self else { return }
 #if DEBUG
             let _sp = MTPerfSpans.begin("speech.sttProbe")
             defer { MTPerfSpans.end(_sp, meta: locales.joined(separator: ",")) }
@@ -1817,7 +1826,15 @@ final class MTDeviceSpeech {
         emit?(["type": "tts-debug", "id": id, "step": "speak"])
         queue.async { [self] in
             let tts: SherpaOnnxOfflineTtsWrapper
-            if let t = loaded[lang] { tts = t } else {
+            let loadKey = (m.type == "kokoro") ? m.dir : lang
+            if let t = loaded[loadKey] { tts = t } else {
+                // 内存封顶（SYS-4）：Kokoro int8 一个引擎峰值 RSS ≈460 MB（2026-10-03 在本机实测，
+                // 见 docs/learning-design.md §9.6.1）。zh/en 共用同一个 dir（kokoro-zh-en），按
+                // modelDir 驻留单实例使 zh↔en 交替直接复用、省掉 1–2s 重载；在创建新 Kokoro 前先
+                // 驱逐其它已驻留模型，保证任何时刻至多 1 个 Kokoro 实例驻留（硬 RSS 不变量）。
+                if m.type == "kokoro" {
+                    for k in Array(loaded.keys) where k != loadKey { loaded.removeValue(forKey: k) }
+                }
                 let d = root.appendingPathComponent(m.dir, isDirectory: true)
                 let model: SherpaOnnxOfflineTtsModelConfig
                 if m.type == "kokoro" {
@@ -1847,12 +1864,7 @@ final class MTDeviceSpeech {
                 var cfg = sherpaOnnxOfflineTtsConfig(model: model, maxNumSentences: 1)
                 let t = SherpaOnnxOfflineTtsWrapper(config: &cfg)
                 guard t.tts != nil else { DispatchQueue.main.async { self.emit?(["type": "tts-failed", "id": id, "reason": "load"]) }; return }
-                // 内存封顶：Kokoro int8 一个引擎峰值 RSS ≈460 MB（2026-10-03 在本机实测，
-                // 见 docs/learning-design.md §9.6.1）。两个语言同时驻留就是两倍，iOS 上会被
-                // jetsam 杀掉 —— 所以只留当前语言这一个；切语言的代价是重新装载（约 1–2 s），
-                // 而交替朗读本来就慢于这个量级。
-                if m.type == "kokoro" { for k in loaded.keys where k != lang { loaded.removeValue(forKey: k) } }
-                loaded[lang] = t; tts = t
+                loaded[loadKey] = t; tts = t
             }
             let sampleRate = Double(tts.sampleRate)
             let player: AVAudioPlayerNode
@@ -1936,15 +1948,66 @@ final class MTSystemSpeech: NSObject {
     private var engine: AVAudioEngine?
     private var player: AVAudioPlayerNode?
     private var playerRate: Double = 0
+    private let cacheLock = NSLock()
+    private var cachedLangs: [String]?
+    private var cachedLangsAt: TimeInterval = 0
+    private var langsWaiters: [([String]) -> Void] = []
+    private let langsTtl: TimeInterval = 60.0
 
-    /// 有声音的语言（小写、去地区），给 JS 判「这个语言原生能不能读」。
-    func langs() -> [String] {
+    private static func computeLangs() -> [String] {
         var seen = Set<String>()
         for v in AVSpeechSynthesisVoice.speechVoices() {
             let base = v.language.split(separator: "-").first.map { String($0).lowercased() } ?? ""
             if !base.isEmpty { seen.insert(base) }
         }
         return seen.sorted()
+    }
+
+    func cachedLangsIfFresh() -> [String]? {
+        let now = ProcessInfo.processInfo.systemUptime
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        if let langs = cachedLangs, (now - cachedLangsAt) < langsTtl { return langs }
+        return nil
+    }
+
+    /// 后台计算系统语音语言清单并缓存 60s（并发冷探针合并，避免主线程卡顿 80–104ms）。
+    func langsAsync(_ completion: @escaping ([String]) -> Void) {
+        if let cached = cachedLangsIfFresh() {
+            completion(cached)
+            return
+        }
+        cacheLock.lock()
+        let shouldFetch = langsWaiters.isEmpty
+        langsWaiters.append(completion)
+        cacheLock.unlock()
+        guard shouldFetch else { return }
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let result = MTSystemSpeech.computeLangs()
+            guard let self else { return }
+            let now = ProcessInfo.processInfo.systemUptime
+            self.cacheLock.lock()
+            self.cachedLangs = result
+            self.cachedLangsAt = now
+            let waiters = self.langsWaiters
+            self.langsWaiters.removeAll()
+            self.cacheLock.unlock()
+            DispatchQueue.main.async {
+                for w in waiters { w(result) }
+            }
+        }
+    }
+
+    /// 有声音的语言（小写、去地区），给 JS 判「这个语言原生能不能读」。
+    func langs() -> [String] {
+        if let cached = cachedLangsIfFresh() { return cached }
+        let result = MTSystemSpeech.computeLangs()
+        let now = ProcessInfo.processInfo.systemUptime
+        cacheLock.lock()
+        cachedLangs = result
+        cachedLangsAt = now
+        cacheLock.unlock()
+        return result
     }
 
     private static func tier(_ v: AVSpeechSynthesisVoice) -> Int {
@@ -2446,11 +2509,16 @@ final class MTDeviceLid {
     }
 
     func probe(models v: Any?) {
-        models = parse(v)
-        emit?(["type": "assets-progress", "kind": "lid", "locale": "lid", "fraction": models.contains(where: installed) ? 1 : 0,
-               "state": models.contains(where: installed) ? "installed" : "missing"])
-        emit?(["type": "lid-state", "state": models.contains(where: installed) ? "ready" : "assets"])
-        load()
+        let parsed = parse(v)
+        let ok = parsed.contains(where: installed)
+        emit?(["type": "assets-progress", "kind": "lid", "locale": "lid", "fraction": ok ? 1 : 0,
+               "state": ok ? "installed" : "missing"])
+        emit?(["type": "lid-state", "state": ok ? "ready" : "assets"])
+        q.async { [weak self] in
+            guard let self else { return }
+            self.models = parsed
+            if ok { self.load() }
+        }
     }
 
     /// 逐文件下载 + sha256 校验（与 `MTDeviceSpeech.download` 同一形状）。
@@ -2691,6 +2759,7 @@ final class MTDeviceVad {
         let model: String
         let files: [(path: String, url: String, sha256: String, size: Int)]
     }
+    private let loadLock = NSLock()
     private var models: [Model] = []
     private var vad: OpaquePointer?
     private var pending: [Float] = []          // 不足一个窗的尾巴
@@ -2730,11 +2799,19 @@ final class MTDeviceVad {
     }
 
     func probe(models v: Any?) {
-        models = parse(v)
-        let ok = models.contains(where: installed)
+        let parsed = parse(v)
+        loadLock.lock()
+        models = parsed
+        loadLock.unlock()
+        let ok = parsed.contains(where: installed)
         emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": ok ? 1 : 0, "state": ok ? "installed" : "missing"])
         // 只有检测器真建起来才发 ready；没装则是 assets，建失败由 load() 发 failed/load。
-        if ok { _ = load() } else { emit?(["type": "vad-state", "state": "assets"]) }
+        // 不在主线程同步实例化 ONNX 检测器，派发到后台队列构建。
+        if ok {
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in _ = self?.load() }
+        } else {
+            emit?(["type": "vad-state", "state": "assets"])
+        }
     }
 
     /// 单文件下载 + sha256 校验（与 LID 同形，但它是一个普通文件，不是 zip）。
@@ -2787,6 +2864,8 @@ final class MTDeviceVad {
     /// 「VAD 已就绪」，随后只拿到能量门兜底，却没有任何失败事件可归因。
     @discardableResult
     func load() -> Bool {
+        loadLock.lock()
+        defer { loadLock.unlock() }
         guard let m = models.first(where: installed) else { return false }
         if vad != nil {
             emit?(["type": "vad-state", "state": "ready"])
@@ -2812,6 +2891,8 @@ final class MTDeviceVad {
     /// BEL-327：手动重试的「删掉本地候选再下」出口。只删 VAD 自己的目录（模型 + 安装戳），
     /// 不碰 LID/TTS；JS 侧用一次限额保证它不会被连点成无限重载。
     func resetCandidate(models v: Any?, req: String) {
+        loadLock.lock()
+        defer { loadLock.unlock() }
         models = parse(v)
         if let v = vad { SherpaOnnxDestroyVoiceActivityDetector(v) }
         vad = nil

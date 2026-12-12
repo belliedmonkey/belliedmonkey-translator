@@ -198,113 +198,155 @@ var NowPlayingArt = (() => {
     return lines.length * step;
   }
 
+  function drawCanvas(card) {
+    let ctx;
+    const cv = document.createElement('canvas');
+    cv.width = SIZE; cv.height = SIZE;
+    ctx = cv.getContext('2d');
+    if (!ctx) return null;
+    const p = palette();
+
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, SIZE, SIZE);
+
+    const cx = PAD_OUTER, cw = SIZE - PAD_OUTER * 2;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.18)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = p.card;
+    roundRect(ctx, cx, cx, cw, cw, RADIUS);
+    ctx.fill();
+    ctx.restore();
+
+    const innerX = cx + PAD_INNER;
+    const innerW = cw - PAD_INNER * 2;
+    let y = cx + PAD_INNER;
+
+    ctx.textBaseline = 'top';
+    const badge = String((card && card.badge) || '');
+    const pass = String((card && card.pass) || '');
+    const pillH = PILL_FONT + PILL_PAD_Y * 2;
+    if (badge) {
+      ctx.font = font(PILL_FONT, 600);
+      const w = ctx.measureText(badge).width + PILL_PAD_X * 2;
+      ctx.fillStyle = p.accent;
+      roundRect(ctx, innerX, y, w, pillH, pillH / 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(badge, innerX + PILL_PAD_X, y + PILL_PAD_Y);
+      if (pass) {
+        ctx.font = font(PILL_FONT, 400);
+        ctx.fillStyle = p.muted;
+        ctx.fillText(pass, innerX + w + PILL_GAP, y + PILL_PAD_Y);
+      }
+      y += pillH + GAP;
+    }
+
+    let boxH = (cx + cw - PAD_INNER) - y;
+    const measure = (text, size) => { ctx.font = font(size, ORIG.weight); return ctx.measureText(text).width; };
+
+    // 解析区先量、先占位：它是脚注，字号固定，所以先把它要的高度扣掉，剩下的才归
+    // 原句/译句。反过来做的话，一张长卡会先把空间吃光，解析被挤成一条缝。
+    const noteLines = (card && card.notes && card.notes.lines) || [];
+    const noteActive = (card && card.notes && typeof card.notes.active === 'number')
+      ? card.notes.active : -1;
+    const notes = noteLines.length
+      ? layoutNotes(noteLines, { width: innerW }, measure) : null;
+    if (notes) boxH -= notes.height + GAP;
+
+    const fit = fitCard(String((card && card.text) || ''), (card && card.tr) || '',
+      { width: innerW, height: boxH, max: noteLines.length ? ORIG_MAX_WITH_NOTES : ORIG.max },
+      measure);
+
+    // 文字块在剩下的空间里**垂直居中** —— 短句和长句都成立的唯一版式；顶对齐会让
+    // 短句在下半张留一块空白，那正是裸卡最难看的地方。
+    const oH = fit.orig.lines.length * fit.orig.size * ORIG.lh;
+    const tH = fit.tr ? fit.tr.lines.length * fit.tr.size * TR_LH : 0;
+    let ty = y + Math.max(0, (boxH - (oH + (fit.tr ? GAP + tH : 0))) / 2);
+
+    ctx.font = font(fit.orig.size, ORIG.weight);
+    ty += drawLines(ctx, fit.orig.lines, fit.orig.size, ORIG.lh, p.ink, innerX, ty);
+    if (fit.tr) {
+      ty += GAP;
+      ctx.font = font(fit.tr.size, 400);
+      drawLines(ctx, fit.tr.lines, fit.tr.size, TR_LH, p.sage, innerX, ty);
+    }
+
+    // 解析区永远贴着卡的底边，不跟着上面的文字块浮动 —— 逐行高亮时它必须待在
+    // 同一个位置，否则每换一行整块都在跳，看起来像页面在抖而不是「念到这儿了」。
+    if (notes) {
+      let ny = cx + cw - PAD_INNER - notes.height;
+      for (let i = 0; i < notes.rows.length; i++) {
+        const on = i === noteActive;
+        const rows = notes.rows[i];
+        const h = rows.length * NOTE.size * NOTE.lh;
+        if (on) {
+          ctx.fillStyle = p.accent;
+          roundRect(ctx, innerX, ny + 4, NOTE.bar, h - 8, NOTE.bar / 2);
+          ctx.fill();
+        }
+        ctx.font = font(NOTE.size, on ? 600 : 400);
+        drawLines(ctx, rows, NOTE.size, NOTE.lh, on ? p.ink : p.muted,
+          innerX + NOTE.bar + NOTE.barGap, ny);
+        ny += h + NOTE.gap;
+      }
+    }
+    return cv;
+  }
+
   // card: { badge, pass, text, tr }。badge / pass 是已经本地化好的短串。
   // 返回 data URL；画不出来（没有 canvas、被安全策略拦住）就返回空串 —— 调用方据此
   // 什么都不做，绝不因为没有封面而影响播放。
   function render(card) {
-    let ctx;
     try {
-      const cv = document.createElement('canvas');
-      cv.width = SIZE; cv.height = SIZE;
-      ctx = cv.getContext('2d');
-      if (!ctx) return '';
-      const p = palette();
-
-      ctx.fillStyle = p.bg;
-      ctx.fillRect(0, 0, SIZE, SIZE);
-
-      const cx = PAD_OUTER, cw = SIZE - PAD_OUTER * 2;
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.18)';
-      ctx.shadowBlur = 24;
-      ctx.shadowOffsetY = 6;
-      ctx.fillStyle = p.card;
-      roundRect(ctx, cx, cx, cw, cw, RADIUS);
-      ctx.fill();
-      ctx.restore();
-
-      const innerX = cx + PAD_INNER;
-      const innerW = cw - PAD_INNER * 2;
-      let y = cx + PAD_INNER;
-
-      ctx.textBaseline = 'top';
-      const badge = String((card && card.badge) || '');
-      const pass = String((card && card.pass) || '');
-      const pillH = PILL_FONT + PILL_PAD_Y * 2;
-      if (badge) {
-        ctx.font = font(PILL_FONT, 600);
-        const w = ctx.measureText(badge).width + PILL_PAD_X * 2;
-        ctx.fillStyle = p.accent;
-        roundRect(ctx, innerX, y, w, pillH, pillH / 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(badge, innerX + PILL_PAD_X, y + PILL_PAD_Y);
-        if (pass) {
-          ctx.font = font(PILL_FONT, 400);
-          ctx.fillStyle = p.muted;
-          ctx.fillText(pass, innerX + w + PILL_GAP, y + PILL_PAD_Y);
-        }
-        y += pillH + GAP;
-      }
-
-      let boxH = (cx + cw - PAD_INNER) - y;
-      const measure = (text, size) => { ctx.font = font(size, ORIG.weight); return ctx.measureText(text).width; };
-
-      // 解析区先量、先占位：它是脚注，字号固定，所以先把它要的高度扣掉，剩下的才归
-      // 原句/译句。反过来做的话，一张长卡会先把空间吃光，解析被挤成一条缝。
-      const noteLines = (card && card.notes && card.notes.lines) || [];
-      const noteActive = (card && card.notes && typeof card.notes.active === 'number')
-        ? card.notes.active : -1;
-      const notes = noteLines.length
-        ? layoutNotes(noteLines, { width: innerW }, measure) : null;
-      if (notes) boxH -= notes.height + GAP;
-
-      const fit = fitCard(String((card && card.text) || ''), (card && card.tr) || '',
-        { width: innerW, height: boxH, max: noteLines.length ? ORIG_MAX_WITH_NOTES : ORIG.max },
-        measure);
-
-      // 文字块在剩下的空间里**垂直居中** —— 短句和长句都成立的唯一版式；顶对齐会让
-      // 短句在下半张留一块空白，那正是裸卡最难看的地方。
-      const oH = fit.orig.lines.length * fit.orig.size * ORIG.lh;
-      const tH = fit.tr ? fit.tr.lines.length * fit.tr.size * TR_LH : 0;
-      let ty = y + Math.max(0, (boxH - (oH + (fit.tr ? GAP + tH : 0))) / 2);
-
-      ctx.font = font(fit.orig.size, ORIG.weight);
-      ty += drawLines(ctx, fit.orig.lines, fit.orig.size, ORIG.lh, p.ink, innerX, ty);
-      if (fit.tr) {
-        ty += GAP;
-        ctx.font = font(fit.tr.size, 400);
-        drawLines(ctx, fit.tr.lines, fit.tr.size, TR_LH, p.sage, innerX, ty);
-      }
-
-      // 解析区永远贴着卡的底边，不跟着上面的文字块浮动 —— 逐行高亮时它必须待在
-      // 同一个位置，否则每换一行整块都在跳，看起来像页面在抖而不是「念到这儿了」。
-      if (notes) {
-        let ny = cx + cw - PAD_INNER - notes.height;
-        for (let i = 0; i < notes.rows.length; i++) {
-          const on = i === noteActive;
-          const rows = notes.rows[i];
-          const h = rows.length * NOTE.size * NOTE.lh;
-          if (on) {
-            ctx.fillStyle = p.accent;
-            roundRect(ctx, innerX, ny + 4, NOTE.bar, h - 8, NOTE.bar / 2);
-            ctx.fill();
-          }
-          ctx.font = font(NOTE.size, on ? 600 : 400);
-          drawLines(ctx, rows, NOTE.size, NOTE.lh, on ? p.ink : p.muted,
-            innerX + NOTE.bar + NOTE.barGap, ny);
-          ny += h + NOTE.gap;
-        }
-      }
-
+      const cv = drawCanvas(card);
+      if (!cv) return '';
       return cv.toDataURL('image/png');
     } catch (_) {
       return '';
     }
   }
 
+  // 异步编码版本（BEL-362 P0-2）：优先使用 canvas.toBlob + FileReader 把 1024² PNG 编码
+  // 放到浏览器后台编码线程，避免主线程 50–160ms 长任务卡帧；无 toBlob 宿主回落到 toDataURL。
+  function renderAsync(card) {
+    let cv;
+    try {
+      cv = drawCanvas(card);
+    } catch (_) {
+      return Promise.resolve('');
+    }
+    if (!cv) return Promise.resolve('');
+    if (typeof cv.toBlob === 'function' && typeof FileReader === 'function') {
+      return new Promise((resolve) => {
+        try {
+          cv.toBlob((blob) => {
+            if (!blob) {
+              try { resolve(cv.toDataURL('image/png')); } catch (_) { resolve(''); }
+              return;
+            }
+            try {
+              const fr = new FileReader();
+              fr.onload = () => resolve(typeof fr.result === 'string' ? fr.result : '');
+              fr.onerror = () => resolve('');
+              fr.readAsDataURL(blob);
+            } catch (_) { resolve(''); }
+          }, 'image/png');
+        } catch (_) {
+          try { resolve(cv.toDataURL('image/png')); } catch (__) { resolve(''); }
+        }
+      });
+    }
+    try {
+      return Promise.resolve(cv.toDataURL('image/png'));
+    } catch (_) {
+      return Promise.resolve('');
+    }
+  }
+
   const api = { SIZE, ORIG, TR_RATIO, TR_LH, GAP, NOTE, ORIG_MAX_WITH_NOTES,
-    tokenize, wrap, fitLines, fitCard, layoutNotes, render };
+    tokenize, wrap, fitLines, fitCard, layoutNotes, render, renderAsync };
   try { window.NowPlayingArt = api; } catch (_) {}
   return api;
 })();
