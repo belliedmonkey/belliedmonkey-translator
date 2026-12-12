@@ -84,6 +84,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 > 建后续单、停点变化、用户裁定、认关）都必须同步更新对应的 Linear 相关项（`BEL-*`），确保
 > Linear 永远保有最新项目状态；详规与无通路兜底见 [`AGENTS.md`](AGENTS.md)「Linear 状态实时同步」。
 >
+> **公开评测与实验台账（强制，2026-12-12 用户裁定）：** 凡完成的模型选型评测、性能/延迟实验与基线研究
+> （含否决与负面结论），去敏后必须归档进本仓库（`models/`、`docs/qa/experiments/`、`build/perf-ledger.config.js`
+> 或 `docs/baselines/`），汇总到 [`docs/evaluations.md`](docs/evaluations.md) 并由中英文 README 索引；
+> 门禁见 `test/evaluations-index.test.js`，详规见 [`AGENTS.md`](AGENTS.md)「公开评测与实验台账」。
+>
 ## 待办（人要做的事）
 
 **所有需要用户人工去做、或要等外部结果的事，一律写进 `.local/TODO.md`**（gitignored，

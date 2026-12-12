@@ -35,6 +35,8 @@
   ·
   <a href="https://apps.apple.com/cn/app/id6789718038"><b>中国大陆 App Store</b></a>
   ·
+  <a href="docs/evaluations.md"><b>Evaluations &amp; benchmarks</b></a>
+  ·
   <a href="https://github.com/belliedmonkey/belliedmonkey-translator"><b>★ Star this repo</b></a>
 </p>
 
@@ -301,7 +303,18 @@ sounds and is why the architecture looks unusual. See
 
 ## Experiment records
 
-Product quality, latency, and cost are not ranked in this section. Two indexes:
+**Master public catalog:** [`docs/evaluations.md`](docs/evaluations.md) — every completed model evaluation, live-endpoint probe, end-to-end QA experiment, baseline harness, and **rejected model decision** archived in this repository, with methodology, sample sizes, self-corrections, and explicit `qualityPass` / human-review boundaries.
+
+| Track | What is archived | Index |
+|---|---|---|
+| **Master catalog** | All 6 evaluation tracks in one place, positive and negative results alike | [`docs/evaluations.md`](docs/evaluations.md) |
+| **Candidate model decisions** | Evaluated & rejected models — incl. `Gemini 4 Live Translate` (`rejected`, BEL-340), `Gemini Transcribe Live 1` (`rejected`, BEL-348), plus self-hosted ASR/MT & TTS candidates | [`models/README.md`](models/README.md) |
+| **Reproducible QA & E2E studies** | 6 archived experiments (`sa-sv-36`, `e2e-b1`, `b1b`, `b1c`, `b2`, `b2c`): ASR vs MT bottlenecks, judge calibration, `seed` non-determinism, and self-corrections | [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) |
+| **Live parameter & latency ledger** | 74 real-endpoint measurements across 16 API hosts (`19 adopted` · `34 rejected` · `15 reachable`), reasoning-token sweeps, ASR/TTS & Chrome CORS probes | [`docs/model-recommendations.md`](docs/model-recommendations.md) |
+| **Per-form baseline harness** | 12 forms × 11 stages (132 cells), offline extract-only runner, ear-checked FLEURS/ASCEND sets | [`docs/baselines/README.md`](docs/baselines/README.md) |
+| **Industry waterline & contracts** | 2026-11 waterline snapshot + live-interpret cascade segmentation contract (`BEL-20`) | [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md) · [`docs/cascade-segment-contract.md`](docs/cascade-segment-contract.md) |
+
+Product quality, latency, and cost are not ranked in this section. Notes on the baseline and 36-item archive:
 
 - Stage and business-form inventory: [`docs/baselines/README.md`](docs/baselines/README.md). The machine-readable matrix is 12 forms × 11 stages (132 cells). `node eval/baselines/check.js` checks that the evidence excerpts are still in source. Measurement stays `none`. End-to-end quality, latency, and cost are still unmeasured (待测). Real-user failure samples are still 0. [PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663) was closed unmerged; this tree's `eval/baselines/` is a review landing of that harness, not a merge, and not a quality pass.
 - The 36-item SpeechAnalyzer vs SenseVoice component study and its partial LLM judge: [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md). Handoff for the next research step: [`OPENBOT-HANDOFF.zh.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/OPENBOT-HANDOFF.zh.md). The sealed package note is [`README.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/README.md).
@@ -351,6 +364,7 @@ severe errors instead of being quietly swapped in.
 
 The public ledger, with tables, numbers, and the gaps we have not closed yet:
 
+- [In-repo master catalog: Public Evaluations & Experiments](docs/evaluations.md) (candidate verdicts in [`models/README.md`](models/README.md); live endpoint measurements in [`docs/model-recommendations.md`](docs/model-recommendations.md))
 - [How we choose models for listening, subtitles and page translation](https://belliedmonkey.cc/technology/model-selection)
 - [Why listen-translate ASR stays on-device](https://belliedmonkey.cc/technology/model-selection/listen-asr)
 - [Why free-tier listen translation stays on Qwen plus](https://belliedmonkey.cc/technology/model-selection/subtitle-mt)
@@ -505,6 +519,10 @@ green badge imply coverage it doesn't have.
 
 | Document | What it owns |
 |---|---|
+| [`docs/evaluations.md`](docs/evaluations.md) | Master public index of all evaluations, benchmarks, and model-selection experiments (including rejected models and negative results). Enforced by `test/evaluations-index.test.js`. |
+| [`models/README.md`](models/README.md) | Candidate model evaluation ledger (`spike` / `watch` / `candidate` / `adopted` / `parked` / `rejected`), enforced by `test/models-index.test.js`. |
+| [`docs/model-recommendations.md`](docs/model-recommendations.md) | Generated live-endpoint parameter, latency, and reachability ledger from `build/perf-ledger.config.js` + `build/recommend.config.js`. |
+| [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) | Index of all 6 reproducible QA / E2E experiments (including the archived 36-item component study). |
 | [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md) | Archived 36-item component records. Partial judge, human review 0, no product ranking. |
 | [`docs/baselines/README.md`](docs/baselines/README.md) | Per-form inventory and the offline checker `eval/baselines/check.js`. Unmeasured end to end (待测). Not a quality pass. |
 | [`docs/baselines/protocol.md`](docs/baselines/protocol.md) | Extract-only runner, licensed input sets v1 and v2. `officialRun` and `qualityPass` stay false. Translate mode is refused. |
