@@ -36,9 +36,10 @@ describe('BEL-231 · 主屏：额度卡 + 五组', () => {
       '额度卡没有进度条');
     ok(/settings-quota-left/.test(VIEW) && /settings-quota-total/.test(VIEW),
       '额度卡没有 $剩余 / $总额');
-    for (const k of ['reclaim', 'byo', 'community']) {
+    for (const k of ['refresh', 'byo', 'community']) {
       ok(new RegExp(`data-quota-link="${k}"`).test(VIEW), `额度卡缺链接：${k}`);
     }
+    ok(!/data-quota-link="reclaim"/.test(VIEW), 'BEL-355 r3：额度卡不得再留「重新领取」按钮');
     for (const g of ['language', 'speech', 'features', 'account', 'about']) {
       ok(new RegExp(`renderGroup\\('${g}'\\)`).test(VIEW), `主屏缺组：${g}`);
     }

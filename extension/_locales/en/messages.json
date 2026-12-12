@@ -2244,7 +2244,7 @@
     "message": "Clear"
   },
   "diag_hint": {
-    "message": "Local records for troubleshooting (model downloads / speech engines / sign-in stages, about 200 entries). Contains none of your spoken or translated text. It leaves this device only when you tap Copy and paste it to someone yourself."
+    "message": "Keeps about the last 200 local troubleshooting records, containing no text or keys. Tap Copy to share them with a developer; Clear removes only the local cache."
   },
   "diag_copied": {
     "message": "Copied"
@@ -4397,7 +4397,7 @@
     "message": "left"
   },
   "settings_quota_used": {
-    "message": "Used {spent} · Resets daily"
+    "message": "Used {spent}"
   },
   "settings_quota_community": {
     "message": "Join the community"
@@ -4550,5 +4550,32 @@
   },
   "grant_companion_tip": {
     "message": "One-time companion: say a line or two and wait for a translation. This tip will not show again after the first success."
+  },
+  "settings_quota_used_of": {
+    "message": "Used / {limit}"
+  },
+  "settings_quota_left_once": {
+    "message": "{left} left · One-time per account"
+  },
+  "grant_refresh_balance": {
+    "message": "Refresh balance"
+  },
+  "grant_body_exhausted_short": {
+    "message": "Free credit used up. Add your own API key to continue."
+  },
+  "diag_upload_group": {
+    "message": "Anonymous diagnostics"
+  },
+  "diag_local_group": {
+    "message": "Local diagnostic log"
+  },
+  "diag_audio_group": {
+    "message": "Diagnostic audio (optional)"
+  },
+  "diag_upload_toggle": {
+    "message": "Send anonymous diagnostic events automatically"
+  },
+  "diag_upload_hint": {
+    "message": "On by default. Sends only a random install ID, event names and counters (model downloads, engine loading, sign-in stages) — never any text you read or translate, URLs, accounts or keys. Turning it off stops automatic uploads immediately."
   }
 }

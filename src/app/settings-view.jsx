@@ -1827,6 +1827,18 @@ export default function SettingsView() {
       const done = $('diag-copied'); if (done) { done.hidden = !okFlag; setTimeout(() => { done.hidden = true; }, 1600); }
     });
     $('diag-clear').addEventListener('click', () => { try { DiagLog.clear(); } catch (_) {} });
+    const diagUploadToggle = $('diag-upload-on');
+    if (diagUploadToggle) {
+      const readUp = (typeof DiagLog !== 'undefined' && DiagLog.isUploadEnabled)
+        ? DiagLog.isUploadEnabled()
+        : new Promise((res) => { try { chrome.storage.local.get(['mtDiagUpload'], (v) => res(!(v && v.mtDiagUpload === false))); } catch (_) { res(true); } });
+      readUp.then((on) => { diagUploadToggle.checked = !!on; }).catch(() => {});
+      diagUploadToggle.addEventListener('change', () => {
+        const on = diagUploadToggle.checked;
+        if (typeof DiagLog !== 'undefined' && DiagLog.setUploadEnabled) DiagLog.setUploadEnabled(on);
+        else { try { chrome.storage.local.set({ mtDiagUpload: on }, () => {}); } catch (_) {} }
+      });
+    }
     const diagAudioToggle = $('diag-audio-on');
     if (diagAudioToggle) {
       try { chrome.storage.local.get(['mtDiagAudio'], (v) => { diagAudioToggle.checked = !!(v && v.mtDiagAudio); }); } catch (_) {}
@@ -2209,11 +2221,22 @@ export default function SettingsView() {
   const quotaSpent = Number((quotaBal && quotaBal.spentUsd) || 0);
   const quotaPct = quotaLimit > 0 && quotaLeft != null
     ? Math.max(0, Math.min(100, (quotaLeft / quotaLimit) * 100)) : 0;
+  const quotaStale = !!(quotaBal && (quotaBal.stale === true || !LearnGrant.fresh(quotaBal)));
 
-  // BEL-233 r3：额度卡与一键配置卡共用同一个位置，二选一。withTabs=true 是主屏
-  // 那颗（主屏没有页面级 segmented），false 是「引擎与密钥」页顶那颗（页面标题旁
-  // 已有 #mode-tabs，不再画第二颗）。两个落点同一份 JSX，避免以后改一处漏一处。
+  async function refreshQuota() {
+    if (grantBusy.current) return;
+    grantBusy.current = true;
+    try { await paintGrant(settingsModel.currentSession()); }
+    finally { grantBusy.current = false; }
+  }
+
+  // BEL-233 r3 / BEL-355 r3：额度卡与一键配置卡共用同一个位置，二选一。withTabs=true 是主屏
+  // 那颗，false 是「引擎与密钥」页顶那颗（不再画「明细 ›」）。
+  // 数字按 P1-1 单一口径展示 spent / limit（r3 选项 1）：
+  // 正常态仅显「剩余 · 每账号一次性额度」，stale 态显「上次已知余额 · 未刷新」+「刷新余额」，
+  // 用尽态仅显诚实提示 +「用自己的 key」「加入社群」。
   function renderQuotaCard(withTabs) {
+    const isExhausted = quotaLeft === 0;
     return (
       <section className="settings-quota-card" id="settings-quota">
         <div className="settings-quota-head">
@@ -2231,21 +2254,31 @@ export default function SettingsView() {
               {quotaCard.progress && quotaLeft != null ? (
                 <>
                   <div className="settings-quota-amount">
-                    <span className="settings-quota-left">{'$' + Number(quotaLeft).toFixed(2)}</span>
+                    <span className="settings-quota-left">{'$' + Number(quotaSpent).toFixed(2)}</span>
                     <span className="settings-quota-total">
-                      {t('settings_quota_left', '剩余')} / {'$' + Number(quotaLimit).toFixed(2)}
+                      {t('settings_quota_used_of', '已用 / {limit}')
+                        .replace('{limit}', '$' + Number(quotaLimit).toFixed(2))}
                     </span>
                   </div>
                   <div className="settings-quota-bar">
                     <div className="settings-quota-fill" style={{ width: quotaPct + '%' }}></div>
                   </div>
                   <div className="settings-quota-foot">
-                    <span>{t('settings_quota_used', '已用 {spent} · 每日重置')
-                      .replace('{spent}', '$' + Number(quotaSpent).toFixed(2))}</span>
-                    <button type="button" className="settings-quota-link" data-quota-link="reclaim"
-                      onClick={() => grantAction('claim', settingsModel.currentSession())}>
-                      {t('grant_reclaim', '重新领取')}
-                    </button>
+                    {quotaStale ? (
+                      <>
+                        <span className="settings-quota-stale">{t('grant_balance_stale', '上次已知余额 · 未刷新')}</span>
+                        <button type="button" className="settings-quota-link settings-quota-refresh"
+                          data-quota-link="refresh" disabled={grantBusy.current}
+                          onClick={() => refreshQuota()}>
+                          {t('grant_refresh_balance', '刷新余额')}
+                        </button>
+                      </>
+                    ) : isExhausted ? (
+                      <span>{t('grant_body_exhausted_short', '免费额度已用完。填入自己的 API Key 即可继续。')}</span>
+                    ) : (
+                      <span>{t('settings_quota_left_once', '剩余 {left} · 每账号一次性额度')
+                        .replace('{left}', '$' + Number(quotaLeft).toFixed(2))}</span>
+                    )}
                   </div>
                   {quotaCard.note ? <p className="settings-quota-note">{quotaCard.note}</p> : null}
                 </>
@@ -2255,10 +2288,8 @@ export default function SettingsView() {
                   {quotaCard.note ? <p className="settings-quota-note">{quotaCard.note}</p> : null}
                 </>
               )}
-              {/* r2 卡面只有稿上的四件事（标题 / 金额 / 进度 / 已用·重新领取）。
-                  主屏额度卡（withTabs）在额度态下不再另起两条动作行 —— 这两条动作在
-                  「明细 ›」打开的引擎页仍原样可用。 */}
-              {!(withTabs && quotaCard.progress) ? (
+              {/* 主屏正常态保持简洁 4 行；用尽态与引擎页均提供「用自己的 key」「加入社群」出口（r3 签署）。 */}
+              {!(withTabs && quotaCard.progress && !isExhausted) ? (
               <div className="settings-quota-links">
                 {!quotaCard.progress && quotaCard.action ? (
                   <button type="button" className="settings-quota-link" data-quota-link={quotaCard.action.id}
@@ -2963,14 +2994,39 @@ export default function SettingsView() {
 
       <div className="sec settings-pane" id="sec-diag" hidden={page !== 'sec-diag'}>
         <div className="sec-head"><div className="sec-title"><h3>{t('diag_section', '诊断日志')}</h3></div></div>
-        <div className="sgroup" id="g-diag">
-          <h3 id="diag-title">{t('diag_section', '诊断日志')}</h3>
-          <button id="diag-copy" type="button" className="secondary">{t('diag_copy', '复制诊断日志')}</button>
-          <button id="diag-clear" type="button" className="secondary">{t('diag_clear', '清空')}</button>
-          <p className="note" id="diag-note">{t('diag_hint', '排障用的本机记录（模型下载 / 语音引擎 / 登录阶段，约 200 条）。不含你说过或翻译过的任何文字。只在你点「复制」并主动粘贴给别人时才会离开这台设备。')}</p>
-          <span id="diag-copied" className="ok" hidden>{t('diag_copied', '已复制')}</span>
-          <label className="row-toggle"><span id="diag-audio-label">{t('diag_audio_toggle', '上传诊断录音（排查转写质量）')}</span><input type="checkbox" id="diag-audio-on" /></label>
-          <p className="note" id="diag-audio-note">{t('diag_audio_hint', '开启后，听译会话的麦克风声音、朗读声音和对应文字会打包上传到我们的服务器（仅用于排查转写问题，72 小时后自动删除）。默认关闭；关闭即刻停止采集。')}</p>
+        {/* BEL-356（r3 签署）：三张 Organic 分组卡 —— 匿名诊断上报（默认开，可关）/ 本机诊断日志 / 诊断录音（默认关）。 */}
+        <div className="settings-card-group">
+          <h3 className="settings-group-title" id="diag-upload-title">{t('diag_upload_group', '匿名诊断上报')}</h3>
+          <div className="sgroup settings-card" id="g-diag-upload">
+            <label className="settings-field-row settings-switch-row">
+              <span id="diag-upload-label">{t('diag_upload_toggle', '自动发送匿名诊断事件')}</span>
+              <input id="diag-upload-on" type="checkbox" className="settings-switch" defaultChecked />
+            </label>
+          </div>
+          <p className="note settings-card-hint" id="diag-upload-note">{t('diag_upload_hint', '默认开启。仅发送随机安装 ID、事件名与计数（模型下载、引擎加载、登录阶段等），不含你读过或翻译过的任何文字、URL、账号或密钥。关闭后即刻停止自动发送。')}</p>
+        </div>
+
+        <div className="settings-card-group">
+          <h3 className="settings-group-title" id="diag-title">{t('diag_local_group', '本机诊断日志')}</h3>
+          <div className="sgroup settings-card" id="g-diag">
+            <div className="diag-btn-row">
+              <button id="diag-copy" type="button" className="secondary">{t('diag_copy', '复制诊断日志')}</button>
+              <button id="diag-clear" type="button" className="secondary">{t('diag_clear', '清空')}</button>
+            </div>
+            <span id="diag-copied" className="ok diag-copied" hidden>{t('diag_copied', '已复制')}</span>
+          </div>
+          <p className="note settings-card-hint" id="diag-note">{t('diag_hint', '本机保留最近约 200 条排障记录，不含任何正文或密钥。点「复制」可将记录粘贴给开发者排查；清空只删除本机缓存。')}</p>
+        </div>
+
+        <div className="settings-card-group">
+          <h3 className="settings-group-title" id="diag-audio-title">{t('diag_audio_group', '诊断录音（可选）')}</h3>
+          <div className="sgroup settings-card" id="g-diag-audio">
+            <label className="settings-field-row settings-switch-row">
+              <span id="diag-audio-label">{t('diag_audio_toggle', '上传诊断录音（排查转写质量）')}</span>
+              <input id="diag-audio-on" type="checkbox" className="settings-switch" />
+            </label>
+          </div>
+          <p className="note settings-card-hint" id="diag-audio-note">{t('diag_audio_hint', '开启后，听译会话的麦克风声音、朗读声音和对应文字会打包上传到我们的服务器（仅用于排查转写问题，72 小时后自动删除）。默认关闭；关闭即刻停止采集。')}</p>
         </div>
       </div>
 

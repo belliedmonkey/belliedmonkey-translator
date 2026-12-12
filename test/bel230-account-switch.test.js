@@ -170,14 +170,14 @@ describe('BEL-230 换号串行步骤 —— 清三槽 → 重新 claim → 三�
   });
 });
 
-describe('BEL-230 exhausted 卡 —— 重新领取入口', () => {
+describe('BEL-230 / BEL-355 exhausted 卡与共用领取路径', () => {
   const G = loadGrant();
   const t = (k, d) => d;
-  test('exhausted 卡给 claim 入口（与手动重领同一路径），文案是「重新领取」', () => {
+  test('BEL-355 选项 1：exhausted 卡不再放「重新领取」按钮，只保留自带 key 与社群出口', () => {
     const card = G.cardFor('exhausted', { t, balance: { spentUsd: 0.2, limitUsd: 0.2 } });
-    ok(card.action, 'exhausted 卡没有 action —— 用户只剩「填自己的 key」一条路');
-    eq(card.action.id, 'claim', '入口不是 claim —— 宿主不会走共用的领取路径');
-    eq(card.action.text, '重新领取');
+    eq(card.action, null, 'BEL-355 选项 1：每账号一次性额度用尽后不得再挂重新领取 action');
+    const linkIds = (card.links || []).map((l) => l.id).sort();
+    eq(linkIds.join(','), 'byo,community', 'exhausted 卡应保留 byo 与 community 两个出口');
   });
 
   test('两个宿主都把 claim 接到共用领取路径，并在 finally 重画卡', () => {

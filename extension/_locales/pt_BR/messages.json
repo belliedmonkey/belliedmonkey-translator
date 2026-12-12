@@ -2244,7 +2244,7 @@
     "message": "Limpar"
   },
   "diag_hint": {
-    "message": "Registros locais para solucionar problemas (downloads de modelos / motores de voz / etapas de login, cerca de 200 entradas). Não contém nada do que você disse ou traduziu. Só sai do aparelho quando você mesmo copia e cola para alguém."
+    "message": "Mantém localmente cerca dos últimos 200 registros de diagnóstico, sem textos nem chaves. Toque em Copiar para compartilhar com um desenvolvedor; Limpar remove apenas o cache local."
   },
   "diag_copied": {
     "message": "Copiado"
@@ -4397,7 +4397,7 @@
     "message": "restante"
   },
   "settings_quota_used": {
-    "message": "Usado {spent} · Redefinido diariamente"
+    "message": "Usado {spent}"
   },
   "settings_quota_community": {
     "message": "Entrar na comunidade"
@@ -4550,5 +4550,32 @@
   },
   "grant_companion_tip": {
     "message": "Acompanhamento único: diga uma ou duas frases e espere a tradução. Depois do primeiro sucesso, este aviso não volta."
+  },
+  "settings_quota_used_of": {
+    "message": "Usado / {limit}"
+  },
+  "settings_quota_left_once": {
+    "message": "Restam {left} · Único por conta"
+  },
+  "grant_refresh_balance": {
+    "message": "Atualizar saldo"
+  },
+  "grant_body_exhausted_short": {
+    "message": "Crédito gratuito esgotado. Adicione sua própria chave de API para continuar."
+  },
+  "diag_upload_group": {
+    "message": "Diagnóstico anônimo"
+  },
+  "diag_local_group": {
+    "message": "Registro local de diagnóstico"
+  },
+  "diag_audio_group": {
+    "message": "Áudio de diagnóstico (opcional)"
+  },
+  "diag_upload_toggle": {
+    "message": "Enviar eventos de diagnóstico anônimos automaticamente"
+  },
+  "diag_upload_hint": {
+    "message": "Ativado por padrão. Envia apenas um ID de instalação aleatório, nomes de eventos e contadores (downloads de modelos, carregamento do motor, login) — nunca textos lidos ou traduzidos, URLs, contas ou chaves. Desativar interrompe o envio imediatamente."
   }
 }

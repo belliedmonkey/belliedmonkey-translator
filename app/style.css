@@ -1452,7 +1452,9 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 .settings-quota-bar { height: 4px; border-radius: 2px; background: var(--accent-track); overflow: hidden; }
 .settings-quota-fill { height: 100%; background: var(--accent); }
 .settings-quota-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+.settings-quota-stale { color: var(--accent); font-weight: 500; }
 #app-settings .settings-quota-foot .settings-quota-link { min-height: 0; line-height: 1.45; }
+#app-settings .settings-quota-refresh { padding: 4px 10px; border-radius: 8px; border: 1px solid transparent; transition: background .15s ease, border-color .15s ease; }
 .settings-quota-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 #app-settings .settings-quota-link {
   background: none; border: 0; border-radius: 0; color: var(--link);
@@ -1564,6 +1566,11 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 #app-settings .settings-switch:checked::after { transform: translateX(20px); }
 #daily-hint { margin: 0 16px 10px; font-size: 13px; color: var(--text-secondary); }
 #speech-hint { margin: 0 16px; font-size: 13px; color: var(--text-secondary); }
+.settings-card-hint { margin: 8px 16px 0; font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+.diag-btn-row { display: flex; align-items: center; gap: 10px; padding: 12px 16px; }
+#app-settings .diag-btn-row > button { min-height: 44px; margin: 0; flex: 1 1 0; transition: background .15s ease, border-color .15s ease; }
+#app-settings .diag-btn-row > #diag-clear { flex: 0 0 auto; min-width: 88px; }
+.diag-copied { display: block; padding: 0 16px 12px; font-size: 13px; }
 /* r2：语速轨道 4px、旋钮 26 白 + 1px 边框；已填部分 accent、未填 --accent-track。
    --range-pct 由 paintNow / input 事件写（行内 style，不另造一份值）。 */
 #app-settings #tts-rate {
@@ -1786,6 +1793,19 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
   #app-settings .settings-pane .sgroup { border-radius: 16px; }
   #app-settings .settings-group-card, #app-settings .settings-quota-card { margin: 0; }
   #app-settings .settings-row, #app-settings .settings-field-row { min-height: 44px; }
+  #app-settings .settings-card-hint { margin: 8px 0 0; }
+}
+
+/* BEL-355 / BEL-356 r3：宽窗指针口径（Mac ≥720px 且 hover:hover）切 40×24 桌面开关并保 44px 行命中区，
+   同时按钮与刷新余额提供焦糖浅底 hover 反馈；iPad（hover:none）继续使用 51×31 触控开关。 */
+@media (min-width: 720px) and (hover: hover) {
+  #app-settings .settings-switch { width: 40px; height: 24px; min-width: 40px; border-radius: 999px; }
+  #app-settings .settings-switch::after { top: 3px; left: 3px; width: 18px; height: 18px; }
+  #app-settings .settings-switch:checked::after { transform: translateX(16px); }
+  #app-settings .settings-quota-refresh:hover,
+  #app-settings .diag-btn-row > button:hover {
+    background: var(--accent-track); border-color: var(--accent); text-decoration: none;
+  }
 }
 
 /* ── 快速翻译面板（#quick 模式，learning-design §9.9）────────────────────────────
