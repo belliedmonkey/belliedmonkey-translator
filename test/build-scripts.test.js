@@ -1710,6 +1710,9 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       '"emitPolicy"', '"conv-stretch-gate"', '"emit:drop"', '"emit:keep"', '"emit:hold"',
       '"empty"', '"punct"', '"script"', '"conf"', '"stretch"', '"shape"', '"force"', '"wait"',
       '"Han"', '"Kana"', '"Hangul"', '"Latin"', '"Thai"', '"Cyrillic"', '"Arabic"',
+      // BEL-20 PLAN-v8：en 路纯标点补救协议字段 / 原因码 / 屈折后缀与规则 id（非文案）
+      '"rescued"', '"rescue-emit"', '"no-rescue-covered"', '"no-rescue-continued"', '"no-rescue-dup-emitted"',
+      '"ing"', '"ed"', '"d"', '"a1"', '"a2"', '"a3a"', '"a3b"', '"a4"', '"b1"', '"b2"',
       // 步 2b：Grok STT 原生鉴权 WebSocket。四条 JS→原生、一条原生→JS，外加带进来的
       // 请求/事件字段名与服务端 transcript 事件名 —— 全是协议 id，界面文案在 JS。
       '"grok-stt-open"', '"grok-stt-pcm"', '"grok-stt-cut"', '"grok-stt-close"', '"grok-stt-event"',
