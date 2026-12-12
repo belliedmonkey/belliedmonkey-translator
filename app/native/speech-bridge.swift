@@ -681,15 +681,51 @@ private final class MTGrokSttSession {
 // Decide-case fixture source of truth: test/fixtures/bel337-device-emit-decide.json (JS tests).
 // Swift keeps the same hard gates + sameStretch winner rule; scoring uses script/length/conf
 // without embedding filler-word dictionaries (zero-copy gate forbids those literals here).
+// BEL-20 PLAN-v8 + 实现补遗：en 路纯标点塌陷（punct 硬拒）的受控 partial 补救、
+// 2000 ms 定段上限初值、会话级独立 enEmitted 重叠防护（R1-R17 含 B15）、E0 / R0 生命周期。
 @available(iOS 26.0, macOS 26.0, *)
 final class MTDeviceEmitGate {
     private let holdMs: Double
+    private let rescueSettleMs: Double
+    private let rescuePartialTtlMs: Double = 2500.0
+    private let rescueContinuedGapMs: Int = 1000
+    private let nowMsProvider: () -> Double
+    private let scheduleAfterProvider: (Double, @escaping () -> Void) -> () -> Void
+    private let dispatchEmitProvider: (@escaping () -> Void) -> Void
     private let lock = NSLock()
     private var pending: [Item] = []
     private var recent: [Item] = []
     private let recentMax = 12
     private let latinMinConf = 0.4
     private let stretchRatio = 0.5
+    // BEL-20 PLAN-v8 接口 5：独立会话级 enEmitted（绝不复用 recentMax = 12 的 recent）。
+    private var enEmitted: [[String]] = []
+    private var lastEnPartial: PartialSnap? = nil
+    private var pendingRescues: [RescueCandidate] = []
+    /// 只读诊断钩子（供单测 / Debug 观测原因码；默认 nil 零开销）。
+    var onRescueDiag: ((String, String) -> Void)?
+
+    private struct PartialSnap {
+        let text: String
+        let normWords: [String]
+        let monoMs: Double
+        var consumed: Bool
+    }
+
+    private final class RescueCandidate {
+        let locale: String
+        let p0: String
+        let p0Words: [String]
+        let t0: Int
+        let t1: Int
+        let basePayload: [String: Any]
+        var active = true
+        var cancelTimer: (() -> Void)?
+        init(locale: String, p0: String, p0Words: [String], t0: Int, t1: Int, basePayload: [String: Any]) {
+            self.locale = locale; self.p0 = p0; self.p0Words = p0Words
+            self.t0 = t0; self.t1 = t1; self.basePayload = basePayload
+        }
+    }
 
     private final class Item {
         let locale: String
@@ -701,14 +737,49 @@ final class MTDeviceEmitGate {
         var pending = false
         var emitted = false
         var dropped = false
-        var timer: DispatchWorkItem?
+        var cancelTimer: (() -> Void)?
         init(locale: String, text: String, conf: Double, t0: Int?, t1: Int?, payload: [String: Any]) {
             self.locale = locale; self.text = text; self.conf = conf
             self.t0 = t0; self.t1 = t1; self.payload = payload
         }
     }
 
-    init(holdMs: Double) { self.holdMs = holdMs }
+    init(
+        holdMs: Double,
+        rescueSettleMs: Double = 2.0,
+        nowMs: @escaping () -> Double = { Double(DispatchTime.now().uptimeNanoseconds) / 1_000_000.0 },
+        scheduleAfter: @escaping (Double, @escaping () -> Void) -> () -> Void = { delay, fn in
+            let work = DispatchWorkItem(block: fn)
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+            return { work.cancel() }
+        },
+        dispatchEmit: @escaping (@escaping () -> Void) -> Void = { fn in DispatchQueue.main.async(execute: fn) }
+    ) {
+        self.holdMs = holdMs
+        self.rescueSettleMs = rescueSettleMs
+        self.nowMsProvider = nowMs
+        self.scheduleAfterProvider = scheduleAfter
+        self.dispatchEmitProvider = dispatchEmit
+    }
+
+    /// BEL-20 PLAN-v8 接口 4：接收 en 路流式局部结果作为 P0 候选；空串/纯标点/含汉字不覆写好快照。
+    func notePartial(locale: String, text: String) {
+        guard baseCode(locale) == "en" else { return }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, cjkCount(trimmed) == 0, hasLatinLetterStripped(trimmed) else { return }
+        let words = MTDeviceEmitGate.normalizeWords(trimmed)
+        guard !words.isEmpty else { return }
+        lock.lock(); defer { lock.unlock() }
+        let now = nowMsProvider()
+        if let prev = lastEnPartial, prev.consumed {
+            let age = now - prev.monoMs
+            if words == prev.normWords && age < rescueSettleMs * 1000.0 { return }
+            if age < 200.0 && (isWordPrefix(words, of: prev.normWords) || isWordSuffix(words, of: prev.normWords)) {
+                return
+            }
+        }
+        lastEnPartial = PartialSnap(text: trimmed, normWords: words, monoMs: now, consumed: false)
+    }
 
     func offer(_ payload: [String: Any], emit: @escaping ([String: Any]) -> Void) {
         let locale = String(payload["locale"] as? String ?? "")
@@ -718,13 +789,16 @@ final class MTDeviceEmitGate {
         let t1 = payload["t1"] as? Int
         let item = Item(locale: locale, text: text, conf: conf, t0: t0, t1: t1, payload: payload)
         lock.lock(); defer { lock.unlock() }
-        if hardReject(item) != nil { return }
+        if let rejectReason = hardReject(item) {
+            if rejectReason == "punct" { maybeSchedulePunctRescue(item, emit: emit) }
+            return
+        }
         if !hasSpan(item) { emitNow(item, emit: emit); return }
         if consider(item, emit: emit) { return }
         if !shouldHold(item) { emitNow(item, emit: emit); return }
         item.pending = true
         pending.append(item)
-        let work = DispatchWorkItem { [weak self] in
+        item.cancelTimer = scheduleAfterProvider(holdMs) { [weak self] in
             guard let self else { return }
             self.lock.lock(); defer { self.lock.unlock() }
             guard item.pending, !item.dropped, !item.emitted else { return }
@@ -732,8 +806,6 @@ final class MTDeviceEmitGate {
             self.unpend(item)
             self.emitNow(item, emit: emit)
         }
-        item.timer = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + holdMs, execute: work)
     }
 
     func flush(emit: @escaping ([String: Any]) -> Void) {
@@ -745,12 +817,26 @@ final class MTDeviceEmitGate {
             unpend(it)
             emitNow(it, emit: emit)
         }
+        // BEL-20 E0：冲出剩余未取消补救（先复核 covered 与 enEmitted）；不改 JS closeSocket()。
+        let rescueSnap = pendingRescues
+        pendingRescues.removeAll()
+        for cand in rescueSnap {
+            cand.cancelTimer?(); cand.cancelTimer = nil
+            guard cand.active else { continue }
+            cand.active = false
+            finalizeRescueCandidate(cand, emit: emit)
+        }
     }
 
     func cancel() {
         lock.lock(); defer { lock.unlock() }
-        for it in pending { it.timer?.cancel(); it.timer = nil; it.pending = false }
+        for it in pending { it.cancelTimer?(); it.cancelTimer = nil; it.pending = false }
         pending.removeAll()
+        // BEL-20 R0：单会话彻底清理全部挂起补救定时器、enEmitted 与局部快照。
+        for cand in pendingRescues { cand.cancelTimer?(); cand.cancelTimer = nil; cand.active = false }
+        pendingRescues.removeAll()
+        enEmitted.removeAll()
+        lastEnPartial = nil
     }
 
     private func shouldHold(_ f: Item) -> Bool {
@@ -829,8 +915,34 @@ final class MTDeviceEmitGate {
         item.pending = false
         recent.append(item)
         if recent.count > recentMax { recent.removeFirst() }
+        let isRescued = (item.payload["rescued"] as? Bool) == true
+        let isEn = baseCode(item.locale) == "en"
+        if isEn {
+            let words = MTDeviceEmitGate.normalizeWords(item.text)
+            if !words.isEmpty { enEmitted.append(words) }
+            // 接口 4：仅正常 stt-final 放行时消费 lastEnPartial；延迟 2000ms 的补发自身已在建候选时消费，
+            // 不得误消费等待期内新到达的下一句 partial。
+            if !isRescued, var snap = lastEnPartial { snap.consumed = true; lastEnPartial = snap }
+        }
+        // BEL-20 接口 2 & 3：任一放行项实时扫描 pendingRescues，命中 covered / continued 立刻取消。
+        if let i0 = item.t0, let i1 = item.t1, i0 < i1, !pendingRescues.isEmpty {
+            var keep: [RescueCandidate] = []
+            for cand in pendingRescues {
+                guard cand.active else { continue }
+                if i0 < cand.t1 && cand.t0 < i1 {
+                    cand.active = false; cand.cancelTimer?(); cand.cancelTimer = nil
+                    onRescueDiag?("no-rescue-covered", cand.p0)
+                } else if isEn && i0 >= cand.t0 && i0 <= cand.t1 + rescueContinuedGapMs {
+                    cand.active = false; cand.cancelTimer?(); cand.cancelTimer = nil
+                    onRescueDiag?("no-rescue-continued", cand.p0)
+                } else {
+                    keep.append(cand)
+                }
+            }
+            pendingRescues = keep
+        }
         let payload = item.payload
-        DispatchQueue.main.async { emit(payload) }
+        dispatchEmitProvider { emit(payload) }
     }
 
     private func drop(_ item: Item) {
@@ -841,7 +953,7 @@ final class MTDeviceEmitGate {
 
     private func unpend(_ item: Item) {
         if let i = pending.firstIndex(where: { $0 === item }) { pending.remove(at: i) }
-        item.timer?.cancel(); item.timer = nil
+        item.cancelTimer?(); item.cancelTimer = nil
         item.pending = false
     }
 
@@ -884,6 +996,218 @@ final class MTDeviceEmitGate {
     private func dominantScript(_ text: String) -> String? {
         if cjkCount(text) > 0 { return "Han" }
         if text.unicodeScalars.contains(where: { CharacterSet.letters.contains($0) && $0.value < 0x80 }) { return "Latin" }
+        return nil
+    }
+
+    // MARK: - BEL-20 PLAN-v8 纯标点塌陷受控补救与 enEmitted 重叠防护
+
+    private func hasPositiveOverlapInRecent(_ t0: Int, _ t1: Int) -> Bool {
+        for o in recent where !o.dropped {
+            guard let o0 = o.t0, let o1 = o.t1, o0 < o1 else { continue }
+            if o0 < t1 && t0 < o1 { return true }
+        }
+        return false
+    }
+
+    private func maybeSchedulePunctRescue(_ item: Item, emit: @escaping ([String: Any]) -> Void) {
+        guard baseCode(item.locale) == "en" else { return }
+        guard let r0 = item.t0, let r1 = item.t1, r0 < r1 else { return }
+        if hasPositiveOverlapInRecent(r0, r1) {
+            onRescueDiag?("no-rescue-covered", item.text)
+            return
+        }
+        guard var snap = lastEnPartial, !snap.consumed else { return }
+        guard (nowMsProvider() - snap.monoMs) <= rescuePartialTtlMs else { return }
+        snap.consumed = true
+        lastEnPartial = snap
+        let cand = RescueCandidate(locale: item.locale, p0: snap.text, p0Words: snap.normWords,
+                                   t0: r0, t1: r1, basePayload: item.payload)
+        pendingRescues.append(cand)
+        cand.cancelTimer = scheduleAfterProvider(rescueSettleMs) { [weak self] in
+            guard let self else { return }
+            self.lock.lock(); defer { self.lock.unlock() }
+            guard cand.active else { return }
+            cand.active = false
+            cand.cancelTimer = nil
+            if let i = self.pendingRescues.firstIndex(where: { $0 === cand }) { self.pendingRescues.remove(at: i) }
+            self.finalizeRescueCandidate(cand, emit: emit)
+        }
+    }
+
+    private func finalizeRescueCandidate(_ cand: RescueCandidate, emit: @escaping ([String: Any]) -> Void) {
+        if hasPositiveOverlapInRecent(cand.t0, cand.t1) {
+            onRescueDiag?("no-rescue-covered", cand.p0)
+            return
+        }
+        for ew in enEmitted {
+            if MTDeviceEmitGate.matchesEmittedPair(ew, cand.p0Words) != nil {
+                onRescueDiag?("no-rescue-dup-emitted", cand.p0)
+                return
+            }
+        }
+        // BEL-20 接口 1：诚实标 conf = -1.0、rescued = true、alts = []、range_unavailable = true（不编造 approx）。
+        var payload = cand.basePayload
+        payload["type"] = "stt-final"
+        payload["locale"] = cand.locale
+        payload["text"] = cand.p0
+        payload["conf"] = -1.0
+        payload["rescued"] = true
+        payload["alts"] = [String]()
+        payload["t0"] = cand.t0
+        payload["t1"] = cand.t1
+        payload["range_quality"] = "unavailable"
+        payload["range_unavailable"] = true
+        let rescuedItem = Item(locale: cand.locale, text: cand.p0, conf: -1.0,
+                               t0: cand.t0, t1: cand.t1, payload: payload)
+        onRescueDiag?("rescue-emit", cand.p0)
+        emitNow(rescuedItem, emit: emit)
+    }
+
+    private func hasLatinLetterStripped(_ text: String) -> Bool {
+        for s in text.decomposedStringWithCanonicalMapping.unicodeScalars {
+            if s.properties.generalCategory == .nonspacingMark { continue }
+            let v = s.value
+            if (v >= 0x41 && v <= 0x5A) || (v >= 0x61 && v <= 0x7A) { return true }
+        }
+        return false
+    }
+
+    private func isWordPrefix(_ a: [String], of b: [String]) -> Bool {
+        guard a.count <= b.count else { return false }
+        for i in 0..<a.count where a[i] != b[i] { return false }
+        return true
+    }
+
+    private func isWordSuffix(_ a: [String], of b: [String]) -> Bool {
+        guard a.count <= b.count else { return false }
+        let off = b.count - a.count
+        for i in 0..<a.count where a[i] != b[off + i] { return false }
+        return true
+    }
+
+    /// PLAN-v8 Unicode 规范化：NFD 去组合音标、小写、按字母/数字切词。
+    static func normalizeWords(_ text: String) -> [String] {
+        guard !text.isEmpty else { return [] }
+        var stripped = ""
+        stripped.unicodeScalars.reserveCapacity(text.unicodeScalars.count)
+        for s in text.decomposedStringWithCanonicalMapping.unicodeScalars {
+            if s.properties.generalCategory != .nonspacingMark { stripped.unicodeScalars.append(s) }
+        }
+        var words: [String] = []
+        var cur = ""
+        for s in stripped.lowercased().unicodeScalars {
+            let cat = s.properties.generalCategory
+            let isWordChar: Bool
+            switch cat {
+            case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
+                 .decimalNumber, .letterNumber, .otherNumber:
+                isWordChar = true
+            default:
+                isWordChar = false
+            }
+            if isWordChar {
+                cur.unicodeScalars.append(s)
+            } else if !cur.isEmpty {
+                words.append(cur)
+                cur = ""
+            }
+        }
+        if !cur.isEmpty { words.append(cur) }
+        return words
+    }
+
+    /// PLAN-v8 精确 4 条屈折判定（绝不写「去 e 加 ing」分支，make/making 返回 false）：
+    /// 1) +ing  2) 末辅音双写 +ing  3) +ed 或 +d  4) 末辅音双写 +ed
+    static func isInflection(_ a: String, _ b: String) -> Bool {
+        if a.count == b.count { return false }
+        let short = a.count < b.count ? a : b
+        let long = a.count < b.count ? b : a
+        guard let lastChar = short.last, let lastScalar = lastChar.unicodeScalars.first else { return false }
+        if long == short + "ing" || long == short + "ed" || long == short + "d" { return true }
+        let v = lastScalar.value
+        let isConsonant = (v >= 0x61 && v <= 0x7A) && v != 0x61 && v != 0x65 && v != 0x69 && v != 0x6F && v != 0x75
+        if isConsonant {
+            let doubled = short + String(lastChar)
+            if long == doubled + "ing" || long == doubled + "ed" { return true }
+        }
+        return false
+    }
+
+    private static func isTruncMatch(_ a: String, _ b: String) -> Bool {
+        if a.count == b.count || min(a.count, b.count) < 4 { return false }
+        let short = a.count < b.count ? a : b
+        let long = a.count < b.count ? b : a
+        guard long.hasPrefix(short) else { return false }
+        return !isInflection(short, long)
+    }
+
+    private static func longestContiguousCommon(_ ew: [String], _ pw: [String]) -> Int {
+        var best = 0
+        for i in 0..<ew.count {
+            for j in 0..<pw.count {
+                var k = 0
+                while i + k < ew.count && j + k < pw.count && ew[i + k] == pw[j + k] { k += 1 }
+                if k > best { best = k }
+            }
+        }
+        return best
+    }
+
+    /// 条件 3b / 条件 4 延续证据：
+    /// 警示（B15/B16 不对称）：截断分支**无**再延续要求（保 S01/S07/Q01/T15）；
+    /// 仅相同分支（p == w）要求 eq2 再延续（P0 在 p 后结束，或紧邻后一词 q 对 w' 相同/截断）。
+    private static func has3bEvidence(_ ew: [String], _ pw: [String], pIdx: Int, eAfterStart: Int) -> Bool {
+        guard pIdx < pw.count else { return false }
+        let p = pw[pIdx]
+        for wIdx in eAfterStart..<ew.count {
+            let w = ew[wIdx]
+            if min(p.count, w.count) < 4 { continue }
+            if isTruncMatch(p, w) { return true }
+            if p == w {
+                if pIdx + 1 >= pw.count { return true }
+                if wIdx + 1 < ew.count {
+                    let q = pw[pIdx + 1]
+                    let wNext = ew[wIdx + 1]
+                    if q == wNext || isTruncMatch(q, wNext) { return true }
+                }
+            }
+        }
+        return false
+    }
+
+    /// PLAN-v8 规则 (a) 1-4（含多段任一段命中、条件 4 mid_p0end=false）与规则 (b) 1-2。
+    static func matchesEmittedPair(_ ew: [String], _ pw: [String]) -> String? {
+        guard !ew.isEmpty, !pw.isEmpty else { return nil }
+        if ew.count == 1 {
+            let w = ew[0]
+            if w.count < 4 { return nil }
+            let last = pw[pw.count - 1]
+            if last.count >= 4 && (w == last || w.hasPrefix(last) || last.hasPrefix(w)) { return "b1" }
+            if pw.count > 1 {
+                for idx in 0..<(pw.count - 1) {
+                    if isTruncMatch(w, pw[idx]) { return "b2" }
+                }
+            }
+            return nil
+        }
+        let l = longestContiguousCommon(ew, pw)
+        if l >= 3 { return "a1" }
+        if l >= 2 && l == ew.count { return "a2" }
+        if l == 2 {
+            if ew.count >= 3 && pw.count >= 2 {
+                for j in 0..<(pw.count - 1) where pw[j] == ew[0] && pw[j + 1] == ew[1] {
+                    if j + 2 == pw.count { return "a3a" }
+                    if has3bEvidence(ew, pw, pIdx: j + 2, eAfterStart: 2) { return "a3b" }
+                }
+            }
+            if ew.count >= 4 && pw.count >= 2 {
+                for i in 1..<(ew.count - 2) {
+                    for j in 0..<(pw.count - 1) where pw[j] == ew[i] && pw[j + 1] == ew[i + 1] {
+                        if has3bEvidence(ew, pw, pIdx: j + 2, eAfterStart: i + 2) { return "a4" }
+                    }
+                }
+            }
+        }
         return nil
     }
 }
@@ -1129,6 +1453,9 @@ final class MTDeviceTranscriber {
                 gate.offer(payload) { [weak self] kept in self?.emit?(kept) }
                 return
             }
+        } else if let gate = emitGate {
+            // BEL-20 PLAN-v8 接口 4：流式局部结果喂入 emitGate 作 P0 快照（不改对页面发出的 stt-partial）。
+            gate.notePartial(locale: locale, text: String(r.text.characters))
         }
         emit?(payload)
     }
