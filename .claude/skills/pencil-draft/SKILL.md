@@ -1,16 +1,14 @@
 ---
 name: pencil-draft
-description: 交互/UI/文案变更先出 Pencil 稿再改代码。稿子由 pen.dev 自带的 AI 出：写需求 → pen.dev 命令行（npx @pen.dev/cli）--in/--out/--prompt（输入已有 .pen、输出新 .pen、写需求）→ 审稿，不合要求打回重画，最多 3 轮。我们只写需求、审稿，不自己逐条画。**绝不用 Open Design**（历史工具）。手动画布 MCP（Pen.app 自带，服务名 pencil）只在排查 / 微调时当备用手段，也记着它的硬坑。当任务要改用户看得见或摸得着的界面、交互或可见文案时用它——新页面、弹窗/气泡、字幕条、工具栏、设置项、空/加载/错误态、引导步骤、手势/转场，以及布局、间距、层级、\"这里该用 sheet 还是内联\"之类的问题。
+description: 可选视觉设计辅助技能（仅在全新大页视觉定调、品牌视觉规范或商店宣传图需要 .pen 静态稿时按需调用；自 2026-12-13 起常规交互/UI/文案迭代已改走 pstack Prototype 可交互原型 + verify-app 音画实录路线，不再强制前置出 .pen 稿）。出稿由 pen.dev 自带的 AI 完成（npx @pen.dev/cli --in/--out/--prompt），画布 MCP（服务名 pencil）仅作排查/微调备用；绝不用历史工具 Open Design。
 ---
 
-# pencil-draft — 写需求，让 pen.dev AI 出稿，审稿
+# pencil-draft — 可选视觉稿工具（pen.dev AI 出稿）
 
-改动涉及**用户可见的界面、交互或可见文案**时用它（宿主 app `app/`：iPhone/iPad/Mac；浏览器
-扩展 UI：Safari/Chrome/Firefox）。**不要**没有稿子就把新交互/新文案写进代码，也**不要**用 HTML
-手搓一份当捷径。
-
-> **本仓库只用 Pencil（pen.dev）；Open Design / OD 是历史工具（2026-10-08 之前），不要再用。**
-> 出稿、评审、通过之后再动代码；文案类改动同样要出稿（用户 2026-10-07 明确要求）。
+> **定位变更（2026-12-13 用户裁定）**：常规界面、交互与文案迭代已全面改走 **pstack「可交互抛弃原型（`Prototype` playbook / `/arena`）→ 人工拍板 → 生产实现 → `verify-app` 音画同录双阶验收」** 路线（见 `AGENTS.md`「Interaction / UX constraints」与 `docs/verification-spec.md` §0.1）。
+> **本技能现为可选视觉工具**：仅当用户明确要做**全新大页视觉定调、品牌视觉规范、或商店宣传图**并要求出 `.pen` 静态稿时才启用；日常交互优化不要拿本技能卡住开发。
+>
+> **本仓库如出静态稿仍只用 Pencil（pen.dev）；Open Design / OD 是历史工具（2026-10-08 之前），不要再用。**
 
 ## 0. 出稿主路径：pen.dev 自带 AI（2026-10-12 起）
 
@@ -98,9 +96,7 @@ Failed to access file "<path|undefined>". A file needs to be open in the editor 
 - **每份稿必须覆盖该面所有形态：窄（mobile）/ 宽·iPad / 宽·Mac，断点 720px，每个变体一列**
   （`AGENTS.md`「Interaction / UX constraints」）。不写 iPad-only 布局；某个变体确实画不出，就说出来
   并停。
-- 把截图/预览给用户看，说清**改了什么、代价是什么**；等**明确通过**再改 `app/` / `ext/` 代码。
-- 通过后再改代码，并在**同一个提交**里带上相应文档（交互规则进 `docs/interaction-spec.md`；
-  涉及领域设计的先改 `docs/domain-design.md` / `docs/learning-design.md` 并过人工评审）。
+- 若本任务按需出了 `.pen` 视觉稿，把导出图给用户看，说清**改了什么、代价是什么**，等用户确认视觉方向再落码；落码后同样按 `docs/verification-spec.md` §0.1 走 `verify-app` 音画实录验收，并在**同一个提交**里带上相应文档（交互规则进 `docs/interaction-spec.md`；涉及领域设计的先改 `docs/domain-design.md` / `docs/learning-design.md` 并过人工评审）。
 - 每次改动都要有 GitHub issue（见 `AGENTS.md`）。
 
 ## 4. 版本与更新：逐个查，别假设

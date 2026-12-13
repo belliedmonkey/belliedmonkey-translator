@@ -150,40 +150,46 @@ these in order when designing anything new:
 
 ## Interaction / UX constraints
 
-**Interaction changes are Pencil-designed and human-reviewed before release (mandatory；稿子的工具
-自 2026-10-08 起是 Pencil。OpenDesign/OD 是 2026-10-08 之前的**历史**工具，仅 `design/` 下的早期稿
-作历史参考，不要据它实现任何界面。)**
+**Interactive prototype + synchronized A/V verification route (mandatory, 2026-12-13 用户裁定；全面改走 pstack 可交互原型 + 音画实录路线，取代 2026-10-08 ~ 2026-12-12 的「Pencil 静态稿前置 + 逐像素核对」强制闸。)**
 
-Any change to how the product **looks or behaves on screen** — a new screen, a re-layout, a moved or
-restyled control, copy that changes what a surface promises — **must first be designed as a Pencil
-draft and pass human review**, and only then implemented. The order is fixed:
-**Pencil draft → human sign-off → `docs/interaction-spec.md` → code → gates.**
-Two corollaries, both load-bearing:
+Why this route replaced static drafts: static mockups cannot expose time- and feel-dependent
+defects (click lag, missing loading/disabled transitions, overlay occlusion over live media,
+TTS clipping/overlap, echo loops, or narrow↔wide reflow flicker). The active workflow is fixed:
 
-- **The Pencil draft comes first; if it cannot be produced, the task waits.** A session that cannot
-  draw the draft does **not** proceed with interaction work "in the meantime" — it stops and says so.
-  The failure this prevents is specific and cheap to fall into: an agent hand-writes a layout, calls
-  it "designed", and the human review happens on the **code** instead of on a design.
-- **The artifact under review is the Pencil draft, not the diff.** The `.pen` canvas is what a human
-  approves; the implementation then has to match it — not the other way round. Internal diagnostic
-  pages and developer switches are exempt (they are not user-visible).
+**Interactive Prototype (`pstack` Prototype playbook / `exhaust-the-design-space`, 2–3 competing variants behind one scratch switcher) → human direction sign-off → discard prototype → `Feature` implementation + `docs/interaction-spec.md` in the same commit → `verify-app` synchronized Video + Audio recording & two-stage audit (Stage A functional/state proof + Stage B independent sensory watch/listen review) → `/correct` to encode recurring UX defects into gates.**
 
-**The draft is produced by pen.dev's built-in AI — we write the requirement and review
-(2026-10-12).** A session does **not** draw the draft tool by tool. It writes the requirement, runs
-pen's CLI (`--in` an existing `.pen`, `--out` a **new** `.pen`, `--prompt` the requirement) to have
-the AI produce the draft, and reviews the result against the requirement. A draft that does not meet
-it goes back with the specific gaps, **at most 3 rounds**; if it still is not there, stop and report
-— do not hand-draw it into a "passing" draft. The canvas MCP is a fallback for troubleshooting /
-small tweaks only, never the draft path — see
-[`.claude/skills/pencil-draft/SKILL.md`](.claude/skills/pencil-draft/SKILL.md).
+Key rules:
 
-**Every draft must cover every form factor the surface has — one column per variant (mandatory,
-2026-10-09 用户裁定；原话「以后都要求所有设计都这样」)。** The App is **one iOS binary for iPhone and
-iPad** (`TARGETED_DEVICE_FAMILY = "1,2"`) plus a macOS target, and its layout is decided by **window
-width**, not by device (`@media (min-width: 720px)` in `app/style.css`). So "a screen" is really three
-variants, and a draft that shows only one of them is not a draft:
+- **Prototype before production code for non-trivial UX changes.** When introducing a new screen,
+  re-layout, state transition, or interaction flow whose quality depends on feel, build 2–3
+  competing throwaway prototypes in an isolated scratch directory behind one switcher (covering
+  loading, error, empty states, and all breakpoints), record/screenshot them side-by-side, and let
+  the human pick the direction before writing production code. Complex multi-surface interactions
+  use `/arena` across models. Prototypes are strictly throwaway — never copy throwaway prototype
+  code straight into production.
+- **UI refactors and component migrations use Visual Parity.** Behavior-preserving styling/component
+  migrations follow pstack's `Visual parity` playbook (freeze baseline screenshots first, verify
+  zero unintended pixel diff per component).
+- **Mandatory post-implementation A/V proof (`verify-app`).** No user-visible interaction change
+  is done on unit tests or a single end-state screenshot alone. Verify on the real surface with
+  synchronized video + audio capture and both Stage A (functional/state cross-check) and Stage B
+  (independent read-only watch + listen sensory audit) per [`docs/verification-spec.md`](docs/verification-spec.md) §0.1 / §0.4.0.
+- **Pencil (`.pen` / pen.dev) is now an optional visual tool (2026-12-13).** Keep
+  [`.claude/skills/pencil-draft/SKILL.md`](.claude/skills/pencil-draft/SKILL.md) only for optional
+  brand visual direction, major new-screen visual look-and-feel exploration, or App Store
+  marketing graphics; it is **no longer** a blocking prerequisite for routine UI, interaction, or
+  copy changes. Existing `design/pencil/*.pen` files remain historical archive. OpenDesign/OD
+  remains a deprecated pre-2026-10-08 tool and must not be used. Internal diagnostic pages and
+  developer switches remain exempt.
 
-| Variant | When it applies | What the draft must say about it |
+**Every prototype, spec, and verification pass must cover every form factor the surface has
+(mandatory, 2026-10-09 用户裁定；原话「以后都要求所有设计都这样」)。** The App is **one iOS binary
+for iPhone and iPad** (`TARGETED_DEVICE_FAMILY = "1,2"`) plus a macOS target, and its layout is
+decided by **window width**, not by device (`@media (min-width: 720px)` in `app/style.css`). So
+"a screen" is really three variants, and a prototype or verification pass that covers only one of
+them is incomplete:
+
+| Variant | When it applies | What the prototype & verification must cover |
 |---|---|---|
 | **窄**（mobile） | iPhone；以及 iPad 分屏 / Slide Over、Mac 缩窗 **< 720px** | 单栏、贴底通栏按钮、命中区 ≥44pt |
 | **宽 · iPad** | 全屏 iPad（竖 768 / 横 1024，都 ≥720） | 触控口径：**不要依赖 hover**、命中区 ≥44pt、`<select>` 点开是原生弹层 |
@@ -194,9 +200,9 @@ Rules that follow from it:
 - **Do not write an iPad-only layout.** iPad follows the wide layout; split-screen falls back to the
   narrow one by width. A separate iPad build/layout is a thing this repo does not have.
 - **Write the rules into `docs/interaction-spec.md` in the same commit as the code**, naming the
-  breakpoint, both variants, and the platform differences — the draft and the spec are one artifact
-  in two places.
-- If a variant genuinely cannot be drawn, say so and stop (same corollary as above).
+  breakpoint, both variants, and the platform differences.
+- If a variant cannot be exercised on the target surface, state it honestly and stop — never claim
+  untested coverage.
 
 **All user-facing interaction & layout rules live in [`docs/interaction-spec.md`](docs/interaction-spec.md)**
 — the single source of truth (YouTube subtitle layout, line/paging rules, loading
