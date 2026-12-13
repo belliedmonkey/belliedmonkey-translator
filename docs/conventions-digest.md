@@ -70,29 +70,29 @@
 - UX-29 不要遮挡超过必要的画面 / 页面 —— 来源「docs/interaction-spec.md:2600」
 - UX-30 三种形态（窄 / 宽·iPad / 宽·Mac）由窗口宽度决定而非设备，断点只有一道 `@media (min-width: 720px)`；不写 iPad 专属布局 —— 来源「docs/interaction-spec.md:2130-2142」
 
-## 2. Pencil 稿规矩（PEN）
+## 2. 交互原型与可选 Pencil 稿规矩（PEN；2026-12-13 切换至 pstack 原型 + 音画实录路线）
 
-- PEN-01 交互变更必须先出 Pencil 稿并过人评审再实现；固定顺序：Pencil 稿 → 人工签核 → `docs/interaction-spec.md` → 代码 → 门禁 —— 来源「AGENTS.md:139-146」
-- PEN-02 不得没有稿子就把新交互 / 新文案写进代码，也不得用 HTML 手搓一份当捷径 —— 来源「.claude/skills/pencil-draft/SKILL.md:8-10」
-- PEN-03 本仓库只用 Pencil（pen.dev），禁止 Open Design / OD；文案类改动同样要出稿 —— 来源「.claude/skills/pencil-draft/SKILL.md:12-13」
-- PEN-04 画布 MCP 的所有工具（取应用状态 / 读技能 / execute / browser / 取样式）都要求编辑器里有一个 `.pen` 文档处于打开状态，否则一律报「文件需在编辑器中打开才能执行此操作」—— 来源「.claude/skills/pencil-draft/SKILL.md:41-46」
-- PEN-05 画布 MCP 不能新建文档；要空白文档就让用户在 Pen.app 里新建，或打开一个已有的 —— 来源「.claude/skills/pencil-draft/SKILL.md:58」
-- PEN-06 `.pen` 是加密的：永远不要用读文件 / 内容搜索的方式去读它，只能经画布 MCP —— 来源「.claude/skills/pencil-draft/SKILL.md:59」
-- PEN-07 动手前必须先读 execute 与 pen-schema 两份文档；优先照抄已有稿的视觉语言（字体 / 字号 / 底色 / 圆角），别自造一套 —— 来源「.claude/skills/pencil-draft/SKILL.md:63-65」
-- PEN-08 execute 的 input 是一段「脚本」而不是函数：不要写顶层 return，结果用 `Print(...)` 读 —— 来源「.claude/skills/pencil-draft/SKILL.md:67-70」
-- PEN-09 别把 pen 的代码写进 Code Mode 的顶层沙箱：那层没有画布 API，会报 Unknown identifier（Print/Get/Insert/document 同理）；那是误报，不是版本或授权问题 —— 来源「.claude/skills/pencil-draft/SKILL.md:71-74」
-- PEN-10 每个新增节点都要有可读的 `name`；更新操作不能改 id / type / ref —— 来源「.claude/skills/pencil-draft/SKILL.md:79」
-- PEN-11 文本节点必须同时给 `textGrowth: "fixed-width"` 和宽度（`width: "fill_container"`）；只设宽度不生效，长文本会撑破父 frame 被裁 —— 来源「.claude/skills/pencil-draft/SKILL.md:80-82」
-- PEN-12 别在普通 frame 上用「先 placeholder: true 再更新为 false」；要显式数字高度，`height: "fit_content"` 出 NaN 时也退回显式数字 —— 来源「.claude/skills/pencil-draft/SKILL.md:88-90」
-- PEN-13 用带访问器的读取查 problems（溢出 / 被裁）与 bounds 量测；截图一次一张、只在成稿后截一次 —— 来源「.claude/skills/pencil-draft/SKILL.md:91-94」
-- PEN-14 评审：把截图 / 预览给用户看，说清改了什么、代价是什么；等明确通过再改 app/ 或扩展代码，并在同一个提交里带上相应文档 —— 来源「.claude/skills/pencil-draft/SKILL.md:101-104」
-- PEN-15 评审对象是 Pencil 稿而非 diff：`.pen` 画布才是人批准的东西，实现必须匹配它；内部诊断页与开发者开关豁免 —— 来源「AGENTS.md:153-155」
-- PEN-16 稿子先行：画不出稿的任务必须等，不得「同时」推进交互工作，要停下并说明 —— 来源「AGENTS.md:149-152」
-- PEN-17 每份稿必须覆盖该面所有形态、每个变体一列（窄 / 宽·iPad / 宽·Mac，断点 720px）；不写 iPad-only 布局 —— 来源「AGENTS.md:166-181」
-- PEN-18 某个变体确实画不出，就说出来并停 —— 来源「AGENTS.md:185」
-- PEN-19 所有设计稿都收进版本控制并归档（`.pen` + `png/` 导出）；INDEX 只记录已知的过审 / 取代关系 —— 来源「design/pencil-archive:design/pencil/INDEX.md:3-12」
+- PEN-01 **2026-12-13 更新（取代旧 Pencil 强制前置）**：非平凡交互变更走 pstack 路线——先做 2–3 个可交互抛弃式原型（覆盖窄/宽形态与关键状态）→ 人工拍板方向 → 扔掉原型进 `Feature` 落码 + 同提交更新 `docs/interaction-spec.md` → `verify-app` 音画同录双阶验收（Stage A 硬判据 + Stage B 独立看片听片感官巡检）；纯 UI 重构走 `Visual parity` 像素 diff —— 来源「AGENTS.md:151-190」「docs/verification-spec.md:70-108」
+- PEN-02 **2026-12-13 更新**：鼓励在独立 scratch 目录用抛弃式 HTML/JS 原型比选交互体感（**严禁**把抛弃式原型代码直接抄进生产源码）；仅当按需使用 Pencil 视觉定调时才走 `.pen` 流程 —— 来源「AGENTS.md:163-178」「.claude/skills/pencil-draft/SKILL.md:8-15」
+- PEN-03 Pencil（pen.dev）自 2026-12-13 起为**可选视觉工具**（大页视觉定调 / 品牌规范 / 商店图按需使用），不再强制覆盖所有交互/文案改动；OpenDesign / OD 仍属 2026-10-08 前废弃历史工具，禁止使用 —— 来源「AGENTS.md:174-179」「.claude/skills/pencil-draft/SKILL.md:8-16」
+- PEN-04 *(仅按需使用 Pencil 画布 MCP 时适用)* 画布 MCP 的所有工具（取应用状态 / 读技能 / execute / browser / 取样式）都要求编辑器里有一个 `.pen` 文档处于打开状态，否则一律报「文件需在编辑器中打开才能执行此操作」—— 来源「.claude/skills/pencil-draft/SKILL.md:41-46」
+- PEN-05 *(仅按需使用 Pencil 时适用)* 画布 MCP 不能新建文档；要空白文档就让用户在 Pen.app 里新建，或打开一个已有的 —— 来源「.claude/skills/pencil-draft/SKILL.md:58」
+- PEN-06 *(仅按需使用 Pencil 时适用)* `.pen` 是加密的：永远不要用读文件 / 内容搜索的方式去读它，只能经画布 MCP —— 来源「.claude/skills/pencil-draft/SKILL.md:59」
+- PEN-07 *(仅按需使用 Pencil 时适用)* 动手前必须先读 execute 与 pen-schema 两份文档；优先照抄已有稿的视觉语言（字体 / 字号 / 底色 / 圆角），别自造一套 —— 来源「.claude/skills/pencil-draft/SKILL.md:63-65」
+- PEN-08 *(仅按需使用 Pencil 时适用)* execute 的 input 是一段「脚本」而不是函数：不要写顶层 return，结果用 `Print(...)` 读 —— 来源「.claude/skills/pencil-draft/SKILL.md:67-70」
+- PEN-09 *(仅按需使用 Pencil 时适用)* 别把 pen 的代码写进 Code Mode 的顶层沙箱：那层没有画布 API，会报 Unknown identifier（Print/Get/Insert/document 同理）；那是误报，不是版本或授权问题 —— 来源「.claude/skills/pencil-draft/SKILL.md:71-74」
+- PEN-10 *(仅按需使用 Pencil 时适用)* 每个新增节点都要有可读的 `name`；更新操作不能改 id / type / ref —— 来源「.claude/skills/pencil-draft/SKILL.md:79」
+- PEN-11 *(仅按需使用 Pencil 时适用)* 文本节点必须同时给 `textGrowth: "fixed-width"` 和宽度（`width: "fill_container"`）；只设宽度不生效，长文本会撑破父 frame 被裁 —— 来源「.claude/skills/pencil-draft/SKILL.md:80-82」
+- PEN-12 *(仅按需使用 Pencil 时适用)* 别在普通 frame 上用「先 placeholder: true 再更新为 false」；要显式数字高度，`height: "fit_content"` 出 NaN 时也退回显式数字 —— 来源「.claude/skills/pencil-draft/SKILL.md:88-90」
+- PEN-13 *(仅按需使用 Pencil 时适用)* 用带访问器的读取查 problems（溢出 / 被裁）与 bounds 量测；截图一次一张、只在成稿后截一次 —— 来源「.claude/skills/pencil-draft/SKILL.md:91-94」
+- PEN-14 **2026-12-13 更新**：常规交互的评审对象为可交互原型演示/录屏与取舍说明（拍板后再落生产并同提交更新 `docs/interaction-spec.md`）；若按需出了 `.pen` 视觉稿，同样须先经用户看图确认再落码 —— 来源「AGENTS.md:160-179」
+- PEN-15 **2026-12-13 更新**：常规交互交付验收以真实表面 `verify-app` 音画实录（Stage A + Stage B）为准，不再以静态 `.pen` 逐像素核对卡单；内部诊断页与开发者开关继续豁免 —— 来源「AGENTS.md:169-179」「docs/verification-spec.md:83-102」
+- PEN-16 **2026-12-13 更新**：原型先行（非平凡交互）与音画验收后置均不可跳过；无法在目标面完成验证时必须停下并如实说明，禁止静默降级 —— 来源「AGENTS.md:163-199」
+- PEN-17 **继续强制**：每次原型、规约与实录验收都必须覆盖该面所有形态（窄 `<720px` / 宽·iPad / 宽·Mac，断点 720px）；不写 iPad-only 布局 —— 来源「AGENTS.md:181-199」
+- PEN-18 某个形态确实无法验证或覆盖，就说出来并停，不许宣称已覆盖 —— 来源「AGENTS.md:198-199」
+- PEN-19 *(历史归档 / 按需使用 Pencil 时适用)* 已产出的 `.pen` 与 `png/` 导出继续归档在版本控制中，INDEX 记录既有过审 / 取代关系 —— 来源「design/pencil-archive:design/pencil/INDEX.md:3-12」
 - PEN-20 `.pen` 只能用 Pen 应用（或 `@pen.dev/cli` ≥ 0.3.11）打开，GitHub 上无法直接预览，要看 `png/` 下的导出图 —— 来源「design/pencil-archive:design/pencil/INDEX.md:3」
-- PEN-21 稿子的工具自 2026-10-08 起是 Pencil，不再是 OpenDesign/OD —— 来源「AGENTS.md:139-141」
+- PEN-21 历史设计工具演进：2026-10-08 前为 OpenDesign/OD（已禁用），2026-10-08~2026-12-12 强制 Pencil，2026-12-13 起全面改走 pstack 可交互原型 + 音画实录验收（Pencil 降为可选视觉工具）—— 来源「AGENTS.md:151-179」
 
 ## 3. 测试和回归（TST）
 
@@ -124,8 +124,8 @@
 
 ## 4. 真机和录屏验收（DEV）
 
-- DEV-01 真机验证固定做法（2026-10-09 用户裁定，强制）：QuickTime 展示 + Mac 本机录屏 + ffmpeg 逐帧判定；做不到就说清原因并停下，禁止退回「一张末态截图 + DOM 断言」—— 来源「docs/verification-spec.md:233-240」
-- DEV-02 四个角色别混：驱动用 XCUITest runner（不用 iPhone 镜像）；展示用 QuickTime、麦克风必须选「无」；录屏用 Mac 本机 `screencapture` 录 Mac 屏幕（不加 `-g`）；逐帧分析用 ffmpeg `fps=2`，按用例判据逐帧读而不是只看末态 —— 来源「docs/verification-spec.md:242-249」
+- DEV-01 真机与交互验证固定做法（2026-10-09 立规；2026-12-13 升级为音画同录）：QuickTime 展示（真机）+ Mac 本机音画同录（`verify-app/helpers/av-record.mjs`）+ Stage A 硬判据 & Stage B 独立看片听片巡检；做不到就说清原因并停下，禁止退回「一张末态截图 + DOM 断言」—— 来源「docs/verification-spec.md:250-270」
+- DEV-02 四个角色别混：真机驱动用 XCUITest runner（不用 iPhone 镜像），桌面 Mac App / Chrome 用 `cua-driver`；真机展示用 QuickTime 且**QuickTime 麦克风必须选「无」**；音画录制按面分流——Mac App / Chrome 用 `screencapture -v -A -x`（纯净系统音频，零占麦），iPhone 真机用 `screencapture -v -g -x`（Mac 麦收外放声，不占手机麦）；分析既做 `fps=2` 逐帧核对，也直接看 `review.mp4` 听完整音轨 —— 来源「docs/verification-spec.md:259-269」
 - DEV-03 取证要求：`.mov` + 抽帧目录 + 逐条判据表（每条写「第几秒到第几秒、屏幕应出现什么」）；判据读帧不读 passed；做不到录屏必须写明原因，不许静默降级 —— 来源「docs/verification-spec.md:274-275」
 - DEV-04 真机装包 / 读写容器 / 启动 App 走 USB（devicectl），必须解锁；看屏幕 / 点击 / 打字走 iPhone 镜像，必须锁屏——两条路对锁屏的要求正好相反，顺序固定：先解锁装包 → 再锁屏遥控 —— 来源「docs/verification-spec.md:1812-1822」
 - DEV-05 任何要读麦克风的环节先退出 iPhone 镜像（镜像开着时 Mac 占用手机麦克风，样本全零）；声源一律用 Mac 或另一台设备播放的语料，不用真人说话 —— 来源「docs/verification-spec.md:151-155」「docs/verification-spec.md:394-400」
@@ -296,7 +296,7 @@
 
 ## 8. 监督方规矩（SUP）
 
-- SUP-01 用户可见的交互、文案、布局改动，必须先出 Pencil 稿，不出 OD 稿；纯内部的排障界面不需要稿。Pencil 稿由 pen.dev 自带的 AI 设计，我们只写需求、负责审稿。所有设计稿都收进 git。（用户口头规定，2026-10-12 重申；pen.dev AI 出稿自 2026-10-12 起）
+- SUP-01 **2026-12-13 用户裁定更新**：全面改走 pstack「可交互抛弃原型选型 + 音画实录双阶验收（`verify-app`）」路线；原 2026-10-12「所有交互/文案/布局改动必须先出 Pencil 稿」降级为可选视觉工具（仅大页视觉定调 / 品牌规范 / 商店图按需使用），仍禁 OD 稿，纯内部排障界面继续豁免。 —— 来源「AGENTS.md:151-179」「docs/verification-spec.md:70-108」
 - SUP-02 语言名一律用该语言自己的文字写本名。（用户口头规定，2026-10 起）
 - SUP-03 不推送、不合并发版分支、不提审、不传浏览器扩展，不让模型读到密钥。只有 ASC 读回 VALID 才能说已经在 TestFlight。（用户口头规定，2026-10-12 汇总）
 - SUP-04 被 guard 拦或审批被拒，就停下来报告，不许拆命令、换工具、改写法绕过。（用户口头规定，2026-10-12 重申）
@@ -328,16 +328,17 @@
 - CON-12 oauth-design 整篇过期 —— **已处理**：`docs/oauth-design.md:3-8` 文件开头加醒目标注「**已过期（2026-10-12）：仅作历史，订阅认证以 `docs/subscription-auth-research.md` 为准**」，正文与 2026-09-09 复核记录保留不删。
 - CON-13 播客锁屏 / 后台播放的否决记录 —— **已处理**：`docs/learning-design.md:4778` 的否决行标注「**已被 `docs/learning-design.md` §9.5「后台与锁屏播放」取代**（推翻于 2026-08-24），本行只作历史」，不删。
 - CON-14 浏览器语音识别的旧口径 —— **已处理**：`docs/learning-design.md:4717` 的「permanently out」标注「**已被 `docs/learning-design.md` §9.4 与 §12 的 2026-08-12 三审收窄取代**：否定的是「录音离开用户自选端点」，不是「一切 ASR」；「学习层永不转写页面音视频」仍然成立」，不删。
+- CON-15 Pencil 静态稿前置 + 逐像素验收与 pstack 原型/音画实录路线冲突 —— **已处理（2026-12-13 用户裁定）**：全面改走 pstack「可交互抛弃原型（`Prototype` / `/arena`）→ 人工拍板 → `Feature` 落码 + `docs/interaction-spec.md` → `verify-app` 音画同录双阶感官验收（纯 UI 重构走 `Visual parity`）」；`AGENTS.md`、`docs/verification-spec.md` §0.1 & §0.4.0、`docs/release-checklist.md`、`.claude/skills/pencil-draft/SKILL.md` 及本摘要 `PEN-*` / `DEV-01~02` / `SUP-01` 已同步改写，Pencil（`.pen`）降级为可选视觉工具（仅大视觉定调 / 品牌规范 / 商店图按需用），历史归档保留不删。
 
 ## 统计
 
 - 交互和文案（UX）：30 条
-- Pencil 稿规矩（PEN）：21 条
+- 交互原型与可选 Pencil 稿规矩（PEN）：21 条
 - 测试和回归（TST）：25 条
 - 真机和录屏验收（DEV）：25 条
 - 发版和 TestFlight（REL）：30 条
 - 禁止事项（BAN）：38 条
 - 各类已知坑（PIT）：67 条
 - 监督方规矩（SUP）：13 条
-- 矛盾与过时（CON，已处理）：14 条
-- 总条数：263 条
+- 矛盾与过时（CON，已处理）：15 条
+- 总条数：264 条

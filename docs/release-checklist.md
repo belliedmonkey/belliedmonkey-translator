@@ -36,14 +36,14 @@
 
 **架构形检**须核「用户可见是否在 **main 祖先**」（可引用 main-first-scan 收据中的 ancestry + MISSING）。曾上架（含曾经 `READY_FOR_SALE`）的 IA / 用户可见项若不在 main 祖先上，形检不通过 —— 只堆在提审 tip 上不算入库。
 
-## 交互改动：先有 Pencil 稿，再有人工评审（**2026-10-01 起强制；稿子的工具 2026-10-08 改成 Pencil**）
+## 交互改动：pstack 可交互原型拍板 + 音画实录双阶验收（**2026-12-13 起强制，取代旧 Pencil 静态稿前置闸**）
 
-**任何交互改动，没有「Pencil 稿 + 人工签署」就不发版。** 顺序固定：Pencil 稿 → 人工签署 →
-`docs/interaction-spec.md` → 代码 → 门禁。画不出稿子时**停下**，不要先写代码
-（理由与两条推论见 `AGENTS.md` 的「Interaction / UX constraints」）。
-**不用 OpenDesign / OD** —— 那是 **2026-10-08 之前的**历史**工具，不要据 OD 稿实现任何界面。
-出稿由 pen.dev 自带 AI 做：我们写需求（`--in` / `--out` / `--prompt`），负责审稿，不合要求打回
-重画、最多 3 轮（见 `.claude/skills/pencil-draft/SKILL.md`）。内部诊断页与开发开关不算用户可见，不需要稿。
+**任何用户可见的交互改动，没有「可交互原型方向确认（非平凡交互）+ 落码后音画同录双阶验收」就不发版。**
+顺序固定：**可交互抛弃原型多方案比选（`Prototype` playbook / 复杂跨端走 `/arena`，覆盖窄/宽·iPad/宽·Mac 与关键状态）→ 人工拍板方向 → 抛弃原型 → `Feature` 落生产代码 + 同提交更新 `docs/interaction-spec.md` → `verify-app` 音画同录双阶验收（Stage A 功能/状态硬判据 + Stage B 独立看片听片感官巡检）→ 门禁**（细则见 `AGENTS.md`「Interaction / UX constraints」与 `docs/verification-spec.md` §0.1）。
+
+- 纯 UI 样式重构 / 组件迁移走 pstack **`Visual parity` playbook**（先冻基线截图，逐组件像素 diff）。
+- **Pencil（pen.dev / `.pen`）自 2026-12-13 起降级为可选视觉工具**（仅全新大页视觉定调、品牌视觉规范、商店素材按需使用，见 `.claude/skills/pencil-draft/SKILL.md`），不再作为常规交互与发版的前置阻断闸。
+- **不用 OpenDesign / OD** —— 那是 **2026-10-08 之前的历史工具**，不要据 OD 稿实现任何界面。内部诊断页与开发开关不算用户可见，继续豁免。
 
 ---
 
