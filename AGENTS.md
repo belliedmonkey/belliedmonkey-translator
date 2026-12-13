@@ -452,7 +452,7 @@ task MUST follow it exactly.** The load-bearing rule:
 > **Firefox desktop** (real Mac, sandboxed). Once a device/browser is adapted, it is
 > permanently added to the matrix. Verifying on one surface is **not** verification.
 
-单功能开发自验先读 [`.claude/skills/verify-belliedmonkey/SKILL.md`](.claude/skills/verify-belliedmonkey/SKILL.md) 和 `features/`；发版前回归仍按本段的全矩阵，这份技能不取代 `docs/verification-spec.md`。
+单功能开发与音画实录自验先读 [`.claude/skills/verify-app/SKILL.md`](.claude/skills/verify-app/SKILL.md) 和 [`.claude/skills/verify-app/features/`](.claude/skills/verify-app/features/README.md)；发版前回归仍按本段的全矩阵，这份技能不取代 `docs/verification-spec.md`。
 
 The spec also carries: the per-surface build→install→enable→open-URL→drive commands,
 the `npm test` automated gate (green before every push), the verification-honesty
