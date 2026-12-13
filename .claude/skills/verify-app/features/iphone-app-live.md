@@ -48,9 +48,9 @@ Preconditions:
   env -u NODE_OPTIONS npm run verify:app-fresh -- "<IOS_APP>"   # append `china` for CN flavor
   xcrun devicectl device install app --device "$IOS_UDID" "<IOS_APP>"
   ```
-- **Start Mac A/V recording with Mac built-in microphone (`--audio mic`).** Mac mic captures both Mac `afplay` stimulus and iPhone speaker TTS replies in exact acoustic sync while never touching iPhone's microphone *(intentional Stage-B override of DEV-02's no-`-g` rule; confirm `motionDetected: true` on stop to prove QuickTime viewfinder was live per DEV-17)*:
+- **Start Mac A/V recording with Mac built-in microphone (`--audio mic`) cropped to QuickTime (`--rect`).** Query QuickTime's `录影`/`Movie` window bounds via `cua-driver call list_windows` and pass `--rect x,y,w,h` so `review.mp4` captures a razor-sharp `880×1898` portrait iPhone frame instead of a tiny desktop strip. Mac built-in mic captures both Mac speech stimulus and iPhone speaker TTS replies in exact acoustic sync while never touching iPhone's microphone *(intentional Stage-B override of DEV-02's no-`-g` rule; confirm `motionDetected: true` on stop per DEV-17; trigger `say`/`afplay` on real-time `S56UI` stdout tap markers instead of blind `sleep` offsets)*:
   ```bash
-  env -u NODE_OPTIONS .claude/skills/verify-app/helpers/av-record.mjs start --out "$OUT_ABS" --audio mic --label "iphone-conv-live"
+  env -u NODE_OPTIONS .claude/skills/verify-app/helpers/av-record.mjs start --out "$OUT_ABS" --audio mic --rect "<x,y,w,h>" --label "iphone-conv-live"
   ```
 - **Drive Conversation PTT + zh/en switch + stop cleanup via XCUITest `testDrive`.** Conversation has **no** `"开始"` or `"停止"` button; use `pred` taps on `#app-listen-ptt-mine` (`说中文`) / `#app-listen-ptt-other` (`English` + `点一下开始`) and `正在录` to stop (disambiguating from the `<select>` language pills):
   ```bash
@@ -97,7 +97,13 @@ Preconditions:
 - **Conversation mode has NO `"开始"` or `"停止"` buttons:** `#app-listen-toggle` is hidden in Conversation mode; start/switch/stop uses `#app-listen-ptt-mine` (`说中文`) / `#app-listen-ptt-other` (`English`) with `pred` queries. Live Subtitles uses `#app-listen-toggle` (`开始` → `暂停` → `继续`, never `停止`; exit via `‹ 返回` → `结束并离开`).
 - **Never pass relative `"$PWD/$OUT/..."` inside `( cd .local/spike/S6; ... )`:** Resolve `OUT_ABS` before `cd` and `rm -rf "$OUT_ABS/ios-run.xcresult"` before each run.
 - **iPhone Mirroring steals iPhone microphone (DEV-05):** Whenever iPhone Mirroring is open on Mac, iPhone mic delivers all-zero PCM (−120 dBFS). Quit iPhone Mirroring before any audio/STT test.
-- **QuickTime Microphone MUST be "None" (DEV-02) AND Mac Sound Input MUST be Mac built-in mic:** Selecting iPhone audio in either QuickTime or macOS Sound Input hijacks iPhone's audio session.
+- **QuickTime Microphone MUST be "None" (DEV-02), Mac Sound Input MUST be Mac built-in mic, AND disable iPhone Continuity Camera (`设置 › 通用 › 隔空播放与连续互通 › 连续互通相机` → OFF):** Selecting iPhone audio in QuickTime/macOS or leaving Continuity Camera enabled triggers repeated `音频已断开连接: "..."的麦克风不可用` toasts and steals audio routing.
+- **Wedged iPhone `testmanagerd` (`exit 74` / `dtxproxy:XCTestDriverInterface:XCTestManager_IDEInterface refused` at 18.06s):**
+  1. Match `DEVELOPER_DIR` to the Xcode build matching the iPhone's mounted Cryptex DDI (`devicectl device info ddiServices --device "$IOS_UDID"`, e.g. `DEVELOPER_DIR=/Applications/Xcode-27.1.0.app/Contents/Developer` for `27A9275` on `iOS 27.2.1`).
+  2. Confirm **Settings › Developer › Enable UI Automation** is ON on the iPhone.
+  3. Always bound `xcodebuild` with a timeout (and kill `devicectl diagnose` immediately on test failure) — `Password:` printed *after* `exit 74` is only `xcodebuild`'s automatic `devicectl diagnose --timeout 600` hanging for 10 minutes.
+  4. If `Running tests...` still deterministically aborts at `~18s` with `XCTestDriverInterface refused` across clean reinstalls, **unplug USB → reboot iPhone → unlock & replug** to reset the wedged on-device `testmanagerd` daemon.
+- **Place `{"op":"alerts"}` AFTER first mic/speech tap (not only after `launch`), and pass explicit `bundle` after `dragxy` on SpringBoard:** iOS Microphone/Speech TCC prompts appear when tapping `说中文` or `开始` (accepting them may restart the app once); and `dragxy` with `bundle: "com.apple.springboard"` switches `testDrive`'s active target to SpringBoard unless the subsequent `activate` explicitly sets `"bundle":"com.belliedmonkeytranslator"`.
 - **`testDrive` `lock` op is a no-op on physical iPhone:** `pressLockButton` does not lock hardware iPhones; true lockscreen (M24 / M25-sys) requires a human pressing the Power button.
 - **`TEST_RUNNER_` prefix required (§0.4.3):** Passing `MT_SCRIPT=...` without `TEST_RUNNER_` never reaches the runner process.
 - **`npm run diag:latest` is China-DB-only & zero-content:** Do not expect international runs or transcript plaintext in `diag:latest`.

@@ -221,6 +221,8 @@ say -v Samantha "Please confirm whether the captions update smoothly."
 
 ### Chrome Extension (`cua-driver` `get_window_state` + `chrome-harness.mjs`)
 
+**Real OS AX / pointer driving is mandatory for key controls:** never use CDP DOM `.click()` to activate key buttons (FAB, settings tabs, `Test Connection`, `Play`, modal confirm). CDP `.click()` bypasses hit-testing, z-index occlusion (e.g. native PiP over `LearnDialog`), and WebKit Accessibility tree collapse (`aria-modal` returning `totalElements: 0` in macOS `WKWebView`).
+
 Under `cua-driver` standard mode, `get_browser_state` / `browser_prepare` refuses externally launched Chrome processes (`launch_grant_required`). Drive the throwaway Chrome window directly via **`get_window_state` + `click` (`element_token` with `"session"`)**, which works seamlessly on page elements (`#mt-fab` = `AXButton "切换翻译"`, host buttons) AND the real toolbar extension popup (`AXPopUpButton "大肚猴翻译..."`):
 
 ```bash
@@ -246,7 +248,7 @@ Pick the `--audio` mode for the surface:
 |---|---|---|---|
 | **macOS App** | `--audio system` | `--window <WID>` (or `-m` if floating `MTSubtitleBar` / multiple windows appear) | Crisp window/screen video + clean 48 kHz stereo system audio (TTS, stimulus, alerts); **requires host audio unmuted** during capture (`SUP-08`: restore volume 88 + muted=true on teardown) |
 | **Chrome Extension** | `--audio system` (or `none` for silent text-only articles) | `--window <WID>` (or `-m` when toolbar popup extends outside window bounds) | Browser viewport + extension UI + page/YouTube/TTS system audio |
-| **Physical iPhone** | `--audio mic` | default `-m` (with QuickTime floating on top, Mic = None!) | QuickTime iPhone screen + Mac built-in mic hearing both Mac `afplay` stimulus and iPhone speaker TTS output without stealing iPhone mic *(intentional Stage-B override of DEV-02's no-`-g` rule; ensure Mac Sound Input is Mac's built-in mic, NEVER iPhone Continuity Mic!)* |
+| **Physical iPhone** | `--audio mic` | `--rect <x,y,w,h>` matching QuickTime viewfinder bounds (or `-m` with QuickTime floating on top, Mic = None!) | Razor-sharp portrait QuickTime iPhone screen + Mac built-in mic hearing both Mac `afplay` stimulus and iPhone speaker TTS output without stealing iPhone mic *(intentional Stage-B override of DEV-02's no-`-g` rule; turn OFF iPhone **Settings › General › AirPlay & Continuity › Continuity Camera** so macOS never probes iPhone Continuity Mic!)* |
 
 Wrap the full user journey with a `trap` restoring host mute state (`SUP-08`):
 
@@ -296,10 +298,10 @@ Audit against the **6-Category Sensory Rubric** and write the completed report t
 
 | # | Category | What to hunt for (even when functional checks passed) |
 |---|---|---|
-| 1 | **Visual & Layout** | White flash or full-page flicker on click; clipped/truncated copy; overlapping controls; floating bar or popup jumping; narrow (<720px) / wide (≥720px) breakpoint glitches; poor light/dark contrast (TST-15) |
-| 2 | **Feedback & Re-entry** | Click feels dead (>300ms with no loading indicator); IO button stays enabled during in-flight request (UX-02/04); generic/nameless error text (UX-03); spinner hangs forever |
-| 3 | **State & Navigation** | Returning/switching views loses state; language pair silently resets (#564); stopping a session leaves stale floating subtitle bar, badge, or Now Playing card (§0.4.0) |
-| 4 | **Audio Quality** | TTS head/tail clipped off; two utterances overlapping; crackle/clipping (≥ −0.3 dB); unexpected silence gaps; wrong language voice reading translated text |
+| 1 | **Visual & Layout** | White flash or full-page flicker on click; clipped/truncated copy; overlapping controls or native PiP/overlay z-order punching through modals; floating bar or popup jumping; narrow (<720px) / wide (≥720px) breakpoint glitches; Dark Mode canvas cutting off below `100vh`; poor light/dark contrast (TST-15) |
+| 2 | **Feedback & Re-entry** | Click feels dead (>300ms with no loading indicator); IO button stays enabled during in-flight request (UX-02/04); generic/nameless error text (UX-03); spinner hangs forever; in-page modal collapsing macOS `WKWebView` AX tree (`totalElements: 0`) |
+| 3 | **State & Navigation** | **Top-level view exclusivity violation (`visibleCount !== 1`)** across the 7 App sections (`#signed-in`, `#signed-out`, `#review-view`, `#app-listen`, `#app-docs`, `#app-drive`, `#app-settings`) — especially error/exhausted-grant cross-view deep links (`#app-listen` / `#app-docs` / `#app-drive` → Settings → close); returning/switching views loses state; language pair silently resets (#564); stopping a session leaves stale floating subtitle bar, badge, or Now Playing card (§0.4.0) |
+| 4 | **Audio Quality** | TTS head/tail clipped off (`TTS 吞头`); two utterances overlapping; crackle/clipping (≥ −0.3 dB — use per-segment `volumedetect` to distinguish real TTS clipping from external stimulus or macOS Continuity chimes); unexpected silence gaps; wrong language or novelty voice (e.g. macOS `Albert`, Chinese-accented English) reading translated text |
 | 5 | **A/V Sync & Pacing** | Subtitle/translation lags far behind speech (check §0.5 targets: volatile ≤2s, final ≤1s, translation ≤1s, TTS start ≤0.5s); self-echo loop where App transcribes its own TTS output |
 | 6 | **Cleanup & Interference** | Audio continues playing after clicking Stop/Close; floating bar steals keyboard focus from video (M27); host webpage links/buttons/selection broken after translation (UX-15) |
 
