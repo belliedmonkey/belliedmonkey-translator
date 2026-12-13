@@ -1253,7 +1253,10 @@ const listenModel = (() => {
       if (raw) notePumpSuccess(myGen);
       return raw;
     }, (err) => {
-      if (myEpoch === acctEpoch) notePumpFailure(err, myGen);
+      if (myEpoch === acctEpoch) {
+        notePumpFailure(err, myGen);
+        if (myGen === gen && !(err && err.halted)) tmFail(err);
+      }
       throw err;
     });
   }
@@ -2511,6 +2514,19 @@ const listenModel = (() => {
       if (myGen !== gen || !sock || !item || !item.ev) return;
       const ev = item.ev;
       const base = item.base;
+      // BEL-369：attribCatchup 提交前再过一遍同一道回声闸（与 xferGate 同口径），
+      // 防止 LID 尚空时自己朗读的译文绕过 intakeDecide 的 isEcho 检查。
+      if (base && echo.playingLangs(Date.now()).has(base)) {
+        diagBump('intake', 'speaking', { text: item.text, why: 'catchup' });
+        return;
+      }
+      if (item.text && echo.isEcho(item.text, now())) {
+        diagBump('intake', 'echo', { text: item.text, why: 'catchup' });
+        try { if (rescueObs) rescueObs.noteEcho(); } catch (_) {}
+        delete partialBy[base];
+        refreshPartial();
+        return;
+      }
       diagBump('intake', 'attrib-catchup', { text: item.text, why: why || '' });
       try { if (rescueObs) rescueObs.noteAttribCatchup(); } catch (_) {}
       try {

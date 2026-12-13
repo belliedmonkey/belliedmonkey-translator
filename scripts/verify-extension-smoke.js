@@ -432,7 +432,7 @@ async function evalIn(cdp, sessionId, expression, contextId) {
         go('sec-features'); await wait();
         const row=document.getElementById('wide-engine-keys-row')||document.getElementById('engine_keys_row');
         if(row)row.click(); await wait();
-        return JSON.stringify({quick,adv,learn,sync,review,ttsMode,daily,data,cache,docs,sttInQuick});})()`, true));
+        return JSON.stringify({quick,adv,learn,sync,review,ttsMode,daily,data,cache,docs,sttInQuick});})()`));
       for (const [k, label] of [['review', '复习卡 #review-card'], ['ttsMode', '语音模式 #tts-mode'], ['daily', '每日新卡 #learn-daily-new'], ['data', '学习库 #data-card'], ['cache', '缓存 #cache-card'], ['docs', '文档翻译 #docs-card']]) {
         if (!mode1[k]) problems.push(`快速视图里 ${label} 不可见 —— 2026-09-17 起「快速 / 详细」只管「引擎与密钥」一节，其余三节永远可见`);
       }
@@ -448,7 +448,14 @@ async function evalIn(cdp, sessionId, expression, contextId) {
         problems.push('快速视图里登录入口（#sync-section）不可见 —— 引导里那个'
           + '「打开设置去登录」把人送到这里，而登录框藏着');
       }
-      await evalIn(cdp, sessionId, `(()=>{document.getElementById('mode-detail').click();return 1})()`);
+      // N24v2：一键 / 分项互切时经 LearnDialog.confirm 二次确认，确认后再验收详细档。
+      await evalIn(cdp, sessionId, `(async () => {
+        document.getElementById('mode-detail').click();
+        await new Promise((r) => setTimeout(r, 150));
+        const ok = document.querySelector('.ld-box .ld-ok');
+        if (ok) ok.click();
+        return 1;
+      })()`);
       await sleep(400);
       const mode2 = JSON.parse(await evalIn(cdp, sessionId, `(()=>{const vis=${vis};
         // 四组 × 四个字段。id 齐全只是**必要**条件：谁把某一组重新手写回去，id 照样
@@ -487,7 +494,13 @@ async function evalIn(cdp, sessionId, expression, contextId) {
       await evalIn(cdp, sessionId, `(()=>{const k=document.getElementById('api-key');
         k.value='sk-typed-by-hand'; k.dispatchEvent(new Event('input',{bubbles:true})); return 1})()`);
       await sleep(900);
-      await evalIn(cdp, sessionId, `(()=>{document.getElementById('mode-quick').click();return 1})()`);
+      await evalIn(cdp, sessionId, `(async () => {
+        document.getElementById('mode-quick').click();
+        await new Promise((r) => setTimeout(r, 150));
+        const ok = document.querySelector('.ld-box .ld-ok');
+        if (ok) ok.click();
+        return 1;
+      })()`);
       await sleep(300);
       await evalIn(cdp, sessionId, `(()=>{const k=document.getElementById('qs-key');
         k.value='sk-pasted-into-card'; document.getElementById('qs-apply').click(); return 1})()`);
@@ -542,9 +555,11 @@ async function evalIn(cdp, sessionId, expression, contextId) {
     }
 
     // ── 3. 配置成用户那种形状：custom_chat + 自填完整端点 ────────────────────
+    // BEL-257/352：前幕一键配置写入了 apiKeyOwner='qwencloud'，切到 custom_chat 时须同步更新
+    // apiKeyOwner，否则 RequestShape 会按真实安全守卫拦截 key_owner_mismatch。
     if (swSession) {
       await evalIn(cdp, swSession, `new Promise(r => chrome.storage.local.set(${JSON.stringify({
-        provider: 'custom_chat', apiKey: 'smoke-key',
+        provider: 'custom_chat', apiKey: 'smoke-key', apiKeyOwner: 'custom_chat',
         apiBaseUrl: `${base}/v1/chat/completions`, apiModel: 'smoke-model',
         targetLang: 'zh-CN', enabled: true, showFab: true,
       })}, () => r(1)))`);
@@ -703,7 +718,7 @@ async function evalIn(cdp, sessionId, expression, contextId) {
           provider: 'custom_chat', apiKey: 'bad-key',
           apiBaseUrl: `${base}/v1/chat/completions`, apiModel: 'smoke-model', targetLang: 'zh-CN',
         })}); true`, c6);
-        const want = await evalIn(cdp, s6, "TranslationCore.haltMessage('auth')", c6);
+        const want = await evalIn(cdp, s6, "((typeof FailSurface !== 'undefined' && FailSurface.row && FailSurface.row('auth')) ? FailSurface.row('auth').text : TranslationCore.haltMessage('auth'))", c6);
         const plain = await evalIn(cdp, s6, 'TranslationCore.MSG.error', c6);
         let shown = [];
         for (let i = 0; i < 60; i++) {

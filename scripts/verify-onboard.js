@@ -426,10 +426,10 @@ setTimeout(()=>{console.log('\n✗ 超时');process.exit(2);},90000).unref();
     if(!q) fail('引擎屏上没有「一把 key 配好全部」那张卡 —— HTML 在但没渲染？');
     else if(!q.apply) fail('卡渲染了但没有那个按钮');
     else {
-      // 推导出来的组：global 两组、china 一组；**再加一项「自定义」**（#421 方案 C，
-      // 2026-09-24）—— 手里有一个能用的 OpenAI 兼容地址的人，原来在这张卡上无路可走。
-      // 所以两个 flavor 现在都有下拉（china 从「唯一、不渲染」变成两项）。
-      const wantSel = DIST==='dist-china' ? 2 : 3;
+      // 推导出来的组：BEL-236 起 global（OpenAI/OpenRouter 标 oneClick:false，只留 QwenCloud）
+      // 与 china（Qwen）均只剩 1 组；再加一项「自定义」（#421 方案 C，2026-09-24），两个 flavor
+      // 均为 2 项。
+      const wantSel = 2;
       if(q.plat!==wantSel) fail(`平台下拉 ${q.plat} 项，期望 ${wantSel}（推导组 + 自定义那一项）`);
       else pass(`一键配置卡在，平台下拉 ${wantSel} 项（含「自定义」）`);
     }
