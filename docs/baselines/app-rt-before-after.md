@@ -1,9 +1,9 @@
 # App Button RT Before-vs-After Verification Report (BEL-339 / BEL-361–364)
 
 > **Honesty & Coverage Notice**: Every number below comes directly from executed machine artifacts (`$0.00` offline placeholder backend, zero external spend, zero fabricated or extrapolated values).
-> - **Tier 0 (4 cells, Headless Chrome CDP, 1× + 4× CPU-Throttled)**: **4/4 MEASURED** on Pre-Opt (`BEL-361`) and **4/4 MEASURED** on Final Unified Wave 1 (`6a5157ce`, Track 1 Unified Settings + `BEL-362` P0 + `BEL-363` P1 + `BEL-364` P2).
-> - **Tier 1 iOS Simulator (4 cells: Global/China × iPhone/iPad, real WKWebView + native Swift `/perf`)**: **4/4 MEASURED** on Pre-Opt (`BEL-361`) and **4/4 MEASURED** on Final Unified Wave 1 (`6a5157ce`).
-> - **Tier 1 Mac App Debug (4 cells: Global/China × Wide/Narrow, real WKWebView + native Swift `/perf`)**: **4/4 MEASURED** on Pre-Opt (`BEL-361`) and **4/4 MEASURED** on Post-P0 (`BEL-362` @ `04401fcb`). On Final Unified Wave 1 (`6a5157ce`), both macOS Debug apps compiled (`** BUILD SUCCEEDED **`) and passed `/ping`, while live `rAF` paint sampling is marked **`PENDING UNLOCKED DISPLAY RE-RUN`** because macOS screen lock during the `02:02 CST` run puts macOS WKWebView into `document.visibilityState === "hidden"` (pausing `requestAnimationFrame`).
+> - **Tier 0 (4 cells, Headless Chrome CDP, 1× + 4× CPU-Throttled)**: **4/4 MEASURED** on Pre-Opt (`BEL-361`) and **4/4 MEASURED** on Final Unified Wave 1 (`6a5157ce`/`dff8808c`, Track 1 Unified Settings + `BEL-362` P0 + `BEL-363` P1 + `BEL-364` P2).
+> - **Tier 1 iOS Simulator (4 cells: Global/China × iPhone/iPad, real WKWebView + native Swift `/perf`)**: **4/4 MEASURED** on Pre-Opt (`BEL-361`) and **4/4 MEASURED** on Final Unified Wave 1 (`6a5157ce`/`dff8808c`).
+> - **Tier 1 Mac App Debug (4 cells: Global/China × Wide/Narrow, real WKWebView + native Swift `/perf`)**: **4/4 MEASURED** on Pre-Opt (`BEL-361`), **4/4 MEASURED** on Post-P0 (`04401fcb`), and **4/4 MEASURED** on Final Unified Wave 1 (`dff8808c`, unlocked display run `2026-12-13 09:41 CST`) — **12/12 Tier 0 + Tier 1 cells 100% MEASURED on Final Unified Wave 1**.
 > - **Tier 2 Real Devices (4 cells: Real iPhone / iPad / Mac USB + QuickTime 60fps / `ffmpeg`)**: **`UNMEASURED (pending Tier 2 USB Real Device)`**.
 
 ---
@@ -26,7 +26,7 @@
 |---|---|---|---|---|---|
 | **Tier 0** | Headless Chrome CDP (`1×` + `4×`, `N=10`) | **MEASURED** (Final `6a5157ce`) | **MEASURED** (Final `6a5157ce`) | **MEASURED** (Final `6a5157ce`) | **MEASURED** (Final `6a5157ce`) |
 | **Tier 1** | iOS Simulator Debug (`iPhone 14` / `iPad Pro 13"`, `N=5`) | **MEASURED** (Final `6a5157ce`) | **MEASURED** (Final `6a5157ce`) | **MEASURED** (Final `6a5157ce`) | **MEASURED** (Final `6a5157ce`) |
-| **Tier 1** | Mac App Debug (`Wide` / `Narrow`, `N=5`) | **MEASURED** (Post-P0 `04401fcb`); Final `6a5157ce` **PENDING UNLOCKED DISPLAY** | **MEASURED** (Post-P0 `04401fcb`); Final `6a5157ce` **PENDING UNLOCKED DISPLAY** | **MEASURED** (Post-P0 `04401fcb`); Final `6a5157ce` **PENDING UNLOCKED DISPLAY** | **MEASURED** (Post-P0 `04401fcb`); Final `6a5157ce` **PENDING UNLOCKED DISPLAY** |
+| **Tier 1** | Mac App Debug (`Wide` / `Narrow`, `N=5`) | **MEASURED** (Final `dff8808c`) | **MEASURED** (Final `dff8808c`) | **MEASURED** (Final `dff8808c`) | **MEASURED** (Final `dff8808c`) |
 | **Tier 2** | Real Devices (USB + QuickTime 60fps) | `UNMEASURED (pending Tier 2 USB Real Device)` | `UNMEASURED (pending Tier 2 USB Real Device)` | `UNMEASURED (pending Tier 2 USB Real Device)` | `UNMEASURED (pending Tier 2 USB Real Device)` |
 
 ---
@@ -40,10 +40,10 @@
 | **`listen_enter` Sync Main-Thread Block** | 1× P90 `9.36–12.16 ms` · 4× P90 `12.76–14.13 ms` | **1× P90 `0.24–0.86 ms` · 4× P90 `0.82–0.93 ms`** | **13–39× faster (1×) · 15–17× faster (4×)** | Tier 0 (`6a5157ce`) |
 | **`subs_enter` Sync Main-Thread Block** | 1× P90 `4.52–9.31 ms` · 4× P90 `8.87–9.72 ms` | **1× P90 `0.30–0.71 ms` · 4× P90 `0.21–0.85 ms`** | **12–22× faster (1×) · 12–43× faster (4×)** | Tier 0 (`6a5157ce`) |
 | **`settings_ui_lang_switch` (4× `RT_done`)** | P90 `53.58–54.94 ms` · P99 `63.95–70.46 ms` | **P90 `40.23–42.99 ms` · P99 `42.90–46.73 ms`** | **`-22% to -25%` P90 · `-27% to -39%` P99** | Tier 0 4× (`6a5157ce`) |
-| **`speech.msg(tts-probe)` Native Main-Thread** | Mac: `80.5–85.9 ms` P50 / `92.4–103.8 ms` max (`6–15×`)<br>Sim: `22.3–25.2 ms` P50 / `24.0–72.5 ms` max (`11–15×`) | **Mac: `0.03–0.09 ms` (`0–1×`)**<br>**Sim: `0.03–0.05 ms` (`1×`)** | **1,000–3,266× faster (Mac)**<br>**450–2,400× faster (Sim)** | Tier 1 Mac (`04401fcb`) & Sim (`6a5157ce`) |
-| **`secureStore.msg(secure-get)` Main-Thread (SYS-2)** | Sim: `0.41–0.46 ms` P50 / `0.50–0.62 ms` max (`main=5`)<br>Mac: `0.49 ms` P50 / `38.09 ms` cold max (`main=5`) | **Sim: `0.02 ms` P50/max** (`secureStore.io` `main=0`, `0.64–2.63 ms` bg)<br>Mac Final: *pending unlocked display re-run* | **20–31× faster main thread (Sim); Keychain 100% off-main (`main=0`)** | Tier 1 Sim (`6a5157ce`) |
-| **`gear_open_settings` (Native WKWebView)** | Mac China: `177–180 / 181.2–185.2 ms` (`8–9 jank`)<br>Mac Global Narrow: `117 / 121.4 ms` (`5 jank`)<br>Sim China iPhone: `67 / 104.2 ms` (`4 jank`) | **Mac China: `33–34 / 34.0 ms` (`0 jank`)**<br>**Mac Global Narrow: `34 / 34.6 ms` (`0 jank`)**<br>**Sim China iPhone: `33 / 53.8 ms` (`1 jank`)** | **`-81% to -82%` P90 (5.4× Mac China)**<br>**`-72%` P90 (3.5× Mac Global Narrow)**<br>**`-48%` P90 (2.0× Sim China iPhone)** | Tier 1 Mac (`04401fcb`) & Sim (`6a5157ce`) |
-| **`settings_drill_engines` (Narrow Drill, C1 50ms)** | Mac Global Narrow: `100 / 100 ms` (`5 jank`)<br>Mac China Narrow: `84 / 84 ms` (`5 jank`) | **Mac Global Narrow: `34 / 34 ms` (`0 jank`)**<br>**Mac China Narrow: `34 / 35.6 ms` (`0 jank`)** | **`-66%` (2.9×) · `-58%` (2.4×), cleanly `< C1 50ms`** | Tier 1 Mac (`04401fcb`) |
+| **`speech.msg(tts-probe)` Native Main-Thread** | Mac: `80.5–85.9 ms` P50 / `92.4–103.8 ms` max (`6–15×`)<br>Sim: `22.3–25.2 ms` P50 / `24.0–72.5 ms` max (`11–15×`) | **Mac: `0.07 ms` (`0–1×`, 3/4 cells `0 calls`)**<br>**Sim: `0.03–0.05 ms` (`1×`)** | **1,400× faster (Mac)**<br>**450–2,400× faster (Sim)** | Tier 1 Mac (`dff8808c`) & Sim (`6a5157ce`) |
+| **`secureStore.msg(secure-get)` Main-Thread (SYS-2)** | Mac: `0.42–0.49 ms` P50 / **`38.09 ms` cold max** (`main=5`)<br>Sim: `0.41–0.46 ms` P50 / `0.50–0.62 ms` max (`main=5`) | **Mac: `0.02 ms` P50 / `0.03 ms` max** (`secureStore.io` `main=0`, cold `39.08 ms` fully off-main!)<br>**Sim: `0.02 ms` P50/max** (`secureStore.io` `main=0`, `0.64–2.63 ms` bg) | **1,270× lower main-thread peak (Mac); Keychain 100% off-main (`main=0`)** | Tier 1 Mac (`dff8808c`) & Sim (`6a5157ce`) |
+| **`gear_open_settings` (Native WKWebView)** | Mac Global Wide: **`114 / 136.8 / 148.7 ms` (`5 jank`)**<br>Mac Global Narrow: `117 / 121.4 ms` (`5 jank`)<br>Mac China: `177–180 / 181.2–185.2 ms` (`8–9 jank`)<br>Sim China iPhone: `67 / 104.2 ms` (`4 jank`) | **Mac Global Wide: `33 / 34.2 / 34.9 ms` (`0 jank`)**<br>**Mac Global Narrow: `33 / 36.6 ms` (`0 jank`)**<br>**Mac China: `33–34 / 33.6–34.0 ms` (`0 jank`)**<br>**Sim China iPhone: `33 / 53.8 ms` (`1 jank`)** | **Mac Global Wide `-75%` P90 (4.0×, `0 jank`)**<br>**Mac China `-81% to -82%` P90 (5.4×, `0 jank`)**<br>**4/4 Mac cells `0 jank` (`MaxGap ≤ 23 ms`)** | Tier 1 Mac (`dff8808c`) & Sim (`6a5157ce`) |
+| **`settings_drill_engines` (Narrow Drill, C1 50ms)** | Mac Global Narrow: `100 / 100 ms` (`5 jank`)<br>Mac China Narrow: `84 / 84 ms` (`5 jank`) | **Mac Global Narrow: `33 / 33.6 ms` (`0 jank`)**<br>**Mac China Narrow: `33 / 33.6 ms` (`0 jank`)** | **`-66%` (3.0×) · `-60%` (2.5×), cleanly `< C1 50ms`** | Tier 1 Mac (`dff8808c`) |
 
 ---
 
@@ -110,36 +110,25 @@ Artifacts:
 
 > Note on iOS Simulator first-iteration `jank=1`: iOS Simulator runs on software-rendered CoreAnimation/WKWebView composition where the first layout of a full settings screen occasionally hits 1 dropped frame; P50 across **all 4 simulator cells** is now pinned at **`33–34 ms`** (the exact 60Hz double-rAF vsync floor), and Swift main-thread blocking for both `tts-probe` (`0.03–0.05 ms`) and `secureStore.msg` (`0.02 ms`) is completely eliminated.
 
-### 5.2 Tier 1 Mac App Debug (4 Cells — Pre-Opt `BEL-361` vs. Post-P0 `BEL-362` @ `04401fcb`)
+### 5.2 Tier 1 Mac App Debug (4 Cells — Pre-Opt `BEL-361` vs. Final Unified `dff8808c`)
 
 Artifacts:
 - Pre-Opt: `/Users/belliedmonkey/qa/bel361-t2-rt-baseline-20261212/tier1-out/tier1-mac-*.json`
-- Post-P0 (`04401fcb`): `/Users/belliedmonkey/qa/bel362-t2-p0-perf-20261212/tier1-post/tier1-mac-*.json`
-- Final Unified (`6a5157ce`): macOS Debug binaries built & verified `/ping` 200; live `rAF` re-run pending unlocked display (see §6).
+- Intermediate Post-P0 (`04401fcb`, prior to `SYS-2`): `/Users/belliedmonkey/qa/bel362-t2-p0-perf-20261212/tier1-post/tier1-mac-*.json`
+- Final Unified (`dff8808c`, unlocked display `2026-12-13 09:41 CST`): `/Users/belliedmonkey/qa/wave1-1236-integrated-20261212/tier1-final/tier1-mac-*.json`
 
-| Cell (Viewport) | `gear_open_settings` P50/P90/P99 (`jank`) | `settings_drill_engines` / `sidebar_switch` P50/P90/P99 (`jank`) | `speech.msg(tts-probe)` Main-Thread | `secureStore.msg(secure-get)` (Pre-`SYS-2`) |
+| Cell (Viewport) | `gear_open_settings` P50/P90/P99 (`jank`) | `settings_drill_engines` / `sidebar_switch` P50/P90/P99 (`jank`) | `speech.msg(tts-probe)` Main-Thread | `secureStore.msg(secure-get)` Main / `secureStore.io` BG (`SYS-2`) |
 |---|---|---|---|---|
-| **Mac · Global · Wide** (`1024×736`) | `114/136.8/148.7 (5) → 34/65.2/83.9 (1)` | `33/73.6/97.4 (1) → 33/53.2/64.7 (1)` | `n=6 · 85.94/92.36 ms → n=1 · 0.09/0.09 ms` | `38.09 ms → 42.51 ms` *(offloaded to `mt.secure.io` in `BEL-363`, verified `0.02 ms` on Sim)* |
-| **Mac · Global · Narrow** (`390×791`) | **`117/121.4/122.8 (5) → 34/34.6/35.0 (0)`** | **`100/100/100 (5) → 34/34/34 (0)`** | `n=10 · 83.28/103.77 ms → 0 calls` | `0.42/0.50 ms → 0.61/0.91 ms` |
-| **Mac · China · Wide** (`1024×736`) | **`180/185.2/185.9 (8) → 34/34/34 (0)`** | **`33/73.2/97.3 (1) → 33/43.2/49.3 (0)`** | `n=11 · 84.48/97.99 ms → n=1 · 0.03/0.03 ms` | N/A (`#if !CHINA`) |
-| **Mac · China · Narrow** (`390×791`) | **`177/181.2/181.9 (9) → 33/34/34 (0)`** | **`84/84/84 (5) → 34/35.6/36.0 (0)`** | `n=15 · 80.50/97.88 ms → 0 calls` | N/A (`#if !CHINA`) |
+| **Mac · Global · Wide** (`1024×736`) | **`114/136.8/148.7 (5) → 33/34.2/34.9 (0)`** (`MaxGap 133 → 23 ms`) | `33/73.6/97.4 (1) → 33/63.0/81.0 (1)` | `n=6 · 85.94/92.36 ms → 0 calls` | Main: **`0.49/38.09 ms → 0.02/0.03 ms`** · BG: `n=5 (main=0) · 0.63/39.08 ms` |
+| **Mac · Global · Narrow** (`390×791`) | **`117/121.4/122.8 (5) → 33/36.6/38.8 (0)`** (`MaxGap 108 → 23 ms`) | **`100/100/100 (5) → 33/33.6/34.0 (0)`** (`MaxGap 84 → 17 ms`) | `n=10 · 83.28/103.77 ms → 0 calls` | Main: **`0.42/0.50 ms → 0.02/0.03 ms`** · BG: `n=5 (main=0) · 0.59/0.76 ms` |
+| **Mac · China · Wide** (`1024×736`) | **`180/185.2/185.9 (8) → 34/34/34 (0)`** (`MaxGap 172 → 20 ms`) | **`33/73.2/97.3 (1) → 33/42.6/48.4 (0)`** (`MaxGap 86 → 46 ms`) | `n=11 · 84.48/97.99 ms → n=1 · 0.07/0.07 ms` | N/A (`#if !CHINA`) |
+| **Mac · China · Narrow** (`390×791`) | **`177/181.2/181.9 (9) → 33/33.6/34.0 (0)`** (`MaxGap 161 → 20 ms`) | **`84/84/84 (5) → 33/33.6/34.0 (0)`** (`MaxGap 82 → 17 ms`) | `n=15 · 80.50/97.88 ms → 0 calls` | N/A (`#if !CHINA`) |
+
+> **SYS-2 Real-Hardware Proof (`Mac Global Wide`)**: Prior to `BEL-363` (`SYS-2`), the first macOS Keychain `SecItemCopyMatching` call blocked the main thread for `38.09–42.51 ms`, leaving `gear_open_settings` at `65.2 / 83.9 ms` (`1 jank`) even after `BEL-362` P0. On Final Unified `dff8808c`, `/perf` shows the exact `39.08 ms` cold Keychain read executing on `mt.secure.io` (`secureStore.io`, `main=0`) while the main-thread `secureStore.msg(secure-get)` handler completes in **`0.02–0.03 ms`**, dropping `Mac Global Wide gear_open_settings` cleanly to **`33 / 34.2 / 34.9 ms` (`0 jank`)**.
 
 ---
 
-## 6. Pending Verification & Exact Re-Run Commands
+## 6. Pending Verification Scope
 
-1. **Tier 1 Mac Final Unified Re-Run (when Mac display is unlocked, `$0.00`, ~30s using already-built `.local/mac-debug-dd*`)**:
-   ```bash
-   cd /Users/belliedmonkey/qa/wave1-1236-integrated-20261212/wt
-   unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY all_proxy NODE_OPTIONS
-   MT_ALLOW_PLACEHOLDER_BACKEND=1 node scripts/test-mac.js --flavor global --wide --rt --iters 5 --out /Users/belliedmonkey/qa/wave1-1236-integrated-20261212/tier1-final/tier1-mac-global-wide.json
-   MT_ALLOW_PLACEHOLDER_BACKEND=1 node scripts/test-mac.js --flavor global --narrow --skip-build --rt --iters 5 --out /Users/belliedmonkey/qa/wave1-1236-integrated-20261212/tier1-final/tier1-mac-global-narrow.json
-   osascript -e 'tell application id "com.belliedmonkeytranslator" to quit'
-   MT_ALLOW_PLACEHOLDER_BACKEND=1 node scripts/test-mac.js --flavor china --wide --rt --iters 5 --out /Users/belliedmonkey/qa/wave1-1236-integrated-20261212/tier1-final/tier1-mac-china-wide.json
-   MT_ALLOW_PLACEHOLDER_BACKEND=1 node scripts/test-mac.js --flavor china --narrow --skip-build --rt --iters 5 --out /Users/belliedmonkey/qa/wave1-1236-integrated-20261212/tier1-final/tier1-mac-china-narrow.json
-   osascript -e 'tell application id "com.belliedmonkeytranslator.cn" to quit'
-   ```
-   Expected confirmation on Mac Global Wide: `secureStore.msg(secure-get)` cold spike `42.51 ms → ~0.02 ms` (`secureStore.io` `main=0`) and `gear_open_settings` P90 dropping from `65.2 ms → ~34 ms` (`0 jank`).
-
-2. **Tier 2 Real Devices (`UNMEASURED`, pending USB iPhone / iPad + QuickTime 60fps + `ffmpeg` frame audit)**:
-   - Measure live PTT / audio / real Apple SpeechAnalyzer / Kokoro RSS (SYS-4) / real Keychain & Vault sync / BYOK DeepSeek (`≤ $0.05`, zero free-credit spend) on unlocked physical iPhone & iPad after `1.23.6` branch merge authorization.
+1. **Tier 2 Real Devices (`UNMEASURED`, pending USB iPhone / iPad + QuickTime 60fps + `ffmpeg` frame audit)**:
+   - Measure live PTT / audio / real Apple SpeechAnalyzer / Kokoro RSS (SYS-4) / real Keychain & Vault sync / BYOK DeepSeek (`≤ $0.05`, zero free-credit spend) on unlocked physical iPhone & iPad once `1.23.6` branch merge or real-device session is authorized.
