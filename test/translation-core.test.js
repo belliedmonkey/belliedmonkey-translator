@@ -435,6 +435,102 @@ describe('TranslationCore — createEngine (state machine)', () => {
     eng.pump();
     deepEq(sent, [], 'ja target now skips it — the getter saw the change');
   });
+
+  // Formal-verification findings (verify-translation-core):
+  //   1. NoStaleTranslationAfterReset
+  //   2. NoStaleHaltAfterRecovery
+  //   3. NoDuplicateInflightInSameEpoch
+  test('stale in-flight response after reset() must not overwrite new epoch translation', async () => {
+    const { TC } = loadCore();
+    let res1;
+    const req1 = new Promise((r) => { res1 = r; });
+    let targetLang = 'zh-CN';
+    let calls = 0;
+    const eng = TC.createEngine({
+      targetLang: () => targetLang,
+      translate: () => (++calls === 1 ? req1 : new Promise(() => {})),
+      window: Object.assign({}, FAST, { STALL_MS: 5000 }),
+    });
+    const units = [{ text: 'Hello world' }];
+    eng.setUnits(units);
+    eng.pump();
+    eq(calls, 1);
+    targetLang = 'ja';
+    eng.reset();
+    res1('旧中文译文');
+    await tick(15);
+    eq(units[0].tr, '', 'stale pre-reset translation must not leak into new epoch');
+  });
+
+  test('stale in-flight failure after reset() or halt-unlock retry() must not re-halt new run', async () => {
+    const { TC } = loadCore();
+    let rej1, rej2;
+    const req1 = new Promise((_, j) => { rej1 = j; });
+    const req2 = new Promise((_, j) => { rej2 = j; });
+    let calls = 0;
+    const eng = TC.createEngine({
+      translate: () => {
+        calls++;
+        if (calls === 1) return req1;
+        if (calls === 2) return req2;
+        return new Promise(() => {});
+      },
+      window: Object.assign({}, FAST, { STALL_MS: 5000 }),
+    });
+    const units = [{ text: 'first' }, { text: 'second' }];
+    eng.setUnits(units);
+    eng.pump();
+    eq(calls, 2);
+    // u1 halts the engine; u2 is still in flight
+    const err = new Error('exhausted'); err.code = 'credit_exhausted';
+    rej1(err);
+    await tick(10);
+    eq(eng.halted, true);
+    // User fixes provider and unlocks via retry()
+    eng.retry(units[0]);
+    eq(eng.halted, false);
+    // Stale pre-halt u2 request now rejects — must NOT re-halt the recovered run
+    const staleErr = new Error('exhausted'); staleErr.code = 'credit_exhausted';
+    rej2(staleErr);
+    await tick(10);
+    eq(eng.halted, false, 'stale pre-halt rejection must not re-halt after retry()');
+  });
+
+  test('stale RETRY_GAP_MS timer from before reset() must not trigger duplicate in-flight requests', async () => {
+    const { TC } = loadCore();
+    let res1, res2;
+    const req1 = new Promise((r) => { res1 = r; });
+    const req2 = new Promise((r) => { res2 = r; });
+    let calls = 0;
+    let epoch2Calls = 0;
+    let inEpoch2 = false;
+    const eng = TC.createEngine({
+      translate: () => {
+        calls++;
+        if (inEpoch2) epoch2Calls++;
+        if (calls === 1) return req1;
+        if (calls === 2) return req2;
+        return new Promise(() => {});
+      },
+      window: Object.assign({}, FAST, { RETRY_GAP_MS: 40, STALL_MS: 5000 }),
+    });
+    const units = [{ text: 'Hello world' }];
+    eng.setUnits(units);
+    eng.pump();
+    res1('旧译文');
+    await tick(5);
+    inEpoch2 = true;
+    eng.reset();
+    eng.pump();
+    eq(epoch2Calls, 1);
+    // Wait past req1's stale 40ms RETRY_GAP_MS timer while req2 is still unsettled
+    await tick(55);
+    eng.pump();
+    eq(epoch2Calls, 1, 'stale RETRY_GAP_MS timer must not clear _fetching for active epoch-2 request');
+    res2('新译文');
+    await tick(10);
+    eq(units[0].tr, '新译文');
+  });
 });
 
 // ─────────────────────────────────────────────────────────────────────────

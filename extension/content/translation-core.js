@@ -466,6 +466,22 @@ var TranslationCore = (() => {
     const failKind = cfg.kind || 'page';
     let runId = 0;
     let failCodes = new Set();
+    // Monotonic epoch + tracked timer handles (verify-translation-core):
+    // bumped on reset() and halt-unlocking retry() so stale in-flight promises
+    // and RETRY_GAP_MS timers from an earlier epoch cannot overwrite tr, re-halt
+    // the new run, or clear _fetching mid-flight to trigger duplicate requests.
+    let epoch = 1;
+    const timers = new Set();
+    function trackTimer(id) { if (id != null) timers.add(id); return id; }
+    function clearTrackedTimer(id) {
+      if (id == null) return;
+      timers.delete(id);
+      clearTimeout(id);
+    }
+    function clearAllTimers() {
+      for (const id of timers) clearTimeout(id);
+      timers.clear();
+    }
     function beginRun() {
       if (!runId) { runId = nextRunId++; failCodes = new Set(); runStreakCounted = false; }
       return runId;
@@ -627,14 +643,22 @@ var TranslationCore = (() => {
         }
         it._fetching = true;
         started++;
+        const myEpoch = epoch;
+        const mySeq = (it._reqSeq = (it._reqSeq || 0) + 1);
+        const isStale = () => myEpoch !== epoch || it._reqSeq !== mySeq;
         // 看门狗：和 translate() 赛跑。它先落地就照常走；它不落地，我们自己落地。
         // 卡死**不进重试计数** —— 重试是为「可能自己好起来」的瞬时失败准备的，而一个
         // 不落地的 promise 再等 3 个 120 秒只是让用户多等 6 分钟。直接给可点的重试。
         let stallTimer = null;
         const stall = new Promise((_, reject) => {
-          stallTimer = setTimeout(() => { const e = new Error('translate stalled'); e.stalled = true; reject(e); }, win.STALL_MS);
+          stallTimer = trackTimer(setTimeout(() => {
+            timers.delete(stallTimer);
+            if (isStale()) return;
+            const e = new Error('translate stalled'); e.stalled = true; reject(e);
+          }, win.STALL_MS));
         });
         Promise.race([translate(it.text), stall]).then((t) => {
+          if (isStale()) return;
           // 成功即清零「连续超时」—— 熔断只认**连成一条**的失败（§7，2026-09-27）。
           if (isTranslated(it.text, t)) { it.tr = t; it._tries = 0; timeoutStreak = 0; noteRunSuccess(); if (cfg.onOk) { try { cfg.onOk(); } catch (_) {} } return; }
           // 空正文是失败，不是「这段没东西可翻」——两者必须分开（2026-08-13 真机）。
@@ -651,6 +675,7 @@ var TranslationCore = (() => {
           it._tries = 0;
           noteFail({ code: 'reasoning_starved' }, 'reasoning_starved');
         }).catch((e) => {
+          if (isStale()) return;
           // BEL-257：preflight（凭证/归属/端点守卫）不是一次 provider 失败 ——
           // 请求根本没发出去。直接进 error 态给「去配置」的出口，不计数、不重试、
           // **不进 translate_fail**（那会让「配置错误」冒充「翻译失败」）。
@@ -701,8 +726,14 @@ var TranslationCore = (() => {
             noteFail(e, code);
           } // exhausted → error UI
         }).finally(() => {
-          clearTimeout(stallTimer);
-          setTimeout(() => { it._fetching = false; }, win.RETRY_GAP_MS);
+          clearTrackedTimer(stallTimer);
+          if (isStale()) return;
+          const gapTimer = trackTimer(setTimeout(() => {
+            timers.delete(gapTimer);
+            if (isStale()) return;
+            it._fetching = false;
+          }, win.RETRY_GAP_MS));
+          it._gapTimer = gapTimer;
         });
       }
     }
@@ -717,13 +748,30 @@ var TranslationCore = (() => {
 
     // 用户点重试 = 他自己决定再试一次（可能刚配好自带 key），解锁停机。
     // 这也是一次新运行：旧运行里已经报过的 code 不能把重试后的失败吞掉（BEL-274）。
-    function retry(it) { endRun(); halted = false; haltCode = ''; timeoutStreak = 0; if (it) { it._err = false; it._tries = 0; } }
+    // 若本次重试解开了引擎停机，推进 epoch 并取消在途旧定时器，避免停机前的残余请求回写或再次停机。
+    function retry(it) {
+      const wasHalted = halted;
+      endRun(); halted = false; haltCode = ''; timeoutStreak = 0;
+      if (wasHalted) {
+        epoch++;
+        clearAllTimers();
+        units.forEach((u) => { if (!u.tr && !u._done) u._fetching = false; });
+      }
+      if (it) {
+        clearTrackedTimer(it._gapTimer);
+        it._gapTimer = null;
+        it._reqSeq = (it._reqSeq || 0) + 1;
+        it._err = false; it._tries = 0; it._fetching = false;
+      }
+    }
     function reset() {
+      epoch++;
+      clearAllTimers();
       endRun();
       halted = false; haltCode = ''; timeoutStreak = 0;
       units.forEach((it) => {
         it.tr = ''; it._fetching = false; it._done = false; it._err = false; it._tries = 0; it._pg = null;
-        it._detectWaits = 0;
+        it._detectWaits = 0; it._gapTimer = null; it._reqSeq = (it._reqSeq || 0) + 1;
       });
     }
 
