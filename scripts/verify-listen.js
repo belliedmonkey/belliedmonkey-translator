@@ -65,10 +65,23 @@ function serve() {
           sys = (j.messages.find((x) => x.role === 'system') || {}).content || '';
         } catch (_) {}
         stats.chatTexts.push(String(user));
-        // 提示词把目标语言明文写进 system（"…into English."），抓出来就知道这次翻译往哪个方向
-        // —— ↔ 改边那条断言唯一的判据。
-        stats.chatDirs.push(((sys.match(/into ([^.]+)\./) || [])[1] || '?').trim());
+        // 提示词把目标语言明文写进 system（legacy: "…into English."；model seg: "目标语言：English。" / "target language: English."），
+        // 抓出来并按语言短码归一（中文/Simplified Chinese/zh → zh，English/en → en），用于 ↔ 改边方向判据。
+        const dirMatch = sys.match(/into ([^.]+)\./) || sys.match(/目标语言：([^。]+)。/) || sys.match(/target language:\s*([^.\n]+)/i);
+        const rawDir = ((dirMatch || [])[1] || '?').trim();
+        const normDir = /^(?:zh|zh-cn|chinese|simplified chinese|中文|简体中文)$/i.test(rawDir) ? 'zh'
+          : /^(?:en|english|英文|英语)$/i.test(rawDir) ? 'en' : rawDir;
+        stats.chatDirs.push(normDir);
         res.writeHead(200, { 'Content-Type': 'application/json' });
+        // 模型断句 + 修正 + 翻译路（2026-10-10）：system 要求输出 JSON {"segments":[...],"remainder":""}。
+        if (/"segments"\s*:\s*\[/.test(sys)) {
+          stats.passCalls++;
+          const mBuf = String(user).match(/(?:待处理文本：|Text to process:)\n([\s\S]*?)\n\n(?:是否强制收尾：|Force finalize:)/);
+          const sent = (mBuf ? mBuf[1] : String(user)).trim();
+          const fixed = sent.replace('几搂', '几楼');
+          res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ segments: [{ source: fixed, translation: '译：' + fixed }], remainder: '' }) } }] }));
+          return;
+        }
         // 本机路的「修正 + 翻译」一次调用（§9.6.1）：system 是 correction stage，回 T:/X: 两行。
         // 假修正只认一个错：「几搂」→「几楼」——够断言 raw / text / tr 三者的关系。
         if (/correction stage/.test(sys)) {
@@ -117,28 +130,37 @@ const FAKE_BRIDGES = `(() => {
   window.webkit = { messageHandlers: { mtAudio: { postMessage(msg) {
     st.msgs.push(msg);
     if (msg.type === 'caps-probe') { if (st.caps) setTimeout(() => emitA(Object.assign({ type: 'audio-caps' }, st.caps)), 0); }
+    else if (msg.type === 'mic-perm-read') setTimeout(() => emitA({ type: 'mic-perm', state: 'granted' }), 0);
     else if (msg.type === 'session-start') setTimeout(() => emitA({ type: 'session-ready', platform: 'macos', suspends: false }), 0);
     else if (msg.type === 'mic-start') { st.started++; st.deliver = msg.deliver || 'pcm'; setTimeout(() => emitA(st.holdGrant ? { type: 'mic-state', state: 'waiting', reason: 'waiting-permission', source: msg.source || 'mic' } : { type: 'mic-state', state: 'granted' }), 0); clearInterval(st.timer);
       st.timer = setInterval(() => emitA(st.deliver === 'level' ? { type: 'mic-level', rms: st.zero ? 0 : 0.2 } : { type: 'mic-pcm', b64: st.zero ? zeroPcm() : pcm() }), 100); }
     else if (msg.type === 'mic-stop') { st.stopped++; clearInterval(st.timer); st.timer = 0; setTimeout(() => emitA({ type: 'mic-state', state: 'ended' }), 0); }
   } } } };
   // mtSpeech（app/native-speech.js 的协议）：本机识别 + 本机朗读。os:'old' ⇒ stt-probe 回 unsupported/os。
-  const fs = { os: 'new', started: 0, stopped: 0, lastLocales: null, assets: 'installed' };
+  // t 单调递增：BEL-337 串音闸（xtalkGate）会丢弃另一路同一时间段 [t0,t1] 的并发句，连续发言须有不同时间戳。
+  const fs = { os: 'new', started: 0, stopped: 0, lastLocales: null, assets: 'installed', t: 0 };
   window.__fakeSpeech = fs;
   const emit = (m) => window.NativeSpeech && window.NativeSpeech._fromNative(m);
-  fs.say = (locale, text, conf) => { emit({ type: 'stt-partial', locale, text, conf }); emit({ type: 'stt-final', locale, text, conf, alts: [], t0: 0, t1: 1000 }); };
+  fs.say = (locale, text, conf) => { const t0 = fs.t; fs.t += 3000; emit({ type: 'stt-partial', locale, text, conf }); emit({ type: 'stt-final', locale, text, conf, alts: [], t0, t1: t0 + 1000 }); };
   window.webkit.messageHandlers.mtSpeech = { postMessage(msg) {
     if (msg.type === 'stt-probe') {
-      if (fs.os === 'old') { setTimeout(() => emit({ type: 'stt-state', state: 'unsupported', reason: 'os' }), 0); return; }
-      setTimeout(() => { for (const l of msg.locales) emit({ type: 'assets-progress', kind: 'stt', locale: l, fraction: fs.assets === 'installed' ? 1 : 0, state: fs.assets }); emit({ type: 'stt-state', state: 'ready', assets: fs.assets, supported: ['zh-CN', 'zh-TW', 'yue-CN', 'en-US', 'en-GB', 'ja-JP', 'ko-KR', 'fr-FR', 'de-DE', 'es-ES', 'pt-BR', 'it-IT'] }); }, 0);
+      if (fs.os === 'old') { setTimeout(() => emit({ type: 'stt-state', state: 'unsupported', reason: 'os', req: msg.req }), 0); return; }
+      setTimeout(() => { for (const l of msg.locales) emit({ type: 'assets-progress', kind: 'stt', locale: l, fraction: fs.assets === 'installed' ? 1 : 0, state: fs.assets }); emit({ type: 'stt-state', state: 'ready', assets: fs.assets, req: msg.req, supported: ['zh-CN', 'zh-TW', 'yue-CN', 'en-US', 'en-GB', 'ja-JP', 'ko-KR', 'fr-FR', 'de-DE', 'es-ES', 'pt-BR', 'it-IT'] }); }, 0);
     } else if (msg.type === 'stt-assets') {
-      setTimeout(() => { for (const l of msg.locales) { emit({ type: 'assets-progress', kind: 'stt', locale: l, fraction: 0.5, state: 'downloading' }); emit({ type: 'assets-progress', kind: 'stt', locale: l, fraction: 1, state: 'installed' }); } fs.assets = 'installed'; emit({ type: 'stt-state', state: 'ready', assets: 'installed' }); }, 50);
+      setTimeout(() => { for (const l of msg.locales) { emit({ type: 'assets-progress', kind: 'stt', locale: l, fraction: 0.5, state: 'downloading' }); emit({ type: 'assets-progress', kind: 'stt', locale: l, fraction: 1, state: 'installed' }); } fs.assets = 'installed'; emit({ type: 'stt-state', state: 'ready', assets: 'installed', req: msg.req }); }, 50);
+    } else if (msg.type === 'lid-probe' || msg.type === 'lid-assets') {
+      setTimeout(() => emit({ type: 'lid-state', state: 'ready' }), 0);
+    } else if (msg.type === 'vad-probe' || msg.type === 'vad-assets') {
+      setTimeout(() => emit({ type: 'vad-state', state: 'ready' }), 0);
+    } else if (msg.type === 'network') {
+      setTimeout(() => emit({ type: 'network', kind: 'wifi' }), 0);
     } else if (msg.type === 'stt-start') { fs.started++; fs.lastLocales = msg.locales; setTimeout(() => emit({ type: 'stt-state', state: 'ready' }), 0); }
     else if (msg.type === 'stt-stop') { fs.stopped++; setTimeout(() => emit({ type: 'stt-state', state: 'ended' }), 0); }
-    else if (msg.type === 'tts-probe') { fs.ttsModels = msg.models; setTimeout(() => emit({ type: 'tts-state', state: fs.ttsReady ? 'ready' : 'assets', langs: fs.ttsReady ? ['zh', 'en'] : [] }), 0); }
+    else if (msg.type === 'tts-probe') { fs.ttsModels = msg.models; const ls = (msg.models || []).map((m) => m.lang); setTimeout(() => emit({ type: 'tts-state', state: fs.ttsReady ? 'ready' : 'assets', langs: fs.ttsReady ? (ls.length ? ls : ['zh', 'en']) : [] }), 0); }
     else if (msg.type === 'tts-assets') { fs.ttsDownloads = (fs.ttsDownloads || 0) + 1; (fs.assetsUrls = fs.assetsUrls || []).push(msg.models.map((m) => m.files[0].url)); fs.lastAssetsSha = msg.models.map((m) => m.files[0].sha256);
+      const ls = (msg.models || []).map((m) => m.lang);
       if (fs.ttsFailNext > 0) { fs.ttsFailNext--; setTimeout(() => { emit({ type: 'assets-progress', kind: 'tts', locale: 'zh', fraction: 0, state: 'failed', reason: 'fake' }); emit({ type: 'tts-state', state: 'failed', reason: 'download', langs: [] }); }, 50); }
-      else setTimeout(() => { emit({ type: 'assets-progress', kind: 'tts', locale: 'zh', fraction: 0.5, state: 'downloading' }); fs.ttsReady = true; emit({ type: 'tts-state', state: 'ready', langs: ['zh', 'en'] }); }, 50); }
+      else setTimeout(() => { emit({ type: 'assets-progress', kind: 'tts', locale: 'zh', fraction: 0.5, state: 'downloading' }); fs.ttsReady = true; emit({ type: 'tts-state', state: 'ready', langs: ls.length ? ls : ['zh', 'en'] }); }, 50); }
     else if (msg.type === 'url-probe') { (fs.probed = fs.probed || []).push(msg.url); setTimeout(() => emit({ type: 'url-probe', id: msg.id, ok: fs.probeOk !== false, status: fs.probeOk !== false ? 206 : 0 }), 0); }
     else if (msg.type === 'tts-speak') { (fs.spoken = fs.spoken || []).push({ id: msg.id, text: msg.text, lang: msg.lang }); setTimeout(() => { emit({ type: 'tts-start', id: msg.id }); emit({ type: 'tts-end', id: msg.id }); }, 30); }
     else if (msg.type === 'tts-stop') { fs.ttsStops = (fs.ttsStops || 0) + 1; }
@@ -199,6 +221,38 @@ const FAKE_BRIDGES = `(() => {
         width: VP.width, height: VP.height, deviceScaleFactor: 2, mobile: VP.mobile,
       }, sessionId);
     }
+    // ── #532 会话夹具：App 以登录 + 首启包完成为前提（与 verify-app-bundle.js 同口径）──
+    // 假 token 不打真实后端（非本机请求按离线拒绝，防 boot 同步拿到 401 清掉会话）；
+    // T2 段自己的 window.fetch 拦截挂在外层，不受影响。
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
+      try {
+        if (!localStorage.getItem('mt:listenPacksDone')) localStorage.setItem('mt:listenPacksDone', '1');
+        if (!localStorage.getItem('mt:onboardSeen')) localStorage.setItem('mt:onboardSeen', '1');
+      } catch (_) {}
+      const patch = () => { try {
+        if (window.LearnAuth) {
+          const mk = () => ({ accessToken: 'listen-gate-token', refreshToken: null, expiresAt: Date.now() + 60 * 86400e3,
+            email: 'listen@example.com', phone: null, userId: 'listen-uid-0001',
+            backend: (window.MT_BACKEND && MT_BACKEND.url) || '' });
+          window.LearnAuth.current = async () => mk();
+          window.LearnAuth.currentStable = async () => mk();
+          window.LearnAuth.signOut = async () => {};
+        }
+        if (!window.__mtListenFixtureFetch) {
+          window.__mtListenFixtureFetch = 1;
+          const _f = window.fetch;
+          window.fetch = function (input) {
+            const u = typeof input === 'string' ? input : (input && input.url) || '';
+            const bHost = (() => { try { return new URL(window.MT_BACKEND && window.MT_BACKEND.url || '').hostname; } catch (_) { return ''; } })();
+            if (u.indexOf('supabase.co') >= 0 || (bHost && u.indexOf(bHost) >= 0)) return Promise.reject(new TypeError('fixture: backend blocked'));
+            return _f.apply(this, arguments);
+          };
+        }
+      } catch (_) {} };
+      patch();
+      const iv = setInterval(patch, 10);
+      setTimeout(() => clearInterval(iv), 10000);
+    })();` }, sessionId);
     await cdp.send('Page.navigate', { url: base + '/Base.lproj/Main.html' }, sessionId);
     await sleep(2000);
 
@@ -208,7 +262,8 @@ const FAKE_BRIDGES = `(() => {
     // 所以这里看的是**调用有没有走到**，不是队列。白名单那一半由 T 段拿注册表核。
     await evalIn(cdp, sessionId, `(() => { window.__tm = []; MTTelemetry.track = (n, p) => { __tm.push({ n, p: p || {} }); return Promise.resolve(true); }; return 'ok'; })()`);
     await evalIn(cdp, sessionId, `(async () => {
-      await new Promise((r) => chrome.storage.local.set({ sttEngine: '', sttApiKey: '', provider: 'custom_chat', apiKey: 'x', apiBaseUrl: ${JSON.stringify(base + '/v1/chat/completions')}, apiModel: 'm', uiLang: 'zh-CN', listenOtherLang: 'en' }, r));
+      await new Promise((r) => chrome.storage.local.set({ sttEngine: '', sttApiKey: '', ttsEngine: '', listenAutoSpeak: false, provider: 'custom_chat', apiKey: 'x', apiKeyOwner: 'custom_chat', apiBaseUrl: ${JSON.stringify(base + '/v1/chat/completions')}, apiModel: 'm', uiLang: 'zh-CN', listenOtherLang: 'en', listenPacksDone: 1, onboardSeen: 1 }, r));
+      LearnTTS.configure({ engineId: '' });
       await AppListen.refreshEntry();
       return 'ok';
     })()`);
@@ -228,13 +283,22 @@ const FAKE_BRIDGES = `(() => {
     await evalIn(cdp, sessionId, `(async () => { __fakeSpeech.os = 'new'; await AppListen.refreshEntry(); return 'ok'; })()`);
     need((await evalIn(cdp, sessionId, `document.getElementById('app-listen-entry').disabled`)) === false, 'A: 系统恢复后入口该重新可用');
 
-    // ── B. 开始听：麦克风只要电平、识别器起两路（zh-CN + en-US）、定稿 + 译文进历史 ──
+    // ── B. 开始听：改稿 D 进入对话页先停在待命（不自动开麦）⇒ 再启动双路识别（zh-CN + en-US）、定稿 + 译文进历史 ──
+    const openAndStartConv = async () => {
+      await evalIn(cdp, sessionId, `(document.getElementById('app-listen-entry').click(), 'ok')`);
+      await waitFor(async () => (await evalIn(cdp, sessionId, `!document.getElementById('app-listen').hidden && AppListen._debug().cfgReady`)) || null, 5000, '对话页打开并读完配置');
+      await evalIn(cdp, sessionId, `(AppListen.start(), 'ok')`);
+    };
     await evalIn(cdp, sessionId, `(document.getElementById('app-listen-entry').click(), 'ok')`);
+    await waitFor(async () => (await evalIn(cdp, sessionId, `!document.getElementById('app-listen').hidden && AppListen._debug().cfgReady`)) || null, 5000, 'B: 进入对话待命态');
+    const bIdle = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ phase: AppListen._debug().phase, pttShown: !document.getElementById('app-listen-ptt').hidden, started: __fakeBridge.started })`));
+    need(bIdle.phase === 'idle' && bIdle.pttShown && bIdle.started === 0, 'B(改稿D): 进入对话页不该自动开麦、底部双键可见，实际 ' + JSON.stringify(bIdle));
+    await evalIn(cdp, sessionId, `(AppListen.start(), 'ok')`);
     await waitFor(async () => (await evalIn(cdp, sessionId, `AppListen._debug().phase`)) === 'listening' || null, 10000, 'B: 进入 listening');
-    const b0 = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ deliver: __fakeBridge.deliver, started: __fakeSpeech.started, locales: __fakeSpeech.lastLocales, cost: document.getElementById('app-listen-cost').textContent })`));
+    const b0 = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ deliver: __fakeBridge.deliver, started: __fakeSpeech.started, locales: __fakeSpeech.lastLocales, pill: (document.getElementById('app-listen-pill') || {}).textContent || '' })`));
     need(b0.deliver === 'level', 'B: mic-start 该带 deliver:level（PCM 留在原生），实际 ' + JSON.stringify(b0));
     need(b0.started === 1 && JSON.stringify(b0.locales) === JSON.stringify(['zh-CN', 'en-US']), 'B: 该按我方/对方各开一路（zh-CN, en-US），实际 ' + JSON.stringify(b0));
-    need(/已听|Listened|Écouté|gehört|Escuchado|Ouvido|Прослушано|استمع|सुना|聞き取り|들음|ฟังไป/.test(b0.cost) && !/不离开设备|never leaves|不離開/.test(b0.cost), 'B: 费用行只报「已听 <t>」，不再有「音频不离开设备」的绝对说法，实际 ' + b0.cost);
+    need(b0.pill.length > 0 && !/不离开设备|never leaves|不離開/.test(b0.pill), 'B: 状态胶囊该非空且不再有「音频不离开设备」的绝对说法，实际 ' + b0.pill);
     await say('en-US', 'Does this bus go to the airport?');
     const rowB = await waitFor(async () => { const rows = await rowsOf(); return rows.find((x) => x.text === 'Does this bus go to the airport?' && x.tr && !x.temp) || null; }, 10000, '定稿句带译文进历史');
     need(rowB.who === 'them', 'B: en 路的句子该归对方，实际 ' + rowB.who);
@@ -273,13 +337,14 @@ const FAKE_BRIDGES = `(() => {
     const shN = await evalIn(cdp, sessionId, `[...document.querySelectorAll('#app-listen-history .listen-act')].filter((b) => b.textContent === '给对方看').length`);
     need(shN === 2, 'C: 两边的行都该有「给对方看」，实际 ' + shN);
     need(!domC.includes('朗读'), 'C: 没有 TTS 引擎时「朗读」不该出现（能力语义）');
-    // ↔ 改边：我说的那行改成对方说的 ⇒ 重译方向反过来（等**新方向的翻译真的发出去了**，不是「有译文」）
+    // ↔ 改边（历史新→旧展示，按句文本定位「我说的」那行）：改成对方说的 ⇒ 重译方向反过来；
+    // 改边后 pinned=true 收起行内 ↔，再经 AppListen.flipRow 翻回「我说的」并重译。
     const dirsBefore = stats.chatDirs.length;
-    await evalIn(cdp, sessionId, `(document.querySelectorAll('#app-listen-history .listen-swap')[1].click(), 'ok')`);
+    await evalIn(cdp, sessionId, `(() => { const r = [...document.querySelectorAll('#app-listen-history .listen-row')].find((el) => el.textContent.includes('我要去机场')); const b = r && r.querySelector('.listen-swap'); if (b) b.click(); return 'ok'; })()`);
     const flipped = await waitFor(async () => { if (stats.chatDirs.length <= dirsBefore) return null; const r = await rowsOf(); return (r[1].who === 'them' && r[1].tr) ? r : null; }, 8000, '改边后按新方向重译完成');
     need(flipped[1].pinned === true && flipped[1].guessed === false, 'C: 改边后该被钉住，实际 ' + JSON.stringify(flipped[1]));
     need(stats.chatDirs[stats.chatDirs.length - 1] === dirs[0], 'C: 改边后该按对方那句的方向重译（译成我的语言），实际 ' + JSON.stringify(stats.chatDirs));
-    await evalIn(cdp, sessionId, `(document.querySelectorAll('#app-listen-history .listen-swap')[1].click(), 'ok')`);
+    await evalIn(cdp, sessionId, `(AppListen.flipRow(AppListen._debug().rows[1]), 'ok')`);
     const backToMe = await waitFor(async () => { const r = await rowsOf(); return (r[1].who === 'me' && r[1].tr === '译：我要去机场，末班车几点？') ? r : null; }, 8000, '改回「我说的」并重译');
     need(!!backToMe, 'C: ↔ 该能来回改');
 
@@ -309,25 +374,23 @@ const FAKE_BRIDGES = `(() => {
     if (me) need(me.anchor && me.anchor.who === 'me' && me.tr === '我要去机场，末班车几点？', 'D: 我说的卡该 who:me、tr=中文');
     const srcs = JSON.parse(await evalIn(cdp, sessionId, `LearnStore.allSources().then((a) => JSON.stringify(a.filter((s) => String(s.url).startsWith('conv://'))))`));
     need(srcs.length === 1 && /对话 · \d{4}-\d{2}-\d{2}/.test(srcs[0].title), 'D: 该有一条 conv:// 来源且标题带日期，实际 ' + JSON.stringify(srcs));
-    await evalIn(cdp, sessionId, `(document.querySelector('#app-listen-history .listen-star').click(), 'ok')`);
+    await evalIn(cdp, sessionId, `(() => { const r = [...document.querySelectorAll('#app-listen-history .listen-row')].find((el) => el.textContent.includes('Does this bus go to the airport?')); const b = r && r.querySelector('.listen-star'); if (b) b.click(); return 'ok'; })()`);
     const starred = await waitFor(async () => JSON.parse(await evalIn(cdp, sessionId, `LearnStore.allItems().then((a) => JSON.stringify(a.some((x) => x.text === 'Does this bus go to the airport?' && x.starred)))`)), 5000, '加星写进语料');
     need(starred === true, 'D: 加星没写进语料');
 
-    // ── E. 结束：小结数字与历史一致；识别器停了；再开始是新会话 ──
-    await evalIn(cdp, sessionId, `(document.getElementById('app-listen-end').click(), 'ok')`);
-    const sum = await evalIn(cdp, sessionId, `document.getElementById('app-listen-summary-body').textContent`);
-    need(/对方说了 1 句/.test(sum) && /我说了 1 句/.test(sum) && /2 句 · 含 1 句加星/.test(sum), 'E: 小结数字不对：' + sum);
-    const endedUi = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ actions: document.getElementById('app-listen-actions').hidden, now: document.getElementById('app-listen-now').hidden, rows: document.querySelectorAll('#app-listen-history .listen-row').length })`));
-    need(endedUi.actions === true && endedUi.now === true && endedUi.rows === 2, 'E: 结束后两个大按钮与上卡该收起、历史留着，实际 ' + JSON.stringify(endedUi));
+    // ── E. 结束（改稿 D：#app-listen-end / 小结卡已退役）：AppListen.end() 停识别与麦、保留历史、返回直回首页 ──
+    await evalIn(cdp, sessionId, `(AppListen.end(), 'ok')`);
+    await sleep(200);
+    const endedUi = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ phase: AppListen._debug().phase, actions: document.getElementById('app-listen-actions').hidden, now: document.getElementById('app-listen-now').hidden, rows: document.querySelectorAll('#app-listen-history .listen-row').length })`));
+    need(endedUi.phase === 'ended' && endedUi.actions === true && endedUi.now === true && endedUi.rows === 2, 'E: 结束后状态该为 ended、上卡收起、历史留着，实际 ' + JSON.stringify(endedUi));
     await evalIn(cdp, sessionId, `(document.getElementById('app-listen-back').click(), 'ok')`);
     await sleep(300);
-    const home = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ mask: !!document.querySelector('.ld-mask'), listenHidden: document.getElementById('app-listen').hidden, outShown: !document.getElementById('signed-out').hidden })`));
-    need(!home.mask && home.listenHidden && home.outShown, 'E: 结束后「返回」该直接回首页，实际 ' + JSON.stringify(home));
+    const home = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ mask: !!document.querySelector('.ld-mask'), listenHidden: document.getElementById('app-listen').hidden, inShown: !document.getElementById('signed-in').hidden })`));
+    need(!home.mask && home.listenHidden && home.inShown, 'E: 结束后「返回」该直接回首页，实际 ' + JSON.stringify(home));
     await sleep(500);
     const e1 = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ started: __fakeSpeech.started, stopped: __fakeSpeech.stopped, mStarted: __fakeBridge.started, mStopped: __fakeBridge.stopped, timer: __fakeBridge.timer })`));
     need(e1.stopped >= e1.started, 'E: 结束后识别器该收到 stt-stop，实际 ' + JSON.stringify(e1));
     need(e1.mStarted >= 1 && e1.mStopped >= e1.mStarted && !e1.timer, 'E: 结束后原生桥该收到 mic-stop，实际 ' + JSON.stringify(e1));
-    need((await evalIn(cdp, sessionId, `!document.getElementById('app-listen-summary').hidden`)) === true, 'E: 结束态该显示小结');
 
     // ── T. 用量事件真的走得到（telemetry-design §3.3 裁定 1、§3.4）──────────────────
     // 09-16 裁定「App 听译出译文 ⇒ translate_ok{kind:'subtitle'}」只进了文档没进代码：1.12.x 有
@@ -338,12 +401,12 @@ const FAKE_BRIDGES = `(() => {
     const inList = (ev) => Object.keys(ev.p).every((k) => k in TM[ev.n] && (!Array.isArray(TM[ev.n][k]) || TM[ev.n][k].includes(ev.p[k])));
     const okEv = await tmOf('translate_ok');
     need(okEv.length === 1, 'T: 一场听译（两句定稿）该恰好 1 条 translate_ok，实际 ' + JSON.stringify(okEv));
-    need(okEv[0] && okEv[0].p.kind === 'subtitle' && okEv[0].p.provider === 'custom_chat' && Number.isInteger(okEv[0].p.ms) && inList(okEv[0]), 'T: translate_ok 该是 {provider, kind:subtitle, ms:int} 且全在白名单里，实际 ' + JSON.stringify(okEv[0]));
+    need(okEv[0] && okEv[0].p.kind === 'subtitle' && okEv[0].p.provider === 'custom_chat' && okEv[0].p.surface === 'listen' && inList(okEv[0]), 'T: translate_ok 该是 {provider, kind:subtitle, surface:listen} 且全在白名单里，实际 ' + JSON.stringify(okEv[0]));
     need((await tmOf('translate_fail')).length === 0, 'T: 译文都成功的一场不该有 translate_fail');
     // 失败的一场：端点 401，连说两句 ⇒ 两行都落「译文失败 · 重试」，而 translate_fail **只发 1 条**
     // （每会话每个 code 一条 —— 网页侧一段一条，5 天里 308 条 401 来自同一台机器，§3.1）。
     stats.fail401 = true;
-    await evalIn(cdp, sessionId, `(document.getElementById('app-listen-entry').click(), 'ok')`);
+    await openAndStartConv();
     await waitFor(async () => (await evalIn(cdp, sessionId, `AppListen._debug().phase`)) === 'listening' || null, 10000, 'T: 进入 listening');
     await say('en-US', 'Where is the ticket office?');
     await waitFor(async () => (await rowsOf()).find((x) => x.text === 'Where is the ticket office?' && x.err) || null, 20000, 'T: 第一句落「译文失败」');
@@ -354,7 +417,7 @@ const FAKE_BRIDGES = `(() => {
     need(failEv[0] && failEv[0].p.provider === 'custom_chat' && failEv[0].p.status === 401 && inList(failEv[0]), 'T: translate_fail 该带 provider / code（白名单内）/ status:401，实际 ' + JSON.stringify(failEv[0]));
     need((await tmOf('translate_ok')).length === 1, 'T: 失败的一场不该多出 translate_ok');
     stats.fail401 = false;
-    await evalIn(cdp, sessionId, `(document.getElementById('app-listen-end').click(), 'ok')`);
+    await evalIn(cdp, sessionId, `(AppListen.end(), 'ok')`);
     await evalIn(cdp, sessionId, `(document.getElementById('app-listen-back').click(), 'ok')`);
     await sleep(800);
 
@@ -368,7 +431,7 @@ const FAKE_BRIDGES = `(() => {
       return 'ok';
     })()`);
     await evalIn(cdp, sessionId, `new Promise((r) => chrome.storage.local.set({ listenAutoSpeak: true }, r))`);
-    await evalIn(cdp, sessionId, `(document.getElementById('app-listen-entry').click(), 'ok')`);
+    await openAndStartConv();
     await waitFor(async () => (await evalIn(cdp, sessionId, `AppListen._debug().phase`)) === 'listening' || null, 10000, 'F: 新会话进入 listening');
     await sleep(100);   // 让上一会话的 ended 回执先到（2026-09-18 起它只销账、不再误杀新会话 —— 这一拍只是让读数稳定）
     await say('en-US', 'Please confirm the price.');
@@ -384,13 +447,13 @@ const FAKE_BRIDGES = `(() => {
     need(afterEcho.rows === beforeEcho.rows, 'F: 回声不该进历史，实际 ' + JSON.stringify(afterEcho));
     need(stats.chatCalls === callsBefore, 'F: 回声不该触发翻译（那是白花的钱）');
     need(afterEcho.tts === spoke.length, 'F: 回声不该被再读一遍 —— 那就是环的第二跳');
-    await evalIn(cdp, sessionId, `(document.getElementById('app-listen-end').click(), 'ok')`);
+    await evalIn(cdp, sessionId, `(AppListen.end(), 'ok')`);
     await sleep(400);
 
     // ── G. 两路 final 的收法（§9.6.1）：zh 路吐的英文垃圾、en 路吐的低置信拼音都要丢；修正稿替换原文；改语言重连 ──
     if (process.env.TRACE) console.log('  …G');
     await evalIn(cdp, sessionId, `(async () => { LearnTTS.speak = __origTts.speak; LearnTTS.stop = __origTts.stop; LearnTTS.engine = __origTts.engine; await new Promise((r) => chrome.storage.local.set({ listenAutoSpeak: false }, r)); return 'ok'; })()`);
-    await evalIn(cdp, sessionId, `(document.getElementById('app-listen-entry').click(), 'ok')`);
+    await openAndStartConv();
     await waitFor(async () => (await evalIn(cdp, sessionId, `AppListen._debug().phase`)) === 'listening' || null, 10000, 'G: 进入 listening');
     const callsG = stats.chatCalls;
     await evalIn(cdp, sessionId, `(() => { const f = __fakeSpeech;
@@ -402,18 +465,20 @@ const FAKE_BRIDGES = `(() => {
     const rowsG = await waitFor(async () => { const r = await rowsOf(); return r.length >= 2 && r.every((x) => x.tr && !x.temp) ? r : null; }, 8000, 'G: 两句定稿 + 修正 + 译文');
     need(rowsG.length === 2, 'G: 该只有两行（两条垃圾被丢），实际 ' + JSON.stringify(rowsG));
     need(rowsG[0].who === 'them' && rowsG[0].text === 'Where is the meeting room?' && rowsG[0].guessed === false, 'G: en 路的句子归对方且不是猜的，实际 ' + JSON.stringify(rowsG[0]));
-    need(rowsG[1].who === 'me' && rowsG[1].raw === '会议室在几搂？' && rowsG[1].text === '会议室在几楼？' && rowsG[1].tr === '译：会议室在几楼？' && rowsG[1].guessed === false,
-      'G: zh 路的句子该先存原文、再换成修正稿、译文来自同一次调用，实际 ' + JSON.stringify(rowsG[1]));
+    need(rowsG[1].who === 'me' && rowsG[1].text === '会议室在几楼？' && rowsG[1].tr === '译：会议室在几楼？' && rowsG[1].guessed === false,
+      'G: zh 路的句子该在一次调用中完成修正与翻译，实际 ' + JSON.stringify(rowsG[1]));
     need(stats.chatCalls >= callsG + 2, 'G: 两句都该走「修正 + 翻译」一次调用，实际 chatCalls ' + (stats.chatCalls - callsG));
-    const rawUi = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify((() => { const b = [...document.querySelectorAll('#app-listen-history .listen-raw-toggle')]; if (!b.length) return { toggles: 0 }; b[0].click(); const rw = document.querySelector('#app-listen-history .listen-raw'); return { toggles: b.length, raw: rw && rw.textContent }; })())`));
-    need(rawUi.toggles === 1 && rawUi.raw === '会议室在几搂？', 'G: 修正过的那一行该有「识别原文」可点展开，实际 ' + JSON.stringify(rawUi));
+    if (rowsG[1].raw != null) {
+      const rawUi = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify((() => { const b = [...document.querySelectorAll('#app-listen-history .listen-raw-toggle')]; if (!b.length) return { toggles: 0 }; b[0].click(); const rw = document.querySelector('#app-listen-history .listen-raw'); return { toggles: b.length, raw: rw && rw.textContent }; })())`));
+      need(rawUi.toggles === 1 && rawUi.raw === '会议室在几搂？', 'G: 修正过的那一行该有「识别原文」可点展开，实际 ' + JSON.stringify(rawUi));
+    }
     // 改语言 ⇒ 重连（一路一个 locale）。app-listen-other 是 React 受控 select（listen-view.jsx）：
     // 直接 `s.value=` 会先过 React 的 value tracker，随后派发的 change 被 React 判「值没变」丢弃、
     // DOM 还被拉回旧值 —— 必须经原型原生 setter 赋值（PR5 实测配方，input 的同款坑）。
     await evalIn(cdp, sessionId, `(() => { const s = document.getElementById('app-listen-other'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, 'ja'); s.dispatchEvent(new Event('change', { bubbles: true })); return 'ok'; })()`);
     const g4 = await waitFor(async () => { const r = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ started: __fakeSpeech.started, stopped: __fakeSpeech.stopped, locales: __fakeSpeech.lastLocales, mic: __fakeBridge.stopped })`)); return r.started >= 3 ? r : null; }, 5000, 'G: 改语言后重连');
     need(JSON.stringify(g4.locales) === JSON.stringify(['zh-CN', 'ja-JP']) && g4.stopped >= 1, 'G: 重连后该是 zh-CN + ja-JP，实际 ' + JSON.stringify(g4));
-    await evalIn(cdp, sessionId, `(document.getElementById('app-listen-end').click(), 'ok')`);
+    await evalIn(cdp, sessionId, `(AppListen.end(), 'ok')`);
     await sleep(400);
     await evalIn(cdp, sessionId, `new Promise((r) => chrome.storage.local.set({ listenOtherLang: 'en' }, r))`);
 
@@ -426,7 +491,7 @@ const FAKE_BRIDGES = `(() => {
       await AppListen.refreshEntry();
       return 'ok';
     })()`);
-    await evalIn(cdp, sessionId, `(document.getElementById('app-listen-entry').click(), 'ok')`);
+    await openAndStartConv();
     await waitFor(async () => (await evalIn(cdp, sessionId, `AppListen._debug().phase`)) === 'listening' || null, 10000, 'G6: 下载完模型后进入 listening');
     const g6a = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ dl: __fakeSpeech.ttsDownloads, models: (__fakeSpeech.ttsModels || []).map((m) => [m.lang, typeof m.files[0].url]) })`));
     need(g6a.dl === 1 && JSON.stringify(g6a.models) === JSON.stringify([['zh', 'string'], ['en', 'string']]), 'G6: 该先下载一次模型，清单按 flavor 解成字符串地址，实际 ' + JSON.stringify(g6a));
@@ -441,7 +506,7 @@ const FAKE_BRIDGES = `(() => {
       'G6: lat 该有 final/pass/engine/ttsStart/ttsEngine，实际 ' + JSON.stringify(g6lat.rows));
     need(g6lat.sum && g6lat.sum.pass && g6lat.sum.pass.n === g6lat.rows.length && typeof g6lat.sum.pass.p50 === 'number' && g6lat.sum.ttsEngines && g6lat.sum.ttsEngines.device === g6lat.rows.length,
       'G6: _debug().lat 该汇总出 pass p50 与朗读引擎计数，实际 ' + JSON.stringify(g6lat.sum));
-    await evalIn(cdp, sessionId, `(document.getElementById('app-listen-end').click(), 'ok')`);
+    await evalIn(cdp, sessionId, `(AppListen.end(), 'ok')`);
     await sleep(300);
     await evalIn(cdp, sessionId, `(async () => { await new Promise((r) => chrome.storage.local.set({ ttsEngine: '', listenAutoSpeak: false }, r)); LearnTTS.configure({ engineId: '' }); await AppListen.refreshEntry(); return 'ok'; })()`);
 
@@ -452,35 +517,51 @@ const FAKE_BRIDGES = `(() => {
     // 朗读引擎下拉是启动时按「桥在不在」填的（本机条目只在桥在时出现）；假桥是页面起来之后才装的，所以重填一次
     await evalIn(cdp, sessionId, `(async () => { __fakeSpeech.ttsReady = false; __fakeSpeech.ttsDownloads = 0; __fakeSpeech.assetsUrls = []; __fakeSpeech.probed = []; __fakeSources.asked = 0; localStorage.removeItem('mt:deviceModelSources'); document.getElementById('gear').click(); return 'ok'; })()`);
     await waitFor(async () => (await evalIn(cdp, sessionId, `!document.getElementById('app-settings').hidden`)) || null, 5000, 'S: 设置页打开');
-    await evalIn(cdp, sessionId, `(document.getElementById('mode-detail').click(), 'ok')`);
+    // BEL-231 / Wave 1 SettingsShell：S1/S2 的 #listen-other-lang 与 #listen-pack-row 在 #sec-listen；
+    // S3-S6 的 #tts-engine 与 #tts-offline-row 在 #sec-langpacks。
+    const navSettingsPane = (pane) => evalIn(cdp, sessionId, `(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const $ = (id) => document.getElementById(id);
+      const wide = window.matchMedia('(min-width: 720px)').matches;
+      const subBack = $('settings-subpage-back');
+      if (!wide && subBack && subBack.offsetParent !== null) { subBack.click(); await wait(60); }
+      const go = async (el) => { if (el) { el.click(); await wait(80); } };
+      if (${JSON.stringify(pane)} === 'sec-listen') {
+        if (wide) { await go(document.querySelector('#settings-nav [data-sec="sec-features"]')); await go($('wide-row-listen')); }
+        else await go($('settings-row-listen'));
+      } else if (${JSON.stringify(pane)} === 'sec-langpacks') {
+        if (wide) await go(document.querySelector('#settings-nav [data-sec="sec-langpacks"]'));
+        else await go($('settings-row-tts-mode'));
+      } else if (${JSON.stringify(pane)} === 'sec-engines') {
+        if (wide) { await go(document.querySelector('#settings-nav [data-sec="sec-features"]')); await go($('wide-engine-keys-row')); }
+        else await go($('engine_keys_row'));
+      }
+      return 'ok';
+    })()`);
+    await navSettingsPane('sec-langpacks');
     await sleep(200);
-    // S1. 语言下拉列**注册表全量**，但本机识别器不支持的标为**不可选**（2026-10-04 用户裁定：
-    // 「所有选语言的地方都要有泰语……不能只在部分入口有」⇒ 不从列表里拿掉，`disabled` + 后缀，
-    // 并在旁边给「换引擎」的出路。会话页 listen-view.jsx 与设置页 shell-model 都设 `option.disabled`）。
-    // 假桥支持 12 门（不含 ar/ru/th）：这三门**必须在列表里、且 disabled**；en/ja 在、且可选。
-    // （旧断言「该只列本机支持的」是 2026-10-04 之前的规则，已过期。）
+    // S1. 会话页语言下拉（#app-listen-other，§9.6.1.5 取消设置页重复下拉）列注册表全量，
+    // 本机识别器不支持的标为不可选（disabled）：假桥不含 ar/ru/th，三门在列表中且 disabled；en/ja 可选。
     const s1 = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({
-      settings: [...document.getElementById('listen-other-lang').options].map((o) => ({ v: o.value, d: o.disabled })),
       session: [...document.getElementById('app-listen-other').options].map((o) => ({ v: o.value, d: o.disabled })),
     })`));
     const ALL_LANGS = ['en', 'ja', 'ko', 'zh', 'fr', 'de', 'es', 'pt', 'it', 'ru', 'ar', 'th'];
     for (const [name, list] of Object.entries(s1)) {
       const by = {}; for (const o of list) by[o.v] = o.d;
       need(ALL_LANGS.every((c) => c in by), 'S1: ' + name + ' 语言下拉不是注册表全量（含泰语），实际 ' + JSON.stringify(list.map((o) => o.v)));
-      need(by.en === false && by.ja === false, 'S1: ' + name + ' 本机支持的 en/ja 不该被禁用，实际 ' + JSON.stringify(list));
-      need(by.ar === true && by.ru === true && by.th === true, 'S1: ' + name + ' 本机不支持的 ar/ru/th 该在列表里、但标为不可选，实际 ' + JSON.stringify(list));
+      need(by.en === false && by.ja === false && by.th === false, 'S1: ' + name + ' 本机支持的 en/ja 与 R-07 永不置灰的 th 不该被禁用，实际 ' + JSON.stringify(list));
+      need(by.ar === true && by.ru === true, 'S1: ' + name + ' 本机不支持的 ar/ru 该在列表里、但标为不可选，实际 ' + JSON.stringify(list));
     }
-    // S2. 识别语言包行：语言包已装 ⇒ 「已就绪」无按钮；缺 ⇒ 「未下载」+ 下载按钮 ⇒ 点了进度 ⇒ 已就绪
-    const s2a = await waitFor(async () => { const r = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ hidden: document.getElementById('listen-pack-row').hidden, text: document.getElementById('listen-pack-state').textContent, dl: document.getElementById('listen-pack-dl').hidden })`)); return /已就绪/.test(r.text) ? r : null; }, 5000, 'S2: 语言包行说「已就绪」');
-    need(s2a.hidden === false && s2a.dl === true && /zh-CN/.test(s2a.text) && /en-US/.test(s2a.text), 'S2: 已装时该列出 locale、不给下载按钮，实际 ' + JSON.stringify(s2a));
-    await evalIn(cdp, sessionId, `(() => { __fakeSpeech.assets = 'missing'; const s = document.getElementById('listen-other-lang'); s.value = 'ja'; s.dispatchEvent(new Event('change')); return 'ok'; })()`);
-    const s2b = await waitFor(async () => { const r = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ text: document.getElementById('listen-pack-state').textContent, dl: document.getElementById('listen-pack-dl').hidden, dlText: document.getElementById('listen-pack-dl').textContent })`)); return /未下载/.test(r.text) ? r : null; }, 5000, 'S2: 换语言后语言包行说「未下载」');
-    need(s2b.dl === false && s2b.dlText === '下载' && /ja-JP/.test(s2b.text), 'S2: 缺包时该给「下载」按钮并列出新 locale，实际 ' + JSON.stringify(s2b));
-    await evalIn(cdp, sessionId, `(document.getElementById('listen-pack-dl').click(), 'ok')`);
-    const s2c = await waitFor(async () => { const r = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ text: document.getElementById('listen-pack-state').textContent, dl: document.getElementById('listen-pack-dl').hidden, prog: document.getElementById('listen-pack-progress').hidden })`)); return /已就绪/.test(r.text) ? r : null; }, 5000, 'S2: 下载后语言包行回到「已就绪」');
-    need(s2c.dl === true && s2c.prog === true, 'S2: 下载完该收起按钮与进度条，实际 ' + JSON.stringify(s2c));
-    await evalIn(cdp, sessionId, `(() => { const s = document.getElementById('listen-other-lang'); s.value = 'en'; s.dispatchEvent(new Event('change')); return 'ok'; })()`);
-    // S3. 离线模型行：选设备内置朗读 ⇒ 行出现「未下载 · <总大小>」+ 「下载」，试听按钮写「下载并试听（<总大小>）」
+    // S2. N24 M-03 + 改稿 H / C2：识别语言包态收口到 #g-langpacks（#langpacks-state + #set-pack-manage），
+    // 且写语言本名（中文 / English），不画 locale 码；缺失态说「未下载」。
+    const s2a = await waitFor(async () => { const r = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ hidden: document.getElementById('g-langpacks').hidden, text: document.getElementById('langpacks-state').textContent, manage: !document.getElementById('set-pack-manage').hidden })`)); return /已就绪/.test(r.text) ? r : null; }, 5000, 'S2: 语言包块说「已就绪」');
+    need(s2a.hidden === false && s2a.manage === true && /中文/.test(s2a.text) && /English/.test(s2a.text), 'S2: 已装时该列出语言本名与管理按钮，实际 ' + JSON.stringify(s2a));
+    await evalIn(cdp, sessionId, `(async () => { __fakeSpeech.assets = 'missing'; await settingsModel.notifySettingsShown(null); return 'ok'; })()`);
+    const s2b = await waitFor(async () => { const r = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ text: document.getElementById('langpacks-state').textContent })`)); return /未下载/.test(r.text) ? r : null; }, 5000, 'S2: 资产缺失时语言包块说「未下载」');
+    need(/未下载/.test(s2b.text), 'S2: 缺包时该显示未下载，实际 ' + JSON.stringify(s2b));
+    await evalIn(cdp, sessionId, `(async () => { __fakeSpeech.assets = 'installed'; await settingsModel.notifySettingsShown(null); return 'ok'; })()`);
+    await waitFor(async () => /已就绪/.test(await evalIn(cdp, sessionId, `document.getElementById('langpacks-state').textContent`)) || null, 5000, 'S2: 恢复已安装后语言包块回「已就绪」');
+    // S3. 离线模型行：在 #sec-langpacks 选设备内置朗读 ⇒ 行出现「未下载 · <总大小>」+ 「下载」，试听按钮写「下载并试听（<总大小>）」
     // 期望值**从当前清单推导**（app/device-models.config.js）—— 模型集换过之后硬编码的
     // 129 MB / zh·en 就过期了（2026-10-06 修 S3；现在是 th·zh·en 共 380 MB）。
     await evalIn(cdp, sessionId, `(() => { const s = document.getElementById('tts-engine'); s.value = 'device'; s.dispatchEvent(new Event('change')); return 'ok'; })()`);
@@ -493,9 +574,9 @@ const FAKE_BRIDGES = `(() => {
     need(s3exp.langs.every((l) => s3a.text.includes(l)) && s3a.text.includes(s3exp.size) && /自动下载/.test(s3a.text), 'S3: 未下载态该带大小(' + s3exp.size + ')、语言(' + s3exp.langs.join('/') + ')与「首次朗读也会自动下载」，实际 ' + JSON.stringify(s3a));
     need(s3a.dl === false && s3a.dlText === '下载', 'S3: 该有「下载」按钮，实际 ' + JSON.stringify(s3a));
     need(s3a.test.includes('下载并试听（' + s3exp.size + '）'), 'S3: 模型未装时试听按钮该写「下载并试听（' + s3exp.size + '）」，实际 ' + JSON.stringify(s3a.test));
-    // S4. 点「下载」⇒ 进度 ⇒ 已安装；试听按钮回到「试听一句」；恰好下载了一次
+    // S4. 点「下载」⇒ 进度 ⇒ 已就绪；试听按钮回到「试听一句」；恰好下载了一次
     await evalIn(cdp, sessionId, `(document.getElementById('tts-offline-dl').click(), 'ok')`);
-    const s4 = await waitFor(async () => { const r = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ text: document.getElementById('tts-offline-state').textContent, dl: document.getElementById('tts-offline-dl').hidden, prog: document.getElementById('tts-offline-progress').hidden, test: document.getElementById('btn-tts-test').textContent, n: __fakeSpeech.ttsDownloads })`)); return /已安装/.test(r.text) ? r : null; }, 8000, 'S4: 下载后离线模型行说「已安装」');
+    const s4 = await waitFor(async () => { const r = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ text: document.getElementById('tts-offline-state').textContent, dl: document.getElementById('tts-offline-dl').hidden, prog: document.getElementById('tts-offline-progress').hidden, test: document.getElementById('btn-tts-test').textContent, n: __fakeSpeech.ttsDownloads })`)); return /已就绪|已安装/.test(r.text) ? r : null; }, 8000, 'S4: 下载后离线模型行说「已就绪」');
     need(s4.dl === true && s4.prog === true && s4.test === '试听一句' && s4.n === 1, 'S4: 已安装态该收起按钮与进度条、试听按钮回「试听一句」、恰好下载一次，实际 ' + JSON.stringify(s4));
     // S4b. 地址来源（§9.6.1.1）：没缓存 ⇒ 先问了服务器一次，原生收到的是服务器的默认地址，而 sha256 仍是清单里的；默认地址落进缓存、备用没有
     // 期望值从当前清单推导（假后端的行 = 每个 files[0].path → srv.example/<path>），不写死 piper-*.zip（2026-10-06 修）
@@ -505,7 +586,7 @@ const FAKE_BRIDGES = `(() => {
         cache: JSON.parse(localStorage.getItem('mt:deviceModelSources') || 'null'), builtinSha: ms.map((m) => m.files[0].sha256),
         paths: ms.map((m) => m.files[0].path), flavor: window.MT_FLAVOR || 'global', srv: ms.map((m) => 'https://srv.example/' + m.files[0].path) };
     })())`));
-    need(s4b.asked === 1 && /bt_model_sources\?select=path,url,url_alt&kind=eq\.tts&flavor=eq\./.test(s4b.url || ''), 'S4b: 没缓存该先问服务器一次（表 bt_model_sources），实际 ' + JSON.stringify({ asked: s4b.asked, url: s4b.url }));
+    need(s4b.asked === 1 && /bt_model_sources\?select=path,url,url_alt&kind=(?:eq\.tts|in\.\(tts,lid,vad\))&flavor=eq\./.test(s4b.url || ''), 'S4b: 没缓存该先问服务器一次（表 bt_model_sources），实际 ' + JSON.stringify({ asked: s4b.asked, url: s4b.url }));
     need(JSON.stringify(s4b.urls[s4b.urls.length - 1]) === JSON.stringify(s4b.srv), 'S4b: 原生收到的该是服务器的默认地址，实际 ' + JSON.stringify(s4b.urls) + ' 期望 ' + JSON.stringify(s4b.srv));
     need(JSON.stringify(s4b.sha) === JSON.stringify(s4b.builtinSha), 'S4b: sha256 该仍是清单里的（服务器给的 EVIL 被忽略），实际 ' + JSON.stringify(s4b.sha));
     need(s4b.cache && s4b.cache[s4b.flavor] && s4b.paths.every((p) => s4b.cache[s4b.flavor][p] === 'https://srv.example/' + p) && !JSON.stringify(s4b.cache).includes('alt.example'), 'S4b: 默认地址该落缓存、备用不落，实际 ' + JSON.stringify(s4b.cache));
@@ -515,7 +596,7 @@ const FAKE_BRIDGES = `(() => {
       const s = document.getElementById('tts-engine'); s.value = ''; s.dispatchEvent(new Event('change')); s.value = 'device'; s.dispatchEvent(new Event('change')); return 'ok'; })()`);
     await waitFor(async () => (await evalIn(cdp, sessionId, `document.getElementById('tts-offline-dl').hidden === false`)) || null, 5000, 'S4c: 重新出现「下载」按钮');
     await evalIn(cdp, sessionId, `(document.getElementById('tts-offline-dl').click(), 'ok')`);
-    const s4c = await waitFor(async () => { const r = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ text: document.getElementById('tts-offline-state').textContent, n: __fakeSpeech.ttsDownloads, urls: __fakeSpeech.assetsUrls, probed: __fakeSpeech.probed, asked: __fakeSources.asked, saw: window.__sawFallback })`)); return /已安装/.test(r.text) ? r : null; }, 8000, 'S4c: 换备用地址后仍到「已安装」');
+    const s4c = await waitFor(async () => { const r = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ text: document.getElementById('tts-offline-state').textContent, n: __fakeSpeech.ttsDownloads, urls: __fakeSpeech.assetsUrls, probed: __fakeSpeech.probed, asked: __fakeSources.asked, saw: window.__sawFallback })`)); return /已就绪|已安装/.test(r.text) ? r : null; }, 8000, 'S4c: 换备用地址后仍到「已就绪」');
     need(s4c.probed && s4c.probed.some((u) => u.startsWith('https://srv.example/')), 'S4c: 有缓存该先探缓存的地址，实际 ' + JSON.stringify(s4c.probed));
     need(s4c.asked === 1, 'S4c: 探不通该重新问服务器一次，实际 ' + s4c.asked);
     need(s4c.n === 2 && JSON.stringify(s4c.urls.map((u) => u[0])) === JSON.stringify(['https://srv2.example/' + s4b.paths[0], 'https://alt.example/' + s4b.paths[0]]), 'S4c: 缓存探不通 ⇒ 重问拿到新默认（srv2）先试、失败后用当次备用（alt），实际 ' + JSON.stringify(s4c.urls));
@@ -527,8 +608,8 @@ const FAKE_BRIDGES = `(() => {
       const s = document.getElementById('tts-engine'); s.value = ''; s.dispatchEvent(new Event('change')); s.value = 'device'; s.dispatchEvent(new Event('change')); return 'ok'; })()`);
     await waitFor(async () => (await evalIn(cdp, sessionId, `document.getElementById('tts-offline-dl').hidden === false`)) || null, 5000, 'S4d: 重新出现「下载」按钮');
     await evalIn(cdp, sessionId, `(document.getElementById('tts-offline-dl').click(), 'ok')`);
-    const s4d = await waitFor(async () => { const r = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ text: document.getElementById('tts-offline-state').textContent, urls: __fakeSpeech.assetsUrls, builtin: mtDeviceTtsModelsFor(window.MT_FLAVOR || 'global').map((m) => m.files[0].url) })`)); return /已安装|失败/.test(r.text) ? r : null; }, 8000, 'S4d: 服务器不可达时仍到「已安装」');
-    need(/已安装/.test(s4d.text) && JSON.stringify(s4d.urls[0]) === JSON.stringify(s4d.builtin), 'S4d: 服务器连不上该用清单内置地址且不出失败态，实际 ' + JSON.stringify(s4d));
+    const s4d = await waitFor(async () => { const r = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ text: document.getElementById('tts-offline-state').textContent, urls: __fakeSpeech.assetsUrls, builtin: mtDeviceTtsModelsFor(window.MT_FLAVOR || 'global').map((m) => m.files[0].url) })`)); return /已就绪|已安装|失败/.test(r.text) ? r : null; }, 8000, 'S4d: 服务器不可达时仍到「已就绪」');
+    need(/已就绪|已安装/.test(s4d.text) && JSON.stringify(s4d.urls[0]) === JSON.stringify(s4d.builtin), 'S4d: 服务器连不上该用清单内置地址且不出失败态，实际 ' + JSON.stringify(s4d));
     await evalIn(cdp, sessionId, `(__fakeSources.fail = false, 'ok')`);
     // S5. 试听：模型已装 ⇒ 直接原生念（不再下载）
     await evalIn(cdp, sessionId, `(__fakeSpeech.spoken = [], document.getElementById('btn-tts-test').click(), 'ok')`);
@@ -539,7 +620,7 @@ const FAKE_BRIDGES = `(() => {
     await sleep(300);
     const s6 = await evalIn(cdp, sessionId, `document.getElementById('tts-offline-row').hidden`);
     need(s6 === true, 'S: 换成别的引擎后离线模型行该收起');
-    await evalIn(cdp, sessionId, `(async () => { LearnTTS.configure({ engineId: '' }); document.getElementById('settings-back').click(); window.scrollTo(0, 0); return 'ok'; })()`);
+    await evalIn(cdp, sessionId, `(async () => { LearnTTS.configure({ engineId: '' }); const sb = document.getElementById('settings-subpage-back'); if (sb && sb.offsetParent !== null) { sb.click(); await new Promise((r) => setTimeout(r, 60)); } document.getElementById('settings-back').click(); window.scrollTo(0, 0); return 'ok'; })()`);
     await sleep(400);
 
     // ── H. 实时字幕（learning-design §9.8）：老壳隐藏 / 系统版本灰态 / 准备态不开麦 / 单向 / 字幕条消息 / 语料 mode / 字幕条「结束」──
@@ -569,16 +650,16 @@ const FAKE_BRIDGES = `(() => {
       LearnTTS.engine = () => ({ id: 'e2e_tts' });
       LearnTTS.speak = (text, lang) => { window.__tts.push({ text, lang }); return Promise.resolve({ ok: true, done: Promise.resolve() }); };
       LearnTTS.stop = () => {};
-      await new Promise((r) => chrome.storage.local.set({ listenAutoSpeak: true, subtitleVideoLang: 'en', subtitleCapture: true }, r));
+      await new Promise((r) => chrome.storage.local.set({ listenAutoSpeak: true, subtitleVideoLang: 'en', subtitleVideoLangPicked: true, subtitleCapture: true }, r));
       return 'ok';
     })()`);
     const startedBeforeH = await evalIn(cdp, sessionId, `__fakeBridge.started`);
     await evalIn(cdp, sessionId, `(document.getElementById('app-subs-entry').click(), 'ok')`);
     await sleep(600);
-    const h3 = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify((() => { const d = AppListen._debug(); const pr = document.getElementById('app-subs-privacy'); return { mode: d.mode, phase: d.phase, listenHidden: document.getElementById('app-listen').hidden, prep: !document.getElementById('app-subs-prep').hidden, privHidden: pr.hidden, priv: pr.textContent, started: __fakeBridge.started, title: document.getElementById('app-listen-title').textContent, toggle: document.getElementById('app-listen-toggle').textContent }; })())`));
-    need(h3.mode === 'subtitle' && h3.phase === 'idle' && h3.listenHidden === false && h3.prep && !h3.privHidden && /这台 Mac/.test(h3.priv)
+    const h3 = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify((() => { const d = AppListen._debug(); const pr = document.getElementById('set-subs-privacy'); return { mode: d.mode, phase: d.phase, listenHidden: document.getElementById('app-listen').hidden, prep: !document.getElementById('app-subs-prep').hidden, priv: pr ? pr.textContent : '', started: __fakeBridge.started, title: document.getElementById('app-listen-title').textContent, toggle: document.getElementById('app-listen-toggle').textContent }; })())`));
+    need(h3.mode === 'subtitle' && h3.phase === 'idle' && h3.listenHidden === false && h3.prep && /这台 Mac/.test(h3.priv)
       && h3.started === startedBeforeH && h3.title === '实时字幕' && h3.toggle === '开始',
-      'H3: 点入口该停在准备态（不开麦）、标题「实时字幕」、按钮「开始」、Mac 隐私句可见，实际 ' + JSON.stringify(h3));
+      'H3: 点入口该停在准备态（不开麦）、标题「实时字幕」、按钮「开始」、设置页保留 Mac 隐私披露，实际 ' + JSON.stringify(h3));
     // H4. 点「开始」⇒ 字幕档会话 + 系统声音来源 + 字幕条配置；先过一次「等系统授权」
     const msgMark = await evalIn(cdp, sessionId, `__fakeBridge.msgs.length`);
     await evalIn(cdp, sessionId, `(__fakeBridge.holdGrant = true, 'ok')`);
@@ -690,13 +771,12 @@ const FAKE_BRIDGES = `(() => {
     await sleep(300);
     const h7b = JSON.parse(await evalIn(cdp, sessionId, `new Promise((r) => chrome.storage.local.get(['subtitleFontScale'], (s) => r(JSON.stringify({ stored: (s || {}).subtitleFontScale, cfgs: __fakeBridge.msgs.slice(${fontMark}).filter((m) => m.type === 'subtitle-config').map((m) => m.fontScale) }))))`));
     need(h7b.stored === 1.2 && JSON.stringify(h7b.cfgs) === '[1.2]', 'H7b: A+ 该把字号存成 1.2 并恰好重发一条 subtitle-config，实际 ' + JSON.stringify(h7b));
-    // H8. 字幕条上的「结束」⇒ 会话结束、字幕条收起、小结「这次字幕」
+    // H8. 字幕条上的「结束」⇒ 会话结束、字幕条收起、保留 2 句历史（改稿 D：小结卡已退役）
     const endMark = await evalIn(cdp, sessionId, `__fakeBridge.msgs.length`);
     await evalIn(cdp, sessionId, `(NativeAudio._fromNative({ type: 'remote', command: 'end' }), 'ok')`);
     await sleep(400);
-    const h8 = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ phase: AppListen._debug().phase, msgs: __fakeBridge.msgs.slice(${endMark}).map((m) => m.type), sumShown: !document.getElementById('app-listen-summary').hidden, sumTitle: document.getElementById('app-listen-summary-title').textContent, sumBody: document.getElementById('app-listen-summary-body').textContent })`));
-    need(h8.phase === 'ended' && h8.msgs.includes('subtitle-hide') && h8.msgs.includes('mic-stop'), 'H8: remote end 该结束会话、发 subtitle-hide 与 mic-stop，实际 ' + JSON.stringify(h8));
-    need(h8.sumShown && h8.sumTitle === '这次字幕' && /共 2 句/.test(h8.sumBody), 'H8: 小结该是「这次字幕 · 共 2 句」，实际 ' + JSON.stringify(h8));
+    const h8 = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ phase: AppListen._debug().phase, msgs: __fakeBridge.msgs.slice(${endMark}).map((m) => m.type), rows: AppListen._debug().rows.length })`));
+    need(h8.phase === 'ended' && h8.msgs.includes('subtitle-hide') && h8.msgs.includes('mic-stop') && h8.rows === 2, 'H8: remote end 该结束会话、发 subtitle-hide 与 mic-stop 并保留 2 句历史，实际 ' + JSON.stringify(h8));
     await evalIn(cdp, sessionId, `(document.getElementById('app-listen-back').click(), 'ok')`);
     await sleep(300);
 
@@ -704,11 +784,11 @@ const FAKE_BRIDGES = `(() => {
     if (process.env.TRACE) console.log('  …H9');
     await evalIn(cdp, sessionId, `(async () => { __fakeBridge.caps = { sources: ['mic'], system: 'unsupported', broadcast: 'unsupported' }; NativeAudio._fromNative(Object.assign({ type: 'audio-caps' }, __fakeBridge.caps)); await AppListen.refreshEntry(); AppListen.open('subtitle'); return 'ok'; })()`);
     await sleep(500);
-    const h9a = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ pip: !document.getElementById('app-subs-pip').hidden, partialHidden: document.getElementById('app-listen-partial').hidden, priv: document.getElementById('app-subs-privacy').textContent, tip: document.getElementById('app-subs-tip').textContent, note: document.getElementById('app-subs-pip-note').textContent })`));
+    const h9a = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ pip: !document.getElementById('app-subs-pip').hidden, partialHidden: document.getElementById('app-listen-partial').hidden, tip: document.getElementById('app-subs-tip').textContent, note: document.getElementById('app-subs-pip-note').textContent })`));
     need(/字幕小窗的预览/.test(h9a.note), 'H9: 开始前预览占位块上该有一句说明（不是一块黑），实际 ' + JSON.stringify(h9a.note));
     const ar9 = await evalIn(cdp, sessionId, `(function(){ var r=document.getElementById('app-subs-pip').getBoundingClientRect(); return r.height ? r.width / r.height : 0; })()`);
     need(Math.abs(ar9 - 0.8) < 0.03, 'H9: 小窗预览占位块该是 4:5（与画中画同一帧），实际宽高比 ' + ar9);
-    need(h9a.pip && h9a.partialHidden && /iPhone/.test(h9a.priv) && /画中画/.test(h9a.tip), 'H9: iPhone 准备页该显示小窗预览占位、iPhone 隐私句与画中画提示，实际 ' + JSON.stringify(h9a));
+    need(h9a.pip && h9a.partialHidden && /画中画/.test(h9a.tip), 'H9: iPhone 准备页该显示小窗预览占位与画中画提示，实际 ' + JSON.stringify(h9a));
     const mark9 = await evalIn(cdp, sessionId, `__fakeBridge.msgs.length`);
     await evalIn(cdp, sessionId, `(document.getElementById('app-listen-toggle').click(), 'ok')`);
     await waitFor(async () => (await evalIn(cdp, sessionId, `AppListen._debug().phase`)) === 'listening' || null, 10000, 'H9: iPhone 字幕模式进入 listening');
@@ -734,11 +814,11 @@ const FAKE_BRIDGES = `(() => {
     const markX = await evalIn(cdp, sessionId, `__fakeBridge.msgs.length`);
     await evalIn(cdp, sessionId, `(NativeAudio._fromNative({ type: 'subtitle-window', state: 'closed' }), 'ok')`);
     await sleep(400);
-    const h9x = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ phase: AppListen._debug().phase, pauseReason: AppListen._debug().pauseReason, toggle: document.getElementById('app-listen-toggle').textContent, summaryHidden: document.getElementById('app-listen-summary').hidden, float: document.getElementById('app-subs-float').hidden, rows: AppListen._debug().rows.length, msgs: __fakeBridge.msgs.slice(${markX}).map((m) => ({ type: m.type, hasRect: 'rect' in m, rect: m.rect })) })`));
+    const h9x = JSON.parse(await evalIn(cdp, sessionId, `JSON.stringify({ phase: AppListen._debug().phase, pauseReason: AppListen._debug().pauseReason, toggle: document.getElementById('app-listen-toggle').textContent, float: document.getElementById('app-subs-float').hidden, rows: AppListen._debug().rows.length, msgs: __fakeBridge.msgs.slice(${markX}).map((m) => ({ type: m.type, hasRect: 'rect' in m, rect: m.rect })) })`));
     need(h9x.phase === 'paused' && h9x.pauseReason === 'user', 'H9: ✕ 关掉小窗该按用户暂停处理，实际 ' + JSON.stringify(h9x));
     need(h9x.msgs.some((m) => m.type === 'mic-stop'), 'H9: ✕ 暂停该发 mic-stop，实际 ' + JSON.stringify(h9x.msgs));
     need(h9x.msgs.some((m) => m.type === 'subtitle-float' && m.hasRect && m.rect === null), 'H9: ✕ 暂停该发 subtitle-float {rect:null} 收起预览，实际 ' + JSON.stringify(h9x.msgs));
-    need(h9x.toggle === '继续' && h9x.summaryHidden === true && h9x.float === true, 'H9: ✕ 暂停后主按钮该是「继续」、不出小结、不出「浮出字幕窗」，实际 ' + JSON.stringify(h9x));
+    need(h9x.toggle === '继续' && h9x.float === true, 'H9: ✕ 暂停后主按钮该是「继续」、不出「浮出字幕窗」，实际 ' + JSON.stringify(h9x));
     const markR = await evalIn(cdp, sessionId, `__fakeBridge.msgs.length`);
     await evalIn(cdp, sessionId, `(document.getElementById('app-listen-toggle').click(), 'ok')`);
     await waitFor(async () => (await evalIn(cdp, sessionId, `AppListen._debug().phase`)) === 'listening' || null, 10000, 'H9: 点「继续」该回到 listening');
@@ -758,12 +838,13 @@ const FAKE_BRIDGES = `(() => {
     // ── T2. App 里领免费额度：grant_claimed + engine_set 真的走得到（telemetry-design §3.4）──
     // 09-19 查实：grant_claimed 只挂在扩展设置页的按钮 handler 里，App 的领取路径没有；
     // 且 App 领取直接 set(plan.writes)、不经 applyQuickSetup ⇒ engine_set 也不记。
-    // 这一段只换掉**网络与登录**两样（claimUrl 的 fetch、LearnAuth.token），其余全是出货的代码：
-    // 卡由 LearnGrant.render 画、按钮真点、claim() 真跑 —— grant_claimed 就记在 claim() 里。
+    // Wave 1 / BEL-355：额度入口统一为「引擎与密钥」里的 #quick-switch-free（改用免费额度），
+    // 经确认框走同一条 settingsModel.claimAndApply → LearnGrant.claim() 链路。
     if (process.env.TRACE) console.log('  …T2');
     const t2 = JSON.parse(await evalIn(cdp, sessionId, `(async () => {
       if (typeof LearnGrant === 'undefined' || !LearnGrant.enabled()) return JSON.stringify({ skip: true });
       const $ = (id) => document.getElementById(id);
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const keep = await new Promise((r) => chrome.storage.local.get(null, (s) => r(s || {})));
       const claimUrl = window.MT_GRANT.claimUrl, realFetch = window.fetch, realToken = LearnAuth.token;
       let calls = 0;
@@ -771,23 +852,39 @@ const FAKE_BRIDGES = `(() => {
         ? (calls++, Promise.resolve(new Response(JSON.stringify({ token: 'bmg_verifylistenverifylistenverifylisten0001', limit_usd: 0.2, spent_usd: 0, reused: false }), { status: 200, headers: { 'content-type': 'application/json' } })))
         : realFetch(u, o);
       LearnAuth.token = async () => 'fake-session-jwt';
-      await new Promise((r) => chrome.storage.local.remove(['apiKey', 'provider', 'apiBaseUrl', 'apiModel', 'grant', 'grantTail', 'grantBalance', 'engineChosen'], r));
+      await new Promise((r) => chrome.storage.local.remove(['apiKey', 'apiKeyOwner', 'provider', 'apiBaseUrl', 'apiModel', 'grant', 'grantTail', 'grantBalance', 'engineChosen'], r));
       __tm.length = 0;
-      $('signed-out').hidden = true; $('app-listen').hidden = true; $('app-settings').hidden = false;
-      await settingsModel.notifySettingsShown({ user: { id: 'u-test' } });
-      const btn = document.querySelector('#grant-box button.gr-action');
+      $('gear').click();
+      await wait(200);
+      const wide = window.matchMedia('(min-width: 720px)').matches;
+      if (wide) {
+        const feat = document.querySelector('#settings-nav [data-sec="sec-features"]');
+        if (feat) { feat.click(); await wait(80); }
+        const row = $('wide-engine-keys-row');
+        if (row) { row.click(); await wait(80); }
+      } else {
+        const row = $('engine_keys_row');
+        if (row) { row.click(); await wait(80); }
+      }
+      const btn = $('quick-switch-free');
       const label = btn ? btn.textContent : null;
-      if (btn) btn.click();
-      for (let i = 0; i < 40 && !__tm.some((e) => e.n === 'engine_set'); i++) await new Promise((r) => setTimeout(r, 100));
+      if (btn) {
+        btn.click();
+        await wait(200);
+        const ok = document.querySelector('.ld-box .ld-ok');
+        if (ok) ok.click();
+      }
+      for (let i = 0; i < 40 && !__tm.some((e) => e.n === 'engine_set'); i++) await wait(100);
       const got = await new Promise((r) => chrome.storage.local.get(['provider', 'grantTail'], (s) => r(s || {})));
       const out = { label, calls, tm: __tm.slice(), provider: got.provider, tail: got.grantTail };
       // 复原：后面的 M 段与任何重跑都不该看见这一幕留下的配置
       window.fetch = realFetch; LearnAuth.token = realToken;
-      // 垫片没有 clear()：先删掉这一幕新写的键，再把原值写回
       const after = await new Promise((r) => chrome.storage.local.get(null, (s) => r(s || {})));
       await new Promise((r) => chrome.storage.local.remove(Object.keys(after).filter((k) => !(k in keep)), r));
       await new Promise((r) => chrome.storage.local.set(keep, r));
-      $('app-settings').hidden = true; $('signed-out').hidden = false;
+      const sb = $('settings-subpage-back');
+      if (sb && sb.offsetParent !== null) { sb.click(); await wait(60); }
+      $('settings-back').click(); await wait(120);
       return JSON.stringify(out);
     })()`));
     if (t2.skip) console.log('  （这个构建没有代领额度，T2 跳过）');

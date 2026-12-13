@@ -788,11 +788,13 @@ async function runHost(host) {
       // §3.10：这时候牌堆已经空了 —— 再打开一次就是「他来了，而我们没有东西给他」。
       // 判据是**队列里真的有 nothing_due**：这一屏此前在表里完全不可见，而它正是
       // 新用户第二天最可能看到的画面。
-      await ev(`new Promise((r) => chrome.storage.local.remove(['tm:queue'], r))`);
+      // BEL-304 起 MTTelemetry 维护进程内 MEM 镜像，仅删 storage['tm:queue'] 不会清掉
+      // 先前入队的历史行；这里按增量切片只检查本步新写入的 review_session 行。
+      const markEmpty = (await sessRows()).length;
       await ev(`LearnReview.start().then(() => 'ok')`);
       await new Promise((r) => setTimeout(r, 400));
       {
-        const rows = await sessRows();
+        const rows = (await sessRows()).slice(markEmpty);
         if (tmOn.spec) {
           need(rows.some((x) => x.result === 'nothing_due'),
             '打开复习面、今天没有到期卡 —— 队列里却没有 nothing_due：' + JSON.stringify(rows));
@@ -804,7 +806,7 @@ async function runHost(host) {
       // ---- 2026-09-27 用户裁定：善终门槛是「学过」，不是「清空」 ----
       // 原话：「完成 1 卡也要记，只要进入了学习学了一小会都算学了。」⇒ 评过 1 张就离开记
       // `done{graded:1}`，只有**一张都没评**才记 `left`。判据读的是队列里真的发了什么。
-      await ev(`new Promise((r) => chrome.storage.local.remove(['tm:queue'], r))`);
+      const markOne = (await sessRows()).length;
       await ev(`(async () => { const now = Date.now(), day = 86400e3;
         await LearnStore.putItem({ id: 'onecard', text: 'One card probe sentence.', tr: '一张卡探针。',
           lang: 'en', sourceId: 'src1', state: 'learning', createdAt: now - 9 * day, lastSeenAt: now - day,
@@ -819,7 +821,7 @@ async function runHost(host) {
       await new Promise((r) => setTimeout(r, 200));
       await ev(`LearnReview.leave(); 'ok'`);
       {
-        const rows = await sessRows();
+        const rows = (await sessRows()).slice(markOne);
         if (tmOn.spec) {
           const d = rows.filter((x) => x.result === 'done');
           need(d.length === 1 && d[0].graded === 1,

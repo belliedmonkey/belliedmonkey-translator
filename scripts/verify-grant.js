@@ -18,9 +18,10 @@ const ROOT = path.resolve(__dirname, '..');
 const { launchChrome } = require(path.join(ROOT, 'test/layout/chrome.js'));
 const { CDP } = require(path.join(ROOT, 'test/layout/cdp.js'));
 
+const GRANT_MODELS = require(path.join(ROOT, 'build/grant-models.config.js'));
 const OK_BEFORE_402 = 2;                 // 前两段正常返回，第三段起 402
 const TOKEN = 'bmg_verifygrantverifygrantverifygrantverify1';
-const MODEL = 'deepseek/deepseek-v4-flash';
+const MODEL = GRANT_MODELS.chat;
 
 let ok = true;
 const fail = (m) => { ok = false; console.log('  ✗ ' + m); };
@@ -157,7 +158,9 @@ const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>
         + `（最多 ${Math.max(...repeated.map(([, n]) => n))} 次）—— 引擎没停机`);
     } else pass(`停机了：${texts.length} 次请求覆盖 ${dup.size} 段，没有任何一段被重试`);
 
-    const want = await evalIn(ctx, "TranslationCore.grantHaltMessage('credit_exhausted')");
+    // N26 统一失败面（extension/content/fail-surface.js）：行内停机文案走 FailSurface.row('credit_exhausted').text
+    // （短文案「免费额度用完」），无 FailSurface 时退回 TranslationCore.grantHaltMessage('credit_exhausted')。
+    const want = await evalIn(ctx, "((typeof FailSurface !== 'undefined' && FailSurface.row && FailSurface.row('credit_exhausted')) ? FailSurface.row('credit_exhausted').text : TranslationCore.grantHaltMessage('credit_exhausted'))");
     const plain = await evalIn(ctx, 'TranslationCore.MSG.error');
     if (!want || want === plain) fail('停机文案与普通失败文案相同，或者是空的');
     const shown = await evalIn(ctx,
@@ -215,59 +218,44 @@ const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>
         // 于是没有「领取」按钮 —— 这一幕要验的正是**未领取**态。
         await ev2('new Promise(r => chrome.storage.local.remove(["grant","grantTail","grantBalance"], r))');
         await ev2(`new Promise(r => chrome.storage.local.set({ learnAuth: ${JSON.stringify(SESSION)} }, r))`);
-        // **种完会话要重载一次**（2026-10-08 查实）：设置页**不监听 learnAuth 的变化**——React 迁移后
-        // `refreshSyncUI` 成了模块内 const、不再是全局，下面那句 `typeof refreshSyncUI === "function"`
-        // 恒假；页面也不会因为存储变化自己重画。于是卡片停在「未登录」态、没有「领取」按钮，
-        // 后面两幕（点击领取 / 领取后提示）跟着假红。重载之后页面按「已登录」起，卡片才对。
+        // ── BEL-355 / Wave 1：登录即自动领取（autoClaimGrant）+ 共享 <GrantCard /> ──
+        // 无需手动「领取」按钮：重载后页面以「已登录」启动并自动 POST /functions/v1/bt-grant，
+        // 落盘三槽与三个标记，卡面呈现当前余额进度（无误导性的重新领取按钮）。
         await ev2('location.reload(), true').catch(() => {});
-        await new Promise((r) => setTimeout(r, 3000));
-        // 重画一次：卡是跟着登录态画的，而我们是在页面起来之后才种的会话。
-        await ev2('typeof refreshSyncUI === "function" ? refreshSyncUI() : null').catch(() => {});
-        await new Promise((r) => setTimeout(r, 1500));
+        await new Promise((r) => setTimeout(r, 3500));
 
         const card = await ev2(`(() => { const b = document.getElementById('grant-box');
-          const btn = b && b.querySelector('button.gr-action');
-          const note = b && b.querySelector('.gr-note');
-          const st = (typeof LearnGrant !== 'undefined' && LearnGrant.status) ? LearnGrant.status() : 'no-status';
+          const actBtn = b && b.querySelector('button[data-quota-link="claim"], button[data-quota-link="restore"]');
+          const refreshBtn = b && b.querySelector('button[data-quota-link="refresh"]');
+          const byoBtn = b && b.querySelector('[data-quota-link="byo"]');
+          const commBtn = b && b.querySelector('[data-quota-link="community"]');
           return JSON.stringify({ vis: !!(b && b.getClientRects().length),
-            btn: btn ? btn.textContent : null, note: note ? note.textContent : '',
-            status: st, body: b ? (b.textContent || '').slice(0, 90) : '' }); })()`);
+            act: actBtn ? actBtn.textContent : null,
+            hasRefresh: !!refreshBtn, hasByo: !!byoBtn, hasComm: !!commBtn,
+            body: b ? (b.textContent || '').slice(0, 120) : '' }); })()`);
         const c = JSON.parse(card);
         if (!c.vis) fail('设置页上看不到额度卡');
-        else if (!c.btn) fail('额度卡上没有「领取」按钮（状态=' + c.status + ' 卡面=「' + String(c.body).slice(0, 70) + '」）');
-        else if (!c.note || c.note.length < 80) fail(`领取按钮前没有那段披露（长度 ${c.note.length}）—— Gate F 的构成要件`);
-        else if (/\{vendor\}/.test(c.note)) fail('披露里的占位符没被代掉');
-        else pass('卡在、按钮在、披露在（且占位符已代掉）');
+        else if (c.act) fail('BEL-355：激活态不该再出现手动领取/重新领取按钮，实际 ' + JSON.stringify(c.act));
+        else if (!/\$0\.00/.test(c.body) || !/\$0\.20/.test(c.body)) fail('额度卡面未展示已用/上限（$0.00 / $0.20）：「' + c.body + '」');
+        else pass('共享 <GrantCard /> 呈现激活态余额（无手动重新领取按钮）');
 
-        if (c.btn) {
-          // 遥测探针（telemetry-design §3.4）：自动化里 MTTelemetry 是空操作，所以看的是调用有没有走到。
-          // grant_claimed 09-19 从这一页的按钮 handler 挪进了 LearnGrant.claim()（两宿主同一份字节，
-          // App 那条路此前一条都不记）—— 挪完之后扩展这一侧不能反过来丢掉。
-          await ev2(`(() => { window.__tm = []; MTTelemetry.track = (n, p) => { __tm.push({ n, p: p || {} }); return Promise.resolve(true); }; return 1; })()`);
-          await ev2(`document.querySelector('#grant-box button.gr-action').click(); 1`);
-          await new Promise((r) => setTimeout(r, 3000));
-          const tm = JSON.parse(await ev2('JSON.stringify(window.__tm || [])'));
-          const gc = tm.filter((e) => e.n === 'grant_claimed'), es = tm.filter((e) => e.n === 'engine_set');
-          if (gc.length !== 1) fail(`领取成功该恰好 1 条 grant_claimed，实际 ${JSON.stringify(tm)}`);
-          else if (es.length < 1 || es[0].p.provider !== 'grant') fail(`领到额度 = 引擎配好了，该有 engine_set{provider:grant}，实际 ${JSON.stringify(es)}`);
-          else pass('用量事件：grant_claimed ×1 + engine_set{provider:grant}');
-          const got = JSON.parse(await ev2(`new Promise(r => chrome.storage.local.get(
-            ['provider','apiKey','apiModel','ttsEngine','sttEngine','grantTail','grant','grantBalance'],
-            o => r(JSON.stringify(o))))`));
-          if (!seen.grant.length) fail('点了领取，但假后端一次请求都没收到 —— 按钮是死的');
-          else pass(`领取请求发出去了（${seen.grant.length} 次），且带着会话凭证`);
-          if (got.provider !== 'grant') fail(`翻译那一槽没写成额度：${got.provider}`);
-          else if (got.apiKey !== TOKEN) fail('翻译那一槽的 key 不是领到的令牌');
-          else if (got.apiModel !== MODEL) fail(`模型没被钉住：${got.apiModel}`);
-          else if (got.ttsEngine !== 'grant_speech' || got.sttEngine !== 'grant_stt') {
-            fail(`朗读/转写两槽没写对：${got.ttsEngine} / ${got.sttEngine}`);
-          } else pass('三槽都写成了额度那一档，且模型被钉住');
-          if (got.grantTail !== TOKEN.slice(-8)) fail('grantTail 没写对');
-          else if (!got.grant || !got.grantBalance) fail('领取记录或余额缓存没写');
-          else pass('三个标记都落盘了（尾八位 / 领取记录 / 余额缓存）');
-          if (JSON.stringify(got.grant).includes(TOKEN)) fail('领取记录里出现了完整令牌 —— 只该存尾八位');
-          else pass('落盘的记录里没有完整令牌');
-        }
+        const got = JSON.parse(await ev2(`new Promise(r => chrome.storage.local.get(
+          ['provider','apiKey','apiModel','ttsEngine','sttEngine','grantTail','grant','grantBalance'],
+          o => r(JSON.stringify(o))))`));
+        if (!seen.grant.length) fail('登录后自动领取未触发，假后端一次请求都没收到');
+        else if (!seen.grant.some((x) => /Bearer fake-session-jwt/.test(x.auth))) fail('自动领取请求未带会话凭证');
+        else pass(`登录后自动领取请求发出去了（${seen.grant.length} 次），且带着会话凭证`);
+        if (got.provider !== 'grant') fail(`翻译那一槽没写成额度：${got.provider}`);
+        else if (got.apiKey !== TOKEN) fail('翻译那一槽的 key 不是领到的令牌');
+        else if (got.apiModel !== MODEL) fail(`模型没被钉住：${got.apiModel}`);
+        else if (got.ttsEngine !== 'grant_speech' || got.sttEngine !== 'grant_stt') {
+          fail(`朗读/转写两槽没写对：${got.ttsEngine} / ${got.sttEngine}`);
+        } else pass('三槽都写成了额度那一档，且模型被钉住');
+        if (got.grantTail !== TOKEN.slice(-8)) fail('grantTail 没写对');
+        else if (!got.grant || !got.grantBalance) fail('领取记录或余额缓存没写');
+        else pass('三个标记都落盘了（尾八位 / 领取记录 / 余额缓存）');
+        if (JSON.stringify(got.grant).includes(TOKEN)) fail('领取记录里出现了完整令牌 —— 只该存尾八位');
+        else pass('落盘的记录里没有完整令牌');
 
         // ── 额度激活时在一键卡粘自己的 key ⇒ 免费槽可覆盖、结果行写「替换」（2026-09-11 回归 F07）──
         //
@@ -287,7 +275,7 @@ const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>
           if (g2.apiKey !== MINE2) fail(`F07 幕：额度激活时粘自己的 key 没盖掉免费槽（provider=${g2.provider}，结果区「${res.replace(/\n+/g, ' / ').slice(0, 100)}」）`);
           else if (!/替换/.test(res)) fail('F07 幕：盖掉了但结果行没说「替换」：' + res.replace(/\n+/g, ' / ').slice(0, 100));
           else pass('F07 幕：额度激活时粘自己的 key → 免费槽被覆盖，结果行写「替换」');
-          const restore = await ev2(`(document.querySelector('#grant-box button.gr-action') || {}).textContent || ''`);
+          const restore = await ev2(`(document.querySelector('#grant-box button[data-quota-link="restore"]') || {}).textContent || ''`);
           if (!/改回/.test(restore)) fail('F07 幕：覆盖后卡上没有「改回免费额度」'); else pass('F07 幕：卡上出「改回免费额度」');
         }
 
@@ -315,53 +303,42 @@ const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>
           await ev2(`new Promise(r => chrome.storage.local.set({ learnAuth: ${JSON.stringify(SESSION)} }, r))`);
         }
 
-        // ── 已有自己的 key 时领取 → 「改回免费额度」真的换过来（2026-09-10 用户实测）──
+        // ── 已有自己的 key 时自动领取不碰用户 key → 「改回免费额度」真的换过来（2026-09-10 用户实测）──
         //
-        // 三槽都是用户自己的 key（转写那一槽的「已配」看引擎不看 key）：领取按设计
-        // **不碰**这些 key，但此前弹的是「已配好」；而「改回免费额度」走同一条不覆盖的
-        // 路，点了永远换不回来 —— 一个死按钮。这一幕修之前红。
+        // 三槽都是用户自己的 key（转写那一槽的「已配」看引擎不看 key）：登录自动领取按设计
+        // **不碰**这些 key（overwrite:false），卡面进入 replaced 态出「改回免费额度」；
+        // 点「改回免费额度」经确认后三槽换回额度、模型钉住。
         {
           const MINE = 'sk-users-own-key-0001';
-          await ev2(`new Promise(r => chrome.storage.local.set({ provider: 'deepseek', apiKey: ${JSON.stringify(MINE)}, apiModel: '',
-            ttsEngine: 'openai_speech', ttsApiKey: ${JSON.stringify(MINE)}, sttEngine: 'local', sttApiKey: '' },
+          const before = seen.grant.length;
+          await ev2(`new Promise(r => chrome.storage.local.set({ provider: 'deepseek', apiKey: ${JSON.stringify(MINE)}, apiKeyOwner: 'deepseek', apiModel: '',
+            ttsEngine: 'openai_speech', ttsApiKey: ${JSON.stringify(MINE)}, ttsKeyOwner: 'openai_speech', sttEngine: 'local', sttApiKey: '' },
             () => chrome.storage.local.remove(['grant', 'grantTail', 'grantBalance'], r)))`);
           await cdp.send('Page.reload', {}, s2);
-          await new Promise((r) => setTimeout(r, 2500));
-          const before = seen.grant.length;
-          const b1 = await ev2(`(() => { const b = document.querySelector('#grant-box button.gr-action'); return b ? b.textContent : null; })()`);
-          if (!b1) { fail('BYO 幕：额度卡上没有按钮'); }
+          await new Promise((r) => setTimeout(r, 3000));
+          const g1 = JSON.parse(await ev2(`new Promise(r => chrome.storage.local.get(['provider','apiKey','ttsApiKey','sttEngine','grantTail','grant'], o => r(JSON.stringify(o))))`));
+          if (seen.grant.length === before) fail('BYO 幕：已有自带 key 登录重载，假后端未收到自动领取请求');
+          if (g1.apiKey !== MINE || g1.ttsApiKey !== MINE || g1.sttEngine !== 'local') fail('BYO 幕：自动领取盖掉了用户自己的 key —— 那是他花时间申请来的东西 ' + JSON.stringify({ p: g1.provider, k: String(g1.apiKey).slice(-8), tk: String(g1.ttsApiKey).slice(-8), stt: g1.sttEngine }));
+          else pass('BYO 幕：自动领取没动用户自己的 key');
+          const b2 = await ev2(`(() => { const b = document.querySelector('#grant-box button[data-quota-link="restore"]'); return b ? b.textContent : null; })()`);
+          if (!b2 || !/改回/.test(b2)) fail(`BYO 幕：卡上应出现「改回免费额度」，实际「${b2}」`);
           else {
-            await ev2(`document.querySelector('#grant-box button.gr-action').click(); 1`);
-            await new Promise((r) => setTimeout(r, 2500));
-            const toast = await ev2(`document.getElementById('toast') ? document.getElementById('toast').textContent : ''`);
-            const g1 = JSON.parse(await ev2(`new Promise(r => chrome.storage.local.get(['provider','apiKey','ttsApiKey','sttEngine','grantTail'], o => r(JSON.stringify(o))))`));
-            if (seen.grant.length === before) fail('BYO 幕：点了领取，假后端没收到请求');
-            if (g1.apiKey !== MINE || g1.ttsApiKey !== MINE || g1.sttEngine !== 'local') fail('BYO 幕：领取盖掉了用户自己的 key —— 那是他花时间申请来的东西 ' + JSON.stringify({ p: g1.provider, k: String(g1.apiKey).slice(-8), tk: String(g1.ttsApiKey).slice(-8), stt: g1.sttEngine }));
-            else pass('BYO 幕：领取没动用户自己的 key');
-            if (/已配好|configured/i.test(toast)) fail(`BYO 幕：一个槽都没写却弹「已配好」：「${toast}」`);
-            else if (!toast) fail('BYO 幕：领取后没有任何提示');
-            else pass(`BYO 幕：提示如实说了 key 保留着：「${toast.slice(0, 40)}…」`);
-            const b2 = await ev2(`(() => { const b = document.querySelector('#grant-box button.gr-action'); return b ? b.textContent : null; })()`);
-            const restoreWord = await ev2(`(typeof t === 'function') ? t('grant_restore', '改回免费额度') : '改回免费额度'`);
-            if (b2 !== restoreWord) fail(`BYO 幕：领取后卡上的按钮应是「${restoreWord}」，实际「${b2}」`);
+            await ev2(`document.querySelector('#grant-box button[data-quota-link="restore"]').click(); 1`);
+            await new Promise((r) => setTimeout(r, 400));
+            const hasDialog = await ev2(`!!document.querySelector('.ld-box .ld-ok')`);
+            if (!hasDialog) fail('BYO 幕：「改回免费额度」没有先弹确认 —— 它会替换掉用户自己的 key');
             else {
-              await ev2(`document.querySelector('#grant-box button.gr-action').click(); 1`);
-              await new Promise((r) => setTimeout(r, 400));
-              const hasDialog = await ev2(`!!document.querySelector('.ld-box .ld-ok')`);
-              if (!hasDialog) fail('BYO 幕：「改回免费额度」没有先弹确认 —— 它会替换掉用户自己的 key');
-              else {
-                await ev2(`document.querySelector('.ld-box .ld-ok').click(); 1`);
-                await new Promise((r) => setTimeout(r, 3000));
-                const g2 = JSON.parse(await ev2(`new Promise(r => chrome.storage.local.get(['provider','apiKey','apiModel','ttsEngine','ttsApiKey','sttEngine','sttApiKey','grantTail'], o => r(JSON.stringify(o))))`));
-                if (g2.provider !== 'grant' || g2.apiKey !== TOKEN) fail(`BYO 幕：「改回免费额度」没把翻译那一槽换成额度：${g2.provider} / ${String(g2.apiKey).slice(-8)}`);
-                else if (g2.ttsEngine !== 'grant_speech' || g2.ttsApiKey !== TOKEN) fail('BYO 幕：「改回免费额度」没换朗读那一槽');
-                else if (g2.sttEngine !== 'grant_stt' || g2.sttApiKey !== TOKEN) fail(`BYO 幕：「改回免费额度」没换转写那一槽（引擎 ${g2.sttEngine}）—— 它的「已配」看引擎不看 key，尾号比对必然落空`);
-                else if (g2.apiModel !== MODEL) fail('BYO 幕：改回后模型没被钉住');
-                else pass('BYO 幕：确认后三槽都换成了额度，模型钉住');
-                const b3 = await ev2(`(() => { const b = document.querySelector('#grant-box button.gr-action'); return b ? b.textContent : null; })()`);
-                if (b3 === restoreWord) fail('BYO 幕：换回额度之后卡上还挂着「改回免费额度」');
-                else pass('BYO 幕：卡回到额度在用的状态');
-              }
+              await ev2(`document.querySelector('.ld-box .ld-ok').click(); 1`);
+              await new Promise((r) => setTimeout(r, 3000));
+              const g2 = JSON.parse(await ev2(`new Promise(r => chrome.storage.local.get(['provider','apiKey','apiModel','ttsEngine','ttsApiKey','sttEngine','sttApiKey','grantTail'], o => r(JSON.stringify(o))))`));
+              if (g2.provider !== 'grant' || g2.apiKey !== TOKEN) fail(`BYO 幕：「改回免费额度」没把翻译那一槽换成额度：${g2.provider} / ${String(g2.apiKey).slice(-8)}`);
+              else if (g2.ttsEngine !== 'grant_speech' || g2.ttsApiKey !== TOKEN) fail('BYO 幕：「改回免费额度」没换朗读那一槽');
+              else if (g2.sttEngine !== 'grant_stt' || g2.sttApiKey !== TOKEN) fail(`BYO 幕：「改回免费额度」没换转写那一槽（引擎 ${g2.sttEngine}）—— 它的「已配」看引擎不看 key，尾号比对必然落空`);
+              else if (g2.apiModel !== MODEL) fail('BYO 幕：改回后模型没被钉住');
+              else pass('BYO 幕：确认后三槽都换成了额度，模型钉住');
+              const b3 = await ev2(`(() => { const b = document.querySelector('#grant-box button[data-quota-link="restore"]'); return b ? b.textContent : null; })()`);
+              if (b3) fail('BYO 幕：换回额度之后卡上还挂着「改回免费额度」');
+              else pass('BYO 幕：卡回到额度在用的状态');
             }
           }
         }

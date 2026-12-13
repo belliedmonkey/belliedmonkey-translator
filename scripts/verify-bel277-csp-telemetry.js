@@ -128,12 +128,23 @@ async function main() {
         out.flush = await MTTelemetry.flush();
         // ② SW 侧结局计数：必须在下面故意拒一个外站 URL **之前**读 —— 那次拒绝
         //    本来就会 +1 errors / +1 dropped，不能拿来判正常发送。
-        out.stats = await new Promise((resolve) => {
-          try {
-            chrome.storage.local.get(['mtSwTelemetrySent', 'mtSwTelemetryErrors',
-              'mtSwTelemetryDropped', 'mtSwTelemetryLastError'], (r) => resolve(r || {}));
-          } catch (_) { resolve({}); }
-        });
+        //    SW 的 telemetryStatsUpdate 在 sendResponse 之后异步落盘 chrome.storage.local，
+        //    这里轮询等待其落盘（最多 2s），避免偶发竞态读到空对象。
+        out.stats = await (async () => {
+          const readStats = () => new Promise((resolve) => {
+            try {
+              chrome.storage.local.get(['mtSwTelemetrySent', 'mtSwTelemetryErrors',
+                'mtSwTelemetryDropped', 'mtSwTelemetryLastError'], (r) => resolve(r || {}));
+            } catch (_) { resolve({}); }
+          });
+          const until = Date.now() + 2000;
+          let st = await readStats();
+          while (!(Number(st.mtSwTelemetrySent) >= 1) && Date.now() < until) {
+            await new Promise((r) => setTimeout(r, 50));
+            st = await readStats();
+          }
+          return st;
+        })();
         // ③ SW 对非本 build URL 必须拒绝。
         out.rejected = await new Promise((resolve) => {
           chrome.runtime.sendMessage({ action: 'telemetrySend', url: 'https://evil.test/functions/v1/bt-ingest',

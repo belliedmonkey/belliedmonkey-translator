@@ -87,7 +87,7 @@ const XB_WANT = (() => {
 
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' };
 
-setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.exit(2); }, 60000).unref();
+setTimeout(() => { console.log('\n✗ 超时（150s），没有结论'); process.exit(2); }, 150000).unref();
 
 (async () => {
   for (const f of ['Main.html', 'Script.js', 'Style.css']) {
@@ -353,13 +353,47 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
             model: vis(document.getElementById('tts-model-field')),
           });
 
-          // 必须先真的进设置页：祖先 hidden 时 offsetParent 对每一个后代都是 null，
+          const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          const clickMode = async (id) => {
+            document.getElementById(id).click();
+            await wait(50);
+            const ok = document.querySelector('.ld-box .ld-ok');
+            if (ok) { ok.click(); await wait(80); }
+          };
+          const openPane = async (pane) => {
+            const wide = window.matchMedia('(min-width: 720px)').matches;
+            const subBack = document.getElementById('settings-subpage-back');
+            if (!wide && subBack && subBack.offsetParent !== null) { subBack.click(); await wait(60); }
+            if (pane === 'sec-engines') {
+              if (wide) {
+                const feat = document.querySelector('#settings-nav [data-sec="sec-features"]');
+                if (feat) { feat.click(); await wait(80); }
+                const row = document.getElementById('wide-engine-keys-row');
+                if (row) { row.click(); await wait(80); }
+              } else {
+                const row = document.getElementById('engine_keys_row');
+                if (row) { row.click(); await wait(80); }
+              }
+            } else if (pane === 'sec-langpacks') {
+              if (wide) {
+                const nav = document.querySelector('#settings-nav [data-sec="sec-langpacks"]');
+                if (nav) { nav.click(); await wait(80); }
+              } else {
+                const row = document.getElementById('settings-row-tts-mode');
+                if (row) { row.click(); await wait(80); }
+              }
+            }
+          };
+
+          // 必须先真的进设置页并打开对应子页：祖先 hidden 时 offsetParent 对每一个后代都是 null，
           // 于是「全部不可见」，这条断言会以一种看起来很像真发现的方式全线报错。
+          // BEL-231 / Wave 1：翻译与解析（#notes-core）在 #sec-engines；语音/转写（#tts-core / #stt-core）在 #sec-langpacks。
           document.getElementById('gear').click();
-          await new Promise((r) => setTimeout(r, 120));
+          await wait(120);
+          await openPane('sec-engines');
           // 详细档才谈得上字段显隐 —— 快速档整批 .adv-only 是收起来的。
-          document.getElementById('mode-detail').click();
-          await new Promise((r) => setTimeout(r, 60));
+          await clickMode('mode-detail');
+          await openPane('sec-langpacks');
           const first = firstLook();
 
           // ── 未配置时点「试听一句」，界面不许说「播放中」──────────────────
@@ -372,7 +406,7 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
           // 判据是状态行的**文字**而不是 speak() 的返回值：用户看见的就是这行字，
           // 而「必然失败的按钮 + 一句谎话」正是它当时的样子。
           document.getElementById('btn-tts-test').click();
-          await new Promise((r) => setTimeout(r, 300));
+          await wait(300);
           const preview = {
             engine: (document.getElementById('tts-engine') || {}).value,
             note: (document.getElementById('test-tts-note').textContent || '').trim(),
@@ -381,11 +415,12 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
           const bad = [];
           let checked = 0;
           for (const [slot, prefix, selId, entries] of cases) {
+            await openPane(slot === 'notes' ? 'sec-engines' : 'sec-langpacks');
             const sel = document.getElementById(selId);
             for (const e of entries) {
               sel.value = e.id;
               sel.dispatchEvent(new Event('change'));
-              await new Promise((r) => setTimeout(r, 20));
+              await wait(20);
               const want = EngineFields.visibility(e);
               const got = rows(prefix);
               checked += 1;
@@ -396,19 +431,18 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
               }
             }
           }
+          await openPane('sec-engines');
           // 不变量（interaction-spec「一键配置与逐引擎配置永不同屏」）：两档互斥，
           // 且快速档必须有一条**可见**的路通向详细档 —— 「只藏不给路是退化，不是简化」。
           const anyVis = (sel) => [...document.querySelectorAll(sel)].some((e) => vis(e));
           const tabsHidden = !vis(document.getElementById('mode-tabs'));
-          document.getElementById('mode-quick').click();
-          await new Promise((r) => setTimeout(r, 80));
+          await clickMode('mode-quick');
           const quick = {
             adv: anyVis('#app-settings .adv-only'),
             card: anyVis('#app-settings .quick-only'),
             path: vis(document.getElementById('mode-detail')),
           };
-          document.getElementById('mode-detail').click();
-          await new Promise((r) => setTimeout(r, 80));
+          await clickMode('mode-detail');
           const detail = {
             adv: anyVis('#app-settings .adv-only'),
             card: anyVis('#app-settings .quick-only'),
@@ -416,8 +450,7 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
           // 一键卡按下「配好」之后必须还在：key 还在框里、三行「测试中…」看得见。
           // 2026-09-06 用户报：粘贴 key → 点按钮 → 密码消失。真因是 applyQuickSetup 写盘后
           // paint() 重画整页，而 setupQuickCard 清空重建了这张卡。自检本身打桩掉（不发网络）。
-          document.getElementById('mode-quick').click();
-          await new Promise((r) => setTimeout(r, 80));
+          await clickMode('mode-quick');
           let apply = { present: false };
           const qk = document.getElementById('qs-key'), qb = document.getElementById('qs-apply');
           if (qk && qb) {
@@ -425,13 +458,13 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
             try { window.EngineTest.translation = stub; window.EngineTest.tts = stub; window.EngineTest.stt = stub; } catch (_) {}
             qk.value = 'sk-gate-0123456789'; qk.dispatchEvent(new Event('input', { bubbles: true }));
             qb.click();
-            await new Promise((r) => setTimeout(r, 900));
+            await wait(900);
             const qk2 = document.getElementById('qs-key'), qr = document.getElementById('qs-res');
             apply = { present: true, kept: !!qk2 && qk2.value === 'sk-gate-0123456789', sameNode: qk2 === qk,
               resVisible: !!qr && vis(qr), rows: qr ? qr.querySelectorAll('li').length : 0 };
           }
           document.getElementById('settings-back').click();
-          await new Promise((r) => setTimeout(r, 60));
+          await wait(60);
           return JSON.stringify({ bad, checked, slots: Object.keys(SL).length, tabsHidden, quick, detail, first, preview, apply });
         })()`, awaitPromise: true, returnByValue: true }, sessionId);
       const fv = JSON.parse(fx.result.value);
@@ -565,14 +598,15 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
             // 默认两个设备包「就绪」（boot 落首页）。window.__mtPacksReady === false 时切到
             // 「未就绪」——首启包屏（屏 2）只有在未就绪时才画，包屏的语言下拉判据要那一次重载。
             const ready = window.__mtPacksReady !== false;
-            if (window.NativeSpeech && window.NativeSpeech.probe) window.NativeSpeech.probe = ready ? async () => ({ ready: true, ok: true, assets: 'installed' }) : async () => ({ ready: false, ok: false, assets: 'missing' });
+            if (window.NativeSpeech && window.NativeSpeech.probe) window.NativeSpeech.probe = () => Promise.resolve(window.__mtPacksReady !== false ? { ready: true, ok: true, assets: 'installed' } : { ready: false, ok: false, assets: 'missing' });
             if (window.NativeSpeech && window.NativeSpeech.ensureAssets) window.NativeSpeech.ensureAssets = async () => ({ ok: true });
-            if (window.NativeSpeech && window.NativeSpeech.lidProbe) window.NativeSpeech.lidProbe = async () => ({ ok: ready });
-            if (window.NativeSpeech && window.NativeSpeech.vadProbe) window.NativeSpeech.vadProbe = async () => ({ ok: ready });
+            if (window.NativeSpeech && window.NativeSpeech.lidProbe) window.NativeSpeech.lidProbe = async () => ({ ok: window.__mtPacksReady !== false });
+            if (window.NativeSpeech && window.NativeSpeech.vadProbe) window.NativeSpeech.vadProbe = async () => ({ ok: window.__mtPacksReady !== false });
             if (window.NativeSpeech && window.NativeSpeech.ensureLid) window.NativeSpeech.ensureLid = async () => ({ ok: true });
             if (window.NativeSpeech && window.NativeSpeech.ensureVad) window.NativeSpeech.ensureVad = async () => ({ ok: true });
             if (window.NativeSpeech && window.NativeSpeech.networkKind) window.NativeSpeech.networkKind = async () => 'wifi';
-            if (window.LearnTTS && window.LearnTTS.deviceStatus) window.LearnTTS.deviceStatus = ready ? async () => ({ ready: true }) : async () => ({ ready: false });
+            if (window.LearnTTS && window.LearnTTS.deviceStatus) window.LearnTTS.deviceStatus = async () => (window.__mtPacksReady !== false ? { ready: true, langs: ['zh', 'en'] } : { ready: false, langs: [] });
+            if (window.LearnTTS && window.LearnTTS.ensureDeviceReady) window.LearnTTS.ensureDeviceReady = async () => { window.__mtPacksReady = true; return { ok: true, langs: ['zh', 'en'] }; };
             // 夹具会话是假 token：boot 的同步会 401，App 会自己登出并把会话删掉。
             // 门禁要测的不是登录，所以把 signOut 桩成空操作，让会话在场即可。
             // 直接在页面里把「当前会话」钉住：两个 flavor 的 auth 后端不同（global 直连
@@ -597,7 +631,8 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
               const _f = window.fetch;
               window.fetch = function (input) {
                 const u = typeof input === 'string' ? input : (input && input.url) || '';
-                if (u.indexOf('supabase.co') >= 0) return Promise.reject(new TypeError('fixture: backend blocked'));
+                const bHost = (() => { try { return new URL(window.MT_BACKEND && window.MT_BACKEND.url || '').hostname; } catch (_) { return ''; } })();
+                if (u.indexOf('supabase.co') >= 0 || (bHost && u.indexOf(bHost) >= 0)) return Promise.reject(new TypeError('fixture: backend blocked'));
                 return _f.apply(this, arguments);
               };
             }
@@ -951,28 +986,20 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
       // 而那个余量在真机上根本不存在（2026-09-01 用户截图里按钮就是没了）。
       await cdp.send('Emulation.setDeviceMetricsOverride',
         { width: 320, height: 480, deviceScaleFactor: 1, mobile: true }, sessionId);
-      // ─── 首跑：资源包下完 ⇒ 点「进入实时听译」才离开（改稿 F，2026-10-11）────────
-      // 2026-10-03 的形状是点一次「下载并继续」就落首页。改稿 F 在中间加了一屏：
-      // 下完停住，按钮变成「进入实时听译」，再点一次才离开。离开后打开听译页
-      // （#app-listen 盖住 #signed-in）。门禁要的仍是「首启结束」：包屏藏起、
-      // 首页或听译页在、引导不开、登录屏不露、onboardSeen 落一次。
-      // 内联 reset/reopen（它们在本块**之后**才定义 —— 这里引用会踩 TDZ）。
-      await cdp.send('Runtime.evaluate', { expression: `new Promise((r) => chrome.storage.local.remove(['onboardSeen', 'onboardResume', 'extBannerDoneAt', 'engineChosen', 'onboardIntent', 'provider', 'apiKey'], () => chrome.storage.local.set({}, r)))`, awaitPromise: true }, sessionId);
+      // ─── 首跑：资源包下完 ⇒ 自动离开落首页（N24v2 D-03，c54fc5ed）────────────────
+      // 2026-10-28 N24v2 D-03：下完不停在「好了」页、没有「进入实时听译」挡路，齐态自动 dismiss
+      // 回首页（#signed-in），不自动开听译（#app-listen 保持 hidden）。先在未就绪选包态扫一遍
+      // #firstrun-packs 的深浅色对比度，再点 #packs-go 触发下载并断言齐态自动离开、onboardSeen /
+      // listenPacksDone 落盘。
+      const nrD3 = await cdp.send('Page.addScriptToEvaluateOnNewDocument',
+        { source: "window.__mtPacksReady = false; try { localStorage.removeItem('mt:listenPacksDone'); } catch (_) {}" }, sessionId);
+      await cdp.send('Runtime.evaluate', { expression: `new Promise((r) => chrome.storage.local.remove(['onboardSeen', 'onboardResume', 'extBannerDoneAt', 'engineChosen', 'onboardIntent', 'provider', 'apiKey', 'listenPacksDone'], () => chrome.storage.local.set({}, r)))`, awaitPromise: true }, sessionId);
       await cdp.send('Page.reload', {}, sessionId);
       await new Promise((r) => setTimeout(r, 1500));
-      // 重载清掉页面上的 __sweep。下完、还停在包屏时先扫一遍深浅色，再点离开。
       await installSweep(cdp, sessionId);
-      const driveDone = `(async () => {
-          const $ = (id) => document.getElementById(id);
-          const sec = () => $('firstrun-packs');
-          const phase = () => (sec() && sec().getAttribute('data-phase')) || '';
-          if (phase() !== 'done') $('packs-go').click();
-          const t0 = Date.now();
-          while (Date.now() - t0 < 8000 && phase() !== 'done') await new Promise((r) => setTimeout(r, 40));
-          return phase();
-        })()`;
-      const ph = await cdp.send('Runtime.evaluate', { expression: driveDone, awaitPromise: true, returnByValue: true }, sessionId);
-      need((ph.result || {}).value === 'done', '资源包没有下到「都下好了」：' + ((ph.result || {}).value));
+      const packShown = await cdp.send('Runtime.evaluate', { expression: `JSON.stringify({ hidden: document.getElementById('firstrun-packs').hidden, phase: document.getElementById('firstrun-packs').getAttribute('data-phase') || '' })`, returnByValue: true }, sessionId);
+      const ps = JSON.parse(packShown.result.value);
+      need(!ps.hidden, '首启包屏在未就绪且无 listenPacksDone 时没显示：' + JSON.stringify(ps));
       const packBad = await sweepBoth(cdp, sessionId, '#firstrun-packs');
       need(packBad.length === 0, '【首启包屏】看不清的文字: ' + packBad.slice(0, 6).join(' | ')
         + (packBad.length > 6 ? ` …共 ${packBad.length} 处` : ''));
@@ -981,27 +1008,27 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
           const $ = (id) => document.getElementById(id);
           const g = (k) => new Promise((r) => chrome.storage.local.get([k], (v) => r((v || {})[k])));
           const sec = () => $('firstrun-packs');
-          const phase = () => (sec() && sec().getAttribute('data-phase')) || '';
           const left = () => {
             const s = sec();
-            if (!s || !s.hidden) return false;
-            const listen = $('app-listen');
-            return (listen && !listen.hidden) || !$('signed-in').hidden;
+            return !!(s && s.hidden && !$('signed-in').hidden);
           };
-          if (!left() && phase() === 'done') $('packs-go').click();
+          $('packs-go').click();
           const t0 = Date.now();
-          while (Date.now() - t0 < 4000 && !left()) await new Promise((r) => setTimeout(r, 40));
+          while (Date.now() - t0 < 8000 && !left()) await new Promise((r) => setTimeout(r, 40));
           return JSON.stringify({ onboardHidden: $('onboard').hidden,
-            home: !$('signed-in').hidden || ($('app-listen') && !$('app-listen').hidden),
+            home: !$('signed-in').hidden,
             listen: !!($('app-listen') && !$('app-listen').hidden),
             packsHidden: sec().hidden, outHidden: $('signed-out').hidden,
-            seen: !!(await g('onboardSeen')) });
+            seen: !!(await g('onboardSeen')), packsDone: !!(await g('listenPacksDone')) });
         })()`, awaitPromise: true, returnByValue: true }, sessionId);
+      await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: nrD3.identifier }, sessionId).catch(() => {});
       const fr = JSON.parse(frOb.result.value);
-      need(fr.packsHidden && fr.home, '点了「进入实时听译」之后没有离开包屏：' + JSON.stringify(fr));
+      need(fr.packsHidden && fr.home, 'N24v2 D-03：资源包下完后没有自动离开包屏落回首页：' + JSON.stringify(fr));
+      need(!fr.listen, 'N24v2 D-03：资源包齐态自动进首页，不得自动打开听译页：' + JSON.stringify(fr));
       need(fr.onboardHidden, '引导屏又被打开了 —— 2026-10-03 裁定：就绪直接离开首启');
       need(fr.outHidden, '离开首启时登录屏还露着');
       need(fr.seen, '离开首启时没有把 onboardSeen 落一次（老客户端与遥测的 step 枚举还读它）');
+      need(fr.packsDone, '资源包下完没有把 listenPacksDone 落盘');
     }
     // Style.css 404s silently; without this the page still "works" and looks broken.
     need(!!o.styled, '样式没加载 —— Style.css 的路径又错了');
@@ -1026,30 +1053,69 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
     need(o.sttEngineCount === o.sttEngineWant && o.sttEngineWant > 1,
       '转写引擎选择器与注册表不同步：' + o.sttEngineCount + ' 项，应为 ' + o.sttEngineWant);
 
-    // ─── 档位只管「引擎与密钥」一节（2026-09-17 设置页信息架构；interaction-spec）────────
-    // ②③④ 三节与档位无关、永远可见；.adv-only / .quick-only 只许出现在第一节里；四个功能块首行有「依赖」行。
+    // ─── 档位只管「引擎与密钥」一节（2026-09-17 设置页信息架构；BEL-231 / Wave 1 SettingsShell）────────
+    // ②③④ 子页与档位无关、切入即永远可见；.adv-only / .quick-only 只许出现在 #sec-engines 里；四个功能块首行有「依赖」行。
     {
       const r = await cdp.send('Runtime.evaluate', { expression: `(async () => {
         const vis = (el) => !!(el && el.offsetParent !== null); const $ = (id) => document.getElementById(id);
-        $('gear').click(); await new Promise((r) => setTimeout(r, 120));
-        $('mode-quick').click(); await new Promise((r) => setTimeout(r, 80));
-        const pick = () => ({ ttsMode: vis($('tts-mode')), daily: vis($('daily')), counts: vis($('settings-counts')),
-          ttsEngine: vis($('tts-engine')), sttEngine: vis($('stt-engine')), card: vis($('quick-setup-card')), hint: vis($('app-adv-hint-go')) });
-        const quick = Object.assign(pick(), {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const openPane = async (pane) => {
+          const wide = window.matchMedia('(min-width: 720px)').matches;
+          const subBack = $('settings-subpage-back');
+          if (!wide && subBack && subBack.offsetParent !== null) { subBack.click(); await wait(60); }
+          const go = async (el) => { if (el) { el.click(); await wait(80); } };
+          if (pane === 'sec-engines') {
+            if (wide) { await go(document.querySelector('#settings-nav [data-sec="sec-features"]')); await go($('wide-engine-keys-row')); }
+            else await go($('engine_keys_row'));
+          } else if (pane === 'sec-langpacks') {
+            if (wide) await go(document.querySelector('#settings-nav [data-sec="sec-langpacks"]'));
+            else await go($('settings-row-tts-mode'));
+          } else if (pane === 'sec-corpus') {
+            if (wide) { await go(document.querySelector('#settings-nav [data-sec="sec-account"]')); await go($('wide-row-corpus')); }
+            else await go($('settings-row-corpus'));
+          }
+        };
+        const clickMode = async (id) => {
+          $(id).click(); await wait(50);
+          const ok = document.querySelector('.ld-box .ld-ok');
+          if (ok) { ok.click(); await wait(80); }
+        };
+        const pick = async () => {
+          await openPane('sec-langpacks');
+          const ttsMode = vis($('tts-mode')), daily = vis($('daily')),
+            ttsEngine = vis($('tts-engine')), sttEngine = vis($('stt-engine'));
+          await openPane('sec-corpus');
+          const counts = vis($('settings-counts'));
+          await openPane('sec-engines');
+          return { ttsMode, daily, counts, ttsEngine, sttEngine,
+            notesProvider: vis($('notes-provider')),
+            card: vis($('quick-setup-card')), hint: vis($('app-adv-hint-go')) };
+        };
+        $('gear').click(); await wait(120);
+        await openPane('sec-engines');
+        await clickMode('mode-quick');
+        const quick = Object.assign(await pick(), {
           advOutside: [...document.querySelectorAll('#app-settings .adv-only')].filter((e) => !e.closest('#sec-engines')).length,
           quickOutside: [...document.querySelectorAll('#app-settings .quick-only')].filter((e) => !e.closest('#sec-engines')).length,
           deps: ['dep-review', 'dep-drive', 'dep-listen', 'dep-docs'].map((id) => ($(id) || {}).textContent || '') });
-        $('mode-detail').click(); await new Promise((r) => setTimeout(r, 80));
-        const detail = pick();
-        $('mode-quick').click(); $('settings-back').click(); await new Promise((r) => setTimeout(r, 120));   // 收尾：别把设置页留给下面的首页扫描
+        await clickMode('mode-detail');
+        const detail = await pick();
+        await clickMode('mode-quick');
+        const subBack = $('settings-subpage-back');
+        if (subBack && subBack.offsetParent !== null) { subBack.click(); await wait(60); }
+        $('settings-back').click(); await wait(120);   // 收尾：别把设置页留给下面的首页扫描
         return JSON.stringify({ quick, detail });
       })()`, awaitPromise: true, returnByValue: true }, sessionId);
       if (r.exceptionDetails) throw new Error('档位作用域断言失败: ' + ((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text));
       const m = JSON.parse(r.result.value);
-      need(m.quick.ttsMode && m.quick.daily && m.quick.counts, '快速档里②③节的控件该可见（语音模式 / 每日新卡 / 学习库计数），实际 ' + JSON.stringify(m.quick));
-      need(!m.quick.ttsEngine && !m.quick.sttEngine && m.quick.card && !m.quick.hint, '快速档不该露引擎下拉与「一键配置在快速里」、该有一键卡，实际 ' + JSON.stringify(m.quick));
-      need(m.quick.advOutside === 0 && m.quick.quickOutside === 0, '.adv-only / .quick-only 只许出现在「引擎与密钥」一节里，实际 adv ' + m.quick.advOutside + ' / quick ' + m.quick.quickOutside);
-      need(m.detail.ttsMode && m.detail.daily && m.detail.counts && m.detail.ttsEngine && m.detail.sttEngine && !m.detail.card && m.detail.hint, '详细档里②③节照旧可见、引擎下拉出来、一键卡收起、顶上有「一键配置在快速里」，实际 ' + JSON.stringify(m.detail));
+      need(m.quick.ttsMode && m.quick.daily && m.quick.counts && m.quick.ttsEngine && m.quick.sttEngine,
+        '快速档里非引擎与密钥子页的控件该可见（语音模式 / 每日新卡 / 学习库计数 / 朗读与转写），实际 ' + JSON.stringify(m.quick));
+      need(!m.quick.notesProvider && m.quick.card && !m.quick.hint,
+        '快速档不该露分项翻译下拉与「一键配置在快速里」、该有一键卡，实际 ' + JSON.stringify(m.quick));
+      need(m.quick.advOutside === 0 && m.quick.quickOutside === 0,
+        '.adv-only / .quick-only 只许出现在「引擎与密钥」一节里，实际 adv ' + m.quick.advOutside + ' / quick ' + m.quick.quickOutside);
+      need(m.detail.ttsMode && m.detail.daily && m.detail.counts && m.detail.ttsEngine && m.detail.sttEngine && m.detail.notesProvider && !m.detail.card && m.detail.hint,
+        '详细档里其余子页照旧可见、分项翻译下拉出来、一键卡收起、顶上有「一键配置在快速里」，实际 ' + JSON.stringify(m.detail));
       need(m.quick.deps.every((x) => /依赖|Needs/.test(x)), '四个功能块首行都该有「依赖」行，实际 ' + JSON.stringify(m.quick.deps));
     }
 
@@ -1200,60 +1266,47 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
       // 跳过引导不再留一张「继续设置」卡；onboardResume 那套判据连同 #ob-resume 的 DOM 一起删。
       // 下面「我只要网页翻译 / 意图分叉 / 都要」几段仍然有效：它们走 reset() + reopen() 的
       // 真实启动路径，落到引导第 1 屏后读 dataset.obStep。
-      // ─── 首屏默认「听」（2026-10-02 用户裁定 #547）───────────────────────────────
-      // 这一屏**不再给选项**：没有引擎 chips、没有三条用途出口。离开首屏那一下记
-      // onboard_intent{goal:'listen'} + 落盘 onboardIntent，首页的扩展横幅据此让路；
-      // 网页翻译的配置引导只留在设置页（#webext-setup）。
-      // 判据是**页面上的结构** + **队列里真有那条** + **落盘** + **首页真的没横幅**。
+      // ─── 首屏无意图选项 + N24v2 D-03 自动进首页（不写 onboardIntent / 不开听译）────
+      // #547 撤了用途出口和引擎 chips；N24v2 D-03（c54fc5ed / test/app-firstrun.test.js）
+      // 裁定包齐后自动进首页，不再调 trackIntent('listen') 也不自动开听译；网页翻译配置入口
+      // 留在设置页（#webext-setup）。
+      const nrIt = await cdp.send('Page.addScriptToEvaluateOnNewDocument',
+        { source: "window.__mtPacksReady = false; try { localStorage.removeItem('mt:listenPacksDone'); } catch (_) {}" }, sessionId);
       await cdp.send('Runtime.evaluate', { expression: reset(), awaitPromise: true }, sessionId);
-      // reset() 只清 onboardSeen 那几个键，**不清 tm:queue** —— 前面几块攒下的行会跟着进来，
-      // 于是 `n` 数出来是 2（2026-10-03 实测）。这一块只关心自己这几秒，先把队列清空。
-      await cdp.send('Runtime.evaluate', { expression: `new Promise((r) => chrome.storage.local.remove(['tm:queue'], r))`, awaitPromise: true }, sessionId);
+      await cdp.send('Runtime.evaluate', { expression: `new Promise((r) => chrome.storage.local.remove(['tm:queue', 'listenPacksDone'], r))`, awaitPromise: true }, sessionId);
       await reopen();
       const it = await E(`(async () => {
         try { window.MT_TELEMETRY.allowAutomation = true; } catch (_) {}
         await new Promise((r) => chrome.storage.local.set({ 'tm:on': true }, r));
-        await new Promise((r) => chrome.storage.local.remove(['tm:queue', 'onboardIntent'], r));
+        const q0 = await new Promise((r) => chrome.storage.local.get(['tm:queue'], (v) => r((v || {})['tm:queue'] || [])));
+        const mark0 = q0.filter((x) => x && x.name === 'onboard_intent').length;
         const $ = (id) => document.getElementById(id);
         const vis = (el) => !!(el && el.getClientRects().length);
-        // 改稿 F：第一次点开始下载，下完停在包屏；再点「进入实时听译」才离开，
-        // 并在那一下把默认 onboardIntent=listen 落盘、记一条 onboard_intent。
         const sec = () => $('firstrun-packs');
-        const phase = () => (sec() && sec().getAttribute('data-phase')) || '';
-        if (phase() !== 'done') $('packs-go').click();
-        const t0 = Date.now();
-        while (Date.now() - t0 < 8000 && phase() !== 'done') await new Promise((r) => setTimeout(r, 40));
         const step0 = document.body.dataset.obStep || '';
-        if (sec() && !sec().hidden && phase() === 'done') $('packs-go').click();
-        await new Promise((r) => setTimeout(r, 400));
         const exits = ['ob-webonly', 'ob-intent-listen', 'ob-intent-both'].filter((id) => vis($(id))).length;
         const hasChips = !!$('ob-engines');
-        $('ob-next').click();
-        await new Promise((r) => setTimeout(r, 400));
-        const after = document.body.dataset.obStep || '';
+        $('packs-go').click();
+        const t0 = Date.now();
+        while (Date.now() - t0 < 8000 && !(sec() && sec().hidden && !$('signed-in').hidden)) {
+          await new Promise((r) => setTimeout(r, 40));
+        }
+        await new Promise((r) => setTimeout(r, 200));
         const q = await new Promise((r) => chrome.storage.local.get(['tm:queue', 'onboardIntent'], (v) => r(v || {})));
-        const intents = (q['tm:queue'] || []).filter((x) => x && x.name === 'onboard_intent');
-        window.show('ios'); await new Promise((r) => setTimeout(r, 30));
-        const banner = !$('ext-banner').hidden;
-        return JSON.stringify({ step0, exits, hasChips, after, stored: q.onboardIntent || '', n: intents.length,
-          props: intents.length ? intents[0].props : null, banner,
-          settingsEntry: !!$('webext-setup'),
-          hasSpec: !!(window.MT_TELEMETRY && window.MT_TELEMETRY.spec) });
+        const intents = (q['tm:queue'] || []).filter((x) => x && x.name === 'onboard_intent').slice(mark0);
+        return JSON.stringify({ step0, exits, hasChips,
+          packsHidden: !!(sec() && sec().hidden), home: !$('signed-in').hidden,
+          listen: !!($('app-listen') && !$('app-listen').hidden),
+          stored: q.onboardIntent || '', n: intents.length,
+          settingsEntry: !!$('webext-setup') });
       })()`);
+      await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: nrIt.identifier }, sessionId).catch(() => {});
       need(it.step0 === '', '引导屏撤了之后不该再有 obStep：' + JSON.stringify(it));
       need(it.exits === 0, '首屏还有用途出口 —— 2026-10-02 裁定「不再给选项」：' + JSON.stringify(it));
       need(!it.hasChips, '首屏还有引擎 chips（#ob-engines）—— 不再让用户挑模型：' + JSON.stringify(it));
-      // 2026-10-03：没有「离开首屏」这回事了 —— 资源包下完就落首页（上面那一段钉着）。
-      need(it.stored === 'listen', '离开首屏没把默认 onboardIntent=listen 落盘：' + JSON.stringify(it));
+      need(it.packsHidden && it.home && !it.listen, 'N24v2 D-03：包下完该自动落首页且不开听译：' + JSON.stringify(it));
+      need(it.stored === '' && it.n === 0, 'N24v2 D-03：自动进首页不得写 onboardIntent 或发 onboard_intent：' + JSON.stringify(it));
       need(it.settingsEntry, '设置页没有网页翻译配置入口（#webext-setup）—— 它只该在设置页');
-      if (it.hasSpec) {
-        need(it.props && it.props.goal === 'listen', '没记下 onboard_intent{goal:listen}：' + JSON.stringify(it));
-        need(it.n === 1, '一次离开记了 ' + it.n + ' 条 onboard_intent —— 应当只有一条');
-      } else {
-        need(it.n === 0, '中国版产物里竟然攒出了 ' + it.n + ' 条 onboard_intent');
-      }
-      // 默认「听」⇒ 首页不挂扩展横幅（interaction-spec「迎新页意图分叉」）。
-      need(!it.banner, '默认「听」的人首页仍挂着扩展横幅 —— 他不要浏览器扩展');
 
       // ─── 登录失败埋点（telemetry-design §3.14）：交换那条路真的会记一条 auth_fail ──────
       // 判据是**队列里真有那条**，不是「代码里有 track 调用」—— 客户端 shape() 会把白名单外的
@@ -1264,7 +1317,8 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
       const af = await E(`(async () => {
         try { window.MT_TELEMETRY.allowAutomation = true; } catch (_) {}
         await new Promise((r) => chrome.storage.local.set({ 'tm:on': true }, r));
-        await new Promise((r) => chrome.storage.local.remove(['tm:queue'], r));
+        const q0 = await new Promise((r) => chrome.storage.local.get(['tm:queue'], (v) => r((v || {})['tm:queue'] || [])));
+        const mark0 = q0.filter((x) => x && x.name === 'auth_fail').length;
         const realFetch = window.fetch;
         window.fetch = () => Promise.reject(new Error('Load failed'));   // 模拟连不上
         let err = null;
@@ -1273,7 +1327,7 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
         // track() 是**异步**入队（先 await enabled()，再读-改-写队列）—— 不等一下读到的永远是空。
         await new Promise((r) => setTimeout(r, 400));
         const q = await new Promise((r) => chrome.storage.local.get(['tm:queue'], (v) => r((v || {})['tm:queue'] || [])));
-        const rows = q.filter((x) => x && x.name === 'auth_fail');
+        const rows = q.filter((x) => x && x.name === 'auth_fail').slice(mark0);
         return JSON.stringify({ err, n: rows.length, props: rows.length ? rows[0].props : null,
           hasSpec: !!(window.MT_TELEMETRY && window.MT_TELEMETRY.spec) });
       })()`);
@@ -1287,11 +1341,12 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
         need(af.n === 0, '没有 MT_TELEMETRY 的包却攒出了 auth_fail');
       }
 
-      // ─── 设置页文字不许出界：**12 语种 × 最窄视口**（2026-10-03，设计稿已签）────────────
-      // 真机截图：长文案把 .sgroup 顶破。这里逐语种把设置页打开，量每张卡片的
-      // scrollWidth 是否超过 clientWidth（>1px 就是出界）。语种取自 #ui-lang 的真实 option。
+      // ─── 设置页文字不许出界：**12 语种 × 最窄视口**（2026-10-03，设计稿已签；BEL-231 主屏+子页）────
+      // 真机截图：长文案把卡片顶破。这里逐语种在 320px 下打开设置主屏（.settings-group-card）
+      // 并下钻「引擎与密钥」与「浏览器扩展」（.sgroup + ol.steps），量每张可见卡片的几何与 scrollWidth。
       await cdp.send('Emulation.setDeviceMetricsOverride',
         { width: 320, height: 480, deviceScaleFactor: 1, mobile: true }, sessionId);
+      await cdp.send('Runtime.evaluate', { expression: `new Promise((r) => chrome.storage.local.set({ listenPacksDone: 1, onboardSeen: 1 }, r))`, awaitPromise: true }, sessionId);
       const uiLangs = await E(`JSON.stringify([...document.getElementById('ui-lang').options].map((o) => o.value).filter(Boolean))`);
       const over = [];
       for (const loc of uiLangs) {
@@ -1299,36 +1354,37 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
         await cdp.send('Page.reload', {}, sessionId);
         await new Promise((r) => setTimeout(r, 900));
         const r1 = (await E(`(async () => {
-          const gear = document.getElementById('gear'); if (gear) gear.click();
-          await new Promise((r) => setTimeout(r, 500));
-          const cards = [...document.querySelectorAll('#app-settings .sgroup')].filter((c) => c.getClientRects().length);
-          // 主判据＝**几何越界**（设计稿：scrollWidth 在 direction:rtl 下不记左侧溢出，只能作第二重）。
-          // 每个可见后代都与卡片的内容盒（padding/border 之内）比左右两边，任一边超出 1px 即出界。
+          const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          const $ = (id) => document.getElementById(id);
+          const gear = $('gear'); if (gear) gear.click();
+          await wait(300);
           const bad = [];
-          cards.forEach((c, i) => {
-            const cr = c.getBoundingClientRect();
-            const cs = getComputedStyle(c);
-            const L = cr.left + (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.borderLeftWidth) || 0);
-            const R = cr.right - (parseFloat(cs.paddingRight) || 0) - (parseFloat(cs.borderRightWidth) || 0);
-            for (const el of c.querySelectorAll('*')) {
-              if (!el.getClientRects().length) continue;
-              const r = el.getBoundingClientRect();
-              if (!r.width) continue;
-              if (r.left < L - 1 || r.right > R + 1) {
-                bad.push({ i, tag: el.tagName, id: el.id || '', left: Math.round(r.left - L), right: Math.round(r.right - R) });
-                break;
+          let totalCards = 0;
+          const measure = (label) => {
+            const cards = [...document.querySelectorAll('#app-settings .settings-group-card, #app-settings .sgroup')].filter((c) => c.getClientRects().length);
+            totalCards += cards.length;
+            cards.forEach((c, i) => {
+              const cr = c.getBoundingClientRect();
+              const cs = getComputedStyle(c);
+              const L = cr.left + (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.borderLeftWidth) || 0);
+              const R = cr.right - (parseFloat(cs.paddingRight) || 0) - (parseFloat(cs.borderRightWidth) || 0);
+              for (const el of c.querySelectorAll('*')) {
+                if (!el.getClientRects().length) continue;
+                const r = el.getBoundingClientRect();
+                if (!r.width) continue;
+                if (r.left < L - 1 || r.right > R + 1) {
+                  bad.push({ label, i, tag: el.tagName, id: el.id || '', left: Math.round(r.left - L), right: Math.round(r.right - R) });
+                  break;
+                }
               }
-            }
-            if (c.scrollWidth > c.clientWidth + 1) bad.push({ i, hint: 'scrollWidth', sw: c.scrollWidth, cw: c.clientWidth });
-          });
-          // 2026-10-03 真机第二例（**列表编号**）：上面那条逐元素几何比较**看不见标记** ——
-          // 标记不是元素，排版引擎把它画在内容盒之外（真机上编号 x≈44–64，卡片左沿 x=60，
-          // 于是左半截画在卡片外的奶油底上）。判据只能写成**结构**：卡片里的 ol/ul 一律
-          // 用我们自己的计数器（list-style:none），不许把编号交给引擎。
-          // 查**整个 #app-settings**、不按可见性过滤：那张卡在探针里是 hidden 的，
-          // 而真机上它是可见的 —— 上一版只在可见卡片里查，于是这条判据是空的（没红过）。
-          // 反面样本：把 app/style.css 里 "#app-settings .sgroup ol.steps" 那条改成
-          // list-style: decimal，这里必须红；不红就说明判据是摆设。
+              if (c.scrollWidth > c.clientWidth + 1) bad.push({ label, i, hint: 'scrollWidth', sw: c.scrollWidth, cw: c.clientWidth });
+            });
+          };
+          measure('home');
+          if ($('engine_keys_row')) { $('engine_keys_row').click(); await wait(120); measure('engines'); }
+          if ($('settings-subpage-back')) { $('settings-subpage-back').click(); await wait(80); }
+          if ($('settings-row-webext')) { $('settings-row-webext').click(); await wait(120); measure('webext'); }
+          // 2026-10-03 真机第二例（**列表编号**）：卡片里的 ol/ul 一律 list-style:none。
           for (const l of document.querySelectorAll('#app-settings .sgroup ol, #app-settings .sgroup ul')) {
             const ls = getComputedStyle(l);
             if (ls.listStyleType !== 'none') {
@@ -1336,25 +1392,47 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
               break;
             }
           }
-          return JSON.stringify({ n: cards.length, bad });
+          return JSON.stringify({ n: totalCards, bad });
         })()`));
         if (r1.n === 0) over.push(loc + ':没有量到卡片');
         else if (r1.bad.length) over.push(loc + ':' + JSON.stringify(r1.bad));
       }
+      await cdp.send('Runtime.evaluate', { expression: `new Promise((r) => chrome.storage.local.remove(['uiLang'], r))`, awaitPromise: true }, sessionId);
       await cdp.send('Emulation.clearDeviceMetricsOverride', {}, sessionId);
       need(over.length === 0,
         '这些语种在 320px 下卡片被文字顶破（scrollWidth > clientWidth）：' + over.join(' | '));
 
-      // ─── 误点了「我已打开」：设置里能把首页横幅找回来（画布 YEDD4VmT9Pv2htUpoWZ9ZB 板 ⑤）────
-      await cdp.send('Runtime.evaluate', { expression: reset(`{ onboardSeen: 1, extBannerDoneAt: Date.now() }`), awaitPromise: true }, sessionId);
+      // ─── 误点了「我已打开」：设置里能把首页横幅找回来（画布 YEDD4VmT9Pv2htUpoWZ9ZB 板 ⑤；BEL-231 #sec-extbanner）────
+      await cdp.send('Runtime.evaluate', { expression: reset(`{ onboardSeen: 1, listenPacksDone: 1, extBannerDoneAt: Date.now() }`), awaitPromise: true }, sessionId);
       await reopen();
-      const bview = `JSON.stringify({ banner: !document.getElementById('ext-banner').hidden, settings: !document.getElementById('app-settings').hidden,
-        group: !document.getElementById('g-extbanner').hidden, note: document.getElementById('extb-note').textContent,
-        btn: !document.getElementById('extb-restore').hidden, done: !document.getElementById('extb-done').hidden,
-        doneText: document.getElementById('extb-done').textContent, label: TranslationCore.t('app_ext_done', '我已打开') })`;
+      const bview = `JSON.stringify((() => {
+        const $ = (id) => document.getElementById(id);
+        const wide = window.matchMedia('(min-width: 720px)').matches;
+        const row = wide ? $('wide-row-extbanner') : $('settings-row-extbanner');
+        return { banner: !$('ext-banner').hidden, settings: !$('app-settings').hidden,
+          row: !!row, group: !$('g-extbanner').hidden, note: $('extb-note').textContent,
+          btn: !$('extb-restore').hidden, done: !$('extb-done').hidden,
+          doneText: $('extb-done').textContent, label: TranslationCore.t('app_ext_done', '我已打开') };
+      })())`;
+      const openExtBannerPane = `(async () => {
+        const $ = (id) => document.getElementById(id);
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const wide = window.matchMedia('(min-width: 720px)').matches;
+        if (wide) {
+          const feat = document.querySelector('#settings-nav [data-sec="sec-features"]');
+          if (feat) { feat.click(); await wait(80); }
+          const row = $('wide-row-extbanner');
+          if (row) { row.click(); await wait(80); }
+        } else {
+          const row = $('settings-row-extbanner');
+          if (row) { row.click(); await wait(80); }
+        }
+        return 1;
+      })()`;
       const r0 = await E(bview);
       need(!r0.banner, '点过「我已打开」重开 App，横幅又出现了（前提不成立，下面几条会空转）：' + JSON.stringify(r0));
       await cdp.send('Runtime.evaluate', { expression: `(async () => { document.getElementById('gear').click(); await new Promise((r) => setTimeout(r, 400)); return 1; })()`, awaitPromise: true }, sessionId);
+      await cdp.send('Runtime.evaluate', { expression: openExtBannerPane, awaitPromise: true }, sessionId);
       const r1 = await E(bview);
       need(r1.settings && r1.group && r1.btn, '点过「我已打开」之后，设置里没有「Safari 扩展」那一组：' + JSON.stringify(r1));
       need(!/\{done\}/.test(r1.note) && r1.note.includes(r1.label), '「Safari 扩展」那一组说明没把按钮原话填进去：' + JSON.stringify(r1));
@@ -1367,7 +1445,7 @@ setTimeout(() => { console.log('\n✗ 超时（60s），没有结论'); process.
       need(r3.banner, '在设置里恢复之后回到首页，横幅没有当场出现：' + JSON.stringify(r3));
       await cdp.send('Runtime.evaluate', { expression: `(async () => { document.getElementById('gear').click(); await new Promise((r) => setTimeout(r, 400)); return 1; })()`, awaitPromise: true }, sessionId);
       const r4 = await E(bview);
-      need(!r4.group, '没点过「我已打开」（已恢复）时设置里还挂着那一组 —— 一个什么都不会发生的按钮');
+      need(!r4.group && !r4.row, '没点过「我已打开」（已恢复）时设置里还挂着那一组 —— 一个什么都不会发生的按钮');
       await cdp.send('Runtime.evaluate', { expression: `document.getElementById('settings-back').click()`, awaitPromise: true }, sessionId);
 
       await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: injR.identifier }, sessionId).catch(() => {});
