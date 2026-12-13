@@ -468,9 +468,9 @@ button:disabled, input:disabled, select:disabled {
 .dep .dep-unset, .dep .dep-na { color: var(--accent-deep); }
 .card .dep .dep-go { background: none; border: none; padding: 0; margin: 0 0 0 .35em; width: auto; color: var(--link, var(--accent-deep)); font: inherit; cursor: pointer; text-decoration: underline; }
 
-/* N24v2：一键/分项互斥态（结构；像素后补） */
-.mode-tabs button.mode-tab-muted { opacity: .55; }
-.mode-tabs .mode-tab-hint { font-size: .75em; font-weight: 400; opacity: .9; }
+/* N24v2：一键/分项互斥态（与 app/style.css 同口径，守 TST-15 WCAG AA ≥ 4.5:1） */
+.mode-tabs button.mode-tab-muted { opacity: 1; color: var(--text-secondary); }
+.mode-tabs .mode-tab-hint { font-size: .75em; font-weight: 400; opacity: 1; color: var(--text-secondary); }
 
 /* ─── BEL-357 / §10.10 · 双端共享 720px 响应式设置壳（100% Organic token，零新增裸 hex）── */
 #test-tts-note { white-space: pre-line; overflow-wrap: anywhere; }

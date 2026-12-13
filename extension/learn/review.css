@@ -225,8 +225,9 @@ button:hover { border-color: var(--accent); }
   border: 1.5px solid var(--border); color: var(--text-secondary);
 }
 .badge.lit { border-color: var(--sage); color: var(--sage-text); font-weight: 600; }
-/* §5.4 — verified once but past the freshness window: dashed, never dark again. */
-.badge.lit.stale { border-style: dashed; opacity: 0.75; }
+/* §5.4 — verified once but past the freshness window: dashed, never dark again.
+   BEL-368 (TST-15): opacity 0.85 keeps dashed/softer visual state while staying >= 5.2:1 on App warm dark and light grounds. */
+.badge.lit.stale { border-style: dashed; opacity: 0.85; }
 .badge.full { border-color: var(--sage); background: var(--sage); color: #fff; }
 
 .shadow-hint { font-size: 12px; color: var(--text-secondary); margin: -4px 0 8px; }
