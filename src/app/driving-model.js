@@ -507,9 +507,11 @@ async function execSpeak(fx) {
   if (!text) { dispatch('tts_done'); return; }
   // 2026-10-03（用户反馈「段落朗读基本没有断句」）：**按句念，句间留停顿**。
   // 以前是整张卡一次喂进去，合成器没有句间停顿的依据，段落就被读成一条平线。
-  // 切分来自 speech-chunks（唯一来源：预热那条路枚举的是同一批文本，缓存才打得中）。
+  // 切分来自 speech-chunks（唯一来源：预热与预载枚举同一批文本，缓存才打得中）。
+  // 解析行由 notesToLines 按三块切分（生词/短语/语法，块内以 `。` 分隔词条），单行时也不得
+  // 再经 speechChunks 二次切句，否则与预载（segmentsOf）缓存键错位（BEL-367）。
   // **只动音频**：屏上仍按现在的高亮走，没有新的屏上行为。
-  const chunks = speechChunks(text, lang);
+  const chunks = fx.what === 'notes' ? [text] : speechChunks(text, lang);
   for (let i = 0; i < chunks.length; i++) {
     const r = await LearnTTS.speak(chunks[i], lang);
     if (myGen !== gen || mySeq !== speakSeq) return;
@@ -656,26 +658,31 @@ async function openCard() {
 // **不会重复扣费**：解析按 item.id 在 notes.js 去重，音频按 cacheKey 在 tts.js 去重
 // （2026-08-23 加的 in-flight map）—— 预热在途、播放就轮到了，两条路拿到同一个 promise。
 function warmCard(item, myGen, mySeq) {
-  const warm = (text, lang) => {
+  const warmChunks = (text, lang) => {
     if (!text) return;
-    // 2026-10-03：与**播放**枚举同一批文本（speech-chunks 是唯一来源）。
+    // 2026-10-03：与**播放**及**预载**枚举同一批文本（speech-chunks 是唯一来源）。
     // 整段预热会打不中逐句播放的缓存 —— 那正是本文件一直警告的那件事。
     for (const chunk of speechChunks(text, lang)) {
       try { Promise.resolve(LearnTTS.prefetch(chunk, lang)).catch(() => {}); } catch (_) {}
     }
   };
-  warm(item.text, item.lang || '');
-  warm(item.tr || filledTr, item.targetLang || uiLang);
+  const warmLine = (text, lang) => {
+    if (!text) return;
+    try { Promise.resolve(LearnTTS.prefetch(text, lang)).catch(() => {}); } catch (_) {}
+  };
+  warmChunks(item.text, item.lang || '');
+  warmChunks(item.tr || filledTr, item.targetLang || uiLang);
   if (!(playNotes && notesOk)) return;
   try {
     LearnNotes.get(item, uiLang).then((r) => {
       if (myGen !== gen || mySeq !== cardSeq) return;
       // 解析的音频只能等文本回来才知道要合成什么 —— 这就是旧的「解析预取」救不到的
       // 那个空档。渲染文案与 execFetchNotes 用的是同一份标签，两处不会说不一样的话。
-      // 逐行预热，不是整段 —— 播放也是逐行的（§9.5「解析跟读」），两处必须枚举
-      // 同一批文本，否则预热的是另一段话，缓存永远打不中而用户多付一次钱。
+      // 逐行预热且不再经 speechChunks 二次切句 —— 播放（execSpeak）与预载（segmentsOf）
+      // 都是按 notesToLines 整行取缓存键，若用 speechChunks 切开 `生词：a，1。b，2` 反而
+      // 制造无用合成请求并打破「预载完整轮零请求」（BEL-367）。
       const lines = LearnDriving.notesToLines(r && r.data, notesLabels());
-      for (const line of lines) warm(line, uiLang);
+      for (const line of lines) warmLine(line, uiLang);
       // **开卡就把解析铺到封面上（压暗），不等念到那一段。** 否则锁屏在前两遍是
       // 「没有解析」、到第四段突然多出一块，整个版式跳一下 —— 而歌词的形状本来就是
       // 「后面几句你先看得见，念到才点亮」。这里只填内容，高亮仍由 execSpeak 推进。
@@ -701,7 +708,10 @@ function warmNext(myGen, mySeq) {
   if (!nxt) return;
   const warm = (text, lang) => {
     if (!text) return;
-    try { Promise.resolve(LearnTTS.prefetch(text, lang)).catch(() => {}); } catch (_) {}
+    // 与播放 / warmCard / segmentsOf 共用 speechChunks，避免多句卡预热整段而播放读分句（BEL-367）。
+    for (const chunk of speechChunks(text, lang)) {
+      try { Promise.resolve(LearnTTS.prefetch(chunk, lang)).catch(() => {}); } catch (_) {}
+    }
   };
   warm(nxt.text, nxt.lang || '');
   if (nxt.tr) { warm(nxt.tr, nxt.targetLang || uiLang); return; }
@@ -821,10 +831,19 @@ async function buildSession() {
 // 解析**按行**枚举（§9.5「解析跟读」）：播放已经是逐行的，预载要是还按整段算，
 // 路上每张卡都会在解析那几行上现场发请求 —— 直接打破「预载完整轮零请求」。
 function segmentsOf(item, tr, notesLineList) {
-  const segs = [{ text: item.text, lang: item.lang || '' }];
-  if (tr) segs.push({ text: tr, lang: item.targetLang || uiLang });
-  for (const line of notesLineList || []) segs.push({ text: line, lang: uiLang });
-  return segs.filter((x) => x.text);
+  const segs = [];
+  const pushChunks = (text, lang) => {
+    if (!text) return;
+    // 与 execSpeak / warmCard / warmNext 共用 speechChunks，确保多句原文与译文的缓存键完全一致（BEL-367）。
+    for (const chunk of speechChunks(text, lang)) segs.push({ text: chunk, lang });
+  };
+  pushChunks(item.text, item.lang || '');
+  if (tr) pushChunks(tr, item.targetLang || uiLang);
+  // 解析行按 notesToLines 整行枚举（不二次切句），与 execSpeak / warmCard 及 NOTE_LINES_MAX 上界保持一致。
+  for (const line of notesLineList || []) {
+    if (line) segs.push({ text: line, lang: uiLang });
+  }
+  return segs;
 }
 
 // 会话结束那一句「本轮听完了」也要预载。它不属于任何一张卡，所以逐卡遍历天然漏掉它 ——

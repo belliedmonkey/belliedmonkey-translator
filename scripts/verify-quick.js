@@ -427,8 +427,9 @@ async function main() {
     need(j2 && j2.written === 0 && j2.skipped['capture-off'] === 1, 'J: 采集关着时，就算面板页交来了也不该写（门在写入者这一头），实际 ' + JSON.stringify(j2));
     await E(`(AppQuickHost._fromNative({ type: 'quick-result', ok: true, provider: 'custom_chat', ms: 321 }), AppQuickHost._fromNative({ type: 'quick-result', ok: false, code: 'auth', provider: 'custom_chat', status: 401, route: 'direct', ms: 9 }), 'ok')`);
     const tm = JSON.parse(await E(`JSON.stringify(__tm.filter((e) => /^translate_/.test(e.n)))`));
-    need(tm.length === 2 && tm[0].n === 'translate_ok' && tm[0].p.kind === 'quick' && tm[0].p.ms === 321 && tm[1].n === 'translate_fail' && tm[1].p.code === 'auth' && tm[1].p.status === 401 && !('kind' in tm[1].p),
-      'J: quick-result 该由主页面代发 translate_ok{kind:quick} / translate_fail，实际 ' + JSON.stringify(tm));
+    // BEL-247：translate_fail 与 translate_ok 共用 TRANSLATE_KINDS（含 'quick'），以便按功能面拆成功率（build/telemetry.config.js）。
+    need(tm.length === 2 && tm[0].n === 'translate_ok' && tm[0].p.kind === 'quick' && tm[0].p.ms === 321 && tm[1].n === 'translate_fail' && tm[1].p.kind === 'quick' && tm[1].p.code === 'auth' && tm[1].p.status === 401,
+      'J: quick-result 该由主页面代发 translate_ok{kind:quick} / translate_fail{kind:quick}，实际 ' + JSON.stringify(tm));
 
     // ── L. 主页面 · 设置里的「增强取词」（M-5）。假桥记下出站消息；「重开」用重新报一次能力来模拟 ──
     const hostOut = async (type) => JSON.parse(await E(`JSON.stringify(__out.filter((m) => m.type === ${JSON.stringify(type)}))`));
@@ -437,7 +438,22 @@ async function main() {
       relaunch: !document.getElementById('quick-enhanced-actions').hidden && !document.getElementById('quick-enhanced-relaunch').hidden,
       privacy: !document.getElementById('quick-enhanced-actions').hidden, dialog: (document.querySelector('.ld-ok') || {}).textContent || '' })`));
     await E(`(async () => { await new Promise((r) => chrome.storage.local.remove(['quickEnhanced', 'quickEnhancedNote', 'quickEnhancedLost'], r)); document.getElementById('gear').click(); await AppQuickHost._fromNative({ type: 'quick-caps', resident: true, panel: true }); return 'ok'; })()`);
-    await sleep(400);
+    await sleep(300);
+    // Wave 1（BEL-231/357）起 #g-quick 位于独立子页 #sec-quick；经真实设置入口导航进入，确保 L/M 与 surf2 对比度清扫测的是可见页面。
+    await E(`(() => {
+      const narrowRow = document.getElementById('settings-row-quick');
+      if (narrowRow && narrowRow.checkVisibility()) { narrowRow.click(); return 'narrow'; }
+      const railFeat = document.querySelector('#settings-nav [data-sec="sec-features"]');
+      if (railFeat && railFeat.checkVisibility()) railFeat.click();
+      return 'wide-wait';
+    })()`);
+    await sleep(200);
+    await E(`(() => {
+      const wideRow = document.getElementById('wide-row-quick');
+      if (wideRow && wideRow.checkVisibility()) { wideRow.click(); return 'wide'; }
+      return 'ok';
+    })()`);
+    await sleep(300);
     need((await enh()).rowHidden === true, 'L: 原生不报 postEvent（老原生壳）⇒ 增强取词那一行整个不出现');
     await E(`(async () => { await AppQuickHost._fromNative({ type: 'quick-caps', resident: true, panel: true, postEvent: false, appName: 'BelliedMonkey Translator CN' }); return 'ok'; })()`); await sleep(400);
     const l0 = await enh();
@@ -490,7 +506,7 @@ async function main() {
       await AppQuickHost._fromNative({ type: 'quick-caps', resident: true, panel: true, postEvent: false, sck: true, screen: false, loginItem: 'off', appName: 'X' }); return 'ok'; })()`);
     await sleep(500);
     const m0 = { t: await hkRow('translate'), s: await hkRow('shot'), i: await hkRow('input') };
-    need(m0.t.keys === '⌃⌥T' && m0.s.keys === '⌃⌥S' && m0.t.btns.join() === '改,清除' && m0.i.hidden === true, 'M: 默认 ⌃⌥T / ⌃⌥S；「输入翻译」那一行收在「更多选项」里、默认不露，实际 ' + JSON.stringify(m0));
+    need(m0.t.hidden === false && m0.s.hidden === false && m0.t.keys === '⌃⌥T' && m0.s.keys === '⌃⌥S' && m0.t.btns.join() === '改,清除' && m0.i.hidden === true, 'M: 默认 ⌃⌥T / ⌃⌥S 可见；「输入翻译」那一行收在「更多选项」里、默认不露，实际 ' + JSON.stringify(m0));
     need(await E(`document.querySelectorAll('#g-quick .adv-only, #g-quick .quick-only').length`) === 0, 'M: 这一块不许跟全局的「快速 / 详细」档位（那两档只管「引擎与密钥」一节）');
     await E(`(document.querySelector('#quick-more > summary').click(), 'ok')`); await sleep(400);
     const m1 = await hkRow('input');
