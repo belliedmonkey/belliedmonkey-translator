@@ -516,6 +516,18 @@ var LearnStore = (() => {
             s.items.delete(e.id);
             const rk = s.reviews.index('itemId').getAllKeys(e.id);
             rk.onsuccess = () => { for (const seq of rk.result || []) s.reviews.delete(seq); };
+          } else if (!it) {
+            // Card may already have been evicted locally (leaving orphan reviews behind):
+            // user-delete still cleans any review recorded at or before `at`.
+            const rk = s.reviews.index('itemId').getAllKeys(e.id);
+            rk.onsuccess = () => {
+              for (const seq of rk.result || []) {
+                const gr = s.reviews.get(seq);
+                gr.onsuccess = () => {
+                  if (gr.result && (gr.result.at || 0) <= at) s.reviews.delete(seq);
+                };
+              }
+            };
           }
         };
         const gd = s.dels.get(e.id);

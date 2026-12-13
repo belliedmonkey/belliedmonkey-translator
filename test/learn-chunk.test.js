@@ -468,6 +468,29 @@ describe('LearnChunk — user-delete rows (§7.4)', () => {
     eq(dels.get('doomed'), T1);
   });
 
+  test('user delete ledger suppresses older incoming reviews as well as cards', async () => {
+    // Formal-verification finding (NoDeletedReviewResurrection): replay() checked
+    // userDels for incoming cards but not for incoming reviews, resurrecting deleted
+    // review history from older server chunks or exports.
+    const { C, items, reviews } = setup({ dels: [['doomed', T1]] });
+    const older = {
+      header: {},
+      cards: [card('doomed', { createdAt: T0, lastSeenAt: T0 })],
+      sources: [],
+      reviews: [
+        { itemId: 'doomed', grade: 3, at: T0 },       // older than delete -> must be declined
+        { itemId: 'doomed', grade: 2, at: T1 },       // equal to delete -> must be declined
+        { itemId: 'doomed', grade: 3, at: T1 + 10 },  // strictly newer -> re-admitted
+      ],
+      dels: [],
+    };
+    const stats = await C.replay(older, { fromServer: true });
+    eq(items.length, 0, 'deleted card stays declined');
+    eq(stats.reviews, 1, 'only the review strictly newer than delAt may be replayed');
+    eq(reviews.length, 1);
+    eq(reviews[0].at, T1 + 10);
+  });
+
   test('exportBytes carries the full ledger', async () => {
     const src = setup({ items: [card('a')], dels: [['gone', T1]] });
     const { bytes, header } = await src.C.exportBytes(T1);
