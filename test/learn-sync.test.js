@@ -287,6 +287,29 @@ describe('LearnSync — push', () => {
       'an empty chunk would burn quota to say nothing');
   });
 
+  test('a write in the SAME millisecond as push() is never stranded behind syncPushedAt', async () => {
+    // Formal-verification finding (NoPushWatermarkStranding): advancing PUSHED to `at`
+    // while filtering with strict `t > since` silently stranded any item or review written
+    // within the same millisecond `at` after allItems() ran.
+    const store = fakeStore({ meta: { auth: liveSession() } });
+    const posts = [];
+    const fetchFn = fakeFetch([{
+      match: (u, i) => i && i.method === 'POST',
+      reply: (u, i) => { posts.push(JSON.parse(i.body)); return reply(201, [{ seq: posts.length }]); },
+    }]);
+    const { S } = setup({ store, fetch: fetchFn });
+    eq((await S.push(T0)).pushed, 0);
+    // Capture & review land within the same ms T0
+    store.items.push(card('same-ms', { createdAt: T0, lastSeenAt: T0, sched: { lastReviewAt: T0 } }));
+    store.reviews.push({ itemId: 'same-ms', grade: 3, at: T0 });
+    const r2 = await S.push(T0 + 1000);
+    eq(r2.pushed, 1, 'same-ms card must not be stranded behind syncPushedAt');
+    eq(r2.reviews, 1, 'same-ms review must not be stranded behind syncPushedAt');
+    eq(posts.length, 1);
+    const r3 = await S.push(T0 + 2000);
+    eq(r3.pushed, 0, 'must still converge to 0 on the next push');
+  });
+
   // Reversed 2026-08-07 with §8.5 lever 1. This test used to assert the opposite
   // ("candidates never leave the device"), and that assertion is exactly what the
   // host app deadlocks on: a card only enters the deck by being reviewed, so a user
@@ -615,6 +638,31 @@ describe('LearnSync — compaction', () => {
     eq(fetchFn.calls.filter((c) => c.method === 'POST' && !/rpc/.test(c.url)).length, 0);
   });
 
+  test('a device whose syncCursor is BEHIND highWater never compacts (would erase unpulled rows)', async () => {
+    // Formal-verification finding (NoCompactionDataLoss): a non-empty, never-evicted
+    // device that has not pulled up to highWater holds a strict subset of the server log
+    // (missing another device's pushes or a newer-client encrypted chunk). Sweeping
+    // seq <= highWater would permanently erase those unpulled rows.
+    const store = fakeStore({
+      meta: { auth: liveSession(), syncCursor: 44 },
+      items: [card('stale')],
+    });
+    const rows = [];
+    for (let i = 1; i <= 45; i++) rows.push({ seq: i, generation: 0 });
+    const fetchFn = fakeFetch([
+      { match: (u, i) => i && i.method === 'DELETE', reply: () => reply(204, null) },
+      { match: () => true, reply: () => reply(200, rows) },
+    ]);
+    const { S } = setup({ store, fetch: fetchFn });
+
+    const r = await S.compact(T0);
+    eq(r.compacted, 0);
+    eq(r.skipped, 'behind-cursor');
+    eq(fetchFn.calls.filter((c) => c.method === 'DELETE').length, 0,
+      'must not sweep seq 45 before pulling it');
+    eq(fetchFn.calls.filter((c) => c.method === 'POST' && !/rpc/.test(c.url)).length, 0);
+  });
+
   test('a large snapshot is split, and every part is written BEFORE the sweep', async () => {
     // A snapshot is the whole corpus — up to the 20,000-item cap — so it needs the
     // same batching as a push. Splitting does not weaken what compaction rests on:
@@ -624,7 +672,7 @@ describe('LearnSync — compaction', () => {
     // below to recover it.
     const items = [];
     for (let i = 0; i < 450; i++) items.push(card('c' + i));
-    const store = fakeStore({ meta: { auth: liveSession() }, items });
+    const store = fakeStore({ meta: { auth: liveSession(), syncCursor: 45 }, items });
     const rows = [];
     for (let i = 1; i <= 45; i++) rows.push({ seq: i, generation: 0 });
     const order = [], bodies = [];
@@ -653,7 +701,7 @@ describe('LearnSync — compaction', () => {
 
   test('a snapshot is COMPLETE and only rows at-or-below it are swept', async () => {
     const store = fakeStore({
-      meta: { auth: liveSession() },
+      meta: { auth: liveSession(), syncCursor: 45 },
       items: [card('a'), card('b'), card('c')],
       sources: [{ id: 'src1', url: 'u' }],
     });
@@ -998,7 +1046,7 @@ describe('LearnSync — 用户删除与规则随推送传播（§7.4/§8.9）', 
     const items = [];
     for (let i = 0; i < 250; i++) items.push(card('c' + i));
     const store = fakeStore({
-      meta: { auth: liveSession() },
+      meta: { auth: liveSession(), syncCursor: 45 },
       items,
       dels: [['old-del', T0 - 5000], ['new-del', T0 + 5]],   // BOTH, not just recent
     });

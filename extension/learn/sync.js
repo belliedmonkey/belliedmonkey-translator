@@ -176,8 +176,13 @@ var LearnSync = (() => {
     const mine = LearnStore.currentDbName() === LearnStore.DB_NAME
       || (rules && (rules.updatedAt || 0) > ((claim && claim.at) || 0));
     const rulesDue = mine && rules && (rules.updatedAt || 0) > since ? rules : null;
+    // Watermark stops at `at - 1` (never regressing past `since`). Filtering uses strict
+    // `>` (`touchedAt > since`, `r.at > since`), so stamping `at` itself would silently
+    // strand any capture, review, or delete written within the SAME millisecond `at` after
+    // `allItems()` ran (formal-verification finding: NoPushWatermarkStranding).
+    const watermark = Math.max(since, at > 0 ? at - 1 : 0);
     if (!fresh.length && !revs.length && !delsDue.length && !rulesDue) {
-      await LearnStore.setMeta(PUSHED, at);
+      await LearnStore.setMeta(PUSHED, watermark);
       return { pushed: 0, reviews: 0, bytes: 0, chunks: 0, dels: 0, rules: 0 };
     }
 
@@ -230,7 +235,7 @@ var LearnSync = (() => {
       out.bytes += blob.length;
       out.chunks++;
     }
-    await LearnStore.setMeta(PUSHED, at);
+    await LearnStore.setMeta(PUSHED, watermark);
     return out;
   }
 
@@ -363,6 +368,15 @@ var LearnSync = (() => {
     // Note `everEvicted` is a latch, not a count: tombstones age out and the pressure
     // counters are user-clearable, so neither can be asked this question.
     if (await LearnStore.hasEverEvicted()) return { compacted: 0, skipped: 'ever-evicted' };
+
+    // **Never compact past what this device has pulled.** Sweeping `seq <= highWater`
+    // assumes this device's corpus is a superset of every row at or below `highWater`.
+    // If `syncCursor < highWater`, another device pushed rows we have not replayed yet
+    // (or `pull()` stalled on an unreadable future-encryption chunk); sweeping would
+    // permanently erase them across every device (formal-verification finding:
+    // NoCompactionDataLoss).
+    const cursor = (await LearnStore.getMeta(CURSOR, 0)) || 0;
+    if (cursor < highWater) return { compacted: 0, skipped: 'behind-cursor' };
 
     // Batched for the same reason a push is (§8.4) — this is the WHOLE corpus, up to
     // the 20,000-item cap. Splitting it does not weaken the property compaction rests

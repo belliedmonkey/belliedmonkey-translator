@@ -192,20 +192,19 @@ var LearnChunk = (() => {
 
     // §7.4 — the delete ledger suppresses incoming COPIES on both paths (an old
     // export re-imported must not undo a delete; LWW would make that surprising).
-    // Unlike tombs, the comparison is time-based: a card genuinely re-touched
-    // AFTER the delete (re-read or reviewed on another device) wins and
-    // re-admits — "a new observation re-admits; a copy of an old fact does not".
-    if (bundle.cards.length) {
-      const ledger = await LearnStore.userDels();
-      if (ledger.size) {
-        const kept = bundle.cards.filter((c) => {
-          const delAt = ledger.get(c.id);
-          return !(delAt !== undefined && delAt >= LearnModel.touchedAt(c));
-        });
-        if (kept.length !== bundle.cards.length) {
-          stats.declined = (stats.declined || 0) + (bundle.cards.length - kept.length);
-          bundle = Object.assign({}, bundle, { cards: kept });
-        }
+    // Unlike tombs, the comparison is time-based: a card (or review) genuinely
+    // created AFTER the delete wins and re-admits — "a new observation re-admits;
+    // a copy of an old fact does not". Read once for both cards and reviews.
+    const ledger = (bundle.cards.length || bundle.reviews.length)
+      ? await LearnStore.userDels() : new Map();
+    if (bundle.cards.length && ledger.size) {
+      const kept = bundle.cards.filter((c) => {
+        const delAt = ledger.get(c.id);
+        return !(delAt !== undefined && delAt >= LearnModel.touchedAt(c));
+      });
+      if (kept.length !== bundle.cards.length) {
+        stats.declined = (stats.declined || 0) + (bundle.cards.length - kept.length);
+        bundle = Object.assign({}, bundle, { cards: kept });
       }
     }
 
@@ -220,10 +219,15 @@ var LearnChunk = (() => {
       stats.sources = bundle.sources.length;
     }
     // Reviews are an append-only log keyed by (itemId, at), so re-importing must not
-    // duplicate them. Dedupe against what is already stored.
+    // duplicate them, and the delete ledger must suppress reviews recorded at or before
+    // the delete so older chunks never resurrect deleted review history (§7.4).
     if (bundle.reviews.length) {
       const seen = new Set((await LearnStore.allReviews()).map((r) => r.itemId + '|' + r.at));
-      const fresh = bundle.reviews.filter((r) => !seen.has(r.itemId + '|' + r.at));
+      const fresh = bundle.reviews.filter((r) => {
+        if (seen.has(r.itemId + '|' + r.at)) return false;
+        const delAt = ledger.get(r.itemId);
+        return !(delAt !== undefined && delAt >= (r.at || 0));
+      });
       // `mode` / `practice` travel WITH the row (§5.2 / §5.3): a replay that strips
       // them would turn practice reps into apparent scheduled reviews on the other
       // device's statistics — same history, different story.
