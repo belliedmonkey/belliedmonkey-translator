@@ -2437,7 +2437,7 @@ export default function SettingsView() {
           <p className="note" id="notes-note">{t('app_set_notes_note', '这个引擎负责 App 里的每一处翻译：系统翻译、快速翻译、文档翻译、对话与实时字幕的译文，以及句子解析（生词 / 短语 / 语法）。调用你自己的 API；密钥只存在这台设备上，不随账号同步；与浏览器扩展里配置的密钥互不相通，安全性也相同 —— 都是本机明文保存。')}</p>
         </div>
 
-        {/* BEL-358（选项 3D）：6 项结构化高级参数（零原始 JSON 框）；不受 !detail 门控，免费额度模式同样可微调。 */}
+        {/* N24 M-04 / BEL-358（选项 3D）：端点 / 引擎模型名由 renderEngineFields 收进折叠，6 项结构化高级参数由共享 AdvancedParams 收口（零原始 JSON 框）；不受 !detail 门控，免费额度模式同样可微调。 */}
         <div className="sgroup" id="g-adv-params">
           <AdvancedParams
             id="notes-adv-params"
