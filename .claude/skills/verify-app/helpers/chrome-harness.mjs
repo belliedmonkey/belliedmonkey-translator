@@ -20,7 +20,7 @@ const { CDP } = require(path.join(ROOT, 'test/layout/cdp.js'));
 
 function usage() {
   console.log(`Usage:
-  chrome-harness.mjs start    --out <dir> [--dist <path>] [--flavor global|china] [--url <url>] [--provider deepseek|mock|none] [--target-lang zh-CN] [--ui-lang auto|zh_CN|en] [--lang <chrome-locale>] [--proxy-server <url>] [--with-audio] [--fail-mock] [--window-size 1280,860] [--headless]
+  chrome-harness.mjs start    --out <dir> [--dist <path>] [--flavor global|china] [--url <url>] [--provider deepseek|mock|none] [--auth none|ui-otp|token-seed] [--target-lang zh-CN] [--ui-lang auto|zh_CN|en] [--lang <chrome-locale>] [--proxy-server <url>] [--with-audio] [--fail-mock] [--window-size 1280,860] [--headless]
   chrome-harness.mjs navigate --out <dir> --url <url>
   chrome-harness.mjs status   --out <dir>
   chrome-harness.mjs stop     --out <dir>
@@ -31,6 +31,7 @@ Notes:
   - Pre-seeds Default/Preferences with translate.enabled=false so Chrome's native translate bubble never covers the page.
   - Default built-in fixture includes English + Chinese (#p-zh) paragraphs + #host-counter-btn (pass --with-audio to embed conv.wav audio, or --fail-mock to test UX-12 retry).
   - For YouTube from mainland China, Chrome inherits system/env proxy (or pass --proxy-server); local CDP stays unproxied.
+  - Optional --auth ui-otp|token-seed runs helpers/auth-helper.mjs login-chrome right after start (never logs raw email/tokens per BAN-21).
   - stop verifies process command lines before signaling and removes ONLY chrome-profile, keeping all proof artifacts intact.`);
 }
 
@@ -44,6 +45,7 @@ function parseArgs(argv) {
     dist: null,
     url: null,
     provider: 'deepseek',
+    auth: 'none',
     targetLang: 'zh-CN',
     uiLang: null,
     chromeLang: null,
@@ -61,6 +63,7 @@ function parseArgs(argv) {
     else if (a === '--dist') opts.dist = path.resolve(argv[++i]);
     else if (a === '--url') opts.url = argv[++i];
     else if (a === '--provider') opts.provider = argv[++i];
+    else if (a === '--auth') opts.auth = argv[++i] || 'none';
     else if (a === '--target-lang') opts.targetLang = argv[++i];
     else if (a === '--ui-lang') opts.uiLang = argv[++i];
     else if (a === '--lang') opts.chromeLang = argv[++i];
@@ -72,6 +75,10 @@ function parseArgs(argv) {
     else { console.error(`Unknown arg: ${a}`); process.exit(2); }
   }
   if (!opts.out) { console.error('Missing required --out <dir>'); process.exit(2); }
+  if (!['none', 'ui-otp', 'token-seed'].includes(opts.auth)) {
+    console.error(`Invalid --auth: ${opts.auth} (supported: none, ui-otp, token-seed)`);
+    process.exit(2);
+  }
   if (!opts.dist) {
     opts.dist = path.join(ROOT, opts.flavor === 'china' ? 'dist-china' : 'dist');
   }
@@ -431,21 +438,28 @@ async function cmdStart(opts) {
             targetLang: opts.targetLang,
             ...(opts.uiLang ? { uiLang: opts.uiLang } : {}),
           };
-      const confirm = await evalInTarget(cdp, setupSid, `new Promise((resolve) => {
-        chrome.storage.local.set(${JSON.stringify(payload)}, () => {
-          chrome.storage.local.get(['provider', 'apiKeyOwner', 'engineChosen', 'targetLang', 'apiKey'], (d) => {
-            resolve({
-              provider: d.provider,
-              apiKeyOwner: d.apiKeyOwner,
-              engineChosen: !!d.engineChosen,
-              targetLang: d.targetLang,
-              hasKey: !!(d.apiKey && d.apiKey.length > 0),
+      let confirm = null;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        confirm = await evalInTarget(cdp, setupSid, `new Promise((resolve) => {
+          chrome.storage.local.set(${JSON.stringify(payload)}, () => {
+            chrome.storage.local.get(['provider', 'apiKeyOwner', 'engineChosen', 'targetLang', 'apiKey'], (d) => {
+              resolve({
+                provider: d.provider,
+                apiKeyOwner: d.apiKeyOwner,
+                engineChosen: !!d.engineChosen,
+                targetLang: d.targetLang,
+                hasKey: !!(d.apiKey && d.apiKey.length > 0),
+              });
             });
           });
-        });
-      })`);
+        })`);
+        if (confirm && confirm.hasKey && confirm.provider === payload.provider && confirm.apiKeyOwner === confirm.provider) {
+          break;
+        }
+        await sleep(400);
+      }
       await cdp.send('Target.closeTarget', { targetId: setupTabId });
-      if (!confirm || !confirm.hasKey || confirm.apiKeyOwner !== confirm.provider) {
+      if (!confirm || !confirm.hasKey || confirm.provider !== payload.provider || confirm.apiKeyOwner !== confirm.provider) {
         throw new Error(`Failed to write provider/apiKeyOwner into chrome.storage.local: ${JSON.stringify(confirm)}`);
       }
       configuredProvider = confirm.provider;
@@ -487,9 +501,37 @@ async function cmdStart(opts) {
       ytBtnInjected: !!ready.hasYtBtn,
       mockPid: fixture?.pid || null,
       mockPort: fixture?.port || null,
+      auth: { mode: opts.auth, signedIn: false },
       startedAt: new Date().toISOString(),
     };
     fs.writeFileSync(sessionPath, JSON.stringify(session, null, 2));
+
+    if (opts.auth !== 'none') {
+      cdp.close();
+      cdp = null;
+      const authHelper = path.join(path.dirname(SCRIPT_REAL), 'auth-helper.mjs');
+      const authArgs = [authHelper, 'login-chrome', '--out', opts.out, '--mode', opts.auth, '--flavor', opts.flavor];
+      if (opts.provider !== 'deepseek') authArgs.push('--no-preserve-deepseek');
+      const authRun = spawnSync(process.execPath, authArgs, {
+        encoding: 'utf8',
+        timeout: 150000,
+        env: cleanNodeEnv(true),
+      });
+      if (authRun.status !== 0) {
+        throw new Error(`--auth ${opts.auth} failed (exit=${authRun.status}): ${(authRun.stderr || authRun.stdout || authRun.error?.message || '').trim().slice(0, 320)}`);
+      }
+      let authJson = {};
+      try { authJson = JSON.parse((authRun.stdout || '').trim()); } catch {}
+      session.auth = {
+        mode: opts.auth,
+        signedIn: Boolean(authJson.ok),
+        maskedEmail: authJson.maskedEmail || null,
+        userIdPrefix: authJson.userIdPrefix || null,
+        alreadySignedIn: Boolean(authJson.alreadySignedIn),
+      };
+      fs.writeFileSync(sessionPath, JSON.stringify(session, null, 2));
+    }
+
     console.log(JSON.stringify(session, null, 2));
   } catch (err) {
     if (isPidAlive(proc.pid) && pidCommand(proc.pid).includes(profileDir)) {

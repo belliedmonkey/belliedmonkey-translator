@@ -13,7 +13,7 @@ This directory is the maintained user-POV verification map for **BelliedMonkey T
 - Use reproducible playback corpora (`.local/spike/conv/conv.wav`, `say -v Tingting` / `Samantha` / `Kanya`) for every speech/audio flow (BAN-20; never live human speech).
 - Unmute host speakers only during `--expect-audio` capture (`screencapture -A` records `-91 dB` while muted), then restore `output volume 88` + `output muted true` on teardown (`SUP-08`).
 - Allocate an absolute artifact directory `OUT_ABS="$(mkdir -p ".local/verify-app/$(date +%Y%m%d-%H%M%S)-<surface>-<slug>" && cd ".local/verify-app/..." && pwd)"` per run. Cleanup never deletes `$OUT_ABS`.
-- Signed-in App features (`#signed-in`, `#app-settings`, `#app-listen`, `#review-view`) require an authenticated App session (`UX-24` login-first gate hides Home/Settings/Listen while on `#signed-out`).
+- Signed-in App features (`#signed-in`, `#app-settings`, `#app-listen`, `#review-view`) require an authenticated App session (`UX-24` login-first gate hides Home/Settings/Listen while on `#signed-out`). Automate sign-in with `helpers/auth-helper.mjs` (plus-alias `verify_email` in `.local/keys.md` + `gmail` CLI OTP or cached `verify_refresh_token[_cn]`; see [Automated Email Login](./auth-email-login.md)).
 
 ## Driving conventions
 
@@ -52,6 +52,7 @@ Each feature file starts with an H1 title and one paragraph describing user-visi
 
 ## Features
 
+- [Automated Email Login](./auth-email-login.md) — automated 6-digit email OTP (`gmail` CLI + real UI) and zero-OTP rotated `token-seed` login across Chrome Extension, macOS App, and Physical iPhone (`helpers/auth-helper.mjs`).
 - [macOS App Core & Layout](./macos-app-core.md) — boot curtain, 720px narrow/wide responsive layout, Home hierarchy, Wave 1 Unified Settings (`SettingsShell` 5-pane / drill-down) & TTS voice test, Review cards & storage verification.
 - [macOS App Live Audio](./macos-live-audio.md) — Live Subtitles (system audio, `#app-subs-pip`, native `MTSubtitleBar`, M27 focus, M28 `⌘W` close-window continuity) & Conversation Live Interpretation (`#app-listen-ptt-mine`/`other`, echo gate, TTS).
 - [Physical iPhone App & Live Audio](./iphone-app-live.md) — USB install + XCUITest `testDrive` + QuickTime + Mac A/V capture for Conversation PTT, Live Subtitles PiP, Now Playing cleanup, background/lockscreen, and upgrade storage persistence.
