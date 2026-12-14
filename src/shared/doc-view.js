@@ -64,6 +64,8 @@ const DocView = (() => {
     .docv-pager .stat { font-size:.85em; color:var(--text-secondary, inherit); }
     .docv-page { display:flex; flex-direction:column; gap:10px; }
     .docv-unit { display:flex; gap:8px; align-items:flex-start; }
+    .docv-unit.docv-quote { border-left:3px solid var(--border, #ddd); padding-left:10px; }
+    .docv-code { margin:0; padding:8px 10px; border:1px solid var(--border, #ddd); border-radius:8px; max-width:100%; box-sizing:border-box; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9em; white-space:pre; }
     .docv-unit .body { flex:1; min-width:0; }
     .docv-unit .orig { margin:0 0 4px; white-space:pre-wrap; }
     .docv-unit .orig.heading { font-weight:700; }
@@ -216,7 +218,7 @@ const DocView = (() => {
       try {
         if (rec.kind === 'pdf') reader = await DocReader.openPdf(rec.bytes, await deps.pdfjs());
         else if (rec.kind === 'docx') reader = await DocReader.openDocx(rec.bytes);
-        else if (rec.kind === 'txt') reader = DocReader.openText(rec.bytes);
+        else if (rec.kind === 'txt') reader = DocReader.openText(rec.bytes, rec.title);
         else if (rec.kind === 'image') reader = { kind: 'image', pages: 1, textOf: async () => [], imageOf: async () => rec.image, close() {} };
         else throw new Error('unsupported');
       } catch (e) {
@@ -294,9 +296,11 @@ const DocView = (() => {
     async function unitsForPage(n, s, epoch) {
       const id = state.doc.id;
       const kind = state.doc.kind;
+      const isMd = kind === 'txt' && typeof DocCore.isMarkdownName === 'function' && DocCore.isMarkdownName(state.doc.title);
+      const expectIr = (isMd && DocCore.MD_IR) ? DocCore.MD_IR : DocCore.IR;
       let cached = null; try { cached = await deps.store.getPage(id, n); } catch (_) {}
-      const fresh = !!(cached && cached.ir === DocCore.IR && Array.isArray(cached.paras));
-      const legacyOk = !!(cached && Array.isArray(cached.paras) && (cached.ocr || kind === 'txt' || kind === 'image'));
+      const fresh = !!(cached && cached.ir === expectIr && Array.isArray(cached.paras));
+      const legacyOk = !!(cached && Array.isArray(cached.paras) && (cached.ocr || (kind === 'txt' && !isMd) || kind === 'image'));
       const trustTr = fresh || legacyOk;
       let blocks = trustTr ? cached.paras : null;
       let ocrUsed = !!(cached && cached.ocr);
@@ -322,8 +326,8 @@ const DocView = (() => {
           }
           if (!blocks.length) { pageMessage(t('doc_page_empty', '这一页没有可提取的文字。'), false); return []; }
         }
-        try { await deps.store.putPage(id, n, { paras: blocks, ir: DocCore.IR, ocr: ocrUsed }); } catch (_) {}
-        cached = { paras: blocks, ir: DocCore.IR, ocr: ocrUsed };
+        try { await deps.store.putPage(id, n, { paras: blocks, ir: expectIr, ocr: ocrUsed }); } catch (_) {}
+        cached = { paras: blocks, ir: expectIr, ocr: ocrUsed };
       }
       if (epoch !== state.epoch) return null;
       if (n === state.cur) state.pageBlocks = blocks;
@@ -442,8 +446,9 @@ const DocView = (() => {
       rows.set(u, { tr, key: '' });
       return tr;
     }
-    function renderUnit(u, heading, s) {
+    function renderUnit(u, heading, s, quote) {
       const row = el('div', 'docv-unit');
+      if (quote) row.classList.add('docv-quote');
       const body = el('div', 'body');
       body.append(el('p', 'orig' + (heading ? ' heading' : ''), u.text), renderTr(u));
       row.append(body, renderStar(u, s));
@@ -495,7 +500,7 @@ const DocView = (() => {
         const li = el('li', 'docv-li');
         const ilvl = item.ilvl || 0;
         if (ilvl > 0) li.style.marginLeft = (Math.min(ilvl, 8) * 1.5) + 'em';
-        li.append(el('span', 'docv-marker', item.marker || ''), renderUnit(item.unit, !!item.heading, s));
+        li.append(el('span', 'docv-marker', item.marker || ''), renderUnit(item.unit, !!item.heading, s, !!item.quote));
         if (item.children && item.children.length) {
           const child = renderList(item.children, s);
           if (child) li.append(child);
@@ -518,10 +523,11 @@ const DocView = (() => {
         }
         seen = region;
         if (node.type === 'table') shell.page.append(renderTable(node, s, false));
+        else if (node.type === 'code') shell.page.append(el('pre', 'docv-code', node.text || ''));
         else if (node.type === 'list') {
           const list = renderList(node.items, s);
           if (list) shell.page.append(list);
-        } else shell.page.append(renderUnit(node.unit, !!node.heading, s));
+        } else shell.page.append(renderUnit(node.unit, !!node.heading, s, !!node.quote));
       }
     }
     function tick(engine, s) {
