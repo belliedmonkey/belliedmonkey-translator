@@ -20,7 +20,7 @@ const { CDP } = require(path.join(ROOT, 'test/layout/cdp.js'));
 
 function usage() {
   console.log(`Usage:
-  chrome-harness.mjs start    --out <dir> [--dist <path>] [--flavor global|china] [--url <url>] [--provider deepseek|mock|none] [--auth none|ui-otp|token-seed] [--target-lang zh-CN] [--ui-lang auto|zh_CN|en] [--lang <chrome-locale>] [--proxy-server <url>] [--with-audio] [--fail-mock] [--window-size 1280,860] [--headless]
+  chrome-harness.mjs start    --out <dir> [--dist <path>] [--flavor global|china] [--url <url>] [--provider deepseek|mock|none] [--auth none|ui-otp|token-seed] [--otp-source auto|gmail|mail-app] [--target-lang zh-CN] [--ui-lang auto|zh_CN|en] [--lang <chrome-locale>] [--proxy-server <url>] [--with-audio] [--fail-mock] [--window-size 1280,860] [--headless]
   chrome-harness.mjs navigate --out <dir> --url <url>
   chrome-harness.mjs status   --out <dir>
   chrome-harness.mjs stop     --out <dir>
@@ -46,6 +46,7 @@ function parseArgs(argv) {
     url: null,
     provider: 'deepseek',
     auth: 'none',
+    otpSource: 'auto',
     targetLang: 'zh-CN',
     uiLang: null,
     chromeLang: null,
@@ -64,6 +65,7 @@ function parseArgs(argv) {
     else if (a === '--url') opts.url = argv[++i];
     else if (a === '--provider') opts.provider = argv[++i];
     else if (a === '--auth') opts.auth = argv[++i] || 'none';
+    else if (a === '--otp-source') opts.otpSource = argv[++i] || 'auto';
     else if (a === '--target-lang') opts.targetLang = argv[++i];
     else if (a === '--ui-lang') opts.uiLang = argv[++i];
     else if (a === '--lang') opts.chromeLang = argv[++i];
@@ -77,6 +79,10 @@ function parseArgs(argv) {
   if (!opts.out) { console.error('Missing required --out <dir>'); process.exit(2); }
   if (!['none', 'ui-otp', 'token-seed'].includes(opts.auth)) {
     console.error(`Invalid --auth: ${opts.auth} (supported: none, ui-otp, token-seed)`);
+    process.exit(2);
+  }
+  if (!['auto', 'gmail', 'mail-app'].includes(opts.otpSource)) {
+    console.error(`Invalid --otp-source: ${opts.otpSource} (supported: auto, gmail, mail-app)`);
     process.exit(2);
   }
   if (!opts.dist) {
@@ -510,7 +516,7 @@ async function cmdStart(opts) {
       cdp.close();
       cdp = null;
       const authHelper = path.join(path.dirname(SCRIPT_REAL), 'auth-helper.mjs');
-      const authArgs = [authHelper, 'login-chrome', '--out', opts.out, '--mode', opts.auth, '--flavor', opts.flavor];
+      const authArgs = [authHelper, 'login-chrome', '--out', opts.out, '--mode', opts.auth, '--flavor', opts.flavor, '--otp-source', opts.otpSource];
       if (opts.provider !== 'deepseek') authArgs.push('--no-preserve-deepseek');
       const authRun = spawnSync(process.execPath, authArgs, {
         encoding: 'utf8',
