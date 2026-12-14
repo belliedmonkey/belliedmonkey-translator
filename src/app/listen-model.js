@@ -1452,15 +1452,36 @@ const listenModel = (() => {
   //   候选（此时 partial 顶多把这一句写得更长，不会替换掉合格的正式 final 内容）。反之，只要 final
   //   自己还有字母，就保留它自己的文字，不用 partial。若将来 partial 也带音频区间：要求 partial
   //   整段落在 final 区间内（±RESCUE_TS_TOL）才救，等于「这一整段 partial 都属于这条 final」。
+  const ELLIPSIS_TAIL_RE = /(?:\.{2,}|…)\s*$/;
+  const ELLIPSIS_COLLAPSE_TTL_MS = 12000;
+  const CJK_CHAR_RE = /[\u3400-\u9FFF]/;
+  function normLatinWords(s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9'\s]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  }
+  // BEL-370: 窄识别「多词英文半句塌陷成单个词 + 省略号」(如 `Turn left right after the elevator.` → `the...`)。
+  function isSingleWordEllipsisCollapse(text, priorText) {
+    const t = String(text || '').trim();
+    const p = String(priorText || '').trim();
+    if (!t || !p || CJK_CHAR_RE.test(t) || CJK_CHAR_RE.test(p)) return false;
+    if (!ELLIPSIS_TAIL_RE.test(t)) return false;
+    const w = normLatinWords(t);
+    if (w.length !== 1) return false;
+    const pw = normLatinWords(p);
+    if (pw.length < 3 || letterCount(p) < 12) return false;
+    return pw.indexOf(w[0]) >= 0;
+  }
+
   function partialWorthRescue(ev, p, at) {
     const text = String((ev && ev.text) || '');
     if (!p || !LETTER_RE.test(p.text)) return false;
-    if ((at - p.at) > PARTIAL_TTL_MS) return false;
+    const ellipsisCollapse = isSingleWordEllipsisCollapse(text, p.text);
+    const maxAge = ellipsisCollapse ? ELLIPSIS_COLLAPSE_TTL_MS : PARTIAL_TTL_MS;
+    if ((at - p.at) > maxAge) return false;
     // ① final 本身不合格
     const letters = letterCount(text);
     const conf = Number(ev && ev.conf);
     const lowConf = Number.isFinite(conf) && conf >= 0 && conf < C.LATIN_MIN_CONF;
-    if (!(letters === 0 || RESCUE_LEAD_PUNCT.test(text) || lowConf)) return false;
+    if (!(letters === 0 || RESCUE_LEAD_PUNCT.test(text) || lowConf || ellipsisCollapse)) return false;
     // ② 界定 partial 里属于这条 final 的部分
     const fTsOk = Number.isFinite(ev && ev.t0) && Number.isFinite(ev && ev.t1);
     const pTsOk = Number.isFinite(p.t0) && Number.isFinite(p.t1);
@@ -1469,7 +1490,7 @@ const listenModel = (() => {
       if (plea < letters + RESCUE_LETTER_GAP && !(RESCUE_LEAD_PUNCT.test(text) && plea > letters)) return false;
       return p.t0 >= ev.t0 - RESCUE_TS_TOL && p.t1 <= ev.t1 + RESCUE_TS_TOL;   // 整段 partial 都在 final 区间内
     }
-    return letters === 0;   // 无区间可界定 ⇒ 只在 final 无字母时救（保守）
+    return letters === 0 || ellipsisCollapse;   // 无区间可界定 ⇒ 无字母或单词省略号塌陷时救
   }
   let partialBy = {};   // locale base → { text, at }（正常至多一条：只有 LID 那一路会进来）
   // 当前该显示的那一条半句：只有 LID 那一路会进 partialBy，取最新即可（戴上时钟帽防挂死）。
@@ -1492,7 +1513,9 @@ const listenModel = (() => {
         const lang = C.lidBase(r && r.lang);
         if (!lang || lang === lidLang) return;   // 同一门语言重复报：不算新的（稳定性按「换的那一刻」起算）
         lidLang = lang;
-        lidLangAt = Date.now();
+        // BEL-370: ECAPA 已在原生侧过 2.0s + |LLR|>=6.0 硬闸（MTLidPolicy），切语言无需再叠 500ms 静默窗；
+        // Whisper 等弱判词仍走完整 LID_CONFIRM_MS 确认。
+        lidLangAt = (r && r.engine === 'ecapa') ? (Date.now() - LID_CONFIRM_MS) : Date.now();
         try { attribCatchupFlush(); } catch (_) {}
         // 字幕处在「自动」时，把认出来的那门记在内存里 —— 下次进场的候选就是它（「自动」只能覆盖
         // 上次见过的那门 + 译成，这是「两门并行」天然的限制，如实记）。**不写进 subtitleVideoLang**：
@@ -2124,7 +2147,8 @@ const listenModel = (() => {
       // 还在收音，环境音会一直喂半句、空闲永远不来，这一句就悬在那儿不落行（round F P-03 实测）。
       const oldBase = pttLangOf(ptt.side);
       const oldLoc = localeForBase(oldBase);
-      const hadPending = !!(partialBy[oldBase]
+      const freshOldPartial = !!(partialBy[oldBase] && (Date.now() - (partialBy[oldBase].at || 0)) < PARTIAL_TTL_MS);
+      const hadPending = !!(freshOldPartial
         || (seg && seg.pending && seg.pending(oldLoc))
         || (cutter && cutter.pending && cutter.pending(oldLoc)));
       if (phase === 'listening') {
@@ -2841,6 +2865,19 @@ const listenModel = (() => {
         }
         pttSwitch.used = true;
       }
+      // BEL-370: 紧随同侧已收口中文整句（4s 内或 PTT 换边收口）的 2 字 1 字重叠微尾（如 `请问洗手间在哪？` → `哪里`），
+      // 丢弃重切微尾，避免换边/句尾冒出孤立卡片与多余译文朗读；不误伤 `好的`/`谢谢` 等无重叠真实短答。
+      if (textNow && session && session.rows && session.rows.length && C.isCjkOverlapMicroTail) {
+        const lastRow = session.rows[session.rows.length - 1];
+        const expectWho = base === C.baseCode(cfg && cfg.myLang) ? 'me' : 'them';
+        const sameSide = !!(lastRow && (lastRow.who === expectWho || C.baseCode(lastRow.locale) === base));
+        if (sameSide && (dec.markUsed || (now() - (lastRow.at || 0)) <= 4000) && C.isCjkOverlapMicroTail(lastRow.text, textNow)) {
+          delete partialBy[base];
+          refreshPartial();
+          diagBump('intake', 'cjk-overlap-tail');
+          return;
+        }
+      }
       // 告诉句头闸「另一门语言收到了这条定稿」：**唯一**裁决入口 noteOtherText ——
       // 只把「已被入口接收且**含汉字**」的定稿记进重叠表（短片与长片共用这一套判定）；
       // 含汉字且与本闸扣住的片时间重叠时当场丢弃那片。被 attrib 拒掉的拉丁垃圾不会走到这里。
@@ -2998,13 +3035,29 @@ const listenModel = (() => {
     if (t && ptt && pttSwitch && key && key === pttLangOf(ptt.side) && LETTER_RE.test(t)) pttSwitch = null;
     if (!t) delete partialBy[key];
     else {
+      // BEL-370: 英文多词半句塌陷成 `单词+...`（如 `Turn left right after the elevator.` → `the...`）
+      // 时保留好快照，既防 UI 闪成 `the...`，也保住后续补救候选。
+      const prevP = partialBy[key];
+      const nowAt = Date.now();
+      if (key === 'en' && prevP && (nowAt - (prevP.at || 0)) <= ELLIPSIS_COLLAPSE_TTL_MS && isSingleWordEllipsisCollapse(t, prevP.text)) {
+        return;
+      }
+      // BEL-370: 紧随已收口中文整句的 2 字重叠微尾（如 `请问洗手间在哪？` 后重吐 `哪里`）不入 partialBy，防止换边误触发收口孤立卡片。
+      if (session && session.rows && session.rows.length && C.isCjkOverlapMicroTail) {
+        const lastRow = session.rows[session.rows.length - 1];
+        const expectWho = key === C.baseCode(cfg && cfg.myLang) ? 'me' : 'them';
+        const sameSide = !!(lastRow && (lastRow.who === expectWho || C.baseCode(lastRow.locale) === key));
+        if (sameSide && (now() - (lastRow.at || 0)) <= 4000 && C.isCjkOverlapMicroTail(lastRow.text, t)) {
+          return;
+        }
+      }
       // partial 事件目前只带 {locale,text,conf}（app/native/speech-bridge.swift:474）—— t0/t1 是 final
       // 才有的。若将来原生给 partial 也带音频区间，就一并存下：partialWorthRescue 用它界定「哪段
       // partial 文字属于这条 final 的音频区间」（没有就退回「只在 final 无字母时救」的保守判据）。
       const t0 = Number(ev && ev.t0), t1 = Number(ev && ev.t1);
       partialBy[key] = (Number.isFinite(t0) && Number.isFinite(t1))
-        ? { text: t, base: key, at: Date.now(), t0, t1 }
-        : { text: t, base: key, at: Date.now() };
+        ? { text: t, base: key, at: nowAt, t0, t1 }
+        : { text: t, base: key, at: nowAt };
     }
     // 方案 2（R12）：告诉路由器「这条 locale 的 partial 还在到达」—— 命中窗口内的 ≤2 词短片
     // 留在缓冲与后文合并，不强制补调/不硬切/不走旧路（listen-core 的 partialSpeaking）。
