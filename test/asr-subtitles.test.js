@@ -483,17 +483,19 @@ describe('EF-1 request discipline: an empty transcript is terminal; ≤3 request
   }
   const u = (n) => `https://www.youtube.com/api/timedtext?v=V1&pot=p${n}&sig=s${n}`;
 
-  test('★ empty body ⇒ terminal: acquire() × 6 hits the network exactly once (the old code refetched the same URL every tick)', async () => {
+  test('★ empty body ⇒ terminal: acquire() × 6 hits the network exactly once and settles fast to unavailable (3-A)', async () => {
     const log = []; const { spec, urls } = loadYt(log, EMPTY);
     urls.push(u(1));
-    for (let i = 0; i < 6; i++) eq(await spec.acquire(), null);
+    for (let i = 0; i < 6; i++) eq(await spec.acquire(), 'unavailable');
     eq(log.length, 1, 'the same signed URL must never be refetched');
     ok(log[0].indexOf('pot=p1') !== -1, 'fetched the observed URL: ' + log[0]);
   });
 
-  test('★ ≤3 requests per video: 4 distinct freshly-signed URLs yield exactly 3 fetches (the 4th is refused)', async () => {
+  test('★ ≤3 requests per video: 4 distinct freshly-signed URLs yield exactly 3 fetches (the 4th settles unavailable)', async () => {
     const log = []; const { spec, urls } = loadYt(log, EMPTY);
-    for (const n of [1, 2, 3, 4]) { urls.push(u(n)); await spec.acquire(); }
+    for (const n of [1, 2, 3]) { urls.push(u(n)); await spec.acquire(); }
+    urls.push(u(4));
+    eq(await spec.acquire(), 'unavailable');
     eq(log.length, 3, 'budget is 3 per video — 宁可字幕不可用，也不踩封禁线');
   });
 

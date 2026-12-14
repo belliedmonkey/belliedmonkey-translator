@@ -146,7 +146,35 @@ async function main() {
     console.log('[5] TimeoutHaltMatchesStreak: PASS', { halted: eng.halted, haltCode: eng.haltCode });
   }
 
-  console.log('\nAll 5 real-code TranslationCore invariants PASS.');
+  // ── 6. SingleRetryOwner (2-A): WINDOW.MAX_RETRIES === 2 & Retry-After bounded retry ──
+  {
+    assert.strictEqual(TC.WINDOW.MAX_RETRIES, 2, 'WINDOW.MAX_RETRIES must be 2 (Single Retry Owner)');
+    let attempts = 0;
+    const eng = TC.createEngine({
+      translate: async () => {
+        attempts++;
+        const e = new Error('502 Bad Gateway');
+        e.status = 502;
+        e.retryAfter = 15;
+        throw e;
+      },
+      window: { MAX_PER_TICK: 6, RETRY_GAP_MS: 5, STALL_MS: 5000 },
+    });
+    const units = [{ text: 'Single retry owner check' }];
+    eng.setUnits(units);
+    eng.pump();
+    await wait(5);
+    assert.strictEqual(attempts, 1, 'attempt 1 sent');
+    assert.strictEqual(units[0]._err, undefined, 'not errored yet after attempt 1');
+    await wait(25);
+    eng.pump();
+    await wait(15);
+    assert.strictEqual(attempts, 2, 'attempt 2 sent after Retry-After cooldown');
+    assert.strictEqual(units[0]._err, true, 'unit settles to error right after MAX_RETRIES=2');
+    console.log('[6] SingleRetryOwner (WINDOW.MAX_RETRIES=2 + Retry-After): PASS', { attempts, err: units[0]._err });
+  }
+
+  console.log('\nAll 6 real-code TranslationCore invariants PASS.');
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

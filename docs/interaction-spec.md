@@ -42,22 +42,30 @@ element existing is not proof the user sees it (see AGENTS.md).
 ### Controls & activation
 - **Default OFF on every page load.** Nothing is translated until the user turns it
   on. No persisted auto-start — a refresh always starts off.
-- **Desktop — two independent controls.** On a **desktop (non-touch)** `youtube.com`,
-  the in-player **译 button** controls VIDEO SUBTITLES (menu: 开启/关闭, plus
-  双语/仅译文/仅原文, .srt, settings); the page **FAB** controls WEBPAGE TEXT (title /
-  description / comments). They never affect each other.
-- **Mobile — ONE button drives everything.** On **any touch device** — both
-  `m.youtube.com` *and* a phone / iPad on the desktop-layout `www.youtube.com` — there is
-  **no separate 译 button**; the page **FAB** drives BOTH the video subtitles and the page
-  text. This prevents two near-identical brand-coloured circles colliding on a small screen.
-  "Mobile" is a single shared signal, `TranslationCore.isMobileLayout()`
+- **Desktop — two independent controls.** On a **desktop (non-touch)** `youtube.com`
+  (and third-party embeds), an in-player **split pill `[译 | ▾]`** (`#mt-yt-btn`,
+  `role="group"`) anchored top-right inside `#movie_player` (`position:absolute;
+  top:12px; right:12px`) controls VIDEO SUBTITLES; the viewport **FAB** (`#mt-fab`)
+  at bottom-right controls WEBPAGE TEXT (title / description / comments). They never
+  collide or affect each other.
+  - **Left half (`译`)**: **1-click toggle** — clicking when OFF immediately turns
+    bilingual subtitles ON (loading → active, pill shifts to solid sage `sage700`
+    `#56633f` with status dot); clicking when ON immediately turns subtitles OFF.
+  - **Right half (`▾`)**: opens the solid dark `#1c1c1c` popover menu (`#mt-yt-menu`)
+    in **both OFF and ON states** (开启/关闭, 双语/仅译文/仅原文, `.srt`, 设置),
+    allowing mode/settings adjustment before enabling.
+  - **Native fullscreen survival (`DEV-22`)**: both the split pill and the overlay
+    (and any open menu) are re-parented into `document.fullscreenElement`
+    (`#movie_player`) on `fullscreenchange`/`webkitfullscreenchange` so they remain
+    visible and clickable in the browser's fullscreen top layer without auto-hiding
+    with `.ytp-right-controls`.
+- **Form factors (breakpoint & input parity, 2026-12-14 BEL-346 `4-A` 方案 B):**
+  - **宽 · Mac（指针 `pointer: fine`）**：`#movie_player` 右上角分体胶囊 `[译 | ▾]`（左 `≥44×36px`、右 `≥30×36px`，支持指针 hover 反馈），菜单向下贴齐弹出。
+  - **宽 · iPad / 触控宽屏（`pointer: coarse` / 触控设备）**：在触控设备上由统一信号 `TranslationCore.isMobileLayout()` 路由至页底 `#mt-fab` 一键驱动字幕与网页正文；若在支持 `pointer: coarse` 的嵌入或混合触控桌面展示分体胶囊，左右两区及菜单项自动放大至 **≥44×44pt** 且零 hover 依赖。
+  - **窄 · 移动（`< 720px` / 触控手机）**：隐藏播放器内 `[译 | ▾]`，仅保留页底 `#mt-fab`（`46×46pt` 命中区）统一驱动字幕与评论，绝不出现双圆钮碰撞。
+  "Mobile" remains a single shared signal, `TranslationCore.isMobileLayout()`
   (`navigator.maxTouchPoints > 0` or a mobile UA), used by both the router
   (`content-main`) and the button gate (`content-youtube`) so they can never disagree.
-- **The 译 button widget (desktop + embed only).** Where it IS shown it is an
-  **always-visible terracotta circular floating button**, identical on desktop `youtube.com`
-  and third-party **embeds** — NOT mounted inside YouTube's auto-hiding control bar. On
-  desktop `youtube.com` it sits **above the page FAB** (`bottom:150px`); in an embed (no
-  page FAB) it sits at the corner (`bottom:10px`). The menu anchors just above it.
 
 ### Source & timing
 - **Fetch the whole transcript up front, then translate-ahead.** Acquire the
@@ -82,8 +90,10 @@ element existing is not proof the user sees it (see AGENTS.md).
 - **Self-rendered overlay.** We draw our OWN caption overlay and **hide YouTube's
   native caption rendering** (`.ytp-caption-window-container { opacity:0 }`). Do NOT
   render into YouTube's `.caption-window` (it rolls word-by-word and YouTube moves it).
-- **Fixed position.** The overlay is anchored to the player at a **constant** position
-  (`bottom: 11%`). It MUST NOT move when the cursor moves or the controls show/hide.
+- **Fixed position (`A-16`).** The overlay is anchored to the player at a **constant**
+  position (`bottom: max(11%, 64px)`), clearing YouTube's ~52 px `.ytp-chrome-bottom`
+  scrubber bar even on compact players. It MUST NOT move when the cursor moves or the
+  controls show/hide.
 - **Centered.** Horizontally centered (`left:50%; translateX(-50%)`), `text-align:center`.
 - **Max 1 line per language.** Each language line is capped at **a single line**.
   Longer text is split into 1-line **pages** shown in sequence over the sentence's
@@ -97,26 +107,38 @@ element existing is not proof the user sees it (see AGENTS.md).
   (**`⏳ 译文准备中…`**) in the translation line, dimmed/italic. When the translation
   arrives, the next tick **auto-swaps** it in. Never show a blank or stuck line.
 
-### In-player control button + menu
-- A **`译` button** is an always-visible **terracotta circular floating button** (same widget
-  on youtube.com desktop/touch and on embeds — see Controls & activation above), not an
-  in-control-bar button.
-- Clicking opens a menu with:
+### In-player split control `[译 | ▾]` + menu
+- Desktop `youtube.com` and third-party embeds show the **in-player split pill `[译 | ▾]`**
+  inside `#movie_player` top-right (never inside `.ytp-right-controls` and never stacked
+  above `#mt-fab`). Off state is translucent dark frosted (`rgba(24,24,24,.78)`); active
+  state switches to brand sage (`sage700` `#56633f`) with a `sage300` status dot.
+- Clicking left **`译`** toggles bilingual subtitles ON/OFF in **1 click**.
+- Clicking right **`▾`** opens an opaque solid-dark (`#1c1c1c`, `A-15`) popover menu
+  (mounted inside `document.fullscreenElement` when fullscreened) with:
+  - **开启/关闭视频字幕翻译** (current active state checked)
   - **字幕显示类型**: 双语字幕 / 仅译文 / 仅原文 (current mode checked)
   - **下载字幕 (.srt)** — exports the transcript + translation as `.srt`
     (bilingual / translation-only / original depending on the current mode)
   - **设置** — opens the extension options page
 - 仅译文 hides the original line; 仅原文 hides the translation line.
 
-### Requirements / fallback
+### Requirements / fallback (`3-A`)
 - **A caption track must exist** for the video (auto or manual). We auto-enable
   the player's captions so YouTube fetches `/api/timedtext` (minting a valid pot),
   capture that URL, and re-fetch the full transcript ourselves — we do **not** rely
   on a `world:MAIN` hook, and we do **not** translate the rendered live caption DOM.
-- If no transcript can be obtained (no caption track, or the fetch is blocked),
-  show a **one-line notice** in the overlay (`字幕不可用`) **with the 「AI 转写字幕」
-  offer button** (see that section below). Do **not** silently regress to
-  per-caption / word-by-word translation of the live caption DOM, and do **not**
+- **Fast `'unavailable'` settlement on EF-1 empty tracks (~3–5 s).** Once EF-1 latches
+  a `200`/0-byte `timedtext` signature and exhausts its single post-grace refetch (or
+  the 3-request per-video budget), `acquire()` returns `'unavailable'` immediately
+  instead of spinning for ~20 s on `⏳ 字幕加载中…`.
+- **Media-fetchability-first offer & clean loading (`3-A`).** During `⏳ 字幕加载中…`
+  on non-fetchable `blob:`/`.m3u8`/`.mpd` streams (YouTube / X), premature in-notice
+  CTA buttons are suppressed. Once settled to `字幕不可用`, `AsrSource.offerFor` and
+  `AsrEntry.state` check media fetchability BEFORE `SttState.fileReady`: Apple platforms
+  show the App Live Subtitles pointer (`🔊 用 App 听设备的声音 →` / iOS copy) rendered
+  with explicit `inline-flex` `10px` gap (`B-08`); non-Apple platforms show clean
+  `字幕不可用` with zero dead-end `options.html#stt` button. Do **not** silently regress
+  to per-caption / word-by-word translation of the live caption DOM, and do **not**
   start transcribing on your own.
 
 ### Known tradeoff
