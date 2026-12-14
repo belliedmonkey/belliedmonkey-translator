@@ -224,6 +224,7 @@ function historyRowEqual(a, b) {
     && a.trFailed === b.trFailed
     && a.tr === b.tr
     && a.trTemp === b.trTemp
+    && a.sameLang === b.sameLang
     && a.canSpeak === b.canSpeak
     && a.speaking === b.speaking
     && a.ttsFallback === b.ttsFallback
@@ -251,7 +252,7 @@ function historyRowPropsEqual(prev, next) {
 
 const HistoryRow = memo(function HistoryRow({ r, hv }) {
   return (
-    <div className={'listen-row' + (r.who === 'me' ? ' me' : '')}>
+    <div className={'listen-row' + (r.who === 'me' ? ' me' : '') + (r.sameLang ? ' same-lang' : '')}>
       {!hv.sub && (
         <span className={'listen-who' + (r.guessed ? ' guessed' : '')} title={r.guessed ? r.whoTitle : undefined}>
           {r.langLabel || (r.who === 'me' ? hv.whoMe : hv.whoThem)}
@@ -272,7 +273,7 @@ const HistoryRow = memo(function HistoryRow({ r, hv }) {
             <button type="button" className="listen-tr-retry"
               onClick={(e) => { e.stopPropagation(); listenModel.retranslate(r.row, true); }}>{hv.trFailed}</button>
           )
-        ) : (
+        ) : (r.sameLang && !r.tr) ? null : (
           <div className={'listen-tr' + (r.tr ? (r.trTemp ? ' temp' : '') : ' pending')}>{r.tr || hv.pending}</div>
         )}
         {r.tr && !hv.sub && (

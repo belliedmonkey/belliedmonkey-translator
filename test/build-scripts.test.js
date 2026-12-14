@@ -653,7 +653,7 @@ describe('sync-app-assets: audio bridge block (§9.5)', () => {
         '"album"', '"index"', '"count"', '"playing"',
         '"platform"', '"suspends"', '"ios"', '"macos"',
         '"record-mode"', '"on"',   // §9.6 实时听译：可录音的音频会话请求
-        '"mic-start"', '"mic-stop"', '"mic-pcm"', '"mic-state"', '"mic-perm"', '"mic-perm-read"', '"kind"',
+        '"mic-start"', '"mic-stop"', '"mic-mute"', '"muted"', '"mic-pcm"', '"mic-state"', '"mic-perm"', '"mic-perm-read"', '"kind"',
         // BEL-273：拒绝卡的「去设置」与采集链有界错误码（domain:code；不含系统长文）。
         '"mic-perm-open-settings"', '"native"', '"native_code"', '":"',
         '"AVAudioEngine:input-format"', '"AVAudioEngine:converter"',

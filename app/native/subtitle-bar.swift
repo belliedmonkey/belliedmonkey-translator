@@ -162,6 +162,7 @@ final class MTSubtitleBar: NSObject, NSWindowDelegate {
             l.isSelectable = false
             l.drawsBackground = false
             l.isBezeled = false
+            l.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         }
         trLabel.textColor = .white
         trLabel.maximumNumberOfLines = 2
@@ -297,6 +298,11 @@ final class MTSubtitleBar: NSObject, NSWindowDelegate {
 
     /// 高度随内容走，宽度由用户拉。靠近屏幕下半部时保持底边不动（字幕往上长），上半部保持顶边不动。
     private func fitHeight(_ p: NSPanel) {
+        // BEL-346 (A-34): 锁住标签的换行宽度，防止长英文定稿把悬浮条永久撑宽右移。
+        let maxW = max(200, p.frame.width - 44)
+        trLabel.preferredMaxLayoutWidth = maxW
+        origLabel.preferredMaxLayoutWidth = maxW
+        stateLabel.preferredMaxLayoutWidth = maxW
         box.layoutSubtreeIfNeeded()
         let want = max(p.minSize.height, box.fittingSize.height)
         var f = p.frame
