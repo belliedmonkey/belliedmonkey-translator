@@ -115,11 +115,16 @@ var DocReader = (() => {
     return { kind: 'docx', pages: pages.length, textOf: async (n) => pages[n - 1] || [], imageOf: null, close() {} };
   }
 
-  // ─── 纯文本 ─────────────────────────────────────────────────────────
-  function openText(bytes) {
+  // ─── 纯文本 / Markdown（§2.5 Rule 9）────────────────────────────────
+  function openText(bytes, name) {
     const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
     let text = new TextDecoder('utf-8').decode(b);
     if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    if (typeof DocCore.isMarkdownName === 'function' && DocCore.isMarkdownName(name) && typeof DocCore.blocksFromMarkdown === 'function') {
+      const blocks = DocCore.assignBlockIds(DocCore.blocksFromMarkdown(text));
+      const pages = DocCore.paginateBlocks(blocks);
+      return { kind: 'txt', pages: pages.length, textOf: async (n) => pages[n - 1] || [], imageOf: null, close() {} };
+    }
     const paras = text.split(/\r?\n\s*\r?\n/).map((s) => s.replace(/\s*\r?\n\s*/g, ' ').trim()).filter(Boolean).map((t) => ({ text: t }));
     const pages = DocCore.paginate(paras);
     return { kind: 'txt', pages: pages.length, textOf: async (n) => pages[n - 1] || [], imageOf: null, close() {} };
@@ -190,7 +195,7 @@ var DocReader = (() => {
     const kind = DocCore.sniffKind(name, bytes);
     if (kind === 'pdf') return openPdf(bytes, o.pdfjs);
     if (kind === 'docx') return openDocx(bytes);
-    if (kind === 'txt') return openText(bytes);
+    if (kind === 'txt') return openText(bytes, name);
     if (kind === 'image') { if (!o.file) throw named('bad_image', 'need a File'); return openImage(o.file, o.maxPx); }
     throw named('unsupported', name);
   }
