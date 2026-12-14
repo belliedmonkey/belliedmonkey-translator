@@ -419,39 +419,29 @@ async function liveRun(url, seconds) {
       await cdp.send('Target.closeTarget', { targetId: pg.targetId });
     }
 
-    // ── B. 流式一档 ─────────────────────────────────────────────────────
+    // ── B. blob:/MSE 流：3-A（PR #809 / domain-design §2.4）前置判为 app_only ──
+    // blob:/MSE 媒体扩展取不出音轨：不再先给误导性的「🎙 AI 转写字幕」再失败，
+    // 而是在「字幕不可用」叠层直接给出 App 出口（Apple 平台）且绝不建立 WS / 不送一字节音频。
     {
       const pg = await openPage(base + '/blob.html');
       await waitFor(() => evalIn(cdp, pg.sessionId, `document.getElementById('a').dataset.ready === '1'`), 10000, 'blob 音频就绪');
       await evalIn(cdp, pg.sessionId, `document.getElementById('a').play().catch(() => {})`);
-      // 注册表副本里加一个带 liveEndpoint 的测试引擎，并切到它
       await evalIn(cdp, pg.sessionId, `window.MT_STT_ENGINES.push({ id: 'e2e_live', type: 'transcribe-compat', label: 'e2e', needsKey: false, supportsKey: false, supportsBaseUrl: true, supportsModel: false, requiresEndpoint: false, defaultEndpoint: ${JSON.stringify(base + '/v1/audio/transcriptions')}, placeholder: null, defaultModel: 'x', liveEndpoint: ${JSON.stringify('ws://127.0.0.1:' + srv.address().port + '/live')}, liveType: 'ws-realtime', liveModel: 'live', liveRate: 16000, liveKeyProtocol: 'e2e-key.', uploadEndpoint: null }); 'ok'`, pg.isoId);
       await evalIn(cdp, swSession, `chrome.storage.local.set({ sttEngine: 'e2e_live', sttBaseUrl: '' })`);
       await sleep(600);
       await evalIn(cdp, pg.sessionId, `PodcastTranslator.enable({ provider: 'custom_chat', apiKey: 'k', apiBaseUrl: ${JSON.stringify(base + '/v1/chat/completions')}, apiModel: 'm', targetLang: 'zh-CN' }); 'ok'`, pg.isoId);
-      await waitFor(() => evalIn(cdp, pg.sessionId, `!!document.querySelector('#mt-pod-overlay .mt-pod-trans-action')`), 30000, 'B: 转写入口按钮');
-      await evalIn(cdp, pg.sessionId, `document.querySelector('#mt-pod-overlay .mt-pod-trans-action').click(); 'clicked'`);
-
-      // ★ 2026-09-16 起，这一档验的是**相反的事**。
-      //
-      // Tier B（边说边出的实时档）已从扩展端下掉（domain-design §2.4 第 3 条，PR #298）：
-      // blob:/MSE 的媒体扩展取不出音轨，现在给的是一句具名原因 + 一个去 App 的出口。
-      // 所以判据从「流式出了字幕」翻成三条：
-      //   ① 叠层说清了原因（不是静默失败 —— 那是本仓最贵的一类 bug）
-      //   ② 出口在（否则就是死路）
-      //   ③ **一个字节都没发出去** —— 这条最要紧：删了调用却留着抓流，等于用户不知情
-      //      地还在往端点送音频。ws 握手必须是 0。
-      await sleep(2500);
+      await waitFor(() => evalIn(cdp, pg.sessionId, `(() => { const t = (document.querySelector('#mt-pod-overlay .mt-pod-trans') || {}).textContent || ''; return /字幕不可用|unavailable|App/i.test(t) || !!document.querySelector('#mt-pod-overlay .mt-pod-trans-action'); })()`), 30000, 'B: 字幕不可用或 App 出口');
+      await sleep(1000);
       const notice = await evalIn(cdp, pg.sessionId, `(document.querySelector('#mt-pod-overlay .mt-pod-trans') || {}).textContent || ''`);
       const offer = await evalIn(cdp, pg.sessionId, `(document.querySelector('#mt-pod-overlay .mt-pod-trans-action') || {}).textContent || ''`);
+      const isAppleUa = await evalIn(cdp, pg.sessionId, `/Macintosh|iPhone|iPad|iPod/i.test(navigator.userAgent)`);
       notes.push(`B: 叠层「${notice.slice(0, 40)}」；出口「${offer}」；ws 握手 ${stats.wsOpened} 帧 ${stats.wsFrames} / ${stats.wsAudioBytes} 字节`);
-      if (!/取不出音轨|can't pull audio|cannot pull audio/i.test(notice)) {
-        problems.push(`B: 叠层没有说清「这段媒体取不出音轨」：「${notice}」`);
+      if (/AI 转写字幕|AI transcribe/i.test(offer)) {
+        problems.push(`B: blob 媒体不应再承诺「AI 转写字幕」（3-A 前置判为 app_only），实际按钮「${offer}」`);
       }
-      // 出口只在 Apple 平台出（非 Apple 上 App 不存在）。门禁跑在 Linux/macOS 的
-      // headless Chrome 上，UA 是桌面 Mac 还是 Linux 取决于机器 —— 两种都接受，
-      // 但**必须二选一地明确**：要么有 App 出口，要么退回默认的「再试一次」。
-      if (!offer.trim()) problems.push('B: 走不通之后一个出口都没有 —— 那就是死路');
+      if (isAppleUa && !/App/i.test(offer)) {
+        problems.push(`B: Apple 平台上 blob 媒体应直接给出 App 出口，实际按钮「${offer}」`);
+      }
       if (stats.wsOpened > 0 || stats.wsFrames > 0) {
         problems.push(`B: 实时档已下掉，却仍然开了 ws / 送了帧（握手 ${stats.wsOpened}、帧 ${stats.wsFrames}）—— 用户不知情地还在往端点送音频`);
       }
@@ -483,17 +473,12 @@ async function liveRun(url, seconds) {
       if (!st.media || st.media.tag !== 'audio') problems.push(`C: getPageStatus 没找到 shadow root 里的 <audio>：${JSON.stringify(st.media)}`);
       else notes.push(`C: getPageStatus 找到了 shadow root 里的媒体（${JSON.stringify(st.media)}）`);
       const r = await sendToTab(base + '/shadow.html', 'transcribeMedia');
-      if (!r.ok) problems.push(`C: transcribeMedia 应回 ok，实际 ${JSON.stringify(r)}`);
-      else {
-        // shadow.html 的音频也是 blob 源 ⇒ 2026-09-16 起同样走不通，落到 App 出口。
-        // 这一档真正要钉的是**上面那两条**（shadow root 里的媒体找得到、入口接受了），
-        // 那才是它当初被写出来的理由（用户报「明明有视频却什么都没有」）。
-        await sleep(2500);
-        const notice = await evalIn(cdp, pg.sessionId, `(document.querySelector('#mt-pod-overlay .mt-pod-trans') || {}).textContent || ''`);
-        notes.push(`C: 弹窗入口 → shadow root 音频 → 叠层「${notice.slice(0, 32)}」`);
-        if (!/取不出音轨|can't pull audio|cannot pull audio/i.test(notice)) {
-          problems.push(`C: shadow root 的 blob 媒体没有给出具名原因：「${notice}」`);
-        }
+      // 3-A（PR #809）：shadow.html 的音频源是 blob:，MediaFinder 找到它后，
+      // transcribeMedia 直接前置回 { ok: false, reason: 'app_only' }，不给假承诺。
+      if (r.ok !== false || r.reason !== 'app_only') {
+        problems.push(`C: shadow root 里的 blob 媒体应回 {ok:false, reason:'app_only'}，实际 ${JSON.stringify(r)}`);
+      } else {
+        notes.push(`C: 弹窗入口 → shadow root blob 音频前置回 app_only（0 假承诺）`);
       }
       if (pg.errs.length) problems.push('C: 页面异常 ' + pg.errs.slice(0, 2).join(' | '));
       await cdp.send('Target.closeTarget', { targetId: pg.targetId });
@@ -539,14 +524,11 @@ async function liveRun(url, seconds) {
       await evalIn(cdp, swSession, `chrome.storage.local.set({ sttEngine: 'e2e_live', sttBaseUrl: '', sttModel: 'e' + Date.now() })`);
       await sleep(600);
       const r = await sendToTab(base + '/blob.html', 'transcribeMedia');
-      if (!r.ok) problems.push(`E: 入口应先接受（started），实际 ${JSON.stringify(r)}`);
-      await sleep(2500);
-      const notice = await evalIn(cdp, pg.sessionId, `(document.querySelector('#mt-pod-overlay .mt-pod-trans') || {}).textContent || ''`);
-      const label = await evalIn(cdp, pg.sessionId, `(document.querySelector('#mt-pod-overlay .mt-pod-trans-action') || {}).textContent || ''`);
-      notes.push(`E: AudioContext 被打断 ⇒ 叠层「${notice.slice(0, 32)}」+ 按钮「${label}」`);
-      if (!/取不出音轨|can't pull audio|cannot pull audio/i.test(notice)) {
-        problems.push(`E: AudioContext 不可用时没有给出那条具名原因：「${notice}」`);
+      if (r.ok !== false || r.reason !== 'app_only') {
+        problems.push(`E: AudioContext 不可用时 blob 媒体仍应前置回 {ok:false, reason:'app_only'}，实际 ${JSON.stringify(r)}`);
       }
+      const label = await evalIn(cdp, pg.sessionId, `(document.querySelector('#mt-pod-overlay .mt-pod-trans-action') || {}).textContent || ''`);
+      notes.push(`E: AudioContext 被打断 ⇒ transcribeMedia 回 ${JSON.stringify(r)}，无 gesture 按钮`);
       if (/点此开始|Tap to start/i.test(label)) {
         problems.push(`E: gesture 那个按钮回来了（「${label}」）—— 它的机制已随实时档下掉`);
       }

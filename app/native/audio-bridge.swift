@@ -217,7 +217,7 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
     /// speech-bridge 在出声时置 true、念完置 false（之后再静 350 ms 吃掉尾音与房间混响）。tap 照常在跑，
     /// 但交给识别器 / JS 的是同长度的**静音帧**而不是丢帧：识别器的静音检测会把朗读前的半句正常收口，
     /// JS 的电平表也如实显示 0；朗读一结束麦克风立刻恢复，不用重开会话。
-    var muteInput = false { didSet { if oldValue && !muteInput { muteUntil = Date().timeIntervalSince1970 + 0.35 } } }
+    var muteInput = false { didSet { if oldValue && !muteInput { muteUntil = Date().timeIntervalSince1970 + 0.55 } } }
     private var muteUntil: TimeInterval = 0
     /// BEL-346 (B-21): JS 侧云端/免费额度/WebAudio 朗读同样走原生静麦与 350ms 混响尾窗，
     /// 与 MTDeviceSpeech / MTSystemSpeech 共享同一开关，避免外放回声重新进麦。

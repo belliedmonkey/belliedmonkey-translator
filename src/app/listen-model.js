@@ -1246,8 +1246,12 @@ const listenModel = (() => {
       subFinal(row);
       if (row.tr) { maybeWrite(row); autoSpeak(row); }
     }
-    // 实时框（P1-6）：出行后调一次 refreshPartial 就够了 —— 缓冲里还有 remainder 时它会把
-    // 那段显示出来（refreshPartial 自己拼「缓冲 + 识别中」，**不再往 partialBy 写**，否则重复）。
+    // 实时框（P1-6）：出行后清掉旧句暂定译文并重置增量译器，避免上一句预览译文残留到下一句；
+    // 再调一次 refreshPartial 把剩余 remainder（若有）画出来。
+    if (list.length) {
+      partialTr = '';
+      if (inc) { try { inc.reset(); } catch (_) {} }
+    }
     if (meta && meta.locale) refreshPartial();
   }
   // 兜底单句（fallback 回调）：硬切出来的段 / force 违规的 remainder —— 走旧的修正+翻译契约。
@@ -2591,9 +2595,9 @@ const listenModel = (() => {
       if (myGen !== gen || !sock || !item || !item.ev) return;
       const ev = item.ev;
       const base = item.base;
-      // BEL-369：attribCatchup 提交前再过一遍同一道回声闸（与 xferGate 同口径），
-      // 防止 LID 尚空时自己朗读的译文绕过 intakeDecide 的 isEcho 检查。
-      if (base && echo.playingLangs(Date.now()).has(base)) {
+      // BEL-369 / BEL-346 (B-21)：attribCatchup 提交前再过一遍回声闸；对话外放朗读进行中
+      // （含跨语种拾音，例如中文 TTS 被英文识别器听成英文）同样拦截。
+      if (isConvSelfSpeaking() || (base && echo.playingLangs(Date.now()).has(base))) {
         diagBump('intake', 'speaking', { text: item.text, why: 'catchup' });
         return;
       }
@@ -2711,8 +2715,9 @@ const listenModel = (() => {
         }
       } catch (_) {}
       // BEL-346 (B-21): 回声闸必须在 rivals/abutters 跨路仲裁之前拦截，防止外放回声经由 liveSpans 绕过回声闸。
+      // 对话模式外放自动朗读进行中（speakingRid !== 0）时，跨语种拾音同样丢弃（修复 macOS 中文朗读触发英文 "not here."）。
       const textNow = String((ev && ev.text) || '').replace(/\s+/g, ' ').trim();
-      if (echo.playingLangs(Date.now()).has(base)) {
+      if (isConvSelfSpeaking() || echo.playingLangs(Date.now()).has(base)) {
         diagBump('intake', 'speaking');
         return;
       }
@@ -2943,8 +2948,8 @@ const listenModel = (() => {
       if (kind === 'ready') { socketRetried = false; }
       else if (kind === 'partial') {
         const base = C.baseCode(ev && ev.locale);
-        // 我们自己正在朗读这门语言 ⇒ 这条半句是我们自己的声音（回声修，见 speakPump / echo.playingLangs）
-        if (base && echo.playingLangs(Date.now()).has(base)) return;
+        // 我们自己正在朗读 ⇒ 这条半句是外放回声（对话模式下跨语种拾音一并拦掉，防 macOS 中文朗读漏进英文 PTT）
+        if (isConvSelfSpeaking() || (base && echo.playingLangs(Date.now()).has(base))) return;
         if (!C.sideMatchesLid(ev && ev.locale, lidPair())) return;   // LID 判的不是这一路（或还没稳住）⇒ 半句不上屏（§9.6.1.3）
         // R14 ②：归属这一路（英文）的 partial 只要有字母，也算「英文路有结果」——长句里中文路
         // 早早吐一句拉丁垃圾当候补时，英文路的流式 partial 正好在这 1.5s 内到达 ⇒ 候补被丢，
@@ -4461,10 +4466,14 @@ const listenModel = (() => {
     try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech.diagAudio) NativeSpeech.diagAudio(false, '', '', JSON.stringify(diagSidecar)); } catch (_) {}
     diagSidecar = []; diagAudioOn = false;
   }
+  function isConvSelfSpeaking() {
+    return mode === 'conv' && (speakingRid !== 0 || echo.playingLangs(Date.now()).size > 0);
+  }
   let autoSkip = '';   // 最近一次自动朗读没入队的原因（只给 _debug 看；'tts' 那一类会另出一次可见提示）
   let ttsHinted = false;   // 「朗读引擎不可用」的提示每场只说一次（autoSpeak）
   function autoSpeak(row) {
-    autoSkip = !cfg ? 'cfg' : !cfg.autoSpeak ? 'off' : autoSpeakOff ? 'fuse' : !ttsReady() ? 'tts' : !row || !row.tr ? 'row' : '';
+    const stoppedByUser = phase === 'ended' || (phase === 'paused' && pauseReason === 'user');
+    autoSkip = !cfg ? 'cfg' : stoppedByUser ? 'paused' : !cfg.autoSpeak ? 'off' : autoSpeakOff ? 'fuse' : !ttsReady() ? 'tts' : !row || !row.tr ? 'row' : '';
     if (autoSkip) {
       // #565 六轮「TTS 的问题不许静默」漏了这一类：引擎不可用（存了注册表解析不了的 id /
       // 没配）不会自愈、用户等到的是一整场没有声音。第一句就说，指到设置去；只说一次。

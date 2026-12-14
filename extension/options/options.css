@@ -485,6 +485,7 @@ button:disabled, input:disabled, select:disabled {
 
 /* 共享 5 组行与分组卡（<720 窄屏主屏 + 宽屏功能入口） */
 #settings-nav { display: none; }
+.options-shell .page-header { display: none; }
 #settings-rail { display: contents; }
 #settings-title { font-size: 28px; font-weight: 700; margin: 4px 4px 16px; color: var(--text); }
 #settings-subpage-head {
@@ -696,7 +697,7 @@ button:disabled, input:disabled, select:disabled {
     position: sticky;
     top: 24px;
   }
-  .options-shell .page-header { padding: 4px 8px 8px; }
+  .options-shell .page-header { display: block; padding: 4px 8px 8px; }
   .options-shell .page-header h1 { font-size: 17px; gap: 10px; }
   .options-shell #settings-nav {
     display: flex;
