@@ -926,6 +926,7 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
             changed.stop()
             self.micEngine = nil; self.micConverter = nil; self.micConverterIn = nil; self.micOutFormat = nil
             let gen = self.currentMicGen()
+            MTDeviceLid.shared.resetUtterance()
             self.micBegin(rate: self.micRate, gen: gen)
             self.micSink = sink
         }

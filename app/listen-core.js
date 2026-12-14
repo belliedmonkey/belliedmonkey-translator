@@ -2185,6 +2185,16 @@ var ListenCore = (() => {
     if (!p || !t || !p.endsWith(t)) return false;
     return !Number.isFinite(gapMs) || gapMs <= maxGap;
   }
+  // BEL-370: 2 字纯汉字微尾与前句末字 1 字重叠且前句已句末标点收口（如 `请问洗手间在哪？` + `哪里`），
+  // 丢弃重切微尾，绝不误伤独立短应答（如 `好的`/`谢谢`，首字与前句末字不同）。
+  function isCjkOverlapMicroTail(prevText, tailText) {
+    const r = normDupText(tailText);
+    if (r.length !== 2 || !/^[\u3400-\u9FFF]{2}$/.test(r)) return false;
+    const lastRaw = String(prevText || '').trim();
+    if (!/[。？！?!]$/.test(lastRaw)) return false;
+    const p = normDupText(lastRaw);
+    return p.length >= 4 && p.endsWith(r[0]);
+  }
   // R14 ⑤：以标点开头的正式 final（识别器把句首吞了）—— 把 final 文字在 partial 里对齐，取
   // 对齐位置**之前**的部分作为句首临时稿补回（对不上 / 不以标点开头 ⇒ 返回 ''）。
   // R14 ⑤：以**真正句首标点**开头的正式 final（识别器把句首吞了）—— 把 final 文字在 partial
@@ -2873,14 +2883,17 @@ var ListenCore = (() => {
       applyResult(b, segs0, rem0, now() - t0, !!b.force);
       finishBatch(b);
     }
-    // 模型把已经写进段里的缩写尾巴又放进 remainder（段是整句 `…5 p.m.`，remainder 又是 `5 p.m.`）。
+    // 模型把已经写进段里的缩写尾巴又放进 remainder（段是整句 `…5 p.m.`，remainder 又是 `5 p.m.`），
+    // 或 ASR 把一句中文切出 1 字重叠微尾（如 `请问洗手间在哪？` 后跟着 `哪里`，BEL-370）。
     // 这段尾巴稍后会单独再送一次，成为整句之后的第二条定稿。段里已经有它就不再入账。
     function remainderCoveredBySegments(segs, rem) {
       const r = normDupText(rem);
       if (!r) return false;
       const joined = normDupText((segs || []).map((x) => (x && x.source) || '').join(''));
       if (!joined || r.length > joined.length) return false;
-      return joined.endsWith(r);
+      if (joined.endsWith(r)) return true;
+      const lastRaw = String(((segs || [])[segs.length - 1] && segs[segs.length - 1].source) || '').trim();
+      return isCjkOverlapMicroTail(lastRaw, rem);
     }
     function applyResult(b, segs, rem, ms, force) {
       const lc = b.locale;
@@ -3336,7 +3349,7 @@ var ListenCore = (() => {
 
     toLocale, scriptOfLocale, acceptDeviceFinal, rejectDeviceFinal, makeFinalGate, makeDualFinalArbiter, deviceEmitHardReject, deviceEmitDecide, deviceEmitDecideAll, makeDeviceEmitGate, DEVICE_EMIT_HOLD_MS, crosstalkShape, xtalkHasCjk, xtalkCjkCount, sameStretch, makeStreamCutter, LATIN_MIN_CONF, STREAM_FLUSH_MS, STREAM_MAX_MS,
     overlapTs,
-    alignWords, canonWord, wordNear, alignFinalInTemp, alignBeforeWord, isTailDup, trimDupSource, committedPrefixNormLen, peelCommittedPrefix,
+    alignWords, canonWord, wordNear, alignFinalInTemp, alignBeforeWord, isTailDup, isCjkOverlapMicroTail, trimDupSource, committedPrefixNormLen, peelCommittedPrefix,
     rescueLead, isXferCandidate, xferClean, makeTransferGate, XFER_MAX_WORDS,
     fillPrepDetail,
     QUOTA_STATES, quotaStateOf, quotaRows, canYield, pickYield, quotaSelectPlan,

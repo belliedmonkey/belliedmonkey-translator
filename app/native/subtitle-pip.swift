@@ -321,6 +321,7 @@ final class MTSubtitlePip: NSObject, AVPictureInPictureControllerDelegate, AVPic
     // MARK: - AVPictureInPictureControllerDelegate
 
     func pictureInPictureControllerDidStartPictureInPicture(_ c: AVPictureInPictureController) {
+        MTDeviceLid.shared.resetUtterance()
         onWindow?(["state": "floating"])
     }
     func pictureInPictureController(_ c: AVPictureInPictureController, failedToStartPictureInPictureWithError error: Error) {
