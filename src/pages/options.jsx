@@ -62,6 +62,12 @@ const UI_TO_TARGET = {
   zh_CN: 'zh-CN', zh_TW: 'zh-TW', en: 'en', ja: 'ja', ko: 'ko',
   fr: 'fr', de: 'de', es: 'es', ar: 'ar', pt_BR: 'pt', ru: 'ru', th: 'th', hi: 'en',
 };
+const UI_LANG_ENDONYMS = {
+  zh_CN: '简体中文', zh_TW: '繁體中文', en: 'English', ja: '日本語', ko: '한국어',
+  fr: 'Français', de: 'Deutsch', es: 'Español', hi: 'हिन्दी', ar: 'العربية',
+  pt_BR: 'Português', ru: 'Русский',
+};
+
 const TARGET_ENDONYMS = {
   'zh-CN': '简体中文', 'zh-TW': '繁體中文', en: 'English', ja: '日本語', ko: '한국어',
   fr: 'Français', de: 'Deutsch', es: 'Español', ar: 'العربية', pt: 'Português',
@@ -1505,7 +1511,7 @@ function Options() {
       ) : null}
 
       <SettingsGroup id="settings-group-language" title={T('settings_group_language', '语言')}>
-        <SettingsRow label={T('ui_lang_label', '界面语言')} value={s.uiLang || 'auto'} onClick={() => goPage('sec-language')} />
+        <SettingsRow label={T('ui_lang_label', '界面语言')} value={!s.uiLang || s.uiLang === 'auto' ? T('ui_lang_auto', '跟随系统') : (UI_LANG_ENDONYMS[s.uiLang] || s.uiLang)} onClick={() => goPage('sec-language')} />
         <SettingsRow label={T('target_lang_label', '译成')} value={targetLangValue ? (TARGET_ENDONYMS[targetLangValue] || targetLangValue) : T('target_lang_follow', '跟随界面语言（{lang}）').replace('{lang}', followName)} onClick={() => goPage('sec-language')} />
         <SettingsRow label={T('learn_langs_label', '学习语言')} onClick={() => goPage('sec-language')} />
       </SettingsGroup>
