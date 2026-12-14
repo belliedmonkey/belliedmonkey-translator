@@ -552,6 +552,76 @@ func runStateMachineSuite() {
         clk.advance(2050)
         check(emitted.count == 2 && (emitted[1]["rescued"] as? Bool) == true, "#78 offer-time weak noise in recent does not block abbr2 rescue")
     }
+
+    do {
+        // #79 (BEL-370): 多词英文半句塌陷成「单个英文词 + 省略号」(Turn left right after the elevator. -> the...)
+        // 既不覆写 lastEnPartial，也在 final 落盘为 the... 时经补救定时器还原完整 6 词英文原句。
+        let clk = FakeClock()
+        let gate = makeTestGate(clk)
+        var emitted: [[String: Any]] = []
+        var diags: [String] = []
+        gate.onRescueDiag = { r, _ in diags.append(r) }
+
+        gate.notePartial(locale: "en-US", text: "Turn left right after the elevator.")
+        clk.advance(500)
+        // 塌陷 partial 不得覆写前面的完整英文快照
+        gate.notePartial(locale: "en-US", text: "the...")
+        // 真实 macOS SpeechTranscriber 静默定段可滞后 6-7 秒（Batch 2A 00:22 -> 00:29）
+        clk.advance(6500)
+        // 塌陷 final 落盘为 the... -> 触发 2000ms 补救
+        gate.offer(["type": "stt-final", "locale": "en-US", "text": "the...", "conf": 0.48, "t0": 1000, "t1": 3200, "range_quality": "exact"]) { emitted.append($0) }
+        clk.advance(1999)
+        check(emitted.isEmpty, "#79 must NOT emit collapsed 'the...' immediately")
+        clk.advance(1)
+        check(emitted.count == 1, "#79 must emit rescued full sentence at 2000ms (got \(emitted.count))")
+        if emitted.count == 1 {
+            check((emitted[0]["text"] as? String) == "Turn left right after the elevator.", "#79 rescued text exact")
+            check((emitted[0]["rescued"] as? Bool) == true, "#79 rescued == true")
+        }
+        check(diags == ["rescue-emit"], "#79 diag is rescue-emit (got \(diags))")
+
+        // 负例：正常的单词句点 "Yes."（无省略号）不得被误判为塌陷
+        let clk2 = FakeClock()
+        let gate2 = makeTestGate(clk2)
+        var emitted2: [[String: Any]] = []
+        gate2.notePartial(locale: "en-US", text: "Yes please send it now.")
+        clk2.advance(100)
+        gate2.offer(["type": "stt-final", "locale": "en-US", "text": "Yes.", "conf": 0.92, "t0": 500, "t1": 900, "range_quality": "exact"]) { emitted2.append($0) }
+        clk2.advance(700)
+        check(emitted2.count == 1 && (emitted2[0]["text"] as? String) == "Yes.", "#79 normal single word with single period must NOT be treated as ellipsis collapse")
+    }
+
+    do {
+        // #80 (BEL-370): PTT 显式锁定 en 时，zh-CN 异侧串台不得覆盖/取消英文补救，且多词低置信英文整句不被 conf 硬拒。
+        let clk = FakeClock()
+        let gate = makeTestGate(clk)
+        var emitted: [[String: Any]] = []
+        var diags: [String] = []
+        gate.onRescueDiag = { r, _ in diags.append(r) }
+        gate.setLockedLang("en-US")
+
+        // 先有 zh-CN 串台进入 recent（JS 侧因 pttForce='en' 会将其丢弃），同区间英文塌陷为 the...
+        gate.offer(["type": "stt-final", "locale": "zh-CN", "text": "电梯后面往左转", "conf": 0.82, "t0": 24000, "t1": 26500, "range_quality": "exact"]) { emitted.append($0) }
+        clk.advance(700)
+        gate.notePartial(locale: "en-US", text: "left right after the elevator.")
+        clk.advance(500)
+        gate.offer(["type": "stt-final", "locale": "en-US", "text": "the...", "conf": 0.35, "t0": 24000, "t1": 26500, "range_quality": "exact"]) { emitted.append($0) }
+        // 模拟用户立刻点击停麦触发 flush（不等 2000ms）
+        gate.flush { emitted.append($0) }
+        check(emitted.contains { ($0["text"] as? String) == "left right after the elevator." && ($0["rescued"] as? Bool) == true },
+              "#80 locked en PTT must rescue collapsed sentence even when zh crosstalk occupied same span")
+        check(diags == ["rescue-emit"], "#80 diag is rescue-emit (got \(diags))")
+
+        // 低置信多词完整英文句在 lockedLang="en" 下不被 conf 硬拒
+        let clk2 = FakeClock()
+        let gate2 = makeTestGate(clk2)
+        var emitted2: [[String: Any]] = []
+        gate2.setLockedLang("en")
+        gate2.offer(["type": "stt-final", "locale": "en-US", "text": "left right after the elevator.", "conf": 0.32, "t0": 30000, "t1": 32500, "range_quality": "exact"]) { emitted2.append($0) }
+        clk2.advance(700)
+        check(emitted2.count == 1 && (emitted2[0]["text"] as? String) == "left right after the elevator.",
+              "#80 locked en multi-word sentence must pass even with conf=0.32")
+    }
 }
 
 @available(macOS 26.0, iOS 26.0, *)

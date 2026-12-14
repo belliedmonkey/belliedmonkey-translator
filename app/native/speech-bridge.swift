@@ -145,6 +145,7 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
 
     private weak var webView: WKWebView?
     private var transcriber: AnyObject?          // MTDeviceTranscriber（iOS 26+ 才有，所以按 AnyObject 存）
+    private var lockedPttLang: String? = nil     // BEL-370: PTT 激活侧语种，同步给 emitGate 防异侧串台覆盖
 #if !CHINA
     /// 泰语 Grok STT 原生鉴权 WebSocket 会话（req → 会话）。key 只活在这里，close/失败即清。
     /// 编译门绑 flavor/CHINA（1.21.2）：intl Debug+Release 有；china 无。
@@ -224,8 +225,19 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         case "lid-assets": MTDeviceLid.shared.install(models: body["models"])
         // 按住说 / 点一下（2026-10-08）：**这一句的语言由人指定**，语种判定整个让开。
         // 两条消息都回一条 `lid-paused`（进 DiagLog 与 __mtTest.rec()，P 组靠它断言）。
-        case "lid-pause":  MTDeviceLid.shared.pause()
-        case "lid-resume": MTDeviceLid.shared.resume()
+        case "lid-pause":
+            let locked = body["lang"] as? String
+            lockedPttLang = locked
+            if #available(iOS 26.0, macOS 26.0, *) {
+                if let dt = transcriber as? MTDeviceTranscriber { dt.setLockedLang(locked) }
+            }
+            MTDeviceLid.shared.pause()
+        case "lid-resume":
+            lockedPttLang = nil
+            if #available(iOS 26.0, macOS 26.0, *) {
+                if let dt = transcriber as? MTDeviceTranscriber { dt.setLockedLang(nil) }
+            }
+            MTDeviceLid.shared.resume()
         // 松手 / 结束锁定时**立刻收口这一句**（不等 400ms 静音检测）—— 按住说的时间由人控制。
         case "stt-cut":
             if #available(iOS 26.0, macOS 26.0, *) {
@@ -417,6 +429,7 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             e1.start()
         } else if let t = runner as? MTDeviceTranscriber {
             t.emit = { [weak self] in self?.emit($0) }
+            t.setLockedLang(lockedPttLang)
             transcriber = t
             t.start()
         }
@@ -705,6 +718,7 @@ final class MTDeviceEmitGate {
     private let holdMs: Double
     private let rescueSettleMs: Double
     private let rescuePartialTtlMs: Double = 2500.0
+    private let ellipsisCollapseTtlMs: Double = 12_000.0
     private let rescueContinuedGapMs: Int = 1000
     private let nowMsProvider: () -> Double
     private let scheduleAfterProvider: (Double, @escaping () -> Void) -> () -> Void
@@ -723,6 +737,8 @@ final class MTDeviceEmitGate {
     private var enEmitted: [[String]] = []
     private var lastEnPartial: PartialSnap? = nil
     private var pendingRescues: [RescueCandidate] = []
+    /// BEL-370: PTT 激活侧锁定语种（base code，如 "en"/"zh"；nil = 自动双语模式，与 BEL-20 基线完全一致）。
+    private var lockedLang: String? = nil
     /// 只读诊断钩子（供单测 / Debug 观测原因码；默认 nil 零开销）。
     var onRescueDiag: ((String, String) -> Void)?
 
@@ -786,7 +802,29 @@ final class MTDeviceEmitGate {
         self.dispatchEmitProvider = dispatchEmit
     }
 
-    /// BEL-20 PLAN-v8 接口 4：接收 en 路流式局部结果作为 P0 候选；空串/纯标点/含汉字不覆写好快照。
+    /// BEL-370: 识别多词英文半句塌陷成「单个英文词 + 省略号」(如 `Turn left right after the elevator.` -> `the...`)。
+    /// 窄条件：尾随 >=2 个点或 `…`、零汉字、归一化后恰好 1 个拉丁词 `w`，且未消费、未过期的前序英文 partial
+    /// 至少 3 词 / 12 字母并包含 `w`。不触碰 BEL-20 `#67`/`#68`/`#76`（无省略号或单词句点）。
+    private func isSingleWordEllipsisCollapse(_ text: String, prior: PartialSnap?, now: Double) -> Bool {
+        guard let snap = prior, !snap.consumed else { return false }
+        guard (now - snap.monoMs) <= ellipsisCollapseTtlMs else { return false }
+        guard snap.normWords.count >= 3, letterCount(snap.text) >= 12 else { return false }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, cjkCount(trimmed) == 0 else { return false }
+        guard trimmed.hasSuffix("..") || trimmed.unicodeScalars.last?.value == 0x2026 else { return false }
+        let words = MTDeviceEmitGate.normalizeWords(trimmed)
+        guard words.count == 1, let w = words.first, !w.isEmpty else { return false }
+        return snap.normWords.contains(w)
+    }
+
+    /// BEL-370: 设置 PTT 激活侧语种，使异侧串台无法覆盖或击败用户显式选中的语种。
+    func setLockedLang(_ lang: String?) {
+        lock.lock(); defer { lock.unlock() }
+        let b = lang.map { baseCode($0) } ?? ""
+        lockedLang = b.isEmpty ? nil : b
+    }
+
+    /// BEL-20 PLAN-v8 接口 4：接收 en 路流式局部结果作为 P0 候选；空串/纯标点/含汉字/单词省略号塌陷不覆写好快照。
     func notePartial(locale: String, text: String) {
         guard baseCode(locale) == "en" else { return }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -795,6 +833,7 @@ final class MTDeviceEmitGate {
         guard !words.isEmpty else { return }
         lock.lock(); defer { lock.unlock() }
         let now = nowMsProvider()
+        if isSingleWordEllipsisCollapse(trimmed, prior: lastEnPartial, now: now) { return }
         if let prev = lastEnPartial, prev.consumed {
             let age = now - prev.monoMs
             if words == prev.normWords && age < rescueSettleMs * 1000.0 { return }
@@ -813,6 +852,12 @@ final class MTDeviceEmitGate {
         let t1 = payload["t1"] as? Int
         let item = Item(locale: locale, text: text, conf: conf, t0: t0, t1: t1, payload: payload)
         lock.lock(); defer { lock.unlock() }
+        let now = nowMsProvider()
+        if baseCode(item.locale) == "en", hasSpan(item),
+           isSingleWordEllipsisCollapse(item.text, prior: lastEnPartial, now: now) {
+            maybeSchedulePunctRescue(item, maxPartialAgeMs: ellipsisCollapseTtlMs, emit: emit)
+            return
+        }
         if let rejectReason = hardReject(item) {
             if rejectReason == "punct" { maybeSchedulePunctRescue(item, emit: emit) }
             return
@@ -880,7 +925,14 @@ final class MTDeviceEmitGate {
         if let want, let got, want != got {
             if !(want == "Han" && got == "Kana") { return "script" }
         }
-        if want == "Latin", f.conf >= 0, f.conf < latinMinConf { return "conf" }
+        if want == "Latin", f.conf >= 0, f.conf < latinMinConf {
+            // BEL-370: PTT 显式锁定英文侧时，保留多词完整英文句（>=2 词且 >=8 字母），不因低置信静默丢句。
+            if let locked = lockedLang, locked == baseCode(f.locale),
+               MTDeviceEmitGate.normalizeWords(text).count >= 2, letterCount(text) >= 8 {
+                return nil
+            }
+            return "conf"
+        }
         return nil
     }
 
@@ -903,9 +955,11 @@ final class MTDeviceEmitGate {
 
     private func peers(of f: Item) -> [Item] {
         var out: [Item] = []
+        let fBase = baseCode(f.locale)
         for o in pending + recent {
             if o === f || o.dropped { continue }
-            if baseCode(o.locale) == baseCode(f.locale) { continue }
+            if baseCode(o.locale) == fBase { continue }
+            if let locked = lockedLang, fBase == locked, baseCode(o.locale) != locked { continue }
             if !sameStretch(f, o) { continue }
             out.append(o)
         }
@@ -950,9 +1004,14 @@ final class MTDeviceEmitGate {
         }
         // BEL-20 接口 2 & 3 + BEL-350：任一放行项实时扫描 pendingRescues，命中合格 covered 或 en continued 立刻取消。
         if let i0 = item.t0, let i1 = item.t1, i0 < i1, !pendingRescues.isEmpty {
+            let lockedOutCross = (lockedLang == "en" && !isEn)
             var keep: [RescueCandidate] = []
             for cand in pendingRescues {
                 guard cand.active else { continue }
+                if lockedOutCross {
+                    keep.append(cand)
+                    continue
+                }
                 if i0 < cand.t1 && cand.t0 < i1 {
                     if isImmediateCover(item) {
                         cand.active = false; cand.cancelTimer?(); cand.cancelTimer = nil
@@ -1077,6 +1136,7 @@ final class MTDeviceEmitGate {
         var cjk = 0
         var letters = 0
         for o in recent where !o.dropped {
+            if lockedLang == "en", baseCode(o.locale) != "en" { continue }
             guard let o0 = o.t0, let o1 = o.t1, o0 < o1 else { continue }
             guard o0 < t1 && t0 < o1 else { continue }
             if isImmediateCover(o) { return (true, [], 0, 0) }
@@ -1090,7 +1150,7 @@ final class MTDeviceEmitGate {
         return (met, intervals, cjk, letters)
     }
 
-    private func maybeSchedulePunctRescue(_ item: Item, emit: @escaping ([String: Any]) -> Void) {
+    private func maybeSchedulePunctRescue(_ item: Item, maxPartialAgeMs: Double? = nil, emit: @escaping ([String: Any]) -> Void) {
         guard baseCode(item.locale) == "en" else { return }
         guard let r0 = item.t0, let r1 = item.t1, r0 < r1 else { return }
         let recentCov = evaluateRecentCover(r0, r1)
@@ -1099,7 +1159,8 @@ final class MTDeviceEmitGate {
             return
         }
         guard var snap = lastEnPartial, !snap.consumed else { return }
-        guard (nowMsProvider() - snap.monoMs) <= rescuePartialTtlMs else { return }
+        let ttl = maxPartialAgeMs ?? rescuePartialTtlMs
+        guard (nowMsProvider() - snap.monoMs) <= ttl else { return }
         snap.consumed = true
         lastEnPartial = snap
         let cand = RescueCandidate(locale: item.locale, p0: snap.text, p0Words: snap.normWords,
@@ -1643,7 +1704,13 @@ final class MTDeviceTranscriber {
     /// **立刻收口**（按住说松手 / 退出锁定时由 JS 调 `stt-cut`）：不等 400ms 静音检测。
     /// 与停顿收口走同一段：切点用当前 `fed` —— 松手那一刻就是这句的结束。没有话音就什么都不做
     /// （P-06：按住/锁定后没出声，不该落行）。
+    func setLockedLang(_ lang: String?) {
+        emitGate?.setLockedLang(lang)
+    }
+
     func cut() {
+        // BEL-370: 点停/换边先冲出挂起的 emitGate 补救候选（如 2s 塌陷补救），避免 450ms 后 pause() 关 sock 丢句。
+        emitGate?.flush { [weak self] kept in self?.emit?(kept) }
         guard !stopped, spokeSinceFinalize, let an = analyzer, let f = format else { return }
         spokeSinceFinalize = false
         quietFrames = 0
@@ -2731,11 +2798,24 @@ final class MTDeviceLid {
         }
     }
 
+    /// 切后台进 PiP / 音频引擎重配时清掉未结算句缓冲（保留 `lastLang` / `ecapa.lastDecided`）。
+    func resetUtterance() {
+        q.async { [weak self] in
+            guard let self else { return }
+            self.buf.removeAll(keepingCapacity: true)
+            self.partialCount = [:]; self.partialLast = [:]
+            self.sawSpeech = false
+            self.quietRun = 0
+            self.ecapa?.resetPendingUtterance()
+        }
+    }
+
     /// 一句结束（与识别器 `finalize(through:)` 同一时刻）：判一次语言发给 JS。
     func finish() {
         q.async { [weak self] in
             guard let self else { return }
             let samples = self.buf
+            let counts = self.partialCount                 // BEL-370: 先取值再清零，修复 e.rewrites 恒空 bug
             self.buf.removeAll(keepingCapacity: true)      // 不论判不判，本句到此为止
             self.partialCount = [:]; self.partialLast = [:]   // 改写次数按句清零（L-05 核实过：**按句清零**）
             self.lastLive = Date().timeIntervalSince1970
@@ -2744,7 +2824,7 @@ final class MTDeviceLid {
             if self.paused { self.ecapa?.reset(); return }   // 按住说期间不判、也不发判词
             if let e = self.ecapa {
                 // ECAPA 的累积在引擎里；这里只做「一句到此为止」的结算
-                e.rewrites = self.partialCount            // 轻量修正用（本句两路的改写次数）
+                e.rewrites = counts                         // 轻量修正用（本句两路的改写次数）
                 if let d = e.finish() {
                     self.lastLang = d.lang
                     let feMs = e.lastFrontendMs, modelMs = e.lastModelMs, n = e.judgeCount

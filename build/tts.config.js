@@ -118,7 +118,7 @@ module.exports = [
     needsKey: true, supportsKey: true, supportsBaseUrl: true, supportsModel: true, requiresEndpoint: false,
     defaultEndpoint: 'https://maas.qwencloudapi.com/api/v1/services/aigc/multimodal-generation/generation',
     placeholder: null, defaultModel: GRANT_MODELS.tts,
-    voices: ['Cherry', 'Serena', 'Ethan', 'Chelsie', 'Momo', 'Vivian', 'Moon', 'Maia', 'Kai', 'Nofish'],
+    voices: ['Cherry', 'Serena', 'Ethan', 'Chelsie', 'Jennifer', 'Ryan', 'Aiden', 'Ono Anna', 'Sohee', 'Emilien', 'Lenn', 'Sonrisa', 'Dolce', 'Alek', 'Andre', 'Momo', 'Vivian', 'Moon', 'Maia', 'Kai', 'Nofish'],
     returnsAudio: true,
     labelKey: null, label: 'QwenCloud · speech',
     hintKey: 'tts_hint_local',
@@ -212,7 +212,9 @@ module.exports = [
     requiresEndpoint: false,
     defaultEndpoint: RELAY + '/audio/speech',
     defaultModel: GRANT_MODELS.tts,
-    voices: ['aura-2-thalia-en'],
+    // BEL-370 (B-12): align with hosted bt-relay QC_FLASH_VOICES for qwen3-tts-flash
+    // (replaces legacy Deepgram 'aura-2-thalia-en' which caused relay fallback to Mandarin 'Cherry').
+    voices: ['Jennifer', 'Cherry', 'Serena', 'Ethan', 'Chelsie', 'Ryan', 'Aiden', 'Ono Anna', 'Sohee', 'Emilien', 'Lenn', 'Sonrisa', 'Dolce', 'Alek', 'Andre'],
     returnsAudio: true,
     label: { global: 'BelliedMonkey 免费额度' },
     labelKey: 'grant_engine_label',

@@ -497,8 +497,10 @@ var NativeSpeech = (() => {
   }
 
   // 语种判定暂停 / 恢复（按住说期间）。原生回一条 `lid-paused`（on:1/0），DiagLog 与测试可读。
-  function lidPause(on) {
+  // BEL-370: 携带 lang 同步给原生 emitGate，避免非激活侧串台覆盖或击败当前 PTT 语种。
+  function lidPause(on, lang) {
     if (!available()) return false;
+    if (on && lang) return post({ type: 'lid-pause', lang: String(lang) });
     return post({ type: on ? 'lid-pause' : 'lid-resume' });
   }
 
