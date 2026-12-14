@@ -126,22 +126,29 @@ const DocView = (() => {
     container.appendChild(wrap);
 
     // ── 列表 ────────────────────────────────────────────────────────────
+    // B-25 / A-24: guard concurrent showList() calls (e.g. mount() + open())
+    // with a monotonic generation so awaiting settings()/store.list() never
+    // appends duplicate privacy disclaimers or empty-state paragraphs.
+    let listGen = 0;
     async function showList(msg, bad) {
+      const gen = ++listGen;
       stopEngine();
       state.view = 'list'; state.doc = null;
+      const s = await settings();
+      if (gen !== listGen || state.view !== 'list') return;
+      let docs = [];
+      try { docs = await deps.store.list(); } catch (_) { docs = []; }
+      if (gen !== listGen || state.view !== 'list') return;
       wrap.textContent = '';
       const top = el('div', 'docv-top');
       const up = el('button', 'docv-upload', t('doc_upload', '上传文档（PDF / Word / 图片）')); up.id = 'docv-upload'; up.type = 'button';
       top.append(up);
       wrap.append(top);
-      const s = await settings();
       const priv = el('p', 'docv-privacy', deps.grantActive(s) ? t('doc_privacy_grant', '文档只保存在本机。翻译时按你点开的页发往我们的中继再到模型提供方（不保存、不记录）；免费额度不识别图片 —— 图片和扫描页要用你自己的 API key。') : t('doc_privacy', '文档只保存在本机，不同步、不导出。翻译时，文档的文字按你点开的页发往你配置的翻译端点 —— 不是整份，也不是打开就发；图片与扫描页以图片形式发往同一端点识别，只在你的引擎支持识别图片时。'));
       priv.id = 'docv-privacy';
       wrap.append(priv);
       const m = el('p', 'docv-msg' + (bad ? ' bad' : ''), msg || ''); m.id = 'docv-msg'; m.hidden = !msg; wrap.append(m);
       const list = el('div', 'docv-list'); list.id = 'docv-list';
-      let docs = [];
-      try { docs = await deps.store.list(); } catch (_) { docs = []; }
       if (!docs.length) list.append(el('p', 'docv-msg', t('doc_list_empty', '还没有上传过文档。支持 PDF、Word（.docx）、纯文本、图片。')));
       for (const d of docs) {
         const row = el('div', 'docv-row'); row.dataset.docId = d.id;

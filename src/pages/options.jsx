@@ -325,8 +325,10 @@ function Options() {
 
   // ── 基础动作 ────────────────────────────────────────────────────────────────
   const goPage = (id) => {
+    try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
     pageRef.current = id;
     setPage(id);
+    try { if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0); } catch (_) {}
   };
 
   const showToast = (msg, duration) => {
@@ -1240,9 +1242,16 @@ function Options() {
   }, [s.ttsEngine, voicesTick, uiLangNow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (typeof LearnTTS === 'undefined' || !LearnTTS.onVoicesChanged) return undefined;
-    const off = LearnTTS.onVoicesChanged(() => setVoicesTick((x) => x + 1));
-    return () => { try { off && off(); } catch (_) {} };
+    const stopTts = () => { try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {} };
+    window.addEventListener('pagehide', stopTts);
+    const off = (typeof LearnTTS !== 'undefined' && LearnTTS.onVoicesChanged)
+      ? LearnTTS.onVoicesChanged(() => setVoicesTick((x) => x + 1))
+      : null;
+    return () => {
+      window.removeEventListener('pagehide', stopTts);
+      stopTts();
+      try { off && off(); } catch (_) {}
+    };
   }, []);
 
   useEffect(() => {
@@ -1411,10 +1420,12 @@ function Options() {
     await withBusy('btn-tts-test', async () => {
       await saveNow();
       const sample = t('tts_test_sample', 'This is what your review cards will sound like.');
+      const sampleLang = (LearnTTS.scriptLang && LearnTTS.scriptLang(sample)) || 'en';
       const hint = EngineTest.shapeHint(String(SettingsStore.get('ttsBaseUrl') || ''), t);
       if (hint) { setTestTtsNote('✗ ' + hint); return; }
       setTestTtsNote(t('tts_testing', '正在合成…'));
-      const r = await LearnTTS.speak(sample, 'en');
+      const r = await LearnTTS.speak(sample, sampleLang);
+      const playAt = Date.now();
       setTestTtsNote(r.ok ? t('tts_test_ok', '播放中') : ('✗ ' + LearnTTS.reason(r.reason, t)));
       if (r.ok) {
         setTimeout(() => setTtsCacheTick((x) => x + 1), 1500);
@@ -1422,6 +1433,9 @@ function Options() {
           (r.done || Promise.resolve()).catch(() => {}),
           new Promise((res) => setTimeout(res, 15000)),
         ]);
+        const left = Math.max(0, 600 - (Date.now() - playAt));
+        if (left === 0) setTestTtsNote('');
+        else setTimeout(() => setTestTtsNote(''), left);
       }
     });
   };

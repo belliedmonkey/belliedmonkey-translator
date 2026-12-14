@@ -79,6 +79,9 @@ html, body {
      template; scripts/sync-app-assets.js patches that off. If it ever comes back,
      this page silently stops scrolling — check there first. */
   height: 100%;
+  /* Canvas background MUST live on html too (not only body): body is height:100%,
+     so in Dark Mode scrolling past 100vh otherwise reveals html's inline #f5ead8. */
+  background: var(--bg);
 }
 
 /* Cold-start line in index.html. Visible until the shell reveals a real screen.
@@ -723,7 +726,7 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 /* 锚点落点的一次性高亮 —— 与扩展设置页同一套做法。「到了」和「看见了」是两件事：
    语音那一档周围有十来个控件，它在用户眼里和其它九个长得一样。亮的是**那一行**。 */
 #app-settings .anchor-flash {
-  border-radius: 10px;
+  border-radius: 14px;
   animation: mt-anchor-flash 2.4s ease-out 1;
 }
 @keyframes mt-anchor-flash {
@@ -1338,6 +1341,15 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
     font-size: 1.05rem;
     font-weight: 600;
     order: 1;
+  }
+  #app-listen.mode-subtitle .listen-history .listen-raw-toggle {
+    order: 3;
+    align-self: flex-start;
+    color: rgba(226, 232, 240, 0.82);
+  }
+  #app-listen.mode-subtitle .listen-history .listen-raw {
+    order: 4;
+    color: rgba(226, 232, 240, 0.72);
   }
   #app-listen.mode-subtitle .listen-history .listen-body {
     display: flex;

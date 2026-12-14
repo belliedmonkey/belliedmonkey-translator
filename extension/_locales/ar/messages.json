@@ -4586,5 +4586,14 @@
   },
   "options_browser_ext_group": {
     "message": "إضافة المتصفح"
+  },
+  "listen_clock_paused": {
+    "message": "متوقف مؤقتًا"
+  },
+  "listen_leave_confirm_paused": {
+    "message": "متوقف مؤقتًا. المغادرة ستنهي هذه المحادثة؛ ستُحفظ الجمل التي سُمعت بالفعل."
+  },
+  "subtitle_leave_confirm_paused": {
+    "message": "متوقف مؤقتًا. المغادرة ستنهي جلسة الترجمة هذه؛ ستُحفظ السطور المعروضة بالفعل."
   }
 }

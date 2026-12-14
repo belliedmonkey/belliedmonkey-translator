@@ -82,15 +82,37 @@ export default { confirm };
 export function DialogHost() {
   const isOpen = useSyncExternalStore(subscribe, () => !!open, () => !!open);
   const cancelRef = useRef(null);
+  const okRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return undefined;
+    // B-17: mark non-dialog body siblings inert instead of aria-modal="true" (which
+    // collapses WKWebView's macOS Accessibility tree to 0 elements), and trap Tab.
+    const host = document.getElementById('ld-host');
+    const inerted = [];
+    if (host && document.body) {
+      for (const ch of Array.from(document.body.children)) {
+        if (ch !== host && !ch.inert) {
+          try { ch.inert = true; inerted.push(ch); } catch (_) {}
+        }
+      }
+    }
     const onKey = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
       else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); done(true); }
+      else if (e.key === 'Tab') {
+        const a = cancelRef.current, b = okRef.current;
+        if (a && b) {
+          e.preventDefault();
+          (document.activeElement === a ? b : a).focus();
+        }
+      }
     };
     document.addEventListener('keydown', onKey, true);
-    return () => document.removeEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+      for (const ch of inerted) { try { ch.inert = false; } catch (_) {} }
+    };
   }, [isOpen]);
 
   // 旧版 appendChild 后立刻 cancel.focus()；useLayoutEffect 是 React 里同一时序位
@@ -103,11 +125,11 @@ export function DialogHost() {
   const o = open.o;
   return (
     <div className="ld-mask" onClick={(e) => { if (e.target === e.currentTarget) done(false); }}>
-      <div className="ld-box" role="dialog" aria-modal="true">
-        <p className="ld-msg">{open.message}</p>
+      <div className="ld-box" role="dialog" aria-labelledby="ld-msg-text">
+        <p className="ld-msg" id="ld-msg-text">{open.message}</p>
         <div className="ld-row">
           <button type="button" className="ld-cancel" ref={cancelRef} onClick={() => done(false)}>{o.cancel || t('dialog_cancel', '取消')}</button>
-          <button type="button" className={'ld-ok' + (o.danger ? ' ld-danger' : '')} onClick={() => done(true)}>{o.ok || t('dialog_ok', '确定')}</button>
+          <button type="button" className={'ld-ok' + (o.danger ? ' ld-danger' : '')} ref={okRef} onClick={() => done(true)}>{o.ok || t('dialog_ok', '确定')}</button>
         </div>
       </div>
     </div>

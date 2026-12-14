@@ -307,11 +307,27 @@ const listenModel = (() => {
     } catch (_) {}
     return grokVaultKey || '';
   }
+  const TTS_CFG_KEYS = ['ttsEngine', 'ttsApiKey', 'ttsKeyOwner', 'ttsBaseUrl', 'ttsModel', 'ttsVoice', 'ttsRate'];
+  function syncTtsFromSettings(s) {
+    if (typeof LearnTTS === 'undefined' || !LearnTTS.configure || !s) return;
+    try {
+      LearnTTS.configure(Object.assign({}, LearnTTS.config, {
+        engineId: s.ttsEngine || '',
+        apiKey: s.ttsApiKey || '',
+        keyOwner: s.ttsKeyOwner || '',
+        baseUrl: s.ttsBaseUrl || '',
+        model: s.ttsModel || '',
+        voice: s.ttsVoice || '',
+        rate: Number(s.ttsRate) > 0 ? Number(s.ttsRate) : 1,
+      }));
+    } catch (_) {}
+  }
   function readCfg() {
     return new Promise((resolve) => {
-      chrome.storage.local.get(READ_KEYS.concat(LID_DEV_KEYS, ['grantBalance', 'grantTail']), (s) => {
+      chrome.storage.local.get(READ_KEYS.concat(LID_DEV_KEYS, TTS_CFG_KEYS, ['grantBalance', 'grantTail']), (s) => {
         s = s || {};
         applyGrant(s);
+        syncTtsFromSettings(s);
         const tr = LearnNotes.resolveConfig(s);
         const rules = s.learnRules && typeof s.learnRules === 'object' ? s.learnRules : {};
         const B = C.baseCode;
@@ -3833,8 +3849,30 @@ const listenModel = (() => {
   async function leave() {
     let settleBg = null;
     if (session && phase !== 'ended' && phase !== 'idle') {
-      const ask = session.mode === 'subtitle' ? t('subtitle_leave_confirm', '还在听。离开会结束这次字幕，已出的句子保留。') : t('listen_leave_confirm', '还在听。离开会结束这次对话，已听的句子保留。');
-      if (!(await LearnDialog.confirm(ask, { ok: t('listen_leave_ok', '结束并离开') }))) return;
+      const hasRows = !!(session.rows && session.rows.length);
+      const prepEmpty = (phase === 'preparing' || phase === 'downloading') && !hasRows;
+      if (!prepEmpty) {
+        const paused = phase === 'paused' || phase === 'halted';
+        const ask = session.mode === 'subtitle'
+          ? (paused
+            ? t('subtitle_leave_confirm_paused', '已暂停。离开会结束这次字幕，已出的句子保留。')
+            : t('subtitle_leave_confirm', '还在听。离开会结束这次字幕，已出的句子保留。'))
+          : (paused
+            ? t('listen_leave_confirm_paused', '已暂停。离开会结束这次对话，已听的句子保留。')
+            : t('listen_leave_confirm', '还在听。离开会结束这次对话，已听的句子保留。'));
+        // B-23: hide iOS native PiP inline preview subview while LearnDialog is open
+        // so Apple's native placeholder ("此视频正以画中画播放。") cannot punch through the modal.
+        const hadPip = !!(session.mode === 'subtitle' && pipHost());
+        if (hadPip) {
+          pipRectOff();
+          try { NativeAudio.subtitleFloat(null); } catch (_) {}
+        }
+        const okLeave = await LearnDialog.confirm(ask, { ok: t('listen_leave_ok', '结束并离开') });
+        if (!okLeave) {
+          if (hadPip && session && phase !== 'ended') pipRectOn();
+          return;
+        }
+      }
       // BEL-362 P0-3：立即切回首页，不卡在 s0.settle('end')（最多 3s）上；
       // end() 已同步停麦/关 socket/停保活，并在后台完成 s0.settle('end') -> s0.dispose()。
       settleBg = end();
@@ -3883,6 +3921,62 @@ const listenModel = (() => {
     } catch (_) {}
   }
 
+  // BEL-346 (B-20 / 1A): 从听译/实时字幕跳进设置页换自己的 key 或调引擎时，
+  // 暂停正在进行的收音与朗读、藏起 iOS 原生 PiP 预览，保留当前 session 与已听句子。
+  function suspendForSettings() {
+    if (phase === 'listening') pause('user');
+    sq.clear(); speakingRid = 0;
+    try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
+    if (mode === 'subtitle' && pipHost()) {
+      pipRectOff();
+      try { NativeAudio.subtitleFloat(null); } catch (_) {}
+    }
+  }
+  // BEL-346 (B-20 / 1A): 从设置页关闭回到听译/实时字幕时，重读配置（新 key / 引擎 / TTS），
+  // 刷新额度条；若此前因额度用尽或鉴权停泵且现已换好可用配置，自动解除停泵并重试失败行。
+  async function resumeFromSettings() {
+    const prevKey = (cfg && cfg.tr && cfg.tr.apiKey) || '';
+    const prevProv = (cfg && cfg.tr && cfg.tr.provider) || '';
+    let nextCfg = null;
+    try { nextCfg = await readCfg(); } catch (_) { nextCfg = null; }
+    if (nextCfg) {
+      cfg = nextCfg;
+      mySelVal = nextCfg.selMyLang || mySelVal;
+      otherSelVal = nextCfg.selOtherLang || otherSelVal;
+      autoSpeakVal = nextCfg.rawAutoSpeak !== false;
+      subsCaptureVal = nextCfg.subtitleCapture !== false;
+    }
+    refreshGrantBalance(true);
+    const nextKey = (cfg && cfg.tr && cfg.tr.apiKey) || '';
+    const nextProv = (cfg && cfg.tr && cfg.tr.provider) || '';
+    const engineChanged = nextKey !== prevKey || nextProv !== prevProv;
+    if (trHalt.blocksPump() && (engineChanged || (!grantOn && nextKey))) {
+      trHalt.retry();
+      note('');
+      const rows = session ? session.rows.filter((r) => r.trErr && !r.tr) : [];
+      for (const row of rows) retranslate(row, true);
+    }
+    if (session && mode === 'subtitle' && pipHost() && phase !== 'ended') {
+      pipRectOn();
+    }
+    batchView(() => {
+      canvas.view('mode');
+      canvas.view('state');
+      canvas.view('history');
+      canvas.view('meter');
+      canvas.view('now');
+    });
+  }
+  function abortOnSignOut() {
+    try { if (session && phase !== 'ended') end(); } catch (_) {}
+    gen++;
+    if (clockTimer) { clearInterval(clockTimer); clockTimer = 0; }
+    session = null; phase = 'idle';
+    if (seg) { try { seg.dispose(); } catch (_) {} }
+    seg = null; segDegrade = false; segSpeakN = 0;
+    if ($('app-listen')) $('app-listen').hidden = true;
+  }
+
   // m === 'subtitle' 打开实时字幕（§9.8）：先停在准备态，点「开始」才开始（画布 M3 / I2）；
   // 其余（含点击事件对象）一律是对话，照旧一进来就开始听。
   // 打开听译页。若已有 session（例如从设置返回），不新建 —— 尺寸变化更不得走 open（INV-1）。
@@ -3909,7 +4003,9 @@ const listenModel = (() => {
       }
     } catch (_) {}
     cameFrom = sourceNow();
-    $(cameFrom).hidden = true;
+    for (const id of ['signed-in', 'signed-out', 'review-view', 'app-docs', 'app-drive', 'app-settings']) {
+      if ($(id)) $(id).hidden = true;
+    }
     refreshGrantBalance(true);
     $('app-listen').hidden = false;   // shell 级直写（同上）
     // BEL-362 P0-3：把 open() 同步阶段的 note / paintMode / history / now / summary / micPermEnter / state
@@ -4388,6 +4484,8 @@ const listenModel = (() => {
         if (chrome.card === 'ready-tap') return t('listen_ready_tap', '下好了，点下面的键开始');
       }
       if (chrome.showsListening && ptt) return pttPhrase(t('listen_listening_lang', '正在听{lang}…'), langLabel(pttLangOf(ptt.side)));
+      if (phase === 'paused' || phase === 'halted') return t('listen_clock_paused', '已暂停');
+      if (phase === 'idle') return t('listen_ready_tap', '点下面的键开始');
     }
     return sub ? t('subtitle_now_label', '现在')
       : phase === 'listening' ? t('listen_listening', '正在听…')
@@ -4834,6 +4932,9 @@ const listenModel = (() => {
     accountChanged,
     // BEL-323：B 的 claim 落盘后由 shell 调；按新账号重读 cfg、复位额度缓存并重开识别路。
     refreshAccountConfig,
+    suspendForSettings,
+    resumeFromSettings,
+    abortOnSignOut,
     // 视图动作（原 addEventListener 的 handler 们）
     toggle, flipRow, toggleShowRaw, openShow, closeShow, speakNow, speakShownRow, floatBtn,
     copyAll, langChange, noteTap, setAutoSpeak, setSubsCapture, setEphemeral,
