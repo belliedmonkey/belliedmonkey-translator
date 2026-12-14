@@ -2258,7 +2258,7 @@ const listenModel = (() => {
     // 0.4–0.9s 到，这里不抢 —— 抢了会把尾巴留在缓冲里没人管）。
     // 句头闸的放行**不在这里**（太早：final 还没进闸）——统一走 pttExit/pause 的「关麦前放行」。
     pttStopDeadline = Date.now() + PTT_STOP_GRACE_MS;
-    pttStopTimer = setTimeout(() => { pttStopTimer = 0; pttStopDeadline = 0; pause('ptt-stop'); }, PTT_STOP_GRACE_MS);
+    pttStopTimer = setTimeout(() => { pttStopTimer = 0; pttStopDeadline = 0; commitPendingPttPartial(); pause('user'); }, PTT_STOP_GRACE_MS);
     canvas.view('state');
   }
   /** 方案 1（单一入口）：进入收音态。`seg.setPtt(true)` **只在这里**做。
@@ -3777,6 +3777,23 @@ const listenModel = (() => {
   const DEAF_HINT_MS = 8000;
   let deafHinted = false;
   function silentHint() { return t('subtitle_bar_silent', '还没听到系统声音 — 视频在放却一直没字？可能没开系统录音权限'); }
+  // BEL-370: PTT 点停收口时若当前侧仍有肉眼可见的多词半句从未收到原生 final（如 macOS SpeechTranscriber
+  // 长静默挂起或被丢弃），在关麦前兜底提交该半句，避免用户点停后屏幕上刚翻出的句子凭空消失。
+  function commitPendingPttPartial() {
+    const activePttBase = ptt ? pttLangOf(ptt.side) : '';
+    if (!activePttBase || !partialBy[activePttBase]) return;
+    const pLeft = partialBy[activePttBase];
+    const pTxt = String((pLeft && pLeft.text) || '').trim();
+    const pLoc = localeForBase(activePttBase);
+    const segHas = !!(seg && seg.pending && seg.pending(pLoc));
+    const multiWord = normLatinWords(pTxt).length >= 2 || (C.xtalkCjkCount && C.xtalkCjkCount(pTxt) >= 4);
+    const lastRow = (session && session.rows && session.rows.length) ? session.rows[session.rows.length - 1] : null;
+    const dupLast = !!(lastRow && C.normDupText && C.normDupText(lastRow.text) === C.normDupText(pTxt));
+    if (pTxt && multiWord && !segHas && !dupLast && (Date.now() - (pLeft.at || 0)) <= 15000) {
+      delete partialBy[activePttBase];
+      feedRecognized(pLoc, pTxt, { force: true, rescued: true });
+    }
+  }
   // 暂停：不再发 PCM，麦克风与 socket 都停（暂停期间不该产生任何计费）。
   function pause(reason) {
     // R14 ②：候补转交必须在 pttAbort 前结算（pttAbort 会清强制语言 ⇒ canXfer 失效）。
@@ -3784,30 +3801,13 @@ const listenModel = (() => {
     // 方案 1：必须在 pttAbort 之前记住「这一停是按键收音」，否则关麦前的句头闸放行条件永远为假
     //（第七轮那处 `if (ptt || pttStopTimer)` 就是这么失效的）。
     const wasPtt = !!(ptt || pttStopTimer);
-    const activePttBase = ptt ? pttLangOf(ptt.side) : '';
-    const isPttStop = reason === 'ptt-stop';
     pttAbort();   // 按住/锁定时点「暂停」：以这一下为准，这一句丢掉、不落行（P-07）
     if (phase !== 'listening') return;
-    phase = 'paused'; pauseReason = isPttStop ? 'user' : (reason || 'user'); resumeSide = '';
+    phase = 'paused'; pauseReason = reason || 'user'; resumeSide = '';
     C.pause(session, now());
     sq.clear(); speakingRid = 0;
     if (typeof LearnTTS !== 'undefined') LearnTTS.stop();
     try { if (bridged() && NativeAudio.micMute) NativeAudio.micMute(false); } catch (_) {}
-    // BEL-370: PTT 点停收口时若当前侧仍有肉眼可见的多词半句从未收到原生 final（如 macOS SpeechTranscriber
-    // 长静默挂起或被丢弃），在关麦前兜底提交该半句，避免用户点停后屏幕上刚翻出的句子凭空消失。
-    if (isPttStop && activePttBase && partialBy[activePttBase]) {
-      const pLeft = partialBy[activePttBase];
-      const pTxt = String((pLeft && pLeft.text) || '').trim();
-      const pLoc = localeForBase(activePttBase);
-      const segHas = !!(seg && seg.pending && seg.pending(pLoc));
-      const multiWord = normLatinWords(pTxt).length >= 2 || (C.xtalkCjkCount && C.xtalkCjkCount(pTxt) >= 4);
-      const lastRow = (session && session.rows && session.rows.length) ? session.rows[session.rows.length - 1] : null;
-      const dupLast = !!(lastRow && C.normDupText && C.normDupText(lastRow.text) === C.normDupText(pTxt));
-      if (pTxt && multiWord && !segHas && !dupLast && (Date.now() - (pLeft.at || 0)) <= 15000) {
-        delete partialBy[activePttBase];
-        feedRecognized(pLoc, pTxt, { force: true, rescued: true });
-      }
-    }
     // 模型断句路：关 socket 前把缓冲 force 收尾（点停的那句的收口片此刻已在缓冲里）。
     // 异步回来时 phase 已是 paused —— 行照落（addFinal 不看相位），这是设计：用户点停
     // 后 1–2s 行补上是「补完」，不是「跳动」。
