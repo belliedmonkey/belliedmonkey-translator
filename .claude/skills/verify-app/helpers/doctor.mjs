@@ -240,6 +240,29 @@ async function main() {
     check(checks, 'common', 'local_keys', 'WARN', 'No non-free-Google API key filled in .local/keys.md (BAN-19)', 'Fill DeepSeek in .local/keys.md or pass --provider mock for offline UI/layout checks only');
   }
 
+  // Automated email login readiness (verify-app auth-helper.mjs; BAN-21 masked — never echoes email/tokens)
+  const authHelperPath = path.join(path.dirname(SCRIPT_REAL), 'auth-helper.mjs');
+  if (fs.existsSync(authHelperPath)) {
+    const authRes = runCmd(process.execPath, [authHelperPath, 'status', '--flavor', opts.flavor, '--json'], 12000);
+    let authStatus = null;
+    try { authStatus = JSON.parse(authRes.stdout || '{}'); } catch {}
+    if (authStatus && authStatus.emailConfigured && authStatus.emailPlusAliasValid && authStatus.gmailCli?.ok && authStatus.backend?.ok) {
+      check(checks, 'common', 'verify_auth', 'PASS',
+        `${authStatus.emailSlot}=${authStatus.maskedEmail}, gmail=${authStatus.gmailCli.version || 'ok'}, refreshToken=${authStatus.refreshTokenCached ? 'cached(token-seed ready)' : 'empty(run ui-otp once)'}, backend=${authStatus.backend.host}`);
+    } else if (authStatus) {
+      const missing = [];
+      if (!authStatus.emailConfigured) missing.push(`${authStatus.emailSlot} missing in .local/keys.md`);
+      else if (!authStatus.emailPlusAliasValid) missing.push(`${authStatus.emailSlot} (${authStatus.maskedEmail}) lacks '+' plus-alias guard`);
+      if (!authStatus.gmailCli?.ok) missing.push(`gmail CLI unavailable (${authStatus.gmailCli?.error || 'not signed in'})`);
+      if (!authStatus.backend?.ok) missing.push(`backend unavailable (${authStatus.backend?.error || 'unconfigured'})`);
+      check(checks, 'common', 'verify_auth', 'WARN',
+        `Automated email login incomplete: ${missing.join('; ')}`,
+        'Set `verify_email = <user>+verify@gmail.com` in .local/keys.md, ensure Gmail plugin CLI works, and configure .local/backend.env');
+    } else {
+      check(checks, 'common', 'verify_auth', 'WARN', 'Could not parse auth-helper.mjs status output');
+    }
+  }
+
   // Audio corpus (BAN-20: playback replaces live human speech)
   const convWav = path.join(ROOT, '.local/spike/conv/conv.wav');
   const convRef = path.join(ROOT, '.local/spike/conv/ref.txt');

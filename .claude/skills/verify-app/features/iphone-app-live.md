@@ -22,7 +22,7 @@ Physical iPhone verification (`ZHAO的iPhone`, live-speech floor **iOS 26.0**, c
 Preconditions:
 
 - `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/doctor.mjs --surface iphone` reports `usb_device` PASS (UDID masked per BAN-21), `single_copy_ban17` PASS, `xcuitest_runner` PASS, `mirroring_mic_conflict` PASS (**iPhone Mirroring MUST be quit**), `sim_channel_conflict` PASS (`xcrun simctl shutdown all`), and `quicktime_viewfinder` PASS.
-- Physical iPhone is unlocked, plugged into Mac via USB, **signed into the App** (`#signed-in` reachable, UX-24), placed near Mac speakers, and audible (not muted / not on Bluetooth headphones).
+- Physical iPhone is unlocked, plugged into Mac via USB, **signed into the App** (`#signed-in` reachable, UX-24; if on `#signed-out`, automate login via `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs login-iphone --out "$OUT_ABS" --mode ui-otp` — see [`auth-email-login.md`](./auth-email-login.md)), placed near Mac speakers, and audible (not muted / not on Bluetooth headphones).
 - **QuickTime Player** on Mac is showing the live iPhone screen (`File > New Movie Recording` → Camera = iPhone, **Microphone = None**, `View > Float on Top`).
 - **Mac System Sound Input** is set to Mac's **built-in microphone** (NEVER iPhone Continuity Microphone, which would hijack iPhone's mic!). Temporarily unmute Mac speakers during `afplay`, then restore `output volume 88` + `output muted true` on teardown (`SUP-08`).
 - Allocate an **absolute** output path **before** entering `.local/spike/S6`:

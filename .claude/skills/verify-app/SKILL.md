@@ -39,7 +39,7 @@ Cleanup tears down ONLY verified processes and throwaway profiles created by thi
 
 ## Doctor (Run First & After Any Surprise)
 
-One read-only command checks all three surfaces, `cua-driver` permissions, `ffmpeg` + `screencapture -A`, display wake state, host audio mute state (`SUP-08`), `.local/keys.md` slots (masked), audio corpus, single-copy hygiene (§2.0), `app/native/vendor/` presence, build freshness (including macOS `.app` byte-exact MD5 check), `CHROME_BIN` profile-pinning guard, and connected iPhone/runner/QuickTime state (with UDIDs redacted per `BAN-21`):
+One read-only command checks all three surfaces, `cua-driver` permissions, `ffmpeg` + `screencapture -A`, display wake state, host audio mute state (`SUP-08`), `.local/keys.md` slots (masked), automated email login readiness (`verify_auth`: plus-alias `verify_email`, `gmail` CLI, cached refresh token, backend), audio corpus, single-copy hygiene (§2.0), `app/native/vendor/` presence, build freshness (including macOS `.app` byte-exact MD5 check), `CHROME_BIN` profile-pinning guard, and connected iPhone/runner/QuickTime state (with UDIDs redacted per `BAN-21`):
 
 ```bash
 # Check all three surfaces (global or china flavor)
@@ -149,6 +149,7 @@ env -u NODE_OPTIONS .claude/skills/verify-app/helpers/chrome-harness.mjs start \
   --ui-lang zh_CN
 # Optional flags:
 #   --flavor china              Use dist-china/ by default
+#   --auth ui-otp|token-seed    Automatically sign in via helpers/auth-helper.mjs (default: none)
 #   --url "<url>"               Open live page (e.g. YouTube); defaults to built-in EN + #p-zh fixture
 #   --lang en-US                Force Chrome UI locale (prevents YouTube from auto-picking zh-CN CC)
 #   --proxy-server <url>        Explicit Chrome proxy if needed
@@ -157,6 +158,28 @@ env -u NODE_OPTIONS .claude/skills/verify-app/helpers/chrome-harness.mjs start \
 ```
 
 **Isolation:** Each run creates its own `$OUT_ABS/chrome-profile` and dynamic CDP port, never touching your daily Chrome profile.
+
+### 4. Automated Email Login (All Three Surfaces)
+
+Never rely on manual OTP entry or the user's primary account (which holds real synced corpus cards). Configure a dedicated Gmail plus-alias (`verify_email = <user>+verify@gmail.com`) in gitignored `.local/keys.md`, then drive sign-in via `helpers/auth-helper.mjs` (reads live 6-digit OTP via the connected `gmail` plugin CLI, caches rotated `verify_refresh_token[_cn]`, masks all secrets per `BAN-21`, and preserves DeepSeek BYOK per `BAN-19`):
+
+```bash
+# Check readiness (masked — never prints email/tokens)
+env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs status --flavor global
+
+# Chrome Extension: live real-UI OTP (bootstraps verify_refresh_token) or zero-OTP token-seed
+env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs login-chrome --out "$OUT_ABS" --mode ui-otp
+env -u NODE_OPTIONS .claude/skills/verify-app/helpers/chrome-harness.mjs start --out "$OUT_ABS" --provider deepseek --auth token-seed
+
+# macOS App: real-UI OTP (cua-driver AX clicks) or Debug MTTestBridge token-seed
+env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs login-macos --mode ui-otp
+env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs login-macos --mode token-seed --skip-firstrun
+
+# Physical iPhone: two-phase XCUITest testDrive + live Gmail OTP
+env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs login-iphone --out "$OUT_ABS" --mode ui-otp
+```
+
+See [`features/auth-email-login.md`](features/auth-email-login.md) for full Stage A/B proof steps and gotchas.
 
 ---
 
@@ -354,7 +377,8 @@ All helpers are executable (`chmod +x`) and support `--help`:
 |---|---|---|
 | `helpers/doctor.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/doctor.mjs --surface all\|macos\|iphone\|chrome [--flavor global\|china] [--app <path>] [--json]` | Read-only preflight check (versions, `cua-driver`, `ffmpeg`/`screencapture -A`, wake & mute state, masked keys & masked UDIDs, §2.0 single-copy check, `app/native/vendor`, macOS MD5 freshness, `CHROME_BIN` profile-pinning guard, iPhone/runner/QuickTime). |
 | `helpers/av-record.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/av-record.mjs start\|stop\|inspect\|status --out <dir> ...` | Synchronized video + system/mic audio recorder (`screencapture -v -A/-g` + `caffeinate` + mute warning + cmdline-verified PID stop) plus automated `ffprobe`, Frame-0 brightness/motion check, `volumedetect`/`silencedetect`, `contact-sheet.png`, `audio-waveform.png`, `review.mp4`, and `sensory-audit-template.md`. |
-| `helpers/chrome-harness.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/chrome-harness.mjs start\|navigate\|status\|stop --out <dir> ...` | Launches isolated headed/headless Chrome with native translate bubble disabled, loads unpacked `dist/` or `dist-china/` via CDP `Extensions.loadUnpacked`, silently configures DeepSeek (`key_chat_deepseek` + `apiKeyOwner`) or offline mock (`--fail-mock`, `--with-audio`), waits for YouTube `#mt-yt-btn` readiness, and safely tears down only its cmdline-verified PIDs + profile. |
+| `helpers/chrome-harness.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/chrome-harness.mjs start\|navigate\|status\|stop --out <dir> ...` | Launches isolated headed/headless Chrome with native translate bubble disabled, loads unpacked `dist/` or `dist-china/` via CDP `Extensions.loadUnpacked`, silently configures DeepSeek (`key_chat_deepseek` + `apiKeyOwner`) or offline mock (`--fail-mock`, `--with-audio`), optionally signs in (`--auth ui-otp\|token-seed`), waits for YouTube `#mt-yt-btn` readiness, and safely tears down only its cmdline-verified PIDs + profile. |
+| `helpers/auth-helper.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs status\|fetch-otp\|refresh-session\|login-chrome\|login-macos\|login-iphone ...` | Automated passwordless email OTP & rotated refresh-token sign-in across Chrome Extension, macOS App, and Physical iPhone using a dedicated Gmail plus-alias (`verify_email` in `.local/keys.md`) + `gmail readonly read`, with primary-account guard, BAN-21 secret scrubbing, and BAN-19 DeepSeek BYOK preservation. |
 
 ---
 
@@ -362,6 +386,7 @@ All helpers are executable (`chmod +x`) and support `--help`:
 
 Read [`features/README.md`](features/README.md) first, then follow the matching user-POV feature recipe:
 
+- [`features/auth-email-login.md`](features/auth-email-login.md) — Automated email OTP & zero-OTP token-seed login across Chrome Extension, macOS App, and Physical iPhone (`auth-helper.mjs` + Gmail CLI + primary-account/secret/BYOK guards)
 - [`features/macos-app-core.md`](features/macos-app-core.md) — macOS App boot, 720px narrow/wide layout, Home hierarchy, Wave 1 Unified Settings & TTS test, Review cards & storage verification
 - [`features/macos-live-audio.md`](features/macos-live-audio.md) — macOS App Live Subtitles (system audio, `#app-subs-pip`, native `MTSubtitleBar`, M27 focus, M28 `⌘W`) & Conversation Live Interpretation (`#app-listen-ptt-mine`/`other`, echo gate, TTS)
 - [`features/iphone-app-live.md`](features/iphone-app-live.md) — Physical iPhone App (`devicectl` + XCUITest `testDrive` + QuickTime + Mac A/V capture): Conversation PTT, Live Subtitles PiP, Now Playing cleanup, background/lockscreen, upgrade storage
