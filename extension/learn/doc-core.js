@@ -18,6 +18,7 @@
 var DocCore = (() => {
   // 用户裁定（2026-09-11）：每页最多 10 句、每份最多 100 句进语料。不做设置键。
     const IR = 1;
+    const MD_IR = 2;
   const CAPS = {
     PER_PAGE: 10, PER_DOC: 100,
     PAGE_MAX_CHARS: 1800, PAGE_MAX_PARAS: 60,   // docx / 文本分页
@@ -49,6 +50,9 @@ var DocCore = (() => {
     if (/\.(png|jpe?g|webp)$/.test(n)) return 'image';
     if (/\.(txt|md|markdown|text)$/.test(n) || !/\.[a-z0-9]+$/.test(n)) return 'txt';
     return 'unsupported';
+  }
+  function isMarkdownName(name) {
+    return /\.(md|markdown)$/i.test(String(name || ''));
   }
 
   // ─── 内容地址 ───────────────────────────────────────────────────────
@@ -466,6 +470,177 @@ var DocCore = (() => {
     }
     return blocks;
   }
+  // ─── Markdown 块级解析（§2.5 Rule 9，BEL-346 B-11）─────────────────────
+  // 把块级 Markdown 语法（标题、列表、引用、分隔线、围栏代码块）转成结构化 IR，
+  // 绝不把原始 `#`/`##`/`-`/`>`/`---`/``` 传给译文或学习语料（复习卡与干扰项）。
+  function joinWrappedLines(lines) {
+    let out = '';
+    for (const raw of lines) {
+      const s = String(raw || '').trim();
+      if (!s) continue;
+      if (!out) { out = s; continue; }
+      const last = out.charAt(out.length - 1);
+      const first = s.charAt(0);
+      out += (DENSE.test(last) && DENSE.test(first)) ? s : (' ' + s);
+    }
+    return out;
+  }
+  function mdIndentWidth(ws) {
+    return String(ws || '').replace(/\t/g, '    ').length;
+  }
+  function isMdThematicBreak(line) {
+    return /^[ \t]{0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$/.test(line);
+  }
+  function parseMdAtxHeading(line) {
+    const m = line.match(/^[ \t]{0,3}(#{1,6})(?:[ \t]+(.*)|[ \t]*)$/);
+    if (!m) return null;
+    const text = String(m[2] || '').replace(/[ \t]+#+[ \t]*$/, '').trim();
+    return { level: m[1].length, text };
+  }
+  function parseMdListItem(line) {
+    let m = line.match(/^([ \t]*)([-*+])[ \t]+(.*)$/);
+    if (m) return { indent: mdIndentWidth(m[1]), fmt: 'bullet', num: null, text: m[3].trim() };
+    m = line.match(/^([ \t]*)(\d{1,9})([.)])[ \t]+(.*)$/);
+    if (m) return { indent: mdIndentWidth(m[1]), fmt: 'decimal', num: m[2], text: m[4].trim() };
+    return null;
+  }
+  function parseMdFenceOpen(line) {
+    const m = line.match(/^[ \t]{0,3}(`{3,}|~{3,})[ \t]*(.*)$/);
+    if (!m) return null;
+    const char = m[1].charAt(0);
+    const info = String(m[2] || '').trim();
+    if (char === '`' && info.indexOf('`') !== -1) return null; // inline backtick span, not a fence
+    return { char, len: m[1].length, lang: info.split(/\s+/)[0] || '' };
+  }
+  function isMdFenceClose(line, fence) {
+    const re = new RegExp('^[ \\t]{0,3}' + (fence.char === '`' ? '`' : '~') + '{' + fence.len + ',}[ \\t]*$');
+    return re.test(line);
+  }
+  function blocksFromMarkdown(rawText) {
+    let src = String(rawText == null ? '' : rawText);
+    if (src.charCodeAt(0) === 0xfeff) src = src.slice(1);
+    const lines = src.split(/\r?\n/);
+    const blocks = [];
+    let fence = null;
+    let buf = null; // { lines, quote, list }
+    let indentStack = [];
+    let listRunId = 0;
+
+    function flushBuf() {
+      if (!buf) return;
+      const text = joinWrappedLines(buf.lines);
+      if (text) {
+        const b = { kind: 'paragraph', text, heading: false, region: 'body' };
+        if (buf.quote) b.quote = true;
+        if (buf.list) b.list = buf.list;
+        blocks.push(b);
+      }
+      buf = null;
+    }
+    function resetList() {
+      indentStack = [];
+    }
+    function flushFence() {
+      if (!fence) return;
+      const body = fence.lines.join('\n').replace(/\n+$/, '');
+      if (body.trim()) {
+        blocks.push({ kind: 'code', text: body, lang: fence.lang || '', region: 'body' });
+      }
+      fence = null;
+    }
+    function pushHeading(level, text, quote) {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      const b = { kind: 'heading', text: clean, heading: true, level, region: 'body' };
+      if (quote) b.quote = true;
+      blocks.push(b);
+    }
+
+    for (let i = 0; i < lines.length; i++) {
+      const rawLine = lines[i];
+      if (fence) {
+        if (isMdFenceClose(rawLine, fence)) flushFence();
+        else fence.lines.push(rawLine);
+        continue;
+      }
+
+      const openF = parseMdFenceOpen(rawLine);
+      if (openF) {
+        flushBuf();
+        resetList();
+        fence = { char: openF.char, len: openF.len, lang: openF.lang, lines: [] };
+        continue;
+      }
+
+      let quote = false;
+      let line = rawLine;
+      const qm = rawLine.match(/^[ \t]{0,3}(?:>[ \t]?)+(.*)$/);
+      if (qm) {
+        quote = true;
+        line = qm[1];
+      }
+
+      if (!line.trim()) {
+        flushBuf();
+        continue;
+      }
+
+      // Setext heading underline (=== or ---) promotes an immediately preceding plain paragraph.
+      if (buf && !buf.list && buf.quote === quote) {
+        const sm = line.match(/^[ \t]{0,3}(={2,}|-{2,})[ \t]*$/);
+        if (sm) {
+          const text = joinWrappedLines(buf.lines);
+          buf = null;
+          resetList();
+          pushHeading(sm[1].charAt(0) === '=' ? 1 : 2, text, quote);
+          continue;
+        }
+      }
+
+      if (isMdThematicBreak(line)) {
+        flushBuf();
+        resetList();
+        continue;
+      }
+
+      const atx = parseMdAtxHeading(line);
+      if (atx) {
+        flushBuf();
+        resetList();
+        pushHeading(atx.level, atx.text, quote);
+        continue;
+      }
+
+      const li = parseMdListItem(line);
+      if (li) {
+        flushBuf();
+        if (!indentStack.length) listRunId++;
+        while (indentStack.length > 0 && li.indent < indentStack[indentStack.length - 1]) indentStack.pop();
+        if (!indentStack.length || li.indent > indentStack[indentStack.length - 1]) indentStack.push(li.indent);
+        const ilvl = indentStack.length - 1;
+        const marker = li.fmt === 'bullet' ? (ilvl > 0 ? '○' : '●') : (li.num + '.');
+        buf = {
+          lines: li.text ? [li.text] : [],
+          quote,
+          list: { numId: listRunId, ilvl, fmt: li.fmt, marker },
+        };
+        continue;
+      }
+
+      // Continuation of an open paragraph / list item (matching quote level)
+      if (buf && buf.quote === quote) {
+        buf.lines.push(line.trim());
+        continue;
+      }
+      flushBuf();
+      resetList();
+      buf = { lines: [line.trim()], quote, list: null };
+    }
+
+    flushFence();
+    flushBuf();
+    return blocks;
+  }
   function roleOf(n) {
     const r = n && n.role;
     let s = '';
@@ -833,6 +1008,7 @@ var DocCore = (() => {
     const units = [];
     (paras || []).forEach((p, i) => {
       if (p && p.kind === 'table') { emitTable(units, page, p, i); return; }
+      if (p && p.kind === 'code') return; // §2.5 Rule 9: fenced code stays untranslated & out of learning sink
       const parts = textParts(p && p.text);
       parts.forEach((t, j) => units.push({
         page, idx: i, sub: j, text: t, heading: !!p.heading,
@@ -879,6 +1055,14 @@ var DocCore = (() => {
       cur.push(Object.assign({}, block, { text }));
       units += n; chars += text.length; paras += 1;
     }
+    function addCode(block) {
+      const text = block && block.text ? String(block.text).replace(/\s+$/, '') : '';
+      if (!text.trim()) return;
+      if (block.pageBreak && cur.length) flush();
+      if (cur.length && (chars + text.length > o.maxChars || paras >= o.maxParas)) flush();
+      cur.push(Object.assign({}, block, { text }));
+      chars += text.length; paras += 1;
+    }
     function addTable(block) {
       if (block.pageBreak && cur.length) flush();
       let rows = [], u = 0, c = 0;
@@ -909,6 +1093,7 @@ var DocCore = (() => {
     for (const block of blocks || []) {
       if (!block) continue;
       if (block.kind === 'table') addTable(block);
+      else if (block.kind === 'code') addCode(block);
       else addPara(block);
     }
     if (cur.length) pages.push(cur);
@@ -927,6 +1112,7 @@ var DocCore = (() => {
         fmt: node.list.fmt === 'bullet' ? 'bullet' : 'decimal',
         marker: node.list.marker || '',
         heading: !!node.heading,
+        quote: !!node.quote,
         unit: node.unit,
         children: [],
       };
@@ -989,9 +1175,17 @@ var DocCore = (() => {
         });
         return;
       }
+      if (block.kind === 'code') {
+        nodes.push({
+          type: 'code', id: blockKey(block, i), region: block.region || 'body',
+          text: block.text || '', lang: block.lang || '',
+        });
+        return;
+      }
       const parts = byBlock.get(blockKey(block, i)) || [];
       parts.forEach((u, ui) => nodes.push({
         type: 'unit', region: block.region || u.region || 'body', heading: !!block.heading,
+        quote: !!block.quote,
         list: ui === 0 && block.list ? block.list : undefined,
         unit: u,
       }));
@@ -1054,8 +1248,8 @@ var DocCore = (() => {
   }
 
   return {
-    IR, CAPS, sniffKind, docId, stripExt, paragraphsFromTextItems, unescapeXml,
-    blocksFromDocumentXml, blocksFromStruct, hasGrid, assignBlockIds,
+    IR, MD_IR, CAPS, sniffKind, isMarkdownName, docId, stripExt, paragraphsFromTextItems, unescapeXml,
+    blocksFromDocumentXml, blocksFromStruct, blocksFromMarkdown, hasGrid, assignBlockIds,
     paginate, paginateBlocks, unitsFor, viewNodes, gridCounts, pageStats,
     sourceFor, draftFor, shouldWrite, _fnv16: fnv16,
   };
