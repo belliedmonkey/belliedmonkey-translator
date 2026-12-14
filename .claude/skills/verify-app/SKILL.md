@@ -150,6 +150,7 @@ env -u NODE_OPTIONS .claude/skills/verify-app/helpers/chrome-harness.mjs start \
 # Optional flags:
 #   --flavor china              Use dist-china/ by default
 #   --auth ui-otp|token-seed    Automatically sign in via helpers/auth-helper.mjs (default: none)
+#   --otp-source auto|gmail|mail-app  OTP channel for ui-otp (default: auto = gmail CLI -> Mail.app AX fallback)
 #   --url "<url>"               Open live page (e.g. YouTube); defaults to built-in EN + #p-zh fixture
 #   --lang en-US                Force Chrome UI locale (prevents YouTube from auto-picking zh-CN CC)
 #   --proxy-server <url>        Explicit Chrome proxy if needed
@@ -161,21 +162,21 @@ env -u NODE_OPTIONS .claude/skills/verify-app/helpers/chrome-harness.mjs start \
 
 ### 4. Automated Email Login (All Three Surfaces)
 
-Never rely on manual OTP entry or the user's primary account (which holds real synced corpus cards). Configure a dedicated Gmail plus-alias (`verify_email = <user>+verify@gmail.com`) in gitignored `.local/keys.md`, then drive sign-in via `helpers/auth-helper.mjs` (reads live 6-digit OTP via the connected `gmail` plugin CLI, caches rotated `verify_refresh_token[_cn]`, masks all secrets per `BAN-21`, and preserves DeepSeek BYOK per `BAN-19`):
+Never rely on manual OTP entry or the user's primary account (which holds real synced corpus cards). Configure a dedicated Gmail plus-alias (`verify_email = <user>+verify@gmail.com`) in gitignored `.local/keys.md`, then drive sign-in via `helpers/auth-helper.mjs` (reads live 6/8-digit OTP via the connected `gmail` plugin CLI with automatic fallback to macOS **`Mail.app` AX tree via `cua-driver`** — never `osascript 'tell application "Mail"'` Automation TCC — resolves shared `.local/` automatically across git worktrees per `BAN-02`, caches rotated `verify_refresh_token[_cn]`, masks all secrets per `BAN-21`, and preserves DeepSeek BYOK per `BAN-19`):
 
 ```bash
-# Check readiness (masked — never prints email/tokens)
+# Check readiness (masked — never prints email/tokens; reports both gmail CLI and Mail.app AX fallback)
 env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs status --flavor global
 
 # Chrome Extension: live real-UI OTP (bootstraps verify_refresh_token) or zero-OTP token-seed
 env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs login-chrome --out "$OUT_ABS" --mode ui-otp
 env -u NODE_OPTIONS .claude/skills/verify-app/helpers/chrome-harness.mjs start --out "$OUT_ABS" --provider deepseek --auth token-seed
 
-# macOS App: real-UI OTP (cua-driver AX clicks) or Debug MTTestBridge token-seed
+# macOS App: real-UI OTP (cua-driver AX clicks; pass --otp-source mail-app to force Mail.app AX) or Debug token-seed
 env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs login-macos --mode ui-otp
 env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs login-macos --mode token-seed --skip-firstrun
 
-# Physical iPhone: two-phase XCUITest testDrive + live Gmail OTP
+# Physical iPhone: two-phase XCUITest testDrive + live Gmail / Mail.app OTP
 env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs login-iphone --out "$OUT_ABS" --mode ui-otp
 ```
 
@@ -378,7 +379,7 @@ All helpers are executable (`chmod +x`) and support `--help`:
 | `helpers/doctor.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/doctor.mjs --surface all\|macos\|iphone\|chrome [--flavor global\|china] [--app <path>] [--json]` | Read-only preflight check (versions, `cua-driver`, `ffmpeg`/`screencapture -A`, wake & mute state, masked keys & masked UDIDs, §2.0 single-copy check, `app/native/vendor`, macOS MD5 freshness, `CHROME_BIN` profile-pinning guard, iPhone/runner/QuickTime). |
 | `helpers/av-record.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/av-record.mjs start\|stop\|inspect\|status --out <dir> ...` | Synchronized video + system/mic audio recorder (`screencapture -v -A/-g` + `caffeinate` + mute warning + cmdline-verified PID stop) plus automated `ffprobe`, Frame-0 brightness/motion check, `volumedetect`/`silencedetect`, `contact-sheet.png`, `audio-waveform.png`, `review.mp4`, and `sensory-audit-template.md`. |
 | `helpers/chrome-harness.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/chrome-harness.mjs start\|navigate\|status\|stop --out <dir> ...` | Launches isolated headed/headless Chrome with native translate bubble disabled, loads unpacked `dist/` or `dist-china/` via CDP `Extensions.loadUnpacked`, silently configures DeepSeek (`key_chat_deepseek` + `apiKeyOwner`) or offline mock (`--fail-mock`, `--with-audio`), optionally signs in (`--auth ui-otp\|token-seed`), waits for YouTube `#mt-yt-btn` readiness, and safely tears down only its cmdline-verified PIDs + profile. |
-| `helpers/auth-helper.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs status\|fetch-otp\|refresh-session\|login-chrome\|login-macos\|login-iphone ...` | Automated passwordless email OTP & rotated refresh-token sign-in across Chrome Extension, macOS App, and Physical iPhone using a dedicated Gmail plus-alias (`verify_email` in `.local/keys.md`) + `gmail readonly read`, with primary-account guard, BAN-21 secret scrubbing, and BAN-19 DeepSeek BYOK preservation. |
+| `helpers/auth-helper.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs status\|fetch-otp\|refresh-session\|login-chrome\|login-macos\|login-iphone ...` | Automated passwordless email OTP & rotated refresh-token sign-in across Chrome Extension, macOS App, and Physical iPhone using a dedicated plus-alias (`verify_email` in `.local/keys.md`) + `gmail readonly read` with automatic macOS `Mail.app` AX fallback (`--otp-source auto\|gmail\|mail-app`), worktree-safe `.local/` lookup, primary-account guard, BAN-21 secret scrubbing, and BAN-19 DeepSeek BYOK preservation. |
 
 ---
 

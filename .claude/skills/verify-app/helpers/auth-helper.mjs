@@ -4,9 +4,11 @@
 //
 // Two strategies:
 //   1. ui-otp / ui-password — drives the real sign-in UI (cua-driver on Chrome/macOS,
-//      XCUITest testDrive on iPhone), fetches the 6-digit OTP via the connected Gmail
-//      plugin CLI (`gmail readonly read`), completes verification, and caches the rotated
-//      refresh token into gitignored `.local/keys.md` (`verify_refresh_token[_cn]`).
+//      XCUITest testDrive on iPhone), fetches the live OTP via the connected Gmail
+//      plugin CLI (`gmail readonly read`) with automatic fallback to macOS Mail.app AX
+//      tree via `cua-driver` (`--otp-source auto|gmail|mail-app`, never AppleScript
+//      Automation TCC), completes verification, and caches the rotated refresh token
+//      into gitignored `.local/keys.md` (`verify_refresh_token[_cn]`).
 //   2. token-seed — exchanges the cached test-account refresh token (saving the rotated
 //      refresh token immediately) and injects `learnAuth` + `learnUserId` directly into
 //      storage for fast, zero-OTP runs on non-auth feature suites.
@@ -33,11 +35,11 @@ const backendInject = require(path.join(ROOT, 'build/backend-inject.js'));
 function usage() {
   console.log(`Usage:
   auth-helper.mjs status          [--flavor global|china] [--json]
-  auth-helper.mjs fetch-otp       --since <epochMs> [--flavor global|china] [--timeout 90] [--poll-ms 3000] [--raw] [--allow-non-plus]
+  auth-helper.mjs fetch-otp       --since <epochMs> [--flavor global|china] [--otp-source auto|gmail|mail-app] [--timeout 90] [--poll-ms 3000] [--raw] [--allow-non-plus]
   auth-helper.mjs refresh-session [--flavor global|china] [--allow-non-plus]
-  auth-helper.mjs login-chrome    --out <dir> [--mode ui-otp|token-seed] [--flavor global|china] [--timeout 90] [--keep-tab] [--force] [--no-preserve-deepseek] [--allow-non-plus]
-  auth-helper.mjs login-macos     [--mode ui-otp|ui-password|token-seed] [--pid <pid>] [--wid <wid>] [--port <bridgePort>] [--flavor global|china] [--timeout 90] [--skip-firstrun] [--no-preserve-deepseek] [--allow-non-plus]
-  auth-helper.mjs login-iphone    [--out <dir>] [--mode ui-otp|ui-password] [--udid <udid>] [--flavor global|china] [--timeout 90] [--xc-timeout 120] [--runner-dir .local/spike/S6] [--china-consent] [--allow-non-plus]
+  auth-helper.mjs login-chrome    --out <dir> [--mode ui-otp|token-seed] [--otp-source auto|gmail|mail-app] [--flavor global|china] [--timeout 90] [--keep-tab] [--force] [--no-preserve-deepseek] [--allow-non-plus]
+  auth-helper.mjs login-macos     [--mode ui-otp|ui-password|token-seed] [--otp-source auto|gmail|mail-app] [--pid <pid>] [--wid <wid>] [--port <bridgePort>] [--flavor global|china] [--timeout 90] [--skip-firstrun] [--no-preserve-deepseek] [--allow-non-plus]
+  auth-helper.mjs login-iphone    [--out <dir>] [--mode ui-otp|ui-password] [--otp-source auto|gmail|mail-app] [--udid <udid>] [--flavor global|china] [--timeout 90] [--xc-timeout 120] [--runner-dir .local/spike/S6] [--china-consent] [--allow-non-plus]
 
 .local/keys.md slots (gitignored; values never echoed per BAN-21):
   verify_email               Dedicated plus-alias test email (e.g. <user>+verify@gmail.com)
@@ -48,10 +50,13 @@ function usage() {
 
 Notes:
   - Always prefix with \`env -u NODE_OPTIONS\` (PIT-28).
+  - OTP source defaults to \`auto\`: uses connected \`gmail\` plugin CLI first (background, zero focus
+    switch) and falls back to macOS \`Mail.app\` AX tree via \`cua-driver\` (never \`osascript\` Mail
+    Automation TCC) when \`gmail\` CLI is unavailable or \`--otp-source mail-app\` is specified.
   - Run \`login-chrome --mode ui-otp\` once to prove live OTP delivery and seed verify_refresh_token;
     subsequent runs may use \`--mode token-seed\` with zero OTP emails.
   - All emails, codes, passwords, tokens, and UDIDs are masked in output/errors (BAN-21).
-    Only \`fetch-otp --raw\` prints the raw 6-digit code to stdout for explicit command piping.`);
+    Only \`fetch-otp --raw\` prints the raw OTP code to stdout for explicit command piping.`);
 }
 
 // ── Masking & secret scrubbing (BAN-21) ───────────────────────────────────────
@@ -132,12 +137,44 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+let _gitCommonRootCache;
+function resolveGitCommonRoot() {
+  if (_gitCommonRootCache !== undefined) return _gitCommonRootCache;
+  try {
+    const r = spawnSync('git', ['-C', ROOT, 'rev-parse', '--git-common-dir'], {
+      encoding: 'utf8',
+      timeout: 4000,
+      env: cleanEnv(false),
+    });
+    if (r.status === 0) {
+      const raw = (r.stdout || '').trim();
+      if (raw) {
+        const abs = path.isAbsolute(raw) ? raw : path.resolve(ROOT, raw);
+        if (path.basename(abs) === '.git') {
+          _gitCommonRootCache = path.dirname(abs);
+          return _gitCommonRootCache;
+        }
+      }
+    }
+  } catch {}
+  _gitCommonRootCache = null;
+  return null;
+}
+
+function searchBases() {
+  const out = [];
+  for (const b of [ROOT, process.cwd(), resolveGitCommonRoot()]) {
+    if (b && !out.includes(b)) out.push(b);
+  }
+  return out;
+}
+
 function resolveLocalFile(relPath) {
-  const inRoot = path.join(ROOT, relPath);
-  if (fs.existsSync(inRoot)) return inRoot;
-  const inCwd = path.join(process.cwd(), relPath);
-  if (fs.existsSync(inCwd)) return inCwd;
-  return inRoot;
+  for (const base of searchBases()) {
+    const candidate = path.join(base, relPath);
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return path.join(ROOT, relPath);
 }
 
 function keysFilePath() {
@@ -237,8 +274,8 @@ function resolveBackend(flavor) {
   let anonKey = '';
   let source = 'none';
 
-  // 1. Try build/backend-inject.js (env -> ROOT/.local/backend.env -> cwd/.local/backend.env)
-  for (const base of [ROOT, process.cwd()]) {
+  // 1. Try build/backend-inject.js (env -> ROOT -> cwd -> main git worktree .local/backend.env)
+  for (const base of searchBases()) {
     try {
       const vals = backendInject.resolve(base, process.env);
       const u = f === 'china' ? vals.chinaUrl : vals.url;
@@ -246,7 +283,7 @@ function resolveBackend(flavor) {
       if (u && k) {
         url = u.replace(/\/+$/, '');
         anonKey = k;
-        source = base === ROOT ? 'env/.local/backend.env' : 'cwd/.local/backend.env';
+        source = base === ROOT ? 'env/.local/backend.env' : `${path.basename(base)}/.local/backend.env`;
         break;
       }
     } catch {
@@ -257,8 +294,11 @@ function resolveBackend(flavor) {
   // 2. Fallback to already-built dist/ or dist-china/ backend.config.js
   if (!url || !anonKey) {
     const distName = f === 'china' ? 'dist-china' : 'dist';
-    const cfg = parseDistBackendConfig(path.join(ROOT, distName))
-      || parseDistBackendConfig(path.join(process.cwd(), distName));
+    let cfg = null;
+    for (const base of searchBases()) {
+      cfg = parseDistBackendConfig(path.join(base, distName));
+      if (cfg) break;
+    }
     if (cfg) {
       const active = f === 'china' && cfg.china && cfg.china.ready ? cfg.china : cfg;
       if (active.url && active.anonKey) {
@@ -372,24 +412,227 @@ function sanitizeForOtpSearch(text) {
     .replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g, ' ');
 }
 
+function isYyyyMmDd(token) {
+  if (!/^(19|20)\d{6}$/.test(token)) return false;
+  const mm = Number(token.slice(4, 6));
+  const dd = Number(token.slice(6, 8));
+  return mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31;
+}
+
 function extractOtpFromText(rawText) {
   const text = sanitizeForOtpSearch(rawText);
   if (!text) return null;
 
-  // Priority 1: 6-digit code explicitly adjacent to OTP keyword
-  const kwAfter = /(?:验证码|verification\s*code|login\s*code|one[- ]time\s*(?:code|passcode|password)|otp|code|token|pin)[\s:：#\-–—]*([0-9]{6})(?![0-9])/i;
+  // Priority 1: 6- or 8-digit code explicitly adjacent to OTP keyword (prefer 6-digit)
+  const kwAfter = /(?:验证码|verification\s*code|login\s*code|one[- ]time\s*(?:code|passcode|password)|otp|code|token|pin)[\s:：#\-–—]*([0-9]{6}|[0-9]{8})(?![0-9])/i;
   const m1 = kwAfter.exec(text);
-  if (m1) return m1[1];
+  if (m1 && !isYyyyMmDd(m1[1])) return m1[1];
 
-  // Priority 2: standalone 6-digit token on its own line
-  const standaloneLine = /^\s*([0-9]{6})\s*$/m;
-  const m2 = standaloneLine.exec(text);
-  if (m2) return m2[1];
+  // Priority 2: standalone 6-digit (or non-date 8-digit) token on its own line
+  const standalone6 = /^\s*([0-9]{6})\s*$/m.exec(text);
+  if (standalone6) return standalone6[1];
+  const standalone8 = /^\s*([0-9]{8})\s*$/m.exec(text);
+  if (standalone8 && !isYyyyMmDd(standalone8[1])) return standalone8[1];
 
-  // Priority 3: any isolated 6-digit number
-  const isolated = /(?<![A-Za-z0-9#])([0-9]{6})(?![A-Za-z0-9])/;
-  const m3 = isolated.exec(text);
-  return m3 ? m3[1] : null;
+  // Priority 3: any isolated 6-digit number (then non-date 8-digit fallback)
+  const isolated6 = /(?<![A-Za-z0-9#])([0-9]{6})(?![A-Za-z0-9])/.exec(text);
+  if (isolated6) return isolated6[1];
+  for (const m of text.matchAll(/(?<![A-Za-z0-9#])([0-9]{8})(?![A-Za-z0-9])/g)) {
+    if (!isYyyyMmDd(m[1])) return m[1];
+  }
+  return null;
+}
+
+function extractMailAppOtpCodes(rawText) {
+  const text = sanitizeForOtpSearch(rawText);
+  const codes = new Set();
+  if (!text) return codes;
+  for (const m of text.matchAll(/(?<!\d)(\d{6}|\d{8})(?!\d)/g)) {
+    const v = m[1];
+    if (isYyyyMmDd(v)) continue;
+    codes.add(v);
+  }
+  return codes;
+}
+
+function pickFreshMailAppOtp(currentCodes, preCodes = null) {
+  const seen = preCodes instanceof Set ? preCodes : new Set(preCodes || []);
+  const fresh = [...currentCodes].filter((c) => !seen.has(c));
+  if (fresh.length === 0) return null;
+  return fresh.find((c) => c.length === 6) || fresh[0];
+}
+
+function resolveOtpSourceOrder(otpSource, { gmailOk, mailAppOk }) {
+  const src = otpSource || 'auto';
+  if (src === 'gmail') return ['gmail'];
+  if (src === 'mail-app') return ['mail-app'];
+  if (gmailOk && mailAppOk) return ['gmail', 'mail-app'];
+  if (gmailOk) return ['gmail'];
+  if (mailAppOk) return ['mail-app'];
+  return ['gmail', 'mail-app'];
+}
+
+function findMailAppWindow(session = 'verify-auth-mail') {
+  const pidR = spawnSync('pgrep', ['-n', '-x', 'Mail'], { encoding: 'utf8', timeout: 5000, env: cleanEnv(false) });
+  const pid = parseInt((pidR.stdout || '').trim(), 10);
+  if (!Number.isFinite(pid)) return { ok: false, running: false, error: 'Mail.app not running' };
+  let res;
+  try {
+    res = cuaCall('list_windows', { pid, session }, 10000);
+  } catch (e) {
+    return { ok: false, running: true, pid, error: scrub(e.message) };
+  }
+  const wins = Array.isArray(res.windows) ? res.windows : [];
+  const win = wins.find((w) => /@/.test(w.title || '') && w.is_on_screen !== false)
+    || wins.find((w) => /@/.test(w.title || ''))
+    || wins.find((w) => w.is_on_screen !== false && w.on_screen !== false)
+    || wins[0];
+  if (!win || !win.window_id) {
+    return { ok: false, running: true, pid, error: 'Mail.app main window not found' };
+  }
+  const m = String(win.title || '').match(/[^\s—]+@[^\s—]+/);
+  const email = m ? m[0] : '';
+  if (email) registerSecret(email);
+  return {
+    ok: true,
+    running: true,
+    pid,
+    wid: win.window_id,
+    hasEmail: Boolean(email),
+    maskedEmail: maskEmail(email),
+  };
+}
+
+function checkMailApp() {
+  const info = findMailAppWindow('verify-auth-mail-check');
+  return {
+    ok: Boolean(info.ok),
+    running: Boolean(info.running),
+    hasEmail: Boolean(info.hasEmail),
+    maskedEmail: info.maskedEmail || 'none',
+    error: info.error || '',
+  };
+}
+
+function scanMailAppOtpCandidates(mail, session = 'verify-auth-mail') {
+  cuaTryBringToFront(mail.pid, mail.wid, session);
+  const st = cuaCall('get_window_state', {
+    pid: mail.pid,
+    window_id: mail.wid,
+    max_elements: 600,
+    full_output: true,
+    include_screenshot: false,
+    timeout_ms: 8000,
+    session,
+  }, 15000);
+  const elText = (st.elements || [])
+    .map((e) => `${e.label || ''} ${e.title || ''} ${e.value || ''} ${e.description || ''}`)
+    .join('\n');
+  const text = `${st.tree_markdown || ''}\n${elText}`;
+  return {
+    codes: extractMailAppOtpCodes(text),
+    treeLen: text.length,
+    hasAuthMail: /BelliedMonkey|大肚猴|验证码|verification|Supabase|Login|Sign in|登录/i.test(text),
+  };
+}
+
+function clickNewestAuthRowInMail(mail, session = 'verify-auth-mail') {
+  cuaTryBringToFront(mail.pid, mail.wid, session);
+  for (const q of ['验证码', '大肚猴', 'BelliedMonkey', 'verification', 'Login', 'Sign in']) {
+    try {
+      const st = cuaCall('get_window_state', {
+        pid: mail.pid,
+        window_id: mail.wid,
+        query: q,
+        tree_format: 'elements',
+        include_screenshot: false,
+        timeout_ms: 5000,
+        session,
+      }, 12000, { allowFailure: true });
+      const hit = (st.elements || []).find((e) =>
+        e.element_token && /AXRow|AXCell|AXStaticText|AXGroup|AXTextField/i.test(e.role || '')
+      );
+      if (hit) {
+        cuaCall('click', {
+          target: { kind: 'window', pid: mail.pid, window_id: mail.wid },
+          element_token: hit.element_token,
+          session,
+        }, 10000, { allowFailure: true });
+        return true;
+      }
+    } catch {}
+  }
+  return false;
+}
+
+async function prepareMailAppPreSend(otpSource, session = 'verify-auth-mail', restoreWindow = null) {
+  const src = otpSource || 'auto';
+  const needPreScan = src === 'mail-app' || (src === 'auto' && !checkGmailCli().ok);
+  if (!needPreScan) return null;
+  const mail = findMailAppWindow(session);
+  if (!mail.ok) return null;
+  try {
+    const scan = scanMailAppOtpCandidates(mail, session);
+    if (restoreWindow && restoreWindow.pid && restoreWindow.wid) {
+      cuaTryBringToFront(restoreWindow.pid, restoreWindow.wid, restoreWindow.session || session);
+      await sleep(250);
+    }
+    return scan.codes;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchOtpFromMailApp({ email, preCodes = null, timeoutSec = 90, pollMs = 3000, session = 'verify-auth-mail', restoreWindow = null }) {
+  registerSecret(email);
+  const mail = findMailAppWindow(session);
+  if (!mail.ok) {
+    throw new Error(`Mail.app AX OTP unavailable: ${mail.error || 'Mail.app not ready'}`);
+  }
+  const startWall = Date.now();
+  const deadline = startWall + timeoutSec * 1000;
+  let baseline = preCodes;
+  if (!baseline) {
+    try {
+      baseline = scanMailAppOtpCandidates(mail, session).codes;
+    } catch {
+      baseline = new Set();
+    }
+  }
+  let attempts = 0;
+
+  try {
+    for (let round = 0; Date.now() < deadline; round++) {
+      attempts += 1;
+      cuaTryBringToFront(mail.pid, mail.wid, session);
+      if (round === 0 || round % 3 === 0) {
+        // Trigger Mail.app "Check for New Mail" without osascript Automation TCC
+        cuaCall('hotkey', { pid: mail.pid, window_id: mail.wid, keys: ['cmd', 'shift', 'n'], session }, 8000, { allowFailure: true });
+      }
+      await sleep(Math.min(pollMs, Math.max(500, deadline - Date.now())));
+      clickNewestAuthRowInMail(mail, session);
+      await sleep(800);
+      const scan = scanMailAppOtpCandidates(mail, session);
+      const code = pickFreshMailAppOtp(scan.codes, baseline);
+      if (code) {
+        registerSecret(code);
+        return {
+          code,
+          source: 'mail-app',
+          messageId: '',
+          internalDate: Date.now(),
+          elapsedMs: Date.now() - startWall,
+          attempts,
+        };
+      }
+    }
+  } finally {
+    if (restoreWindow && restoreWindow.pid && restoreWindow.wid) {
+      cuaTryBringToFront(restoreWindow.pid, restoreWindow.wid, restoreWindow.session || session);
+      await sleep(300);
+    }
+  }
+  throw new Error(`Timed out after ${timeoutSec}s waiting for fresh OTP in Mail.app for ${maskEmail(email)} (attempts=${attempts})`);
 }
 
 function extractOtpFromMessage(msg) {
@@ -408,7 +651,7 @@ function extractOtpFromMessage(msg) {
   return null;
 }
 
-async function fetchOtp({ email, sinceMs, timeoutSec = 90, pollMs = 3000 }) {
+async function fetchOtpViaGmail({ email, sinceMs, timeoutSec = 90, pollMs = 3000 }) {
   registerSecret(email);
   const startWall = Date.now();
   const deadline = startWall + timeoutSec * 1000;
@@ -427,7 +670,9 @@ async function fetchOtp({ email, sinceMs, timeoutSec = 90, pollMs = 3000 }) {
     if (r.status !== 0) {
       const errText = scrub((r.stderr || r.stdout || r.error?.message || '').slice(0, 200));
       if (attempts >= 3 && /auth|login|token|credential|not found|ENOENT/i.test(errText)) {
-        throw new Error(`gmail CLI failed: ${errText}`);
+        const err = new Error(`gmail CLI failed: ${errText}`);
+        err.code = 'GMAIL_UNAVAILABLE';
+        throw err;
       }
     } else {
       let messages = [];
@@ -448,6 +693,7 @@ async function fetchOtp({ email, sinceMs, timeoutSec = 90, pollMs = 3000 }) {
           registerSecret(code);
           return {
             code,
+            source: 'gmail',
             messageId: msg.id || '',
             internalDate: ts,
             elapsedMs: Date.now() - startWall,
@@ -460,7 +706,43 @@ async function fetchOtp({ email, sinceMs, timeoutSec = 90, pollMs = 3000 }) {
     if (remaining <= 0) break;
     await sleep(Math.min(pollMs, remaining));
   }
-  throw new Error(`Timed out after ${timeoutSec}s waiting for 6-digit OTP email to ${maskEmail(email)} (since=${sinceMs}, attempts=${attempts})`);
+  throw new Error(`Timed out after ${timeoutSec}s waiting for OTP email to ${maskEmail(email)} (since=${sinceMs}, attempts=${attempts})`);
+}
+
+async function fetchOtp({
+  email,
+  sinceMs,
+  timeoutSec = 90,
+  pollMs = 3000,
+  otpSource = 'auto',
+  mailPreCodes = null,
+  restoreWindow = null,
+}) {
+  const gmailOk = otpSource !== 'mail-app' ? checkGmailCli().ok : false;
+  const mailAppOk = otpSource !== 'gmail' ? checkMailApp().ok : false;
+  const order = resolveOtpSourceOrder(otpSource, { gmailOk, mailAppOk });
+  const errors = [];
+
+  for (let idx = 0; idx < order.length; idx++) {
+    const src = order[idx];
+    const hasNext = idx + 1 < order.length;
+    try {
+      if (src === 'gmail') {
+        return await fetchOtpViaGmail({ email, sinceMs, timeoutSec, pollMs });
+      }
+      return await fetchOtpFromMailApp({
+        email,
+        preCodes: mailPreCodes,
+        timeoutSec,
+        pollMs,
+        restoreWindow,
+      });
+    } catch (e) {
+      errors.push(`${src}: ${scrub(e && e.message ? e.message : String(e))}`);
+      if (!hasNext) break;
+    }
+  }
+  throw new Error(`OTP fetch failed (${errors.join(' | ')})`);
 }
 
 // ── Refresh token exchange (with immediate rotation save) ─────────────────────
@@ -723,6 +1005,8 @@ async function cmdStatus(opts) {
   const hasRt = Boolean(readKeySlot(rtSlot));
   const hasPw = Boolean(readKeySlot('verify_password'));
   const gmailInfo = checkGmailCli();
+  const mailAppInfo = checkMailApp();
+  const anyOtpChannel = Boolean(gmailInfo.ok || mailAppInfo.ok);
   let backendInfo = { ok: false, host: '', source: 'none', error: '' };
   try {
     const b = resolveBackend(opts.flavor);
@@ -732,7 +1016,7 @@ async function cmdStatus(opts) {
   }
 
   const out = {
-    ok: Boolean(rawEmail && hasPlus && gmailInfo.ok && backendInfo.ok),
+    ok: Boolean(rawEmail && hasPlus && anyOtpChannel && backendInfo.ok),
     flavor: opts.flavor,
     emailSlot,
     emailConfigured: Boolean(rawEmail),
@@ -741,7 +1025,9 @@ async function cmdStatus(opts) {
     refreshTokenSlot: rtSlot,
     refreshTokenCached: hasRt,
     passwordConfigured: hasPw,
+    otpSourceReady: gmailInfo.ok ? 'gmail' : (mailAppInfo.ok ? 'mail-app' : 'none'),
     gmailCli: gmailInfo,
+    mailApp: mailAppInfo,
     backend: backendInfo,
   };
 
@@ -753,6 +1039,7 @@ async function cmdStatus(opts) {
     console.log(`  refresh token (${rtSlot}): ${out.refreshTokenCached ? 'cached (token-seed ready)' : 'not cached yet (run --mode ui-otp once)'}`);
     console.log(`  password (verify_password): ${out.passwordConfigured ? 'configured' : 'not set (optional)'}`);
     console.log(`  gmail CLI: ${gmailInfo.ok ? `PASS (${gmailInfo.version})` : `FAIL (${gmailInfo.error})`}`);
+    console.log(`  Mail.app AX fallback: ${mailAppInfo.ok ? `PASS (window ready, mailbox=${mailAppInfo.maskedEmail})` : `OFF (${mailAppInfo.error})`}`);
     console.log(`  backend: ${backendInfo.ok ? `PASS (${backendInfo.host}, ${backendInfo.source})` : `FAIL (${backendInfo.error})`}`);
   }
   process.exit(out.ok ? 0 : 1);
@@ -766,13 +1053,20 @@ async function cmdFetchOtp(opts) {
   if (!Number.isFinite(sinceMs) || sinceMs <= 0) {
     fail('Missing or invalid --since <epochMs>');
   }
-  const got = await fetchOtp({ email, sinceMs, timeoutSec: opts.timeout, pollMs: opts.pollMs });
+  const got = await fetchOtp({
+    email,
+    sinceMs,
+    timeoutSec: opts.timeout,
+    pollMs: opts.pollMs,
+    otpSource: opts.otpSource,
+  });
   if (opts.raw) {
     process.stdout.write(got.code);
     return;
   }
   console.log(JSON.stringify({
     ok: true,
+    otpSource: got.source,
     maskedEmail: maskEmail(email),
     messageId: got.messageId,
     internalDate: got.internalDate,
@@ -1005,7 +1299,8 @@ async function cmdLoginChrome(opts) {
       await sleep(150);
     }
 
-    // Step 3: Record timestamp & click #btn-sync-code via real cua-driver AX click
+    // Step 3: Snapshot Mail.app codes if Mail.app fallback will be used, record timestamp & click #btn-sync-code
+    const mailPreCodes = await prepareMailAppPreSend(opts.otpSource, 'verify-auth-mail', { pid: chromeSession.pid, wid, session: cuaSession });
     const sinceMs = Date.now();
     await waitAndClickAx({
       pid: chromeSession.pid,
@@ -1038,8 +1333,16 @@ async function cmdLoginChrome(opts) {
       throw new Error(`#sync-code-row did not open after clicking Send code (status=${scrub(stText)})`);
     }
 
-    // Step 4: Poll Gmail CLI for the 6-digit OTP
-    const otp = await fetchOtp({ email, sinceMs, timeoutSec: opts.timeout, pollMs: opts.pollMs });
+    // Step 4: Poll Gmail CLI (or Mail.app AX fallback) for the live OTP
+    const otp = await fetchOtp({
+      email,
+      sinceMs,
+      timeoutSec: opts.timeout,
+      pollMs: opts.pollMs,
+      otpSource: opts.otpSource,
+      mailPreCodes,
+      restoreWindow: { pid: chromeSession.pid, wid, session: cuaSession },
+    });
 
     // Step 5: Fill #sync-code via cua-driver (verify exact 6-digit readback)
     let codeInputMethod = 'cua-type';
@@ -1121,6 +1424,7 @@ async function cmdLoginChrome(opts) {
       maskedEmail: maskEmail(finalAuth.email || email),
       userIdPrefix: maskUid(finalAuth.userId),
       refreshTokenSaved: Boolean(finalAuth.refreshToken),
+      otpSource: otp.source,
       otpElapsedMs: otp.elapsedMs,
       otpAttempts: otp.attempts,
       inputMethods: { email: emailInputMethod, code: codeInputMethod },
@@ -1346,6 +1650,7 @@ async function cmdLoginMacos(opts) {
     await sleep(250);
   }
 
+  let otpResult = null;
   if (mode === 'ui-password') {
     const password = readKeySlot('verify_password');
     if (!password) fail('Missing `verify_password` in .local/keys.md for --mode ui-password');
@@ -1382,7 +1687,8 @@ async function cmdLoginMacos(opts) {
       desc: '#app-pw-login',
     });
   } else {
-    // ui-otp: record timestamp -> click #send -> fetch OTP -> fill #code -> click #verify
+    // ui-otp: snapshot Mail.app (if needed) -> click #send -> fetch OTP -> fill #code -> click #verify
+    const mailPreCodes = await prepareMailAppPreSend(opts.otpSource, 'verify-auth-mail', { pid: app.pid, wid, session: cuaSession });
     const sinceMs = Date.now();
     await waitAndClickAx({
       pid: app.pid,
@@ -1413,10 +1719,18 @@ async function cmdLoginMacos(opts) {
     }
     if (!codeFormOpen) throw new Error('macOS App #code-form did not appear after clicking Send code');
 
-    const otp = await fetchOtp({ email, sinceMs, timeoutSec: opts.timeout, pollMs: opts.pollMs });
+    otpResult = await fetchOtp({
+      email,
+      sinceMs,
+      timeoutSec: opts.timeout,
+      pollMs: opts.pollMs,
+      otpSource: opts.otpSource,
+      mailPreCodes,
+      restoreWindow: { pid: app.pid, wid, session: cuaSession },
+    });
 
     if (bridgeUrl) {
-      await evalMacBridge(bridgeUrl, `JSON.stringify(${reactSetInputExpr('#code', otp.code)})`);
+      await evalMacBridge(bridgeUrl, `JSON.stringify(${reactSetInputExpr('#code', otpResult.code)})`);
       await sleep(150);
     } else {
       const typed = await focusAndTypeAx({
@@ -1425,7 +1739,7 @@ async function cmdLoginMacos(opts) {
         session: cuaSession,
         query: '验证码|code',
         labelPatterns: [/验证码|code/i],
-        text: otp.code,
+        text: otpResult.code,
         delayMs: 25,
       });
       if (!typed.ok) throw new Error('Could not locate #code AXTextField in macOS App');
@@ -1496,6 +1810,7 @@ async function cmdLoginMacos(opts) {
     userIdPrefix: maskUid(finalState.auth && finalState.auth.userId),
     screen: finalState.signedInVisible ? 'signed-in' : 'firstrun-packs',
     refreshTokenSaved,
+    ...(otpResult ? { otpSource: otpResult.source, otpElapsedMs: otpResult.elapsedMs, otpAttempts: otpResult.attempts } : {}),
     emailInputMethod,
     bridgeUsed: Boolean(bridgeUrl),
     deepseek: ds,
@@ -1659,8 +1974,9 @@ async function cmdLoginIphone(opts) {
 
   // Two-phase ui-otp:
   //   Phase 1: launch -> tap email link -> type email -> tap Send code (leaves App open on #code-form)
-  //   Between: Mac fetches 6-digit OTP via Gmail CLI
-  //   Phase 2: activate (DO NOT terminate/launch!) -> type 6-digit code -> tap Sign in -> wait & shot
+  //   Between: Mac fetches live OTP via Gmail CLI (or Mail.app AX fallback)
+  //   Phase 2: activate (DO NOT terminate/launch!) -> type OTP code -> tap Sign in -> wait & shot
+  const mailPreCodes = await prepareMailAppPreSend(opts.otpSource, 'verify-auth-mail');
   const sinceMs = Date.now();
   const phase1Steps = [
     { op: 'launch', s: 4 },
@@ -1676,7 +1992,14 @@ async function cmdLoginIphone(opts) {
   const xc1 = path.join(outDir, 'ios-auth-phase1.xcresult');
   await runTestDrive({ runnerDir, udid: dev.udid, bundle, scriptSteps: phase1Steps, xcresultPath: xc1, xcTimeoutSec: opts.xcTimeout });
 
-  const otp = await fetchOtp({ email, sinceMs, timeoutSec: opts.timeout, pollMs: opts.pollMs });
+  const otp = await fetchOtp({
+    email,
+    sinceMs,
+    timeoutSec: opts.timeout,
+    pollMs: opts.pollMs,
+    otpSource: opts.otpSource,
+    mailPreCodes,
+  });
 
   const phase2Steps = [
     { op: 'activate', bundle, s: 2 },
@@ -1701,6 +2024,7 @@ async function cmdLoginIphone(opts) {
     flavor,
     device: `${dev.name} (iOS ${dev.osVer}, udid=${maskUdid(dev.udid)})`,
     maskedEmail: maskEmail(email),
+    otpSource: otp.source,
     otpElapsedMs: otp.elapsedMs,
     otpAttempts: otp.attempts,
     attachmentsDir: att2,
@@ -1718,6 +2042,7 @@ function parseArgs(argv) {
     flavor: 'global',
     flavorExplicit: false,
     mode: null,
+    otpSource: 'auto',
     since: null,
     timeout: 90,
     pollMs: 3000,
@@ -1742,6 +2067,7 @@ function parseArgs(argv) {
     else if (a === '--out') opts.out = path.resolve(argv[++i]);
     else if (a === '--flavor') { opts.flavor = argv[++i] || 'global'; opts.flavorExplicit = true; }
     else if (a === '--mode') opts.mode = argv[++i];
+    else if (a === '--otp-source') opts.otpSource = argv[++i] || 'auto';
     else if (a === '--since') opts.since = argv[++i];
     else if (a === '--timeout') opts.timeout = Number(argv[++i]) || 90;
     else if (a === '--poll-ms') opts.pollMs = Number(argv[++i]) || 3000;
@@ -1763,6 +2089,9 @@ function parseArgs(argv) {
     else fail(`Unknown argument: ${a}`, 2);
   }
   if (!['global', 'china'].includes(opts.flavor)) fail(`Invalid --flavor: ${opts.flavor}`, 2);
+  if (!['auto', 'gmail', 'mail-app'].includes(opts.otpSource)) {
+    fail(`Invalid --otp-source: ${opts.otpSource} (supported: auto, gmail, mail-app)`, 2);
+  }
   return opts;
 }
 
@@ -1777,6 +2106,33 @@ async function main() {
   else { usage(); process.exit(2); }
 }
 
-main().catch((err) => {
-  fail(err && err.message ? err.message : String(err), 1);
-});
+export {
+  maskEmail,
+  maskUdid,
+  maskUid,
+  registerSecret,
+  scrub,
+  stripHtml,
+  sanitizeForOtpSearch,
+  isYyyyMmDd,
+  extractOtpFromText,
+  extractMailAppOtpCodes,
+  pickFreshMailAppOtp,
+  resolveOtpSourceOrder,
+  parseArgs,
+};
+
+function isDirectRun() {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === SCRIPT_REAL;
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectRun()) {
+  main().catch((err) => {
+    fail(err && err.message ? err.message : String(err), 1);
+  });
+}

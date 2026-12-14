@@ -246,18 +246,23 @@ async function main() {
     const authRes = runCmd(process.execPath, [authHelperPath, 'status', '--flavor', opts.flavor, '--json'], 12000);
     let authStatus = null;
     try { authStatus = JSON.parse(authRes.stdout || '{}'); } catch {}
-    if (authStatus && authStatus.emailConfigured && authStatus.emailPlusAliasValid && authStatus.gmailCli?.ok && authStatus.backend?.ok) {
+    if (authStatus && authStatus.emailConfigured && authStatus.emailPlusAliasValid && (authStatus.gmailCli?.ok || authStatus.mailApp?.ok) && authStatus.backend?.ok) {
+      const otpDesc = authStatus.gmailCli?.ok
+        ? `gmail=${authStatus.gmailCli.version || 'ok'}${authStatus.mailApp?.ok ? '+mailApp=ready' : ''}`
+        : `mailApp=ready (gmail CLI off)`;
       check(checks, 'common', 'verify_auth', 'PASS',
-        `${authStatus.emailSlot}=${authStatus.maskedEmail}, gmail=${authStatus.gmailCli.version || 'ok'}, refreshToken=${authStatus.refreshTokenCached ? 'cached(token-seed ready)' : 'empty(run ui-otp once)'}, backend=${authStatus.backend.host}`);
+        `${authStatus.emailSlot}=${authStatus.maskedEmail}, otp=${otpDesc}, refreshToken=${authStatus.refreshTokenCached ? 'cached(token-seed ready)' : 'empty(run ui-otp once)'}, backend=${authStatus.backend.host}`);
     } else if (authStatus) {
       const missing = [];
       if (!authStatus.emailConfigured) missing.push(`${authStatus.emailSlot} missing in .local/keys.md`);
       else if (!authStatus.emailPlusAliasValid) missing.push(`${authStatus.emailSlot} (${authStatus.maskedEmail}) lacks '+' plus-alias guard`);
-      if (!authStatus.gmailCli?.ok) missing.push(`gmail CLI unavailable (${authStatus.gmailCli?.error || 'not signed in'})`);
+      if (!authStatus.gmailCli?.ok && !authStatus.mailApp?.ok) {
+        missing.push(`no OTP channel ready (gmail CLI: ${authStatus.gmailCli?.error || 'unavailable'}; Mail.app: ${authStatus.mailApp?.error || 'not running'})`);
+      }
       if (!authStatus.backend?.ok) missing.push(`backend unavailable (${authStatus.backend?.error || 'unconfigured'})`);
       check(checks, 'common', 'verify_auth', 'WARN',
         `Automated email login incomplete: ${missing.join('; ')}`,
-        'Set `verify_email = <user>+verify@gmail.com` in .local/keys.md, ensure Gmail plugin CLI works, and configure .local/backend.env');
+        'Set `verify_email = <user>+verify@gmail.com` in .local/keys.md, ensure Gmail plugin CLI or Mail.app is ready, and configure .local/backend.env');
     } else {
       check(checks, 'common', 'verify_auth', 'WARN', 'Could not parse auth-helper.mjs status output');
     }
