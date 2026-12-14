@@ -153,6 +153,11 @@ test('BEL-370 Defect 2: iOS ECAPA forces .cpuOnly + do/catch fallback, MTDeviceL
   const speechSrc = fs.readFileSync(path.join(ROOT, 'app', 'native', 'speech-bridge.swift'), 'utf8');
   assert.match(speechSrc, /let counts = self\.partialCount[\s\S]*?self\.partialCount = \[:\]/, 'MTDeviceLid.finish snapshots partialCount before clearing');
   assert.match(speechSrc, /func resetUtterance\(\)[\s\S]*?self\.ecapa\?\.resetPendingUtterance\(\)/, 'MTDeviceLid.resetUtterance resets ECAPA pending utterance');
+  assert.match(speechSrc, /func setLockedLang\(/, 'MTDeviceEmitGate exposes setLockedLang for PTT active-side protection');
+  assert.match(speechSrc, /func cut\(\)[\s\S]*?emitGate\?\.flush/, 'MTDeviceTranscriber.cut flushes pending emitGate rescues before pause closes socket');
+
+  const nsSrc = fs.readFileSync(path.join(ROOT, 'app', 'native-speech.js'), 'utf8');
+  assert.match(nsSrc, /function lidPause\(on, lang\)/, 'NativeSpeech.lidPause forwards active PTT lang to native');
 
   const audioSrc = fs.readFileSync(path.join(ROOT, 'app', 'native', 'audio-bridge.swift'), 'utf8');
   assert.match(audioSrc, /MTDeviceLid\.shared\.resetUtterance\(\)/, 'audio route change resets pending LID utterance');

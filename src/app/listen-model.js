@@ -2258,7 +2258,7 @@ const listenModel = (() => {
     // 0.4–0.9s 到，这里不抢 —— 抢了会把尾巴留在缓冲里没人管）。
     // 句头闸的放行**不在这里**（太早：final 还没进闸）——统一走 pttExit/pause 的「关麦前放行」。
     pttStopDeadline = Date.now() + PTT_STOP_GRACE_MS;
-    pttStopTimer = setTimeout(() => { pttStopTimer = 0; pttStopDeadline = 0; pause('user'); }, PTT_STOP_GRACE_MS);
+    pttStopTimer = setTimeout(() => { pttStopTimer = 0; pttStopDeadline = 0; pause('ptt-stop'); }, PTT_STOP_GRACE_MS);
     canvas.view('state');
   }
   /** 方案 1（单一入口）：进入收音态。`seg.setPtt(true)` **只在这里**做。
@@ -2274,7 +2274,7 @@ const listenModel = (() => {
     ptt = { side };
     pttForceOn(side);
     pttApplySeg();
-    try { if (deviceBridge() && NativeSpeech.lidPause) NativeSpeech.lidPause(true); } catch (_) {}
+    try { if (deviceBridge() && NativeSpeech.lidPause) NativeSpeech.lidPause(true, pttLangOf(side)); } catch (_) {}
     try { attribCatchupFlush(); } catch (_) {}
   }
   /** 方案 1（单一入口）：退出收音态。清收音态 + 强制语言 + 原生判定暂停 + seg.setPtt(false)。 */
@@ -3784,13 +3784,30 @@ const listenModel = (() => {
     // 方案 1：必须在 pttAbort 之前记住「这一停是按键收音」，否则关麦前的句头闸放行条件永远为假
     //（第七轮那处 `if (ptt || pttStopTimer)` 就是这么失效的）。
     const wasPtt = !!(ptt || pttStopTimer);
+    const activePttBase = ptt ? pttLangOf(ptt.side) : '';
+    const isPttStop = reason === 'ptt-stop';
     pttAbort();   // 按住/锁定时点「暂停」：以这一下为准，这一句丢掉、不落行（P-07）
     if (phase !== 'listening') return;
-    phase = 'paused'; pauseReason = reason || 'user'; resumeSide = '';
+    phase = 'paused'; pauseReason = isPttStop ? 'user' : (reason || 'user'); resumeSide = '';
     C.pause(session, now());
     sq.clear(); speakingRid = 0;
     if (typeof LearnTTS !== 'undefined') LearnTTS.stop();
     try { if (bridged() && NativeAudio.micMute) NativeAudio.micMute(false); } catch (_) {}
+    // BEL-370: PTT 点停收口时若当前侧仍有肉眼可见的多词半句从未收到原生 final（如 macOS SpeechTranscriber
+    // 长静默挂起或被丢弃），在关麦前兜底提交该半句，避免用户点停后屏幕上刚翻出的句子凭空消失。
+    if (isPttStop && activePttBase && partialBy[activePttBase]) {
+      const pLeft = partialBy[activePttBase];
+      const pTxt = String((pLeft && pLeft.text) || '').trim();
+      const pLoc = localeForBase(activePttBase);
+      const segHas = !!(seg && seg.pending && seg.pending(pLoc));
+      const multiWord = normLatinWords(pTxt).length >= 2 || (C.xtalkCjkCount && C.xtalkCjkCount(pTxt) >= 4);
+      const lastRow = (session && session.rows && session.rows.length) ? session.rows[session.rows.length - 1] : null;
+      const dupLast = !!(lastRow && C.normDupText && C.normDupText(lastRow.text) === C.normDupText(pTxt));
+      if (pTxt && multiWord && !segHas && !dupLast && (Date.now() - (pLeft.at || 0)) <= 15000) {
+        delete partialBy[activePttBase];
+        feedRecognized(pLoc, pTxt, { force: true, rescued: true });
+      }
+    }
     // 模型断句路：关 socket 前把缓冲 force 收尾（点停的那句的收口片此刻已在缓冲里）。
     // 异步回来时 phase 已是 paused —— 行照落（addFinal 不看相位），这是设计：用户点停
     // 后 1–2s 行补上是「补完」，不是「跳动」。

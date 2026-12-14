@@ -590,6 +590,38 @@ func runStateMachineSuite() {
         clk2.advance(700)
         check(emitted2.count == 1 && (emitted2[0]["text"] as? String) == "Yes.", "#79 normal single word with single period must NOT be treated as ellipsis collapse")
     }
+
+    do {
+        // #80 (BEL-370): PTT 显式锁定 en 时，zh-CN 异侧串台不得覆盖/取消英文补救，且多词低置信英文整句不被 conf 硬拒。
+        let clk = FakeClock()
+        let gate = makeTestGate(clk)
+        var emitted: [[String: Any]] = []
+        var diags: [String] = []
+        gate.onRescueDiag = { r, _ in diags.append(r) }
+        gate.setLockedLang("en-US")
+
+        // 先有 zh-CN 串台进入 recent（JS 侧因 pttForce='en' 会将其丢弃），同区间英文塌陷为 the...
+        gate.offer(["type": "stt-final", "locale": "zh-CN", "text": "电梯后面往左转", "conf": 0.82, "t0": 24000, "t1": 26500, "range_quality": "exact"]) { emitted.append($0) }
+        clk.advance(700)
+        gate.notePartial(locale: "en-US", text: "left right after the elevator.")
+        clk.advance(500)
+        gate.offer(["type": "stt-final", "locale": "en-US", "text": "the...", "conf": 0.35, "t0": 24000, "t1": 26500, "range_quality": "exact"]) { emitted.append($0) }
+        // 模拟用户立刻点击停麦触发 flush（不等 2000ms）
+        gate.flush { emitted.append($0) }
+        check(emitted.contains { ($0["text"] as? String) == "left right after the elevator." && ($0["rescued"] as? Bool) == true },
+              "#80 locked en PTT must rescue collapsed sentence even when zh crosstalk occupied same span")
+        check(diags == ["rescue-emit"], "#80 diag is rescue-emit (got \(diags))")
+
+        // 低置信多词完整英文句在 lockedLang="en" 下不被 conf 硬拒
+        let clk2 = FakeClock()
+        let gate2 = makeTestGate(clk2)
+        var emitted2: [[String: Any]] = []
+        gate2.setLockedLang("en")
+        gate2.offer(["type": "stt-final", "locale": "en-US", "text": "left right after the elevator.", "conf": 0.32, "t0": 30000, "t1": 32500, "range_quality": "exact"]) { emitted2.append($0) }
+        clk2.advance(700)
+        check(emitted2.count == 1 && (emitted2[0]["text"] as? String) == "left right after the elevator.",
+              "#80 locked en multi-word sentence must pass even with conf=0.32")
+    }
 }
 
 @available(macOS 26.0, iOS 26.0, *)

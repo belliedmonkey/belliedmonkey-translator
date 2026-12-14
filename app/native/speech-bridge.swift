@@ -145,6 +145,7 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
 
     private weak var webView: WKWebView?
     private var transcriber: AnyObject?          // MTDeviceTranscriber（iOS 26+ 才有，所以按 AnyObject 存）
+    private var lockedPttLang: String? = nil     // BEL-370: PTT 激活侧语种，同步给 emitGate 防异侧串台覆盖
 #if !CHINA
     /// 泰语 Grok STT 原生鉴权 WebSocket 会话（req → 会话）。key 只活在这里，close/失败即清。
     /// 编译门绑 flavor/CHINA（1.21.2）：intl Debug+Release 有；china 无。
@@ -224,8 +225,19 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         case "lid-assets": MTDeviceLid.shared.install(models: body["models"])
         // 按住说 / 点一下（2026-10-08）：**这一句的语言由人指定**，语种判定整个让开。
         // 两条消息都回一条 `lid-paused`（进 DiagLog 与 __mtTest.rec()，P 组靠它断言）。
-        case "lid-pause":  MTDeviceLid.shared.pause()
-        case "lid-resume": MTDeviceLid.shared.resume()
+        case "lid-pause":
+            let locked = body["lang"] as? String
+            lockedPttLang = locked
+            if #available(iOS 26.0, macOS 26.0, *) {
+                if let dt = transcriber as? MTDeviceTranscriber { dt.setLockedLang(locked) }
+            }
+            MTDeviceLid.shared.pause()
+        case "lid-resume":
+            lockedPttLang = nil
+            if #available(iOS 26.0, macOS 26.0, *) {
+                if let dt = transcriber as? MTDeviceTranscriber { dt.setLockedLang(nil) }
+            }
+            MTDeviceLid.shared.resume()
         // 松手 / 结束锁定时**立刻收口这一句**（不等 400ms 静音检测）—— 按住说的时间由人控制。
         case "stt-cut":
             if #available(iOS 26.0, macOS 26.0, *) {
@@ -417,6 +429,7 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             e1.start()
         } else if let t = runner as? MTDeviceTranscriber {
             t.emit = { [weak self] in self?.emit($0) }
+            t.setLockedLang(lockedPttLang)
             transcriber = t
             t.start()
         }
@@ -724,6 +737,8 @@ final class MTDeviceEmitGate {
     private var enEmitted: [[String]] = []
     private var lastEnPartial: PartialSnap? = nil
     private var pendingRescues: [RescueCandidate] = []
+    /// BEL-370: PTT 激活侧锁定语种（base code，如 "en"/"zh"；nil = 自动双语模式，与 BEL-20 基线完全一致）。
+    private var lockedLang: String? = nil
     /// 只读诊断钩子（供单测 / Debug 观测原因码；默认 nil 零开销）。
     var onRescueDiag: ((String, String) -> Void)?
 
@@ -800,6 +815,13 @@ final class MTDeviceEmitGate {
         let words = MTDeviceEmitGate.normalizeWords(trimmed)
         guard words.count == 1, let w = words.first, !w.isEmpty else { return false }
         return snap.normWords.contains(w)
+    }
+
+    /// BEL-370: 设置 PTT 激活侧语种，使异侧串台无法覆盖或击败用户显式选中的语种。
+    func setLockedLang(_ lang: String?) {
+        lock.lock(); defer { lock.unlock() }
+        let b = lang.map { baseCode($0) } ?? ""
+        lockedLang = b.isEmpty ? nil : b
     }
 
     /// BEL-20 PLAN-v8 接口 4：接收 en 路流式局部结果作为 P0 候选；空串/纯标点/含汉字/单词省略号塌陷不覆写好快照。
@@ -903,7 +925,14 @@ final class MTDeviceEmitGate {
         if let want, let got, want != got {
             if !(want == "Han" && got == "Kana") { return "script" }
         }
-        if want == "Latin", f.conf >= 0, f.conf < latinMinConf { return "conf" }
+        if want == "Latin", f.conf >= 0, f.conf < latinMinConf {
+            // BEL-370: PTT 显式锁定英文侧时，保留多词完整英文句（>=2 词且 >=8 字母），不因低置信静默丢句。
+            if let locked = lockedLang, locked == baseCode(f.locale),
+               MTDeviceEmitGate.normalizeWords(text).count >= 2, letterCount(text) >= 8 {
+                return nil
+            }
+            return "conf"
+        }
         return nil
     }
 
@@ -926,9 +955,11 @@ final class MTDeviceEmitGate {
 
     private func peers(of f: Item) -> [Item] {
         var out: [Item] = []
+        let fBase = baseCode(f.locale)
         for o in pending + recent {
             if o === f || o.dropped { continue }
-            if baseCode(o.locale) == baseCode(f.locale) { continue }
+            if baseCode(o.locale) == fBase { continue }
+            if let locked = lockedLang, fBase == locked, baseCode(o.locale) != locked { continue }
             if !sameStretch(f, o) { continue }
             out.append(o)
         }
@@ -973,9 +1004,14 @@ final class MTDeviceEmitGate {
         }
         // BEL-20 接口 2 & 3 + BEL-350：任一放行项实时扫描 pendingRescues，命中合格 covered 或 en continued 立刻取消。
         if let i0 = item.t0, let i1 = item.t1, i0 < i1, !pendingRescues.isEmpty {
+            let lockedOutCross = (lockedLang == "en" && !isEn)
             var keep: [RescueCandidate] = []
             for cand in pendingRescues {
                 guard cand.active else { continue }
+                if lockedOutCross {
+                    keep.append(cand)
+                    continue
+                }
                 if i0 < cand.t1 && cand.t0 < i1 {
                     if isImmediateCover(item) {
                         cand.active = false; cand.cancelTimer?(); cand.cancelTimer = nil
@@ -1100,6 +1136,7 @@ final class MTDeviceEmitGate {
         var cjk = 0
         var letters = 0
         for o in recent where !o.dropped {
+            if lockedLang == "en", baseCode(o.locale) != "en" { continue }
             guard let o0 = o.t0, let o1 = o.t1, o0 < o1 else { continue }
             guard o0 < t1 && t0 < o1 else { continue }
             if isImmediateCover(o) { return (true, [], 0, 0) }
@@ -1667,7 +1704,13 @@ final class MTDeviceTranscriber {
     /// **立刻收口**（按住说松手 / 退出锁定时由 JS 调 `stt-cut`）：不等 400ms 静音检测。
     /// 与停顿收口走同一段：切点用当前 `fed` —— 松手那一刻就是这句的结束。没有话音就什么都不做
     /// （P-06：按住/锁定后没出声，不该落行）。
+    func setLockedLang(_ lang: String?) {
+        emitGate?.setLockedLang(lang)
+    }
+
     func cut() {
+        // BEL-370: 点停/换边先冲出挂起的 emitGate 补救候选（如 2s 塌陷补救），避免 450ms 后 pause() 关 sock 丢句。
+        emitGate?.flush { [weak self] kept in self?.emit?(kept) }
         guard !stopped, spokeSinceFinalize, let an = analyzer, let f = format else { return }
         spokeSinceFinalize = false
         quietFrames = 0
