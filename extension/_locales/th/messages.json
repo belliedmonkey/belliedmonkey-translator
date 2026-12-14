@@ -4399,5 +4399,14 @@
   },
   "options_browser_ext_group": {
     "message": "ส่วนขยายเบราว์เซอร์"
+  },
+  "listen_clock_paused": {
+    "message": "หยุดชั่วคราว"
+  },
+  "listen_leave_confirm_paused": {
+    "message": "หยุดชั่วคราวอยู่ หากออกจะเป็นการจบการสนทนานี้ แต่ประโยคที่ฟังไปแล้วจะยังคงอยู่"
+  },
+  "subtitle_leave_confirm_paused": {
+    "message": "หยุดชั่วคราวอยู่ หากออกจะเป็นการจบคำบรรยายนี้ แต่ข้อความที่แสดงไปแล้วจะยังคงอยู่"
   }
 }

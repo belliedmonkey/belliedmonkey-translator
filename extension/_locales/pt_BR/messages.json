@@ -4586,5 +4586,14 @@
   },
   "options_browser_ext_group": {
     "message": "Extensão do navegador"
+  },
+  "listen_clock_paused": {
+    "message": "Pausado"
+  },
+  "listen_leave_confirm_paused": {
+    "message": "Pausado. Sair encerra esta conversa; as frases já ouvidas são mantidas."
+  },
+  "subtitle_leave_confirm_paused": {
+    "message": "Pausado. Sair encerra esta sessão de legendas; as linhas já exibidas são mantidas."
   }
 }
