@@ -20,7 +20,7 @@ The macOS App provides two flagship real-time audio modes inside `<section id="a
 Preconditions:
 
 - `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/doctor.mjs --surface macos --app "<APP>"` passes (`cua_driver` PASS, `app_freshness` PASS) and `.local/spike/conv/conv.wav` exists.
-- **Authenticated App session:** macOS App must be signed in (`#signed-in` visible, `UX-24`; if on `#signed-out`, report `verified-unreachable (signed-out macOS App container)`).
+- **Authenticated App session:** macOS App must be signed in (`#signed-in` visible, `UX-24`). If signed out on `#signed-out`, run `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs login-macos --mode ui-otp` (or `--mode token-seed --skip-firstrun` on Debug `MTTestBridge` builds; see [`auth-email-login.md`](./auth-email-login.md)).
 - **Both macOS TCC permissions granted** to the exact signed `.app` bundle being tested:
   1. **System Settings → Privacy & Security → Screen & System Audio Recording → System Audio Recording Only** (Live Subtitles, gotcha #420);
   2. **System Settings → Privacy & Security → Microphone** (Conversation mode).
