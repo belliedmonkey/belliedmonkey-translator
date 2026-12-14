@@ -64,3 +64,9 @@
 #mt-fab .mt-fab-on { display: none; }
 #mt-fab.mt-fab-active .mt-fab-on { display: block; }
 #mt-fab.mt-fab-active .mt-fab-off { display: none; }
+
+/* Desktop fullscreen (DEV-22): hide page-level FAB when an ancestor enters native fullscreen
+   (e.g. YouTube fullscreens <ytd-app>); in-player [译 | ▾] owns fullscreen video subtitles. */
+@media (hover: hover) and (pointer: fine) {
+  :fullscreen #mt-fab, :-webkit-full-screen #mt-fab { display: none !important; }
+}

@@ -70,8 +70,20 @@ var SubtitleAdapter = (() => {
     } catch (_) { return null; }
   }
 
+  function isCoarsePointer() {
+    try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (_) { return false; }
+  }
+  function menuHostParent(btn) {
+    try {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl && fsEl.tagName !== 'VIDEO' && (!btn || !fsEl.contains || fsEl.contains(btn))) return fsEl;
+    } catch (_) {}
+    return document.body;
+  }
+
   function openFallbackMenu({ id, btn, rows, closeMenu }) {
     const PAL = (typeof window !== 'undefined' && window.MT_PALETTE) || {};
+    const coarse = isCoarsePointer();
     const r = btn.getBoundingClientRect();
     const right = Math.max(10, Math.round(window.innerWidth - r.right));
     const openDown = r.top < window.innerHeight / 2;
@@ -82,13 +94,15 @@ var SubtitleAdapter = (() => {
     menu.id = id;
     menu.setAttribute('translate', 'no');
     menu.style.cssText = `position:fixed;right:${right}px;${vpos};max-height:calc(100vh - 72px);overflow-y:auto;`
-      + `z-index:2147483000;min-width:210px;background:${PAL.overlayMenuBg || 'rgba(28,28,28,.97)'};`
-      + `border-radius:${PAL.overlayPanelRadius || '10px'};padding:6px 0;font-size:14px;`
-      + `color:${PAL.overlayMenuText || '#eee'};box-shadow:0 2px 12px rgba(0,0,0,.5);`;
+      + `z-index:2147483000;min-width:210px;background:${PAL.overlayMenuBg || 'rgba(28,28,28,1)'};`
+      + `border:1px solid ${PAL.overlayMenuSep || 'rgba(255,255,255,.12)'};`
+      + `border-radius:${PAL.overlayPanelRadius || '12px'};padding:6px 0;font-size:14px;`
+      + `color:${PAL.overlayMenuText || '#eee'};box-shadow:0 8px 28px rgba(0,0,0,.65);`;
     const rowEl = (row) => {
       const rr = document.createElement('div');
-      rr.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;white-space:nowrap;';
-      rr.addEventListener('mouseenter', () => (rr.style.background = PAL.overlayMenuHover || 'rgba(255,255,255,.1)'));
+      rr.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;white-space:nowrap;'
+        + (coarse ? 'min-height:44px;box-sizing:border-box;' : '');
+      rr.addEventListener('mouseenter', () => (rr.style.background = PAL.overlayMenuHover || 'rgba(255,255,255,.11)'));
       rr.addEventListener('mouseleave', () => (rr.style.background = 'none'));
       const tk = document.createElement('span');
       tk.textContent = row.checked ? '✓' : '';
@@ -117,10 +131,11 @@ var SubtitleAdapter = (() => {
         menu.appendChild(rowEl(row));
       }
     }
-    document.body.appendChild(menu);
+    menuHostParent(btn).appendChild(menu);
     setTimeout(() => {
       const off = (e) => {
-        if (!menu.contains(e.target) && e.target.id !== btn.id) {
+        const hitBtn = btn && (btn.contains ? btn.contains(e.target) : (e.target === btn || e.target.id === btn.id));
+        if (!menu.contains(e.target) && !hitBtn) {
           closeMenu();
           document.removeEventListener('click', off);
         }
@@ -335,7 +350,9 @@ var SubtitleAdapter = (() => {
       if (key === lastNoticeKey && zhEl.style.display !== 'none') return;
       lastNoticeKey = key;
       zhEl.onclick = null;
-      zhEl.style.cssText = lineCss(Math.round(spec.fontPx() * 0.85), window.MT_PALETTE.overlayPendingText) + 'opacity:.85;font-style:italic;';
+      zhEl.style.cssText = lineCss(Math.round(spec.fontPx() * 0.85), window.MT_PALETTE.overlayPendingText)
+        + (action ? 'display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:5px 12px;' : '')
+        + 'opacity:.92;font-style:italic;';
       zhEl.textContent = msg;
       if (action) {
         const btn = document.createElement('button');
@@ -343,9 +360,10 @@ var SubtitleAdapter = (() => {
         btn.setAttribute('translate', 'no');
         btn.textContent = action.label;
         // The podcast overlay is pointer-events:none so it never blocks the page; the
-        // button is the one thing inside it that must be tappable.
-        btn.style.cssText = 'pointer-events:auto;margin-left:10px;padding:2px 10px;border-radius:' + window.MT_PALETTE.overlayControlRadius + ';border:0;' +
-          'font:inherit;font-style:normal;cursor:pointer;' + window.MT_PALETTE.roundBtnCss(Math.round(spec.fontPx() * 0.8));
+        // button is the one thing inside it that must be tappable. Explicit flex gap
+        // on zhEl separates notice text from CTA without margin crowding (3-A / B-08).
+        btn.style.cssText = 'pointer-events:auto;padding:3px 11px;border-radius:' + window.MT_PALETTE.overlayControlRadius + ';border:0;' +
+          'font:inherit;font-style:normal;white-space:nowrap;cursor:pointer;' + window.MT_PALETTE.roundBtnCss(Math.round(spec.fontPx() * 0.8));
         btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); action.onClick(); });
         zhEl.appendChild(btn);
       }
@@ -476,7 +494,8 @@ var SubtitleAdapter = (() => {
           // YouTube 2 次 —— 前 3 s 有 grace）。此前要等 6–8 次重试 ≈ 15–20 s，多数人已经走了。
           // 落定后仍是「字幕不可用 + offer」（上一分支），规约不变。
           // 按已落定的失败次数判，下一次 acquire 在飞时 offer 也留在原处（全回归 09-15 O3：此前按 !inFlight 判，一闪一闪）。
-          const early = failures >= (spec.offerAfterAttempts || 1) && spec.unavailableAction ? spec.unavailableAction() : null;
+          const suppressEarly = typeof spec.suppressEarlyOffer === 'function' ? !!spec.suppressEarlyOffer() : !!spec.suppressEarlyOffer;
+          const early = !suppressEarly && failures >= (spec.offerAfterAttempts || 1) && spec.unavailableAction ? spec.unavailableAction() : null;
           renderNotice(noticeMsg || TranslationCore.t('yt_subtitle_loading', '⏳ 字幕加载中…'), early);
         }
       }
@@ -484,6 +503,83 @@ var SubtitleAdapter = (() => {
     function startLoop() { if (pollTimer) clearInterval(pollTimer); pollTimer = setInterval(tick, TICK_MS); }
 
     // ─── Control button + menu ─────────────────────────────────────────
+    function paintSplitControl(pill, on) {
+      const PAL = (typeof window !== 'undefined' && window.MT_PALETTE) || {};
+      const bg = on ? (PAL.overlayActiveBg || PAL.chipOn || 'rgba(86,99,63,1)') : (PAL.overlayControlBg || 'rgba(24,24,24,.78)');
+      const border = on ? (PAL.overlayActiveBorder || PAL.ytTextColor || 'rgba(204,219,178,.7)') : (PAL.overlayControlBorder || 'rgba(255,255,255,.26)');
+      pill.style.background = bg;
+      pill.style.borderColor = border;
+      pill.setAttribute('data-mt-active', on ? '1' : '0');
+      const toggleBtn = pill.querySelector && pill.querySelector('[data-mt-role="toggle"]');
+      const dot = pill.querySelector && pill.querySelector('[data-mt-role="dot"]');
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        toggleBtn.title = on ? spec.labels.subOff : spec.labels.subOn;
+      }
+      if (dot) dot.style.display = on ? 'inline-block' : 'none';
+      pill._mtOn = on;
+    }
+
+    function createSplitControl() {
+      const PAL = (typeof window !== 'undefined' && window.MT_PALETTE) || {};
+      const coarse = isCoarsePointer();
+      const h = coarse ? 44 : 36;
+      const rightMinW = coarse ? 44 : 30;
+      const pill = document.createElement('div');
+      pill.id = ID.btn;
+      pill.setAttribute('role', 'group');
+      pill.setAttribute('aria-label', spec.labels.btnTitle || '译');
+      pill.setAttribute('translate', 'no');
+      pill.style.cssText = 'display:inline-flex;align-items:stretch;overflow:hidden;'
+        + `border-radius:${PAL.overlayControlRadius || '999px'};`
+        + `border:1px solid ${PAL.overlayControlBorder || 'rgba(255,255,255,.26)'};`
+        + `background:${PAL.overlayControlBg || 'rgba(24,24,24,.78)'};`
+        + 'backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);'
+        + 'box-shadow:0 3px 12px rgba(0,0,0,.45);z-index:2147483000;pointer-events:auto;'
+        + 'transition:background .16s,border-color .16s;';
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.setAttribute('data-mt-role', 'toggle');
+      toggleBtn.setAttribute('translate', 'no');
+      toggleBtn.style.cssText = `margin:0;box-sizing:border-box;border:none;background:transparent;color:${PAL.overlayEnText || '#ffffff'};`
+        + `cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;`
+        + `height:${h}px;min-width:44px;padding:0 11px 0 13px;font-size:15px;font-weight:700;font-family:inherit;`
+        + 'line-height:1;transition:background .14s;';
+      const dot = document.createElement('span');
+      dot.setAttribute('data-mt-role', 'dot');
+      dot.style.cssText = `width:6px;height:6px;border-radius:50%;display:none;background:${PAL.overlayActiveDot || PAL.ytTextColor || 'currentColor'};`;
+      const lbl = document.createElement('span');
+      lbl.textContent = '译';
+      toggleBtn.appendChild(dot);
+      toggleBtn.appendChild(lbl);
+
+      const menuBtn = document.createElement('button');
+      menuBtn.type = 'button';
+      menuBtn.setAttribute('data-mt-role', 'menu');
+      menuBtn.setAttribute('aria-haspopup', 'menu');
+      menuBtn.setAttribute('translate', 'no');
+      menuBtn.title = spec.labels.btnTitle;
+      menuBtn.textContent = '▾';
+      menuBtn.style.cssText = `margin:0;box-sizing:border-box;border:none;border-left:1px solid ${PAL.overlayControlBorder || 'rgba(255,255,255,.24)'};`
+        + `background:transparent;color:${PAL.overlayEnText || '#ffffff'};cursor:pointer;`
+        + `display:inline-flex;align-items:center;justify-content:center;`
+        + `height:${h}px;min-width:${rightMinW}px;padding:0 10px 0 8px;font-size:12px;font-family:inherit;`
+        + 'line-height:1;transition:background .14s;';
+
+      const wireHover = (el) => {
+        el.addEventListener('mouseenter', () => { if (!coarse) el.style.background = 'rgba(255,255,255,.14)'; });
+        el.addEventListener('mouseleave', () => { el.style.background = 'transparent'; });
+      };
+      wireHover(toggleBtn);
+      wireHover(menuBtn);
+      toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); setActive(!active); });
+      menuBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(pill); });
+      pill.appendChild(toggleBtn);
+      pill.appendChild(menuBtn);
+      paintSplitControl(pill, active);
+      return pill;
+    }
+
     function ensureControlButton() {
       // Backends WITH an on/off menu row (YouTube, Twitter) use the button as the
       // entry point, so it shows even when inactive. Backends WITHOUT one (podcast) are
@@ -494,21 +590,27 @@ var SubtitleAdapter = (() => {
       if (!show) { document.getElementById(ID.btn)?.remove(); closeMenu(); return; }
       let btn = document.getElementById(ID.btn);
       if (!btn) {
-        btn = document.createElement('button');
-        btn.id = ID.btn;
-        btn.setAttribute('translate', 'no');
-        btn.title = spec.labels.btnTitle;
-        btn.textContent = '译';
-        btn.style.cssText = spec.buttonCss ? spec.buttonCss() :
-          'position:fixed;right:18px;bottom:150px;width:40px;height:40px;border-radius:50%;' +
-          window.MT_PALETTE.roundBtnCss(15) +
-          'box-shadow:0 1px 6px rgba(0,0,0,.5);z-index:2147483000;';
-        btn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(btn); });
+        if (spec.splitControl) {
+          btn = createSplitControl();
+        } else {
+          btn = document.createElement('button');
+          btn.id = ID.btn;
+          btn.setAttribute('translate', 'no');
+          btn.title = spec.labels.btnTitle;
+          btn.textContent = '译';
+          btn.style.cssText = spec.buttonCss ? spec.buttonCss() :
+            'position:fixed;right:18px;bottom:150px;width:40px;height:40px;border-radius:50%;' +
+            window.MT_PALETTE.roundBtnCss(15) +
+            'box-shadow:0 1px 6px rgba(0,0,0,.5);z-index:2147483000;';
+          btn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(btn); });
+        }
         document.body.appendChild(btn);
+      } else if (spec.splitControl && btn._mtOn !== active) {
+        paintSplitControl(btn, active);
       }
       // A backend may re-parent/reposition the button into the active media's container
-      // each tick (Twitter embeds 译 inside the video, so it rides fullscreen and binds to
-      // the active video — §2.3.6/§5). Backends without the hook keep the body-fixed default.
+      // each tick (YouTube / Twitter embed 译 inside the player, so it rides fullscreen
+      // and binds to the active video — §2.3.6/§5.2). Backends without the hook keep body-fixed.
       if (spec.anchorButton) spec.anchorButton(btn);
     }
     // ── 菜单 → 静态宿主 / DOM 回退（BEL-277 修订）────────────────────────
@@ -593,7 +695,12 @@ var SubtitleAdapter = (() => {
         MTTelemetry.track('subtitle_on', { site: spec.telemetrySite || 'other' });
       }
       if (spec.onActiveChange) spec.onActiveChange(on);
-      if (!on) { abortStream('off'); asrAcquire = null; noticeMsg = ''; removeOverlay(); document.getElementById(ID.btn)?.remove(); closeMenu(); if (spec.syncNative) spec.syncNative(false, 0); }
+      if (!on) {
+        abortStream('off'); asrAcquire = null; noticeMsg = ''; removeOverlay();
+        if (spec.menuToggle === false) document.getElementById(ID.btn)?.remove();
+        closeMenu();
+        if (spec.syncNative) spec.syncNative(false, 0);
+      }
       closeMenu();
       tick();
     }

@@ -11,11 +11,18 @@ const ENGINES = [
   { id: 'oa', label: 'OpenAI', needsKey: true, defaultEndpoint: 'https://oa.example/v1/audio/transcriptions' },
   { id: 'local', label: 'Local', needsKey: false, requiresEndpoint: true, defaultEndpoint: null },
 ];
-const media = { durationS: 120, live: false, ready: true, playing: true, srcKind: 'blob', tag: 'video' };
+const media = { durationS: 120, live: false, ready: true, playing: true, srcKind: 'http', tag: 'audio' };
+const blobMedia = { durationS: 120, live: false, ready: true, playing: true, srcKind: 'blob', tag: 'video' };
+const hlsMedia = { durationS: 120, live: false, ready: true, playing: true, srcKind: 'manifest', tag: 'video' };
 
-describe('AsrEntry.state — 五态', () => {
+describe('AsrEntry.state — 媒体可拉取优先 + 五态', () => {
   test('no_script: 没有内容脚本（pageStatus 为空）', () => {
     eq(A.state({ pageStatus: null, settings: {}, engines: ENGINES }).kind, 'no_script');
+  });
+  test('3-A app_only: blob: / manifest 流媒体先于 SttState.fileReady 判不可拉取（即使未配引擎）', () => {
+    eq(A.state({ pageStatus: { media: blobMedia }, settings: {}, engines: ENGINES }).kind, 'app_only');
+    eq(A.state({ pageStatus: { media: hlsMedia }, settings: {}, engines: ENGINES }).kind, 'app_only');
+    eq(A.state({ pageStatus: { media: blobMedia }, settings: { sttEngine: 'oa', sttApiKey: 'k' }, engines: ENGINES }).kind, 'app_only');
   });
   test('no_engine: 没选引擎 / 要 key 没 key / 要端点没端点', () => {
     eq(A.state({ pageStatus: { media }, settings: {}, engines: ENGINES }).kind, 'no_engine');

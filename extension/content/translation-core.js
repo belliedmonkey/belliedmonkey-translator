@@ -25,10 +25,10 @@ var TranslationCore = (() => {
   // it because a sentence can only close after it was spoken, so its pair would
   // otherwise never be on screen while its own time range is.
   // 连续多少次「单元级 timeout」就把整台引擎停下来（domain-design §7，2026-09-27 裁定；
-  // 取证 issue #472）。5 的意思是「不止一个单元、也不止一次重试都超时了」——
-  // 单个单元已经允许 MAX_RETRIES(3) 次重试，所以 5 次单元级失败约为 2 个单元的彻底失败。
+  // 取证 issue #472）。Single Retry Owner（2026-12-14 `2-A`）后，TranslationCore 独占重试
+  // （MAX_RETRIES = 2，1 次首发 + 1 次退避重试；Engine 调用方传 TranslationAPI opts.maxRetries:1）。
   const TIMEOUT_STREAK_MAX = 5;
-  const WINDOW = { AHEAD_MS: 60000, MAX_PER_TICK: 6, MAX_RETRIES: 3, RETRY_GAP_MS: 800, GRACE_MS: 700, MAX_DETECT_WAITS: 3, STALL_MS: 120000, HOLD_MS: 0,
+  const WINDOW = { AHEAD_MS: 60000, MAX_PER_TICK: 6, MAX_RETRIES: 2, RETRY_GAP_MS: 800, GRACE_MS: 700, MAX_DETECT_WAITS: 3, STALL_MS: 120000, HOLD_MS: 0,
     TIMEOUT_STREAK_MAX };
   const MERGE = { GAP_MS: 1200, MAX_LEN: 160 };
 
@@ -650,6 +650,7 @@ var TranslationCore = (() => {
         // 卡死**不进重试计数** —— 重试是为「可能自己好起来」的瞬时失败准备的，而一个
         // 不落地的 promise 再等 3 个 120 秒只是让用户多等 6 分钟。直接给可点的重试。
         let stallTimer = null;
+        let retryDelayMs = win.RETRY_GAP_MS;
         const stall = new Promise((_, reject) => {
           stallTimer = trackTimer(setTimeout(() => {
             timers.delete(stallTimer);
@@ -724,6 +725,12 @@ var TranslationCore = (() => {
             timeoutStreak = code === 'timeout' ? timeoutStreak + 1 : 0;
             if (timeoutStreak >= win.TIMEOUT_STREAK_MAX) enterHalt('timeout');
             noteFail(e, code);
+          } else {
+            // Single Retry Owner (domain-design §4, 2026-12-14 2-A): respect Retry-After
+            // (capped at 30 s) or bounded jitter over RETRY_GAP_MS before freeing _fetching.
+            const ra = e && Number.isFinite(e.retryAfter) && e.retryAfter >= 0 ? Math.min(e.retryAfter, 30000) : null;
+            retryDelayMs = ra != null ? ra
+              : (win.RETRY_GAP_MS >= 100 ? win.RETRY_GAP_MS + Math.floor(Math.random() * 200) : win.RETRY_GAP_MS);
           } // exhausted → error UI
         }).finally(() => {
           clearTrackedTimer(stallTimer);
@@ -732,7 +739,7 @@ var TranslationCore = (() => {
             timers.delete(gapTimer);
             if (isStale()) return;
             it._fetching = false;
-          }, win.RETRY_GAP_MS));
+          }, retryDelayMs));
           it._gapTimer = gapTimer;
         });
       }

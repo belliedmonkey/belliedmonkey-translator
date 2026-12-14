@@ -840,17 +840,20 @@ Rules:
       emitTranslateReq(ctx, extra);
     };
 
+    const maxRetries = (opts && Number.isInteger(opts.maxRetries) && opts.maxRetries >= 1)
+      ? opts.maxRetries
+      : MAX_RETRIES;
     const result = await enqueue(async () => {
       ctx.queue_ms = Date.now() - queuedAt;
       let retries = 0;
-      while (retries < MAX_RETRIES) {
+      while (retries < maxRetries) {
         try {
           return await callProvider(provider, text, targetLang, apiKey, baseUrl, model, opts && opts.diag,
             surface, ctx);
         } catch (err) {
           retries++;
           ctx.attempt = retries;
-          if (retries >= MAX_RETRIES) {
+          if (retries >= maxRetries) {
             // NO SILENT FALLBACK. This used to hand a failed provider off to the free
             // Google endpoint, and the cost of that was three separate things:
             //

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BEL-346 Cluster 1: aria-hidden card wrapper, nav/clipped guards & short semantic headings</title>
+<style>
+  body { font-family: -apple-system, sans-serif; margin: 0; color: #1d1d1f; }
+  /* Apple Newsroom top navbar: display:flex, overflow:hidden, h=44px, lh=12px (ratio 3.67) */
+  nav.globalnav { display: flex; gap: 20px; padding: 0 24px; background: #f5f5f7; }
+  nav.globalnav a { display: flex; align-items: center; height: 44px; line-height: 12px;
+                    font-size: 12px; overflow: hidden; text-decoration: none; color: #1d1d1f; }
+  /* Fixed single-line clipped chrome bar outside <nav>: h=26px < 1.8*20px, overflow:hidden */
+  .status-strip { height: 26px; line-height: 20px; font-size: 14px; overflow: hidden;
+                  white-space: nowrap; text-overflow: ellipsis; padding: 0 24px; background: #eee; }
+  main { max-width: 780px; margin: 24px auto; padding: 0 24px; }
+  /* Exact Apple Newsroom hero tile structure (live CDP readback 2026-12-14):
+     <a.tile height:180px overflow:hidden> -> <div aria-hidden="true"> -> <div.tile__headline -webkit-line-clamp:4> + date */
+  a.tile { display: grid; grid-template-columns: 1fr 1fr; height: 180px; text-decoration: none; color: inherit; overflow: hidden; border: 1px solid #ddd; border-radius: 12px; margin: 16px 0; }
+  .tile__media { background: #e8eef5; }
+  .tile__description { display: flex; flex-direction: column; justify-content: space-between; padding: 16px; }
+  .tile__headline { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4;
+                    overflow: hidden; font-size: 24px; line-height: 30px; font-weight: 700; }
+  .tile__date { font-size: 13px; color: #6e6e73; margin-top: 8px; }
+  /* Wikipedia-style auto-height clearfix heading with overflow:hidden (must STILL translate!) */
+  h2.wiki-clearfix { overflow: hidden; font-size: 22px; line-height: 28px; margin: 20px 0 8px; }
+  table { border-collapse: collapse; margin-top: 16px; }
+  th, td { border: 1px solid #ccc; padding: 6px 12px; text-align: left; }
+</style>
+</head>
+<body>
+  <nav class="globalnav" aria-label="Global">
+    <a id="nav-ent" href="#ent">Entertainment</a>
+    <a id="nav-acc" href="#acc">Accessories</a>
+    <a id="nav-hist" href="#hist">View history</a>
+  </nav>
+
+  <div class="status-strip" id="clipped-bar">Live ticker update clipped to a single fixed-height row</div>
+
+  <main>
+    <h1 id="short-h1">Coffee</h1>
+
+    <a class="tile" id="newsroom-card" aria-label="Apple introduces a breakthrough display architecture for creators" href="#story">
+      <div class="tile__media"></div>
+      <div class="tile__description" aria-hidden="true">
+        <div class="tile__headline" id="newsroom-headline">Apple introduces a breakthrough display architecture for creators worldwide</div>
+        <div class="tile__date" id="newsroom-date">December 8, 2026</div>
+      </div>
+    </a>
+
+    <h2 class="wiki-clearfix" id="wiki-h2">Etymology</h2>
+
+    <table>
+      <tr>
+        <th id="short-th">Type</th>
+        <td id="table-td">Roasted tropical evergreen seeds brewed worldwide</td>
+      </tr>
+    </table>
+  </main>
+
+<script type="application/json" id="mt-expect">
+{
+  "name": "aria-hidden-card-and-nav-guard",
+  "unitCount": 6,
+  "expectRequested": [
+    "Coffee",
+    "Apple introduces a breakthrough display architecture for creators worldwide",
+    "December 8, 2026",
+    "Etymology",
+    "Type",
+    "Roasted tropical evergreen seeds brewed worldwide"
+  ],
+  "expectNotRequested": [
+    "Entertainment",
+    "Accessories",
+    "View history",
+    "Live ticker update"
+  ],
+  "targets": [
+    { "sel": "#short-h1", "assert": ["translationMarked"] },
+    { "sel": "#newsroom-headline", "assert": ["translationMarked", "scrollerReconciled:#newsroom-card"] },
+    { "sel": "#newsroom-date", "assert": ["translationMarked"] },
+    { "sel": "#wiki-h2", "assert": ["translationMarked"] },
+    { "sel": "#short-th", "assert": ["translationMarked"] },
+    { "sel": "#table-td", "assert": ["translationMarked"] },
+    { "sel": "#nav-ent", "assert": ["noTranslationSibling"] },
+    { "sel": "#nav-acc", "assert": ["noTranslationSibling"] },
+    { "sel": "#nav-hist", "assert": ["noTranslationSibling"] },
+    { "sel": "#clipped-bar", "assert": ["noTranslationSibling"] }
+  ]
+}
+</script>
+</body>
+</html>
