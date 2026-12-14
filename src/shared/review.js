@@ -1431,6 +1431,7 @@ export function boot() {
       engineId: settings.ttsEngine || LearnTTS.DEFAULTS.engineId,
       baseUrl: settings.ttsBaseUrl || '',
       apiKey: settings.ttsApiKey || '',
+      keyOwner: settings.ttsKeyOwner || '',
       model: settings.ttsModel || '',
       voice: settings.ttsVoice || '',
       rate: Number(settings.ttsRate) > 0 ? Number(settings.ttsRate) : 1,

@@ -282,14 +282,47 @@ var LearnTTS = (() => {
     return 0;
   }
 
+  // BEL-370 (B-12): language-matched native voices for qwen3-tts-flash engines (grant_speech & qwencloud_tts).
+  // Hosted bt-relay accepts every name here verbatim in QC_FLASH_VOICES; prevents English from falling back to Mandarin 'Cherry'.
+  const QWEN3_FLASH_LANG_VOICE = {
+    en: 'Jennifer',
+    zh: 'Cherry',
+    yue: 'Cherry',
+    ja: 'Ono Anna',
+    ko: 'Sohee',
+    fr: 'Emilien',
+    de: 'Lenn',
+    es: 'Sonrisa',
+    it: 'Dolce',
+    ru: 'Alek',
+    pt: 'Andre',
+  };
+  function resolveVoice(e, lang, text) {
+    const list = e && Array.isArray(e.voices) && e.voices.length ? e.voices : null;
+    if (cfg.voice) {
+      // Ignore stale legacy voice names (e.g. persisted 'aura-2-thalia-en' after grant_speech moved to qwen3-tts-flash)
+      if (!list || list.indexOf(cfg.voice) >= 0) return cfg.voice;
+    }
+    const model = (cfg.model || (e && e.defaultModel) || '').toLowerCase();
+    const isQwenFlash = model === 'qwen3-tts-flash' || !!(list && list.indexOf('Jennifer') >= 0 && list.indexOf('Cherry') >= 0);
+    if (isQwenFlash && list) {
+      let want = baseLang(lang);
+      if ((!want || want === 'und') && text) want = scriptLang(text);
+      const picked = want ? QWEN3_FLASH_LANG_VOICE[want] : '';
+      if (picked && list.indexOf(picked) >= 0) return picked;
+    }
+    return (list && list[0]) || 'alloy';
+  }
+
   // ─── Cache key ───────────────────────────────────────────────────────────
   // Identical across devices by construction, and identical to the key a future
   // opt-in upload would use — which is what makes a local → server → synthesize
   // fallback fall out for free instead of needing a migration.
   function cacheKey(text, lang) {
     const e = engine();
+    const voice = e && e.returnsAudio ? resolveVoice(e, lang, text) : (cfg.voice || '');
     return LearnModel.hash16([
-      e ? e.id : '', cfg.model || '', cfg.voice || '', baseLang(lang),
+      e ? e.id : '', cfg.model || '', voice, baseLang(lang),
       LearnModel.normText(text),
     ].join('\u0000'));
   }
@@ -337,7 +370,7 @@ var LearnTTS = (() => {
       keyOwner: cfg.keyOwner || RequestShape.ownerOf('tts'),
       model: cfg.model || e.defaultModel,
       input: text,
-      voice: cfg.voice || (e.voices && e.voices[0]) || 'alloy',
+      voice: resolveVoice(e, lang, text),
       format: cfg.format,
     });
     const init = { method: 'POST', headers: req.headers, body: JSON.stringify(req.body) };
@@ -972,7 +1005,7 @@ var LearnTTS = (() => {
   return {
     DEFAULTS, sniffAudioType,
     configure, engines, engineById, engine,
-    loadVoices, onVoicesChanged, pickVoice, voiceQuality, scriptLang, baseLang, undLang, cacheKey,
+    loadVoices, onVoicesChanged, pickVoice, resolveVoice, voiceQuality, scriptLang, baseLang, undLang, cacheKey,
     getAudio, prefetch, speak, stop, available, test, reason,
     deviceStatus, ensureDeviceReady,
     get config() { return cfg; },

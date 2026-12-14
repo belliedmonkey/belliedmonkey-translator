@@ -87,11 +87,13 @@ final class MTEcapaLid {
     private let NBIN = 201
 
     private var model: MLModel?
+    private var modelURL: URL?
     private var codes: [String] = []          // 索引 → 语言短码（labels.json）
     private var idx: [String: Int] = [:]      // 短码 → 索引
     private var langs: [String] = []          // 用户选的两门（短码）
     private var threshold: Float = 4.0
     private var cpuOnly = false                 // 实验开关：只走 CPU（排查与系统 ASR 抢 ANE/GPU）
+    private(set) var bgFallbackCount: Int = 0   // BEL-370: 后台 GPU/ANE 失败热切 CPU 的计数
     private let judgeMs: Double = 250         // 重算节奏（报告建议 0.25–0.5 s）
     /// 轻量修正开关（`lidRewriteFix`，默认开）。L-16 用「关」这一档做方向核实。
     /// 阈值 / 窗档 / 换判门槛都在 `MTLidPolicy`（纯函数，`npm run test:lid` 守边界值）。
@@ -189,10 +191,19 @@ final class MTEcapaLid {
 
     /// 从 `<dir>/SpeechBrainECAPAVoxLingua107.mlmodelc` + `<dir>/labels.json` 装载。
     func load(dir: URL, langs wanted: [String], threshold t: Float, cpuOnly co: Bool = false, rewriteFix rw: Bool = true) -> Bool {
+        #if os(iOS)
+        // BEL-370: iOS denies CoreML GPU/ANE command buffers in background even with
+        // UIBackgroundModes: audio + active 4:5 PiP, causing `.all` to silently fail
+        // and freeze LID on the pre-background language. Force `.cpuOnly` on iOS
+        // (single RAM copy, ~12-30 ms on Apple Silicon CPU, zero swap pause on Home press).
+        cpuOnly = true
+        #else
         cpuOnly = co
+        #endif
         rewriteFix = rw
         let mURL = dir.appendingPathComponent("SpeechBrainECAPAVoxLingua107.mlmodelc", isDirectory: true)
         guard FileManager.default.fileExists(atPath: mURL.path) else { return false }
+        modelURL = mURL
         if hamming.isEmpty { buildTables() }
         let cfg = MLModelConfiguration()
         // 实验：可切计算单元（定位 App 内 CPU 远高于独立测试的原因；见 `cpuOnly` 字段）
@@ -274,6 +285,11 @@ final class MTEcapaLid {
         return d
     }
 
+    /// BEL-370: 供音频路由切换 / 进入 PiP 时清掉上一句残留的 mel 窗，保留 `lastDecided`。
+    func resetPendingUtterance() {
+        resetUtterance()
+    }
+
     /// 清掉本句的累积，但保留 `lastDecided`（同一门语言不重复报）。
     private func resetUtterance() {
         mel = []; melFrames = 0; fedSamples = 0; fedAudioSamples = 0
@@ -326,9 +342,30 @@ final class MTEcapaLid {
             memcpy(arr.dataPointer, src.baseAddress!, n * MemoryLayout<Float>.size)
         }
         let tModel = Date()
-        guard let prov = try? MLDictionaryFeatureProvider(dictionary: ["mel_features": MLFeatureValue(multiArray: arr)]),
-              let out = try? model.prediction(from: prov),
-              let key = out.featureNames.first,
+        guard let prov = try? MLDictionaryFeatureProvider(dictionary: ["mel_features": MLFeatureValue(multiArray: arr)]) else { return nil }
+        let out: MLFeatureProvider
+        do {
+            out = try model.prediction(from: prov)
+        } catch {
+            // BEL-370: if CoreML GPU/ANE prediction fails (e.g. background execution denial),
+            // swap in-place to .cpuOnly and retry synchronously instead of silently dropping LID.
+            guard !cpuOnly, let mURL = modelURL else {
+                debugInfo = "ecapa-pred-err:\(error.localizedDescription)"
+                return nil
+            }
+            let cpuCfg = MLModelConfiguration()
+            cpuCfg.computeUnits = .cpuOnly
+            guard let cpuModel = try? MLModel(contentsOf: mURL, configuration: cpuCfg),
+                  let retryOut = try? cpuModel.prediction(from: prov) else {
+                debugInfo = "ecapa-cpu-fallback-err:\(error.localizedDescription)"
+                return nil
+            }
+            self.model = cpuModel
+            self.cpuOnly = true
+            self.bgFallbackCount += 1
+            out = retryOut
+        }
+        guard let key = out.featureNames.first,
               let mv = out.featureValue(for: key)?.multiArrayValue else { return nil }
         lastModelMs = Date().timeIntervalSince(tModel) * 1000
         var best = -Float.greatestFiniteMagnitude

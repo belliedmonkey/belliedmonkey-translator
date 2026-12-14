@@ -705,6 +705,7 @@ final class MTDeviceEmitGate {
     private let holdMs: Double
     private let rescueSettleMs: Double
     private let rescuePartialTtlMs: Double = 2500.0
+    private let ellipsisCollapseTtlMs: Double = 12_000.0
     private let rescueContinuedGapMs: Int = 1000
     private let nowMsProvider: () -> Double
     private let scheduleAfterProvider: (Double, @escaping () -> Void) -> () -> Void
@@ -786,7 +787,22 @@ final class MTDeviceEmitGate {
         self.dispatchEmitProvider = dispatchEmit
     }
 
-    /// BEL-20 PLAN-v8 接口 4：接收 en 路流式局部结果作为 P0 候选；空串/纯标点/含汉字不覆写好快照。
+    /// BEL-370: 识别多词英文半句塌陷成「单个英文词 + 省略号」(如 `Turn left right after the elevator.` -> `the...`)。
+    /// 窄条件：尾随 >=2 个点或 `…`、零汉字、归一化后恰好 1 个拉丁词 `w`，且未消费、未过期的前序英文 partial
+    /// 至少 3 词 / 12 字母并包含 `w`。不触碰 BEL-20 `#67`/`#68`/`#76`（无省略号或单词句点）。
+    private func isSingleWordEllipsisCollapse(_ text: String, prior: PartialSnap?, now: Double) -> Bool {
+        guard let snap = prior, !snap.consumed else { return false }
+        guard (now - snap.monoMs) <= ellipsisCollapseTtlMs else { return false }
+        guard snap.normWords.count >= 3, letterCount(snap.text) >= 12 else { return false }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, cjkCount(trimmed) == 0 else { return false }
+        guard trimmed.hasSuffix("..") || trimmed.unicodeScalars.last?.value == 0x2026 else { return false }
+        let words = MTDeviceEmitGate.normalizeWords(trimmed)
+        guard words.count == 1, let w = words.first, !w.isEmpty else { return false }
+        return snap.normWords.contains(w)
+    }
+
+    /// BEL-20 PLAN-v8 接口 4：接收 en 路流式局部结果作为 P0 候选；空串/纯标点/含汉字/单词省略号塌陷不覆写好快照。
     func notePartial(locale: String, text: String) {
         guard baseCode(locale) == "en" else { return }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -795,6 +811,7 @@ final class MTDeviceEmitGate {
         guard !words.isEmpty else { return }
         lock.lock(); defer { lock.unlock() }
         let now = nowMsProvider()
+        if isSingleWordEllipsisCollapse(trimmed, prior: lastEnPartial, now: now) { return }
         if let prev = lastEnPartial, prev.consumed {
             let age = now - prev.monoMs
             if words == prev.normWords && age < rescueSettleMs * 1000.0 { return }
@@ -813,6 +830,12 @@ final class MTDeviceEmitGate {
         let t1 = payload["t1"] as? Int
         let item = Item(locale: locale, text: text, conf: conf, t0: t0, t1: t1, payload: payload)
         lock.lock(); defer { lock.unlock() }
+        let now = nowMsProvider()
+        if baseCode(item.locale) == "en", hasSpan(item),
+           isSingleWordEllipsisCollapse(item.text, prior: lastEnPartial, now: now) {
+            maybeSchedulePunctRescue(item, maxPartialAgeMs: ellipsisCollapseTtlMs, emit: emit)
+            return
+        }
         if let rejectReason = hardReject(item) {
             if rejectReason == "punct" { maybeSchedulePunctRescue(item, emit: emit) }
             return
@@ -1090,7 +1113,7 @@ final class MTDeviceEmitGate {
         return (met, intervals, cjk, letters)
     }
 
-    private func maybeSchedulePunctRescue(_ item: Item, emit: @escaping ([String: Any]) -> Void) {
+    private func maybeSchedulePunctRescue(_ item: Item, maxPartialAgeMs: Double? = nil, emit: @escaping ([String: Any]) -> Void) {
         guard baseCode(item.locale) == "en" else { return }
         guard let r0 = item.t0, let r1 = item.t1, r0 < r1 else { return }
         let recentCov = evaluateRecentCover(r0, r1)
@@ -1099,7 +1122,8 @@ final class MTDeviceEmitGate {
             return
         }
         guard var snap = lastEnPartial, !snap.consumed else { return }
-        guard (nowMsProvider() - snap.monoMs) <= rescuePartialTtlMs else { return }
+        let ttl = maxPartialAgeMs ?? rescuePartialTtlMs
+        guard (nowMsProvider() - snap.monoMs) <= ttl else { return }
         snap.consumed = true
         lastEnPartial = snap
         let cand = RescueCandidate(locale: item.locale, p0: snap.text, p0Words: snap.normWords,
@@ -2731,11 +2755,24 @@ final class MTDeviceLid {
         }
     }
 
+    /// 切后台进 PiP / 音频引擎重配时清掉未结算句缓冲（保留 `lastLang` / `ecapa.lastDecided`）。
+    func resetUtterance() {
+        q.async { [weak self] in
+            guard let self else { return }
+            self.buf.removeAll(keepingCapacity: true)
+            self.partialCount = [:]; self.partialLast = [:]
+            self.sawSpeech = false
+            self.quietRun = 0
+            self.ecapa?.resetPendingUtterance()
+        }
+    }
+
     /// 一句结束（与识别器 `finalize(through:)` 同一时刻）：判一次语言发给 JS。
     func finish() {
         q.async { [weak self] in
             guard let self else { return }
             let samples = self.buf
+            let counts = self.partialCount                 // BEL-370: 先取值再清零，修复 e.rewrites 恒空 bug
             self.buf.removeAll(keepingCapacity: true)      // 不论判不判，本句到此为止
             self.partialCount = [:]; self.partialLast = [:]   // 改写次数按句清零（L-05 核实过：**按句清零**）
             self.lastLive = Date().timeIntervalSince1970
@@ -2744,7 +2781,7 @@ final class MTDeviceLid {
             if self.paused { self.ecapa?.reset(); return }   // 按住说期间不判、也不发判词
             if let e = self.ecapa {
                 // ECAPA 的累积在引擎里；这里只做「一句到此为止」的结算
-                e.rewrites = self.partialCount            // 轻量修正用（本句两路的改写次数）
+                e.rewrites = counts                         // 轻量修正用（本句两路的改写次数）
                 if let d = e.finish() {
                     self.lastLang = d.lang
                     let feMs = e.lastFrontendMs, modelMs = e.lastModelMs, n = e.judgeCount
