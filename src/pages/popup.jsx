@@ -196,6 +196,10 @@ function Popup() {
   // 文案**不点名 Safari**（用户 2026-09-13 裁定）：听的是设备的声音，与谁在放无关。
   const appRowVisible = typeof AppLink !== 'undefined' && AppLink.applePlatform();
   const handheld = /iPhone|iPad|iPod/i.test((navigator.userAgent || '') + ' ' + (navigator.platform || ''));
+  // 3-A: on non-fetchable MSE/HLS/DASH streams (blob:/manifest), hide the dead-end cloud-STT row;
+  // on non-Apple platforms where the App row is also hidden, collapse the empty section cleanly.
+  const asrTranscribeHidden = !!(asrSt && asrSt.kind === 'app_only');
+  const asrSectionHidden = asrHidden || (asrTranscribeHidden && !appRowVisible);
 
   const translateLabel = pageTranslated ? t('btn_view_original', '查看原文') : t('btn_translate_page', '翻译本页');
   // 两态，与原版 updateTranslateUI 逐字对应。pageStatus 拿不到（无内容页/受限页）时
@@ -316,6 +320,10 @@ function Popup() {
     const r = await sendToPage('transcribeMedia');
     if (r && r.ok) { window.close(); return; }
     const reason = (r && r.reason) || 'no_media';
+    if (reason === 'app_only') {
+      setAsrNote(t('asr_media_app_only', '这段媒体扩展取不出音轨（视频站与直播都是这样）。用 App 听设备正在放的声音，什么来源都能转。'));
+      return;
+    }
     if (reason === 'no_engine') { openAsrOptions(); return; }
     if (reason === 'busy') { window.close(); return; }
     setAsrNote(t('popup_asr_none_found', '没找到能转写的视频/音频。播放器可能在另一个框架里，或还没开始播放。'));
@@ -500,8 +508,8 @@ function Popup() {
       {/* 「🎙 转写」常显（interaction-spec 五态表，2026-09-11）：此前只在媒体 ≥ 30 s 时出现，
            否则整节 hidden —— 元数据没到、播放器在 shadow root 或 iframe 里，用户看到的都是
            「什么都没有」。 */}
-      <div className="section" id="asr-section" hidden={asrHidden}>
-        <button className="row row-btn" id="transcribe-media" type="button" onClick={onTranscribe}>
+      <div className="section" id="asr-section" hidden={asrSectionHidden}>
+        <button className="row row-btn" id="transcribe-media" type="button" hidden={asrTranscribeHidden} onClick={onTranscribe}>
           <span className="row-label" id="transcribe-media-label">{asrLabel}</span>
           <span className="row-value hint" id="transcribe-media-hint">{asrHint}</span>
         </button>

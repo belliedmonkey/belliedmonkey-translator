@@ -13,10 +13,13 @@ var AsrEntry = (() => {
     return (engines || []).find((e) => e && e.id === id) || null;
   }
   // state({ pageStatus, settings, engines }) → { kind, engine, label, hint, media, frames }
-  //   kind ∈ 'no_script' | 'no_engine' | 'ready' | 'no_media' | 'iframe_only'
-  //   （'file_only' 随 Tier B 于 2026-09-16 下掉：扩展端只剩整段转写，
-  //     「这个引擎有没有实时接口」在扩展里不再是一个有意义的问题。
-  //     QuickSetup.state().sttLive 的同名值**不受影响** —— 那是给 App 的听译用的。）
+  //   kind ∈ 'no_script' | 'app_only' | 'no_engine' | 'ready' | 'no_media' | 'iframe_only'
+  //   （'file_only' 随 Tier B 于 2026-09-16 下掉；2026-12-14 `3-A`：媒体可拉取性先于
+  //     SttState.fileReady 判定 —— blob:/manifest 流媒体扩展永不能转写，直接归 app_only，
+  //     不再把用户送进 options.html#stt 死胡同。）
+  function isUnfetchable(media) {
+    return !!(media && (media.srcKind === 'blob' || media.srcKind === 'manifest'));
+  }
   function state(o) {
     const ps = o && o.pageStatus;
     if (!ps) return { kind: 'no_script', engine: null, media: null, frames: [] };
@@ -24,6 +27,7 @@ var AsrEntry = (() => {
     const media = ps.media || null;
     const frames = Array.isArray(ps.frames) ? ps.frames.filter((f) => f && f.href) : [];
     const base = { engine: eng, media, frames };
+    if (isUnfetchable(media)) return Object.assign({ kind: 'app_only' }, base);
     // 「配好了没有」只有一份判据（content/stt-state.js）；弹窗把三种原因并成一种 no_engine 态
     if (!SttState.fileReady(o.settings, o.engines).ok) return Object.assign({ kind: 'no_engine' }, base);
     if (media) return Object.assign({ kind: 'ready' }, base);

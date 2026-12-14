@@ -81,12 +81,18 @@ const runtime = {
   overlayFailText: '#ffb3b3',           // 行内失败态
   overlayPendingText: '#d6d6d6',        // 占位 / 待重试 / 半句
   overlayRowBg: 'rgba(8,8,8,0.82)',     // 叠层行底
-  overlayMenuBg: 'rgba(28,28,28,.97)',  // 字幕控制菜单面板
+  overlayMenuBg: '#1c1c1c',             // 字幕控制菜单面板（A-15 实色深底，不透底字）
   overlayMenuText: '#eeeeee',
   overlayMenuDim: '#9a9a9a',            // 菜单表头
   overlayMenuSep: 'rgba(255,255,255,.12)',
-  overlayMenuHover: 'rgba(255,255,255,.1)',
+  overlayMenuHover: 'rgba(255,255,255,.11)',
   overlayTick: ramps.sage600,           // 勾选 / 已开启（原 Material 绿 #4caf50，OVL-03）
+  // 播放器内分体控件 [译 | ▾]（BEL-346 4-A 方案 B）：关态深灰磨砂、开态鼠尾草绿（6.5:1）
+  overlayControlBg: 'rgba(24,24,24,.78)',
+  overlayControlBorder: 'rgba(255,255,255,.26)',
+  overlayActiveBg: ramps.sage700,
+  overlayActiveBorder: ramps.sage300,
+  overlayActiveDot: ramps.sage300,
   // 圆角三档（design/handoff.md §2）：指示性小元件 8 / 卡片与面板 16 / 控件胶囊。
   // OVL-02：注入层原先的 3 / 10 / 12px 是第四套语言。
   overlayChipRadius: '8px',

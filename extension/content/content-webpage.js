@@ -13,6 +13,7 @@ var WebpageTranslator = (() => {
   let active = false;
   let units = [];                 // [{ node, text, tr?, _state… }]
   let known = new WeakSet();      // nodes already turned into units (dedupe)
+  let unclippedCards = new WeakMap(); // el -> pre-translation clientHeight (fixed-height overflow:hidden cards)
   let engine = null;
   let tickTimer = null;
   let enabledAt = 0, okSent = false;   // 用量事件：本次会话的起点 + translate_ok 只发一次
@@ -72,7 +73,7 @@ var WebpageTranslator = (() => {
       translate: (text) => TranslationAPI.translate(
         text, settings.targetLang || TranslationCore.DEFAULT_TARGET_LANG,
         TranslationAPI.resolveProvider(settings.provider), settings.apiKey || '', settings.apiBaseUrl || '', settings.apiModel || '',
-        { kind: 'page', telemetry: true }),
+        { kind: 'page', telemetry: true, maxRetries: 1 }),
       // Text already in the target language never reaches the provider (engine skips it
       // before the request) and therefore renders no sibling at all. Read late (getter,
       // not value) per docs/domain-design.md §4 — the engine must never hold a stale copy.
@@ -88,10 +89,22 @@ var WebpageTranslator = (() => {
       // to targets script cannot decide, on the browsers that have one. Absent on every
       // Safari, where the engine falls back to the script check alone.
       detect: langDetector(),
-      // viewport priority + lazy: only translate units in/near the viewport.
-      selectActive: (us) => us.filter((u) => u.node.isConnected && inViewport(u.node)),
-      // Merged over the core WINDOW defaults — list only what differs here.
-      window: { AHEAD_MS: 0, MAX_PER_TICK: 5, MAX_RETRIES: 3, RETRY_GAP_MS: 800, GRACE_MS: 0 },
+      // viewport + primary-landmark priority (domain-design §3 A-12): visible band
+      // (0..innerHeight) ahead of prefetch margin, and primary content (<main>/<article>)
+      // ahead of peripheral chrome (<header>/<nav>/<aside>/<footer>) within each band.
+      selectActive: (us) => {
+        const ranked = [];
+        for (let i = 0; i < us.length; i++) {
+          const u = us[i];
+          if (!u.node.isConnected) continue;
+          const p = unitPriority(u.node);
+          if (p >= 0) ranked.push({ u, p, i });
+        }
+        ranked.sort((a, b) => (a.p - b.p) || (a.i - b.i));
+        return ranked.map((x) => x.u);
+      },
+      // Merged over the core WINDOW defaults (inherits MAX_RETRIES = 2 — Single Retry Owner).
+      window: { AHEAD_MS: 0, MAX_PER_TICK: 5, RETRY_GAP_MS: 800, GRACE_MS: 0 },
     });
   }
 
@@ -107,11 +120,27 @@ var WebpageTranslator = (() => {
     } catch (_) {}
   }
 
-  function inViewport(node) {
-    const r = node.getBoundingClientRect();
-    if (r.width < 1 && r.height < 1) return false;
-    return r.top < window.innerHeight * 1.5 && r.bottom > -200;
+  const PRIMARY_LANDMARK = 'main, article, [role="main"]';
+  const CHROME_LANDMARK = 'nav, aside, footer, [role="navigation"], [role="complementary"], [role="contentinfo"]';
+  const SITE_HEADER = 'header, [role="banner"]';
+  function landmarkRank(node) {
+    if (!node || !node.closest) return 1;
+    const primary = node.closest(PRIMARY_LANDMARK);
+    const chrome = node.closest(CHROME_LANDMARK);
+    if (chrome && (!primary || primary.contains(chrome))) return 2;
+    const hdr = node.closest(SITE_HEADER);
+    if (hdr && (!primary || !primary.contains(hdr))) return 2;
+    return primary ? 0 : 1;
   }
+  function unitPriority(node) {
+    const r = node.getBoundingClientRect();
+    if (r.width < 1 && r.height < 1) return -1;
+    const vh = window.innerHeight || 900;
+    if (!(r.top < vh * 1.5 && r.bottom > -200)) return -1;
+    const band = (r.bottom > 0 && r.top < vh) ? 0 : 1;
+    return band * 3 + landmarkRank(node);
+  }
+  function inViewport(node) { return unitPriority(node) >= 0; }
 
   // Re-collect translatable units (prune detached, append new, dedupe). Acts as
   // the SPA poll too — picks up lazily-loaded comments and YouTube re-renders.
@@ -165,7 +194,10 @@ var WebpageTranslator = (() => {
       });
     // Any stash not re-adopted was a genuine removal → drop its now-stale translation.
     for (const o of orphans.values()) if (o.div && o.div.remove) o.div.remove();
-    if (fresh.length) units = units.concat(fresh);
+    if (fresh.length) {
+      recordUnclippedAncestors(fresh);
+      units = units.concat(fresh);
+    }
     if (engine) engine.setUnits(units);
   }
 
@@ -453,8 +485,12 @@ var WebpageTranslator = (() => {
   //
   // 重挂一个已经在正确位置的元素在 DOM 里是 no-op，但仍然先比对再动 —— 免得 SPA
   // 每次重渲染都产生一次真实 mutation。
+  function isLineClamped(node) {
+    let cs; try { cs = getComputedStyle(node); } catch (_) { return false; }
+    return !!(cs && cs.webkitLineClamp && cs.webkitLineClamp !== 'none');
+  }
   function anchor(node, el) {
-    if (el.dataset && el.dataset.interleave === '1') {
+    if ((el.dataset && el.dataset.interleave === '1') || node.__mtAsSibling) {
       const before = placeBefore(node);
       if ((before ? node.previousElementSibling : node.nextElementSibling) !== el) {
         node.insertAdjacentElement(before ? 'beforebegin' : 'afterend', el);
@@ -472,6 +508,7 @@ var WebpageTranslator = (() => {
   // 一块" instead of interleaved.
   function ensureTrans(node) {
     node.__mtPlaceBefore = computePlacement(node);                    // refresh before adopting/anchoring
+    node.__mtAsSibling = isLineClamped(node);                         // -webkit-line-clamp clips child lines → place as sibling
     let d = node.__mtTrans;
     if (d && !d.isConnected) d = null;                                // was removed
     if (d && d.dataset.interleave === '1') { d.remove(); d = null; }  // was an interleave holder
@@ -530,6 +567,7 @@ var WebpageTranslator = (() => {
   // disable() puts back exactly what was there. Same prior-value family as
   // data-mt-hidden / data-mt-flow-fix / data-mt-pos-fix, expando twin included.
   const HEIGHT_FIX = 'data-mt-height-fix';
+  const CARD_HEIGHT_FIX = 'data-mt-card-height-fix';
   // Growing an outer box changes what the inner ones measure, so the pass repeats
   // until it converges. Gmail's sizer needs two rounds (the first growth reflows the
   // transformed layers and raises its own content height); the bound keeps a
@@ -538,6 +576,91 @@ var WebpageTranslator = (() => {
   // Below this a mismatch is subpixel/rounding noise, not a stale measurement.
   const HEIGHT_FIX_SLACK = 4;
   let heightFixTimer = null;
+
+  // Snapshot bounded card/column ancestors that were UNCLIPPED BEFORE we injected
+  // any translation (clientHeight in [80, 800] and scrollHeight <= clientHeight + slack).
+  // Deliberately excludes collapsed accordions (clientHeight < 80) and read-more clamps
+  // (already scrollHeight > clientHeight before translation) so only containers that
+  // started clipping *because* of our injected bilingual block are ever allowed to grow.
+  function recordUnclippedAncestors(freshUnits) {
+    const visited = new Set();
+    for (const u of freshUnits) {
+      let p = u && u.node && u.node.parentElement;
+      let depth = 0;
+      while (p && p !== document.body && p !== document.documentElement && depth < 12) {
+        if (visited.has(p)) break;
+        visited.add(p);
+        if (!unclippedCards.has(p)) {
+          const ch = p.clientHeight;
+          if (ch >= 80 && ch <= 800 && p.scrollHeight <= ch + HEIGHT_FIX_SLACK) {
+            let cs; try { cs = getComputedStyle(p); } catch (_) { cs = null; }
+            if (cs && cs.position !== 'fixed' && cs.position !== 'sticky') {
+              unclippedCards.set(p, {
+                ch,
+                clips: cs.overflowY === 'hidden' || cs.overflowY === 'clip',
+              });
+            }
+          }
+        }
+        p = p.parentElement;
+        depth++;
+      }
+    }
+  }
+
+  function applyCardHeightAuto(el, prevCh) {
+    if (!el || !el.style || el.hasAttribute(CARD_HEIGHT_FIX)) return false;
+    let cs; try { cs = getComputedStyle(el); } catch (_) { return false; }
+    const saved = {
+      height: el.style.height || '',
+      minHeight: el.style.minHeight || '',
+      maxHeight: el.style.maxHeight || '',
+    };
+    el.__mtPrevCardStyle = saved;
+    el.setAttribute(CARD_HEIGHT_FIX, '1');
+    el.style.minHeight = prevCh + 'px';
+    el.style.height = 'auto';
+    if (cs && cs.maxHeight && cs.maxHeight !== 'none' && parseFloat(cs.maxHeight) < el.scrollHeight) {
+      el.style.maxHeight = 'none';
+    }
+    return true;
+  }
+
+  function undoCardHeightFix(el) {
+    if (!el || !el.style) return;
+    const saved = el.__mtPrevCardStyle;
+    if (saved) {
+      el.style.height = saved.height;
+      el.style.minHeight = saved.minHeight;
+      el.style.maxHeight = saved.maxHeight;
+      delete el.__mtPrevCardStyle;
+    }
+    if (el.removeAttribute) el.removeAttribute(CARD_HEIGHT_FIX);
+  }
+
+  function growClippedCard(el) {
+    const snap = unclippedCards.get(el);
+    if (!snap || !snap.clips || el.hasAttribute(CARD_HEIGHT_FIX)) return false;
+    const beforeCh = el.clientHeight;
+    if (!(el.scrollHeight > beforeCh + HEIGHT_FIX_SLACK)) return false;
+    applyCardHeightAuto(el, snap.ch);
+    if (el.clientHeight > beforeCh + 1) return true;
+    // Card height may be locked by a fixed-height direct child column (e.g. grid card
+    // with an inner text column set to a fixed pixel height); relax overflowing unclipped
+    // children along the translated path, rolling back if the card still does not grow.
+    const relaxedChildren = [];
+    for (let c = el.firstElementChild; c; c = c.nextElementSibling) {
+      const csnap = unclippedCards.get(c);
+      if (csnap && c.scrollHeight > c.clientHeight + HEIGHT_FIX_SLACK && !c.hasAttribute(CARD_HEIGHT_FIX)) {
+        applyCardHeightAuto(c, csnap.ch);
+        relaxedChildren.push(c);
+      }
+    }
+    if (el.clientHeight > beforeCh + 1) return true;
+    for (const c of relaxedChildren) undoCardHeightFix(c);
+    undoCardHeightFix(el);
+    return false;
+  }
 
   function growFrozen(el) {
     // Only a height the PAGE itself wrote inline, in px, and non-zero: `height:0` is
@@ -601,7 +724,10 @@ var WebpageTranslator = (() => {
     if (!boxes.size) return;
     for (let round = 0; round < HEIGHT_FIX_ROUNDS; round++) {
       let changed = false;
-      for (const el of boxes) { if (el.isConnected && growFrozen(el)) changed = true; }
+      for (const el of boxes) {
+        if (!el.isConnected) continue;
+        if (growFrozen(el) || growClippedCard(el)) changed = true;
+      }
       if (!changed) break;
     }
   }
@@ -681,14 +807,14 @@ var WebpageTranslator = (() => {
     if (st.state === 'pending') {
       restoreOriginal(node);
       const d = ensureTrans(node); d.onclick = null;
-      d.style.cssText = 'color:#888;margin:2px 0;font-size:.9em;font-style:italic;display:block;white-space:pre-wrap;' + placementCss(node, true);
+      d.style.cssText = 'color:#888;margin:2px 0;font-size:.9em;font-style:italic;display:block;white-space:pre-wrap;' + placementCss(node, !node.__mtAsSibling);
       d.textContent = TranslationCore.MSG.loading;
       return;
     }
     if (st.state === 'error') {
       restoreOriginal(node);
       const d = ensureTrans(node);
-      d.style.cssText = 'color:#c0392b;margin:2px 0;font-size:.9em;cursor:pointer;display:block;' + placementCss(node, true);
+      d.style.cssText = 'color:#c0392b;margin:2px 0;font-size:.9em;cursor:pointer;display:block;' + placementCss(node, !node.__mtAsSibling);
       const halt = haltRow();
       d.textContent = (halt && halt.text) || TranslationCore.MSG.error;
       d.onclick = halt && !halt.retry
@@ -724,7 +850,7 @@ var WebpageTranslator = (() => {
       } else {
         restoreOriginal(node);
         const d = ensureTrans(node); d.onclick = null;
-        d.style.cssText = transStyle(node) + placementCss(node, true);
+        d.style.cssText = transStyle(node) + placementCss(node, !node.__mtAsSibling);
         buildRichText(st.translation, d);
         try { attachStarGesture(d, node); } catch (_) {}
       }
@@ -1325,7 +1451,7 @@ var WebpageTranslator = (() => {
     // 每次会话一条；重复 enable 已在上面被 active 挡掉，不会重复。
     noteTranslateStart();
     engine = makeEngine();
-    units = []; known = new WeakSet();
+    units = []; known = new WeakSet(); unclippedCards = new WeakMap();
     // Self-heal orphaned hide markers: a content-script reload (extension
     // update, dev reload) loses all in-memory state while data-mt-hidden +
     // display:none persist in the DOM — the fresh collector would then skip
@@ -1369,6 +1495,8 @@ var WebpageTranslator = (() => {
     document.querySelectorAll('[data-mt-flow-fix]').forEach(undoFlowFix);
     if (heightFixTimer) { clearTimeout(heightFixTimer); heightFixTimer = null; }
     document.querySelectorAll('[' + HEIGHT_FIX + ']').forEach(undoHeightFix);
+    document.querySelectorAll('[' + CARD_HEIGHT_FIX + ']').forEach(undoCardHeightFix);
+    unclippedCards = new WeakMap();
     removeRateRow(); rateNoted = false;
     document.querySelectorAll('.mt-rate-row').forEach((e) => e.remove());
     units = [];

@@ -7,7 +7,7 @@
 //   • visibility-aware DEEP text extraction — hidden / script / custom-element
 //     subtrees never leak in (this is why reddit's inline `SML.load([[…]])` is
 //     not translated)
-//   • standard attributes (translate="no", .notranslate, aria-hidden, contenteditable)
+//   • standard attributes (translate="no", .notranslate, contenteditable)
 //   • text heuristics (URL / email / @ / # / pure-symbol / looksLikeCode)
 //   • block/inline classification by computed `display` (custom elements classed
 //     by CSS, not tag name)
@@ -180,8 +180,12 @@ var DOMProcessor = (() => {
     return false;
   }
 
-  // Hard skip: reject this element AND its subtree from the walk entirely.
-  function hardSkip(el) {
+  // Structural subtree exclusions shared by hardSkip() and hasBlockChild()
+  // (docs/domain-design.md §3, 2026-12-14 1A-1): aria-hidden="true" is NOT
+  // excluded — screen-reader hiding is not visual hiding (isVisible() owns visual
+  // pruning). PROCESSED_ATTR stays only in hardSkip() so recollection never
+  // mistakes a container of already-processed paragraphs for an unprocessed leaf.
+  function isExcludedSubtree(el) {
     const tag = el.tagName.toLowerCase();
     if (EXCLUDE_TAGS.has(tag)) return true;
     // Never re-collect our OWN injected translation (else a sibling translation
@@ -191,12 +195,16 @@ var DOMProcessor = (() => {
     if (inPlayerRegion(el)) return true;
     // Adapter-marked non-content chrome (data-mt-skip-region) — prune the subtree.
     if (inSkipRegion(el)) return true;
-    if (el.hasAttribute(PROCESSED_ATTR)) return true;
     if (el.getAttribute('translate') === 'no') return true;
-    if (el.getAttribute('aria-hidden') === 'true') return true;
     if (el.isContentEditable) return true;
     if (!isVisible(el)) return true;
     return false;
+  }
+
+  // Hard skip: reject this element AND its subtree from the walk entirely.
+  function hardSkip(el) {
+    if (el.hasAttribute(PROCESSED_ATTR)) return true;
+    return isExcludedSubtree(el);
   }
 
   // Soft skip: don't make THIS element a unit, but keep descending into it.
@@ -243,9 +251,7 @@ var DOMProcessor = (() => {
     // giant-blob failure this function exists to prevent. See domain-design §3.
     const decorated = hasInlineText(el);
     for (const child of el.children) {
-      if (EXCLUDE_TAGS.has(child.tagName.toLowerCase())) continue;
-      if (child.classList && child.classList.contains(TRANSLATION_CLASS)) continue;
-      if (!isVisible(child)) continue;
+      if (isExcludedSubtree(child)) continue;                     // walker rejects → not a break
       if (isBlockLevel(child)) return true;                       // block-level → real break
       if (isBlock(child)) { if (!decorated) return true; continue; } // inline-level box
       if (isContents(child) && hasBlockChild(child)) return true; // see-through wrapper
@@ -273,13 +279,88 @@ var DOMProcessor = (() => {
     return out.join('').replace(/[^\S\n]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
   }
 
-  // Minimum length to bother translating — SCRIPT-AWARE. CJK / Hangul / Thai are
-  // space-less and information-dense: an 8-char run is a full phrase
-  // ("シャンパン最新情報"), so a low floor. Latin/Cyrillic need more chars to be
-  // meaningful (avoid translating "Home"/"News"). A fixed char count is biased
-  // against CJK — this is why short Japanese nav labels were being skipped.
-  function minLen(text) {
-    return /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u.test(text) ? 2 : 10;
+  const NAV_SELECTOR = 'nav, [role="navigation"]';
+  const CHROME_BAR_SELECTOR = 'header, nav, footer, [role="banner"], [role="navigation"], [role="contentinfo"]';
+  const DENSE_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u;
+  const SEMANTIC_SHORT_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'th', 'dt', 'caption', 'figcaption']);
+
+  function isSemanticShort(el) {
+    if (!el || !(el instanceof Element)) return false;
+    if (el.closest && el.closest(NAV_SELECTOR)) return false;
+    if (SEMANTIC_SHORT_TAGS.has(el.tagName.toLowerCase())) return true;
+    return el.getAttribute('role') === 'heading';
+  }
+
+  // Minimum length to bother translating — SCRIPT- AND ROLE-AWARE (domain-design §3).
+  // CJK / Hangul / Thai are space-less and information-dense (floor 2). Outside
+  // <nav> chrome, semantic headings & structured labels (h1-h6, th, dt, caption,
+  // figcaption, [role="heading"]) also use floor 2 ("Coffee", "Type", "Origin").
+  // Ordinary Latin/Cyrillic body prose keeps floor 10.
+  function minLen(text, el) {
+    if (DENSE_SCRIPT.test(text)) return 2;
+    if (isSemanticShort(el)) return 2;
+    return 10;
+  }
+
+  // Clipped single-line chrome guard (domain-design §3, 2026-12-14 1B-1):
+  // Skip leaves constrained to < 1.8 × lineHeight inside an overflow-y: hidden|clip
+  // box (fixed-height single-line bars, nowrap/ellipsis pills, -webkit-line-clamp:1),
+  // without touching auto-height clearfix headings (e.g. Wikipedia h2 { overflow:hidden })
+  // or multi-line clamped headlines (webkitLineClamp >= 2 or h >= 1.8 × lh).
+  function isClippedSingleLine(el) {
+    const ownCs = computed(el);
+    if (!ownCs) return false;
+    const fs = parseFloat(ownCs.fontSize) || 16;
+    const lh = (ownCs.lineHeight && ownCs.lineHeight !== 'normal')
+      ? (parseFloat(ownCs.lineHeight) || fs * 1.2)
+      : fs * 1.2;
+    const cap = 1.8 * lh;
+    const isHeading = isSemanticShort(el);
+    let cur = el, depth = 0;
+    while (cur && cur !== document.body && cur !== document.documentElement && depth < 6) {
+      const cs = cur === el ? ownCs : computed(cur);
+      if (cs && (cs.overflowY === 'hidden' || cs.overflowY === 'clip')) {
+        const clamp = parseInt(cs.webkitLineClamp, 10);
+        if (clamp >= 2) { cur = cur.parentElement; depth++; continue; }
+        const r = cur.getBoundingClientRect();
+        if (clamp === 1 && r.height > 0 && r.height < cap) return true;
+        const maxH = (cs.maxHeight && cs.maxHeight !== 'none') ? parseFloat(cs.maxHeight) : NaN;
+        if (isFinite(maxH) && maxH > 0 && maxH < cap) return true;
+        if (r.height > 0 && r.height < cap) {
+          if (cs.whiteSpace === 'nowrap' || cs.textOverflow === 'ellipsis') return true;
+          if (cur.style && cur.style.height && cur.style.height !== 'auto') return true;
+          if (cur.scrollHeight > cur.clientHeight + 2) return true;
+          if (cur !== el && !isHeading) return true;
+          if (!isHeading && cur.closest && cur.closest(CHROME_BAR_SELECTOR)
+            && cs.lineHeight !== 'normal' && Math.abs(r.height - lh) < 2) return true;
+        }
+      }
+      cur = cur.parentElement;
+      depth++;
+    }
+    return false;
+  }
+
+  // Short <nav> link-only guard (domain-design §3, 2026-12-14 1B-1):
+  // Inside <nav> / [role="navigation"], skip short link-only leaves (< 25 Latin chars
+  // or < 3 words; < 8 CJK/Hangul/Thai chars) so top navbars and tab strips don't
+  // duplicate/clip, while real multi-word prose/descriptions inside nav still translate.
+  function isLinkOnly(el) {
+    if (el.tagName.toLowerCase() === 'a') return true;
+    if (el.closest && el.closest('a')) return true;
+    const links = el.querySelectorAll ? el.querySelectorAll('a') : [];
+    if (!links.length) return false;
+    let linkLen = 0;
+    for (const a of links) linkLen += getTextContent(a).length;
+    const totalLen = getTextContent(el).length;
+    return totalLen > 0 && linkLen >= totalLen * 0.9;
+  }
+  function isShortNavLink(el, text) {
+    if (!el.closest || !el.closest(NAV_SELECTOR)) return false;
+    if (!isLinkOnly(el)) return false;
+    if (DENSE_SCRIPT.test(text)) return text.length < 8;
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    return text.length < 25 || words < 3;
   }
 
   // Non-translatable text: pure symbols/numbers, a bare URL/email/@/#, or code.
@@ -319,8 +400,10 @@ var DOMProcessor = (() => {
       if (softSkip(el)) continue;
       if (isInsideSkipZone(el)) continue;
       const text = getTextContent(el);
-      if (text.length < minLen(text)) continue;
+      if (text.length < minLen(text, el)) continue;
       if (isUntranslatable(text)) continue;
+      if (isShortNavLink(el, text)) continue;
+      if (isClippedSingleLine(el)) continue;
       el.setAttribute(TRANSLATABLE_ATTR, '1');
       nodes.push(el);
     }
