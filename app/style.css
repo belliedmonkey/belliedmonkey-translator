@@ -1336,6 +1336,12 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
     font-size: 0.85rem;
     order: 2;
   }
+  #app-listen.mode-subtitle .listen-history .listen-row.same-lang .listen-orig {
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 600;
+    order: 1;
+  }
   #app-listen.mode-subtitle .listen-history .listen-tr {
     color: #fff;
     font-size: 1.05rem;

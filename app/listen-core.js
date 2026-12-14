@@ -1395,11 +1395,110 @@ var ListenCore = (() => {
     const o = opts || {};
     const flushMs = o.flushMs || STREAM_FLUSH_MS;
     const maxAgeMs = o.maxAgeMs || STREAM_MAX_MS;
+    const nowFn = o.now || (() => Date.now());
     const setT = o.setTimeout || setTimeout, clearT = o.clearTimeout || clearTimeout;
-    const streams = {};   // locale → { buf, pieces, timer, hard }
+    const streams = {};   // locale → { buf, pieces, timer, hard, lastEmit }
+    let lastAnyEmit = null;
     const join = joinFrag;
+    const DUP_RECENT_MS = 3500;
+    const DUP_SEP_MS = 1000;
     // 只有标点/空白的「句子」（识别器把上一句的句号单独吐出来时常见）不算句子 —— 真机上会成一行「.」
     const HAS_WORD = /[\p{L}\p{N}]/u;
+    function optsRange(p) {
+      if (!p) return null;
+      const t0 = Number(p.t0), t1 = Number(p.t1);
+      return (Number.isFinite(t0) && Number.isFinite(t1) && t1 > t0) ? { t0, t1 } : null;
+    }
+    function envelopeForPieces(list) {
+      let t0 = Infinity, t1 = -Infinity;
+      for (const p of list || []) {
+        const r = optsRange(p);
+        if (!r) continue;
+        if (r.t0 < t0) t0 = r.t0;
+        if (r.t1 > t1) t1 = r.t1;
+      }
+      return (Number.isFinite(t0) && Number.isFinite(t1) && t1 > t0) ? { t0, t1 } : null;
+    }
+    // BEL-346 (B-15 / B-16): 识别器在同区间先后吐出未格式化快稿与正式修订稿（如 "1st batch" vs "first batch."）
+    // 或重复发出同一句定稿时，按规范词序对齐判定为同一段修订，避免拼接双倍子句或落出重复历史卡。
+    function sameRevisionText(a, b) {
+      const na = normDupText(a), nb = normDupText(b);
+      if (!na || !nb) return false;
+      const wa = alignWords(a), wb = alignWords(b);
+      const minLen = Math.min(wa.length, wb.length);
+      const hasCjk = xtalkHasCjk(a) || xtalkHasCjk(b);
+      if (hasCjk ? minLen < 4 : minLen < 3) return false;
+      if (na === nb || na.includes(nb) || nb.includes(na)) return true;
+      const shorter = wa.length <= wb.length ? wa : wb;
+      const longer = wa.length <= wb.length ? wb : wa;
+      let hit = 0, j = 0;
+      for (let i = 0; i < shorter.length && j < longer.length; i++) {
+        let found = -1;
+        const lim = Math.min(longer.length, j + 4);
+        for (let k = j; k < lim; k++) {
+          if (wordNear(shorter[i], longer[k])) { found = k; break; }
+        }
+        if (found >= 0) { hit++; j = found + 1; }
+      }
+      return (hit / shorter.length) >= 0.7;
+    }
+    function noteEmitted(st, sent, env, rescued) {
+      const rec = {
+        text: sent,
+        norm: normDupText(sent),
+        t0: (!rescued && env && Number.isFinite(env.t0)) ? env.t0 : NaN,
+        t1: (!rescued && env && Number.isFinite(env.t1)) ? env.t1 : NaN,
+        rescued: !!rescued,
+        at: nowFn(),
+      };
+      st.lastEmit = rec;
+      lastAnyEmit = rec;
+    }
+    function spanRescued(pieces, from, to) {
+      if (!(to > from)) return false;
+      for (const s of pieceSpans(pieces).spans) {
+        if (s.end <= from || s.start >= to) continue;
+        if (s.piece && s.piece.rescued) return true;
+      }
+      return false;
+    }
+    function dupAgainst(le, text, r, crossLocale) {
+      if (!le) return { action: 'keep', text };
+      const tn = normDupText(text);
+      if (!tn || !le.norm) return { action: 'keep', text };
+      const dt = nowFn() - le.at;
+      const exactSame = tn === le.norm;
+      const revSame = sameRevisionText(le.text, text);
+      // BEL-346 (B-16): 当上一行来自前导纯标点（如 ".."）触发的 partial 整句补救（le.rescued=true）时，
+      // 紧随其后 5ms–3.5s 到达的真实正式 final 分片（t0/t1 属于正文、不与 ".." 的伪区间重叠）会被
+      // 完整包含在 le.norm 内（含尾部短片如 "customs duties."），必须按文本包含去重，绝不信任伪时间戳。
+      const rescuedTailCover = !!(le.rescued && !crossLocale && dt <= DUP_RECENT_MS
+        && tn.length >= SEG_DUP_MIN && (le.norm.includes(tn) && (alignWords(text).length >= 2 || tn.length >= 6)));
+      if (!exactSame && !revSame && !rescuedTailCover) return { action: 'keep', text };
+      const isLong = alignWords(text).length >= 3 || tn.length >= 8;
+      if (crossLocale && !isLong) return { action: 'keep', text };
+      const leHasTs = !le.rescued && Number.isFinite(le.t0) && Number.isFinite(le.t1) && le.t1 > le.t0;
+      const tsOverlap = !!(r && leHasTs && (sameStretch(le.t0, le.t1, r.t0, r.t1) || overlapTs(le.t0, le.t1, r.t0, r.t1)));
+      const disjoint = !!(r && leHasTs && r.t0 >= le.t1);
+      // 明确分隔的真实复述：短词只要不交叠即保留；长句若音频不交叠且墙钟间隔 >2s（或音频相距 ≥1s），视为真复述保留。
+      if (disjoint && (!isLong || dt > 2000 || r.t0 >= le.t1 + DUP_SEP_MS)) return { action: 'keep', text };
+      const recentMatch = dt <= DUP_RECENT_MS && (revSame || rescuedTailCover || (exactSame && isLong));
+      if (!tsOverlap && !recentMatch) return { action: 'keep', text };
+      if (tn.startsWith(le.norm) && tn.length > le.norm.length) {
+        const tail = text.slice(rawIndexAfterNorm(text, le.norm.length)).replace(LEAD_PUNCT, '').trim();
+        return tail ? { action: 'trim', text: tail } : { action: 'drop', text: '' };
+      }
+      if (rescuedTailCover && le.norm.includes(tn)) return { action: 'drop', text: '' };
+      const peeled = peelCommittedPrefix(le.text, text);
+      if (!peeled || normDupText(peeled) === tn) return { action: 'drop', text: '' };
+      return { action: 'trim', text: peeled };
+    }
+    function checkLastDup(st, text, r) {
+      const sameLoc = dupAgainst(st.lastEmit, text, r, false);
+      if (sameLoc.action !== 'keep') return sameLoc;
+      if (lastAnyEmit && lastAnyEmit !== st.lastEmit) return dupAgainst(lastAnyEmit, text, r, true);
+      return sameLoc;
+    }
     // 旧路 TERM 不含 SEG_ABBR。缩写白名单只在模型路兜底 hardCutSentences。
     // Mr. / p.m. 在这里仍切开。这是现网旧路行为，本拍不改。
     function pieceSpans(pieces) {
@@ -1424,6 +1523,15 @@ var ListenCore = (() => {
       }
       return hit.length ? asrRangeUnion(hit) : asrUnavailable();
     }
+    function envelopeForSpan(pieces, from, to) {
+      if (!(to > from)) return null;
+      const hit = [];
+      for (const s of pieceSpans(pieces).spans) {
+        if (s.end <= from || s.start >= to) continue;
+        hit.push(s.piece);
+      }
+      return envelopeForPieces(hit);
+    }
     function resyncPieces(st) {
       if (pieceSpans(st.pieces).buf === st.buf) return;
       st.pieces = st.buf ? [Object.assign({ text: st.buf }, asrUnavailable())] : [];
@@ -1446,7 +1554,16 @@ var ListenCore = (() => {
       while ((m = TERM.exec(buf))) {
         const end = m.index + m[0].length;
         const sent = buf.slice(last, end).trim();
-        if (sent && HAS_WORD.test(sent)) onSentence(locale, sent, { asr: asrForSpan(st.pieces, last, end) });
+        if (sent && HAS_WORD.test(sent)) {
+          const asr = asrForSpan(st.pieces, last, end);
+          const env = optsRange(asr) || envelopeForSpan(st.pieces, last, end);
+          const rescued = spanRescued(st.pieces, last, end);
+          const dup = checkLastDup(st, sent, env);
+          if (dup.action !== 'drop' && dup.text && HAS_WORD.test(dup.text)) {
+            noteEmitted(st, dup.text, env, rescued);
+            onSentence(locale, dup.text, { asr });
+          }
+        }
         last = end;
       }
       if (last > 0) dropPrefix(st, last);
@@ -1458,16 +1575,50 @@ var ListenCore = (() => {
       emitDone(locale, st);
       const rest = st.buf.trim();
       const asr = asrRangeUnion(st.pieces);
+      const env = optsRange(asr) || envelopeForPieces(st.pieces);
+      const rescued = (st.pieces || []).some((p) => p && p.rescued);
       st.buf = ''; st.pieces = [];
-      if (rest && HAS_WORD.test(rest)) onSentence(locale, rest, { asr });
+      if (rest && HAS_WORD.test(rest)) {
+        const dup = checkLastDup(st, rest, env);
+        if (dup.action !== 'drop' && dup.text && HAS_WORD.test(dup.text)) {
+          noteEmitted(st, dup.text, env, rescued);
+          onSentence(locale, dup.text, { asr });
+        }
+      }
     }
     return {
       add(locale, text, opts) {
-        const t = String(text || '').trim(); if (!t) return;
-        const st = streams[locale] || (streams[locale] = { buf: '', pieces: [], timer: 0, hard: 0 });
+        let t = String(text || '').trim(); if (!t) return;
+        const st = streams[locale] || (streams[locale] = { buf: '', pieces: [], timer: 0, hard: 0, lastEmit: null });
         if (!st.pieces) st.pieces = [];
-        st.buf = join(st.buf, t);
-        st.pieces.push(Object.assign({ text: t }, asrRangeUnion([asrOptsFromFinal(opts || {})])));
+        const r = optsRange(opts);
+        const isRescued = !!(opts && opts.rescued);
+        // BEL-346 (B-16): 刚刚落行的同一音频区间（含邻接/微移）或短窗内重复定稿直接去重；若带更晚的真尾巴则仅留新增尾部。
+        if (!st.buf) {
+          const dup = checkLastDup(st, t, r);
+          if (dup.action === 'drop') return;
+          if (dup.action === 'trim') t = dup.text;
+        }
+        // BEL-346 (B-15): 缓冲里尚未出行的旧快稿若遇到同区间或高度重合的正式修订稿，替换而非拼接。
+        let replaced = false;
+        if (st.buf) {
+          const bufEnv = envelopeForPieces(st.pieces);
+          const bufHasTs = !!bufEnv;
+          const revBuf = sameRevisionText(st.buf, t);
+          const exactBuf = normDupText(st.buf) === normDupText(t);
+          const isLongBuf = alignWords(t).length >= 3 || normDupText(t).length >= 8;
+          const spanOverlap = !!(r && bufHasTs && (sameStretch(bufEnv.t0, bufEnv.t1, r.t0, r.t1) || overlapTs(bufEnv.t0, bufEnv.t1, r.t0, r.t1)));
+          const disjointLater = !!(r && bufHasTs && r.t0 >= bufEnv.t1 + (isLongBuf ? DUP_SEP_MS : 0));
+          if (!disjointLater && (revBuf || (exactBuf && (isLongBuf || spanOverlap)))) {
+            st.buf = t;
+            st.pieces = [Object.assign({ text: t, rescued: isRescued }, asrRangeUnion([asrOptsFromFinal(opts || {})]))];
+            replaced = true;
+          }
+        }
+        if (!replaced) {
+          st.buf = join(st.buf, t);
+          st.pieces.push(Object.assign({ text: t, rescued: isRescued }, asrRangeUnion([asrOptsFromFinal(opts || {})])));
+        }
         resyncPieces(st);
         emitDone(locale, st);
         if (st.timer) { clearT(st.timer); st.timer = 0; }
@@ -1665,6 +1816,11 @@ var ListenCore = (() => {
     }
     // flush：LID 已对齐，或文字系在两门候选里唯一匹配本路（窄兜底）。
     if (lid && lid === base) return { action: 'admit', why: 'lid-caught' };
+    // BEL-346 (B-21): 显式锁定对侧语言期间（如 PTT 已切到英文），孤立的单字汉字串台碎片（如 "Turn" 误识为 "其"）
+    // 不得经 script-unique 放行；真正的多字中文补收批次（如 BEL-337 S4）携带 batchHasMultiChar 照常放行。
+    if (lid && lid !== base && got === 'Han' && xtalkCjkCount(text) < 2 && !p.batchHasMultiChar) {
+      return { action: 'drop', why: 'short-bleed' };
+    }
     const cands = [];
     for (const x of (p.candidates || [])) {
       const c = baseCode(x);
@@ -1948,6 +2104,10 @@ var ListenCore = (() => {
     nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
     hundred: 100, thousand: 1000,
   };
+  const ALIGN_ORD_WORDS = {
+    '1st': 1, first: 1, '2nd': 2, second: 2, '3rd': 3, third: 3, '4th': 4, fourth: 4, '5th': 5, fifth: 5,
+    '6th': 6, sixth: 6, '7th': 7, seventh: 7, '8th': 8, eighth: 8, '9th': 9, ninth: 9, '10th': 10, tenth: 10,
+  };
   // 对齐用的「词」：拉丁/数字连成一段；中日韩**逐字**（没有空格，整段连写没法按空格分）。
   const ALIGN_CJK_CH = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
   const ALIGN_WORD_CH = /[\p{L}\p{N}]/u;
@@ -1973,6 +2133,7 @@ var ListenCore = (() => {
     const x = String(w || '');
     if (/^\d+$/.test(x)) { const n = parseInt(x, 10); return Number.isFinite(n) ? '#' + n : x; }
     if (Object.prototype.hasOwnProperty.call(ALIGN_NUM_WORDS, x)) return '#' + ALIGN_NUM_WORDS[x];
+    if (Object.prototype.hasOwnProperty.call(ALIGN_ORD_WORDS, x)) return '#o' + ALIGN_ORD_WORDS[x];
     return x;
   }
   function editLE1(a, b) {
@@ -3173,7 +3334,7 @@ var ListenCore = (() => {
     SEG_SOFT, SEG_HARD, SEG_IDLE_MS, SEG_RELEASE_MS, SEG_MAX_CALLS, SEG_END_WAIT_MS, SEG_PARTIAL_MS, segCounts, segRouteOf, segRouteFor, segIsFragment, segShortPiece, normDupText, joinFrag, finalAdmit, intakeDecide, attribCatchupDecide, ATTRIB_CATCHUP_MS, lidPairLangs, buildSegPrompt, parseSegReply, hardCutSentences, makeSegmentRouter,
     asrRangeUnion, asrOptsFromFinal,
 
-    toLocale, scriptOfLocale, acceptDeviceFinal, rejectDeviceFinal, makeFinalGate, makeDualFinalArbiter, deviceEmitHardReject, deviceEmitDecide, deviceEmitDecideAll, makeDeviceEmitGate, DEVICE_EMIT_HOLD_MS, crosstalkShape, sameStretch, makeStreamCutter, LATIN_MIN_CONF, STREAM_FLUSH_MS, STREAM_MAX_MS,
+    toLocale, scriptOfLocale, acceptDeviceFinal, rejectDeviceFinal, makeFinalGate, makeDualFinalArbiter, deviceEmitHardReject, deviceEmitDecide, deviceEmitDecideAll, makeDeviceEmitGate, DEVICE_EMIT_HOLD_MS, crosstalkShape, xtalkHasCjk, xtalkCjkCount, sameStretch, makeStreamCutter, LATIN_MIN_CONF, STREAM_FLUSH_MS, STREAM_MAX_MS,
     overlapTs,
     alignWords, canonWord, wordNear, alignFinalInTemp, alignBeforeWord, isTailDup, trimDupSource, committedPrefixNormLen, peelCommittedPrefix,
     rescueLead, isXferCandidate, xferClean, makeTransferGate, XFER_MAX_WORDS,
