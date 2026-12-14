@@ -1337,6 +1337,9 @@ final class MTDeviceTranscriber {
     /// 只在「已经有文本」时才开始计时）⇒ 一行都落不下来。停顿收口照旧，这一条只兜「一直不停」。
     private let maxUtterMs: Double = 5000
     private var stopped = false
+    /// BEL-346 (B-16): 同一 locale 重复发出同文定稿（含 finalize 后时间戳微移/邻接/短窗重复）时在原生侧去重（不丢修订稿或真实复述）。
+    private let lastFinalLock = NSLock()
+    private var lastFinalByLocale: [String: (t0: Int, t1: Int, norm: String, at: Double)] = [:]
 
     init(locales: [String], vadMs: Double, vadLevel: Double, emitPolicy: String? = nil,
          sharedEmitGate: MTDeviceEmitGate? = nil) {
@@ -1531,9 +1534,26 @@ final class MTDeviceTranscriber {
             "conf": n > 0 ? sum / Double(n) : -1,
         ]
         if r.isFinal {
+            let t0 = Int(r.range.start.seconds * 1000)
+            let t1 = Int(r.range.end.seconds * 1000)
+            let norm = String(r.text.characters).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let nowAt = ProcessInfo.processInfo.systemUptime
+            if !norm.isEmpty {
+                lastFinalLock.lock()
+                let prev = lastFinalByLocale[locale]
+                let sameText = (prev?.norm == norm)
+                let bothTs = (t1 > t0) && ((prev?.t1 ?? 0) > (prev?.t0 ?? 0))
+                let tsClose = bothTs && t0 <= (prev?.t1 ?? 0) + 500
+                let clearlyLater = bothTs && t0 >= (prev?.t1 ?? 0) + 1000
+                let recentLong = sameText && prev != nil && (nowAt - prev!.at) <= 2.5 && norm.count >= 8 && !clearlyLater
+                let isDup = sameText && (tsClose || recentLong)
+                if !isDup { lastFinalByLocale[locale] = (t0, t1, norm, nowAt) }
+                lastFinalLock.unlock()
+                if isDup { return }
+            }
             payload["alts"] = r.alternatives.dropFirst().prefix(3).map { String($0.characters) }
-            payload["t0"] = Int(r.range.start.seconds * 1000)
-            payload["t1"] = Int(r.range.end.seconds * 1000)
+            payload["t0"] = t0
+            payload["t1"] = t1
             payload["range_quality"] = "exact"
             // BEL-337：对话 emit 闸 —— 对手/纯标点/异脚本在进入 _fromNative 前不发出。
             if let gate = emitGate {
@@ -1637,6 +1657,9 @@ final class MTDeviceTranscriber {
 
     func stop() {
         stopped = true
+        lastFinalLock.lock()
+        lastFinalByLocale = [:]
+        lastFinalLock.unlock()
         emitGate?.flush { [weak self] kept in self?.emit?(kept) }
         emitGate?.cancel()
         pcm16Tap = nil

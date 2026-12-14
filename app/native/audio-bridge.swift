@@ -165,6 +165,7 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
                                         deliverPcm: (body["deliver"] as? String) != "level",
                                         system: (body["source"] as? String) == "system")
         case "mic-stop":       micStop()
+        case "mic-mute":       setMicMute(body)
         case "mic-perm-read":  emitMicPerm(micAuthState(), kind: "mic")
         case "mic-perm-open-settings": micOpenSettings()
         // 实时字幕（learning-design §9.8）。Mac：系统声音 + 悬浮字幕条。iOS 在一期（画中画字幕窗）落地之前
@@ -218,6 +219,11 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
     /// JS 的电平表也如实显示 0；朗读一结束麦克风立刻恢复，不用重开会话。
     var muteInput = false { didSet { if oldValue && !muteInput { muteUntil = Date().timeIntervalSince1970 + 0.35 } } }
     private var muteUntil: TimeInterval = 0
+    /// BEL-346 (B-21): JS 侧云端/免费额度/WebAudio 朗读同样走原生静麦与 350ms 混响尾窗，
+    /// 与 MTDeviceSpeech / MTSystemSpeech 共享同一开关，避免外放回声重新进麦。
+    private func setMicMute(_ body: [String: Any]) {
+        muteInput = (body["muted"] as? Bool) ?? false
+    }
     /// 与 tap 共享一份缓冲的第二个消费者（speech-bridge.swift 的设备内置转写）。
     /// **不第二次装 tap** —— 同一个 inputNode 装两个 tap 是运行期 trap。在 tap 线程上被调用。
     ///
@@ -505,6 +511,8 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
 
     private func micStop() {
         bumpMicGen()
+        muteInput = false
+        muteUntil = 0
 #if os(macOS)
         if let tap = systemTap {
             systemTap = nil

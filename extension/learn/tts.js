@@ -582,8 +582,20 @@ var LearnTTS = (() => {
     clearMediaSession();
   }
 
+  // BEL-346 (B-21): Mute native mic capture while JS/cloud/grant TTS is playing
+  // so speaker output never feeds back into live ASR (native MTDeviceSpeech /
+  // MTSystemSpeech already toggle MTAudioBridge.shared.muteInput directly).
+  function nativeMicMute(on) {
+    try {
+      if (typeof NativeAudio !== 'undefined' && NativeAudio && NativeAudio.micMute) {
+        NativeAudio.micMute(!!on);
+      }
+    } catch (_) {}
+  }
+
   function stop() {
     epoch++;
+    nativeMicMute(false);
     try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech.available()) NativeSpeech.stop(); } catch (_) {}
     try {
       if (typeof speechSynthesis !== 'undefined') {
@@ -735,8 +747,8 @@ var LearnTTS = (() => {
         let settled = false;
         const done = (v2) => { if (!settled) { settled = true; resolve(v2); } };
         try {
-          u.addEventListener('start', () => done(true), { once: true });
-          u.addEventListener('error', () => done(false), { once: true });
+          u.addEventListener('start', () => { nativeMicMute(true); done(true); }, { once: true });
+          u.addEventListener('error', () => { nativeMicMute(false); done(false); }, { once: true });
         } catch (_) { /* older impls: fall through to the timeout */ }
         try { speechSynthesis.speak(u); } catch (_) { done(false); }
         setTimeout(() => done(false), cfg.startTimeoutMs || DEFAULTS.startTimeoutMs);
@@ -746,15 +758,17 @@ var LearnTTS = (() => {
         // firing cancel() would silence the NEXT card's live speech (observed:
         // "playing…" over silence — the worst outcome this module documents).
         if (stale()) return { ok: false, reason: 'superseded' };
+        nativeMicMute(false);
         try { speechSynthesis.cancel(); } catch (_) {}
         return { ok: false, reason: 'blocked' };
       }
       const done = new Promise((resolve) => {
-        currentDone = resolve;
+        const fin = () => { nativeMicMute(false); resolve(); };
+        currentDone = fin;
         try {
-          u.addEventListener('end', resolve, { once: true });
-          u.addEventListener('error', resolve, { once: true });
-        } catch (_) { resolve(); }
+          u.addEventListener('end', fin, { once: true });
+          u.addEventListener('error', fin, { once: true });
+        } catch (_) { fin(); }
       });
       return { ok: true, engine: 'browser', voice: v.voiceURI, done };
     }
@@ -809,14 +823,16 @@ var LearnTTS = (() => {
           const done = new Promise((resolve) => { doneResolve = resolve; });
           currentDone = doneResolve;
           src.onended = () => {
-            if (currentNode === src) currentNode = null;
+            if (currentNode === src) { currentNode = null; nativeMicMute(false); }
             try { src.disconnect(); } catch (_) {}
             doneResolve();
           };
+          nativeMicMute(true);
           src.start(startDelay ? webAudioCtx.currentTime + startDelay : 0);
           return { ok: true, engine: e.id, cached: got.cached, done };
         }
       } catch (_) {
+        nativeMicMute(false);
         // Fall through seamlessly to <audio> if WebAudio decode/unlock fails.
       }
     }
@@ -831,17 +847,18 @@ var LearnTTS = (() => {
     let doneResolve;
     const done = new Promise((resolve) => { doneResolve = resolve; });
     audio.addEventListener('ended', () => {
-      if (current === audio) { current = null; releaseAudio(audio); }
+      if (current === audio) { current = null; nativeMicMute(false); releaseAudio(audio); }
       doneResolve();
     }, { once: true });
     audio.addEventListener('error', () => {
-      if (current === audio) { current = null; releaseAudio(audio); }
+      if (current === audio) { current = null; nativeMicMute(false); releaseAudio(audio); }
       doneResolve();
     }, { once: true });
     try {
+      nativeMicMute(true);
       await audio.play();
     } catch (err) {
-      if (current === audio) { current = null; releaseAudio(audio); }
+      if (current === audio) { current = null; nativeMicMute(false); releaseAudio(audio); }
       // Autoplay policy, almost always. The caller keeps a visible ▶ button, so a
       // blocked autoplay is recoverable rather than a dead end.
       //

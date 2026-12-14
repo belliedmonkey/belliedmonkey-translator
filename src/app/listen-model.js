@@ -163,6 +163,7 @@ const listenModel = (() => {
   let xferGate = null;    // R14 ②：中文路 → 英文路的候补转交计时器（每场一个，随 socket 生命周期）
   let xtalkGate = null;   // BEL-337：对话 / PTT 同一段音频两路 final 只留一句（字幕模式保持 null）
   let attribCatchupFlush = () => {};  // BEL-337：换门后补收 attrib 丢片（openDevice 内重绑）
+  let attribCatchupClear = () => {};  // BEL-346 (B-21)：PTT 换边时清掉上一轮未结算的补收片
   // Finals already handed to the live crosstalk arbiter in this socket. A later
   // intake pass for the same span must not feed it a second time.
   let liveOffered = new Set();
@@ -1102,10 +1103,22 @@ const listenModel = (() => {
     if (trHalt.blocksPump()) { row.trErr = true; row.trBusy = false; canvas.view('history'); return; }
     const myGen = gen;
     const myEpoch = acctEpoch;
+    const dst = toLang == null ? targetLangFor(row) : toLang;
+    // BEL-346 (A-44 / UX-13): 实时字幕源语言与「译成」同语言时直接单行直出，不发无意义同语言翻译、不回显双份原文。
+    if (cfg && cfg.mode === 'subtitle') {
+      const src = subSrcLang(row);
+      if (src && dst && C.baseCode(src) === C.baseCode(dst)) {
+        row.sameLang = true; row.trBusy = false; row.trTemp = false; row.tr = ''; row.trErr = false;
+        canvas.view('history'); paintNowPlaying(); if (showRid === row.rid) canvas.view('show');
+        subFinal(row);
+        return;
+      }
+    }
+    row.sameLang = false;
     row.trErr = false; row.trBusy = true; canvas.view('history');
     const t0 = now();
     const eo = {};
-    const tr = await translate(row.text, toLang == null ? targetLangFor(row) : toLang, eo, myGen);
+    const tr = await translate(row.text, dst, eo, myGen);
     // BEL-230 Q1：账号变了 ⇒ 这行属于上一账号，迟到译文丢掉（并把忙态收掉，
     // 免得旧行永远转圈）。
     if (myGen !== gen || myEpoch !== acctEpoch) { row.trBusy = false; canvas.view('history'); return; }
@@ -1145,6 +1158,15 @@ const listenModel = (() => {
     // 取的是 otherLang（= 译成）⇒ 提示写成「一句中文转写 … 译成中文」，英文被原样当译文留下。
     const srcLang = c.mode === 'subtitle' ? subSrcLang(row) : row.who === 'me' ? c.myLang : c.otherLang;
     const dstLang = targetLangFor(row);
+    // BEL-346 (A-44 / UX-13): 「自动」字幕听到本身已是目标语言（如中文视频配「译成：中文」）时，
+    // 不发同语言 LLM 翻译，直接单行呈现原文（不出现同语双行回显、也不误翻成英文）。
+    if (c.mode === 'subtitle' && srcLang && dstLang && C.baseCode(srcLang) === C.baseCode(dstLang)) {
+      row.sameLang = true; row.trBusy = false; row.trTemp = false; row.tr = ''; row.trErr = false;
+      canvas.view('history'); paintNowPlaying(); if (showRid === row.rid) canvas.view('show');
+      subFinal(row);
+      return;
+    }
+    row.sameLang = false;
     const prompt = C.buildListenPrompt({
       text: row.raw || row.text, alts: row.alts || [], who: row.who,
       srcLang, dstLang, srcName: srcLang ? langName(srcLang) : 'the language it was spoken in', dstName: langName(dstLang),
@@ -1457,7 +1479,7 @@ const listenModel = (() => {
     if (!list.length) return null;
     return list.reduce((a, b) => ((b.at || 0) >= (a.at || 0) ? b : a));
   }
-  function clearPartials() { partialBy = {}; partial = ''; partialTr = ''; }
+  function clearPartials() { partialBy = {}; partial = ''; partialRec = ''; partialTr = ''; }
   // LID 判词订阅（§9.6.1.3）。**本场归属的唯一判据**：判词到一条就把当前语言换成它。
   // 订阅一次即可（会话结束麦克风也就停了，不会再判词），新会话只把语言清空从头来。
   function lidOn() {
@@ -2100,6 +2122,11 @@ const listenModel = (() => {
       // 点另一个键 = 先收口这一句、再换边。**收口要立刻把尾巴放出来**（同 pttStop 的道理）：
       // 只 cut 不说话时，串句器要等 STREAM_FLUSH_MS(1200ms) 空闲才放 —— 而换过去之后麦克风
       // 还在收音，环境音会一直喂半句、空闲永远不来，这一句就悬在那儿不落行（round F P-03 实测）。
+      const oldBase = pttLangOf(ptt.side);
+      const oldLoc = localeForBase(oldBase);
+      const hadPending = !!(partialBy[oldBase]
+        || (seg && seg.pending && seg.pending(oldLoc))
+        || (cutter && cutter.pending && cutter.pending(oldLoc)));
       if (phase === 'listening') {
         drainGateHeld();
         pttCut();
@@ -2108,8 +2135,15 @@ const listenModel = (() => {
         if (seg) { try { seg.settle('switch'); } catch (_) {} }   // 唯一收尾出口：等待中的强制送
         try { if (cutter && cutter.flushAll) cutter.flushAll(); } catch (_) {}   // 旧路（字幕/降级引擎）
       }
-      pttSwitch = { from: pttLangOf(ptt.side), at: Date.now(), used: false };
+      // BEL-346 (A-45 / B-21): 换边立刻清空上一轮半句与增量暂定译文、取消未结算的旧路补收/候补，
+      // 防止上一轮的 "请..." 悬在界面上或把旧侧噪声串进新轮。
+      clearPartials();
+      if (inc) { try { inc.reset(); } catch (_) {} }
+      try { attribCatchupClear(); } catch (_) {}
+      if (xferGate) { try { xferGate.cancel(); } catch (_) {} }
+      pttSwitch = { from: oldBase, at: Date.now(), used: false, hadPending };
       pttBegin(side);
+      canvas.view('now');
       canvas.view('state');
       return true;
     }
@@ -2395,6 +2429,7 @@ const listenModel = (() => {
   function openDevice(myGen) {
     liveOffered = new Set();
     attribCatchupFlush = () => {};
+    attribCatchupClear = () => {};
     if (xferGate) { try { xferGate.cancel(); } catch (_) {} xferGate = null; }   // R14：重连时清掉旧场的候补计时器
     if (xtalkGate) { try { xtalkGate.cancel(); } catch (_) {} xtalkGate = null; }
     const locales = sessionLocales();
@@ -2512,12 +2547,14 @@ const listenModel = (() => {
     }
     // BEL-337：attrib 换门补收队列（对话 / PTT）。字幕不装。不恢复已撤的旧定稿扣住队列。
     const attribCatchup = [];
+    const lastCatchupMultiAt = {};
     function clearAttribCatchup() {
       for (const it of attribCatchup) {
         if (it && it.timer) { try { clearTimeout(it.timer); } catch (_) {} }
       }
       attribCatchup.length = 0;
     }
+    attribCatchupClear = () => { try { clearAttribCatchup(); } catch (_) {} };
     function catchupOpts() {
       const textOf = (t) => String(t || '');
       return {
@@ -2544,6 +2581,7 @@ const listenModel = (() => {
         return;
       }
       diagBump('intake', 'attrib-catchup', { text: item.text, why: why || '' });
+      if (C.xtalkCjkCount && C.xtalkCjkCount(item.text) >= 2) lastCatchupMultiAt[base] = Date.now();
       try { if (rescueObs) rescueObs.noteAttribCatchup(); } catch (_) {}
       try {
         if (finalGate && finalGate.noteOtherText) {
@@ -2572,7 +2610,12 @@ const listenModel = (() => {
       const items = attribCatchup.splice(0).sort((a, b) => (Number(a.t0) || 0) - (Number(b.t0) || 0));
       const keep = [];
       const common = catchupOpts();
+      const multiBases = {};
+      for (const x of items) {
+        if (x && x.base && C.xtalkCjkCount && C.xtalkCjkCount(x.text) >= 2) multiBases[x.base] = true;
+      }
       for (const item of items) {
+        const recentMulti = !!(lastCatchupMultiAt[item.base] && (Date.now() - lastCatchupMultiAt[item.base]) <= 3000);
         const dec = C.attribCatchupDecide(Object.assign({}, common, {
           phase: 'flush',
           base: item.base,
@@ -2583,6 +2626,7 @@ const listenModel = (() => {
           script: routeDeps.dominantScript(String(item.text || '')),
           wantScript: C.scriptOfLocale(item.locale),
           shapeGarbage: C.crosstalkShape(String(item.text || '')),
+          batchHasMultiChar: !!(multiBases[item.base] || recentMulti),
         }));
         if (dec.action === 'admit') {
           if (item.timer) { try { clearTimeout(item.timer); } catch (_) {} item.timer = 0; }
@@ -2642,6 +2686,22 @@ const listenModel = (() => {
           });
         }
       } catch (_) {}
+      // BEL-346 (B-21): 回声闸必须在 rivals/abutters 跨路仲裁之前拦截，防止外放回声经由 liveSpans 绕过回声闸。
+      const textNow = String((ev && ev.text) || '').replace(/\s+/g, ' ').trim();
+      if (echo.playingLangs(Date.now()).has(base)) {
+        diagBump('intake', 'speaking');
+        return;
+      }
+      if (textNow && echo.isEcho(textNow, now())) {
+        diagBump('intake', 'echo');
+        try { if (rescueObs) rescueObs.noteEcho(); } catch (_) {}
+        clearPartial(base);
+        return;
+      }
+      // BEL-346 (B-21): PTT 换边后若新侧已开始吐有效定稿，旧侧的换边宽限随之结束。
+      if (ptt && pttSwitch && base === pttLangOf(ptt.side) && textNow && !C.crosstalkShape(textNow)) {
+        pttSwitch = null;
+      }
       // Live ledger: compare this span with the other recognizer before attribution
       // or the transfer prefilter can swallow it. A zero-length interval is not a
       // span (spanOf requires t1 > t0). Abutting (t1 == t0) is not sameStretch.
@@ -2658,7 +2718,10 @@ const listenModel = (() => {
           pttOnFinalDuringStop(base);
           return;
         }
-        const abutters = liveSpans.filter((o) => o !== span && o.base && o.base !== span.base && !o.dropped
+        const isPttWrongBleed = (s) => !!(pttForce && s && s.base && s.base !== pttLangOf(pttForce.side)
+          && ((C.xtalkHasCjk && C.xtalkHasCjk(s.text) && C.xtalkCjkCount(s.text) < 2) || C.crosstalkShape(s.text)));
+        const abutters = isPttWrongBleed(span) ? [] : liveSpans.filter((o) => o !== span && o.base && o.base !== span.base && !o.dropped
+          && !isPttWrongBleed(o)
           && (o.t1 === span.t0 || span.t1 === o.t0));
         if (abutters.length) {
           span.mustKeep = true;
@@ -2734,6 +2797,8 @@ const listenModel = (() => {
               const i = attribCatchup.indexOf(item);
               if (i < 0) return;
               attribCatchup.splice(i, 1);
+              const hasSiblingMulti = attribCatchup.some((x) => x && x.base === item.base && C.xtalkCjkCount && C.xtalkCjkCount(x.text) >= 2);
+              const recentMulti = !!(lastCatchupMultiAt[item.base] && (Date.now() - lastCatchupMultiAt[item.base]) <= 3000);
               const timed = C.attribCatchupDecide(Object.assign({}, catchupOpts(), {
                 phase: 'flush',
                 base: item.base,
@@ -2744,6 +2809,7 @@ const listenModel = (() => {
                 script: routeDeps.dominantScript(String(item.text || '')),
                 wantScript: C.scriptOfLocale(item.locale),
                 shapeGarbage: C.crosstalkShape(String(item.text || '')),
+                batchHasMultiChar: !!(hasSiblingMulti || recentMulti),
               }));
               if (timed.action === 'admit') commitAttribCatchup(item, timed.why || 'timeout');
             }, C.ATTRIB_CATCHUP_MS);
@@ -2766,7 +2832,15 @@ const listenModel = (() => {
       try { flushAttribCatchup('pre-admit'); } catch (_) {}
       try { if (rescueObs) rescueObs.noteAdmit(); } catch (_) {}
       if (dec.note) noLidLast = dec.note;
-      if (dec.markUsed && pttSwitch) pttSwitch.used = true;
+      if (dec.markUsed && pttSwitch) {
+        // BEL-346 (B-21): 换边时旧侧并无未完语句却在 1.5s 窗内收到单字汉字串台（如说英文 "Turn" 误识 "其"），直接丢弃。
+        if (!pttSwitch.hadPending && C.scriptOfLocale(ev.locale) === 'Han' && C.xtalkCjkCount && C.xtalkCjkCount(textNow) < 2) {
+          pttSwitch.used = true;
+          diagBump('intake', 'short-bleed');
+          return;
+        }
+        pttSwitch.used = true;
+      }
       // 告诉句头闸「另一门语言收到了这条定稿」：**唯一**裁决入口 noteOtherText ——
       // 只把「已被入口接收且**含汉字**」的定稿记进重叠表（短片与长片共用这一套判定）；
       // 含汉字且与本闸扣住的片时间重叠时当场丢弃那片。被 attrib 拒掉的拉丁垃圾不会走到这里。
@@ -2920,6 +2994,8 @@ const listenModel = (() => {
   function onPartial(locale, text, ev) {
     const key = C.baseCode(locale);
     const t = String(text || '').trim();
+    // BEL-346 (B-21): 新侧 PTT 已开始吐出有效半句 ⇒ 旧侧换边宽限结束，防止起音串台借宽限漏入。
+    if (t && ptt && pttSwitch && key && key === pttLangOf(ptt.side) && LETTER_RE.test(t)) pttSwitch = null;
     if (!t) delete partialBy[key];
     else {
       // partial 事件目前只带 {locale,text,conf}（app/native/speech-bridge.swift:474）—— t0/t1 是 final
@@ -2927,8 +3003,8 @@ const listenModel = (() => {
       // partial 文字属于这条 final 的音频区间」（没有就退回「只在 final 无字母时救」的保守判据）。
       const t0 = Number(ev && ev.t0), t1 = Number(ev && ev.t1);
       partialBy[key] = (Number.isFinite(t0) && Number.isFinite(t1))
-        ? { text: t, at: Date.now(), t0, t1 }
-        : { text: t, at: Date.now() };
+        ? { text: t, base: key, at: Date.now(), t0, t1 }
+        : { text: t, base: key, at: Date.now() };
     }
     // 方案 2（R12）：告诉路由器「这条 locale 的 partial 还在到达」—— 命中窗口内的 ≤2 词短片
     // 留在缓冲与后文合并，不强制补调/不硬切/不走旧路（listen-core 的 partialSpeaking）。
@@ -2981,6 +3057,9 @@ const listenModel = (() => {
     if (!subOn() || !row) return;
     if (row.tr) {
       subPartialShown = false; NativeAudio.subtitleShow({ orig: row.text, tr: row.tr, partial: false });
+      if (phase === 'listening') NativeAudio.subtitleState('listening');
+    } else if (row.sameLang) {
+      subPartialShown = false; NativeAudio.subtitleShow({ orig: row.text, tr: '', partial: false });
       if (phase === 'listening') NativeAudio.subtitleState('listening');
     } else if (row.trErr) {
       subPartialShown = false;
@@ -3363,9 +3442,16 @@ const listenModel = (() => {
     session.ephemeral = ephemeralChecked;
     // 边说边译的方向也按半句的语言实时判：我说中文时译成外语，对方说外语时译成中文。
     // 判不出就按「对方」走 —— 与 attributeByLang 的兜底同向，免得半句和定稿打架。
-    // 实时字幕单向：半句一律译成我的语言
-    inc = C.makeIncremental((text) => translate(text,
-      (!C.modeOf(session).oneWay && C.sideOf(text, cfg, routeDeps) === 'me') ? cfg.otherLang : cfg.myLang));
+    // 实时字幕单向：半句一律译成「译成」（cfg.otherLang），且源半句已为目标语言时跳过（BEL-346 A-44）。
+    inc = C.makeIncremental((text) => {
+      if (C.modeOf(session).oneWay) {
+        const dst = C.baseCode(cfg && cfg.otherLang);
+        const pk = pickPartial();
+        if (dst && pk && pk.base && pk.base === dst) return Promise.resolve('');
+        return translate(text, cfg.otherLang);
+      }
+      return translate(text, C.sideOf(text, cfg, routeDeps) === 'me' ? cfg.otherLang : cfg.myLang);
+    });
     inc.result((text, tr) => { if (text === partialRec) { partialTr = tr; canvas.view('now'); subShow(partial, partialTr, true); } });
     // 模型断句路：新一场新路由器（gen 作废旧回执）。路由**会话开始算一次**（P0-1）——
     // 中途改引擎设置不换路（要换就重开一场）。旧路由器先 dispose（P1-1：清掉还活着的计时器）。
@@ -3651,6 +3737,7 @@ const listenModel = (() => {
     C.pause(session, now());
     sq.clear(); speakingRid = 0;
     if (typeof LearnTTS !== 'undefined') LearnTTS.stop();
+    try { if (bridged() && NativeAudio.micMute) NativeAudio.micMute(false); } catch (_) {}
     // 模型断句路：关 socket 前把缓冲 force 收尾（点停的那句的收口片此刻已在缓冲里）。
     // 异步回来时 phase 已是 paused —— 行照落（addFinal 不看相位），这是设计：用户点停
     // 后 1–2s 行补上是「补完」，不是「跳动」。
@@ -3659,6 +3746,7 @@ const listenModel = (() => {
     // 太早放行时它还没进闸（第六轮评审：放行时机挪到关麦前）。只有按键收音才放行，自动模式不放行
     // （wasPtt 在 pttAbort 之前就记住了）。
     if (wasPtt) drainGateHeld();
+    else if (mode === 'subtitle') drainGateHeld();
     micStop(); closeSocket();
     nativeSessionOff();   // 锁屏卡 / 灵动岛也一起收（收音＝开麦，见 nativeSessionOn 的注释）
     if (inc) inc.reset();
@@ -3729,6 +3817,7 @@ const listenModel = (() => {
     // 停了听就别再读积压的译文 —— 那些话的上下文已经过去了
     sq.clear(); speakingRid = 0;
     if (typeof LearnTTS !== 'undefined') LearnTTS.stop();
+    try { if (bridged() && NativeAudio.micMute) NativeAudio.micMute(false); } catch (_) {}
     micStop(); closeSocket();
     nativeSessionOff();   // 具名停止同样收会话（socket-retry / 来电的自动续听会再开）
     if (inc) inc.reset();
@@ -3802,7 +3891,8 @@ const listenModel = (() => {
     diagAudioDisarm();
     C.pause(session, now());
     phase = 'ended'; resumeSide = '';
-    if (wasPtt) drainGateHeld();   // 方案 1：关麦前立即放行句头闸扣住的片
+    if (wasPtt) drainGateHeld();
+    else if (mode === 'subtitle') drainGateHeld();   // 方案 1：关麦前立即放行句头闸扣住的片
     micStop(); closeSocket(); keepAliveOff();
     // P2（第二轮）：结束前把缓冲**同步**交给旧路出行（drain 硬切 → fallback/passRow），
     // 再 dispose。否则「点结束」会把还没送出的字直接清掉（回归）。
@@ -3825,6 +3915,7 @@ const listenModel = (() => {
     nativeSessionOff();
     sq.clear(); speakingRid = 0;
     if (typeof LearnTTS !== 'undefined') LearnTTS.stop();
+    try { if (bridged() && NativeAudio.micMute) NativeAudio.micMute(false); } catch (_) {}
     closeShow();
     canvas.view('state');
     // 收获时刻（telemetry-design §3.12 ④）：听译 / 实时字幕结束、而且真的出过句子。
@@ -3927,6 +4018,7 @@ const listenModel = (() => {
     if (phase === 'listening') pause('user');
     sq.clear(); speakingRid = 0;
     try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
+    try { if (bridged() && NativeAudio.micMute) NativeAudio.micMute(false); } catch (_) {}
     if (mode === 'subtitle' && pipHost()) {
       pipRectOff();
       try { NativeAudio.subtitleFloat(null); } catch (_) {}
@@ -4245,7 +4337,11 @@ const listenModel = (() => {
         onSpeakResult(r);
         segSpeakEnd();
       }
-    } finally { speakPumping = false; canvas.view('history'); }
+    } finally {
+      speakPumping = false;
+      try { if (bridged() && NativeAudio.micMute) NativeAudio.micMute(false); } catch (_) {}
+      canvas.view('history');
+    }
   }
 
   // 失败要出错，但要有节制：no_voice / http 这类会**每一句都复现**，不设门槛就是满屏
@@ -4812,6 +4908,7 @@ const listenModel = (() => {
       halted: !!(r.trErr && pumpHalted),
       tr: r.tr,
       trTemp: !!r.trTemp,
+      sameLang: !!r.sameLang,
       trBusy: !!r.trBusy,
       canSpeak: !!(r.tr && !sub && ttsReady()),
       speaking: speakingRid === r.rid,
