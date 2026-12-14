@@ -55,6 +55,7 @@ function makeMiniDom() {
         this.children.push(n);
       }
     }
+    appendChild(n) { this.append(n); return n; }
     addEventListener(ev, fn) { (this._listeners[ev] = this._listeners[ev] || []).push(fn); }
     setAttribute(k, v) { this.attributes[k] = String(v); }
     querySelectorAll(sel) {
@@ -75,6 +76,17 @@ function makeMiniDom() {
   }
   const doc = {
     createElement(tag) { return new FakeEl(tag, doc); },
+    getElementById(id) {
+      const walk = (el) => {
+        for (const c of el.children) {
+          if (c.id === id) return c;
+          const r = walk(c);
+          if (r) return r;
+        }
+        return null;
+      };
+      return walk(doc.head) || walk(doc.body);
+    },
   };
   doc.head = new FakeEl('head', doc);
   doc.body = new FakeEl('body', doc);
@@ -295,9 +307,13 @@ describe('BEL-346 B-11 — DocView cache upgrade (MD_IR=2) & DOM rendering', () 
     };
     const deps = {
       store,
-      settings: async () => ({ targetLang: 'zh-CN', docCapture: true }),
+      readSettings: async () => ({ targetLang: 'zh-CN', docCapture: true }),
       engineTriple: () => 'deepseek||m',
-      translate: async (text) => { translatedInputs.push(text); return '译:' + text; },
+      translate: async (texts) => {
+        const arr = Array.isArray(texts) ? texts : [texts];
+        for (const x of arr) translatedInputs.push(x);
+        return Array.isArray(texts) ? arr.map((x) => '译:' + x) : ('译:' + texts);
+      },
       grantActive: () => false,
       visionOf: () => true,
       langs: [],
@@ -305,7 +321,7 @@ describe('BEL-346 B-11 — DocView cache upgrade (MD_IR=2) & DOM rendering', () 
     };
 
     const view = docViewCtx.DocView.mount(container, deps);
-    await view.open('md1', 1);
+    await view.openDoc('md1');
     await new Promise((r) => setTimeout(r, 80));
 
     // Legacy ir=1 .md cache was invalidated & upgraded to MD_IR=2
@@ -328,7 +344,7 @@ describe('BEL-346 B-11 — DocView cache upgrade (MD_IR=2) & DOM rendering', () 
 
     // Plain .txt cache with ir=1 must stay cached without calling translate()
     const beforeTxtCalls = translatedInputs.length;
-    await view.open('tx1', 1);
+    await view.openDoc('tx1');
     await new Promise((r) => setTimeout(r, 50));
     eq(translatedInputs.length, beforeTxtCalls, 'plain .txt cache preserved');
     eq(pageStore.get('tx1:1').ir, 1);
