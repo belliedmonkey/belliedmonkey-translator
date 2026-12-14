@@ -4586,5 +4586,14 @@
   },
   "options_browser_ext_group": {
     "message": "Расширение браузера"
+  },
+  "listen_clock_paused": {
+    "message": "На паузе"
+  },
+  "listen_leave_confirm_paused": {
+    "message": "На паузе. Выход завершит этот разговор; уже услышанные фразы сохранятся."
+  },
+  "subtitle_leave_confirm_paused": {
+    "message": "На паузе. Выход завершит субтитры; уже показанные строки сохранятся."
   }
 }

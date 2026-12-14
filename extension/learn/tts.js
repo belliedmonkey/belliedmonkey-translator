@@ -252,13 +252,28 @@ var LearnTTS = (() => {
     // 音质档位：Premium > Enhanced > 其它（iOS/macOS 系统语音的命名规律：名字或 voiceURI 带
     // 「Premium」「Enhanced」；不带的是 compact 那档机器音）。2026-09-12 之前这里不挑音质，
     // 系统语音拿到的永远是 compact —— 任何「系统语音难听」的结论测的都是它，不是 iOS 能给的。
-    // `default` 标志只在同一档里做次序。
-    let best = null, bestRank = -1;
+    // 同时压低 macOS 搞怪特效语音（Albert / Bad News / Bahh / Bells / Trinoids / Eloquence 等）：
+    // 在非英文系统上 `en` 组没有 `default: true`，按字母排第一的往往是 Albert。
+    // `default` 标志仍在正常语音同档里优先，常规自然系统音色作次级决胜。
+    let best = null, bestRank = -Infinity;
     for (const v of matches) {
-      const r = voiceQuality(v) * 2 + (v.default ? 1 : 0);
+      const r = voiceQuality(v) * 8
+        + (isNoveltyVoice(v) ? -32 : 0)
+        + (v.default ? 4 : 0)
+        + (isNaturalVoice(v) ? 2 : 0);
       if (r > bestRank) { best = v; bestRank = r; }
     }
     return best || matches[0];
+  }
+  const NOVELTY_VOICE_RE = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox)\b|com\.apple\.eloquence\./i;
+  const NATURAL_VOICE_RE = /\b(samantha|daniel|alex|ava|allison|karen|moira|tessa|tingting|ting-ting|meijia|sinji|kyoko|yuna|google us english|google uk english)\b|com\.apple\.voice\./i;
+  function isNoveltyVoice(v) {
+    const s = String((v && v.name) || '') + ' ' + String((v && v.voiceURI) || '');
+    return NOVELTY_VOICE_RE.test(s);
+  }
+  function isNaturalVoice(v) {
+    const s = String((v && v.name) || '') + ' ' + String((v && v.voiceURI) || '');
+    return NATURAL_VOICE_RE.test(s);
   }
   function voiceQuality(v) {
     const s = String((v && v.name) || '') + ' ' + String((v && v.voiceURI) || '');
@@ -541,6 +556,32 @@ var LearnTTS = (() => {
 
   // ─── Public: speak / stop ────────────────────────────────────────────────
 
+  let webAudioCtx = null;
+  let currentNode = null;
+
+  function driveActiveNow() {
+    try {
+      const d = typeof document !== 'undefined' && document.getElementById('app-drive');
+      return !!(d && !d.hidden);
+    } catch (_) { return false; }
+  }
+
+  function clearMediaSession() {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.mediaSession) {
+        navigator.mediaSession.playbackState = 'none';
+        navigator.mediaSession.metadata = null;
+      }
+    } catch (_) {}
+  }
+  function releaseAudio(a) {
+    if (!a) return;
+    try { a.pause(); } catch (_) {}
+    try { if (typeof a.removeAttribute === 'function') a.removeAttribute('src'); else a.src = ''; } catch (_) {}
+    try { if (typeof a.load === 'function') a.load(); } catch (_) {}
+    clearMediaSession();
+  }
+
   function stop() {
     epoch++;
     try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech.available()) NativeSpeech.stop(); } catch (_) {}
@@ -550,9 +591,18 @@ var LearnTTS = (() => {
         speechSynthesis.cancel();
       }
     } catch (_) {}
+    if (currentNode) {
+      const n = currentNode;
+      currentNode = null;
+      try { n.onended = null; n.stop(0); } catch (_) {}
+      try { n.disconnect(); } catch (_) {}
+    }
     if (current) {
-      try { current.pause(); } catch (_) {}
+      const a = current;
       current = null;
+      releaseAudio(a);
+    } else {
+      clearMediaSession();
     }
     if (currentDone) { const r = currentDone; currentDone = null; r(); }
   }
@@ -720,6 +770,56 @@ var LearnTTS = (() => {
       return { ok: false, reason: err.code || 'http', status: err.status };
     }
     if (stale()) return { ok: false, reason: 'superseded' };
+    // BEL-346 (B-22): Outside Drive Mode (#app-drive), play short interactive TTS clips
+    // via Web Audio API when available so iOS WKWebView never hijacks Control Center /
+    // Lock Screen with a stale Now Playing scrub widget (↺10 ▶ ↻10). Drive Mode keeps
+    // <audio> so lock-screen playback & MediaSession controls continue working unchanged.
+    const AudioCtx = !driveActiveNow()
+      ? (typeof AudioContext !== 'undefined' ? AudioContext : (typeof webkitAudioContext !== 'undefined' ? webkitAudioContext : null))
+      : null;
+    if (AudioCtx && got.buf && got.buf.byteLength) {
+      try {
+        const wasCold = !webAudioCtx || webAudioCtx.state !== 'running';
+        if (!webAudioCtx || webAudioCtx.state === 'closed') webAudioCtx = new AudioCtx();
+        if (webAudioCtx.state === 'suspended') {
+          await Promise.race([webAudioCtx.resume(), new Promise((r) => setTimeout(r, 400))]);
+        }
+        if (stale()) return { ok: false, reason: 'superseded' };
+        if (webAudioCtx.state === 'running') {
+          const decoded = await webAudioCtx.decodeAudioData(got.buf.slice(0));
+          if (stale()) return { ok: false, reason: 'superseded' };
+          // iOS CoreAudio hardware route wakes ~400-500ms after first output render on a cold
+          // AudioContext; prime with silence and offset playback start so opening words never clip.
+          let startDelay = 0;
+          if (wasCold) {
+            startDelay = 0.55;
+            try {
+              const warm = webAudioCtx.createBufferSource();
+              warm.buffer = webAudioCtx.createBuffer(1, Math.max(1, Math.round(webAudioCtx.sampleRate * startDelay)), webAudioCtx.sampleRate);
+              warm.connect(webAudioCtx.destination);
+              warm.start(0);
+            } catch (_) {}
+          }
+          const src = webAudioCtx.createBufferSource();
+          src.buffer = decoded;
+          src.playbackRate.value = cfg.rate || 1;
+          src.connect(webAudioCtx.destination);
+          currentNode = src;
+          let doneResolve;
+          const done = new Promise((resolve) => { doneResolve = resolve; });
+          currentDone = doneResolve;
+          src.onended = () => {
+            if (currentNode === src) currentNode = null;
+            try { src.disconnect(); } catch (_) {}
+            doneResolve();
+          };
+          src.start(startDelay ? webAudioCtx.currentTime + startDelay : 0);
+          return { ok: true, engine: e.id, cached: got.cached, done };
+        }
+      } catch (_) {
+        // Fall through seamlessly to <audio> if WebAudio decode/unlock fails.
+      }
+    }
     // data: URL from the raw bytes — never URL.createObjectURL: blob-URL media
     // is refused by the app's WKWebView (NotSupportedError), and a Blob restored
     // from IndexedDB may be a dangling file handle anyway. Inline base64 decodes
@@ -731,13 +831,17 @@ var LearnTTS = (() => {
     let doneResolve;
     const done = new Promise((resolve) => { doneResolve = resolve; });
     audio.addEventListener('ended', () => {
-      if (current === audio) current = null;
+      if (current === audio) { current = null; releaseAudio(audio); }
       doneResolve();
     }, { once: true });
-    audio.addEventListener('error', () => doneResolve(), { once: true });
+    audio.addEventListener('error', () => {
+      if (current === audio) { current = null; releaseAudio(audio); }
+      doneResolve();
+    }, { once: true });
     try {
       await audio.play();
     } catch (err) {
+      if (current === audio) { current = null; releaseAudio(audio); }
       // Autoplay policy, almost always. The caller keeps a visible ▶ button, so a
       // blocked autoplay is recoverable rather than a dead end.
       //

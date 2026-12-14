@@ -4587,5 +4587,14 @@
   },
   "options_browser_ext_group": {
     "message": "瀏覽器擴充功能專屬"
+  },
+  "listen_clock_paused": {
+    "message": "已暫停"
+  },
+  "listen_leave_confirm_paused": {
+    "message": "已暫停。離開會結束這次對話，已聽的句子保留。"
+  },
+  "subtitle_leave_confirm_paused": {
+    "message": "已暫停。離開會結束這次字幕，已出的句子保留。"
   }
 }

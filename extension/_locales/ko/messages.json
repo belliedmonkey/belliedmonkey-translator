@@ -4586,5 +4586,14 @@
   },
   "options_browser_ext_group": {
     "message": "브라우저 확장 전용"
+  },
+  "listen_clock_paused": {
+    "message": "일시정지됨"
+  },
+  "listen_leave_confirm_paused": {
+    "message": "일시정지 상태입니다. 나가면 이 대화가 종료되며 이미 들은 문장은 유지됩니다."
+  },
+  "subtitle_leave_confirm_paused": {
+    "message": "일시정지 상태입니다. 나가면 이 자막이 종료되며 이미 표시된 문장은 유지됩니다."
   }
 }

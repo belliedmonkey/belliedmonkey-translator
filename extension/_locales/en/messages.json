@@ -4586,5 +4586,14 @@
   },
   "options_browser_ext_group": {
     "message": "Browser extension"
+  },
+  "listen_clock_paused": {
+    "message": "Paused"
+  },
+  "listen_leave_confirm_paused": {
+    "message": "Paused. Leaving ends this conversation; sentences already heard are kept."
+  },
+  "subtitle_leave_confirm_paused": {
+    "message": "Paused. Leaving ends this subtitle session; lines already shown are kept."
   }
 }

@@ -4586,5 +4586,14 @@
   },
   "options_browser_ext_group": {
     "message": "ブラウザ拡張機能専用"
+  },
+  "listen_clock_paused": {
+    "message": "一時停止中"
+  },
+  "listen_leave_confirm_paused": {
+    "message": "一時停止中です。離れるとこの会話を終了します。これまでの文は残ります。"
+  },
+  "subtitle_leave_confirm_paused": {
+    "message": "一時停止中です。離れるとこの字幕を終了します。これまでの文は残ります。"
   }
 }

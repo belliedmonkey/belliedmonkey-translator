@@ -9,7 +9,7 @@
        The linked sheet wins once it loads, including dark mode. These rules do
        not paint while WebKit is still on its default white, so they are not the
        Mac window's first frame — app/native/boot-curtain.swift is. -->
-  <style>html,body{background:#f5ead8;color:#201e1d}</style>
+  <style>html,body{background:#f5ead8;color:#201e1d}@media(prefers-color-scheme:dark){html,body{background:#2a211c;color:#f7efe6}}</style>
   <!-- ../ is load-bearing: the Safari converter puts Main.html in Base.lproj/ while
        Script.js and Style.css sit at the bundle root. Same-directory hrefs 404 and the
        app opens to a blank white screen with nothing in the log. -->

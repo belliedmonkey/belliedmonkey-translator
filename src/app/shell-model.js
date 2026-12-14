@@ -1279,9 +1279,6 @@ export function bootShell() {
     const ttsTask = (async () => {
       if (typeof LearnTTS !== 'undefined' && LearnTTS.deviceStatus) {
         try {
-          LearnTTS.configure(Object.assign({}, LearnTTS.config, {
-            engineId: DEVICE_TTS_ENGINE, apiKey: '', baseUrl: '', model: '', voice: '',
-          }));
           packTtsProbeLangs = firstRunLocales(s).map((x) => FirstRun.baseCode(x));
           const st = await LearnTTS.deviceStatus(DEVICE_TTS_ENGINE, firstRunLocales(s));
           packTtsReady = !!(st && st.ready);
@@ -2932,9 +2929,11 @@ export function bootShell() {
         obAt += 1; obPaint();
       }
     } catch (_) { /* 启动早期 OB 还没求值时不管 */ }
-    // Signing out from inside settings or review must not leave that view on screen
-    // over the sign-in form.
+    // Signing out from inside settings, review, listen, docs, or podcast must not
+    // leave that view on screen over the sign-in form (BEL-346 B-20).
     if (!session) {
+      try { if (typeof AppListen !== 'undefined' && AppListen.abortOnSignOut) AppListen.abortOnSignOut(); } catch (_) {}
+      hideOtherSections('signed-out');
       $('app-settings').hidden = true;
       $('review-view').hidden = true;
       // And the sign-in surface resets to its default (OTP) path.
@@ -4182,8 +4181,20 @@ export function bootShell() {
   if ($('packs-sheet-go')) $('packs-sheet-go').addEventListener('click', () => { yieldAndRestore(); });
   if ($('packs-sheet')) $('packs-sheet').addEventListener('click', (e) => { if (e.target === $('packs-sheet')) closeYieldSheet(); });
 
+  // ─── Top-level view exclusivity (BEL-346 B-20) ────────────────────────────
+  // App has 7 mutually exclusive top-level <section> views. At any instant
+  // after a view switch, at most one top-level section may remain visible.
+  const TOP_SECTIONS = ['signed-in', 'signed-out', 'review-view', 'app-listen', 'app-docs', 'app-drive', 'app-settings'];
+  function hideOtherSections(keepId) {
+    for (const id of TOP_SECTIONS) {
+      if (id === keepId) continue;
+      const node = $(id);
+      if (node) node.hidden = true;
+    }
+  }
+
   $('review').addEventListener('click', () => {
-    $('signed-in').hidden = true;
+    hideOtherSections('review-view');
     $('review-view').hidden = false;
     // review.js 自己的 applyI18n 会把每个 [data-i18n] 的 textContent 按扩展的文案
     // 写回去，所以 paintStatic() 那次重绘会被它覆盖。进入复习页时再绘一次 ——
@@ -4203,7 +4214,7 @@ export function bootShell() {
   // Same split as #review-view: the shell owns view switching, AppDriving owns
   // everything inside #app-drive.
   $('app-drive-start').addEventListener('click', () => {
-    $('signed-in').hidden = true;
+    hideOtherSections('app-drive');
     $('app-drive').hidden = false;
     AppDriving.start();
     paintExtBanner(extState);
@@ -4215,7 +4226,7 @@ export function bootShell() {
     btn.disabled = true;
     try {
       AppDriving.stop();
-      $('app-drive').hidden = true;
+      hideOtherSections('signed-in');
       $('signed-in').hidden = false;
       // 跟读评分改了语料，出门时的计数不能还是进门时的。
       await paintCounts();
@@ -4230,10 +4241,13 @@ export function bootShell() {
     try {
       // 离开复习面 = 这一轮结束（telemetry-design §3.7 A）。App 是长驻单页，没有 pagehide 可挂。
       try { if (window.LearnReview && LearnReview.leave) LearnReview.leave(); } catch (_) {}
-      $('review-view').hidden = true;
+      try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
+      try { if (typeof NativeAudio !== 'undefined' && NativeAudio.sessionStop) NativeAudio.sessionStop(); } catch (_) {}
       // 「从哪来、回哪去」（2026-09-27，Issue #386）：未登录也能进复习了，返回就不能无条件
       // 回到登录态首页 —— 那会把一个从没登录过的人丢进他从没见过的界面。
-      if (currentSession) { $('signed-in').hidden = false; } else { $('signed-out').hidden = false; }
+      const backTarget = currentSession ? 'signed-in' : 'signed-out';
+      hideOtherSections(backTarget);
+      $(backTarget).hidden = false;
       // Grades given in there changed the corpus, so the counts on the way out must
       // not be the ones from the way in.
       await paintCounts();
@@ -4251,18 +4265,36 @@ export function bootShell() {
   // `anchorId` 是可选的落点。**落点是那个控件本身，不是页面顶部** ——
   // 「按钮点了、人到了、控件没找到」是 2026-09-02 真机实测过的失败形状
   // （interaction-spec 有这条：任何把人往某个控件送的按钮，落点是那个控件）。
-  // 从哪个首页进的设置，关掉就回哪个。此前这里只藏 signed-in、closeSettings 恒显 signed-in ——
-  // 从未登录首页进设置再退出，两个首页同时可见（2026-09-17 test:listen 把它暴露出来）。
+  // BEL-346 (B-20 / 1A): 从任意子视图（含听译/字幕/文档/播客/复习/未登录页）进设置，
+  // 必须藏起全部其它顶层视图（visibleCount === 1）；从听译页跳设置时先暂停收音并保留现场，
+  // 配完关闭设置后直接回到听译页刷新引擎/重试（若中途退登则改回未登录页并结束会话）。
   let settingsFrom = 'signed-in';
   async function openSettings(anchorId) {
-    settingsFrom = $('signed-in').hidden && !$('signed-out').hidden ? 'signed-out' : 'signed-in';
-    // 从复习页点「设置」也是离开复习面（telemetry-design §3.7 A）。
-    if (!$('review-view').hidden) { try { if (window.LearnReview && LearnReview.leave) LearnReview.leave(); } catch (_) {} }
-    $('signed-in').hidden = true;
-    $('signed-out').hidden = true;
-    $('review-view').hidden = true;
     const settingsWasHidden = $('app-settings').hidden;
+    if (settingsWasHidden) {
+      const listenEl = $('app-listen');
+      const driveEl = $('app-drive');
+      const docsEl = $('app-docs');
+      const reviewEl = $('review-view');
+      if (listenEl && !listenEl.hidden) {
+        settingsFrom = 'app-listen';
+        try { if (typeof AppListen !== 'undefined' && AppListen.suspendForSettings) AppListen.suspendForSettings(); } catch (_) {}
+      } else if (driveEl && !driveEl.hidden) {
+        settingsFrom = 'app-drive';
+      } else if (docsEl && !docsEl.hidden) {
+        settingsFrom = 'app-docs';
+      } else if (reviewEl && !reviewEl.hidden) {
+        try { if (window.LearnReview && LearnReview.leave) LearnReview.leave(); } catch (_) {}
+        try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
+        try { if (typeof NativeAudio !== 'undefined' && NativeAudio.sessionStop) NativeAudio.sessionStop(); } catch (_) {}
+        settingsFrom = currentSession ? 'signed-in' : 'signed-out';
+      } else {
+        settingsFrom = $('signed-in').hidden && !$('signed-out').hidden ? 'signed-out' : 'signed-in';
+      }
+    }
+    hideOtherSections('app-settings');
     $('app-settings').hidden = false;
+    if (!anchorId) { try { window.scrollTo(0, 0); } catch (_) {} }
     // BEL-290：只在 hidden → visible 的那一刻发一条。openSettings 也可能在人已经
     // 在设置页里时被调用（深链 / 卡片按钮）；那种情况不是一次「打开设置」。
     if (settingsWasHidden) {
@@ -4282,7 +4314,12 @@ export function bootShell() {
     if (anchorId === 'quick-setup-card' && !$(anchorId)) {
       await settingsModel.requestDetail(false, { keyMode: true });
     }
-    const el = $(anchorId);
+    // BEL-346：宽屏默认落于 sec-language，此时 #grant-card（按 page === 'home' | 'sec-engines' 条件渲染）
+    // 尚未挂载；落点为 grant-card 且 DOM 里找不到时先切到 sec-engines 挂出 <GrantCard />（或引擎页）。
+    if (anchorId === 'grant-card' && !$(anchorId)) {
+      await settingsModel.requestDetail(false, { pageOnly: 'sec-engines' });
+    }
+    const el = $(anchorId) || (anchorId === 'grant-card' ? $('sec-engines') : null);
     if (!el) return;
     // 落点在「引擎与密钥」的某一档里 ⇒ 先切到那一档（2026-09-17 设置页信息架构：档位只管第一节，
     // 但那一节里的东西在另一档下是 hidden 的，滚过去只会落到一片看不见的东西上）。
@@ -4290,8 +4327,9 @@ export function bootShell() {
     else if (el.closest('.quick-only')) await settingsModel.requestDetail(false);
     // paint 之后再滚：paint 会增删 .adv-only 的 hidden，滚在它之前会落到旧布局上。
     try { el.scrollIntoView({ block: 'center' }); } catch (_) { el.scrollIntoView(); }
-    el.classList.add('anchor-flash');
-    setTimeout(() => el.classList.remove('anchor-flash'), 2400);
+    const flashEl = el.closest('.settings-quota-card') || el;
+    flashEl.classList.add('anchor-flash');
+    setTimeout(() => flashEl.classList.remove('anchor-flash'), 2400);
   }
 
   // 2026-09-17：实时转写固定为设备内置，转写注册表里不再有 `device` 条目（learning-design §9.4 修订）。
@@ -4306,16 +4344,30 @@ export function bootShell() {
   }
 
   async function closeSettings() {
+    // B-02: stop any in-flight Settings TTS preview immediately when closing Settings.
+    try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
     $('app-settings').hidden = true;
     // 回执与「从哪来」那一行都只属于这一次配置，离开就收掉 —— 留着的话，
     // 下一次进设置页会看到一段与此刻无关的「可以用了」。
     try { if (typeof AppSetupDone !== 'undefined') AppSetupDone.hide(); } catch (_) {}
     if ($('setup-from')) $('setup-from').hidden = true;
-    $(settingsFrom).hidden = false;
-    await paintCounts();
-    // 在设置里配好引擎（或改回额度）再回首页时，状态行也该跟着变 —— 它只在
-    // paintStatic / 语言切换时画，不补这一句就会停在进设置前的样子（同一类漏重画）。
-    paintEngineStatus().catch(() => {});
+    let backTarget = settingsFrom || 'signed-in';
+    if (!currentSession && backTarget !== 'signed-out') {
+      try { if (typeof AppListen !== 'undefined' && AppListen.abortOnSignOut) AppListen.abortOnSignOut(); } catch (_) {}
+      backTarget = 'signed-out';
+    }
+    hideOtherSections(backTarget);
+    if ($(backTarget)) $(backTarget).hidden = false;
+    try { window.scrollTo(0, 0); } catch (_) {}
+    if (backTarget === 'app-listen') {
+      try { if (typeof AppListen !== 'undefined' && AppListen.resumeFromSettings) await AppListen.resumeFromSettings(); } catch (_) {}
+      paintEngineStatus().catch(() => {});
+    } else if (backTarget === 'signed-in' || backTarget === 'signed-out') {
+      await paintCounts();
+      // 在设置里配好引擎（或改回额度）再回首页时，状态行也该跟着变 —— 它只在
+      // paintStatic / 语言切换时画，不补这一句就会停在进设置前的样子（同一类漏重画）。
+      paintEngineStatus().catch(() => {});
+    }
     say('');
   }
 

@@ -157,11 +157,19 @@ export function boot() {
   // 学习学了一小会都算学了」）—— 评过 ≥1 张就走记 `done`，一张都没评才记 `left`
   // （telemetry-design §3 的 `review_session.result` 口径）。
   function leave() { if (!practicing) sessEnd(sess.graded > 0 ? 'done' : 'left'); }
-  window.addEventListener('pagehide', leave);
+  function stopReviewAudio() {
+    // Stop active review TTS and clear MediaSession only when Review owns the viewport
+    // (never interrupt #app-drive lock-screen audio on visibilitychange).
+    const rv = typeof document !== 'undefined' ? document.getElementById('review-view') : null;
+    if (!rv || !rv.hidden) {
+      try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
+    }
+  }
+  window.addEventListener('pagehide', () => { leave(); stopReviewAudio(); });
   // App（长驻 WKWebView）里 pagehide 几乎不触发 —— 直接杀掉 App 时一条都发不出去，
   // 而那是 iOS / macOS 上最常见的退出方式（§3.10 零行的三层原因之一）。
   // visibilitychange 会给，切后台就当离开这一轮；回来再露卡会重新开一轮。
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { leave(); stopReviewAudio(); } });
   let practicing = false;   // §5.3 — free practice: same card flow, asymmetric rule
   let donePractice = 0;
   let currentMode = 'read'; // §5.2 — which exercise form the card on screen is using
@@ -1447,9 +1455,10 @@ export function boot() {
     if ((settings.uiLang || 'auto') !== prevLang) {
       // 双喂（PR9 翻转后）：PageText 管 React 树与本文件的 t；PageI18n 只剩扩展侧
       // 静态标记与 document.title —— applyI18n 读它自己的内部 locale，setUiLang 必须在前。
+      // App 宿主内嵌于 #review-view，不覆写整壳 document.title（避免 iOS 控制中心误标「大肚猴翻译 · 复习」）。
       PageText.setUiLang(settings.uiLang);
       PageI18n.setUiLang(settings.uiLang);
-      PageI18n.applyI18n('learn_title_full');
+      PageI18n.applyI18n(document.getElementById('review-view') ? null : 'learn_title_full');
     }
     const it = deck[idx];
     const card = $('card');
@@ -1515,7 +1524,7 @@ export function boot() {
   // PageI18n 涂扩展侧 44 处静态标记与 document.title。
   PageText.setUiLang(settings.uiLang);
   PageI18n.setUiLang(settings.uiLang);
-  PageI18n.applyI18n('learn_title_full');
+  PageI18n.applyI18n(document.getElementById('review-view') ? null : 'learn_title_full');
   watchSettings();
 
   document.querySelectorAll('.grade').forEach((b) => {
