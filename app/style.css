@@ -550,7 +550,7 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
     column-gap: 48px;
     align-items: center;
     align-content: center;
-    min-height: calc(100vh - 40px);
+    min-height: calc(100vh - 88px);
     max-width: 1120px;
     width: 100%;
     margin: 0 auto;
@@ -1321,7 +1321,9 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
     height: auto;
   }
   #app-listen.mode-subtitle .listen-now.subs-stage-host {
-    height: 100%;
+    align-self: stretch;
+    height: auto;
+    min-height: 280px;
   }
   #app-listen.mode-subtitle .subs-tr { font-size: 1.85rem; }
   #app-listen.mode-subtitle .listen-history .listen-row {

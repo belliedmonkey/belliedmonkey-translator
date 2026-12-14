@@ -618,9 +618,12 @@ var LearnTTS = (() => {
   // BEL-346 (B-21): Mute native mic capture while JS/cloud/grant TTS is playing
   // so speaker output never feeds back into live ASR (native MTDeviceSpeech /
   // MTSystemSpeech already toggle MTAudioBridge.shared.muteInput directly).
+  function hasNativeMicMute() {
+    return typeof NativeAudio !== 'undefined' && !!NativeAudio && typeof NativeAudio.micMute === 'function';
+  }
   function nativeMicMute(on) {
     try {
-      if (typeof NativeAudio !== 'undefined' && NativeAudio && NativeAudio.micMute) {
+      if (hasNativeMicMute()) {
         NativeAudio.micMute(!!on);
       }
     } catch (_) {}
@@ -837,6 +840,9 @@ var LearnTTS = (() => {
           if (stale()) return { ok: false, reason: 'superseded' };
           // iOS CoreAudio hardware route wakes ~400-500ms after first output render on a cold
           // AudioContext; prime with silence and offset playback start so opening words never clip.
+          // On warm AudioContext with NativeAudio.micMute, keep a 140ms lead-in so the async
+          // WKScriptMessage('mic-mute', true) always reaches Swift and zeroes the 4096-sample tap
+          // BEFORE speaker sample #0 plays (fixes B-21 Turn 2 self-echo on macOS).
           let startDelay = 0;
           if (wasCold) {
             startDelay = 0.55;
@@ -846,6 +852,8 @@ var LearnTTS = (() => {
               warm.connect(webAudioCtx.destination);
               warm.start(0);
             } catch (_) {}
+          } else if (hasNativeMicMute()) {
+            startDelay = 0.14;
           }
           const src = webAudioCtx.createBufferSource();
           src.buffer = decoded;
@@ -889,6 +897,13 @@ var LearnTTS = (() => {
     }, { once: true });
     try {
       nativeMicMute(true);
+      if (hasNativeMicMute()) {
+        await new Promise((r) => setTimeout(r, 120));
+        if (stale()) {
+          if (current === audio) { current = null; nativeMicMute(false); releaseAudio(audio); }
+          return { ok: false, reason: 'superseded' };
+        }
+      }
       await audio.play();
     } catch (err) {
       if (current === audio) { current = null; nativeMicMute(false); releaseAudio(audio); }
