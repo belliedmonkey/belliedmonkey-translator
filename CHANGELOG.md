@@ -3,6 +3,22 @@
 > **生成的文件，不要手改。** 来源是 `store-assets/release-notes-*.md`（App Store「新功能」栏的唯一真源）；
 > 改内容请改那里，然后跑 `node scripts/gen-changelog.js`。日期是该版发布说明首次进仓库的那天。
 
+## 1.23.6 — 2026-12-14
+
+- App navigation & modal polish: Home, Listen, Live captions, Docs, Review, and Settings stay strictly exclusive (opening Settings from the exhausted-credit prompt in Listen no longer stacks underneath); fixed dark-mode canvas cutoff, modal accessibility/PiP layering, and novelty TTS voice filtering.
+- Conversation & Live captions (requires iOS 26 / macOS 26): added native mic-mute echo suppression and push-to-talk side isolation, Live captions duplicate/revision dedup and same-language pass-through, macOS floating bar width stability, iPhone background PiP language detection reliability, natural English free-credit voice (Jennifer), and utterance collapse guards. Live interpretation is still being refined; this release does not claim it is finished.
+- Extension & Document reader: improved webpage paragraph segmentation and single-owner retry, desktop YouTube split control pill and fullscreen bilingual overlay, structured Markdown formatting in Document reader (headings, quotes, horizontal-scroll code blocks), and wide-table expansion (4+ columns).
+- Free credit & Engine parameters (folded from 1.23.5): first free-credit receipt & one-time companion (mic never starts automatically); exhausted-credit card with “View credit” and “Enter your own key”; OpenRouter translation reasoning switch (off/lowest by default), max output tokens (default 2000, 16–32000), and custom translation prompt.
+
+<details><summary>中文</summary>
+
+- App 页面切换与交互修复：首页、听译、实时字幕、文档、复习与设置严格互斥（从听译页额度用尽提示进入设置不再叠在下方，关闭后干净返回）；修复深色背景截断、弹窗无障碍与画中画层级、系统朗读音色过滤。
+- 听译与实时字幕（需要 iOS 26 / macOS 26）：新增原生静麦回声抑制与 PTT 换边隔离、实时字幕修订去重与同语种直出、macOS 悬浮条锁宽、iPhone 后台画中画语种识别稳定性、免费额度英文自然音色（Jennifer）与半句防塌陷保护；听译仍在持续改进，这一版不声称已经完成。
+- 浏览器扩展与文档阅读：优化网页分段与单重试体验、桌面 YouTube 胶囊拆分与全屏双语叠层，以及文档阅读 Markdown 块级排版（标题、引用与代码块零溢出）与 4 列以上宽表展开。
+- 免费额度与高级参数（含 1.23.5 合并内容）：首次静默领额提供「开始第一次听译 / 实时字幕」回执与一次性陪跑（不自动开麦）；用尽停机卡提供「去看额度」与「填自己的 Key」；引擎高级参数支持 OpenRouter 推理开关（默认关闭或最低档）、最大输出 Token（默认 2000，16–32000）与自定义翻译提示词。
+
+</details>
+
 ## 1.23.5 — 2026-12-13
 
 - Free-credit receipt & one-time companion: after the app silently claims your free credit for the first time, it shows a receipt with “Start first Listen” and “Start first Live captions” (Listen and Live captions require iOS 26 / macOS 26). Picking one starts a one-time companion that ends after your first successful translation; the microphone is never turned on automatically.

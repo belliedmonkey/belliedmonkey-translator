@@ -123,6 +123,13 @@ re-applying it drifts silently ([#51](https://github.com/belliedmonkey/belliedmo
 
 ---
 
+## What's new (1.23.6)
+
+- **App view exclusivity & modal polish**: switching between Home, Listen, Live captions, Docs, Review, and Settings always keeps one active screen (jumping from the exhausted-credit prompt in Listen to Settings opens Settings cleanly and returns cleanly); dark-mode canvas, modal accessibility, Picture-in-Picture layering, and system TTS voice filtering are fixed.
+- **Conversation & Live captions (requires iOS 26 / macOS 26)**: added native mic-mute echo suppression and push-to-talk side isolation, Live captions duplicate/revision deduplication and same-language pass-through, macOS floating bar width stability, iPhone background 4:5 PiP language detection on CPU, English free-credit natural voice (`Jennifer`), and improved utterance rescue. Live interpretation is still being refined; this release does not claim it is finished.
+- **Webpage, YouTube & Document reader**: improved webpage paragraph segmentation (`DomSegmenter`) and single-owner retry, desktop YouTube split control pill and fullscreen subtitle overlay, and structured Markdown rendering in Document reader (headings, quotes, and zero-overflow code blocks).
+- *(Includes all 1.23.5 changes for App Store builds, as 1.23.5 was folded into 1.23.6 before App Store submission.)*
+
 ## What's new (1.23.5)
 
 - **Free-credit receipt**: after the app silently claims your free credit for the first time, it shows a receipt with two choices, “Start first Listen” and “Start first Live captions”. Picking one starts a one-time companion that ends after your first successful translation. The receipt does not turn on the microphone by itself; the usual device and microphone confirmation still comes first.
