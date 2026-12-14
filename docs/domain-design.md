@@ -33,7 +33,7 @@ middle is generic and lives in `TranslationCore`.
    │ DomSegmenter — normal webpages + YouTube          │   │ SubtitleSource — video subtitles │
    │   title / description / comments                  │   │   yt-hook → parseJson3 → cues    │
    │   standard-HTML segmentation                      │   │   → mergeSentences               │
-   │   scheduling = viewport-priority + lazy           │   │   scheduling = time-window       │
+   │   scheduling = viewport + main-landmark priority  │   │   scheduling = time-window       │
    │   renderer = child injection (+ rich text)        │   │   renderer = subtitle overlay    │
    └────────────────────────────────────────────────────┘   └────────────────────────────────┘
 ```
@@ -148,6 +148,13 @@ The YouTube subtitle path follows **one** logic, identical on every platform
    「字幕不可用」，不踩封禁线。 The ad-end/first-start transition resets the one-shot
    flags but NOT the URL memory — an ad-end refetch of an already-dead signature is
    exactly the request we no longer send.
+
+   **Amended 2026-12-14 (BEL-346 Track B `3-A`, human-approved):** Once EF-1 has latched
+   a `200`/0-byte `timedtext` signature and exhausted its single post-grace refetch (or
+   the 3-request per-video budget) with an empty body, `acquire()` **returns `'unavailable'`
+   immediately** (≈3–5 s) instead of returning `null` for seven more ticks (≈20 s spinning
+   on `⏳ 字幕加载中…`). An already-terminal empty signature must not keep the overlay stuck
+   in a loading spinner.
 
 If the transcript genuinely cannot be obtained (no caption track, re-fetch blocked),
 show a one-line notice — **do not** silently regress to per-caption translation.
@@ -299,6 +306,19 @@ Gemini and Meta are measured the same way before their entries ship.
    line is `字幕不可用` + offer as before. On YouTube the popup action dispatches to
    the YouTube backend only — there is no fall-through to the podcast backend (it is
    never initialised there).
+
+   *Amended 2026-12-14 (BEL-346 Track B `3-A`, human-approved — media-fetchability-first
+   gate):* Because Tier B (live ASR) was retired from the extension on 2026-09-16 (rule 3
+   below), `AsrSource.offerFor` and `AsrEntry.state` MUST check **media fetchability
+   (`mediaUrl(el)`) BEFORE `SttState.fileReady`**. Non-fetchable MSE/HLS/DASH streams
+   (`blob:` / `.m3u8` / `.mpd`, which covers 100% of YouTube & X desktop players) can
+   never run extension cloud STT: on Apple platforms they return `appPointer` directly
+   (「🔊 用 App 听设备的声音 →」); on non-Apple platforms they return `null` (clean
+   `字幕不可用`, never dead-ending in `options.html#stt`). Only direct `http(s)` media
+   consults `sttEngine`. Furthermore, early in-notice offers during `⏳ 字幕加载中…` are
+   **suppressed for non-fetchable `blob:` streams** (the notice stays plain loading until
+   acquisition settles to `'unavailable'`, and settled notice + button render with explicit
+   flex gap spacing).
 2. **Tier A — file mode — is the baseline, and it obeys §2.1 rule 1 literally.** When
    the media has a fetchable `http(s)` URL, the whole file is fetched and transcribed
    *once*; the complete timed transcript arrives before it is used, exactly like a VTT.
@@ -708,9 +728,9 @@ Added 2026-12-01（BEL-20）。可对表文本是 [`docs/cascade-segment-contrac
 reddit's `<shreddit-*>` keep the nav / sidebar / description in shadow roots — a
 plain TreeWalker on `document.body` never enters them, so we recurse into every
 open `shadowRoot`), standard attributes (`translate="no"`, `.notranslate`,
-`aria-hidden`, `contenteditable`), **script-aware minimum length** (CJK/Hangul/Thai
-floor 2, Latin/Cyrillic floor 10 — a flat char count is biased against dense
-scripts), and text heuristics (Unicode `\p{L}` "has a letter" + URL/email/@/#/
+`contenteditable`), **script- and role-aware minimum length** (CJK/Hangul/Thai
+floor 2; Latin/Cyrillic floor 10 for body prose and floor 2 for semantic headings/labels
+outside nav chrome — see 2026-12-14 amendment below), and text heuristics (Unicode `\p{L}` "has a letter" + URL/email/@/#/
 `looksLikeCode`). **Zero site selectors.** Reddit's inline `SML.load([[…]])` is not
 translated because it lives in a non-rendered / hidden node and looks like code —
 a consequence of the generic rules, true on GitHub/Medium/any SPA alike.
@@ -829,6 +849,48 @@ control roles (`button/menu/menuitem/tab/…`) or ad/chrome class patterns
 URL/symbol text, or `< 10` chars. Short UI labels ("Home", "Wiki") fall out via
 the length filter; long content (descriptions, rules) translates.
 
+**Amended 2026-12-14 (BEL-346 Track B `1A-1` + `1B-1` + `A-12`, human-approved):**
+Four generic HTML/CSS refinements — still **zero site selectors** — close the blind-audit
+gaps measured on live sites (Apple Newsroom, Wikipedia):
+
+1. **Visual-visibility-only pruning + `hasBlockChild`/`hardSkip` symmetry (`1A-1`).**
+   `aria-hidden="true"` is **removed from `hardSkip`**. Screen-reader hiding is an
+   accessibility-tree concern, not a visual-rendering boundary: WAI-ARIA labeled card
+   links routinely place `aria-label` on `<a>` and `aria-hidden="true"` on the visible
+   card wrapper (verified live via CDP on `apple.com/newsroom/`: `<a class="tile" aria-label="…">`
+   → `<div class="tile__description" aria-hidden="true" display:flex>` → `<div class="tile__headline" display:flow-root>`).
+   Previously `hasBlockChild(<a>)` saw the visible block child, declined `<a>`, descended,
+   and `hardSkip` pruned all 6 headlines on `aria-hidden="true"`. Visual hiding is
+   already enforced by `isVisible(el)` (`display:none`, `visibility:hidden`, `opacity:0`,
+   `<4×4px` `.sr-only`), and decorative icons/badges are already rejected by `EXCLUDE_TAGS`,
+   `isUntranslatable`, and `minLen`. In addition, `hasBlockChild(el)` must skip any child
+   for which `hardSkip(child)` is true so container-vs-leaf classification can never
+   descend into a subtree that the walker will immediately reject.
+2. **Clipped single-line chrome guard + short `<nav>` link-only guard (`1B-1`).**
+   - *Geometry guard*: Skip leaf units whose own box or nearest `overflow-y: hidden|clip`
+     ancestor has an explicit height `< 1.8 × lineHeight` (pure CSS geometry — catches
+     fixed-height single-line bars without touching multi-line cards such as Newsroom
+     2-line headlines at `h=56px / lh=28px = 2.0`).
+   - *Short `<nav>` link-only guard*: Inside `<nav>` or `[role="navigation"]`, skip
+     short link-only leaves (`< 25` Latin chars / `< 3` words, or `< 8` CJK chars). Live
+     CDP readback on `apple.com/newsroom/` confirmed top navbar links (`Entertainment`,
+     `Accessories`) render at `h=44px, lh=12px` (`3.67×`), so the pure height ratio
+     alone misses them; the short link-only `<nav>` guard cleanly suppresses horizontal
+     navbars and tab strips (`View source`, `View history`, `Create account`) while still
+     translating real multi-word prose/descriptions inside `<nav>`, `<aside>`, `<header>`,
+     and `<footer>`.
+3. **Semantic heading & label floor (`1B-1` / `A-13`).** Outside `<nav>` / `[role="navigation"]`,
+   semantic headings and structured labels (`h1`–`h6`, `th`, `dt`, `caption`, `figcaption`)
+   use `minLen = 2` (still gated by `\p{L}` and `isUntranslatable`), so concise titles
+   and table headers (`<h1>Coffee</h1>`, `<h2>Etymology</h2>`, `<th>Type</th>`,
+   `<th>Origin</th>`) are translated instead of silently skipped by the 10-char prose floor.
+4. **Viewport + primary-landmark scheduling (`A-12`).** Webpage `selectActive` orders
+   eligible units by band first — visible viewport (`0..innerHeight`) ahead of prefetch
+   (`innerHeight..1.5×innerHeight`) — and within each band prioritizes units inside
+   primary content landmarks (`<main>`, `<article>`, `[role="main"]`) ahead of peripheral
+   chrome (`<header>`, `<nav>`, `<aside>`, `<footer>`), so lead headlines and article
+   paragraphs fill the first concurrency slots instead of waiting behind header/TOC links.
+
 ## 4. Consistency — webpage and subtitle paths are isomorphic
 
 Both are `source → Extractor → units → same Engine (state machine + retry) →
@@ -836,6 +898,25 @@ Renderer`. The webpage path uses the **same per-unit state machine** as subtitle
 (pending / translating / done / nothing-to-translate / error-with-retry). The old
 ad-hoc `translateNode` (no retry/error UI) and the `YT_TARGETS` special path are
 folded into `DomSegmenter + Engine`.
+
+**Single Retry Owner invariant (2026-12-14, BEL-346 Track B `2-A`, human-approved):**
+Retry loops MUST NOT nest across `TranslationCore` and `TranslationAPI`. Previously,
+`TranslationAPI.enqueue()` retried `5xx`/`429`/timeout 3 times AND `TranslationCore`
+retried each rejection 3 more times (`3 × 3 = 9` HTTP requests per unit — measured at
+48 requests in 11.8 s on a 6-paragraph 502 mock, keeping all units on `⏳ 翻译中…` for
+13–14 s with no retry exit, and up to 180 s on timeouts). Going forward:
+- **`TranslationCore` is the sole retry owner** for every Engine-managed caller
+  (`content-webpage`, `content-youtube`, `subtitle-adapter`, `doc-view`, `review`).
+  Engine callers invoke `TranslationAPI.translate` with `opts.maxRetries: 1` (single
+  transport attempt, zero inner retry loop).
+- **`TranslationCore` sets `WINDOW.MAX_RETRIES = 2`** (1 initial attempt + 1 bounded
+  retry respecting `Retry-After` and exponential jitter backoff), freeing transport
+  concurrency slots during backoff and honoring `epoch`, `reset()`, `enterHalt()`, and
+  scroll-away between every HTTP attempt.
+- **`TranslationAPI` retains `MAX_RETRIES = 3` ONLY for direct non-Engine callers**
+  (`MTExt`, `Quick`, `CLI`) that have no Engine state machine above them.
+- `formal/translation-core/TranslationCore.tla` and `bash formal/translation-core/check.sh`
+  remain the mandatory formal gate for any Engine retry/state-machine change.
 
 YouTube page-text specials become **general renderer capabilities**, not site
 selectors: child injection (resists Polymer re-render, also fine on normal
@@ -971,8 +1052,12 @@ anti-pattern:
 
 - **YouTube video module** is unified; the desktop/mobile/embed differences are
   isolated in a `PlayerContext` adapter (the only variation point):
-  - **desktop (non-touch)**: floating 译 button controls video subtitles; the page FAB
-    controls page text separately (two independent controls).
+  - **desktop (non-touch)**: in-player `译` control anchored inside `#movie_player`
+    controls video subtitles (1-click enables subtitles immediately when OFF, shows
+    active sage state when ON, and never stacks above `#mt-fab`); the page FAB controls
+    page text separately (two independent controls). *(Amended 2026-12-14, BEL-346
+    Track B `4-A`, human-approved; exact button/pill affordance finalized via interactive
+    prototype before production code.)*
   - **mobile (any touch device)**: **no separate 译 button** — the page FAB drives BOTH
     video subtitles and page text. This is `m.youtube.com` (no control bar) AND a
     phone / iPad on the desktop-layout `www.youtube.com` (which DOES have a control bar).
@@ -986,41 +1071,29 @@ anti-pattern:
 
 ### 5.2 The SITE axis today — control anchoring
 
-The one place sites currently diverge is **where the overlay and the `译` button are
-anchored**. Current state, stated plainly rather than as a rule, because the two sites
-are not symmetric:
+**Amended 2026-12-14 (BEL-346 Track B `4-A`, human-approved — collapses the YouTube/Twitter
+asymmetry into one cross-site rule):** Every site now obeys **one** anchoring rule driven
+strictly by an observable property of the host DOM (test #2 above — whether the host has
+a fullscreenable video player container):
 
-| site | overlay | desktop `译` button |
+| site | overlay | desktop `译` control |
 |---|---|---|
-| **YouTube** | inside the player — `placeOverlay` → `player.appendChild(ov)` on `#movie_player` | **floating**, `position:fixed` on `document.body` (`content-youtube.js` `btnCss`), sitting above the page FAB |
+| **YouTube** | inside the player — `placeOverlay` → `player.appendChild(ov)` on `#movie_player` | **inside `#movie_player`**, `position:absolute`, top-right (re-parented on `fullscreenchange`, matching Twitter/X) |
 | **Twitter/X** | inside the active tweet's player container | **inside the same container**, `position:absolute`, top-right |
 | **Podcast** | viewport-anchored `position:fixed` — an audio page has **no player element to anchor to** (§2.2) | floating control, shown only while subtitles are active |
 
-**Why Twitter embeds its button** (test #2 above — an observable property of the host):
-X's desktop player fullscreens **its own container `div`**, which can host child nodes.
-The browser promotes only ONE element into the top layer, so a body-level `fixed`
-sibling of that container is not painted — the control would vanish in fullscreen.
-Putting both the overlay and the button *inside* the container that X fullscreens makes
-them ride into the top layer (§2.3.6), and additionally binds the button unambiguously
-to the video it controls, which matters because a feed holds many videos (§2.3.5).
-Verified live in fullscreen on macOS Safari, macOS Chrome and Firefox.
-
-**Why YouTube's button is still floating: history, not a decision.** It predates the
-Twitter work; the overlay was moved into `#movie_player` but the button was not. An
-earlier draft of this section justified it as "YouTube's control bar auto-hides, so an
-in-bar button would disappear" — that reasoning is **wrong and has been removed**:
-*inside the player container* is not *inside the control bar*. Twitter's button is an
-`position:absolute` child of the container, not part of X's control chrome, and it does
-not auto-hide. Nothing about YouTube prevents the same treatment.
-
-> **Open question — not verified.** By the §2.3.6 top-layer argument, YouTube's
-> body-level `fixed` button should **disappear when the video is fullscreened** (the
-> overlay survives; the button is not inside `#movie_player`). This has **not** been
-> tested — two attempts to drive YouTube into fullscreen did not land, and no claim is
-> made here either way. If it reproduces, the fix is to anchor YouTube's button into
-> `#movie_player` exactly as Twitter does, which would collapse this row of the table
-> and make in-container anchoring a genuine cross-site rule. Tracked separately; do not
-> cite the current asymmetry as intentional design.
+**Why video players embed both overlay and `译` inside the fullscreenable container**
+(test #2 above — an observable property of the host): both X's player container and
+YouTube's `#movie_player` fullscreen their own container `div`. The browser promotes
+only ONE element into the top layer, so a body-level `fixed` sibling is not painted in
+fullscreen — confirmed live on Desktop YouTube in the 2026-12-13 blind audit (`B-06`:
+body-level `#mt-yt-btn` at `right:18px; bottom:150px` stacked 10 px above `#mt-fab`,
+vanished in native fullscreen, and required 2 clicks to turn subtitles on). Putting
+both the overlay and the `译` control *inside* the container that the site fullscreens
+makes both ride into the top layer (§2.3.6), eliminates `#mt-fab` collision, binds the
+control unambiguously to its video, and does not auto-hide with YouTube's control bar
+(the container is `#movie_player`, not `.ytp-right-controls`). Only player-less audio
+pages (Podcast) keep viewport-fixed anchoring because no player container exists.
 
 Mobile (touch) is unaffected on both sites: the `译` button is suppressed and the page
 FAB drives both page text and subtitles, via the shared
@@ -1617,7 +1690,11 @@ proxying, as defence in depth. Owner keys (`apiKeyOwner`, `ttsKeyOwner`, `sttKey
   might resolve themselves (network, timeout, 408, 429, 5xx). It used to retry
   everything three times, so one wrong key cost three doomed requests **per paragraph**
   — 150 on a 50-paragraph page — delaying the user's error message and burning the
-  endpoint's rate limit for nothing.
+  endpoint's rate limit for nothing. Per the **§4 Single Retry Owner invariant**
+  (2026-12-14 `2-A`), Engine-managed callers pass `opts.maxRetries: 1` so `TranslationCore`
+  owns retries (`WINDOW.MAX_RETRIES = 2`) without nesting `TranslationAPI`'s transport
+  retries; `TranslationAPI`'s `MAX_RETRIES = 3` remains active only for direct non-Engine
+  callers (`MTExt`, `Quick`, `CLI`).
 
 - **`google` is an explicit carve-out.** Its two endpoints are built with query
   parameters at call time and cannot be expressed as one stored address; the user can

@@ -18,7 +18,7 @@ EXTENDS Integers, FiniteSets, TLC
 CONSTANTS
   Units,             \* Model values: {u1, u2}
   MaxEpoch,          \* e.g. 2 (initial run + 1 reset/retry recovery)
-  MaxRetries,        \* e.g. 2 (models WINDOW.MAX_RETRIES = 3)
+  MaxRetries,        \* 2 (exact match to WINDOW.MAX_RETRIES = 2, Single Retry Owner 2-A)
   TimeoutStreakMax,  \* e.g. 2 (models WINDOW.TIMEOUT_STREAK_MAX = 5)
   MaxReqs            \* e.g. 3 (bound on total translate() invocations)
 

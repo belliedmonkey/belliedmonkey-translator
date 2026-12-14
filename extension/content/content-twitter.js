@@ -239,8 +239,9 @@ var TwitterTranslator = (() => {
     getCurrentTime: () => (activeVideo()?.currentTime || 0) * 1000,
     isPlaying: () => { const v = activeVideo(); return !!(v && !v.paused); },
     acquire,
-    // §2.4: X video / Spaces are HLS→MSE, so only the live tier applies.
+    // §2.4 (3-A): X video / Spaces are HLS→MSE (non-fetchable); suppress premature loading CTA.
     unavailableAction: AsrSource.offerFor(activeVideo, () => ui, () => ui.settings),
+    suppressEarlyOffer: () => !AsrSource.mediaUrl(activeVideo()),
     placeOverlay,
     anchorButton,
     fontPx,
@@ -248,7 +249,7 @@ var TwitterTranslator = (() => {
     translate: (text, s) => TranslationAPI.translate(
       text, s.targetLang || TranslationCore.DEFAULT_TARGET_LANG,
       TranslationAPI.resolveProvider(s.provider), s.apiKey || '', s.apiBaseUrl || '', s.apiModel || '',
-      { surface: 'web_caption', kind: 'subtitle', telemetry: true }),
+      { surface: 'web_caption', kind: 'subtitle', telemetry: true, maxRetries: 1 }),
     showButton: () => !TranslationCore.isMobileLayout(), // mobile: page FAB drives it
     syncNative,
     srtName: () => document.title,

@@ -20,10 +20,14 @@ const TICK_CSS = 'width:12px;display:inline-block;color:' + (PAL.overlayTick || 
 const SEP_CSS = 'height:1px;background:' + (PAL.overlayMenuSep || 'rgba(255,255,255,.12)') + ';margin:5px 0;';
 const HEAD_CSS = 'padding:6px 16px 2px;font-size:11px;color:' + (PAL.overlayMenuDim || '#9a9a9a') + ';';
 
-function rowEl(row) {
+function isCoarsePointer() {
+  try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (_) { return false; }
+}
+
+function rowEl(row, coarse) {
   const rr = document.createElement('div');
-  rr.style.cssText = ROW_CSS;
-  rr.addEventListener('mouseenter', () => { rr.style.background = PAL.overlayMenuHover || 'rgba(255,255,255,.1)'; });
+  rr.style.cssText = ROW_CSS + (coarse ? 'min-height:44px;box-sizing:border-box;' : '');
+  rr.addEventListener('mouseenter', () => { rr.style.background = PAL.overlayMenuHover || 'rgba(255,255,255,.11)'; });
   rr.addEventListener('mouseleave', () => { rr.style.background = 'none'; });
   const tk = document.createElement('span');
   tk.textContent = row.checked ? '✓' : '';
@@ -53,15 +57,24 @@ function headEl(label) {
 }
 
 function draw(container, rows) {
+  const coarse = isCoarsePointer();
   for (const row of rows || []) {
     if (row.kind === 'sep') container.appendChild(sepEl());
     else if (row.kind === 'head') container.appendChild(headEl(row.label));
-    else container.appendChild(rowEl(row));
+    else container.appendChild(rowEl(row, coarse));
   }
 }
 
 // 当前开着的菜单（open/close 命令式驱动，一次只有一个 —— 与旧实现同一单例语义）。
 let live = null;
+
+function menuHostParent(btn) {
+  try {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl && fsEl.tagName !== 'VIDEO' && (!btn || !fsEl.contains || fsEl.contains(btn))) return fsEl;
+  } catch (_) {}
+  return document.body;
+}
 
 export function open({ id, btn, rows, closeMenu }) {
   close(); // 防御双击竞态
@@ -76,16 +89,18 @@ export function open({ id, btn, rows, closeMenu }) {
   container.id = id;
   container.setAttribute('translate', 'no');
   container.style.cssText = `position:fixed;right:${right}px;${vpos};max-height:calc(100vh - 72px);overflow-y:auto;`
-    + `z-index:2147483000;min-width:210px;background:${PAL.overlayMenuBg || 'rgba(28,28,28,.97)'};`
-    + `border-radius:${PAL.overlayPanelRadius || '10px'};padding:6px 0;font-size:14px;`
-    + `color:${PAL.overlayMenuText || '#eee'};box-shadow:0 2px 12px rgba(0,0,0,.5);`;
+    + `z-index:2147483000;min-width:210px;background:${PAL.overlayMenuBg || 'rgba(28,28,28,1)'};`
+    + `border:1px solid ${PAL.overlayMenuSep || 'rgba(255,255,255,.12)'};`
+    + `border-radius:${PAL.overlayPanelRadius || '12px'};padding:6px 0;font-size:14px;`
+    + `color:${PAL.overlayMenuText || '#eee'};box-shadow:0 8px 28px rgba(0,0,0,.65);`;
   draw(container, rows);
-  document.body.appendChild(container);
+  menuHostParent(btn).appendChild(container);
   live = { container };
   // 点外关闭：与旧实现同一时序（setTimeout 0 后挂 document 级监听，命中即关并自摘）。
   setTimeout(() => {
     const off = (e) => {
-      if (!container.contains(e.target) && e.target.id !== btn.id) {
+      const hitBtn = btn && (btn.contains ? btn.contains(e.target) : (e.target === btn || e.target.id === btn.id));
+      if (!container.contains(e.target) && !hitBtn) {
         closeMenu();
         document.removeEventListener('click', off);
       }

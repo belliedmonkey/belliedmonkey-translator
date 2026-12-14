@@ -397,7 +397,7 @@ const DocView = (() => {
         ),
         targetLang: () => (settingsCache && settingsCache.targetLang) || s.targetLang || TranslationCore.DEFAULT_TARGET_LANG,
         selectActive: (us) => us.filter((u) => u.page === cur),
-        window: { AHEAD_MS: 0, GRACE_MS: 0, MAX_PER_TICK: 4, MAX_RETRIES: 3, RETRY_GAP_MS: 800 },
+        window: { AHEAD_MS: 0, GRACE_MS: 0, MAX_PER_TICK: 4, RETRY_GAP_MS: 800 },
         // §3.11 A：以前这里写死 ms: 0 —— 一个假的读数混在同一列里。文档这条路没有
         // 「从开启到第一段译文」可言（翻的是当前这一页），所以干脆不发这个字段。
         onOk: () => {

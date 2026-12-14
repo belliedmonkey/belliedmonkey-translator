@@ -73,9 +73,16 @@ var AsrSource = (() => {
   // posting the text to a transcription endpoint yields a meaningless 「无法读取该音频」
   // (measured 2026-09-07, iOS 17.2 Simulator, Apple's bipbop sample). Not a tier-A URL.
   const MANIFEST_RE = /\.(m3u8|mpd)(\?|#|$)/i;
+  function rawMediaSrc(el) {
+    return (el && (el.currentSrc || el.src)) || (el && el.querySelector && (el.querySelector('source') || {}).src) || '';
+  }
   function mediaUrl(el) {
-    const src = (el && (el.currentSrc || el.src)) || (el && el.querySelector && (el.querySelector('source') || {}).src) || '';
+    const src = rawMediaSrc(el);
     return /^https?:/i.test(src) && !MANIFEST_RE.test(src) ? src : '';
+  }
+  function isUnfetchableStream(el) {
+    const src = rawMediaSrc(el);
+    return !!src && !mediaUrl(el);
   }
   function fetchWithTimeout(url, init, ms) {
     const ctl = new AbortController();
@@ -385,6 +392,11 @@ var AsrSource = (() => {
       if (!el || !ui || !(el.duration >= MIN_DURATION_S)) return null;
       if (ui.streaming) return null;
       const c = cached;
+      // 3-A (domain-design §2.4, 2026-12-14): media fetchability checked BEFORE SttState.fileReady.
+      // Non-fetchable MSE/HLS/DASH streams (blob:, .m3u8, .mpd — 100% of YouTube & X) can never
+      // run extension cloud STT: Apple platforms route straight to App, non-Apple return null
+      // (clean 字幕不可用, never dead-ending in options.html#stt).
+      if (isUnfetchableStream(el)) return appPointer('notice');
       if (!c || !c.ok) {
         return { label: T('asr_needs_engine', '先在设置里选择转写引擎'), onClick: () => { track('notice', 'no_engine'); openOptions('#stt'); } };
       }
@@ -404,6 +416,7 @@ var AsrSource = (() => {
     if (!el) { track(lastSurface, 'no_media'); return { ok: false, reason: 'no_media' }; }
     if (!ui) return { ok: false, reason: 'busy' };
     if (ui.streaming) return { ok: false, reason: 'busy' };
+    if (isUnfetchableStream(el)) return { ok: false, reason: 'app_only' };
     if (!cached || !cached.ok) { track(lastSurface, 'no_engine'); return { ok: false, reason: 'no_engine' }; }
     lastFail = { code: '', el: null };
     prepareAudioContext(); // inside the gesture
