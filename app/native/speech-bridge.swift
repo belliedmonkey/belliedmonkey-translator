@@ -2017,10 +2017,10 @@ final class MTSystemSpeech: NSObject {
     /// 优质 > 增强 > 默认，正牌人声（com.apple.voice.* / ttsbundle）压过 eloquence / 音效声，地区全等再加一分。
     static func pick(lang: String, preferred: String) -> AVSpeechSynthesisVoice? {
         let all = AVSpeechSynthesisVoice.speechVoices()
-        if !preferred.isEmpty, let v = all.first(where: { $0.identifier == preferred }) { return v }
         let want = lang.lowercased()
         let base = want.split(separator: "-").first.map(String.init) ?? want
         let cands = all.filter { $0.language.lowercased() == want || $0.language.lowercased().hasPrefix(base + "-") || $0.language.lowercased() == base }
+        if !preferred.isEmpty, let v = cands.first(where: { $0.identifier == preferred }) { return v }
         func score(_ v: AVSpeechSynthesisVoice) -> Int {
             var n = tier(v) * 10
             let id = v.identifier

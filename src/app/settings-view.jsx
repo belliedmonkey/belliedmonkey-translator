@@ -1712,8 +1712,10 @@ export default function SettingsView() {
       });
     }));
     // 语音是「听得见才算通」，所以试听而不是探活——与扩展 options 的试听同义。
+    let ttsTestSeq = 0;
     $('btn-tts-test').addEventListener('click', async () => {
       const btn = $('btn-tts-test'), note = $('test-tts-note');
+      const seq = ++ttsTestSeq;
       btn.disabled = true;
       // 试听是**播放**不是探活，所以不走 EngineTest 的四条传输；但地址写错离线就能判，
       // 补这一句，语义不变（2026-09-21，#385 —— 与扩展 options 的试听同一处改动）。
@@ -1731,13 +1733,23 @@ export default function SettingsView() {
           voice: $('tts-voice').value,
         });
         // 设备内置朗读首次要下载模型：进度画在结果行上（四处首播同一个入口，§9.1.1），完了重画离线模型行
-        const r = await LearnTTS.speak(t('tts_test_sample', 'This is what your review cards will sound like.'), 'en', {
+        const sample = t('tts_test_sample', 'This is what your review cards will sound like.');
+        const sampleLang = (LearnTTS.scriptLang && LearnTTS.scriptLang(sample)) || 'en';
+        const r = await LearnTTS.speak(sample, sampleLang, {
           onProgress: (m) => { note.textContent = t('tts_pack_downloading', '正在下载离线朗读 · {lang} · {pct}%').replace('{lang}', m.locale || '').replace('{pct}', String(Math.round((Number(m.fraction) || 0) * 100))); },
         });
+        const playAt = Date.now();
         note.textContent = r.ok ? (r.fallback === 'lang' ? t('tts_test_ok_fallback', '播放中 · 离线朗读不含这门语言，用系统语音') : t('tts_test_ok', '播放中')) : ('✗ ' + LearnTTS.reason(r.reason, t));
         paintTtsPack($('tts-engine').value);
-        if (r.ok) await Promise.race([(r.done || Promise.resolve()).catch(() => {}),
-          new Promise((res) => setTimeout(res, 15000))]);
+        if (r.ok) {
+          await Promise.race([(r.done || Promise.resolve()).catch(() => {}),
+            new Promise((res) => setTimeout(res, 15000))]);
+          if (r.fallback !== 'lang') {
+            const left = Math.max(0, 600 - (Date.now() - playAt));
+            if (left === 0) { if (ttsTestSeq === seq) note.textContent = ''; }
+            else setTimeout(() => { if (ttsTestSeq === seq) note.textContent = ''; }, left);
+          }
+        }
       } finally { btn.disabled = false; }
     });
 
@@ -1888,7 +1900,8 @@ export default function SettingsView() {
         const sec = el.closest('#app-settings .sec');
         if (!home && !sec) continue;
         if (home) {
-          if (pageRef.current !== 'home') { pageRef.current = 'home'; setPage('home'); }
+          pageRef.current = 'home';
+          setPage('home');
         } else if (pageRef.current !== sec.id) {
           pageRef.current = sec.id;
           setPage(sec.id);
@@ -1927,7 +1940,11 @@ export default function SettingsView() {
   // setGen 只是给重渲染一个由头（静态标签的 t 在下一次渲染里换新 locale）。
   // 窄窗每次打开都回主屏；宽窗保留上次的组（侧栏就是导航）。
   useEffect(() => settingsModel.onSettingsShown(() => {
-    setPage((p) => (wideRef.current ? (p === 'home' ? 'sec-language' : p) : 'home'));
+    setPage((p) => {
+      const next = wideRef.current ? (p === 'home' ? 'sec-language' : p) : 'home';
+      pageRef.current = next;
+      return next;
+    });
     // 每次重新打开设置页都从存储判据出发：上次点过「用自己的 key」但没填 key 的
     // 界面意图不该跨一次打开活着（存储里 chat 槽还在用额度）。
     setKeyMode(false);
@@ -1935,8 +1952,16 @@ export default function SettingsView() {
     return paintNow();
   }), []);
 
-  // shell 要切「快速 / 详细」档（旧 setDetail 的时序位）；opts.keyMode 时同步切到引擎页并挂起一键卡。
+  // shell 要切「快速 / 详细」档（旧 setDetail 的时序位）；opts.keyMode 时同步切到引擎页并挂起一键卡；
+  // opts.pageOnly 时仅同步切页（如宽屏 openSettings('grant-card') 先挂出 sec-engines 内的 <GrantCard />），不动 detail 档位。
   useEffect(() => settingsModel.onDetailRequest((on, opts) => {
+    if (opts && opts.pageOnly) {
+      flushSync(() => {
+        pageRef.current = opts.pageOnly;
+        setPage(opts.pageOnly);
+      });
+      return Promise.resolve();
+    }
     if (opts && opts.keyMode) {
       flushSync(() => {
         pageRef.current = 'sec-engines';
@@ -2008,6 +2033,7 @@ export default function SettingsView() {
   // 一行一入口；行只负责 setPage。所有子页始终挂载（按字面量读控件、零 null 保护），
   // 切页只切 hidden。窄窗返回主屏，宽窗由侧栏切组（#settings-back 仍是「完成」）。
   function goPage(id) {
+    try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
     pageRef.current = id;
     setPage(id);
     if (id === 'sec-langpacks') { try { repaintEngineFields(); } catch (_) {} }

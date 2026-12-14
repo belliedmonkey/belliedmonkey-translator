@@ -4586,5 +4586,14 @@
   },
   "options_browser_ext_group": {
     "message": "Browser-Erweiterung"
+  },
+  "listen_clock_paused": {
+    "message": "Pausiert"
+  },
+  "listen_leave_confirm_paused": {
+    "message": "Pausiert. Beim Verlassen endet dieses Gespräch; bereits gehörte Sätze bleiben erhalten."
+  },
+  "subtitle_leave_confirm_paused": {
+    "message": "Pausiert. Beim Verlassen endet diese Untertitelsitzung; bereits gezeigte Zeilen bleiben erhalten."
   }
 }

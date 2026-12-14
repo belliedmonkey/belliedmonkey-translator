@@ -4587,5 +4587,14 @@
   },
   "options_browser_ext_group": {
     "message": "浏览器扩展专属"
+  },
+  "listen_clock_paused": {
+    "message": "已暂停"
+  },
+  "listen_leave_confirm_paused": {
+    "message": "已暂停。离开会结束这次对话，已听的句子保留。"
+  },
+  "subtitle_leave_confirm_paused": {
+    "message": "已暂停。离开会结束这次字幕，已出的句子保留。"
   }
 }

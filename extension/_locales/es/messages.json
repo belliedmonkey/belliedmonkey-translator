@@ -4586,5 +4586,14 @@
   },
   "options_browser_ext_group": {
     "message": "Extensión del navegador"
+  },
+  "listen_clock_paused": {
+    "message": "En pausa"
+  },
+  "listen_leave_confirm_paused": {
+    "message": "En pausa. Salir finalizará esta conversación; las frases ya escuchadas se conservan."
+  },
+  "subtitle_leave_confirm_paused": {
+    "message": "En pausa. Salir finalizará estos subtítulos; las líneas ya mostradas se conservan."
   }
 }

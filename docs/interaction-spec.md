@@ -2795,4 +2795,28 @@ App（iPhone / iPad / Mac）与浏览器扩展（桌面 Chrome / Firefox / Safar
 4. **学习库与本机数据平权 + 选项 3A 清理（BEL-359）**：**彻底移除未接线的 `#review-remind` 控件与 `learnReviewRemind` schema 键（选项 3A）**；统一 `ttsRate` 数值类型与 `targetLang` 首项「跟随界面语言」，为扩展补齐 `#doc-prefetch` 开关。双端统一渲染 `src/shared/settings/CorpusDataSection.jsx`：50MB 云同步配额条（`LearnSync.usage()`）、存储压力告警（`LearnStore.pressure()`）、三阶段长段卡拆分（`splitLongItems → healUnalignable → healByRetranslate`）、`.mtlearn` 导出/导入、`tr:*` 翻译缓存清除、清空学习库、以及回读验净的「清除本机全部数据」（App 侧同步清 `DocStore` / `AppVault` / `AppSecureStore` / `Quota` / `LearnSync`）。全域零 `window.confirm`（统一走 `LearnDialog.confirm`），零裸 hex 颜色（100% Organic 共享 token）。
 5. **存储与读失败告警收口（BEL-360）**：`SettingsStore.has(key)` 精确区分「存储真实落键」与「schema 默认兜底」；App 设置页迁移经 `SettingsStore` 读写并在 `status === 'error'` 时展示与扩展同口径的 `#setup-note` 读失败告警条。
 
+## App 顶层视图排他、听译 ↔ 设置往返、弹窗与朗读细节（BEL-346 Batch 1 · 2026-12-13）
+
+覆盖全部三形态（窄 `< 720px` iPhone / 分屏；宽 `≥ 720px` iPad 触控；宽 `≥ 720px` Mac 指针）：
+
+1. **7 个顶层视图严格互斥（`visibleCount === 1`）**：App 的七个顶层视图 `#signed-in`、`#signed-out`、`#app-settings`、`#app-listen`、`#app-docs`、`#app-drive`、`#review-view` 在任意时刻只能有一个处于 `!hidden` 状态。从任意子视图（含听译/字幕内额度用尽引导「去看额度 / 换自己的 key」、换引擎入口、播客未配语音入口、文档/复习内进设置）调用 `openSettings(anchorId)` 时，必须收起其余全部 6 个视图再展示 `#app-settings`；宽屏下锚点若落于 `#settings-home`（如 `#grant-card`）同样同步切换 `pageRef` 并显露目标卡。
+2. **听译/字幕 ↔ 设置往返（选项 1A，2026-12-13 用户裁定）**：
+   - 从 `#app-listen` 跳往设置页时，立即暂停当前收音与朗读并隐藏 iOS 原生 PiP 预览，但**保留当前会话与已听/已译句子**；
+   - 在设置页配好自有 Key / 切换引擎后关闭设置页（点「完成」/「返回」），直接返回 `#app-listen`，重读最新翻译与朗读配置、自动解除已解决的额度/鉴权停机并重试失败句，iOS 字幕模式恢复 PiP 预览；
+   - 若用户在设置页内退出登录，关闭设置或收到退登事件时立即结束保留的听译会话并返回 `#signed-out`。
+3. **共享模态框（`LearnDialog`）与 iOS PiP 防穿透**：
+   - 模态框在 `WKWebView`（macOS / iOS）下不得在容器上加 `aria-modal="true"`（会触发 WebKit AX 树整体折叠为 0 节点）；改以 `role="dialog"` + `aria-labelledby` + 背景同级节点 `inert` + Tab 焦点循环实现模态隔离；
+   - iOS 字幕模式下弹出离开确认框前先隐藏原生 PiP 预览层，取消离开后立即恢复，避免系统画中画占位层遮挡对话框。
+4. **朗读与试听体验**：
+   - 系统语音未显式指定音色时，`LearnTTS.pickVoice` 压低 macOS 搞怪特效与 Eloquence 音色（如 `Albert`、`Bad News`、`Zarvox` 等），优先自然人声；
+   - 扩展与 App 设置页「试听一句」按示例文案的主导文字系自动判定语言（中文示例不再强送 `'en'`），播完后清空「播放中」状态，切换设置分栏或离开/关闭页面时立即停止试听；
+   - App 壳初始化探测离线包时不得覆写全局 `LearnTTS.config`，听译会话按存储同步真实朗读配置（不再误把已配引擎覆盖为离线模型）；
+   - 离开复习页或停止/播完 `<audio>` 时释放媒体源并清零 `navigator.mediaSession`，防止 iOS 控制中心残留过期的「大肚猴翻译 · 复习」播放卡片（不影响 `#app-drive` 后台锁屏朗读）。
+5. **状态文案、排版与深色画布**：
+   - 实时字幕历史区「识别原文」折叠钮与原文固定排在译文与原句下方（`order: 3/4`），浅灰高对比配色；
+   - 听译/字幕暂停态离开确认框写明「已暂停」，对话页未开始/已暂停时的上方状态栏不再误写「正在说…」；
+   - 文档列表加载防并发竞态，避免免责说明与空状态重复渲染；
+   - App 壳 `html` 根画布与首帧内联样式同步支持深色暖棕底（`#2a211c`），窄屏滚动超出一屏不露浅米色底。
+
+
 
