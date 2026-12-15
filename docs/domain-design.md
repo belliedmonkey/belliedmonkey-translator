@@ -2384,3 +2384,24 @@ React 页挂载尚未翻转的共享渲染器时：ref 容器挂载，React **�
    - **esbuild metafile 对账门扩展**：校验扩展 `options` 产物与 App UI 产物必须同源引入 `src/shared/settings/{SettingsShell,AdvancedParams,CorpusDataSection}.jsx`、`src/shared/engine-fields-view.jsx`、`src/shared/grant-view.jsx`、`src/shared/grant.js`、`src/shared/account-cleanup.js`。
    - **新增 `test/settings-parity.test.js`**：跨宿主静态与行为门禁，钉死 `SETTINGS_SCHEMA` 双端对齐、零 `window.confirm`、`EngineTest` `surface` 与 `keyOwner` 隔离、`QuickSetup` `{ok,data}` 契约、以及 `learnReviewRemind` / `reqCustomParams` UI 不回潮。
    - **§10.4 `hidden` 与既有 id 纪律不变**：两端所有既定测试与原生桥锚点 id 保持始终挂载，仅以派生 `hidden` 切换可见性。
+
+#### 10.10.1 双端设置页样式、导航、主题与 4 槽语义彻底收口（BEL-371 — 2026-12-15 已过人审）
+
+> **Status**：2026-12-15 获用户本人人工评审签署（原话「A1 + A2 + A3 + A4 全部签署」），通过可交互三形态抛弃式原型（390px 窄 / 820px iPad 触控 / 1100px Mac·扩展指针）拍板后转入生产实施。
+> **问题**：Wave 1 后仍有 20 处非有意漂移：CSS 分叉导致 `<AdvancedParams>` 在 App 侧缺样式、状态胶囊 `--field` 隐形、宽屏深色冷暖分裂、宽屏浅组多出冗余子菜单且下钻子页无返回面包屑、扩展宽屏 `GrantCard` 与 `QuickSetup` 同屏堆叠且「用自己的 key」跳外网、App 缺第 4 槽 `notesProvider` 且主槽 `grantOnly` 进分项丢失、两端手贴 `bmg_` 策略分裂。
+
+1. **共享样式单源（`src/shared/settings/settings.css`）与暖棕黑统一（A2）**：
+   - 新增 **`src/shared/settings/settings.css`** 作为双端共享设置组件的唯一样式源（100% Organic CSS 变量、零裸 hex），构建期由 `build.js` 拼入 `dist/options/options.css`、由 `build/app-bundle.js` 拼入 `dist-app/Style.css`（零新增输出文件，不触动 Safari `pbxproj`）。
+   - `build/palette.config.js` 注册暖棕黑深色色阶（`#2a211c` / `#3a2f28` / `#4a3a30` / `#f7efe6` / AA 危险红 `#ff8585`），导出 `warmDarkTokensCss()` 供扩展选项页与 App 共享，终止深色冷暖分裂并纳入 `test/palette-contrast.test.js` AA 门禁。
+   - 严格区分三形态媒体查询：`<720px` 窄屏与 `≥720px` 触控宽屏（iPad）统一保持 `≥44pt` 命中区、51×31 `--sage` 开关、不依赖 hover；仅 `@media (min-width: 720px) and (hover: hover) and (pointer: fine)`（Mac / 桌面扩展）切 40×24 指针开关、28px 分段 tab 与 hover 反馈。
+2. **方案 A 宽屏结构、面包屑、互斥卡与默认落点（A1 + A4）**：
+   - 双端宽屏（`≥720px`）默认落点统一为 **`#sec-engines`**（侧栏高亮「功能」）。
+   - 宽屏浅组（`语言`、`朗读与复习`、`账号与数据`、`关于`）直接平铺内容卡片，零多余二级入口行；窄屏仍保持按行下钻。仅「功能」组在宽屏下钻至各功能子页，并在右栏顶部渲染共享面包屑 **`#settings-wide-crumb`**（`‹ 功能 / <子页>`），消除宽屏死胡同。
+   - 双端 `#sec-engines` 中 `<GrantCard />`（含中国版 `officialCard`）与 `#quick-setup-card` 严格互斥：点「用自己的 key」在页内就地切到 `#quick-setup-card`（不再外跳），底部保留「改用免费额度」切回。
+   - App `auxRows` 同步监听 `#g-quick`，iOS 端隐藏不可用的「快速翻译」行；`#sec-feedback` 归入「关于」并补齐「GitHub 讨论区」；两宿主去除窄/宽重复大标题。
+3. **4 引擎槽对齐、主槽 `grantOnly` 保活与 `bmg_` 手贴统一拦截（A3）**：
+   - App 主翻译槽（`#notes-provider` → `provider`）改用完整 chat 提供方列表，由 `EngineFields.populate` 保留已选中的 `grantOnly` 条目，修复免费额度切入分项档时回落「不使用」的回归。
+   - App 在 `#g-notes` 内增设默认折叠的第 4 可选槽 **`#explain-block`（解析这句（可选））**，经共享 `renderEngineFields`（`ids` 覆写为 `explain-*`）读写 `notesProvider / notesApiKey / notesBaseUrl / notesModel / notesKeyOwner`；`LearnNotes.configure` 统一经 `LearnNotes.resolveConfig` 生效。
+   - 双端 API Key 输入框统一拦截用户手动粘贴 `^bmg_` 令牌（扩展由 `options-model.keyOwnerPatch`、App UI 层由 `settings-model.isManualGrantPaste` 守卫；model 层 `saveModelKey` 仍保留领取路径的 `bmg_` 归属映射）。
+   - App 补齐浮动 `<SettingsToast>`、测试前 flush 高级参数与 TTS 草稿、`<CorpusDataSection>` 语音缓存与目标语解析、`QuickSetup` 目标语与读失败禁用、`goDeps` 不覆写 `optDetailMode`，并移除已由共享孤岛接管的重复 `wireShapeHint`。
+4. **单源 CSS 对账门禁**：`test/settings-parity.test.js` 扩展校验 `src/shared/settings/settings.css` 存在且零裸 hex、已被 `build.js` 与 `build/app-bundle.js` 同源引入，并钉住 A1/A2/A3/A4 与暖棕黑 AA 对比度不回潮。

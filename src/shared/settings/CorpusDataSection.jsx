@@ -452,29 +452,31 @@ export default function CorpusDataSection({
         </div>
         <div id={ids.pressure} className="cache-status" hidden={!pressureLine}>{pressureLine}</div>
 
-        <button id={ids.exportBtn} type="button" className={btnCls}
-          disabled={isBusy(ids.exportBtn)} onClick={onExport}>
-          {t('learn_export', '导出学习库')}
-        </button>
-        <button id={ids.importBtn} type="button" className={btnCls}
-          disabled={isBusy(ids.importBtn)} onClick={onImportClick}>
-          {t('learn_import', '从文件导入')}
-        </button>
-        <input type="file" id={ids.importFile} ref={fileRef}
-          accept=".mtlearn,.jsonl,.gz" hidden onChange={onImportFile} />
+        <div className="corpus-actions">
+          <button id={ids.exportBtn} type="button" className={btnCls}
+            disabled={isBusy(ids.exportBtn)} onClick={onExport}>
+            {t('learn_export', '导出学习库')}
+          </button>
+          <button id={ids.importBtn} type="button" className={btnCls}
+            disabled={isBusy(ids.importBtn)} onClick={onImportClick}>
+            {t('learn_import', '从文件导入')}
+          </button>
+          <input type="file" id={ids.importFile} ref={fileRef}
+            accept=".mtlearn,.jsonl,.gz" hidden onChange={onImportFile} />
 
-        <button id={ids.split} type="button" className={btnCls}
-          disabled={isBusy(ids.split)} onClick={onSplitLong}>
-          {t('learn_split_long', '拆分长段卡')}
-        </button>
-        <button id={ids.clean} type="button" className={btnCls}
-          hidden={cleanState.hidden} disabled={isBusy(ids.clean)} onClick={onCleanKnown}>
-          {cleanState.label || t('app_set_clean_known', '清理已掌握的卡')}
-        </button>
-        <button id={ids.clear} type="button" className={dangerCls}
-          disabled={isBusy(ids.clear)} onClick={onClearLearn}>
-          {t('learn_clear', '清空学习库')}
-        </button>
+          <button id={ids.split} type="button" className={btnCls}
+            disabled={isBusy(ids.split)} onClick={onSplitLong}>
+            {t('learn_split_long', '拆分长段卡')}
+          </button>
+          <button id={ids.clean} type="button" className={btnCls}
+            hidden={cleanState.hidden} disabled={isBusy(ids.clean)} onClick={onCleanKnown}>
+            {cleanState.label || t('app_set_clean_known', '清理已掌握的卡')}
+          </button>
+          <button id={ids.clear} type="button" className={dangerCls}
+            disabled={isBusy(ids.clear)} onClick={onClearLearn}>
+            {t('learn_clear', '清空学习库')}
+          </button>
+        </div>
       </section>
 
       <section className={host === 'app' ? 'sgroup' : 'card'} id={ids.cacheCard}>
@@ -484,29 +486,37 @@ export default function CorpusDataSection({
         <p className={host === 'app' ? 'note' : 'hint'}>
           {t('options_cache_hint', '翻译结果会缓存 12 小时以减少 API 请求。')}
         </p>
-        <button id={ids.clearCache} type="button" className={dangerCls}
-          disabled={isBusy(ids.clearCache)} onClick={onClearCache}>
-          {t('options_clear_cache', '清除翻译缓存')}
-        </button>
+        <div className="corpus-actions">
+          <button id={ids.clearCache} type="button" className={dangerCls}
+            disabled={isBusy(ids.clearCache)} onClick={onClearCache}>
+            {t('options_clear_cache', '清除翻译缓存')}
+          </button>
+        </div>
         <div id={ids.cacheStatus} className="cache-status">{cacheStatus}</div>
 
         {showAudioCache ? (
           <>
             <div id="tts-cache" className="cache-status">{ttsCacheLine}</div>
-            <button id="btn-clear-tts" type="button" className="btn-danger"
-              disabled={ttsClearBusy} onClick={onClearTts}>
-              {t('tts_clear_cache', '清空语音缓存')}
-            </button>
+            <div className="corpus-actions">
+              <button id="btn-clear-tts" type="button" className={dangerCls}
+                disabled={ttsClearBusy} onClick={onClearTts}>
+                {t('tts_clear_cache', '清空语音缓存')}
+              </button>
+            </div>
           </>
         ) : null}
 
         <p id={ids.wipeHint} className="note">
-          {t('options_wipe_hint', '删除 App 不会清除这里的数据。要彻底清干净，先在这里清除。')}
+          {host === 'app'
+            ? t('app_wipe_hint', '清除本机学习库、文档、离线缓存与密钥；云端已同步的数据不受影响。')
+            : t('options_wipe_hint_ext', '卸载扩展会自动清除扩展本地存储；若要在不卸载前清空本机学习库、缓存与密钥，点此即可。')}
         </p>
-        <button id={ids.wipeBtn} type="button" className={dangerCls}
-          disabled={isBusy(ids.wipeBtn)} onClick={onWipeAll}>
-          {t('options_wipe_all', '清除本机全部数据')}
-        </button>
+        <div className="corpus-actions">
+          <button id={ids.wipeBtn} type="button" className={dangerCls}
+            disabled={isBusy(ids.wipeBtn)} onClick={onWipeAll}>
+            {t('options_wipe_all', '清除本机全部数据')}
+          </button>
+        </div>
       </section>
     </>
   );

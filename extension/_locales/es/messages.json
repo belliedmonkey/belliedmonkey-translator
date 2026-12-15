@@ -2232,7 +2232,7 @@
     "message": "Qué se envía"
   },
   "telemetry_hint": {
-    "message": "Solo qué funciones se usan, en qué navegador y si una traducción tuvo éxito o falló; nunca las páginas que lees, el texto, las direcciones, tus claves ni tu cuenta. Desactivarlo borra lo que envió este dispositivo."
+    "message": "Solo qué funciones se usan, en qué plataforma y si una traducción tuvo éxito o falló; nunca las páginas que lees, el texto, las direcciones, tus claves ni tu cuenta. Desactivarlo borra lo que envió este dispositivo."
   },
   "diag_section": {
     "message": "Registro de diagnóstico"
@@ -4595,5 +4595,14 @@
   },
   "subtitle_leave_confirm_paused": {
     "message": "En pausa. Salir finalizará estos subtítulos; las líneas ya mostradas se conservan."
+  },
+  "app_wipe_hint": {
+    "message": "Borra la biblioteca local, los documentos, las cachés sin conexión y las claves API de este dispositivo. Los datos sincronizados en la nube no se ven afectados."
+  },
+  "options_wipe_hint_ext": {
+    "message": "Eliminar la extensión borra automáticamente su almacenamiento local; usa este botón para borrar tu biblioteca local, cachés y claves sin desinstalarla."
+  },
+  "grant_manual_paste_blocked": {
+    "message": "Los tokens de crédito gratuito se emiten automáticamente y no se pueden pegar aquí. Usa el crédito gratuito en Configuración rápida o introduce tu propia clave API."
   }
 }

@@ -585,7 +585,7 @@ function buildSuiteScript(isWide, iters) {
     await settle();
 
     // 5. UI Language Live Switch (#ui-lang)
-    await openSettingsSubpage('sec-ui-lang', 'settings-row-ui-lang', 'sec-language', 'wide-row-ui-lang');
+    await openSettingsSubpage('sec-ui-lang', 'settings-row-ui-lang', 'sec-language', null);
     for (let i = 0; i < N; i++) {
       const nextLang = (i % 2 === 0) ? 'en' : 'zh_CN';
       const wantPrefix = (nextLang === 'en') ? 'en' : 'zh';

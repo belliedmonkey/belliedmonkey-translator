@@ -152,11 +152,13 @@ describe('每个地址输入框都挂了失焦判定', () => {
     ok(blockAfter(src, "addEventListener('blur'", 200).length > 0, '没有挂 blur');
   });
 
-  test('App：三个槽各挂一次（settings-view.jsx 的接线段，进不了那个组件）', () => {
+  test('App：四个槽统一经共享 renderEngineFields 挂载失焦判定（不再手写重复 wireShapeHint）', () => {
     const src = strip(read('src/app/settings-view.jsx'));
-    for (const id of ['notes-base-url', 'stt-base-url', 'tts-base-url']) {
-      ok(src.includes("wireShapeHint('" + id + "'"), id + ' 没挂失焦判定');
+    ok(src.includes('renderEngineFields('), 'settings-view.jsx 未调用共享 renderEngineFields');
+    for (const ref of ['ttsCoreRef', 'notesCoreRef', 'explainCoreRef', 'sttCoreRef']) {
+      ok(src.includes(`ref: ${ref}`), `${ref} 未接入 renderEngineFields 失焦校验`);
     }
+    ok(!src.includes('function wireShapeHint('), 'settings-view.jsx 不应再保留重复的 wireShapeHint');
   });
 });
 

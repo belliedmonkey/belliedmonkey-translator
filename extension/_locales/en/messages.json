@@ -2232,7 +2232,7 @@
     "message": "What is sent"
   },
   "telemetry_hint": {
-    "message": "Only which features are used, on which browser, and whether a translation succeeded or failed — never the pages you read, the text, the addresses, your keys or your account. Turning it off deletes what this device sent."
+    "message": "Only which features are used, on which platform, and whether a translation succeeded or failed — never the pages you read, the text, the addresses, your keys or your account. Turning it off deletes what this device sent."
   },
   "diag_section": {
     "message": "Diagnostic log"
@@ -4595,5 +4595,14 @@
   },
   "subtitle_leave_confirm_paused": {
     "message": "Paused. Leaving ends this subtitle session; lines already shown are kept."
+  },
+  "app_wipe_hint": {
+    "message": "Clears the local library, documents, offline caches, and API keys on this device. Cloud-synced data is unaffected."
+  },
+  "options_wipe_hint_ext": {
+    "message": "Removing the extension clears its local storage automatically; use this button to erase your local library, caches, and keys without uninstalling."
+  },
+  "grant_manual_paste_blocked": {
+    "message": "Free-credit tokens are issued automatically and cannot be pasted here. Use Free Credit in Quick Setup, or enter your own API key."
   }
 }

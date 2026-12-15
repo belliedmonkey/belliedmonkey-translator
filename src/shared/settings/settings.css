@@ -1,0 +1,747 @@
+/* src/shared/settings/settings.css — 双端唯一共享设置样式源（BEL-371 / §10.10.1）。
+ *
+ * 构建时由 build.js 拼入 dist/options/options.css，由 build/app-bundle.js 拼入
+ * dist-app/Style.css（两宿主零分叉，由 test/settings-parity.test.js CSS 对账门钉住）。
+ *
+ * 纪律：
+ *   · 100% Organic CSS 变量（零裸 hex；深色暖棕黑由 palette.config.js warmDarkTokensCss() 注入）。
+ *   · 三形态统一口径：
+ *       - 窄（<720px）：单栏、全触控 ≥44pt、开关 51×31、隐藏重复 .sec-head。
+ *       - 宽 · iPad（≥720px 触控）：220px 侧栏与分段 tab 全部 ≥44pt、不依赖 hover、开关 51×31。
+ *       - 宽 · Mac / 扩展桌面（≥720px 且 (hover: hover) and (pointer: fine)）：
+ *         40×24 指针开关、紧凑 segmented、hover 反馈（行命中区仍 ≥44px）。
+ */
+
+/* ─── 1. 窄屏消除重复标题（扩展 + App 双端一致；带 #mode-tabs 的 .sec-head--tabs 仅藏标题留 tab） ── */
+@media (max-width: 719.98px) {
+  .options-shell .settings-pane > .sec-head:not(.sec-head--tabs),
+  #app-settings .settings-pane > .sec-head:not(.sec-head--tabs) {
+    display: none;
+  }
+  .options-shell .settings-pane > .sec-head--tabs > .sec-title,
+  #app-settings .settings-pane > .sec-head--tabs > .sec-title {
+    display: none;
+  }
+  #app-settings .settings-pane > .sec-head--tabs {
+    display: flex;
+    margin: 0 0 12px;
+  }
+}
+
+/* ─── 2. 宽屏子页面包屑返回栏（BEL-371 A1 / 消灭宽屏下钻死胡同） ───────────── */
+#settings-wide-crumb {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  min-height: 44px;
+}
+#settings-wide-crumb-back {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0 2px 0 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--link);
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 8px;
+}
+.settings-wide-crumb-sep {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.settings-wide-crumb-cur {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ─── 3. 共享状态胶囊（修复 App 原 --field = --card-bg 隐形问题） ──────────── */
+.options-shell .settings-row-badge,
+#app-settings .settings-row-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.options-shell .settings-row-badge--ok,
+.options-shell .settings-row-badge--grant,
+#app-settings .settings-row-badge--ok,
+#app-settings .settings-row-badge--grant {
+  background: var(--section-bg);
+  color: var(--sage-text);
+}
+.options-shell .settings-row-badge--bad,
+#app-settings .settings-row-badge--bad {
+  background: var(--section-bg);
+  color: var(--danger);
+}
+.options-shell .settings-row-badge--muted,
+#app-settings .settings-row-badge--muted {
+  background: var(--section-bg);
+  color: var(--text-secondary);
+}
+
+/* ─── 4. 共享开关（单一口径：触控 51×31，指针 40×24，全端 --sage） ─────────── */
+.options-shell .switch,
+#app-settings .switch {
+  position: relative;
+  display: inline-block;
+  width: 51px;
+  height: 31px;
+  min-width: 51px;
+  flex: none;
+  margin: 0;
+  padding: 0;
+}
+.options-shell .switch input,
+#app-settings .switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.options-shell .switch .slider,
+#app-settings .switch .slider {
+  position: absolute;
+  inset: 0;
+  background: var(--switch-track, var(--border));
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+.options-shell .switch .slider::before,
+#app-settings .switch .slider::before {
+  content: '';
+  position: absolute;
+  width: 27px;
+  height: 27px;
+  left: 2px;
+  top: 2px;
+  background: var(--switch-knob, var(--card-bg));
+  border-radius: 50%;
+  transition: transform 0.16s ease;
+  box-shadow: var(--shadow-sm);
+}
+.options-shell .switch input:checked + .slider,
+#app-settings .switch input:checked + .slider {
+  background: var(--sage);
+}
+.options-shell .switch input:checked + .slider::before,
+#app-settings .switch input:checked + .slider::before {
+  transform: translateX(20px);
+}
+.options-shell .switch input:disabled + .slider,
+#app-settings .switch input:disabled + .slider {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ─── 5. 共享 <AdvancedParams />（彻底修复 App 端缺样式与扩展折行/字体） ──── */
+.options-shell .adv-params-panel:not([hidden]),
+#app-settings .adv-params-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.options-shell .adv-params-panel .field,
+#app-settings .adv-params-panel .field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.options-shell .adv-params-panel .field:last-child,
+#app-settings .adv-params-panel .field:last-child {
+  margin-bottom: 0;
+}
+.options-shell .adv-params-panel .field.row,
+#app-settings .adv-params-panel .field.row,
+.options-shell .field.row,
+#app-settings .field.row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  min-height: 44px;
+}
+.options-shell .adv-params-panel .field.row > label:first-child,
+#app-settings .adv-params-panel .field.row > label:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.options-shell .adv-params-panel .field.row > .hint,
+#app-settings .adv-params-panel .field.row > .hint,
+.options-shell .field.row > .hint,
+#app-settings .field.row > .hint {
+  flex: 1 0 100%;
+  margin: 0;
+}
+.options-shell .adv-params-panel .hint,
+#app-settings .adv-params-panel .hint,
+#app-settings .hint {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.options-shell .adv-params-panel .optional,
+#app-settings .adv-params-panel .optional,
+#app-settings .optional {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+/* 高级参数按钮左对齐 + 展开/收起指示，不让 App 宽屏 .field > button { margin-left: auto } 推到最右端 */
+#app-settings .adv-params-panel > .field > #btn-advanced,
+.options-shell .adv-params-panel > .field > #btn-advanced {
+  align-self: flex-start;
+  margin-left: 0;
+}
+#app-settings #btn-advanced::after,
+.options-shell #btn-advanced::after {
+  content: ' ▸';
+  display: inline-block;
+  margin-left: 4px;
+}
+#app-settings #btn-advanced[aria-expanded="true"]::after,
+.options-shell #btn-advanced[aria-expanded="true"]::after {
+  content: ' ▾';
+}
+/* 统一 <select> 内嵌箭头与 App 表单下拉胶囊样式（保留 .settings-field-row > select 细行无框样式） */
+.options-shell select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 38px;
+  background-image: var(--select-caret);
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 8px;
+}
+#app-settings .field > select,
+#app-settings .ef-row > select,
+#app-settings .qs-row > select,
+#app-settings .adv-params-panel select {
+  min-height: 44px;
+  padding: 10px 38px 10px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14.5px;
+  line-height: 1.3;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: var(--select-caret);
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 8px;
+}
+#app-settings .subblock .field {
+  margin-top: 10px;
+}
+/* 整段转写 grantOnly 隐藏 Key 行后，测试连接与下拉框保底 12px 呼吸间距（BEL-371 Stage B） */
+.options-shell #stt-config {
+  margin-top: 12px;
+}
+/* 一键配置卡左沿对齐与控件等高（平台 select 与 API 密钥 input 均 44px） */
+.options-shell .qs-row label,
+#app-settings .qs-row label {
+  min-width: 5.5em;
+}
+#app-settings .qs-row > input {
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 14.5px;
+  line-height: 1.3;
+  box-sizing: border-box;
+}
+/* 试听 / 测试连接状态行：扩展侧保底 22px 消除播放中跳动；App 侧空状态折叠消除 73px 死白 */
+.options-shell #test-tts-note {
+  min-height: 22px;
+}
+.options-shell #test-stt-note,
+.options-shell #test-provider-note,
+.options-shell #test-notes-note {
+  min-height: 20px;
+}
+#app-settings #test-tts-note {
+  margin: -6px 0 0;
+  min-height: 20px;
+}
+#app-settings #test-notes-note:empty,
+#app-settings #test-explain-note:empty,
+#app-settings #test-stt-note:empty {
+  display: none;
+}
+/* 关于页链接分隔点留白 + 账号页免费额度摘要左对齐 */
+.options-shell #about-links .sep,
+#app-settings #sec-about .sep {
+  margin: 0 8px;
+  color: var(--text-secondary);
+}
+.options-shell #sync-section #grant-summary button.link-btn {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 4px 0;
+  min-height: 36px;
+}
+/* 翻译提示框统一用正文比例字体（退役旧 JSON 等宽字），两端同形 */
+.options-shell textarea,
+#app-settings textarea,
+.options-shell .adv-params-panel textarea,
+#app-settings .adv-params-panel textarea {
+  width: 100%;
+  max-width: none;
+  min-height: 76px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+  box-sizing: border-box;
+}
+#app-settings .adv-params-panel .field > input:not([type="checkbox"]),
+#app-settings .adv-params-panel .field > select {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 240px;
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+.options-shell .adv-presets,
+#app-settings .adv-presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.options-shell .adv-preset-btn,
+#app-settings .adv-preset-btn {
+  padding: 6px 14px;
+  min-height: 36px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--section-bg);
+  color: var(--text);
+  cursor: pointer;
+}
+.options-shell .adv-preset-btn.active,
+#app-settings .adv-preset-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-track);
+  color: var(--accent-deep);
+}
+
+/* ─── 6. 共享 <CorpusDataSection /> 样式（修复双端缺失类名与按钮无间距） ────── */
+.options-shell .cache-status,
+#app-settings .cache-status {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 4px 0 8px;
+  min-height: 20px;
+}
+.options-shell .note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+.options-shell .corpus-actions,
+#app-settings .corpus-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.options-shell .corpus-quota-box,
+#app-settings .corpus-quota-box {
+  margin: 8px 0 12px;
+}
+
+/* ─── 7. 共享 <EngineFields /> 样式（全端竖排 + ≥44pt 眼睛钮） ──────────────── */
+.options-shell .ef-slot,
+#app-settings .ef-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.options-shell .ef-row:not([hidden]),
+#app-settings .ef-row:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+/* 覆盖 engine-fields.js 注入的 flex:1 1 8em（横向基线在竖排里会变成 128px 高度） */
+.options-shell .ef-row > select,
+.options-shell .ef-row > input,
+.options-shell .ef-row > .input-row,
+#app-settings .ef-row > select,
+#app-settings .ef-row > input,
+#app-settings .ef-row > .input-row {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+}
+.options-shell .ef-row label,
+#app-settings .ef-row label {
+  opacity: 1;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin: 0;
+}
+.options-shell .ef-eye,
+#app-settings .ef-eye {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+/* ─── 8. 共享语速滑块与每天新卡步进器（扩展端与 App 统一） ────────────────── */
+.options-shell .settings-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.options-shell input[type="range"].settings-rate-range {
+  flex: 1 1 auto;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--accent-track);
+  accent-color: var(--accent);
+}
+.options-shell input[type="range"].settings-rate-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--card-bg);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+.options-shell .settings-rate-out {
+  min-width: 42px;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.options-shell .settings-stepper,
+#app-settings .settings-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.options-shell .settings-stepper button,
+#app-settings .settings-stepper button {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--section-bg);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.options-shell .settings-stepper input[type="number"] {
+  width: 4em;
+  max-width: 4em;
+  padding: 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+.options-shell .settings-stepper input[type="number"]::-webkit-inner-spin-button,
+.options-shell .settings-stepper input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ─── 9. 共享「一键 | 分项」触控命中区（<720px & iPad 宽屏 ≥44pt） ─────────── */
+.options-shell .mode-tabs button,
+#app-settings .mode-tabs button {
+  min-height: 44px;
+}
+
+/* ─── 10. 共享浮动 Toast（双端统一保存反馈，零裸 hex） ──────────────────────── */
+.settings-toast,
+.options-shell .toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--text);
+  color: var(--bg);
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: var(--shadow-sm);
+  z-index: 9999;
+}
+.settings-toast.show,
+.options-shell .toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ─── 11. 共享 #setup-note 读失败条（双端统一语义 token，零裸 hex） ─────────── */
+.options-shell .setup-note,
+#app-settings #setup-note {
+  margin: 0 0 14px;
+  padding: 12px 15px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--sage);
+  background: var(--section-bg);
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.options-shell .setup-note.warn,
+#app-settings #setup-note.warn {
+  border-color: var(--danger);
+  background: var(--card-bg);
+  color: var(--danger);
+}
+
+/* ─── 11b. 共享子块（4 槽「解析这句（可选）」等），窄宽同形 ────────────────── */
+#app-settings .subblock,
+.options-shell .subblock {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--section-bg);
+}
+#app-settings .subblock .lbl,
+.options-shell .subblock .lbl {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin: 0 0 10px;
+}
+#app-settings .subblock > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+#app-settings .subblock > summary::-webkit-details-marker {
+  display: none;
+}
+#app-settings .subblock > summary::after {
+  content: '›';
+  font-size: 16px;
+  transition: transform 0.15s ease;
+}
+#app-settings .subblock[open] > summary::after {
+  transform: rotate(90deg);
+}
+#app-settings .subblock[open] > summary {
+  margin-bottom: 10px;
+}
+
+/* ─── 12. 宽屏（≥720px：iPad 触控 & Mac/扩展共用） ────────────────────────── */
+@media (min-width: 720px) {
+  /* 宽屏子页面包屑返回栏在右栏顶部可见 */
+  #settings-wide-crumb:not([hidden]) {
+    display: flex;
+  }
+
+  /* iPad 宽屏触控安全：侧栏项 & 顶栏返回键保持 ≥44pt（不依赖 hover） */
+  #app-settings .settings-nav-item,
+  .options-shell .settings-nav-item {
+    min-height: 44px;
+  }
+  #app-settings #settings-page-back {
+    min-height: 44px;
+  }
+
+  /* 修复 App 宽屏 Grid 行布局：
+   *   Row 1: #settings-page-back（左）+ #settings-wide-crumb（padding-left:88px）或 .sec（无面包屑/告警时与 BEL-217 兼容）
+   *   Row 2: #setup-note（读失败告警，默认 hidden 零高）
+   *   Row 3: 当存在可见面包屑或读失败告警时 .sec / #settings-home 自动顺延至第 3 行，零重叠 */
+  #app-settings:not([hidden]) {
+    grid-template-rows: auto auto 1fr;
+  }
+  #app-settings #settings-rail {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+  #app-settings #settings-wide-crumb {
+    grid-column: 2;
+    grid-row: 1;
+    padding-left: 88px;
+    margin: 0 0 8px;
+  }
+  #app-settings #setup-note {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0 0 12px;
+  }
+  #app-settings #setup-note:not([hidden]) ~ .sec,
+  #app-settings #setup-note:not([hidden]) ~ #settings-home,
+  #app-settings #settings-wide-crumb:not([hidden]) ~ .sec {
+    grid-row: 3;
+  }
+  #app-settings #setup-note:not([hidden]) ~ .sec > .sec-head,
+  #app-settings #settings-wide-crumb:not([hidden]) ~ .sec > .sec-head {
+    padding-left: 0;
+  }
+  /* 宽屏浅组直接平铺（方案 A）：#sec-language / #sec-account / #sec-about 内的 .sec-sub 纵向间隔 */
+  #app-settings .sec-sub:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  /* 宽屏 .check / .row-toggle 统一改用 --switch-track 与 --sage（与 .switch 深浅色一致） */
+  #app-settings .check input[type="checkbox"],
+  #app-settings .row-toggle input[type="checkbox"] {
+    background: var(--switch-track, var(--border));
+  }
+  #app-settings .check input[type="checkbox"]:checked,
+  #app-settings .row-toggle input[type="checkbox"]:checked {
+    background: var(--sage);
+  }
+  /* 扩展宽屏 Grid：左栏跨 2 行，右栏 Row 1 放面包屑、Row 2 放主内容，消除 280px 留白 */
+  .page.options-shell {
+    grid-template-rows: auto 1fr;
+  }
+  .options-shell #settings-rail {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .options-shell #settings-wide-crumb {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0 0 8px;
+  }
+  .options-shell .options-main,
+  .options-shell #settings-home {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .options-shell #adv-hint {
+    display: none;
+  }
+}
+
+/* ─── 13. 精准指针桌面覆写（仅 Mac / 桌面扩展，绝不伤 iPad 触控 ≥44pt） ───── */
+@media (min-width: 720px) and (hover: hover) and (pointer: fine) {
+  /* 指针开关统一收为 40×24（行命中区仍 ≥44px） */
+  .options-shell .switch,
+  #app-settings .switch {
+    width: 40px;
+    height: 24px;
+    min-width: 40px;
+  }
+  .options-shell .switch .slider::before,
+  #app-settings .switch .slider::before {
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+  }
+  .options-shell .switch input:checked + .slider::before,
+  #app-settings .switch input:checked + .slider::before {
+    transform: translateX(16px);
+  }
+  /* 指针设备 segmented tab 紧凑 28px；触控 iPad 保持 ≥44pt */
+  .options-shell .mode-tabs,
+  #app-settings .mode-tabs {
+    height: 28px;
+  }
+  .options-shell .mode-tabs button,
+  #app-settings .mode-tabs button {
+    height: 28px;
+    min-height: 28px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  /* 桌面指针 hover 反馈（仅精准指针，iPad 不依赖 hover） */
+  #app-settings .settings-nav-item:hover,
+  .options-shell .settings-nav-item:hover {
+    background: var(--section-bg);
+  }
+  #app-settings .settings-row:hover,
+  .options-shell .settings-row:hover {
+    background: var(--section-bg);
+  }
+  #settings-wide-crumb-back:hover {
+    text-decoration: underline;
+  }
+}

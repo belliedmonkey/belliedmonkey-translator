@@ -2232,7 +2232,7 @@
     "message": "Ce qui est envoyé"
   },
   "telemetry_hint": {
-    "message": "Seulement quelles fonctions sont utilisées, sur quel navigateur, et si une traduction a réussi ou échoué — jamais les pages lues, le texte, les adresses, vos clés ni votre compte. Désactiver supprime ce que cet appareil a envoyé."
+    "message": "Seulement quelles fonctions sont utilisées, sur quelle plateforme, et si une traduction a réussi ou échoué — jamais les pages lues, le texte, les adresses, vos clés ni votre compte. Désactiver supprime ce que cet appareil a envoyé."
   },
   "diag_section": {
     "message": "Journal de diagnostic"
@@ -4595,5 +4595,14 @@
   },
   "subtitle_leave_confirm_paused": {
     "message": "En pause. Quitter met fin à cette session de sous-titres ; les lignes déjà affichées sont conservées."
+  },
+  "app_wipe_hint": {
+    "message": "Efface la bibliothèque locale, les documents, les caches hors ligne et les clés API de cet appareil. Les données synchronisées dans le cloud ne sont pas affectées."
+  },
+  "options_wipe_hint_ext": {
+    "message": "Supprimer l’extension efface automatiquement son stockage local ; utilisez ce bouton pour effacer votre bibliothèque locale, vos caches et vos clés sans la désinstaller."
+  },
+  "grant_manual_paste_blocked": {
+    "message": "Les jetons de crédit gratuit sont émis automatiquement et ne peuvent pas être collés ici. Utilisez le crédit gratuit dans la configuration rapide ou saisissez votre propre clé API."
   }
 }

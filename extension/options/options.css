@@ -138,12 +138,11 @@ textarea {
 
 input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
-/* textarea 与上面共用外观，但有两处必须自己说：圆角胶囊形对多行是错的，而等宽字体
-   是为了让 JSON 的括号对齐 —— 那个输入框里填的就是 JSON。 */
+/* textarea 统一正文比例字体（BEL-371：原 JSON 框已随 3D 退役，不再用等宽字）。 */
 textarea {
   border-radius: 14px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12.5px;
+  font: inherit;
+  font-size: 14px;
   line-height: 1.5;
   resize: vertical;
 }
@@ -318,53 +317,8 @@ button:disabled, input:disabled, select:disabled {
   margin-bottom: 4px;
 }
 
-/* ─── Toast ──────────────────────────────────────────────── */
-
-.toast {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%) translateY(16px);
-  background: #201e1d;
-  color: #fff;
-  padding: 8px 18px;
-  border-radius: 999px;
-  font-size: 13px;
-  opacity: 0;
-  transition: opacity 0.2s, transform 0.2s;
-  pointer-events: none;
-  white-space: nowrap;
-  z-index: 9999;
-}
-
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-/* ─── Onboarding note ────────────────────────────────────────────────
-   Same two states as the popup (see popup.css). This is the surface the
-   first-run open lands on, so it carries the same text with more room.
-   Warn = terracotta 100/400/800; plain = sage 100/300/900 (handoff §1). */
-.setup-note {
-  margin: 0 0 18px;
-  padding: 13px 15px;
-  border-radius: var(--radius-sm);
-  font-size: 13.5px;
-  line-height: 1.6;
-  border: 1px solid #ccdbb2;
-  background: #f0fae1;
-  color: #272e1b;
-}
-.setup-note.warn {
-  border: 1.5px solid #f6a06b;
-  background: #fff2eb;
-  color: #643312;
-}
-@media (prefers-color-scheme: dark) {
-  .setup-note { border-color: #3d472b; background: #1c2114; color: #ccdbb2; }
-  .setup-note.warn { border-color: #8c491a; background: #2b1c10; color: #ffc6a5; }
-}
+/* Toast & Setup-note & Switch / Badge / AdvancedParams / Corpus / EngineFields
+   已统一收口至 src/shared/settings/settings.css（BEL-371 / §10.10.1）。 */
 
 /* 快速 / 详细 分段控件。只切显隐，不改 DOM —— 见 options.js 的 applyDetailMode。 */
 .mode-tabs { display: flex; gap: 0; margin: 0 0 18px; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; width: fit-content; }
@@ -721,7 +675,6 @@ button:disabled, input:disabled, select:disabled {
     text-align: left;
     cursor: pointer;
   }
-  .options-shell .settings-nav-item:hover { background: var(--section-bg); }
   .options-shell .settings-nav-item[aria-current="page"] {
     background: var(--card-bg);
     color: var(--accent-deep);
