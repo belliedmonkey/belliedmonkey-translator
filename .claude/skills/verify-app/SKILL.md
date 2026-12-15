@@ -103,17 +103,23 @@ APP="$PWD/.local/mac-verify-dd/Build/Products/Debug/BelliedMonkey Translator.app
 env -u NODE_OPTIONS .claude/skills/verify-app/helpers/doctor.mjs --surface macos --app "$APP"
 ```
 
-Launch the exact built `.app` (never overwrite a protected `/Applications/BelliedMonkey Translator.app`), locate its PID/WID, and focus it so macOS `WKWebView` hydrates its Accessibility tree:
+Launch the exact built `.app` (never overwrite a protected `/Applications/BelliedMonkey Translator.app`) via `helpers/macos-harness.mjs`, which verifies byte-exact MD5 freshness against `dist-app/`, locates `<PID>` / main `<WID>`, probes `MTTestBridge` (`127.0.0.1:8790–8799`), calls `bring_to_front` tolerantly (ignoring `partial` status when auxiliary windows exist) to hydrate `WKWebView`'s Accessibility tree, optionally runs `auth-helper.mjs login-macos`, and cleans up cleanly via `lsregister -u` + `SUP-08` mute restore:
 
 ```bash
-open -n "$APP"
-# Or for an installed copy: cua-driver call launch_app '{"bundle_id":"com.belliedmonkeytranslator"}'
-cua-driver call list_apps '{}'
-cua-driver call list_windows '{"pid":<MAC_APP_PID>}'
-cua-driver call bring_to_front '{"pid":<MAC_APP_PID>,"window_id":<WID>,"session":"verify-mac"}'
+env -u NODE_OPTIONS .claude/skills/verify-app/helpers/macos-harness.mjs start \
+  --out "$OUT_ABS" \
+  --app "$APP" \
+  --auth token-seed \
+  --skip-firstrun
+# Optional flags:
+#   --flavor china               Check dist-app-china/ freshness & CN bundle
+#   --auth none|ui-otp|ui-password|token-seed
+#   --unmute [--volume 35]       Temporarily unmute host speakers for --audio system runs
+#   --window-size 1040,780       Set initial window dimensions
+#   --skip-freshness             Skip MD5 check (only for inspecting Release/TestFlight bundles)
 ```
 
-**Isolation & hygiene:** macOS App shares its container and Keychain per `bundle_id` (`com.belliedmonkeytranslator`). Check `lsof` on `WebKit.Networking` to confirm which `localstorage.sqlite3` (`~/Library/Containers/...` sandboxed vs `~/Library/WebKit/...` unsandboxed) is live (§2.G). Because `xcodebuild` registers `.local/mac-verify-dd/.../*.app` with LaunchServices, unregister it via `lsregister -u "$APP"` on teardown so zero ghost `pluginkit` entries remain.
+**Isolation & hygiene:** macOS App shares its container and Keychain per `bundle_id` (`com.belliedmonkeytranslator`). Check `lsof` on `WebKit.Networking` to confirm which `localstorage.sqlite3` (`~/Library/Containers/...` sandboxed vs `~/Library/WebKit/...` unsandboxed) is live (§2.G). `macos-harness.mjs stop` terminates ONLY the verified PID launched by that session, runs `lsregister -u` on temporary `.local/` / DerivedData `.app` bundles (and embedded `.appex`) so zero ghost `pluginkit` entries remain, restores `output volume 88` + `output muted true` (`SUP-08`), and preserves `$OUT_ABS`.
 
 ### 2. Physical iPhone
 
@@ -186,26 +192,26 @@ See [`features/auth-email-login.md`](features/auth-email-login.md) for full Stag
 
 ## Drive
 
-### macOS App (`cua-driver` + Direct `MTTestBridge`)
+### macOS App (`macos-harness.mjs` + `cua-driver` + Direct `MTTestBridge`)
 
-Always pass a consistent `"session"` label across `get_window_state`, `click`, and `set_window_frame` (snapshots belong to the session that read them). Bring the window to front before querying `get_window_state` because macOS `WKWebView` does not expose `AXWebArea` children while unfocused:
+Always pass a consistent `"session"` label across `get_window_state`, `click`, and `set_window_frame` (snapshots belong to the session that read them). Prefer `helpers/macos-harness.mjs` to eliminate manual coordinate scaling, `AXPress` focus-ring artifacts, and breakpoint boilerplate:
 
 ```bash
-# Focus & inspect controls (saves a fresh window screenshot)
-cua-driver call bring_to_front '{"pid":<PID>,"window_id":<WID>,"session":"verify-mac"}'
-cua-driver call get_window_state '{"pid":<PID>,"window_id":<WID>,"session":"verify-mac"}' --screenshot-out-file "$OUT_ABS/before.png"
+# Resize or sweep all 3 standard breakpoints (wide-mac 1040x780, wide-ipad 820x760, narrow 420x820; UX-30)
+env -u NODE_OPTIONS .claude/skills/verify-app/helpers/macos-harness.mjs sweep-breakpoints --out "$OUT_ABS"
+env -u NODE_OPTIONS .claude/skills/verify-app/helpers/macos-harness.mjs resize --out "$OUT_ABS" --preset narrow --screenshot "$OUT_ABS/narrow.png"
 
-# Click by fresh element_token `<snapshot_id>:<row>`
-cua-driver call click '{"element_token":"<SNAP>:<ROW>","session":"verify-mac"}'
+# Click via AX element_token, or force a Retina-scaled foreground pointer click (avoids AXPress stuck focus ring)
+env -u NODE_OPTIONS .claude/skills/verify-app/helpers/macos-harness.mjs click --out "$OUT_ABS" --query "设置"
+env -u NODE_OPTIONS .claude/skills/verify-app/helpers/macos-harness.mjs click --out "$OUT_ABS" --selector "#acct" --delivery foreground
 
-# Resize to test narrow (<720px) and wide (>=720px) breakpoints (UX-30)
-cua-driver call set_window_frame '{"pid":<PID>,"window_id":<WID>,"x":120,"y":90,"width":420,"height":820,"session":"verify-mac"}'
-cua-driver call set_window_frame '{"pid":<PID>,"window_id":<WID>,"x":120,"y":90,"width":960,"height":760,"session":"verify-mac"}'
+# Direct MTTestBridge eval (never `npm run test:mac -- --eval`)
+env -u NODE_OPTIONS .claude/skills/verify-app/helpers/macos-harness.mjs eval --out "$OUT_ABS" --js 'localStorage.getItem("mt:uiLang")'
 ```
 
 > **macOS gotchas:**
-> - **Do NOT use `npm run test:mac -- --eval '<js>'` for state inspection:** `scripts/test-mac.js` calls `stashS()` before resolving `BASE` and unconditionally calls `stashR()` on exit, which silently wipes 10 listen settings and corrupts stdout with volume-restore logs. Instead, call the live Debug bridge directly:
->   `curl -sS -X POST "http://127.0.0.1:<PORT>/eval" -d '<js>'`
+> - **Do NOT use `npm run test:mac -- --eval '<js>'` for state inspection:** `scripts/test-mac.js` calls `stashS()` before resolving `BASE` and unconditionally calls `stashR()` on exit, which silently wipes 10 listen settings and corrupts stdout with volume-restore logs. Use `macos-harness.mjs eval` or `curl -sS -X POST "http://127.0.0.1:<PORT>/eval" -d '<js>'`.
+> - **`AXPress` focus-ring retention vs foreground pointer:** On macOS `WKWebView`, AX `element_token` clicks (`AXPress`) can leave a stuck focus ring on sidebar navigation tabs; use `macos-harness.mjs click --selector <css> --delivery foreground` (or `--query <label> --delivery foreground`) for Retina screenshot-scaled real pointer clicks.
 > - **WKWebView typing (§2.G):** External `type_text` can interleave characters and `⌘V` is ignored; seed via storage or ask the human for long text entry.
 
 ### Physical iPhone (`tools/ios-runner` `testDrive` + Audio Corpus)
@@ -255,7 +261,7 @@ cua-driver call get_window_state '{"pid":<CHROME_PID>,"window_id":<WID>,"session
 cua-driver call click '{"element_token":"<SNAP>:<ROW>","session":"verify-chrome"}'
 ```
 
-- **Toolbar popup (`chrome-popup-flow`):** Click the Chrome toolbar `AXPopUpButton "大肚猴翻译..."` via `cua-driver`, then inspect the newly opened popup window (`list_windows` → `get_window_state` on the ~394×614 popup window) so the webpage tab stays active! Do **not** use `chrome-harness.mjs navigate --url <popupUrl>` to test `#btn-translate`/`#status-badge`, because making `popup.html` the active tab leaves no webpage content script to message.
+- **Toolbar popup (`chrome-popup-flow`):** Click the Chrome toolbar `AXPopUpButton "大肚猴翻译..."` (when launched with `--lang zh-CN`; `"BelliedMonkey Translator..."` with `--lang en-US`) via `cua-driver`, then inspect the newly opened popup window (`list_windows` → `get_window_state` on the ~394×614 popup window) so the webpage tab stays active! Do **not** use `chrome-harness.mjs navigate --url <popupUrl>` to test `#btn-translate`/`#status-badge`, because making `popup.html` the active tab leaves no webpage content script to message. Also note `popup.jsx` does not pre-hydrate `pageTranslated` from `getPageStatus().enabled` on popup open, so toggle translation via `#btn-translate` while it is open.
 - **Options page:** Click `更多设置` inside the popup, or open directly via `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/chrome-harness.mjs navigate --out "$OUT_ABS" --url "$(jq -r .optionsUrl "$OUT_ABS/chrome-session.json")"`.
 
 ---
@@ -345,9 +351,8 @@ env -u NODE_OPTIONS .claude/skills/verify-app/helpers/av-record.mjs status --out
 # 2. Stop throwaway Chrome & remove ONLY $OUT_ABS/chrome-profile (keeps all proof files)
 env -u NODE_OPTIONS .claude/skills/verify-app/helpers/chrome-harness.mjs stop --out "$OUT_ABS"
 
-# 3. For macOS Debug worktree builds: quit ONLY your launched PID and unregister ghost LaunchServices entry
-# kill -TERM <MAC_APP_PID>
-# /System/Library/Frameworks/CoreServices.framework/Versions/Current/Frameworks/LaunchServices.framework/Versions/Current/Support/lsregister -u "$APP"
+# 3. For macOS App started via macos-harness.mjs (stops verified PID, runs lsregister -u, restores SUP-08 mute, keeps $OUT_ABS)
+env -u NODE_OPTIONS .claude/skills/verify-app/helpers/macos-harness.mjs stop --out "$OUT_ABS"
 
 # 4. Restore host audio mute/volume state (SUP-08)
 osascript -e 'set volume output volume 88' -e 'set volume output muted true'
@@ -378,6 +383,7 @@ All helpers are executable (`chmod +x`) and support `--help`:
 |---|---|---|
 | `helpers/doctor.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/doctor.mjs --surface all\|macos\|iphone\|chrome [--flavor global\|china] [--app <path>] [--json]` | Read-only preflight check (versions, `cua-driver`, `ffmpeg`/`screencapture -A`, wake & mute state, masked keys & masked UDIDs, §2.0 single-copy check, `app/native/vendor`, macOS MD5 freshness, `CHROME_BIN` profile-pinning guard, iPhone/runner/QuickTime). |
 | `helpers/av-record.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/av-record.mjs start\|stop\|inspect\|status --out <dir> ...` | Synchronized video + system/mic audio recorder (`screencapture -v -A/-g` + `caffeinate` + mute warning + cmdline-verified PID stop) plus automated `ffprobe`, Frame-0 brightness/motion check, `volumedetect`/`silencedetect`, `contact-sheet.png`, `audio-waveform.png`, `review.mp4`, and `sensory-audit-template.md`. |
+| `helpers/macos-harness.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/macos-harness.mjs start\|status\|resize\|sweep-breakpoints\|click\|eval\|stop --out <dir> ...` | Verifies macOS `.app` byte-exact MD5 freshness, launches exact bundle, detects PID / main `<WID>` / `MTTestBridge`, runs tolerant `bring_to_front` + AX hydration, optionally signs in via `auth-helper.mjs`, resizes/sweeps 3 standard breakpoints (`1040×780` / `820×760` / `420×820`), clicks via `element_token` or Retina-scaled `foreground` pointer fallback, and tears down cleanly (`lsregister -u` + `SUP-08` mute restore). |
 | `helpers/chrome-harness.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/chrome-harness.mjs start\|navigate\|status\|stop --out <dir> ...` | Launches isolated headed/headless Chrome with native translate bubble disabled, loads unpacked `dist/` or `dist-china/` via CDP `Extensions.loadUnpacked`, silently configures DeepSeek (`key_chat_deepseek` + `apiKeyOwner`) or offline mock (`--fail-mock`, `--with-audio`), optionally signs in (`--auth ui-otp\|token-seed`), waits for YouTube `#mt-yt-btn` readiness, and safely tears down only its cmdline-verified PIDs + profile. |
 | `helpers/auth-helper.mjs` | `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/auth-helper.mjs status\|fetch-otp\|refresh-session\|login-chrome\|login-macos\|login-iphone ...` | Automated passwordless email OTP & rotated refresh-token sign-in across Chrome Extension, macOS App, and Physical iPhone using a dedicated plus-alias (`verify_email` in `.local/keys.md`) + `gmail readonly read` with automatic macOS `Mail.app` AX fallback (`--otp-source auto\|gmail\|mail-app`), worktree-safe `.local/` lookup, primary-account guard, BAN-21 secret scrubbing, and BAN-19 DeepSeek BYOK preservation. |
 
@@ -388,10 +394,10 @@ All helpers are executable (`chmod +x`) and support `--help`:
 Read [`features/README.md`](features/README.md) first, then follow the matching user-POV feature recipe:
 
 - [`features/auth-email-login.md`](features/auth-email-login.md) — Automated email OTP & zero-OTP token-seed login across Chrome Extension, macOS App, and Physical iPhone (`auth-helper.mjs` + Gmail CLI + primary-account/secret/BYOK guards)
-- [`features/macos-app-core.md`](features/macos-app-core.md) — macOS App boot, 720px narrow/wide layout, Home hierarchy, Wave 1 Unified Settings & TTS test, Review cards & storage verification
-- [`features/macos-live-audio.md`](features/macos-live-audio.md) — macOS App Live Subtitles (system audio, `#app-subs-pip`, native `MTSubtitleBar`, M27 focus, M28 `⌘W`) & Conversation Live Interpretation (`#app-listen-ptt-mine`/`other`, echo gate, TTS)
+- [`features/macos-app-core.md`](features/macos-app-core.md) — macOS App boot, 720px narrow/wide layout (`1040×780` / `820×760` / `420×820`), Home hierarchy, Unified Settings (`#sec-engines` default landing + `#settings-wide-crumb` + `#explain-block` + `bmg_` guard + TTS test), Review cards & storage verification
+- [`features/macos-live-audio.md`](features/macos-live-audio.md) — macOS App Live Subtitles (system audio, `#app-subs-pip`, native `MTSubtitleBar`, M27 focus, M28 `⌘W` close-window continuity) & Conversation Live Interpretation (`#app-listen-ptt-mine`/`other`, Layer 0 native mic-mute + 4-layer JS echo gate, TTS)
 - [`features/iphone-app-live.md`](features/iphone-app-live.md) — Physical iPhone App (`devicectl` + XCUITest `testDrive` + QuickTime + Mac A/V capture): Conversation PTT, Live Subtitles PiP, Now Playing cleanup, background/lockscreen, upgrade storage
-- [`features/chrome-webpage-translate.md`](features/chrome-webpage-translate.md) — Chrome Extension webpage bilingual translation (FAB `#mt-fab`, real toolbar popup, Wave 1 unified `options.html`, `#p-zh` same-language skip, UX-12 retry & `FailSurface` halts, host-page parity)
-- [`features/chrome-youtube-bilingual.md`](features/chrome-youtube-bilingual.md) — Chrome Extension YouTube desktop bilingual subtitles (floating `#mt-yt-btn` → `#mt-yt-menu`, `#mt-yt-overlay`, ad/pre-start gating, fullscreen, synchronized A/V review)
+- [`features/chrome-webpage-translate.md`](features/chrome-webpage-translate.md) — Chrome Extension webpage bilingual translation (FAB `#mt-fab`, real toolbar popup, Wave 1 unified `options.html` with `#sec-engines` default + `#settings-wide-crumb`, `#p-zh` same-language skip, UX-12 retry & `FailSurface` halts, host-page parity)
+- [`features/chrome-youtube-bilingual.md`](features/chrome-youtube-bilingual.md) — Chrome Extension YouTube desktop bilingual subtitles (in-player `#movie_player` top-right split pill `#mt-yt-btn` `[译 | ▾]` → 1-click toggle & `#mt-yt-menu`, `#mt-yt-overlay` at `bottom: max(11%, 64px)`, ad/pre-start gating, fullscreen `#mt-yt-btn`/`#mt-yt-menu` mounting, synchronized A/V review)
 
 Keep this map honest as the app evolves by running pstack's `/maintain-verification-skill`.
