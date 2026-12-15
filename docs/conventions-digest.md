@@ -121,6 +121,7 @@
 - TST-23 所有真实面一律只用 cua-driver 驱动，禁用其他浏览器 / 电脑操作工具（含桌面 Chrome）—— 来源「docs/verification-spec.md:38-39」
 - TST-24 两个宿主的同一控件族必须由同一个组件渲染，规则只能一份；守门禁必须覆盖每一个宿主，只查一处等于修了一半 —— 来源「docs/verification-spec.md:29-37」
 - TST-25 开工同时跑一次 `npm run issues`，把别人提的 issue / PR 里「我们一条都没回」的挑出来；只有拿到结果并回读过才可以标完成 —— 来源「CLAUDE.md:86-93」
+- TST-26 **BEL-376 `/correct` 高频缺陷机械门禁**：VM/Node 20 宿主全局守卫（`test/vm-globals-guard.test.js`）、全仓禁 `aria-modal` 与 7 顶层视图互斥唯一出口 `showOnlySection`（`test/modal-ax-and-sections.test.js` + `verify-app-bundle.js`）、设置页动作隔离至 `#settings-toast` 不污染 `#status`（`test/settings-toast-isolation.test.js` + `verify-app-bundle.js`）、双端表单 44px/防 128px 拉伸与暖棕黑开关 `--switch-track` 对比度（`test/settings-parity.test.js` + `test/palette-contrast.test.js` + `verify-app-bundle.js` + `verify-extension-smoke.js`），每门均有先红后绿变异验证；对照总表见 `AGENTS.md`「Rule ↔ Enforcement」—— 来源「AGENTS.md」
 
 ## 4. 真机和录屏验收（DEV）
 
@@ -309,6 +310,7 @@
 - SUP-11 只是文字里出现敏感字样触发 guard 误拦时，改成抽象措辞继续不算绕过；但前提是先停下、由监督方确认之后才能改。（用户口头规定，2026-10-12 11:38）
 - SUP-12 **每次动作都必须同步更新 Linear 相关项（`BEL-*`），确保 Linear 永远保有最新项目状态**：开干、推/合 PR、验证/评测、发现附带问题另建后续单、停点变化/阻塞解除、用户新裁定、认关结案均须写明结果、证据指针与当前停点（严禁密钥/隐私）；未获用户明确关票许可不擅自标 Done；无 Linear 写入通路时须如实报阻塞并附待落文本，不得假装已更新或绕过鉴权 —— 来源「AGENTS.md:290-297」（用户规定，2026-12-12）
 - SUP-13 **公开评测与实验台账（含否定结论）必须落 GitHub 并由 README 索引**：凡完成的模型选型评测、真实端点性能/延迟实验、组件/端到端实验与基线研究，去敏（无密钥/PII/私域 `/workspace/` 路径）后必须对号落仓（`models/`、`docs/qa/experiments/`、`build/perf-ledger.config.js` → `docs/model-recommendations.md` 或 `docs/baselines/`），统一汇总到 `docs/evaluations.md` 并保持从 `README.md` / `README.zh-CN.md` 可直达；必须标明出处口径、日期、样本、`qualityPass`/人审数与最终裁定，否定结果与自我纠偏永久留档，由 `test/evaluations-index.test.js` 门禁守护 —— 来源「AGENTS.md:299-313」（用户规定，2026-12-12）
+- SUP-14 **pstack 工作流与上下文隔离（BEL-377，2026-12-15 用户裁定）**：角色与预算写在 `~/.agents/pstack-models.md`（`# defaults: 3`、`# budget: large (xhigh)`、全角色 `gemini-4-neon-xhigh`；Antigravity `invoke_subagent` 仅映射层级、跨厂商需显式 `agy -p`）；按里程碑拆分独立会话（`Guard the Context Window`：「全矩阵盲审」「缺陷修复波次 Coordinator + independent fresh-worktree subagent」「可交互原型 + 新特性」「商店挂包提审」及独立技术攻坚严格分会话，一单一个干净上下文）；提 PR/推送前跑 `/no-comments`（删纯粹单号考古与复述代码注释，保留 WHY/OS 约束/合规/回归依据）与 `/unslop`（文档去废话）—— 来源「AGENTS.md」
 
 ## 9. 矛盾与过时（已处理）
 
@@ -334,11 +336,11 @@
 
 - 交互和文案（UX）：30 条
 - 交互原型与可选 Pencil 稿规矩（PEN）：21 条
-- 测试和回归（TST）：25 条
+- 测试和回归（TST）：26 条
 - 真机和录屏验收（DEV）：25 条
 - 发版和 TestFlight（REL）：30 条
 - 禁止事项（BAN）：38 条
 - 各类已知坑（PIT）：67 条
-- 监督方规矩（SUP）：13 条
+- 监督方规矩（SUP）：14 条
 - 矛盾与过时（CON，已处理）：15 条
-- 总条数：264 条
+- 总条数：266 条

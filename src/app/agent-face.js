@@ -6,10 +6,14 @@ import { EXT_NOTE_FOR_AI, CLOSE, FAILURE_TITLE, MESSAGES, OAUTH_INTERRUPTED, ORI
 import { failureCard } from '../../agent/confirm.js';
 import { pendingIdOf } from '../../agent/parse.js';
 import { handleAgentUrl } from '../../agent/session.js';
+import { acquireModalInert } from '../shared/modal-inert.js';
+
+let releaseInert = null;
 
 function $(id) { return document.getElementById(id); }
 
 function clearFace() {
+  if (releaseInert) { releaseInert(); releaseInert = null; }
   const old = $('agent-confirm');
   if (old) old.remove();
 }
@@ -30,7 +34,6 @@ function mount(card, opts) {
   const sheet = document.createElement('div');
   sheet.className = 'agent-sheet';
   sheet.setAttribute('role', 'dialog');
-  sheet.setAttribute('aria-modal', 'true');
 
   const title = document.createElement('h2');
   title.textContent = card.title || '';
@@ -107,6 +110,7 @@ function mount(card, opts) {
   sheet.appendChild(acts);
   back.appendChild(sheet);
   document.body.appendChild(back);
+  releaseInert = acquireModalInert(back, { trapTab: true, trapEl: sheet });
   try { primary.focus(); } catch (_) {}
 
   const busy = (on) => {
@@ -297,7 +301,7 @@ export async function presentAgentDeepLink(raw, host) {
           return { allow: false };
         },
         onSecondary: async () => {
-          if (receipt.code === 'need_ext' && navigator.clipboard && navigator.clipboard.writeText) {
+          if (receipt.code === 'need_ext' && typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
             const link = receipt.fix && receipt.fix.open_setup ? receipt.fix.open_setup : '';
             const body = link ? EXT_NOTE_FOR_AI + '\n' + link : EXT_NOTE_FOR_AI;
             try { await navigator.clipboard.writeText(body); } catch (_) {}

@@ -153,8 +153,8 @@ let accountEpoch = 0;
 function bumpAccountEpoch() { accountEpoch++; return accountEpoch; }
 function currentAccountEpoch() { return accountEpoch; }
 
-// BEL-371 A3：双端统一禁止用户在 API Key 输入框手贴 bmg_ 额度令牌（只能通过领取路径写入）。
-// 仅拦「新贴进来的 bmg_」：如果存储里原本就是这枚已领取令牌（用户只改了模型或端点），照常放行。
+// 禁止用户在 API Key 输入框手贴 bmg_ 额度令牌（只能通过领取路径写入）；
+// 仅拦新贴入的 bmg_，已领取的令牌改模型或端点时照常放行。
 function isManualGrantPaste(nextVal, curVal) {
   const n = String(nextVal == null ? '' : nextVal).trim();
   const c = String(curVal == null ? '' : curVal).trim();
@@ -254,7 +254,7 @@ function sttSupportedBases() {
 function myLangOf(cur) {
   const B = ListenCore.baseCode;
   return B(cur.listenMyLang) || B(cur.uiLang !== 'auto' ? cur.uiLang : '')
-    || B(navigator.language) || 'zh';
+    || B((typeof navigator !== 'undefined' && navigator.language) || '') || 'zh';
 }
 
 // 账单文案。**能力缺失也要在这里说出来** —— 用户开着「播放解析」却没配引擎时，

@@ -11,7 +11,7 @@
 // （本文件 `export default { confirm }`，消费方 `import LearnDialog from …` 后调用点文本不变）。
 //
 // 与旧 createElement 版逐字保形的东西：类名全带 ld- 前缀（test/dialog.test.js 咬）；STYLE
-// 串一字不改；DOM 嵌套 mask > box[role=dialog][aria-modal] > p.ld-msg + div.ld-row >
+// 串一字不改；DOM 嵌套 mask > box[role=dialog][aria-labelledby] > p.ld-msg + div.ld-row >
 // button.ld-cancel + button.ld-ok[.ld-danger]；Esc / 点遮罩 = 取消，Enter = 确定（keydown
 // capture，preventDefault + stopPropagation）；焦点落「取消」（破坏性操作默认安全），关闭后
 // 还给打开前的元素。flushSync 落 DOM：confirm() 返回时弹层已在文档里、done() 后已摘掉 ——
@@ -23,6 +23,7 @@ import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import PageText from '../lib/i18n.js';
+import { acquireModalInert } from './modal-inert.js';
 
 const t = (k, fb) => PageText.t(k, fb);
 
@@ -86,17 +87,10 @@ export function DialogHost() {
 
   useEffect(() => {
     if (!isOpen) return undefined;
-    // B-17: mark non-dialog body siblings inert instead of aria-modal="true" (which
-    // collapses WKWebView's macOS Accessibility tree to 0 elements), and trap Tab.
+    // B-17: mark non-dialog siblings inert instead of `aria-modal` (which collapses
+    // WKWebView's macOS Accessibility tree to 0 elements), and trap Tab.
     const host = document.getElementById('ld-host');
-    const inerted = [];
-    if (host && document.body) {
-      for (const ch of Array.from(document.body.children)) {
-        if (ch !== host && !ch.inert) {
-          try { ch.inert = true; inerted.push(ch); } catch (_) {}
-        }
-      }
-    }
+    const releaseInert = acquireModalInert(host);
     const onKey = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
       else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); done(true); }
@@ -111,7 +105,7 @@ export function DialogHost() {
     document.addEventListener('keydown', onKey, true);
     return () => {
       document.removeEventListener('keydown', onKey, true);
-      for (const ch of inerted) { try { ch.inert = false; } catch (_) {} }
+      releaseInert();
     };
   }, [isOpen]);
 

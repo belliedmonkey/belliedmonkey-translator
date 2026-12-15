@@ -542,7 +542,8 @@
   opacity: 0;
   transition: opacity 0.18s ease, transform 0.18s ease;
   pointer-events: none;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
   max-width: calc(100vw - 32px);
   overflow: hidden;
   text-overflow: ellipsis;

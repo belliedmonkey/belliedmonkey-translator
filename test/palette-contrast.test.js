@@ -86,5 +86,16 @@ describe('palette — 角色对的 WCAG 对比度（浅色 + 深色 + 暖棕黑�
         ok(r >= 1.3, `${T.border} on ${T[bg]} = ${r.toFixed(2)}:1`);
       }
     });
+    test(`${scheme}: --switch-track 与 --card-bg 区分明显，--switch-knob 在 --switch-track 上可见`, () => {
+      ok(T['switch-track'] && T['switch-knob'], `${scheme} 缺少 --switch-track / --switch-knob`);
+      ok(T['switch-track'].toLowerCase() !== T['card-bg'].toLowerCase(),
+        `${scheme} --switch-track (${T['switch-track']}) 不能等于 --card-bg (${T['card-bg']})`);
+      const trackFloor = scheme === 'warmDark' ? 2.0 : 1.2;
+      const tr = ratio(T['switch-track'], T['card-bg']);
+      ok(tr >= trackFloor, `--switch-track ${T['switch-track']} on --card-bg ${T['card-bg']} = ${tr.toFixed(2)}:1 (< ${trackFloor})`);
+      const kr = ratio(T['switch-knob'], T['switch-track']);
+      const knobFloor = scheme === 'light' ? 1.4 : 3.0;
+      ok(kr >= knobFloor, `--switch-knob ${T['switch-knob']} on --switch-track ${T['switch-track']} = ${kr.toFixed(2)}:1 (< ${knobFloor})`);
+    });
   }
 });

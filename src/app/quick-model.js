@@ -187,7 +187,7 @@ async function run(forceLang) {
     actions([{ text: t('quick_open_settings', '打开设置'), primary: true, run: () => post({ type: 'quick-open-settings' }) }]);
     return fit();
   }
-  const base = AppTargetLang.resolve(s, navigator.language, TranslationCore.DEFAULT_TARGET_LANG);
+  const base = AppTargetLang.resolve(s, (typeof navigator !== 'undefined' && navigator.language) || '', TranslationCore.DEFAULT_TARGET_LANG);
   const choice = forceLang ? { lang: forceLang, reversed: false, from: '' } : C().chooseTarget(text, base, TranslationCore.isAlreadyTargetLanguage);
   showLang(choice);
   const units = C().splitUnits(text);

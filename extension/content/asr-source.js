@@ -364,7 +364,9 @@ var AsrSource = (() => {
   // 浏览器或 App 在放无关。
   function appPointer(surface) {
     if (typeof AppLink === 'undefined' || !AppLink.applePlatform()) return null;
-    const ua = (navigator.userAgent || '') + ' ' + (navigator.platform || '');
+    const navUa = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+    const navPlatform = (typeof navigator !== 'undefined' && navigator.platform) || '';
+    const ua = navUa + ' ' + navPlatform;
     const handheld = /iPhone|iPad|iPod/i.test(ua);
     const label = handheld
       ? T('asr_app_go_ios', '🔊 先去 App 开始听，再回来播放 →')

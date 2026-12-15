@@ -211,7 +211,7 @@ function AppShell() {
           **放在 #firstrun-packs 之外** —— R6 红线是「每屏至多一个填色按钮」，这张框的主按钮
           是第二个；它是浮层，不属于包屏那一屏。 */}
       <div className="quota-sheet-back" id="packs-sheet" hidden>
-        <div className="quota-sheet" role="dialog" aria-modal="true">
+        <div className="quota-sheet" role="dialog" aria-labelledby="packs-sheet-title">
           <h3 id="packs-sheet-title"></h3>
           <p className="note" id="packs-sheet-lede"></p>
           <p className="quota-sheet-pick" id="packs-sheet-pick-label"></p>

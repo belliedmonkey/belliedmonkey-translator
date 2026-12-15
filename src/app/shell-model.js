@@ -54,6 +54,8 @@ import { createAppleFailureUi, classifyAppleResult } from './apple-native.js'; /
 // shell-model 的既有出口（测试与调用点都从 ShellModel.reportPackUnit 读）。
 import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, packTierFromAttempts, createVadRepairBudget } from './pack-unit.js';
 import { packRetryShared, packFailureReason, packAutoRetryAllowed } from './pack-retry-policy.js';   // BEL-326
+import { acquireModalInert } from '../shared/modal-inert.js';
+import { TOP_SECTIONS, hideAllSections, showOnlySection } from './sections.js';
 export { reportPackUnit };
 
 // BEL-197: Google provider callbacks land on `scheme://auth` (intl `belliedmonkey`,
@@ -1462,8 +1464,7 @@ export function bootShell() {
     }
     retireBootPrep();
     sec.hidden = false;
-    $('signed-out').hidden = true;
-    $('signed-in').hidden = true;
+    hideAllSections(document);
     paintPacksPending();   // 包屏上不画首页横幅（screen='packs' 时它自己会收）
     paintPackChrome(ui);
     paintPackBody(ui);
@@ -1616,13 +1617,23 @@ export function bootShell() {
     paintPackSheet(q);
     return true;
   }
+  let releasePackSheetInert = null;
   function closeYieldSheet() { packSheet = null; try { paintPackChrome(uiLangCode()); } catch (_) { paintPackSheet(quotaRowsNow()); } }
   function paintPackSheet(q0) {
     const back = $('packs-sheet');
     if (!back) return;
     const q = q0 || quotaRowsNow();
-    if (!packSheet) { back.hidden = true; return; }
+    if (!packSheet) {
+      if (releasePackSheetInert) { releasePackSheetInert(); releasePackSheetInert = null; }
+      back.hidden = true;
+      return;
+    }
     back.hidden = false;
+    if (!releasePackSheetInert) {
+      releasePackSheetInert = acquireModalInert(back, { trapTab: true, onEscape: () => closeYieldSheet() });
+      const cancel = $('packs-sheet-cancel');
+      if (cancel) { try { cancel.focus(); } catch (_) {} }
+    }
     const need = packSheet.need;
     const pair = quotaPair();
     const max = q.max;
@@ -2301,7 +2312,7 @@ export function bootShell() {
     } catch (_) {}
     if (typeof NativeSpeech !== 'undefined' && NativeSpeech.networkKind) return NativeSpeech.networkKind();
     try {
-      const c = navigator.connection || navigator.mozConnection;
+      const c = typeof navigator !== 'undefined' && (navigator.connection || navigator.mozConnection);
       if (c && /cell/i.test(String(c.type || ''))) return Promise.resolve('cellular');
       if (c && /wifi|ethernet/i.test(String(c.type || ''))) return Promise.resolve('wifi');
     } catch (_) {}
@@ -2386,8 +2397,7 @@ export function bootShell() {
     if (sec) sec.hidden = true;
     const cell = $('packs-cellular');
     if (cell) cell.hidden = true;
-    const settings = $('app-settings');
-    if (settings) settings.hidden = false;
+    showOnlySection(document, 'app-settings');
     firstRunScreen = 'home';
     paintPacksPending();
   }
@@ -2662,8 +2672,7 @@ export function bootShell() {
       try { await new Promise((r) => chrome.storage.local.set({ [OB_SEEN]: 1 }, r)); } catch (_) {}
     }
     // 自动进首页：不 trackIntent('listen')、不 AppListen.open
-    $('signed-out').hidden = true;
-    $('signed-in').hidden = false;
+    showOnlySection(document, 'signed-in');
     firstRunScreen = 'home';
     packPhase = 'pick';
     const skip = $('packs-skip');
@@ -2825,8 +2834,7 @@ export function bootShell() {
     const seen = await readObSeen();
     if (!seen) { try { await new Promise((r) => chrome.storage.local.set({ [OB_SEEN]: 1 }, r)); } catch (_) {} }
     if (!obIntentRecorded) { obIntentRecorded = true; try { trackIntent('listen'); } catch (_) {} }
-    $('signed-out').hidden = true;
-    $('signed-in').hidden = false;
+    showOnlySection(document, 'signed-in');
     firstRunScreen = 'home';
     packsManage = false;
     packPhase = 'pick';
@@ -2860,12 +2868,10 @@ export function bootShell() {
     // 稍后再 await。判定不看引擎（`firstrun.step` 只吃 loggedIn / 两个包 / seen），所以并行安全。
     if (!session) {
       retireBootPrep();
-      $('signed-out').hidden = false;
-      $('signed-in').hidden = true;
+      showOnlySection(document, 'signed-out');
     } else {
       // 判定出结果前，两个内容面都不露 —— paintFirstRun 会露出对的那一个（首页 / 屏 2）。
-      $('signed-out').hidden = true;
-      $('signed-in').hidden = true;
+      hideAllSections(document);
     }
     // 领取额度：登录了就把免费额度装上，不再让人自己去点一次「领取」（2026-09-22 裁定，
     // learning-design §8.10.1）。读数：54 台登录并同步过的里 **47 台（87%）既没配引擎也没领
@@ -2891,7 +2897,7 @@ export function bootShell() {
     // paintFirstRun 非 packs 时只判定、不揭屏；这里把首页露出来（屏 2 由它自己露）。
     if (session && firstRunScreen !== 'packs') {
       retireBootPrep();
-      $('signed-in').hidden = false;
+      showOnlySection(document, 'signed-in');
     }
     paintPacksPending();   // 首页已揭：包还没齐的话，横幅必须在同一帧里就位
     // 登录已落定 ⇒ 清登录等待文案（2026-10-06 真机：成功跳到「先把两个语音包下好」后，
@@ -2929,13 +2935,10 @@ export function bootShell() {
         obAt += 1; obPaint();
       }
     } catch (_) { /* 启动早期 OB 还没求值时不管 */ }
-    // Signing out from inside settings, review, listen, docs, or podcast must not
-    // leave that view on screen over the sign-in form (BEL-346 B-20).
+    // Signing out from inside any subview must hide it so the sign-in form isn't covered.
     if (!session) {
       try { if (typeof AppListen !== 'undefined' && AppListen.abortOnSignOut) AppListen.abortOnSignOut(); } catch (_) {}
-      hideOtherSections('signed-out');
-      $('app-settings').hidden = true;
-      $('review-view').hidden = true;
+      showOnlySection(document, 'signed-out');
       // And the sign-in surface resets to its default (OTP) path.
       $('app-pw-form').hidden = true;
       $('app-use-pw').hidden = true;   // 只有 demo 地址才会把它揭出来（refreshPwEntry）
@@ -4181,21 +4184,9 @@ export function bootShell() {
   if ($('packs-sheet-go')) $('packs-sheet-go').addEventListener('click', () => { yieldAndRestore(); });
   if ($('packs-sheet')) $('packs-sheet').addEventListener('click', (e) => { if (e.target === $('packs-sheet')) closeYieldSheet(); });
 
-  // ─── Top-level view exclusivity (BEL-346 B-20) ────────────────────────────
-  // App has 7 mutually exclusive top-level <section> views. At any instant
-  // after a view switch, at most one top-level section may remain visible.
-  const TOP_SECTIONS = ['signed-in', 'signed-out', 'review-view', 'app-listen', 'app-docs', 'app-drive', 'app-settings'];
-  function hideOtherSections(keepId) {
-    for (const id of TOP_SECTIONS) {
-      if (id === keepId) continue;
-      const node = $(id);
-      if (node) node.hidden = true;
-    }
-  }
-
+  // ─── Top-level view exclusivity (canonical helper in sections.js) ──────────
   $('review').addEventListener('click', () => {
-    hideOtherSections('review-view');
-    $('review-view').hidden = false;
+    showOnlySection(document, 'review-view');
     // review.js 自己的 applyI18n 会把每个 [data-i18n] 的 textContent 按扩展的文案
     // 写回去，所以 paintStatic() 那次重绘会被它覆盖。进入复习页时再绘一次 ——
     // 这里是空态真正会被看见的时刻。
@@ -4214,8 +4205,7 @@ export function bootShell() {
   // Same split as #review-view: the shell owns view switching, AppDriving owns
   // everything inside #app-drive.
   $('app-drive-start').addEventListener('click', () => {
-    hideOtherSections('app-drive');
-    $('app-drive').hidden = false;
+    showOnlySection(document, 'app-drive');
     AppDriving.start();
     paintExtBanner(extState);
     say('');
@@ -4226,8 +4216,7 @@ export function bootShell() {
     btn.disabled = true;
     try {
       AppDriving.stop();
-      hideOtherSections('signed-in');
-      $('signed-in').hidden = false;
+      showOnlySection(document, 'signed-in');
       // 跟读评分改了语料，出门时的计数不能还是进门时的。
       await paintCounts();
     } catch (err) {
@@ -4246,8 +4235,7 @@ export function bootShell() {
       // 「从哪来、回哪去」（2026-09-27，Issue #386）：未登录也能进复习了，返回就不能无条件
       // 回到登录态首页 —— 那会把一个从没登录过的人丢进他从没见过的界面。
       const backTarget = currentSession ? 'signed-in' : 'signed-out';
-      hideOtherSections(backTarget);
-      $(backTarget).hidden = false;
+      showOnlySection(document, backTarget);
       // Grades given in there changed the corpus, so the counts on the way out must
       // not be the ones from the way in.
       await paintCounts();
@@ -4265,9 +4253,7 @@ export function bootShell() {
   // `anchorId` 是可选的落点。**落点是那个控件本身，不是页面顶部** ——
   // 「按钮点了、人到了、控件没找到」是 2026-09-02 真机实测过的失败形状
   // （interaction-spec 有这条：任何把人往某个控件送的按钮，落点是那个控件）。
-  // BEL-346 (B-20 / 1A): 从任意子视图（含听译/字幕/文档/播客/复习/未登录页）进设置，
-  // 必须藏起全部其它顶层视图（visibleCount === 1）；从听译页跳设置时先暂停收音并保留现场，
-  // 配完关闭设置后直接回到听译页刷新引擎/重试（若中途退登则改回未登录页并结束会话）。
+  // 从任意子视图进设置时先暂停听译收音并保留现场；关闭设置后回到原视图（退登则回未登录页）。
   let settingsFrom = 'signed-in';
   async function openSettings(anchorId) {
     const settingsWasHidden = $('app-settings').hidden;
@@ -4292,8 +4278,7 @@ export function bootShell() {
         settingsFrom = $('signed-in').hidden && !$('signed-out').hidden ? 'signed-out' : 'signed-in';
       }
     }
-    hideOtherSections('app-settings');
-    $('app-settings').hidden = false;
+    showOnlySection(document, 'app-settings');
     if (!anchorId) { try { window.scrollTo(0, 0); } catch (_) {} }
     // BEL-290：只在 hidden → visible 的那一刻发一条。openSettings 也可能在人已经
     // 在设置页里时被调用（深链 / 卡片按钮）；那种情况不是一次「打开设置」。
@@ -4314,8 +4299,7 @@ export function bootShell() {
     if (anchorId === 'quick-setup-card' && !$(anchorId)) {
       await settingsModel.requestDetail(false, { keyMode: true });
     }
-    // BEL-346：宽屏默认落于 sec-language，此时 #grant-card（按 page === 'home' | 'sec-engines' 条件渲染）
-    // 尚未挂载；落点为 grant-card 且 DOM 里找不到时先切到 sec-engines 挂出 <GrantCard />（或引擎页）。
+    // 宽屏默认落于 sec-language 时 #grant-card 尚未挂载；先切到 sec-engines 挂出后再定位。
     if (anchorId === 'grant-card' && !$(anchorId)) {
       await settingsModel.requestDetail(false, { pageOnly: 'sec-engines' });
     }
@@ -4356,8 +4340,7 @@ export function bootShell() {
       try { if (typeof AppListen !== 'undefined' && AppListen.abortOnSignOut) AppListen.abortOnSignOut(); } catch (_) {}
       backTarget = 'signed-out';
     }
-    hideOtherSections(backTarget);
-    if ($(backTarget)) $(backTarget).hidden = false;
+    showOnlySection(document, backTarget);
     try { window.scrollTo(0, 0); } catch (_) {}
     if (backTarget === 'app-listen') {
       try { if (typeof AppListen !== 'undefined' && AppListen.resumeFromSettings) await AppListen.resumeFromSettings(); } catch (_) {}
@@ -4545,8 +4528,7 @@ export function bootShell() {
     // Gating only the extension's settings page would have left that promise true in
     // the place anyone checks and false in the place it mattered.
     if (!Registry.backend() || !Registry.backend().enabled) {
-      $('signed-out').hidden = true;
-      $('signed-in').hidden = true;
+      hideAllSections(document);
       say(t('app_sync_disabled', '同步尚未在这个版本中启用。浏览器扩展的采集与复习不受影响，全部存在本机。'));
       return;
     }
@@ -4689,8 +4671,7 @@ export function bootShell() {
       if (step === 'packs') return openSettings('set-pack-manage').then(() => ({ ok: true }));
       if (step === 'login') {
         if (!(currentSession && currentSession.userId)) {
-          $('signed-out').hidden = false;
-          $('signed-in').hidden = true;
+          showOnlySection(document, 'signed-out');
           openEmailForms();
           return { ok: true };
         }
@@ -4806,7 +4787,7 @@ export function bootShell() {
       // ① App 未登录。扩展那边登没登录，决定这句话怎么说。
       if (!mine) {
         $('onboard').hidden = true;
-        $('signed-out').hidden = false;
+        showOnlySection(document, 'signed-out');
         openEmailForms();
         say(d.hasUid && d.uid
           // 不给邮箱：跨过来的是不透明 id，我们**不知道**那是哪个邮箱，
