@@ -11,7 +11,7 @@ Use this whenever a change touches sync push/pull watermarks, chunk replay, user
 
 ## Coverage Record & Sync Commit
 
-- **Last confirmed sync commit:** `fe7a2fc1d8afc4772a5e0502917b39310e00a0d1` *(plus uncommitted fixes in `extension/learn/sync.js`, `extension/learn/chunk.js`, `extension/learn/store.js` — update this hash once committed)*
+- **Last confirmed sync commit:** `6bc8974284c83c0828b75a3b52b3a8bb636fb095` (`v1.23.6` — verified `b2cc3df0` + `8a6c188a` `audioKeys` read-only addition through `HEAD`)
 - **Covered files and functions:**
   - `extension/learn/sync.js` — `push`, `pull`, `sync`, `compact`, `insert`
   - `extension/learn/chunk.js` — `build`, `replay`, `canRead`, `encOf`
@@ -22,7 +22,7 @@ Use this whenever a change touches sync push/pull watermarks, chunk replay, user
 Check whether your change touches covered code before starting:
 
 ```bash
-git diff fe7a2fc1d8afc4772a5e0502917b39310e00a0d1..HEAD -- \
+git diff 6bc8974284c83c0828b75a3b52b3a8bb636fb095..HEAD -- \
   extension/learn/sync.js \
   extension/learn/chunk.js \
   extension/learn/store.js \
