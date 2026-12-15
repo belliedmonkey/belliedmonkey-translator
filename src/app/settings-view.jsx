@@ -37,9 +37,9 @@ import DepLineView from '../shared/dep-line-view.jsx';
 // AdvancedParams / CorpusDataSection），同一次编译进两宿主（§9.4 metafile 对账门）。
 import SettingsShell, {
   SETTINGS_PANES, GROUP_PAGES, paneLabel, NavIcon, SettingsRow, SettingsGroup,
-  useWideBreakpoint,
+  SettingsToast, useWideBreakpoint,
 } from '../shared/settings/SettingsShell.jsx';
-import AdvancedParams from '../shared/settings/AdvancedParams.jsx';
+import AdvancedParams, { readAdvancedDraft } from '../shared/settings/AdvancedParams.jsx';
 import CorpusDataSection from '../shared/settings/CorpusDataSection.jsx';
 import EngineFields from '../shared/engine-fields.js';
 import { render as renderEngineFields } from '../shared/engine-fields-view.jsx';
@@ -51,6 +51,16 @@ import GrantCard from '../shared/grant-view.jsx';
 import * as SourcesView from '../shared/sources-view-view.jsx';
 
 const $ = (id) => document.getElementById(id);
+
+// BEL-371 方案 A：浅组宽屏直接平铺（语言 / 账号与数据 / 关于），窄屏仍逐项下钻；
+// 仅「功能」组在宽屏下钻至子页并挂顶部面包屑（‹ 功能 / 子页）。
+const LANG_SUBS = new Set(['sec-ui-lang', 'sec-target-lang', 'sec-learn-lang']);
+const ACCOUNT_SUBS = new Set(['sec-account-profile', 'sec-corpus', 'sec-telemetry', 'sec-diag']);
+const ABOUT_SUBS = new Set(['sec-version', 'sec-feedback']);
+const FEATURE_SUBS = new Set([
+  'sec-engines', 'sec-listen', 'sec-subtitles', 'sec-quick',
+  'sec-docs', 'sec-drive', 'sec-sources', 'sec-systrans', 'sec-webext', 'sec-extbanner',
+]);
 
 // page id → 侧栏高亮组。窄窗的详情页在宽窗下仍由它所属的组点亮。
 const RAIL_FOR_PAGE = {
@@ -75,7 +85,7 @@ const RAIL_FOR_PAGE = {
   'sec-corpus': 'sec-account',
   'sec-telemetry': 'sec-account',
   'sec-diag': 'sec-account',
-  'sec-feedback': 'sec-account',
+  'sec-feedback': 'sec-about',
   'sec-about': 'sec-about',
   'sec-version': 'sec-about',
 };
@@ -141,15 +151,22 @@ export default function SettingsView() {
   // 只由这一次点击置位，切回免费额度 / 重新打开设置页时清掉。
   const [keyMode, setKeyMode] = useState(false);
   const [followLabel, setFollowLabel] = useState('');
-  // BEL-198 / BEL-357：唯一断点 720px 由共享 SettingsShell.useWideBreakpoint 管理。
+  // BEL-198 / BEL-357 / BEL-371 A4：唯一断点 720px；宽窗默认落「引擎与密钥」（与扩展对称），
+  // 放大过断点时浅组子页归并回对应平铺组。
   const [page, setPage] = useState(() => {
-    try { return window.matchMedia('(min-width: 720px)').matches ? 'sec-language' : 'home'; } catch (_) { return 'home'; }
+    try { return window.matchMedia('(min-width: 720px)').matches ? 'sec-engines' : 'home'; } catch (_) { return 'home'; }
   });
   const wide = useWideBreakpoint((isWide) => {
     if (!isWide) {
       setPage((p) => (GROUP_PAGES.has(p) ? 'home' : p));
     } else {
-      setPage((p) => (p === 'home' ? 'sec-language' : p));
+      setPage((p) => {
+        if (p === 'home') return 'sec-engines';
+        if (LANG_SUBS.has(p)) return 'sec-language';
+        if (ACCOUNT_SUBS.has(p)) return 'sec-account';
+        if (ABOUT_SUBS.has(p)) return 'sec-about';
+        return p;
+      });
     }
   });
   // 主屏/子页里那几行要显示的值（都是已有状态，不新造数据源）。
@@ -161,29 +178,45 @@ export default function SettingsView() {
   const [signedIn, setSignedIn] = useState(false);
   const [telemetryOn, setTelemetryOn] = useState(false);
   const [telemetryAvailable, setTelemetryAvailable] = useState(false);
-  // 系统翻译 / Safari 扩展恢复卡是条件节（原生或 shell 决定揭不揭）。它们仍是功能组
-  // 的入口，所以行也只在那一节真的可用时出现 —— 不给一个点进去是空的入口。
-  const [auxRows, setAuxRows] = useState({ systrans: false, extbanner: false });
+  // 共享浮动提示条与语音缓存读数（与扩展统一）。
+  const [toastMsg, setToastMsg] = useState('');
+  const [ttsCacheLine, setTtsCacheLine] = useState('');
+  const [ttsClearBusy, setTtsClearBusy] = useState(false);
+  // 快速翻译 / 系统翻译 / Safari 扩展恢复卡是条件节（原生或 shell 决定揭不揭）。
+  // 行只在那一节真的可用时出现 —— iOS 不给点进去是空卡的「快速翻译」入口。
+  const [auxRows, setAuxRows] = useState({ quick: false, systrans: false, extbanner: false });
   // 共享 GrantCard 的状态快照（由 paintGrant 写入）。
   const [grantState, setGrantState] = useState(null);
 
   const uiLangNow = useRef('auto');
+  const toastTimer = useRef(null);
   const pageRef = useRef(page);
   const wideRef = useRef(wide);
   useEffect(() => { pageRef.current = page; }, [page]);
   useEffect(() => { wideRef.current = wide; }, [wide]);
-  // 三个引擎槽命令式孤岛（§10.5：renderEngineFields 同源挂载，DOM id 与监听不重建）。
+  // 四个引擎槽命令式孤岛（§10.5：renderEngineFields 同源挂载，DOM id 与监听不重建）。
   const ttsCoreRef = useRef(null);
   const notesCoreRef = useRef(null);
+  const explainCoreRef = useRef(null);
   const sttCoreRef = useRef(null);
   const ttsCoreHandleRef = useRef(null);
   const notesCoreHandleRef = useRef(null);
+  const explainCoreHandleRef = useRef(null);
   const sttCoreHandleRef = useRef(null);
   const ttsClearedRef = useRef(false);
   const notesClearedRef = useRef(false);
+  const explainClearedRef = useRef(false);
   const sttClearedRef = useRef(false);
   const tRef = useRef(t);
   tRef.current = t;
+
+  function showToast(msg, duration) {
+    setToastMsg(String(msg || ''));
+    clearTimeout(toastTimer.current);
+    if (msg) {
+      toastTimer.current = setTimeout(() => setToastMsg(''), duration || 2200);
+    }
+  }
   // 出发前预载（§9.5）：两态按钮。`pending` 持有算好的账单，点第二下才开跑；
   // `running` 时按钮是「停止」。这不是 UI 花样，是 §9.2 修订后那条例外的构成要件之一。
   const preloadState = useRef('idle');     // idle | pending | running
@@ -235,9 +268,9 @@ export default function SettingsView() {
     setFollowLabel(t('target_lang_follow', '跟随界面语言（{lang}）').replace('{lang}', opt ? opt.textContent : follow));
   }
 
-  // BEL-349：三组引擎槽（朗读 / 解析 / 转写）统一走共享 renderEngineFields 孤岛挂载。
+  // BEL-349 / BEL-371 A3：四组引擎槽（朗读 / 主翻译 / 解析这句可选 / 转写）统一走共享 renderEngineFields 孤岛挂载。
   // 同步挂载在 useLayoutEffect（早于 wire 的 useEffect 与 shell-model bootShell），
-  // 12 个控件 id（含眼睛按钮与失焦形状校验）首帧就位；后续换语种/重载只 syncValues 不重建节点。
+  // 控件 id（含眼睛按钮与失焦形状校验）首帧就位；后续换语种/重载只 syncValues 不重建节点。
   function slotMeta(curT) {
     const t = curT || tRef.current;
     return [
@@ -258,7 +291,9 @@ export default function SettingsView() {
         ref: notesCoreRef, handleRef: notesCoreHandleRef, slot: 'notes', rowPrefix: 'notes',
         clearedRef: notesClearedRef,
         storageKeys: EngineFields.SLOTS.chat.keys,
-        entries: () => (typeof LearnNotes !== 'undefined' && LearnNotes.chatEngines ? LearnNotes.chatEngines() : []),
+        // BEL-371 A3：保留 grantOnly 条目交给 EngineFields.populate 的选中保活逻辑，
+        // 避免免费额度在用时进分项档被静默丢回「不使用」。
+        entries: () => (Registry.providers() || []).filter((p) => p.type === 'chat-compat' || p.type === 'messages-compat'),
         deviceOk: () => false,
         sentinel: () => ({ value: '', text: t('app_set_notes_none', '不使用') }),
         labels: () => ({
@@ -266,6 +301,21 @@ export default function SettingsView() {
           key: t('app_set_notes_key', 'API Key'),
           baseUrl: t('app_set_notes_base', '自定义接口地址'),
           model: t('app_set_notes_model', '引擎模型名'),
+        }),
+      },
+      {
+        ref: explainCoreRef, handleRef: explainCoreHandleRef, slot: 'notes', rowPrefix: 'explain',
+        clearedRef: explainClearedRef,
+        storageKeys: EngineFields.SLOTS.notes.keys,
+        ids: { engine: 'explain-provider', key: 'explain-api-key', baseUrl: 'explain-base-url', model: 'explain-model' },
+        entries: () => (typeof LearnNotes !== 'undefined' && LearnNotes.chatEngines ? LearnNotes.chatEngines() : []),
+        deviceOk: () => false,
+        sentinel: () => ({ value: '', text: t('notes_follow', '跟随翻译引擎（默认）') }),
+        labels: () => ({
+          engine: t('notes_engine', '解析引擎'),
+          key: t('notes_api_key', '解析 API Key'),
+          baseUrl: t('notes_base_url', '解析 API 地址'),
+          model: t('notes_model', '解析模型'),
         }),
       },
       {
@@ -297,6 +347,7 @@ export default function SettingsView() {
         eye: true,
         rowPrefix: cfg.rowPrefix,
         storageKeys: cfg.storageKeys,
+        ids: cfg.ids,
         entries: cfg.entries(),
         deviceOk: cfg.deviceOk(),
         sentinel: cfg.sentinel(),
@@ -340,24 +391,48 @@ export default function SettingsView() {
 
   async function refreshAudioCache() {
     const el = $('drive-audio-cache');
-    if (!el) return;
     try {
       const e = settingsModel.engineById($('tts-engine').value);
-      if (!e) { el.textContent = ''; $('btn-drive-clear-audio').hidden = true; return; }
-      if (!e.returnsAudio) {
-        el.textContent = t('tts_cache_na', '设备内置语音不产生缓存');
-        $('btn-drive-clear-audio').hidden = true;
+      if (!e) {
+        if (el) el.textContent = '';
+        if ($('btn-drive-clear-audio')) $('btn-drive-clear-audio').hidden = true;
+        setTtsCacheLine('');
         return;
       }
-      $('btn-drive-clear-audio').hidden = false;
+      if (!e.returnsAudio) {
+        const na = t('tts_cache_na', '设备内置语音不产生缓存');
+        if (el) el.textContent = na;
+        if ($('btn-drive-clear-audio')) $('btn-drive-clear-audio').hidden = true;
+        setTtsCacheLine(na);
+        return;
+      }
+      if ($('btn-drive-clear-audio')) $('btn-drive-clear-audio').hidden = false;
       const st = await LearnStore.audioStats();
-      el.textContent = st.count
+      const line = st.count
         ? t('tts_cache', '语音缓存 {n} 条 · 约 {mb} MB（上限 {cap} MB）')
             .replace('{n}', String(st.count))
             .replace('{mb}', String(Math.max(1, Math.round(st.bytes / 1048576))))
             .replace('{cap}', String(Math.round(LearnStore.MAX_AUDIO_BYTES / 1048576)))
         : t('tts_cache_empty', '语音缓存为空');
-    } catch (_) { el.textContent = ''; }
+      if (el) el.textContent = line;
+      setTtsCacheLine(line);
+    } catch (_) {
+      if (el) el.textContent = '';
+      setTtsCacheLine('');
+    }
+  }
+
+  async function clearAudioCache() {
+    if (ttsClearBusy) return;
+    setTtsClearBusy(true);
+    try { await LearnStore.clearAudio(); } catch (_) {}
+    setTtsClearBusy(false);
+    resetPreload();
+    await refreshAudioCache();
+    const msg = t('toast_cache_cleared', '缓存已清除');
+    showToast(msg);
+    const h = settingsModel.hooks();
+    if (h.say) h.say(msg);
   }
 
   // 显隐、示例地址与失焦形状校验一律由共享 renderEngineFields 孤岛负责（§10.10）。
@@ -684,6 +759,7 @@ export default function SettingsView() {
   // §9.4 / §10.10 — 同一条规则，同一个 renderEngineFields 孤岛组件。
   function paintSttFields() { paintSlotHandle(sttCoreHandleRef); }
   function paintNotesFields() { paintSlotHandle(notesCoreHandleRef); }
+  function paintExplainFields() { paintSlotHandle(explainCoreHandleRef); }
 
   // ── 「快速 | 详细」两档 ────────────────────────────────────────────────────
   //
@@ -693,11 +769,12 @@ export default function SettingsView() {
   //     整体式的读写去管一个跟配置无关的东西。
   //   · 这个 flavor 没有可一键的平台时不留空壳（quickAvail）——「只藏不给路
   //     是退化，不是简化」。
-  // 让三档引擎的显隐重新说一次话。只读 DOM 当前选中的引擎，不碰存储也不发设备 TTS 探针。
+  // 让四档引擎的显隐重新说一次话。只读 DOM 当前选中的引擎，不碰存储也不发设备 TTS 探针。
   function repaintEngineFields() {
     try { paintTtsFieldLayout($('tts-engine').value); } catch (_) {}
     try { paintSttFields($('stt-engine').value); } catch (_) {}
     try { paintNotesFields($('notes-provider').value); } catch (_) {}
+    try { paintExplainFields(); } catch (_) {}
   }
 
   // 增强取词那一行的三种说明：pending（问过系统了，允许后要重开才生效）/ denied（重开后仍没有权限，开关已弹回）/ 无。
@@ -760,13 +837,14 @@ export default function SettingsView() {
   function goDeps(slot) {
     const id = slot === 'notes' ? 'notes-provider' : slot === 'stt' ? 'stt-engine' : slot === 'tts' ? 'tts-engine' : 'quick-setup-card';
     const targetSec = (slot === 'tts' || slot === 'stt') ? 'sec-langpacks' : 'sec-engines';
-    // BEL-353：DepLineView 跨子页跳转必须先切到目标子页（若目标是「一键卡」同步置 keyMode=true）。
+    // BEL-353 / BEL-371：DepLineView 跨子页跳转先切目标子页，并只做视图切档（persist:false），
+    // 不静默覆写持久化的 optDetailMode（与 BEL-349 / 扩展对称）。
     flushSync(() => {
       pageRef.current = targetSec;
       setPage(targetSec);
       if (slot === 'chat') setKeyMode(true);
     });
-    setDetailFn(slot !== 'chat');
+    setDetailFn(slot !== 'chat', false);
     const el = $(id); if (!el) return;
     try { el.scrollIntoView({ block: 'center' }); } catch (_) {}
     if (slot !== 'chat') { try { el.focus({ preventScroll: true }); } catch (_) {} }
@@ -966,10 +1044,22 @@ export default function SettingsView() {
     // 正在跑的「测试中…」三行，在按下按钮的那一瞬间一起消失，看起来像密码被吃掉了
     // （2026-09-06 用户报，1.7.14 起带入，1.7.16 已上架）。读设置本来就是现读的
     // （readSettings），卡不需要靠重建来保持新鲜。
+    const inferDetailIfCustom = (snap) => {
+      if (!snap || typeof QuickSetup === 'undefined' || !QuickSetup.represents) return false;
+      const key = String(snap.apiKey || '').trim();
+      if (!key) return false;
+      if (typeof LearnGrant !== 'undefined' && LearnGrant.activeIn && LearnGrant.activeIn(snap, 'chat')) return false;
+      return !QuickSetup.represents(snap);
+    };
     if ($('quick-setup').children.length) {
       let on = false;
       try { await detailWriteRef.current; } catch (_) {}   // 先等在途的档位写入，别拿旧值盖掉用户刚点的档
       try { on = await settingsModel.readStoredDetail(); } catch (_) {}
+      if (!forceQuick && !on) {
+        let curNow = (opts && opts.cur) || null;
+        if (!curNow) { try { curNow = await settingsModel.get(settingsModel.KEYS); } catch (_) { curNow = null; } }
+        if (inferDetailIfCustom(curNow)) on = true;
+      }
       // 只切档、不落盘（persist:false）：这里读出来的就是盘上的值，写回是多余的一笔。
       // forceQuick（byo 的 keyMode effect）例外：存储里的 optDetailMode=true 必须被忽略。
       await setDetailFn(forceQuick ? false : on, false);
@@ -977,8 +1067,15 @@ export default function SettingsView() {
     }
     // 回显：已经配过的 key 要在卡上看得见（QuickSetup.prefill：翻译那一路优先，退到朗读/转写）。
     // 2026-09-07 用户报「详细里有、快速里空」—— App 这里原来根本没传 prefill。
+    let cur0 = (opts && opts.cur) || null;
+    if (!cur0) {
+      try { cur0 = await settingsModel.get(settingsModel.KEYS); } catch (_) { cur0 = {}; }
+    }
     let pre = null;
-    try { pre = QuickSetup.prefill((opts && opts.cur) || await settingsModel.get(settingsModel.KEYS)); } catch (_) { pre = null; }
+    try { pre = QuickSetup.prefill(cur0 || {}); } catch (_) { pre = null; }
+    const resolvedTarget = (typeof AppTargetLang !== 'undefined' && AppTargetLang.resolve)
+      ? AppTargetLang.resolve(cur0 || {}, (typeof navigator !== 'undefined' && navigator.language) || '')
+      : ((cur0 && cur0.targetLang) || 'zh-CN');
     // BEL-352：readSettings 必须走 PageSettings.read 返回 { ok, data }，不能返回裸 settingsModel.get()。
     const readQuick = () => (typeof PageSettings !== 'undefined' && PageSettings.read
       ? PageSettings.read(settingsModel.KEYS)
@@ -988,7 +1085,8 @@ export default function SettingsView() {
       prefill: pre,
       readSettings: readQuick,
       replaceKeyTail: () => new Promise((res) => chrome.storage.local.get(['grantTail'], (v) => res((v && v.grantTail) || ''))),
-      targetLang: '',
+      targetLang: resolvedTarget,
+      disabled: typeof settingsModel.storeStatus === 'function' && settingsModel.storeStatus() === 'error',
       // BEL-290：setup_apply_* 的归属面 —— 这是 App 设置页。
       surface: 'app_feature',
       onApply: (plan) => applyQuickSetup(plan, session, say),
@@ -1011,6 +1109,7 @@ export default function SettingsView() {
     let on = false;
     try { await detailWriteRef.current; } catch (_) {}   // 同上：先等在途的档位写入
     try { on = await settingsModel.readStoredDetail(); } catch (_) {}
+    if (!forceQuick && !on && inferDetailIfCustom(cur0)) on = true;
     // forceQuick：byo 已经把视图意图切到一键，绝不能把存储里的分项档再贴回来。
     await setDetailFn(forceQuick ? false : on, false);
   }
@@ -1026,6 +1125,27 @@ export default function SettingsView() {
     setupQuickCard(settingsModel.currentSession(), h.say, { forceQuick: true }).catch(() => {});
   }, [keyMode]);
 
+  async function guardManualGrantPaste(storageKey, inputId, nextVal) {
+    const cur = await settingsModel.get([storageKey]);
+    const prev = (cur && cur[storageKey]) || '';
+    if (!settingsModel.isManualGrantPaste(nextVal, prev)) return true;
+    const inp = $(inputId);
+    if (inp) inp.value = prev;
+    const msg = t('grant_manual_paste_blocked', '免费额度令牌由系统自动发放，不能手填到这里；请改用「一键」里的免费额度，或填入自己的 API Key。');
+    // 只走浮动 #settings-toast（3.2s 自动收起），不写宿主底栏 #status（避免切页后底沿残留红字）。
+    showToast(msg, 3200);
+    return false;
+  }
+
+  async function syncLiveNotes() {
+    if (typeof LearnNotes === 'undefined' || !LearnNotes.configure) return;
+    const cur = await settingsModel.get([
+      'provider', 'apiKey', 'apiKeyOwner', 'apiBaseUrl', 'apiModel',
+      'notesProvider', 'notesApiKey', 'notesKeyOwner', 'notesBaseUrl', 'notesModel',
+    ]);
+    LearnNotes.configure(LearnNotes.resolveConfig(cur));
+  }
+
   // §9.2 in the app: write the SAME keys review.js reads, and reconfigure
   // LearnNotes immediately — review.js only reads settings once at bundle load,
   // so without this the 解析 entry would stay closed until the next launch and
@@ -1039,22 +1159,45 @@ export default function SettingsView() {
       apiBaseUrl: $('notes-base-url').value.trim(),
       apiModel: $('notes-model').value.trim(),
     };
-    let keyOwner = '';
+    if (updateOwner && !(await guardManualGrantPaste('apiKey', 'notes-api-key', cfgNow.apiKey))) {
+      return false;
+    }
     if (updateOwner) {
       // BEL-266 / BEL-352：只在 key 输入框显式变更时写 apiKeyOwner（与 key 同笔落盘）；
       // 仅切换下拉或改地址/模型时不动 apiKeyOwner，保留 BEL-257 跨厂商防串用守卫。
-      const saved = await settingsModel.saveModelKey(cfgNow, 'apiKey', cfgNow.apiKey, cfgNow.provider);
-      keyOwner = saved.apiKeyOwner || '';
+      await settingsModel.saveModelKey(cfgNow, 'apiKey', cfgNow.apiKey, cfgNow.provider);
     } else {
       await settingsModel.set(cfgNow);
-      const curOwner = await settingsModel.get(['apiKeyOwner']);
-      keyOwner = (curOwner && curOwner.apiKeyOwner) || '';
     }
-    LearnNotes.configure({
-      provider: cfgNow.provider, apiKey: cfgNow.apiKey,
-      keyOwner,
-      baseUrl: cfgNow.apiBaseUrl, model: cfgNow.apiModel,
-    });
+    await syncLiveNotes();
+    return true;
+  }
+
+  // BEL-371 A3：第 4 槽「解析这句（可选）」—— 独立读写 notesProvider / notesApiKey /
+  // notesBaseUrl / notesModel / notesKeyOwner；置空即回到「跟随翻译引擎（默认）」。
+  async function saveExplainCfg(opts) {
+    const updateOwner = !(opts && opts.updateOwner === false);
+    const prov = $('explain-provider');
+    const keyEl = $('explain-api-key');
+    const baseEl = $('explain-base-url');
+    const modelEl = $('explain-model');
+    if (!prov || !keyEl || !baseEl || !modelEl) return false;
+    const cfgNow = {
+      notesProvider: prov.value,
+      notesApiKey: keyEl.value.trim(),
+      notesBaseUrl: baseEl.value.trim(),
+      notesModel: modelEl.value.trim(),
+    };
+    if (updateOwner && !(await guardManualGrantPaste('notesApiKey', 'explain-api-key', cfgNow.notesApiKey))) {
+      return false;
+    }
+    if (updateOwner) {
+      await settingsModel.saveModelKey(cfgNow, 'notesApiKey', cfgNow.notesApiKey, cfgNow.notesProvider);
+    } else {
+      await settingsModel.set(cfgNow);
+    }
+    await syncLiveNotes();
+    return true;
   }
   // 换引擎时清空非空的接口地址，并说出来（interaction-spec 「接口地址字段」）。
   // 地址不能跨端点携带 —— 与下面 tts-engine 重置 voice 是同一条理由。对有默认端点的
@@ -1078,6 +1221,9 @@ export default function SettingsView() {
       sttBaseUrl: $('stt-base-url').value.trim(),
       sttModel: $('stt-model').value.trim(),
     };
+    if (updateOwner && !(await guardManualGrantPaste('sttApiKey', 'stt-api-key', c.sttApiKey))) {
+      return false;
+    }
     let keyOwner = '';
     if (updateOwner) {
       // BEL-266 / BEL-352：仅在显式保存 STT key 时更新 sttKeyOwner；只切引擎/地址/模型不改 owner。
@@ -1095,24 +1241,7 @@ export default function SettingsView() {
         baseUrl: c.sttBaseUrl, model: c.sttModel,
       });
     }
-  }
-
-  // 地址失焦即判（2026-09-21，#385）：与扩展的 EngineFields 同一份判据、同一份文案
-  // （都问 EngineTest.shapeHint）。提示写进该槽的**自检结果行** —— 那正是用户看
-  // 「这一项通没通」的地方。用 dataset 记一笔是谁写的，免得把上一次真正的自检结果擦掉。
-  function wireShapeHint(inputId, noteId) {
-    const inp = $(inputId), note = $(noteId);
-    if (!inp || !note) return;
-    const paint = () => {
-      const hint = (typeof EngineTest !== 'undefined' && typeof EngineTest.shapeHint === 'function')
-        ? EngineTest.shapeHint(inp.value, t) : '';
-      if (hint) { note.textContent = '✗ ' + hint; note.dataset.shapeHint = '1'; }
-      else if (note.dataset.shapeHint) { note.textContent = ''; delete note.dataset.shapeHint; }
-    };
-    inp.addEventListener('blur', paint);
-    // 已经在说话时才跟着输入重判（同 engine-fields.js 的那条理由）。
-    inp.addEventListener('input', () => { if (note.dataset.shapeHint) paint(); });
-    paint();
+    return true;
   }
 
   // ── 引擎自检 ×3（与扩展 options 同一套语义：走功能真正用的传输、
@@ -1347,12 +1476,7 @@ export default function SettingsView() {
     $('account-who').textContent = LearnAuth.displayName(session);
     paintPairStatus();
 
-    if ($('settings-counts')) {
-      $('settings-counts').textContent =
-        stats.total + ' ' + t('app_unit_cards', '张卡') + ' · '
-        + reviews.length + ' ' + t('app_unit_reviews', '条复习记录')
-        + ' · ' + ((stats.by && stats.by.known) || 0) + ' ' + t('app_unit_known', '已掌握');
-    }
+    if ($('explain-block')) $('explain-block').open = !!cur.notesProvider;
     setCorpusTotal(stats.total);
     setCorpusTick((x) => x + 1);
 
@@ -1391,6 +1515,7 @@ export default function SettingsView() {
       const n = Math.max(1, Math.min(200, parseInt($('daily').value, 10) || 15));
       $('daily').value = n;
       await settingsModel.set({ learnDailyNew: n });
+      showToast(t('toast_saved', '已保存'));
     });
     // r2 的「每天新卡」是 stepper，不是一个裸 number 输入。两个键只改同一个值、
     // 派发同一个 change —— 落的还是 learnDailyNew，没有第二套状态。
@@ -1420,13 +1545,18 @@ export default function SettingsView() {
       await paintNow();
       try { document.documentElement.lang = PageText.effectiveLocale().replace('_', '-'); } catch (_) {}
       try { AppDriving.refreshEntry(); } catch (_) {}
+      showToast(t('toast_lang_saved', '语言已保存'));
     });
     // 空值 = 跟随界面语言：**删键**而不是存空串，存储里只有用户明说过的选择。
     $('target-lang').addEventListener('change', async () => {
       const v = $('target-lang').value;
       if (v) await settingsModel.set({ targetLang: v }); else await new Promise((r) => chrome.storage.local.remove(['targetLang'], r));
+      showToast(t('toast_lang_saved', '语言已保存'));
     });
-    $('tts-mode').addEventListener('change', () => settingsModel.set({ ttsMode: $('tts-mode').value }));
+    $('tts-mode').addEventListener('change', async () => {
+      await settingsModel.set({ ttsMode: $('tts-mode').value });
+      showToast(t('toast_saved', '已保存'));
+    });
     // Every speech knob reconfigures LearnTTS LIVE, not just at next launch —
     // same reasoning as the notes key (review.js reads settings once at bundle
     // load, and "pick an engine, tap ▶, silence" would read as broken).
@@ -1485,6 +1615,7 @@ export default function SettingsView() {
         };
         let keyOwner = '';
         if (id === 'tts-api-key') {
+          if (!(await guardManualGrantPaste('ttsApiKey', 'tts-api-key', c.ttsApiKey))) return;
           // BEL-266 / BEL-352：只在手动编辑 TTS key 时写 ttsKeyOwner；改地址/模型不覆写 owner。
           const saved = await settingsModel.saveModelKey(c, 'ttsApiKey', c.ttsApiKey, $('tts-engine').value);
           keyOwner = saved.ttsKeyOwner || '';
@@ -1496,14 +1627,14 @@ export default function SettingsView() {
         settingsModel.liveTtsConfigure({
           engineId: $('tts-engine').value,
           apiKey: c.ttsApiKey,
-          keyOwner,
+          keyOwner: keyOwner,
           baseUrl: c.ttsBaseUrl,
           model: c.ttsModel,
           voice: $('tts-voice').value,
         });
+        showToast(t('toast_saved', '已保存'));
       });
     }
-    wireShapeHint('tts-base-url', 'test-tts-note');
     $('tts-voice').addEventListener('change', async () => {
       await settingsModel.set({ ttsVoice: $('tts-voice').value });
       const curOwner = await settingsModel.get(['ttsKeyOwner']);
@@ -1515,8 +1646,12 @@ export default function SettingsView() {
         model: $('tts-model').value.trim(),
         voice: $('tts-voice').value,
       });
+      showToast(t('toast_saved', '已保存'));
     });
-    $('tts-auto').addEventListener('change', () => settingsModel.set({ ttsAutoPlay: $('tts-auto').checked }));
+    $('tts-auto').addEventListener('change', async () => {
+      await settingsModel.set({ ttsAutoPlay: $('tts-auto').checked });
+      showToast(t('toast_saved', '已保存'));
+    });
     $('tts-rate').addEventListener('input', () => {
       $('tts-rate-out').textContent = Number($('tts-rate').value).toFixed(1) + '×';
       paintRatePct();
@@ -1525,6 +1660,7 @@ export default function SettingsView() {
       const r = Number($('tts-rate').value);
       await settingsModel.set({ ttsRate: r });
       LearnTTS.configure(Object.assign({}, LearnTTS.config, { rate: r }));
+      showToast(t('toast_saved', '已保存'));
     });
     // Voices can land AFTER the settings page painted (loadVoices' timeout path);
     // re-populate so the picker never sits empty on a machine full of voices.
@@ -1540,15 +1676,36 @@ export default function SettingsView() {
       notesClearedRef.current = false;
       paintNotesFields($('notes-provider').value);
       await saveNotesCfg({ updateOwner: false });
-      if (cleared) say(t('toast_endpoint_cleared', '换引擎了，接口地址已清空'));
+      const msg = cleared ? t('toast_endpoint_cleared', '换引擎了，接口地址已清空') : t('toast_provider_saved', '翻译引擎已保存');
+      showToast(msg);
+      if (cleared) say(msg);
     });
     for (const id of ['notes-api-key', 'notes-base-url', 'notes-model']) {
-      $(id).addEventListener('change', () => {
+      $(id).addEventListener('change', async () => {
         setLastTestFailed(false);
-        return saveNotesCfg({ updateOwner: id === 'notes-api-key' });
+        const okSave = await saveNotesCfg({ updateOwner: id === 'notes-api-key' });
+        if (okSave) showToast(t('toast_saved', '已保存'));
       });
     }
-    wireShapeHint('notes-base-url', 'test-notes-note');
+    if ($('explain-provider')) {
+      $('explain-provider').addEventListener('change', async () => {
+        const cleared = clearEndpointOnEngineSwitch('explain-base-url') || explainClearedRef.current;
+        explainClearedRef.current = false;
+        paintExplainFields();
+        await saveExplainCfg({ updateOwner: false });
+        const msg = cleared ? t('toast_endpoint_cleared', '换引擎了，接口地址已清空') : t('toast_saved', '已保存');
+        showToast(msg);
+        if (cleared) say(msg);
+      });
+      for (const id of ['explain-api-key', 'explain-base-url', 'explain-model']) {
+        if ($(id)) {
+          $(id).addEventListener('change', async () => {
+            const okSave = await saveExplainCfg({ updateOwner: id === 'explain-api-key' });
+            if (okSave) showToast(t('toast_saved', '已保存'));
+          });
+        }
+      }
+    }
 
     $('listen-capture').addEventListener('change', () => { settingsModel.set({ listenCapture: $('listen-capture').checked }); });
     if ($('subtitle-capture')) $('subtitle-capture').addEventListener('change', () => { settingsModel.set({ subtitleCapture: $('subtitle-capture').checked }); });
@@ -1662,30 +1819,28 @@ export default function SettingsView() {
       await refreshAudioCache();
     });
 
-    $('btn-drive-clear-audio').addEventListener('click', async () => {
-      const btn = $('btn-drive-clear-audio');
-      btn.disabled = true;
-      try { await LearnStore.clearAudio(); } catch (_) {}
-      btn.disabled = false;
-      resetPreload();
-      await refreshAudioCache();
-      say(t('toast_cache_cleared', '缓存已清除'));
-    });
+    $('btn-drive-clear-audio').addEventListener('click', () => clearAudioCache());
     $('stt-engine').addEventListener('change', async () => {
       const cleared = clearEndpointOnEngineSwitch('stt-base-url') || sttClearedRef.current;
       sttClearedRef.current = false;
       paintSttFields($('stt-engine').value);
       await saveSttCfg({ updateOwner: false });
-      if (cleared) say(t('toast_endpoint_cleared', '换引擎了，接口地址已清空'));
+      const msg = cleared ? t('toast_endpoint_cleared', '换引擎了，接口地址已清空') : t('toast_saved', '已保存');
+      showToast(msg);
+      if (cleared) say(msg);
     });
     for (const id of ['stt-api-key', 'stt-base-url', 'stt-model']) {
-      $(id).addEventListener('change', () => saveSttCfg({ updateOwner: id === 'stt-api-key' }));
+      $(id).addEventListener('change', async () => {
+        const okSave = await saveSttCfg({ updateOwner: id === 'stt-api-key' });
+        if (okSave) showToast(t('toast_saved', '已保存'));
+      });
     }
-    wireShapeHint('stt-base-url', 'test-stt-note');
 
-    // BEL-349：App 翻译引擎自检统一走真实 EngineTest.translation + surface:'setup_fields'
-    // （不再只发 "ping" 探测），并同步更新引擎 5 态摘要里的测试失败警示。
+    // BEL-349 / BEL-371：App 翻译引擎自检先 flush 高级参数草稿，再走真实 EngineTest.translation + surface:'setup_fields'，
+    // 并同步更新引擎 5 态摘要里的测试失败警示。
     $('btn-test-notes').addEventListener('click', runTest('btn-test-notes', 'test-notes-note', async () => {
+      const draft = readAdvancedDraft(document);
+      if (draft && Object.keys(draft).length) await settingsModel.set(draft);
       await saveNotesCfg({ updateOwner: false });
       const targetLang = (typeof AppTargetLang !== 'undefined' && AppTargetLang.resolve)
         ? AppTargetLang.resolve({ targetLang: $('target-lang').value, uiLang: uiLangNow.current }, navigator.language)
@@ -1701,6 +1856,16 @@ export default function SettingsView() {
       setLastTestFailed(false);
       return r;
     }, () => setLastTestFailed(true)));
+    if ($('btn-test-explain')) {
+      $('btn-test-explain').addEventListener('click', runTest('btn-test-explain', 'test-explain-note', async () => {
+        await saveExplainCfg({ updateOwner: false });
+        const snap = await settingsModel.get([
+          'provider', 'apiKey', 'apiKeyOwner', 'apiBaseUrl', 'apiModel',
+          'notesProvider', 'notesApiKey', 'notesKeyOwner', 'notesBaseUrl', 'notesModel',
+        ]);
+        return EngineTest.notes(snap, 'setup_fields');
+      }));
+    }
     $('btn-test-stt').addEventListener('click', runTest('btn-test-stt', 'test-stt-note', async () => {
       await saveSttCfg({ updateOwner: false });
       return EngineTest.stt({
@@ -1723,13 +1888,30 @@ export default function SettingsView() {
       if (hint) { note.textContent = '✗ ' + hint; btn.disabled = false; return; }
       note.textContent = t('tts_testing', '正在合成…');
       try {
-        const curOwner = await settingsModel.get(['ttsKeyOwner']);
+        // BEL-371：试听前先落盘当前输入框修改（与扩展 btnTtsTest 先 saveNow() 一致）。
+        const c = {
+          ttsApiKey: $('tts-api-key').value.trim(),
+          ttsBaseUrl: $('tts-base-url').value.trim(),
+          ttsModel: $('tts-model').value.trim(),
+        };
+        const before = await settingsModel.get(['ttsApiKey', 'ttsKeyOwner']);
+        let keyOwner = (before && before.ttsKeyOwner) || '';
+        if (c.ttsApiKey !== ((before && before.ttsApiKey) || '')) {
+          if (!(await guardManualGrantPaste('ttsApiKey', 'tts-api-key', c.ttsApiKey))) {
+            note.textContent = '';
+            return;
+          }
+          const saved = await settingsModel.saveModelKey(c, 'ttsApiKey', c.ttsApiKey, $('tts-engine').value);
+          keyOwner = saved.ttsKeyOwner || '';
+        } else {
+          await settingsModel.set(c);
+        }
         settingsModel.liveTtsConfigure({
           engineId: $('tts-engine').value,
-          apiKey: $('tts-api-key').value.trim(),
-          keyOwner: (curOwner && curOwner.ttsKeyOwner) || '',
-          baseUrl: $('tts-base-url').value.trim(),
-          model: $('tts-model').value.trim(),
+          apiKey: c.ttsApiKey,
+          keyOwner: keyOwner,
+          baseUrl: c.ttsBaseUrl,
+          model: c.ttsModel,
           voice: $('tts-voice').value,
         });
         // 设备内置朗读首次要下载模型：进度画在结果行上（四处首播同一个入口，§9.1.1），完了重画离线模型行
@@ -1742,6 +1924,7 @@ export default function SettingsView() {
         note.textContent = r.ok ? (r.fallback === 'lang' ? t('tts_test_ok_fallback', '播放中 · 离线朗读不含这门语言，用系统语音') : t('tts_test_ok', '播放中')) : ('✗ ' + LearnTTS.reason(r.reason, t));
         paintTtsPack($('tts-engine').value);
         if (r.ok) {
+          refreshAudioCache();
           await Promise.race([(r.done || Promise.resolve()).catch(() => {}),
             new Promise((res) => setTimeout(res, 15000))]);
           if (r.fallback !== 'lang') {
@@ -1753,9 +1936,12 @@ export default function SettingsView() {
       } finally { btn.disabled = false; }
     });
 
-    // 反馈 / 评分。MTFeedback.open 在宿主 App 里走原生桥（window.open 在 WKWebView 里
+    // 反馈 / 讨论 / 评分。MTFeedback.open 在宿主 App 里走原生桥（window.open 在 WKWebView 里
     // 是哑的），且**同步**发生在点击里 —— 别在它前面 await。
     $('feedback-mail').addEventListener('click', () => { MTFeedback.open(MTFeedback.mailtoUrl('app')); });
+    if ($('feedback-discuss')) {
+      $('feedback-discuss').addEventListener('click', () => { MTFeedback.open(MTFeedback.discussUrl()); });
+    }
     // 诊断日志（§0.6.1）：复制 = 导出全文进剪贴板（按钮点击是手势，WKWebView 允许写剪贴板）
     $('diag-copy').addEventListener('click', async () => {
       const txt = (typeof DiagLog !== 'undefined' && DiagLog.exportText) ? DiagLog.exportText() : '';
@@ -1887,7 +2073,7 @@ export default function SettingsView() {
 
   // shell 的 openSettings(anchorId) 会在落点元素上加 .anchor-flash（在 paint 之后）。
   // 落点可能在未点开的子页（例如 tts-engine / set-pack-manage / sec-account）：
-  // 窄窗与宽窗都先切到它所属的那一页，再滚一次。
+  // 窄窗切到对应子页（.sec-sub 优先），宽窗落到外层 .sec（浅组已平铺），再滚一次。
   useEffect(() => {
     const box = $('app-settings');
     if (!box || typeof MutationObserver === 'undefined') return undefined;
@@ -1897,15 +2083,20 @@ export default function SettingsView() {
         const el = m.target;
         if (!el || el.nodeType !== 1 || !el.classList.contains('anchor-flash')) continue;
         const home = el.closest('#settings-home');
+        const sub = el.closest('#app-settings .sec-sub');
         const sec = el.closest('#app-settings .sec');
         if (!home && !sec) continue;
         if (home) {
           pageRef.current = 'home';
           setPage('home');
-        } else if (pageRef.current !== sec.id) {
-          pageRef.current = sec.id;
-          setPage(sec.id);
-          if (sec.id === 'sec-langpacks') { try { repaintEngineFields(); } catch (_) {} }
+        } else {
+          const targetPage = (!wideRef.current && sub) ? sub.id : sec.id;
+          if (pageRef.current !== targetPage) {
+            pageRef.current = targetPage;
+            if (!wideRef.current && sub) setPage(sub.id);
+            else setPage(sec.id);
+            if (targetPage === 'sec-langpacks') { try { repaintEngineFields(); } catch (_) {} }
+          }
         }
         if (el.id === 'quick-setup-card' || el.closest('#quick-setup-card')) setKeyMode(true);
         requestAnimationFrame(() => {
@@ -1918,17 +2109,18 @@ export default function SettingsView() {
     return () => mo.disconnect();
   }, []);
 
-  // 系统翻译 / Safari 扩展恢复卡由原生或 shell 决定揭不揭（它们直接写 hidden）。
-  // 功能组的两行跟着那一笔走：不可用时不给一个点进去是空卡的入口。
+  // 快速翻译 / 系统翻译 / Safari 扩展恢复卡由原生或 shell 决定揭不揭（它们直接写 hidden）。
+  // 功能组对应的行跟着那一笔走：不可用时不给一个点进去是空卡的入口（iOS 不再出现空白快速翻译）。
   useEffect(() => {
     const read = () => setAuxRows({
+      quick: !!($('g-quick') && !$('g-quick').hidden),
       systrans: !!($('g-systrans') && !$('g-systrans').hidden),
       extbanner: !!($('g-extbanner') && !$('g-extbanner').hidden),
     });
     read();
     if (typeof MutationObserver === 'undefined') return undefined;
     const mo = new MutationObserver(read);
-    for (const id of ['g-systrans', 'g-extbanner']) {
+    for (const id of ['g-quick', 'g-systrans', 'g-extbanner']) {
       const el = $(id);
       if (el) mo.observe(el, { attributes: true, attributeFilter: ['hidden'] });
     }
@@ -1938,10 +2130,10 @@ export default function SettingsView() {
   // shell 打开设置页 → 整页重画（旧 paint() 的时序位）。旧 paint 是 async、shell 的
   // 「paint 之后再滚」要等它跑完；换通知制后时序由 notifySettingsShown 的返回值保住。
   // setGen 只是给重渲染一个由头（静态标签的 t 在下一次渲染里换新 locale）。
-  // 窄窗每次打开都回主屏；宽窗保留上次的组（侧栏就是导航）。
+  // 窄窗每次打开都回主屏；宽窗保留上次的组，首次打开默认落「引擎与密钥」（BEL-371 A4）。
   useEffect(() => settingsModel.onSettingsShown(() => {
     setPage((p) => {
-      const next = wideRef.current ? (p === 'home' ? 'sec-language' : p) : 'home';
+      const next = wideRef.current ? (p === 'home' ? 'sec-engines' : p) : 'home';
       pageRef.current = next;
       return next;
     });
@@ -2036,6 +2228,12 @@ export default function SettingsView() {
     try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
     pageRef.current = id;
     setPage(id);
+    try {
+      const ae = document.activeElement;
+      if (ae && ae.classList && ae.classList.contains('settings-nav-item') && ae.dataset && ae.dataset.sec !== railGroupOf(id)) {
+        ae.blur();
+      }
+    } catch (_) {}
     if (id === 'sec-langpacks') { try { repaintEngineFields(); } catch (_) {} }
   }
   function openEngine() {
@@ -2115,7 +2313,7 @@ export default function SettingsView() {
         onOff(s.listenCapture), 'sec-listen');
       add('subtitles', t('subtitle_title', '实时字幕'),
         onOff(s.subtitleCapture), 'sec-subtitles');
-      add('quick', t('quick_title', '快速翻译'), onOff(s.quickEnabled), 'sec-quick');
+      if (auxRows.quick) add('quick', t('quick_title', '快速翻译'), onOff(s.quickEnabled), 'sec-quick');
       add('docs', t('doc_title', '文档翻译'), '', 'sec-docs');
       add('drive', t('drive_entry', '播客模式'), '', 'sec-drive');
       add('sources', t('learn_sources_manage', '来源管理'),
@@ -2136,9 +2334,10 @@ export default function SettingsView() {
           telemetryOn ? t('settings_value_on', '开') : t('settings_value_off', '关'), 'sec-telemetry');
       }
       add('diag', t('diag_section', '诊断日志'), '', 'sec-diag');
-      add('feedback', t('feedback_section', '反馈'), '', 'sec-feedback');
     } else {
-      add('version', t('settings_row_version', '版本'), Registry.version() || '', 'sec-version');
+      const ver = Registry.version() || '';
+      add('version', t('settings_row_version', '版本'), ver ? ('v' + ver) : '', 'sec-version');
+      add('feedback', t('feedback_section', '反馈'), '', 'sec-feedback');
     }
     return rows;
   }
@@ -2180,6 +2379,16 @@ export default function SettingsView() {
       .replace('{why}', storeError || '')
     : '';
 
+  // BEL-371：免费额度卡不仅在 grantActive 时渲染，也覆盖中国版官方额度卡与未领取/池空/登出态，
+  // 与扩展端一致；仅当用户显式点「用自己的 key」（keyMode）时让位给一键卡。
+  const showGrantCard = grantVisible && !keyMode && (
+    grantActive
+    || (grantState && (grantState.status === 'unclaimed' || grantState.status === 'unavailable' || grantState.status === 'signed_out'))
+    || (Registry.flavor() === 'china' && !!quotaCard)
+  );
+  const wideBackLabel = wide && FEATURE_SUBS.has(page) ? t('opt_sec_features', '功能') : '';
+  const appVer = Registry.version() || '';
+
   return (
     <section id="app-settings" hidden>
       <div id="grant-box" hidden></div>
@@ -2192,6 +2401,8 @@ export default function SettingsView() {
         railForPage={railForPage}
         onSelectPane={showPane}
         onBackHome={() => goPage('home')}
+        wideBackLabel={wideBackLabel}
+        onWideBack={() => goPage('sec-features')}
         title={t('app_set_title', '设置')}
         subpageTitle={subpageTitle(page, t)}
         t={t}
@@ -2204,8 +2415,8 @@ export default function SettingsView() {
         )}
         homeContent={(
           <>
-            {/* BEL-233 r3 / BEL-357：key 态下额度卡不渲染（不是 hidden）；双端共享 <GrantCard />。 */}
-            {grantActive && !keyMode && page === 'home' ? (
+            {/* BEL-233 r3 / BEL-357 / BEL-371：key 态下额度卡不渲染（不是 hidden）；双端共享 <GrantCard />。 */}
+            {showGrantCard && page === 'home' ? (
               <GrantCard
                 t={t}
                 status={grantState && grantState.status}
@@ -2230,68 +2441,66 @@ export default function SettingsView() {
         )}
       >
 
-      {/* ── 语言：组页（宽窗侧栏用） + 三个子页 ─────────────────────────── */}
-      <div className="sec settings-pane" id="sec-language" hidden={page !== 'sec-language'}>
+      {/* ── 语言：方案 A 宽屏直接平铺三张卡，窄屏仍按子页独立进入（§10.4 全量常驻） ─── */}
+      <div className="sec settings-pane" id="sec-language"
+        hidden={wide ? railForPage(page) !== 'sec-language' : !LANG_SUBS.has(page)}>
         <div className="sec-head"><div className="sec-title"><h3>{t('settings_group_language', '语言')}</h3></div></div>
-        {renderGroup('language', true)}
-      </div>
 
-      <div className="sec settings-pane" id="sec-ui-lang" hidden={page !== 'sec-ui-lang'}>
-        <div className="sec-head"><div className="sec-title"><h3>{t('ui_lang_label', '界面语言')}</h3></div></div>
-        <div className="sgroup" id="g-ui-lang">
-          <label className="field">
-            <span id="ui-lang-label">{t('ui_lang_label', '界面语言')}</span>
-            <select id="ui-lang">
-              <option value="auto" id="ui-lang-auto">{t('ui_lang_auto', '跟随系统')}</option>
-              <option value="zh_CN">简体中文</option>
-              <option value="zh_TW">繁體中文</option>
-              <option value="en">English</option>
-              <option value="ja">日本語</option>
-              <option value="ko">한국어</option>
-              <option value="fr">Français</option>
-              <option value="de">Deutsch</option>
-              <option value="es">Español</option>
-              <option value="hi">हिन्दी</option>
-              <option value="ar">العربية</option>
-              <option value="pt_BR">Português</option>
-              <option value="ru">Русский</option>
-              <option value="th">ไทย</option>
-            </select>
-          </label>
+        <div className="sec-sub" id="sec-ui-lang" hidden={!wide && page !== 'sec-ui-lang'}>
+          <div className="sgroup" id="g-ui-lang">
+            <label className="field">
+              <span id="ui-lang-label">{t('ui_lang_label', '界面语言')}</span>
+              <select id="ui-lang">
+                <option value="auto" id="ui-lang-auto">{t('ui_lang_auto', '跟随系统')}</option>
+                <option value="zh_CN">简体中文</option>
+                <option value="zh_TW">繁體中文</option>
+                <option value="en">English</option>
+                <option value="ja">日本語</option>
+                <option value="ko">한국어</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+                <option value="es">Español</option>
+                <option value="hi">हिन्दी</option>
+                <option value="ar">العربية</option>
+                <option value="pt_BR">Português</option>
+                <option value="ru">Русский</option>
+                <option value="th">ไทย</option>
+              </select>
+            </label>
+          </div>
         </div>
-      </div>
 
-      <div className="sec settings-pane" id="sec-target-lang" hidden={page !== 'sec-target-lang'}>
-        <div className="sec-head"><div className="sec-title"><h3>{t('target_lang_label', '译成')}</h3></div></div>
-        <div className="sgroup" id="g-target-lang">
-          <label className="field">
-            <span id="target-lang-label">{t('target_lang_label', '译成')}</span>
-            <select id="target-lang">
-              <option value="" id="target-lang-follow">{followLabel}</option>
-              <option value="zh-CN">简体中文</option>
-              <option value="zh-TW">繁體中文</option>
-              <option value="en">English</option>
-              <option value="ja">日本語</option>
-              <option value="ko">한국어</option>
-              <option value="fr">Français</option>
-              <option value="de">Deutsch</option>
-              <option value="es">Español</option>
-              <option value="ar">العربية</option>
-              <option value="pt">Português</option>
-              <option value="ru">Русский</option>
-              <option value="it">Italiano</option>
-              <option value="th">ไทย</option>
-            </select>
-            <small id="target-lang-hint">{t('target_lang_hint', '文档翻译、系统翻译与快速翻译用它。对话 · 实时字幕有自己的语言设置。')}</small>
-          </label>
+        <div className="sec-sub" id="sec-target-lang" hidden={!wide && page !== 'sec-target-lang'}>
+          <div className="sgroup" id="g-target-lang">
+            <label className="field">
+              <span id="target-lang-label">{t('target_lang_label', '译成')}</span>
+              <select id="target-lang">
+                <option value="" id="target-lang-follow">{followLabel}</option>
+                <option value="zh-CN">简体中文</option>
+                <option value="zh-TW">繁體中文</option>
+                <option value="en">English</option>
+                <option value="ja">日本語</option>
+                <option value="ko">한국어</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+                <option value="es">Español</option>
+                <option value="ar">العربية</option>
+                <option value="pt">Português</option>
+                <option value="ru">Русский</option>
+                <option value="it">Italiano</option>
+                <option value="th">ไทย</option>
+              </select>
+              <small id="target-lang-hint">{t('target_lang_hint', '文档翻译、系统翻译与快速翻译用它。对话 · 实时字幕有自己的语言设置。')}</small>
+            </label>
+          </div>
         </div>
-      </div>
 
-      <div className="sec settings-pane" id="sec-learn-lang" hidden={page !== 'sec-learn-lang'}>
-        <div className="sec-head"><div className="sec-title"><h3>{t('learn_langs_label', '学习语言')}</h3></div></div>
-        <div className="sgroup" id="g-learn-langs">
-          <div id="app-langs"></div>
-          <p className="note" id="app-langs-note">{t('learn_langs_hint', '只收录选中语言的句子。Safari 无法精确识别语言时按文字系统判断；长按收藏不受限制。')}</p>
+        <div className="sec-sub" id="sec-learn-lang" hidden={!wide && page !== 'sec-learn-lang'}>
+          <div className="sgroup" id="g-learn-langs">
+            <h3 id="learn-langs-title" hidden={!wide}>{t('learn_langs_label', '学习语言')}</h3>
+            <div id="app-langs"></div>
+            <p className="note" id="app-langs-note">{t('learn_langs_hint', '只收录选中语言的句子。Safari 无法精确识别语言时按文字系统判断；长按收藏不受限制。')}</p>
+          </div>
         </div>
       </div>
 
@@ -2386,26 +2595,26 @@ export default function SettingsView() {
       </div>
 
       <div className="sec settings-pane" id="sec-engines" hidden={page !== 'sec-engines'}>
-        <div className="sec-head"><div className="sec-title"><h3>{t('opt_sec_engines', '引擎与密钥')}</h3></div></div>
-        {/* 引擎子页自己的 segmented：宽窗主屏收起（侧栏直达各组），档位开关必须在这里
-            还有一份；额度卡上那一份是窄窗主屏的入口（id 不同，状态同一个 detail）。 */}
-        <div className="mode-tabs" id="mode-tabs" role="tablist" hidden={!quickAvail}>
-          <button id="mode-quick" type="button" role="tab" aria-selected={!detail}
-            className={!detail ? '' : 'mode-tab-muted'}>
-            {!wide && !detail ? '✓ ' : ''}{t('opt_mode_quick', '一键')}
-            {!wide && detail ? <small className="mode-tab-hint"> {t('opt_mode_detail_hint_other', '选用将覆盖分项配置')}</small> : null}
-          </button>
-          <button id="mode-detail" type="button" role="tab" aria-selected={detail}
-            className={detail ? '' : 'mode-tab-muted'}>
-            {!wide && detail ? '✓ ' : ''}{t('opt_mode_detail', '分项')}
-            {!wide && !detail ? <small className="mode-tab-hint"> {t('opt_mode_quick_hint_other', '选用将作废一键配置')}</small> : null}
-          </button>
+        <div className="sec-head sec-head--tabs">
+          <div className="sec-title"><h3>{t('opt_sec_engines', '引擎与密钥')}</h3></div>
+          {/* 引擎子页自己的 segmented：宽窗与标题同行（与扩展一致），窄窗仅留 tab。 */}
+          <div className="mode-tabs" id="mode-tabs" role="tablist" hidden={!quickAvail}>
+            <button id="mode-quick" type="button" role="tab" aria-selected={!detail}
+              className={!detail ? '' : 'mode-tab-muted'}>
+              {!wide && !detail ? '✓ ' : ''}{t('opt_mode_quick', '一键')}
+              {!wide && detail ? <small className="mode-tab-hint"> {t('opt_mode_detail_hint_other', '选用将覆盖分项配置')}</small> : null}
+            </button>
+            <button id="mode-detail" type="button" role="tab" aria-selected={detail}
+              className={detail ? '' : 'mode-tab-muted'}>
+              {!wide && detail ? '✓ ' : ''}{t('opt_mode_detail', '分项')}
+              {!wide && !detail ? <small className="mode-tab-hint"> {t('opt_mode_quick_hint_other', '选用将作废一键配置')}</small> : null}
+            </button>
+          </div>
         </div>
-        {/* BEL-233 r3：额度卡与一键配置卡在这个位置二选一，按 chat 槽的存储判据
+        {/* BEL-233 r3 / BEL-371：额度卡与一键配置卡在这个位置二选一，按 chat 槽的存储判据
             条件渲染 —— 不是 hidden。key 态下额度卡整块不挂，额度态下一键卡整块不挂。
-            分项档（detail=true）只收起一键卡；额度卡与下面的分项三组照旧都在，
-            位置随卡片高度自然下移。 */}
-        {grantActive && !keyMode && page === 'sec-engines' ? (
+            分项档（detail=true）只收起一键卡；额度卡与下面的分项组照旧都在。 */}
+        {showGrantCard && page === 'sec-engines' ? (
           <GrantCard
             t={t}
             status={grantState && grantState.status}
@@ -2461,9 +2670,20 @@ export default function SettingsView() {
           </label>
           <p className="note" id="test-notes-note"></p>
           <p className="note" id="notes-note">{t('app_set_notes_note', '这个引擎负责 App 里的每一处翻译：系统翻译、快速翻译、文档翻译、对话与实时字幕的译文，以及句子解析（生词 / 短语 / 语法）。调用你自己的 API；密钥只存在这台设备上，不随账号同步；与浏览器扩展里配置的密钥互不相通，安全性也相同 —— 都是本机明文保存。')}</p>
+
+          {/* BEL-371 A3：第 4 槽「解析这句（可选）」折叠区 —— 默认跟随翻译引擎，按需单独配置。 */}
+          <details className="subblock" id="explain-block">
+            <summary id="explain-title">{t('notes_block_title', '解析这句（可选）')}</summary>
+            <p className="note" id="explain-hint">{t('notes_engine_hint', '「解析这句」用的对话引擎。默认跟随上面的翻译引擎；思考（推理）型模型不适合解析。')}</p>
+            <div id="explain-core" ref={explainCoreRef} />
+            <label className="field">
+              <button id="btn-test-explain" type="button">{t('engine_test', '测试连接')}</button>
+            </label>
+            <p className="note" id="test-explain-note"></p>
+          </details>
         </div>
 
-        {/* N24 M-04 / BEL-358（选项 3D）：端点 / 引擎模型名由 renderEngineFields 收进折叠，6 项结构化高级参数由共享 AdvancedParams 收口（零原始 JSON 框）；不受 !detail 门控，免费额度模式同样可微调。 */}
+        {/* N24 M-04 / BEL-358（选项 3D）：6 项结构化高级参数由共享 AdvancedParams 收口（零原始 JSON 框）；不受 !detail 门控，免费额度模式同样可微调。 */}
         <div className="sgroup" id="g-adv-params">
           <AdvancedParams
             id="notes-adv-params"
@@ -2473,7 +2693,7 @@ export default function SettingsView() {
             apiBaseUrl={(depsSettings && depsSettings.apiBaseUrl) || ''}
             apiModel={(depsSettings && depsSettings.apiModel) || ''}
             onWrite={(patch) => settingsModel.set(patch)}
-            onSaved={() => {}}
+            onSaved={() => showToast(t('toast_saved', '已保存'))}
           />
         </div>
       </div>
@@ -2481,7 +2701,7 @@ export default function SettingsView() {
       <div className="sec settings-pane" id="sec-listen" hidden={page !== 'sec-listen'}>
         <div className="sec-head"><div className="sec-title"><h3>{t('listen_settings_title', '对话 · 实时听译')}</h3></div></div>
         <div className="sgroup" id="g-listen">
-          <h3 id="listen-title">{t('listen_settings_title', '对话 · 实时听译')}</h3>
+          <h3 id="listen-title" hidden>{t('listen_settings_title', '对话 · 实时听译')}</h3>
           <DepLineView id="dep-listen" {...depProps} slots={['live', 'chat', 'tts']} />
           <label className="check">
             <input id="listen-capture" type="checkbox" />
@@ -2555,7 +2775,7 @@ export default function SettingsView() {
       <div className="sec settings-pane" id="sec-subtitles" hidden={page !== 'sec-subtitles'}>
         <div className="sec-head"><div className="sec-title"><h3>{t('subtitle_title', '实时字幕')}</h3></div></div>
         <div className="sgroup" id="g-subtitles">
-          <h3 id="subtitles-title">{t('subtitle_title', '实时字幕')}</h3>
+          <h3 id="subtitles-title" hidden>{t('subtitle_title', '实时字幕')}</h3>
           <p className="note" id="set-subs-privacy">{listenModel.isMacHost()
             ? t('subtitle_privacy', '只在你点「开始」后听这台 Mac 正在播放的声音；声音只在本机识别（或只发往你配置的转写端点），不录音、不保存，我们的服务器不参与。只有「字幕进复习」开着时，识别出的文字才会留在复习里。')
             : t('subtitle_privacy_ios', '只在你点「开始」后听这台 iPhone 外放的声音；声音只在本机识别（或只发往你配置的转写端点），不录音、不保存，我们的服务器不参与。只有「字幕进复习」开着时，识别出的文字才会留在复习里。')}</p>
@@ -2569,7 +2789,7 @@ export default function SettingsView() {
       <div className="sec settings-pane" id="sec-quick" hidden={page !== 'sec-quick'}>
         <div className="sec-head"><div className="sec-title"><h3>{t('quick_title', '快速翻译')}</h3></div></div>
         <div className="sgroup" id="g-quick" hidden>
-          <h3 id="quick-title">{t('quick_title', '快速翻译')}</h3>
+          <h3 id="quick-title" hidden>{t('quick_title', '快速翻译')}</h3>
           <label className="check">
             <input id="quick-enabled" type="checkbox" />
             <span id="quick-enabled-label">{t('quick_enabled_label', '在菜单栏常驻')}</span>
@@ -2622,7 +2842,7 @@ export default function SettingsView() {
       <div className="sec settings-pane" id="sec-docs" hidden={page !== 'sec-docs'}>
         <div className="sec-head"><div className="sec-title"><h3>{t('doc_title', '文档翻译')}</h3></div></div>
         <div className="sgroup" id="g-docs">
-          <h3 id="docs-title">{t('doc_title', '文档翻译')}</h3>
+          <h3 id="docs-title" hidden>{t('doc_title', '文档翻译')}</h3>
           <DepLineView id="dep-docs" {...depProps} slots={['chat']} />
           <label className="check">
             <input id="doc-capture" type="checkbox" />
@@ -2639,7 +2859,7 @@ export default function SettingsView() {
       <div className="sec settings-pane" id="sec-drive" hidden={page !== 'sec-drive'}>
         <div className="sec-head"><div className="sec-title"><h3>{t('drive_entry', '播客模式')}</h3></div></div>
         <div className="sgroup" id="g-drive">
-          <h3 id="drive-title">{t('drive_entry', '播客模式')}</h3>
+          <h3 id="drive-title" hidden>{t('drive_entry', '播客模式')}</h3>
           <DepLineView id="dep-drive" {...depProps} slots={['tts', 'notes']} />
           <label className="check">
             <input id="drive-play-notes" type="checkbox" />
@@ -2684,7 +2904,7 @@ export default function SettingsView() {
       <div className="sec settings-pane" id="sec-systrans" hidden={page !== 'sec-systrans'}>
         <div className="sec-head"><div className="sec-title"><h3>{t('systrans_title', '系统翻译')}</h3></div></div>
         <div className="sgroup" id="g-systrans" hidden>
-          <h3 id="systrans-title"></h3>
+          <h3 id="systrans-title" hidden></h3>
           <p className="note" id="systrans-state" role="status" aria-live="polite"></p>
           <p className="note" id="systrans-intro"></p>
           <ol className="steps" id="systrans-steps">
@@ -2724,137 +2944,146 @@ export default function SettingsView() {
       <div className="sec settings-pane" id="sec-extbanner" hidden={page !== 'sec-extbanner'}>
         <div className="sec-head"><div className="sec-title"><h3>{t('extb_title', 'Safari 扩展')}</h3></div></div>
         <div className="sgroup" id="g-extbanner" hidden>
-          <h3 id="extb-title"></h3>
+          <h3 id="extb-title" hidden></h3>
           <p className="note" id="extb-note"></p>
           <button id="extb-restore" type="button" className="secondary"></button>
           <p className="note" id="extb-done" role="status" aria-live="polite" hidden></p>
         </div>
       </div>
 
-      {/* ── 账号与数据：组页（宽窗侧栏用） + 各子页 ─────────────────────── */}
-      <div className="sec settings-pane" id="sec-account" hidden={page !== 'sec-account'}>
+      {/* ── 账号与数据：方案 A 宽屏直接平铺账号/学习库/缓存/遥测/诊断，窄屏仍按子页独立进入 ── */}
+      <div className="sec settings-pane" id="sec-account"
+        hidden={wide ? railForPage(page) !== 'sec-account' : !ACCOUNT_SUBS.has(page)}>
         <div className="sec-head"><div className="sec-title"><h3>{t('opt_sec_account', '账号与数据')}</h3></div></div>
-        {renderGroup('account', true)}
-      </div>
 
-      <div className="sec settings-pane" id="sec-account-profile" hidden={page !== 'sec-account-profile'}>
-        <div className="sec-head"><div className="sec-title"><h3>{t('app_set_account', '账号')}</h3></div></div>
-        <div className="sgroup" id="g-account">
-          <h3 id="account-title">{t('app_set_account', '账号')}</h3>
-          <p className="note" id="account-who"></p>
-          {/* BEL-151 设备桥（Mac P0）。按钮字与说明都逐字取 agent/copy.js 的锁
-              （ACTIONS.pair_device），不在这里造第二句；点击走 needsConfirm 的确认卡。
-              只在 Mac 揭开：device-bridge 的 platform 就是 mac，iPhone 上没有可配对的
-              另一半，给一个按钮就是给一个假的承诺。状态行由 paintPairStatus 涂写。 */}
-          <button id="pair-device-btn" type="button" className="secondary"
-            hidden={!listenModel.isMacHost()}>{PAIR_LABEL}</button>
-          <p className="note" id="pair-device-hint" hidden={!listenModel.isMacHost()}>{PAIR_HINT}</p>
-          <p className="note" id="pair-device-status" role="status" aria-live="polite"></p>
-          <button id="settings-signout" type="button" className="secondary">{t('app_set_signout', '退出登录')}</button>
-          {/* Apple requires in-app account deletion wherever accounts exist
-               (learning-design §10 Gate B). Not a nice-to-have: without it the app cannot
-               ship. Destructive, so it confirms and says exactly what goes. */}
-          <button id="delete-account" type="button" className="danger">{t('app_set_delete', '删除账号与云端数据')}</button>
-          <p className="note" id="delete-note">{t('app_set_delete_note', '删除后，服务器上的语料与复习记录会被永久移除，账号也会注销。这台设备上已经下载的内容不受影响 —— 想一并清掉，删除 App 即可。')}</p>
-        </div>
-      </div>
-
-      <div className="sec settings-pane" id="sec-corpus" hidden={page !== 'sec-corpus'}>
-        <div className="sec-head"><div className="sec-title"><h3>{t('app_set_corpus', '学习库')}</h3></div></div>
-        <CorpusDataSection
-          host="app"
-          t={t}
-          signedIn={signedIn}
-          refreshTick={corpusTick}
-          showCloudQuota
-          showAudioCache={false}
-          getSettingsSnapshot={() => settingsModel.get(settingsModel.KEYS)}
-          onNotify={(msg, opts) => {
-            const h = settingsModel.hooks();
-            if (h.say) h.say(msg, !!(opts && opts.error));
-          }}
-          onDataChanged={() => paintNow()}
-          onAfterWipe={async () => {
-            const h = settingsModel.hooks();
-            if (h.onSignOut) await h.onSignOut({ skipConfirm: true, deleted: true });
-            await paintNow();
-          }}
-        />
-      </div>
-
-      <div className="sec settings-pane" id="sec-telemetry" hidden={page !== 'sec-telemetry'}>
-        <div className="sec-head"><div className="sec-title"><h3>{t('telemetry_section', '匿名用量数据')}</h3></div></div>
-        <div id="telemetry-block" hidden>
-          <h3 id="telemetry-title">{t('telemetry_section', '匿名用量数据')}</h3>
-          <label className="row-toggle"><span id="telemetry-label">{t('telemetry_toggle', '分享匿名用量数据')}</span><input type="checkbox" id="telemetry-on" /></label>
-          <p className="note" id="telemetry-note">{t('telemetry_hint', '只发送用了哪些功能、在哪个浏览器、翻译成功还是失败 —— 不含你读的网页、文字、地址、密钥或账号标识；登录时另记一张账号↔安装 id 的第一方台账（仅支持与滥用排查）。关掉会删除这台设备发过的事件行，已写入的第一方行按 90 天保留期删除。')}</p>
-          <button id="telemetry-what" type="button" className="secondary">{t('telemetry_what', '会发送什么')}</button>
-        </div>
-      </div>
-
-      <div className="sec settings-pane" id="sec-diag" hidden={page !== 'sec-diag'}>
-        <div className="sec-head"><div className="sec-title"><h3>{t('diag_section', '诊断日志')}</h3></div></div>
-        {/* BEL-356（r3 签署）：三张 Organic 分组卡 —— 匿名诊断上报（默认开，可关）/ 本机诊断日志 / 诊断录音（默认关）。 */}
-        <div className="settings-card-group">
-          <h3 className="settings-group-title" id="diag-upload-title">{t('diag_upload_group', '匿名诊断上报')}</h3>
-          <div className="sgroup settings-card" id="g-diag-upload">
-            <label className="settings-field-row settings-switch-row">
-              <span id="diag-upload-label">{t('diag_upload_toggle', '自动发送匿名诊断事件')}</span>
-              <input id="diag-upload-on" type="checkbox" className="settings-switch" defaultChecked />
-            </label>
+        <div className="sec-sub" id="sec-account-profile" hidden={!wide && page !== 'sec-account-profile'}>
+          <div className="sgroup" id="g-account">
+            <h3 id="account-title" hidden={!wide}>{t('app_set_account', '账号')}</h3>
+            <p className="note" id="account-who"></p>
+            {/* BEL-151 设备桥（Mac P0）。按钮字与说明都逐字取 agent/copy.js 的锁
+                （ACTIONS.pair_device），不在这里造第二句；点击走 needsConfirm 的确认卡。
+                只在 Mac 揭开：device-bridge 的 platform 就是 mac，iPhone 上没有可配对的
+                另一半，给一个按钮就是给一个假的承诺。状态行由 paintPairStatus 涂写。 */}
+            <button id="pair-device-btn" type="button" className="secondary"
+              hidden={!listenModel.isMacHost()}>{PAIR_LABEL}</button>
+            <p className="note" id="pair-device-hint" hidden={!listenModel.isMacHost()}>{PAIR_HINT}</p>
+            <p className="note" id="pair-device-status" role="status" aria-live="polite"></p>
+            <button id="settings-signout" type="button" className="secondary">{t('app_set_signout', '退出登录')}</button>
+            {/* Apple requires in-app account deletion wherever accounts exist
+                 (learning-design §10 Gate B). Not a nice-to-have: without it the app cannot
+                 ship. Destructive, so it confirms and says exactly what goes. */}
+            <button id="delete-account" type="button" className="danger">{t('app_set_delete', '删除账号与云端数据')}</button>
+            <p className="note" id="delete-note">{t('app_set_delete_note', '删除后，服务器上的语料与复习记录会被永久移除，账号也会注销。这台设备上已经下载的内容不受影响 —— 想一并清掉，删除 App 即可。')}</p>
           </div>
-          <p className="note settings-card-hint" id="diag-upload-note">{t('diag_upload_hint', '默认开启。仅发送随机安装 ID、事件名与计数（模型下载、引擎加载、登录阶段等），不含你读过或翻译过的任何文字、URL、账号或密钥。关闭后即刻停止自动发送。')}</p>
         </div>
 
-        <div className="settings-card-group">
-          <h3 className="settings-group-title" id="diag-title">{t('diag_local_group', '本机诊断日志')}</h3>
-          <div className="sgroup settings-card" id="g-diag">
-            <div className="diag-btn-row">
-              <button id="diag-copy" type="button" className="secondary">{t('diag_copy', '复制诊断日志')}</button>
-              <button id="diag-clear" type="button" className="secondary">{t('diag_clear', '清空')}</button>
+        <div className="sec-sub" id="sec-corpus" hidden={!wide && page !== 'sec-corpus'}>
+          <CorpusDataSection
+            host="app"
+            t={t}
+            signedIn={signedIn}
+            refreshTick={corpusTick}
+            showCloudQuota
+            showAudioCache
+            ttsCacheLine={ttsCacheLine}
+            ttsClearBusy={ttsClearBusy}
+            onClearTts={clearAudioCache}
+            getSettingsSnapshot={async () => {
+              const snap = await settingsModel.get(settingsModel.KEYS);
+              const resolved = (typeof AppTargetLang !== 'undefined' && AppTargetLang.resolve)
+                ? AppTargetLang.resolve(snap, (typeof navigator !== 'undefined' && navigator.language) || '')
+                : (snap.targetLang || 'zh-CN');
+              return Object.assign({}, snap, { targetLang: resolved });
+            }}
+            onNotify={(msg, opts) => {
+              showToast(msg, opts && opts.duration);
+              const h = settingsModel.hooks();
+              if (h.say) h.say(msg, !!(opts && opts.error));
+            }}
+            onDataChanged={() => paintNow()}
+            onAfterWipe={async () => {
+              const h = settingsModel.hooks();
+              if (h.onSignOut) await h.onSignOut({ skipConfirm: true, deleted: true });
+              await paintNow();
+            }}
+          />
+        </div>
+
+        <div className="sec-sub" id="sec-telemetry" hidden={!wide && page !== 'sec-telemetry'}>
+          <div className="sgroup" id="telemetry-block" hidden>
+            <h3 id="telemetry-title" hidden={!wide}>{t('telemetry_section', '匿名用量数据')}</h3>
+            <label className="row-toggle"><span id="telemetry-label">{t('telemetry_toggle', '分享匿名用量数据')}</span><input type="checkbox" id="telemetry-on" /></label>
+            <p className="note" id="telemetry-note">{t('telemetry_hint', '只发送用了哪些功能、在哪个平台、翻译成功还是失败 —— 不含你读的网页、文字、地址、密钥或账号标识；登录时另记一张账号↔安装 id 的第一方台账（仅支持与滥用排查）。关掉会删除这台设备发过的事件行，已写入的第一方行按 90 天保留期删除。')}</p>
+            <button id="telemetry-what" type="button" className="secondary">{t('telemetry_what', '会发送什么')}</button>
+          </div>
+        </div>
+
+        <div className="sec-sub" id="sec-diag" hidden={!wide && page !== 'sec-diag'}>
+          {/* BEL-356（r3 签署）：三张 Organic 分组卡 —— 匿名诊断上报（默认开，可关）/ 本机诊断日志 / 诊断录音（默认关）。 */}
+          <div className="settings-card-group">
+            <h3 className="settings-group-title" id="diag-upload-title">{t('diag_upload_group', '匿名诊断上报')}</h3>
+            <div className="sgroup settings-card" id="g-diag-upload">
+              <label className="settings-field-row settings-switch-row">
+                <span id="diag-upload-label">{t('diag_upload_toggle', '自动发送匿名诊断事件')}</span>
+                <input id="diag-upload-on" type="checkbox" className="settings-switch" defaultChecked />
+              </label>
             </div>
-            <span id="diag-copied" className="ok diag-copied" hidden>{t('diag_copied', '已复制')}</span>
+            <p className="note settings-card-hint" id="diag-upload-note">{t('diag_upload_hint', '默认开启。仅发送随机安装 ID、事件名与计数（模型下载、引擎加载、登录阶段等），不含你读过或翻译过的任何文字、URL、账号或密钥。关闭后即刻停止自动发送。')}</p>
           </div>
-          <p className="note settings-card-hint" id="diag-note">{t('diag_hint', '本机保留最近约 200 条排障记录，不含任何正文或密钥。点「复制」可将记录粘贴给开发者排查；清空只删除本机缓存。')}</p>
-        </div>
 
-        <div className="settings-card-group">
-          <h3 className="settings-group-title" id="diag-audio-title">{t('diag_audio_group', '诊断录音（可选）')}</h3>
-          <div className="sgroup settings-card" id="g-diag-audio">
-            <label className="settings-field-row settings-switch-row">
-              <span id="diag-audio-label">{t('diag_audio_toggle', '上传诊断录音（排查转写质量）')}</span>
-              <input id="diag-audio-on" type="checkbox" className="settings-switch" />
-            </label>
+          <div className="settings-card-group">
+            <h3 className="settings-group-title" id="diag-title">{t('diag_local_group', '本机诊断日志')}</h3>
+            <div className="sgroup settings-card" id="g-diag">
+              <div className="diag-btn-row">
+                <button id="diag-copy" type="button" className="secondary">{t('diag_copy', '复制诊断日志')}</button>
+                <button id="diag-clear" type="button" className="secondary">{t('diag_clear', '清空')}</button>
+              </div>
+              <span id="diag-copied" className="ok diag-copied" hidden>{t('diag_copied', '已复制')}</span>
+            </div>
+            <p className="note settings-card-hint" id="diag-note">{t('diag_hint', '本机保留最近约 200 条排障记录，不含任何正文或密钥。点「复制」可将记录粘贴给开发者排查；清空只删除本机缓存。')}</p>
           </div>
-          <p className="note settings-card-hint" id="diag-audio-note">{t('diag_audio_hint', '开启后，听译会话的麦克风声音、朗读声音和对应文字会打包上传到我们的服务器（仅用于排查转写问题，72 小时后自动删除）。默认关闭；关闭即刻停止采集。')}</p>
+
+          <div className="settings-card-group">
+            <h3 className="settings-group-title" id="diag-audio-title">{t('diag_audio_group', '诊断录音（可选）')}</h3>
+            <div className="sgroup settings-card" id="g-diag-audio">
+              <label className="settings-field-row settings-switch-row">
+                <span id="diag-audio-label">{t('diag_audio_toggle', '上传诊断录音（排查转写质量）')}</span>
+                <input id="diag-audio-on" type="checkbox" className="settings-switch" />
+              </label>
+            </div>
+            <p className="note settings-card-hint" id="diag-audio-note">{t('diag_audio_hint', '开启后，听译会话的麦克风声音、朗读声音和对应文字会打包上传到我们的服务器（仅用于排查转写问题，72 小时后自动删除）。默认关闭；关闭即刻停止采集。')}</p>
+          </div>
         </div>
       </div>
 
-      <div className="sec settings-pane" id="sec-feedback" hidden={page !== 'sec-feedback'}>
-        <div className="sec-head"><div className="sec-title"><h3>{t('feedback_section', '反馈')}</h3></div></div>
-        <div className="sgroup" id="g-feedback">
-          {/* 反馈 / 评分：宿主 App 里 window.open 是哑的，两个按钮经原生桥在系统里
-               打开（邮件 App / App Store 评分页），地址由 learn/feedback.js 统一给。 */}
-          <h3 id="feedback-title">{t('feedback_section', '反馈')}</h3>
-          <button id="feedback-mail" type="button" className="secondary">{t('feedback_row', '发送反馈')}</button>
-          <button id="feedback-rate" type="button" className="secondary">{t('feedback_rate', '去商店评分')}</button>
-          <p className="note" id="feedback-note">{t('feedback_hint', '会打开你的邮件 App。主题里带着版本号和平台，除此之外什么都不发送。')}</p>
-        </div>
-      </div>
-
-      {/* ── 关于：组页（宽窗侧栏用） + 版本子页 ─────────────────────────── */}
-      <div className="sec settings-pane" id="sec-about" hidden={page !== 'sec-about'}>
+      {/* ── 关于：方案 A 宽屏直接平铺版本与反馈（与扩展一致），窄屏仍按子页独立进入 ── */}
+      <div className="sec settings-pane" id="sec-about"
+        hidden={wide ? railForPage(page) !== 'sec-about' : !ABOUT_SUBS.has(page)}>
         <div className="sec-head"><div className="sec-title"><h3>{t('options_about_section', '关于')}</h3></div></div>
-        {renderGroup('about', true)}
-      </div>
 
-      <div className="sec settings-pane" id="sec-version" hidden={page !== 'sec-version'}>
-        <div className="sec-head"><div className="sec-title"><h3>{t('settings_row_version', '版本')}</h3></div></div>
-        <div className="sgroup" id="g-version">
-          <p className="settings-version-value" id="settings-version">{Registry.version() || ''}</p>
+        <div className="sec-sub" id="sec-version" hidden={!wide && page !== 'sec-version'}>
+          <div className="sgroup" id="g-version">
+            <h3 id="version-title" hidden={!wide}>{t('settings_row_version', '版本')}</h3>
+            <p className="settings-version-value" id="settings-version">{appVer ? ('v' + appVer) : ''}</p>
+            <p className="note" id="about-desc">{t('options_about_desc', '双语对照翻译 + 学习闭环：真正读过的句子变成复习卡。')}</p>
+          </div>
+        </div>
+
+        <div className="sec-sub" id="sec-feedback" hidden={!wide && page !== 'sec-feedback'}>
+          <div className="sgroup" id="g-feedback">
+            {/* 反馈 / 讨论 / 评分：宿主 App 里 window.open 是哑的，按钮经原生桥在系统里打开。 */}
+            <h3 id="feedback-title" hidden={!wide}>{t('feedback_section', '反馈')}</h3>
+            <div className="corpus-actions">
+              <button id="feedback-mail" type="button" className="secondary">{t('feedback_row', '发送反馈')}</button>
+              <button id="feedback-discuss" type="button" className="secondary">{t('feedback_discuss', 'GitHub 讨论区')}</button>
+              <button id="feedback-rate" type="button" className="secondary">{t('feedback_rate', '去商店评分')}</button>
+            </div>
+            <p className="note" id="feedback-note">{t('feedback_hint', '会打开你的邮件 App。主题里带着版本号和平台，除此之外什么都不发送。')}</p>
+          </div>
         </div>
       </div>
       </SettingsShell>
+      <SettingsToast message={toastMsg} />
     </section>
   );
 }

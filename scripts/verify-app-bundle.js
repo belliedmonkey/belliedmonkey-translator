@@ -1071,7 +1071,7 @@ setTimeout(() => { console.log('\n✗ 超时（150s），没有结论'); process
             if (wide) await go(document.querySelector('#settings-nav [data-sec="sec-langpacks"]'));
             else await go($('settings-row-tts-mode'));
           } else if (pane === 'sec-corpus') {
-            if (wide) { await go(document.querySelector('#settings-nav [data-sec="sec-account"]')); await go($('wide-row-corpus')); }
+            if (wide) { await go(document.querySelector('#settings-nav [data-sec="sec-account"]')); }
             else await go($('settings-row-corpus'));
           }
         };

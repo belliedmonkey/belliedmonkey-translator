@@ -408,8 +408,10 @@ async function evalIn(cdp, sessionId, expression, contextId) {
       // 而官网上那两个按钮（「去打开采集」「打开设置去登录」）正是往那里送人的
       // （2026-09-01 / 09-02 两次真机实测）。清单收回它真正管的那几个。
       // 2026-09-17 设置页信息架构：转写成了自己的槽卡 stt-card；「快速 / 详细」只管「引擎与密钥」一节。
-      const ENGINE_CARDS = ['engine-card', 'tts-card', 'stt-card'];
-      // BEL-357：设置页采用 720px 5 顶侧栏单 pane 外壳；逐组切侧栏检验「快速档只收起引擎槽卡，其余组内容始终可见」。
+      // BEL-371：朗读/转写已归属独立分栏 #sec-langpacks（与 App 对齐），不再受「一键/分项」隐藏；
+      // 「一键/分项」仅互斥控制 #sec-engines 内的 #quick-setup-card 与 #engine-card。
+      const ENGINE_CARDS = ['engine-card'];
+      // BEL-357 / BEL-371：设置页采用 720px 5 顶侧栏单 pane 外壳；逐组切侧栏检验「快速档只收起 #sec-engines 的引擎槽卡，其余组内容始终可见」。
       const mode1 = JSON.parse(await evalIn(cdp, sessionId, `(async ()=>{const vis=${vis};
         const go=(sec)=>{const b=document.querySelector('#settings-nav [data-sec="'+sec+'"]');if(b)b.click();};
         const wait=()=>new Promise(r=>setTimeout(r,80));
@@ -422,6 +424,7 @@ async function evalIn(cdp, sessionId, expression, contextId) {
         go('sec-langpacks'); await wait();
         const review=vis(document.getElementById('review-card'));
         const ttsMode=vis(document.getElementById('tts-mode'));
+        const ttsVoice=vis(document.getElementById('tts-voice'));
         const daily=vis(document.getElementById('learn-daily-new'));
         const sttInQuick=vis(document.getElementById('stt-engine'));
         go('sec-account'); await wait();
@@ -432,11 +435,10 @@ async function evalIn(cdp, sessionId, expression, contextId) {
         go('sec-features'); await wait();
         const row=document.getElementById('wide-engine-keys-row')||document.getElementById('engine_keys_row');
         if(row)row.click(); await wait();
-        return JSON.stringify({quick,adv,learn,sync,review,ttsMode,daily,data,cache,docs,sttInQuick});})()`));
-      for (const [k, label] of [['review', '复习卡 #review-card'], ['ttsMode', '语音模式 #tts-mode'], ['daily', '每日新卡 #learn-daily-new'], ['data', '学习库 #data-card'], ['cache', '缓存 #cache-card'], ['docs', '文档翻译 #docs-card']]) {
-        if (!mode1[k]) problems.push(`快速视图里 ${label} 不可见 —— 2026-09-17 起「快速 / 详细」只管「引擎与密钥」一节，其余三节永远可见`);
+        return JSON.stringify({quick,adv,learn,sync,review,ttsMode,ttsVoice,daily,data,cache,docs,sttInQuick});})()`));
+      for (const [k, label] of [['review', '复习卡 #review-card'], ['ttsMode', '语音模式 #tts-mode'], ['ttsVoice', '音色 #tts-voice'], ['daily', '每日新卡 #learn-daily-new'], ['sttInQuick', '整段转写 #stt-engine'], ['data', '学习库 #data-card'], ['cache', '缓存 #cache-card'], ['docs', '文档翻译 #docs-card']]) {
+        if (!mode1[k]) problems.push(`快速视图里 ${label} 不可见 —— 2026-09-17 / BEL-371 起「快速 / 详细」只管 #sec-engines 一节，其余分栏永远可见`);
       }
-      if (mode1.sttInQuick) problems.push('快速视图里露着整段转写引擎下拉（#stt-engine）—— 它是「引擎与密钥」的槽卡，与一键卡永不同屏');
       if (!mode1.quick || mode1.adv.length) {
         problems.push(`快速视图不对：一键卡 ${mode1.quick}，却露着 ${mode1.adv.join('/') || '（无）'}`);
       }

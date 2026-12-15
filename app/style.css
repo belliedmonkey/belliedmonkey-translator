@@ -55,6 +55,7 @@
     --sage-text: #aebf92;
     --sage-light: #3d472b;
     --sage-deep: #ccdbb2;
+    --danger: #ff8585;
     --cta-bg: #c67139;
     --cta-fg: #1a120e;
   }
@@ -304,7 +305,7 @@ header #who { min-width: 0; }
 #settings-nav { display: none; }
 #settings-nav .settings-nav-item {
   display: flex; align-items: center; gap: 8px;
-  width: 100%; min-height: 36px; padding: 8px 10px;
+  width: 100%; min-height: 44px; padding: 8px 10px;
   background: none; color: var(--fg); border: 0; border-radius: 8px;
   font: inherit; font-size: .86rem; font-weight: 500; text-align: left; cursor: pointer;
 }
@@ -921,15 +922,10 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 #app-settings .langpacks-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; min-width: 0; }
 #app-settings .langpacks-row .note { flex: 1; min-width: 0; margin: 0; }
 #app-settings .langpacks-row > button { flex: none; }
-#app-settings details.adv-params { margin: 8px 0; border-radius: 12px; border: 1px solid var(--border, #dcd3c4); padding: 0 12px 8px; background: var(--well, #f9f4ed); }
-#app-settings details.adv-params > summary { cursor: pointer; list-style: none; padding: 12px 0; font-weight: 600; }
-#app-settings details.adv-params > summary::-webkit-details-marker { display: none; }
-#app-settings details.adv-params > summary::after { content: " ▸"; font-weight: 400; color: var(--muted, #6a6255); }
-#app-settings details.adv-params[open] > summary::after { content: " ▾"; }
 @media (prefers-color-scheme: dark) {
-  .packs-details, #app-settings details.adv-params { background: var(--well, #273549); border-color: var(--border, #374151); }
-  .packs-details-sum, #app-settings details.adv-params > summary { color: var(--ink, #f9fafb); }
-  .packs-quota-mini { color: var(--muted, #9ca3af); }
+  .packs-details { background: var(--well); border-color: var(--border); }
+  .packs-details-sum { color: var(--ink); }
+  .packs-quota-mini { color: var(--text-secondary); }
 }
 
 /* 首启语音包页 · 语言对（2026-10-04，稿 `稿 · 下载页 · 自选语言对 2026-10-04` / Pencil h1KZdJ）：
@@ -1006,14 +1002,6 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 #app-settings .langpacks-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; min-width: 0; }
 #app-settings .langpacks-row .note { flex: 1; min-width: 0; margin: 0; }
 #app-settings .langpacks-row > button { flex: none; }
-#app-settings details.adv-params {
-  margin: 8px 0; border-radius: 12px; border: 1px solid var(--border);
-  padding: 0 12px 8px; background: var(--card-bg);
-}
-#app-settings details.adv-params > summary { cursor: pointer; list-style: none; padding: 12px 0; font-weight: 600; }
-#app-settings details.adv-params > summary::-webkit-details-marker { display: none; }
-#app-settings details.adv-params > summary::after { content: " ▸"; font-weight: 400; color: var(--text-secondary); }
-#app-settings details.adv-params[open] > summary::after { content: " ▾"; }
 /* N24v2：一键/分项互斥态 */
 #app-settings .mode-tabs button.mode-tab-muted { opacity: 1; color: var(--text-secondary); }
 #app-settings .mode-tabs .mode-tab-hint { font-size: .75em; font-weight: 400; opacity: 1; color: var(--text-secondary); }
@@ -1752,12 +1740,9 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
     margin: 0;
   }
 
-  /* 一键 | 分项：28 高 segmented，放在右栏标题行右侧。JSX 宽窗不再渲染 ✓ 与
-     「选用将覆盖…」hint（那是文字节点，CSS 藏不掉）。 */
-  #app-settings .mode-tabs { height: 28px; margin: 0; }
-  #app-settings .mode-tabs button {
-    height: 28px; min-height: 28px; padding: 0 14px; font-size: .75rem;
-  }
+  /* 一键 | 分项：触控宽屏（iPad）保留 ≥44pt 命中区，指针设备 28 高由共享 settings.css
+     在 (hover: hover) and (pointer: fine) 下接管。 */
+  #app-settings .mode-tabs { margin: 0; }
 
   /* 标签左、控件右。只改方向，不把窄窗的纵向契约带出去。 */
   #app-settings .field {
@@ -2215,62 +2200,6 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
 
 /* 来源列表限高：条目无限拉长时整页会把「泰语识别（Grok）」顶到滚不到的地方 */
 #app-settings #app-sources { max-height: 240px; overflow-y: auto; }
-
-/* BEL-349 / BEL-358 / BEL-359 / BEL-360：双端共享设置组件补充样式（100% Organic token，零裸 hex） */
-#app-settings #setup-note {
-  margin: 0 16px 14px;
-  padding: 12px 14px;
-  border-radius: var(--radius-sm, 12px);
-  border: 1.5px solid var(--accent);
-  background: var(--card-bg);
-  color: var(--text);
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-#app-settings .settings-row-badge {
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-}
-#app-settings .settings-row-badge--ok,
-#app-settings .settings-row-badge--grant {
-  background: var(--field);
-  color: var(--sage-strong, var(--text));
-}
-#app-settings .settings-row-badge--bad {
-  background: var(--field);
-  color: var(--danger);
-}
-#app-settings .settings-row-badge--muted {
-  background: var(--field);
-  color: var(--text-secondary);
-}
-#app-settings .adv-presets {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 8px;
-}
-#app-settings .adv-preset-btn {
-  padding: 6px 12px;
-  min-height: 36px;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  border-radius: 999px;
-  border: 1px solid var(--line, var(--border));
-  background: var(--field);
-  color: var(--fg, var(--text));
-  cursor: pointer;
-}
-#app-settings .adv-preset-btn.active {
-  border-color: var(--accent);
-  color: var(--accent-deep);
-}
-#app-settings .corpus-quota-box { margin: 8px 0 12px; }
-#app-settings .corpus-quota-box .cache-status { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 6px; }
-#app-settings .ef-slot { gap: 10px; }
-#app-settings .ef-row { flex-direction: column; align-items: stretch; gap: 6px; }
-#app-settings .ef-row label { opacity: 1; font-size: 0.9rem; color: var(--text-secondary); }
-#app-settings .ef-eye { min-width: 44px; min-height: 44px; border-color: var(--line, var(--border)); color: var(--text-secondary); }
+/* BEL-371 / §10.10.1：共享设置样式（#setup-note / .settings-row-badge / .adv-params /
+   .corpus-quota-box / .ef-* / #settings-wide-crumb / .settings-toast）已单源迁至
+   src/shared/settings/settings.css，由 build/app-bundle.js 同源拼入 Style.css。 */

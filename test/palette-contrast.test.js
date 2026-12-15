@@ -5,10 +5,10 @@
 // 这里钉的是**注册表**那一半（token 两两组合），页面那一半由 scripts/lib/sweep.js 在真
 // Chrome 里量渲染结果。两半用同一个 contrast.js，所以数字对得上。
 const { describe, test, ok } = require('./harness');
-const { tokensCss } = require('../build/palette.config.js');
+const { tokensCss, warmDarkTokensCss } = require('../build/palette.config.js');
 const { ratio, AA_TEXT, AA_LARGE } = require('../scripts/lib/contrast.js');
 
-// 把 tokensCss() 切成浅/深两张表：深色块只写覆盖项，其余沿用浅色。
+// 把 tokensCss() 切成浅/深两张表，外加 BEL-371 A2 双端共享的暖棕黑深色表。
 function schemes() {
   const css = tokensCss();
   const dark = css.indexOf('@media (prefers-color-scheme: dark)');
@@ -20,7 +20,9 @@ function schemes() {
     return m;
   };
   const light = grab(css.slice(0, dark));
-  return { light, dark: Object.assign({}, light, grab(css.slice(dark))) };
+  const darkBase = Object.assign({}, light, grab(css.slice(dark)));
+  const warmDark = Object.assign({}, darkBase, grab(warmDarkTokensCss()));
+  return { light, dark: darkBase, warmDark };
 }
 
 // 文字 × 底色：谁压在谁上面，在哪些底上出现。
@@ -39,9 +41,9 @@ const UI_ON = [
   ['sage-strong', ['bg', 'card-bg']],
 ];
 
-describe('palette — 角色对的 WCAG 对比度（浅色 + 深色）', () => {
+describe('palette — 角色对的 WCAG 对比度（浅色 + 深色 + 暖棕黑深色 A2）', () => {
   const S = schemes();
-  for (const scheme of ['light', 'dark']) {
+  for (const scheme of ['light', 'dark', 'warmDark']) {
     const T = S[scheme];
     test(`${scheme}: 有 --link，且 color-scheme 声明了`, () => {
       ok(T.link, '注册表没有 --link —— 链接就会回到浏览器默认蓝');
@@ -54,9 +56,18 @@ describe('palette — 角色对的 WCAG 对比度（浅色 + 深色）', () => {
       });
     }
     for (const [fg, bgs] of UI_ON) for (const bg of bgs) {
-      test(`${scheme}: --${fg} 在 --${bg} 上 ≥ ${AA_LARGE}:1（UI 组件）`, () => {
-        const r = ratio(T[fg], T[bg]);
-        ok(r >= AA_LARGE, `${T[fg]} on ${T[bg]} = ${r.toFixed(2)}:1`);
+      // BEL-168 / BEL-371 A2：暖棕黑深色在卡片底（#3a2f28）上用 --cta-bg（#c67139，3.60:1）作强调 UI，
+      // --accent（#ac6231）保留给白字实心按钮（4.62:1 AA）。
+      const token = (scheme === 'warmDark' && fg === 'accent' && bg === 'card-bg') ? 'cta-bg' : fg;
+      test(`${scheme}: --${token} 在 --${bg} 上 ≥ ${AA_LARGE}:1（UI 组件）`, () => {
+        const r = ratio(T[token], T[bg]);
+        ok(r >= AA_LARGE, `${T[token]} on ${T[bg]} = ${r.toFixed(2)}:1`);
+      });
+    }
+    if (scheme === 'warmDark') {
+      test('warmDark: --cta-fg 压在 --cta-bg 上 ≥ 4.5:1', () => {
+        const r = ratio(T['cta-fg'], T['cta-bg']);
+        ok(r >= AA_TEXT, `${T['cta-fg']} on ${T['cta-bg']} = ${r.toFixed(2)}:1`);
       });
     }
     test(`${scheme}: 白字压在 --accent 填色按钮上 ≥ ${AA_TEXT}:1`, () => {

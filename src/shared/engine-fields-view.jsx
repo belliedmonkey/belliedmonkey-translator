@@ -62,6 +62,7 @@ export function render(container, opts) {
   let curEntries = o.entries || Registry[spec.registry]() || [];
   let curDeviceOk = !!o.deviceOk;
   const keys = o.storageKeys || spec.keys;
+  const ids = o.ids || spec.ids;
   const values = o.values || {};
   injectStyle(doc);
 
@@ -85,9 +86,9 @@ export function render(container, opts) {
   // 引擎行
   const engineRow = el('div', 'ef-row');
   const engineLabel = el('label', null, L.engine);
-  engineLabel.setAttribute('for', spec.ids.engine);
+  engineLabel.setAttribute('for', ids.engine);
   const sel = doc.createElement('select');
-  sel.id = spec.ids.engine;
+  sel.id = ids.engine;
   populate(sel, curEntries, {
     t,
     selected: values[keys.engine] || '',
@@ -106,10 +107,10 @@ export function render(container, opts) {
     const row = el('div', 'ef-row');
     if (o.rowPrefix) row.id = `${o.rowPrefix}-${rowSuffix[f]}`;
     const lab = el('label', null, L[f]);
-    lab.setAttribute('for', spec.ids[f]);
+    lab.setAttribute('for', ids[f]);
     labRefs[f] = lab;
     const inp = doc.createElement('input');
-    inp.id = spec.ids[f];
+    inp.id = ids[f];
     inp.type = f === 'key' ? 'password' : (f === 'baseUrl' ? 'url' : 'text');
     inp.autocomplete = 'off';
     inp.autocapitalize = 'none';
@@ -119,7 +120,7 @@ export function render(container, opts) {
     const wrap = el('div', 'input-row');
     wrap.append(inp);
     if (f === 'key' && o.eye !== false) {
-      const eyeId = o.eyeId || (o.slot === 'chat' ? 'toggle-eye' : `${spec.ids.key}-eye`);
+      const eyeId = o.eyeId || (o.slot === 'chat' ? 'toggle-eye' : `${ids.key}-eye`);
       eyeBtn = createEyeButton(doc, eyeId, t('toggle_show_hide', '显示/隐藏'), inp);
       wrap.append(eyeBtn);
     }
@@ -146,8 +147,13 @@ export function render(container, opts) {
     if (paintOpts && typeof paintOpts.hiddenAll === 'boolean') hiddenAll = paintOpts.hiddenAll;
     const cur = curEntries.find((e) => e.id === sel.value) || null;
     const v = visibility(cur);
+    const isGrantOnly = !!(cur && cur.grantOnly);
     paintShape();
-    rows.key.row.hidden = hiddenAll || !v.key;
+    rows.key.row.hidden = hiddenAll || !v.key || isGrantOnly;
+    if (isGrantOnly) {
+      rows.key.input.type = 'password';
+      if (eyeBtn) eyeBtn.setAttribute('aria-pressed', 'false');
+    }
     rows.baseUrl.row.hidden = hiddenAll || !v.baseUrl;
     rows.model.row.hidden = hiddenAll || !v.model;
     rows.baseUrl.input.placeholder = v.basePlaceholder;
@@ -236,7 +242,7 @@ export function render(container, opts) {
     paintShape,
     syncValues,
     rows,
-    ids: spec.ids,
+    ids,
     keys,
     testNote,
   };
