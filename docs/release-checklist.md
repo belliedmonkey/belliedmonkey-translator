@@ -42,6 +42,7 @@
 顺序固定：**可交互抛弃原型多方案比选（`Prototype` playbook / 复杂跨端走 `/arena`，覆盖窄/宽·iPad/宽·Mac 与关键状态）→ 人工拍板方向 → 抛弃原型 → `Feature` 落生产代码 + 同提交更新 `docs/interaction-spec.md` → `verify-app` 音画同录双阶验收（Stage A 功能/状态硬判据 + Stage B 独立看片听片感官巡检）→ 门禁**（细则见 `AGENTS.md`「Interaction / UX constraints」与 `docs/verification-spec.md` §0.1）。
 
 - 纯 UI 样式重构 / 组件迁移走 pstack **`Visual parity` playbook**（先冻基线截图，逐组件像素 diff）。
+- **物理 iPhone 硬门（`BEL-374`）：** 凡 PR 触及 `src/app/`、`src/shared/settings/` 或 `app/style.css`，**严禁只用 Mac App 缩窗（`<720px` / `wide-ipad`）替身移动端**；提审前必须附带**至少 1 轮物理 iPhone `verify-app` 音画实录（Stage A + Stage B）**，明确实测 **原生 `<select>` 控件**（弹层/滚轮、箭头与命中区）及 **软键盘行为**（聚焦如 `#notes-api-key` 时的顶起、不遮挡与收起复位），详见 `docs/verification-spec.md` §0.1.2 与 `.claude/skills/verify-app/SKILL.md` §2。
 - **Pencil（pen.dev / `.pen`）自 2026-12-13 起降级为可选视觉工具**（仅全新大页视觉定调、品牌视觉规范、商店素材按需使用，见 `.claude/skills/pencil-draft/SKILL.md`），不再作为常规交互与发版的前置阻断闸。
 - **不用 OpenDesign / OD** —— 那是 **2026-10-08 之前的历史工具**，不要据 OD 稿实现任何界面。内部诊断页与开发开关不算用户可见，继续豁免。
 

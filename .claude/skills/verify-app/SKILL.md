@@ -140,6 +140,11 @@ xcrun devicectl device install app --device "$IOS_UDID" "<path/to/ios/BelliedMon
 
 **Isolation:** Only one physical iPhone run at a time. Quit **iPhone Mirroring** before any mic/speech/TTS test (DEV-05). Confirm `doctor.mjs --surface iphone` shows `single_copy_ban17` PASS and `mirroring_mic_conflict` PASS.
 
+**Mandatory Mobile Settings / Layout Gate (`BEL-374`):** Any PR touching `src/app/`, `src/shared/settings/`, or `app/style.css` **MUST NOT** rely solely on Mac narrow/iPad-width window resizing (`macos-harness resize`) as a proxy for iOS mobile. Before submission, run at least **1 physical iPhone `verify-app` A/V pass (Stage A + Stage B)** explicitly verifying:
+1. **Native `<select>` controls:** real `WKWebView` popup/picker sheet opening, item selection, inline SVG chevron alignment, and `≥44pt` touch targets;
+2. **Soft keyboard behavior:** tapping input/password fields (including `#notes-api-key` via `elementType == 50`) raises the iOS keyboard/accessory bar while pushing the focused field and controls clear without occlusion, and dismissing restores scroll cleanly;
+3. **Narrow `393px` + Light / Warm Organic Dark + TTS audio:** drill-down / `返回` / `完成` safe-area spacing and audible speaker playback (`--audio mic --expect-audio`, `SUP-08` mute restore).
+
 ### 3. Chrome Extension
 
 Modern Chrome (137+) blocks `--load-extension`. Always launch an isolated throwaway profile via `helpers/chrome-harness.mjs` (uses CDP `Extensions.loadUnpacked`, reads `key_chat_deepseek` first, sets `apiKeyOwner` per BEL-257, suppresses Chrome's native translate bubble, and keeps local CDP unproxied while preserving Chrome's network proxy):
