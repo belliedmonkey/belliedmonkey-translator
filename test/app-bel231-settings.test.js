@@ -22,7 +22,8 @@ const CORPUS_VIEW = fs.readFileSync(path.join(ROOT, 'src/shared/settings/CorpusD
 const EF_RULES = fs.readFileSync(path.join(ROOT, 'src/shared/engine-fields.js'), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '');
 const COMBINED = VIEW + '\n' + SETTINGS_SHELL + '\n' + GRANT_VIEW + '\n' + CORPUS_VIEW;
-const CSS = fs.readFileSync(path.join(ROOT, 'app/style.css'), 'utf8')
+const CSS = (fs.readFileSync(path.join(ROOT, 'app/style.css'), 'utf8') + '\n'
+  + fs.readFileSync(path.join(ROOT, 'src/shared/settings/settings.css'), 'utf8'))
   .replace(/\/\*[\s\S]*?\*\//g, '');
 const MODEL = fs.readFileSync(path.join(ROOT, 'src/app/shell-model.js'), 'utf8');
 

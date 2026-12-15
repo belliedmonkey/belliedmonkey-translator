@@ -2232,7 +2232,7 @@
     "message": "Was gesendet wird"
   },
   "telemetry_hint": {
-    "message": "Nur welche Funktionen genutzt werden, in welchem Browser, und ob eine Übersetzung gelang oder scheiterte — nie die gelesenen Seiten, den Text, die Adressen, Ihre Schlüssel oder Ihr Konto. Ausschalten löscht, was dieses Gerät gesendet hat."
+    "message": "Nur welche Funktionen genutzt werden, auf welcher Plattform, und ob eine Übersetzung gelang oder scheiterte — nie die gelesenen Seiten, den Text, die Adressen, Ihre Schlüssel oder Ihr Konto. Ausschalten löscht, was dieses Gerät gesendet hat."
   },
   "diag_section": {
     "message": "Diagnoseprotokoll"
@@ -4595,5 +4595,14 @@
   },
   "subtitle_leave_confirm_paused": {
     "message": "Pausiert. Beim Verlassen endet diese Untertitelsitzung; bereits gezeigte Zeilen bleiben erhalten."
+  },
+  "app_wipe_hint": {
+    "message": "Löscht die lokale Lernbibliothek, Dokumente, Offline-Caches und API-Schlüssel auf diesem Gerät. In der Cloud synchronisierte Daten bleiben erhalten."
+  },
+  "options_wipe_hint_ext": {
+    "message": "Das Entfernen der Erweiterung löscht ihren lokalen Speicher automatisch; verwenden Sie diese Schaltfläche, um Bibliothek, Caches und Schlüssel ohne Deinstallation zu löschen."
+  },
+  "grant_manual_paste_blocked": {
+    "message": "Gratisguthaben-Tokens werden automatisch vergeben und können hier nicht eingefügt werden. Nutze das Gratisguthaben in der Schnelleinrichtung oder gib deinen eigenen API-Schlüssel ein."
   }
 }

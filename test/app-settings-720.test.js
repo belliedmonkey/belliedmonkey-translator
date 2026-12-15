@@ -15,7 +15,8 @@ const path = require('path');
 const { describe, test, ok } = require('./harness');
 
 const ROOT = path.join(__dirname, '..');
-const CSS = fs.readFileSync(path.join(ROOT, 'app/style.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const CSS = (fs.readFileSync(path.join(ROOT, 'app/style.css'), 'utf8') + '\n'
+  + fs.readFileSync(path.join(ROOT, 'src/shared/settings/settings.css'), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
 const VIEW = fs.readFileSync(path.join(ROOT, 'src/app/settings-view.jsx'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const SETTINGS_SHELL = fs.readFileSync(path.join(ROOT, 'src/shared/settings/SettingsShell.jsx'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const SHELL = fs.readFileSync(path.join(ROOT, 'src/app/AppShell.jsx'), 'utf8');
@@ -58,7 +59,8 @@ function stripMedia(css, query) {
   }
 }
 const wide = mediaBlocks(CSS, WIDE_Q).join('\n');
-const narrow = stripMedia(CSS, WIDE_Q);
+const wideFine = mediaBlocks(CSS, '(min-width: 720px) and (hover: hover) and (pointer: fine)').join('\n');
+const narrow = stripMedia(stripMedia(CSS, '(min-width: 720px) and (hover: hover) and (pointer: fine)'), WIDE_Q);
 const rule = (text, sel) => {
   const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const m = new RegExp(esc + '\\s*\\{([^}]*)\\}').exec(text);
@@ -169,23 +171,38 @@ describe('BEL-198 · Mac ≥720 桌面布局（认关四窗）', () => {
     }
   });
 
-  test('缩过 720：组页回主屏；宽窗用 page 派生 hidden、不 remove', () => {
+  test('缩过 720：组页回主屏；宽窗默认落引擎页（A4）、浅组平铺（A1）且不 remove', () => {
     ok(/WIDE_QUERY\s*=\s*'\(min-width: 720px\)'/.test(SETTINGS_SHELL), 'SettingsShell 没有 720px 唯一断点');
     ok(/useWideBreakpoint\(/.test(VIEW) && /GROUP_PAGES\.has\(p\)\s*\?\s*'home'\s*:\s*p/.test(VIEW),
       '缩过断点时没有把组页送回主屏');
-    ok(/p === 'home' \? 'sec-language' : p/.test(VIEW), '放大到宽窗时没有从主屏落到第一组');
-    for (const id of ['sec-language', 'sec-langpacks', 'sec-features', 'sec-account', 'sec-about',
-      'sec-engines', 'sec-ui-lang', 'sec-target-lang', 'sec-learn-lang', 'sec-listen', 'sec-subtitles',
-      'sec-quick', 'sec-docs', 'sec-drive', 'sec-sources', 'sec-account-profile', 'sec-corpus',
-      'sec-telemetry', 'sec-diag', 'sec-feedback', 'sec-version']) {
+    ok(/if \(p === 'home'\) return 'sec-engines'/.test(VIEW) && /p === 'home' \? 'sec-engines' : p/.test(VIEW),
+      'BEL-371 A4：放大到宽窗或首次宽窗打开时必须落到 sec-engines');
+    for (const id of ['sec-langpacks', 'sec-features', 'sec-engines', 'sec-listen', 'sec-subtitles',
+      'sec-quick', 'sec-docs', 'sec-drive', 'sec-sources']) {
       ok(new RegExp(`id="${id}" hidden=\\{page !== '${id}'\\}`).test(VIEW),
         `#${id} 的 hidden 不是由 page 派生（宽窗一次只揭一页）`);
+    }
+    // BEL-371 A1：浅组（语言 / 账号与数据 / 关于）宽屏直接平铺，窄屏按子页切换，全部常驻 DOM。
+    for (const [grp, subs] of [
+      ['sec-language', ['sec-ui-lang', 'sec-target-lang', 'sec-learn-lang']],
+      ['sec-account', ['sec-account-profile', 'sec-corpus', 'sec-telemetry', 'sec-diag']],
+      ['sec-about', ['sec-version', 'sec-feedback']],
+    ]) {
+      ok(new RegExp(`id="${grp}"[\\s\\S]{0,80}railForPage\\(page\\) !== '${grp}'`).test(VIEW),
+        `浅组 #${grp} 宽屏未平铺挂载`);
+      for (const sub of subs) {
+        ok(new RegExp(`id="${sub}" hidden=\\{!wide && page !== '${sub}'\\}`).test(VIEW),
+          `#${sub} 未按 !wide && page !== '${sub}' 派生 hidden`);
+      }
     }
     ok(!/\$\(['"]sec-[^'"]*['"]\)\.remove\(\)/.test(VIEW), '出现了 remove() —— 设置页只许切 hidden');
   });
 
-  test('一键|分项：宽窗 segmented 28 高，✓ 与覆盖 hint 只在窄窗渲染', () => {
-    ok(/#app-settings \.mode-tabs\s*\{[^}]*height\s*:\s*28px/.test(wide), '宽窗 segmented 不是 28 高');
+  test('一键|分项：宽窗触控 ≥44pt、指针桌面 segmented 28 高，✓ 与覆盖 hint 只在窄窗渲染', () => {
+    ok(/#app-settings \.mode-tabs\s*\{[^}]*height\s*:\s*28px/.test(wideFine),
+      '精准指针桌面（Mac）segmented 不是 28 高');
+    ok(/#app-settings \.mode-tabs button\s*\{[^}]*min-height\s*:\s*44px/.test(narrow),
+      '触控（iPhone / iPad）segmented 按钮未保底 ≥44px');
     ok(/\{!wide && !detail \? '✓ '\s*:\s*''\}/.test(VIEW), '宽窗 tab 上还渲染 ✓');
     ok(/\{!wide && detail \? <small className="mode-tab-hint">/.test(VIEW), '宽窗还渲染「选用将覆盖…」hint');
     ok(/opt_mode_switch_to_quick/.test(VIEW) && /opt_mode_switch_to_detail/.test(VIEW),

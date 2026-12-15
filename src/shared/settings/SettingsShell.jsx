@@ -98,6 +98,15 @@ export function useWideBreakpoint(onMatchChange) {
   return wide;
 }
 
+export function SettingsToast({ id = 'settings-toast', message }) {
+  return (
+    <div id={id} className={message ? 'settings-toast show' : 'settings-toast'}
+      role="status" aria-live="polite">
+      {message || ''}
+    </div>
+  );
+}
+
 export default function SettingsShell({
   caps,
   page,
@@ -105,6 +114,8 @@ export default function SettingsShell({
   railForPage,
   onSelectPane,
   onBackHome,
+  wideBackLabel,
+  onWideBack,
   title,
   subpageTitle,
   t,
@@ -139,6 +150,17 @@ export default function SettingsShell({
         <button id="settings-subpage-back" type="button" className="link"
           onClick={onBackHome}>{t('settings_back', '返回')}</button>
         <h1 id="settings-subpage-title">{subpageTitle}</h1>
+      </div>
+
+      <div id="settings-wide-crumb" hidden={!wide || !wideBackLabel}>
+        <button id="settings-wide-crumb-back" type="button"
+          onClick={onWideBack}>{'‹ ' + (wideBackLabel || '')}</button>
+        {subpageTitle ? (
+          <>
+            <span className="settings-wide-crumb-sep" aria-hidden="true">/</span>
+            <span className="settings-wide-crumb-cur">{subpageTitle}</span>
+          </>
+        ) : null}
       </div>
 
       <div id="settings-home" hidden={page !== 'home'}>

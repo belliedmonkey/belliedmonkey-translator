@@ -279,3 +279,50 @@ describe('BEL-358 — iOS vault-mirror.js 与 ExtVault.swift 4 项高级参数�
     }
   });
 });
+
+describe('BEL-371 / §10.10.1 — 共享样式单源、暖棕黑 A2、方案 A 面包屑/互斥与 4 槽/bmg_ A3', () => {
+  test('CSS 单源对账：src/shared/settings/settings.css 存在、零裸 hex，且同时拼入扩展与 App 产物', () => {
+    ok(exists('src/shared/settings/settings.css'), '缺少共享样式单源 src/shared/settings/settings.css');
+    const sharedCss = stripComments(read('src/shared/settings/settings.css'));
+    ok(!/#[0-9a-fA-F]{3,6}\b/.test(sharedCss),
+      'src/shared/settings/settings.css 禁止出现裸 hex，必须 100% 走 Organic CSS 变量');
+    const buildJs = read('build.js');
+    const appBundleJs = read('build/app-bundle.js');
+    ok(buildJs.includes("src/shared/settings/settings.css") || buildJs.includes("'src', 'shared', 'settings', 'settings.css'"),
+      'build.js 未将 src/shared/settings/settings.css 拼入扩展 options.css');
+    ok(appBundleJs.includes("src/shared/settings/settings.css") || appBundleJs.includes("'src', 'shared', 'settings', 'settings.css'"),
+      'build/app-bundle.js 未将 src/shared/settings/settings.css 拼入 App Style.css');
+    ok(buildJs.includes('warmDarkTokensCss'), 'build.js 未向扩展 options.css 注入暖棕黑深色 token（A2）');
+    ok(appBundleJs.includes('warmDarkTokensCss'), 'build/app-bundle.js 未向 App Style.css 注入暖棕黑深色 token（A2）');
+  });
+
+  test('A1 + A4：双端宽屏默认落 sec-engines、带共享面包屑 #settings-wide-crumb、扩展 byo 就地切换不外跳', () => {
+    const shell = stripComments(read('src/shared/settings/SettingsShell.jsx'));
+    const opt = stripComments(read('src/pages/options.jsx'));
+    const app = stripComments(read('src/app/settings-view.jsx'));
+    ok(/id="settings-wide-crumb"/.test(shell) && /id="settings-wide-crumb-back"/.test(shell),
+      'SettingsShell 缺少共享宽屏面包屑 #settings-wide-crumb');
+    ok(/wideBackLabel=/.test(opt) && /wideBackLabel=/.test(app),
+      '双端未向 SettingsShell 传入 wideBackLabel');
+    ok(/setKeyMode\(true\)/.test(opt) && /id="quick-switch-free"/.test(opt),
+      '扩展端未实现 GrantCard / QuickSetup 互斥切换与返回免费额度');
+    ok(!/id="tts-card"\s+hidden=\{!detail\}/.test(opt) && !/id="stt-card"\s+hidden=\{!detail\}/.test(opt),
+      '扩展端朗读/转写卡不应再受 !detail 门控隐藏');
+    ok(/quick:\s*!!\(\$\('g-quick'\)/.test(app) && /if \(auxRows\.quick\)/.test(app),
+      'App 未按 #g-quick 可见性门控「快速翻译」行（iOS 会露空白页）');
+  });
+
+  test('A3：双端手贴 bmg_ 统一拦截；App 含第 4 槽 #explain-block、浮动 SettingsToast、移除重复 wireShapeHint', () => {
+    const model = stripComments(read('src/app/settings-model.js'));
+    const app = stripComments(read('src/app/settings-view.jsx'));
+    const opt = stripComments(read('src/pages/options.jsx'));
+    ok(/function isManualGrantPaste\(/.test(model), 'settings-model 缺少 isManualGrantPaste');
+    ok(/guardManualGrantPaste\(/.test(app), 'settings-view 未对手动粘贴 bmg_ 做拦截');
+    ok(/id="explain-block"/.test(app) && /id="explain-core"/.test(app), 'App 缺少第 4 槽 #explain-block');
+    ok(/<SettingsToast\b/.test(app), 'App 未挂载共享浮动 <SettingsToast>');
+    ok(!/function wireShapeHint\(/.test(app), 'App 仍残留已被 renderEngineFields 替代的重复 wireShapeHint');
+    ok(/readAdvancedDraft\(/.test(app), 'App 测试连接前未 flush 高级参数草稿');
+    ok(/SettingsStore\.set\('learnRules'/.test(opt), '扩展写 learnRules 未经 SettingsStore');
+    ok(/ttsMode:\s*'assist'|patch\.ttsMode\s*=\s*'assist'/.test(opt), '扩展选非空朗读引擎未自动开 assist');
+  });
+});

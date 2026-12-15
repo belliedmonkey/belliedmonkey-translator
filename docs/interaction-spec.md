@@ -2832,6 +2832,23 @@ App（iPhone / iPad / Mac）与浏览器扩展（桌面 Chrome / Firefox / Safar
 4. **学习库与本机数据平权 + 选项 3A 清理（BEL-359）**：**彻底移除未接线的 `#review-remind` 控件与 `learnReviewRemind` schema 键（选项 3A）**；统一 `ttsRate` 数值类型与 `targetLang` 首项「跟随界面语言」，为扩展补齐 `#doc-prefetch` 开关。双端统一渲染 `src/shared/settings/CorpusDataSection.jsx`：50MB 云同步配额条（`LearnSync.usage()`）、存储压力告警（`LearnStore.pressure()`）、三阶段长段卡拆分（`splitLongItems → healUnalignable → healByRetranslate`）、`.mtlearn` 导出/导入、`tr:*` 翻译缓存清除、清空学习库、以及回读验净的「清除本机全部数据」（App 侧同步清 `DocStore` / `AppVault` / `AppSecureStore` / `Quota` / `LearnSync`）。全域零 `window.confirm`（统一走 `LearnDialog.confirm`），零裸 hex 颜色（100% Organic 共享 token）。
 5. **存储与读失败告警收口（BEL-360）**：`SettingsStore.has(key)` 精确区分「存储真实落键」与「schema 默认兜底」；App 设置页迁移经 `SettingsStore` 读写并在 `status === 'error'` 时展示与扩展同口径的 `#setup-note` 读失败告警条。
 
+### BEL-371 彻底收口修订（2026-12-15 用户签署 A1 + A2 + A3 + A4）
+
+领域设计见 `docs/domain-design.md` §10.10.1；覆盖全部三形态（窄 `<720px` / 宽·iPad `≥720px` 触控 / 宽·Mac 与扩展桌面 `≥720px` 指针）：
+
+1. **方案 A 宽屏信息架构与默认落点（A1 + A4）**：
+   - 双端宽屏（`≥720px`）打开设置页默认直接落 **`引擎与密钥`（`#sec-engines`）**，左侧栏高亮「功能」，右栏顶部渲染共享面包屑 **`‹ 功能 / 引擎与密钥`**（点击返回「功能」组清单）；
+   - 宽屏浅组（`语言` / `朗读与复习` / `账号与数据` / `关于`）直接平铺内容卡片，零多余二级清单页；窄屏（`<720px`）保持 1 张额度卡 + 5 组按行下钻；
+   - 双端「关于」统一收口版本号（`vX.Y.Z`）与反馈（发送反馈 / GitHub 讨论区 / 去商店评分）；iOS 端「功能」组不展示仅 Mac 可用的「快速翻译」行；窄屏与宽屏均只显示一次页面标题，消除重复大标题；
+   - 双端 `#sec-engines` 中 `<GrantCard />`（含中国版官方额度卡）与 `#quick-setup-card` 严格互斥：点「用自己的 key」页内就地切到一键配卡（不跳外网），底部保留「改用免费额度」切回；扩展端「朗读与复习」在一键/分项两档均常显音色选择、11 档语速滑块、试听与每天新卡 `−/+` 步进器，并将文档开关归入 `#docs-card`、遥测卡归入 `#sec-account`。
+2. **共享样式单源与深色暖棕黑统一（A2）**：
+   - 扩展选项页与 App 共享 `src/shared/settings/settings.css` 与 `build/palette.config.js` 的暖棕黑深色色阶（`#2a211c` / `#3a2f28` / `#4a3a30` / `#f7efe6` / AA 危险红 `#ff8585`），彻底消除深色冷暖分裂、App 高级参数缺样式与状态胶囊隐形问题；
+   - 触控形态（`<720px` 及 iPad 全屏宽窗 `≥720px`）全部控件命中区 ≥44pt、使用 51×31 `--sage` 开关且不依赖 hover；仅 `@media (min-width: 720px) and (hover: hover) and (pointer: fine)` 启用 40×24 指针开关、28px 分段 tab 与 hover 反馈。
+3. **4 引擎槽对齐、防 `bmg_` 手贴与即时反馈统一（A3）**：
+   - App 主翻译槽（`#notes-provider`）进分项档时保留当前生效的免费额度（`grantOnly`）选中项；卡片内增设默认折叠的「解析这句（可选）」（`#explain-block`），允许独立配置解析模型与密钥（默认跟随翻译引擎）；
+   - 双端所有 API Key 输入框拒绝手动粘贴 `bmg_` 令牌（提示走免费额度领取路径并还原输入）；
+   - 双端统一浮动 `<SettingsToast>` 保存提示、自检前自动落盘草稿（含高级参数与 TTS 输入）、学习库语音缓存清理、`targetLang` 正确解析（不静默落 `zh-CN`）、`goDeps` 跳转不覆写持久化档位、以及平台中性的遥测与清除提示文案。
+
 ## App 顶层视图排他、听译 ↔ 设置往返、弹窗与朗读细节（BEL-346 Batch 1 · 2026-12-13）
 
 覆盖全部三形态（窄 `< 720px` iPhone / 分屏；宽 `≥ 720px` iPad 触控；宽 `≥ 720px` Mac 指针）：

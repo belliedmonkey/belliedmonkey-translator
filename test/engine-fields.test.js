@@ -344,11 +344,16 @@ describe('App 读得到的设置，设置页必须管得到', () => {
       + '要么给它一个控件，要么写进 ALLOW 并说明理由。');
   });
 
-  test('App 从不写 notes* —— 回落分支恒成立，靠的是这一条', () => {
-    // settings.js 已拆成 settings-view.jsx + settings-model.js（PR6b）；app.js 的正文
-    // 已迁 src/app/shell-model.js（PR6a）—— 这里列的一律是**现在**的写路径。
-    for (const p of ['src/app/settings-view.jsx', 'src/app/settings-model.js',
-      'src/app/shell-model.js', 'src/app/driving-model.js', 'app/translate-fill.js']) {
+  test('BEL-371 A3：App 设置页第 4 槽（#explain-block）可读写 notes*，其余非设置模块不私写 notes*', () => {
+    const viewSrc = fs.readFileSync(path.join(ROOT, 'src/app/settings-view.jsx'), 'utf8');
+    ok(/id="explain-block"/.test(viewSrc) && /saveExplainCfg/.test(viewSrc)
+      && /EngineFields\.SLOTS\.notes\.keys/.test(viewSrc),
+      'BEL-371 A3：App 设置页缺少第 4 可选槽 #explain-block（读写 notes*）');
+    ok(/LearnNotes\.resolveConfig\(/.test(viewSrc),
+      'BEL-371 A3：App 保存主槽/解析槽后必须经 LearnNotes.resolveConfig 同步在线配置');
+    // 除设置页自身外，shell / driving / translate-fill 仍只读不写 notes*。
+    for (const p of ['src/app/settings-model.js', 'src/app/shell-model.js',
+      'src/app/driving-model.js', 'app/translate-fill.js']) {
       const src = fs.readFileSync(path.join(ROOT, p), 'utf8');
       const writes = src.split('\n')
         .map((l, i) => [i + 1, l])
@@ -356,8 +361,7 @@ describe('App 读得到的设置，设置页必须管得到', () => {
         .filter(([, l]) => /\bnotes(Provider|ApiKey|BaseUrl|Model)\b/.test(l))
         .filter(([, l]) => !/SETTINGS_KEYS|^\s*'notes/.test(l));
       eq(writes.length, 0,
-        `${p} 动了 notes* 键 —— 一旦 App 存储里出现 notesProvider，`
-        + 'resolveConfig 会优先用它，而设置页读不回它：\n  '
+        `${p} 不应直接写 notes* 键：\n  `
         + writes.map(([n, l]) => `${n}: ${l.trim()}`).join('\n  '));
     }
   });

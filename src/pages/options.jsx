@@ -60,17 +60,17 @@ function readSnapshot(keys) {
 // 界面语言 → 默认目标语言码（与 app/target-lang.js 同口径，供「跟随界面语言」解析）。
 const UI_TO_TARGET = {
   zh_CN: 'zh-CN', zh_TW: 'zh-TW', en: 'en', ja: 'ja', ko: 'ko',
-  fr: 'fr', de: 'de', es: 'es', ar: 'ar', pt_BR: 'pt', ru: 'ru', th: 'th', hi: 'en',
+  fr: 'fr', de: 'de', es: 'es', ar: 'ar', pt_BR: 'pt', ru: 'ru', th: 'th', hi: 'hi',
 };
 const UI_LANG_ENDONYMS = {
   zh_CN: '简体中文', zh_TW: '繁體中文', en: 'English', ja: '日本語', ko: '한국어',
   fr: 'Français', de: 'Deutsch', es: 'Español', hi: 'हिन्दी', ar: 'العربية',
-  pt_BR: 'Português', ru: 'Русский',
+  pt_BR: 'Português', ru: 'Русский', th: 'ไทย',
 };
 
 const TARGET_ENDONYMS = {
   'zh-CN': '简体中文', 'zh-TW': '繁體中文', en: 'English', ja: '日本語', ko: '한국어',
-  fr: 'Français', de: 'Deutsch', es: 'Español', ar: 'العربية', pt: 'Português',
+  fr: 'Français', de: 'Deutsch', es: 'Español', hi: 'हिन्दी', ar: 'العربية', pt: 'Português',
   ru: 'Русский', it: 'Italiano', th: 'ไทย',
 };
 function resolveFollowTarget() {
@@ -236,6 +236,7 @@ function Options() {
   const [readFailed, setReadFailed] = useState(false);
   const [readFailWhy, setReadFailWhy] = useState('');
   const [detail, setDetailState] = useState(false);
+  const [keyMode, setKeyMode] = useState(false);
   const [engineState, setEngineState] = useState('');
   const [quickAvail, setQuickAvail] = useState(true);
   const [toastMsg, setToastMsg] = useState('');
@@ -442,7 +443,8 @@ function Options() {
   };
 
   // ── 免费额度（共享 <GrantCard /> + Wave 0B 选项 1）─────────────────────────
-  const paintGrant = async () => {
+  const lastQuotaRefreshRef = useRef(0);
+  const paintGrant = async ({ force = false } = {}) => {
     const gs = LearnGrant.enabled() ? await LearnAuth.currentStable() : null;
     const rd = await PageSettings.read(READ_KEYS);
     const cur = (rd && rd.data) || {};
@@ -451,10 +453,15 @@ function Options() {
       marks = await new Promise((res) => chrome.storage.local.get(['grant', 'grantTail', 'grantBalance'], (v) => res(v || {})));
     } catch (_) {}
     const merged = Object.assign({}, cur, marks);
-    try {
-      const q = await Quota.refresh({ settings: merged, force: true });
-      if (q && q.balance) { marks.grantBalance = q.balance; merged.grantBalance = q.balance; }
-    } catch (_) {}
+    const now = Date.now();
+    const shouldFetch = force || !marks.grantBalance || (now - lastQuotaRefreshRef.current > 30000);
+    if (shouldFetch) {
+      lastQuotaRefreshRef.current = now;
+      try {
+        const q = await Quota.refresh({ settings: merged, force });
+        if (q && q.balance) { marks.grantBalance = q.balance; merged.grantBalance = q.balance; }
+      } catch (_) {}
+    }
     const st = LearnGrant.status(merged, { signedIn: !!gs, unavailable: grantUnavailableRef.current });
     const cardOpts = {
       t: tRef.current,
@@ -473,7 +480,7 @@ function Options() {
   const refreshQuota = async () => {
     if (grantBusyRef.current) return;
     grantBusyRef.current = true;
-    try { await paintGrant(); }
+    try { await paintGrant({ force: true }); }
     finally { grantBusyRef.current = false; }
   };
 
@@ -495,10 +502,22 @@ function Options() {
   };
 
   const grantAction = async (id) => {
-    // ⚠️ window.open 必须同步发生在任何 await 之前（user-gesture 门禁）。
+    // BEL-371 A1：与 App 同口径 —— 「用自己的 key」留在页内切到一键配卡（不跳外网），
+    // 并提供「返回免费额度」切回。
     if (id === 'byo') {
-      const p = Registry.providers().find((x) => x.keyUrl);
-      if (p && p.keyUrl) window.open(p.keyUrl, '_blank', 'noopener');
+      flushSync(() => {
+        pageRef.current = 'sec-engines';
+        setPage('sec-engines');
+        setKeyMode(true);
+        if (quickAvailRef.current) setDetailState(false);
+        else setDetailState(true);
+      });
+      const targetEl = document.getElementById(quickAvailRef.current ? 'quick-setup' : 'api-key');
+      if (targetEl) {
+        try { targetEl.scrollIntoView({ block: 'center' }); } catch (_) {}
+        const inp = targetEl.tagName === 'INPUT' ? targetEl : targetEl.querySelector('input');
+        if (inp) { try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); } }
+      }
       return;
     }
     if (id === 'community') { window.open(MTFeedback.discussUrl(), '_blank', 'noopener'); return; }
@@ -725,7 +744,7 @@ function Options() {
   const writeRules = async (mutate) => {
     const base = sRef.current.learnRules || null;
     const next = LearnRules.withUpdate(base, mutate(base || { v: 1, block: [], langs: null }));
-    await new Promise((r) => chrome.storage.local.set({ learnRules: next }, r));
+    await SettingsStore.set('learnRules', next);
     sRef.current = Object.assign({}, sRef.current, { learnRules: next });
     renderGovernance();
     if (BE && BE.enabled) {
@@ -797,7 +816,7 @@ function Options() {
     const value = String(e.target.value || '').trim();
     const owner = keyOwnerFor(key, value, currentVendorFor(key));
     if (owner === null) {
-      showToast(t('grant_err_invalid', '这份免费额度认不出来了。到设置里重新领一次。'));
+      showToast(t('grant_manual_paste_blocked', '免费额度令牌由系统自动发放，不能手填到这里；请改用「一键」里的免费额度，或填入自己的 API Key。'), 3400);
       return;
     }
     pendingPatch.current = Object.assign({}, pendingPatch.current, { [key]: value }, owner);
@@ -837,6 +856,8 @@ function Options() {
     ttsClearedRef.current = false;
     const patch = { ttsEngine: el.value, ttsVoice: '' };
     if (cleared) patch.ttsBaseUrl = '';
+    // BEL-371：与 App 一致 —— 选定非空朗读引擎且语音模式关闭时自动开启「辅助朗读」，避免静默无声。
+    if (el.value && (sRef.current.ttsMode || 'off') === 'off') patch.ttsMode = 'assist';
     await SettingsStore.setMany(patch);
     if (ttsCoreHandleRef.current) ttsCoreHandleRef.current.paint();
     showToast(cleared ? t('toast_endpoint_cleared', '换引擎了，接口地址已清空') : t('toast_saved', '已保存'));
@@ -872,7 +893,8 @@ function Options() {
     try {
       const owner = await saveKeyField(SettingsStore, key, value, currentVendorFor(key));
       if (owner === null) {
-        showToast(t('grant_err_invalid', '这份免费额度认不出来了。到设置里重新领一次。'));
+        el.value = SettingsStore.get(key) || '';
+        showToast(t('grant_manual_paste_blocked', '免费额度令牌由系统自动发放，不能手填到这里；请改用「一键」里的免费额度，或填入自己的 API Key。'), 3400);
         return;
       }
     } catch (_) {
@@ -1033,7 +1055,7 @@ function Options() {
     const quickLang = uiLangNow || 'auto';
     if (quickMountedRef.current === quickLang) return;
     quickMountedRef.current = quickLang;
-    const s0 = bootSnapRef.current || readSnapshot(READ_KEYS);
+    const s0 = readSnapshot(READ_KEYS);
     quickRef.current.textContent = '';
     renderQuickSetup(quickRef.current, {
       t,
@@ -1052,7 +1074,7 @@ function Options() {
         });
       },
       replaceKeyTail: () => new Promise((res) => chrome.storage.local.get(['grantTail'], (v) => res((v && v.grantTail) || ''))),
-      prefill: quickShowsRef.current ? { host: quickShowsRef.current.host, key: s0.apiKey } : null,
+      prefill: typeof QuickSetup.prefill === 'function' ? QuickSetup.prefill(s0) : (quickShowsRef.current ? { host: quickShowsRef.current.host, key: s0.apiKey } : null),
       targetLang: s0.targetLang || resolveFollowTarget(),
       surface: 'ext_settings',
       disabled: readFailed,
@@ -1088,12 +1110,12 @@ function Options() {
   const depQuick = !!depSettings && !detail && !!QuickSetup.represents(depSettings);
   const goDeps = (slot) => {
     const targetPage = (slot === 'tts' || slot === 'stt') ? 'sec-langpacks' : 'sec-engines';
+    // BEL-349 / BEL-371：只导航到目标页，不静默覆写持久化 optDetailMode（仅在跳解析槽时本地揭开分项）。
     flushSync(() => {
       pageRef.current = targetPage;
       setPage(targetPage);
-      setDetailState(true);
+      if (slot === 'notes') setDetailState(true);
     });
-    try { chrome.storage.local.set({ [DETAIL_KEY]: true }); } catch (_) {}
     const el = document.getElementById(
       slot === 'notes' ? 'notes-provider' : slot === 'stt' ? 'stt-engine' : slot === 'tts' ? 'tts-engine' : 'provider',
     );
@@ -1146,7 +1168,7 @@ function Options() {
         const r2 = await new Promise((res) => chrome.storage.local.get([DETAIL_KEY], (v) => res(v || {})));
         d = r2[DETAIL_KEY] === true;
       } catch (_) {}
-      if (!quickShowsRef.current && String(s0.apiKey || '').trim()) d = true;
+      if (!quickShowsRef.current && String(s0.apiKey || '').trim() && !LearnGrant.activeIn(s0, 'chat')) d = true;
       if (!s0 || readFailed) d = true;
       setDetailState(d);
 
@@ -1188,8 +1210,9 @@ function Options() {
         }).catch(() => {});
       }
 
-      const target = ANCHORS[location.hash];
-      if (target) {
+      const runAnchorJump = (hash) => {
+        const target = ANCHORS[hash];
+        if (!target) return;
         const jump = () => {
           flushSync(() => {
             if (target.page) { pageRef.current = target.page; setPage(target.page); }
@@ -1211,7 +1234,9 @@ function Options() {
           }
         };
         try { requestAnimationFrame(() => requestAnimationFrame(jump)); } catch (_) { jump(); }
-      }
+      };
+      runAnchorJump(location.hash);
+      window.addEventListener('hashchange', () => runAnchorJump(location.hash));
 
       try { if (typeof MTTelemetry !== 'undefined') MTTelemetry.init({ flushNow: true }); } catch (_) {}
     })().catch((e) => {
@@ -1488,7 +1513,30 @@ function Options() {
     ? T('tts_mode_assist', '显示原文，可点播放')
     : s.ttsMode === 'audio-first' ? T('tts_mode_audio_first', '先听后看（原文先隐藏）')
       : T('tts_mode_off', '关闭');
-  const rateNum = Number(s.ttsRate) > 0 ? Number(s.ttsRate) : 1;
+  const rateNum = Math.min(1.5, Math.max(0.5, Number(s.ttsRate) > 0 ? Math.round(Number(s.ttsRate) * 10) / 10 : 1));
+  const dailyVal = Number(s.learnDailyNew) > 0 ? Number(s.learnDailyNew) : LearnScheduler.DEFAULTS.dailyNew;
+  const bumpDaily = async (delta) => {
+    const next = dailyNewClamp(dailyVal + delta, LearnScheduler.DEFAULTS.dailyNew);
+    if (dailyNewRef.current) dailyNewRef.current.value = String(next);
+    await SettingsStore.set('learnDailyNew', next);
+    showToast(t('toast_saved', '已保存'));
+  };
+  const learnLangsArr = (s.learnRules && Array.isArray(s.learnRules.langs) && s.learnRules.langs.length)
+    ? s.learnRules.langs : null;
+  const learnLangSummary = learnLangsArr
+    ? learnLangsArr.map((c) => {
+      const m = (Registry.langs() || []).find((x) => x.code === c);
+      return (m && m.native) || TARGET_ENDONYMS[c] || c;
+    }).join(' · ')
+    : T('learn_langs_all', '全部语言');
+  // BEL-371 A1：免费额度（含中国版官方额度卡）与一键配卡互斥呈现，不双卡堆叠；
+  // 退出免费额度态（keyMode=true）或未登录且非中国版时直接露出一键配卡。
+  const grantHoldsQuickSlot = !grantCardHidden && !keyMode
+    && (grantActive || (Registry.flavor() === 'china' && !!(grantState && grantState.card)));
+  const showGrantOnEngines = !quickOnlyHidden && !grantCardHidden && !keyMode
+    && (grantHoldsQuickSlot || (grantState && ['exhausted', 'unclaimed', 'unavailable'].includes(grantState.status)));
+  const showQuickCard = !quickOnlyHidden && !grantHoldsQuickSlot && (!showGrantOnEngines || keyMode);
+  const canReturnToGrant = keyMode && (grantActive || (Registry.flavor() === 'china' && !!(grantState && grantState.card)));
 
   // 窄屏主屏：1 张共享额度卡 + BEL-231 五组入口（与 App 同源布局）。
   const homeContent = (
@@ -1513,13 +1561,13 @@ function Options() {
       <SettingsGroup id="settings-group-language" title={T('settings_group_language', '语言')}>
         <SettingsRow label={T('ui_lang_label', '界面语言')} value={!s.uiLang || s.uiLang === 'auto' ? T('ui_lang_auto', '跟随系统') : (UI_LANG_ENDONYMS[s.uiLang] || s.uiLang)} onClick={() => goPage('sec-language')} />
         <SettingsRow label={T('target_lang_label', '译成')} value={targetLangValue ? (TARGET_ENDONYMS[targetLangValue] || targetLangValue) : T('target_lang_follow', '跟随界面语言（{lang}）').replace('{lang}', followName)} onClick={() => goPage('sec-language')} />
-        <SettingsRow label={T('learn_langs_label', '学习语言')} onClick={() => goPage('sec-language')} />
+        <SettingsRow label={T('learn_langs_label', '学习语言')} value={learnLangSummary} onClick={() => goPage('sec-language')} />
       </SettingsGroup>
 
       <SettingsGroup id="settings-group-speech" title={T('settings_group_speech', '朗读与复习')}>
         <SettingsRow label={T('tts_mode', '语音模式')} value={ttsModeText} onClick={() => goPage('sec-langpacks')} />
         <SettingsRow label={T('settings_row_tts_rate', '语速')} value={rateNum.toFixed(1) + '×'} onClick={() => goPage('sec-langpacks')} />
-        <SettingsRow label={T('settings_row_daily', '每天新卡')} value={String(Number(s.learnDailyNew) > 0 ? Number(s.learnDailyNew) : LearnScheduler.DEFAULTS.dailyNew)} onClick={() => goPage('sec-langpacks')} />
+        <SettingsRow label={T('settings_row_daily', '每天新卡')} value={String(dailyVal) + ' ' + T('app_unit_cards', '张卡')} onClick={() => goPage('sec-langpacks')} />
       </SettingsGroup>
 
       <SettingsGroup id="settings-group-features" title={T('opt_sec_features', '功能')}>
@@ -1535,6 +1583,7 @@ function Options() {
         <SettingsRow label={T('app_set_account', '账号')} value={sess ? T('settings_quota_signed_in', '已登录') : T('settings_quota_signed_out', '未登录')} onClick={() => goPage('sec-account')} />
         <SettingsRow label={T('data_section', '学习库')} onClick={() => goPage('sec-account')} />
         <SettingsRow label={T('options_cache_section', '缓存管理')} onClick={() => goPage('sec-account')} />
+        <SettingsRow label={T('telemetry_toggle', '分享匿名用量数据')} value={telOn ? T('settings_value_on', '开') : T('settings_value_off', '关')} hidden={!telAvail} onClick={() => goPage('sec-account')} />
       </SettingsGroup>
 
       <SettingsGroup id="settings-group-about" title={T('options_about_section', '关于')}>
@@ -1553,6 +1602,8 @@ function Options() {
           railForPage={railForPage}
           onSelectPane={(sec) => goPage(sec)}
           onBackHome={() => goPage('home')}
+          wideBackLabel={page === 'sec-engines' ? T('opt_sec_features', '功能') : ''}
+          onWideBack={() => goPage('sec-features')}
           title={T('options_title', '大肚猴翻译 · 设置')}
           subpageTitle={subpageTitle(page, t)}
           t={t}
@@ -1575,7 +1626,6 @@ function Options() {
                 <div className="sec-title"><h2>{T('settings_group_language', '语言')}</h2></div>
               </div>
               <section className="card" id="lang-card">
-                <h2>{T('options_lang_section', '语言')}</h2>
                 <div className="field">
                   <label htmlFor="ui-lang">{T('ui_lang_label', '界面语言')}</label>
                   <select id="ui-lang" value={s.uiLang || 'auto'}
@@ -1598,12 +1648,12 @@ function Options() {
                 </div>
 
                 <div className="field">
-                  <label htmlFor="target-lang">{T('popup_target_lang', '目标语言')}</label>
+                  <label htmlFor="target-lang">{T('target_lang_label', '译成')}</label>
                   <select id="target-lang" value={targetLangValue}
                     onChange={async (e) => {
                       const v = e.target.value;
                       if (v) await SettingsStore.set('targetLang', v);
-                      else await new Promise((r) => chrome.storage.local.remove(['targetLang'], r));
+                      else await SettingsStore.set('targetLang', '');
                       showToast(t('toast_lang_saved', '语言已保存'));
                     }}>
                     <option value="" id="target-lang-follow">{followLabel}</option>
@@ -1650,41 +1700,44 @@ function Options() {
                   </select>
                 </div>
                 <div className="field">
-                  <label htmlFor="tts-rate">{T('tts_rate', '语速')}</label>
-                  <select id="tts-rate" value={String(rateNum)}
-                    onChange={async (e) => { await SettingsStore.set('ttsRate', Number(e.target.value)); showToast(t('toast_saved', '已保存')); }}>
-                    <option value="0.7">0.7×</option>
-                    <option value="0.85">0.85×</option>
-                    <option value="1">1.0×</option>
-                    <option value="1.15">1.15×</option>
-                    <option value="1.3">1.3×</option>
-                  </select>
+                  <label htmlFor="tts-rate">{T('settings_row_tts_rate', '语速')}</label>
+                  <div className="settings-slider-wrap">
+                    <input type="range" id="tts-rate" className="settings-rate-range" min="0.5" max="1.5" step="0.1"
+                      value={rateNum}
+                      onChange={async (e) => { await SettingsStore.set('ttsRate', Number(e.target.value)); showToast(t('toast_saved', '已保存')); }} />
+                    <output id="tts-rate-out" className="settings-rate-out">{rateNum.toFixed(1) + '×'}</output>
+                  </div>
                 </div>
                 <div className="field row">
-                  <label htmlFor="tts-autoplay">{T('tts_autoplay', '进入卡片自动播放')}</label>
+                  <label htmlFor="tts-autoplay">{T('settings_row_auto_read', '自动朗读')}</label>
                   <label className="switch">
                     <input type="checkbox" id="tts-autoplay" checked={s.ttsAutoPlay !== false}
-                      onChange={async (e) => { await SettingsStore.set('ttsAutoPlay', e.target.checked); }} />
+                      onChange={async (e) => { await SettingsStore.set('ttsAutoPlay', e.target.checked); showToast(t('toast_saved', '已保存')); }} />
                     <span className="slider" />
                   </label>
                 </div>
-                <div className="field">
-                  <label htmlFor="learn-daily-new">{T('learn_daily_new', '每天最多引入的新卡片')}</label>
-                  <input type="number" id="learn-daily-new" ref={dailyNewRef} min="1" max="200" step="1"
-                    defaultValue={String(Number(s.learnDailyNew) > 0 ? Number(s.learnDailyNew) : LearnScheduler.DEFAULTS.dailyNew)}
-                    onChange={dailyNewChange} onBlur={dailyNewBlur} />
+                <div className="field row">
+                  <label htmlFor="learn-daily-new">{T('settings_row_daily', '每天新卡')}</label>
+                  <div className="settings-stepper">
+                    <button type="button" id="daily-minus" aria-label="−" onClick={() => bumpDaily(-1)}>−</button>
+                    <input type="number" id="learn-daily-new" ref={dailyNewRef} min="1" max="200" step="1"
+                      defaultValue={String(dailyVal)}
+                      onChange={dailyNewChange} onBlur={dailyNewBlur} />
+                    <button type="button" id="daily-plus" aria-label="+" onClick={() => bumpDaily(1)}>+</button>
+                  </div>
                 </div>
                 <button id="btn-open-review" type="button" onClick={btnOpenReview}>{T('learn_open_review', '打开复习页')}</button>
               </section>
 
-              <section className="card adv-only" id="tts-card" hidden={!detail}>
+              {/* BEL-371：一键与分项模式均常显音色与试听（与 App 对齐，不再隐藏） */}
+              <section className="card" id="tts-card">
                 <h2>{T('tts_section', '朗读')}</h2>
                 <p className="hint">{T('tts_section_hint', '把复习卡当成听力材料。默认使用你设备自带的语音，不联网、不花钱；也可以指向你自己搭的语音服务。')}</p>
                 <div id="tts-config">
                   <div id="tts-core" ref={ttsCoreRef} />
                   <p className="hint" id="tts-engine-hint">{ttsEngineHint}</p>
                   <div className="field">
-                    <label htmlFor="tts-voice">{T('tts_voice', '声音')}</label>
+                    <label htmlFor="tts-voice">{T('settings_row_tts_voice', '音色')}</label>
                     <select id="tts-voice" value={s.ttsVoice || ''} disabled={!voiceOpts.length}
                       onChange={async (e) => { await flushPending(); await SettingsStore.set('ttsVoice', e.target.value); showToast(t('toast_saved', '已保存')); }}>
                       {voiceOpts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -1696,7 +1749,7 @@ function Options() {
                 </div>
               </section>
 
-              <section className="card adv-only" id="stt-card" hidden={!detail}>
+              <section className="card" id="stt-card">
                 <h2>{T('stt_section', '整段转写')}</h2>
                 <p className="hint">{T('stt_section_use', '说题 · 转写整段音视频')}</p>
                 <div id="stt-core" ref={sttCoreRef} />
@@ -1734,6 +1787,13 @@ function Options() {
                   </label>
                 </div>
 
+                <button id="btn-manage-sources" type="button" disabled={isBusy('btn-manage-sources')} onClick={btnManageSources}>{T('learn_sources_manage', '来源管理')}</button>
+                <div id="sources-manager" ref={sourcesRef} hidden={!sourcesOpen} />
+              </section>
+
+              <section className="card" id="docs-card">
+                <h2>{T('doc_title', '文档翻译')}</h2>
+                <DepLineView id="dep-docs" settings={depSettings} slots={['chat']} quick={depQuick} onGo={goDeps} t={t} />
                 <div className="field row">
                   <label htmlFor="doc-capture">{T('doc_capture_label', '文档译文进复习（来源「文档」）')}</label>
                   <label className="switch">
@@ -1747,18 +1807,10 @@ function Options() {
                   <label htmlFor="doc-prefetch">{T('doc_prefetch_label', '提前解析下一页（不翻译）')}</label>
                   <label className="switch">
                     <input type="checkbox" id="doc-prefetch" checked={!!s.docPrefetch}
-                      onChange={async (e) => { await SettingsStore.set('docPrefetch', e.target.checked); }} />
+                      onChange={async (e) => { await SettingsStore.set('docPrefetch', e.target.checked); showToast(t('toast_saved', '已保存')); }} />
                     <span className="slider" />
                   </label>
                 </div>
-
-                <button id="btn-manage-sources" type="button" disabled={isBusy('btn-manage-sources')} onClick={btnManageSources}>{T('learn_sources_manage', '来源管理')}</button>
-                <div id="sources-manager" ref={sourcesRef} hidden={!sourcesOpen} />
-              </section>
-
-              <section className="card" id="docs-card">
-                <h2>{T('doc_title', '文档翻译')}</h2>
-                <DepLineView id="dep-docs" settings={depSettings} slots={['chat']} quick={depQuick} onGo={goDeps} t={t} />
                 <button id="btn-open-docs" type="button" onClick={btnOpenDocs}>{T('doc_open_page', '翻译文档（PDF / Word / 图片）')}</button>
               </section>
 
@@ -1810,7 +1862,7 @@ function Options() {
 
             {/* ── 引擎与密钥（功能组下钻页，宽窗侧栏高亮「功能」）──────────── */}
             <div className="sec settings-pane" id="sec-engines" hidden={page !== 'sec-engines'}>
-              <div className="sec-head">
+              <div className="sec-head sec-head--tabs">
                 <div className="sec-title"><h2>{T('opt_sec_engines', '引擎与密钥')}</h2></div>
                 <div className="mode-tabs" id="mode-tabs" role="tablist" hidden={!quickAvail}>
                   <button id="mode-quick" type="button" role="tab" aria-selected={String(!detail)}
@@ -1842,11 +1894,16 @@ function Options() {
                 cardId="grant-card"
                 boxId="grant-box"
                 className="card quick-only"
-                hidden={quickOnlyHidden || grantCardHidden}
+                hidden={!showGrantOnEngines}
               />
 
-              <section className="card quick-only" id="quick-setup-card" hidden={quickOnlyHidden}>
+              <section className="card quick-only" id="quick-setup-card" hidden={!showQuickCard}>
                 <h2>{T('qs_title', '用一把 key 配好全部')}</h2>
+                <p className="hint" hidden={!canReturnToGrant}>
+                  <button type="button" className="link-btn" id="quick-switch-free" onClick={() => setKeyMode(false)}>
+                    {T('app_set_back_free', '← 返回使用免费额度')}
+                  </button>
+                </p>
                 <div id="quick-setup" ref={quickRef} />
               </section>
 
@@ -1971,12 +2028,16 @@ function Options() {
                             : T('app_not_on_platform', '这个 App 只有 iPhone、iPad 和 Mac 版。在这台设备上，就在浏览器里复习。')}
                         </p>
                       )}
-                      <button id="btn-sync-cards" type="button" onClick={btnSyncCards}>{T('sync_next_cards', '去看你的卡')}</button>
-                      <button id="btn-sync-app" type="button" className="secondary" hidden={!appUid} data-uid={appUid || ''} data-href={appUid ? AppLink.deepLink(appUid) : ''} onClick={openAppViaLink}>{T('review_go_app', '在 App 里继续复习 →')}</button>
+                      <div className="corpus-actions">
+                        <button id="btn-sync-cards" type="button" onClick={btnSyncCards}>{T('sync_next_cards', '去看你的卡')}</button>
+                        <button id="btn-sync-app" type="button" className="secondary" hidden={!appUid} data-uid={appUid || ''} data-href={appUid ? AppLink.deepLink(appUid) : ''} onClick={openAppViaLink}>{T('review_go_app', '在 App 里继续复习 →')}</button>
+                      </div>
                     </div>
-                    <button id="btn-sync-now" type="button" disabled={isBusy('btn-sync-now')} onClick={runSync}>{T('sync_now', '立即同步')}</button>
-                    <button id="btn-sync-out" type="button" disabled={isBusy('btn-sync-out')} onClick={btnSyncOut}>{T('sync_signout', '退出登录')}</button>
-                    <button className="btn-danger" id="btn-sync-delete" type="button" disabled={isBusy('btn-sync-delete')} onClick={btnSyncDelete}>{T('sync_delete', '删除云端数据与账号')}</button>
+                    <div className="corpus-actions">
+                      <button id="btn-sync-now" type="button" disabled={isBusy('btn-sync-now')} onClick={runSync}>{T('sync_now', '立即同步')}</button>
+                      <button id="btn-sync-out" type="button" disabled={isBusy('btn-sync-out')} onClick={btnSyncOut}>{T('sync_signout', '退出登录')}</button>
+                      <button className="btn-danger" id="btn-sync-delete" type="button" disabled={isBusy('btn-sync-delete')} onClick={btnSyncDelete}>{T('sync_delete', '删除云端数据与账号')}</button>
+                    </div>
                   </div>
 
                   <div id="sync-status" className="cache-status">{syncMsg}</div>
@@ -2003,6 +2064,23 @@ function Options() {
                 onDataChanged={() => { setCorpusTick((x) => x + 1); refreshSyncUI(); }}
                 onAfterWipe={() => { location.replace(chrome.runtime.getURL('onboard/onboard.html')); }}
               />
+              {/* BEL-371：匿名用量双端统一归属「账号与数据」，且按 §10.4 常量挂载（只切 hidden） */}
+              <section className="card" id="telemetry-card" hidden={!telAvail}>
+                <h2>{T('telemetry_section', '隐私与用量')}</h2>
+                <div id="telemetry-block" className="field row">
+                  <label htmlFor="telemetry-on">{T('telemetry_toggle', '分享匿名用量数据')}</label>
+                  <label className="switch">
+                    <input type="checkbox" id="telemetry-on" checked={telOn}
+                      onChange={(e) => { setTelOn(e.target.checked); try { MTTelemetry.setEnabled(e.target.checked); } catch (_) {} showToast(t('toast_saved', '已保存')); }} />
+                    <span className="slider" />
+                  </label>
+                </div>
+                <p className="note" id="telemetry-hint">
+                  <span>{T('telemetry_hint', '只发送用了哪些功能、当前平台与翻译成功或失败 —— 不含原文、译文、地址、密钥或账号。关掉即删除这台设备发过的数据。')}</span>
+                  {' '}
+                  <a id="telemetry-what" target="_blank" rel="noopener" href={withUtm(Registry.telemetryPrivacyUrl(), 'options_privacy')}>{T('telemetry_what', '会发送什么')}</a>
+                </p>
+              </section>
             </div>
 
             {/* ── 关于 ─────────────────────────────────────────────────────── */}
@@ -2011,7 +2089,6 @@ function Options() {
                 <div className="sec-title"><h2>{T('options_about_section', '关于')}</h2></div>
               </div>
               <section className="card about" id="about-card">
-                <h2>{T('options_about_section', '关于')}</h2>
                 <p><span>{T('about_line', '大肚猴翻译')}</span> · <span id="about-version">{version}</span></p>
                 <p>{T('options_about_desc', '支持网页全文双语对照翻译 + YouTube 双语字幕。')}</p>
                 <p>{T('options_about_safari', 'Safari iOS：在设置 → Safari → 扩展 中启用。')}</p>
@@ -2023,23 +2100,6 @@ function Options() {
                   <a id="feedback-rate" target="_blank" rel="noopener" href={fbRate || undefined} hidden={!fbRate}>{T('feedback_rate', '去商店评分')}</a>
                 </p>
                 <p className="note">{T('feedback_hint', '会打开你的邮件 App。主题里带着版本号和平台，除此之外什么都不发送。')}</p>
-                {telAvail && (
-                  <div id="telemetry-block" className="field row">
-                    <label htmlFor="telemetry-on">{T('telemetry_toggle', '分享匿名用量数据')}</label>
-                    <label className="switch">
-                      <input type="checkbox" id="telemetry-on" checked={telOn}
-                        onChange={(e) => { setTelOn(e.target.checked); try { MTTelemetry.setEnabled(e.target.checked); } catch (_) {} }} />
-                      <span className="slider" />
-                    </label>
-                  </div>
-                )}
-                {telAvail && (
-                  <p className="note" id="telemetry-hint">
-                    <span>{T('telemetry_hint', '只发送用了哪些功能、在哪个浏览器、翻译成功还是失败 —— 不含你读的网页、文字、地址、密钥或账号。关掉即删除这台设备发过的数据。')}</span>
-                    {' '}
-                    <a id="telemetry-what" target="_blank" rel="noopener" href={withUtm(Registry.telemetryPrivacyUrl(), 'options_privacy')}>{T('telemetry_what', '会发送什么')}</a>
-                  </p>
-                )}
                 <p id="unpacked-note" className="warn" hidden={!unpacked}>
                   {unpacked ? T('extob_unpacked_note', '你是用 ZIP 直接装的：这一份不会自动更新。新版本请到官网下载，或改从商店安装以获得自动更新。') : ''}
                 </p>

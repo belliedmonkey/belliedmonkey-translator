@@ -2232,7 +2232,7 @@
     "message": "O que é enviado"
   },
   "telemetry_hint": {
-    "message": "Só quais recursos são usados, em qual navegador e se uma tradução deu certo ou falhou — nunca as páginas que você lê, o texto, os endereços, suas chaves ou sua conta. Desligar apaga o que este aparelho enviou."
+    "message": "Só quais recursos são usados, em qual plataforma e se uma tradução deu certo ou falhou — nunca as páginas que você lê, o texto, os endereços, suas chaves ou sua conta. Desligar apaga o que este aparelho enviou."
   },
   "diag_section": {
     "message": "Registro de diagnóstico"
@@ -4595,5 +4595,14 @@
   },
   "subtitle_leave_confirm_paused": {
     "message": "Pausado. Sair encerra esta sessão de legendas; as linhas já exibidas são mantidas."
+  },
+  "app_wipe_hint": {
+    "message": "Apaga a biblioteca local, documentos, caches offline e chaves de API neste aparelho. Os dados sincronizados na nuvem não são afetados."
+  },
+  "options_wipe_hint_ext": {
+    "message": "Remover a extensão apaga automaticamente o armazenamento local; use este botão para apagar sua biblioteca local, caches e chaves sem desinstalar."
+  },
+  "grant_manual_paste_blocked": {
+    "message": "Os tokens de crédito gratuito são emitidos automaticamente e não podem ser colados aqui. Use o crédito gratuito na Configuração rápida ou insira sua própria chave de API."
   }
 }

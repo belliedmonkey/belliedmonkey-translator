@@ -153,10 +153,18 @@ let accountEpoch = 0;
 function bumpAccountEpoch() { accountEpoch++; return accountEpoch; }
 function currentAccountEpoch() { return accountEpoch; }
 
+// BEL-371 A3：双端统一禁止用户在 API Key 输入框手贴 bmg_ 额度令牌（只能通过领取路径写入）。
+// 仅拦「新贴进来的 bmg_」：如果存储里原本就是这枚已领取令牌（用户只改了模型或端点），照常放行。
+function isManualGrantPaste(nextVal, curVal) {
+  const n = String(nextVal == null ? '' : nextVal).trim();
+  const c = String(curVal == null ? '' : curVal).trim();
+  return /^bmg_/i.test(n) && n !== c;
+}
+
 // BEL-266：key 保存时把「key + owner」写成同一个 patch。owner 的判定在
 // shared/owner.js（唯一判定点），这里只负责把它和 App 的其它字段合并。
-// `bmg_` 走 ownerFor 的槽位规则（grant / grant_speech / grant_stt）—— App 的
-// key 输入框允许用户粘贴额度令牌，所以不能像扩展设置页那样直接拒绝。
+// model 层仍保留 bmg_ → grant* 映射（供领取路径与既有单测）；UI 层手填路径由
+// isManualGrantPaste 拦截。
 function keyOwnerPatch(key, value, explicitVendor) {
   return ownerPatchForKey(key, value, explicitVendor);
 }
@@ -549,7 +557,7 @@ export default {
   KEYS, DETAIL_KEY, initStore, storeStatus, storeError, has, get, set, ensureDefaults, engineById, sttSupportedBases, myLangOf,
   priceText, tallyText, writeRules, liveTtsConfigure, syncLiveTts, markEngineChosen, trackEngineSet,
   claimAndApply, classifyGrantFailure, grantFailureView, applyQuickSetup,
-  keyOwnerPatch, withKeyOwner, saveModelKey, correctKeyOwners,
+  keyOwnerPatch, withKeyOwner, saveModelKey, isManualGrantPaste, correctKeyOwners,
   bumpAccountEpoch, currentAccountEpoch,
   bind, hooks, notifySettingsShown, onSettingsShown, currentSession,
   requestDetail, onDetailRequest, readStoredDetail, writeStoredDetail,
