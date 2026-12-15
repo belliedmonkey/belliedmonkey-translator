@@ -84,6 +84,12 @@ but say so.
 
 任何用户可见的交互或音视频改动，不得仅凭单测通过或一张末态静态截图宣布完成，必须通过项目验证技能（`verify-app`）完成两道闸：
 
+- **真机硬门（`BEL-374`，涉及 App 设置与移动端样式必填）：** 凡改动触及 `src/app/`、`src/shared/settings/`、或 `app/style.css`，**不得**只凭 Mac App 缩窗（`narrow < 720px` / `wide-ipad`）代替移动端验收；提审 / 发版前**必须至少补齐 1 轮物理 iPhone 的 `verify-app` 音画实录（含 Stage A 硬判据 + Stage B 独立感官巡检）**，实测并覆盖：
+  1. **原生 `<select>` 控件**：iOS `WKWebView` 原生弹层/滚轮展开与选中回填、inline SVG 箭头对齐及 `≥ 44pt` 命中区；
+  2. **软键盘顶起与不遮挡**：点击密码/输入框（如 `#notes-api-key`）后软键盘及输入法工具条对焦点栏、显隐钮与动作按钮的顶起与无遮挡表现，以及失焦收起后滚动复位（注：`resize` 无法复现 iOS 软键盘、Password autofill 条与 `WKWebView` 原生 `<select>`）；
+  3. **safe-area、深浅主题与窄屏折行**：顶部灵动岛 / 底部 Home Indicator 安全区留白（含 `返回` / `完成` 与贴底按钮）、浅色与 Warm Organic Dark 对比度，以及 `393px` 窄屏与双区文案折行（不含单字孤行）。
+- **关联硬口令**：改动涉及 `app/` 与 `extension/` 同源同步或设置项变更时，同步覆盖 §3.1.4（`npm test` + `npm run test:app`）及 `docs/interaction-spec.md`。
+
 - **Stage A — 功能与状态硬判据**：走真实 UI 路径驱动，并回读外部持久状态（存储 / SQLite / IndexedDB / 网络收据 / 附件），不信 `passed` 退出码。
 - **Stage B — 独立感官看片 + 听片巡检**：录下带音轨的完整操作视频（`review.mp4` + 抽帧 `frames/` + `contact-sheet.png` + `audio-waveform.png` + `av-report.json`），由独立只读视角直接**看画面、听声音**，按 6 类感官清单逐项记录时间戳与发现（写入 `sensory-audit.md`）：
   1. **视觉瞬态与排版**：白屏闪跳、点击重绘闪烁、文字裁切/溢出、控件遮挡（如浮层压住原生媒体控件）、窄/宽断点跳动、深浅对比度（TST-15）。
