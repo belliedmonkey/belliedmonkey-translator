@@ -2226,15 +2226,14 @@ export default function SettingsView() {
   // 切页只切 hidden。窄窗返回主屏，宽窗由侧栏切组（#settings-back 仍是「完成」）。
   function goPage(id) {
     try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
-    // 清理上一次侧栏点击残留的焦点框，避免 WKWebView 出现两项同时高亮的错觉。
+    pageRef.current = id;
+    setPage(id);
     try {
       const ae = document.activeElement;
       if (ae && ae.classList && ae.classList.contains('settings-nav-item') && ae.dataset && ae.dataset.sec !== railGroupOf(id)) {
         ae.blur();
       }
     } catch (_) {}
-    pageRef.current = id;
-    setPage(id);
     if (id === 'sec-langpacks') { try { repaintEngineFields(); } catch (_) {} }
   }
   function openEngine() {
