@@ -9,8 +9,8 @@
  *                     classifyFail, epoch/reqSeq guards, tracked timers,
  *                     stall watchdog, RETRY_GAP_MS cooldown,
  *                     TIMEOUT_STREAK_MAX breaker, HALT_IMMEDIATE)
- *   - extension/content/subtitle-adapter.js:318, 621 (retry, reset on settings change)
- *   - extension/content/content-webpage.js:699 (retry on error click)
+ *   - extension/content/subtitle-adapter.js:333, 728 (retry, reset on settings change)
+ *   - extension/content/content-webpage.js:825 (retry on error click)
  ***************************************************************************)
 
 EXTENDS Integers, FiniteSets, TLC
@@ -272,7 +272,7 @@ SettleHttpTransient ==
             /\ cooldowns' = cooldowns \cup {r}
             /\ UNCHANGED <<epoch, halted, haltCode, tr, done, fetching, reqSeq, nextReqId, langEpoch, haltedFromEpoch, everRequested>>
 
-\* .finally() schedules tracked RETRY_GAP_MS timer guarded by `if (isStale()) return;`
+\* .finally() schedules tracked RETRY_GAP_MS / Retry-After timer guarded by `if (isStale()) return;` (translation-core.js:735-744)
 CooldownFire ==
   \E cd \in cooldowns :
     /\ fetching' = IF IsStale(cd) THEN fetching ELSE [fetching EXCEPT ![cd.unit] = FALSE]

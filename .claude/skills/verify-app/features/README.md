@@ -13,7 +13,7 @@ This directory is the maintained user-POV verification map for **BelliedMonkey T
 - Use reproducible playback corpora (`.local/spike/conv/conv.wav`, `say -v Tingting` / `Samantha` / `Kanya`) for every speech/audio flow (BAN-20; never live human speech).
 - Unmute host speakers only during `--expect-audio` capture (`screencapture -A` records `-91 dB` while muted), then restore `output volume 88` + `output muted true` on teardown (`SUP-08`).
 - Allocate an absolute artifact directory `OUT_ABS="$(mkdir -p ".local/verify-app/$(date +%Y%m%d-%H%M%S)-<surface>-<slug>" && cd ".local/verify-app/..." && pwd)"` per run. Cleanup never deletes `$OUT_ABS`.
-- Signed-in App features (`#signed-in`, `#app-settings`, `#app-listen`, `#review-view`) require an authenticated App session (`UX-24` login-first gate hides Home/Settings/Listen while on `#signed-out`). Automate sign-in with `helpers/auth-helper.mjs` (plus-alias `verify_email` in `.local/keys.md` + `gmail` CLI OTP or cached `verify_refresh_token[_cn]`; see [Automated Email Login](./auth-email-login.md)).
+- Signed-in App features (`#signed-in`, `#app-settings`, `#app-listen`, `#app-docs`, `#app-drive`, `#review-view`) require an authenticated App session (`UX-24` login-first gate hides Home/Settings/Listen while on `#signed-out`). Automate sign-in with `helpers/auth-helper.mjs` (plus-alias `verify_email` in `.local/keys.md` + `gmail` CLI / `Mail.app` AX OTP or cached `verify_refresh_token[_cn]`; see [Automated Email Login](./auth-email-login.md)).
 
 ## Driving conventions
 
@@ -52,25 +52,26 @@ Each feature file starts with an H1 title and one paragraph describing user-visi
 
 ## Features
 
-- [Automated Email Login](./auth-email-login.md) — automated 6-digit email OTP (`gmail` CLI + real UI) and zero-OTP rotated `token-seed` login across Chrome Extension, macOS App, and Physical iPhone (`helpers/auth-helper.mjs`).
-- [macOS App Core & Layout](./macos-app-core.md) — boot curtain, 720px narrow/wide responsive layout, Home hierarchy, Wave 1 Unified Settings (`SettingsShell` 5-pane / drill-down) & TTS voice test, Review cards & storage verification.
-- [macOS App Live Audio](./macos-live-audio.md) — Live Subtitles (system audio, `#app-subs-pip`, native `MTSubtitleBar`, M27 focus, M28 `⌘W` close-window continuity) & Conversation Live Interpretation (`#app-listen-ptt-mine`/`other`, echo gate, TTS).
+- [Automated Email Login](./auth-email-login.md) — automated 6-digit email OTP (`gmail` CLI / `Mail.app` AX fallback + real UI) and zero-OTP rotated `token-seed` login across Chrome Extension, macOS App, and Physical iPhone (`helpers/auth-helper.mjs`).
+- [macOS App Core & Layout](./macos-app-core.md) — boot curtain, 720px narrow/wide responsive layout, Home hierarchy, Wave 1 Unified Settings (wide `#sec-engines` default / narrow `#settings-home` drill-down) & TTS voice test, Review cards & storage verification via `helpers/macos-harness.mjs`.
+- [macOS App Live Audio](./macos-live-audio.md) — Live Subtitles (system audio, `#app-subs-pip`, native `MTSubtitleBar`, M27 focus, M28 `⌘W` close-window continuity) & Conversation Live Interpretation (`#app-listen-ptt-mine`/`other`, Layer 0 native mute + 4-layer JS echo gate, TTS).
 - [Physical iPhone App & Live Audio](./iphone-app-live.md) — USB install + XCUITest `testDrive` + QuickTime + Mac A/V capture for Conversation PTT, Live Subtitles PiP, Now Playing cleanup, background/lockscreen, and upgrade storage persistence.
 - [Chrome Extension Webpage Translation](./chrome-webpage-translate.md) — throwaway Chrome via CDP `Extensions.loadUnpacked`, FAB `#mt-fab`, real toolbar popup, Wave 1 unified `options.html`, `#p-zh` same-language skip, UX-12 retry & `FailSurface` halts, and host-page parity.
-- [Chrome Extension YouTube Desktop Subtitles](./chrome-youtube-bilingual.md) — desktop YouTube floating `译` button (`#mt-yt-btn`) → `#mt-yt-menu`, fixed bilingual overlay (`#mt-yt-overlay`), ad/pre-start gating, fullscreen, and synchronized A/V review.
+- [Chrome Extension YouTube Desktop Subtitles](./chrome-youtube-bilingual.md) — desktop YouTube top-right `#movie_player` split pill `#mt-yt-btn` (`[译 | ▾]`) → `#mt-yt-menu`, centered bilingual overlay (`#mt-yt-overlay`), ad/pre-start gating, fullscreen, and synchronized A/V review.
 
 ## Additional User-Facing Surfaces (Not Yet Mapped to Standalone Feature Recipes)
 
-Do **not** claim these surfaces are covered by the five recipes above (TST-03 / TST-04); use their companion automated E2E gates and track dedicated interactive feature files as they are added:
+Do **not** claim these surfaces are covered by the six recipes above (TST-03 / TST-04); use their companion automated E2E gates and track dedicated interactive feature files as they are added:
 
 | Surface | Concrete Source Entry Points | Companion Gate |
 |---|---|---|
 | App 3-Screen Onboarding & Offline Pack Download + Extension 3-Screen Onboard | `src/app/firstrun.js`, `src/app/AppShell.jsx` (`#signed-out`, `#firstrun-packs`), `src/pages/onboard.jsx` (`welcome`/`engine`/`try`) | `npm run test:onboard`, `npm run test:signin`, `npm run test:app` |
+| Free `$0.20` Credit (`<GrantCard />`) & Apple / Google OAuth Sign-In | Free credit `<GrantCard />` claim/ledger flow & Apple/Google OAuth sign-in | `npm run test:grant`, `npm run test:oauth` |
 | macOS Quick Translate Panel, Global Hotkeys & Screenshot OCR (Matrix Row 10) | `src/app/quick-view.jsx` (`#quick-root`), `app/native/quick-panel.swift`, `hotkey.swift`, `screen-ocr.swift` | `npm run test:quick` |
-| Document Reader / Document Translation (PDF, DOCX, TXT, MD, Images) | `src/app/docs-view.jsx` (`#app-docs`), `extension/learn/docs.html`, `extension/learn/doc-reader.js` | `npm run test:docs` |
+| Document Reader / Document Translation (PDF, DOCX, TXT, MD, Images) | `src/app/docs-view.jsx` (`#app-docs`), `extension/learn/docs.html`, `doc-reader.js`, `doc-core.js`, `doc-view.js` | `npm run test:docs` |
 | App Podcast Mode (`#app-drive`) + iOS Dynamic Island Live Activity | `src/app/driving-view.jsx`, `app/native/widget/LiveActivity.swift` | `npm run test:learn` |
-| Web Podcast / Spotify / Twitter-X Video / YouTube `/embed/` & Popup Tier-A ASR | `extension/content/content-podcast.js`, `content-twitter.js`, `asr-source.js`, `src/pages/popup.jsx` (`#asr-section`) | `npm run test:asr` |
+| Web Podcast / Spotify / Twitter-X Video / YouTube `/embed/` & Popup Tier-A ASR | `extension/content/content-podcast.js`, `content-twitter.js`, `asr-source.js`, `src/pages/popup.jsx` (`#asr-section`), `extension/popup/asr-entry.js` (`blob:` pre-gate) | `npm run test:asr` |
 | Learn / Review Multi-Device Sync, `.mtlearn` Backup & Full Wipe | `extension/learn/sync.js`, `chunk.js`, `backup.js`, `src/shared/settings/CorpusDataSection.jsx` | `npm run test:learn`, `test:sync`, `test:wipe`, `test:idb` |
 | iOS System Translation Extension ("Default Translation App", Matrix Row 9) | `app/native/translate-ext/TranslateExt.swift`, `src/app/settings-view.jsx` (`#sec-systrans`) | `npm run test:inbox` |
-| China Flavor Compliance (`dist-china/` / `com.belliedmonkeytranslator.cn`) | `build/china-gate.js`, `scripts/verify-backend-injected.js` | `npm run test:app:china`, `node build.js --flavor china` |
+| China Flavor Compliance (`dist-china/` / `com.belliedmonkeytranslator.cn`) | `build/china-gate.js`, `scripts/verify-backend-injected.js`, `verify-site-handoff.js` | `npm run test:app:china`, `npm run test:handoff`, `node build.js --flavor china` |
 | Safari macOS/iOS/iPad Extension + Firefox + Windows (Matrix Rows 1–3, 5, 8) | `docs/verification-spec.md` §1, `scripts/win-matrix/*` | `/win-matrix`, `scripts/verify-setup-page.js` |
