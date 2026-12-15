@@ -43,6 +43,7 @@ import { packRetryShared, packFailureReason } from './pack-retry-policy.js';   /
 import * as PackPending from './pack-pending.js';   // BEL-269：跳过包屏后入口必须说「包未就绪」
 import { createHalt, meterText, failSurface } from './n26-session.js';
 import * as Quota from '../shared/quota.js';   // P1-1：余额的唯一运行时来源（刷新 / stale / 同口径）
+import { showOnlySection } from './sections.js';
 import {
   captionChromeForSubtitle,
   captionDeskBand,
@@ -53,11 +54,12 @@ const listenModel = (() => {
   const $ = (id) => document.getElementById(id);
   const t = (k, fb) => PageText.t(k, fb);
   // macOS 宿主：有物理键盘、没有触屏 —— 「按住」的提示要把空格说出来（interaction-spec「macOS」）。
-  const isMacHost = () => { try { return /^Mac/.test(navigator.platform || '') && !(navigator.maxTouchPoints > 0); } catch (_) { return false; } };
+  const isMacHost = () => { try { return typeof navigator !== 'undefined' && /^Mac/.test(navigator.platform || '') && !(navigator.maxTouchPoints > 0); } catch (_) { return false; } };
   // iOS 宿主：iPhone/iPad（含 iPadOS 13+ 的桌面 UA —— platform 报 MacIntel、maxTouchPoints > 0）。
   // 只用来判断「这台设备能不能跑 App 的端侧 SenseVoice」，与 macOS 判定互斥。
   const isIOSHost = () => {
     try {
+      if (typeof navigator === 'undefined') return false;
       const p = navigator.platform || '';
       if (/^(iPhone|iPad|iPod)/.test(p)) return true;
       return /^Mac/.test(p) && navigator.maxTouchPoints > 0;
@@ -80,6 +82,7 @@ const listenModel = (() => {
     const tag = (o, s) => { for (let i = 0; i < 4; i++) b[o + i] = s.charCodeAt(i); };
     tag(0, 'RIFF'); w32(4, 36 + data); tag(8, 'WAVE'); tag(12, 'fmt '); w32(16, 16); w16(20, 1); w16(22, 1);
     w32(24, rate); w32(28, rate * 2); w16(32, 2); w16(34, 16); tag(36, 'data'); w32(40, data);
+    if (typeof btoa !== 'function') return '';
     let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
     return 'data:audio/wav;base64,' + btoa(s);
   })();
@@ -342,7 +345,7 @@ const listenModel = (() => {
         // 系统语言也要过 `langOk`：系统是 nn/cy 这类我们没有的语言时，落到英文而不是拿它去探识别器。
         const storedTarget = B(s.listenMyLang);
         if (storedTarget === 'auto') { try { chrome.storage.local.remove('listenMyLang'); } catch (_) {} }
-        const sysLang = B(navigator.language);
+        const sysLang = B((typeof navigator !== 'undefined' && navigator.language) || '');
         const target = langOk(storedTarget) ? storedTarget : (langOk(sysLang) ? sysLang : 'en');
         // 字幕内部沿用「myLang = 左格（视频的语言）/ otherLang = 右格（译成）」—— deviceLocales /
         // targetLangFor / lidOn 都按这个读；**存储**按设计：视频的语言 = subtitleVideoLang（缺省「自动」），
@@ -370,7 +373,7 @@ const listenModel = (() => {
           rawAutoSpeak: s.listenAutoSpeak !== false,
           subtitleCapture: s.subtitleCapture !== false,
           selMyLang: B(s.listenMyLang) || B(s.uiLang !== 'auto' ? s.uiLang : '')
-            || B(navigator.language) || 'zh',
+            || B((typeof navigator !== 'undefined' && navigator.language) || '') || 'zh',
           selOtherLang: B(s.listenOtherLang) || 'en',
           fontScale: C.fontStep(s.subtitleFontScale, 0),
           captureOn: sub ? s.subtitleCapture !== false : s.listenCapture !== false,
@@ -3334,6 +3337,10 @@ const listenModel = (() => {
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') await audioCtx.resume();
+      if (typeof navigator === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        halt('failed', 'mediaDevices unavailable');
+        return false;
+      }
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     } catch (e) {
       if (e && e.name === 'NotAllowedError') trackPerm('denied', 'mic');
@@ -4048,15 +4055,9 @@ const listenModel = (() => {
     session = null; phase = 'idle';
     if (!settleBg && seg) { try { seg.dispose(); } catch (_) {} }   // P1-1：清掉计时器，停掉旧会话的在途
     seg = null; segDegrade = false; segSpeakN = 0;
-    $('app-listen').hidden = true;   // shell 级直写（JSX 恒 true，React 不覆盖 —— 头注释）
-    // BEL-342：陪跑界面结束（finished ≠ 开麦/成功）。
     try { GrantFirstValue.onCompanionFinished(); } catch (_) {}
-    // 离开时按**当下**的登录态回，而不是永远回进入时那一页：会话期间真退出了，
-    // 这里也必须落到登录页，不能拿旧的 cameFrom 冒充。
     cameFrom = sourceNow();
-    // 两个首页互斥：显式来源之外的那一页也压住，避免退出时两页同时可见。
-    $('signed-in').hidden = cameFrom !== 'signed-in';
-    $('signed-out').hidden = cameFrom !== 'signed-out';
+    showOnlySection(document, cameFrom);
     if (settleBg && typeof settleBg.catch === 'function') settleBg.catch(() => {});
     // 回首页时把入口状态按**当下的系统真实资产状态**重算一次（第 4 轮问题 1）：会话期间
     // 的探针（切语言触发的 storage 变更）可能留下过时结论，离开不重算就会把入口钉成灰的。
@@ -4087,8 +4088,7 @@ const listenModel = (() => {
     } catch (_) {}
   }
 
-  // BEL-346 (B-20 / 1A): 从听译/实时字幕跳进设置页换自己的 key 或调引擎时，
-  // 暂停正在进行的收音与朗读、藏起 iOS 原生 PiP 预览，保留当前 session 与已听句子。
+  // 跳进设置页时暂存当前会话与已听句子，关闭后原位恢复；iOS 需顺带收起原生 PiP。
   function suspendForSettings() {
     if (phase === 'listening') pause('user');
     sq.clear(); speakingRid = 0;
@@ -4099,8 +4099,7 @@ const listenModel = (() => {
       try { NativeAudio.subtitleFloat(null); } catch (_) {}
     }
   }
-  // BEL-346 (B-20 / 1A): 从设置页关闭回到听译/实时字幕时，重读配置（新 key / 引擎 / TTS），
-  // 刷新额度条；若此前因额度用尽或鉴权停泵且现已换好可用配置，自动解除停泵并重试失败行。
+  // 从设置页返回时重读配置并刷新额度条；若先前因鉴权/额度停泵且新配置可用，自动解泵并重试。
   async function resumeFromSettings() {
     const prevKey = (cfg && cfg.tr && cfg.tr.apiKey) || '';
     const prevProv = (cfg && cfg.tr && cfg.tr.provider) || '';
@@ -4170,11 +4169,8 @@ const listenModel = (() => {
       }
     } catch (_) {}
     cameFrom = sourceNow();
-    for (const id of ['signed-in', 'signed-out', 'review-view', 'app-docs', 'app-drive', 'app-settings']) {
-      if ($(id)) $(id).hidden = true;
-    }
+    showOnlySection(document, 'app-listen');
     refreshGrantBalance(true);
-    $('app-listen').hidden = false;   // shell 级直写（同上）
     // BEL-362 P0-3：把 open() 同步阶段的 note / paintMode / history / now / summary / micPermEnter / state
     // 全部合并为 1 次 flushSync，消除进入听译/实时字幕时的 7–9× 连续整树提交。
     batchView(() => {
@@ -4756,7 +4752,7 @@ const listenModel = (() => {
         const B = C.baseCode;
         otherSelVal = B(s.listenOtherLang) || 'en';
         mySelVal = B(s.listenMyLang) || B(s.uiLang !== 'auto' ? s.uiLang : '')
-          || B(navigator.language) || 'zh';
+          || B((typeof navigator !== 'undefined' && navigator.language) || '') || 'zh';
         autoSpeakVal = s.listenAutoSpeak !== false;
         canvas.view('mode');
       });
@@ -5028,7 +5024,12 @@ const listenModel = (() => {
   async function copyAll() {
     const text = C.transcriptText(session, t('listen_me_prefix', '我：'));
     let ok = false;
-    try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (_) {
       // 无剪贴板 API 的宿主：退到选区复制
       try { const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (_2) { ok = false; }
     }

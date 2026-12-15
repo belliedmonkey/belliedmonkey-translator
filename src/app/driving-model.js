@@ -130,7 +130,7 @@ function loadSettings() {
 }
 
 function applySettings(s) {
-  uiLang = s.uiLang && s.uiLang !== 'auto' ? s.uiLang : (navigator.language || 'zh-CN');
+  uiLang = s.uiLang && s.uiLang !== 'auto' ? s.uiLang : ((typeof navigator !== 'undefined' && navigator.language) || 'zh-CN');
   mode = LearnDriving.MODES.indexOf(s.drivePlaybackMode) >= 0
     ? s.drivePlaybackMode : LearnDriving.DEFAULT_MODE;
   // `!== false`，不是 `=== true`：默认开，且**不需要往存储里播种默认值** ——

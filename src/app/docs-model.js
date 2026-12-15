@@ -17,6 +17,7 @@ import SETTINGS_SCHEMA from '../store/schema.js';
 import DocView from '../shared/doc-view.js'; // PR7c：渲染器收编 src/shared/doc-view.js（哑视图，
                                              // deps 注入同前）—— 裸全局 DocView 换组合根 import。
 import * as TelemetrySession from './telemetry-session.js'; // BEL-223：文档面 surface
+import { showOnlySection } from './sections.js';
 
 const $ = (id) => document.getElementById(id);
 // PR9：t 翻 PageText（src/ 已离开共享字节的 PageI18n；白名单见 test/src-boundaries.test.js）。
@@ -38,7 +39,7 @@ function readSettings() {
       // 「译成」（2026-09-19 补上的设置）；没选过就跟随界面语言，即此前的行为。唯一出口 AppTargetLang。
       resolve({
         provider: tr.provider || '', apiKey: tr.apiKey || '', apiBaseUrl: tr.baseUrl || '', apiModel: tr.model || '',
-        targetLang: AppTargetLang.resolve(s, navigator.language, TranslationCore.DEFAULT_TARGET_LANG),
+        targetLang: AppTargetLang.resolve(s, (typeof navigator !== 'undefined' && navigator.language) || '', TranslationCore.DEFAULT_TARGET_LANG),
         uiLang: s.uiLang, learnRules: s.learnRules, learnEnabled: s.learnEnabled,
         docCapture: s.docCapture, docPrefetch: s.docPrefetch, grantTail: s.grantTail,
       });
@@ -112,14 +113,12 @@ function ensureView() {
 // ── 视图进出（同 listen.js：只动 #app-docs 与来处）──────────────────────────
 function enter() {
   cameFrom = $('signed-in').hidden ? 'signed-out' : 'signed-in';
-  $(cameFrom).hidden = true;
-  $('app-docs').hidden = false;
+  showOnlySection(document, 'app-docs');
 }
 function leave() {
   if ($('app-docs').hidden) return;
   if (view) view.showList();     // 停掉页级引擎，回到列表；下次进来从列表开始
-  $('app-docs').hidden = true;
-  $(cameFrom).hidden = false;
+  showOnlySection(document, cameFrom);
 }
 function open(docId, page) {
   // BEL-223：文档翻译是一个功能面（doc）。冷启时若上次停在这里，app_open.surface 用它。

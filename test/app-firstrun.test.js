@@ -165,12 +165,12 @@ describe('App 首屏三段式 —— 六条红线（#532）', () => {
     const paint = show.indexOf('await paintFirstRun(session)');
     ok(paint > -1, 'show() 里找不到 `await paintFirstRun(session)`');
     const before = show.slice(0, paint);
-    ok(/\$\('signed-in'\)\.hidden = true/.test(before),
+    ok(/hideAllSections\(document\)/.test(before) || /\$\('signed-in'\)\.hidden = true/.test(before),
       '首屏判定之前没有把 #signed-in 藏起来 —— 登录后先看到首页，1–2 秒后才跳屏 2');
-    ok(!/\$\('signed-in'\)\.hidden = false/.test(before),
+    ok(!/\$\('signed-in'\)\.hidden = false|showOnlySection\([^)]*'signed-in'/.test(before),
       '首屏判定之前就把首页露出来了 —— 那 1–2 秒的替身就是它');
     const after = show.slice(paint);
-    ok(/\$\('signed-in'\)\.hidden = false/.test(after),
+    ok(/showOnlySection\(document,\s*'signed-in'\)|\$\('signed-in'\)\.hidden = false/.test(after),
       '判定完成后没有把首页露出来（非 packs 时）—— 判定完就没人露首页了');
     ok(/firstRunScreen !== 'packs'/.test(after),
       '露首页没有以「判定结果不是 packs」为条件 —— 会把屏 2 盖掉');

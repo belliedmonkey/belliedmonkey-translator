@@ -1403,7 +1403,7 @@ export function boot() {
   // storage and pushed nothing. The extension's review page reloads per open, so
   // there this only adds "options changed in another tab ⇒ live here".
   let settings = {};
-  let explainLang = navigator.language || 'zh-CN';
+  let explainLang = (typeof navigator !== 'undefined' && navigator.language) || 'zh-CN';
 
   function applySettings(s) {
     settings = s || {};
@@ -1415,7 +1415,7 @@ export function boot() {
     // capable() stays false ⇒ the entry point never renders.
     LearnNotes.configure(LearnNotes.resolveConfig(settings));
     explainLang = settings.uiLang && settings.uiLang !== 'auto'
-      ? settings.uiLang : (navigator.language || 'zh-CN');
+      ? settings.uiLang : ((typeof navigator !== 'undefined' && navigator.language) || 'zh-CN');
     // §9.4 — the transcription engine group. Empty engine ⇒ capable() false ⇒ the
     // speak form does not exist. Guarded: content-script-less test hosts may load
     // review.js without the speech module.

@@ -217,7 +217,7 @@ function Options() {
 
   // ── 响应式壳状态（720px 唯一断点，共享 SettingsShell）──
   const [page, setPage] = useState(() => {
-    try { return window.matchMedia('(min-width: 720px)').matches ? 'sec-engines' : 'home'; }
+    try { return (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 720px)').matches) ? 'sec-engines' : 'home'; }
     catch (_) { return 'sec-engines'; }
   });
   const wide = useWideBreakpoint((isWide) => {
@@ -502,8 +502,6 @@ function Options() {
   };
 
   const grantAction = async (id) => {
-    // BEL-371 A1：与 App 同口径 —— 「用自己的 key」留在页内切到一键配卡（不跳外网），
-    // 并提供「返回免费额度」切回。
     if (id === 'byo') {
       flushSync(() => {
         pageRef.current = 'sec-engines';
@@ -856,7 +854,7 @@ function Options() {
     ttsClearedRef.current = false;
     const patch = { ttsEngine: el.value, ttsVoice: '' };
     if (cleared) patch.ttsBaseUrl = '';
-    // BEL-371：与 App 一致 —— 选定非空朗读引擎且语音模式关闭时自动开启「辅助朗读」，避免静默无声。
+    // 选定朗读引擎时若语音关闭则默认开启「辅助朗读」，避免配完仍静默无声。
     if (el.value && (sRef.current.ttsMode || 'off') === 'off') patch.ttsMode = 'assist';
     await SettingsStore.setMany(patch);
     if (ttsCoreHandleRef.current) ttsCoreHandleRef.current.paint();
@@ -1110,7 +1108,7 @@ function Options() {
   const depQuick = !!depSettings && !detail && !!QuickSetup.represents(depSettings);
   const goDeps = (slot) => {
     const targetPage = (slot === 'tts' || slot === 'stt') ? 'sec-langpacks' : 'sec-engines';
-    // BEL-349 / BEL-371：只导航到目标页，不静默覆写持久化 optDetailMode（仅在跳解析槽时本地揭开分项）。
+    // 只导航到目标页，不覆写持久化的 optDetailMode（仅在跳解析槽时本地揭开分项）。
     flushSync(() => {
       pageRef.current = targetPage;
       setPage(targetPage);
@@ -1529,8 +1527,6 @@ function Options() {
       return (m && m.native) || TARGET_ENDONYMS[c] || c;
     }).join(' · ')
     : T('learn_langs_all', '全部语言');
-  // BEL-371 A1：免费额度（含中国版官方额度卡）与一键配卡互斥呈现，不双卡堆叠；
-  // 退出免费额度态（keyMode=true）或未登录且非中国版时直接露出一键配卡。
   const grantHoldsQuickSlot = !grantCardHidden && !keyMode
     && (grantActive || (Registry.flavor() === 'china' && !!(grantState && grantState.card)));
   const showGrantOnEngines = !quickOnlyHidden && !grantCardHidden && !keyMode

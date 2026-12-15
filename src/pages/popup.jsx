@@ -195,7 +195,9 @@ function Popup() {
   //
   // 文案**不点名 Safari**（用户 2026-09-13 裁定）：听的是设备的声音，与谁在放无关。
   const appRowVisible = typeof AppLink !== 'undefined' && AppLink.applePlatform();
-  const handheld = /iPhone|iPad|iPod/i.test((navigator.userAgent || '') + ' ' + (navigator.platform || ''));
+  const navUa = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  const navPlatform = (typeof navigator !== 'undefined' && navigator.platform) || '';
+  const handheld = /iPhone|iPad|iPod/i.test(navUa + ' ' + navPlatform);
   // 3-A: on non-fetchable MSE/HLS/DASH streams (blob:/manifest), hide the dead-end cloud-STT row;
   // on non-Apple platforms where the App row is also hidden, collapse the empty section cleanly.
   const asrTranscribeHidden = !!(asrSt && asrSt.kind === 'app_only');

@@ -52,7 +52,7 @@ import * as SourcesView from '../shared/sources-view-view.jsx';
 
 const $ = (id) => document.getElementById(id);
 
-// BEL-371 方案 A：浅组宽屏直接平铺（语言 / 账号与数据 / 关于），窄屏仍逐项下钻；
+// 浅组宽屏直接平铺（语言 / 账号与数据 / 关于），窄屏逐项下钻；
 // 仅「功能」组在宽屏下钻至子页并挂顶部面包屑（‹ 功能 / 子页）。
 const LANG_SUBS = new Set(['sec-ui-lang', 'sec-target-lang', 'sec-learn-lang']);
 const ACCOUNT_SUBS = new Set(['sec-account-profile', 'sec-corpus', 'sec-telemetry', 'sec-diag']);
@@ -151,10 +151,9 @@ export default function SettingsView() {
   // 只由这一次点击置位，切回免费额度 / 重新打开设置页时清掉。
   const [keyMode, setKeyMode] = useState(false);
   const [followLabel, setFollowLabel] = useState('');
-  // BEL-198 / BEL-357 / BEL-371 A4：唯一断点 720px；宽窗默认落「引擎与密钥」（与扩展对称），
-  // 放大过断点时浅组子页归并回对应平铺组。
+  // 唯一断点 720px；宽窗默认落「引擎与密钥」，放大过断点时浅组子页归并回对应平铺组。
   const [page, setPage] = useState(() => {
-    try { return window.matchMedia('(min-width: 720px)').matches ? 'sec-engines' : 'home'; } catch (_) { return 'home'; }
+    try { return (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 720px)').matches) ? 'sec-engines' : 'home'; } catch (_) { return 'home'; }
   });
   const wide = useWideBreakpoint((isWide) => {
     if (!isWide) {
@@ -210,7 +209,10 @@ export default function SettingsView() {
   const tRef = useRef(t);
   tRef.current = t;
 
-  function showToast(msg, duration) {
+  function showToast(msg, durationOrOpts) {
+    const duration = typeof durationOrOpts === 'object' && durationOrOpts !== null
+      ? durationOrOpts.duration
+      : durationOrOpts;
     setToastMsg(String(msg || ''));
     clearTimeout(toastTimer.current);
     if (msg) {
@@ -263,14 +265,13 @@ export default function SettingsView() {
   // 所以界面语言一变也要重算（旧的 paintStatic 会走到这里）。
   function updateFollowLabel() {
     if (!$('target-lang')) return;
-    const follow = AppTargetLang.resolve({ uiLang: uiLangNow.current }, navigator.language);
+    const follow = AppTargetLang.resolve({ uiLang: uiLangNow.current }, (typeof navigator !== 'undefined' && navigator.language) || '');
     const opt = [...$('target-lang').options].find((o) => o.value === follow);
     setFollowLabel(t('target_lang_follow', '跟随界面语言（{lang}）').replace('{lang}', opt ? opt.textContent : follow));
   }
 
-  // BEL-349 / BEL-371 A3：四组引擎槽（朗读 / 主翻译 / 解析这句可选 / 转写）统一走共享 renderEngineFields 孤岛挂载。
-  // 同步挂载在 useLayoutEffect（早于 wire 的 useEffect 与 shell-model bootShell），
-  // 控件 id（含眼睛按钮与失焦形状校验）首帧就位；后续换语种/重载只 syncValues 不重建节点。
+  // 四组引擎槽统一走共享 renderEngineFields 孤岛挂载，并在 useLayoutEffect 同步就位
+  // （早于 wire 的 useEffect 与 bootShell）；后续换语种/重载仅 syncValues 不重建节点。
   function slotMeta(curT) {
     const t = curT || tRef.current;
     return [
@@ -291,8 +292,7 @@ export default function SettingsView() {
         ref: notesCoreRef, handleRef: notesCoreHandleRef, slot: 'notes', rowPrefix: 'notes',
         clearedRef: notesClearedRef,
         storageKeys: EngineFields.SLOTS.chat.keys,
-        // BEL-371 A3：保留 grantOnly 条目交给 EngineFields.populate 的选中保活逻辑，
-        // 避免免费额度在用时进分项档被静默丢回「不使用」。
+        // 保留 grantOnly 条目交给 EngineFields.populate 的保活逻辑，避免额度在用时进分项档被重置。
         entries: () => (Registry.providers() || []).filter((p) => p.type === 'chat-compat' || p.type === 'messages-compat'),
         deviceOk: () => false,
         sentinel: () => ({ value: '', text: t('app_set_notes_none', '不使用') }),
@@ -431,8 +431,6 @@ export default function SettingsView() {
     await refreshAudioCache();
     const msg = t('toast_cache_cleared', '缓存已清除');
     showToast(msg);
-    const h = settingsModel.hooks();
-    if (h.say) h.say(msg);
   }
 
   // 显隐、示例地址与失焦形状校验一律由共享 renderEngineFields 孤岛负责（§10.10）。
@@ -692,7 +690,7 @@ export default function SettingsView() {
   // ─── 来源治理 (§4.1/§7.4/§8.9) ─────────────────────────────────────────
   // 规则写入在 settings-model.writeRules（写完按后端开关强制同步一次）；
   // 这里只管把 SourcesView 摆出来，动作回调写完重画自己。
-  async function paintGovernance(say, pre) {
+  async function paintGovernance(pre) {
     const cur = (pre && pre.cur) ? pre.cur : await settingsModel.get(['learnRules']);
     const rules = cur.learnRules || null;
     const langsBox = $('app-langs');
@@ -705,7 +703,7 @@ export default function SettingsView() {
       t,
       onChange: async (langs) => {
         await settingsModel.writeRules(() => ({ langs }));
-        paintGovernance(say);
+        paintGovernance();
       },
     });
     setLearnLangs((rules && Array.isArray(rules.langs)) ? rules.langs.slice() : null);
@@ -717,7 +715,7 @@ export default function SettingsView() {
     SourcesView.render(srcBox, {
       items, sources, rules, t,
       onDelete: async ({ host, itemIds, sourceIds }) => {
-        if (!itemIds.length) { say(t('learn_delete_none', '这个来源已没有可删的卡')); return; }
+        if (!itemIds.length) { showToast(t('learn_delete_none', '这个来源已没有可删的卡')); return; }
         if (!(await LearnDialog.confirm(t('learn_delete_confirm', '删除 {host} 的 {n} 张卡？会同步到所有设备，不可恢复。')
           .replace('{host}', host).replace('{n}', String(itemIds.length)), { danger: true }))) return;
         try {
@@ -727,32 +725,32 @@ export default function SettingsView() {
           }
           const n = await LearnStore.deleteItems(itemIds, Date.now());
           await LearnStore.deleteSourcesIfOrphan(sourceIds);
-          say(t('learn_delete_done', '已删除 {n} 张卡').replace('{n}', String(n)));
+          showToast(t('learn_delete_done', '已删除 {n} 张卡').replace('{n}', String(n)));
         } catch (_) {
-          say(t('toast_learn_clear_failed', '清空失败'), true);
+          showToast(t('toast_learn_clear_failed', '清空失败'), 3200);
         }
         if (Registry.backend() && Registry.backend().enabled) {
           LearnSync.autoSync(Date.now(), { force: true }).catch(() => {});
         }
-        paintGovernance(say);
+        paintGovernance();
       },
       onBlock: async (p) => {
         await settingsModel.writeRules((r) => ({
           block: (r.block || []).indexOf(p) >= 0 ? r.block : (r.block || []).concat([p]),
         }));
-        paintGovernance(say);
+        paintGovernance();
       },
       onUnblock: async (p) => {
         await settingsModel.writeRules((r) => ({ block: (r.block || []).filter((x) => x !== p) }));
-        paintGovernance(say);
+        paintGovernance();
       },
       onAddRule: async (p) => {
         await settingsModel.writeRules((r) => ({
           block: (r.block || []).indexOf(p) >= 0 ? r.block : (r.block || []).concat([p]),
         }));
-        paintGovernance(say);
+        paintGovernance();
       },
-      onInvalidRule: () => say(t('learn_block_invalid', '规则格式不对'), true),
+      onInvalidRule: () => showToast(t('learn_block_invalid', '规则格式不对'), 3200),
     });
   }
 
@@ -837,8 +835,7 @@ export default function SettingsView() {
   function goDeps(slot) {
     const id = slot === 'notes' ? 'notes-provider' : slot === 'stt' ? 'stt-engine' : slot === 'tts' ? 'tts-engine' : 'quick-setup-card';
     const targetSec = (slot === 'tts' || slot === 'stt') ? 'sec-langpacks' : 'sec-engines';
-    // BEL-353 / BEL-371：DepLineView 跨子页跳转先切目标子页，并只做视图切档（persist:false），
-    // 不静默覆写持久化的 optDetailMode（与 BEL-349 / 扩展对称）。
+    // 只做视图切档（persist:false），不覆写持久化的 optDetailMode。
     flushSync(() => {
       pageRef.current = targetSec;
       setPage(targetSec);
@@ -1173,8 +1170,6 @@ export default function SettingsView() {
     return true;
   }
 
-  // BEL-371 A3：第 4 槽「解析这句（可选）」—— 独立读写 notesProvider / notesApiKey /
-  // notesBaseUrl / notesModel / notesKeyOwner；置空即回到「跟随翻译引擎（默认）」。
   async function saveExplainCfg(opts) {
     const updateOwner = !(opts && opts.updateOwner === false);
     const prov = $('explain-provider');
@@ -1423,7 +1418,7 @@ export default function SettingsView() {
       const uiChoice = (($('ui-lang').selectedOptions[0] || {}).textContent || '');
       const targetChoice = (($('target-lang').selectedOptions[0] || {}).textContent || '');
       const followCode = (typeof AppTargetLang !== 'undefined' && AppTargetLang.resolve)
-        ? AppTargetLang.resolve({ uiLang: visibleUiLang }, navigator.language) : '';
+        ? AppTargetLang.resolve({ uiLang: visibleUiLang }, (typeof navigator !== 'undefined' && navigator.language) || '') : '';
       const followOpt = followCode && [...$('target-lang').options].find((o) => o.value === followCode);
       const followLangLabel = (followOpt && followOpt.textContent) || followCode || uiChoice;
       const localeText = settingsLocaleText(t, {
@@ -1483,7 +1478,7 @@ export default function SettingsView() {
     await Promise.all([
       paintVoices(cur.ttsVoice || ''),
       paintThaiGrok(cur),
-      paintGovernance(say, { cur, items, sources }),
+      paintGovernance({ cur, items, sources }),
       paintGrant(session, { cur }).then(() => setupQuickCard(session, say, { cur })),
     ]);
   }
@@ -1493,8 +1488,6 @@ export default function SettingsView() {
     // 先把三张引擎下拉、语言下拉与「跟随」文案填上 —— paintNow 之前下拉必须已有
     // 选项，语言下拉的语种清单也要在探桥结果到来之前先按注册表铺一遍。
     populateStatic();
-
-    const say = (...a) => { const h = settingsModel.hooks(); if (h.say) h.say(...a); };
 
     // N24v2：一键/分项互斥 —— 点另一档先确认（覆盖，不是展开/收起）。
     // BEL-231：主屏额度卡与引擎子页各有一颗 segmented；同一份 detail 状态、同一套
@@ -1575,7 +1568,7 @@ export default function SettingsView() {
         const patch = { ttsEngine: id, ttsVoice: '' };
         if (cleared) patch.ttsBaseUrl = '';
         await settingsModel.set(patch);
-        if (cleared) say(t('toast_endpoint_cleared', '换引擎了，接口地址已清空'));
+        showToast(cleared ? t('toast_endpoint_cleared', '换引擎了，接口地址已清空') : t('toast_saved', '已保存'));
         const curOwner = await settingsModel.get(['ttsKeyOwner']);
         const ttsKeyOwner = (curOwner && curOwner.ttsKeyOwner) || '';
         // 选了引擎而朗读模式还是「关」= 配好了却永远不出声的语音。一键配置早就是这条
@@ -1678,7 +1671,6 @@ export default function SettingsView() {
       await saveNotesCfg({ updateOwner: false });
       const msg = cleared ? t('toast_endpoint_cleared', '换引擎了，接口地址已清空') : t('toast_provider_saved', '翻译引擎已保存');
       showToast(msg);
-      if (cleared) say(msg);
     });
     for (const id of ['notes-api-key', 'notes-base-url', 'notes-model']) {
       $(id).addEventListener('change', async () => {
@@ -1695,7 +1687,6 @@ export default function SettingsView() {
         await saveExplainCfg({ updateOwner: false });
         const msg = cleared ? t('toast_endpoint_cleared', '换引擎了，接口地址已清空') : t('toast_saved', '已保存');
         showToast(msg);
-        if (cleared) say(msg);
       });
       for (const id of ['explain-api-key', 'explain-base-url', 'explain-model']) {
         if ($(id)) {
@@ -1827,7 +1818,6 @@ export default function SettingsView() {
       await saveSttCfg({ updateOwner: false });
       const msg = cleared ? t('toast_endpoint_cleared', '换引擎了，接口地址已清空') : t('toast_saved', '已保存');
       showToast(msg);
-      if (cleared) say(msg);
     });
     for (const id of ['stt-api-key', 'stt-base-url', 'stt-model']) {
       $(id).addEventListener('change', async () => {
@@ -1836,14 +1826,12 @@ export default function SettingsView() {
       });
     }
 
-    // BEL-349 / BEL-371：App 翻译引擎自检先 flush 高级参数草稿，再走真实 EngineTest.translation + surface:'setup_fields'，
-    // 并同步更新引擎 5 态摘要里的测试失败警示。
     $('btn-test-notes').addEventListener('click', runTest('btn-test-notes', 'test-notes-note', async () => {
       const draft = readAdvancedDraft(document);
       if (draft && Object.keys(draft).length) await settingsModel.set(draft);
       await saveNotesCfg({ updateOwner: false });
       const targetLang = (typeof AppTargetLang !== 'undefined' && AppTargetLang.resolve)
-        ? AppTargetLang.resolve({ targetLang: $('target-lang').value, uiLang: uiLangNow.current }, navigator.language)
+        ? AppTargetLang.resolve({ targetLang: $('target-lang').value, uiLang: uiLangNow.current }, (typeof navigator !== 'undefined' && navigator.language) || '')
         : ($('target-lang').value || 'zh-CN');
       const r = await EngineTest.translation({
         provider: $('notes-provider').value,
@@ -1888,7 +1876,6 @@ export default function SettingsView() {
       if (hint) { note.textContent = '✗ ' + hint; btn.disabled = false; return; }
       note.textContent = t('tts_testing', '正在合成…');
       try {
-        // BEL-371：试听前先落盘当前输入框修改（与扩展 btnTtsTest 先 saveNow() 一致）。
         const c = {
           ttsApiKey: $('tts-api-key').value.trim(),
           ttsBaseUrl: $('tts-base-url').value.trim(),
@@ -1946,7 +1933,12 @@ export default function SettingsView() {
     $('diag-copy').addEventListener('click', async () => {
       const txt = (typeof DiagLog !== 'undefined' && DiagLog.exportText) ? DiagLog.exportText() : '';
       let okFlag = false;
-      try { await navigator.clipboard.writeText(txt); okFlag = true; } catch (_) {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(txt);
+          okFlag = true;
+        }
+      } catch (_) {
         try { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); okFlag = document.execCommand('copy'); ta.remove(); } catch (_) {}
       }
       const done = $('diag-copied'); if (done) { done.hidden = !okFlag; setTimeout(() => { done.hidden = true; }, 1600); }
@@ -2041,19 +2033,20 @@ export default function SettingsView() {
       // rather than a generic 「确定吗」 that the user answers without reading.
       if (!(await LearnDialog.confirm(t('app_set_confirm_delete', '确定要删除账号吗？服务器上的所有内容会被永久移除，无法恢复。'), { danger: true }))) return;
       $('delete-account').disabled = true;
-      say(t('app_set_deleting', '正在删除…'));
+      showToast(t('app_set_deleting', '正在删除…'));
       try {
         const r = await LearnAuth.deleteAccount();
         if (r && r.account === false) {
-          say(t('sync_deleted_partial', '云端数据已删除，但账号没能删掉（{why}）。可以重试或联系我们。')
-            .replace('{why}', String(r.reason || '')), true);
+          showToast(t('sync_deleted_partial', '云端数据已删除，但账号没能删掉（{why}）。可以重试或联系我们。')
+            .replace('{why}', String(r.reason || '')), 4200);
           return;
         }
-        say(t('app_set_deleted', '账号已删除。'));
+        const h = settingsModel.hooks();
+        if (h.say) h.say(t('app_set_deleted', '账号已删除。'));
         // BEL-354：删号成功后直接执行登出与令牌/同步游标清理，不再弹出第二次退出确认框。
         await settingsModel.hooks().onSignOut({ skipConfirm: true, deleted: true });
       } catch (e) {
-        say(String((e && e.message) || e), true);
+        showToast(String((e && e.message) || e), 4200);
       } finally {
         $('delete-account').disabled = false;
       }
@@ -2130,7 +2123,7 @@ export default function SettingsView() {
   // shell 打开设置页 → 整页重画（旧 paint() 的时序位）。旧 paint 是 async、shell 的
   // 「paint 之后再滚」要等它跑完；换通知制后时序由 notifySettingsShown 的返回值保住。
   // setGen 只是给重渲染一个由头（静态标签的 t 在下一次渲染里换新 locale）。
-  // 窄窗每次打开都回主屏；宽窗保留上次的组，首次打开默认落「引擎与密钥」（BEL-371 A4）。
+  // 窄窗每次打开都回主屏；宽窗保留上次的组，首次打开默认落「引擎与密钥」。
   useEffect(() => settingsModel.onSettingsShown(() => {
     setPage((p) => {
       const next = wideRef.current ? (p === 'home' ? 'sec-engines' : p) : 'home';
@@ -2379,8 +2372,6 @@ export default function SettingsView() {
       .replace('{why}', storeError || '')
     : '';
 
-  // BEL-371：免费额度卡不仅在 grantActive 时渲染，也覆盖中国版官方额度卡与未领取/池空/登出态，
-  // 与扩展端一致；仅当用户显式点「用自己的 key」（keyMode）时让位给一键卡。
   const showGrantCard = grantVisible && !keyMode && (
     grantActive
     || (grantState && (grantState.status === 'unclaimed' || grantState.status === 'unavailable' || grantState.status === 'signed_out'))
@@ -2997,8 +2988,6 @@ export default function SettingsView() {
             }}
             onNotify={(msg, opts) => {
               showToast(msg, opts && opts.duration);
-              const h = settingsModel.hooks();
-              if (h.say) h.say(msg, !!(opts && opts.error));
             }}
             onDataChanged={() => paintNow()}
             onAfterWipe={async () => {

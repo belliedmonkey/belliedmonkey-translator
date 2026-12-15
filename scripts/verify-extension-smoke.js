@@ -24,6 +24,7 @@ const { launchChrome } = require('../test/layout/chrome.js');
 const { CDP } = require('../test/layout/cdp.js');
 
 const { sandboxDist } = require('./lib/dist-sandbox.js');
+const { ratio } = require('./lib/contrast.js');
 
 const DIST = process.argv[2] || path.join(__dirname, '..', 'dist');
 const MARK = '【译文到达】';
@@ -546,6 +547,60 @@ async function evalIn(cdp, sessionId, expression, contextId) {
         await evalIn(cdp, sessionId,
           `new Promise(r => chrome.storage.local.remove(['reqMaxTokens','reqTranslationPrompt'], () => r(1)))`);
       }
+
+      // ── BEL-376 Class 3：扩展 options 控件 rendered 高度与深色未开开关对比度 ──
+      const extBoxes = JSON.parse(await evalIn(cdp, sessionId, `(() => {
+        const out = [];
+        for (const el of document.querySelectorAll('.options-shell .ef-row > select, .options-shell .ef-row input:not([type="checkbox"]):not([type="range"]):not([type="hidden"]), .options-shell .adv-params-panel select, .options-shell .adv-params-panel input:not([type="checkbox"]):not([type="hidden"])')) {
+          if (!el.getClientRects().length) continue;
+          const r = el.getBoundingClientRect();
+          out.push({ id: el.id || el.tagName, h: Math.round(r.height), w: Math.round(r.width) });
+        }
+        return JSON.stringify(out);
+      })()`));
+      if (extBoxes.length < 4 || extBoxes.some((b) => b.h < 30 || b.h > 64)) {
+        problems.push(`扩展 options 表单控件渲染高度异常（防 128px 拉伸，BEL-376 Class 3）: ${JSON.stringify(extBoxes)}`);
+      } else {
+        notes.push(`扩展 options ${extBoxes.length} 个表单控件高度正常（${Math.min(...extBoxes.map((b) => b.h))}..${Math.max(...extBoxes.map((b) => b.h))}px）✓`);
+      }
+      await cdp.send('Emulation.setEmulatedMedia',
+        { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }, sessionId);
+      await sleep(80);
+      const swDark = JSON.parse(await evalIn(cdp, sessionId, `(async () => {
+        const nav = document.querySelector('#settings-nav [data-sec="sec-features"]');
+        if (nav) nav.click();
+        await new Promise((r) => setTimeout(r, 80));
+        const label = [...document.querySelectorAll('.options-shell .switch')].find((el) => el.getClientRects().length);
+        if (!label) return JSON.stringify({ found: false });
+        const inp = label.querySelector('input[type="checkbox"]');
+        const slider = label.querySelector('.slider');
+        if (!inp || !slider) return JSON.stringify({ found: false });
+        const was = inp.checked;
+        if (was) {
+          inp.checked = false;
+          slider.offsetWidth;
+        }
+        try { document.getAnimations().forEach((a) => { try { a.finish(); } catch (_) {} }); } catch (_) {}
+        await new Promise((r) => setTimeout(r, 40));
+        const cs = getComputedStyle(slider);
+        const card = label.closest('.card') || label.parentElement;
+        const cardCs = getComputedStyle(card);
+        const out = { found: true, bg: cs.backgroundColor, cardBg: cardCs.backgroundColor };
+        if (was) inp.checked = true;
+        return JSON.stringify(out);
+      })()`));
+      await cdp.send('Emulation.setEmulatedMedia', { features: [] }, sessionId);
+      if (!swDark.found) {
+        problems.push('扩展 options 深色开关检查找不到可见 .switch');
+      } else {
+        const sr = ratio(swDark.bg, swDark.cardBg);
+        if (sr < 1.8) {
+          problems.push(`扩展 options 深色未开开关对比度不足（${swDark.bg} on ${swDark.cardBg} = ${sr.toFixed(2)}:1 < 1.8:1）`);
+        } else {
+          notes.push(`扩展 options 深色开关对比度 ${sr.toFixed(2)}:1 ✓`);
+        }
+      }
+
       for (const e of errs) problems.push(`options 交互期异常: ${e}`);
       off();
       await cdp.send('Target.closeTarget', { targetId });
