@@ -191,6 +191,7 @@ const SettingsStore = (() => {
     if (Object.keys(out).length) publish(out);
   }
   function bindStorage() {
+    if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.onChanged) return;
     try { chrome.storage.onChanged.addListener(onStorageChanged); }
     catch (e) { console.error('[settings-store] cannot subscribe to storage.onChanged', e); }
   }

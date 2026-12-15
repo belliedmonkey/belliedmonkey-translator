@@ -173,21 +173,25 @@ describe('BEL-346 B-25/A-24 — DocView.showList() concurrent race dedup', () =>
 });
 
 describe('BEL-346 B-17 / B-20 (1A) / B-12 / B-23 / B-24 / B-02 / A-33 / A-35 / A-37 — contracts', () => {
-  test('B-17: LearnDialog omits WebKit-AX-collapsing aria-modal and uses inert + aria-labelledby', () => {
+  test('B-17: LearnDialog omits WebKit-AX-collapsing aria-modal and uses acquireModalInert + aria-labelledby', () => {
     const src = read('src/shared/dialog.jsx').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+    const inertSrc = read('src/shared/modal-inert.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
     eq(/aria-modal\s*=\s*["']true["']/.test(src), false, 'aria-modal="true" collapses WKWebView AX tree');
     ok(/aria-labelledby="ld-msg-text"/.test(src), 'dialog must bind aria-labelledby');
-    ok(/\.inert\s*=\s*true/.test(src), 'dialog must set sibling inert while open');
+    ok(/acquireModalInert\(/.test(src), 'dialog must use acquireModalInert while open');
+    ok(/\.inert\s*=\s*true/.test(inertSrc), 'modal-inert must set sibling inert while open');
     ok(/e\.key === 'Tab'/.test(src), 'dialog must trap Tab focus');
   });
 
   test('B-20 (1A) & B-12: shell-model enforces 7-view exclusivity, Listen suspend/resume, and no probePacks TTS clobber', () => {
+    const sections = read('src/app/sections.js');
     const shell = read('src/app/shell-model.js');
-    ok(/const TOP_SECTIONS = \[/.test(shell), 'TOP_SECTIONS declared');
+    ok(/export const TOP_SECTIONS = \[/.test(sections), 'TOP_SECTIONS declared in src/app/sections.js');
     for (const id of ['signed-in', 'signed-out', 'app-settings', 'app-listen', 'app-docs', 'app-drive', 'review-view']) {
-      ok(shell.includes("'" + id + "'"), 'TOP_SECTIONS includes ' + id);
+      ok(sections.includes("'" + id + "'"), 'TOP_SECTIONS includes ' + id);
     }
-    ok(/function hideOtherSections\(keepId\)/.test(shell));
+    ok(/export function showOnlySection\(/.test(sections), 'showOnlySection exported from sections.js');
+    ok(/showOnlySection\(/.test(shell), 'shell-model routes section switches through showOnlySection');
     ok(/AppListen\.suspendForSettings\(\)/.test(shell), 'openSettings from Listen must suspend capture');
     ok(/AppListen\.resumeFromSettings\(\)/.test(shell), 'closeSettings returning to Listen must resume/re-read config');
     ok(/AppListen\.abortOnSignOut\(\)/.test(shell), 'signOut must abort suspended Listen session');

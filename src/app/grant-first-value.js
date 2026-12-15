@@ -10,6 +10,7 @@
 'use strict';
 import PageText from '../lib/i18n.js';
 import * as TelemetrySession from './telemetry-session.js';
+import { acquireModalInert } from '../shared/modal-inert.js';
 
 const t = (k, fb) => PageText.t(k, fb);
 
@@ -119,6 +120,7 @@ function ensureStyle(doc) {
 }
 
 let maskEl = null;
+let releaseMaskInert = null;
 let tipEl = null;
 let uiHooks = { openListen: null, openLiveCaption: null };
 
@@ -127,6 +129,7 @@ export function bind(hooks) {
 }
 
 function hideReceipt() {
+  if (releaseMaskInert) { releaseMaskInert(); releaseMaskInert = null; }
   if (maskEl && maskEl.parentNode) maskEl.parentNode.removeChild(maskEl);
   maskEl = null;
 }
@@ -193,8 +196,9 @@ function showReceiptCard() {
   const card = doc.createElement('div');
   card.className = 'gf-card';
   card.setAttribute('role', 'dialog');
-  card.setAttribute('aria-modal', 'true');
+  card.setAttribute('aria-labelledby', 'gf-receipt-title');
   const title = doc.createElement('h2');
+  title.id = 'gf-receipt-title';
   title.className = 'gf-title';
   title.textContent = t('grant_receipt_title', 'Free credit is ready');
   const body = doc.createElement('p');
@@ -224,6 +228,7 @@ function showReceiptCard() {
   mask.addEventListener('click', (e) => { if (e.target === mask) onDismiss(); });
   doc.body.appendChild(mask);
   maskEl = mask;
+  releaseMaskInert = acquireModalInert(mask, { trapTab: true, trapEl: card, onEscape: () => onDismiss() });
   try { dismiss.focus(); } catch (_) {}
 }
 

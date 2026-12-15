@@ -325,4 +325,33 @@ describe('BEL-371 / §10.10.1 — 共享样式单源、暖棕黑 A2、方案 A �
     ok(/SettingsStore\.set\('learnRules'/.test(opt), '扩展写 learnRules 未经 SettingsStore');
     ok(/ttsMode:\s*'assist'|patch\.ttsMode\s*=\s*'assist'/.test(opt), '扩展选非空朗读引擎未自动开 assist');
   });
+
+  test('BEL-376 Class 3：双端设置表单控件 flex: 0 0 auto 防竖排拉伸、App 控件 44px、深色开关轨道走 --switch-track', () => {
+    const sharedCss = read('src/shared/settings/settings.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const appCss = read('app/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const extractRule = (css, selectorRe) => {
+      for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        if (selectorRe.test(m[1])) return m[2];
+      }
+      return '';
+    };
+    const efRule = extractRule(sharedCss, /\.ef-row\s*>\s*select[\s\S]*\.ef-row\s*>\s*\.input-row/);
+    ok(efRule && /flex:\s*0\s+0\s+auto/.test(efRule),
+      'settings.css 中 .ef-row > select/input/.input-row 必须声明 flex: 0 0 auto，避免竖排下 8em 撑成 128px 高');
+    const advFieldRule = extractRule(sharedCss, /\.adv-params-panel\s+\.field\s*>\s*input:not/);
+    ok(advFieldRule && /flex:\s*0\s+0\s+auto/.test(advFieldRule) && /min-height:\s*44px/.test(advFieldRule),
+      'settings.css 中 .adv-params-panel .field 控件须含 flex: 0 0 auto 与 min-height: 44px');
+    const appSelectRule = extractRule(sharedCss, /#app-settings\s+\.field\s*>\s*select/);
+    ok(appSelectRule && /min-height:\s*44px/.test(appSelectRule),
+      'settings.css 中 App 表单 <select> 须声明 min-height: 44px');
+    const sharedSwitchRule = extractRule(sharedCss, /\.options-shell\s+\.switch\s+\.slider/);
+    ok(sharedSwitchRule && /var\(--switch-track/.test(sharedSwitchRule),
+      'settings.css .switch .slider 必须使用 var(--switch-track)');
+    const appSettingsSwitchRule = extractRule(appCss, /#app-settings\s+\.settings-switch\s*$/);
+    ok(appSettingsSwitchRule && /background:\s*var\(--switch-track/.test(appSettingsSwitchRule),
+      'app/style.css #app-settings .settings-switch 必须使用 var(--switch-track) 而非 --border');
+    const appCheckSwitchRule = extractRule(appCss, /#app-settings\s+\.check\s+input\[type=checkbox\][\s\S]*row-toggle/);
+    ok(appCheckSwitchRule && /background:\s*var\(--switch-track/.test(appCheckSwitchRule),
+      'app/style.css #app-settings .check/.row-toggle checkbox 必须使用 var(--switch-track)');
+  });
 });

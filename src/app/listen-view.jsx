@@ -19,9 +19,10 @@
 // 同一条路）：React 对「vdom 没变的属性」不写 DOM，两套写入互不打架。
 
 import { flushSync } from 'react-dom';
-import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import PageText from '../lib/i18n.js';
 import listenModel from './listen-model.js';
+import { acquireModalInert } from '../shared/modal-inert.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -400,6 +401,19 @@ export function ListenView() {
   const pv = listenModel.pttView();
   const meter = listenModel.meterView();
   const fail = listenModel.failView();
+  const quotaSheetRef = useRef(null);
+  const quotaSheetShown = !!(qv.shown && qv.sheetShown);
+  useEffect(() => {
+    if (!quotaSheetShown || !quotaSheetRef.current) return undefined;
+    const el = quotaSheetRef.current;
+    const release = acquireModalInert(el, {
+      trapTab: true,
+      onEscape: () => listenModel.quotaCloseSheet(),
+    });
+    const cancel = document.getElementById('app-listen-quota-cancel');
+    if (cancel) { try { cancel.focus(); } catch (_) {} }
+    return release;
+  }, [quotaSheetShown]);
   // BEL-273 方案 B：行内权限提示（不是卡）。字幕页画在「开始」上方；对话页画在双键上方。
   const iv = listenModel.permInlineView();
   const stage = mv.sub ? subtitleStageLines(nv, hv) : null;
@@ -662,9 +676,9 @@ export function ListenView() {
 
       {/* 让出一门并补回 · 底部确认框（改稿 H 第 5b 张）：默认选「最久没用」，当前语言对不可选。 */}
       {qv.shown && qv.sheetShown && (
-        <div className="quota-sheet-back" id="app-listen-quota-sheet"
+        <div className="quota-sheet-back" id="app-listen-quota-sheet" ref={quotaSheetRef}
           onClick={(e) => { if (e.target === e.currentTarget) listenModel.quotaCloseSheet(); }}>
-          <div className="quota-sheet" role="dialog" aria-modal="true">
+          <div className="quota-sheet" role="dialog" aria-labelledby="app-listen-quota-sheet-title">
             <h3 id="app-listen-quota-sheet-title">{qv.sheetTitle}</h3>
             <p className="note" id="app-listen-quota-sheet-lede">{qv.sheetLede}</p>
             <p className="quota-sheet-pick">{t('firstrun_quota_sheet_pick', '选一门让出（默认：最久没用）')}</p>

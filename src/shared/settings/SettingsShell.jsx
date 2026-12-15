@@ -74,7 +74,7 @@ export function SettingsGroup({ title, children, id, hidden }) {
 }
 
 export function isWideNow() {
-  try { return typeof window !== 'undefined' && window.matchMedia(WIDE_QUERY).matches; }
+  try { return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(WIDE_QUERY).matches; }
   catch (_) { return false; }
 }
 
@@ -83,7 +83,11 @@ export function useWideBreakpoint(onMatchChange) {
   const [wide, setWide] = useState(isWideNow);
   useEffect(() => {
     let mq = null;
-    try { mq = window.matchMedia(WIDE_QUERY); } catch (_) { return undefined; }
+    try {
+      if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+      mq = window.matchMedia(WIDE_QUERY);
+    } catch (_) { return undefined; }
+    if (!mq) return undefined;
     const onChange = (e) => {
       setWide(e.matches);
       if (typeof onMatchChange === 'function') onMatchChange(e.matches);

@@ -469,6 +469,22 @@ tooling reference. The itemized manual scenarios remain in
 [`docs/regression-tests.md`](docs/regression-tests.md); the historical device-run log
 is in [`docs/device-verification.md`](docs/device-verification.md).
 
+### Rule ↔ Enforcement
+
+| Rule / Invariant | Owning Source | Automated Gate |
+|---|---|---|
+| No unguarded `chrome`/`navigator`/`ResizeObserver`/`matchMedia` in `vm`/Node 20 | Callers (`src/store/settings-store.js`, `src/**/*`) | `test/vm-globals-guard.test.js` (lint + `{}` VM boot + `myLangOf({})`) |
+| No `aria-modal` (collapses WKWebView AX tree); inert background siblings instead | `src/shared/modal-inert.js` (`acquireModalInert`) | `test/modal-ax-and-sections.test.js` + `verify-app-bundle.js` |
+| 7 top-level `<section>`s strictly mutually exclusive (`visible === 1`) | `src/app/sections.js` (`showOnlySection`, `TOP_SECTIONS`) | `test/modal-ax-and-sections.test.js` + `verify-app-bundle.js` |
+| Settings actions stay in `<SettingsToast>` and never write global `#status` | `src/app/settings-view.jsx` (`showToast`) | `test/settings-toast-isolation.test.js` + `verify-app-bundle.js` |
+| Shared `.ef-row`/`.adv-params-panel` vertical sizing (`flex: 0 0 auto`, 44px App controls) & dark `--switch-track` contrast | `src/shared/settings/settings.css`, `app/style.css`, `build/palette.config.js` | `test/settings-parity.test.js` + `test/palette-contrast.test.js` + `verify-app-bundle.js` + `verify-extension-smoke.js` |
+
+### Agent Workflow & Context Hygiene (`pstack` / BEL-377)
+
+- **Role routing (`~/.agents/pstack-models.md`)**: Configured via `/setup-pstack` (`# defaults: 3`, `# budget: large (xhigh)`, all 9 roles set to `gemini-4-neon-xhigh`). In Antigravity (`invoke_subagent`), custom model slugs map onto `inherit`/`pro`/`flash`/`flash_lite` tiers without multi-vendor subagent isolation unless invoked explicitly via `agy -p --model <slug>`.
+- **Milestone session-splitting (`Guard the Context Window`)**: Keep one deliverable per clean context — split full-matrix audits, bug-fix waves (Coordinator + independent fresh-worktree subagents), interactive prototype + feature builds, and store submission/release cuts (plus dedicated deep technical investigations such as ECAPA LID `/interrogate` + `/arena`) into separate sessions rather than stacking milestones onto a bloated context.
+- **Pre-PR `/no-comments` + `/unslop`**: Before pushing or opening a PR, run `comment-sicko` scoped to recent fix/diff files to strip pure ticket-archaeology tags (`// BEL-xxx:` with no WHY) and code-restating noise while preserving non-obvious WHY / Apple OS / WebKit / compliance / regression comments, and run `/unslop` on modified prose and docs.
+
 ## Troubleshooting — governed by the troubleshooting handbook
 
 **When something misbehaves at runtime** — network, backend, real-device behaviour, an

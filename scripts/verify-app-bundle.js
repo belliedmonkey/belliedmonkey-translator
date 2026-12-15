@@ -25,7 +25,8 @@ const http = require('http');
 const ROOT = path.join(__dirname, '..');
 const { launchChrome } = require(path.join(ROOT, 'test/layout/chrome.js'));
 const { CDP } = require(path.join(ROOT, 'test/layout/cdp.js'));
-const { SWEEP_FN, installSweep, sweepBoth } = require('./lib/sweep.js');
+const { SWEEP_FN, installSweep, setScheme, sweepBoth } = require('./lib/sweep.js');
+const { ratio } = require('./lib/contrast.js');
 // 两个 flavor 的宿主 App 包是两份不同的产物（注册表不同、默认引擎不同、
 // 免费通道有无不同）。此前这里写死 dist-app，于是**中国版从来没被这套断言测过**
 // —— 1.6.4 那次「中国版默认引擎不在自己注册表里」能一路出货，就是这个形状。
@@ -1091,7 +1092,10 @@ setTimeout(() => { console.log('\n✗ 超时（150s），没有结论'); process
             notesProvider: vis($('notes-provider')),
             card: vis($('quick-setup-card')), hint: vis($('app-adv-hint-go')) };
         };
+        const visibleSections = () => ['signed-in', 'signed-out', 'review-view', 'app-listen', 'app-docs', 'app-drive', 'app-settings']
+          .filter((id) => { const el = $(id); return !!(el && !el.hidden); });
         $('gear').click(); await wait(120);
+        const visOnSettings = visibleSections();
         await openPane('sec-engines');
         await clickMode('mode-quick');
         const quick = Object.assign(await pick(), {
@@ -1100,14 +1104,55 @@ setTimeout(() => { console.log('\n✗ 超时（150s），没有结论'); process
           deps: ['dep-review', 'dep-drive', 'dep-listen', 'dep-docs'].map((id) => ($(id) || {}).textContent || '') });
         await clickMode('mode-detail');
         const detail = await pick();
+        if ($('advanced-config') && $('advanced-config').hidden && $('btn-advanced')) {
+          $('btn-advanced').click();
+          await wait(60);
+        }
+        const formBox = [];
+        for (const el of document.querySelectorAll('#app-settings .ef-row > select, #app-settings .ef-row input:not([type="checkbox"]):not([type="range"]):not([type="hidden"]), #app-settings .adv-params-panel select, #app-settings .adv-params-panel input:not([type="checkbox"]):not([type="hidden"])')) {
+          if (!el.getClientRects().length) continue;
+          const rect = el.getBoundingClientRect();
+          formBox.push({ id: el.id || el.tagName, h: Math.round(rect.height), w: Math.round(rect.width) });
+        }
+        if ($('advanced-config') && !$('advanced-config').hidden && $('btn-advanced')) {
+          $('btn-advanced').click();
+          await wait(40);
+        }
+        // Class 2 real-DOM check: pasting bmg_ into #notes-api-key triggers #settings-toast, NOT #status.
+        let toastCheck = null;
+        if ($('notes-api-key') && $('status')) {
+          const prevStatus = $('status').textContent;
+          const prevKey = $('notes-api-key').value;
+          $('status').textContent = '';
+          $('notes-api-key').value = 'bmg_probe_smoke';
+          $('notes-api-key').dispatchEvent(new Event('change', { bubbles: true }));
+          await wait(160);
+          toastCheck = {
+            toastText: (($('settings-toast') || {}).textContent || '').trim(),
+            statusText: ($('status').textContent || '').trim(),
+          };
+          $('notes-api-key').value = prevKey;
+          $('status').textContent = prevStatus;
+        }
         await clickMode('mode-quick');
         const subBack = $('settings-subpage-back');
         if (subBack && subBack.offsetParent !== null) { subBack.click(); await wait(60); }
         $('settings-back').click(); await wait(120);   // 收尾：别把设置页留给下面的首页扫描
-        return JSON.stringify({ quick, detail });
+        const visAfterBack = visibleSections();
+        const modalAriaCount = document.querySelectorAll('[aria-modal]').length;
+        return JSON.stringify({ quick, detail, visOnSettings, visAfterBack, modalAriaCount, formBox, toastCheck });
       })()`, awaitPromise: true, returnByValue: true }, sessionId);
       if (r.exceptionDetails) throw new Error('档位作用域断言失败: ' + ((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text));
       const m = JSON.parse(r.result.value);
+      need(m.formBox.length >= 6 && m.formBox.every((b) => b.h >= 40 && b.h <= 64),
+        'App 设置页表单控件渲染高度异常（44px 契约 / 128px 拉伸拦截，BEL-376 Class 3）: ' + JSON.stringify(m.formBox));
+      need(m.toastCheck && m.toastCheck.toastText.length > 0 && m.toastCheck.statusText === '',
+        'App 设置页手贴 bmg_ 未隔离至 #settings-toast 或污染了全局 #status（BEL-376 Class 2）: ' + JSON.stringify(m.toastCheck));
+      need(m.visOnSettings.length === 1 && m.visOnSettings[0] === 'app-settings',
+        '打开设置页后顶层视图不互斥（BEL-376/B-20），实际可见: ' + JSON.stringify(m.visOnSettings));
+      need(m.visAfterBack.length === 1 && m.visAfterBack[0] !== 'app-settings',
+        '关闭设置页回退后顶层视图不互斥（BEL-376/B-20），实际可见: ' + JSON.stringify(m.visAfterBack));
+      need(m.modalAriaCount === 0, 'DOM 中出现了 aria-modal 属性（WKWebView AX 塌陷风险），数量 ' + m.modalAriaCount);
       need(m.quick.ttsMode && m.quick.daily && m.quick.counts && m.quick.ttsEngine && m.quick.sttEngine,
         '快速档里非引擎与密钥子页的控件该可见（语音模式 / 每日新卡 / 学习库计数 / 朗读与转写），实际 ' + JSON.stringify(m.quick));
       need(!m.quick.notesProvider && m.quick.card && !m.quick.hint,
@@ -1135,6 +1180,43 @@ setTimeout(() => { console.log('\n✗ 超时（150s），没有结论'); process
     await sweepView('设置页', `(async () => { const $ = (id) => document.getElementById(id);
       $('signed-out').hidden = true; $('app-settings').hidden = false;
       await settingsModel.notifySettingsShown(null); return 'ok'; })()`, '#app-settings');
+    {
+      // BEL-376 Class 3：深色暖棕黑模式下，未开启 .settings-switch 轨道必须用 --switch-track（#7c6656 on #3a2f28 ≥ 2.0:1），不得退回 --border（1.38:1）。
+      await cdp.send('Runtime.evaluate', { expression: `(async () => {
+        const wide = window.matchMedia('(min-width: 720px)').matches;
+        const pane = wide ? document.querySelector('#settings-nav [data-sec="sec-langpacks"]') : document.getElementById('settings-row-tts-mode');
+        if (pane) pane.click();
+        await new Promise((r) => setTimeout(r, 80));
+        return 1;
+      })()`, awaitPromise: true }, sessionId);
+      await setScheme(cdp, sessionId, 'dark');
+      const swRes = await cdp.send('Runtime.evaluate', { expression: `(async () => {
+        const sw = [...document.querySelectorAll('#app-settings .settings-switch, #app-settings .row-toggle input[type="checkbox"]')].find((el) => el.getClientRects().length);
+        if (!sw) return JSON.stringify({ found: false });
+        const was = sw.checked;
+        if (was) {
+          sw.checked = false;
+          sw.offsetWidth;
+          try { document.getAnimations().forEach((a) => { try { a.finish(); } catch (_) {} }); } catch (_) {}
+          await new Promise((r) => setTimeout(r, 30));
+        }
+        const cs = getComputedStyle(sw);
+        const card = sw.closest('.sgroup, .settings-group-card, .card') || sw.parentElement;
+        const cardCs = getComputedStyle(card);
+        const r = sw.getBoundingClientRect();
+        const out = { found: true, bg: cs.backgroundColor, cardBg: cardCs.backgroundColor, w: Math.round(r.width), h: Math.round(r.height) };
+        if (was) sw.checked = true;
+        return JSON.stringify(out);
+      })()`, awaitPromise: true, returnByValue: true }, sessionId);
+      await setScheme(cdp, sessionId, 'light');
+      const sw = JSON.parse(swRes.result.value);
+      need(sw.found, '设置页暗色开关检查找不到可见开关');
+      if (sw.found) {
+        const swRatio = ratio(sw.bg, sw.cardBg);
+        need(swRatio >= 2.0, `App 设置页深色未开开关轨道对比度不足（${sw.bg} on ${sw.cardBg} = ${swRatio.toFixed(2)}:1 < 2.0:1，是否退回了 --border？）`);
+        need(sw.w >= 38 && sw.w <= 56 && sw.h >= 22 && sw.h <= 36, `App 设置页开关尺寸异常: ${JSON.stringify(sw)}`);
+      }
+    }
     // ─── 未登录复习入口（#386）已退役（2026-10-01，#532）───────────────────────────────
     // App 现在以登录为前提：未登录首屏只剩登录，没有复习入口（材料只能经同步进来）。
     // 那一段 DOM 级判据（#signed-out-review / -btn / -desc）随之删除 —— 「未登录也能用」
