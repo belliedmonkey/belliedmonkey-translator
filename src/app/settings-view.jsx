@@ -1074,7 +1074,7 @@ export default function SettingsView() {
     let pre = null;
     try { pre = QuickSetup.prefill(cur0 || {}); } catch (_) { pre = null; }
     const resolvedTarget = (typeof AppTargetLang !== 'undefined' && AppTargetLang.resolve)
-      ? AppTargetLang.resolve(cur0 || {}, navigator.language)
+      ? AppTargetLang.resolve(cur0 || {}, (typeof navigator !== 'undefined' && navigator.language) || '')
       : ((cur0 && cur0.targetLang) || 'zh-CN');
     // BEL-352：readSettings 必须走 PageSettings.read 返回 { ok, data }，不能返回裸 settingsModel.get()。
     const readQuick = () => (typeof PageSettings !== 'undefined' && PageSettings.read
@@ -2991,7 +2991,7 @@ export default function SettingsView() {
             getSettingsSnapshot={async () => {
               const snap = await settingsModel.get(settingsModel.KEYS);
               const resolved = (typeof AppTargetLang !== 'undefined' && AppTargetLang.resolve)
-                ? AppTargetLang.resolve(snap, navigator.language)
+                ? AppTargetLang.resolve(snap, (typeof navigator !== 'undefined' && navigator.language) || '')
                 : (snap.targetLang || 'zh-CN');
               return Object.assign({}, snap, { targetLang: resolved });
             }}
