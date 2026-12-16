@@ -1063,4 +1063,16 @@ describe('语音默认：不许有回落到系统自带的暗门', () => {
       'chrome-shim 又在播种 ttsMode —— 它跑在 review.js 的启动读之前，'
       + '播什么就是什么，等于绕过「用户填了才有」这条裁定');
   });
+
+  test('BEL-388：中国版 qwen_tts 切至 qwen3-tts-flash 后默认多语种选音色且兼容旧音色', () => {
+    const { TTS } = setup();
+    const qwen = REGISTRY.find((e) => e.id === 'qwen_tts');
+    eq(qwen.defaultModel, 'qwen3-tts-flash');
+    TTS.configure({ engineId: 'qwen_tts', voice: '' });
+    eq(TTS.resolveVoice(qwen, 'en', 'Hello world'), 'Jennifer');
+    eq(TTS.resolveVoice(qwen, 'zh-CN', '你好世界'), 'Cherry');
+    eq(TTS.resolveVoice(qwen, 'ja', 'こんにちは'), 'Ono Anna');
+    TTS.configure({ engineId: 'qwen_tts', voice: 'Chelsie' });
+    eq(TTS.resolveVoice(qwen, 'en', 'Hello world'), 'Chelsie', '用户显式选过的旧音色保持兼容');
+  });
 });

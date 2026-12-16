@@ -84,22 +84,21 @@ module.exports = [
   {
     // 通义千问的语音合成。与 stt.config.js 的 qwen_asr **同一个地址**，靠家族区分。
     //
-    // 两件只能靠打出来的事（2026-08-30，真 key）：
-    //   · 型号要用 `qwen-tts`。厂商页上主推的 `qwen-audio-3.0-tts-flash` 是
-    //     **WebSocket 专属**（只给 Python SDK 示例，wss://…/api-ws/v1/inference），
-    //     在这个 HTTP 端点上答「url error」。我先按那一页下过「朗读不可行」的结论，
-    //     是把同族的 qwen-tts 打一遍才推翻的。
-    //   · 回包给的是**音频 URL**不是字节，且要不到内联 base64。取那个 URL 可行，
-    //     因为扩展的 host_permissions 是 <all_urls>（那个 OSS 地址没有 CORS 头）。
-    //
-    // voices 是**服务端自己报出来的**：给一个不存在的音色，它回
-    // 「Input should be 'Cherry', 'Serena', 'Ethan' or 'Chelsie'」。
-    // 只登记 china：手上的 key 是境内的，intl 那侧没验过。
+    // 实测演进（真 key）：
+    //   · 2026-08-30 曾用 `qwen-tts`（主推的 `qwen-audio-3.0-tts-flash` 是 WebSocket 专属，
+    //     在这个 HTTP 端点上答「url error」）。
+    //   · 2026-12-16（BEL-388）实测：旧型号 `qwen-tts` 已返回 HTTP 404 `InvalidParameter`:
+    //     `Model not exist.`；同端点切换 `qwen3-tts-flash` 返回 HTTP 200，产出 24kHz mono
+    //     WAV（`output.audio.url` 需升 https，扩展 host_permissions=<all_urls> 可直接取）。
+    //   · 下方 13 个音色全部在 2026-12-16 经 dashscope.aliyuncs.com `qwen3-tts-flash` 逐一实测
+    //     HTTP 200：既保留原 `qwen-tts` 的 4 个音色（Cherry/Serena/Ethan/Chelsie，旧配置零破坏），
+    //     又补齐 `LearnTTS.resolveVoice` 所需的多语种原生音色（Jennifer/Ono Anna/Sohee 等）。
+    // 只登记 china：手上的 key 是境内的，intl 那侧走 QwenCloud（qwencloud_tts）。
     id: 'qwen_tts', type: 'speech-dashscope', flavors: ['china'],
     needsKey: true, supportsKey: true, supportsBaseUrl: true, supportsModel: true, requiresEndpoint: false,
     defaultEndpoint: 'https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation',
-    placeholder: null, defaultModel: 'qwen-tts',
-    voices: ['Cherry', 'Serena', 'Ethan', 'Chelsie'],
+    placeholder: null, defaultModel: 'qwen3-tts-flash',
+    voices: ['Cherry', 'Serena', 'Ethan', 'Chelsie', 'Jennifer', 'Ono Anna', 'Sohee', 'Emilien', 'Lenn', 'Sonrisa', 'Dolce', 'Alek', 'Andre'],
     returnsAudio: true,
     labelKey: null, label: '通义千问 · 语音合成',
     hintKey: 'tts_hint_local',

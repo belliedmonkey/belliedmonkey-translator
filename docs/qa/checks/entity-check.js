@@ -33,6 +33,31 @@ const EN_ONES = {
   billion: 1e9, dozen: 12,
 };
 
+const EN_EXP_WORDS = {
+  one: 1, first: 1, two: 2, second: 2, three: 3, third: 3, four: 4, fourth: 4,
+  five: 5, fifth: 5, six: 6, sixth: 6, seven: 7, seventh: 7, eight: 8, eighth: 8,
+  nine: 9, ninth: 9, ten: 10, tenth: 10, eleven: 11, eleventh: 11, twelve: 12, twelfth: 12,
+  thirteen: 13, thirteenth: 13, fourteen: 14, fourteenth: 14, fifteen: 15, fifteenth: 15,
+  sixteen: 16, sixteenth: 16, seventeen: 17, seventeenth: 17, eighteen: 18, eighteenth: 18,
+  nineteen: 19, nineteenth: 19, twenty: 20, twentieth: 20, thirty: 30, thirtieth: 30,
+};
+
+function parseEnExponent(raw) {
+  const s = String(raw || '').trim().toLowerCase();
+  const dm = /^(\d+)(?:st|nd|rd|th)?$/.exec(s);
+  if (dm) {
+    const n = Number(dm[1]);
+    return n > 0 ? String(n) : null;
+  }
+  if (s in EN_EXP_WORDS) return String(EN_EXP_WORDS[s]);
+  const parts = s.split('-');
+  if (parts.length === 2 && (parts[0] === 'twenty' || parts[0] === 'thirty') && parts[1] in EN_EXP_WORDS) {
+    const ones = EN_EXP_WORDS[parts[1]];
+    if (ones >= 1 && ones <= 9) return String(EN_EXP_WORDS[parts[0]] + ones);
+  }
+  return null;
+}
+
 const CN_DIGIT = { 零: 0, 〇: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
 
 const STOP_CAP = new Set(('The A An In It Its This That These Those He She They We I His Her Their Our Your My As At On For With But And Or If When While Although Because During After Before From To Of By Not No All Some Many Most Other Such Then There Here What Who Which How Why').split(' '));
@@ -64,6 +89,31 @@ function extractNumbers(text) {
     .replace(/[−–]/g, '-').replace(/⁻/g, '-').replace(/⁺/g, '+');
 
   const exponents = [];
+  // Spoken / prose negative base-10 exponents (BEL-388):
+  //   EN: "10 to the power of negative 12", "10 to the minus 12", "10 to the -12 power",
+  //       "ten to the negative twelfth power", "10 raised to -12"
+  //   ZH: "10的负12次方", "10 的负 12 次幂", "十的负十二次方", "10的-12次方"
+  // Positive exponents ("10 to the 12th power") and plain ranges ("from 10 to -12 degrees")
+  // are deliberately NOT matched so missing signs or non-exponents still fail honestly.
+  t = t.replace(
+    /\b(?:10|ten)\s+(?:raised\s+to\s+(?:the\s+)?(?:power\s+(?:of\s+)?)?|to\s+(?:the\s+(?:power\s+(?:of\s+)?)?|power\s+(?:of\s+)?))(?:negative\s+|minus\s+|-\s*)(\d+(?:st|nd|rd|th)?|[a-z]+(?:-[a-z]+)?)(?:\s+power)?\b/gi,
+    (m, rawExp) => {
+      const e = parseEnExponent(rawExp);
+      if (!e) return m;
+      exponents.push('10^-' + e);
+      return ' ';
+    }
+  );
+  t = t.replace(
+    /(?:10|十)\s*的\s*(?:负|-)\s*(\d+|[零〇一二两三四五六七八九十百]+)\s*次[方幂]/g,
+    (m, rawExp) => {
+      const n = /^\d+$/.test(rawExp) ? Number(rawExp) : cnNumber(rawExp);
+      if (n == null || n <= 0) return m;
+      exponents.push('10^-' + n);
+      return ' ';
+    }
+  );
+  t = t.replace(/10\s*\^\s*[({]\s*-\s*(\d+)\s*[)}]/g, (m, e) => { exponents.push('10^-' + e); return ' '; });
   t = t.replace(/10\s*\^?\s*-\s*(\d+)/g, (m, e) => { exponents.push('10^-' + e); return ' '; });
 
   // Normalise composed fractions and mixed fractions to decimals.
