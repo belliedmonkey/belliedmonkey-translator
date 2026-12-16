@@ -66,6 +66,36 @@ function cmdStatus() {
   for (const [id, s] of Object.entries(ledger.suites)) {
     console.log(`- ${id} [${s.status}] (${s.tracks.join(', ')} · ${s.provenance} · humanAudit=${s.humanAuditCount}): ${s.summary}`);
   }
+
+  const readOpt = (rel) => {
+    const abs = path.join(ROOT, rel);
+    if (!fs.existsSync(abs)) return null;
+    try { return JSON.parse(fs.readFileSync(abs, 'utf8')); } catch (_) { return null; }
+  };
+
+  const p2Lines = [];
+  const web = readOpt('bench/results/web-v1.json');
+  if (web && web.summary) {
+    p2Lines.push(`  BM-Web (web-v1.json): steady 60s hit=${web.summary.steadyPreTranslationHitRateFastPct}%/${web.summary.steadyPreTranslationHitRateMediumPct}%, seekRecovery=${web.summary.seekJumpRecoveryFastMs}ms, silentDrops=${web.summary.totalSilentDrops}, lineBudget=${web.summary.lineBudgetCompliancePct}% (${web.summary.totalRenderedLineChecks} checks), layout=${web.summary.layoutFixtureCount}/45, cost=$${web.costUsd}`);
+  }
+  const docs = readOpt('bench/results/docs-v1.json');
+  if (docs && docs.translationPass) {
+    const tp = docs.translationPass;
+    p2Lines.push(`  BM-Docs (docs-v1.json): extract=${docs.frozenSet.liveVerifiedDocs}/${docs.frozenSet.totalCatalogDocs} docs (${docs.extraction.totalExtractedUnits} units), live MT (${tp.modelId})=${tp.translatedOkCount}/${tp.sampleCount} (${tp.unitCountParityPct}% parity, cells=${tp.tableCellAlignmentPct}%, lists=${tp.listMarkerPreservationPct}%, entityNoFail=${tp.entityCheckNoFailPct}%, cost=$${tp.costUsd}, semanticHumanReview=${docs.semanticHumanReview})`);
+  }
+  const tts = readOpt('bench/results/models/model-tts-v1.json');
+  if (tts && Array.isArray(tts.channels)) {
+    const liveOk = tts.channels.filter((c) => c.callsOk > 0).length;
+    p2Lines.push(`  BM-Model M4 TTS (model-tts-v1.json): ${liveOk}/${tts.channels.length} channels ok (${(tts.probedUnavailable || []).length} unavailable), cost=$${tts.costLedgerUsd.totalUsd}, mosHumanReview=${tts.mosHumanReview}`);
+  }
+  const nf = readOpt('bench/results/models/model-mt-nonfleurs-v1.json');
+  if (nf && nf.hypothesisResult) {
+    p2Lines.push(`  BM-Model M2b Non-FLEURS Control (model-mt-nonfleurs-v1.json): ${nf.protocol.modelsEvaluated} models x ${nf.dataset.itemCount} items x N=${nf.protocol.repeatsPerItem} (${nf.asrSource}), verdict=${nf.hypothesisResult.verdictCode}, cost=$${nf.costLedgerUsd.totalUsd}, semanticHumanReview=${nf.semanticHumanReview}`);
+  }
+  if (p2Lines.length) {
+    console.log('\nPhase 2 Detailed Result Ledgers:');
+    for (const ln of p2Lines) console.log(ln);
+  }
 }
 
 const cmd = process.argv[2] || 'status';

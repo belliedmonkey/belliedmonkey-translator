@@ -114,6 +114,51 @@ function validateLedger(ledger, rootDir = ROOT) {
     errors.push(...checkTextHygiene(JSON.stringify(mt), 'model-mt-v1'));
   }
 
+  const webPath = path.join(rootDir, 'bench', 'results', 'web-v1.json');
+  if (fs.existsSync(webPath)) {
+    const web = JSON.parse(fs.readFileSync(webPath, 'utf8'));
+    if (web.schema !== 'belliedmonkey.bm-bench-web.v1') fail('web-v1: invalid schema');
+    if (web.freeCreditSpendUsd !== 0) fail('web-v1: freeCreditSpendUsd must be 0');
+    if (web.costUsd !== 0) fail('web-v1: offline simulator costUsd must be 0');
+    if (!web.summary || web.summary.totalSilentDrops !== 0) fail('web-v1: totalSilentDrops must be 0');
+    if (!web.summary || web.summary.lineBudgetCompliancePct !== 100) fail('web-v1: lineBudgetCompliancePct must be 100');
+    errors.push(...checkTextHygiene(JSON.stringify(web), 'web-v1'));
+  }
+
+  const docsPath = path.join(rootDir, 'bench', 'results', 'docs-v1.json');
+  if (fs.existsSync(docsPath)) {
+    const docs = JSON.parse(fs.readFileSync(docsPath, 'utf8'));
+    if (docs.schema !== 'belliedmonkey.bm-bench-docs.v1') fail('docs-v1: invalid schema');
+    if (docs.freeCreditSpendUsd !== 0) fail('docs-v1: freeCreditSpendUsd must be 0');
+    if (typeof docs.semanticHumanReview !== 'number' || docs.semanticHumanReview < 0) fail('docs-v1: semanticHumanReview invalid');
+    if (!docs.translationPass || docs.translationPass.unitCountParityPct !== 100) fail('docs-v1: unitCountParityPct must be 100');
+    errors.push(...checkTextHygiene(JSON.stringify(docs), 'docs-v1'));
+  }
+
+  const ttsPath = path.join(rootDir, 'bench', 'results', 'models', 'model-tts-v1.json');
+  if (fs.existsSync(ttsPath)) {
+    const tts = JSON.parse(fs.readFileSync(ttsPath, 'utf8'));
+    if (tts.schema !== 'belliedmonkey.bm-bench-model-tts.v1') fail('model-tts-v1: invalid schema');
+    if (tts.freeCreditSpendUsd !== 0) fail('model-tts-v1: freeCreditSpendUsd must be 0');
+    if (typeof tts.mosHumanReview !== 'number' || tts.mosHumanReview < 0) fail('model-tts-v1: mosHumanReview invalid');
+    if (!Array.isArray(tts.channels) || tts.channels.length === 0) fail('model-tts-v1: channels must be non-empty');
+    errors.push(...checkTextHygiene(JSON.stringify(tts), 'model-tts-v1'));
+  }
+
+  const nfPath = path.join(rootDir, 'bench', 'results', 'models', 'model-mt-nonfleurs-v1.json');
+  if (fs.existsSync(nfPath)) {
+    const nf = JSON.parse(fs.readFileSync(nfPath, 'utf8'));
+    if (nf.schema !== 'belliedmonkey.bm-bench-model-mt-nonfleurs.v1') fail('model-mt-nonfleurs-v1: invalid schema');
+    if (nf.freeCreditSpendUsd !== 0) fail('model-mt-nonfleurs-v1: freeCreditSpendUsd must be 0');
+    if (nf.asrSource !== 'synthetic-sa-homophone-noise') fail('model-mt-nonfleurs-v1: asrSource must be synthetic-sa-homophone-noise');
+    if (!nf.dataset || nf.dataset.fleursItemCount !== 0 || nf.dataset.ascendItemCount !== 0) {
+      fail('model-mt-nonfleurs-v1: fleursItemCount and ascendItemCount must be 0');
+    }
+    if (typeof nf.semanticHumanReview !== 'number' || nf.semanticHumanReview < 0) fail('model-mt-nonfleurs-v1: semanticHumanReview invalid');
+    if (!Array.isArray(nf.models) || nf.models.length === 0) fail('model-mt-nonfleurs-v1: models must be non-empty');
+    errors.push(...checkTextHygiene(JSON.stringify(nf), 'model-mt-nonfleurs-v1'));
+  }
+
   return errors;
 }
 

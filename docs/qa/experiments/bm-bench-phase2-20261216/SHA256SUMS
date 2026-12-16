@@ -1,0 +1,8 @@
+8d167b9e0c03a368f1face7c3f4b6cced212013414fc7874aafdc23c123697f1  docs/qa/experiments/bm-bench-phase2-20261216/REPORT.md
+d83a388e07efd55617a3562313eef0b5eddb749f25e3ba1ce93fb81442e4a92d  docs/qa/experiments/bm-bench-phase2-20261216/MANIFEST.json
+c003b7bf1f48d7ae28ce78cc3737847a59c1afef64ce65fb33c96044155e1db7  eval/bench/datasets/web-context-public-v1.json
+0a07695544985932b8fedcfd2771ea5ee68c94171b8d161d6d2a1366dea2442a  eval/bench/datasets/p-correct-nonfleurs-v1.json
+82051cc8919a370363976e404df2eaed2f174da7f20f85676e38ddfced722454  bench/results/web-v1.json
+cb60061946e19a9c21a6e70e7f35c7a34ee3c337d145afc373c2e60892ae6f34  bench/results/docs-v1.json
+0267ddabf4a55181f92028b63329bf92a7e5fc2d6d07c4d4206e50f60b3f4239  bench/results/models/model-tts-v1.json
+d7f16a3210c1e8f1f207d5a37bd2255e030456ac4c293c7dee85e63cad20a417  bench/results/models/model-mt-nonfleurs-v1.json

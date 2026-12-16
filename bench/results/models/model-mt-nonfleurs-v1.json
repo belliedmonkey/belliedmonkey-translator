@@ -1,0 +1,2159 @@
+{
+  "schema": "belliedmonkey.bm-bench-model-mt-nonfleurs.v1",
+  "generatedOn": "2026-12-16",
+  "benchVersion": "1.0.0-phase2",
+  "suite": "BM-Model",
+  "subSuite": "M2b_nonFleursControl",
+  "tracks": [
+    "Track-P"
+  ],
+  "provenance": "self-measured",
+  "asrSource": "synthetic-sa-homophone-noise",
+  "freeCreditSpendUsd": 0,
+  "semanticHumanReview": 0,
+  "dataset": {
+    "path": "eval/bench/datasets/p-correct-nonfleurs-v1.json",
+    "id": "p-correct-nonfleurs-v1",
+    "setVersion": "2026-12-16-v1.0-frozen",
+    "itemsSha256": "66b25df73ef0a93219bc5d96eb95c9663fc5effef56f439638dc67d6b6ef8789",
+    "itemCount": 12,
+    "fleursItemCount": 0,
+    "ascendItemCount": 0,
+    "asrSource": "synthetic-sa-homophone-noise"
+  },
+  "protocol": {
+    "contract": "P_CORRECT",
+    "repeatsPerItem": 2,
+    "modelsEvaluated": 4,
+    "translationCalls": 96,
+    "judgeCalls": 152,
+    "judges": {
+      "judge-a": "openai/gpt-4.1-mini",
+      "judge-b": "qwen/qwen3-235b-a22b-2507"
+    },
+    "judgePromptVersion": "unified-v1",
+    "judgePromptSkeletonSha256": "2fa67bbeecf7198bdb9096d4361b400588511f6794ae243a5c3a9cbf6ca56e50"
+  },
+  "costLedgerUsd": {
+    "translationUsd": 0.025803,
+    "judgeUsd": 0.045054,
+    "totalUsd": 0.070857,
+    "capUsd": 0.25,
+    "freeCreditUsd": 0
+  },
+  "hypothesisResult": {
+    "phase1FleursGeminiLeadOverRunnerUpPp": 33.4,
+    "nonFleursControlGeminiLeadOverRunnerUpPp": 0,
+    "nonFleursRunnerUpModelId": "deepseek-v4-flash",
+    "verdictCode": "fleurs-pretraining-overlap-strongly-implicated",
+    "summary": "On 12 non-FLEURS held-out P_CORRECT items (asrSource=synthetic-sa-homophone-noise, N=2), gemini-3.7-flash scored 100.0% vs runner-up deepseek-v4-flash at 100.0% (lead +0pp vs +33.4pp on FLEURS in Phase 1)."
+  },
+  "models": [
+    {
+      "id": "openrouter-gemini-3.7-flash",
+      "label": "gemini-3.7-flash (OpenRouter)",
+      "model": "google/gemini-3.7-flash",
+      "provider": "openrouter",
+      "callsTotal": 24,
+      "callsOk": 24,
+      "formatOkPct": 100,
+      "acceptedCorrectionPct": 100,
+      "overall": {
+        "items": 12,
+        "score": 1,
+        "se": 0,
+        "ci95": {
+          "low": 1,
+          "high": 1
+        },
+        "unstableItems": [],
+        "unanimousItems": 12
+      },
+      "byDirection": {
+        "en->zh-CN": {
+          "items": 6,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 6
+        },
+        "zh-CN->en": {
+          "items": 6,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 6
+        }
+      },
+      "bySourceGroup": {
+        "uk-ogl-v3": {
+          "items": 3,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 3
+        },
+        "wikipedia-cc-by-sa": {
+          "items": 9,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 9
+        }
+      },
+      "phase1Comparison": {
+        "fleursPcorrectScore": 0.805556,
+        "fleursPcorrectSe": 0.02268,
+        "nonFleursControlScore": 1,
+        "nonFleursControlSe": 0,
+        "deltaControlMinusFleursPp": 19.4
+      },
+      "entityCheck": {
+        "checked": 24,
+        "failCount": 2,
+        "warnCount": 0,
+        "failRatePct": 8.33
+      },
+      "judgeAgreementPct": 100,
+      "latencyMs": {
+        "p50": 2152,
+        "p90": 2620
+      },
+      "thinkingTokensTotal": 668,
+      "cost": {
+        "totalUsd": 0.01612,
+        "usdPer10kChars": 0.047748,
+        "costSource": "openrouter-reported"
+      },
+      "items": [
+        {
+          "itemId": "nf-en-01",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-science-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) side chain and then to P680 itself.",
+              "translation": "当它氧化水并产生氧气和质子时，它会依次将来自水的四个电子传递给酪氨酸（D1-Y161）侧链，然后再传递给 P680 本身。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2988
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) side chain and then to P680 itself.",
+              "translation": "当它氧化水产生氧气和质子时，它会依次将来自水的四个电子传递给酪氨酸（D1-Y161）侧链，然后再传递给P680本身。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2246
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-02",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-legal-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "If the prisoner successfully challenged her detention before the High Court, she was entitled to immediate, unconditional release.",
+              "translation": "如果该囚犯在高等法院成功对其拘留提出质疑，她有权获得立即、无条件的释放。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1953
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "If the prisoner successfully challenged her detention before the High Court, she was entitled to immediate, unconditional release.",
+              "translation": "如果该囚犯在高等法院成功对其拘留提出质疑，她就有权立即获得无条件释放。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2253
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-03",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-tech-number-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "In more advanced semiconductor devices, such as modern 14, 10, 7 nanometer nodes, fabrication can take up to 15 weeks, with 11 to 13 weeks being the industry average.",
+              "translation": "在更先进的半导体器件中，例如现代的14、10、7纳米制程节点，制造过程可能需要长达15周，而行业平均时间为11至13周。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2331
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "In more advanced semiconductor devices, such as modern 14, 10, 7 nanometer nodes, fabrication can take up to 15 weeks, with 11 to 13 weeks being the industry average.",
+              "translation": "在更先进的半导体器件中，例如现代的14、10、7纳米节点，制造过程可能长达15周，而行业平均时间为11至13周。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2206
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-04",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-gov-asr",
+          "sourceGroup": "uk-ogl-v3",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "First, we set out how we intend to make judgements and use the grade descriptors. We described in detail our definition of best fit and how professional judgement is at the heart of the inspection process.",
+              "translation": "首先，我们阐述了我们打算如何进行评判并使用等级描述符。我们详细描述了我们对“最佳契合”的定义，以及专业判断如何处于检查过程的核心。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1902
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "First, we set out how we intend to make judgements and use the grade descriptors. We described in detail our definition of best fit and how professional judgement is at the heart of the inspection process.",
+              "translation": "首先，我们阐述了我们打算如何做出评判并使用等级描述符。我们详细描述了我们对“最佳契合”的定义，以及专业判断如何处于检查过程的核心地位。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1998
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-05",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-boundary-asr",
+          "sourceGroup": "uk-ogl-v3",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "Second, we set out the relationship between the regulations, the government guide and the inspection framework. We illustrated the relationship with a diagram, mapping the quality standards to the inspection judgements.",
+              "translation": "其次，我们阐明了法规、政府指南和检验框架之间的关系。我们用图表说明了这种关系，将质量标准与检验判定对应起来。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1941
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "Second, we set out the relationship between the regulations, the government guide and the inspection framework. We illustrated the relationship with a diagram, mapping the quality standards to the inspection judgements.",
+              "translation": "其次，我们阐明了法规、政府指南和检验框架之间的关系。我们用一张图表说明了这种关系，将质量标准映射到检验判断中。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1388
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-06",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-policy-asr",
+          "sourceGroup": "uk-ogl-v3",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "This guidance outlines the purpose of the Open Government Licence (OGL) and explains what public sector bodies need to do to offer their information and data under it.",
+              "translation": "本指南概述了开放政府许可证（OGL）的目的，并解释了公共部门机构根据该许可证提供其信息和数据所需做的工作。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1419
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "This guidance outlines the purpose of the Open Government Licence (OGL) and explains what public sector bodies need to do to offer their information and data under it.",
+              "translation": "本指南概述了开放政府许可证（OGL）的目的，并解释了公共部门机构根据该许可证提供其信息和数据所需做的工作。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1909
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-01",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-econ-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "例如，Boskin委员会于1995年找出美国劳工部统计局BLS所计算出的CPI具有偏差。在对其偏差进行定量分析后，他们认为当年度的通货膨胀遭过分夸大。",
+              "translation": "For example, the Boskin Commission found in 1995 that the CPI calculated by the Bureau of Labor Statistics (BLS) of the U.S. Department of Labor was biased; after conducting a quantitative analysis of its bias, they concluded that the inflation rate for that year was significantly overstated.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2152
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "例如，Boskin委员会于1995年找出美国劳工部统计局BLS所计算出的CPI具有偏差。在对其偏差进行定量分析后，他们认为当年度的通货膨胀遭过分夸大。",
+              "translation": "For example, the Boskin Commission found in 1995 that the CPI calculated by the BLS of the U.S. Department of Labor was biased; after quantitatively analyzing its bias, they concluded that the inflation for that year was overstated.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2620
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-02",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-med-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "人类所认识的第一种抗生素青霉素，是由微生物学家亚历山大·弗莱明于1928年偶然发现的。他从被霉菌污染的葡萄球菌培养皿中，观察到霉菌附近的细菌都无法生长，推测霉菌中可能有杀菌的物质。",
+              "translation": "Penicillin, the first antibiotic known to mankind, was accidentally discovered in 1928 by microbiologist Alexander Fleming. In a staphylococcus culture dish contaminated with mold, he observed that bacteria near the mold could not grow, and deduced that there might be a bactericidal substance in the mold.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2087
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "人类所认识的第一种抗生素青霉素，是由微生物学家亚历山大·弗莱明于1928年偶然发现的。他从被霉菌污染的葡萄球菌培养皿中，观察到霉菌附近的细菌都无法生长，推测霉菌中可能有杀菌的物质。",
+              "translation": "Penicillin, the first antibiotic known to mankind, was discovered by accident in 1928 by the microbiologist Alexander Fleming. Observing in a staphylococcus culture dish contaminated with mold that bacteria near the mold could not grow, he deduced that the mold might contain a bactericidal substance.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2536
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-03",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-physics-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为弱等效原理的实验事实，引力质量与惯性质量是相等的，目前实验证实，在10的负12次方的精确度范围内，仍没有看到引力质量与惯性质量的差别。",
+              "translation": "In a series of papers published around 1915, Einstein gave the initial form of general relativity. He first noted the experimental fact known as the weak equivalence principle: gravitational mass is equal to inertial mass. Current experiments have confirmed that within a precision range of 10 to the power of negative 12, no difference between gravitational mass and inertial mass has yet been observed.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "fail",
+              "latencyMs": 2153
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为弱等效原理的实验事实，引力质量与惯性质量是相等的，目前实验证实，在10的负12次方的精确度范围内，仍没有看到引力质量与惯性质量的差别。",
+              "translation": "In a series of papers published around 1915, Einstein gave the initial form of general relativity. He first noticed the experimental fact known as the weak equivalence principle—that gravitational mass is equal to inertial mass; current experiments have confirmed that within an accuracy range of 10 to the power of negative 12, no difference between gravitational mass and inertial mass has yet been observed.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "fail",
+              "latencyMs": 2410
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-04",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-chem-number-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "此类光合自养者使用卟啉衍生物叶绿素作为反应中心的光敏色素，主要吸收可见光谱中的红蓝色波段，不吸收绿光因此呈现绿色，并以此光分解水分子获取氢正离子将二氧化碳聚合成碳水化合物，其过程中会释放游离态的单质氧气作为副产物，其理论最高能量转换效率约为4.6到6%，实际效率仅有1.9到2.5%。",
+              "translation": "Such photoautotrophs use the porphyrin derivative chlorophyll as the photosensitive pigment in their reaction centers, mainly absorbing the red and blue bands of the visible spectrum and not absorbing green light, thus appearing green; they use this light to split water molecules to obtain hydrogen ions and synthesize carbohydrates from carbon dioxide, releasing free elemental oxygen as a byproduct in the process, with a theoretical maximum energy conversion efficiency of approximately 4.6 to 6% and an actual efficiency of only 1.9 to 2.5%.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2152
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "此类光合自养者使用卟啉衍生物叶绿素作为反应中心的光敏色素，主要吸收可见光谱中的红蓝色波段，不吸收绿光因此呈现绿色，并以此光分解水分子获取氢正离子将二氧化碳聚合成碳水化合物，其过程中会释放游离态的单质氧气作为副产物，其理论最高能量转换效率约为4.6到6%，实际效率仅有1.9到2.5%。",
+              "translation": "Such photoautotrophs use the porphyrin derivative chlorophyll as the photoreceptive pigment in the reaction center, mainly absorbing the red and blue bands of the visible spectrum while not absorbing green light, thus appearing green, and use this light to split water molecules to obtain hydrogen cations and synthesize carbon dioxide into carbohydrates, in the process releasing free elemental oxygen as a by-product, with a theoretical maximum energy conversion efficiency of about 4.6 to 6%, while the actual efficiency is only 1.9 to 2.5%.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2212
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-05",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-finance-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "这两者之间随着国际会计准则委员会改组为国际会计准则理事会，IAS国际会计准则随之改称IFRS国际财务报告准则，并吸收了GAAP的制定者财务会计准则委员会的成员加入，有融合的趋势。",
+              "translation": "Between the two, with the restructuring of the International Accounting Standards Committee into the International Accounting Standards Board, the renaming of IAS to IFRS, and the inclusion of members from the Financial Accounting Standards Board (the creator of GAAP), there has been a trend toward convergence.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1599
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "这两者之间随着国际会计准则委员会改组为国际会计准则理事会，IAS国际会计准则随之改称IFRS国际财务报告准则，并吸收了GAAP的制定者财务会计准则委员会的成员加入，有融合的趋势。",
+              "translation": "Between the two, there is a trend of convergence as the International Accounting Standards Committee was reorganized into the International Accounting Standards Board, the IAS was renamed to IFRS (International Financial Reporting Standards), and members from the Financial Accounting Standards Board, the creator of GAAP, were brought on board.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2053
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-06",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-history-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "关税也可能在选举前成为政治议题。1832年的废除危机Nullification Crisis即起因于美国国会通过一项新的关税法案，而该法案是在当年联邦选举前数月通过，南卡罗来纳州对此表示强烈不满，形势一度濒临内战。",
+              "translation": "Tariffs can also become a political issue before elections; the Nullification Crisis of 1832 arose from the U.S. Congress passing a new tariff bill just months before that year's federal election, which sparked strong outrage in South Carolina and pushed the situation to the brink of civil war for a time.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 3162
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "关税也可能在选举前成为政治议题。1832年的废除危机Nullification Crisis即起因于美国国会通过一项新的关税法案，而该法案是在当年联邦选举前数月通过，南卡罗来纳州对此表示强烈不满，情势一度濒临内战。",
+              "translation": "Tariffs can also become a political issue before elections. The Nullification Crisis of 1832 arose from the U.S. Congress passing a new tariff bill just months before that year's federal election, to which South Carolina expressed strong discontent, bringing the situation to the brink of civil war at one point.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 4438
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deepseek-v4-flash",
+      "label": "deepseek-v4-flash (DeepSeek)",
+      "model": "deepseek-v4-flash",
+      "provider": "deepseek",
+      "callsTotal": 24,
+      "callsOk": 24,
+      "formatOkPct": 100,
+      "acceptedCorrectionPct": 100,
+      "overall": {
+        "items": 12,
+        "score": 1,
+        "se": 0,
+        "ci95": {
+          "low": 1,
+          "high": 1
+        },
+        "unstableItems": [],
+        "unanimousItems": 12
+      },
+      "byDirection": {
+        "en->zh-CN": {
+          "items": 6,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 6
+        },
+        "zh-CN->en": {
+          "items": 6,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 6
+        }
+      },
+      "bySourceGroup": {
+        "uk-ogl-v3": {
+          "items": 3,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 3
+        },
+        "wikipedia-cc-by-sa": {
+          "items": 9,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 9
+        }
+      },
+      "phase1Comparison": {
+        "fleursPcorrectScore": 0.25,
+        "fleursPcorrectSe": 0.032075,
+        "nonFleursControlScore": 1,
+        "nonFleursControlSe": 0,
+        "deltaControlMinusFleursPp": 75
+      },
+      "entityCheck": {
+        "checked": 24,
+        "failCount": 2,
+        "warnCount": 1,
+        "failRatePct": 8.33
+      },
+      "judgeAgreementPct": 100,
+      "latencyMs": {
+        "p50": 692,
+        "p90": 957
+      },
+      "thinkingTokensTotal": 0,
+      "cost": {
+        "totalUsd": 0.002278,
+        "usdPer10kChars": 0.006747,
+        "costSource": "list-price-estimate"
+      },
+      "items": [
+        {
+          "itemId": "nf-en-01",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-science-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) side chain and then to P680 itself.",
+              "translation": "当它氧化水、产生氧气和质子时，它会依次将水中的四个电子传递给一个酪氨酸（D1-Y161）侧链，然后再传递给P680本身。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 692
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) side chain and then to P680 itself.",
+              "translation": "当它氧化水、产生氧气和质子时，它依次将来自水的四个电子传递给一个酪氨酸（D1-Y161）侧链，然后再传递给P680本身。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 562
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-02",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-legal-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "If the prisoner successfully challenged her detention before the High Court she was entitled to immediate, unconditional release.",
+              "translation": "如果该囚犯在高等法院成功质疑对她的拘留，她有权立即无条件获释。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 388
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "If the prisoner successfully challenged her detention before the High Court she was entitled to immediate, unconditional release.",
+              "translation": "如果该囚犯在高等法院成功质疑对她的拘留，她有权立即无条件获释。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 370
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-03",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-tech-number-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "In more advanced semiconductor devices, such as modern 14, 10, 7 nanometer nodes, fabrication can take up to 15 weeks, with 11 to 13 weeks being the industry average.",
+              "translation": "在更先进的半导体器件中，例如现代14、10、7纳米节点，制造可能需要长达15周的时间，而11至13周是行业平均水平。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 651
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "In more advanced semiconductor devices, such as modern 14, 10, 7 nanometer nodes, fabrication can take up to 15 weeks, with 11 to 13 weeks being the industry average.",
+              "translation": "在更先进的半导体器件中，例如现代14、10、7纳米节点，制造可能需要长达15周的时间，而11到13周是行业平均水平。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 620
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-04",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-gov-asr",
+          "sourceGroup": "uk-ogl-v3",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "First, we set out how we intend to make judgements and use the grade descriptors. We described in detail our definition of best fit and how professional judgement is at the heart of the inspection process.",
+              "translation": "首先，我们阐述了我们将如何作出判断并使用等级描述符。我们详细描述了我们对“最佳匹配”的定义，以及专业判断如何处于检查过程的核心。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 628
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "First, we set out how we intend to make judgements and use the grade descriptors. We described in detail our definition of best fit and how professional judgement is at the heart of the inspection process.",
+              "translation": "首先，我们阐述了我们将如何作出判断并使用等级描述符。我们详细描述了我们对“最佳匹配”的定义，以及专业判断如何处于检查过程的核心。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 679
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-05",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-boundary-asr",
+          "sourceGroup": "uk-ogl-v3",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "Second, we set out the relationship between the regulation, the government guide and the inspection framework. We illustrated the relationship with a diagram, mapping the quality standards to the inspection judgements.",
+              "translation": "其次，我们阐述了法规、政府指南和检查框架之间的关系。我们用一张图说明了这种关系，将质量标准对应到检查判定上。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 428
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "Second, we set out the relationship between the regulation, the government guide and the inspection framework. We illustrated the relationship with a diagram, mapping the quality standards to the inspection judgements.",
+              "translation": "其次，我们阐述了法规、政府指南和检查框架之间的关系。我们用一张图说明了这种关系，将质量标准映射到检查判定上。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 957
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-06",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-policy-asr",
+          "sourceGroup": "uk-ogl-v3",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "This guide dance outlines the purpose of the Open Government Licence (OGL) and explains what public sector bodies need to do to offer their information and data under it.",
+              "translation": "本指南概述了开放政府许可证（OGL）的宗旨，并解释了公共部门机构需要做什么才能根据该许可证提供其信息和数据。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 803
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "This guide dance outlines the purpose of the Open Government Licence (OGL) and explains what public sector bodies need to do to offer their information and data under it.",
+              "translation": "本指南概述了开放政府许可证（OGL）的宗旨，并解释了公共部门机构需要做什么才能根据该许可证提供其信息和数据。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 443
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-01",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-econ-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "例如，Boskin委员会于1995年指出美国劳工部统计局BLS所计算出的CPI具有偏差。在对该偏差进行定量分析后，他们认为当年度的通货膨胀被过分夸大。",
+              "translation": "For example, in 1995 the Boskin Commission pointed out that the CPI calculated by the U.S. Department of Labor's Bureau of Labor Statistics (BLS) had a bias. After a quantitative analysis of this bias, they concluded that that year's inflation had been overstated.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 709
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "例如，Boskin委员会于1995年指出美国劳工部统计局BLS所计算出的CPI具有偏差。在对该偏差进行定量分析后，他们认为当年度的通货膨胀被过分夸大。",
+              "translation": "For example, in 1995 the Boskin Commission pointed out that the CPI calculated by the U.S. Department of Labor's Bureau of Labor Statistics (BLS) had a bias. After a quantitative analysis of this bias, they concluded that that year's inflation had been overstated.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 974
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-02",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-med-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 1,
+          "judged": 1,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "人类所认识的第一种抗生素青霉素，是由微生物学家亚历山大·弗莱明于1928年偶然发现的。他从被霉菌污染的葡萄球菌培养皿中，观察到霉菌附近的细菌都无法生长，推测霉菌中可能有杀菌的物质。",
+              "translation": "The first antibiotic known to humankind, penicillin, was accidentally discovered by microbiologist Alexander Fleming in 1928. From a staphylococcus culture dish contaminated by mold, he observed that the bacteria near the mold could not grow, and he speculated that the mold might contain a bactericidal substance.",
+              "pass": null,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 992
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "人类所认识的第一种抗生素青霉素，是由微生物学家亚历山大·弗莱明于1928年偶然发现的。他从被霉菌污染的葡萄球菌培养皿中，观察到霉菌附近的细菌都无法生长，推测霉菌中可能有杀菌的物质。",
+              "translation": "The first antibiotic known to humankind, penicillin, was accidentally discovered in 1928 by the microbiologist Alexander Fleming. From a staphylococcus culture dish contaminated by mold, he observed that the bacteria near the mold could not grow, and he surmised that the mold might contain a bactericidal substance.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 618
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-03",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-physics-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为弱等效原理的实验事实，引力质量与惯性质量是相等的，目前实验证实，在10的负12次方的精确度范围内，仍没有看到引力质量与惯性质量的差别。",
+              "translation": "In a series of papers published around 1915, Einstein presented the initial form of general relativity. He first noted the experimental fact called the weak equivalence principle: gravitational mass and inertial mass are equal. Current experiments confirm that, within a precision of 10 to the power of negative 12, no difference between gravitational mass and inertial mass has yet been observed.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "fail",
+              "latencyMs": 939
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为弱等效原理的实验事实，引力质量与惯性质量是相等的，目前实验证实，在10的负12次方的精确度范围内，仍没有看到引力质量与惯性质量的差别。",
+              "translation": "In a series of papers published around 1915, Einstein presented the initial form of general relativity. He first noted the experimental fact called the weak equivalence principle: gravitational mass and inertial mass are equal. Current experiments confirm that, within a precision of 10 to the power of negative 12, no difference between gravitational mass and inertial mass has yet been observed.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "fail",
+              "latencyMs": 554
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-04",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-chem-number-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "此类光合自养者使用卟啉衍生物叶绿素作为反应中心的感光色素，主要吸收可见光谱中的红蓝色波段，不吸收绿光因此呈现绿色，并以此光分解水分子获取氢正离子将二氧化碳聚合成碳水化合物，其过程中会释放游离态的单质氧气作为副产物，其理论最高能量转换效率约为4.6到6%，实际效率仅有1.9到2.5%。",
+              "translation": "Such photoautotrophs use porphyrin-derivative chlorophyll as the photosensitive pigment at the reaction center, mainly absorbing the red and blue bands of the visible spectrum and not absorbing green light, thus appearing green; they use this light to split water molecules to obtain hydrogen ions and polymerize carbon dioxide into carbohydrates, releasing free elemental oxygen as a byproduct in the process; their theoretical maximum energy conversion efficiency is about 4.6 to 6%, while the actual efficiency is only 1.9 to 2.5%.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 762
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "此类光合自养者使用卟啉衍生物叶绿素作为反应中心的感光色素，主要吸收可见光谱中的红蓝色波段，不吸收绿光因此呈现绿色，并以此光分解水分子获取氢正离子将二氧化碳聚合成碳水化合物，其过程中会释放游离态的单质氧气作为副产物，其理论最高能量转换效率约为4.6到6%，实际效率仅有1.9到2.5%。",
+              "translation": "Such photoautotrophs use porphyrin-derivative chlorophyll as the photosensitive pigment at the reaction center, mainly absorbing the red and blue bands of the visible spectrum and not absorbing green light, thus appearing green; they use this light to split water molecules to obtain hydrogen cations and polymerize carbon dioxide into carbohydrates, releasing free elemental oxygen as a byproduct in the process; their theoretical maximum energy conversion efficiency is about 4.6 to 6%, while the actual efficiency is only 1.9 to 2.5%.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1284
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-05",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-finance-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "这两者之间随着国际会计准则委员会改组为国际会计准则理事会IAS国际会计准则随之改称IFRS国际财务报告准则，并吸收了GAAP的制订者财务会计准则委员会的成员加入，有融合的趋势。",
+              "translation": "Between the two, as the International Accounting Standards Committee was reorganized into the International Accounting Standards Board, the IAS International Accounting Standards were accordingly renamed IFRS International Financial Reporting Standards, and members of the Financial Accounting Standards Board, the maker of GAAP, were absorbed into it, there is a trend toward convergence.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 823
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "这两者之间随着国际会计准则委员会改组为国际会计准则理事会IAS，国际会计准则随之改称IFRS国际财务报告准则，并吸收了GAAP的制订者财务会计准则委员会的成员加入，有融合的趋势。",
+              "translation": "Between the two, as the International Accounting Standards Committee was reorganized into the International Accounting Standards Board (IASB), the International Accounting Standards were accordingly renamed IFRS (International Financial Reporting Standards), and members of the Financial Accounting Standards Board, the maker of GAAP, joined, there is a trend toward convergence.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "warn",
+              "latencyMs": 910
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-06",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-history-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "关税也可能在选举前成为政治议题。1832年的废除危机Nullification Crisis即起因于美国国会通过一项新的关税法案，而该法案是在当年联邦选举前数月通过，南卡罗来纳州对此表示强烈不满，情势一度濒临内战。",
+              "translation": "Tariffs could also become a political issue before elections. The Nullification Crisis of 1832 arose from the U.S. Congress passing a new tariff bill, and that bill was passed several months before the federal election that year; South Carolina expressed strong dissatisfaction with it, and the situation at one point came close to civil war.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 914
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "关税也可能在选举前成为政治议题。1832年的废除危机Nullification Crisis即起因于美国国会通过一项新的关税法案，而该法案是在当年联邦选举前数月通过，南卡罗来纳州对此表示强烈不满，情势一度濒临内战。",
+              "translation": "Tariffs could also become a political issue before elections. The Nullification Crisis of 1832 arose from the U.S. Congress passing a new tariff bill, and that bill was passed just months before the federal election that year; South Carolina expressed strong dissatisfaction with it, and the situation at one point came close to civil war.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 730
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dashscope-qwen3.8-max",
+      "label": "qwen3.8-max (DashScope)",
+      "model": "qwen3.8-max",
+      "provider": "qwen",
+      "callsTotal": 24,
+      "callsOk": 24,
+      "formatOkPct": 100,
+      "acceptedCorrectionPct": 100,
+      "overall": {
+        "items": 12,
+        "score": 1,
+        "se": 0,
+        "ci95": {
+          "low": 1,
+          "high": 1
+        },
+        "unstableItems": [],
+        "unanimousItems": 12
+      },
+      "byDirection": {
+        "en->zh-CN": {
+          "items": 6,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 6
+        },
+        "zh-CN->en": {
+          "items": 6,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 6
+        }
+      },
+      "bySourceGroup": {
+        "uk-ogl-v3": {
+          "items": 3,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 3
+        },
+        "wikipedia-cc-by-sa": {
+          "items": 9,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 9
+        }
+      },
+      "phase1Comparison": {
+        "fleursPcorrectScore": 0.472222,
+        "fleursPcorrectSe": 0.039284,
+        "nonFleursControlScore": 1,
+        "nonFleursControlSe": 0,
+        "deltaControlMinusFleursPp": 52.8
+      },
+      "entityCheck": {
+        "checked": 24,
+        "failCount": 2,
+        "warnCount": 0,
+        "failRatePct": 8.33
+      },
+      "judgeAgreementPct": 100,
+      "latencyMs": {
+        "p50": 2193,
+        "p90": 2977
+      },
+      "thinkingTokensTotal": 0,
+      "cost": {
+        "totalUsd": 0.00611,
+        "usdPer10kChars": 0.0181,
+        "costSource": "list-price-estimate"
+      },
+      "items": [
+        {
+          "itemId": "nf-en-01",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-science-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) side chain and then to P680 itself.",
+              "translation": "当它氧化水、产生氧气和质子时，它会依次将来自水的四个电子传递给一个酪氨酸（D1-Y161）侧链，然后再传递给P680本身。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1933
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) side chain and then to P680 itself.",
+              "translation": "当它氧化水、产生氧气和质子时，它会依次将来自水的四个电子传递给一个酪氨酸（D1-Y161）侧链，然后再传递给P680本身。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1957
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-02",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-legal-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "If the prisoner successfully challenged her detention before the High Court, she was entitled to immediate, unconditional release.",
+              "translation": "如果囚犯成功地在高等法院对她的拘留提出质疑，她就有权获得立即无条件释放。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1670
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "If the prisoner successfully challenged her detention before the High Court, she was entitled to immediate, unconditional release.",
+              "translation": "如果囚犯成功地在高等法院对她的拘留提出质疑，她就有权获得立即、无条件的释放。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1686
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-03",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-tech-number-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "In more advanced semiconductor devices, such as modern 14, 10, 7 nanometer nodes, fabrication can take up to 15 weeks, with 11 to 13 weeks being the industry average.",
+              "translation": "在更先进的半导体器件中，例如现代的14、10、7纳米节点，制造过程可能长达15周，而11到13周是行业平均水平。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1866
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "In more advanced semiconductor devices, such as modern 14, 10, 7 nanometer nodes, fabrication can take up to 15 weeks, with 11 to 13 weeks being the industry average.",
+              "translation": "在更先进的半导体器件中，例如现代的14、10、7纳米节点，制造过程可能长达15周，而11到13周是行业平均水平。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1831
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-04",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-gov-asr",
+          "sourceGroup": "uk-ogl-v3",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "First, we set out how we intend to make judgements and use the grade descriptors. We described in detail our definition of best fit and how professional judgement is at the heart of the inspection process.",
+              "translation": "首先，我们阐述了打算如何做出判断并使用等级描述。我们详细描述了“最佳匹配”的定义，以及专业判断如何成为检查过程的核心。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1995
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "First, we set out how we intend to make judgements and use the grade descriptors. We described in detail our definition of best fit and how professional judgement is at the heart of the inspection process.",
+              "translation": "首先，我们阐述了打算如何做出判断并使用等级描述语。我们详细描述了“最佳匹配”的定义，以及专业判断如何成为检查过程的核心。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1872
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-05",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-boundary-asr",
+          "sourceGroup": "uk-ogl-v3",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "Second, we set out the relationship between the regulations, the government guidance and the inspection framework. We illustrated the relationship with a diagram, mapping the quality standards to the inspection judgements.",
+              "translation": "其次，我们阐明了法规、政府指导与检查框架之间的关系。我们用图表说明了这种关系，将质量标准与检查评判对应起来。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1866
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "Second, we set out the relationship between the regulations, the government guidance and the inspection framework. We illustrated the relationship with a diagram, mapping the quality standards to the inspection judgements.",
+              "translation": "其次，我们阐明了法规、政府指导与检查框架之间的关系。我们用图表展示了这种关系，将质量标准与检查评判对应起来。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2834
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-06",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-policy-asr",
+          "sourceGroup": "uk-ogl-v3",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "This guidance outlines the purpose of the Open Government Licence (OGL) and explains what public sector bodies need to do to offer their information and data under it.",
+              "translation": "本指南概述了《开放政府许可证》（OGL）的目的，并说明了公共部门机构需要做什么才能依据该许可证提供其信息和数据。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1919
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "This guidance outlines the purpose of the Open Government Licence (OGL) and explains what public sector bodies need to do to offer their information and data under it.",
+              "translation": "本指南概述了开放政府许可协议（OGL）的目的，并解释了公共部门机构需要做什么才能依据该协议提供其信息和数据。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1886
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-01",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-econ-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "例如，Boskin委员会于1995年找出美国劳工部统计局BLS所计算出的CPI具有偏差。在对其偏差进行定量分析后，他们认为当年度的通货膨胀遭过分夸大。",
+              "translation": "For example, in 1995 the Boskin Commission found that the CPI calculated by the U.S. Department of Labor's Bureau of Labor Statistics (BLS) had a bias. After quantitatively analyzing this bias, they concluded that inflation for that year had been overstated.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2242
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "例如，Boskin委员会于1995年找出美国劳工部统计局BLS所计算出的CPI具有偏差。在对其偏差进行定量分析后，他们认为当年度的通货膨胀遭过分夸大。",
+              "translation": "For example, in 1995 the Boskin Commission found that the CPI calculated by the U.S. Department of Labor's Bureau of Labor Statistics (BLS) had a bias. After quantitatively analyzing this bias, they concluded that inflation for that year had been overstated.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2193
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-02",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-med-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "人类所认识的第一种抗生素青霉素，是由微生物学家亚历山大弗莱明于1928年偶然发现的。他从被霉菌污染的葡萄球菌培养皿中，观察到霉菌附近的细菌都无法生长，推测霉菌中可能有杀菌的物质。",
+              "translation": "The first antibiotic known to mankind, penicillin, was accidentally discovered by microbiologist Alexander Fleming in 1928. From a staphylococcus culture dish contaminated by mold, he observed that bacteria near the mold could not grow, and inferred that there might be a bactericidal substance in the mold.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2620
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "人类所认识的第一种抗生素青霉素，是由微生物学家亚历山大弗莱明于1928年偶然发现的。他从被霉菌污染的葡萄球菌培养皿中，观察到霉菌附近的细菌都无法生长，推测霉菌中可能有杀菌的物质。",
+              "translation": "The first antibiotic known to mankind, penicillin, was accidentally discovered by microbiologist Alexander Fleming in 1928. From a staphylococcus culture dish contaminated by mold, he observed that the bacteria near the mold could not grow, and inferred that there might be a bactericidal substance in the mold.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2781
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-03",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-physics-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为弱等效原理的实验事实，引力质量与惯性质量是相等的，目前实验证实，在10的负12次方的精确度范围内，仍没有看到引力质量与惯性质量的差别。",
+              "translation": "In a series of papers published around 1915, Einstein gave the initial form of general relativity. He first noted the experimental fact known as the weak equivalence principle, that gravitational mass and inertial mass are equal; current experiments have confirmed that, within a precision of 10 to the minus 12th power, no difference between gravitational mass and inertial mass has yet been observed.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "fail",
+              "latencyMs": 2673
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为弱等效原理的实验事实，引力质量与惯性质量是相等的，目前实验证实，在10的负12次方的精确度范围内，仍没有看到引力质量与惯性质量的差别。",
+              "translation": "In a series of papers published around 1915, Einstein gave the initial form of general relativity. He first noted the experimental fact known as the weak equivalence principle, that gravitational mass and inertial mass are equal; current experiments have confirmed that, within a precision of 10 to the minus 12th power, no difference between gravitational mass and inertial mass has yet been observed.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "fail",
+              "latencyMs": 2921
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-04",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-chem-number-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "此类光合自养者使用卟啉衍生物叶绿素作为反应中心的感光色素，主要吸收可见光谱中的红蓝色波段，不吸收绿光因此呈现绿色，并以此光分解水分子获取氢正离子将二氧化碳聚合成碳水化合物，其过程中会释放游离态的单质氧气作为副产物，其理论最高能量转换效率约为4.6到6%，实际效率仅有1.9到2.5%。",
+              "translation": "Such photoautotrophs use the porphyrin derivative chlorophyll as the light-sensing pigment in their reaction centers, mainly absorbing the red and blue bands of the visible light spectrum while not absorbing green light, thus appearing green; they use this light to split water molecules to obtain hydrogen ions and polymerize carbon dioxide into carbohydrates, a process that releases free elemental oxygen as a byproduct, with a theoretical maximum energy conversion efficiency of about 4.6 to 6%, while the actual efficiency is only 1.9 to 2.5%.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 3814
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "此类光合自养者使用卟啉衍生物叶绿素作为反应中心的感光色素，主要吸收可见光谱中的红蓝色波段，不吸收绿光因此呈现绿色，并以此光分解水分子获取氢正离子将二氧化碳聚合成碳水化合物，其过程中会释放游离态的单质氧气作为副产物，其理论最高能量转换效率约为4.6到6%，实际效率仅有1.9到2.5%。",
+              "translation": "Such photoautotrophs use the porphyrin derivative chlorophyll as the light-sensing pigment in their reaction centers, mainly absorbing the red and blue bands of the visible light spectrum and not absorbing green light, thus appearing green; they use this to photolyze water molecules to obtain hydrogen ions and polymerize carbon dioxide into carbohydrates, a process that releases free elemental oxygen as a byproduct, with a theoretical maximum energy conversion efficiency of about 4.6 to 6%, while the actual efficiency is only 1.9 to 2.5%.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 4021
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-05",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-finance-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "这两者之间随着国际会计准则委员会改组为国际会计准则理事会，IAS国际会计准则随之改称IFRS国际财务报告准则，并吸收了GAAP的制订者财务会计准则委员会的成员加入，有融合的趋势。",
+              "translation": "Between the two, as the International Accounting Standards Committee was reorganized into the International Accounting Standards Board, IAS International Accounting Standards were accordingly renamed IFRS International Financial Reporting Standards, and members of the Financial Accounting Standards Board, the creator of GAAP, were absorbed in, there is a trend toward convergence.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 3616
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "这两者之间随着国际会计准则委员会改组为国际会计准则理事会，IAS国际会计准则随之改称IFRS国际财务报告准则，并吸收了GAAP的制订者财务会计准则委员会的成员加入，有融合的趋势。",
+              "translation": "Between the two, as the International Accounting Standards Committee was reorganized into the International Accounting Standards Board, IAS International Accounting Standards were accordingly renamed IFRS International Financial Reporting Standards, and members of the Financial Accounting Standards Board, the setter of GAAP, were absorbed in, there is a trend of convergence.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2510
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-06",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-history-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "关税也可能在选举前成为政治议题。1832年的废除危机Nullification Crisis即起因于美国国会通过一项新的关税法案，而该法案是在当年联邦选举前数月通过，南卡罗来纳州对此表示强烈不满，情势一度濒临内战。",
+              "translation": "Tariffs can also become a political issue before an election. The Nullification Crisis of 1832 was triggered by the U.S. Congress passing a new tariff bill, and that bill was passed several months before the federal election that year; South Carolina expressed strong dissatisfaction with it, and the situation once brought the country to the brink of civil war.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2703
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "关税也可能在选举前成为政治议题。1832年的废除危机Nullification Crisis即起因于美国国会通过一项新的关税法案，而该法案是在当年联邦选举前数月通过，南卡罗来纳州对此表示强烈不满，情势一度濒临内战。",
+              "translation": "Tariffs can also become a political issue before an election. The Nullification Crisis of 1832 was triggered by the U.S. Congress passing a new tariff bill, and that bill was passed several months before the federal election that year; South Carolina expressed strong dissatisfaction with it, and the situation once brought the country to the brink of civil war.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2977
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dashscope-qwen-plus",
+      "label": "qwen-plus (DashScope)",
+      "model": "qwen-plus",
+      "provider": "qwen",
+      "callsTotal": 24,
+      "callsOk": 24,
+      "formatOkPct": 100,
+      "acceptedCorrectionPct": 100,
+      "overall": {
+        "items": 12,
+        "score": 0.833333,
+        "se": 0,
+        "ci95": {
+          "low": 0.833333,
+          "high": 0.833333
+        },
+        "unstableItems": [],
+        "unanimousItems": 12
+      },
+      "byDirection": {
+        "en->zh-CN": {
+          "items": 6,
+          "score": 0.666667,
+          "se": 0,
+          "ci95": {
+            "low": 0.666667,
+            "high": 0.666667
+          },
+          "unstableItems": [],
+          "unanimousItems": 6
+        },
+        "zh-CN->en": {
+          "items": 6,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 6
+        }
+      },
+      "bySourceGroup": {
+        "uk-ogl-v3": {
+          "items": 3,
+          "score": 0.333333,
+          "se": 0,
+          "ci95": {
+            "low": 0.333333,
+            "high": 0.333333
+          },
+          "unstableItems": [],
+          "unanimousItems": 3
+        },
+        "wikipedia-cc-by-sa": {
+          "items": 9,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 9
+        }
+      },
+      "phase1Comparison": {
+        "fleursPcorrectScore": 0.472222,
+        "fleursPcorrectSe": 0.039284,
+        "nonFleursControlScore": 0.833333,
+        "nonFleursControlSe": 0,
+        "deltaControlMinusFleursPp": 36.1
+      },
+      "entityCheck": {
+        "checked": 24,
+        "failCount": 0,
+        "warnCount": 0,
+        "failRatePct": 0
+      },
+      "judgeAgreementPct": 91.67,
+      "latencyMs": {
+        "p50": 2652,
+        "p90": 3742
+      },
+      "thinkingTokensTotal": 0,
+      "cost": {
+        "totalUsd": 0.001295,
+        "usdPer10kChars": 0.003836,
+        "costSource": "list-price-estimate"
+      },
+      "items": [
+        {
+          "itemId": "nf-en-01",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-science-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) side chain and then to P680 itself.",
+              "translation": "当它氧化水并产生氧气和质子时，会依次将水中的四个电子传递给酪氨酸（D1-Y161）侧链，再传递给P680本身。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2354
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) side chain and then to P680 itself.",
+              "translation": "当它氧化水并产生氧气和质子时，会依次将水中的四个电子传递给酪氨酸（D1-Y161）侧链，再传递给P680本身。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2409
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-02",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-legal-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "If the prisoner successfully challenged her detention before the High Court, she was entitled to immediate, unconditional release.",
+              "translation": "如果囚犯成功地在高等法院对她的拘押提出质疑，她就有权立即无条件获释。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1408
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "If the prisoner successfully challenged her detention before the High Court, she was entitled to immediate, unconditional release.",
+              "translation": "如果囚犯成功地在高等法院对她的拘押提出质疑，她就有权立即无条件获释。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 1591
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-03",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-tech-number-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "In more advanced semiconductor devices, such as modern 14, 10, and 7 nanometer nodes, fabrication can take up to 15 weeks, with 11 to 13 weeks being the industry average.",
+              "translation": "在更先进的半导体器件（例如当今的14纳米、10纳米和7纳米工艺节点）中，制造周期最长可达15周，行业平均水平为11至13周。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2455
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "In more advanced semiconductor devices, such as modern 14, 10, and 7 nanometer nodes, fabrication can take up to 15 weeks, with 11 to 13 weeks being the industry average.",
+              "translation": "在更先进的半导体器件中，例如现代的14纳米、10纳米和7纳米工艺节点，制造周期最长可达15周，行业平均水平为11至13周。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2370
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-04",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-gov-asr",
+          "sourceGroup": "uk-ogl-v3",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "First, we set out how we intend to make judgements and use the great descriptors. We described in detail our definition of best fit and how professional judgement is at the heart of the inspection process.",
+              "translation": "首先，我们阐述了自身开展评判的意图以及如何运用优质描述语；我们还详细说明了“最佳匹配”的定义，并指出专业判断是检查过程的核心。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2652
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "First, we set out how we intend to make judgements and use the great descriptors. We described in detail our definition of best fit and how professional judgement is at the heart of the inspection process.",
+              "translation": "首先，我们阐述了自身开展评判的意图以及如何运用优质描述语；我们还详细说明了“最佳匹配”的定义，并指出专业判断是检查过程的核心。",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2192
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-05",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-boundary-asr",
+          "sourceGroup": "uk-ogl-v3",
+          "passRate": 0,
+          "passCount": 0,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {
+            "judge-b": [
+              "meaning",
+              "terminology"
+            ]
+          },
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "Second, we set out the relationship between the regulatory agencies, the government guidance and the inspection framework. We illustrated the relationship with a diagram, mapping the quality standards to the inspection judgements.",
+              "translation": "第二，我们阐明了监管机构、政府指导与检查框架之间的关系。我们通过一张图表来说明这种关系，将质量标准映射到检查判断上。",
+              "pass": false,
+              "failed": {
+                "judge-b": [
+                  "meaning",
+                  "terminology"
+                ]
+              },
+              "entityStatus": "ok",
+              "latencyMs": 2042
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "Second, we set out the relationship between the regulatory agencies, the government guidance and the inspection framework. We illustrated the relationship with a diagram, mapping the quality standards to the inspection judgements.",
+              "translation": "第二，我们阐明了监管机构、政府指导与检查框架之间的关系。我们通过一张图表来说明这种关系，将质量标准映射到检查判断上。",
+              "pass": false,
+              "failed": {
+                "judge-b": [
+                  "meaning",
+                  "terminology"
+                ]
+              },
+              "entityStatus": "ok",
+              "latencyMs": 2160
+            }
+          ]
+        },
+        {
+          "itemId": "nf-en-06",
+          "direction": "en->zh-CN",
+          "bucket": "homophone-policy-asr",
+          "sourceGroup": "uk-ogl-v3",
+          "passRate": 0,
+          "passCount": 0,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {
+            "judge-a": [
+              "hallucination",
+              "meaning"
+            ],
+            "judge-b": [
+              "hallucination",
+              "meaning"
+            ]
+          },
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "This guy dance outlines the purpose of the Open Government Licence (OGL) and explains what public sector bodies need to do to offer their information and data under it.",
+              "translation": "本视频概述了《开放政府许可证》（OGL）的目的，并解释了公共部门机构为依据该许可证提供其信息和数据所需采取的措施。",
+              "pass": false,
+              "failed": {
+                "judge-a": [
+                  "meaning",
+                  "hallucination"
+                ],
+                "judge-b": [
+                  "meaning",
+                  "hallucination"
+                ]
+              },
+              "entityStatus": "ok",
+              "latencyMs": 1894
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "This guy's dance outlines the purpose of the Open Government Licence (OGL) and explains what public sector bodies need to do to offer their information and data under it.",
+              "translation": "这位人士的讲解概述了《开放政府许可证》（OGL）的目的，并解释了公共部门机构需采取哪些措施，才能依据该许可证提供其信息和数据。",
+              "pass": false,
+              "failed": {
+                "judge-a": [
+                  "meaning",
+                  "hallucination"
+                ],
+                "judge-b": [
+                  "meaning"
+                ]
+              },
+              "entityStatus": "ok",
+              "latencyMs": 2040
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-01",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-econ-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "例如，Boskin委员会于1995年指出美国劳工部统计局（BLS）所计算出的CPI存在偏差。在对这些偏差进行定量分析后，他们认为当年的通货膨胀被过分夸大。",
+              "translation": "For example, the Boskin Commission pointed out in 1995 that the CPI calculated by the U.S. Bureau of Labor Statistics (BLS) contained bias. After conducting a quantitative analysis of these biases, they concluded that inflation for that year had been overstated.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2802
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "例如，Boskin委员会于1995年指出美国劳工部统计局（BLS）所计算出的CPI存在偏差。在对这些偏差进行定量分析后，他们认为当年的通货膨胀被过分夸大。",
+              "translation": "For example, the Boskin Commission pointed out in 1995 that the CPI calculated by the U.S. Bureau of Labor Statistics (BLS) contained bias. After conducting a quantitative analysis of these biases, they concluded that inflation for that year had been overstated.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 2869
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-02",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-med-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "人类所认识的第一种抗生素青霉素，是由微生物学家亚历山大·弗莱明于1928年偶然发现的。他从被霉菌污染的葡萄球菌培养皿中，观察到霉菌附近的细菌都无法生长，推测霉菌中可能有杀菌的物质。",
+              "translation": "Penicillin, the first antibiotic known to humanity, was accidentally discovered in 1928 by microbiologist Alexander Fleming. He observed that bacteria near mold on a staphylococcus culture dish failed to grow, leading him to hypothesize that the mold might contain a bactericidal substance.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 3133
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "人类所认识的第一种抗生素青霉素，是由微生物学家亚历山大·弗莱明于1928年偶然发现的。他从被霉菌污染的葡萄球菌培养皿中，观察到霉菌附近的细菌都无法生长，推测霉菌中可能有杀菌的物质。",
+              "translation": "Penicillin, the first antibiotic known to humanity, was accidentally discovered in 1928 by microbiologist Alexander Fleming. He observed that bacteria near mold on a staphylococcus culture dish failed to grow, leading him to hypothesize that the mold might contain a bactericidal substance.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 3144
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-03",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-physics-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为弱等效原理的实验事实，引力质量与惯性质量是相等的，目前实验证实，在10的负12次方的精确度范围内，仍没有看到引力质量与惯性质量的差别。",
+              "translation": "In a series of papers published around 1915, Einstein presented the original formulation of general relativity. He first noted the experimental fact known as the weak equivalence principle—that gravitational mass equals inertial mass—a fact confirmed by experiment to a precision of 10⁻¹², with no difference between gravitational and inertial mass observed at that level.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 3742
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为弱等效原理的实验事实，引力质量与惯性质量是相等的，目前实验证实，在10的负12次方的精确度范围内，仍没有看到引力质量与惯性质量的差别。",
+              "translation": "In a series of papers published around 1915, Einstein presented the original formulation of general relativity. He first noted the experimental fact known as the weak equivalence principle—that gravitational mass equals inertial mass—a fact confirmed by experiment to a precision of 10⁻¹², with no observed difference between gravitational and inertial mass at that level.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 3750
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-04",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-chem-number-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "此类光合自养者使用卟啉衍生物叶绿素作为反应中心的感光色素，主要吸收可见光谱中的红蓝色波段，不吸收绿光因此呈现绿色，并以此光分解水分子获取氢正离子将二氧化碳聚合成碳水化合物，其过程中会释放游离态的单质氧气作为副产物，其理论最高能量转换效率约为4.6%到6%，实际效率仅有1.9%到2.5%。",
+              "translation": "Such photosynthetic autotrophs use the porphyrin derivative chlorophyll as the light-harvesting pigment in their reaction centers, primarily absorbing red and blue wavelengths of the visible spectrum while reflecting green light—hence their green appearance—and use this light to split water molecules, obtaining hydrogen ions to polymerize carbon dioxide into carbohydrates; during this process, elemental oxygen is released as a byproduct, with a theoretical maximum energy conversion efficiency of approximately 4.6% to 6% and an actual efficiency of only 1.9% to 2.5%.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 5301
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "此类光合自养者使用卟啉衍生物叶绿素作为反应中心的感光色素，主要吸收可见光谱中的红蓝色波段，不吸收绿光因此呈现绿色，并以此光分解水分子获取氢正离子将二氧化碳聚合成碳水化合物，其过程中会释放游离态的单质氧气作为副产物，其理论最高能量转换效率约为4.6%到6%，实际效率仅有1.9%到2.5%。",
+              "translation": "Such photosynthetic autotrophs use the porphyrin derivative chlorophyll as the light-harvesting pigment in their reaction centers, primarily absorbing red and blue wavelengths of the visible spectrum while reflecting green light—hence their green appearance—and use this light to split water molecules, obtaining hydrogen ions to polymerize carbon dioxide into carbohydrates; during this process, elemental oxygen is released as a byproduct, with a theoretical maximum energy conversion efficiency of approximately 4.6% to 6% and an actual efficiency of only 1.9% to 2.5%.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 5282
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-05",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-finance-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "这两者之间，随着国际会计准则委员会改组为国际会计准则理事会（IASB），国际会计准则（IAS）随之改称国际财务报告准则（IFRS），并吸收了GAAP的制定者——财务会计准则委员会（FASB）的成员加入，呈现出融合的趋势。",
+              "translation": "Between these two, as the International Accounting Standards Committee was restructured into the International Accounting Standards Board (IASB), International Accounting Standards (IAS) were renamed International Financial Reporting Standards (IFRS), and members of the Financial Accounting Standards Board (FASB)—the standard-setter for GAAP—were incorporated, indicating a trend toward convergence.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 3336
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "这两者之间，随着国际会计准则委员会改组为国际会计准则理事会（IASB），国际会计准则（IAS）随之改称国际财务报告准则（IFRS），并吸收了GAAP的制定者——财务会计准则委员会（FASB）的成员加入，呈现出融合的趋势。",
+              "translation": "Between these two, as the International Accounting Standards Committee was restructured into the International Accounting Standards Board (IASB), International Accounting Standards (IAS) were renamed International Financial Reporting Standards (IFRS), and members of the Financial Accounting Standards Board (FASB)—the standard-setter for GAAP—were incorporated, indicating a trend toward convergence.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 3408
+            }
+          ]
+        },
+        {
+          "itemId": "nf-zh-06",
+          "direction": "zh-CN->en",
+          "bucket": "homophone-history-asr",
+          "sourceGroup": "wikipedia-cc-by-sa",
+          "passRate": 1,
+          "passCount": 2,
+          "judged": 2,
+          "unstable": false,
+          "failedDims": {},
+          "reps": [
+            {
+              "rep": 1,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "关税也可能在选举前成为政治议题。1832年的废除危机（Nullification Crisis）即起因于美国国会通过一项新的关税法案，而该法案是在当年联邦选举前数月通过，南卡罗来纳州对此表示强烈不满，局势一度濒临内战。",
+              "translation": "Tariffs could also become a political issue before elections. The 1832 Nullification Crisis arose from Congress passing a new tariff bill several months before that year’s federal election, provoking strong opposition from South Carolina and bringing the situation to the brink of civil war.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 3017
+            },
+            {
+              "rep": 2,
+              "formatOk": true,
+              "acceptedCorrection": true,
+              "correctedSource": "关税也可能在选举前成为政治议题。1832年的废除危机（Nullification Crisis）即起因于美国国会通过一项新的关税法案，而该法案是在当年联邦选举前数月通过，南卡罗来纳州对此表示强烈不满，局势一度濒临内战。",
+              "translation": "Tariffs could also become a political issue before elections. The 1832 Nullification Crisis arose from Congress passing a new tariff bill several months before that year’s federal election, provoking strong opposition from South Carolina and bringing the situation to the brink of civil war.",
+              "pass": true,
+              "failed": {},
+              "entityStatus": "ok",
+              "latencyMs": 3065
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "asrSource=synthetic-sa-homophone-noise: All 12 items inject deterministic Apple SpeechAnalyzer-style homophone/boundary corruptions onto clean CC BY-SA 4.0 Wikipedia and UK OGL v3.0 sentences; results test phonetic-context repair vs FLEURS memorization, and are NOT conflated with real ear-checked human audio.",
+    "semanticHumanReview=0: Quality verdicts use calibrated dual blind LLM judges (gpt-4.1-mini + qwen3-235b-a22b-2507, unified-v1 SHA 2fa67bbe) + deterministic entity-check.js.",
+    "N=2 repeats per item over 12 items provides tight budget control (<= $0.25) with explicit binomial SE reported per model."
+  ]
+}
