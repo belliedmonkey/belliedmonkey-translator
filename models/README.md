@@ -44,6 +44,10 @@
 | [Microsoft MAI-Voice-2.1](mai-voice-2.1.md) | TTS · 朗读（多语种，**含中文**） | OpenRouter 托管（专有，不自托管） | 专有 | `candidate` | 2026-10-02 |
 | [Gemini 4 Live Translate](gemini-4-live-translate.md) | 实时语音翻译（端到端） | Google 云端（Live API v1beta） | 专有（国区不可达） | `rejected` | 2026-12-12 |
 | [Gemini Transcribe Live 1](gemini-transcribe-1-live.md) | ASR · 云端流式（多语种） | Google 云端（WebSocket） | 专有（国区不可达） | `rejected` | 2026-12-12 |
+| [Hy-MT2 1.8B](hy-mt2-1.8b.md) | 文本翻译（端侧 1.8B） | 本机离线（GGUF） | Apache-2.0 | `rejected` | 2026-12-16 |
+| [Apple TranslationSession (.lowLatency)](apple-translation-lowlatency.md) | 文本翻译（系统低延迟副臂） | Apple 设备本机 | 专有（系统内置） | `rejected` | 2026-12-16 |
+| [Qwen3-ASR (Mac MLX ± DFlash)](qwen3-asr-mlx.md) | ASR · 离线长音频/本地视频 | Apple Silicon Mac（MLX） | Apache-2.0（量化权重待锁） | `parked` | 2026-12-16 |
+| [sherpa-onnx 多语流式 ASR 族](sherpa-multilang-asr.md) | ASR · 端侧 12 语覆盖 | 设备本机（ONNX，2 包 ~1 GB） | Apache-2.0（分包核验） | `spike` | 2026-12-16 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 

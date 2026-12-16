@@ -35,7 +35,9 @@
   ·
   <a href="https://belliedmonkey.cc/#install"><b>安装指南 →</b></a>
   ·
-  <a href="docs/evaluations.md"><b>公开评测与实验</b></a>
+  <a href="docs/benchmarks.md"><b>BM-Bench 基准</b></a>
+  ·
+  <a href="docs/evaluations.md"><b>评测台账</b></a>
   ·
   <a href="https://github.com/belliedmonkey/belliedmonkey-translator"><b>★ 给本仓库点 Star</b></a>
 </p>
@@ -264,59 +266,49 @@ Web Component 也覆盖了 —— 开放的 shadow root 会被遍历，所以把
 
 ---
 
-## 实验记录
+## 工程实测与基准（`BM-Bench`）
 
-**公开评测与实验总索引：** [`docs/evaluations.md`](docs/evaluations.md) —— 本仓库所有已完成并核实的模型选型评测、真实端点探针、端到端实验、基线夹具，以及**测过决定不采用的否决记录**统一公开归档于此，标明口径、样本量、自我纠偏与 `qualityPass` / 人审边界。
+> **把模型选型、延迟、听译可靠性与界面流畅度当成可复现工程，而不是宣传口号——测过且拒掉的大厂模型同样永久公开留档。**
+> 五赛道公开基准展示台与复现命令：[**`docs/benchmarks.md`**](docs/benchmarks.md) · 全量 7 大评测轨道总索引：[**`docs/evaluations.md`**](docs/evaluations.md)。
 
-| 类别 | 归档内容 | 入口 |
-|---|---|---|
-| **总索引** | 全部六类评测与实验汇总（肯定结论与否定结论同等留档） | [`docs/evaluations.md`](docs/evaluations.md) |
-| **候选模型评测与拒选** | 含 `Gemini 4 Live Translate`（`rejected`，BEL-340）、`Gemini Transcribe Live 1`（`rejected`，BEL-348）及自托管 ASR/同传/TTS 候选 | [`models/README.md`](models/README.md) |
-| **可复现 QA 与端到端实验** | 7 项完整实验（`sa-sv-36`、`e2e-b1`–`b2c`、`bel20-nondiag-effect-gate`）：识别与翻译瓶颈、评委校准、`seed` 不可控复现与 iPhone 听译效果门对照 | [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) |
-| **真实端点参数与性能台账** | 16 个主机 74 条实测（`19 采纳` · `34 否决` · `15 可达`），含思考 token 扫描、ASR/TTS 与真 Chrome CORS 探针 | [`docs/model-recommendations.md`](docs/model-recommendations.md) |
-| **分形态基线协议与夹具** | 12 形态 × 11 阶段（132 格）清点、只抽取离线运行器、已听审 FLEURS/ASCEND 参考集 | [`docs/baselines/README.md`](docs/baselines/README.md) |
-| **业界水位与分句契约** | 2026-11 水位快照 + 听译 cascade 分句契约（`BEL-20`） | [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md) · [`docs/cascade-segment-contract.md`](docs/cascade-segment-contract.md) |
+<p align="center">
+  <img src="bench/results/charts/bm-bench-wins.svg" alt="BM-Bench v1.23.6 优化前后实测战绩图" width="840">
+</p>
 
-这里不给产品质量、延迟或成本排名。基线清点与 36 条组件归档口径说明：
+### 五赛道实测状态（`v1.23.6` · 分赛道记分，绝不混拼总分）
 
-- 全链路阶段和各业务形态的清点：[`docs/baselines/README.md`](docs/baselines/README.md)。机器可读矩阵是 12 形态 × 11 阶段（132 格）。`node eval/baselines/check.js` 核对证据摘录还在源码里。`measurement` 仍是 `none`。端到端质量、延迟、成本仍待测。真实失败样本仍是 0。[PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663) 已关闭且未合并；本树的 `eval/baselines/` 是把那套离线入口重放过来供评审，不是合并，也不是质量通过。
-- 36 条 SpeechAnalyzer 与 SenseVoice 组件实验和 partial LLM 评委：[`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md)。下一步研究说明：[`OPENBOT-HANDOFF.zh.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/OPENBOT-HANDOFF.zh.md)。封袋原文是 [`README.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/README.md)。
+| 赛道 | 覆盖范围 | 语料轨 | 核心自测事实（`self-measured`） | 证据档案 |
+|---|---|---|---|---|
+| **`BM-Model`** | 真实端点参数、思维链税、ASR/S2S 与翻译模型 | `Track-P` / `Track-S` | **16 家 API Host × 74 组实测**（`19 采纳 · 34 否决`）；千问 `glm-4.6` `68.9s → 4.2s`（**快 16.6×**）、`kimi-k2.6` `27.3s → 3.3s`（**快 8.1×**）、修复 `gpt-5-mini` 0 字饿死；M2 多模型翻译帕累托榜已就绪待跑 | [`docs/model-recommendations.md`](docs/model-recommendations.md) · [`models/README.md`](models/README.md) |
+| **`BM-Realtime`** | 实时听译与实时字幕端到端 | `Track-P` / `Track-R` | 真机 iPhone 纯非诊 4 轮（`DIAG_SYMS=0`，`$0.0239`）：重复 `0.00%`、丢句首 `4.08% → 0.76%`、切坏 `5.26% → 0.00%`、降级 `10.53% → 1.33%`、`abbr2 1/4 → 4/4`；**218/218** 条 Swift 实代码回放全绿 | [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) · [`docs/cascade-segment-contract.md`](docs/cascade-segment-contract.md) |
+| **`BM-Web`** | 网页双语与视频/播客字幕 | `Track-R` | **45/45** 个真实无头 Chrome 布局回归夹具全绿，`DomSegmenter` **0** 条站点专属选择器，深浅色 WCAG AA 对比度全过 | [`docs/baselines/forms/web.md`](docs/baselines/forms/web.md) |
+| **`BM-Docs`** | PDF / DOCX / OCR 文档阅读器 | `Track-P` | 4 份英国政府 OGL v3.0 公开文档可重复结构抽取：Ofsted DOCX `14` 表 / `254` 格 / `rowspanSum 258`、PDF `9` 数据表页对齐、DWP DOCX `139/139` 列表层级保留 | [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md) |
+| **`BM-UX`** | App 16 格交互响应 RT 与 Swift `/perf` | `Track-S` | Tier 0+1 共 12/16 格实测（`$0`）：Tier 0 1× **`74/74 全绿`（`0 卡顿`）**；Mac 打开设置 **`185ms → 34ms`（5.4×）**；`tts-probe` 主线程 **`85.9ms → 0.07ms`（1,400×）**；Keychain 峰值 **`38.1ms → 0.03ms`（1,270×，`main=0`）** | [`docs/baselines/app-rt-before-after.md`](docs/baselines/app-rt-before-after.md) |
 
-归档文件里能核对的组件事实（`ranking` 为 false，不是产品分，也不是排行榜）：
+### 我们实测后决定不采用的明星模型
 
-- SpeechAnalyzer：英文 WER 36/363，中文 CER 57/624，混语 MER 24/42。
-- SenseVoice：英文 WER 29/363，中文 CER 57/624，混语 MER 17/42。中文合计相同，逐条不相同。
-- 官方 LLM 评委 v1 与 v2 都保持 `partial`。语义人审完成数是 0。耳听不是这次人审。
-- 计划上限 0.28 美元，信封已用 0.10094232，剩余 0.17905768。provider 实际花费 v1 为 0.04447240，v2 为 0.03845668。15 对补评已准备、未执行（预留 0.03251712，花费 0）。
-- 宣称 head 为 `75266d0a` 与 `e5a17a1c` 的付费入口包，独立离线复验都是 FAIL。后一个包剩下的阻塞是：origin-lock 的成败列表没有对照 origin 的 summary 和 parsed 判决。
+<p align="center">
+  <img src="bench/results/charts/bm-bench-rejected-vs-cascade.svg" alt="大肚猴翻译实测拒选旗舰与端侧模型头对头数据" width="840">
+</p>
 
-实验目录里的脚本只复现隔离证据，不是产品入口，也不能直接拿去付费。DeepSeek 只有一张未做实验的研究卡：[BEL-258](https://linear.app/belliedmonkey/issue/BEL-258/研究评估deepseek-全能力-api-能否成为一键配置新选择)。
+- **`Gemini 4 Live Translate`（`rejected`）** —— ACL `en→zh`（chrF2 `31.67` vs `34.04`）与 FLEURS `zh→en`（`47.05` vs `54.85`，句级 `17 vs 43`）双双落后于我方端侧级联；输出 `$21/1M` 且国区不可达（[档案](models/gemini-4-live-translate.md)）。
+- **`Gemini Transcribe Live 1`（`rejected`）** —— 单会话撑不过 10 分钟音频（6 场会议须拆 16 段拼接），中文长音频报 WebSocket `1008`，AISHELL-4 漏词高于 `$0` 端侧识别（[档案](models/gemini-transcribe-1-live.md)）。
+- **`Hy-MT2 1.8B`（`rejected`）** —— 80/80 同输入配对 + 16 源双语人工盲审偏 `qwen3.7-plus` **10:3**（平 2 / 不确定 1），同 SA 输入 GEMBA 落后 `65.19` vs `76.42`（[档案](models/hy-mt2-1.8b.md)）。
+- **`Apple TranslationSession .lowLatency`（`rejected`）** —— Mac 与真机 iPhone 14 Pro 同集 `en→zh` COMET 落后 `qwen3.7-plus` `4.30` 分（`85.32` vs `89.62`），且无法承接 ASR 错词纠偏（[档案](models/apple-translation-lowlatency.md)）。
+- **`Deepgram Nova-3`（`rejected`）** —— 不传 `language=zh` 时中文返回 `HTTP 200` 空串，开 `language=multi` 在中英混说里直接丢掉整段中文（[台账](docs/model-recommendations.md)）。
 
-## 可验证的亮点
+<details>
+<summary><b>评测口径、思维链税全景图与完整审计归档</b></summary>
 
-这一节只写当前树里已经记下的事实。按分形态协议，质量、延迟、成本仍待测。
+<p align="center">
+  <img src="bench/results/charts/bm-bench-thinking-tax.svg" alt="16 家主流翻译 API 思维链隐形延迟实测" width="840">
+</p>
 
-- 基线索引是 [`docs/baselines/README.md`](docs/baselines/README.md)：12 形态 × 11 阶段。`node eval/baselines/check.js` 核对证据摘录还在源码里。`measurement` 仍是 `none`。真实失败样本仍是 0。
-- 协议是 [`docs/baselines/protocol.md`](docs/baselines/protocol.md)。抽取运行器是 `node eval/baselines/runner/run.js --mode extract`。这一版拒绝 `--mode translate`，加上 `--allow-translate` 也拒绝。一次抽取记下 `requests: 0`、`billed: "none"`、`officialRun: false`、`qualityPass: false`。stdout 不打印分数。
-- 许可公开文档输入不写进 `frozen-sets.json`，改集就是新的 `setVersion`。v1 是 [`eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json`](eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json)（Ofsted 咨询结果报告的 DOCX 与 PDF）。v2 是 [`eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json`](eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json)（抄入 v1 的两条，再加上 TNA《Open Government Licence: Guidance for information providers》PDF，以及 DWP Leader's Guide on Accessibility v0.1 DOCX）。两份文件的 `kind` 都是 `licensed-public-input`，`officialRun` 与 `qualityPass` 都是 false。`eval/baselines/frozen-sets.json` 仍只有空目录切集 `bel251-set-20261201-s0`。
-- 文档形态是 [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md)。这一形态仍待测。
-- 下一节的表是 [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md) 里的 2026-11 快照。这些数字没有按本协议重测，只作历史引用。
+- **诚实与口径原则**：每条数字均标明出处（自测 / 第三方 / 厂商自报），绝不把多赛道混成一个分数（`compositeScore === null`）。实测证实真实 LLM 端点会接受 `seed=42` 返回 200 却静默无视（单次采样噪声底 `±3.4pp`，见 [`e2e-b2c-noise`](docs/qa/experiments/e2e-b2c-noise-20261118/REPORT.md)），因此正式对比须跑 `N≥3` 重复采样并配合零成本确定性 [`entity-check.js`](docs/qa/checks/entity-check.js)。
+- **真实生产失败样本账本（`Track-R: samples-0`）**：坚持本地优先与隐私边界，真实用户生产失败样本严格为 `0`，完整 12×11 源码清点与离线抽取夹具保留于 [`docs/baselines/README.md`](docs/baselines/README.md)；2026-11 历史业界水位快照原样留档于 [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md)。
+- **本机一键校验**：`npm run bench:status` · `npm run bench:validate` · `node eval/baselines/check.js`。
 
-## 效果与业界水位（2026-11）
-
-下面这张表是 [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md) 里的 2026-11 快照。这些数字没有按分形态协议重测，只作历史引用。当前树实际接了哪条路由，写在 [`docs/baselines/inventory.md`](docs/baselines/inventory.md)。那份清点是接线刷新，测量仍待测。
-
-| 维度 | 我们（有数） | 业界公开锚（第三方/厂商） | 差距一句话 |
-|---|---|---|---|
-| 翻译 | plus · App 契约 COMET **88.8**（1600 句）；Prod 小样 COMET **85.0** | 同口径 DeepL/Google **无公开数**；Hy-SimulMT FLEURS **90.3**（厂商自报·不同形态） | 自测高质量；无法与 DeepL 横比 |
-| ASR | 同集 SA：zh CER **6.3** · en WER **6.8**；SV 中英略优、日韩粤 SA 优 | AA 英文顶尖 ~**1.7–2.3%** WER（**语种不可换算**） | 端上升级验证中；**不宜统一换 SenseVoice** |
-| ASR 泰语 | 端上 locale 缺口；Grok 流式 archdemo CER **9.66%**、丢句 0 | 云端补端上空白 | **1.21.2 已随国际版发布**（tip aac5a87d；中国版剥离 Grok；直连 xAI，中继未改） |
-| 听译延迟 | Debug App mic zh 首 volatile p50 **1.32s**（近 ≤2s 目标） | Meet 63 语（厂商）；Seed 首词 2.21s（论文） | 生产统一遥测仍缺 |
-| TTS | 本地可离线；MOS **未测** | AA：Eleven v4 Elo ~**1334** 等 | 音色升级待试听；Drama3/OmniVoice watchlist |
-
-**不进近版**：qwen-flash / DeepSeek Flash 替换 plus；Grok 流式主驱动字幕；Fish ASR（hold to GA）；Ming TTS CPU；Hy-SimulMT 租 GPU；SenseVoice 统一换心。
-
-**下期**：每月 1 日例行；效果实质变化时加更。数字一律标「自测 / 第三方 / 厂商自报」。
+</details>
 
 ## 我们如何选模型
 
