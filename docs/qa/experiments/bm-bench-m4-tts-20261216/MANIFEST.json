@@ -1,0 +1,48 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bm-bench-m4-tts-20261216",
+  "date": "2026-12-16",
+  "linear": ["BEL-394"],
+  "suite": "BM-Model",
+  "subSuite": "M4_tts_v2",
+  "tracks": ["Track-S"],
+  "provenance": "self-measured",
+  "deliverables": {
+    "dataset": "eval/bench/datasets/model-tts-public-v1.json",
+    "datasetItemsSha256": "a2243b6efc120acf25816a5f96e6b2a847d095e48de0b2e3caba3a97cacd9bbf",
+    "runner": "eval/bench/runners/model-tts-v2.js",
+    "mosKitGenerator": "eval/bench/runners/tts-mos-kit.js",
+    "resultsLedger": "bench/results/models/model-tts-v2.json",
+    "mosBlindManifest": "bench/results/models/tts-mos-blind-manifest.json",
+    "chartSvg": "bench/results/charts/bm-model-m4-tts.svg"
+  },
+  "channelsMeasured": 6,
+  "channelsNotInstalledLocally": 1,
+  "channelsProbedUnavailable": 1,
+  "roundTripAsr": {
+    "asrModel": "openai/gpt-4o-mini-transcribe",
+    "asrProvider": "openrouter_transcribe",
+    "clipsEvaluated": 64
+  },
+  "mosBlindKit": {
+    "ready": true,
+    "clipCount": 44,
+    "pairCount": 36,
+    "loudnessNorm": "EBU R128 loudnorm I=-16 LUFS, TP=-1.5 dB, 16kHz mono 64kbps MP3"
+  },
+  "costUsd": {
+    "tts": 0.076384,
+    "roundTripAsr": 0.017836,
+    "total": 0.09422,
+    "cap": 0.15,
+    "freeCredit": 0
+  },
+  "mosHumanReview": 0,
+  "keyProductionFindings": [
+    "qwencloud_qwen3_tts_flash intermittent HTTP 400 InvalidParameter Invalid voice specified on 11/24 calls (45.8%) for valid voices while DashScope CN succeeded 24/24",
+    "openrouter_audio_gpt_mini hallucinated on 5/24 items (3/4 explicit traps + 2 conversational questions); BEL-388 parseAudioSse caught 4/5 (0 false rejects), while 1/5 (tts-sc-en-01, 0.70x reply) escaped",
+    "openrouter_speech_aura2 omitting response_format returns headerless raw audio/pcm (making response_format: mp3 load-bearing) and yields 80.92% ZH CER / 54.87% MIX MER due to missing ZH voice",
+    "DashScope/QwenCloud OSS WAVs emit 0x7FFFFFBF streaming RIFF header sentinels rejected by strict WAV parsers unless re-muxed",
+    "0/6 TTS engines pronounced Unicode superscript 10^-12 accurately in Chinese; monolingual Piper ZH collapsed on ZH+EN code-switching (38.05% MER)"
+  ]
+}

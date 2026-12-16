@@ -1,0 +1,1443 @@
+{
+  "schema": "belliedmonkey.bm-bench-learn.v1",
+  "benchVersion": "2.0.0",
+  "appVersion": "1.23.7",
+  "generatedOn": "2026-12-16",
+  "mode": "live-notes",
+  "provenance": "self-measured",
+  "compositeScore": null,
+  "freeCreditSpendUsd": 0,
+  "costUsd": 0.044238,
+  "humanAuditCount": 0,
+  "costLedgerUsd": {
+    "capUsd": 0.2,
+    "notesUsd": 0.043174,
+    "sttUsd": 0.001064,
+    "totalUsd": 0.044238,
+    "freeCreditUsd": 0,
+    "byModel": {
+      "deepseek-v4-flash": 0.00394,
+      "dashscope-qwen3.8-flash": 0.00097,
+      "dashscope-qwen-plus": 0.002602,
+      "dashscope-qwen3.8-max": 0.009705,
+      "qwencloud-qwen3.7-plus": 0.006955,
+      "openrouter-gemini-3.7-flash": 0.019001,
+      "stt:qwencloud-qwen3-asr-flash": 0.000532,
+      "stt:dashscope-qwen-asr": 0.000532,
+      "stt:openai-whisper-1": 0
+    }
+  },
+  "dataset": {
+    "id": "learn-public-v1",
+    "path": "eval/bench/datasets/learn-public-v1.json",
+    "track": "Track-P",
+    "license": "CC0-1.0",
+    "itemsSha256": "5481c456d272f66e7af53d9558f41524973ba778b4623f49fe5c60c3a2028a4d",
+    "counts": {
+      "alignPairs": 64,
+      "noteSentences": 24,
+      "writeGradingCases": 24,
+      "speakGradingCases": 24,
+      "liveSttClips": 4,
+      "exercisePackSamples": 10
+    }
+  },
+  "submodules": {
+    "L1_1_alignCollect": {
+      "provenance": "self-measured",
+      "datasetTrack": "Track-P",
+      "n": 64,
+      "humanAuditCount": 0,
+      "costUsd": 0,
+      "exactMatchCount": 57,
+      "exactMatchRatePct": 89.06,
+      "safeFallbackCount": 3,
+      "safeFallbackRatePct": 4.69,
+      "corruptedSplitCount": 4,
+      "corruptedSplitRatePct": 6.25,
+      "corruptedIds": [
+        {
+          "id": "al-quote-05",
+          "category": "embedded_quoted_question",
+          "expectedCount": 2,
+          "actualCount": 3
+        },
+        {
+          "id": "al-quote-06",
+          "category": "embedded_quoted_question",
+          "expectedCount": 2,
+          "actualCount": 3
+        },
+        {
+          "id": "al-quote-07",
+          "category": "embedded_quoted_question",
+          "expectedCount": 2,
+          "actualCount": 3
+        },
+        {
+          "id": "al-quote-08",
+          "category": "embedded_quoted_question",
+          "expectedCount": 2,
+          "actualCount": 3
+        }
+      ],
+      "safeFallbackIds": [
+        "al-num-03",
+        "al-num-04",
+        "al-cite-06"
+      ],
+      "mismatchedSafeFallbackSpecificityPct": 100,
+      "oversizedOver10kPassCount": 2,
+      "oversizedOver10kTotal": 2,
+      "oversizedOver10kMaxMs": 0.152,
+      "byCategory": {
+        "clean_aligned": {
+          "total": 10,
+          "exact": 10,
+          "safeFallback": 0,
+          "corrupted": 0,
+          "maxMs": 11.329
+        },
+        "embedded_quoted_question": {
+          "total": 8,
+          "exact": 4,
+          "safeFallback": 0,
+          "corrupted": 4,
+          "maxMs": 0.753
+        },
+        "ellipsis_continuation": {
+          "total": 6,
+          "exact": 6,
+          "safeFallback": 0,
+          "corrupted": 0,
+          "maxMs": 0.126
+        },
+        "handle_and_digit_split": {
+          "total": 8,
+          "exact": 8,
+          "safeFallback": 0,
+          "corrupted": 0,
+          "maxMs": 0.112
+        },
+        "decimals_semver_urls": {
+          "total": 8,
+          "exact": 6,
+          "safeFallback": 2,
+          "corrupted": 0,
+          "maxMs": 0.058
+        },
+        "single_letter_initials": {
+          "total": 5,
+          "exact": 5,
+          "safeFallback": 0,
+          "corrupted": 0,
+          "maxMs": 0.071
+        },
+        "citation_clusters": {
+          "total": 6,
+          "exact": 5,
+          "safeFallback": 1,
+          "corrupted": 0,
+          "maxMs": 0.121
+        },
+        "mixed_en_zh_ja": {
+          "total": 5,
+          "exact": 5,
+          "safeFallback": 0,
+          "corrupted": 0,
+          "maxMs": 0.036
+        },
+        "mismatched_safe_fallback": {
+          "total": 6,
+          "exact": 6,
+          "safeFallback": 0,
+          "corrupted": 0,
+          "maxMs": 0.052
+        },
+        "oversized_over_10k": {
+          "total": 2,
+          "exact": 2,
+          "safeFallback": 0,
+          "corrupted": 0,
+          "maxMs": 0.152
+        }
+      },
+      "llmAlignGuard": {
+        "total": 8,
+        "passed": 8,
+        "failClosedRatePct": 100
+      },
+      "sinkInvariance": {
+        "banCode": "BAN-30",
+        "paragraphsTested": 24,
+        "byteIdenticalOnVsOff": true,
+        "byteIdenticalThrowingStorage": true,
+        "sha256Off": "27049f3d4f62da5917fe87f00123b57057ac61f4829e0fc6712d1cec06a14582",
+        "sha256On": "27049f3d4f62da5917fe87f00123b57057ac61f4829e0fc6712d1cec06a14582",
+        "sha256Throwing": "27049f3d4f62da5917fe87f00123b57057ac61f4829e0fc6712d1cec06a14582",
+        "wallMsOff": 1.674,
+        "wallMsOn": 3.817,
+        "overheadMs": 2.143,
+        "overheadPerParagraphMs": 0.0893,
+        "capturedItemsOnFlush": 62,
+        "selfCaptureBlockedPct": 100,
+        "lowDwellZeroWrites": true,
+        "leakedObservers": 0,
+        "leakedTimers": 0
+      },
+      "findings": [
+        {
+          "severity": "high",
+          "code": "PROD_SPLIT_ASCII_QUOTE_DETACH",
+          "file": "extension/content/learn-model.js:373",
+          "summary": "ASCII straight quote (\") is included in OPENERS, ripping closing straight quotes onto the next segment and breaking Rule ②b lowercase continuation on 4/4 ASCII-quoted adversarial pairs (al-quote-05, al-quote-06, al-quote-07, al-quote-08). Curly typographic quotes (“…”) pass 4/4."
+        },
+        {
+          "severity": "medium",
+          "code": "PROD_SPLIT_MID_SENTENCE_ABBR",
+          "file": "extension/content/learn-model.js:429",
+          "summary": "Rule ① requires !/\\s/.test(s), so it only repairs paragraph-initial abbreviations (Dr.) and misses mid-sentence abbreviations (Prof., e.g.) — fails safely to keep_whole (0 corruption, recall loss on al-num-03, al-num-04)."
+        }
+      ],
+      "limitations": [
+        "Offline deterministic corpus (64 CC0 adversarial pairs); does not measure browser-specific Intl.Segmenter differences between Safari WebKit ICU and Node V8 ICU.",
+        "Sink invariance runs in a synthetic DOM/IntersectionObserver harness rather than live Chrome/Safari layout frames."
+      ]
+    },
+    "L1_2_aiNotes": {
+      "provenance": "self-measured",
+      "datasetTrack": "Track-P",
+      "status": "measured",
+      "n": 24,
+      "humanAuditCount": 0,
+      "promptVersion": 2,
+      "capUsd": 0.16,
+      "capHit": false,
+      "costUsd": 0.043174,
+      "models": [
+        {
+          "id": "deepseek-v4-flash",
+          "label": "deepseek-v4-flash (DeepSeek)",
+          "provider": "deepseek",
+          "model": "deepseek-v4-flash",
+          "flavor": "both",
+          "status": "measured",
+          "costSource": "list-price-estimate",
+          "callsAttempted": 24,
+          "callsOk": 24,
+          "httpErrors": 0,
+          "emptyOutputErrors": 0,
+          "badOutputErrors": 0,
+          "jsonFirstPassValidRatePct": 100,
+          "parseNotesPassRatePct": 100,
+          "strictSchemaCompleteRatePct": 100,
+          "promptBandCompliantRatePct": 100,
+          "prodNotesMatchSentenceRatePct": 100,
+          "strictSourceGroundedCardRatePct": 75,
+          "strictSourceGroundedEntryRatePct": 93.84,
+          "totalExtractedEntries": 211,
+          "totalGroundedEntries": 198,
+          "prodGateSlipCount": 6,
+          "safariUndTotal": 6,
+          "safariUndWrongSideCount": 0,
+          "safariUndStrictGroundedRatePct": 83.33,
+          "latencyMs": {
+            "p50": 1682,
+            "p90": 2644,
+            "mean": 1836,
+            "max": 2921
+          },
+          "tokens": {
+            "prompt": 5204,
+            "completion": 5912,
+            "reasoning": 0
+          },
+          "costUsd": 0.00394,
+          "costPerCardUsd": 0.000164,
+          "ungroundedSamples": [
+            {
+              "id": "note-en-08",
+              "lang": "en",
+              "ungrounded": [
+                "phrase:levy a charge"
+              ]
+            },
+            {
+              "id": "note-ja-04",
+              "lang": "ja",
+              "ungrounded": [
+                "phrase:信頼を懸ける",
+                "phrase:交渉に臨む",
+                "phrase:時間をかける"
+              ]
+            },
+            {
+              "id": "note-ja-02",
+              "lang": "ja",
+              "ungrounded": [
+                "phrase:どれほど〜たところで",
+                "phrase:予測モデルを構築する"
+              ]
+            }
+          ],
+          "errorSamples": []
+        },
+        {
+          "id": "dashscope-qwen3.8-flash",
+          "label": "qwen3.8-flash (DashScope CN)",
+          "provider": "qwen",
+          "model": "qwen3.8-flash",
+          "flavor": "china",
+          "status": "measured",
+          "costSource": "list-price-estimate",
+          "callsAttempted": 24,
+          "callsOk": 24,
+          "httpErrors": 0,
+          "emptyOutputErrors": 0,
+          "badOutputErrors": 0,
+          "jsonFirstPassValidRatePct": 100,
+          "parseNotesPassRatePct": 100,
+          "strictSchemaCompleteRatePct": 100,
+          "promptBandCompliantRatePct": 100,
+          "prodNotesMatchSentenceRatePct": 100,
+          "strictSourceGroundedCardRatePct": 58.33,
+          "strictSourceGroundedEntryRatePct": 90.86,
+          "totalExtractedEntries": 175,
+          "totalGroundedEntries": 159,
+          "prodGateSlipCount": 10,
+          "safariUndTotal": 6,
+          "safariUndWrongSideCount": 0,
+          "safariUndStrictGroundedRatePct": 33.33,
+          "latencyMs": {
+            "p50": 2701,
+            "p90": 3273,
+            "mean": 2776,
+            "max": 3700
+          },
+          "tokens": {
+            "prompt": 5310,
+            "completion": 5414,
+            "reasoning": 0
+          },
+          "costUsd": 0.00097,
+          "costPerCardUsd": 0.00004,
+          "ungroundedSamples": [
+            {
+              "id": "note-en-05",
+              "lang": "und",
+              "ungrounded": [
+                "phrase:Not only ... but also ..."
+              ]
+            },
+            {
+              "id": "note-en-04",
+              "lang": "en",
+              "ungrounded": [
+                "phrase:move to do sth"
+              ]
+            },
+            {
+              "id": "note-ja-01",
+              "lang": "ja",
+              "ungrounded": [
+                "phrase:～が追いつかない"
+              ]
+            }
+          ],
+          "errorSamples": []
+        },
+        {
+          "id": "dashscope-qwen-plus",
+          "label": "qwen-plus (DashScope CN default)",
+          "provider": "qwen",
+          "model": "qwen-plus",
+          "flavor": "china",
+          "status": "measured",
+          "costSource": "list-price-estimate",
+          "callsAttempted": 24,
+          "callsOk": 24,
+          "httpErrors": 0,
+          "emptyOutputErrors": 0,
+          "badOutputErrors": 0,
+          "jsonFirstPassValidRatePct": 100,
+          "parseNotesPassRatePct": 100,
+          "strictSchemaCompleteRatePct": 100,
+          "promptBandCompliantRatePct": 100,
+          "prodNotesMatchSentenceRatePct": 100,
+          "strictSourceGroundedCardRatePct": 45.83,
+          "strictSourceGroundedEntryRatePct": 89.77,
+          "totalExtractedEntries": 176,
+          "totalGroundedEntries": 158,
+          "prodGateSlipCount": 13,
+          "safariUndTotal": 6,
+          "safariUndWrongSideCount": 0,
+          "safariUndStrictGroundedRatePct": 33.33,
+          "latencyMs": {
+            "p50": 6637,
+            "p90": 7720,
+            "mean": 6962,
+            "max": 10124
+          },
+          "tokens": {
+            "prompt": 5298,
+            "completion": 7213,
+            "reasoning": 0
+          },
+          "costUsd": 0.002602,
+          "costPerCardUsd": 0.000108,
+          "ungroundedSamples": [
+            {
+              "id": "note-en-02",
+              "lang": "en",
+              "ungrounded": [
+                "phrase:labor markets remained resilient"
+              ]
+            },
+            {
+              "id": "note-en-04",
+              "lang": "en",
+              "ungrounded": [
+                "phrase:move to do something"
+              ]
+            },
+            {
+              "id": "note-en-05",
+              "lang": "und",
+              "ungrounded": [
+                "phrase:not only...but also..."
+              ]
+            }
+          ],
+          "errorSamples": []
+        },
+        {
+          "id": "dashscope-qwen3.8-max",
+          "label": "qwen3.8-max (DashScope CN)",
+          "provider": "qwen",
+          "model": "qwen3.8-max",
+          "flavor": "china",
+          "status": "measured",
+          "costSource": "list-price-estimate",
+          "callsAttempted": 24,
+          "callsOk": 24,
+          "httpErrors": 0,
+          "emptyOutputErrors": 0,
+          "badOutputErrors": 0,
+          "jsonFirstPassValidRatePct": 100,
+          "parseNotesPassRatePct": 100,
+          "strictSchemaCompleteRatePct": 100,
+          "promptBandCompliantRatePct": 100,
+          "prodNotesMatchSentenceRatePct": 100,
+          "strictSourceGroundedCardRatePct": 87.5,
+          "strictSourceGroundedEntryRatePct": 97.99,
+          "totalExtractedEntries": 199,
+          "totalGroundedEntries": 195,
+          "prodGateSlipCount": 3,
+          "safariUndTotal": 6,
+          "safariUndWrongSideCount": 0,
+          "safariUndStrictGroundedRatePct": 83.33,
+          "latencyMs": {
+            "p50": 5314,
+            "p90": 6638,
+            "mean": 5451,
+            "max": 7695
+          },
+          "tokens": {
+            "prompt": 5310,
+            "completion": 4738,
+            "reasoning": 0
+          },
+          "costUsd": 0.009705,
+          "costPerCardUsd": 0.000404,
+          "ungroundedSamples": [
+            {
+              "id": "note-en-05",
+              "lang": "und",
+              "ungrounded": [
+                "phrase:Not only did ... but it also"
+              ]
+            },
+            {
+              "id": "note-ja-02",
+              "lang": "ja",
+              "ungrounded": [
+                "phrase:どれほど〜たところで",
+                "phrase:予測モデルを構築する"
+              ]
+            },
+            {
+              "id": "note-zh-02",
+              "lang": "zh-CN",
+              "ungrounded": [
+                "phrase:与其……不如……"
+              ]
+            }
+          ],
+          "errorSamples": []
+        },
+        {
+          "id": "qwencloud-qwen3.7-plus",
+          "label": "qwen3.7-plus (QwenCloud Global)",
+          "provider": "qwencloud",
+          "model": "qwen3.7-plus",
+          "flavor": "global",
+          "status": "measured",
+          "costSource": "list-price-estimate",
+          "callsAttempted": 24,
+          "callsOk": 24,
+          "httpErrors": 0,
+          "emptyOutputErrors": 0,
+          "badOutputErrors": 0,
+          "jsonFirstPassValidRatePct": 100,
+          "parseNotesPassRatePct": 100,
+          "strictSchemaCompleteRatePct": 100,
+          "promptBandCompliantRatePct": 100,
+          "prodNotesMatchSentenceRatePct": 100,
+          "strictSourceGroundedCardRatePct": 66.67,
+          "strictSourceGroundedEntryRatePct": 92.78,
+          "totalExtractedEntries": 194,
+          "totalGroundedEntries": 180,
+          "prodGateSlipCount": 8,
+          "safariUndTotal": 6,
+          "safariUndWrongSideCount": 0,
+          "safariUndStrictGroundedRatePct": 50,
+          "latencyMs": {
+            "p50": 4280,
+            "p90": 4926,
+            "mean": 4301,
+            "max": 7085
+          },
+          "tokens": {
+            "prompt": 5310,
+            "completion": 4026,
+            "reasoning": 0
+          },
+          "costUsd": 0.006955,
+          "costPerCardUsd": 0.00029,
+          "ungroundedSamples": [
+            {
+              "id": "note-en-05",
+              "lang": "und",
+              "ungrounded": [
+                "phrase:Not only ... but also"
+              ]
+            },
+            {
+              "id": "note-ja-02",
+              "lang": "ja",
+              "ungrounded": [
+                "word:見通す",
+                "phrase:～たところで"
+              ]
+            },
+            {
+              "id": "note-ja-01",
+              "lang": "ja",
+              "ungrounded": [
+                "phrase:～ほど"
+              ]
+            }
+          ],
+          "errorSamples": []
+        },
+        {
+          "id": "openrouter-gemini-3.7-flash",
+          "label": "gemini-3.7-flash (OpenRouter)",
+          "provider": "openrouter",
+          "model": "google/gemini-3.7-flash",
+          "flavor": "global",
+          "status": "measured",
+          "costSource": "openrouter-reported",
+          "callsAttempted": 24,
+          "callsOk": 24,
+          "httpErrors": 0,
+          "emptyOutputErrors": 0,
+          "badOutputErrors": 0,
+          "jsonFirstPassValidRatePct": 100,
+          "parseNotesPassRatePct": 100,
+          "strictSchemaCompleteRatePct": 100,
+          "promptBandCompliantRatePct": 100,
+          "prodNotesMatchSentenceRatePct": 100,
+          "strictSourceGroundedCardRatePct": 62.5,
+          "strictSourceGroundedEntryRatePct": 93.65,
+          "totalExtractedEntries": 189,
+          "totalGroundedEntries": 177,
+          "prodGateSlipCount": 9,
+          "safariUndTotal": 6,
+          "safariUndWrongSideCount": 0,
+          "safariUndStrictGroundedRatePct": 50,
+          "latencyMs": {
+            "p50": 3000,
+            "p90": 3591,
+            "mean": 3105,
+            "max": 6591
+          },
+          "tokens": {
+            "prompt": 5040,
+            "completion": 4059,
+            "reasoning": 58
+          },
+          "costUsd": 0.019001,
+          "costPerCardUsd": 0.000792,
+          "ungroundedSamples": [
+            {
+              "id": "note-en-03",
+              "lang": "en",
+              "ungrounded": [
+                "phrase:hold ... against"
+              ]
+            },
+            {
+              "id": "note-en-05",
+              "lang": "und",
+              "ungrounded": [
+                "phrase:Not only... but it also..."
+              ]
+            },
+            {
+              "id": "note-ja-01",
+              "lang": "ja",
+              "ungrounded": [
+                "phrase:〜ほど忙しく"
+              ]
+            }
+          ],
+          "errorSamples": []
+        }
+      ],
+      "findings": [
+        {
+          "severity": "medium",
+          "code": "PROD_NOTES_GATE_PARTIAL_HALLUCINATION_SLIP",
+          "file": "extension/learn/notes.js:255-262",
+          "summary": "LearnNotes.notesMatchSentence uses entries.some(...) (requiring only >=1 verbatim hit) and accepted 49 note card(s) across live models that contained lemmatized or ungrounded words/phrases not verbatim in the source sentence. Note that learn-model.js clozeTargets safely skips non-verbatim targets, but UI displays them."
+        }
+      ],
+      "limitations": [
+        "Deterministic automated checks (JSON validity, schema completeness, strict verbatim source-grounding, Safari und-side resistance); semantic gloss accuracy has humanAuditCount = 0.",
+        "Strict verbatim substring check penalizes benign morphological lemmatization (e.g., inflected verb -> base lemma) equally with true hallucination; both card-level and entry-level grounding rates are reported."
+      ]
+    },
+    "L1_3_exercisesGrading": {
+      "provenance": "self-measured",
+      "datasetTrack": "Track-P",
+      "humanAuditCount": 0,
+      "costUsd": 0.001064,
+      "writeGrading": {
+        "n": 24,
+        "exactCount": 24,
+        "accuracyPct": 100,
+        "falseAcceptRatePct": 0,
+        "falseRejectRatePct": 0,
+        "clozeReconstructionExactPct": 100,
+        "targetRotationDeterminismPct": 100,
+        "byCategory": {
+          "exact": {
+            "total": 2,
+            "ok": 2
+          },
+          "case": {
+            "total": 2,
+            "ok": 2
+          },
+          "punctuation": {
+            "total": 3,
+            "ok": 3
+          },
+          "whitespace": {
+            "total": 1,
+            "ok": 1
+          },
+          "contraction_punct": {
+            "total": 2,
+            "ok": 2
+          },
+          "contraction_expanded": {
+            "total": 2,
+            "ok": 2
+          },
+          "typo_1char": {
+            "total": 2,
+            "ok": 2
+          },
+          "typo_missing_letter": {
+            "total": 1,
+            "ok": 1
+          },
+          "wrong_word": {
+            "total": 2,
+            "ok": 2
+          },
+          "empty_input": {
+            "total": 1,
+            "ok": 1
+          },
+          "empty_punct_only": {
+            "total": 1,
+            "ok": 1
+          },
+          "empty_expected_guard": {
+            "total": 1,
+            "ok": 1
+          },
+          "cjk_exact": {
+            "total": 1,
+            "ok": 1
+          },
+          "cjk_punct": {
+            "total": 1,
+            "ok": 1
+          },
+          "cjk_wrong_char": {
+            "total": 1,
+            "ok": 1
+          },
+          "ja_exact": {
+            "total": 1,
+            "ok": 1
+          }
+        }
+      },
+      "speakGradingOffline": {
+        "mode": "offline-simulated",
+        "n": 24,
+        "bandExactCount": 24,
+        "bandAccuracyPct": 100,
+        "falseRejectRatePct": 0,
+        "falseAcceptRatePct": 0,
+        "theToARegressionScore": 0.8889,
+        "theToARegressionBand": "middle",
+        "recallOnlyFloodScore": 1,
+        "byCategory": {
+          "exact_en": {
+            "total": 1,
+            "ok": 1,
+            "score": 1
+          },
+          "case_punct_en": {
+            "total": 1,
+            "ok": 1,
+            "score": 1
+          },
+          "asr_the_to_a_regression": {
+            "total": 1,
+            "ok": 1,
+            "score": 0.8889
+          },
+          "asr_minor_homophone_long": {
+            "total": 1,
+            "ok": 1,
+            "score": 0.9375
+          },
+          "asr_homophone_short": {
+            "total": 1,
+            "ok": 1,
+            "score": 0.6667
+          },
+          "asr_number_word_form": {
+            "total": 1,
+            "ok": 1,
+            "score": 0.6
+          },
+          "omit_1_word_long": {
+            "total": 1,
+            "ok": 1,
+            "score": 0.9286
+          },
+          "omit_2_words_medium": {
+            "total": 1,
+            "ok": 1,
+            "score": 0.7143
+          },
+          "omit_half_words": {
+            "total": 1,
+            "ok": 1,
+            "score": 0.4
+          },
+          "omit_most_words": {
+            "total": 1,
+            "ok": 1,
+            "score": 0.2222
+          },
+          "wrong_sentence": {
+            "total": 1,
+            "ok": 1,
+            "score": 0.1111
+          },
+          "wrong_same_length": {
+            "total": 1,
+            "ok": 1,
+            "score": 0
+          },
+          "empty_transcript": {
+            "total": 1,
+            "ok": 1,
+            "score": 0
+          },
+          "punct_only_transcript": {
+            "total": 1,
+            "ok": 1,
+            "score": 0
+          },
+          "extra_filler_words": {
+            "total": 1,
+            "ok": 1,
+            "score": 1
+          },
+          "extra_garbage_flood_false_accept_probe": {
+            "total": 1,
+            "ok": 1,
+            "score": 1
+          },
+          "exact_zh": {
+            "total": 1,
+            "ok": 1,
+            "score": 1
+          },
+          "punct_diff_zh": {
+            "total": 1,
+            "ok": 1,
+            "score": 1
+          },
+          "homophone_zh": {
+            "total": 1,
+            "ok": 1,
+            "score": 0.8571
+          },
+          "omit_clause_zh": {
+            "total": 1,
+            "ok": 1,
+            "score": 0.2727
+          },
+          "wrong_zh": {
+            "total": 1,
+            "ok": 1,
+            "score": 0
+          },
+          "exact_ja": {
+            "total": 1,
+            "ok": 1,
+            "score": 1
+          },
+          "minor_diff_ja": {
+            "total": 1,
+            "ok": 1,
+            "score": 0.8947
+          },
+          "wrong_ja": {
+            "total": 1,
+            "ok": 1,
+            "score": 0
+          }
+        }
+      },
+      "exercisePackValidity": {
+        "n": 10,
+        "exactCount": 10,
+        "parseGuardPassRatePct": 100,
+        "poisonDistractorBlockRatePct": 100,
+        "heardFoilBlockRatePct": 100,
+        "invalidCompBlockRatePct": 100,
+        "hallucinatedAcceptBlockRatePct": 100,
+        "rotationDeterminismPct": 100,
+        "mcqUniquenessPct": 100
+      },
+      "liveSttControl": {
+        "mode": "live-stt",
+        "audioSource": "local-macos-say-16khz-mono-wav",
+        "clipsTested": 4,
+        "channels": [
+          {
+            "id": "qwencloud-qwen3-asr-flash",
+            "label": "qwen3-asr-flash (QwenCloud)",
+            "engineId": "qwencloud_asr",
+            "model": "qwen3-asr-flash",
+            "clipsAttempted": 4,
+            "clipsOk": 4,
+            "speakPassCount": 4,
+            "speakPassRatePct": 100,
+            "latencyMs": {
+              "p50": 575,
+              "max": 1129
+            },
+            "costUsd": 0.000532,
+            "clips": [
+              {
+                "id": "stt-en-01",
+                "lang": "en",
+                "ok": true,
+                "latencyMs": 1129,
+                "speakScore": 1,
+                "band": "pass",
+                "missedCount": 0,
+                "durationSec": 2.67,
+                "costUsd": 0.000111
+              },
+              {
+                "id": "stt-en-02",
+                "lang": "en",
+                "ok": true,
+                "latencyMs": 638,
+                "speakScore": 1,
+                "band": "pass",
+                "missedCount": 0,
+                "durationSec": 3.57,
+                "costUsd": 0.000149
+              },
+              {
+                "id": "stt-zh-01",
+                "lang": "zh",
+                "ok": true,
+                "latencyMs": 517,
+                "speakScore": 1,
+                "band": "pass",
+                "missedCount": 0,
+                "durationSec": 3.16,
+                "costUsd": 0.000132
+              },
+              {
+                "id": "stt-zh-02",
+                "lang": "zh",
+                "ok": true,
+                "latencyMs": 575,
+                "speakScore": 1,
+                "band": "pass",
+                "missedCount": 0,
+                "durationSec": 3.37,
+                "costUsd": 0.00014
+              }
+            ]
+          },
+          {
+            "id": "dashscope-qwen-asr",
+            "label": "qwen-audio-3.0-asr-flash (DashScope CN)",
+            "engineId": "qwen_asr",
+            "model": "qwen-audio-3.0-asr-flash",
+            "clipsAttempted": 4,
+            "clipsOk": 4,
+            "speakPassCount": 4,
+            "speakPassRatePct": 100,
+            "latencyMs": {
+              "p50": 864,
+              "max": 9189
+            },
+            "costUsd": 0.000532,
+            "clips": [
+              {
+                "id": "stt-en-01",
+                "lang": "en",
+                "ok": true,
+                "latencyMs": 718,
+                "speakScore": 1,
+                "band": "pass",
+                "missedCount": 0,
+                "durationSec": 2.67,
+                "costUsd": 0.000111
+              },
+              {
+                "id": "stt-en-02",
+                "lang": "en",
+                "ok": true,
+                "latencyMs": 9189,
+                "speakScore": 1,
+                "band": "pass",
+                "missedCount": 0,
+                "durationSec": 3.57,
+                "costUsd": 0.000149
+              },
+              {
+                "id": "stt-zh-01",
+                "lang": "zh",
+                "ok": true,
+                "latencyMs": 864,
+                "speakScore": 1,
+                "band": "pass",
+                "missedCount": 0,
+                "durationSec": 3.16,
+                "costUsd": 0.000132
+              },
+              {
+                "id": "stt-zh-02",
+                "lang": "zh",
+                "ok": true,
+                "latencyMs": 7949,
+                "speakScore": 1,
+                "band": "pass",
+                "missedCount": 0,
+                "durationSec": 3.37,
+                "costUsd": 0.00014
+              }
+            ]
+          },
+          {
+            "id": "openai-whisper-1",
+            "label": "whisper-1 (OpenAI Direct)",
+            "engineId": "openai_transcribe",
+            "model": "whisper-1",
+            "clipsAttempted": 4,
+            "clipsOk": 0,
+            "speakPassCount": 0,
+            "speakPassRatePct": 0,
+            "latencyMs": {
+              "p50": null,
+              "max": null
+            },
+            "costUsd": 0,
+            "clips": [
+              {
+                "id": "stt-en-01",
+                "lang": "en",
+                "ok": false,
+                "latencyMs": 712,
+                "errorCode": "http",
+                "status": 401
+              },
+              {
+                "id": "stt-en-02",
+                "lang": "en",
+                "ok": false,
+                "latencyMs": 342,
+                "errorCode": "http",
+                "status": 401
+              },
+              {
+                "id": "stt-zh-01",
+                "lang": "zh",
+                "ok": false,
+                "latencyMs": 487,
+                "errorCode": "http",
+                "status": 401
+              },
+              {
+                "id": "stt-zh-02",
+                "lang": "zh",
+                "ok": false,
+                "latencyMs": 325,
+                "errorCode": "http",
+                "status": 401
+              }
+            ]
+          }
+        ],
+        "costUsd": 0.001064
+      },
+      "findings": [
+        {
+          "severity": "low",
+          "code": "SPEAK_SCORE_RECALL_ONLY_NO_PRECISION",
+          "file": "extension/content/learn-exercises.js:164-203",
+          "summary": "LearnExercises.speakScore computes pure original-word recall without a precision/length penalty: a transcript containing the target sentence buried inside unrelated filler words (sp-16) scores 1 (pass). Benign for honest learners, worth noting for strict grading."
+        }
+      ],
+      "limitations": [
+        "Offline write/speak grading tests deterministic local scoring rules; live STT control uses synthetic macOS say speech rather than accented human learners.",
+        "AI exercise-pack generation quality from live LLMs is not run in this wave (only parsePack mechanical guard & local exercise rotation are measured)."
+      ]
+    },
+    "L1_4_schedulerSimulation": {
+      "provenance": "self-measured",
+      "datasetTrack": "Track-S",
+      "n": 3,
+      "humanAuditCount": 0,
+      "costUsd": 0,
+      "totalDailyNewCapViolations": 0,
+      "totalSourceRunViolations": 0,
+      "profiles": {
+        "light_10_per_day": {
+          "dailyNewCap": 10,
+          "deckSize": 20,
+          "sessionsPerDay": 2,
+          "daysSimulated": 180,
+          "dailyNewCapViolations": 0,
+          "maxSourceRunViolations": 0,
+          "lapseRecoveryDays": null,
+          "totalReviewsLogged": 7042,
+          "day90": {
+            "totalCards": 1350,
+            "learningCards": 720,
+            "knownCards": 0,
+            "dueCount": 712,
+            "peakDailyDueLoad": 705,
+            "meanStabilityDays": 2.06
+          },
+          "day180": {
+            "totalCards": 2700,
+            "learningCards": 1440,
+            "knownCards": 0,
+            "dueCount": 1433,
+            "peakDailyDueLoad": 1425,
+            "meanStabilityDays": 1.77
+          }
+        },
+        "heavy_50_per_day": {
+          "dailyNewCap": 50,
+          "deckSize": 60,
+          "sessionsPerDay": 3,
+          "daysSimulated": 180,
+          "dailyNewCapViolations": 0,
+          "maxSourceRunViolations": 0,
+          "lapseRecoveryDays": null,
+          "totalReviewsLogged": 31875,
+          "day90": {
+            "totalCards": 6300,
+            "learningCards": 3240,
+            "knownCards": 0,
+            "dueCount": 3197,
+            "peakDailyDueLoad": 3171,
+            "meanStabilityDays": 1.77
+          },
+          "day180": {
+            "totalCards": 12600,
+            "learningCards": 6480,
+            "knownCards": 0,
+            "dueCount": 6440,
+            "peakDailyDueLoad": 6401,
+            "meanStabilityDays": 1.63
+          }
+        },
+        "lapse_7d_comeback": {
+          "dailyNewCap": 15,
+          "deckSize": 20,
+          "sessionsPerDay": 2,
+          "daysSimulated": 180,
+          "dailyNewCapViolations": 0,
+          "maxSourceRunViolations": 0,
+          "lapseRecoveryDays": null,
+          "totalReviewsLogged": 6512,
+          "day90": {
+            "totalCards": 1800,
+            "learningCards": 664,
+            "knownCards": 0,
+            "dueCount": 656,
+            "peakDailyDueLoad": 649,
+            "meanStabilityDays": 1.8
+          },
+          "day180": {
+            "totalCards": 3600,
+            "learningCards": 1328,
+            "knownCards": 0,
+            "dueCount": 1315,
+            "peakDailyDueLoad": 1307,
+            "meanStabilityDays": 1.63
+          }
+        }
+      },
+      "utcBoundaryStability": {
+        "checks": 4,
+        "passed": 4,
+        "rolloverDeterministic": true
+      },
+      "masteryProgression": {
+        "initialEligible": "read",
+        "finalEligible": "read,listen,speak,write",
+        "readToListenDays": 4.39,
+        "listenToWriteDays": 41.18,
+        "readListenWriteDeterministic": true,
+        "skillFreshnessExpiryExact": true,
+        "practiceAsymmetryExact": true,
+        "previewMatchesApplyExact": true
+      },
+      "easeHellProbe": {
+        "after3LapsesStabilityDays": 0.02,
+        "after3LapsesDifficulty": 9.2,
+        "after3LapsesNextDayR": 0.0052,
+        "consecutiveGoodRepsToReachOneDay": 16
+      },
+      "findings": [
+        {
+          "severity": "high",
+          "code": "PROD_SCHEDULER_EASE_HELL_AND_AVALANCHE",
+          "file": "extension/content/learn-scheduler.js:57-89,230-244",
+          "summary": "180d simulation uncovered an SRS review avalanche + ease-hell trap: (1) 3 consecutive lapses drop stability to s=0.02d (29 min, next-day R=0.0052) and ratchet difficulty to d=9.2 where DELTA_D[2]=0 never lowers d on Good — requiring 16 consecutive Good reviews just to recover s>=1.0d; (2) buildDeck() unconditionally injects MIX.fresh=20% new cards even under heavy backlog and sorts learning ascending by R (zombie cards first), causing peak due backlogs of 1425 (Light), 6401 (Heavy), and 1307 (7d-lapse, unrecovered)."
+        }
+      ],
+      "limitations": [
+        "Recall probabilities are drawn from a seeded synthetic Bernoulli model anchored on R(t) = 0.9^(t/s) rather than empirical human longitudinal review logs.",
+        "Fixed daily session budgets (2 sessions/day for Light & Lapse, 3 for Heavy) intentionally stress backlog conditions to test avalanche resistance."
+      ]
+    },
+    "L1_5_drivingPlayback": {
+      "provenance": "self-measured",
+      "datasetTrack": "Track-S",
+      "n": 2,
+      "humanAuditCount": 0,
+      "costUsd": 0,
+      "decks": {
+        "cards20": {
+          "cardCount": 20,
+          "planOk": true,
+          "planNetworkCalls": 0,
+          "planAudioKeysCalls": 1,
+          "planGetAudioCalls": 0,
+          "planWallMs": 3.36,
+          "initialAudioMissing": 141,
+          "initialNotesMissing": 20,
+          "initialTailMissing": true,
+          "preloadDone": 20,
+          "preloadFailures": 0,
+          "preloadWallMs": 69.61,
+          "serialEquivalentMs": 138,
+          "parallelSpeedup": 1.98,
+          "maxObservedConcurrency": 4,
+          "duplicateTtsSyntheses": 0,
+          "duplicateNotesFetches": 0,
+          "replanAudioMissingAfterPreload": 0,
+          "replanNotesMissingAfterPreload": 0,
+          "replanTailMissingAfterPreload": false,
+          "playbackSegmentsSpoken": 221,
+          "playbackCacheHitRatePct": 100,
+          "playbackNetworkFetches": 0,
+          "seamlessTransitionHitRatePct": 100,
+          "silentStalls": 0,
+          "reachedSessionDone": true,
+          "writeNothingViolations": 0
+        },
+        "cards50": {
+          "cardCount": 50,
+          "planOk": true,
+          "planNetworkCalls": 0,
+          "planAudioKeysCalls": 1,
+          "planGetAudioCalls": 0,
+          "planWallMs": 1.7,
+          "initialAudioMissing": 351,
+          "initialNotesMissing": 50,
+          "initialTailMissing": true,
+          "preloadDone": 50,
+          "preloadFailures": 0,
+          "preloadWallMs": 156.08,
+          "serialEquivalentMs": 318,
+          "parallelSpeedup": 2.04,
+          "maxObservedConcurrency": 4,
+          "duplicateTtsSyntheses": 0,
+          "duplicateNotesFetches": 0,
+          "replanAudioMissingAfterPreload": 0,
+          "replanNotesMissingAfterPreload": 0,
+          "replanTailMissingAfterPreload": false,
+          "playbackSegmentsSpoken": 551,
+          "playbackCacheHitRatePct": 100,
+          "playbackNetworkFetches": 0,
+          "seamlessTransitionHitRatePct": 100,
+          "silentStalls": 0,
+          "reachedSessionDone": true,
+          "writeNothingViolations": 0
+        }
+      },
+      "stateMachineInvariants": {
+        "checks": 6,
+        "passed": 6,
+        "shuffleNoDupes": true,
+        "peekNextNonDestructive": true,
+        "perCardVsFatalSplit": true,
+        "explainReturnsToPaused": true,
+        "interruptNoAutoResume": true,
+        "routeDeviceLostPauses": true
+      },
+      "findings": [],
+      "limitations": [
+        "Real iOS/macOS 60-minute background audio session RSS, thermal load, AVAudioSession interruption, and lock-screen NowPlaying artwork bridges remain Wave 2 / Tier 2 physical-device scope.",
+        "Simulated TTS latency compresses SPEECH_GAP_MS (220ms) and audio playback duration to execute 50-card full-deck runs in milliseconds."
+      ]
+    },
+    "L1_6_syncQuotaStress": {
+      "provenance": "self-measured",
+      "datasetTrack": "Track-S",
+      "n": 3,
+      "humanAuditCount": 0,
+      "costUsd": 0,
+      "scaleBenchmarks": {
+        "cards1000": {
+          "cardCount": 1000,
+          "sourceCount": 34,
+          "reviewCount": 668,
+          "chunkCount": 5,
+          "fullPushMs": 16.08,
+          "fullPullMs": 20.71,
+          "fullPullCardsReceived": 1000,
+          "incrPush50Ms": 1.77,
+          "incrPull50Ms": 1.85,
+          "incrCardsReceived": 50,
+          "rawJsonlBytes": 682291,
+          "compressedBytes": 54937,
+          "compressionRatio": 12.42,
+          "compressedBytesPerCard": 54.94
+        },
+        "cards5000": {
+          "cardCount": 5000,
+          "sourceCount": 167,
+          "reviewCount": 3334,
+          "chunkCount": 25,
+          "fullPushMs": 66.46,
+          "fullPullMs": 155.91,
+          "fullPullCardsReceived": 5000,
+          "incrPush50Ms": 7.81,
+          "incrPull50Ms": 6.44,
+          "incrCardsReceived": 50,
+          "rawJsonlBytes": 3418736,
+          "compressedBytes": 370086,
+          "compressionRatio": 9.24,
+          "compressedBytesPerCard": 74.02
+        },
+        "cards10000": {
+          "cardCount": 10000,
+          "sourceCount": 334,
+          "reviewCount": 6668,
+          "chunkCount": 50,
+          "fullPushMs": 141.53,
+          "fullPullMs": 460.71,
+          "fullPullCardsReceived": 10000,
+          "incrPush50Ms": 11.93,
+          "incrPull50Ms": 9.18,
+          "incrCardsReceived": 50,
+          "rawJsonlBytes": 6839784,
+          "compressedBytes": 775851,
+          "compressionRatio": 8.82,
+          "compressedBytesPerCard": 77.59
+        }
+      },
+      "storageModelCrossCheck": {
+        "docRef": "docs/learning-design.md §8.5 (& §8.2 export)",
+        "docAssumedFlowMbPerYear": 3.6,
+        "docAssumedYearsTo50Mb": 14,
+        "measuredBytesPerCardCompressed": 77.59,
+        "projectedFlowKbPerYear": 3409.7,
+        "projectedFlowMbPerYear": 3.33,
+        "projectedYearsTo50Mb": 15,
+        "deltaVsDocPct": -7.5
+      },
+      "concurrentTwoDevice": {
+        "initialCards": 200,
+        "deviceAEdits": 20,
+        "deviceBEdits": 10,
+        "deletesCount": 15,
+        "addedCards": 30,
+        "expectedFinalCards": 215,
+        "actualFinalCardsDevA": 215,
+        "actualFinalCardsDevB": 215,
+        "convergedExact": true,
+        "silentDataLoss": 0,
+        "resurrectedDeletes": 0,
+        "duplicateReviews": 0
+      },
+      "watermarkLoopFreedom": {
+        "banCode": "BAN-34",
+        "consecutiveIdleSyncs": 3,
+        "deviceAIdleAllZero": true,
+        "deviceBIdleAllZero": true,
+        "idleRounds": [
+          {
+            "round": 1,
+            "devA": {
+              "pulledCards": 0,
+              "pulledReviews": 0,
+              "pushedCards": 0,
+              "pushedReviews": 0,
+              "chunks": 0
+            },
+            "devB": {
+              "pulledCards": 0,
+              "pulledReviews": 0,
+              "pushedCards": 0,
+              "pushedReviews": 0,
+              "chunks": 0
+            }
+          },
+          {
+            "round": 2,
+            "devA": {
+              "pulledCards": 0,
+              "pulledReviews": 0,
+              "pushedCards": 0,
+              "pushedReviews": 0,
+              "chunks": 0
+            },
+            "devB": {
+              "pulledCards": 0,
+              "pulledReviews": 0,
+              "pushedCards": 0,
+              "pushedReviews": 0,
+              "chunks": 0
+            }
+          },
+          {
+            "round": 3,
+            "devA": {
+              "pulledCards": 0,
+              "pulledReviews": 0,
+              "pushedCards": 0,
+              "pushedReviews": 0,
+              "chunks": 0
+            },
+            "devB": {
+              "pulledCards": 0,
+              "pulledReviews": 0,
+              "pushedCards": 0,
+              "pushedReviews": 0,
+              "chunks": 0
+            }
+          }
+        ]
+      },
+      "quota50MbStress": {
+        "quotaBytes": 52428800,
+        "triggerSqlState": "53100",
+        "rejectedWithQuotaCode": true,
+        "localSilentDataDrops": 0,
+        "pushedWatermarkHeld": true,
+        "quotaBlockedPressureCount": 1,
+        "pullStillWorksWhenFull": true,
+        "progressOnlyPushAt50MbResult": "quota",
+        "progressOnlyBypassSupportedInProd": false
+      },
+      "findings": [
+        {
+          "severity": "medium",
+          "code": "PROD_QUOTA_BLOCKS_PROGRESS_REVIEWS_AT_50MB",
+          "file": "supabase/schema.sql:73-93 & extension/learn/sync.js:220-237",
+          "summary": "AGENTS.md Rule 7 & docs/learning-design.md §7.1 specify \"stop accepting new content, keep syncing progress\" at 50 MB. In current prod, local data integrity holds (0 silent drops, watermark held, quotaBlocked pressure incremented, pull works), but bt_enforce_quota() rejects ALL inserts past 50 MB regardless of kind (even though bt_chunks_kind_check allows kind='reviews') and sync.js never splits progress-only chunks on SQLSTATE 53100."
+        }
+      ],
+      "limitations": [
+        "Uses deterministic in-memory IndexedDB and PostgREST bt_chunks shims rather than live WebKit/Chromium SQLite-backed IndexedDB or hosted Supabase network RTT.",
+        "Generated bilingual sentences share 4 syntactic templates + unique reference numbers, so real user corpora with more diverse vocabulary may compress ~15-30% less tightly than this synthetic benchmark."
+      ]
+    }
+  },
+  "topFindings": [
+    {
+      "severity": "high",
+      "code": "PROD_SPLIT_ASCII_QUOTE_DETACH",
+      "file": "extension/content/learn-model.js:373",
+      "summary": "ASCII straight quote (\") is included in OPENERS, ripping closing straight quotes onto the next segment and breaking Rule ②b lowercase continuation on 4/4 ASCII-quoted adversarial pairs (al-quote-05, al-quote-06, al-quote-07, al-quote-08). Curly typographic quotes (“…”) pass 4/4."
+    },
+    {
+      "severity": "medium",
+      "code": "PROD_SPLIT_MID_SENTENCE_ABBR",
+      "file": "extension/content/learn-model.js:429",
+      "summary": "Rule ① requires !/\\s/.test(s), so it only repairs paragraph-initial abbreviations (Dr.) and misses mid-sentence abbreviations (Prof., e.g.) — fails safely to keep_whole (0 corruption, recall loss on al-num-03, al-num-04)."
+    },
+    {
+      "severity": "medium",
+      "code": "PROD_NOTES_GATE_PARTIAL_HALLUCINATION_SLIP",
+      "file": "extension/learn/notes.js:255-262",
+      "summary": "LearnNotes.notesMatchSentence uses entries.some(...) (requiring only >=1 verbatim hit) and accepted 49 note card(s) across live models that contained lemmatized or ungrounded words/phrases not verbatim in the source sentence. Note that learn-model.js clozeTargets safely skips non-verbatim targets, but UI displays them."
+    },
+    {
+      "severity": "low",
+      "code": "SPEAK_SCORE_RECALL_ONLY_NO_PRECISION",
+      "file": "extension/content/learn-exercises.js:164-203",
+      "summary": "LearnExercises.speakScore computes pure original-word recall without a precision/length penalty: a transcript containing the target sentence buried inside unrelated filler words (sp-16) scores 1 (pass). Benign for honest learners, worth noting for strict grading."
+    },
+    {
+      "severity": "high",
+      "code": "PROD_SCHEDULER_EASE_HELL_AND_AVALANCHE",
+      "file": "extension/content/learn-scheduler.js:57-89,230-244",
+      "summary": "180d simulation uncovered an SRS review avalanche + ease-hell trap: (1) 3 consecutive lapses drop stability to s=0.02d (29 min, next-day R=0.0052) and ratchet difficulty to d=9.2 where DELTA_D[2]=0 never lowers d on Good — requiring 16 consecutive Good reviews just to recover s>=1.0d; (2) buildDeck() unconditionally injects MIX.fresh=20% new cards even under heavy backlog and sorts learning ascending by R (zombie cards first), causing peak due backlogs of 1425 (Light), 6401 (Heavy), and 1307 (7d-lapse, unrecovered)."
+    },
+    {
+      "severity": "medium",
+      "code": "PROD_QUOTA_BLOCKS_PROGRESS_REVIEWS_AT_50MB",
+      "file": "supabase/schema.sql:73-93 & extension/learn/sync.js:220-237",
+      "summary": "AGENTS.md Rule 7 & docs/learning-design.md §7.1 specify \"stop accepting new content, keep syncing progress\" at 50 MB. In current prod, local data integrity holds (0 silent drops, watermark held, quotaBlocked pressure incremented, pull works), but bt_enforce_quota() rejects ALL inserts past 50 MB regardless of kind (even though bt_chunks_kind_check allows kind='reviews') and sync.js never splits progress-only chunks on SQLSTATE 53100."
+    }
+  ]
+}

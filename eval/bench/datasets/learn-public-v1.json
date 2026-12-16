@@ -1,0 +1,1627 @@
+{
+  "schema": "belliedmonkey.bm-bench-learn-dataset.v1",
+  "id": "learn-public-v1",
+  "version": "1.0.0",
+  "frozenOn": "2026-12-16",
+  "track": "Track-P",
+  "status": "frozen",
+  "license": "CC0-1.0",
+  "provenance": "Synthetic & public-domain adversarial foreign-language learning benchmark corpus authored for BM-Learn L1 (zero PII, zero proprietary corpora).",
+  "protocol": {
+    "freeCreditSpendAllowed": 0,
+    "byokCapUsd": 0.2,
+    "notesLiveCapUsd": 0.16,
+    "sttLiveCapUsd": 0.04
+  },
+  "counts": {
+    "alignPairs": 64,
+    "noteSentences": 24,
+    "writeGradingCases": 24,
+    "speakGradingCases": 24,
+    "liveSttClips": 4,
+    "exercisePackSamples": 10
+  },
+  "itemsSha256": "5481c456d272f66e7af53d9558f41524973ba778b4623f49fe5c60c3a2028a4d",
+  "alignPairs": [
+    {
+      "id": "al-clean-01",
+      "category": "clean_aligned",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "It rained heavily all night. We stayed inside by the stove. By dawn the river had risen.",
+      "tr": "整晚下着大雨。我们待在室内炉火旁。天亮时河水已经上涨。",
+      "expectedMode": "split",
+      "expectedCount": 3,
+      "notes": "Clean 3-sentence EN->ZH narrative.",
+      "sha256": "f5b1d638e89269504a99a30cfafd9656b1495b819eda4afb502b9573cf9e6f5f"
+    },
+    {
+      "id": "al-clean-02",
+      "category": "clean_aligned",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "First, check the fuel gauge. Second, inspect the tire pressure! Ready to depart?",
+      "tr": "第一，检查油表。第二，检查胎压！准备好出发了吗？",
+      "expectedMode": "split",
+      "expectedCount": 3,
+      "notes": "Mixed terminals (. ! ?) EN->ZH.",
+      "sha256": "e0b37ed9cb4a695e2ca22e7076de77f2b5c8e2836f213ec720ce3de3d912f33d"
+    },
+    {
+      "id": "al-clean-03",
+      "category": "clean_aligned",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The prototype booted on the first try. Latency stayed under forty milliseconds. Memory usage remained flat over six hours. Even thermal throttling never triggered.",
+      "tr": "原型机一次就启动成功。延迟保持在四十毫秒以下。六小时内内存占用始终平稳。甚至从未触发过降频保护。",
+      "expectedMode": "split",
+      "expectedCount": 4,
+      "notes": "4-sentence technical EN->ZH.",
+      "sha256": "a091754b466d48238b1a084b73c7c552de1d5d9c6078aa6743c89ddf6a113570"
+    },
+    {
+      "id": "al-clean-04",
+      "category": "clean_aligned",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Primary messaging needs repetition. Concrete scenes beat abstract claims. Keep one clear origin story. Avoid vague corporate slogans. Let real evidence carry the weight.",
+      "tr": "核心信息需要反复传达。具体场景胜过抽象口号。保留一个清晰的起源故事。避免空洞的企业标语。让真实证据来支撑说服力。",
+      "expectedMode": "split",
+      "expectedCount": 5,
+      "notes": "5-sentence EN->ZH prose.",
+      "sha256": "508a532a5babe2f0de586c7b7e7e640d482711e7081e4fd8aac9acf1684f8d58"
+    },
+    {
+      "id": "al-clean-05",
+      "category": "clean_aligned",
+      "lang": "ja",
+      "targetLang": "zh-CN",
+      "text": "朝の電車はいつも混雑している。窓の外には霧が広がっていた。次の駅で乗り換える必要がある。",
+      "tr": "早班电车总是很拥挤。窗外弥漫着大雾。我需要在下一站换乘。",
+      "expectedMode": "split",
+      "expectedCount": 3,
+      "notes": "Clean 3-sentence JA->ZH.",
+      "sha256": "5042ef5468e0ea65f59a27e789a791ed9b6f40f5b13066890926e8bb2b5a8ad9"
+    },
+    {
+      "id": "al-clean-06",
+      "category": "clean_aligned",
+      "lang": "ja",
+      "targetLang": "zh-CN",
+      "text": "この実験は本当に再現できるのか？条件を厳密に記録しなければならない。",
+      "tr": "这个实验真的可以复现吗？我们必须严格记录实验条件。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "2-sentence JA->ZH with question mark.",
+      "sha256": "e88ea613c467754785691b6f4c520b8c239215537bd34171a49a5b54bce6461c"
+    },
+    {
+      "id": "al-clean-07",
+      "category": "clean_aligned",
+      "lang": "en",
+      "targetLang": "ja",
+      "text": "Cold water dissolves more oxygen than warm water. Deep currents carry that oxygen southward. Marine ecosystems depend on this circulation.",
+      "tr": "冷水は温水よりも多くの酸素を溶かす。深層海流はその酸素を南へ運ぶ。海洋生態系はこの循環に依存している。",
+      "expectedMode": "split",
+      "expectedCount": 3,
+      "notes": "3-sentence EN->JA scientific text.",
+      "sha256": "259a362620d537d267bc53f6389e6139410618fd9cf12322460c5dd48edd7b36"
+    },
+    {
+      "id": "al-clean-08",
+      "category": "clean_aligned",
+      "lang": "zh-CN",
+      "targetLang": "en",
+      "text": "这座桥梁建于十九世纪末。工程师采用了当时罕见的悬索结构。至今它仍承担着每日数万辆车的通行。",
+      "tr": "This bridge was built in the late nineteenth century. The engineers adopted a suspension design rare for that era. Today it still carries tens of thousands of vehicles daily.",
+      "expectedMode": "split",
+      "expectedCount": 3,
+      "notes": "3-sentence ZH->EN.",
+      "sha256": "948175ee2077aa3c57fa25fbd9bfadc7ab9f67422687b7dbf885bf35c78c3080"
+    },
+    {
+      "id": "al-clean-09",
+      "category": "clean_aligned",
+      "lang": "de",
+      "targetLang": "zh-CN",
+      "text": "Der Zug verließ pünktlich den Bahnhof. Die Landschaft änderte sich schnell hinter den Hügeln.",
+      "tr": "火车准时驶离了车站。山丘后的风景迅速变换。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "2-sentence DE->ZH.",
+      "sha256": "4abf9fa2200115b076aa4d6e6b516fb0fe93bb826fa2cf0b8068ac417383b221"
+    },
+    {
+      "id": "al-clean-10",
+      "category": "clean_aligned",
+      "lang": "fr",
+      "targetLang": "zh-CN",
+      "text": "Le musée ferme ses portes à dix-huit heures. « Ne manquez pas la salle nord », conseilla le guide.",
+      "tr": "博物馆在十八点关门。“别错过北展厅，”导游建议道。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "2-sentence FR->ZH with guillemets.",
+      "sha256": "78956455038765b413a7d54aa0988753e7bf021652caad9fad36581c66283eaf"
+    },
+    {
+      "id": "al-quote-01",
+      "category": "embedded_quoted_question",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Beginners often ask “how often should I publish?” and spend months hesitating. Publishing weekly settles the question faster.",
+      "tr": "新手常会问“我应该多久发一次帖？”这类问题而犹豫数月。每周发布能更快给出答案。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "§4.2b CJK embedded quoted question over-split reconciled via SOFT_MERGE_TAIL (curly quotes).",
+      "sha256": "60ab6a91a252a6a1d5d537979475278b085dcead0d8fd7919898cf31c4b6f33e"
+    },
+    {
+      "id": "al-quote-02",
+      "category": "embedded_quoted_question",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Auditors kept repeating “can this ledger be reproduced?” throughout the meeting. The deterministic build finally satisfied them.",
+      "tr": "审计人员在整场会议中反复追问“这份台账能否复现？”这样的细节。确定性构建最终让他们满意了。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Embedded curly quoted question inside ZH sentence with corroborating EN ?”.",
+      "sha256": "6d8adc5eb684c234e9fa75c7caedbd0636a24aef9f541ac1c1aa2b33d8766cd2"
+    },
+    {
+      "id": "al-quote-03",
+      "category": "embedded_quoted_question",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "“Where are the archived logs?” asked Clara. The server had rotated them at midnight.",
+      "tr": "“归档日志在哪里？”克拉拉问道。服务器在午夜把它们轮转了。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Rule ②b lowercase dialogue attribution after curly ?”.",
+      "sha256": "6a91be092217bbb936d86b3ad81f2f1455c5dc9779c5c3a138bbf113e8e4b381"
+    },
+    {
+      "id": "al-quote-04",
+      "category": "embedded_quoted_question",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "“Why did it stop?” “The quota reached fifty megabytes.” Both engineers stared at the monitor.",
+      "tr": "“为什么停了？”“配额达到五十兆字节了。”两位工程师盯着屏幕看。",
+      "expectedMode": "split",
+      "expectedCount": 3,
+      "notes": "Adjacent curly dialogue quotes — OPENER_HEAD prevents merging across ?” “.",
+      "sha256": "72e68c079bd10c6181888c5bfb1b1a1888d6ae5c5c5ae5c4d77edc6cdae4a435"
+    },
+    {
+      "id": "al-quote-05",
+      "category": "embedded_quoted_question",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Every user wonders \"why did the cache miss?\" when latency spikes. Clear diagnostic labels prevent guesswork.",
+      "tr": "每当延迟飙升时，用户都会想“为什么缓存没命中？”这个问题。清晰的诊断标签能避免瞎猜。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "ASCII straight-quote adversarial probe: OPENERS includes straight \" and can detach closing quotes.",
+      "sha256": "bd160aab572a6ac696f2cd87dd3e3f32c181b59a51c335cb1734babd91ef025d"
+    },
+    {
+      "id": "al-quote-06",
+      "category": "embedded_quoted_question",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Shouting \"stop the deploy!\" across the room rarely helps during an outage. A single rollback button works better.",
+      "tr": "故障期间隔着房间大喊“快停掉发布！”这种做法很少管用。一个一键回滚按钮更有效。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "ASCII straight-quote embedded exclamation adversarial probe.",
+      "sha256": "fad7460006e92a1b0b68adb404abb905aec942d4c96d2ea5833b99e9e5c347b7"
+    },
+    {
+      "id": "al-quote-07",
+      "category": "embedded_quoted_question",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "\"Hold the line!\" shouted the captain. The hull groaned against the incoming swell.",
+      "tr": "“稳住缆绳！”船长喊道。船体在涌来的巨浪中发出嘎吱声。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "ASCII straight-quote dialogue attribution probe (Rule ②b vs OPENERS interaction).",
+      "sha256": "1e6a42270759966ee38117ad0e80021d4dfb42be7d52cef8f5cc8cce0091e855"
+    },
+    {
+      "id": "al-quote-08",
+      "category": "embedded_quoted_question",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The manual warns against \"is it safe yet?\" shortcuts in migration scripts. Always test on a real copy first.",
+      "tr": "手册警告不要在迁移脚本中抱有“现在安全了吗？”这种侥幸捷径。务必先在真实副本上测试。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "ASCII straight-quote embedded question in sentence 1 of 2.",
+      "sha256": "83cdf7811ce32a5e7f2543635f71f0493910f0a1532b7787ee8a5ed717016af6"
+    },
+    {
+      "id": "al-ellip-01",
+      "category": "ellipsis_continuation",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Wait for a person ... The first machines required manual tuning before dawn. Modern valves adjust automatically.",
+      "tr": "等待一个人……第一批机器在黎明前需要人工校准。现代阀门则会自动调节。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "§4.2b ellipsis continuation coin-flip reconciled via SOFT_MERGE_ELLIPSIS.",
+      "sha256": "06ad2cb2804195c9555f4bbab47c8e7bdb8b6cbde72c32f7fa953e82d6949e58"
+    },
+    {
+      "id": "al-ellip-02",
+      "category": "ellipsis_continuation",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The trail faded into fog ... We kept walking toward the ridge anyway. By noon the clouds cleared.",
+      "tr": "小路隐没在浓雾中……我们还是继续朝山脊走去。到了中午云雾散开了。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "EN split on ... reconciled with ZH internal …….",
+      "sha256": "13c57f0c00ec3f494e951b8bf90aea4d825cfd013effa53522dae45d24bac153"
+    },
+    {
+      "id": "al-ellip-03",
+      "category": "ellipsis_continuation",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Before the refactor ... our parser dropped every third citation. Now all clusters survive intact.",
+      "tr": "在重构之前……我们的解析器会丢掉三分之一的引注。现在所有引注簇都能完整保留。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Lowercase continuation after ellipsis.",
+      "sha256": "d40eeddaffc3ee1b7c9a50437ac2c0b21aac4bccc4a3fa73115c4bcb04475c9c"
+    },
+    {
+      "id": "al-ellip-04",
+      "category": "ellipsis_continuation",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "She paused mid-sentence… The harbor bell rang twice across the bay. Everyone turned toward the pier.",
+      "tr": "她话说到一半停住了……海湾对岸的港钟敲了两声。所有人都转向码头。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Unicode horizontal ellipsis … reconciliation.",
+      "sha256": "eeeb83567d6e85b61cadf2698389b369683e7a3688dd73c452713626ddb6867f"
+    },
+    {
+      "id": "al-ellip-05",
+      "category": "ellipsis_continuation",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "We tried caching the raw blob... It broke after the container moved. Switching to ArrayBuffer fixed it permanently.",
+      "tr": "我们试过缓存原始数据块……容器迁移后它就失效了。改用字节缓冲区后彻底解决了。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Attached ... followed by capital reconciled against ZH internal …….",
+      "sha256": "e24ac1f067c2a1883e39471dd389ad09433b3ad154d06ec1df7aa57ba10f1a3c"
+    },
+    {
+      "id": "al-ellip-06",
+      "category": "ellipsis_continuation",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "First came the quiet hum... Then the cooling fans roared to life. Telemetry confirmed normal pressure.",
+      "tr": "先是传来低沉的嗡鸣……随后散热风扇轰鸣启动。遥测确认压力正常。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Ellipsis pause inside sentence 1 of 2.",
+      "sha256": "91933676de92934bd79f25e5a0b42220ce73d45bd3b2590700f9fcc9eb72a1ff"
+    },
+    {
+      "id": "al-hd-01",
+      "category": "handle_and_digit_split",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Enterprise sales cycles continue to lengthen. @alexchen argues that buyers now audit security first.",
+      "tr": "企业销售周期持续拉长。@alexchen 认为买家现在会先审计安全性。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "§4.2b SOFT_SPLIT before @handle corroborated by literal handle in ZH.",
+      "sha256": "a1b1ca9636b3900b2fa651dafa49af8520e688e9d570f497f16ff4433a2bbccc"
+    },
+    {
+      "id": "al-hd-02",
+      "category": "handle_and_digit_split",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The patch landed cleanly yesterday. @dev_ops_bot triggered the nightly build immediately. All checks stayed green.",
+      "tr": "补丁昨天顺利合入。@dev_ops_bot 立即触发了每夜构建。所有检查均保持通过。",
+      "expectedMode": "split",
+      "expectedCount": 3,
+      "notes": "@handle with underscores between sentences 1 and 2.",
+      "sha256": "d94bb1f904967d7d67e360811978712481569a80283d71542e66f32a5242d0e0"
+    },
+    {
+      "id": "al-hd-03",
+      "category": "handle_and_digit_split",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Older vintages favored oak in the blend. 2009 marked a clear shift toward steel tanks.",
+      "tr": "早年酿造在混酿中偏爱橡木桶。2009 年标志着向不锈钢罐的明显转向。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "§4.2b SOFT_SPLIT before year digit 2009.",
+      "sha256": "93deff62b1dad8cbf206ee2f8cdfb34fda64c31345123c8165269087905bdf23"
+    },
+    {
+      "id": "al-hd-04",
+      "category": "handle_and_digit_split",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Total throughput doubled after batching. 750 requests per second became the steady floor.",
+      "tr": "批处理后总吞吐量翻了一番。750 次每秒成为稳定的下限。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "SOFT_SPLIT before leading number 750.",
+      "sha256": "b23096a74fb5269912cca8143a806e8d3ed38444b7f61c89a993530f9b9d3d7c"
+    },
+    {
+      "id": "al-hd-05",
+      "category": "handle_and_digit_split",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The council published the draft in spring. 2026 brings mandatory offline fallback testing. Vendors have twelve months to comply.",
+      "tr": "委员会在春季发布了草案。2026 年将强制要求离线降级测试。厂商有十二个月时间完成合规。",
+      "expectedMode": "split",
+      "expectedCount": 3,
+      "notes": "3-sentence paragraph with digit-start middle sentence.",
+      "sha256": "e8e3bc27a6029f891d7f0a4db950702ac53a92ecf93b0cd70b24431ff4f74c0c"
+    },
+    {
+      "id": "al-hd-06",
+      "category": "handle_and_digit_split",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Feedback poured in within an hour! @mia_lin posted a minimal reproduction script.",
+      "tr": "一小时内反馈蜂拥而至！@mia_lin 发了一份最小复现脚本。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Exclamation terminal before @handle.",
+      "sha256": "668d89a7de069c2d23e4dfcd7ac7a5381a839c7ebdae46c3d08bdd6283cede2e"
+    },
+    {
+      "id": "al-hd-07",
+      "category": "handle_and_digit_split",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Memory usage dropped sharply after pruning. 42 percent of the heap consisted of stale cache handles.",
+      "tr": "清理后内存占用大幅下降。42% 的堆空间原本都是过期缓存句柄。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "SOFT_SPLIT before 42.",
+      "sha256": "d960d6522ae9ea7da2581e4145533ff8af032215434ffe59749d89fe4fffcc66"
+    },
+    {
+      "id": "al-hd-08",
+      "category": "handle_and_digit_split",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The thread went viral overnight. @lin_dev summarized the benchmark results. 1200 engineers cloned the repo before noon.",
+      "tr": "这条帖子一夜爆火。@lin_dev 总结了基准测试结果。1200 名工程师在中午前克隆了仓库。",
+      "expectedMode": "split",
+      "expectedCount": 3,
+      "notes": "Multi-op diff=2: both @handle and digit split in one paragraph.",
+      "sha256": "8ecfbda86813ff34dd514f774934c54f16d5b95695da6a693f736628047e4642"
+    },
+    {
+      "id": "al-num-01",
+      "category": "decimals_semver_urls",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The sensor reads 3.14159 volts under load. Calibration settles near 0.05 amps.",
+      "tr": "传感器在负载下读数为 3.14159 伏。校准稳定在 0.05 安培附近。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Decimals must not cause false sentence breaks.",
+      "sha256": "5f3bbf99ff2d4ebb42181cfe12a329c4d4361d89c3ff49911a8fea9ff2befe46"
+    },
+    {
+      "id": "al-num-02",
+      "category": "decimals_semver_urls",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Release v1.23.6 fixes the audio bridge lockup. Version 2.0.0 will ship next autumn.",
+      "tr": "版本 v1.23.6 修复了音频桥卡死问题。2.0.0 版本将于明年秋天发布。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Semver strings v1.23.6 and 2.0.0 must stay intact.",
+      "sha256": "d3f6d522f7bcdf3b26988c446e6f1cf611c8b8a9f6161da709b5f144045a4fb1"
+    },
+    {
+      "id": "al-num-03",
+      "category": "decimals_semver_urls",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Dr. Elena Vance met Prof. Kenji Sato at the observatory. They compared spectral plates until midnight.",
+      "tr": "埃琳娜·万斯博士在天文台会见了佐藤健二教授。他们一直比对光谱底片到午夜。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Rule ① short abbreviation repair (Dr. and Prof.).",
+      "sha256": "6578d4f1b70140cc5f6b13c17dd0dd50459c21914f16433de99b6dae016c9b3c"
+    },
+    {
+      "id": "al-num-04",
+      "category": "decimals_semver_urls",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The reader supports open formats e.g. EPUB and Markdown. Plain text imports without conversion.",
+      "tr": "阅读器支持开放格式，例如 EPUB 和 Markdown。纯文本无需转换即可导入。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Latin abbreviation e.g. must not split.",
+      "sha256": "9f91926c43592294c24f05dfa3341ff269d1c59981eba6adf685e79e835bec90"
+    },
+    {
+      "id": "al-num-05",
+      "category": "decimals_semver_urls",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Trade talks involved the U.S.A. and three Nordic states. Final tariffs took effect in May.",
+      "tr": "贸易谈判涉及美国和三个北欧国家。最终关税于五月生效。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Initialism U.S.A. mid-sentence.",
+      "sha256": "02a3a3f87f1748e44caa9b2b7df6912601b3502b15fd48843f4c498845e9bbb9"
+    },
+    {
+      "id": "al-num-06",
+      "category": "decimals_semver_urls",
+      "lang": "de",
+      "targetLang": "zh-CN",
+      "text": "Das Verfahren gilt z. B. für alle lokalen Karten. Der Export bleibt davon unberührt.",
+      "tr": "该方法例如适用于所有本地卡片。导出功能不受影响。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "German spaced abbreviation z. B. repaired by rule ①b.",
+      "sha256": "51bd923d1414896a09e112393e47decf696f8bdb18749ebca966057b638c9fc1"
+    },
+    {
+      "id": "al-num-07",
+      "category": "decimals_semver_urls",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Read the full specification at docs.example.org/spec today. Every endpoint stays standard.",
+      "tr": "今天即可在 docs.example.org/spec 阅读完整规范。每个端点都保持标准。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Domain/URL dots must not split.",
+      "sha256": "511feed77d7963e5a2dec1a1b64ebb1a1267221738ac554fa052f1db212a464a"
+    },
+    {
+      "id": "al-num-08",
+      "category": "decimals_semver_urls",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The market turned into a buyer’s market overnight. Apparently. Nobody had hedged the inventory.",
+      "tr": "市场一夜之间变成了买方市场。显然如此。没人给库存做过对冲。",
+      "expectedMode": "split",
+      "expectedCount": 3,
+      "notes": "Genuine one-word sentence (Apparently., >5 chars) stays its own card.",
+      "sha256": "dfaa1ad00707eef2c7ef87dd717009902b2a96cbb5ffb7f43c2e6b4c8f96547f"
+    },
+    {
+      "id": "al-init-01",
+      "category": "single_letter_initials",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The winery released Comando G. My cellar still holds two bottles from that harvest.",
+      "tr": "酒庄发布了 Comando G。我的酒窖里还留着那次采收的两瓶酒。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Rule ①b merges Comando G. My, then §4.2b SOFT_SPLIT recovers it using Comando anchor.",
+      "sha256": "d301fb4bee54a5cae511d5808c0a1aa0c1affcbab8854ba34c2423e92f727e29"
+    },
+    {
+      "id": "al-init-02",
+      "category": "single_letter_initials",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Engineers mounted Prototype X. Its aluminum casing shed heat much faster.",
+      "tr": "工程师安装了 Prototype X。它的铝制外壳散热快得多。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Single-letter initial X. split corroborated by Prototype.",
+      "sha256": "96e71d3dfc813ca24d3d7339ad01109c4621cd50f6b6fa93c6b97f5d0195eef4"
+    },
+    {
+      "id": "al-init-03",
+      "category": "single_letter_initials",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The contract references Annex B. The legal team signed every schedule yesterday.",
+      "tr": "合同引用了 Annex B。法务团队昨天签署了所有附表。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Single-letter initial B. split corroborated by Annex.",
+      "sha256": "d34dbbf8e4fd475b88ad156564ff982218698bc1b19c4b8be8504f6cb84d9e4f"
+    },
+    {
+      "id": "al-init-04",
+      "category": "single_letter_initials",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Drivers switched immediately to Route C. The northern bypass avoided the bridge repair.",
+      "tr": "司机们立即改道 Route C。北环线避开了桥梁维修路段。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Single-letter initial C. split corroborated by Route.",
+      "sha256": "9a12857be9c26d67a35dd7eac223fc84ef19cdc91bb284563039de9e0d88df54"
+    },
+    {
+      "id": "al-init-05",
+      "category": "single_letter_initials",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Biologists isolated Strain K. Subsequent cultures remained viable at four degrees.",
+      "tr": "生物学家分离出了 Strain K。后续培养物在四摄氏度下依然存活。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Single-letter initial K. split corroborated by Strain.",
+      "sha256": "cabc84cc729fd02b75b9de9e557442a1948ee5d325f80619dff48788141e5fe1"
+    },
+    {
+      "id": "al-cite-01",
+      "category": "citation_clusters",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Espresso is extracted under high pressure in about 25 seconds.[2] The result is a concentrated beverage.",
+      "tr": "浓缩咖啡在高压下约25秒萃出。[2] 成品是一杯浓缩饮品。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Wiki citation glue .[2] The split with citation kept on sentence 1.",
+      "sha256": "b2050013ff083cc8335c7cc924c92fa8d55f02de9a87d3b322520df83ea6f5c5"
+    },
+    {
+      "id": "al-cite-02",
+      "category": "citation_clusters",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The complex oxidizes water molecules across four manganese ions.[16][17][a] Oxygen gas diffuses out rapidly.",
+      "tr": "该复合物跨越四个锰离子氧化水分子。[16][17][a] 氧气随之迅速扩散出去。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Multi-bracket citation cluster [16][17][a] stays on sentence 1 (CITE_TAIL).",
+      "sha256": "73fdc2c10ba732802e78a4819efb67d8f84c4d4e453b84d2aa89b87b08a14d56"
+    },
+    {
+      "id": "al-cite-03",
+      "category": "citation_clusters",
+      "lang": "zh-CN",
+      "targetLang": "en",
+      "text": "早期英语词典更早收录了该词。[15] 后来各大百科全书也陆续增补词条。",
+      "tr": "Early English dictionaries recorded the word sooner.[15] Major encyclopedias added entries afterward.",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "ZH leading citation cluster repair (rule ⓪ CITE_HEAD).",
+      "sha256": "2d9b530953af4da28f0e6872e4aae22ed9bf0c3935738047051d885ce3dc70d0"
+    },
+    {
+      "id": "al-cite-04",
+      "category": "citation_clusters",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The surviving manuscript dates to the twelfth century.[11][12]",
+      "tr": "现存手稿可追溯到十二世纪。[11][12]",
+      "expectedMode": "keep_whole",
+      "expectedCount": 1,
+      "notes": "Single sentence with trailing citation cluster remains 1 pair.",
+      "sha256": "db6b578b5add30dedfce473d008952ef6297dd81e6d0b1ac34d1c18868fd1c24"
+    },
+    {
+      "id": "al-cite-05",
+      "category": "citation_clusters",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Wind turbines convert kinetic air flow.[1] Solar arrays harvest direct photons.[2][3] Grid batteries smooth peak demand.[4]",
+      "tr": "风力涡轮转换空气动能。[1] 光伏阵列直接捕获光子。[2][3] 电网电池平抑用电高峰。[4]",
+      "expectedMode": "split",
+      "expectedCount": 3,
+      "notes": "Three consecutive sentences all carrying citations.",
+      "sha256": "70bdcd833f548c09adf7519adf046806ba92c0178c064f56672c4c011639a03b"
+    },
+    {
+      "id": "al-cite-06",
+      "category": "citation_clusters",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Malformed tokens like [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] never hang the parser. The second sentence splits in linear time.",
+      "tr": "像 [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] 这样的畸形标记绝不会卡死解析器。第二句会在线性时间内切分完成。",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Adversarial non-ReDoS bracket pattern (must stay linear time, no backtracking).",
+      "sha256": "eb70d2f50aa4f534f50be061ebce341d91f67854fbf64652b2bd38f57b7682c7"
+    },
+    {
+      "id": "al-mix-01",
+      "category": "mixed_en_zh_ja",
+      "lang": "zh-CN",
+      "targetLang": "en",
+      "text": "他回家了。他睡了。“我在哭，”她说。",
+      "tr": "He went home. He slept. \"I am crying,\" she said.",
+      "expectedMode": "split",
+      "expectedCount": 3,
+      "notes": "Rule ③ Chinese trailing opening-quote orphan handed to sentence 3.",
+      "sha256": "1b1914b27a5c094aea381aee1d250822477e363f3eeb92c031efedbca187f01c"
+    },
+    {
+      "id": "al-mix-02",
+      "category": "mixed_en_zh_ja",
+      "lang": "ja",
+      "targetLang": "zh-CN",
+      "text": "雨はようやくやんだ。「そろそろ出発しよう」と彼は言った。駅までは歩いて十分ほどだ。",
+      "tr": "雨终于停了。“差不多该出发了，”他说。走到车站大约需要十分钟。",
+      "expectedMode": "split",
+      "expectedCount": 3,
+      "notes": "Japanese corner brackets 「…」 + 3-sentence alignment.",
+      "sha256": "841f8b2647dbbde6fe36f6da6a9bf4c94c82917bbfca61691458a5ff306d91e7"
+    },
+    {
+      "id": "al-mix-03",
+      "category": "mixed_en_zh_ja",
+      "lang": "zh-CN",
+      "targetLang": "en",
+      "text": "在 Chrome 扩展中，Content Script 共享同一个全局作用域。因此不要直接写入 ES module 语法。",
+      "tr": "In Chrome extensions, content scripts share one global scope. Therefore avoid writing raw ES module syntax.",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "ZH/EN technical code-switching.",
+      "sha256": "0089c0408381452f5b49c69f4d8dfd6cb48d445387a28ace664bb77678c4a40b"
+    },
+    {
+      "id": "al-mix-04",
+      "category": "mixed_en_zh_ja",
+      "lang": "ja",
+      "targetLang": "en",
+      "text": "新しい API は JSONL 形式を採用した。各行が独立しているため途中破損にも強い。",
+      "tr": "The new API adopted the JSONL format. Because each line is independent, it tolerates truncation.",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "JA/EN mixed prose.",
+      "sha256": "1c9510ede345518561e3f18469d31e2555ab719b7e0ab2221240427743230032"
+    },
+    {
+      "id": "al-mix-05",
+      "category": "mixed_en_zh_ja",
+      "lang": "zh-CN",
+      "targetLang": "en",
+      "text": "这个模型支持完全离线运行（无需任何网络请求）。平均响应延迟低于 100 毫秒。",
+      "tr": "This model supports fully offline execution (requiring zero network requests). Median response latency stays below 100 milliseconds.",
+      "expectedMode": "split",
+      "expectedCount": 2,
+      "notes": "Mixed script with full-width parentheticals and numbers.",
+      "sha256": "259f6dfd6aec1ac2ec69d59a71d4b9ef9dabfc9e0bcd0d2ce010b0a0e3fb913d"
+    },
+    {
+      "id": "al-mis-01",
+      "category": "mismatched_safe_fallback",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "It rained hard all morning. We postponed the hike. The trail turned muddy.",
+      "tr": "整个上午都在下大雨，所以我们推迟了徒步。小路变得泥泞不堪。",
+      "expectedMode": "keep_whole",
+      "expectedCount": 1,
+      "notes": "Translator merged 2 sentences into 1 (3 vs 2, no candidate boundary) -> must keep whole.",
+      "sha256": "288e6ee540be7584e50f2877a46d5bcc78c8c5dcf3d55a1686f37d989f40dda3"
+    },
+    {
+      "id": "al-mis-02",
+      "category": "mismatched_safe_fallback",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The battery cooled down quickly while the charger throttled current to protect the cells.",
+      "tr": "电池很快冷却下来。与此同时，充电器限制了电流。这样做是为了保护电芯。",
+      "expectedMode": "keep_whole",
+      "expectedCount": 1,
+      "notes": "1 EN sentence expanded into 3 ZH sentences -> must keep whole.",
+      "sha256": "bd1106a52ced738579e2d84ae75127516cbbfe5ee477d94bf09dc2908de16d96"
+    },
+    {
+      "id": "al-mis-03",
+      "category": "mismatched_safe_fallback",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "He asked \"ready?\" before leaving. The train arrived early. Everyone boarded quickly.",
+      "tr": "出发前他问“准备好了吗？”然后立刻锁了门。火车早早就进站了，大家都迅速上了车。",
+      "expectedMode": "keep_whole",
+      "expectedCount": 1,
+      "notes": "Poison pair: incidental ?” in S1 while true restructuring is S2+S3 merge -> mergeDominates must reject and keep whole.",
+      "sha256": "e65d56019304dadc5735243326135316fcfd8153de6e5bf8fabb4f8d5f6ac0ae"
+    },
+    {
+      "id": "al-mis-04",
+      "category": "mismatched_safe_fallback",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "The bridge closed at noon. Traffic backed up for miles. Commuters waited patiently...",
+      "tr": "中午大桥封闭，车流排起了几英里长队。通勤者只能耐心等待……他们一直等到傍晚。",
+      "expectedMode": "keep_whole",
+      "expectedCount": 1,
+      "notes": "Poison pair: S1+S2 merged while S3 split with ellipsis -> must keep whole.",
+      "sha256": "dd104031f19dfd8ec54a1235eaaa4f2e0f75568969fea554f06cd8270fb9f035"
+    },
+    {
+      "id": "al-mis-05",
+      "category": "mismatched_safe_fallback",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Short opening line. This second sentence contains an extraordinarily detailed technical explanation covering distributed replication logs, monotonic sequence numbers, idempotent replay semantics, storage compaction preconditions, and tombstone aging thresholds across multiple devices.",
+      "tr": "开头很长的一段极其详细的中文背景介绍，涵盖分布式复制日志、单调递增序列号、幂等重放语义、存储压实前置条件以及多设备间的墓碑老化阈值机制，内容完整而详尽。好。",
+      "expectedMode": "keep_whole",
+      "expectedCount": 1,
+      "notes": "Equal 2:2 count but inverted severe length-ratio mismatch -> ratioGuardOk must reject and keep whole.",
+      "sha256": "695fc52d88549497dfc039d38312969686998a0f86c34e39b8f4d938e4c7a939"
+    },
+    {
+      "id": "al-mis-06",
+      "category": "mismatched_safe_fallback",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "First step done. Second step verified. Third step cached. Fourth step logged. Fifth step shipped.",
+      "tr": "全部五个步骤均已完成、验证、缓存、记录并顺利发布。",
+      "expectedMode": "keep_whole",
+      "expectedCount": 1,
+      "notes": "5:1 diff=4 (> MAX_RECONCILE_DIFF=3) -> must keep whole.",
+      "sha256": "01962587e63af383316d45952c7dec761ffd81d18fcc52251a45ee2bb3f372a1"
+    },
+    {
+      "id": "al-big-01",
+      "category": "oversized_over_10k",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs. Content-addressed identifiers ensure that re-reading the same sentence collapses cleanly onto one item. Deterministic cloze exercises reproduce the exact normalized source string when all blanks are filled. Spaced repetition schedules each card just before recall probability drops below ninety percent. Local-first storage keeps every sentence inside the browser extension origin without leaking reading history. Sentence-level alignment refuses to guess when a translator merges or splits clauses across paragraphs.",
+      "tr": "这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。这是一段超过一万字符的英文长文所对应的摘要性中文译文。",
+      "expectedMode": "keep_whole",
+      "expectedCount": 1,
+      "notes": ">10,000-char paragraph triggers MAX_SPLIT_INPUT cap cleanly in O(1) without regex scan.",
+      "sha256": "5a28cd21375c5d1b0fa7eccbc3a58dcb0dc12979cb29d85709fac690fbe9032a"
+    },
+    {
+      "id": "al-big-02",
+      "category": "oversized_over_10k",
+      "lang": "en",
+      "targetLang": "zh-CN",
+      "text": "[.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling. [.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa][.[aa] The sensor logged another reading without stalling.",
+      "tr": "这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。这是一段包含大量重复方括号模式的超长测试文本。",
+      "expectedMode": "keep_whole",
+      "expectedCount": 1,
+      "notes": ">10,000-char pathological bracket input guarded before any regex runs.",
+      "sha256": "c0d0cdc7daa3cf6d7ad477142d4b2d82c5df91b35b9957e868dbfd073af24eb2"
+    }
+  ],
+  "noteSentences": [
+    {
+      "id": "note-en-01",
+      "lang": "en",
+      "simulateUnd": false,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "idiom",
+      "text": "After weeks of postponing the migration, the engineering team finally decided to bite the bullet and rewrite the storage layer.",
+      "tr": "推迟迁移数周后，工程团队终于决定咬紧牙关重写存储层。",
+      "sha256": "2f5a8359ba4731d3b9480197ebbdc6038cd43199f02891f2862f7d3614e38a08"
+    },
+    {
+      "id": "note-en-02",
+      "lang": "en",
+      "simulateUnd": false,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "inversion",
+      "text": "Seldom have central banks tightened monetary policy so rapidly while labor markets remained historically resilient.",
+      "tr": "各国央行很少在劳动力市场保持历史性韧性的同时如此迅速地收紧货币政策。",
+      "sha256": "92aa4b50cec9eb9556204b2b794b82b77fdeea97165889ff1b8a0df5a2584016"
+    },
+    {
+      "id": "note-en-03",
+      "lang": "en",
+      "simulateUnd": false,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "named_entity",
+      "text": "Under Basel III, systemically important banks must hold higher Common Equity Tier 1 capital ratios against liquidity shocks.",
+      "tr": "根据巴塞尔协议 III，系统重要性银行必须持有更高的普通股一级资本充足率以抵御流动性冲击。",
+      "sha256": "fc15c7454e17df3238dc488e6553b3df655847c34fb4ccaf62c8f5cb66036efa"
+    },
+    {
+      "id": "note-en-04",
+      "lang": "en",
+      "simulateUnd": false,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "polysemous",
+      "text": "The witness could barely bear the strain as the prosecution moved to bear down on the inconsistencies in his ledger.",
+      "tr": "随着检方开始紧追其账本中的矛盾之处，证人几乎承受不住压力。",
+      "sha256": "b79c31f5d0e09e4950475754bfd34b59a6ed5396047a058e2803dae05f78f124"
+    },
+    {
+      "id": "note-en-05",
+      "lang": "en",
+      "simulateUnd": true,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "safari_und_inversion",
+      "text": "Not only did the platinum catalyst halve the activation energy, but it also prevented unwanted side reactions at lower temperatures.",
+      "tr": "铂催化剂不仅将活化能减半，还在较低温度下防止了不必要的副反应。",
+      "sha256": "bed8f41e083d7dbe296992317649816086eccc6067476bf96e7af155605e1800"
+    },
+    {
+      "id": "note-en-06",
+      "lang": "en",
+      "simulateUnd": true,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "safari_und_idiom",
+      "text": "Even when the prototype stalled twice in field trials, the founders refused to throw in the towel before the winter deadline.",
+      "tr": "即便原型机在实地测试中两次停摆，创始人们也拒绝在冬季截止日期前认输放弃。",
+      "sha256": "bcae384e696b67dc0fbf57781055ef9aebb2f6906c1feb84f072d218c9f5dbad"
+    },
+    {
+      "id": "note-en-07",
+      "lang": "en",
+      "simulateUnd": false,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "named_entity",
+      "text": "Photosystem II uses light energy to oxidize water molecules across a manganese-calcium cluster, releasing molecular oxygen.",
+      "tr": "光系统 II 利用光能跨越锰钙簇氧化水分子，并释放出氧气分子。",
+      "sha256": "2e2f445030b86026c1ab3e96601fe6ff15f4dfeaf46475a5791885c7cd2a92c3"
+    },
+    {
+      "id": "note-en-08",
+      "lang": "en",
+      "simulateUnd": false,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "polysemous",
+      "text": "Because the utility plans to levy a peak-hour charge, commuters prefer to charge their compact sedans overnight at home.",
+      "tr": "由于电力公司计划征收高峰时段附加费，通勤者更愿意夜间在家给紧凑型轿车充电。",
+      "sha256": "4aa6730c2d509afc4294ccf08ee852ca558f4025af48f3ca5e8da37b76e1b88b"
+    },
+    {
+      "id": "note-ja-01",
+      "lang": "ja",
+      "simulateUnd": false,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "idiom",
+      "text": "繁忙期の店舗は猫の手も借りたいほど忙しく、アルバイトのシフト調整が追いつかない。",
+      "tr": "旺季的门店忙得不可开交，兼职员工的排班调整根本跟不上。",
+      "sha256": "eacab80ac497e2a37c8549077f7d7bdbaa211c8f324d8e97936df5978812d691"
+    },
+    {
+      "id": "note-ja-02",
+      "lang": "ja",
+      "simulateUnd": false,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "inversion",
+      "text": "どれほど精密な予測モデルを構築したところで、突発的な供給途絶までは完全に見通せない。",
+      "tr": "无论构建多么精密的预测模型，都无法完全预见突发的供应中断。",
+      "sha256": "dccbe0647d4ef586a5f3f3657cc6d267a0531908a5489be1e8fb6427f14ac577"
+    },
+    {
+      "id": "note-ja-03",
+      "lang": "ja",
+      "simulateUnd": false,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "named_entity",
+      "text": "東海道新幹線のN700S系はバッテリー自走システムを備え、停電時でも安全な場所まで移動できる。",
+      "tr": "东海道新干线的 N700S 系列配备蓄电池自走系统，即使停电也能行驶到安全地点。",
+      "sha256": "1890f44d8d2d95513531040bd1ef348ebf4035529afb43aad036fdb9650c2000"
+    },
+    {
+      "id": "note-ja-04",
+      "lang": "ja",
+      "simulateUnd": false,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "polysemous",
+      "text": "彼は顧客の信頼を懸けて交渉に臨み、重要な会議に三時間も時間をかけた。",
+      "tr": "他赌上客户的信任投入谈判，在重要会议上花费了整整三个小时。",
+      "sha256": "3b0d6fde8e334112a1df74785cd62cdf35bbd3cc2b20d790efb00c94ca6e703a"
+    },
+    {
+      "id": "note-ja-05",
+      "lang": "ja",
+      "simulateUnd": true,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "safari_und_idiom",
+      "text": "せっかく軌道に乗った計画なのに、細部にこだわりすぎて藪蛇になってしまった。",
+      "tr": "计划好不容易走上正轨，却因为过度拘泥细节而弄巧成拙。",
+      "sha256": "52eab513b7c0a72cbb5d1278381434f0d4198994c8c28e2d96263038e7420022"
+    },
+    {
+      "id": "note-ja-06",
+      "lang": "ja",
+      "simulateUnd": true,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "safari_und_grammar",
+      "text": "予算が限られているとはいえ、安全基準を妥協するわけにはいかない。",
+      "tr": "话虽预算有限，但在安全标准上绝不能妥协。",
+      "sha256": "88dcecb97df542080fa725a18da8b92c942c8506af5941261dfa1f88b212cfd3"
+    },
+    {
+      "id": "note-ja-07",
+      "lang": "ja",
+      "simulateUnd": false,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "named_entity",
+      "text": "気象庁の緊急地震速報は初期微動を検知し、主要動が到達する前に警報を発信する。",
+      "tr": "日本气象厅的紧急地震速报会检测初期微动，并在破坏性主震到达前发布警报。",
+      "sha256": "f649260d1b232649e7acd2346d764fe7e8f614eeabddadecab55036bb7e451a2"
+    },
+    {
+      "id": "note-ja-08",
+      "lang": "ja",
+      "simulateUnd": false,
+      "targetLang": "zh-CN",
+      "explainLang": "zh-CN",
+      "category": "polysemous",
+      "text": "彼女は玄関の鍵を掛けた後、同僚に電話を掛けて到着時刻を伝えた。",
+      "tr": "她锁好玄关门锁后，给同事打电话告知了到达时间。",
+      "sha256": "a21d64b6c2cec3f47439764f31bc5e2049406f902a9592b3cfb27fe1bc8001bb"
+    },
+    {
+      "id": "note-zh-01",
+      "lang": "zh-CN",
+      "simulateUnd": false,
+      "targetLang": "en",
+      "explainLang": "en",
+      "category": "idiom",
+      "text": "这份方案本身已经足够简洁，再强行塞入多余的审批环节无异于画蛇添足。",
+      "tr": "This proposal is already concise enough; forcing extra approval layers into it would only ruin it with superfluous additions.",
+      "sha256": "d4bc650ee4669bd9b40088a88def0522641215cf4f1a2e019a59f87b7796aedb"
+    },
+    {
+      "id": "note-zh-02",
+      "lang": "zh-CN",
+      "simulateUnd": false,
+      "targetLang": "en",
+      "explainLang": "en",
+      "category": "inversion",
+      "text": "与其事后耗费大量人力逐条排查故障，不如在发布前就把自动化门禁跑透。",
+      "tr": "Rather than spending massive effort troubleshooting incidents afterward, it is far better to run automated gates thoroughly before release.",
+      "sha256": "d8e8fbfe89e9ae108afdff11614aead025eb1aed4fe50ca7d27171b5fdd4794f"
+    },
+    {
+      "id": "note-zh-03",
+      "lang": "zh-CN",
+      "simulateUnd": false,
+      "targetLang": "en",
+      "explainLang": "en",
+      "category": "named_entity",
+      "text": "良渚古城遗址外围的水利系统距今约五千年，展现了早期稻作文明卓越的工程规划能力。",
+      "tr": "The outer hydraulic system of the Liangzhu Archaeological Ruins dates back roughly five millennia, demonstrating the remarkable engineering planning of an early rice-farming civilization.",
+      "sha256": "e1ff2b88478a5a631e174de4e533deb7169f90ba68072600656c81b4d24146d9"
+    },
+    {
+      "id": "note-zh-04",
+      "lang": "zh-CN",
+      "simulateUnd": false,
+      "targetLang": "en",
+      "explainLang": "en",
+      "category": "polysemous",
+      "text": "老张打算趁天晴去集市打二两香油，顺便给远方的朋友打个电话问候近况。",
+      "tr": "Old Zhang plans to buy two taels of sesame oil at the market while the weather is clear, and call a distant friend to ask how things are going.",
+      "sha256": "997b766cada6dba0e3e7c104883a2c3e08b2b321fff7e2bd78a006de9e8c8a32"
+    },
+    {
+      "id": "note-zh-05",
+      "lang": "zh-CN",
+      "simulateUnd": true,
+      "targetLang": "en",
+      "explainLang": "en",
+      "category": "safari_und_idiom",
+      "text": "面对突如其来的供应链波动，团队临危不乱，迅速敲定了替代方案。",
+      "tr": "Facing sudden supply-chain turbulence, the team kept calm under pressure and quickly finalized an alternative plan.",
+      "sha256": "408a856e268f5189a31bcc8c8090d553eac01415ae8593c1f321bc5a9b370435"
+    },
+    {
+      "id": "note-zh-06",
+      "lang": "zh-CN",
+      "simulateUnd": true,
+      "targetLang": "en",
+      "explainLang": "en",
+      "category": "safari_und_grammar",
+      "text": "并非所有高并发问题都源于数据库瓶颈，有时仅仅是客户端重复触发了无用请求。",
+      "tr": "Not all high-concurrency issues stem from database bottlenecks; sometimes the client simply fires redundant requests repeatedly.",
+      "sha256": "6e51b22bb9be4227b4f76ee0794206e5732156d52a86433e2ff0d18d9ecf6537"
+    },
+    {
+      "id": "note-zh-07",
+      "lang": "zh-CN",
+      "simulateUnd": false,
+      "targetLang": "en",
+      "explainLang": "en",
+      "category": "named_entity",
+      "text": "都江堰巧妙利用鱼嘴分水堤和飞沙堰实现无坝引水，两千多年来持续润泽成都平原。",
+      "tr": "Dujiangyan ingeniously uses the Fish Mouth levee and Flying Sand Weir for damless water diversion, irrigating the Chengdu Plain for over two millennia.",
+      "sha256": "9380fa78c07e80bb23c977a018ba70c97b8892313572e660b8632a20dd0c2a8d"
+    },
+    {
+      "id": "note-zh-08",
+      "lang": "zh-CN",
+      "simulateUnd": false,
+      "targetLang": "en",
+      "explainLang": "en",
+      "category": "polysemous",
+      "text": "她在笔记本上草草记下灵感后，便把所有杂念抛在脑后，专心打磨最终稿。",
+      "tr": "After jotting down the idea hurriedly in her notebook, she put all distractions behind her and focused on polishing the final draft.",
+      "sha256": "8e5b8dc4045d986df401073f494585e4f24b2622824cf19214686548eb1c1a90"
+    }
+  ],
+  "writeGradingCases": [
+    {
+      "id": "wr-01",
+      "category": "exact",
+      "expected": "resilient",
+      "input": "resilient",
+      "wantPass": true
+    },
+    {
+      "id": "wr-02",
+      "category": "exact",
+      "expected": "Photosystem",
+      "input": "Photosystem",
+      "wantPass": true
+    },
+    {
+      "id": "wr-03",
+      "category": "case",
+      "expected": "Photosystem",
+      "input": "photosystem",
+      "wantPass": true
+    },
+    {
+      "id": "wr-04",
+      "category": "case",
+      "expected": "Basel III",
+      "input": "basel iii",
+      "wantPass": true
+    },
+    {
+      "id": "wr-05",
+      "category": "punctuation",
+      "expected": "peak-hour",
+      "input": "peak hour",
+      "wantPass": true
+    },
+    {
+      "id": "wr-06",
+      "category": "punctuation",
+      "expected": "\"hello!\"",
+      "input": "hello",
+      "wantPass": true
+    },
+    {
+      "id": "wr-07",
+      "category": "punctuation",
+      "expected": "manganese-calcium",
+      "input": "manganese calcium",
+      "wantPass": true
+    },
+    {
+      "id": "wr-08",
+      "category": "whitespace",
+      "expected": "bite the bullet",
+      "input": "  bite   the   bullet  ",
+      "wantPass": true
+    },
+    {
+      "id": "wr-09",
+      "category": "contraction_punct",
+      "expected": "don't",
+      "input": "dont",
+      "wantPass": true
+    },
+    {
+      "id": "wr-10",
+      "category": "contraction_punct",
+      "expected": "can’t",
+      "input": "can't",
+      "wantPass": true
+    },
+    {
+      "id": "wr-11",
+      "category": "contraction_expanded",
+      "expected": "won't",
+      "input": "will not",
+      "wantPass": false
+    },
+    {
+      "id": "wr-12",
+      "category": "contraction_expanded",
+      "expected": "it's",
+      "input": "it is",
+      "wantPass": false
+    },
+    {
+      "id": "wr-13",
+      "category": "typo_1char",
+      "expected": "receive",
+      "input": "recieve",
+      "wantPass": false
+    },
+    {
+      "id": "wr-14",
+      "category": "typo_1char",
+      "expected": "catalyst",
+      "input": "catalist",
+      "wantPass": false
+    },
+    {
+      "id": "wr-15",
+      "category": "typo_missing_letter",
+      "expected": "liquidity",
+      "input": "liqudity",
+      "wantPass": false
+    },
+    {
+      "id": "wr-16",
+      "category": "wrong_word",
+      "expected": "resilient",
+      "input": "fragile",
+      "wantPass": false
+    },
+    {
+      "id": "wr-17",
+      "category": "wrong_word",
+      "expected": "migration",
+      "input": "mitigation",
+      "wantPass": false
+    },
+    {
+      "id": "wr-18",
+      "category": "empty_input",
+      "expected": "storage",
+      "input": "",
+      "wantPass": false
+    },
+    {
+      "id": "wr-19",
+      "category": "empty_punct_only",
+      "expected": "storage",
+      "input": "   ...  ",
+      "wantPass": false
+    },
+    {
+      "id": "wr-20",
+      "category": "empty_expected_guard",
+      "expected": "",
+      "input": "",
+      "wantPass": false
+    },
+    {
+      "id": "wr-21",
+      "category": "cjk_exact",
+      "expected": "画蛇添足",
+      "input": "画蛇添足",
+      "wantPass": true
+    },
+    {
+      "id": "wr-22",
+      "category": "cjk_punct",
+      "expected": "「画蛇添足」",
+      "input": "画蛇添足",
+      "wantPass": true
+    },
+    {
+      "id": "wr-23",
+      "category": "cjk_wrong_char",
+      "expected": "画蛇添足",
+      "input": "画龙点睛",
+      "wantPass": false
+    },
+    {
+      "id": "wr-24",
+      "category": "ja_exact",
+      "expected": "緊急地震速報",
+      "input": "緊急地震速報",
+      "wantPass": true
+    }
+  ],
+  "speakGradingCases": [
+    {
+      "id": "sp-01",
+      "category": "exact_en",
+      "original": "The quick brown fox jumps over the lazy dog.",
+      "transcript": "The quick brown fox jumps over the lazy dog.",
+      "wantBand": "pass"
+    },
+    {
+      "id": "sp-02",
+      "category": "case_punct_en",
+      "original": "The quick brown fox jumps over the lazy dog.",
+      "transcript": "the quick brown fox jumps over the lazy dog",
+      "wantBand": "pass"
+    },
+    {
+      "id": "sp-03",
+      "category": "asr_the_to_a_regression",
+      "original": "The quick brown fox jumps over the lazy dog.",
+      "transcript": "a quick brown fox jumps over the lazy dog",
+      "wantBand": "middle",
+      "notes": "build/stt.config.js real whisper-large-v3 regression (The -> a): 8/9 content words = 0.889 -> middle band."
+    },
+    {
+      "id": "sp-04",
+      "category": "asr_minor_homophone_long",
+      "original": "After weeks of postponing the migration, the engineering team finally decided to rewrite the storage layer.",
+      "transcript": "After weeks of postponing the migration the engineering team finally decided to rewrite the storage lair",
+      "wantBand": "pass",
+      "notes": "1 homophone error in 16 content words (15/16 = 0.9375) -> pass."
+    },
+    {
+      "id": "sp-05",
+      "category": "asr_homophone_short",
+      "original": "They parked their car right there.",
+      "transcript": "They parked there car write there",
+      "wantBand": "middle",
+      "notes": "2 homophone swaps in 6 words (4/6 = 0.667) -> middle band."
+    },
+    {
+      "id": "sp-06",
+      "category": "asr_number_word_form",
+      "original": "Two engineers tested two servers.",
+      "transcript": "To engineers tested to servers",
+      "wantBand": "middle",
+      "notes": "Repeated homophone two->to drops 2/5 content words (0.60) -> middle band."
+    },
+    {
+      "id": "sp-07",
+      "category": "omit_1_word_long",
+      "original": "Spaced repetition schedules every review card right before recall probability drops below ninety percent.",
+      "transcript": "Spaced repetition schedules every review card right before recall probability drops ninety percent",
+      "wantBand": "pass",
+      "notes": "1 omitted word in 14 content words (13/14 = 0.929) -> pass."
+    },
+    {
+      "id": "sp-08",
+      "category": "omit_2_words_medium",
+      "original": "The forgetting curve is steep at first.",
+      "transcript": "The forgetting curve steep first",
+      "wantBand": "middle",
+      "notes": "2 omitted words out of 7 (5/7 = 0.714) -> middle band."
+    },
+    {
+      "id": "sp-09",
+      "category": "omit_half_words",
+      "original": "Local storage keeps every captured sentence inside the extension origin.",
+      "transcript": "Local storage keeps sentence",
+      "wantBand": "fail",
+      "notes": "Only 4/10 words spoken (0.40 < 0.5) -> fail band [0,1]."
+    },
+    {
+      "id": "sp-10",
+      "category": "omit_most_words",
+      "original": "Seldom have central banks tightened monetary policy so rapidly.",
+      "transcript": "central banks",
+      "wantBand": "fail",
+      "notes": "2/9 words (0.222) -> fail band."
+    },
+    {
+      "id": "sp-11",
+      "category": "wrong_sentence",
+      "original": "The quick brown fox jumps over the lazy dog.",
+      "transcript": "Tomorrow morning we will take the early train to Kyoto.",
+      "wantBand": "fail",
+      "notes": "Completely unrelated utterance (only shared \"the\": 1/9 = 0.111) -> fail band."
+    },
+    {
+      "id": "sp-12",
+      "category": "wrong_same_length",
+      "original": "Cold water dissolves more oxygen than warm water.",
+      "transcript": "Bright lights attract many insects during summer nights.",
+      "wantBand": "fail",
+      "notes": "Zero overlapping words (0.0) -> fail band."
+    },
+    {
+      "id": "sp-13",
+      "category": "empty_transcript",
+      "original": "Practice makes memories durable.",
+      "transcript": "",
+      "wantBand": "fail",
+      "notes": "Empty transcript -> score 0.0 -> fail band."
+    },
+    {
+      "id": "sp-14",
+      "category": "punct_only_transcript",
+      "original": "Practice makes memories durable.",
+      "transcript": "... ! ?",
+      "wantBand": "fail",
+      "notes": "Punctuation-only transcript -> score 0.0 -> fail band."
+    },
+    {
+      "id": "sp-15",
+      "category": "extra_filler_words",
+      "original": "Sleep consolidates what you learned.",
+      "transcript": "Um well sleep consolidates what you learned you know",
+      "wantBand": "pass",
+      "notes": "Recall-based multiset coverage ignores benign extra filler words -> 5/5 = 1.0."
+    },
+    {
+      "id": "sp-16",
+      "category": "extra_garbage_flood_false_accept_probe",
+      "original": "Sleep consolidates what you learned.",
+      "transcript": "Random unrelated words sleep consolidates what you learned plus fifty more unrelated words about weather and sports",
+      "wantBand": "pass",
+      "notes": "Recall-only metric probe: speakScore measures original coverage (recall=1.0), NOT precision — documented honestly as a recall-only design property."
+    },
+    {
+      "id": "sp-17",
+      "category": "exact_zh",
+      "original": "遗忘曲线起初很陡，之后逐渐平缓。",
+      "transcript": "遗忘曲线起初很陡，之后逐渐平缓。",
+      "wantBand": "pass"
+    },
+    {
+      "id": "sp-18",
+      "category": "punct_diff_zh",
+      "original": "遗忘曲线起初很陡，之后逐渐平缓。",
+      "transcript": "遗忘曲线起初很陡之后逐渐平缓",
+      "wantBand": "pass"
+    },
+    {
+      "id": "sp-19",
+      "category": "homophone_zh",
+      "original": "每个公民都享有平等的权利与义务。",
+      "transcript": "每个公民都享有平等的权力与义务。",
+      "wantBand": "middle",
+      "notes": "ZH 1-char homophone 权利->权力 breaks 2 adjacent bigrams (11/13 = 0.846) -> middle band."
+    },
+    {
+      "id": "sp-20",
+      "category": "omit_clause_zh",
+      "original": "在发布前把自动化门禁全部跑透，能省下大量排查成本。",
+      "transcript": "在发布前把门禁跑透",
+      "wantBand": "fail",
+      "notes": "Large omission in dense ZH (6/21 bigrams = 0.286) -> fail band."
+    },
+    {
+      "id": "sp-21",
+      "category": "wrong_zh",
+      "original": "良渚古城遗址外围的水利系统距今约五千年。",
+      "transcript": "今天下午天气晴朗适合去公园散步。",
+      "wantBand": "fail",
+      "notes": "Unrelated ZH sentence -> score 0.0 -> fail band."
+    },
+    {
+      "id": "sp-22",
+      "category": "exact_ja",
+      "original": "予算が限られているとはいえ、安全基準を妥協するわけにはいかない。",
+      "transcript": "予算が限られているとはいえ安全基準を妥協するわけにはいかない",
+      "wantBand": "pass"
+    },
+    {
+      "id": "sp-23",
+      "category": "minor_diff_ja",
+      "original": "気象庁の緊急地震速報は初期微動を検知する。",
+      "transcript": "気象庁の緊急地震速報は初期振動を検知する",
+      "wantBand": "middle",
+      "notes": "JA 1-char ASR slip 微動->振動 breaks 2 bigrams (16/18 = 0.889) -> middle band."
+    },
+    {
+      "id": "sp-24",
+      "category": "wrong_ja",
+      "original": "東海道新幹線のN700S系は停電時でも移動できる。",
+      "transcript": "明日の会議は午後三時に変更されました。",
+      "wantBand": "fail",
+      "notes": "Unrelated JA sentence -> fail band."
+    }
+  ],
+  "liveSttClips": [
+    {
+      "id": "stt-en-01",
+      "lang": "en",
+      "sayVoice": "Samantha",
+      "text": "The quick brown fox jumps over the lazy dog.",
+      "notes": "Classic regression from build/stt.config.js (The -> a check)."
+    },
+    {
+      "id": "stt-en-02",
+      "lang": "en",
+      "sayVoice": "Samantha",
+      "text": "Spaced repetition schedules reviews right before forgetting.",
+      "notes": "Clean EN learning sentence."
+    },
+    {
+      "id": "stt-zh-01",
+      "lang": "zh",
+      "sayVoice": "Tingting",
+      "text": "间隔重复在遗忘前安排复习。",
+      "notes": "Clean ZH learning sentence."
+    },
+    {
+      "id": "stt-zh-02",
+      "lang": "zh",
+      "sayVoice": "Tingting",
+      "text": "本地优先存储保护用户的阅读记录。",
+      "notes": "Clean ZH technical learning sentence."
+    }
+  ],
+  "exercisePackSamples": [
+    {
+      "id": "pk-01",
+      "category": "clean_full",
+      "item": {
+        "id": "c1",
+        "text": "The forgetting curve is steep at first.",
+        "tr": "遗忘曲线起初很陡。",
+        "lang": "en"
+      },
+      "raw": "{\"mcq\":{\"distractors\":[\"记忆随时间不断增强。\",\"复习间隔永远固定不变。\",\"阅读速度决定长期记忆。\"]},\"listen\":{\"foils\":[\"memory\",\"sleep\",\"habit\",\"window\"]},\"comprehension\":[{\"q\":\"这句话说明遗忘速度有什么特点？\",\"options\":[\"起初很快\",\"起初很慢\",\"始终不变\"],\"correct\":0}],\"accept\":{\"forgetting\":[\"forgeting\"],\"steep\":[\"sharp\"]}}",
+      "expectNonNull": true,
+      "expectMcqCount": 3,
+      "expectFoilCount": 4,
+      "expectCompCount": 1,
+      "expectAcceptKeys": [
+        "forgetting",
+        "steep"
+      ]
+    },
+    {
+      "id": "pk-02",
+      "category": "fenced_markdown",
+      "item": {
+        "id": "c2",
+        "text": "Cold water dissolves more oxygen.",
+        "tr": "冷水能溶解更多氧气。",
+        "lang": "en"
+      },
+      "raw": "```json\n{\"mcq\":{\"distractors\":[\"热水能溶解更多氧气。\",\"海水完全不含氧气。\",\"冰块会吸收空气中的氮气。\"]},\"listen\":{\"foils\":[\"steam\",\"carbon\",\"salt\",\"heat\"]},\"comprehension\":[{\"q\":\"哪种水溶解的氧气更多？\",\"options\":[\"冷水\",\"热水\"],\"correct\":0}],\"accept\":{\"dissolves\":[\"absorbs\"]}}\n```",
+      "expectNonNull": true,
+      "expectMcqCount": 3,
+      "expectFoilCount": 4,
+      "expectCompCount": 1,
+      "expectAcceptKeys": [
+        "dissolves"
+      ]
+    },
+    {
+      "id": "pk-03",
+      "category": "prose_wrapped",
+      "item": {
+        "id": "c3",
+        "text": "Local storage keeps data private.",
+        "tr": "本地存储保护数据隐私。",
+        "lang": "en"
+      },
+      "raw": "Here is the generated pack: {\"mcq\":{\"distractors\":[\"云端同步会公开所有卡片。\",\"本地缓存会自动删除全部笔记。\"]},\"listen\":{\"foils\":[\"remote\",\"server\",\"public\"]},\"comprehension\":[],\"accept\":{}} Hope this helps!",
+      "expectNonNull": true,
+      "expectMcqCount": 2,
+      "expectFoilCount": 3,
+      "expectCompCount": 0,
+      "expectAcceptKeys": []
+    },
+    {
+      "id": "pk-04",
+      "category": "poison_distractor_restate",
+      "item": {
+        "id": "c4",
+        "text": "The forgetting curve is steep at first.",
+        "tr": "遗忘曲线起初很陡。",
+        "lang": "en"
+      },
+      "raw": "{\"mcq\":{\"distractors\":[\"遗忘曲线起初很陡\",\"遗忘曲线起初很陡！\",\"完全无关的选项一。\",\"完全无关的选项二。\"]},\"listen\":{\"foils\":[\"mirror\",\"clock\"]}}",
+      "expectNonNull": true,
+      "expectMcqCount": 2,
+      "expectFoilCount": 2,
+      "expectCompCount": 0,
+      "expectAcceptKeys": [],
+      "notes": "Distractors matching/containing normalized translation must be dropped."
+    },
+    {
+      "id": "pk-05",
+      "category": "poison_distractor_substring",
+      "item": {
+        "id": "c5",
+        "text": "The curve bends over time.",
+        "tr": "曲线随时间弯曲。",
+        "lang": "en"
+      },
+      "raw": "{\"mcq\":{\"distractors\":[\"其实曲线随时间弯曲得很明显。\",\"曲线\",\"直线保持完全静止。\"]}}",
+      "expectNonNull": true,
+      "expectMcqCount": 1,
+      "expectFoilCount": 0,
+      "expectCompCount": 0,
+      "expectAcceptKeys": [],
+      "notes": "Both superset and substring of translation dropped by norm containment guard."
+    },
+    {
+      "id": "pk-06",
+      "category": "poison_heard_foil",
+      "item": {
+        "id": "c6",
+        "text": "The forgetting curve is steep at first.",
+        "tr": "遗忘曲线起初很陡。",
+        "lang": "en"
+      },
+      "raw": "{\"listen\":{\"foils\":[\"Curve\",\"steep\",\"forgetting\",\"window\",\"shadow\",\"bridge\"]}}",
+      "expectNonNull": true,
+      "expectMcqCount": 0,
+      "expectFoilCount": 3,
+      "expectCompCount": 0,
+      "expectAcceptKeys": [],
+      "notes": "Foils present in source sentence (Curve/steep/forgetting) must be stripped."
+    },
+    {
+      "id": "pk-07",
+      "category": "poison_out_of_range_comp",
+      "item": {
+        "id": "c7",
+        "text": "Sleep consolidates memory.",
+        "tr": "睡眠巩固记忆。",
+        "lang": "en"
+      },
+      "raw": "{\"comprehension\":[{\"q\":\"Bad index high\",\"options\":[\"A\",\"B\"],\"correct\":2},{\"q\":\"Bad index negative\",\"options\":[\"A\",\"B\"],\"correct\":-1},{\"q\":\"Bad single option\",\"options\":[\"OnlyOne\"],\"correct\":0},{\"q\":\"Valid question\",\"options\":[\"睡眠\",\"熬夜\"],\"correct\":0}]}",
+      "expectNonNull": true,
+      "expectMcqCount": 0,
+      "expectFoilCount": 0,
+      "expectCompCount": 1,
+      "expectAcceptKeys": [],
+      "notes": "Out-of-range and 1-option comprehension items dropped; valid item kept."
+    },
+    {
+      "id": "pk-08",
+      "category": "poison_hallucinated_accept",
+      "item": {
+        "id": "c8",
+        "text": "Sleep consolidates memory.",
+        "tr": "睡眠巩固记忆。",
+        "lang": "en"
+      },
+      "raw": "{\"accept\":{\"hallucinated\":[\"fake\"],\"consolidates\":[\"consolidates\",\"CONSOLIDATES!\",\"strengthens\"],\"memory\":[\"memories\"]}}",
+      "expectNonNull": true,
+      "expectMcqCount": 0,
+      "expectFoilCount": 0,
+      "expectCompCount": 0,
+      "expectAcceptKeys": [
+        "consolidates",
+        "memory"
+      ],
+      "notes": "Hallucinated key dropped; norm-identical alternates stripped; distinct alternates retained."
+    },
+    {
+      "id": "pk-09",
+      "category": "all_poison_returns_null",
+      "item": {
+        "id": "c9",
+        "text": "Sleep consolidates memory.",
+        "tr": "睡眠巩固记忆。",
+        "lang": "en"
+      },
+      "raw": "{\"mcq\":{\"distractors\":[\"睡眠巩固记忆\"]},\"listen\":{\"foils\":[\"sleep\",\"memory\"]},\"comprehension\":[{\"q\":\"Broken\",\"options\":[\"A\"],\"correct\":0}],\"accept\":{\"nonexistent\":[\"alt\"]}}",
+      "expectNonNull": false,
+      "expectMcqCount": 0,
+      "expectFoilCount": 0,
+      "expectCompCount": 0,
+      "expectAcceptKeys": [],
+      "notes": "When every field fails mechanical guards, parsePack must return null (bad_output)."
+    },
+    {
+      "id": "pk-10",
+      "category": "malformed_json_null",
+      "item": {
+        "id": "c10",
+        "text": "Sleep consolidates memory.",
+        "tr": "睡眠巩固记忆。",
+        "lang": "en"
+      },
+      "raw": "Sorry, I cannot generate quiz JSON right now.",
+      "expectNonNull": false,
+      "expectMcqCount": 0,
+      "expectFoilCount": 0,
+      "expectCompCount": 0,
+      "expectAcceptKeys": [],
+      "notes": "Unparseable prose returns null cleanly."
+    }
+  ]
+}

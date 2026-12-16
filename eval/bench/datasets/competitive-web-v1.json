@@ -1,0 +1,438 @@
+{
+  "schema": "belliedmonkey.bm-bench-comp-web-dataset.v1",
+  "id": "competitive-web-v1",
+  "setVersion": "1.0.0",
+  "createdOn": "2026-12-16",
+  "battleground": "C1.1",
+  "license": {
+    "name": "CC0-1.0 / GPL-3.0-or-later (original synthetic public-HTML fixtures authored for BM-Comp C1.1; subtitle track references CC BY-SA 4.0 web-context-public-v1.json)",
+    "publicReproducible": true
+  },
+  "protocol": {
+    "blackBoxUserPathOnly": true,
+    "freeCreditSpendAllowed": 0,
+    "targetCostUsd": 0,
+    "defaultViewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "scenarioCount": 12,
+  "itemsSha256": "75e9afb7414a2229ee37df74c5eee96fed947cb36b6c268a50f502b5327bd254",
+  "scenarios": [
+    {
+      "id": "c11-01-tech-code",
+      "order": 1,
+      "category": "dom-code-preservation",
+      "title": "Technical documentation with inline code/kbd and fenced code blocks",
+      "mode": "chrome-dom",
+      "targetLang": "zh-CN",
+      "invariants": [
+        "Inline <code> and <kbd> preserved verbatim inside translated sentences (expectRequested)",
+        "Block <pre> and display:block <code> excluded from translation and API requests (expectNotRequested)",
+        "Original source paragraphs retained alongside bilingual translations",
+        "Zero horizontal overflow and zero mutation of code block text"
+      ],
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>C1.1-01 Technical Docs with Inline and Fenced Code</title>\n<style>\n  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 24px; max-width: 760px; color: #1c1917; background: #ffffff; }\n  p { line-height: 1.65; margin: 0 0 14px; font-size: 16px; }\n  code.inline, kbd { display: inline; font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; background: #f3f4f6; padding: 2px 5px; border-radius: 4px; }\n  pre { display: block; background: #18181b; color: #f4f4f5; padding: 14px; border-radius: 8px; overflow-x: auto; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }\n  code.block { display: block; background: #f4f4f5; padding: 12px; border-radius: 6px; white-space: pre; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }\n</style>\n</head>\n<body>\n<main>\n  <h1 id=\"doc-h1\">Configuring Deterministic Retry Backoff</h1>\n  <p id=\"doc-p1\">Set <code class=\"inline\">MAX_RETRIES = 2</code> and pass <code class=\"inline\">--dry-run</code> from the shell, or press <kbd>Cmd + Shift + T</kbd> to toggle the bilingual overlay immediately.</p>\n  <pre id=\"fenced-code\"><code>async function runWorker(queue) {\n  for (const job of queue) {\n    await executeSafely(job.id, { retry: 2 });\n  }\n}</code></pre>\n  <p id=\"doc-p2\">When the transport returns HTTP 429, inspect the <code class=\"inline\">Retry-After</code> header before scheduling the next dispatch cycle.</p>\n  <code class=\"block\" id=\"block-cmd\">npm run bench:comp:web -- --dry-run</code>\n</main>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#doc-h1",
+          "#doc-p1",
+          "#doc-p2"
+        ],
+        "excludedIds": [
+          "#fenced-code",
+          "#block-cmd"
+        ],
+        "expectRequested": [
+          "MAX_RETRIES = 2",
+          "--dry-run",
+          "Cmd + Shift + T",
+          "Retry-After"
+        ],
+        "expectNotRequested": [
+          "executeSafely",
+          "npm run bench:comp:web"
+        ]
+      },
+      "sha256": "0a341a0385a5cba23023922571ca8df38c933cb6db438b25815b8e7ad9568422"
+    },
+    {
+      "id": "c11-02-math-katex",
+      "order": 2,
+      "category": "dom-math-formula",
+      "title": "MathML, KaTeX rendered equations & scientific exponents",
+      "mode": "chrome-dom",
+      "targetLang": "zh-CN",
+      "invariants": [
+        "Native <math> MathML block and inline <math> elements are untouched by DOM translation",
+        "Explicit translate=\"no\" KaTeX display formula is excluded from translation",
+        "Scientific exponents (10^-6, E = mc^2) remain intact in original DOM",
+        "Honest audit of unmarked .katex-html (aria-hidden=true) extraction hygiene"
+      ],
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>C1.1-02 MathML, KaTeX & Scientific Exponents</title>\n<style>\n  body { font-family: Georgia, serif; margin: 0; padding: 24px; max-width: 740px; color: #1c1917; background: #ffffff; }\n  p { line-height: 1.7; margin: 0 0 16px; font-size: 16px; }\n  .math-display { display: block; text-align: center; margin: 16px 0; padding: 10px; background: #fafaf9; border-radius: 6px; }\n  .katex { font-family: KaTeX_Main, Times New Roman, serif; font-size: 1.1em; }\n  .katex-mathml { position: absolute; clip: rect(1px, 1px, 1px, 1px); padding: 0; border: 0; height: 1px; width: 1px; overflow: hidden; }\n</style>\n</head>\n<body>\n<main>\n  <h1 id=\"math-h1\">Spaced Repetition Retrievability and Decay</h1>\n  <p id=\"math-p1\">In power-law forgetting models, recall probability drops below 10<sup>-6</sup> only after extended intervals, whereas Einstein mass-energy equivalence writes E = mc<sup>2</sup> with an explicit superscript exponent.</p>\n  <div class=\"math-display\" id=\"mathml-block\">\n    <math id=\"native-math\" display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\">\n      <mrow><mi>R</mi><mo>(</mo><mi>t</mi><mo>,</mo><mi>S</mi><mo>)</mo><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><mi>t</mi><mrow><mn>9</mn><mi>S</mi></mrow></mfrac><mo>)</mo></mrow><mrow><mo>-</mo><mn>1</mn></mrow></msup></mrow>\n    </math>\n  </div>\n  <div class=\"math-display\" id=\"katex-guarded\" translate=\"no\">\n    <span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\">L(y, p) = -[y log(p) + (1 - y) log(1 - p)]</span></span>\n  </div>\n  <p id=\"math-p2\">When a document embeds an unmarked KaTeX span such as <span id=\"katex-inline-unmarked\" class=\"katex\"><span class=\"katex-mathml\"><math><mi>x</mi><mo>+</mo><mi>y</mi></math></span><span class=\"katex-html\" aria-hidden=\"true\">x + y = z</span></span> inside running prose, the visual formula nodes must stay intact in the source DOM.</p>\n</main>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#math-h1",
+          "#math-p1",
+          "#math-p2"
+        ],
+        "excludedIds": [
+          "#native-math",
+          "#katex-guarded"
+        ],
+        "expectNotRequested": [
+          "L(y, p)"
+        ],
+        "originalFormulaSelectors": [
+          "#native-math",
+          "#katex-guarded",
+          "#katex-inline-unmarked",
+          "#math-p1 sup"
+        ]
+      },
+      "sha256": "75fa303fac9b810417206708b0b3454564b448620fabf3d95712dd6e7a4e62c9"
+    },
+    {
+      "id": "c11-03-complex-table",
+      "order": 3,
+      "category": "dom-table-layout",
+      "title": "Complex colspan/rowspan financial summary table beside prose column",
+      "mode": "chrome-dom",
+      "targetLang": "zh-CN",
+      "invariants": [
+        "Translations inside <th>/<td> are injected INSIDE the cell (zero extra columns created)",
+        "Table total width does not bloat beyond baseline + 2px",
+        "Pure numeric cells ($142.8M, +18.4%) are skipped as untranslatable",
+        "colspan and rowspan attributes and cell counts stay identical"
+      ],
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>C1.1-03 Complex Financial Table</title>\n<style>\n  body { font-family: -apple-system, sans-serif; margin: 0; padding: 24px; color: #1c1917; background: #ffffff; }\n  .wrap { display: flex; gap: 24px; max-width: 980px; align-items: flex-start; }\n  .prose { flex: 1; min-width: 280px; }\n  table { border-collapse: collapse; width: 520px; table-layout: fixed; font-size: 14px; }\n  th, td { border: 1px solid #d4d4d8; padding: 8px 10px; text-align: left; vertical-align: top; }\n  th { background: #f4f4f5; font-weight: 600; }\n  .num { text-align: right; font-variant-numeric: tabular-nums; }\n</style>\n</head>\n<body>\n<div class=\"wrap\">\n  <div class=\"prose\">\n    <p id=\"tbl-prose\">Quarterly cloud infrastructure revenue accelerated while unit inference costs fell across all regional clusters during the fiscal period.</p>\n  </div>\n  <table id=\"fin-table\">\n    <thead>\n      <tr>\n        <th rowspan=\"2\" id=\"th-seg\">Operating Segment</th>\n        <th colspan=\"2\" id=\"th-fy\">Fiscal Year Performance</th>\n      </tr>\n      <tr>\n        <th id=\"th-rev\">Annual Revenue</th>\n        <th id=\"th-notes\">Regional Margin Notes</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr>\n        <td rowspan=\"2\" id=\"td-cloud\">Cloud Inference Services</td>\n        <td class=\"num\" id=\"td-num-1\">$142.8M</td>\n        <td id=\"td-note-1\">Direct API traffic grew faster than bundled subscriptions.</td>\n      </tr>\n      <tr>\n        <td class=\"num\" id=\"td-num-2\">+18.4%</td>\n        <td id=\"td-note-2\">Hardware utilization improved after disabling hidden thinking tokens.</td>\n      </tr>\n    </tbody>\n  </table>\n</div>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#tbl-prose",
+          "#th-seg",
+          "#th-fy",
+          "#th-rev",
+          "#th-notes",
+          "#td-cloud",
+          "#td-note-1",
+          "#td-note-2"
+        ],
+        "excludedIds": [
+          "#td-num-1",
+          "#td-num-2"
+        ],
+        "tableSelector": "#fin-table",
+        "cellIds": [
+          "#th-seg",
+          "#th-fy",
+          "#th-rev",
+          "#th-notes",
+          "#td-cloud",
+          "#td-note-1",
+          "#td-note-2"
+        ]
+      },
+      "sha256": "8ebe7a06ae5f25cfba6624a1ce4372cde6a076d54c4d6d87693d98fe9f36edce"
+    },
+    {
+      "id": "c11-04-flex-grid-cards",
+      "order": 4,
+      "category": "dom-flex-grid",
+      "title": "Flexbox/Grid news cards and sticky header navigation",
+      "mode": "chrome-dom",
+      "targetLang": "zh-CN",
+      "invariants": [
+        "Short top-nav links inside sticky <header><nav> are not duplicated or clipped",
+        "3-column CSS Grid cards keep translations strictly within card bounds",
+        "Flexbox horizontal metadata bar wraps translations onto own row without overflow",
+        "Zero horizontal overflow across 1280px desktop viewport"
+      ],
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>C1.1-04 Flex/Grid Cards & Sticky Header</title>\n<style>\n  * { box-sizing: border-box; }\n  body { font-family: -apple-system, sans-serif; margin: 0; color: #18181b; background: #fafafa; }\n  header { position: sticky; top: 0; height: 52px; background: #ffffff; border-bottom: 1px solid #e4e4e7; display: flex; align-items: center; padding: 0 24px; gap: 24px; z-index: 10; }\n  nav { display: flex; gap: 18px; }\n  nav a { color: #27272a; text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; }\n  main { max-width: 1080px; margin: 24px auto; padding: 0 24px; }\n  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }\n  .card { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }\n  .card h2 { font-size: 17px; margin: 0; line-height: 1.35; }\n  .card p { font-size: 14px; margin: 0; line-height: 1.55; color: #3f3f46; }\n  .meta-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; font-size: 12px; color: #52525b; border-top: 1px solid #f4f4f5; padding-top: 8px; }\n</style>\n</head>\n<body>\n<header id=\"sticky-hdr\">\n  <nav id=\"top-nav\">\n    <a id=\"nav-home\" href=\"#home\">Home</a>\n    <a id=\"nav-docs\" href=\"#docs\">Docs</a>\n    <a id=\"nav-bench\" href=\"#bench\">Benchmarks</a>\n  </nav>\n</header>\n<main>\n  <div class=\"cards\" id=\"card-grid\">\n    <article class=\"card\" id=\"card-1\">\n      <h2 id=\"c1-h\">Open Benchmarks Expose Hidden Reasoning Costs</h2>\n      <p id=\"c1-p\">Live API probes across sixteen hosts revealed tenfold latency spikes when thinking parameters remain untuned.</p>\n      <div class=\"meta-row\" id=\"c1-meta\"><span id=\"c1-author\">Engineering Research Team · Updated yesterday</span></div>\n    </article>\n    <article class=\"card\" id=\"card-2\">\n      <h2 id=\"c2-h\">On-Device Speech Recognition Cuts Latency</h2>\n      <p id=\"c2-p\">Running acoustic models locally eliminates round-trip upload lag and keeps microphone audio private on hardware.</p>\n      <div class=\"meta-row\" id=\"c2-meta\"><span id=\"c2-author\">Mobile Audio Group · Five minute read</span></div>\n    </article>\n    <article class=\"card\" id=\"card-3\">\n      <h2 id=\"c3-h\">Why Table Captions Break Naive Sibling Injection</h2>\n      <p id=\"c3-p\">CSS table-caption elements trigger anonymous table boxes whenever an extension inserts a sibling block outside the caption.</p>\n      <div class=\"meta-row\" id=\"c3-meta\"><span id=\"c3-author\">Layout Gate Notes · Verified in Chrome</span></div>\n    </article>\n  </div>\n</main>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#c1-h",
+          "#c1-p",
+          "#c2-h",
+          "#c2-p",
+          "#c3-h",
+          "#c3-p"
+        ],
+        "excludedIds": [
+          "#nav-home",
+          "#nav-docs",
+          "#nav-bench"
+        ],
+        "cardBounds": [
+          {
+            "unit": "#c1-h",
+            "card": "#card-1"
+          },
+          {
+            "unit": "#c1-p",
+            "card": "#card-1"
+          },
+          {
+            "unit": "#c2-h",
+            "card": "#card-2"
+          },
+          {
+            "unit": "#c2-p",
+            "card": "#card-2"
+          },
+          {
+            "unit": "#c3-h",
+            "card": "#card-3"
+          },
+          {
+            "unit": "#c3-p",
+            "card": "#card-3"
+          }
+        ],
+        "stickyHeaderId": "#sticky-hdr"
+      },
+      "sha256": "a1dca4ffd9697d4e98cffefb0a0c7ca0540cef435774a39178c2c5bd5e982b21"
+    },
+    {
+      "id": "c11-05-interaction-selection",
+      "order": 5,
+      "category": "dom-interaction-ux15",
+      "title": "Interactive links, buttons, contextmenu & text selection preservation (UX-15)",
+      "mode": "chrome-dom",
+      "targetLang": "zh-CN",
+      "invariants": [
+        "Direct and delegated <a> click handlers continue firing identically after bilingual injection",
+        "Native <button> remains untranslated and clickable without interception",
+        "contextmenu event is never defaultPrevented on page text or translations",
+        "Live programmatic text selection survives translation settling intact"
+      ],
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>C1.1-05 Interaction & Selection Preservation</title>\n<style>\n  body { font-family: Georgia, serif; margin: 0; padding: 24px; max-width: 680px; color: #1c1917; background: #ffffff; }\n  p, .blob { line-height: 1.65; margin: 0 0 16px; font-size: 16px; }\n  .blob { white-space: pre-wrap; }\n  button { font-family: -apple-system, sans-serif; padding: 8px 14px; font-size: 14px; cursor: pointer; }\n</style>\n</head>\n<body>\n<main>\n  <p id=\"int-p1\">Read the <a id=\"int-link-direct\" href=\"#methodology\">complete methodology specification</a> before comparing benchmark numbers across tiers.</p>\n  <div id=\"int-blob\" class=\"blob\">Paragraph one explains the frozen public test fixtures\nParagraph two links to the <a id=\"int-link-delegated\" data-track=\"1\" href=\"#sha\">SHA-256 verification ledger</a>\nParagraph three summarizes the independent replication steps</div>\n  <p id=\"int-sel-para\">Users frequently highlight technical phrases inside translated articles to copy citations or open the browser context menu.</p>\n  <button id=\"int-btn\" type=\"button\">Run Local Check</button>\n</main>\n<script>\n  const bump = (k) => { document.body.dataset[k] = String(parseInt(document.body.dataset[k] || '0', 10) + 1); };\n  document.getElementById('int-link-direct').addEventListener('click', (e) => { e.preventDefault(); bump('directClicks'); });\n  document.addEventListener('click', (e) => {\n    const a = e.target.closest && e.target.closest('a[data-track]');\n    if (a) { e.preventDefault(); bump('delegatedClicks'); }\n  });\n  document.getElementById('int-btn').addEventListener('click', () => bump('btnClicks'));\n  document.addEventListener('contextmenu', () => bump('ctxEvents'));\n</script>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#int-p1",
+          "#int-blob",
+          "#int-sel-para"
+        ],
+        "excludedIds": [
+          "#int-btn"
+        ],
+        "clickChecks": [
+          {
+            "sel": "#int-link-direct",
+            "counter": "directClicks"
+          },
+          {
+            "sel": "#int-link-delegated",
+            "counter": "delegatedClicks"
+          },
+          {
+            "sel": "#int-btn",
+            "counter": "btnClicks"
+          }
+        ],
+        "contextMenuSel": "#int-sel-para",
+        "selectionSel": "#int-sel-para"
+      },
+      "sha256": "e7ede3e8855df62bec3789c1a754c5c834af8a21a26eb70909b19414c839967c"
+    },
+    {
+      "id": "c11-06-mixed-cjk-en",
+      "order": 6,
+      "category": "target-language-skip-ux13",
+      "title": "CJK + EN mixed technical article (UX-13/14 target-language zero-leak skip)",
+      "mode": "chrome-dom",
+      "targetLang": "zh-CN",
+      "invariants": [
+        "English paragraphs are translated into zh-CN",
+        "Chinese target-language paragraphs render ZERO translation siblings",
+        "Chinese paragraphs (including mixed ZH+EN technical identifiers) send ZERO requests to the provider"
+      ],
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>C1.1-06 Mixed CJK and English Technical Article</title>\n<style>\n  body { font-family: -apple-system, PingFang SC, sans-serif; margin: 0; padding: 24px; max-width: 720px; color: #1c1917; background: #ffffff; }\n  p { line-height: 1.7; margin: 0 0 14px; font-size: 16px; }\n</style>\n</head>\n<body>\n<main>\n  <p id=\"en-p1\">Bilingual technical readers often browse release notes that mix English engineering explanations with Chinese commentary paragraphs.</p>\n  <p id=\"zh-p1\">这一段已经是简体中文目标语言，翻译引擎必须在发出网络请求之前直接跳过它，绝不产生重复译文或浪费额度。</p>\n  <p id=\"zh-mixed-p2\">开发者在本地使用 Chrome DevTools Protocol 调试扩展时，同样不应把包含少量英文术语的中文段落再次发往翻译接口。</p>\n  <p id=\"en-p2\">Skipping same-language paragraphs before network dispatch preserves both visual cleanliness and user API budgets.</p>\n</main>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#en-p1",
+          "#en-p2"
+        ],
+        "skippedTargetLangIds": [
+          "#zh-p1",
+          "#zh-mixed-p2"
+        ],
+        "expectRequested": [
+          "Bilingual technical readers",
+          "Skipping same-language paragraphs"
+        ],
+        "expectNotRequested": [
+          "这一段已经是简体中文",
+          "调试扩展时"
+        ]
+      },
+      "sha256": "11d7d8eba70bf2363db1ee5dc111d2a41c6815a0c707055827cc7b64166445b3"
+    },
+    {
+      "id": "c11-07-wiki-citations",
+      "order": 7,
+      "category": "dom-citations-footnotes",
+      "title": "Wikipedia-style inline superscript citations and numbered footnotes",
+      "mode": "chrome-dom",
+      "targetLang": "zh-CN",
+      "invariants": [
+        "Inline <sup><a href=\"#cite-1\">[1]</a></sup> citation anchors stay clickable and intact",
+        "Footnote <ol class=\"references\"> items translate cleanly while preserving citation order",
+        "Zero horizontal overflow and original citations retained verbatim"
+      ],
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>C1.1-07 Wikipedia-Style Citations & Footnotes</title>\n<style>\n  body { font-family: -apple-system, sans-serif; margin: 0; padding: 24px; max-width: 740px; color: #202122; background: #ffffff; }\n  p, li { line-height: 1.65; font-size: 15px; }\n  sup.reference { font-size: 0.78em; }\n  sup.reference a { color: #3366cc; text-decoration: none; }\n  ol.references { font-size: 13.5px; color: #3f3f46; padding-left: 22px; }\n</style>\n</head>\n<body>\n<main>\n  <h1 id=\"wiki-h1\">Simultaneous Machine Translation Evaluation</h1>\n  <p id=\"wiki-p1\">Simultaneous translation systems balance translation fidelity against ear-voice span latency during continuous speech.<sup class=\"reference\"><a id=\"cite-ref-1\" href=\"#cite-note-1\">[1]</a></sup></p>\n  <p id=\"wiki-p2\">Length-adaptive average lagging (LAAL) addresses bias when outputs are shorter or longer than reference transcriptions.<sup class=\"reference\"><a id=\"cite-ref-2\" href=\"#cite-note-2\">[2]</a></sup></p>\n  <h2 id=\"wiki-h2\">References</h2>\n  <ol class=\"references\">\n    <li id=\"cite-note-1\"><a href=\"#cite-ref-1\">^</a> Papi et al., Over-Generation Cannot Be Rewarded: Length-Adaptive Average Lagging for Simultaneous Speech Translation (2022).</li>\n    <li id=\"cite-note-2\"><a href=\"#cite-ref-2\">^</a> ACL 60/60 Evaluation Benchmark for Technical Domain Simultaneous Speech Translation (2023).</li>\n  </ol>\n</main>\n<script>\n  const bump = (k) => { document.body.dataset[k] = String(parseInt(document.body.dataset[k] || '0', 10) + 1); };\n  document.getElementById('cite-ref-1').addEventListener('click', (e) => { e.preventDefault(); bump('citeClicks'); });\n  document.getElementById('cite-ref-2').addEventListener('click', (e) => { e.preventDefault(); bump('citeClicks'); });\n</script>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#wiki-h1",
+          "#wiki-p1",
+          "#wiki-p2",
+          "#wiki-h2",
+          "#cite-note-1",
+          "#cite-note-2"
+        ],
+        "clickChecks": [
+          {
+            "sel": "#cite-ref-1",
+            "counter": "citeClicks"
+          },
+          {
+            "sel": "#cite-ref-2",
+            "counter": "citeClicks"
+          }
+        ]
+      },
+      "sha256": "4ac7621480e31017209f495e753ae37b063fb19392b667aefe662bb39295d855"
+    },
+    {
+      "id": "c11-08-long-article-viewport",
+      "order": 8,
+      "category": "viewport-first-latency",
+      "title": "Long 4034-word article viewport-first scheduling & scroll stability",
+      "mode": "chrome-dom-viewport",
+      "targetLang": "zh-CN",
+      "wordCount": 4034,
+      "invariants": [
+        "Initial viewport <article> paragraphs are dispatched and settled BEFORE offscreen tail paragraphs",
+        "Offscreen tail paragraphs (> 1.5x viewport height) are NOT eagerly fetched prior to scrolling (token economy)",
+        "Scrolling down incrementally triggers translation of newly visible paragraphs with zero horizontal overflow"
+      ],
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>C1.1-08 Long 3000-Word Technical Article</title>\n<style>\n  body { font-family: Georgia, serif; margin: 0; padding: 24px; color: #1f2328; background: #ffffff; }\n  .layout { display: grid; grid-template-columns: minmax(0, 720px) 240px; gap: 32px; max-width: 1000px; margin: 0 auto; }\n  main article p { line-height: 1.7; margin: 0 0 18px; font-size: 16px; }\n  main article h1 { font-size: 28px; margin: 0 0 16px; }\n  main article h2 { font-size: 20px; margin: 28px 0 12px; }\n  aside { font-family: -apple-system, sans-serif; font-size: 14px; color: #57606a; border-left: 1px solid #d0d7de; padding-left: 16px; }\n  footer { max-width: 1000px; margin: 40px auto 0; padding-top: 16px; border-top: 1px solid #d0d7de; font-size: 13px; color: #57606a; }\n</style>\n</head>\n<body>\n<div class=\"layout\">\n  <main>\n    <article id=\"long-article\">\n      <h1 id=\"long-title\">Engineering Viewport-First Bilingual Web Rendering at Scale</h1>\n      <section id=\"sec-1\"><h2>1. Distributed Consensus and Log Replication</h2>\n<p id=\"long-p-1\">Section 1, paragraph 1: Modern browser engineering requires disciplined management of consensus protocols whenever real-time annotations are injected into live documents. When teams measure state machine replication under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping quorum intersection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic leader election across desktop and mobile screens.</p>\n<p id=\"long-p-2\">Section 1, paragraph 2: Modern browser engineering requires disciplined management of consensus protocols whenever real-time annotations are injected into live documents. When teams measure state machine replication under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping quorum intersection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic leader election across desktop and mobile screens.</p>\n<p id=\"long-p-3\">Section 1, paragraph 3: Modern browser engineering requires disciplined management of consensus protocols whenever real-time annotations are injected into live documents. When teams measure state machine replication under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping quorum intersection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic leader election across desktop and mobile screens.</p>\n<p id=\"long-p-4\">Section 1, paragraph 4: Modern browser engineering requires disciplined management of consensus protocols whenever real-time annotations are injected into live documents. When teams measure state machine replication under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping quorum intersection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic leader election across desktop and mobile screens.</p>\n<p id=\"long-p-5\">Section 1, paragraph 5: Modern browser engineering requires disciplined management of consensus protocols whenever real-time annotations are injected into live documents. When teams measure state machine replication under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping quorum intersection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic leader election across desktop and mobile screens.</p>\n<p id=\"long-p-6\">Section 1, paragraph 6: Modern browser engineering requires disciplined management of consensus protocols whenever real-time annotations are injected into live documents. When teams measure state machine replication under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping quorum intersection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic leader election across desktop and mobile screens.</p>\n<p id=\"long-p-7\">Section 1, paragraph 7: Modern browser engineering requires disciplined management of consensus protocols whenever real-time annotations are injected into live documents. When teams measure state machine replication under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping quorum intersection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic leader election across desktop and mobile screens.</p>\n</section>\n      <section id=\"sec-2\"><h2>2. Browser Rendering Pipelines and Layout Thrashing</h2>\n<p id=\"long-p-8\">Section 2, paragraph 1: Modern browser engineering requires disciplined management of layout invalidation whenever real-time annotations are injected into live documents. When teams measure style recalculation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping compositor layers strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic frame budgets across desktop and mobile screens.</p>\n<p id=\"long-p-9\">Section 2, paragraph 2: Modern browser engineering requires disciplined management of layout invalidation whenever real-time annotations are injected into live documents. When teams measure style recalculation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping compositor layers strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic frame budgets across desktop and mobile screens.</p>\n<p id=\"long-p-10\">Section 2, paragraph 3: Modern browser engineering requires disciplined management of layout invalidation whenever real-time annotations are injected into live documents. When teams measure style recalculation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping compositor layers strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic frame budgets across desktop and mobile screens.</p>\n<p id=\"long-p-11\">Section 2, paragraph 4: Modern browser engineering requires disciplined management of layout invalidation whenever real-time annotations are injected into live documents. When teams measure style recalculation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping compositor layers strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic frame budgets across desktop and mobile screens.</p>\n<p id=\"long-p-12\">Section 2, paragraph 5: Modern browser engineering requires disciplined management of layout invalidation whenever real-time annotations are injected into live documents. When teams measure style recalculation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping compositor layers strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic frame budgets across desktop and mobile screens.</p>\n<p id=\"long-p-13\">Section 2, paragraph 6: Modern browser engineering requires disciplined management of layout invalidation whenever real-time annotations are injected into live documents. When teams measure style recalculation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping compositor layers strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic frame budgets across desktop and mobile screens.</p>\n<p id=\"long-p-14\">Section 2, paragraph 7: Modern browser engineering requires disciplined management of layout invalidation whenever real-time annotations are injected into live documents. When teams measure style recalculation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping compositor layers strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic frame budgets across desktop and mobile screens.</p>\n</section>\n      <section id=\"sec-3\"><h2>3. Streaming Speech Recognition and Endpointing</h2>\n<p id=\"long-p-15\">Section 3, paragraph 1: Modern browser engineering requires disciplined management of acoustic framing whenever real-time annotations are injected into live documents. When teams measure incremental decoding under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping endpoint detection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic revision stability across desktop and mobile screens.</p>\n<p id=\"long-p-16\">Section 3, paragraph 2: Modern browser engineering requires disciplined management of acoustic framing whenever real-time annotations are injected into live documents. When teams measure incremental decoding under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping endpoint detection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic revision stability across desktop and mobile screens.</p>\n<p id=\"long-p-17\">Section 3, paragraph 3: Modern browser engineering requires disciplined management of acoustic framing whenever real-time annotations are injected into live documents. When teams measure incremental decoding under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping endpoint detection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic revision stability across desktop and mobile screens.</p>\n<p id=\"long-p-18\">Section 3, paragraph 4: Modern browser engineering requires disciplined management of acoustic framing whenever real-time annotations are injected into live documents. When teams measure incremental decoding under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping endpoint detection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic revision stability across desktop and mobile screens.</p>\n<p id=\"long-p-19\">Section 3, paragraph 5: Modern browser engineering requires disciplined management of acoustic framing whenever real-time annotations are injected into live documents. When teams measure incremental decoding under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping endpoint detection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic revision stability across desktop and mobile screens.</p>\n<p id=\"long-p-20\">Section 3, paragraph 6: Modern browser engineering requires disciplined management of acoustic framing whenever real-time annotations are injected into live documents. When teams measure incremental decoding under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping endpoint detection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic revision stability across desktop and mobile screens.</p>\n<p id=\"long-p-21\">Section 3, paragraph 7: Modern browser engineering requires disciplined management of acoustic framing whenever real-time annotations are injected into live documents. When teams measure incremental decoding under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping endpoint detection strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic revision stability across desktop and mobile screens.</p>\n</section>\n      <section id=\"sec-4\"><h2>4. Document Structure Trees and Table Grid Recovery</h2>\n<p id=\"long-p-22\">Section 4, paragraph 1: Modern browser engineering requires disciplined management of tagged PDF structures whenever real-time annotations are injected into live documents. When teams measure cell span alignment under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping reading order inference strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic footnote anchoring across desktop and mobile screens.</p>\n<p id=\"long-p-23\">Section 4, paragraph 2: Modern browser engineering requires disciplined management of tagged PDF structures whenever real-time annotations are injected into live documents. When teams measure cell span alignment under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping reading order inference strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic footnote anchoring across desktop and mobile screens.</p>\n<p id=\"long-p-24\">Section 4, paragraph 3: Modern browser engineering requires disciplined management of tagged PDF structures whenever real-time annotations are injected into live documents. When teams measure cell span alignment under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping reading order inference strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic footnote anchoring across desktop and mobile screens.</p>\n<p id=\"long-p-25\">Section 4, paragraph 4: Modern browser engineering requires disciplined management of tagged PDF structures whenever real-time annotations are injected into live documents. When teams measure cell span alignment under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping reading order inference strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic footnote anchoring across desktop and mobile screens.</p>\n<p id=\"long-p-26\">Section 4, paragraph 5: Modern browser engineering requires disciplined management of tagged PDF structures whenever real-time annotations are injected into live documents. When teams measure cell span alignment under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping reading order inference strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic footnote anchoring across desktop and mobile screens.</p>\n<p id=\"long-p-27\">Section 4, paragraph 6: Modern browser engineering requires disciplined management of tagged PDF structures whenever real-time annotations are injected into live documents. When teams measure cell span alignment under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping reading order inference strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic footnote anchoring across desktop and mobile screens.</p>\n<p id=\"long-p-28\">Section 4, paragraph 7: Modern browser engineering requires disciplined management of tagged PDF structures whenever real-time annotations are injected into live documents. When teams measure cell span alignment under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping reading order inference strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic footnote anchoring across desktop and mobile screens.</p>\n</section>\n      <section id=\"sec-5\"><h2>5. Cryptographic Sync Logs and Local-First Storage</h2>\n<p id=\"long-p-29\">Section 5, paragraph 1: Modern browser engineering requires disciplined management of monotonic watermarks whenever real-time annotations are injected into live documents. When teams measure append-only chunks under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping conflict-free merging strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic storage quotas across desktop and mobile screens.</p>\n<p id=\"long-p-30\">Section 5, paragraph 2: Modern browser engineering requires disciplined management of monotonic watermarks whenever real-time annotations are injected into live documents. When teams measure append-only chunks under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping conflict-free merging strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic storage quotas across desktop and mobile screens.</p>\n<p id=\"long-p-31\">Section 5, paragraph 3: Modern browser engineering requires disciplined management of monotonic watermarks whenever real-time annotations are injected into live documents. When teams measure append-only chunks under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping conflict-free merging strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic storage quotas across desktop and mobile screens.</p>\n<p id=\"long-p-32\">Section 5, paragraph 4: Modern browser engineering requires disciplined management of monotonic watermarks whenever real-time annotations are injected into live documents. When teams measure append-only chunks under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping conflict-free merging strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic storage quotas across desktop and mobile screens.</p>\n<p id=\"long-p-33\">Section 5, paragraph 5: Modern browser engineering requires disciplined management of monotonic watermarks whenever real-time annotations are injected into live documents. When teams measure append-only chunks under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping conflict-free merging strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic storage quotas across desktop and mobile screens.</p>\n<p id=\"long-p-34\">Section 5, paragraph 6: Modern browser engineering requires disciplined management of monotonic watermarks whenever real-time annotations are injected into live documents. When teams measure append-only chunks under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping conflict-free merging strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic storage quotas across desktop and mobile screens.</p>\n<p id=\"long-p-35\">Section 5, paragraph 7: Modern browser engineering requires disciplined management of monotonic watermarks whenever real-time annotations are injected into live documents. When teams measure append-only chunks under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping conflict-free merging strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic storage quotas across desktop and mobile screens.</p>\n</section>\n      <section id=\"sec-6\"><h2>6. Spaced Repetition Memory Modeling and Calibration</h2>\n<p id=\"long-p-36\">Section 6, paragraph 1: Modern browser engineering requires disciplined management of retrievability decay whenever real-time annotations are injected into live documents. When teams measure stability estimation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping review load scheduling strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic log-loss calibration across desktop and mobile screens.</p>\n<p id=\"long-p-37\">Section 6, paragraph 2: Modern browser engineering requires disciplined management of retrievability decay whenever real-time annotations are injected into live documents. When teams measure stability estimation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping review load scheduling strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic log-loss calibration across desktop and mobile screens.</p>\n<p id=\"long-p-38\">Section 6, paragraph 3: Modern browser engineering requires disciplined management of retrievability decay whenever real-time annotations are injected into live documents. When teams measure stability estimation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping review load scheduling strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic log-loss calibration across desktop and mobile screens.</p>\n<p id=\"long-p-39\">Section 6, paragraph 4: Modern browser engineering requires disciplined management of retrievability decay whenever real-time annotations are injected into live documents. When teams measure stability estimation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping review load scheduling strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic log-loss calibration across desktop and mobile screens.</p>\n<p id=\"long-p-40\">Section 6, paragraph 5: Modern browser engineering requires disciplined management of retrievability decay whenever real-time annotations are injected into live documents. When teams measure stability estimation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping review load scheduling strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic log-loss calibration across desktop and mobile screens.</p>\n<p id=\"long-p-41\">Section 6, paragraph 6: Modern browser engineering requires disciplined management of retrievability decay whenever real-time annotations are injected into live documents. When teams measure stability estimation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping review load scheduling strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic log-loss calibration across desktop and mobile screens.</p>\n<p id=\"long-p-42\">Section 6, paragraph 7: Modern browser engineering requires disciplined management of retrievability decay whenever real-time annotations are injected into live documents. When teams measure stability estimation under constrained hardware budgets, they observe that eager whole-document processing creates unnecessary network contention, delays visible paint milestones, and consumes user API credits on paragraphs that the reader may never scroll down to inspect. By prioritizing viewport-visible content ahead of offscreen buffers and keeping review load scheduling strictly bounded inside incremental batches, client applications maintain smooth scroll responsiveness while preserving deterministic log-loss calibration across desktop and mobile screens.</p>\n</section>\n    </article>\n  </main>\n  <aside id=\"sidebar\">\n    <h3>Related Notes</h3>\n    <p id=\"aside-p-1\">Peripheral sidebar notes should yield priority to the primary article column inside the initial viewport.</p>\n    <p id=\"aside-p-2\">Measuring first-viewport settlement separately from offscreen tail work avoids wasting user tokens.</p>\n  </aside>\n</div>\n<footer id=\"page-footer\">\n  <p id=\"footer-p\">Published under CC0-1.0 for reproducible BM-Comp C1.1 long-article viewport scheduling verification.</p>\n</footer>\n</body>\n</html>",
+      "checks": {
+        "minWordCount": 3000,
+        "firstViewportIds": [
+          "#long-title",
+          "#long-p-1",
+          "#long-p-2"
+        ],
+        "offscreenTailIds": [
+          "#long-p-38",
+          "#long-p-40",
+          "#long-p-42"
+        ]
+      },
+      "sha256": "43a9393082d01d419acc04004287fe7dea32cde0c225b16e73e6a16d7344e134"
+    },
+    {
+      "id": "c11-09-dark-mode-contrast",
+      "order": 9,
+      "category": "dark-mode-contrast-ux17",
+      "title": "Dark-mode contrast audit & UX-17 computed font inheritance",
+      "mode": "chrome-dom-contrast",
+      "targetLang": "zh-CN",
+      "invariants": [
+        "UX-17 font inheritance: .mt-translation matches original fontFamily, fontSize, fontWeight, fontStyle, and lineHeight",
+        "Light-mode surface WCAG AA contrast >= 4.5:1 using out-of-the-box default palette",
+        "Dark-mode surface (#121212) WCAG AA contrast >= 4.5:1 audit using out-of-the-box default palette (honestly measured — no faking)"
+      ],
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>C1.1-09 Dark Mode Contrast & Font Inheritance</title>\n<style>\n  body { margin: 0; padding: 24px; background: #121212; color: #e8e6e3; font-family: Georgia, serif; }\n  .dark-zone { max-width: 720px; margin: 0 auto 28px; padding: 20px; background: #121212; border: 1px solid #2e2e2e; border-radius: 10px; }\n  .dark-zone h1 { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 26px; font-weight: 700; line-height: 1.3; margin: 0 0 12px; }\n  .dark-zone p { font-family: Georgia, serif; font-size: 17px; font-weight: 400; font-style: italic; line-height: 1.65; margin: 0; }\n  .light-zone { max-width: 720px; margin: 0 auto; padding: 20px; background: #ffffff; color: #1c1917; border-radius: 10px; }\n  .light-zone h2 { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 22px; font-weight: 700; line-height: 1.35; margin: 0 0 10px; }\n  .light-zone p { font-family: Georgia, serif; font-size: 16px; font-weight: 400; line-height: 1.6; margin: 0; }\n</style>\n</head>\n<body>\n  <section class=\"dark-zone\" id=\"dark-surface\">\n    <h1 id=\"dark-h1\">Dark Theme Technical Reader Headline</h1>\n    <p id=\"dark-p1\">Translations injected onto dark surfaces must preserve readable contrast without forcing users to squint at low-luminance text.</p>\n  </section>\n  <section class=\"light-zone\" id=\"light-surface\">\n    <h2 id=\"light-h2\">Light Theme Contrast Reference Card</h2>\n    <p id=\"light-p1\">The same default translation color on a light paper surface provides a baseline contrast comparison under identical font inheritance rules.</p>\n  </section>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#dark-h1",
+          "#dark-p1",
+          "#light-h2",
+          "#light-p1"
+        ],
+        "fontInheritIds": [
+          "#dark-h1",
+          "#dark-p1",
+          "#light-h2",
+          "#light-p1"
+        ],
+        "contrastTargets": [
+          {
+            "id": "#light-p1",
+            "bgHex": "#ffffff",
+            "surface": "light",
+            "minRatio": 4.5
+          },
+          {
+            "id": "#dark-p1",
+            "bgHex": "#121212",
+            "surface": "dark",
+            "minRatio": 4.5
+          }
+        ]
+      },
+      "sha256": "098db81cf185b0785a9d1fcab9d26640e1640f4895da4b381230c4384808e20b"
+    },
+    {
+      "id": "c11-10-table-caption-trap",
+      "order": 10,
+      "category": "dom-table-caption-pit08",
+      "title": "Table caption & Wikipedia-style display:table-caption overlap trap (PIT-08)",
+      "mode": "chrome-dom",
+      "targetLang": "zh-CN",
+      "invariants": [
+        "Both <table><caption> and <figure display:table><figcaption display:table-caption> inject translation inside caption",
+        "Translation top sits strictly below original caption text (zero overlap onto caption text)",
+        "Zero horizontal overflow"
+      ],
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>C1.1-10 Table Caption Overlap Trap (PIT-08)</title>\n<style>\n  body { font-family: -apple-system, sans-serif; margin: 0; padding: 24px; max-width: 740px; color: #1c1917; background: #ffffff; }\n  p { line-height: 1.6; margin: 0 0 16px; }\n  figure.thumb { display: table; margin: 0 0 20px; border: 1px solid #e4e4e7; padding: 8px; }\n  figure.thumb figcaption { display: table-caption; caption-side: bottom; font-size: 14px; padding-top: 6px; color: #3f3f46; }\n  .thumb-img { width: 320px; height: 84px; background: #e4e4e7; }\n  table.metrics { border-collapse: collapse; width: 480px; margin-bottom: 16px; }\n  table.metrics caption { caption-side: top; text-align: left; font-weight: 600; padding-bottom: 6px; }\n  table.metrics th, table.metrics td { border: 1px solid #d4d4d8; padding: 6px 10px; }\n</style>\n</head>\n<body>\n<main>\n  <p id=\"cap-lead\">Both semantic HTML table captions and CSS table-caption figure descriptions must render translations strictly underneath original caption lines.</p>\n  <figure class=\"thumb\" id=\"cap-fig\">\n    <div class=\"thumb-img\"></div>\n    <figcaption id=\"cap-figcaption\">Measured retention probability decay curve across spaced repetition review intervals.</figcaption>\n  </figure>\n  <table class=\"metrics\" id=\"cap-table\">\n    <caption id=\"cap-table-caption\">Table 1: Verified layout invariants across rendered table containers</caption>\n    <thead><tr><th id=\"cap-th1\">Invariant Name</th><th id=\"cap-th2\">Observed Status</th></tr></thead>\n    <tbody><tr><td id=\"cap-td1\">Caption non-overlap check</td><td id=\"cap-td2\">Passed inside caption box</td></tr></tbody>\n  </table>\n</main>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#cap-lead",
+          "#cap-figcaption",
+          "#cap-table-caption",
+          "#cap-th1",
+          "#cap-th2",
+          "#cap-td1",
+          "#cap-td2"
+        ],
+        "captionIds": [
+          "#cap-figcaption",
+          "#cap-table-caption"
+        ]
+      },
+      "sha256": "d0b1cd4c4c7d28e0ac139dba538e6f250cdd5598f4eaaafa874614874cbebf78"
+    },
+    {
+      "id": "c11-11-youtube-subtitle-60s",
+      "order": 11,
+      "category": "web-subtitle-engine",
+      "title": "YouTube-style 60s sliding-window bilingual subtitle readiness & single-line paging",
+      "mode": "subtitle-sim",
+      "targetLang": "zh-CN",
+      "invariants": [
+        "Real production TranslationCore + SubtitleAdapter steady-state 60s lookahead hit rate = 100%",
+        "UX-09 single-line budget compliance = 100% across desktop & mobile viewports (0 overflows)",
+        "UX-12 zero silent drops under injected HTTP 500 & empty-body starvation faults",
+        "UX-13 same-language cues skipped with 0 leaked API calls"
+      ],
+      "sourceDatasetRef": "eval/bench/datasets/web-context-public-v1.json",
+      "sha256": "1a8bd1644debde2cd7ca65b4e68221cee09f176ad64b1e9b5792716006769048"
+    },
+    {
+      "id": "c11-12-privacy-byok-oss",
+      "order": 12,
+      "category": "architecture-privacy-economics",
+      "title": "Zero-subscription, local-BYOK privacy, multi-platform & open-source audit matrix",
+      "mode": "spec-audit",
+      "invariants": [
+        "License verified in package.json & LICENSE (GPL-3.0-or-later)",
+        "Direct BYOK provider registry verified in build/providers.config.js (global + china flavors)",
+        "Zero mandatory subscription & free-tier capability comparison strictly separates self-measured vs verified-product-spec"
+      ],
+      "sha256": "ffcae0cd2e41177e3c0165ade3ef6be88c2a8d3d036844def9312337325a1771"
+    }
+  ]
+}
