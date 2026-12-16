@@ -103,6 +103,17 @@ function validateLedger(ledger, rootDir = ROOT) {
   }
 
   errors.push(...checkTextHygiene(JSON.stringify(ledger), 'ledger'));
+
+  const mtPath = path.join(rootDir, 'bench', 'results', 'models', 'model-mt-v1.json');
+  if (fs.existsSync(mtPath)) {
+    const mt = JSON.parse(fs.readFileSync(mtPath, 'utf8'));
+    if (mt.schema !== 'belliedmonkey.bm-bench-model-mt.v1') fail('model-mt-v1: invalid schema');
+    if (mt.freeCreditSpendUsd !== 0) fail('model-mt-v1: freeCreditSpendUsd must be 0');
+    if (!Array.isArray(mt.models) || mt.models.length === 0) fail('model-mt-v1: models must be non-empty');
+    if (typeof mt.semanticHumanReview !== 'number' || mt.semanticHumanReview < 0) fail('model-mt-v1: semanticHumanReview invalid');
+    errors.push(...checkTextHygiene(JSON.stringify(mt), 'model-mt-v1'));
+  }
+
   return errors;
 }
 

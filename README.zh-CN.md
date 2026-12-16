@@ -279,11 +279,19 @@ Web Component 也覆盖了 —— 开放的 shadow root 会被遍历，所以把
 
 | 赛道 | 覆盖范围 | 语料轨 | 核心自测事实（`self-measured`） | 证据档案 |
 |---|---|---|---|---|
-| **`BM-Model`** | 真实端点参数、思维链税、ASR/S2S 与翻译模型 | `Track-P` / `Track-S` | **16 家 API Host × 74 组实测**（`19 采纳 · 34 否决`）；千问 `glm-4.6` `68.9s → 4.2s`（**快 16.6×**）、`kimi-k2.6` `27.3s → 3.3s`（**快 8.1×**）、修复 `gpt-5-mini` 0 字饿死；M2 多模型翻译帕累托榜已就绪待跑 | [`docs/model-recommendations.md`](docs/model-recommendations.md) · [`models/README.md`](models/README.md) |
+| **`BM-Model`** | 真实端点参数、思维链税、ASR/S2S 与翻译帕累托 | `Track-P` / `Track-S` | **16 家 Host × 74 组探针**；**M2 9 款现网模型实测**（`972` 次调用、`1,568` 次双盲评委、`$0.94` BYOK）：`deepseek-v4-flash` 领跑网页段 `P_PAGE`（`98.1%` / `979ms` / `$0.0045/万字`）与流式分句 `P_SEG`（`100%`），`gemini-3.7-flash` 领跑噪声 ASR 纠错（`80.6%`）与综合（`89.8% ± 1.3pp`）；**当场抓出 4 处现网配置/预算缺陷** | [`M2 实测报告`](docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md) · [`docs/model-recommendations.md`](docs/model-recommendations.md) · [`models/README.md`](models/README.md) |
 | **`BM-Realtime`** | 实时听译与实时字幕端到端 | `Track-P` / `Track-R` | 真机 iPhone 纯非诊 4 轮（`DIAG_SYMS=0`，`$0.0239`）：重复 `0.00%`、丢句首 `4.08% → 0.76%`、切坏 `5.26% → 0.00%`、降级 `10.53% → 1.33%`、`abbr2 1/4 → 4/4`；**218/218** 条 Swift 实代码回放全绿 | [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) · [`docs/cascade-segment-contract.md`](docs/cascade-segment-contract.md) |
 | **`BM-Web`** | 网页双语与视频/播客字幕 | `Track-R` | **45/45** 个真实无头 Chrome 布局回归夹具全绿，`DomSegmenter` **0** 条站点专属选择器，深浅色 WCAG AA 对比度全过 | [`docs/baselines/forms/web.md`](docs/baselines/forms/web.md) |
 | **`BM-Docs`** | PDF / DOCX / OCR 文档阅读器 | `Track-P` | 4 份英国政府 OGL v3.0 公开文档可重复结构抽取：Ofsted DOCX `14` 表 / `254` 格 / `rowspanSum 258`、PDF `9` 数据表页对齐、DWP DOCX `139/139` 列表层级保留 | [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md) |
 | **`BM-UX`** | App 16 格交互响应 RT 与 Swift `/perf` | `Track-S` | Tier 0+1 共 12/16 格实测（`$0`）：Tier 0 1× **`74/74 全绿`（`0 卡顿`）**；Mac 打开设置 **`185ms → 34ms`（5.4×）**；`tts-probe` 主线程 **`85.9ms → 0.07ms`（1,400×）**；Keychain 峰值 **`38.1ms → 0.03ms`（1,270×，`main=0`）** | [`docs/baselines/app-rt-before-after.md`](docs/baselines/app-rt-before-after.md) |
+
+### 9 款现网翻译模型应用契约帕累托实测（`BM-Model M2`，实付 `$0.94`）
+
+<p align="center">
+  <img src="bench/results/charts/bm-bench-mt-pareto.svg" alt="BM-Model M2 9 款现网翻译模型质量×延迟×成本帕累托实测" width="840">
+</p>
+
+> **没有任何一款模型通吃 3 套真实应用提示词**（`36` 条开源冻结样本 × `N=3` = `972` 次真实调用、双盲评委 + `entity-check.js`，`semanticHumanReview=0`，40 条人工盲审表已导出）：网页翻译 `deepseek-v4-flash` 与 `gpt-5-mini` 并列第一（`98.1%`），前者快 `3.8×`（`979ms`）、便宜 `8.7×`（`$0.0045/万字`），`qwen3.8-flash` 更低至 `$0.0011/万字`（`96.3%`）；而真实噪声 ASR 听译纠错 `google/gemini-3.7-flash` 断层领先（`80.6%`，注：含 FLEURS 潜在重叠声明）。本次跑分同时抓出 **4 处线上真实坑**（`gpt-5-mini` 在 512 tok 听译预算上 `41.7%` 饿死、`gemini-3.1-flash-lite` 误中前缀狂烧 2.6 万思考 token、`kimi-k2.6` 拒收 `temperature=0.3`、`qwen-mt-turbo` 404）。详见 [`bm-bench-m2-mt-pareto-20261216/REPORT.md`](docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md)。
 
 ### 我们实测后决定不采用的明星模型
 

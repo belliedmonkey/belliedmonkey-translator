@@ -9,10 +9,10 @@
 
 ## 轴
 
-- **fast** —— 速度优先 —— 按实测墙钟时间选（同一段 870 字正文，每项两遍）
-- **cheap** —— 便宜优先 —— 按实测单次成本选
+- **fast** —— 速度优先 —— 按实测墙钟时间选（同一段 870 字正文，每项两遍；并附 BM-Bench M2 实测 P50）
+- **cheap** —— 便宜优先 —— 按实测单次成本选（并附 BM-Bench M2 每万字美元实测）
 - **default** —— 默认 —— 注册表里出货的那个，兼顾速度、稳定与「不用配就能用」
-- **quality** —— 效果优先 —— **未做质量评测**，依据是厂商定位/模型规模，不是我们的测量
+- **quality** —— 效果优先 —— chat 轴已由 BM-Bench M2 实测支撑（36 条冻结 Track-P × N=3 双盲评委 + entity-check，semanticHumanReview=0 盲审待补）；speech 轴仍为未测判断（judgment）
 
 ## 推荐
 
@@ -22,9 +22,9 @@
 
 | 轴 | 模型 | 依据 | 为什么 |
 |---|---|---|---|
-| default | `google/gemini-3.7-flash` | default | 注册表的 defaultModel。选它而不是更便宜的 flash-lite，是因为 model-params 里有为它准备的降档行（openrouter-thinking）—— 换一个没有对应行的模型，用户会安静地拿到最慢那一档。实测降档后 2.9–3.3 秒 / 思考 0。 |
-| cheap | `google/gemini-3.1-flash-lite` | cost | 能力探针实测单次 $0.0000065、573ms —— 目录里最便宜的可用文本模型之一。**注意它不在 openrouter-thinking 行的前缀里**，所以不发降档参数；探针那次没观察到它思考，但没做过长正文的参数实测。 |
-| quality | `openai/gpt-5-mini` | judgment | **这是判断不是测量** —— 我们没有质量评测。依据是它在台账里有完整的参数实测（reasoning:{effort:low}，基线 9146ms/704tok → 4255ms/192tok），且属于厂商的推理系列。想要更强就换更大的型号，代价是更慢更贵。 |
+| default | `google/gemini-3.7-flash` | default | 注册表的 defaultModel。台账降档后 2.9–3.3 秒 / 思考 0。2026-12-16 BM-Bench M2 实测综合第一（89.8% ± 1.3pp）：P_PAGE 92.6%（P50 2494ms）、实时听译纠错 P_CORRECT 80.6%（领先第二名 +33.4pp，注：FLEURS 潜在重叠待非 FLEURS 音频复核）、P_SEG 100.0%，实付 $0.0316/万字。 |
+| cheap | `google/gemini-3.1-flash-lite` | cost | 能力探针裸打单次 $0.0000065、573ms。**2026-12-16 BM-Bench M2 抓出真实参数坑**：它实际命中了 `openrouter-thinking` 的 `google/gemini` 前缀，导致推理被意外打开（108 次烧掉 26,291 思考 token，实付涨到 $0.0253/万字、P_PAGE 87.0%）。在单独排除前缀并重跑 /perf-tune 前，请勿把它当成便宜挡。 |
+| quality | `openai/gpt-5-mini` | quality | 2026-12-16 BM-Bench M2（`bm-bench-m2-mt-pareto-20261216`，`semanticHumanReview=0`）实测：**网页段落 `P_PAGE` 98.1% ± 1.5pp（并列第一）**、`entity-check` 失败率 3.0%、`威廉一世` 原文忠实度 3/3，实付 $0.0391/万字、P50 3722ms。**重要限制**：在实时听译 `P_CORRECT`（512 token 预算）上，`reasoning:{effort:low}` 仍会烧掉 448–512 思考 token，导致 15/36 次被饿死（16.7% 通过）—— 实时听译请改用 `google/gemini-3.7-flash`。 |
 
 **转写（「说」题）**
 
@@ -46,9 +46,9 @@
 
 | 轴 | 模型 | 依据 | 为什么 |
 |---|---|---|---|
-| default | `qwen-plus` | default | 注册表的 defaultModel。能力探针实测 368ms / 33 出参 tok，本来就不思考。 |
-| fast | `qwen-mt-turbo` | latency | 实测 268ms / 37 tok，这批里最快。翻译专用模型：它**不收 system 消息**（用普通对话形状打过去会被拒「Role must be in [user, assistant]」），所以只有走 wire-format 的模型级形状覆写才用得上 —— 那条覆写就是为它存在的。 |
-| quality | `qwen3.8-max` | judgment | **判断不是测量**。依据是厂商把它定位为旗舰。实测 1.9–2.0 秒 / 131 tok（短句），长正文没单独测参数 —— 但它落在 dashscope 通行行里，会收到 enable_thinking:false。 |
+| default | `qwen-plus` | default | 注册表的 defaultModel。2026-12-16 BM-Bench M2 实测综合 76.9% ± 1.7pp（9 款模型第二）：P_PAGE 90.7%、P_CORRECT 47.2%、P_SEG 94.4%（格式 100% 合规），按公开目录价约 $0.0025/万字，思考 0。 |
+| fast | `qwen-mt-turbo` | latency | 2026-08 台账实测 268ms / 37 tok（翻译专用，不收 system 消息，不能做实时听译纠错）。**注意**：2026-12-16 现网探针返回 HTTP 404 `model_not_found`（已建跟进单重核目录）；当前中国版快且便宜的实测可用替代是 `qwen3.8-flash`（BM-Bench M2 P_PAGE 96.3%、P50 1670ms、约 $0.0011/万字）。 |
+| quality | `qwen3.8-max` | quality | 2026-12-16 BM-Bench M2（`bm-bench-m2-mt-pareto-20261216`，`semanticHumanReview=0`）实测：DashScope 侧综合质量稳健（75.9% ± 1.7pp）、**P_PAGE 96.3% ± 1.5pp**、格式 100% 合规、`entity-check` 失败率仅 2.8%（全场最低之一）、`威廉一世` 原文忠实度 3/3，关思考后思考 0、约 $0.0116/万字、P50 3071ms。 |
 
 **转写（「说」题）**
 
@@ -68,17 +68,14 @@
 
 | 轴 | 模型 | 依据 | 为什么 |
 |---|---|---|---|
-| default | `deepseek-v4-flash` | default | 注册表的 defaultModel，也是全仓验证基线。台账里 thinking:{type:disabled} 采纳（3549ms → 1126ms，思考 278 → 0 tok）；没关思考时它在为每一句思考。 |
+| default | `deepseek-v4-flash` | default | 注册表的 defaultModel，也是全仓验证基线。关思考后思考 0。2026-12-16 BM-Bench M2 实测：**网页段落 P_PAGE 98.1%（并列第一）**、**流式分句 P_SEG 100.0%（第一）**、**P50 979ms（全场最快）**、`entity-check` 失败率 2.8%、`威廉一世` 忠实度 3/3，约 $0.0045/万字；但对重度错字 ASR 纠错 `P_CORRECT` 偏弱（25.0%）。 |
 | fast | `deepseek-v4-flash` | latency | **对话·实时听译的「修正 + 翻译」一次调用（T:/X: 两行契约，不是 870 字正文）**上量的：Mac p50 112 / p90 180 ms，标签合规 100%，本机转写修正后 zh CER 12.7% → 6.2%（有声书）、17.8% → 10.0%（对话），en WER 2.7% → 1.9% —— 2026-09-12 横扫 16 个候选里**最快也最准**。真机（iPhone 14 Pro，家用 Wi-Fi 无代理）同一调用 p50 811–941 ms，仍是手机上能连到的候选里最快的：dashscope qwen3.8-flash 960、qwen-plus 1125、OpenRouter mistral-small 1215、豆包 1842、glm-4-flash 2732 ms；OpenRouter 的 gemini-3.1-flash-lite / gpt-5-nano 对手机答 403「not available in your region」，Gemini / OpenAI 直连从手机根本连不上。专用翻译模型 qwen-mt-turbo 从手机 312 ms，但它做不了修正（不收 system 消息），只能当并行的临时译文腿。 |
 
-## 我们**没有**测过的
+## 质量实测状态与我们**尚未**测过的
 
-- **翻译质量。** 没有评测集、没有人工打分、没有 A/B。所以 `quality` 轴上每一条的
-  依据都是 `judgment`（厂商定位 / 模型规模），不是我们的测量。要把它变成可测的，
-  需要一个固定的评测集（同一批段落 × 多语言）加一个可复现的判分方式。
-- **转写准确率。** 只用一句「The quick brown fox jumps over the lazy dog.」比对过，
-  那能抓住「引擎在瞎猜」，抓不住「口音下掉词率」这类差异。
-- **朗读音质。** 只验到「浏览器能解码出声音、时长合理」。
+- **翻译质量（已首轮自动化实测 · 人审待补）。** 2026-12-16 已完成 BM-Bench M2（9 款模型 × 36 条冻结 `Track-P` 样本 × `N=3` 重复，共 972 次翻译调用 + 1,568 次双盲评委 + `entity-check.js`，详见 `docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md` 与 `docs/benchmarks.md`）。因此 `chat` 的 `quality` 轴已升级为 `basis: quality`，但 `semanticHumanReview=0`（40 条盲审表已导出待人审完成）。
+- **转写准确率（宽口音/噪声）。** 公开 FLEURS/ASCEND 36 条已有专项对比，但完整多口音/嘈杂场景仍待扩展。
+- **朗读音质（TTS MOS）。** 仍只验到「浏览器能解码出声音、时长合理」，因此 `speech` 的 `quality` 轴维持 `judgment`。
 
 ## 实测台账（全部）
 

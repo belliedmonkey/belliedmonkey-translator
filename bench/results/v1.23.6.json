@@ -1,6 +1,6 @@
 {
   "schema": "belliedmonkey.bm-bench.v1",
-  "benchVersion": "1.0.0-phase0",
+  "benchVersion": "1.0.0-phase1",
   "appVersion": "1.23.6",
   "generatedOn": "2026-12-16",
   "compositeScore": null,
@@ -24,13 +24,13 @@
   "suites": {
     "BM-Model": {
       "title": "Model & Live Endpoint Arena",
-      "status": "partial",
+      "status": "measured",
       "tracks": ["Track-P", "Track-S"],
       "provenance": "self-measured",
-      "measuredDate": "2026-12-12",
+      "measuredDate": "2026-12-16",
       "humanAuditCount": 16,
-      "costUsd": 8.01,
-      "summary": "74 live endpoint probes across 16 API hosts (19 adopted, 34 rejected); 4 flagship/local models formally rejected on measured head-to-head evals; M2 multi-model App-contract translation quality Pareto sweep queued for Phase 1.",
+      "costUsd": 8.95,
+      "summary": "74 live endpoint probes across 16 API hosts (19 adopted, 34 rejected); M2 App-contract translation Pareto across 9 live models (36 frozen Track-P items x N=3 = 972 calls, 1,568 dual-judge verdicts, $0.94 BYOK, $0 free credit): deepseek-v4-flash ties #1 P_PAGE (98.1%) & #1 P_SEG (100%) at 979ms/$0.0045 per 10k chars; gemini-3.7-flash leads overall (89.8% +/-1.3pp) & noisy-ASR P_CORRECT (80.6%); 4 live production bugs caught.",
       "subSuites": {
         "M1_endpointProbes": {
           "status": "measured",
@@ -38,10 +38,11 @@
           "dynamicSource": "build/perf-ledger.config.js"
         },
         "M2_translationPareto": {
-          "status": "phase1-ready",
+          "status": "measured",
           "track": "Track-P",
           "dataset": "eval/bench/datasets/model-mt-public-v1.json",
-          "note": "Queued for Phase 1 (<= $2-3 BYOK, N=3 repeated sampling + entity-check + calibrated dual judges + 30-50 human review anchor)."
+          "resultsFile": "bench/results/models/model-mt-v1.json",
+          "note": "9 live models across 5 providers x 36 frozen Track-P items x N=3 repeats (972 calls, 1,568 dual-judge verdicts, $0.9408 BYOK, $0.00 free credit, semanticHumanReview=0 with 40-item blind worksheet exported)."
         },
         "M3_asrAndS2S": {
           "status": "measured",
@@ -55,6 +56,7 @@
         }
       },
       "evidenceDocs": [
+        "docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md",
         "docs/model-recommendations.md",
         "models/README.md",
         "models/gemini-4-live-translate.md",
@@ -63,8 +65,9 @@
         "models/apple-translation-lowlatency.md"
       ],
       "limitations": [
-        "M2 multi-model App-contract translation quality axis is not yet measured (currently vendor-positioning judgment in docs/model-recommendations.md); queued for Phase 1.",
-        "Human blind review count (16 sources) covers BEL-256 Hy-MT2 vs qwen3.7-plus; broader multi-model semantic human review remains queued."
+        "M2 uses calibrated dual LLM judges (gpt-4.1-mini + qwen3-235b) + deterministic entity-check.js; M2 semanticHumanReview=0 until the exported 40-item blind human worksheet is completed.",
+        "google/gemini-3.7-flash's +33pp lead on FLEURS-derived P_CORRECT may combine stronger phonetic-context repair with potential pretraining overlap on Google's public FLEURS sentences; non-FLEURS held-out ASR clips are queued for Phase 2.",
+        "Human blind review count (16 sources) currently covers BEL-256 Hy-MT2 vs qwen3.7-plus; M4 TTS MOS blind testing remains queued for Phase 2."
       ]
     },
     "BM-Realtime": {

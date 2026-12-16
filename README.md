@@ -323,11 +323,19 @@ sounds and is why the architecture looks unusual. See
 
 | Track | Scope | Corpus | Measured Highlights (`self-measured`) | Evidence |
 |---|---|---|---|---|
-| **`BM-Model`** | Live API params, thinking-token tax, ASR/S2S & MT | `Track-P` / `Track-S` | **74 live probes / 16 hosts** (`19 adopted · 34 rejected`); DashScope `glm-4.6` `68.9s → 4.2s` (**16.6×**), `kimi-k2.6` `27.3s → 3.3s` (**8.1×**), `gpt-5-mini` 0-char starvation fixed; M2 multi-model MT quality Pareto queued | [`docs/model-recommendations.md`](docs/model-recommendations.md) · [`models/README.md`](models/README.md) |
+| **`BM-Model`** | Live API params, thinking-token tax, ASR/S2S & MT Pareto | `Track-P` / `Track-S` | **74 live probes / 16 hosts**; **M2 9-model Pareto** (`972` calls, `1,568` dual-judge verdicts, `$0.94` BYOK): `deepseek-v4-flash` ties #1 `P_PAGE` (`98.1%`, `979ms`, `$0.0045/10k`) & #1 `P_SEG` (`100%`), `gemini-3.7-flash` leads noisy-ASR `P_CORRECT` (`80.6%`) & overall (`89.8% ± 1.3pp`); **4 live prod bugs caught** | [`M2 Report`](docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md) · [`docs/model-recommendations.md`](docs/model-recommendations.md) · [`models/README.md`](models/README.md) |
 | **`BM-Realtime`** | Live Interpret & Live Subtitles E2E | `Track-P` / `Track-R` | Physical iPhone (`DIAG_SYMS=0`, 4 rounds, `$0.0239`): `dup 0.00%`, `drop 4.08% → 0.76%`, `badCut 5.26% → 0.00%`, `fallback 10.53% → 1.33%`, `abbr2 1/4 → 4/4`; **218/218** Swift replay assertions | [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) · [`docs/cascade-segment-contract.md`](docs/cascade-segment-contract.md) |
 | **`BM-Web`** | Bilingual webpages & video/podcast subtitles | `Track-R` | **45/45** real headless Chrome layout fixtures pass, **0** per-site selectors in `DomSegmenter`, WCAG AA dark/light contrast gate green | [`docs/baselines/forms/web.md`](docs/baselines/forms/web.md) |
 | **`BM-Docs`** | PDF, DOCX & OCR document reader | `Track-P` | Repeatable structure extraction verified on **4 UK OGL v3.0 docs** (Ofsted DOCX `14` tables / `254` cells / `rowspanSum 258`, PDF `9` data-table pages, DWP DOCX `139/139` list markers) | [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md) |
 | **`BM-UX`** | App UI responsiveness RT & Swift `/perf` | `Track-S` | 12/16 Tier 0+1 cells (`$0`): Tier 0 1× **`74/74 OK` (`0 jank`)**; Mac Settings **`185ms → 34ms` (5.4×)**; `tts-probe` **`85.9ms → 0.07ms` (1,400×)**; Keychain peak **`38.1ms → 0.03ms` (1,270×, `main=0`)** | [`docs/baselines/app-rt-before-after.md`](docs/baselines/app-rt-before-after.md) |
+
+### 9-Model App-Contract Translation Pareto (`BM-Model M2`, `$0.94` BYOK)
+
+<p align="center">
+  <img src="bench/results/charts/bm-bench-mt-pareto.svg" alt="BM-Model M2 App-Contract Translation Quality vs Latency vs Cost Pareto" width="840">
+</p>
+
+> **No single winner across all 3 real prompts** (`36` frozen open-licensed items × `N=3` = `972` calls, calibrated dual blind judges, `semanticHumanReview=0` with 40-item blind sheet exported): `deepseek-v4-flash` ties #1 on webpage paragraphs (`98.1%`, `979ms`, `$0.0045/10k chars`) and streaming JSON (`100%`), `qwen3.8-flash` hits `96.3%` webpage quality at `$0.0011/10k`, while `google/gemini-3.7-flash` dominates noisy-ASR repair (`80.6%`, FLEURS overlap caveat noted). Running M2 also caught **4 live production bugs** (`gpt-5-mini` starving `41.7%` of 512-tok Live Interpret calls, `gemini-3.1-flash-lite` prefix-triggered `26k` thinking tokens, `kimi-k2.6` temp 0.3 HTTP 400, `qwen-mt-turbo` HTTP 404). Full ledger: [`bm-bench-m2-mt-pareto-20261216/REPORT.md`](docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md).
 
 ### Models We Benchmarked & Rejected
 
