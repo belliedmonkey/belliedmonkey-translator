@@ -109,12 +109,12 @@ describe('BEL-20 区间并集与零长点', () => {
 });
 
 describe('BEL-20 旧路 TERM 与模型路硬切', () => {
-  test('SEG_ABBR 只让硬切保住 Mr./p.m.；旧路 TERM 仍切成三句', () => {
+  test('SEG_ABBR 同时保住硬切与旧路 makeStreamCutter 的 Mr./p.m.（BEL-407 PROD-R2-06）', () => {
     const s = 'Mr. Smith arrived at 5 p.m. yesterday.';
     deepEq(C.hardCutSentences(s), [s]);
     const { sc, out } = cutter();
     sc.add('en-US', s);
-    deepEq(out.map((x) => x.s), ['Mr.', 'Smith arrived at 5 p.m.', 'yesterday.']);
+    deepEq(out.map((x) => x.s), [s]);
   });
   test('旧路按片回溯；片内被标点切开则不可用；空隙仍交出文字', () => {
     const one = cutter();
