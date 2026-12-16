@@ -1,0 +1,929 @@
+{
+  "schema": "belliedmonkey.bm-bench-docs.v1",
+  "generatedOn": "2026-12-16",
+  "benchVersion": "1.0.0-phase2",
+  "suite": "BM-Docs",
+  "tracks": [
+    "Track-P"
+  ],
+  "provenance": "self-measured",
+  "officialRun": false,
+  "qualityPass": false,
+  "semanticHumanReview": 0,
+  "freeCreditSpendUsd": 0,
+  "frozenSet": {
+    "id": "bel251-lp-documents-20261208-v2",
+    "path": "eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json",
+    "license": "Open Government Licence v3.0",
+    "totalCatalogDocs": 4,
+    "liveVerifiedDocs": 3,
+    "unavailableDocsCount": 1
+  },
+  "extraction": {
+    "allLiveAnchorsMatch": true,
+    "allUnitCountsMatch": true,
+    "totalExtractedUnits": 973,
+    "documents": [
+      {
+        "id": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "format": "docx",
+        "sha256": "60b1171cd91b2481dc230b34bb889867a65dff37a98f99343956b456dc946881",
+        "bytes": 625592,
+        "extractMs": 41,
+        "anchorMatch": true,
+        "unitCount": 446,
+        "fullUnitCount": 446,
+        "unitCountParity": true,
+        "structure": {
+          "tables": 14,
+          "rows": 65,
+          "cells": 254,
+          "rowspanSum": 258,
+          "nonemptyCells": 245,
+          "coveredEmptySlots": 4,
+          "footer4": {
+            "tables": 1,
+            "rows": 3,
+            "cells": 5
+          }
+        },
+        "observations": [
+          {
+            "role": "structure-only",
+            "notGold": true,
+            "name": "docx-list",
+            "unitsWithList": 3,
+            "bullet": 0,
+            "decimal": 3,
+            "otherFmt": 0,
+            "bodyBlocksWithList": 3,
+            "bodyBullet": 0,
+            "bodyDecimal": 3,
+            "footer4BlocksWithList": 0,
+            "footer4Bullet": 0,
+            "footer4Decimal": 0,
+            "note": "unitsWithList counts optional list fields copied onto shaped units from DocReader page blocks by blockId. kind stays heading or paragraph. body* and footer4* count list on the pre-pagination blocksFromDocumentXml calls for word/document.xml and word/footer4.xml after numbering.xml is passed. Not a list gold and not a quality pass."
+          }
+        ],
+        "anchorChecks": [
+          {
+            "name": "tables",
+            "expected": 14,
+            "actual": 14,
+            "match": true
+          },
+          {
+            "name": "rows",
+            "expected": 65,
+            "actual": 65,
+            "match": true
+          },
+          {
+            "name": "cells",
+            "expected": 254,
+            "actual": 254,
+            "match": true
+          },
+          {
+            "name": "rowspanSum",
+            "expected": 258,
+            "actual": 258,
+            "match": true
+          },
+          {
+            "name": "nonemptyCells",
+            "expected": 245,
+            "actual": 245,
+            "match": true
+          },
+          {
+            "name": "coveredEmptySlots",
+            "expected": 4,
+            "actual": 4,
+            "match": true
+          },
+          {
+            "name": "footer4.tables",
+            "expected": 1,
+            "actual": 1,
+            "match": true
+          },
+          {
+            "name": "footer4.rows",
+            "expected": 3,
+            "actual": 3,
+            "match": true
+          },
+          {
+            "name": "footer4.cells",
+            "expected": 5,
+            "actual": 5,
+            "match": true
+          }
+        ]
+      },
+      {
+        "id": "ofsted-childrens-homes-consultation-outcome-2015-pdf",
+        "format": "pdf",
+        "sha256": "73a7e9c0f9df3de7426e6694ced841a6217128782a096bc794d6f95e07a61022",
+        "bytes": 454719,
+        "extractMs": 149,
+        "anchorMatch": true,
+        "unitCount": 495,
+        "fullUnitCount": 495,
+        "unitCountParity": true,
+        "structure": {
+          "visibleDataTablePages": [
+            1,
+            12,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "gridPages": [
+            1,
+            12,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ],
+          "pdfjsPages": 21,
+          "structTables": 14
+        },
+        "observations": [
+          {
+            "page": 1,
+            "tables": 1,
+            "headerColspans": [
+              [
+                1
+              ]
+            ]
+          },
+          {
+            "page": 12,
+            "tables": 2,
+            "headerColspans": [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          },
+          {
+            "page": 14,
+            "tables": 2,
+            "headerColspans": [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          },
+          {
+            "page": 15,
+            "tables": 2,
+            "headerColspans": [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          },
+          {
+            "page": 16,
+            "tables": 2,
+            "headerColspans": [
+              [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          },
+          {
+            "page": 17,
+            "tables": 1,
+            "headerColspans": [
+              [
+                1,
+                1
+              ]
+            ]
+          },
+          {
+            "page": 18,
+            "tables": 1,
+            "headerColspans": [
+              [
+                1,
+                2,
+                2
+              ]
+            ]
+          },
+          {
+            "page": 19,
+            "tables": 1,
+            "headerColspans": [
+              [
+                1,
+                2,
+                2,
+                2
+              ]
+            ]
+          },
+          {
+            "page": 20,
+            "tables": 1,
+            "headerColspans": [
+              [
+                1,
+                2,
+                2
+              ]
+            ]
+          },
+          {
+            "page": 21,
+            "tables": 1,
+            "headerColspans": [
+              [
+                1,
+                2,
+                2
+              ]
+            ]
+          }
+        ],
+        "anchorChecks": [
+          {
+            "name": "visibleDataTablePages",
+            "expected": [
+              12,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "actual": [
+              1,
+              12,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "missing": [],
+            "extra": [
+              1
+            ],
+            "match": true
+          }
+        ]
+      },
+      {
+        "id": "tna-ogl-information-provider-guidance-pdf",
+        "format": "pdf",
+        "sha256": "b5fb17ca371d1c13cfcdc4ba8403ecce41e0e6844d4dfe26204054f553f21980",
+        "bytes": 95531,
+        "extractMs": 16,
+        "anchorMatch": true,
+        "unitCount": 32,
+        "fullUnitCount": 32,
+        "unitCountParity": true,
+        "structure": {
+          "visibleDataTablePages": [],
+          "gridPages": [],
+          "pdfjsPages": 2,
+          "structTables": 0
+        },
+        "observations": [],
+        "anchorChecks": [
+          {
+            "name": "visibleDataTablePages",
+            "expected": [],
+            "actual": [],
+            "missing": [],
+            "extra": [],
+            "match": true
+          }
+        ]
+      }
+    ],
+    "sourceUnavailable": [
+      {
+        "id": "dwp-leaders-guide-on-accessibility-v0.1-docx",
+        "format": "docx",
+        "filenameHint": "leaders-guide-on-accessibility-v0.1.docx",
+        "expectedSha256": "c6652b14fa13f99871681bd36a04b10aa40889a56b6430781930083158fc2341",
+        "expectedBytes": 42664,
+        "reason": "Source origin accessibility-manual.dwp.gov.uk returned HTTP 503 (Heroku router error) on 2026-12-16; prior verified 2026-12-10 anchor (302 units, 139 w:numPr list markers) remains pinned in bel251-lp-documents-20261208-v2.json."
+      }
+    ]
+  },
+  "translationPass": {
+    "modelId": "deepseek-v4-flash",
+    "model": "deepseek-v4-flash",
+    "provider": "deepseek",
+    "contract": "P_PAGE",
+    "targetLang": "zh-CN",
+    "sampleCount": 16,
+    "sampleItemsSha256": "a61b67cf583ef0870dae95f752c2b8ac7d3b053112237eaa0f9844556a56802b",
+    "translatedOkCount": 16,
+    "unitCountParityPct": 100,
+    "zeroDroppedUnits": true,
+    "tableCellTotal": 7,
+    "tableCellAlignedCount": 7,
+    "tableCellAlignmentPct": 100,
+    "listItemTotal": 3,
+    "listMarkerPreservedCount": 3,
+    "listMarkerPreservationPct": 100,
+    "entityCheckNoFailCount": 16,
+    "entityCheckNoFailPct": 100,
+    "entityCheckStrictOkCount": 16,
+    "entityCheckStrictOkPct": 100,
+    "latencyP50Ms": 335,
+    "latencyP90Ms": 484,
+    "totalPromptTokens": 2153,
+    "totalCompletionTokens": 306,
+    "costUsd": 0.000731,
+    "costSource": "list-price-estimate",
+    "units": [
+      {
+        "sampleId": "doc-u01",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "format": "docx",
+        "role": "table-cell",
+        "uid": "t0r0c0#0",
+        "page": 1,
+        "kind": "cell",
+        "cellId": "t0r0c0",
+        "list": null,
+        "sourceChars": 115,
+        "sourceSha256": "f65723e5e2e38bdaf0fe1991f8b7fe9a6262e9fa61926d061327f1e8ae029fbc",
+        "sourcePreview": "This is a report on the outcomes of the consultation about the arrangements for the inspection of children’s homes.",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 437,
+        "translationChars": 22,
+        "translationPreview": "这是一份关于儿童之家检查安排咨询结果的报告。",
+        "cellAlignmentPreserved": true,
+        "listMarkerPreserved": null,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 135,
+        "completionTokens": 11,
+        "costUsd": 0.00004242,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u02",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "format": "docx",
+        "role": "table-cell",
+        "uid": "t1r0c1#0",
+        "page": 17,
+        "kind": "cell",
+        "cellId": "t1r0c1",
+        "list": null,
+        "sourceChars": 13,
+        "sourceSha256": "0e26797eda25105e02f9662f33bca0abc5c6e2e5d046a1f73fa69f7020cf98bd",
+        "sourcePreview": "No of YP (49)",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 291,
+        "translationChars": 9,
+        "translationPreview": "青年党人数（49）",
+        "cellAlignmentPreserved": true,
+        "listMarkerPreserved": null,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 119,
+        "completionTokens": 6,
+        "costUsd": 0.00003584,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u03",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "format": "docx",
+        "role": "table-cell",
+        "uid": "t7r1c0#0",
+        "page": 21,
+        "kind": "cell",
+        "cellId": "t7r1c0",
+        "list": null,
+        "sourceChars": 39,
+        "sourceSha256": "425f56485ee6c95aa08c9dd853fa7c4be43457fff6cf1273b817c21abe8bde7e",
+        "sourcePreview": "How well the home is doing\n(47 replies)",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 300,
+        "translationChars": 16,
+        "translationPreview": "家里的情况怎么样\n（47条回复）",
+        "cellAlignmentPreserved": true,
+        "listMarkerPreserved": null,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 124,
+        "completionTokens": 9,
+        "costUsd": 0.0000385,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u04",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "format": "docx",
+        "role": "table-cell",
+        "uid": "t9r4c0#0",
+        "page": 22,
+        "kind": "cell",
+        "cellId": "t9r4c0",
+        "list": null,
+        "sourceChars": 71,
+        "sourceSha256": "040d5d4ef65d14e3f23f0d2c6ccda73189b7cc792c75519e654153202af35a95",
+        "sourcePreview": "Local authority Director of Children’s Services or their representative",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 324,
+        "translationChars": 14,
+        "translationPreview": "地方当局儿童服务主任或其代表",
+        "cellAlignmentPreserved": true,
+        "listMarkerPreserved": null,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 124,
+        "completionTokens": 7,
+        "costUsd": 0.00003766,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u05",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "format": "docx",
+        "role": "table-cell",
+        "uid": "t10r0c1#0",
+        "page": 23,
+        "kind": "cell",
+        "cellId": "t10r0c1",
+        "list": null,
+        "sourceChars": 109,
+        "sourceSha256": "bfa32e61295d74b253cf5d8c841502f33ba14b429a97bf029f6cc8af3c1855f8",
+        "sourcePreview": "Q1a: Is the way we have described making judgements and using the grade criteria in a ‘best fit’ model clear?",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 336,
+        "translationChars": 40,
+        "translationPreview": "Q1a：我们所描述的作出判断以及在“最佳匹配”模型中使用评分标准的方式是否清晰？",
+        "cellAlignmentPreserved": true,
+        "listMarkerPreserved": null,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 139,
+        "completionTokens": 21,
+        "costUsd": 0.00004774,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u06",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "format": "docx",
+        "role": "table-cell",
+        "uid": "t12r0c1#0",
+        "page": 25,
+        "kind": "cell",
+        "cellId": "t12r0c1",
+        "list": null,
+        "sourceChars": 123,
+        "sourceSha256": "e9690c9d007c7447996fad12086b6c6483781b6b397e142d8008518ec27f5022",
+        "sourcePreview": "Q12a. Do you agree or disagree that we should take a risk-based approach in our follow-up to homes judged to be inadequa",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 539,
+        "translationChars": 46,
+        "translationPreview": "Q12a. 您是否同意或不同意，我们在对被判定为不合格的住房进行跟进时应采取基于风险的方法？",
+        "cellAlignmentPreserved": true,
+        "listMarkerPreserved": null,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 141,
+        "completionTokens": 26,
+        "costUsd": 0.0000504,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u07",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "format": "docx",
+        "role": "list-item",
+        "uid": "b106#0",
+        "page": 17,
+        "kind": "paragraph",
+        "cellId": null,
+        "list": {
+          "numId": 60,
+          "ilvl": 0,
+          "fmt": "decimal",
+          "marker": "1."
+        },
+        "sourceChars": 180,
+        "sourceSha256": "6f29838b3a89ac9117aa1fd4ca059dd3b301e455825f77e7fda979e7b847db6e",
+        "sourcePreview": "A representative sample of Children in Care Council members went through the questions with other young people living in",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 505,
+        "translationChars": 51,
+        "translationPreview": "儿童照护委员会成员的代表性样本与该地区儿童之家中的其他年轻人一起讨论了这些问题，并记录了他们所说的话。",
+        "cellAlignmentPreserved": null,
+        "listMarkerPreserved": true,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 145,
+        "completionTokens": 25,
+        "costUsd": 0.0000511,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u08",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "format": "docx",
+        "role": "list-item",
+        "uid": "b107#0",
+        "page": 17,
+        "kind": "paragraph",
+        "cellId": null,
+        "list": {
+          "numId": 60,
+          "ilvl": 0,
+          "fmt": "decimal",
+          "marker": "2."
+        },
+        "sourceChars": 143,
+        "sourceSha256": "9f73b63259798320f05ee74986d1007d3e2ff1027c28c52c94fb1c1b4adbe118",
+        "sourcePreview": "Eight North West local authorities took part: Tameside, Bolton, Oldham, Cheshire East, Cheshire West and Chester, Halton",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 484,
+        "translationChars": 58,
+        "translationPreview": "八个西北地区地方政府参与了此次行动：泰姆赛德、博尔顿、奥尔德姆、东柴郡、西柴郡和切斯特、哈尔顿、罗奇代尔以及特拉福德",
+        "cellAlignmentPreserved": null,
+        "listMarkerPreserved": true,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 148,
+        "completionTokens": 42,
+        "costUsd": 0.00005908,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u09",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "format": "docx",
+        "role": "list-item",
+        "uid": "b108#0",
+        "page": 17,
+        "kind": "paragraph",
+        "cellId": null,
+        "list": {
+          "numId": 60,
+          "ilvl": 0,
+          "fmt": "decimal",
+          "marker": "3."
+        },
+        "sourceChars": 36,
+        "sourceSha256": "b56e4bcf169bb03a25b89fb988dd985a1f5ba072e50b43b51fcc68454dcc2893",
+        "sourcePreview": "We gathered 57 young people’s views.",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 424,
+        "translationChars": 15,
+        "translationPreview": "我们收集了57位年轻人的观点。",
+        "cellAlignmentPreserved": null,
+        "listMarkerPreserved": true,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 123,
+        "completionTokens": 8,
+        "costUsd": 0.0000378,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u10",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "format": "docx",
+        "role": "heading",
+        "uid": "b0#0",
+        "page": 1,
+        "kind": "heading",
+        "cellId": null,
+        "list": null,
+        "sourceChars": 37,
+        "sourceSha256": "6b49a61e94e5ff22e71f8c68e329dd4654a0c13b736efe1c40bc28a6fd503913",
+        "sourcePreview": "Children’s homes inspection framework",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 293,
+        "translationChars": 8,
+        "translationPreview": "儿童之家检查框架",
+        "cellAlignmentPreserved": null,
+        "listMarkerPreserved": null,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 119,
+        "completionTokens": 4,
+        "costUsd": 0.000035,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u11",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "format": "docx",
+        "role": "heading",
+        "uid": "b22#0",
+        "page": 3,
+        "kind": "heading",
+        "cellId": null,
+        "list": null,
+        "sourceChars": 12,
+        "sourceSha256": "b605350bc00209520b7cd8f546322663356ba630708f71bbf30aead6b3dd608e",
+        "sourcePreview": "Introduction",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 335,
+        "translationChars": 2,
+        "translationPreview": "引言",
+        "cellAlignmentPreserved": null,
+        "listMarkerPreserved": null,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 114,
+        "completionTokens": 1,
+        "costUsd": 0.00003234,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u12",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-pdf",
+        "format": "pdf",
+        "role": "pdf-table-cell",
+        "uid": "p1t0r0c0#0",
+        "page": 1,
+        "kind": "cell",
+        "cellId": "p1t0r0c0",
+        "list": null,
+        "sourceChars": 115,
+        "sourceSha256": "f65723e5e2e38bdaf0fe1991f8b7fe9a6262e9fa61926d061327f1e8ae029fbc",
+        "sourcePreview": "This is a report on the outcomes of the consultation about the arrangements for the inspection of children’s homes.",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 315,
+        "translationChars": 22,
+        "translationPreview": "这是一份关于儿童之家检查安排咨询结果的报告。",
+        "cellAlignmentPreserved": true,
+        "listMarkerPreserved": null,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 135,
+        "completionTokens": 11,
+        "costUsd": 0.00004242,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u13",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-pdf",
+        "format": "pdf",
+        "role": "pdf-paragraph",
+        "uid": "b6#0",
+        "page": 4,
+        "kind": "paragraph",
+        "cellId": null,
+        "list": null,
+        "sourceChars": 74,
+        "sourceSha256": "847ac98c9ade62b5724e8d3b9daf93ddbeeb112af629874e575829ce13dd1c81",
+        "sourcePreview": "3. From 1 April 2015, the inspection framework will include the following:",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 251,
+        "translationChars": 27,
+        "translationPreview": "3. 自2015年4月1日起，检查框架将包括以下内容：",
+        "cellAlignmentPreserved": null,
+        "listMarkerPreserved": null,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 131,
+        "completionTokens": 19,
+        "costUsd": 0.00004466,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u14",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-pdf",
+        "format": "pdf",
+        "role": "pdf-contact-numbers",
+        "uid": "b1#0",
+        "page": 2,
+        "kind": "paragraph",
+        "cellId": null,
+        "list": null,
+        "sourceChars": 162,
+        "sourceSha256": "23edc648b26ae40d965afcf60bc93b14f24729daee5e5f5426249042bb7cda82",
+        "sourcePreview": "If you would like a copy of this document in a different format, such as large print or Braille, please telephone 0300 1",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 461,
+        "translationChars": 78,
+        "translationPreview": "如果您希望以其他格式获取本文件副本，例如大字体或盲文，请致电 0300 123 1231，或发送电子邮件至 enquiries@ofsted.gov.uk。",
+        "cellAlignmentPreserved": null,
+        "listMarkerPreserved": null,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 155,
+        "completionTokens": 40,
+        "costUsd": 0.0000602,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u15",
+        "docId": "tna-ogl-information-provider-guidance-pdf",
+        "format": "pdf",
+        "role": "pdf-ogl-paragraph",
+        "uid": "b1#0",
+        "page": 1,
+        "kind": "paragraph",
+        "cellId": null,
+        "list": null,
+        "sourceChars": 167,
+        "sourceSha256": "4e148283fefc150a50276c4e19df703a2eadd2aec11ecd7fe97d1cb78707599a",
+        "sourcePreview": "This guidance outlines the purpose of the Open Government Licence (OGL) and explains what public sector bodies need to d",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 308,
+        "translationChars": 56,
+        "translationPreview": "本指南概述了开放政府许可证（OGL）的目的，并解释了公共部门机构为根据该许可证提供其信息和数据需要采取哪些措施。",
+        "cellAlignmentPreserved": null,
+        "listMarkerPreserved": null,
+        "urlsInSource": 0,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 145,
+        "completionTokens": 31,
+        "costUsd": 0.00005362,
+        "costSource": "list-price-estimate"
+      },
+      {
+        "sampleId": "doc-u16",
+        "docId": "tna-ogl-information-provider-guidance-pdf",
+        "format": "pdf",
+        "role": "pdf-ogl-url-version",
+        "uid": "b8#0",
+        "page": 2,
+        "kind": "paragraph",
+        "cellId": null,
+        "list": null,
+        "sourceChars": 199,
+        "sourceSha256": "0a4e7c539b99b4282f55325e745447a3b7111d06dc3fc1e7ebbfe09887507b25",
+        "sourcePreview": "This publication is licensed under the Open Government Licence v3.0 except where otherwise stated. To view this licence,",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 450,
+        "translationChars": 115,
+        "translationPreview": "本出版物依据《开放政府许可证》v3.0 授权，除非另有说明。如需查看该许可证，请访问 http://www.nationalarchives.gov.uk/doc/open-governmentlicence/version/3/",
+        "cellAlignmentPreserved": null,
+        "listMarkerPreserved": null,
+        "urlsInSource": 1,
+        "urlsPreserved": true,
+        "entityCheck": {
+          "status": "ok",
+          "missingNumbers": [],
+          "missingTerms": []
+        },
+        "promptTokens": 156,
+        "completionTokens": 45,
+        "costUsd": 0.00006258,
+        "costSource": "list-price-estimate"
+      }
+    ]
+  },
+  "limitations": [
+    "semanticHumanReview=0 and qualityPass=false: deterministic checks verify 100% unit-count parity, table-cell 1-to-1 alignment, DOCX list-marker preservation, URL retention, and entity-check.js numeric/term fidelity, not human semantic review.",
+    "4th catalog document (dwp-leaders-guide-on-accessibility-v0.1-docx) origin accessibility-manual.dwp.gov.uk returned HTTP 503 (Heroku router error) on 2026-12-16; live extraction & translation ran on the 3 SHA256-verified OGL v3.0 docs (Ofsted DOCX 446 units incl. 3 decimal list items + 14 tables, Ofsted PDF 495 units / 9 data-table pages, TNA PDF 32 units), while DWP 139/139 list anchor remains pinned in bel251-lp-documents-20261208-v2.json.",
+    "OCR accuracy on scanned / image-only PDFs remains unmeasured in Phase 2."
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schema": "belliedmonkey.bm-bench.v1",
-  "benchVersion": "1.0.0-phase1",
+  "benchVersion": "1.0.0-phase2",
   "appVersion": "1.23.6",
   "generatedOn": "2026-12-16",
   "compositeScore": null,
@@ -32,8 +32,8 @@
       "provenance": "self-measured",
       "measuredDate": "2026-12-16",
       "humanAuditCount": 56,
-      "costUsd": 8.95,
-      "summary": "74 live endpoint probes across 16 API hosts (19 adopted, 34 rejected); M2 App-contract translation Pareto across 9 live models (36 frozen Track-P items x N=3 = 972 calls, 1,568 dual-judge verdicts, $0.94 BYOK, $0 free credit): deepseek-v4-flash ties #1 P_PAGE (98.1%) & #1 P_SEG (100%) at 979ms/$0.0045 per 10k chars; gemini-3.7-flash leads overall (89.8% +/-1.3pp) & noisy-ASR P_CORRECT (80.6%); 4 live production bugs caught.",
+      "costUsd": 9.14,
+      "summary": "78 live endpoint probes across 16 API hosts; M2 9-model MT Pareto ($0.94 BYOK, 40-item blind calibration 90.0% agree / 87.5% defect recall w/ entity-check.js): deepseek-v4-flash ties #1 P_PAGE (98.1%, 979ms) & P_SEG (100%), gemini-3.7-flash leads FLEURS P_CORRECT (80.6%); M2b Non-FLEURS control (12 zero-FLEURS items x 4 models x N=2, $0.071 BYOK): gemini-3.7-flash, deepseek-v4-flash (692ms) & qwen3.8-max tie 100.0% (qwen-plus 83.3%), implicating FLEURS overlap; M4 TTS ($0.016 BYOK) caught China qwen-tts HTTP 404 (qwen3-tts-flash proven 6/6) & gpt-audio-mini 3/6 chat-reply bypass.",
       "subSuites": {
         "M1_endpointProbes": {
           "status": "measured",
@@ -47,18 +47,27 @@
           "resultsFile": "bench/results/models/model-mt-v1.json",
           "note": "9 live models across 5 providers x 36 frozen Track-P items x N=3 repeats (972 calls, 1,568 dual-judge verdicts, $0.9408 BYOK, $0.00 free credit; 40-item blind calibration draft-derived-human-approved: 90.0% agree, 87.5% defect recall w/ entity-check.js)."
         },
+        "M2b_nonFleursControl": {
+          "status": "measured",
+          "track": "Track-P",
+          "dataset": "eval/bench/datasets/p-correct-nonfleurs-v1.json",
+          "resultsFile": "bench/results/models/model-mt-nonfleurs-v1.json",
+          "note": "12 non-FLEURS P_CORRECT items (asrSource=synthetic-sa-homophone-noise, 0 FLEURS/ASCEND) x 4 models x N=2 (96 calls, 152 dual-judge verdicts, $0.0709 BYOK, $0.00 free credit, semanticHumanReview=0): gemini-3.7-flash, deepseek-v4-flash & qwen3.8-max tied 100.0% (qwen-plus 83.3%)."
+        },
         "M3_asrAndS2S": {
           "status": "measured",
           "track": "Track-P",
           "note": "FLEURS/ACL/AISHELL-4/ASCEND component comparisons covering SA, SenseVoice, Gemini 4 Live Translate, Gemini Transcribe Live 1, Qwen3-ASR MLX, sherpa 12-lang."
         },
         "M4_tts": {
-          "status": "phase2-planned",
+          "status": "measured",
           "track": "Track-S",
-          "note": "Reachability and audio decoding verified; TTFA and MOS blind test queued for Phase 2."
+          "resultsFile": "bench/results/models/model-tts-v1.json",
+          "note": "Live TTFA, total latency & container decode across 5 BYOK channels + 2 unavailable OpenAI probes ($0.0156 BYOK, $0.00 free credit, mosHumanReview=0). Caught DashScope CN qwen-tts 6/6 HTTP 404 (qwen3-tts-flash 6/6 ok at 1922ms TTFA) and gpt-audio-mini 3/6 non-verbatim chat replies."
         }
       },
       "evidenceDocs": [
+        "docs/qa/experiments/bm-bench-phase2-20261216/REPORT.md",
         "docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md",
         "docs/model-recommendations.md",
         "models/README.md",
@@ -69,8 +78,8 @@
       ],
       "limitations": [
         "M2 semanticHumanReview=40 is draft-derived-human-approved (blind 40-item draft + human owner approval with AUD-26 glossary override, mirroring e2e-b1c discipline: 36/40 = 90.0% dual-judge agreement, 14/16 = 87.5% combined defect recall w/ entity-check.js).",
-        "google/gemini-3.7-flash's +33pp lead on FLEURS-derived P_CORRECT may combine stronger phonetic-context repair with potential pretraining overlap on Google's public FLEURS sentences; non-FLEURS held-out ASR clips are queued for Phase 2.",
-        "Human blind review count (16 sources) currently covers BEL-256 Hy-MT2 vs qwen3.7-plus; M4 TTS MOS blind testing remains queued for Phase 2."
+        "M2b Non-FLEURS control uses synthetic SA homophone noise (asrSource=synthetic-sa-homophone-noise, semanticHumanReview=0) where 3 of 4 models hit 100% ceiling; real non-FLEURS spoken audio clips run through Apple SA are queued for Phase 3.",
+        "Human audit total (56) = 16 BEL-256 Hy-MT2 blind human sources + 40 M2 draft-derived-human-approved items; M4 TTS mosHumanReview=0 (perceptual MOS blind test remains queued)."
       ]
     },
     "BM-Realtime": {
@@ -131,55 +140,72 @@
     },
     "BM-Web": {
       "title": "Bilingual Webpages & Video/Podcast Subtitles",
-      "status": "structural-only",
+      "status": "partial",
       "tracks": [
+        "Track-P",
         "Track-R"
       ],
       "provenance": "self-measured",
-      "measuredDate": "2026-12-15",
+      "measuredDate": "2026-12-16",
       "humanAuditCount": 0,
       "costUsd": 0,
-      "summary": "45/45 real headless Chrome layout geometry fixtures pass with zero per-site selectors in DomSegmenter and full dark/light WCAG AA contrast sweep; webpage & subtitle translation context benchmark queued for Phase 2.",
+      "summary": "45/45 real headless Chrome layout fixtures pass with 0 per-site selectors + dark/light WCAG AA contrast; Phase 2 offline YouTube 60s sliding-window simulator (real TranslationCore + SubtitleAdapter, $0): 100% steady pre-translation hit rate (980ms/2500ms), 1,250ms +105s seek recovery, 0 silent drops (UX-12), 100% line-budget compliance across 9,908 checks (UX-09), 0 same-lang leaks (UX-13); 12-article CC BY-SA 4.0 terminology corpus frozen.",
+      "resultsFile": "bench/results/web-v1.json",
       "metrics": {
         "layoutFixturesDynamic": "test/layout/fixtures",
         "siteSpecificSegmenterSelectors": 0,
-        "wcagAAContrastGate": "pass"
+        "wcagAAContrastGate": "pass",
+        "steadyPreTranslationHitRatePct": 100,
+        "seekJumpRecoveryFastMs": 1250,
+        "totalSilentDrops": 0,
+        "lineBudgetCompliancePct": 100,
+        "totalRenderedLineChecks": 9908
       },
       "evidenceDocs": [
+        "docs/qa/experiments/bm-bench-phase2-20261216/REPORT.md",
         "docs/baselines/forms/web.md",
         "docs/verification-spec.md"
       ],
       "limitations": [
-        "Layout fixtures verify DOM geometry, non-overlap, and zero silent drop — not semantic translation quality.",
-        "Webpage cross-paragraph context and YouTube 60s sliding-window pre-translation hit rate queued for Phase 2."
+        "Subtitle simulator runs offline ($0) with virtual clock and deterministic font-metric wrapper; live YouTube /api/timedtext network jitter and browser font kerning are verified separately.",
+        "Webpage cross-paragraph terminology corpus (12 CC BY-SA 4.0 articles / 60 segments) is frozen and validated; live multi-model semantic scoring remains semanticHumanReview=0."
       ]
     },
     "BM-Docs": {
       "title": "PDF, DOCX & OCR Document Reader",
-      "status": "structural-only",
+      "status": "partial",
       "tracks": [
         "Track-P"
       ],
       "provenance": "self-measured",
-      "measuredDate": "2026-12-10",
+      "measuredDate": "2026-12-16",
       "humanAuditCount": 0,
-      "costUsd": 0,
-      "summary": "Verified repeatable structure extraction on 4 UK OGL v3.0 public documents (bel251-lp-documents-20261208-v2): Ofsted DOCX 14 tables / 65 rows / 254 cells / rowspanSum 258, PDF 9 data-table pages + ColSpan/RowSpan parity, DWP DOCX 139/139 list markers.",
+      "costUsd": 0.000731,
+      "summary": "Live extraction verified on 3/4 UK OGL v3.0 docs (973 units, 100% anchor parity; DWP origin HTTP 503 on 2026-12-16 logged honestly with 139-list anchor pinned); 16-unit live deepseek-v4-flash pass ($0.000731 BYOK, $0 free credit): 16/16 unit parity (0 drops), 7/7 cell alignment, 3/3 DOCX list markers, 16/16 entity-check.js strict ok (P50 335ms, semanticHumanReview=0).",
+      "resultsFile": "bench/results/docs-v1.json",
       "metrics": {
         "licensedPublicDocs": 4,
+        "liveVerifiedDocs": 3,
+        "liveExtractedUnits": 973,
         "ofstedDocxTables": 14,
         "ofstedDocxCells": 254,
         "ofstedDocxRowspanSum": 258,
         "ofstedPdfDataTablePages": 9,
-        "dwpDocxListMarkers": 139
+        "dwpDocxListMarkers": 139,
+        "sampledMtUnits": 16,
+        "sampledUnitParityPct": 100,
+        "sampledCellAlignmentPct": 100,
+        "sampledListMarkerPreservationPct": 100,
+        "sampledEntityCheckStrictOkPct": 100
       },
       "evidenceDocs": [
+        "docs/qa/experiments/bm-bench-phase2-20261216/REPORT.md",
         "docs/baselines/forms/documents.md",
         "docs/baselines/protocol.md"
       ],
       "limitations": [
-        "Offline extract runner verifies structural fidelity only (requests=0, qualityPass=false, semanticHumanReview=0).",
-        "Untagged ruled PDFs lack geometry fallback; document translation context & OCR accuracy queued for Phase 2."
+        "semanticHumanReview=0 and qualityPass=false: checks verify structural parity, cell alignment, list-marker preservation, and deterministic entity-check.js fidelity, not human semantic review.",
+        "4th catalog doc (dwp-leaders-guide-on-accessibility-v0.1-docx) origin returned HTTP 503 on 2026-12-16; OCR accuracy on scanned PDFs remains unmeasured."
       ]
     },
     "BM-UX": {
