@@ -1,0 +1,7 @@
+bc38bf97bcd2d3cd03c77c4fab3c266f77846ab50f686061e4c6888389cc1457  docs/qa/experiments/bm-bench-c1-realtime-20261216/REPORT.md
+0188210c21d4a12b0a2d2a38f6cf1d0e83679ad5741317b19a77c54444e9a24d  docs/qa/experiments/bm-bench-c1-realtime-20261216/MANIFEST.json
+975d13341e4b6e24ce85708d4539e7180a3fc2958df06f749a7fb05b2ea5d1a0  eval/bench/datasets/competitive-realtime-v1.json
+e37d11a9e99e779879f82b886d7ac46feacc79891c19453e89831cfefb5abb53  eval/bench/datasets/model-asr-public-v1.json
+7bfe2a748796fbcae02a3e9ce8320b9c96a00af7b799a4f7461355b973b94165  eval/bench/runners/comp-realtime.js
+d77dd2e75819f8960da0be8d92403affee995f4741f30c680cd21a016a80a135  bench/results/competitive/realtime-v1.json
+11bdbccb89f096f99eb1d42d09a07b2ca8589633433327d49a44d1d0f630c642  bench/results/charts/bm-comp-c1-realtime.svg

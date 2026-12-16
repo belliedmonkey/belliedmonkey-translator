@@ -221,6 +221,27 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     errors.push(...checkTextHygiene(JSON.stringify(nf), 'model-mt-nonfleurs-v1'));
   }
 
+  const nfV2Path = path.join(rootDir, 'bench', 'results', 'models', 'model-mt-nonfleurs-v2.json');
+  if (fs.existsSync(nfV2Path)) {
+    const nf2 = JSON.parse(fs.readFileSync(nfV2Path, 'utf8'));
+    errors.push(...validateNonFleursV2Ledger(nf2));
+  }
+
+  const r2Path = path.join(rootDir, 'bench', 'results', 'realtime-subtitles-v1.json');
+  if (fs.existsSync(r2Path)) {
+    const r2 = JSON.parse(fs.readFileSync(r2Path, 'utf8'));
+    errors.push(...validateRealtimeSubtitlesLedger(r2));
+  }
+
+  const r2SvgPath = path.join(rootDir, 'bench', 'results', 'charts', 'bm-realtime-r2-subtitles.svg');
+  if (fs.existsSync(r2SvgPath)) {
+    const svg = fs.readFileSync(r2SvgPath, 'utf8');
+    if (!svg.startsWith('<svg ') || !svg.trim().endsWith('</svg>')) {
+      fail('bm-realtime-r2-subtitles.svg: invalid SVG document');
+    }
+    errors.push(...checkTextHygiene(svg, 'bm-realtime-r2-subtitles.svg'));
+  }
+
   const compVendorPath = path.join(rootDir, 'bench', 'results', 'competitive', 'vendor-reported-paid-v1.json');
   if (fs.existsSync(compVendorPath)) {
     const cv = JSON.parse(fs.readFileSync(compVendorPath, 'utf8'));
@@ -231,6 +252,21 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
   if (fs.existsSync(compWebPath)) {
     const cw = JSON.parse(fs.readFileSync(compWebPath, 'utf8'));
     errors.push(...validateCompetitiveWebLedger(cw, rootDir));
+  }
+
+  const compRealtimePath = path.join(rootDir, 'bench', 'results', 'competitive', 'realtime-v1.json');
+  if (fs.existsSync(compRealtimePath)) {
+    const cr = JSON.parse(fs.readFileSync(compRealtimePath, 'utf8'));
+    errors.push(...validateCompetitiveRealtimeLedger(cr, rootDir));
+  }
+
+  const compRealtimeSvgPath = path.join(rootDir, 'bench', 'results', 'charts', 'bm-comp-c1-realtime.svg');
+  if (fs.existsSync(compRealtimeSvgPath)) {
+    const svg = fs.readFileSync(compRealtimeSvgPath, 'utf8');
+    if (!svg.startsWith('<svg ') || !svg.trim().endsWith('</svg>')) {
+      fail('bm-comp-c1-realtime.svg: invalid SVG document');
+    }
+    errors.push(...checkTextHygiene(svg, 'bm-comp-c1-realtime.svg'));
   }
 
   const learnPath = path.join(rootDir, 'bench', 'results', 'learn-v1.json');
@@ -265,6 +301,21 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     if (!asr.vadEvaluation || !asr.lidEvaluation) fail('model-asr-v1: vadEvaluation and lidEvaluation required');
     if (!Array.isArray(asr.limitations) || asr.limitations.length === 0) fail('model-asr-v1: limitations must be non-empty');
     errors.push(...checkTextHygiene(JSON.stringify(asr), 'model-asr-v1'));
+  }
+
+  const r1Path = path.join(rootDir, 'bench', 'results', 'realtime-listen-v1.json');
+  if (fs.existsSync(r1Path)) {
+    const r1 = JSON.parse(fs.readFileSync(r1Path, 'utf8'));
+    errors.push(...validateRealtimeListenLedger(r1, rootDir));
+  }
+
+  const r1SvgPath = path.join(rootDir, 'bench', 'results', 'charts', 'bm-realtime-r1-listen.svg');
+  if (fs.existsSync(r1SvgPath)) {
+    const svg = fs.readFileSync(r1SvgPath, 'utf8');
+    if (!svg.startsWith('<svg ') || !svg.trim().endsWith('</svg>')) {
+      fail('bm-realtime-r1-listen.svg: invalid SVG document');
+    }
+    errors.push(...checkTextHygiene(svg, 'bm-realtime-r1-listen.svg'));
   }
 
   return errors;
@@ -378,6 +429,124 @@ function validateCompetitiveWebLedger(doc, rootDir = ROOT) {
   return errors;
 }
 
+const VALID_COMP_REALTIME_ROOM_STATUS = new Set(['pending-daytime-acoustic-capture', 'measured-imported']);
+
+function validateCompetitiveRealtimeLedger(doc, rootDir = ROOT) {
+  const errors = [];
+  const fail = (msg) => errors.push(`competitive/realtime-v1: ${msg}`);
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return ['competitive/realtime-v1: must be JSON object'];
+  if (doc.schema !== 'belliedmonkey.bm-bench-comp-realtime.v1') fail('invalid schema');
+  if (!Array.isArray(doc.battlegrounds) || !doc.battlegrounds.includes('C1.2') || !doc.battlegrounds.includes('C1.3')) {
+    fail('battlegrounds must include both C1.2 and C1.3');
+  }
+  if (doc.compositeScore !== null) fail('compositeScore must be null');
+  if (doc.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (doc.costUsd !== 0) fail('costUsd must be 0');
+  if (typeof doc.semanticHumanReview !== 'number' || doc.semanticHumanReview < 0) {
+    fail('semanticHumanReview must be >= 0');
+  }
+
+  if (!doc.selfMeasured || doc.selfMeasured.provenance !== 'self-measured') {
+    fail('selfMeasured.provenance must be self-measured');
+  } else {
+    const bm = doc.selfMeasured.belliedMonkey;
+    if (!bm || !Array.isArray(bm.scenarios) || bm.scenarios.length !== 16) {
+      fail('selfMeasured.belliedMonkey.scenarios must have 16 entries (8 C1.2 + 8 C1.3)');
+    } else {
+      const c12 = bm.scenarios.filter((s) => s.battleground === 'C1.2');
+      const c13 = bm.scenarios.filter((s) => s.battleground === 'C1.3');
+      if (c12.length !== 8 || c13.length !== 8) {
+        fail(`selfMeasured.belliedMonkey.scenarios must split 8 C1.2 / 8 C1.3 (got ${c12.length}/${c13.length})`);
+      }
+      for (const sc of bm.scenarios) {
+        if (sc.provenance !== 'self-measured') {
+          fail(`scenario ${sc.scenarioId}: provenance must be self-measured`);
+        }
+      }
+    }
+    const comp = doc.selfMeasured.competitors;
+    if (!comp || !VALID_COMP_REALTIME_ROOM_STATUS.has(comp.status)) {
+      fail('selfMeasured.competitors.status must be pending-daytime-acoustic-capture or measured-imported');
+    } else if (comp.status === 'pending-daytime-acoustic-capture') {
+      if (comp.importedCount !== 0 || !Array.isArray(comp.runs) || comp.runs.length !== 0) {
+        fail('pending-daytime-acoustic-capture must have importedCount=0 and empty runs (zero fabricated competitor scores)');
+      }
+    } else if (!Array.isArray(comp.runs) || comp.runs.length === 0) {
+      fail('measured-imported must include non-empty runs');
+    }
+  }
+
+  const m = doc.freeTierCapabilityMatrix;
+  if (!m || !Array.isArray(m.c12RealtimeListen) || m.c12RealtimeListen.length < 7
+    || !Array.isArray(m.c13RealtimeSubtitles) || m.c13RealtimeSubtitles.length < 5) {
+    fail('freeTierCapabilityMatrix must have >=7 C1.2 rows and >=5 C1.3 rows');
+  } else {
+    for (const [group, expectedBg, rows] of [
+      ['c12RealtimeListen', 'C1.2', m.c12RealtimeListen],
+      ['c13RealtimeSubtitles', 'C1.3', m.c13RealtimeSubtitles],
+    ]) {
+      for (const row of rows) {
+        if (!row.id || !row.name) fail(`${group} row missing id/name`);
+        if (row.battleground !== expectedBg) fail(`${group} ${row.id}: battleground must be ${expectedBg}`);
+        if (typeof row.chinaAvailable !== 'boolean') fail(`${group} ${row.id}: chinaAvailable must be boolean`);
+        if (!VALID_REGION_SCOPE.has(row.regionScope)) fail(`${group} ${row.id}: invalid regionScope "${row.regionScope}"`);
+        if (!VALID_SPEC_PROVENANCE.has(row.provenance)) fail(`${group} ${row.id}: invalid provenance "${row.provenance}"`);
+        if (row.liveRunStatus !== 'measured' && row.provenance === 'self-measured') {
+          fail(`${group} ${row.id}: non-measured competitor must not claim provenance="self-measured"`);
+        }
+        if (row.liveRunStatus === 'pending-daytime-acoustic-capture' && row.selfMeasuredRoomMetrics != null) {
+          fail(`${group} ${row.id}: pending competitor must not carry selfMeasuredRoomMetrics (zero fabricated scores)`);
+        }
+        if (!row.officialSpecUrl || !/^https:\/\//.test(row.officialSpecUrl)) {
+          fail(`${group} ${row.id}: missing https officialSpecUrl`);
+        }
+      }
+    }
+  }
+
+  if (!doc.vendorReportedPaidTiers || doc.vendorReportedPaidTiers.provenanceScope !== 'external-only'
+    || !Array.isArray(doc.vendorReportedPaidTiers.entries) || doc.vendorReportedPaidTiers.entries.length === 0) {
+    fail('vendorReportedPaidTiers must be external-only with non-empty entries');
+  } else {
+    if (doc.vendorReportedPaidTiers.ledgerRef && !fs.existsSync(path.join(rootDir, doc.vendorReportedPaidTiers.ledgerRef))) {
+      fail(`missing vendorReportedPaidTiers.ledgerRef: ${doc.vendorReportedPaidTiers.ledgerRef}`);
+    }
+    for (const e of doc.vendorReportedPaidTiers.entries) {
+      if (!VALID_EXTERNAL_PROVENANCE.has(e.provenance)) {
+        fail(`vendorReportedPaidTiers ${e.id}: provenance must be vendor-reported or third-party (got "${e.provenance}")`);
+      }
+      if (typeof e.chinaAvailable !== 'boolean') fail(`vendorReportedPaidTiers ${e.id}: chinaAvailable must be boolean`);
+      if (!VALID_REGION_SCOPE.has(e.regionScope)) fail(`vendorReportedPaidTiers ${e.id}: invalid regionScope "${e.regionScope}"`);
+      if (!e.sourceUrl || !/^https:\/\//.test(e.sourceUrl)) fail(`vendorReportedPaidTiers ${e.id}: missing https sourceUrl`);
+      if (!Array.isArray(e.methodologyCaveats) || e.methodologyCaveats.length === 0) {
+        fail(`vendorReportedPaidTiers ${e.id}: methodologyCaveats must be non-empty`);
+      }
+    }
+  }
+
+  if (!Array.isArray(doc.competitorStrengths) || doc.competitorStrengths.length === 0) {
+    fail('competitorStrengths must be non-empty (mandatory honesty disclosure)');
+  } else {
+    const hasC12 = doc.competitorStrengths.some((s) => s.battleground === 'C1.2');
+    const hasC13 = doc.competitorStrengths.some((s) => s.battleground === 'C1.3');
+    if (!hasC12 || !hasC13) {
+      fail('competitorStrengths must cover BOTH C1.2 and C1.3');
+    }
+    for (const s of doc.competitorStrengths) {
+      if (!s.competitor || !s.area || !s.detail) fail('competitorStrengths entry missing competitor/area/detail');
+      if (typeof s.chinaAvailable !== 'boolean') fail(`competitorStrengths (${s.competitor}): chinaAvailable must be boolean`);
+      if (!VALID_REGION_SCOPE.has(s.regionScope)) fail(`competitorStrengths (${s.competitor}): invalid regionScope "${s.regionScope}"`);
+    }
+  }
+
+  if (!Array.isArray(doc.limitations) || doc.limitations.length === 0) {
+    fail('limitations must be non-empty');
+  }
+
+  errors.push(...checkTextHygiene(JSON.stringify(doc), 'competitive/realtime-v1'));
+  return errors;
+}
+
 const LEARN_SUBMODULES = [
   'L1_1_alignCollect',
   'L1_2_aiNotes',
@@ -450,6 +619,120 @@ function validateLearnLedger(learn) {
   return errors;
 }
 
+function validateRealtimeListenLedger(r1, rootDir = ROOT) {
+  const errors = [];
+  const fail = (msg) => errors.push(`realtime-listen-v1: ${msg}`);
+  if (!r1 || typeof r1 !== 'object' || Array.isArray(r1)) {
+    return ['realtime-listen-v1: must be a JSON object'];
+  }
+  if (r1.schema !== 'belliedmonkey.bm-bench-realtime-listen.v1') fail('invalid schema');
+  if (r1.compositeScore !== null) fail('compositeScore must stay null');
+  if (r1.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (!r1.costLedgerUsd || r1.costLedgerUsd.freeCreditUsd !== 0) fail('costLedgerUsd.freeCreditUsd must be 0');
+  const cap = typeof r1.budgetCapUsd === 'number' && r1.budgetCapUsd > 0 ? r1.budgetCapUsd : 0.30;
+  if (typeof r1.costUsd !== 'number' || r1.costUsd < 0 || r1.costUsd > cap) {
+    fail(`costUsd (${r1.costUsd}) out of [0, ${cap}] cap`);
+  }
+  if (!VALID_PROVENANCE.has(r1.provenance)) fail(`invalid provenance "${r1.provenance}"`);
+  if (typeof r1.semanticHumanReview !== 'number' || r1.semanticHumanReview < 0) fail('semanticHumanReview must be >= 0');
+  if (!Array.isArray(r1.limitations) || r1.limitations.length === 0) fail('limitations must be non-empty');
+
+  if (!r1.scenarioD_echoGate || r1.scenarioD_echoGate.status !== 'pass' || r1.scenarioD_echoGate.echoLeakedTotal !== 0) {
+    fail('scenarioD_echoGate must pass with 0 echoLeakedTotal');
+  }
+  if (!r1.scenarioE_endurance || !r1.scenarioE_endurance.resources || r1.scenarioE_endurance.resources.leakedActiveTimersAfterEnd !== 0) {
+    fail('scenarioE_endurance must finish with 0 leakedActiveTimersAfterEnd');
+  }
+  if (!r1.stageAttribution || typeof r1.stageAttribution !== 'object' || Object.keys(r1.stageAttribution).length < 2) {
+    fail('stageAttribution must include at least 2 live BYOK MT routes');
+  }
+  if (!r1.latencyWaterfall || !r1.latencyWaterfall.byRoute || !r1.latencyWaterfall.ttsTtfaOnDeviceAvSpeechMs) {
+    fail('latencyWaterfall missing required route/TTS latency blocks');
+  }
+  if (!r1.physicalDeviceBaseline || r1.physicalDeviceBaseline.provenance !== 'self-measured' || !r1.physicalDeviceBaseline.evidenceDoc) {
+    fail('physicalDeviceBaseline missing or invalid provenance');
+  } else if (!fs.existsSync(path.join(rootDir, r1.physicalDeviceBaseline.evidenceDoc))) {
+    fail(`physicalDeviceBaseline missing evidenceDoc: ${r1.physicalDeviceBaseline.evidenceDoc}`);
+  }
+  if (r1.dualJudgeAudit && r1.dualJudgeAudit.blindHumanReviewSheet) {
+    const sheet = r1.dualJudgeAudit.blindHumanReviewSheet;
+    if (typeof sheet.itemCount !== 'number' || sheet.itemCount < 30) fail('blindHumanReviewSheet.itemCount must be >= 30');
+    if (!sheet.sealedMappingSha256) fail('blindHumanReviewSheet.sealedMappingSha256 required');
+    if (sheet.path && !fs.existsSync(path.join(rootDir, sheet.path))) {
+      fail(`blindHumanReviewSheet missing file: ${sheet.path}`);
+    }
+  } else {
+    fail('dualJudgeAudit.blindHumanReviewSheet missing');
+  }
+
+  errors.push(...checkTextHygiene(JSON.stringify(r1), 'realtime-listen-v1'));
+  return errors;
+}
+
+function validateNonFleursV2Ledger(nf2) {
+  const errors = [];
+  const fail = (msg) => errors.push(`model-mt-nonfleurs-v2: ${msg}`);
+  if (!nf2 || typeof nf2 !== 'object' || Array.isArray(nf2)) return ['model-mt-nonfleurs-v2: must be JSON object'];
+  if (nf2.schema !== 'belliedmonkey.bm-bench-model-mt-nonfleurs.v2') fail('invalid schema');
+  if (nf2.compositeScore !== null) fail('compositeScore must stay null');
+  if (nf2.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (nf2.asrSource !== 'apple-speech-analyzer-ondevice') fail('asrSource must be apple-speech-analyzer-ondevice');
+  if (!nf2.audioOrigin || typeof nf2.audioOrigin !== 'string') fail('audioOrigin required');
+  if (!nf2.dataset || nf2.dataset.fleursItemCount !== 0 || nf2.dataset.ascendItemCount !== 0) {
+    fail('fleursItemCount and ascendItemCount must be 0');
+  }
+  if (!nf2.dataset || typeof nf2.dataset.itemCount !== 'number' || nf2.dataset.itemCount < 16) {
+    fail('dataset.itemCount must be >= 16');
+  }
+  if (typeof nf2.semanticHumanReview !== 'number' || nf2.semanticHumanReview < 0) fail('semanticHumanReview invalid');
+  if (!nf2.costLedgerUsd || nf2.costLedgerUsd.freeCreditUsd !== 0 || typeof nf2.costLedgerUsd.totalUsd !== 'number' || nf2.costLedgerUsd.totalUsd > 0.25) {
+    fail('costLedgerUsd invalid or exceeds cap');
+  }
+  if (!Array.isArray(nf2.models) || nf2.models.length < 4) fail('models must have >= 4 entries');
+  if (!Array.isArray(nf2.limitations) || nf2.limitations.length === 0) fail('limitations must be non-empty');
+  errors.push(...checkTextHygiene(JSON.stringify(nf2), 'model-mt-nonfleurs-v2'));
+  return errors;
+}
+
+function validateRealtimeSubtitlesLedger(r2) {
+  const errors = [];
+  const fail = (msg) => errors.push(`realtime-subtitles-v1: ${msg}`);
+  if (!r2 || typeof r2 !== 'object' || Array.isArray(r2)) return ['realtime-subtitles-v1: must be JSON object'];
+  if (r2.schema !== 'belliedmonkey.bm-bench-realtime-subtitles.v1') fail('invalid schema');
+  if (r2.compositeScore !== null) fail('compositeScore must stay null (strictly separate from R1)');
+  if (r2.strictlySeparateFromR1 !== true) fail('strictlySeparateFromR1 must be true');
+  if (r2.segRouteVerified !== 'legacy') fail('segRouteVerified must be legacy');
+  if (r2.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (typeof r2.semanticHumanReview !== 'number' || r2.semanticHumanReview < 0) fail('semanticHumanReview invalid');
+  if (typeof r2.costUsd !== 'number' || r2.costUsd < 0 || r2.costUsd > (r2.budgetCapUsd || 0.25)) {
+    fail(`costUsd (${r2.costUsd}) exceeds budgetCapUsd (${r2.budgetCapUsd})`);
+  }
+  if (typeof r2.combinedWave2Bel397CostUsd === 'number' && r2.combinedWave2Bel397CostUsd > 0.25) {
+    fail(`combinedWave2Bel397CostUsd (${r2.combinedWave2Bel397CostUsd}) exceeds $0.25 cap`);
+  }
+  if (!r2.snrVerification || r2.snrVerification.maxAbsSnrErrorDb > 0.25) {
+    fail('snrVerification missing or exceeds 0.25 dB tolerance');
+  }
+  if (!r2.byCondition || !r2.byCondition.clean || !r2.byCondition.snr15 || !r2.byCondition.snr8) {
+    fail('byCondition must include clean, snr15, and snr8');
+  }
+  if (!r2.endurance15m || r2.endurance15m.audioDurationSec < 900 || r2.endurance15m.silentDroppedLines !== 0) {
+    fail('endurance15m must cover >= 900s with 0 silentDroppedLines');
+  }
+  if (!r2.displayContract || !r2.displayContract.layoutCaptionModule || r2.displayContract.layoutCaptionModule.compliancePct !== 100) {
+    fail('displayContract.layoutCaptionModule must be 100% compliant');
+  }
+  if (!r2.summary || r2.summary.totalSilentDroppedLines !== 0) {
+    fail('summary.totalSilentDroppedLines must be 0 (UX-12)');
+  }
+  if (!Array.isArray(r2.clips) || r2.clips.length < 20) {
+    fail('clips must contain >= 20 evaluated subtitle clips');
+  }
+  if (!Array.isArray(r2.limitations) || r2.limitations.length === 0) fail('limitations must be non-empty');
+  errors.push(...checkTextHygiene(JSON.stringify(r2), 'realtime-subtitles-v1'));
+  return errors;
+}
+
 module.exports = {
   ROOT,
   VALID_SUITES,
@@ -463,5 +746,9 @@ module.exports = {
   validateLedger,
   validateCompetitiveVendorDossier,
   validateCompetitiveWebLedger,
+  validateCompetitiveRealtimeLedger,
   validateLearnLedger,
+  validateRealtimeListenLedger,
+  validateNonFleursV2Ledger,
+  validateRealtimeSubtitlesLedger,
 };

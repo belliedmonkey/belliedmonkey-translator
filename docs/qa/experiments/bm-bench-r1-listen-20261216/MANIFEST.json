@@ -1,0 +1,62 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bm-bench-r1-listen-20261216",
+  "date": "2026-12-16",
+  "linear": ["BEL-396"],
+  "tracks": ["Track-P", "Track-R", "Track-S"],
+  "provenance": "self-measured",
+  "silentExecution": true,
+  "compositeScore": null,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "deliverables": {
+    "sharedCorpusSpec": {
+      "path": "eval/bench/datasets/model-asr-public-v1.json",
+      "sha256": "e37d11a9e99e779879f82b886d7ac46feacc79891c19453e89831cfefb5abb53"
+    },
+    "runner": "eval/bench/runners/realtime-listen.js",
+    "swiftSaRealtimeRunner": "eval/bench/runners/sa-realtime-mac.swift",
+    "resultsLedger": {
+      "path": "bench/results/realtime-listen-v1.json",
+      "sha256": "4f872cf7ba5fe1a34edae53b596892fc940eef153153783c453f013a659063c0"
+    },
+    "waterfallAndAttributionSvg": {
+      "path": "bench/results/charts/bm-realtime-r1-listen.svg",
+      "sha256": "5e87110071a28fea3fa3a7b0f6b56b7a4988683d339bd54f1abc0a0157d753cb"
+    },
+    "blindHumanReviewSheet": {
+      "path": "docs/qa/experiments/bm-bench-r1-listen-20261216/human-review-sheet-30.md",
+      "sha256": "52caf46c7b3198132390ba4a0122b0a46194d1987b39ddac205d21f9a29d3d79",
+      "itemCount": 36,
+      "sealedMappingSha256": "902e810de135b4d85e82832e829748d6abc2775add2ca58b044eae86d9da424e"
+    }
+  },
+  "mtRoutesMeasured": [
+    "deepseek-v4-flash",
+    "qwencloud-qwen3.7-plus",
+    "dashscope-qwen-plus"
+  ],
+  "asrMeasured": [
+    "apple_speech_analyzer_realtime_paced_and_fast",
+    "qwencloud_asr_thai_fallback",
+    "qwen_asr_thai_fallback"
+  ],
+  "ttsMeasured": [
+    "macos_avspeech_silent_file_callback",
+    "dashscope_qwen3_tts_flash"
+  ],
+  "dualJudges": [
+    "openai/gpt-4.1-mini",
+    "qwen/qwen3-235b-a22b-2507"
+  ],
+  "physicalDeviceBaseline": "bel20-nondiag-effect-gate-20261212",
+  "productionBugsUncovered": [
+    "PROD-LISTEN-01",
+    "PROD-LISTEN-02"
+  ],
+  "costUsd": {
+    "total": 0.086268,
+    "cap": 0.30,
+    "freeCredit": 0
+  }
+}
