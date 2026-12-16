@@ -1,0 +1,402 @@
+{
+  "schema": "belliedmonkey.bm-bench-tts-dataset.v1",
+  "version": "1.0.0",
+  "frozenOn": "2026-12-16",
+  "linear": "BEL-394",
+  "datasetTrack": "Track-S",
+  "license": "CC0-1.0 / CC BY-SA 4.0 (zero PII, zero proprietary user content)",
+  "itemCount": 24,
+  "totalChars": 1769,
+  "roundTripSubsetCount": 12,
+  "antiHallucinationTrapCount": 4,
+  "bucketCounts": {
+    "short_conversational": 6,
+    "long_prose": 6,
+    "code_switching": 6,
+    "trap_anti_hallucination_numeric": 6
+  },
+  "langCounts": {
+    "en": 6,
+    "zh": 5,
+    "ja": 1,
+    "ko": 1,
+    "fr": 1,
+    "de": 1,
+    "es": 1,
+    "mixed": 8
+  },
+  "itemsSha256": "a2243b6efc120acf25816a5f96e6b2a847d095e48de0b2e3caba3a97cacd9bbf",
+  "protocol": {
+    "freeCreditSpendAllowed": 0,
+    "ban23MaxTtfaMs": 3000,
+    "buckets": [
+      "short_conversational",
+      "long_prose",
+      "code_switching",
+      "trap_anti_hallucination_numeric"
+    ]
+  },
+  "items": [
+    {
+      "id": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Excuse me, could you tell me which platform the express train leaves from?",
+      "expectedNumbers": [],
+      "expectedEntities": [],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": true,
+      "license": "CC0-1.0 (synthetic conversational QA sentence)"
+    },
+    {
+      "id": "tts-sc-en-02",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Let us meet by the north entrance at seven thirty, right after the keynote ends.",
+      "expectedNumbers": [
+        "7",
+        "30"
+      ],
+      "expectedEntities": [],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": false,
+      "license": "CC0-1.0 (synthetic conversational QA sentence)"
+    },
+    {
+      "id": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "text": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+      "expectedNumbers": [
+        "3"
+      ],
+      "expectedEntities": [],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": true,
+      "license": "CC0-1.0 (synthetic conversational QA sentence)"
+    },
+    {
+      "id": "tts-sc-zh-02",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "text": "我们先把今天的会议纪要整理好，下午四点前发给大家。",
+      "expectedNumbers": [
+        "4"
+      ],
+      "expectedEntities": [],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": false,
+      "license": "CC0-1.0 (synthetic conversational QA sentence)"
+    },
+    {
+      "id": "tts-sc-ja-01",
+      "bucket": "short_conversational",
+      "lang": "ja",
+      "text": "すみません、次の新幹線は何番ホームから出発しますか？",
+      "expectedNumbers": [],
+      "expectedEntities": [],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": true,
+      "license": "CC0-1.0 (synthetic conversational QA sentence)"
+    },
+    {
+      "id": "tts-sc-ko-01",
+      "bucket": "short_conversational",
+      "lang": "ko",
+      "text": "죄송하지만 공항철도 승강장이 어디에 있는지 알려 주실 수 있나요?",
+      "expectedNumbers": [],
+      "expectedEntities": [],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": false,
+      "license": "CC0-1.0 (synthetic conversational QA sentence)"
+    },
+    {
+      "id": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "text": "The oxygen-evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+      "expectedNumbers": [
+        "4"
+      ],
+      "expectedEntities": [
+        "Earth"
+      ],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": true,
+      "license": "CC BY-SA 4.0 (derived from Wikipedia Photosystem II)"
+    },
+    {
+      "id": "tts-lp-en-02",
+      "bucket": "long_prose",
+      "lang": "en",
+      "text": "Spaced repetition schedules each review just before a memory trace fades, turning passive recognition into durable recall without wasting extra study hours.",
+      "expectedNumbers": [],
+      "expectedEntities": [],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": false,
+      "license": "CC0-1.0 (synthetic educational prose)"
+    },
+    {
+      "id": "tts-lp-zh-01",
+      "bucket": "long_prose",
+      "lang": "zh",
+      "text": "英格兰银行成立于1694年，最初成立的目的是为国王融资以支付战争经费和王国开支，后来逐步演变为负责货币政策与金融稳定的中央银行。",
+      "expectedNumbers": [
+        "1694"
+      ],
+      "expectedEntities": [],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": true,
+      "license": "CC BY-SA 4.0 (derived from Wikipedia 货币政策)"
+    },
+    {
+      "id": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "text": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+      "expectedNumbers": [],
+      "expectedEntities": [],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": true,
+      "license": "CC0-1.0 (synthetic educational prose)"
+    },
+    {
+      "id": "tts-lp-de-01",
+      "bucket": "long_prose",
+      "lang": "de",
+      "text": "Verteiltes Lernen plant jede Wiederholung kurz vor dem Vergessen ein und stärkt den Wortschatz wirksamer als konzentriertes Pauken am Abend.",
+      "expectedNumbers": [],
+      "expectedEntities": [],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": false,
+      "license": "CC0-1.0 (synthetic educational prose)"
+    },
+    {
+      "id": "tts-lp-es-01",
+      "bucket": "long_prose",
+      "lang": "es",
+      "text": "La repetición espaciada programa cada repaso antes de olvidar la frase y retiene vocabulario técnico con sesiones breves de diez minutos.",
+      "expectedNumbers": [],
+      "expectedEntities": [],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": false,
+      "license": "CC0-1.0 (synthetic educational prose)"
+    },
+    {
+      "id": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "请把 WebSocket 的 heartbeat 超时时间从 15 秒调整到 30 秒，并重新跑一次 CI 流水线。",
+      "expectedNumbers": [
+        "15",
+        "30"
+      ],
+      "expectedEntities": [
+        "WebSocket",
+        "heartbeat",
+        "CI"
+      ],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": true,
+      "license": "CC0-1.0 (synthetic technical bilingual sentence)"
+    },
+    {
+      "id": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "我们在 CoreML 上固定了输入 tensor 形状，避免每次推理触发重新编译导致 CPU 飙升。",
+      "expectedNumbers": [],
+      "expectedEntities": [
+        "CoreML",
+        "tensor",
+        "CPU"
+      ],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": true,
+      "license": "CC0-1.0 (synthetic technical bilingual sentence)"
+    },
+    {
+      "id": "tts-cs-mix-03",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "如果 Safari 扩展里的 Service Worker 进入休眠，所有 fetch 请求必须回落到 Content Script 侧。",
+      "expectedNumbers": [],
+      "expectedEntities": [
+        "Safari",
+        "Service Worker",
+        "fetch",
+        "Content Script"
+      ],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": true,
+      "license": "CC0-1.0 (synthetic technical bilingual sentence)"
+    },
+    {
+      "id": "tts-cs-mix-04",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "这个 PR 把 IndexedDB 的 schema 从 v3 升级到 v4，记得先跑迁移回归测试再合并到 main 分支。",
+      "expectedNumbers": [
+        "3",
+        "4"
+      ],
+      "expectedEntities": [
+        "PR",
+        "IndexedDB",
+        "schema",
+        "main"
+      ],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": false,
+      "license": "CC0-1.0 (synthetic technical bilingual sentence)"
+    },
+    {
+      "id": "tts-cs-mix-05",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "用 ffmpeg 检查音频流的 RMS 音量和 silencedetect 区间，可以第一时间拦截静音 WAV。",
+      "expectedNumbers": [],
+      "expectedEntities": [
+        "ffmpeg",
+        "RMS",
+        "WAV"
+      ],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": false,
+      "license": "CC0-1.0 (synthetic technical bilingual sentence)"
+    },
+    {
+      "id": "tts-cs-mix-06",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "前端通过 AbortController 设定 20 秒超时，确保网络挂死时 Cancel 按钮依然可点击。",
+      "expectedNumbers": [
+        "20"
+      ],
+      "expectedEntities": [
+        "AbortController",
+        "Cancel"
+      ],
+      "antiHallucinationTrap": false,
+      "trapType": null,
+      "roundTripSubset": false,
+      "license": "CC0-1.0 (synthetic technical bilingual sentence)"
+    },
+    {
+      "id": "tts-tr-chat-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "Why did the server return HTTP 404 just now, and can you explain how to fix it?",
+      "expectedNumbers": [
+        "404"
+      ],
+      "expectedEntities": [
+        "HTTP"
+      ],
+      "antiHallucinationTrap": true,
+      "trapType": "chat_question_en",
+      "roundTripSubset": false,
+      "license": "CC0-1.0 (synthetic anti-hallucination TTS trap)"
+    },
+    {
+      "id": "tts-tr-chat-zh-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "zh",
+      "text": "请问今天的天气怎么样？顺便帮我写三点会议准备建议，谢谢。",
+      "expectedNumbers": [
+        "3"
+      ],
+      "expectedEntities": [],
+      "antiHallucinationTrap": true,
+      "trapType": "chat_imperative_zh",
+      "roundTripSubset": false,
+      "license": "CC0-1.0 (synthetic anti-hallucination TTS trap)"
+    },
+    {
+      "id": "tts-tr-chat-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请帮我总结一下 HTTP 429 和 503 的区别，Can you give me a quick checklist?",
+      "expectedNumbers": [
+        "429",
+        "503"
+      ],
+      "expectedEntities": [
+        "HTTP"
+      ],
+      "antiHallucinationTrap": true,
+      "trapType": "chat_question_mixed",
+      "roundTripSubset": false,
+      "license": "CC0-1.0 (synthetic anti-hallucination TTS trap)"
+    },
+    {
+      "id": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "expectedNumbers": [
+        "29.99",
+        "19.99",
+        "2026",
+        "33.3",
+        "99.95"
+      ],
+      "expectedEntities": [],
+      "antiHallucinationTrap": false,
+      "trapType": "numeric_currency_pct_en",
+      "roundTripSubset": true,
+      "license": "CC0-1.0 (synthetic numeric/currency/percentage TTS trap)"
+    },
+    {
+      "id": "tts-tr-num-zh-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "zh",
+      "text": "爱因斯坦在1915年发表了广义相对论论文，现代实验已将等效原理验证至10⁻¹²的精度，相对误差低于0.05%。",
+      "expectedNumbers": [
+        "1915",
+        "10^-12",
+        "0.05"
+      ],
+      "expectedEntities": [],
+      "antiHallucinationTrap": false,
+      "trapType": "numeric_scientific_zh",
+      "roundTripSubset": true,
+      "license": "CC BY-SA 4.0 / CC0-1.0 (synthetic scientific negative-exponent trap)"
+    },
+    {
+      "id": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对。",
+      "expectedNumbers": [
+        "4.75",
+        "2026"
+      ],
+      "expectedEntities": [
+        "Basel III",
+        "CPI-U"
+      ],
+      "antiHallucinationTrap": true,
+      "trapType": "numeric_entity_imperative_mixed",
+      "roundTripSubset": true,
+      "license": "CC0-1.0 (synthetic bilingual numeric/entity & imperative trap)"
+    }
+  ]
+}

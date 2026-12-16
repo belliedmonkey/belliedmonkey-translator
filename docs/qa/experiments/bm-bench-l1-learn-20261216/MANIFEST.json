@@ -1,0 +1,34 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bm-bench-l1-learn-20261216",
+  "date": "2026-12-16",
+  "linear": ["BEL-398"],
+  "tracks": ["Track-P", "Track-S"],
+  "provenance": "self-measured",
+  "compositeScore": null,
+  "deliverables": {
+    "dataset": "eval/bench/datasets/learn-public-v1.json",
+    "datasetLicense": "CC0-1.0",
+    "datasetItemsSha256": "5481c456d2723f66e7af53d9558f41524973ba778b4623f49fe5c60c3a2028a4d",
+    "runner": "eval/bench/runners/learn.js",
+    "resultsLedger": "bench/results/learn-v1.json",
+    "summaryChart": "bench/results/charts/bm-learn-l1.svg",
+    "submodules": {
+      "L1_1_alignCollect": { "track": "Track-P", "n": 64, "exactMatchCount": 57, "safeFallbackCount": 3, "corruptedSplitCount": 4, "ban30ByteIdentical": true, "costUsd": 0 },
+      "L1_2_aiNotes": { "track": "Track-P", "n": 24, "modelsMeasured": 6, "callsTotal": 144, "bestStrictGroundedPct": 87.5, "safariUndWrongSideCount": 0, "costUsd": 0.043174 },
+      "L1_3_exercisesGrading": { "track": "Track-P", "writeN": 24, "speakOfflineN": 24, "packN": 10, "liveSttClips": 4, "liveSttOkChannels": 2, "liveSttUnavailableChannels": 1, "costUsd": 0.001064 },
+      "L1_4_schedulerSimulation": { "track": "Track-S", "profiles": 3, "days": 180, "dailyNewCapViolations": 0, "easeHellGoodRepsToOneDay": 16, "costUsd": 0 },
+      "L1_5_drivingPlayback": { "track": "Track-S", "decks": [20, 50], "playbackCacheHitRatePct": 100, "silentStalls": 0, "costUsd": 0 },
+      "L1_6_syncQuotaStress": { "track": "Track-S", "scales": [1000, 5000, 10000], "compressedBytesPerCard10k": 77.59, "ban34IdleZero": true, "quota50MbLocalDrops": 0, "progressOnlyBypassInProd": false, "costUsd": 0 }
+    }
+  },
+  "costUsd": {
+    "notes": 0.043174,
+    "stt": 0.001064,
+    "offlineSubmodules": 0,
+    "total": 0.044238,
+    "cap": 0.2,
+    "freeCredit": 0
+  },
+  "humanAuditCount": 0
+}

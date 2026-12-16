@@ -1,0 +1,49 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bm-bench-c1-web-20261216",
+  "date": "2026-12-16",
+  "linear": ["BEL-401"],
+  "suite": "BM-Comp",
+  "battlegrounds": ["C1.1", "C1.2", "C1.3", "C1.4", "C1.5"],
+  "provenance": "self-measured+verified-product-spec+external-vendor-reported-isolated",
+  "deliverables": {
+    "protocol": "docs/baselines/competitive-protocol.md",
+    "dataset": "eval/bench/datasets/competitive-web-v1.json",
+    "datasetItemsSha256": "75e9afb7414a2229ee37df74c5eee96fed947cb36b6c268a50f502b5327bd254",
+    "runner": "eval/bench/runners/comp-web.js",
+    "webLedger": "bench/results/competitive/web-v1.json",
+    "vendorDossier": "bench/results/competitive/vendor-reported-paid-v1.json",
+    "chart": "bench/results/charts/bm-comp-c1-web.svg"
+  },
+  "environment": {
+    "appVersion": "1.23.7",
+    "gitBase": "c2179957501a2222ffc306d03752b812040b3734",
+    "os": "darwin 27.0.0 (arm64)",
+    "browser": "Google Chrome 159.0.8154.107",
+    "hardware": "Apple M2 Pro (12 cores)"
+  },
+  "resultsSummary": {
+    "belliedMonkeyC11Passed": 10,
+    "belliedMonkeyC11Total": 12,
+    "chromeDomPassed": 8,
+    "chromeDomTotal": 10,
+    "bilingualSourceRetentionPct": 100,
+    "zeroHorizontalOverflowRatePct": 100,
+    "ux15InteractionPreservationPct": 100,
+    "longArticleFirstViewportSettledMs": 435,
+    "lightModeDefaultContrastRatio": 6.46,
+    "darkModeDefaultContrastRatio": 2.9,
+    "honestGapsCaught": [
+      "dark-mode-default-contrast-2.90-below-4.5-wcag-aa",
+      "mixed-zh-en-22-char-identifier-exceeds-foreign-letter-floor-8",
+      "unmarked-inline-katex-html-extracted-into-prompt"
+    ],
+    "vendorDossierEntries": 14,
+    "competitorStrengthsDocumented": 9
+  },
+  "costUsd": {
+    "total": 0,
+    "freeCredit": 0
+  },
+  "compositeScore": null
+}

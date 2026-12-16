@@ -1,0 +1,657 @@
+{
+  "schema": "belliedmonkey.bm-bench-asr-dataset.v1",
+  "id": "model-asr-public-v1",
+  "version": "1.0.0",
+  "createdOn": "2026-12-16",
+  "purpose": "Frozen 5-bucket audio benchmark corpus for BM-Model M3 (ASR/VAD/LID) and Wave 2 Realtime/Competitor reuse (BEL-393/396/397/401).",
+  "audioFormat": {
+    "sampleRate": 16000,
+    "channels": 1,
+    "bitsPerSample": 16,
+    "encoding": "pcm_s16le",
+    "container": "wav"
+  },
+  "protocol": {
+    "seed": 20261216,
+    "snrLevelsDb": [20, 10, 5],
+    "snrToleranceDb": 0.25,
+    "noiseProfiles": {
+      "babble_cafe": "Deterministic pink-shaped noise modulated by 4 overlapping syllabic envelopes (2.7, 3.9, 5.1, 6.8 Hz) and vocal-band formant shaping (300-3400 Hz).",
+      "road_car": "Deterministic low-frequency cabin rumble (40-250 Hz roll-off + 85/170 Hz engine harmonics + subtle >2 kHz wind hiss).",
+      "room_reverb": "Deterministic early reflections (14, 29, 47, 71 ms) + exponentially decaying diffuse tail (RT60 ~ 0.45 s) + stationary HVAC floor calibrated to exact target speech-to-distortion SNR.",
+      "music_bed": "Deterministic 110 BPM polyphonic harmonic synth pad (C-Am-F-G) + soft rhythmic pulse."
+    },
+    "vol58TargetActiveDbfs": -16.0,
+    "quietPickupTargetActiveDbfs": -32.0,
+    "freeCreditSpendAllowed": 0
+  },
+  "licenses": {
+    "fleurs-public": {
+      "spdx": "CC-BY-4.0",
+      "dataset": "google/fleurs",
+      "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+      "citation": "Conneau et al., FLEURS, arXiv:2205.12446"
+    },
+    "ascend-public": {
+      "spdx": "CC-BY-SA-4.0",
+      "dataset": "CAiRE/ASCEND",
+      "revision": "737e9800ae31be9932ba8464c80366559bd28424",
+      "citation": "Lovenia et al., ASCEND, LREC 2022, arXiv:2112.06223"
+    },
+    "deterministic-tts-synthetic": {
+      "spdx": "CC0-1.0",
+      "generator": "macOS system say -> 16kHz pcm_s16le mono WAV",
+      "note": "Tagged explicitly as deterministic-tts-synthetic; never blended with human-speech FLEURS/ASCEND rates."
+    }
+  },
+  "buckets": {
+    "B1_clean_multilingual": {
+      "track": "Track-P",
+      "description": "Clean speech across 8 target languages: 6 EN + 6 ZH real human FLEURS clips plus 2 clips each for JA, KO, TH, FR, DE, ES (deterministic macOS TTS).",
+      "items": [
+        {
+          "id": "b1-en-1660",
+          "lang": "en",
+          "locale": "en-US",
+          "metric": "wer",
+          "audioOrigin": "fleurs-public",
+          "sourceId": "en_us/1660/12742373433258665797.wav",
+          "sourceRel": "en_us/12742373433258665797.wav",
+          "sourceSha256": "f17abcd4a9abded45086642ab68174b5447b6e73dcb2c0fcf6a9b1f5e788688c",
+          "reference": "romanticism had a large element of cultural determinism drawn from writers such as goethe fichte and schlegel",
+          "raw": "Romanticism had a large element of cultural determinism, drawn from writers such as Goethe, Fichte, and Schlegel.",
+          "entities": ["goethe", "fichte", "schlegel"],
+          "ttsVoice": "Samantha"
+        },
+        {
+          "id": "b1-en-1661",
+          "lang": "en",
+          "locale": "en-US",
+          "metric": "wer",
+          "audioOrigin": "fleurs-public",
+          "sourceId": "en_us/1661/6917907748364342404.wav",
+          "sourceRel": "en_us/6917907748364342404.wav",
+          "sourceSha256": "8a90dfd1aebb2b9c8315d8293c720223d7436079ace5299ad30a3ba552915081",
+          "reference": "he did not set a figure for the cuts saying they will be made based on china's economic output",
+          "raw": "He did not set a figure for the cuts, saying they will be made based on China's economic output.",
+          "entities": ["china"],
+          "ttsVoice": "Samantha"
+        },
+        {
+          "id": "b1-en-1662",
+          "lang": "en",
+          "locale": "en-US",
+          "metric": "wer",
+          "audioOrigin": "fleurs-public",
+          "sourceId": "en_us/1662/10614481583312370701.wav",
+          "sourceRel": "en_us/10614481583312370701.wav",
+          "sourceSha256": "0f92f2bed63210286148e6947faf7ca90bb635ec7525bcb7f48bdedfe79b425d",
+          "reference": "alloys are basically a mixture of two or more metals don't forget that there are many elements on the periodic table",
+          "raw": "Alloys are basically a mixture of two or more metals. Don't forget that there are many elements on the periodic table.",
+          "entities": ["two", "periodic"],
+          "ttsVoice": "Samantha"
+        },
+        {
+          "id": "b1-en-1664",
+          "lang": "en",
+          "locale": "en-US",
+          "metric": "wer",
+          "audioOrigin": "fleurs-public",
+          "sourceId": "en_us/1664/13031516147694203229.wav",
+          "sourceRel": "en_us/13031516147694203229.wav",
+          "sourceSha256": "f13d74d68688d73d07f7f2ac80e9731a95433332e94ad419bd2e99c5533a62c7",
+          "reference": "swirl the two dry powders together and then with clean wet hands squeeze them into a ball",
+          "raw": "Swirl the two dry powders together and then, with clean wet hands, squeeze them into a ball.",
+          "entities": ["two"],
+          "ttsVoice": "Samantha"
+        },
+        {
+          "id": "b1-en-1665",
+          "lang": "en",
+          "locale": "en-US",
+          "metric": "wer",
+          "audioOrigin": "fleurs-public",
+          "sourceId": "en_us/1665/3364947814969998944.wav",
+          "sourceRel": "en_us/3364947814969998944.wav",
+          "sourceSha256": "e0d5a14a08db942a49abe3e607f0b27ccf1f618e375e9f17553447a7960af9ce",
+          "reference": "the document according to the leak will refer to the borders dispute which palestine wants based on the borders before the 1967 mideast war",
+          "raw": "The document, according to the leak, will refer to the borders dispute, which Palestine wants based on the borders before the 1967 Mideast War.",
+          "entities": ["palestine", "1967"],
+          "ttsVoice": "Samantha"
+        },
+        {
+          "id": "b1-en-1666",
+          "lang": "en",
+          "locale": "en-US",
+          "metric": "wer",
+          "audioOrigin": "fleurs-public",
+          "sourceId": "en_us/1666/13875708868701082683.wav",
+          "sourceRel": "en_us/13875708868701082683.wav",
+          "sourceSha256": "bbad04c9fb1db53228f77105d6eee8202a998f4227c08ec540889eb1f562113e",
+          "reference": "you may also wish to consult the advice of governments other than your own but their advice is designed for their citizens",
+          "raw": "You may also wish to consult the advice of governments other than your own, but their advice is designed for their citizens.",
+          "entities": ["governments", "citizens"],
+          "ttsVoice": "Samantha"
+        },
+        {
+          "id": "b1-zh-1660",
+          "lang": "zh",
+          "locale": "zh-CN",
+          "metric": "cer",
+          "audioOrigin": "fleurs-public",
+          "sourceId": "cmn_hans_cn/1660/14273482665670127172.wav",
+          "sourceRel": "cmn_hans_cn/14273482665670127172.wav",
+          "sourceSha256": "f5e034bd47fd46f93e51dd5353916843db0b9e364f31bf4aa9d3585b552cee98",
+          "reference": "浪 漫 主 义 具 有 很 强 的 文 化 决 定 论 色 彩 这 源 于 歌 德 费 希 特 和 施 莱 格 尔 等 作 家",
+          "raw": "浪漫主义具有很强的文化决定论色彩。这源于歌德、费希特和施莱格尔等作家。",
+          "entities": ["歌德", "费希特", "施莱格尔"],
+          "ttsVoice": "Tingting"
+        },
+        {
+          "id": "b1-zh-1661",
+          "lang": "zh",
+          "locale": "zh-CN",
+          "metric": "cer",
+          "audioOrigin": "fleurs-public",
+          "sourceId": "cmn_hans_cn/1661/1061358881165519725.wav",
+          "sourceRel": "cmn_hans_cn/1061358881165519725.wav",
+          "sourceSha256": "35bda8450990ea1636e5bfbaea0a1c302042caaa87475919c8288ac1ebb0a05c",
+          "reference": "他 没 有 设 定 削 减 数 额 只 是 表 示 将 根 据 中 国 的 经 济 产 出 来 决 定 数 额",
+          "raw": "他没有设定削减数额，只是表示将根据中国的经济产出来决定数额。",
+          "entities": ["中国"],
+          "ttsVoice": "Tingting"
+        },
+        {
+          "id": "b1-zh-1662",
+          "lang": "zh",
+          "locale": "zh-CN",
+          "metric": "cer",
+          "audioOrigin": "fleurs-public",
+          "sourceId": "cmn_hans_cn/1662/13372204995113843403.wav",
+          "sourceRel": "cmn_hans_cn/13372204995113843403.wav",
+          "sourceSha256": "b75aabdac9cad2115e28da41eb6c2c7763286e7362610b91f870f844bafd8898",
+          "reference": "合 金 基 本 上 由 两 种 或 以 上 金 属 混 合 而 成 不 要 忘 记 一 点 元 素 周 期 表 上 有 很 多 元 素",
+          "raw": "合金基本上由两种或以上金属混合而成。不要忘记一点，元素周期表上有很多元素。",
+          "entities": ["元素周期表"],
+          "ttsVoice": "Tingting"
+        },
+        {
+          "id": "b1-zh-1664",
+          "lang": "zh",
+          "locale": "zh-CN",
+          "metric": "cer",
+          "audioOrigin": "fleurs-public",
+          "sourceId": "cmn_hans_cn/1664/11553758827513957267.wav",
+          "sourceRel": "cmn_hans_cn/11553758827513957267.wav",
+          "sourceSha256": "3553b61a26947f8725a36649341ff6322915be06470b7f2fcdad0c3dd7c38c15",
+          "reference": "搅 动 两 种 干 粉 使 其 混 合 然 后 用 干 净 的 湿 手 把 它 们 揉 成 一 个 球",
+          "raw": "搅动两种干粉使其混合，然后用干净的湿手把它们揉成一个球。",
+          "entities": ["两种"],
+          "ttsVoice": "Tingting"
+        },
+        {
+          "id": "b1-zh-1665",
+          "lang": "zh",
+          "locale": "zh-CN",
+          "metric": "cer",
+          "audioOrigin": "fleurs-public",
+          "sourceId": "cmn_hans_cn/1665/11220805329666166649.wav",
+          "sourceRel": "cmn_hans_cn/11220805329666166649.wav",
+          "sourceSha256": "01ef9680f388c6254fb0f5c83800b063c9197d99a403cd92337e91560d579f4d",
+          "reference": "据 透 露 这 份 文 件 将 提 及 边 界 争 端 巴 勒 斯 坦 希 望 以 1967 年 中 东 战 争 前 的 边 界 为 基 础",
+          "raw": "据透露，这份文件将提及边界争端，巴勒斯坦希望以1967年中东战争前的边界为基础。",
+          "entities": ["巴勒斯坦", "1967"],
+          "ttsVoice": "Tingting"
+        },
+        {
+          "id": "b1-zh-1666",
+          "lang": "zh",
+          "locale": "zh-CN",
+          "metric": "cer",
+          "audioOrigin": "fleurs-public",
+          "sourceId": "cmn_hans_cn/1666/11031078104467854733.wav",
+          "sourceRel": "cmn_hans_cn/11031078104467854733.wav",
+          "sourceSha256": "d5e1073d61d66c1e95aa17de16d60e2edb48d96f34d4c01f4526910e1cec9923",
+          "reference": "你 也 可 以 咨 询 除 贵 国 以 外 其 他 政 府 的 建 议 但 他 们 的 建 议 是 为 他 们 的 公 民 而 制 定 的",
+          "raw": "你也可以咨询除贵国以外其他政府的建议，但他们的建议是为他们的公民而制定的。",
+          "entities": ["政府", "公民"],
+          "ttsVoice": "Tingting"
+        },
+        {
+          "id": "b1-ja-01",
+          "lang": "ja",
+          "locale": "ja-JP",
+          "metric": "cer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Kyoko",
+          "reference": "東京駅の新幹線は午前九時十五分に京都へ向けて出発します",
+          "raw": "東京駅の新幹線は午前九時十五分に京都へ向けて出発します。",
+          "entities": ["東京駅", "京都"]
+        },
+        {
+          "id": "b1-ja-02",
+          "lang": "ja",
+          "locale": "ja-JP",
+          "metric": "cer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Kyoko",
+          "reference": "今日の会議では新しい音声認識システムの遅延と精度を比較します",
+          "raw": "今日の会議では新しい音声認識システムの遅延と精度を比較します。",
+          "entities": ["音声認識"]
+        },
+        {
+          "id": "b1-ko-01",
+          "lang": "ko",
+          "locale": "ko-KR",
+          "metric": "cer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Yuna",
+          "reference": "서울역에서 출발하는 고속열차는 오전 열 시 삼십 분에 부산에 도착합니다",
+          "raw": "서울역에서 출발하는 고속열차는 오전 열 시 삼십 분에 부산에 도착합니다.",
+          "entities": ["서울역", "부산"]
+        },
+        {
+          "id": "b1-ko-02",
+          "lang": "ko",
+          "locale": "ko-KR",
+          "metric": "cer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Yuna",
+          "reference": "실시간 번역 앱은 네트워크 지연과 소음 환경에서도 안정적으로 작동해야 합니다",
+          "raw": "실시간 번역 앱은 네트워크 지연과 소음 환경에서도 안정적으로 작동해야 합니다.",
+          "entities": ["네트워크"]
+        },
+        {
+          "id": "b1-th-01",
+          "lang": "th",
+          "locale": "th-TH",
+          "metric": "cer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Kanya",
+          "reference": "การประชุมวันนี้จะเริ่มเวลาสิบโมงเช้าที่ห้องประชุมชั้นสาม",
+          "raw": "การประชุมวันนี้จะเริ่มเวลาสิบโมงเช้าที่ห้องประชุมชั้นสาม",
+          "entities": ["สิบโมง", "ชั้นสาม"]
+        },
+        {
+          "id": "b1-th-02",
+          "lang": "th",
+          "locale": "th-TH",
+          "metric": "cer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Kanya",
+          "reference": "ระบบแปลภาษาแบบเรียลไทม์ต้องรองรับทั้งภาษาไทยและภาษาจีนอย่างแม่นยำ",
+          "raw": "ระบบแปลภาษาแบบเรียลไทม์ต้องรองรับทั้งภาษาไทยและภาษาจีนอย่างแม่นยำ",
+          "entities": ["ภาษาไทย", "ภาษาจีน"]
+        },
+        {
+          "id": "b1-fr-01",
+          "lang": "fr",
+          "locale": "fr-FR",
+          "metric": "wer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Thomas",
+          "reference": "le train rapide entre paris et lyon parcourt quatre cent soixante kilometres en deux heures",
+          "raw": "Le train rapide entre Paris et Lyon parcourt quatre cent soixante kilomètres en deux heures.",
+          "entities": ["paris", "lyon"]
+        },
+        {
+          "id": "b1-fr-02",
+          "lang": "fr",
+          "locale": "fr-FR",
+          "metric": "wer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Thomas",
+          "reference": "la reconnaissance vocale locale protege la confidentialite des conversations professionnelles",
+          "raw": "La reconnaissance vocale locale protège la confidentialité des conversations professionnelles.",
+          "entities": ["locale", "confidentialite"]
+        },
+        {
+          "id": "b1-de-01",
+          "lang": "de",
+          "locale": "de-DE",
+          "metric": "wer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Anna",
+          "reference": "der schnellzug von berlin nach hamburg startet heute punktlich um neun uhr dreissig",
+          "raw": "Der Schnellzug von Berlin nach Hamburg startet heute pünktlich um neun Uhr dreißig.",
+          "entities": ["berlin", "hamburg"]
+        },
+        {
+          "id": "b1-de-02",
+          "lang": "de",
+          "locale": "de-DE",
+          "metric": "wer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Anna",
+          "reference": "bei starkem hintergrundgerausch steigt die fehlerrate vieler spracherkennungsmodelle deutlich an",
+          "raw": "Bei starkem Hintergrundgeräusch steigt die Fehlerrate vieler Spracherkennungsmodelle deutlich an.",
+          "entities": ["hintergrundgerausch", "fehlerrate"]
+        },
+        {
+          "id": "b1-es-01",
+          "lang": "es",
+          "locale": "es-ES",
+          "metric": "wer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Mónica",
+          "reference": "el vuelo directo desde madrid hasta barcelona tiene una duracion aproximada de una hora y quince minutos",
+          "raw": "El vuelo directo desde Madrid hasta Barcelona tiene una duración aproximada de una hora y quince minutos.",
+          "entities": ["madrid", "barcelona"]
+        },
+        {
+          "id": "b1-es-02",
+          "lang": "es",
+          "locale": "es-ES",
+          "metric": "wer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Mónica",
+          "reference": "la transcripcion automatica en tiempo real ayuda a seguir conferencias tecnicas sin perder detalles",
+          "raw": "La transcripción automática en tiempo real ayuda a seguir conferencias técnicas sin perder detalles.",
+          "entities": ["transcripcion", "conferencias"]
+        }
+      ]
+    },
+    "B2_code_switching": {
+      "track": "Track-P",
+      "description": "ZH+EN code-switching: 6 real human ASCEND conversational clips (CC-BY-SA-4.0) + 4 technical/meeting bilingual clips (deterministic macOS TTS).",
+      "items": [
+        {
+          "id": "b2-ascend-00004",
+          "lang": "mixed",
+          "locale": "zh-CN",
+          "metric": "mer",
+          "audioOrigin": "ascend-public",
+          "sourceId": "ascend/test/00004",
+          "sourceRel": "00004.wav",
+          "sourceSha256": "b1d784c7c355c79febc73733f61a9faa2564c9f07cdf12caa3dd470f381c0149",
+          "reference": "呃what's the呃",
+          "raw": "呃what's the呃",
+          "entities": ["what", "the"],
+          "ttsVoice": "Tingting"
+        },
+        {
+          "id": "b2-ascend-00009",
+          "lang": "mixed",
+          "locale": "zh-CN",
+          "metric": "mer",
+          "audioOrigin": "ascend-public",
+          "sourceId": "ascend/test/00009",
+          "sourceRel": "00009.wav",
+          "sourceSha256": "7317a4752e95039e6f6c345ef5b15fdd18fc7f48353cc893e6f99218a682c9a3",
+          "reference": "no我专业是那个i s m information systems management",
+          "raw": "no我专业是那个i s m information systems management",
+          "entities": ["information", "systems", "management"],
+          "ttsVoice": "Tingting"
+        },
+        {
+          "id": "b2-ascend-00028",
+          "lang": "mixed",
+          "locale": "zh-CN",
+          "metric": "mer",
+          "audioOrigin": "ascend-public",
+          "sourceId": "ascend/test/00028",
+          "sourceRel": "00028.wav",
+          "sourceSha256": "f790b945050ccc625702f214dc7182c0c0e781a6fd5a82c7d1863c4683414842",
+          "reference": "ok福建",
+          "raw": "ok福建",
+          "entities": ["ok", "福建"],
+          "ttsVoice": "Tingting"
+        },
+        {
+          "id": "b2-ascend-00055",
+          "lang": "mixed",
+          "locale": "zh-CN",
+          "metric": "mer",
+          "audioOrigin": "ascend-public",
+          "sourceId": "ascend/test/00055",
+          "sourceRel": "00055.wav",
+          "sourceSha256": "866d07fc22025c9450e6e8811cb6b374ab863370182922c054dfa1c1ea46a535",
+          "reference": "um运动啊男生一般不都喜欢运动",
+          "raw": "um运动啊男生一般不都喜欢运动",
+          "entities": ["运动"],
+          "ttsVoice": "Tingting"
+        },
+        {
+          "id": "b2-ascend-00066",
+          "lang": "mixed",
+          "locale": "zh-CN",
+          "metric": "mer",
+          "audioOrigin": "ascend-public",
+          "sourceId": "ascend/test/00066",
+          "sourceRel": "00066.wav",
+          "sourceSha256": "a554fbe3692c170b6aed5a34f34095312fe4b822c1c205eaddf894ee90f21faf",
+          "reference": "哦这么technical",
+          "raw": "哦这么technical",
+          "entities": ["technical"],
+          "ttsVoice": "Tingting"
+        },
+        {
+          "id": "b2-ascend-00068",
+          "lang": "mixed",
+          "locale": "zh-CN",
+          "metric": "mer",
+          "audioOrigin": "ascend-public",
+          "sourceId": "ascend/test/00068",
+          "sourceRel": "00068.wav",
+          "sourceSha256": "ddf1d1241915e223a8f46e6e00e9f5c0b6574add6d6c984fab26ee5508897958",
+          "reference": "computer languages是",
+          "raw": "computer languages是",
+          "entities": ["computer", "languages"],
+          "ttsVoice": "Tingting"
+        },
+        {
+          "id": "b2-tech-cs-01",
+          "lang": "mixed",
+          "locale": "zh-CN",
+          "metric": "mer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Tingting",
+          "reference": "请把 Kubernetes 集群的 CPU 配额从 4 核调到 8 核，然后重新跑一遍 pipeline",
+          "raw": "请把 Kubernetes 集群的 CPU 配额从 4 核调到 8 核，然后重新跑一遍 pipeline。",
+          "entities": ["kubernetes", "cpu", "4", "8", "pipeline"]
+        },
+        {
+          "id": "b2-tech-cs-02",
+          "lang": "mixed",
+          "locale": "zh-CN",
+          "metric": "mer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Tingting",
+          "reference": "我们第四季度的 API 延迟 P99 还是超过 1200 毫秒，需要先查 database 锁",
+          "raw": "我们第四季度的 API 延迟 P99 还是超过 1200 毫秒，需要先查 database 锁。",
+          "entities": ["api", "p99", "1200", "database"]
+        },
+        {
+          "id": "b2-tech-cs-03",
+          "lang": "mixed",
+          "locale": "zh-CN",
+          "metric": "mer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Tingting",
+          "reference": "这个 patch 已经合进 main 分支了，记得用 Docker 重新构建 staging 环境",
+          "raw": "这个 patch 已经合进 main 分支了，记得用 Docker 重新构建 staging 环境。",
+          "entities": ["patch", "main", "docker", "staging"]
+        },
+        {
+          "id": "b2-tech-cs-04",
+          "lang": "mixed",
+          "locale": "zh-CN",
+          "metric": "mer",
+          "audioOrigin": "deterministic-tts-synthetic",
+          "ttsVoice": "Tingting",
+          "reference": "今天下午三点半开 Basel III 合规评审，请提前把 PDF 报表发到 Slack 频道",
+          "raw": "今天下午三点半开 Basel III 合规评审，请提前把 PDF 报表发到 Slack 频道。",
+          "entities": ["basel", "pdf", "slack"]
+        }
+      ]
+    },
+    "B3_snr_noise_ladder": {
+      "track": "Track-P",
+      "description": "Exact paired Clean (infinity dB) -> SNR 20 dB -> SNR 10 dB -> SNR 5 dB ladder over 8 real human FLEURS anchors (4 EN + 4 ZH) spanning all 4 deterministic noise profiles.",
+      "anchors": [
+        { "cleanId": "b1-en-1660", "noiseProfile": "babble_cafe" },
+        { "cleanId": "b1-en-1661", "noiseProfile": "road_car" },
+        { "cleanId": "b1-en-1662", "noiseProfile": "room_reverb" },
+        { "cleanId": "b1-en-1665", "noiseProfile": "music_bed" },
+        { "cleanId": "b1-zh-1660", "noiseProfile": "babble_cafe" },
+        { "cleanId": "b1-zh-1661", "noiseProfile": "road_car" },
+        { "cleanId": "b1-zh-1662", "noiseProfile": "room_reverb" },
+        { "cleanId": "b1-zh-1665", "noiseProfile": "music_bed" }
+      ],
+      "snrLevelsDb": [20, 10, 5]
+    },
+    "B4_vol58_lowlevel_vad_lid": {
+      "track": "Track-R",
+      "linkedIssue": "BEL-379",
+      "description": "Low-volume (vol 58 ~ -16 dBFS active RMS & quiet-pickup -32 dBFS) single-turn clips with 1.5s silence margins + 2 multi-turn bilingual turn-taking streams (EN<->ZH and ZH<->TH) with ground-truth speech/silence intervals and language tags.",
+      "items": [
+        {
+          "id": "b4-vol58-en-01",
+          "kind": "single-turn",
+          "lang": "en",
+          "locale": "en-US",
+          "metric": "wer",
+          "targetActiveDbfs": -16.0,
+          "leadSilenceSec": 1.5,
+          "trailSilenceSec": 1.5,
+          "sourceCleanId": "b1-en-1661",
+          "audioOrigin": "fleurs-public-attenuated",
+          "reference": "he did not set a figure for the cuts saying they will be made based on china's economic output",
+          "raw": "He did not set a figure for the cuts, saying they will be made based on China's economic output."
+        },
+        {
+          "id": "b4-vol58-en-02",
+          "kind": "single-turn",
+          "lang": "en",
+          "locale": "en-US",
+          "metric": "wer",
+          "targetActiveDbfs": -16.0,
+          "leadSilenceSec": 1.5,
+          "trailSilenceSec": 1.5,
+          "sourceCleanId": "b1-en-1664",
+          "audioOrigin": "fleurs-public-attenuated",
+          "reference": "swirl the two dry powders together and then with clean wet hands squeeze them into a ball",
+          "raw": "Swirl the two dry powders together and then, with clean wet hands, squeeze them into a ball."
+        },
+        {
+          "id": "b4-vol58-zh-01",
+          "kind": "single-turn",
+          "lang": "zh",
+          "locale": "zh-CN",
+          "metric": "cer",
+          "targetActiveDbfs": -16.0,
+          "leadSilenceSec": 1.5,
+          "trailSilenceSec": 1.5,
+          "sourceCleanId": "b1-zh-1661",
+          "audioOrigin": "fleurs-public-attenuated",
+          "reference": "他 没 有 设 定 削 减 数 额 只 是 表 示 将 根 据 中 国 的 经 济 产 出 来 决 定 数 额",
+          "raw": "他没有设定削减数额，只是表示将根据中国的经济产出来决定数额。"
+        },
+        {
+          "id": "b4-vol58-zh-02",
+          "kind": "single-turn",
+          "lang": "zh",
+          "locale": "zh-CN",
+          "metric": "cer",
+          "targetActiveDbfs": -16.0,
+          "leadSilenceSec": 1.5,
+          "trailSilenceSec": 1.5,
+          "sourceCleanId": "b1-zh-1664",
+          "audioOrigin": "fleurs-public-attenuated",
+          "reference": "搅 动 两 种 干 粉 使 其 混 合 然 后 用 干 净 的 湿 手 把 它 们 揉 成 一 个 球",
+          "raw": "搅动两种干粉使其混合，然后用干净的湿手把它们揉成一个球。"
+        },
+        {
+          "id": "b4-vol58-th-01",
+          "kind": "single-turn",
+          "lang": "th",
+          "locale": "th-TH",
+          "metric": "cer",
+          "targetActiveDbfs": -16.0,
+          "leadSilenceSec": 1.5,
+          "trailSilenceSec": 1.5,
+          "sourceCleanId": "b1-th-01",
+          "audioOrigin": "deterministic-tts-synthetic-attenuated",
+          "reference": "การประชุมวันนี้จะเริ่มเวลาสิบโมงเช้าที่ห้องประชุมชั้นสาม",
+          "raw": "การประชุมวันนี้จะเริ่มเวลาสิบโมงเช้าที่ห้องประชุมชั้นสาม"
+        },
+        {
+          "id": "b4-quiet32-en-01",
+          "kind": "quiet-pickup",
+          "lang": "en",
+          "locale": "en-US",
+          "metric": "wer",
+          "targetActiveDbfs": -32.0,
+          "leadSilenceSec": 1.5,
+          "trailSilenceSec": 1.5,
+          "sourceCleanId": "b1-en-1661",
+          "audioOrigin": "fleurs-public-attenuated",
+          "reference": "he did not set a figure for the cuts saying they will be made based on china's economic output",
+          "raw": "He did not set a figure for the cuts, saying they will be made based on China's economic output."
+        },
+        {
+          "id": "b4-turn-en-zh-vol58",
+          "kind": "bilingual-turns",
+          "lang": "mixed",
+          "locale": "en-US,zh-CN",
+          "metric": "mer",
+          "targetActiveDbfs": -16.0,
+          "audioOrigin": "deterministic-tts-synthetic-attenuated",
+          "turns": [
+            { "lang": "en", "ttsVoice": "Samantha", "text": "Good morning everyone, can we review the quarterly budget first?", "gapAfterSec": 1.4 },
+            { "lang": "zh", "ttsVoice": "Tingting", "text": "没问题，我们先把第三季度的服务器账单核对一下。", "gapAfterSec": 1.4 },
+            { "lang": "en", "ttsVoice": "Samantha", "text": "Great, latency stayed below three hundred milliseconds all week.", "gapAfterSec": 1.4 },
+            { "lang": "zh", "ttsVoice": "Tingting", "text": "好的，那我们下周二再复核最终上线清单。", "gapAfterSec": 1.2 }
+          ],
+          "reference": "Good morning everyone, can we review the quarterly budget first? 没问题，我们先把第三季度的服务器账单核对一下。 Great, latency stayed below three hundred milliseconds all week. 好的，那我们下周二再复核最终上线清单。",
+          "raw": "Good morning everyone, can we review the quarterly budget first? 没问题，我们先把第三季度的服务器账单核对一下。 Great, latency stayed below three hundred milliseconds all week. 好的，那我们下周二再复核最终上线清单。"
+        },
+        {
+          "id": "b4-turn-zh-th-vol58",
+          "kind": "bilingual-turns",
+          "lang": "mixed",
+          "locale": "zh-CN,th-TH",
+          "metric": "cer",
+          "targetActiveDbfs": -16.0,
+          "audioOrigin": "deterministic-tts-synthetic-attenuated",
+          "turns": [
+            { "lang": "zh", "ttsVoice": "Tingting", "text": "请问去机场的快线列车在几号站台上车？", "gapAfterSec": 1.4 },
+            { "lang": "th", "ttsVoice": "Kanya", "text": "รถไฟด่วนไปสนามบินอยู่ที่ชานชาลาหมายเลขสองครับ", "gapAfterSec": 1.4 },
+            { "lang": "zh", "ttsVoice": "Tingting", "text": "谢谢，大概每隔十五分钟有一班对吗？", "gapAfterSec": 1.4 },
+            { "lang": "th", "ttsVoice": "Kanya", "text": "ใช่ครับ ออกทุกสิบห้านาที ใช้เวลาเดินทางประมาณสามสิบนาที", "gapAfterSec": 1.2 }
+          ],
+          "reference": "请问去机场的快线列车在几号站台上车？ รถไฟด่วนไปสนามบินอยู่ที่ชานชาลาหมายเลขสองครับ 谢谢，大概每隔十五分钟有一班对吗？ ใช่ครับ ออกทุกสิบห้านาที ใช้เวลาเดินทางประมาณสามสิบนาที",
+          "raw": "请问去机场的快线列车在几号站台上车？ รถไฟด่วนไปสนามบินอยู่ที่ชานชาลาหมายเลขสองครับ 谢谢，大概每隔十五分钟有一班对吗？ ใช่ครับ ออกทุกสิบห้านาที ใช้เวลาเดินทางประมาณสามสิบนาที"
+        }
+      ]
+    },
+    "B5_long_audio_stability": {
+      "track": "Track-S",
+      "description": "Two >10-minute continuous stitched streams (EN 615s, ZH 618s) built deterministically from all 8 canonical fleurs-public-v1.json clips per language with natural pauses, measuring drift (first half vs second half), omission rate, RTF, peak RSS, and >10m session resilience.",
+      "streams": [
+        {
+          "id": "b5-long-en-10m",
+          "lang": "en",
+          "locale": "en-US",
+          "metric": "wer",
+          "minDurationSec": 605,
+          "sourceSet": "eval/baselines/asr/fleurs-public-v1.json",
+          "sourceLang": "en",
+          "pausePatternSec": [0.9, 1.3, 1.1, 1.6, 0.8, 1.4, 1.2, 1.8],
+          "audioOrigin": "fleurs-public-stitched"
+        },
+        {
+          "id": "b5-long-zh-10m",
+          "lang": "zh",
+          "locale": "zh-CN",
+          "metric": "cer",
+          "minDurationSec": 605,
+          "sourceSet": "eval/baselines/asr/fleurs-public-v1.json",
+          "sourceLang": "zh",
+          "pausePatternSec": [0.9, 1.4, 1.0, 1.7, 0.8, 1.3, 1.1, 1.8],
+          "audioOrigin": "fleurs-public-stitched"
+        }
+      ]
+    }
+  }
+}

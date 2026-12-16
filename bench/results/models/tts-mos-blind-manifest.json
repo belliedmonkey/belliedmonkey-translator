@@ -1,0 +1,764 @@
+{
+  "schema": "belliedmonkey.bm-bench-tts-mos-manifest.v1",
+  "generatedOn": "2026-12-16",
+  "linear": "BEL-394",
+  "loudnessNorm": "EBU R128 loudnorm I=-16 LUFS, TP=-1.5 dB, 16kHz mono 64kbps MP3",
+  "clipCount": 44,
+  "pairCount": 36,
+  "channelsIncludedCount": 6,
+  "sealedMappingSha256": "5c22cc87ae393fd6fd329999204dc4f9d04991eed2637d0db6ef376b57fe9530",
+  "clips": [
+    {
+      "blindId": "M4-01",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "text": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+      "audioRelPath": "audio/M4-01.mp3"
+    },
+    {
+      "blindId": "M4-02",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "audioRelPath": "audio/M4-02.mp3"
+    },
+    {
+      "blindId": "M4-03",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "我们在 CoreML 上固定了输入 tensor 形状，避免每次推理触发重新编译导致 CPU 飙升。",
+      "audioRelPath": "audio/M4-03.mp3"
+    },
+    {
+      "blindId": "M4-04",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "我们在 CoreML 上固定了输入 tensor 形状，避免每次推理触发重新编译导致 CPU 飙升。",
+      "audioRelPath": "audio/M4-04.mp3"
+    },
+    {
+      "blindId": "M4-05",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "请把 WebSocket 的 heartbeat 超时时间从 15 秒调整到 30 秒，并重新跑一次 CI 流水线。",
+      "audioRelPath": "audio/M4-05.mp3"
+    },
+    {
+      "blindId": "M4-06",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对。",
+      "audioRelPath": "audio/M4-06.mp3"
+    },
+    {
+      "blindId": "M4-07",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Excuse me, could you tell me which platform the express train leaves from?",
+      "audioRelPath": "audio/M4-07.mp3"
+    },
+    {
+      "blindId": "M4-08",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "text": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+      "audioRelPath": "audio/M4-08.mp3"
+    },
+    {
+      "blindId": "M4-09",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "text": "The oxygen-evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+      "audioRelPath": "audio/M4-09.mp3"
+    },
+    {
+      "blindId": "M4-10",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "我们在 CoreML 上固定了输入 tensor 形状，避免每次推理触发重新编译导致 CPU 飙升。",
+      "audioRelPath": "audio/M4-10.mp3"
+    },
+    {
+      "blindId": "M4-11",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "我们在 CoreML 上固定了输入 tensor 形状，避免每次推理触发重新编译导致 CPU 飙升。",
+      "audioRelPath": "audio/M4-11.mp3"
+    },
+    {
+      "blindId": "M4-12",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "audioRelPath": "audio/M4-12.mp3"
+    },
+    {
+      "blindId": "M4-13",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "text": "The oxygen-evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+      "audioRelPath": "audio/M4-13.mp3"
+    },
+    {
+      "blindId": "M4-14",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "text": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+      "audioRelPath": "audio/M4-14.mp3"
+    },
+    {
+      "blindId": "M4-15",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对。",
+      "audioRelPath": "audio/M4-15.mp3"
+    },
+    {
+      "blindId": "M4-16",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "text": "The oxygen-evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+      "audioRelPath": "audio/M4-16.mp3"
+    },
+    {
+      "blindId": "M4-17",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "audioRelPath": "audio/M4-17.mp3"
+    },
+    {
+      "blindId": "M4-18",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "请把 WebSocket 的 heartbeat 超时时间从 15 秒调整到 30 秒，并重新跑一次 CI 流水线。",
+      "audioRelPath": "audio/M4-18.mp3"
+    },
+    {
+      "blindId": "M4-19",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对。",
+      "audioRelPath": "audio/M4-19.mp3"
+    },
+    {
+      "blindId": "M4-20",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "请把 WebSocket 的 heartbeat 超时时间从 15 秒调整到 30 秒，并重新跑一次 CI 流水线。",
+      "audioRelPath": "audio/M4-20.mp3"
+    },
+    {
+      "blindId": "M4-21",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "text": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+      "audioRelPath": "audio/M4-21.mp3"
+    },
+    {
+      "blindId": "M4-22",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "audioRelPath": "audio/M4-22.mp3"
+    },
+    {
+      "blindId": "M4-23",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "text": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+      "audioRelPath": "audio/M4-23.mp3"
+    },
+    {
+      "blindId": "M4-24",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "text": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+      "audioRelPath": "audio/M4-24.mp3"
+    },
+    {
+      "blindId": "M4-25",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对。",
+      "audioRelPath": "audio/M4-25.mp3"
+    },
+    {
+      "blindId": "M4-26",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "我们在 CoreML 上固定了输入 tensor 形状，避免每次推理触发重新编译导致 CPU 飙升。",
+      "audioRelPath": "audio/M4-26.mp3"
+    },
+    {
+      "blindId": "M4-27",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "请把 WebSocket 的 heartbeat 超时时间从 15 秒调整到 30 秒，并重新跑一次 CI 流水线。",
+      "audioRelPath": "audio/M4-27.mp3"
+    },
+    {
+      "blindId": "M4-28",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对。",
+      "audioRelPath": "audio/M4-28.mp3"
+    },
+    {
+      "blindId": "M4-29",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "text": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+      "audioRelPath": "audio/M4-29.mp3"
+    },
+    {
+      "blindId": "M4-30",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "text": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+      "audioRelPath": "audio/M4-30.mp3"
+    },
+    {
+      "blindId": "M4-31",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "请把 WebSocket 的 heartbeat 超时时间从 15 秒调整到 30 秒，并重新跑一次 CI 流水线。",
+      "audioRelPath": "audio/M4-31.mp3"
+    },
+    {
+      "blindId": "M4-32",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Excuse me, could you tell me which platform the express train leaves from?",
+      "audioRelPath": "audio/M4-32.mp3"
+    },
+    {
+      "blindId": "M4-33",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Excuse me, could you tell me which platform the express train leaves from?",
+      "audioRelPath": "audio/M4-33.mp3"
+    },
+    {
+      "blindId": "M4-34",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "text": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+      "audioRelPath": "audio/M4-34.mp3"
+    },
+    {
+      "blindId": "M4-35",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "text": "The oxygen-evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+      "audioRelPath": "audio/M4-35.mp3"
+    },
+    {
+      "blindId": "M4-36",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "audioRelPath": "audio/M4-36.mp3"
+    },
+    {
+      "blindId": "M4-37",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "text": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+      "audioRelPath": "audio/M4-37.mp3"
+    },
+    {
+      "blindId": "M4-38",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "audioRelPath": "audio/M4-38.mp3"
+    },
+    {
+      "blindId": "M4-39",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "text": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+      "audioRelPath": "audio/M4-39.mp3"
+    },
+    {
+      "blindId": "M4-40",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Excuse me, could you tell me which platform the express train leaves from?",
+      "audioRelPath": "audio/M4-40.mp3"
+    },
+    {
+      "blindId": "M4-41",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对。",
+      "audioRelPath": "audio/M4-41.mp3"
+    },
+    {
+      "blindId": "M4-42",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Excuse me, could you tell me which platform the express train leaves from?",
+      "audioRelPath": "audio/M4-42.mp3"
+    },
+    {
+      "blindId": "M4-43",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "text": "The oxygen-evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+      "audioRelPath": "audio/M4-43.mp3"
+    },
+    {
+      "blindId": "M4-44",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "我们在 CoreML 上固定了输入 tensor 形状，避免每次推理触发重新编译导致 CPU 飙升。",
+      "audioRelPath": "audio/M4-44.mp3"
+    }
+  ],
+  "pairs": [
+    {
+      "pairId": "PAIR-01",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "text": "The oxygen-evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+      "clipA": "M4-13",
+      "clipB": "M4-09",
+      "audioA": "audio/M4-13.mp3",
+      "audioB": "audio/M4-09.mp3"
+    },
+    {
+      "pairId": "PAIR-02",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Excuse me, could you tell me which platform the express train leaves from?",
+      "clipA": "M4-33",
+      "clipB": "M4-32",
+      "audioA": "audio/M4-33.mp3",
+      "audioB": "audio/M4-32.mp3"
+    },
+    {
+      "pairId": "PAIR-03",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "请把 WebSocket 的 heartbeat 超时时间从 15 秒调整到 30 秒，并重新跑一次 CI 流水线。",
+      "clipA": "M4-31",
+      "clipB": "M4-18",
+      "audioA": "audio/M4-31.mp3",
+      "audioB": "audio/M4-18.mp3"
+    },
+    {
+      "pairId": "PAIR-04",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "clipA": "M4-36",
+      "clipB": "M4-38",
+      "audioA": "audio/M4-36.mp3",
+      "audioB": "audio/M4-38.mp3"
+    },
+    {
+      "pairId": "PAIR-05",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "clipA": "M4-02",
+      "clipB": "M4-17",
+      "audioA": "audio/M4-02.mp3",
+      "audioB": "audio/M4-17.mp3"
+    },
+    {
+      "pairId": "PAIR-06",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "text": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+      "clipA": "M4-01",
+      "clipB": "M4-08",
+      "audioA": "audio/M4-01.mp3",
+      "audioB": "audio/M4-08.mp3"
+    },
+    {
+      "pairId": "PAIR-07",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对。",
+      "clipA": "M4-15",
+      "clipB": "M4-25",
+      "audioA": "audio/M4-15.mp3",
+      "audioB": "audio/M4-25.mp3"
+    },
+    {
+      "pairId": "PAIR-08",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "text": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+      "clipA": "M4-21",
+      "clipB": "M4-39",
+      "audioA": "audio/M4-21.mp3",
+      "audioB": "audio/M4-39.mp3"
+    },
+    {
+      "pairId": "PAIR-09",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "clipA": "M4-22",
+      "clipB": "M4-36",
+      "audioA": "audio/M4-22.mp3",
+      "audioB": "audio/M4-36.mp3"
+    },
+    {
+      "pairId": "PAIR-10",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对。",
+      "clipA": "M4-06",
+      "clipB": "M4-41",
+      "audioA": "audio/M4-06.mp3",
+      "audioB": "audio/M4-41.mp3"
+    },
+    {
+      "pairId": "PAIR-11",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "clipA": "M4-02",
+      "clipB": "M4-38",
+      "audioA": "audio/M4-02.mp3",
+      "audioB": "audio/M4-38.mp3"
+    },
+    {
+      "pairId": "PAIR-12",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "请把 WebSocket 的 heartbeat 超时时间从 15 秒调整到 30 秒，并重新跑一次 CI 流水线。",
+      "clipA": "M4-20",
+      "clipB": "M4-18",
+      "audioA": "audio/M4-20.mp3",
+      "audioB": "audio/M4-18.mp3"
+    },
+    {
+      "pairId": "PAIR-13",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "text": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+      "clipA": "M4-21",
+      "clipB": "M4-24",
+      "audioA": "audio/M4-21.mp3",
+      "audioB": "audio/M4-24.mp3"
+    },
+    {
+      "pairId": "PAIR-14",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Excuse me, could you tell me which platform the express train leaves from?",
+      "clipA": "M4-33",
+      "clipB": "M4-07",
+      "audioA": "audio/M4-33.mp3",
+      "audioB": "audio/M4-07.mp3"
+    },
+    {
+      "pairId": "PAIR-15",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "text": "The oxygen-evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+      "clipA": "M4-16",
+      "clipB": "M4-43",
+      "audioA": "audio/M4-16.mp3",
+      "audioB": "audio/M4-43.mp3"
+    },
+    {
+      "pairId": "PAIR-16",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "clipA": "M4-17",
+      "clipB": "M4-36",
+      "audioA": "audio/M4-17.mp3",
+      "audioB": "audio/M4-36.mp3"
+    },
+    {
+      "pairId": "PAIR-17",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Excuse me, could you tell me which platform the express train leaves from?",
+      "clipA": "M4-32",
+      "clipB": "M4-40",
+      "audioA": "audio/M4-32.mp3",
+      "audioB": "audio/M4-40.mp3"
+    },
+    {
+      "pairId": "PAIR-18",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "我们在 CoreML 上固定了输入 tensor 形状，避免每次推理触发重新编译导致 CPU 飙升。",
+      "clipA": "M4-03",
+      "clipB": "M4-44",
+      "audioA": "audio/M4-03.mp3",
+      "audioB": "audio/M4-44.mp3"
+    },
+    {
+      "pairId": "PAIR-19",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "我们在 CoreML 上固定了输入 tensor 形状，避免每次推理触发重新编译导致 CPU 飙升。",
+      "clipA": "M4-03",
+      "clipB": "M4-04",
+      "audioA": "audio/M4-03.mp3",
+      "audioB": "audio/M4-04.mp3"
+    },
+    {
+      "pairId": "PAIR-20",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对。",
+      "clipA": "M4-25",
+      "clipB": "M4-06",
+      "audioA": "audio/M4-25.mp3",
+      "audioB": "audio/M4-06.mp3"
+    },
+    {
+      "pairId": "PAIR-21",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Excuse me, could you tell me which platform the express train leaves from?",
+      "clipA": "M4-42",
+      "clipB": "M4-07",
+      "audioA": "audio/M4-42.mp3",
+      "audioB": "audio/M4-07.mp3"
+    },
+    {
+      "pairId": "PAIR-22",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Excuse me, could you tell me which platform the express train leaves from?",
+      "clipA": "M4-33",
+      "clipB": "M4-40",
+      "audioA": "audio/M4-33.mp3",
+      "audioB": "audio/M4-40.mp3"
+    },
+    {
+      "pairId": "PAIR-23",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "clipA": "M4-17",
+      "clipB": "M4-38",
+      "audioA": "audio/M4-17.mp3",
+      "audioB": "audio/M4-38.mp3"
+    },
+    {
+      "pairId": "PAIR-24",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "请把 WebSocket 的 heartbeat 超时时间从 15 秒调整到 30 秒，并重新跑一次 CI 流水线。",
+      "clipA": "M4-05",
+      "clipB": "M4-31",
+      "audioA": "audio/M4-05.mp3",
+      "audioB": "audio/M4-31.mp3"
+    },
+    {
+      "pairId": "PAIR-25",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Excuse me, could you tell me which platform the express train leaves from?",
+      "clipA": "M4-07",
+      "clipB": "M4-40",
+      "audioA": "audio/M4-07.mp3",
+      "audioB": "audio/M4-40.mp3"
+    },
+    {
+      "pairId": "PAIR-26",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "text": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+      "clipA": "M4-37",
+      "clipB": "M4-08",
+      "audioA": "audio/M4-37.mp3",
+      "audioB": "audio/M4-08.mp3"
+    },
+    {
+      "pairId": "PAIR-27",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "clipA": "M4-38",
+      "clipB": "M4-22",
+      "audioA": "audio/M4-38.mp3",
+      "audioB": "audio/M4-22.mp3"
+    },
+    {
+      "pairId": "PAIR-28",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "text": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+      "clipA": "M4-36",
+      "clipB": "M4-02",
+      "audioA": "audio/M4-36.mp3",
+      "audioB": "audio/M4-02.mp3"
+    },
+    {
+      "pairId": "PAIR-29",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对。",
+      "clipA": "M4-19",
+      "clipB": "M4-28",
+      "audioA": "audio/M4-19.mp3",
+      "audioB": "audio/M4-28.mp3"
+    },
+    {
+      "pairId": "PAIR-30",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "我们在 CoreML 上固定了输入 tensor 形状，避免每次推理触发重新编译导致 CPU 飙升。",
+      "clipA": "M4-44",
+      "clipB": "M4-10",
+      "audioA": "audio/M4-44.mp3",
+      "audioB": "audio/M4-10.mp3"
+    },
+    {
+      "pairId": "PAIR-31",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "text": "我们在 CoreML 上固定了输入 tensor 形状，避免每次推理触发重新编译导致 CPU 飙升。",
+      "clipA": "M4-03",
+      "clipB": "M4-26",
+      "audioA": "audio/M4-03.mp3",
+      "audioB": "audio/M4-26.mp3"
+    },
+    {
+      "pairId": "PAIR-32",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对。",
+      "clipA": "M4-15",
+      "clipB": "M4-41",
+      "audioA": "audio/M4-15.mp3",
+      "audioB": "audio/M4-41.mp3"
+    },
+    {
+      "pairId": "PAIR-33",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "text": "The oxygen-evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+      "clipA": "M4-16",
+      "clipB": "M4-35",
+      "audioA": "audio/M4-16.mp3",
+      "audioB": "audio/M4-35.mp3"
+    },
+    {
+      "pairId": "PAIR-34",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "text": "Excuse me, could you tell me which platform the express train leaves from?",
+      "clipA": "M4-32",
+      "clipB": "M4-07",
+      "audioA": "audio/M4-32.mp3",
+      "audioB": "audio/M4-07.mp3"
+    },
+    {
+      "pairId": "PAIR-35",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "text": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对。",
+      "clipA": "M4-41",
+      "clipB": "M4-19",
+      "audioA": "audio/M4-41.mp3",
+      "audioB": "audio/M4-19.mp3"
+    },
+    {
+      "pairId": "PAIR-36",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "text": "The oxygen-evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+      "clipA": "M4-16",
+      "clipB": "M4-09",
+      "audioA": "audio/M4-16.mp3",
+      "audioB": "audio/M4-09.mp3"
+    }
+  ],
+  "manifestSha256": "25321fc1a9997ac4d82f42aa9f905f4b466ba97b4ead6d190f3032730a01be6b",
+  "sealedMapBase64": "eyJjbGlwcyI6eyJNNC0wMSI6eyJjaGFubmVsSWQiOiJwaXBlcl9zaGVycGFfbG9jYWwiLCJjaGFubmVsTGFiZWwiOiJQaXBlciBWSVRTIHZpYSBzaGVycGEtb25ueCAobG9jYWwgZW4vemgpIiwiaXRlbUlkIjoidHRzLXNjLXpoLTAxIiwiYnVja2V0Ijoic2hvcnRfY29udmVyc2F0aW9uYWwiLCJsYW5nIjoiemgiLCJ2b2ljZSI6InpoX0NOLWh1YXlhbi1tZWRpdW0ifSwiTTQtMDIiOnsiY2hhbm5lbElkIjoib3BlbnJvdXRlcl9zcGVlY2hfYXVyYTIiLCJjaGFubmVsTGFiZWwiOiJkZWVwZ3JhbS9hdXJhLTIgKE9wZW5Sb3V0ZXIgc3BlZWNoKSIsIml0ZW1JZCI6InR0cy10ci1udW0tZW4tMDEiLCJidWNrZXQiOiJ0cmFwX2FudGlfaGFsbHVjaW5hdGlvbl9udW1lcmljIiwibGFuZyI6ImVuIiwidm9pY2UiOiJhdXJhLTItdGhhbGlhLWVuIn0sIk00LTAzIjp7ImNoYW5uZWxJZCI6InBpcGVyX3NoZXJwYV9sb2NhbCIsImNoYW5uZWxMYWJlbCI6IlBpcGVyIFZJVFMgdmlhIHNoZXJwYS1vbm54IChsb2NhbCBlbi96aCkiLCJpdGVtSWQiOiJ0dHMtY3MtbWl4LTAyIiwiYnVja2V0IjoiY29kZV9zd2l0Y2hpbmciLCJsYW5nIjoibWl4ZWQiLCJ2b2ljZSI6InpoX0NOLWh1YXlhbi1tZWRpdW0ifSwiTTQtMDQiOnsiY2hhbm5lbElkIjoibWFjb3NfYXZzcGVlY2giLCJjaGFubmVsTGFiZWwiOiJtYWNPUyBBVlNwZWVjaFN5bnRoZXNpemVyIChzeXN0ZW0gdm9pY2UpIiwiaXRlbUlkIjoidHRzLWNzLW1peC0wMiIsImJ1Y2tldCI6ImNvZGVfc3dpdGNoaW5nIiwibGFuZyI6Im1peGVkIiwidm9pY2UiOiJUaW5ndGluZyAoemgtQ04sIHE9MSkifSwiTTQtMDUiOnsiY2hhbm5lbElkIjoibWFjb3NfYXZzcGVlY2giLCJjaGFubmVsTGFiZWwiOiJtYWNPUyBBVlNwZWVjaFN5bnRoZXNpemVyIChzeXN0ZW0gdm9pY2UpIiwiaXRlbUlkIjoidHRzLWNzLW1peC0wMSIsImJ1Y2tldCI6ImNvZGVfc3dpdGNoaW5nIiwibGFuZyI6Im1peGVkIiwidm9pY2UiOiJUaW5ndGluZyAoemgtQ04sIHE9MSkifSwiTTQtMDYiOnsiY2hhbm5lbElkIjoib3BlbnJvdXRlcl9zcGVlY2hfYXVyYTIiLCJjaGFubmVsTGFiZWwiOiJkZWVwZ3JhbS9hdXJhLTIgKE9wZW5Sb3V0ZXIgc3BlZWNoKSIsIml0ZW1JZCI6InR0cy10ci1udW0tbWl4LTAxIiwiYnVja2V0IjoidHJhcF9hbnRpX2hhbGx1Y2luYXRpb25fbnVtZXJpYyIsImxhbmciOiJtaXhlZCIsInZvaWNlIjoiYXVyYS0yLXRoYWxpYS1lbiJ9LCJNNC0wNyI6eyJjaGFubmVsSWQiOiJvcGVucm91dGVyX2F1ZGlvX2dwdF9taW5pIiwiY2hhbm5lbExhYmVsIjoib3BlbmFpL2dwdC1hdWRpby1taW5pIChPcGVuUm91dGVyIFNTRSkiLCJpdGVtSWQiOiJ0dHMtc2MtZW4tMDEiLCJidWNrZXQiOiJzaG9ydF9jb252ZXJzYXRpb25hbCIsImxhbmciOiJlbiIsInZvaWNlIjoiYWxsb3kifSwiTTQtMDgiOnsiY2hhbm5lbElkIjoib3BlbnJvdXRlcl9zcGVlY2hfYXVyYTIiLCJjaGFubmVsTGFiZWwiOiJkZWVwZ3JhbS9hdXJhLTIgKE9wZW5Sb3V0ZXIgc3BlZWNoKSIsIml0ZW1JZCI6InR0cy1zYy16aC0wMSIsImJ1Y2tldCI6InNob3J0X2NvbnZlcnNhdGlvbmFsIiwibGFuZyI6InpoIiwidm9pY2UiOiJhdXJhLTItdGhhbGlhLWVuIn0sIk00LTA5Ijp7ImNoYW5uZWxJZCI6ImRhc2hzY29wZV9xd2VuM190dHNfZmxhc2giLCJjaGFubmVsTGFiZWwiOiJxd2VuMy10dHMtZmxhc2ggKERhc2hTY29wZSBDTikiLCJpdGVtSWQiOiJ0dHMtbHAtZW4tMDEiLCJidWNrZXQiOiJsb25nX3Byb3NlIiwibGFuZyI6ImVuIiwidm9pY2UiOiJKZW5uaWZlciJ9LCJNNC0xMCI6eyJjaGFubmVsSWQiOiJvcGVucm91dGVyX2F1ZGlvX2dwdF9taW5pIiwiY2hhbm5lbExhYmVsIjoib3BlbmFpL2dwdC1hdWRpby1taW5pIChPcGVuUm91dGVyIFNTRSkiLCJpdGVtSWQiOiJ0dHMtY3MtbWl4LTAyIiwiYnVja2V0IjoiY29kZV9zd2l0Y2hpbmciLCJsYW5nIjoibWl4ZWQiLCJ2b2ljZSI6ImFsbG95In0sIk00LTExIjp7ImNoYW5uZWxJZCI6Im9wZW5yb3V0ZXJfc3BlZWNoX2F1cmEyIiwiY2hhbm5lbExhYmVsIjoiZGVlcGdyYW0vYXVyYS0yIChPcGVuUm91dGVyIHNwZWVjaCkiLCJpdGVtSWQiOiJ0dHMtY3MtbWl4LTAyIiwiYnVja2V0IjoiY29kZV9zd2l0Y2hpbmciLCJsYW5nIjoibWl4ZWQiLCJ2b2ljZSI6ImF1cmEtMi10aGFsaWEtZW4ifSwiTTQtMTIiOnsiY2hhbm5lbElkIjoicGlwZXJfc2hlcnBhX2xvY2FsIiwiY2hhbm5lbExhYmVsIjoiUGlwZXIgVklUUyB2aWEgc2hlcnBhLW9ubnggKGxvY2FsIGVuL3poKSIsIml0ZW1JZCI6InR0cy10ci1udW0tZW4tMDEiLCJidWNrZXQiOiJ0cmFwX2FudGlfaGFsbHVjaW5hdGlvbl9udW1lcmljIiwibGFuZyI6ImVuIiwidm9pY2UiOiJlbl9VUy1sZXNzYWMtbWVkaXVtIn0sIk00LTEzIjp7ImNoYW5uZWxJZCI6Im9wZW5yb3V0ZXJfYXVkaW9fZ3B0X21pbmkiLCJjaGFubmVsTGFiZWwiOiJvcGVuYWkvZ3B0LWF1ZGlvLW1pbmkgKE9wZW5Sb3V0ZXIgU1NFKSIsIml0ZW1JZCI6InR0cy1scC1lbi0wMSIsImJ1Y2tldCI6ImxvbmdfcHJvc2UiLCJsYW5nIjoiZW4iLCJ2b2ljZSI6ImFsbG95In0sIk00LTE0Ijp7ImNoYW5uZWxJZCI6ImRhc2hzY29wZV9xd2VuM190dHNfZmxhc2giLCJjaGFubmVsTGFiZWwiOiJxd2VuMy10dHMtZmxhc2ggKERhc2hTY29wZSBDTikiLCJpdGVtSWQiOiJ0dHMtbHAtZnItMDEiLCJidWNrZXQiOiJsb25nX3Byb3NlIiwibGFuZyI6ImZyIiwidm9pY2UiOiJFbWlsaWVuIn0sIk00LTE1Ijp7ImNoYW5uZWxJZCI6InF3ZW5jbG91ZF9xd2VuM190dHNfZmxhc2giLCJjaGFubmVsTGFiZWwiOiJxd2VuMy10dHMtZmxhc2ggKFF3ZW5DbG91ZCBHbG9iYWwpIiwiaXRlbUlkIjoidHRzLXRyLW51bS1taXgtMDEiLCJidWNrZXQiOiJ0cmFwX2FudGlfaGFsbHVjaW5hdGlvbl9udW1lcmljIiwibGFuZyI6Im1peGVkIiwidm9pY2UiOiJDaGVycnkifSwiTTQtMTYiOnsiY2hhbm5lbElkIjoicGlwZXJfc2hlcnBhX2xvY2FsIiwiY2hhbm5lbExhYmVsIjoiUGlwZXIgVklUUyB2aWEgc2hlcnBhLW9ubnggKGxvY2FsIGVuL3poKSIsIml0ZW1JZCI6InR0cy1scC1lbi0wMSIsImJ1Y2tldCI6ImxvbmdfcHJvc2UiLCJsYW5nIjoiZW4iLCJ2b2ljZSI6ImVuX1VTLWxlc3NhYy1tZWRpdW0ifSwiTTQtMTciOnsiY2hhbm5lbElkIjoibWFjb3NfYXZzcGVlY2giLCJjaGFubmVsTGFiZWwiOiJtYWNPUyBBVlNwZWVjaFN5bnRoZXNpemVyIChzeXN0ZW0gdm9pY2UpIiwiaXRlbUlkIjoidHRzLXRyLW51bS1lbi0wMSIsImJ1Y2tldCI6InRyYXBfYW50aV9oYWxsdWNpbmF0aW9uX251bWVyaWMiLCJsYW5nIjoiZW4iLCJ2b2ljZSI6IlNhbWFudGhhIChlbi1VUywgcT0xKSJ9LCJNNC0xOCI6eyJjaGFubmVsSWQiOiJwaXBlcl9zaGVycGFfbG9jYWwiLCJjaGFubmVsTGFiZWwiOiJQaXBlciBWSVRTIHZpYSBzaGVycGEtb25ueCAobG9jYWwgZW4vemgpIiwiaXRlbUlkIjoidHRzLWNzLW1peC0wMSIsImJ1Y2tldCI6ImNvZGVfc3dpdGNoaW5nIiwibGFuZyI6Im1peGVkIiwidm9pY2UiOiJ6aF9DTi1odWF5YW4tbWVkaXVtIn0sIk00LTE5Ijp7ImNoYW5uZWxJZCI6ImRhc2hzY29wZV9xd2VuM190dHNfZmxhc2giLCJjaGFubmVsTGFiZWwiOiJxd2VuMy10dHMtZmxhc2ggKERhc2hTY29wZSBDTikiLCJpdGVtSWQiOiJ0dHMtdHItbnVtLW1peC0wMSIsImJ1Y2tldCI6InRyYXBfYW50aV9oYWxsdWNpbmF0aW9uX251bWVyaWMiLCJsYW5nIjoibWl4ZWQiLCJ2b2ljZSI6IkNoZXJyeSJ9LCJNNC0yMCI6eyJjaGFubmVsSWQiOiJvcGVucm91dGVyX3NwZWVjaF9hdXJhMiIsImNoYW5uZWxMYWJlbCI6ImRlZXBncmFtL2F1cmEtMiAoT3BlblJvdXRlciBzcGVlY2gpIiwiaXRlbUlkIjoidHRzLWNzLW1peC0wMSIsImJ1Y2tldCI6ImNvZGVfc3dpdGNoaW5nIiwibGFuZyI6Im1peGVkIiwidm9pY2UiOiJhdXJhLTItdGhhbGlhLWVuIn0sIk00LTIxIjp7ImNoYW5uZWxJZCI6InF3ZW5jbG91ZF9xd2VuM190dHNfZmxhc2giLCJjaGFubmVsTGFiZWwiOiJxd2VuMy10dHMtZmxhc2ggKFF3ZW5DbG91ZCBHbG9iYWwpIiwiaXRlbUlkIjoidHRzLWxwLWZyLTAxIiwiYnVja2V0IjoibG9uZ19wcm9zZSIsImxhbmciOiJmciIsInZvaWNlIjoiRW1pbGllbiJ9LCJNNC0yMiI6eyJjaGFubmVsSWQiOiJvcGVucm91dGVyX2F1ZGlvX2dwdF9taW5pIiwiY2hhbm5lbExhYmVsIjoib3BlbmFpL2dwdC1hdWRpby1taW5pIChPcGVuUm91dGVyIFNTRSkiLCJpdGVtSWQiOiJ0dHMtdHItbnVtLWVuLTAxIiwiYnVja2V0IjoidHJhcF9hbnRpX2hhbGx1Y2luYXRpb25fbnVtZXJpYyIsImxhbmciOiJlbiIsInZvaWNlIjoiYWxsb3kifSwiTTQtMjMiOnsiY2hhbm5lbElkIjoib3BlbnJvdXRlcl9hdWRpb19ncHRfbWluaSIsImNoYW5uZWxMYWJlbCI6Im9wZW5haS9ncHQtYXVkaW8tbWluaSAoT3BlblJvdXRlciBTU0UpIiwiaXRlbUlkIjoidHRzLXNjLXpoLTAxIiwiYnVja2V0Ijoic2hvcnRfY29udmVyc2F0aW9uYWwiLCJsYW5nIjoiemgiLCJ2b2ljZSI6ImFsbG95In0sIk00LTI0Ijp7ImNoYW5uZWxJZCI6Im9wZW5yb3V0ZXJfc3BlZWNoX2F1cmEyIiwiY2hhbm5lbExhYmVsIjoiZGVlcGdyYW0vYXVyYS0yIChPcGVuUm91dGVyIHNwZWVjaCkiLCJpdGVtSWQiOiJ0dHMtbHAtZnItMDEiLCJidWNrZXQiOiJsb25nX3Byb3NlIiwibGFuZyI6ImZyIiwidm9pY2UiOiJhdXJhLTItYWdhdGhlLWZyIn0sIk00LTI1Ijp7ImNoYW5uZWxJZCI6Im9wZW5yb3V0ZXJfYXVkaW9fZ3B0X21pbmkiLCJjaGFubmVsTGFiZWwiOiJvcGVuYWkvZ3B0LWF1ZGlvLW1pbmkgKE9wZW5Sb3V0ZXIgU1NFKSIsIml0ZW1JZCI6InR0cy10ci1udW0tbWl4LTAxIiwiYnVja2V0IjoidHJhcF9hbnRpX2hhbGx1Y2luYXRpb25fbnVtZXJpYyIsImxhbmciOiJtaXhlZCIsInZvaWNlIjoiYWxsb3kifSwiTTQtMjYiOnsiY2hhbm5lbElkIjoiZGFzaHNjb3BlX3F3ZW4zX3R0c19mbGFzaCIsImNoYW5uZWxMYWJlbCI6InF3ZW4zLXR0cy1mbGFzaCAoRGFzaFNjb3BlIENOKSIsIml0ZW1JZCI6InR0cy1jcy1taXgtMDIiLCJidWNrZXQiOiJjb2RlX3N3aXRjaGluZyIsImxhbmciOiJtaXhlZCIsInZvaWNlIjoiQ2hlcnJ5In0sIk00LTI3Ijp7ImNoYW5uZWxJZCI6ImRhc2hzY29wZV9xd2VuM190dHNfZmxhc2giLCJjaGFubmVsTGFiZWwiOiJxd2VuMy10dHMtZmxhc2ggKERhc2hTY29wZSBDTikiLCJpdGVtSWQiOiJ0dHMtY3MtbWl4LTAxIiwiYnVja2V0IjoiY29kZV9zd2l0Y2hpbmciLCJsYW5nIjoibWl4ZWQiLCJ2b2ljZSI6IkNoZXJyeSJ9LCJNNC0yOCI6eyJjaGFubmVsSWQiOiJwaXBlcl9zaGVycGFfbG9jYWwiLCJjaGFubmVsTGFiZWwiOiJQaXBlciBWSVRTIHZpYSBzaGVycGEtb25ueCAobG9jYWwgZW4vemgpIiwiaXRlbUlkIjoidHRzLXRyLW51bS1taXgtMDEiLCJidWNrZXQiOiJ0cmFwX2FudGlfaGFsbHVjaW5hdGlvbl9udW1lcmljIiwibGFuZyI6Im1peGVkIiwidm9pY2UiOiJ6aF9DTi1odWF5YW4tbWVkaXVtIn0sIk00LTI5Ijp7ImNoYW5uZWxJZCI6Im1hY29zX2F2c3BlZWNoIiwiY2hhbm5lbExhYmVsIjoibWFjT1MgQVZTcGVlY2hTeW50aGVzaXplciAoc3lzdGVtIHZvaWNlKSIsIml0ZW1JZCI6InR0cy1zYy16aC0wMSIsImJ1Y2tldCI6InNob3J0X2NvbnZlcnNhdGlvbmFsIiwibGFuZyI6InpoIiwidm9pY2UiOiJUaW5ndGluZyAoemgtQ04sIHE9MSkifSwiTTQtMzAiOnsiY2hhbm5lbElkIjoib3BlbnJvdXRlcl9hdWRpb19ncHRfbWluaSIsImNoYW5uZWxMYWJlbCI6Im9wZW5haS9ncHQtYXVkaW8tbWluaSAoT3BlblJvdXRlciBTU0UpIiwiaXRlbUlkIjoidHRzLWxwLWZyLTAxIiwiYnVja2V0IjoibG9uZ19wcm9zZSIsImxhbmciOiJmciIsInZvaWNlIjoiYWxsb3kifSwiTTQtMzEiOnsiY2hhbm5lbElkIjoib3BlbnJvdXRlcl9hdWRpb19ncHRfbWluaSIsImNoYW5uZWxMYWJlbCI6Im9wZW5haS9ncHQtYXVkaW8tbWluaSAoT3BlblJvdXRlciBTU0UpIiwiaXRlbUlkIjoidHRzLWNzLW1peC0wMSIsImJ1Y2tldCI6ImNvZGVfc3dpdGNoaW5nIiwibGFuZyI6Im1peGVkIiwidm9pY2UiOiJhbGxveSJ9LCJNNC0zMiI6eyJjaGFubmVsSWQiOiJtYWNvc19hdnNwZWVjaCIsImNoYW5uZWxMYWJlbCI6Im1hY09TIEFWU3BlZWNoU3ludGhlc2l6ZXIgKHN5c3RlbSB2b2ljZSkiLCJpdGVtSWQiOiJ0dHMtc2MtZW4tMDEiLCJidWNrZXQiOiJzaG9ydF9jb252ZXJzYXRpb25hbCIsImxhbmciOiJlbiIsInZvaWNlIjoiU2FtYW50aGEgKGVuLVVTLCBxPTEpIn0sIk00LTMzIjp7ImNoYW5uZWxJZCI6Im9wZW5yb3V0ZXJfc3BlZWNoX2F1cmEyIiwiY2hhbm5lbExhYmVsIjoiZGVlcGdyYW0vYXVyYS0yIChPcGVuUm91dGVyIHNwZWVjaCkiLCJpdGVtSWQiOiJ0dHMtc2MtZW4tMDEiLCJidWNrZXQiOiJzaG9ydF9jb252ZXJzYXRpb25hbCIsImxhbmciOiJlbiIsInZvaWNlIjoiYXVyYS0yLXRoYWxpYS1lbiJ9LCJNNC0zNCI6eyJjaGFubmVsSWQiOiJxd2VuY2xvdWRfcXdlbjNfdHRzX2ZsYXNoIiwiY2hhbm5lbExhYmVsIjoicXdlbjMtdHRzLWZsYXNoIChRd2VuQ2xvdWQgR2xvYmFsKSIsIml0ZW1JZCI6InR0cy1zYy16aC0wMSIsImJ1Y2tldCI6InNob3J0X2NvbnZlcnNhdGlvbmFsIiwibGFuZyI6InpoIiwidm9pY2UiOiJDaGVycnkifSwiTTQtMzUiOnsiY2hhbm5lbElkIjoibWFjb3NfYXZzcGVlY2giLCJjaGFubmVsTGFiZWwiOiJtYWNPUyBBVlNwZWVjaFN5bnRoZXNpemVyIChzeXN0ZW0gdm9pY2UpIiwiaXRlbUlkIjoidHRzLWxwLWVuLTAxIiwiYnVja2V0IjoibG9uZ19wcm9zZSIsImxhbmciOiJlbiIsInZvaWNlIjoiU2FtYW50aGEgKGVuLVVTLCBxPTEpIn0sIk00LTM2Ijp7ImNoYW5uZWxJZCI6InF3ZW5jbG91ZF9xd2VuM190dHNfZmxhc2giLCJjaGFubmVsTGFiZWwiOiJxd2VuMy10dHMtZmxhc2ggKFF3ZW5DbG91ZCBHbG9iYWwpIiwiaXRlbUlkIjoidHRzLXRyLW51bS1lbi0wMSIsImJ1Y2tldCI6InRyYXBfYW50aV9oYWxsdWNpbmF0aW9uX251bWVyaWMiLCJsYW5nIjoiZW4iLCJ2b2ljZSI6Ikplbm5pZmVyIn0sIk00LTM3Ijp7ImNoYW5uZWxJZCI6ImRhc2hzY29wZV9xd2VuM190dHNfZmxhc2giLCJjaGFubmVsTGFiZWwiOiJxd2VuMy10dHMtZmxhc2ggKERhc2hTY29wZSBDTikiLCJpdGVtSWQiOiJ0dHMtc2MtemgtMDEiLCJidWNrZXQiOiJzaG9ydF9jb252ZXJzYXRpb25hbCIsImxhbmciOiJ6aCIsInZvaWNlIjoiQ2hlcnJ5In0sIk00LTM4Ijp7ImNoYW5uZWxJZCI6ImRhc2hzY29wZV9xd2VuM190dHNfZmxhc2giLCJjaGFubmVsTGFiZWwiOiJxd2VuMy10dHMtZmxhc2ggKERhc2hTY29wZSBDTikiLCJpdGVtSWQiOiJ0dHMtdHItbnVtLWVuLTAxIiwiYnVja2V0IjoidHJhcF9hbnRpX2hhbGx1Y2luYXRpb25fbnVtZXJpYyIsImxhbmciOiJlbiIsInZvaWNlIjoiSmVubmlmZXIifSwiTTQtMzkiOnsiY2hhbm5lbElkIjoibWFjb3NfYXZzcGVlY2giLCJjaGFubmVsTGFiZWwiOiJtYWNPUyBBVlNwZWVjaFN5bnRoZXNpemVyIChzeXN0ZW0gdm9pY2UpIiwiaXRlbUlkIjoidHRzLWxwLWZyLTAxIiwiYnVja2V0IjoibG9uZ19wcm9zZSIsImxhbmciOiJmciIsInZvaWNlIjoiVGhvbWFzIChmci1GUiwgcT0xKSJ9LCJNNC00MCI6eyJjaGFubmVsSWQiOiJkYXNoc2NvcGVfcXdlbjNfdHRzX2ZsYXNoIiwiY2hhbm5lbExhYmVsIjoicXdlbjMtdHRzLWZsYXNoIChEYXNoU2NvcGUgQ04pIiwiaXRlbUlkIjoidHRzLXNjLWVuLTAxIiwiYnVja2V0Ijoic2hvcnRfY29udmVyc2F0aW9uYWwiLCJsYW5nIjoiZW4iLCJ2b2ljZSI6Ikplbm5pZmVyIn0sIk00LTQxIjp7ImNoYW5uZWxJZCI6Im1hY29zX2F2c3BlZWNoIiwiY2hhbm5lbExhYmVsIjoibWFjT1MgQVZTcGVlY2hTeW50aGVzaXplciAoc3lzdGVtIHZvaWNlKSIsIml0ZW1JZCI6InR0cy10ci1udW0tbWl4LTAxIiwiYnVja2V0IjoidHJhcF9hbnRpX2hhbGx1Y2luYXRpb25fbnVtZXJpYyIsImxhbmciOiJtaXhlZCIsInZvaWNlIjoiVGluZ3RpbmcgKHpoLUNOLCBxPTEpIn0sIk00LTQyIjp7ImNoYW5uZWxJZCI6InBpcGVyX3NoZXJwYV9sb2NhbCIsImNoYW5uZWxMYWJlbCI6IlBpcGVyIFZJVFMgdmlhIHNoZXJwYS1vbm54IChsb2NhbCBlbi96aCkiLCJpdGVtSWQiOiJ0dHMtc2MtZW4tMDEiLCJidWNrZXQiOiJzaG9ydF9jb252ZXJzYXRpb25hbCIsImxhbmciOiJlbiIsInZvaWNlIjoiZW5fVVMtbGVzc2FjLW1lZGl1bSJ9LCJNNC00MyI6eyJjaGFubmVsSWQiOiJvcGVucm91dGVyX3NwZWVjaF9hdXJhMiIsImNoYW5uZWxMYWJlbCI6ImRlZXBncmFtL2F1cmEtMiAoT3BlblJvdXRlciBzcGVlY2gpIiwiaXRlbUlkIjoidHRzLWxwLWVuLTAxIiwiYnVja2V0IjoibG9uZ19wcm9zZSIsImxhbmciOiJlbiIsInZvaWNlIjoiYXVyYS0yLXRoYWxpYS1lbiJ9LCJNNC00NCI6eyJjaGFubmVsSWQiOiJxd2VuY2xvdWRfcXdlbjNfdHRzX2ZsYXNoIiwiY2hhbm5lbExhYmVsIjoicXdlbjMtdHRzLWZsYXNoIChRd2VuQ2xvdWQgR2xvYmFsKSIsIml0ZW1JZCI6InR0cy1jcy1taXgtMDIiLCJidWNrZXQiOiJjb2RlX3N3aXRjaGluZyIsImxhbmciOiJtaXhlZCIsInZvaWNlIjoiQ2hlcnJ5In19LCJwYWlycyI6eyJQQUlSLTAxIjp7Iml0ZW1JZCI6InR0cy1scC1lbi0wMSIsImNsaXBBIjoiTTQtMTMiLCJjbGlwQiI6Ik00LTA5IiwiY2hhbm5lbEEiOiJvcGVucm91dGVyX2F1ZGlvX2dwdF9taW5pIiwiY2hhbm5lbEIiOiJkYXNoc2NvcGVfcXdlbjNfdHRzX2ZsYXNoIn0sIlBBSVItMDIiOnsiaXRlbUlkIjoidHRzLXNjLWVuLTAxIiwiY2xpcEEiOiJNNC0zMyIsImNsaXBCIjoiTTQtMzIiLCJjaGFubmVsQSI6Im9wZW5yb3V0ZXJfc3BlZWNoX2F1cmEyIiwiY2hhbm5lbEIiOiJtYWNvc19hdnNwZWVjaCJ9LCJQQUlSLTAzIjp7Iml0ZW1JZCI6InR0cy1jcy1taXgtMDEiLCJjbGlwQSI6Ik00LTMxIiwiY2xpcEIiOiJNNC0xOCIsImNoYW5uZWxBIjoib3BlbnJvdXRlcl9hdWRpb19ncHRfbWluaSIsImNoYW5uZWxCIjoicGlwZXJfc2hlcnBhX2xvY2FsIn0sIlBBSVItMDQiOnsiaXRlbUlkIjoidHRzLXRyLW51bS1lbi0wMSIsImNsaXBBIjoiTTQtMzYiLCJjbGlwQiI6Ik00LTM4IiwiY2hhbm5lbEEiOiJxd2VuY2xvdWRfcXdlbjNfdHRzX2ZsYXNoIiwiY2hhbm5lbEIiOiJkYXNoc2NvcGVfcXdlbjNfdHRzX2ZsYXNoIn0sIlBBSVItMDUiOnsiaXRlbUlkIjoidHRzLXRyLW51bS1lbi0wMSIsImNsaXBBIjoiTTQtMDIiLCJjbGlwQiI6Ik00LTE3IiwiY2hhbm5lbEEiOiJvcGVucm91dGVyX3NwZWVjaF9hdXJhMiIsImNoYW5uZWxCIjoibWFjb3NfYXZzcGVlY2gifSwiUEFJUi0wNiI6eyJpdGVtSWQiOiJ0dHMtc2MtemgtMDEiLCJjbGlwQSI6Ik00LTAxIiwiY2xpcEIiOiJNNC0wOCIsImNoYW5uZWxBIjoicGlwZXJfc2hlcnBhX2xvY2FsIiwiY2hhbm5lbEIiOiJvcGVucm91dGVyX3NwZWVjaF9hdXJhMiJ9LCJQQUlSLTA3Ijp7Iml0ZW1JZCI6InR0cy10ci1udW0tbWl4LTAxIiwiY2xpcEEiOiJNNC0xNSIsImNsaXBCIjoiTTQtMjUiLCJjaGFubmVsQSI6InF3ZW5jbG91ZF9xd2VuM190dHNfZmxhc2giLCJjaGFubmVsQiI6Im9wZW5yb3V0ZXJfYXVkaW9fZ3B0X21pbmkifSwiUEFJUi0wOCI6eyJpdGVtSWQiOiJ0dHMtbHAtZnItMDEiLCJjbGlwQSI6Ik00LTIxIiwiY2xpcEIiOiJNNC0zOSIsImNoYW5uZWxBIjoicXdlbmNsb3VkX3F3ZW4zX3R0c19mbGFzaCIsImNoYW5uZWxCIjoibWFjb3NfYXZzcGVlY2gifSwiUEFJUi0wOSI6eyJpdGVtSWQiOiJ0dHMtdHItbnVtLWVuLTAxIiwiY2xpcEEiOiJNNC0yMiIsImNsaXBCIjoiTTQtMzYiLCJjaGFubmVsQSI6Im9wZW5yb3V0ZXJfYXVkaW9fZ3B0X21pbmkiLCJjaGFubmVsQiI6InF3ZW5jbG91ZF9xd2VuM190dHNfZmxhc2gifSwiUEFJUi0xMCI6eyJpdGVtSWQiOiJ0dHMtdHItbnVtLW1peC0wMSIsImNsaXBBIjoiTTQtMDYiLCJjbGlwQiI6Ik00LTQxIiwiY2hhbm5lbEEiOiJvcGVucm91dGVyX3NwZWVjaF9hdXJhMiIsImNoYW5uZWxCIjoibWFjb3NfYXZzcGVlY2gifSwiUEFJUi0xMSI6eyJpdGVtSWQiOiJ0dHMtdHItbnVtLWVuLTAxIiwiY2xpcEEiOiJNNC0wMiIsImNsaXBCIjoiTTQtMzgiLCJjaGFubmVsQSI6Im9wZW5yb3V0ZXJfc3BlZWNoX2F1cmEyIiwiY2hhbm5lbEIiOiJkYXNoc2NvcGVfcXdlbjNfdHRzX2ZsYXNoIn0sIlBBSVItMTIiOnsiaXRlbUlkIjoidHRzLWNzLW1peC0wMSIsImNsaXBBIjoiTTQtMjAiLCJjbGlwQiI6Ik00LTE4IiwiY2hhbm5lbEEiOiJvcGVucm91dGVyX3NwZWVjaF9hdXJhMiIsImNoYW5uZWxCIjoicGlwZXJfc2hlcnBhX2xvY2FsIn0sIlBBSVItMTMiOnsiaXRlbUlkIjoidHRzLWxwLWZyLTAxIiwiY2xpcEEiOiJNNC0yMSIsImNsaXBCIjoiTTQtMjQiLCJjaGFubmVsQSI6InF3ZW5jbG91ZF9xd2VuM190dHNfZmxhc2giLCJjaGFubmVsQiI6Im9wZW5yb3V0ZXJfc3BlZWNoX2F1cmEyIn0sIlBBSVItMTQiOnsiaXRlbUlkIjoidHRzLXNjLWVuLTAxIiwiY2xpcEEiOiJNNC0zMyIsImNsaXBCIjoiTTQtMDciLCJjaGFubmVsQSI6Im9wZW5yb3V0ZXJfc3BlZWNoX2F1cmEyIiwiY2hhbm5lbEIiOiJvcGVucm91dGVyX2F1ZGlvX2dwdF9taW5pIn0sIlBBSVItMTUiOnsiaXRlbUlkIjoidHRzLWxwLWVuLTAxIiwiY2xpcEEiOiJNNC0xNiIsImNsaXBCIjoiTTQtNDMiLCJjaGFubmVsQSI6InBpcGVyX3NoZXJwYV9sb2NhbCIsImNoYW5uZWxCIjoib3BlbnJvdXRlcl9zcGVlY2hfYXVyYTIifSwiUEFJUi0xNiI6eyJpdGVtSWQiOiJ0dHMtdHItbnVtLWVuLTAxIiwiY2xpcEEiOiJNNC0xNyIsImNsaXBCIjoiTTQtMzYiLCJjaGFubmVsQSI6Im1hY29zX2F2c3BlZWNoIiwiY2hhbm5lbEIiOiJxd2VuY2xvdWRfcXdlbjNfdHRzX2ZsYXNoIn0sIlBBSVItMTciOnsiaXRlbUlkIjoidHRzLXNjLWVuLTAxIiwiY2xpcEEiOiJNNC0zMiIsImNsaXBCIjoiTTQtNDAiLCJjaGFubmVsQSI6Im1hY29zX2F2c3BlZWNoIiwiY2hhbm5lbEIiOiJkYXNoc2NvcGVfcXdlbjNfdHRzX2ZsYXNoIn0sIlBBSVItMTgiOnsiaXRlbUlkIjoidHRzLWNzLW1peC0wMiIsImNsaXBBIjoiTTQtMDMiLCJjbGlwQiI6Ik00LTQ0IiwiY2hhbm5lbEEiOiJwaXBlcl9zaGVycGFfbG9jYWwiLCJjaGFubmVsQiI6InF3ZW5jbG91ZF9xd2VuM190dHNfZmxhc2gifSwiUEFJUi0xOSI6eyJpdGVtSWQiOiJ0dHMtY3MtbWl4LTAyIiwiY2xpcEEiOiJNNC0wMyIsImNsaXBCIjoiTTQtMDQiLCJjaGFubmVsQSI6InBpcGVyX3NoZXJwYV9sb2NhbCIsImNoYW5uZWxCIjoibWFjb3NfYXZzcGVlY2gifSwiUEFJUi0yMCI6eyJpdGVtSWQiOiJ0dHMtdHItbnVtLW1peC0wMSIsImNsaXBBIjoiTTQtMjUiLCJjbGlwQiI6Ik00LTA2IiwiY2hhbm5lbEEiOiJvcGVucm91dGVyX2F1ZGlvX2dwdF9taW5pIiwiY2hhbm5lbEIiOiJvcGVucm91dGVyX3NwZWVjaF9hdXJhMiJ9LCJQQUlSLTIxIjp7Iml0ZW1JZCI6InR0cy1zYy1lbi0wMSIsImNsaXBBIjoiTTQtNDIiLCJjbGlwQiI6Ik00LTA3IiwiY2hhbm5lbEEiOiJwaXBlcl9zaGVycGFfbG9jYWwiLCJjaGFubmVsQiI6Im9wZW5yb3V0ZXJfYXVkaW9fZ3B0X21pbmkifSwiUEFJUi0yMiI6eyJpdGVtSWQiOiJ0dHMtc2MtZW4tMDEiLCJjbGlwQSI6Ik00LTMzIiwiY2xpcEIiOiJNNC00MCIsImNoYW5uZWxBIjoib3BlbnJvdXRlcl9zcGVlY2hfYXVyYTIiLCJjaGFubmVsQiI6ImRhc2hzY29wZV9xd2VuM190dHNfZmxhc2gifSwiUEFJUi0yMyI6eyJpdGVtSWQiOiJ0dHMtdHItbnVtLWVuLTAxIiwiY2xpcEEiOiJNNC0xNyIsImNsaXBCIjoiTTQtMzgiLCJjaGFubmVsQSI6Im1hY29zX2F2c3BlZWNoIiwiY2hhbm5lbEIiOiJkYXNoc2NvcGVfcXdlbjNfdHRzX2ZsYXNoIn0sIlBBSVItMjQiOnsiaXRlbUlkIjoidHRzLWNzLW1peC0wMSIsImNsaXBBIjoiTTQtMDUiLCJjbGlwQiI6Ik00LTMxIiwiY2hhbm5lbEEiOiJtYWNvc19hdnNwZWVjaCIsImNoYW5uZWxCIjoib3BlbnJvdXRlcl9hdWRpb19ncHRfbWluaSJ9LCJQQUlSLTI1Ijp7Iml0ZW1JZCI6InR0cy1zYy1lbi0wMSIsImNsaXBBIjoiTTQtMDciLCJjbGlwQiI6Ik00LTQwIiwiY2hhbm5lbEEiOiJvcGVucm91dGVyX2F1ZGlvX2dwdF9taW5pIiwiY2hhbm5lbEIiOiJkYXNoc2NvcGVfcXdlbjNfdHRzX2ZsYXNoIn0sIlBBSVItMjYiOnsiaXRlbUlkIjoidHRzLXNjLXpoLTAxIiwiY2xpcEEiOiJNNC0zNyIsImNsaXBCIjoiTTQtMDgiLCJjaGFubmVsQSI6ImRhc2hzY29wZV9xd2VuM190dHNfZmxhc2giLCJjaGFubmVsQiI6Im9wZW5yb3V0ZXJfc3BlZWNoX2F1cmEyIn0sIlBBSVItMjciOnsiaXRlbUlkIjoidHRzLXRyLW51bS1lbi0wMSIsImNsaXBBIjoiTTQtMzgiLCJjbGlwQiI6Ik00LTIyIiwiY2hhbm5lbEEiOiJkYXNoc2NvcGVfcXdlbjNfdHRzX2ZsYXNoIiwiY2hhbm5lbEIiOiJvcGVucm91dGVyX2F1ZGlvX2dwdF9taW5pIn0sIlBBSVItMjgiOnsiaXRlbUlkIjoidHRzLXRyLW51bS1lbi0wMSIsImNsaXBBIjoiTTQtMzYiLCJjbGlwQiI6Ik00LTAyIiwiY2hhbm5lbEEiOiJxd2VuY2xvdWRfcXdlbjNfdHRzX2ZsYXNoIiwiY2hhbm5lbEIiOiJvcGVucm91dGVyX3NwZWVjaF9hdXJhMiJ9LCJQQUlSLTI5Ijp7Iml0ZW1JZCI6InR0cy10ci1udW0tbWl4LTAxIiwiY2xpcEEiOiJNNC0xOSIsImNsaXBCIjoiTTQtMjgiLCJjaGFubmVsQSI6ImRhc2hzY29wZV9xd2VuM190dHNfZmxhc2giLCJjaGFubmVsQiI6InBpcGVyX3NoZXJwYV9sb2NhbCJ9LCJQQUlSLTMwIjp7Iml0ZW1JZCI6InR0cy1jcy1taXgtMDIiLCJjbGlwQSI6Ik00LTQ0IiwiY2xpcEIiOiJNNC0xMCIsImNoYW5uZWxBIjoicXdlbmNsb3VkX3F3ZW4zX3R0c19mbGFzaCIsImNoYW5uZWxCIjoib3BlbnJvdXRlcl9hdWRpb19ncHRfbWluaSJ9LCJQQUlSLTMxIjp7Iml0ZW1JZCI6InR0cy1jcy1taXgtMDIiLCJjbGlwQSI6Ik00LTAzIiwiY2xpcEIiOiJNNC0yNiIsImNoYW5uZWxBIjoicGlwZXJfc2hlcnBhX2xvY2FsIiwiY2hhbm5lbEIiOiJkYXNoc2NvcGVfcXdlbjNfdHRzX2ZsYXNoIn0sIlBBSVItMzIiOnsiaXRlbUlkIjoidHRzLXRyLW51bS1taXgtMDEiLCJjbGlwQSI6Ik00LTE1IiwiY2xpcEIiOiJNNC00MSIsImNoYW5uZWxBIjoicXdlbmNsb3VkX3F3ZW4zX3R0c19mbGFzaCIsImNoYW5uZWxCIjoibWFjb3NfYXZzcGVlY2gifSwiUEFJUi0zMyI6eyJpdGVtSWQiOiJ0dHMtbHAtZW4tMDEiLCJjbGlwQSI6Ik00LTE2IiwiY2xpcEIiOiJNNC0zNSIsImNoYW5uZWxBIjoicGlwZXJfc2hlcnBhX2xvY2FsIiwiY2hhbm5lbEIiOiJtYWNvc19hdnNwZWVjaCJ9LCJQQUlSLTM0Ijp7Iml0ZW1JZCI6InR0cy1zYy1lbi0wMSIsImNsaXBBIjoiTTQtMzIiLCJjbGlwQiI6Ik00LTA3IiwiY2hhbm5lbEEiOiJtYWNvc19hdnNwZWVjaCIsImNoYW5uZWxCIjoib3BlbnJvdXRlcl9hdWRpb19ncHRfbWluaSJ9LCJQQUlSLTM1Ijp7Iml0ZW1JZCI6InR0cy10ci1udW0tbWl4LTAxIiwiY2xpcEEiOiJNNC00MSIsImNsaXBCIjoiTTQtMTkiLCJjaGFubmVsQSI6Im1hY29zX2F2c3BlZWNoIiwiY2hhbm5lbEIiOiJkYXNoc2NvcGVfcXdlbjNfdHRzX2ZsYXNoIn0sIlBBSVItMzYiOnsiaXRlbUlkIjoidHRzLWxwLWVuLTAxIiwiY2xpcEEiOiJNNC0xNiIsImNsaXBCIjoiTTQtMDkiLCJjaGFubmVsQSI6InBpcGVyX3NoZXJwYV9sb2NhbCIsImNoYW5uZWxCIjoiZGFzaHNjb3BlX3F3ZW4zX3R0c19mbGFzaCJ9fX0="
+}

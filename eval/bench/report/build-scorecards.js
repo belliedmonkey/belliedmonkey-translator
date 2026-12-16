@@ -395,6 +395,14 @@ function buildCharts(rootDir = ROOT, { write = true } = {}) {
     if (mtSvg) charts['bm-bench-mt-pareto.svg'] = mtSvg;
   }
 
+  const compWebPath = path.join(rootDir, 'bench', 'results', 'competitive', 'web-v1.json');
+  if (fs.existsSync(compWebPath)) {
+    const compWebLedger = JSON.parse(fs.readFileSync(compWebPath, 'utf8'));
+    const { renderCompWebSvg } = require('../runners/comp-web.js');
+    const compSvg = renderCompWebSvg(compWebLedger);
+    if (compSvg) charts['bm-comp-c1-web.svg'] = compSvg;
+  }
+
   if (write) {
     const outDir = path.join(rootDir, 'bench', 'results', 'charts');
     fs.mkdirSync(outDir, { recursive: true });

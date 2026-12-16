@@ -1,0 +1,5 @@
+87d7c1043c720debaa2f67564b400043bbf706c90de94d0e15cfcb4b7e1a4e3f  docs/qa/experiments/bm-bench-m3-asr-20261216/REPORT.md
+c4eb1eb9e7b623780f1d25cf4b531d1a6ccf2f4facb3556962e8d57ee5ee3db5  docs/qa/experiments/bm-bench-m3-asr-20261216/MANIFEST.json
+e37d11a9e99e779879f82b886d7ac46feacc79891c19453e89831cfefb5abb53  eval/bench/datasets/model-asr-public-v1.json
+e01be68d6ad512a7f7283f290730af61be1bbce1140e38a76772da716fceb36e  bench/results/models/model-asr-v1.json
+dd18358336016f6a2706e9bf9f8726630ea2a64b1cfb2c4ad02bd655d477d1d0  bench/results/charts/bm-model-m3-asr-noise.svg
