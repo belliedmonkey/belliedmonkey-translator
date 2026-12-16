@@ -1,0 +1,1341 @@
+{
+  "schema": "belliedmonkey.bm-bench-comp-realtime.v1",
+  "generatedOn": "2026-12-16",
+  "benchVersion": "2.0.0-wave2",
+  "suite": "BM-Comp",
+  "battlegrounds": [
+    "C1.2",
+    "C1.3"
+  ],
+  "taxonomyNote": "Wave 2 splits the master protocol realtime battleground into C1.2 (Realtime Listen, aligned with BM-Realtime R1) and C1.3 (Realtime Subtitles, aligned with BM-Realtime R2), while keeping frozen Wave 1 competitive-protocol.md and vendor-reported-paid-v1.json immutable.",
+  "compositeScore": null,
+  "freeCreditSpendUsd": 0,
+  "costUsd": 0,
+  "semanticHumanReview": 0,
+  "environment": {
+    "appVersion": "1.23.7",
+    "gitRevision": "f04a73502615176af8fef3cd7b1f5fd1fcd6e6d6",
+    "os": "darwin 27.0.0 (arm64)",
+    "nodeVersion": "v26.10.0",
+    "browser": "Google Chrome 159.0.8154.107",
+    "hardware": "Apple M2 Pro (12 cores)"
+  },
+  "dataset": {
+    "path": "eval/bench/datasets/competitive-realtime-v1.json",
+    "id": "competitive-realtime-v1",
+    "setVersion": "1.0.0",
+    "scenarioCount": 16,
+    "c12Count": 8,
+    "c13Count": 8,
+    "itemsSha256": "01cebfdbbbf8cf0e146d093afd8f0b5abf174ce8e00d0be497be0f69597b7b5f",
+    "linkedAudioCorpus": {
+      "manifestPath": "eval/bench/datasets/model-asr-public-v1.json",
+      "datasetId": "model-asr-public-v1",
+      "datasetVersion": "1.0.0",
+      "datasetSha256": "e37d11a9e99e779879f82b886d7ac46feacc79891c19453e89831cfefb5abb53",
+      "totalClips": 68,
+      "totalDurationSec": 1775.47,
+      "bucketCounts": {
+        "B1_clean_multilingual": 24,
+        "B2_code_switching": 10,
+        "B3_snr_noise_ladder": 24,
+        "B4_vol58_lowlevel_vad_lid": 8,
+        "B5_long_audio_stability": 2
+      },
+      "snrLevelsDb": [
+        20,
+        10,
+        5
+      ],
+      "noiseProfiles": [
+        "babble_cafe",
+        "road_car",
+        "room_reverb",
+        "music_bed"
+      ],
+      "buildCommand": "node eval/bench/runners/model-asr.js --build-corpus"
+    }
+  },
+  "selfMeasured": {
+    "provenance": "self-measured",
+    "verifiedSourceLedgers": {
+      "modelAsrV1": {
+        "path": "bench/results/models/model-asr-v1.json",
+        "corpusDatasetSha256": "e37d11a9e99e779879f82b886d7ac46feacc79891c19453e89831cfefb5abb53",
+        "totalClips": 68,
+        "snrMaxAbsErrorDb": 0
+      },
+      "modelTtsV2": {
+        "path": "bench/results/models/model-tts-v2.json",
+        "datasetItemsSha256": "a2243b6efc120acf25816a5f96e6b2a847d095e48de0b2e3caba3a97cacd9bbf",
+        "itemCount": 24
+      },
+      "bel20NonDiagEffectGate": {
+        "evidenceDoc": "docs/qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md",
+        "reportSha256": "9ce4e67c6dc55b8d26c0c7e7d1b44004de08a188099aed9d88c7b7e0fb34f031",
+        "verifiedFromDisk": true,
+        "surface": "Physical iPhone International (non-diag DIAG_SYMS=0, zh/en model route)",
+        "rounds": 4,
+        "adjPairs": 15,
+        "dupRatePct": 0,
+        "dupFraction": "0/15",
+        "dropRatePct": 0.76,
+        "dropFraction": "1/131",
+        "badCutRatePct": 0,
+        "badCutFraction": "0/75",
+        "fallbackRatePct": 1.33,
+        "fallbackFraction": "1/75",
+        "latPassP50Ms": 2644,
+        "latPassP90Ms": 3269,
+        "latPassMaxMs": 5122,
+        "abbr2ScreenRatePct": 100,
+        "abbr2Fraction": "4/4",
+        "bel337RawPunctContamination": "0/82",
+        "byokSpendUsd": 0.0239,
+        "freeCreditSpendUsd": 0,
+        "semanticHumanReview": 0,
+        "verdict": "PASS-WITH-ACCEPT"
+      }
+    },
+    "belliedMonkey": {
+      "version": "1.23.7",
+      "totalScenarios": 16,
+      "passedScenarios": 16,
+      "realtimeListenSummary": {
+        "battleground": "C1.2",
+        "scenariosPassed": 8,
+        "scenariosTotal": 8,
+        "iphoneNonDiagDupPct": 0,
+        "iphoneNonDiagDropPct": 0.76,
+        "iphoneNonDiagBadCutPct": 0,
+        "iphoneNonDiagFallbackPct": 1.33,
+        "iphoneNonDiagLatP50Ms": 2644,
+        "iphoneNonDiagLatP90Ms": 3269,
+        "iphoneNonDiagAbbr2Fraction": "4/4",
+        "appleSaCleanEnWerPct": 5.74,
+        "appleSaCleanZhCerPct": 3.65,
+        "appleSaSnr5EnWerPct": 10.84,
+        "appleSaSnr5ZhCerPct": 12.21,
+        "appleSaAscendCodeSwitchMerPct": 59.52,
+        "appleSa10mDisconnects": 0,
+        "avSpeechTtfaP50Ms": 412,
+        "avSpeechBan23FailureCount": 0,
+        "prodFallbackRmsVadSnr5FalseAlarmPct": 96.94
+      },
+      "realtimeSubtitlesSummary": {
+        "battleground": "C1.3",
+        "scenariosPassed": 8,
+        "scenariosTotal": 8,
+        "macCoreAudioTapVerified": true,
+        "iosMicPickupRouteVerified": true,
+        "simultaneousBilingualOverlayVerified": true,
+        "subtitleStaticNoiseGateVerified": true,
+        "streamDedupVerified": true,
+        "appleSa10mEnWerPct": 5.67,
+        "appleSa10mEnDriftPp": -1.9,
+        "appleSa10mZhCerPct": 11.63,
+        "appleSa10mZhDriftPp": -0.06,
+        "appleSa10mPeakRssMb": 38.77,
+        "appleSaUnsupportedLocaleClips": 7
+      },
+      "scenarios": [
+        {
+          "scenarioId": "c12-01-clean-en-zh-turn-taking",
+          "order": 1,
+          "battleground": "C1.2",
+          "surface": "realtime-listen",
+          "category": "bidirectional-turn-taking",
+          "title": "Clean EN<->ZH bidirectional hands-free turn-taking & language attribution",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "listenCoreTurnAttributionPass": true,
+            "appleSaEnCleanWerPct": 5.74,
+            "appleSaZhCleanCerPct": 3.65,
+            "appleSaLatencyP50Ms": 218,
+            "appleSaLatencyP90Ms": 320,
+            "appleSaUsdPerAudioHour": 0,
+            "byokBestEnCleanWerPct": 1.64,
+            "byokBestZhCleanCerPct": 0
+          },
+          "honestGaps": []
+        },
+        {
+          "scenarioId": "c12-02-noise-ladder-babble-road",
+          "order": 2,
+          "battleground": "C1.2",
+          "surface": "realtime-listen",
+          "category": "noise-robustness-snr",
+          "title": "Cafe babble & car road noise ladder (Clean -> SNR 20/10/5 dB)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "snrCalibrationMaxAbsErrorDb": 0,
+            "appleSaEnWerLadderPct": {
+              "clean": 4.82,
+              "snr20": 7.23,
+              "snr10": 9.64,
+              "snr5": 10.84
+            },
+            "appleSaZhCerLadderPct": {
+              "clean": 3.05,
+              "snr20": 5.34,
+              "snr10": 9.16,
+              "snr5": 12.21
+            },
+            "appleSaBabbleCafeSnr5ZhCerPct": 40.63,
+            "appleSaRoadCarSnr5EnWerPct": 0,
+            "byokCloudSnr5Best": {
+              "enWerPct": 2.41,
+              "zhCerPct": 2.29
+            }
+          },
+          "honestGaps": [
+            "Apple SpeechAnalyzer ZH CER rises sharply under 5 dB babble_cafe noise (40.63%), whereas cloud BYOK qwen_asr holds 2.29% aggregate ZH CER at 5 dB."
+          ]
+        },
+        {
+          "scenarioId": "c12-03-code-switching-tech-meeting",
+          "order": 3,
+          "battleground": "C1.2",
+          "surface": "realtime-listen",
+          "category": "code-switching-entities",
+          "title": "ZH+EN intra-sentence code-switching & technical entities (ASCEND + Tech)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "appleSaAscendHuman6MerPct": 59.52,
+            "appleSaTechSynthetic4MerPct": 18.75,
+            "appleSaAll10MerPct": 31.16,
+            "appleSaEntityRecallPct": 33.33,
+            "sherpaZipformerAll10MerPct": 37.68,
+            "byokQwenAsrAll10MerPct": 10.14
+          },
+          "honestGaps": [
+            "HONEST GAP: On-device Apple SpeechAnalyzer hits 59.52% MER on casual human ASCEND code-switching (31.16% across all 10 clips, 33.33% entity recall); intra-sentence code-switching remains a major weakness vs multilingual cloud ASR."
+          ]
+        },
+        {
+          "scenarioId": "c12-04-vol58-lowlevel-bilingual-turns",
+          "order": 4,
+          "battleground": "C1.2",
+          "surface": "realtime-listen",
+          "category": "low-volume-vad-lid",
+          "title": "Low-level vol 58 (-16 dBFS) & quiet (-32 dBFS) pickup + ZH<->TH turns",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "appleSaVol58EnWerPct": 8.11,
+            "appleSaVol58ZhCerPct": 5.56,
+            "appleSaQuiet32EnWerPct": 0,
+            "appleSaSingleLaneTurnsEnZhMerPct": 70.18,
+            "byokQwenCloudTurnsEnZhMerPct": 0,
+            "byokQwenCloudTurnsZhThMerPct": 2.04,
+            "mtLidPolicySwiftGatePassed": "18/18",
+            "whisperTinySlid2sVol58AccPct": 66.67,
+            "prodFallbackRmsVadSnr5FalseAlarmPct": 96.94,
+            "prodFallbackRmsVadSpeechRecallPct": 71.61
+          },
+          "honestGaps": [
+            "HONEST GAP: Production fallback RMS VAD (vadLevel=0.012) reaches 96.94% false-alarm rate under 5 dB noise; single-lane Apple SA scores 70.18% MER on alternating EN<->ZH turns (production Conversation mode therefore runs 2 parallel recognizers)."
+          ]
+        },
+        {
+          "scenarioId": "c12-05-echo-suppression-tts-loop",
+          "order": 5,
+          "battleground": "C1.2",
+          "surface": "realtime-listen",
+          "category": "echo-suppression-tts",
+          "title": "Speaker-to-mic TTS echo suppression (EN, ZH & no-space Thai) + BAN-23 <3s TTFA",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "echoGuardPass": true,
+            "echoTailMs": 3000,
+            "echoSimThreshold": 0.35,
+            "avSpeechTtfaP50Ms": 412,
+            "avSpeechTtfaP90Ms": 517,
+            "avSpeechBan23FailureCount": 0,
+            "avSpeechEnWerPct": 0,
+            "avSpeechMixMerPct": 7.96,
+            "piperLocalTtfaP50Ms": 371,
+            "dashscopeQwen3TtsTtfaP50Ms": 1821,
+            "dashscopeQwen3TtsCostPer10kUsd": 0.014
+          },
+          "honestGaps": [
+            "Local Piper monolingual ZH hits 38.05% MER on ZH+EN mixed text (motivating Kokoro migration); DashScope cloud TTS had 2/24 clips >3s TTFA."
+          ]
+        },
+        {
+          "scenarioId": "c12-06-emit-gate-nondiag-stability",
+          "order": 6,
+          "battleground": "C1.2",
+          "surface": "realtime-listen",
+          "category": "emit-gate-device-reliability",
+          "title": "Real-device non-diag stability (dup/drop/badCut/fallback & abbr2 punct rescue)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "listenCoreEmitGatePass": true,
+            "iphoneNonDiagVerified": true,
+            "diagSyms": 0,
+            "rounds": 4,
+            "adjPairs": 15,
+            "dupRatePct": 0,
+            "dropRatePct": 0.76,
+            "badCutRatePct": 0,
+            "fallbackRatePct": 1.33,
+            "latPassP50Ms": 2644,
+            "latPassP90Ms": 3269,
+            "abbr2ScreenRatePct": 100,
+            "bel337RawPunctContamination": "0/82",
+            "semanticHumanReview": 0
+          },
+          "honestGaps": [
+            "Real-device BEL-20/BEL-350 effect gate is scoped to iPhone International zh/en model route (semanticHumanReview=0); Thai zh/th overlap and Mac e1_b1 / CN iPhone remain tracked separately."
+          ]
+        },
+        {
+          "scenarioId": "c12-07-long-session-10m-free-cap",
+          "order": 7,
+          "battleground": "C1.2",
+          "surface": "realtime-listen",
+          "category": "long-session-endurance-cap",
+          "title": ">10-minute continuous session endurance, drift & free-tier duration cap",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "longEnDurationSec": 608.68,
+            "longEnWerPct": 5.67,
+            "longEnDriftPp": -1.9,
+            "longEnRtf": 0.0127,
+            "longEnPeakRssMb": 37.19,
+            "longEnDisconnects": 0,
+            "longZhDurationSec": 611.56,
+            "longZhCerPct": 11.63,
+            "longZhDriftPp": -0.06,
+            "longZhPeakRssMb": 38.77,
+            "longZhDisconnects": 0,
+            "onDeviceAsrCostUsdPerHour": 0
+          },
+          "honestGaps": []
+        },
+        {
+          "scenarioId": "c12-08-offline-byok-review-loop",
+          "order": 8,
+          "battleground": "C1.2",
+          "surface": "realtime-listen",
+          "category": "architecture-privacy-review",
+          "title": "On-device /bin/zsh ASR/offline path, BYOK LLM choice, CN reachability & review loop",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "appVersion": "1.23.7",
+            "license": "GPL-3.0-or-later",
+            "mandatorySubscriptionUsdPerYear": 0,
+            "globalDirectByokProviders": 11,
+            "chinaDirectByokProviders": 7,
+            "onDeviceZeroCostAsr": true,
+            "onDeviceZeroCostTts": true,
+            "bilingualTranscriptToReviewLoopPass": true,
+            "chinaComplianceGated": true
+          },
+          "honestGaps": [
+            "App requires sign-in before first run (2026-10-01 policy), and LLM translation still requires internet unless paired with a local endpoint."
+          ]
+        },
+        {
+          "scenarioId": "c13-01-system-audio-capture-tap",
+          "order": 9,
+          "battleground": "C1.3",
+          "surface": "realtime-subtitles",
+          "category": "system-audio-capture",
+          "title": "System-wide audio capture beyond one browser (macOS Core Audio Tap vs iOS mic)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "macSystemAudioCapture": "Core Audio Process Tap (CATapDescription excluding own process)",
+            "macCaptureVerifiedInSwift": true,
+            "iosSubtitleCapture": "mic (acoustic playback pickup due to iOS sandbox)",
+            "iosCaptureVerified": true,
+            "osFloor": "macOS 26 / iOS 26"
+          },
+          "honestGaps": [
+            "HONEST GAP: iPhone realtime subtitles cannot tap other apps internally due to iOS sandbox limits (relies on microphone pickup), and both macOS/iOS realtime features require OS 26 (no Windows/Linux/Android native app)."
+          ]
+        },
+        {
+          "scenarioId": "c13-02-simultaneous-bilingual-bar",
+          "order": 10,
+          "battleground": "C1.3",
+          "surface": "realtime-subtitles",
+          "category": "bilingual-simultaneous-display",
+          "title": "Simultaneous bilingual caption display (original + translation stacked live)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "simultaneousOriginalAndTranslation": true,
+            "subtitleModeOneWay": true,
+            "subtitleModeAutoSpeakDisabled": true,
+            "macOverlayDisplaysBothLines": true,
+            "iosPipDisplaysBothLines": true
+          },
+          "honestGaps": []
+        },
+        {
+          "scenarioId": "c13-03-music-bed-static-noise-gate",
+          "order": 11,
+          "battleground": "C1.3",
+          "surface": "realtime-subtitles",
+          "category": "music-bed-reverb-robustness",
+          "title": "Dialogue over continuous background music bed & room reverb (SNR 20/10/5 dB)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "subtitleStaticNoiseGateEnabled": true,
+            "appleSaMusicBedSnr10": {
+              "enWerPct": 8.33,
+              "zhCerPct": 0
+            },
+            "appleSaMusicBedSnr5": {
+              "enWerPct": 8.33,
+              "zhCerPct": 2.7
+            },
+            "appleSaRoomReverbSnr10": {
+              "enWerPct": 18.18,
+              "zhCerPct": 8.82
+            },
+            "appleSaRoomReverbSnr5": {
+              "enWerPct": 18.18,
+              "zhCerPct": 5.88
+            }
+          },
+          "honestGaps": [
+            "Under 5 dB room_reverb, Apple SpeechAnalyzer EN WER rises to 18.18% (vs 4.82% clean)."
+          ]
+        },
+        {
+          "scenarioId": "c13-04-clean-multilingual-captions",
+          "order": 12,
+          "battleground": "C1.3",
+          "surface": "realtime-subtitles",
+          "category": "multilingual-caption-accuracy",
+          "title": "Clean 8-language caption accuracy & on-device locale ceiling disclosure",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "appleSaMeasuredLanguages": {
+              "enWerPct": 5.74,
+              "zhCerPct": 3.65,
+              "jaCerPct": 7.02,
+              "koCerPct": 7.94,
+              "frWerPct": 16
+            },
+            "appleSaUnsupportedLocalesInRun": [
+              "th",
+              "de",
+              "es"
+            ],
+            "appleSaUnsupportedClipCount": 7,
+            "sherpaZipformerThaiCerPct": 13.93
+          },
+          "honestGaps": [
+            "HONEST GAP: macOS Apple SpeechAnalyzer hit SFSpeechErrorDomain Code=11 (5-locale installed cap), leaving th/de/es unsupported without freeing locale slots."
+          ]
+        },
+        {
+          "scenarioId": "c13-05-stream-dedup-incremental",
+          "order": 13,
+          "battleground": "C1.3",
+          "surface": "realtime-subtitles",
+          "category": "streaming-dedup-stability",
+          "title": "Streaming partial-to-final de-duplication & zero duplicate caption tails",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "tailDupDetectionPass": true,
+            "committedPrefixPeelPass": true,
+            "incrementalSingleInFlightPass": true
+          },
+          "honestGaps": []
+        },
+        {
+          "scenarioId": "c13-06-floating-bar-fullscreen-pip",
+          "order": 14,
+          "battleground": "C1.3",
+          "surface": "realtime-subtitles",
+          "category": "overlay-fullscreen-pip-ux",
+          "title": "Fullscreen non-activating macOS floating bar & iPhone 4:5 PiP overlay",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "macNonActivatingFullscreenPanel": true,
+            "iosAutoPip4x5Size": "640x800",
+            "fontSteps": [
+              0.85,
+              1,
+              1.2
+            ],
+            "fontStepsVerified": true
+          },
+          "honestGaps": []
+        },
+        {
+          "scenarioId": "c13-07-long-stream-10m-drift-rss",
+          "order": 15,
+          "battleground": "C1.3",
+          "surface": "realtime-subtitles",
+          "category": "long-stream-endurance",
+          "title": ">10-minute continuous video/lecture subtitle endurance (drift, RTF, RSS)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "en10mWerPct": 5.67,
+            "en10mDriftPp": -1.9,
+            "en10mRtf": 0.0127,
+            "en10mPeakRssMb": 37.19,
+            "zh10mCerPct": 11.63,
+            "zh10mDriftPp": -0.06,
+            "zh10mRtf": 0.0168,
+            "zh10mPeakRssMb": 38.77,
+            "totalSessionDisconnects": 0
+          },
+          "honestGaps": []
+        },
+        {
+          "scenarioId": "c13-08-offline-asr-free-minutes-cn",
+          "order": 16,
+          "battleground": "C1.3",
+          "surface": "realtime-subtitles",
+          "category": "economics-privacy-china",
+          "title": "On-device /bin/zsh ASR (zero minute meter), BYOK MT & mainland China availability",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "onDeviceAsrCostUsdPerHour": 0,
+            "monthlyAsrMinuteMeterCap": null,
+            "globalDirectByokProviders": 11,
+            "chinaDirectByokProviders": 7,
+            "chinaComplianceGated": true
+          },
+          "honestGaps": []
+        }
+      ]
+    },
+    "competitors": {
+      "status": "pending-daytime-acoustic-capture",
+      "importedCount": 0,
+      "runs": [],
+      "importCommand": "node eval/bench/runners/comp-realtime.js --run --import-room-run=<path/to/room-run.json>",
+      "note": "Zero live competitor acoustic side-by-side recordings were executed in silent mode; zero competitor acoustic scores were fabricated. Play the frozen 68-clip WAV corpus during daytime room capture and import structured results via --import-room-run=<json>."
+    }
+  },
+  "freeTierCapabilityMatrix": {
+    "c12RealtimeListen": [
+      {
+        "id": "belliedmonkey-listen",
+        "battleground": "C1.2",
+        "name": "BelliedMonkey Translator",
+        "shortName": "BelliedMonkey v1.23.7",
+        "versionOrTier": "v1.23.7 (Free & Open Source · GPL-3.0)",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "measured",
+        "provenance": "self-measured",
+        "retrievedOn": "2026-12-16",
+        "officialSpecUrl": "https://github.com/belliedmonkey/belliedmonkey-translator",
+        "platforms": [
+          "iOS 26+",
+          "iPadOS 26+",
+          "macOS 26+"
+        ],
+        "freeTierDurationCap": "Unlimited $0 on-device ASR + direct BYOK MT (optional $0.20 signed-in trial; $0 subscription)",
+        "capabilities": {
+          "handsFreeBidirectional": true,
+          "onDeviceZeroCostAsr": true,
+          "fullOfflineEndToEnd": false,
+          "byokCustomModelChoice": true,
+          "bilingualTranscriptReviewLoop": true,
+          "echoSuppression": true,
+          "noFreeDurationPaywall": true,
+          "openSourceAuditable": true,
+          "chinaMainlandDirect": true
+        },
+        "selfMeasuredHighlights": {
+          "iphoneNonDiagDupPct": 0,
+          "iphoneNonDiagDropPct": 0.76,
+          "iphoneNonDiagBadCutPct": 0,
+          "iphoneNonDiagLatP50Ms": 2644,
+          "iphoneNonDiagAbbr2Pct": 100,
+          "appleSaCleanEnWerPct": 5.74,
+          "appleSaCleanZhCerPct": 3.65,
+          "appleSa10mDisconnects": 0,
+          "avSpeechTtfaP50Ms": 412
+        },
+        "notes": "Dual-recognizer symmetric A<->B hands-free conversation with $0 on-device ASR/TTS, direct BYOK across 11 global / 7 China providers, echo guard (3s tail + Thai bigrams), and automatic bilingual transcript capture into spaced repetition. LLM translation step requires internet; requires macOS 26 / iOS 26."
+      },
+      {
+        "id": "apple-translate-conv",
+        "battleground": "C1.2",
+        "name": "Apple Translate (Conversation Mode)",
+        "shortName": "Apple Translate (Free)",
+        "versionOrTier": "Built-in iOS / iPadOS / macOS app (Free, $0)",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "pending-daytime-acoustic-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-16",
+        "officialSpecUrl": "https://support.apple.com/guide/iphone/translate-in-person-conversations-iph921319728/ios",
+        "platforms": [
+          "iOS",
+          "iPadOS",
+          "macOS"
+        ],
+        "freeTierDurationCap": "Unlimited free built-in system app (no minute cap)",
+        "capabilities": {
+          "handsFreeBidirectional": true,
+          "onDeviceZeroCostAsr": true,
+          "fullOfflineEndToEnd": true,
+          "byokCustomModelChoice": false,
+          "bilingualTranscriptReviewLoop": false,
+          "echoSuppression": true,
+          "noFreeDurationPaywall": true,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": true
+        },
+        "notes": "Pre-installed Face-to-Face and Auto Translate conversation modes with 100% offline downloaded language packs and AirPods in-ear Live Translation; fixed Apple translation models (no BYOK or ASR homophone repair) and no spaced-repetition review loop."
+      },
+      {
+        "id": "google-translate-conv",
+        "battleground": "C1.2",
+        "name": "Google Translate (Conversation Mode)",
+        "shortName": "Google Translate (Free)",
+        "versionOrTier": "Free mobile app (Android / iOS, $0)",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "liveRunStatus": "pending-daytime-acoustic-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-16",
+        "officialSpecUrl": "https://support.google.com/translate/answer/6142474",
+        "platforms": [
+          "Android",
+          "iOS"
+        ],
+        "freeTierDurationCap": "Free consumer app (no published minute cap; internet required for Conversation mode)",
+        "capabilities": {
+          "handsFreeBidirectional": true,
+          "onDeviceZeroCostAsr": false,
+          "fullOfflineEndToEnd": false,
+          "byokCustomModelChoice": false,
+          "bilingualTranscriptReviewLoop": false,
+          "echoSuppression": true,
+          "noFreeDurationPaywall": true,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": false
+        },
+        "notes": "Broad 100+ language coverage and Android + iOS reach at $0, but official Google Support confirms Conversation mode requires active internet (offline packs cover text only), offers no custom BYOK LLM or review loop, and is blocked in mainland China."
+      },
+      {
+        "id": "chatgpt-voice-free",
+        "battleground": "C1.2",
+        "name": "ChatGPT Voice (Free Tier)",
+        "shortName": "ChatGPT Voice (Free)",
+        "versionOrTier": "Free tier (rolling 24h limited voice allowance; Plus/Pro paid)",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "liveRunStatus": "pending-daytime-acoustic-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-16",
+        "officialSpecUrl": "https://help.openai.com/en/articles/8400625-voice-mode-faq",
+        "platforms": [
+          "iOS",
+          "Android",
+          "macOS",
+          "Windows",
+          "Web"
+        ],
+        "freeTierDurationCap": "Variable rolling 24-hour limited voice allowance on lighter model (no fixed public minutes; paid tier for extended hours)",
+        "capabilities": {
+          "handsFreeBidirectional": true,
+          "onDeviceZeroCostAsr": false,
+          "fullOfflineEndToEnd": false,
+          "byokCustomModelChoice": false,
+          "bilingualTranscriptReviewLoop": false,
+          "echoSuppression": true,
+          "noFreeDurationPaywall": false,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": false
+        },
+        "notes": "Full-duplex conversational voice assistant with natural prosody and barge-in when prompted to interpret, but cloud-only, rolling 24h limited free access, no dedicated split bilingual transcript/review workflow, no BYOK, and unavailable in mainland China."
+      },
+      {
+        "id": "gemini-live-free",
+        "battleground": "C1.2",
+        "name": "Gemini Live (Free Tier)",
+        "shortName": "Gemini Live (Free)",
+        "versionOrTier": "Free mobile tier (compute-based rate limits; AI Plus/Pro paid)",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "liveRunStatus": "pending-daytime-acoustic-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-16",
+        "officialSpecUrl": "https://support.google.com/gemini/answer/15274899",
+        "platforms": [
+          "Android",
+          "iOS"
+        ],
+        "freeTierDurationCap": "Free mobile tier with compute-based rate limits (paid AI Plus/Pro provides 2x-5x higher limits)",
+        "capabilities": {
+          "handsFreeBidirectional": true,
+          "onDeviceZeroCostAsr": false,
+          "fullOfflineEndToEnd": false,
+          "byokCustomModelChoice": false,
+          "bilingualTranscriptReviewLoop": false,
+          "echoSuppression": true,
+          "noFreeDurationPaywall": false,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": false
+        },
+        "notes": "Supports 70+ languages and up to two simultaneous conversation languages on mobile with low-latency barge-in, but cloud-only, rate-limited on Free tier, no BYOK or review loop, and unavailable directly in mainland China."
+      },
+      {
+        "id": "doubao-liveinterpret-free",
+        "battleground": "C1.2",
+        "name": "豆包同传 / 火山同传 (免费档)",
+        "shortName": "Doubao SI / 豆包同传",
+        "versionOrTier": "豆包 App 免费体验档 / 火山方舟 API 新手额度（超额付费）",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "pending-daytime-acoustic-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-16",
+        "officialSpecUrl": "https://www.volcengine.com/",
+        "secondarySpecUrl": "https://www.doubao.com/",
+        "platforms": [
+          "iOS",
+          "Android",
+          "Web / API"
+        ],
+        "freeTierDurationCap": "个人端提供日常基础免费体验额度，高频/长时会议需会员或权益；火山方舟 API 试用额度后按量计费",
+        "capabilities": {
+          "handsFreeBidirectional": true,
+          "onDeviceZeroCostAsr": false,
+          "fullOfflineEndToEnd": false,
+          "byokCustomModelChoice": false,
+          "bilingualTranscriptReviewLoop": false,
+          "echoSuppression": true,
+          "noFreeDurationPaywall": false,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": true
+        },
+        "notes": "依托全双工端到端同传模型（支持 0 样本声音复刻与低延迟流式口译），国内直连体验流畅；但纯云端闭源（音频全程上云）、免费档有额度限制、不支持自备外部模型或外语记忆复习闭环。"
+      },
+      {
+        "id": "iflytek-hearing-si-free",
+        "battleground": "C1.2",
+        "name": "讯飞同传 / 讯飞听见 (免费档)",
+        "shortName": "iFlytek SI / 讯飞同传",
+        "versionOrTier": "个人免费体验额度（长时需转写包 / 畅享会员 / 企业同传套餐）",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "pending-daytime-acoustic-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-16",
+        "officialSpecUrl": "https://www.iflyrec.com/",
+        "platforms": [
+          "iOS",
+          "Android",
+          "macOS",
+          "Windows",
+          "Web"
+        ],
+        "freeTierDurationCap": "个人注册赠有限免费转写/体验时长；持续高频或长会议需购买时长包、畅享会员或企业套餐",
+        "capabilities": {
+          "handsFreeBidirectional": true,
+          "onDeviceZeroCostAsr": false,
+          "fullOfflineEndToEnd": false,
+          "byokCustomModelChoice": false,
+          "bilingualTranscriptReviewLoop": false,
+          "echoSuppression": true,
+          "noFreeDurationPaywall": false,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": true
+        },
+        "notes": "深耕专业会议与垂直词库（医疗/法律/金融 10 万+ 术语）且全平台覆盖，但免费时长受限、核心云端转写闭源计费，不支持自备模型或间隔重复学习闭环。"
+      },
+      {
+        "id": "youdao-si-free",
+        "battleground": "C1.2",
+        "name": "网易有道同传 / 有道翻译官 (免费档)",
+        "shortName": "Youdao SI / 有道同传",
+        "versionOrTier": "普通账号基础免费体验档（高时长需超级会员）",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "pending-daytime-acoustic-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-16",
+        "officialSpecUrl": "https://fanyi.youdao.com/",
+        "platforms": [
+          "iOS",
+          "Android",
+          "macOS",
+          "Windows",
+          "Web"
+        ],
+        "freeTierDurationCap": "登录网易账号享基础免费体验时长；长时间会议/高频使用需升级会员解锁更高月度额度",
+        "capabilities": {
+          "handsFreeBidirectional": true,
+          "onDeviceZeroCostAsr": false,
+          "fullOfflineEndToEnd": false,
+          "byokCustomModelChoice": false,
+          "bilingualTranscriptReviewLoop": false,
+          "echoSuppression": true,
+          "noFreeDurationPaywall": false,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": true
+        },
+        "notes": "基于子曰翻译大模型 2.0 覆盖多垂直领域且支持多端客户端，国内直连便捷；但同传依赖云端服务且免费时长有门槛，闭源且不支持自备外部 LLM。"
+      }
+    ],
+    "c13RealtimeSubtitles": [
+      {
+        "id": "belliedmonkey-subtitles",
+        "battleground": "C1.3",
+        "name": "BelliedMonkey Translator (Floating Bar + iPhone PiP)",
+        "shortName": "BelliedMonkey v1.23.7",
+        "versionOrTier": "v1.23.7 (Free & Open Source · GPL-3.0)",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "measured",
+        "provenance": "self-measured",
+        "retrievedOn": "2026-12-16",
+        "officialSpecUrl": "https://github.com/belliedmonkey/belliedmonkey-translator",
+        "platforms": [
+          "macOS 26+ (Core Audio Tap)",
+          "iOS 26+ (4:5 PiP, mic pickup)"
+        ],
+        "freeTierCapSummary": "Unlimited $0 on-device ASR + direct BYOK MT (no monthly ASR minute meter)",
+        "capabilities": {
+          "systemWideAudioCapture": true,
+          "simultaneousBilingualDisplay": true,
+          "onDeviceZeroCostAsr": true,
+          "floatingOverlayOrPip": true,
+          "noFreeMinutesPaywall": true,
+          "byokCustomModelChoice": true,
+          "openSourceAuditable": true,
+          "chinaMainlandDirect": true
+        },
+        "selfMeasuredHighlights": {
+          "macCoreAudioProcessTap": true,
+          "simultaneousBilingualOverlay": true,
+          "staticMusicBedNoiseGate": true,
+          "appleSa10mEnWerPct": 5.67,
+          "appleSa10mZhCerPct": 11.63,
+          "appleSa10mPeakRssMb": 38.77
+        },
+        "notes": "macOS captures system-wide audio from any app via Core Audio Process Tap onto a fullscreen non-activating simultaneous bilingual bar (orig + tr); iOS renders a 4:5 auto-PiP window over other apps via mic acoustic pickup. $0 on-device ASR with zero minute meter; requires macOS 26 / iOS 26."
+      },
+      {
+        "id": "chrome-live-caption-translate",
+        "battleground": "C1.3",
+        "name": "Chrome Live Caption + Live Translate (Free)",
+        "shortName": "Chrome Live Cap+Trans",
+        "versionOrTier": "Built-in desktop Chrome feature (Free, $0)",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "liveRunStatus": "pending-daytime-acoustic-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-16",
+        "officialSpecUrl": "https://support.google.com/chrome/answer/10538231",
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux",
+          "ChromeOS (Chrome browser only)"
+        ],
+        "freeTierCapSummary": "Unlimited free built-in Chrome feature (browser audio only; Live Translate needs Google cloud)",
+        "capabilities": {
+          "systemWideAudioCapture": false,
+          "simultaneousBilingualDisplay": false,
+          "onDeviceZeroCostAsr": true,
+          "floatingOverlayOrPip": true,
+          "noFreeMinutesPaywall": true,
+          "byokCustomModelChoice": false,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": false
+        },
+        "notes": "Zero-install desktop browser captions with on-device SODA ASR (18+ source languages) and 100+ cloud translation targets, but confined to Chrome audio tabs, replaces source text instead of stacked bilingual lines, and Live Translate is blocked in mainland China."
+      },
+      {
+        "id": "apple-live-captions",
+        "battleground": "C1.3",
+        "name": "Apple Live Captions (macOS / iOS Accessibility)",
+        "shortName": "Apple Live Captions",
+        "versionOrTier": "Built-in macOS / iOS accessibility feature (Free, $0)",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "pending-daytime-acoustic-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-16",
+        "officialSpecUrl": "https://support.apple.com/guide/mac-help/get-captions-of-spoken-audio-mchl783f9fde/mac",
+        "platforms": [
+          "macOS (Apple Silicon)",
+          "iOS (iPhone 11+)",
+          "iPadOS"
+        ],
+        "freeTierCapSummary": "Unlimited free built-in OS feature (monolingual transcription only for general system audio)",
+        "capabilities": {
+          "systemWideAudioCapture": true,
+          "simultaneousBilingualDisplay": false,
+          "onDeviceZeroCostAsr": true,
+          "floatingOverlayOrPip": true,
+          "noFreeMinutesPaywall": true,
+          "byokCustomModelChoice": false,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": true
+        },
+        "notes": "Pre-installed OS-level on-device transcription for system audio and mic across Apple Silicon Mac and iPhone 11+, but monolingual only for arbitrary app audio (Apple Live Translation is scoped to 1:1 FaceTime/Phone/Messages rather than general videos or third-party meetings)."
+      },
+      {
+        "id": "immersive-translate-ai-subtitles",
+        "battleground": "C1.3",
+        "name": "Immersive Translate AI Subtitles (Free vs Pro)",
+        "shortName": "Immersive AI Subtitles",
+        "versionOrTier": "Free (existing web captions) / Pro (~$9.99/mo, 1,000 min/mo AI ASR)",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "pending-daytime-acoustic-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-16",
+        "officialSpecUrl": "https://immersivetranslate.com/en/pricing/",
+        "platforms": [
+          "Chrome",
+          "Safari",
+          "Edge",
+          "Firefox (100+ web video platforms)"
+        ],
+        "freeTierCapSummary": "Free translates existing web subtitles; AI ASR for captionless videos requires Pro (~$9.99/mo, capped at 1,000 min/mo)",
+        "capabilities": {
+          "systemWideAudioCapture": false,
+          "simultaneousBilingualDisplay": true,
+          "onDeviceZeroCostAsr": false,
+          "floatingOverlayOrPip": false,
+          "noFreeMinutesPaywall": false,
+          "byokCustomModelChoice": true,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": true
+        },
+        "notes": "Strong bilingual subtitle integration across 100+ web video platforms with SRT/ASS export in Pro, but limited to web video players (not system-wide native desktop apps) and cloud AI ASR subtitle generation is gated behind Pro subscription minute/token quotas."
+      },
+      {
+        "id": "iflytek-youdao-subtitles-cn",
+        "battleground": "C1.3",
+        "name": "讯飞听见字幕 / 网易有道同传字幕 (免费档)",
+        "shortName": "iFlytek/Youdao Sub (CN)",
+        "versionOrTier": "国内双语悬浮字幕客户端免费体验档（超额按时长包 / 会员计费）",
+        "chinaAvailable": true,
+        "regionScope": "china",
+        "liveRunStatus": "pending-daytime-acoustic-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-16",
+        "officialSpecUrl": "https://www.iflyrec.com/",
+        "secondarySpecUrl": "https://fanyi.youdao.com/",
+        "platforms": [
+          "Windows",
+          "macOS",
+          "iOS",
+          "Android"
+        ],
+        "freeTierCapSummary": "个人账号含有限免费体验额度；持续追剧、网课或长会议需购买时长包或月/年会员",
+        "capabilities": {
+          "systemWideAudioCapture": true,
+          "simultaneousBilingualDisplay": true,
+          "onDeviceZeroCostAsr": false,
+          "floatingOverlayOrPip": true,
+          "noFreeMinutesPaywall": false,
+          "byokCustomModelChoice": false,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": true
+        },
+        "notes": "支持 Windows/macOS 系统内录与移动端悬浮双语字幕，并附带会议录音、说话人区分与纪要导出，国内直连稳定；但云端 ASR 按时长/会员计费、闭源且不支持自备外部 LLM。"
+      }
+    ]
+  },
+  "vendorReportedPaidTiers": {
+    "provenanceScope": "external-only",
+    "ledgerRef": "bench/results/competitive/vendor-reported-paid-v1.json",
+    "entryCount": 15,
+    "entries": [
+      {
+        "id": "deepl-voice-realtime",
+        "battleground": "C1.2",
+        "originalDossierBattleground": "C1.3",
+        "vendor": "DeepL",
+        "product": "DeepL Voice (Meetings & Conversations)",
+        "tier": "paid",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2024-11-13",
+        "sourceUrl": "https://www.deepl.com/en/blog/make-some-noise-for-deepl-voice-instant-translations-as-you-speak",
+        "primaryClaim": "Enterprise meeting & conversation live speech translation: Real-time speech-to-text & voice-to-voice streaming integrated with Microsoft Teams / Zoom / mobile conversations",
+        "methodologyCaveats": [
+          "Enterprise sales-gated pricing (DeepL Voice for Business) with no self-serve free tier for individual users.",
+          "Public engineering posts describe architecture and error-minimization goals qualitatively without publishing reproducible latency percentiles or public WER/COMET tables."
+        ]
+      },
+      {
+        "id": "apple-translation-framework",
+        "battleground": "C1.2",
+        "originalDossierBattleground": "C1.3",
+        "vendor": "Apple",
+        "product": "Apple Translation Framework (TranslationSession) & Safari Built-in Translate",
+        "tier": "system-builtin",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2024-06",
+        "sourceUrl": "https://developer.apple.com/documentation/translation/translationsession",
+        "primaryClaim": "On-device offline execution: 100% on-device via downloaded Apple language packs in TranslationSession (iOS 17.4+ / macOS 14.4+, enhanced in iOS 18+/26)",
+        "methodologyCaveats": [
+          "Apple publishes architectural/privacy guarantees rather than public translation quality benchmarks.",
+          "Safari native webpage translate replaces original text in-place rather than keeping bilingual source + translation together.",
+          "TranslationSession does not support custom prompts, ASR homophone repair, or glossary constraints."
+        ],
+        "chinaSafeSummary": "Apple 系统级 TranslationSession 支持端侧离线语言包（零 API 费），但官方未公布公开翻译质量榜；Safari 原生网页翻译采用原地替换而非双语对照，且无法自定义提示词或修补语音识别同音错字（我方 BEL-31 自测 n=100 见 models/apple-translation-lowlatency.md）。",
+        "belliedMonkeySelfMeasuredCrossRef": {
+          "evidenceDoc": "models/apple-translation-lowlatency.md",
+          "provenance": "self-measured",
+          "summary": "On Mac & physical iPhone 14 Pro (n=100 zh<->en, BEL-31), Apple TranslationSession (.lowLatency) trailed qwen3.7-plus by -1.14 COMET on zh->en (86.77 vs 87.91) and -4.30 COMET on en->zh (85.32 vs 89.62), and cannot perform ASR error repair."
+        }
+      },
+      {
+        "id": "google-chrome-live-caption-translate",
+        "battleground": "C1.3",
+        "originalDossierBattleground": "C1.1",
+        "vendor": "Google",
+        "product": "Chrome Built-in Page Translate & Chrome Live Caption / Live Translate",
+        "tier": "system-builtin",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2021-03-18",
+        "sourceUrl": "https://support.google.com/chrome/answer/173424",
+        "primaryClaim": "Chrome Live Caption on-device privacy & offline support: On-device local speech recognition model downloaded inside Chrome; works offline on browser audio/video",
+        "methodologyCaveats": [
+          "Built-in Chrome Translate overwrites DOM text nodes in-place (often disrupting React/SPA virtual DOM reconciliation and removing side-by-side original visibility).",
+          "Not available as a bilingual side-by-side reader and Google Translate endpoints are blocked in mainland China without proxy."
+        ]
+      },
+      {
+        "id": "google-gemini-4-live-translate",
+        "battleground": "C1.2",
+        "originalDossierBattleground": "C1.3",
+        "vendor": "Google DeepMind",
+        "product": "Gemini 4 Live & Gemini 4 Live Translate (Gemini Live API)",
+        "tier": "api",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-12",
+        "sourceUrl": "https://deepmind.google/models/gemini/",
+        "primaryClaim": "Gemini 4 Live Time-to-First-Audio (TTFA, minimal thinking): 0.39 s (3x faster than prior 1.18 s generation)",
+        "methodologyCaveats": [
+          "Unreachable directly from mainland China and priced at $3.50/$21.00 per 1M tokens (substantially higher than on-device ASR + flash text MT cascade).",
+          "Vendor-reported AutoMQM aggregates do not break out sentence-level truncation or long-session stability beyond short benchmark clips."
+        ],
+        "belliedMonkeySelfMeasuredCrossRef": {
+          "evidenceDoc": "models/gemini-4-live-translate.md",
+          "provenance": "self-measured",
+          "summary": "BelliedMonkey BEL-340 head-to-head self-measurement rejected Gemini 4 Live Translate for live-interpret replacement: ACL en->zh cascade chrF2 34.04 / BLEU 52.45 vs Gemini 31.67 / 48.91; FLEURS zh->en (n=60) cascade 54.85 vs Gemini 47.05, with truncations and mistranslations spotted."
+        }
+      },
+      {
+        "id": "openai-realtime-api-voice",
+        "battleground": "C1.2",
+        "originalDossierBattleground": "C1.3",
+        "vendor": "OpenAI",
+        "product": "OpenAI Realtime API (gpt-realtime / GPT-Realtime-Translate)",
+        "tier": "api",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2025-08",
+        "sourceUrl": "https://openai.com/index/introducing-gpt-realtime/",
+        "primaryClaim": "Big Bench Audio / MultiChallenge Audio / ComplexFuncBench Audio: Native end-to-end speech-to-speech reasoning, instruction following, and tool calling (later GPT-Realtime iterations reporting 96%+ on Big Bench Audio)",
+        "methodologyCaveats": [
+          "High per-minute audio-token billing makes always-on 1-hour lecture/meeting translation orders of magnitude costlier than on-device ASR + flash text MT.",
+          "Not directly reachable in mainland China and cannot run offline.",
+          "Primary vendor benchmarks emphasize voice-agent reasoning/tool-calling rather than bilingual meeting interpretation accuracy under noisy/code-switched speech."
+        ]
+      },
+      {
+        "id": "bytedance-seed-liveinterpret-2",
+        "battleground": "C1.2",
+        "originalDossierBattleground": "C1.3",
+        "vendor": "ByteDance Seed / Volcengine (字节跳动 / 火山引擎)",
+        "product": "Doubao Simultaneous Interpretation / Seed LiveInterpret 2.0",
+        "tier": "api",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2025-07-23",
+        "sourceUrl": "https://arxiv.org/abs/2507.17527",
+        "primaryClaim": "End-to-end simultaneous speech-to-speech latency: 2 - 3 seconds (~60-70% reduction vs ~10 s traditional commercial cascades)",
+        "methodologyCaveats": [
+          "Cloud-only proprietary model via Volcengine / Doubao ecosystem; requires uploading continuous live audio streams to cloud servers.",
+          "Reported '>80% / >70%' accuracy uses vendor-defined evaluation rubrics rather than open reproducible BLEU/COMET + public audio pairs.",
+          "Not open source and not usable offline on-device."
+        ],
+        "chinaSafeSummary": "字节跳动 Seed / 火山引擎发布 Seed LiveInterpret 2.0（arXiv:2507.17527），官方论文称全双工端到端同传延迟压至 2–3 秒、单人演讲准确率超 80%（多人会议超 70%）并支持 0 样本实时声音复刻；属云端闭源服务，音频需全程上云。"
+      },
+      {
+        "id": "iflytek-spark-speech-si",
+        "battleground": "C1.2",
+        "originalDossierBattleground": "C1.3",
+        "vendor": "iFlytek (科大讯飞)",
+        "product": "Spark Speech Simultaneous Interpretation Model / iFlytek Simultaneous Interpretation (讯飞同传 / 星火语音同传大模型)",
+        "tier": "paid",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2025-01-15",
+        "sourceUrl": "https://www.iflyrec.com/",
+        "primaryClaim": "End-to-end simultaneous interpretation response latency: < 5 s at Jan 2025 launch; optimized down to ~2 s first-token response in subsequent Spark upgrades",
+        "methodologyCaveats": [
+          "Closed commercial SaaS / hardware ecosystem; exact evaluation corpora, sample sizes, and reproducible error breakdowns are not open-sourced.",
+          "'+30%' uplift compares against iFlytek's own older baseline rather than an external open baseline."
+        ],
+        "chinaSafeSummary": "科大讯飞于 2025-01-15 首发星火语音同传大模型（后续升级宣称首字响应压至约 2 秒、全场景较老代提升 30%+、内置 10 万+ 医疗/法律/金融词库与远场多麦降噪），属商业闭源软硬件/SaaS 体系，未公开可复现评测语料与逐句错误清单。"
+      },
+      {
+        "id": "tencent-hunyuan-hy-mt-simulmt",
+        "battleground": "C1.2",
+        "originalDossierBattleground": "C1.4",
+        "vendor": "Tencent Hunyuan (腾讯混元)",
+        "product": "HY-MT1.5 / HY-MT2 / HY-MT3 & Hy-SimulMT (plus TranSmart)",
+        "tier": "open-source",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2025-12-30",
+        "sourceUrl": "https://arxiv.org/abs/2512.24092",
+        "primaryClaim": "FLORES-200 XCOMET-XXL (HY-MT1.5-7B / 1.8B): 7B: ZH<->XX 0.8690, EN<->XX 0.9093, XX<->XX 0.8098; 1.8B: ZH<->XX 0.8361, EN<->XX 0.8942, XX<->XX 0.7840",
+        "methodologyCaveats": [
+          "Automatic neural metrics (XCOMET-XXL) on FLORES-200 / WMT25 measure clean text translation and can over-credit compact distilled models compared to human bilingual blind preference on real noisy ASR inputs.",
+          "Self-hosting 7B/30B models requires GPU infrastructure; 1.8B on-device quantization trades off idiomatic fluency and ASR error repair."
+        ],
+        "chinaSafeSummary": "腾讯混元开源 HY-MT 系列（arXiv:2512.24092）与流式同传 Hy-SimulMT（RealSI 长音频基准），官方报告 HY-MT1.5-7B 在 FLORES-200 中英核心方向 XCOMET-XXL 达 0.8690/0.9093、WMT25 达 0.6159；我方对端侧 Hy-MT2 1.8B 的独立双盲自测（BEL-256，16 源人工盲评 3:10 落后 qwen3.7-plus）见 models/hy-mt2-1.8b.md。",
+        "belliedMonkeySelfMeasuredCrossRef": {
+          "evidenceDoc": "models/hy-mt2-1.8b.md",
+          "provenance": "self-measured",
+          "summary": "On BelliedMonkey BEL-256/BEL-91 paired evaluation (n=80 + 16-source bilingual human blind review), local GGUF Hy-MT2 1.8B trailed cloud qwen3.7-plus on human preference 3 vs 10 (2 ties, 1 unsure) and GEMBA 65.19 vs 76.42 / COMET 83.45 vs 85.04 — rejected as default translator."
+        }
+      },
+      {
+        "id": "youdao-ziyue-mt-2",
+        "battleground": "C1.2",
+        "originalDossierBattleground": "C1.4",
+        "vendor": "NetEase Youdao (网易有道)",
+        "product": "Ziyue Translation LLM 2.0 & Youdao Simultaneous Interpretation (子曰翻译大模型 2.0 / 有道同传)",
+        "tier": "paid",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2025-03-11",
+        "sourceUrl": "https://fanyi.youdao.com/",
+        "primaryClaim": "14B specialized MT across 19 vertical domains: Vendor reports leading ZH<->EN accuracy and reduced acronym hallucination across medicine, finance, law, and humanities on WMT / FLORES-200 and 19-domain internal tests",
+        "methodologyCaveats": [
+          "19-domain comparative scores and human-expert annotation sets are proprietary and not open for independent re-scoring.",
+          "Closed commercial API/product ecosystem; no open-source extension or transparent client-side prompt contract."
+        ],
+        "chinaSafeSummary": "网易有道于 2025-03-11 发布约 14B 参数的子曰翻译大模型 2.0（结合 Online DPO 与 19 个垂直领域评测），官方宣称在医学/金融/法律场景中英质量领先且减少专名幻觉，流式同传延迟称 200–600ms；评测集未开源，属商业闭源产品。"
+      },
+      {
+        "id": "apple-translate-live-conversation-spec",
+        "battleground": "C1.2",
+        "vendor": "Apple",
+        "product": "Apple Translate App (Conversation Mode & AirPods Live Translation)",
+        "tier": "system-builtin",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-09",
+        "sourceUrl": "https://support.apple.com/guide/iphone/translate-in-person-conversations-iph921319728/ios",
+        "primaryClaim": "Hands-free Auto Translate, Face-to-Face split view, 100% on-device offline language packs, and AirPods Live Translation on iOS/iPadOS",
+        "methodologyCaveats": [
+          "Official Apple Support product documentation; no public WER/CER, latency percentile, or noise-ladder evaluation tables published.",
+          "Apple Intelligence Live Translation features (Phone/FaceTime/AirPods) depend on eligible hardware and regional software availability."
+        ],
+        "chinaSafeSummary": "Apple 原生「翻译」App 支持面对面分屏、自动检测停顿与完全离线端侧语言包（零分钟费）；但未公布公开噪声梯准确率或延迟分位，且不支持自备外部模型或外语记忆复习闭环。"
+      },
+      {
+        "id": "google-translate-conversation-spec",
+        "battleground": "C1.2",
+        "vendor": "Google",
+        "product": "Google Translate Mobile App (Conversation Mode)",
+        "tier": "free-consumer",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-01",
+        "sourceUrl": "https://support.google.com/translate/answer/6142474",
+        "primaryClaim": "Free bilingual Conversation mode across Android/iOS (59 offline text languages; Conversation live speech requires internet)",
+        "methodologyCaveats": [
+          "Official support documentation confirms Conversation mode relies on cloud processing and does not operate offline.",
+          "No public conversational turn-taking latency or noisy-environment WER/COMET benchmark published."
+        ]
+      },
+      {
+        "id": "openai-chatgpt-voice-free-tier",
+        "battleground": "C1.2",
+        "vendor": "OpenAI",
+        "product": "ChatGPT Voice Mode (Free vs Plus/Pro)",
+        "tier": "free-and-paid",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-06",
+        "sourceUrl": "https://help.openai.com/en/articles/8400625-voice-mode-faq",
+        "primaryClaim": "Free tier grants limited rolling 24-hour voice access on lighter model configuration; Plus/Pro unlock higher multi-hour voice allowances",
+        "methodologyCaveats": [
+          "OpenAI does not publish a fixed public minute quota for Free tier; limits fluctuate dynamically with capacity.",
+          "General voice assistant rather than a dedicated split-screen simultaneous interpreter with persistent bilingual transcript review."
+        ]
+      },
+      {
+        "id": "google-gemini-live-free-tier",
+        "battleground": "C1.2",
+        "vendor": "Google",
+        "product": "Gemini Live (Free vs AI Plus/Pro)",
+        "tier": "free-and-paid",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-08",
+        "sourceUrl": "https://support.google.com/gemini/answer/15274899",
+        "primaryClaim": "Free mobile conversational voice across 70+ languages (up to 2 simultaneous languages on device); paid plans raise compute rate limits 2x-5x",
+        "methodologyCaveats": [
+          "Cloud-only service unavailable directly in mainland China; compute-based free rate limits are not expressed as fixed guaranteed minutes.",
+          "General assistant UX rather than a dedicated bilingual transcript & spaced-repetition capture workflow."
+        ]
+      },
+      {
+        "id": "apple-live-captions-accessibility-spec",
+        "battleground": "C1.3",
+        "vendor": "Apple",
+        "product": "Apple Live Captions (macOS / iOS Accessibility)",
+        "tier": "system-builtin",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-09",
+        "sourceUrl": "https://support.apple.com/guide/mac-help/get-captions-of-spoken-audio-mchl783f9fde/mac",
+        "primaryClaim": "System-wide on-device monolingual audio/mic transcription on Apple Silicon Macs and iPhone 11+; FaceTime 1:1 Live Translation in 9 languages on eligible devices",
+        "methodologyCaveats": [
+          "System-wide Live Captions transcribes speech in the same spoken language only and does not translate arbitrary video/meeting audio.",
+          "Apple explicitly warns accuracy varies and regional/language availability is restricted."
+        ],
+        "chinaSafeSummary": "Apple 系统辅助功能「实时字幕」在 Apple 芯片 Mac 与 iPhone 11+ 上支持完全端侧离线转录任意系统声音，但通用系统声音仅支持单语转写、不提供双语同屏翻译。"
+      },
+      {
+        "id": "immersive-translate-ai-subtitles-pro",
+        "battleground": "C1.3",
+        "vendor": "Immersive Translate (FunStory AI)",
+        "product": "Immersive Translate AI Video Subtitles (Free vs Pro)",
+        "tier": "free-and-paid",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-12",
+        "sourceUrl": "https://immersivetranslate.com/en/pricing/",
+        "primaryClaim": "Bilingual subtitles across 100+ web video platforms; Pro (~$9.99/mo, $119.88/yr) unlocks 1,000 min/mo cloud AI ASR subtitles for captionless videos + 20M monthly model tokens",
+        "methodologyCaveats": [
+          "Browser-player scoped rather than system-wide OS audio capture (cannot caption native desktop apps outside browser).",
+          "AI speech recognition for videos without existing subtitles requires paid Pro/Max monthly subscription quotas."
+        ],
+        "chinaSafeSummary": "沉浸式翻译支持 100+ 网页视频站点的双语字幕与 Pro 档字幕导出，Pro（约 $9.99/月）含每月 1,000 分钟无字幕视频云端 AI 语音识别额度与 2,000 万 token 池；但限于浏览器内网页视频，不支持系统级桌面应用内录。"
+      }
+    ]
+  },
+  "competitorStrengths": [
+    {
+      "battleground": "C1.2",
+      "competitor": "Apple Translate (Conversation Mode & AirPods Live Translation)",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Zero-install pre-loaded UX, 100% offline end-to-end packs & AirPods in-ear integration",
+      "detail": "Ships pre-installed on every iPhone/iPad/Mac with Face-to-Face split view, completes ASR + MT + TTS 100% offline with zero network once language packs are downloaded, and pairs natively with AirPods for hands-free in-ear Live Translation plus Phone/FaceTime integration.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey currently requires internet for its LLM translation step (even though ASR and AVSpeech TTS are offline $0) and cannot hook into Apple Phone/FaceTime/AirPods system-level Live Translation surfaces."
+    },
+    {
+      "battleground": "C1.2",
+      "competitor": "豆包同传 / 火山引擎 Seed LiveInterpret 2.0",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Full-duplex end-to-end speech-to-speech with 0-shot voice cloning & simultaneous overlap",
+      "detail": "End-to-end simultaneous speech-to-speech preserves the speaker timbre via zero-shot voice cloning and streams translations at 2-3s latency without waiting for complete utterance turn boundaries, handling fast overlapping speech more naturally than cascaded ASR->LLM->TTS.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey uses an ASR->LLM->TTS cascade (iPhone non-diag lat.pass P50 2.64s) without zero-shot speaker timbre cloning or overlapping full-duplex simultaneous audio synthesis."
+    },
+    {
+      "battleground": "C1.2",
+      "competitor": "讯飞同传 / 网易有道同传",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "100k+ vertical domain glossaries, dedicated far-field hardware & multi-platform Android/Windows reach",
+      "detail": "iFlytek Spark ships 100k+ medical/legal/finance/manufacturing terminology glossaries, far-field multi-mic hardware arrays, and conference screen broadcasting; Youdao Ziyue 2.0 covers 19 vertical domains across iOS, Android, Windows, and macOS.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey has no Android or Windows native app, no enterprise conference glossary server, and relies on user-device single microphones where fallback RMS VAD hits 96.94% false alarms at 5 dB noise."
+    },
+    {
+      "battleground": "C1.2",
+      "competitor": "Google Translate, ChatGPT Voice & Gemini Live",
+      "chinaAvailable": false,
+      "regionScope": "global",
+      "area": "100+ language reach on Android/iOS, ~0.39-0.47s conversational TTFA & native code-switch fluency",
+      "detail": "Google Translate covers 100+ languages across Android and iOS with zero setup; ChatGPT Voice and Gemini Live deliver sub-500ms first-audio prosody, fluid barge-in, and stronger casual intra-sentence code-switching than single-locale on-device Apple SpeechAnalyzer (59.52% MER on ASCEND).",
+      "actionableGapForBelliedMonkey": "BelliedMonkey on-device Apple SpeechAnalyzer degrades on casual ASCEND code-switching (59.52% MER) and hits the 5-locale cap (th/de/es); Android users are currently uncovered."
+    },
+    {
+      "battleground": "C1.3",
+      "competitor": "Chrome Live Caption + Live Translate",
+      "chinaAvailable": false,
+      "regionScope": "global",
+      "area": "Zero-install cross-OS desktop reach (Windows/macOS/Linux/ChromeOS) & 18+ source / 100+ target languages",
+      "detail": "Built directly into desktop Chrome across Windows, macOS, Linux, and ChromeOS with automatic local SODA speech recognition for 18+ source languages and 100+ cloud translation targets at zero setup and zero OS-version lock.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey Realtime Subtitles require macOS 26 / iOS 26 and do not ship a native Windows or Linux system-audio floating subtitle bar."
+    },
+    {
+      "battleground": "C1.3",
+      "competitor": "Apple Live Captions (macOS / iOS Accessibility)",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Pre-installed zero-setup OS-wide offline transcription including iPhone internal audio",
+      "detail": "Pre-installed on Apple Silicon Macs and iPhone 11+, Apple Live Captions taps system audio natively even on iOS without needing microphone acoustic pickup, requires no sign-in or API key, and works 100% offline for monolingual captions.",
+      "actionableGapForBelliedMonkey": "On iPhone, third-party apps cannot tap other apps internal audio due to iOS sandbox restrictions, so BelliedMonkey iPhone Realtime Subtitles must use acoustic microphone pickup."
+    },
+    {
+      "battleground": "C1.3",
+      "competitor": "Immersive Translate AI Subtitles (Free & Pro)",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "100+ web video player integrations, timeline-locked player DOM subtitles & SRT/ASS export",
+      "detail": "Integrates directly inside YouTube, Netflix, Bilibili, Coursera, Prime Video, and 100+ web video players on Windows/macOS/Linux with timeline-synced bilingual captions, customizable subtitle styles, and downloadable SRT/ASS exports in Pro.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey extension currently focuses on YouTube/X/podcasts rather than Netflix/Bilibili/Coursera player adapters and does not export translated SRT/ASS subtitle tracks from live sessions."
+    },
+    {
+      "battleground": "C1.3",
+      "competitor": "讯飞听见字幕 / 网易有道同传字幕",
+      "chinaAvailable": true,
+      "regionScope": "china",
+      "area": "Windows + Android + macOS + iOS native client coverage, speaker diarization & AI meeting minutes",
+      "detail": "Provides native Windows/macOS system-audio loopback and mobile floating bilingual captions paired with multi-speaker diarization, searchable meeting archives, and automatic AI meeting summaries.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey Realtime Subtitles intentionally stays a lightweight single-stream bilingual caption overlay without multi-speaker diarization, Windows native loopback, or cloud meeting minutes."
+    }
+  ],
+  "limitations": [
+    "Zero live competitor acoustic room recordings were performed in silent mode (competitors.status=\"pending-daytime-acoustic-capture\"); competitor capability rows carry verified-product-spec facts anchored to official URLs and zero fabricated acoustic latency/WER scores.",
+    "BelliedMonkey self-measured figures combine deterministic silent local checks (ListenCore, LearnRules, LearnModel, Swift contract checks) with verified Wave 1 ledgers (model-asr-v1.json, model-tts-v2.json) and physical iPhone non-diag DIAG_SYMS=0 4-round measurements (bel20-nondiag-effect-gate-20261212, semanticHumanReview=0).",
+    "Honest BelliedMonkey engineering gaps remain visible: Apple SpeechAnalyzer 5-locale cap (th/de/es unsupported without freeing slots), ASCEND code-switching 59.52% MER, single-lane vol 58 bilingual turns 70.18% MER, fallback RMS VAD 96.94% FAR at 5 dB noise, macOS 26 / iOS 26 OS floor, and iOS mic-pickup subtitle capture.",
+    "All paid-tier and vendor-published benchmark claims are strictly isolated under vendorReportedPaidTiers (provenance=\"vendor-reported\" or \"third-party\") and never blended into BelliedMonkey self-measured figures."
+  ]
+}

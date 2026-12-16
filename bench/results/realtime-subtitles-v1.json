@@ -1,0 +1,2248 @@
+{
+  "schema": "belliedmonkey.bm-bench-realtime-subtitles.v1",
+  "generatedOn": "2026-12-16",
+  "benchVersion": "2.0.0-wave2",
+  "suite": "BM-Realtime",
+  "subSuite": "R2_realtimeSubtitles",
+  "linear": "BEL-397",
+  "tracks": [
+    "Track-P",
+    "Track-S"
+  ],
+  "provenance": "self-measured",
+  "compositeScore": null,
+  "strictlySeparateFromR1": true,
+  "segRouteVerified": "legacy",
+  "freeCreditSpendUsd": 0,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "budgetCapUsd": 0.25,
+  "costUsd": 0.06029,
+  "combinedWave2Bel397CostUsd": 0.174788,
+  "costLedgerUsd": {
+    "r2MtUsd": 0.010657,
+    "r2JudgeUsd": 0.049633,
+    "r2TotalUsd": 0.06029,
+    "m2bV2TotalUsd": 0.114498,
+    "combinedBel397Usd": 0.174788,
+    "combinedCapUsd": 0.25,
+    "freeCreditUsd": 0
+  },
+  "hostPlatform": {
+    "os": "darwin",
+    "arch": "arm64",
+    "node": "v26.10.0"
+  },
+  "pipeline": {
+    "asrEngine": "apple_speech_analyzer (on-device macOS SpeechTranscriber, sa-batch-mac.swift --stream-bridge)",
+    "subtitleStateMachine": "src/app/listen-model.js (mode:subtitle, segRouteMode:legacy, T/X passRow)",
+    "layoutModule": "src/app/layout-caption.js",
+    "mtModel": "deepseek-v4-flash",
+    "mtProvider": "deepseek",
+    "judges": {
+      "judge-a": "openai/gpt-4.1-mini",
+      "judge-b": "qwen/qwen3-235b-a22b-2507"
+    },
+    "judgePromptVersion": "unified-v1",
+    "judgePromptSkeletonSha256": "2fa67bbeecf7198bdb9096d4361b400588511f6794ae243a5c3a9cbf6ca56e50",
+    "judgeCalls": 40,
+    "judgeAgreementPct": 90
+  },
+  "snrVerification": {
+    "noisyClipCount": 10,
+    "targetSnrLevelsDb": [
+      15,
+      8
+    ],
+    "noiseProfiles": [
+      "music_bed",
+      "babble_cafe"
+    ],
+    "maxAbsSnrErrorDb": 0,
+    "toleranceDb": 0.25
+  },
+  "summary": {
+    "e2eClipsEvaluated": 20,
+    "utteranceRowsEmitted": 47,
+    "totalSilentDroppedLines": 0,
+    "totalLeakedTimersAfterEnd": 0,
+    "overallLatencyMs": {
+      "firstVisible": {
+        "n": 20,
+        "mean": 1490,
+        "p50": 1300,
+        "p90": 2000,
+        "max": 2000
+      },
+      "firstTranslated": {
+        "n": 20,
+        "mean": 5609.85,
+        "p50": 5577,
+        "p90": 6807,
+        "max": 6927
+      },
+      "pass": {
+        "n": 47,
+        "mean": 524.7,
+        "p50": 467,
+        "p90": 719,
+        "max": 1408
+      },
+      "e2eStable": {
+        "n": 20,
+        "mean": 613.25,
+        "p50": 494,
+        "p90": 1205,
+        "max": 1416
+      }
+    },
+    "overallRevisionChurn": {
+      "mean": 17.2,
+      "p50": 16.5,
+      "p90": 20,
+      "blankBarFlashesTotal": 79,
+      "trWipedToEmptyFlashesTotal": 0,
+      "outOfOrderRegressionsTotal": 1
+    },
+    "overallE2eJudgePassPct": 10,
+    "cleanE2eJudgePassPct": 20,
+    "snr15E2eJudgePassPct": 0,
+    "snr8E2eJudgePassPct": 0
+  },
+  "byCondition": {
+    "clean": {
+      "clipCount": 10,
+      "utteranceRowsEmitted": 21,
+      "asrErrorPct": {
+        "enWerPct": 18.07,
+        "zhCerPct": 8.4,
+        "jaCerPct": 15.79
+      },
+      "batchControlAsrErrorPct": {
+        "enWerPct": 4.82,
+        "zhCerPct": 3.05,
+        "jaCerPct": 7.02
+      },
+      "latencyMs": {
+        "firstVisible": {
+          "n": 10,
+          "mean": 1340,
+          "p50": 1100,
+          "p90": 1800,
+          "max": 2000
+        },
+        "firstTranslated": {
+          "n": 10,
+          "mean": 5216.6,
+          "p50": 5183,
+          "p90": 5892,
+          "max": 6927
+        },
+        "pass": {
+          "n": 21,
+          "mean": 563.14,
+          "p50": 491,
+          "p90": 789,
+          "max": 1259
+        },
+        "e2eStable": {
+          "n": 10,
+          "mean": 623.9,
+          "p50": 494,
+          "p90": 1019,
+          "max": 1339
+        }
+      },
+      "revisionChurn": {
+        "mean": 18.86,
+        "p50": 17.5,
+        "p90": 26,
+        "max": 28,
+        "totalVisibleUpdates": 362,
+        "trWipedToEmptyFlashesTotal": 0,
+        "blankBarFlashesTotal": 36,
+        "outOfOrderRegressionsTotal": 1
+      },
+      "vadFinalization": {
+        "finalizeByPauseCount": 12,
+        "finalizeByMaxUtterCount": 9,
+        "maxUtterCutSharePct": 42.86,
+        "chunksAboveVad012Pct": 70.03
+      },
+      "e2eAccuracy": {
+        "judgedCount": 10,
+        "judgePassCount": 2,
+        "judgePassRatePct": 20,
+        "entityCheckOkCount": 10,
+        "entityCheckFailCount": 0,
+        "entityCheckNoFailPct": 100
+      },
+      "silentDroppedLines": 0,
+      "failedLines": 0
+    },
+    "snr15": {
+      "clipCount": 5,
+      "utteranceRowsEmitted": 14,
+      "asrErrorPct": {
+        "enWerPct": 26.83,
+        "zhCerPct": 10.14,
+        "jaCerPct": 11.11
+      },
+      "batchControlAsrErrorPct": {
+        "enWerPct": 7.32,
+        "zhCerPct": 4.35,
+        "jaCerPct": 11.11
+      },
+      "latencyMs": {
+        "firstVisible": {
+          "n": 5,
+          "mean": 1640,
+          "p50": 2000,
+          "p90": 2000,
+          "max": 2000
+        },
+        "firstTranslated": {
+          "n": 5,
+          "mean": 5922.6,
+          "p50": 5678,
+          "p90": 5884,
+          "max": 6807
+        },
+        "pass": {
+          "n": 14,
+          "mean": 489.5,
+          "p50": 454,
+          "p90": 646,
+          "max": 1199
+        },
+        "e2eStable": {
+          "n": 5,
+          "mean": 573,
+          "p50": 456,
+          "p90": 534,
+          "max": 1205
+        }
+      },
+      "revisionChurn": {
+        "mean": 14.78,
+        "p50": 14,
+        "p90": 16.5,
+        "max": 20,
+        "totalVisibleUpdates": 197,
+        "trWipedToEmptyFlashesTotal": 0,
+        "blankBarFlashesTotal": 22,
+        "outOfOrderRegressionsTotal": 0
+      },
+      "vadFinalization": {
+        "finalizeByPauseCount": 0,
+        "finalizeByMaxUtterCount": 8,
+        "maxUtterCutSharePct": 100,
+        "chunksAboveVad012Pct": 100
+      },
+      "e2eAccuracy": {
+        "judgedCount": 5,
+        "judgePassCount": 0,
+        "judgePassRatePct": 0,
+        "entityCheckOkCount": 4,
+        "entityCheckFailCount": 1,
+        "entityCheckNoFailPct": 80
+      },
+      "silentDroppedLines": 0,
+      "failedLines": 0
+    },
+    "snr8": {
+      "clipCount": 5,
+      "utteranceRowsEmitted": 12,
+      "asrErrorPct": {
+        "enWerPct": 29.27,
+        "zhCerPct": 23.19,
+        "jaCerPct": 11.11
+      },
+      "batchControlAsrErrorPct": {
+        "enWerPct": 9.76,
+        "zhCerPct": 17.39,
+        "jaCerPct": 11.11
+      },
+      "latencyMs": {
+        "firstVisible": {
+          "n": 5,
+          "mean": 1640,
+          "p50": 2000,
+          "p90": 2000,
+          "max": 2000
+        },
+        "firstTranslated": {
+          "n": 5,
+          "mean": 6083.6,
+          "p50": 5678,
+          "p90": 6723,
+          "max": 6811
+        },
+        "pass": {
+          "n": 12,
+          "mean": 498.5,
+          "p50": 409,
+          "p90": 496,
+          "max": 1408
+        },
+        "e2eStable": {
+          "n": 5,
+          "mean": 632.2,
+          "p50": 499,
+          "p90": 511,
+          "max": 1416
+        }
+      },
+      "revisionChurn": {
+        "mean": 16.3,
+        "p50": 16.5,
+        "p90": 17.5,
+        "max": 19.5,
+        "totalVisibleUpdates": 191,
+        "trWipedToEmptyFlashesTotal": 0,
+        "blankBarFlashesTotal": 21,
+        "outOfOrderRegressionsTotal": 0
+      },
+      "vadFinalization": {
+        "finalizeByPauseCount": 0,
+        "finalizeByMaxUtterCount": 8,
+        "maxUtterCutSharePct": 100,
+        "chunksAboveVad012Pct": 100
+      },
+      "e2eAccuracy": {
+        "judgedCount": 5,
+        "judgePassCount": 0,
+        "judgePassRatePct": 0,
+        "entityCheckOkCount": 4,
+        "entityCheckFailCount": 1,
+        "entityCheckNoFailPct": 80
+      },
+      "silentDroppedLines": 0,
+      "failedLines": 0
+    }
+  },
+  "endurance15m": {
+    "id": "r2-endurance-en-15m",
+    "track": "Track-S",
+    "audioOrigin": "real-human-fleurs-stitched",
+    "audioDurationSec": 915.88,
+    "meetsMin900s": true,
+    "mtMode": "deterministic-offline-mock-zero-usd",
+    "mtCostUsd": 0,
+    "saWallSec": 23.74,
+    "saRtf": 0.0259,
+    "saPeakRssMb": 60.41,
+    "saEventsTotal": 3245,
+    "saVolatileEvents": 2765,
+    "saFinalEvents": 480,
+    "finalizeStats": {
+      "chunksAboveVadLevel": 6138,
+      "chunksAboveVadPct": 67.02,
+      "chunksTotal": 9159,
+      "finalizeByMaxUtterCount": 80,
+      "finalizeByPauseCount": 183,
+      "maxUtterMs": 5000,
+      "nativeDedupDropped": 0,
+      "speechOnsetSec": 1,
+      "streamBridge": true,
+      "vadLevel": 0.012,
+      "vadMs": 400
+    },
+    "jsReplayWallMs": 105,
+    "nodeRssBeforeMb": 61.93,
+    "nodeRssAfterMb": 71.92,
+    "utteranceRowsEmitted": 200,
+    "historyRollingCapVerified": true,
+    "silentDroppedLines": 0,
+    "failedLines": 0,
+    "leakedTimersAfterEnd": 0,
+    "revisionChurn": {
+      "utteranceCount": 214,
+      "totalSubtitleShowCalls": 4176,
+      "visibleUpdates": 3162,
+      "partialUpdates": 2948,
+      "finalUpdates": 214,
+      "rewritesPerUtterance": 14.78,
+      "trWipedToEmptyFlashes": 0,
+      "blankBarFlashes": 284,
+      "outOfOrderRegressions": 0
+    },
+    "macBarLineBudgetDefault760": {
+      "panelWidthPt": 760,
+      "innerMaxWidthPt": 716,
+      "fontScale": 1,
+      "checkedLines": 200,
+      "trWithin2LinesCount": 200,
+      "trWithin2LinesPct": 100,
+      "trTruncatedCount": 0,
+      "maxTrWrappedLines": 1,
+      "origWithin1LineCount": 192,
+      "origWithin1LinePct": 96,
+      "maxOrigWrappedLines": 2,
+      "origTruncationMode": "byTruncatingHead"
+    }
+  },
+  "displayContract": {
+    "layoutCaptionModule": {
+      "file": "src/app/layout-caption.js",
+      "deskWideThresholdPt": 520,
+      "passed": 6,
+      "total": 6,
+      "compliancePct": 100,
+      "checks": [
+        {
+          "variant": "narrow_iphone_lt720",
+          "chrome": "compactPipPath",
+          "band": "",
+          "pass": true
+        },
+        {
+          "variant": "wide_ipad_split_deskNarrow_lt520",
+          "chrome": "captionDesk",
+          "band": "deskNarrow",
+          "pass": true
+        },
+        {
+          "variant": "wide_ipad_full_deskWide_ge520",
+          "chrome": "captionDesk",
+          "band": "deskWide",
+          "pass": true
+        },
+        {
+          "variant": "wide_ipad_boundary_520pt",
+          "chrome": "captionDesk",
+          "band": "deskWide",
+          "pass": true
+        },
+        {
+          "variant": "wide_mac_ge720_floating_bar",
+          "chrome": "compactPipPath",
+          "band": "",
+          "pass": true
+        },
+        {
+          "variant": "non_subtitle_conv_fallback",
+          "chrome": "compactPipPath",
+          "band": "",
+          "pass": true
+        }
+      ]
+    },
+    "macBarLineBudget": {
+      "mac_default_760_1.0x": {
+        "panelWidthPt": 760,
+        "innerMaxWidthPt": 716,
+        "fontScale": 1,
+        "checkedLines": 47,
+        "trWithin2LinesCount": 47,
+        "trWithin2LinesPct": 100,
+        "trTruncatedCount": 0,
+        "maxTrWrappedLines": 2,
+        "origWithin1LineCount": 45,
+        "origWithin1LinePct": 95.74,
+        "maxOrigWrappedLines": 2,
+        "origTruncationMode": "byTruncatingHead"
+      },
+      "mac_default_760_0.85x": {
+        "panelWidthPt": 760,
+        "innerMaxWidthPt": 716,
+        "fontScale": 0.85,
+        "checkedLines": 47,
+        "trWithin2LinesCount": 47,
+        "trWithin2LinesPct": 100,
+        "trTruncatedCount": 0,
+        "maxTrWrappedLines": 2,
+        "origWithin1LineCount": 45,
+        "origWithin1LinePct": 95.74,
+        "maxOrigWrappedLines": 2,
+        "origTruncationMode": "byTruncatingHead"
+      },
+      "mac_default_760_1.2x": {
+        "panelWidthPt": 760,
+        "innerMaxWidthPt": 716,
+        "fontScale": 1.2,
+        "checkedLines": 47,
+        "trWithin2LinesCount": 47,
+        "trWithin2LinesPct": 100,
+        "trTruncatedCount": 0,
+        "maxTrWrappedLines": 2,
+        "origWithin1LineCount": 44,
+        "origWithin1LinePct": 93.62,
+        "maxOrigWrappedLines": 2,
+        "origTruncationMode": "byTruncatingHead"
+      },
+      "mac_min_320_1.0x": {
+        "panelWidthPt": 320,
+        "innerMaxWidthPt": 276,
+        "fontScale": 1,
+        "checkedLines": 47,
+        "trWithin2LinesCount": 28,
+        "trWithin2LinesPct": 59.57,
+        "trTruncatedCount": 19,
+        "maxTrWrappedLines": 6,
+        "origWithin1LineCount": 25,
+        "origWithin1LinePct": 53.19,
+        "maxOrigWrappedLines": 4,
+        "origTruncationMode": "byTruncatingHead"
+      }
+    },
+    "nativeSurfaces": {
+      "macSubtitleBar": {
+        "file": "app/native/subtitle-bar.swift",
+        "nonActivatingFloatingPanel": true,
+        "trMaxTwoLinesAndTailTruncate": true,
+        "origMaxOneLineHeadTruncate": true,
+        "preferredMaxLayoutWidthLocked": true,
+        "meaningfulAlphanumericFilter": true,
+        "clickThroughEscapeMenu": true,
+        "zeroHardcodedCopy": true,
+        "allPass": true
+      },
+      "iosSubtitlePip": {
+        "file": "app/native/subtitle-pip.swift",
+        "autoPipFromInline": true,
+        "aspect4by5Default": true,
+        "finalsRingCap12": true,
+        "historyPaginationPageSize3": true,
+        "meaningfulAlphanumericFilter": true,
+        "emptyOnboardingGuard": true,
+        "hiDpi2xRedrawOnResize": true,
+        "liveCoreAudioAndPipRecordingScopeNote": "Static/unit contract verified; live Mac Core Audio tap and physical iPhone PiP screen recording belong to daytime verify-app visual session (DEV-01).",
+        "allPass": true
+      }
+    }
+  },
+  "byokHourlyCost": {
+    "measuredAudioSec": 185.75,
+    "measuredPromptTokens": 8451,
+    "measuredCompletionTokens": 1183,
+    "projectedPromptTokensPerHour": 163791,
+    "projectedCompletionTokensPerHour": 22928,
+    "byModel": [
+      {
+        "id": "dashscope-qwen3.8-flash",
+        "model": "qwen3.8-flash",
+        "label": "qwen3.8-flash (DashScope CN)",
+        "estimatedUsdPerHour": 0.0098
+      },
+      {
+        "id": "dashscope-qwen-plus",
+        "model": "qwen-plus",
+        "label": "qwen-plus (DashScope CN default)",
+        "estimatedUsdPerHour": 0.0244
+      },
+      {
+        "id": "deepseek-v4-flash",
+        "model": "deepseek-v4-flash",
+        "label": "deepseek-v4-flash (DeepSeek BYOK)",
+        "estimatedUsdPerHour": 0.0555
+      },
+      {
+        "id": "qwencloud-qwen3.7-plus",
+        "model": "qwen3.7-plus",
+        "label": "qwen3.7-plus (QwenCloud Global)",
+        "estimatedUsdPerHour": 0.093
+      },
+      {
+        "id": "openrouter-gemini-3.7-flash",
+        "model": "google/gemini-3.7-flash",
+        "label": "gemini-3.7-flash (OpenRouter)",
+        "estimatedUsdPerHour": 0.1065
+      }
+    ]
+  },
+  "productionBugsUncovered": [
+    {
+      "id": "PROD-R2-01",
+      "severity": "high",
+      "location": "src/app/listen-model.js:2448,3526",
+      "title": "refreshPartial() hardcodes subShow(partial, \"\", true) and inc.result discards paid incremental translation on any volatile token advance",
+      "observedInRun": {
+        "trWipedToEmptyFlashesShort20": 0,
+        "trWipedToEmptyFlashesEndurance15m": 0,
+        "incCallsShort20": 0,
+        "incDiscardedOrOverwrittenShort20": 0
+      },
+      "impact": "Causes floating subtitle bar to jump between 2-line bilingual and 1-line untranslated layout on partial updates, and wastes paid incremental translation calls whenever speech resumes within API RTT."
+    },
+    {
+      "id": "PROD-R2-02",
+      "severity": "high",
+      "location": "src/app/listen-model.js:2428-2448,2900-2919",
+      "title": "segBufferedText() ignores cutter.pending() in mode:subtitle, blanking the floating subtitle bar for up to 1.2s on non-terminal finals",
+      "observedInRun": {
+        "blankBarFlashesShort20": 79,
+        "blankBarFlashesEndurance15m": 284
+      },
+      "impact": "When Apple SA emits a non-terminal final chunk (no sentence-ending period yet), intakeFinal deletes partialBy[base] and calls refreshPartial(), which passes empty orig/tr to NativeAudio.subtitleShow and flashes the bar back to \"正在听系统声音…\"."
+    },
+    {
+      "id": "PROD-R2-03",
+      "severity": "high",
+      "location": "app/native/speech-bridge.swift:1683-1699",
+      "title": "SpeechAnalyzer mid-stream finalize(through:) on raw rms > 0.012 / maxUtterMs=5000 causes 100% 5.0s guillotine cuts under noise AND corrupts/truncates right-context decoding even on clean speech",
+      "observedInRun": {
+        "cleanChunksAboveVadPct": 70.03,
+        "snr15ChunksAboveVadPct": 100,
+        "snr8ChunksAboveVadPct": 100,
+        "cleanMaxUtterCutSharePct": 42.86,
+        "snr15MaxUtterCutSharePct": 100,
+        "snr8MaxUtterCutSharePct": 100,
+        "cleanBatchControlEnWerPct": 4.82,
+        "cleanStreamBridgeEnWerPct": 18.07,
+        "cleanBatchControlZhCerPct": 3.05,
+        "cleanStreamBridgeZhCerPct": 8.4,
+        "cleanBatchControlJaCerPct": 7.02,
+        "cleanStreamBridgeJaCerPct": 15.79
+      },
+      "impact": "Background music or cafe/film noise at 15 dB and 8 dB keeps RMS continuously above 0.012, forcing 100% 5.0s mid-sentence guillotine cuts. Worse, A/B replay against zero-mid-cut Apple SA proves that mid-stream analyzer.finalize(through:) at 1.0x realtime degrades Apple SA right-context decoding across the cut boundary and injects spurious periods (e.g. \"中。过\", \"京都へ向けて。出発します。\"), splitting single sentences into broken subtitle rows."
+    },
+    {
+      "id": "PROD-R2-04",
+      "severity": "medium",
+      "location": "src/app/listen-model.js:3123-3136",
+      "title": "subFinal(row) has no monotonic rid guard against out-of-order concurrent passRow completions",
+      "observedInRun": {
+        "outOfOrderRegressionsShort20": 1,
+        "outOfOrderRegressionsEndurance15m": 0
+      },
+      "impact": "When sentence N LLM translation finishes slower than sentence N+1, subFinal(row_N) arrives late and overwrites Mac MTSubtitleBar backwards with the older sentence and appends out-of-order in iOS MTSubtitlePip.finals."
+    },
+    {
+      "id": "PROD-R2-05",
+      "severity": "low",
+      "location": "src/app/listen-model.js:3215",
+      "title": "subtitleLabels() downloading copy substitutes cfg.otherLang (target translation language) instead of cfg.myLang (video ASR language)",
+      "observedInRun": {
+        "enToZhDownloadingLabelObserved": "正在下载中文识别资产 · {pct}%"
+      },
+      "impact": "During English->Chinese subtitle ASR pack download, the subtitle bar says it is downloading Chinese (\"简体中文\") recognition assets instead of English."
+    },
+    {
+      "id": "PROD-R2-06",
+      "severity": "low",
+      "location": "app/listen-core.js:1552",
+      "title": "makeStreamCutter TERM regex lacks SEG_ABBR whitelist used by hardCutSentences",
+      "observedInRun": {
+        "ruleConfirmed": "Mr. / Dr. / p.m. / U.S. split mid-sentence in mode:subtitle legacy cutter"
+      },
+      "impact": "Abbreviations with periods in videos/lectures split into standalone micro-subtitle rows and extra MT calls."
+    }
+  ],
+  "clips": [
+    {
+      "id": "r2-clean-en-1660",
+      "condition": "clean",
+      "track": "Track-P",
+      "srcLang": "en",
+      "dstLang": "zh-CN",
+      "audioOrigin": "real-human-fleurs",
+      "noiseProfile": "clean",
+      "targetSnrDb": null,
+      "measuredSnrDb": null,
+      "snrErrorDb": 0,
+      "durationSec": 10.68,
+      "asrScore": {
+        "metric": "wer",
+        "errors": 7,
+        "length": 17,
+        "ratePct": 41.18,
+        "entityHits": 1,
+        "entityTotal": 3
+      },
+      "saHypothesis": "Romanticism had a large element of cultural determinism., , , fitched, and Schlegel.",
+      "saWallMs": 12000.21,
+      "saRtf": 1.1236,
+      "saEventsCount": 38,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 72,
+        "chunksAboveVadPct": 67.29,
+        "chunksTotal": 107,
+        "finalizeByMaxUtterCount": 0,
+        "finalizeByPauseCount": 3,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0.2,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 2,
+      "displayedSource": "Romanticism had a large element of cultural determinism. One from writers such as Goethe, Fichte and Schlegel.",
+      "displayedTranslation": "浪漫主义有很大成分的文化决定论。一个来自歌德、费希特和施莱格尔等作家。",
+      "latencyMs": {
+        "firstVisible": 1700,
+        "firstTranslated": 5369,
+        "passP50": 467,
+        "e2eStable": 1019
+      },
+      "revisionChurn": {
+        "utteranceCount": 2,
+        "totalSubtitleShowCalls": 48,
+        "visibleUpdates": 35,
+        "partialUpdates": 33,
+        "finalUpdates": 2,
+        "rewritesPerUtterance": 17.5,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 3,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "omission",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000121
+    },
+    {
+      "id": "r2-clean-en-1661",
+      "condition": "clean",
+      "track": "Track-P",
+      "srcLang": "en",
+      "dstLang": "zh-CN",
+      "audioOrigin": "real-human-fleurs",
+      "noiseProfile": "clean",
+      "targetSnrDb": null,
+      "measuredSnrDb": null,
+      "snrErrorDb": 0,
+      "durationSec": 6.36,
+      "asrScore": {
+        "metric": "wer",
+        "errors": 1,
+        "length": 20,
+        "ratePct": 5,
+        "entityHits": 1,
+        "entityTotal": 1
+      },
+      "saHypothesis": "He did not set a figure for the cuts, saying they will be made based on China's economic.",
+      "saWallMs": 7464.69,
+      "saRtf": 1.1737,
+      "saEventsCount": 28,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 44,
+        "chunksAboveVadPct": 68.75,
+        "chunksTotal": 64,
+        "finalizeByMaxUtterCount": 1,
+        "finalizeByPauseCount": 2,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 1,
+      "displayedSource": "He did not set a figure for the cuts, saying they will be made based on China's economy.",
+      "displayedTranslation": "他没有为削减设定具体数字，称削减将根据中国的经济情况来进行。",
+      "latencyMs": {
+        "firstVisible": 2000,
+        "firstTranslated": 5892,
+        "passP50": 789,
+        "e2eStable": 892
+      },
+      "revisionChurn": {
+        "utteranceCount": 1,
+        "totalSubtitleShowCalls": 34,
+        "visibleUpdates": 26,
+        "partialUpdates": 25,
+        "finalUpdates": 1,
+        "rewritesPerUtterance": 26,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 2,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-b": [
+            "meaning",
+            "terminology"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000063
+    },
+    {
+      "id": "r2-clean-en-1662",
+      "condition": "clean",
+      "track": "Track-P",
+      "srcLang": "en",
+      "dstLang": "zh-CN",
+      "audioOrigin": "real-human-fleurs",
+      "noiseProfile": "clean",
+      "targetSnrDb": null,
+      "measuredSnrDb": null,
+      "snrErrorDb": 0,
+      "durationSec": 8.38,
+      "asrScore": {
+        "metric": "wer",
+        "errors": 3,
+        "length": 22,
+        "ratePct": 13.64,
+        "entityHits": 1,
+        "entityTotal": 2
+      },
+      "saHypothesis": "Alloys are basically a mixture of two or more medals. Don't forget there are many elements on the PRI table.",
+      "saWallMs": 9573.23,
+      "saRtf": 1.1424,
+      "saEventsCount": 39,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 71,
+        "chunksAboveVadPct": 84.52,
+        "chunksTotal": 84,
+        "finalizeByMaxUtterCount": 1,
+        "finalizeByPauseCount": 0,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0.2,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 2,
+      "displayedSource": "Alloys are basically a mixture of two or more metals. Don't forget there are many elements on the periodic table.",
+      "displayedTranslation": "合金基本上是由两种或两种以上金属组成的混合物。别忘了元素周期表上有许多元素。",
+      "latencyMs": {
+        "firstVisible": 1800,
+        "firstTranslated": 5183,
+        "passP50": 346,
+        "e2eStable": 352
+      },
+      "revisionChurn": {
+        "utteranceCount": 2,
+        "totalSubtitleShowCalls": 52,
+        "visibleUpdates": 34,
+        "partialUpdates": 32,
+        "finalUpdates": 2,
+        "rewritesPerUtterance": 17,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": true,
+        "failed": {}
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000119
+    },
+    {
+      "id": "r2-clean-en-1665",
+      "condition": "clean",
+      "track": "Track-P",
+      "srcLang": "en",
+      "dstLang": "zh-CN",
+      "audioOrigin": "real-human-fleurs",
+      "noiseProfile": "clean",
+      "targetSnrDb": null,
+      "measuredSnrDb": null,
+      "snrErrorDb": 0,
+      "durationSec": 8.28,
+      "asrScore": {
+        "metric": "wer",
+        "errors": 4,
+        "length": 24,
+        "ratePct": 16.67,
+        "entityHits": 1,
+        "entityTotal": 2
+      },
+      "saHypothesis": "The document, according to the leak, will refer to the borders dispute, which.the.. the borders before the 1967 MidEast War.",
+      "saWallMs": 9438.23,
+      "saRtf": 1.1399,
+      "saEventsCount": 47,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 68,
+        "chunksAboveVadPct": 81.93,
+        "chunksTotal": 83,
+        "finalizeByMaxUtterCount": 0,
+        "finalizeByPauseCount": 2,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0.3,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 4,
+      "displayedSource": "The document, according to the leak, will refer to the border dispute, which. the.. the borders before the 1967 Middle East War.",
+      "displayedTranslation": "根据泄露的信息，该文件将提及边界争端，哪一个。那个……1967年中东战争之前的边界。",
+      "latencyMs": {
+        "firstVisible": 800,
+        "firstTranslated": 5363,
+        "passP50": 645,
+        "e2eStable": 1339
+      },
+      "revisionChurn": {
+        "utteranceCount": 4,
+        "totalSubtitleShowCalls": 62,
+        "visibleUpdates": 49,
+        "partialUpdates": 45,
+        "finalUpdates": 4,
+        "rewritesPerUtterance": 12.25,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 1
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "omission",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning",
+            "omission",
+            "terminology",
+            "fluency"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000237
+    },
+    {
+      "id": "r2-clean-zh-1660",
+      "condition": "clean",
+      "track": "Track-P",
+      "srcLang": "zh",
+      "dstLang": "en",
+      "audioOrigin": "real-human-fleurs",
+      "noiseProfile": "clean",
+      "targetSnrDb": null,
+      "measuredSnrDb": null,
+      "snrErrorDb": 0,
+      "durationSec": 9.6,
+      "asrScore": {
+        "metric": "cer",
+        "errors": 2,
+        "length": 32,
+        "ratePct": 6.25,
+        "entityHits": 2,
+        "entityTotal": 3
+      },
+      "saHypothesis": "浪漫主义具有很强的文化决定论色彩 ，致源于哥德。费希特和施莱格尔等作家。",
+      "saWallMs": 10871.69,
+      "saRtf": 1.1325,
+      "saEventsCount": 48,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 51,
+        "chunksAboveVadPct": 53.13,
+        "chunksTotal": 96,
+        "finalizeByMaxUtterCount": 1,
+        "finalizeByPauseCount": 1,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 1.2,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 2,
+      "displayedSource": "浪漫主义具有很强的文化决定论色彩，肇源于哥德。费希特和施莱格尔等作家。",
+      "displayedTranslation": "Romanticism has a strong flavor of cultural determinism, originating with Goethe. Writers such as Fichte and Schlegel.",
+      "latencyMs": {
+        "firstVisible": 800,
+        "firstTranslated": 4498,
+        "passP50": 446,
+        "e2eStable": 0
+      },
+      "revisionChurn": {
+        "utteranceCount": 2,
+        "totalSubtitleShowCalls": 63,
+        "visibleUpdates": 39,
+        "partialUpdates": 37,
+        "finalUpdates": 2,
+        "rewritesPerUtterance": 19.5,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "omission",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning",
+            "omission"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000123
+    },
+    {
+      "id": "r2-clean-zh-1661",
+      "condition": "clean",
+      "track": "Track-P",
+      "srcLang": "zh",
+      "dstLang": "en",
+      "audioOrigin": "real-human-fleurs",
+      "noiseProfile": "clean",
+      "targetSnrDb": null,
+      "measuredSnrDb": null,
+      "snrErrorDb": 0,
+      "durationSec": 7.74,
+      "asrScore": {
+        "metric": "cer",
+        "errors": 1,
+        "length": 28,
+        "ratePct": 3.57,
+        "entityHits": 0,
+        "entityTotal": 1
+      },
+      "saHypothesis": "他没有设定削减数额 ，只是表示将根据中。过的经济产出来决定数额。",
+      "saWallMs": 8915.32,
+      "saRtf": 1.1518,
+      "saEventsCount": 38,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 44,
+        "chunksAboveVadPct": 56.41,
+        "chunksTotal": 78,
+        "finalizeByMaxUtterCount": 1,
+        "finalizeByPauseCount": 1,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 1.7,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 2,
+      "displayedSource": "他没有设定削减数额，只是表示将根据中。国的经济产出来决定数额。",
+      "displayedTranslation": "He did not set a reduction amount, and only said that it would be based on the middle. The amount will be determined based on the country's economic output.",
+      "latencyMs": {
+        "firstVisible": 1300,
+        "firstTranslated": 3700,
+        "passP50": 394,
+        "e2eStable": 494
+      },
+      "revisionChurn": {
+        "utteranceCount": 2,
+        "totalSubtitleShowCalls": 49,
+        "visibleUpdates": 35,
+        "partialUpdates": 33,
+        "finalUpdates": 2,
+        "rewritesPerUtterance": 17.5,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning",
+            "omission",
+            "hallucination",
+            "fluency"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000123
+    },
+    {
+      "id": "r2-clean-zh-1662",
+      "condition": "clean",
+      "track": "Track-P",
+      "srcLang": "zh",
+      "dstLang": "en",
+      "audioOrigin": "real-human-fleurs",
+      "noiseProfile": "clean",
+      "targetSnrDb": null,
+      "measuredSnrDb": null,
+      "snrErrorDb": 0,
+      "durationSec": 7.5,
+      "asrScore": {
+        "metric": "cer",
+        "errors": 4,
+        "length": 34,
+        "ratePct": 11.76,
+        "entityHits": 0,
+        "entityTotal": 1
+      },
+      "saHypothesis": "合金基本上有两种会以上金属混合而成 ，不要忘记一点。周期表上有很多元素。",
+      "saWallMs": 8638.97,
+      "saRtf": 1.1519,
+      "saEventsCount": 46,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 60,
+        "chunksAboveVadPct": 80,
+        "chunksTotal": 75,
+        "finalizeByMaxUtterCount": 1,
+        "finalizeByPauseCount": 1,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0.2,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 2,
+      "displayedSource": "合金基本上有两种或以上金属混合而成，不要忘记一点。周期表上有很多元素。",
+      "displayedTranslation": "Alloys are basically formed by mixing two or more metals, don't forget that point. There are many elements on the periodic table.",
+      "latencyMs": {
+        "firstVisible": 1800,
+        "firstTranslated": 5153,
+        "passP50": 345,
+        "e2eStable": 514
+      },
+      "revisionChurn": {
+        "utteranceCount": 2,
+        "totalSubtitleShowCalls": 60,
+        "visibleUpdates": 40,
+        "partialUpdates": 38,
+        "finalUpdates": 2,
+        "rewritesPerUtterance": 20,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": true,
+        "failed": {}
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000122
+    },
+    {
+      "id": "r2-clean-zh-1665",
+      "condition": "clean",
+      "track": "Track-P",
+      "srcLang": "zh",
+      "dstLang": "en",
+      "audioOrigin": "real-human-fleurs",
+      "noiseProfile": "clean",
+      "targetSnrDb": null,
+      "measuredSnrDb": null,
+      "snrErrorDb": 0,
+      "durationSec": 15.1,
+      "asrScore": {
+        "metric": "cer",
+        "errors": 4,
+        "length": 37,
+        "ratePct": 10.81,
+        "entityHits": 1,
+        "entityTotal": 2
+      },
+      "saHypothesis": "据透露这份文件将提及边界。端阿勒斯坦希望以 1967年中东战争前的编。为基础。",
+      "saWallMs": 16828.19,
+      "saRtf": 1.1144,
+      "saEventsCount": 50,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 90,
+        "chunksAboveVadPct": 59.6,
+        "chunksTotal": 151,
+        "finalizeByMaxUtterCount": 2,
+        "finalizeByPauseCount": 2,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0.9,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 3,
+      "displayedSource": "据透露这份文件将提及边界。端巴勒斯坦希望以1967年中东战争前的边界为基础。",
+      "displayedTranslation": "It is revealed that this document will mention the border. End Palestine hopes to base it on the borders before the 1967 Middle East War.",
+      "latencyMs": {
+        "firstVisible": 1100,
+        "firstTranslated": 4504,
+        "passP50": 449,
+        "e2eStable": 451
+      },
+      "revisionChurn": {
+        "utteranceCount": 3,
+        "totalSubtitleShowCalls": 68,
+        "visibleUpdates": 43,
+        "partialUpdates": 40,
+        "finalUpdates": 3,
+        "rewritesPerUtterance": 14.33,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 6,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "omission",
+            "hallucination",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning",
+            "entities_numbers",
+            "omission",
+            "terminology",
+            "fluency"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000177
+    },
+    {
+      "id": "r2-clean-ja-01",
+      "condition": "clean",
+      "track": "Track-P",
+      "srcLang": "ja",
+      "dstLang": "zh-CN",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "noiseProfile": "clean",
+      "targetSnrDb": null,
+      "measuredSnrDb": null,
+      "snrErrorDb": 0,
+      "durationSec": 6.271,
+      "asrScore": {
+        "metric": "cer",
+        "errors": 3,
+        "length": 27,
+        "ratePct": 11.11,
+        "entityHits": 2,
+        "entityTotal": 2
+      },
+      "saHypothesis": "東京駅の新幹線は午前 9時 15分に京都へ向けて。出発します。",
+      "saWallMs": 7359.34,
+      "saRtf": 1.1736,
+      "saEventsCount": 35,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 53,
+        "chunksAboveVadPct": 84.13,
+        "chunksTotal": 63,
+        "finalizeByMaxUtterCount": 1,
+        "finalizeByPauseCount": 0,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 2,
+      "displayedSource": "東京駅の新幹線は午前9時15分に京都へ向けて。出発します。",
+      "displayedTranslation": "东京站的新干线上午9点15分出发前往京都。出发。",
+      "latencyMs": {
+        "firstVisible": 1100,
+        "firstTranslated": 5577,
+        "passP50": 320,
+        "e2eStable": 325
+      },
+      "revisionChurn": {
+        "utteranceCount": 2,
+        "totalSubtitleShowCalls": 45,
+        "visibleUpdates": 33,
+        "partialUpdates": 31,
+        "finalUpdates": 2,
+        "rewritesPerUtterance": 16.5,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning",
+            "hallucination",
+            "fluency"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000122
+    },
+    {
+      "id": "r2-clean-ja-02",
+      "condition": "clean",
+      "track": "Track-P",
+      "srcLang": "ja",
+      "dstLang": "zh-CN",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "noiseProfile": "clean",
+      "targetSnrDb": null,
+      "measuredSnrDb": null,
+      "snrErrorDb": 0,
+      "durationSec": 5.974,
+      "asrScore": {
+        "metric": "cer",
+        "errors": 6,
+        "length": 30,
+        "ratePct": 20,
+        "entityHits": 1,
+        "entityTotal": 1
+      },
+      "saHypothesis": "今日の会議では、新しい音声認識システムの遅延と制度を。",
+      "saWallMs": 7016.31,
+      "saRtf": 1.1745,
+      "saEventsCount": 34,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 50,
+        "chunksAboveVadPct": 83.33,
+        "chunksTotal": 60,
+        "finalizeByMaxUtterCount": 1,
+        "finalizeByPauseCount": 0,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0.1,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 1,
+      "displayedSource": "今日の会議では、新しい音声認識システムの遅延と精度を",
+      "displayedTranslation": "在今天的会议上，关于新语音识别系统的延迟和精度",
+      "latencyMs": {
+        "firstVisible": 1000,
+        "firstTranslated": 6927,
+        "passP50": 719,
+        "e2eStable": 853
+      },
+      "revisionChurn": {
+        "utteranceCount": 1,
+        "totalSubtitleShowCalls": 42,
+        "visibleUpdates": 28,
+        "partialUpdates": 27,
+        "finalUpdates": 1,
+        "rewritesPerUtterance": 28,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 1,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "omission",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning",
+            "omission"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000061
+    },
+    {
+      "id": "r2-snr15-en-1660-music",
+      "condition": "snr15",
+      "track": "Track-P",
+      "srcLang": "en",
+      "dstLang": "zh-CN",
+      "audioOrigin": "real-human-fleurs+deterministic-music_bed",
+      "noiseProfile": "music_bed",
+      "targetSnrDb": 15,
+      "measuredSnrDb": 15,
+      "snrErrorDb": 0,
+      "durationSec": 10.68,
+      "asrScore": {
+        "metric": "wer",
+        "errors": 7,
+        "length": 17,
+        "ratePct": 41.18,
+        "entityHits": 1,
+        "entityTotal": 3
+      },
+      "saHypothesis": "Romanticism had a large element of cultural determinism.,, of, fitched and Schlegel.",
+      "saWallMs": 12030.68,
+      "saRtf": 1.1265,
+      "saEventsCount": 37,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 107,
+        "chunksAboveVadPct": 100,
+        "chunksTotal": 107,
+        "finalizeByMaxUtterCount": 2,
+        "finalizeByPauseCount": 0,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 3,
+      "displayedSource": "Romanticism had a large element of cultural determinism. from writers such as Goethe, Fichte, and Schlegel. of, Fichte and Schlegel.",
+      "displayedTranslation": "浪漫主义有很大成分的文化决定论。来自歌德、费希特和施莱格尔等作家。菲希特和施莱格尔的。",
+      "latencyMs": {
+        "firstVisible": 2000,
+        "firstTranslated": 5669,
+        "passP50": 342,
+        "e2eStable": 346
+      },
+      "revisionChurn": {
+        "utteranceCount": 3,
+        "totalSubtitleShowCalls": 50,
+        "visibleUpdates": 35,
+        "partialUpdates": 32,
+        "finalUpdates": 3,
+        "rewritesPerUtterance": 11.67,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "omission",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning",
+            "entities_numbers",
+            "omission",
+            "hallucination",
+            "fluency"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000187
+    },
+    {
+      "id": "r2-snr15-en-1665-babble",
+      "condition": "snr15",
+      "track": "Track-P",
+      "srcLang": "en",
+      "dstLang": "zh-CN",
+      "audioOrigin": "real-human-fleurs+deterministic-babble_cafe",
+      "noiseProfile": "babble_cafe",
+      "targetSnrDb": 15,
+      "measuredSnrDb": 15,
+      "snrErrorDb": 0,
+      "durationSec": 8.28,
+      "asrScore": {
+        "metric": "wer",
+        "errors": 4,
+        "length": 24,
+        "ratePct": 16.67,
+        "entityHits": 1,
+        "entityTotal": 2
+      },
+      "saHypothesis": "The document, according to the leak, will refer to the borders dispute, which Palestine wants based on the border.in the. Mid East War.",
+      "saWallMs": 9458.05,
+      "saRtf": 1.1423,
+      "saEventsCount": 43,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 83,
+        "chunksAboveVadPct": 100,
+        "chunksTotal": 83,
+        "finalizeByMaxUtterCount": 1,
+        "finalizeByPauseCount": 0,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 4,
+      "displayedSource": "The document, according to the leak, will refer to the borders dispute, which Palestine wants based on the border. in the. Mid East War.",
+      "displayedTranslation": "根据泄露的信息，该文件将提及边界争端，巴勒斯坦希望该争端以边界。在……中东战争。",
+      "latencyMs": {
+        "firstVisible": 1100,
+        "firstTranslated": 6807,
+        "passP50": 341,
+        "e2eStable": 456
+      },
+      "revisionChurn": {
+        "utteranceCount": 4,
+        "totalSubtitleShowCalls": 56,
+        "visibleUpdates": 47,
+        "partialUpdates": 43,
+        "finalUpdates": 4,
+        "rewritesPerUtterance": 11.75,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "fail",
+        "missingNumbers": [
+          "1967"
+        ],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "omission",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning",
+            "entities_numbers",
+            "omission",
+            "terminology",
+            "fluency"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000249
+    },
+    {
+      "id": "r2-snr15-zh-1660-music",
+      "condition": "snr15",
+      "track": "Track-P",
+      "srcLang": "zh",
+      "dstLang": "en",
+      "audioOrigin": "real-human-fleurs+deterministic-music_bed",
+      "noiseProfile": "music_bed",
+      "targetSnrDb": 15,
+      "measuredSnrDb": 15,
+      "snrErrorDb": 0,
+      "durationSec": 9.6,
+      "asrScore": {
+        "metric": "cer",
+        "errors": 2,
+        "length": 32,
+        "ratePct": 6.25,
+        "entityHits": 1,
+        "entityTotal": 3
+      },
+      "saHypothesis": "浪漫主义具有很强的文化决定论色彩 ，这源于哥德。贝希特和施莱格尔等作家。",
+      "saWallMs": 10824.46,
+      "saRtf": 1.1275,
+      "saEventsCount": 48,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 96,
+        "chunksAboveVadPct": 100,
+        "chunksTotal": 96,
+        "finalizeByMaxUtterCount": 1,
+        "finalizeByPauseCount": 0,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 2,
+      "displayedSource": "浪漫主义具有很强的文化决定论色彩，这源于歌德。贝希特和施莱格尔等作家。",
+      "displayedTranslation": "Romanticism has a strong flavor of cultural determinism, which stems from Goethe. Writers such as Becht and Schlegel.",
+      "latencyMs": {
+        "firstVisible": 2000,
+        "firstTranslated": 5884,
+        "passP50": 680,
+        "e2eStable": 1205
+      },
+      "revisionChurn": {
+        "utteranceCount": 2,
+        "totalSubtitleShowCalls": 64,
+        "visibleUpdates": 40,
+        "partialUpdates": 38,
+        "finalUpdates": 2,
+        "rewritesPerUtterance": 20,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "entities_numbers",
+            "omission",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning",
+            "entities_numbers",
+            "omission",
+            "hallucination"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000123
+    },
+    {
+      "id": "r2-snr15-zh-1665-babble",
+      "condition": "snr15",
+      "track": "Track-P",
+      "srcLang": "zh",
+      "dstLang": "en",
+      "audioOrigin": "real-human-fleurs+deterministic-babble_cafe",
+      "noiseProfile": "babble_cafe",
+      "targetSnrDb": 15,
+      "measuredSnrDb": 15,
+      "snrErrorDb": 0,
+      "durationSec": 15.1,
+      "asrScore": {
+        "metric": "cer",
+        "errors": 5,
+        "length": 37,
+        "ratePct": 13.51,
+        "entityHits": 1,
+        "entityTotal": 2
+      },
+      "saHypothesis": "据透露这份文件将提及边界侦查。拉勒斯坦希望以 1967年中东战争前。边界为基数。",
+      "saWallMs": 16716.24,
+      "saRtf": 1.107,
+      "saEventsCount": 49,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 151,
+        "chunksAboveVadPct": 100,
+        "chunksTotal": 151,
+        "finalizeByMaxUtterCount": 3,
+        "finalizeByPauseCount": 0,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 3,
+      "displayedSource": "据透露这份文件将提及边界侦查。巴勒斯坦希望以1967年中东战争前。边界为基数。",
+      "displayedTranslation": "It is revealed that this document will mention border reconnaissance. Palestine hopes to use the pre-1967 Middle East War. The boundary is taken as the base figure.",
+      "latencyMs": {
+        "firstVisible": 2000,
+        "firstTranslated": 5575,
+        "passP50": 531,
+        "e2eStable": 534
+      },
+      "revisionChurn": {
+        "utteranceCount": 3,
+        "totalSubtitleShowCalls": 68,
+        "visibleUpdates": 42,
+        "partialUpdates": 39,
+        "finalUpdates": 3,
+        "rewritesPerUtterance": 14,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 6,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "omission",
+            "hallucination",
+            "terminology",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning",
+            "omission",
+            "hallucination",
+            "terminology",
+            "fluency"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000186
+    },
+    {
+      "id": "r2-snr15-ja-01-music",
+      "condition": "snr15",
+      "track": "Track-P",
+      "srcLang": "ja",
+      "dstLang": "zh-CN",
+      "audioOrigin": "deterministic-tts-to-sa+deterministic-music_bed",
+      "noiseProfile": "music_bed",
+      "targetSnrDb": 15,
+      "measuredSnrDb": 15,
+      "snrErrorDb": 0,
+      "durationSec": 6.2707,
+      "asrScore": {
+        "metric": "cer",
+        "errors": 3,
+        "length": 27,
+        "ratePct": 11.11,
+        "entityHits": 2,
+        "entityTotal": 2
+      },
+      "saHypothesis": "東京駅の新幹線は午前 9時 15分に京都へ向けて。出発します。",
+      "saWallMs": 7308.25,
+      "saRtf": 1.1655,
+      "saEventsCount": 36,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 63,
+        "chunksAboveVadPct": 100,
+        "chunksTotal": 63,
+        "finalizeByMaxUtterCount": 1,
+        "finalizeByPauseCount": 0,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 2,
+      "displayedSource": "東京駅の新幹線は午前9時15分に京都へ向けて。出発します。",
+      "displayedTranslation": "东京站的新干线上午9点15分出发前往京都。出发。",
+      "latencyMs": {
+        "firstVisible": 1100,
+        "firstTranslated": 5678,
+        "passP50": 320,
+        "e2eStable": 324
+      },
+      "revisionChurn": {
+        "utteranceCount": 2,
+        "totalSubtitleShowCalls": 47,
+        "visibleUpdates": 33,
+        "partialUpdates": 31,
+        "finalUpdates": 2,
+        "rewritesPerUtterance": 16.5,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000122
+    },
+    {
+      "id": "r2-snr8-en-1660-music",
+      "condition": "snr8",
+      "track": "Track-P",
+      "srcLang": "en",
+      "dstLang": "zh-CN",
+      "audioOrigin": "real-human-fleurs+deterministic-music_bed",
+      "noiseProfile": "music_bed",
+      "targetSnrDb": 8,
+      "measuredSnrDb": 8,
+      "snrErrorDb": 0,
+      "durationSec": 10.68,
+      "asrScore": {
+        "metric": "wer",
+        "errors": 7,
+        "length": 17,
+        "ratePct": 41.18,
+        "entityHits": 1,
+        "entityTotal": 3
+      },
+      "saHypothesis": "Romanticism had a large element of cultural determinism.,, of, fitched and Schlegel.",
+      "saWallMs": 11991.81,
+      "saRtf": 1.1228,
+      "saEventsCount": 37,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 107,
+        "chunksAboveVadPct": 100,
+        "chunksTotal": 107,
+        "finalizeByMaxUtterCount": 2,
+        "finalizeByPauseCount": 0,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 2,
+      "displayedSource": "Romanticism had a large element of cultural determinism. of Fichte and Schlegel.",
+      "displayedTranslation": "浪漫主义有很大成分的文化决定论。费希特和施莱格尔的。",
+      "latencyMs": {
+        "firstVisible": 2000,
+        "firstTranslated": 5669,
+        "passP50": 467,
+        "e2eStable": 499
+      },
+      "revisionChurn": {
+        "utteranceCount": 2,
+        "totalSubtitleShowCalls": 47,
+        "visibleUpdates": 35,
+        "partialUpdates": 33,
+        "finalUpdates": 2,
+        "rewritesPerUtterance": 17.5,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "entities_numbers",
+            "omission",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning",
+            "entities_numbers",
+            "omission",
+            "terminology",
+            "fluency"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000115
+    },
+    {
+      "id": "r2-snr8-en-1665-babble",
+      "condition": "snr8",
+      "track": "Track-P",
+      "srcLang": "en",
+      "dstLang": "zh-CN",
+      "audioOrigin": "real-human-fleurs+deterministic-babble_cafe",
+      "noiseProfile": "babble_cafe",
+      "targetSnrDb": 8,
+      "measuredSnrDb": 8,
+      "snrErrorDb": 0,
+      "durationSec": 8.28,
+      "asrScore": {
+        "metric": "wer",
+        "errors": 5,
+        "length": 24,
+        "ratePct": 20.83,
+        "entityHits": 1,
+        "entityTotal": 2
+      },
+      "saHypothesis": "The document, according to the leak, will refer to the borders dispute, which Palestine wants based on the border.in the n the eastboard.",
+      "saWallMs": 9493.17,
+      "saRtf": 1.1465,
+      "saEventsCount": 47,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 83,
+        "chunksAboveVadPct": 100,
+        "chunksTotal": 83,
+        "finalizeByMaxUtterCount": 1,
+        "finalizeByPauseCount": 0,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 3,
+      "displayedSource": "The document, according to the leak, will refer to the borders dispute, which Palestine wants based on the border. in the north-east border.",
+      "displayedTranslation": "根据泄露的信息，该文件将提及边界争端，巴勒斯坦希望该争端以边界。在东北边界。",
+      "latencyMs": {
+        "firstVisible": 1100,
+        "firstTranslated": 6811,
+        "passP50": 407,
+        "e2eStable": 411
+      },
+      "revisionChurn": {
+        "utteranceCount": 3,
+        "totalSubtitleShowCalls": 62,
+        "visibleUpdates": 45,
+        "partialUpdates": 42,
+        "finalUpdates": 3,
+        "rewritesPerUtterance": 15,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "fail",
+        "missingNumbers": [
+          "1967"
+        ],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "omission",
+            "hallucination"
+          ],
+          "judge-b": [
+            "meaning",
+            "entities_numbers",
+            "omission",
+            "hallucination",
+            "terminology",
+            "fluency"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000185
+    },
+    {
+      "id": "r2-snr8-zh-1660-music",
+      "condition": "snr8",
+      "track": "Track-P",
+      "srcLang": "zh",
+      "dstLang": "en",
+      "audioOrigin": "real-human-fleurs+deterministic-music_bed",
+      "noiseProfile": "music_bed",
+      "targetSnrDb": 8,
+      "measuredSnrDb": 8,
+      "snrErrorDb": 0,
+      "durationSec": 9.6,
+      "asrScore": {
+        "metric": "cer",
+        "errors": 4,
+        "length": 32,
+        "ratePct": 12.5,
+        "entityHits": 1,
+        "entityTotal": 3
+      },
+      "saHypothesis": "浪漫主义具有很强的文化决定论色彩 ，致源于哥德。贝希特和施莱格尔顿作家。",
+      "saWallMs": 10861.48,
+      "saRtf": 1.1314,
+      "saEventsCount": 51,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 96,
+        "chunksAboveVadPct": 100,
+        "chunksTotal": 96,
+        "finalizeByMaxUtterCount": 1,
+        "finalizeByPauseCount": 0,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 2,
+      "displayedSource": "浪漫主义具有很强的文化决定论色彩，这源于歌德。贝希特和施莱格尔等作家。",
+      "displayedTranslation": "Romanticism has a strong flavor of cultural determinism, which originates from Goethe. Writers such as Becht and Schlegel.",
+      "latencyMs": {
+        "firstVisible": 2000,
+        "firstTranslated": 5537,
+        "passP50": 331,
+        "e2eStable": 1416
+      },
+      "revisionChurn": {
+        "utteranceCount": 2,
+        "totalSubtitleShowCalls": 71,
+        "visibleUpdates": 39,
+        "partialUpdates": 37,
+        "finalUpdates": 2,
+        "rewritesPerUtterance": 19.5,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "entities_numbers",
+            "omission",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning",
+            "entities_numbers",
+            "omission"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000123
+    },
+    {
+      "id": "r2-snr8-zh-1665-babble",
+      "condition": "snr8",
+      "track": "Track-P",
+      "srcLang": "zh",
+      "dstLang": "en",
+      "audioOrigin": "real-human-fleurs+deterministic-babble_cafe",
+      "noiseProfile": "babble_cafe",
+      "targetSnrDb": 8,
+      "measuredSnrDb": 8,
+      "snrErrorDb": 0,
+      "durationSec": 15.1,
+      "asrScore": {
+        "metric": "cer",
+        "errors": 12,
+        "length": 37,
+        "ratePct": 32.43,
+        "entityHits": 1,
+        "entityTotal": 2
+      },
+      "saHypothesis": "据透露这份文件将提及边界中。阿勒斯坦西藏以 1967年中国战争前。AG和媳妇。",
+      "saWallMs": 16728.17,
+      "saRtf": 1.1078,
+      "saEventsCount": 51,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 151,
+        "chunksAboveVadPct": 100,
+        "chunksTotal": 151,
+        "finalizeByMaxUtterCount": 3,
+        "finalizeByPauseCount": 0,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 3,
+      "displayedSource": "据透露这份文件将提及边界中阿勒斯坦西藏以1967年中国战争前。AG和媳妇。",
+      "displayedTranslation": "It is revealed that this document will mention the border in Palestine and Tibet before the 1967 China war. AG and his wife.",
+      "latencyMs": {
+        "firstVisible": 2000,
+        "firstTranslated": 6723,
+        "passP50": 417,
+        "e2eStable": 511
+      },
+      "revisionChurn": {
+        "utteranceCount": 3,
+        "totalSubtitleShowCalls": 66,
+        "visibleUpdates": 39,
+        "partialUpdates": 36,
+        "finalUpdates": 3,
+        "rewritesPerUtterance": 13,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 5,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "entities_numbers",
+            "omission",
+            "hallucination",
+            "terminology",
+            "fluency"
+          ],
+          "judge-b": [
+            "meaning",
+            "entities_numbers",
+            "omission",
+            "hallucination",
+            "terminology",
+            "fluency"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000181
+    },
+    {
+      "id": "r2-snr8-ja-01-music",
+      "condition": "snr8",
+      "track": "Track-P",
+      "srcLang": "ja",
+      "dstLang": "zh-CN",
+      "audioOrigin": "deterministic-tts-to-sa+deterministic-music_bed",
+      "noiseProfile": "music_bed",
+      "targetSnrDb": 8,
+      "measuredSnrDb": 8,
+      "snrErrorDb": 0,
+      "durationSec": 6.2707,
+      "asrScore": {
+        "metric": "cer",
+        "errors": 3,
+        "length": 27,
+        "ratePct": 11.11,
+        "entityHits": 2,
+        "entityTotal": 2
+      },
+      "saHypothesis": "東京駅の新幹線は午前 9時 15分に京都へ向けて。出発します。",
+      "saWallMs": 7274.68,
+      "saRtf": 1.1601,
+      "saEventsCount": 36,
+      "finalizeStats": {
+        "chunksAboveVadLevel": 63,
+        "chunksAboveVadPct": 100,
+        "chunksTotal": 63,
+        "finalizeByMaxUtterCount": 1,
+        "finalizeByPauseCount": 0,
+        "maxUtterMs": 5000,
+        "nativeDedupDropped": 0,
+        "speechOnsetSec": 0,
+        "streamBridge": true,
+        "vadLevel": 0.012,
+        "vadMs": 400
+      },
+      "rowsCount": 2,
+      "displayedSource": "東京駅の新幹線は午前9時15分に京都へ向けて。出発します。",
+      "displayedTranslation": "东京站的新干线上午9点15分出发前往京都。出发。",
+      "latencyMs": {
+        "firstVisible": 1100,
+        "firstTranslated": 5678,
+        "passP50": 320,
+        "e2eStable": 324
+      },
+      "revisionChurn": {
+        "utteranceCount": 2,
+        "totalSubtitleShowCalls": 47,
+        "visibleUpdates": 33,
+        "partialUpdates": 31,
+        "finalUpdates": 2,
+        "rewritesPerUtterance": 16.5,
+        "trWipedToEmptyFlashes": 0,
+        "blankBarFlashes": 4,
+        "outOfOrderRegressions": 0
+      },
+      "entityCheck": {
+        "status": "ok",
+        "missingNumbers": [],
+        "missingTerms": []
+      },
+      "judge": {
+        "complete": true,
+        "pass": false,
+        "failed": {
+          "judge-a": [
+            "meaning",
+            "fluency"
+          ]
+        }
+      },
+      "silentDroppedLines": 0,
+      "mtCostUsd": 0.000122
+    }
+  ],
+  "limitations": [
+    "Live Mac Core Audio system tap (CMSampleBuffer / ScreenCaptureKit permission) and physical iPhone AVPictureInPictureController visual rendering belong to daytime verify-app visual/audio sessions (DEV-01); this runner exercises real on-device Apple SpeechAnalyzer + real unmodified JS state machine + static Swift display contract.",
+    "Japanese clean/noisy clips (b1-ja-01, b1-ja-02) from the shared Wave 1 corpus are honestly tagged audioOrigin=deterministic-tts-to-sa; EN and ZH clips use real human FLEURS recordings (audioOrigin=real-human-fleurs).",
+    "15-minute endurance (Track-S) streams real Apple SpeechAnalyzer events through real listen-model.js using deterministic offline mock MT ($0.00) to isolate endurance stability, RSS, and drop rate without burning API spend.",
+    "semanticHumanReview=0 and qualityPass=false: automated quality uses entity-check.js + calibrated dual blind LLM judges (unified-v1 SHA 2fa67bbe); a 20-sentence blind human review sheet is exported for manual verification."
+  ]
+}

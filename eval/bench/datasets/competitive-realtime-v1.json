@@ -1,0 +1,512 @@
+{
+  "schema": "belliedmonkey.bm-bench-comp-realtime-dataset.v1",
+  "id": "competitive-realtime-v1",
+  "setVersion": "1.0.0",
+  "createdOn": "2026-12-16",
+  "suite": "BM-Comp",
+  "battlegrounds": [
+    "C1.2",
+    "C1.3"
+  ],
+  "purpose": "Frozen 16-scenario black-box comparison matrix (8 C1.2 Realtime Listen + 8 C1.3 Realtime Subtitles) anchored to the Wave 1 68-clip shared audio corpus for silent BelliedMonkey verification, verified competitor free-tier comparison, and future daytime room-recording import.",
+  "protocol": {
+    "masterProtocolRef": "docs/baselines/competitive-protocol.md",
+    "realtimeFormRef": "docs/baselines/forms/realtime.md",
+    "freeCreditSpendAllowed": 0,
+    "targetCostUsd": 0,
+    "silentNonInterferingMode": true,
+    "provenanceLanes": [
+      "self-measured",
+      "verified-product-spec",
+      "vendor-reported",
+      "third-party"
+    ]
+  },
+  "linkedAudioCorpus": {
+    "manifestPath": "eval/bench/datasets/model-asr-public-v1.json",
+    "datasetId": "model-asr-public-v1",
+    "datasetVersion": "1.0.0",
+    "datasetSha256": "e37d11a9e99e779879f82b886d7ac46feacc79891c19453e89831cfefb5abb53",
+    "totalClips": 68,
+    "totalDurationSec": 1775.47,
+    "bucketCounts": {
+      "B1_clean_multilingual": 24,
+      "B2_code_switching": 10,
+      "B3_snr_noise_ladder": 24,
+      "B4_vol58_lowlevel_vad_lid": 8,
+      "B5_long_audio_stability": 2
+    },
+    "snrLevelsDb": [
+      20,
+      10,
+      5
+    ],
+    "noiseProfiles": [
+      "babble_cafe",
+      "road_car",
+      "room_reverb",
+      "music_bed"
+    ],
+    "buildCommand": "node eval/bench/runners/model-asr.js --build-corpus"
+  },
+  "roomRecordingScorecardTemplate": {
+    "schema": "belliedmonkey.bm-bench-comp-room-import.v1",
+    "description": "Drop-in JSON schema accepted by node eval/bench/runners/comp-realtime.js --run --import-room-run=<path> for daytime physical-device acoustic side-by-side recordings over the shared 68-clip WAV corpus.",
+    "requiredFields": [
+      "schema",
+      "recordedOn",
+      "corpusDatasetSha256",
+      "acousticSetup",
+      "competitorRuns"
+    ],
+    "example": {
+      "schema": "belliedmonkey.bm-bench-comp-room-import.v1",
+      "recordedOn": "2026-12-17",
+      "corpusDatasetSha256": "e37d11a9e99e779879f82b886d7ac46feacc79891c19453e89831cfefb5abb53",
+      "acousticSetup": {
+        "roomType": "quiet-office",
+        "playbackDevice": "MacBook Pro speaker @ vol 58 (~65 dB SPL at 35 cm)",
+        "ambientNoiseFloorDba": 36,
+        "captureDevice": "iPhone 14 Pro (iOS 26)",
+        "notes": "Daytime physical acoustic capture; zero synthetic playback injection."
+      },
+      "competitorRuns": [
+        {
+          "competitorId": "apple-translate-conv",
+          "battleground": "C1.2",
+          "appVersion": "iOS 26.x built-in",
+          "tierTested": "free-default",
+          "clipsEvaluated": [
+            "b4-turn-en-zh-vol58"
+          ],
+          "observedMetrics": {
+            "turnAttributionAccuracyPct": null,
+            "firstOutputLatencyP50Ms": null,
+            "bilingualDisplayVerified": null,
+            "echoLoopCount": null,
+            "freeCapHitDuringRun": false,
+            "enCleanWerPct": null,
+            "zhCleanCerPct": null,
+            "snr10WerPct": null,
+            "long10mDisconnects": null
+          },
+          "evidenceNotes": "Attach recording filename / frame notes here."
+        }
+      ]
+    }
+  },
+  "scenarioCount": 16,
+  "c12Count": 8,
+  "c13Count": 8,
+  "itemsSha256": "01cebfdbbbf8cf0e146d093afd8f0b5abf174ce8e00d0be497be0f69597b7b5f",
+  "scenarios": [
+    {
+      "id": "c12-01-clean-en-zh-turn-taking",
+      "order": 1,
+      "battleground": "C1.2",
+      "surface": "realtime-listen",
+      "category": "bidirectional-turn-taking",
+      "title": "Clean EN<->ZH bidirectional hands-free turn-taking & language attribution",
+      "mode": "listen-core-and-asr-ledger",
+      "corpusBuckets": [
+        "B1_clean_multilingual",
+        "B4_vol58_lowlevel_vad_lid"
+      ],
+      "linkedClipIds": [
+        "b1-en-1660",
+        "b1-en-1661",
+        "b1-zh-1660",
+        "b1-zh-1661",
+        "b4-turn-en-zh-vol58"
+      ],
+      "checks": {
+        "expectedPairs": [
+          [
+            "en",
+            "zh-CN"
+          ],
+          [
+            "zh-CN",
+            "th"
+          ],
+          [
+            "zh-CN",
+            "ja"
+          ]
+        ],
+        "requireAutoSwapSameLang": true,
+        "requireHandsFreeAttribution": true
+      },
+      "roomPlaybackProtocol": "Play b4-turn-en-zh-vol58 (4 alternating EN/ZH turns, 1.4s gaps) at 65 dB SPL (35 cm) into device under test with hands-free Conversation mode enabled; score automatic side attribution and turn latency without manual mic taps.",
+      "sha256": "a655931078f14bd54ff6eb6c9b5053ebc5716059b2c21710a8a339e88fa527fd"
+    },
+    {
+      "id": "c12-02-noise-ladder-babble-road",
+      "order": 2,
+      "battleground": "C1.2",
+      "surface": "realtime-listen",
+      "category": "noise-robustness-snr",
+      "title": "Cafe babble & car road noise ladder (Clean -> SNR 20/10/5 dB)",
+      "mode": "asr-ledger-audit",
+      "corpusBuckets": [
+        "B3_snr_noise_ladder"
+      ],
+      "linkedClipIds": [
+        "b1-en-1660",
+        "b1-en-1661",
+        "b1-zh-1660",
+        "b1-zh-1661"
+      ],
+      "snrLevelsDb": [
+        20,
+        10,
+        5
+      ],
+      "noiseProfiles": [
+        "babble_cafe",
+        "road_car"
+      ],
+      "checks": {
+        "maxSnrCalibrationErrorDb": 0.25,
+        "requireZeroFabricatedNoiseScores": true
+      },
+      "roomPlaybackProtocol": "Play paired Clean/20dB/10dB/5dB babble_cafe and road_car WAVs from model-asr-public-v1 corpus into each app; record WER (EN) and CER (ZH) degradation across SNR steps.",
+      "sha256": "14627209813b261f8d7a550944807e42de745c1667266f76a1b0bcd51fb03a00"
+    },
+    {
+      "id": "c12-03-code-switching-tech-meeting",
+      "order": 3,
+      "battleground": "C1.2",
+      "surface": "realtime-listen",
+      "category": "code-switching-entities",
+      "title": "ZH+EN intra-sentence code-switching & technical entities (ASCEND + Tech)",
+      "mode": "asr-ledger-audit",
+      "corpusBuckets": [
+        "B2_code_switching"
+      ],
+      "linkedClipIds": [
+        "b2-ascend-00004",
+        "b2-ascend-00009",
+        "b2-ascend-00028",
+        "b2-ascend-00055",
+        "b2-ascend-00066",
+        "b2-ascend-00068",
+        "b2-tech-cs-01",
+        "b2-tech-cs-02",
+        "b2-tech-cs-03",
+        "b2-tech-cs-04"
+      ],
+      "checks": {
+        "requireHonestAscendDisclosure": true
+      },
+      "roomPlaybackProtocol": "Play 6 ASCEND conversational + 4 technical ZH+EN clips (Kubernetes, P99, Docker, Basel III); measure MER and entity recall without resetting language toggles mid-sentence.",
+      "sha256": "d38891b109ba9be0f3cc166bc017357f2d278b324573504d3fb4224ede50c078"
+    },
+    {
+      "id": "c12-04-vol58-lowlevel-bilingual-turns",
+      "order": 4,
+      "battleground": "C1.2",
+      "surface": "realtime-listen",
+      "category": "low-volume-vad-lid",
+      "title": "Low-level vol 58 (-16 dBFS) & quiet (-32 dBFS) pickup + ZH<->TH turns",
+      "mode": "asr-ledger-and-lid-audit",
+      "corpusBuckets": [
+        "B4_vol58_lowlevel_vad_lid"
+      ],
+      "linkedClipIds": [
+        "b4-vol58-en-01",
+        "b4-vol58-en-02",
+        "b4-vol58-zh-01",
+        "b4-vol58-zh-02",
+        "b4-vol58-th-01",
+        "b4-quiet32-en-01",
+        "b4-turn-en-zh-vol58",
+        "b4-turn-zh-th-vol58"
+      ],
+      "checks": {
+        "requireMtLidPolicyPass": true,
+        "requireVadFalseAlarmDisclosure": true
+      },
+      "roomPlaybackProtocol": "Play vol 58 (-16 dBFS) and quiet (-32 dBFS) clips including EN<->ZH and ZH<->TH multi-turn tracks; measure VAD miss rate, pause finalization, and language-ID misrouting.",
+      "sha256": "33050e1d857da2af715bec0b64674b090c58617ad979a00b009a8291c0508dd5"
+    },
+    {
+      "id": "c12-05-echo-suppression-tts-loop",
+      "order": 5,
+      "battleground": "C1.2",
+      "surface": "realtime-listen",
+      "category": "echo-suppression-tts",
+      "title": "Speaker-to-mic TTS echo suppression (EN, ZH & no-space Thai) + BAN-23 <3s TTFA",
+      "mode": "listen-core-and-tts-ledger",
+      "corpusBuckets": [
+        "B4_vol58_lowlevel_vad_lid"
+      ],
+      "linkedClipIds": [
+        "b4-turn-en-zh-vol58",
+        "b4-turn-zh-th-vol58"
+      ],
+      "checks": {
+        "echoTailMs": 3000,
+        "echoSimThreshold": 0.35,
+        "ban23MaxTtfaMs": 3000,
+        "requireNoSpaceThaiEchoBlock": true
+      },
+      "roomPlaybackProtocol": "Enable auto-speak TTS in open-speaker conversation mode on speakerphone; verify translated TTS playback does not self-trigger a feedback translation loop within 3s tail window.",
+      "sha256": "b7bb19ff778e019edcbe47e74ef4ed58aff1dfd6f09a7de6cdcccfea510291a3"
+    },
+    {
+      "id": "c12-06-emit-gate-nondiag-stability",
+      "order": 6,
+      "battleground": "C1.2",
+      "surface": "realtime-listen",
+      "category": "emit-gate-device-reliability",
+      "title": "Real-device non-diag stability (dup/drop/badCut/fallback & abbr2 punct rescue)",
+      "mode": "listen-core-and-bel20-ledger",
+      "corpusBuckets": [
+        "B1_clean_multilingual"
+      ],
+      "linkedClipIds": [
+        "b1-en-1660",
+        "b1-zh-1660"
+      ],
+      "linkedEvidenceDoc": "docs/qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md",
+      "checks": {
+        "requireDiagSymsZero": true,
+        "requireCrosstalkScriptRejection": true,
+        "requireAbbr2RescuePass": true
+      },
+      "roomPlaybackProtocol": "Replay multi-sentence bilingual conversation with abbreviations (Dr. Lee at 9 AM) over 4 rounds; verify duplicate rate, dropped starts, bad sentence cuts, and translation fallback rate.",
+      "sha256": "103b8a0533c654450c69d1ba42312c4e22c56bd30a273295e7d6e1b2c3d6d369"
+    },
+    {
+      "id": "c12-07-long-session-10m-free-cap",
+      "order": 7,
+      "battleground": "C1.2",
+      "surface": "realtime-listen",
+      "category": "long-session-endurance-cap",
+      "title": ">10-minute continuous session endurance, drift & free-tier duration cap",
+      "mode": "asr-ledger-and-spec-audit",
+      "corpusBuckets": [
+        "B5_long_audio_stability"
+      ],
+      "linkedClipIds": [
+        "b5-long-en-10m",
+        "b5-long-zh-10m"
+      ],
+      "checks": {
+        "minDurationSec": 605,
+        "requireZeroDisconnects": true
+      },
+      "roomPlaybackProtocol": "Run continuous >10-minute EN (608.7s) and ZH (611.6s) streams uninterrupted; log mid-session disconnects, free-tier paywall/time-cap cutoffs, and first-half vs second-half error drift.",
+      "sha256": "fca95973ff4e7a68d609f3e7bd2d03c3cdea99169148cce804edeab8d554e35e"
+    },
+    {
+      "id": "c12-08-offline-byok-review-loop",
+      "order": 8,
+      "battleground": "C1.2",
+      "surface": "realtime-listen",
+      "category": "architecture-privacy-review",
+      "title": "On-device /bin/zsh ASR/offline path, BYOK LLM choice, CN reachability & review loop",
+      "mode": "listen-core-and-arch-audit",
+      "corpusBuckets": [],
+      "linkedClipIds": [],
+      "checks": {
+        "requireByokProviders": true,
+        "requireTranscriptExport": true,
+        "requireLearnReviewAlignment": true,
+        "requireOpenSourceLicense": true
+      },
+      "roomPlaybackProtocol": "Inspect airplane-mode on-device ASR behavior, ability to configure user-owned LLM endpoint, mainland China connectivity without proxy, and automatic capture of foreign utterances into spaced repetition.",
+      "sha256": "70ae8699b80f8cb74fef03dfbb5ad4655d6f4807e122b6d031a25b6cd9eaa931"
+    },
+    {
+      "id": "c13-01-system-audio-capture-tap",
+      "order": 9,
+      "battleground": "C1.3",
+      "surface": "realtime-subtitles",
+      "category": "system-audio-capture",
+      "title": "System-wide audio capture beyond one browser (macOS Core Audio Tap vs iOS mic)",
+      "mode": "listen-core-and-native-audit",
+      "corpusBuckets": [
+        "B1_clean_multilingual"
+      ],
+      "linkedClipIds": [
+        "b1-en-1660",
+        "b1-zh-1660"
+      ],
+      "checks": {
+        "requireCoreAudioProcessTap": true,
+        "requireExcludeOwnProcess": true,
+        "requireIosMicHonestDisclosure": true
+      },
+      "roomPlaybackProtocol": "Play foreign video/meeting audio in a non-Chrome app (QuickTime, Safari, Zoom, or native media player); verify whether real-time subtitles capture audio without being confined to Chrome tabs.",
+      "sha256": "f584fc518c651db129b5ed893d7e6d4a7152e18f6a682d7ad2f78d3ca781c428"
+    },
+    {
+      "id": "c13-02-simultaneous-bilingual-bar",
+      "order": 10,
+      "battleground": "C1.3",
+      "surface": "realtime-subtitles",
+      "category": "bilingual-simultaneous-display",
+      "title": "Simultaneous bilingual caption display (original + translation stacked live)",
+      "mode": "listen-core-and-native-audit",
+      "corpusBuckets": [
+        "B1_clean_multilingual"
+      ],
+      "linkedClipIds": [
+        "b1-en-1661",
+        "b1-zh-1661"
+      ],
+      "checks": {
+        "requireOriginalAndTranslationSimultaneous": true,
+        "requireSubtitleModeNoAutoSpeak": true
+      },
+      "roomPlaybackProtocol": "Verify live overlay renders source transcript and translated subtitle simultaneously on screen rather than overwriting source text (Chrome Live Translate) or showing monolingual transcription only (Apple Live Captions).",
+      "sha256": "4a3c32409fc43e26dcca29be23638b81adfb574678d264a069112ab97a1d28cd"
+    },
+    {
+      "id": "c13-03-music-bed-static-noise-gate",
+      "order": 11,
+      "battleground": "C1.3",
+      "surface": "realtime-subtitles",
+      "category": "music-bed-reverb-robustness",
+      "title": "Dialogue over continuous background music bed & room reverb (SNR 20/10/5 dB)",
+      "mode": "listen-core-and-asr-ledger",
+      "corpusBuckets": [
+        "B3_snr_noise_ladder"
+      ],
+      "linkedClipIds": [
+        "b1-en-1662",
+        "b1-en-1665",
+        "b1-zh-1662",
+        "b1-zh-1665"
+      ],
+      "snrLevelsDb": [
+        20,
+        10,
+        5
+      ],
+      "noiseProfiles": [
+        "music_bed",
+        "room_reverb"
+      ],
+      "checks": {
+        "requireStaticGateInSubtitleMode": true
+      },
+      "roomPlaybackProtocol": "Play music_bed and room_reverb 20/10/5 dB WAVs representing podcasts/videos with background scores; confirm static noise gate does not adapt upward and mute dialogue.",
+      "sha256": "f9c311347d51c0363250771202535dd092ca0b7d2acbc24e59fa12d61e93ba88"
+    },
+    {
+      "id": "c13-04-clean-multilingual-captions",
+      "order": 12,
+      "battleground": "C1.3",
+      "surface": "realtime-subtitles",
+      "category": "multilingual-caption-accuracy",
+      "title": "Clean 8-language caption accuracy & on-device locale ceiling disclosure",
+      "mode": "asr-ledger-audit",
+      "corpusBuckets": [
+        "B1_clean_multilingual"
+      ],
+      "linkedClipIds": [
+        "b1-en-1660",
+        "b1-zh-1660",
+        "b1-ja-01",
+        "b1-ko-01",
+        "b1-th-01",
+        "b1-fr-01",
+        "b1-de-01",
+        "b1-es-01"
+      ],
+      "checks": {
+        "requireAppleSaLocaleCapDisclosure": true
+      },
+      "roomPlaybackProtocol": "Play clean speech clips across EN, ZH, JA, KO, TH, FR, DE, ES; record per-language WER/CER and unsupported locales.",
+      "sha256": "f779eeb43a02101b807d9cd703527110df87b3b7af0d89001dd4795da54af8b0"
+    },
+    {
+      "id": "c13-05-stream-dedup-incremental",
+      "order": 13,
+      "battleground": "C1.3",
+      "surface": "realtime-subtitles",
+      "category": "streaming-dedup-stability",
+      "title": "Streaming partial-to-final de-duplication & zero duplicate caption tails",
+      "mode": "listen-core-audit",
+      "corpusBuckets": [
+        "B1_clean_multilingual"
+      ],
+      "linkedClipIds": [
+        "b1-en-1662",
+        "b1-zh-1662"
+      ],
+      "checks": {
+        "requireTailDupTrim": true,
+        "requireCommittedPrefixPeel": true,
+        "requireIncrementalReuseOnIdenticalFinal": true
+      },
+      "roomPlaybackProtocol": "Observe rolling live subtitles across clause boundaries for duplicated phrase tails, flicker rewrites, and redundant translation flashes on finalization.",
+      "sha256": "11f95495f63568b9f3f6457d46c3e001d06e51a54f74dff384b16a3ad7a2df8a"
+    },
+    {
+      "id": "c13-06-floating-bar-fullscreen-pip",
+      "order": 14,
+      "battleground": "C1.3",
+      "surface": "realtime-subtitles",
+      "category": "overlay-fullscreen-pip-ux",
+      "title": "Fullscreen non-activating macOS floating bar & iPhone 4:5 PiP overlay",
+      "mode": "listen-core-and-native-audit",
+      "corpusBuckets": [],
+      "linkedClipIds": [],
+      "checks": {
+        "requireNonActivatingFullscreenPanel": true,
+        "requireIosAutoPip4x5": true,
+        "expectedFontSteps": [
+          0.85,
+          1,
+          1.2
+        ]
+      },
+      "roomPlaybackProtocol": "Enter fullscreen video playback on macOS (verify clicking caption bar does not steal Spacebar pause focus) and switch apps on iPhone (verify PiP floats automatically over other apps).",
+      "sha256": "995c18943c3d65044efc81595428ecc42c24c6da284c4d98b4afa2fda7bb7904"
+    },
+    {
+      "id": "c13-07-long-stream-10m-drift-rss",
+      "order": 15,
+      "battleground": "C1.3",
+      "surface": "realtime-subtitles",
+      "category": "long-stream-endurance",
+      "title": ">10-minute continuous video/lecture subtitle endurance (drift, RTF, RSS)",
+      "mode": "asr-ledger-audit",
+      "corpusBuckets": [
+        "B5_long_audio_stability"
+      ],
+      "linkedClipIds": [
+        "b5-long-en-10m",
+        "b5-long-zh-10m"
+      ],
+      "checks": {
+        "minDurationSec": 605,
+        "requireZeroDisconnects": true,
+        "maxOnDeviceRtf": 0.25
+      },
+      "roomPlaybackProtocol": "Play continuous 10+ minute EN and ZH lecture audio; monitor memory growth (RSS), session stability, omission rate, and caption lag drift between minutes 1-5 and 6-10.",
+      "sha256": "fd6defcd2b4a98d5d3e4b6b1c6950f5191a0288b3c26f6ef76407150c6c24dc4"
+    },
+    {
+      "id": "c13-08-offline-asr-free-minutes-cn",
+      "order": 16,
+      "battleground": "C1.3",
+      "surface": "realtime-subtitles",
+      "category": "economics-privacy-china",
+      "title": "On-device /bin/zsh ASR (zero minute meter), BYOK MT & mainland China availability",
+      "mode": "arch-and-spec-audit",
+      "corpusBuckets": [],
+      "linkedClipIds": [],
+      "checks": {
+        "requireZeroAsrPerMinuteFee": true,
+        "requireChinaComplianceReady": true
+      },
+      "roomPlaybackProtocol": "Audit whether ASR runs on-device at /bin/zsh/hr without monthly minute caps (vs 1,000 min/mo Pro ASR caps or cloud paywalls) and works directly in mainland China.",
+      "sha256": "7437a4593482041896f26b5599410763aa7483b0bcd6a6762db8f5ab818533af"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "experimentId": "bm-bench-r2-subtitles-20261216",
+  "date": "2026-12-16",
+  "linear": "BEL-397",
+  "wave": "bm-bench-v2-wave2",
+  "suite": "BM-Realtime R2 + BM-Model M2b Real-SA v2",
+  "provenance": "self-measured",
+  "compositeScore": null,
+  "strictlySeparateFromR1": true,
+  "silentExecution": true,
+  "freeCreditSpendUsd": 0,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "budgetCapUsd": 0.25,
+  "costSummaryUsd": {
+    "m2bNonFleursV2Usd": 0.114498,
+    "realtimeSubtitlesR2Usd": 0.06029,
+    "combinedBel397Usd": 0.174788,
+    "freeCreditUsd": 0
+  },
+  "artifacts": {
+    "report": "docs/qa/experiments/bm-bench-r2-subtitles-20261216/REPORT.md",
+    "humanReviewSheet": "docs/qa/experiments/bm-bench-r2-subtitles-20261216/human-review-sheet-20.md",
+    "checksums": "docs/qa/experiments/bm-bench-r2-subtitles-20261216/SHA256SUMS",
+    "realtimeSubtitlesLedger": "bench/results/realtime-subtitles-v1.json",
+    "nonFleursV2Ledger": "bench/results/models/model-mt-nonfleurs-v2.json",
+    "nonFleursV2Dataset": "eval/bench/datasets/p-correct-nonfleurs-v2.json",
+    "chartSvg": "bench/results/charts/bm-realtime-r2-subtitles.svg",
+    "realtimeRunner": "eval/bench/runners/realtime-subtitles.js",
+    "nonFleursV2Runner": "eval/bench/runners/model-mt-nonfleurs-v2.js",
+    "saBatchSwift": "eval/bench/runners/sa-batch-mac.swift"
+  },
+  "headlineMetrics": {
+    "r2": {
+      "e2eClips": 20,
+      "utteranceRowsEmitted": 47,
+      "latFirstVisibleP50Ms": 1300,
+      "latFirstVisibleP90Ms": 2000,
+      "latPassP50Ms": 467,
+      "latPassP90Ms": 719,
+      "revisionChurnMean": 17.2,
+      "revisionChurnP90": 20,
+      "blankBarFlashesShort20": 79,
+      "cleanE2eJudgePassPct": 20,
+      "snr15E2eJudgePassPct": 0,
+      "snr8E2eJudgePassPct": 0,
+      "cleanBatchControlEnWerPct": 4.82,
+      "cleanStreamBridgeEnWerPct": 18.07,
+      "snr15MaxUtterCutSharePct": 100,
+      "snr8MaxUtterCutSharePct": 100,
+      "enduranceDurationSec": 915.88,
+      "enduranceSaRtf": 0.0259,
+      "enduranceSaPeakRssMb": 60.41,
+      "enduranceSilentDrops": 0,
+      "totalLeakedTimersAfterEnd": 0,
+      "layoutCaptionCompliancePct": 100,
+      "macBarDefault760TwoLinePct": 100
+    },
+    "m2bNonFleursV2": {
+      "itemCount": 16,
+      "fleursItemCount": 0,
+      "ascendItemCount": 0,
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "realSaEnWerPct": 14.85,
+      "realSaZhCerPct": 18.19,
+      "models": {
+        "openrouter-gemini-3.7-flash": 93.8,
+        "dashscope-qwen3.8-max": 87.5,
+        "dashscope-qwen-plus": 81.3,
+        "deepseek-v4-flash": 75.0
+      },
+      "v1SyntheticCeilingBroken": true,
+      "verdictCode": "real-sa-modest-gemini-lead-below-fleurs-gap"
+    }
+  },
+  "productionBugsUncovered": [
+    "PROD-R2-01",
+    "PROD-R2-02",
+    "PROD-R2-03",
+    "PROD-R2-04",
+    "PROD-R2-05",
+    "PROD-R2-06"
+  ]
+}
