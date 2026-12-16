@@ -39,6 +39,7 @@
     "bench:docs": "node eval/bench/runners/docs-mt.js",
     "bench:tts": "node eval/bench/runners/model-tts.js",
     "bench:nonfleurs": "node eval/bench/runners/model-mt-nonfleurs.js",
+    "bench:comp:web": "node eval/bench/runners/comp-web.js",
     "store:stats": "node scripts/store-stats.js",
     "digest": "node scripts/growth-digest.js",
     "test:smoke": "node scripts/verify-extension-smoke.js",

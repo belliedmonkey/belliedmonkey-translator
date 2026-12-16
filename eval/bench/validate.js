@@ -7,6 +7,10 @@ const ROOT = path.join(__dirname, '..', '..');
 const VALID_SUITES = ['BM-Model', 'BM-Realtime', 'BM-Web', 'BM-Docs', 'BM-UX'];
 const VALID_TRACKS = new Set(['Track-P', 'Track-R', 'Track-S']);
 const VALID_PROVENANCE = new Set(['self-measured', 'third-party', 'vendor-reported']);
+const VALID_EXTERNAL_PROVENANCE = new Set(['third-party', 'vendor-reported']);
+const VALID_SPEC_PROVENANCE = new Set(['self-measured', 'verified-product-spec']);
+const VALID_REGION_SCOPE = new Set(['global', 'china', 'both']);
+const VALID_BATTLEGROUNDS = new Set(['C1.1', 'C1.2', 'C1.3', 'C1.4', 'C1.5']);
 const VALID_STATUS = new Set(['measured', 'partial', 'structural-only', 'phase1-ready', 'phase2-planned']);
 const SECRET_PATTERNS = [
   /\/workspace\//,
@@ -190,6 +194,126 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     errors.push(...checkTextHygiene(JSON.stringify(nf), 'model-mt-nonfleurs-v1'));
   }
 
+  const compVendorPath = path.join(rootDir, 'bench', 'results', 'competitive', 'vendor-reported-paid-v1.json');
+  if (fs.existsSync(compVendorPath)) {
+    const cv = JSON.parse(fs.readFileSync(compVendorPath, 'utf8'));
+    errors.push(...validateCompetitiveVendorDossier(cv));
+  }
+
+  const compWebPath = path.join(rootDir, 'bench', 'results', 'competitive', 'web-v1.json');
+  if (fs.existsSync(compWebPath)) {
+    const cw = JSON.parse(fs.readFileSync(compWebPath, 'utf8'));
+    errors.push(...validateCompetitiveWebLedger(cw, rootDir));
+  }
+
+  return errors;
+}
+
+function validateCompetitiveVendorDossier(doc) {
+  const errors = [];
+  const fail = (msg) => errors.push(`competitive/vendor-reported-paid-v1: ${msg}`);
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return ['competitive/vendor-reported-paid-v1: must be JSON object'];
+  if (doc.schema !== 'belliedmonkey.bm-bench-comp-vendor.v1') fail('invalid schema');
+  if (doc.compositeScore !== null) fail('compositeScore must be null');
+  if (doc.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (doc.costUsd !== 0) fail('costUsd must be 0');
+  if (doc.provenanceScope !== 'external-only') fail('provenanceScope must be external-only');
+
+  if (!Array.isArray(doc.entries) || doc.entries.length === 0) {
+    fail('entries must be non-empty');
+  } else {
+    for (const e of doc.entries) {
+      if (!e.id || !e.vendor || !e.product) fail(`entry missing id/vendor/product: ${e && e.id}`);
+      if (!VALID_BATTLEGROUNDS.has(e.battleground)) fail(`entry ${e.id}: invalid battleground "${e.battleground}"`);
+      if (!VALID_EXTERNAL_PROVENANCE.has(e.provenance)) {
+        fail(`entry ${e.id}: provenance must be vendor-reported or third-party (got "${e.provenance}") — never blend self-measured`);
+      }
+      if (typeof e.chinaAvailable !== 'boolean') fail(`entry ${e.id}: chinaAvailable must be boolean`);
+      if (!VALID_REGION_SCOPE.has(e.regionScope)) fail(`entry ${e.id}: invalid regionScope "${e.regionScope}"`);
+      if (!e.sourceUrl || !/^https:\/\//.test(e.sourceUrl)) fail(`entry ${e.id}: missing https sourceUrl`);
+      if (!Array.isArray(e.methodologyCaveats) || e.methodologyCaveats.length === 0) {
+        fail(`entry ${e.id}: methodologyCaveats must be non-empty`);
+      }
+    }
+  }
+
+  if (!Array.isArray(doc.competitorStrengths) || doc.competitorStrengths.length === 0) {
+    fail('competitorStrengths must be non-empty (mandatory honesty disclosure)');
+  } else {
+    for (const s of doc.competitorStrengths) {
+      if (!VALID_BATTLEGROUNDS.has(s.battleground)) fail(`competitorStrengths invalid battleground "${s.battleground}"`);
+      if (!s.competitor || !s.area || !s.detail) fail(`competitorStrengths entry incomplete (${s.competitor})`);
+      if (typeof s.chinaAvailable !== 'boolean') fail(`competitorStrengths (${s.competitor}): chinaAvailable must be boolean`);
+      if (!VALID_REGION_SCOPE.has(s.regionScope)) fail(`competitorStrengths (${s.competitor}): invalid regionScope "${s.regionScope}"`);
+    }
+  }
+
+  errors.push(...checkTextHygiene(JSON.stringify(doc), 'competitive/vendor-reported-paid-v1'));
+  return errors;
+}
+
+function validateCompetitiveWebLedger(doc, rootDir = ROOT) {
+  const errors = [];
+  const fail = (msg) => errors.push(`competitive/web-v1: ${msg}`);
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return ['competitive/web-v1: must be JSON object'];
+  if (doc.schema !== 'belliedmonkey.bm-bench-comp-web.v1') fail('invalid schema');
+  if (doc.battleground !== 'C1.1') fail('battleground must be C1.1');
+  if (doc.compositeScore !== null) fail('compositeScore must be null');
+  if (doc.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (doc.costUsd !== 0) fail('costUsd must be 0');
+
+  if (!doc.selfMeasured || doc.selfMeasured.provenance !== 'self-measured') {
+    fail('selfMeasured.provenance must be self-measured');
+  } else if (!doc.selfMeasured.belliedMonkey || !Array.isArray(doc.selfMeasured.belliedMonkey.scenarios)
+    || doc.selfMeasured.belliedMonkey.scenarios.length !== 12) {
+    fail('selfMeasured.belliedMonkey.scenarios must have 12 entries');
+  }
+
+  if (!Array.isArray(doc.freeTierCapabilityMatrix) || doc.freeTierCapabilityMatrix.length === 0) {
+    fail('freeTierCapabilityMatrix must be non-empty');
+  } else {
+    for (const row of doc.freeTierCapabilityMatrix) {
+      if (!row.id || !row.name) fail(`freeTierCapabilityMatrix row missing id/name`);
+      if (typeof row.chinaAvailable !== 'boolean') fail(`freeTierCapabilityMatrix ${row.id}: chinaAvailable must be boolean`);
+      if (!VALID_REGION_SCOPE.has(row.regionScope)) fail(`freeTierCapabilityMatrix ${row.id}: invalid regionScope "${row.regionScope}"`);
+      if (!VALID_SPEC_PROVENANCE.has(row.provenance)) fail(`freeTierCapabilityMatrix ${row.id}: invalid provenance "${row.provenance}"`);
+      if (row.liveRunStatus !== 'measured' && row.provenance === 'self-measured') {
+        fail(`freeTierCapabilityMatrix ${row.id}: non-measured competitor must not claim provenance="self-measured"`);
+      }
+      if (!row.officialSpecUrl || !/^https:\/\//.test(row.officialSpecUrl)) {
+        fail(`freeTierCapabilityMatrix ${row.id}: missing https officialSpecUrl`);
+      }
+    }
+  }
+
+  if (!doc.vendorReportedPaidTiers || doc.vendorReportedPaidTiers.provenanceScope !== 'external-only'
+    || !Array.isArray(doc.vendorReportedPaidTiers.entries) || doc.vendorReportedPaidTiers.entries.length === 0) {
+    fail('vendorReportedPaidTiers must be external-only with non-empty entries');
+  } else {
+    if (doc.vendorReportedPaidTiers.ledgerRef && !fs.existsSync(path.join(rootDir, doc.vendorReportedPaidTiers.ledgerRef))) {
+      fail(`missing vendorReportedPaidTiers.ledgerRef: ${doc.vendorReportedPaidTiers.ledgerRef}`);
+    }
+    for (const e of doc.vendorReportedPaidTiers.entries) {
+      if (!VALID_EXTERNAL_PROVENANCE.has(e.provenance)) {
+        fail(`vendorReportedPaidTiers ${e.id}: provenance must be vendor-reported or third-party (got "${e.provenance}")`);
+      }
+      if (typeof e.chinaAvailable !== 'boolean') fail(`vendorReportedPaidTiers ${e.id}: chinaAvailable must be boolean`);
+      if (!VALID_REGION_SCOPE.has(e.regionScope)) fail(`vendorReportedPaidTiers ${e.id}: invalid regionScope "${e.regionScope}"`);
+      if (!e.sourceUrl || !/^https:\/\//.test(e.sourceUrl)) fail(`vendorReportedPaidTiers ${e.id}: missing https sourceUrl`);
+    }
+  }
+
+  if (!Array.isArray(doc.competitorStrengths) || doc.competitorStrengths.length === 0) {
+    fail('competitorStrengths must be non-empty (mandatory honesty disclosure)');
+  } else {
+    for (const s of doc.competitorStrengths) {
+      if (!s.competitor || !s.area || !s.detail) fail('competitorStrengths entry missing competitor/area/detail');
+      if (typeof s.chinaAvailable !== 'boolean') fail(`competitorStrengths (${s.competitor}): chinaAvailable must be boolean`);
+      if (!VALID_REGION_SCOPE.has(s.regionScope)) fail(`competitorStrengths (${s.competitor}): invalid regionScope "${s.regionScope}"`);
+    }
+  }
+
+  errors.push(...checkTextHygiene(JSON.stringify(doc), 'competitive/web-v1'));
   return errors;
 }
 
@@ -198,8 +322,12 @@ module.exports = {
   VALID_SUITES,
   VALID_TRACKS,
   VALID_PROVENANCE,
+  VALID_EXTERNAL_PROVENANCE,
+  VALID_REGION_SCOPE,
   checkTextHygiene,
   compareSemver,
   resolveActiveLedgerPath,
   validateLedger,
+  validateCompetitiveVendorDossier,
+  validateCompetitiveWebLedger,
 };

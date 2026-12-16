@@ -270,10 +270,10 @@ describe('BM-Bench Phase 3 — 48h Candidate Model Runner (--dry-run & BYOK Guar
 });
 
 describe('BM-Bench Phase 3 — PNG Exporter, Community PR Kit, Post #06 & CLI Scripts (BEL-385)', () => {
-  test('PNG exporter parses all 4 SVG dimensions, validates PNG headers, and .gitignore excludes bench/results/charts/png/', () => {
+  test('PNG exporter parses all SVG chart dimensions, validates PNG headers, and .gitignore excludes bench/results/charts/png/', () => {
     const chartDir = path.join(ROOT, 'bench', 'results', 'charts');
     const svgs = fs.readdirSync(chartDir).filter((f) => f.endsWith('.svg')).sort();
-    eq(svgs.length, 4);
+    ok(svgs.length >= 4, `expected at least 4 SVG charts, got ${svgs.length}`);
     for (const f of svgs) {
       const dims = ExportPng.parseSvgDimensions(fs.readFileSync(path.join(chartDir, f), 'utf8'), f);
       ok(dims.width >= 860 && dims.height >= 400, `unexpected dimensions for ${f}: ${JSON.stringify(dims)}`);
