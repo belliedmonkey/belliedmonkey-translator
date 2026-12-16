@@ -1,0 +1,5 @@
+c3e07fab7bb5f87a1f07130b7b08a5464fedce5d7c8f62ef743f84a7188ff1c3  docs/qa/experiments/bm-bench-l1-learn-20261216/REPORT.md
+06552bcf8ae27eb0619b705f6494c117c4e97c8fdb1a391f684ca1831de58aec  docs/qa/experiments/bm-bench-l1-learn-20261216/MANIFEST.json
+3e7cc968d2c85861f6f395e0752aed6af2e3801b62533ba7503deafe8409a344  eval/bench/datasets/learn-public-v1.json
+02d2a8a662ad59e4e44c3fafb11299d6d1656a16b08d921d67cbe81aca0dafce  bench/results/learn-v1.json
+99fd2832dfed896658de07d8affec8f2782bc9a89d52d92df8f350b60d0218ce  bench/results/charts/bm-learn-l1.svg

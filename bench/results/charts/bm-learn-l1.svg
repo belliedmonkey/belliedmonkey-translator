@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="786" viewBox="0 0 980 786" role="img" aria-label="BelliedMonkey BM-Learn L1 Foreign-Language Learning Benchmark">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#191513"/>
+      <stop offset="100%" stop-color="#120F0E"/>
+    </linearGradient>
+  </defs>
+  <rect width="980" height="786" rx="14" fill="url(#bg)" stroke="#2E2723" stroke-width="1.2"/>
+  <rect x="26" y="22" width="126" height="22" rx="11" fill="#2F1F16" stroke="#C67139" stroke-width="1"/>
+  <text x="89" y="37" text-anchor="middle" fill="#E89B63" font-size="11" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BM-LEARN L1 · v2</text>
+  <text x="164" y="38" fill="#F4EFEA" font-size="17" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Foreign-Language Learning End-to-End Benchmark (v1.23.7)</text>
+  <text x="26" y="64" fill="#A89E96" font-size="11.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Real production modules · 6 independent sub-modules (no composite score) · BYOK $0.0442 · Free credit $0.00 · humanAudit=0</text>
+  <line x1="26" y1="84" x2="954" y2="84" stroke="#292320" stroke-width="1"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+  <g transform="translate(26,104)">
+    <rect width="300" height="110" rx="10" fill="#211C19" stroke="#322B26" stroke-width="1"/>
+    <text x="14" y="23" fill="#E89B63" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">L1.1</text>
+    <text x="48" y="23" fill="#F4EFEA" font-size="11.8" font-weight="600">Align &amp; Collect</text>
+    <rect x="214" y="10" width="74" height="19" rx="9.5" fill="#18221D" stroke="#F59E0B" stroke-opacity="0.55" stroke-width="0.9"/>
+    <text x="251" y="23" text-anchor="middle" fill="#F59E0B" font-size="9.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">BAN-30 OK</text>
+    <text x="14" y="56" fill="#F4EFEA" font-size="22" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">57/64</text>
+    <text x="14" y="78" fill="#C7BEB6" font-size="10.1">Exact 89.06% · Fallback 3 · Corrupt 4</text>
+    <text x="14" y="96" fill="#9E948C" font-size="9.9">Mismatch guard 100% · Sink +2.143ms</text>
+  </g>
+  <g transform="translate(340,104)">
+    <rect width="300" height="110" rx="10" fill="#211C19" stroke="#322B26" stroke-width="1"/>
+    <text x="14" y="23" fill="#E89B63" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">L1.2</text>
+    <text x="48" y="23" fill="#F4EFEA" font-size="11.8" font-weight="600">AI Sentence Notes</text>
+    <rect x="214" y="10" width="74" height="19" rx="9.5" fill="#18221D" stroke="#60A5FA" stroke-opacity="0.55" stroke-width="0.9"/>
+    <text x="251" y="23" text-anchor="middle" fill="#60A5FA" font-size="9.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">$0.0432</text>
+    <text x="14" y="56" fill="#F4EFEA" font-size="22" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">6 models</text>
+    <text x="14" y="78" fill="#C7BEB6" font-size="10.1">Top strict ground: 87.5% (n=24)</text>
+    <text x="14" y="96" fill="#9E948C" font-size="9.9">JSON 1st-pass 100% · Safari und 0 wrong-side</text>
+  </g>
+  <g transform="translate(654,104)">
+    <rect width="300" height="110" rx="10" fill="#211C19" stroke="#322B26" stroke-width="1"/>
+    <text x="14" y="23" fill="#E89B63" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">L1.3</text>
+    <text x="48" y="23" fill="#F4EFEA" font-size="11.8" font-weight="600">Exercises &amp; Grade</text>
+    <rect x="214" y="10" width="74" height="19" rx="9.5" fill="#18221D" stroke="#4ADE80" stroke-opacity="0.55" stroke-width="0.9"/>
+    <text x="251" y="23" text-anchor="middle" fill="#4ADE80" font-size="9.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">LIVE STT</text>
+    <text x="14" y="56" fill="#F4EFEA" font-size="22" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100%</text>
+    <text x="14" y="78" fill="#C7BEB6" font-size="10.1">Write 24/24 · Speak 24/24 · Pack 10/10</text>
+    <text x="14" y="96" fill="#9E948C" font-size="9.9">The-&gt;a 0.8889 (middle) · STT 4/4 x2</text>
+  </g>
+  <g transform="translate(26,228)">
+    <rect width="300" height="110" rx="10" fill="#211C19" stroke="#322B26" stroke-width="1"/>
+    <text x="14" y="23" fill="#E89B63" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">L1.4</text>
+    <text x="48" y="23" fill="#F4EFEA" font-size="11.8" font-weight="600">Scheduler (180d)</text>
+    <rect x="214" y="10" width="74" height="19" rx="9.5" fill="#18221D" stroke="#F59E0B" stroke-opacity="0.55" stroke-width="0.9"/>
+    <text x="251" y="23" text-anchor="middle" fill="#F59E0B" font-size="9.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">AVALANCHE</text>
+    <text x="14" y="56" fill="#F4EFEA" font-size="22" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0 viol</text>
+    <text x="14" y="78" fill="#C7BEB6" font-size="10.1">Peak due: L 1425 · H 6401 · Lapse 1307</text>
+    <text x="14" y="96" fill="#9E948C" font-size="9.9">UTC exact · R-&gt;L 4.39d-&gt;W 41.18d · Trap 16r</text>
+  </g>
+  <g transform="translate(340,228)">
+    <rect width="300" height="110" rx="10" fill="#211C19" stroke="#322B26" stroke-width="1"/>
+    <text x="14" y="23" fill="#E89B63" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">L1.5</text>
+    <text x="48" y="23" fill="#F4EFEA" font-size="11.8" font-weight="600">Driving Playback</text>
+    <rect x="214" y="10" width="74" height="19" rx="9.5" fill="#18221D" stroke="#4ADE80" stroke-opacity="0.55" stroke-width="0.9"/>
+    <text x="251" y="23" text-anchor="middle" fill="#4ADE80" font-size="9.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0 STALL</text>
+    <text x="14" y="56" fill="#F4EFEA" font-size="22" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100%</text>
+    <text x="14" y="78" fill="#C7BEB6" font-size="10.1">50c cache 100% · 0 net fetch · 4x conc</text>
+    <text x="14" y="96" fill="#9E948C" font-size="9.9">Plan 0 net · 0 dup synth · SM 6/6</text>
+  </g>
+  <g transform="translate(654,228)">
+    <rect width="300" height="110" rx="10" fill="#211C19" stroke="#322B26" stroke-width="1"/>
+    <text x="14" y="23" fill="#E89B63" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">L1.6</text>
+    <text x="48" y="23" fill="#F4EFEA" font-size="11.8" font-weight="600">Sync &amp; 50MB Quota</text>
+    <rect x="214" y="10" width="74" height="19" rx="9.5" fill="#18221D" stroke="#F59E0B" stroke-opacity="0.55" stroke-width="0.9"/>
+    <text x="251" y="23" text-anchor="middle" fill="#F59E0B" font-size="9.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">BAN-34 0/0</text>
+    <text x="14" y="56" fill="#F4EFEA" font-size="22" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">142ms</text>
+    <text x="14" y="78" fill="#C7BEB6" font-size="10.1">10k push 142ms · pull 461ms · 77.59B/c</text>
+    <text x="14" y="96" fill="#9E948C" font-size="9.9">50MB 0 drop · Proj 3.33MB/yr (~15y)</text>
+  </g>
+  </g>
+  <line x1="26" y1="364" x2="954" y2="364" stroke="#292320" stroke-width="1"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+    <text x="26" y="390" fill="#F4EFEA" font-size="13.5" font-weight="700">L1.2 Live AI Sentence Notes — Strict 100% Verbatim Source-Grounded Rate, P50 Latency &amp; Cost per 1k Cards</text>
+    <text x="356" y="412" fill="#A89E96" font-size="10.5" font-weight="600">100% Verbatim Source-Grounded Cards</text>
+    <text x="634" y="412" fill="#A89E96" font-size="10.5" font-weight="600">Latency P50 (lower is better)</text>
+    <text x="954" y="412" text-anchor="end" fill="#A89E96" font-size="10.5" font-weight="600">Cost / 1k cards</text>
+  <g transform="translate(0,426)">
+    <text x="26" y="16" fill="#F4EFEA" font-size="12" font-weight="600">qwen3.8-max (DashScope CN)</text>
+    <text x="26" y="32" fill="#9E948C" font-size="10">JSON 100% · Gate 100% · Slips 3 · Entry 98.0%</text>
+    <rect x="356" y="7" width="195" height="14" rx="4" fill="#2A231F"/>
+    <rect x="356" y="7" width="171" height="14" rx="4" fill="#4ADE80"/>
+    <text x="560" y="18" fill="#4ADE80" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">87.5%</text>
+    <rect x="634" y="7" width="155" height="14" rx="4" fill="#2A231F"/>
+    <rect x="634" y="7" width="124" height="14" rx="4" fill="#60A5FA"/>
+    <text x="798" y="18" fill="#93C5FD" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">5314ms</text>
+    <text x="954" y="18" text-anchor="end" fill="#E89B63" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">$0.40/1k</text>
+  </g>
+  <g transform="translate(0,470)">
+    <text x="26" y="16" fill="#F4EFEA" font-size="12" font-weight="600">deepseek-v4-flash (DeepSeek)</text>
+    <text x="26" y="32" fill="#9E948C" font-size="10">JSON 100% · Gate 100% · Slips 6 · Entry 93.8%</text>
+    <rect x="356" y="7" width="195" height="14" rx="4" fill="#2A231F"/>
+    <rect x="356" y="7" width="146" height="14" rx="4" fill="#FBBF24"/>
+    <text x="560" y="18" fill="#FBBF24" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">75.0%</text>
+    <rect x="634" y="7" width="155" height="14" rx="4" fill="#2A231F"/>
+    <rect x="634" y="7" width="39" height="14" rx="4" fill="#60A5FA"/>
+    <text x="798" y="18" fill="#93C5FD" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1682ms</text>
+    <text x="954" y="18" text-anchor="end" fill="#E89B63" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">$0.16/1k</text>
+  </g>
+  <g transform="translate(0,514)">
+    <text x="26" y="16" fill="#F4EFEA" font-size="12" font-weight="600">qwen3.7-plus (QwenCloud Global)</text>
+    <text x="26" y="32" fill="#9E948C" font-size="10">JSON 100% · Gate 100% · Slips 8 · Entry 92.8%</text>
+    <rect x="356" y="7" width="195" height="14" rx="4" fill="#2A231F"/>
+    <rect x="356" y="7" width="130" height="14" rx="4" fill="#FBBF24"/>
+    <text x="560" y="18" fill="#FBBF24" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">66.7%</text>
+    <rect x="634" y="7" width="155" height="14" rx="4" fill="#2A231F"/>
+    <rect x="634" y="7" width="100" height="14" rx="4" fill="#60A5FA"/>
+    <text x="798" y="18" fill="#93C5FD" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">4280ms</text>
+    <text x="954" y="18" text-anchor="end" fill="#E89B63" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">$0.29/1k</text>
+  </g>
+  <g transform="translate(0,558)">
+    <text x="26" y="16" fill="#F4EFEA" font-size="12" font-weight="600">gemini-3.7-flash (OpenRouter)</text>
+    <text x="26" y="32" fill="#9E948C" font-size="10">JSON 100% · Gate 100% · Slips 9 · Entry 93.7%</text>
+    <rect x="356" y="7" width="195" height="14" rx="4" fill="#2A231F"/>
+    <rect x="356" y="7" width="122" height="14" rx="4" fill="#FBBF24"/>
+    <text x="560" y="18" fill="#FBBF24" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">62.5%</text>
+    <rect x="634" y="7" width="155" height="14" rx="4" fill="#2A231F"/>
+    <rect x="634" y="7" width="70" height="14" rx="4" fill="#60A5FA"/>
+    <text x="798" y="18" fill="#93C5FD" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3000ms</text>
+    <text x="954" y="18" text-anchor="end" fill="#E89B63" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">$0.79/1k</text>
+  </g>
+  <g transform="translate(0,602)">
+    <text x="26" y="16" fill="#F4EFEA" font-size="12" font-weight="600">qwen3.8-flash (DashScope CN)</text>
+    <text x="26" y="32" fill="#9E948C" font-size="10">JSON 100% · Gate 100% · Slips 10 · Entry 90.9%</text>
+    <rect x="356" y="7" width="195" height="14" rx="4" fill="#2A231F"/>
+    <rect x="356" y="7" width="114" height="14" rx="4" fill="#F87171"/>
+    <text x="560" y="18" fill="#F87171" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">58.3%</text>
+    <rect x="634" y="7" width="155" height="14" rx="4" fill="#2A231F"/>
+    <rect x="634" y="7" width="63" height="14" rx="4" fill="#60A5FA"/>
+    <text x="798" y="18" fill="#93C5FD" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">2701ms</text>
+    <text x="954" y="18" text-anchor="end" fill="#E89B63" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">$0.04/1k</text>
+  </g>
+  <g transform="translate(0,646)">
+    <text x="26" y="16" fill="#F4EFEA" font-size="12" font-weight="600">qwen-plus (DashScope CN default)</text>
+    <text x="26" y="32" fill="#9E948C" font-size="10">JSON 100% · Gate 100% · Slips 13 · Entry 89.8%</text>
+    <rect x="356" y="7" width="195" height="14" rx="4" fill="#2A231F"/>
+    <rect x="356" y="7" width="89" height="14" rx="4" fill="#F87171"/>
+    <text x="560" y="18" fill="#F87171" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">45.8%</text>
+    <rect x="634" y="7" width="155" height="14" rx="4" fill="#2A231F"/>
+    <rect x="634" y="7" width="155" height="14" rx="4" fill="#60A5FA"/>
+    <text x="798" y="18" fill="#93C5FD" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">6637ms</text>
+    <text x="954" y="18" text-anchor="end" fill="#E89B63" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">$0.11/1k</text>
+  </g>
+  </g>
+  <rect x="26" y="722" width="928" height="32" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
+  <text x="40" y="742" fill="#E5DCD5" font-size="10.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Prod findings: <tspan fill="#FBBF24" font-weight="700">L1.1</tspan> ASCII &quot; OPENERS (4) + mid-abbr · <tspan fill="#FBBF24" font-weight="700">L1.2</tspan> some() slips · <tspan fill="#FBBF24" font-weight="700">L1.4</tspan> ease-hell (16r) · <tspan fill="#FBBF24" font-weight="700">L1.6</tspan> 50MB blocks reviews</text>
+  <text x="26" y="772" fill="#857B74" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Provenance: self-measured · Frozen dataset learn-public-v1.json (CC0-1.0) · bench/results/learn-v1.json · Generated 2026-12-16</text>
+</svg>

@@ -206,6 +206,21 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     errors.push(...validateCompetitiveWebLedger(cw, rootDir));
   }
 
+  const learnPath = path.join(rootDir, 'bench', 'results', 'learn-v1.json');
+  if (fs.existsSync(learnPath)) {
+    const learn = JSON.parse(fs.readFileSync(learnPath, 'utf8'));
+    errors.push(...validateLearnLedger(learn, rootDir));
+  }
+
+  const learnSvgPath = path.join(rootDir, 'bench', 'results', 'charts', 'bm-learn-l1.svg');
+  if (fs.existsSync(learnSvgPath)) {
+    const svg = fs.readFileSync(learnSvgPath, 'utf8');
+    if (!svg.startsWith('<svg ') || !svg.trim().endsWith('</svg>')) {
+      fail('bm-learn-l1.svg: invalid SVG document');
+    }
+    errors.push(...checkTextHygiene(svg, 'bm-learn-l1.svg'));
+  }
+
   return errors;
 }
 
@@ -317,6 +332,78 @@ function validateCompetitiveWebLedger(doc, rootDir = ROOT) {
   return errors;
 }
 
+const LEARN_SUBMODULES = [
+  'L1_1_alignCollect',
+  'L1_2_aiNotes',
+  'L1_3_exercisesGrading',
+  'L1_4_schedulerSimulation',
+  'L1_5_drivingPlayback',
+  'L1_6_syncQuotaStress',
+];
+
+function validateLearnLedger(learn) {
+  const errors = [];
+  const fail = (msg) => errors.push(`learn-v1: ${msg}`);
+  if (!learn || typeof learn !== 'object' || Array.isArray(learn)) {
+    return ['learn-v1: must be a JSON object'];
+  }
+  if (learn.schema !== 'belliedmonkey.bm-bench-learn.v1') fail('invalid schema');
+  if (learn.compositeScore !== null) fail('compositeScore must stay null');
+  if (learn.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (!learn.costLedgerUsd || learn.costLedgerUsd.freeCreditUsd !== 0) fail('costLedgerUsd.freeCreditUsd must be 0');
+  if (typeof learn.costUsd !== 'number' || learn.costUsd < 0 || learn.costUsd > 0.20) {
+    fail(`costUsd out of [0, 0.20] cap (${learn.costUsd})`);
+  }
+  if (!VALID_PROVENANCE.has(learn.provenance)) fail(`invalid provenance "${learn.provenance}"`);
+  if (typeof learn.humanAuditCount !== 'number' || learn.humanAuditCount < 0) fail('humanAuditCount must be >= 0');
+
+  const subs = learn.submodules;
+  if (!subs || typeof subs !== 'object') {
+    fail('submodules missing');
+  } else {
+    for (const key of LEARN_SUBMODULES) {
+      const s = subs[key];
+      if (!s || typeof s !== 'object') { fail(`missing submodule ${key}`); continue; }
+      if (!VALID_PROVENANCE.has(s.provenance)) fail(`${key}: invalid provenance`);
+      if (!VALID_TRACKS.has(s.datasetTrack)) fail(`${key}: invalid datasetTrack`);
+      if (typeof s.humanAuditCount !== 'number' || s.humanAuditCount < 0) fail(`${key}: invalid humanAuditCount`);
+      if (!Array.isArray(s.limitations) || s.limitations.length === 0) fail(`${key}: limitations must be non-empty`);
+    }
+    if (subs.L1_1_alignCollect && (!subs.L1_1_alignCollect.sinkInvariance || !subs.L1_1_alignCollect.sinkInvariance.byteIdenticalOnVsOff)) {
+      fail('L1_1_alignCollect: BAN-30 sinkInvariance.byteIdenticalOnVsOff must be true');
+    }
+    if (subs.L1_4_schedulerSimulation) {
+      if (subs.L1_4_schedulerSimulation.totalDailyNewCapViolations !== 0) fail('L1_4_schedulerSimulation: totalDailyNewCapViolations must be 0');
+      if (!subs.L1_4_schedulerSimulation.utcBoundaryStability || !subs.L1_4_schedulerSimulation.utcBoundaryStability.rolloverDeterministic) {
+        fail('L1_4_schedulerSimulation: utcBoundaryStability.rolloverDeterministic must be true');
+      }
+    }
+    if (subs.L1_5_drivingPlayback && subs.L1_5_drivingPlayback.decks) {
+      for (const dk of ['cards20', 'cards50']) {
+        const d = subs.L1_5_drivingPlayback.decks[dk];
+        if (!d || d.silentStalls !== 0 || d.writeNothingViolations !== 0) {
+          fail(`L1_5_drivingPlayback.${dk}: silentStalls and writeNothingViolations must be 0`);
+        }
+      }
+    }
+    if (subs.L1_6_syncQuotaStress) {
+      const s6 = subs.L1_6_syncQuotaStress;
+      if (!s6.concurrentTwoDevice || !s6.concurrentTwoDevice.convergedExact || s6.concurrentTwoDevice.silentDataLoss !== 0) {
+        fail('L1_6_syncQuotaStress: concurrentTwoDevice must converge with 0 silentDataLoss');
+      }
+      if (!s6.watermarkLoopFreedom || !s6.watermarkLoopFreedom.deviceAIdleAllZero || !s6.watermarkLoopFreedom.deviceBIdleAllZero) {
+        fail('L1_6_syncQuotaStress: BAN-34 idle syncs must be 0/0 on both devices');
+      }
+      if (!s6.quota50MbStress || s6.quota50MbStress.localSilentDataDrops !== 0 || !s6.quota50MbStress.pushedWatermarkHeld) {
+        fail('L1_6_syncQuotaStress: 50MB quota must have 0 localSilentDataDrops and hold pushed watermark');
+      }
+    }
+  }
+
+  errors.push(...checkTextHygiene(JSON.stringify(learn), 'learn-v1'));
+  return errors;
+}
+
 module.exports = {
   ROOT,
   VALID_SUITES,
@@ -330,4 +417,5 @@ module.exports = {
   validateLedger,
   validateCompetitiveVendorDossier,
   validateCompetitiveWebLedger,
+  validateLearnLedger,
 };
