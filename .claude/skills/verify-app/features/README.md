@@ -12,7 +12,7 @@ This directory is the maintained user-POV verification map for **BelliedMonkey T
 - Configure a non-free-Google provider (default **DeepSeek** from `.local/keys.md`, with `apiKeyOwner` set per BEL-257) for live translation paths (BAN-19). Use `--provider mock` only when explicitly isolating offline UI/layout/retry mechanics.
 - Use reproducible playback corpora (`.local/spike/conv/conv.wav`, `say -v Tingting` / `Samantha` / `Kanya`) for every speech/audio flow (BAN-20; never live human speech).
 - Unmute host speakers only during `--expect-audio` capture (`screencapture -A` records `-91 dB` while muted), then restore `output volume 88` + `output muted true` on teardown (`SUP-08`).
-- Allocate an absolute artifact directory `OUT_ABS="$(mkdir -p ".local/verify-app/$(date +%Y%m%d-%H%M%S)-<surface>-<slug>" && cd ".local/verify-app/..." && pwd)"` per run. Cleanup never deletes `$OUT_ABS`.
+- Allocate an absolute artifact directory `OUT_ABS="$(OUT=".local/verify-app/$(date +%Y%m%d-%H%M%S)-<surface>-<slug>"; mkdir -p "$OUT" && cd "$OUT" && pwd)"` per run. Cleanup never deletes `$OUT_ABS`.
 - Signed-in App features (`#signed-in`, `#app-settings`, `#app-listen`, `#app-docs`, `#app-drive`, `#review-view`) require an authenticated App session (`UX-24` login-first gate hides Home/Settings/Listen while on `#signed-out`). Automate sign-in with `helpers/auth-helper.mjs` (plus-alias `verify_email` in `.local/keys.md` + `gmail` CLI / `Mail.app` AX OTP or cached `verify_refresh_token[_cn]`; see [Automated Email Login](./auth-email-login.md)).
 
 ## Driving conventions
@@ -58,17 +58,17 @@ Each feature file starts with an H1 title and one paragraph describing user-visi
 - [Physical iPhone App & Live Audio](./iphone-app-live.md) — USB install + XCUITest `testDrive` + QuickTime + Mac A/V capture for Conversation PTT, Live Subtitles PiP, Now Playing cleanup, background/lockscreen, and upgrade storage persistence.
 - [Chrome Extension Webpage Translation](./chrome-webpage-translate.md) — throwaway Chrome via CDP `Extensions.loadUnpacked`, FAB `#mt-fab`, real toolbar popup, Wave 1 unified `options.html`, `#p-zh` same-language skip, UX-12 retry & `FailSurface` halts, and host-page parity.
 - [Chrome Extension YouTube Desktop Subtitles](./chrome-youtube-bilingual.md) — desktop YouTube top-right `#movie_player` split pill `#mt-yt-btn` (`[译 | ▾]`) → `#mt-yt-menu`, centered bilingual overlay (`#mt-yt-overlay`), ad/pre-start gating, fullscreen, and synchronized A/V review.
+- [Document Translation](./docs-translation.md) — Chrome Extension (`learn/docs.html` + `pdfjs-worker.mjs` / `pdfjs-polyfill.mjs`) & Host App (`#app-docs` + `window.__MT_PDFJS` `blob:` loader) with `pdfjs-dist@6.3.289`, page-scoped MT & IDB cache, `.docx`/`.md`/image support, and `doc_vision` / `$0.20` grant image blocks.
 
 ## Additional User-Facing Surfaces (Not Yet Mapped to Standalone Feature Recipes)
 
-Do **not** claim these surfaces are covered by the six recipes above (TST-03 / TST-04); use their companion automated E2E gates and track dedicated interactive feature files as they are added:
+Do **not** claim these surfaces are covered by the seven recipes above (TST-03 / TST-04); use their companion automated E2E gates and track dedicated interactive feature files as they are added:
 
 | Surface | Concrete Source Entry Points | Companion Gate |
 |---|---|---|
 | App 3-Screen Onboarding & Offline Pack Download + Extension 3-Screen Onboard | `src/app/firstrun.js`, `src/app/AppShell.jsx` (`#signed-out`, `#firstrun-packs`), `src/pages/onboard.jsx` (`welcome`/`engine`/`try`) | `npm run test:onboard`, `npm run test:signin`, `npm run test:app` |
 | Free `$0.20` Credit (`<GrantCard />`) & Apple / Google OAuth Sign-In | Free credit `<GrantCard />` claim/ledger flow & Apple/Google OAuth sign-in | `npm run test:grant`, `npm run test:oauth` |
 | macOS Quick Translate Panel, Global Hotkeys & Screenshot OCR (Matrix Row 10) | `src/app/quick-view.jsx` (`#quick-root`), `app/native/quick-panel.swift`, `hotkey.swift`, `screen-ocr.swift` | `npm run test:quick` |
-| Document Reader / Document Translation (PDF, DOCX, TXT, MD, Images) | `src/app/docs-view.jsx` (`#app-docs`), `extension/learn/docs.html`, `doc-reader.js`, `doc-core.js`, `doc-view.js` | `npm run test:docs` |
 | App Podcast Mode (`#app-drive`) + iOS Dynamic Island Live Activity | `src/app/driving-view.jsx`, `app/native/widget/LiveActivity.swift` | `npm run test:learn` |
 | Web Podcast / Spotify / Twitter-X Video / YouTube `/embed/` & Popup Tier-A ASR | `extension/content/content-podcast.js`, `content-twitter.js`, `asr-source.js`, `src/pages/popup.jsx` (`#asr-section`), `extension/popup/asr-entry.js` (`blob:` pre-gate) | `npm run test:asr` |
 | Learn / Review Multi-Device Sync, `.mtlearn` Backup & Full Wipe | `extension/learn/sync.js`, `chunk.js`, `backup.js`, `src/shared/settings/CorpusDataSection.jsx` | `npm run test:learn`, `test:sync`, `test:wipe`, `test:idb` |
