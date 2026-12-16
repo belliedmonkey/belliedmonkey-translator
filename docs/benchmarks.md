@@ -28,7 +28,7 @@ Traditional translation apps either publish cherry-picked marketing demos or ble
 
 | Track | Scope | Corpus | Status | Headline Self-Measured Facts | Full Evidence |
 |---|---|---|---|---|---|
-| **`BM-Model`** | Live API params, thinking-token tax, ASR/S2S & MT Pareto | `Track-P`, `Track-S` | `partial` (M1 & M3 measured · M2 queued) | **74 live probes / 16 hosts** (`19 adopted · 34 rejected`); **4 flagship/local models rejected** on head-to-head evals; M2 multi-model App-contract MT quality Pareto sweep ready in [`model-mt-public-v1.json`](../eval/bench/datasets/model-mt-public-v1.json) | [`docs/model-recommendations.md`](model-recommendations.md) · [`models/README.md`](../models/README.md) |
+| **`BM-Model`** | Live API params, thinking-token tax, ASR/S2S & MT Pareto | `Track-P`, `Track-S` | `measured` (M1–M3 measured · M4 TTS planned) | **74 live probes / 16 hosts**; **M2 9-model MT Pareto** (`972` calls, `1,568` dual-judge verdicts, `$0.94` BYOK): `deepseek-v4-flash` ties #1 `P_PAGE` (`98.1%`, `979ms`, `$0.0045/10k`) & #1 `P_SEG` (`100%`), `gemini-3.7-flash` leads `P_CORRECT` (`80.6%`) & overall (`89.8% ± 1.3pp`); **4 flagship/local models rejected** + **4 live bugs caught** | [`bm-bench-m2-mt-pareto`](qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md) · [`docs/model-recommendations.md`](model-recommendations.md) · [`models/README.md`](../models/README.md) |
 | **`BM-Realtime`** | Live Interpret & Live Subtitles E2E (kept separate) | `Track-P`, `Track-R` | `measured` (`zh/en` iPhone gate) | Physical iPhone (`DIAG_SYMS=0`, 4 rounds, `$0.0239`): `dup 0.00%`, `drop 4.08% → 0.76%`, `badCut 5.26% → 0.00%`, `fallback 10.53% → 1.33%`, `abbr2 1/4 → 4/4`, `lat.pass p50 2644 ms`; **218/218** Swift replay assertions | [`bel20-nondiag-effect-gate`](qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md) · [`e2e-b2c-noise`](qa/experiments/e2e-b2c-noise-20261118/REPORT.md) |
 | **`BM-Web`** | Bilingual webpages & video/podcast subtitles | `Track-R` | `structural-only` | **45/45** real headless Chrome layout fixtures pass, **0** per-site selectors in `DomSegmenter`, dark/light WCAG AA contrast gate green; webpage/subtitle semantic context queued for Phase 2 | [`docs/baselines/forms/web.md`](baselines/forms/web.md) · [`docs/verification-spec.md`](verification-spec.md) |
 | **`BM-Docs`** | PDF, DOCX & OCR document reader | `Track-P` | `structural-only` | Repeatable offline extraction verified on **4 UK OGL v3.0 docs**: Ofsted DOCX `14` tables / `65` rows / `254` cells / `rowspanSum 258`, PDF `9` data-table pages + ColSpan/RowSpan parity, DWP DOCX `139/139` list markers | [`docs/baselines/forms/documents.md`](baselines/forms/documents.md) · [`docs/baselines/protocol.md`](baselines/protocol.md) |
@@ -38,7 +38,34 @@ Traditional translation apps either publish cherry-picked marketing demos or ble
 
 ## 3. Deep-Dive Charts (Generated from Source Ledgers)
 
-### 3.1 Hidden Thinking-Token Tax Across Live LLM APIs (`BM-Model M1`)
+### 3.1 Multi-Model App-Contract Translation Pareto (`BM-Model M2`, 9 Live Models)
+
+Instead of quoting generic BLEU scores, `BM-Model M2` runs **9 live BYOK models across 5 providers** on BelliedMonkey's **3 exact production prompts** (`P_PAGE` webpage paragraphs, `P_CORRECT` real Apple SpeechAnalyzer noisy-ASR `T:/X:` repair+translate, and `P_SEG_PROMPT` streaming JSON segmentation with `force=true/false`) using our exact `build/model-params.config.js` request shapes, `N=3` repeats (`972` calls, `0` errors), deterministic `entity-check.js`, and calibrated dual blind judges (`openai/gpt-4.1-mini` + `qwen/qwen3-235b-a22b-2507`, `1,568/1,568` verdicts, **`$0.9408` BYOK / `$0.00` free credit**).
+
+<p align="center">
+  <img src="../bench/results/charts/bm-bench-mt-pareto.svg" alt="BM-Model M2 App-Contract Translation Quality vs Latency vs Cost Pareto" width="900">
+</p>
+
+| Model | Overall (`36 × N=3`) | `P_PAGE` (`18`) | `P_CORRECT` (`12`) | `P_SEG` (`6`) | `P_PAGE` P50 | Cost / 10k src chars | `entity-check` Fail | `威廉一世` Fidelity |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`google/gemini-3.7-flash`** *(OpenRouter)* | **89.8% ± 1.3pp** | 92.6% | **80.6%** *(see note)* | **100.0%** | 2,494 ms | `$0.0316` *(OR)* | 7.4% | 1/3 |
+| **`qwen-plus`** *(DashScope)* | **76.9% ± 1.7pp** | 90.7% | 47.2% | 94.4% | 3,317 ms | `$0.0025` *(est)* | 5.6% | 0/3 |
+| **`qwen3.8-max`** *(DashScope)* | **75.9% ± 1.7pp** | 96.3% | 47.2% | 72.2% | 3,071 ms | `$0.0116` *(est)* | **2.8%** | **3/3** |
+| **`qwen3.8-flash`** *(DashScope)* | **75.0% ± 1.5pp** | 96.3% | 44.4% | 72.2% | 1,670 ms | **`$0.0011`** *(est)* | 8.3% | 0/3 |
+| **`deepseek-v4-flash`** *(DeepSeek)* | **74.1% ± 1.3pp** | **98.1%** | 25.0% | **100.0%** | **979 ms** | `$0.0045` *(est)* | **2.8%** | **3/3** |
+| **`claude-haiku-4-5-20251001`** *(Anthropic)* | **74.1% ± 1.1pp** | 96.3% | 44.4% | 66.7% | 2,113 ms | `$0.0438` *(est)* | 5.6% | **3/3** |
+| **`google/gemini-3.1-flash-lite`** *(OpenRouter)* | **74.1% ± 1.9pp** | 87.0% | 47.2% | 88.9% | 1,786 ms | `$0.0253` *(OR)* | 6.5% | 0/3 |
+| **`qwen3.7-plus`** *(QwenCloud)* | **73.1% ± 1.7pp** | 94.4% | 41.7% | 72.2% | 3,119 ms | `$0.0099` *(est)* | 11.1% | 0/3 |
+| **`openai/gpt-5-mini`** *(OpenRouter)* | **68.5% ± 1.3pp** | **98.1%** | **16.7%** *(starved)* | 83.3% | 3,722 ms | `$0.0391` *(OR)* | 3.0% | **3/3** |
+
+- **4 live production bugs caught by running M2**:
+  1. `openai/gpt-5-mini` (OpenRouter) starved `15/36` (`41.7%`) of `512`-token `P_CORRECT` calls on reasoning (`448–512` thinking tokens, 9 completely empty outputs).
+  2. `google/gemini-3.1-flash-lite` matched `openrouter-thinking`'s `'google/gemini'` prefix, silently turning reasoning ON (`26,291` thinking tokens, inflating cost to `$0.0253/10k` and truncating a `P_SEG_PROMPT` JSON).
+  3. `moonshot-kimi-k2.6` rejected our `temperature: 0.3` default (`HTTP 400: only 0.6 is allowed`).
+  4. `dashscope-qwen-mt-turbo` returned `HTTP 404 model_not_found` on live DashScope.
+- **Honesty caveats**: `semanticHumanReview = 0` (40 blinded pairs exported in [`human-audit-worksheet.md`](qa/experiments/bm-bench-m2-mt-pareto-20261216/human-audit-worksheet.md)); `google/gemini-3.7-flash`'s `+33.4pp` `P_CORRECT` lead may combine genuine phonetic-context repair with potential pretraining overlap on Google's public FLEURS sentences — non-FLEURS held-out ASR clips are queued for Phase 2. Full report & manifest: [`bm-bench-m2-mt-pareto-20261216/REPORT.md`](qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md).
+
+### 3.2 Hidden Thinking-Token Tax Across Live LLM APIs (`BM-Model M1`)
 
 Across 74 live probes on 16 API hosts, untuned defaults on reasoning-capable models routinely starve our output token budget (`HTTP 200`, `0` output characters) or stall for 20–120 seconds. Worse, **the parameter syntax is host-dependent and sometimes inverted**: sending OpenRouter's `reasoning: { effort: "low" }` to non-thinking models (`deepseek-v4-flash`, `ernie`, `mistral-small`) actually *turned thinking ON* and made them 2–3× slower.
 
@@ -46,7 +73,7 @@ Across 74 live probes on 16 API hosts, untuned defaults on reasoning-capable mod
   <img src="../bench/results/charts/bm-bench-thinking-tax.svg" alt="Hidden Thinking-Token Tax Across Live Translation APIs" width="860">
 </p>
 
-### 3.2 Why We Rejected Flagship S2S & Local Models (`BM-Model M3`)
+### 3.3 Why We Rejected Flagship S2S & Local Models (`BM-Model M3`)
 
 We test flagship launches against our shipped routes before adopting them — and keep every rejection public with exact datasets, costs, and caveats:
 
@@ -73,7 +100,7 @@ Six hard-won methodology findings from our reproducible QA experiments ([`docs/q
 3. **LLM judges have a systematic proper-noun blind spot (`e2e-b1c` / `e2e-b2`)** — Even with two independent judges (union TPR `14/17`), all 3 misses were names, brands, and titles. Deterministic [`entity-check.js`](qa/checks/entity-check.js) runs at `$0` on every sample and caught `Glen Cushing → 格伦·卡辛` missed by both judges on gold input.
 4. **`seed=42` at `temperature=0` is ignored by live LLM APIs (`e2e-b2c`)** — 120 live probes proved endpoints accept `seed` with HTTP 200 yet return 2–5 distinct outputs in 6 repeats (`SE = ±3.4pp` at `N=1`). Formal MT runs require `N≥3` repeats aggregated via [`repro-aggregate.js`](qa/checks/repro-aggregate.js) reporting `mean ± SE` and `unstableItems`.
 5. **Offline file harnesses mismeasure live streaming latency (`BEL-112`)** — File-fed SpeechAnalyzer measured `~12s` while real Debug App mic measured `p50 1.32s / p90 2.19s`. Live latency is only measured on clean non-diagnostic builds (`DIAG_SYMS=0`).
-6. **Honest boundaries beat inflated claims (`SUP-13`)** — Every suite explicitly states what is *not* yet covered (`semanticHumanReview` counts, Tier 2 USB real-device RT pending, Phase 1 M2 MT Pareto queued).
+6. **Honest boundaries beat inflated claims (`SUP-13`)** — Every suite explicitly states what is *not* yet covered (`semanticHumanReview` counts, Tier 2 USB real-device RT pending, M2 40-item blind human sheet queued, M4 TTS MOS planned).
 
 ---
 
@@ -85,6 +112,7 @@ Zero external dependencies beyond Node.js ≥ 20:
 npm run bench:status      # Print all 5 BM-Bench tracks & current measured coverage
 npm run bench:validate    # Validate schema, evidence links, hygiene & SVG determinism
 npm run bench:build       # Regenerate bench/results/charts/*.svg from source ledgers
+node eval/bench/runners/model-mt.js --dry-run  # Verify M2 frozen Track-P dataset SHA256 & shapes ($0)
 node eval/baselines/check.js   # Verify 12x11 source wiring inventory & BEL-251 audit locks
 npm test                  # Run full unit suite incl. test/bm-bench.test.js & test/evaluations-index.test.js
 ```

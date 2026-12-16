@@ -1,0 +1,888 @@
+{
+  "schema": "belliedmonkey.bm-bench-model-mt.v1",
+  "id": "model-mt-v1",
+  "generatedOn": "2026-12-16",
+  "suite": "BM-Model",
+  "subSuite": "M2_translationPareto",
+  "track": "Track-P",
+  "provenance": "self-measured",
+  "datasetId": "model-mt-public-v1",
+  "datasetVersion": "2026-12-16-v1.0-frozen",
+  "datasetItemsSha256": "163ef9259da4c7f49809b283a5349da32a147f1a5bfabd6855b23e17bd1faed4",
+  "repeatsPerItem": 3,
+  "judges": {
+    "judge-a": "openai/gpt-4.1-mini",
+    "judge-b": "qwen/qwen3-235b-a22b-2507"
+  },
+  "judgePromptVersion": "unified-v1",
+  "judgePromptSkeletonSha256": "2fa67bbeecf7198bdb9096d4361b400588511f6794ae243a5c3a9cbf6ca56e50",
+  "semanticHumanReview": 0,
+  "humanAuditWorksheetItems": 40,
+  "freeCreditSpendUsd": 0,
+  "costLedgerUsd": {
+    "translationUsd": 0.435059,
+    "judgeUsd": 0.505751,
+    "totalUsd": 0.94081
+  },
+  "listPriceReferencePerMTokens": {
+    "qwen3.7-plus": {
+      "in": 0.4,
+      "out": 1.2,
+      "note": "QwenCloud / DashScope Plus-tier reference rate"
+    },
+    "qwen-plus": {
+      "in": 0.11,
+      "out": 0.28,
+      "note": "DashScope CN qwen-plus reference rate (0.8/2.0 RMB/M)"
+    },
+    "qwen3.8-flash": {
+      "in": 0.04,
+      "out": 0.14,
+      "note": "DashScope CN qwen3.8-flash reference rate"
+    },
+    "qwen3.8-max": {
+      "in": 0.4,
+      "out": 1.6,
+      "note": "DashScope CN qwen3.8-max reference rate"
+    },
+    "qwen-mt-turbo": {
+      "in": 0.1,
+      "out": 0.3,
+      "note": "DashScope CN qwen-mt-turbo reference rate"
+    },
+    "deepseek-v4-flash": {
+      "in": 0.28,
+      "out": 0.42,
+      "note": "DeepSeek direct API reference rate"
+    },
+    "glm-4.6": {
+      "in": 0.5,
+      "out": 2,
+      "note": "Zhipu / Z.ai glm-4.6 reference rate"
+    },
+    "kimi-k2.6": {
+      "in": 0.6,
+      "out": 2.5,
+      "note": "Moonshot AI kimi-k2.6 reference rate"
+    },
+    "gpt-5-mini": {
+      "in": 0.25,
+      "out": 2,
+      "note": "OpenAI direct API public list price"
+    },
+    "google/gemini-3.7-flash": {
+      "in": 0.3,
+      "out": 2.5,
+      "note": "OpenRouter fallback estimate (live uses usage.cost)"
+    },
+    "google/gemini-3.1-flash-lite": {
+      "in": 0.075,
+      "out": 0.3,
+      "note": "OpenRouter fallback estimate (live uses usage.cost)"
+    },
+    "openai/gpt-5-mini": {
+      "in": 0.25,
+      "out": 2,
+      "note": "OpenRouter fallback estimate (live uses usage.cost)"
+    },
+    "claude-haiku-4-5-20251001": {
+      "in": 1,
+      "out": 5,
+      "note": "Anthropic direct API public list price"
+    },
+    "openai/gpt-4.1-mini": {
+      "in": 0.4,
+      "out": 1.6,
+      "note": "OpenRouter judge fallback (live uses usage.cost)"
+    },
+    "qwen/qwen3-235b-a22b-2507": {
+      "in": 0.13,
+      "out": 0.6,
+      "note": "OpenRouter judge fallback (live uses usage.cost)"
+    }
+  },
+  "models": [
+    {
+      "id": "deepseek-v4-flash",
+      "label": "deepseek-v4-flash (DeepSeek)",
+      "provider": "deepseek",
+      "platform": "deepseek",
+      "model": "deepseek-v4-flash",
+      "role": "byok-fast-baseline",
+      "flavor": "both",
+      "format": "chat-compat",
+      "capsRow": "deepseek",
+      "contractsSupported": [
+        "P_PAGE",
+        "P_CORRECT",
+        "P_SEG_PROMPT"
+      ],
+      "callsTotal": 108,
+      "callsOk": 108,
+      "formatComplianceRate": 1,
+      "overall": {
+        "items": 36,
+        "score": 0.740741,
+        "se": 0.013095,
+        "ci95": {
+          "low": 0.715076,
+          "high": 0.766406
+        },
+        "unstableCount": 3,
+        "unstableItems": [
+          "page-zh-02",
+          "corr-en-02",
+          "corr-zh-04"
+        ],
+        "unanimousItems": 33
+      },
+      "byContract": {
+        "P_PAGE": {
+          "items": 18,
+          "score": 0.981482,
+          "se": 0.01512,
+          "unstableCount": 1
+        },
+        "P_CORRECT": {
+          "items": 12,
+          "score": 0.25,
+          "se": 0.032075,
+          "unstableCount": 2
+        },
+        "P_SEG_PROMPT": {
+          "items": 6,
+          "score": 1,
+          "se": 0,
+          "unstableCount": 0
+        }
+      },
+      "latencyMs": {
+        "allP50": 733,
+        "allP90": 1585,
+        "pageP50": 979,
+        "pageP90": 1806
+      },
+      "cost": {
+        "totalUsd": 0.011443,
+        "usdPer10kChars": 0.004494,
+        "costSource": "list-price-estimate",
+        "promptTokens": 23187,
+        "completionTokens": 11787,
+        "reasoningTokens": 0
+      },
+      "deterministicChecks": {
+        "entityFailRate": 0.0278,
+        "entityWarnRate": 0.0648,
+        "williamIFidelity": "3/3"
+      },
+      "judgeAgreement": {
+        "samples": 108,
+        "agreeRate": 0.8796,
+        "judgeAOnlyPass": 13,
+        "judgeBOnlyPass": 0
+      }
+    },
+    {
+      "id": "openrouter-gpt-5-mini",
+      "label": "gpt-5-mini (OpenRouter)",
+      "provider": "openrouter",
+      "platform": "openrouter",
+      "model": "openai/gpt-5-mini",
+      "role": "openrouter-quality-pick",
+      "flavor": "global",
+      "format": "chat-compat",
+      "capsRow": "openrouter-reasoning",
+      "contractsSupported": [
+        "P_PAGE",
+        "P_CORRECT",
+        "P_SEG_PROMPT"
+      ],
+      "callsTotal": 108,
+      "callsOk": 99,
+      "formatComplianceRate": 0.8611,
+      "overall": {
+        "items": 36,
+        "score": 0.685185,
+        "se": 0.013095,
+        "ci95": {
+          "low": 0.65952,
+          "high": 0.71085
+        },
+        "unstableCount": 3,
+        "unstableItems": [
+          "page-zh-07",
+          "corr-en-01",
+          "corr-zh-02"
+        ],
+        "unanimousItems": 33
+      },
+      "byContract": {
+        "P_PAGE": {
+          "items": 18,
+          "score": 0.981482,
+          "se": 0.01512,
+          "unstableCount": 1
+        },
+        "P_CORRECT": {
+          "items": 12,
+          "score": 0.166667,
+          "se": 0.032075,
+          "unstableCount": 2
+        },
+        "P_SEG_PROMPT": {
+          "items": 6,
+          "score": 0.833333,
+          "se": 0,
+          "unstableCount": 0
+        }
+      },
+      "latencyMs": {
+        "allP50": 3977,
+        "allP90": 5384,
+        "pageP50": 3722,
+        "pageP90": 5444
+      },
+      "cost": {
+        "totalUsd": 0.093876,
+        "usdPer10kChars": 0.039107,
+        "costSource": "openrouter-reported",
+        "promptTokens": 23391,
+        "completionTokens": 44014,
+        "reasoningTokens": 29094
+      },
+      "deterministicChecks": {
+        "entityFailRate": 0.0303,
+        "entityWarnRate": 0.1212,
+        "williamIFidelity": "3/3"
+      },
+      "judgeAgreement": {
+        "samples": 99,
+        "agreeRate": 0.9596,
+        "judgeAOnlyPass": 4,
+        "judgeBOnlyPass": 0
+      }
+    },
+    {
+      "id": "dashscope-qwen3.8-flash",
+      "label": "qwen3.8-flash (DashScope)",
+      "provider": "qwen",
+      "platform": "qianwen",
+      "model": "qwen3.8-flash",
+      "role": "china-fast-thinking-off",
+      "flavor": "china",
+      "format": "chat-compat",
+      "capsRow": "dashscope",
+      "contractsSupported": [
+        "P_PAGE",
+        "P_CORRECT",
+        "P_SEG_PROMPT"
+      ],
+      "callsTotal": 108,
+      "callsOk": 108,
+      "formatComplianceRate": 1,
+      "overall": {
+        "items": 36,
+        "score": 0.75,
+        "se": 0.01512,
+        "ci95": {
+          "low": 0.720365,
+          "high": 0.779635
+        },
+        "unstableCount": 4,
+        "unstableItems": [
+          "page-en-01",
+          "page-zh-06",
+          "corr-en-05",
+          "seg-en-03"
+        ],
+        "unanimousItems": 32
+      },
+      "byContract": {
+        "P_PAGE": {
+          "items": 18,
+          "score": 0.962963,
+          "se": 0.021383,
+          "unstableCount": 2
+        },
+        "P_CORRECT": {
+          "items": 12,
+          "score": 0.444444,
+          "se": 0.02268,
+          "unstableCount": 1
+        },
+        "P_SEG_PROMPT": {
+          "items": 6,
+          "score": 0.722222,
+          "se": 0.045361,
+          "unstableCount": 1
+        }
+      },
+      "latencyMs": {
+        "allP50": 1540,
+        "allP90": 2583,
+        "pageP50": 1670,
+        "pageP90": 2882
+      },
+      "cost": {
+        "totalUsd": 0.002747,
+        "usdPer10kChars": 0.001079,
+        "costSource": "list-price-estimate",
+        "promptTokens": 24900,
+        "completionTokens": 12508,
+        "reasoningTokens": 0
+      },
+      "deterministicChecks": {
+        "entityFailRate": 0.0833,
+        "entityWarnRate": 0.0741,
+        "williamIFidelity": "0/3"
+      },
+      "judgeAgreement": {
+        "samples": 108,
+        "agreeRate": 0.8796,
+        "judgeAOnlyPass": 8,
+        "judgeBOnlyPass": 5
+      }
+    },
+    {
+      "id": "dashscope-qwen3.8-max",
+      "label": "qwen3.8-max (DashScope)",
+      "provider": "qwen",
+      "platform": "qianwen",
+      "model": "qwen3.8-max",
+      "role": "china-quality-pick",
+      "flavor": "china",
+      "format": "chat-compat",
+      "capsRow": "dashscope",
+      "contractsSupported": [
+        "P_PAGE",
+        "P_CORRECT",
+        "P_SEG_PROMPT"
+      ],
+      "callsTotal": 108,
+      "callsOk": 108,
+      "formatComplianceRate": 1,
+      "overall": {
+        "items": 36,
+        "score": 0.759259,
+        "se": 0.016905,
+        "ci95": {
+          "low": 0.726126,
+          "high": 0.792392
+        },
+        "unstableCount": 5,
+        "unstableItems": [
+          "page-zh-03",
+          "corr-en-02",
+          "corr-zh-02",
+          "corr-zh-04",
+          "seg-en-03"
+        ],
+        "unanimousItems": 31
+      },
+      "byContract": {
+        "P_PAGE": {
+          "items": 18,
+          "score": 0.962963,
+          "se": 0.01512,
+          "unstableCount": 1
+        },
+        "P_CORRECT": {
+          "items": 12,
+          "score": 0.472222,
+          "se": 0.039284,
+          "unstableCount": 3
+        },
+        "P_SEG_PROMPT": {
+          "items": 6,
+          "score": 0.722222,
+          "se": 0.045361,
+          "unstableCount": 1
+        }
+      },
+      "latencyMs": {
+        "allP50": 2460,
+        "allP90": 5447,
+        "pageP50": 3071,
+        "pageP90": 5823
+      },
+      "cost": {
+        "totalUsd": 0.029616,
+        "usdPer10kChars": 0.011632,
+        "costSource": "list-price-estimate",
+        "promptTokens": 24900,
+        "completionTokens": 12285,
+        "reasoningTokens": 0
+      },
+      "deterministicChecks": {
+        "entityFailRate": 0.0278,
+        "entityWarnRate": 0.0648,
+        "williamIFidelity": "3/3"
+      },
+      "judgeAgreement": {
+        "samples": 108,
+        "agreeRate": 0.8704,
+        "judgeAOnlyPass": 12,
+        "judgeBOnlyPass": 2
+      }
+    },
+    {
+      "id": "anthropic-claude-haiku-4-5",
+      "label": "claude-haiku-4-5 (Anthropic)",
+      "provider": "claude",
+      "platform": "anthropic",
+      "model": "claude-haiku-4-5-20251001",
+      "role": "anthropic-default",
+      "flavor": "global",
+      "format": "messages-compat",
+      "capsRow": "anthropic",
+      "contractsSupported": [
+        "P_PAGE",
+        "P_CORRECT",
+        "P_SEG_PROMPT"
+      ],
+      "callsTotal": 108,
+      "callsOk": 108,
+      "formatComplianceRate": 0.9722,
+      "overall": {
+        "items": 36,
+        "score": 0.740741,
+        "se": 0.010692,
+        "ci95": {
+          "low": 0.719785,
+          "high": 0.761696
+        },
+        "unstableCount": 2,
+        "unstableItems": [
+          "page-zh-07",
+          "corr-en-05"
+        ],
+        "unanimousItems": 34
+      },
+      "byContract": {
+        "P_PAGE": {
+          "items": 18,
+          "score": 0.962963,
+          "se": 0.01512,
+          "unstableCount": 1
+        },
+        "P_CORRECT": {
+          "items": 12,
+          "score": 0.444444,
+          "se": 0.02268,
+          "unstableCount": 1
+        },
+        "P_SEG_PROMPT": {
+          "items": 6,
+          "score": 0.666667,
+          "se": 0,
+          "unstableCount": 0
+        }
+      },
+      "latencyMs": {
+        "allP50": 1863,
+        "allP90": 2868,
+        "pageP50": 2113,
+        "pageP90": 3086
+      },
+      "cost": {
+        "totalUsd": 0.111453,
+        "usdPer10kChars": 0.043774,
+        "costSource": "list-price-estimate",
+        "promptTokens": 29523,
+        "completionTokens": 16386,
+        "reasoningTokens": 0
+      },
+      "deterministicChecks": {
+        "entityFailRate": 0.0556,
+        "entityWarnRate": 0.1111,
+        "williamIFidelity": "3/3"
+      },
+      "judgeAgreement": {
+        "samples": 105,
+        "agreeRate": 0.9524,
+        "judgeAOnlyPass": 2,
+        "judgeBOnlyPass": 3
+      }
+    },
+    {
+      "id": "qwencloud-qwen3.7-plus",
+      "label": "qwen3.7-plus (QwenCloud)",
+      "provider": "qwencloud",
+      "platform": "qwencloud",
+      "model": "qwen3.7-plus",
+      "role": "global-free-credit-default",
+      "flavor": "global",
+      "format": "chat-compat",
+      "capsRow": "qwencloud",
+      "contractsSupported": [
+        "P_PAGE",
+        "P_CORRECT",
+        "P_SEG_PROMPT"
+      ],
+      "callsTotal": 108,
+      "callsOk": 108,
+      "formatComplianceRate": 0.9537,
+      "overall": {
+        "items": 36,
+        "score": 0.731481,
+        "se": 0.016905,
+        "ci95": {
+          "low": 0.698348,
+          "high": 0.764615
+        },
+        "unstableCount": 5,
+        "unstableItems": [
+          "corr-en-02",
+          "corr-en-05",
+          "corr-zh-01",
+          "corr-zh-04",
+          "seg-en-03"
+        ],
+        "unanimousItems": 31
+      },
+      "byContract": {
+        "P_PAGE": {
+          "items": 18,
+          "score": 0.944444,
+          "se": 0,
+          "unstableCount": 0
+        },
+        "P_CORRECT": {
+          "items": 12,
+          "score": 0.416667,
+          "se": 0.045361,
+          "unstableCount": 4
+        },
+        "P_SEG_PROMPT": {
+          "items": 6,
+          "score": 0.722222,
+          "se": 0.045361,
+          "unstableCount": 1
+        }
+      },
+      "latencyMs": {
+        "allP50": 2885,
+        "allP90": 5075,
+        "pageP50": 3119,
+        "pageP90": 5450
+      },
+      "cost": {
+        "totalUsd": 0.025328,
+        "usdPer10kChars": 0.009948,
+        "costSource": "list-price-estimate",
+        "promptTokens": 24900,
+        "completionTokens": 12807,
+        "reasoningTokens": 0
+      },
+      "deterministicChecks": {
+        "entityFailRate": 0.1111,
+        "entityWarnRate": 0.0648,
+        "williamIFidelity": "0/3"
+      },
+      "judgeAgreement": {
+        "samples": 103,
+        "agreeRate": 0.8252,
+        "judgeAOnlyPass": 18,
+        "judgeBOnlyPass": 0
+      }
+    },
+    {
+      "id": "openrouter-gemini-3.7-flash",
+      "label": "gemini-3.7-flash (OpenRouter)",
+      "provider": "openrouter",
+      "platform": "openrouter",
+      "model": "google/gemini-3.7-flash",
+      "role": "openrouter-default",
+      "flavor": "global",
+      "format": "chat-compat",
+      "capsRow": "openrouter-thinking",
+      "contractsSupported": [
+        "P_PAGE",
+        "P_CORRECT",
+        "P_SEG_PROMPT"
+      ],
+      "callsTotal": 108,
+      "callsOk": 108,
+      "formatComplianceRate": 0.9907,
+      "overall": {
+        "items": 36,
+        "score": 0.898148,
+        "se": 0.013095,
+        "ci95": {
+          "low": 0.872483,
+          "high": 0.923813
+        },
+        "unstableCount": 3,
+        "unstableItems": [
+          "page-zh-06",
+          "page-zh-07",
+          "corr-zh-01"
+        ],
+        "unanimousItems": 33
+      },
+      "byContract": {
+        "P_PAGE": {
+          "items": 18,
+          "score": 0.925926,
+          "se": 0.021383,
+          "unstableCount": 2
+        },
+        "P_CORRECT": {
+          "items": 12,
+          "score": 0.805556,
+          "se": 0.02268,
+          "unstableCount": 1
+        },
+        "P_SEG_PROMPT": {
+          "items": 6,
+          "score": 1,
+          "se": 0,
+          "unstableCount": 0
+        }
+      },
+      "latencyMs": {
+        "allP50": 2386,
+        "allP90": 3602,
+        "pageP50": 2494,
+        "pageP90": 3412
+      },
+      "cost": {
+        "totalUsd": 0.080346,
+        "usdPer10kChars": 0.031556,
+        "costSource": "openrouter-reported",
+        "promptTokens": 24183,
+        "completionTokens": 16589,
+        "reasoningTokens": 3759
+      },
+      "deterministicChecks": {
+        "entityFailRate": 0.0741,
+        "entityWarnRate": 0.0185,
+        "williamIFidelity": "1/3"
+      },
+      "judgeAgreement": {
+        "samples": 108,
+        "agreeRate": 0.9074,
+        "judgeAOnlyPass": 10,
+        "judgeBOnlyPass": 0
+      }
+    },
+    {
+      "id": "dashscope-qwen-plus",
+      "label": "qwen-plus (DashScope)",
+      "provider": "qwen",
+      "platform": "qianwen",
+      "model": "qwen-plus",
+      "role": "china-default",
+      "flavor": "china",
+      "format": "chat-compat",
+      "capsRow": "dashscope",
+      "contractsSupported": [
+        "P_PAGE",
+        "P_CORRECT",
+        "P_SEG_PROMPT"
+      ],
+      "callsTotal": 108,
+      "callsOk": 108,
+      "formatComplianceRate": 1,
+      "overall": {
+        "items": 36,
+        "score": 0.768519,
+        "se": 0.016905,
+        "ci95": {
+          "low": 0.735385,
+          "high": 0.801652
+        },
+        "unstableCount": 5,
+        "unstableItems": [
+          "page-zh-06",
+          "corr-en-01",
+          "corr-en-02",
+          "corr-zh-02",
+          "seg-zh-02"
+        ],
+        "unanimousItems": 31
+      },
+      "byContract": {
+        "P_PAGE": {
+          "items": 18,
+          "score": 0.907407,
+          "se": 0.01512,
+          "unstableCount": 1
+        },
+        "P_CORRECT": {
+          "items": 12,
+          "score": 0.472222,
+          "se": 0.039284,
+          "unstableCount": 3
+        },
+        "P_SEG_PROMPT": {
+          "items": 6,
+          "score": 0.944445,
+          "se": 0.045361,
+          "unstableCount": 1
+        }
+      },
+      "latencyMs": {
+        "allP50": 2483,
+        "allP90": 4991,
+        "pageP50": 3317,
+        "pageP90": 5664
+      },
+      "cost": {
+        "totalUsd": 0.006267,
+        "usdPer10kChars": 0.002461,
+        "costSource": "list-price-estimate",
+        "promptTokens": 24840,
+        "completionTokens": 12624,
+        "reasoningTokens": 0
+      },
+      "deterministicChecks": {
+        "entityFailRate": 0.0556,
+        "entityWarnRate": 0.0833,
+        "williamIFidelity": "0/3"
+      },
+      "judgeAgreement": {
+        "samples": 108,
+        "agreeRate": 0.8981,
+        "judgeAOnlyPass": 11,
+        "judgeBOnlyPass": 0
+      }
+    },
+    {
+      "id": "openrouter-gemini-3.1-flash-lite",
+      "label": "gemini-3.1-flash-lite (OpenRouter)",
+      "provider": "openrouter",
+      "platform": "openrouter",
+      "model": "google/gemini-3.1-flash-lite",
+      "role": "openrouter-ultra-cheap",
+      "flavor": "global",
+      "format": "chat-compat",
+      "capsRow": "openrouter-thinking",
+      "contractsSupported": [
+        "P_PAGE",
+        "P_CORRECT",
+        "P_SEG_PROMPT"
+      ],
+      "callsTotal": 108,
+      "callsOk": 108,
+      "formatComplianceRate": 0.963,
+      "overall": {
+        "items": 36,
+        "score": 0.740741,
+        "se": 0.018519,
+        "ci95": {
+          "low": 0.704445,
+          "high": 0.777036
+        },
+        "unstableCount": 6,
+        "unstableItems": [
+          "page-zh-07",
+          "corr-zh-02",
+          "corr-zh-04",
+          "corr-zh-05",
+          "seg-en-03",
+          "seg-zh-03"
+        ],
+        "unanimousItems": 30
+      },
+      "byContract": {
+        "P_PAGE": {
+          "items": 18,
+          "score": 0.87037,
+          "se": 0.01512,
+          "unstableCount": 1
+        },
+        "P_CORRECT": {
+          "items": 12,
+          "score": 0.472222,
+          "se": 0.039284,
+          "unstableCount": 3
+        },
+        "P_SEG_PROMPT": {
+          "items": 6,
+          "score": 0.888889,
+          "se": 0.06415,
+          "unstableCount": 2
+        }
+      },
+      "latencyMs": {
+        "allP50": 1531,
+        "allP90": 2156,
+        "pageP50": 1786,
+        "pageP90": 2789
+      },
+      "cost": {
+        "totalUsd": 0.064315,
+        "usdPer10kChars": 0.02526,
+        "costSource": "openrouter-reported",
+        "promptTokens": 24183,
+        "completionTokens": 38846,
+        "reasoningTokens": 26291
+      },
+      "deterministicChecks": {
+        "entityFailRate": 0.0648,
+        "entityWarnRate": 0.0648,
+        "williamIFidelity": "0/3"
+      },
+      "judgeAgreement": {
+        "samples": 106,
+        "agreeRate": 0.8868,
+        "judgeAOnlyPass": 10,
+        "judgeBOnlyPass": 2
+      }
+    }
+  ],
+  "probedUnavailable": [
+    {
+      "id": "zai-glm-4.6",
+      "provider": "glm",
+      "model": "glm-4.6",
+      "url": "https://api.z.ai/api/paas/v4/chat/completions",
+      "status": 429,
+      "error": "HTTP 429: {\"error\":{\"code\":\"1113\",\"message\":\"Insufficient balance or no resource package. Please recharge.\"}}",
+      "probedAt": "2026-12-16"
+    },
+    {
+      "id": "moonshot-kimi-k2.6",
+      "provider": "kimi",
+      "model": "kimi-k2.6",
+      "url": "https://api.moonshot.ai/v1/chat/completions",
+      "status": 400,
+      "error": "HTTP 400: {\"error\":{\"message\":\"invalid temperature: only 0.6 is allowed for this model\",\"type\":\"invalid_request_error\"}}",
+      "probedAt": "2026-12-16"
+    },
+    {
+      "id": "openai-gpt-5-mini-direct",
+      "provider": "openai",
+      "model": "gpt-5-mini",
+      "url": "https://api.openai.com/v1/chat/completions",
+      "status": 401,
+      "error": "HTTP 401: {\n  \"error\": {\n    \"message\": \"The OpenAI account associated with this API key has been deactivated. If you are the developer for this OpenAI app, please check your email for more information. If you are seeing",
+      "probedAt": "2026-12-16"
+    },
+    {
+      "id": "dashscope-qwen-mt-turbo",
+      "provider": "qwen_mt",
+      "model": "qwen-mt-turbo",
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "status": 404,
+      "error": "HTTP 404: Model not exist (code: model_not_found)",
+      "probedAt": "2026-12-16"
+    },
+    {
+      "id": "bigmodel-glm-4.6",
+      "provider": "glm",
+      "model": "glm-4.6",
+      "url": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+      "status": 429,
+      "error": "HTTP 429: code 1113 Insufficient balance or no resource package (CN)",
+      "probedAt": "2026-12-16"
+    }
+  ],
+  "limitations": [
+    "Dual LLM judges (openai/gpt-4.1-mini + qwen/qwen3-235b-a22b-2507) with deterministic entity-check.js and repro-aggregate.js N=3 SE; semanticHumanReview = 0 until the exported 40-item blinded human worksheet is completed.",
+    "OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek, Anthropic) report exact token counts converted via documented public list prices.",
+    "Live smoke probes on 2026-12-16 surfaced 3 real config/endpoint findings: qwen-mt-turbo returned HTTP 404 model_not_found on DashScope, kimi-k2.6 returned HTTP 400 (only temperature 0.6 allowed vs app default 0.3), and google/gemini-3.1-flash-lite matched openrouter-thinking prefix google/gemini (activating ~200 reasoning tokens per call).",
+    "All latency figures are measured from one macOS host over residential broadband (2026-12-16) and reflect single-region routing rather than global CDN averages."
+  ]
+}
