@@ -1,4 +1,8 @@
-# 全链路基线
+# 全链路基线（BEL-248/251 真实失败样本审计与清点协议）
+
+> **与 `BM-Bench v1` 三轨公开基准体系的关系（2026-12-16 · BEL-381）**：
+> 本目录保留 `BEL-248`～`BEL-254` 的 12×11 源码接线清点与「真实用户授权失败样本（`Track-R: real-user-failure`）」严审协议（`realUserFailureSampleCount = 0`、`samples-0` 契约锁保持不变，确保零伪造、零混充）。
+> 面向产品持续优化与公开复现的 **五赛道统一 Benchmark 总榜（`Track-P` 公开可复现集 + `Track-R` 真实回归集 + `Track-S` 端点与交互 RT 压测集）** 见 [**`docs/benchmarks.md`**](../benchmarks.md) 与 **`eval/bench/`**。
 
 > 2026-12-01：计划正文仍来自已关闭且未合并的 [PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663)（归档说明见 [ARCHIVAL-NOTE.md](ARCHIVAL-NOTE.md)）。`eval/baselines/` 现已按那个分支重放到当前 main，供离线检查。这不是合并 #663，评委复验仍是 FAIL，端到端仍待测。BEL-251 不因本索引存在而完成。36 条组件记录在 [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/`](../qa/experiments/sa-sv-36-llm-judge-20261113/README.md)。
 

@@ -1,0 +1,364 @@
+{
+  "schema": "belliedmonkey.bm-bench.v1",
+  "benchVersion": "1.0.0-phase0",
+  "appVersion": "1.23.6",
+  "generatedOn": "2026-12-16",
+  "compositeScore": null,
+  "tracks": {
+    "Track-P": {
+      "name": "Public Open Benchmark",
+      "kind": "public-open",
+      "description": "Frozen open-licensed corpora (CC BY, OGL v3.0, MIT) reproducible by anyone."
+    },
+    "Track-R": {
+      "name": "Real-World Regression Corpus",
+      "kind": "real-regression",
+      "description": "Redacted failure regressions (real-device emit-gate, 45 site DOM layout fixtures, low-volume LID). Real-user production failure catalog remains strictly 0 (samples-0) and is never conflated with Track-P."
+    },
+    "Track-S": {
+      "name": "Endpoint & UX Stress Probes",
+      "kind": "endpoint-stress",
+      "description": "Live provider parameter/thinking-tax sweeps and 16-cell App UI/native RT benchmarks."
+    }
+  },
+  "suites": {
+    "BM-Model": {
+      "title": "Model & Live Endpoint Arena",
+      "status": "partial",
+      "tracks": ["Track-P", "Track-S"],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-12",
+      "humanAuditCount": 16,
+      "costUsd": 8.01,
+      "summary": "74 live endpoint probes across 16 API hosts (19 adopted, 34 rejected); 4 flagship/local models formally rejected on measured head-to-head evals; M2 multi-model App-contract translation quality Pareto sweep queued for Phase 1.",
+      "subSuites": {
+        "M1_endpointProbes": {
+          "status": "measured",
+          "track": "Track-S",
+          "dynamicSource": "build/perf-ledger.config.js"
+        },
+        "M2_translationPareto": {
+          "status": "phase1-ready",
+          "track": "Track-P",
+          "dataset": "eval/bench/datasets/model-mt-public-v1.json",
+          "note": "Queued for Phase 1 (<= $2-3 BYOK, N=3 repeated sampling + entity-check + calibrated dual judges + 30-50 human review anchor)."
+        },
+        "M3_asrAndS2S": {
+          "status": "measured",
+          "track": "Track-P",
+          "note": "FLEURS/ACL/AISHELL-4/ASCEND component comparisons covering SA, SenseVoice, Gemini 4 Live Translate, Gemini Transcribe Live 1, Qwen3-ASR MLX, sherpa 12-lang."
+        },
+        "M4_tts": {
+          "status": "phase2-planned",
+          "track": "Track-S",
+          "note": "Reachability and audio decoding verified; TTFA and MOS blind test queued for Phase 2."
+        }
+      },
+      "evidenceDocs": [
+        "docs/model-recommendations.md",
+        "models/README.md",
+        "models/gemini-4-live-translate.md",
+        "models/gemini-transcribe-1-live.md",
+        "models/hy-mt2-1.8b.md",
+        "models/apple-translation-lowlatency.md"
+      ],
+      "limitations": [
+        "M2 multi-model App-contract translation quality axis is not yet measured (currently vendor-positioning judgment in docs/model-recommendations.md); queued for Phase 1.",
+        "Human blind review count (16 sources) covers BEL-256 Hy-MT2 vs qwen3.7-plus; broader multi-model semantic human review remains queued."
+      ]
+    },
+    "BM-Realtime": {
+      "title": "Live Interpret & Live Subtitles E2E",
+      "status": "measured",
+      "tracks": ["Track-P", "Track-R"],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-12",
+      "humanAuditCount": 0,
+      "costUsd": 0.0239,
+      "summary": "Real iPhone pure non-diag 4-round effect gate (DIAG_SYMS=0, zh/en model route): dup 0.00%, drop 4.08% -> 0.76%, badCut 5.26% -> 0.00%, fallback 10.53% -> 1.33%, abbr2 1/4 -> 4/4, lat.pass p50 2644 ms / p90 3269 ms; 218/218 Swift replay assertions; E2E noise floor +/-3.4pp at N=1.",
+      "metrics": {
+        "dupRatePct": { "before": 0.0, "after": 0.0, "n": 15 },
+        "dropRatePct": { "before": 4.08, "after": 0.76, "n": 131 },
+        "badCutRatePct": { "before": 5.26, "after": 0.0, "n": 75 },
+        "fallbackRatePct": { "before": 10.53, "after": 1.33, "n": 75 },
+        "abbr2DisplayRatePct": { "before": 25.0, "after": 100.0, "n": 4 },
+        "latPassP50Ms": 2644,
+        "latPassP90Ms": 3269,
+        "swiftReplayAssertionsPass": 218,
+        "swiftReplayAssertionsTotal": 218,
+        "e2eChainPassGold": "36/36 (1 entity miss caught by entity-check.js)",
+        "e2eChainPassAsr": "22/36 (+/-2 items noise floor at N=1)"
+      },
+      "evidenceDocs": [
+        "docs/qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md",
+        "docs/qa/experiments/e2e-b2-chain-20261118/REPORT.md",
+        "docs/qa/experiments/e2e-b2c-noise-20261118/REPORT.md",
+        "docs/cascade-segment-contract.md"
+      ],
+      "limitations": [
+        "Scoped to iPhone Intl zh/en model route 5-metric engineering gate (semanticHumanReview = 0).",
+        "Mac e1_b1 arm, China iPhone, Thai zh/th boundary overlap (BEL-366), and low-volume vol-58 ECAPA LID switch (BEL-379) remain tracked follow-ups."
+      ]
+    },
+    "BM-Web": {
+      "title": "Bilingual Webpages & Video/Podcast Subtitles",
+      "status": "structural-only",
+      "tracks": ["Track-R"],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-15",
+      "humanAuditCount": 0,
+      "costUsd": 0,
+      "summary": "45/45 real headless Chrome layout geometry fixtures pass with zero per-site selectors in DomSegmenter and full dark/light WCAG AA contrast sweep; webpage & subtitle translation context benchmark queued for Phase 2.",
+      "metrics": {
+        "layoutFixturesDynamic": "test/layout/fixtures",
+        "siteSpecificSegmenterSelectors": 0,
+        "wcagAAContrastGate": "pass"
+      },
+      "evidenceDocs": [
+        "docs/baselines/forms/web.md",
+        "docs/verification-spec.md"
+      ],
+      "limitations": [
+        "Layout fixtures verify DOM geometry, non-overlap, and zero silent drop — not semantic translation quality.",
+        "Webpage cross-paragraph context and YouTube 60s sliding-window pre-translation hit rate queued for Phase 2."
+      ]
+    },
+    "BM-Docs": {
+      "title": "PDF, DOCX & OCR Document Reader",
+      "status": "structural-only",
+      "tracks": ["Track-P"],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-10",
+      "humanAuditCount": 0,
+      "costUsd": 0,
+      "summary": "Verified repeatable structure extraction on 4 UK OGL v3.0 public documents (bel251-lp-documents-20261208-v2): Ofsted DOCX 14 tables / 65 rows / 254 cells / rowspanSum 258, PDF 9 data-table pages + ColSpan/RowSpan parity, DWP DOCX 139/139 list markers.",
+      "metrics": {
+        "licensedPublicDocs": 4,
+        "ofstedDocxTables": 14,
+        "ofstedDocxCells": 254,
+        "ofstedDocxRowspanSum": 258,
+        "ofstedPdfDataTablePages": 9,
+        "dwpDocxListMarkers": 139
+      },
+      "evidenceDocs": [
+        "docs/baselines/forms/documents.md",
+        "docs/baselines/protocol.md"
+      ],
+      "limitations": [
+        "Offline extract runner verifies structural fidelity only (requests=0, qualityPass=false, semanticHumanReview=0).",
+        "Untagged ruled PDFs lack geometry fallback; document translation context & OCR accuracy queued for Phase 2."
+      ]
+    },
+    "BM-UX": {
+      "title": "App Responsiveness RT & Native Main-Thread Health",
+      "status": "measured",
+      "tracks": ["Track-S"],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-13",
+      "humanAuditCount": 0,
+      "costUsd": 0,
+      "summary": "12/16 Tier 0+1 cells measured before vs after Wave 1 (BEL-339/361-364) at $0: Tier 0 1x 74/74 OK (0 jank, 0 LongTasks); Mac Settings open 185ms -> 34ms (0 jank); tts-probe main-thread 85ms -> 0.07ms (1,400x); Keychain peak 38.09ms -> 0.02ms (1,270x, main=0).",
+      "metrics": {
+        "cellsMeasured": 12,
+        "cellsTotal": 16,
+        "tier0_1x_ok": "74/74",
+        "tier0_1x_jank_before": 4,
+        "tier0_1x_jank_after": 0,
+        "tier0_4x_driveEnterP99BeforeMs": 198.4,
+        "tier0_4x_driveEnterP99AfterMs": 68.8,
+        "macChinaSettingsOpenP90BeforeMs": 185.2,
+        "macChinaSettingsOpenP90AfterMs": 34.0,
+        "macGlobalSettingsOpenP90BeforeMs": 136.8,
+        "macGlobalSettingsOpenP90AfterMs": 34.2,
+        "macTtsProbeMainBeforeMs": 85.94,
+        "macTtsProbeMainAfterMs": 0.07,
+        "macKeychainMainPeakBeforeMs": 38.09,
+        "macKeychainMainPeakAfterMs": 0.03
+      },
+      "evidenceDocs": [
+        "docs/baselines/app-rt-before-after.md",
+        "docs/baselines/app-rt-baseline-pre-opt.md"
+      ],
+      "limitations": [
+        "Tier 2 USB real devices (4 cells: physical iPhone/iPad + 60fps capture) remain UNMEASURED pending real-device RT pass.",
+        "Tier 0/1 runs use offline placeholder backend ($0.00) to isolate UI & native Swift main-thread responsiveness."
+      ]
+    }
+  },
+  "highlights": [
+    {
+      "id": "mac-settings-open",
+      "suite": "BM-UX",
+      "track": "Track-S",
+      "provenance": "self-measured",
+      "label": "Mac Settings Open (P90)",
+      "sublabel": "China Wide WKWebView · 9 jank -> 0 jank",
+      "before": 185.2,
+      "after": 34.0,
+      "unit": "ms",
+      "direction": "lower-is-better",
+      "deltaBadge": "-82% (5.4x)",
+      "evidenceDoc": "docs/baselines/app-rt-before-after.md"
+    },
+    {
+      "id": "drive-enter-4x",
+      "suite": "BM-UX",
+      "track": "Track-S",
+      "provenance": "self-measured",
+      "label": "Driving Mode Enter (4x CPU P99)",
+      "sublabel": "8 LongTasks -> 0 LongTasks · 0 breaches",
+      "before": 198.4,
+      "after": 68.8,
+      "unit": "ms",
+      "direction": "lower-is-better",
+      "deltaBadge": "-65% (2.9x)",
+      "evidenceDoc": "docs/baselines/app-rt-before-after.md"
+    },
+    {
+      "id": "live-drop-rate",
+      "suite": "BM-Realtime",
+      "track": "Track-R",
+      "provenance": "self-measured",
+      "label": "Live Interpret Word-Drop Rate",
+      "sublabel": "Physical iPhone non-diag 4-round (zh/en)",
+      "before": 4.08,
+      "after": 0.76,
+      "unit": "%",
+      "direction": "lower-is-better",
+      "deltaBadge": "-81% (-3.32pp)",
+      "evidenceDoc": "docs/qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md"
+    },
+    {
+      "id": "live-fallback-rate",
+      "suite": "BM-Realtime",
+      "track": "Track-R",
+      "provenance": "self-measured",
+      "label": "Live Interpret Route Fallback",
+      "sublabel": "badCut 5.26% -> 0.00% · abbr2 1/4 -> 4/4",
+      "before": 10.53,
+      "after": 1.33,
+      "unit": "%",
+      "direction": "lower-is-better",
+      "deltaBadge": "-87% (-9.20pp)",
+      "evidenceDoc": "docs/qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md"
+    },
+    {
+      "id": "thinking-tax-glm",
+      "suite": "BM-Model",
+      "track": "Track-S",
+      "provenance": "self-measured",
+      "label": "DashScope glm-4.6 Thinking Tax",
+      "sublabel": "3,623 hidden thinking tok -> 0 tok",
+      "before": 68.9,
+      "after": 4.2,
+      "unit": "s",
+      "direction": "lower-is-better",
+      "deltaBadge": "16.6x faster",
+      "evidenceDoc": "docs/model-recommendations.md"
+    }
+  ],
+  "headToHeadRejections": [
+    {
+      "id": "bel340-acl",
+      "label": "ACL en->zh (chrF2)",
+      "oursLabel": "On-device Cascade",
+      "oursValue": 34.04,
+      "candidateLabel": "Gemini 4 Live Translate",
+      "candidateValue": 31.67,
+      "maxScale": 60,
+      "unit": "chrF2",
+      "note": "n=71 vs n=72 · BEL-340"
+    },
+    {
+      "id": "bel340-fleurs",
+      "label": "FLEURS zh->en (chrF2)",
+      "oursLabel": "On-device Cascade",
+      "oursValue": 54.85,
+      "candidateLabel": "Gemini 4 Live Translate",
+      "candidateValue": 47.05,
+      "maxScale": 60,
+      "unit": "chrF2",
+      "note": "n=60 · sentence win 43 vs 17"
+    },
+    {
+      "id": "bel91-gemba",
+      "label": "Same-SA MT Swap (GEMBA)",
+      "oursLabel": "SA -> qwen-plus",
+      "oursValue": 76.42,
+      "candidateLabel": "SA -> Hy-MT2",
+      "candidateValue": 65.19,
+      "maxScale": 100,
+      "unit": "GEMBA",
+      "note": "FLEURS n=26 · BEL-91"
+    },
+    {
+      "id": "bel256-human",
+      "label": "Blind Human Pref (16 src)",
+      "oursLabel": "qwen3.7-plus",
+      "oursValue": 62.5,
+      "candidateLabel": "Hy-MT2 1.8B (GGUF)",
+      "candidateValue": 18.8,
+      "maxScale": 100,
+      "unit": "% win",
+      "note": "10 vs 3 (2 tie, 1 unsure) · BEL-256"
+    },
+    {
+      "id": "bel31-apple",
+      "label": "en->zh MT (COMET)",
+      "oursLabel": "qwen3.7-plus",
+      "oursValue": 89.62,
+      "candidateLabel": "Apple .lowLatency",
+      "candidateValue": 85.32,
+      "maxScale": 100,
+      "unit": "COMET",
+      "note": "n=100 Mac & iPhone · BEL-31"
+    }
+  ],
+  "rejectedModels": [
+    {
+      "slug": "gemini-4-live-translate",
+      "model": "Gemini 4 Live Translate",
+      "task": "Live Speech-to-Speech Translation",
+      "date": "2026-12-12",
+      "provenance": "self-measured",
+      "summary": "Trailed our cascade on both ACL en->zh (chrF2 31.67 vs 34.04) and FLEURS zh->en (47.05 vs 54.85, sentence 17 vs 43); $21/1M output; unreachable in mainland China.",
+      "evidenceDoc": "models/gemini-4-live-translate.md"
+    },
+    {
+      "slug": "gemini-transcribe-1-live",
+      "model": "Gemini Transcribe Live 1",
+      "task": "Cloud Streaming ASR (Live Subtitles)",
+      "date": "2026-12-12",
+      "provenance": "self-measured",
+      "summary": "Single session cannot finish >10 min audio (6 meetings required 16-segment stitch); Chinese long audio hit WS 1008; higher deletions on AISHELL-4 vs $0 on-device ASR.",
+      "evidenceDoc": "models/gemini-transcribe-1-live.md"
+    },
+    {
+      "slug": "hy-mt2-1.8b",
+      "model": "Hy-MT2 1.8B (GGUF)",
+      "task": "On-Device Text Translation",
+      "date": "2026-12-08",
+      "provenance": "self-measured",
+      "summary": "80/80 paired eval + 16-source bilingual human blind review favored qwen3.7-plus 10 to 3 (2 tie, 1 unsure); same-SA GEMBA lagged 65.19 vs 76.42.",
+      "evidenceDoc": "models/hy-mt2-1.8b.md"
+    },
+    {
+      "slug": "apple-translation-lowlatency",
+      "model": "Apple TranslationSession (.lowLatency)",
+      "task": "On-Device System MT Side-Arm",
+      "date": "2026-10-26",
+      "provenance": "self-measured",
+      "summary": "Lagged qwen3.7-plus on Mac & iPhone 14 Pro (en->zh COMET 85.32 vs 89.62, -4.30) and cannot perform ASR error correction or custom terminology prompts.",
+      "evidenceDoc": "models/apple-translation-lowlatency.md"
+    },
+    {
+      "slug": "deepgram-nova-3",
+      "model": "Deepgram Nova-3 (OpenRouter)",
+      "task": "Auto-Language Media Transcription",
+      "date": "2026-09-09",
+      "provenance": "self-measured",
+      "summary": "Returned HTTP 200 with empty text on Chinese without language=zh and dropped Chinese segments in code-switching under language=multi.",
+      "evidenceDoc": "docs/model-recommendations.md"
+    }
+  ]
+}

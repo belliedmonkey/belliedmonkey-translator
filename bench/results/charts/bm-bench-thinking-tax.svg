@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="516" viewBox="0 0 860 516" role="img" aria-label="Thinking-Token Tax Across Live LLM Endpoints">
+  <rect width="860" height="516" rx="14" fill="#161311" stroke="#2E2723" stroke-width="1.2"/>
+  <rect x="28" y="20" width="96" height="22" rx="11" fill="#2F1F16" stroke="#C67139" stroke-width="1"/>
+  <text x="76" y="35" text-anchor="middle" fill="#E89B63" font-size="11" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BM-MODEL M1</text>
+  <text x="136" y="36" fill="#F4EFEA" font-size="17" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Hidden Thinking-Token Tax Across Live Translation APIs</text>
+  <text x="28" y="61" fill="#A89E96" font-size="12" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Same 870-char paragraph across 74 live probes (16 API hosts). Untuned defaults starve output budget or stall for 20-120s.</text>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+    <rect x="286" y="74" width="10" height="10" rx="2" fill="#E06C5A" opacity="0.85"/>
+    <text x="302" y="83" fill="#C7BEB6" font-size="11">Default API Call (Untuned)</text>
+    <rect x="466" y="74" width="10" height="10" rx="2" fill="#C67139"/>
+    <text x="482" y="83" fill="#C7BEB6" font-size="11">With BelliedMonkey Measured Params</text>
+  </g>
+  <line x1="28" y1="93" x2="832" y2="93" stroke="#292320" stroke-width="1"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+  <g transform="translate(0,104)">
+    <text x="28" y="13" fill="#F4EFEA" font-size="12.5" font-weight="600">doubao-seed-2-1-turbo-260628</text>
+    <text x="28" y="28" fill="#9E948C" font-size="10.5">Ark / Volcengine</text>
+    <rect x="286" y="2" width="345" height="10" rx="3" fill="#E06C5A" opacity="0.85"/>
+    <text x="638" y="11" fill="#E89A8E" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">120.0s</text>
+    <rect x="286" y="16" width="14" height="10" rx="3" fill="#C67139"/>
+    <text x="307" y="25" fill="#F2B88C" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">4.9s</text>
+    <rect x="708" y="5" width="128" height="20" rx="10" fill="#3A1F1E" stroke="#B94A48" stroke-width="1"/>
+    <text x="772" y="19" text-anchor="middle" fill="#FCA5A5" font-size="10" font-weight="700">TIMEOUT -&gt; OK</text>
+  </g>
+  <g transform="translate(0,146)">
+    <text x="28" y="13" fill="#F4EFEA" font-size="12.5" font-weight="600">glm-4.6</text>
+    <text x="28" y="28" fill="#9E948C" font-size="10.5">DashScope · 3623 -&gt; 0 think tok</text>
+    <rect x="286" y="2" width="198" height="10" rx="3" fill="#E06C5A" opacity="0.85"/>
+    <text x="491" y="11" fill="#E89A8E" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">68.9s</text>
+    <rect x="286" y="16" width="12" height="10" rx="3" fill="#C67139"/>
+    <text x="305" y="25" fill="#F2B88C" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">4.2s</text>
+    <rect x="708" y="5" width="128" height="20" rx="10" fill="#26201C" stroke="#4C3B31" stroke-width="1"/>
+    <text x="772" y="19" text-anchor="middle" fill="#F2B88C" font-size="10" font-weight="700">16.6x faster</text>
+  </g>
+  <g transform="translate(0,188)">
+    <text x="28" y="13" fill="#F4EFEA" font-size="12.5" font-weight="600">gpt-5-mini</text>
+    <text x="28" y="28" fill="#9E948C" font-size="10.5">OpenAI · 2000 -&gt; 0 think tok</text>
+    <rect x="286" y="2" width="80" height="10" rx="3" fill="#E06C5A" opacity="0.85"/>
+    <text x="373" y="11" fill="#E89A8E" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">27.8s</text>
+    <rect x="286" y="16" width="16" height="10" rx="3" fill="#C67139"/>
+    <text x="309" y="25" fill="#F2B88C" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">5.6s</text>
+    <rect x="708" y="5" width="128" height="20" rx="10" fill="#3A1F1E" stroke="#B94A48" stroke-width="1"/>
+    <text x="772" y="19" text-anchor="middle" fill="#FCA5A5" font-size="10" font-weight="700">0-CHAR STARVED</text>
+  </g>
+  <g transform="translate(0,230)">
+    <text x="28" y="13" fill="#F4EFEA" font-size="12.5" font-weight="600">kimi-k2.6</text>
+    <text x="28" y="28" fill="#9E948C" font-size="10.5">Moonshot · 1999 -&gt; 1 think tok</text>
+    <rect x="286" y="2" width="78" height="10" rx="3" fill="#E06C5A" opacity="0.85"/>
+    <text x="371" y="11" fill="#E89A8E" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">27.3s</text>
+    <rect x="286" y="16" width="10" height="10" rx="3" fill="#C67139"/>
+    <text x="303" y="25" fill="#F2B88C" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3.3s</text>
+    <rect x="708" y="5" width="128" height="20" rx="10" fill="#26201C" stroke="#4C3B31" stroke-width="1"/>
+    <text x="772" y="19" text-anchor="middle" fill="#F2B88C" font-size="10" font-weight="700">8.1x faster</text>
+  </g>
+  <g transform="translate(0,272)">
+    <text x="28" y="13" fill="#F4EFEA" font-size="12.5" font-weight="600">glm-4.6</text>
+    <text x="28" y="28" fill="#9E948C" font-size="10.5">BigModel · 1995 -&gt; 0 think tok</text>
+    <rect x="286" y="2" width="71" height="10" rx="3" fill="#E06C5A" opacity="0.85"/>
+    <text x="364" y="11" fill="#E89A8E" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">24.8s</text>
+    <rect x="286" y="16" width="4" height="10" rx="3" fill="#C67139"/>
+    <text x="297" y="25" fill="#F2B88C" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1.4s</text>
+    <rect x="708" y="5" width="128" height="20" rx="10" fill="#26201C" stroke="#4C3B31" stroke-width="1"/>
+    <text x="772" y="19" text-anchor="middle" fill="#F2B88C" font-size="10" font-weight="700">17.6x faster</text>
+  </g>
+  <g transform="translate(0,314)">
+    <text x="28" y="13" fill="#F4EFEA" font-size="12.5" font-weight="600">kimi-k3</text>
+    <text x="28" y="28" fill="#9E948C" font-size="10.5">DashScope · 805 -&gt; 0 think tok</text>
+    <rect x="286" y="2" width="70" height="10" rx="3" fill="#E06C5A" opacity="0.85"/>
+    <text x="363" y="11" fill="#E89A8E" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">24.4s</text>
+    <rect x="286" y="16" width="19" height="10" rx="3" fill="#C67139"/>
+    <text x="312" y="25" fill="#F2B88C" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">6.6s</text>
+    <rect x="708" y="5" width="128" height="20" rx="10" fill="#26201C" stroke="#4C3B31" stroke-width="1"/>
+    <text x="772" y="19" text-anchor="middle" fill="#F2B88C" font-size="10" font-weight="700">3.7x faster</text>
+  </g>
+  <g transform="translate(0,356)">
+    <text x="28" y="13" fill="#F4EFEA" font-size="12.5" font-weight="600">qwen3.8-flash</text>
+    <text x="28" y="28" fill="#9E948C" font-size="10.5">DashScope · 2365 -&gt; 0 think tok</text>
+    <rect x="286" y="2" width="61" height="10" rx="3" fill="#E06C5A" opacity="0.85"/>
+    <text x="354" y="11" fill="#E89A8E" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">21.2s</text>
+    <rect x="286" y="16" width="6" height="10" rx="3" fill="#C67139"/>
+    <text x="299" y="25" fill="#F2B88C" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">2.2s</text>
+    <rect x="708" y="5" width="128" height="20" rx="10" fill="#26201C" stroke="#4C3B31" stroke-width="1"/>
+    <text x="772" y="19" text-anchor="middle" fill="#F2B88C" font-size="10" font-weight="700">9.5x faster</text>
+  </g>
+  <g transform="translate(0,398)">
+    <text x="28" y="13" fill="#F4EFEA" font-size="12.5" font-weight="600">deepseek-v4-flash-0731</text>
+    <text x="28" y="28" fill="#9E948C" font-size="10.5">DashScope · 1410 -&gt; 0 think tok</text>
+    <rect x="286" y="2" width="47" height="10" rx="3" fill="#E06C5A" opacity="0.85"/>
+    <text x="340" y="11" fill="#E89A8E" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">16.5s</text>
+    <rect x="286" y="16" width="8" height="10" rx="3" fill="#C67139"/>
+    <text x="301" y="25" fill="#F2B88C" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">2.6s</text>
+    <rect x="708" y="5" width="128" height="20" rx="10" fill="#26201C" stroke="#4C3B31" stroke-width="1"/>
+    <text x="772" y="19" text-anchor="middle" fill="#F2B88C" font-size="10" font-weight="700">6.3x faster</text>
+  </g>
+  </g>
+  <text x="28" y="498" fill="#857B74" font-size="10.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Source: build/perf-ledger.config.js (19 adopted · 34 rejected · 15 reachable) · Full ledger: docs/model-recommendations.md</text>
+</svg>

@@ -1,0 +1,64 @@
+{
+  "schema": "belliedmonkey.bm-bench-dataset.v1",
+  "id": "model-mt-public-v1",
+  "setVersion": "2026-12-16-v1-spec",
+  "suite": "BM-Model",
+  "subSuite": "M2_translationPareto",
+  "track": "Track-P",
+  "status": "phase1-ready",
+  "license": {
+    "sources": [
+      { "name": "FLEURS (CC BY 4.0)", "url": "https://huggingface.co/datasets/google/fleurs" },
+      { "name": "ASCEND (CC BY-SA 4.0)", "url": "https://huggingface.co/datasets/CAiRE/ASCEND" },
+      { "name": "Wikipedia Hardset (CC BY-SA 4.0)", "url": "https://creativecommons.org/licenses/by-sa/4.0/" }
+    ]
+  },
+  "protocol": {
+    "repeatsPerItem": 3,
+    "whyRepeats": "e2e-b2c-noise-20261118 proved LLM endpoints accept seed=42 (HTTP 200) but silently ignore it (2-5 outputs in 6 repeats at temperature=0, SE=3.4pp at N=1; N=3 reduces SE to ~2.0pp).",
+    "deterministicChecks": [
+      "docs/qa/checks/entity-check.js",
+      "docs/qa/checks/repro-aggregate.js"
+    ],
+    "promptContracts": [
+      {
+        "id": "P_PAGE",
+        "sourceRef": "extension/content/translation-api.js (buildSystemPrompt)",
+        "plannedItems": 60,
+        "directions": ["en->zh-CN", "zh-CN->en"],
+        "buckets": ["news-general", "technical-docs", "proper-nouns-and-numbers", "negation-and-idioms"]
+      },
+      {
+        "id": "P_CORRECT",
+        "sourceRef": "app/listen-core.js (buildListenPrompt T:/X: contract)",
+        "plannedItems": 36,
+        "baseInputs": "docs/qa/experiments/e2e-b1-text-mt-20261114/input/b1-rows.json",
+        "directions": ["en->zh-CN", "zh-CN->en", "codeswitch->en/zh-CN"]
+      },
+      {
+        "id": "P_SEG_PROMPT",
+        "sourceRef": "app/listen-core.js (buildSegPrompt JSON contract)",
+        "plannedItems": 24,
+        "directions": ["en->zh-CN", "zh-CN->en"],
+        "checks": ["json-valid-rate", "no-drop-rate", "entity-preservation"]
+      }
+    ],
+    "candidateModels": [
+      { "provider": "qwencloud", "model": "qwen3.7-plus", "role": "free-credit-default" },
+      { "provider": "qwen", "model": "qwen-plus", "role": "china-default" },
+      { "provider": "qwen", "model": "qwen-mt-turbo", "role": "dedicated-mt-fast" },
+      { "provider": "deepseek", "model": "deepseek-v4-flash", "role": "byok-fast-baseline" },
+      { "provider": "openrouter", "model": "google/gemini-3.7-flash", "role": "openrouter-default" },
+      { "provider": "openrouter", "model": "google/gemini-3.1-flash-lite", "role": "openrouter-ultra-cheap" },
+      { "provider": "openrouter", "model": "openai/gpt-5-mini", "role": "openrouter-quality" },
+      { "provider": "anthropic", "model": "claude-haiku-4-5-20251001", "role": "anthropic-fast" },
+      { "provider": "zhipu", "model": "glm-4.6", "role": "china-tuned-thinking-off" }
+    ],
+    "humanAuditAnchor": {
+      "plannedItems": 40,
+      "blindMethod": "Source + candidate translation only (no model name, no judge output, no ASR leak); same visibility as LLM judges."
+    },
+    "estimatedBudgetUsdCap": 3.0,
+    "freeCreditSpendAllowed": 0.0
+  }
+}

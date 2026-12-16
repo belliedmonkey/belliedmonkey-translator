@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="446" viewBox="0 0 860 446" role="img" aria-label="BelliedMonkey BM-Bench v1.23.6 Before vs After Engineering Wins">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#191513"/>
+      <stop offset="100%" stop-color="#120F0E"/>
+    </linearGradient>
+  </defs>
+  <rect width="860" height="446" rx="14" fill="url(#bg)" stroke="#2E2723" stroke-width="1.2"/>
+  <rect x="28" y="22" width="112" height="22" rx="11" fill="#2F1F16" stroke="#C67139" stroke-width="1"/>
+  <text x="84" y="37" text-anchor="middle" fill="#E89B63" font-size="11" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BM-BENCH v1.23.6</text>
+  <text x="152" y="38" fill="#F4EFEA" font-size="17" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Measured Before-vs-After Engineering Wins</text>
+  <text x="28" y="64" fill="#A89E96" font-size="12" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Self-measured on real endpoints, real WKWebView / Swift /perf, and physical iPhone (DIAG_SYMS=0). Lower bar is better.</text>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+    <rect x="286" y="76" width="10" height="10" rx="2" fill="#E06C5A" opacity="0.85"/>
+    <text x="302" y="85" fill="#C7BEB6" font-size="11">Baseline (Before)</text>
+    <rect x="424" y="76" width="10" height="10" rx="2" fill="#4ADE80"/>
+    <text x="440" y="85" fill="#C7BEB6" font-size="11">Optimized (After · v1.23.6)</text>
+  </g>
+  <line x1="28" y1="94" x2="832" y2="94" stroke="#292320" stroke-width="1"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+  <g transform="translate(0,104)">
+    <text x="28" y="15" fill="#F4EFEA" font-size="13" font-weight="600">Mac Settings Open (P90)</text>
+    <text x="28" y="32" fill="#9E948C" font-size="11">China Wide WKWebView · 9 jank -&gt; 0 jank</text>
+    <rect x="286" y="3" width="360" height="12" rx="4" fill="#3D2926"/>
+    <rect x="286" y="3" width="360" height="12" rx="4" fill="#E06C5A" opacity="0.82"/>
+    <text x="654" y="13" fill="#E89A8E" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">185.2ms</text>
+    <rect x="286" y="20" width="360" height="12" rx="4" fill="#25201D"/>
+    <rect x="286" y="20" width="66" height="12" rx="4" fill="#4ADE80"/>
+    <text x="360" y="30" fill="#86EFAC" font-size="11" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">34.0ms</text>
+    <rect x="728" y="8" width="108" height="22" rx="11" fill="#1F3327" stroke="#2F593F" stroke-width="1"/>
+    <text x="782" y="23" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="700">-82% (5.4x)</text>
+  </g>
+  <g transform="translate(0,158)">
+    <text x="28" y="15" fill="#F4EFEA" font-size="13" font-weight="600">Driving Mode Enter (4x CPU P99)</text>
+    <text x="28" y="32" fill="#9E948C" font-size="11">8 LongTasks -&gt; 0 LongTasks · 0 breaches</text>
+    <rect x="286" y="3" width="360" height="12" rx="4" fill="#3D2926"/>
+    <rect x="286" y="3" width="360" height="12" rx="4" fill="#E06C5A" opacity="0.82"/>
+    <text x="654" y="13" fill="#E89A8E" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">198.4ms</text>
+    <rect x="286" y="20" width="360" height="12" rx="4" fill="#25201D"/>
+    <rect x="286" y="20" width="125" height="12" rx="4" fill="#4ADE80"/>
+    <text x="419" y="30" fill="#86EFAC" font-size="11" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">68.8ms</text>
+    <rect x="728" y="8" width="108" height="22" rx="11" fill="#1F3327" stroke="#2F593F" stroke-width="1"/>
+    <text x="782" y="23" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="700">-65% (2.9x)</text>
+  </g>
+  <g transform="translate(0,212)">
+    <text x="28" y="15" fill="#F4EFEA" font-size="13" font-weight="600">Live Interpret Word-Drop Rate</text>
+    <text x="28" y="32" fill="#9E948C" font-size="11">Physical iPhone non-diag 4-round (zh/en)</text>
+    <rect x="286" y="3" width="360" height="12" rx="4" fill="#3D2926"/>
+    <rect x="286" y="3" width="360" height="12" rx="4" fill="#E06C5A" opacity="0.82"/>
+    <text x="654" y="13" fill="#E89A8E" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">4.08%</text>
+    <rect x="286" y="20" width="360" height="12" rx="4" fill="#25201D"/>
+    <rect x="286" y="20" width="67" height="12" rx="4" fill="#4ADE80"/>
+    <text x="361" y="30" fill="#86EFAC" font-size="11" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.76%</text>
+    <rect x="728" y="8" width="108" height="22" rx="11" fill="#1F3327" stroke="#2F593F" stroke-width="1"/>
+    <text x="782" y="23" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="700">-81% (-3.32pp)</text>
+  </g>
+  <g transform="translate(0,266)">
+    <text x="28" y="15" fill="#F4EFEA" font-size="13" font-weight="600">Live Interpret Route Fallback</text>
+    <text x="28" y="32" fill="#9E948C" font-size="11">badCut 5.26% -&gt; 0.00% · abbr2 1/4 -&gt; 4/4</text>
+    <rect x="286" y="3" width="360" height="12" rx="4" fill="#3D2926"/>
+    <rect x="286" y="3" width="360" height="12" rx="4" fill="#E06C5A" opacity="0.82"/>
+    <text x="654" y="13" fill="#E89A8E" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">10.53%</text>
+    <rect x="286" y="20" width="360" height="12" rx="4" fill="#25201D"/>
+    <rect x="286" y="20" width="45" height="12" rx="4" fill="#4ADE80"/>
+    <text x="339" y="30" fill="#86EFAC" font-size="11" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1.33%</text>
+    <rect x="728" y="8" width="108" height="22" rx="11" fill="#1F3327" stroke="#2F593F" stroke-width="1"/>
+    <text x="782" y="23" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="700">-87% (-9.20pp)</text>
+  </g>
+  <g transform="translate(0,320)">
+    <text x="28" y="15" fill="#F4EFEA" font-size="13" font-weight="600">DashScope glm-4.6 Thinking Tax</text>
+    <text x="28" y="32" fill="#9E948C" font-size="11">3,623 hidden thinking tok -&gt; 0 tok</text>
+    <rect x="286" y="3" width="360" height="12" rx="4" fill="#3D2926"/>
+    <rect x="286" y="3" width="360" height="12" rx="4" fill="#E06C5A" opacity="0.82"/>
+    <text x="654" y="13" fill="#E89A8E" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">68.9s</text>
+    <rect x="286" y="20" width="360" height="12" rx="4" fill="#25201D"/>
+    <rect x="286" y="20" width="22" height="12" rx="4" fill="#4ADE80"/>
+    <text x="316" y="30" fill="#86EFAC" font-size="11" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">4.2s</text>
+    <rect x="728" y="8" width="108" height="22" rx="11" fill="#1F3327" stroke="#2F593F" stroke-width="1"/>
+    <text x="782" y="23" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="700">16.6x faster</text>
+  </g>
+  </g>
+  <rect x="28" y="378" width="808" height="32" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
+  <text x="42" y="398" fill="#E5DCD5" font-size="11.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Also measured: <tspan fill="#6EE7B7" font-weight="700">1,400x</tspan> tts-probe main-thread (85.9ms -&gt; 0.07ms)  ·  <tspan fill="#6EE7B7" font-weight="700">1,270x</tspan> Keychain peak (38.1ms -&gt; 0.03ms, main=0)  ·  <tspan fill="#E89B63" font-weight="700">74</tspan> live probes  ·  <tspan fill="#E89B63" font-weight="700">45</tspan> layout gates</text>
+  <text x="28" y="430" fill="#857B74" font-size="10.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Provenance: self-measured · Generated from bench/results/v1.23.6.json &amp; build/perf-ledger.config.js · No composite score · docs/benchmarks.md</text>
+</svg>

@@ -1,0 +1,109 @@
+# BM-Bench v1 · BelliedMonkey Translator Benchmark Suite
+
+> **Measure everything we ship — and publish everything we reject.**
+>
+> `BM-Bench` is BelliedMonkey Translator's open, reproducible engineering benchmark suite across **five independent tracks**: live model & endpoint behavior, real-time speech interpretation, bilingual web layout, structured document parsing, and native App UI responsiveness. Every chart on this page is generated deterministically from machine-checked JSON ledgers (`bench/results/v1.23.6.json` + `build/perf-ledger.config.js`), never hand-copied.
+
+<p align="center">
+  <img src="../bench/results/charts/bm-bench-wins.svg" alt="BM-Bench v1.23.6 Measured Before-vs-After Engineering Wins" width="860">
+</p>
+
+---
+
+## 1. Design Principles & Three-Track Corpus Taxonomy
+
+Traditional translation apps either publish cherry-picked marketing demos or blend unrelated metrics into one meaningless score. `BM-Bench` enforces four hard rules in CI (`test/bm-bench.test.js` & `test/evaluations-index.test.js`):
+
+1. **No blended composite score (`compositeScore === null`)** — live speech latency, webpage layout geometry, document table fidelity, and LLM translation quality are never averaged into one number.
+2. **Strict provenance on every number** — always labeled `self-measured`, `third-party`, or `vendor-reported`.
+3. **Permanent archive for negative results & self-corrections** — models we rejected (`Gemini 4 Live Translate`, `Gemini Transcribe Live 1`, `Hy-MT2 1.8B`, `Apple TranslationSession .lowLatency`, `Deepgram Nova-3`) and bugs we found in our own eval scripts stay permanently on record.
+4. **Three explicit dataset tracks (never conflated):**
+   - **`Track-P` (`public-open`)** — frozen open-licensed corpora (CC BY 4.0 FLEURS, CC BY-SA 4.0 ASCEND & Wikipedia hardset, UK OGL v3.0 DOCX/PDF) that anyone can download and reproduce.
+   - **`Track-R` (`real-regression`)** — redacted real-device and site regressions (physical iPhone non-diag emit-gate replays, 45 real-site DOM layout fixtures, low-volume LID). *Note: the privacy-first real-user production failure catalog (`eval/baselines/samples.json`, `samples-0`) remains strictly `0` and is tracked separately in [`docs/baselines/README.md`](baselines/README.md).*
+   - **`Track-S` (`endpoint-stress`)** — live API thinking-token / parameter sweeps and 16-cell WKWebView / Swift `/perf` responsiveness matrices.
+
+---
+
+## 2. Five-Track Status Matrix (`v1.23.6`)
+
+| Track | Scope | Corpus | Status | Headline Self-Measured Facts | Full Evidence |
+|---|---|---|---|---|---|
+| **`BM-Model`** | Live API params, thinking-token tax, ASR/S2S & MT Pareto | `Track-P`, `Track-S` | `partial` (M1 & M3 measured · M2 queued) | **74 live probes / 16 hosts** (`19 adopted · 34 rejected`); **4 flagship/local models rejected** on head-to-head evals; M2 multi-model App-contract MT quality Pareto sweep ready in [`model-mt-public-v1.json`](../eval/bench/datasets/model-mt-public-v1.json) | [`docs/model-recommendations.md`](model-recommendations.md) · [`models/README.md`](../models/README.md) |
+| **`BM-Realtime`** | Live Interpret & Live Subtitles E2E (kept separate) | `Track-P`, `Track-R` | `measured` (`zh/en` iPhone gate) | Physical iPhone (`DIAG_SYMS=0`, 4 rounds, `$0.0239`): `dup 0.00%`, `drop 4.08% → 0.76%`, `badCut 5.26% → 0.00%`, `fallback 10.53% → 1.33%`, `abbr2 1/4 → 4/4`, `lat.pass p50 2644 ms`; **218/218** Swift replay assertions | [`bel20-nondiag-effect-gate`](qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md) · [`e2e-b2c-noise`](qa/experiments/e2e-b2c-noise-20261118/REPORT.md) |
+| **`BM-Web`** | Bilingual webpages & video/podcast subtitles | `Track-R` | `structural-only` | **45/45** real headless Chrome layout fixtures pass, **0** per-site selectors in `DomSegmenter`, dark/light WCAG AA contrast gate green; webpage/subtitle semantic context queued for Phase 2 | [`docs/baselines/forms/web.md`](baselines/forms/web.md) · [`docs/verification-spec.md`](verification-spec.md) |
+| **`BM-Docs`** | PDF, DOCX & OCR document reader | `Track-P` | `structural-only` | Repeatable offline extraction verified on **4 UK OGL v3.0 docs**: Ofsted DOCX `14` tables / `65` rows / `254` cells / `rowspanSum 258`, PDF `9` data-table pages + ColSpan/RowSpan parity, DWP DOCX `139/139` list markers | [`docs/baselines/forms/documents.md`](baselines/forms/documents.md) · [`docs/baselines/protocol.md`](baselines/protocol.md) |
+| **`BM-UX`** | App UI responsiveness RT & Swift native `/perf` | `Track-S` | `measured` (12/16 Tier 0+1 cells) | Tier 0 1× **`74/74 OK` (`0 jank`, `0 LongTasks`)**; Mac Settings open **`185ms → 34ms` (`0 jank`, 5.4×)**; `tts-probe` main-thread **`85.9ms → 0.07ms` (1,400×)**; Keychain peak **`38.1ms → 0.03ms` (1,270×, `main=0`)** | [`docs/baselines/app-rt-before-after.md`](baselines/app-rt-before-after.md) |
+
+---
+
+## 3. Deep-Dive Charts (Generated from Source Ledgers)
+
+### 3.1 Hidden Thinking-Token Tax Across Live LLM APIs (`BM-Model M1`)
+
+Across 74 live probes on 16 API hosts, untuned defaults on reasoning-capable models routinely starve our output token budget (`HTTP 200`, `0` output characters) or stall for 20–120 seconds. Worse, **the parameter syntax is host-dependent and sometimes inverted**: sending OpenRouter's `reasoning: { effort: "low" }` to non-thinking models (`deepseek-v4-flash`, `ernie`, `mistral-small`) actually *turned thinking ON* and made them 2–3× slower.
+
+<p align="center">
+  <img src="../bench/results/charts/bm-bench-thinking-tax.svg" alt="Hidden Thinking-Token Tax Across Live Translation APIs" width="860">
+</p>
+
+### 3.2 Why We Rejected Flagship S2S & Local Models (`BM-Model M3`)
+
+We test flagship launches against our shipped routes before adopting them — and keep every rejection public with exact datasets, costs, and caveats:
+
+<p align="center">
+  <img src="../bench/results/charts/bm-bench-rejected-vs-cascade.svg" alt="Head-to-Head Evaluations Behind Rejected Models" width="860">
+</p>
+
+| Candidate | Task | Verdict | Key Measured Reason | Record |
+|---|---|---|---|---|
+| **Gemini 4 Live Translate** | Real-time S2S translation | `rejected` | Trailed our on-device ASR + LLM cascade on ACL `en→zh` (`31.67` vs `34.04` chrF2) and FLEURS `zh→en` (`47.05` vs `54.85`, sentence win `17 vs 43`); `$21/1M` output; unreachable in mainland China | [`models/gemini-4-live-translate.md`](../models/gemini-4-live-translate.md) |
+| **Gemini Transcribe Live 1** | Cloud streaming ASR | `rejected` | Single session failed >10 min audio (6 meetings required 16-segment stitch); Chinese long audio threw WebSocket `1008`; higher deletions on AISHELL-4 vs `$0` on-device ASR | [`models/gemini-transcribe-1-live.md`](../models/gemini-transcribe-1-live.md) |
+| **Hy-MT2 1.8B (GGUF)** | Local 1.8B text MT | `rejected` | 80/80 paired eval + 16-source bilingual human blind review favored `qwen3.7-plus` **10 to 3** (`2` tie, `1` unsure); same-SA GEMBA lagged `65.19` vs `76.42` | [`models/hy-mt2-1.8b.md`](../models/hy-mt2-1.8b.md) |
+| **Apple TranslationSession (`.lowLatency`)** | On-device system MT side-arm | `rejected` | Lagged `qwen3.7-plus` on Mac & iPhone 14 Pro (`en→zh` COMET `85.32` vs `89.62`, `−4.30`) and cannot correct upstream ASR errors | [`models/apple-translation-lowlatency.md`](../models/apple-translation-lowlatency.md) |
+| **Deepgram Nova-3** | Auto-language media STT | `rejected` | Returned `HTTP 200` with empty text for Chinese without `language=zh` and dropped Chinese in code-switching under `language=multi` | [`docs/model-recommendations.md`](model-recommendations.md) |
+
+---
+
+## 4. Scientific Eval Lessons Baked Into `BM-Bench`
+
+Six hard-won methodology findings from our reproducible QA experiments ([`docs/qa/experiments/README.md`](qa/experiments/README.md)) govern every future benchmark run:
+
+1. **Upstream ASR is the dominant bottleneck (`e2e-b1`)** — Gold-transcript input passed `36/36`, whereas product-ASR input fell to `22/36`. Every end-to-end speech run logs intermediate ASR text for stage attribution.
+2. **Asymmetric judge prompts bias scores by ~8pp (`e2e-b1b`)** — Showing an extra "WHAT THE SYSTEM HEARD" block only to the ASR arm depressed meaning preservation from `66.2%` to `58.3%` (`14/36` vs `22/36`). All A/B judges use byte-identical prompts.
+3. **LLM judges have a systematic proper-noun blind spot (`e2e-b1c` / `e2e-b2`)** — Even with two independent judges (union TPR `14/17`), all 3 misses were names, brands, and titles. Deterministic [`entity-check.js`](qa/checks/entity-check.js) runs at `$0` on every sample and caught `Glen Cushing → 格伦·卡辛` missed by both judges on gold input.
+4. **`seed=42` at `temperature=0` is ignored by live LLM APIs (`e2e-b2c`)** — 120 live probes proved endpoints accept `seed` with HTTP 200 yet return 2–5 distinct outputs in 6 repeats (`SE = ±3.4pp` at `N=1`). Formal MT runs require `N≥3` repeats aggregated via [`repro-aggregate.js`](qa/checks/repro-aggregate.js) reporting `mean ± SE` and `unstableItems`.
+5. **Offline file harnesses mismeasure live streaming latency (`BEL-112`)** — File-fed SpeechAnalyzer measured `~12s` while real Debug App mic measured `p50 1.32s / p90 2.19s`. Live latency is only measured on clean non-diagnostic builds (`DIAG_SYMS=0`).
+6. **Honest boundaries beat inflated claims (`SUP-13`)** — Every suite explicitly states what is *not* yet covered (`semanticHumanReview` counts, Tier 2 USB real-device RT pending, Phase 1 M2 MT Pareto queued).
+
+---
+
+## 5. Reproducing & Verifying Locally
+
+Zero external dependencies beyond Node.js ≥ 20:
+
+```bash
+npm run bench:status      # Print all 5 BM-Bench tracks & current measured coverage
+npm run bench:validate    # Validate schema, evidence links, hygiene & SVG determinism
+npm run bench:build       # Regenerate bench/results/charts/*.svg from source ledgers
+node eval/baselines/check.js   # Verify 12x11 source wiring inventory & BEL-251 audit locks
+npm test                  # Run full unit suite incl. test/bm-bench.test.js & test/evaluations-index.test.js
+```
+
+### Submitting a Community Model Benchmark PR
+
+Want to test a new LLM, ASR, or TTS model against our exact prompts and endpoints?
+1. Run `node scripts/perf-probe.js` (endpoint parameters) or our frozen `Track-P` suites (`eval/bench/datasets/`).
+2. Scrub all API keys, personal paths, and PII.
+3. Include raw run logs + `MANIFEST.json` + `SHA256SUMS` + explicit `provenance`, `costUsd`, `n`, and `limitations` in your PR. Both positive and negative results are welcome.
+
+---
+
+## 6. Full Archive Index
+
+- **Master catalog of all 7 evaluation tracks**: [`docs/evaluations.md`](evaluations.md)
+- **Live provider parameter & latency ledger (74 probes)**: [`docs/model-recommendations.md`](model-recommendations.md)
+- **Candidate & rejected model records**: [`models/README.md`](../models/README.md)
+- **Reproducible QA & E2E experiments**: [`docs/qa/experiments/README.md`](qa/experiments/README.md)
+- **App responsiveness RT before-vs-after report**: [`docs/baselines/app-rt-before-after.md`](baselines/app-rt-before-after.md)
+- **12×11 wiring inventory & real-user-failure audit protocol**: [`docs/baselines/README.md`](baselines/README.md)
+- **Historical 2026-11 industry waterline snapshot**: [`docs/benchmark-waterlevel.md`](benchmark-waterlevel.md)
