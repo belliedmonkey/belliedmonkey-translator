@@ -1,0 +1,7 @@
+07531f0e48b22dd63976816940d8aa638469507b7c5a99534d771429bc74c47a  docs/qa/experiments/bm-bench-r2-subtitles-20261216/REPORT.md
+983862009a9715653224a5b8d3022b91b61afb2e53b661209902aa30c7046051  docs/qa/experiments/bm-bench-r2-subtitles-20261216/MANIFEST.json
+abd30de5f3298accf5a48e643600bc96f582c7509acb03a77bd9f65aa3271375  docs/qa/experiments/bm-bench-r2-subtitles-20261216/human-review-sheet-20.md
+f0d77101fc7882d96f4d4d232947f911fe02ad19a59f7a30ce466ce18fde2328  bench/results/realtime-subtitles-v1.json
+f12138a008c7b87f2d688bd6f065e6e6ac6ed96452dc9ea14446bf9697fa4f2c  bench/results/models/model-mt-nonfleurs-v2.json
+dc86ca76106bec6524d7b0eb49f8583add9fe266c793c8ebea3d1022b2cf913f  eval/bench/datasets/p-correct-nonfleurs-v2.json
+d816a25894bf303ba80b1ac4f79a2bfaed5ec454e6da8d0032003dc7e2fdd2a4  bench/results/charts/bm-realtime-r2-subtitles.svg

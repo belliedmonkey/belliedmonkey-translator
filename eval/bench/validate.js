@@ -221,6 +221,27 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     errors.push(...checkTextHygiene(JSON.stringify(nf), 'model-mt-nonfleurs-v1'));
   }
 
+  const nfV2Path = path.join(rootDir, 'bench', 'results', 'models', 'model-mt-nonfleurs-v2.json');
+  if (fs.existsSync(nfV2Path)) {
+    const nf2 = JSON.parse(fs.readFileSync(nfV2Path, 'utf8'));
+    errors.push(...validateNonFleursV2Ledger(nf2));
+  }
+
+  const r2Path = path.join(rootDir, 'bench', 'results', 'realtime-subtitles-v1.json');
+  if (fs.existsSync(r2Path)) {
+    const r2 = JSON.parse(fs.readFileSync(r2Path, 'utf8'));
+    errors.push(...validateRealtimeSubtitlesLedger(r2));
+  }
+
+  const r2SvgPath = path.join(rootDir, 'bench', 'results', 'charts', 'bm-realtime-r2-subtitles.svg');
+  if (fs.existsSync(r2SvgPath)) {
+    const svg = fs.readFileSync(r2SvgPath, 'utf8');
+    if (!svg.startsWith('<svg ') || !svg.trim().endsWith('</svg>')) {
+      fail('bm-realtime-r2-subtitles.svg: invalid SVG document');
+    }
+    errors.push(...checkTextHygiene(svg, 'bm-realtime-r2-subtitles.svg'));
+  }
+
   const compVendorPath = path.join(rootDir, 'bench', 'results', 'competitive', 'vendor-reported-paid-v1.json');
   if (fs.existsSync(compVendorPath)) {
     const cv = JSON.parse(fs.readFileSync(compVendorPath, 'utf8'));
@@ -648,6 +669,70 @@ function validateRealtimeListenLedger(r1, rootDir = ROOT) {
   return errors;
 }
 
+function validateNonFleursV2Ledger(nf2) {
+  const errors = [];
+  const fail = (msg) => errors.push(`model-mt-nonfleurs-v2: ${msg}`);
+  if (!nf2 || typeof nf2 !== 'object' || Array.isArray(nf2)) return ['model-mt-nonfleurs-v2: must be JSON object'];
+  if (nf2.schema !== 'belliedmonkey.bm-bench-model-mt-nonfleurs.v2') fail('invalid schema');
+  if (nf2.compositeScore !== null) fail('compositeScore must stay null');
+  if (nf2.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (nf2.asrSource !== 'apple-speech-analyzer-ondevice') fail('asrSource must be apple-speech-analyzer-ondevice');
+  if (!nf2.audioOrigin || typeof nf2.audioOrigin !== 'string') fail('audioOrigin required');
+  if (!nf2.dataset || nf2.dataset.fleursItemCount !== 0 || nf2.dataset.ascendItemCount !== 0) {
+    fail('fleursItemCount and ascendItemCount must be 0');
+  }
+  if (!nf2.dataset || typeof nf2.dataset.itemCount !== 'number' || nf2.dataset.itemCount < 16) {
+    fail('dataset.itemCount must be >= 16');
+  }
+  if (typeof nf2.semanticHumanReview !== 'number' || nf2.semanticHumanReview < 0) fail('semanticHumanReview invalid');
+  if (!nf2.costLedgerUsd || nf2.costLedgerUsd.freeCreditUsd !== 0 || typeof nf2.costLedgerUsd.totalUsd !== 'number' || nf2.costLedgerUsd.totalUsd > 0.25) {
+    fail('costLedgerUsd invalid or exceeds cap');
+  }
+  if (!Array.isArray(nf2.models) || nf2.models.length < 4) fail('models must have >= 4 entries');
+  if (!Array.isArray(nf2.limitations) || nf2.limitations.length === 0) fail('limitations must be non-empty');
+  errors.push(...checkTextHygiene(JSON.stringify(nf2), 'model-mt-nonfleurs-v2'));
+  return errors;
+}
+
+function validateRealtimeSubtitlesLedger(r2) {
+  const errors = [];
+  const fail = (msg) => errors.push(`realtime-subtitles-v1: ${msg}`);
+  if (!r2 || typeof r2 !== 'object' || Array.isArray(r2)) return ['realtime-subtitles-v1: must be JSON object'];
+  if (r2.schema !== 'belliedmonkey.bm-bench-realtime-subtitles.v1') fail('invalid schema');
+  if (r2.compositeScore !== null) fail('compositeScore must stay null (strictly separate from R1)');
+  if (r2.strictlySeparateFromR1 !== true) fail('strictlySeparateFromR1 must be true');
+  if (r2.segRouteVerified !== 'legacy') fail('segRouteVerified must be legacy');
+  if (r2.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (typeof r2.semanticHumanReview !== 'number' || r2.semanticHumanReview < 0) fail('semanticHumanReview invalid');
+  if (typeof r2.costUsd !== 'number' || r2.costUsd < 0 || r2.costUsd > (r2.budgetCapUsd || 0.25)) {
+    fail(`costUsd (${r2.costUsd}) exceeds budgetCapUsd (${r2.budgetCapUsd})`);
+  }
+  if (typeof r2.combinedWave2Bel397CostUsd === 'number' && r2.combinedWave2Bel397CostUsd > 0.25) {
+    fail(`combinedWave2Bel397CostUsd (${r2.combinedWave2Bel397CostUsd}) exceeds $0.25 cap`);
+  }
+  if (!r2.snrVerification || r2.snrVerification.maxAbsSnrErrorDb > 0.25) {
+    fail('snrVerification missing or exceeds 0.25 dB tolerance');
+  }
+  if (!r2.byCondition || !r2.byCondition.clean || !r2.byCondition.snr15 || !r2.byCondition.snr8) {
+    fail('byCondition must include clean, snr15, and snr8');
+  }
+  if (!r2.endurance15m || r2.endurance15m.audioDurationSec < 900 || r2.endurance15m.silentDroppedLines !== 0) {
+    fail('endurance15m must cover >= 900s with 0 silentDroppedLines');
+  }
+  if (!r2.displayContract || !r2.displayContract.layoutCaptionModule || r2.displayContract.layoutCaptionModule.compliancePct !== 100) {
+    fail('displayContract.layoutCaptionModule must be 100% compliant');
+  }
+  if (!r2.summary || r2.summary.totalSilentDroppedLines !== 0) {
+    fail('summary.totalSilentDroppedLines must be 0 (UX-12)');
+  }
+  if (!Array.isArray(r2.clips) || r2.clips.length < 20) {
+    fail('clips must contain >= 20 evaluated subtitle clips');
+  }
+  if (!Array.isArray(r2.limitations) || r2.limitations.length === 0) fail('limitations must be non-empty');
+  errors.push(...checkTextHygiene(JSON.stringify(r2), 'realtime-subtitles-v1'));
+  return errors;
+}
+
 module.exports = {
   ROOT,
   VALID_SUITES,
@@ -664,4 +749,6 @@ module.exports = {
   validateCompetitiveRealtimeLedger,
   validateLearnLedger,
   validateRealtimeListenLedger,
+  validateNonFleursV2Ledger,
+  validateRealtimeSubtitlesLedger,
 };

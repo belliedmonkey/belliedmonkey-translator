@@ -1,0 +1,944 @@
+{
+  "schema": "belliedmonkey.bm-bench-dataset.v1",
+  "id": "p-correct-nonfleurs-v2",
+  "setVersion": "2026-12-16-v2.0-real-sa-frozen",
+  "suite": "BM-Model",
+  "subSuite": "M2b_nonFleursControl_v2_realSA",
+  "track": "Track-P",
+  "status": "frozen",
+  "asrSource": "apple-speech-analyzer-ondevice",
+  "audioOrigin": "deterministic-tts-to-sa",
+  "fleursItemCount": 0,
+  "ascendItemCount": 0,
+  "itemCount": 16,
+  "itemsSha256": "38e3175b88b861941950ef18145cab55ae700648ddc478adaaccad0d4c7ad3bd",
+  "hypothesisTested": "Tests whether real on-device Apple SpeechAnalyzer ASR errors (at realistic brisk speech + light 12-15 dB room/music/cafe noise) break the 100% synthetic ceiling observed in M2b v1 and separate phonetic-context repair quality across 4 live BYOK models on zero-FLEURS / zero-ASCEND sentences.",
+  "saBenchmarkSummary": {
+    "engine": "apple_speech_analyzer",
+    "peakRssMb": 21.7,
+    "en8CleanWerPct": 13.1,
+    "en8NoisyWerPct": 14.85,
+    "en8NoisyErrors": "34/229",
+    "zh8CleanCerPct": 16.53,
+    "zh8NoisyCerPct": 18.19,
+    "zh8NoisyErrors": "131/720",
+    "maxAbsSnrErrorDb": 0
+  },
+  "license": {
+    "sources": [
+      {
+        "name": "Wikipedia Hardset (CC BY-SA 4.0, revid-pinned)",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      {
+        "name": "UK Open Government Licence v3.0 (Ofsted 2015 & TNA Guidance)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      {
+        "name": "BM-Bench v2 Original Technical/News Sentences (CC0 1.0 Universal)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    ]
+  },
+  "protocol": {
+    "repeatsPerItem": 2,
+    "asrSourceDisclosure": "All 16 items use REAL on-device Apple SpeechAnalyzer (sa-batch-mac.swift) hypotheses obtained from silently rendered macOS say speech mixed with RMS-verified SNR 12-15 dB room_reverb / music_bed / babble_cafe noise (audioOrigin=deterministic-tts-to-sa). ZERO FLEURS and ZERO ASCEND items.",
+    "deterministicChecks": [
+      "docs/qa/checks/entity-check.js",
+      "docs/qa/checks/repro-aggregate.js",
+      "app/listen-core.js (parseListenReply)",
+      "eval/baselines/asr/score.js (real SA WER/CER)"
+    ],
+    "judges": {
+      "judge-a": "openai/gpt-4.1-mini",
+      "judge-b": "qwen/qwen3-235b-a22b-2507",
+      "promptVersion": "unified-v1",
+      "symmetricRule": "Authoritative source + candidate translation only; zero model name, zero ASR leak, zero channel hint."
+    },
+    "estimatedBudgetUsdCap": 0.1,
+    "freeCreditSpendAllowed": 0
+  },
+  "glossary": [
+    {
+      "term": "P680",
+      "accept": [
+        "P680"
+      ]
+    },
+    {
+      "term": "D1-Y161",
+      "accept": [
+        "D1-Y161"
+      ]
+    },
+    {
+      "term": "OGL",
+      "accept": [
+        "OGL",
+        "开放政府许可"
+      ]
+    },
+    {
+      "term": "Boskin",
+      "accept": [
+        "Boskin"
+      ]
+    },
+    {
+      "term": "BLS",
+      "accept": [
+        "BLS",
+        "Bureau of Labor Statistics"
+      ]
+    },
+    {
+      "term": "CPI",
+      "accept": [
+        "CPI",
+        "Consumer Price Index"
+      ]
+    },
+    {
+      "term": "IAS",
+      "accept": [
+        "IAS",
+        "International Accounting Standards"
+      ]
+    },
+    {
+      "term": "IFRS",
+      "accept": [
+        "IFRS",
+        "International Financial Reporting Standards"
+      ]
+    },
+    {
+      "term": "GAAP",
+      "accept": [
+        "GAAP",
+        "Generally Accepted Accounting Principles"
+      ]
+    },
+    {
+      "term": "Nullification Crisis",
+      "accept": [
+        "Nullification Crisis"
+      ]
+    },
+    {
+      "term": "Kubernetes",
+      "accept": [
+        "Kubernetes",
+        "K8s"
+      ]
+    },
+    {
+      "term": "PostgreSQL",
+      "accept": [
+        "PostgreSQL",
+        "Postgres"
+      ]
+    },
+    {
+      "term": "TLS 1.3",
+      "accept": [
+        "TLS 1.3"
+      ]
+    },
+    {
+      "term": "Airbus",
+      "accept": [
+        "Airbus",
+        "空客",
+        "空中客车"
+      ]
+    },
+    {
+      "term": "Pratt & Whitney",
+      "accept": [
+        "Pratt & Whitney",
+        "普惠"
+      ]
+    },
+    {
+      "term": "GTF",
+      "accept": [
+        "GTF"
+      ]
+    },
+    {
+      "term": "A320neo",
+      "accept": [
+        "A320neo"
+      ]
+    },
+    {
+      "term": "Redis",
+      "accept": [
+        "Redis"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "nf-en-01",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "real-sa-science-asr",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Samantha",
+        "speechRateWpm": 205,
+        "noiseProfile": "room_reverb",
+        "noiseSeed": 361834058,
+        "targetSnrDb": 13,
+        "measuredSnrDb": 13,
+        "snrErrorDb": 0,
+        "durationSec": 12.553,
+        "cleanWavSha256": "af87cc65c29b184342dfeeffa69348b54bd15495f28c8811eb76c02650eb4fc9",
+        "noisyWavSha256": "67ff96de7d6cdb546cccbfd01b3f6f8286ada90c4bac3f9c147af6eecbd6836b"
+      },
+      "saMetrics": {
+        "metric": "wer",
+        "cleanHypothesis": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the 4 electrons from water to a tyracine, D1, y 161, side chain and end to P 680 itself.",
+        "cleanErrors": 9,
+        "cleanLength": 28,
+        "cleanRatePct": 32.14,
+        "cleanWallMs": 651.03,
+        "noisyErrors": 5,
+        "noisyLength": 28,
+        "noisyRatePct": 17.86,
+        "noisyWallMs": 417.62
+      },
+      "inputText": "When it oxidizes water, producing oxygen, gas, and prodons, it sequentially delivers the four electrons from water to a tyracine, D1, Y161, side chain and end to P680 itself.",
+      "authoritativeSource": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) sidechain and then to P680 itself.",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Photosystem II",
+        "revid": 1358726433,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1358726433",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "567b004339d76cf96b28143d6d556bcc762ed1838d3af7a1e5901c0fa9dd71c7",
+      "inputSha256": "8da37fd01eb71a3a37d9bfeefc47e38508c10cf06186147abb27617e4cfc4b3c"
+    },
+    {
+      "id": "nf-en-02",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "real-sa-legal-asr",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Daniel",
+        "speechRateWpm": 200,
+        "noiseProfile": "music_bed",
+        "noiseSeed": 1537668413,
+        "targetSnrDb": 12,
+        "measuredSnrDb": 12,
+        "snrErrorDb": 0,
+        "durationSec": 7.259,
+        "cleanWavSha256": "168e113a30a1c25a687d5b4e04bccaff9e74f6698a417907e761059e6372fba6",
+        "noisyWavSha256": "c1330c21f90341fa257dcf4cb3e7830fe8372462cd6ead1d97398ed06a0d5f69"
+      },
+      "saMetrics": {
+        "metric": "wer",
+        "cleanHypothesis": "If the prisoner successfully challenged her detention before the High Court, she was entitled to immediate unconditional release.",
+        "cleanErrors": 0,
+        "cleanLength": 18,
+        "cleanRatePct": 0,
+        "cleanWallMs": 241.87,
+        "noisyErrors": 0,
+        "noisyLength": 18,
+        "noisyRatePct": 0,
+        "noisyWallMs": 214.16
+      },
+      "inputText": "If the prisoner successfully challenged her detention before the High Court, she was entitled to immediate, unconditional release.",
+      "authoritativeSource": "If the prisoner successfully challenged her detention before the High Court she was entitled to immediate, unconditional release.",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Habeas corpus",
+        "revid": 1385458475,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1385458475",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "c4a9e892769612d65baccc08201e9a3ae684e30e490e37b1cfbb016a1201e31a",
+      "inputSha256": "75cfb0f119e86b82e81b07bbd41c106cd6a630de5e4d13d7740aeee6ad2ed304"
+    },
+    {
+      "id": "nf-en-03",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "real-sa-tech-number-asr",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Samantha",
+        "speechRateWpm": 210,
+        "noiseProfile": "babble_cafe",
+        "noiseSeed": 442801363,
+        "targetSnrDb": 12,
+        "measuredSnrDb": 12,
+        "snrErrorDb": 0,
+        "durationSec": 12.061,
+        "cleanWavSha256": "d2efc1009129708d19ff67ee3345e781f969f6d0f3c854c788f6102ca14108a7",
+        "noisyWavSha256": "8ec446b6e771577f18ef7b89065a7a079bde6d438c547e8427a5599b84a717b4"
+      },
+      "saMetrics": {
+        "metric": "wer",
+        "cleanHypothesis": "In more advanced semiconductor devices, such as modern 14, 10, and 7 nanometer nodes, fabrication can take up to 15 weeks, with 11 to 13 weeks being the industry average.",
+        "cleanErrors": 3,
+        "cleanLength": 28,
+        "cleanRatePct": 10.71,
+        "cleanWallMs": 363.97,
+        "noisyErrors": 4,
+        "noisyLength": 28,
+        "noisyRatePct": 14.29,
+        "noisyWallMs": 349.89
+      },
+      "inputText": "In more advanced semiconductor devices, such as modern 14, 10, and 7 nanometer notes, fabrication can take up to 15 weeks, with 11 to 13 weeks being the industry average.",
+      "authoritativeSource": "In more advanced semiconductor devices, such as modern 14/10/7 nm nodes, fabrication can take up to 15 weeks, with 11–13 weeks being the industry average.",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Semiconductor device fabrication",
+        "revid": 1384473582,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1384473582",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "c50579e704c27b28549b74018f99b3b64a46f6ea9203b34ec319a84496003acf",
+      "inputSha256": "f8f7998c37053bf9e00877d521803711600b5ac2e8dee768d926f00381472782"
+    },
+    {
+      "id": "nf-en-04",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "real-sa-gov-asr",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Daniel",
+        "speechRateWpm": 200,
+        "noiseProfile": "room_reverb",
+        "noiseSeed": 2836255541,
+        "targetSnrDb": 15,
+        "measuredSnrDb": 15,
+        "snrErrorDb": 0,
+        "durationSec": 11.353,
+        "cleanWavSha256": "30206afcbca300a2aa9a036e8d5566b1f92d9a898389d46dd00c07d5679e2d1d",
+        "noisyWavSha256": "1a8322864cc359f81ffb27b82f6d8f41a8dc03c2f2f3d566197a0aebaa347125"
+      },
+      "saMetrics": {
+        "metric": "wer",
+        "cleanHypothesis": "First, we set out how we intend to make judgments and use the great descriptors. We described in detail our definition of best fit and how professional judgment is at the heart of the inspection process.",
+        "cleanErrors": 3,
+        "cleanLength": 36,
+        "cleanRatePct": 8.33,
+        "cleanWallMs": 262.03,
+        "noisyErrors": 3,
+        "noisyLength": 36,
+        "noisyRatePct": 8.33,
+        "noisyWallMs": 254.14
+      },
+      "inputText": "First, we set out how we intend to make judgments and use the great descriptors. We described in detail, our definition of best fit, and how professional judgment is at the heart of the inspection process.",
+      "authoritativeSource": "First, we set out how we intend to make judgements and use the grade descriptors. We described in detail our definition of ‘best fit’ and how professional judgement is at the heart of the inspection process.",
+      "provenance": {
+        "dataset": "uk-ogl-v3-ofsted-2015-docx",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "docSha256": "60b1171cd91b2481dc230b34bb889867a65dff37a98f99343956b456dc946881",
+        "page": 4,
+        "license": "Open Government Licence v3.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "f9ddaad6d135fdd68a4a4f56d206fa1c5b7d8b8a6fd6a741498ba32db67b22ea",
+      "inputSha256": "1e98c267c0c0cedd49f04d4df8bade727931920d3685d2049b82aa54c15c0c00"
+    },
+    {
+      "id": "nf-en-05",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "real-sa-boundary-asr",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Daniel",
+        "speechRateWpm": 205,
+        "noiseProfile": "music_bed",
+        "noiseSeed": 3284302508,
+        "targetSnrDb": 12,
+        "measuredSnrDb": 12,
+        "snrErrorDb": 0,
+        "durationSec": 12.413,
+        "cleanWavSha256": "f0b2faace68789d32e8d1eff1da8c20b2b05723291a6d1d271dd7822e09dbbbb",
+        "noisyWavSha256": "e158ea57e54cce26d96c6dcbd042b68957c5e398b9130faf18fc4db58265f319"
+      },
+      "saMetrics": {
+        "metric": "wer",
+        "cleanHypothesis": "Second, we set out the relationship between the regulations. The government guided the inspection framework. We illustrated the relationship with a diagram, mapping the quality standards to the inspection judgments.",
+        "cleanErrors": 3,
+        "cleanLength": 31,
+        "cleanRatePct": 9.68,
+        "cleanWallMs": 257.64,
+        "noisyErrors": 3,
+        "noisyLength": 31,
+        "noisyRatePct": 9.68,
+        "noisyWallMs": 255.75
+      },
+      "inputText": "Second, we set out the relationship between the regulations. The government guided the inspection framework. We illustrated the relationship with a diagram, mapping the quality standards to the inspection judgments.",
+      "authoritativeSource": "Second, we set out the relationship between the regulations, the government guide and the inspection framework. We illustrated the relationship with a diagram, mapping the quality standards to the inspection judgements.",
+      "provenance": {
+        "dataset": "uk-ogl-v3-ofsted-2015-docx",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "docSha256": "60b1171cd91b2481dc230b34bb889867a65dff37a98f99343956b456dc946881",
+        "page": 4,
+        "license": "Open Government Licence v3.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "222f712bbd1835cd239c2aded4df866c7f55542cf1f28293f1f2bb99b6a78ae6",
+      "inputSha256": "b112f2eb047a4e6c249d2441f28a9922950ef87a2748096f3a19ead949769168"
+    },
+    {
+      "id": "nf-en-06",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "real-sa-policy-asr",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Daniel",
+        "speechRateWpm": 200,
+        "noiseProfile": "babble_cafe",
+        "noiseSeed": 2073629011,
+        "targetSnrDb": 13,
+        "measuredSnrDb": 13,
+        "snrErrorDb": 0,
+        "durationSec": 9.402,
+        "cleanWavSha256": "0e1cad5dd3c9a01932982b32b29ee8d7bcb6b38c1ef78ab4a80a9616d45dec7f",
+        "noisyWavSha256": "31ac519954328657080658dd0af69484ee5ab6436a476eca8a44ae4b02433ff7"
+      },
+      "saMetrics": {
+        "metric": "wer",
+        "cleanHypothesis": "This guidance outlines the purpose of the open government license OGL, and explains what public sector bodies need to do to offer their information and data under it.",
+        "cleanErrors": 1,
+        "cleanLength": 28,
+        "cleanRatePct": 3.57,
+        "cleanWallMs": 283.86,
+        "noisyErrors": 2,
+        "noisyLength": 28,
+        "noisyRatePct": 7.14,
+        "noisyWallMs": 280.25
+      },
+      "inputText": "This guidance outlines the purpose of the open government license, OGA, and explains what public sector bodies need to do to offer their information and data under it.",
+      "authoritativeSource": "This guidance outlines the purpose of the Open Government Licence (OGL) and explains what public sector bodies need to do to offer their information and data under it.",
+      "provenance": {
+        "dataset": "uk-ogl-v3-tna-guidance-pdf",
+        "docId": "tna-ogl-information-provider-guidance-pdf",
+        "docSha256": "b5fb17ca371d1c13cfcdc4ba8403ecce41e0e6844d4dfe26204054f553f21980",
+        "page": 1,
+        "license": "Open Government Licence v3.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "4e148283fefc150a50276c4e19df703a2eadd2aec11ecd7fe97d1cb78707599a",
+      "inputSha256": "6986d273a0cfcf275042a2721c2529040b1c65e02b8f087bd176d2365cf7af6e"
+    },
+    {
+      "id": "nf-zh-01",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "real-sa-econ-asr",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Tingting",
+        "speechRateWpm": 215,
+        "noiseProfile": "room_reverb",
+        "noiseSeed": 2090052618,
+        "targetSnrDb": 13,
+        "measuredSnrDb": 13,
+        "snrErrorDb": 0,
+        "durationSec": 16.852,
+        "cleanWavSha256": "b34a09bafc2f41a44fabb273ca1ffd2765313785ca63b0b724052b8c91f00e13",
+        "noisyWavSha256": "73476aaf9941e7945626e0beaa062967fece775b396e277aecf6900804fffdf9"
+      },
+      "saMetrics": {
+        "metric": "cer",
+        "cleanHypothesis": "例如 Bosking委员会于 1995年找出美国劳工部统计局 BLS所计算出的 CPI具有偏差在对其偏差进行定量分析后他们认为当年度的通货膨胀遭过分夸大",
+        "cleanErrors": 20,
+        "cleanLength": 71,
+        "cleanRatePct": 28.17,
+        "cleanWallMs": 543.89,
+        "noisyErrors": 20,
+        "noisyLength": 71,
+        "noisyRatePct": 28.17,
+        "noisyWallMs": 369.18
+      },
+      "inputText": "例如 Bosking委员会于 1995年找出美国劳工部统计局 BLS所计算出的 CPI具有偏差在对其偏差进行定量分析后他们认为当年度的通货膨胀遭过分夸大",
+      "authoritativeSource": "例如，Boskin委員會於1995年找出美國勞工部統計局（BLS）所計算出的CPI具有偏差。在對其偏差進行定量分析後，他們認為當年度的通貨膨脹遭過分誇大。",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "通货膨胀",
+        "revid": 95631987,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=95631987",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "0fdf51c7958d96f019074eb68d731dcfe52a414dce9a9e6379ae5d478b18091f",
+      "inputSha256": "fd628656980adb022e4e61285c161d82add5eab51aafe6878e1c4a84e75eab50"
+    },
+    {
+      "id": "nf-zh-02",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "real-sa-med-asr",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Tingting",
+        "speechRateWpm": 210,
+        "noiseProfile": "music_bed",
+        "noiseSeed": 660256345,
+        "targetSnrDb": 12,
+        "measuredSnrDb": 12,
+        "snrErrorDb": 0,
+        "durationSec": 18.535,
+        "cleanWavSha256": "a69e0cb8e5c527714a13f13e81ecbd3885cecbf67c32a5f0dffe6773256a202a",
+        "noisyWavSha256": "ea5554d585b5004bc4477d85be02c5ccbb45c66c2335454510c258ec8c0c2b0e"
+      },
+      "saMetrics": {
+        "metric": "cer",
+        "cleanHypothesis": "人类所认识的第一种抗生素氢灰素是由微生物学家亚历山大弗莱明于 1928年偶然发现的他从被灰军污染的葡萄球军培养敏中观察到灰军附近的细菌都无法生长推测灰菌中可能有杀菌的物质。",
+        "cleanErrors": 21,
+        "cleanLength": 84,
+        "cleanRatePct": 25,
+        "cleanWallMs": 440.41,
+        "noisyErrors": 18,
+        "noisyLength": 84,
+        "noisyRatePct": 21.43,
+        "noisyWallMs": 428.45
+      },
+      "inputText": "人类所认识的第一种抗生素氢灰素是由微生物学家亚历山大弗莱明于 1928年偶然发现的他从被灰菌污染的葡萄球菌培养皿中观察到灰军附近的细菌都无法生长推测灰菌中可能有杀菌的物质。",
+      "authoritativeSource": "人类所认识的第一种抗生素——青黴素，是由微生物学家亚历山大·弗莱明于1928年偶然發現的。他從被黴菌汙染的葡萄球菌培養皿中，觀察到黴菌附近的細菌都無法生長，推測黴菌中可能有殺菌的物質。",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "抗生素",
+        "revid": 94182039,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=94182039",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "223c902d4f72dda78dd657cbfcfd31a735c47c16a16d77511df22eef1a4ed740",
+      "inputSha256": "237b7308509c1acfe4881de75b04ed2c39addecbbf267848d4ea6e43ebca35ac"
+    },
+    {
+      "id": "nf-zh-03",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "real-sa-physics-asr",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Tingting",
+        "speechRateWpm": 220,
+        "noiseProfile": "babble_cafe",
+        "noiseSeed": 3787278781,
+        "targetSnrDb": 12,
+        "measuredSnrDb": 12,
+        "snrErrorDb": 0,
+        "durationSec": 21.315,
+        "cleanWavSha256": "682f0f66d8922dba56eba0b1c5b74f62ef64c00ff4360c30f7ae98494669dd24",
+        "noisyWavSha256": "7e5763ad6e3f5e721bb230f3599b5c9e1fdc862fbc2a2a13e104388df0d06efa"
+      },
+      "saMetrics": {
+        "metric": "cer",
+        "cleanHypothesis": "爱因斯坦在 1915年左右发表的一系列论文中给出了广义相对论最初的形式他首先注意到了被称之为若等校园里的实验事实引力质量与惯性质量是相等的目前实验证实在时的 -12次方的精确度范围内仍没有看到引力质量与惯性质量的差别。",
+        "cleanErrors": 8,
+        "cleanLength": 103,
+        "cleanRatePct": 7.77,
+        "cleanWallMs": 509.49,
+        "noisyErrors": 14,
+        "noisyLength": 103,
+        "noisyRatePct": 13.59,
+        "noisyWallMs": 501.19
+      },
+      "inputText": "爱因斯坦在 1915年左右发表的一系列论文中给出了广义相对论最初的形式他首先注意到了被称之为若等校园里的实验事实隐秘质量与惯性质量是相等的目前实验证实在时的 -十二次方的精确度范围内仍没有看到隐秘质量与惯性质量的差别。",
+      "authoritativeSource": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为（弱）等效原理的实验事实：引力质量与惯性质量是相等的（目前实验证实，在10−12的精确度范围内，仍没有看到引力质量与惯性质量的差别）。",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "相对论",
+        "revid": 93555083,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=93555083",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "0f07ac3dd534b80875731e15fa5cd70938d4a35979e508f9d518c7dcdff1a490",
+      "inputSha256": "29af8db8df342a68d3d24f1e12fd4639e134f50af0f8652493557abf8c34fc3e"
+    },
+    {
+      "id": "nf-zh-04",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "real-sa-chem-number-asr",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Tingting",
+        "speechRateWpm": 215,
+        "noiseProfile": "room_reverb",
+        "noiseSeed": 3632949521,
+        "targetSnrDb": 14,
+        "measuredSnrDb": 14,
+        "snrErrorDb": 0,
+        "durationSec": 29.277,
+        "cleanWavSha256": "90ba1f405181e3fd54200b91bf72d472dbeb18ca7431001401dc537991c7b62e",
+        "noisyWavSha256": "7270a152f44cc9ab24d25210268ded8a85c774e051c43a9d61a5f4e886bce2f3"
+      },
+      "saMetrics": {
+        "metric": "cer",
+        "cleanHypothesis": "此类光盒子杨哲使用补林衍生物叶绿素作为反应中心的感光色素主要吸收可见光谱中的红蓝色波短不吸收绿光因此呈现绿色并以此光分解水分子获取清正离子将二氧化碳聚合成碳水化合物其过程中会释放游离碳的单质氧气作为副产物其理论最高能量转换效率约为 4.6%至 6实际效率仅有 1.9%至 25%",
+        "cleanErrors": 15,
+        "cleanLength": 128,
+        "cleanRatePct": 11.72,
+        "cleanWallMs": 639.25,
+        "noisyErrors": 19,
+        "noisyLength": 128,
+        "noisyRatePct": 14.84,
+        "noisyWallMs": 635.42
+      },
+      "inputText": "此内光盒子杨哲使用补林衍生物业率所作为反应中心的感光色素 ，主要吸收可见光谱中的红蓝色波短不吸收绿光因此呈现绿色并以此光分解水分子获取清正离子将二氧化碳聚合成碳水化合物其过程中会释放游离碳的单质氧气作为副产物其理论最高能量转换效率约为 4.6%至 6实际效率仅有 1.9%至 25%",
+      "authoritativeSource": "此类光合自养者使用卟啉衍生物——叶绿素作为反应中心的感光色素，主要吸收可见光谱中的红蓝色波段（不吸收绿光，因此呈现绿色），并以此光分解水分子获取氢正离子将二氧化碳聚合成碳水化合物，其过程中会释放游离态的单质氧气作为副产物，其理论最高能量轉換效率約為4.6～6％，实际效率仅有1.9～2.5％。",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "光合作用",
+        "revid": 94770718,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=94770718",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "9f8c975df729b5169df9aad8a29e8a9e818770d94f904bdc370fc52535c00534",
+      "inputSha256": "621d7be39415c7167a0b999eeacf870a4d67899a28ff4bd3681374c036c19132"
+    },
+    {
+      "id": "nf-zh-05",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "real-sa-finance-asr",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Tingting",
+        "speechRateWpm": 215,
+        "noiseProfile": "music_bed",
+        "noiseSeed": 503382154,
+        "targetSnrDb": 12,
+        "measuredSnrDb": 12,
+        "snrErrorDb": 0,
+        "durationSec": 16.893,
+        "cleanWavSha256": "ccd0ce66e9afc053530c65cba89ffe4d5b4c7b7959e35884c67026be93a48d52",
+        "noisyWavSha256": "c3ddc8ef78caf1bcbf4715bf1c116f94d9925f6177543c39fbc7bc178a570e5f"
+      },
+      "saMetrics": {
+        "metric": "cer",
+        "cleanHypothesis": "这两者之间随着国际会计准则委员会改组为国际会计准则理事会 IS国际会计准则随之改称 Fas国际财务报告准则并吸收了高的制定者财务会计准则委员会的成员加入有融合的趋势。",
+        "cleanErrors": 9,
+        "cleanLength": 85,
+        "cleanRatePct": 10.59,
+        "cleanWallMs": 384.21,
+        "noisyErrors": 11,
+        "noisyLength": 85,
+        "noisyRatePct": 12.94,
+        "noisyWallMs": 380.82
+      },
+      "inputText": "这两者之间随着国际会计准则委员会改组为国际会计准则理事会国际会计准则随之改称 Fes国际财务报告准则并吸收了人的制定者财务会计准则委员会的成员加入有融合的趋势。",
+      "authoritativeSource": "这两者之间随着国际会计准则委员会改组为国际会计准则理事会（IAS－国际会计准则随之改称IFRS－国际财务报告准则）、并吸收了GAAP的制订者－财务会计准则委员会的成员加入，有融合的趋势。",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "会计准则",
+        "revid": 94600857,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=94600857",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "5455fd322725f150c072e2f484254fa3081e0a7f70f0f7170418655f88141dad",
+      "inputSha256": "10d6251813857269202fcc9987bf1d7e85caf49b13c8671eb606c56e6ee86073"
+    },
+    {
+      "id": "nf-zh-06",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "real-sa-history-asr",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Tingting",
+        "speechRateWpm": 210,
+        "noiseProfile": "babble_cafe",
+        "noiseSeed": 2593410998,
+        "targetSnrDb": 13,
+        "measuredSnrDb": 13,
+        "snrErrorDb": 0,
+        "durationSec": 20.515,
+        "cleanWavSha256": "ac7abd3c1317fd963e7c958a36593f4fbe51a884c2ffc926b28676d843597086",
+        "noisyWavSha256": "335edad325d6438465a44eb176b0d4ef7e113583067c3b31e2cda2e08878a6f3"
+      },
+      "saMetrics": {
+        "metric": "cer",
+        "cleanHypothesis": "灌水也可能在选举前成为政治议题 ， 1832年的废除危机 Nowlyfication crisis及其因于美国国会通过一项新的关税法案而该法案是在当年联邦选举前数月通过南卡罗莱纳州对此表示强烈不满情是一度濒临内战。",
+        "cleanErrors": 41,
+        "cleanLength": 101,
+        "cleanRatePct": 40.59,
+        "cleanWallMs": 451.53,
+        "noisyErrors": 43,
+        "noisyLength": 101,
+        "noisyRatePct": 42.57,
+        "noisyWallMs": 478.54
+      },
+      "inputText": "关水也可能在选举前成为政治议题 ， 1832年的废除危机 Nolyfication crices及其因于美国国会通过一项新的关税法案而该法案是在当年联邦选举前数月通过南卡罗莱纳州对此表示强烈不满情是一度濒临内战。",
+      "authoritativeSource": "關稅也可能在選舉前成為政治議題。1832年的「廢除危機」（Nullification Crisis）即起因於美國國會通過一項新的關稅法案，而該法案是在當年聯邦選舉前數月通過，南卡羅來納州對此表示強烈不滿，情勢一度瀕臨內戰。",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "关税",
+        "revid": 94107584,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=94107584",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "05ebbc007fb4c9efbdd266945097ae60549716730c584dfa46098037e41481d7",
+      "inputSha256": "c3226bb93641682b3ff96b0f2fe95a96a8a353fc6c166f80803d92b06d143a8a"
+    },
+    {
+      "id": "nf-en-07",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "fast-tech-infra-sa",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Samantha",
+        "speechRateWpm": 215,
+        "noiseProfile": "babble_cafe",
+        "noiseSeed": 1606361276,
+        "targetSnrDb": 12,
+        "measuredSnrDb": 12,
+        "snrErrorDb": 0,
+        "durationSec": 13.625,
+        "cleanWavSha256": "6c76571239342f62c995b26414774b5eb228d748cc2dd691b501b0e79c66089e",
+        "noisyWavSha256": "13d90d44c9205f8cc032fbc5c7cfabfa84eb3ee365a46cba5d2945112159b1d0"
+      },
+      "saMetrics": {
+        "metric": "wer",
+        "cleanHypothesis": "During Thursdays, Kuber needs 1.32 triage call. Dr. Elena Kowalski confirmed that post-gure SQL replication lag spike to 480 milliseconds across the Frankfurt and Osaka clusters after the TLS 1.3 cipher rotation.",
+        "cleanErrors": 7,
+        "cleanLength": 33,
+        "cleanRatePct": 21.21,
+        "cleanWallMs": 495.18,
+        "noisyErrors": 11,
+        "noisyLength": 33,
+        "noisyRatePct": 33.33,
+        "noisyWallMs": 508.06
+      },
+      "inputText": "During first days, Kuber meets 1.32 triage call. Dr. Elena Kowalski confirmed that poster SQL replication lags pipe to 480 milliseconds across the Frank Pragenosaka clusters after the TLS 1.3 cipher rotation.",
+      "authoritativeSource": "During Thursday's Kubernetes 1.32 triage call, Dr. Elena Kowalski confirmed that PostgreSQL replication lag spiked to 480 milliseconds across the Frankfurt and Osaka clusters after the TLS 1.3 cipher rotation.",
+      "provenance": {
+        "dataset": "bm-bench-v2-original-cc0",
+        "title": "Infrastructure incident briefing (Kubernetes / PostgreSQL)",
+        "license": "CC0-1.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "a039ee8b36d8226c0c2fe3b257a0976127359544fbbfa7820ee8e89dce56dab8",
+      "inputSha256": "697f28434d8809b751267205260c2d8210cbec0f1b3a01f35df934a072917ccd"
+    },
+    {
+      "id": "nf-en-08",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "fast-finance-news-sa",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Daniel",
+        "speechRateWpm": 210,
+        "noiseProfile": "music_bed",
+        "noiseSeed": 1918353323,
+        "targetSnrDb": 14,
+        "measuredSnrDb": 14,
+        "snrErrorDb": 0,
+        "durationSec": 15.467,
+        "cleanWavSha256": "022907cad1a4bc118c51e02d34d3b59bf89ddd069ba1ac945f71cae979bc3a73",
+        "noisyWavSha256": "32067b031ef5b968c19bfd28b2b5413abf31b428cb0978af55cf5d923511ad3f"
+      },
+      "saMetrics": {
+        "metric": "wer",
+        "cleanHypothesis": "Writers reported that Airbus delivered 766 commercial jets in fiscal year 2024, beating its 760 aircraft target despite Pratt and Whitney GTF engine inspections delaying 38, 320 neo handovers.",
+        "cleanErrors": 4,
+        "cleanLength": 27,
+        "cleanRatePct": 14.81,
+        "cleanWallMs": 518.18,
+        "noisyErrors": 6,
+        "noisyLength": 27,
+        "noisyRatePct": 22.22,
+        "noisyWallMs": 513.31
+      },
+      "inputText": "Reuters reported that Airbus delivered 766 commercial jets in fiscal year 2024, beating at 760 aircraft target despite Grat and Whitney GTF engine inspections delaying 38 A, 320 neo handovers.",
+      "authoritativeSource": "Reuters reported that Airbus delivered 766 commercial jets in fiscal year 2024, beating its 760-aircraft target despite Pratt & Whitney GTF engine inspections delaying 38 A320neo handovers.",
+      "provenance": {
+        "dataset": "bm-bench-v2-original-cc0",
+        "title": "Aviation manufacturing news brief (Airbus / GTF)",
+        "license": "CC0-1.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "1a2ecb2f3f1a22748dc71543e551117b5d60cb51af2e35c8e82b45c90bb3345a",
+      "inputSha256": "3cef0411dc57df98771e6bf72e43c2398c8b617a926b7fd70e9a02d9b68b766e"
+    },
+    {
+      "id": "nf-zh-07",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "fast-tech-arch-sa",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Tingting",
+        "speechRateWpm": 220,
+        "noiseProfile": "babble_cafe",
+        "noiseSeed": 469789128,
+        "targetSnrDb": 12,
+        "measuredSnrDb": 12,
+        "snrErrorDb": 0,
+        "durationSec": 16.616,
+        "cleanWavSha256": "cc3012af9ead6f34f33626c978520462de8856b940dec65c16d98784da04e829",
+        "noisyWavSha256": "8febfa5057828fc38652b2d3196ab9472ff37f018bf2f18235773a182aa2a97c"
+      },
+      "saMetrics": {
+        "metric": "cer",
+        "cleanHypothesis": "在昨天的架构评审会上 ，总工程师周明原指出 ，如果把 readis汲群的持久化间隔从 30秒调到 5秒高峰期磁盘写入延迟会上升约 18.5%，但故障切换时的数据丢失窗口能缩小六倍。",
+        "cleanErrors": 4,
+        "cleanLength": 77,
+        "cleanRatePct": 5.19,
+        "cleanWallMs": 414.89,
+        "noisyErrors": 4,
+        "noisyLength": 77,
+        "noisyRatePct": 5.19,
+        "noisyWallMs": 399.95
+      },
+      "inputText": "在昨天的架构评审会上总工程师周名员指出如果把 readis集群的持久化间隔从 30秒调到 5秒高峰期磁盘写入延迟会上升约 18.5%，但故障切换时的数据丢失窗口能缩小六倍。",
+      "authoritativeSource": "在昨天的架构评审会上，总工程师周明远指出，如果把Redis集群的持久化间隔从30秒调到5秒，高峰期磁盘写入延迟会上升约18.5%，但故障切换时的数据丢失窗口能缩小六倍。",
+      "provenance": {
+        "dataset": "bm-bench-v2-original-cc0",
+        "title": "Distributed storage architecture review (Redis)",
+        "license": "CC0-1.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "f2d6250c38f95f70b9e108a7415010eb8001a388eba45ad4620f902caa6674c7",
+      "inputSha256": "204c7140df7c9250e56ad1d30149733929ca548b27d77c6eec469e4313349a26"
+    },
+    {
+      "id": "nf-zh-08",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "fast-medical-news-sa",
+      "asrSource": "apple-speech-analyzer-ondevice",
+      "audioOrigin": "deterministic-tts-to-sa",
+      "audioMetadata": {
+        "ttsVoice": "Tingting",
+        "speechRateWpm": 215,
+        "noiseProfile": "music_bed",
+        "noiseSeed": 2412821471,
+        "targetSnrDb": 14,
+        "measuredSnrDb": 14,
+        "snrErrorDb": 0,
+        "durationSec": 16.522,
+        "cleanWavSha256": "d0b92500ec650fca0d90e80797a819b45e6a91fae0ac683eb14cc197c910f149",
+        "noisyWavSha256": "55ed6549f46e71d2a864e75bfc0dcdbe7553202b9d803fac027ccd6e82d7b4a8"
+      },
+      "saMetrics": {
+        "metric": "cer",
+        "cleanHypothesis": "国家药监局公布的第三期临床数据显示这款针对阿尔茨海默病的单克龙抗体注射液在 72周随访中将认知衰退速度减缓了 27%，但有 12.6%的受试者出现轻度脑水肿。",
+        "cleanErrors": 1,
+        "cleanLength": 71,
+        "cleanRatePct": 1.41,
+        "cleanWallMs": 386.7,
+        "noisyErrors": 2,
+        "noisyLength": 71,
+        "noisyRatePct": 2.82,
+        "noisyWallMs": 392.08
+      },
+      "inputText": "国家药监局公布的第三期临床数据显示这款针对阿尔斯海默病的单克龙抗体注射液在 72周随访中将认知衰退速度减缓了 27%，但有 12.6%的受试者出现轻度脑水肿。",
+      "authoritativeSource": "国家药监局公布的第三期临床数据显示，这款针对阿尔茨海默病的单克隆抗体注射液在72周随访中将认知衰退速度减缓了27%，但有12.6%的受试者出现轻度脑水肿。",
+      "provenance": {
+        "dataset": "bm-bench-v2-original-cc0",
+        "title": "Clinical trial briefing (Phase 3 antibody therapy)",
+        "license": "CC0-1.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "ba8f76507fe5931b304fec2407435dc970de7c4aac3a51b99f611d133d1e7ce7",
+      "inputSha256": "f82d3cc7a9b319ca56b354c686bc4822e039c8906828c2372c41fc3b54f595ef"
+    }
+  ]
+}
