@@ -187,15 +187,23 @@ module.exports = [
       + '模型变慢变贵。只有下一条按模型前缀限定的推理行有不重叠区间为证。',
   },
   {
-    // 比 openrouter 通行行更具体（前缀 'google/gemini' 长 13，通行行特异度 0），
+    // 比 openrouter 通行行更具体（前缀 'google/gemini-3.7' 长 17，通行行特异度 0），
     // 所以一定赢，与文件顺序无关。**不能**并进 openrouter-reasoning：那行的
     // temperature:false 是 OpenAI 推理系列拒收 temperature 的实测结论，对这里不成立，
     // 并过去等于凭空给 gemini 关掉一个它接受的参数。
+    // ⚠️ 2026-12-16（BEL-386）收窄前缀 `'google/gemini' → 'google/gemini-3.7'`：
+    // 旧宽前缀误中 `google/gemini-3.1-flash-lite`（OpenRouter 目录 default_effort:minimal，
+    // 基线思考为 0），发出 `reasoning:{effort:'low'}` 反而**开启**推理（870 字正文 0→201–204 tok，
+    // BM-Bench M2 108 次烧掉 26,291 思考 tok、24 组 P_PAGE+P_SEG 对照 5,535→0 tok、实付
+    // $0.0248→$0.0109/万字降 56%）。目录里 `3.5-flash-lite` / `2.5-flash-lite` 同样默认不思考，
+    // 故只钉已实测采纳的 `google/gemini-3.7` 族，让 flash-lite 等回落到上面无 reasoning 的通行行。
     id: 'openrouter-thinking', flavors: ['global'],
-    hosts: ['openrouter.ai'], models: ['google/gemini', 'deepseek/deepseek-r1'],
+    hosts: ['openrouter.ai'], models: ['google/gemini-3.7', 'deepseek/deepseek-r1'],
     temperature: true, budget: true, systemRole: 'system',
     reasoning: { reasoning: { effort: 'low' } },
-    note: 'google/gemini 实测 2026-08-30（真 key）：基线每段思考 1369 tok / 13.3 秒；嵌套 reasoning:{effort:low} 后思考归零、2.9–3.3 秒，译文长度不变。thinking:{type:disabled} 返回 200 但**被完全无视**（仍思考 1093 tok）。 deepseek/deepseek-r1 是 2026-08-20 就测过并采纳的（思考 466→237 tok），但当时**没人给它加前缀行** —— 它一直落到 openrouter 通行行、不发任何降档参数，那次测量整整十天没有到达用户。是 2026-08-30 把台账锁改成模型级（按运行时的最长前缀匹配去解，而不是问「这个值在表里出现过吗」）之后才暴露的。 两个前缀共用这一行而不并进 openrouter-reasoning：那行的 temperature:false 是 OpenAI 推理系列拒收 temperature 的结论，对这两个不成立。',
+    note: 'google/gemini-3.7-flash 实测 2026-08-30（2026-12-16 复核）：基线每段思考 1369 tok / 13.3 秒（复核 782 tok / 8.1s / $0.00399）；嵌套 reasoning:{effort:low} 后思考归零、2.9–3.3 秒（复核 3.2s / $0.00106），译文长度不变。reasoning:{enabled:false} 直接 400（Reasoning is mandatory），thinking:{type:disabled} 返回 200 但被完全无视（仍思考 1093 tok）。'
+      + ' 2026-12-16（BEL-386）将前缀从 google/gemini 收窄为 google/gemini-3.7：旧前缀误中 google/gemini-3.1-flash-lite（基线思考 0 tok / 1.9s / $0.00040），发 effort:low 反而开启思考至 201–204 tok（+75% 成本），P_PAGE+P_SEG 24 组对照 5,535→0 tok、$0.0248→$0.0109/万字。'
+      + ' deepseek/deepseek-r1 实测 2026-08-20（思考 466→237 tok）。两个前缀共用本行而不并进 openrouter-reasoning：那行的 temperature:false 仅属 OpenAI 推理系列。',
   },
   {
     // 但归一化不是万能的：走它转推理系模型时，上游的拒绝会一字不差地透传出来。
@@ -222,7 +230,7 @@ module.exports = [
     hosts: ['dashscope.aliyuncs.com', 'dashscope-intl.aliyuncs.com'],
     temperature: true, budget: true, systemRole: 'system',
     reasoning: { enable_thinking: false },
-    note: 'compatible-mode 完整支持 Chat Completions 的可选字段（文档）。 reasoning 一列是 2026-08-30 实测填上的，此前是空的 —— 而空的代价是：这个网关上每一个会思考的模型都在为每个段落思考，我们什么都不发。四个模型实测（870 字正文）：glm-4.6 68.9 秒 → 4.2 秒（**17 倍**）、kimi-k3 24.4 → 6.6、qwen3.8-flash 21.2 → 2.2、deepseek-v4-flash-0731 16.5 → 2.6，四个都是思考归零、译文长度不变。 **只有 enable_thinking:false 对四个全部有效**：thinking:{type:disabled} 在 glm-4.6 上被完全无视（而那正是同一个模型在 open.bigmodel.cn 上采纳的写法），reasoning_effort:minimal 反而让 glm-4.6 思考得更多、在 deepseek 上直接 400。 按主机通行而不按模型前缀，是因为做过安全性检查：qwen-turbo / qwen-plus / qwen-flash / qwen-mt-turbo / qwen-mt-plus 五个本来就不思考的模型带上它照常 200、译文正确、出参 4 tok —— 「一个优化把能用的路打断」是这张表最贵的错，所以这一条必须验过才敢通行。',
+    note: 'compatible-mode 完整支持 Chat Completions 的可选字段（文档）。 reasoning 一列是 2026-08-30 实测填上的，此前是空的 —— 而空的代价是：这个网关上每一个会思考的模型都在为每个段落思考，我们什么都不发。四个模型实测（870 字正文）：glm-4.6 68.9 秒 → 4.2 秒（**17 倍**）、kimi-k3 24.4 → 6.6、qwen3.8-flash 21.2 → 2.2、deepseek-v4-flash-0731 16.5 → 2.6，四个都是思考归零、译文长度不变。 **只有 enable_thinking:false 对四个全部有效**：thinking:{type:disabled} 在 glm-4.6 上被完全无视（而那正是同一个模型在 open.bigmodel.cn 上采纳的写法），reasoning_effort:minimal 反而让 glm-4.6 思考得更多、在 deepseek 上直接 400。 按主机通行而不按模型前缀，是因为做过安全性检查：qwen-turbo / qwen-plus / qwen-flash / qwen-mt-plus（2026-12-16 补验 qwen-mt-flash / qwen-mt-lite；原 qwen-mt-turbo 已于 2026-12-16 现网 404 下架）这些本来就不思考的模型带上它照常 200、译文正确、思考 0 —— 「一个优化把能用的路打断」是这张表最贵的错，所以这一条必须验过才敢通行。',
   },
   {
     // QwenCloud 国际站（2026-11-10，BEL-236）。与 dashscope 同一个 compatible-mode
@@ -280,7 +288,22 @@ module.exports = [
       + ' 五个候选里只有它有效：reasoning_effort 的 minimal 与 low 各自也饿死一次，'
       + 'reasoning:{enabled:false} 与 enable_thinking:false 反而让思考**变多**'
       + '（名字里写着「关闭」，行为是「开启」）。'
-      + ' 两个 host 共用本行：.cn 的结论按同厂跨域继承自 .ai（perf-ledger 里 verdict:inferred）。',
+      + ' 两个 host 共用本行：.cn 的结论按同厂跨域继承自 .ai（perf-ledger 里 verdict:inferred）。'
+      + ' ⚠️ kimi-k2 / kimi-k3 现网已拒收 temperature:0.3，由下方更具体前缀行 kimi-fixed-temp 覆写 temperature:false；'
+      + '本通行行保留 temperature:true 以免无 .cn key 实测就静默裁掉 moonshot-v1-8k 的 temperature。',
+  },
+  {
+    // 比 kimi 通行行更具体（前缀 kimi-k2 / kimi-k3 长 7），覆盖 Kimi K2/K3 固定温度约束。
+    id: 'kimi-fixed-temp', flavors: ['global', 'china'],
+    hosts: ['api.moonshot.cn', 'api.moonshot.ai'],
+    models: ['kimi-k2', 'kimi-k3'],
+    temperature: false, budget: true, systemRole: 'system',
+    reasoning: { thinking: { type: 'disabled' } },
+    note: '实测 2026-12-16（BEL-386，api.moonshot.ai，真 key，kimi-k2.6 与 kimi-k3）：带默认 temperature:0.3 均直接 HTTP 400，'
+      + '服务端原话「invalid temperature: only 0.6 is allowed for this model」（type: invalid_request_error）。'
+      + ' 省去 temperature（temperature:false）并保留 thinking:{type:"disabled"} 后两者均恢复 HTTP 200：'
+      + 'kimi-k2.6（870 字维基正文）5184/4963ms、思考 1 tok、正文 276/267 字（对照同日不发 thinking 基线 33605ms / 思考 1407 tok，快 6.6 倍），'
+      + '且 P_PAGE / P_CORRECT / P_SEG 三契约 4/4 通过、0 entity-fail；kimi-k3 1871ms / 思考 0。',
   },
   {
     id: 'ark', flavors: ['global', 'china'],

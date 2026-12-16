@@ -1,0 +1,60 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bel386-provider-fixes-20261216",
+  "date": "2026-12-16",
+  "linear": ["BEL-386"],
+  "follows": "bm-bench-m2-mt-pareto-20261216",
+  "track": "Track-P",
+  "provenance": "self-measured",
+  "dataset": "eval/bench/datasets/model-mt-public-v1.json",
+  "datasetItemsSha256": "163ef9259da4c7f49809b283a5349da32a147f1a5bfabd6855b23e17bd1faed4",
+  "bugsFixed": [
+    {
+      "id": "bug1-gemini-3.1-flash-lite-prefix",
+      "host": "openrouter.ai",
+      "model": "google/gemini-3.1-flash-lite",
+      "fix": "Narrow openrouter-thinking prefix google/gemini -> google/gemini-3.7 in build/model-params.config.js",
+      "before": { "thinkTokens24Calls": 5535, "p50Ms": 1529, "usdPer10kChars": 0.0248, "long870ThinkTokens": 203 },
+      "after": { "thinkTokens24Calls": 0, "p50Ms": 1036, "usdPer10kChars": 0.0109, "long870ThinkTokens": 0 }
+    },
+    {
+      "id": "bug2-kimi-k2.6-temperature-400",
+      "host": "api.moonshot.ai",
+      "models": ["kimi-k2.6", "kimi-k3"],
+      "fix": "Add kimi-fixed-temp row (temperature: false, thinking: disabled) for models ['kimi-k2', 'kimi-k3']",
+      "before": { "httpStatus": 400, "error": "invalid temperature: only 0.6 is allowed for this model" },
+      "after": { "httpStatus": 200, "kimiK26LongMs": 5074, "kimiK26ThinkTokens": 1, "contractsPass": "4/4", "kimiK3Ms": 1871, "kimiK3ThinkTokens": 0 }
+    },
+    {
+      "id": "bug3-dashscope-qwen-mt-turbo-404",
+      "host": "dashscope.aliyuncs.com",
+      "retiredModel": "qwen-mt-turbo",
+      "replacementModel": "qwen-mt-flash",
+      "fix": "Mark qwen-mt-turbo unreachable; switch qwen_mt.defaultModel and qianwen/chat/fast to qwen-mt-flash",
+      "before": { "httpStatus": 404, "error": "Model not exist (code: model_not_found)" },
+      "after": { "httpStatus": 200, "long870Ms": 1052, "page6P50Ms": 1124, "zhTwAccurate": true, "williamIFaithful": true }
+    },
+    {
+      "id": "bug4-gpt-5-mini-budget-starvation",
+      "host": "openrouter.ai",
+      "model": "openai/gpt-5-mini",
+      "fix": "Raise src/app/listen-model.js segCall budget 512 -> 1536; align eval/bench/runners/model-mt.js to P_CORRECT 2000 / P_SEG_PROMPT 1536",
+      "before": { "m2PCorrectStarved": "15/36", "pSeg512FinishStop": "4/6", "pSeg512FormatOk": "4/6" },
+      "after": { "pCorrect1536FinishStop": "12/12", "pCorrect1536FormatOk": "12/12", "pSeg1536FinishStop": "6/6", "pSeg1536FormatOk": "6/6", "nonThinkingExtraTokens": 0 }
+    }
+  ],
+  "liveCalls": {
+    "catalogGets": 3,
+    "phase1Posts": 99,
+    "phase2Posts": 99,
+    "totalCompletedPosts": 198
+  },
+  "costUsd": {
+    "phase1": 0.051482,
+    "phase2": 0.050386,
+    "totalRecorded": 0.101868,
+    "budgetCap": 0.4,
+    "freeCredit": 0
+  },
+  "semanticHumanReview": 0
+}

@@ -47,12 +47,12 @@ const PICKS = [
   {
     platform: 'openrouter', host: 'openrouter.ai', capability: 'chat', axis: 'cheap',
     model: 'google/gemini-3.1-flash-lite', basis: 'cost',
-    why: '能力探针裸打单次 $0.0000065、573ms。**2026-12-16 BM-Bench M2 抓出真实参数坑**：它实际命中了 `openrouter-thinking` 的 `google/gemini` 前缀，导致推理被意外打开（108 次烧掉 26,291 思考 token，实付涨到 $0.0253/万字、P_PAGE 87.0%）。在单独排除前缀并重跑 /perf-tune 前，请勿把它当成便宜挡。',
+    why: '2026-12-16 BEL-386 已修复 `openrouter-thinking` 宽前缀误伤（将 `google/gemini` 收窄为 `google/gemini-3.7`，使本模型回落到无 reasoning 通行行）。修复前后 24 组 `P_PAGE+P_SEG` 配对实测：思考 token `5,535 → 0`（`-100%`）、P50 耗时 `1,529 → 1,036 ms`（`-32.2%`）、OpenRouter 实付 **`$0.0248 → $0.0109/万字`（便宜 56.0% / 2.27×）**，870 字正文 `$0.000698 → $0.000400` 且 `P_PAGE` 实体失误率不变。注：流式残句扣留（`P_SEG force=false`）仍弱于 `gemini-3.7-flash`。',
   },
   {
     platform: 'openrouter', host: 'openrouter.ai', capability: 'chat', axis: 'quality',
     model: 'openai/gpt-5-mini', basis: 'quality',
-    why: '2026-12-16 BM-Bench M2（`bm-bench-m2-mt-pareto-20261216`，`semanticHumanReview=0`）实测：**网页段落 `P_PAGE` 98.1% ± 1.5pp（并列第一）**、`entity-check` 失败率 3.0%、`威廉一世` 原文忠实度 3/3，实付 $0.0391/万字、P50 3722ms。**重要限制**：在实时听译 `P_CORRECT`（512 token 预算）上，`reasoning:{effort:low}` 仍会烧掉 448–512 思考 token，导致 15/36 次被饿死（16.7% 通过）—— 实时听译请改用 `google/gemini-3.7-flash`。',
+    why: '2026-12-16 BM-Bench M2（`bm-bench-m2-mt-pareto-20261216`，`semanticHumanReview=0`）实测：**网页段落 `P_PAGE` 98.1% ± 1.5pp（并列第一）**、`entity-check` 失败率 3.0%、`威廉一世` 原文忠实度 3/3，实付 $0.0391/万字、P50 3722ms。**BEL-386 已修复实时断句预算饿死**：M2 暴露 512 token 预算在 `P_CORRECT` 上饿死 15/36（生产 `segCall` 亦用 512，实测 `P_SEG` 饿死 2/6）；将 `segCall` 预算抬至 `1536`（`passRow` 本为 `2000`）后复测 **`P_CORRECT@1536` 12/12 与 `P_SEG@1536` 6/6 全数 `finish=stop` 且格式 100% 合规**（非思考对照 `deepseek-v4-flash`/`qwen-plus` 新增 0 token）。因 `effort:low` 单句耗时仍需 3.0–8.2s，实时听译仍首选 `google/gemini-3.7-flash`。',
   },
   {
     platform: 'openrouter', host: 'openrouter.ai', capability: 'transcribe', axis: 'default',
@@ -83,8 +83,8 @@ const PICKS = [
   },
   {
     platform: 'qianwen', host: 'dashscope.aliyuncs.com', capability: 'chat', axis: 'fast',
-    model: 'qwen-mt-turbo', basis: 'latency',
-    why: '2026-08 台账实测 268ms / 37 tok（翻译专用，不收 system 消息，不能做实时听译纠错）。**注意**：2026-12-16 现网探针返回 HTTP 404 `model_not_found`（已建跟进单重核目录）；当前中国版快且便宜的实测可用替代是 `qwen3.8-flash`（BM-Bench M2 P_PAGE 96.3%、P50 1670ms、约 $0.0011/万字）。',
+    model: 'qwen-mt-flash', basis: 'latency',
+    why: '2026-12-16（BEL-386）现网实测接替已 HTTP 404 下架的原默认 `qwen-mt-turbo`：870 字正文 **1,037–1,066 ms**（思考 0，快于 `qwen-mt-plus` 的 1,893–2,285 ms 与 `qwen-plus` 的 3,317 ms），6 条 `P_PAGE` 全 200（P50 **1,124 ms**、`entity-check` 1/6、`威廉一世` 忠实、`zh-TW` 繁中术语准确；更快的 `qwen-mt-lite` 751–770 ms 但把 `Traditional Chinese` 误译为「傳統中國」未采纳）。专用翻译模型不收 system 消息，实时听译纠错/断句请用通用快档 `qwen3.8-flash`（BM-Bench M2 `P_PAGE` 96.3%、P50 1,670 ms、约 `$0.0011/万字`）。',
   },
   {
     platform: 'qianwen', host: 'dashscope.aliyuncs.com', capability: 'chat', axis: 'quality',

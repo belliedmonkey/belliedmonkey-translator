@@ -183,12 +183,47 @@ module.exports = [
     verdict: 'rejected', why: '同 qwen-plus，默认不思考',
   },
   {
-    host: 'dashscope.aliyuncs.com', model: 'qwen-mt-turbo', date: '2026-08-20',
-    baseline: { ms: 383, thinkTokens: 0, outChars: 17, finish: 'stop',
-      note: '走产品代码（translate-compat 形状）实测' },
-    tried: [],
+    host: 'dashscope.aliyuncs.com', model: 'qwen-mt-turbo', date: '2026-12-16',
+    verdict: 'unreachable',
+    why: '2026-12-16（BEL-386）现网探针与目录检查（GET /compatible-mode/v1/models，197 模型）证实已下架：HTTP 404 Model not exist（code: model_not_found）。历史记录（2026-08-20）：曾为翻译专用最快档（383ms、思考 0）。注册表 qwen_mt 默认模型与推荐快档已迁至实测可用的 qwen-mt-flash。',
+  },
+  {
+    host: 'dashscope.aliyuncs.com', model: 'qwen-mt-flash', date: '2026-12-16',
+    baseline: { ms: 1052, thinkTokens: 0, outChars: 269, finish: 'stop',
+      note: '870 字正文两遍（translate-compat）：1037/1066ms、204/208 tok、正文 266/272 字；6 条 P_PAGE 全 200、P50 1124ms、entity-fail 1/6、威廉一世忠实、zh-TW 准确（「軟體本地化需要仔細留意繁體中文術語。」）' },
+    tried: [
+      { params: { enable_thinking: false }, ms: 1063, thinkTokens: 0, outChars: 273,
+        note: '安全性检查：带上 dashscope 通行行的 enable_thinking:false 照常 HTTP 200、译文正确' },
+    ],
     verdict: 'rejected',
-    why: '翻译专用模型，不思考，且本身就是最快的一档（383ms，对比 qwen-plus 509ms）',
+    why: '翻译专用模型（translate-compat，2026-12-16 接替已 404 下架的 qwen-mt-turbo 成为 qwen_mt 默认模型），本身不思考，无需推理参数；安全性检查 200 证实 host 通行行不会打断它。',
+  },
+  {
+    host: 'dashscope.aliyuncs.com', model: 'qwen-mt-lite', date: '2026-12-16',
+    baseline: { ms: 761, thinkTokens: 0, outChars: 289, finish: 'stop',
+      note: '870 字正文两遍（translate-compat）：751/770ms、215/215 tok、正文 289/288 字；6 条 P_PAGE 全 200、P50 677ms、entity-fail 1/6、威廉一世忠实' },
+    tried: [
+      { params: { enable_thinking: false }, ms: 691, thinkTokens: 0, outChars: 286,
+        note: '安全性检查 200。但 zh-TW 实测将 Traditional Chinese 误译为「傳統中國」（「軟體本地化需要仔細注意傳統中國術語。」），故不选作 qwen_mt 默认模型' },
+    ],
+    verdict: 'rejected',
+    why: '翻译专用模型，最快（677–770ms）且不思考，无需推理参数；但 zh-TW 术语误译（「傳統中國」）使其不适合作为 qwen_mt 默认值。',
+  },
+  {
+    host: 'dashscope.aliyuncs.com', model: 'qwen-mt-plus', date: '2026-12-16',
+    baseline: { ms: 2089, thinkTokens: 0, outChars: 304, finish: 'stop',
+      note: '870 字正文两遍（translate-compat）：1893/2285ms、229/229 tok、正文 303/304 字；6 条 P_PAGE 全 200、P50 1588ms、entity-fail 2/6、威廉一世被改写为 William III、zh-TW 准确' },
+    tried: [
+      { params: { enable_thinking: false }, ms: 1947, thinkTokens: 0, outChars: 294,
+        note: '安全性检查 200' },
+    ],
+    verdict: 'rejected',
+    why: '翻译专用模型，本身不思考，无需推理参数；速度慢于 qwen-mt-flash（2089ms vs 1052ms）且在 6 条 P_PAGE 抽测中 entity-fail 更高（2/6 vs 1/6）。',
+  },
+  {
+    host: 'dashscope.aliyuncs.com', model: 'qwen-mt-uni', date: '2026-12-16',
+    verdict: 'unreachable',
+    why: '2026-12-16 在 DashScope /v1/models 目录中存在，但走 translate-compat（translation_options）直接 HTTP 400：InvalidParameter: missing required field: input.target_lang —— 与现行 translate-compat 请求形状不兼容。',
   },
 
   // ── maas.qwencloudapi.com（1.23.4 · QwenCloud 国际站）────────────────
@@ -521,10 +556,17 @@ module.exports = [
   // verification-spec §1.0 要求「出货的每个引擎至少被真正打到过一次」，而这些
   // 正是那一次。
   {
-    host: 'openrouter.ai', model: 'google/gemini-3.1-flash-lite', date: '2026-08-30',
-    baseline: { ms: 573, thinkTokens: null, outChars: 8, finish: 'stop' },
-    verdict: 'reachable',
-    why: '能力探针：573ms、单次 $0.0000065、16 出参 tok，目录里最便宜的可用文本模型之一。**参数层面没扫过**。注意它不在 openrouter-thinking 行的前缀里，所以不发降档参数。',
+    host: 'openrouter.ai', model: 'google/gemini-3.1-flash-lite', date: '2026-12-16',
+    baseline: { ms: 1906, thinkTokens: 0, outChars: 286, finish: 'stop',
+      note: '2026-12-16 /perf-tune A/B（870 字正文两遍）：1986/1826ms、思考 0/0 tok、正文 290/281 字、实付 $0.000406/$0.000394；OpenRouter 目录 default_effort:minimal、mandatory:false。历史能力探针（2026-08-30 短句）：573ms / $0.0000065。' },
+    tried: [
+      { params: { reasoning: { enabled: false } }, ms: 1756, thinkTokens: 0, outChars: 291,
+        note: '两遍：1783/1728ms、思考 0/0 tok、$0.0004075/$0.000409；seg-zh-03 3/3 思考 0。与基线同样 0 思考，没有额外收益' },
+      { params: { reasoning: { effort: 'low' } }, ms: 2185, thinkTokens: 203, outChars: 282,
+        note: '⚠️ **反了**：旧 openrouter-thinking 的宽前缀 google/gemini 误中本模型，把 effort 从默认 minimal 抬到 low，870 字正文思考 0→201/204 tok（+75% 成本），seg-zh-03 思考 0→103–121 tok（2× 成本），24 组 P_PAGE+P_SEG 对照 5,535→0 tok、P50 1,529→1,036ms、实付 $0.0248→$0.0109/万字（降 56%）' },
+    ],
+    verdict: 'rejected',
+    why: '⚠️ **反了（BEL-386）**：基线默认就不思考（default_effort:minimal，0 tok），发 reasoning:{effort:low} 反而开启推理（201–204 tok / BM-Bench M2 烧掉 26,291 tok）。已将 openrouter-thinking 前缀收窄为 google/gemini-3.7，使本模型回落到无 reasoning 的 openrouter 通行行；显式 reasoning:{enabled:false} 亦 0 思考（供 BEL-320 目录开关安全使用）。',
   },
   {
     host: 'openrouter.ai', model: 'openai/gpt-4o-mini-transcribe', date: '2026-08-30',
@@ -633,17 +675,21 @@ module.exports = [
     why: '同厂商不同域：国际站与境内站共用 model-params 的 dashscope 行，key 按区域绑定所以手上这把打不到它。境内站已实测 adopted（68.9 秒 → 4.2 秒），按继承规则沿用。手上有国际站 key 时应实测覆盖。',
   },
   {
-    host: 'openrouter.ai', model: 'google/gemini-3.7-flash', date: '2026-08-30',
-    baseline: { ms: 13329, thinkTokens: 1369, outChars: 299, finish: 'stop' },
+    host: 'openrouter.ai', model: 'google/gemini-3.7-flash', date: '2026-12-16',
+    baseline: { ms: 13329, thinkTokens: 1369, outChars: 299, finish: 'stop',
+      note: '2026-08-30 首测 13329ms / 1369 tok；2026-12-16 复核 8072ms / 782 tok / $0.00399' },
     tried: [
-      { params: { reasoning: { effort: 'low' } }, ms: 3338, thinkTokens: 0, outChars: 301 },
+      { params: { reasoning: { effort: 'low' } }, ms: 3338, thinkTokens: 0, outChars: 301,
+        note: '2026-12-16 复核：3151ms / 思考 0 / 299 字 / $0.001061（便宜 3.8 倍）' },
+      { params: { reasoning: { enabled: false } }, ms: 127, thinkTokens: null, outChars: 0,
+        note: '2026-12-16 实测 HTTP 400 —— "Reasoning is mandatory for this endpoint and cannot be disabled."（只能降档不能关）' },
       { params: { reasoning_effort: 'minimal' }, ms: 3152, thinkTokens: 0, outChars: 299,
         note: '顶层拼法在这里同样把思考归零，两者差异在噪声内。选嵌套那一种是为了与本 host 既有结论一致（见 openrouter-reasoning 的 note）。' },
       { params: { thinking: { type: 'disabled' } }, ms: 8428, thinkTokens: 1093, outChars: 312,
         note: 'HTTP 200 且**完全无视** —— 思考仍有 1093 tok。只看状态码会以为生效了。' },
     ],
     verdict: 'adopted', adopted: { reasoning: { effort: 'low' } },
-    why: '为「官网教程推荐哪个模型」而测，真 key。基线每段思考 1369 tok / 13.3 秒；降档后思考归零、2.9–3.3 秒，译文长度不变 —— 同一段快 4 倍。要紧的是它**不在** openrouter-reasoning 那行的前缀里（那行只覆盖 openai/gpt-5|o1|o3|o4），所以在补上 openrouter-gemini 行之前，推荐它等于让用户拿 13 秒那一档。',
+    why: '为「官网教程推荐哪个模型」而测，真 key。基线每段思考 1369 tok / 13.3 秒（2026-12-16 复核 782 tok / 8.1s）；降档后思考归零、2.9–3.3 秒，译文长度不变 —— 快 3–4 倍。2026-12-16（BEL-386）将 openrouter-thinking 前缀从 google/gemini 收窄为 google/gemini-3.7，既保住本模型降档，又不误伤默认不思考的 flash-lite。',
   },
   {
     host: 'openrouter.ai', model: 'openai/gpt-oss-120b', date: '2026-08-30',
@@ -805,14 +851,16 @@ module.exports = [
       + '仍是它 —— 那个值没有 key 可验，改与不改都是猜，所以保持原样并记在这里。',
   },
   {
-    // 账号停用 → 用户充值恢复后重测。第三家有饿死病的厂商。
-    host: 'api.moonshot.ai', model: 'kimi-k2.6', date: '2026-08-21',
+    // 账号停用 → 用户充值恢复后重测。第三家有饿死病的厂商。2026-12-16 复测又抓出温度约束漂移。
+    host: 'api.moonshot.ai', model: 'kimi-k2.6', date: '2026-12-16',
     baseline: { ms: 27275, thinkTokens: 1999, outChars: 137, finish: 'length',
-      note: '两遍：30287ms/1999tok/**正文 0 字**（finish=length，饿死）与 '
-        + '24263ms/1428tok/274 字 —— 两次里坏一次' },
+      note: '2026-08-21 两遍：30287ms/1999tok/**正文 0 字**（finish=length，饿死）与 24263ms/1428tok/274 字；'
+        + '2026-12-16 复核（省 temperature、不发 thinking）：33605ms/1407tok/276 字，基线依然重度思考' },
     tried: [
       { params: { thinking: { type: 'disabled' } }, ms: 3348, thinkTokens: 1, outChars: 272,
-        note: '两遍：3432/3263ms、思考都是 1 tok、正文 277/266 字。快约 8 倍且饿死消失' },
+        note: '2026-08-21 两遍：3432/3263ms、思考 1 tok、正文 277/266 字；2026-12-16 省 temperature 复核两遍：5184/4963ms、思考 1 tok、正文 276/267 字，且 P_PAGE/P_CORRECT/P_SEG 三契约 4/4 通过' },
+      { params: { temperature: 0.3, thinking: { type: 'disabled' } }, ms: 353, thinkTokens: null, outChars: 0,
+        note: '2026-12-16（BEL-386）HTTP 400 —— "invalid temperature: only 0.6 is allowed for this model"（同域 kimi-k3 亦报同一 400）⇒ model-params 新增 kimi-fixed-temp 行设 temperature:false' },
       { params: { reasoning_effort: 'minimal' }, ms: 31529, thinkTokens: 1882, outChars: 135,
         note: '救不了：两遍里也饿死一次（1999tok/0 字）' },
       { params: { reasoning_effort: 'low' }, ms: 21812, thinkTokens: 1333, outChars: 141,
@@ -823,9 +871,7 @@ module.exports = [
         note: '⚠️ 同上，思考变多' },
     ],
     verdict: 'adopted', adopted: { thinking: { type: 'disabled' } },
-    why: '基线两次里饿死一次（HTTP 200、正文 0 字），与 gpt-5-mini / glm-4.6 同一种坏法。'
-      + '五个候选里只有 thinking:disabled 有效，另外四个要么救不了要么让思考变多 —— '
-      + '「名字里带 disable/false」不等于「行为是关闭」，这一条只有实测能分辨。',
+    why: '基线会饿死/33.6s 思考 1407 tok，只有 thinking:disabled 有效（快 6.6–8 倍）。2026-12-16（BEL-386）现网复测发现服务端新增固定温度约束：发默认 temperature:0.3 直接 HTTP 400（"invalid temperature: only 0.6 is allowed for this model"，kimi-k3 同报）；在 kimi-fixed-temp 设 temperature:false 省去温度后，kimi-k2.6（5.0s / 思考 1 tok，三契约 4/4 通过）与 kimi-k3（1.9s / 思考 0）均恢复 HTTP 200。',
   },
   {
     // ⚠️ 顺带查出的**更严重**的问题，与参数无关：注册表原本给 kimi 的 defaultModel 是
