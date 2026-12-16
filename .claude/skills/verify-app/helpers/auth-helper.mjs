@@ -1106,8 +1106,8 @@ async function preserveDeepSeekChrome(cdp, sid) {
       hasKey: Boolean(d.apiKey),
     }));
   })`);
-  const staleGrantModel = cur && cur.apiModel === 'qwen3.7-plus';
-  if (cur && cur.provider === 'deepseek' && cur.apiKeyOwner === 'deepseek' && cur.hasKey && !cur.isGrantKey && !staleGrantModel) {
+  const staleModel = Boolean(cur && cur.apiModel && !/^deepseek/i.test(cur.apiModel));
+  if (cur && cur.provider === 'deepseek' && cur.apiKeyOwner === 'deepseek' && cur.hasKey && !cur.isGrantKey && !staleModel) {
     return { preserved: true, restored: false };
   }
   await evalInTarget(cdp, sid, `new Promise((resolve) => {
@@ -1473,8 +1473,8 @@ async function preserveDeepSeekMac(bridgeUrl) {
     const key = JSON.parse(localStorage.getItem('mt:apiKey') || 'null');
     const model = JSON.parse(localStorage.getItem('mt:apiModel') || 'null');
     const isGrant = /^bmg_/.test(String(key || ''));
-    const staleGrantModel = model === 'qwen3.7-plus';
-    if (prov === 'deepseek' && owner === 'deepseek' && key && !isGrant && !staleGrantModel) {
+    const staleModel = Boolean(model && !/^deepseek/i.test(String(model)));
+    if (prov === 'deepseek' && owner === 'deepseek' && key && !isGrant && !staleModel) {
       return JSON.stringify({ preserved: true, restored: false });
     }
     localStorage.setItem('mt:provider', JSON.stringify('deepseek'));
