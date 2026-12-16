@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const { summarizePerfLedger } = require('./build-scorecards.js');
+const { resolveActiveLedgerPath } = require('../validate.js');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 
@@ -40,14 +41,12 @@ function getPkgVersion(rootDir = ROOT) {
 }
 
 function resolveLedgerRef(ref, { rootDir = ROOT, role = 'from' } = {}) {
-  const pkgVersion = getPkgVersion(rootDir);
   if (!ref) {
-    const defRel = role === 'from'
-      ? path.join('bench', 'results', 'history', 'v1.23.6.json')
-      : path.join('bench', 'results', `v${pkgVersion}.json`);
-    const abs = path.join(rootDir, defRel);
+    const abs = role === 'from'
+      ? path.join(rootDir, 'bench', 'results', 'history', 'v1.23.6.json')
+      : resolveActiveLedgerPath(rootDir);
     if (!fs.existsSync(abs)) {
-      throw new Error(`Default --${role} ledger not found: ${defRel}`);
+      throw new Error(`Default --${role} ledger not found: ${path.relative(rootDir, abs)}`);
     }
     return abs;
   }

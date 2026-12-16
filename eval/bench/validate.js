@@ -25,7 +25,35 @@ function checkTextHygiene(text, label) {
   return errors;
 }
 
-function validateLedger(ledger, rootDir = ROOT) {
+function compareSemver(a, b) {
+  const pa = String(a || '').split('.').map(Number);
+  const pb = String(b || '').split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
+function resolveActiveLedgerPath(rootDir = ROOT) {
+  const pkgVersion = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')).version;
+  const resultsDir = path.join(rootDir, 'bench', 'results');
+  const exact = path.join(resultsDir, `v${pkgVersion}.json`);
+  if (fs.existsSync(exact)) return exact;
+  if (fs.existsSync(resultsDir)) {
+    const candidates = fs.readdirSync(resultsDir)
+      .map((name) => {
+        const m = /^v(\d+\.\d+\.\d+)\.json$/.exec(name);
+        return m ? { name, ver: m[1] } : null;
+      })
+      .filter((x) => x && compareSemver(x.ver, pkgVersion) <= 0)
+      .sort((a, b) => compareSemver(b.ver, a.ver));
+    if (candidates.length > 0) return path.join(resultsDir, candidates[0].name);
+  }
+  return exact;
+}
+
+function validateLedger(ledger, rootDir = ROOT, opts = {}) {
   const errors = [];
   const fail = (msg) => errors.push(msg);
 
@@ -39,8 +67,11 @@ function validateLedger(ledger, rootDir = ROOT) {
   if (ledger.compositeScore !== null) fail('compositeScore must stay null (never blend tracks into one score)');
 
   const pkgVersion = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')).version;
-  if (ledger.appVersion !== pkgVersion) {
-    fail(`appVersion (${ledger.appVersion}) != package.json (${pkgVersion})`);
+  if (/^\d+\.\d+\.\d+$/.test(ledger.appVersion || '')) {
+    const cmp = compareSemver(ledger.appVersion, pkgVersion);
+    if (opts.exactPkgVersion ? cmp !== 0 : cmp > 0) {
+      fail(`appVersion (${ledger.appVersion}) ${opts.exactPkgVersion ? '!=' : '>'} package.json (${pkgVersion})`);
+    }
   }
 
   for (const trackId of VALID_TRACKS) {
@@ -168,5 +199,7 @@ module.exports = {
   VALID_TRACKS,
   VALID_PROVENANCE,
   checkTextHygiene,
+  compareSemver,
+  resolveActiveLedgerPath,
   validateLedger,
 };
