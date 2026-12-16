@@ -1851,7 +1851,7 @@ async function runTtsV2Benchmark({
       ready: true,
       manifestRelPath: path.relative(rootDir, mosManifestPath),
       manifestSha256: kitRes.manifest.manifestSha256,
-      sealedKeySha256: kitRes.manifest.sealedKeySha256,
+      sealedMappingSha256: kitRes.manifest.sealedMappingSha256,
       clipCount: kitRes.manifest.clipCount,
       pairCount: kitRes.manifest.pairCount,
       channelsIncludedCount: kitRes.manifest.channelsIncludedCount,

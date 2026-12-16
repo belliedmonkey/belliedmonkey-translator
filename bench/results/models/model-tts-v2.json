@@ -79,7 +79,7 @@
     "ready": true,
     "manifestRelPath": "bench/results/models/tts-mos-blind-manifest.json",
     "manifestSha256": "25321fc1a9997ac4d82f42aa9f905f4b466ba97b4ead6d190f3032730a01be6b",
-    "sealedKeySha256": "5c22cc87ae393fd6fd329999204dc4f9d04991eed2637d0db6ef376b57fe9530",
+    "sealedMappingSha256": "5c22cc87ae393fd6fd329999204dc4f9d04991eed2637d0db6ef376b57fe9530",
     "clipCount": 44,
     "pairCount": 36,
     "channelsIncludedCount": 6,

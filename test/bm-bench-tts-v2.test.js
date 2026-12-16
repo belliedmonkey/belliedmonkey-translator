@@ -237,7 +237,7 @@ describe('BM-Bench v2 M4 TTS — Blind MOS Manifest, Importer & Results Integrit
     ok(manifest.pairCount >= 30, `expected >=30 blinded A/B pairs, got ${manifest.pairCount}`);
     eq(manifest.clips.length, manifest.clipCount);
     eq(manifest.pairs.length, manifest.pairCount);
-    ok(manifest.manifestSha256 && manifest.sealedKeySha256 && manifest.sealedMapBase64, 'manifest hashes & sealed map required');
+    ok(manifest.manifestSha256 && manifest.sealedMappingSha256 && manifest.sealedMapBase64, 'manifest hashes & sealed map required');
 
     // Public clips & pairs must never expose channelId/provider names directly
     for (const c of manifest.clips) {

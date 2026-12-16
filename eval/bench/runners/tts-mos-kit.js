@@ -644,7 +644,7 @@ function buildBlindMosKit({
   const { publicPairs, sealedPairMap } = buildAbPairs(publicClips, sealedClipMap, seed, targetPairs);
 
   const sealedPayload = { clips: sealedClipMap, pairs: sealedPairMap };
-  const sealedKeySha256 = sha256(JSON.stringify(sealedPayload));
+  const sealedMappingSha256 = sha256(JSON.stringify(sealedPayload));
   const manifestCore = {
     schema: 'belliedmonkey.bm-bench-tts-mos-manifest.v1',
     generatedOn: '2026-12-16',
@@ -653,7 +653,7 @@ function buildBlindMosKit({
     clipCount: publicClips.length,
     pairCount: publicPairs.length,
     channelsIncludedCount: new Set(Object.values(sealedClipMap).map((x) => x.channelId)).size,
-    sealedKeySha256,
+    sealedMappingSha256,
     clips: publicClips,
     pairs: publicPairs,
   };
@@ -679,7 +679,7 @@ function buildBlindMosKit({
     fs.writeFileSync(playerHtmlPath, renderBlindPlayerHtml(htmlPublic), 'utf8');
     fs.writeFileSync(
       path.join(kitDir, 'key-sealed.json'),
-      JSON.stringify({ manifestSha256, sealedKeySha256, ...sealedPayload }, null, 2) + '\n',
+      JSON.stringify({ manifestSha256, sealedMappingSha256, ...sealedPayload }, null, 2) + '\n',
       'utf8'
     );
   }

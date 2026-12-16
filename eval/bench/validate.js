@@ -203,7 +203,7 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     if (man.schema !== 'belliedmonkey.bm-bench-tts-mos-manifest.v1') fail('tts-mos-blind-manifest: invalid schema');
     if (typeof man.clipCount !== 'number' || man.clipCount < 30) fail('tts-mos-blind-manifest: clipCount must be >= 30');
     if (!Array.isArray(man.clips) || man.clips.length !== man.clipCount) fail('tts-mos-blind-manifest: clips length mismatch');
-    if (!man.manifestSha256 || !man.sealedKeySha256) fail('tts-mos-blind-manifest: missing SHA256 hashes');
+    if (!man.manifestSha256 || !man.sealedMappingSha256) fail('tts-mos-blind-manifest: missing SHA256 hashes');
     errors.push(...checkTextHygiene(JSON.stringify(man), 'tts-mos-blind-manifest'));
   }
 

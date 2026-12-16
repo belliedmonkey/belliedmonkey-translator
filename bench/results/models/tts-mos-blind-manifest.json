@@ -6,7 +6,7 @@
   "clipCount": 44,
   "pairCount": 36,
   "channelsIncludedCount": 6,
-  "sealedKeySha256": "5c22cc87ae393fd6fd329999204dc4f9d04991eed2637d0db6ef376b57fe9530",
+  "sealedMappingSha256": "5c22cc87ae393fd6fd329999204dc4f9d04991eed2637d0db6ef376b57fe9530",
   "clips": [
     {
       "blindId": "M4-01",
