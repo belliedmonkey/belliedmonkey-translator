@@ -1,0 +1,51 @@
+{
+  "probeDate": "2026-12-16",
+  "engineId": "gemini_transcribe",
+  "model": "gemini-3.5-transcribe",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions",
+  "apiRevision": "2026-05-20",
+  "liveProbeStatus": "blocked-tier1-daily-quota-429",
+  "freeCreditSpendUsd": 0,
+  "budgetCapUsd": 0.02,
+  "estimatedByokCostUsd": 0,
+  "costSource": "unbilled-http-429 ($0.00)",
+  "dailyQuotaBlock": {
+    "httpStatus": 429,
+    "wallMs": 656,
+    "sentBodyBytes": 271647,
+    "serverMessage": "{\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.5-transcribe (limit: 100 requests per day on Tier 1). Please retry in 17h43m58s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+  },
+  "beforeFix": {
+    "learnSpeechPostAudioPreflightError": "no_audio",
+    "learnSpeechPostAudioSentCount": 0,
+    "wave1Bel393LegacyExtractNonEmpty": 0,
+    "wave1Bel393LiveHttp200Total": 41,
+    "recordedFixtureLegacyExtractLength": 0
+  },
+  "afterFix": {
+    "liveRequestWireReachedGoogleEndpoint": true,
+    "firstLiveHttpStatus": 429,
+    "firstLiveSentBodyBytes": 271647,
+    "learnSpeechTranscribeOkCount": 0,
+    "learnSpeechTranscribeTotal": 3,
+    "learnSpeechTestOk": false,
+    "learnSpeechTestHttpStatus": null,
+    "learnSpeechTestMs": null,
+    "recordedFixtureFixedExtractLength": 11374,
+    "recordedFixtureFixedOpening": "This is a LibriVox recording. All LibriVox recordings are in the"
+  },
+  "clips": [
+    {
+      "id": "b1-en-1661",
+      "bucket": "B1_clean_multilingual",
+      "lang": "en",
+      "metric": "wer",
+      "durationSec": 6.36,
+      "httpStatus": 429,
+      "wallMs": 656,
+      "sentBodyBytes": 271647,
+      "status": "blocked-tier1-daily-quota-429",
+      "costUsdEst": 0
+    }
+  ]
+}

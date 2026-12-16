@@ -672,7 +672,7 @@ These apply to every webpage text translation, on every platform:
   at render time. So a bold heading gets a bold heading-sized translation, body text
   gets body text, a caption gets a caption. The **only** font-related property that
   stays distinct is the **color** (configurable; the default lives in
-  `build/palette.config.js` — 2026-08 之后是鼠尾草 sage, dark-mode 用浅阶) so the bilingual pair is still tellable apart. The 「字号」 setting is a
+  `build/palette.config.js` — 2026-08 之后是鼠尾草 sage, dark-mode 用浅阶) so the bilingual pair is still tellable apart. When `settings.textColor` is unset or equals the registry default `MT_PALETTE.textColor` (`#56633f`), `content-webpage.js` detects each unit's effective background by walking the node and its ancestors' computed `backgroundColor` (alpha-compositing translucent layers onto the backing surface) and automatically switches to `MT_PALETTE.textColorDark` (`#aebf92`, `9.51:1` WCAG AA on `#121212`) when relative luminance `< 0.25` — or, if all ancestors are transparent, when the source node's text luminance `> 0.5` or `prefers-color-scheme: dark` matches — while keeping `MT_PALETTE.textColor` (`#56633f`, `6.46:1` on `#ffffff`) on light surfaces (including a light card inside a dark page). Any explicit non-default `settings.textColor` chosen by the user takes precedence and is rendered unchanged on all surfaces. The 「字号」 setting is a
   **relative scale** applied on top (default `1.0×` = identical to the original;
   `0.8×`–`1.25×` to tune all translations up/down; legacy unit values migrate to
   `1.0×`). Applies to the sibling translation and to the re-rendered originals +

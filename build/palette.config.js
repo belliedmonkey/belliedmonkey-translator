@@ -70,7 +70,8 @@ const ramps = {
 
 // ── Runtime defaults (JS consumers) ────────────────────────────────────────
 const runtime = {
-  textColor: ramps.sage700,        // .mt-translation default
+  textColor: ramps.sage700,        // .mt-translation default (light surface)
+  textColorDark: ramps.sage400,    // .mt-translation default (dark surface, >= 9.5:1 on #121212)
   ytTextColor: ramps.sage300,      // subtitle translation default
   brand: ramps.terra500,
   brandBtnBg: 'rgba(198,113,57,.92)', // 字幕悬浮圆钮底色 (terra500 at .92)
