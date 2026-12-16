@@ -25,10 +25,13 @@
     "BM-Model": {
       "title": "Model & Live Endpoint Arena",
       "status": "measured",
-      "tracks": ["Track-P", "Track-S"],
+      "tracks": [
+        "Track-P",
+        "Track-S"
+      ],
       "provenance": "self-measured",
       "measuredDate": "2026-12-16",
-      "humanAuditCount": 16,
+      "humanAuditCount": 56,
       "costUsd": 8.95,
       "summary": "74 live endpoint probes across 16 API hosts (19 adopted, 34 rejected); M2 App-contract translation Pareto across 9 live models (36 frozen Track-P items x N=3 = 972 calls, 1,568 dual-judge verdicts, $0.94 BYOK, $0 free credit): deepseek-v4-flash ties #1 P_PAGE (98.1%) & #1 P_SEG (100%) at 979ms/$0.0045 per 10k chars; gemini-3.7-flash leads overall (89.8% +/-1.3pp) & noisy-ASR P_CORRECT (80.6%); 4 live production bugs caught.",
       "subSuites": {
@@ -42,7 +45,7 @@
           "track": "Track-P",
           "dataset": "eval/bench/datasets/model-mt-public-v1.json",
           "resultsFile": "bench/results/models/model-mt-v1.json",
-          "note": "9 live models across 5 providers x 36 frozen Track-P items x N=3 repeats (972 calls, 1,568 dual-judge verdicts, $0.9408 BYOK, $0.00 free credit, semanticHumanReview=0 with 40-item blind worksheet exported)."
+          "note": "9 live models across 5 providers x 36 frozen Track-P items x N=3 repeats (972 calls, 1,568 dual-judge verdicts, $0.9408 BYOK, $0.00 free credit; 40-item blind calibration draft-derived-human-approved: 90.0% agree, 87.5% defect recall w/ entity-check.js)."
         },
         "M3_asrAndS2S": {
           "status": "measured",
@@ -65,7 +68,7 @@
         "models/apple-translation-lowlatency.md"
       ],
       "limitations": [
-        "M2 uses calibrated dual LLM judges (gpt-4.1-mini + qwen3-235b) + deterministic entity-check.js; M2 semanticHumanReview=0 until the exported 40-item blind human worksheet is completed.",
+        "M2 semanticHumanReview=40 is draft-derived-human-approved (blind 40-item draft + human owner approval with AUD-26 glossary override, mirroring e2e-b1c discipline: 36/40 = 90.0% dual-judge agreement, 14/16 = 87.5% combined defect recall w/ entity-check.js).",
         "google/gemini-3.7-flash's +33pp lead on FLEURS-derived P_CORRECT may combine stronger phonetic-context repair with potential pretraining overlap on Google's public FLEURS sentences; non-FLEURS held-out ASR clips are queued for Phase 2.",
         "Human blind review count (16 sources) currently covers BEL-256 Hy-MT2 vs qwen3.7-plus; M4 TTS MOS blind testing remains queued for Phase 2."
       ]
@@ -73,18 +76,41 @@
     "BM-Realtime": {
       "title": "Live Interpret & Live Subtitles E2E",
       "status": "measured",
-      "tracks": ["Track-P", "Track-R"],
+      "tracks": [
+        "Track-P",
+        "Track-R"
+      ],
       "provenance": "self-measured",
       "measuredDate": "2026-12-12",
       "humanAuditCount": 0,
       "costUsd": 0.0239,
       "summary": "Real iPhone pure non-diag 4-round effect gate (DIAG_SYMS=0, zh/en model route): dup 0.00%, drop 4.08% -> 0.76%, badCut 5.26% -> 0.00%, fallback 10.53% -> 1.33%, abbr2 1/4 -> 4/4, lat.pass p50 2644 ms / p90 3269 ms; 218/218 Swift replay assertions; E2E noise floor +/-3.4pp at N=1.",
       "metrics": {
-        "dupRatePct": { "before": 0.0, "after": 0.0, "n": 15 },
-        "dropRatePct": { "before": 4.08, "after": 0.76, "n": 131 },
-        "badCutRatePct": { "before": 5.26, "after": 0.0, "n": 75 },
-        "fallbackRatePct": { "before": 10.53, "after": 1.33, "n": 75 },
-        "abbr2DisplayRatePct": { "before": 25.0, "after": 100.0, "n": 4 },
+        "dupRatePct": {
+          "before": 0,
+          "after": 0,
+          "n": 15
+        },
+        "dropRatePct": {
+          "before": 4.08,
+          "after": 0.76,
+          "n": 131
+        },
+        "badCutRatePct": {
+          "before": 5.26,
+          "after": 0,
+          "n": 75
+        },
+        "fallbackRatePct": {
+          "before": 10.53,
+          "after": 1.33,
+          "n": 75
+        },
+        "abbr2DisplayRatePct": {
+          "before": 25,
+          "after": 100,
+          "n": 4
+        },
         "latPassP50Ms": 2644,
         "latPassP90Ms": 3269,
         "swiftReplayAssertionsPass": 218,
@@ -106,7 +132,9 @@
     "BM-Web": {
       "title": "Bilingual Webpages & Video/Podcast Subtitles",
       "status": "structural-only",
-      "tracks": ["Track-R"],
+      "tracks": [
+        "Track-R"
+      ],
       "provenance": "self-measured",
       "measuredDate": "2026-12-15",
       "humanAuditCount": 0,
@@ -129,7 +157,9 @@
     "BM-Docs": {
       "title": "PDF, DOCX & OCR Document Reader",
       "status": "structural-only",
-      "tracks": ["Track-P"],
+      "tracks": [
+        "Track-P"
+      ],
       "provenance": "self-measured",
       "measuredDate": "2026-12-10",
       "humanAuditCount": 0,
@@ -155,7 +185,9 @@
     "BM-UX": {
       "title": "App Responsiveness RT & Native Main-Thread Health",
       "status": "measured",
-      "tracks": ["Track-S"],
+      "tracks": [
+        "Track-S"
+      ],
       "provenance": "self-measured",
       "measuredDate": "2026-12-13",
       "humanAuditCount": 0,
@@ -170,7 +202,7 @@
         "tier0_4x_driveEnterP99BeforeMs": 198.4,
         "tier0_4x_driveEnterP99AfterMs": 68.8,
         "macChinaSettingsOpenP90BeforeMs": 185.2,
-        "macChinaSettingsOpenP90AfterMs": 34.0,
+        "macChinaSettingsOpenP90AfterMs": 34,
         "macGlobalSettingsOpenP90BeforeMs": 136.8,
         "macGlobalSettingsOpenP90AfterMs": 34.2,
         "macTtsProbeMainBeforeMs": 85.94,
@@ -197,7 +229,7 @@
       "label": "Mac Settings Open (P90)",
       "sublabel": "China Wide WKWebView · 9 jank -> 0 jank",
       "before": 185.2,
-      "after": 34.0,
+      "after": 34,
       "unit": "ms",
       "direction": "lower-is-better",
       "deltaBadge": "-82% (5.4x)",
