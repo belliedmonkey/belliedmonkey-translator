@@ -1,0 +1,49 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bm-bench-c1-realtime-20261216",
+  "date": "2026-12-16",
+  "linear": ["BEL-401"],
+  "suite": "BM-Comp",
+  "battlegrounds": ["C1.2", "C1.3"],
+  "provenance": "self-measured+verified-product-spec+external-vendor-reported-isolated",
+  "deliverables": {
+    "dataset": "eval/bench/datasets/competitive-realtime-v1.json",
+    "datasetItemsSha256": "01cebfdbbbf8cf0e146d093afd8f0b5abf174ce8e00d0be497be0f69597b7b5f",
+    "linkedAudioCorpus": "eval/bench/datasets/model-asr-public-v1.json",
+    "linkedAudioCorpusSha256": "e37d11a9e99e779879f82b886d7ac46feacc79891c19453e89831cfefb5abb53",
+    "runner": "eval/bench/runners/comp-realtime.js",
+    "realtimeLedger": "bench/results/competitive/realtime-v1.json",
+    "chart": "bench/results/charts/bm-comp-c1-realtime.svg"
+  },
+  "environment": {
+    "appVersion": "1.23.7",
+    "gitBase": "f04a7350",
+    "os": "darwin 27.0.0 (arm64)",
+    "browser": "Google Chrome 159.0.8154.107",
+    "hardware": "Apple M2 Pro (12 cores)"
+  },
+  "resultsSummary": {
+    "belliedMonkeyPassedScenarios": 16,
+    "belliedMonkeyTotalScenarios": 16,
+    "c12ProductsCompared": 8,
+    "c13ProductsCompared": 5,
+    "competitorLiveRoomCaptureStatus": "pending-daytime-acoustic-capture",
+    "vendorReportedEntries": 15,
+    "competitorStrengthsDocumented": 8,
+    "chinaComplianceProjectionLeaks": 0,
+    "honestGapsDocumented": [
+      "apple-sa-5-locale-cap-th-de-es-unsupported",
+      "apple-sa-ascend-code-switching-59.52-mer",
+      "apple-sa-single-lane-vol58-turns-70.18-mer",
+      "prod-fallback-rms-vad-96.94-far-at-5db",
+      "macos-26-ios-26-os-floor-no-win-android-native-app",
+      "iphone-realtime-subtitles-mic-pickup-ios-sandbox"
+    ]
+  },
+  "costUsd": {
+    "total": 0,
+    "freeCredit": 0
+  },
+  "semanticHumanReview": 0,
+  "compositeScore": null
+}

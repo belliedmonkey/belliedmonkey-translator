@@ -233,6 +233,21 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     errors.push(...validateCompetitiveWebLedger(cw, rootDir));
   }
 
+  const compRealtimePath = path.join(rootDir, 'bench', 'results', 'competitive', 'realtime-v1.json');
+  if (fs.existsSync(compRealtimePath)) {
+    const cr = JSON.parse(fs.readFileSync(compRealtimePath, 'utf8'));
+    errors.push(...validateCompetitiveRealtimeLedger(cr, rootDir));
+  }
+
+  const compRealtimeSvgPath = path.join(rootDir, 'bench', 'results', 'charts', 'bm-comp-c1-realtime.svg');
+  if (fs.existsSync(compRealtimeSvgPath)) {
+    const svg = fs.readFileSync(compRealtimeSvgPath, 'utf8');
+    if (!svg.startsWith('<svg ') || !svg.trim().endsWith('</svg>')) {
+      fail('bm-comp-c1-realtime.svg: invalid SVG document');
+    }
+    errors.push(...checkTextHygiene(svg, 'bm-comp-c1-realtime.svg'));
+  }
+
   const learnPath = path.join(rootDir, 'bench', 'results', 'learn-v1.json');
   if (fs.existsSync(learnPath)) {
     const learn = JSON.parse(fs.readFileSync(learnPath, 'utf8'));
@@ -378,6 +393,124 @@ function validateCompetitiveWebLedger(doc, rootDir = ROOT) {
   return errors;
 }
 
+const VALID_COMP_REALTIME_ROOM_STATUS = new Set(['pending-daytime-acoustic-capture', 'measured-imported']);
+
+function validateCompetitiveRealtimeLedger(doc, rootDir = ROOT) {
+  const errors = [];
+  const fail = (msg) => errors.push(`competitive/realtime-v1: ${msg}`);
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return ['competitive/realtime-v1: must be JSON object'];
+  if (doc.schema !== 'belliedmonkey.bm-bench-comp-realtime.v1') fail('invalid schema');
+  if (!Array.isArray(doc.battlegrounds) || !doc.battlegrounds.includes('C1.2') || !doc.battlegrounds.includes('C1.3')) {
+    fail('battlegrounds must include both C1.2 and C1.3');
+  }
+  if (doc.compositeScore !== null) fail('compositeScore must be null');
+  if (doc.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (doc.costUsd !== 0) fail('costUsd must be 0');
+  if (typeof doc.semanticHumanReview !== 'number' || doc.semanticHumanReview < 0) {
+    fail('semanticHumanReview must be >= 0');
+  }
+
+  if (!doc.selfMeasured || doc.selfMeasured.provenance !== 'self-measured') {
+    fail('selfMeasured.provenance must be self-measured');
+  } else {
+    const bm = doc.selfMeasured.belliedMonkey;
+    if (!bm || !Array.isArray(bm.scenarios) || bm.scenarios.length !== 16) {
+      fail('selfMeasured.belliedMonkey.scenarios must have 16 entries (8 C1.2 + 8 C1.3)');
+    } else {
+      const c12 = bm.scenarios.filter((s) => s.battleground === 'C1.2');
+      const c13 = bm.scenarios.filter((s) => s.battleground === 'C1.3');
+      if (c12.length !== 8 || c13.length !== 8) {
+        fail(`selfMeasured.belliedMonkey.scenarios must split 8 C1.2 / 8 C1.3 (got ${c12.length}/${c13.length})`);
+      }
+      for (const sc of bm.scenarios) {
+        if (sc.provenance !== 'self-measured') {
+          fail(`scenario ${sc.scenarioId}: provenance must be self-measured`);
+        }
+      }
+    }
+    const comp = doc.selfMeasured.competitors;
+    if (!comp || !VALID_COMP_REALTIME_ROOM_STATUS.has(comp.status)) {
+      fail('selfMeasured.competitors.status must be pending-daytime-acoustic-capture or measured-imported');
+    } else if (comp.status === 'pending-daytime-acoustic-capture') {
+      if (comp.importedCount !== 0 || !Array.isArray(comp.runs) || comp.runs.length !== 0) {
+        fail('pending-daytime-acoustic-capture must have importedCount=0 and empty runs (zero fabricated competitor scores)');
+      }
+    } else if (!Array.isArray(comp.runs) || comp.runs.length === 0) {
+      fail('measured-imported must include non-empty runs');
+    }
+  }
+
+  const m = doc.freeTierCapabilityMatrix;
+  if (!m || !Array.isArray(m.c12RealtimeListen) || m.c12RealtimeListen.length < 7
+    || !Array.isArray(m.c13RealtimeSubtitles) || m.c13RealtimeSubtitles.length < 5) {
+    fail('freeTierCapabilityMatrix must have >=7 C1.2 rows and >=5 C1.3 rows');
+  } else {
+    for (const [group, expectedBg, rows] of [
+      ['c12RealtimeListen', 'C1.2', m.c12RealtimeListen],
+      ['c13RealtimeSubtitles', 'C1.3', m.c13RealtimeSubtitles],
+    ]) {
+      for (const row of rows) {
+        if (!row.id || !row.name) fail(`${group} row missing id/name`);
+        if (row.battleground !== expectedBg) fail(`${group} ${row.id}: battleground must be ${expectedBg}`);
+        if (typeof row.chinaAvailable !== 'boolean') fail(`${group} ${row.id}: chinaAvailable must be boolean`);
+        if (!VALID_REGION_SCOPE.has(row.regionScope)) fail(`${group} ${row.id}: invalid regionScope "${row.regionScope}"`);
+        if (!VALID_SPEC_PROVENANCE.has(row.provenance)) fail(`${group} ${row.id}: invalid provenance "${row.provenance}"`);
+        if (row.liveRunStatus !== 'measured' && row.provenance === 'self-measured') {
+          fail(`${group} ${row.id}: non-measured competitor must not claim provenance="self-measured"`);
+        }
+        if (row.liveRunStatus === 'pending-daytime-acoustic-capture' && row.selfMeasuredRoomMetrics != null) {
+          fail(`${group} ${row.id}: pending competitor must not carry selfMeasuredRoomMetrics (zero fabricated scores)`);
+        }
+        if (!row.officialSpecUrl || !/^https:\/\//.test(row.officialSpecUrl)) {
+          fail(`${group} ${row.id}: missing https officialSpecUrl`);
+        }
+      }
+    }
+  }
+
+  if (!doc.vendorReportedPaidTiers || doc.vendorReportedPaidTiers.provenanceScope !== 'external-only'
+    || !Array.isArray(doc.vendorReportedPaidTiers.entries) || doc.vendorReportedPaidTiers.entries.length === 0) {
+    fail('vendorReportedPaidTiers must be external-only with non-empty entries');
+  } else {
+    if (doc.vendorReportedPaidTiers.ledgerRef && !fs.existsSync(path.join(rootDir, doc.vendorReportedPaidTiers.ledgerRef))) {
+      fail(`missing vendorReportedPaidTiers.ledgerRef: ${doc.vendorReportedPaidTiers.ledgerRef}`);
+    }
+    for (const e of doc.vendorReportedPaidTiers.entries) {
+      if (!VALID_EXTERNAL_PROVENANCE.has(e.provenance)) {
+        fail(`vendorReportedPaidTiers ${e.id}: provenance must be vendor-reported or third-party (got "${e.provenance}")`);
+      }
+      if (typeof e.chinaAvailable !== 'boolean') fail(`vendorReportedPaidTiers ${e.id}: chinaAvailable must be boolean`);
+      if (!VALID_REGION_SCOPE.has(e.regionScope)) fail(`vendorReportedPaidTiers ${e.id}: invalid regionScope "${e.regionScope}"`);
+      if (!e.sourceUrl || !/^https:\/\//.test(e.sourceUrl)) fail(`vendorReportedPaidTiers ${e.id}: missing https sourceUrl`);
+      if (!Array.isArray(e.methodologyCaveats) || e.methodologyCaveats.length === 0) {
+        fail(`vendorReportedPaidTiers ${e.id}: methodologyCaveats must be non-empty`);
+      }
+    }
+  }
+
+  if (!Array.isArray(doc.competitorStrengths) || doc.competitorStrengths.length === 0) {
+    fail('competitorStrengths must be non-empty (mandatory honesty disclosure)');
+  } else {
+    const hasC12 = doc.competitorStrengths.some((s) => s.battleground === 'C1.2');
+    const hasC13 = doc.competitorStrengths.some((s) => s.battleground === 'C1.3');
+    if (!hasC12 || !hasC13) {
+      fail('competitorStrengths must cover BOTH C1.2 and C1.3');
+    }
+    for (const s of doc.competitorStrengths) {
+      if (!s.competitor || !s.area || !s.detail) fail('competitorStrengths entry missing competitor/area/detail');
+      if (typeof s.chinaAvailable !== 'boolean') fail(`competitorStrengths (${s.competitor}): chinaAvailable must be boolean`);
+      if (!VALID_REGION_SCOPE.has(s.regionScope)) fail(`competitorStrengths (${s.competitor}): invalid regionScope "${s.regionScope}"`);
+    }
+  }
+
+  if (!Array.isArray(doc.limitations) || doc.limitations.length === 0) {
+    fail('limitations must be non-empty');
+  }
+
+  errors.push(...checkTextHygiene(JSON.stringify(doc), 'competitive/realtime-v1'));
+  return errors;
+}
+
 const LEARN_SUBMODULES = [
   'L1_1_alignCollect',
   'L1_2_aiNotes',
@@ -463,5 +596,6 @@ module.exports = {
   validateLedger,
   validateCompetitiveVendorDossier,
   validateCompetitiveWebLedger,
+  validateCompetitiveRealtimeLedger,
   validateLearnLedger,
 };

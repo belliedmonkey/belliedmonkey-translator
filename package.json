@@ -42,6 +42,7 @@
     "bench:asr": "node eval/bench/runners/model-asr.js",
     "bench:nonfleurs": "node eval/bench/runners/model-mt-nonfleurs.js",
     "bench:comp:web": "node eval/bench/runners/comp-web.js",
+    "bench:comp:realtime": "node eval/bench/runners/comp-realtime.js",
     "bench:learn": "node eval/bench/runners/learn.js",
     "store:stats": "node scripts/store-stats.js",
     "digest": "node scripts/growth-digest.js",

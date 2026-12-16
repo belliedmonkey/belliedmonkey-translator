@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="696" viewBox="0 0 1120 696" role="img" aria-label="BM-Comp C1.2 Realtime Listen and C1.3 Realtime Subtitles Free-Tier Black-Box Comparison Matrix">
+  <rect width="1120" height="696" rx="14" fill="#161311" stroke="#2E2723" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <rect x="24" y="18" width="154" height="22" rx="11" fill="#2F1F16" stroke="#C67139" stroke-width="1"/>
+  <text x="101" y="33" text-anchor="middle" fill="#E89B63" font-size="10.6" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BM-COMP C1.2 + C1.3</text>
+  <text x="190" y="34" fill="#F4EFEA" font-size="17" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Realtime Listen &amp; Realtime Subtitles — Free-Tier Black-Box Comparison</text>
+  <text x="24" y="58" fill="#A89E96" font-size="11.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Strict three-lane provenance: BelliedMonkey = self-measured ($0) · Competitors = verified-product-spec · Live room acoustic capture = pending-daytime (zero fabricated scores).</text>
+
+  <!-- Left Panel: C1.2 Realtime Listen -->
+  <rect x="24" y="76" width="552" height="448" rx="10" fill="#1C1815" stroke="#2B2420" stroke-width="1"/>
+  <text x="38" y="98" fill="#E7DDD5" font-size="12.2" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">C1.2 Realtime Listen · 8 Products (Free / Out-of-the-Box Default)</text>
+  <text x="38" y="114" fill="#9E948C" font-size="9.4" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">All 8 support 2-way voice · 68-clip corpus (Clean, 20/10/5 dB, vol 58, &gt;10m)</text>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+      <text x="300" y="128" text-anchor="middle" fill="#9E948C" font-size="9.2" font-weight="600">$0ASR</text>
+      <text x="347" y="128" text-anchor="middle" fill="#9E948C" font-size="9.2" font-weight="600">OffE2E</text>
+      <text x="394" y="128" text-anchor="middle" fill="#9E948C" font-size="9.2" font-weight="600">BYOK</text>
+      <text x="441" y="128" text-anchor="middle" fill="#9E948C" font-size="9.2" font-weight="600">Review</text>
+      <text x="488" y="128" text-anchor="middle" fill="#9E948C" font-size="9.2" font-weight="600">NoCap</text>
+      <text x="535" y="128" text-anchor="middle" fill="#9E948C" font-size="9.2" font-weight="600">CN</text>
+  </g>
+  <line x1="38" y1="135" x2="562" y2="135" stroke="#2C2521" stroke-width="1"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+    <g>
+      <text x="38" y="157" fill="#6EE7B7" font-size="10.8" font-weight="700">BelliedMonkey v1.23.7</text>
+      <text x="38" y="170" fill="#9ADBC0" font-size="8.6">self-measured · Free OSS · GPL-3.0</text>
+      <rect x="280" y="148" width="40" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="300" y="161" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="327" y="148" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="347" y="161" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="374" y="148" width="40" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="394" y="161" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="421" y="148" width="40" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="441" y="161" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="468" y="148" width="40" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="488" y="161" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="515" y="148" width="40" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="535" y="161" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text>
+    </g>
+    <g>
+      <text x="38" y="198" fill="#F4EFEA" font-size="10.8" font-weight="600">Apple Translate (Free)</text>
+      <text x="38" y="211" fill="#8E847C" font-size="8.6">verified-spec · pending-acoustic · both</text>
+      <rect x="280" y="189" width="40" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="300" y="202" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="327" y="189" width="40" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="347" y="202" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="374" y="189" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="394" y="202" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="421" y="189" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="441" y="202" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="468" y="189" width="40" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="488" y="202" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="515" y="189" width="40" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="535" y="202" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text>
+    </g>
+    <g>
+      <text x="38" y="239" fill="#F4EFEA" font-size="10.8" font-weight="600">Google Translate (Free)</text>
+      <text x="38" y="252" fill="#8E847C" font-size="8.6">verified-spec · pending-acoustic · global</text>
+      <rect x="280" y="230" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="300" y="243" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="327" y="230" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="347" y="243" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="374" y="230" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="394" y="243" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="421" y="230" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="441" y="243" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="468" y="230" width="40" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="488" y="243" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="515" y="230" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="535" y="243" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text>
+    </g>
+    <g>
+      <text x="38" y="280" fill="#F4EFEA" font-size="10.8" font-weight="600">ChatGPT Voice (Free)</text>
+      <text x="38" y="293" fill="#8E847C" font-size="8.6">verified-spec · pending-acoustic · global</text>
+      <rect x="280" y="271" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="300" y="284" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="327" y="271" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="347" y="284" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="374" y="271" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="394" y="284" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="421" y="271" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="441" y="284" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="468" y="271" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="488" y="284" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="515" y="271" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="535" y="284" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text>
+    </g>
+    <g>
+      <text x="38" y="321" fill="#F4EFEA" font-size="10.8" font-weight="600">Gemini Live (Free)</text>
+      <text x="38" y="334" fill="#8E847C" font-size="8.6">verified-spec · pending-acoustic · global</text>
+      <rect x="280" y="312" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="300" y="325" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="327" y="312" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="347" y="325" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="374" y="312" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="394" y="325" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="421" y="312" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="441" y="325" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="468" y="312" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="488" y="325" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="515" y="312" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="535" y="325" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text>
+    </g>
+    <g>
+      <text x="38" y="362" fill="#F4EFEA" font-size="10.8" font-weight="600">Doubao SI / 豆包同传</text>
+      <text x="38" y="375" fill="#8E847C" font-size="8.6">verified-spec · pending-acoustic · both</text>
+      <rect x="280" y="353" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="300" y="366" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="327" y="353" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="347" y="366" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="374" y="353" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="394" y="366" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="421" y="353" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="441" y="366" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="468" y="353" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="488" y="366" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="515" y="353" width="40" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="535" y="366" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text>
+    </g>
+    <g>
+      <text x="38" y="403" fill="#F4EFEA" font-size="10.8" font-weight="600">iFlytek SI / 讯飞同传</text>
+      <text x="38" y="416" fill="#8E847C" font-size="8.6">verified-spec · pending-acoustic · both</text>
+      <rect x="280" y="394" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="300" y="407" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="327" y="394" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="347" y="407" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="374" y="394" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="394" y="407" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="421" y="394" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="441" y="407" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="468" y="394" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="488" y="407" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="515" y="394" width="40" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="535" y="407" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text>
+    </g>
+    <g>
+      <text x="38" y="444" fill="#F4EFEA" font-size="10.8" font-weight="600">Youdao SI / 有道同传</text>
+      <text x="38" y="457" fill="#8E847C" font-size="8.6">verified-spec · pending-acoustic · both</text>
+      <rect x="280" y="435" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="300" y="448" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="327" y="435" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="347" y="448" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="374" y="435" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="394" y="448" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="421" y="435" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="441" y="448" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="468" y="435" width="40" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="488" y="448" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="515" y="435" width="40" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="535" y="448" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text>
+    </g>
+  </g>
+  <rect x="38" y="472" width="524" height="40" rx="7" fill="#18271F" stroke="#2B4C38" stroke-width="0.9"/>
+  <text x="50" y="489" fill="#6EE7B7" font-size="9.5" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BelliedMonkey C1.2 self-measured (iPhone non-diag DIAG_SYMS=0 + M3/M4):</text>
+  <text x="50" y="504" fill="#D5E8DD" font-size="9.1" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">dup 0.00% · drop 0.76% · badCut 0.00% · P50 2644ms · abbr2 4/4 · SA $0 10m 0 drop · AVSpeech 412ms</text>
+
+  <!-- Right Panel: C1.3 Realtime Subtitles -->
+  <rect x="596" y="76" width="500" height="448" rx="10" fill="#1C1815" stroke="#2B2420" stroke-width="1"/>
+  <text x="612" y="98" fill="#E7DDD5" font-size="12.2" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">C1.3 Realtime Subtitles · 5 Products (Free / Default)</text>
+  <text x="612" y="114" fill="#9E948C" font-size="9.4" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">System-wide audio tap · stacked bilingual lines · $0 ASR · floating overlay</text>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+      <text x="835" y="128" text-anchor="middle" fill="#9E948C" font-size="9.2" font-weight="600">SysAud</text>
+      <text x="879" y="128" text-anchor="middle" fill="#9E948C" font-size="9.2" font-weight="600">Biling</text>
+      <text x="923" y="128" text-anchor="middle" fill="#9E948C" font-size="9.2" font-weight="600">$0ASR</text>
+      <text x="967" y="128" text-anchor="middle" fill="#9E948C" font-size="9.2" font-weight="600">Float</text>
+      <text x="1011" y="128" text-anchor="middle" fill="#9E948C" font-size="9.2" font-weight="600">NoCap</text>
+      <text x="1055" y="128" text-anchor="middle" fill="#9E948C" font-size="9.2" font-weight="600">CN</text>
+  </g>
+  <line x1="612" y1="135" x2="1082" y2="135" stroke="#2C2521" stroke-width="1"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+    <g>
+      <text x="612" y="161" fill="#6EE7B7" font-size="10.8" font-weight="700">BelliedMonkey v1.23.7</text>
+      <text x="612" y="174" fill="#9ADBC0" font-size="8.6">self-measured · Mac Tap + iOS PiP</text>
+      <rect x="816" y="152" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="835" y="165" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="860" y="152" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="879" y="165" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="904" y="152" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="923" y="165" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="948" y="152" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="967" y="165" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="992" y="152" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="1011" y="165" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="1036" y="152" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="1055" y="165" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text>
+    </g>
+    <g>
+      <text x="612" y="207" fill="#F4EFEA" font-size="10.8" font-weight="600">Chrome Live Cap+Trans</text>
+      <text x="612" y="220" fill="#8E847C" font-size="8.6">verified-spec · pending-acoustic · global</text>
+      <rect x="816" y="198" width="38" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="835" y="211" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="860" y="198" width="38" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="879" y="211" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="904" y="198" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="923" y="211" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="948" y="198" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="967" y="211" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="992" y="198" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="1011" y="211" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="1036" y="198" width="38" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="1055" y="211" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text>
+    </g>
+    <g>
+      <text x="612" y="253" fill="#F4EFEA" font-size="10.8" font-weight="600">Apple Live Captions</text>
+      <text x="612" y="266" fill="#8E847C" font-size="8.6">verified-spec · pending-acoustic · both</text>
+      <rect x="816" y="244" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="835" y="257" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="860" y="244" width="38" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="879" y="257" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="904" y="244" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="923" y="257" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="948" y="244" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="967" y="257" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="992" y="244" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="1011" y="257" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="1036" y="244" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="1055" y="257" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text>
+    </g>
+    <g>
+      <text x="612" y="299" fill="#F4EFEA" font-size="10.8" font-weight="600">Immersive AI Subtitles</text>
+      <text x="612" y="312" fill="#8E847C" font-size="8.6">verified-spec · pending-acoustic · both</text>
+      <rect x="816" y="290" width="38" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="835" y="303" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="860" y="290" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="879" y="303" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="904" y="290" width="38" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="923" y="303" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="948" y="290" width="38" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="967" y="303" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="992" y="290" width="38" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="1011" y="303" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="1036" y="290" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="1055" y="303" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text>
+    </g>
+    <g>
+      <text x="612" y="345" fill="#F4EFEA" font-size="10.8" font-weight="600">iFlytek/Youdao Sub (CN)</text>
+      <text x="612" y="358" fill="#8E847C" font-size="8.6">verified-spec · pending-acoustic · china</text>
+      <rect x="816" y="336" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="835" y="349" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="860" y="336" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="879" y="349" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="904" y="336" width="38" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="923" y="349" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="948" y="336" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="967" y="349" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text><rect x="992" y="336" width="38" height="19" rx="5" fill="#351F1E" stroke="#7A3535" stroke-width="0.9"/>
+      <text x="1011" y="349" text-anchor="middle" fill="#FCA5A5" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">NO</text><rect x="1036" y="336" width="38" height="19" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+      <text x="1055" y="349" text-anchor="middle" fill="#6EE7B7" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">YES</text>
+    </g>
+  </g>
+
+  <!-- Mandatory Honest Competitor Strengths inside Right Panel -->
+  <rect x="612" y="384" width="470" height="128" rx="8" fill="#241D1A" stroke="#3E3029" stroke-width="1"/>
+  <text x="624" y="403" fill="#F2B88C" font-size="10.2" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Where Competitors Beat Us Today (Mandatory Honesty Disclosure):</text>
+  <text x="624" y="421" fill="#D9CFC7" font-size="9.1" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• C1.2 Apple Translate: 100% offline E2E packs + AirPods / FaceTime native</text>
+  <text x="624" y="438" fill="#D9CFC7" font-size="9.1" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• C1.2 Doubao / Gemini / ChatGPT: full-duplex S2S, voice cloning, ~0.4s TTFA</text>
+  <text x="624" y="455" fill="#D9CFC7" font-size="9.1" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• C1.2/C1.3 iFlytek &amp; Youdao: 100k+ glossaries, diarization, Win/Android apps</text>
+  <text x="624" y="472" fill="#D9CFC7" font-size="9.1" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• C1.3 Chrome / Apple Live Captions: zero-install OS/browser &amp; iOS internal tap</text>
+  <text x="624" y="489" fill="#D9CFC7" font-size="9.1" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• C1.3 Immersive AI Subtitles: 100+ web video players + SRT/ASS subtitle export</text>
+  <text x="624" y="505" fill="#9E948C" font-size="8.6" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Note: Mac BM uses Core Audio Tap; iPhone BM subtitles use mic pickup (iOS sandbox).</text>
+
+  <!-- Bottom Summary & Honest Self-Measured Gaps -->
+  <rect x="24" y="538" width="1072" height="92" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
+  <text x="38" y="559" fill="#E5DCD5" font-size="10.4" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Self-measured wins: <tspan fill="#6EE7B7" font-weight="700">16/16</tspan> frozen checks · Mac Core Audio Tap + fullscreen bilingual bar · iPhone 4:5 PiP · <tspan fill="#6EE7B7" font-weight="700">$0/hr</tspan> on-device ASR (10m EN 5.67% / ZH 11.63%, 38.77MB RSS).</text>
+  <text x="38" y="579" fill="#FCA5A5" font-size="10.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Honest self-measured gaps: Apple SA 5-locale cap (th/de/es) · ASCEND code-switch 59.52% MER · single-lane vol58 turns 70.18% MER · fallback RMS VAD 96.94% FAR @ 5dB · macOS/iOS 26 OS floor.</text>
+  <rect x="38" y="594" width="102" height="22" rx="5" fill="#1D3326" stroke="#2E5C41" stroke-width="0.9"/>
+  <text x="89" y="609" text-anchor="middle" fill="#6EE7B7" font-size="9.0" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">self-measured</text>
+  <rect x="150" y="594" width="154" height="22" rx="5" fill="#332818" stroke="#6B4E23" stroke-width="0.9"/>
+  <text x="227" y="609" text-anchor="middle" fill="#FCD34D" font-size="9.0" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">verified-product-spec</text>
+  <rect x="314" y="594" width="176" height="22" rx="5" fill="#25211E" stroke="#473E38" stroke-width="0.9"/>
+  <text x="402" y="609" text-anchor="middle" fill="#C7BEB6" font-size="9.0" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">vendor-reported (isolated)</text>
+  <text x="504" y="609" fill="#A89E96" font-size="9.4" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Room acoustic side-by-side status: <tspan fill="#FCD34D" font-weight="700">pending-daytime-acoustic-capture</tspan> (import via --import-room-run=&lt;json&gt;)</text>
+
+  <!-- Footer -->
+  <text x="24" y="654" fill="#857B74" font-size="9.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Caveat: Paid-tier official vendor claims (Seed LiveInterpret 2.0, iFlytek Spark, Youdao Ziyue, DeepL Voice, Gemini 4 Live, OpenAI Realtime, Immersive Pro) stay isolated in vendorReportedPaidTiers &amp; vendor-reported-paid-v1.json.</text>
+  <text x="24" y="674" fill="#857B74" font-size="9.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Generated 2026-12-16 · costUsd=$0.00 · freeCreditSpendUsd=$0.00 · compositeScore=null · semanticHumanReview=0 · bench/results/competitive/realtime-v1.json · docs/baselines/competitive-protocol.md</text>
+</svg>
