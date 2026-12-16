@@ -11,8 +11,9 @@ var LearnScheduler = (() => {
     targetR: 0.90,
     S0: [0.15, 0.7, 1.5, 4.0],      // first-grade → initial stability (days)
     FACTOR: [0.35, 1.15, 2.4, 3.6],
-    DELTA_D: [1.2, 0.35, 0, -0.5],  // difficulty increment per grade
-    S_MIN: 0.02, S_MAX: 365,        // ~29 min … 1 year
+    DELTA_D: [1.0, 0.3, -0.15, -0.5], // difficulty increment per grade (Good gently eases d)
+    S_MIN: 0.15, S_MAX: 365,        // ~3.6 h (= S0[0]) … 1 year
+    RELEARN_BASE: 0.45,             // passing recall graduates from >= S0[g] * this (no sub-day trap)
     KNOWN_S: 180,                   // s ≥ this ⇒ state 'known'
     // §5.2 mastery-ladder gates — same "unvalidated, cheap to retune" caveat as §6.
     TIER_LISTEN_S: 4,               // s ≥ this ⇒ the listen form (when TTS can speak it)
@@ -25,6 +26,7 @@ var LearnScheduler = (() => {
     MAX_PER_SOURCE_RUN: 3,          // no more than N consecutive cards from one page
     KNOWN_RESURFACE_R: 0.95,
     MIX: { due: 0.7, fresh: 0.2, known: 0.1 },
+    BACKLOG_THROTTLE_MULT: 2,       // taper fresh cards linearly from 1×..N× deckSize overdue (0 disables)
   };
 
   function cfgOf(cfg) {
@@ -72,7 +74,8 @@ var LearnScheduler = (() => {
       } else {
         const diffMod = (11 - prev.d) / 10;            // harder items grow slower
         const spacing = 1 + (1 - R) * c.SPACING_GAIN;  // reviewing late earns more
-        s = prev.s * (1 + (c.FACTOR[g] - 1) * diffMod * spacing);
+        const base = c.RELEARN_BASE > 0 ? Math.max(prev.s, c.S0[g] * c.RELEARN_BASE) : prev.s;
+        s = base * (1 + (c.FACTOR[g] - 1) * diffMod * spacing);
       }
     }
     s = clamp(s, c.S_MIN, c.S_MAX);
@@ -231,10 +234,17 @@ var LearnScheduler = (() => {
     known.sort((a, b) => a.R - b.R);
     fresh.sort((a, b) => (b.salience || 0) - (a.salience || 0));
 
+    // Pause fresh-card injection once overdue learning cards exceed 1 full deck:
+    // linear taper from 1×deckSize (100%) to BACKLOG_THROTTLE_MULT×deckSize (0%).
+    let freshScale = 1;
+    if (c.BACKLOG_THROTTLE_MULT > 0 && learning.length > size) {
+      const span = size * (c.BACKLOG_THROTTLE_MULT - 1);
+      freshScale = span > 0 ? Math.max(0, 1 - (learning.length - size) / span) : 0;
+    }
     const nFresh = Math.min(
       fresh.length,
       Math.max(0, c.dailyNew - introduced),
-      Math.round(size * c.MIX.fresh));
+      Math.round(size * c.MIX.fresh * freshScale));
     const nKnown = Math.min(known.length, Math.round(size * c.MIX.known));
     const nDue = Math.min(learning.length, size - nFresh - nKnown);
 
