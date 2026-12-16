@@ -14,7 +14,7 @@ Physical iPhone verification (`ZHAO的iPhone`, live-speech floor **iOS 26.0**, c
 
 - Tap the **大肚猴翻译** icon on iPhone Home Screen (`com.belliedmonkeytranslator` or `.cn`).
 - On signed-in Home (`#signed-in`), tap **开始听译** (Conversation) or **开始实时字幕** (Live Subtitles).
-- While signed in, tap the top-right account avatar (`#acct` `账号与数据`) → **设置** (`#gear`) to inspect engines (**功能 › 引擎与密钥 › 分项（confirm `改用分项`）› 翻译与句子解析**), voice/TTS test (**朗读与复习**), and ASR packs/`#listen-e1` (**功能 › 对话 · 实时听译**) — Settings is unavailable while signed out on `#signed-out`.
+- While signed in, tap the top-right account avatar (`#acct` `账号与数据`) → **设置** (`#gear`) to navigate `#settings-home` rows directly (`<720px` headers **功能** and **朗读与复习** are non-clickable titles): **引擎与密钥** (`#engine_keys_row` → `#sec-engines`, toggling `#mode-detail` confirms `改用分项` only when currently on `#mode-quick`; under free grant `<GrantCard />` replaces `#quick-setup-card` → **翻译与句子解析** `#g-notes`), **对话 · 实时听译** (`#settings-row-listen` → `#listen-e1`; `#listen-pack-row` is hidden), and **语音模式** / **语速** / **每天新卡** (`#settings-row-tts-mode` / `-tts-rate` / `-daily` → `#sec-langpacks` → `#btn-tts-test` + `#g-langpacks` `#set-pack-manage` `管理`) — Settings is unavailable while signed out on `#signed-out`.
 - Swipe up (Home) during Live Subtitles to trigger Picture-in-Picture; pull Control Center down from top-right to verify Now Playing cleanup after stopping Conversation.
 
 ## Driving it with devicectl, XCUITest testDrive, QuickTime, and av-record.mjs
@@ -52,9 +52,10 @@ Preconditions:
   ```bash
   env -u NODE_OPTIONS .claude/skills/verify-app/helpers/av-record.mjs start --out "$OUT_ABS" --audio mic --rect "<x,y,w,h>" --label "iphone-conv-live"
   ```
-- **Drive Conversation PTT + zh/en switch + stop cleanup via XCUITest `testDrive`.** Conversation has **no** `"开始"` or `"停止"` button; use `pred` taps on `#app-listen-ptt-mine` (`说中文`) / `#app-listen-ptt-other` (`English` + `点一下开始`) and `正在录` to stop (disambiguating from the `<select>` language pills):
+- **Drive Conversation PTT + zh/en switch + stop cleanup via XCUITest `testDrive`.** Conversation has **no** `"开始"` or `"停止"` button; use `pred` taps on `#app-listen-ptt-mine` (`说中文`) / `#app-listen-ptt-other` (`English` + `点一下开始`) and `正在录` to stop (disambiguating from the `<select>` language pills). Stream stdout of `xcodebuild` and trigger `afplay` **when `NSLog("S56UI ...", ...)` confirms the PTT button tap** (never rely on blind fixed sleep in serious A/V runs — below `sleep 10` is shown only as a minimal shell placeholder):
   ```bash
-  ( sleep 10; afplay -t 25 .local/spike/conv/conv.wav ) &
+  # Replace blind sleep with an S56UI stdout trigger in real runs (below is structural sketch only):
+  ( until grep -q 'S56UI .*说中文' "$OUT_ABS/xctest.log" 2>/dev/null; do sleep 0.3; done; sleep 0.5; afplay -t 25 "<REPO_OR_COMMON>/.local/spike/conv/conv.wav" ) &
   PLAY_PID=$!
 
   rm -rf "$OUT_ABS/ios-run.xcresult"
@@ -78,7 +79,7 @@ Preconditions:
       -project runner/S56Runner.xcodeproj -scheme S56Runner \
       -destination "id=$IOS_UDID" -derivedDataPath dd-runner \
       -resultBundlePath "$OUT_ABS/ios-run.xcresult" \
-      -only-testing:S56UITests/S56UITests/testDrive
+      -only-testing:S56UITests/S56UITests/testDrive 2>&1 | tee "$OUT_ABS/xctest.log"
   )
   wait $PLAY_PID 2>/dev/null || true
   xcrun xcresulttool export attachments --path "$OUT_ABS/ios-run.xcresult" --output-path "$OUT_ABS/xc-att"
@@ -108,5 +109,5 @@ Preconditions:
 - **`TEST_RUNNER_` prefix required (§0.4.3):** Passing `MT_SCRIPT=...` without `TEST_RUNNER_` never reaches the runner process.
 - **`npm run diag:latest` is China-DB-only & zero-content:** Do not expect international runs or transcript plaintext in `diag:latest`.
 - **Untrusted developer certificate after fresh install (`tools/ios-runner/README.md`):** If XCUITest fails with `Developer App Certificate is not trusted`, turn off Shadowrocket on iPhone → tap `S56UITests-Runner` once on Home Screen → re-enable Shadowrocket.
-- **Phone network differs from Mac (§2.F-bis):** iPhone on mainland Wi-Fi may hit 403 on OpenRouter's default model; configure DeepSeek under **设置 › 功能 › 引擎与密钥 › 分项 › 翻译与句子解析** or use a LAN test page.
+- **Phone network differs from Mac (§2.F-bis):** iPhone on mainland Wi-Fi may hit 403 on OpenRouter's default model; configure DeepSeek in narrow `#settings-home` via **引擎与密钥** (`#engine_keys_row`) → **分项** (`#mode-detail`, confirming `改用分项` if coming from `#mode-quick`; under free grant `<GrantCard />` replaces `#quick-setup-card`) → **翻译与句子解析** (`#g-notes`), or use a LAN test page.
 - **Password fields append instead of clearing (§0.4.3 #8):** XCUITest cannot clear populated password fields in WKWebView; reinstall for clean key entry if automating credentials.

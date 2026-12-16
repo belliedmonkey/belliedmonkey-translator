@@ -21,7 +21,7 @@ const { CDP } = require(path.join(ROOT, 'test/layout/cdp.js'));
 function usage() {
   console.log(`Usage:
   chrome-harness.mjs start    --out <dir> [--dist <path>] [--flavor global|china] [--url <url>] [--provider deepseek|mock|none] [--auth none|ui-otp|token-seed] [--otp-source auto|gmail|mail-app] [--target-lang zh-CN] [--ui-lang auto|zh_CN|en] [--lang <chrome-locale>] [--proxy-server <url>] [--with-audio] [--fail-mock] [--window-size 1280,860] [--headless]
-  chrome-harness.mjs navigate --out <dir> --url <url>
+  chrome-harness.mjs navigate --out <dir> (--url <url> | --page docs|options|popup|review|onboard)
   chrome-harness.mjs status   --out <dir>
   chrome-harness.mjs stop     --out <dir>
 
@@ -44,6 +44,7 @@ function parseArgs(argv) {
     flavor: 'global',
     dist: null,
     url: null,
+    page: null,
     provider: 'deepseek',
     auth: 'none',
     otpSource: 'auto',
@@ -63,6 +64,7 @@ function parseArgs(argv) {
     else if (a === '--flavor') opts.flavor = argv[++i] || 'global';
     else if (a === '--dist') opts.dist = path.resolve(argv[++i]);
     else if (a === '--url') opts.url = argv[++i];
+    else if (a === '--page') opts.page = argv[++i];
     else if (a === '--provider') opts.provider = argv[++i];
     else if (a === '--auth') opts.auth = argv[++i] || 'none';
     else if (a === '--otp-source') opts.otpSource = argv[++i] || 'auto';
@@ -128,8 +130,19 @@ function pidCommand(pid) {
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
+function resolveWorktreeRoot() {
+  if (fs.existsSync(path.join(ROOT, '.local/keys.md'))) return ROOT;
+  const r = spawnSync('git', ['rev-parse', '--git-common-dir'], { cwd: ROOT, encoding: 'utf8', env: cleanNodeEnv(false) });
+  if (r.status === 0 && r.stdout.trim()) {
+    const commonGit = path.resolve(ROOT, r.stdout.trim());
+    if (path.basename(commonGit) === '.git') return path.dirname(commonGit);
+  }
+  return ROOT;
+}
+
 function readLocalKey(slot) {
-  const r = spawnSync('node', [path.join(ROOT, 'scripts/local-keys.js'), 'get', slot], {
+  const keysRoot = resolveWorktreeRoot();
+  const r = spawnSync('node', [path.join(keysRoot, 'scripts/local-keys.js'), 'get', slot], {
     encoding: 'utf8',
     env: cleanNodeEnv(false),
   });
@@ -139,7 +152,7 @@ function readLocalKey(slot) {
 
 function runFixtureServer(opts) {
   const outDir = opts.out;
-  const convWav = path.join(ROOT, '.local/spike/conv/conv.wav');
+  const convWav = path.join(resolveWorktreeRoot(), '.local/spike/conv/conv.wav');
   const hasWav = fs.existsSync(convWav);
   const requestsLog = path.join(outDir, 'mock-requests.jsonl');
 
@@ -304,11 +317,16 @@ async function waitForPageReady(cdp, sessionId, url, timeoutMs = 15000) {
       href: location.href,
       hasFab: !!document.querySelector('#mt-fab'),
       hasYtBtn: !!document.querySelector('#mt-yt-btn'),
+      extHydrated: /\\/learn\\/docs\\.html(?:$|[?#])/.test(location.href)
+        ? !!document.querySelector('#docv-upload, #docv-back')
+        : (/\\/options\\/options\\.html(?:$|[?#])/.test(location.href)
+          ? !!document.querySelector('#settings-nav, #settings-home')
+          : true),
     })`).catch(() => null);
     if (ready) {
       last = ready;
       if (ready.readyState === 'complete') {
-        if (needYt ? ready.hasYtBtn : (ready.hasFab || ready.hasYtBtn || /^chrome-extension:/.test(ready.href))) {
+        if (needYt ? ready.hasYtBtn : (ready.hasFab || ready.hasYtBtn || (/^chrome-extension:/.test(ready.href) && ready.extHydrated))) {
           return last;
         }
       }
@@ -412,6 +430,8 @@ async function cmdStart(opts) {
     const optionsUrl = `chrome-extension://${extId}/options/options.html`;
     const popupUrl = `chrome-extension://${extId}/popup/popup.html`;
     const reviewUrl = `chrome-extension://${extId}/learn/review.html`;
+    const docsUrl = `chrome-extension://${extId}/learn/docs.html`;
+    const onboardUrl = `chrome-extension://${extId}/onboard/onboard.html`;
 
     // Configure extension storage silently (including apiKeyOwner per BEL-257/266/369; never echo keys)
     let configuredProvider = opts.provider;
@@ -503,6 +523,8 @@ async function cmdStart(opts) {
       popupUrl,
       optionsUrl,
       reviewUrl,
+      docsUrl,
+      onboardUrl,
       fabInjected: !!ready.hasFab,
       ytBtnInjected: !!ready.hasYtBtn,
       mockPid: fixture?.pid || null,
@@ -578,8 +600,20 @@ async function cmdStatus(opts) {
 }
 
 async function cmdNavigate(opts) {
-  if (!opts.url) { console.error('Missing --url'); process.exit(2); }
   const s = JSON.parse(fs.readFileSync(path.join(opts.out, 'chrome-session.json'), 'utf8'));
+  const extBase = `chrome-extension://${s.extId}`;
+  const pageMap = {
+    docs: s.docsUrl || `${extBase}/learn/docs.html`,
+    options: s.optionsUrl || `${extBase}/options/options.html`,
+    popup: s.popupUrl || `${extBase}/popup/popup.html`,
+    review: s.reviewUrl || `${extBase}/learn/review.html`,
+    onboard: s.onboardUrl || `${extBase}/onboard/onboard.html`,
+  };
+  const targetUrl = opts.url || (opts.page ? pageMap[opts.page] : null);
+  if (!targetUrl) {
+    console.error('Missing --url <url> or valid --page docs|options|popup|review|onboard');
+    process.exit(2);
+  }
   process.env.NO_PROXY = [process.env.NO_PROXY, '127.0.0.1', 'localhost'].filter(Boolean).join(',');
   delete process.env.NODE_USE_ENV_PROXY;
   const cdp = await CDP.connect(s.port);
@@ -587,10 +621,10 @@ async function cmdNavigate(opts) {
     const { sessionId } = await cdp.send('Target.attachToTarget', { targetId: s.mainTabId, flatten: true });
     await cdp.send('Page.enable', {}, sessionId);
     await cdp.send('Runtime.enable', {}, sessionId);
-    await cdp.send('Page.navigate', { url: opts.url }, sessionId);
-    const ready = await waitForPageReady(cdp, sessionId, opts.url, isYouTubeVideoUrl(opts.url) ? 15000 : 8000);
+    await cdp.send('Page.navigate', { url: targetUrl }, sessionId);
+    const ready = await waitForPageReady(cdp, sessionId, targetUrl, isYouTubeVideoUrl(targetUrl) ? 15000 : 8000);
     const title = await evalInTarget(cdp, sessionId, 'document.title').catch(() => '');
-    console.log(JSON.stringify({ ok: true, title, ...ready }, null, 2));
+    console.log(JSON.stringify({ ok: true, url: targetUrl, title, ...ready }, null, 2));
   } finally {
     cdp.close();
   }

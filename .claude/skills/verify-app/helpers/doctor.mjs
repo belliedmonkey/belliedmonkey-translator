@@ -13,6 +13,22 @@ import { fileURLToPath } from 'node:url';
 const SCRIPT_REAL = fs.realpathSync(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(path.dirname(SCRIPT_REAL), '../../../..');
 
+function resolveRepoCommonRoot() {
+  const r = spawnSync('git', ['rev-parse', '--git-common-dir'], { cwd: ROOT, encoding: 'utf8' });
+  if (r.status === 0 && r.stdout.trim()) {
+    const commonGit = path.resolve(ROOT, r.stdout.trim());
+    if (path.basename(commonGit) === '.git') return path.dirname(commonGit);
+  }
+  return ROOT;
+}
+
+function resolveWorktreePath(rel) {
+  const local = path.join(ROOT, rel);
+  if (fs.existsSync(local)) return local;
+  const shared = path.join(resolveRepoCommonRoot(), rel);
+  return fs.existsSync(shared) ? shared : local;
+}
+
 function usage() {
   console.log(`Usage: doctor.mjs [--surface all|macos|iphone|chrome] [--flavor global|china] [--app <path-to-.app>] [--json]
 
@@ -222,7 +238,8 @@ async function main() {
   }
 
   // API keys (BAN-19: non-free-Google provider required; never echo key values)
-  const keyCheck = runCmd('node', [path.join(ROOT, 'scripts/local-keys.js'), 'check']);
+  const keysRoot = path.resolve(resolveWorktreePath('.local/keys.md'), '../..');
+  const keyCheck = runCmd('node', [path.join(keysRoot, 'scripts/local-keys.js'), 'check']);
   const provMatch = keyCheck.stdout.match(/^\s*provider:\s*(\S+)/m);
   const activeProv = provMatch ? provMatch[1] : '';
   const activeKeyFilled = /^\s*apiKey:\s*‹已填/m.test(keyCheck.stdout);
@@ -269,10 +286,10 @@ async function main() {
   }
 
   // Audio corpus (BAN-20: playback replaces live human speech)
-  const convWav = path.join(ROOT, '.local/spike/conv/conv.wav');
-  const convRef = path.join(ROOT, '.local/spike/conv/ref.txt');
+  const convWav = resolveWorktreePath('.local/spike/conv/conv.wav');
+  const convRef = resolveWorktreePath('.local/spike/conv/ref.txt');
   if (fs.existsSync(convWav) && fs.existsSync(convRef)) {
-    check(checks, 'common', 'audio_corpus', 'PASS', '.local/spike/conv/conv.wav + ref.txt ready');
+    check(checks, 'common', 'audio_corpus', 'PASS', `${path.relative(ROOT, convWav) || '.local/spike/conv/conv.wav'} + ref.txt ready`);
   } else {
     check(checks, 'common', 'audio_corpus', 'WARN', 'Missing .local/spike/conv/conv.wav (required for reproducible speech tests per BAN-20)');
   }
@@ -316,7 +333,7 @@ async function main() {
     }
 
     // Native vendor deps check (required by `npm run app:sync` for sherpa package)
-    const vendorDir = path.join(ROOT, 'app/native/vendor');
+    const vendorDir = resolveWorktreePath('app/native/vendor');
     if (fs.existsSync(vendorDir)) {
       check(checks, 'macos', 'native_vendor', 'PASS', 'app/native/vendor/ present for app:sync');
     } else {
@@ -446,7 +463,7 @@ async function main() {
               check(checks, 'iphone', 'single_copy_ban17', 'FAIL', `Multiple BelliedMonkey editions installed on iPhone (§2.0): ${bmLines.map((s) => s.trim()).join(' | ')}`, 'Uninstall one edition before verifying');
             }
 
-            const ddRunner = path.join(ROOT, '.local/spike/S6/dd-runner');
+            const ddRunner = resolveWorktreePath('.local/spike/S6/dd-runner');
             if (hasRunner && fs.existsSync(ddRunner)) {
               check(checks, 'iphone', 'xcuitest_runner', 'PASS', 'S56UITests-Runner installed on iPhone and .local/spike/S6/dd-runner present');
             } else {

@@ -1098,14 +1098,16 @@ async function preserveDeepSeekChrome(cdp, sid) {
   const dsKey = resolveDeepSeekKey();
   if (!dsKey) return { preserved: false, reason: 'no_deepseek_key_in_keys_md' };
   const cur = await evalInTarget(cdp, sid, `new Promise((resolve) => {
-    chrome.storage.local.get(['provider', 'apiKey', 'apiKeyOwner'], (d) => resolve({
+    chrome.storage.local.get(['provider', 'apiKey', 'apiKeyOwner', 'apiModel'], (d) => resolve({
       provider: d.provider || '',
       apiKeyOwner: d.apiKeyOwner || '',
+      apiModel: d.apiModel || '',
       isGrantKey: /^bmg_/.test(String(d.apiKey || '')),
       hasKey: Boolean(d.apiKey),
     }));
   })`);
-  if (cur && cur.provider === 'deepseek' && cur.apiKeyOwner === 'deepseek' && cur.hasKey && !cur.isGrantKey) {
+  const staleGrantModel = cur && cur.apiModel === 'qwen3.7-plus';
+  if (cur && cur.provider === 'deepseek' && cur.apiKeyOwner === 'deepseek' && cur.hasKey && !cur.isGrantKey && !staleGrantModel) {
     return { preserved: true, restored: false };
   }
   await evalInTarget(cdp, sid, `new Promise((resolve) => {
@@ -1113,6 +1115,8 @@ async function preserveDeepSeekChrome(cdp, sid) {
       provider: 'deepseek',
       apiKey: dsKey,
       apiKeyOwner: 'deepseek',
+      apiBaseUrl: '',
+      apiModel: '',
       engineChosen: true,
     })}, () => resolve(true));
   })`);
@@ -1467,13 +1471,17 @@ async function preserveDeepSeekMac(bridgeUrl) {
     const prov = JSON.parse(localStorage.getItem('mt:provider') || 'null');
     const owner = JSON.parse(localStorage.getItem('mt:apiKeyOwner') || 'null');
     const key = JSON.parse(localStorage.getItem('mt:apiKey') || 'null');
+    const model = JSON.parse(localStorage.getItem('mt:apiModel') || 'null');
     const isGrant = /^bmg_/.test(String(key || ''));
-    if (prov === 'deepseek' && owner === 'deepseek' && key && !isGrant) {
+    const staleGrantModel = model === 'qwen3.7-plus';
+    if (prov === 'deepseek' && owner === 'deepseek' && key && !isGrant && !staleGrantModel) {
       return JSON.stringify({ preserved: true, restored: false });
     }
     localStorage.setItem('mt:provider', JSON.stringify('deepseek'));
     localStorage.setItem('mt:apiKey', ${JSON.stringify(JSON.stringify(dsKey))});
     localStorage.setItem('mt:apiKeyOwner', JSON.stringify('deepseek'));
+    localStorage.setItem('mt:apiBaseUrl', JSON.stringify(''));
+    localStorage.setItem('mt:apiModel', JSON.stringify(''));
     localStorage.setItem('mt:engineChosen', JSON.stringify(true));
     return JSON.stringify({ preserved: true, restored: true });
   })()`);

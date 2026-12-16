@@ -24,16 +24,16 @@ Preconditions:
 - **Both macOS TCC permissions granted** to the exact signed `.app` bundle being tested:
   1. **System Settings → Privacy & Security → Screen & System Audio Recording → System Audio Recording Only** (Live Subtitles, gotcha #420);
   2. **System Settings → Privacy & Security → Microphone** (Conversation mode).
-- Launch a **fresh** App process (never reuse a process across repeated start/stop cycles); temporarily unmute host speakers for the capture window and restore `output volume 88` + `output muted true` on teardown (`SUP-08`).
-- `OUT_ABS="$(mkdir -p ".local/verify-app/$(date +%Y%m%d-%H%M%S)-macos-live" && cd ".local/verify-app/..." && pwd)"` exists.
+- `OUT_ABS="$(OUT=".local/verify-app/$(date +%Y%m%d-%H%M%S)-macos-live"; mkdir -p "$OUT" && cd "$OUT" && pwd)"` exists.
+- Launch via `helpers/macos-harness.mjs start --out "$OUT_ABS" --app "<APP>" --auth token-seed --skip-firstrun --unmute --volume 35` so `$OUT_ABS/macos-session.json` (`<PID>`, `<WID>`, `MTTestBridge`, `SUP-08` mute state) is active before `macos-harness.mjs eval`, and finish with `helpers/macos-harness.mjs stop --out "$OUT_ABS"` (never reuse a running process across cycles). Keep speakers unmuted only during capture and restore `output volume 88` + `output muted true` on teardown (`SUP-08`). Note: `doctor.mjs` resolves `.local/spike/conv/conv.wav` from git worktrees automatically via `git --git-common-dir` (pass the resolved common-dir path to `afplay` when running from an isolated `~/qa/` worktree).
 
 - **Start full-display A/V recording (system audio).** Because `MTSubtitleBar` is a separate floating `NSPanel` above other windows, record main display (`-m`) with clean system audio:
   ```bash
   env -u NODE_OPTIONS .claude/skills/verify-app/helpers/av-record.mjs start --out "$OUT_ABS" --audio system --label "macos-live-audio"
   ```
-- **Drive Live Subtitles (`mac-subs-system` + M27 + M28).** Focus the App via `cua-driver call bring_to_front`, snapshot `get_window_state` (`"session":"verify-mac"`), click `#app-subs-entry` (**开始实时字幕**), confirm `#app-listen` opens idle, then click `#app-listen-toggle` (**开始**).
-  - Wait 1.5s, then play the first 28s of the benchmark dialogue:
-    `afplay -t 28 .local/spike/conv/conv.wav`
+- **Drive Live Subtitles (`mac-subs-system` + M27 + M28).** Window is already focused by `macos-harness.mjs start` (confirm via `get_window_state` `"session":"verify-mac"`), click `#app-subs-entry` (**开始实时字幕**), confirm `#app-listen` opens idle, then click `#app-listen-toggle` (**开始**).
+  - Wait 1.5s, then play the first 28s of the benchmark dialogue (`conv.wav`, resolved via `git --git-common-dir` in worktrees):
+    `afplay -t 28 "<REPO_OR_COMMON>/.local/spike/conv/conv.wav"`
   - Observe **`#app-subs-pip`** (`.subs-tr` above `.subs-orig`), `#app-listen-history` (newest-first), and native **`MTSubtitleBar`**. If no first final arrives within ~10s, **stop and mark FAIL** (check System Audio Recording Only grant #420).
   - **M27 focus check:** Hover/click `MTSubtitleBar` over an underlying media window and press Space to verify no focus steal.
   - **M28 close-window check:** Press `⌘W` (`cua-driver call hotkey '{"pid":<PID>,"keys":["cmd","w"]}'`) while `afplay` continues for ~8–10s, verify `MTSubtitleBar` keeps updating live, then click the App icon in the Dock and confirm full history restores intact.
@@ -42,9 +42,9 @@ Preconditions:
     env -u NODE_OPTIONS .claude/skills/verify-app/helpers/macos-harness.mjs eval --out "$OUT_ABS" \
       --js 'JSON.stringify(window.AppListen && window.AppListen._debug ? window.AppListen._debug() : null)' > "$OUT_ABS/debug-subs.json"
     ```
-  - **Pause & clean exit:** Click `#app-listen-toggle` (**暂停**) and confirm capture halts while `MTSubtitleBar` shows `已暂停`. Then click `#app-listen-back` (**‹ 返回**) and confirm the `LearnDialog` button **结束并离开**; verify `MTSubtitleBar` disappears (`subtitle-hide`).
+  - **Pause & clean exit:** Click `#app-listen-toggle` (**暂停**) and confirm capture halts while `MTSubtitleBar` shows `已暂停`. Then click `#app-listen-back` (**‹ 返回**) and confirm the `LearnDialog` button **结束并离开**; verify `MTSubtitleBar` disappears visually (and check `window.__mtTest.rec()` on Home if verifying post-exit `subtitle-hide`).
 - **Drive Conversation + TTS + Echo Gate (`mac-conv-live` + `mac-audio-stop-clean`).** On Home (`#signed-in`), click `#app-listen-entry` (**开始听译**), wait for `#app-listen-ptt-mine` / `#app-listen-ptt-other` to leave loading (`点一下开始`), confirm `#app-listen-my` / `#app-listen-other` (`zh` ⇄ `en`) and `#app-listen-autospeak` (**自动朗读译文**) is checked.
-  - Click **`#app-listen-ptt-mine`** (`说中文`), wait ~1s, run `say -v Tingting "请问洗手间在哪里？"`, wait ~6s for `#app-listen-partial` / `#app-listen-history` + spoken English TTS and confirm zero self-echo row.
+  - Click **`#app-listen-ptt-mine`** (`说中文`), wait ~1s, run `say -v Tingting "请问洗手间在哪里？"` (observe `#app-listen-partial` mid-utterance before `segEmit` finalizes it into `#app-listen-history`), wait ~6s for `#app-listen-history` + spoken English TTS and confirm zero self-echo row.
   - Click **`#app-listen-ptt-other`** (`English`) to switch pinned side (required because active PTT pauses native LID), wait ~1s, run `say -v Samantha "Turn left after the elevator."`, wait ~6s for Chinese translation + spoken Chinese TTS and confirm zero self-echo row.
   - Click **`#app-listen-ptt-other`** again to stop recording; wait 2s and confirm mic + TTS halt cleanly.
   - **Stage A read #2 (BEFORE leaving Conversation):**
@@ -54,6 +54,7 @@ Preconditions:
     ```
     Confirm `rows.length`, latency (`lat`), and `echoDropped` / zero echo duplicates, then click `#app-listen-back` + confirm **结束并离开**.
 - **Stop & run A/V inspection.** Run `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/av-record.mjs stop --out "$OUT_ABS" --fps 2 --expect-audio --expect-motion`. Confirm `av-report.json` has `ok: true` with no `AUDIO_SILENT` / `AUDIO_CLIPPING`. Restore host mute state (`SUP-08`).
+- **Cleanup (`SUP-08` + LaunchServices):** Finish with `env -u NODE_OPTIONS .claude/skills/verify-app/helpers/macos-harness.mjs stop --out "$OUT_ABS"` (terminates the PID, unregisters any worktree build from LaunchServices, and restores `output volume 88` + `output muted true`).
 - **Stage B sensory audit (watch + listen).** Call `read_file` on `$OUT_ABS/review.mp4`, `$OUT_ABS/audio-waveform.png`, and `$OUT_ABS/contact-sheet.png`. Specifically audit:
   - Clean, unclipped, non-overlapping TTS in the right language voice;
   - Zero self-echo loop (App never transcribes its own TTS output);
@@ -66,7 +67,7 @@ Preconditions:
 - **Conversation mode has NO `#app-listen-toggle`:** `#app-listen-actions` is permanently `hidden` in Conversation mode (`hidden={tv.ended || !mv.sub}`). Always drive Conversation via `#app-listen-ptt-mine` / `#app-listen-ptt-other`, and always switch sides between Chinese and English turns because active PTT pins attribution and calls `NativeSpeech.lidPause(true)`. When querying macOS AX for `English`, **filter strictly by `AXCheckBox`** (otherwise `"English"` matches the `<select>` `AXPopUpButton` language pill instead of the PTT button).
 - **Disable iPhone Continuity Camera during macOS audio runs:** If a nearby iPhone has Continuity Camera enabled, macOS CoreAudio may chime and pop `音频已断开连接："..."的麦克风不可用` during `screencapture -A`, tripping a false-positive `AUDIO_CLIPPING` (`0.0 dB`) flag in `av-report.json`. Verify with per-segment `volumedetect` or disable Continuity Camera on the phone.
 - **Verify `LearnDialog` stays accessible in macOS AX:** When clicking `#app-listen-back` (`‹ 返回`) opens the confirmation dialog, assert that `get_window_state` still exposes `取消` / `结束并离开` buttons (`totalElements > 0`); an `aria-modal` AX tree collapse blocks keyboard/VoiceOver users and prevents verifying `MTSubtitleBar` dismissal on exit.
-- **`#app-listen-partial` / `#app-listen-partial-tr` are ALWAYS hidden in Live Subtitles, and `#app-listen-history-wrap` hides `<720px`:** Live Subtitles renders in **`#app-subs-pip`** (`.subs-tr` / `.subs-orig`), `#app-listen-history` (hidden by `@media (max-width: 719px)` via `#app-listen-history-wrap` `display:none`), and native `MTSubtitleBar` (no DOM ID). `#app-subs-float` is an iOS-only PiP fallback button (hidden on macOS), and `#app-subs-desk-cta` is a non-interactive iOS/iPad regular-width (`>= 520pt`) `<p>` note.
+- **`#app-listen-partial` / `#app-listen-partial-tr` are ALWAYS hidden in Live Subtitles, and `#app-listen-history-wrap` hides `<720px` unless desktop-caption mode:** Live Subtitles renders in **`#app-subs-pip`** (`.subs-tr` / `.subs-orig`), `#app-listen-history` (`#app-listen.mode-subtitle #app-listen-history-wrap` defaults `display: none` in `app/style.css` and unhides on `.caption-desk` or `@media (min-width: 720px)`), and native `MTSubtitleBar` (no DOM ID). In Conversation mode, `#app-listen-partial` populates only mid-utterance before `segEmit` finalizes it into `#app-listen-history`. `#app-subs-float` is an iOS-only PiP fallback button (hidden on macOS), and `#app-subs-desk-cta` is a non-interactive iOS/iPad regular-width (`>= 520pt`) `<p>` note.
 - **Do NOT call `npm run test:mac -- --eval ...`:** It wipes all 10 listen settings on exit and corrupts JSON stdout (`scripts/test-mac.js` `stashS`/`stashR` ordering bug). Always call `helpers/macos-harness.mjs eval` (or `POST http://127.0.0.1:<PORT>/eval`), and read `_debug()` **before** `#app-listen-back` (`leave()` sets `session = null`).
 - **Local re-sign silently kills System Audio Recording (#420):** Re-signing a local macOS build invalidates the "System Audio Recording Only" TCC entry without prompting (UI says "正在听系统声音…" on all-zero PCM until 30s silence pause). Fix: System Settings → Privacy & Security → Screen & System Audio Recording → **System Audio Recording Only** → toggle BelliedMonkey Translator OFF then ON → quit and relaunch.
 - **macOS `say` Chinese voice name is `Tingting` (no hyphen):** `say -v Ting-Ting` fails on macOS; verify available voices with `say -v '?'`.
