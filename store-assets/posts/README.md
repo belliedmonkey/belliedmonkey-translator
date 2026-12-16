@@ -15,4 +15,6 @@
 | `show-hn.md` | news.ycombinator.com/submit | 周二–周四，美西 7–9 点 |
 | `reddit-languagelearning.md` | r/languagelearning | 任意工作日；先读 sidebar 的自荐规则 |
 | `reddit-safari.md` | r/Safari · r/iphone · r/chrome_extensions | 同上 |
-| `directories.md` | AlternativeTo / OpenAlternative / awesome 列表 | 一次性 |
+| `directories.md` | AlternativeTo / SaaSHub / OpenAlternative / Toolify / awesome 列表 + 商店外链回读 | 一次性 |
+| `awesome-deepseek-pr.md` | GitHub PR → `deepseek-ai/awesome-deepseek-integration` | 一次性 |
+| `zh-backlinks-outreach.md` | `free.com.tw` / V2EX / `vocus.cc` / `dev.to` 高权外链投稿草稿 | 分批手动发 |
