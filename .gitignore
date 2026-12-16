@@ -60,3 +60,6 @@ out-reg/
 
 # BEL-251 extract runs are local outputs. Licensed inputs stay outside the tree.
 eval/baselines/runs/
+
+# BM-Bench 2x Retina PNG exports (generated locally from bench/results/charts/*.svg)
+bench/results/charts/png/

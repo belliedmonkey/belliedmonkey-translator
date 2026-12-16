@@ -3,8 +3,13 @@
 
 const fs = require('fs');
 const path = require('path');
-const { ROOT, validateLedger } = require('./validate.js');
+const { ROOT, validateLedger, checkTextHygiene } = require('./validate.js');
 const { buildCharts, summarizePerfLedger } = require('./report/build-scorecards.js');
+const DiffVersions = require('./report/diff-versions.js');
+const ExportSiteData = require('./report/export-site-data.js');
+const MarketingKit = require('./report/build-marketing-kit.js');
+const ExportPng = require('./report/export-png.js');
+const CandidateModel = require('./runners/candidate-model.js');
 
 function loadCurrentLedger(rootDir = ROOT) {
   const pkgVersion = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')).version;
@@ -16,47 +21,73 @@ function loadCurrentLedger(rootDir = ROOT) {
   };
 }
 
-function cmdValidate() {
-  const { ledger, ledgerPath } = loadCurrentLedger();
-  const errors = validateLedger(ledger);
+function cmdValidate(rootDir = ROOT) {
+  const { ledger, ledgerPath } = loadCurrentLedger(rootDir);
+  const errors = validateLedger(ledger, rootDir);
+
+  // Check frozen historical baseline exists & passes hygiene
+  const historyBaseline = path.join(rootDir, 'bench', 'results', 'history', 'v1.23.6.json');
+  if (!fs.existsSync(historyBaseline)) {
+    errors.push('missing frozen history baseline: bench/results/history/v1.23.6.json');
+  } else {
+    try {
+      const histRaw = fs.readFileSync(historyBaseline, 'utf8');
+      const hist = JSON.parse(histRaw);
+      if (hist.schema !== 'belliedmonkey.bm-bench.v1') {
+        errors.push('bench/results/history/v1.23.6.json: invalid schema');
+      }
+      if (hist.compositeScore !== null) {
+        errors.push('bench/results/history/v1.23.6.json: compositeScore must be null');
+      }
+      errors.push(...checkTextHygiene(histRaw, 'history/v1.23.6.json'));
+    } catch (e) {
+      errors.push(`bench/results/history/v1.23.6.json: invalid JSON (${e.message})`);
+    }
+  }
+
+  // Check SVG scorecards freshness
+  const { charts } = buildCharts(rootDir, { write: false });
+  const chartDir = path.join(rootDir, 'bench', 'results', 'charts');
+  for (const [name, expected] of Object.entries(charts)) {
+    const abs = path.join(chartDir, name);
+    if (!fs.existsSync(abs)) {
+      errors.push(`missing chart: bench/results/charts/${name} (run npm run bench:build)`);
+      continue;
+    }
+    const actual = fs.readFileSync(abs, 'utf8');
+    if (actual !== expected) {
+      errors.push(`stale chart: bench/results/charts/${name} (run npm run bench:build)`);
+    }
+  }
+
+  // Check dual-site JSON bundles freshness & strict China compliance
+  const siteErrors = ExportSiteData.checkSiteData(rootDir);
+  errors.push(...siteErrors);
+
   if (errors.length) {
     for (const e of errors) console.error('✗', e);
     console.error(`BM-Bench validation failed (${errors.length} error(s))`);
     process.exit(1);
   }
-  const { charts } = buildCharts(ROOT, { write: false });
-  const chartDir = path.join(ROOT, 'bench', 'results', 'charts');
-  for (const [name, expected] of Object.entries(charts)) {
-    const abs = path.join(chartDir, name);
-    if (!fs.existsSync(abs)) {
-      console.error(`✗ missing chart: bench/results/charts/${name} (run npm run bench:build)`);
-      process.exit(1);
-    }
-    const actual = fs.readFileSync(abs, 'utf8');
-    if (actual !== expected) {
-      console.error(`✗ stale chart: bench/results/charts/${name} (run npm run bench:build)`);
-      process.exit(1);
-    }
-  }
-  console.log(`✓ BM-Bench ledger & charts valid (${path.relative(ROOT, ledgerPath)})`);
+  console.log(`✓ BM-Bench ledger, history baseline, SVG charts & dual-site bundles valid (${path.relative(rootDir, ledgerPath)})`);
 }
 
-function cmdBuild() {
-  const { ledger } = loadCurrentLedger();
-  const errors = validateLedger(ledger);
+function cmdBuild(rootDir = ROOT) {
+  const { ledger } = loadCurrentLedger(rootDir);
+  const errors = validateLedger(ledger, rootDir);
   if (errors.length) {
     for (const e of errors) console.error('✗', e);
     process.exit(1);
   }
-  const { charts, perfStats, layoutFixtureCount } = buildCharts(ROOT, { write: true });
+  const { charts, perfStats, layoutFixtureCount } = buildCharts(rootDir, { write: true });
   console.log(`✓ Generated ${Object.keys(charts).length} SVG charts in bench/results/charts/`);
   console.log(`  perf-ledger: ${perfStats.totalRows} probes / ${perfStats.hostCount} hosts | layout fixtures: ${layoutFixtureCount}`);
 }
 
-function cmdStatus() {
-  const { ledger } = loadCurrentLedger();
-  const perfStats = summarizePerfLedger(ROOT);
-  const layoutFixtureCount = fs.readdirSync(path.join(ROOT, 'test', 'layout', 'fixtures'))
+function cmdStatus(rootDir = ROOT) {
+  const { ledger } = loadCurrentLedger(rootDir);
+  const perfStats = summarizePerfLedger(rootDir);
+  const layoutFixtureCount = fs.readdirSync(path.join(rootDir, 'test', 'layout', 'fixtures'))
     .filter((f) => f.endsWith('.html')).length;
   console.log(`BM-Bench ${ledger.benchVersion} · App v${ledger.appVersion} (${ledger.generatedOn})`);
   console.log(`Composite score: ${ledger.compositeScore} (by design: never blended across tracks)`);
@@ -68,7 +99,7 @@ function cmdStatus() {
   }
 
   const readOpt = (rel) => {
-    const abs = path.join(ROOT, rel);
+    const abs = path.join(rootDir, rel);
     if (!fs.existsSync(abs)) return null;
     try { return JSON.parse(fs.readFileSync(abs, 'utf8')); } catch (_) { return null; }
   };
@@ -96,13 +127,41 @@ function cmdStatus() {
     console.log('\nPhase 2 Detailed Result Ledgers:');
     for (const ln of p2Lines) console.log(ln);
   }
+
+  const histExists = fs.existsSync(path.join(rootDir, 'bench', 'results', 'history', 'v1.23.6.json'));
+  const siteGlobal = fs.existsSync(path.join(rootDir, 'bench', 'results', 'site', 'bm-bench-global.json'));
+  const siteChina = fs.existsSync(path.join(rootDir, 'bench', 'results', 'site', 'bm-bench-china.json'));
+  console.log('\nPhase 3 Toolchain Status:');
+  console.log(`  History baseline (v1.23.6.json): ${histExists ? 'present' : 'missing'}`);
+  console.log(`  Dual-site bundles (global / china): ${siteGlobal ? 'present' : 'missing'} / ${siteChina ? 'present' : 'missing'}`);
 }
 
-const cmd = process.argv[2] || 'status';
-if (cmd === 'validate') cmdValidate();
-else if (cmd === 'build') cmdBuild();
-else if (cmd === 'status') cmdStatus();
-else {
-  console.error('Usage: node eval/bench/cli.js <validate|build|status>');
+async function runCli(argv = process.argv.slice(2), rootDir = ROOT) {
+  const cmd = argv[0] || 'status';
+  const rest = argv.slice(1);
+  if (cmd === 'validate') return cmdValidate(rootDir);
+  if (cmd === 'build') return cmdBuild(rootDir);
+  if (cmd === 'status') return cmdStatus(rootDir);
+  if (cmd === 'diff') return DiffVersions.main(rest, rootDir);
+  if (cmd === 'site-data') return ExportSiteData.main(rest, rootDir);
+  if (cmd === 'marketing') return MarketingKit.main(rest, rootDir);
+  if (cmd === 'model') return CandidateModel.main(rest, rootDir);
+  if (cmd === 'export-png') return ExportPng.main(rest);
+  console.error('Usage: node eval/bench/cli.js <validate|build|status|diff|site-data|marketing|model|export-png> [options]');
   process.exit(2);
 }
+
+if (require.main === module) {
+  runCli().catch((e) => {
+    console.error('✗', e && e.message ? e.message : e);
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  loadCurrentLedger,
+  cmdValidate,
+  cmdBuild,
+  cmdStatus,
+  runCli,
+};

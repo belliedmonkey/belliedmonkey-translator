@@ -358,7 +358,8 @@ sounds and is why the architecture looks unusual. See
 
 - **Honesty & provenance rules**: Every number is labeled `self-measured`, `third-party`, or `vendor-reported`. Tracks are never blended into a single score (`compositeScore === null`). Live LLM APIs accept `seed=42` (HTTP 200) but silently ignore it (`SE = ±3.4pp` at `N=1`, [`e2e-b2c-noise`](docs/qa/experiments/e2e-b2c-noise-20261118/REPORT.md)), so formal MT comparisons require `N≥3` repeats + deterministic [`entity-check.js`](docs/qa/checks/entity-check.js).
 - **Real-user production failure catalog (`Track-R: samples-0`)**: Strictly `0` real-user production samples (privacy-first BYOK architecture). Full 12×11 source wiring inventory and offline extract harness live in [`docs/baselines/README.md`](docs/baselines/README.md); historical 2026-11 industry waterline snapshot is preserved unchanged in [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md).
-- **Verify locally**: `npm run bench:status` · `npm run bench:validate` · `node eval/baselines/check.js`.
+- **Verify locally**: `npm run bench:status` · `npm run bench:validate` · `npm run bench:diff` · `npm run bench:site-data -- --check` · `npm run bench:model -- --candidate <slug> --dry-run` · `node eval/baselines/check.js`.
+- **Submit a community model benchmark PR**: see [**`bench/CONTRIBUTING.md`**](bench/CONTRIBUTING.md) and [`.github/PULL_REQUEST_TEMPLATE/model-benchmark.md`](.github/PULL_REQUEST_TEMPLATE/model-benchmark.md).
 
 </details>
 

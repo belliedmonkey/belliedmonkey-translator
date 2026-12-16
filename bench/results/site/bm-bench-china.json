@@ -1,0 +1,1914 @@
+{
+  "schema": "belliedmonkey.bm-bench-site.v1",
+  "flavor": "china",
+  "siteHost": "belliedmonkey.com",
+  "appVersion": "1.23.6",
+  "benchVersion": "1.0.0-phase2",
+  "generatedOn": "2026-12-16",
+  "compositeScore": null,
+  "provenance": {
+    "defaultProvenance": "self-measured",
+    "freeCreditSpendUsd": 0,
+    "m2HumanAuditCount": 40,
+    "m2HumanReviewProvenance": "draft-derived-human-approved",
+    "m2HumanCalibrationAgreePct": 90,
+    "m2HumanCalibrationDefectRecall": "14/16 (87.5%)",
+    "m2bAsrSource": "synthetic-sa-homophone-noise",
+    "m2bSemanticHumanReview": 0,
+    "mosHumanReview": 0,
+    "webSemanticHumanReview": 0,
+    "docsSemanticHumanReview": 0,
+    "realUserFailureSamples": 0,
+    "totalHumanAuditCount": 56
+  },
+  "tracks": {
+    "Track-P": {
+      "name": "Public Open Benchmark",
+      "kind": "public-open",
+      "description": "Frozen open-licensed corpora (CC BY, OGL v3.0, MIT) reproducible by anyone."
+    },
+    "Track-R": {
+      "name": "Real-World Regression Corpus",
+      "kind": "real-regression",
+      "description": "Redacted failure regressions (real-device emit-gate, 45 site DOM layout fixtures, low-volume LID). Real-user production failure catalog remains strictly 0 (samples-0) and is never conflated with Track-P."
+    },
+    "Track-S": {
+      "name": "Endpoint & UX Stress Probes",
+      "kind": "endpoint-stress",
+      "description": "Live provider parameter/thinking-tax sweeps and 16-cell App UI/native RT benchmarks."
+    }
+  },
+  "highlights": [
+    {
+      "id": "mac-settings-open",
+      "suite": "BM-UX",
+      "track": "Track-S",
+      "provenance": "self-measured",
+      "label": "Mac Settings Open (P90)",
+      "sublabel": "China Wide WKWebView · 9 jank -> 0 jank",
+      "before": 185.2,
+      "after": 34,
+      "unit": "ms",
+      "direction": "lower-is-better",
+      "deltaBadge": "-82% (5.4x)",
+      "evidenceDoc": "docs/baselines/app-rt-before-after.md"
+    },
+    {
+      "id": "drive-enter-4x",
+      "suite": "BM-UX",
+      "track": "Track-S",
+      "provenance": "self-measured",
+      "label": "Driving Mode Enter (4x CPU P99)",
+      "sublabel": "8 LongTasks -> 0 LongTasks · 0 breaches",
+      "before": 198.4,
+      "after": 68.8,
+      "unit": "ms",
+      "direction": "lower-is-better",
+      "deltaBadge": "-65% (2.9x)",
+      "evidenceDoc": "docs/baselines/app-rt-before-after.md"
+    },
+    {
+      "id": "live-drop-rate",
+      "suite": "BM-Realtime",
+      "track": "Track-R",
+      "provenance": "self-measured",
+      "label": "Live Interpret Word-Drop Rate",
+      "sublabel": "Physical iPhone non-diag 4-round (zh/en)",
+      "before": 4.08,
+      "after": 0.76,
+      "unit": "%",
+      "direction": "lower-is-better",
+      "deltaBadge": "-81% (-3.32pp)",
+      "evidenceDoc": "docs/qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md"
+    },
+    {
+      "id": "live-fallback-rate",
+      "suite": "BM-Realtime",
+      "track": "Track-R",
+      "provenance": "self-measured",
+      "label": "Live Interpret Route Fallback",
+      "sublabel": "badCut 5.26% -> 0.00% · abbr2 1/4 -> 4/4",
+      "before": 10.53,
+      "after": 1.33,
+      "unit": "%",
+      "direction": "lower-is-better",
+      "deltaBadge": "-87% (-9.20pp)",
+      "evidenceDoc": "docs/qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md"
+    },
+    {
+      "id": "thinking-tax-glm",
+      "suite": "BM-Model",
+      "track": "Track-S",
+      "provenance": "self-measured",
+      "label": "DashScope glm-4.6 Thinking Tax",
+      "sublabel": "3,623 hidden thinking tok -> 0 tok",
+      "before": 68.9,
+      "after": 4.2,
+      "unit": "s",
+      "direction": "lower-is-better",
+      "deltaBadge": "16.6x faster",
+      "evidenceDoc": "docs/model-recommendations.md"
+    }
+  ],
+  "suites": {
+    "BM-Model": {
+      "title": "国内直连模型与实时端点实测",
+      "status": "measured",
+      "tracks": [
+        "Track-P",
+        "Track-S"
+      ],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-16",
+      "humanAuditCount": 56,
+      "summary": "24 组境内直连端点探针（5 家境内 Host：DeepSeek / 通义百炼 DashScope / 智谱 BigModel / 月之暗面 Moonshot / 火山引擎 Ark）；M2 境内 4 款主力模型应用契约实测（deepseek-v4-flash 网页段 P_PAGE 98.1% @ 979ms、流式分句 P_SEG 100%；qwen3.8-max P_PAGE 96.3%、entity-check 失误 2.8%；qwen3.8-flash P_PAGE 96.3%、约 $0.0011/万字；qwen-plus 综合 76.9%）；M2b 非 FLEURS 同音噪声对照（deepseek-v4-flash 100.0% @ 692ms、qwen3.8-max 100.0% @ 2193ms、qwen-plus 83.3%）；M4 语音合成实测发现 DashScope 旧版 qwen-tts 返回 HTTP 404，已切换并实测验证 qwen3-tts-flash 13/13 音色 HTTP 200。",
+      "limitations": [
+        "M2 语义人工复核 semanticHumanReview=40（口径 draft-derived-human-approved：40 条盲评草稿经负责人终裁，双评委一致率 90.0%，配合 entity-check.js 缺陷召回率 87.5%）。",
+        "M2b 非 FLEURS 对照采用合成同音噪声（asrSource=synthetic-sa-homophone-noise，semanticHumanReview=0），存在天花板效应；真实非 FLEURS 音频录测排入后续阶段。",
+        "M4 语音合成实测覆盖首字延迟（TTFA）、容器解码与 13 个音色可用性，mosHumanReview=0（听感 MOS 盲听待补）。"
+      ]
+    },
+    "BM-Realtime": {
+      "title": "Live Interpret & Live Subtitles E2E",
+      "status": "measured",
+      "tracks": [
+        "Track-P",
+        "Track-R"
+      ],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-12",
+      "humanAuditCount": 0,
+      "summary": "Real iPhone pure non-diag 4-round effect gate (DIAG_SYMS=0, zh/en model route): dup 0.00%, drop 4.08% -> 0.76%, badCut 5.26% -> 0.00%, fallback 10.53% -> 1.33%, abbr2 1/4 -> 4/4, lat.pass p50 2644 ms / p90 3269 ms; 218/218 Swift replay assertions; E2E noise floor +/-3.4pp at N=1.",
+      "metrics": {
+        "dupRatePct": {
+          "before": 0,
+          "after": 0,
+          "n": 15
+        },
+        "dropRatePct": {
+          "before": 4.08,
+          "after": 0.76,
+          "n": 131
+        },
+        "badCutRatePct": {
+          "before": 5.26,
+          "after": 0,
+          "n": 75
+        },
+        "fallbackRatePct": {
+          "before": 10.53,
+          "after": 1.33,
+          "n": 75
+        },
+        "abbr2DisplayRatePct": {
+          "before": 25,
+          "after": 100,
+          "n": 4
+        },
+        "latPassP50Ms": 2644,
+        "latPassP90Ms": 3269,
+        "swiftReplayAssertionsPass": 218,
+        "swiftReplayAssertionsTotal": 218,
+        "e2eChainPassGold": "36/36 (1 entity miss caught by entity-check.js)",
+        "e2eChainPassAsr": "22/36 (+/-2 items noise floor at N=1)"
+      },
+      "limitations": [
+        "Scoped to iPhone Intl zh/en model route 5-metric engineering gate (semanticHumanReview = 0).",
+        "Mac e1_b1 arm, China iPhone, Thai zh/th boundary overlap (BEL-366), and low-volume vol-58 ECAPA LID switch (BEL-379) remain tracked follow-ups."
+      ]
+    },
+    "BM-Web": {
+      "title": "Bilingual Webpages & Video/Podcast Subtitles",
+      "status": "partial",
+      "tracks": [
+        "Track-P",
+        "Track-R"
+      ],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-16",
+      "humanAuditCount": 0,
+      "summary": "45/45 real headless Chrome layout fixtures pass with 0 per-site selectors + dark/light WCAG AA contrast; Phase 2 offline YouTube 60s sliding-window simulator (real TranslationCore + SubtitleAdapter, $0): 100% steady pre-translation hit rate (980ms/2500ms), 1,250ms +105s seek recovery, 0 silent drops (UX-12), 100% line-budget compliance across 9,908 checks (UX-09), 0 same-lang leaks (UX-13); 12-article CC BY-SA 4.0 terminology corpus frozen.",
+      "metrics": {
+        "layoutFixturesDynamic": "test/layout/fixtures",
+        "siteSpecificSegmenterSelectors": 0,
+        "wcagAAContrastGate": "pass",
+        "steadyPreTranslationHitRatePct": 100,
+        "seekJumpRecoveryFastMs": 1250,
+        "totalSilentDrops": 0,
+        "lineBudgetCompliancePct": 100,
+        "totalRenderedLineChecks": 9908
+      },
+      "limitations": [
+        "Subtitle simulator runs offline ($0) with virtual clock and deterministic font-metric wrapper; live YouTube /api/timedtext network jitter and browser font kerning are verified separately.",
+        "Webpage cross-paragraph terminology corpus (12 CC BY-SA 4.0 articles / 60 segments) is frozen and validated; live multi-model semantic scoring remains semanticHumanReview=0."
+      ]
+    },
+    "BM-Docs": {
+      "title": "PDF, DOCX & OCR Document Reader",
+      "status": "partial",
+      "tracks": [
+        "Track-P"
+      ],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-16",
+      "humanAuditCount": 0,
+      "summary": "Live extraction verified on 3/4 UK OGL v3.0 docs (973 units, 100% anchor parity; DWP origin HTTP 503 on 2026-12-16 logged honestly with 139-list anchor pinned); 16-unit live deepseek-v4-flash pass ($0.000731 BYOK, $0 free credit): 16/16 unit parity (0 drops), 7/7 cell alignment, 3/3 DOCX list markers, 16/16 entity-check.js strict ok (P50 335ms, semanticHumanReview=0).",
+      "metrics": {
+        "licensedPublicDocs": 4,
+        "liveVerifiedDocs": 3,
+        "liveExtractedUnits": 973,
+        "ofstedDocxTables": 14,
+        "ofstedDocxCells": 254,
+        "ofstedDocxRowspanSum": 258,
+        "ofstedPdfDataTablePages": 9,
+        "dwpDocxListMarkers": 139,
+        "sampledMtUnits": 16,
+        "sampledUnitParityPct": 100,
+        "sampledCellAlignmentPct": 100,
+        "sampledListMarkerPreservationPct": 100,
+        "sampledEntityCheckStrictOkPct": 100
+      },
+      "limitations": [
+        "semanticHumanReview=0 and qualityPass=false: checks verify structural parity, cell alignment, list-marker preservation, and deterministic entity-check.js fidelity, not human semantic review.",
+        "4th catalog doc (dwp-leaders-guide-on-accessibility-v0.1-docx) origin returned HTTP 503 on 2026-12-16; OCR accuracy on scanned PDFs remains unmeasured."
+      ]
+    },
+    "BM-UX": {
+      "title": "App Responsiveness RT & Native Main-Thread Health",
+      "status": "measured",
+      "tracks": [
+        "Track-S"
+      ],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-13",
+      "humanAuditCount": 0,
+      "summary": "12/16 Tier 0+1 cells measured before vs after Wave 1 (BEL-339/361-364) at $0: Tier 0 1x 74/74 OK (0 jank, 0 LongTasks); Mac Settings open 185ms -> 34ms (0 jank); tts-probe main-thread 85ms -> 0.07ms (1,400x); Keychain peak 38.09ms -> 0.02ms (1,270x, main=0).",
+      "metrics": {
+        "cellsMeasured": 12,
+        "cellsTotal": 16,
+        "tier0_1x_ok": "74/74",
+        "tier0_1x_jank_before": 4,
+        "tier0_1x_jank_after": 0,
+        "tier0_4x_driveEnterP99BeforeMs": 198.4,
+        "tier0_4x_driveEnterP99AfterMs": 68.8,
+        "macChinaSettingsOpenP90BeforeMs": 185.2,
+        "macChinaSettingsOpenP90AfterMs": 34,
+        "macGlobalSettingsOpenP90BeforeMs": 136.8,
+        "macGlobalSettingsOpenP90AfterMs": 34.2,
+        "macTtsProbeMainBeforeMs": 85.94,
+        "macTtsProbeMainAfterMs": 0.07,
+        "macKeychainMainPeakBeforeMs": 38.09,
+        "macKeychainMainPeakAfterMs": 0.03
+      },
+      "limitations": [
+        "Tier 2 USB real devices (4 cells: physical iPhone/iPad + 60fps capture) remain UNMEASURED pending real-device RT pass.",
+        "Tier 0/1 runs use offline placeholder backend ($0.00) to isolate UI & native Swift main-thread responsiveness."
+      ]
+    }
+  },
+  "perfLedger": {
+    "totalRows": 24,
+    "hostCount": 5,
+    "hosts": [
+      "api.deepseek.com",
+      "api.moonshot.cn",
+      "ark.cn-beijing.volces.com",
+      "dashscope.aliyuncs.com",
+      "open.bigmodel.cn"
+    ],
+    "verdicts": {
+      "adopted": 9,
+      "rejected": 5,
+      "reachable": 4,
+      "inferred": 1,
+      "unreachable": 5
+    },
+    "thinkingWins": [
+      {
+        "host": "ark.cn-beijing.volces.com",
+        "model": "doubao-seed-2-1-turbo-260628",
+        "date": "2026-08-21",
+        "baselineMs": 120003,
+        "tunedMs": 4893,
+        "baselineThink": null,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": true,
+        "speedup": 24.53
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "glm-4.6",
+        "date": "2026-08-30",
+        "baselineMs": 68902,
+        "tunedMs": 4161,
+        "baselineThink": 3623,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 16.56
+      },
+      {
+        "host": "open.bigmodel.cn",
+        "model": "glm-4.6",
+        "date": "2026-08-20",
+        "baselineMs": 24833,
+        "tunedMs": 1410,
+        "baselineThink": 1995,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 17.61
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "kimi-k3",
+        "date": "2026-08-30",
+        "baselineMs": 24365,
+        "tunedMs": 6564,
+        "baselineThink": 805,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 3.71
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen3.8-flash",
+        "date": "2026-08-30",
+        "baselineMs": 21247,
+        "tunedMs": 2244,
+        "baselineThink": 2365,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 9.47
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "deepseek-v4-flash-0731",
+        "date": "2026-08-30",
+        "baselineMs": 16506,
+        "tunedMs": 2624,
+        "baselineThink": 1410,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 6.29
+      },
+      {
+        "host": "api.deepseek.com",
+        "model": "deepseek-v4-flash",
+        "date": "2026-08-20",
+        "baselineMs": 3549,
+        "tunedMs": 1126,
+        "baselineThink": 278,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 3.15
+      },
+      {
+        "host": "api.deepseek.com",
+        "model": "deepseek-reasoner",
+        "date": "2026-08-20",
+        "baselineMs": 3506,
+        "tunedMs": 1296,
+        "baselineThink": 226,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 2.71
+      }
+    ],
+    "entries": [
+      {
+        "host": "api.deepseek.com",
+        "model": "deepseek-v4-flash",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": 3549,
+        "tunedMs": 1126,
+        "baselineThinkTokens": 278,
+        "tunedThinkTokens": 0,
+        "speedup": 3.15,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      },
+      {
+        "host": "api.deepseek.com",
+        "model": "deepseek-reasoner",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": 3506,
+        "tunedMs": 1296,
+        "baselineThinkTokens": 226,
+        "tunedThinkTokens": 0,
+        "speedup": 2.71,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      },
+      {
+        "host": "open.bigmodel.cn",
+        "model": "glm-4.6",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": 24833,
+        "tunedMs": 1410,
+        "baselineThinkTokens": 1995,
+        "tunedThinkTokens": 0,
+        "speedup": 17.61,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      },
+      {
+        "host": "open.bigmodel.cn",
+        "model": "glm-4-flash",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": 4660,
+        "tunedMs": 5554,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": 0,
+        "speedup": 0.84,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-plus",
+        "date": "2026-08-20",
+        "verdict": "rejected",
+        "baselineMs": 3175,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen3-max",
+        "date": "2026-08-20",
+        "verdict": "rejected",
+        "baselineMs": 3938,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-mt-turbo",
+        "date": "2026-12-16",
+        "verdict": "unreachable",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-mt-flash",
+        "date": "2026-12-16",
+        "verdict": "rejected",
+        "baselineMs": 1052,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-mt-lite",
+        "date": "2026-12-16",
+        "verdict": "rejected",
+        "baselineMs": 761,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-mt-plus",
+        "date": "2026-12-16",
+        "verdict": "rejected",
+        "baselineMs": 2089,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-mt-uni",
+        "date": "2026-12-16",
+        "verdict": "unreachable",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-audio-3.0-asr-flash-streaming",
+        "date": "2026-09-07",
+        "verdict": "reachable",
+        "baselineMs": 1558,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen3.8-max",
+        "date": "2026-08-30",
+        "verdict": "reachable",
+        "baselineMs": 1978,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-audio-3.0-asr-flash",
+        "date": "2026-08-30",
+        "verdict": "reachable",
+        "baselineMs": 351,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-tts",
+        "date": "2026-12-16",
+        "verdict": "unreachable",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen3-tts-flash",
+        "date": "2026-12-16",
+        "verdict": "reachable",
+        "baselineMs": 678,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "glm-4.6",
+        "date": "2026-08-30",
+        "verdict": "adopted",
+        "baselineMs": 68902,
+        "tunedMs": 4161,
+        "baselineThinkTokens": 3623,
+        "tunedThinkTokens": 0,
+        "speedup": 16.56,
+        "adoptedParams": {
+          "enable_thinking": false
+        }
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "kimi-k3",
+        "date": "2026-08-30",
+        "verdict": "adopted",
+        "baselineMs": 24365,
+        "tunedMs": 6564,
+        "baselineThinkTokens": 805,
+        "tunedThinkTokens": 0,
+        "speedup": 3.71,
+        "adoptedParams": {
+          "enable_thinking": false
+        }
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen3.8-flash",
+        "date": "2026-08-30",
+        "verdict": "adopted",
+        "baselineMs": 21247,
+        "tunedMs": 2244,
+        "baselineThinkTokens": 2365,
+        "tunedThinkTokens": 0,
+        "speedup": 9.47,
+        "adoptedParams": {
+          "enable_thinking": false
+        }
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "deepseek-v4-flash-0731",
+        "date": "2026-08-30",
+        "verdict": "adopted",
+        "baselineMs": 16506,
+        "tunedMs": 2624,
+        "baselineThinkTokens": 1410,
+        "tunedThinkTokens": 0,
+        "speedup": 6.29,
+        "adoptedParams": {
+          "enable_thinking": false
+        }
+      },
+      {
+        "host": "ark.cn-beijing.volces.com",
+        "model": "doubao-seed-2-1-turbo-260628",
+        "date": "2026-08-21",
+        "verdict": "adopted",
+        "baselineMs": 120003,
+        "tunedMs": 4893,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": 0,
+        "speedup": 24.53,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      },
+      {
+        "host": "ark.cn-beijing.volces.com",
+        "model": "doubao-seed-translation-250915",
+        "date": "2026-08-21",
+        "verdict": "unreachable",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "ark.cn-beijing.volces.com",
+        "model": "(历史记录：三次问错问题)",
+        "date": "2026-08-20",
+        "verdict": "unreachable",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "api.moonshot.cn",
+        "model": "moonshot-v1-8k",
+        "date": "2026-08-21",
+        "verdict": "inferred",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      }
+    ]
+  },
+  "mtPareto": {
+    "datasetId": "model-mt-public-v1",
+    "datasetVersion": "2026-12-16-v1.0-frozen",
+    "datasetItemsSha256": "163ef9259da4c7f49809b283a5349da32a147f1a5bfabd6855b23e17bd1faed4",
+    "repeatsPerItem": 3,
+    "judgeProtocol": "dual-blind-judge-calibrated-unified-v1",
+    "judgePromptVersion": "unified-v1",
+    "judgePromptSkeletonSha256": "2fa67bbeecf7198bdb9096d4361b400588511f6794ae243a5c3a9cbf6ca56e50",
+    "semanticHumanReview": 40,
+    "humanReviewProvenance": "draft-derived-human-approved",
+    "freeCreditSpendUsd": 0,
+    "models": [
+      {
+        "id": "deepseek-v4-flash",
+        "label": "deepseek-v4-flash (DeepSeek)",
+        "provider": "deepseek",
+        "platform": "deepseek",
+        "model": "deepseek-v4-flash",
+        "role": "byok-fast-baseline",
+        "flavor": "both",
+        "format": "chat-compat",
+        "capsRow": "deepseek",
+        "callsTotal": 108,
+        "callsOk": 108,
+        "formatComplianceRate": 1,
+        "overall": {
+          "items": 36,
+          "score": 0.740741,
+          "se": 0.013095,
+          "ci95": {
+            "low": 0.715076,
+            "high": 0.766406
+          },
+          "unstableCount": 3,
+          "unstableItems": [
+            "page-zh-02",
+            "corr-en-02",
+            "corr-zh-04"
+          ],
+          "unanimousItems": 33
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.981482,
+            "se": 0.01512,
+            "unstableCount": 1
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.25,
+            "se": 0.032075,
+            "unstableCount": 2
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "unstableCount": 0
+          }
+        },
+        "latencyMs": {
+          "allP50": 733,
+          "allP90": 1585,
+          "pageP50": 979,
+          "pageP90": 1806
+        },
+        "cost": {
+          "totalUsd": 0.011443,
+          "usdPer10kChars": 0.004494,
+          "costSource": "list-price-estimate",
+          "promptTokens": 23187,
+          "completionTokens": 11787,
+          "reasoningTokens": 0
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.0278,
+          "entityWarnRate": 0.0648,
+          "williamIFidelity": "3/3"
+        },
+        "judgeAgreement": {
+          "samples": 108,
+          "agreeRate": 0.8796,
+          "judgeAOnlyPass": 13,
+          "judgeBOnlyPass": 0
+        }
+      },
+      {
+        "id": "dashscope-qwen3.8-flash",
+        "label": "qwen3.8-flash (DashScope)",
+        "provider": "qwen",
+        "platform": "qianwen",
+        "model": "qwen3.8-flash",
+        "role": "china-fast-thinking-off",
+        "flavor": "china",
+        "format": "chat-compat",
+        "capsRow": "dashscope",
+        "callsTotal": 108,
+        "callsOk": 108,
+        "formatComplianceRate": 1,
+        "overall": {
+          "items": 36,
+          "score": 0.75,
+          "se": 0.01512,
+          "ci95": {
+            "low": 0.720365,
+            "high": 0.779635
+          },
+          "unstableCount": 4,
+          "unstableItems": [
+            "page-en-01",
+            "page-zh-06",
+            "corr-en-05",
+            "seg-en-03"
+          ],
+          "unanimousItems": 32
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.962963,
+            "se": 0.021383,
+            "unstableCount": 2
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.444444,
+            "se": 0.02268,
+            "unstableCount": 1
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 0.722222,
+            "se": 0.045361,
+            "unstableCount": 1
+          }
+        },
+        "latencyMs": {
+          "allP50": 1540,
+          "allP90": 2583,
+          "pageP50": 1670,
+          "pageP90": 2882
+        },
+        "cost": {
+          "totalUsd": 0.002747,
+          "usdPer10kChars": 0.001079,
+          "costSource": "list-price-estimate",
+          "promptTokens": 24900,
+          "completionTokens": 12508,
+          "reasoningTokens": 0
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.0833,
+          "entityWarnRate": 0.0741,
+          "williamIFidelity": "0/3"
+        },
+        "judgeAgreement": {
+          "samples": 108,
+          "agreeRate": 0.8796,
+          "judgeAOnlyPass": 8,
+          "judgeBOnlyPass": 5
+        }
+      },
+      {
+        "id": "dashscope-qwen3.8-max",
+        "label": "qwen3.8-max (DashScope)",
+        "provider": "qwen",
+        "platform": "qianwen",
+        "model": "qwen3.8-max",
+        "role": "china-quality-pick",
+        "flavor": "china",
+        "format": "chat-compat",
+        "capsRow": "dashscope",
+        "callsTotal": 108,
+        "callsOk": 108,
+        "formatComplianceRate": 1,
+        "overall": {
+          "items": 36,
+          "score": 0.759259,
+          "se": 0.016905,
+          "ci95": {
+            "low": 0.726126,
+            "high": 0.792392
+          },
+          "unstableCount": 5,
+          "unstableItems": [
+            "page-zh-03",
+            "corr-en-02",
+            "corr-zh-02",
+            "corr-zh-04",
+            "seg-en-03"
+          ],
+          "unanimousItems": 31
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.962963,
+            "se": 0.01512,
+            "unstableCount": 1
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.472222,
+            "se": 0.039284,
+            "unstableCount": 3
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 0.722222,
+            "se": 0.045361,
+            "unstableCount": 1
+          }
+        },
+        "latencyMs": {
+          "allP50": 2460,
+          "allP90": 5447,
+          "pageP50": 3071,
+          "pageP90": 5823
+        },
+        "cost": {
+          "totalUsd": 0.029616,
+          "usdPer10kChars": 0.011632,
+          "costSource": "list-price-estimate",
+          "promptTokens": 24900,
+          "completionTokens": 12285,
+          "reasoningTokens": 0
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.0278,
+          "entityWarnRate": 0.0648,
+          "williamIFidelity": "3/3"
+        },
+        "judgeAgreement": {
+          "samples": 108,
+          "agreeRate": 0.8704,
+          "judgeAOnlyPass": 12,
+          "judgeBOnlyPass": 2
+        }
+      },
+      {
+        "id": "dashscope-qwen-plus",
+        "label": "qwen-plus (DashScope)",
+        "provider": "qwen",
+        "platform": "qianwen",
+        "model": "qwen-plus",
+        "role": "china-default",
+        "flavor": "china",
+        "format": "chat-compat",
+        "capsRow": "dashscope",
+        "callsTotal": 108,
+        "callsOk": 108,
+        "formatComplianceRate": 1,
+        "overall": {
+          "items": 36,
+          "score": 0.768519,
+          "se": 0.016905,
+          "ci95": {
+            "low": 0.735385,
+            "high": 0.801652
+          },
+          "unstableCount": 5,
+          "unstableItems": [
+            "page-zh-06",
+            "corr-en-01",
+            "corr-en-02",
+            "corr-zh-02",
+            "seg-zh-02"
+          ],
+          "unanimousItems": 31
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.907407,
+            "se": 0.01512,
+            "unstableCount": 1
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.472222,
+            "se": 0.039284,
+            "unstableCount": 3
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 0.944445,
+            "se": 0.045361,
+            "unstableCount": 1
+          }
+        },
+        "latencyMs": {
+          "allP50": 2483,
+          "allP90": 4991,
+          "pageP50": 3317,
+          "pageP90": 5664
+        },
+        "cost": {
+          "totalUsd": 0.006267,
+          "usdPer10kChars": 0.002461,
+          "costSource": "list-price-estimate",
+          "promptTokens": 24840,
+          "completionTokens": 12624,
+          "reasoningTokens": 0
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.0556,
+          "entityWarnRate": 0.0833,
+          "williamIFidelity": "0/3"
+        },
+        "judgeAgreement": {
+          "samples": 108,
+          "agreeRate": 0.8981,
+          "judgeAOnlyPass": 11,
+          "judgeBOnlyPass": 0
+        }
+      }
+    ],
+    "probedUnavailable": [
+      {
+        "id": "dashscope-qwen-mt-turbo",
+        "provider": "qwen_mt",
+        "model": "qwen-mt-turbo",
+        "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "status": 404,
+        "error": "HTTP 404: Model not exist (code: model_not_found)",
+        "probedAt": "2026-12-16"
+      },
+      {
+        "id": "bigmodel-glm-4.6",
+        "provider": "glm",
+        "model": "glm-4.6",
+        "url": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+        "status": 429,
+        "error": "HTTP 429: code 1113 Insufficient balance or no resource package (CN)",
+        "probedAt": "2026-12-16"
+      }
+    ],
+    "limitations": [
+      "双盲评委 + 确定性 entity-check.js 经 40 条盲审标定（semanticHumanReview=40，draft-derived-human-approved：36/40 = 90.0% 一致率，配合 entity-check.js 缺陷召回率 14/16 = 87.5%）。",
+      "境内直连模型（DeepSeek / DashScope 通义千问）按公开目录价结合真实 token 计数折算成本。",
+      "所有延迟读数测自单台 macOS 住宅宽带主机（2026-12-16），反映实测单点网络路由而非全国多线平均。"
+    ]
+  },
+  "nonFleursControl": {
+    "dataset": {
+      "path": "eval/bench/datasets/p-correct-nonfleurs-v1.json",
+      "id": "p-correct-nonfleurs-v1",
+      "setVersion": "2026-12-16-v1.0-frozen",
+      "itemsSha256": "66b25df73ef0a93219bc5d96eb95c9663fc5effef56f439638dc67d6b6ef8789",
+      "itemCount": 12,
+      "fleursItemCount": 0,
+      "ascendItemCount": 0,
+      "asrSource": "synthetic-sa-homophone-noise"
+    },
+    "asrSource": "synthetic-sa-homophone-noise",
+    "semanticHumanReview": 0,
+    "freeCreditSpendUsd": 0,
+    "protocol": {
+      "contract": "P_CORRECT",
+      "repeatsPerItem": 2,
+      "modelsEvaluatedChinaDirect": 3,
+      "judgePromptVersion": "unified-v1",
+      "judgePromptSkeletonSha256": "2fa67bbeecf7198bdb9096d4361b400588511f6794ae243a5c3a9cbf6ca56e50"
+    },
+    "summary": "12 条零 FLEURS/ASCEND 非公开重叠 P_CORRECT 同音噪声样本（asrSource=synthetic-sa-homophone-noise，N=2，semanticHumanReview=0）：deepseek-v4-flash（100.0%，P50 692ms）与 dashscope-qwen3.8-max（100.0%，P50 2,193ms）并列满分，qwen-plus 为 83.3%。",
+    "models": [
+      {
+        "id": "deepseek-v4-flash",
+        "label": "deepseek-v4-flash (DeepSeek)",
+        "provider": "deepseek",
+        "model": "deepseek-v4-flash",
+        "callsTotal": 24,
+        "callsOk": 24,
+        "formatOkPct": 100,
+        "acceptedCorrectionPct": 100,
+        "overall": {
+          "items": 12,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 12
+        },
+        "byDirection": {
+          "en->zh-CN": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          },
+          "zh-CN->en": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          }
+        },
+        "bySourceGroup": {
+          "uk-ogl-v3": {
+            "items": 3,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 3
+          },
+          "wikipedia-cc-by-sa": {
+            "items": 9,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 9
+          }
+        },
+        "phase1Comparison": {
+          "fleursPcorrectScore": 0.25,
+          "fleursPcorrectSe": 0.032075,
+          "nonFleursControlScore": 1,
+          "nonFleursControlSe": 0,
+          "deltaControlMinusFleursPp": 75
+        },
+        "entityCheck": {
+          "checked": 24,
+          "failCount": 2,
+          "warnCount": 1,
+          "failRatePct": 8.33
+        },
+        "judgeAgreementPct": 100,
+        "latencyMs": {
+          "p50": 692,
+          "p90": 957
+        },
+        "thinkingTokensTotal": 0,
+        "cost": {
+          "totalUsd": 0.002278,
+          "usdPer10kChars": 0.006747,
+          "costSource": "list-price-estimate"
+        }
+      },
+      {
+        "id": "dashscope-qwen3.8-max",
+        "label": "qwen3.8-max (DashScope)",
+        "provider": "qwen",
+        "model": "qwen3.8-max",
+        "callsTotal": 24,
+        "callsOk": 24,
+        "formatOkPct": 100,
+        "acceptedCorrectionPct": 100,
+        "overall": {
+          "items": 12,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 12
+        },
+        "byDirection": {
+          "en->zh-CN": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          },
+          "zh-CN->en": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          }
+        },
+        "bySourceGroup": {
+          "uk-ogl-v3": {
+            "items": 3,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 3
+          },
+          "wikipedia-cc-by-sa": {
+            "items": 9,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 9
+          }
+        },
+        "phase1Comparison": {
+          "fleursPcorrectScore": 0.472222,
+          "fleursPcorrectSe": 0.039284,
+          "nonFleursControlScore": 1,
+          "nonFleursControlSe": 0,
+          "deltaControlMinusFleursPp": 52.8
+        },
+        "entityCheck": {
+          "checked": 24,
+          "failCount": 2,
+          "warnCount": 0,
+          "failRatePct": 8.33
+        },
+        "judgeAgreementPct": 100,
+        "latencyMs": {
+          "p50": 2193,
+          "p90": 2977
+        },
+        "thinkingTokensTotal": 0,
+        "cost": {
+          "totalUsd": 0.00611,
+          "usdPer10kChars": 0.0181,
+          "costSource": "list-price-estimate"
+        }
+      },
+      {
+        "id": "dashscope-qwen-plus",
+        "label": "qwen-plus (DashScope)",
+        "provider": "qwen",
+        "model": "qwen-plus",
+        "callsTotal": 24,
+        "callsOk": 24,
+        "formatOkPct": 100,
+        "acceptedCorrectionPct": 100,
+        "overall": {
+          "items": 12,
+          "score": 0.833333,
+          "se": 0,
+          "ci95": {
+            "low": 0.833333,
+            "high": 0.833333
+          },
+          "unstableItems": [],
+          "unanimousItems": 12
+        },
+        "byDirection": {
+          "en->zh-CN": {
+            "items": 6,
+            "score": 0.666667,
+            "se": 0,
+            "ci95": {
+              "low": 0.666667,
+              "high": 0.666667
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          },
+          "zh-CN->en": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          }
+        },
+        "bySourceGroup": {
+          "uk-ogl-v3": {
+            "items": 3,
+            "score": 0.333333,
+            "se": 0,
+            "ci95": {
+              "low": 0.333333,
+              "high": 0.333333
+            },
+            "unstableItems": [],
+            "unanimousItems": 3
+          },
+          "wikipedia-cc-by-sa": {
+            "items": 9,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 9
+          }
+        },
+        "phase1Comparison": {
+          "fleursPcorrectScore": 0.472222,
+          "fleursPcorrectSe": 0.039284,
+          "nonFleursControlScore": 0.833333,
+          "nonFleursControlSe": 0,
+          "deltaControlMinusFleursPp": 36.1
+        },
+        "entityCheck": {
+          "checked": 24,
+          "failCount": 0,
+          "warnCount": 0,
+          "failRatePct": 0
+        },
+        "judgeAgreementPct": 91.67,
+        "latencyMs": {
+          "p50": 2652,
+          "p90": 3742
+        },
+        "thinkingTokensTotal": 0,
+        "cost": {
+          "totalUsd": 0.001295,
+          "usdPer10kChars": 0.003836,
+          "costSource": "list-price-estimate"
+        }
+      }
+    ]
+  },
+  "tts": {
+    "mosHumanReview": 0,
+    "freeCreditSpendUsd": 0,
+    "protocol": {
+      "sentenceCount": 3,
+      "repeatsPerSentence": 2,
+      "sentencesSha256": "61221bc9ece3467690609847b2c6bd5d2c28651c532c2665cc3b408fc51cc734",
+      "capUsd": 0.2,
+      "ttfaDefinition": "Wall-clock ms from POST dispatch to first non-empty audio byte (speech-compat), first SSE delta.audio.data chunk (speech-audio-chat), or first OSS audio byte after generation API + HTTPS upgrade (speech-dashscope)."
+    },
+    "channels": [
+      {
+        "id": "dashscope_qwen_tts",
+        "registryId": "qwen_tts",
+        "label": "qwen-tts (DashScope CN speech-dashscope · shipped default)",
+        "provider": "qwen",
+        "format": "speech-dashscope",
+        "model": "qwen-tts",
+        "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        "callsTotal": 6,
+        "callsOk": 0,
+        "successRatePct": 0,
+        "containerValidCount": 0,
+        "declaredContentTypes": [],
+        "sniffedContainerTypes": [],
+        "declaredTypeMismatchObserved": false,
+        "ttfaMs": {
+          "p50": null,
+          "p90": null,
+          "min": null,
+          "max": null
+        },
+        "totalLatencyMs": {
+          "p50": null,
+          "p90": null,
+          "min": null,
+          "max": null
+        },
+        "avgAudioBytes": 0,
+        "avgWavDurationSec": null,
+        "costUsd": 0,
+        "costSource": "list-price-estimate",
+        "byLang": {
+          "en": {
+            "ok": 0,
+            "total": 2,
+            "ttfaP50Ms": null,
+            "totalP50Ms": null,
+            "avgBytes": 0,
+            "avgDurationSec": null,
+            "statuses": [
+              404
+            ],
+            "errors": [
+              "HTTP 404: {\"code\":\"InvalidParameter\",\"message\":\"Model not exist.\",\"request_id\":\"dec56d5e-e001-9080-b4fc-5031bd8ef8f1\"}",
+              "HTTP 404: {\"code\":\"InvalidParameter\",\"message\":\"Model not exist.\",\"request_id\":\"8e8988e9-839d-9816-98e0-9e7053d877fc\"}"
+            ]
+          },
+          "zh": {
+            "ok": 0,
+            "total": 2,
+            "ttfaP50Ms": null,
+            "totalP50Ms": null,
+            "avgBytes": 0,
+            "avgDurationSec": null,
+            "statuses": [
+              404
+            ],
+            "errors": [
+              "HTTP 404: {\"code\":\"InvalidParameter\",\"message\":\"Model not exist.\",\"request_id\":\"299a138f-a1d4-9602-a894-e4c3a17bbedc\"}",
+              "HTTP 404: {\"code\":\"InvalidParameter\",\"message\":\"Model not exist.\",\"request_id\":\"ffd8df8c-8c70-9764-8b29-879cb9d80b2e\"}"
+            ]
+          },
+          "mixed": {
+            "ok": 0,
+            "total": 2,
+            "ttfaP50Ms": null,
+            "totalP50Ms": null,
+            "avgBytes": 0,
+            "avgDurationSec": null,
+            "statuses": [
+              404
+            ],
+            "errors": [
+              "HTTP 404: {\"code\":\"InvalidParameter\",\"message\":\"Model not exist.\",\"request_id\":\"9d883178-ed4e-925d-8e97-14a26fdcce5c\"}",
+              "HTTP 404: {\"code\":\"InvalidParameter\",\"message\":\"Model not exist.\",\"request_id\":\"ba7a2c38-63c7-9742-a9ad-264b91f06a21\"}"
+            ]
+          }
+        },
+        "note": "Shipped build/tts.config.js defaultModel for qwen_tts (China)."
+      },
+      {
+        "id": "dashscope_qwen3_tts_flash",
+        "registryId": "qwen_tts",
+        "label": "qwen3-tts-flash (DashScope CN speech-dashscope · candidate replacement)",
+        "provider": "qwen",
+        "format": "speech-dashscope",
+        "model": "qwen3-tts-flash",
+        "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        "callsTotal": 6,
+        "callsOk": 6,
+        "successRatePct": 100,
+        "containerValidCount": 6,
+        "declaredContentTypes": [
+          "audio/x-wav"
+        ],
+        "sniffedContainerTypes": [
+          "audio/wav"
+        ],
+        "declaredTypeMismatchObserved": false,
+        "ttfaMs": {
+          "p50": 1922,
+          "p90": 2292,
+          "min": 1624,
+          "max": 2549
+        },
+        "totalLatencyMs": {
+          "p50": 1953,
+          "p90": 2339,
+          "min": 1647,
+          "max": 2729
+        },
+        "avgAudioBytes": 356524,
+        "avgWavDurationSec": 7.43,
+        "costUsd": 0.000501,
+        "costSource": "list-price-estimate",
+        "byLang": {
+          "en": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 2011,
+            "totalP50Ms": 2057,
+            "avgBytes": 343724,
+            "avgDurationSec": 7.16,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          },
+          "zh": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 1922,
+            "totalP50Ms": 1953,
+            "avgBytes": 426284,
+            "avgDurationSec": 8.88,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          },
+          "mixed": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 1624,
+            "totalP50Ms": 1647,
+            "avgBytes": 299564,
+            "avgDurationSec": 6.24,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          }
+        },
+        "note": "Tested as live CN DashScope replacement after qwen-tts returned HTTP 404 Model not exist."
+      }
+    ],
+    "engines": [
+      {
+        "id": "browser",
+        "type": "browser",
+        "flavors": [
+          "global",
+          "china"
+        ],
+        "needsKey": false,
+        "defaultEndpoint": null,
+        "defaultModel": "",
+        "voiceCount": null,
+        "voices": null,
+        "returnsAudio": false,
+        "label": "设备内置语音（免费 · 离线）"
+      },
+      {
+        "id": "device",
+        "type": "device-speech",
+        "flavors": [
+          "global",
+          "china"
+        ],
+        "needsKey": false,
+        "defaultEndpoint": null,
+        "defaultModel": "",
+        "voiceCount": null,
+        "voices": null,
+        "returnsAudio": false,
+        "label": "设备内置朗读（离线模型 · 仅 App）"
+      },
+      {
+        "id": "local",
+        "type": "speech-compat",
+        "flavors": [
+          "global",
+          "china"
+        ],
+        "needsKey": false,
+        "defaultEndpoint": null,
+        "defaultModel": "",
+        "voiceCount": null,
+        "voices": null,
+        "returnsAudio": true,
+        "label": "本地 / 自建语音端点"
+      },
+      {
+        "id": "qwen_tts",
+        "type": "speech-dashscope",
+        "flavors": [
+          "china"
+        ],
+        "needsKey": true,
+        "defaultEndpoint": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        "defaultModel": "qwen3-tts-flash",
+        "voiceCount": 13,
+        "voices": [
+          "Cherry",
+          "Serena",
+          "Ethan",
+          "Chelsie",
+          "Jennifer",
+          "Ono Anna",
+          "Sohee",
+          "Emilien",
+          "Lenn",
+          "Sonrisa",
+          "Dolce",
+          "Alek",
+          "Andre"
+        ],
+        "returnsAudio": true,
+        "label": "通义千问 · 语音合成"
+      }
+    ],
+    "limitations": [
+      "mosHumanReview=0：M4 实测覆盖连通性、首字延迟（TTFA）、总耗时与 24kHz WAV 容器解码完整性，不含人工听感 MOS 盲评。",
+      "DashScope 境内原默认 qwen-tts 于 2026-12-16 实测返回 HTTP 404，已切换为 qwen3-tts-flash 并实测 13/13 音色全部 HTTP 200。"
+    ]
+  },
+  "web": {
+    "dataset": {
+      "path": "eval/bench/datasets/web-context-public-v1.json",
+      "id": "web-context-public-v1",
+      "setVersion": "2026-12-16-v1.0-frozen",
+      "itemsSha256": "cbb7317d5ecc8bca9cc8feaacd8419d45526e519349417ca8030261662588402",
+      "license": "CC BY-SA 4.0",
+      "articleCount": 12,
+      "segmentCount": 60,
+      "recurringTermCount": 31,
+      "subtitleTrackCount": 3
+    },
+    "layoutGate": {
+      "fixturesDir": "test/layout/fixtures",
+      "fixtureCount": 45,
+      "expectedCount": 45,
+      "countCheckPassed": true,
+      "siteSpecificDomSegmenterMatches": 0,
+      "zeroPerSiteSelectors": true
+    },
+    "productionConstants": {
+      "aheadWindowMs": 60000,
+      "maxPerTick": 6,
+      "graceMs": 700,
+      "maxRetries": 2,
+      "tickMs": 250
+    },
+    "summary": {
+      "totalSimulationRuns": 12,
+      "steadyPreTranslationHitRateFastPct": 100,
+      "steadyPreTranslationHitRateMediumPct": 100,
+      "steadyActiveTickHitRateFastPct": 100,
+      "steadyActiveTickHitRateMediumPct": 99.65,
+      "seekJumpRecoveryFastMs": 1250,
+      "totalSilentDrops": 0,
+      "zeroSilentDrops": true,
+      "totalRenderedLineChecks": 9908,
+      "totalLineOverflows": 0,
+      "lineBudgetCompliancePct": 100,
+      "sameLanguageSkippedApiCalls": 0,
+      "sameLanguageZeroLeak": true,
+      "transientHttp500RetryRecoveredAll": true,
+      "starvationVisibleErrorSurfacedAll": true,
+      "layoutFixtureCount": 45,
+      "layoutFixtureCountPassed": true
+    },
+    "costUsd": 0,
+    "freeCreditSpendUsd": 0,
+    "semanticHumanReview": 0,
+    "limitations": [
+      "Subtitle pre-translation hit rate and caption line-budget compliance run offline ($0) using real production TranslationCore and SubtitleAdapter with a virtual clock and deterministic font-metric line wrapper; real browser font kerning and live YouTube /api/timedtext network jitter are verified separately by test:layout and real-browser verification.",
+      "Webpage cross-paragraph terminology consistency corpus (12 CC BY-SA 4.0 articles / 60 segments / 30 recurring terms) is frozen and deterministically validated; live multi-model semantic scoring on this corpus remains semanticHumanReview=0."
+    ]
+  },
+  "docs": {
+    "frozenSet": {
+      "id": "bel251-lp-documents-20261208-v2",
+      "path": "eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json",
+      "license": "Open Government Licence v3.0",
+      "totalCatalogDocs": 4,
+      "liveVerifiedDocs": 3,
+      "unavailableDocsCount": 1
+    },
+    "extraction": {
+      "allLiveAnchorsMatch": true,
+      "allUnitCountsMatch": true,
+      "totalExtractedUnits": 973,
+      "documents": [
+        {
+          "id": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+          "format": "docx",
+          "sha256": "60b1171cd91b2481dc230b34bb889867a65dff37a98f99343956b456dc946881",
+          "bytes": 625592,
+          "extractMs": 41,
+          "anchorMatch": true,
+          "unitCount": 446,
+          "unitCountParity": true,
+          "structure": {
+            "tables": 14,
+            "rows": 65,
+            "cells": 254,
+            "rowspanSum": 258,
+            "nonemptyCells": 245,
+            "coveredEmptySlots": 4,
+            "footer4": {
+              "tables": 1,
+              "rows": 3,
+              "cells": 5
+            }
+          }
+        },
+        {
+          "id": "ofsted-childrens-homes-consultation-outcome-2015-pdf",
+          "format": "pdf",
+          "sha256": "73a7e9c0f9df3de7426e6694ced841a6217128782a096bc794d6f95e07a61022",
+          "bytes": 454719,
+          "extractMs": 149,
+          "anchorMatch": true,
+          "unitCount": 495,
+          "unitCountParity": true,
+          "structure": {
+            "visibleDataTablePages": [
+              1,
+              12,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "gridPages": [
+              1,
+              12,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "pdfjsPages": 21,
+            "structTables": 14
+          }
+        },
+        {
+          "id": "tna-ogl-information-provider-guidance-pdf",
+          "format": "pdf",
+          "sha256": "b5fb17ca371d1c13cfcdc4ba8403ecce41e0e6844d4dfe26204054f553f21980",
+          "bytes": 95531,
+          "extractMs": 16,
+          "anchorMatch": true,
+          "unitCount": 32,
+          "unitCountParity": true,
+          "structure": {
+            "visibleDataTablePages": [],
+            "gridPages": [],
+            "pdfjsPages": 2,
+            "structTables": 0
+          }
+        }
+      ],
+      "sourceUnavailable": [
+        {
+          "id": "dwp-leaders-guide-on-accessibility-v0.1-docx",
+          "format": "docx",
+          "filenameHint": "leaders-guide-on-accessibility-v0.1.docx",
+          "expectedSha256": "c6652b14fa13f99871681bd36a04b10aa40889a56b6430781930083158fc2341",
+          "expectedBytes": 42664,
+          "reason": "Source origin accessibility-manual.dwp.gov.uk returned HTTP 503 (Heroku router error) on 2026-12-16; prior verified 2026-12-10 anchor (302 units, 139 w:numPr list markers) remains pinned in bel251-lp-documents-20261208-v2.json."
+        }
+      ]
+    },
+    "translationPass": {
+      "modelId": "deepseek-v4-flash",
+      "provider": "deepseek",
+      "contract": "P_PAGE",
+      "targetLang": "zh-CN",
+      "sampleCount": 16,
+      "translatedOkCount": 16,
+      "unitCountParityPct": 100,
+      "zeroDroppedUnits": true,
+      "tableCellTotal": 7,
+      "tableCellAlignedCount": 7,
+      "tableCellAlignmentPct": 100,
+      "listItemTotal": 3,
+      "listMarkerPreservedCount": 3,
+      "listMarkerPreservationPct": 100,
+      "entityCheckNoFailCount": 16,
+      "entityCheckNoFailPct": 100,
+      "entityCheckStrictOkCount": 16,
+      "entityCheckStrictOkPct": 100,
+      "latencyP50Ms": 335,
+      "latencyP90Ms": 484,
+      "costUsd": 0.000731
+    },
+    "semanticHumanReview": 0,
+    "qualityPass": false,
+    "freeCreditSpendUsd": 0
+  },
+  "recommendations": {
+    "axes": {
+      "fast": "速度优先 —— 按实测墙钟时间选（同一段 870 字正文，每项两遍；并附 BM-Bench M2 实测 P50）",
+      "cheap": "便宜优先 —— 按实测单次成本选（并附 BM-Bench M2 每万字美元实测）",
+      "default": "默认 —— 注册表里出货的那个，兼顾速度、稳定与「不用配就能用」",
+      "quality": "效果优先 —— chat 轴已由 BM-Bench M2 实测支撑（36 条冻结 Track-P × N=3 双盲评委 + entity-check，semanticHumanReview=0 盲审待补）；speech 轴仍为未测判断（judgment）"
+    },
+    "picks": [
+      {
+        "platform": "qianwen",
+        "host": "dashscope.aliyuncs.com",
+        "capability": "chat",
+        "axis": "default",
+        "model": "qwen-plus",
+        "basis": "default",
+        "why": "注册表的 defaultModel。2026-12-16 BM-Bench M2 实测综合 76.9% ± 1.7pp（9 款模型第二）：P_PAGE 90.7%、P_CORRECT 47.2%、P_SEG 94.4%（格式 100% 合规），按公开目录价约 $0.0025/万字，思考 0。"
+      },
+      {
+        "platform": "qianwen",
+        "host": "dashscope.aliyuncs.com",
+        "capability": "chat",
+        "axis": "fast",
+        "model": "qwen-mt-flash",
+        "basis": "latency",
+        "why": "2026-12-16（BEL-386）现网实测接替已 HTTP 404 下架的原默认 `qwen-mt-turbo`：870 字正文 **1,037–1,066 ms**（思考 0，快于 `qwen-mt-plus` 的 1,893–2,285 ms 与 `qwen-plus` 的 3,317 ms），6 条 `P_PAGE` 全 200（P50 **1,124 ms**、`entity-check` 1/6、`威廉一世` 忠实、`zh-TW` 繁中术语准确；更快的 `qwen-mt-lite` 751–770 ms 但把 `Traditional Chinese` 误译为「傳統中國」未采纳）。专用翻译模型不收 system 消息，实时听译纠错/断句请用通用快档 `qwen3.8-flash`（BM-Bench M2 `P_PAGE` 96.3%、P50 1,670 ms、约 `$0.0011/万字`）。"
+      },
+      {
+        "platform": "qianwen",
+        "host": "dashscope.aliyuncs.com",
+        "capability": "chat",
+        "axis": "quality",
+        "model": "qwen3.8-max",
+        "basis": "quality",
+        "why": "2026-12-16 BM-Bench M2（`bm-bench-m2-mt-pareto-20261216`，`semanticHumanReview=0`）实测：DashScope 侧综合质量稳健（75.9% ± 1.7pp）、**P_PAGE 96.3% ± 1.5pp**、格式 100% 合规、`entity-check` 失败率仅 2.8%（全场最低之一）、`威廉一世` 原文忠实度 3/3，关思考后思考 0、约 $0.0116/万字、P50 3071ms。"
+      },
+      {
+        "platform": "qianwen",
+        "host": "dashscope.aliyuncs.com",
+        "capability": "transcribe",
+        "axis": "default",
+        "model": "qwen-audio-3.0-asr-flash",
+        "basis": "default",
+        "why": "注册表的 defaultModel，也是这个平台上唯一实测通的转写模型。真宿主实测 351–488ms，wav 与 m4a（iOS Safari 实际产出的容器）都逐字转对。"
+      },
+      {
+        "platform": "qianwen",
+        "host": "dashscope.aliyuncs.com",
+        "capability": "speech",
+        "axis": "default",
+        "model": "qwen3-tts-flash",
+        "basis": "default",
+        "why": "注册表的 defaultModel（2026-12-16 BEL-388 替换已返回 HTTP 404 `Model not exist.` 的旧 `qwen-tts`）。现网实测中文 678ms API / 1473ms 含下载（119KB、24kHz WAV 2.48s），英文 Jennifer 812ms API / 1019ms 含下载（138KB、2.88s），13 个中/英/日/韩/欧多语种音色均 200。**不要换成 `qwen-audio-3.0-tts-flash`** —— 那个是 WebSocket 专属。"
+      },
+      {
+        "platform": "deepseek",
+        "host": "api.deepseek.com",
+        "capability": "chat",
+        "axis": "default",
+        "model": "deepseek-v4-flash",
+        "basis": "default",
+        "why": "注册表的 defaultModel，也是全仓验证基线。关思考后思考 0。2026-12-16 BM-Bench M2 实测：**网页段落 P_PAGE 98.1%（并列第一）**、**流式分句 P_SEG 100.0%（第一）**、**P50 979ms（全场最快）**、`entity-check` 失败率 2.8%、`威廉一世` 忠实度 3/3，约 $0.0045/万字；但对重度错字 ASR 纠错 `P_CORRECT` 偏弱（25.0%）。"
+      },
+      {
+        "platform": "deepseek",
+        "host": "api.deepseek.com",
+        "capability": "chat",
+        "axis": "fast",
+        "model": "deepseek-v4-flash",
+        "basis": "latency",
+        "why": "对话·实时听译「修正 + 翻译」单次调用（T:/X: 两行契约）实测：Mac p50 112ms / p90 180ms，标签合规 100%，本机转写修正后 zh CER 12.7% → 6.2%（有声书）、17.8% → 10.0%（对话），en WER 2.7% → 1.9%；真机 iPhone 14 Pro 家用 Wi-Fi p50 811–941ms，快于 DashScope qwen3.8-flash（960ms）、qwen-plus（1125ms）、豆包（1842ms）与 glm-4-flash（2732ms）。"
+      }
+    ]
+  },
+  "headToHeadRejections": [
+    {
+      "id": "bel91-gemba",
+      "label": "Same-SA MT Swap (GEMBA)",
+      "oursLabel": "SA -> qwen-plus",
+      "oursValue": 76.42,
+      "candidateLabel": "SA -> Hy-MT2",
+      "candidateValue": 65.19,
+      "maxScale": 100,
+      "unit": "GEMBA",
+      "note": "FLEURS n=26 · BEL-91"
+    },
+    {
+      "id": "bel256-human",
+      "label": "Blind Human Pref (16 src)",
+      "oursLabel": "qwen3.7-plus",
+      "oursValue": 62.5,
+      "candidateLabel": "Hy-MT2 1.8B (GGUF)",
+      "candidateValue": 18.8,
+      "maxScale": 100,
+      "unit": "% win",
+      "note": "10 vs 3 (2 tie, 1 unsure) · BEL-256"
+    },
+    {
+      "id": "bel31-apple",
+      "label": "en->zh MT (COMET)",
+      "oursLabel": "qwen3.7-plus",
+      "oursValue": 89.62,
+      "candidateLabel": "Apple .lowLatency",
+      "candidateValue": 85.32,
+      "maxScale": 100,
+      "unit": "COMET",
+      "note": "n=100 Mac & iPhone · BEL-31"
+    }
+  ],
+  "rejectedModels": [
+    {
+      "slug": "hy-mt2-1.8b",
+      "model": "Hy-MT2 1.8B (GGUF)",
+      "task": "On-Device Text Translation",
+      "date": "2026-12-08",
+      "provenance": "self-measured",
+      "summary": "80/80 paired eval + 16-source bilingual human blind review favored qwen3.7-plus 10 to 3 (2 tie, 1 unsure); same-SA GEMBA lagged 65.19 vs 76.42.",
+      "evidenceDoc": "models/hy-mt2-1.8b.md"
+    },
+    {
+      "slug": "apple-translation-lowlatency",
+      "model": "Apple TranslationSession (.lowLatency)",
+      "task": "On-Device System MT Side-Arm",
+      "date": "2026-10-26",
+      "provenance": "self-measured",
+      "summary": "Lagged qwen3.7-plus on Mac & iPhone 14 Pro (en->zh COMET 85.32 vs 89.62, -4.30) and cannot perform ASR error correction or custom terminology prompts.",
+      "evidenceDoc": "models/apple-translation-lowlatency.md"
+    }
+  ]
+}

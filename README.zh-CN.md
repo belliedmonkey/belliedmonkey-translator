@@ -314,7 +314,8 @@ Web Component 也覆盖了 —— 开放的 shadow root 会被遍历，所以把
 
 - **诚实与口径原则**：每条数字均标明出处（自测 / 第三方 / 厂商自报），绝不把多赛道混成一个分数（`compositeScore === null`）。实测证实真实 LLM 端点会接受 `seed=42` 返回 200 却静默无视（单次采样噪声底 `±3.4pp`，见 [`e2e-b2c-noise`](docs/qa/experiments/e2e-b2c-noise-20261118/REPORT.md)），因此正式对比须跑 `N≥3` 重复采样并配合零成本确定性 [`entity-check.js`](docs/qa/checks/entity-check.js)。
 - **真实生产失败样本账本（`Track-R: samples-0`）**：坚持本地优先与隐私边界，真实用户生产失败样本严格为 `0`，完整 12×11 源码清点与离线抽取夹具保留于 [`docs/baselines/README.md`](docs/baselines/README.md)；2026-11 历史业界水位快照原样留档于 [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md)。
-- **本机一键校验**：`npm run bench:status` · `npm run bench:validate` · `node eval/baselines/check.js`。
+- **本机一键校验**：`npm run bench:status` · `npm run bench:validate` · `npm run bench:diff` · `npm run bench:site-data -- --check` · `npm run bench:model -- --candidate <slug> --dry-run` · `node eval/baselines/check.js`。
+- **提交社区模型实测 PR**：详见 [**`bench/CONTRIBUTING.md`**](bench/CONTRIBUTING.md) 与 [`.github/PULL_REQUEST_TEMPLATE/model-benchmark.md`](.github/PULL_REQUEST_TEMPLATE/model-benchmark.md)。
 
 </details>
 
