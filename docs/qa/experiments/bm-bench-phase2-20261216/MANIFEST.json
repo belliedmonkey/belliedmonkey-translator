@@ -1,0 +1,71 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bm-bench-phase2-20261216",
+  "date": "2026-12-16",
+  "linear": ["BEL-384"],
+  "tracks": ["Track-P", "Track-R", "Track-S"],
+  "provenance": "self-measured",
+  "deliverables": {
+    "BM-Web": {
+      "dataset": "eval/bench/datasets/web-context-public-v1.json",
+      "datasetItemsSha256": "cbb7317d5ecc8bca4fd33202695e23a3ec5ef044a756c78eb20bc0d212260725",
+      "runner": "eval/bench/runners/web-subtitle.js",
+      "resultsLedger": "bench/results/web-v1.json",
+      "costUsd": 0,
+      "freeCreditUsd": 0
+    },
+    "BM-Docs": {
+      "frozenSet": "eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json",
+      "runner": "eval/bench/runners/docs-mt.js",
+      "resultsLedger": "bench/results/docs-v1.json",
+      "liveVerifiedDocs": 3,
+      "unavailableDocs": 1,
+      "sampledUnits": 16,
+      "costUsd": 0.000731,
+      "freeCreditUsd": 0,
+      "semanticHumanReview": 0,
+      "qualityPass": false
+    },
+    "BM-Model-M4-TTS": {
+      "runner": "eval/bench/runners/model-tts.js",
+      "resultsLedger": "bench/results/models/model-tts-v1.json",
+      "channelsTested": 5,
+      "channelsProbedUnavailable": 2,
+      "callsPerChannel": 6,
+      "costUsd": 0.015628,
+      "freeCreditUsd": 0,
+      "mosHumanReview": 0
+    },
+    "BM-Model-M2b-NonFLEURS": {
+      "dataset": "eval/bench/datasets/p-correct-nonfleurs-v1.json",
+      "datasetItemsSha256": "66b25df73ef0a932c9e8d3d4a2662db226b99d04200926e26619d7540533f15f",
+      "asrSource": "synthetic-sa-homophone-noise",
+      "fleursItemCount": 0,
+      "ascendItemCount": 0,
+      "runner": "eval/bench/runners/model-mt-nonfleurs.js",
+      "resultsLedger": "bench/results/models/model-mt-nonfleurs-v1.json",
+      "modelsMeasured": 4,
+      "itemsPerModel": 12,
+      "repeatsPerItem": 2,
+      "translationCalls": 96,
+      "judgeCalls": 152,
+      "judgePromptVersion": "unified-v1",
+      "judgePromptSkeletonSha256": "2fa67bbeecf7198bdb9096d4361b400588511f6794ae243a5c3a9cbf6ca56e50",
+      "verdictCode": "fleurs-pretraining-overlap-strongly-implicated",
+      "costUsd": 0.070857,
+      "freeCreditUsd": 0,
+      "semanticHumanReview": 0
+    }
+  },
+  "costUsd": {
+    "web": 0,
+    "docs": 0.000731,
+    "tts": 0.015628,
+    "nonFleursControl": 0.070857,
+    "total": 0.087216,
+    "cap": 0.6,
+    "freeCredit": 0
+  },
+  "semanticHumanReview": 0,
+  "mosHumanReview": 0
+}

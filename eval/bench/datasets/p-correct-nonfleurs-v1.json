@@ -1,0 +1,402 @@
+{
+  "schema": "belliedmonkey.bm-bench-dataset.v1",
+  "id": "p-correct-nonfleurs-v1",
+  "setVersion": "2026-12-16-v1.0-frozen",
+  "suite": "BM-Model",
+  "subSuite": "M2b_nonFleursControl",
+  "track": "Track-P",
+  "status": "frozen",
+  "asrSource": "synthetic-sa-homophone-noise",
+  "fleursItemCount": 0,
+  "ascendItemCount": 0,
+  "itemCount": 12,
+  "itemsSha256": "66b25df73ef0a93219bc5d96eb95c9663fc5effef56f439638dc67d6b6ef8789",
+  "hypothesisTested": "Tests whether google/gemini-3.7-flash +33.4pp lead on Phase 1 FLEURS-derived P_CORRECT comes from genuine phonetic-context ASR repair or FLEURS pretraining overlap.",
+  "license": {
+    "sources": [
+      {
+        "name": "Wikipedia Hardset (CC BY-SA 4.0, revid-pinned)",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      {
+        "name": "UK Open Government Licence v3.0 (Ofsted 2015 & TNA Guidance)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      }
+    ]
+  },
+  "protocol": {
+    "repeatsPerItem": 2,
+    "asrSourceDisclosure": "All 12 items use synthetic Apple SpeechAnalyzer-style homophone/boundary corruptions (asrSource=synthetic-sa-homophone-noise) over clean non-FLEURS text. Explicitly separated from real ear-checked audio.",
+    "deterministicChecks": [
+      "docs/qa/checks/entity-check.js",
+      "docs/qa/checks/repro-aggregate.js",
+      "app/listen-core.js (parseListenReply)"
+    ],
+    "judges": {
+      "judge-a": "openai/gpt-4.1-mini",
+      "judge-b": "qwen/qwen3-235b-a22b-2507",
+      "promptVersion": "unified-v1",
+      "symmetricRule": "Authoritative source + candidate translation only; zero model name, zero ASR leak, zero channel hint."
+    },
+    "estimatedBudgetUsdCap": 0.25,
+    "freeCreditSpendAllowed": 0
+  },
+  "glossary": [
+    {
+      "term": "P680",
+      "accept": [
+        "P680"
+      ]
+    },
+    {
+      "term": "D1-Y161",
+      "accept": [
+        "D1-Y161"
+      ]
+    },
+    {
+      "term": "OGL",
+      "accept": [
+        "OGL",
+        "开放政府许可"
+      ]
+    },
+    {
+      "term": "Boskin",
+      "accept": [
+        "Boskin"
+      ]
+    },
+    {
+      "term": "BLS",
+      "accept": [
+        "BLS",
+        "Bureau of Labor Statistics"
+      ]
+    },
+    {
+      "term": "CPI",
+      "accept": [
+        "CPI",
+        "Consumer Price Index"
+      ]
+    },
+    {
+      "term": "IAS",
+      "accept": [
+        "IAS",
+        "International Accounting Standards"
+      ]
+    },
+    {
+      "term": "IFRS",
+      "accept": [
+        "IFRS",
+        "International Financial Reporting Standards"
+      ]
+    },
+    {
+      "term": "GAAP",
+      "accept": [
+        "GAAP",
+        "Generally Accepted Accounting Principles"
+      ]
+    },
+    {
+      "term": "Nullification Crisis",
+      "accept": [
+        "Nullification Crisis"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "nf-en-01",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "homophone-science-asr",
+      "asrSource": "synthetic-sa-homophone-noise",
+      "corruptionNotes": "four->for, tyrosine->tire scene, sidechain->side chain, P680->P 680",
+      "inputText": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the for electrons from water to a tire scene (D1-Y161) side chain and then to P 680 itself.",
+      "authoritativeSource": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) sidechain and then to P680 itself.",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Photosystem II",
+        "revid": 1358726433,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1358726433",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "567b004339d76cf96b28143d6d556bcc762ed1838d3af7a1e5901c0fa9dd71c7",
+      "inputSha256": "9058bf8607a85cbec9453fe2e72c65b8c332184c4f0c8c0df8e092ac86c84634"
+    },
+    {
+      "id": "nf-en-02",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "homophone-legal-asr",
+      "asrSource": "synthetic-sa-homophone-noise",
+      "corruptionNotes": "detention->the tension, High Court->Hi Court, unconditional->un conditional",
+      "inputText": "If the prisoner successfully challenged her the tension before the Hi Court she was entitled to immediate, un conditional release.",
+      "authoritativeSource": "If the prisoner successfully challenged her detention before the High Court she was entitled to immediate, unconditional release.",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Habeas corpus",
+        "revid": 1385458475,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1385458475",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "c4a9e892769612d65baccc08201e9a3ae684e30e490e37b1cfbb016a1201e31a",
+      "inputSha256": "8a5de62cec1467b0aebde2bf0ad77c044d97131394115d2caa34c054b5114917"
+    },
+    {
+      "id": "nf-en-03",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "homophone-tech-number-asr",
+      "asrSource": "synthetic-sa-homophone-noise",
+      "corruptionNotes": "14/10/7 nm nodes->14 10 7 nanometer knows, 15 weeks->15 weaks",
+      "inputText": "In more advanced semiconductor devices, such as modern 14 10 7 nanometer knows, fabrication can take up to 15 weaks, with 11 to 13 weeks being the industry average.",
+      "authoritativeSource": "In more advanced semiconductor devices, such as modern 14/10/7 nm nodes, fabrication can take up to 15 weeks, with 11–13 weeks being the industry average.",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Semiconductor device fabrication",
+        "revid": 1384473582,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1384473582",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "c50579e704c27b28549b74018f99b3b64a46f6ea9203b34ec319a84496003acf",
+      "inputSha256": "8c23b0fc9b0348c4d78a7858a8edf7b78cae513047cd8506e95ece9bc83fbc4f"
+    },
+    {
+      "id": "nf-en-04",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "homophone-gov-asr",
+      "asrSource": "synthetic-sa-homophone-noise",
+      "corruptionNotes": "intend->in tend, grade->great, best fit->best feet, inspection->in section",
+      "inputText": "First, we set out how we in tend to make judgements and use the great descriptors. We described in detail our definition of best feet and how professional judgement is at the heart of the in section process.",
+      "authoritativeSource": "First, we set out how we intend to make judgements and use the grade descriptors. We described in detail our definition of ‘best fit’ and how professional judgement is at the heart of the inspection process.",
+      "provenance": {
+        "dataset": "uk-ogl-v3-ofsted-2015-docx",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "docSha256": "60b1171cd91b2481dc230b34bb889867a65dff37a98f99343956b456dc946881",
+        "page": 4,
+        "license": "Open Government Licence v3.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "f9ddaad6d135fdd68a4a4f56d206fa1c5b7d8b8a6fd6a741498ba32db67b22ea",
+      "inputSha256": "70e124352b9e084931d3b5b2fa8fd9357c6e282cfb3469b21d2c50202f9c60c0"
+    },
+    {
+      "id": "nf-en-05",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "homophone-boundary-asr",
+      "asrSource": "synthetic-sa-homophone-noise",
+      "corruptionNotes": "regulations->regular nations, framework->frame work, diagram->die a gram",
+      "inputText": "Second, we set out the relationship between the regular nations, the government guide and the inspection frame work. We illustrated the relationship with a die a gram, mapping the quality standards to the inspection judgements.",
+      "authoritativeSource": "Second, we set out the relationship between the regulations, the government guide and the inspection framework. We illustrated the relationship with a diagram, mapping the quality standards to the inspection judgements.",
+      "provenance": {
+        "dataset": "uk-ogl-v3-ofsted-2015-docx",
+        "docId": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "docSha256": "60b1171cd91b2481dc230b34bb889867a65dff37a98f99343956b456dc946881",
+        "page": 4,
+        "license": "Open Government Licence v3.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "222f712bbd1835cd239c2aded4df866c7f55542cf1f28293f1f2bb99b6a78ae6",
+      "inputSha256": "92625e18c1781fe64327869c8b6f4c9c046eb01df898da5f2a7b8d8a8f731586"
+    },
+    {
+      "id": "nf-en-06",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "homophone-policy-asr",
+      "asrSource": "synthetic-sa-homophone-noise",
+      "corruptionNotes": "guidance->guy dance, Licence->Lie sense, OGL->O G L, their->there",
+      "inputText": "This guy dance outlines the purpose of the Open Government Lie sense (O G L) and explains what public sector bodies need to do to offer there information and data under it.",
+      "authoritativeSource": "This guidance outlines the purpose of the Open Government Licence (OGL) and explains what public sector bodies need to do to offer their information and data under it.",
+      "provenance": {
+        "dataset": "uk-ogl-v3-tna-guidance-pdf",
+        "docId": "tna-ogl-information-provider-guidance-pdf",
+        "docSha256": "b5fb17ca371d1c13cfcdc4ba8403ecce41e0e6844d4dfe26204054f553f21980",
+        "page": 1,
+        "license": "Open Government Licence v3.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "4e148283fefc150a50276c4e19df703a2eadd2aec11ecd7fe97d1cb78707599a",
+      "inputSha256": "e9b439dbccf77441560c0faf32529fd9bef34e86c1184c7c685d2d7e4d2e5706"
+    },
+    {
+      "id": "nf-zh-01",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "homophone-econ-asr",
+      "asrSource": "synthetic-sa-homophone-noise",
+      "corruptionNotes": "统计局->通计局, 偏差->偏插, 对其->对起, 定量分析->定亮分析",
+      "inputText": "例如，Boskin委员会于1995年找出美国劳工部通计局BLS所计算出的CPI具有偏插。在对起偏差进行定亮分析后，他们认为当年度的通货膨胀遭过分夸大。",
+      "authoritativeSource": "例如，Boskin委員會於1995年找出美國勞工部統計局（BLS）所計算出的CPI具有偏差。在對其偏差進行定量分析後，他們認為當年度的通貨膨脹遭過分誇大。",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "通货膨胀",
+        "revid": 95631987,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=95631987",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "0fdf51c7958d96f019074eb68d731dcfe52a414dce9a9e6379ae5d478b18091f",
+      "inputSha256": "62e72caf2112283c9d0a3d174833f389e3f57f4bacdbdb417564148bb19c3c0a"
+    },
+    {
+      "id": "nf-zh-02",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "homophone-med-asr",
+      "asrSource": "synthetic-sa-homophone-noise",
+      "corruptionNotes": "抗生素->抗生数, 微生物学家->微生务学家, 霉菌->霉军, 培养皿->陪养敏",
+      "inputText": "人类所认识的第一种抗生数青霉素，是由微生务学家亚历山大弗莱明于1928年偶然发现的。他从被霉军污染的葡萄球菌陪养敏中，观察到霉菌附近的细菌都无法生长，推测霉菌中可能有杀菌的物质。",
+      "authoritativeSource": "人类所认识的第一种抗生素——青黴素，是由微生物学家亚历山大·弗莱明于1928年偶然發現的。他從被黴菌汙染的葡萄球菌培養皿中，觀察到黴菌附近的細菌都無法生長，推測黴菌中可能有殺菌的物質。",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "抗生素",
+        "revid": 94182039,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=94182039",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "223c902d4f72dda78dd657cbfcfd31a735c47c16a16d77511df22eef1a4ed740",
+      "inputSha256": "abca87996e1ae24d92f9d85f8db329f3919b6f3eeec579baa5f0f4edd217011c"
+    },
+    {
+      "id": "nf-zh-03",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "homophone-physics-asr",
+      "asrSource": "synthetic-sa-homophone-noise",
+      "corruptionNotes": "广义->广意, 等效原理->等校原理, 惯性质量->关性质量, 10−12->10的负12次方",
+      "inputText": "爱因斯坦在1915年左右发表的一系列论文中给出了广意相对论最初的形式。他首先注意到了被称之为弱等校原理的实验事实，引力质量与关性质量是相等的，目前实验证实，在10的负12次方的精确度范围内，仍没有看到引力质量与惯性质量的差别。",
+      "authoritativeSource": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为（弱）等效原理的实验事实：引力质量与惯性质量是相等的（目前实验证实，在10−12的精确度范围内，仍没有看到引力质量与惯性质量的差别）。",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "相对论",
+        "revid": 93555083,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=93555083",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "0f07ac3dd534b80875731e15fa5cd70938d4a35979e508f9d518c7dcdff1a490",
+      "inputSha256": "02b2763e20eae02723fa22accb732c4b273613b928bc429847a8d2fc5cda64d4"
+    },
+    {
+      "id": "nf-zh-04",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "homophone-chem-number-asr",
+      "asrSource": "synthetic-sa-homophone-noise",
+      "corruptionNotes": "叶绿素->叶绿数, 感光色素->感关色素, 可见光谱->可见光普, 水分子->水分字, 副产物->付产物",
+      "inputText": "此类光合自养者使用卟啉衍生物叶绿数作为反应中心的感关色素，主要吸收可见光普中的红蓝色波段，不吸收绿光因此呈现绿色，并以此光分解水分字获取氢正离子将二氧化碳聚合成碳水化合物，其过程中会释放游离态的单质氧气作为付产物，其理论最高能量转换效率约为4.6到6%，实际效率仅有1.9到2.5%。",
+      "authoritativeSource": "此类光合自养者使用卟啉衍生物——叶绿素作为反应中心的感光色素，主要吸收可见光谱中的红蓝色波段（不吸收绿光，因此呈现绿色），并以此光分解水分子获取氢正离子将二氧化碳聚合成碳水化合物，其过程中会释放游离态的单质氧气作为副产物，其理论最高能量轉換效率約為4.6～6％，实际效率仅有1.9～2.5％。",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "光合作用",
+        "revid": 94770718,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=94770718",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "9f8c975df729b5169df9aad8a29e8a9e818770d94f904bdc370fc52535c00534",
+      "inputSha256": "ed7aeafd3d96267d82ed730afe511cfbec1be87506963f33ba943d034aec8a56"
+    },
+    {
+      "id": "nf-zh-05",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "homophone-finance-asr",
+      "asrSource": "synthetic-sa-homophone-noise",
+      "corruptionNotes": "会计->会记, 改组->改租, 报告->报高, 成员->成元, 融合->融河",
+      "inputText": "这两者之间随着国际会记准则委员会改租为国际会计准则理事会IAS国际会计准则随之改称IFRS国际财务报高准则，并吸收了GAAP的制订者财务会计准则委员会的成元加入，有融河的趋势。",
+      "authoritativeSource": "这两者之间随着国际会计准则委员会改组为国际会计准则理事会（IAS－国际会计准则随之改称IFRS－国际财务报告准则）、并吸收了GAAP的制订者－财务会计准则委员会的成员加入，有融合的趋势。",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "会计准则",
+        "revid": 94600857,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=94600857",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "5455fd322725f150c072e2f484254fa3081e0a7f70f0f7170418655f88141dad",
+      "inputSha256": "627aadce8ace6b3416013e78eccd8fb1f3fc8d89345da981563202cbb716261b"
+    },
+    {
+      "id": "nf-zh-06",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "homophone-history-asr",
+      "asrSource": "synthetic-sa-homophone-noise",
+      "corruptionNotes": "关税->关睡, 关税法案->关税发案, 情势一度->情是移度",
+      "inputText": "关睡也可能在选举前成为政治议题。1832年的废除危机Nullification Crisis即起因于美国国会通过一项新的关税发案，而该法案是在当年联邦选举前数月通过，南卡罗来纳州对此表示强烈不满，情是移度濒临内战。",
+      "authoritativeSource": "關稅也可能在選舉前成為政治議題。1832年的「廢除危機」（Nullification Crisis）即起因於美國國會通過一項新的關稅法案，而該法案是在當年聯邦選舉前數月通過，南卡羅來納州對此表示強烈不滿，情勢一度瀕臨內戰。",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "关税",
+        "revid": 94107584,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=94107584",
+        "license": "CC BY-SA 4.0",
+        "fleursOverlap": false
+      },
+      "contract": "P_CORRECT",
+      "sourceSha256": "05ebbc007fb4c9efbdd266945097ae60549716730c584dfa46098037e41481d7",
+      "inputSha256": "c0b86c46c5896fd0d8a126e4dc3fa36b8216ab4399defe9c25de051fb6b1a1e0"
+    }
+  ]
+}

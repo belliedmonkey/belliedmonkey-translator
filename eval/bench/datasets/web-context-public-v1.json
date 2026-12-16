@@ -1,0 +1,1506 @@
+{
+  "schema": "belliedmonkey.bm-bench-web-dataset.v1",
+  "id": "web-context-public-v1",
+  "setVersion": "2026-12-16-v1.0-frozen",
+  "suite": "BM-Web",
+  "track": "Track-P",
+  "status": "frozen",
+  "articleCount": 12,
+  "segmentCount": 60,
+  "subtitleTrackCount": 3,
+  "itemsSha256": "cbb7317d5ecc8bca9cc8feaacd8419d45526e519349417ca8030261662588402",
+  "license": {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "docs/qa/experiments/e2e-b1-text-mt-20261114/hardset/sources.json (Wikipedia extracts pinned by revid)"
+  },
+  "protocol": {
+    "offlineDeterministic": true,
+    "freeCreditSpendAllowed": 0,
+    "productionModulesExercised": [
+      "extension/content/translation-core.js",
+      "extension/content/subtitle-adapter.js"
+    ],
+    "viewportsTested": [
+      {
+        "id": "desktop-wide",
+        "widthPx": 860,
+        "fontPx": 22
+      },
+      {
+        "id": "mobile-narrow",
+        "widthPx": 340,
+        "fontPx": 16
+      }
+    ]
+  },
+  "articles": [
+    {
+      "id": "web-en-01",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "title": "Constitutional economics",
+      "fullParagraph": "Writing in 1987 for the Yale Law School, Jonathan Macey synthesizes the history of constitutional economic analysis applied to the US Constitution. Macey offers a different analysis of the US Constitution and responds critically to Beard's view of the Constitution.",
+      "paragraphSha256": "2af9e9b6988e20f649af90e622044b1777e479ec6257530b12299c4278f9f19c",
+      "segments": [
+        {
+          "id": "web-en-01-s1",
+          "text": "Writing in 1987 for the Yale Law School, Jonathan Macey synthesizes the history of constitutional economic analysis applied to the US Constitution.",
+          "sha256": "763c01e9498cbd87f806e54eac55f908fe024930fe85d1dc6f94f7f540aa4ede"
+        },
+        {
+          "id": "web-en-01-s2",
+          "text": "Macey offers a different analysis of the US Constitution and responds critically to Beard's view of the Constitution.",
+          "sha256": "2cde62ae0fdd1bfb1bf19880aa00d52b2c73a96ee1b3091627d220c6992e1eec"
+        }
+      ],
+      "recurringTerms": [
+        {
+          "term": "US Constitution",
+          "accept": [
+            "美国宪法",
+            "美利坚合众国宪法",
+            "US Constitution"
+          ]
+        },
+        {
+          "term": "Macey",
+          "accept": [
+            "梅西",
+            "Macey"
+          ]
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Constitutional economics",
+        "revid": 1368985777,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1368985777",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "web-en-02",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "title": "Photosystem II",
+      "fullParagraph": "The oxygen-evolving complex is the site of water oxidation. It is a metallo-oxo cluster comprising four manganese ions (in oxidation states ranging from +3 to +4) and one divalent calcium ion. When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) sidechain and then to P680 itself. It is composed of three protein subunits, OEE1 (PsbO), OEE2 (PsbP) and OEE3 (PsbQ); a fourth PsbR peptide is associated nearby.",
+      "paragraphSha256": "bea8274d580f6c91a653d7cbc1ad959e965acc387fc87ed5df7cfa77c82a08e6",
+      "segments": [
+        {
+          "id": "web-en-02-s1",
+          "text": "The oxygen-evolving complex is the site of water oxidation.",
+          "sha256": "7fd8c4f1f30c1fe410bedc886e533753cea872b29ebfc76371a601ea7bb86f69"
+        },
+        {
+          "id": "web-en-02-s2",
+          "text": "It is a metallo-oxo cluster comprising four manganese ions (in oxidation states ranging from +3 to +4) and one divalent calcium ion.",
+          "sha256": "e1c62320d4060378c2b942f4f3a2f7807f1b30dec97ebc12555c1ae15fa26e0a"
+        },
+        {
+          "id": "web-en-02-s3",
+          "text": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) sidechain and then to P680 itself.",
+          "sha256": "567b004339d76cf96b28143d6d556bcc762ed1838d3af7a1e5901c0fa9dd71c7"
+        },
+        {
+          "id": "web-en-02-s4",
+          "text": "It is composed of three protein subunits, OEE1 (PsbO), OEE2 (PsbP) and OEE3 (PsbQ); a fourth PsbR peptide is associated nearby.",
+          "sha256": "618b00a93113f981128f1dc4686765979c1c432b861cc394017ef66ecebf3697"
+        }
+      ],
+      "recurringTerms": [
+        {
+          "term": "water",
+          "accept": [
+            "水"
+          ]
+        },
+        {
+          "term": "oxygen",
+          "accept": [
+            "氧",
+            "氧气"
+          ]
+        },
+        {
+          "term": "Psb",
+          "accept": [
+            "PsbO",
+            "PsbP",
+            "PsbQ",
+            "PsbR"
+          ]
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Photosystem II",
+        "revid": 1358726433,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1358726433",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "web-en-03",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "title": "Habeas corpus",
+      "fullParagraph": "In 1941, the Article 40 procedure was restricted by the Second Amendment. Prior to the amendment, a prisoner had the constitutional right to apply to any High Court judge for an enquiry into her detention, and to as many High Court judges as she wished. If the prisoner successfully challenged her detention before the High Court she was entitled to immediate, unconditional release.",
+      "paragraphSha256": "a390733797ed43f2e5c928e2192a3c4c296eaa5c3ed21d85bb7c54fc4942c62b",
+      "segments": [
+        {
+          "id": "web-en-03-s1",
+          "text": "In 1941, the Article 40 procedure was restricted by the Second Amendment.",
+          "sha256": "41c3078de15edd5fcc2e20a7d95ea8ab052e268b52f02292fe3ebdea1c0ff281"
+        },
+        {
+          "id": "web-en-03-s2",
+          "text": "Prior to the amendment, a prisoner had the constitutional right to apply to any High Court judge for an enquiry into her detention, and to as many High Court judges as she wished.",
+          "sha256": "602b05c1998ceac6ca2c7da472971c72203d4a1040c21b69e23a2f40d2093c31"
+        },
+        {
+          "id": "web-en-03-s3",
+          "text": "If the prisoner successfully challenged her detention before the High Court she was entitled to immediate, unconditional release.",
+          "sha256": "c4a9e892769612d65baccc08201e9a3ae684e30e490e37b1cfbb016a1201e31a"
+        }
+      ],
+      "recurringTerms": [
+        {
+          "term": "High Court",
+          "accept": [
+            "高等法院",
+            "High Court"
+          ]
+        },
+        {
+          "term": "detention",
+          "accept": [
+            "拘留",
+            "羁押",
+            "关押"
+          ]
+        },
+        {
+          "term": "amendment",
+          "accept": [
+            "修正案"
+          ]
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Habeas corpus",
+        "revid": 1385458475,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1385458475",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "web-en-04",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "title": "Basel III",
+      "fullParagraph": "Basel III is a framework published by the Basel Committee on Banking Supervision (BCBS) in response to the deficiencies in financial regulation revealed by the 2008 financial crisis. It sets international standards and recommendations for bank capital requirements, stress tests, liquidity regulations, and leverage, with the goal of mitigating the risk of bank runs and bank failures. Basel III builds upon the standards of Basel II, introduced in 2004, and Basel I, introduced in 1988.",
+      "paragraphSha256": "62e7496bb9e5e3002b47981b84d86a0243ce620361911d80d1997ce1fa6f7cdd",
+      "segments": [
+        {
+          "id": "web-en-04-s1",
+          "text": "Basel III is a framework published by the Basel Committee on Banking Supervision (BCBS) in response to the deficiencies in financial regulation revealed by the 2008 financial crisis.",
+          "sha256": "6ec546baa05fbec47a65d64633bdbf99f0d2e2ee2ec3e18c186112b4941bb1d2"
+        },
+        {
+          "id": "web-en-04-s2",
+          "text": "It sets international standards and recommendations for bank capital requirements, stress tests, liquidity regulations, and leverage, with the goal of mitigating the risk of bank runs and bank failures.",
+          "sha256": "160467d47d2d9399056d59e49d472d0da77400b5501ff5eba3df541bbdc69e5b"
+        },
+        {
+          "id": "web-en-04-s3",
+          "text": "Basel III builds upon the standards of Basel II, introduced in 2004, and Basel I, introduced in 1988.",
+          "sha256": "50380e4580736750db309817c486c6a94d8b79da66912a5ce14fb28d116f1064"
+        }
+      ],
+      "recurringTerms": [
+        {
+          "term": "Basel",
+          "accept": [
+            "巴塞尔",
+            "Basel"
+          ]
+        },
+        {
+          "term": "bank",
+          "accept": [
+            "银行"
+          ]
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Basel III",
+        "revid": 1380729092,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1380729092",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "web-en-05",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "title": "Semiconductor device fabrication",
+      "fullParagraph": "The fabrication process is performed in highly specialized semiconductor fabrication plants, also called foundries or \"fabs\", with the central part being the \"clean room\". In more advanced semiconductor devices, such as modern 14/10/7 nm nodes, fabrication can take up to 15 weeks, with 11–13 weeks being the industry average. Production in advanced fabrication facilities is completely automated, with automated material handling systems taking care of the transport of wafers from machine to machine.",
+      "paragraphSha256": "6b20f3fb1a2049a394c4c908267fcf041d39e10ceb65ceebade0afb2ffcaf7ee",
+      "segments": [
+        {
+          "id": "web-en-05-s1",
+          "text": "The fabrication process is performed in highly specialized semiconductor fabrication plants, also called foundries or \"fabs\", with the central part being the \"clean room\".",
+          "sha256": "f161bc219d80980e9f0353cbfbfdce3dc85ad8cfb73912d4dfda1beaa45ea38e"
+        },
+        {
+          "id": "web-en-05-s2",
+          "text": "In more advanced semiconductor devices, such as modern 14/10/7 nm nodes, fabrication can take up to 15 weeks, with 11–13 weeks being the industry average.",
+          "sha256": "c50579e704c27b28549b74018f99b3b64a46f6ea9203b34ec319a84496003acf"
+        },
+        {
+          "id": "web-en-05-s3",
+          "text": "Production in advanced fabrication facilities is completely automated, with automated material handling systems taking care of the transport of wafers from machine to machine.",
+          "sha256": "6e9dd034c681e5bd4c793483cb0005424765c6b7122b83b18c42ce8c1e27c924"
+        }
+      ],
+      "recurringTerms": [
+        {
+          "term": "fabrication",
+          "accept": [
+            "制造",
+            "加工",
+            "晶圆厂"
+          ]
+        },
+        {
+          "term": "weeks",
+          "accept": [
+            "周",
+            "星期"
+          ]
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Semiconductor device fabrication",
+        "revid": 1384473582,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1384473582",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "web-en-06",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "title": "Bayesian inference",
+      "fullParagraph": "Suppose there are two full bowls of cookies. Bowl #1 has 10 chocolate chip and 30 plain cookies, while bowl #2 has 20 of each. Fred picks a bowl at random and then picks a cookie at random, which means that there is no reason to believe Fred treats one bowl differently from another, likewise for the cookies. The cookie turns out to be a plain one. As to how probable it is that Fred picked it out of bowl #1, that is an example of a Bayesian inference-approachable problem.",
+      "paragraphSha256": "24ffc6ddbbbefd59d3246ed48c3e5294613d85d02425e0f7bafbfb172ec47383",
+      "segments": [
+        {
+          "id": "web-en-06-s1",
+          "text": "Suppose there are two full bowls of cookies.",
+          "sha256": "d7985bac3edc528a9a2981184481a6839887eb12385aff3098b19f233fc1d2a1"
+        },
+        {
+          "id": "web-en-06-s2",
+          "text": "Bowl #1 has 10 chocolate chip and 30 plain cookies, while bowl #2 has 20 of each.",
+          "sha256": "080c40994aa41d4361b16dcd6864419f0823b95209c389d596311d6c38664e1a"
+        },
+        {
+          "id": "web-en-06-s3",
+          "text": "Fred picks a bowl at random and then picks a cookie at random, which means that there is no reason to believe Fred treats one bowl differently from another, likewise for the cookies.",
+          "sha256": "4c090886860427016599c34f1b84840c5a8f2ea5d4c78ba03edfd2d21567a871"
+        },
+        {
+          "id": "web-en-06-s4",
+          "text": "The cookie turns out to be a plain one.",
+          "sha256": "a67b09b5516af6ad2f02d55345dc98742c016c6e379fdbb5e6aaf392007f1870"
+        },
+        {
+          "id": "web-en-06-s5",
+          "text": "As to how probable it is that Fred picked it out of bowl #1, that is an example of a Bayesian inference-approachable problem.",
+          "sha256": "40b9aa8b2efa7d1377e5dd8e0890c9e2594a84e874e76ec7a5b57042cb3368aa"
+        }
+      ],
+      "recurringTerms": [
+        {
+          "term": "bowl",
+          "accept": [
+            "碗"
+          ]
+        },
+        {
+          "term": "cookie",
+          "accept": [
+            "饼干",
+            "曲奇"
+          ]
+        },
+        {
+          "term": "Fred",
+          "accept": [
+            "弗雷德",
+            "Fred"
+          ]
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Bayesian inference",
+        "revid": 1385049036,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1385049036",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "web-zh-01",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "title": "量子糾纏",
+      "fullParagraph": "阿爾伯特·愛因斯坦、鮑里斯·波多爾斯基和納森·羅森於1935年發表的爱因斯坦-波多尔斯基-罗森佯谬（EPR佯谬）論述到上述現象。埃爾溫·薛丁格稍後也發表幾篇關於量子糾纏的論文，並且給出「量子糾纏」這一術語。愛因斯坦認為這種行為違背定域實在論，稱之為「鬼魅般的超距作用」(spooky action at a distance)，他總結，量子力學的標準表述不具完備性。然而，多年來完成的多個實驗證實量子力學的反直覺預言正確無誤，還檢試出定域實在論不可能正確。甚至當對於兩個粒子分別做測量的時間間隔，比光波傳播於兩個測量位置所需的時間間隔還短暫之時，這現象依然發生，也就是說，量子糾纏的作用速度比光速還快。最近完成的一項實驗顯示，量子糾纏的作用速度至少比光速快10,000倍。這還只是速度下限。根據量子理論，測量的效應具有瞬時性質。可是，這效應不能被用來以超光速傳輸經典信息，因此并不違反因果律。詳情見通信禁律一文。",
+      "paragraphSha256": "4d89265b78757b90302a040e3e6b5a4e424a3955654a391afc382dc9ba3f31ca",
+      "segments": [
+        {
+          "id": "web-zh-01-s1",
+          "text": "阿爾伯特·愛因斯坦、鮑里斯·波多爾斯基和納森·羅森於1935年發表的爱因斯坦-波多尔斯基-罗森佯谬（EPR佯谬）論述到上述現象。",
+          "sha256": "f5e4702d0ae41f0e7f17240b57c919a1071098265578203739eadb0db7d1feba"
+        },
+        {
+          "id": "web-zh-01-s2",
+          "text": "埃爾溫·薛丁格稍後也發表幾篇關於量子糾纏的論文，並且給出「量子糾纏」這一術語。",
+          "sha256": "20a50a90e270f61306538f7eb8e476dc05311c66cf270cdc2ce0361e33fe67d7"
+        },
+        {
+          "id": "web-zh-01-s3",
+          "text": "愛因斯坦認為這種行為違背定域實在論，稱之為「鬼魅般的超距作用」(spooky action at a distance)，他總結，量子力學的標準表述不具完備性。",
+          "sha256": "c5389a018b65a63eb441d6a3602c704557a5cf8441221e9c15314cacf3bcde81"
+        },
+        {
+          "id": "web-zh-01-s4",
+          "text": "然而，多年來完成的多個實驗證實量子力學的反直覺預言正確無誤，還檢試出定域實在論不可能正確。",
+          "sha256": "ff8b3367cc3c9cc2b5e07cc0ba7f874abc46a6159d0606f17a3d094cae8bdb04"
+        },
+        {
+          "id": "web-zh-01-s5",
+          "text": "甚至當對於兩個粒子分別做測量的時間間隔，比光波傳播於兩個測量位置所需的時間間隔還短暫之時，這現象依然發生，也就是說，量子糾纏的作用速度比光速還快。",
+          "sha256": "b966be833a27dbff55cb84326dc9e87f86c8d61e1916ace0b2310317042daf97"
+        },
+        {
+          "id": "web-zh-01-s6",
+          "text": "最近完成的一項實驗顯示，量子糾纏的作用速度至少比光速快10,000倍。",
+          "sha256": "948936bb8692f63df56d566980771f73176c14122fce7b4d9b92df53b154ff51"
+        },
+        {
+          "id": "web-zh-01-s7",
+          "text": "這還只是速度下限。",
+          "sha256": "9915489f34f39dce885eab47856cf50e746c0132795feb7341dc3c8a10ab8123"
+        },
+        {
+          "id": "web-zh-01-s8",
+          "text": "根據量子理論，測量的效應具有瞬時性質。",
+          "sha256": "600ee150b85c2c31e7a61ff808fd94f9ce19531b0593b4f8ac0cbfff91ceca6e"
+        },
+        {
+          "id": "web-zh-01-s9",
+          "text": "可是，這效應不能被用來以超光速傳輸經典信息，因此并不違反因果律。",
+          "sha256": "e4c44c06b72d8830526382cc12d26c46fbf089fefdd860a516be334d0b9524f7"
+        },
+        {
+          "id": "web-zh-01-s10",
+          "text": "詳情見通信禁律一文。",
+          "sha256": "e3c10342129816e43c013d0f2acc931d10083d80b7f57e2e6be32778e32935b9"
+        }
+      ],
+      "recurringTerms": [
+        {
+          "term": "量子糾纏",
+          "accept": [
+            "quantum entanglement",
+            "entanglement"
+          ]
+        },
+        {
+          "term": "定域實在論",
+          "accept": [
+            "local realism"
+          ]
+        },
+        {
+          "term": "光速",
+          "accept": [
+            "speed of light"
+          ]
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "量子糾纏",
+        "revid": 95088170,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=95088170",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "web-zh-02",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "title": "公司法",
+      "fullParagraph": "中華民國《公司法》第1條規定，公司是以營利為目的，依照公司法組織、登記、成立之社團法人。第2條規定，公司可分為無限公司、有限公司、兩合公司以及股份有限公司等4種。中華民國公司法基本上以股份有限公司為主要的規範主體，為其中最多條文規範的公司類型。整部公司法從公司的設立（發起設立、募集設立），股東會和董事會的召集程序、決議方法以及權限，監察人的職權，公司的分割、合併、解散、清算，關係企業等相關的制度均有所規定。另外需要注意的是，公司法關於股份有限公司這部分，尚會受到證券交易法的規制，此時證券交易法應該被視為公司法的特別法，而應優先適用。",
+      "paragraphSha256": "776f25fa1771520160e852263329b90d98bf1869484c0d6aa9d7e52ef09038c6",
+      "segments": [
+        {
+          "id": "web-zh-02-s1",
+          "text": "中華民國《公司法》第1條規定，公司是以營利為目的，依照公司法組織、登記、成立之社團法人。",
+          "sha256": "dfc8f0d559efae802ad4c1f9319b3f477b6c187356eeca625b21502229aeb27b"
+        },
+        {
+          "id": "web-zh-02-s2",
+          "text": "第2條規定，公司可分為無限公司、有限公司、兩合公司以及股份有限公司等4種。",
+          "sha256": "8a5a65a6b74bc1ee27a6ba2952d4c9f2a3963d99843e14aca7ea3b0fa8b605c5"
+        },
+        {
+          "id": "web-zh-02-s3",
+          "text": "中華民國公司法基本上以股份有限公司為主要的規範主體，為其中最多條文規範的公司類型。",
+          "sha256": "ce1e21251bb04eec87b6e8f869aa4e4096b66040b4751b0df7e2e08f56bf9969"
+        },
+        {
+          "id": "web-zh-02-s4",
+          "text": "整部公司法從公司的設立（發起設立、募集設立），股東會和董事會的召集程序、決議方法以及權限，監察人的職權，公司的分割、合併、解散、清算，關係企業等相關的制度均有所規定。",
+          "sha256": "f1021553093ccb76d47c8eff84bd23c61c3306f0565c4b17dd72cadcbeb973ab"
+        },
+        {
+          "id": "web-zh-02-s5",
+          "text": "另外需要注意的是，公司法關於股份有限公司這部分，尚會受到證券交易法的規制，此時證券交易法應該被視為公司法的特別法，而應優先適用。",
+          "sha256": "9e8dc0eab22210ff31f40031d00cf0b7067f4acd613fa7ee40227e5f1b26cbbe"
+        }
+      ],
+      "recurringTerms": [
+        {
+          "term": "公司法",
+          "accept": [
+            "Company Act",
+            "Company Law",
+            "Corporate Law"
+          ]
+        },
+        {
+          "term": "股份有限公司",
+          "accept": [
+            "company limited by shares",
+            "joint-stock company",
+            "corporation"
+          ]
+        },
+        {
+          "term": "證券交易法",
+          "accept": [
+            "Securities and Exchange Act",
+            "Securities Exchange Act",
+            "securities law"
+          ]
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "公司法",
+        "revid": 94728431,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=94728431",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "web-zh-03",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "title": "通货膨胀",
+      "fullParagraph": "因為每一種測量法都基於他種測量法，並以固定模式結合在一起，經濟學家經常爭議在各測量法及通貨膨脹模式中是否有偏差存在。例如，Boskin委員會於1995年找出美國勞工部統計局（BLS）所計算出的CPI具有偏差。在對其偏差進行定量分析後，他們認為當年度的通貨膨脹遭過分誇大。因「快樂論」（hedonic）所帶來的科技創新增加與以平價品取代昂貴的商品，兩者都會降低CPI-U的昇高率。另一個例子是在1980年代早期，無人居住的出租單位並不計入CPI-U與CPI-W的租金收入部分；在加計此部分後，通貨膨脹率實際上是極度的受低估，於是在1982年的CPI計算中加入了這項改變。",
+      "paragraphSha256": "971345b8e175c797355bdd18596de21ebec1592ae5ab9829945d5d9faacef26a",
+      "segments": [
+        {
+          "id": "web-zh-03-s1",
+          "text": "因為每一種測量法都基於他種測量法，並以固定模式結合在一起，經濟學家經常爭議在各測量法及通貨膨脹模式中是否有偏差存在。",
+          "sha256": "ad088564b9f58bdb0dbcf0938ce8bbc53cc9b5d205cf1d5b9047a6c516c6b177"
+        },
+        {
+          "id": "web-zh-03-s2",
+          "text": "例如，Boskin委員會於1995年找出美國勞工部統計局（BLS）所計算出的CPI具有偏差。",
+          "sha256": "d392b168e5456ce6f53f114aa423ed6c0a8a5191d988a8dfd43185df9e149ca1"
+        },
+        {
+          "id": "web-zh-03-s3",
+          "text": "在對其偏差進行定量分析後，他們認為當年度的通貨膨脹遭過分誇大。",
+          "sha256": "a5c8e5d9871ad7b62a027fe31905aa60e812b2329466546d04e9b513d7535ea6"
+        },
+        {
+          "id": "web-zh-03-s4",
+          "text": "因「快樂論」（hedonic）所帶來的科技創新增加與以平價品取代昂貴的商品，兩者都會降低CPI-U的昇高率。",
+          "sha256": "0428e085130353fcd0be0efc9c2c9fa7896f144656b28b6e4e943736b82c06a1"
+        },
+        {
+          "id": "web-zh-03-s5",
+          "text": "另一個例子是在1980年代早期，無人居住的出租單位並不計入CPI-U與CPI-W的租金收入部分；在加計此部分後，通貨膨脹率實際上是極度的受低估，於是在1982年的CPI計算中加入了這項改變。",
+          "sha256": "f1b08be8e1b0626f9c1e3f503f4d2344b217860493664443bb060df9579cc9ad"
+        }
+      ],
+      "recurringTerms": [
+        {
+          "term": "通貨膨脹",
+          "accept": [
+            "inflation"
+          ]
+        },
+        {
+          "term": "CPI-U",
+          "accept": [
+            "CPI-U"
+          ]
+        },
+        {
+          "term": "偏差",
+          "accept": [
+            "bias",
+            "biases"
+          ]
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "通货膨胀",
+        "revid": 95631987,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=95631987",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "web-zh-04",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "title": "抗生素",
+      "fullParagraph": "人类所认识的第一种抗生素——青黴素，是由微生物学家亚历山大·弗莱明于1928年偶然發現的。他從被黴菌汙染的葡萄球菌培養皿中，觀察到黴菌附近的細菌都無法生長，推測黴菌中可能有殺菌的物質。1929年，弗萊明將這個發現發表在《英國實驗病理學期刊》，但沒有得到重視。直到1939年，牛津大學的佛羅雷和錢恩想開發能醫療細菌感染的藥物，才在聯絡弗萊明取得菌株後，成功提煉出青霉素。弗萊明、佛羅雷與錢恩因此於1945年共同獲得諾貝爾生理學或醫學獎。",
+      "paragraphSha256": "4f4221043329f99cfee3b6406aeeb860c5a8b2c8f67cd94163ec25b16a7fdc56",
+      "segments": [
+        {
+          "id": "web-zh-04-s1",
+          "text": "人类所认识的第一种抗生素——青黴素，是由微生物学家亚历山大·弗莱明于1928年偶然發現的。",
+          "sha256": "6fe9fce45e0fd21fa89d59eb43a520758b4f030f876e9df836967cdc4894de50"
+        },
+        {
+          "id": "web-zh-04-s2",
+          "text": "他從被黴菌汙染的葡萄球菌培養皿中，觀察到黴菌附近的細菌都無法生長，推測黴菌中可能有殺菌的物質。",
+          "sha256": "9c86514017d8f49545d434e9c44a2ebfbec59969c32b82cfe440c489dddd845a"
+        },
+        {
+          "id": "web-zh-04-s3",
+          "text": "1929年，弗萊明將這個發現發表在《英國實驗病理學期刊》，但沒有得到重視。",
+          "sha256": "3a029c7310485cf6b8fb3574b3f299acfd4c8c862243c8e1333b35fecfbcdf50"
+        },
+        {
+          "id": "web-zh-04-s4",
+          "text": "直到1939年，牛津大學的佛羅雷和錢恩想開發能醫療細菌感染的藥物，才在聯絡弗萊明取得菌株後，成功提煉出青霉素。",
+          "sha256": "40be6588072d2d55c78544b0d256074276bfeecf5cc9a78d18e40eb4112f843e"
+        },
+        {
+          "id": "web-zh-04-s5",
+          "text": "弗萊明、佛羅雷與錢恩因此於1945年共同獲得諾貝爾生理學或醫學獎。",
+          "sha256": "dc35d5c8684a8c694720ffcb9c4b9c153fe560bb65a58c69d5abf6f99025448a"
+        }
+      ],
+      "recurringTerms": [
+        {
+          "term": "弗萊明",
+          "accept": [
+            "Fleming"
+          ]
+        },
+        {
+          "term": "黴菌",
+          "accept": [
+            "mold",
+            "mould"
+          ]
+        },
+        {
+          "term": "青霉素",
+          "accept": [
+            "penicillin"
+          ]
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "抗生素",
+        "revid": 94182039,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=94182039",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "web-zh-05",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "title": "货币政策",
+      "fullParagraph": "英格兰银行成立于1694年。在后续的历史中，苏格兰和北爱尔兰相继成为联合王国的一部分，但作为最初的中央银行，英格兰银行的名字沿用至今。英格兰银行最初成立的目的是为英格兰国王威廉一世融资，以支付战争经费和王国开支。英格兰银行，以英王未来的税收为抵押向政府提供贷款。同年威廉一世为英格兰银行颁发了皇家特许执照，英格兰银行成为独家为政府服务的银行，并为政府管理其债务。在成立之初，英格兰银行一直是一家私有银行。而其同时向私人客户开放，提供存取款业务，但是后期成为仅向其他银行开放的“银行的银行”。在十九世纪时，英格兰银行成为英国其他商业银行的最终借款人。1931英国宣布离开金本位制度，英格兰银行的黄金和外汇储备移交国库所有，但仍为政府经手管理这些财产。1946年英格兰银行成为国有银行。1998年，英格兰银行法案确立了英格兰银行独立执行货币政策的权力。",
+      "paragraphSha256": "49b7170dac72c43b60e23f7b048e29fcea6141e4e957d83eb2c08e5f3ddf20d5",
+      "segments": [
+        {
+          "id": "web-zh-05-s1",
+          "text": "英格兰银行成立于1694年。",
+          "sha256": "4f022a3dee8df1baedf4978a2d7a0b47372930908afb21f1482e094f956931c9"
+        },
+        {
+          "id": "web-zh-05-s2",
+          "text": "在后续的历史中，苏格兰和北爱尔兰相继成为联合王国的一部分，但作为最初的中央银行，英格兰银行的名字沿用至今。",
+          "sha256": "7b230618f8fc786fa51aafee8957b4d3bc73d69d7696d90387f5fbb4c67a7b37"
+        },
+        {
+          "id": "web-zh-05-s3",
+          "text": "英格兰银行最初成立的目的是为英格兰国王威廉一世融资，以支付战争经费和王国开支。",
+          "sha256": "920764039945b983fa39ef9652ef0f8ff29934b3d240d1b3d7029b724e7670b3"
+        },
+        {
+          "id": "web-zh-05-s4",
+          "text": "英格兰银行，以英王未来的税收为抵押向政府提供贷款。",
+          "sha256": "aac3beffab9891b74627aeb5c4c346a87555aefadafc9e011cc24b752c91f2ce"
+        },
+        {
+          "id": "web-zh-05-s5",
+          "text": "同年威廉一世为英格兰银行颁发了皇家特许执照，英格兰银行成为独家为政府服务的银行，并为政府管理其债务。",
+          "sha256": "f1983d34bfad15dc28442dceaa87c4d920d7b7c03ef1bffa0e2244dd6fc940b8"
+        },
+        {
+          "id": "web-zh-05-s6",
+          "text": "在成立之初，英格兰银行一直是一家私有银行。",
+          "sha256": "97200798e8a3aad8dfaf9ff557d60268bab46ca324e46329b8a3fa58d9b87d19"
+        },
+        {
+          "id": "web-zh-05-s7",
+          "text": "而其同时向私人客户开放，提供存取款业务，但是后期成为仅向其他银行开放的“银行的银行”。",
+          "sha256": "8c2e26f4ed5cdce8df4f9df4613ae4fefcb7c2a059fadec8a59c497f1c886623"
+        },
+        {
+          "id": "web-zh-05-s8",
+          "text": "在十九世纪时，英格兰银行成为英国其他商业银行的最终借款人。",
+          "sha256": "5c440b65ad70439e8861a0b0b76365452944f7d2e47ef789090b6a1ec9b4ac9f"
+        },
+        {
+          "id": "web-zh-05-s9",
+          "text": "1931英国宣布离开金本位制度，英格兰银行的黄金和外汇储备移交国库所有，但仍为政府经手管理这些财产。",
+          "sha256": "e80b9620741dd63b8e0ad8c3269412089f8ae745538a5807aeabc43ee12d3573"
+        },
+        {
+          "id": "web-zh-05-s10",
+          "text": "1946年英格兰银行成为国有银行。",
+          "sha256": "7c88da275ee18a8a007a728cd1920a367378f0e8b7a15bfa670535ff5beccbad"
+        },
+        {
+          "id": "web-zh-05-s11",
+          "text": "1998年，英格兰银行法案确立了英格兰银行独立执行货币政策的权力。",
+          "sha256": "f33fa12518e03a08f9f72c73b00e007de0d2a6f2cfa0b025abcc621fec45b253"
+        }
+      ],
+      "recurringTerms": [
+        {
+          "term": "英格兰银行",
+          "accept": [
+            "Bank of England"
+          ]
+        },
+        {
+          "term": "威廉一世",
+          "accept": [
+            "William I"
+          ]
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "货币政策",
+        "revid": 92816176,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=92816176",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "web-zh-06",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "title": "生态系统",
+      "fullParagraph": "生態系統一詞，最早是由英國的生物學家Arthur Roy Clapham應Arthur Tansley的要求而提出，意指由物理因子與生物所構成的整個環境。1935年Arthur Tansley正式發表，將生態系統定義為在一定的空間內生物成分和非生物成分通過物質循環和能量流動而相互作用、互相依存而構成的一個生態學功能單位。Tansley認為生態系統不僅是自然單位，更是「心智上的隔離物」（英語：mental isolates）。他後來使用「英語：ecotope」一詞來定義生態系統的空間範圍。",
+      "paragraphSha256": "e303c225847d9d5b4d3ad0f669342355ce38ff48dcff007fc4458453464531f9",
+      "segments": [
+        {
+          "id": "web-zh-06-s1",
+          "text": "生態系統一詞，最早是由英國的生物學家Arthur Roy Clapham應Arthur Tansley的要求而提出，意指由物理因子與生物所構成的整個環境。",
+          "sha256": "9bc6dd86e990d48d53d1505ebe25dec440b22d264d9e87390bf1b9e0bc7a4f87"
+        },
+        {
+          "id": "web-zh-06-s2",
+          "text": "1935年Arthur Tansley正式發表，將生態系統定義為在一定的空間內生物成分和非生物成分通過物質循環和能量流動而相互作用、互相依存而構成的一個生態學功能單位。",
+          "sha256": "8c73b552b4f63e8f98c1d53cdec74737d36e86c8d1ebbdecf604976235df82b3"
+        },
+        {
+          "id": "web-zh-06-s3",
+          "text": "Tansley認為生態系統不僅是自然單位，更是「心智上的隔離物」（英語：mental isolates）。",
+          "sha256": "64c72d6aa7a4150eefa8f337beb9ab02e960970f2e48e33e9201707267664143"
+        },
+        {
+          "id": "web-zh-06-s4",
+          "text": "他後來使用「英語：ecotope」一詞來定義生態系統的空間範圍。",
+          "sha256": "9866f3e61bf83c675437e74f717c979b8bf86e84395c4bf7b512eda94d7ddc44"
+        }
+      ],
+      "recurringTerms": [
+        {
+          "term": "生態系統",
+          "accept": [
+            "ecosystem"
+          ]
+        },
+        {
+          "term": "Tansley",
+          "accept": [
+            "Tansley"
+          ]
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "生态系统",
+        "revid": 95382636,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=95382636",
+        "license": "CC BY-SA 4.0"
+      }
+    }
+  ],
+  "subtitleTracks": [
+    {
+      "id": "yt-en-steady-180s",
+      "scenario": "steady-playback",
+      "targetLang": "zh-CN",
+      "durationMs": 156466,
+      "rawCueCount": 45,
+      "seekEvents": [],
+      "faults": [],
+      "cues": [
+        {
+          "start": 1000,
+          "end": 3814,
+          "text": "Writing in 1987 for the Yale Law School, Jonathan Macey synthesizes"
+        },
+        {
+          "start": 3934,
+          "end": 7252,
+          "text": "the history of constitutional economic analysis applied to the US Constitution."
+        },
+        {
+          "start": 7702,
+          "end": 10054,
+          "text": "Macey offers a different analysis of the US Constitution"
+        },
+        {
+          "start": 10174,
+          "end": 12694,
+          "text": "and responds critically to Beard's view of the Constitution."
+        },
+        {
+          "start": 13144,
+          "end": 15944,
+          "text": "The oxygen-evolving complex is the site of water oxidation."
+        },
+        {
+          "start": 16394,
+          "end": 19418,
+          "text": "It is a metallo-oxo cluster comprising four manganese ions (in oxidation"
+        },
+        {
+          "start": 19538,
+          "end": 22016,
+          "text": "states ranging from +3 to +4) and one divalent calcium ion."
+        },
+        {
+          "start": 22466,
+          "end": 26288,
+          "text": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four"
+        },
+        {
+          "start": 26408,
+          "end": 29726,
+          "text": "electrons from water to a tyrosine (D1-Y161) sidechain and then to P680 itself."
+        },
+        {
+          "start": 30176,
+          "end": 32948,
+          "text": "It is composed of three protein subunits, OEE1 (PsbO), OEE2 (PsbP)"
+        },
+        {
+          "start": 33068,
+          "end": 35588,
+          "text": "and OEE3 (PsbQ); a fourth PsbR peptide is associated nearby."
+        },
+        {
+          "start": 36038,
+          "end": 39396,
+          "text": "In 1941, the Article 40 procedure was restricted by the Second Amendment."
+        },
+        {
+          "start": 39846,
+          "end": 43878,
+          "text": "Prior to the amendment, a prisoner had the constitutional right to apply to any High Court judge"
+        },
+        {
+          "start": 43998,
+          "end": 47442,
+          "text": "for an enquiry into her detention, and to as many High Court judges as she wished."
+        },
+        {
+          "start": 47892,
+          "end": 50580,
+          "text": "If the prisoner successfully challenged her detention before the"
+        },
+        {
+          "start": 50700,
+          "end": 53388,
+          "text": "High Court she was entitled to immediate, unconditional release."
+        },
+        {
+          "start": 53838,
+          "end": 58038,
+          "text": "According to the IMF World Economic Outlook Database (April 2021), the level of Gross Government debt-to-GDP ratio in Canada was"
+        },
+        {
+          "start": 58158,
+          "end": 62358,
+          "text": "116.3%, in China 66.8%, in India 89.6%, in Germany 70.3%, in France 115.2% and in the United States 132.8%."
+        },
+        {
+          "start": 62808,
+          "end": 66252,
+          "text": "In Europe, where more gadolinium-containing agents are available, a classification"
+        },
+        {
+          "start": 66372,
+          "end": 68766,
+          "text": "of agents according to potential risks has been released."
+        },
+        {
+          "start": 69216,
+          "end": 72954,
+          "text": "In 2008, a new contrast agent named gadoxetate, brand name Eovist (US) or Primovist (EU),"
+        },
+        {
+          "start": 73074,
+          "end": 76896,
+          "text": "was approved for diagnostic use: This has the theoretical benefit of a dual excretion path."
+        },
+        {
+          "start": 77346,
+          "end": 81000,
+          "text": "Basel III is a framework published by the Basel Committee on Banking Supervision (BCBS)"
+        },
+        {
+          "start": 81120,
+          "end": 85068,
+          "text": "in response to the deficiencies in financial regulation revealed by the 2008 financial crisis."
+        },
+        {
+          "start": 85518,
+          "end": 89718,
+          "text": "It sets international standards and recommendations for bank capital requirements, stress tests, liquidity regulations, and"
+        },
+        {
+          "start": 89838,
+          "end": 93114,
+          "text": "leverage, with the goal of mitigating the risk of bank runs and bank failures."
+        },
+        {
+          "start": 93564,
+          "end": 95764,
+          "text": "Basel III builds upon the standards of Basel II,"
+        },
+        {
+          "start": 95884,
+          "end": 98084,
+          "text": "introduced in 2004, and Basel I, introduced in 1988."
+        },
+        {
+          "start": 98534,
+          "end": 100928,
+          "text": "The catalogue consists of a diverse range of astronomical"
+        },
+        {
+          "start": 101048,
+          "end": 103248,
+          "text": "objects, from star clusters and nebulae to galaxies."
+        },
+        {
+          "start": 103698,
+          "end": 106176,
+          "text": "For example, Messier 1 is a supernova remnant, known as the"
+        },
+        {
+          "start": 106296,
+          "end": 108732,
+          "text": "Crab Nebula, and the great spiral Andromeda Galaxy is M31."
+        },
+        {
+          "start": 109182,
+          "end": 111982,
+          "text": "Further inclusions followed."
+        },
+        {
+          "start": 112432,
+          "end": 116632,
+          "text": "The roe deer is a relatively small deer, with a body length of 95–135 cm (3 ft 1 in – 4 ft 5 in) throughout its"
+        },
+        {
+          "start": 116752,
+          "end": 120952,
+          "text": "range, and a shoulder height of 63–67 cm (2 ft 1 in – 2 ft 2 in), and an average weight of 20–25 kg (45–55 lb)."
+        },
+        {
+          "start": 121402,
+          "end": 124132,
+          "text": "In healthy populations, where population density is restricted by"
+        },
+        {
+          "start": 124252,
+          "end": 126688,
+          "text": "hunting or predators, bucks are slightly larger than does."
+        },
+        {
+          "start": 127138,
+          "end": 129826,
+          "text": "Under other conditions, males can be similar in size to females,"
+        },
+        {
+          "start": 129946,
+          "end": 132760,
+          "text": "or slightly smaller, with weights ranging from 15–35 kg (35–75 lb)."
+        },
+        {
+          "start": 133210,
+          "end": 135688,
+          "text": "Many exoplanets (especially the close-in ones) are expected"
+        },
+        {
+          "start": 135808,
+          "end": 138008,
+          "text": "to be in spin–orbit resonances higher than 1:1."
+        },
+        {
+          "start": 138458,
+          "end": 142028,
+          "text": "A Mercury-like terrestrial planet can, for example, become captured in a 3:2, 2:1, or"
+        },
+        {
+          "start": 142148,
+          "end": 146306,
+          "text": "5:2 spin–orbit resonance, with the probability of each being dependent on the orbital eccentricity."
+        },
+        {
+          "start": 146756,
+          "end": 150830,
+          "text": "The fabrication process is performed in highly specialized semiconductor fabrication plants, also"
+        },
+        {
+          "start": 150950,
+          "end": 154016,
+          "text": "called foundries or \"fabs\", with the central part being the \"clean room\"."
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "license": "CC BY-SA 4.0",
+        "note": "Synthetic YouTube /api/timedtext cue timings over verbatim CC BY-SA 4.0 Wikipedia sentences"
+      }
+    },
+    {
+      "id": "yt-en-seek-240s",
+      "scenario": "mid-video-seek-past-60s-window",
+      "targetLang": "zh-CN",
+      "durationMs": 205578,
+      "rawCueCount": 59,
+      "seekEvents": [
+        {
+          "atPlayheadMs": 35000,
+          "seekToMs": 140000
+        }
+      ],
+      "faults": [],
+      "cues": [
+        {
+          "start": 1000,
+          "end": 3814,
+          "text": "Writing in 1987 for the Yale Law School, Jonathan Macey synthesizes"
+        },
+        {
+          "start": 3934,
+          "end": 7252,
+          "text": "the history of constitutional economic analysis applied to the US Constitution."
+        },
+        {
+          "start": 7702,
+          "end": 10054,
+          "text": "Macey offers a different analysis of the US Constitution"
+        },
+        {
+          "start": 10174,
+          "end": 12694,
+          "text": "and responds critically to Beard's view of the Constitution."
+        },
+        {
+          "start": 13144,
+          "end": 15944,
+          "text": "The oxygen-evolving complex is the site of water oxidation."
+        },
+        {
+          "start": 16394,
+          "end": 19418,
+          "text": "It is a metallo-oxo cluster comprising four manganese ions (in oxidation"
+        },
+        {
+          "start": 19538,
+          "end": 22016,
+          "text": "states ranging from +3 to +4) and one divalent calcium ion."
+        },
+        {
+          "start": 22466,
+          "end": 26288,
+          "text": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four"
+        },
+        {
+          "start": 26408,
+          "end": 29726,
+          "text": "electrons from water to a tyrosine (D1-Y161) sidechain and then to P680 itself."
+        },
+        {
+          "start": 30176,
+          "end": 32948,
+          "text": "It is composed of three protein subunits, OEE1 (PsbO), OEE2 (PsbP)"
+        },
+        {
+          "start": 33068,
+          "end": 35588,
+          "text": "and OEE3 (PsbQ); a fourth PsbR peptide is associated nearby."
+        },
+        {
+          "start": 36038,
+          "end": 39396,
+          "text": "In 1941, the Article 40 procedure was restricted by the Second Amendment."
+        },
+        {
+          "start": 39846,
+          "end": 43878,
+          "text": "Prior to the amendment, a prisoner had the constitutional right to apply to any High Court judge"
+        },
+        {
+          "start": 43998,
+          "end": 47442,
+          "text": "for an enquiry into her detention, and to as many High Court judges as she wished."
+        },
+        {
+          "start": 47892,
+          "end": 50580,
+          "text": "If the prisoner successfully challenged her detention before the"
+        },
+        {
+          "start": 50700,
+          "end": 53388,
+          "text": "High Court she was entitled to immediate, unconditional release."
+        },
+        {
+          "start": 53838,
+          "end": 58038,
+          "text": "According to the IMF World Economic Outlook Database (April 2021), the level of Gross Government debt-to-GDP ratio in Canada was"
+        },
+        {
+          "start": 58158,
+          "end": 62358,
+          "text": "116.3%, in China 66.8%, in India 89.6%, in Germany 70.3%, in France 115.2% and in the United States 132.8%."
+        },
+        {
+          "start": 62808,
+          "end": 66252,
+          "text": "In Europe, where more gadolinium-containing agents are available, a classification"
+        },
+        {
+          "start": 66372,
+          "end": 68766,
+          "text": "of agents according to potential risks has been released."
+        },
+        {
+          "start": 69216,
+          "end": 72954,
+          "text": "In 2008, a new contrast agent named gadoxetate, brand name Eovist (US) or Primovist (EU),"
+        },
+        {
+          "start": 73074,
+          "end": 76896,
+          "text": "was approved for diagnostic use: This has the theoretical benefit of a dual excretion path."
+        },
+        {
+          "start": 77346,
+          "end": 81000,
+          "text": "Basel III is a framework published by the Basel Committee on Banking Supervision (BCBS)"
+        },
+        {
+          "start": 81120,
+          "end": 85068,
+          "text": "in response to the deficiencies in financial regulation revealed by the 2008 financial crisis."
+        },
+        {
+          "start": 85518,
+          "end": 89718,
+          "text": "It sets international standards and recommendations for bank capital requirements, stress tests, liquidity regulations, and"
+        },
+        {
+          "start": 89838,
+          "end": 93114,
+          "text": "leverage, with the goal of mitigating the risk of bank runs and bank failures."
+        },
+        {
+          "start": 93564,
+          "end": 95764,
+          "text": "Basel III builds upon the standards of Basel II,"
+        },
+        {
+          "start": 95884,
+          "end": 98084,
+          "text": "introduced in 2004, and Basel I, introduced in 1988."
+        },
+        {
+          "start": 98534,
+          "end": 100928,
+          "text": "The catalogue consists of a diverse range of astronomical"
+        },
+        {
+          "start": 101048,
+          "end": 103248,
+          "text": "objects, from star clusters and nebulae to galaxies."
+        },
+        {
+          "start": 103698,
+          "end": 106176,
+          "text": "For example, Messier 1 is a supernova remnant, known as the"
+        },
+        {
+          "start": 106296,
+          "end": 108732,
+          "text": "Crab Nebula, and the great spiral Andromeda Galaxy is M31."
+        },
+        {
+          "start": 109182,
+          "end": 111982,
+          "text": "Further inclusions followed."
+        },
+        {
+          "start": 112432,
+          "end": 116632,
+          "text": "The roe deer is a relatively small deer, with a body length of 95–135 cm (3 ft 1 in – 4 ft 5 in) throughout its"
+        },
+        {
+          "start": 116752,
+          "end": 120952,
+          "text": "range, and a shoulder height of 63–67 cm (2 ft 1 in – 2 ft 2 in), and an average weight of 20–25 kg (45–55 lb)."
+        },
+        {
+          "start": 121402,
+          "end": 124132,
+          "text": "In healthy populations, where population density is restricted by"
+        },
+        {
+          "start": 124252,
+          "end": 126688,
+          "text": "hunting or predators, bucks are slightly larger than does."
+        },
+        {
+          "start": 127138,
+          "end": 129826,
+          "text": "Under other conditions, males can be similar in size to females,"
+        },
+        {
+          "start": 129946,
+          "end": 132760,
+          "text": "or slightly smaller, with weights ranging from 15–35 kg (35–75 lb)."
+        },
+        {
+          "start": 133210,
+          "end": 135688,
+          "text": "Many exoplanets (especially the close-in ones) are expected"
+        },
+        {
+          "start": 135808,
+          "end": 138008,
+          "text": "to be in spin–orbit resonances higher than 1:1."
+        },
+        {
+          "start": 138458,
+          "end": 142028,
+          "text": "A Mercury-like terrestrial planet can, for example, become captured in a 3:2, 2:1, or"
+        },
+        {
+          "start": 142148,
+          "end": 146306,
+          "text": "5:2 spin–orbit resonance, with the probability of each being dependent on the orbital eccentricity."
+        },
+        {
+          "start": 146756,
+          "end": 150830,
+          "text": "The fabrication process is performed in highly specialized semiconductor fabrication plants, also"
+        },
+        {
+          "start": 150950,
+          "end": 154016,
+          "text": "called foundries or \"fabs\", with the central part being the \"clean room\"."
+        },
+        {
+          "start": 154466,
+          "end": 158162,
+          "text": "In more advanced semiconductor devices, such as modern 14/10/7 nm nodes, fabrication can"
+        },
+        {
+          "start": 158282,
+          "end": 161012,
+          "text": "take up to 15 weeks, with 11–13 weeks being the industry average."
+        },
+        {
+          "start": 161462,
+          "end": 165662,
+          "text": "Production in advanced fabrication facilities is completely automated, with automated material handling"
+        },
+        {
+          "start": 165782,
+          "end": 168764,
+          "text": "systems taking care of the transport of wafers from machine to machine."
+        },
+        {
+          "start": 169214,
+          "end": 172014,
+          "text": "Suppose there are two full bowls of cookies."
+        },
+        {
+          "start": 172464,
+          "end": 174664,
+          "text": "Bowl #1 has 10 chocolate chip and 30 plain"
+        },
+        {
+          "start": 174784,
+          "end": 176984,
+          "text": "cookies, while bowl #2 has 20 of each."
+        },
+        {
+          "start": 177434,
+          "end": 181004,
+          "text": "Fred picks a bowl at random and then picks a cookie at random, which means that there"
+        },
+        {
+          "start": 181124,
+          "end": 185156,
+          "text": "is no reason to believe Fred treats one bowl differently from another, likewise for the cookies."
+        },
+        {
+          "start": 185606,
+          "end": 188406,
+          "text": "The cookie turns out to be a plain one."
+        },
+        {
+          "start": 188856,
+          "end": 191056,
+          "text": "As to how probable it is that Fred picked it out of"
+        },
+        {
+          "start": 191176,
+          "end": 194242,
+          "text": "bowl #1, that is an example of a Bayesian inference-approachable problem."
+        },
+        {
+          "start": 194692,
+          "end": 198808,
+          "text": "A dataset of gasoline prices of BP, Caltex, Woolworths, Coles, and Gull from Perth gathered in the"
+        },
+        {
+          "start": 198928,
+          "end": 203128,
+          "text": "years 2001 to 2015 was used to show by statistical analysis the tacit collusion between these retailers."
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "license": "CC BY-SA 4.0",
+        "note": "Tests 60s sliding-window re-warm after user jumps +105s outside initial pre-translation window"
+      }
+    },
+    {
+      "id": "yt-mixed-skip-fault-180s",
+      "scenario": "same-language-skip-and-fault-recovery",
+      "targetLang": "zh-CN",
+      "durationMs": 97331,
+      "rawCueCount": 26,
+      "seekEvents": [],
+      "faults": [
+        {
+          "sentenceIndex": 3,
+          "kind": "transient-http-500-once",
+          "expectedOutcome": "retry-recovers"
+        },
+        {
+          "sentenceIndex": 7,
+          "kind": "empty-body-starvation",
+          "expectedOutcome": "visible-error-no-silent-drop"
+        }
+      ],
+      "cues": [
+        {
+          "start": 1000,
+          "end": 3814,
+          "text": "Writing in 1987 for the Yale Law School, Jonathan Macey synthesizes"
+        },
+        {
+          "start": 3934,
+          "end": 7252,
+          "text": "the history of constitutional economic analysis applied to the US Constitution."
+        },
+        {
+          "start": 7702,
+          "end": 10054,
+          "text": "Macey offers a different analysis of the US Constitution"
+        },
+        {
+          "start": 10174,
+          "end": 12694,
+          "text": "and responds critically to Beard's view of the Constitution."
+        },
+        {
+          "start": 13144,
+          "end": 16849,
+          "text": "埃爾溫·薛丁格稍後也發表幾篇關於量子糾纏的論文，並且給出「量子糾纏」這一術語。"
+        },
+        {
+          "start": 17299,
+          "end": 20099,
+          "text": "The oxygen-evolving complex is the site of water oxidation."
+        },
+        {
+          "start": 20549,
+          "end": 23573,
+          "text": "It is a metallo-oxo cluster comprising four manganese ions (in oxidation"
+        },
+        {
+          "start": 23693,
+          "end": 26171,
+          "text": "states ranging from +3 to +4) and one divalent calcium ion."
+        },
+        {
+          "start": 26621,
+          "end": 30443,
+          "text": "When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four"
+        },
+        {
+          "start": 30563,
+          "end": 33881,
+          "text": "electrons from water to a tyrosine (D1-Y161) sidechain and then to P680 itself."
+        },
+        {
+          "start": 34331,
+          "end": 39831,
+          "text": "甚至當對於兩個粒子分別做測量的時間間隔，比光波傳播於兩個測量位置所需的時間間隔還短暫之時，這現象依然發生，也就是說，量子糾纏的作用速度比光速還快。"
+        },
+        {
+          "start": 40281,
+          "end": 43053,
+          "text": "It is composed of three protein subunits, OEE1 (PsbO), OEE2 (PsbP)"
+        },
+        {
+          "start": 43173,
+          "end": 45693,
+          "text": "and OEE3 (PsbQ); a fourth PsbR peptide is associated nearby."
+        },
+        {
+          "start": 46143,
+          "end": 49501,
+          "text": "In 1941, the Article 40 procedure was restricted by the Second Amendment."
+        },
+        {
+          "start": 49951,
+          "end": 53983,
+          "text": "Prior to the amendment, a prisoner had the constitutional right to apply to any High Court judge"
+        },
+        {
+          "start": 54103,
+          "end": 57547,
+          "text": "for an enquiry into her detention, and to as many High Court judges as she wished."
+        },
+        {
+          "start": 57997,
+          "end": 60797,
+          "text": "根據量子理論，測量的效應具有瞬時性質。"
+        },
+        {
+          "start": 61247,
+          "end": 63935,
+          "text": "If the prisoner successfully challenged her detention before the"
+        },
+        {
+          "start": 64055,
+          "end": 66743,
+          "text": "High Court she was entitled to immediate, unconditional release."
+        },
+        {
+          "start": 67193,
+          "end": 71393,
+          "text": "According to the IMF World Economic Outlook Database (April 2021), the level of Gross Government debt-to-GDP ratio in Canada was"
+        },
+        {
+          "start": 71513,
+          "end": 75713,
+          "text": "116.3%, in China 66.8%, in India 89.6%, in Germany 70.3%, in France 115.2% and in the United States 132.8%."
+        },
+        {
+          "start": 76163,
+          "end": 79607,
+          "text": "In Europe, where more gadolinium-containing agents are available, a classification"
+        },
+        {
+          "start": 79727,
+          "end": 82121,
+          "text": "of agents according to potential risks has been released."
+        },
+        {
+          "start": 82571,
+          "end": 86751,
+          "text": "中華民國《公司法》第1條規定，公司是以營利為目的，依照公司法組織、登記、成立之社團法人。"
+        },
+        {
+          "start": 87201,
+          "end": 90939,
+          "text": "In 2008, a new contrast agent named gadoxetate, brand name Eovist (US) or Primovist (EU),"
+        },
+        {
+          "start": 91059,
+          "end": 94881,
+          "text": "was approved for diagnostic use: This has the theoretical benefit of a dual excretion path."
+        }
+      ],
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "license": "CC BY-SA 4.0",
+        "note": "Tests UX-13 already-target-language zero-request skip and UX-12 zero silent drops under transient + starvation faults"
+      }
+    }
+  ]
+}
