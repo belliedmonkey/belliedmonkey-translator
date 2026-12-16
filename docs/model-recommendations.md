@@ -23,8 +23,8 @@
 | 轴 | 模型 | 依据 | 为什么 |
 |---|---|---|---|
 | default | `google/gemini-3.7-flash` | default | 注册表的 defaultModel。台账降档后 2.9–3.3 秒 / 思考 0。2026-12-16 BM-Bench M2 实测综合第一（89.8% ± 1.3pp）：P_PAGE 92.6%（P50 2494ms）、实时听译纠错 P_CORRECT 80.6%（领先第二名 +33.4pp，注：FLEURS 潜在重叠待非 FLEURS 音频复核）、P_SEG 100.0%，实付 $0.0316/万字。 |
-| cheap | `google/gemini-3.1-flash-lite` | cost | 能力探针裸打单次 $0.0000065、573ms。**2026-12-16 BM-Bench M2 抓出真实参数坑**：它实际命中了 `openrouter-thinking` 的 `google/gemini` 前缀，导致推理被意外打开（108 次烧掉 26,291 思考 token，实付涨到 $0.0253/万字、P_PAGE 87.0%）。在单独排除前缀并重跑 /perf-tune 前，请勿把它当成便宜挡。 |
-| quality | `openai/gpt-5-mini` | quality | 2026-12-16 BM-Bench M2（`bm-bench-m2-mt-pareto-20261216`，`semanticHumanReview=0`）实测：**网页段落 `P_PAGE` 98.1% ± 1.5pp（并列第一）**、`entity-check` 失败率 3.0%、`威廉一世` 原文忠实度 3/3，实付 $0.0391/万字、P50 3722ms。**重要限制**：在实时听译 `P_CORRECT`（512 token 预算）上，`reasoning:{effort:low}` 仍会烧掉 448–512 思考 token，导致 15/36 次被饿死（16.7% 通过）—— 实时听译请改用 `google/gemini-3.7-flash`。 |
+| cheap | `google/gemini-3.1-flash-lite` | cost | 2026-12-16 BEL-386 已修复 `openrouter-thinking` 宽前缀误伤（将 `google/gemini` 收窄为 `google/gemini-3.7`，使本模型回落到无 reasoning 通行行）。修复前后 24 组 `P_PAGE+P_SEG` 配对实测：思考 token `5,535 → 0`（`-100%`）、P50 耗时 `1,529 → 1,036 ms`（`-32.2%`）、OpenRouter 实付 **`$0.0248 → $0.0109/万字`（便宜 56.0% / 2.27×）**，870 字正文 `$0.000698 → $0.000400` 且 `P_PAGE` 实体失误率不变。注：流式残句扣留（`P_SEG force=false`）仍弱于 `gemini-3.7-flash`。 |
+| quality | `openai/gpt-5-mini` | quality | 2026-12-16 BM-Bench M2（`bm-bench-m2-mt-pareto-20261216`，`semanticHumanReview=0`）实测：**网页段落 `P_PAGE` 98.1% ± 1.5pp（并列第一）**、`entity-check` 失败率 3.0%、`威廉一世` 原文忠实度 3/3，实付 $0.0391/万字、P50 3722ms。**BEL-386 已修复实时断句预算饿死**：M2 暴露 512 token 预算在 `P_CORRECT` 上饿死 15/36（生产 `segCall` 亦用 512，实测 `P_SEG` 饿死 2/6）；将 `segCall` 预算抬至 `1536`（`passRow` 本为 `2000`）后复测 **`P_CORRECT@1536` 12/12 与 `P_SEG@1536` 6/6 全数 `finish=stop` 且格式 100% 合规**（非思考对照 `deepseek-v4-flash`/`qwen-plus` 新增 0 token）。因 `effort:low` 单句耗时仍需 3.0–8.2s，实时听译仍首选 `google/gemini-3.7-flash`。 |
 
 **转写（「说」题）**
 
@@ -47,7 +47,7 @@
 | 轴 | 模型 | 依据 | 为什么 |
 |---|---|---|---|
 | default | `qwen-plus` | default | 注册表的 defaultModel。2026-12-16 BM-Bench M2 实测综合 76.9% ± 1.7pp（9 款模型第二）：P_PAGE 90.7%、P_CORRECT 47.2%、P_SEG 94.4%（格式 100% 合规），按公开目录价约 $0.0025/万字，思考 0。 |
-| fast | `qwen-mt-turbo` | latency | 2026-08 台账实测 268ms / 37 tok（翻译专用，不收 system 消息，不能做实时听译纠错）。**注意**：2026-12-16 现网探针返回 HTTP 404 `model_not_found`（已建跟进单重核目录）；当前中国版快且便宜的实测可用替代是 `qwen3.8-flash`（BM-Bench M2 P_PAGE 96.3%、P50 1670ms、约 $0.0011/万字）。 |
+| fast | `qwen-mt-flash` | latency | 2026-12-16（BEL-386）现网实测接替已 HTTP 404 下架的原默认 `qwen-mt-turbo`：870 字正文 **1,037–1,066 ms**（思考 0，快于 `qwen-mt-plus` 的 1,893–2,285 ms 与 `qwen-plus` 的 3,317 ms），6 条 `P_PAGE` 全 200（P50 **1,124 ms**、`entity-check` 1/6、`威廉一世` 忠实、`zh-TW` 繁中术语准确；更快的 `qwen-mt-lite` 751–770 ms 但把 `Traditional Chinese` 误译为「傳統中國」未采纳）。专用翻译模型不收 system 消息，实时听译纠错/断句请用通用快档 `qwen3.8-flash`（BM-Bench M2 `P_PAGE` 96.3%、P50 1,670 ms、约 `$0.0011/万字`）。 |
 | quality | `qwen3.8-max` | quality | 2026-12-16 BM-Bench M2（`bm-bench-m2-mt-pareto-20261216`，`semanticHumanReview=0`）实测：DashScope 侧综合质量稳健（75.9% ± 1.7pp）、**P_PAGE 96.3% ± 1.5pp**、格式 100% 合规、`entity-check` 失败率仅 2.8%（全场最低之一）、`威廉一世` 原文忠实度 3/3，关思考后思考 0、约 $0.0116/万字、P50 3071ms。 |
 
 **转写（「说」题）**
@@ -79,7 +79,7 @@
 
 ## 实测台账（全部）
 
-共 74 行。结局的含义见 `build/perf-ledger.config.js` 的文件头。
+共 78 行。结局的含义见 `build/perf-ledger.config.js` 的文件头。
 
 ### `api.openai.com`
 
@@ -118,7 +118,11 @@
 |---|---|---|---|---|---|
 | `qwen-plus` | 2026-08-20 | ⬜ 测过不写 | 基线 3175ms · 思考 0tok · 降档后 3819ms | — | 默认就不思考，没有可关的东西。加了参数也一样 —— 写进表只会是一个要跟着厂商改的负担 |
 | `qwen3-max` | 2026-08-20 | ⬜ 测过不写 | 基线 3938ms · 思考 0tok · 降档后 4017ms | — | 同 qwen-plus，默认不思考 |
-| `qwen-mt-turbo` | 2026-08-20 | ⬜ 测过不写 | 基线 383ms · 思考 0tok | — | 翻译专用模型，不思考，且本身就是最快的一档（383ms，对比 qwen-plus 509ms） |
+| `qwen-mt-turbo` | 2026-12-16 | ⚠️ 打不到 | — | — | 2026-12-16（BEL-386）现网探针与目录检查（GET /compatible-mode/v1/models，197 模型）证实已下架：HTTP 404 Model not exist（code: model_not_found）。历史记录（2026-08-20）：曾为翻译专用最快档（383ms、思考 0）。注册表 qwen_mt 默认模型与推荐快档已迁至实测可用的 qwen-mt-flash。 |
+| `qwen-mt-flash` | 2026-12-16 | ⬜ 测过不写 | 基线 1052ms · 思考 0tok · 降档后 1063ms | — | 翻译专用模型（translate-compat，2026-12-16 接替已 404 下架的 qwen-mt-turbo 成为 qwen_mt 默认模型），本身不思考，无需推理参数；安全性检查 200 证实 host 通行行不会打断它。 |
+| `qwen-mt-lite` | 2026-12-16 | ⬜ 测过不写 | 基线 761ms · 思考 0tok · 降档后 691ms | — | 翻译专用模型，最快（677–770ms）且不思考，无需推理参数；但 zh-TW 术语误译（「傳統中國」）使其不适合作为 qwen_mt 默认值。 |
+| `qwen-mt-plus` | 2026-12-16 | ⬜ 测过不写 | 基线 2089ms · 思考 0tok · 降档后 1947ms | — | 翻译专用模型，本身不思考，无需推理参数；速度慢于 qwen-mt-flash（2089ms vs 1052ms）且在 6 条 P_PAGE 抽测中 entity-fail 更高（2/6 vs 1/6）。 |
+| `qwen-mt-uni` | 2026-12-16 | ⚠️ 打不到 | — | — | 2026-12-16 在 DashScope /v1/models 目录中存在，但走 translate-compat（translation_options）直接 HTTP 400：InvalidParameter: missing required field: input.target_lang —— 与现行 translate-compat 请求形状不兼容。 |
 | `qwen-audio-3.0-asr-flash-streaming` | 2026-09-07 | 🔵 可达（参数未扫） | 基线 1558ms | — | 流式转写（ws-duplex：wss://dashscope.aliyuncs.com/api-ws/v1/inference，run-task/duplex 协议，pcm 16k 二进制帧，result-generated 逐句、sentence_end 定稿）：英文 12 分钟滞后 p50 1.20s / p90 1.56s / max 1.81s、WER 3.6%、100% 句子以标点闭合、0 断流；中文 12 分钟 p50 1.03s / p90 1.42s / max 1.72s、CER 5.2%、98.1%、0 断流。ms 记英文 p90 滞后。厂商按停顿切「句」（平均 36–50 token，常含两三句），中间态是累计文本带标点 ⇒ 产品侧用 interimCutter 提前放句。鉴权：握手 URL `?api_key=` 通过，`?apikey=`、`?Authorization=`、子协议各种写法都被拒；真 Chrome 页面源握手 + task-started 成功（scripts/asr-cors-probe.js）。**参数层面没扫过**（language_hints / 热词 / 标点参数未试）。 |
 | `qwen3.8-max` | 2026-08-30 | 🔵 可达（参数未扫） | 基线 1978ms | — | 能力探针（短句）：1.9–2.0 秒 / 131 出参 tok。长正文的**参数层面没扫过** —— 但它落在 dashscope 通行行里，会收到 enable_thinking:false（那一行由 glm-4.6 等四个模型的实测支撑）。 |
 | `qwen-audio-3.0-asr-flash` | 2026-08-30 | 🔵 可达（参数未扫） | 基线 351ms | — | 转写可达性（真 Chrome 扩展页）：351–488ms，wav 与 m4a 都逐字转对。走 transcribe-dashscope 形状（JSON + base64 data URI）。**参数层面没扫过**。 |
@@ -163,12 +167,12 @@
 | `nvidia/nemotron-3.5-lightning` | 2026-08-21 | ⬜ 测过不写 | 思考 0tok | — | 基线不思考；候选两次都 200 但正文为空（2026-08-21 全家扫，19 个厂商代表） |
 | `upstage/solar-pro4` | 2026-08-21 | ⬜ 测过不写 | 思考 0tok | — | 基线不思考；候选两次都 200 但正文为空（2026-08-21 全家扫，19 个厂商代表） |
 | `meta/muse-glimmer-30b` | 2026-08-21 | ⬜ 测过不写 | 思考 757tok | — | **唯一一个区间不重叠的**。但一个孤例不足以支撑 host 通行行，而 meta/ 前缀也不是我们会去匹配的家族（2026-08-21 全家扫，19 个厂商代表） |
-| `google/gemini-3.1-flash-lite` | 2026-08-30 | 🔵 可达（参数未扫） | 基线 573ms | — | 能力探针：573ms、单次 $0.0000065、16 出参 tok，目录里最便宜的可用文本模型之一。**参数层面没扫过**。注意它不在 openrouter-thinking 行的前缀里，所以不发降档参数。 |
+| `google/gemini-3.1-flash-lite` | 2026-12-16 | ⬜ 测过不写 | 基线 1906ms · 思考 0tok · 降档后 1756ms | — | ⚠️ **反了（BEL-386）**：基线默认就不思考（default_effort:minimal，0 tok），发 reasoning:{effort:low} 反而开启推理（201–204 tok / BM-Bench M2 烧掉 26,291 tok）。已将 openrouter-thinking 前缀收窄为 google/gemini-3.7，使本模型回落到无 reasoning 的 openrouter 通行行；显式 reasoning:{enabled:false} 亦 0 思考（供 BEL-320 目录开关安全使用）。 |
 | `openai/gpt-4o-mini-transcribe` | 2026-08-30 | 🔵 可达（参数未扫） | 基线 600ms | — | 转写可达性：600–730ms、单次 $0.000035。用系统语音念的「The quick brown fox…」逐字转对；wav 与 m4a（iOS Safari 实际产出的容器）都通过。**参数层面没扫过** —— 转写这条路目前也没有可调参数。 |
 | `openai/whisper-large-v3` | 2026-08-30 | 🔵 可达（参数未扫） | 基线 1774ms | — | 转写可达性：1774ms、单次 $0.0000064（比 gpt-4o-mini-transcribe 便宜 5 倍）。**但同一段音频它把 The 听成了 a**（返回 " a quick brown."）。**参数层面没扫过**。 |
 | `deepgram/aura-2` | 2026-08-30 | 🔵 可达（参数未扫） | 基线 1765ms | — | 朗读可达性（真 Chrome 扩展页）：1765ms、16128 字节、浏览器解码出 2.688 秒音频。90 个音色带语种后缀，无中文。⚠️ 不发 response_format 时它声明 Content-Type: audio/pcm 而 body 是 RIFF —— tts.js 的 sniffAudioType() 按魔数纠正。**参数层面没扫过**。 |
 | `openai/gpt-audio-mini` | 2026-08-30 | 🔵 可达（参数未扫） | 基线 1411ms | — | 朗读可达性（真 Chrome 扩展页）：1411ms、290444 字节 WAV、浏览器解码 6.05 秒。走 speech-audio-chat 形状（stream:true + pcm16，自己补 WAV 头）。**参数层面没扫过**。 |
-| `google/gemini-3.7-flash` | 2026-08-30 | ✅ 采纳 | 基线 13329ms · 思考 1369tok · 降档后 3152ms | `{"reasoning":{"effort":"low"}}` | 为「官网教程推荐哪个模型」而测，真 key。基线每段思考 1369 tok / 13.3 秒；降档后思考归零、2.9–3.3 秒，译文长度不变 —— 同一段快 4 倍。要紧的是它**不在** openrouter-reasoning 那行的前缀里（那行只覆盖 openai/gpt-5\|o1\|o3\|o4），所以在补上 openrouter-gemini 行之前，推荐它等于让用户拿 13 秒那一档。 |
+| `google/gemini-3.7-flash` | 2026-12-16 | ✅ 采纳 | 基线 13329ms · 思考 1369tok · 降档后 3152ms | `{"reasoning":{"effort":"low"}}` | 为「官网教程推荐哪个模型」而测，真 key。基线每段思考 1369 tok / 13.3 秒（2026-12-16 复核 782 tok / 8.1s）；降档后思考归零、2.9–3.3 秒，译文长度不变 —— 快 3–4 倍。2026-12-16（BEL-386）将 openrouter-thinking 前缀从 google/gemini 收窄为 google/gemini-3.7，既保住本模型降档，又不误伤默认不思考的 flash-lite。 |
 | `openai/gpt-oss-120b` | 2026-08-30 | ⬜ 测过不写 | 基线 2294ms · 思考 37tok · 降档后 1541ms | — | 同一轮的翻译候选。它**基线本来就几乎不思考**（19–37 tok），降档没有可拿的收益，而 minimal 反而让它思考得更多。测过、决定不写 —— 记下来是为了下一个人不会照文档把它补进参数表。同轮另一个发现：deepseek/deepseek-v4-flash-latest 被网关判为「is not a valid model ID」，那是模型清单里带 ~ 前缀的条目，不能当模型名用。 |
 | `deepgram/nova-3` | 2026-09-09 | ⬜ 测过不写 | — | — | 走 /audio/transcriptions。英文很好（3.6s 音频 $0.00026，约 $0.26/小时，比 whisper 便宜）且 verbose_json 带 segments。**但非英语上不可用**，三种参数各坏一种：不带 language ⇒ 中文回 **HTTP 200 而 text 为空**（静默失败，最坏的一种）；`language=zh` ⇒ 正确；`language=multi` ⇒ 中文变成乱码「你好、我情めいじゃ、甚tien tien chi hen buzón」，中英混说的音频里**整段中文被丢掉**只留英文；`detect_language=true` ⇒ 仍然空。而字幕那条路（asr-source.js:359）**故意不发 language** —— 媒体的语言无从得知，那是设计裁定不是疏漏。所以钉它等于让所有非英语媒体静默无字幕。同一段音频 openai/whisper-1 不带任何参数就把中英三段全部转对。⇒ 免费额度的转写档保持 openai/gpt-4o-mini-transcribe。 |
 
@@ -226,7 +230,7 @@
 
 | 模型 | 日期 | 结局 | 数字 | 采纳的参数 | 说明 |
 |---|---|---|---|---|---|
-| `kimi-k2.6` | 2026-08-21 | ✅ 采纳 | 基线 27275ms · 思考 1999tok · 降档后 3348ms | `{"thinking":{"type":"disabled"}}` | 基线两次里饿死一次（HTTP 200、正文 0 字），与 gpt-5-mini / glm-4.6 同一种坏法。五个候选里只有 thinking:disabled 有效，另外四个要么救不了要么让思考变多 —— 「名字里带 disable/false」不等于「行为是关闭」，这一条只有实测能分辨。 |
+| `kimi-k2.6` | 2026-12-16 | ✅ 采纳 | 基线 27275ms · 思考 1999tok · 降档后 3348ms | `{"thinking":{"type":"disabled"}}` | 基线会饿死/33.6s 思考 1407 tok，只有 thinking:disabled 有效（快 6.6–8 倍）。2026-12-16（BEL-386）现网复测发现服务端新增固定温度约束：发默认 temperature:0.3 直接 HTTP 400（"invalid temperature: only 0.6 is allowed for this model"，kimi-k3 同报）；在 kimi-fixed-temp 设 temperature:false 省去温度后，kimi-k2.6（5.0s / 思考 1 tok，三契约 4/4 通过）与 kimi-k3（1.9s / 思考 0）均恢复 HTTP 200。 |
 | `moonshot-v1-8k` | 2026-08-21 | ⚠️ 打不到 | — | — | 404 Not found the model moonshot-v1-8k or Permission denied —— 该型号已从国际站下架。这一行记的不是参数结论，是「注册表默认模型失效」这个事实本身。 |
 
 ### `1320551096-7zvs1q2ggu.ap-beijing.tencentscf.com`

@@ -1179,6 +1179,8 @@ const listenModel = (() => {
     const t0 = now();
     noteTranslateStart();
     try {
+      // passRow（P_CORRECT）不传自定义 budget，默认沿用 MAX_OUT_TRANSLATION（2000），
+      // 避免强制推理模型（如 OpenRouter gpt-5-mini，单句可烧 448–960 思考 tok）被 512 预算饿死（BEL-386）。
       reply = await TranslationAPI.listenPass(prompt, TranslationAPI.resolveProvider(c.tr.provider), c.tr.apiKey, c.tr.baseUrl || '', c.tr.model || '');
       if (myEpoch === acctEpoch && reply) notePumpSuccess(myGen);
     } catch (e) { reply = ''; passErr = e; if (myEpoch === acctEpoch) notePumpFailure(e, myGen); }
@@ -1278,7 +1280,11 @@ const listenModel = (() => {
     subShow(row.text, '', true);
     passRow(row);
   }
-  // 一次「断句+翻译」调用：budget 512（中转按令牌计量，够一份 JSON）；客户端 12s 截止
+  // 一次「断句+翻译」调用：budget 1536（2026-12-16 BEL-386 从 512 抬高：实测强制推理模型
+  // OpenRouter openai/gpt-5-mini 在 effort:low 下单句思考可达 448–576 tok，512 预算会在
+  // P_SEG_PROMPT 上 2/6 饿死（seg-zh-02 JSON 截断、seg-zh-03 吐 0 字）；抬至 1536 后
+  // 6/6 finish=stop 且 JSON 合规 100%，同时在非思考模型 deepseek-v4-flash / qwen-plus 上
+  // 实测新增 0 completion tokens、$0 额外费用）；客户端 12s 截止
   // （中转不代管超时，AbortController 在 direct/proxy 两条路上都在调用方这一侧）。
   function segCall(prompt) {
     const myGen = gen;
@@ -1293,7 +1299,7 @@ const listenModel = (() => {
     noteTranslateStart();
     return TranslationAPI.listenPass(prompt,
       TranslationAPI.resolveProvider(c.tr.provider), c.tr.apiKey, c.tr.baseUrl || '', c.tr.model || '',
-      { budget: 512, timeoutMs: 12000 }).then((raw) => {
+      { budget: 1536, timeoutMs: 12000 }).then((raw) => {
       if (myEpoch !== acctEpoch) throw staleAccountError();
       if (raw) notePumpSuccess(myGen);
       return raw;
