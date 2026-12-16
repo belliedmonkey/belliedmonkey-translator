@@ -25,7 +25,16 @@
       "subtitle translator",
       "video subtitle translation",
       "translate while reading",
-      "bilingual reader"
+      "bilingual reader",
+      "safari translate page",
+      "safari translation plugin",
+      "sentence mining",
+      "live subtitle translator",
+      "live caption translation",
+      "double subtitles",
+      "youtube subtitle translator",
+      "bilingual pdf translator",
+      "live translate iphone"
     ],
     "tw": [
       "雙語字幕",
@@ -36,7 +45,12 @@
       "safari 翻譯",
       "網頁雙語",
       "雙語閱讀",
-      "字幕翻譯"
+      "字幕翻譯",
+      "safari 翻譯插件",
+      "網頁翻譯插件",
+      "youtube 雙語字幕",
+      "即時字幕翻譯",
+      "雙語翻譯插件"
     ],
     "jp": [
       "同時通訳",
@@ -79,7 +93,15 @@
       "translator",
       "bilingual reading",
       "webpage translator",
-      "subtitle translator"
+      "subtitle translator",
+      "safari translate extension",
+      "safari translate page",
+      "side by side translation",
+      "dual subtitles",
+      "youtube dual subtitles",
+      "live subtitle translator",
+      "sentence mining",
+      "pdf translator"
     ]
   },
   "ios-cn": {
@@ -97,7 +119,12 @@
       "双语阅读",
       "网页双语",
       "字幕翻译",
-      "系统翻译"
+      "系统翻译",
+      "safari 翻译插件",
+      "网页翻译插件",
+      "实时字幕翻译",
+      "实时翻译",
+      "pdf 翻译"
     ]
   },
   "mac-cn": {
@@ -106,7 +133,12 @@
       "网页翻译",
       "实时字幕",
       "划词翻译",
-      "截图翻译"
+      "截图翻译",
+      "safari 翻译",
+      "网页翻译插件",
+      "双语字幕",
+      "实时字幕翻译",
+      "pdf 翻译"
     ]
   }
 }
