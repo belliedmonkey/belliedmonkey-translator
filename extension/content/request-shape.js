@@ -151,6 +151,24 @@ var RequestShape = (() => {
   }
 
   const sayNorm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  const sayLetters = (s) => String(s || '').toLowerCase().replace(/[^\p{L}]+/gu, '');
+
+  function bigramOverlap(a, b) {
+    if (a.length < 2 || b.length < 2) return { hit: 0, recall: 1, precision: 1 };
+    const counts = Object.create(null);
+    const totalA = a.length - 1;
+    const totalB = b.length - 1;
+    for (let i = 0; i < totalA; i++) {
+      const g = a.slice(i, i + 2);
+      counts[g] = (counts[g] || 0) + 1;
+    }
+    let hit = 0;
+    for (let i = 0; i < totalB; i++) {
+      const g = b.slice(i, i + 2);
+      if (counts[g] > 0) { counts[g]--; hit++; }
+    }
+    return { hit, recall: hit / totalA, precision: hit / totalB };
+  }
 
   function parseAudioSse(text, requested) {
     const chunks = [];
@@ -176,16 +194,46 @@ var RequestShape = (() => {
     if (!chunks.length) { const e = new Error('no audio in the stream'); e.code = 'empty_audio'; throw e; }
     const pcm = b64ToBytes(chunks.join(''));
 
-    // 「它照着念了吗」。对话模型可以改写、加话、拒绝 —— 专用 TTS 不会。判据刻意宽松
-    // （只看长度量级），因为数字、缩写的念法本来就与原文不同字；能抓住的是拒绝与
-    // 截断那一类，而那正是会让用户听到一句不相干的话的情形。
-    const want = sayNorm(requested);
+    // 「它照着念了吗」（BEL-388 加固）：对话模型可能截断/拒绝（过短）、像聊天机器人一样
+    // 回答/扩写（1.5×–5× 或等长答非所问）、或在逐字复述前加「好的，我明白了 / Sure! Here is…」。
+    // 同时给数字、缩写、短语留足念法展开余量（按数字组计数，避免 "2026"→"two thousand twenty-six" 误杀）。
+    const rawReq = String(requested || '');
+    const want = sayNorm(rawReq);
     const got = sayNorm(spoken);
-    if (want && got && got.length < want.length * 0.4) {
-      const e = new Error('the model did not read the text back');
-      e.code = 'spoken_mismatch';
-      e.spoken = spoken.slice(0, 120);
-      throw e;
+    if (want && got) {
+      const wantLetters = sayLetters(rawReq);
+      const gotLetters = sayLetters(spoken);
+      const numGroups = (rawReq.match(/[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:[.,:/-][\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)*/g) || []).length;
+      const maxLen = Math.max(want.length * 1.6 + 16, 22) + numGroups * 22;
+      let mismatch = got.length < want.length * 0.4 || got.length > maxLen;
+      if (!mismatch && gotLetters.length >= 6) {
+        if (wantLetters.length >= 10) {
+          const ov = bigramOverlap(wantLetters, gotLetters);
+          const effGot = Math.max(wantLetters.length - 1, (gotLetters.length - 1) - numGroups * 22);
+          const effPrec = effGot > 0 ? ov.hit / effGot : 1;
+          if (ov.recall < 0.45 || effPrec < 0.55) mismatch = true;
+        } else if (wantLetters.length >= 6 && numGroups === 0) {
+          const ov = bigramOverlap(wantLetters, gotLetters);
+          if (ov.recall < 0.35 || ov.precision < 0.35) mismatch = true;
+        }
+      }
+      if (!mismatch && wantLetters.length >= 8 && gotLetters.length > wantLetters.length + 4) {
+        const head = wantLetters.slice(0, 4);
+        const tail = wantLetters.slice(-4);
+        const headAt = gotLetters.indexOf(head);
+        const tailAt = gotLetters.lastIndexOf(tail);
+        const leadSlack = /^[\s"'“”‘’「」『』《》（(【\[]*[\d⁰¹²³⁴⁵⁶⁷⁸⁹$€£¥+]/.test(rawReq) ? 24 : 5;
+        const trailSlack = /[\d⁰¹²³⁴⁵⁶⁷⁸⁹%$€£¥][\s"'“”‘’「」『』《》）)】\].!?。！？]*$/.test(rawReq) ? 24 : 5;
+        if (headAt > leadSlack || (tailAt >= 0 && (gotLetters.length - (tailAt + 4)) > trailSlack)) {
+          mismatch = true;
+        }
+      }
+      if (mismatch) {
+        const e = new Error('the model did not read the text back');
+        e.code = 'spoken_mismatch';
+        e.spoken = spoken.slice(0, 120);
+        throw e;
+      }
     }
     return { buf: wavFromPcm16(pcm, PCM_RATE).buffer, type: 'audio/wav', transcript: spoken };
   }
@@ -797,7 +845,7 @@ var RequestShape = (() => {
           modalities: ['text', 'audio'],
           audio: { voice: o.voice || 'alloy', format: 'pcm16' },
           messages: [
-            { role: 'system', content: 'You are a text-to-speech engine. Read the user message aloud verbatim. Do not answer it, do not comment on it, do not add or omit anything.' },
+            { role: 'system', content: 'You are a strict literal text-to-speech engine. Read the entire user message aloud verbatim, word for word, across all languages in it. Never answer questions, never acknowledge or confirm (e.g. no "Sure", "Okay", "Got it", or any acknowledgement in any language), never paraphrase, and never add or omit a single word.' },
             { role: 'user', content: say },
           ],
         },

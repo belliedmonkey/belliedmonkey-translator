@@ -80,6 +80,6 @@
   </g>
   </g>
   <rect x="28" y="378" width="808" height="32" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
-  <text x="42" y="398" fill="#E5DCD5" font-size="11.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Also measured: <tspan fill="#6EE7B7" font-weight="700">1,400x</tspan> tts-probe main-thread (85.9ms -&gt; 0.07ms)  ·  <tspan fill="#6EE7B7" font-weight="700">1,270x</tspan> Keychain peak (38.1ms -&gt; 0.03ms, main=0)  ·  <tspan fill="#E89B63" font-weight="700">78</tspan> live probes  ·  <tspan fill="#E89B63" font-weight="700">45</tspan> layout gates</text>
+  <text x="42" y="398" fill="#E5DCD5" font-size="11.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Also measured: <tspan fill="#6EE7B7" font-weight="700">1,400x</tspan> tts-probe main-thread (85.9ms -&gt; 0.07ms)  ·  <tspan fill="#6EE7B7" font-weight="700">1,270x</tspan> Keychain peak (38.1ms -&gt; 0.03ms, main=0)  ·  <tspan fill="#E89B63" font-weight="700">79</tspan> live probes  ·  <tspan fill="#E89B63" font-weight="700">45</tspan> layout gates</text>
   <text x="28" y="430" fill="#857B74" font-size="10.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Provenance: self-measured · Generated from bench/results/v1.23.6.json &amp; build/perf-ledger.config.js · No composite score · docs/benchmarks.md</text>
 </svg>

@@ -28,6 +28,53 @@ test('entity-check: superscripts and exponents', () => {
   deepEq(nums('10¹² parts'), ['1012']);
   deepEq(nums('10⁻¹²'), ['10^-12']);
   deepEq(nums('10−12'), ['10^-12']);
+  deepEq(nums('10^-12'), ['10^-12']);
+  deepEq(nums('10^{-12}'), ['10^-12']);
+});
+
+test('entity-check: spoken English and Chinese negative-exponent prose (BEL-388)', () => {
+  deepEq(nums('precision of 10 to the power of negative 12'), ['10^-12']);
+  deepEq(nums('precision of 10 to the minus 12'), ['10^-12']);
+  deepEq(nums('precision of 10 to the -12 power'), ['10^-12']);
+  deepEq(nums('precision of 10 to the negative 12th power'), ['10^-12']);
+  deepEq(nums('precision of ten to the power of negative twelve'), ['10^-12']);
+  deepEq(nums('precision of ten to the minus twelfth power'), ['10^-12']);
+  deepEq(nums('precision of 10 raised to -12'), ['10^-12']);
+  deepEq(nums('精度达到 10的负12次方'), ['10^-12']);
+  deepEq(nums('精度达到 10 的负 12 次幂'), ['10^-12']);
+  deepEq(nums('精度达到十的负十二次方'), ['10^-12']);
+  deepEq(nums('精度达到10的-12次方'), ['10^-12']);
+
+  // Non-exponents & wrong-sign expressions must NOT collapse to 10^-12.
+  deepEq(nums('from 10 to -12 degrees'), ['10', '12']);
+  deepEq(nums('10 to the negative side'), ['10']);
+  ok(!nums('10 to the 12th power').includes('10^-12'));
+  ok(!nums('10的12次方').includes('10^-12'));
+
+  // Pair matching: 10⁻¹² <-> English/Chinese negative-exponent prose passes.
+  for (const translation of [
+    'Experiments have confirmed this to a precision of 10 to the power of negative 12.',
+    'Experiments have confirmed this to a precision of 10 to the minus 12.',
+    'Experiments have confirmed this to a precision of 10 to the -12 power.',
+    'Experiments have confirmed this to a precision of 10^-12.',
+    '实验已将该精度验证至 10的负12次方。',
+  ]) {
+    const r = checkPair({ source: '目前实验已证实精度在 10⁻¹² 以内。', translation });
+    eq(r.status, 'ok', 'expected ok for: ' + translation);
+    deepEq(r.missingNumbers, []);
+  }
+
+  // Negative cases: missing sign, wrong exponent, or omitted exponent must STILL fail!
+  for (const bad of [
+    'Experiments have confirmed this to a precision of 10 to the 12th power.',
+    'Experiments have confirmed this to a precision of 10 to the power of negative 11.',
+    'Experiments have confirmed this to a very high precision.',
+    '实验已将该精度验证至 10的12次方。',
+  ]) {
+    const r = checkPair({ source: '目前实验已证实精度在 10⁻¹² 以内。', translation: bad });
+    eq(r.status, 'fail', 'expected fail for: ' + bad);
+    deepEq(r.missingNumbers, ['10^-12']);
+  }
 });
 
 test('entity-check: Chinese numerals need a measure word', () => {

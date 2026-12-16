@@ -605,10 +605,16 @@ module.exports = [
     why: '转写可达性（真 Chrome 扩展页）：351–488ms，wav 与 m4a 都逐字转对。走 transcribe-dashscope 形状（JSON + base64 data URI）。**参数层面没扫过**。',
   },
   {
-    host: 'dashscope.aliyuncs.com', model: 'qwen-tts', date: '2026-08-30',
-    baseline: { ms: 2004, thinkTokens: null, outChars: 148844, finish: 'stop' },
+    host: 'dashscope.aliyuncs.com', model: 'qwen-tts', date: '2026-12-16',
+    verdict: 'unreachable',
+    why: '2026-12-16（BEL-388）现网实测 HTTP 404（232ms），服务端原话 `InvalidParameter`: `Model not exist.` —— 旧型号已从 DashScope 下架，不再可用（历史记录：2026-08-30 曾实测 2004ms / 148844B WAV 可达；默认已迁至同端点 `qwen3-tts-flash`）。',
+  },
+  {
+    host: 'dashscope.aliyuncs.com', model: 'qwen3-tts-flash', date: '2026-12-16',
+    baseline: { ms: 678, thinkTokens: null, outChars: 119084, finish: 'stop',
+      note: '中文 13 字（Cherry，usage.characters=24）：API 678ms + HTTPS OSS 下载 795ms = 1473ms，119084B 24kHz mono WAV（2.48s）；英文 43 字符（Jennifer，usage.characters=43）：API 812ms + 下载 207ms = 1019ms，138284B WAV（2.88s）' },
     verdict: 'reachable',
-    why: '朗读可达性（真 Chrome 扩展页）：2004ms、148844 字节 WAV、浏览器解码 3.1 秒。两步链路（先要音频 URL 再取字节，回包是 http:// 必须升 https）。四个音色由服务端自己列出。**参数层面没扫过**。',
+    why: '2026-12-16（BEL-388）替换已 404 的 `qwen-tts`：两步链路（`output.audio.url` 回 `http://` 升 `https://` 可直接下载 24kHz mono 16-bit WAV），API 678–812ms、含下载总计 1019–1473ms，参考目录价约 ¥0.8/万字符（本次探针 13 音色含中英完整下载合计 128 字符 ≈ $0.0014）；13 个音色（Cherry/Serena/Ethan/Chelsie/Jennifer/Ono Anna/Sohee/Emilien/Lenn/Sonrisa/Dolce/Alek/Andre）逐一实测 HTTP 200。**参数层面没扫过**。',
   },
   {
     host: 'dashscope.aliyuncs.com', model: 'glm-4.6', date: '2026-08-30',

@@ -1,0 +1,35 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bel388-tts-entity-fixes-20261216",
+  "date": "2026-12-16",
+  "linear": ["BEL-388"],
+  "track": "Track-S",
+  "provenance": "self-measured",
+  "scope": [
+    "china-default-tts-qwen3-tts-flash",
+    "parseAudioSse-chat-reply-guard",
+    "entity-check-negative-exponent-prose"
+  ],
+  "liveProbes": {
+    "dashscopeChina": {
+      "endpoint": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+      "legacyModel": { "model": "qwen-tts", "httpStatus": 404, "ms": 232, "code": "InvalidParameter", "message": "Model not exist." },
+      "replacementModel": { "model": "qwen3-tts-flash", "zhApiMs": 678, "zhTotalMs": 1473, "zhWavBytes": 119084, "enApiMs": 812, "enTotalMs": 1019, "enWavBytes": 138284, "verifiedVoices": 13 },
+      "billedChars": 128
+    },
+    "openrouterAudio": {
+      "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+      "model": "openai/gpt-audio-mini",
+      "totalCalls": 12,
+      "hallucinationsRejectedAfterFix": 4,
+      "verbatimReadingsPassedAfterFix": 3
+    }
+  },
+  "costUsd": {
+    "dashscopeListRateEst": 0.0014,
+    "openrouterExactReported": 0.0071952,
+    "total": 0.0085952,
+    "freeCredit": 0
+  },
+  "semanticHumanReview": 0
+}
