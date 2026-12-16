@@ -287,10 +287,10 @@ function buildAppBundle(outDir, log, opts) {
     '',
     // pdf.js（vendor，一个字节不改）作为**文本**编进包：App 是 file:// 的 WKWebView，模块脚本 /
     // Worker / fetch 对 file:// 一律拒绝而 blob: 三样都通（D0 探针 2026-09-11）。PdfJsLoader 看到
-    // window.__MT_PDFJS 就走 blob 路。体积 +1.8 MB，换来两宿主同构、不需要 pbxproj 加文件或 PDFKit 桥。
+    // window.__MT_PDFJS 就走 blob 路并前置垫片。体积 ~3.1 MB（现代未压缩版），换来两宿主同构与 CWS 合规，不需要 pbxproj 加文件或 PDFKit 桥。
     'window.__MT_PDFJS = ' + JSON.stringify({
-      lib: fs.readFileSync(path.join(ROOT, 'extension/vendor/pdfjs/legacy/pdf.min.mjs'), 'utf8'),
-      worker: fs.readFileSync(path.join(ROOT, 'extension/vendor/pdfjs/legacy/pdf.worker.min.mjs'), 'utf8'),
+      lib: fs.readFileSync(path.join(ROOT, 'extension/vendor/pdfjs/build/pdf.mjs'), 'utf8'),
+      worker: fs.readFileSync(path.join(ROOT, 'extension/vendor/pdfjs/build/pdf.worker.mjs'), 'utf8'),
     }) + ';',
     '',
   ];
