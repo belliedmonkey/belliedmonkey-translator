@@ -98,8 +98,8 @@ const PICKS = [
   },
   {
     platform: 'qianwen', host: 'dashscope.aliyuncs.com', capability: 'speech', axis: 'default',
-    model: 'qwen-tts', basis: 'default',
-    why: '注册表的 defaultModel。真宿主实测 2.0 秒 / 149KB / 浏览器解码 3.1 秒。**不要换成厂商主推的 qwen-audio-3.0-tts-flash** —— 那个是 WebSocket 专属，在这个 HTTP 端点上答「url error」。',
+    model: 'qwen3-tts-flash', basis: 'default',
+    why: '注册表的 defaultModel（2026-12-16 BEL-388 替换已返回 HTTP 404 `Model not exist.` 的旧 `qwen-tts`）。现网实测中文 678ms API / 1473ms 含下载（119KB、24kHz WAV 2.48s），英文 Jennifer 812ms API / 1019ms 含下载（138KB、2.88s），13 个中/英/日/韩/欧多语种音色均 200。**不要换成 `qwen-audio-3.0-tts-flash`** —— 那个是 WebSocket 专属。',
   },
   // ─────────────────────────────── DeepSeek（国际版 / 中国版都有，自带 key）
   {

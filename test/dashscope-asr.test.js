@@ -136,18 +136,17 @@ const TTS = require('../build/tts.config.js');
 describe('通义千问语音合成 — 同一地址，靠家族分开', () => {
   const e = TTS.find((x) => x.id === 'qwen_tts');
 
-  test('条目存在，型号是 HTTP 能用的那个', () => {
+  test('条目存在，型号是 HTTP 实测可用的 qwen3-tts-flash（旧 qwen-tts 已 404）', () => {
     ok(e, 'tts.config.js 里没有 qwen_tts');
-    // 厂商页主推的 qwen-audio-3.0-tts-flash 是 WebSocket 专属，在这个 HTTP 端点上
-    // 答「url error」。钉住型号，免得有人照那一页「修」成主推型号而整条路失效。
-    eq(e.defaultModel, 'qwen-tts');
+    // 2026-12-16（BEL-388）现网实测：旧型号 qwen-tts 返回 HTTP 404 "Model not exist."，
+    // 同端点 qwen3-tts-flash 返回 HTTP 200 + 24kHz WAV；qwen-audio-3.0-tts-flash 仍为 WS 专属。
+    eq(e.defaultModel, 'qwen3-tts-flash');
     eq(e.flavors.join(), 'china');
   });
 
-  test('音色表与服务端报的一致（它自己列出了允许值）', () => {
-    // 给一个不存在的音色，服务端回：
-    //   Input should be 'Cherry', 'Serena', 'Ethan' or 'Chelsie'
-    eq(e.voices.join(','), 'Cherry,Serena,Ethan,Chelsie');
+  test('音色表保留旧 4 音色并包含 qwen3-tts-flash 实测多语种音色', () => {
+    // 2026-12-16 在 dashscope.aliyuncs.com 逐一实测 HTTP 200 的 13 个音色：
+    eq(e.voices.join(','), 'Cherry,Serena,Ethan,Chelsie,Jennifer,Ono Anna,Sohee,Emilien,Lenn,Sonrisa,Dolce,Alek,Andre');
   });
 
   test('同一个 URL：朗读引擎判成语音，转写引擎判成转写', () => {
@@ -209,6 +208,76 @@ describe('会出声的对话模型 — 与专用 TTS 的差别要被判据看住
     let code = '';
     try { req.parseAudioStream(sse); } catch (err) { code = err.code; }
     eq(code, 'spoken_mismatch', '念的内容与原文量级不符时必须失败，而不是播一句不相干的话');
+  });
+
+  test('BEL-388：parseAudioSse 拦截对话式扩写（1.53×–2.03×）、前导废话与等长答非所问', () => {
+    const RS = loadRequestShape();
+    const pcm = Buffer.alloc(2400, 1).toString('base64');
+    const parse = (input, transcript) => {
+      const req = RS.build('speech-audio-chat', {
+        url: e.defaultEndpoint, apiKey: 'k', model: e.defaultModel, input, voice: 'alloy',
+      });
+      const sse = 'data: ' + JSON.stringify({ choices: [{ delta: { audio: { data: pcm, transcript } } }] }) + '\ndata: [DONE]\n';
+      try {
+        req.parseAudioStream(sse);
+        return 'ok';
+      } catch (err) {
+        return err.code || err.message;
+      }
+    };
+
+    // 1. 1.53×–2.03× 中英文聊天机器人回答（旧逻辑只看 <0.4×，全部漏放）
+    eq(parse('大肚猴翻译支持哪些离线语音模型和浏览器扩展？',
+      '大肚猴翻译支持本地离线语音朗读功能，并提供 Safari 和 Chrome 扩展。'), 'spoken_mismatch', '1.57× 中文问答必须拦截');
+    eq(parse('The meeting starts at three o\'clock in room B.',
+      'Got it, I will make sure everyone knows the meeting starts at three o\'clock in room B today.'), 'spoken_mismatch', '2.03× 英文扩写回复必须拦截');
+    eq(parse('Where is the nearest subway station?',
+      'You can find the nearest subway station two blocks north on Main Street.'), 'spoken_mismatch', '1.93× 英文指路回答必须拦截');
+    eq(parse('Why did the server return 404? Can you explain?',
+      'Sure! A 404 error means the server could not find the requested page.'), 'spoken_mismatch', 'Sure! 开头聊天回答必须拦截');
+    // 2. 现网实录：前导客套废话 / 尾部废话
+    eq(parse('今天下午三点在会议室讨论新版本的发布计划，请大家准时参加。',
+      '好的，我明白了：今天下午三点在会议室讨论新版本的发布计划，请大家准时参加。'), 'spoken_mismatch', '前导「好的，我明白了」废话必须拦截');
+    eq(parse('The system uses spaced repetition to help memory.',
+      'Sure! Here is the text: The system uses spaced repetition to help memory.'), 'spoken_mismatch', '前导 Sure! Here is 废话必须拦截');
+    eq(parse('The system uses spaced repetition to help memory.',
+      'The system uses spaced repetition to help memory. Let me know if you need anything else!'), 'spoken_mismatch', '尾部助手机器人客套必须拦截');
+    // 3. 现网实录：等长（1.00×）答非所问
+    eq(parse('今天的会议在 Tokyo 举行，请准时参加。',
+      '好的，我明白了，感谢提醒，我会确保准时参加。'), 'spoken_mismatch', '1.00× 等长答非所问必须拦截');
+    eq(parse('What time?', 'It is noon.'), 'spoken_mismatch', '短英文答非所问必须拦截');
+  });
+
+  test('BEL-388：parseAudioSse 放行中英逐字朗读、短语、数字与常见缩写念法展开', () => {
+    const RS = loadRequestShape();
+    const pcm = Buffer.alloc(2400, 1).toString('base64');
+    const parse = (input, transcript) => {
+      const req = RS.build('speech-audio-chat', {
+        url: e.defaultEndpoint, apiKey: 'k', model: e.defaultModel, input, voice: 'alloy',
+      });
+      const sse = 'data: ' + JSON.stringify({ choices: [{ delta: { audio: { data: pcm, transcript } } }] }) + '\ndata: [DONE]\n';
+      return req.parseAudioStream(sse);
+    };
+
+    // 纯英文 / 纯中文 / 中英混合逐字朗读
+    ok(parse('The quick brown fox jumps over the lazy dog.',
+      'The quick brown fox jumps over the lazy dog.').buf.byteLength > 44);
+    ok(parse('今天下午3点在会议室讨论2026年新版本的发布计划，请大家准时参加。',
+      '今天下午三点在会议室讨论二零二六年新版本的发布计划，请大家准时参加。').buf.byteLength > 44);
+    ok(parse('我们在 Tokyo 的 Shinjuku 站见面，时间是 14:30。',
+      '我们在Tokyo的Shinjuku站见面，时间是十四点三十分。').buf.byteLength > 44);
+    // 短数字 / 金额 / 科学计数法 / 缩写念法展开不得误杀
+    ok(parse('10', 'ten').buf.byteLength > 44);
+    ok(parse('2026', 'two thousand twenty-six').buf.byteLength > 44);
+    ok(parse('$19.99', 'nineteen dollars and ninety-nine cents').buf.byteLength > 44);
+    ok(parse('10⁻¹²', 'ten to the power of negative twelve').buf.byteLength > 44);
+    ok(parse('Dr. Smith', 'Doctor Smith').buf.byteLength > 44);
+    ok(parse('Dr. Smith met Prof. Lee at 14:30 in room 204.',
+      'Doctor Smith met Professor Lee at fourteen thirty in room two hundred four.').buf.byteLength > 44);
+    ok(parse('The precision reached 10⁻¹² in 2026.',
+      'The precision reached ten to the power of negative twelve in two thousand twenty-six.').buf.byteLength > 44);
+    // 服务端不回 transcript 字段时继续放行
+    ok(parse('Any sentence here.', '').buf.byteLength > 44);
   });
 
   test('一片音频都没有时报 empty_audio，而不是产出一个空 WAV', () => {
