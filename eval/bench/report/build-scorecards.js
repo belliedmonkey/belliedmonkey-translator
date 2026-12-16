@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { resolveActiveLedgerPath } = require('../validate.js');
 
 const ROOT = path.join(__dirname, '..', '..', '..');
 
@@ -375,8 +376,7 @@ function renderMtParetoSvg(mtLedger) {
 }
 
 function buildCharts(rootDir = ROOT, { write = true } = {}) {
-  const pkgVersion = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')).version;
-  const ledgerPath = path.join(rootDir, 'bench', 'results', `v${pkgVersion}.json`);
+  const ledgerPath = resolveActiveLedgerPath(rootDir);
   const ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
   const perfStats = summarizePerfLedger(rootDir);
   const layoutFixtureCount = fs.readdirSync(path.join(rootDir, 'test', 'layout', 'fixtures'))

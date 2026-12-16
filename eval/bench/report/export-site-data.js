@@ -13,7 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { checkTextHygiene } = require('../validate.js');
+const { checkTextHygiene, resolveActiveLedgerPath } = require('../validate.js');
 const { summarizePerfLedger } = require('./build-scorecards.js');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
@@ -234,7 +234,7 @@ function sanitizeChinaPickWhy(pick) {
 
 function loadInputs(rootDir = ROOT) {
   const pkgVersion = readJson(path.join(rootDir, 'package.json')).version;
-  const ledger = readJson(path.join(rootDir, 'bench', 'results', `v${pkgVersion}.json`));
+  const ledger = readJson(resolveActiveLedgerPath(rootDir));
   const modelMt = readJson(path.join(rootDir, 'bench', 'results', 'models', 'model-mt-v1.json'));
   const modelNonFleurs = readJson(path.join(rootDir, 'bench', 'results', 'models', 'model-mt-nonfleurs-v1.json'));
   const modelTts = readJson(path.join(rootDir, 'bench', 'results', 'models', 'model-tts-v1.json'));
