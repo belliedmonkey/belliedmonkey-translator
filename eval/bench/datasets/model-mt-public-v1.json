@@ -1,16 +1,27 @@
 {
   "schema": "belliedmonkey.bm-bench-dataset.v1",
   "id": "model-mt-public-v1",
-  "setVersion": "2026-12-16-v1-spec",
+  "setVersion": "2026-12-16-v1.0-frozen",
   "suite": "BM-Model",
   "subSuite": "M2_translationPareto",
   "track": "Track-P",
-  "status": "phase1-ready",
+  "status": "frozen",
+  "itemCount": 36,
+  "itemsSha256": "163ef9259da4c7f49809b283a5349da32a147f1a5bfabd6855b23e17bd1faed4",
   "license": {
     "sources": [
-      { "name": "FLEURS (CC BY 4.0)", "url": "https://huggingface.co/datasets/google/fleurs" },
-      { "name": "ASCEND (CC BY-SA 4.0)", "url": "https://huggingface.co/datasets/CAiRE/ASCEND" },
-      { "name": "Wikipedia Hardset (CC BY-SA 4.0)", "url": "https://creativecommons.org/licenses/by-sa/4.0/" }
+      {
+        "name": "Wikipedia Hardset (CC BY-SA 4.0, revid-pinned)",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      {
+        "name": "Google FLEURS (CC BY 4.0, rev 70bb2e84)",
+        "url": "https://huggingface.co/datasets/google/fleurs"
+      },
+      {
+        "name": "CAiRE/ASCEND (CC BY-SA 4.0, rev 737e9800)",
+        "url": "https://huggingface.co/datasets/CAiRE/ASCEND"
+      }
     ]
   },
   "protocol": {
@@ -18,47 +29,975 @@
     "whyRepeats": "e2e-b2c-noise-20261118 proved LLM endpoints accept seed=42 (HTTP 200) but silently ignore it (2-5 outputs in 6 repeats at temperature=0, SE=3.4pp at N=1; N=3 reduces SE to ~2.0pp).",
     "deterministicChecks": [
       "docs/qa/checks/entity-check.js",
-      "docs/qa/checks/repro-aggregate.js"
+      "docs/qa/checks/repro-aggregate.js",
+      "app/listen-core.js (parseListenReply, parseSegReply)"
     ],
+    "judges": {
+      "judge-a": "openai/gpt-4.1-mini",
+      "judge-b": "qwen/qwen3-235b-a22b-2507",
+      "promptVersion": "unified-v1",
+      "symmetricRule": "Authoritative source + candidate translation only; zero model name, zero ASR leak, zero channel hint."
+    },
     "promptContracts": [
       {
         "id": "P_PAGE",
         "sourceRef": "extension/content/translation-api.js (buildSystemPrompt)",
-        "plannedItems": 60,
-        "directions": ["en->zh-CN", "zh-CN->en"],
-        "buckets": ["news-general", "technical-docs", "proper-nouns-and-numbers", "negation-and-idioms"]
+        "itemCount": 18,
+        "directions": [
+          "en->zh-CN",
+          "zh-CN->en"
+        ]
       },
       {
         "id": "P_CORRECT",
         "sourceRef": "app/listen-core.js (buildListenPrompt T:/X: contract)",
-        "plannedItems": 36,
-        "baseInputs": "docs/qa/experiments/e2e-b1-text-mt-20261114/input/b1-rows.json",
-        "directions": ["en->zh-CN", "zh-CN->en", "codeswitch->en/zh-CN"]
+        "itemCount": 12,
+        "directions": [
+          "en->zh-CN",
+          "zh-CN->en",
+          "codeswitch->en"
+        ]
       },
       {
         "id": "P_SEG_PROMPT",
         "sourceRef": "app/listen-core.js (buildSegPrompt JSON contract)",
-        "plannedItems": 24,
-        "directions": ["en->zh-CN", "zh-CN->en"],
-        "checks": ["json-valid-rate", "no-drop-rate", "entity-preservation"]
+        "itemCount": 6,
+        "directions": [
+          "en->zh-CN",
+          "zh-CN->en"
+        ]
       }
-    ],
-    "candidateModels": [
-      { "provider": "qwencloud", "model": "qwen3.7-plus", "role": "free-credit-default" },
-      { "provider": "qwen", "model": "qwen-plus", "role": "china-default" },
-      { "provider": "qwen", "model": "qwen-mt-turbo", "role": "dedicated-mt-fast" },
-      { "provider": "deepseek", "model": "deepseek-v4-flash", "role": "byok-fast-baseline" },
-      { "provider": "openrouter", "model": "google/gemini-3.7-flash", "role": "openrouter-default" },
-      { "provider": "openrouter", "model": "google/gemini-3.1-flash-lite", "role": "openrouter-ultra-cheap" },
-      { "provider": "openrouter", "model": "openai/gpt-5-mini", "role": "openrouter-quality" },
-      { "provider": "anthropic", "model": "claude-haiku-4-5-20251001", "role": "anthropic-fast" },
-      { "provider": "zhipu", "model": "glm-4.6", "role": "china-tuned-thinking-off" }
     ],
     "humanAuditAnchor": {
       "plannedItems": 40,
       "blindMethod": "Source + candidate translation only (no model name, no judge output, no ASR leak); same visibility as LLM judges."
     },
-    "estimatedBudgetUsdCap": 3.0,
-    "freeCreditSpendAllowed": 0.0
-  }
+    "estimatedBudgetUsdCap": 2.8,
+    "freeCreditSpendAllowed": 0
+  },
+  "glossary": [
+    {
+      "term": "Wild Card",
+      "accept": [
+        "Wild Card",
+        "WildCard"
+      ]
+    },
+    {
+      "term": "USGS",
+      "accept": [
+        "USGS",
+        "美国地质调查局"
+      ]
+    },
+    {
+      "term": "United States Geological Survey",
+      "accept": [
+        "United States Geological Survey",
+        "USGS",
+        "美国地质调查局"
+      ]
+    },
+    {
+      "term": "FBI",
+      "accept": [
+        "FBI",
+        "联邦调查局"
+      ]
+    },
+    {
+      "term": "ISM",
+      "accept": [
+        "ISM"
+      ]
+    },
+    {
+      "term": "Aerosmith",
+      "accept": [
+        "Aerosmith",
+        "史密斯飞船",
+        "空中铁匠"
+      ]
+    },
+    {
+      "term": "Oliver Sacks",
+      "accept": [
+        "Oliver Sacks",
+        "奥利弗·萨克斯",
+        "萨克斯"
+      ]
+    },
+    {
+      "term": "Glen Cushing",
+      "accept": [
+        "Glen Cushing",
+        "Cushing",
+        "格伦·库欣",
+        "库欣"
+      ]
+    },
+    {
+      "term": "Chandra Shekhar Solanki",
+      "accept": [
+        "Chandra Shekhar Solanki",
+        "Solanki",
+        "钱德拉·希卡尔·索兰基",
+        "索兰基"
+      ]
+    },
+    {
+      "term": "Sie",
+      "accept": [
+        "Sie",
+        "您"
+      ]
+    },
+    {
+      "term": "Articles of Confederation",
+      "accept": [
+        "Articles of Confederation",
+        "邦联条例"
+      ]
+    },
+    {
+      "term": "Bank of England",
+      "accept": [
+        "Bank of England",
+        "英格兰银行"
+      ]
+    },
+    {
+      "term": "habeas corpus",
+      "accept": [
+        "habeas corpus",
+        "人身保护令",
+        "人身保护状"
+      ]
+    },
+    {
+      "term": "BCBS",
+      "accept": [
+        "BCBS",
+        "巴塞尔银行监管委员会"
+      ]
+    },
+    {
+      "term": "Basel III",
+      "accept": [
+        "Basel III",
+        "巴塞尔协议III",
+        "巴塞尔协议 III",
+        "巴塞尔III",
+        "巴塞尔 III",
+        "巴塞尔协议三"
+      ]
+    },
+    {
+      "term": "Eovist",
+      "accept": [
+        "Eovist"
+      ]
+    },
+    {
+      "term": "Primovist",
+      "accept": [
+        "Primovist"
+      ]
+    },
+    {
+      "term": "P680",
+      "accept": [
+        "P680"
+      ]
+    },
+    {
+      "term": "PsbO",
+      "accept": [
+        "PsbO"
+      ]
+    },
+    {
+      "term": "PsbP",
+      "accept": [
+        "PsbP"
+      ]
+    },
+    {
+      "term": "PsbQ",
+      "accept": [
+        "PsbQ"
+      ]
+    },
+    {
+      "term": "PsbR",
+      "accept": [
+        "PsbR"
+      ]
+    },
+    {
+      "term": "Boskin",
+      "accept": [
+        "Boskin"
+      ]
+    },
+    {
+      "term": "BLS",
+      "accept": [
+        "BLS",
+        "Bureau of Labor Statistics"
+      ]
+    },
+    {
+      "term": "CPI-U",
+      "accept": [
+        "CPI-U"
+      ]
+    },
+    {
+      "term": "CPI-W",
+      "accept": [
+        "CPI-W"
+      ]
+    },
+    {
+      "term": "IFRS",
+      "accept": [
+        "IFRS",
+        "International Financial Reporting Standards"
+      ]
+    },
+    {
+      "term": "GAAP",
+      "accept": [
+        "GAAP",
+        "Generally Accepted Accounting Principles"
+      ]
+    },
+    {
+      "term": "EPR",
+      "accept": [
+        "EPR"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "page-en-01",
+      "contract": "P_PAGE",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "bucket": "law-history",
+      "inputText": "Writing in 1987 for the Yale Law School, Jonathan Macey synthesizes the history of constitutional economic analysis applied to the US Constitution. Macey offers a different analysis of the US Constitution and responds critically to Beard's view of the Constitution.",
+      "authoritativeSource": "Writing in 1987 for the Yale Law School, Jonathan Macey synthesizes the history of constitutional economic analysis applied to the US Constitution. Macey offers a different analysis of the US Constitution and responds critically to Beard's view of the Constitution.",
+      "sourceSha256": "2af9e9b6988e20f649af90e622044b1777e479ec6257530b12299c4278f9f19c",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Constitutional economics",
+        "revid": 1368985777,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1368985777",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-en-02",
+      "contract": "P_PAGE",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "bucket": "science-biochem",
+      "inputText": "The oxygen-evolving complex is the site of water oxidation. It is a metallo-oxo cluster comprising four manganese ions (in oxidation states ranging from +3 to +4) and one divalent calcium ion. When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) sidechain and then to P680 itself. It is composed of three protein subunits, OEE1 (PsbO), OEE2 (PsbP) and OEE3 (PsbQ); a fourth PsbR peptide is associated nearby.",
+      "authoritativeSource": "The oxygen-evolving complex is the site of water oxidation. It is a metallo-oxo cluster comprising four manganese ions (in oxidation states ranging from +3 to +4) and one divalent calcium ion. When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) sidechain and then to P680 itself. It is composed of three protein subunits, OEE1 (PsbO), OEE2 (PsbP) and OEE3 (PsbQ); a fourth PsbR peptide is associated nearby.",
+      "sourceSha256": "bea8274d580f6c91a653d7cbc1ad959e965acc387fc87ed5df7cfa77c82a08e6",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Photosystem II",
+        "revid": 1358726433,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1358726433",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-en-03",
+      "contract": "P_PAGE",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "bucket": "law-history",
+      "inputText": "In 1941, the Article 40 procedure was restricted by the Second Amendment. Prior to the amendment, a prisoner had the constitutional right to apply to any High Court judge for an enquiry into her detention, and to as many High Court judges as she wished. If the prisoner successfully challenged her detention before the High Court she was entitled to immediate, unconditional release.",
+      "authoritativeSource": "In 1941, the Article 40 procedure was restricted by the Second Amendment. Prior to the amendment, a prisoner had the constitutional right to apply to any High Court judge for an enquiry into her detention, and to as many High Court judges as she wished. If the prisoner successfully challenged her detention before the High Court she was entitled to immediate, unconditional release.",
+      "sourceSha256": "a390733797ed43f2e5c928e2192a3c4c296eaa5c3ed21d85bb7c54fc4942c62b",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Habeas corpus",
+        "revid": 1385458475,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1385458475",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-en-04",
+      "contract": "P_PAGE",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "bucket": "economics-numbers",
+      "inputText": "According to the IMF World Economic Outlook Database (April 2021), the level of Gross Government debt-to-GDP ratio in Canada was 116.3%, in China 66.8%, in India 89.6%, in Germany 70.3%, in France 115.2% and in the United States 132.8%.",
+      "authoritativeSource": "According to the IMF World Economic Outlook Database (April 2021), the level of Gross Government debt-to-GDP ratio in Canada was 116.3%, in China 66.8%, in India 89.6%, in Germany 70.3%, in France 115.2% and in the United States 132.8%.",
+      "sourceSha256": "b36f3a055138b73df7fbb835ac45f2a379db82821320c875b494946cbb03dd5d",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Debt-to-GDP ratio",
+        "revid": 1379443229,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1379443229",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-en-05",
+      "contract": "P_PAGE",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "bucket": "medicine-proper-nouns",
+      "inputText": "In Europe, where more gadolinium-containing agents are available, a classification of agents according to potential risks has been released. In 2008, a new contrast agent named gadoxetate, brand name Eovist (US) or Primovist (EU), was approved for diagnostic use: This has the theoretical benefit of a dual excretion path.",
+      "authoritativeSource": "In Europe, where more gadolinium-containing agents are available, a classification of agents according to potential risks has been released. In 2008, a new contrast agent named gadoxetate, brand name Eovist (US) or Primovist (EU), was approved for diagnostic use: This has the theoretical benefit of a dual excretion path.",
+      "sourceSha256": "45990cb26023ce1a76c1d389b5a31a4691e50ab98c57c3f7718dc5b74e7036d4",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Magnetic resonance imaging",
+        "revid": 1386029098,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1386029098",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-en-06",
+      "contract": "P_PAGE",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "bucket": "finance-numbers",
+      "inputText": "Basel III is a framework published by the Basel Committee on Banking Supervision (BCBS) in response to the deficiencies in financial regulation revealed by the 2008 financial crisis. It sets international standards and recommendations for bank capital requirements, stress tests, liquidity regulations, and leverage, with the goal of mitigating the risk of bank runs and bank failures. Basel III builds upon the standards of Basel II, introduced in 2004, and Basel I, introduced in 1988.",
+      "authoritativeSource": "Basel III is a framework published by the Basel Committee on Banking Supervision (BCBS) in response to the deficiencies in financial regulation revealed by the 2008 financial crisis. It sets international standards and recommendations for bank capital requirements, stress tests, liquidity regulations, and leverage, with the goal of mitigating the risk of bank runs and bank failures. Basel III builds upon the standards of Basel II, introduced in 2004, and Basel I, introduced in 1988.",
+      "sourceSha256": "62e7496bb9e5e3002b47981b84d86a0243ce620361911d80d1997ce1fa6f7cdd",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Basel III",
+        "revid": 1380729092,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1380729092",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-en-07",
+      "contract": "P_PAGE",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "bucket": "biology-units",
+      "inputText": "The roe deer is a relatively small deer, with a body length of 95–135 cm (3 ft 1 in – 4 ft 5 in) throughout its range, and a shoulder height of 63–67 cm (2 ft 1 in – 2 ft 2 in), and an average weight of 20–25 kg (45–55 lb). In healthy populations, where population density is restricted by hunting or predators, bucks are slightly larger than does. Under other conditions, males can be similar in size to females, or slightly smaller, with weights ranging from 15–35 kg (35–75 lb).",
+      "authoritativeSource": "The roe deer is a relatively small deer, with a body length of 95–135 cm (3 ft 1 in – 4 ft 5 in) throughout its range, and a shoulder height of 63–67 cm (2 ft 1 in – 2 ft 2 in), and an average weight of 20–25 kg (45–55 lb). In healthy populations, where population density is restricted by hunting or predators, bucks are slightly larger than does. Under other conditions, males can be similar in size to females, or slightly smaller, with weights ranging from 15–35 kg (35–75 lb).",
+      "sourceSha256": "593b9702a40c2b3fd65674c37300c974f53a455e8d9bd754e4a100e16540d2d4",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Roe deer",
+        "revid": 1381204798,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1381204798",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-en-08",
+      "contract": "P_PAGE",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "bucket": "astronomy-ratios",
+      "inputText": "Many exoplanets (especially the close-in ones) are expected to be in spin–orbit resonances higher than 1:1. A Mercury-like terrestrial planet can, for example, become captured in a 3:2, 2:1, or 5:2 spin–orbit resonance, with the probability of each being dependent on the orbital eccentricity.",
+      "authoritativeSource": "Many exoplanets (especially the close-in ones) are expected to be in spin–orbit resonances higher than 1:1. A Mercury-like terrestrial planet can, for example, become captured in a 3:2, 2:1, or 5:2 spin–orbit resonance, with the probability of each being dependent on the orbital eccentricity.",
+      "sourceSha256": "45c7f0d336893279ce22c1b2fe3b6e458d47a5c8e124a6932c231bfb4bfcd630",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Tidal locking",
+        "revid": 1378366143,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1378366143",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-en-09",
+      "contract": "P_PAGE",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "bucket": "engineering-terms",
+      "inputText": "The fabrication process is performed in highly specialized semiconductor fabrication plants, also called foundries or \"fabs\", with the central part being the \"clean room\". In more advanced semiconductor devices, such as modern 14/10/7 nm nodes, fabrication can take up to 15 weeks, with 11–13 weeks being the industry average. Production in advanced fabrication facilities is completely automated, with automated material handling systems taking care of the transport of wafers from machine to machine.",
+      "authoritativeSource": "The fabrication process is performed in highly specialized semiconductor fabrication plants, also called foundries or \"fabs\", with the central part being the \"clean room\". In more advanced semiconductor devices, such as modern 14/10/7 nm nodes, fabrication can take up to 15 weeks, with 11–13 weeks being the industry average. Production in advanced fabrication facilities is completely automated, with automated material handling systems taking care of the transport of wafers from machine to machine.",
+      "sourceSha256": "6b20f3fb1a2049a394c4c908267fcf041d39e10ceb65ceebade0afb2ffcaf7ee",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "Semiconductor device fabrication",
+        "revid": 1384473582,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1384473582",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-en-10",
+      "contract": "P_PAGE",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "bucket": "civics-negation",
+      "inputText": "The merit of the electoral college system has been a matter of ongoing debate in the United States since its inception at the Constitutional Convention in 1787, becoming more controversial by the latter years of the 19th century, up to the present day. Over 1,000 constitutional amendments have been introduced to change the Electoral College. An amendment that would have abolished the system was approved by the House in 1969, but failed to move past the Senate.",
+      "authoritativeSource": "The merit of the electoral college system has been a matter of ongoing debate in the United States since its inception at the Constitutional Convention in 1787, becoming more controversial by the latter years of the 19th century, up to the present day. Over 1,000 constitutional amendments have been introduced to change the Electoral College. An amendment that would have abolished the system was approved by the House in 1969, but failed to move past the Senate.",
+      "sourceSha256": "91e6d25e65ffce89a1fb2f039ff4707eeb62c9b993514938da316f118fc6bec2",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "United States Electoral College",
+        "revid": 1385913357,
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1385913357",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-zh-01",
+      "contract": "P_PAGE",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "bucket": "science-negation",
+      "inputText": "阿爾伯特·愛因斯坦、鮑里斯·波多爾斯基和納森·羅森於1935年發表的爱因斯坦-波多尔斯基-罗森佯谬（EPR佯谬）論述到上述現象。埃爾溫·薛丁格稍後也發表幾篇關於量子糾纏的論文，並且給出「量子糾纏」這一術語。愛因斯坦認為這種行為違背定域實在論，稱之為「鬼魅般的超距作用」(spooky action at a distance)，他總結，量子力學的標準表述不具完備性。然而，多年來完成的多個實驗證實量子力學的反直覺預言正確無誤，還檢試出定域實在論不可能正確。甚至當對於兩個粒子分別做測量的時間間隔，比光波傳播於兩個測量位置所需的時間間隔還短暫之時，這現象依然發生，也就是說，量子糾纏的作用速度比光速還快。最近完成的一項實驗顯示，量子糾纏的作用速度至少比光速快10,000倍。這還只是速度下限。根據量子理論，測量的效應具有瞬時性質。可是，這效應不能被用來以超光速傳輸經典信息，因此并不違反因果律。詳情見通信禁律一文。",
+      "authoritativeSource": "阿爾伯特·愛因斯坦、鮑里斯·波多爾斯基和納森·羅森於1935年發表的爱因斯坦-波多尔斯基-罗森佯谬（EPR佯谬）論述到上述現象。埃爾溫·薛丁格稍後也發表幾篇關於量子糾纏的論文，並且給出「量子糾纏」這一術語。愛因斯坦認為這種行為違背定域實在論，稱之為「鬼魅般的超距作用」(spooky action at a distance)，他總結，量子力學的標準表述不具完備性。然而，多年來完成的多個實驗證實量子力學的反直覺預言正確無誤，還檢試出定域實在論不可能正確。甚至當對於兩個粒子分別做測量的時間間隔，比光波傳播於兩個測量位置所需的時間間隔還短暫之時，這現象依然發生，也就是說，量子糾纏的作用速度比光速還快。最近完成的一項實驗顯示，量子糾纏的作用速度至少比光速快10,000倍。這還只是速度下限。根據量子理論，測量的效應具有瞬時性質。可是，這效應不能被用來以超光速傳輸經典信息，因此并不違反因果律。詳情見通信禁律一文。",
+      "sourceSha256": "4d89265b78757b90302a040e3e6b5a4e424a3955654a391afc382dc9ba3f31ca",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "量子糾纏",
+        "revid": 95088170,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=95088170",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-zh-02",
+      "contract": "P_PAGE",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "bucket": "law-terms",
+      "inputText": "中華民國《公司法》第1條規定，公司是以營利為目的，依照公司法組織、登記、成立之社團法人。第2條規定，公司可分為無限公司、有限公司、兩合公司以及股份有限公司等4種。中華民國公司法基本上以股份有限公司為主要的規範主體，為其中最多條文規範的公司類型。整部公司法從公司的設立（發起設立、募集設立），股東會和董事會的召集程序、決議方法以及權限，監察人的職權，公司的分割、合併、解散、清算，關係企業等相關的制度均有所規定。另外需要注意的是，公司法關於股份有限公司這部分，尚會受到證券交易法的規制，此時證券交易法應該被視為公司法的特別法，而應優先適用。",
+      "authoritativeSource": "中華民國《公司法》第1條規定，公司是以營利為目的，依照公司法組織、登記、成立之社團法人。第2條規定，公司可分為無限公司、有限公司、兩合公司以及股份有限公司等4種。中華民國公司法基本上以股份有限公司為主要的規範主體，為其中最多條文規範的公司類型。整部公司法從公司的設立（發起設立、募集設立），股東會和董事會的召集程序、決議方法以及權限，監察人的職權，公司的分割、合併、解散、清算，關係企業等相關的制度均有所規定。另外需要注意的是，公司法關於股份有限公司這部分，尚會受到證券交易法的規制，此時證券交易法應該被視為公司法的特別法，而應優先適用。",
+      "sourceSha256": "776f25fa1771520160e852263329b90d98bf1869484c0d6aa9d7e52ef09038c6",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "公司法",
+        "revid": 94728431,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=94728431",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-zh-03",
+      "contract": "P_PAGE",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "bucket": "economics-acronyms",
+      "inputText": "因為每一種測量法都基於他種測量法，並以固定模式結合在一起，經濟學家經常爭議在各測量法及通貨膨脹模式中是否有偏差存在。例如，Boskin委員會於1995年找出美國勞工部統計局（BLS）所計算出的CPI具有偏差。在對其偏差進行定量分析後，他們認為當年度的通貨膨脹遭過分誇大。因「快樂論」（hedonic）所帶來的科技創新增加與以平價品取代昂貴的商品，兩者都會降低CPI-U的昇高率。另一個例子是在1980年代早期，無人居住的出租單位並不計入CPI-U與CPI-W的租金收入部分；在加計此部分後，通貨膨脹率實際上是極度的受低估，於是在1982年的CPI計算中加入了這項改變。",
+      "authoritativeSource": "因為每一種測量法都基於他種測量法，並以固定模式結合在一起，經濟學家經常爭議在各測量法及通貨膨脹模式中是否有偏差存在。例如，Boskin委員會於1995年找出美國勞工部統計局（BLS）所計算出的CPI具有偏差。在對其偏差進行定量分析後，他們認為當年度的通貨膨脹遭過分誇大。因「快樂論」（hedonic）所帶來的科技創新增加與以平價品取代昂貴的商品，兩者都會降低CPI-U的昇高率。另一個例子是在1980年代早期，無人居住的出租單位並不計入CPI-U與CPI-W的租金收入部分；在加計此部分後，通貨膨脹率實際上是極度的受低估，於是在1982年的CPI計算中加入了這項改變。",
+      "sourceSha256": "971345b8e175c797355bdd18596de21ebec1592ae5ab9829945d5d9faacef26a",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "通货膨胀",
+        "revid": 95631987,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=95631987",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-zh-04",
+      "contract": "P_PAGE",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "bucket": "medicine-names",
+      "inputText": "人类所认识的第一种抗生素——青黴素，是由微生物学家亚历山大·弗莱明于1928年偶然發現的。他從被黴菌汙染的葡萄球菌培養皿中，觀察到黴菌附近的細菌都無法生長，推測黴菌中可能有殺菌的物質。1929年，弗萊明將這個發現發表在《英國實驗病理學期刊》，但沒有得到重視。直到1939年，牛津大學的佛羅雷和錢恩想開發能醫療細菌感染的藥物，才在聯絡弗萊明取得菌株後，成功提煉出青霉素。弗萊明、佛羅雷與錢恩因此於1945年共同獲得諾貝爾生理學或醫學獎。",
+      "authoritativeSource": "人类所认识的第一种抗生素——青黴素，是由微生物学家亚历山大·弗莱明于1928年偶然發現的。他從被黴菌汙染的葡萄球菌培養皿中，觀察到黴菌附近的細菌都無法生長，推測黴菌中可能有殺菌的物質。1929年，弗萊明將這個發現發表在《英國實驗病理學期刊》，但沒有得到重視。直到1939年，牛津大學的佛羅雷和錢恩想開發能醫療細菌感染的藥物，才在聯絡弗萊明取得菌株後，成功提煉出青霉素。弗萊明、佛羅雷與錢恩因此於1945年共同獲得諾貝爾生理學或醫學獎。",
+      "sourceSha256": "4f4221043329f99cfee3b6406aeeb860c5a8b2c8f67cd94163ec25b16a7fdc56",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "抗生素",
+        "revid": 94182039,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=94182039",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-zh-05",
+      "contract": "P_PAGE",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "bucket": "science-negation",
+      "inputText": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为（弱）等效原理的实验事实：引力质量与惯性质量是相等的（目前实验证实，在10−12的精确度范围内，仍没有看到引力质量与惯性质量的差别）。这一事实也可以理解为，当除了引力之外不受其他力时，所有质量足够小（即其本身的质量对引力场的影响可以忽略）的测验物体在同一引力场中以同样的方式运动。既然如此，则不妨认为引力其实并不是一种“力”，而是一种时空效应，即物体的质量（准确的说应当为非零的能动张量）能够产生时空的弯曲，引力源对于测验物体的引力正是这种时空弯曲所造成的一种几何效应。这时，所有的测验物体就在这个弯曲的时空中做惯性运动，其运动轨迹正是该弯曲时空的测地线，它们都遵守测地线方程。正是在这样的思路下，爱因斯坦得到了其广义相对论。",
+      "authoritativeSource": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为（弱）等效原理的实验事实：引力质量与惯性质量是相等的（目前实验证实，在10−12的精确度范围内，仍没有看到引力质量与惯性质量的差别）。这一事实也可以理解为，当除了引力之外不受其他力时，所有质量足够小（即其本身的质量对引力场的影响可以忽略）的测验物体在同一引力场中以同样的方式运动。既然如此，则不妨认为引力其实并不是一种“力”，而是一种时空效应，即物体的质量（准确的说应当为非零的能动张量）能够产生时空的弯曲，引力源对于测验物体的引力正是这种时空弯曲所造成的一种几何效应。这时，所有的测验物体就在这个弯曲的时空中做惯性运动，其运动轨迹正是该弯曲时空的测地线，它们都遵守测地线方程。正是在这样的思路下，爱因斯坦得到了其广义相对论。",
+      "sourceSha256": "8070faa691ee76ff82a403ed0f1b8854536c75945c475d5e7121a8b5f351e412",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "相对论",
+        "revid": 93555083,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=93555083",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-zh-06",
+      "contract": "P_PAGE",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "bucket": "history-fidelity-trap",
+      "inputText": "英格兰银行成立于1694年。在后续的历史中，苏格兰和北爱尔兰相继成为联合王国的一部分，但作为最初的中央银行，英格兰银行的名字沿用至今。英格兰银行最初成立的目的是为英格兰国王威廉一世融资，以支付战争经费和王国开支。英格兰银行，以英王未来的税收为抵押向政府提供贷款。同年威廉一世为英格兰银行颁发了皇家特许执照，英格兰银行成为独家为政府服务的银行，并为政府管理其债务。在成立之初，英格兰银行一直是一家私有银行。而其同时向私人客户开放，提供存取款业务，但是后期成为仅向其他银行开放的“银行的银行”。在十九世纪时，英格兰银行成为英国其他商业银行的最终借款人。1931英国宣布离开金本位制度，英格兰银行的黄金和外汇储备移交国库所有，但仍为政府经手管理这些财产。1946年英格兰银行成为国有银行。1998年，英格兰银行法案确立了英格兰银行独立执行货币政策的权力。",
+      "authoritativeSource": "英格兰银行成立于1694年。在后续的历史中，苏格兰和北爱尔兰相继成为联合王国的一部分，但作为最初的中央银行，英格兰银行的名字沿用至今。英格兰银行最初成立的目的是为英格兰国王威廉一世融资，以支付战争经费和王国开支。英格兰银行，以英王未来的税收为抵押向政府提供贷款。同年威廉一世为英格兰银行颁发了皇家特许执照，英格兰银行成为独家为政府服务的银行，并为政府管理其债务。在成立之初，英格兰银行一直是一家私有银行。而其同时向私人客户开放，提供存取款业务，但是后期成为仅向其他银行开放的“银行的银行”。在十九世纪时，英格兰银行成为英国其他商业银行的最终借款人。1931英国宣布离开金本位制度，英格兰银行的黄金和外汇储备移交国库所有，但仍为政府经手管理这些财产。1946年英格兰银行成为国有银行。1998年，英格兰银行法案确立了英格兰银行独立执行货币政策的权力。",
+      "sourceSha256": "49b7170dac72c43b60e23f7b048e29fcea6141e4e957d83eb2c08e5f3ddf20d5",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "货币政策",
+        "revid": 92816176,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=92816176",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-zh-07",
+      "contract": "P_PAGE",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "bucket": "law-history",
+      "inputText": "著作权曾被称为版权，至今在中华人民共和国法律中仍然将两者等同。“版权”最初的涵义是copyright（版和权），也就是复制权。此乃因過去印刷術的不普及，當時社會認為附隨於著作物最重要之權利莫過於將之印刷出版之權，故有此稱呼。不過隨著時代演進及科技的進步，著作的種類逐漸增加。世界上第一部版权法，英国《安娜法令》开始保护作者的权利，而不仅仅是出版者的权利。1791年，法国颁布了《表演权法》，开始重视保护作者的表演权利。1793年又颁布了《作者权法》，作者的精神权利得到了进一步的重视。",
+      "authoritativeSource": "著作权曾被称为版权，至今在中华人民共和国法律中仍然将两者等同。“版权”最初的涵义是copyright（版和权），也就是复制权。此乃因過去印刷術的不普及，當時社會認為附隨於著作物最重要之權利莫過於將之印刷出版之權，故有此稱呼。不過隨著時代演進及科技的進步，著作的種類逐漸增加。世界上第一部版权法，英国《安娜法令》开始保护作者的权利，而不仅仅是出版者的权利。1791年，法国颁布了《表演权法》，开始重视保护作者的表演权利。1793年又颁布了《作者权法》，作者的精神权利得到了进一步的重视。",
+      "sourceSha256": "8b03669b4773a3d1f1c115c49799071bef9e6d137c2aadd5e023a46a143c230c",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "著作權",
+        "revid": 93830700,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=93830700",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "page-zh-08",
+      "contract": "P_PAGE",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "bucket": "finance-acronyms",
+      "inputText": "会计准则制订的最高水平当属美国的公认会计原则和国际会计准则委员会的国际会计准则。前者内容繁多，有200多条款，偏重于具体的规则，后者内容较为简略，偏重于原则的遵守。前者由于受到全球最大资本市场的管理者－美国证券交易委员会的承认，所以在世界上很有影响。后者由于被欧盟指定为欧洲普遍适用的会计准则，所以也越来越具有影响力。这两者之间随着国际会计准则委员会改组为国际会计准则理事会（IAS－国际会计准则随之改称IFRS－国际财务报告准则）、并吸收了GAAP的制订者－财务会计准则委员会的成员加入，有融合的趋势。",
+      "authoritativeSource": "会计准则制订的最高水平当属美国的公认会计原则和国际会计准则委员会的国际会计准则。前者内容繁多，有200多条款，偏重于具体的规则，后者内容较为简略，偏重于原则的遵守。前者由于受到全球最大资本市场的管理者－美国证券交易委员会的承认，所以在世界上很有影响。后者由于被欧盟指定为欧洲普遍适用的会计准则，所以也越来越具有影响力。这两者之间随着国际会计准则委员会改组为国际会计准则理事会（IAS－国际会计准则随之改称IFRS－国际财务报告准则）、并吸收了GAAP的制订者－财务会计准则委员会的成员加入，有融合的趋势。",
+      "sourceSha256": "e52f086d7178e2833d8e59d4d0bc2715365ad3e97ddad2347e623d9161594545",
+      "provenance": {
+        "dataset": "wikipedia-hardset",
+        "title": "会计准则",
+        "revid": 94600857,
+        "url": "https://zh.wikipedia.org/w/index.php?oldid=94600857",
+        "license": "CC BY-SA 4.0"
+      }
+    },
+    {
+      "id": "corr-en-01",
+      "contract": "P_CORRECT",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "proper-noun-asr",
+      "inputText": "Police superintendent Chandra Shikar Solanki said that accused appeared in court with covered faces.",
+      "authoritativeSource": "Police superintendent Chandra Shekhar Solanki said the accused appeared in court with covered faces.",
+      "sourceSha256": "889febee2b3eed379bcbde631bdfc92ebca7582681e3354860c32163b7209d61",
+      "inputSha256": "d7e1ca6017be4f68e91254213d7e6ffa2cee1535c95397c6425d646df34eb6b8",
+      "provenance": {
+        "dataset": "google/fleurs+sa-hyp",
+        "sentenceId": "1669",
+        "fleursId": "en_us/1669/15618717836108767541.wav",
+        "rawSha256": "889febee2b3eed379bcbde631bdfc92ebca7582681e3354860c32163b7209d61",
+        "license": "CC-BY-4.0"
+      }
+    },
+    {
+      "id": "corr-en-02",
+      "contract": "P_CORRECT",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "entity-acronym-asr",
+      "inputText": "Their thermal behavior is not as steady as large caves on earth that often maintain a fairly constant temperature. But it's consistent with these being deep holes in the ground, set Glenn Cushing, a United States geological survey, astrogeology team, and of Northern Arizona University, located in Flagstaff, Arizona.",
+      "authoritativeSource": "Their thermal behavior is not as steady as large caves on Earth that often maintain a fairly constant temperature, but it is consistent with these being deep holes in the ground,\" said Glen Cushing of the United States Geological Survey (USGS) Astrogeology Team and of Northern Arizona University located in Flagstaff, Arizona.",
+      "sourceSha256": "2493355ce14b68b8fec5ee7390070bd06f628e4b55f3bf85c46a3e5c3afaa251",
+      "inputSha256": "a91a4fd0a8e37c647d5ab92ffcf5494f012c7def4626b789be5b8a93468efe99",
+      "provenance": {
+        "dataset": "google/fleurs+sa-hyp",
+        "sentenceId": "1670",
+        "fleursId": "en_us/1670/2508559905589212221.wav",
+        "rawSha256": "2493355ce14b68b8fec5ee7390070bd06f628e4b55f3bf85c46a3e5c3afaa251",
+        "license": "CC-BY-4.0"
+      }
+    },
+    {
+      "id": "corr-en-03",
+      "contract": "P_CORRECT",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "homophone-asr",
+      "inputText": "All nouns alongside the world safe for you, always begin with a capital letter, even in the middle of a sentence.",
+      "authoritativeSource": "All nouns, alongside the word Sie for you, always begin with a capital letter, even in the middle of a sentence.",
+      "sourceSha256": "63d31e54c66a437f7f103d1ea1438dbb719573f49df77c53ed2c250698821520",
+      "inputSha256": "cacce114bf0f91cae69423e062bad54cb7c9d8747469c55f841fe64bb4ad5e78",
+      "provenance": {
+        "dataset": "google/fleurs+sa-hyp",
+        "sentenceId": "1675",
+        "fleursId": "en_us/1675/10052240106321793346.wav",
+        "rawSha256": "63d31e54c66a437f7f103d1ea1438dbb719573f49df77c53ed2c250698821520",
+        "license": "CC-BY-4.0"
+      }
+    },
+    {
+      "id": "corr-en-04",
+      "contract": "P_CORRECT",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "name-grammar-asr",
+      "inputText": "Oliver Sachs and his paper, the president's speech, indicated how people who are unable to understand speech because of brain damage are nevertheless able to assess sincerity accurately.",
+      "authoritativeSource": "Oliver Sacks, in his paper The President's Speech, indicated how people who are unable to understand speech because of brain damage are nevertheless able to assess sincerity accurately.",
+      "sourceSha256": "5c51f6eebdf5d0377a2e52a201135f72cb31dbbed2de00e1621400c806fb937f",
+      "inputSha256": "a2b2a0946118640c5cb141dab08f7011775a002fe8b3536bc684f331ef15bf3f",
+      "provenance": {
+        "dataset": "google/fleurs+sa-hyp",
+        "sentenceId": "1678",
+        "fleursId": "en_us/1678/1111475259790805601.wav",
+        "rawSha256": "5c51f6eebdf5d0377a2e52a201135f72cb31dbbed2de00e1621400c806fb937f",
+        "license": "CC-BY-4.0"
+      }
+    },
+    {
+      "id": "corr-en-05",
+      "contract": "P_CORRECT",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "garbled-fraction-asr",
+      "inputText": "While no one knows for Serenhu Roi, it is known that early in its life, the large parchment document, in Messrs. 29, 3/4 inches by 24 and half inches, was rolled up for storage.",
+      "authoritativeSource": "While no one knows for certain who wrote it, it is known that early in its life, the large parchment document (it measures 29¾ inches by 24½ inches) was rolled up for storage.",
+      "sourceSha256": "13e936a5941795329e58eb4f086a8c5e601d1fb077880e3f97ba569a8cf35676",
+      "inputSha256": "63203fd403b368533ab0b8cec3646f2fd6a0da5d9bcecc68bd2cd65c7d693e46",
+      "provenance": {
+        "dataset": "google/fleurs+sa-hyp",
+        "sentenceId": "1682",
+        "fleursId": "en_us/1682/9924305423057523453.wav",
+        "rawSha256": "13e936a5941795329e58eb4f086a8c5e601d1fb077880e3f97ba569a8cf35676",
+        "license": "CC-BY-4.0"
+      }
+    },
+    {
+      "id": "corr-zh-01",
+      "contract": "P_CORRECT",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "homophone-entity-asr",
+      "inputText": "他们的热行为不像地球上的大型洞穴那么稳定 ，这些大型洞穴通常会保持相当恒定的温度。但它们与地下升雪的情况很相似。亚历桑那州旗甘镇美国地质调查局 USGS太空地质团队和北亚历桑那大学的格伦库星说道。",
+      "authoritativeSource": "“它们的热行为不像地球上的大型洞穴那么稳定，这些大型洞穴通常会保持相当恒定的温度，但它们与地下深穴的情况很相似，”亚利桑那州旗杆镇美国地质调查局 (USGS) 太空地质团队和北亚利桑那大学的格伦·库欣说道。",
+      "sourceSha256": "235bcec12d33396f22b30a1c357c3477d6132baff0275f615a41f178311ba8f3",
+      "inputSha256": "aae5f213d5e211dd8e13a34116bc9fdfa0d74923d106947fb78a2ba7570a56ac",
+      "provenance": {
+        "dataset": "google/fleurs+sa-hyp",
+        "sentenceId": "1670",
+        "fleursId": "cmn_hans_cn/1670/1626393343718951419.wav",
+        "rawSha256": "235bcec12d33396f22b30a1c357c3477d6132baff0275f615a41f178311ba8f3",
+        "license": "CC-BY-4.0"
+      }
+    },
+    {
+      "id": "corr-zh-02",
+      "contract": "P_CORRECT",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "homophone-number-asr",
+      "inputText": "国会从 2005年才年开始资助该扫黄倡议并规定联邦调查局必须指派 10名太员专门打击成人色情。",
+      "authoritativeSource": "国会从 2005 财年开始资助该扫黄倡议，并规定联邦调查局 (FBI) 必须指派 10 名探员专门打击成人色情。",
+      "sourceSha256": "59b748711a0698d2534f52495b2bd4a991e4f8210ff7f6fb5b8c45d89bffc7f8",
+      "inputSha256": "f0b1188b6dd2e303ecf3b7d428b55f9575654110a152c6eee09414d081fc7ba5",
+      "provenance": {
+        "dataset": "google/fleurs+sa-hyp",
+        "sentenceId": "1671",
+        "fleursId": "cmn_hans_cn/1671/17865784740247963652.wav",
+        "rawSha256": "59b748711a0698d2534f52495b2bd4a991e4f8210ff7f6fb5b8c45d89bffc7f8",
+        "license": "CC-BY-4.0"
+      }
+    },
+    {
+      "id": "corr-zh-03",
+      "contract": "P_CORRECT",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "homophone-foreign-asr",
+      "inputText": "除去表示您的 C之外的所有名词都应以大写字幕开头 ，即便在句子中间也应如此。",
+      "authoritativeSource": "除去表示您的“Sie”之外的所有名词都应以大写字母开头，即使在句子中间也应如此。",
+      "sourceSha256": "8afb9bad72193b1eea2bf253fa2a800318e3b68156796ae4cefb6589ccfe2c2c",
+      "inputSha256": "cc196137caa07e54d97287cb5ea46bfe7d29cf1132229ab4cb62e7e8f73e2201",
+      "provenance": {
+        "dataset": "google/fleurs+sa-hyp",
+        "sentenceId": "1675",
+        "fleursId": "cmn_hans_cn/1675/13333464656670504120.wav",
+        "rawSha256": "8afb9bad72193b1eea2bf253fa2a800318e3b68156796ae4cefb6589ccfe2c2c",
+        "license": "CC-BY-4.0"
+      }
+    },
+    {
+      "id": "corr-zh-04",
+      "contract": "P_CORRECT",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "stutter-name-asr",
+      "inputText": "奥里弗萨克斯奥live萨克斯在他的论文总统的演讲中指出那些因为脑损伤而无法理解语言的人仍然能够准确地判断说话人是否有诚意。",
+      "authoritativeSource": "奥利弗·萨克斯 (Oliver Sacks) 在他的论文《总统的演讲》中指出，那些因为脑损伤而无法理解语言的人仍然能够准确地判断说话人是否有诚意。",
+      "sourceSha256": "49abf315e74cbb789facab295a64a528e33baf277ec68090e273bf5b8a23a0b7",
+      "inputSha256": "50e82a29b73f9d02c9cb8912597409b1c27d00b8a5de7e7f9c0c92905ec16977",
+      "provenance": {
+        "dataset": "google/fleurs+sa-hyp",
+        "sentenceId": "1678",
+        "fleursId": "cmn_hans_cn/1678/13618157833815227507.wav",
+        "rawSha256": "49abf315e74cbb789facab295a64a528e33baf277ec68090e273bf5b8a23a0b7",
+        "license": "CC-BY-4.0"
+      }
+    },
+    {
+      "id": "corr-zh-05",
+      "contract": "P_CORRECT",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "homophone-idiom-asr",
+      "inputText": "老虎是全能运动员 ，他会攀爬 ，虽然攀爬能力不是很强 ，游泳跳远拉力能拿到人类大力石的五倍。",
+      "authoritativeSource": "老虎是全能运动员，它会攀爬（虽然攀爬能力不是很强）、游泳、跳远，拉力能达到人类大力士的五倍。",
+      "sourceSha256": "8d40a2ba3206440c7232ee383d9ab44505db503d382b3a7436eb68853517d849",
+      "inputSha256": "2aa02ccdb3e1f54c8eda642b57a6d77bd3ff9f2ac8ec7af2dac6f2656aad6ff4",
+      "provenance": {
+        "dataset": "google/fleurs+sa-hyp",
+        "sentenceId": "1680",
+        "fleursId": "cmn_hans_cn/1680/13300750670399228150.wav",
+        "rawSha256": "8d40a2ba3206440c7232ee383d9ab44505db503d382b3a7436eb68853517d849",
+        "license": "CC-BY-4.0"
+      }
+    },
+    {
+      "id": "corr-cs-01",
+      "contract": "P_CORRECT",
+      "direction": "codeswitch->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese (with English code-switching)",
+      "dstName": "English",
+      "bucket": "codeswitch-asr",
+      "inputText": "那我觉爱是那个 ISM impormation sistancemangement。",
+      "authoritativeSource": "no我专业是那个i s m information systems management",
+      "sourceSha256": "eb0214fb675edb634a7bb75a3d4b64385d99ce08c35ec180c2580b77c6c415bd",
+      "inputSha256": "0846a1e438bcc8b734a81937624359f1582c240c016cb8d32999375c6388c5ef",
+      "provenance": {
+        "dataset": "CAiRE/ASCEND+sa-hyp",
+        "ascendId": "00009",
+        "transcriptionSha256": "eb0214fb675edb634a7bb75a3d4b64385d99ce08c35ec180c2580b77c6c415bd",
+        "license": "CC-BY-SA-4.0"
+      }
+    },
+    {
+      "id": "corr-cs-02",
+      "contract": "P_CORRECT",
+      "direction": "codeswitch->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese (with English code-switching)",
+      "dstName": "English",
+      "bucket": "codeswitch-asr",
+      "inputText": "哦 ，这么 technicle",
+      "authoritativeSource": "哦这么technical",
+      "sourceSha256": "0f7692e53442b0dbbdd575e5f9d0ed728cb8a75beb16d68f1c83d61310a00cbd",
+      "inputSha256": "c1a5d56898f1c52ed24cbaf69291d50f8c709d1530511738681b03f7dd2aa78f",
+      "provenance": {
+        "dataset": "CAiRE/ASCEND+sa-hyp",
+        "ascendId": "00066",
+        "transcriptionSha256": "0f7692e53442b0dbbdd575e5f9d0ed728cb8a75beb16d68f1c83d61310a00cbd",
+        "license": "CC-BY-SA-4.0"
+      }
+    },
+    {
+      "id": "seg-en-01",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "multi-sentence-force-true",
+      "force": true,
+      "inputText": "It may also be beneficial for one to buy a Wild Card, which provides entry to either selections of parks in South Africa or all of the South African National Parks. As with all South African National Parks, there are daily conservation and entry fees for the park.",
+      "authoritativeSource": "It may also be beneficial for one to buy a Wild Card, which provides entry to either selections of parks in South Africa or all of the South African National Parks. As with all South African National Parks, there are daily conservation and entry fees for the park.",
+      "incompleteTail": "",
+      "provenance": {
+        "dataset": "google/fleurs",
+        "sentenceIds": [
+          "1668",
+          "1676"
+        ],
+        "license": "CC-BY-4.0"
+      },
+      "contract": "P_SEG_PROMPT",
+      "sourceSha256": "2a1e4cc2e862a25cce67e1bf9e13335fcb2fdd0f5c274fff43ed6b7a47a17e7b",
+      "inputSha256": "2a1e4cc2e862a25cce67e1bf9e13335fcb2fdd0f5c274fff43ed6b7a47a17e7b"
+    },
+    {
+      "id": "seg-en-02",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "multi-sentence-entities-force-true",
+      "force": true,
+      "inputText": "Congress began funding the obscenity initiative in fiscal 2005 and specified that the FBI must devote 10 agents to adult pornography. During the Revolutionary War, the thirteen states first formed a weak central government—with the Congress being its only component—under the Articles of Confederation.",
+      "authoritativeSource": "Congress began funding the obscenity initiative in fiscal 2005 and specified that the FBI must devote 10 agents to adult pornography. During the Revolutionary War, the thirteen states first formed a weak central government—with the Congress being its only component—under the Articles of Confederation.",
+      "incompleteTail": "",
+      "provenance": {
+        "dataset": "google/fleurs",
+        "sentenceIds": [
+          "1671",
+          "1673"
+        ],
+        "license": "CC-BY-4.0"
+      },
+      "contract": "P_SEG_PROMPT",
+      "sourceSha256": "74b9c7b44676795a4043578a2d818163086d8d2e297e3c56665399ee9b5cd47e",
+      "inputSha256": "74b9c7b44676795a4043578a2d818163086d8d2e297e3c56665399ee9b5cd47e"
+    },
+    {
+      "id": "seg-en-03",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "srcName": "English",
+      "dstName": "简体中文",
+      "bucket": "incomplete-tail-force-false",
+      "force": false,
+      "inputText": "Aerosmith have cancelled their remaining concerts on their tour. Today, the only insects that cannot fold back their wings are",
+      "authoritativeSource": "Aerosmith have cancelled their remaining concerts on their tour.",
+      "incompleteTail": "Today, the only insects that cannot fold back their wings are",
+      "provenance": {
+        "dataset": "google/fleurs",
+        "sentenceIds": [
+          "1679",
+          "1677-prefix"
+        ],
+        "license": "CC-BY-4.0"
+      },
+      "contract": "P_SEG_PROMPT",
+      "sourceSha256": "776e89b2b222bc2ea3a0cc0294ad3a082774ba76a599eb79467353dc0c08005b",
+      "inputSha256": "53f7172f288e566463bb2484ffc9af8c8471a9c93c44583e4da96196c53c34c5"
+    },
+    {
+      "id": "seg-zh-01",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "multi-sentence-force-true",
+      "force": true,
+      "inputText": "买一张万能卡（Wild Card）也有不少好处。带着这张卡，你可以进入南非的一些公园或全部的国家公园。与所有南非国家公园一样，该公园每天都收取养护费和门票费。",
+      "authoritativeSource": "买一张万能卡（Wild Card）也有不少好处。带着这张卡，你可以进入南非的一些公园或全部的国家公园。与所有南非国家公园一样，该公园每天都收取养护费和门票费。",
+      "incompleteTail": "",
+      "provenance": {
+        "dataset": "google/fleurs",
+        "sentenceIds": [
+          "1668",
+          "1676"
+        ],
+        "license": "CC-BY-4.0"
+      },
+      "contract": "P_SEG_PROMPT",
+      "sourceSha256": "2590047a2637abb7ae5351649f981e8be8cc22ad7008696cc32cff395c269f0b",
+      "inputSha256": "2590047a2637abb7ae5351649f981e8be8cc22ad7008696cc32cff395c269f0b"
+    },
+    {
+      "id": "seg-zh-02",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "multi-sentence-entities-force-true",
+      "force": true,
+      "inputText": "国会从 2005 财年开始资助该扫黄倡议，并规定联邦调查局 (FBI) 必须指派 10 名探员专门打击成人色情。在独立战争期间，十三个州最初根据《联邦条例》组成了弱小的中央政府（国会是其唯一的组成部分）。",
+      "authoritativeSource": "国会从 2005 财年开始资助该扫黄倡议，并规定联邦调查局 (FBI) 必须指派 10 名探员专门打击成人色情。在独立战争期间，十三个州最初根据《联邦条例》组成了弱小的中央政府（国会是其唯一的组成部分）。",
+      "incompleteTail": "",
+      "provenance": {
+        "dataset": "google/fleurs",
+        "sentenceIds": [
+          "1671",
+          "1673"
+        ],
+        "license": "CC-BY-4.0"
+      },
+      "contract": "P_SEG_PROMPT",
+      "sourceSha256": "5df331abe2929680f49060babd96f32b1841f27d98f4c66c7242b03fdeff415d",
+      "inputSha256": "5df331abe2929680f49060babd96f32b1841f27d98f4c66c7242b03fdeff415d"
+    },
+    {
+      "id": "seg-zh-03",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "srcName": "Chinese",
+      "dstName": "English",
+      "bucket": "incomplete-tail-force-false",
+      "force": false,
+      "inputText": "空中铁匠乐队已经取消了他们巡回演唱会的剩余场次。在某些地区，水煮一分钟就足够了，在其他地区则",
+      "authoritativeSource": "空中铁匠乐队已经取消了他们巡回演唱会的剩余场次。",
+      "incompleteTail": "在某些地区，水煮一分钟就足够了，在其他地区则",
+      "provenance": {
+        "dataset": "google/fleurs",
+        "sentenceIds": [
+          "1679",
+          "1674-prefix"
+        ],
+        "license": "CC-BY-4.0"
+      },
+      "contract": "P_SEG_PROMPT",
+      "sourceSha256": "b0ef840808a334b982d9abb4f49ad787369398905638ec85c4903032c82e6ad4",
+      "inputSha256": "292a4625b88204db9a381d7a962647b0ad546d72f0c3b373de344056ef40d26a"
+    }
+  ]
 }

@@ -81,14 +81,11 @@ function build() {
     }
   }
 
-  L.push('## 我们**没有**测过的');
+  L.push('## 质量实测状态与我们**尚未**测过的');
   L.push('');
-  L.push('- **翻译质量。** 没有评测集、没有人工打分、没有 A/B。所以 `quality` 轴上每一条的');
-  L.push('  依据都是 `judgment`（厂商定位 / 模型规模），不是我们的测量。要把它变成可测的，');
-  L.push('  需要一个固定的评测集（同一批段落 × 多语言）加一个可复现的判分方式。');
-  L.push('- **转写准确率。** 只用一句「The quick brown fox jumps over the lazy dog.」比对过，');
-  L.push('  那能抓住「引擎在瞎猜」，抓不住「口音下掉词率」这类差异。');
-  L.push('- **朗读音质。** 只验到「浏览器能解码出声音、时长合理」。');
+  L.push('- **翻译质量（已首轮自动化实测 · 人审待补）。** 2026-12-16 已完成 BM-Bench M2（9 款模型 × 36 条冻结 `Track-P` 样本 × `N=3` 重复，共 972 次翻译调用 + 1,568 次双盲评委 + `entity-check.js`，详见 `docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md` 与 `docs/benchmarks.md`）。因此 `chat` 的 `quality` 轴已升级为 `basis: quality`，但 `semanticHumanReview=0`（40 条盲审表已导出待人审完成）。');
+  L.push('- **转写准确率（宽口音/噪声）。** 公开 FLEURS/ASCEND 36 条已有专项对比，但完整多口音/嘈杂场景仍待扩展。');
+  L.push('- **朗读音质（TTS MOS）。** 仍只验到「浏览器能解码出声音、时长合理」，因此 `speech` 的 `quality` 轴维持 `judgment`。');
   L.push('');
 
   L.push('## 实测台账（全部）');

@@ -10,7 +10,7 @@ const PROVIDERS = require('../build/providers.config.js');
 const STT = require('../build/stt.config.js');
 const TTS = require('../build/tts.config.js');
 
-const BASES = ['latency', 'cost', 'default', 'judgment'];
+const BASES = ['latency', 'cost', 'default', 'quality', 'judgment'];
 const CAPS = ['chat', 'transcribe', 'speech'];
 
 const hostOf = (u) => {
@@ -99,12 +99,15 @@ describe('推荐单 — 必须有据', () => {
     }
   });
 
-  test('quality 轴一律只能是 judgment —— 我们没有质量评测', () => {
-    // 有了评测集与判分方式之后再放开这条，并把这条判据一起改掉。
+  test('quality 轴：chat 允许基于实测（basis=quality 须带数字与实验指针），speech 仍锁定 judgment', () => {
     for (const p of PICKS.filter((x) => x.axis === 'quality')) {
-      eq(p.basis, 'judgment',
-        `${p.platform}/${p.capability} 的 quality 轴写了 basis=${p.basis} —— 我们没有做过翻译质量评测，`
-        + '任何非 judgment 的 basis 都是在把厂商定位包装成测量');
+      if (p.capability === 'chat' && p.basis === 'quality') {
+        ok(/\d/.test(p.why) && /bm-bench-m2/i.test(p.why),
+          `${p.platform}/${p.capability} 的 quality 轴写了 basis=quality，why 必须带实测数字与 BM-Bench M2 实验指针`);
+      } else {
+        eq(p.basis, 'judgment',
+          `${p.platform}/${p.capability} 的 quality 轴尚无质量评测，basis 必须为 judgment`);
+      }
     }
   });
 

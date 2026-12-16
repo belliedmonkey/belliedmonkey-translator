@@ -1,0 +1,29 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bm-bench-m2-mt-pareto-20261216",
+  "date": "2026-12-16",
+  "linear": ["BEL-381", "BEL-383"],
+  "track": "Track-P",
+  "provenance": "self-measured",
+  "dataset": "eval/bench/datasets/model-mt-public-v1.json",
+  "datasetItemsSha256": "163ef9259da4c7f49809b283a5349da32a147f1a5bfabd6855b23e17bd1faed4",
+  "runner": "eval/bench/runners/model-mt.js",
+  "resultsLedger": "bench/results/models/model-mt-v1.json",
+  "paretoChart": "bench/results/charts/bm-bench-mt-pareto.svg",
+  "modelsMeasured": 9,
+  "modelsUnavailableProbed": 5,
+  "itemsPerModel": 36,
+  "repeatsPerItem": 3,
+  "translationCalls": 972,
+  "judgeCalls": 1568,
+  "judgePromptVersion": "unified-v1",
+  "judgePromptSkeletonSha256": "2fa67bbeecf7198bdb9096d4361b400588511f6794ae243a5c3a9cbf6ca56e50",
+  "costUsd": {
+    "translations": 0.435059,
+    "judges": 0.505751,
+    "total": 0.94081,
+    "freeCredit": 0
+  },
+  "semanticHumanReview": 0,
+  "humanAuditWorksheetItems": 40
+}
