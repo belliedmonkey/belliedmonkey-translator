@@ -180,6 +180,33 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     errors.push(...checkTextHygiene(JSON.stringify(tts), 'model-tts-v1'));
   }
 
+  const ttsV2Path = path.join(rootDir, 'bench', 'results', 'models', 'model-tts-v2.json');
+  if (fs.existsSync(ttsV2Path)) {
+    const tts2 = JSON.parse(fs.readFileSync(ttsV2Path, 'utf8'));
+    if (tts2.schema !== 'belliedmonkey.bm-bench-model-tts.v2') fail('model-tts-v2: invalid schema');
+    if (!VALID_PROVENANCE.has(tts2.provenance)) fail('model-tts-v2: invalid provenance');
+    if (!VALID_TRACKS.has(tts2.datasetTrack)) fail('model-tts-v2: invalid datasetTrack');
+    if (tts2.freeCreditSpendUsd !== 0) fail('model-tts-v2: freeCreditSpendUsd must be 0');
+    if (typeof tts2.mosHumanReview !== 'number' || tts2.mosHumanReview < 0) fail('model-tts-v2: mosHumanReview invalid');
+    if (!tts2.dataset || tts2.dataset.itemCount !== 24) fail('model-tts-v2: dataset.itemCount must be 24');
+    if (!tts2.costLedgerUsd || typeof tts2.costLedgerUsd.totalUsd !== 'number' || tts2.costLedgerUsd.freeCreditUsd !== 0) {
+      fail('model-tts-v2: costLedgerUsd invalid or non-zero freeCreditUsd');
+    }
+    if (!Array.isArray(tts2.channels) || tts2.channels.length === 0) fail('model-tts-v2: channels must be non-empty');
+    if (!Array.isArray(tts2.limitations) || tts2.limitations.length === 0) fail('model-tts-v2: limitations must be non-empty');
+    errors.push(...checkTextHygiene(JSON.stringify(tts2), 'model-tts-v2'));
+  }
+
+  const mosManifestPath = path.join(rootDir, 'bench', 'results', 'models', 'tts-mos-blind-manifest.json');
+  if (fs.existsSync(mosManifestPath)) {
+    const man = JSON.parse(fs.readFileSync(mosManifestPath, 'utf8'));
+    if (man.schema !== 'belliedmonkey.bm-bench-tts-mos-manifest.v1') fail('tts-mos-blind-manifest: invalid schema');
+    if (typeof man.clipCount !== 'number' || man.clipCount < 30) fail('tts-mos-blind-manifest: clipCount must be >= 30');
+    if (!Array.isArray(man.clips) || man.clips.length !== man.clipCount) fail('tts-mos-blind-manifest: clips length mismatch');
+    if (!man.manifestSha256 || !man.sealedKeySha256) fail('tts-mos-blind-manifest: missing SHA256 hashes');
+    errors.push(...checkTextHygiene(JSON.stringify(man), 'tts-mos-blind-manifest'));
+  }
+
   const nfPath = path.join(rootDir, 'bench', 'results', 'models', 'model-mt-nonfleurs-v1.json');
   if (fs.existsSync(nfPath)) {
     const nf = JSON.parse(fs.readFileSync(nfPath, 'utf8'));

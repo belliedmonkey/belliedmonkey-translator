@@ -38,6 +38,7 @@
     "bench:web": "node eval/bench/runners/web-subtitle.js",
     "bench:docs": "node eval/bench/runners/docs-mt.js",
     "bench:tts": "node eval/bench/runners/model-tts.js",
+    "bench:tts:v2": "node eval/bench/runners/model-tts-v2.js",
     "bench:nonfleurs": "node eval/bench/runners/model-mt-nonfleurs.js",
     "bench:comp:web": "node eval/bench/runners/comp-web.js",
     "bench:learn": "node eval/bench/runners/learn.js",
