@@ -599,6 +599,8 @@ node scripts/asc.js installs 45
 | AMO 传完 `--check` 还是旧版本 | `线上版本` 只算审核通过的 | `/versions/?filter=all_with_unlisted` |
 | 门禁说 HEAD 不在 tag 上 | HEAD 往前走了（哪怕只动 scripts/） | `--worktree` 从干净树出货，别 `--allow-dirty` |
 | 官网 beta 直链 404，而发布脚本每步 ✓ | 移 tag（删远端再重打）把已发布 Release 降成 **Draft**，脚本「已存在只换资产」看不见 | 移 tag 前先 `gh release delete`；`gh-release.js` 回读现在查 isDraft + 直链 HTTP 200 |
+| CWS 报 `Violation: Red Titanium / FZSL` 拒审 | 第三方库 `legacy/build` 携带 `core-js` IE6/IE8 垫片（`ActiveXObject("htmlfile")`、`scriptTag`、`"java"+u+":"`），或混入未登记/混淆/压缩单行脚本 | `extension/vendor/` 用官方未改现代构建 + `VERSION` SHA-256 + `LICENSE`；`npm test` 与 `build.js` 同跑 `build/cws-readability-gate.js`（`test/vendor.test.js` + `test/cws-readability-gate.test.js`） |
+| patch 升版后 `bench:validate` / `npm test` 报缺 `v${pkgVersion}.json` | 升版只改 `package.json`，但未重跑模型基准；校验器强绑 `v${pkgVersion}.json` 会卡死补丁发版 | `eval/bench/validate.js` 用 `resolveActiveLedgerPath` 回落最近冻结台账 `v* <= pkgVersion`；`npm run bench:validate` + `test/bm-bench.test.js` |
 
 ## 判断口径
 

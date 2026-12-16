@@ -1624,13 +1624,16 @@ function contentSyncBytesGate(distDir) {
 
 function cwsReadabilityGate(dir, label) {
   const CWS = require('./build/cws-readability-gate.js');
-  const hits = CWS.scanDir(dir);
+  const hits = [
+    ...CWS.verifyVendorDir(path.join(SRC, 'vendor'), { allowedGeneratedVendor: {} }),
+    ...CWS.auditDir(dir, { allowedGeneratedVendor: CWS.expectedGeneratedVendor(FLAVOR, sentryInject) }),
+  ];
   if (hits.length) {
-    err(`CWS readability gate FAILED — Red Titanium / core-js IE shim pattern in ${label || path.basename(dir)}/:`);
+    err(`CWS readability & vendor integrity gate FAILED in ${label || path.basename(dir)}/:`);
     hits.slice(0, 30).forEach((h) => console.error('   ' + h));
     process.exit(1);
   }
-  log(`CWS readability gate OK (${label || path.basename(dir)}: 0 Red Titanium matches)`);
+  log(`CWS readability & vendor gate OK (${label || path.basename(dir)}: 0 matches)`);
 }
 
 contentSyncBytesGate(DIST);
