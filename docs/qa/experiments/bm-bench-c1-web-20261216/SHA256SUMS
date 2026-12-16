@@ -3,5 +3,5 @@
 91f07f2058327cbe9046a8b149e415ec926061ca3f2dcecf1ac973f61b007c1f  docs/baselines/competitive-protocol.md
 83cfb10e7e6c98842395934d18010bdc382dd179bab56298c06fa1febe1bc67a  eval/bench/datasets/competitive-web-v1.json
 2377771fbca3a377435f477050ade46b62ac54f4259649efa0b6b98fae4b692f  bench/results/competitive/vendor-reported-paid-v1.json
-98c514527ab0ad60b5c685d77c972ecbf28f3cd7359568a5cda70f337bc82375  bench/results/competitive/web-v1.json
-86e1cf2a22713696dec54b967273e26d15fdafd5414ebeb8013e526d4bf6a3ed  bench/results/charts/bm-comp-c1-web.svg
+98c514527ab0ad60b5c685d77c972ecbf28f3cd7359568a5cda70f337bc82375  docs/qa/experiments/bm-bench-c1-web-20261216/web-v1.baseline.json
+86e1cf2a22713696dec54b967273e26d15fdafd5414ebeb8013e526d4bf6a3ed  docs/qa/experiments/bm-bench-c1-web-20261216/bm-comp-c1-web.baseline.svg

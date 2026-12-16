@@ -1,0 +1,56 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bel403-404-learn-fixes-20261216",
+  "date": "2026-12-16",
+  "linear": ["BEL-403", "BEL-404"],
+  "baselineRef": {
+    "experimentId": "bm-bench-l1-learn-20261216",
+    "commit": "2bdc99f0",
+    "ledger": "bench/results/learn-v1.json"
+  },
+  "tracks": ["Track-P", "Track-S"],
+  "provenance": "self-measured",
+  "compositeScore": null,
+  "scope": [
+    "bel403-ascii-straight-quote-split-and-collision-guard",
+    "bel404-fsrs-ease-hell-and-backlog-throttling"
+  ],
+  "beforeVsAfter": {
+    "L1_1_alignCollect": {
+      "n": 64,
+      "exactMatchCount": { "before": 57, "after": 61 },
+      "exactMatchRatePct": { "before": 89.06, "after": 95.31 },
+      "corruptedSplitCount": { "before": 4, "after": 0 },
+      "corruptedSplitRatePct": { "before": 6.25, "after": 0 },
+      "embeddedQuotedExact": { "before": 4, "after": 8, "total": 8 },
+      "mismatchedSafeFallbackSpecificityPct": { "before": 100, "after": 100 },
+      "ban30ByteIdentical": true
+    },
+    "L1_4_schedulerSimulation": {
+      "easeHellAfter3LapsesStabilityDays": { "before": 0.02, "after": 0.15 },
+      "easeHellAfter3LapsesDifficulty": { "before": 9.2, "after": 8.8 },
+      "easeHellAfter3LapsesNextDayR": { "before": 0.0052, "after": 0.4954 },
+      "easeHellGoodRepsToOneDay": { "before": 16, "after": 2 },
+      "lightPeakDue90d": { "before": 705, "after": 54 },
+      "lightPeakDue180d": { "before": 1425, "after": 67 },
+      "lightKnown180d": { "before": 0, "after": 8 },
+      "lightMeanStability180d": { "before": 1.77, "after": 57.69 },
+      "heavyPeakDue90d": { "before": 3171, "after": 168 },
+      "heavyPeakDue180d": { "before": 6401, "after": 189 },
+      "heavyKnown180d": { "before": 0, "after": 80 },
+      "heavyMeanStability180d": { "before": 1.63, "after": 57.18 },
+      "lapsePeakDue90d": { "before": 649, "after": 141 },
+      "lapsePeakDue180d": { "before": 1307, "after": 179 },
+      "lapseRecoveryDays": { "before": null, "after": 7 },
+      "lapseKnown180d": { "before": 0, "after": 10 },
+      "lapseMeanStability180d": { "before": 1.63, "after": 53.42 }
+    }
+  },
+  "costUsd": {
+    "total": 0,
+    "byok": 0,
+    "freeCredit": 0
+  },
+  "humanAuditCount": 0,
+  "semanticHumanReview": 0
+}

@@ -893,7 +893,7 @@ var RequestShape = (() => {
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key, 'Api-Revision': '2026-05-20' },
         body: JSON.stringify({ model: o.model, input: [audio], generation_config: { transcription_config: tc } }),
         isForm: false,
-        extract: (d) => (d && (d.output_text || (Array.isArray(d.output) ? d.output.map((x) => x.text || '').join('') : ''))) || '',
+        extract: extractGemini,
         extractCues: extractCuesGeminiWords,
         durationOf: (d) => { const w = geminiWords(d); return w.length ? w[w.length - 1].end : null; },
         caps,
@@ -1002,6 +1002,41 @@ var RequestShape = (() => {
     }
     return out;
   }
+  function extractGemini(d) {
+    if (!d || typeof d !== 'object') return '';
+    if (typeof d.output_text === 'string' && d.output_text.trim()) return d.output_text.trim();
+    if (Array.isArray(d.output)) {
+      const out = d.output.map((x) => {
+        if (!x || typeof x !== 'object') return '';
+        if (typeof x.text === 'string') return x.text;
+        if (Array.isArray(x.content)) {
+          return x.content
+            .filter((c) => c && typeof c.text === 'string' && (c.type === undefined || c.type === 'text'))
+            .map((c) => c.text).join('');
+        }
+        return '';
+      }).join('');
+      if (out.trim()) return out.trim();
+    }
+    if (Array.isArray(d.steps)) {
+      const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u3000-\u303F\uFF01-\uFF60]/u;
+      let out = '';
+      for (const step of d.steps) {
+        if (!step || !Array.isArray(step.content)) continue;
+        for (const c of step.content) {
+          if (!c || typeof c.text !== 'string') continue;
+          if (c.type !== undefined && c.type !== 'text') continue;
+          const t = c.text.trim();
+          if (!t) continue;
+          if (!out) out = t;
+          else out += (cjk.test(out.slice(-1)) && cjk.test(t.slice(0, 1)) ? '' : ' ') + t;
+        }
+      }
+      if (out) return out;
+    }
+    return '';
+  }
+
   // Gemini 的词级标注藏在 steps[].content[].annotations[]，type=word_info；offset 形如
   // "12.345s" 或 {seconds,nanos}。递归找，不押注层级 —— 回包层级在 preview 期间变过。
   function geminiOffMs(o) {
@@ -1061,7 +1096,7 @@ var RequestShape = (() => {
     // BEL-257：凭证类别 / 归属 / 端点。translation-api 把它们传给后台做纵深检查；
     // 测试直接对它们断言，避免再抄一份 grant id 列表。
     GRANT_IDS, grantHosts, isGrantEndpoint, ownerOf, preflightError, hostOfUrl,
-    extractChat, extractMessages, extractResponses, stripThink,
+    extractChat, extractMessages, extractResponses, extractGemini, stripThink,
     DEFAULT_TEMPERATURE, DEFAULT_MAX_OUT_TRANSLATION, TRANSLATION_MAX_TOKEN_PRESETS,
     UNKNOWN, ADV_KEYS, CLAMP, translateLang, starvedByReasoning, applyReasoning,
     requestedTranslationMax,

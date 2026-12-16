@@ -679,6 +679,7 @@ async function runBelliedMonkeyScenario(cdp, baseUrl, sc, baseline, isAlreadyTar
       });
       contrastSummary = {
         defaultPaletteHex: '#56633f',
+        defaultDarkPaletteHex: '#aebf92',
         fontInheritAllPass: domAudit.fontContrastAudit.fontResults.every((f) => f.ok),
         fontResults: domAudit.fontContrastAudit.fontResults,
         contrastResults: evaluated,
@@ -849,7 +850,7 @@ function buildFreeTierCapabilityMatrix(archAudit, bmSummary) {
         openSourceAuditable: true,
         safariIosExtension: true,
         youtube60sPreTranslation: true,
-        adaptiveDarkModeContrastDefault: false,
+        adaptiveDarkModeContrastDefault: Boolean(bmSummary.darkModeDefaultWcagAaPass),
         freeTierMandatorySubscriptionUsd: 0,
       },
       selfMeasuredHighlights: {
@@ -861,7 +862,9 @@ function buildFreeTierCapabilityMatrix(archAudit, bmSummary) {
         subtitle60sHitRatePct: bmSummary.subtitleSteadyHitFastPct,
         darkModeDefaultContrastRatio: bmSummary.darkModeDefaultContrastRatio,
       },
-      notes: 'Free extension needs no login and ships direct BYOK across ' + archAudit.globalDirectByokProviders + ' global / ' + archAudit.chinaDirectByokProviders + ' China providers plus optional $0.20 signed-in relay trial. Honest measured gap: default #56633f fails WCAG AA on #121212 dark surfaces until adaptive dark-mode contrast ships.',
+      notes: bmSummary.darkModeDefaultWcagAaPass
+        ? `Free extension needs no login and ships direct BYOK across ${archAudit.globalDirectByokProviders} global / ${archAudit.chinaDirectByokProviders} China providers plus optional $0.20 signed-in relay trial. Default webpage translation color adapts automatically to dark surfaces (${bmSummary.darkModeDefaultContrastRatio}:1 on #121212 vs ${bmSummary.lightModeDefaultContrastRatio}:1 on #ffffff, both WCAG AA).`
+        : 'Free extension needs no login and ships direct BYOK across ' + archAudit.globalDirectByokProviders + ' global / ' + archAudit.chinaDirectByokProviders + ' China providers plus optional $0.20 signed-in relay trial. Honest measured gap: default #56633f fails WCAG AA on #121212 dark surfaces until adaptive dark-mode contrast ships.',
     },
     {
       id: 'chrome-native-translate',
@@ -1001,7 +1004,8 @@ function renderCompWebSvg(report) {
     const isGap = !sc.pass;
     let detail = isGap ? 'GAP' : 'PASS';
     if (sc.scenarioId === 'c11-09-dark-mode-contrast' && sc.contrastSummary) {
-      detail = `${sc.contrastSummary.contrastResults.find((x) => x.surface === 'dark')?.contrastRatio}:1 GAP`;
+      const darkRatio = sc.contrastSummary.contrastResults.find((x) => x.surface === 'dark')?.contrastRatio;
+      detail = isGap ? `${darkRatio}:1 GAP` : `${darkRatio}:1 AA`;
     } else if (sc.scenarioId === 'c11-06-mixed-cjk-en' && isGap) {
       detail = `${sc.leakedNotRequestedCount || 1} LEAK`;
     } else if (sc.scenarioId === 'c11-08-long-article-viewport' && sc.viewportMetrics) {
@@ -1063,6 +1067,10 @@ function renderCompWebSvg(report) {
     </g>`;
   }).join('');
 
+  const bottomGapSvg = sm.darkModeDefaultWcagAaPass
+    ? `<text x="42" y="536" fill="#FCA5A5" font-size="10.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Remaining gaps: (1) Mixed ZH+22-ch EN exceeds FLOOR=8 · (2) Unmarked .katex-html in prompt. <tspan fill="#6EE7B7" font-weight="700">Dark #121212 fixed: ${escXml(String(sm.darkModeDefaultContrastRatio))}:1 AA</tspan> (was 2.90:1).</text>`
+    : `<text x="42" y="536" fill="#FCA5A5" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Honest gaps caught: (1) Dark #121212 default #56633f = <tspan font-weight="700">${escXml(String(sm.darkModeDefaultContrastRatio))}:1</tspan> (&lt;4.5:1 AA; light=${escXml(String(sm.lightModeDefaultContrastRatio))}:1) · (2) Mixed ZH+22-ch EN term exceeds FLOOR=8.</text>`;
+
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="BM-Comp C1.1 Webpage Bilingual Layout Self-Measured Results and Free-Tier Capability Matrix">
   <rect width="${W}" height="${H}" rx="14" fill="#161311" stroke="#2E2723" stroke-width="1.2"/>
   <rect x="28" y="20" width="114" height="22" rx="11" fill="#2F1F16" stroke="#C67139" stroke-width="1"/>
@@ -1095,7 +1103,7 @@ function renderCompWebSvg(report) {
   <!-- Bottom summary callout -->
   <rect x="28" y="492" width="904" height="58" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
   <text x="42" y="514" fill="#E5DCD5" font-size="10.8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Measured wins: <tspan fill="#6EE7B7" font-weight="700">${sm.allScenariosPassed}/${sm.allScenariosTotal}</tspan> C1.1 pass · <tspan fill="#6EE7B7" font-weight="700">${sm.bilingualSourceRetentionPct}%</tspan> source retained · <tspan fill="#6EE7B7" font-weight="700">0</tspan> overflow · <tspan fill="#6EE7B7" font-weight="700">${sm.interactionPreservationPct}%</tspan> UX-15 · <tspan fill="#6EE7B7" font-weight="700">${sm.longArticleFirstViewportSettledMs}ms</tspan> 4k-word 1st-view · <tspan fill="#6EE7B7" font-weight="700">${sm.subtitleSteadyHitFastPct}%</tspan> 60s YT hit.</text>
-  <text x="42" y="536" fill="#FCA5A5" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Honest gaps caught: (1) Dark #121212 default #56633f = <tspan font-weight="700">${escXml(String(sm.darkModeDefaultContrastRatio))}:1</tspan> (&lt;4.5:1 AA; light=${escXml(String(sm.lightModeDefaultContrastRatio))}:1) · (2) Mixed ZH+22-ch EN term exceeds FLOOR=8.</text>
+  ${bottomGapSvg}
 
   <text x="28" y="576" fill="#857B74" font-size="9.4" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Caveat: Paid-tier vendor benchmarks (DeepL Pro, BabelDOC, Gemini Live, HY-MT, Seed LiveInterpret, FSRS) are isolated in vendor-reported-paid-v1.json and NEVER blended here.</text>
   <text x="28" y="594" fill="#857B74" font-size="9.4" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Generated ${escXml(report.generatedOn)} · costUsd=$0.00 · freeCreditSpendUsd=$0.00 · compositeScore=null · bench/results/competitive/web-v1.json · docs/baselines/competitive-protocol.md</text>
@@ -1359,7 +1367,9 @@ async function runBenchmark({
       },
       belliedMonkey: {
         version: envMeta.appVersion,
-        configMode: 'out-of-the-box-default (textColor=#56633f, offline deterministic Fetch mock, telemetry=false)',
+        configMode: bmSummary.darkModeDefaultWcagAaPass
+          ? 'out-of-the-box-default (adaptive light=#56633f / dark=#aebf92, offline deterministic Fetch mock, telemetry=false)'
+          : 'out-of-the-box-default (textColor=#56633f, offline deterministic Fetch mock, telemetry=false)',
         summary: bmSummary,
         scenarios: allBmScenarios,
       },
@@ -1396,9 +1406,15 @@ async function runBenchmark({
         competitor: 'Immersive Translate (Free & Pro)',
         chinaAvailable: true,
         regionScope: 'both',
-        area: 'Adaptive dark-mode contrast, 10+ display presets, broader video/comic/EPUB site coverage',
-        detail: `In our own live C1.1 dark-mode test (#121212), BelliedMonkey's out-of-the-box default textColor (#56633f) measured ${bmSummary.darkModeDefaultContrastRatio}:1 (< 4.5:1 WCAG AA), whereas Immersive Translate ships multiple dark-mode-safe bilingual styling presets (underline, dashed, highlight, adaptive opacity) and covers Netflix, Bilibili, Coursera, manga images, and EPUBs.`,
-        actionableGapForBelliedMonkey: 'Compute background luminance on the target node/ancestor and automatically switch to a high-contrast light tint (e.g. #ccdbb2 -> ~12.8:1 on #121212) when default textColor falls below WCAG AA 4.5:1.',
+        area: bmSummary.darkModeDefaultWcagAaPass
+          ? '10+ bilingual display presets, broader video/comic/EPUB site coverage'
+          : 'Adaptive dark-mode contrast, 10+ display presets, broader video/comic/EPUB site coverage',
+        detail: bmSummary.darkModeDefaultWcagAaPass
+          ? `After BEL-405, BelliedMonkey's out-of-the-box default adapts on dark #121212 (${bmSummary.darkModeDefaultContrastRatio}:1 WCAG AA, light #ffffff ${bmSummary.lightModeDefaultContrastRatio}:1), closing the default contrast gap; however, Immersive Translate still ships 10+ bilingual styling presets (underline, dashed, highlight, adaptive opacity) and covers Netflix, Bilibili, Coursera, manga images, and EPUBs.`
+          : `In our own live C1.1 dark-mode test (#121212), BelliedMonkey's out-of-the-box default textColor (#56633f) measured ${bmSummary.darkModeDefaultContrastRatio}:1 (< 4.5:1 WCAG AA), whereas Immersive Translate ships multiple dark-mode-safe bilingual styling presets (underline, dashed, highlight, adaptive opacity) and covers Netflix, Bilibili, Coursera, manga images, and EPUBs.`,
+        actionableGapForBelliedMonkey: bmSummary.darkModeDefaultWcagAaPass
+          ? 'Expand optional bilingual styling presets and media/document surface coverage while preserving GPL-3.0 local BYOK defaults.'
+          : 'Compute background luminance on the target node/ancestor and automatically switch to a high-contrast light tint (e.g. #ccdbb2 -> ~12.8:1 on #121212) when default textColor falls below WCAG AA 4.5:1.',
       },
       {
         battleground: 'C1.1',

@@ -444,20 +444,23 @@ async function runL1_1(ds) {
   const passOn = await runPagePass('on');
   const passThrowing = await runPagePass('throwing');
 
-  const findings = [
-    {
+  const findings = [];
+  if (corruptedSplitCount > 0) {
+    findings.push({
       severity: 'high',
       code: 'PROD_SPLIT_ASCII_QUOTE_DETACH',
       file: 'extension/content/learn-model.js:373',
       summary: `ASCII straight quote (") is included in OPENERS, ripping closing straight quotes onto the next segment and breaking Rule ②b lowercase continuation on ${corruptedSplitCount}/4 ASCII-quoted adversarial pairs (${corruptedIds.map((x) => x.id).join(', ')}). Curly typographic quotes (“…”) pass 4/4.`,
-    },
-    {
+    });
+  }
+  if (safeFallbackIds.includes('al-num-03') || safeFallbackIds.includes('al-num-04')) {
+    findings.push({
       severity: 'medium',
       code: 'PROD_SPLIT_MID_SENTENCE_ABBR',
       file: 'extension/content/learn-model.js:429',
       summary: 'Rule ① requires !/\\s/.test(s), so it only repairs paragraph-initial abbreviations (Dr.) and misses mid-sentence abbreviations (Prof., e.g.) — fails safely to keep_whole (0 corruption, recall loss on al-num-03, al-num-04).',
-    },
-  ];
+    });
+  }
 
   return {
     provenance: 'self-measured',
@@ -1366,14 +1369,18 @@ function runL1_4() {
   const totalCapViolations = Object.values(profiles).reduce((a, p) => a + p.dailyNewCapViolations, 0);
   const totalRunViolations = Object.values(profiles).reduce((a, p) => a + p.maxSourceRunViolations, 0);
 
-  const findings = [
-    {
+  const findings = [];
+  if (easeHellGoodRepsToOneDay > 3
+    || profiles.light_10_per_day.day180.peakDailyDueLoad > 200
+    || profiles.heavy_50_per_day.day180.peakDailyDueLoad > 600
+    || profiles.lapse_7d_comeback.lapseRecoveryDays === null) {
+    findings.push({
       severity: 'high',
       code: 'PROD_SCHEDULER_EASE_HELL_AND_AVALANCHE',
       file: 'extension/content/learn-scheduler.js:57-89,230-244',
-      summary: `180d simulation uncovered an SRS review avalanche + ease-hell trap: (1) 3 consecutive lapses drop stability to s=${trapS}d (29 min, next-day R=${trapNextDayR}) and ratchet difficulty to d=${trapD} where DELTA_D[2]=0 never lowers d on Good — requiring ${easeHellGoodRepsToOneDay} consecutive Good reviews just to recover s>=1.0d; (2) buildDeck() unconditionally injects MIX.fresh=20% new cards even under heavy backlog and sorts learning ascending by R (zombie cards first), causing peak due backlogs of ${profiles.light_10_per_day.day180.peakDailyDueLoad} (Light), ${profiles.heavy_50_per_day.day180.peakDailyDueLoad} (Heavy), and ${profiles.lapse_7d_comeback.day180.peakDailyDueLoad} (7d-lapse, unrecovered).`,
-    },
-  ];
+      summary: `180d simulation uncovered an SRS review avalanche + ease-hell trap: (1) 3 consecutive lapses drop stability to s=${trapS}d (next-day R=${trapNextDayR}) and ratchet difficulty to d=${trapD} — requiring ${easeHellGoodRepsToOneDay} consecutive Good reviews just to recover s>=1.0d; (2) peak due backlogs of ${profiles.light_10_per_day.day180.peakDailyDueLoad} (Light), ${profiles.heavy_50_per_day.day180.peakDailyDueLoad} (Heavy), and ${profiles.lapse_7d_comeback.day180.peakDailyDueLoad} (7d-lapse, recovery=${profiles.lapse_7d_comeback.lapseRecoveryDays}).`,
+    });
+  }
 
   return {
     provenance: 'self-measured',

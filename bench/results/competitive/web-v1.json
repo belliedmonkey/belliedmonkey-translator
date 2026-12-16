@@ -9,7 +9,7 @@
   "costUsd": 0,
   "environment": {
     "appVersion": "1.23.7",
-    "gitRevision": "c2179957501a2222ffc306d03752b812040b3734",
+    "gitRevision": "ca58e3846d2785c16e0f071167295ea9743ae0f3",
     "os": "darwin 27.0.0 (arm64)",
     "nodeVersion": "v26.10.0",
     "browser": "Google Chrome 159.0.8154.107",
@@ -123,12 +123,12 @@
     },
     "belliedMonkey": {
       "version": "1.23.7",
-      "configMode": "out-of-the-box-default (textColor=#56633f, offline deterministic Fetch mock, telemetry=false)",
+      "configMode": "out-of-the-box-default (adaptive light=#56633f / dark=#aebf92, offline deterministic Fetch mock, telemetry=false)",
       "summary": {
         "allScenariosTotal": 12,
-        "allScenariosPassed": 10,
+        "allScenariosPassed": 11,
         "domScenariosTotal": 10,
-        "domScenariosPassed": 8,
+        "domScenariosPassed": 9,
         "bilingualSourceRetentionPct": 100,
         "zeroHorizontalOverflowRatePct": 100,
         "codeBlockZeroLeakPass": true,
@@ -139,13 +139,13 @@
         "interactionPreservationPct": 100,
         "sameLanguageZeroLeak": false,
         "longArticleWordCount": 4034,
-        "longArticleFirstViewportSettledMs": 435,
+        "longArticleFirstViewportSettledMs": 436,
         "longArticleOffscreenTailDeferred": true,
         "ux17FontInheritanceAllPass": true,
         "lightModeDefaultContrastRatio": 6.46,
         "lightModeDefaultWcagAaPass": true,
-        "darkModeDefaultContrastRatio": 2.9,
-        "darkModeDefaultWcagAaPass": false,
+        "darkModeDefaultContrastRatio": 9.52,
+        "darkModeDefaultWcagAaPass": true,
         "subtitleSteadyHitFastPct": 100,
         "subtitleLineBudgetCompliancePct": 100,
         "subtitleZeroSilentDrops": true
@@ -158,7 +158,7 @@
           "title": "Technical documentation with inline code/kbd and fenced code blocks",
           "provenance": "self-measured",
           "pass": true,
-          "settleMs": 636,
+          "settleMs": 635,
           "requestCount": 3,
           "horizontalOverflow": false,
           "bilingualSourceRetentionPct": 100,
@@ -182,7 +182,7 @@
           "title": "MathML, KaTeX rendered equations & scientific exponents",
           "provenance": "self-measured",
           "pass": true,
-          "settleMs": 639,
+          "settleMs": 642,
           "requestCount": 3,
           "horizontalOverflow": false,
           "bilingualSourceRetentionPct": 100,
@@ -211,7 +211,7 @@
           "title": "Complex colspan/rowspan financial summary table beside prose column",
           "provenance": "self-measured",
           "pass": true,
-          "settleMs": 993,
+          "settleMs": 1001,
           "requestCount": 8,
           "horizontalOverflow": false,
           "bilingualSourceRetentionPct": 100,
@@ -242,7 +242,7 @@
           "title": "Flexbox/Grid news cards and sticky header navigation",
           "provenance": "self-measured",
           "pass": true,
-          "settleMs": 991,
+          "settleMs": 1002,
           "requestCount": 9,
           "horizontalOverflow": false,
           "bilingualSourceRetentionPct": 100,
@@ -270,7 +270,7 @@
           "title": "Interactive links, buttons, contextmenu & text selection preservation (UX-15)",
           "provenance": "self-measured",
           "pass": true,
-          "settleMs": 631,
+          "settleMs": 630,
           "requestCount": 3,
           "horizontalOverflow": false,
           "bilingualSourceRetentionPct": 100,
@@ -317,7 +317,7 @@
           "title": "CJK + EN mixed technical article (UX-13/14 target-language zero-leak skip)",
           "provenance": "self-measured",
           "pass": false,
-          "settleMs": 628,
+          "settleMs": 626,
           "requestCount": 3,
           "horizontalOverflow": false,
           "bilingualSourceRetentionPct": 100,
@@ -344,7 +344,7 @@
           "title": "Wikipedia-style inline superscript citations and numbered footnotes",
           "provenance": "self-measured",
           "pass": true,
-          "settleMs": 995,
+          "settleMs": 994,
           "requestCount": 6,
           "horizontalOverflow": false,
           "bilingualSourceRetentionPct": 100,
@@ -385,7 +385,7 @@
           "title": "Long 4034-word article viewport-first scheduling & scroll stability",
           "provenance": "self-measured",
           "pass": true,
-          "settleMs": 1766,
+          "settleMs": 1764,
           "requestCount": 14,
           "horizontalOverflow": false,
           "bilingualSourceRetentionPct": 100,
@@ -400,7 +400,7 @@
           "interactionAudit": null,
           "viewportMetrics": {
             "wordCount": 4034,
-            "firstViewportSettledMs": 435,
+            "firstViewportSettledMs": 436,
             "requestsBeforeScroll": 9,
             "totalRequestsAfterScroll": 14,
             "totalTranslationsBeforeScroll": 9,
@@ -418,8 +418,8 @@
           "category": "dark-mode-contrast-ux17",
           "title": "Dark-mode contrast audit & UX-17 computed font inheritance",
           "provenance": "self-measured",
-          "pass": false,
-          "settleMs": 636,
+          "pass": true,
+          "settleMs": 638,
           "requestCount": 4,
           "horizontalOverflow": false,
           "bilingualSourceRetentionPct": 100,
@@ -435,19 +435,20 @@
           "viewportMetrics": null,
           "contrastSummary": {
             "defaultPaletteHex": "#56633f",
+            "defaultDarkPaletteHex": "#aebf92",
             "fontInheritAllPass": true,
             "fontResults": [
               {
                 "sel": "#dark-h1",
                 "ok": true,
                 "mismatches": [],
-                "transColor": "rgb(86, 99, 63)"
+                "transColor": "rgb(174, 191, 146)"
               },
               {
                 "sel": "#dark-p1",
                 "ok": true,
                 "mismatches": [],
-                "transColor": "rgb(86, 99, 63)"
+                "transColor": "rgb(174, 191, 146)"
               },
               {
                 "sel": "#light-h2",
@@ -478,18 +479,16 @@
                 "surface": "dark",
                 "bgHex": "#121212",
                 "minRatio": 4.5,
-                "transColorCss": "rgb(86, 99, 63)",
+                "transColorCss": "rgb(174, 191, 146)",
                 "origColorCss": "rgb(232, 230, 227)",
-                "contrastRatio": 2.9,
-                "wcagAaPass": false
+                "contrastRatio": 9.52,
+                "wcagAaPass": true
               }
             ],
             "lightWcagAaPass": true,
-            "darkWcagAaPass": false
+            "darkWcagAaPass": true
           },
-          "failures": [
-            "HONEST_GAP: default textColor (rgb(86, 99, 63)) on dark #121212 yields 2.9:1 (< 4.5:1 WCAG AA; no adaptive dark-mode contrast yet)"
-          ]
+          "failures": []
         },
         {
           "scenarioId": "c11-10-table-caption-trap",
@@ -498,7 +497,7 @@
           "title": "Table caption & Wikipedia-style display:table-caption overlap trap (PIT-08)",
           "provenance": "self-measured",
           "pass": true,
-          "settleMs": 992,
+          "settleMs": 1004,
           "requestCount": 7,
           "horizontalOverflow": false,
           "bilingualSourceRetentionPct": 100,
@@ -583,19 +582,19 @@
         "openSourceAuditable": true,
         "safariIosExtension": true,
         "youtube60sPreTranslation": true,
-        "adaptiveDarkModeContrastDefault": false,
+        "adaptiveDarkModeContrastDefault": true,
         "freeTierMandatorySubscriptionUsd": 0
       },
       "selfMeasuredHighlights": {
-        "chromeDomPassRate": "8/10",
+        "chromeDomPassRate": "9/10",
         "bilingualSourceRetentionPct": 100,
         "zeroHorizontalOverflowRatePct": 100,
         "interactionPreservationPct": 100,
         "targetLangZeroLeak": false,
         "subtitle60sHitRatePct": 100,
-        "darkModeDefaultContrastRatio": 2.9
+        "darkModeDefaultContrastRatio": 9.52
       },
-      "notes": "Free extension needs no login and ships direct BYOK across 11 global / 7 China providers plus optional $0.20 signed-in relay trial. Honest measured gap: default #56633f fails WCAG AA on #121212 dark surfaces until adaptive dark-mode contrast ships."
+      "notes": "Free extension needs no login and ships direct BYOK across 11 global / 7 China providers plus optional $0.20 signed-in relay trial. Default webpage translation color adapts automatically to dark surfaces (9.52:1 on #121212 vs 6.46:1 on #ffffff, both WCAG AA)."
     },
     {
       "id": "chrome-native-translate",
@@ -943,9 +942,9 @@
       "competitor": "Immersive Translate (Free & Pro)",
       "chinaAvailable": true,
       "regionScope": "both",
-      "area": "Adaptive dark-mode contrast, 10+ display presets, broader video/comic/EPUB site coverage",
-      "detail": "In our own live C1.1 dark-mode test (#121212), BelliedMonkey's out-of-the-box default textColor (#56633f) measured 2.9:1 (< 4.5:1 WCAG AA), whereas Immersive Translate ships multiple dark-mode-safe bilingual styling presets (underline, dashed, highlight, adaptive opacity) and covers Netflix, Bilibili, Coursera, manga images, and EPUBs.",
-      "actionableGapForBelliedMonkey": "Compute background luminance on the target node/ancestor and automatically switch to a high-contrast light tint (e.g. #ccdbb2 -> ~12.8:1 on #121212) when default textColor falls below WCAG AA 4.5:1."
+      "area": "10+ bilingual display presets, broader video/comic/EPUB site coverage",
+      "detail": "After BEL-405, BelliedMonkey's out-of-the-box default adapts on dark #121212 (9.52:1 WCAG AA, light #ffffff 6.46:1), closing the default contrast gap; however, Immersive Translate still ships 10+ bilingual styling presets (underline, dashed, highlight, adaptive opacity) and covers Netflix, Bilibili, Coursera, manga images, and EPUBs.",
+      "actionableGapForBelliedMonkey": "Expand optional bilingual styling presets and media/document surface coverage while preserving GPL-3.0 local BYOK defaults."
     },
     {
       "battleground": "C1.1",

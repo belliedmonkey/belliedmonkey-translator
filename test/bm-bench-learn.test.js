@@ -111,6 +111,7 @@ describe('BM-Learn L1 — Live Production Invariants (L1.1, L1.3, L1.4, L1.5, L1
     eq(res.sinkInvariance.leakedObservers, 0);
     eq(res.sinkInvariance.leakedTimers, 0);
     eq(res.mismatchedSafeFallbackSpecificityPct, 100);
+    eq(res.corruptedSplitCount, 0);
     eq(res.oversizedOver10kPassCount, 2);
     eq(res.llmAlignGuard.failClosedRatePct, 100);
   });
@@ -132,7 +133,7 @@ describe('BM-Learn L1 — Live Production Invariants (L1.1, L1.3, L1.4, L1.5, L1
     ok(lemmatized.ungrounded.includes('phrase:not only ... but also'));
   });
 
-  test('L1.4 FSRS scheduler obeys dailyNew cap, UTC rollover, Read->Listen->Write progression & reproduces ease-hell probe', () => {
+  test('L1.4 FSRS scheduler obeys dailyNew cap, UTC rollover, Read->Listen->Write progression & prevents ease-hell', () => {
     const res = LearnBench.runL1_4();
     eq(res.totalDailyNewCapViolations, 0);
     eq(res.totalSourceRunViolations, 0);
@@ -141,7 +142,8 @@ describe('BM-Learn L1 — Live Production Invariants (L1.1, L1.3, L1.4, L1.5, L1
     eq(res.masteryProgression.skillFreshnessExpiryExact, true);
     eq(res.masteryProgression.practiceAsymmetryExact, true);
     eq(res.masteryProgression.previewMatchesApplyExact, true);
-    eq(res.easeHellProbe.consecutiveGoodRepsToReachOneDay, 16);
+    ok(res.easeHellProbe.consecutiveGoodRepsToReachOneDay <= 3,
+      `expected <= 3 Good reps to reach 1d, got ${res.easeHellProbe.consecutiveGoodRepsToReachOneDay}`);
   });
 
   test('L1.5 driving preload & playback hits 100% cache with 0 stalls and 0 writes', async () => {
