@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { ROOT, validateLedger, checkTextHygiene } = require('./validate.js');
+const { ROOT, validateLedger, checkTextHygiene, resolveActiveLedgerPath } = require('./validate.js');
 const { buildCharts, summarizePerfLedger } = require('./report/build-scorecards.js');
 const DiffVersions = require('./report/diff-versions.js');
 const ExportSiteData = require('./report/export-site-data.js');
@@ -13,7 +13,7 @@ const CandidateModel = require('./runners/candidate-model.js');
 
 function loadCurrentLedger(rootDir = ROOT) {
   const pkgVersion = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')).version;
-  const ledgerPath = path.join(rootDir, 'bench', 'results', `v${pkgVersion}.json`);
+  const ledgerPath = resolveActiveLedgerPath(rootDir);
   return {
     pkgVersion,
     ledgerPath,

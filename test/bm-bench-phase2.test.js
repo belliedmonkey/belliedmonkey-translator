@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { describe, test, ok, eq } = require('./harness');
-const { checkTextHygiene, validateLedger } = require('../eval/bench/validate.js');
+const { checkTextHygiene, validateLedger, resolveActiveLedgerPath } = require('../eval/bench/validate.js');
 const Byok = require('../eval/bench/lib/byok.js');
 const WebSub = require('../eval/bench/runners/web-subtitle.js');
 const ModelTts = require('../eval/bench/runners/model-tts.js');
@@ -224,8 +224,7 @@ describe('BM-Bench Phase 2 — Archive integrity, budget ceiling & validator enf
   });
 
   test('validateLedger passes on the complete Phase 2 workspace', () => {
-    const pkgVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
-    const ledger = JSON.parse(fs.readFileSync(path.join(ROOT, 'bench', 'results', `v${pkgVersion}.json`), 'utf8'));
+    const ledger = JSON.parse(fs.readFileSync(resolveActiveLedgerPath(ROOT), 'utf8'));
     const errs = validateLedger(ledger, ROOT);
     ok(errs.length === 0, errs.join('\n'));
   });

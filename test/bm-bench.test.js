@@ -4,29 +4,32 @@
 const fs = require('fs');
 const path = require('path');
 const { describe, test, ok, eq } = require('./harness');
-const { validateLedger, checkTextHygiene } = require('../eval/bench/validate.js');
+const { validateLedger, checkTextHygiene, resolveActiveLedgerPath } = require('../eval/bench/validate.js');
 const { buildCharts } = require('../eval/bench/report/build-scorecards.js');
 const ModelMt = require('../eval/bench/runners/model-mt.js');
 
 const ROOT = path.join(__dirname, '..');
-const PKG_VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
-const LEDGER_PATH = path.join(ROOT, 'bench', 'results', `v${PKG_VERSION}.json`);
+const LEDGER_PATH = resolveActiveLedgerPath(ROOT);
 const CHART_DIR = path.join(ROOT, 'bench', 'results', 'charts');
 
 describe('BM-Bench v1 — ledger contract & SVG determinism (BEL-381)', () => {
   test('current version ledger exists and passes strict schema + evidence validation', () => {
-    ok(fs.existsSync(LEDGER_PATH), `missing BM-Bench ledger for current version: bench/results/v${PKG_VERSION}.json`);
+    ok(fs.existsSync(LEDGER_PATH), `missing active BM-Bench ledger: ${path.relative(ROOT, LEDGER_PATH)}`);
     const ledger = JSON.parse(fs.readFileSync(LEDGER_PATH, 'utf8'));
     const errors = validateLedger(ledger, ROOT);
     ok(errors.length === 0, errors.join('\n'));
     eq(ledger.compositeScore, null);
   });
 
-  test('validator rejects blended compositeScore, missing provenance, and private paths', () => {
+  test('validator rejects blended compositeScore, future appVersion, missing provenance, and private paths', () => {
     const base = JSON.parse(fs.readFileSync(LEDGER_PATH, 'utf8'));
     const blended = JSON.parse(JSON.stringify(base));
     blended.compositeScore = 95.5;
     ok(validateLedger(blended, ROOT).some((e) => e.includes('compositeScore')), 'must reject non-null compositeScore');
+
+    const future = JSON.parse(JSON.stringify(base));
+    future.appVersion = '99.0.0';
+    ok(validateLedger(future, ROOT).some((e) => e.includes('appVersion')), 'must reject future appVersion');
 
     const leaky = JSON.parse(JSON.stringify(base));
     leaky.suites['BM-Model'].summary += ' /workspace/private-box';

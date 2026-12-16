@@ -12,7 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { checkTextHygiene } = require('../validate.js');
+const { checkTextHygiene, resolveActiveLedgerPath } = require('../validate.js');
 const { summarizePerfLedger } = require('./build-scorecards.js');
 const DiffVersions = require('./diff-versions.js');
 
@@ -61,7 +61,7 @@ function buildProvenanceFooter(ctx, lang = 'en') {
 
 function loadContext(rootDir = ROOT, { from = null, to = null } = {}) {
   const pkgVersion = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')).version;
-  const ledger = JSON.parse(fs.readFileSync(path.join(rootDir, 'bench', 'results', `v${pkgVersion}.json`), 'utf8'));
+  const ledger = JSON.parse(fs.readFileSync(resolveActiveLedgerPath(rootDir), 'utf8'));
   const mt = JSON.parse(fs.readFileSync(path.join(rootDir, 'bench', 'results', 'models', 'model-mt-v1.json'), 'utf8'));
   const nf = JSON.parse(fs.readFileSync(path.join(rootDir, 'bench', 'results', 'models', 'model-mt-nonfleurs-v1.json'), 'utf8'));
   const tts = JSON.parse(fs.readFileSync(path.join(rootDir, 'bench', 'results', 'models', 'model-tts-v1.json'), 'utf8'));
