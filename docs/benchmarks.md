@@ -28,7 +28,7 @@ Traditional translation apps either publish cherry-picked marketing demos or ble
 
 | Track | Scope | Corpus | Status | Headline Self-Measured Facts | Full Evidence |
 |---|---|---|---|---|---|
-| **`BM-Model`** | Live API params, thinking-token tax, ASR/S2S, MT Pareto & TTS TTFA | `Track-P`, `Track-S` | `measured` (M1–M4 + M2b measured) | **74 live probes / 16 hosts**; **M2 9-model Pareto** (`$0.94` BYOK); **M2b Non-FLEURS Control** (`$0.071` BYOK): `gemini-3.7-flash`, `deepseek-v4-flash` (`692ms`) & `qwen3.8-max` tie **`100.0%`** (`qwen-plus` `83.3%`), implicating FLEURS overlap; **M4 TTS** (`$0.016` BYOK) caught CN `qwen-tts` 404 & `gpt-audio-mini` `3/6` chat-reply bypass | [`bm-bench-phase2`](qa/experiments/bm-bench-phase2-20261216/REPORT.md) · [`bm-bench-m2-mt-pareto`](qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md) · [`docs/model-recommendations.md`](model-recommendations.md) · [`models/README.md`](../models/README.md) |
+| **`BM-Model`** | Live API params, thinking-token tax, ASR/S2S, MT Pareto & TTS TTFA | `Track-P`, `Track-S` | `measured` (M1–M4 + M2b measured) | **79 live probes / 16 hosts**; **M2 9-model Pareto** (`$0.94` BYOK, `40`-item blind calibration `90.0%` agree / `87.5%` defect recall); **M2b Non-FLEURS Control** (`$0.071` BYOK): `gemini-3.7-flash`, `deepseek-v4-flash` (`692ms`) & `qwen3.8-max` tie **`100.0%`** (`qwen-plus` `83.3%`), implicating FLEURS overlap; **M4 TTS** (`$0.016` BYOK) caught CN `qwen-tts` 404 → `qwen3-tts-flash` (`13/13` voices 200) & `gpt-audio-mini` `3/6` chat-reply bypass (fixed in `BEL-388`) | [`bm-bench-phase2`](qa/experiments/bm-bench-phase2-20261216/REPORT.md) · [`bel388-tts-entity-fixes`](qa/experiments/bel388-tts-entity-fixes-20261216/REPORT.md) · [`bm-bench-m2-mt-pareto`](qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md) · [`docs/model-recommendations.md`](model-recommendations.md) · [`models/README.md`](../models/README.md) |
 | **`BM-Realtime`** | Live Interpret & Live Subtitles E2E (kept separate) | `Track-P`, `Track-R` | `measured` (`zh/en` iPhone gate) | Physical iPhone (`DIAG_SYMS=0`, 4 rounds, `$0.0239`): `dup 0.00%`, `drop 4.08% → 0.76%`, `badCut 5.26% → 0.00%`, `fallback 10.53% → 1.33%`, `abbr2 1/4 → 4/4`, `lat.pass p50 2644 ms`; **218/218** Swift replay assertions | [`bel20-nondiag-effect-gate`](qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md) · [`e2e-b2c-noise`](qa/experiments/e2e-b2c-noise-20261118/REPORT.md) |
 | **`BM-Web`** | Bilingual webpages & video/podcast subtitles | `Track-P`, `Track-R` | `partial` (layout + 60s sim measured) | **45/45** real headless Chrome layout fixtures (`0` per-site selectors); **60s subtitle simulator** (`$0`, real `TranslationCore` + `SubtitleAdapter`): **`100%`** steady hit, `1,250ms` seek recovery, **`0`** silent drops, **`100%`** single-line budget across `9,908` checks, `0` same-lang leaks; 12-article CC BY-SA 4.0 corpus frozen | [`bm-bench-phase2`](qa/experiments/bm-bench-phase2-20261216/REPORT.md) · [`docs/baselines/forms/web.md`](baselines/forms/web.md) |
 | **`BM-Docs`** | PDF, DOCX & OCR document reader | `Track-P` | `partial` (extract + 16-unit live MT) | Live extraction verified on **3/4 UK OGL v3.0 docs** (`973` units, `100%` anchor parity; DWP HTTP 503 logged); **16-unit `deepseek-v4-flash` pass** (`$0.0007` BYOK): **`16/16`** parity, **`7/7`** cell alignment, **`3/3`** list markers, **`16/16`** `entity-check.js` strict ok (`semanticHumanReview=0`) | [`bm-bench-phase2`](qa/experiments/bm-bench-phase2-20261216/REPORT.md) · [`docs/baselines/forms/documents.md`](baselines/forms/documents.md) |
@@ -63,11 +63,11 @@ Instead of quoting generic BLEU scores, `BM-Model M2` runs **9 live BYOK models 
   2. `google/gemini-3.1-flash-lite` matched `openrouter-thinking`'s `'google/gemini'` prefix, silently turning reasoning ON (`26,291` thinking tokens, inflating cost to `$0.0253/10k` and truncating a `P_SEG_PROMPT` JSON).
   3. `moonshot-kimi-k2.6` rejected our `temperature: 0.3` default (`HTTP 400: only 0.6 is allowed`).
   4. `dashscope-qwen-mt-turbo` returned `HTTP 404 model_not_found` on live DashScope.
-- **Honesty caveats**: `semanticHumanReview = 0` (40 blinded pairs exported in [`human-audit-worksheet.md`](qa/experiments/bm-bench-m2-mt-pareto-20261216/human-audit-worksheet.md)). **Phase 2 M2b Non-FLEURS Control follow-up** (`12` zero-FLEURS items × `4` models × `N=2`, `$0.0709` BYOK, `asrSource=synthetic-sa-homophone-noise`): `google/gemini-3.7-flash`, `deepseek-v4-flash` (`692ms`, 3.1× faster) & `dashscope-qwen3.8-max` all tied at **`100.0%`** (`qwen-plus` `83.3%`, UK OGL `33.3%`), strongly implicating FLEURS overlap in Phase 1's `+33.4pp` gap (synthetic-ceiling caveat noted). Full Phase 1 & Phase 2 reports: [`bm-bench-m2-mt-pareto-20261216/REPORT.md`](qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md) · [`bm-bench-phase2-20261216/REPORT.md`](qa/experiments/bm-bench-phase2-20261216/REPORT.md).
+- **Honesty caveats**: M2 `semanticHumanReview = 40` (`draft-derived-human-approved`, `36/40 = 90.0%` dual-judge agreement, `14/16 = 87.5%` combined defect recall with `entity-check.js`, see [`AUDIT-CALIBRATION-HUMAN.md`](qa/experiments/bm-bench-m2-mt-pareto-20261216/AUDIT-CALIBRATION-HUMAN.md)). **Phase 2 M2b Non-FLEURS Control follow-up** (`12` zero-FLEURS items × `4` models × `N=2`, `$0.0709` BYOK, `asrSource=synthetic-sa-homophone-noise`, `semanticHumanReview=0`): `google/gemini-3.7-flash`, `deepseek-v4-flash` (`692ms`, 3.1× faster) & `dashscope-qwen3.8-max` all tied at **`100.0%`** (`qwen-plus` `83.3%`, UK OGL `33.3%`), strongly implicating FLEURS overlap in Phase 1's `+33.4pp` gap (synthetic-ceiling caveat noted). Full Phase 1 & Phase 2 reports: [`bm-bench-m2-mt-pareto-20261216/REPORT.md`](qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md) · [`bm-bench-phase2-20261216/REPORT.md`](qa/experiments/bm-bench-phase2-20261216/REPORT.md).
 
 ### 3.2 Hidden Thinking-Token Tax Across Live LLM APIs (`BM-Model M1`)
 
-Across 74 live probes on 16 API hosts, untuned defaults on reasoning-capable models routinely starve our output token budget (`HTTP 200`, `0` output characters) or stall for 20–120 seconds. Worse, **the parameter syntax is host-dependent and sometimes inverted**: sending OpenRouter's `reasoning: { effort: "low" }` to non-thinking models (`deepseek-v4-flash`, `ernie`, `mistral-small`) actually *turned thinking ON* and made them 2–3× slower.
+Across 79 live probes on 16 API hosts, untuned defaults on reasoning-capable models routinely starve our output token budget (`HTTP 200`, `0` output characters) or stall for 20–120 seconds. Worse, **the parameter syntax is host-dependent and sometimes inverted**: sending OpenRouter's `reasoning: { effort: "low" }` to non-thinking models (`deepseek-v4-flash`, `ernie`, `mistral-small`) actually *turned thinking ON* and made them 2–3× slower.
 
 <p align="center">
   <img src="../bench/results/charts/bm-bench-thinking-tax.svg" alt="Hidden Thinking-Token Tax Across Live Translation APIs" width="860">
@@ -109,27 +109,36 @@ Six hard-won methodology findings from our reproducible QA experiments ([`docs/q
 Zero external dependencies beyond Node.js ≥ 20:
 
 ```bash
-npm run bench:status      # Print all 5 BM-Bench tracks & current measured coverage
-npm run bench:validate    # Validate schema, evidence links, hygiene & SVG determinism
-npm run bench:build       # Regenerate bench/results/charts/*.svg from source ledgers
-node eval/bench/runners/model-mt.js --dry-run  # Verify M2 frozen Track-P dataset SHA256 & shapes ($0)
-node eval/baselines/check.js   # Verify 12x11 source wiring inventory & BEL-251 audit locks
-npm test                  # Run full unit suite incl. test/bm-bench.test.js & test/evaluations-index.test.js
+npm run bench:status          # Print all 5 BM-Bench tracks, Phase 2 ledgers & Phase 3 toolchain status
+npm run bench:validate        # Validate schema, history baseline, SVG charts & dual-site JSON bundles
+npm run bench:build           # Regenerate bench/results/charts/*.svg from source ledgers
+npm run bench:diff            # Compare version ledgers (--from / --to / --format md|json / --svg <path>)
+npm run bench:site-data       # Export deterministic global & China-compliant JSON site bundles (--check)
+npm run bench:marketing -- --stdout  # Generate growth-spec-guarded multi-channel release drafts
+npm run bench:model -- --candidate deepseek-v4-flash --dry-run  # 48h Day-1 candidate plan ($0)
+npm run bench:export-png      # Render 2x Retina PNG scorecards to bench/results/charts/png/ (gitignored)
+npm run bench:web -- --dry-run       # Verify BM-Web offline 60s subtitle simulator & corpus ($0)
+npm run bench:docs -- --dry-run      # Verify BM-Docs UK OGL v3.0 frozen catalog ($0)
+npm run bench:tts -- --dry-run       # Verify M4 TTS channels & $0 free-credit guard
+npm run bench:nonfleurs -- --dry-run # Verify M2b zero-FLEURS P_CORRECT control set ($0)
+node eval/baselines/check.js  # Verify 12x11 source wiring inventory & BEL-251 audit locks
+npm test                      # Run full unit suite incl. bm-bench, bm-bench-phase2 & bm-bench-phase3
 ```
 
 ### Submitting a Community Model Benchmark PR
 
-Want to test a new LLM, ASR, or TTS model against our exact prompts and endpoints?
-1. Run `node scripts/perf-probe.js` (endpoint parameters) or our frozen `Track-P` suites (`eval/bench/datasets/`).
-2. Scrub all API keys, personal paths, and PII.
-3. Include raw run logs + `MANIFEST.json` + `SHA256SUMS` + explicit `provenance`, `costUsd`, `n`, and `limitations` in your PR. Both positive and negative results are welcome.
+Want to benchmark a new LLM, ASR, or TTS model against our exact prompts, wire formats, and `build/model-params.config.js` rules? Follow the full step-by-step guide in [**`bench/CONTRIBUTING.md`**](../bench/CONTRIBUTING.md) and open a PR using [`.github/PULL_REQUEST_TEMPLATE/model-benchmark.md`](../.github/PULL_REQUEST_TEMPLATE/model-benchmark.md):
+1. Preview your exact call plan and estimated budget offline at `$0.00`: `npm run bench:model -- --candidate <slug> --dry-run` (or `node scripts/perf-probe.js` for endpoint parameters).
+2. Run with your **own BYOK key** (`freeCreditSpendUsd === 0`; `grant` / `bmg_` tokens are hard-blocked), `N ≥ 3` repeats (`mean ± SE`), and deterministic `entity-check.js`.
+3. Scrub all API keys, personal paths, and PII, archive `REPORT.md` + `result.json` + `MANIFEST.json` + `SHA256SUMS`, and verify `npm run bench:build && npm run bench:site-data && npm run bench:validate && npm run boundary`. Both positive and negative results are welcome.
 
 ---
 
 ## 6. Full Archive Index
 
+- **Community model benchmark PR guide**: [`bench/CONTRIBUTING.md`](../bench/CONTRIBUTING.md) · PR template: [`.github/PULL_REQUEST_TEMPLATE/model-benchmark.md`](../.github/PULL_REQUEST_TEMPLATE/model-benchmark.md)
 - **Master catalog of all 7 evaluation tracks**: [`docs/evaluations.md`](evaluations.md)
-- **Live provider parameter & latency ledger (74 probes)**: [`docs/model-recommendations.md`](model-recommendations.md)
+- **Live provider parameter & latency ledger (79 probes)**: [`docs/model-recommendations.md`](model-recommendations.md)
 - **Candidate & rejected model records**: [`models/README.md`](../models/README.md)
 - **Reproducible QA & E2E experiments**: [`docs/qa/experiments/README.md`](qa/experiments/README.md)
 - **App responsiveness RT before-vs-after report**: [`docs/baselines/app-rt-before-after.md`](baselines/app-rt-before-after.md)

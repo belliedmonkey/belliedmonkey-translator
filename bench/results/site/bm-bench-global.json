@@ -1,0 +1,3853 @@
+{
+  "schema": "belliedmonkey.bm-bench-site.v1",
+  "flavor": "global",
+  "siteHost": "belliedmonkey.cc",
+  "appVersion": "1.23.6",
+  "benchVersion": "1.0.0-phase2",
+  "generatedOn": "2026-12-16",
+  "compositeScore": null,
+  "provenance": {
+    "defaultProvenance": "self-measured",
+    "freeCreditSpendUsd": 0,
+    "m2HumanAuditCount": 40,
+    "m2HumanReviewProvenance": "draft-derived-human-approved",
+    "m2HumanCalibration": {
+      "items": 40,
+      "provenance": "draft-derived-human-approved",
+      "adjudicationDate": "2026-12-16",
+      "overridesFromBlindDraft": [
+        "AUD-26 (空中铁匠 = Aerosmith -> PASS per glossary-reviewed-36.json)"
+      ],
+      "dualAgreeCount": 36,
+      "dualAgreeRatePct": 90,
+      "dualDefectTpr": "13/16 (81.3%)",
+      "dualOrEntityDefectTpr": "14/16 (87.5%)",
+      "judgeADefectTpr": "6/16 (37.5%)",
+      "judgeBDefectTpr": "13/16 (81.3%)",
+      "dualFalseFailRate": "1/24 (4.2%)",
+      "calibrationDoc": "docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/AUDIT-CALIBRATION-HUMAN.md"
+    },
+    "m2bAsrSource": "synthetic-sa-homophone-noise",
+    "m2bSemanticHumanReview": 0,
+    "mosHumanReview": 0,
+    "webSemanticHumanReview": 0,
+    "docsSemanticHumanReview": 0,
+    "realUserFailureSamples": 0,
+    "totalHumanAuditCount": 56
+  },
+  "tracks": {
+    "Track-P": {
+      "name": "Public Open Benchmark",
+      "kind": "public-open",
+      "description": "Frozen open-licensed corpora (CC BY, OGL v3.0, MIT) reproducible by anyone."
+    },
+    "Track-R": {
+      "name": "Real-World Regression Corpus",
+      "kind": "real-regression",
+      "description": "Redacted failure regressions (real-device emit-gate, 45 site DOM layout fixtures, low-volume LID). Real-user production failure catalog remains strictly 0 (samples-0) and is never conflated with Track-P."
+    },
+    "Track-S": {
+      "name": "Endpoint & UX Stress Probes",
+      "kind": "endpoint-stress",
+      "description": "Live provider parameter/thinking-tax sweeps and 16-cell App UI/native RT benchmarks."
+    }
+  },
+  "highlights": [
+    {
+      "id": "mac-settings-open",
+      "suite": "BM-UX",
+      "track": "Track-S",
+      "provenance": "self-measured",
+      "label": "Mac Settings Open (P90)",
+      "sublabel": "China Wide WKWebView · 9 jank -> 0 jank",
+      "before": 185.2,
+      "after": 34,
+      "unit": "ms",
+      "direction": "lower-is-better",
+      "deltaBadge": "-82% (5.4x)",
+      "evidenceDoc": "docs/baselines/app-rt-before-after.md"
+    },
+    {
+      "id": "drive-enter-4x",
+      "suite": "BM-UX",
+      "track": "Track-S",
+      "provenance": "self-measured",
+      "label": "Driving Mode Enter (4x CPU P99)",
+      "sublabel": "8 LongTasks -> 0 LongTasks · 0 breaches",
+      "before": 198.4,
+      "after": 68.8,
+      "unit": "ms",
+      "direction": "lower-is-better",
+      "deltaBadge": "-65% (2.9x)",
+      "evidenceDoc": "docs/baselines/app-rt-before-after.md"
+    },
+    {
+      "id": "live-drop-rate",
+      "suite": "BM-Realtime",
+      "track": "Track-R",
+      "provenance": "self-measured",
+      "label": "Live Interpret Word-Drop Rate",
+      "sublabel": "Physical iPhone non-diag 4-round (zh/en)",
+      "before": 4.08,
+      "after": 0.76,
+      "unit": "%",
+      "direction": "lower-is-better",
+      "deltaBadge": "-81% (-3.32pp)",
+      "evidenceDoc": "docs/qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md"
+    },
+    {
+      "id": "live-fallback-rate",
+      "suite": "BM-Realtime",
+      "track": "Track-R",
+      "provenance": "self-measured",
+      "label": "Live Interpret Route Fallback",
+      "sublabel": "badCut 5.26% -> 0.00% · abbr2 1/4 -> 4/4",
+      "before": 10.53,
+      "after": 1.33,
+      "unit": "%",
+      "direction": "lower-is-better",
+      "deltaBadge": "-87% (-9.20pp)",
+      "evidenceDoc": "docs/qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md"
+    },
+    {
+      "id": "thinking-tax-glm",
+      "suite": "BM-Model",
+      "track": "Track-S",
+      "provenance": "self-measured",
+      "label": "DashScope glm-4.6 Thinking Tax",
+      "sublabel": "3,623 hidden thinking tok -> 0 tok",
+      "before": 68.9,
+      "after": 4.2,
+      "unit": "s",
+      "direction": "lower-is-better",
+      "deltaBadge": "16.6x faster",
+      "evidenceDoc": "docs/model-recommendations.md"
+    }
+  ],
+  "suites": {
+    "BM-Model": {
+      "title": "Model & Live Endpoint Arena",
+      "status": "measured",
+      "tracks": [
+        "Track-P",
+        "Track-S"
+      ],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-16",
+      "humanAuditCount": 56,
+      "costUsd": 9.14,
+      "summary": "78 live endpoint probes across 16 API hosts; M2 9-model MT Pareto ($0.94 BYOK, 40-item blind calibration 90.0% agree / 87.5% defect recall w/ entity-check.js): deepseek-v4-flash ties #1 P_PAGE (98.1%, 979ms) & P_SEG (100%), gemini-3.7-flash leads FLEURS P_CORRECT (80.6%); M2b Non-FLEURS control (12 zero-FLEURS items x 4 models x N=2, $0.071 BYOK): gemini-3.7-flash, deepseek-v4-flash (692ms) & qwen3.8-max tie 100.0% (qwen-plus 83.3%), implicating FLEURS overlap; M4 TTS ($0.016 BYOK) caught China qwen-tts HTTP 404 (qwen3-tts-flash proven 6/6) & gpt-audio-mini 3/6 chat-reply bypass.",
+      "subSuites": {
+        "M1_endpointProbes": {
+          "status": "measured",
+          "track": "Track-S",
+          "dynamicSource": "build/perf-ledger.config.js"
+        },
+        "M2_translationPareto": {
+          "status": "measured",
+          "track": "Track-P",
+          "dataset": "eval/bench/datasets/model-mt-public-v1.json",
+          "resultsFile": "bench/results/models/model-mt-v1.json",
+          "note": "9 live models across 5 providers x 36 frozen Track-P items x N=3 repeats (972 calls, 1,568 dual-judge verdicts, $0.9408 BYOK, $0.00 free credit; 40-item blind calibration draft-derived-human-approved: 90.0% agree, 87.5% defect recall w/ entity-check.js)."
+        },
+        "M2b_nonFleursControl": {
+          "status": "measured",
+          "track": "Track-P",
+          "dataset": "eval/bench/datasets/p-correct-nonfleurs-v1.json",
+          "resultsFile": "bench/results/models/model-mt-nonfleurs-v1.json",
+          "note": "12 non-FLEURS P_CORRECT items (asrSource=synthetic-sa-homophone-noise, 0 FLEURS/ASCEND) x 4 models x N=2 (96 calls, 152 dual-judge verdicts, $0.0709 BYOK, $0.00 free credit, semanticHumanReview=0): gemini-3.7-flash, deepseek-v4-flash & qwen3.8-max tied 100.0% (qwen-plus 83.3%)."
+        },
+        "M3_asrAndS2S": {
+          "status": "measured",
+          "track": "Track-P",
+          "note": "FLEURS/ACL/AISHELL-4/ASCEND component comparisons covering SA, SenseVoice, Gemini 4 Live Translate, Gemini Transcribe Live 1, Qwen3-ASR MLX, sherpa 12-lang."
+        },
+        "M4_tts": {
+          "status": "measured",
+          "track": "Track-S",
+          "resultsFile": "bench/results/models/model-tts-v1.json",
+          "note": "Live TTFA, total latency & container decode across 5 BYOK channels + 2 unavailable OpenAI probes ($0.0156 BYOK, $0.00 free credit, mosHumanReview=0). Caught DashScope CN qwen-tts 6/6 HTTP 404 (qwen3-tts-flash 6/6 ok at 1922ms TTFA) and gpt-audio-mini 3/6 non-verbatim chat replies."
+        }
+      },
+      "evidenceDocs": [
+        "docs/qa/experiments/bm-bench-phase2-20261216/REPORT.md",
+        "docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md",
+        "docs/model-recommendations.md",
+        "models/README.md",
+        "models/gemini-4-live-translate.md",
+        "models/gemini-transcribe-1-live.md",
+        "models/hy-mt2-1.8b.md",
+        "models/apple-translation-lowlatency.md"
+      ],
+      "limitations": [
+        "M2 semanticHumanReview=40 is draft-derived-human-approved (blind 40-item draft + human owner approval with AUD-26 glossary override, mirroring e2e-b1c discipline: 36/40 = 90.0% dual-judge agreement, 14/16 = 87.5% combined defect recall w/ entity-check.js).",
+        "M2b Non-FLEURS control uses synthetic SA homophone noise (asrSource=synthetic-sa-homophone-noise, semanticHumanReview=0) where 3 of 4 models hit 100% ceiling; real non-FLEURS spoken audio clips run through Apple SA are queued for Phase 3.",
+        "Human audit total (56) = 16 BEL-256 Hy-MT2 blind human sources + 40 M2 draft-derived-human-approved items; M4 TTS mosHumanReview=0 (perceptual MOS blind test remains queued)."
+      ]
+    },
+    "BM-Realtime": {
+      "title": "Live Interpret & Live Subtitles E2E",
+      "status": "measured",
+      "tracks": [
+        "Track-P",
+        "Track-R"
+      ],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-12",
+      "humanAuditCount": 0,
+      "costUsd": 0.0239,
+      "summary": "Real iPhone pure non-diag 4-round effect gate (DIAG_SYMS=0, zh/en model route): dup 0.00%, drop 4.08% -> 0.76%, badCut 5.26% -> 0.00%, fallback 10.53% -> 1.33%, abbr2 1/4 -> 4/4, lat.pass p50 2644 ms / p90 3269 ms; 218/218 Swift replay assertions; E2E noise floor +/-3.4pp at N=1.",
+      "metrics": {
+        "dupRatePct": {
+          "before": 0,
+          "after": 0,
+          "n": 15
+        },
+        "dropRatePct": {
+          "before": 4.08,
+          "after": 0.76,
+          "n": 131
+        },
+        "badCutRatePct": {
+          "before": 5.26,
+          "after": 0,
+          "n": 75
+        },
+        "fallbackRatePct": {
+          "before": 10.53,
+          "after": 1.33,
+          "n": 75
+        },
+        "abbr2DisplayRatePct": {
+          "before": 25,
+          "after": 100,
+          "n": 4
+        },
+        "latPassP50Ms": 2644,
+        "latPassP90Ms": 3269,
+        "swiftReplayAssertionsPass": 218,
+        "swiftReplayAssertionsTotal": 218,
+        "e2eChainPassGold": "36/36 (1 entity miss caught by entity-check.js)",
+        "e2eChainPassAsr": "22/36 (+/-2 items noise floor at N=1)"
+      },
+      "evidenceDocs": [
+        "docs/qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md",
+        "docs/qa/experiments/e2e-b2-chain-20261118/REPORT.md",
+        "docs/qa/experiments/e2e-b2c-noise-20261118/REPORT.md",
+        "docs/cascade-segment-contract.md"
+      ],
+      "limitations": [
+        "Scoped to iPhone Intl zh/en model route 5-metric engineering gate (semanticHumanReview = 0).",
+        "Mac e1_b1 arm, China iPhone, Thai zh/th boundary overlap (BEL-366), and low-volume vol-58 ECAPA LID switch (BEL-379) remain tracked follow-ups."
+      ]
+    },
+    "BM-Web": {
+      "title": "Bilingual Webpages & Video/Podcast Subtitles",
+      "status": "partial",
+      "tracks": [
+        "Track-P",
+        "Track-R"
+      ],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-16",
+      "humanAuditCount": 0,
+      "costUsd": 0,
+      "summary": "45/45 real headless Chrome layout fixtures pass with 0 per-site selectors + dark/light WCAG AA contrast; Phase 2 offline YouTube 60s sliding-window simulator (real TranslationCore + SubtitleAdapter, $0): 100% steady pre-translation hit rate (980ms/2500ms), 1,250ms +105s seek recovery, 0 silent drops (UX-12), 100% line-budget compliance across 9,908 checks (UX-09), 0 same-lang leaks (UX-13); 12-article CC BY-SA 4.0 terminology corpus frozen.",
+      "resultsFile": "bench/results/web-v1.json",
+      "metrics": {
+        "layoutFixturesDynamic": "test/layout/fixtures",
+        "siteSpecificSegmenterSelectors": 0,
+        "wcagAAContrastGate": "pass",
+        "steadyPreTranslationHitRatePct": 100,
+        "seekJumpRecoveryFastMs": 1250,
+        "totalSilentDrops": 0,
+        "lineBudgetCompliancePct": 100,
+        "totalRenderedLineChecks": 9908
+      },
+      "evidenceDocs": [
+        "docs/qa/experiments/bm-bench-phase2-20261216/REPORT.md",
+        "docs/baselines/forms/web.md",
+        "docs/verification-spec.md"
+      ],
+      "limitations": [
+        "Subtitle simulator runs offline ($0) with virtual clock and deterministic font-metric wrapper; live YouTube /api/timedtext network jitter and browser font kerning are verified separately.",
+        "Webpage cross-paragraph terminology corpus (12 CC BY-SA 4.0 articles / 60 segments) is frozen and validated; live multi-model semantic scoring remains semanticHumanReview=0."
+      ]
+    },
+    "BM-Docs": {
+      "title": "PDF, DOCX & OCR Document Reader",
+      "status": "partial",
+      "tracks": [
+        "Track-P"
+      ],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-16",
+      "humanAuditCount": 0,
+      "costUsd": 0.000731,
+      "summary": "Live extraction verified on 3/4 UK OGL v3.0 docs (973 units, 100% anchor parity; DWP origin HTTP 503 on 2026-12-16 logged honestly with 139-list anchor pinned); 16-unit live deepseek-v4-flash pass ($0.000731 BYOK, $0 free credit): 16/16 unit parity (0 drops), 7/7 cell alignment, 3/3 DOCX list markers, 16/16 entity-check.js strict ok (P50 335ms, semanticHumanReview=0).",
+      "resultsFile": "bench/results/docs-v1.json",
+      "metrics": {
+        "licensedPublicDocs": 4,
+        "liveVerifiedDocs": 3,
+        "liveExtractedUnits": 973,
+        "ofstedDocxTables": 14,
+        "ofstedDocxCells": 254,
+        "ofstedDocxRowspanSum": 258,
+        "ofstedPdfDataTablePages": 9,
+        "dwpDocxListMarkers": 139,
+        "sampledMtUnits": 16,
+        "sampledUnitParityPct": 100,
+        "sampledCellAlignmentPct": 100,
+        "sampledListMarkerPreservationPct": 100,
+        "sampledEntityCheckStrictOkPct": 100
+      },
+      "evidenceDocs": [
+        "docs/qa/experiments/bm-bench-phase2-20261216/REPORT.md",
+        "docs/baselines/forms/documents.md",
+        "docs/baselines/protocol.md"
+      ],
+      "limitations": [
+        "semanticHumanReview=0 and qualityPass=false: checks verify structural parity, cell alignment, list-marker preservation, and deterministic entity-check.js fidelity, not human semantic review.",
+        "4th catalog doc (dwp-leaders-guide-on-accessibility-v0.1-docx) origin returned HTTP 503 on 2026-12-16; OCR accuracy on scanned PDFs remains unmeasured."
+      ]
+    },
+    "BM-UX": {
+      "title": "App Responsiveness RT & Native Main-Thread Health",
+      "status": "measured",
+      "tracks": [
+        "Track-S"
+      ],
+      "provenance": "self-measured",
+      "measuredDate": "2026-12-13",
+      "humanAuditCount": 0,
+      "costUsd": 0,
+      "summary": "12/16 Tier 0+1 cells measured before vs after Wave 1 (BEL-339/361-364) at $0: Tier 0 1x 74/74 OK (0 jank, 0 LongTasks); Mac Settings open 185ms -> 34ms (0 jank); tts-probe main-thread 85ms -> 0.07ms (1,400x); Keychain peak 38.09ms -> 0.02ms (1,270x, main=0).",
+      "metrics": {
+        "cellsMeasured": 12,
+        "cellsTotal": 16,
+        "tier0_1x_ok": "74/74",
+        "tier0_1x_jank_before": 4,
+        "tier0_1x_jank_after": 0,
+        "tier0_4x_driveEnterP99BeforeMs": 198.4,
+        "tier0_4x_driveEnterP99AfterMs": 68.8,
+        "macChinaSettingsOpenP90BeforeMs": 185.2,
+        "macChinaSettingsOpenP90AfterMs": 34,
+        "macGlobalSettingsOpenP90BeforeMs": 136.8,
+        "macGlobalSettingsOpenP90AfterMs": 34.2,
+        "macTtsProbeMainBeforeMs": 85.94,
+        "macTtsProbeMainAfterMs": 0.07,
+        "macKeychainMainPeakBeforeMs": 38.09,
+        "macKeychainMainPeakAfterMs": 0.03
+      },
+      "evidenceDocs": [
+        "docs/baselines/app-rt-before-after.md",
+        "docs/baselines/app-rt-baseline-pre-opt.md"
+      ],
+      "limitations": [
+        "Tier 2 USB real devices (4 cells: physical iPhone/iPad + 60fps capture) remain UNMEASURED pending real-device RT pass.",
+        "Tier 0/1 runs use offline placeholder backend ($0.00) to isolate UI & native Swift main-thread responsiveness."
+      ]
+    }
+  },
+  "perfLedger": {
+    "totalRows": 79,
+    "hostCount": 16,
+    "hosts": [
+      "1320551096-7zvs1q2ggu.ap-beijing.tencentscf.com",
+      "api.anthropic.com",
+      "api.deepseek.com",
+      "api.minimax.io",
+      "api.moonshot.ai",
+      "api.moonshot.cn",
+      "api.openai.com",
+      "api.x.ai",
+      "api.z.ai",
+      "ark.cn-beijing.volces.com",
+      "dashscope-intl.aliyuncs.com",
+      "dashscope.aliyuncs.com",
+      "generativelanguage.googleapis.com",
+      "maas.qwencloudapi.com",
+      "open.bigmodel.cn",
+      "openrouter.ai"
+    ],
+    "verdicts": {
+      "adopted": 19,
+      "rejected": 37,
+      "reachable": 14,
+      "inferred": 3,
+      "unreachable": 6
+    },
+    "thinkingWins": [
+      {
+        "host": "ark.cn-beijing.volces.com",
+        "model": "doubao-seed-2-1-turbo-260628",
+        "date": "2026-08-21",
+        "baselineMs": 120003,
+        "tunedMs": 4893,
+        "baselineThink": null,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": true,
+        "speedup": 24.53
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "glm-4.6",
+        "date": "2026-08-30",
+        "baselineMs": 68902,
+        "tunedMs": 4161,
+        "baselineThink": 3623,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 16.56
+      },
+      {
+        "host": "api.openai.com",
+        "model": "gpt-5-mini",
+        "date": "2026-08-20",
+        "baselineMs": 27786,
+        "tunedMs": 5580,
+        "baselineThink": 2000,
+        "tunedThink": 0,
+        "starved": true,
+        "timeout": false,
+        "speedup": 4.98
+      },
+      {
+        "host": "api.moonshot.ai",
+        "model": "kimi-k2.6",
+        "date": "2026-12-16",
+        "baselineMs": 27275,
+        "tunedMs": 3348,
+        "baselineThink": 1999,
+        "tunedThink": 1,
+        "starved": false,
+        "timeout": false,
+        "speedup": 8.15
+      },
+      {
+        "host": "open.bigmodel.cn",
+        "model": "glm-4.6",
+        "date": "2026-08-20",
+        "baselineMs": 24833,
+        "tunedMs": 1410,
+        "baselineThink": 1995,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 17.61
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "kimi-k3",
+        "date": "2026-08-30",
+        "baselineMs": 24365,
+        "tunedMs": 6564,
+        "baselineThink": 805,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 3.71
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen3.8-flash",
+        "date": "2026-08-30",
+        "baselineMs": 21247,
+        "tunedMs": 2244,
+        "baselineThink": 2365,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 9.47
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "deepseek-v4-flash-0731",
+        "date": "2026-08-30",
+        "baselineMs": 16506,
+        "tunedMs": 2624,
+        "baselineThink": 1410,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 6.29
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "openai/gpt-5-mini",
+        "date": "2026-08-21",
+        "baselineMs": 14951,
+        "tunedMs": 4694,
+        "baselineThink": 1168,
+        "tunedThink": 208,
+        "starved": false,
+        "timeout": false,
+        "speedup": 3.19
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "google/gemini-3.7-flash",
+        "date": "2026-12-16",
+        "baselineMs": 13329,
+        "tunedMs": 3338,
+        "baselineThink": 1369,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 3.99
+      },
+      {
+        "host": "api.openai.com",
+        "model": "o3-mini",
+        "date": "2026-08-20",
+        "baselineMs": 5782,
+        "tunedMs": 2785,
+        "baselineThink": null,
+        "tunedThink": null,
+        "starved": false,
+        "timeout": false,
+        "speedup": 2.08
+      },
+      {
+        "host": "api.deepseek.com",
+        "model": "deepseek-v4-flash",
+        "date": "2026-08-20",
+        "baselineMs": 3549,
+        "tunedMs": 1126,
+        "baselineThink": 278,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 3.15
+      },
+      {
+        "host": "api.deepseek.com",
+        "model": "deepseek-reasoner",
+        "date": "2026-08-20",
+        "baselineMs": 3506,
+        "tunedMs": 1296,
+        "baselineThink": 226,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 2.71
+      },
+      {
+        "host": "api.openai.com",
+        "model": "gpt-5-nano",
+        "date": "2026-08-20",
+        "baselineMs": 2147,
+        "tunedMs": 794,
+        "baselineThink": null,
+        "tunedThink": null,
+        "starved": false,
+        "timeout": false,
+        "speedup": 2.7
+      }
+    ],
+    "entries": [
+      {
+        "host": "api.openai.com",
+        "model": "gpt-5-mini",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": 27786,
+        "tunedMs": 5580,
+        "baselineThinkTokens": 2000,
+        "tunedThinkTokens": 0,
+        "speedup": 4.98,
+        "adoptedParams": {
+          "reasoning_effort": "minimal"
+        },
+        "why": "不发时预算被思考吃光：finish=length、正文 0 字，用户看到「翻译失败」且重试永远同样失败"
+      },
+      {
+        "host": "api.openai.com",
+        "model": "gpt-5-nano",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": 2147,
+        "tunedMs": 794,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": 2.7,
+        "adoptedParams": {
+          "reasoning_effort": "minimal"
+        },
+        "why": "与 gpt-5-mini 同族，同一行覆盖；短输入上也快 2.7 倍"
+      },
+      {
+        "host": "api.openai.com",
+        "model": "o3-mini",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": 5782,
+        "tunedMs": 2785,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": 2.08,
+        "adoptedParams": {
+          "reasoning_effort": "low"
+        },
+        "why": "不发时慢一倍；而 gpt-5 系那个 minimal 在这里直接 400，合成一行会打断一条能用的路"
+      },
+      {
+        "host": "api.openai.com",
+        "model": "o4-mini",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": 3332,
+        "tunedMs": 2642,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": 1.26,
+        "adoptedParams": {
+          "reasoning_effort": "low"
+        },
+        "why": "同 o3-mini"
+      },
+      {
+        "host": "api.deepseek.com",
+        "model": "deepseek-v4-flash",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": 3549,
+        "tunedMs": 1126,
+        "baselineThinkTokens": 278,
+        "tunedThinkTokens": 0,
+        "speedup": 3.15,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        },
+        "why": "**注册表默认模型**，也是我们的验证基线 —— 它一直在为每个段落思考。关掉快 3.2 倍"
+      },
+      {
+        "host": "api.deepseek.com",
+        "model": "deepseek-reasoner",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": 3506,
+        "tunedMs": 1296,
+        "baselineThinkTokens": 226,
+        "tunedThinkTokens": 0,
+        "speedup": 2.71,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        },
+        "why": "同 host 通行；reasoning_effort 在这里无效，只有 thinking 开关有用"
+      },
+      {
+        "host": "open.bigmodel.cn",
+        "model": "glm-4.6",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": 24833,
+        "tunedMs": 1410,
+        "baselineThinkTokens": 1995,
+        "tunedThinkTokens": 0,
+        "speedup": 17.61,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        },
+        "why": "与 gpt-5-mini 同一种坏法：预算被思考吃光、正文 0 字，用户看到「翻译失败」"
+      },
+      {
+        "host": "open.bigmodel.cn",
+        "model": "glm-4-flash",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": 4660,
+        "tunedMs": 5554,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": 0,
+        "speedup": 0.84,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        },
+        "why": "注册表默认模型，本身不思考；这一行记的是「host 通行不会打断它」"
+      },
+      {
+        "host": "api.z.ai",
+        "model": "glm-4.6",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": null,
+        "tunedMs": 1444,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": 0,
+        "speedup": null,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        },
+        "why": "与 open.bigmodel.cn 同一套 paas/v4，同一行两个 host；这里补的是「z.ai 也接受且生效」"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-plus",
+        "date": "2026-08-20",
+        "verdict": "rejected",
+        "baselineMs": 3175,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "默认就不思考，没有可关的东西。加了参数也一样 —— 写进表只会是一个要跟着厂商改的负担"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen3-max",
+        "date": "2026-08-20",
+        "verdict": "rejected",
+        "baselineMs": 3938,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "同 qwen-plus，默认不思考"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-mt-turbo",
+        "date": "2026-12-16",
+        "verdict": "unreachable",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "2026-12-16（BEL-386）现网探针与目录检查（GET /compatible-mode/v1/models，197 模型）证实已下架：HTTP 404 Model not exist（code: model_not_found）。历史记录（2026-08-20）：曾为翻译专用最快档（383ms、思考 0）。注册表 qwen_mt 默认模型与推荐快档已迁至实测可用的 qwen-mt-flash。"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-mt-flash",
+        "date": "2026-12-16",
+        "verdict": "rejected",
+        "baselineMs": 1052,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "翻译专用模型（translate-compat，2026-12-16 接替已 404 下架的 qwen-mt-turbo 成为 qwen_mt 默认模型），本身不思考，无需推理参数；安全性检查 200 证实 host 通行行不会打断它。"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-mt-lite",
+        "date": "2026-12-16",
+        "verdict": "rejected",
+        "baselineMs": 761,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "翻译专用模型，最快（677–770ms）且不思考，无需推理参数；但 zh-TW 术语误译（「傳統中國」）使其不适合作为 qwen_mt 默认值。"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-mt-plus",
+        "date": "2026-12-16",
+        "verdict": "rejected",
+        "baselineMs": 2089,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "翻译专用模型，本身不思考，无需推理参数；速度慢于 qwen-mt-flash（2089ms vs 1052ms）且在 6 条 P_PAGE 抽测中 entity-fail 更高（2/6 vs 1/6）。"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-mt-uni",
+        "date": "2026-12-16",
+        "verdict": "unreachable",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "2026-12-16 在 DashScope /v1/models 目录中存在，但走 translate-compat（translation_options）直接 HTTP 400：InvalidParameter: missing required field: input.target_lang —— 与现行 translate-compat 请求形状不兼容。"
+      },
+      {
+        "host": "maas.qwencloudapi.com",
+        "model": "qwen3.7-plus",
+        "date": "2026-11-10",
+        "verdict": "adopted",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": {
+          "enable_thinking": false
+        },
+        "why": "不钉会思考（218 completion tok）；钉后 200、completion 1 tok、reasoning 0 —— 翻译不该为每段付思考成本"
+      },
+      {
+        "host": "maas.qwencloudapi.com",
+        "model": "qwen3-tts-flash",
+        "date": "2026-11-10",
+        "verdict": "reachable",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "形状可达：回 OSS URL 而不是字节，现有 speech-dashscope 够用。音色与参数层面没扫过"
+      },
+      {
+        "host": "maas.qwencloudapi.com",
+        "model": "qwen3-asr-flash",
+        "date": "2026-11-10",
+        "verdict": "reachable",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "chat/completions + input_audio 200 并回正确文本；语言字段等参数层面没扫过"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "openai/gpt-5-mini",
+        "date": "2026-08-21",
+        "verdict": "adopted",
+        "baselineMs": 14951,
+        "tunedMs": 4694,
+        "baselineThinkTokens": 1168,
+        "tunedThinkTokens": 208,
+        "speedup": 3.19,
+        "adoptedParams": {
+          "reasoning": {
+            "effort": "low"
+          }
+        },
+        "why": "第四种拼法：这个网关用嵌套 reasoning:{effort}，与 OpenAI 顶层字符串、GLM/DeepSeek 的 thinking 都不同。⚠️ 这一行被**重新验过一次**：同 host 的 minimax/minimax-m2 露出基线抖动 2.4 倍之后，本行原来的 n=1 证据就不够格了。复验后区间不重叠，结论保留 —— 规矩要先用在自己已经采纳的行上，否则它只是装饰"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "deepseek/deepseek-r1",
+        "date": "2026-08-20",
+        "verdict": "adopted",
+        "baselineMs": 10401,
+        "tunedMs": 22584,
+        "baselineThinkTokens": 466,
+        "tunedThinkTokens": 237,
+        "speedup": 0.46,
+        "adoptedParams": {
+          "reasoning": {
+            "effort": "low"
+          }
+        },
+        "why": "同 host 通行行；思考 466→237tok"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "qwen/qwen3.8-27b",
+        "date": "2026-08-20",
+        "verdict": "rejected",
+        "baselineMs": 2169,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "本身不思考；这一行记的是「host 通行不会打断它」，不是它自己需要什么参数"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "minimax/minimax-m2",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": 5940,
+        "tunedMs": null,
+        "baselineThinkTokens": 496,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "证明不了有效果。⚠️ 这一行同时是**工具自己的一次翻车记录**：单次采样下五个候选思考量落在 233–264，perf-probe 按最小的那个推荐了 enable_thinking:false —— 一个大概率没生效的参数。多跑几遍才看出那只是噪声。工具与 skill 已据此各加一条判据：候选相差 <15% 时不给自信结论，先测基线抖动"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "deepseek/deepseek-v4-flash",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "⚠️ **反了**：基线不思考，加了参数反而思考 78–233 tok（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "baidu/ernie-4.5-vl-424b-a47b",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "⚠️ **反了**：0 → 372–535 tok，且耗时 4.6s → 13–16s（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "mistralai/mistral-small-2603",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "⚠️ **反了**：0 → 529 tok，2.4s → 5.4s（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "amazon/nova-2-lite-v1",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "基线不思考；加了参数也几乎没思考，但耗时 1.5s → 4.4s（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "perplexity/sonar-reasoning-pro",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "两边都不报推理 token（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "xiaomi/mimo-v2.5",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "两边都不报推理 token（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "qwen/qwen3.7-flash",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 2401,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "区间重叠，分不出（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "minimax/minimax-m2.5",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 443,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "区间重叠，分不出（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "bytedance-seed/seed-1.6-flash",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 829,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "区间重叠（略偏高）。⚠️ 这是豆包家族，但走的是网关，填不上 ark 自家端点那张欠条（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "x-ai/grok-build-0.1",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 1564,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "⚠️ **反了**：思考变多。与 api.x.ai 自家端点上「效果不一致」的结论方向一致（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "tencent/hy3",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 1953,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "区间重叠，分不出；且该模型基线就要 22–30 秒（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "stepfun/step-3.5-flash",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 613,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "区间重叠，分不出（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "meituan/longcat-2.0",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 40,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "⚠️ **反了**：思考变多（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "inclusionai/ling-3.0-flash",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 458,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "区间重叠且候选方差极大（38–1161），分不出（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "z-ai/glm-4.7-flash",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 2108,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "⚠️ 基线耗时 18.7–97.8 秒；候选有一次 200 但正文为空（饿死特征）。这个模型在网关上不适合做翻译（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "moonshotai/kimi-k2.5",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 1083,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "候选超时（>120 秒）。基线本身也要 29–45 秒（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "nvidia/nemotron-3.5-lightning",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "基线不思考；候选两次都 200 但正文为空（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "upstage/solar-pro4",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "基线不思考；候选两次都 200 但正文为空（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "meta/muse-glimmer-30b",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": 757,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "**唯一一个区间不重叠的**。但一个孤例不足以支撑 host 通行行，而 meta/ 前缀也不是我们会去匹配的家族（2026-08-21 全家扫，19 个厂商代表）"
+      },
+      {
+        "host": "api.openai.com",
+        "model": "whisper-1",
+        "date": "2026-09-06",
+        "verdict": "reachable",
+        "baselineMs": 89690,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "文件式转写（verbose_json + segment/word 时间戳）：英文 12 分钟 38.3s / WER 2.5%，29.8 分钟 89.7s（另一次 92.5s，贴着 90s 的线）/ WER 2.1%；中文 12.6 分钟 46.7s / CER 7.7%，19.9 分钟 70.4s / CER 11.0%（含 LibriVox 片头片尾约 1 个点）。segment 边界不按句子切（原始句界命中 36%），按句末标点重切后 95%。gpt-transcribe 拒绝 verbose_json（\"not compatible with model\"），没有时间戳，做不了字幕。**参数层面没扫过** —— 转写这条路没有可调参数。"
+      },
+      {
+        "host": "api.openai.com",
+        "model": "gpt-live-transcribe",
+        "date": "2026-09-06",
+        "verdict": "reachable",
+        "baselineMs": 2238,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "Realtime 流式转写（wss://api.openai.com/v1/realtime?intent=transcription，子协议 openai-insecure-api-key 鉴权，pcm 24k，turn_detection 必须为 null）：逐词 delta 带标点，按句末标点切句后 —— 英文 12 分钟滞后 p50 1.78s / p90 2.24s / max 3.2s、WER 3.7%、99.2% 句子以标点闭合、0 断流；中文 12.6 分钟 p50 1.83s / p90 2.45s / max 3.5s、CER 3.9%、98.8%、0 断流。ms 记的是英文 p90 滞后。真 Chrome 页面源握手成功（scripts/asr-cors-probe.js）。**delay 档位 A/B（3 分钟英文，同一段）**：默认 p50 1.72s / p90 2.63s；low 0.78s / 2.29s；**minimal 0.18s / 0.35s**，三档 WER 相同（11.3%，3 分钟样本含 LibriVox 片头） ⇒ 注册表 liveParams 写 minimal。medium/high/xhigh 未扫（只会更慢）。"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-audio-3.0-asr-flash-streaming",
+        "date": "2026-09-07",
+        "verdict": "reachable",
+        "baselineMs": 1558,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "流式转写（ws-duplex：wss://dashscope.aliyuncs.com/api-ws/v1/inference，run-task/duplex 协议，pcm 16k 二进制帧，result-generated 逐句、sentence_end 定稿）：英文 12 分钟滞后 p50 1.20s / p90 1.56s / max 1.81s、WER 3.6%、100% 句子以标点闭合、0 断流；中文 12 分钟 p50 1.03s / p90 1.42s / max 1.72s、CER 5.2%、98.1%、0 断流。ms 记英文 p90 滞后。厂商按停顿切「句」（平均 36–50 token，常含两三句），中间态是累计文本带标点 ⇒ 产品侧用 interimCutter 提前放句。鉴权：握手 URL `?api_key=` 通过，`?apikey=`、`?Authorization=`、子协议各种写法都被拒；真 Chrome 页面源握手 + task-started 成功（scripts/asr-cors-probe.js）。**参数层面没扫过**（language_hints / 热词 / 标点参数未试）。"
+      },
+      {
+        "host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.5-transcribe",
+        "date": "2026-09-06",
+        "verdict": "reachable",
+        "baselineMs": 69362,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "文件式转写（Interactions 接口，JSON 内联 base64，mode 必须 verbatim —— smart 与时间戳互斥，服务端原话 \"Transcription mode SMART is incompatible with timestamps\"）：英文 12 分钟 51.3s / WER 3.8%，29.8 分钟 69.4s / WER 2.9%（比 whisper-1 的 89.7s 快）；中文 19.9 分钟 59.0s / CER 12.0%（贴着 12% 的线）。词级时间戳与 whisper-1 参照 p90 差 220–260ms；按词切 cue 后句界命中 95–97%。usage 只报音频 token（12 分钟 18000 tok）。真 Chrome 页面源 POST 可读（CORS 放行）。**参数层面没扫过**（diarization、language_codes 未试）。"
+      },
+      {
+        "host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.5-transcribe-live",
+        "date": "2026-09-06",
+        "verdict": "rejected",
+        "baselineMs": 2042,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "流式转写（ws-bidi）。首轮（vendor final 计）：滞后 p50 1.5s / p90 2.0s、WER 4.1%，但 final 是段落级（12 分钟 21 条、平均 98 token），字幕不可用；改从 interim 切句后，免费档 interim 被限流（两路并发时直接 1011 \"Resource has been exhausted\"），无法达到 p90 ≤ 2.5s。**免费档下不过线**；付费档未测。ms 记首轮 p90。"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "google/gemini-3.1-flash-lite",
+        "date": "2026-12-16",
+        "verdict": "rejected",
+        "baselineMs": 1906,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "⚠️ **反了（BEL-386）**：基线默认就不思考（default_effort:minimal，0 tok），发 reasoning:{effort:low} 反而开启推理（201–204 tok / BM-Bench M2 烧掉 26,291 tok）。已将 openrouter-thinking 前缀收窄为 google/gemini-3.7，使本模型回落到无 reasoning 的 openrouter 通行行；显式 reasoning:{enabled:false} 亦 0 思考（供 BEL-320 目录开关安全使用）。"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "openai/gpt-4o-mini-transcribe",
+        "date": "2026-08-30",
+        "verdict": "reachable",
+        "baselineMs": 600,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "转写可达性：600–730ms、单次 $0.000035。用系统语音念的「The quick brown fox…」逐字转对；wav 与 m4a（iOS Safari 实际产出的容器）都通过。**参数层面没扫过** —— 转写这条路目前也没有可调参数。"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "openai/whisper-large-v3",
+        "date": "2026-08-30",
+        "verdict": "reachable",
+        "baselineMs": 1774,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "转写可达性：1774ms、单次 $0.0000064（比 gpt-4o-mini-transcribe 便宜 5 倍）。**但同一段音频它把 The 听成了 a**（返回 \" a quick brown.\"）。**参数层面没扫过**。"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "deepgram/aura-2",
+        "date": "2026-08-30",
+        "verdict": "reachable",
+        "baselineMs": 1765,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "朗读可达性（真 Chrome 扩展页）：1765ms、16128 字节、浏览器解码出 2.688 秒音频。90 个音色带语种后缀，无中文。⚠️ 不发 response_format 时它声明 Content-Type: audio/pcm 而 body 是 RIFF —— tts.js 的 sniffAudioType() 按魔数纠正。**参数层面没扫过**。"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "openai/gpt-audio-mini",
+        "date": "2026-08-30",
+        "verdict": "reachable",
+        "baselineMs": 1411,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "朗读可达性（真 Chrome 扩展页）：1411ms、290444 字节 WAV、浏览器解码 6.05 秒。走 speech-audio-chat 形状（stream:true + pcm16，自己补 WAV 头）。**参数层面没扫过**。"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen3.8-max",
+        "date": "2026-08-30",
+        "verdict": "reachable",
+        "baselineMs": 1978,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "能力探针（短句）：1.9–2.0 秒 / 131 出参 tok。长正文的**参数层面没扫过** —— 但它落在 dashscope 通行行里，会收到 enable_thinking:false（那一行由 glm-4.6 等四个模型的实测支撑）。"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-audio-3.0-asr-flash",
+        "date": "2026-08-30",
+        "verdict": "reachable",
+        "baselineMs": 351,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "转写可达性（真 Chrome 扩展页）：351–488ms，wav 与 m4a 都逐字转对。走 transcribe-dashscope 形状（JSON + base64 data URI）。**参数层面没扫过**。"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-tts",
+        "date": "2026-12-16",
+        "verdict": "unreachable",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "2026-12-16（BEL-388）现网实测 HTTP 404（232ms），服务端原话 `InvalidParameter`: `Model not exist.` —— 旧型号已从 DashScope 下架，不再可用（历史记录：2026-08-30 曾实测 2004ms / 148844B WAV 可达；默认已迁至同端点 `qwen3-tts-flash`）。"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen3-tts-flash",
+        "date": "2026-12-16",
+        "verdict": "reachable",
+        "baselineMs": 678,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "2026-12-16（BEL-388）替换已 404 的 `qwen-tts`：两步链路（`output.audio.url` 回 `http://` 升 `https://` 可直接下载 24kHz mono 16-bit WAV），API 678–812ms、含下载总计 1019–1473ms，参考目录价约 ¥0.8/万字符（本次探针 13 音色含中英完整下载合计 128 字符 ≈ $0.0014）；13 个音色（Cherry/Serena/Ethan/Chelsie/Jennifer/Ono Anna/Sohee/Emilien/Lenn/Sonrisa/Dolce/Alek/Andre）逐一实测 HTTP 200。**参数层面没扫过**。"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "glm-4.6",
+        "date": "2026-08-30",
+        "verdict": "adopted",
+        "baselineMs": 68902,
+        "tunedMs": 4161,
+        "baselineThinkTokens": 3623,
+        "tunedThinkTokens": 0,
+        "speedup": 16.56,
+        "adoptedParams": {
+          "enable_thinking": false
+        },
+        "why": "这一轮最贵的一条：一段 870 字正文基线要 **68.9 秒**、思考 3623 tok；enable_thinking:false 之后 4.2 秒、思考归零，译文长度不变 —— **快 17 倍**。六种拼法里只有这一种有效，其余五种要么被无视、要么让它思考得更多。教程讲的正是「一个千问 Key 打多厂商模型」，用户一旦手动换到 glm-4.6 就会撞上这 68 秒，而没有任何地方会告诉他为什么慢。"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "kimi-k3",
+        "date": "2026-08-30",
+        "verdict": "adopted",
+        "baselineMs": 24365,
+        "tunedMs": 6564,
+        "baselineThinkTokens": 805,
+        "tunedThinkTokens": 0,
+        "speedup": 3.71,
+        "adoptedParams": {
+          "enable_thinking": false
+        },
+        "why": "基线 24.4 秒 / 思考 805 tok → 6.6 秒 / 思考 0，快 3.7 倍。四种拼法有效，选 enable_thinking:false 是因为它同时是 glm-4.6 唯一有效的那一种 —— 一个网关一行，比按模型分叉更不容易漏。"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen3.8-flash",
+        "date": "2026-08-30",
+        "verdict": "adopted",
+        "baselineMs": 21247,
+        "tunedMs": 2244,
+        "baselineThinkTokens": 2365,
+        "tunedThinkTokens": 0,
+        "speedup": 9.47,
+        "adoptedParams": {
+          "enable_thinking": false
+        },
+        "why": "基线抖得厉害（21.2 秒 / 思考 2365，与 4.0 秒 / 思考 217 两次），正说明「思考多少」不由输入决定 —— 这也是墙钟时间证据力最弱的原因。降档后稳定在 2.2 秒 / 思考 0。"
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "deepseek-v4-flash-0731",
+        "date": "2026-08-30",
+        "verdict": "adopted",
+        "baselineMs": 16506,
+        "tunedMs": 2624,
+        "baselineThinkTokens": 1410,
+        "tunedThinkTokens": 0,
+        "speedup": 6.29,
+        "adoptedParams": {
+          "enable_thinking": false
+        },
+        "why": "基线 16.5 秒 / 思考 1410 → 2.6 秒 / 思考 0，快 6.3 倍。顺带拿到一条服务端拒绝原话：这个端点的 reasoning_effort 不收 minimal（只收 low/medium/high/xhigh/max）—— 那正是「写 false 必须有引文」要的那种证据。"
+      },
+      {
+        "host": "dashscope-intl.aliyuncs.com",
+        "model": "glm-4.6",
+        "date": "2026-08-30",
+        "verdict": "inferred",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "同厂商不同域：国际站与境内站共用 model-params 的 dashscope 行，key 按区域绑定所以手上这把打不到它。境内站已实测 adopted（68.9 秒 → 4.2 秒），按继承规则沿用。手上有国际站 key 时应实测覆盖。"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "google/gemini-3.7-flash",
+        "date": "2026-12-16",
+        "verdict": "adopted",
+        "baselineMs": 13329,
+        "tunedMs": 3338,
+        "baselineThinkTokens": 1369,
+        "tunedThinkTokens": 0,
+        "speedup": 3.99,
+        "adoptedParams": {
+          "reasoning": {
+            "effort": "low"
+          }
+        },
+        "why": "为「官网教程推荐哪个模型」而测，真 key。基线每段思考 1369 tok / 13.3 秒（2026-12-16 复核 782 tok / 8.1s）；降档后思考归零、2.9–3.3 秒，译文长度不变 —— 快 3–4 倍。2026-12-16（BEL-386）将 openrouter-thinking 前缀从 google/gemini 收窄为 google/gemini-3.7，既保住本模型降档，又不误伤默认不思考的 flash-lite。"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "openai/gpt-oss-120b",
+        "date": "2026-08-30",
+        "verdict": "rejected",
+        "baselineMs": 2294,
+        "tunedMs": null,
+        "baselineThinkTokens": 37,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "同一轮的翻译候选。它**基线本来就几乎不思考**（19–37 tok），降档没有可拿的收益，而 minimal 反而让它思考得更多。测过、决定不写 —— 记下来是为了下一个人不会照文档把它补进参数表。同轮另一个发现：deepseek/deepseek-v4-flash-latest 被网关判为「is not a valid model ID」，那是模型清单里带 ~ 前缀的条目，不能当模型名用。"
+      },
+      {
+        "host": "api.x.ai",
+        "model": "grok-4-fast",
+        "date": "2026-08-20",
+        "verdict": "rejected",
+        "baselineMs": 10176,
+        "tunedMs": null,
+        "baselineThinkTokens": 858,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "本型号有改善，但同 host 的 grok-3-mini 反而变差（624→969tok），效果不一致；且四次长段全部 finish=stop、271–283 字，没有饿死风险。不稳定的值是维护负担，不是知识"
+      },
+      {
+        "host": "api.x.ai",
+        "model": "grok-3-mini",
+        "date": "2026-08-20",
+        "verdict": "rejected",
+        "baselineMs": 8535,
+        "tunedMs": null,
+        "baselineThinkTokens": 624,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "加了参数反而更慢更费；见 grok-4-fast 那行"
+      },
+      {
+        "host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.6-flash",
+        "date": "2026-08-20",
+        "verdict": "rejected",
+        "baselineMs": 7542,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "出参 token 基本不变，没有可测量的收益；期间多次 503（high demand），所以按 token 而非墙钟下结论"
+      },
+      {
+        "host": "api.anthropic.com",
+        "model": "claude-haiku-4-5-20251001",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": 4721,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "extended thinking 是 opt-in，默认就是关的（三个档位实测均为 0）。没有可关的东西；显式发 disabled 只是多一个字段，不省任何东西"
+      },
+      {
+        "host": "api.anthropic.com",
+        "model": "claude-sonnet-4-5-20250929",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": 6379,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "同 haiku：默认不思考"
+      },
+      {
+        "host": "api.anthropic.com",
+        "model": "claude-opus-4-5-20251101",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": 6996,
+        "tunedMs": null,
+        "baselineThinkTokens": 0,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "同 haiku：默认不思考。三个档位（haiku/sonnet/opus）一致"
+      },
+      {
+        "host": "api.minimax.io",
+        "model": "MiniMax-M2",
+        "date": "2026-08-21",
+        "verdict": "rejected",
+        "baselineMs": 4777,
+        "tunedMs": null,
+        "baselineThinkTokens": 1082,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "区间重叠，分不出。⚠️ 但这一轮挖出两个**产品 bug**（都已修 + 加回归）：① OpenAI 兼容口上该模型把思考写进正文（<think>…</think>），261 字符输入换回 693 字符 —— 不剥就会把一段英文思考独白当译文渲染，而 isTranslated 只看非空，没有任何一方会报错；② messages 形状上 thinking 是 content 的第 0 块，而 extractMessages 原来只取 content[0].text ⇒ 一律取到空串 ⇒ 用户看到「翻译失败」，而响应里明明有译文。 另注：真正能用的 host 是 api.minimax.io（用户给出），不是表里原先写的 api.minimax.chat / api.minimaxi.com —— 后两者本轮 key 被拒，未能打通。"
+      },
+      {
+        "host": "ark.cn-beijing.volces.com",
+        "model": "doubao-seed-2-1-turbo-260628",
+        "date": "2026-08-21",
+        "verdict": "adopted",
+        "baselineMs": 120003,
+        "tunedMs": 4893,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": 0,
+        "speedup": 24.53,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        },
+        "why": "基线 120 秒超时而候选 4.9 秒成功 —— 不加参数这个模型没法用于翻译。 ⚠️ 这一轮同时暴露了工具的一个判断错误并据此修掉：它按「基线一次都没成功」建议了 unreachable，而五个候选明明成功了。基线失败不等于端点打不通 —— 候选成功时那是「基线本身不可用」，是 adopted 的**最强**证据，不是欠条。"
+      },
+      {
+        "host": "ark.cn-beijing.volces.com",
+        "model": "doubao-seed-translation-250915",
+        "date": "2026-08-21",
+        "verdict": "unreachable",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "翻译专用模型（与 qwen-mt 同类），账号里未开通：「Your account … has not activated the model」。**用户 2026-08-21 明确决定暂不开通**，所以这不是一张待办欠条，而是一个已作出的选择 —— 记在这里是为了下一个人不要再去追它。（若将来开通：通用模型上那个 120 秒基线说明这一档很可能便宜且快得多，而它也可能像 qwen-mt 一样有自己的请求契约，需要单独做形状。）"
+      },
+      {
+        "host": "ark.cn-beijing.volces.com",
+        "model": "(历史记录：三次问错问题)",
+        "date": "2026-08-20",
+        "verdict": "unreachable",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "真因是**账号未开通模型**，不是 key 或 id 有问题：「Your account … has not activated the model doubao-seed-translation-250915」。 排查路径值得记下来，因为我前两次都问错了问题：① 一开始凭印象猜 id（doubao-seed-1.6 / doubao-pro-32k），全是 404 —— 而豆包的id 用**连字符不用点**，且要带日期后缀；② 直到去打 GET /api/v3/models 才拿到真实目录（130 个，未下线 61 个）——**同样的教训 kimi 那次已经教过一遍：先问 API 它有什么，别猜**；③ 用目录里的 name（doubao-seed-2-1-turbo）仍 404，要用 id（…-260628）才换来那句「has not activated」。⚠️ /models 列的是目录（能看见），不等于已开通（能调用）。 待用户在控制台开通后重测；建议优先 doubao-seed-translation-250915（翻译专用模型，与 qwen-mt 同类）与 doubao-seed-2-1-turbo-260628（通用快档，做基线对照）。"
+      },
+      {
+        "host": "api.moonshot.cn",
+        "model": "moonshot-v1-8k",
+        "date": "2026-08-21",
+        "verdict": "inferred",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        },
+        "why": "同厂不同域，与 api.moonshot.ai 共享 model-params 行。源端实测：基线两次里饿死一次，thinking:disabled 后思考 1999→1 tok、快约 8 倍。本域按同结论处理，直到拿到 .cn 的 key 实测。 ⚠️ 另有一个**未决**的问题：国际站的 moonshot-v1-8k 已下架，本域的 defaultModel 仍是它 —— 那个值没有 key 可验，改与不改都是猜，所以保持原样并记在这里。"
+      },
+      {
+        "host": "api.moonshot.ai",
+        "model": "kimi-k2.6",
+        "date": "2026-12-16",
+        "verdict": "adopted",
+        "baselineMs": 27275,
+        "tunedMs": 3348,
+        "baselineThinkTokens": 1999,
+        "tunedThinkTokens": 1,
+        "speedup": 8.15,
+        "adoptedParams": {
+          "thinking": {
+            "type": "disabled"
+          }
+        },
+        "why": "基线会饿死/33.6s 思考 1407 tok，只有 thinking:disabled 有效（快 6.6–8 倍）。2026-12-16（BEL-386）现网复测发现服务端新增固定温度约束：发默认 temperature:0.3 直接 HTTP 400（\"invalid temperature: only 0.6 is allowed for this model\"，kimi-k3 同报）；在 kimi-fixed-temp 设 temperature:false 省去温度后，kimi-k2.6（5.0s / 思考 1 tok，三契约 4/4 通过）与 kimi-k3（1.9s / 思考 0）均恢复 HTTP 200。"
+      },
+      {
+        "host": "api.moonshot.ai",
+        "model": "moonshot-v1-8k",
+        "date": "2026-08-21",
+        "verdict": "unreachable",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "404 Not found the model moonshot-v1-8k or Permission denied —— 该型号已从国际站下架。这一行记的不是参数结论，是「注册表默认模型失效」这个事实本身。"
+      },
+      {
+        "host": "dashscope-intl.aliyuncs.com",
+        "model": "qwen-plus",
+        "date": "2026-08-21",
+        "verdict": "inferred",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "同一套 compatible-mode 接口，与源 host 共享 model-params 行。源端实测 rejected（qwen-plus 与 qwen3-max 基线思考均为 0，加 enable_thinking:false 无变化），本域按同结论处理 —— 即 reasoning 一列留空 —— 直到拿到该域的 key 实测"
+      },
+      {
+        "host": "1320551096-7zvs1q2ggu.ap-beijing.tencentscf.com",
+        "model": "qwen-plus",
+        "date": "2026-10-01",
+        "verdict": "reachable",
+        "baselineMs": 100,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "中国版额度的境内中继；额度翻转（grant.china.ready）依赖它。延迟从境内量（判据 <1 s）。2026-11-16 迁到新 trigger（本行 host），控制面 100 ms 基线沿用旧函数，**参数层面一次都没扫过** —— 它转发的是 qwen-plus，参数结论在 dashscope 那一行"
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "deepgram/nova-3",
+        "date": "2026-09-09",
+        "verdict": "rejected",
+        "baselineMs": null,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null,
+        "why": "走 /audio/transcriptions。英文很好（3.6s 音频 $0.00026，约 $0.26/小时，比 whisper 便宜）且 verbose_json 带 segments。**但非英语上不可用**，三种参数各坏一种：不带 language ⇒ 中文回 **HTTP 200 而 text 为空**（静默失败，最坏的一种）；`language=zh` ⇒ 正确；`language=multi` ⇒ 中文变成乱码「你好、我情めいじゃ、甚tien tien chi hen buzón」，中英混说的音频里**整段中文被丢掉**只留英文；`detect_language=true` ⇒ 仍然空。而字幕那条路（asr-source.js:359）**故意不发 language** —— 媒体的语言无从得知，那是设计裁定不是疏漏。所以钉它等于让所有非英语媒体静默无字幕。同一段音频 openai/whisper-1 不带任何参数就把中英三段全部转对。⇒ 免费额度的转写档保持 openai/gpt-4o-mini-transcribe。"
+      }
+    ]
+  },
+  "mtPareto": {
+    "datasetId": "model-mt-public-v1",
+    "datasetVersion": "2026-12-16-v1.0-frozen",
+    "datasetItemsSha256": "163ef9259da4c7f49809b283a5349da32a147f1a5bfabd6855b23e17bd1faed4",
+    "repeatsPerItem": 3,
+    "judges": {
+      "judge-a": "openai/gpt-4.1-mini",
+      "judge-b": "qwen/qwen3-235b-a22b-2507"
+    },
+    "judgePromptVersion": "unified-v1",
+    "judgePromptSkeletonSha256": "2fa67bbeecf7198bdb9096d4361b400588511f6794ae243a5c3a9cbf6ca56e50",
+    "semanticHumanReview": 40,
+    "humanReviewProvenance": "draft-derived-human-approved",
+    "humanCalibration": {
+      "items": 40,
+      "provenance": "draft-derived-human-approved",
+      "adjudicationDate": "2026-12-16",
+      "overridesFromBlindDraft": [
+        "AUD-26 (空中铁匠 = Aerosmith -> PASS per glossary-reviewed-36.json)"
+      ],
+      "dualAgreeCount": 36,
+      "dualAgreeRatePct": 90,
+      "dualDefectTpr": "13/16 (81.3%)",
+      "dualOrEntityDefectTpr": "14/16 (87.5%)",
+      "judgeADefectTpr": "6/16 (37.5%)",
+      "judgeBDefectTpr": "13/16 (81.3%)",
+      "dualFalseFailRate": "1/24 (4.2%)",
+      "calibrationDoc": "docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/AUDIT-CALIBRATION-HUMAN.md"
+    },
+    "freeCreditSpendUsd": 0,
+    "costLedgerUsd": {
+      "translationUsd": 0.435059,
+      "judgeUsd": 0.505751,
+      "totalUsd": 0.94081
+    },
+    "models": [
+      {
+        "id": "deepseek-v4-flash",
+        "label": "deepseek-v4-flash (DeepSeek)",
+        "provider": "deepseek",
+        "platform": "deepseek",
+        "model": "deepseek-v4-flash",
+        "role": "byok-fast-baseline",
+        "flavor": "both",
+        "format": "chat-compat",
+        "capsRow": "deepseek",
+        "callsTotal": 108,
+        "callsOk": 108,
+        "formatComplianceRate": 1,
+        "overall": {
+          "items": 36,
+          "score": 0.740741,
+          "se": 0.013095,
+          "ci95": {
+            "low": 0.715076,
+            "high": 0.766406
+          },
+          "unstableCount": 3,
+          "unstableItems": [
+            "page-zh-02",
+            "corr-en-02",
+            "corr-zh-04"
+          ],
+          "unanimousItems": 33
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.981482,
+            "se": 0.01512,
+            "unstableCount": 1
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.25,
+            "se": 0.032075,
+            "unstableCount": 2
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "unstableCount": 0
+          }
+        },
+        "latencyMs": {
+          "allP50": 733,
+          "allP90": 1585,
+          "pageP50": 979,
+          "pageP90": 1806
+        },
+        "cost": {
+          "totalUsd": 0.011443,
+          "usdPer10kChars": 0.004494,
+          "costSource": "list-price-estimate",
+          "promptTokens": 23187,
+          "completionTokens": 11787,
+          "reasoningTokens": 0
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.0278,
+          "entityWarnRate": 0.0648,
+          "williamIFidelity": "3/3"
+        },
+        "judgeAgreement": {
+          "samples": 108,
+          "agreeRate": 0.8796,
+          "judgeAOnlyPass": 13,
+          "judgeBOnlyPass": 0
+        }
+      },
+      {
+        "id": "openrouter-gpt-5-mini",
+        "label": "gpt-5-mini (OpenRouter)",
+        "provider": "openrouter",
+        "platform": "openrouter",
+        "model": "openai/gpt-5-mini",
+        "role": "openrouter-quality-pick",
+        "flavor": "global",
+        "format": "chat-compat",
+        "capsRow": "openrouter-reasoning",
+        "callsTotal": 108,
+        "callsOk": 99,
+        "formatComplianceRate": 0.8611,
+        "overall": {
+          "items": 36,
+          "score": 0.685185,
+          "se": 0.013095,
+          "ci95": {
+            "low": 0.65952,
+            "high": 0.71085
+          },
+          "unstableCount": 3,
+          "unstableItems": [
+            "page-zh-07",
+            "corr-en-01",
+            "corr-zh-02"
+          ],
+          "unanimousItems": 33
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.981482,
+            "se": 0.01512,
+            "unstableCount": 1
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.166667,
+            "se": 0.032075,
+            "unstableCount": 2
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 0.833333,
+            "se": 0,
+            "unstableCount": 0
+          }
+        },
+        "latencyMs": {
+          "allP50": 3977,
+          "allP90": 5384,
+          "pageP50": 3722,
+          "pageP90": 5444
+        },
+        "cost": {
+          "totalUsd": 0.093876,
+          "usdPer10kChars": 0.039107,
+          "costSource": "openrouter-reported",
+          "promptTokens": 23391,
+          "completionTokens": 44014,
+          "reasoningTokens": 29094
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.0303,
+          "entityWarnRate": 0.1212,
+          "williamIFidelity": "3/3"
+        },
+        "judgeAgreement": {
+          "samples": 99,
+          "agreeRate": 0.9596,
+          "judgeAOnlyPass": 4,
+          "judgeBOnlyPass": 0
+        }
+      },
+      {
+        "id": "dashscope-qwen3.8-flash",
+        "label": "qwen3.8-flash (DashScope)",
+        "provider": "qwen",
+        "platform": "qianwen",
+        "model": "qwen3.8-flash",
+        "role": "china-fast-thinking-off",
+        "flavor": "china",
+        "format": "chat-compat",
+        "capsRow": "dashscope",
+        "callsTotal": 108,
+        "callsOk": 108,
+        "formatComplianceRate": 1,
+        "overall": {
+          "items": 36,
+          "score": 0.75,
+          "se": 0.01512,
+          "ci95": {
+            "low": 0.720365,
+            "high": 0.779635
+          },
+          "unstableCount": 4,
+          "unstableItems": [
+            "page-en-01",
+            "page-zh-06",
+            "corr-en-05",
+            "seg-en-03"
+          ],
+          "unanimousItems": 32
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.962963,
+            "se": 0.021383,
+            "unstableCount": 2
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.444444,
+            "se": 0.02268,
+            "unstableCount": 1
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 0.722222,
+            "se": 0.045361,
+            "unstableCount": 1
+          }
+        },
+        "latencyMs": {
+          "allP50": 1540,
+          "allP90": 2583,
+          "pageP50": 1670,
+          "pageP90": 2882
+        },
+        "cost": {
+          "totalUsd": 0.002747,
+          "usdPer10kChars": 0.001079,
+          "costSource": "list-price-estimate",
+          "promptTokens": 24900,
+          "completionTokens": 12508,
+          "reasoningTokens": 0
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.0833,
+          "entityWarnRate": 0.0741,
+          "williamIFidelity": "0/3"
+        },
+        "judgeAgreement": {
+          "samples": 108,
+          "agreeRate": 0.8796,
+          "judgeAOnlyPass": 8,
+          "judgeBOnlyPass": 5
+        }
+      },
+      {
+        "id": "dashscope-qwen3.8-max",
+        "label": "qwen3.8-max (DashScope)",
+        "provider": "qwen",
+        "platform": "qianwen",
+        "model": "qwen3.8-max",
+        "role": "china-quality-pick",
+        "flavor": "china",
+        "format": "chat-compat",
+        "capsRow": "dashscope",
+        "callsTotal": 108,
+        "callsOk": 108,
+        "formatComplianceRate": 1,
+        "overall": {
+          "items": 36,
+          "score": 0.759259,
+          "se": 0.016905,
+          "ci95": {
+            "low": 0.726126,
+            "high": 0.792392
+          },
+          "unstableCount": 5,
+          "unstableItems": [
+            "page-zh-03",
+            "corr-en-02",
+            "corr-zh-02",
+            "corr-zh-04",
+            "seg-en-03"
+          ],
+          "unanimousItems": 31
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.962963,
+            "se": 0.01512,
+            "unstableCount": 1
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.472222,
+            "se": 0.039284,
+            "unstableCount": 3
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 0.722222,
+            "se": 0.045361,
+            "unstableCount": 1
+          }
+        },
+        "latencyMs": {
+          "allP50": 2460,
+          "allP90": 5447,
+          "pageP50": 3071,
+          "pageP90": 5823
+        },
+        "cost": {
+          "totalUsd": 0.029616,
+          "usdPer10kChars": 0.011632,
+          "costSource": "list-price-estimate",
+          "promptTokens": 24900,
+          "completionTokens": 12285,
+          "reasoningTokens": 0
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.0278,
+          "entityWarnRate": 0.0648,
+          "williamIFidelity": "3/3"
+        },
+        "judgeAgreement": {
+          "samples": 108,
+          "agreeRate": 0.8704,
+          "judgeAOnlyPass": 12,
+          "judgeBOnlyPass": 2
+        }
+      },
+      {
+        "id": "anthropic-claude-haiku-4-5",
+        "label": "claude-haiku-4-5 (Anthropic)",
+        "provider": "claude",
+        "platform": "anthropic",
+        "model": "claude-haiku-4-5-20251001",
+        "role": "anthropic-default",
+        "flavor": "global",
+        "format": "messages-compat",
+        "capsRow": "anthropic",
+        "callsTotal": 108,
+        "callsOk": 108,
+        "formatComplianceRate": 0.9722,
+        "overall": {
+          "items": 36,
+          "score": 0.740741,
+          "se": 0.010692,
+          "ci95": {
+            "low": 0.719785,
+            "high": 0.761696
+          },
+          "unstableCount": 2,
+          "unstableItems": [
+            "page-zh-07",
+            "corr-en-05"
+          ],
+          "unanimousItems": 34
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.962963,
+            "se": 0.01512,
+            "unstableCount": 1
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.444444,
+            "se": 0.02268,
+            "unstableCount": 1
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 0.666667,
+            "se": 0,
+            "unstableCount": 0
+          }
+        },
+        "latencyMs": {
+          "allP50": 1863,
+          "allP90": 2868,
+          "pageP50": 2113,
+          "pageP90": 3086
+        },
+        "cost": {
+          "totalUsd": 0.111453,
+          "usdPer10kChars": 0.043774,
+          "costSource": "list-price-estimate",
+          "promptTokens": 29523,
+          "completionTokens": 16386,
+          "reasoningTokens": 0
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.0556,
+          "entityWarnRate": 0.1111,
+          "williamIFidelity": "3/3"
+        },
+        "judgeAgreement": {
+          "samples": 105,
+          "agreeRate": 0.9524,
+          "judgeAOnlyPass": 2,
+          "judgeBOnlyPass": 3
+        }
+      },
+      {
+        "id": "qwencloud-qwen3.7-plus",
+        "label": "qwen3.7-plus (QwenCloud)",
+        "provider": "qwencloud",
+        "platform": "qwencloud",
+        "model": "qwen3.7-plus",
+        "role": "global-free-credit-default",
+        "flavor": "global",
+        "format": "chat-compat",
+        "capsRow": "qwencloud",
+        "callsTotal": 108,
+        "callsOk": 108,
+        "formatComplianceRate": 0.9537,
+        "overall": {
+          "items": 36,
+          "score": 0.731481,
+          "se": 0.016905,
+          "ci95": {
+            "low": 0.698348,
+            "high": 0.764615
+          },
+          "unstableCount": 5,
+          "unstableItems": [
+            "corr-en-02",
+            "corr-en-05",
+            "corr-zh-01",
+            "corr-zh-04",
+            "seg-en-03"
+          ],
+          "unanimousItems": 31
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.944444,
+            "se": 0,
+            "unstableCount": 0
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.416667,
+            "se": 0.045361,
+            "unstableCount": 4
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 0.722222,
+            "se": 0.045361,
+            "unstableCount": 1
+          }
+        },
+        "latencyMs": {
+          "allP50": 2885,
+          "allP90": 5075,
+          "pageP50": 3119,
+          "pageP90": 5450
+        },
+        "cost": {
+          "totalUsd": 0.025328,
+          "usdPer10kChars": 0.009948,
+          "costSource": "list-price-estimate",
+          "promptTokens": 24900,
+          "completionTokens": 12807,
+          "reasoningTokens": 0
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.1111,
+          "entityWarnRate": 0.0648,
+          "williamIFidelity": "0/3"
+        },
+        "judgeAgreement": {
+          "samples": 103,
+          "agreeRate": 0.8252,
+          "judgeAOnlyPass": 18,
+          "judgeBOnlyPass": 0
+        }
+      },
+      {
+        "id": "openrouter-gemini-3.7-flash",
+        "label": "gemini-3.7-flash (OpenRouter)",
+        "provider": "openrouter",
+        "platform": "openrouter",
+        "model": "google/gemini-3.7-flash",
+        "role": "openrouter-default",
+        "flavor": "global",
+        "format": "chat-compat",
+        "capsRow": "openrouter-thinking",
+        "callsTotal": 108,
+        "callsOk": 108,
+        "formatComplianceRate": 0.9907,
+        "overall": {
+          "items": 36,
+          "score": 0.898148,
+          "se": 0.013095,
+          "ci95": {
+            "low": 0.872483,
+            "high": 0.923813
+          },
+          "unstableCount": 3,
+          "unstableItems": [
+            "page-zh-06",
+            "page-zh-07",
+            "corr-zh-01"
+          ],
+          "unanimousItems": 33
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.925926,
+            "se": 0.021383,
+            "unstableCount": 2
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.805556,
+            "se": 0.02268,
+            "unstableCount": 1
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "unstableCount": 0
+          }
+        },
+        "latencyMs": {
+          "allP50": 2386,
+          "allP90": 3602,
+          "pageP50": 2494,
+          "pageP90": 3412
+        },
+        "cost": {
+          "totalUsd": 0.080346,
+          "usdPer10kChars": 0.031556,
+          "costSource": "openrouter-reported",
+          "promptTokens": 24183,
+          "completionTokens": 16589,
+          "reasoningTokens": 3759
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.0741,
+          "entityWarnRate": 0.0185,
+          "williamIFidelity": "1/3"
+        },
+        "judgeAgreement": {
+          "samples": 108,
+          "agreeRate": 0.9074,
+          "judgeAOnlyPass": 10,
+          "judgeBOnlyPass": 0
+        }
+      },
+      {
+        "id": "dashscope-qwen-plus",
+        "label": "qwen-plus (DashScope)",
+        "provider": "qwen",
+        "platform": "qianwen",
+        "model": "qwen-plus",
+        "role": "china-default",
+        "flavor": "china",
+        "format": "chat-compat",
+        "capsRow": "dashscope",
+        "callsTotal": 108,
+        "callsOk": 108,
+        "formatComplianceRate": 1,
+        "overall": {
+          "items": 36,
+          "score": 0.768519,
+          "se": 0.016905,
+          "ci95": {
+            "low": 0.735385,
+            "high": 0.801652
+          },
+          "unstableCount": 5,
+          "unstableItems": [
+            "page-zh-06",
+            "corr-en-01",
+            "corr-en-02",
+            "corr-zh-02",
+            "seg-zh-02"
+          ],
+          "unanimousItems": 31
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.907407,
+            "se": 0.01512,
+            "unstableCount": 1
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.472222,
+            "se": 0.039284,
+            "unstableCount": 3
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 0.944445,
+            "se": 0.045361,
+            "unstableCount": 1
+          }
+        },
+        "latencyMs": {
+          "allP50": 2483,
+          "allP90": 4991,
+          "pageP50": 3317,
+          "pageP90": 5664
+        },
+        "cost": {
+          "totalUsd": 0.006267,
+          "usdPer10kChars": 0.002461,
+          "costSource": "list-price-estimate",
+          "promptTokens": 24840,
+          "completionTokens": 12624,
+          "reasoningTokens": 0
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.0556,
+          "entityWarnRate": 0.0833,
+          "williamIFidelity": "0/3"
+        },
+        "judgeAgreement": {
+          "samples": 108,
+          "agreeRate": 0.8981,
+          "judgeAOnlyPass": 11,
+          "judgeBOnlyPass": 0
+        }
+      },
+      {
+        "id": "openrouter-gemini-3.1-flash-lite",
+        "label": "gemini-3.1-flash-lite (OpenRouter)",
+        "provider": "openrouter",
+        "platform": "openrouter",
+        "model": "google/gemini-3.1-flash-lite",
+        "role": "openrouter-ultra-cheap",
+        "flavor": "global",
+        "format": "chat-compat",
+        "capsRow": "openrouter-thinking",
+        "callsTotal": 108,
+        "callsOk": 108,
+        "formatComplianceRate": 0.963,
+        "overall": {
+          "items": 36,
+          "score": 0.740741,
+          "se": 0.018519,
+          "ci95": {
+            "low": 0.704445,
+            "high": 0.777036
+          },
+          "unstableCount": 6,
+          "unstableItems": [
+            "page-zh-07",
+            "corr-zh-02",
+            "corr-zh-04",
+            "corr-zh-05",
+            "seg-en-03",
+            "seg-zh-03"
+          ],
+          "unanimousItems": 30
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.87037,
+            "se": 0.01512,
+            "unstableCount": 1
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.472222,
+            "se": 0.039284,
+            "unstableCount": 3
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 0.888889,
+            "se": 0.06415,
+            "unstableCount": 2
+          }
+        },
+        "latencyMs": {
+          "allP50": 1531,
+          "allP90": 2156,
+          "pageP50": 1786,
+          "pageP90": 2789
+        },
+        "cost": {
+          "totalUsd": 0.064315,
+          "usdPer10kChars": 0.02526,
+          "costSource": "openrouter-reported",
+          "promptTokens": 24183,
+          "completionTokens": 38846,
+          "reasoningTokens": 26291
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.0648,
+          "entityWarnRate": 0.0648,
+          "williamIFidelity": "0/3"
+        },
+        "judgeAgreement": {
+          "samples": 106,
+          "agreeRate": 0.8868,
+          "judgeAOnlyPass": 10,
+          "judgeBOnlyPass": 2
+        }
+      }
+    ],
+    "probedUnavailable": [
+      {
+        "id": "zai-glm-4.6",
+        "provider": "glm",
+        "model": "glm-4.6",
+        "url": "https://api.z.ai/api/paas/v4/chat/completions",
+        "status": 429,
+        "error": "HTTP 429: {\"error\":{\"code\":\"1113\",\"message\":\"Insufficient balance or no resource package. Please recharge.\"}}",
+        "probedAt": "2026-12-16"
+      },
+      {
+        "id": "moonshot-kimi-k2.6",
+        "provider": "kimi",
+        "model": "kimi-k2.6",
+        "url": "https://api.moonshot.ai/v1/chat/completions",
+        "status": 400,
+        "error": "HTTP 400: {\"error\":{\"message\":\"invalid temperature: only 0.6 is allowed for this model\",\"type\":\"invalid_request_error\"}}",
+        "probedAt": "2026-12-16"
+      },
+      {
+        "id": "openai-gpt-5-mini-direct",
+        "provider": "openai",
+        "model": "gpt-5-mini",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "status": 401,
+        "error": "HTTP 401: {\n  \"error\": {\n    \"message\": \"The OpenAI account associated with this API key has been deactivated. If you are the developer for this OpenAI app, please check your email for more information. If you are seeing",
+        "probedAt": "2026-12-16"
+      },
+      {
+        "id": "dashscope-qwen-mt-turbo",
+        "provider": "qwen_mt",
+        "model": "qwen-mt-turbo",
+        "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "status": 404,
+        "error": "HTTP 404: Model not exist (code: model_not_found)",
+        "probedAt": "2026-12-16"
+      },
+      {
+        "id": "bigmodel-glm-4.6",
+        "provider": "glm",
+        "model": "glm-4.6",
+        "url": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+        "status": 429,
+        "error": "HTTP 429: code 1113 Insufficient balance or no resource package (CN)",
+        "probedAt": "2026-12-16"
+      }
+    ],
+    "limitations": [
+      "Dual LLM judges (openai/gpt-4.1-mini + qwen/qwen3-235b-a22b-2507) + deterministic entity-check.js calibrated against 40-item blind audit (semanticHumanReview=40, draft-derived-human-approved: 36/40 = 90.0% agreement, 14/16 = 87.5% combined defect recall w/ entity-check.js).",
+      "OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek, Anthropic) report exact token counts converted via documented public list prices.",
+      "Live smoke probes on 2026-12-16 surfaced 3 real config/endpoint findings: qwen-mt-turbo returned HTTP 404 model_not_found on DashScope, kimi-k2.6 returned HTTP 400 (only temperature 0.6 allowed vs app default 0.3), and google/gemini-3.1-flash-lite matched openrouter-thinking prefix google/gemini (activating ~200 reasoning tokens per call).",
+      "All latency figures are measured from one macOS host over residential broadband (2026-12-16) and reflect single-region routing rather than global CDN averages."
+    ]
+  },
+  "nonFleursControl": {
+    "dataset": {
+      "path": "eval/bench/datasets/p-correct-nonfleurs-v1.json",
+      "id": "p-correct-nonfleurs-v1",
+      "setVersion": "2026-12-16-v1.0-frozen",
+      "itemsSha256": "66b25df73ef0a93219bc5d96eb95c9663fc5effef56f439638dc67d6b6ef8789",
+      "itemCount": 12,
+      "fleursItemCount": 0,
+      "ascendItemCount": 0,
+      "asrSource": "synthetic-sa-homophone-noise"
+    },
+    "asrSource": "synthetic-sa-homophone-noise",
+    "semanticHumanReview": 0,
+    "freeCreditSpendUsd": 0,
+    "protocol": {
+      "contract": "P_CORRECT",
+      "repeatsPerItem": 2,
+      "modelsEvaluated": 4,
+      "translationCalls": 96,
+      "judgeCalls": 152,
+      "judges": {
+        "judge-a": "openai/gpt-4.1-mini",
+        "judge-b": "qwen/qwen3-235b-a22b-2507"
+      },
+      "judgePromptVersion": "unified-v1",
+      "judgePromptSkeletonSha256": "2fa67bbeecf7198bdb9096d4361b400588511f6794ae243a5c3a9cbf6ca56e50"
+    },
+    "costLedgerUsd": {
+      "translationUsd": 0.025803,
+      "judgeUsd": 0.045054,
+      "totalUsd": 0.070857,
+      "capUsd": 0.25,
+      "freeCreditUsd": 0
+    },
+    "hypothesisResult": {
+      "phase1FleursGeminiLeadOverRunnerUpPp": 33.4,
+      "nonFleursControlGeminiLeadOverRunnerUpPp": 0,
+      "nonFleursRunnerUpModelId": "deepseek-v4-flash",
+      "verdictCode": "fleurs-pretraining-overlap-strongly-implicated",
+      "summary": "On 12 non-FLEURS held-out P_CORRECT items (asrSource=synthetic-sa-homophone-noise, N=2), gemini-3.7-flash scored 100.0% vs runner-up deepseek-v4-flash at 100.0% (lead +0pp vs +33.4pp on FLEURS in Phase 1)."
+    },
+    "models": [
+      {
+        "id": "openrouter-gemini-3.7-flash",
+        "label": "gemini-3.7-flash (OpenRouter)",
+        "provider": "openrouter",
+        "model": "google/gemini-3.7-flash",
+        "callsTotal": 24,
+        "callsOk": 24,
+        "formatOkPct": 100,
+        "acceptedCorrectionPct": 100,
+        "overall": {
+          "items": 12,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 12
+        },
+        "byDirection": {
+          "en->zh-CN": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          },
+          "zh-CN->en": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          }
+        },
+        "bySourceGroup": {
+          "uk-ogl-v3": {
+            "items": 3,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 3
+          },
+          "wikipedia-cc-by-sa": {
+            "items": 9,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 9
+          }
+        },
+        "phase1Comparison": {
+          "fleursPcorrectScore": 0.805556,
+          "fleursPcorrectSe": 0.02268,
+          "nonFleursControlScore": 1,
+          "nonFleursControlSe": 0,
+          "deltaControlMinusFleursPp": 19.4
+        },
+        "entityCheck": {
+          "checked": 24,
+          "failCount": 2,
+          "warnCount": 0,
+          "failRatePct": 8.33
+        },
+        "judgeAgreementPct": 100,
+        "latencyMs": {
+          "p50": 2152,
+          "p90": 2620
+        },
+        "thinkingTokensTotal": 668,
+        "cost": {
+          "totalUsd": 0.01612,
+          "usdPer10kChars": 0.047748,
+          "costSource": "openrouter-reported"
+        }
+      },
+      {
+        "id": "deepseek-v4-flash",
+        "label": "deepseek-v4-flash (DeepSeek)",
+        "provider": "deepseek",
+        "model": "deepseek-v4-flash",
+        "callsTotal": 24,
+        "callsOk": 24,
+        "formatOkPct": 100,
+        "acceptedCorrectionPct": 100,
+        "overall": {
+          "items": 12,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 12
+        },
+        "byDirection": {
+          "en->zh-CN": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          },
+          "zh-CN->en": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          }
+        },
+        "bySourceGroup": {
+          "uk-ogl-v3": {
+            "items": 3,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 3
+          },
+          "wikipedia-cc-by-sa": {
+            "items": 9,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 9
+          }
+        },
+        "phase1Comparison": {
+          "fleursPcorrectScore": 0.25,
+          "fleursPcorrectSe": 0.032075,
+          "nonFleursControlScore": 1,
+          "nonFleursControlSe": 0,
+          "deltaControlMinusFleursPp": 75
+        },
+        "entityCheck": {
+          "checked": 24,
+          "failCount": 2,
+          "warnCount": 1,
+          "failRatePct": 8.33
+        },
+        "judgeAgreementPct": 100,
+        "latencyMs": {
+          "p50": 692,
+          "p90": 957
+        },
+        "thinkingTokensTotal": 0,
+        "cost": {
+          "totalUsd": 0.002278,
+          "usdPer10kChars": 0.006747,
+          "costSource": "list-price-estimate"
+        }
+      },
+      {
+        "id": "dashscope-qwen3.8-max",
+        "label": "qwen3.8-max (DashScope)",
+        "provider": "qwen",
+        "model": "qwen3.8-max",
+        "callsTotal": 24,
+        "callsOk": 24,
+        "formatOkPct": 100,
+        "acceptedCorrectionPct": 100,
+        "overall": {
+          "items": 12,
+          "score": 1,
+          "se": 0,
+          "ci95": {
+            "low": 1,
+            "high": 1
+          },
+          "unstableItems": [],
+          "unanimousItems": 12
+        },
+        "byDirection": {
+          "en->zh-CN": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          },
+          "zh-CN->en": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          }
+        },
+        "bySourceGroup": {
+          "uk-ogl-v3": {
+            "items": 3,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 3
+          },
+          "wikipedia-cc-by-sa": {
+            "items": 9,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 9
+          }
+        },
+        "phase1Comparison": {
+          "fleursPcorrectScore": 0.472222,
+          "fleursPcorrectSe": 0.039284,
+          "nonFleursControlScore": 1,
+          "nonFleursControlSe": 0,
+          "deltaControlMinusFleursPp": 52.8
+        },
+        "entityCheck": {
+          "checked": 24,
+          "failCount": 2,
+          "warnCount": 0,
+          "failRatePct": 8.33
+        },
+        "judgeAgreementPct": 100,
+        "latencyMs": {
+          "p50": 2193,
+          "p90": 2977
+        },
+        "thinkingTokensTotal": 0,
+        "cost": {
+          "totalUsd": 0.00611,
+          "usdPer10kChars": 0.0181,
+          "costSource": "list-price-estimate"
+        }
+      },
+      {
+        "id": "dashscope-qwen-plus",
+        "label": "qwen-plus (DashScope)",
+        "provider": "qwen",
+        "model": "qwen-plus",
+        "callsTotal": 24,
+        "callsOk": 24,
+        "formatOkPct": 100,
+        "acceptedCorrectionPct": 100,
+        "overall": {
+          "items": 12,
+          "score": 0.833333,
+          "se": 0,
+          "ci95": {
+            "low": 0.833333,
+            "high": 0.833333
+          },
+          "unstableItems": [],
+          "unanimousItems": 12
+        },
+        "byDirection": {
+          "en->zh-CN": {
+            "items": 6,
+            "score": 0.666667,
+            "se": 0,
+            "ci95": {
+              "low": 0.666667,
+              "high": 0.666667
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          },
+          "zh-CN->en": {
+            "items": 6,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 6
+          }
+        },
+        "bySourceGroup": {
+          "uk-ogl-v3": {
+            "items": 3,
+            "score": 0.333333,
+            "se": 0,
+            "ci95": {
+              "low": 0.333333,
+              "high": 0.333333
+            },
+            "unstableItems": [],
+            "unanimousItems": 3
+          },
+          "wikipedia-cc-by-sa": {
+            "items": 9,
+            "score": 1,
+            "se": 0,
+            "ci95": {
+              "low": 1,
+              "high": 1
+            },
+            "unstableItems": [],
+            "unanimousItems": 9
+          }
+        },
+        "phase1Comparison": {
+          "fleursPcorrectScore": 0.472222,
+          "fleursPcorrectSe": 0.039284,
+          "nonFleursControlScore": 0.833333,
+          "nonFleursControlSe": 0,
+          "deltaControlMinusFleursPp": 36.1
+        },
+        "entityCheck": {
+          "checked": 24,
+          "failCount": 0,
+          "warnCount": 0,
+          "failRatePct": 0
+        },
+        "judgeAgreementPct": 91.67,
+        "latencyMs": {
+          "p50": 2652,
+          "p90": 3742
+        },
+        "thinkingTokensTotal": 0,
+        "cost": {
+          "totalUsd": 0.001295,
+          "usdPer10kChars": 0.003836,
+          "costSource": "list-price-estimate"
+        }
+      }
+    ]
+  },
+  "tts": {
+    "mosHumanReview": 0,
+    "freeCreditSpendUsd": 0,
+    "protocol": {
+      "sentenceCount": 3,
+      "repeatsPerSentence": 2,
+      "sentencesSha256": "61221bc9ece3467690609847b2c6bd5d2c28651c532c2665cc3b408fc51cc734",
+      "capUsd": 0.2,
+      "ttfaDefinition": "Wall-clock ms from POST dispatch to first non-empty audio byte (speech-compat), first SSE delta.audio.data chunk (speech-audio-chat), or first OSS audio byte after generation API + HTTPS upgrade (speech-dashscope)."
+    },
+    "costLedgerUsd": {
+      "totalUsd": 0.015628,
+      "capUsd": 0.2,
+      "freeCreditUsd": 0
+    },
+    "channels": [
+      {
+        "id": "openrouter_speech_aura2",
+        "registryId": "openrouter_speech",
+        "label": "deepgram/aura-2 (OpenRouter speech-compat)",
+        "provider": "openrouter",
+        "format": "speech-compat",
+        "model": "deepgram/aura-2",
+        "url": "https://openrouter.ai/api/v1/audio/speech",
+        "callsTotal": 6,
+        "callsOk": 6,
+        "successRatePct": 100,
+        "containerValidCount": 6,
+        "declaredContentTypes": [
+          "audio/mpeg"
+        ],
+        "sniffedContainerTypes": [
+          "audio/mpeg"
+        ],
+        "declaredTypeMismatchObserved": false,
+        "ttfaMs": {
+          "p50": 530,
+          "p90": 826,
+          "min": 474,
+          "max": 1664
+        },
+        "totalLatencyMs": {
+          "p50": 4654,
+          "p90": 7551,
+          "min": 4170,
+          "max": 8994
+        },
+        "avgAudioBytes": 61992,
+        "avgWavDurationSec": null,
+        "costUsd": 0.01074,
+        "costSource": "list-price-estimate",
+        "byLang": {
+          "en": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 826,
+            "totalP50Ms": 4170,
+            "avgBytes": 41688,
+            "avgDurationSec": null,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          },
+          "zh": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 530,
+            "totalP50Ms": 7551,
+            "avgBytes": 91656,
+            "avgDurationSec": null,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          },
+          "mixed": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 474,
+            "totalP50Ms": 4432,
+            "avgBytes": 52632,
+            "avgDurationSec": null,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          }
+        },
+        "note": "build/tts.config.js documents EN/EU/JA voices only (no zh voice) and audio/pcm header over RIFF/WAV body."
+      },
+      {
+        "id": "openrouter_audio_gpt_mini",
+        "registryId": "openrouter_audio",
+        "label": "openai/gpt-audio-mini (OpenRouter speech-audio-chat SSE)",
+        "provider": "openrouter",
+        "format": "speech-audio-chat",
+        "model": "openai/gpt-audio-mini",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "callsTotal": 6,
+        "callsOk": 6,
+        "successRatePct": 100,
+        "containerValidCount": 6,
+        "declaredContentTypes": [
+          "audio/wav"
+        ],
+        "sniffedContainerTypes": [
+          "audio/wav"
+        ],
+        "declaredTypeMismatchObserved": false,
+        "ttfaMs": {
+          "p50": 705,
+          "p90": 879,
+          "min": 646,
+          "max": 1001
+        },
+        "totalLatencyMs": {
+          "p50": 1762,
+          "p90": 2165,
+          "min": 1476,
+          "max": 2190
+        },
+        "avgAudioBytes": 485244,
+        "avgWavDurationSec": 10.11,
+        "costUsd": 0.003886,
+        "costSource": "openrouter-reported",
+        "byLang": {
+          "en": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 826,
+            "totalP50Ms": 1476,
+            "avgBytes": 342044,
+            "avgDurationSec": 7.13,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          },
+          "zh": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 671,
+            "totalP50Ms": 1762,
+            "avgBytes": 517244,
+            "avgDurationSec": 10.78,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          },
+          "mixed": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 646,
+            "totalP50Ms": 2165,
+            "avgBytes": 596444,
+            "avgDurationSec": 12.43,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          }
+        },
+        "note": "Streaming SSE PCM16 -> 24kHz WAV wrapper (extension/content/request-shape.js)."
+      },
+      {
+        "id": "dashscope_qwen_tts",
+        "registryId": "qwen_tts",
+        "label": "qwen-tts (DashScope CN speech-dashscope · shipped default)",
+        "provider": "qwen",
+        "format": "speech-dashscope",
+        "model": "qwen-tts",
+        "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        "callsTotal": 6,
+        "callsOk": 0,
+        "successRatePct": 0,
+        "containerValidCount": 0,
+        "declaredContentTypes": [],
+        "sniffedContainerTypes": [],
+        "declaredTypeMismatchObserved": false,
+        "ttfaMs": {
+          "p50": null,
+          "p90": null,
+          "min": null,
+          "max": null
+        },
+        "totalLatencyMs": {
+          "p50": null,
+          "p90": null,
+          "min": null,
+          "max": null
+        },
+        "avgAudioBytes": 0,
+        "avgWavDurationSec": null,
+        "costUsd": 0,
+        "costSource": "list-price-estimate",
+        "byLang": {
+          "en": {
+            "ok": 0,
+            "total": 2,
+            "ttfaP50Ms": null,
+            "totalP50Ms": null,
+            "avgBytes": 0,
+            "avgDurationSec": null,
+            "statuses": [
+              404
+            ],
+            "errors": [
+              "HTTP 404: {\"code\":\"InvalidParameter\",\"message\":\"Model not exist.\",\"request_id\":\"dec56d5e-e001-9080-b4fc-5031bd8ef8f1\"}",
+              "HTTP 404: {\"code\":\"InvalidParameter\",\"message\":\"Model not exist.\",\"request_id\":\"8e8988e9-839d-9816-98e0-9e7053d877fc\"}"
+            ]
+          },
+          "zh": {
+            "ok": 0,
+            "total": 2,
+            "ttfaP50Ms": null,
+            "totalP50Ms": null,
+            "avgBytes": 0,
+            "avgDurationSec": null,
+            "statuses": [
+              404
+            ],
+            "errors": [
+              "HTTP 404: {\"code\":\"InvalidParameter\",\"message\":\"Model not exist.\",\"request_id\":\"299a138f-a1d4-9602-a894-e4c3a17bbedc\"}",
+              "HTTP 404: {\"code\":\"InvalidParameter\",\"message\":\"Model not exist.\",\"request_id\":\"ffd8df8c-8c70-9764-8b29-879cb9d80b2e\"}"
+            ]
+          },
+          "mixed": {
+            "ok": 0,
+            "total": 2,
+            "ttfaP50Ms": null,
+            "totalP50Ms": null,
+            "avgBytes": 0,
+            "avgDurationSec": null,
+            "statuses": [
+              404
+            ],
+            "errors": [
+              "HTTP 404: {\"code\":\"InvalidParameter\",\"message\":\"Model not exist.\",\"request_id\":\"9d883178-ed4e-925d-8e97-14a26fdcce5c\"}",
+              "HTTP 404: {\"code\":\"InvalidParameter\",\"message\":\"Model not exist.\",\"request_id\":\"ba7a2c38-63c7-9742-a9ad-264b91f06a21\"}"
+            ]
+          }
+        },
+        "note": "Shipped build/tts.config.js defaultModel for qwen_tts (China)."
+      },
+      {
+        "id": "dashscope_qwen3_tts_flash",
+        "registryId": "qwen_tts",
+        "label": "qwen3-tts-flash (DashScope CN speech-dashscope · candidate replacement)",
+        "provider": "qwen",
+        "format": "speech-dashscope",
+        "model": "qwen3-tts-flash",
+        "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        "callsTotal": 6,
+        "callsOk": 6,
+        "successRatePct": 100,
+        "containerValidCount": 6,
+        "declaredContentTypes": [
+          "audio/x-wav"
+        ],
+        "sniffedContainerTypes": [
+          "audio/wav"
+        ],
+        "declaredTypeMismatchObserved": false,
+        "ttfaMs": {
+          "p50": 1922,
+          "p90": 2292,
+          "min": 1624,
+          "max": 2549
+        },
+        "totalLatencyMs": {
+          "p50": 1953,
+          "p90": 2339,
+          "min": 1647,
+          "max": 2729
+        },
+        "avgAudioBytes": 356524,
+        "avgWavDurationSec": 7.43,
+        "costUsd": 0.000501,
+        "costSource": "list-price-estimate",
+        "byLang": {
+          "en": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 2011,
+            "totalP50Ms": 2057,
+            "avgBytes": 343724,
+            "avgDurationSec": 7.16,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          },
+          "zh": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 1922,
+            "totalP50Ms": 1953,
+            "avgBytes": 426284,
+            "avgDurationSec": 8.88,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          },
+          "mixed": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 1624,
+            "totalP50Ms": 1647,
+            "avgBytes": 299564,
+            "avgDurationSec": 6.24,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          }
+        },
+        "note": "Tested as live CN DashScope replacement after qwen-tts returned HTTP 404 Model not exist."
+      },
+      {
+        "id": "qwencloud_qwen3_tts_flash",
+        "registryId": "qwencloud_tts",
+        "label": "qwen3-tts-flash (QwenCloud Global speech-dashscope)",
+        "provider": "qwencloud",
+        "format": "speech-dashscope",
+        "model": "qwen3-tts-flash",
+        "url": "https://maas.qwencloudapi.com/api/v1/services/aigc/multimodal-generation/generation",
+        "callsTotal": 6,
+        "callsOk": 6,
+        "successRatePct": 100,
+        "containerValidCount": 6,
+        "declaredContentTypes": [
+          "audio/x-wav"
+        ],
+        "sniffedContainerTypes": [
+          "audio/wav"
+        ],
+        "declaredTypeMismatchObserved": false,
+        "ttfaMs": {
+          "p50": 1689,
+          "p90": 2306,
+          "min": 1501,
+          "max": 4749
+        },
+        "totalLatencyMs": {
+          "p50": 1738,
+          "p90": 2354,
+          "min": 1523,
+          "max": 4912
+        },
+        "avgAudioBytes": 358444,
+        "avgWavDurationSec": 7.47,
+        "costUsd": 0.000501,
+        "costSource": "list-price-estimate",
+        "byLang": {
+          "en": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 1689,
+            "totalP50Ms": 1738,
+            "avgBytes": 361004,
+            "avgDurationSec": 7.52,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          },
+          "zh": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 2073,
+            "totalP50Ms": 2131,
+            "avgBytes": 433964,
+            "avgDurationSec": 9.04,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          },
+          "mixed": {
+            "ok": 2,
+            "total": 2,
+            "ttfaP50Ms": 1501,
+            "totalP50Ms": 1523,
+            "avgBytes": 280364,
+            "avgDurationSec": 5.84,
+            "statuses": [
+              200
+            ],
+            "errors": []
+          }
+        },
+        "note": "Global QwenCloud 2-step speech-dashscope with language-matched voice (BEL-370)."
+      }
+    ],
+    "probedUnavailable": [
+      {
+        "id": "openai_gpt4o_mini_tts",
+        "registryId": "openai_speech",
+        "model": "gpt-4o-mini-tts",
+        "url": "https://api.openai.com/v1/audio/speech",
+        "status": 401,
+        "reason": "HTTP 401: {\n  \"error\": {\n    \"message\": \"The OpenAI account associated with this API key has been deactivated. If you are the developer for this OpenAI app, please check your email for more information. If you are seeing this error while using anothe"
+      },
+      {
+        "id": "openai_tts_1",
+        "registryId": "openai_speech",
+        "model": "tts-1",
+        "url": "https://api.openai.com/v1/audio/speech",
+        "status": 401,
+        "reason": "HTTP 401: {\n  \"error\": {\n    \"message\": \"The OpenAI account associated with this API key has been deactivated. If you are the developer for this OpenAI app, please check your email for more information. If you are seeing this error while using anothe"
+      }
+    ],
+    "engines": [
+      {
+        "id": "browser",
+        "type": "browser",
+        "flavors": [
+          "global",
+          "china"
+        ],
+        "needsKey": false,
+        "defaultEndpoint": null,
+        "defaultModel": "",
+        "voiceCount": null,
+        "voices": null,
+        "returnsAudio": false,
+        "label": "设备内置语音（免费 · 离线）"
+      },
+      {
+        "id": "device",
+        "type": "device-speech",
+        "flavors": [
+          "global",
+          "china"
+        ],
+        "needsKey": false,
+        "defaultEndpoint": null,
+        "defaultModel": "",
+        "voiceCount": null,
+        "voices": null,
+        "returnsAudio": false,
+        "label": "设备内置朗读（离线模型 · 仅 App）"
+      },
+      {
+        "id": "local",
+        "type": "speech-compat",
+        "flavors": [
+          "global",
+          "china"
+        ],
+        "needsKey": false,
+        "defaultEndpoint": null,
+        "defaultModel": "",
+        "voiceCount": null,
+        "voices": null,
+        "returnsAudio": true,
+        "label": "本地 / 自建语音端点"
+      },
+      {
+        "id": "qwencloud_tts",
+        "type": "speech-dashscope",
+        "flavors": [
+          "global"
+        ],
+        "needsKey": true,
+        "defaultEndpoint": "https://maas.qwencloudapi.com/api/v1/services/aigc/multimodal-generation/generation",
+        "defaultModel": "qwen3-tts-flash",
+        "voiceCount": 21,
+        "voices": [
+          "Cherry",
+          "Serena",
+          "Ethan",
+          "Chelsie",
+          "Jennifer",
+          "Ryan",
+          "Aiden",
+          "Ono Anna",
+          "Sohee",
+          "Emilien",
+          "Lenn",
+          "Sonrisa",
+          "Dolce",
+          "Alek",
+          "Andre",
+          "Momo",
+          "Vivian",
+          "Moon",
+          "Maia",
+          "Kai",
+          "Nofish"
+        ],
+        "returnsAudio": true,
+        "label": "QwenCloud · speech"
+      },
+      {
+        "id": "openrouter_speech",
+        "type": "speech-compat",
+        "flavors": [
+          "global"
+        ],
+        "needsKey": true,
+        "defaultEndpoint": "https://openrouter.ai/api/v1/audio/speech",
+        "defaultModel": "deepgram/aura-2",
+        "voiceCount": 90,
+        "voices": [
+          "aura-2-thalia-en",
+          "aura-2-amalthea-en",
+          "aura-2-andromeda-en",
+          "aura-2-apollo-en",
+          "aura-2-arcas-en",
+          "aura-2-aries-en",
+          "aura-2-asteria-en",
+          "aura-2-athena-en",
+          "aura-2-atlas-en",
+          "aura-2-aurora-en",
+          "aura-2-callista-en",
+          "aura-2-cora-en",
+          "aura-2-cordelia-en",
+          "aura-2-delia-en",
+          "aura-2-draco-en",
+          "aura-2-electra-en",
+          "aura-2-harmonia-en",
+          "aura-2-helena-en",
+          "aura-2-hera-en",
+          "aura-2-hermes-en",
+          "aura-2-hyperion-en",
+          "aura-2-iris-en",
+          "aura-2-janus-en",
+          "aura-2-juno-en"
+        ],
+        "returnsAudio": true,
+        "label": "OpenRouter · speech"
+      },
+      {
+        "id": "openrouter_audio",
+        "type": "speech-audio-chat",
+        "flavors": [
+          "global"
+        ],
+        "needsKey": true,
+        "defaultEndpoint": "https://openrouter.ai/api/v1/chat/completions",
+        "defaultModel": "openai/gpt-audio-mini",
+        "voiceCount": 13,
+        "voices": [
+          "alloy",
+          "echo",
+          "fable",
+          "onyx",
+          "nova",
+          "shimmer",
+          "coral",
+          "verse",
+          "ballad",
+          "ash",
+          "sage",
+          "marin",
+          "cedar"
+        ],
+        "returnsAudio": true,
+        "label": "OpenRouter · audio model"
+      },
+      {
+        "id": "openai_speech",
+        "type": "speech-compat",
+        "flavors": [
+          "global"
+        ],
+        "needsKey": true,
+        "defaultEndpoint": "https://api.openai.com/v1/audio/speech",
+        "defaultModel": "gpt-4o-mini-tts",
+        "voiceCount": 10,
+        "voices": [
+          "alloy",
+          "ash",
+          "ballad",
+          "coral",
+          "echo",
+          "fable",
+          "nova",
+          "onyx",
+          "sage",
+          "shimmer"
+        ],
+        "returnsAudio": true,
+        "label": "OpenAI Speech"
+      }
+    ],
+    "limitations": [
+      "mosHumanReview=0: M4 Phase 2 verifies live reachability, TTFA, total latency, container/header decoding, WAV PCM duration sanity, and speech-audio-chat verbatim transcript ratio — NOT human perceptual MOS blind listening.",
+      "Latency reflects single-region residential macOS broadband wall clock on 2026-12-16.",
+      "OpenAI direct TTS channels (gpt-4o-mini-tts / tts-1) are recorded in probedUnavailable when the local test key returns HTTP 401."
+    ]
+  },
+  "web": {
+    "dataset": {
+      "path": "eval/bench/datasets/web-context-public-v1.json",
+      "id": "web-context-public-v1",
+      "setVersion": "2026-12-16-v1.0-frozen",
+      "itemsSha256": "cbb7317d5ecc8bca9cc8feaacd8419d45526e519349417ca8030261662588402",
+      "license": "CC BY-SA 4.0",
+      "articleCount": 12,
+      "segmentCount": 60,
+      "recurringTermCount": 31,
+      "subtitleTrackCount": 3
+    },
+    "layoutGate": {
+      "fixturesDir": "test/layout/fixtures",
+      "fixtureCount": 45,
+      "expectedCount": 45,
+      "countCheckPassed": true,
+      "siteSpecificDomSegmenterMatches": 0,
+      "zeroPerSiteSelectors": true
+    },
+    "productionConstants": {
+      "aheadWindowMs": 60000,
+      "maxPerTick": 6,
+      "graceMs": 700,
+      "maxRetries": 2,
+      "tickMs": 250
+    },
+    "summary": {
+      "totalSimulationRuns": 12,
+      "steadyPreTranslationHitRateFastPct": 100,
+      "steadyPreTranslationHitRateMediumPct": 100,
+      "steadyActiveTickHitRateFastPct": 100,
+      "steadyActiveTickHitRateMediumPct": 99.65,
+      "seekJumpRecoveryFastMs": 1250,
+      "totalSilentDrops": 0,
+      "zeroSilentDrops": true,
+      "totalRenderedLineChecks": 9908,
+      "totalLineOverflows": 0,
+      "lineBudgetCompliancePct": 100,
+      "sameLanguageSkippedApiCalls": 0,
+      "sameLanguageZeroLeak": true,
+      "transientHttp500RetryRecoveredAll": true,
+      "starvationVisibleErrorSurfacedAll": true,
+      "layoutFixtureCount": 45,
+      "layoutFixtureCountPassed": true
+    },
+    "costUsd": 0,
+    "freeCreditSpendUsd": 0,
+    "semanticHumanReview": 0,
+    "limitations": [
+      "Subtitle pre-translation hit rate and caption line-budget compliance run offline ($0) using real production TranslationCore and SubtitleAdapter with a virtual clock and deterministic font-metric line wrapper; real browser font kerning and live YouTube /api/timedtext network jitter are verified separately by test:layout and real-browser verification.",
+      "Webpage cross-paragraph terminology consistency corpus (12 CC BY-SA 4.0 articles / 60 segments / 30 recurring terms) is frozen and deterministically validated; live multi-model semantic scoring on this corpus remains semanticHumanReview=0."
+    ]
+  },
+  "docs": {
+    "frozenSet": {
+      "id": "bel251-lp-documents-20261208-v2",
+      "path": "eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json",
+      "license": "Open Government Licence v3.0",
+      "totalCatalogDocs": 4,
+      "liveVerifiedDocs": 3,
+      "unavailableDocsCount": 1
+    },
+    "extraction": {
+      "allLiveAnchorsMatch": true,
+      "allUnitCountsMatch": true,
+      "totalExtractedUnits": 973,
+      "documents": [
+        {
+          "id": "ofsted-childrens-homes-consultation-outcome-2015-docx",
+          "format": "docx",
+          "sha256": "60b1171cd91b2481dc230b34bb889867a65dff37a98f99343956b456dc946881",
+          "bytes": 625592,
+          "extractMs": 41,
+          "anchorMatch": true,
+          "unitCount": 446,
+          "unitCountParity": true,
+          "structure": {
+            "tables": 14,
+            "rows": 65,
+            "cells": 254,
+            "rowspanSum": 258,
+            "nonemptyCells": 245,
+            "coveredEmptySlots": 4,
+            "footer4": {
+              "tables": 1,
+              "rows": 3,
+              "cells": 5
+            }
+          }
+        },
+        {
+          "id": "ofsted-childrens-homes-consultation-outcome-2015-pdf",
+          "format": "pdf",
+          "sha256": "73a7e9c0f9df3de7426e6694ced841a6217128782a096bc794d6f95e07a61022",
+          "bytes": 454719,
+          "extractMs": 149,
+          "anchorMatch": true,
+          "unitCount": 495,
+          "unitCountParity": true,
+          "structure": {
+            "visibleDataTablePages": [
+              1,
+              12,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "gridPages": [
+              1,
+              12,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "pdfjsPages": 21,
+            "structTables": 14
+          }
+        },
+        {
+          "id": "tna-ogl-information-provider-guidance-pdf",
+          "format": "pdf",
+          "sha256": "b5fb17ca371d1c13cfcdc4ba8403ecce41e0e6844d4dfe26204054f553f21980",
+          "bytes": 95531,
+          "extractMs": 16,
+          "anchorMatch": true,
+          "unitCount": 32,
+          "unitCountParity": true,
+          "structure": {
+            "visibleDataTablePages": [],
+            "gridPages": [],
+            "pdfjsPages": 2,
+            "structTables": 0
+          }
+        }
+      ],
+      "sourceUnavailable": [
+        {
+          "id": "dwp-leaders-guide-on-accessibility-v0.1-docx",
+          "format": "docx",
+          "filenameHint": "leaders-guide-on-accessibility-v0.1.docx",
+          "expectedSha256": "c6652b14fa13f99871681bd36a04b10aa40889a56b6430781930083158fc2341",
+          "expectedBytes": 42664,
+          "reason": "Source origin accessibility-manual.dwp.gov.uk returned HTTP 503 (Heroku router error) on 2026-12-16; prior verified 2026-12-10 anchor (302 units, 139 w:numPr list markers) remains pinned in bel251-lp-documents-20261208-v2.json."
+        }
+      ]
+    },
+    "translationPass": {
+      "modelId": "deepseek-v4-flash",
+      "provider": "deepseek",
+      "contract": "P_PAGE",
+      "targetLang": "zh-CN",
+      "sampleCount": 16,
+      "translatedOkCount": 16,
+      "unitCountParityPct": 100,
+      "zeroDroppedUnits": true,
+      "tableCellTotal": 7,
+      "tableCellAlignedCount": 7,
+      "tableCellAlignmentPct": 100,
+      "listItemTotal": 3,
+      "listMarkerPreservedCount": 3,
+      "listMarkerPreservationPct": 100,
+      "entityCheckNoFailCount": 16,
+      "entityCheckNoFailPct": 100,
+      "entityCheckStrictOkCount": 16,
+      "entityCheckStrictOkPct": 100,
+      "latencyP50Ms": 335,
+      "latencyP90Ms": 484,
+      "costUsd": 0.000731
+    },
+    "semanticHumanReview": 0,
+    "qualityPass": false,
+    "freeCreditSpendUsd": 0
+  },
+  "recommendations": {
+    "axes": {
+      "fast": "速度优先 —— 按实测墙钟时间选（同一段 870 字正文，每项两遍；并附 BM-Bench M2 实测 P50）",
+      "cheap": "便宜优先 —— 按实测单次成本选（并附 BM-Bench M2 每万字美元实测）",
+      "default": "默认 —— 注册表里出货的那个，兼顾速度、稳定与「不用配就能用」",
+      "quality": "效果优先 —— chat 轴已由 BM-Bench M2 实测支撑（36 条冻结 Track-P × N=3 双盲评委 + entity-check，semanticHumanReview=0 盲审待补）；speech 轴仍为未测判断（judgment）"
+    },
+    "picks": [
+      {
+        "platform": "openrouter",
+        "host": "openrouter.ai",
+        "capability": "chat",
+        "axis": "default",
+        "model": "google/gemini-3.7-flash",
+        "basis": "default",
+        "why": "注册表的 defaultModel。台账降档后 2.9–3.3 秒 / 思考 0。2026-12-16 BM-Bench M2 实测综合第一（89.8% ± 1.3pp）：P_PAGE 92.6%（P50 2494ms）、实时听译纠错 P_CORRECT 80.6%（领先第二名 +33.4pp，注：FLEURS 潜在重叠待非 FLEURS 音频复核）、P_SEG 100.0%，实付 $0.0316/万字。"
+      },
+      {
+        "platform": "openrouter",
+        "host": "openrouter.ai",
+        "capability": "chat",
+        "axis": "cheap",
+        "model": "google/gemini-3.1-flash-lite",
+        "basis": "cost",
+        "why": "2026-12-16 BEL-386 已修复 `openrouter-thinking` 宽前缀误伤（将 `google/gemini` 收窄为 `google/gemini-3.7`，使本模型回落到无 reasoning 通行行）。修复前后 24 组 `P_PAGE+P_SEG` 配对实测：思考 token `5,535 → 0`（`-100%`）、P50 耗时 `1,529 → 1,036 ms`（`-32.2%`）、OpenRouter 实付 **`$0.0248 → $0.0109/万字`（便宜 56.0% / 2.27×）**，870 字正文 `$0.000698 → $0.000400` 且 `P_PAGE` 实体失误率不变。注：流式残句扣留（`P_SEG force=false`）仍弱于 `gemini-3.7-flash`。"
+      },
+      {
+        "platform": "openrouter",
+        "host": "openrouter.ai",
+        "capability": "chat",
+        "axis": "quality",
+        "model": "openai/gpt-5-mini",
+        "basis": "quality",
+        "why": "2026-12-16 BM-Bench M2（`bm-bench-m2-mt-pareto-20261216`，`semanticHumanReview=0`）实测：**网页段落 `P_PAGE` 98.1% ± 1.5pp（并列第一）**、`entity-check` 失败率 3.0%、`威廉一世` 原文忠实度 3/3，实付 $0.0391/万字、P50 3722ms。**BEL-386 已修复实时断句预算饿死**：M2 暴露 512 token 预算在 `P_CORRECT` 上饿死 15/36（生产 `segCall` 亦用 512，实测 `P_SEG` 饿死 2/6）；将 `segCall` 预算抬至 `1536`（`passRow` 本为 `2000`）后复测 **`P_CORRECT@1536` 12/12 与 `P_SEG@1536` 6/6 全数 `finish=stop` 且格式 100% 合规**（非思考对照 `deepseek-v4-flash`/`qwen-plus` 新增 0 token）。因 `effort:low` 单句耗时仍需 3.0–8.2s，实时听译仍首选 `google/gemini-3.7-flash`。"
+      },
+      {
+        "platform": "openrouter",
+        "host": "openrouter.ai",
+        "capability": "transcribe",
+        "axis": "default",
+        "model": "openai/gpt-4o-mini-transcribe",
+        "basis": "default",
+        "why": "注册表的 defaultModel。实测（系统语音念「The quick brown fox…」）逐字转对，600–730ms、单次 $0.000035。"
+      },
+      {
+        "platform": "openrouter",
+        "host": "openrouter.ai",
+        "capability": "transcribe",
+        "axis": "cheap",
+        "model": "openai/whisper-large-v3",
+        "basis": "cost",
+        "why": "单次 $0.0000064，比默认便宜 5 倍。**代价看得见**：同一段音频它把 The 听成了 a（返回 \" a quick brown.\"），而默认那个逐字转对。转写要喂给「说」这一档评分，错一个词就是错一分 —— 便宜在这里不一定划算。"
+      },
+      {
+        "platform": "openrouter",
+        "host": "openrouter.ai",
+        "capability": "speech",
+        "axis": "default",
+        "model": "deepgram/aura-2",
+        "basis": "default",
+        "why": "注册表的 defaultModel，走已有的 speech-compat 形状。真宿主实测 1.8–2.6 秒、浏览器解码出 2.5–2.7 秒音频。90 个音色带语种后缀（en/es/nl/it/de/ja/fr）。**没有中文音色** —— 读中文要用下面那条或设备内置语音。"
+      },
+      {
+        "platform": "openrouter",
+        "host": "openrouter.ai",
+        "capability": "speech",
+        "axis": "quality",
+        "model": "openai/gpt-audio-mini",
+        "basis": "judgment",
+        "why": "**判断不是测量**。它是「带音频输出的对话模型」而不是专用 TTS：能念任何语言（含中文，aura-2 做不到），但也可能不照着念 —— 传输层为此加了 transcript 核对。真宿主实测 1.4 秒 / 290KB / 解码 6.05 秒。"
+      },
+      {
+        "platform": "qianwen",
+        "host": "dashscope.aliyuncs.com",
+        "capability": "chat",
+        "axis": "default",
+        "model": "qwen-plus",
+        "basis": "default",
+        "why": "注册表的 defaultModel。2026-12-16 BM-Bench M2 实测综合 76.9% ± 1.7pp（9 款模型第二）：P_PAGE 90.7%、P_CORRECT 47.2%、P_SEG 94.4%（格式 100% 合规），按公开目录价约 $0.0025/万字，思考 0。"
+      },
+      {
+        "platform": "qianwen",
+        "host": "dashscope.aliyuncs.com",
+        "capability": "chat",
+        "axis": "fast",
+        "model": "qwen-mt-flash",
+        "basis": "latency",
+        "why": "2026-12-16（BEL-386）现网实测接替已 HTTP 404 下架的原默认 `qwen-mt-turbo`：870 字正文 **1,037–1,066 ms**（思考 0，快于 `qwen-mt-plus` 的 1,893–2,285 ms 与 `qwen-plus` 的 3,317 ms），6 条 `P_PAGE` 全 200（P50 **1,124 ms**、`entity-check` 1/6、`威廉一世` 忠实、`zh-TW` 繁中术语准确；更快的 `qwen-mt-lite` 751–770 ms 但把 `Traditional Chinese` 误译为「傳統中國」未采纳）。专用翻译模型不收 system 消息，实时听译纠错/断句请用通用快档 `qwen3.8-flash`（BM-Bench M2 `P_PAGE` 96.3%、P50 1,670 ms、约 `$0.0011/万字`）。"
+      },
+      {
+        "platform": "qianwen",
+        "host": "dashscope.aliyuncs.com",
+        "capability": "chat",
+        "axis": "quality",
+        "model": "qwen3.8-max",
+        "basis": "quality",
+        "why": "2026-12-16 BM-Bench M2（`bm-bench-m2-mt-pareto-20261216`，`semanticHumanReview=0`）实测：DashScope 侧综合质量稳健（75.9% ± 1.7pp）、**P_PAGE 96.3% ± 1.5pp**、格式 100% 合规、`entity-check` 失败率仅 2.8%（全场最低之一）、`威廉一世` 原文忠实度 3/3，关思考后思考 0、约 $0.0116/万字、P50 3071ms。"
+      },
+      {
+        "platform": "qianwen",
+        "host": "dashscope.aliyuncs.com",
+        "capability": "transcribe",
+        "axis": "default",
+        "model": "qwen-audio-3.0-asr-flash",
+        "basis": "default",
+        "why": "注册表的 defaultModel，也是这个平台上唯一实测通的转写模型。真宿主实测 351–488ms，wav 与 m4a（iOS Safari 实际产出的容器）都逐字转对。"
+      },
+      {
+        "platform": "qianwen",
+        "host": "dashscope.aliyuncs.com",
+        "capability": "speech",
+        "axis": "default",
+        "model": "qwen3-tts-flash",
+        "basis": "default",
+        "why": "注册表的 defaultModel（2026-12-16 BEL-388 替换已返回 HTTP 404 `Model not exist.` 的旧 `qwen-tts`）。现网实测中文 678ms API / 1473ms 含下载（119KB、24kHz WAV 2.48s），英文 Jennifer 812ms API / 1019ms 含下载（138KB、2.88s），13 个中/英/日/韩/欧多语种音色均 200。**不要换成 `qwen-audio-3.0-tts-flash`** —— 那个是 WebSocket 专属。"
+      },
+      {
+        "platform": "deepseek",
+        "host": "api.deepseek.com",
+        "capability": "chat",
+        "axis": "default",
+        "model": "deepseek-v4-flash",
+        "basis": "default",
+        "why": "注册表的 defaultModel，也是全仓验证基线。关思考后思考 0。2026-12-16 BM-Bench M2 实测：**网页段落 P_PAGE 98.1%（并列第一）**、**流式分句 P_SEG 100.0%（第一）**、**P50 979ms（全场最快）**、`entity-check` 失败率 2.8%、`威廉一世` 忠实度 3/3，约 $0.0045/万字；但对重度错字 ASR 纠错 `P_CORRECT` 偏弱（25.0%）。"
+      },
+      {
+        "platform": "deepseek",
+        "host": "api.deepseek.com",
+        "capability": "chat",
+        "axis": "fast",
+        "model": "deepseek-v4-flash",
+        "basis": "latency",
+        "why": "**对话·实时听译的「修正 + 翻译」一次调用（T:/X: 两行契约，不是 870 字正文）**上量的：Mac p50 112 / p90 180 ms，标签合规 100%，本机转写修正后 zh CER 12.7% → 6.2%（有声书）、17.8% → 10.0%（对话），en WER 2.7% → 1.9% —— 2026-09-12 横扫 16 个候选里**最快也最准**。真机（iPhone 14 Pro，家用 Wi-Fi 无代理）同一调用 p50 811–941 ms，仍是手机上能连到的候选里最快的：dashscope qwen3.8-flash 960、qwen-plus 1125、OpenRouter mistral-small 1215、豆包 1842、glm-4-flash 2732 ms；OpenRouter 的 gemini-3.1-flash-lite / gpt-5-nano 对手机答 403「not available in your region」，Gemini / OpenAI 直连从手机根本连不上。专用翻译模型 qwen-mt-turbo 从手机 312 ms，但它做不了修正（不收 system 消息），只能当并行的临时译文腿。"
+      }
+    ]
+  },
+  "headToHeadRejections": [
+    {
+      "id": "bel340-acl",
+      "label": "ACL en->zh (chrF2)",
+      "oursLabel": "On-device Cascade",
+      "oursValue": 34.04,
+      "candidateLabel": "Gemini 4 Live Translate",
+      "candidateValue": 31.67,
+      "maxScale": 60,
+      "unit": "chrF2",
+      "note": "n=71 vs n=72 · BEL-340"
+    },
+    {
+      "id": "bel340-fleurs",
+      "label": "FLEURS zh->en (chrF2)",
+      "oursLabel": "On-device Cascade",
+      "oursValue": 54.85,
+      "candidateLabel": "Gemini 4 Live Translate",
+      "candidateValue": 47.05,
+      "maxScale": 60,
+      "unit": "chrF2",
+      "note": "n=60 · sentence win 43 vs 17"
+    },
+    {
+      "id": "bel91-gemba",
+      "label": "Same-SA MT Swap (GEMBA)",
+      "oursLabel": "SA -> qwen-plus",
+      "oursValue": 76.42,
+      "candidateLabel": "SA -> Hy-MT2",
+      "candidateValue": 65.19,
+      "maxScale": 100,
+      "unit": "GEMBA",
+      "note": "FLEURS n=26 · BEL-91"
+    },
+    {
+      "id": "bel256-human",
+      "label": "Blind Human Pref (16 src)",
+      "oursLabel": "qwen3.7-plus",
+      "oursValue": 62.5,
+      "candidateLabel": "Hy-MT2 1.8B (GGUF)",
+      "candidateValue": 18.8,
+      "maxScale": 100,
+      "unit": "% win",
+      "note": "10 vs 3 (2 tie, 1 unsure) · BEL-256"
+    },
+    {
+      "id": "bel31-apple",
+      "label": "en->zh MT (COMET)",
+      "oursLabel": "qwen3.7-plus",
+      "oursValue": 89.62,
+      "candidateLabel": "Apple .lowLatency",
+      "candidateValue": 85.32,
+      "maxScale": 100,
+      "unit": "COMET",
+      "note": "n=100 Mac & iPhone · BEL-31"
+    }
+  ],
+  "rejectedModels": [
+    {
+      "slug": "gemini-4-live-translate",
+      "model": "Gemini 4 Live Translate",
+      "task": "Live Speech-to-Speech Translation",
+      "date": "2026-12-12",
+      "provenance": "self-measured",
+      "summary": "Trailed our cascade on both ACL en->zh (chrF2 31.67 vs 34.04) and FLEURS zh->en (47.05 vs 54.85, sentence 17 vs 43); $21/1M output; unreachable in mainland China.",
+      "evidenceDoc": "models/gemini-4-live-translate.md"
+    },
+    {
+      "slug": "gemini-transcribe-1-live",
+      "model": "Gemini Transcribe Live 1",
+      "task": "Cloud Streaming ASR (Live Subtitles)",
+      "date": "2026-12-12",
+      "provenance": "self-measured",
+      "summary": "Single session cannot finish >10 min audio (6 meetings required 16-segment stitch); Chinese long audio hit WS 1008; higher deletions on AISHELL-4 vs $0 on-device ASR.",
+      "evidenceDoc": "models/gemini-transcribe-1-live.md"
+    },
+    {
+      "slug": "hy-mt2-1.8b",
+      "model": "Hy-MT2 1.8B (GGUF)",
+      "task": "On-Device Text Translation",
+      "date": "2026-12-08",
+      "provenance": "self-measured",
+      "summary": "80/80 paired eval + 16-source bilingual human blind review favored qwen3.7-plus 10 to 3 (2 tie, 1 unsure); same-SA GEMBA lagged 65.19 vs 76.42.",
+      "evidenceDoc": "models/hy-mt2-1.8b.md"
+    },
+    {
+      "slug": "apple-translation-lowlatency",
+      "model": "Apple TranslationSession (.lowLatency)",
+      "task": "On-Device System MT Side-Arm",
+      "date": "2026-10-26",
+      "provenance": "self-measured",
+      "summary": "Lagged qwen3.7-plus on Mac & iPhone 14 Pro (en->zh COMET 85.32 vs 89.62, -4.30) and cannot perform ASR error correction or custom terminology prompts.",
+      "evidenceDoc": "models/apple-translation-lowlatency.md"
+    },
+    {
+      "slug": "deepgram-nova-3",
+      "model": "Deepgram Nova-3 (OpenRouter)",
+      "task": "Auto-Language Media Transcription",
+      "date": "2026-09-09",
+      "provenance": "self-measured",
+      "summary": "Returned HTTP 200 with empty text on Chinese without language=zh and dropped Chinese segments in code-switching under language=multi.",
+      "evidenceDoc": "docs/model-recommendations.md"
+    }
+  ]
+}

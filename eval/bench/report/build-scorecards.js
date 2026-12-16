@@ -102,7 +102,7 @@ function renderWinsSvg(ledger, perfStats, layoutFixtureCount) {
   <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">${rows}
   </g>
   <rect x="28" y="378" width="808" height="32" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
-  <text x="42" y="398" fill="#E5DCD5" font-size="11.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Also measured: <tspan fill="#6EE7B7" font-weight="700">1,400x</tspan> tts-probe main-thread (85.9ms -&gt; 0.07ms)  ·  <tspan fill="#6EE7B7" font-weight="700">1,270x</tspan> Keychain peak (38.1ms -&gt; 0.03ms, main=0)  ·  <tspan fill="#E89B63" font-weight="700">${perfStats.totalRows}</tspan> live probes  ·  <tspan fill="#E89B63" font-weight="700">${layoutFixtureCount}</tspan> layout gates</text>
+  <text x="42" y="398" fill="#E5DCD5" font-size="10.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Also measured: <tspan fill="#6EE7B7" font-weight="700">1,400x</tspan> tts-probe main-thread (85.9ms -&gt; 0.07ms)  ·  <tspan fill="#6EE7B7" font-weight="700">1,270x</tspan> Keychain peak (38.1ms -&gt; 0.03ms, main=0)  ·  <tspan fill="#E89B63" font-weight="700">${perfStats.totalRows}</tspan> live probes  ·  <tspan fill="#E89B63" font-weight="700">${layoutFixtureCount}</tspan> layout gates</text>
   <text x="28" y="430" fill="#857B74" font-size="10.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Provenance: self-measured · Generated from bench/results/v${esc(ledger.appVersion)}.json &amp; build/perf-ledger.config.js · No composite score · docs/benchmarks.md</text>
 </svg>
 `;
@@ -338,7 +338,7 @@ function renderMtParetoSvg(mtLedger) {
 
   <!-- Left panel: Scatter -->
   <rect x="28" y="80" width="430" height="356" rx="10" fill="#1C1815" stroke="#2B2420" stroke-width="1"/>
-  <text x="42" y="102" fill="#E7DDD5" font-size="12" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Webpage (P_PAGE) Quality vs. P50 Latency</text>
+  <text x="42" y="102" fill="#E7DDD5" font-size="11.8" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">P_PAGE Quality vs. P50 Latency</text>
   <text x="444" y="102" text-anchor="end" fill="#8E847C" font-size="10" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">faster &lt;- X | Y -&gt; higher pass</text>
   <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
     ${grid}
@@ -364,12 +364,12 @@ function renderMtParetoSvg(mtLedger) {
   <line x1="484" y1="135" x2="884" y2="135" stroke="#2C2521" stroke-width="1"/>
   <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">${matrixRows}
   </g>
-  <text x="484" y="426" fill="#9E948C" font-size="9.8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">SE across models: ±1.1–1.9pp overall · gpt-5-mini P_CORR 16.7% = 512-tok budget starvation (15/36)</text>
+  <text x="484" y="426" fill="#9E948C" font-size="9.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">SE ±1.1–1.9pp overall · gpt-5-mini P_CORR 16.7% = 512-tok budget starvation (15/36)</text>
 
   <!-- Bottom callout -->
   <rect x="28" y="448" width="864" height="32" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
   <text x="42" y="468" fill="#E5DCD5" font-size="11" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">No single winner: <tspan fill="#6EE7B7" font-weight="700">deepseek-v4-flash</tspan> leads P_PAGE (98.1%, 979ms, $0.0045) &amp; P_SEG (100%); <tspan fill="#F2B88C" font-weight="700">gemini-3.7-flash</tspan> leads noisy-ASR P_CORR (80.6%).</text>
-  <text x="28" y="499" fill="#857B74" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Self-measured 2026-12-16 · Dual blind judges (gpt-4.1-mini + qwen3-235b) + entity-check.js · ${esc(reviewNote)} · bench/results/models/model-mt-v1.json</text>
+  <text x="28" y="499" fill="#857B74" font-size="9.4" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Self-measured 2026-12-16 · Dual blind judges (gpt-4.1-mini + qwen3-235b) + entity-check.js · ${esc(reviewNote)} · model-mt-v1.json</text>
 </svg>
 `;
 }
