@@ -478,6 +478,7 @@ is in [`docs/device-verification.md`](docs/device-verification.md).
 | 7 top-level `<section>`s strictly mutually exclusive (`visible === 1`) | `src/app/sections.js` (`showOnlySection`, `TOP_SECTIONS`) | `test/modal-ax-and-sections.test.js` + `verify-app-bundle.js` |
 | Settings actions stay in `<SettingsToast>` and never write global `#status` | `src/app/settings-view.jsx` (`showToast`) | `test/settings-toast-isolation.test.js` + `verify-app-bundle.js` |
 | Shared `.ef-row`/`.adv-params-panel` vertical sizing (`flex: 0 0 auto`, 44px App controls) & dark `--switch-track` contrast | `src/shared/settings/settings.css`, `app/style.css`, `build/palette.config.js` | `test/settings-parity.test.js` + `test/palette-contrast.test.js` + `verify-app-bundle.js` + `verify-extension-smoke.js` |
+| Every third-party script under `extension/vendor/` belongs to a `<pkg>/VERSION` SHA-256 + `LICENSE` manifest (`pdfjs/legacy` forbidden); CWS readability / anti-obfuscation rules pass across `extension/` and `DIST` | `extension/vendor/`, `build/cws-readability-gate.js` (`auditDir`, `verifyVendorDir`) | `build.js` (`cwsReadabilityGate`) + `test/cws-readability-gate.test.js` + `test/vendor.test.js` |
 
 ### Agent Workflow & Context Hygiene (`pstack` / BEL-377)
 
