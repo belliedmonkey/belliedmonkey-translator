@@ -282,6 +282,21 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     errors.push(...checkTextHygiene(JSON.stringify(asr), 'model-asr-v1'));
   }
 
+  const r1Path = path.join(rootDir, 'bench', 'results', 'realtime-listen-v1.json');
+  if (fs.existsSync(r1Path)) {
+    const r1 = JSON.parse(fs.readFileSync(r1Path, 'utf8'));
+    errors.push(...validateRealtimeListenLedger(r1, rootDir));
+  }
+
+  const r1SvgPath = path.join(rootDir, 'bench', 'results', 'charts', 'bm-realtime-r1-listen.svg');
+  if (fs.existsSync(r1SvgPath)) {
+    const svg = fs.readFileSync(r1SvgPath, 'utf8');
+    if (!svg.startsWith('<svg ') || !svg.trim().endsWith('</svg>')) {
+      fail('bm-realtime-r1-listen.svg: invalid SVG document');
+    }
+    errors.push(...checkTextHygiene(svg, 'bm-realtime-r1-listen.svg'));
+  }
+
   return errors;
 }
 
@@ -583,6 +598,56 @@ function validateLearnLedger(learn) {
   return errors;
 }
 
+function validateRealtimeListenLedger(r1, rootDir = ROOT) {
+  const errors = [];
+  const fail = (msg) => errors.push(`realtime-listen-v1: ${msg}`);
+  if (!r1 || typeof r1 !== 'object' || Array.isArray(r1)) {
+    return ['realtime-listen-v1: must be a JSON object'];
+  }
+  if (r1.schema !== 'belliedmonkey.bm-bench-realtime-listen.v1') fail('invalid schema');
+  if (r1.compositeScore !== null) fail('compositeScore must stay null');
+  if (r1.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (!r1.costLedgerUsd || r1.costLedgerUsd.freeCreditUsd !== 0) fail('costLedgerUsd.freeCreditUsd must be 0');
+  const cap = typeof r1.budgetCapUsd === 'number' && r1.budgetCapUsd > 0 ? r1.budgetCapUsd : 0.30;
+  if (typeof r1.costUsd !== 'number' || r1.costUsd < 0 || r1.costUsd > cap) {
+    fail(`costUsd (${r1.costUsd}) out of [0, ${cap}] cap`);
+  }
+  if (!VALID_PROVENANCE.has(r1.provenance)) fail(`invalid provenance "${r1.provenance}"`);
+  if (typeof r1.semanticHumanReview !== 'number' || r1.semanticHumanReview < 0) fail('semanticHumanReview must be >= 0');
+  if (!Array.isArray(r1.limitations) || r1.limitations.length === 0) fail('limitations must be non-empty');
+
+  if (!r1.scenarioD_echoGate || r1.scenarioD_echoGate.status !== 'pass' || r1.scenarioD_echoGate.echoLeakedTotal !== 0) {
+    fail('scenarioD_echoGate must pass with 0 echoLeakedTotal');
+  }
+  if (!r1.scenarioE_endurance || !r1.scenarioE_endurance.resources || r1.scenarioE_endurance.resources.leakedActiveTimersAfterEnd !== 0) {
+    fail('scenarioE_endurance must finish with 0 leakedActiveTimersAfterEnd');
+  }
+  if (!r1.stageAttribution || typeof r1.stageAttribution !== 'object' || Object.keys(r1.stageAttribution).length < 2) {
+    fail('stageAttribution must include at least 2 live BYOK MT routes');
+  }
+  if (!r1.latencyWaterfall || !r1.latencyWaterfall.byRoute || !r1.latencyWaterfall.ttsTtfaOnDeviceAvSpeechMs) {
+    fail('latencyWaterfall missing required route/TTS latency blocks');
+  }
+  if (!r1.physicalDeviceBaseline || r1.physicalDeviceBaseline.provenance !== 'self-measured' || !r1.physicalDeviceBaseline.evidenceDoc) {
+    fail('physicalDeviceBaseline missing or invalid provenance');
+  } else if (!fs.existsSync(path.join(rootDir, r1.physicalDeviceBaseline.evidenceDoc))) {
+    fail(`physicalDeviceBaseline missing evidenceDoc: ${r1.physicalDeviceBaseline.evidenceDoc}`);
+  }
+  if (r1.dualJudgeAudit && r1.dualJudgeAudit.blindHumanReviewSheet) {
+    const sheet = r1.dualJudgeAudit.blindHumanReviewSheet;
+    if (typeof sheet.itemCount !== 'number' || sheet.itemCount < 30) fail('blindHumanReviewSheet.itemCount must be >= 30');
+    if (!sheet.sealedMappingSha256) fail('blindHumanReviewSheet.sealedMappingSha256 required');
+    if (sheet.path && !fs.existsSync(path.join(rootDir, sheet.path))) {
+      fail(`blindHumanReviewSheet missing file: ${sheet.path}`);
+    }
+  } else {
+    fail('dualJudgeAudit.blindHumanReviewSheet missing');
+  }
+
+  errors.push(...checkTextHygiene(JSON.stringify(r1), 'realtime-listen-v1'));
+  return errors;
+}
+
 module.exports = {
   ROOT,
   VALID_SUITES,
@@ -598,4 +663,5 @@ module.exports = {
   validateCompetitiveWebLedger,
   validateCompetitiveRealtimeLedger,
   validateLearnLedger,
+  validateRealtimeListenLedger,
 };

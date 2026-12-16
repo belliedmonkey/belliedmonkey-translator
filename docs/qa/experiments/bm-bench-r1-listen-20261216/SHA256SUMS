@@ -1,0 +1,5 @@
+7f9267486474af05e257b527c1aca7164da11cdd2f78fecaed98c9044790dee6  docs/qa/experiments/bm-bench-r1-listen-20261216/REPORT.md
+8b2146c746fc6e199d174fb7811d8516cdd2b0427df2c6556a0a8d2ea927af9f  docs/qa/experiments/bm-bench-r1-listen-20261216/MANIFEST.json
+52caf46c7b3198132390ba4a0122b0a46194d1987b39ddac205d21f9a29d3d79  docs/qa/experiments/bm-bench-r1-listen-20261216/human-review-sheet-30.md
+4f872cf7ba5fe1a34edae53b596892fc940eef153153783c453f013a659063c0  bench/results/realtime-listen-v1.json
+5e87110071a28fea3fa3a7b0f6b56b7a4988683d339bd54f1abc0a0157d753cb  bench/results/charts/bm-realtime-r1-listen.svg

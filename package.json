@@ -44,6 +44,7 @@
     "bench:comp:web": "node eval/bench/runners/comp-web.js",
     "bench:comp:realtime": "node eval/bench/runners/comp-realtime.js",
     "bench:learn": "node eval/bench/runners/learn.js",
+    "bench:realtime-listen": "node eval/bench/runners/realtime-listen.js",
     "store:stats": "node scripts/store-stats.js",
     "digest": "node scripts/growth-digest.js",
     "test:smoke": "node scripts/verify-extension-smoke.js",
