@@ -31,16 +31,18 @@ describe('vendor/pdfjs', () => {
     ok(/Apache License/.test(fs.readFileSync(path.join(V, 'LICENSE'), 'utf8')));
   });
 
-  test('中国合规正则与 CWS Red Titanium 门对 .mjs 零命中；build.js 扫描含 mjs', () => {
+  test('extension/vendor/ 全部第三方脚本均有 VERSION SHA-256 登记、LICENSE、且中国合规与 CWS 门禁零命中', () => {
     const build = fs.readFileSync(path.join(ROOT, 'build.js'), 'utf8');
     const G = require('../build/china-gate.js');
     const CWS = require('../build/cws-readability-gate.js');
+    const vendorDir = path.join(ROOT, 'extension/vendor');
     ok(/require\('\.\/build\/china-gate\.js'\)/.test(build), 'build.js 的中国合规门没有走 build/china-gate.js');
     ok(/require\('\.\/build\/cws-readability-gate\.js'\)/.test(build), 'build.js 没有走 build/cws-readability-gate.js');
-    for (const f of ['build/pdf.mjs', 'build/pdf.worker.mjs']) {
-      const text = fs.readFileSync(path.join(V, f), 'utf8');
-      ok(G.scan([{ name: f, text }], { grantHost: '' }).length === 0, f + ' 含中国版禁止的品牌/端点字样');
-      ok(CWS.scan([{ name: f, text }]).length === 0, f + ' 命中 CWS Red Titanium 特征');
+    const vHits = CWS.verifyVendorDir(vendorDir, { allowedGeneratedVendor: {} });
+    eq(vHits.join('\n'), '', 'extension/vendor/ 登记校验失败：\n' + vHits.join('\n'));
+    for (const f of CWS.collectJsFiles(vendorDir)) {
+      ok(G.scan([f], { grantHost: '' }).length === 0, f.name + ' 含中国版禁止的品牌/端点字样');
+      ok(CWS.scan([f]).length === 0, f.name + ' 未通过 CWS 可读性/防混淆门禁');
     }
     ok(/m\?js\|json\|html\|css\|txt/.test(build), 'build.js 的中国合规扫描要包含 .mjs');
   });
