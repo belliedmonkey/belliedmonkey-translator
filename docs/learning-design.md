@@ -383,7 +383,10 @@ time, in the Collector, before ids are computed.**
   lowercase merges backward (dialogue attribution `…?" asks Matthew`), wiki
   citation clusters split after `terminal+[n]` and a leading `[n]` cluster moves
   back to the sentence it cites, and an orphan OPENING quote/bracket at a
-  segment's tail moves to the head of the next (the `他睡了。“` case). All
+  segment's tail moves to the head of the next (the `他睡了。“` case; symmetric
+  ASCII `"` moves forward only when quote parity and trailing whitespace confirm
+  it opens an unclosed quote, never detaching closing `?"`/`!"`/`."` quotes,
+  fixed 2026-12-16 in `BEL-403`). All
   merging concatenates RAW segments — inserting even one joining character would
   put text into a sentence the paragraph never had. Regression-tested across
   every registry language (en/ja/ko/zh/fr/de/es/pt/it/ru/ar + und).
@@ -440,7 +443,13 @@ time, in the Collector, before ids are computed.**
   single merge under the pair-ratio metric across every alternative position
   (measured: real wins 1.05–1.60 at the candidate with alternatives worse;
   every poison's true non-candidate boundary fit better, 1.04–1.16 vs the
-  candidate's 1.42–1.59). No corroboration or no dominance → keep whole,
+  candidate's 1.42–1.59; when the counterpart also proves the quote is strictly
+  internal with continuation text after `?"`/`!"`, a narrow ratio tie
+  (`mine <= 1.25` and within 10% of the best alternative) is permitted so short
+  continuation clauses like `这个问题。` are not rejected, and the equal-count
+  fast path symmetrically keeps whole whenever one side ends at a `SOFT_MERGE_TAIL`
+  while the other continues internally past that quote, blocking over-split +
+  translator-merge count collisions). No corroboration or no dominance → keep whole,
   honestly. Corpus regression after all guards: 1050 items, 1040 byte-identical,
   10 whole→split (every pairing hand-verified), 0 split→whole, 0 pairings
   changed; all five reviewer poison constructions keep whole (pinned as tests).
@@ -527,28 +536,49 @@ Grades: `0 again · 1 hard · 2 good · 3 easy`.
 ```js
 const DEFAULTS = {
   targetR: 0.90,
-  S0:      [0.15, 0.7, 1.5, 4.0],   // days; first grade sets initial stability
+  S0:      [0.15, 0.7, 1.5, 4.0],     // days; first grade sets initial stability
   FACTOR:  [0.35, 1.15, 2.4, 3.6],
-  DELTA_D: [1.2, 0.35, 0, -0.5],    // difficulty increment
-  S_MIN: 0.02, S_MAX: 365,          // ~29 minutes .. 1 year
-  KNOWN_S: 180,                     // S ≥ 180d ⇒ state = 'known'
+  DELTA_D: [1.0, 0.3, -0.15, -0.5],   // difficulty increment (Good gently eases d)
+  S_MIN: 0.15, S_MAX: 365,            // ~3.6 hours (= S0[0]) .. 1 year
+  RELEARN_BASE: 0.45,                 // passing recall graduates from >= S0[g] * this
+  KNOWN_S: 180,                       // S ≥ 180d ⇒ state = 'known'
   SPACING_GAIN: 1.0,
   dailyNew: 15, deckSize: 20,
+  BACKLOG_THROTTLE_MULT: 2,           // taper fresh cards to 0 over 1×..2× deckSize due
 };
 
 R       = pow(0.9, elapsedDays / s)
 diffMod = (11 - d) / 10                    // d ∈ [1,10]; harder items grow slower
 spacing = 1 + (1 - R) * SPACING_GAIN       // a late-but-correct review earns more
+base    = max(s, S0[grade] * RELEARN_BASE) // avoids sub-day relearn trap after lapses
 s' = grade === 0
-     ? clamp(s * 0.35, S_MIN, S_MAX)                              // lapses++
-     : clamp(s * (1 + (FACTOR[grade] - 1) * diffMod * spacing), S_MIN, S_MAX)
+     ? clamp(s * 0.35, S_MIN, S_MAX)                                  // lapses++
+     : clamp(base * (1 + (FACTOR[grade] - 1) * diffMod * spacing), S_MIN, S_MAX)
 d' = clamp(d + DELTA_D[grade], 1, 10)
 ```
 
-**`buildDeck(now, opts)` — a 70 / 20 / 10 mix:**
+> **2026-12-16 Ease-Hell & backlog-avalanche fix (`BEL-398` / `BEL-404`).** The
+> 180-day simulation (`BM-Learn L1.4`) surfaced two coupled failure modes in the
+> original parameters (`S_MIN = 0.02`, `DELTA_D = [1.2, 0.35, 0, -0.5]`,
+> unthrottled `MIX.fresh`): (1) three consecutive lapses collapsed `s` to `0.02d`
+> (29 min, next-day `R = 0.0052`) and ratcheted `d` to `9.2` where `Good` never
+> lowered `d`, requiring **16 consecutive `Good` reviews** just to recover
+> `s >= 1.0d`; (2) unconditionally injecting 20% new cards regardless of overdue
+> queue depth snowballed 180-day due peaks to `1,425` (Light) / `6,401` (Heavy)
+> and prevented recovery from a 7-day lapse. Raising `S_MIN` to `0.15d` (`S0[0]`),
+> letting `Good` ease `d` (`-0.15`), graduating lapsed recalls from
+> `max(s, S0[g] * RELEARN_BASE)`, and tapering fresh cards linearly to `0` across
+> `deckSize..2*deckSize` overdue cards cuts 3-lapse recovery to **2 `Good`
+> reviews** (≤ 3 even at `d = 10`) and collapses 180-day due peaks by >85–97%
+> while leaving normal-load sessions (`due <= deckSize`) unchanged.
+
+**`buildDeck(now, opts)` — a 70 / 20 / 10 mix (backlog-throttled above 1 deck):**
 
 - **70%** `state='learning'` with `R ≤ targetR`, sorted by `R` ascending.
-- **20%** `state='candidate'`, sorted by `salience` descending, bounded by `dailyNew`.
+- **20%** `state='candidate'`, sorted by `salience` descending, bounded by `dailyNew`,
+  and linearly tapered from `100%` at `learning.length <= deckSize` down to `0%` at
+  `learning.length >= BACKLOG_THROTTLE_MULT * deckSize` (`2 * deckSize`) so sessions
+  clear overdue debt before adding fresh cards.
 - **10%** `state='known'` whose `R` has slipped below 0.95 — interleaving, so that
   "learned" never means "never seen again".
 

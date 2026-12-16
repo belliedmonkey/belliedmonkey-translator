@@ -1,0 +1,1019 @@
+{
+  "schema": "belliedmonkey.bm-bench-comp-web.v1",
+  "generatedOn": "2026-12-16",
+  "benchVersion": "2.0.0-wave1",
+  "suite": "BM-Comp",
+  "battleground": "C1.1",
+  "compositeScore": null,
+  "freeCreditSpendUsd": 0,
+  "costUsd": 0,
+  "environment": {
+    "appVersion": "1.23.7",
+    "gitRevision": "c2179957501a2222ffc306d03752b812040b3734",
+    "os": "darwin 27.0.0 (arm64)",
+    "nodeVersion": "v26.10.0",
+    "browser": "Google Chrome 159.0.8154.107",
+    "hardware": "Apple M2 Pro (12 cores)"
+  },
+  "dataset": {
+    "path": "eval/bench/datasets/competitive-web-v1.json",
+    "id": "competitive-web-v1",
+    "setVersion": "1.0.0",
+    "scenarioCount": 12,
+    "itemsSha256": "75e9afb7414a2229ee37df74c5eee96fed947cb36b6c268a50f502b5327bd254"
+  },
+  "selfMeasured": {
+    "provenance": "self-measured",
+    "chromeUnmodifiedBaseline": {
+      "scenariosMeasured": 10,
+      "allBaselineZeroOverflow": true,
+      "note": "Unmodified Chrome DOM reference on identical 10 HTML fixtures (1280x800). Chrome built-in cloud translate bar was not auto-triggered in offline headless mode; its in-place replacement behavior is documented separately under verified-product-spec.",
+      "scenarios": [
+        {
+          "scenarioId": "c11-01-tech-code",
+          "status": "measured",
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "horizontalOverflow": false,
+          "tableWidth": null,
+          "stickyHeaderHeight": null
+        },
+        {
+          "scenarioId": "c11-02-math-katex",
+          "status": "measured",
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "horizontalOverflow": false,
+          "tableWidth": null,
+          "stickyHeaderHeight": null
+        },
+        {
+          "scenarioId": "c11-03-complex-table",
+          "status": "measured",
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "horizontalOverflow": false,
+          "tableWidth": 520,
+          "stickyHeaderHeight": null
+        },
+        {
+          "scenarioId": "c11-04-flex-grid-cards",
+          "status": "measured",
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "horizontalOverflow": false,
+          "tableWidth": null,
+          "stickyHeaderHeight": 52
+        },
+        {
+          "scenarioId": "c11-05-interaction-selection",
+          "status": "measured",
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "horizontalOverflow": false,
+          "tableWidth": null,
+          "stickyHeaderHeight": null
+        },
+        {
+          "scenarioId": "c11-06-mixed-cjk-en",
+          "status": "measured",
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "horizontalOverflow": false,
+          "tableWidth": null,
+          "stickyHeaderHeight": null
+        },
+        {
+          "scenarioId": "c11-07-wiki-citations",
+          "status": "measured",
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "horizontalOverflow": false,
+          "tableWidth": null,
+          "stickyHeaderHeight": null
+        },
+        {
+          "scenarioId": "c11-08-long-article-viewport",
+          "status": "measured",
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "horizontalOverflow": false,
+          "tableWidth": null,
+          "stickyHeaderHeight": null
+        },
+        {
+          "scenarioId": "c11-09-dark-mode-contrast",
+          "status": "measured",
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "horizontalOverflow": false,
+          "tableWidth": null,
+          "stickyHeaderHeight": null
+        },
+        {
+          "scenarioId": "c11-10-table-caption-trap",
+          "status": "measured",
+          "scrollWidth": 1280,
+          "innerWidth": 1280,
+          "horizontalOverflow": false,
+          "tableWidth": null,
+          "stickyHeaderHeight": null
+        }
+      ]
+    },
+    "belliedMonkey": {
+      "version": "1.23.7",
+      "configMode": "out-of-the-box-default (textColor=#56633f, offline deterministic Fetch mock, telemetry=false)",
+      "summary": {
+        "allScenariosTotal": 12,
+        "allScenariosPassed": 10,
+        "domScenariosTotal": 10,
+        "domScenariosPassed": 8,
+        "bilingualSourceRetentionPct": 100,
+        "zeroHorizontalOverflowRatePct": 100,
+        "codeBlockZeroLeakPass": true,
+        "nativeMathMlUntouchedPass": true,
+        "unmarkedKatexHtmlTextIncludedInPrompt": true,
+        "complexTableZeroBloatPass": true,
+        "tableCaptionNonOverlapPass": true,
+        "interactionPreservationPct": 100,
+        "sameLanguageZeroLeak": false,
+        "longArticleWordCount": 4034,
+        "longArticleFirstViewportSettledMs": 435,
+        "longArticleOffscreenTailDeferred": true,
+        "ux17FontInheritanceAllPass": true,
+        "lightModeDefaultContrastRatio": 6.46,
+        "lightModeDefaultWcagAaPass": true,
+        "darkModeDefaultContrastRatio": 2.9,
+        "darkModeDefaultWcagAaPass": false,
+        "subtitleSteadyHitFastPct": 100,
+        "subtitleLineBudgetCompliancePct": 100,
+        "subtitleZeroSilentDrops": true
+      },
+      "scenarios": [
+        {
+          "scenarioId": "c11-01-tech-code",
+          "order": 1,
+          "category": "dom-code-preservation",
+          "title": "Technical documentation with inline code/kbd and fenced code blocks",
+          "provenance": "self-measured",
+          "pass": true,
+          "settleMs": 636,
+          "requestCount": 3,
+          "horizontalOverflow": false,
+          "bilingualSourceRetentionPct": 100,
+          "expectedTranslatedCount": 3,
+          "expectedTotalCount": 3,
+          "excludedViolationsCount": 0,
+          "leakedNotRequestedCount": 0,
+          "katexObservation": null,
+          "tableAudit": null,
+          "layoutAudit": null,
+          "captionAudit": null,
+          "interactionAudit": null,
+          "viewportMetrics": null,
+          "contrastSummary": null,
+          "failures": []
+        },
+        {
+          "scenarioId": "c11-02-math-katex",
+          "order": 2,
+          "category": "dom-math-formula",
+          "title": "MathML, KaTeX rendered equations & scientific exponents",
+          "provenance": "self-measured",
+          "pass": true,
+          "settleMs": 639,
+          "requestCount": 3,
+          "horizontalOverflow": false,
+          "bilingualSourceRetentionPct": 100,
+          "expectedTranslatedCount": 3,
+          "expectedTotalCount": 3,
+          "excludedViolationsCount": 0,
+          "leakedNotRequestedCount": 0,
+          "katexObservation": {
+            "nativeMathMlExcluded": true,
+            "guardedTranslateNoKatexExcluded": true,
+            "unmarkedKatexHtmlTextIncludedInPrompt": true,
+            "note": "HONEST FINDING: Native <math> and translate=\"no\" KaTeX are 100% excluded, while unmarked .katex-html (aria-hidden=true without translate=\"no\") is currently included in sentence text extraction because aria-hidden is not pruned (domain-design §3 1A-1). Source DOM nodes remain visually untouched."
+          },
+          "tableAudit": null,
+          "layoutAudit": null,
+          "captionAudit": null,
+          "interactionAudit": null,
+          "viewportMetrics": null,
+          "contrastSummary": null,
+          "failures": []
+        },
+        {
+          "scenarioId": "c11-03-complex-table",
+          "order": 3,
+          "category": "dom-table-layout",
+          "title": "Complex colspan/rowspan financial summary table beside prose column",
+          "provenance": "self-measured",
+          "pass": true,
+          "settleMs": 993,
+          "requestCount": 8,
+          "horizontalOverflow": false,
+          "bilingualSourceRetentionPct": 100,
+          "expectedTranslatedCount": 8,
+          "expectedTotalCount": 8,
+          "excludedViolationsCount": 0,
+          "leakedNotRequestedCount": 0,
+          "katexObservation": null,
+          "tableAudit": {
+            "widthPx": 520,
+            "baselineWidthPx": 520,
+            "widthDeltaPx": 0,
+            "colspanPreserved": true,
+            "rowspanPreserved": true,
+            "cellIssues": []
+          },
+          "layoutAudit": null,
+          "captionAudit": null,
+          "interactionAudit": null,
+          "viewportMetrics": null,
+          "contrastSummary": null,
+          "failures": []
+        },
+        {
+          "scenarioId": "c11-04-flex-grid-cards",
+          "order": 4,
+          "category": "dom-flex-grid",
+          "title": "Flexbox/Grid news cards and sticky header navigation",
+          "provenance": "self-measured",
+          "pass": true,
+          "settleMs": 991,
+          "requestCount": 9,
+          "horizontalOverflow": false,
+          "bilingualSourceRetentionPct": 100,
+          "expectedTranslatedCount": 6,
+          "expectedTotalCount": 6,
+          "excludedViolationsCount": 0,
+          "leakedNotRequestedCount": 0,
+          "katexObservation": null,
+          "tableAudit": null,
+          "layoutAudit": {
+            "stickyHeaderHeightPx": 52,
+            "stickyHeaderDeltaPx": 0,
+            "boundIssues": []
+          },
+          "captionAudit": null,
+          "interactionAudit": null,
+          "viewportMetrics": null,
+          "contrastSummary": null,
+          "failures": []
+        },
+        {
+          "scenarioId": "c11-05-interaction-selection",
+          "order": 5,
+          "category": "dom-interaction-ux15",
+          "title": "Interactive links, buttons, contextmenu & text selection preservation (UX-15)",
+          "provenance": "self-measured",
+          "pass": true,
+          "settleMs": 631,
+          "requestCount": 3,
+          "horizontalOverflow": false,
+          "bilingualSourceRetentionPct": 100,
+          "expectedTranslatedCount": 3,
+          "expectedTotalCount": 3,
+          "excludedViolationsCount": 0,
+          "leakedNotRequestedCount": 0,
+          "katexObservation": null,
+          "tableAudit": null,
+          "layoutAudit": null,
+          "captionAudit": null,
+          "interactionAudit": {
+            "clickResults": [
+              {
+                "sel": "#int-link-direct",
+                "ok": true,
+                "before": 0,
+                "after": 1
+              },
+              {
+                "sel": "#int-link-delegated",
+                "ok": true,
+                "before": 0,
+                "after": 1
+              },
+              {
+                "sel": "#int-btn",
+                "ok": true,
+                "before": 0,
+                "after": 1
+              }
+            ],
+            "contextMenuOk": true,
+            "selectionOk": true
+          },
+          "viewportMetrics": null,
+          "contrastSummary": null,
+          "failures": []
+        },
+        {
+          "scenarioId": "c11-06-mixed-cjk-en",
+          "order": 6,
+          "category": "target-language-skip-ux13",
+          "title": "CJK + EN mixed technical article (UX-13/14 target-language zero-leak skip)",
+          "provenance": "self-measured",
+          "pass": false,
+          "settleMs": 628,
+          "requestCount": 3,
+          "horizontalOverflow": false,
+          "bilingualSourceRetentionPct": 100,
+          "expectedTranslatedCount": 2,
+          "expectedTotalCount": 2,
+          "excludedViolationsCount": 1,
+          "leakedNotRequestedCount": 1,
+          "katexObservation": null,
+          "tableAudit": null,
+          "layoutAudit": null,
+          "captionAudit": null,
+          "interactionAudit": null,
+          "viewportMetrics": null,
+          "contrastSummary": null,
+          "failures": [
+            "excluded element translated: #zh-mixed-p2",
+            "excluded content leaked into API request: 调试扩展时"
+          ]
+        },
+        {
+          "scenarioId": "c11-07-wiki-citations",
+          "order": 7,
+          "category": "dom-citations-footnotes",
+          "title": "Wikipedia-style inline superscript citations and numbered footnotes",
+          "provenance": "self-measured",
+          "pass": true,
+          "settleMs": 995,
+          "requestCount": 6,
+          "horizontalOverflow": false,
+          "bilingualSourceRetentionPct": 100,
+          "expectedTranslatedCount": 6,
+          "expectedTotalCount": 6,
+          "excludedViolationsCount": 0,
+          "leakedNotRequestedCount": 0,
+          "katexObservation": null,
+          "tableAudit": null,
+          "layoutAudit": null,
+          "captionAudit": null,
+          "interactionAudit": {
+            "clickResults": [
+              {
+                "sel": "#cite-ref-1",
+                "ok": true,
+                "before": 0,
+                "after": 1
+              },
+              {
+                "sel": "#cite-ref-2",
+                "ok": true,
+                "before": 1,
+                "after": 2
+              }
+            ],
+            "contextMenuOk": null,
+            "selectionOk": null
+          },
+          "viewportMetrics": null,
+          "contrastSummary": null,
+          "failures": []
+        },
+        {
+          "scenarioId": "c11-08-long-article-viewport",
+          "order": 8,
+          "category": "viewport-first-latency",
+          "title": "Long 4034-word article viewport-first scheduling & scroll stability",
+          "provenance": "self-measured",
+          "pass": true,
+          "settleMs": 1766,
+          "requestCount": 14,
+          "horizontalOverflow": false,
+          "bilingualSourceRetentionPct": 100,
+          "expectedTranslatedCount": 0,
+          "expectedTotalCount": 0,
+          "excludedViolationsCount": 0,
+          "leakedNotRequestedCount": 0,
+          "katexObservation": null,
+          "tableAudit": null,
+          "layoutAudit": null,
+          "captionAudit": null,
+          "interactionAudit": null,
+          "viewportMetrics": {
+            "wordCount": 4034,
+            "firstViewportSettledMs": 435,
+            "requestsBeforeScroll": 9,
+            "totalRequestsAfterScroll": 14,
+            "totalTranslationsBeforeScroll": 9,
+            "tailTranslatedBeforeScroll": 0,
+            "eagerOffscreenTailSkipped": true,
+            "tail42TranslatedAfterScroll": true,
+            "horizontalOverflow": false
+          },
+          "contrastSummary": null,
+          "failures": []
+        },
+        {
+          "scenarioId": "c11-09-dark-mode-contrast",
+          "order": 9,
+          "category": "dark-mode-contrast-ux17",
+          "title": "Dark-mode contrast audit & UX-17 computed font inheritance",
+          "provenance": "self-measured",
+          "pass": false,
+          "settleMs": 636,
+          "requestCount": 4,
+          "horizontalOverflow": false,
+          "bilingualSourceRetentionPct": 100,
+          "expectedTranslatedCount": 4,
+          "expectedTotalCount": 4,
+          "excludedViolationsCount": 0,
+          "leakedNotRequestedCount": 0,
+          "katexObservation": null,
+          "tableAudit": null,
+          "layoutAudit": null,
+          "captionAudit": null,
+          "interactionAudit": null,
+          "viewportMetrics": null,
+          "contrastSummary": {
+            "defaultPaletteHex": "#56633f",
+            "fontInheritAllPass": true,
+            "fontResults": [
+              {
+                "sel": "#dark-h1",
+                "ok": true,
+                "mismatches": [],
+                "transColor": "rgb(86, 99, 63)"
+              },
+              {
+                "sel": "#dark-p1",
+                "ok": true,
+                "mismatches": [],
+                "transColor": "rgb(86, 99, 63)"
+              },
+              {
+                "sel": "#light-h2",
+                "ok": true,
+                "mismatches": [],
+                "transColor": "rgb(86, 99, 63)"
+              },
+              {
+                "sel": "#light-p1",
+                "ok": true,
+                "mismatches": [],
+                "transColor": "rgb(86, 99, 63)"
+              }
+            ],
+            "contrastResults": [
+              {
+                "id": "#light-p1",
+                "surface": "light",
+                "bgHex": "#ffffff",
+                "minRatio": 4.5,
+                "transColorCss": "rgb(86, 99, 63)",
+                "origColorCss": "rgb(28, 25, 23)",
+                "contrastRatio": 6.46,
+                "wcagAaPass": true
+              },
+              {
+                "id": "#dark-p1",
+                "surface": "dark",
+                "bgHex": "#121212",
+                "minRatio": 4.5,
+                "transColorCss": "rgb(86, 99, 63)",
+                "origColorCss": "rgb(232, 230, 227)",
+                "contrastRatio": 2.9,
+                "wcagAaPass": false
+              }
+            ],
+            "lightWcagAaPass": true,
+            "darkWcagAaPass": false
+          },
+          "failures": [
+            "HONEST_GAP: default textColor (rgb(86, 99, 63)) on dark #121212 yields 2.9:1 (< 4.5:1 WCAG AA; no adaptive dark-mode contrast yet)"
+          ]
+        },
+        {
+          "scenarioId": "c11-10-table-caption-trap",
+          "order": 10,
+          "category": "dom-table-caption-pit08",
+          "title": "Table caption & Wikipedia-style display:table-caption overlap trap (PIT-08)",
+          "provenance": "self-measured",
+          "pass": true,
+          "settleMs": 992,
+          "requestCount": 7,
+          "horizontalOverflow": false,
+          "bilingualSourceRetentionPct": 100,
+          "expectedTranslatedCount": 7,
+          "expectedTotalCount": 7,
+          "excludedViolationsCount": 0,
+          "leakedNotRequestedCount": 0,
+          "katexObservation": null,
+          "tableAudit": null,
+          "layoutAudit": null,
+          "captionAudit": {
+            "checkedCount": 2,
+            "captionIssues": []
+          },
+          "interactionAudit": null,
+          "viewportMetrics": null,
+          "contrastSummary": null,
+          "failures": []
+        },
+        {
+          "scenarioId": "c11-11-youtube-subtitle-60s",
+          "order": 11,
+          "category": "web-subtitle-engine",
+          "title": "YouTube-style 60s sliding-window bilingual subtitle readiness & single-line paging",
+          "provenance": "self-measured",
+          "pass": true,
+          "summary": {
+            "steadyPreTranslationHitRateFastPct": 100,
+            "steadyPreTranslationHitRateMediumPct": 100,
+            "seekJumpRecoveryFastMs": 1250,
+            "totalSilentDrops": 0,
+            "lineBudgetCompliancePct": 100,
+            "totalRenderedLineChecks": 9908,
+            "sameLanguageSkippedApiCalls": 0
+          },
+          "failures": []
+        },
+        {
+          "scenarioId": "c11-12-privacy-byok-oss",
+          "order": 12,
+          "category": "architecture-privacy-economics",
+          "provenance": "self-measured",
+          "pass": true,
+          "appVersion": "1.23.7",
+          "license": "GPL-3.0-or-later",
+          "licenseFilePresent": true,
+          "mandatorySubscriptionUsdPerYear": 0,
+          "globalDirectByokProviders": 11,
+          "chinaDirectByokProviders": 7,
+          "chinaFlavorComplianceGated": true,
+          "supportedSurfaces": [
+            "Safari iOS",
+            "Safari macOS",
+            "Chrome",
+            "Firefox",
+            "iOS App",
+            "macOS App"
+          ]
+        }
+      ]
+    },
+    "dropInCompetitorRun": {
+      "status": "no-third-party-extension-installed",
+      "note": "No third-party competitor extensions were present in the local test Chrome profile. Zero competitor DOM numbers were fabricated. Supply --competitor=<id> --ext-dir=/path/to/ext to run the exact 10-page probe locally."
+    }
+  },
+  "freeTierCapabilityMatrix": [
+    {
+      "id": "belliedmonkey-free",
+      "name": "BelliedMonkey Translator",
+      "versionOrTier": "v1.23.7 (Free & Open Source · GPL-3.0)",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "liveRunStatus": "measured",
+      "provenance": "self-measured",
+      "officialSpecUrl": "https://github.com/belliedmonkey/belliedmonkey-translator",
+      "capabilities": {
+        "bilingualSideBySide": true,
+        "freeFullPageTranslate": true,
+        "freeByokOwnApiKey": true,
+        "directClientToProviderByok": true,
+        "openSourceAuditable": true,
+        "safariIosExtension": true,
+        "youtube60sPreTranslation": true,
+        "adaptiveDarkModeContrastDefault": false,
+        "freeTierMandatorySubscriptionUsd": 0
+      },
+      "selfMeasuredHighlights": {
+        "chromeDomPassRate": "8/10",
+        "bilingualSourceRetentionPct": 100,
+        "zeroHorizontalOverflowRatePct": 100,
+        "interactionPreservationPct": 100,
+        "targetLangZeroLeak": false,
+        "subtitle60sHitRatePct": 100,
+        "darkModeDefaultContrastRatio": 2.9
+      },
+      "notes": "Free extension needs no login and ships direct BYOK across 11 global / 7 China providers plus optional $0.20 signed-in relay trial. Honest measured gap: default #56633f fails WCAG AA on #121212 dark surfaces until adaptive dark-mode contrast ships."
+    },
+    {
+      "id": "chrome-native-translate",
+      "name": "Google Chrome Built-in Translate",
+      "versionOrTier": "Built-in browser feature (Free, $0)",
+      "chinaAvailable": false,
+      "regionScope": "global",
+      "liveRunStatus": "native-browser-baseline",
+      "provenance": "verified-product-spec",
+      "officialSpecUrl": "https://support.google.com/chrome/answer/173424",
+      "capabilities": {
+        "bilingualSideBySide": false,
+        "freeFullPageTranslate": true,
+        "freeByokOwnApiKey": false,
+        "directClientToProviderByok": false,
+        "openSourceAuditable": false,
+        "safariIosExtension": false,
+        "youtube60sPreTranslation": false,
+        "adaptiveDarkModeContrastDefault": true,
+        "freeTierMandatorySubscriptionUsd": 0
+      },
+      "notes": "Zero-install built-in full-page translation that inherits page CSS color natively, but replaces original text in-place (0% side-by-side bilingual retention), does not support custom LLM BYOK, and Google Translate endpoints are blocked in mainland China."
+    },
+    {
+      "id": "safari-native-translate",
+      "name": "Apple Safari Built-in Translate",
+      "versionOrTier": "Built-in Safari feature (Free, $0)",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "liveRunStatus": "pending-browser-install",
+      "provenance": "verified-product-spec",
+      "officialSpecUrl": "https://support.apple.com/guide/safari/translate-a-webpage-ibrw646b2ca2/mac",
+      "capabilities": {
+        "bilingualSideBySide": false,
+        "freeFullPageTranslate": true,
+        "freeByokOwnApiKey": false,
+        "directClientToProviderByok": false,
+        "openSourceAuditable": false,
+        "safariIosExtension": true,
+        "youtube60sPreTranslation": false,
+        "adaptiveDarkModeContrastDefault": true,
+        "freeTierMandatorySubscriptionUsd": 0
+      },
+      "notes": "Zero-install built-in Safari iOS/macOS translation inheriting page styling natively; replaces original text in-place (not bilingual), no custom LLM BYOK, no YouTube dual-subtitle overlay. Live Safari automation deferred to Wave 2."
+    },
+    {
+      "id": "immersive-translate-free",
+      "name": "Immersive Translate (Free Tier)",
+      "versionOrTier": "Free extension tier (Pro ~$9.99/mo · Max ~$19.99/mo)",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "liveRunStatus": "pending-browser-install",
+      "provenance": "verified-product-spec",
+      "officialSpecUrl": "https://immersivetranslate.com/en/pricing/",
+      "capabilities": {
+        "bilingualSideBySide": true,
+        "freeFullPageTranslate": true,
+        "freeByokOwnApiKey": true,
+        "directClientToProviderByok": true,
+        "openSourceAuditable": false,
+        "safariIosExtension": true,
+        "youtube60sPreTranslation": false,
+        "adaptiveDarkModeContrastDefault": true,
+        "freeTierMandatorySubscriptionUsd": 0
+      },
+      "notes": "Rich bilingual styling themes (including adaptive dark-mode styles), BYOK API keys, Safari iOS support, and broad site coverage; core extension is closed-source (BabelDOC PDF engine is open-source) and Pro/Max subscriptions gate advanced PDF/comic/AI-subtitle quotas. Not installed in local test Chrome — run via --competitor=immersive-translate-free --ext-dir=<path>."
+    },
+    {
+      "id": "deepl-extension-free",
+      "name": "DeepL Browser Extension (Free Tier)",
+      "versionOrTier": "Free extension tier (Full-page requires DeepL Pro)",
+      "chinaAvailable": false,
+      "regionScope": "global",
+      "liveRunStatus": "pending-browser-install",
+      "provenance": "verified-product-spec",
+      "officialSpecUrl": "https://www.deepl.com/en/chrome-extension",
+      "capabilities": {
+        "bilingualSideBySide": false,
+        "freeFullPageTranslate": false,
+        "freeByokOwnApiKey": false,
+        "directClientToProviderByok": false,
+        "openSourceAuditable": false,
+        "safariIosExtension": false,
+        "youtube60sPreTranslation": false,
+        "adaptiveDarkModeContrastDefault": true,
+        "freeTierMandatorySubscriptionUsd": 0
+      },
+      "notes": "Free Chrome extension supports snippet selection and inline writing translation up to character caps, but restricts full-page website translation to paid DeepL Pro subscriptions and does not support bilingual side-by-side LLM BYOK or Safari iOS. Not installed in local test Chrome — run via --competitor=deepl-extension-free --ext-dir=<path>."
+    }
+  ],
+  "vendorReportedPaidTiers": {
+    "provenanceScope": "external-only",
+    "ledgerRef": "bench/results/competitive/vendor-reported-paid-v1.json",
+    "entryCount": 14,
+    "entries": [
+      {
+        "id": "immersive-translate-babeldoc-ir",
+        "battleground": "C1.2",
+        "vendor": "Immersive Translate (FunStory AI)",
+        "product": "Immersive Translate Pro / BabelDOC",
+        "tier": "free-and-paid",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-05",
+        "sourceUrl": "https://arxiv.org/abs/2605.10845",
+        "primaryClaim": "Layout-preserving PDF IR pipeline (multi-column, formulas, tables, adaptive typesetting): Intermediate Representation decoupling visual layout from semantic content; Pro tier raises batch cap up to 5,000 pages",
+        "methodologyCaveats": [
+          "Vendor-authored benchmark curated by the BabelDOC / Immersive Translate team; independent third-party cross-PDF regression against commercial legal/government DOCX+PDF sets is limited.",
+          "Cloud PDF Pro / high-volume BabelDOC workflows upload user PDFs to hosted infrastructure unless self-hosted via the open-source Python CLI.",
+          "Token-bundle Pro pricing (~$10-$20/mo) bundles model costs with subscription margin rather than transparent direct BYOK billing."
+        ]
+      },
+      {
+        "id": "deepl-next-gen-llm-blind-test",
+        "battleground": "C1.4",
+        "vendor": "DeepL",
+        "product": "DeepL Pro (Next-Gen Language Model) & DeepL Clarify",
+        "tier": "paid",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2024-07-17",
+        "sourceUrl": "https://www.deepl.com/en/blog/deepls-next-gen-llm-outperforming-chatgpt-4-google-and-microsoft-for-enterprise-translation-quality",
+        "primaryClaim": "Blind preference ratio vs Google Translate: 1.3x more often preferred by language experts",
+        "methodologyCaveats": [
+          "Baseline comparator is 2024 ChatGPT-4 rather than 2026 frontier/flash models (e.g., DeepSeek v4, Qwen 3.8, Gemini 3.7, Claude 4.5).",
+          "Test corpus, exact LLM system prompt, and statistical significance bounds are proprietary and not reproducible by external researchers.",
+          "No per-10k-character API cost or end-to-end webpage latency comparison is disclosed alongside quality ratios.",
+          "DeepL Chrome extension full-page translation requires a paid DeepL Pro subscription; free extension limits users to snippet selection and character caps."
+        ]
+      },
+      {
+        "id": "deepl-voice-realtime",
+        "battleground": "C1.3",
+        "vendor": "DeepL",
+        "product": "DeepL Voice (Meetings & Conversations)",
+        "tier": "paid",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2024-11-13",
+        "sourceUrl": "https://www.deepl.com/en/blog/make-some-noise-for-deepl-voice-instant-translations-as-you-speak",
+        "primaryClaim": "Enterprise meeting & conversation live speech translation: Real-time speech-to-text & voice-to-voice streaming integrated with Microsoft Teams / Zoom / mobile conversations",
+        "methodologyCaveats": [
+          "Enterprise sales-gated pricing (DeepL Voice for Business) with no self-serve free tier for individual users.",
+          "Public engineering posts describe architecture and error-minimization goals qualitatively without publishing reproducible latency percentiles or public WER/COMET tables."
+        ]
+      },
+      {
+        "id": "apple-translation-framework",
+        "battleground": "C1.3",
+        "vendor": "Apple",
+        "product": "Apple Translation Framework (TranslationSession) & Safari Built-in Translate",
+        "tier": "system-builtin",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2024-06",
+        "sourceUrl": "https://developer.apple.com/documentation/translation/translationsession",
+        "primaryClaim": "On-device offline execution: 100% on-device via downloaded Apple language packs in TranslationSession (iOS 17.4+ / macOS 14.4+, enhanced in iOS 18+/26)",
+        "methodologyCaveats": [
+          "Apple publishes architectural/privacy guarantees rather than public translation quality benchmarks.",
+          "Safari native webpage translate replaces original text in-place rather than keeping bilingual source + translation together.",
+          "TranslationSession does not support custom prompts, ASR homophone repair, or glossary constraints."
+        ]
+      },
+      {
+        "id": "google-chrome-live-caption-translate",
+        "battleground": "C1.1",
+        "vendor": "Google",
+        "product": "Chrome Built-in Page Translate & Chrome Live Caption / Live Translate",
+        "tier": "system-builtin",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2021-03-18",
+        "sourceUrl": "https://support.google.com/chrome/answer/173424",
+        "primaryClaim": "Chrome Live Caption on-device privacy & offline support: On-device local speech recognition model downloaded inside Chrome; works offline on browser audio/video",
+        "methodologyCaveats": [
+          "Built-in Chrome Translate overwrites DOM text nodes in-place (often disrupting React/SPA virtual DOM reconciliation and removing side-by-side original visibility).",
+          "Not available as a bilingual side-by-side reader and Google Translate endpoints are blocked in mainland China without proxy."
+        ]
+      },
+      {
+        "id": "google-gemini-4-live-translate",
+        "battleground": "C1.3",
+        "vendor": "Google DeepMind",
+        "product": "Gemini 4 Live & Gemini 4 Live Translate (Gemini Live API)",
+        "tier": "api",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-12",
+        "sourceUrl": "https://deepmind.google/models/gemini/",
+        "primaryClaim": "Gemini 4 Live Time-to-First-Audio (TTFA, minimal thinking): 0.39 s (3x faster than prior 1.18 s generation)",
+        "methodologyCaveats": [
+          "Unreachable directly from mainland China and priced at $3.50/$21.00 per 1M tokens (substantially higher than on-device ASR + flash text MT cascade).",
+          "Vendor-reported AutoMQM aggregates do not break out sentence-level truncation or long-session stability beyond short benchmark clips."
+        ]
+      },
+      {
+        "id": "openai-realtime-api-voice",
+        "battleground": "C1.3",
+        "vendor": "OpenAI",
+        "product": "OpenAI Realtime API (gpt-realtime / GPT-Realtime-Translate)",
+        "tier": "api",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2025-08",
+        "sourceUrl": "https://openai.com/index/introducing-gpt-realtime/",
+        "primaryClaim": "Big Bench Audio / MultiChallenge Audio / ComplexFuncBench Audio: Native end-to-end speech-to-speech reasoning, instruction following, and tool calling (later GPT-Realtime iterations reporting 96%+ on Big Bench Audio)",
+        "methodologyCaveats": [
+          "High per-minute audio-token billing makes always-on 1-hour lecture/meeting translation orders of magnitude costlier than on-device ASR + flash text MT.",
+          "Not directly reachable in mainland China and cannot run offline.",
+          "Primary vendor benchmarks emphasize voice-agent reasoning/tool-calling rather than bilingual meeting interpretation accuracy under noisy/code-switched speech."
+        ]
+      },
+      {
+        "id": "bytedance-seed-liveinterpret-2",
+        "battleground": "C1.3",
+        "vendor": "ByteDance Seed / Volcengine (字节跳动 / 火山引擎)",
+        "product": "Doubao Simultaneous Interpretation / Seed LiveInterpret 2.0",
+        "tier": "api",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2025-07-23",
+        "sourceUrl": "https://arxiv.org/abs/2507.17527",
+        "primaryClaim": "End-to-end simultaneous speech-to-speech latency: 2 - 3 seconds (~60-70% reduction vs ~10 s traditional commercial cascades)",
+        "methodologyCaveats": [
+          "Cloud-only proprietary model via Volcengine / Doubao ecosystem; requires uploading continuous live audio streams to cloud servers.",
+          "Reported '>80% / >70%' accuracy uses vendor-defined evaluation rubrics rather than open reproducible BLEU/COMET + public audio pairs.",
+          "Not open source and not usable offline on-device."
+        ]
+      },
+      {
+        "id": "iflytek-spark-speech-si",
+        "battleground": "C1.3",
+        "vendor": "iFlytek (科大讯飞)",
+        "product": "Spark Speech Simultaneous Interpretation Model / iFlytek Simultaneous Interpretation (讯飞同传 / 星火语音同传大模型)",
+        "tier": "paid",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2025-01-15",
+        "sourceUrl": "https://www.iflyrec.com/",
+        "primaryClaim": "End-to-end simultaneous interpretation response latency: < 5 s at Jan 2025 launch; optimized down to ~2 s first-token response in subsequent Spark upgrades",
+        "methodologyCaveats": [
+          "Closed commercial SaaS / hardware ecosystem; exact evaluation corpora, sample sizes, and reproducible error breakdowns are not open-sourced.",
+          "'+30%' uplift compares against iFlytek's own older baseline rather than an external open baseline."
+        ]
+      },
+      {
+        "id": "tencent-hunyuan-hy-mt-simulmt",
+        "battleground": "C1.4",
+        "vendor": "Tencent Hunyuan (腾讯混元)",
+        "product": "HY-MT1.5 / HY-MT2 / HY-MT3 & Hy-SimulMT (plus TranSmart)",
+        "tier": "open-source",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2025-12-30",
+        "sourceUrl": "https://arxiv.org/abs/2512.24092",
+        "primaryClaim": "FLORES-200 XCOMET-XXL (HY-MT1.5-7B / 1.8B): 7B: ZH<->XX 0.8690, EN<->XX 0.9093, XX<->XX 0.8098; 1.8B: ZH<->XX 0.8361, EN<->XX 0.8942, XX<->XX 0.7840",
+        "methodologyCaveats": [
+          "Automatic neural metrics (XCOMET-XXL) on FLORES-200 / WMT25 measure clean text translation and can over-credit compact distilled models compared to human bilingual blind preference on real noisy ASR inputs.",
+          "Self-hosting 7B/30B models requires GPU infrastructure; 1.8B on-device quantization trades off idiomatic fluency and ASR error repair."
+        ]
+      },
+      {
+        "id": "youdao-ziyue-mt-2",
+        "battleground": "C1.4",
+        "vendor": "NetEase Youdao (网易有道)",
+        "product": "Ziyue Translation LLM 2.0 & Youdao Simultaneous Interpretation (子曰翻译大模型 2.0 / 有道同传)",
+        "tier": "paid",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2025-03-11",
+        "sourceUrl": "https://fanyi.youdao.com/",
+        "primaryClaim": "14B specialized MT across 19 vertical domains: Vendor reports leading ZH<->EN accuracy and reduced acronym hallucination across medicine, finance, law, and humanities on WMT / FLORES-200 and 19-domain internal tests",
+        "methodologyCaveats": [
+          "19-domain comparative scores and human-expert annotation sets are proprietary and not open for independent re-scoring.",
+          "Closed commercial API/product ecosystem; no open-source extension or transparent client-side prompt contract."
+        ]
+      },
+      {
+        "id": "moonshot-kimi-long-context-docs",
+        "battleground": "C1.2",
+        "vendor": "Moonshot AI (月之暗面)",
+        "product": "Kimi Document Translation & Long-Context Models (Kimi K2.6 / K3)",
+        "tier": "free-and-paid",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-01",
+        "sourceUrl": "https://platform.moonshot.cn/docs/",
+        "primaryClaim": "Ultra-long context whole-book / whole-PDF ingestion: 200k - 2M+ character context window enabling single-pass cross-page terminology & narrative coherence",
+        "methodologyCaveats": [
+          "Chat-based whole-document ingestion excels at semantic synthesis and cross-page coherence, but does not preserve original PDF/DOCX typesetting geometry or side-by-side layout in-place.",
+          "Cloud upload required for document ingestion; Kimi API models are also usable via BYOK inside BelliedMonkey Translator (tested and fixed in BEL-386: kimi-fixed-temp)."
+        ]
+      },
+      {
+        "id": "anki-fsrs-open-srs-benchmark",
+        "battleground": "C1.5",
+        "vendor": "Open Spaced Repetition / Anki (Jarrett Ye et al.)",
+        "product": "FSRS-5 / FSRS-6 (Anki Built-in Spaced Repetition Scheduler)",
+        "tier": "open-source",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "third-party",
+        "publicationDate": "2026-03",
+        "sourceUrl": "https://github.com/open-spaced-repetition/srs-benchmark",
+        "primaryClaim": "FSRS-6 (21 trainable params) time-series recall prediction: Log Loss 0.3460 +/- 0.0042 | RMSE (bins) 0.0653 +/- 0.0011 | AUC 0.7034 +/- 0.0023",
+        "methodologyCaveats": [
+          "Evaluates pure scheduling probability calibration on manually created flashcards; does not measure friction of capturing real sentences during browsing/watching.",
+          "Gold-standard open benchmark (third-party reproducible) — BelliedMonkey's current lightweight 4-rating scheduler has NOT yet been benchmarked on FSRS-Anki-20k revlogs (tracked for BM-Learn L1 / BEL-398)."
+        ]
+      },
+      {
+        "id": "readlang-lingq-trancy-learning-tiers",
+        "battleground": "C1.5",
+        "vendor": "Readlang / LingQ / Trancy",
+        "product": "Readlang Premium, LingQ Premium & Trancy Premium",
+        "tier": "free-and-paid",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-12",
+        "sourceUrl": "https://readlang.com/pricing",
+        "primaryClaim": "Readlang free vs paid limits: Free: unlimited single-word lookups & reading, 10 phrase/AI explanations per day; Premium ~$6/mo or ~$48/yr",
+        "methodologyCaveats": [
+          "No open reproducible learning-outcome benchmark published by these vendors; pricing and free-tier quotas verified from official product pages as of 2026-12-16.",
+          "Trancy covers streaming entertainment platforms (Netflix, Disney+, Coursera) and grammar/speaking drills that BelliedMonkey does not ship."
+        ]
+      }
+    ]
+  },
+  "competitorStrengths": [
+    {
+      "battleground": "C1.1",
+      "competitor": "Immersive Translate (Free & Pro)",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Adaptive dark-mode contrast, 10+ display presets, broader video/comic/EPUB site coverage",
+      "detail": "In our own live C1.1 dark-mode test (#121212), BelliedMonkey's out-of-the-box default textColor (#56633f) measured 2.9:1 (< 4.5:1 WCAG AA), whereas Immersive Translate ships multiple dark-mode-safe bilingual styling presets (underline, dashed, highlight, adaptive opacity) and covers Netflix, Bilibili, Coursera, manga images, and EPUBs.",
+      "actionableGapForBelliedMonkey": "Compute background luminance on the target node/ancestor and automatically switch to a high-contrast light tint (e.g. #ccdbb2 -> ~12.8:1 on #121212) when default textColor falls below WCAG AA 4.5:1."
+    },
+    {
+      "battleground": "C1.1",
+      "competitor": "Chrome Native Translate & Safari Native Translate",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Zero-install convenience, native color inheritance & zero API key setup",
+      "detail": "Built-in browser translate requires zero store installation or provider configuration and naturally inherits the page text color on dark/light themes because it replaces text in-place.",
+      "actionableGapForBelliedMonkey": "Keep onboarding friction minimal while preserving side-by-side bilingual reading and local BYOK freedom."
+    },
+    {
+      "battleground": "C1.1",
+      "competitor": "Ratio-aware mixed-language skip heuristics (browser language detectors / Immersive Translate)",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Mixed CJK + English proper-noun paragraphs without unnecessary translation dispatch",
+      "detail": "In C1.1-06, pure Chinese (#zh-p1) was skipped with 0 API calls, while a Chinese technical sentence containing a 22-letter English product name (\"Chrome DevTools Protocol\", #zh-mixed-p2) triggered translation because TranslationCore.FOREIGN_LETTER_FLOOR is an absolute 8-letter cutoff rather than ratio-aware.",
+      "actionableGapForBelliedMonkey": "Evaluate a CJK-dominant ratio guard (e.g., >=70% Han + short embedded technical noun phrase) under UX-13/14 without dropping genuinely bilingual quotes."
+    },
+    {
+      "battleground": "C1.1",
+      "competitor": "Math/KaTeX-aware academic readers (Immersive Translate / BabelDOC ecosystem)",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Unmarked KaTeX .katex-html span skipping inside inline prose",
+      "detail": "BelliedMonkey excludes native <math> and translate=\"no\" formulas cleanly, but our C1.1-02 live probe showed unmarked .katex-html spans (aria-hidden=\"true\" without translate=\"no\") are still read into sentence text extraction.",
+      "actionableGapForBelliedMonkey": "Add generic class/structure protection for visual math duplicates (.katex-html / .MathJax) without introducing per-site selectors."
+    },
+    {
+      "battleground": "C1.2",
+      "competitor": "Immersive Translate BabelDOC & Kimi Long-Context",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Multi-column academic PDF visual reconstruction (BabelDOC) & whole-book context coherence (Kimi)",
+      "detail": "BabelDOC reconstructs original PDF pages visually via an Intermediate Representation + adaptive typesetting engine preserving multi-column academic layouts, LaTeX/math formulas, and original PDF geometry; Kimi ingests entire books/reports into a single ultra-long context window for whole-document Q&A and global terminology alignment.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey's DocReader excels at structured DOCX and tagged PDF unit/table extraction locally, but does not yet reconstruct original multi-column visual PDF layout in-place or handle untagged scanned line-art tables via geometric fallback."
+    },
+    {
+      "battleground": "C1.3",
+      "competitor": "Doubao Seed LiveInterpret 2.0, iFlytek Spark Speech, DeepL Voice & Gemini 4 Live Translate",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Full-duplex speech-to-speech with zero-shot voice cloning, enterprise conferencing plugins & deep vertical glossaries",
+      "detail": "Seed LiveInterpret 2.0 and Gemini 4 Live Translate deliver true full-duplex speech-to-speech with zero-shot voice cloning (preserving speaker timbre); iFlytek Spark ships 100k+ vertical medical/legal/finance glossaries and far-field multi-mic array hardware; DeepL Voice integrates directly into enterprise Teams/Zoom meetings.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey's on-device ASR + BYOK LLM cascade wins on $0 ASR cost, privacy, and ACL/FLEURS text accuracy over Gemini 4 Live Translate (BEL-340), but lacks zero-shot voice cloning, native Zoom/Teams bot integration, and enterprise custom terminology servers."
+    },
+    {
+      "battleground": "C1.4",
+      "competitor": "DeepL Next-Gen LLM, Tencent HY-MT & Youdao Ziyue 2.0",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Dedicated translation-specialized models with glossaries, formality controls & zero prompt engineering",
+      "detail": "DeepL provides turnkey formality toggles, interactive Clarify disambiguation, and enterprise glossaries without user prompt/parameter tuning; Tencent HY-MT1.5/2/3 open-weights models offer specialized 33-language + dialect coverage and WMT25-leading XCOMET scores; Youdao Ziyue 2.0 targets 19 domain-specific verticals.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey is a multi-provider BYOK client rather than a model trainer: translation ceiling depends on the user's chosen provider/model (though BM-Model M1/M2 measured tuning prevents thinking-token starvation across 16 API hosts)."
+    },
+    {
+      "battleground": "C1.5",
+      "competitor": "Anki (FSRS-6), LingQ, Readlang & Trancy",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Empirically optimized FSRS-6 scheduling, deep streaming-video drills & curated graded reader libraries",
+      "detail": "Anki's FSRS-6 is validated on FSRS-Anki-20k (Log Loss 0.3460, ~20-30% fewer reviews than SM-2) with an enormous plugin/shared-deck ecosystem; LingQ provides curated graded audio/text libraries and word-status tracking across reading sessions; Trancy adds Netflix/Disney+ dual subtitles, shadowing, and speaking practice.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey's passive sentence capture + 50MB free sync removes manual flashcard creation friction, but its 4-button scheduler has not yet been calibrated against FSRS-Anki-20k revlogs (tracked in BM-Learn L1) and intentionally omits word-level flashcards, speaking drills, and Netflix/Disney+ adapters."
+    }
+  ],
+  "limitations": [
+    "BelliedMonkey C1.1 DOM measurements used an offline deterministic Fetch mock ($0.00 API spend) to verify real DOM/layout/interaction/scheduling invariants in built dist/; semantic translation fluency across live LLM providers is measured separately in BM-Model M2/M2b (bench/results/models/model-mt-v1.json).",
+    "Immersive Translate (Free) and DeepL Extension (Free) were not installed in the local Chrome test profile; their rows contain verified-product-spec facts only and liveRunStatus=\"pending-browser-install\" — zero competitor DOM scores were fabricated.",
+    "All paid-tier vendor benchmark claims are strictly isolated under vendorReportedPaidTiers (provenance=\"vendor-reported\" or \"third-party\") and never blended into BelliedMonkey self-measured figures."
+  ]
+}

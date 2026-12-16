@@ -122,10 +122,25 @@ var LearnSpeech = (() => {
     // 「不要手写 Content-Type，boundary 只有浏览器自己知道」。
     const l = String(lang || '').split('-')[0].toLowerCase();
     const fmt = WireFormat.formatFor(url, eng && eng.type);
-    // 有的转写形状收的是 JSON 里的 data URI，不是 multipart。要不要编由 RequestShape
-    // 回答 —— 这里只问「这条路要不要」，不认识具体有哪几种形状。
+    // 有的转写形状收的是 JSON 里的 data URI 或裸 base64，不是 multipart。要不要编由
+    // RequestShape 回答 —— 这里只问「这条路要不要、要哪一种」，不认识具体有哪几种形状。
     // 只在需要时才编：base64 会把体积撑大三分之一，而多数路径根本用不上。
-    const audioDataUri = RequestShape.wantsAudioDataUri(fmt) ? await blobToDataUri(blob) : '';
+    const enc = RequestShape.audioEncoding
+      ? RequestShape.audioEncoding(fmt)
+      : (RequestShape.wantsAudioDataUri(fmt) ? 'dataUri' : 'blob');
+    let audioDataUri = '';
+    let audioBase64 = '';
+    let audioMime = '';
+    if (enc === 'dataUri' || enc === 'base64') {
+      const dataUri = await blobToDataUri(blob);
+      if (enc === 'dataUri') {
+        audioDataUri = dataUri;
+      } else {
+        const parsed = parseDataUri(dataUri, blob, ext);
+        audioBase64 = parsed.base64;
+        audioMime = parsed.mime;
+      }
+    }
     const req = RequestShape.build(fmt, {
       url, apiKey: cfg.apiKey,
       // BEL-257：转写也要过同一个凭证守卫（multipart 形状同样不能带 bmg_ 去 vendor）。
@@ -134,7 +149,7 @@ var LearnSpeech = (() => {
       keyOwner: cfg.keyOwner || RequestShape.ownerOf('stt'),
       model: cfg.model || eng.defaultModel,
       file: blob, filename: 'speech.' + (ext || 'webm'),
-      audioDataUri, audioFormat: ext || 'wav',
+      audioDataUri, audioBase64, audioMime, audioFormat: ext || 'wav',
       language: (l && l !== 'und') ? l : '',
     });
     if (req.error) { const e = new Error(req.error); e.code = req.error; throw e; }
@@ -183,6 +198,33 @@ var LearnSpeech = (() => {
       throw e;
     }
     return { resp, extract: req.extract };
+  }
+
+  const MIME_BY_EXT = {
+    wav: 'audio/wav',
+    mp3: 'audio/mp3',
+    m4a: 'audio/mp4',
+    mp4: 'audio/mp4',
+    webm: 'audio/webm',
+    ogg: 'audio/ogg',
+    flac: 'audio/flac',
+  };
+
+  function inferAudioMime(rawMime, ext) {
+    const clean = String(rawMime || '').split(';')[0].trim().toLowerCase();
+    if (clean && clean.indexOf('audio/') === 0) return clean;
+    const e = String(ext || '').replace(/^\./, '').trim().toLowerCase();
+    return MIME_BY_EXT[e] || 'audio/wav';
+  }
+
+  function parseDataUri(dataUri, blob, ext) {
+    const s = String(dataUri || '');
+    const idx = s.indexOf(',');
+    const head = idx >= 0 ? s.slice(0, idx) : '';
+    const base64 = idx >= 0 ? s.slice(idx + 1) : s;
+    const m = /^data:([^;,]+)/i.exec(head);
+    const mime = inferAudioMime((m && m[1]) || (blob && blob.type) || '', ext);
+    return { base64, mime };
   }
 
   // Blob → `data:<mime>;base64,…`。录音本身的生命周期不变：它仍然只活在 stop()

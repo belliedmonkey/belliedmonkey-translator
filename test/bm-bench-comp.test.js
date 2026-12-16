@@ -97,15 +97,17 @@ describe('BM-Comp C1 — Provenance Separation, Mandatory competitorStrengths & 
       ok(bgs.has(bg), `vendor-reported-paid-v1.json missing battleground ${bg}`);
     }
 
-    // Honest self-measured findings on BelliedMonkey v1.23.7 preserved (zero faking)
+    // Self-measured findings on BelliedMonkey v1.23.7 (post-BEL-405 adaptive dark-mode contrast fix)
     const sm = web.selfMeasured.belliedMonkey.summary;
     eq(sm.allScenariosTotal, 12);
+    eq(sm.allScenariosPassed, 11);
+    eq(sm.domScenariosPassed, 9);
     eq(sm.bilingualSourceRetentionPct, 100);
     eq(sm.zeroHorizontalOverflowRatePct, 100);
     eq(sm.interactionPreservationPct, 100);
     eq(sm.lightModeDefaultWcagAaPass, true);
-    eq(sm.darkModeDefaultWcagAaPass, false);
-    eq(sm.darkModeDefaultContrastRatio, 2.9);
+    eq(sm.darkModeDefaultWcagAaPass, true);
+    ok(sm.darkModeDefaultContrastRatio >= 9.0, `expected >= 9.0:1 after BEL-405, got ${sm.darkModeDefaultContrastRatio}`);
     eq(sm.subtitleSteadyHitFastPct, 100);
     eq(sm.subtitleLineBudgetCompliancePct, 100);
     eq(sm.subtitleZeroSilentDrops, true);

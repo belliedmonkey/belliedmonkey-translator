@@ -1,0 +1,65 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bel402-405-wave1-bugfixes-20261216",
+  "date": "2026-12-16",
+  "linear": ["BEL-402", "BEL-405"],
+  "provenance": "self-measured",
+  "scope": [
+    "bel402-gemini-transcribe-extract-steps",
+    "bel402-learn-speech-post-audio-base64",
+    "bel405-adaptive-dark-surface-default-contrast"
+  ],
+  "bel402": {
+    "probeArtifact": "docs/qa/experiments/bel402-405-wave1-bugfixes-20261216/bel402-live-probe.json",
+    "probeScript": "docs/qa/experiments/bel402-405-wave1-bugfixes-20261216/probe-bel402.js",
+    "liveProbeStatus": "blocked-tier1-daily-quota-429",
+    "before": {
+      "learnSpeechPostAudioPreflightError": "no_audio",
+      "learnSpeechSentCount": 0,
+      "wave1Bel393LegacyExtractNonEmpty": 0,
+      "wave1Bel393LiveHttp200Total": 41,
+      "recordedFixtureExtractChars": 0
+    },
+    "after": {
+      "liveWireReachedGoogleEndpoint": true,
+      "liveHttpStatus": 429,
+      "liveSentBodyBytes": 271647,
+      "recordedFixtureExtractChars": 11374,
+      "unitTestsPassed": 7,
+      "unitTestsTotal": 7
+    }
+  },
+  "bel405": {
+    "refreshedLedger": "bench/results/competitive/web-v1.json",
+    "refreshedChart": "bench/results/charts/bm-comp-c1-web.svg",
+    "before": {
+      "c11Passed": 10,
+      "c11Total": 12,
+      "chromeDomPassed": 8,
+      "chromeDomTotal": 10,
+      "darkModeContrastRatio": 2.9,
+      "darkModeWcagAaPass": false,
+      "lightModeContrastRatio": 6.46
+    },
+    "after": {
+      "c11Passed": 11,
+      "c11Total": 12,
+      "chromeDomPassed": 9,
+      "chromeDomTotal": 10,
+      "darkModeContrastRatio": 9.52,
+      "darkModeWcagAaPass": true,
+      "lightModeContrastRatio": 6.46,
+      "layoutFixturesPassed": 45,
+      "layoutFixturesTotal": 45,
+      "unitTestsPassed": 8,
+      "unitTestsTotal": 8
+    }
+  },
+  "costUsd": {
+    "byok": 0,
+    "freeCredit": 0,
+    "budgetCapUsd": 0.03
+  },
+  "semanticHumanReview": 0,
+  "qualityPass": false
+}

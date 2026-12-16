@@ -254,7 +254,89 @@ var WebpageTranslator = (() => {
     const ta = (cs.textAlign && cs.textAlign !== 'start') ? `text-align:${cs.textAlign};` : '';
     return `font-family:${cs.fontFamily};font-size:${px.toFixed(1)}px;font-weight:${cs.fontWeight};font-style:${cs.fontStyle};line-height:${lh};${ls}${ta}`;
   }
-  function transStyle(node) { return `color:${settings.textColor || window.MT_PALETTE.textColor};margin:2px 0;display:block;white-space:pre-wrap;` + fontCss(node); }
+  function parseCssRgba(css) {
+    const s = String(css || '').trim().toLowerCase();
+    if (!s || s === 'transparent' || s === 'none') return null;
+    let m = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+%?))?\s*\)$/.exec(s);
+    if (!m) m = /^rgba?\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/.exec(s);
+    if (m) {
+      let a = 1;
+      if (m[4] !== undefined) a = m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+      return [Number(m[1]), Number(m[2]), Number(m[3]), isFinite(a) ? a : 1];
+    }
+    const srgb = /^color\(\s*srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/.exec(s);
+    if (srgb) {
+      let a = 1;
+      if (srgb[4] !== undefined) a = srgb[4].endsWith('%') ? parseFloat(srgb[4]) / 100 : parseFloat(srgb[4]);
+      return [Number(srgb[1]) * 255, Number(srgb[2]) * 255, Number(srgb[3]) * 255, isFinite(a) ? a : 1];
+    }
+    const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(s);
+    if (hex) {
+      let h = hex[1];
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), 1];
+    }
+    return null;
+  }
+  function relLuminance(r, g, b) {
+    const lin = (v) => {
+      const c = Math.max(0, Math.min(255, v)) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  }
+  function compositeOver(layers, base) {
+    let r = base[0], g = base[1], b = base[2];
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const a = Math.max(0, Math.min(1, layers[i][3]));
+      r = layers[i][0] * a + r * (1 - a);
+      g = layers[i][1] * a + g * (1 - a);
+      b = layers[i][2] * a + b * (1 - a);
+    }
+    return [r, g, b];
+  }
+  function prefersDarkScheme() {
+    try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
+    catch (_) { return false; }
+  }
+  function isLightText(node) {
+    let cs = null; try { cs = node && getComputedStyle(node); } catch (_) { cs = null; }
+    const fg = cs && parseCssRgba(cs.color);
+    return !!(fg && fg[3] > 0.1 && relLuminance(fg[0], fg[1], fg[2]) > 0.5);
+  }
+  // Effective background luminance for the default translation color: walk ancestors
+  // (crossing shadow boundaries) so a dark page or dark card under a light OS theme —
+  // or a light card inside a dark page — picks the matching sage contrast tier.
+  function isDarkSurface(node) {
+    const layers = [];
+    let el = node;
+    for (let depth = 0; el && depth < 64; depth++) {
+      let cs = null; try { cs = getComputedStyle(el); } catch (_) { cs = null; }
+      const bg = cs && parseCssRgba(cs.backgroundColor);
+      if (bg && bg[3] > 0.1) {
+        if (bg[3] >= 0.99) {
+          const rgb = compositeOver(layers, [bg[0], bg[1], bg[2]]);
+          return relLuminance(rgb[0], rgb[1], rgb[2]) < 0.25;
+        }
+        layers.push(bg);
+      }
+      el = el.parentElement || (el.parentNode && el.parentNode.host) || null;
+    }
+    const fallbackDark = isLightText(node) || prefersDarkScheme();
+    if (!layers.length) return fallbackDark;
+    const rgb = compositeOver(layers, fallbackDark ? [18, 18, 18] : [255, 255, 255]);
+    return relLuminance(rgb[0], rgb[1], rgb[2]) < 0.25;
+  }
+  function resolveTransColor(node) {
+    const pal = (typeof window !== 'undefined' && window.MT_PALETTE) || {};
+    const defaultLight = pal.textColor || '#56633f';
+    const raw = settings && typeof settings.textColor === 'string' ? settings.textColor.trim() : '';
+    const isDefault = !raw || raw.toLowerCase() === String(defaultLight).trim().toLowerCase();
+    if (!isDefault) return raw;
+    if (pal.textColorDark && isDarkSurface(node)) return pal.textColorDark;
+    return defaultLight;
+  }
+  function transStyle(node) { return `color:${resolveTransColor(node)};margin:2px 0;display:block;white-space:pre-wrap;` + fontCss(node); }
   // Whitespace-insensitive comparison, used to recognise "the response is the original
   // text back again". Strict equality only — never a similarity guess.
   //

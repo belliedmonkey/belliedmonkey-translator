@@ -369,8 +369,41 @@ var LearnModel = (() => {
   // `+` loop restart INSIDE a unit and turns a `[.[aa]`-repeated page into a
   // quadratic scan (red-team measured 759ms at 48K chars).
   const CITE_TAIL = /[.!?。！？…‽؟।][”’»›」』)\]"]*(?:\[[^\[\]\s]{1,6}\])+$/u;
-  // openers: “ ‘ 『 「 《 〈 ( [ « ‹ （ 【 "
-  const OPENERS = /[“‘『「《〈(\[«‹（【"]+$/u;
+  // Unambiguous openers only: “ ‘ 『 「 《 〈 ( [ « ‹ （ 【
+  // Symmetric ASCII `"` is handled by `tailOpener` using quote parity and trailing
+  // whitespace so closing straight quotes (`?"`, `!"`, `."`) stay attached.
+  const OPENERS = /[“‘『「《〈(\[«‹（【]+$/u;
+  const OPENER_CHAR = /[“‘『「《〈(\[«‹（【]/u;
+
+  function straightQuoteParity(str) {
+    let odd = false;
+    for (let i = 0; i < str.length; i++) if (str.charCodeAt(i) === 34) odd = !odd;
+    return odd;
+  }
+
+  function tailOpener(raw, s, priorOpen) {
+    let cut = s.length;
+    let segOdd = straightQuoteParity(s);
+    let open = priorOpen !== segOdd;
+    const hasTrailWs = /\s$/.test(raw);
+    while (cut > 0) {
+      const m = s.slice(0, cut).match(OPENERS);
+      if (m) { cut -= m[0].length; continue; }
+      if (s.charCodeAt(cut - 1) === 34) {
+        const prevCh = cut >= 2 ? s[cut - 2] : '';
+        const afterOpenerOrWs = cut >= 2 && (OPENER_CHAR.test(prevCh) || /\s/.test(prevCh));
+        const isUnmatchedOpen = open && (!hasTrailWs || segOdd);
+        if (afterOpenerOrWs || isUnmatchedOpen) {
+          cut -= 1;
+          open = !open;
+          segOdd = !segOdd;
+          continue;
+        }
+      }
+      break;
+    }
+    return s.slice(cut);
+  }
 
   function splitSentences(text, lang) {
     const t = normText(text);
@@ -402,7 +435,8 @@ var LearnModel = (() => {
     // (`seconds.` | `[2] …`), so inserting even one joining space would put a
     // character into the sentence that the paragraph never had. Predicates look
     // at a trimmed view; only the final output trims.
-    const out = [];   // entries: { raw, _carry?, _hand? }
+    const out = [];   // entries: { raw, _carry?, _hand?, _q? }
+    let openQ = false;
     for (const part of parts) {
       let raw = part;
       if (!raw.trim()) continue;
@@ -415,7 +449,11 @@ var LearnModel = (() => {
       //    (`…。[15] Next`); a citations-only segment merges into it entirely.
       const head = prev && !prev._carry && raw.match(CITE_HEAD);
       if (head) {
-        prev.raw += head[0].replace(/\s+$/, '');
+        const hText = head[0].replace(/\s+$/, '');
+        const hq = straightQuoteParity(hText);
+        prev.raw += hText;
+        prev._q = prev._q !== hq;
+        openQ = openQ !== hq;
         raw = raw.slice(head[0].length);
         if (!raw.trim()) continue;
       }
@@ -423,30 +461,43 @@ var LearnModel = (() => {
       //    abbreviation-shaped and belongs to what follows. The ≤5 cap keeps a
       //    genuine one-word sentence ('Apparently.') its own card.
       // ② a segment with no sentence terminal is a mid-token/mid-sentence cut.
-      if (prev && prev._carry) { raw = prev.raw + raw; out.pop(); prev = out.length ? out[out.length - 1] : null; }
+      if (prev && prev._carry) {
+        openQ = openQ !== prev._q;
+        raw = prev.raw + raw;
+        out.pop();
+        prev = out.length ? out[out.length - 1] : null;
+      }
       const s = raw.trim();
       const dense = isDense(s);
+      const hand = tailOpener(raw, s, openQ);
+      const base = hand ? s.slice(0, s.length - hand.length).trim() : s;
       const carry = (!dense && !/\s/.test(s) && /\.$/.test(s) && s.length <= 5)
                  // German-style spaced abbreviations (`z. B.` / `d. h.`): a
                  // segment ENDING in a lone letter + '.' was cut mid-abbreviation.
                  // (Cost: a sentence genuinely ending "…plan B." merges forward —
                  // far rarer than z. B. in running German text.)
                  || (!dense && /\s[A-Za-z]\.$/.test(s))
-                 || (!STERM.test(s) && !CITE_TAIL.test(s) && !OPENERS.test(s));
+                 || (!STERM.test(base) && !CITE_TAIL.test(base));
       // ②b a Latin segment STARTING lowercase continues the previous one
       //    (dialogue attribution: `"…?" asks Matthew.`) — merge backward.
       if (!carry && prev && !prev._carry && !dense && /^[a-z]/.test(s)) {
-        prev.raw += raw;
+        const kept = hand && base.length > 0 ? raw.slice(0, raw.trimEnd().length - hand.length) : raw;
+        const dq = straightQuoteParity(kept);
+        prev.raw += kept;
+        prev._q = prev._q !== dq;
+        openQ = openQ !== dq;
+        if (hand && base.length > 0) prev._hand = hand;
         continue;
       }
       // ③ orphan opening quote/bracket at the tail (`他睡了。“`) is HELD and
       //    reattached to the next segment's head at the top of the next pass.
-      const m = !carry && s.match(OPENERS);
       const entry = { raw, _carry: carry };
-      if (m && m[0].length < s.length) {
-        entry.raw = raw.replace(/[“‘『「《〈(\[«‹（【"]+\s*$/u, '');
-        entry._hand = m[0];
+      if (!carry && hand && base.length > 0) {
+        entry.raw = raw.slice(0, raw.trimEnd().length - hand.length);
+        entry._hand = hand;
       }
+      entry._q = straightQuoteParity(entry.raw);
+      openQ = openQ !== entry._q;
       out.push(entry);
     }
     // A trailing carry / hand never found a successor — keep it as-is.
@@ -468,7 +519,7 @@ var LearnModel = (() => {
   //    embedded quoted question the zh segmenter over-eagerly ends the sentence at
   //  · a bare ellipsis tail (`…for a person ...` + `The first machines…`)
   // …unless the NEXT part opens with a quote/dash (then the break is likely real).
-  const SOFT_MERGE_TAIL = /[!?。！？…][”’』」]$/u;
+  const SOFT_MERGE_TAIL = /[!?。！？…][”’』」"]$/u;
   const SOFT_MERGE_ELLIPSIS = /(?:\.\.\.|…)$/u;
   // same opener set as OPENERS plus dashes incl. the poor-typography ASCII `-`
   // (a dash also opens a new turn) — keep the shared characters in sync with
@@ -569,7 +620,7 @@ var LearnModel = (() => {
   // untranslated names) and same-shape punctuation echoes are evidence the op
   // is the true cause of the mismatch; their absence keeps the pair whole.
   function mergeCorroborated(tail, counterpart) {
-    const m = tail.match(/([!?。！？…])[”’』」]$/u);
+    const m = tail.match(/([!?。！？…])[”’』」"]$/u);
     if (m) {
       // quote-terminal merge: the counterpart must contain the SAME terminal
       // class inside a closing quote (`？”` ↔ `?”`; a `。”` does not vouch for
@@ -588,6 +639,16 @@ var LearnModel = (() => {
     }
     return false;
   }
+  function hasInternalQuoteTerm(tail, counterpart) {
+    const m = tail.match(/([!?。！？…])[”’』」"]$/u);
+    if (!m) return false;
+    const t = m[1];
+    const cls = /[?？]/.test(t) ? /[?？][”’』」"]+\s*\S/u
+              : /[!！]/.test(t) ? /[!！][”’』」"]+\s*\S/u
+              : /[.。]/.test(t) ? /[.。][”’』」"]+\s*\S/u
+              : /…[”’』」"]+\s*\S/u;
+    return cls.test(counterpart);
+  }
   // A merge candidate's punctuation evidence is not positional — an incidental
   // `？”`/`...` elsewhere in the paragraph can bridge a gap whose true cause is
   // translator restructuring at a NON-candidate boundary (three generations of
@@ -596,9 +657,11 @@ var LearnModel = (() => {
   // TRUE over-split the candidate boundary is the strictly BEST-fitting single
   // merge under the pair-ratio metric (real wins 1.05–1.60 at the candidate,
   // alternatives worse); in a poison the true, non-candidate boundary fits
-  // better (1.04–1.16 vs the candidate's 1.42–1.59). So merges fly solo (only
-  // in need=1 reconciliations) and must dominate EVERY alternative position.
-  function mergeDominates(i, longP, longOff, shortP, longIsA, wholeA, wholeB) {
+  // better (1.04–1.16 vs the candidate's 1.42–1.59). When the counterpart also
+  // proves the quote is strictly INTERNAL (continuation text after `?"`/`!"`),
+  // allow a narrow ratio tie (mine <= 1.25 and within 10% of the best alt) so a
+  // short continuation clause (`这个问题。`) doesn't lose on a 4% rounding tie.
+  function mergeDominates(i, longP, longOff, shortP, longIsA, wholeA, wholeB, internalQuote) {
     const R = (wholeB.length + 20) / (wholeA.length + 20);
     const devFor = (x) => {
       let mx = 0;
@@ -613,10 +676,12 @@ var LearnModel = (() => {
       return mx;
     };
     const mine = devFor(i);
+    let bestAlt = Infinity;
     for (let x = 0; x + 1 < longP.length; x++) {
-      if (x !== i && devFor(x) <= mine) return false;
+      if (x !== i) bestAlt = Math.min(bestAlt, devFor(x));
     }
-    return true;
+    if (bestAlt > mine) return true;
+    return Boolean(internalQuote && mine <= 1.25 && mine <= bestAlt * 1.1);
   }
 
   function splitCorroborated(shortW, p, before, after) {
@@ -679,7 +744,8 @@ var LearnModel = (() => {
           for (const i of ms) {
             const q = i - ms.filter((x) => x < i).length;   // merged part's index in L
             if (!mergeCorroborated(longP[i], S[q])
-                || !mergeDominates(i, longP, longOff, shortP, diff > 0, wholeA, wholeB)) { ok = false; break; }
+                || !mergeDominates(i, longP, longOff, shortP, diff > 0, wholeA, wholeB,
+                  hasInternalQuoteTerm(longP[i], S[q]))) { ok = false; break; }
           }
           if (ok) for (const p of ss) {
             const q1 = 1 + origFroms.filter((f) => f < p).length
@@ -753,6 +819,19 @@ var LearnModel = (() => {
       const fixed = reconcile(a, b, wholeA, wholeB);
       if (!fixed) return whole;
       a = fixed.as; b = fixed.bs;
+    } else if (a.length >= 2) {
+      // Equal counts can still hide an over-split on one side cancelling a
+      // translator merge on the other (e.g. zh splits at `？”` while merging
+      // S2+S3). If side X ended at a soft-merge quote boundary while side Y's
+      // paired sentence continued past that same quote, keep whole.
+      const hasSplitCollision = (xs, ys) => {
+        for (let i = 0; i + 1 < xs.length; i++) {
+          if (!OPENER_HEAD.test(xs[i + 1]) && !/^\p{Lu}/u.test(xs[i + 1])
+              && SOFT_MERGE_TAIL.test(xs[i]) && hasInternalQuoteTerm(xs[i], ys[i])) return true;
+        }
+        return false;
+      };
+      if (hasSplitCollision(a, b) || hasSplitCollision(b, a)) return whole;
     }
     if (a.length < 2) return whole;
     // Equal counts can still be a coincidence of translator restructuring — the
