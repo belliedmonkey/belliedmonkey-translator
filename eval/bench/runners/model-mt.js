@@ -51,7 +51,10 @@ const LIST_PRICE_PER_M = {
   'qwen-plus': { in: 0.11, out: 0.28, note: 'DashScope CN qwen-plus reference rate (0.8/2.0 RMB/M)' },
   'qwen3.8-flash': { in: 0.04, out: 0.14, note: 'DashScope CN qwen3.8-flash reference rate' },
   'qwen3.8-max': { in: 0.40, out: 1.60, note: 'DashScope CN qwen3.8-max reference rate' },
-  'qwen-mt-turbo': { in: 0.10, out: 0.30, note: 'DashScope CN qwen-mt-turbo reference rate' },
+  'qwen-mt-turbo': { in: 0.10, out: 0.30, note: 'DashScope CN qwen-mt-turbo reference rate (retired 404 on 2026-12-16)' },
+  'qwen-mt-flash': { in: 0.10, out: 0.30, note: 'DashScope CN qwen-mt-flash reference rate (replaced qwen-mt-turbo in BEL-386)' },
+  'qwen-mt-lite': { in: 0.05, out: 0.15, note: 'DashScope CN qwen-mt-lite reference rate' },
+  'qwen-mt-plus': { in: 0.30, out: 0.90, note: 'DashScope CN qwen-mt-plus reference rate' },
   'deepseek-v4-flash': { in: 0.28, out: 0.42, note: 'DeepSeek direct API reference rate' },
   'glm-4.6': { in: 0.50, out: 2.00, note: 'Zhipu / Z.ai glm-4.6 reference rate' },
   'kimi-k2.6': { in: 0.60, out: 2.50, note: 'Moonshot AI kimi-k2.6 reference rate' },
@@ -118,15 +121,15 @@ const CANDIDATES = [
     contracts: ['P_PAGE', 'P_CORRECT', 'P_SEG_PROMPT'],
   },
   {
-    id: 'dashscope-qwen-mt-turbo',
-    label: 'qwen-mt-turbo (DashScope)',
+    id: 'dashscope-qwen-mt-flash',
+    label: 'qwen-mt-flash (DashScope)',
     provider: 'qwen_mt',
     platform: 'qianwen',
     role: 'dedicated-mt-fast',
     flavor: 'china',
     format: 'translate-compat',
     url: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
-    model: 'qwen-mt-turbo',
+    model: 'qwen-mt-flash',
     keySlot: 'key_chat_qwen_mt_china',
     contracts: ['P_PAGE'], // translate-compat rejects system role; cannot run P_CORRECT / P_SEG_PROMPT
   },
@@ -321,7 +324,10 @@ function buildItemPrompt(item) {
       dstName: item.dstName,
       text: item.inputText,
     });
-    return { system: p.system, user: p.user, budget: 512 };
+    // Aligned with production src/app/listen-model.js:passRow (inherits MAX_OUT_TRANSLATION = 2000;
+    // M2's 512 starved gpt-5-mini 15/36, and BEL-386 proved 1536+ clears peak 1,092-tok reasoning spikes
+    // while adding 0 completion tokens on non-thinking models).
+    return { system: p.system, user: p.user, budget: 2000 };
   }
   if (item.contract === 'P_SEG_PROMPT') {
     const p = ListenCore.buildSegPrompt({
@@ -330,7 +336,8 @@ function buildItemPrompt(item) {
       buffer: item.inputText,
       force: !!item.force,
     });
-    return { system: p.system, user: p.user, budget: 768 };
+    // Aligned with production src/app/listen-model.js:segCall (raised 512 -> 1536 in BEL-386).
+    return { system: p.system, user: p.user, budget: 1536 };
   }
   throw new Error('unknown contract: ' + item.contract);
 }

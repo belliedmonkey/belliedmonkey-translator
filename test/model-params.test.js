@@ -595,3 +595,53 @@ describe('自定义参数：逃生口', () => {
     ok(t.translation_options, 'translate 的定义字段仍在');
   });
 });
+
+// ─── BEL-386（2026-12-16 BM-Bench M2 抓出的 4 处真实线上配置/预算缺陷回归门）─────────
+describe('BEL-386 — M2 抓出的 4 处现网参数与目录回归门', () => {
+  const RS = () => shapeWith(TABLE);
+  const OR = 'https://openrouter.ai/api/v1/chat/completions';
+  const WF = require('../extension/content/wire-format.js');
+  const PROVIDERS = require('../build/providers.config.js');
+
+  test('Bug 1：openrouter-thinking 收窄为 google/gemini-3.7，不再误伤默认不思考的 flash-lite', () => {
+    const S = RS();
+    // google/gemini-3.1-flash-lite（以及 3.5-flash-lite / 2.5-flash-lite）必须落回 openrouter 通行行，不发 reasoning
+    for (const lite of ['google/gemini-3.1-flash-lite', 'google/gemini-3.5-flash-lite', 'google/gemini-2.5-flash-lite']) {
+      const req = S.build('chat-compat', { url: OR, model: lite, system: 's', user: 'u', budget: 2000 });
+      eq(req.caps.id, 'openrouter', lite + ' 不应再命中 openrouter-thinking');
+      ok(!('reasoning' in req.body), lite + ' 不应发 reasoning:{effort:low}（会把思考从 0 打开到 200+ tok）');
+    }
+    // google/gemini-3.7-flash 与 deepseek/deepseek-r1 仍保留降档
+    for (const th of ['google/gemini-3.7-flash', 'deepseek/deepseek-r1']) {
+      const req = S.build('chat-compat', { url: OR, model: th, system: 's', user: 'u', budget: 2000 });
+      eq(req.caps.id, 'openrouter-thinking', th + ' 应保持命中 openrouter-thinking');
+      deepEq(req.body.reasoning, { effort: 'low' });
+    }
+  });
+
+  test('Bug 2：kimi-k2 / kimi-k3 在两个域上均省去 temperature（避开 400），同时保留 thinking:disabled；moonshot-v1 仍发 temperature', () => {
+    const S = RS();
+    for (const url of ['https://api.moonshot.ai/v1/chat/completions', 'https://api.moonshot.cn/v1/chat/completions']) {
+      for (const m of ['kimi-k2.6', 'kimi-k3']) {
+        const req = S.build('chat-compat', { url, model: m, system: 's', user: 'u', budget: 2000 });
+        eq(req.caps.id, 'kimi-fixed-temp', `${url}·${m}`);
+        ok(!('temperature' in req.body), `${m} 带 temperature:0.3 会 HTTP 400，必须省去`);
+        deepEq(req.body.thinking, { type: 'disabled' }, `${m} 仍须关思考`);
+      }
+      // 无 .cn key 实测前不静默裁掉 moonshot-v1-8k 的 temperature
+      const v1 = S.build('chat-compat', { url, model: 'moonshot-v1-8k', system: 's', user: 'u', budget: 2000 });
+      eq(v1.caps.id, 'kimi');
+      eq(v1.body.temperature, 0.3);
+      deepEq(v1.body.thinking, { type: 'disabled' });
+    }
+  });
+
+  test('Bug 3：qwen_mt 注册表默认模型切至现网可用的 qwen-mt-flash 且仍声明为 translate-compat', () => {
+    const qmt = PROVIDERS.find((p) => p.id === 'qwen_mt');
+    ok(qmt, '缺少 qwen_mt 条目');
+    eq(qmt.defaultModel, 'qwen-mt-flash', 'qwen-mt-turbo 已现网 404 下架，默认应为实测可用的 qwen-mt-flash');
+    eq(WF.formatFor('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', 'chat-compat', 'qwen-mt-flash'),
+      'translate-compat');
+    eq(WF.translationModelName('qwen-mt-flash'), true);
+  });
+});

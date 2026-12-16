@@ -144,7 +144,14 @@ const LIST = [
       china: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
       global: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',
     },
-    placeholder: null, defaultModel: 'qwen-mt-turbo',
+    // 2026-12-16（BEL-386）现网目录检查（GET /compatible-mode/v1/models，197 模型）：
+    // 原默认 qwen-mt-turbo 已下架（HTTP 404 Model not exist / model_not_found）。
+    // 实测三个现存 translate-compat 型号（870 字正文 + 6 条 P_PAGE + zh-TW）：
+    //   qwen-mt-flash  1037–1066ms / P_PAGE P50 1124ms / 威廉一世忠实 / zh-TW 准确（「繁體中文術語」）
+    //   qwen-mt-lite   751–770ms 最快，但 zh-TW 把 Traditional Chinese 误译为「傳統中國」
+    //   qwen-mt-plus   1893–2285ms 较慢，威廉一世被改写为 William III
+    // ⇒ 默认切换为实测可用、速度与繁中质量兼优的 qwen-mt-flash（仍命中 wire-format 的 qwen-mt 前缀）。
+    placeholder: null, defaultModel: 'qwen-mt-flash',
     label: { china: '通义千问·翻译版', global: 'Qwen MT' }, hintKey: 'hint_qwen_mt',
   },
   {

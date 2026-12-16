@@ -446,4 +446,14 @@ describe('R9 结算/remainder 修复（方案 2/3/4 — 2026-10-11 第九轮）'
     ok(n > before, '下一次空闲才跟新话一起送');
     ok(calls[calls.length - 1].indexOf('再多一句') >= 0, '新话在 buffer 里');
   });
+
+  test('BEL-386：生产 segCall 输出预算 ≥ 1536（防止强制推理模型在 512 预算下 JSON 截断或吐 0 字）', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'listen-model.js'), 'utf8');
+    const sc = src.slice(src.indexOf('function segCall('), src.indexOf('// 断句 prompt'));
+    const m = /budget:\s*(\d+)/.exec(sc);
+    ok(m, 'segCall 必须显式传入 budget');
+    ok(Number(m[1]) >= 1536, `segCall budget=${m[1]} 过小（512 在 gpt-5-mini effort:low 上会 2/6 饿死），需 >= 1536`);
+  });
 });
