@@ -1622,7 +1622,19 @@ function contentSyncBytesGate(distDir) {
     + ` (vendor=${s.vendorWritten ? 'dist only' : 'none'})`);
 }
 
+function cwsReadabilityGate(dir, label) {
+  const CWS = require('./build/cws-readability-gate.js');
+  const hits = CWS.scanDir(dir);
+  if (hits.length) {
+    err(`CWS readability gate FAILED — Red Titanium / core-js IE shim pattern in ${label || path.basename(dir)}/:`);
+    hits.slice(0, 30).forEach((h) => console.error('   ' + h));
+    process.exit(1);
+  }
+  log(`CWS readability gate OK (${label || path.basename(dir)}: 0 Red Titanium matches)`);
+}
+
 contentSyncBytesGate(DIST);
+cwsReadabilityGate(DIST, path.basename(DIST));
 
 // China compliance gate (after all DIST content is final)
 if (FLAVOR === 'china') complianceGateChina(DIST);

@@ -24,8 +24,9 @@ vm.createContext(context);
 vm.runInContext(fs.readFileSync(new URL('../extension/learn/doc-core.js', import.meta.url), 'utf8'), context, { filename: 'doc-core.js' });
 const DocCore = context.DocCore;
 
-const pdfjs = await import(pathToFileURL(new URL('../extension/vendor/pdfjs/legacy/pdf.min.mjs', import.meta.url).pathname).href);
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(new URL('../extension/vendor/pdfjs/legacy/pdf.worker.min.mjs', import.meta.url).pathname).href;
+await import(pathToFileURL(new URL('../extension/learn/pdfjs-polyfill.mjs', import.meta.url).pathname).href);
+const pdfjs = await import(pathToFileURL(new URL('../extension/vendor/pdfjs/build/pdf.mjs', import.meta.url).pathname).href);
+pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(new URL('../extension/vendor/pdfjs/build/pdf.worker.mjs', import.meta.url).pathname).href;
 
 const task = pdfjs.getDocument({ data: new Uint8Array(bytes), isEvalSupported: false });
 const doc = await task.promise;

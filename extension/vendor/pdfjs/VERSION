@@ -1,3 +1,3 @@
-pdfjs-dist 6.3.289 (npm tarball, legacy/build, unmodified)
-f401927e692efc7735e0cd528c490d0dd31b7f0972c122b7040df805be45cce4  legacy/pdf.min.mjs
-a33cfe728c584fdba4fcc1fd54bcdc2f9f2f13889ddbb5b2bd1d0f8cbe49b84e  legacy/pdf.worker.min.mjs
+pdfjs-dist 6.3.289 (npm tarball, build, unmodified)
+495588717f62303a839e91a5343deebf1b41f52e2f9f6361e73dee6ea6a4355e  build/pdf.mjs
+f2870db902eaff8397442c912b69459980ac91f6f4b5ed827167b12cf7057930  build/pdf.worker.mjs

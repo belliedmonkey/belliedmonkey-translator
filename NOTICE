@@ -10,7 +10,7 @@ keep their original licenses.
 
 | Component | Version / source | License | License text kept at |
 |---|---|---|---|
-| PDF.js (`pdfjs-dist`, legacy build) | 6.3.289, npm tarball, unmodified | Apache-2.0 | `extension/vendor/pdfjs/LICENSE` |
+| PDF.js (`pdfjs-dist`, modern build) | 6.3.289, npm tarball, unmodified | Apache-2.0 | `extension/vendor/pdfjs/LICENSE` |
 | Figtree (variable) | Figtree Project Authors | SIL Open Font License 1.1 | `extension/fonts/OFL-Figtree.txt` |
 | Caprasimo | Caprasimo Project Authors | SIL Open Font License 1.1 | `extension/fonts/OFL-Caprasimo.txt` |
 

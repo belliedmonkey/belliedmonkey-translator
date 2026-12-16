@@ -83,8 +83,10 @@ async function extractFullUnitsDocx(product, bytes) {
 
 async function extractFullUnitsPdf(product, bytes) {
   const { DocCore, productRoot } = product;
-  const lib = path.join(productRoot, 'extension/vendor/pdfjs/legacy/pdf.min.mjs');
-  const worker = path.join(productRoot, 'extension/vendor/pdfjs/legacy/pdf.worker.min.mjs');
+  const polyfill = path.join(productRoot, 'extension/learn/pdfjs-polyfill.mjs');
+  if (fs.existsSync(polyfill)) await import(pathToFileURL(polyfill).href);
+  const lib = path.join(productRoot, 'extension/vendor/pdfjs/build/pdf.mjs');
+  const worker = path.join(productRoot, 'extension/vendor/pdfjs/build/pdf.worker.mjs');
   const pdfjs = await import(pathToFileURL(lib).href);
   pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(worker).href;
   const doc = await pdfjs.getDocument({
