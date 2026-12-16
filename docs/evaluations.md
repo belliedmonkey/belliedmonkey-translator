@@ -1,5 +1,7 @@
 # Public Evaluations & Experiment Index · 公开评测与实验总索引
 
+> **Visual Scorecard & Five-Track Hub / 统一基准展示台**：[**`docs/benchmarks.md` (BM-Bench v1)**](benchmarks.md) —— 含自动生成的 SVG 战绩图、Before/After 对比、拒选大厂模型荣誉墙与本地复现命令（由 `bench/results/v1.23.6.json` 与 `build/perf-ledger.config.js` 确定性驱动）。
+
 > **Why this page exists / 为什么公开这份总索引**
 >
 > BelliedMonkey Translator treats model selection, latency, ASR accuracy, and translation reliability as **measurable engineering decisions, not marketing copy**. Every completed benchmark, real-endpoint probe, end-to-end experiment, and **rejected model evaluation** is published here after scrubbing secrets and PII, and indexed directly from [`README.md`](../README.md) and [`README.zh-CN.md`](../README.zh-CN.md).
@@ -29,6 +31,10 @@
 | **Confucius4-R2T2** | Self-hosted true-streaming append-only ASR (zh/en) | 2026-09-30 | `watch` | Code Apache-2.0, custom weight license (needs legal review); append-only stable prefix + GGUF/llama.cpp path. Self-measured: not yet run. | [`models/confucius4-r2t2.md`](../models/confucius4-r2t2.md) |
 | **Confucius4-T3PO** | Self-hosted append-only streaming MT (zh↔en, 14B) | 2026-09-30 | `spike` | Code Apache-2.0, weight license unverified; append-only simultaneous translation targeting caption rewrite flicker. Self-measured: not yet run; must pass transport-format and real-latency gates before adoption. | [`models/confucius4-t3po.md`](../models/confucius4-t3po.md) |
 | **Microsoft MAI-Voice-2.1** | Cloud TTS via OpenRouter (`speech-compat`, incl. zh) | 2026-10-02 | `candidate` | Proprietary (`$22 / 1M chars` vendor-listed), fills Chinese voice gap on `openrouter_speech`. Self-measured: not yet run (`/perf-tune` required before any promotion). | [`models/mai-voice-2.1.md`](../models/mai-voice-2.1.md) |
+| **Hy-MT2 1.8B (GGUF)** (BEL-256 / BEL-91) | On-device 1.8B text translation | 2026-10-27 – 12-08 | `rejected` | 80/80 paired eval vs `qwen3.7-plus` (`$0.0291`); independent 16-source bilingual human blind review favored Qwen **10 vs 3** (`2` tie, `1` unsure); same-SA swap GEMBA `65.19` vs `76.42` / COMET `83.45` vs `85.04`. **Keep `qwen3.7-plus` / `qwen-plus` default.** | [`models/hy-mt2-1.8b.md`](../models/hy-mt2-1.8b.md) |
+| **Apple TranslationSession (`.lowLatency`)** (BEL-31) | On-device system MT side-arm | 2026-10-25 – 10-26 | `rejected` | Mac & physical iPhone 14 Pro `zh↔en` (`n=100`): lagged `qwen3.7-plus` by `−1.14` (`86.77` vs `87.91`) on `zh→en` and `−4.30` (`85.32` vs `89.62`) on `en→zh`; cannot perform ASR error repair or custom prompts. | [`models/apple-translation-lowlatency.md`](../models/apple-translation-lowlatency.md) |
+| **Qwen3-ASR (Mac MLX ± DFlash & MOSS)** (BEL-96/101/239) | Mac local offline ASR / long-file subtitles | 2026-10-28 – 11-10 | `parked` | 615 scored runs (`1.7B-8bit`, `0.6B-4bit`, `MOSS-Transcribe-Diarize`, 5 rounds × 41 clips, 0 errors) on M2 Pro; DFlash `BLOCKED` (silent no-op on quantized MLX); live interpret `NO-GO`, offline Mac video `CONDITIONAL`. | [`models/qwen3-asr-mlx.md`](../models/qwen3-asr-mlx.md) |
+| **sherpa-onnx Multi-Lang ASR** (BEL-246) | On-device 12-language listen ASR | 2026-11-12 – 11-13 | `spike` | 2-pack minimal coverage (`734.3 MB` download / `~1.03 GB` unpacked); 12/12 languages × 30 synthetic clips 0 failures, RTF `0.059–0.117`, first partial `59–135 ms`; synthetic proves pipeline only, human-speech eval `HOLD`. | [`models/sherpa-multilang-asr.md`](../models/sherpa-multilang-asr.md) |
 
 ---
 
@@ -91,6 +97,18 @@
 - [`docs/cascade-segment-contract.md`](cascade-segment-contract.md) — Formal segmentation & emit-gate contract for live interpretation (`BEL-20`), separating `model` semantic segmentation from `legacy` punctuation/idle segmentation and defining intake order, `shortForce`, and fragment guards.
 - [`docs/status/bel20-effect-baseline-9a9cad9b.md`](status/bel20-effect-baseline-9a9cad9b.md) · [`docs/qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md`](qa/experiments/bel20-nondiag-effect-gate-20261212/REPORT.md) — Opening structural baseline + 2026-12-12 4-round clean non-diag iPhone effect-gate closeout (**`PASS-WITH-ACCEPT`**, scoped to iPhone Intl `zh/en` model-route 5-metric non-regression gate; Mac `e1_b1` / CN / `DEV-01` visual recording in `BEL-365`, Thai overlap & `semanticHumanReview=0` in `BEL-366`).
 - Deterministic native Swift replay suite: [`scripts/test-emit-gate-bel20.swift`](../scripts/test-emit-gate-bel20.swift) (verifying `MTDeviceEmitGate` punct-collapse rescue and tiered cross-lane `no-rescue-covered` noise qualification across unit cases and physical-device transcript replays from `BEL-20` / `BEL-350`; **218/218** local / 147/147 CI assertions passing).
+
+---
+
+## 7. App UX Responsiveness & Native RT Benchmarks (`BM-UX`, BEL-339 / BEL-361–364) · 交互响应 RT 与原生主线程基线
+
+- **Before-vs-After Verification Report / 优化前后实测对比总报告**：[`docs/baselines/app-rt-before-after.md`](baselines/app-rt-before-after.md)（优化前基线：[`docs/baselines/app-rt-baseline-pre-opt.md`](baselines/app-rt-baseline-pre-opt.md)）。
+- **Measured Coverage (`$0.00` offline backend, 12/16 cells MEASURED)**：Tier 0 Headless Chrome CDP (`1×` + `4×` CPU throttle, 4/4 cells) + Tier 1 iOS Simulator Debug WKWebView + Swift `/perf` (4/4 cells) + Tier 1 Mac App Debug WKWebView + Swift `/perf` (4/4 cells); Tier 2 USB real devices (4 cells) honestly marked `UNMEASURED`.
+- **Key Measured Wins (`v1.23.6`)**：
+  - Tier 0 `1×`: **`74/74 ALL OK` · `0 BREACH` · `0 JANK` · `0 LongTasks`**（优化前 `4 JANK / 4 LongTasks`）；Tier 0 `4×` `drive_enter` P99 **`195–198 ms → 68–71 ms`**（`0 BREACH`、`0 LongTasks`）；
+  - Native Swift `speech.msg(tts-probe)` 主线程阻塞：Mac **`80.5–103.8 ms → 0.07 ms`（1,400×）**、iOS Sim **`22.3–72.5 ms → 0.03–0.05 ms`（450–2,400×）**；
+  - Native Swift `secureStore.msg(secure-get)` 冷 Keychain 主线程峰值：Mac **`38.09 ms → 0.02–0.03 ms`（1,270×，`secureStore.io` `main=0` 100% 离主线程）**；
+  - Native WKWebView `gear_open_settings` P90：Mac China **`181–185 ms (8–9 jank) → 33.6–34.0 ms (0 jank)`（5.4×）**、Mac Global Wide **`136.8 ms (5 jank) → 34.2 ms (0 jank)`（4.0×）**。
 
 ---
 

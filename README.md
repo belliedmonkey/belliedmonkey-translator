@@ -35,7 +35,9 @@
   ·
   <a href="https://apps.apple.com/cn/app/id6789718038"><b>中国大陆 App Store</b></a>
   ·
-  <a href="docs/evaluations.md"><b>Evaluations &amp; benchmarks</b></a>
+  <a href="docs/benchmarks.md"><b>BM-Bench</b></a>
+  ·
+  <a href="docs/evaluations.md"><b>Evaluations</b></a>
   ·
   <a href="https://github.com/belliedmonkey/belliedmonkey-translator"><b>★ Star this repo</b></a>
 </p>
@@ -308,57 +310,49 @@ sounds and is why the architecture looks unusual. See
 
 ---
 
-## Experiment records
+## Benchmarks & Engineering Proof (`BM-Bench`)
 
-**Master public catalog:** [`docs/evaluations.md`](docs/evaluations.md) — every completed model evaluation, live-endpoint probe, end-to-end QA experiment, baseline harness, and **rejected model decision** archived in this repository, with methodology, sample sizes, self-corrections, and explicit `qualityPass` / human-review boundaries.
+> **We treat model selection, latency, ASR reliability, and UI smoothness as reproducible engineering — and publish every model we reject.**
+> Full five-track benchmark hub & reproduction guide: [**`docs/benchmarks.md`**](docs/benchmarks.md) · Master archive of all 7 evaluation tracks: [**`docs/evaluations.md`**](docs/evaluations.md).
 
-| Track | What is archived | Index |
-|---|---|---|
-| **Master catalog** | All 6 evaluation tracks in one place, positive and negative results alike | [`docs/evaluations.md`](docs/evaluations.md) |
-| **Candidate model decisions** | Evaluated & rejected models — incl. `Gemini 4 Live Translate` (`rejected`, BEL-340), `Gemini Transcribe Live 1` (`rejected`, BEL-348), plus self-hosted ASR/MT & TTS candidates | [`models/README.md`](models/README.md) |
-| **Reproducible QA & E2E studies** | 7 archived experiments (`sa-sv-36`, `e2e-b1`–`b2c`, `bel20-nondiag-effect-gate`): ASR vs MT bottlenecks, judge calibration, `seed` non-determinism, and iPhone live-interpret effect gate | [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) |
-| **Live parameter & latency ledger** | 74 real-endpoint measurements across 16 API hosts (`19 adopted` · `34 rejected` · `15 reachable`), reasoning-token sweeps, ASR/TTS & Chrome CORS probes | [`docs/model-recommendations.md`](docs/model-recommendations.md) |
-| **Per-form baseline harness** | 12 forms × 11 stages (132 cells), offline extract-only runner, ear-checked FLEURS/ASCEND sets | [`docs/baselines/README.md`](docs/baselines/README.md) |
-| **Industry waterline & contracts** | 2026-11 waterline snapshot + live-interpret cascade segmentation contract (`BEL-20`) | [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md) · [`docs/cascade-segment-contract.md`](docs/cascade-segment-contract.md) |
+<p align="center">
+  <img src="bench/results/charts/bm-bench-wins.svg" alt="BM-Bench v1.23.6 Measured Before-vs-After Engineering Wins" width="840">
+</p>
 
-Product quality, latency, and cost are not ranked in this section. Notes on the baseline and 36-item archive:
+### Five-Track Status (`v1.23.6` · No Blended Composite Score)
 
-- Stage and business-form inventory: [`docs/baselines/README.md`](docs/baselines/README.md). The machine-readable matrix is 12 forms × 11 stages (132 cells). `node eval/baselines/check.js` checks that the evidence excerpts are still in source. Measurement stays `none`. End-to-end quality, latency, and cost are still unmeasured (待测). Real-user failure samples are still 0. [PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663) was closed unmerged; this tree's `eval/baselines/` is a review landing of that harness, not a merge, and not a quality pass.
-- The 36-item SpeechAnalyzer vs SenseVoice component study and its partial LLM judge: [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md). Handoff for the next research step: [`OPENBOT-HANDOFF.zh.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/OPENBOT-HANDOFF.zh.md). The sealed package note is [`README.md`](docs/qa/experiments/sa-sv-36-llm-judge-20261113/README.md).
+| Track | Scope | Corpus | Measured Highlights (`self-measured`) | Evidence |
+|---|---|---|---|---|
+| **`BM-Model`** | Live API params, thinking-token tax, ASR/S2S & MT | `Track-P` / `Track-S` | **74 live probes / 16 hosts** (`19 adopted · 34 rejected`); DashScope `glm-4.6` `68.9s → 4.2s` (**16.6×**), `kimi-k2.6` `27.3s → 3.3s` (**8.1×**), `gpt-5-mini` 0-char starvation fixed; M2 multi-model MT quality Pareto queued | [`docs/model-recommendations.md`](docs/model-recommendations.md) · [`models/README.md`](models/README.md) |
+| **`BM-Realtime`** | Live Interpret & Live Subtitles E2E | `Track-P` / `Track-R` | Physical iPhone (`DIAG_SYMS=0`, 4 rounds, `$0.0239`): `dup 0.00%`, `drop 4.08% → 0.76%`, `badCut 5.26% → 0.00%`, `fallback 10.53% → 1.33%`, `abbr2 1/4 → 4/4`; **218/218** Swift replay assertions | [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) · [`docs/cascade-segment-contract.md`](docs/cascade-segment-contract.md) |
+| **`BM-Web`** | Bilingual webpages & video/podcast subtitles | `Track-R` | **45/45** real headless Chrome layout fixtures pass, **0** per-site selectors in `DomSegmenter`, WCAG AA dark/light contrast gate green | [`docs/baselines/forms/web.md`](docs/baselines/forms/web.md) |
+| **`BM-Docs`** | PDF, DOCX & OCR document reader | `Track-P` | Repeatable structure extraction verified on **4 UK OGL v3.0 docs** (Ofsted DOCX `14` tables / `254` cells / `rowspanSum 258`, PDF `9` data-table pages, DWP DOCX `139/139` list markers) | [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md) |
+| **`BM-UX`** | App UI responsiveness RT & Swift `/perf` | `Track-S` | 12/16 Tier 0+1 cells (`$0`): Tier 0 1× **`74/74 OK` (`0 jank`)**; Mac Settings **`185ms → 34ms` (5.4×)**; `tts-probe` **`85.9ms → 0.07ms` (1,400×)**; Keychain peak **`38.1ms → 0.03ms` (1,270×, `main=0`)** | [`docs/baselines/app-rt-before-after.md`](docs/baselines/app-rt-before-after.md) |
 
-Facts that the archived files can be checked against (`ranking` is false; this is not a product score and not a leaderboard):
+### Models We Benchmarked & Rejected
 
-- SpeechAnalyzer: English WER 36/363, Chinese CER 57/624, codeswitch MER 24/42.
-- SenseVoice: English WER 29/363, Chinese CER 57/624, codeswitch MER 17/42. The Chinese totals match and the items do not.
-- Official LLM-judge runs v1 and v2 both stay `partial`. Semantic human review count is 0. Listening to the audio is not that review.
-- Plan cap 0.28 USD, envelope used 0.10094232, remaining 0.17905768. Provider actuals were 0.04447240 (v1) and 0.03845668 (v2). A 15-pair supplement was prepared and not run (reserve 0.03251712, spent 0).
-- Paid-entry packs claimed at `75266d0a` and `e5a17a1c` both failed independent offline re-verification. The remaining block on the second pack is that origin-lock success and failure lists are not checked against the origin summary and parsed verdicts.
+<p align="center">
+  <img src="bench/results/charts/bm-bench-rejected-vs-cascade.svg" alt="Why BelliedMonkey Rejected Flagship Models on Head-to-Head Evaluations" width="840">
+</p>
 
-Scripts in the experiment directory reproduce isolated evidence. They are not a product entry and are not a way to place a paid call. A separate DeepSeek research card, [BEL-258](https://linear.app/belliedmonkey/issue/BEL-258/研究评估deepseek-全能力-api-能否成为一键配置新选择), is open and has no experiment in this archive.
+- **`Gemini 4 Live Translate` (`rejected`)** — trailed our on-device ASR + LLM cascade on both ACL `en→zh` (`31.67` vs `34.04` chrF2) and FLEURS `zh→en` (`47.05` vs `54.85`, sentence win `17 vs 43`), `$21/1M` output, unreachable in mainland China ([record](models/gemini-4-live-translate.md)).
+- **`Gemini Transcribe Live 1` (`rejected`)** — single session failed >10 min audio (6 meetings required 16-segment stitch), Chinese long audio hit WebSocket `1008`, higher deletions on AISHELL-4 vs `$0` on-device ASR ([record](models/gemini-transcribe-1-live.md)).
+- **`Hy-MT2 1.8B` (`rejected`)** — 80/80 paired eval + 16-source bilingual human blind review favored `qwen3.7-plus` **10 to 3** (`2` tie, `1` unsure); same-SA GEMBA lagged `65.19` vs `76.42` ([record](models/hy-mt2-1.8b.md)).
+- **`Apple TranslationSession .lowLatency` (`rejected`)** — lagged `qwen3.7-plus` on Mac & iPhone 14 Pro (`en→zh` COMET `85.32` vs `89.62`, `−4.30`) and cannot repair ASR errors ([record](models/apple-translation-lowlatency.md)).
+- **`Deepgram Nova-3` (`rejected`)** — returned `HTTP 200` with empty text for Chinese without `language=zh` and dropped Chinese in code-switching under `language=multi` ([ledger](docs/model-recommendations.md)).
 
-## Verifiable highlights
+<details>
+<summary><b>Methodology, Thinking-Token Tax chart & full audit archive</b></summary>
 
-Facts already recorded in this tree. Quality, latency, and cost under the per-form protocol are still unmeasured (待测).
+<p align="center">
+  <img src="bench/results/charts/bm-bench-thinking-tax.svg" alt="Hidden Thinking-Token Tax Across Live Translation APIs" width="840">
+</p>
 
-- The baseline index is [`docs/baselines/README.md`](docs/baselines/README.md): 12 forms × 11 stages. `node eval/baselines/check.js` checks that the evidence excerpts are still in source. `measurement` stays `none`. Real-user failure samples stay 0.
-- The protocol is [`docs/baselines/protocol.md`](docs/baselines/protocol.md). The extract-only runner is `node eval/baselines/runner/run.js --mode extract`. `--mode translate` is refused in this revision, and `--allow-translate` is refused too. An extract run records `requests: 0`, `billed: "none"`, `officialRun: false`, and `qualityPass: false`. It does not print a score.
-- Licensed public document inputs live outside `frozen-sets.json`, and a changed set is a new `setVersion`. v1 is [`eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json`](eval/baselines/frozen-sets/bel251-lp-documents-20261208-v1.json) (Ofsted consultation-outcome DOCX and PDF). v2 is [`eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json`](eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json) (those two entries, plus the TNA Open Government Licence guidance PDF and the DWP Leader's Guide on Accessibility v0.1 DOCX). Both files set `kind` to `licensed-public-input`, `officialRun` to false, and `qualityPass` to false. `eval/baselines/frozen-sets.json` is still only the empty catalog slice `bel251-set-20261201-s0`.
-- The document form is [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md). That form is still 待测.
-- The table in the next section is the 2026-11 snapshot in [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md). Those numbers were not re-measured under this protocol. Read them as historical reference only.
+- **Honesty & provenance rules**: Every number is labeled `self-measured`, `third-party`, or `vendor-reported`. Tracks are never blended into a single score (`compositeScore === null`). Live LLM APIs accept `seed=42` (HTTP 200) but silently ignore it (`SE = ±3.4pp` at `N=1`, [`e2e-b2c-noise`](docs/qa/experiments/e2e-b2c-noise-20261118/REPORT.md)), so formal MT comparisons require `N≥3` repeats + deterministic [`entity-check.js`](docs/qa/checks/entity-check.js).
+- **Real-user production failure catalog (`Track-R: samples-0`)**: Strictly `0` real-user production samples (privacy-first BYOK architecture). Full 12×11 source wiring inventory and offline extract harness live in [`docs/baselines/README.md`](docs/baselines/README.md); historical 2026-11 industry waterline snapshot is preserved unchanged in [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md).
+- **Verify locally**: `npm run bench:status` · `npm run bench:validate` · `node eval/baselines/check.js`.
 
-## Effect vs industry waterline (2026-11)
-
-The table below is the 2026-11 snapshot in [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md). Those numbers were not re-measured under the per-form protocol. Read them as historical reference only (仅作历史引用). Which route the current tree actually wires is in [`docs/baselines/inventory.md`](docs/baselines/inventory.md). That inventory is a wiring refresh, still unmeasured (待测).
-
-| Dimension | Ours (measured) | Public industry anchor | Gap |
-|---|---|---|---|
-| Translation | plus · App-contract COMET **88.8** (1600 sentences); Prod sample COMET **85.0** | Same-protocol DeepL/Google **no public number**; Hy-SimulMT FLEURS **90.3** (vendor-reported · different shape) | Self-measured high quality; cannot rank vs DeepL |
-| ASR | Same-set SA: zh CER **6.3** · en WER **6.8**; SV slightly better on zh/en, SA better on ja/ko/yue | AA English top ~**1.7–2.3%** WER (**not language-convertible**) | On-device upgrade under validation; **do not wholesale-swap to SenseVoice** |
-| ASR Thai | On-device locale gap; Grok streaming archdemo CER **9.66%**, 0 drops | Cloud fills on-device gap | **Ships in 1.21.2** (intl; tip aac5a87d; CN peeled; direct xAI, relay unchanged) |
-| Interpret latency | Debug App mic zh first volatile p50 **1.32s** (near ≤2s target) | Meet 63 languages (vendor); Seed first-word 2.21s (paper) | Unified production telemetry still missing |
-| TTS | Local / offline-capable; MOS **unmeasured** | AA: e.g. Eleven v4 Elo ~**1334** | Cloud voices pending listen tests; Drama3/OmniVoice watchlist |
-
-**Not shipping soon:** flash/DeepSeek replacing plus; Grok streaming as caption primary; Fish ASR (hold to GA); Ming TTS CPU; Hy-SimulMT on rented GPU; wholesale SenseVoice swap. **Next:** monthly on the 1st (or sooner on material change). Numbers labeled self-measured / third-party / vendor-reported.
+</details>
 
 ## How we choose models
 
