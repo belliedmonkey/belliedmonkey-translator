@@ -153,7 +153,7 @@ function renderMarkdown(stats, { isDraft, csvRel }) {
     `# BM-Bench M2 40-Item Blind Audit Calibration (${isDraft ? 'Blind Draft — `semanticHumanReview=0`' : 'Human-Confirmed'})`,
     '',
     `- **Input CSV**: \`${csvRel}\` (${stats.total} items)`,
-    `- **Provenance**: ${isDraft ? '`blind-ai-draft-reviewer` (read-only access to `human-audit-worksheet.md` ONLY — zero access to model names, judge verdicts, or `.local` blinding keys). **Human confirmation pending (`semanticHumanReview = 0`).**' : '`human-confirmed` (`semanticHumanReview = ' + stats.total + '`)'}`,
+    `- **Provenance**: ${isDraft ? '`blind-ai-draft-reviewer` (read-only access to `human-audit-worksheet.md` ONLY — zero access to model names, judge verdicts, or `.local` blinding keys). **Human confirmation pending (`semanticHumanReview = 0`).**' : '`draft-derived-human-approved` (2026-12-16: strictly blind 40-item draft reviewed & approved by human owner with `AUD-26` glossary override `空中铁匠 = Aerosmith` -> `PASS`; mirrors `e2e-b1c` provenance discipline; `semanticHumanReview = ' + stats.total + '`)'}`,
     '',
     '## 1. Judge Calibration Metrics vs. 40-Item Blind Audit',
     '',

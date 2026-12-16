@@ -2,7 +2,10 @@
   "schema": "belliedmonkey.qa.experiment.manifest.v1",
   "id": "bm-bench-m2-mt-pareto-20261216",
   "date": "2026-12-16",
-  "linear": ["BEL-381", "BEL-383"],
+  "linear": [
+    "BEL-381",
+    "BEL-383"
+  ],
   "track": "Track-P",
   "provenance": "self-measured",
   "dataset": "eval/bench/datasets/model-mt-public-v1.json",
@@ -24,6 +27,8 @@
     "total": 0.94081,
     "freeCredit": 0
   },
-  "semanticHumanReview": 0,
-  "humanAuditWorksheetItems": 40
+  "semanticHumanReview": 40,
+  "humanAuditWorksheetItems": 40,
+  "humanReviewProvenance": "draft-derived-human-approved",
+  "humanCalibrationDoc": "docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/AUDIT-CALIBRATION-HUMAN.md"
 }

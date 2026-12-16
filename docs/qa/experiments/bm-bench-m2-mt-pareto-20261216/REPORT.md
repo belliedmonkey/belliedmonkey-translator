@@ -7,7 +7,7 @@
 - **Machine-Readable Ledger**: [`bench/results/models/model-mt-v1.json`](../../../../bench/results/models/model-mt-v1.json)
 - **Visual Scorecard**: [`bench/results/charts/bm-bench-mt-pareto.svg`](../../../../bench/results/charts/bm-bench-mt-pareto.svg)
 - **Total Spend**: **`$0.9408` USD BYOK** (`$0.4351` translations + `$0.5058` dual judges; **`$0.00` free-credit spend**; hard cap `$2.80`)
-- **Human Audit Anchor**: `semanticHumanReview = 0` — 40 blinded items exported to [`human-audit-worksheet.md`](human-audit-worksheet.md) + [`human-audit.csv`](human-audit.csv) (zero model name / judge / ASR leaks) awaiting human scoring.
+- **Human Audit Anchor**: **`semanticHumanReview = 40`** (`draft-derived-human-approved`, 2026-12-16 — mirroring `e2e-b1c`: strictly blind 40-item draft reviewed & approved by human owner with `AUD-26` glossary override `空中铁匠 = Aerosmith → PASS`). Dual-judge agreement **`36/40` (`90.0%`)**, combined dual-judge + `$0` `entity-check.js` defect recall **`14/16` (`87.5%`)**, false-fail rate `1/24` (`4.2%`). Full calibration: [`AUDIT-CALIBRATION-HUMAN.md`](AUDIT-CALIBRATION-HUMAN.md) · [`human-audit.csv`](human-audit.csv).
 
 ---
 
