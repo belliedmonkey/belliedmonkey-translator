@@ -248,6 +248,25 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     errors.push(...checkTextHygiene(svg, 'bm-learn-l1.svg'));
   }
 
+  const asrPath = path.join(rootDir, 'bench', 'results', 'models', 'model-asr-v1.json');
+  if (fs.existsSync(asrPath)) {
+    const asr = JSON.parse(fs.readFileSync(asrPath, 'utf8'));
+    if (asr.schema !== 'belliedmonkey.bm-bench-model-asr.v1') fail('model-asr-v1: invalid schema');
+    if (asr.freeCreditSpendUsd !== 0) fail('model-asr-v1: freeCreditSpendUsd must be 0');
+    if (asr.compositeScore !== null) fail('model-asr-v1: compositeScore must be null');
+    if (typeof asr.semanticHumanReview !== 'number' || asr.semanticHumanReview < 0) fail('model-asr-v1: semanticHumanReview invalid');
+    if (typeof asr.costUsd !== 'number' || asr.costUsd < 0 || asr.costUsd > (asr.budgetCapUsd || 0.30)) {
+      fail(`model-asr-v1: costUsd (${asr.costUsd}) exceeds budgetCapUsd (${asr.budgetCapUsd})`);
+    }
+    if (!Array.isArray(asr.engines) || asr.engines.length === 0) fail('model-asr-v1: engines must be non-empty');
+    if (!asr.corpus || !asr.corpus.snrVerification || asr.corpus.snrVerification.maxAbsSnrErrorDb > 0.25) {
+      fail('model-asr-v1: SNR verification missing or exceeds 0.25 dB tolerance');
+    }
+    if (!asr.vadEvaluation || !asr.lidEvaluation) fail('model-asr-v1: vadEvaluation and lidEvaluation required');
+    if (!Array.isArray(asr.limitations) || asr.limitations.length === 0) fail('model-asr-v1: limitations must be non-empty');
+    errors.push(...checkTextHygiene(JSON.stringify(asr), 'model-asr-v1'));
+  }
+
   return errors;
 }
 

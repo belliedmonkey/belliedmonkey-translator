@@ -1,0 +1,63 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bm-bench-m3-asr-20261216",
+  "date": "2026-12-16",
+  "linear": ["BEL-393"],
+  "tracks": ["Track-P", "Track-R", "Track-S"],
+  "provenance": "self-measured",
+  "compositeScore": null,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "deliverables": {
+    "datasetManifest": {
+      "path": "eval/bench/datasets/model-asr-public-v1.json",
+      "sha256": "e37d11a9e99e779879f82b886d7ac46feacc79891c19453e89831cfefb5abb53",
+      "totalItems": 68,
+      "buckets": {
+        "B1_clean_multilingual": 24,
+        "B2_code_switching": 10,
+        "B3_snr_noise_ladder": 24,
+        "B4_vol58_lowlevel_vad_lid": 8,
+        "B5_long_audio_stability": 2
+      },
+      "totalDurationSec": 1775.47,
+      "maxAbsSnrErrorDb": 0
+    },
+    "corpusBuilder": "eval/bench/runners/build-asr-corpus.js",
+    "runner": "eval/bench/runners/model-asr.js",
+    "swiftBatchRunner": "eval/bench/runners/sa-batch-mac.swift",
+    "localWorker": "eval/bench/runners/local-asr-worker.py",
+    "resultsLedger": {
+      "path": "bench/results/models/model-asr-v1.json",
+      "sha256": "e01be68d6ad512a7f7283f290730af61be1bbce1140e38a76772da716fceb36e"
+    },
+    "noiseChartSvg": {
+      "path": "bench/results/charts/bm-model-m3-asr-noise.svg",
+      "sha256": "dd18358336016f6a2706e9bf9f8726630ea2a64b1cfb2c4ad02bd655d477d1d0"
+    }
+  },
+  "enginesMeasured": [
+    "apple_speech_analyzer",
+    "qwen3_asr_06b_mlx",
+    "sherpa_zipformer_multilang",
+    "qwen_asr",
+    "qwencloud_asr",
+    "openrouter_transcribe",
+    "openrouter_whisper_1",
+    "gemini_transcribe"
+  ],
+  "enginesProbedUnavailable": ["openai_transcribe"],
+  "enginesNotCachedLocally": [
+    "sensevoice_int8_e1",
+    "ecapa_tdnn_voxlingua107",
+    "silero_vad_onnx"
+  ],
+  "productionBugsUncovered": ["PROD-STT-01", "PROD-STT-02"],
+  "costUsd": {
+    "primaryRun": 0.134634,
+    "abortedGeminiRetryEstimate": 0.011,
+    "sessionUpperBound": 0.145634,
+    "cap": 0.30,
+    "freeCredit": 0
+  }
+}
