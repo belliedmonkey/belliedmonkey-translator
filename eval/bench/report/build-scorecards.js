@@ -326,6 +326,9 @@ function renderMtParetoSvg(mtLedger) {
     </g>`;
   }).join('');
 
+  const reviewNote = mtLedger.semanticHumanReview > 0
+    ? `semanticHumanReview=${mtLedger.semanticHumanReview} (${mtLedger.humanReviewProvenance || 'confirmed'}${mtLedger.humanCalibration ? `, ${mtLedger.humanCalibration.dualAgreeRatePct}% agree` : ''})`
+    : 'semanticHumanReview=0 (40-item blind sheet queued)';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="BelliedMonkey BM-Model M2 Multi-Model Translation Quality vs Latency vs Cost Pareto">
   <rect width="${W}" height="${H}" rx="14" fill="#161311" stroke="#2E2723" stroke-width="1.2"/>
   <rect x="28" y="20" width="102" height="22" rx="11" fill="#2F1F16" stroke="#C67139" stroke-width="1"/>
@@ -366,7 +369,7 @@ function renderMtParetoSvg(mtLedger) {
   <!-- Bottom callout -->
   <rect x="28" y="448" width="864" height="32" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
   <text x="42" y="468" fill="#E5DCD5" font-size="11" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">No single winner: <tspan fill="#6EE7B7" font-weight="700">deepseek-v4-flash</tspan> leads P_PAGE (98.1%, 979ms, $0.0045) &amp; P_SEG (100%); <tspan fill="#F2B88C" font-weight="700">gemini-3.7-flash</tspan> leads noisy-ASR P_CORR (80.6%).</text>
-  <text x="28" y="499" fill="#857B74" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Self-measured 2026-12-16 · Dual blind judges (gpt-4.1-mini + qwen3-235b) + entity-check.js · semanticHumanReview=0 (40-item blind sheet queued) · bench/results/models/model-mt-v1.json</text>
+  <text x="28" y="499" fill="#857B74" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Self-measured 2026-12-16 · Dual blind judges (gpt-4.1-mini + qwen3-235b) + entity-check.js · ${esc(reviewNote)} · bench/results/models/model-mt-v1.json</text>
 </svg>
 `;
 }

@@ -16,7 +16,7 @@
   },
   "judgePromptVersion": "unified-v1",
   "judgePromptSkeletonSha256": "2fa67bbeecf7198bdb9096d4361b400588511f6794ae243a5c3a9cbf6ca56e50",
-  "semanticHumanReview": 0,
+  "semanticHumanReview": 40,
   "humanAuditWorksheetItems": 40,
   "freeCreditSpendUsd": 0,
   "costLedgerUsd": {
@@ -880,9 +880,26 @@
     }
   ],
   "limitations": [
-    "Dual LLM judges (openai/gpt-4.1-mini + qwen/qwen3-235b-a22b-2507) with deterministic entity-check.js and repro-aggregate.js N=3 SE; semanticHumanReview = 0 until the exported 40-item blinded human worksheet is completed.",
+    "Dual LLM judges (openai/gpt-4.1-mini + qwen/qwen3-235b-a22b-2507) + deterministic entity-check.js calibrated against 40-item blind audit (semanticHumanReview=40, draft-derived-human-approved: 36/40 = 90.0% agreement, 14/16 = 87.5% combined defect recall w/ entity-check.js).",
     "OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek, Anthropic) report exact token counts converted via documented public list prices.",
     "Live smoke probes on 2026-12-16 surfaced 3 real config/endpoint findings: qwen-mt-turbo returned HTTP 404 model_not_found on DashScope, kimi-k2.6 returned HTTP 400 (only temperature 0.6 allowed vs app default 0.3), and google/gemini-3.1-flash-lite matched openrouter-thinking prefix google/gemini (activating ~200 reasoning tokens per call).",
     "All latency figures are measured from one macOS host over residential broadband (2026-12-16) and reflect single-region routing rather than global CDN averages."
-  ]
+  ],
+  "humanReviewProvenance": "draft-derived-human-approved",
+  "humanCalibration": {
+    "items": 40,
+    "provenance": "draft-derived-human-approved",
+    "adjudicationDate": "2026-12-16",
+    "overridesFromBlindDraft": [
+      "AUD-26 (空中铁匠 = Aerosmith -> PASS per glossary-reviewed-36.json)"
+    ],
+    "dualAgreeCount": 36,
+    "dualAgreeRatePct": 90,
+    "dualDefectTpr": "13/16 (81.3%)",
+    "dualOrEntityDefectTpr": "14/16 (87.5%)",
+    "judgeADefectTpr": "6/16 (37.5%)",
+    "judgeBDefectTpr": "13/16 (81.3%)",
+    "dualFalseFailRate": "1/24 (4.2%)",
+    "calibrationDoc": "docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/AUDIT-CALIBRATION-HUMAN.md"
+  }
 }
