@@ -169,6 +169,15 @@ node -e 'const {api,apps}=require("./scripts/lib/asc-client.js");(async()=>{
 | Mac 快速翻译（learning-design §9.9）· **随 1.13.0** | **Gate J-1** —— 新披露面「你在别的 App 里、或从屏幕上交给我们的文字」，新增一段不改口：README ×2、cc 站隐私 ×12 + llms.txt + **重生成语言页**、com 站同步、产品内文案 ×12（`quick_enh_explain_*`、`quick_shot_perm_*`、`quick_shot_cloud_note`、`quick_clip_concealed` —— 录屏与「增强取词」**没有**系统的用途说明键，披露全靠这几句，缺一个语种 = 1.12.1 那次被拒的同一类问题）、`ServicesMenu.strings` ×12、ASC 隐私标签复核（手填）、**macOS 两线的审核备注三条**（增强取词默认关且用的是系统的请求接口、不引导手动添加；截图只截框选的区域、本机识别、不保存；常驻菜单栏为了全局快捷键、可关）、商店「新功能」只在 Mac 两线提；`build.js`：产物用到 `quick_enh_explain_does` ⇒ README ×2 含「快速翻译」词干、12 份 locale 齐、`NSServices` 含 `NSRequiredContext`。**真机回读**：签名包里 `plutil -extract NSServices` 有 `NSRequiredContext`、`NSPortName` 已展开成 App 名、12 份 `ServicesMenu.strings` 在包里 |
 | iPhone 系统翻译（learning-design §9.9）· **未出货，随 iPhone 线 I-8** | **Gate J-2** —— **新增一段**，不改 J-1 的口：README ×2、两站隐私 ×12 + llms.txt、产品内 `sys_disclose_*` ×12、ASC 隐私标签复核；`build.js`：产物用到 `sys_disclose_direct` ⇒ README ×2 含「系统翻译」词干、12 份 locale 齐、联网键在 iOS App 的 plist 而**不在**扩展的。**首次带这个功能出包**：归档要用 Xcode 登录态（新增了 `DEFAULT_TRANSLATION_APP` 与 `APP_GROUPS` 两项能力；带 API key 三参数会报认证失败）；三个产物各跑一次 `codesign -d --entitlements` 回读 |
 
+## 2.5 国际版 Mac Direct DMG（GitHub Release + 国际官网）
+
+仅面向**国际版**（`com.belliedmonkeytranslator`，Universal `arm64 + x86_64`，Developer ID 签名 + Apple 公证装订）；中国版（`com.belliedmonkeytranslator.cn`）仅走 Mac App Store，不发直装 DMG。
+
+- **打包与公证门禁**：必须通过 `scripts/build-mac-dmg.js --tag v<版本> --notarize`（自动运行 `assertMacDmgShippable` 校验卷标布局、`/Applications` 替身、`MTDistributionChannel=direct`、Universal 双架构、深度 `codesign`、`xcrun stapler validate`、`spctl`、`.appex` 与后端注入，并在结束后把 `safari-project` 恢复回 MAS 模式并注销临时 `pluginkit`/`lsregister` 条目）。
+- **跨仓发布顺序（硬红线）**：**必须先经用户授权执行 `scripts/gh-release.js --dmg <dmg> --apply` 且回读 `releases/latest/download/belliedmonkey-translator-macos.dmg` HTTP 200 与 `.sha256` 一致后，再推送国际官网**；严禁在资产未上线前暴露 `/download/mac` 入口。
+- **隐私口径核对**：v1 直装 DMG 不新增后台自动更新轮询或新遥测键（Apple Web OAuth 复用现有 Supabase 登录通道），因此无需修改隐私页；若后续引入自动更新检查（`BEL-424`），须按 §2 同版更新隐私说明。
+- **真机验收要求**：按 `docs/verification-spec.md` §2.0（单机单份），带 `com.apple.quarantine` 验证 Gatekeeper 通过、拖入 Applications 后 `pluginkit` 仅 1 条且 Safari 无需「允许未签名扩展」、Apple Web OAuth 正常唤起、并通过 `verify-app` 音画实录（Stage A + Stage B）。
+
 ## 3. 商店文案
 
 `extension_description` 与商店描述由注册表驱动，不要手写服务商清单（AGENTS.md「一个注册表，

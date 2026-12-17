@@ -17,7 +17,8 @@ description: 把一个版本发到六个商店面（Apple iOS/macOS × 国际版
 | 4 | Apple macOS · 中国版 | 同上 | 同上 | 同上 |
 | 5 | Chrome Web Store | `scripts/cws-publish.js` | `cws_client_id` `cws_client_secret` `cws_refresh_token` `cws_item_id` | `--check` / `--upload` / `--publish` |
 | 6 | Firefox AMO | `scripts/amo-publish.js` | `amo_jwt_issuer` `amo_jwt_secret` `amo_addon_id` | 同上 |
-| 7 | GitHub Release + 官网 | `gh release` + `~/belliedmonkey-cc` | GitHub 登录态 | 无 |
+| 7 | Mac DMG · 国际版（直装） | `scripts/build-mac-dmg.js` + `scripts/gh-release.js --dmg` | Developer ID Application（钥匙串）+ ASC notarytool API Key | 默认 dry-run |
+| 8 | GitHub Release（ZIP + Mac DMG）+ 官网 | `scripts/gh-release.js` + `belliedmonkey.cc` | GitHub 登录态 | 默认 dry-run / 禁止 push |
 
 凭证唯一入口是 `.local/keys.md`（gitignored）。**一个都不要回显、不要提交、不要写进
 任何日志。**
@@ -483,8 +484,37 @@ node scripts/gh-release.js --apply --clobber       # 替换已存在的同名资
 ```
 
 **GitHub Release 是一个真正的发布面**，和 CWS / AMO 平级 —— 官网首页的下载按钮
-直链 `releases/latest/download/belliedmonkey-translator-chrome.zip`。资产名是
+直链 `releases/latest/download/belliedmonkey-translator-chrome.zip`，国际官网 `/download/mac`
+（307 临时重定向）指向 `releases/latest/download/belliedmonkey-translator-macos.dmg`。资产名是
 **契约**，改名等于把下载按钮变成 404，所以脚本把它钉成了常量。
+
+#### 11.1 国际版 Mac DMG 直装（出包 → 公证 → 上传 → 回读）
+
+仅出**国际版**（`com.belliedmonkeytranslator`，Universal `arm64 + x86_64`，`MAC_APP_DIRECT` Developer ID 签名 + Apple 公证装订）；**不出中国版 DMG**。
+
+```bash
+# ① 出包 + Developer ID 签名 + Apple 公证 + 装订 + .sha256 + 14 项 release-gate 门禁
+#    脚本在 finally 中自动清理临时 DerivedData 的 pluginkit/lsregister 条目，并把 safari-project 恢复回 MAS 模式
+env -u NODE_OPTIONS -u MARKETING_VERSION node scripts/build-mac-dmg.js --tag v<版本> --notarize --out dist-dmg
+
+# ② 干运行检查版本完整性 / 后端注入 / DMG 门禁 / SHA-256（与 Chrome ZIP 同发，或加 --dmg-only 只补 DMG）
+env -u NODE_OPTIONS node scripts/gh-release.js --dmg dist-dmg/belliedmonkey-translator-macos.dmg
+env -u NODE_OPTIONS node scripts/gh-release.js --dmg dist-dmg/belliedmonkey-translator-macos.dmg --apply --clobber  # 需当次明确授权
+```
+
+**跨仓顺序与回读判据（严禁颠倒）：**
+
+1. **先发 GitHub Release，后推国际官网**（未见 `releases/latest/download/belliedmonkey-translator-macos.dmg` HTTP 200 前禁止推站）。
+2. `gh-release.js --apply` 会自动回读 `isDraft === false`、远端资产字节数与本地一致、以及 `curl -sIL` HTTP 200 + `Content-Length`。
+3. 推送国际官网上线后，从官网短链真机回读整条链路：
+
+```bash
+curl -sIL "https://belliedmonkey.cc/download/mac" | grep -iE '^(HTTP/|location:|content-length:)'
+# 期望：307 → 302 → 200，且 Content-Length 与本地 DMG 字节一致
+curl -sL -o /tmp/check.dmg "https://belliedmonkey.cc/download/mac"
+curl -sL -o /tmp/check.dmg.sha256 "https://github.com/belliedmonkey/belliedmonkey-translator/releases/latest/download/belliedmonkey-translator-macos.dmg.sha256"
+xcrun stapler validate /tmp/check.dmg
+```
 
 ## 三条路共用一道版本完整性门禁
 
@@ -601,6 +631,8 @@ node scripts/asc.js installs 45
 | 官网 beta 直链 404，而发布脚本每步 ✓ | 移 tag（删远端再重打）把已发布 Release 降成 **Draft**，脚本「已存在只换资产」看不见 | 移 tag 前先 `gh release delete`；`gh-release.js` 回读现在查 isDraft + 直链 HTTP 200 |
 | CWS 报 `Violation: Red Titanium / FZSL` 拒审 | 第三方库 `legacy/build` 携带 `core-js` IE6/IE8 垫片（`ActiveXObject("htmlfile")`、`scriptTag`、`"java"+u+":"`），或混入未登记/混淆/压缩单行脚本 | `extension/vendor/` 用官方未改现代构建 + `VERSION` SHA-256 + `LICENSE`；`npm test` 与 `build.js` 同跑 `build/cws-readability-gate.js`（`test/vendor.test.js` + `test/cws-readability-gate.test.js`） |
 | patch 升版后 `bench:validate` / `npm test` 报缺 `v${pkgVersion}.json` | 升版只改 `package.json`，但未重跑模型基准；校验器强绑 `v${pkgVersion}.json` 会卡死补丁发版 | `eval/bench/validate.js` 用 `resolveActiveLedgerPath` 回落最近冻结台账 `v* <= pkgVersion`；`npm run bench:validate` + `test/bm-bench.test.js` |
+| Mac 直装 DMG 点 Sign in with Apple 报 `error 1000` | Apple 从 `MAC_APP_DIRECT` 描述文件剥离 `com.apple.developer.applesignin` 权限，原生 `ASAuthorizationController` 必失败 | 直装 DMG 用 `macos-app-direct.entitlements` + `MTDistributionChannel=direct` 注入 `window.__mtDistributionChannel='direct'`，走 `MTWebAuth`（Apple Web OAuth + PKCE）；MAS/iOS 仍走原生 |
+| 官网 `/download/mac` 返回 404 | GitHub Release 尚未上线 DMG 资产（或移动 tag 把 Release 降为 Draft）就先推了官网 | 严守「先 `gh-release.js --dmg --apply` 回读 200，再推官网」，并用 `curl -sIL https://belliedmonkey.cc/download/mac` 回读 `307 → 200` |
 
 ## 判断口径
 
