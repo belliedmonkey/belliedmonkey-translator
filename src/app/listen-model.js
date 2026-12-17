@@ -202,7 +202,9 @@ const listenModel = (() => {
   let inc = null;           // 边说边译（ListenCore.makeIncremental）
   let partial = '', partialTr = '';
   let partialRec = '';   // 当前识别中的文字（partial = 缓冲 + partialRec；P1-6 的 result 比对用这个）
-  let clockTimer = 0;
+  let partialTrFor = ''; // 当前 partialTr 对应的原文快照
+  let incEpoch = 0;      // 每次清半句/定稿/重置递增，防止旧句增量译文迟到覆盖新句
+  let clockTimer = null;
   // P1-2：来源必须显式从登录态来，不能再读 DOM 可见性 —— 进了 listen 视图之后
   // #signed-in 本来就是 hidden 的，再 open() 一次就会把自己记成「未登录」。
   let cameFrom = '';
@@ -1255,6 +1257,8 @@ const listenModel = (() => {
     // 再调一次 refreshPartial 把剩余 remainder（若有）画出来。
     if (list.length) {
       partialTr = '';
+      partialTrFor = '';
+      incEpoch++;
       if (inc) { try { inc.reset(); } catch (_) {} }
     }
     if (meta && meta.locale) refreshPartial();
@@ -1428,6 +1432,7 @@ const listenModel = (() => {
     // 先把串台闸扣着的片放进行（sock 还在），再拆 socket。放行后的计时器不再跨 socket。
     if (xtalkGate) { try { xtalkGate.flush(); } catch (_) {} }
     const s = sock; sock = null;
+    if (cutter && typeof cutter.cancel === 'function') { try { cutter.cancel(); } catch (_) {} }
     cutter = null;
     if (xtalkGate) { try { xtalkGate.cancel(); } catch (_) {} xtalkGate = null; }
     if (xferGate) { try { xferGate.cancel(); } catch (_) {} xferGate = null; }   // R14：候补计时器不跨 socket
@@ -1513,7 +1518,7 @@ const listenModel = (() => {
     if (!list.length) return null;
     return list.reduce((a, b) => ((b.at || 0) >= (a.at || 0) ? b : a));
   }
-  function clearPartials() { partialBy = {}; partial = ''; partialRec = ''; partialTr = ''; }
+  function clearPartials() { partialBy = {}; partial = ''; partialRec = ''; partialTr = ''; partialTrFor = ''; incEpoch++; }
   // LID 判词订阅（§9.6.1.3）。**本场归属的唯一判据**：判词到一条就把当前语言换成它。
   // 订阅一次即可（会话结束麦克风也就停了，不会再判词），新会话只把语言清空从头来。
   function lidOn() {
@@ -2426,12 +2431,34 @@ const listenModel = (() => {
   // 出来（`segEmit` 才清）。缓冲文字不受 PARTIAL_TTL_MS（2.5s）影响 —— 那段是「说过、还没出行」，
   // 不是过期识别。
   function segBufferedText() {
-    if (!seg) return '';
-    try {
-      const bufs = ((seg.state() || {}).bufs || []).filter((b) => b.len > 0);
-      if (!bufs.length) return '';
-      return seg.pending(bufs[0].locale) || '';
-    } catch (_) { return ''; }
+    if (seg) {
+      try {
+        const bufs = ((seg.state() || {}).bufs || []).filter((b) => b.len > 0);
+        if (bufs.length) {
+          const t = seg.pending(bufs[0].locale) || '';
+          if (t) return t;
+        }
+      } catch (_) {}
+    }
+    if (cutter && typeof cutter.pending === 'function') {
+      try {
+        const pick = pickPartial();
+        const loc = pick && pick.base ? C.toLocale(pick.base) : '';
+        const t = (loc && cutter.pending(loc)) || cutter.pending() || '';
+        if (t) return t;
+      } catch (_) {}
+    }
+    return '';
+  }
+  function partialMatchesUtterance(curPartial, curRec, origText) {
+    const origN = C.normDupText(origText);
+    if (!origN) return false;
+    const recN = C.normDupText(curRec);
+    const partN = C.normDupText(curPartial);
+    if (recN && (recN === origN || recN.startsWith(origN))) return true;
+    if (partN && (partN === origN || partN.startsWith(origN))) return true;
+    if (origN.length >= C.SEG_DUP_MIN && partN && partN.indexOf(origN) >= 0) return true;
+    return false;
   }
   function refreshPartial() {
     const pick = pickPartial();
@@ -2441,11 +2468,17 @@ const listenModel = (() => {
     const rec = (pick && pick.text && !echo.isEcho(pick.text, now())) ? pick.text : '';
     partialRec = rec;   // P1-6：斜体暂定译文的 result 比对用**识别中文字**，不跟合并后的 partial 比
     partial = C.joinFrag(segBufferedText(), rec);
+    if (partialTr && (!partial || !partialMatchesUtterance(partial, rec, partialTrFor))) {
+      partialTr = '';
+      partialTrFor = '';
+    }
     // 斜体暂定译文仍只喂「当前识别中的文字」（rec）—— 缓冲那部分已经/即将由断句模型翻译，
     // 再走一次增量翻译就是重复计费（界面显示用合并后的 partial）。
     if (inc) inc.onPartial(rec);
     canvas.view('now');
-    subShow(partial, '', true);
+    if ((partial && LETTER_RE.test(partial)) || (partialTr && LETTER_RE.test(partialTr))) {
+      subShow(partial, partialTr, true);
+    }
   }
   // 识别器只开已经装好的语言。按住的那一侧若已就绪，一定在里面。
   // 缺包的另一侧留在后台下，不塞进这次 stt-start —— 塞进去原生会以 assets 失败，
@@ -3094,7 +3127,9 @@ const listenModel = (() => {
     if (pttRow && !ptt) pttForceOff();
     // 时延埋点（§9.6.1 四段目标的读数来源；只给 _debug / 真机读回，不进遥测）
     row.lat = { final: now(), engine: 'device' };   // 2026-09-17 起只有本机路
-    partial = ''; partialTr = '';
+    const prevPartialTr = partialTr, prevPartialTrFor = partialTrFor;
+    partial = ''; partialRec = ''; partialTr = ''; partialTrFor = '';
+    incEpoch++;
     // 两边的定稿走同一条路，只是目标语言相反（targetLangFor）。2026-09-08 之前
     // 「我说的」在这里直接 return，等松手时整段处理 —— 那条路随按住一起没了。
     const reuse = inc ? inc.close(row.text) : '';
@@ -3103,8 +3138,9 @@ const listenModel = (() => {
       // 本机路：原始句立即上屏；复用的临时译文斜体，等修正稿回来换正体；修正契约必发
       row.raw = row.text; row.alts = Array.isArray(meta.alts) ? meta.alts : [];
       row.srcLocale = meta.locale;
+      const tempTr = reuse || (prevPartialTr && partialMatchesUtterance(row.text, row.text, prevPartialTrFor) ? prevPartialTr : '');
       if (reuse) { row.tr = reuse; row.trTemp = true; canvas.view('history'); }
-      subShow(row.text, row.tr || '', true);
+      subShow(row.text, row.tr || tempTr || '', true);
       passRow(row);
       return;
     }
@@ -3119,9 +3155,14 @@ const listenModel = (() => {
   // closed 的原因：**空 = 用户点了小窗上的 ✕**（⇒ 暂停听，19 修订）；failed / not-active = 根本没浮出来（⇒ 出「浮出字幕窗」）
   let pipReason = '';
   let subPartialShown = false;   // 条上此刻是不是一个半句（停下时要清掉，否则「粗加工。…」一直挂着 —— 真机读数 2026-09-14）
+  let subLastFinalRid = 0;       // 单调行号守卫：慢回来的旧行定稿不得把悬浮条往回覆盖
   function subShow(orig, tr, isPartial) { if (subOn()) { subPartialShown = !!isPartial; NativeAudio.subtitleShow({ orig: orig || '', tr: tr || '', partial: !!isPartial }); } }
   function subFinal(row) {
     if (!subOn() || !row) return;
+    if (!row.tr && !row.sameLang && !row.trErr) return;
+    const rid = Number(row.rid) || 0;
+    if (rid > 0 && rid < subLastFinalRid) return;
+    if (rid > subLastFinalRid) subLastFinalRid = rid;
     if (row.tr) {
       subPartialShown = false; NativeAudio.subtitleShow({ orig: row.text, tr: row.tr, partial: false });
       if (phase === 'listening') NativeAudio.subtitleState('listening');
@@ -3194,6 +3235,9 @@ const listenModel = (() => {
     // iPhone（原生报 system:'unsupported'）听的是麦克风里的外放，不是系统声音 —— 两句状态文案按平台分（15 Pro 手测看到沿用了 Mac 的说法）
     const caps = bridged() ? NativeAudio.audioCaps() : null;
     const mic = !!(caps && caps.system === 'unsupported');
+    const subAsrLang = (cfg && C.baseCode(cfg.myLang) && C.baseCode(cfg.myLang) !== 'auto')
+      ? cfg.myLang
+      : ((prep && prep.forCode) || (cfg && deviceLocales(cfg)[0]) || (cfg && cfg.otherLang));
     return {
       // 画中画小窗（iPhone）：空窗时的说明、翻看历史时顶部那行（用户 2026-09-14 手测后裁定）
       pip: {
@@ -3211,8 +3255,8 @@ const listenModel = (() => {
           : t('subtitle_bar_denied', '听不到系统声音 — 请到 系统设置 › 隐私与安全性 › 屏幕与系统录音，允许「大肚猴翻译」'),
         socket: t('subtitle_bar_socket', '转写连接中断'),
         reconnecting: t('subtitle_bar_reconnecting', '正在重连…'),
-        // {pct} 留给原生按实时进度填；{lang} 这里就填好（原生不持有语言名）
-        downloading: t('subtitle_bar_downloading', '正在下载{lang}识别资产 · {pct}%').replace('{lang}', langLabel(cfg && cfg.otherLang)),
+        // {pct} 留给原生按实时进度填；{lang} 取视频识别语言（cfg.myLang / auto 候选）而非译成语言
+        downloading: t('subtitle_bar_downloading', '正在下载{lang}识别资产 · {pct}%').replace('{lang}', langLabel(subAsrLang)),
         'tr-failed': t('subtitle_bar_tr_failed', '这句译文失败 · 主窗口里可重试'),
         silent: silentHint(),
         // 静音门暂停、本场出过 silent 却从没 sound（决定 10 修订二补 O2）：全屏看视频只看得见条，条上也指向权限
@@ -3449,6 +3493,7 @@ const listenModel = (() => {
     if (seg) { try { seg.dispose(); } catch (_) {} }
     seg = null; segDegrade = false; segSpeakN = 0;
     if (inc) { try { inc.reset(); } catch (_) {} }
+    partialTr = ''; partialTrFor = ''; incEpoch++;
     try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
     // 同一帧就把用尽态收掉，不等下一次 storage 事件 / 重新进场。
     try { canvas.view('state'); canvas.view('history'); canvas.view('meter'); } catch (_) {}
@@ -3488,6 +3533,35 @@ const listenModel = (() => {
     try { canvas.view('state'); canvas.view('history'); canvas.view('meter'); } catch (_) {}
     return true;
   }
+  function initInc(incGen) {
+    // 边说边译的方向也按半句的语言实时判：我说中文时译成外语，对方说外语时译成中文。
+    // 判不出就按「对方」走 —— 与 attributeByLang 的兜底同向，免得半句和定稿打架。
+    // 实时字幕单向：半句一律译成「译成」（cfg.otherLang），且源半句已为目标语言时跳过（BEL-346 A-44）。
+    inc = C.makeIncremental((text) => {
+      const reqEpoch = incEpoch;
+      const p = (() => {
+        if (C.modeOf(session).oneWay) {
+          const dst = C.baseCode(cfg && cfg.otherLang);
+          const pk = pickPartial();
+          if (dst && pk && pk.base && pk.base === dst) return Promise.resolve('');
+          return translate(text, cfg.otherLang);
+        }
+        return translate(text, C.sideOf(text, cfg, routeDeps) === 'me' ? cfg.otherLang : cfg.myLang);
+      })();
+      return Promise.resolve(p).then((tr) => (incGen === gen && reqEpoch === incEpoch ? tr : ''));
+    });
+    inc.result((text, tr) => {
+      if (incGen !== gen) return;
+      if (!partial && !partialRec) return;
+      if (!partialMatchesUtterance(partial, partialRec, text)) return;
+      partialTr = tr;
+      partialTrFor = text;
+      canvas.view('now');
+      if ((partial && LETTER_RE.test(partial)) || (partialTr && LETTER_RE.test(partialTr))) {
+        subShow(partial, partialTr, true);
+      }
+    });
+  }
   async function start() {
     if (phase !== 'idle' && phase !== 'ended') return;
     // BEL-273：字幕页的「开始」也走这里；权限门在会话说建之前。
@@ -3502,6 +3576,7 @@ const listenModel = (() => {
     // live_caption。这里不再重复发一条只有 ok 的门事件。
     if (!liveCapable()) { note(needText(unavailableReason()), true); return; }
     session = C.newSession(now(), Math.random(), mode);
+    subLastFinalRid = 0;
     resetRescueObs();
     lidOn();   // 新会话：LID 语言从头判（§9.6.1.3，半句/定稿归属的唯一判据）
     try { chrome.storage.local.get(['listenLangManual'], (st) => { langManual = !!st.listenLangManual; canvas.view('state'); }); } catch (_) {}
@@ -3511,19 +3586,7 @@ const listenModel = (() => {
     // 写进去的怎么办，没有诚实的答案。它也**不进存储**：记住上次的勾选反而危险，
     // 用户会以为在留记录而其实没有。
     session.ephemeral = ephemeralChecked;
-    // 边说边译的方向也按半句的语言实时判：我说中文时译成外语，对方说外语时译成中文。
-    // 判不出就按「对方」走 —— 与 attributeByLang 的兜底同向，免得半句和定稿打架。
-    // 实时字幕单向：半句一律译成「译成」（cfg.otherLang），且源半句已为目标语言时跳过（BEL-346 A-44）。
-    inc = C.makeIncremental((text) => {
-      if (C.modeOf(session).oneWay) {
-        const dst = C.baseCode(cfg && cfg.otherLang);
-        const pk = pickPartial();
-        if (dst && pk && pk.base && pk.base === dst) return Promise.resolve('');
-        return translate(text, cfg.otherLang);
-      }
-      return translate(text, C.sideOf(text, cfg, routeDeps) === 'me' ? cfg.otherLang : cfg.myLang);
-    });
-    inc.result((text, tr) => { if (text === partialRec) { partialTr = tr; canvas.view('now'); subShow(partial, partialTr, true); } });
+    initInc(gen);
     // 模型断句路：新一场新路由器（gen 作废旧回执）。路由**会话开始算一次**（P0-1）——
     // 中途改引擎设置不换路（要换就重开一场）。旧路由器先 dispose（P1-1：清掉还活着的计时器）。
     if (seg) { try { seg.dispose(); } catch (_) {} }
@@ -3982,6 +4045,7 @@ const listenModel = (() => {
     if (wasPtt) drainGateHeld();
     else if (mode === 'subtitle') drainGateHeld();   // 方案 1：关麦前立即放行句头闸扣住的片
     micStop(); closeSocket(); keepAliveOff();
+    if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
     // P2（第二轮）：结束前把缓冲**同步**交给旧路出行（drain 硬切 → fallback/passRow），
     // 再 dispose。否则「点结束」会把还没送出的字直接清掉（回归）。
     let settleP = Promise.resolve();
@@ -3998,6 +4062,7 @@ const listenModel = (() => {
     }
     segSpeakN = 0;
     if (inc) inc.reset();
+    clearPartials();
     pipRectOff(); pipWindow = ''; pipReason = ''; paintPipFloat();
     if (bridged() && session.mode === 'subtitle') NativeAudio.subtitleHide();
     nativeSessionOff();
@@ -4057,8 +4122,8 @@ const listenModel = (() => {
       settleBg = end();
     }
     gen++;
-    if (clockTimer) { clearInterval(clockTimer); clockTimer = 0; }
-    session = null; phase = 'idle';
+    if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+    session = null; phase = 'idle'; subLastFinalRid = 0;
     if (!settleBg && seg) { try { seg.dispose(); } catch (_) {} }   // P1-1：清掉计时器，停掉旧会话的在途
     seg = null; segDegrade = false; segSpeakN = 0;
     try { GrantFirstValue.onCompanionFinished(); } catch (_) {}
@@ -4142,8 +4207,8 @@ const listenModel = (() => {
   function abortOnSignOut() {
     try { if (session && phase !== 'ended') end(); } catch (_) {}
     gen++;
-    if (clockTimer) { clearInterval(clockTimer); clockTimer = 0; }
-    session = null; phase = 'idle';
+    if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+    session = null; phase = 'idle'; subLastFinalRid = 0;
     if (seg) { try { seg.dispose(); } catch (_) {} }
     seg = null; segDegrade = false; segSpeakN = 0;
     if ($('app-listen')) $('app-listen').hidden = true;
@@ -4404,10 +4469,13 @@ const listenModel = (() => {
         // 每句必须超时（#565 六轮真机教训）：speakOut 挂住（下载卡死 / 网络不通）不得阻塞
         // 后续句子。超时后跳过该句、标失败、继续下一句。30 s = 模型装载上限（1–2 s）+
         // 网络重试窗口（MTBackgroundDownloader 默认 3 次退避）的余量。
+        let speakTimer = null;
         const r = await Promise.race([
           speakOut(job.text, job.lang, { rid: job.rid, auto: true }),
-          new Promise((res) => setTimeout(() => res({ ok: false, reason: 'timeout' }), 30000)),
-        ]);
+          new Promise((res) => { speakTimer = setTimeout(() => { speakTimer = null; res({ ok: false, reason: 'timeout' }); }, 30000); }),
+        ]).finally(() => {
+          if (speakTimer != null) { clearTimeout(speakTimer); speakTimer = null; }
+        });
         if (r && r.done) { try { await r.done; } catch (_) {} }   // 真正播完在这里
         echo.spoke(now());                        // 播完：回声窗口从这里开始倒计时
         speakingRid = 0;
