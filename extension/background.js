@@ -9,6 +9,34 @@
 try { if (typeof MTCrash !== 'undefined' && MTCrash) MTCrash.init({ host: 'extension' }); } catch (_) {}
 try { if (typeof MTCrash !== 'undefined' && MTCrash) MTCrash.flushRing(); } catch (_) {}
 
+const SUPPORTED_TARGET_LANGS = new Set([
+  'zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'fr', 'de', 'es', 'ar', 'pt', 'ru', 'it', 'th',
+]);
+
+// BEL-439 (W1.1)：新安装时的默认目标语言跟随浏览器语言，不再把海外用户硬塞成 zh-CN。
+// 与 build/target-langs.config.js / app/target-lang.js 保持同一 13 语种映射口径：
+// 繁体中文 → zh-TW；其余中文 → zh-CN；13 语种内直接命中；其他未收录海外语种回落 en；
+// 仅在读不到任何语言信号时保底 zh-CN。绝不覆写老用户已有设置（have.targetLang !== undefined）。
+function defaultTargetLangForLocale(locale) {
+  const c = String(locale || '').trim().replace(/_/g, '-');
+  if (!c) return 'zh-CN';
+  const low = c.toLowerCase();
+  if (low === 'zh-tw' || low === 'zh-hk' || low === 'zh-mo' || low.indexOf('zh-hant') === 0) return 'zh-TW';
+  if (low === 'zh' || low.indexOf('zh-') === 0) return 'zh-CN';
+  const base = low.split('-')[0];
+  if (SUPPORTED_TARGET_LANGS.has(base)) return base;
+  return 'en';
+}
+
+function resolveInstallTargetLang() {
+  let loc = '';
+  try { if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.getUILanguage === 'function') loc = chrome.i18n.getUILanguage() || ''; } catch (_) {}
+  if (!loc) {
+    try { if (typeof navigator !== 'undefined' && navigator.language) loc = navigator.language || ''; } catch (_) {}
+  }
+  return defaultTargetLangForLocale(loc);
+}
+
 const DEFAULT_SETTINGS = {
   enabled: false,
   targetLang: 'zh-CN',
@@ -33,7 +61,9 @@ chrome.runtime.onInstalled.addListener((details) => {
     const have = existing || {};          // Safari hands callbacks undefined
     const toSet = {};
     for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
-      if (have[k] === undefined) toSet[k] = v;
+      if (have[k] === undefined) {
+        toSet[k] = k === 'targetLang' ? resolveInstallTargetLang() : v;
+      }
     }
     // 采集默认**开着** —— 但只对**全新安装**（2026-09-02 用户裁定）。
     //
