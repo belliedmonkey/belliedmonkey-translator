@@ -1,0 +1,173 @@
+{
+  "schema": "belliedmonkey.bm-bench-wave2-bugfix-rebench.v1",
+  "generatedOn": "2026-12-17",
+  "linear": [
+    "BEL-407",
+    "BEL-408",
+    "BEL-409",
+    "BEL-366",
+    "BEL-396",
+    "BEL-397"
+  ],
+  "compositeScore": null,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "freeCreditSpendUsd": 0,
+  "costUsd": 0.012497,
+  "costLedgerUsd": {
+    "r2RebenchMtUsd": 0.001201,
+    "r2RebenchJudgeUsd": 0.011296,
+    "r2RebenchTotalUsd": 0.012497,
+    "r1DiagnosticsUsd": 0,
+    "freeCreditUsd": 0
+  },
+  "baselineCommit": "17175640",
+  "r1BeforeVsAfter": {
+    "thaiOverlapTrimmed": {
+      "before": "0/2",
+      "after": "2/2",
+      "prodBugReproducedAfter": false
+    },
+    "enControlTrimmed": {
+      "before": true,
+      "after": true
+    },
+    "endurance15mTimers": {
+      "activeTimersAfterEnd4s": {
+        "before": 5,
+        "after": 0
+      },
+      "activeTimersAfterLeave1s": {
+        "before": 4,
+        "after": 0
+      },
+      "peakActiveTimers": {
+        "before": 8,
+        "after": 3
+      }
+    }
+  },
+  "r2BeforeVsAfter": {
+    "overallE2eJudgePassPct": {
+      "before": 10,
+      "after": 85
+    },
+    "cleanE2eJudgePassPct": {
+      "before": 20,
+      "after": 100
+    },
+    "snr15E2eJudgePassPct": {
+      "before": 0,
+      "after": 80
+    },
+    "snr8E2eJudgePassPct": {
+      "before": 0,
+      "after": 60
+    },
+    "blankBarFlashesShort": {
+      "before": 79,
+      "after": 0
+    },
+    "blankBarFlashesEndurance15m": {
+      "before": 284,
+      "after": 0
+    },
+    "outOfOrderRegressions": {
+      "before": 1,
+      "after": 0
+    },
+    "endurance15mForcedGuillotineCuts": {
+      "before": 80,
+      "after": 0
+    },
+    "byCondition": {
+      "clean": {
+        "enWerPct": {
+          "before": 18.07,
+          "after": 4.82,
+          "batchControl": 4.82
+        },
+        "zhCerPct": {
+          "before": 8.4,
+          "after": 3.05,
+          "batchControl": 3.05
+        },
+        "jaCerPct": {
+          "before": 15.79,
+          "after": 7.02,
+          "batchControl": 7.02
+        },
+        "maxUtterCutSharePct": {
+          "before": 42.86,
+          "after": 0
+        },
+        "e2eJudgePassPct": {
+          "before": 20,
+          "after": 100
+        },
+        "entityCheckNoFailPct": {
+          "before": 100,
+          "after": 100
+        }
+      },
+      "snr15": {
+        "enWerPct": {
+          "before": 26.83,
+          "after": 7.32,
+          "batchControl": 7.32
+        },
+        "zhCerPct": {
+          "before": 10.14,
+          "after": 4.35,
+          "batchControl": 4.35
+        },
+        "jaCerPct": {
+          "before": 11.11,
+          "after": 11.11,
+          "batchControl": 11.11
+        },
+        "maxUtterCutSharePct": {
+          "before": 100,
+          "after": 0
+        },
+        "e2eJudgePassPct": {
+          "before": 0,
+          "after": 80
+        },
+        "entityCheckNoFailPct": {
+          "before": 80,
+          "after": 100
+        }
+      },
+      "snr8": {
+        "enWerPct": {
+          "before": 29.27,
+          "after": 9.76,
+          "batchControl": 9.76
+        },
+        "zhCerPct": {
+          "before": 23.19,
+          "after": 18.84,
+          "batchControl": 17.39
+        },
+        "jaCerPct": {
+          "before": 11.11,
+          "after": 11.11,
+          "batchControl": 11.11
+        },
+        "maxUtterCutSharePct": {
+          "before": 100,
+          "after": 0
+        },
+        "e2eJudgePassPct": {
+          "before": 0,
+          "after": 60
+        },
+        "entityCheckNoFailPct": {
+          "before": 80,
+          "after": 100
+        }
+      }
+    }
+  }
+}
