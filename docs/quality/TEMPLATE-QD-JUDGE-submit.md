@@ -46,6 +46,9 @@
 | 6 | **NO-PPO** | 未 Apply PPO；证或声明 | 已 Apply / 无声明且令禁 PPO → **FAIL** 或 **BLOCKED** | — | |
 | 7 | **冒烟前置**（若产品令点名） | 点名之 `QD-JUDGE-smoke-*` = PASS **且** 产品已认 | 令点名却缺 / 未认 → **BLOCKED** | 冒烟 FAIL 未另令 = **BLOCKED** | |
 | 8 | **ASC 四端表** | 每 lane：build · ASC state · submission id；子集 Submit 须显式 ACCEPT，**不得**冒充四端全过 | 宣称已 Submit 却无 state/id → **BLOCKED** | 未提端须单列 ACCEPT（范围残差），不可写成 PASS 四端 | |
+| 9 | **矩阵第 8 行 `/win-matrix`（Windows 11 Chrome / Edge / Firefox）** | `docs/verification-spec.md` §1 Row 8：实跑 `/win-matrix` 附证据路径；本版未跑须明文标 `documented-not-run` 及具体原因（禁止静默略过） | 缺行或静默略过 → **BLOCKED** | 未跑且无明文 `documented-not-run` 理由 = **BLOCKED** | |
+| 10 | **矩阵第 1–3 行 Safari 扩展真跑（macOS / iOS / iPad）** | `docs/verification-spec.md` §1 Rows 1–3：真跑附音画/行为证据路径；未跑须明文标 `documented-not-run` 及原因（禁止口头豁免或以 Chrome 替代） | 缺行或静默略过 → **BLOCKED** | 以其他浏览器替身冒充通过或未写明理由 = **BLOCKED** | |
+| 11 | **双官网同版同步（`.cc` / `.com`）** | 核对两站 `changelog.html`、`VERSION` / JSON-LD `softwareVersion` 及隐私条款同步节奏（`docs/release-checklist.md` §2/§3）；仅提审尚未公开时须明文写 `待公开发版同步` / `N/A + 理由` | 缺核对记录或发版后未同步且无说明 → **BLOCKED** | 隐私条款未同版对齐 = **BLOCKED** | |
 
 ### 条件门怎么勾
 
@@ -77,6 +80,9 @@
 | 6 | NO-PPO | PASS/FAIL | … |
 | 7 | 冒烟前置 | PASS/BLOCKED/N/A | … |
 | 8 | ASC 四端 | PASS/ACCEPT/BLOCKED | 表见下 |
+| 9 | `/win-matrix`（Row 8） | PASS/documented-not-run/BLOCKED | 证据路径或未跑原因 |
+| 10 | Safari 扩展（Rows 1–3） | PASS/documented-not-run/BLOCKED | 证据路径或未跑原因 |
+| 11 | 双官网 `changelog` / `softwareVersion` | PASS/N/A/BLOCKED | `.cc`/`.com` 核对状态与节奏 |
 
 ## 四端表
 | lane | build | ASC state | submission id |
@@ -105,3 +111,4 @@
 | when (Asia/Shanghai) | what |
 |---|---|
 | 2026-10-29 23:54 | 初版 · 收 README · 124 · 125 · 126 · 既有 submit 口径于一表（t1265u） |
+| 2026-12-17 22:25 | BEL-375 · 补齐大版本提审硬挂钩第 9–11 行（`/win-matrix` Row 8、Safari 扩展 Rows 1–3 显式回执或 `documented-not-run`，及双官网 `changelog.html` / `softwareVersion` 同步核对槽位） |

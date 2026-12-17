@@ -85,10 +85,16 @@ node build.js firefox    # Firefox
 BEL-123～126 防丢闸继续。发版前另查：公仓无旁仓引用 / 无闭源符号
 （`npm run boundary` + `gitleaks dir . -c .gitleaks.toml`），后端 host/anon key 仅由构建注入。
 
-## 1. 设备矩阵
+## 1. 设备矩阵与提审显式回执（BEL-375 硬挂钩）
 
 按 [`verification-spec.md`](verification-spec.md) §0：**全矩阵，每次**。
-每一行要么跑过，要么显式标 N/A —— 不写「大概没影响」。
+每一行要么跑过，要么显式标 `N/A` / `documented-not-run` 并写出原因 —— 禁止口头豁免或写「大概没影响」。
+
+大版本提审合裁（[`docs/quality/TEMPLATE-QD-JUDGE-submit.md`](quality/TEMPLATE-QD-JUDGE-submit.md) 硬门第 9–11 行）必须显式填写以下三项回执槽位，**静默略过即 `BLOCKED`**：
+
+- **矩阵第 8 行 `/win-matrix`（Windows 11 Chrome / Edge / Firefox）**：跑过附 `scripts/win-matrix/*` 证据路径；未跑须明文标 `documented-not-run` 与原因。
+- **矩阵第 1–3 行 Safari 扩展真跑（macOS / iOS / iPad）**：跑过附真机/音画证据路径；未跑须明文标 `documented-not-run` 与原因（禁止用 Chrome 扩展结果替代 Safari 扩展，TST-03）。
+- **双官网（`~/belliedmonkey-cc` / `~/belliedmonkey-com`）版本与日志同步节奏**：核对 `changelog.html`、`VERSION` 与 JSON-LD `softwareVersion`（以及涉及新披露面时的隐私页同版义务，见 §2 / §3）；仅提审尚未公开时明文标注「待过审公开后同版同步」，不得漏填。
 
 **配 DeepSeek，不要在免费 Google 端点上验证**（§0，强制）。判据：**译文里不该有原文回显**。
 免费端点的典型故障就是对同一输入既返回真译文又返回逐字回显——本项目曾因此把一次 Google
