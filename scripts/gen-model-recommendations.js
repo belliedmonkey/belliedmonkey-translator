@@ -25,7 +25,12 @@ const PLATFORM_LABEL = {
   qianwen: '千问AI平台 / DashScope（中国版，一个 key）',
   deepseek: 'DeepSeek（两个版本都有，自带 key）',
 };
-const CAP_LABEL = { chat: '翻译 / 句子解析', transcribe: '转写（「说」题）', speech: '朗读' };
+const CAP_LABEL = {
+  chat: '翻译',
+  notes: '句子解析 / AI 题包（notesProvider / notesModel）',
+  transcribe: '转写（「说」题）',
+  speech: '朗读',
+};
 const VERDICT_LABEL = {
   adopted: '✅ 采纳', rejected: '⬜ 测过不写', reachable: '🔵 可达（参数未扫）',
   inferred: '🟣 继承', unreachable: '⚠️ 打不到',
@@ -67,7 +72,7 @@ function build() {
   for (const plat of platforms) {
     L.push(`### ${PLATFORM_LABEL[plat] || plat}`);
     L.push('');
-    for (const cap of ['chat', 'transcribe', 'speech']) {
+    for (const cap of ['chat', 'notes', 'transcribe', 'speech']) {
       const rows = PICKS.filter((p) => p.platform === plat && p.capability === cap);
       if (!rows.length) continue;
       L.push(`**${CAP_LABEL[cap] || cap}**`);
@@ -83,9 +88,10 @@ function build() {
 
   L.push('## 质量实测状态与我们**尚未**测过的');
   L.push('');
-  L.push('- **翻译质量（已首轮自动化实测 · 人审待补）。** 2026-12-16 已完成 BM-Bench M2（9 款模型 × 36 条冻结 `Track-P` 样本 × `N=3` 重复，共 972 次翻译调用 + 1,568 次双盲评委 + `entity-check.js`，详见 `docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md` 与 `docs/benchmarks.md`）。因此 `chat` 的 `quality` 轴已升级为 `basis: quality`，但 `semanticHumanReview=0`（40 条盲审表已导出待人审完成）。');
-  L.push('- **转写准确率（宽口音/噪声）。** 公开 FLEURS/ASCEND 36 条已有专项对比，但完整多口音/嘈杂场景仍待扩展。');
-  L.push('- **朗读音质（TTS MOS）。** 仍只验到「浏览器能解码出声音、时长合理」，因此 `speech` 的 `quality` 轴维持 `judgment`。');
+  L.push('- **翻译质量（M2 40 条盲审标定完成 · M2b 真实设备 ASR 对照完成）。** 2026-12-16 已完成 BM-Bench M2（9 款模型 × 36 条冻结 `Track-P` 样本 × `N=3` 重复，972 次翻译调用 + 1,568 次双盲评委 + `entity-check.js`，详见 `docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md` 与 `docs/benchmarks.md`），并已完成 40 条盲审标定（`semanticHumanReview=40`，`draft-derived-human-approved`：双评委一致率 90.0%，配合 `entity-check.js` 缺陷召回率 87.5%）。另完成 M2b Real-SA v2（`BEL-397`，16 条零 FLEURS/ASCEND 样本经真实 Apple SpeechAnalyzer 产生实错 × `N=2`，`semanticHumanReview=0`）。因此 `chat` 的 `quality` 轴升级为 `basis: quality`。');
+  L.push('- **句子解析 / AI 题包（BM-Learn L1.2 144 卡自动化实测完成 · `humanAuditCount=0`）。** 2026-12-16 已完成 BM-Learn L1.2（`bm-bench-l1-learn-20261216`，6 款模型 × 24 条 EN/JA/ZH 冻结句 = 144 实测卡，JSON 首通率 100%、Safari `und` 错边 0/36），因此 `notes` 的 `quality` 轴升级为 `basis: quality`；但 **`humanAuditCount=0`**（释义准确性与语法讲解质量尚未人工抽审）。');
+  L.push('- **转写准确率（宽口音 / 噪声）。** 公开 FLEURS / ASCEND 与 BM-Model M3（68 条清洁与加噪样本，`semanticHumanReview=0`）已有专项对比，但真实多口音与强混响人声仍待扩展。');
+  L.push('- **朗读音质（M4 双盲 AI 音频 MOS 已测 · 人工 MOS 待补）。** `BEL-394` M4 v2 已完成双盲 AI 音频评委打分（`aiAudioMosReview=44` 条音轨、`aiAudioMosPairs=36` 组配对，跨厂商零重叠双评委，Spearman ρ = 0.6819 / Pearson r = 0.7878），但人工听感盲听仍为 **`mosHumanReview=0`**（盲听工具包已就绪），因此 `speech` 的 `quality` 轴仍锁定 `basis: judgment`。');
   L.push('');
 
   L.push('## 实测台账（全部）');
