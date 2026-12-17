@@ -1812,14 +1812,21 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
 
   // 2026-10-08 用户实测「泰文没有成功断句」：识别器的 final 是懒时间片，而收口只按「停顿 ≥vadMs」——
   // 泰语句末是空格、没标点，说话人不停顿就 25–56s 才吐一片（真机时间轴实测）⇒ 一行都落不下来。
+  // BEL-408：收口状态机抽为可单测的 MTUtteranceFinalizer（Silero 主判 + 自适应底噪 + 软/硬上限 + 近期停顿谷）。
   test('★ 一句话要有绝对上限（泰语连续说话 25–56s 才吐一片，切句器无从下手）', () => {
     const sp = stripComments(tpl);
-    ok(/private let maxUtterMs: Double = \d+/.test(sp), '没有 maxUtterMs（一句话的绝对上限）');
+    ok(/var maxUtterMs: Double = \d+/.test(sp) && /var hardMaxUtterMs: Double = \d+/.test(sp),
+      'MTUtteranceFinalizer 须同时声明软上限 maxUtterMs 与硬上限 hardMaxUtterMs');
     ok(/private var utterMs: Double = 0/.test(sp), '没有 utterMs（距上次收口的累计）');
-    ok(/let byPause = quietMs >= vadMs/.test(sp) && /byPause \|\| utterMs >= maxUtterMs/.test(sp), '收口没有按两个条件（停顿够久 或 这句话太长）');
-    // 上限触发要**优先切在最近那次停顿上** —— 硬切会切出半个词（泰文实测）
-    ok(/let cut = byPause \? fed : \(pauseFed > utterStartFed \? pauseFed : fed\)/.test(sp), '上限触发没有优先切在停顿上');
+    ok(/let byPause = quietMs >= config\.vadMs/.test(sp)
+      && /let bySoftCap = \(utterMs >= config\.maxUtterMs\)/.test(sp)
+      && /let byHardCap = utterMs >= config\.hardMaxUtterMs/.test(sp),
+      '收口没有按停顿 / 软上限停顿 / 硬上限三个条件');
+    // 硬上限触发要优先切在近期停顿谷上 —— 硬切会切出半个词（泰文实测）
+    ok(/rawCut = hasRecentPause \? pauseFed : fed/.test(sp), '硬上限触发没有优先切在近期停顿谷上');
     ok(/utterMs = 0/.test(sp), '收口后没有重置累计');
+    ok(/finalizer\.step\(rms: rms, dtMs: dtMs, fed: fed, sileroSpeech: sileroSpeech\)/.test(sp),
+      'MTDeviceTranscriber.feed 没有经由 MTUtteranceFinalizer 驱动收口');
   });
 
   test('朗读期间静麦（§9.6 回声段 2026-09-13）：audio-bridge 有 muteInput，两个朗读后端出声置 true、收尾置 false', () => {

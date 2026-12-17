@@ -178,6 +178,317 @@ func isNilObjCError(_ error: Error) -> Bool {
     return ns.domain == "Foundation._GenericObjCError" && ns.code == 0 && String(describing: error) == "nilError"
 }
 
+// MARK: - BEL-408 utterance finalizer (Silero VAD primary + adaptive noise-floor fallback + soft/hard cap)
+// Pure Foundation state machine extracted from MTDeviceTranscriber.feed so unit tests
+// (scripts/test-utterance-finalizer-bel408.swift) drive the exact production code without CoreAudio.
+// Mirrored identically in eval/bench/runners/sa-batch-mac.swift.
+
+enum MTUtteranceCutReason: Equatable {
+    case pause
+    case softCap
+    case hardCap
+}
+
+struct MTUtteranceCutDecision: Equatable {
+    let cut: Int64
+    let reason: MTUtteranceCutReason
+}
+
+struct MTUtteranceStepResult {
+    let decision: MTUtteranceCutDecision?
+    let speechActive: Bool
+    let rawSpeech: Bool
+    let usedSilero: Bool
+    let noiseFloor: Double
+    let threshold: Double
+}
+
+final class MTUtteranceFinalizer {
+    struct Config {
+        var vadMs: Double = 400.0
+        var vadLevel: Double = 0.012
+        var pauseCutMs: Double = 150.0
+        /// Soft utterance cap: once reached, finalize on the first live clause pause (`softPauseMs`).
+        var maxUtterMs: Double = 7000.0
+        /// Hard safety cap for uninterrupted monologues with zero pauses (PIT-61).
+        var hardMaxUtterMs: Double = 12000.0
+        var softPauseMs: Double = 250.0
+        /// Speech hangover for adaptive energy fallback only (Silero already enforces 250ms minSilenceDuration).
+        var hangoverMs: Double = 250.0
+        /// Minimum raw speech duration (adaptive fallback only) to reject 100ms clicks/pops.
+        var minSpeechMs: Double = 200.0
+        var onsetRatio: Double = 1.65
+        var holdRatio: Double = 1.30
+        var floorMargin: Double = 0.004
+        var floorWindowMs: Double = 2500.0
+        var initFloorCap: Double = 0.032
+        var maxNoiseFloor: Double = 0.052
+        var recentPauseMaxAgeMs: Double = 1500.0
+
+        init(
+            vadMs: Double = 400.0,
+            vadLevel: Double = 0.012,
+            pauseCutMs: Double = 150.0,
+            maxUtterMs: Double = 7000.0,
+            hardMaxUtterMs: Double = 12000.0,
+            softPauseMs: Double = 250.0,
+            hangoverMs: Double = 250.0,
+            minSpeechMs: Double = 200.0,
+            onsetRatio: Double = 1.65,
+            holdRatio: Double = 1.30,
+            floorMargin: Double = 0.004,
+            floorWindowMs: Double = 2500.0,
+            initFloorCap: Double = 0.032,
+            maxNoiseFloor: Double = 0.052,
+            recentPauseMaxAgeMs: Double = 1500.0
+        ) {
+            self.vadMs = max(50.0, vadMs)
+            self.vadLevel = max(0.0, vadLevel)
+            self.pauseCutMs = min(max(50.0, pauseCutMs), self.vadMs)
+            self.maxUtterMs = max(1000.0, maxUtterMs)
+            self.hardMaxUtterMs = max(self.maxUtterMs, hardMaxUtterMs)
+            self.softPauseMs = min(max(50.0, softPauseMs), self.vadMs)
+            self.hangoverMs = max(0.0, hangoverMs)
+            self.minSpeechMs = max(0.0, minSpeechMs)
+            self.onsetRatio = max(1.0, onsetRatio)
+            self.holdRatio = max(1.0, min(holdRatio, self.onsetRatio))
+            self.floorMargin = max(0.0, floorMargin)
+            self.floorWindowMs = max(500.0, floorWindowMs)
+            self.initFloorCap = max(self.vadLevel, initFloorCap)
+            self.maxNoiseFloor = max(self.initFloorCap, maxNoiseFloor)
+            self.recentPauseMaxAgeMs = max(0.0, recentPauseMaxAgeMs)
+        }
+    }
+
+    let config: Config
+    private let lock = NSLock()
+    private var floorWindow: [(rms: Double, dtMs: Double)] = []
+    private var floorWindowTotalMs: Double = 0
+    private var noiseFloor: Double = 0
+    private var floorReady = false
+    private var inSpeech = false
+    private var hangoverLeftMs: Double = 0
+    private var speechAccumMs: Double = 0
+    private var quietMs: Double = 0
+    private var utterMs: Double = 0
+    private var spokeSinceFinalize = false
+    private var pauseFed: Int64 = 0
+    private var pauseAgeMs: Double = 0
+    private var utterStartFed: Int64 = 0
+    private var lastFinalizedCut: Int64 = 0
+
+    init(config: Config = Config()) {
+        self.config = config
+    }
+
+    convenience init(vadMs: Double, vadLevel: Double) {
+        self.init(config: Config(vadMs: vadMs, vadLevel: vadLevel))
+    }
+
+    var currentNoiseFloor: Double {
+        lock.lock(); defer { lock.unlock() }
+        return noiseFloor
+    }
+
+    var currentUtterMs: Double {
+        lock.lock(); defer { lock.unlock() }
+        return utterMs
+    }
+
+    var hasPendingSpeech: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return spokeSinceFinalize
+    }
+
+    func reset() {
+        lock.lock(); defer { lock.unlock() }
+        floorWindow.removeAll(keepingCapacity: true)
+        floorWindowTotalMs = 0
+        noiseFloor = 0
+        floorReady = false
+        inSpeech = false
+        hangoverLeftMs = 0
+        speechAccumMs = 0
+        quietMs = 0
+        utterMs = 0
+        spokeSinceFinalize = false
+        pauseFed = 0
+        pauseAgeMs = 0
+        utterStartFed = 0
+        lastFinalizedCut = 0
+    }
+
+    private func updateNoiseFloorLocked(rms: Double, dtMs: Double) {
+        let clampedRms = max(0.0, rms)
+        floorWindow.append((clampedRms, dtMs))
+        floorWindowTotalMs += dtMs
+        while floorWindow.count > 1 && (floorWindowTotalMs - floorWindow[0].dtMs) >= config.floorWindowMs {
+            floorWindowTotalMs -= floorWindow[0].dtMs
+            floorWindow.removeFirst()
+        }
+        let sorted = floorWindow.map(\.rms).sorted()
+        let qIdx = min(sorted.count - 1, max(0, Int(Double(sorted.count - 1) * 0.12)))
+        let p90Idx = min(sorted.count - 1, max(0, Int(Double(sorted.count - 1) * 0.90)))
+        let qVal = sorted[qIdx]
+        let p90Val = sorted[p90Idx]
+        let isStationaryNoise = (floorWindowTotalMs >= config.floorWindowMs * 0.8)
+            && (p90Val <= config.maxNoiseFloor)
+            && (p90Val <= max(qVal, 0.001) * 1.35)
+        let scale = max(0.05, min(2.0, dtMs / 100.0))
+        if !floorReady {
+            noiseFloor = min(qVal, config.initFloorCap)
+            floorReady = true
+        } else if qVal < noiseFloor {
+            let alphaDown = 1.0 - pow(0.50, scale)
+            noiseFloor += (qVal - noiseFloor) * alphaDown
+        } else if !spokeSinceFinalize || isStationaryNoise {
+            let baseUp = (qVal <= noiseFloor * 1.45 || isStationaryNoise) ? 0.15 : 0.06
+            let alphaUp = 1.0 - pow(1.0 - baseUp, scale)
+            noiseFloor += (qVal - noiseFloor) * alphaUp
+        } else {
+            // Active modulated speech: ultra-slow upward drift so floor never chases voice energy.
+            let alphaUp = 1.0 - pow(1.0 - 0.015, scale)
+            noiseFloor += (qVal - noiseFloor) * alphaUp
+        }
+        noiseFloor = max(0.0, min(noiseFloor, config.maxNoiseFloor))
+    }
+
+    func step(rms: Double, dtMs: Double, fed: Int64, sileroSpeech: Bool? = nil) -> MTUtteranceStepResult {
+        lock.lock(); defer { lock.unlock() }
+        guard dtMs > 0, fed > 0 else {
+            return MTUtteranceStepResult(decision: nil, speechActive: false, rawSpeech: false,
+                                         usedSilero: sileroSpeech != nil, noiseFloor: noiseFloor, threshold: config.vadLevel)
+        }
+        updateNoiseFloorLocked(rms: rms, dtMs: dtMs)
+
+        let onsetThr = max(config.vadLevel, noiseFloor * config.onsetRatio + config.floorMargin)
+        let holdThr = max(config.vadLevel * 0.75, noiseFloor * config.holdRatio + config.floorMargin * 0.5)
+        let activeThr = (inSpeech && spokeSinceFinalize) ? holdThr : onsetThr
+
+        let usedSilero: Bool
+        let rawSpeech: Bool
+        let speechActive: Bool
+
+        if let silero = sileroSpeech {
+            // Silero VAD already enforces minSpeechDuration=0.25s and minSilenceDuration=0.25s.
+            usedSilero = true
+            rawSpeech = silero
+            speechActive = silero
+            inSpeech = silero
+            hangoverLeftMs = 0
+        } else {
+            usedSilero = false
+            rawSpeech = rms > activeThr
+            if rawSpeech {
+                inSpeech = true
+                hangoverLeftMs = config.hangoverMs
+                speechActive = true
+            } else if hangoverLeftMs > 0 {
+                hangoverLeftMs = max(0.0, hangoverLeftMs - dtMs)
+                speechActive = true
+                if hangoverLeftMs == 0 { inSpeech = false }
+            } else {
+                inSpeech = false
+                speechActive = false
+            }
+        }
+
+        if speechActive {
+            quietMs = 0
+            if usedSilero {
+                spokeSinceFinalize = true
+                speechAccumMs += dtMs
+            } else if rawSpeech {
+                speechAccumMs += dtMs
+                if speechAccumMs >= config.minSpeechMs {
+                    spokeSinceFinalize = true
+                }
+            }
+            if spokeSinceFinalize {
+                utterMs += dtMs
+                if pauseFed > utterStartFed { pauseAgeMs += dtMs }
+            }
+        } else {
+            quietMs += dtMs
+            if spokeSinceFinalize {
+                utterMs += dtMs
+                if pauseFed > utterStartFed { pauseAgeMs += dtMs }
+            } else {
+                speechAccumMs = 0
+            }
+            if quietMs >= config.pauseCutMs {
+                pauseFed = fed
+                pauseAgeMs = 0
+            }
+        }
+
+        guard spokeSinceFinalize else {
+            return MTUtteranceStepResult(decision: nil, speechActive: speechActive, rawSpeech: rawSpeech,
+                                         usedSilero: usedSilero, noiseFloor: noiseFloor, threshold: activeThr)
+        }
+
+        let byPause = quietMs >= config.vadMs
+        let bySoftCap = (utterMs >= config.maxUtterMs) && (quietMs >= config.softPauseMs)
+        let byHardCap = utterMs >= config.hardMaxUtterMs
+
+        guard byPause || bySoftCap || byHardCap else {
+            return MTUtteranceStepResult(decision: nil, speechActive: speechActive, rawSpeech: rawSpeech,
+                                         usedSilero: usedSilero, noiseFloor: noiseFloor, threshold: activeThr)
+        }
+
+        let reason: MTUtteranceCutReason
+        let rawCut: Int64
+        if byPause {
+            reason = .pause
+            rawCut = fed
+        } else if bySoftCap {
+            reason = .softCap
+            rawCut = fed
+        } else {
+            reason = .hardCap
+            let hasRecentPause = (pauseFed > utterStartFed) && (pauseAgeMs <= config.recentPauseMaxAgeMs)
+            rawCut = hasRecentPause ? pauseFed : fed
+        }
+
+        spokeSinceFinalize = false
+        quietMs = 0
+        utterMs = 0
+        speechAccumMs = 0
+        hangoverLeftMs = 0
+        inSpeech = false
+        pauseAgeMs = 0
+
+        let maxCut = fed > 1 ? (fed - 1) : fed
+        let cut = max(1, min(rawCut, maxCut))
+        utterStartFed = cut
+        guard cut > lastFinalizedCut else {
+            return MTUtteranceStepResult(decision: nil, speechActive: speechActive, rawSpeech: rawSpeech,
+                                         usedSilero: usedSilero, noiseFloor: noiseFloor, threshold: activeThr)
+        }
+        lastFinalizedCut = cut
+        return MTUtteranceStepResult(decision: MTUtteranceCutDecision(cut: cut, reason: reason),
+                                     speechActive: speechActive, rawSpeech: rawSpeech,
+                                     usedSilero: usedSilero, noiseFloor: noiseFloor, threshold: activeThr)
+    }
+
+    /// Manual utterance cut (e.g. PTT release via `stt-cut`). Returns nil if no speech occurred (P-06).
+    func manualCut(fed: Int64) -> Int64? {
+        lock.lock(); defer { lock.unlock() }
+        guard spokeSinceFinalize || speechAccumMs >= 80.0, fed > lastFinalizedCut else { return nil }
+        spokeSinceFinalize = false
+        quietMs = 0
+        utterMs = 0
+        speechAccumMs = 0
+        hangoverLeftMs = 0
+        inSpeech = false
+        pauseAgeMs = 0
+        utterStartFed = fed
+        lastFinalizedCut = fed
+        return fed
+    }
+}
+// MARK: - END BEL-408 utterance finalizer
+
 @available(macOS 26.0, *)
 enum SABatchRunner {
     static func speechModule(_ locale: Locale) -> SpeechTranscriber {
@@ -297,22 +608,18 @@ enum SABatchRunner {
         }
 
         var fed: Int64 = 0
-        // Exact production speech-bridge.swift:415-416,1394-1399,1681-1701 finalization state machine
+        // Exact production MTUtteranceFinalizer from app/native/speech-bridge.swift (BEL-408)
         let vadLevel: Double = 0.012
         let vadMs: Double = 400.0
-        let pauseCutMs: Double = 150.0
-        let maxUtterMs: Double = 5000.0
-        var quietFrames: Int64 = 0
-        var utterMs: Double = 0
-        var spokeSinceFinalize = false
-        var pauseFed: Int64 = 0
-        var utterStartFed: Int64 = 0
-        var lastFinalizedCut: Int64 = 0
+        let finalizer = MTUtteranceFinalizer(vadMs: vadMs, vadLevel: vadLevel)
         var finalizeTasks: [Task<Void, Never>] = []
-        var finalizeByPauseCount = 0
-        var finalizeByMaxUtterCount = 0
+        var finalizeByStrictPauseCount = 0
+        var finalizeBySoftCapCount = 0
+        var finalizeByHardCapCount = 0
+        var finalizeByTrailPauseCount = 0
         var chunksTotal = 0
         var chunksAboveVad = 0
+        var chunksAboveFixed012 = 0
         var speechOnsetSec: Double? = nil
 
         readLoop: while true {
@@ -352,33 +659,21 @@ enum SABatchRunner {
 
                 if streamBridge {
                     chunksTotal += 1
+                    if chunkRms > vadLevel { chunksAboveFixed012 += 1 }
                     if speechOnsetSec == nil && chunkRms >= 0.004 {
                         speechOnsetSec = Double(start) / fmt.sampleRate
                     }
-                    utterMs += Double(chunkInFrames) / chunkSr * 1000.0
-                    if chunkRms > vadLevel {
-                        chunksAboveVad += 1
-                        quietFrames = 0
-                        spokeSinceFinalize = true
-                    } else {
-                        quietFrames += chunkInFrames
-                    }
-                    let quietMs = Double(quietFrames) / chunkSr * 1000.0
-                    if quietMs >= pauseCutMs { pauseFed = fed }
-                    let byPause = quietMs >= vadMs
-                    if spokeSinceFinalize && (byPause || utterMs >= maxUtterMs) {
-                        spokeSinceFinalize = false
-                        quietFrames = 0
-                        utterMs = 0
-                        if byPause { finalizeByPauseCount += 1 } else { finalizeByMaxUtterCount += 1 }
-                        let rawCut = byPause ? fed : (pauseFed > utterStartFed ? pauseFed : fed)
-                        let cut = max(1, min(rawCut, fed - 1))
-                        utterStartFed = cut
-                        if cut > lastFinalizedCut {
-                            lastFinalizedCut = cut
-                            let through = CMTime(value: cut, timescale: CMTimeScale(fmt.sampleRate))
-                            finalizeTasks.append(Task { try? await analyzer.finalize(through: through) })
+                    let dtMs = Double(chunkInFrames) / chunkSr * 1000.0
+                    let step = finalizer.step(rms: chunkRms, dtMs: dtMs, fed: fed, sileroSpeech: nil)
+                    if step.rawSpeech { chunksAboveVad += 1 }
+                    if let decision = step.decision {
+                        switch decision.reason {
+                        case .pause: finalizeByStrictPauseCount += 1
+                        case .softCap: finalizeBySoftCapCount += 1
+                        case .hardCap: finalizeByHardCapCount += 1
                         }
+                        let through = CMTime(value: decision.cut, timescale: CMTimeScale(fmt.sampleRate))
+                        finalizeTasks.append(Task { try? await analyzer.finalize(through: through) })
                     }
                     if paceMs > 0 {
                         try? await Task.sleep(nanoseconds: paceMs * 1_000_000)
@@ -391,7 +686,7 @@ enum SABatchRunner {
                 throw NSError(domain: "sa-batch", code: 6, userInfo: [NSLocalizedDescriptionKey: "converter error"])
             }
         }
-        // Optional trailing silence (e.g. 1500ms) after clip end so mid-stream SA decoding
+        // Optional trailing silence (e.g. 500ms) after clip end so mid-stream SA decoding
         // settles naturally like live speech without altering the RMS-verified WAV file.
         // Excluded from chunksTotal/chunksAboveVadPct so VAD stats reflect exact clip audio.
         if streamBridge && trailSilenceMs > 0 {
@@ -413,20 +708,11 @@ enum SABatchRunner {
                 cont.yield(AnalyzerInput(buffer: zBuf, bufferStartTime: CMTime(value: start, timescale: CMTimeScale(fmt.sampleRate))))
                 fed += Int64(trailStepFrames)
                 fedClock.set(Double(fed) / fmt.sampleRate)
-                quietFrames += Int64(file.processingFormat.sampleRate * 0.1)
-                let quietMs = Double(quietFrames) / file.processingFormat.sampleRate * 1000.0
-                if quietMs >= pauseCutMs { pauseFed = fed }
-                if spokeSinceFinalize && quietMs >= vadMs {
-                    spokeSinceFinalize = false
-                    quietFrames = 0
-                    utterMs = 0
-                    let cut = max(1, min(fed - 1, fed))
-                    utterStartFed = cut
-                    if cut > lastFinalizedCut {
-                        lastFinalizedCut = cut
-                        let through = CMTime(value: cut, timescale: CMTimeScale(fmt.sampleRate))
-                        finalizeTasks.append(Task { try? await analyzer.finalize(through: through) })
-                    }
+                let step = finalizer.step(rms: 0.0, dtMs: 100.0, fed: fed, sileroSpeech: nil)
+                if let decision = step.decision {
+                    finalizeByTrailPauseCount += 1
+                    let through = CMTime(value: decision.cut, timescale: CMTimeScale(fmt.sampleRate))
+                    finalizeTasks.append(Task { try? await analyzer.finalize(through: through) })
                 }
                 if paceMs > 0 {
                     try? await Task.sleep(nanoseconds: paceMs * 1_000_000)
@@ -446,16 +732,26 @@ enum SABatchRunner {
             try await analyzer.finalizeAndFinish(through: through)
         }
         let (fullText, segments, events, nativeDedupDropped) = try await reader.value
+        let finalizeByPauseCount = finalizeByStrictPauseCount + finalizeBySoftCapCount
+        let finalizeByMaxUtterCount = finalizeByHardCapCount
         let finalizeStats: [String: Any] = [
             "streamBridge": streamBridge,
             "vadLevel": vadLevel,
             "vadMs": vadMs,
-            "maxUtterMs": maxUtterMs,
+            "maxUtterMs": finalizer.config.maxUtterMs,
+            "hardMaxUtterMs": finalizer.config.hardMaxUtterMs,
             "finalizeByPauseCount": finalizeByPauseCount,
+            "finalizeByStrictPauseCount": finalizeByStrictPauseCount,
+            "finalizeBySoftCapCount": finalizeBySoftCapCount,
+            "finalizeByHardCapCount": finalizeByHardCapCount,
+            "finalizeByTrailPauseCount": finalizeByTrailPauseCount,
             "finalizeByMaxUtterCount": finalizeByMaxUtterCount,
             "chunksTotal": chunksTotal,
             "chunksAboveVadLevel": chunksAboveVad,
             "chunksAboveVadPct": chunksTotal > 0 ? ((Double(chunksAboveVad) / Double(chunksTotal)) * 10000.0).rounded() / 100.0 : 0,
+            "chunksAboveFixed012": chunksAboveFixed012,
+            "chunksAboveFixed012Pct": chunksTotal > 0 ? ((Double(chunksAboveFixed012) / Double(chunksTotal)) * 10000.0).rounded() / 100.0 : 0,
+            "adaptiveFloorFinalRms": (finalizer.currentNoiseFloor * 10000.0).rounded() / 10000.0,
             "speechOnsetSec": speechOnsetSec != nil ? ((speechOnsetSec! * 1000.0).rounded() / 1000.0) : NSNull(),
             "nativeDedupDropped": nativeDedupDropped,
         ]
