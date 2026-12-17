@@ -18,6 +18,7 @@ const os = require('os');
 const path = require('path');
 const { execSync, execFileSync } = require('child_process');
 const { SENTINEL, jwtPayload, sha8, hostOf } = require('../../build/backend-inject.js');
+const { BG_FILE_NAME, DS_STORE_FILE_NAME, isValidDsStoreHeader } = require('./mac-dmg-layout.js');
 
 // 国际版 macOS 直装 DMG 固定资产命名契约（scripts/build-mac-dmg.js、scripts/gh-release.js
 // 与官网 /download/mac 307 短链共用这一处常量，改名即断链）。
@@ -396,6 +397,15 @@ function inspectMacDmg({ dmgPath, expectedVersion, expectHost, requireNotarized 
         }
       } catch (_) {
         violations.push('DMG root missing Applications symlink');
+      }
+
+      const dsStorePath = path.join(rootDir, DS_STORE_FILE_NAME);
+      if (!fs.existsSync(dsStorePath) || !isValidDsStoreHeader(fs.readFileSync(dsStorePath))) {
+        violations.push(`DMG root missing valid ${DS_STORE_FILE_NAME} (Bud1) — Finder icon view & positions unlocked`);
+      }
+      const bgPath = path.join(rootDir, BG_FILE_NAME);
+      if (!fs.existsSync(bgPath) || fs.statSync(bgPath).size < 1024) {
+        violations.push(`DMG root missing valid ${BG_FILE_NAME}`);
       }
     }
     if (!fs.existsSync(directApp) || !fs.statSync(directApp).isDirectory()) {

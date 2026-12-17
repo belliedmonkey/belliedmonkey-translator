@@ -9,6 +9,7 @@ const { describe, test, loadSrc, ok, eq } = require('./harness');
 
 const ROOT = path.join(__dirname, '..');
 const RG = require('../scripts/lib/release-gate.js');
+const DMG_LAYOUT = require('../scripts/lib/mac-dmg-layout.js');
 const SYNC = require('../scripts/sync-app-assets.js');
 const DMG_BUILD = require('../scripts/build-mac-dmg.js');
 const Shell = loadSrc('src/app/shell-model.js', 'Shell', { URL }).Shell;
@@ -49,6 +50,13 @@ function createSyntheticDmgTree(root, overrides = {}) {
   for (const d of [baseLproj, appMacOS, extLearn, extContent]) fs.mkdirSync(d, { recursive: true });
   if (overrides.appsSymlink !== false) {
     fs.symlinkSync(overrides.appsSymlinkTarget || '/Applications', path.join(root, 'Applications'));
+  }
+  if (overrides.dsStore !== false) {
+    const dsBuf = overrides.dsStoreBytes || DMG_LAYOUT.buildDsStoreBuffer([]);
+    fs.writeFileSync(path.join(root, DMG_LAYOUT.DS_STORE_FILE_NAME), dsBuf);
+  }
+  if (overrides.bgTiff !== false) {
+    fs.writeFileSync(path.join(root, DMG_LAYOUT.BG_FILE_NAME), Buffer.alloc(2048, 0x4d));
   }
 
   fs.writeFileSync(path.join(appMacOS, 'BelliedMonkey Translator'), 'binary');
@@ -311,6 +319,9 @@ describe('BEL-423 release-gate .dmg 挂载清理与全项变异证伪', () => {
         ['i18n-messages.js 残留 markdown 星号', { i18nDict: { zh_CN: { bad: '这里有 **粗体** 星号' } } }, {}, /markdown markup/],
         ['.app 内存在悬空符号链接', { danglingSymlink: true }, {}, /broken symlink/],
         ['DMG 根缺 /Applications 拖入软链', { appsSymlink: false }, {}, /Applications symlink/],
+        ['DMG 根缺 .DS_Store（Finder 视图未锁定）', { dsStore: false }, {}, /\.DS_Store/],
+        ['DMG 根 .DS_Store 魔数损坏', { dsStoreBytes: Buffer.from('not-a-ds-store') }, {}, /\.DS_Store/],
+        ['DMG 根缺 Retina .background.tiff', { bgTiff: false }, {}, /\.background\.tiff/],
         ['非 Universal 单架构二进制', {}, { lipoOut: 'arm64\n' }, /Universal binary/],
         ['缺少 App Sandbox 权限', {}, { entitlementsOut: '<plist><dict><key>com.apple.security.network.client</key><true/></dict></plist>' }, /app-sandbox/],
         ['直装版错带 applesignin 受限权限', {}, { entitlementsOut: '<plist><dict><key>com.apple.security.app-sandbox</key><true/><key>com.apple.security.device.audio-input</key><true/><key>com.apple.security.network.client</key><true/><key>com.apple.developer.applesignin</key><array/></dict></plist>' }, /applesignin/],
@@ -382,5 +393,161 @@ describe('BEL-423 build-mac-dmg.js 资产契约与安全门禁', () => {
     ok(info && info.teamId === 'ABCDE12345', 'Team ID 提取错误');
     eq(info.identity, 'Developer ID Application: Test User (ABCDE12345)');
     eq(DMG_BUILD.extractDeveloperIdInfo('  1) 0000 "Apple Distribution: Test (1111111111)"'), null);
+  });
+});
+
+describe('BEL-432 HFS+ DMG 布局、Carbon Alias v2 与纯 JS .DS_Store 契约', () => {
+  test('buildHfsAliasV2 生成合法 HFS+ Carbon Alias v2 记录并校验入参边界', () => {
+    const alias = DMG_LAYOUT.buildHfsAliasV2({
+      volName: 'BelliedMonkey Translator',
+      volCreatedAt: new Date('2026-12-17T10:00:00Z'),
+      fileName: '.background.tiff',
+      fileInode: 42,
+      fileCreatedAt: new Date('2026-12-17T10:00:01Z'),
+    });
+    eq(alias.readUInt16BE(4), alias.length, 'alias record size 字段不匹配总长度');
+    eq(alias.readUInt16BE(6), 2, 'alias version 应为 2');
+    eq(alias.subarray(42, 44).toString('ascii'), 'H+', 'filesystem signature 应为 H+');
+    eq(alias.readUInt32BE(46), 2, 'parent CNID 应为根目录 2');
+    eq(alias.readUInt32BE(114), 42, 'file CNID 不匹配');
+    ok(alias.includes(Buffer.from('BelliedMonkey Translator:.background.tiff', 'utf8')), '缺少 Carbon HFS 路径 TLV');
+    ok(alias.includes(Buffer.from('/.background.tiff', 'utf8')), '缺少 POSIX 相对路径 TLV');
+    eq(alias.readInt16BE(alias.length - 4), -1, '缺少 -1 结束标记');
+
+    let badVol = false;
+    try {
+      DMG_LAYOUT.buildHfsAliasV2({ volName: 'x'.repeat(28), fileName: 'a', fileInode: 10 });
+    } catch (_) { badVol = true; }
+    ok(badVol, '超长 HFS+ 卷名 (>27B) 未抛错');
+
+    let badIno = false;
+    try {
+      DMG_LAYOUT.buildHfsAliasV2({ volName: 'Vol', fileName: 'a', fileInode: 0 });
+    } catch (_) { badIno = true; }
+    ok(badIno, '非法 fileInode 未抛错');
+  });
+
+  test('buildDmgDsStore 产出 16388B Bud1 B-tree，锁定 660×400 图标视图且左 App → 右 Applications', () => {
+    const plistCalls = [];
+    const ds = DMG_LAYOUT.buildDmgDsStore({
+      volName: DMG_LAYOUT.DEFAULT_VOL_NAME,
+      appName: RG.MAC_APP_NAME,
+      volCreatedAt: new Date('2026-12-17T10:00:00Z'),
+      bgInode: 25,
+      bgCreatedAt: new Date('2026-12-17T10:00:00Z'),
+      _deps: {
+        xmlPlistToBinary: (xml) => {
+          plistCalls.push(xml);
+          return Buffer.from(xml, 'utf8');
+        },
+      },
+    });
+    eq(ds.length, 4 + 16384, '.DS_Store 固定文件大小应为 16388 字节');
+    ok(DMG_LAYOUT.isValidDsStoreHeader(ds), '.DS_Store 头部魔数不合法');
+    ok(!DMG_LAYOUT.isValidDsStoreHeader(Buffer.from('short')), '短数据被误判为合法 .DS_Store');
+
+    // DSDB superblock at file offset 4 + 0x20, leaf node at 4 + 0x1000
+    eq(ds.readUInt32BE(4 + 0x20 + 8), 6, 'DSDB 记录总数应为 6');
+    eq(ds.readUInt32BE(4 + 0x1000 + 4), 6, 'leaf 节点记录数应为 6');
+    for (const tag of ['bwsp', 'icvp', 'vSrn', 'vstl', 'icnv', 'Iloc']) {
+      ok(ds.includes(Buffer.from(tag, 'ascii')), `.DS_Store 缺少结构字段 ${tag}`);
+    }
+
+    eq(plistCalls.length, 2, '应分别序列化 bwsp 与 icvp 两个 plist');
+    const [bwspXml, icvpXml] = plistCalls;
+    ok(bwspXml.includes('{{120, 140}, {660, 400}}'), 'bwsp 窗口尺寸应锁定 660×400');
+    ok(bwspXml.includes('<key>ShowSidebar</key><false/>') && bwspXml.includes('<key>ShowToolbar</key><false/>'),
+      'bwsp 未隐藏侧边栏/工具栏');
+    ok(icvpXml.includes('<key>arrangeBy</key><string>none</string>'), 'icvp 未设置 arrangeBy=none');
+    ok(icvpXml.includes('<key>iconSize</key><real>128.0</real>'), 'icvp 图标尺寸应为 128px');
+    ok(icvpXml.includes('<key>backgroundImageAlias</key>') && icvpXml.includes('<key>backgroundType</key><integer>2</integer>'),
+      'icvp 缺少 Carbon Alias 背景图配置');
+    ok(DMG_LAYOUT.DEFAULT_LAYOUT.appPos.x < DMG_LAYOUT.DEFAULT_LAYOUT.appsPos.x,
+      '布局坐标应为左 App → 右 Applications');
+  });
+
+  test('computeHfsResizeMiB 动态预留 HFS+ 元数据余量', () => {
+    eq(DMG_LAYOUT.computeHfsResizeMiB(5 * 1024 * 1024), 80);
+    ok(DMG_LAYOUT.computeHfsResizeMiB(80 * 1024 * 1024) >= 120);
+    ok(DMG_LAYOUT.computeHfsResizeMiB(200 * 1024 * 1024) >= 270);
+  });
+
+  test('assembleHfsDmg 走 HFS+ 无头链路：xattr 早于 SetFile -a C，失败仍必 detach，且零 AppleScript', () => {
+    const dir = tmpdir('mt-hfs-assemble-');
+    try {
+      const fakeApp = path.join(dir, RG.MAC_APP_NAME);
+      fs.mkdirSync(path.join(fakeApp, 'Contents', 'Resources'), { recursive: true });
+      fs.writeFileSync(path.join(fakeApp, 'Contents', 'Resources', 'AppIcon.icns'), 'fake-icns');
+      const outDmg = path.join(dir, RG.MAC_DMG_ASSET_NAME);
+
+      const runAssemble = ({ failCodesignVerify = false } = {}) => {
+        const calls = [];
+        const stubDeps = {
+          generateDmgBackgroundTiff: (p) => {
+            calls.push(['genBg', path.basename(p)]);
+            fs.writeFileSync(p, Buffer.alloc(2048, 0x4d));
+          },
+          xmlPlistToBinary: (xml) => Buffer.from(xml, 'utf8'),
+          execFileSync: (bin, args) => {
+            calls.push([bin, ...args]);
+            if (bin === 'ditto') {
+              fs.mkdirSync(args[args.length - 1], { recursive: true });
+            } else if (bin === 'hdiutil' && args[0] === 'attach') {
+              const mp = args[args.indexOf('-mountpoint') + 1];
+              fs.mkdirSync(path.join(mp, RG.MAC_APP_NAME), { recursive: true });
+              fs.writeFileSync(path.join(mp, DMG_LAYOUT.BG_FILE_NAME), Buffer.alloc(2048, 0x4d));
+            } else if (bin === 'hdiutil' && args[0] === 'convert') {
+              const out = args[args.indexOf('-o') + 1];
+              fs.writeFileSync(out, 'udzo-bytes');
+            } else if (bin === 'codesign' && args[0] === '--verify' && failCodesignVerify) {
+              throw new Error('codesign verify failed');
+            }
+            return '';
+          },
+          spawnSync: (bin, args) => {
+            calls.push([bin, ...args]);
+            return { status: 0 };
+          },
+        };
+        let err = null;
+        try {
+          DMG_LAYOUT.assembleHfsDmg({
+            appPath: fakeApp,
+            outDmg,
+            signIdentity: 'Developer ID Application: Test (ABCDE12345)',
+            _deps: stubDeps,
+          });
+        } catch (e) { err = e; }
+        return { calls, err };
+      };
+
+      // 正例：完整顺序与零弹窗契约
+      const good = runAssemble();
+      eq(good.err, null, good.err && good.err.message);
+      const createCall = good.calls.find((c) => c[0] === 'hdiutil' && c[1] === 'create');
+      ok(createCall && createCall.includes('HFS+') && createCall.includes('UDRW'), '未使用 HFS+ UDRW 创建镜像');
+      const xattrIdx = good.calls.findIndex((c) => c[0] === 'xattr' && c[1] === '-cr');
+      const setCIdx = good.calls.findIndex((c) => c[0] === 'SetFile' && c[2] === 'C');
+      const detachIdx = good.calls.findIndex((c) => c[0] === 'hdiutil' && c[1] === 'detach');
+      const convertIdx = good.calls.findIndex((c) => c[0] === 'hdiutil' && c[1] === 'convert');
+      const signIdx = good.calls.findIndex((c) => c[0] === 'codesign' && c[1] === '--force');
+      ok(xattrIdx >= 0 && setCIdx > xattrIdx, 'xattr -cr 必须在 SetFile -a C 之前执行，否则会擦掉卷图标标志');
+      ok(detachIdx > setCIdx && convertIdx > detachIdx && signIdx > convertIdx, '挂载/卸载/压缩/签名顺序不对');
+
+      // 失败路径：codesign --verify 失败时仍必须 hdiutil detach
+      const bad = runAssemble({ failCodesignVerify: true });
+      ok(bad.err && /codesign verify failed/.test(bad.err.message), '未透传 codesign 失败');
+      ok(bad.calls.some((c) => c[0] === 'hdiutil' && c[1] === 'detach'), '异常路径漏调 hdiutil detach');
+
+      // 源码禁令：严禁任何 Finder AppleScript（避免 Automation TCC 弹窗卡死）
+      const layoutSrc = fs.readFileSync(path.join(ROOT, 'scripts/lib/mac-dmg-layout.js'), 'utf8');
+      const buildSrc = fs.readFileSync(path.join(ROOT, 'scripts/build-mac-dmg.js'), 'utf8');
+      ok(!/osascript|tell application "Finder"/.test(layoutSrc.replace(/\/\/[^\n]*/g, '')),
+        'mac-dmg-layout.js 不得包含 osascript / Finder AppleScript');
+      ok(!/osascript|tell application "Finder"/.test(buildSrc.replace(/\/\/[^\n]*/g, '')),
+        'build-mac-dmg.js 不得包含 osascript / Finder AppleScript');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
