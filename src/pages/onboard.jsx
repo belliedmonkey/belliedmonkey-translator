@@ -109,7 +109,10 @@ function readSettings() {
 // notes / 音色 / 语速 的控件，覆盖会把它们全部清空。逐键走 SettingsStore.set（乐观
 // 更新 + 回声去重 + 失败回滚），最终状态与原版一次 storageSet 相同。
 async function writePatch(patch) {
-  for (const k of Object.keys(patch)) await SettingsStore.set(k, patch[k]);
+  for (const k of Object.keys(patch)) {
+    if (k.charCodeAt(0) === 95) continue;
+    await SettingsStore.set(k, patch[k]);
+  }
 }
 
 // ── 第 1 屏的三幅插图 ────────────────────────────────────────────────────────
