@@ -2504,6 +2504,7 @@ final class MTSpeechChunkBox {
     private var chunks = 0
     private var pending = 0
     private var frames = 0
+    private var audibleFrames = 0
     private var firstAt: Date?
     private var finished = false
     private var settled = false
@@ -2515,14 +2516,35 @@ final class MTSpeechChunkBox {
     init(player: AVAudioPlayerNode, rate: Double) { self.player = player; self.rate = rate }
 
     func schedule(_ samples: UnsafePointer<Float>, _ n: Int) {
-        guard n > 0, let fmt = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1),
-              let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(n)) else { return }
-        buf.frameLength = AVAudioFrameCount(n)
-        memcpy(buf.floatChannelData![0], samples, n * MemoryLayout<Float>.size)
+        guard n > 0, let fmt = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1) else { return }
+        // BEL-380：定位本块最后一个有声样本，既剔除整句缓冲末尾 0.5–1.5s 尾随静音，
+        // 也在流式分块时按实际有声尾部估算 finish() 剩余时长，避免「播放中」滞留。
+        var lastAudible = -1
+        let threshold: Float = 0.003
+        for i in stride(from: n - 1, through: 0, by: -1) {
+            if abs(samples[i]) > threshold {
+                lastAudible = i
+                break
+            }
+        }
+        let tailFrames = Int(rate * 0.12)
+        // 仅对整句大块（≥0.5s，如 Kokoro/Piper 一次产出）裁掉尾随静音；流式小块保留句间停顿。
+        let keep: Int = (n >= Int(rate * 0.5) && lastAudible >= 0) ? min(n, lastAudible + 1 + tailFrames) : n
+        guard keep > 0, let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(keep)) else { return }
+        buf.frameLength = AVAudioFrameCount(keep)
+        memcpy(buf.floatChannelData![0], samples, keep * MemoryLayout<Float>.size)
         // §0.4.1 诊断录音（2026-10-06）：TTS 合成 PCM 的采集点 —— 所有引擎（vits/kokoro/
         // 系统语音）都经这里进播放器。默认关，写失败静默。
         MTDiagAudio.shared.write(ttsStream, buf)
-        lock.lock(); chunks += 1; pending += 1; frames += n; let first = chunks == 1; if first { firstAt = Date() }; lock.unlock()
+        lock.lock()
+        let baseFrame = frames
+        chunks += 1; pending += 1; frames += keep
+        if lastAudible >= 0 {
+            audibleFrames = min(frames, baseFrame + lastAudible + 1 + tailFrames)
+        }
+        let first = chunks == 1
+        if first { firstAt = Date() }
+        lock.unlock()
         if first { DispatchQueue.main.async { self.onFirst?() } }
         // 强引用：box 是 speak() 那个队列块里的局部量，generate 一返回它就会被释放 —— 弱引用的回调
         // 与定时器全都打在 nil 上，tts-end 永远不发（2026-09-12 真机抓到：tts-start 有、tts-end 无）。
@@ -2542,11 +2564,12 @@ final class MTSpeechChunkBox {
     func finish(_ done: @escaping () -> Void) {
         lock.lock()
         onDone = done; finished = true
-        let noAudio = chunks == 0
-        let remaining = max(0, Double(frames) / rate - (firstAt.map { Date().timeIntervalSince($0) } ?? 0))
+        let readyNow = chunks == 0 || pending <= 0
+        let effectiveFrames = audibleFrames > 0 ? min(frames, audibleFrames) : frames
+        let remaining = max(0, Double(effectiveFrames) / rate - (firstAt.map { Date().timeIntervalSince($0) } ?? 0))
         lock.unlock()
-        if noAudio { settle(); return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + remaining + 0.15) { self.settle() }   // 同上：强引用
+        if readyNow { settle(); return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + remaining + 0.08) { self.settle() }   // 同上：强引用
     }
 }
 

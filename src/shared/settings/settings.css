@@ -28,6 +28,24 @@
   }
 }
 
+/* BEL-380：窄屏子页返回键自带 ‹ 箭头（aria-hidden，不改可访问名与 44pt 命中区） */
+#settings-subpage-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+#settings-subpage-back .back-chev {
+  font-size: 1.35em;
+  line-height: 1;
+  font-weight: 400;
+}
+
+/* BEL-380：软键盘 / iOS 悬浮工具栏弹出时由 keyboard-clearance.js 置位，提供可滚底部缓冲 */
+#app-settings[data-kb-open="1"],
+.options-shell[data-kb-open="1"] {
+  padding-bottom: var(--kb-pad, 0px);
+}
+
 /* ─── 2. 宽屏子页面包屑返回栏（BEL-371 A1 / 消灭宽屏下钻死胡同） ───────────── */
 #settings-wide-crumb {
   display: none;
@@ -273,6 +291,12 @@
 .options-shell .qs-row label,
 #app-settings .qs-row label {
   min-width: 5.5em;
+}
+.options-shell .qs-row > select,
+#app-settings .qs-row > select {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 #app-settings .qs-row > input {
   min-height: 44px;
@@ -614,6 +638,60 @@
 }
 #app-settings .subblock[open] > summary {
   margin-bottom: 10px;
+}
+
+/* ─── 11c. 窄屏（<720px）一键配置竖排与 URL 占位符防裁切（BEL-380） ─────────
+ * 排在 .qs-row 基础规则之后确保层叠胜出；宽屏（≥720px iPad / Mac）不受影响。 */
+@media (max-width: 719.98px) {
+  .options-shell .qs-row:not([hidden]),
+  #app-settings .qs-row:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .options-shell .qs-row label,
+  #app-settings .qs-row label {
+    min-width: 0;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  /* 覆盖 quick-setup-view.jsx 注入的 flex: 1 1 8em（竖排下会把主轴高度撑成 128px） */
+  .options-shell .qs-row > select,
+  .options-shell .qs-row > input,
+  #app-settings .qs-row > select,
+  #app-settings .qs-row > input {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    min-height: 44px;
+  }
+  .options-shell .qs-row > select,
+  #app-settings .qs-row > select {
+    padding: 10px 34px 10px 14px;
+    font-size: 14px;
+  }
+  .options-shell .qs-row > input,
+  #app-settings .qs-row > input {
+    padding: 10px 14px;
+    font-size: max(16px, 1rem);
+  }
+  .options-shell .qs-row > input::placeholder,
+  #app-settings .qs-row > input::placeholder {
+    font-size: 13.5px;
+    text-overflow: ellipsis;
+  }
+  /* 窄屏 URL 输入框保持 16px 防 iOS 聚焦缩放，占位符收 12px 完整展示示例地址 */
+  .options-shell input[type="url"],
+  #app-settings input[type="url"] {
+    padding-inline: 14px;
+  }
+  .options-shell input[type="url"]::placeholder,
+  #app-settings input[type="url"]::placeholder {
+    font-size: 12px;
+    text-overflow: ellipsis;
+  }
 }
 
 /* ─── 12. 宽屏（≥720px：iPad 触控 & Mac/扩展共用） ────────────────────────── */

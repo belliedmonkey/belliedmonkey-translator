@@ -628,6 +628,34 @@ var LearnTTS = (() => {
 
   let webAudioCtx = null;
   let currentNode = null;
+  let currentEndTimer = null;
+
+  // BEL-380：测出 AudioBuffer 实际有声尾部，剔除云端 TTS 合成文件末尾长达 0.5–1.5s 的尾随静音，
+  // 并在 iOS WKWebView 延迟派发 AudioBufferSourceNode.onended 时配合 AudioContext.currentTime 精准收尾。
+  // 全缓冲静音（例如单测合成夹具）保留原长，不把 100% 静音夹具裁成 0。
+  function audibleDurationOf(audioBuffer, threshold = 0.003, tailSec = 0.12) {
+    if (!audioBuffer) return 0;
+    const raw = Number(audioBuffer.duration) || 0;
+    const sr = Number(audioBuffer.sampleRate) || 0;
+    const len = Number(audioBuffer.length) || 0;
+    const chs = Number(audioBuffer.numberOfChannels) || 0;
+    if (!sr || !len || !chs || typeof audioBuffer.getChannelData !== 'function') return raw;
+    let lastAudible = -1;
+    for (let c = 0; c < chs; c++) {
+      let data;
+      try { data = audioBuffer.getChannelData(c); } catch (_) { continue; }
+      if (!data || !data.length) continue;
+      for (let i = data.length - 1; i > lastAudible; i--) {
+        if (Math.abs(data[i]) > threshold) {
+          lastAudible = i;
+          break;
+        }
+      }
+    }
+    if (lastAudible < 0) return raw;
+    const trimmed = (lastAudible + 1) / sr + tailSec;
+    return raw > 0 ? Math.min(raw, trimmed) : trimmed;
+  }
 
   function driveActiveNow() {
     try {
@@ -676,6 +704,10 @@ var LearnTTS = (() => {
         speechSynthesis.cancel();
       }
     } catch (_) {}
+    if (currentEndTimer) {
+      clearTimeout(currentEndTimer);
+      currentEndTimer = null;
+    }
     if (currentNode) {
       const n = currentNode;
       currentNode = null;
@@ -892,21 +924,72 @@ var LearnTTS = (() => {
           } else if (hasNativeMicMute()) {
             startDelay = 0.14;
           }
+          const rawDur = Number(decoded && decoded.duration) || 0;
+          const playDur = audibleDurationOf(decoded);
+          const rate = Math.max(0.25, Number(cfg.rate) || 1);
+          const startClock = Number(webAudioCtx.currentTime) || 0;
+          const startAt = startDelay ? startClock + startDelay : startClock;
           const src = webAudioCtx.createBufferSource();
           src.buffer = decoded;
-          src.playbackRate.value = cfg.rate || 1;
+          src.playbackRate.value = rate;
           src.connect(webAudioCtx.destination);
           currentNode = src;
           let doneResolve;
           const done = new Promise((resolve) => { doneResolve = resolve; });
           currentDone = doneResolve;
-          src.onended = () => {
+          let finished = false;
+          let endTimer = null;
+          const finishOnce = () => {
+            if (finished) return;
+            finished = true;
+            if (endTimer) {
+              clearTimeout(endTimer);
+              if (currentEndTimer === endTimer) currentEndTimer = null;
+              endTimer = null;
+            }
             if (currentNode === src) { currentNode = null; nativeMicMute(false); }
+            try { src.onended = null; src.stop(0); } catch (_) {}
             try { src.disconnect(); } catch (_) {}
+            if (currentDone === doneResolve) currentDone = null;
             doneResolve();
           };
+          src.onended = finishOnce;
           nativeMicMute(true);
-          src.start(startDelay ? webAudioCtx.currentTime + startDelay : 0);
+          if (playDur > 0 && rawDur > 0 && playDur < rawDur - 0.05) {
+            src.start(startDelay ? startAt : 0, 0, playDur);
+          } else {
+            src.start(startDelay ? startAt : 0);
+          }
+          // BEL-380：以 AudioContext.currentTime（硬件音频时钟）守卫播放完成，避免 WKWebView
+          // 延迟 1.5–2.5s 才派发 onended 导致「播放中」与禁用态久拖不消。
+          if (playDur > 0 && Number.isFinite(startClock)) {
+            const endAt = startAt + playDur / rate;
+            let prevClock = startClock;
+            let stalledChecks = 0;
+            const armGuard = () => {
+              if (finished || currentNode !== src) return;
+              const nowClock = Number(webAudioCtx && webAudioCtx.currentTime);
+              if (!Number.isFinite(nowClock)) return;
+              const remSec = endAt - nowClock;
+              if (remSec <= 0.02) {
+                finishOnce();
+                return;
+              }
+              if (nowClock <= prevClock) {
+                stalledChecks += 1;
+                if (stalledChecks >= 2) return; // 静态 mock / 暂停上下文交给 src.onended
+              } else {
+                prevClock = nowClock;
+                stalledChecks = 0;
+              }
+              const waitMs = Math.max(30, Math.ceil((remSec + 0.06) * 1000));
+              endTimer = setTimeout(armGuard, waitMs);
+              currentEndTimer = endTimer;
+            };
+            const initialMs = Math.max(40, Math.ceil((startDelay + playDur / rate + 0.06) * 1000));
+            endTimer = setTimeout(armGuard, initialMs);
+            currentEndTimer = endTimer;
+          }
           return { ok: true, engine: e.id, cached: got.cached, done };
         }
       } catch (_) {
@@ -1055,7 +1138,7 @@ var LearnTTS = (() => {
   }
 
   return {
-    DEFAULTS, sniffAudioType,
+    DEFAULTS, sniffAudioType, audibleDurationOf,
     configure, engines, engineById, engine,
     loadVoices, onVoicesChanged, pickVoice, resolveVoice, voiceQuality, scriptLang, baseLang, undLang, cacheKey,
     getAudio, prefetch, speak, stop, available, test, reason,

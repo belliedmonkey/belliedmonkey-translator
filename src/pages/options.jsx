@@ -295,6 +295,10 @@ function Options() {
   const ttsClearedRef = useRef(false);
   const notesClearedRef = useRef(false);
   const sttClearedRef = useRef(false);
+  const chatModelClearedRef = useRef(false);
+  const ttsModelClearedRef = useRef(false);
+  const notesModelClearedRef = useRef(false);
+  const sttModelClearedRef = useRef(false);
   const grantBusyRef = useRef(false);
   const grantUnavailableRef = useRef(false);
   const busyIds = useRef(new Set());
@@ -838,9 +842,12 @@ function Options() {
     await flushPending();
     const cleared = chatClearedRef.current;
     chatClearedRef.current = false;
+    const clearedModel = chatModelClearedRef.current;
+    chatModelClearedRef.current = false;
     await SettingsStore.set('engineChosen', 1);
     const patch = { provider: el.value };
-    if (cleared) patch.apiBaseUrl = '';
+    if (cleared || clearedModel) patch.apiBaseUrl = '';
+    if (clearedModel) patch.apiModel = '';
     await SettingsStore.setMany(patch);
     if (chatCoreRef.current) chatCoreRef.current.paint();
     maybeTrackEngineSet();
@@ -852,8 +859,11 @@ function Options() {
     await flushPending();
     const cleared = ttsClearedRef.current;
     ttsClearedRef.current = false;
+    const clearedModel = ttsModelClearedRef.current;
+    ttsModelClearedRef.current = false;
     const patch = { ttsEngine: el.value, ttsVoice: '' };
-    if (cleared) patch.ttsBaseUrl = '';
+    if (cleared || clearedModel) patch.ttsBaseUrl = '';
+    if (clearedModel) patch.ttsModel = '';
     // 选定朗读引擎时若语音关闭则默认开启「辅助朗读」，避免配完仍静默无声。
     if (el.value && (sRef.current.ttsMode || 'off') === 'off') patch.ttsMode = 'assist';
     await SettingsStore.setMany(patch);
@@ -866,10 +876,15 @@ function Options() {
     const clearedRef = group === 'notes' ? notesClearedRef : sttClearedRef;
     const cleared = clearedRef.current;
     clearedRef.current = false;
+    const modelClearedRef = group === 'notes' ? notesModelClearedRef : sttModelClearedRef;
+    const clearedModel = modelClearedRef.current;
+    modelClearedRef.current = false;
     const engineKey = group === 'notes' ? 'notesProvider' : 'sttEngine';
     const baseKey = group === 'notes' ? 'notesBaseUrl' : 'sttBaseUrl';
+    const modelKey = group === 'notes' ? 'notesModel' : 'sttModel';
     const patch = { [engineKey]: el.value };
-    if (cleared) patch[baseKey] = '';
+    if (cleared || clearedModel) patch[baseKey] = '';
+    if (clearedModel) patch[modelKey] = '';
     await SettingsStore.setMany(patch);
     if (group === 'notes' && notesCoreHandleRef.current) notesCoreHandleRef.current.paint();
     if (group === 'stt' && sttCoreHandleRef.current) sttCoreHandleRef.current.paint();
@@ -922,11 +937,12 @@ function Options() {
         slot, t, head: false, eye: true, values,
         entries: entriesFn ? entriesFn() : undefined,
         onChange: (patch) => {
-          const baseKey = slot === 'chat' ? 'apiBaseUrl' : slot === 'tts' ? 'ttsBaseUrl'
-            : slot === 'notes' ? 'notesBaseUrl' : 'sttBaseUrl';
           const flag = slot === 'chat' ? chatClearedRef : slot === 'tts' ? ttsClearedRef
             : slot === 'notes' ? notesClearedRef : sttClearedRef;
-          if (baseKey in patch && patch[baseKey] === '') flag.current = true;
+          const mFlag = slot === 'chat' ? chatModelClearedRef : slot === 'tts' ? ttsModelClearedRef
+            : slot === 'notes' ? notesModelClearedRef : sttModelClearedRef;
+          if (patch && patch._clearedBase) flag.current = true;
+          if (patch && (patch._clearedModel || patch._switchedEngine)) mFlag.current = true;
         },
       });
       if (slot === 'chat') {
@@ -1458,10 +1474,15 @@ function Options() {
       setTestTtsNote(r.ok ? t('tts_test_ok', '播放中') : ('✗ ' + LearnTTS.reason(r.reason, t)));
       if (r.ok) {
         setTimeout(() => setTtsCacheTick((x) => x + 1), 1500);
-        await Promise.race([
-          (r.done || Promise.resolve()).catch(() => {}),
-          new Promise((res) => setTimeout(res, 15000)),
-        ]);
+        let guardTimer = null;
+        try {
+          await Promise.race([
+            (r.done || Promise.resolve()).catch(() => {}),
+            new Promise((res) => { guardTimer = setTimeout(res, 15000); }),
+          ]);
+        } finally {
+          if (guardTimer) clearTimeout(guardTimer);
+        }
         const left = Math.max(0, 600 - (Date.now() - playAt));
         if (left === 0) setTestTtsNote('');
         else setTimeout(() => setTestTtsNote(''), left);

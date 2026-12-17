@@ -12,7 +12,7 @@
 //   · 支持可选自检按钮（onTest / onTestResult）与 syncValues() 无重建回填。
 //   · 零 innerHTML / 零裸 hex。
 
-import { SLOTS, fieldLabels, visibility, populate, injectStyle } from './engine-fields.js';
+import { SLOTS, fieldLabels, visibility, populate, modelOnEngineSwitch, injectStyle } from './engine-fields.js';
 import Registry from '../lib/registry.js';
 
 function createEyeButton(doc, id, titleText, inputEl) {
@@ -95,6 +95,7 @@ export function render(container, opts) {
     sentinel: sentinelOf(),
     deviceOk: curDeviceOk,
   });
+  let lastEngineId = sel.value;
   engineRow.append(engineLabel, sel);
   box.append(engineRow);
 
@@ -185,6 +186,7 @@ export function render(container, opts) {
       sentinel: so.sentinel !== undefined ? so.sentinel : sentinelOf(),
       deviceOk: curDeviceOk,
     });
+    lastEngineId = sel.value;
     if (keys.key in nv) rows.key.input.value = nv[keys.key] || '';
     if (keys.baseUrl in nv) rows.baseUrl.input.value = nv[keys.baseUrl] || '';
     if (keys.model in nv) rows.model.input.value = nv[keys.model] || '';
@@ -192,10 +194,24 @@ export function render(container, opts) {
   }
 
   sel.addEventListener('change', () => {
-    const hadBase = !!rows.baseUrl.input.value.trim();
-    rows.baseUrl.input.value = '';
+    const prevEngine = lastEngineId;
+    const nextEngine = sel.value;
+    lastEngineId = nextEngine;
+    const switched = prevEngine !== nextEngine;
+    const hadBase = switched && !!rows.baseUrl.input.value.trim();
+    if (switched) rows.baseUrl.input.value = '';
+    const mRes = modelOnEngineSwitch(prevEngine, nextEngine, rows.model.input.value);
+    if (switched) rows.model.input.value = mRes.value;
     paint();
-    emit({ [keys.engine]: sel.value, [keys.baseUrl]: '', _clearedBase: hadBase });
+    const patch = { [keys.engine]: nextEngine };
+    if (switched) {
+      patch[keys.baseUrl] = '';
+      patch[keys.model] = mRes.value;
+      patch._switchedEngine = true;
+    }
+    if (hadBase) patch._clearedBase = true;
+    if (mRes.cleared) patch._clearedModel = true;
+    emit(patch);
   });
 
   // 可选自检按钮

@@ -1415,7 +1415,8 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 #app-settings #settings-title { margin: 4px 16px 0; font-size: 34px; line-height: 1.15; font-weight: 700; color: var(--text); }
 #settings-subpage-head { display: flex; flex-direction: column; gap: 4px; padding: 0 16px; }
 #settings-subpage-back {
-  align-self: flex-start; background: none; border: 0; color: var(--link);
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 3px;
+  background: none; border: 0; color: var(--link);
   font: inherit; font-size: 17px; min-height: 44px; padding: 0; cursor: pointer;
   text-decoration: none;
 }
@@ -2039,8 +2040,25 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
 .today .counts { font-size: 0.85rem; }
 /* 深色也要够看：--accent-deep 有 dark 变体（#8c491a → #f6a06b）。写死 #7a4318 时
    深色底上只有 1.84:1（2026-10-02 深浅两色扫描 test:app 抓到）。 */
-.today .row #review { background: color-mix(in oklab, #c67139 14%, transparent); color: var(--accent-deep); border: 0; min-height: 40px; }
+.today .row #review { background: color-mix(in oklab, #c67139 14%, transparent); color: var(--accent-deep); border: 0; min-height: 44px; }
 .today .today-bar { height: 4px; }
+.heroes-need:not(:has(*:not([hidden]))) { margin: 0; }
+
+/* BEL-380：窄屏首页（<720px，如 393×852 iPhone）收紧主角卡与复习卡纵向节奏，
+   让「今天待复习」完整落在首屏折叠线内，同时维持 J15 等高常量与 ≥44pt 触控命中区；
+   宽屏（≥720px iPad / Mac）继续走上方 220px 双列规则不受影响。 */
+@media (max-width: 719.98px) {
+  #signed-in .status { margin: 2px 0 8px; min-height: 28px; }
+  #signed-in .status-text { padding-top: 6px; }
+  #signed-in .heroes { gap: 10px; margin: 0 0 8px; }
+  #signed-in .status[hidden] + #packs-pending[hidden] + .heroes { margin-top: 10px; }
+  #app-listen-entry, #app-subs-entry { height: 204px; padding: 14px 16px; }
+  #app-listen-entry .mode-icon, #app-subs-entry .mode-icon { margin-bottom: 8px; }
+  #app-listen-entry .mode-desc, #app-subs-entry .mode-desc { margin-top: 4px; }
+  .today .counts { gap: 8px 20px; }
+  .today .counts .count-due b { font-size: 2.75rem; }
+  .today .row button { min-height: 44px; padding: 10px 16px; }
+}
 
 /* 文档分区（J11）：与「听」分开。 */
 .docs { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; }
