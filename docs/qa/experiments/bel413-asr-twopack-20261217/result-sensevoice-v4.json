@@ -1,0 +1,2373 @@
+{
+  "schema": "belliedmonkey.bel413-sensevoice-v4-eval.v1",
+  "bestEpoch": 2,
+  "bestVariant": "raw",
+  "bestDev": {
+    "clean": {
+      "zh": 12.34,
+      "en": 7.2,
+      "ja": 14.99,
+      "ko": 5.75,
+      "yue": 37.4,
+      "macroAvgPct": 15.54
+    },
+    "vol58_pip": {
+      "zh": 18.7,
+      "en": 16.97,
+      "ja": 21.2,
+      "ko": 12.1,
+      "yue": 40.0,
+      "macroAvgPct": 21.79
+    },
+    "vol38_quiet": {
+      "zh": 23.36,
+      "en": 24.17,
+      "ja": 23.62,
+      "ko": 17.36,
+      "yue": 43.03,
+      "macroAvgPct": 26.31
+    },
+    "noise5db_babble": {
+      "zh": 18.48,
+      "en": 19.37,
+      "ja": 18.92,
+      "ko": 12.84,
+      "yue": 41.3,
+      "macroAvgPct": 22.18
+    },
+    "conv12": {
+      "clean": {
+        "zh": 10.42,
+        "en": 6.35
+      },
+      "vol58_pip": {
+        "zh": 9.38,
+        "en": 9.52
+      },
+      "vol38_quiet": {
+        "zh": 13.54,
+        "en": 11.11
+      }
+    }
+  },
+  "int8Bytes": 239234107,
+  "int8Sha256": "7c7e256e341cd1a30a9d2c24c7ec3323a8e080e63764d407f851d6a9cdc70bcc",
+  "totalWallSec": 3075.5,
+  "history": [
+    {
+      "epoch": 0,
+      "dev": {
+        "clean": {
+          "zh": 12.83,
+          "en": 7.28,
+          "ja": 13.12,
+          "ko": 5.93,
+          "yue": 37.66,
+          "macroAvgPct": 15.36
+        },
+        "vol58_pip": {
+          "zh": 19.63,
+          "en": 18.63,
+          "ja": 20.65,
+          "ko": 13.45,
+          "yue": 41.3,
+          "macroAvgPct": 22.73
+        },
+        "vol38_quiet": {
+          "zh": 23.25,
+          "en": 25.58,
+          "ja": 26.04,
+          "ko": 18.7,
+          "yue": 43.64,
+          "macroAvgPct": 27.44
+        },
+        "noise5db_babble": {
+          "zh": 20.61,
+          "en": 21.69,
+          "ja": 30.94,
+          "ko": 16.32,
+          "yue": 42.42,
+          "macroAvgPct": 26.4
+        },
+        "conv12": {
+          "clean": {
+            "zh": 8.33,
+            "en": 6.35
+          },
+          "vol58_pip": {
+            "zh": 9.38,
+            "en": 7.94
+          },
+          "vol38_quiet": {
+            "zh": 12.5,
+            "en": 12.7
+          }
+        }
+      }
+    },
+    {
+      "epoch": 1,
+      "raw": {
+        "clean": {
+          "zh": 12.5,
+          "en": 6.87,
+          "ja": 15.19,
+          "ko": 5.5,
+          "yue": 37.32,
+          "macroAvgPct": 15.48
+        },
+        "vol58_pip": {
+          "zh": 18.64,
+          "en": 17.72,
+          "ja": 23.55,
+          "ko": 12.1,
+          "yue": 41.13,
+          "macroAvgPct": 22.63
+        },
+        "vol38_quiet": {
+          "zh": 23.79,
+          "en": 25.25,
+          "ja": 25.41,
+          "ko": 17.73,
+          "yue": 43.29,
+          "macroAvgPct": 27.09
+        },
+        "noise5db_babble": {
+          "zh": 17.87,
+          "en": 20.36,
+          "ja": 19.41,
+          "ko": 13.45,
+          "yue": 41.73,
+          "macroAvgPct": 22.56
+        },
+        "conv12": {
+          "clean": {
+            "zh": 8.33,
+            "en": 6.35
+          },
+          "vol58_pip": {
+            "zh": 9.38,
+            "en": 9.52
+          },
+          "vol38_quiet": {
+            "zh": 11.46,
+            "en": 12.7
+          }
+        }
+      },
+      "ema": {
+        "clean": {
+          "zh": 12.39,
+          "en": 6.95,
+          "ja": 14.16,
+          "ko": 5.32,
+          "yue": 37.32,
+          "macroAvgPct": 15.23
+        },
+        "vol58_pip": {
+          "zh": 19.13,
+          "en": 17.38,
+          "ja": 22.93,
+          "ko": 12.16,
+          "yue": 40.52,
+          "macroAvgPct": 22.42
+        },
+        "vol38_quiet": {
+          "zh": 23.57,
+          "en": 24.59,
+          "ja": 27.42,
+          "ko": 17.24,
+          "yue": 43.29,
+          "macroAvgPct": 27.22
+        },
+        "noise5db_babble": {
+          "zh": 18.86,
+          "en": 19.87,
+          "ja": 20.1,
+          "ko": 12.65,
+          "yue": 41.3,
+          "macroAvgPct": 22.56
+        },
+        "conv12": {
+          "clean": {
+            "zh": 8.33,
+            "en": 6.35
+          },
+          "vol58_pip": {
+            "zh": 9.38,
+            "en": 9.52
+          },
+          "vol38_quiet": {
+            "zh": 11.46,
+            "en": 15.87
+          }
+        }
+      }
+    },
+    {
+      "epoch": 2,
+      "raw": {
+        "clean": {
+          "zh": 12.34,
+          "en": 7.2,
+          "ja": 14.99,
+          "ko": 5.75,
+          "yue": 37.4,
+          "macroAvgPct": 15.54
+        },
+        "vol58_pip": {
+          "zh": 18.7,
+          "en": 16.97,
+          "ja": 21.2,
+          "ko": 12.1,
+          "yue": 40.0,
+          "macroAvgPct": 21.79
+        },
+        "vol38_quiet": {
+          "zh": 23.36,
+          "en": 24.17,
+          "ja": 23.62,
+          "ko": 17.36,
+          "yue": 43.03,
+          "macroAvgPct": 26.31
+        },
+        "noise5db_babble": {
+          "zh": 18.48,
+          "en": 19.37,
+          "ja": 18.92,
+          "ko": 12.84,
+          "yue": 41.3,
+          "macroAvgPct": 22.18
+        },
+        "conv12": {
+          "clean": {
+            "zh": 10.42,
+            "en": 6.35
+          },
+          "vol58_pip": {
+            "zh": 9.38,
+            "en": 9.52
+          },
+          "vol38_quiet": {
+            "zh": 13.54,
+            "en": 11.11
+          }
+        }
+      },
+      "ema": {
+        "clean": {
+          "zh": 12.23,
+          "en": 7.12,
+          "ja": 14.99,
+          "ko": 5.75,
+          "yue": 37.49,
+          "macroAvgPct": 15.52
+        },
+        "vol58_pip": {
+          "zh": 18.53,
+          "en": 17.22,
+          "ja": 21.55,
+          "ko": 12.53,
+          "yue": 40.17,
+          "macroAvgPct": 22.0
+        },
+        "vol38_quiet": {
+          "zh": 23.41,
+          "en": 24.25,
+          "ja": 24.17,
+          "ko": 17.42,
+          "yue": 42.94,
+          "macroAvgPct": 26.44
+        },
+        "noise5db_babble": {
+          "zh": 18.37,
+          "en": 19.04,
+          "ja": 20.3,
+          "ko": 13.02,
+          "yue": 41.13,
+          "macroAvgPct": 22.37
+        },
+        "conv12": {
+          "clean": {
+            "zh": 10.42,
+            "en": 6.35
+          },
+          "vol58_pip": {
+            "zh": 9.38,
+            "en": 9.52
+          },
+          "vol38_quiet": {
+            "zh": 13.54,
+            "en": 11.11
+          }
+        }
+      }
+    }
+  ],
+  "baseline": {
+    "tag": "shipped_int8",
+    "modelPath": "/content/bel413_probe/shipped/model.int8.onnx",
+    "fleurs": {
+      "clean": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1248,
+          "ratePct": 12.48,
+          "errors": 375,
+          "refUnits": 3004,
+          "sub": 94,
+          "del": 273,
+          "ins": 8,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.0753,
+          "ratePct": 7.53,
+          "errors": 151,
+          "refUnits": 2005,
+          "sub": 120,
+          "del": 20,
+          "ins": 11,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "ja": {
+          "metric": "cer",
+          "rate": 0.1242,
+          "ratePct": 12.42,
+          "errors": 441,
+          "refUnits": 3550,
+          "sub": 173,
+          "del": 197,
+          "ins": 71,
+          "emptyHyps": 0,
+          "n": 96
+        },
+        "ko": {
+          "metric": "cer",
+          "rate": 0.0801,
+          "ratePct": 8.01,
+          "errors": 290,
+          "refUnits": 3619,
+          "sub": 112,
+          "del": 80,
+          "ins": 98,
+          "emptyHyps": 0,
+          "n": 99
+        },
+        "yue": {
+          "metric": "cer",
+          "rate": 0.3665,
+          "ratePct": 36.65,
+          "errors": 1078,
+          "refUnits": 2941,
+          "sub": 1011,
+          "del": 16,
+          "ins": 51,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "macroAvgPct": 15.42
+      },
+      "vol58_pip": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1761,
+          "ratePct": 17.61,
+          "errors": 529,
+          "refUnits": 3004,
+          "sub": 219,
+          "del": 295,
+          "ins": 15,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.1651,
+          "ratePct": 16.51,
+          "errors": 331,
+          "refUnits": 2005,
+          "sub": 251,
+          "del": 51,
+          "ins": 29,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "ja": {
+          "metric": "cer",
+          "rate": 0.1749,
+          "ratePct": 17.49,
+          "errors": 621,
+          "refUnits": 3550,
+          "sub": 322,
+          "del": 210,
+          "ins": 89,
+          "emptyHyps": 0,
+          "n": 96
+        },
+        "ko": {
+          "metric": "cer",
+          "rate": 0.1572,
+          "ratePct": 15.72,
+          "errors": 569,
+          "refUnits": 3619,
+          "sub": 313,
+          "del": 116,
+          "ins": 140,
+          "emptyHyps": 0,
+          "n": 99
+        },
+        "yue": {
+          "metric": "cer",
+          "rate": 0.4063,
+          "ratePct": 40.63,
+          "errors": 1195,
+          "refUnits": 2941,
+          "sub": 1119,
+          "del": 22,
+          "ins": 54,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "macroAvgPct": 21.59
+      },
+      "vol38_quiet": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.2297,
+          "ratePct": 22.97,
+          "errors": 690,
+          "refUnits": 3004,
+          "sub": 356,
+          "del": 322,
+          "ins": 12,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.2544,
+          "ratePct": 25.44,
+          "errors": 510,
+          "refUnits": 2005,
+          "sub": 384,
+          "del": 88,
+          "ins": 38,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "ja": {
+          "metric": "cer",
+          "rate": 0.2248,
+          "ratePct": 22.48,
+          "errors": 798,
+          "refUnits": 3550,
+          "sub": 446,
+          "del": 255,
+          "ins": 97,
+          "emptyHyps": 0,
+          "n": 96
+        },
+        "ko": {
+          "metric": "cer",
+          "rate": 0.2114,
+          "ratePct": 21.14,
+          "errors": 765,
+          "refUnits": 3619,
+          "sub": 459,
+          "del": 163,
+          "ins": 143,
+          "emptyHyps": 0,
+          "n": 99
+        },
+        "yue": {
+          "metric": "cer",
+          "rate": 0.4277,
+          "ratePct": 42.77,
+          "errors": 1258,
+          "refUnits": 2941,
+          "sub": 1172,
+          "del": 28,
+          "ins": 58,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "macroAvgPct": 26.96
+      },
+      "noise5db_babble": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1891,
+          "ratePct": 18.91,
+          "errors": 568,
+          "refUnits": 3004,
+          "sub": 257,
+          "del": 297,
+          "ins": 14,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.1716,
+          "ratePct": 17.16,
+          "errors": 344,
+          "refUnits": 2005,
+          "sub": 265,
+          "del": 56,
+          "ins": 23,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "ja": {
+          "metric": "cer",
+          "rate": 0.2268,
+          "ratePct": 22.68,
+          "errors": 805,
+          "refUnits": 3550,
+          "sub": 419,
+          "del": 115,
+          "ins": 271,
+          "emptyHyps": 0,
+          "n": 96
+        },
+        "ko": {
+          "metric": "cer",
+          "rate": 0.1854,
+          "ratePct": 18.54,
+          "errors": 671,
+          "refUnits": 3619,
+          "sub": 362,
+          "del": 164,
+          "ins": 145,
+          "emptyHyps": 0,
+          "n": 99
+        },
+        "yue": {
+          "metric": "cer",
+          "rate": 0.4332,
+          "ratePct": 43.32,
+          "errors": 1274,
+          "refUnits": 2941,
+          "sub": 1169,
+          "del": 58,
+          "ins": 47,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "macroAvgPct": 24.12
+      }
+    },
+    "cv17": {
+      "clean": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1117,
+          "ratePct": 11.17,
+          "errors": 132,
+          "refUnits": 1182,
+          "sub": 95,
+          "del": 36,
+          "ins": 1,
+          "emptyHyps": 0,
+          "n": 80
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.1847,
+          "ratePct": 18.47,
+          "errors": 138,
+          "refUnits": 747,
+          "sub": 111,
+          "del": 16,
+          "ins": 11,
+          "emptyHyps": 0,
+          "n": 80
+        },
+        "ja": {
+          "metric": "cer",
+          "rate": 0.2294,
+          "ratePct": 22.94,
+          "errors": 549,
+          "refUnits": 2393,
+          "sub": 273,
+          "del": 207,
+          "ins": 69,
+          "emptyHyps": 1,
+          "n": 80
+        },
+        "ko": {
+          "metric": "cer",
+          "rate": 0.0911,
+          "ratePct": 9.11,
+          "errors": 160,
+          "refUnits": 1757,
+          "sub": 118,
+          "del": 28,
+          "ins": 14,
+          "emptyHyps": 0,
+          "n": 80
+        },
+        "macroAvgPct": 15.42
+      },
+      "vol38_quiet": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.2149,
+          "ratePct": 21.49,
+          "errors": 254,
+          "refUnits": 1182,
+          "sub": 219,
+          "del": 31,
+          "ins": 4,
+          "emptyHyps": 0,
+          "n": 80
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.4752,
+          "ratePct": 47.52,
+          "errors": 355,
+          "refUnits": 747,
+          "sub": 281,
+          "del": 63,
+          "ins": 11,
+          "emptyHyps": 0,
+          "n": 80
+        },
+        "ja": {
+          "metric": "cer",
+          "rate": 0.397,
+          "ratePct": 39.7,
+          "errors": 950,
+          "refUnits": 2393,
+          "sub": 548,
+          "del": 353,
+          "ins": 49,
+          "emptyHyps": 0,
+          "n": 80
+        },
+        "ko": {
+          "metric": "cer",
+          "rate": 0.3722,
+          "ratePct": 37.22,
+          "errors": 654,
+          "refUnits": 1757,
+          "sub": 449,
+          "del": 176,
+          "ins": 29,
+          "emptyHyps": 0,
+          "n": 80
+        },
+        "macroAvgPct": 36.48
+      }
+    },
+    "ascend": {
+      "zh": {
+        "clean": {
+          "metric": "mer",
+          "rate": 0.1698,
+          "ratePct": 16.98,
+          "errors": 490,
+          "refUnits": 2885,
+          "sub": 310,
+          "del": 99,
+          "ins": 81,
+          "emptyHyps": 0,
+          "n": 200
+        },
+        "vol58_pip": {
+          "metric": "mer",
+          "rate": 0.3407,
+          "ratePct": 34.07,
+          "errors": 983,
+          "refUnits": 2885,
+          "sub": 632,
+          "del": 209,
+          "ins": 142,
+          "emptyHyps": 0,
+          "n": 200
+        },
+        "vol38_quiet": {
+          "metric": "mer",
+          "rate": 0.4194,
+          "ratePct": 41.94,
+          "errors": 1210,
+          "refUnits": 2885,
+          "sub": 772,
+          "del": 268,
+          "ins": 170,
+          "emptyHyps": 0,
+          "n": 200
+        },
+        "bm_m3_6": {
+          "clean": {
+            "metric": "mer",
+            "rate": 0.3902,
+            "ratePct": 39.02,
+            "errors": 16,
+            "refUnits": 41,
+            "sub": 13,
+            "del": 2,
+            "ins": 1,
+            "emptyHyps": 0,
+            "n": 6,
+            "details": [
+              {
+                "id": "00004",
+                "ref": "呃what's the呃",
+                "hyp": "呃我死的。"
+              },
+              {
+                "id": "00009",
+                "ref": "no我专业是那个i s m information systems management",
+                "hyp": "那我就按是那个ISM information systems management。"
+              },
+              {
+                "id": "00028",
+                "ref": "ok福建",
+                "hyp": "ok附件。"
+              },
+              {
+                "id": "00055",
+                "ref": "um运动啊男生一般不都喜欢运动",
+                "hyp": "嗯，运动啊男生一般不都喜欢运动。"
+              },
+              {
+                "id": "00066",
+                "ref": "哦这么technical",
+                "hyp": "哦，这么tenical的。"
+              },
+              {
+                "id": "00068",
+                "ref": "computer languages是",
+                "hyp": "computer language规。"
+              }
+            ]
+          },
+          "vol38_quiet": {
+            "metric": "mer",
+            "rate": 0.8293,
+            "ratePct": 82.93,
+            "errors": 34,
+            "refUnits": 41,
+            "sub": 22,
+            "del": 4,
+            "ins": 8,
+            "emptyHyps": 0,
+            "n": 6,
+            "details": [
+              {
+                "id": "00004",
+                "ref": "呃what's the呃",
+                "hyp": "那我死了吧。"
+              },
+              {
+                "id": "00009",
+                "ref": "no我专业是那个i s m information systems management",
+                "hyp": "你知道我专的是那个ISNin安觉的吗？"
+              },
+              {
+                "id": "00028",
+                "ref": "ok福建",
+                "hyp": "嗯。"
+              },
+              {
+                "id": "00055",
+                "ref": "um运动啊男生一般不都喜欢运动",
+                "hyp": "嗯，运动啊，男生应要喝选欢运动。"
+              },
+              {
+                "id": "00066",
+                "ref": "哦这么technical",
+                "hyp": "哦，这种才挺够。"
+              },
+              {
+                "id": "00068",
+                "ref": "computer languages是",
+                "hyp": "可Q都没有电。"
+              }
+            ]
+          }
+        }
+      },
+      "auto": {
+        "clean": {
+          "metric": "mer",
+          "rate": 0.1608,
+          "ratePct": 16.08,
+          "errors": 464,
+          "refUnits": 2885,
+          "sub": 293,
+          "del": 102,
+          "ins": 69,
+          "emptyHyps": 0,
+          "n": 200
+        },
+        "vol58_pip": {
+          "metric": "mer",
+          "rate": 0.3251,
+          "ratePct": 32.51,
+          "errors": 938,
+          "refUnits": 2885,
+          "sub": 548,
+          "del": 291,
+          "ins": 99,
+          "emptyHyps": 0,
+          "n": 200
+        },
+        "vol38_quiet": {
+          "metric": "mer",
+          "rate": 0.4062,
+          "ratePct": 40.62,
+          "errors": 1172,
+          "refUnits": 2885,
+          "sub": 672,
+          "del": 397,
+          "ins": 103,
+          "emptyHyps": 1,
+          "n": 200
+        },
+        "bm_m3_6": {
+          "clean": {
+            "metric": "mer",
+            "rate": 0.439,
+            "ratePct": 43.9,
+            "errors": 18,
+            "refUnits": 41,
+            "sub": 13,
+            "del": 5,
+            "ins": 0,
+            "emptyHyps": 0,
+            "n": 6,
+            "details": [
+              {
+                "id": "00004",
+                "ref": "呃what's the呃",
+                "hyp": "So it was the."
+              },
+              {
+                "id": "00009",
+                "ref": "no我专业是那个i s m information systems management",
+                "hyp": "no,我就按是那个ISM information systems management."
+              },
+              {
+                "id": "00028",
+                "ref": "ok福建",
+                "hyp": "ok附件。"
+              },
+              {
+                "id": "00055",
+                "ref": "um运动啊男生一般不都喜欢运动",
+                "hyp": "嗯，运动啊男生一般不都喜欢运动。"
+              },
+              {
+                "id": "00066",
+                "ref": "哦这么technical",
+                "hyp": "어 좀 technical."
+              },
+              {
+                "id": "00068",
+                "ref": "computer languages是",
+                "hyp": "can feel language."
+              }
+            ]
+          },
+          "vol38_quiet": {
+            "metric": "mer",
+            "rate": 0.5854,
+            "ratePct": 58.54,
+            "errors": 24,
+            "refUnits": 41,
+            "sub": 16,
+            "del": 8,
+            "ins": 0,
+            "emptyHyps": 0,
+            "n": 6,
+            "details": [
+              {
+                "id": "00004",
+                "ref": "呃what's the呃",
+                "hyp": "我死。"
+              },
+              {
+                "id": "00009",
+                "ref": "no我专业是那个i s m information systems management",
+                "hyp": "你 know我 join那个ISM information systems management."
+              },
+              {
+                "id": "00028",
+                "ref": "ok福建",
+                "hyp": "Okay."
+              },
+              {
+                "id": "00055",
+                "ref": "um运动啊男生一般不都喜欢运动",
+                "hyp": "嗯，运动啊男生应该不选欢运动。"
+              },
+              {
+                "id": "00066",
+                "ref": "哦这么technical",
+                "hyp": "哦，这么te。"
+              },
+              {
+                "id": "00068",
+                "ref": "computer languages是",
+                "hyp": "QQ都那。"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conv12": {
+      "clean": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.0833,
+          "ratePct": 8.33,
+          "errors": 8,
+          "refUnits": 96,
+          "sub": 5,
+          "del": 3,
+          "ins": 0,
+          "emptyHyps": 0,
+          "n": 6
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.0635,
+          "ratePct": 6.35,
+          "errors": 4,
+          "refUnits": 63,
+          "sub": 3,
+          "del": 1,
+          "ins": 0,
+          "emptyHyps": 0,
+          "n": 6
+        },
+        "turns": [
+          {
+            "turn": "conv_T01",
+            "lang": "zh",
+            "ref": "如果定金周五之前到账，我们下周二就能发第一批货。",
+            "hyp": "如果定进周五之前到账，我们下周二就能发第一批货。"
+          },
+          {
+            "turn": "conv_T02",
+            "lang": "en",
+            "ref": "We can ship the first batch next Tuesday if the deposit arrives by Friday.",
+            "hyp": "We can ship the first batch next Tuesday if the deposit arrives by Friday."
+          },
+          {
+            "turn": "conv_T03",
+            "lang": "zh",
+            "ref": "这个报价里已经包含了运费和保险，但不含关税。",
+            "hyp": "这个报夹里已经包含了运费和保险单，不含关税。"
+          },
+          {
+            "turn": "conv_T04",
+            "lang": "en",
+            "ref": "The quote already includes freight and insurance, but not customs duties.",
+            "hyp": "The quote already includes freight and insurance, but not customs duties."
+          },
+          {
+            "turn": "conv_T05",
+            "lang": "zh",
+            "ref": "好的。",
+            "hyp": "好的。"
+          },
+          {
+            "turn": "conv_T06",
+            "lang": "en",
+            "ref": "Sure.",
+            "hyp": "Sure."
+          },
+          {
+            "turn": "conv_T07",
+            "lang": "zh",
+            "ref": "我们需要先看一下样品，再决定订单数量。",
+            "hyp": "我们需要先看一下样品，再决定订单数量。"
+          },
+          {
+            "turn": "conv_T08",
+            "lang": "en",
+            "ref": "We need to see a sample first before we decide on the order quantity.",
+            "hyp": "We need to see a sample first before we decide on the order quantity."
+          },
+          {
+            "turn": "conv_T09",
+            "lang": "zh",
+            "ref": "付款方式可以是信用证，也可以是电汇，你们更倾向哪一种？",
+            "hyp": "付款方式可以是信用证，也，可以是电辉，你们更倾向哪一种？"
+          },
+          {
+            "turn": "conv_T10",
+            "lang": "en",
+            "ref": "Payment can be by letter of credit or wire transfer, which do you prefer?",
+            "hyp": "Payment can be by letter of credit or wire transfer, which do you prefer."
+          },
+          {
+            "turn": "conv_T11",
+            "lang": "zh",
+            "ref": "这批货的交期是四十五天。",
+            "hyp": "这批货的交期是45天。"
+          },
+          {
+            "turn": "conv_T12",
+            "lang": "en",
+            "ref": "Lead time for this batch is forty-five days.",
+            "hyp": "The time for the batch is 45 days."
+          }
+        ]
+      },
+      "vol58_pip": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1042,
+          "ratePct": 10.42,
+          "errors": 10,
+          "refUnits": 96,
+          "sub": 7,
+          "del": 3,
+          "ins": 0,
+          "emptyHyps": 0,
+          "n": 6
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.0794,
+          "ratePct": 7.94,
+          "errors": 5,
+          "refUnits": 63,
+          "sub": 3,
+          "del": 2,
+          "ins": 0,
+          "emptyHyps": 1,
+          "n": 6
+        },
+        "turns": [
+          {
+            "turn": "conv_T01",
+            "lang": "zh",
+            "ref": "如果定金周五之前到账，我们下周二就能发第一批货。",
+            "hyp": "如果定进周五之前到招，我们下周二就能发第一批货。"
+          },
+          {
+            "turn": "conv_T02",
+            "lang": "en",
+            "ref": "We can ship the first batch next Tuesday if the deposit arrives by Friday.",
+            "hyp": "We can ship the first batch next Tuesday if the deposit arrives by Friday."
+          },
+          {
+            "turn": "conv_T03",
+            "lang": "zh",
+            "ref": "这个报价里已经包含了运费和保险，但不含关税。",
+            "hyp": "这个报家里已经包含了运费和保险单，不含关税。"
+          },
+          {
+            "turn": "conv_T04",
+            "lang": "en",
+            "ref": "The quote already includes freight and insurance, but not customs duties.",
+            "hyp": "The quote already includes freight and insurance, but not customs duties."
+          },
+          {
+            "turn": "conv_T05",
+            "lang": "zh",
+            "ref": "好的。",
+            "hyp": "好的。"
+          },
+          {
+            "turn": "conv_T06",
+            "lang": "en",
+            "ref": "Sure.",
+            "hyp": "住。"
+          },
+          {
+            "turn": "conv_T07",
+            "lang": "zh",
+            "ref": "我们需要先看一下样品，再决定订单数量。",
+            "hyp": "我们需要先看一下样品，再决定订单数量。"
+          },
+          {
+            "turn": "conv_T08",
+            "lang": "en",
+            "ref": "We need to see a sample first before we decide on the order quantity.",
+            "hyp": "We need to see a sample first before we decide on the order, quantity."
+          },
+          {
+            "turn": "conv_T09",
+            "lang": "zh",
+            "ref": "付款方式可以是信用证，也可以是电汇，你们更倾向哪一种？",
+            "hyp": "付款方式可以是信用证也，可以是变辉。你们更倾向哪一种？"
+          },
+          {
+            "turn": "conv_T10",
+            "lang": "en",
+            "ref": "Payment can be by letter of credit or wire transfer, which do you prefer?",
+            "hyp": "Payment can be by letter of credit or wire transfer, which do you prefer."
+          },
+          {
+            "turn": "conv_T11",
+            "lang": "zh",
+            "ref": "这批货的交期是四十五天。",
+            "hyp": "这批货的交期是45天。"
+          },
+          {
+            "turn": "conv_T12",
+            "lang": "en",
+            "ref": "Lead time for this batch is forty-five days.",
+            "hyp": "The time for the batch is 45 days."
+          }
+        ]
+      },
+      "vol38_quiet": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1354,
+          "ratePct": 13.54,
+          "errors": 13,
+          "refUnits": 96,
+          "sub": 10,
+          "del": 3,
+          "ins": 0,
+          "emptyHyps": 0,
+          "n": 6
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.1111,
+          "ratePct": 11.11,
+          "errors": 7,
+          "refUnits": 63,
+          "sub": 4,
+          "del": 3,
+          "ins": 0,
+          "emptyHyps": 1,
+          "n": 6
+        },
+        "turns": [
+          {
+            "turn": "conv_T01",
+            "lang": "zh",
+            "ref": "如果定金周五之前到账，我们下周二就能发第一批货。",
+            "hyp": "如果定进周五之前到招，我们下周二就能发第一批货。"
+          },
+          {
+            "turn": "conv_T02",
+            "lang": "en",
+            "ref": "We can ship the first batch next Tuesday if the deposit arrives by Friday.",
+            "hyp": "You can ship the first batch next Tuesday if the deposit arrives by Friday."
+          },
+          {
+            "turn": "conv_T03",
+            "lang": "zh",
+            "ref": "这个报价里已经包含了运费和保险，但不含关税。",
+            "hyp": "这个报家里已经报海了运费和保险袋，不含关税。"
+          },
+          {
+            "turn": "conv_T04",
+            "lang": "en",
+            "ref": "The quote already includes freight and insurance, but not customs duties.",
+            "hyp": "The quote already includes freight and insurance, but not customs duties."
+          },
+          {
+            "turn": "conv_T05",
+            "lang": "zh",
+            "ref": "好的。",
+            "hyp": "好的。"
+          },
+          {
+            "turn": "conv_T06",
+            "lang": "en",
+            "ref": "Sure.",
+            "hyp": "住。"
+          },
+          {
+            "turn": "conv_T07",
+            "lang": "zh",
+            "ref": "我们需要先看一下样品，再决定订单数量。",
+            "hyp": "我们需要先看一下样品，再决定订单数量。"
+          },
+          {
+            "turn": "conv_T08",
+            "lang": "en",
+            "ref": "We need to see a sample first before we decide on the order quantity.",
+            "hyp": "We need to see a sample first before we decide on the order, quantity."
+          },
+          {
+            "turn": "conv_T09",
+            "lang": "zh",
+            "ref": "付款方式可以是信用证，也可以是电汇，你们更倾向哪一种？",
+            "hyp": "付款方式可以是信用证也，可以是变辉，你能更倾向哪一种？"
+          },
+          {
+            "turn": "conv_T10",
+            "lang": "en",
+            "ref": "Payment can be by letter of credit or wire transfer, which do you prefer?",
+            "hyp": "Payment can be by letter of credit or wire transfer, which do you prefer."
+          },
+          {
+            "turn": "conv_T11",
+            "lang": "zh",
+            "ref": "这批货的交期是四十五天。",
+            "hyp": "这批货的交期是45天。"
+          },
+          {
+            "turn": "conv_T12",
+            "lang": "en",
+            "ref": "Lead time for this batch is forty-five days.",
+            "hyp": "The time for thepat is 45 days."
+          }
+        ]
+      },
+      "noise5db_babble": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.125,
+          "ratePct": 12.5,
+          "errors": 12,
+          "refUnits": 96,
+          "sub": 9,
+          "del": 3,
+          "ins": 0,
+          "emptyHyps": 0,
+          "n": 6
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.1905,
+          "ratePct": 19.05,
+          "errors": 12,
+          "refUnits": 63,
+          "sub": 8,
+          "del": 4,
+          "ins": 0,
+          "emptyHyps": 1,
+          "n": 6
+        },
+        "turns": [
+          {
+            "turn": "conv_T01",
+            "lang": "zh",
+            "ref": "如果定金周五之前到账，我们下周二就能发第一批货。",
+            "hyp": "如果订进周五之前的招，我们下周二就能发第一批货。"
+          },
+          {
+            "turn": "conv_T02",
+            "lang": "en",
+            "ref": "We can ship the first batch next Tuesday if the deposit arrives by Friday.",
+            "hyp": "You can ship the first batch next Tuesday if the deposit arrives like Friday."
+          },
+          {
+            "turn": "conv_T03",
+            "lang": "zh",
+            "ref": "这个报价里已经包含了运费和保险，但不含关税。",
+            "hyp": "这个报家里已经报含了运费和保险单，不含关税。"
+          },
+          {
+            "turn": "conv_T04",
+            "lang": "en",
+            "ref": "The quote already includes freight and insurance, but not customs duties.",
+            "hyp": "The quote already includes freight and insurance, but not customs duties."
+          },
+          {
+            "turn": "conv_T05",
+            "lang": "zh",
+            "ref": "好的。",
+            "hyp": "好的。"
+          },
+          {
+            "turn": "conv_T06",
+            "lang": "en",
+            "ref": "Sure.",
+            "hyp": "ちう？"
+          },
+          {
+            "turn": "conv_T07",
+            "lang": "zh",
+            "ref": "我们需要先看一下样品，再决定订单数量。",
+            "hyp": "我们需要先看一下样品，再决定订单数量。"
+          },
+          {
+            "turn": "conv_T08",
+            "lang": "en",
+            "ref": "We need to see a sample first before we decide on the order quantity.",
+            "hyp": "We need to see a sample first before we decide on the order, quantity."
+          },
+          {
+            "turn": "conv_T09",
+            "lang": "zh",
+            "ref": "付款方式可以是信用证，也可以是电汇，你们更倾向哪一种？",
+            "hyp": "付款方式可以是信用证也，可以是电辉，你们更倾向哪一种。"
+          },
+          {
+            "turn": "conv_T10",
+            "lang": "en",
+            "ref": "Payment can be by letter of credit or wire transfer, which do you prefer?",
+            "hyp": "Pament can be by little credit or wire transfer, which you prefer."
+          },
+          {
+            "turn": "conv_T11",
+            "lang": "zh",
+            "ref": "这批货的交期是四十五天。",
+            "hyp": "这批货的交期是45天。"
+          },
+          {
+            "turn": "conv_T12",
+            "lang": "en",
+            "ref": "Lead time for this batch is forty-five days.",
+            "hyp": "Mean time for the stretch is 45 days."
+          }
+        ]
+      }
+    },
+    "silenceGuard": {
+      "cleanBlankRate": 0.0,
+      "hallucinations": [
+        "我。",
+        "我。",
+        "。",
+        "我。",
+        "我。"
+      ]
+    },
+    "evalSec": 949.6
+  },
+  "v4": {
+    "tag": "sensevoice_v4_int8",
+    "modelPath": "/content/bel413_sv_v4_out/exported_v4/model.int8.onnx",
+    "fleurs": {
+      "clean": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1238,
+          "ratePct": 12.38,
+          "errors": 372,
+          "refUnits": 3004,
+          "sub": 92,
+          "del": 273,
+          "ins": 7,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.0743,
+          "ratePct": 7.43,
+          "errors": 149,
+          "refUnits": 2005,
+          "sub": 117,
+          "del": 22,
+          "ins": 10,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "ja": {
+          "metric": "cer",
+          "rate": 0.1093,
+          "ratePct": 10.93,
+          "errors": 388,
+          "refUnits": 3550,
+          "sub": 179,
+          "del": 141,
+          "ins": 68,
+          "emptyHyps": 0,
+          "n": 96
+        },
+        "ko": {
+          "metric": "cer",
+          "rate": 0.081,
+          "ratePct": 8.1,
+          "errors": 293,
+          "refUnits": 3619,
+          "sub": 108,
+          "del": 83,
+          "ins": 102,
+          "emptyHyps": 0,
+          "n": 99
+        },
+        "yue": {
+          "metric": "cer",
+          "rate": 0.3645,
+          "ratePct": 36.45,
+          "errors": 1072,
+          "refUnits": 2941,
+          "sub": 1012,
+          "del": 11,
+          "ins": 49,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "macroAvgPct": 15.06
+      },
+      "vol58_pip": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1738,
+          "ratePct": 17.38,
+          "errors": 522,
+          "refUnits": 3004,
+          "sub": 207,
+          "del": 300,
+          "ins": 15,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.1511,
+          "ratePct": 15.11,
+          "errors": 303,
+          "refUnits": 2005,
+          "sub": 234,
+          "del": 55,
+          "ins": 14,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "ja": {
+          "metric": "cer",
+          "rate": 0.1699,
+          "ratePct": 16.99,
+          "errors": 603,
+          "refUnits": 3550,
+          "sub": 323,
+          "del": 200,
+          "ins": 80,
+          "emptyHyps": 0,
+          "n": 96
+        },
+        "ko": {
+          "metric": "cer",
+          "rate": 0.1459,
+          "ratePct": 14.59,
+          "errors": 528,
+          "refUnits": 3619,
+          "sub": 282,
+          "del": 127,
+          "ins": 119,
+          "emptyHyps": 0,
+          "n": 99
+        },
+        "yue": {
+          "metric": "cer",
+          "rate": 0.4036,
+          "ratePct": 40.36,
+          "errors": 1187,
+          "refUnits": 2941,
+          "sub": 1115,
+          "del": 20,
+          "ins": 52,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "macroAvgPct": 20.89
+      },
+      "vol38_quiet": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.2164,
+          "ratePct": 21.64,
+          "errors": 650,
+          "refUnits": 3004,
+          "sub": 316,
+          "del": 316,
+          "ins": 18,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.2349,
+          "ratePct": 23.49,
+          "errors": 471,
+          "refUnits": 2005,
+          "sub": 352,
+          "del": 88,
+          "ins": 31,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "ja": {
+          "metric": "cer",
+          "rate": 0.2082,
+          "ratePct": 20.82,
+          "errors": 739,
+          "refUnits": 3550,
+          "sub": 416,
+          "del": 240,
+          "ins": 83,
+          "emptyHyps": 0,
+          "n": 96
+        },
+        "ko": {
+          "metric": "cer",
+          "rate": 0.202,
+          "ratePct": 20.2,
+          "errors": 731,
+          "refUnits": 3619,
+          "sub": 411,
+          "del": 171,
+          "ins": 149,
+          "emptyHyps": 0,
+          "n": 99
+        },
+        "yue": {
+          "metric": "cer",
+          "rate": 0.425,
+          "ratePct": 42.5,
+          "errors": 1250,
+          "refUnits": 2941,
+          "sub": 1150,
+          "del": 50,
+          "ins": 50,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "macroAvgPct": 25.73
+      },
+      "noise5db_babble": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1688,
+          "ratePct": 16.88,
+          "errors": 507,
+          "refUnits": 3004,
+          "sub": 206,
+          "del": 288,
+          "ins": 13,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.1431,
+          "ratePct": 14.31,
+          "errors": 287,
+          "refUnits": 2005,
+          "sub": 225,
+          "del": 45,
+          "ins": 17,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "ja": {
+          "metric": "cer",
+          "rate": 0.1687,
+          "ratePct": 16.87,
+          "errors": 599,
+          "refUnits": 3550,
+          "sub": 331,
+          "del": 187,
+          "ins": 81,
+          "emptyHyps": 0,
+          "n": 96
+        },
+        "ko": {
+          "metric": "cer",
+          "rate": 0.1569,
+          "ratePct": 15.69,
+          "errors": 568,
+          "refUnits": 3619,
+          "sub": 289,
+          "del": 139,
+          "ins": 140,
+          "emptyHyps": 0,
+          "n": 99
+        },
+        "yue": {
+          "metric": "cer",
+          "rate": 0.4036,
+          "ratePct": 40.36,
+          "errors": 1187,
+          "refUnits": 2941,
+          "sub": 1113,
+          "del": 21,
+          "ins": 53,
+          "emptyHyps": 0,
+          "n": 100
+        },
+        "macroAvgPct": 20.82
+      }
+    },
+    "cv17": {
+      "clean": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1091,
+          "ratePct": 10.91,
+          "errors": 129,
+          "refUnits": 1182,
+          "sub": 92,
+          "del": 36,
+          "ins": 1,
+          "emptyHyps": 0,
+          "n": 80
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.1754,
+          "ratePct": 17.54,
+          "errors": 131,
+          "refUnits": 747,
+          "sub": 106,
+          "del": 16,
+          "ins": 9,
+          "emptyHyps": 0,
+          "n": 80
+        },
+        "ja": {
+          "metric": "cer",
+          "rate": 0.2202,
+          "ratePct": 22.02,
+          "errors": 527,
+          "refUnits": 2393,
+          "sub": 269,
+          "del": 200,
+          "ins": 58,
+          "emptyHyps": 1,
+          "n": 80
+        },
+        "ko": {
+          "metric": "cer",
+          "rate": 0.0945,
+          "ratePct": 9.45,
+          "errors": 166,
+          "refUnits": 1757,
+          "sub": 115,
+          "del": 38,
+          "ins": 13,
+          "emptyHyps": 0,
+          "n": 80
+        },
+        "macroAvgPct": 14.98
+      },
+      "vol38_quiet": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1853,
+          "ratePct": 18.53,
+          "errors": 219,
+          "refUnits": 1182,
+          "sub": 182,
+          "del": 33,
+          "ins": 4,
+          "emptyHyps": 0,
+          "n": 80
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.4364,
+          "ratePct": 43.64,
+          "errors": 326,
+          "refUnits": 747,
+          "sub": 257,
+          "del": 52,
+          "ins": 17,
+          "emptyHyps": 0,
+          "n": 80
+        },
+        "ja": {
+          "metric": "cer",
+          "rate": 0.4079,
+          "ratePct": 40.79,
+          "errors": 976,
+          "refUnits": 2393,
+          "sub": 572,
+          "del": 342,
+          "ins": 62,
+          "emptyHyps": 1,
+          "n": 80
+        },
+        "ko": {
+          "metric": "cer",
+          "rate": 0.3699,
+          "ratePct": 36.99,
+          "errors": 650,
+          "refUnits": 1757,
+          "sub": 438,
+          "del": 178,
+          "ins": 34,
+          "emptyHyps": 0,
+          "n": 80
+        },
+        "macroAvgPct": 34.99
+      }
+    },
+    "ascend": {
+      "zh": {
+        "clean": {
+          "metric": "mer",
+          "rate": 0.1678,
+          "ratePct": 16.78,
+          "errors": 484,
+          "refUnits": 2885,
+          "sub": 311,
+          "del": 102,
+          "ins": 71,
+          "emptyHyps": 0,
+          "n": 200
+        },
+        "vol58_pip": {
+          "metric": "mer",
+          "rate": 0.3085,
+          "ratePct": 30.85,
+          "errors": 890,
+          "refUnits": 2885,
+          "sub": 568,
+          "del": 226,
+          "ins": 96,
+          "emptyHyps": 0,
+          "n": 200
+        },
+        "vol38_quiet": {
+          "metric": "mer",
+          "rate": 0.3899,
+          "ratePct": 38.99,
+          "errors": 1125,
+          "refUnits": 2885,
+          "sub": 733,
+          "del": 290,
+          "ins": 102,
+          "emptyHyps": 0,
+          "n": 200
+        },
+        "bm_m3_6": {
+          "clean": {
+            "metric": "mer",
+            "rate": 0.3902,
+            "ratePct": 39.02,
+            "errors": 16,
+            "refUnits": 41,
+            "sub": 11,
+            "del": 4,
+            "ins": 1,
+            "emptyHyps": 0,
+            "n": 6,
+            "details": [
+              {
+                "id": "00004",
+                "ref": "呃what's the呃",
+                "hyp": "呃我的。"
+              },
+              {
+                "id": "00009",
+                "ref": "no我专业是那个i s m information systems management",
+                "hyp": "那我就按示那个ISM information systems management。"
+              },
+              {
+                "id": "00028",
+                "ref": "ok福建",
+                "hyp": "ok附件。"
+              },
+              {
+                "id": "00055",
+                "ref": "um运动啊男生一般不都喜欢运动",
+                "hyp": "嗯，运动啊男生一般不都喜欢运动。"
+              },
+              {
+                "id": "00066",
+                "ref": "哦这么technical",
+                "hyp": "哦，这么technical的。"
+              },
+              {
+                "id": "00068",
+                "ref": "computer languages是",
+                "hyp": "computer language。"
+              }
+            ]
+          },
+          "vol38_quiet": {
+            "metric": "mer",
+            "rate": 0.7561,
+            "ratePct": 75.61,
+            "errors": 31,
+            "refUnits": 41,
+            "sub": 21,
+            "del": 5,
+            "ins": 5,
+            "emptyHyps": 0,
+            "n": 6,
+            "details": [
+              {
+                "id": "00004",
+                "ref": "呃what's the呃",
+                "hyp": "那我死了。"
+              },
+              {
+                "id": "00009",
+                "ref": "no我专业是那个i s m information systems management",
+                "hyp": "你 know我 join那个ISM information is management。"
+              },
+              {
+                "id": "00028",
+                "ref": "ok福建",
+                "hyp": "那。"
+              },
+              {
+                "id": "00055",
+                "ref": "um运动啊男生一般不都喜欢运动",
+                "hyp": "嗯，运动啊男生又该特别喜欢运动。"
+              },
+              {
+                "id": "00066",
+                "ref": "哦这么technical",
+                "hyp": "欧这产狗。"
+              },
+              {
+                "id": "00068",
+                "ref": "computer languages是",
+                "hyp": "可能说刚才目的是。"
+              }
+            ]
+          }
+        }
+      },
+      "auto": {
+        "clean": {
+          "metric": "mer",
+          "rate": 0.1626,
+          "ratePct": 16.26,
+          "errors": 469,
+          "refUnits": 2885,
+          "sub": 296,
+          "del": 117,
+          "ins": 56,
+          "emptyHyps": 0,
+          "n": 200
+        },
+        "vol58_pip": {
+          "metric": "mer",
+          "rate": 0.3286,
+          "ratePct": 32.86,
+          "errors": 948,
+          "refUnits": 2885,
+          "sub": 538,
+          "del": 332,
+          "ins": 78,
+          "emptyHyps": 0,
+          "n": 200
+        },
+        "vol38_quiet": {
+          "metric": "mer",
+          "rate": 0.4125,
+          "ratePct": 41.25,
+          "errors": 1190,
+          "refUnits": 2885,
+          "sub": 688,
+          "del": 433,
+          "ins": 69,
+          "emptyHyps": 1,
+          "n": 200
+        },
+        "bm_m3_6": {
+          "clean": {
+            "metric": "mer",
+            "rate": 0.3171,
+            "ratePct": 31.71,
+            "errors": 13,
+            "refUnits": 41,
+            "sub": 10,
+            "del": 3,
+            "ins": 0,
+            "emptyHyps": 0,
+            "n": 6,
+            "details": [
+              {
+                "id": "00004",
+                "ref": "呃what's the呃",
+                "hyp": "That it was the."
+              },
+              {
+                "id": "00009",
+                "ref": "no我专业是那个i s m information systems management",
+                "hyp": "no,我就暗示那个ISM information systems management。"
+              },
+              {
+                "id": "00028",
+                "ref": "ok福建",
+                "hyp": "ok福建。"
+              },
+              {
+                "id": "00055",
+                "ref": "um运动啊男生一般不都喜欢运动",
+                "hyp": "嗯，运动啊男生一般不都喜欢运动。"
+              },
+              {
+                "id": "00066",
+                "ref": "哦这么technical",
+                "hyp": "哦，这么 technical。"
+              },
+              {
+                "id": "00068",
+                "ref": "computer languages是",
+                "hyp": "Computer language."
+              }
+            ]
+          },
+          "vol38_quiet": {
+            "metric": "mer",
+            "rate": 0.7073,
+            "ratePct": 70.73,
+            "errors": 29,
+            "refUnits": 41,
+            "sub": 20,
+            "del": 9,
+            "ins": 0,
+            "emptyHyps": 0,
+            "n": 6,
+            "details": [
+              {
+                "id": "00004",
+                "ref": "呃what's the呃",
+                "hyp": "That was not。"
+              },
+              {
+                "id": "00009",
+                "ref": "no我专业是那个i s m information systems management",
+                "hyp": "You know, China of I information is conventional."
+              },
+              {
+                "id": "00028",
+                "ref": "ok福建",
+                "hyp": "Okay."
+              },
+              {
+                "id": "00055",
+                "ref": "um运动啊男生一般不都喜欢运动",
+                "hyp": "嗯，运动啊男生应该特别喜欢运动。"
+              },
+              {
+                "id": "00066",
+                "ref": "哦这么technical",
+                "hyp": "Oh,' so technical."
+              },
+              {
+                "id": "00068",
+                "ref": "computer languages是",
+                "hyp": "그q到 language."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conv12": {
+      "clean": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1042,
+          "ratePct": 10.42,
+          "errors": 10,
+          "refUnits": 96,
+          "sub": 6,
+          "del": 4,
+          "ins": 0,
+          "emptyHyps": 0,
+          "n": 6
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.0635,
+          "ratePct": 6.35,
+          "errors": 4,
+          "refUnits": 63,
+          "sub": 3,
+          "del": 1,
+          "ins": 0,
+          "emptyHyps": 0,
+          "n": 6
+        },
+        "turns": [
+          {
+            "turn": "conv_T01",
+            "lang": "zh",
+            "ref": "如果定金周五之前到账，我们下周二就能发第一批货。",
+            "hyp": "如果定进周五之前到庄，我们下周二就能发第一批货。"
+          },
+          {
+            "turn": "conv_T02",
+            "lang": "en",
+            "ref": "We can ship the first batch next Tuesday if the deposit arrives by Friday.",
+            "hyp": "We can ship the first batch next Tuesday if the deposit arrives by Friday."
+          },
+          {
+            "turn": "conv_T03",
+            "lang": "zh",
+            "ref": "这个报价里已经包含了运费和保险，但不含关税。",
+            "hyp": "这个报夹里已经包含了运费和保险单不含关税。"
+          },
+          {
+            "turn": "conv_T04",
+            "lang": "en",
+            "ref": "The quote already includes freight and insurance, but not customs duties.",
+            "hyp": "The quote already includes freight and insurance, but not customs duties."
+          },
+          {
+            "turn": "conv_T05",
+            "lang": "zh",
+            "ref": "好的。",
+            "hyp": "好的。"
+          },
+          {
+            "turn": "conv_T06",
+            "lang": "en",
+            "ref": "Sure.",
+            "hyp": "Sure."
+          },
+          {
+            "turn": "conv_T07",
+            "lang": "zh",
+            "ref": "我们需要先看一下样品，再决定订单数量。",
+            "hyp": "我们需要先看一下样品，再决定订单数量。"
+          },
+          {
+            "turn": "conv_T08",
+            "lang": "en",
+            "ref": "We need to see a sample first before we decide on the order quantity.",
+            "hyp": "We need to see a sample first before we decide on the order quantity."
+          },
+          {
+            "turn": "conv_T09",
+            "lang": "zh",
+            "ref": "付款方式可以是信用证，也可以是电汇，你们更倾向哪一种？",
+            "hyp": "付款方式可以是信用证也可以是电辉，你们更倾向哪一种？"
+          },
+          {
+            "turn": "conv_T10",
+            "lang": "en",
+            "ref": "Payment can be by letter of credit or wire transfer, which do you prefer?",
+            "hyp": "Payment can be by letter of credit or wire transfer, which do you prefer."
+          },
+          {
+            "turn": "conv_T11",
+            "lang": "zh",
+            "ref": "这批货的交期是四十五天。",
+            "hyp": "这批货的交期45天。"
+          },
+          {
+            "turn": "conv_T12",
+            "lang": "en",
+            "ref": "Lead time for this batch is forty-five days.",
+            "hyp": "The time for the batch is 45 days."
+          }
+        ]
+      },
+      "vol58_pip": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1042,
+          "ratePct": 10.42,
+          "errors": 10,
+          "refUnits": 96,
+          "sub": 7,
+          "del": 3,
+          "ins": 0,
+          "emptyHyps": 0,
+          "n": 6
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.0794,
+          "ratePct": 7.94,
+          "errors": 5,
+          "refUnits": 63,
+          "sub": 3,
+          "del": 2,
+          "ins": 0,
+          "emptyHyps": 1,
+          "n": 6
+        },
+        "turns": [
+          {
+            "turn": "conv_T01",
+            "lang": "zh",
+            "ref": "如果定金周五之前到账，我们下周二就能发第一批货。",
+            "hyp": "如果定进周五之前到招，我们下周二就能发第一批货。"
+          },
+          {
+            "turn": "conv_T02",
+            "lang": "en",
+            "ref": "We can ship the first batch next Tuesday if the deposit arrives by Friday.",
+            "hyp": "We can ship the first batch next Tuesday if the deposit arrives by Friday."
+          },
+          {
+            "turn": "conv_T03",
+            "lang": "zh",
+            "ref": "这个报价里已经包含了运费和保险，但不含关税。",
+            "hyp": "这个报家里已经包含了运费和保险单，不含关税。"
+          },
+          {
+            "turn": "conv_T04",
+            "lang": "en",
+            "ref": "The quote already includes freight and insurance, but not customs duties.",
+            "hyp": "The quote already includes freight and insurance, but not customs duties."
+          },
+          {
+            "turn": "conv_T05",
+            "lang": "zh",
+            "ref": "好的。",
+            "hyp": "好的。"
+          },
+          {
+            "turn": "conv_T06",
+            "lang": "en",
+            "ref": "Sure.",
+            "hyp": "住。"
+          },
+          {
+            "turn": "conv_T07",
+            "lang": "zh",
+            "ref": "我们需要先看一下样品，再决定订单数量。",
+            "hyp": "我们需要先看一下样品，再决定订单数量。"
+          },
+          {
+            "turn": "conv_T08",
+            "lang": "en",
+            "ref": "We need to see a sample first before we decide on the order quantity.",
+            "hyp": "We need to see a sample first before we decide on the order, quantity."
+          },
+          {
+            "turn": "conv_T09",
+            "lang": "zh",
+            "ref": "付款方式可以是信用证，也可以是电汇，你们更倾向哪一种？",
+            "hyp": "付款方式可以是信用证也，可以是变辉，你们更倾向哪一种？"
+          },
+          {
+            "turn": "conv_T10",
+            "lang": "en",
+            "ref": "Payment can be by letter of credit or wire transfer, which do you prefer?",
+            "hyp": "Payment can be by letter of credit or wire transfer, which do you prefer."
+          },
+          {
+            "turn": "conv_T11",
+            "lang": "zh",
+            "ref": "这批货的交期是四十五天。",
+            "hyp": "这批货的交期是45天。"
+          },
+          {
+            "turn": "conv_T12",
+            "lang": "en",
+            "ref": "Lead time for this batch is forty-five days.",
+            "hyp": "The time for the batch is 45 days."
+          }
+        ]
+      },
+      "vol38_quiet": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1354,
+          "ratePct": 13.54,
+          "errors": 13,
+          "refUnits": 96,
+          "sub": 10,
+          "del": 3,
+          "ins": 0,
+          "emptyHyps": 0,
+          "n": 6
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.1111,
+          "ratePct": 11.11,
+          "errors": 7,
+          "refUnits": 63,
+          "sub": 4,
+          "del": 3,
+          "ins": 0,
+          "emptyHyps": 1,
+          "n": 6
+        },
+        "turns": [
+          {
+            "turn": "conv_T01",
+            "lang": "zh",
+            "ref": "如果定金周五之前到账，我们下周二就能发第一批货。",
+            "hyp": "如果定进周五之前到招我们下周二就能发第一批货。"
+          },
+          {
+            "turn": "conv_T02",
+            "lang": "en",
+            "ref": "We can ship the first batch next Tuesday if the deposit arrives by Friday.",
+            "hyp": "You can ship the first batch next Tuesday if the deposit arrives by Friday."
+          },
+          {
+            "turn": "conv_T03",
+            "lang": "zh",
+            "ref": "这个报价里已经包含了运费和保险，但不含关税。",
+            "hyp": "这个报家里已经包含了运杯和保险袋，不含关税。"
+          },
+          {
+            "turn": "conv_T04",
+            "lang": "en",
+            "ref": "The quote already includes freight and insurance, but not customs duties.",
+            "hyp": "The quote already includes freight and insurance, but not customs duties."
+          },
+          {
+            "turn": "conv_T05",
+            "lang": "zh",
+            "ref": "好的。",
+            "hyp": "好的。"
+          },
+          {
+            "turn": "conv_T06",
+            "lang": "en",
+            "ref": "Sure.",
+            "hyp": "做."
+          },
+          {
+            "turn": "conv_T07",
+            "lang": "zh",
+            "ref": "我们需要先看一下样品，再决定订单数量。",
+            "hyp": "我们需要先看一下样品，再决定订单数量。"
+          },
+          {
+            "turn": "conv_T08",
+            "lang": "en",
+            "ref": "We need to see a sample first before we decide on the order quantity.",
+            "hyp": "We need to see a sample first before we decide on the order, quantity."
+          },
+          {
+            "turn": "conv_T09",
+            "lang": "zh",
+            "ref": "付款方式可以是信用证，也可以是电汇，你们更倾向哪一种？",
+            "hyp": "付款方式可以是新用证也，可以是变辉，你能更倾向哪一种。"
+          },
+          {
+            "turn": "conv_T10",
+            "lang": "en",
+            "ref": "Payment can be by letter of credit or wire transfer, which do you prefer?",
+            "hyp": "Payment can be by letter of credit or wire transfer, which do you prefer."
+          },
+          {
+            "turn": "conv_T11",
+            "lang": "zh",
+            "ref": "这批货的交期是四十五天。",
+            "hyp": "这批货的交期是45天。"
+          },
+          {
+            "turn": "conv_T12",
+            "lang": "en",
+            "ref": "Lead time for this batch is forty-five days.",
+            "hyp": "The time for thepat is 45 days."
+          }
+        ]
+      },
+      "noise5db_babble": {
+        "zh": {
+          "metric": "cer",
+          "rate": 0.1146,
+          "ratePct": 11.46,
+          "errors": 11,
+          "refUnits": 96,
+          "sub": 8,
+          "del": 3,
+          "ins": 0,
+          "emptyHyps": 0,
+          "n": 6
+        },
+        "en": {
+          "metric": "wer",
+          "rate": 0.127,
+          "ratePct": 12.7,
+          "errors": 8,
+          "refUnits": 63,
+          "sub": 6,
+          "del": 2,
+          "ins": 0,
+          "emptyHyps": 1,
+          "n": 6
+        },
+        "turns": [
+          {
+            "turn": "conv_T01",
+            "lang": "zh",
+            "ref": "如果定金周五之前到账，我们下周二就能发第一批货。",
+            "hyp": "如果定进周五之前到招我们下周二就能发第一批货。"
+          },
+          {
+            "turn": "conv_T02",
+            "lang": "en",
+            "ref": "We can ship the first batch next Tuesday if the deposit arrives by Friday.",
+            "hyp": "You can ship the first batch next Tuesday if the deposit arrives by Friday."
+          },
+          {
+            "turn": "conv_T03",
+            "lang": "zh",
+            "ref": "这个报价里已经包含了运费和保险，但不含关税。",
+            "hyp": "这个报家里已经包含了运费和保险袋，不含关税。"
+          },
+          {
+            "turn": "conv_T04",
+            "lang": "en",
+            "ref": "The quote already includes freight and insurance, but not customs duties.",
+            "hyp": "The quote already includes freight and insurances, but not customs duties."
+          },
+          {
+            "turn": "conv_T05",
+            "lang": "zh",
+            "ref": "好的。",
+            "hyp": "好的。"
+          },
+          {
+            "turn": "conv_T06",
+            "lang": "en",
+            "ref": "Sure.",
+            "hyp": "住。"
+          },
+          {
+            "turn": "conv_T07",
+            "lang": "zh",
+            "ref": "我们需要先看一下样品，再决定订单数量。",
+            "hyp": "我们需要先看一下样品，再决定订单数量。"
+          },
+          {
+            "turn": "conv_T08",
+            "lang": "en",
+            "ref": "We need to see a sample first before we decide on the order quantity.",
+            "hyp": "We need to see a sample first before we decide on the order, quantity."
+          },
+          {
+            "turn": "conv_T09",
+            "lang": "zh",
+            "ref": "付款方式可以是信用证，也可以是电汇，你们更倾向哪一种？",
+            "hyp": "付款方式可以是信用证也，可以是变辉你们更倾向的一种。"
+          },
+          {
+            "turn": "conv_T10",
+            "lang": "en",
+            "ref": "Payment can be by letter of credit or wire transfer, which do you prefer?",
+            "hyp": "Payment can be by letter of credit or wire transfer, which do you prefer."
+          },
+          {
+            "turn": "conv_T11",
+            "lang": "zh",
+            "ref": "这批货的交期是四十五天。",
+            "hyp": "这批货的交期是45天。"
+          },
+          {
+            "turn": "conv_T12",
+            "lang": "en",
+            "ref": "Lead time for this batch is forty-five days.",
+            "hyp": "The time for the stretch is 45 days."
+          }
+        ]
+      }
+    },
+    "silenceGuard": {
+      "cleanBlankRate": 0.0,
+      "hallucinations": [
+        "。",
+        "。",
+        "。",
+        "我。",
+        "。"
+      ]
+    },
+    "evalSec": 1223.7
+  }
+}

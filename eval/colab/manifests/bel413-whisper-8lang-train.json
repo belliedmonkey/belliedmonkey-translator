@@ -1,0 +1,46 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel413-whisper-8lang-train",
+  "linear": "BEL-413",
+  "mode": "train",
+  "target": "commercial_shippable",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "base_models": [
+    {
+      "name": "whisper-small (MIT open-source weights; 12-enc + 12-dec or distilled 12-enc + 4-dec)",
+      "license": "MIT",
+      "source_type": "open_public"
+    }
+  ],
+  "datasets": [
+    {
+      "name": "google/fleurs (th/ar/ru/fr/de/es/pt/it + zh/en train splits only; test/dev strictly excluded)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "fsicoli/common_voice_17_0 (th/ar/ru/fr/de/es/pt/it + zh-CN/en train splits only; CC0-1.0)",
+      "license": "CC0-1.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "AISHELL-1 Mandarin (OpenSLR SLR33 train split only, zh replay)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "OpenSLR LibriSpeech train-clean-100 (English train split only, en replay)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    }
+  ],
+  "reward_models": [],
+  "teachers": [
+    {
+      "name": "whisper-large-v3-turbo (MIT open-source weights; clean-audio teacher for low-vol speakerphone + 8-lang distillation)",
+      "license": "MIT",
+      "source_type": "open_public"
+    }
+  ]
+}
