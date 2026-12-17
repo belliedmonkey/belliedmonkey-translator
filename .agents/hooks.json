@@ -1,0 +1,17 @@
+{
+  "pstack-deadlock-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ../scripts/pstack-deadlock-guard.js",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
