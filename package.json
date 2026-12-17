@@ -52,6 +52,7 @@
     "bench:comp:docs-learn": "node eval/bench/runners/comp-docs-learn.js",
     "bench:learn": "node eval/bench/runners/learn.js",
     "bench:realtime-listen": "node eval/bench/runners/realtime-listen.js",
+    "bench:simul": "node eval/bench/runners/model-simul.js",
     "store:stats": "node scripts/store-stats.js",
     "digest": "node scripts/growth-digest.js",
     "test:smoke": "node scripts/verify-extension-smoke.js",

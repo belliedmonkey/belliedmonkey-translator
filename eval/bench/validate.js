@@ -375,6 +375,21 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     errors.push(...checkTextHygiene(svg, 'bm-docs-d2-ocr-quick.svg'));
   }
 
+  const m5Path = path.join(rootDir, 'bench', 'results', 'models', 'model-simul-v1.json');
+  if (fs.existsSync(m5Path)) {
+    const m5 = JSON.parse(fs.readFileSync(m5Path, 'utf8'));
+    errors.push(...validateModelSimulLedger(m5, rootDir));
+  }
+
+  const m5SvgPath = path.join(rootDir, 'bench', 'results', 'charts', 'bm-model-m5-simul.svg');
+  if (fs.existsSync(m5SvgPath)) {
+    const svg = fs.readFileSync(m5SvgPath, 'utf8');
+    if (!svg.startsWith('<svg ') || !svg.trim().endsWith('</svg>')) {
+      fail('bm-model-m5-simul.svg: invalid SVG document');
+    }
+    errors.push(...checkTextHygiene(svg, 'bm-model-m5-simul.svg'));
+  }
+
   return errors;
 }
 
@@ -1203,6 +1218,86 @@ function validateDocsV2Ledger(doc, rootDir = ROOT) {
   return errors;
 }
 
+const VALID_M5_PROVENANCE = new Set(['self-measured', 'archival-self-measured', 'vendor-reported', 'unreachable']);
+
+function validateModelSimulLedger(m5, rootDir = ROOT) {
+  const errors = [];
+  const fail = (msg) => errors.push(`model-simul-v1: ${msg}`);
+  if (!m5 || typeof m5 !== 'object' || Array.isArray(m5)) return ['model-simul-v1: must be JSON object'];
+  if (m5.schema !== 'belliedmonkey.bm-bench-model-simul.v1') fail('invalid schema');
+  if (m5.subTablesStrictlySeparated !== true) fail('subTablesStrictlySeparated must be true (never blend M5a & M5b)');
+  if (m5.compositeScore !== null) fail('compositeScore must stay null');
+  if (m5.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (m5.qualityPass !== false) fail('qualityPass must stay false while semanticHumanReview === 0');
+  if (typeof m5.semanticHumanReview !== 'number' || m5.semanticHumanReview < 0) fail('semanticHumanReview invalid');
+  const cap = typeof m5.budgetCapUsd === 'number' && m5.budgetCapUsd > 0 ? m5.budgetCapUsd : 0.35;
+  if (typeof m5.costUsd !== 'number' || m5.costUsd < 0 || m5.costUsd > cap) {
+    fail(`costUsd (${m5.costUsd}) out of [0, ${cap}] cap`);
+  }
+  if (!m5.costLedgerUsd || m5.costLedgerUsd.freeCreditUsd !== 0 || m5.costLedgerUsd.withinCap !== true) {
+    fail('costLedgerUsd invalid or non-zero freeCreditUsd');
+  }
+  if (!m5.dataset || m5.dataset.itemCount !== 24 || !m5.dataset.itemsSha256) {
+    fail('dataset must have itemCount=24 and itemsSha256');
+  }
+
+  const m5a = m5.m5a_dedicatedTextMt;
+  if (!m5a || m5a.strictlySeparateFromM5b !== true || m5a.compositeScore !== null) {
+    fail('m5a_dedicatedTextMt missing or violates separation/compositeScore=null');
+  } else {
+    if (!Array.isArray(m5a.liveModels) || m5a.liveModels.length < 5) {
+      fail('m5a_dedicatedTextMt.liveModels must have >= 5 measured models');
+    } else {
+      for (const row of m5a.liveModels) {
+        if (!row.id || !row.model) fail('M5a live row missing id/model');
+        if (!VALID_M5_PROVENANCE.has(row.provenance)) fail(`M5a ${row.id}: invalid provenance "${row.provenance}"`);
+        if (typeof row.chinaReachable !== 'boolean') fail(`M5a ${row.id}: chinaReachable must be boolean`);
+        if (!row.zhTwGate || row.zhTwGate.itemCount !== 4) fail(`M5a ${row.id}: zhTwGate must cover 4 zh-TW items`);
+      }
+    }
+    if (!Array.isArray(m5a.archivalOnDeviceControls) || m5a.archivalOnDeviceControls.length < 2) {
+      fail('m5a_dedicatedTextMt.archivalOnDeviceControls must include Apple TranslationSession & Hy-MT2 1.8B');
+    } else {
+      for (const a of m5a.archivalOnDeviceControls) {
+        if (a.provenance !== 'archival-self-measured') fail(`M5a archival ${a.id}: provenance must be archival-self-measured`);
+        if (!a.evidenceDoc || !fs.existsSync(path.join(rootDir, a.evidenceDoc))) {
+          fail(`M5a archival ${a.id}: missing evidenceDoc "${a.evidenceDoc}"`);
+        }
+      }
+    }
+  }
+
+  const m5b = m5.m5b_realtimeSimulMtAndS2s;
+  if (!m5b || m5b.strictlySeparateFromM5a !== true || m5b.compositeScore !== null) {
+    fail('m5b_realtimeSimulMtAndS2s missing or violates separation/compositeScore=null');
+  } else {
+    if (!Array.isArray(m5b.entries) || m5b.entries.length < 5) {
+      fail('m5b_realtimeSimulMtAndS2s.entries must have >= 5 entries');
+    } else {
+      for (const e of m5b.entries) {
+        if (!e.id || !e.label) fail('M5b entry missing id/label');
+        if (!VALID_M5_PROVENANCE.has(e.provenance)) fail(`M5b ${e.id}: invalid provenance "${e.provenance}"`);
+        if (typeof e.chinaReachable !== 'boolean') fail(`M5b ${e.id}: chinaReachable must be boolean`);
+        if (typeof e.audioLeavesDevice !== 'boolean') fail(`M5b ${e.id}: audioLeavesDevice must be boolean`);
+        if (e.provenance === 'unreachable' && e.qualitySummary !== null) {
+          fail(`M5b ${e.id}: unreachable system must not fabricate qualitySummary`);
+        }
+        if (e.evidenceDoc && !fs.existsSync(path.join(rootDir, e.evidenceDoc))) {
+          fail(`M5b ${e.id}: missing evidenceDoc "${e.evidenceDoc}"`);
+        }
+      }
+    }
+  }
+
+  if (!Array.isArray(m5.limitations) || m5.limitations.length === 0) fail('limitations must be non-empty');
+  const raw = JSON.stringify(m5);
+  if (/"[^"]*(?:Key|Token|Secret)Sha256"\s*:/i.test(raw)) {
+    fail('forbidden *Key*/*Token*/*Secret* SHA-256 field name found');
+  }
+  errors.push(...checkTextHygiene(raw, 'model-simul-v1'));
+  return errors;
+}
+
 module.exports = {
   ROOT,
   VALID_SUITES,
@@ -1227,4 +1322,5 @@ module.exports = {
   validateUxTier2Ledger,
   validateOcrQuickLedger,
   validateDocsV2Ledger,
+  validateModelSimulLedger,
 };

@@ -48,6 +48,7 @@
 | [Apple TranslationSession (.lowLatency)](apple-translation-lowlatency.md) | 文本翻译（系统低延迟副臂） | Apple 设备本机 | 专有（系统内置） | `rejected` | 2026-12-16 |
 | [Qwen3-ASR (Mac MLX ± DFlash)](qwen3-asr-mlx.md) | ASR · 离线长音频/本地视频 | Apple Silicon Mac（MLX） | Apache-2.0（量化权重待锁） | `parked` | 2026-12-16 |
 | [sherpa-onnx 多语流式 ASR 族](sherpa-multilang-asr.md) | ASR · 端侧 12 语覆盖 | 设备本机（ONNX，2 包 ~1 GB） | Apache-2.0（分包核验） | `spike` | 2026-12-16 |
+| [Doubao Seed Translation (`doubao-seed-translation-250915`)](doubao-seed-translation.md) | 专用文本翻译（火山方舟 Responses 方言） | 火山方舟云端（大陆可达） | 专有 | `rejected` | 2026-12-17 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 

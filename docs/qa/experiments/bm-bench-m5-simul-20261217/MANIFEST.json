@@ -1,0 +1,53 @@
+{
+  "experimentId": "bm-bench-m5-simul-20261217",
+  "date": "2026-12-17",
+  "linear": "BEL-395",
+  "wave": "bm-bench-v2-wave3",
+  "suite": "BM-Model M5 (Dedicated Text MT vs. Realtime SimulMT & S2S)",
+  "provenance": "self-measured",
+  "subTablesStrictlySeparated": true,
+  "compositeScore": null,
+  "silentExecution": true,
+  "freeCreditSpendUsd": 0,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "budgetCapUsd": 0.35,
+  "costSummaryUsd": {
+    "translationsUsd": 0.009282,
+    "dualJudgesUsd": 0.109287,
+    "protocolProbesUsd": 0,
+    "totalUsd": 0.118569,
+    "freeCreditUsd": 0
+  },
+  "artifacts": {
+    "report": "docs/qa/experiments/bm-bench-m5-simul-20261217/REPORT.md",
+    "checksums": "docs/qa/experiments/bm-bench-m5-simul-20261217/SHA256SUMS",
+    "dataset": "eval/bench/datasets/model-simul-v1.json",
+    "ledger": "bench/results/models/model-simul-v1.json",
+    "chartSvg": "bench/results/charts/bm-model-m5-simul.svg",
+    "runner": "eval/bench/runners/model-simul.js",
+    "newModelRuling": "models/doubao-seed-translation.md"
+  },
+  "headlineMetrics": {
+    "m5a": {
+      "datasetItemCount": 24,
+      "languagePairs": 6,
+      "liveModelsEvaluated": 8,
+      "archivalControls": 2,
+      "dualJudgeCoverage": "192/192 (376 unique verdicts)",
+      "topAllRounder": "deepseek-v4-flash (95.8% judge, 100% entity strict, 4/4 zh-TW, 362ms, $0.0055/10k)",
+      "fastestCheapestDedicatedMt": "dashscope-qwen-mt-flash (91.7% judge, 4/4 zh-TW, 335ms, $0.0019/10k)",
+      "googleWebFree": "95.8% judge, 3/4 zh-TW lexical pure (leaked 硬件/視頻/質量), 1,233ms, $0.00, 16k-char GET HTTP 400",
+      "defectsUncovered": [
+        "ark-doubao-seed-translation-250915: 0/4 zh-TW script purity (14 simplified chars leaked under zh-Hant), 10x KRW numeric error (4200->420), FR 450-day hallucination, bare alias 404, /chat/completions 400 -> rejected",
+        "dashscope-qwen-mt-uni: HTTP 400 on shipped compatible-mode translate-compat (wire-format.js prefix collision) + 4/4 HTTP 200 silent source echo on en->zh-TW via native endpoint"
+      ]
+    },
+    "m5b": {
+      "cascadeSubtitlesPostBel408": "R2 E2E 85.0% (Clean 100%), firstVisible 1,300ms, LAAL 4,273ms (3s) / 6,273ms (5s) / 8,181ms (R2 median 8.33s), 100% 15m survival, $0.0555/hr, CN direct, audioLeavesDevice=false",
+      "cascadeListenQwen37Plus": "R1 100% Clean / 87.5% 5dB, firstVisible 1,079ms, lat.pass 3,069ms (iPhone 2,644ms), LAAL 6,914ms (3s), 100% 15m survival, $0.052-$0.087/hr, audioLeavesDevice=false",
+      "gemini4LiveTranslate": "archival-self-measured (BEL-340 rejected): ACL 31.67 vs 34.04, FLEURS 47.05 vs 54.85 (17 vs 43), startOffset 1,344ms, >10m WS fail (BEL-348), ~$1.51/hr vendor, CN unreachable, audioLeavesDevice=true",
+      "openaiRealtime": "unreachable-direct-401 (deactivated direct key; 0 OpenRouter realtime models), ~$3.45/hr vendor-reported ($32/$64 per 1M), CN unreachable, audioLeavesDevice=true, zero fabricated scores"
+    }
+  }
+}
