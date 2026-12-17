@@ -74,11 +74,34 @@ var EngineState = (() => {
     return !!(p && p.needsKey);
   }
 
+  // 多模态 / OCR 模型名识别（仅对 chat-compat 生效；无品牌词，满足中国版合规门禁）。
+  const VISION_MODEL_RE = /(?:^|[\/_-])(?:vl|ocr|vision)(?:$|[\/_-])|(?:^|\/)qwen[\w.-]*(?:-vl|-ocr|-omni)(?:$|-)|(?:^|\/)qvq(?:$|-)|(?:^|\/)glm-\d+(?:\.\d+)?v(?:$|-)|(?:^|\/)(?:internvl|minicpm-v)/i;
+
+  function matchesVisionModel(p, modelId) {
+    const m = String(modelId == null ? '' : modelId).trim();
+    if (!m) return false;
+    if (Array.isArray(p.visionModels)) {
+      for (const pat of p.visionModels) {
+        if (pat instanceof RegExp && pat.test(m)) return true;
+        if (typeof pat === 'string' && pat && m.toLowerCase().indexOf(pat.toLowerCase()) >= 0) return true;
+      }
+    }
+    return VISION_MODEL_RE.test(m);
+  }
+
   // 「这个引擎能不能识图」（文档翻译 §9.7）：true / false / null（未知：自定义端点，试发一次）。
-  // 只读注册表的 `vision`，不猜模型名；免费额度那一档由注册表标 false（用户裁定：额度不识图）。
-  function visionOf(providerId) {
-    const p = byId(resolve(providerId));
+  // 免费额度那一档恒 false（用户裁定：额度不识图）；chat-compat 引擎支持单参回退注册表、双参按模型名放行多模态/OCR 模型。
+  function visionOf(providerId, modelId) {
+    let pid = providerId;
+    let mdl = modelId;
+    if (pid && typeof pid === 'object') {
+      mdl = mdl !== undefined ? mdl : (pid.apiModel || pid.model || '');
+      pid = pid.provider;
+    }
+    const p = byId(resolve(pid));
     if (!p) return null;
+    if (p.grantOnly || p.id === 'grant') return false;
+    if (p.type === 'chat-compat' && matchesVisionModel(p, mdl)) return true;
     return p.vision === undefined ? null : !!p.vision;
   }
 
