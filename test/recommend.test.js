@@ -11,7 +11,7 @@ const STT = require('../build/stt.config.js');
 const TTS = require('../build/tts.config.js');
 
 const BASES = ['latency', 'cost', 'default', 'quality', 'judgment'];
-const CAPS = ['chat', 'transcribe', 'speech'];
+const CAPS = ['chat', 'notes', 'transcribe', 'speech'];
 
 const hostOf = (u) => {
   const m = /^https?:\/\/([^/?#]+)/i.exec(String(u || ''));
@@ -99,11 +99,14 @@ describe('推荐单 — 必须有据', () => {
     }
   });
 
-  test('quality 轴：chat 允许基于实测（basis=quality 须带数字与实验指针），speech 仍锁定 judgment', () => {
+  test('quality 轴：chat 与 notes 允许基于实测（basis=quality 须带数字与实验指针），speech 仍锁定 judgment', () => {
     for (const p of PICKS.filter((x) => x.axis === 'quality')) {
       if (p.capability === 'chat' && p.basis === 'quality') {
         ok(/\d/.test(p.why) && /bm-bench-m2/i.test(p.why),
           `${p.platform}/${p.capability} 的 quality 轴写了 basis=quality，why 必须带实测数字与 BM-Bench M2 实验指针`);
+      } else if (p.capability === 'notes' && p.basis === 'quality') {
+        ok(/\d/.test(p.why) && /bm-bench-l1-learn/i.test(p.why),
+          `${p.platform}/${p.capability} 的 quality 轴写了 basis=quality，why 必须带实测数字与 BM-Learn L1.2 实验指针`);
       } else {
         eq(p.basis, 'judgment',
           `${p.platform}/${p.capability} 的 quality 轴尚无质量评测，basis 必须为 judgment`);

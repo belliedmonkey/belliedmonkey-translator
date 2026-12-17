@@ -541,20 +541,367 @@ function computeChatCostUsd(model, usage) {
   return { costUsd: round(usd, 8), costSource: 'list-price-estimate' };
 }
 
-function checkStrictSourceGrounded(parsed, sentence) {
+const GROUNDING_FRAME_SPLIT_RE = /\s*(?:\.{2,}|…+|⋯+|[~〜～]|_{2,}|—{2,})\s*/u;
+const GROUNDING_PLACEHOLDER_ALWAYS_RE = /\b(?:do\s+(?:sth\.?|something)|sth\.?|sb\.?|one's|sb's)\b/gi;
+const GROUNDING_PLACEHOLDER_OPTIONAL_RE = /\b(?:something|somebody|someone|oneself)\b/gi;
+const HAS_CJK_OR_KANA_RE = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/;
+const HAS_KANA_RE = /[\u3040-\u30ff]/;
+const HAS_HIRAGANA_RE = /[\u3040-\u309f]/;
+const HAS_KANJI_RE = /[\u3400-\u9fff\uf900-\ufaff]/;
+const HAS_ALNUM_OR_LETTER_RE = /[\p{L}\p{N}]/u;
+const JP_VERB_ADJ_END_RE = /[うくぐすつぬぶむるい]$/;
+const LATIN_STOPWORDS = new Set([
+  'a', 'an', 'the', 'to', 'of', 'in', 'on', 'at', 'by', 'for', 'with',
+  'from', 'as', 'is', 'am', 'are', 'was', 'were', 'be', 'been', 'being',
+  'it', 'its', 'this', 'that', 'these', 'those', 'and', 'or',
+]);
+
+const IRREGULAR_EN_GROUPS = [
+  ['be', 'am', 'is', 'are', 'was', 'were', 'been', 'being'],
+  ['have', 'has', 'had', 'having'],
+  ['do', 'does', 'did', 'done', 'doing'],
+  ['go', 'goes', 'went', 'gone', 'going'],
+  ['take', 'takes', 'took', 'taken', 'taking'],
+  ['make', 'makes', 'made', 'making'],
+  ['hold', 'holds', 'held', 'holding'],
+  ['bear', 'bears', 'bore', 'borne', 'born', 'bearing'],
+  ['throw', 'throws', 'threw', 'thrown', 'throwing'],
+  ['bite', 'bites', 'bit', 'bitten', 'biting'],
+  ['keep', 'keeps', 'kept', 'keeping'],
+  ['run', 'runs', 'ran', 'running'],
+  ['give', 'gives', 'gave', 'given', 'giving'],
+  ['find', 'finds', 'found', 'finding'],
+  ['get', 'gets', 'got', 'gotten', 'getting'],
+  ['come', 'comes', 'came', 'coming'],
+  ['see', 'sees', 'saw', 'seen', 'seeing'],
+  ['know', 'knows', 'knew', 'known', 'knowing'],
+  ['say', 'says', 'said', 'saying'],
+  ['tell', 'tells', 'told', 'telling'],
+  ['become', 'becomes', 'became', 'becoming'],
+  ['begin', 'begins', 'began', 'begun', 'beginning'],
+  ['break', 'breaks', 'broke', 'broken', 'breaking'],
+  ['bring', 'brings', 'brought', 'bringing'],
+  ['build', 'builds', 'built', 'building'],
+  ['buy', 'buys', 'bought', 'buying'],
+  ['catch', 'catches', 'caught', 'catching'],
+  ['choose', 'chooses', 'chose', 'chosen', 'choosing'],
+  ['draw', 'draws', 'drew', 'drawn', 'drawing'],
+  ['drive', 'drives', 'drove', 'driven', 'driving'],
+  ['fall', 'falls', 'fell', 'fallen', 'falling'],
+  ['feel', 'feels', 'felt', 'feeling'],
+  ['grow', 'grows', 'grew', 'grown', 'growing'],
+  ['hear', 'hears', 'heard', 'hearing'],
+  ['lead', 'leads', 'led', 'leading'],
+  ['leave', 'leaves', 'left', 'leaving'],
+  ['lose', 'loses', 'lost', 'losing'],
+  ['mean', 'means', 'meant', 'meaning'],
+  ['meet', 'meets', 'met', 'meeting'],
+  ['pay', 'pays', 'paid', 'paying'],
+  ['rise', 'rises', 'rose', 'risen', 'rising'],
+  ['send', 'sends', 'sent', 'sending'],
+  ['show', 'shows', 'showed', 'shown', 'showing'],
+  ['speak', 'speaks', 'spoke', 'spoken', 'speaking'],
+  ['spend', 'spends', 'spent', 'spending'],
+  ['stand', 'stands', 'stood', 'standing'],
+  ['strike', 'strikes', 'struck', 'striking'],
+  ['think', 'thinks', 'thought', 'thinking'],
+  ['understand', 'understands', 'understood', 'understanding'],
+  ['wear', 'wears', 'wore', 'worn', 'wearing'],
+  ['win', 'wins', 'won', 'winning'],
+  ['write', 'writes', 'wrote', 'written', 'writing'],
+  ['rewrite', 'rewrites', 'rewrote', 'rewritten', 'rewriting'],
+  ['good', 'better', 'best'],
+  ['bad', 'worse', 'worst'],
+];
+const IRREGULAR_EN_MAP = new Map();
+for (const grp of IRREGULAR_EN_GROUPS) {
+  for (const form of grp) IRREGULAR_EN_MAP.set(form, grp[0]);
+}
+
+function normalizeGroundingText(str) {
+  return String(str == null ? '' : str)
+    .normalize('NFKC')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function englishBaseCandidates(word) {
+  const w = String(word || '').toLowerCase();
+  const out = new Set([w]);
+  if (IRREGULAR_EN_MAP.has(w)) out.add(IRREGULAR_EN_MAP.get(w));
+  if (w.length >= 4) {
+    if (w.endsWith('ies')) out.add(w.slice(0, -3) + 'y');
+    if (w.endsWith('ied')) out.add(w.slice(0, -3) + 'y');
+    if (w.endsWith('ier')) out.add(w.slice(0, -3) + 'y');
+    if (w.length >= 5 && w.endsWith('iest')) out.add(w.slice(0, -4) + 'y');
+    if (w.length >= 5 && w.endsWith('ves')) {
+      out.add(w.slice(0, -3) + 'f');
+      out.add(w.slice(0, -3) + 'fe');
+    }
+    if (/(?:ch|sh|x|z|s|o)es$/.test(w)) out.add(w.slice(0, -2));
+    if (w.endsWith('s') && !w.endsWith('ss')) out.add(w.slice(0, -1));
+    if (w.length >= 5 && w.endsWith('ed')) {
+      out.add(w.slice(0, -2));
+      out.add(w.slice(0, -1));
+      if (/([bcdfghjklmnpqrstvwxz])\1ed$/.test(w)) out.add(w.slice(0, -3));
+    }
+    if (w.length >= 5 && w.endsWith('ing')) {
+      out.add(w.slice(0, -3));
+      out.add(w.slice(0, -3) + 'e');
+      if (/([bcdfghjklmnpqrstvwxz])\1ing$/.test(w)) out.add(w.slice(0, -4));
+      if (w.endsWith('ying')) out.add(w.slice(0, -4) + 'ie');
+    }
+    if (w.length >= 5 && w.endsWith('er')) {
+      out.add(w.slice(0, -2));
+      out.add(w.slice(0, -1));
+    }
+    if (w.length >= 5 && w.endsWith('est')) {
+      out.add(w.slice(0, -3));
+      out.add(w.slice(0, -2));
+    }
+  }
+  return out;
+}
+
+function latinWordMatches(a, b) {
+  if (a === b) return true;
+  if (b.includes('-') && b.split('-').includes(a)) return true;
+  if (a.includes('-') && a.split('-').includes(b)) return true;
+  const ca = englishBaseCandidates(a);
+  const cb = englishBaseCandidates(b);
+  for (const x of ca) {
+    if (cb.has(x)) return true;
+  }
+  return false;
+}
+
+function matchLatinPhraseInSentence(pNorm, sNorm) {
+  const sTokens = sNorm.match(/[a-z0-9]+(?:['-][a-z0-9]+)*/g) || [];
+  if (!sTokens.length) return false;
+  const sTokenSet = new Set(sTokens);
+
+  let hasFrameOrPlaceholder = GROUNDING_FRAME_SPLIT_RE.test(pNorm);
+  let cleaned = pNorm.replace(GROUNDING_FRAME_SPLIT_RE, ' ');
+  cleaned = cleaned.replace(GROUNDING_PLACEHOLDER_ALWAYS_RE, () => {
+    hasFrameOrPlaceholder = true;
+    return ' ';
+  });
+  cleaned = cleaned.replace(GROUNDING_PLACEHOLDER_OPTIONAL_RE, (m) => {
+    if (sTokenSet.has(m.toLowerCase())) return m;
+    hasFrameOrPlaceholder = true;
+    return ' ';
+  });
+
+  const pTokens = cleaned.match(/[a-z0-9]+(?:['-][a-z0-9]+)*/g) || [];
+  if (!pTokens.length) return false;
+
+  if (pTokens.length === 1) {
+    if (hasFrameOrPlaceholder && LATIN_STOPWORDS.has(pTokens[0])) return false;
+    return sTokens.some((st) => latinWordMatches(pTokens[0], st));
+  }
+
+  if (!hasFrameOrPlaceholder && pTokens.every((t) => LATIN_STOPWORDS.has(t))) {
+    return false;
+  }
+
+  if (hasFrameOrPlaceholder) {
+    let cursor = 0;
+    for (const pt of pTokens) {
+      let found = -1;
+      for (let i = cursor; i < sTokens.length; i++) {
+        if (latinWordMatches(pt, sTokens[i])) {
+          found = i;
+          break;
+        }
+      }
+      if (found < 0) return false;
+      cursor = found + 1;
+    }
+    return true;
+  }
+
+  // No explicit frame marker: allow omitted internal modifiers/adverbs (e.g. "levy a charge"
+  // in "levy a peak-hour charge", "labor markets remained resilient" in
+  // "labor markets remained historically resilient") with bounded local word gap.
+  const MAX_ADJ_GAP = 4;
+  const MAX_TOTAL_SKIPS = 4;
+  for (let start = 0; start < sTokens.length; start++) {
+    if (!latinWordMatches(pTokens[0], sTokens[start])) continue;
+    let prev = start;
+    let totalSkips = 0;
+    let okAll = true;
+    for (let pi = 1; pi < pTokens.length; pi++) {
+      let found = -1;
+      const limit = Math.min(sTokens.length, prev + 1 + MAX_ADJ_GAP);
+      for (let si = prev + 1; si < limit; si++) {
+        if (latinWordMatches(pTokens[pi], sTokens[si])) {
+          found = si;
+          break;
+        }
+      }
+      if (found < 0) { okAll = false; break; }
+      totalSkips += (found - prev - 1);
+      if (totalSkips > MAX_TOTAL_SKIPS) { okAll = false; break; }
+      prev = found;
+    }
+    if (okAll) return true;
+  }
+  return false;
+}
+
+function matchCjkSegmentInSentence(seg, sNorm, cursor, allowSeparable) {
+  const exactIdx = sNorm.indexOf(seg, cursor);
+  if (exactIdx >= 0) return exactIdx + seg.length;
+
+  // Japanese suru-verb dictionary form (e.g. "予測モデルを構築する" in "予測モデルを構築した")
+  if (seg.endsWith('する') && seg.length >= 3) {
+    const stem = seg.slice(0, -2);
+    let pos = sNorm.indexOf(stem, cursor);
+    while (pos >= 0) {
+      const rest = sNorm.slice(pos + stem.length);
+      if (/^(?:し|さ|せ|す|でき)/.test(rest)) return pos + stem.length + 1;
+      pos = sNorm.indexOf(stem, pos + 1);
+    }
+  }
+
+  // Japanese godan / ichidan / i-adjective dictionary form
+  // (e.g. "信頼を懸ける" -> "信頼を懸けて", "交渉に臨む" -> "交渉に臨み",
+  //  "時間をかける" -> "時間をかけた", "見通す" -> "見通せない", "備える" -> "備え、")
+  if (JP_VERB_ADJ_END_RE.test(seg)) {
+    const stem = seg.slice(0, -1);
+    if (stem.length >= 2 || (stem.length === 1 && HAS_KANJI_RE.test(stem))) {
+      let pos = sNorm.indexOf(stem, cursor);
+      while (pos >= 0) {
+        const next = sNorm.charAt(pos + stem.length);
+        const isHiragana = HAS_HIRAGANA_RE.test(next);
+        const isEndOrPunct = !next || !HAS_ALNUM_OR_LETTER_RE.test(next);
+        if (isHiragana || (stem.length >= 2 && isEndOrPunct)) {
+          return pos + stem.length;
+        }
+        pos = sNorm.indexOf(stem, pos + 1);
+      }
+    }
+  }
+
+  // Chinese separable verb-object lemma (离合词, e.g. "打电话" in "打个电话",
+  // "打香油" in "打二两香油"), strictly bounded to 1-2 inserted CJK characters.
+  if (allowSeparable && seg.length >= 3 && !HAS_KANA_RE.test(seg) && HAS_KANJI_RE.test(seg)) {
+    for (let k = 1; k < seg.length; k++) {
+      if (Math.max(k, seg.length - k) < 2) continue;
+      const head = seg.slice(0, k);
+      const tail = seg.slice(k);
+      let pos = sNorm.indexOf(head, cursor);
+      while (pos >= 0) {
+        for (let gap = 1; gap <= 2; gap++) {
+          const tailPos = pos + head.length + gap;
+          const mid = sNorm.slice(pos + head.length, tailPos);
+          if (mid.length === gap && /^[\u3400-\u9fff]+$/.test(mid) && sNorm.startsWith(tail, tailPos)) {
+            return tailPos + tail.length;
+          }
+        }
+        pos = sNorm.indexOf(head, pos + 1);
+      }
+    }
+  }
+
+  return -1;
+}
+
+function matchCjkPhraseInSentence(pNorm, sNorm) {
+  const hasFrame = GROUNDING_FRAME_SPLIT_RE.test(pNorm);
+  const rawSegs = pNorm.split(GROUNDING_FRAME_SPLIT_RE)
+    .map((s) => s.trim())
+    .filter((s) => s && HAS_ALNUM_OR_LETTER_RE.test(s));
+  if (!rawSegs.length) return false;
+
+  let cursor = 0;
+  for (const seg of rawSegs) {
+    const endPos = matchCjkSegmentInSentence(seg, sNorm, cursor, !hasFrame);
+    if (endPos < 0) return false;
+    cursor = endPos;
+  }
+  return true;
+}
+
+/**
+ * Pure L1.2 grounding taxonomy classifier distinguishing:
+ *   - 'exact_verbatim'                : normalized case-insensitive exact substring of sentence
+ *   - 'benign_discontinuous_or_lemma' : discontinuous collocation frame (... / …… / 〜 / ～ / ~ / sth / sb)
+ *                                       whose anchor parts match sentence, or inflected/dictionary-form lemma
+ *                                       whose stem/content tokens appear in sentence (and NOT solely in translation)
+ *   - 'wrong_side_or_hallucinated'    : phrase appears in translation instead of sentence (wrong-side leak),
+ *                                       or lacks anchor tokens in sentence (genuine hallucination)
+ */
+function classifyNoteGrounding(phrase, sentence, translation = '') {
+  const pNorm = normalizeGroundingText(phrase);
+  const sNorm = normalizeGroundingText(sentence);
+  const tNorm = normalizeGroundingText(translation);
+
+  if (!pNorm || !sNorm || !HAS_ALNUM_OR_LETTER_RE.test(pNorm)) {
+    return 'wrong_side_or_hallucinated';
+  }
+
+  // 1. Exact verbatim match against source sentence
+  if (sNorm.includes(pNorm)) {
+    return 'exact_verbatim';
+  }
+
+  // 2. Wrong-side contamination: phrase appears verbatim in translation (and NOT verbatim in sentence)
+  if (tNorm && tNorm.includes(pNorm)) {
+    return 'wrong_side_or_hallucinated';
+  }
+
+  // 3. Benign discontinuous frame or dictionary-form lemma grounded in source sentence
+  if (HAS_CJK_OR_KANA_RE.test(pNorm)) {
+    return matchCjkPhraseInSentence(pNorm, sNorm)
+      ? 'benign_discontinuous_or_lemma'
+      : 'wrong_side_or_hallucinated';
+  }
+
+  return matchLatinPhraseInSentence(pNorm, sNorm)
+    ? 'benign_discontinuous_or_lemma'
+    : 'wrong_side_or_hallucinated';
+}
+
+function checkStrictSourceGrounded(parsed, sentence, translation = '') {
   const s = String(sentence || '').toLowerCase();
   const entries = (parsed.words || []).map((x) => ({ kind: 'word', text: x.w }))
     .concat((parsed.phrases || []).map((x) => ({ kind: 'phrase', text: x.p })));
   if (!entries.length) {
-    return { allGrounded: false, totalEntries: 0, groundedEntries: 0, ungrounded: ['<empty_vocab>'] };
+    return {
+      allGrounded: false,
+      totalEntries: 0,
+      groundedEntries: 0,
+      ungrounded: ['<empty_vocab>'],
+      groundingBreakdown: {
+        exact_verbatim: 0,
+        benign_discontinuous_or_lemma: 0,
+        wrong_side_or_hallucinated: 0,
+      },
+      wrongSideOrHallucinated: [],
+    };
   }
   const ungrounded = [];
+  const wrongSideOrHallucinated = [];
+  const groundingBreakdown = {
+    exact_verbatim: 0,
+    benign_discontinuous_or_lemma: 0,
+    wrong_side_or_hallucinated: 0,
+  };
   let groundedEntries = 0;
   for (const e of entries) {
+    const cls = classifyNoteGrounding(e.text, sentence, translation);
+    groundingBreakdown[cls]++;
     if (s.indexOf(String(e.text || '').toLowerCase()) >= 0) {
       groundedEntries++;
     } else {
       ungrounded.push(`${e.kind}:${e.text}`);
+      if (cls === 'wrong_side_or_hallucinated') {
+        wrongSideOrHallucinated.push(`${e.kind}:${e.text}`);
+      }
     }
   }
   return {
@@ -562,6 +909,8 @@ function checkStrictSourceGrounded(parsed, sentence) {
     totalEntries: entries.length,
     groundedEntries,
     ungrounded,
+    groundingBreakdown,
+    wrongSideOrHallucinated,
   };
 }
 
@@ -743,7 +1092,7 @@ async function runL1_2(ds, opts) {
       const prodMatch = LearnNotes.notesMatchSentence(parsed, item.text);
       if (prodMatch) prodNotesMatchSentence++;
 
-      const strict = checkStrictSourceGrounded(parsed, item.text);
+      const strict = checkStrictSourceGrounded(parsed, item.text, item.tr);
       totalExtractedEntries += strict.totalEntries;
       totalGroundedEntries += strict.groundedEntries;
       if (strict.allGrounded) {
@@ -2634,6 +2983,7 @@ module.exports = {
   STT_CANDIDATES,
   loadDataset,
   verifyDataset,
+  classifyNoteGrounding,
   checkStrictSourceGrounded,
   createInMemoryIndexedDB,
   createInMemorySyncServer,
