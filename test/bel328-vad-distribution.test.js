@@ -22,23 +22,31 @@ const CADDY = read('deploy/models-relay/Caddyfile.target');
 const RELAY_README = read('deploy/models-relay/README.md');
 const TLS_DOC = read('docs/bel328-vad-relay-tls-triage.md');
 
-const RELAY_VAD = 'https://api.belliedmonkey.com/models/silero_vad.onnx';
-const RELAY_ALT = RELAY_VAD + '?src=other';
+const RELAY_VAD_CHINA = 'https://api.belliedmonkey.com/models/silero_vad.onnx';
+const RELAY_VAD_GLOBAL = 'https://api.belliedmonkey.cc/models/silero_vad.onnx';
+const RELAY_ALT_CHINA = RELAY_VAD_CHINA + '?src=other';
+const RELAY_ALT_GLOBAL = RELAY_VAD_GLOBAL + '?src=other';
 const VAD_SHA = '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6';
 
 describe('BEL-328 · VAD 清单与 flavor 解析', () => {
   const M = loadModule('../app/device-models.config.js', { window: {} });
 
-  test('VAD 两个 flavor 的 url / urlAlt 都只写中继；urlAlt 逐字是 ?src=other', () => {
+  test('VAD 两个 flavor 的 url / urlAlt 都只写对应自家中继；urlAlt 逐字是 ?src=other', () => {
     const raw = M.MT_DEVICE_VAD.files[0];
-    deepEq(raw.url, { global: RELAY_VAD, china: RELAY_VAD });
-    deepEq(raw.urlAlt, { global: RELAY_ALT, china: RELAY_ALT });
-    for (const flavor of ['china', 'global']) {
+    deepEq(raw.url, { global: RELAY_VAD_GLOBAL, china: RELAY_VAD_CHINA });
+    deepEq(raw.urlAlt, { global: RELAY_ALT_GLOBAL, china: RELAY_ALT_CHINA });
+    for (const [flavor, wantUrl, wantAlt, wantPrefix] of [
+      ['china', RELAY_VAD_CHINA, RELAY_ALT_CHINA, /^https:\/\/api\.belliedmonkey\.com\/models\//],
+      ['global', RELAY_VAD_GLOBAL, RELAY_ALT_GLOBAL, /^https:\/\/api\.belliedmonkey\.cc\/models\//],
+    ]) {
       const f = M.mtDeviceVadFor(flavor).files[0];
-      eq(f.url, RELAY_VAD, flavor + ' url');
-      eq(f.urlAlt, RELAY_ALT, flavor + ' urlAlt');
-      ok(/^https:\/\/api\.belliedmonkey\.com\/models\//.test(f.url), flavor + ' url 不是中继');
-      ok(/^https:\/\/api\.belliedmonkey\.com\/models\//.test(f.urlAlt), flavor + ' urlAlt 不是中继');
+      eq(f.url, wantUrl, flavor + ' url');
+      eq(f.urlAlt, wantAlt, flavor + ' urlAlt');
+      ok(wantPrefix.test(f.url), flavor + ' url 不是预期中继');
+      ok(wantPrefix.test(f.urlAlt), flavor + ' urlAlt 不是预期中继');
+      if (flavor === 'china') {
+        ok(!/api\.belliedmonkey\.cc/.test(f.url + f.urlAlt), 'china 泄漏了 api.belliedmonkey.cc');
+      }
       ok(!/modelscope|huggingface|hf-mirror|cdn-lfs|github/i.test(f.url + f.urlAlt), flavor + ' 直连第三方托管');
     }
   });

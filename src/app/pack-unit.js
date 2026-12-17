@@ -32,8 +32,8 @@ export async function reportPackUnit(telemetry, info, fn, failCode) {
   }
 }
 
-// BEL-226：从实际模型地址判断 source。自家中继（api.belliedmonkey.com/models/）
-// 背后由服务端按 IP 选托管，客户端看不见 ⇒ 'other'，不按 flavor 猜 GitHub /
+// BEL-226/433：从实际模型地址判断 source。自家中继（api.belliedmonkey.cc/models/ 与
+// api.belliedmonkey.com/models/）背后由服务端按 IP 选托管，客户端看不见 ⇒ 'other'，不按 flavor 猜 GitHub /
 // ModelScope；只有清单/服务器给的地址本身就是那些域才归过去。
 export function packSourceFromSpec(spec) {
   try {
