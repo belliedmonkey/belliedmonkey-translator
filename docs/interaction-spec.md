@@ -2420,7 +2420,11 @@ original + provisional translation), **finalized sentences** below.
 - **实时字幕 ASR 修订去重与同语言单行直出（2026-12-14 BEL-346 `B-15` / `B-16` / `A-44` / `A-34`）**：
   - 同一 locale 的 `SpeechTranscriber` 在同一音频区间 `[t0, t1)` 先后吐出未格式化快稿与正式修订稿（如 `"1st batch"` → `"first batch."`）时，`makeStreamCutter` 按音频区间或词序对齐**替换**未出行缓冲而非拼接双倍子句；完全相同的同区间重复定稿在原生 `deliver` 与 `makeStreamCutter` 双层去重（真实复述且时间戳互不交叠的句子照常保留）。
   - 实时字幕的增量半句翻译目标与定稿一致，恒为右格「译成」（`cfg.otherLang`）；当「自动」模式识别出的视频语言与「译成」同语言（如中文视频配「译成：中文」）时，跳过无意义的同语言 LLM 请求，不写重复卡片，在历史列表、macOS 悬浮字幕条与 iOS 画中画小窗均**单行醒目呈现原文**（零同语双行回显、零 `⏳ 译文准备中…`）。
-  - macOS 悬浮字幕条（`MTSubtitleBar`）锁定 `preferredMaxLayoutWidth` 与水平低压缩优先级，长句按当前条宽自动折行，不再把面板永久撑宽右移。
+  - macOS 悬浮字幕条（`MTSubtitleBar`）锁定 `preferredMaxLayoutWidth` 与水平低压缩优先级，长句按当前条宽自动折行，不再把面板永久撑宽右移；翻译等待期不接受空白半句覆盖（保留当前句直至定稿译文或显式暂停/停机清屏，消除 ~1.5s 退回「正在听系统声音…」占位闪烁）；iOS 多行画中画（`MTSubtitlePip`，窄屏 iPhone 与宽屏 iPad）按 `rid` 升序保序插入/原地更新定稿，长句译文晚于短句或同语种句回执时按原时间位补入且不抹掉更新中的半句（macOS 单行条继续保持单调行号守卫）。
+- **端侧冷启、首页水合与全形态微瑕收口（2026-12-17 BEL-379，覆盖 `<720px` 窄屏 / `≥720px` 宽屏 iPad / `≥720px` 宽屏 Mac）**：
+  - **冷启动首帧与首页水合**：iOS `Main.storyboard` 根视图声明自适应 `systemBackgroundColor`，`ViewController` 重建 `WKWebView` 时设置 `isOpaque = false` 与浅/深自适应画布底色（`#F5EAD8` / `#2A211C` 及 `underPageBackgroundColor`），消除深浅双模 `<0.5s` 白色闪屏与深色状态栏首帧反色；已登录首页 `#engine-status` 初始 `hidden` 且 `show(session)` 在揭屏前完成本机计数/头像/引擎状态水合（不阻塞于网络 `claim`），消除全形态揭屏后位移。
+  - **实时字幕开关与宽屏舞台**：`#app-subs-capture` 保留单一原生复选框（去除紧邻的重复字面 `✓`）；宽屏（`≥720px` iPad / Mac）实时字幕舞台 `.subs-stage` 在 flex 列内使用 `height: auto; flex: 1 1 auto`（替代 `height: 100%`），避免 `#app-listen-meter` 在场时深色预览框向下溢出遮挡「视频语言」胶囊。
+  - **对话空态与窄屏排版**：对话模式历史空态（`listen_history_empty`，全 13 语）改为与双键点按收音一致的提示（「点下面的语言键开始说话，每句定稿后会出现在这里。」），不再提及不存在的 `↔` 翻边键；`#signin-why` 与确认弹窗 `.ld-msg` 均启用 `text-wrap: pretty`，避免窄屏与弹窗末行单字孤行（如 `置。` / `留。`）。
 - **实时字幕**：`视频语言：［自动 ▾］ → 译成 ［中文 ▾］`。左格默认「自动」（候选 = 上次认出来的那门
   + 译成，由 LID 在两门里取；认出来的那门记进 `subtitleVideoLang`，下次当候选）；指了具体语言就只开
   那一路。**两格不挂反**：识别器开在左格（视频语言），译文恒为右格（译成）—— 2026-10-07 发现并修了

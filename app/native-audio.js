@@ -321,6 +321,8 @@ var NativeAudio = (() => {
   // 按 JSON 去重：半句每来一个词都会调，绝大多数时候没变。
   function subtitleShow(info) {
     const payload = { type: 'subtitle-show', orig: String((info && info.orig) || ''), tr: String((info && info.tr) || ''), partial: !!(info && info.partial) };
+    const rid = info && info.rid != null ? Number(info.rid) : 0;
+    if (rid > 0) payload.rid = rid;
     const key = JSON.stringify(payload);
     if (key === lastSubtitle) return false;
     lastSubtitle = key;

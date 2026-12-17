@@ -413,7 +413,7 @@ describe('sync-app-assets: 实时字幕 iPhone 画中画字幕窗（learning-des
   });
   test('零文案：字面量只有协议 id、{pct} 占位符与省略号', () => {
     const strings = code(tpl).match(/"[^"]*"/g) || [];
-    const allowed = new Set(['""', '"labels"', '"state"', '"orig"', '"tr"', '"partial"', '"pct"', '"rect"', '"x"', '"y"', '"w"', '"h"',
+    const allowed = new Set(['""', '"labels"', '"state"', '"orig"', '"tr"', '"partial"', '"rid"', '"pct"', '"rect"', '"x"', '"y"', '"w"', '"h"',
       '"listening"', '"tr-failed"', '"downloading"', '"reconnecting"', '"play"', '"pause"',
       '"inline"', '"floating"', '"closed"', '"reason"', '"not-active"', '"failed"', '"{pct}"', '"…"',
       '"pip"', '"title"', '"hint"', '"close"', '"history"']);

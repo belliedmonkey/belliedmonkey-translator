@@ -2582,7 +2582,7 @@
     "message": "Connexion de transcription perdue : {why} — reconnexion…"
   },
   "listen_history_empty": {
-    "message": "Parlez tous les deux normalement : chaque phrase terminée apparaît ici. Mauvaise langue ? Touchez ↔ pour passer à l’autre"
+    "message": "Touchez une langue ci-dessous pour parler : chaque phrase terminée apparaît ici."
   },
   "listen_tr_failed": {
     "message": "Traduction échouée · réessayer"

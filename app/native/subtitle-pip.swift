@@ -43,7 +43,7 @@ final class MTSubtitlePip: NSObject, AVPictureInPictureControllerDelegate, AVPic
     /// 翻看历史：从最新往回藏掉几句（0 = 看最新）。系统后退 / 前进按钮每次翻 3 句（用户 2026-09-14 裁定借这两个按钮翻页）
     private var historyOffset = 0
     private static let pageSize = 3
-    private var finals: [(orig: String, tr: String)] = []
+    private var finals: [(rid: Int, orig: String, tr: String)] = []
     private var partialLine: (orig: String, tr: String)?
     private var state = "listening"
     private var pct = 0
@@ -121,19 +121,35 @@ final class MTSubtitlePip: NSObject, AVPictureInPictureControllerDelegate, AVPic
         c.startPictureInPicture()
     }
 
-    /// `subtitle-show {orig, tr, partial}`。定稿按原文去重（同一句先出原文、译文到了再来一次）。
+    /// `subtitle-show {orig, tr, partial, rid?}`。定稿按 `rid` 保序插入/去重（长句译文晚于短句回来时按原位补入，不丢失也不乱序）。
     func show(_ body: [String: Any]) {
         let orig = body["orig"] as? String ?? ""
         let tr = body["tr"] as? String ?? ""
         let partial = (body["partial"] as? Bool) ?? false
+        let rid = (body["rid"] as? NSNumber)?.intValue ?? 0
         let meaningful = { (s: String) -> Bool in s.rangeOfCharacter(from: .alphanumerics) != nil }
         if partial {
-            partialLine = meaningful(orig) || meaningful(tr) ? (orig, tr) : nil
+            // BEL-379: 译文等待期内忽略空白 partial，不闪空当前半句。
+            guard meaningful(orig) || meaningful(tr) else { return }
+            partialLine = (orig, tr)
         } else {
-            partialLine = nil
+            let maxRid = finals.last?.rid ?? 0
+            if rid == 0 || rid >= maxRid { partialLine = nil }
             if meaningful(orig) || meaningful(tr) {
-                if let last = finals.last, last.orig == orig { finals[finals.count - 1] = (orig, tr) } else {
-                    finals.append((orig, tr))
+                if rid > 0 {
+                    if let idx = finals.firstIndex(where: { $0.rid == rid }) {
+                        finals[idx] = (rid, orig, tr)
+                    } else if let ins = finals.firstIndex(where: { $0.rid > rid }) {
+                        finals.insert((rid, orig, tr), at: ins)
+                        if historyOffset > 0 { historyOffset += 1 }
+                    } else {
+                        finals.append((rid, orig, tr))
+                        if historyOffset > 0 { historyOffset += 1 }
+                    }
+                } else if let last = finals.last, last.orig == orig {
+                    finals[finals.count - 1] = (last.rid, orig, tr)
+                } else {
+                    finals.append((0, orig, tr))
                     if historyOffset > 0 { historyOffset += 1 }   // 正在翻看历史时，新句子到来不把画面拽回最新
                 }
                 if finals.count > 12 { finals.removeFirst(finals.count - 12) }

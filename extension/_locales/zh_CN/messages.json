@@ -2583,7 +2583,7 @@
     "message": "转写连接中断：{why} — 正在重连…"
   },
   "listen_history_empty": {
-    "message": "双方随便说，每句定稿后会出现在这里。判错了？点 ↔ 换成另一种语言"
+    "message": "点下面的语言键开始说话，每句定稿后会出现在这里。"
   },
   "listen_tr_failed": {
     "message": "译文失败 · 重试"

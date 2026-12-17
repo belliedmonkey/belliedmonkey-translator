@@ -487,7 +487,7 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
   flex-direction: column;
   gap: 10px;
 }
-#signin-why { margin: 0 0 2px; font-size: 0.9rem; line-height: 1.5; color: var(--fg); }
+#signin-why { margin: 0 0 2px; font-size: 0.9rem; line-height: 1.5; color: var(--fg); text-wrap: pretty; }
 /* BEL-272：原生 Apple 失败块。两个出口都保持 ≥44pt；重试是次级按钮、改道是文字链接，
    所以这一屏仍然只有一个填色按钮（Apple 本身）。[hidden] 必须显式压掉 display:flex。 */
 #apple-fail:not([hidden]) {
@@ -1301,8 +1301,9 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
     overflow: hidden;
   }
   #app-listen.mode-subtitle .subs-stage {
-    min-height: 280px;
-    height: 100%;
+    min-height: 220px;
+    height: auto;
+    flex: 1 1 auto;
   }
   #app-listen.mode-subtitle #app-subs-pip.subs-stage.listen-subs-pip {
     min-height: 0;

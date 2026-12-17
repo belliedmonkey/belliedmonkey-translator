@@ -17,7 +17,7 @@ const ROOT = path.join(__dirname, '..');
 const DRAFT = {
   // 来源（2026-10-08）：Pencil 图层 zdhvA（文案改稿 4）——「建议改成」那一栏的正文。
   listen_who_guessed: '判错了？点 ↔ 换成另一种语言',
-  listen_history_empty: '双方随便说，每句定稿后会出现在这里。判错了？点 ↔ 换成另一种语言',
+  listen_history_empty: '点下面的语言键开始说话，每句定稿后会出现在这里。',
   listen_lang_note: '在你选的两门语言之间自动识别。听译页里可以随时改这两门语言。',
   listen_lang_assets_missing: '这门语言的识别包还没装好。连上网后点一次「开始听」就能补上。',
   firstrun_packs_lede: '下好这些，之后你不用再做任何设置 —— 翻译、听译、字幕、朗读都能直接用。'
@@ -55,6 +55,7 @@ const OLD = [
   '点「开始听」后可用',
   '没听到声音，再试一次',
   'Tap or hold to speak',
+  '双方随便说，每句定稿后会出现在这里',
 ];
 // 扫这些目录（存在才扫）。排除备份目录。
 const SCAN = ['dist', 'dist-china', 'dist-app', 'dist-app-china', 'safari-project', 'safari-project-china'];
