@@ -2519,7 +2519,45 @@
             "domainPromptMeanPct": 100,
             "consistencyLiftPp": 21.43
           }
-        ]
+        ],
+        "postBel429And430Fixes": {
+          "prodD204ChromeZhTaggedPdfRetentionPct": {
+            "before": 61.48,
+            "after": 100,
+            "charsRetainedAfter": "257/257",
+            "page1RetentionBeforePct": 36.54,
+            "page1RetentionAfterPct": 100
+          },
+          "prodD201VisionTwoColReadingOrderPct": {
+            "before": 80,
+            "after": 100
+          },
+          "prodD201VisionTwoColEnWerPct": {
+            "before": 74.88,
+            "after": 2.25
+          },
+          "prodD201VisionOverallEnCodeWerPct": {
+            "before": 35.13,
+            "after": 8.72
+          },
+          "prodD202ChinaBuiltinVisionProviders": {
+            "before": 0,
+            "after": 1,
+            "provider": "qwen",
+            "grantVision": false,
+            "chinaGateHits": 0
+          },
+          "prodD203UntaggedTwoColPdfOrderPct": {
+            "en": {
+              "before": 83.33,
+              "after": 100
+            },
+            "zh": {
+              "before": 16.67,
+              "after": 100
+            }
+          }
+        }
       },
       "q1Quick": {
         "generatedOn": "2026-12-17",
@@ -2528,7 +2566,37 @@
         "saveToReviewCompletenessPct": 100,
         "pasteboardCoreByteExactRatePct": 100,
         "generalPasteboardUntouched": true,
-        "handoffCoreChunkingZeroTruncationPct": 100
+        "handoffCoreChunkingZeroTruncationPct": 100,
+        "postBel429And430Fixes": {
+          "prodQ102ExtEngineOffline16ZeroTruncPct": {
+            "before": 100,
+            "beforeSingleCallMaxChars": 16237,
+            "after": 100,
+            "afterMaxChunkChars": 1200,
+            "afterCasesPassed": "16/16"
+          },
+          "prodQ102ExtEngineLiveDeepSeek4LengthsZeroTruncPct": {
+            "before": 75,
+            "after": 100,
+            "casesPassedBefore": "3/4",
+            "casesPassedAfter": "4/4",
+            "maxInputChars": 16237,
+            "chunksAfter": 16,
+            "anyLengthFinishAfter": false
+          },
+          "prodQ101IsolatedPasteboardExactCases": {
+            "before": "7/10",
+            "after": "10/10",
+            "edgeCasesBefore": "0/3",
+            "edgeCasesAfter": "3/3",
+            "maxSnapshotBudgetMiB": {
+              "before": 2,
+              "after": 16
+            },
+            "overflow17MiBNonDestructivePass": true,
+            "generalPasteboardUntouched": true
+          }
+        }
       },
       "w2Web": {
         "schema": "belliedmonkey.bm-bench-web.v2",
@@ -2560,6 +2628,32 @@
           "livePronounConsistencyPct": 100,
           "liveCodeUrlMathZeroCorruptionPct": 100,
           "prodBugsCaughtCount": 3
+        },
+        "postBel431Fixes": {
+          "prodW201UnmarkedKatexLeakedIntoPrompt": {
+            "before": true,
+            "after": false
+          },
+          "prodW202Ux1314AccuracyPct": {
+            "before": 86.67,
+            "after": 100,
+            "casesPassedAfter": "30/30"
+          },
+          "prodW202NativeTechTermLeakCount": {
+            "before": "4/4",
+            "after": "0/4"
+          },
+          "prodW202ForeignFalseSkipCount": {
+            "before": "0/14",
+            "after": "0/14"
+          },
+          "c11RealChromePassedScenarios": {
+            "beforePostBel405": 11,
+            "afterPostBel431": 12,
+            "totalScenarios": 12,
+            "domScenariosPassedAfter": "10/10"
+          },
+          "layoutRegressionFixturesPassed": "45/45"
         }
       },
       "ux2Tier2": {
@@ -2695,6 +2789,7 @@
           "generatedOn": "2026-12-16",
           "scenariosTotal": 12,
           "belliedMonkeyPassedPostBel405": 11,
+          "belliedMonkeyPassedPostBel431": 12,
           "darkContrastPostBel405Ratio": 9.52
         },
         "c1_2_and_c1_3_realtime": {

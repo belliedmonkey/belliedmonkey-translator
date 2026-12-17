@@ -258,6 +258,7 @@ function loadInputs(rootDir = ROOT) {
     realtimeListen: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'realtime-listen-v1.json')),
     realtimeSubtitles: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'realtime-subtitles-v1.json')),
     wave2Rebench: readJsonIfExists(path.join(rootDir, 'docs', 'qa', 'experiments', 'bm-bench-wave2-bugfix-rebench-20261217', 'rebench-summary.json')),
+    wave3Rebench: readJsonIfExists(path.join(rootDir, 'docs', 'qa', 'experiments', 'bm-bench-wave3-bugfix-rebench-20261217', 'rebench-summary.json')),
     learnV1: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'learn-v1.json')),
     ocrQuick: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'ocr-quick-v1.json')),
     docsV2: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'docs-v2.json')),
@@ -540,6 +541,7 @@ function buildV2Rollup(inputs, flavor) {
         domainPromptMeanPct: t.domainPromptArm.meanPct,
         consistencyLiftPp: t.consistencyLiftPp,
       })),
+      postBel429And430Fixes: v2.wave3Rebench ? v2.wave3Rebench.d2BeforeVsAfter : null,
     };
     tracks.q1Quick = {
       generatedOn: oq.generatedOn,
@@ -549,6 +551,7 @@ function buildV2Rollup(inputs, flavor) {
       pasteboardCoreByteExactRatePct: oq.q1Quick && oq.q1Quick.pasteboardZeroPollution ? oq.q1Quick.pasteboardZeroPollution.coreByteExactRatePct : null,
       generalPasteboardUntouched: oq.q1Quick && oq.q1Quick.pasteboardZeroPollution ? oq.q1Quick.pasteboardZeroPollution.generalPasteboardUntouched : true,
       handoffCoreChunkingZeroTruncationPct: oq.q1Quick && oq.q1Quick.translateExt && oq.q1Quick.translateExt.handoffCoreChunkingOffline16 ? oq.q1Quick.translateExt.handoffCoreChunkingOffline16.zeroTruncationRatePct : null,
+      postBel429And430Fixes: v2.wave3Rebench ? v2.wave3Rebench.q1BeforeVsAfter : null,
     };
   }
 
@@ -560,6 +563,7 @@ function buildV2Rollup(inputs, flavor) {
       provenance: w2.provenance,
       freeCreditSpendUsd: w2.freeCreditSpendUsd,
       summary: w2.summary,
+      postBel431Fixes: v2.wave3Rebench ? v2.wave3Rebench.w2BeforeVsAfter : null,
     };
   }
 
@@ -592,6 +596,7 @@ function buildV2Rollup(inputs, flavor) {
         generatedOn: v2.compWeb.generatedOn,
         scenariosTotal: 12,
         belliedMonkeyPassedPostBel405: 11,
+        belliedMonkeyPassedPostBel431: v2.wave3Rebench ? v2.wave3Rebench.w2BeforeVsAfter.c11RealChromePassedScenarios.afterPostBel431 : 12,
         darkContrastPostBel405Ratio: 9.52,
       } : null,
       c1_2_and_c1_3_realtime: v2.compRealtime ? {
