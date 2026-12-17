@@ -1,0 +1,6 @@
+d529e02689f1e93d3e94a454caadc31c89da4f47998ab6f78ec03e945cf6f0a3  docs/qa/experiments/bm-bench-w2-ux2-20261217/REPORT.md
+5776e0b3b75df1483a6a127ee7967d7928b644f1dbdbdcfaf98093e625765942  docs/qa/experiments/bm-bench-w2-ux2-20261217/MANIFEST.json
+adac804f5415f0a7ded76cdbc7a94d1be6c4b0d2bc62069fe6a43729bb79a1c5  bench/results/web-v2.json
+cd58f09992bdad7ea771870f91556af9a3c6b46a460614deaf5121209eb438c8  bench/results/ux-tier2-v1.json
+b8cc66f296e63c3e28458e58444893743a475ad2d03f28730552afb3ca307d6f  eval/bench/datasets/web-quality-v2.json
+e7d864340d16cd99a06c43fe377ba0b765fc390dc6cb53907c305244ad2789f3  bench/results/charts/bm-web-w2-ux2.svg

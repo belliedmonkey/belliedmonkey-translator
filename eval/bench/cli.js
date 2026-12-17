@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { ROOT, validateLedger, checkTextHygiene, resolveActiveLedgerPath } = require('./validate.js');
+const { ROOT, validateLedger, validateModelSimulLedger, checkTextHygiene, resolveActiveLedgerPath } = require('./validate.js');
 const { buildCharts, summarizePerfLedger } = require('./report/build-scorecards.js');
 const DiffVersions = require('./report/diff-versions.js');
 const ExportSiteData = require('./report/export-site-data.js');
@@ -58,6 +58,12 @@ function cmdValidate(rootDir = ROOT) {
     if (actual !== expected) {
       errors.push(`stale chart: bench/results/charts/${name} (run npm run bench:build)`);
     }
+  }
+
+  const m5Path = path.join(rootDir, 'bench', 'results', 'models', 'model-simul-v1.json');
+  if (fs.existsSync(m5Path)) {
+    const m5 = JSON.parse(fs.readFileSync(m5Path, 'utf8'));
+    errors.push(...validateModelSimulLedger(m5, rootDir));
   }
 
   // Check dual-site JSON bundles freshness & strict China compliance
@@ -122,6 +128,10 @@ function cmdStatus(rootDir = ROOT) {
   const nf = readOpt('bench/results/models/model-mt-nonfleurs-v1.json');
   if (nf && nf.hypothesisResult) {
     p2Lines.push(`  BM-Model M2b Non-FLEURS Control (model-mt-nonfleurs-v1.json): ${nf.protocol.modelsEvaluated} models x ${nf.dataset.itemCount} items x N=${nf.protocol.repeatsPerItem} (${nf.asrSource}), verdict=${nf.hypothesisResult.verdictCode}, cost=$${nf.costLedgerUsd.totalUsd}, semanticHumanReview=${nf.semanticHumanReview}`);
+  }
+  const m5 = readOpt('bench/results/models/model-simul-v1.json');
+  if (m5 && m5.m5a_dedicatedTextMt && m5.m5b_realtimeSimulMtAndS2s) {
+    p2Lines.push(`  BM-Model M5 Dedicated MT x SimulMT x S2S (model-simul-v1.json): M5a=${m5.m5a_dedicatedTextMt.liveModels.length} live + ${m5.m5a_dedicatedTextMt.archivalOnDeviceControls.length} archival (${m5.dataset.itemCount} items, 6 pairs), M5b=${m5.m5b_realtimeSimulMtAndS2s.entries.length} entries, cost=$${m5.costUsd}, semanticHumanReview=${m5.semanticHumanReview}`);
   }
   if (p2Lines.length) {
     console.log('\nPhase 2 Detailed Result Ledgers:');

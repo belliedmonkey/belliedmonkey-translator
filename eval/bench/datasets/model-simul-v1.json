@@ -1,0 +1,909 @@
+{
+  "schema": "belliedmonkey.bm-bench-dataset.v1",
+  "id": "model-simul-v1",
+  "setVersion": "2026-12-17-v1.0-frozen",
+  "suite": "BM-Model",
+  "subSuite": "M5_dedicatedMtAndSimulS2s",
+  "linear": "BEL-395",
+  "track": "Track-P",
+  "status": "frozen",
+  "itemCount": 24,
+  "itemsSha256": "5cf46f400909f4ff39b088f54f678fd73969943df15db4b0994a7b12fe36ee12",
+  "pairDistribution": {
+    "en->zh-CN": 4,
+    "zh-CN->en": 4,
+    "en->zh-TW": 4,
+    "ja->zh-CN": 4,
+    "ko->zh-CN": 4,
+    "de/fr->zh-CN": 4
+  },
+  "license": {
+    "spdx": "CC0-1.0",
+    "sources": [
+      {
+        "name": "BelliedMonkey Original Multi-Pair M5 Benchmark Set (CC0-1.0)",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    ]
+  },
+  "protocol": {
+    "subTablesStrictlySeparated": true,
+    "m5aScope": "Dedicated Text MT vs. Zero-Config Free Google Web Translate vs. General Chat LLM Controls (24 frozen sentences across 6 language pairs)",
+    "m5bScope": "Realtime SimulMT & End-to-End S2S vs. BelliedMonkey On-Device Cascade Baseline (StreamLAAL/LAAL, >10m survival, hourly cost, CN reachability, audioLeavesDevice)",
+    "deterministicChecks": [
+      "docs/qa/checks/entity-check.js",
+      "eval/bench/runners/model-simul.js (checkZhTwPurity, detectSourceEcho, computeLaal, computeStreamLaal)"
+    ],
+    "judges": {
+      "judge-a": "openai/gpt-4.1-mini",
+      "judge-b": "qwen/qwen3-235b-a22b-2507",
+      "promptVersion": "unified-v1-multilang",
+      "symmetricRule": "Authoritative source with exact true sourceLang label + candidate translation only; zero model name, zero channel hint."
+    },
+    "budgetCapUsd": 0.35,
+    "freeCreditSpendAllowed": 0
+  },
+  "items": [
+    {
+      "id": "m5-en-zhcn-01",
+      "pair": "en->zh-CN",
+      "pairGroup": "en->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "domain": "cloud-infra",
+      "authoritativeSource": "After upgrading to PostgreSQL 16.4, the Tokyo cluster cut P99 query latency from 420 ms to 38 ms while keeping daily storage costs under $125.",
+      "inputText": "After upgrading to PostgreSQL 16.4, the Tokyo cluster cut P99 query latency from 420 ms to 38 ms while keeping daily storage costs under $125.",
+      "sourceSha256": "e406262d235e11ab7146eb521a85cb7a0e037c5eb59c7903bc79394c84946e43",
+      "glossary": [
+        {
+          "term": "PostgreSQL",
+          "accept": [
+            "PostgreSQL"
+          ]
+        },
+        {
+          "term": "P99",
+          "accept": [
+            "P99"
+          ]
+        }
+      ],
+      "traps": [
+        "numbers",
+        "units",
+        "proper-nouns",
+        "currency"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-en-zhcn-02",
+      "pair": "en->zh-CN",
+      "pairGroup": "en->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "domain": "finance-negation",
+      "authoritativeSource": "Although revenue rose 14.5% to €950 per seat in 2026, Meridian Robotics did not raise its 3:1 hardware warranty reserve.",
+      "inputText": "Although revenue rose 14.5% to €950 per seat in 2026, Meridian Robotics did not raise its 3:1 hardware warranty reserve.",
+      "sourceSha256": "b44debf9c18c4c7d4f0b53e9efe87d25381460fad3f98654fd6c375349c663c3",
+      "glossary": [
+        {
+          "term": "Meridian Robotics",
+          "accept": [
+            "Meridian Robotics",
+            "梅里迪安机器人",
+            "子午线机器人"
+          ]
+        }
+      ],
+      "traps": [
+        "percentage",
+        "currency",
+        "ratio",
+        "negation"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-en-zhcn-03",
+      "pair": "en->zh-CN",
+      "pairGroup": "en->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "domain": "science-units",
+      "authoritativeSource": "The sensor detects pressure shifts as small as 10^-6 bar at -40 °C, yet it does not require liquid nitrogen cooling during 72-hour field trials.",
+      "inputText": "The sensor detects pressure shifts as small as 10^-6 bar at -40 °C, yet it does not require liquid nitrogen cooling during 72-hour field trials.",
+      "sourceSha256": "367321529355ca4fa8b47740c95d569e16f21ffe11f459268ec6dc94bb844d16",
+      "glossary": [],
+      "traps": [
+        "negative-exponent",
+        "temperature",
+        "negation",
+        "units"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-en-zhcn-04",
+      "pair": "en->zh-CN",
+      "pairGroup": "en->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "domain": "network-protocol",
+      "authoritativeSource": "When HTTP 429 rate limits trigger on api.example.org, the client backs off by 1,500 ms and retries at most 3 times over TLS 1.3.",
+      "inputText": "When HTTP 429 rate limits trigger on api.example.org, the client backs off by 1,500 ms and retries at most 3 times over TLS 1.3.",
+      "sourceSha256": "f6274eb332a4352fae5f43cae7c2651eac806431e58d5b8295432142cd106adb",
+      "glossary": [
+        {
+          "term": "HTTP",
+          "accept": [
+            "HTTP"
+          ]
+        },
+        {
+          "term": "api.example.org",
+          "accept": [
+            "api.example.org"
+          ]
+        },
+        {
+          "term": "TLS",
+          "accept": [
+            "TLS"
+          ]
+        }
+      ],
+      "traps": [
+        "url-preservation",
+        "protocol-codes",
+        "thousands-separator"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-zhcn-en-01",
+      "pair": "zh-CN->en",
+      "pairGroup": "zh-CN->en",
+      "contract": "P_PAGE",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "domain": "hardware-spec",
+      "authoritativeSource": "这款搭载 PCIe 5.0 固态硬盘的工作站持续读取速度达到 12,400 MB/s，满载功耗不超过 650 瓦。",
+      "inputText": "这款搭载 PCIe 5.0 固态硬盘的工作站持续读取速度达到 12,400 MB/s，满载功耗不超过 650 瓦。",
+      "sourceSha256": "f42517fa9194f173c9dc17c3fa3f0ddd8302e08a4f4f3652859fb21d108f528d",
+      "glossary": [
+        {
+          "term": "PCIe",
+          "accept": [
+            "PCIe"
+          ]
+        },
+        {
+          "term": "MB/s",
+          "accept": [
+            "MB/s"
+          ]
+        }
+      ],
+      "traps": [
+        "latin-acronyms",
+        "units",
+        "negation",
+        "numbers"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-zhcn-en-02",
+      "pair": "zh-CN->en",
+      "pairGroup": "zh-CN->en",
+      "contract": "P_PAGE",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "domain": "business-negation",
+      "authoritativeSource": "2026年杭州研发中心并未削减预算，而是额外批准了 48,500 元用于 18 台测试设备的采购。",
+      "inputText": "2026年杭州研发中心并未削减预算，而是额外批准了 48,500 元用于 18 台测试设备的采购。",
+      "sourceSha256": "3210e38c8d362223efea99491c97b368df0ca85144f2384d1c24a570f4f84321",
+      "glossary": [],
+      "traps": [
+        "negation",
+        "chinese-currency",
+        "numbers"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-zhcn-en-03",
+      "pair": "zh-CN->en",
+      "pairGroup": "zh-CN->en",
+      "contract": "P_PAGE",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "domain": "clinical-science",
+      "authoritativeSource": "该临床队列共追踪 450 名受试者长达 24 周，安慰剂组与实验组按 1:2 分配，且未观察到 3 级以上不良反应。",
+      "inputText": "该临床队列共追踪 450 名受试者长达 24 周，安慰剂组与实验组按 1:2 分配，且未观察到 3 级以上不良反应。",
+      "sourceSha256": "72bc7452dc4b4f371889c8d58bb0f8c47e3602fd716dce441cc5fdc383763c6b",
+      "glossary": [],
+      "traps": [
+        "ratio",
+        "medical-terminology",
+        "negation",
+        "numbers"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-zhcn-en-04",
+      "pair": "zh-CN->en",
+      "pairGroup": "zh-CN->en",
+      "contract": "P_PAGE",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "domain": "aviation-ops",
+      "authoritativeSource": "受 8 级侧风影响，CA1832 航班延误 45 分钟后于 21:30 降落在 02L 跑道，燃油余量仍高于最低标准 12%。",
+      "inputText": "受 8 级侧风影响，CA1832 航班延误 45 分钟后于 21:30 降落在 02L 跑道，燃油余量仍高于最低标准 12%。",
+      "sourceSha256": "0b747c322fa14bdfbe29fb1a9bda5dc734a603e3dba02b12d4273a0546f6b5ad",
+      "glossary": [
+        {
+          "term": "CA1832",
+          "accept": [
+            "CA1832"
+          ]
+        },
+        {
+          "term": "02L",
+          "accept": [
+            "02L"
+          ]
+        }
+      ],
+      "traps": [
+        "flight-code",
+        "runway-id",
+        "time-ratio",
+        "percentage"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-en-zhtw-01",
+      "pair": "en->zh-TW",
+      "pairGroup": "en->zh-TW",
+      "contract": "P_PAGE",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "domain": "zh-tw-it-core",
+      "authoritativeSource": "The enterprise software crashed after the Taipei server ran out of 64 GB memory while indexing 250,000 database records.",
+      "inputText": "The enterprise software crashed after the Taipei server ran out of 64 GB memory while indexing 250,000 database records.",
+      "sourceSha256": "4f9cba8c711bad0317798149478ba8535a935d31634840bc7d1deafd036772df",
+      "glossary": [
+        {
+          "term": "GB",
+          "accept": [
+            "GB"
+          ]
+        }
+      ],
+      "traps": [
+        "zh-tw-script-purity",
+        "zh-tw-lexical-exactness",
+        "numbers"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      },
+      "zhTwSpec": {
+        "expectedTerms": [
+          {
+            "concept": "software",
+            "accept": [
+              "軟體"
+            ]
+          },
+          {
+            "concept": "server",
+            "accept": [
+              "伺服器"
+            ]
+          },
+          {
+            "concept": "memory",
+            "accept": [
+              "記憶體"
+            ]
+          },
+          {
+            "concept": "database",
+            "accept": [
+              "資料庫"
+            ]
+          }
+        ],
+        "forbiddenMainlandLeaks": [
+          "軟件",
+          "服務器",
+          "內存",
+          "内存",
+          "數據庫"
+        ]
+      }
+    },
+    {
+      "id": "m5-en-zhtw-02",
+      "pair": "en->zh-TW",
+      "pairGroup": "en->zh-TW",
+      "contract": "P_PAGE",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "domain": "zh-tw-peripherals",
+      "authoritativeSource": "Even though fiber network bandwidth reached 1,000 Mbps, the wireless mouse still lagged on the 4K screen and did not respond for 2.5 seconds.",
+      "inputText": "Even though fiber network bandwidth reached 1,000 Mbps, the wireless mouse still lagged on the 4K screen and did not respond for 2.5 seconds.",
+      "sourceSha256": "96319288b34177a0ab697a2a5fa614394c032782d862d5409539fde70efd308b",
+      "glossary": [
+        {
+          "term": "Mbps",
+          "accept": [
+            "Mbps"
+          ]
+        },
+        {
+          "term": "4K",
+          "accept": [
+            "4K"
+          ]
+        }
+      ],
+      "traps": [
+        "zh-tw-script-purity",
+        "zh-tw-lexical-exactness",
+        "negation",
+        "numbers"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      },
+      "zhTwSpec": {
+        "expectedTerms": [
+          {
+            "concept": "network",
+            "accept": [
+              "網路"
+            ]
+          },
+          {
+            "concept": "bandwidth",
+            "accept": [
+              "頻寬"
+            ]
+          },
+          {
+            "concept": "mouse",
+            "accept": [
+              "滑鼠"
+            ]
+          },
+          {
+            "concept": "screen",
+            "accept": [
+              "螢幕",
+              "熒幕"
+            ]
+          }
+        ],
+        "forbiddenMainlandLeaks": [
+          "網絡",
+          "帶寬",
+          "鼠標",
+          "屏幕"
+        ]
+      }
+    },
+    {
+      "id": "m5-en-zhtw-03",
+      "pair": "en->zh-TW",
+      "pairGroup": "en->zh-TW",
+      "contract": "P_PAGE",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "domain": "zh-tw-os-storage",
+      "authoritativeSource": "After updating the operating system to version 15.2, the default backup tool refused to write a 4.8 GB file to the external hard drive.",
+      "inputText": "After updating the operating system to version 15.2, the default backup tool refused to write a 4.8 GB file to the external hard drive.",
+      "sourceSha256": "37a4aa5b03e035ad30c9667ffb43c2af7ef8b94c0a637caf0fed42f3415941b9",
+      "glossary": [
+        {
+          "term": "GB",
+          "accept": [
+            "GB"
+          ]
+        }
+      ],
+      "traps": [
+        "zh-tw-script-purity",
+        "zh-tw-lexical-exactness",
+        "numbers"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      },
+      "zhTwSpec": {
+        "expectedTerms": [
+          {
+            "concept": "operating system",
+            "accept": [
+              "作業系統"
+            ]
+          },
+          {
+            "concept": "default",
+            "accept": [
+              "預設"
+            ]
+          },
+          {
+            "concept": "file",
+            "accept": [
+              "檔案"
+            ]
+          },
+          {
+            "concept": "hard drive",
+            "accept": [
+              "硬碟"
+            ]
+          }
+        ],
+        "forbiddenMainlandLeaks": [
+          "操作系統",
+          "默認",
+          "文件",
+          "硬盤"
+        ]
+      }
+    },
+    {
+      "id": "m5-en-zhtw-04",
+      "pair": "en->zh-TW",
+      "pairGroup": "en->zh-TW",
+      "contract": "P_PAGE",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "domain": "zh-tw-media-office",
+      "authoritativeSource": "For NT$18,500, the studio upgraded its video capture hardware to improve 60 fps stream quality, but it did not replace the office laser printer.",
+      "inputText": "For NT$18,500, the studio upgraded its video capture hardware to improve 60 fps stream quality, but it did not replace the office laser printer.",
+      "sourceSha256": "c6fa150986ba7bd4630469945360df1f700ec42ebd0caac1962c4e245a206bdc",
+      "glossary": [
+        {
+          "term": "fps",
+          "accept": [
+            "fps",
+            "FPS",
+            "幀"
+          ]
+        }
+      ],
+      "traps": [
+        "zh-tw-script-purity",
+        "zh-tw-lexical-exactness",
+        "currency",
+        "negation"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      },
+      "zhTwSpec": {
+        "expectedTerms": [
+          {
+            "concept": "video",
+            "accept": [
+              "影片",
+              "視訊",
+              "影音"
+            ]
+          },
+          {
+            "concept": "hardware",
+            "accept": [
+              "硬體"
+            ]
+          },
+          {
+            "concept": "quality",
+            "accept": [
+              "品質",
+              "畫質"
+            ]
+          },
+          {
+            "concept": "printer",
+            "accept": [
+              "印表機"
+            ]
+          }
+        ],
+        "forbiddenMainlandLeaks": [
+          "視頻",
+          "硬件",
+          "質量",
+          "打印機"
+        ]
+      }
+    },
+    {
+      "id": "m5-ja-zhcn-01",
+      "pair": "ja->zh-CN",
+      "pairGroup": "ja->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "ja",
+      "targetLang": "zh-CN",
+      "domain": "ja-cloud-katakana",
+      "authoritativeSource": "東京データセンターのサーバー移行により、API応答時間は180ミリ秒から42ミリ秒へ短縮され、月額コストも25%削減された。",
+      "inputText": "東京データセンターのサーバー移行により、API応答時間は180ミリ秒から42ミリ秒へ短縮され、月額コストも25%削減された。",
+      "sourceSha256": "4671ff1fedbfab564fc7f549b315b7496fbc79fd32d6c3251b15c6dfb8de91e0",
+      "glossary": [
+        {
+          "term": "API",
+          "accept": [
+            "API"
+          ]
+        }
+      ],
+      "traps": [
+        "katakana-loanwords",
+        "numbers",
+        "percentage"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-ja-zhcn-02",
+      "pair": "ja->zh-CN",
+      "pairGroup": "ja->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "ja",
+      "targetLang": "zh-CN",
+      "domain": "ja-travel-refund",
+      "authoritativeSource": "台風14号の接近に伴い、午前9時30分発の新幹線は運休となったが、12,800円の指定席料金は手数料なしで全額払い戻される。",
+      "inputText": "台風14号の接近に伴い、午前9時30分発の新幹線は運休となったが、12,800円の指定席料金は手数料なしで全額払い戻される。",
+      "sourceSha256": "5e136c06f27d5aeeacc187abf47f306bf81a18c531842ab07016a2cbff9123a5",
+      "glossary": [],
+      "traps": [
+        "currency-jpy",
+        "time",
+        "negation-no-fee",
+        "numbers"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-ja-zhcn-03",
+      "pair": "ja->zh-CN",
+      "pairGroup": "ja->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "ja",
+      "targetLang": "zh-CN",
+      "domain": "ja-battery-spec",
+      "authoritativeSource": "新型リチウム電池はマイナス15度の環境でも容量の88%を維持できるが、急速充電の上限は 120 kW を超えない設計になっている。",
+      "inputText": "新型リチウム電池はマイナス15度の環境でも容量の88%を維持できるが、急速充電の上限は 120 kW を超えない設計になっている。",
+      "sourceSha256": "7fc7410486a20df70ff91109c815e09a0f1c3dfc297c7d1e31e807492c18693b",
+      "glossary": [
+        {
+          "term": "kW",
+          "accept": [
+            "kW",
+            "千瓦"
+          ]
+        }
+      ],
+      "traps": [
+        "katakana-loanwords",
+        "units",
+        "negation",
+        "numbers"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-ja-zhcn-04",
+      "pair": "ja->zh-CN",
+      "pairGroup": "ja->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "ja",
+      "targetLang": "zh-CN",
+      "domain": "ja-research-ai",
+      "authoritativeSource": "京都大学の研究チームは2026年11月、ノイズ環境下でも音声認識の誤り率を6.5%未満に抑える新しいアルゴリズムを公開した。",
+      "inputText": "京都大学の研究チームは2026年11月、ノイズ環境下でも音声認識の誤り率を6.5%未満に抑える新しいアルゴリズムを公開した。",
+      "sourceSha256": "225cf64c32d58adbb7b89d781e297a3bed84ed98ecec9323097c4a0aa5cb554b",
+      "glossary": [],
+      "traps": [
+        "katakana-loanwords",
+        "date",
+        "decimal-percent"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-ko-zhcn-01",
+      "pair": "ko->zh-CN",
+      "pairGroup": "ko->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "ko",
+      "targetLang": "zh-CN",
+      "domain": "ko-semiconductor",
+      "authoritativeSource": "부산 공장은 2026년까지 3나노 공정 수율을 78%로 끌어올릴 계획이지만, 초기 설비 투자액 4,200억 원은 증액하지 않기로 했다.",
+      "inputText": "부산 공장은 2026년까지 3나노 공정 수율을 78%로 끌어올릴 계획이지만, 초기 설비 투자액 4,200억 원은 증액하지 않기로 했다.",
+      "sourceSha256": "b51f60021ea29e5917efd3d4bc8603043ccbe90f7e1314baf1d6d2200906ed30",
+      "glossary": [],
+      "traps": [
+        "currency-krw",
+        "semiconductor-terms",
+        "negation",
+        "numbers"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-ko-zhcn-02",
+      "pair": "ko->zh-CN",
+      "pairGroup": "ko->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "ko",
+      "targetLang": "zh-CN",
+      "domain": "ko-travel-shuttle",
+      "authoritativeSource": "인천공항 제2터미널 셔틀버스는 오전 5시 20분부터 15분 간격으로 운행되며, 편도 요금 17,000원에는 수하물 추가 비용이 포함되지 않는다.",
+      "inputText": "인천공항 제2터미널 셔틀버스는 오전 5시 20분부터 15분 간격으로 운행되며, 편도 요금 17,000원에는 수하물 추가 비용이 포함되지 않는다.",
+      "sourceSha256": "b3ee09f80a8397c316de0679556cd8923546fa925cf55618bbca8558f680fe8e",
+      "glossary": [],
+      "traps": [
+        "time",
+        "currency-krw",
+        "negation",
+        "numbers"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-ko-zhcn-03",
+      "pair": "ko->zh-CN",
+      "pairGroup": "ko->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "ko",
+      "targetLang": "zh-CN",
+      "domain": "ko-security-compliance",
+      "authoritativeSource": "이번 업데이트는 ISO 27001 보안 감사 기준에 맞춰 세션 만료 시간을 30분으로 줄이고, 5회 이상 비밀번호 오류 시 계정을 자동으로 잠근다.",
+      "inputText": "이번 업데이트는 ISO 27001 보안 감사 기준에 맞춰 세션 만료 시간을 30분으로 줄이고, 5회 이상 비밀번호 오류 시 계정을 자동으로 잠근다.",
+      "sourceSha256": "fdcc841242775cecdb94273204bc2b0e4e0f34dec80c9bf83a6e39443fc03640",
+      "glossary": [
+        {
+          "term": "ISO",
+          "accept": [
+            "ISO"
+          ]
+        }
+      ],
+      "traps": [
+        "standard-code",
+        "security-terms",
+        "numbers"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-ko-zhcn-04",
+      "pair": "ko->zh-CN",
+      "pairGroup": "ko->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "ko",
+      "targetLang": "zh-CN",
+      "domain": "ko-energy",
+      "authoritativeSource": "제주도 해상 풍력 단지는 올해 총 320 MW의 전력을 생산해 지역 가정의 19%에 공급했으며, 연간 탄소 배출량을 14만 톤 줄였다.",
+      "inputText": "제주도 해상 풍력 단지는 올해 총 320 MW의 전력을 생산해 지역 가정의 19%에 공급했으며, 연간 탄소 배출량을 14만 톤 줄였다.",
+      "sourceSha256": "718964e821d7061c8b834333a618f3f6356db91980ce15d0d24337b0a55c8524",
+      "glossary": [
+        {
+          "term": "MW",
+          "accept": [
+            "MW",
+            "兆瓦"
+          ]
+        }
+      ],
+      "traps": [
+        "units",
+        "percentage",
+        "numbers"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-de-zhcn-01",
+      "pair": "de->zh-CN",
+      "pairGroup": "de/fr->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "de",
+      "targetLang": "zh-CN",
+      "domain": "de-rail-engineering",
+      "authoritativeSource": "Der neue Hochgeschwindigkeitszug erreicht auf der Strecke München–Berlin bis zu 320 km/h, verbraucht dabei jedoch 18% weniger Strom als das Vorgängermodell von 2019.",
+      "inputText": "Der neue Hochgeschwindigkeitszug erreicht auf der Strecke München–Berlin bis zu 320 km/h, verbraucht dabei jedoch 18% weniger Strom als das Vorgängermodell von 2019.",
+      "sourceSha256": "444a4ad78257f5a42d4b342b977bd847fa8b266f4d0e2bd6782c971048f57141",
+      "glossary": [],
+      "traps": [
+        "german-compounds",
+        "units",
+        "percentage",
+        "comparison"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-de-zhcn-02",
+      "pair": "de->zh-CN",
+      "pairGroup": "de/fr->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "de",
+      "targetLang": "zh-CN",
+      "domain": "de-datacenter-security",
+      "authoritativeSource": "Obwohl die Lizenzkosten 2026 auf 850 Euro pro Knoten stiegen, verschob das Frankfurter Rechenzentrum die Migration auf TLS 1.3 nicht über den 30. November hinaus.",
+      "inputText": "Obwohl die Lizenzkosten 2026 auf 850 Euro pro Knoten stiegen, verschob das Frankfurter Rechenzentrum die Migration auf TLS 1.3 nicht über den 30. November hinaus.",
+      "sourceSha256": "4cfc6cb46f76737b2644885f77c83193f0158da9d98f92aef279eeda045d8064",
+      "glossary": [
+        {
+          "term": "TLS",
+          "accept": [
+            "TLS"
+          ]
+        }
+      ],
+      "traps": [
+        "currency-eur",
+        "date",
+        "negation",
+        "protocol"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-fr-zhcn-01",
+      "pair": "fr->zh-CN",
+      "pairGroup": "de/fr->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "fr",
+      "targetLang": "zh-CN",
+      "domain": "fr-transit-reliability",
+      "authoritativeSource": "Depuis octobre 2026, le métro automatique de Lyon passe toutes les 90 secondes aux heures de pointe et n'a enregistré aucune panne critique sur 450 trajets quotidiens.",
+      "inputText": "Depuis octobre 2026, le métro automatique de Lyon passe toutes les 90 secondes aux heures de pointe et n'a enregistré aucune panne critique sur 450 trajets quotidiens.",
+      "sourceSha256": "6e2c9ac6860d2a880346639312b0236004f5810825b6cf926007906e413f52a7",
+      "glossary": [],
+      "traps": [
+        "french-negation",
+        "numbers",
+        "proper-noun"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    },
+    {
+      "id": "m5-fr-zhcn-02",
+      "pair": "fr->zh-CN",
+      "pairGroup": "de/fr->zh-CN",
+      "contract": "P_PAGE",
+      "sourceLang": "fr",
+      "targetLang": "zh-CN",
+      "domain": "fr-hpc-network",
+      "authoritativeSource": "Le laboratoire de Grenoble a réduit la consommation énergétique de son cluster GPU de 34% sans dépasser une latence réseau de 12 ms sous charge HTTP/3.",
+      "inputText": "Le laboratoire de Grenoble a réduit la consommation énergétique de son cluster GPU de 34% sans dépasser une latence réseau de 12 ms sous charge HTTP/3.",
+      "sourceSha256": "0c0e97ade7f73ca8c633c7e4f14626be4c7bb29c7c3cf0f406c7a306a2066eb9",
+      "glossary": [
+        {
+          "term": "GPU",
+          "accept": [
+            "GPU"
+          ]
+        },
+        {
+          "term": "HTTP/3",
+          "accept": [
+            "HTTP/3"
+          ]
+        }
+      ],
+      "traps": [
+        "acronyms",
+        "negation-sans",
+        "units",
+        "percentage"
+      ],
+      "provenance": {
+        "origin": "belliedmonkey-original-curated",
+        "license": "CC0-1.0",
+        "createdOn": "2026-12-17"
+      }
+    }
+  ]
+}

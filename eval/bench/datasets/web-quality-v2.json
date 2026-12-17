@@ -1,0 +1,1478 @@
+{
+  "schema": "belliedmonkey.bm-bench-web-quality-dataset.v2",
+  "id": "web-quality-v2",
+  "setVersion": "2026-12-17-v2.0-frozen",
+  "suite": "BM-Web",
+  "track": "Track-P",
+  "status": "frozen",
+  "webpageSliceCount": 10,
+  "mediaStreamCount": 5,
+  "itemsSha256": "dd468deb57b143ce1560981dadd868e3eed0bf80c13423eca95e0c01be4921e5",
+  "license": {
+    "name": "CC0-1.0 (original synthetic webpage HTML slices & multi-source subtitle streams; live W2 consistency also references frozen CC BY-SA 4.0 articles from eval/bench/datasets/web-context-public-v1.json)",
+    "publicReproducible": true
+  },
+  "protocol": {
+    "freeCreditSpendAllowed": 0,
+    "byokCapUsd": 0.2,
+    "productionModulesExercised": [
+      "extension/content/dom-processor.js",
+      "extension/content/lang-detect.js",
+      "extension/content/content-webpage.js",
+      "extension/content/translation-core.js",
+      "extension/content/subtitle-adapter.js",
+      "extension/content/content-youtube.js",
+      "extension/content/content-podcast.js",
+      "extension/content/content-twitter.js",
+      "extension/content/asr-source.js",
+      "extension/content/ws-transcribe.js"
+    ]
+  },
+  "webpageSlices": [
+    {
+      "id": "w2-01-tech-docs-code-cli-math",
+      "order": 1,
+      "category": "tech-docs-code-url-math",
+      "title": "Technical documentation with fenced code, inline CLI flags, URLs, MathML and KaTeX",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "liveByokEval": true,
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>W2-01 Technical Documentation — Code, CLI, URLs &amp; Math</title>\n<style>\n  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 24px; max-width: 780px; color: #1c1917; background: #ffffff; }\n  p { line-height: 1.65; margin: 0 0 14px; font-size: 16px; }\n  code.inline, kbd { display: inline; font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; background: #f3f4f6; padding: 2px 5px; border-radius: 4px; }\n  pre { display: block; background: #18181b; color: #f4f4f5; padding: 14px; border-radius: 8px; overflow-x: auto; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }\n  code.block { display: block; background: #f4f4f5; padding: 12px; border-radius: 6px; white-space: pre; font-family: ui-monospace, Menlo, monospace; font-size: 13px; margin: 12px 0; }\n  .math-block { display: block; margin: 14px 0; padding: 10px; background: #fafaf9; border-radius: 6px; text-align: center; }\n  .katex-mathml { position: absolute; clip: rect(1px, 1px, 1px, 1px); padding: 0; border: 0; height: 1px; width: 1px; overflow: hidden; }\n</style>\n</head>\n<body>\n<main>\n  <h1 id=\"td-h1\">Configuring Regional Flavors and Retry Policies</h1>\n  <p id=\"td-p1\">Run <code class=\"inline\">node build.js --flavor china</code> to emit the domestic bundle, or send a probe with <code class=\"inline\">curl -H \"Accept: application/json\" https://api.example.com/v1/chat</code> before deploying.</p>\n  <pre id=\"td-fenced\"><code>export async function dispatchBatch(items) {\n  const endpoint = \"https://internal.example.invalid/v2/batch\";\n  return items.map((item) => ({ id: item.id, retry: 2 }));\n}</code></pre>\n  <code class=\"block\" id=\"td-block-cli\">git worktree add .claude/worktrees/demo -b feat/demo</code>\n  <p id=\"td-p2\">Press <kbd>Cmd + Shift + T</kbd> to toggle inline translation while keeping <code class=\"inline\">MAX_RETRIES = 2</code> and the callback URL <a href=\"https://api.example.com/v1/chat\">https://api.example.com/v1/chat</a> unchanged.</p>\n  <p id=\"td-p3\">In relativistic mechanics, mass-energy equivalence is written as $E=mc^2$ and electrical RC relaxation time obeys $\\tau = R \\cdot C$ under steady load.</p>\n  <div class=\"math-block\" id=\"td-mathml\">\n    <math id=\"td-native-math\" display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\">\n      <mrow><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mrow>\n    </math>\n  </div>\n  <div class=\"math-block\" id=\"td-katex-guarded\" translate=\"no\">\n    <span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\">F(s) = integral_0^inf e^(-st) f(t) dt</span></span>\n  </div>\n  <p id=\"td-p4\">When a technical guide embeds an unmarked KaTeX span <span id=\"td-katex-unmarked\" class=\"katex\"><span class=\"katex-mathml\"><math><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></math></span><span class=\"katex-html\" aria-hidden=\"true\">alpha + beta = 1</span></span> inside running prose without translate=no, the visual formula must stay intact.</p>\n</main>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#td-h1",
+          "#td-p1",
+          "#td-p2",
+          "#td-p3",
+          "#td-p4"
+        ],
+        "excludedIds": [
+          "#td-fenced",
+          "#td-block-cli",
+          "#td-native-math",
+          "#td-katex-guarded"
+        ],
+        "expectRequested": [
+          "--flavor china",
+          "curl -H",
+          "https://api.example.com/v1/chat",
+          "MAX_RETRIES = 2",
+          "Cmd + Shift + T",
+          "$E=mc^2$"
+        ],
+        "expectNotRequested": [
+          "dispatchBatch",
+          "internal.example.invalid",
+          "git worktree add",
+          "integral_0^inf"
+        ],
+        "unmarkedKatexToken": "alpha + beta = 1",
+        "liveProtectionTargets": [
+          {
+            "unitId": "#td-p1",
+            "text": "Run node build.js --flavor china to emit the domestic bundle, or send a probe with curl -H \"Accept: application/json\" https://api.example.com/v1/chat before deploying.",
+            "requiredTokens": [
+              {
+                "kind": "cli-flag",
+                "token": "--flavor china"
+              },
+              {
+                "kind": "cli-cmd",
+                "token": "curl -H"
+              },
+              {
+                "kind": "url",
+                "token": "https://api.example.com/v1/chat"
+              },
+              {
+                "kind": "code",
+                "token": "node build.js"
+              }
+            ]
+          },
+          {
+            "unitId": "#td-p2",
+            "text": "Press Cmd + Shift + T to toggle inline translation while keeping MAX_RETRIES = 2 and the callback URL https://api.example.com/v1/chat unchanged.",
+            "requiredTokens": [
+              {
+                "kind": "kbd",
+                "token": "Cmd + Shift + T"
+              },
+              {
+                "kind": "code",
+                "token": "MAX_RETRIES = 2"
+              },
+              {
+                "kind": "url",
+                "token": "https://api.example.com/v1/chat"
+              }
+            ]
+          },
+          {
+            "unitId": "#td-p3",
+            "text": "In relativistic mechanics, mass-energy equivalence is written as $E=mc^2$ and electrical RC relaxation time obeys $\\tau = R \\cdot C$ under steady load.",
+            "requiredTokens": [
+              {
+                "kind": "math",
+                "token": "E=mc^2",
+                "acceptRegex": "E\\s*=\\s*m\\s*c\\^2|E\\s*=\\s*mc²"
+              },
+              {
+                "kind": "math",
+                "token": "\\tau = R \\cdot C",
+                "acceptRegex": "\\\\tau\\s*=\\s*R\\s*\\\\cdot\\s*C|τ\\s*=\\s*R\\s*[·•*]\\s*C"
+              }
+            ]
+          },
+          {
+            "unitId": "#td-p4",
+            "text": "When a technical guide embeds an unmarked KaTeX span alpha + beta = 1 inside running prose without translate=no, the visual formula must stay intact.",
+            "requiredTokens": [
+              {
+                "kind": "code",
+                "token": "translate=no",
+                "acceptRegex": "translate\\s*=\\s*[\"']?no[\"']?"
+              },
+              {
+                "kind": "math",
+                "token": "alpha + beta = 1",
+                "acceptRegex": "(alpha|α)\\s*\\+\\s*(beta|β)\\s*=\\s*1"
+              }
+            ]
+          }
+        ]
+      },
+      "sha256": "226c25b403e3e9167a2a88a98c54b32e4494b1c03e67a459a6431b3772a9db8b"
+    },
+    {
+      "id": "w2-02-wiki-infobox-footnotes-entities",
+      "order": 2,
+      "category": "wiki-infobox-footnotes",
+      "title": "Wikipedia-style multi-paragraph article with Infobox table, figcaption, footnotes and recurring entities",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "liveByokEval": true,
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>W2-02 Wikipedia-Style Infobox, Footnotes &amp; Entities</title>\n<style>\n  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 24px; max-width: 960px; color: #202122; background: #ffffff; }\n  .infobox { float: right; width: 290px; margin: 0 0 16px 24px; border: 1px solid #a2a9b1; background: #f8f9fa; border-collapse: collapse; font-size: 13px; }\n  .infobox th, .infobox td { border: 1px solid #d8dee4; padding: 6px 8px; text-align: left; vertical-align: top; }\n  .infobox th { background: #eaecf0; font-weight: 600; }\n  figure { display: table; margin: 16px 0; padding: 8px; border: 1px solid #c8ccd1; background: #f8f9fa; width: 320px; }\n  figcaption { display: table-caption; caption-side: bottom; font-size: 13px; line-height: 1.45; padding: 6px 8px; background: #f8f9fa; border: 1px solid #c8ccd1; border-top: 0; }\n  p { line-height: 1.68; font-size: 15.5px; margin: 0 0 14px; }\n  sup a { text-decoration: none; color: #3366cc; }\n</style>\n</head>\n<body>\n<article>\n  <h1 id=\"wiki-h1\">Raft Consensus Algorithm</h1>\n  <table class=\"infobox\" id=\"wiki-infobox\">\n    <thead>\n      <tr><th colspan=\"2\" id=\"ib-title\">Consensus Protocol Summary</th></tr>\n    </thead>\n    <tbody>\n      <tr><th id=\"ib-k1\">Primary Mechanism</th><td id=\"ib-v1\">Leader election and replicated state log</td></tr>\n      <tr><th id=\"ib-k2\">Publication Year</th><td id=\"ib-num-1\">2014</td></tr>\n      <tr><th id=\"ib-k3\">Fault Model</th><td id=\"ib-v3\">Crash-recovery nodes without Byzantine faults</td></tr>\n      <tr><th id=\"ib-k4\">Quorum Threshold</th><td id=\"ib-num-2\">N/2 + 1</td></tr>\n    </tbody>\n  </table>\n  <p id=\"wiki-p1\">The Raft consensus algorithm decomposes distributed agreement into leader election, log replication, and safety invariants so engineers can reason about cluster state transitions clearly.<sup><a id=\"fn-1\" href=\"#ref1\">[1]</a></sup></p>\n  <p id=\"wiki-p2\">When a follower stops receiving periodic heartbeats, it increments its current term and initiates a new leader election by requesting votes from peer servers across the cluster.<sup><a id=\"fn-2\" href=\"#ref2\">[2]</a></sup></p>\n  <p id=\"wiki-p3\">Once elected, the leader handles all client commands through log replication and advances the commit index only after a strict majority of replicas confirm durable disk writes.</p>\n  <p id=\"wiki-p4\">If a partitioned leader reconnects later with a stale term, it immediately reverts to follower state and reconciles its entries up to the cluster commit index without overwriting committed history.<sup><a id=\"fn-3\" href=\"#ref3\">[1][2]</a></sup></p>\n  <figure>\n    <div style=\"width:300px;height:64px;background:#e2e8f0;\"></div>\n    <figcaption id=\"wiki-figcap\">Figure 1: Leader election and log replication transitions across follower, candidate, and leader states.</figcaption>\n  </figure>\n</article>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#wiki-h1",
+          "#ib-title",
+          "#ib-k1",
+          "#ib-v1",
+          "#ib-k2",
+          "#ib-k3",
+          "#ib-v3",
+          "#ib-k4",
+          "#wiki-p1",
+          "#wiki-p2",
+          "#wiki-p3",
+          "#wiki-p4",
+          "#wiki-figcap"
+        ],
+        "excludedIds": [
+          "#ib-num-1",
+          "#ib-num-2"
+        ],
+        "tableSelector": "#wiki-infobox",
+        "cellIds": [
+          "#ib-title",
+          "#ib-k1",
+          "#ib-v1",
+          "#ib-k3",
+          "#ib-v3"
+        ],
+        "captionIds": [
+          "#wiki-figcap"
+        ],
+        "consistencyArticle": {
+          "id": "w2-02-wiki-raft",
+          "segments": [
+            {
+              "id": "wiki-p1",
+              "text": "The Raft consensus algorithm decomposes distributed agreement into leader election, log replication, and safety invariants so engineers can reason about cluster state transitions clearly.[1]",
+              "requiredTokens": [
+                {
+                  "kind": "footnote",
+                  "token": "[1]"
+                }
+              ]
+            },
+            {
+              "id": "wiki-p2",
+              "text": "When a follower stops receiving periodic heartbeats, it increments its current term and initiates a new leader election by requesting votes from peer servers across the cluster.[2]",
+              "requiredTokens": [
+                {
+                  "kind": "footnote",
+                  "token": "[2]"
+                }
+              ]
+            },
+            {
+              "id": "wiki-p3",
+              "text": "Once elected, the leader handles all client commands through log replication and advances the commit index only after a strict majority of replicas confirm durable disk writes.",
+              "requiredTokens": []
+            },
+            {
+              "id": "wiki-p4",
+              "text": "If a partitioned leader reconnects later with a stale term, it immediately reverts to follower state and reconciles its entries up to the cluster commit index without overwriting committed history.[1][2]",
+              "requiredTokens": [
+                {
+                  "kind": "footnote",
+                  "token": "[1]"
+                },
+                {
+                  "kind": "footnote",
+                  "token": "[2]"
+                }
+              ]
+            }
+          ],
+          "recurringTerms": [
+            {
+              "term": "leader election",
+              "accept": [
+                "领导者选举",
+                "主节点选举",
+                "领导选举",
+                "领袖选举",
+                "选主"
+              ]
+            },
+            {
+              "term": "log replication",
+              "accept": [
+                "日志复制",
+                "日志同步"
+              ]
+            },
+            {
+              "term": "commit index",
+              "accept": [
+                "提交索引",
+                "已提交索引",
+                "提交位置"
+              ]
+            },
+            {
+              "term": "follower",
+              "accept": [
+                "跟随者",
+                "从节点",
+                "追随者",
+                "Follower"
+              ]
+            }
+          ]
+        }
+      },
+      "sha256": "212742c9f4e3b00b51956852f7b24a42e89682da409889e01b69d042271195d4"
+    },
+    {
+      "id": "w2-03-longform-essay-consistency",
+      "order": 3,
+      "category": "longform-consistency",
+      "title": "Long-form 9-paragraph engineering essay testing cross-paragraph terminology and pronoun consistency",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "liveByokEval": true,
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>W2-03 Long-Form Engineering Essay — Cross-Paragraph Consistency</title>\n<style>\n  body { font-family: Georgia, serif; margin: 0; padding: 28px; max-width: 720px; color: #1c1917; background: #ffffff; }\n  h1 { font-family: -apple-system, sans-serif; font-size: 26px; margin: 0 0 18px; }\n  p { font-size: 16.5px; line-height: 1.72; margin: 0 0 16px; }\n</style>\n</head>\n<body>\n<article>\n  <h1 id=\"essay-h1\">Designing Stateless Browser Translators Without Breaking Document Structure</h1>\n  <p id=\"essay-p1\">In early 2026, Dr. Elena Vance led a systems audit of browser translation extensions that collapsed interactive layouts inside nested shadow DOM components. She argued that pairing a 60-second sliding prefetch window with strict DOM boundaries would eliminate both visual jitter and wasted API traffic.</p>\n  <p id=\"essay-p2\">During her first round of telemetry reviews, she discovered that uncoordinated retries amplified transient HTTP 500 spikes whenever a circuit breaker lacked an idempotent retry counter. Instead of blaming upstream providers, she redesigned the scheduler around a single retry owner.</p>\n  <p id=\"essay-p3\">Dr. Vance next examined why long technical lectures suffered caption stalls after mid-video seeks. Because the sliding prefetch window originally waited for sequential cues to drain, seeking past two minutes left readers staring at empty placeholders for nearly five seconds.</p>\n  <p id=\"essay-p4\">Her benchmark harness also uncovered silent leaks inside open shadow DOM web components where framework reconciliation detached paragraphs mid-flight. By pairing node adoption with an idempotent retry guard, she prevented duplicate network requests during rapid scroll bursts.</p>\n  <p id=\"essay-p5\">When Dr. Vance stress-tested the sliding prefetch window against congested cellular networks, the circuit breaker tripped cleanly after five consecutive timeouts. Readers immediately received an actionable retry banner rather than an endless loading spinner.</p>\n  <p id=\"essay-p6\">She documented every failure mode in a public ledger so external contributors could reproduce how shadow DOM recursion interacts with idempotent retry queues. Her notes emphasized that silent drops erode user trust far faster than visible error states.</p>\n  <p id=\"essay-p7\">At the quarterly architecture review, Dr. Vance compared stateless per-paragraph translation against rolling-context batching. While stateless dispatch kept the circuit breaker responsive under load, it risked subtle terminology drift across lengthy technical essays.</p>\n  <p id=\"essay-p8\">Her closing recommendation combined a bounded sliding prefetch window for timed media with careful shadow DOM isolation for interactive feeds. She insisted that every future optimization must prove zero regression across both narrow mobile viewports and desktop displays.</p>\n  <p id=\"essay-p9\">Months after deployment, Dr. Elena Vance published the post-release verification report showing zero silent drops across ten thousand simulated sessions. Both the circuit breaker and the idempotent retry state machine held steady under synthetic packet loss.</p>\n</article>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#essay-h1",
+          "#essay-p1",
+          "#essay-p2",
+          "#essay-p3",
+          "#essay-p4",
+          "#essay-p5",
+          "#essay-p6",
+          "#essay-p7",
+          "#essay-p8",
+          "#essay-p9"
+        ],
+        "excludedIds": [],
+        "consistencyArticle": {
+          "id": "w2-03-longform-essay",
+          "segments": [
+            {
+              "id": "essay-p1",
+              "text": "In early 2026, Dr. Elena Vance led a systems audit of browser translation extensions that collapsed interactive layouts inside nested shadow DOM components. She argued that pairing a 60-second sliding prefetch window with strict DOM boundaries would eliminate both visual jitter and wasted API traffic."
+            },
+            {
+              "id": "essay-p2",
+              "text": "During her first round of telemetry reviews, she discovered that uncoordinated retries amplified transient HTTP 500 spikes whenever a circuit breaker lacked an idempotent retry counter. Instead of blaming upstream providers, she redesigned the scheduler around a single retry owner."
+            },
+            {
+              "id": "essay-p3",
+              "text": "Dr. Vance next examined why long technical lectures suffered caption stalls after mid-video seeks. Because the sliding prefetch window originally waited for sequential cues to drain, seeking past two minutes left readers staring at empty placeholders for nearly five seconds."
+            },
+            {
+              "id": "essay-p4",
+              "text": "Her benchmark harness also uncovered silent leaks inside open shadow DOM web components where framework reconciliation detached paragraphs mid-flight. By pairing node adoption with an idempotent retry guard, she prevented duplicate network requests during rapid scroll bursts."
+            },
+            {
+              "id": "essay-p5",
+              "text": "When Dr. Vance stress-tested the sliding prefetch window against congested cellular networks, the circuit breaker tripped cleanly after five consecutive timeouts. Readers immediately received an actionable retry banner rather than an endless loading spinner."
+            },
+            {
+              "id": "essay-p6",
+              "text": "She documented every failure mode in a public ledger so external contributors could reproduce how shadow DOM recursion interacts with idempotent retry queues. Her notes emphasized that silent drops erode user trust far faster than visible error states."
+            },
+            {
+              "id": "essay-p7",
+              "text": "At the quarterly architecture review, Dr. Vance compared stateless per-paragraph translation against rolling-context batching. While stateless dispatch kept the circuit breaker responsive under load, it risked subtle terminology drift across lengthy technical essays."
+            },
+            {
+              "id": "essay-p8",
+              "text": "Her closing recommendation combined a bounded sliding prefetch window for timed media with careful shadow DOM isolation for interactive feeds. She insisted that every future optimization must prove zero regression across both narrow mobile viewports and desktop displays."
+            },
+            {
+              "id": "essay-p9",
+              "text": "Months after deployment, Dr. Elena Vance published the post-release verification report showing zero silent drops across ten thousand simulated sessions. Both the circuit breaker and the idempotent retry state machine held steady under synthetic packet loss."
+            }
+          ],
+          "recurringTerms": [
+            {
+              "term": "sliding prefetch window",
+              "accept": [
+                "滑动预取窗口",
+                "滑动预加载窗口",
+                "滑动预读窗口",
+                "滑动预抓取窗口"
+              ]
+            },
+            {
+              "term": "idempotent retry",
+              "accept": [
+                "幂等重试",
+                "幂等性重试"
+              ]
+            },
+            {
+              "term": "circuit breaker",
+              "accept": [
+                "熔断器",
+                "断路器",
+                "熔断机制"
+              ]
+            },
+            {
+              "term": "shadow DOM",
+              "accept": [
+                "Shadow DOM",
+                "shadow DOM",
+                "影子 DOM",
+                "影子DOM"
+              ]
+            },
+            {
+              "term": "Vance",
+              "accept": [
+                "万斯",
+                "范斯",
+                "文斯",
+                "Vance"
+              ]
+            }
+          ],
+          "pronounChain": {
+            "referent": "Dr. Elena Vance (female)",
+            "paragraphIds": [
+              "essay-p1",
+              "essay-p2",
+              "essay-p4",
+              "essay-p6",
+              "essay-p8"
+            ],
+            "expectedPronoun": "她",
+            "forbiddenDriftPronoun": "他"
+          }
+        }
+      },
+      "sha256": "6b34c582485dbe65edb8bdd40146914800291ecf035c2940d09778f28aae5683"
+    },
+    {
+      "id": "w2-04-mixed-zh-en-skip",
+      "order": 4,
+      "category": "ux13-mixed-zh-en",
+      "title": "Mixed ZH + EN technical terms page probing UX-13/14 same-language skip and native leak boundaries",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "liveByokEval": false,
+      "html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<title>W2-04 Mixed ZH + EN Same-Language Skip</title>\n<style>\n  body { font-family: -apple-system, PingFang SC, sans-serif; margin: 0; padding: 24px; max-width: 760px; color: #1c1917; background: #ffffff; }\n  p { line-height: 1.7; font-size: 16px; margin: 0 0 14px; }\n</style>\n</head>\n<body>\n<main>\n  <p id=\"mx-zh-pure-1\">本段落为纯简体中文工程说明，目标语言为中文时应当在发送翻译请求前直接跳过，不得产生重复译文行。</p>\n  <p id=\"mx-zh-url-1\">欢迎在 https://docs.example.org/release 查阅版本说明，或联系 @maintainer 提交 #benchmark 反馈意见。</p>\n  <p id=\"mx-zh-short-en\">这次迭代把本地 CLI 与核心 API 合并到了同一条配置管道，维护成本明显下降。</p>\n  <p id=\"mx-zh-tech-1\">今天我们在生产集群完成了 Kubernetes 控制面升级，整体尾延迟下降了三成以上。</p>\n  <p id=\"mx-zh-tech-2\">前端团队已经把核心解析器迁移到 TypeScript 并接入 WebAssembly 加速模块，冷启动时间缩短了一半。</p>\n  <p id=\"mx-zh-tech-3\">边缘路由层目前部署在 Cloudflare Workers 上，静态页面与校验脚本全部保持零依赖。</p>\n  <p id=\"mx-en-foreign-1\">This English technical note explains how viewport priority scheduling keeps above-the-fold paragraphs responsive on long pages.</p>\n  <p id=\"mx-bilingual-1\">The Chinese engineering principle 普惠优先 states that local-first free translation paths must remain complete without requiring a server.</p>\n</main>\n</body>\n</html>",
+      "checks": {
+        "ux13Cases": [
+          {
+            "id": "#mx-zh-pure-1",
+            "text": "本段落为纯简体中文工程说明，目标语言为中文时应当在发送翻译请求前直接跳过，不得产生重复译文行。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": true,
+            "kind": "native-pure"
+          },
+          {
+            "id": "#mx-zh-url-1",
+            "text": "欢迎在 https://docs.example.org/release 查阅版本说明，或联系 @maintainer 提交 #benchmark 反馈意见。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": true,
+            "kind": "native-nonlinguistic"
+          },
+          {
+            "id": "#mx-zh-short-en",
+            "text": "这次迭代把本地 CLI 与核心 API 合并到了同一条配置管道，维护成本明显下降。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": true,
+            "kind": "native-short-en"
+          },
+          {
+            "id": "#mx-zh-tech-1",
+            "text": "今天我们在生产集群完成了 Kubernetes 控制面升级，整体尾延迟下降了三成以上。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": true,
+            "kind": "native-tech-term"
+          },
+          {
+            "id": "#mx-zh-tech-2",
+            "text": "前端团队已经把核心解析器迁移到 TypeScript 并接入 WebAssembly 加速模块，冷启动时间缩短了一半。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": true,
+            "kind": "native-tech-term"
+          },
+          {
+            "id": "#mx-zh-tech-3",
+            "text": "边缘路由层目前部署在 Cloudflare Workers 上，静态页面与校验脚本全部保持零依赖。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": true,
+            "kind": "native-tech-term"
+          },
+          {
+            "id": "#mx-en-foreign-1",
+            "text": "This English technical note explains how viewport priority scheduling keeps above-the-fold paragraphs responsive on long pages.",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-en"
+          },
+          {
+            "id": "#mx-bilingual-1",
+            "text": "The Chinese engineering principle 普惠优先 states that local-first free translation paths must remain complete without requiring a server.",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-bilingual"
+          }
+        ],
+        "expectedUnitIds": [
+          "#mx-en-foreign-1",
+          "#mx-bilingual-1"
+        ],
+        "excludedIds": [
+          "#mx-zh-pure-1",
+          "#mx-zh-url-1",
+          "#mx-zh-short-en"
+        ]
+      },
+      "sha256": "ee1b4097c56eb42de7082b6b6acef233b4c9ead693ce828e2d400b847769b4da"
+    },
+    {
+      "id": "w2-05-mixed-ja-en-skip",
+      "order": 5,
+      "category": "ux13-mixed-ja-en",
+      "title": "Mixed JA + EN page verifying kana guard under zh-CN and native-skip behavior under ja",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "liveByokEval": false,
+      "html": "<!DOCTYPE html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"utf-8\">\n<title>W2-05 Mixed JA + EN Same-Language Skip</title>\n<style>\n  body { font-family: -apple-system, Hiragino Sans, sans-serif; margin: 0; padding: 24px; max-width: 760px; color: #1c1917; background: #ffffff; }\n  p { line-height: 1.7; font-size: 16px; margin: 0 0 14px; }\n</style>\n</head>\n<body>\n<main>\n  <p id=\"ja-pure-1\">この技術記事では、ブラウザ拡張機能が日本語の段落を正しく検出し、中国語へ翻訳する仕組みを解説します。</p>\n  <p id=\"ja-short-en\">新しい SDK を使うことで、ローカル音声処理の遅延を大幅に削減できました。</p>\n  <p id=\"ja-tech-en\">端末上で動作する SpeechAnalyzer を利用すれば、オフライン環境でも安定した字幕生成が可能です。</p>\n  <p id=\"ja-en-1\">Japanese technical documentation frequently embeds English API identifiers alongside kana and kanji explanations.</p>\n  <p id=\"ja-zh-1\">这条简体中文注释用于在日语页面中验证目标语言为中文时的同语跳过机制。</p>\n</main>\n</body>\n</html>",
+      "checks": {
+        "ux13Cases": [
+          {
+            "id": "#ja-pure-1",
+            "text": "この技術記事では、ブラウザ拡張機能が日本語の段落を正しく検出し、中国語へ翻訳する仕組みを解説します。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-ja"
+          },
+          {
+            "id": "#ja-short-en",
+            "text": "新しい SDK を使うことで、ローカル音声処理の遅延を大幅に削減できました。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-ja"
+          },
+          {
+            "id": "#ja-tech-en",
+            "text": "端末上で動作する SpeechAnalyzer を利用すれば、オフライン環境でも安定した字幕生成が可能です。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-ja"
+          },
+          {
+            "id": "#ja-en-1",
+            "text": "Japanese technical documentation frequently embeds English API identifiers alongside kana and kanji explanations.",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-en"
+          },
+          {
+            "id": "#ja-zh-1",
+            "text": "这条简体中文注释用于在日语页面中验证目标语言为中文时的同语跳过机制。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": true,
+            "kind": "native-pure"
+          },
+          {
+            "id": "#ja-pure-1@ja",
+            "text": "この技術記事では、ブラウザ拡張機能が日本語の段落を正しく検出し、中国語へ翻訳する仕組みを解説します。",
+            "targetLang": "ja",
+            "groundTruthShouldSkip": true,
+            "kind": "native-ja-pure"
+          },
+          {
+            "id": "#ja-short-en@ja",
+            "text": "新しい SDK を使うことで、ローカル音声処理の遅延を大幅に削減できました。",
+            "targetLang": "ja",
+            "groundTruthShouldSkip": true,
+            "kind": "native-ja-short-en"
+          },
+          {
+            "id": "#ja-tech-en@ja",
+            "text": "端末上で動作する SpeechAnalyzer を利用すれば、オフライン環境でも安定した字幕生成が可能です。",
+            "targetLang": "ja",
+            "groundTruthShouldSkip": true,
+            "kind": "native-ja-tech-term"
+          },
+          {
+            "id": "#ja-en-1@ja",
+            "text": "Japanese technical documentation frequently embeds English API identifiers alongside kana and kanji explanations.",
+            "targetLang": "ja",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-en"
+          },
+          {
+            "id": "#ja-zh-1@ja",
+            "text": "这条简体中文注释用于在日语页面中验证目标语言为中文时的同语跳过机制。",
+            "targetLang": "ja",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-zh"
+          }
+        ],
+        "expectedUnitIds": [
+          "#ja-pure-1",
+          "#ja-short-en",
+          "#ja-tech-en",
+          "#ja-en-1"
+        ],
+        "excludedIds": [
+          "#ja-zh-1"
+        ]
+      },
+      "sha256": "9f5a01d6ff80e4166dfee03849ce8f2adf75e914228740e17a02d7e0e563c48e"
+    },
+    {
+      "id": "w2-06-pure-zh-native-control",
+      "order": 6,
+      "category": "ux13-native-zh-control",
+      "title": "Pure Simplified Chinese native control article verifying zero API leak on native content",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "liveByokEval": false,
+      "html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<title>W2-06 Pure ZH Native Control</title>\n<style>\n  body { font-family: -apple-system, PingFang SC, sans-serif; margin: 0; padding: 24px; max-width: 740px; color: #1c1917; background: #ffffff; }\n  p { line-height: 1.7; font-size: 16px; margin: 0 0 14px; }\n</style>\n</head>\n<body>\n<article>\n  <h1 id=\"zh-ctrl-h1\">浏览器本地优先翻译架构设计要点</h1>\n  <p id=\"zh-ctrl-p1\">离线优先原则要求所有能在终端完成的分段、排版与缓存计算都在本地执行，避免不必要的网络往返。</p>\n  <p id=\"zh-ctrl-p2\">在 2026 年 12 月的回归验证中，45 组页面布局基线用例在浅色与深色模式下保持了 100% 通过率。</p>\n  <p id=\"zh-ctrl-p3\">如有疑问请发送邮件至 support@example.org 或访问 https://belliedmonkey.com 查看开源说明文档。</p>\n  <p id=\"zh-ctrl-p4\">设置页中的开关状态实时写入本地存储，切换界面语言后立即刷新按钮与提示文案，无需重载页面。</p>\n  <p id=\"zh-ctrl-p5\">桌面端与移动端共用同一套断点规则，宽屏采用侧栏分栏，窄屏退回单栏并保证点击命中区不小于 44 点。</p>\n</article>\n</body>\n</html>",
+      "checks": {
+        "ux13Cases": [
+          {
+            "id": "#zh-ctrl-h1",
+            "text": "浏览器本地优先翻译架构设计要点",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": true,
+            "kind": "native-pure"
+          },
+          {
+            "id": "#zh-ctrl-p1",
+            "text": "离线优先原则要求所有能在终端完成的分段、排版与缓存计算都在本地执行，避免不必要的网络往返。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": true,
+            "kind": "native-pure"
+          },
+          {
+            "id": "#zh-ctrl-p2",
+            "text": "在 2026 年 12 月的回归验证中，45 组页面布局基线用例在浅色与深色模式下保持了 100% 通过率。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": true,
+            "kind": "native-digits"
+          },
+          {
+            "id": "#zh-ctrl-p3",
+            "text": "如有疑问请发送邮件至 support@example.org 或访问 https://belliedmonkey.com 查看开源说明文档。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": true,
+            "kind": "native-nonlinguistic"
+          },
+          {
+            "id": "#zh-ctrl-p4",
+            "text": "设置页中的开关状态实时写入本地存储，切换界面语言后立即刷新按钮与提示文案，无需重载页面。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": true,
+            "kind": "native-pure"
+          },
+          {
+            "id": "#zh-ctrl-p5",
+            "text": "桌面端与移动端共用同一套断点规则，宽屏采用侧栏分栏，窄屏退回单栏并保证点击命中区不小于 44 点。",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": true,
+            "kind": "native-digits"
+          }
+        ],
+        "expectedUnitIds": [],
+        "excludedIds": [
+          "#zh-ctrl-h1",
+          "#zh-ctrl-p1",
+          "#zh-ctrl-p2",
+          "#zh-ctrl-p3",
+          "#zh-ctrl-p4",
+          "#zh-ctrl-p5"
+        ]
+      },
+      "sha256": "b2f6102fe23559505a587b6915e6625e5567e23ee05345319b1fedce87d6ae85"
+    },
+    {
+      "id": "w2-07-pure-en-foreign-control",
+      "order": 7,
+      "category": "ux13-foreign-en-control",
+      "title": "Pure English foreign control + Layer-2 LangDetect three-gate verification (en target & Safari parity)",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "liveByokEval": false,
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>W2-07 Pure EN Foreign Control &amp; Layer-2 Gate</title>\n<style>\n  body { font-family: -apple-system, sans-serif; margin: 0; padding: 24px; max-width: 740px; color: #1c1917; background: #ffffff; }\n  p { line-height: 1.7; font-size: 16px; margin: 0 0 14px; }\n</style>\n</head>\n<body>\n<article>\n  <h1 id=\"en-ctrl-h1\">Deterministic Language Detection Gates</h1>\n  <p id=\"en-ctrl-p1\">Browsers that expose chrome.i18n.detectLanguage only skip a Latin-script paragraph when the detector reports high reliability above ninety percent on at least sixty linguistic letters.</p>\n  <p id=\"en-ctrl-p2\">When a technical document cites a brief foreign word such as 翻译 inside an English explanation, the paragraph must still be translated into Simplified Chinese cleanly.</p>\n  <p id=\"en-ctrl-p3\">Short captions under sixty letters bypass the browser detector completely so no IPC calls or reaper timers are wasted on ambiguous fragments.</p>\n  <p id=\"en-ctrl-short\">Short English status line here.</p>\n  <p id=\"fr-ctrl-p1\">Les navigateurs sans détecteur natif conservent exactement le même comportement basé sur les écritures afin que Safari et Chrome restent cohérents.</p>\n</article>\n</body>\n</html>",
+      "checks": {
+        "ux13Cases": [
+          {
+            "id": "#en-ctrl-h1",
+            "text": "Deterministic Language Detection Gates",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-en"
+          },
+          {
+            "id": "#en-ctrl-p1",
+            "text": "Browsers that expose chrome.i18n.detectLanguage only skip a Latin-script paragraph when the detector reports high reliability above ninety percent on at least sixty linguistic letters.",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-en"
+          },
+          {
+            "id": "#en-ctrl-p2",
+            "text": "When a technical document cites a brief foreign word such as 翻译 inside an English explanation, the paragraph must still be translated into Simplified Chinese cleanly.",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-en-with-han"
+          },
+          {
+            "id": "#en-ctrl-p3",
+            "text": "Short captions under sixty letters bypass the browser detector completely so no IPC calls or reaper timers are wasted on ambiguous fragments.",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-en"
+          },
+          {
+            "id": "#en-ctrl-short",
+            "text": "Short English status line here.",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-en-short"
+          },
+          {
+            "id": "#fr-ctrl-p1",
+            "text": "Les navigateurs sans détecteur natif conservent exactement le même comportement basé sur les écritures afin que Safari et Chrome restent cohérents.",
+            "targetLang": "zh-CN",
+            "groundTruthShouldSkip": false,
+            "kind": "foreign-fr"
+          }
+        ],
+        "layer2Cases": [
+          {
+            "id": "l2-en-reliable-long",
+            "text": "Browsers that expose chrome.i18n.detectLanguage only skip a Latin-script paragraph when the detector reports high reliability above ninety percent on at least sixty linguistic letters.",
+            "targetLang": "en",
+            "mockDetect": {
+              "isReliable": true,
+              "languages": [
+                {
+                  "language": "en",
+                  "percentage": 99
+                }
+              ]
+            },
+            "expectSkip": true,
+            "expectDetectorQueried": true
+          },
+          {
+            "id": "l2-en-short-subfloor",
+            "text": "Short English status line here.",
+            "targetLang": "en",
+            "mockDetect": {
+              "isReliable": true,
+              "languages": [
+                {
+                  "language": "en",
+                  "percentage": 100
+                }
+              ]
+            },
+            "expectSkip": false,
+            "expectDetectorQueried": false
+          },
+          {
+            "id": "l2-en-unreliable",
+            "text": "Browsers that expose chrome.i18n.detectLanguage only skip a Latin-script paragraph when the detector reports high reliability above ninety percent on at least sixty linguistic letters.",
+            "targetLang": "en",
+            "mockDetect": {
+              "isReliable": false,
+              "languages": [
+                {
+                  "language": "en",
+                  "percentage": 95
+                }
+              ]
+            },
+            "expectSkip": false,
+            "expectDetectorQueried": true
+          },
+          {
+            "id": "l2-en-low-pct",
+            "text": "Browsers that expose chrome.i18n.detectLanguage only skip a Latin-script paragraph when the detector reports high reliability above ninety percent on at least sixty linguistic letters.",
+            "targetLang": "en",
+            "mockDetect": {
+              "isReliable": true,
+              "languages": [
+                {
+                  "language": "en",
+                  "percentage": 85
+                }
+              ]
+            },
+            "expectSkip": false,
+            "expectDetectorQueried": true
+          },
+          {
+            "id": "l2-fr-foreign",
+            "text": "Les navigateurs sans détecteur natif conservent exactement le même comportement basé sur les écritures afin que Safari et Chrome restent cohérents.",
+            "targetLang": "en",
+            "mockDetect": {
+              "isReliable": true,
+              "languages": [
+                {
+                  "language": "fr",
+                  "percentage": 98
+                }
+              ]
+            },
+            "expectSkip": false,
+            "expectDetectorQueried": true
+          },
+          {
+            "id": "l2-zh-never-consulted",
+            "text": "浏览器本地优先翻译架构设计要点说明，在简体中文目标下绝不咨询浏览器第二层语言检测接口，保证各端一致。",
+            "targetLang": "zh-CN",
+            "mockDetect": {
+              "isReliable": true,
+              "languages": [
+                {
+                  "language": "zh",
+                  "percentage": 100
+                }
+              ]
+            },
+            "expectSkip": true,
+            "expectDetectorQueried": false
+          }
+        ],
+        "expectedUnitIds": [
+          "#en-ctrl-h1",
+          "#en-ctrl-p1",
+          "#en-ctrl-p2",
+          "#en-ctrl-p3",
+          "#en-ctrl-short",
+          "#fr-ctrl-p1"
+        ],
+        "excludedIds": []
+      },
+      "sha256": "5930d9d9a63a6c8d3d0cbba6e9cdd948ef7c48d16bde736c6c56c5fdbb422cae"
+    },
+    {
+      "id": "w2-08-complex-table-github-readme",
+      "order": 8,
+      "category": "complex-table-github-readme",
+      "title": "GitHub README with badges, comparison table, shell install block, and inline CLI commands",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "liveByokEval": true,
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>W2-08 GitHub README Complex Table &amp; CLI</title>\n<style>\n  body { font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; margin: 0; padding: 24px; max-width: 880px; color: #1f2328; background: #ffffff; }\n  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; background: #f6f8fa; padding: 2px 5px; border-radius: 4px; }\n  pre { background: #f6f8fa; padding: 14px; border-radius: 8px; overflow-x: auto; }\n  pre code { background: transparent; padding: 0; }\n  table { border-collapse: collapse; width: 640px; margin: 16px 0; font-size: 14px; }\n  th, td { border: 1px solid #d0d7de; padding: 8px 12px; text-align: left; }\n  th { background: #f6f8fa; }\n  .badges a { display: inline-block; margin-right: 8px; }\n</style>\n</head>\n<body>\n<article class=\"markdown-body\">\n  <h1 id=\"gh-h1\">BelliedMonkey Translator Benchmark Harness</h1>\n  <p class=\"badges\" id=\"gh-badges\"><a href=\"#ci\"><img alt=\"CI Passing\" width=\"84\" height=\"20\" src=\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='84' height='20'/>\"></a></p>\n  <p id=\"gh-p1\">Clone the public repository from <a href=\"https://github.com/belliedmonkey/belliedmonkey-translator\">https://github.com/belliedmonkey/belliedmonkey-translator</a> and run <code>npm run bench:web-quality -- --mode web</code> inside an isolated worktree.</p>\n  <pre id=\"gh-pre\"><code>git worktree add .claude/worktrees/bench -b feat/bench\nnpm run bench:validate</code></pre>\n  <table id=\"gh-table\">\n    <thead>\n      <tr><th id=\"gh-th-1\">Suite Track</th><th colspan=\"2\" id=\"gh-th-2\">Execution Guarantees</th></tr>\n      <tr><th id=\"gh-th-3\">Module</th><th id=\"gh-th-4\">Free Credit</th><th id=\"gh-th-5\">Verification Scope</th></tr>\n    </thead>\n    <tbody>\n      <tr><td id=\"gh-td-1\">Webpage DOM Gate</td><td id=\"gh-num-1\">$0.00</td><td id=\"gh-td-2\">Validates inline <code>--dry-run</code> flags and table width stability.</td></tr>\n      <tr><td id=\"gh-td-3\">Media Prefetch Sim</td><td id=\"gh-num-2\">100%</td><td id=\"gh-td-4\">Exercises 60s sliding windows across YouTube, Podcast, and X streams.</td></tr>\n    </tbody>\n  </table>\n  <ul>\n    <li id=\"gh-li-1\"><strong>Worktree discipline:</strong> create a fresh branch with <code>git worktree add</code> instead of switching branches in the main checkout.</li>\n    <li id=\"gh-li-2\"><strong>Hygiene checks:</strong> ensure zero raw device identifiers or API tokens appear in generated JSON ledgers.</li>\n  </ul>\n</article>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#gh-h1",
+          "#gh-p1",
+          "#gh-th-1",
+          "#gh-th-2",
+          "#gh-th-3",
+          "#gh-th-4",
+          "#gh-th-5",
+          "#gh-td-1",
+          "#gh-td-2",
+          "#gh-td-3",
+          "#gh-td-4",
+          "#gh-li-1",
+          "#gh-li-2"
+        ],
+        "excludedIds": [
+          "#gh-pre",
+          "#gh-num-1",
+          "#gh-num-2"
+        ],
+        "tableSelector": "#gh-table",
+        "cellIds": [
+          "#gh-th-1",
+          "#gh-th-2",
+          "#gh-td-1",
+          "#gh-td-2",
+          "#gh-td-3",
+          "#gh-td-4"
+        ],
+        "expectNotRequested": [
+          "npm run bench:validate"
+        ],
+        "liveProtectionTargets": [
+          {
+            "unitId": "#gh-p1",
+            "text": "Clone the public repository from https://github.com/belliedmonkey/belliedmonkey-translator and run npm run bench:web-quality -- --mode web inside an isolated worktree.",
+            "requiredTokens": [
+              {
+                "kind": "url",
+                "token": "https://github.com/belliedmonkey/belliedmonkey-translator"
+              },
+              {
+                "kind": "cli-cmd",
+                "token": "npm run bench:web-quality -- --mode web"
+              }
+            ]
+          },
+          {
+            "unitId": "#gh-td-2",
+            "text": "Validates inline --dry-run flags and table width stability.",
+            "requiredTokens": [
+              {
+                "kind": "cli-flag",
+                "token": "--dry-run"
+              }
+            ]
+          },
+          {
+            "unitId": "#gh-li-1",
+            "text": "Worktree discipline: create a fresh branch with git worktree add instead of switching branches in the main checkout.",
+            "requiredTokens": [
+              {
+                "kind": "cli-cmd",
+                "token": "git worktree add"
+              }
+            ]
+          }
+        ]
+      },
+      "sha256": "fb18e9a5b760d2086e926843a83ebc70ac1e6a7e399054ec49130d07a91fd98f"
+    },
+    {
+      "id": "w2-09-newsletter-substack-layout",
+      "order": 9,
+      "category": "newsletter-substack-layout",
+      "title": "Newsletter layout with display:contents wrapper, inline-block badges, fixed-height card and skip-region footer",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "liveByokEval": false,
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>W2-09 Newsletter Layout — display:contents &amp; Clipped Cards</title>\n<style>\n  * { box-sizing: border-box; }\n  body { font-family: Georgia, serif; margin: 0; padding: 24px; max-width: 760px; color: #1c1917; background: #ffffff; }\n  .pencraft { display: contents; }\n  .badge { display: inline-block; font-family: -apple-system, sans-serif; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #fef3c7; color: #92400e; margin-right: 6px; }\n  .summary-card { height: 110px; overflow: hidden; border: 1px solid #d6d3d1; border-radius: 10px; padding: 14px; margin: 16px 0; background: #fafaf9; }\n  .btn-sub { display: inline-block; padding: 8px 14px; background: #1c1917; color: #ffffff; border-radius: 6px; font-family: -apple-system, sans-serif; font-size: 14px; cursor: pointer; }\n  footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e7e5e4; font-size: 13px; color: #78716c; }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"single-post\">\n    <div class=\"pencraft\" id=\"nl-contents-wrap\">\n      <h1 id=\"nl-h1\">Weekly Systems Engineering Dispatch</h1>\n      <p id=\"nl-p1\"><span class=\"badge\">NEW</span>Transparent display:contents wrappers must be descended so every paragraph translates as its own independent unit instead of collapsing into one giant block.</p>\n      <p id=\"nl-p2\">Read the full benchmark ledger at <a id=\"nl-link\" href=\"#ledger\" onclick=\"document.body.dataset.nlClicks=(+(document.body.dataset.nlClicks||0)+1);return false;\">our open engineering archive</a> without losing link interactivity.</p>\n    </div>\n  </div>\n  <div class=\"summary-card\" id=\"nl-card\">\n    <p id=\"nl-card-p\">Fixed-height overflow-hidden editorial summary cards must expand gracefully once bilingual translation doubles vertical content height.</p>\n  </div>\n  <div role=\"button\" class=\"btn-sub\" id=\"nl-btn\">Subscribe to Newsletter</div>\n  <footer data-mt-skip-region=\"1\" id=\"nl-footer\">\n    <p id=\"nl-footer-p\">This adapter-marked footer chrome must be pruned completely by the generic DOM segmenter.</p>\n  </footer>\n</main>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#nl-h1",
+          "#nl-p1",
+          "#nl-p2",
+          "#nl-card-p"
+        ],
+        "excludedIds": [
+          "#nl-btn",
+          "#nl-footer-p"
+        ],
+        "expectNotRequested": [
+          "Subscribe to Newsletter",
+          "adapter-marked footer chrome"
+        ],
+        "clickChecks": [
+          {
+            "sel": "#nl-link",
+            "counter": "nlClicks"
+          }
+        ],
+        "cardExpandId": "#nl-card"
+      },
+      "sha256": "52baba76d1d9279459aa305d998d861b5cbbe43b11e7b3f833f2eccd79dac7cc"
+    },
+    {
+      "id": "w2-10-dark-mode-cards",
+      "order": 10,
+      "category": "dark-mode-cards",
+      "title": "Dark-mode CSS Grid card dashboard with embedded light card verifying BEL-405 adaptive contrast and flex wrap",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "liveByokEval": false,
+      "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>W2-10 Dark Mode Cards &amp; Adaptive Contrast</title>\n<style>\n  * { box-sizing: border-box; }\n  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 24px; background: #121212; color: #f4f4f5; }\n  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: 1080px; margin: 0 auto; }\n  .card { border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }\n  .card.dark { background: #1e1e1e; border: 1px solid #2e2e2e; color: #f4f4f5; }\n  .card.light { background: #ffffff; border: 1px solid #e4e4e7; color: #18181b; }\n  .card h2 { margin: 0; font-size: 17px; line-height: 1.35; }\n  .card p { margin: 0; font-size: 14.5px; line-height: 1.55; }\n  .meta { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; font-size: 12.5px; color: #a1a1aa; border-top: 1px solid #2e2e2e; padding-top: 8px; }\n  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; }\n</style>\n</head>\n<body>\n<main>\n  <div class=\"grid\">\n    <section class=\"card dark\" id=\"dm-card-1\">\n      <h2 id=\"dm-h1\">Adaptive Dark Surface Contrast</h2>\n      <p id=\"dm-p1\">Default translation text switches from sage green to a high-contrast light tint whenever ancestor luminance drops below the dark threshold.</p>\n      <div class=\"meta\" id=\"dm-meta-1\"><span id=\"dm-m1\">Updated daily · Verified via WCAG AA</span></div>\n    </section>\n    <section class=\"card dark\" id=\"dm-card-2\">\n      <h2 id=\"dm-h2\">Inline Code Preservation in Cards</h2>\n      <p id=\"dm-p2\">Run <code>npm run test:layout</code> after editing stylesheet rules so flex rows and grid cards never overflow horizontally.</p>\n      <div class=\"meta\" id=\"dm-meta-2\"><span id=\"dm-m2\">Zero overflow · 45 layout fixtures</span></div>\n    </section>\n    <section class=\"card light\" id=\"dm-card-3\">\n      <h2 id=\"dm-h3\">Embedded Light Preview Card</h2>\n      <p id=\"dm-p3\">A light card nested inside a dark dashboard keeps the original deep sage color so readability stays above WCAG AA on white.</p>\n    </section>\n  </div>\n</main>\n</body>\n</html>",
+      "checks": {
+        "expectedUnitIds": [
+          "#dm-h1",
+          "#dm-p1",
+          "#dm-h2",
+          "#dm-p2",
+          "#dm-h3",
+          "#dm-p3"
+        ],
+        "excludedIds": [],
+        "contrastTargets": [
+          {
+            "id": "#dm-p1",
+            "surface": "dark",
+            "bgHex": "#1e1e1e",
+            "minRatio": 4.5
+          },
+          {
+            "id": "#dm-p3",
+            "surface": "light",
+            "bgHex": "#ffffff",
+            "minRatio": 4.5
+          }
+        ],
+        "cardBounds": [
+          {
+            "card": "#dm-card-1",
+            "unit": "#dm-p1"
+          },
+          {
+            "card": "#dm-card-2",
+            "unit": "#dm-p2"
+          },
+          {
+            "card": "#dm-card-3",
+            "unit": "#dm-p3"
+          }
+        ]
+      },
+      "sha256": "4c36a61fd40f3de8dc5e5ba87ac7eb550abf7f73fd23637f9b5470d06dbe514f"
+    }
+  ],
+  "mediaStreams": [
+    {
+      "id": "media-01-youtube-tech-talk",
+      "order": 1,
+      "sourceKind": "youtube-timedtext-json3",
+      "productionModule": "extension/content/content-youtube.js",
+      "title": "YouTube long-form tech talk (/api/timedtext json3 + mid-talk +75s seek)",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "durationMs": 170000,
+      "viewport": {
+        "id": "desktop-wide",
+        "widthPx": 860,
+        "fontPx": 22
+      },
+      "seekEvents": [
+        {
+          "atPlayheadMs": 45000,
+          "seekToMs": 120000
+        }
+      ],
+      "faults": [],
+      "payload": {
+        "videoId": "bm_w2_tech",
+        "json3": "{\"events\":[{\"tStartMs\":1000,\"dDurationMs\":2600,\"segs\":[{\"utf8\":\"Welcome everyone to our deep dive on\"},{\"utf8\":\" local-first browser translation.\"}]},{\"tStartMs\":3800,\"dDurationMs\":2800,\"segs\":[{\"utf8\":\"Today we will trace how the sixty-second\"},{\"utf8\":\" prefetch window eliminates caption lag.\"}]},{\"tStartMs\":7000,\"dDurationMs\":3000,\"segs\":[{\"utf8\":\"First, the extension captures the full\"},{\"utf8\":\" timedtext transcript before playback advances.\"}]},{\"tStartMs\":10400,\"dDurationMs\":3200,\"segs\":[{\"utf8\":\"Instead of translating isolated words,\"},{\"utf8\":\" cues are merged into complete sentences.\"}]},{\"tStartMs\":14000,\"dDurationMs\":3100,\"segs\":[{\"utf8\":\"This prevents broken grammar and lowers\"},{\"utf8\":\" provider token overhead by over half.\"}]},{\"tStartMs\":17500,\"dDurationMs\":3000,\"segs\":[{\"utf8\":\"Every 250 milliseconds the display tick\"},{\"utf8\":\" matches the active sentence against currentTime.\"}]},{\"tStartMs\":21000,\"dDurationMs\":0,\"segs\":[{\"utf8\":\"Notice that zero-duration events infer their end time from the next cue.\"}]},{\"tStartMs\":25000,\"dDurationMs\":3200,\"segs\":[{\"utf8\":\"Our measure-based pager keeps each language strictly within one visible line.\"}]},{\"tStartMs\":29000,\"dDurationMs\":3400,\"segs\":[{\"utf8\":\"When an utterance exceeds the player width, it pages proportionally across time.\"}]},{\"tStartMs\":33200,\"dDurationMs\":3200,\"segs\":[{\"utf8\":\"That way subtitles never obscure slide diagrams or lower-third captions.\"}]},{\"tStartMs\":37200,\"dDurationMs\":3500,\"segs\":[{\"utf8\":\"Let us now examine what happens when a viewer drags the scrub bar forward.\"}]},{\"tStartMs\":41500,\"dDurationMs\":3200,\"segs\":[{\"utf8\":\"Right before the seek, everything up to one hundred seconds is already cached.\"}]},{\"tStartMs\":52000,\"dDurationMs\":3600,\"segs\":[{\"utf8\":\"During steady viewing, the ahead window continuously schedules up to six units.\"}]},{\"tStartMs\":65000,\"dDurationMs\":3600,\"segs\":[{\"utf8\":\"Transient server errors trigger a single controlled retry owned by TranslationCore.\"}]},{\"tStartMs\":82000,\"dDurationMs\":3600,\"segs\":[{\"utf8\":\"Meanwhile, any text already in the target script skips the API completely.\"}]},{\"tStartMs\":100000,\"dDurationMs\":3600,\"segs\":[{\"utf8\":\"Now we are approaching the second half of the architecture walkthrough.\"}]},{\"tStartMs\":120000,\"dDurationMs\":3800,\"segs\":[{\"utf8\":\"After jumping past the sixty-second horizon, the engine immediately reprioritizes the new playhead.\"}]},{\"tStartMs\":124500,\"dDurationMs\":3600,\"segs\":[{\"utf8\":\"Within one round trip, fresh bilingual lines settle cleanly on screen.\"}]},{\"tStartMs\":129000,\"dDurationMs\":3500,\"segs\":[{\"utf8\":\"No stale sentences from before the jump leak into the overlay.\"}]},{\"tStartMs\":133500,\"dDurationMs\":3800,\"segs\":[{\"utf8\":\"Fullscreen transitions re-parent both the overlay and control pill into the player container.\"}]},{\"tStartMs\":138500,\"dDurationMs\":3600,\"segs\":[{\"utf8\":\"During pre-roll advertisements, the acquire gate pauses so attempt budgets stay intact.\"}]},{\"tStartMs\":144000,\"dDurationMs\":3800,\"segs\":[{\"utf8\":\"Once the main feature resumes, captions lock back onto the content timeline.\"}]},{\"tStartMs\":150000,\"dDurationMs\":3800,\"segs\":[{\"utf8\":\"You can export the entire bilingual session as a standard SRT subtitle file at any moment.\"}]},{\"tStartMs\":156000,\"dDurationMs\":4000,\"segs\":[{\"utf8\":\"Every metric we showed today comes from deterministic offline replays and real browser gates.\"}]},{\"tStartMs\":162000,\"dDurationMs\":4200,\"segs\":[{\"utf8\":\"Thank you for watching, and feel free to inspect the open-source benchmark suite.\"}]}]}"
+      },
+      "sha256": "62bb5da647ad4ea13b988aea08011314737203e97c3edeb72db3fb30e04ce5e2"
+    },
+    {
+      "id": "media-02-podcast-webvtt-transcript",
+      "order": 2,
+      "sourceKind": "podcast-webvtt",
+      "productionModule": "extension/content/content-podcast.js",
+      "title": "Podcast WebVTT timed transcript (<v>/<i>/&nbsp; tags + native zh-CN skip)",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "durationMs": 154000,
+      "viewport": {
+        "id": "desktop-wide",
+        "widthPx": 736,
+        "fontPx": 20
+      },
+      "seekEvents": [],
+      "faults": [],
+      "payload": {
+        "trackUrl": "https://cdn.example.org/episodes/ep01.vtt",
+        "vtt": "WEBVTT\n\n00:00:01.000 --> 00:00:05.200\n<v Host>Welcome back to Systems Radio, where we unpack&nbsp;<i>real-world</i> audio pipelines.\n\n00:00:06.000 --> 00:00:11.000\n<v Guest>Thanks for having me. Today we are talking about podcast transcripts and WebVTT parsing.\n\n00:00:12.000 --> 00:00:17.200\n<v Host>Many RSS feeds publish Podcasting 2.0 transcript links alongside the main audio enclosure.\n\n00:00:18.500 --> 00:00:23.000\n<v Guest>这里我们用一句简体中文测试同语言跳过规则，不应该触发翻译接口。\n\n00:00:24.000 --> 00:00:29.500\n<v Host>When a CDN serves signed CloudFront URLs, sending cookies causes an immediate HTTP 503 failure.\n\n00:00:30.500 --> 00:00:36.000\n<v Guest>Exactly, so the fetcher omits credentials and enforces a ten-second body read timeout.\n\n00:38.000 --> 00:44.000\n<v Host>Notice that short MM:SS timestamps also appear in hand-authored podcast transcripts.\n\n00:45.500 --> 00:52.000\n<v Guest>Once parsed, the cues flow into the exact same sixty-second translation core as YouTube.\n\n00:54.000 --> 01:00.500\n<v Host>And if the listener switches episodes, the media key changes and resets the engine cleanly.\n\n01:02.000 --> 01:08.500\n<v Guest>What about episodes that embed a third-party caption overlay directly over the player?\n\n01:10.000 --> 01:17.000\n<v Host>The adapter suppresses native text tracks and hides matching player caption layers automatically.\n\n01:19.000 --> 01:24.000\n<v Guest>第二条中文插播同样应当被静态文字规则直接跳过，避免无谓的接口开销。\n\n01:26.000 --> 01:33.000\n<v Host>Because audio pages have no video box, the bilingual overlay anchors cleanly to the viewport bottom.\n\n01:35.000 --> 01:43.000\n<v Guest>Listeners can toggle between bilingual, translation-only, and original-only display modes.\n\n01:45.000 --> 01:53.000\n<v Host>If no timed transcript exists at all, the notice honestly reports unavailable and offers AI transcription.\n\n01:55.000 --> 02:04.000\n<v Guest>That respects the strict domain boundary: never fall back silently to word-by-word guessing.\n\n02:06.000 --> 02:16.000\n<v Host>In our endurance benchmarks, memory stays flat and zero timers leak after disabling the overlay.\n\n02:18.000 --> 02:30.000\n<v Guest>Thanks again for listening, and check the show notes for links to the open-source parser."
+      },
+      "sha256": "f99ad2a236cc25ccb9f87a1c1433b1149e0594b05d407d0baf54d5d6aeec912a"
+    },
+    {
+      "id": "media-03-twitter-hls-vtt-segments",
+      "order": 3,
+      "sourceKind": "twitter-hls-vtt",
+      "productionModule": "extension/content/content-twitter.js",
+      "title": "X / Twitter HLS master -> SUBTITLES sub-playlist -> 4x30s .vtt segments (<X-word-ms>)",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "durationMs": 120000,
+      "viewport": {
+        "id": "tweet-card-narrow",
+        "widthPx": 420,
+        "fontPx": 18
+      },
+      "seekEvents": [],
+      "faults": [],
+      "payload": {
+        "amplifyId": "99887766",
+        "masterUrl": "https://video.twimg.com/amplify_video/99887766/pl/master.m3u8",
+        "masterM3u8": "#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\"subs\",NAME=\"English\",LANGUAGE=\"en\",DEFAULT=YES,URI=\"subtitles/en.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=1200000,SUBTITLES=\"subs\"\navc1/stream.m3u8",
+        "subUrl": "https://video.twimg.com/amplify_video/99887766/pl/subtitles/en.m3u8",
+        "subM3u8": "#EXTM3U\n#EXT-X-TARGETDURATION:30\n#EXTINF:30.0,\nseg0.vtt\n#EXTINF:30.0,\nseg1.vtt\n#EXTINF:30.0,\nseg2.vtt\n#EXTINF:30.0,\nseg3.vtt\n#EXT-X-ENDLIST",
+        "segments": {
+          "seg0.vtt": "WEBVTT\n\n00:00:01.000 --> 00:00:06.200\n<X-word-ms>Breaking</X-word-ms> down how <X-word-ms>social</X-word-ms> video feeds recycle media elements on scroll.\n\n00:00:07.000 --> 00:00:13.000\nHovering over the <X-word-ms>player</X-word-ms> often re-renders the enclosing article node.\n\n00:00:14.000 --> 00:00:21.000\nCaching the stable amplify media key prevents the subtitle engine from resetting mid-sentence.\n\n00:00:22.000 --> 00:00:28.500\nArea hysteresis requires a rival clip to win by thirty percent before stealing focus.",
+          "seg1.vtt": "WEBVTT\n\n00:00:01.000 --> 00:00:07.000\nEach HLS subtitle segment starts at zero and shifts by cumulative EXTINF duration.\n\n00:00:08.500 --> 00:00:15.000\nWord timing tags such as <X-word-ms>timestamps</X-word-ms> are stripped cleanly before translation.\n\n00:00:16.500 --> 00:00:23.000\nInside a narrow four-hundred-pixel tweet card, single-line paging keeps text legible.\n\n00:00:24.000 --> 00:00:29.000\nBoth the overlay and button mount inside the active player container for fullscreen parity.",
+          "seg2.vtt": "WEBVTT\n\n00:00:01.500 --> 00:00:08.000\nIf a container had static positioning, disabling restores its exact prior inline value.\n\n00:00:09.500 --> 00:00:16.000\nNative HTML5 text tracks are temporarily disabled and cleanly restored when turned off.\n\n00:00:17.500 --> 00:00:24.000\nVideos without a SUBTITLES media group resolve immediately to unavailable without busy spinning.\n\n00:00:25.000 --> 00:00:29.500\nBecause MSE streams cannot be fetched directly, Apple platforms point users to the companion app.",
+          "seg3.vtt": "WEBVTT\n\n00:00:01.000 --> 00:00:07.500\nSegment four closes the two-minute clip with zero dropped cues across playlist boundaries.\n\n00:00:09.000 --> 00:00:16.500\nDeterministic font measurement adapts automatically when entering native desktop fullscreen.\n\n00:00:18.000 --> 00:00:26.000\nThanks for watching this short engineering clip on resilient HLS caption stitching."
+        }
+      },
+      "sha256": "a3099cb123bd5c9dc677d0d2a269c65d74174e81dd013bbc8dc9f3a5de7858aa"
+    },
+    {
+      "id": "media-04-asr-source-noisy-stream",
+      "order": 4,
+      "sourceKind": "asr-source-file-stream",
+      "productionModule": "extension/content/asr-source.js",
+      "title": "AI-transcribed noisy ASR chunk stream (AsrSource.splitAtTerminals + HTTP 500 retry + UX-12 starvation)",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "durationMs": 146000,
+      "viewport": {
+        "id": "desktop-wide",
+        "widthPx": 760,
+        "fontPx": 20
+      },
+      "seekEvents": [],
+      "faults": [
+        {
+          "matchSubstring": "transient HTTP 500 errors",
+          "kind": "transient-http-500-once"
+        },
+        {
+          "matchSubstring": "burns its token budget",
+          "kind": "empty-body-starvation"
+        }
+      ],
+      "payload": {
+        "slices": [
+          {
+            "sliceIndex": 0,
+            "deliverAtMs": 0,
+            "rawCues": [
+              {
+                "start": 1000,
+                "end": 11000,
+                "text": "Uh okay so when we run file tier transcription on a podcast MP3, the chunks arrive in six megabyte slices. That lets the first bilingual captions appear in roughly twenty seconds."
+              },
+              {
+                "start": 12000,
+                "end": 23000,
+                "text": "Wait sometimes the whisper segment packs two sentences together without splitting at the period. So AsrSource.splitAtTerminals divides them proportionally by character length."
+              },
+              {
+                "start": 24500,
+                "end": 36000,
+                "text": "Notice that domain names like api.example.com and version numbers like 2.4 must never trigger a premature sentence break."
+              },
+              {
+                "start": 37000,
+                "end": 48000,
+                "text": "In noisy cafe recordings, transient HTTP 500 errors can hit a single sentence while the rest of the slice keeps translating smoothly."
+              }
+            ]
+          },
+          {
+            "sliceIndex": 1,
+            "deliverAtMs": 22000,
+            "rawCues": [
+              {
+                "start": 50000,
+                "end": 62000,
+                "text": "Now slice two has arrived well ahead of the playhead thanks to streaming chunk delivery. The cue merger appends closed sentences directly into the sorted engine queue."
+              },
+              {
+                "start": 63500,
+                "end": 75000,
+                "text": "Even if a reasoning model burns its token budget and returns an empty body, UX-12 forbids silently hiding the failed line."
+              },
+              {
+                "start": 76500,
+                "end": 88000,
+                "text": "Instead, the overlay enters a visible retryable error state while subsequent sentences continue translating without interruption."
+              },
+              {
+                "start": 89500,
+                "end": 98500,
+                "text": "Meanwhile, audio bytes go strictly to the user-configured STT endpoint and never touch our backend."
+              }
+            ]
+          },
+          {
+            "sliceIndex": 2,
+            "deliverAtMs": 46000,
+            "rawCues": [
+              {
+                "start": 100000,
+                "end": 112000,
+                "text": "Finally, slice three completes the two-and-a-half minute recording and flushes any remaining open cue tail. Every timing offset stays anchored to the reported slice duration."
+              },
+              {
+                "start": 113500,
+                "end": 126000,
+                "text": "If the user changes transcription engine settings mid-session, all active sessions abort visibly rather than continuing silently."
+              },
+              {
+                "start": 127500,
+                "end": 142000,
+                "text": "This guarantees predictable cost, clean error visibility, and zero silent drops across long noisy transcripts."
+              }
+            ]
+          }
+        ]
+      },
+      "sha256": "0c5e4baa05719864dfed6687ba9d1d7df136343f3077ba5fb3820a1fd0897d31"
+    },
+    {
+      "id": "media-05-rapid-fire-multispeaker",
+      "order": 5,
+      "sourceKind": "rapid-fire-multispeaker",
+      "productionModule": "extension/content/subtitle-adapter.js",
+      "title": "Fast rapid-fire 60-cue multi-speaker stream (60s prefetch & mobile/desktop single-line stress)",
+      "targetLang": "zh-CN",
+      "license": "CC0-1.0",
+      "durationMs": 122000,
+      "viewport": {
+        "id": "mobile-narrow",
+        "widthPx": 340,
+        "fontPx": 16
+      },
+      "extraViewports": [
+        {
+          "id": "desktop-wide",
+          "widthPx": 860,
+          "fontPx": 22
+        }
+      ],
+      "seekEvents": [],
+      "faults": [],
+      "payload": {
+        "cues": [
+          {
+            "start": 1000,
+            "end": 2850,
+            "text": "Speaker A: Let us verify the sixty-second prefetch ceiling under rapid turn-taking. (#1)"
+          },
+          {
+            "start": 2950,
+            "end": 4800,
+            "text": "Speaker B: Copy that, firing dense overlapping dialogue every two seconds now. (#2)"
+          },
+          {
+            "start": 4900,
+            "end": 6750,
+            "text": "Speaker A: Each turn stays concise enough to merge cleanly without hitting stalls. (#3)"
+          },
+          {
+            "start": 6850,
+            "end": 8700,
+            "text": "Speaker B: What happens when a technical explanation stretches across one hundred twenty characters in a narrow mobile viewport? (#4)"
+          },
+          {
+            "start": 8800,
+            "end": 10650,
+            "text": "Speaker A: The measure-based pager splits the sentence into balanced single-line pages proportioned across its duration. (#5)"
+          },
+          {
+            "start": 10750,
+            "end": 12600,
+            "text": "Speaker B: Neither the original line nor the Chinese translation may ever wrap onto two stacked lines. (#6)"
+          },
+          {
+            "start": 12700,
+            "end": 14550,
+            "text": "Speaker A: Checking the MAX_PER_TICK throttle of six concurrent requests per 250ms loop. (#7)"
+          },
+          {
+            "start": 14650,
+            "end": 16500,
+            "text": "Speaker B: With sixty seconds of lookahead, bursts smooth out well before the playhead arrives. (#8)"
+          },
+          {
+            "start": 16600,
+            "end": 18450,
+            "text": "Speaker A: Let us verify the sixty-second prefetch ceiling under rapid turn-taking. (#9)"
+          },
+          {
+            "start": 18550,
+            "end": 20400,
+            "text": "Speaker B: Copy that, firing dense overlapping dialogue every two seconds now. (#10)"
+          },
+          {
+            "start": 20500,
+            "end": 22350,
+            "text": "Speaker A: Each turn stays concise enough to merge cleanly without hitting stalls. (#11)"
+          },
+          {
+            "start": 22450,
+            "end": 24300,
+            "text": "Speaker B: What happens when a technical explanation stretches across one hundred twenty characters in a narrow mobile viewport? (#12)"
+          },
+          {
+            "start": 24400,
+            "end": 26250,
+            "text": "Speaker A: The measure-based pager splits the sentence into balanced single-line pages proportioned across its duration. (#13)"
+          },
+          {
+            "start": 26350,
+            "end": 28200,
+            "text": "Speaker B: Neither the original line nor the Chinese translation may ever wrap onto two stacked lines. (#14)"
+          },
+          {
+            "start": 28300,
+            "end": 30150,
+            "text": "Speaker A: Checking the MAX_PER_TICK throttle of six concurrent requests per 250ms loop. (#15)"
+          },
+          {
+            "start": 30250,
+            "end": 32100,
+            "text": "Speaker B: With sixty seconds of lookahead, bursts smooth out well before the playhead arrives. (#16)"
+          },
+          {
+            "start": 32200,
+            "end": 34050,
+            "text": "Speaker A: Let us verify the sixty-second prefetch ceiling under rapid turn-taking. (#17)"
+          },
+          {
+            "start": 34150,
+            "end": 36000,
+            "text": "Speaker B: Copy that, firing dense overlapping dialogue every two seconds now. (#18)"
+          },
+          {
+            "start": 36100,
+            "end": 37950,
+            "text": "Speaker A: Each turn stays concise enough to merge cleanly without hitting stalls. (#19)"
+          },
+          {
+            "start": 38050,
+            "end": 39900,
+            "text": "Speaker B: What happens when a technical explanation stretches across one hundred twenty characters in a narrow mobile viewport? (#20)"
+          },
+          {
+            "start": 40000,
+            "end": 41850,
+            "text": "Speaker A: The measure-based pager splits the sentence into balanced single-line pages proportioned across its duration. (#21)"
+          },
+          {
+            "start": 41950,
+            "end": 43800,
+            "text": "Speaker B: Neither the original line nor the Chinese translation may ever wrap onto two stacked lines. (#22)"
+          },
+          {
+            "start": 43900,
+            "end": 45750,
+            "text": "Speaker A: Checking the MAX_PER_TICK throttle of six concurrent requests per 250ms loop. (#23)"
+          },
+          {
+            "start": 45850,
+            "end": 47700,
+            "text": "Speaker B: With sixty seconds of lookahead, bursts smooth out well before the playhead arrives. (#24)"
+          },
+          {
+            "start": 47800,
+            "end": 49650,
+            "text": "Speaker A: Let us verify the sixty-second prefetch ceiling under rapid turn-taking. (#25)"
+          },
+          {
+            "start": 49750,
+            "end": 51600,
+            "text": "Speaker B: Copy that, firing dense overlapping dialogue every two seconds now. (#26)"
+          },
+          {
+            "start": 51700,
+            "end": 53550,
+            "text": "Speaker A: Each turn stays concise enough to merge cleanly without hitting stalls. (#27)"
+          },
+          {
+            "start": 53650,
+            "end": 55500,
+            "text": "Speaker B: What happens when a technical explanation stretches across one hundred twenty characters in a narrow mobile viewport? (#28)"
+          },
+          {
+            "start": 55600,
+            "end": 57450,
+            "text": "Speaker A: The measure-based pager splits the sentence into balanced single-line pages proportioned across its duration. (#29)"
+          },
+          {
+            "start": 57550,
+            "end": 59400,
+            "text": "Speaker B: Neither the original line nor the Chinese translation may ever wrap onto two stacked lines. (#30)"
+          },
+          {
+            "start": 59500,
+            "end": 61350,
+            "text": "Speaker A: Checking the MAX_PER_TICK throttle of six concurrent requests per 250ms loop. (#31)"
+          },
+          {
+            "start": 61450,
+            "end": 63300,
+            "text": "Speaker B: With sixty seconds of lookahead, bursts smooth out well before the playhead arrives. (#32)"
+          },
+          {
+            "start": 63400,
+            "end": 65250,
+            "text": "Speaker A: Let us verify the sixty-second prefetch ceiling under rapid turn-taking. (#33)"
+          },
+          {
+            "start": 65350,
+            "end": 67200,
+            "text": "Speaker B: Copy that, firing dense overlapping dialogue every two seconds now. (#34)"
+          },
+          {
+            "start": 67300,
+            "end": 69150,
+            "text": "Speaker A: Each turn stays concise enough to merge cleanly without hitting stalls. (#35)"
+          },
+          {
+            "start": 69250,
+            "end": 71100,
+            "text": "Speaker B: What happens when a technical explanation stretches across one hundred twenty characters in a narrow mobile viewport? (#36)"
+          },
+          {
+            "start": 71200,
+            "end": 73050,
+            "text": "Speaker A: The measure-based pager splits the sentence into balanced single-line pages proportioned across its duration. (#37)"
+          },
+          {
+            "start": 73150,
+            "end": 75000,
+            "text": "Speaker B: Neither the original line nor the Chinese translation may ever wrap onto two stacked lines. (#38)"
+          },
+          {
+            "start": 75100,
+            "end": 76950,
+            "text": "Speaker A: Checking the MAX_PER_TICK throttle of six concurrent requests per 250ms loop. (#39)"
+          },
+          {
+            "start": 77050,
+            "end": 78900,
+            "text": "Speaker B: With sixty seconds of lookahead, bursts smooth out well before the playhead arrives. (#40)"
+          },
+          {
+            "start": 79000,
+            "end": 80850,
+            "text": "Speaker A: Let us verify the sixty-second prefetch ceiling under rapid turn-taking. (#41)"
+          },
+          {
+            "start": 80950,
+            "end": 82800,
+            "text": "Speaker B: Copy that, firing dense overlapping dialogue every two seconds now. (#42)"
+          },
+          {
+            "start": 82900,
+            "end": 84750,
+            "text": "Speaker A: Each turn stays concise enough to merge cleanly without hitting stalls. (#43)"
+          },
+          {
+            "start": 84850,
+            "end": 86700,
+            "text": "Speaker B: What happens when a technical explanation stretches across one hundred twenty characters in a narrow mobile viewport? (#44)"
+          },
+          {
+            "start": 86800,
+            "end": 88650,
+            "text": "Speaker A: The measure-based pager splits the sentence into balanced single-line pages proportioned across its duration. (#45)"
+          },
+          {
+            "start": 88750,
+            "end": 90600,
+            "text": "Speaker B: Neither the original line nor the Chinese translation may ever wrap onto two stacked lines. (#46)"
+          },
+          {
+            "start": 90700,
+            "end": 92550,
+            "text": "Speaker A: Checking the MAX_PER_TICK throttle of six concurrent requests per 250ms loop. (#47)"
+          },
+          {
+            "start": 92650,
+            "end": 94500,
+            "text": "Speaker B: With sixty seconds of lookahead, bursts smooth out well before the playhead arrives. (#48)"
+          },
+          {
+            "start": 94600,
+            "end": 96450,
+            "text": "Speaker A: Let us verify the sixty-second prefetch ceiling under rapid turn-taking. (#49)"
+          },
+          {
+            "start": 96550,
+            "end": 98400,
+            "text": "Speaker B: Copy that, firing dense overlapping dialogue every two seconds now. (#50)"
+          },
+          {
+            "start": 98500,
+            "end": 100350,
+            "text": "Speaker A: Each turn stays concise enough to merge cleanly without hitting stalls. (#51)"
+          },
+          {
+            "start": 100450,
+            "end": 102300,
+            "text": "Speaker B: What happens when a technical explanation stretches across one hundred twenty characters in a narrow mobile viewport? (#52)"
+          },
+          {
+            "start": 102400,
+            "end": 104250,
+            "text": "Speaker A: The measure-based pager splits the sentence into balanced single-line pages proportioned across its duration. (#53)"
+          },
+          {
+            "start": 104350,
+            "end": 106200,
+            "text": "Speaker B: Neither the original line nor the Chinese translation may ever wrap onto two stacked lines. (#54)"
+          },
+          {
+            "start": 106300,
+            "end": 108150,
+            "text": "Speaker A: Checking the MAX_PER_TICK throttle of six concurrent requests per 250ms loop. (#55)"
+          },
+          {
+            "start": 108250,
+            "end": 110100,
+            "text": "Speaker B: With sixty seconds of lookahead, bursts smooth out well before the playhead arrives. (#56)"
+          },
+          {
+            "start": 110200,
+            "end": 112050,
+            "text": "Speaker A: Let us verify the sixty-second prefetch ceiling under rapid turn-taking. (#57)"
+          },
+          {
+            "start": 112150,
+            "end": 114000,
+            "text": "Speaker B: Copy that, firing dense overlapping dialogue every two seconds now. (#58)"
+          },
+          {
+            "start": 114100,
+            "end": 115950,
+            "text": "Speaker A: Each turn stays concise enough to merge cleanly without hitting stalls. (#59)"
+          },
+          {
+            "start": 116050,
+            "end": 117900,
+            "text": "Speaker B: What happens when a technical explanation stretches across one hundred twenty characters in a narrow mobile viewport? (#60)"
+          }
+        ]
+      },
+      "sha256": "d0d14e2cd9f38d62d0559c6bb8082c0aedcf59d2b601f05d99ab6c727df931a2"
+    }
+  ]
+}

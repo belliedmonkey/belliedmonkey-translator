@@ -3849,5 +3849,1018 @@
       "summary": "Returned HTTP 200 with empty text on Chinese without language=zh and dropped Chinese segments in code-switching under language=multi.",
       "evidenceDoc": "docs/model-recommendations.md"
     }
-  ]
+  ],
+  "v2Rollup": {
+    "schema": "belliedmonkey.bm-bench-v2-rollup.v1",
+    "generatedOn": "2026-12-17",
+    "flavor": "global",
+    "compositeScore": null,
+    "freeCreditSpendUsd": 0,
+    "tracksCovered": [
+      "m2bRealSaV2",
+      "m3Asr",
+      "m4TtsV2",
+      "m5Simul",
+      "r1Listen",
+      "r2Subtitles",
+      "l1Learn",
+      "d2OcrDocsV2",
+      "q1Quick",
+      "w2Web",
+      "ux2Tier2",
+      "c1Competitive"
+    ],
+    "charts": [
+      "bm-model-m2-pareto.svg",
+      "bm-model-m3-asr-noise.svg",
+      "bm-model-m4-tts.svg",
+      "bm-model-m5-simul.svg",
+      "bm-realtime-r1-listen.svg",
+      "bm-realtime-r2-subtitles.svg",
+      "bm-learn-l1.svg",
+      "bm-docs-d2-ocr-quick.svg",
+      "bm-web-w2-ux2.svg",
+      "bm-comp-c1-web.svg",
+      "bm-comp-c1-realtime.svg",
+      "bm-comp-c1-docs-learn.svg",
+      "bm-ux-rt-before-after.svg",
+      "bm-perf-thinking-savings.svg"
+    ],
+    "tracks": {
+      "m2bRealSaV2": {
+        "schema": "belliedmonkey.bm-bench-model-mt-nonfleurs.v2",
+        "generatedOn": "2026-12-16",
+        "provenance": "self-measured",
+        "asrSource": "apple-speech-analyzer-ondevice",
+        "audioOrigin": "deterministic-tts-to-sa",
+        "itemCount": 16,
+        "semanticHumanReview": 0,
+        "qualityPass": false,
+        "freeCreditSpendUsd": 0,
+        "models": [
+          {
+            "id": "openrouter-gemini-3.7-flash",
+            "label": "gemini-3.7-flash (OpenRouter)",
+            "provider": "openrouter",
+            "model": "google/gemini-3.7-flash",
+            "passRatePct": 93.75,
+            "sePct": 3.13,
+            "latencyP50Ms": 2737,
+            "latencyP90Ms": 4878
+          },
+          {
+            "id": "dashscope-qwen3.8-max",
+            "label": "qwen3.8-max (DashScope)",
+            "provider": "qwen",
+            "model": "qwen3.8-max",
+            "passRatePct": 87.5,
+            "sePct": 3.13,
+            "latencyP50Ms": 2391,
+            "latencyP90Ms": 2980
+          },
+          {
+            "id": "dashscope-qwen-plus",
+            "label": "qwen-plus (DashScope)",
+            "provider": "qwen",
+            "model": "qwen-plus",
+            "passRatePct": 81.25,
+            "sePct": 0,
+            "latencyP50Ms": 2774,
+            "latencyP90Ms": 3619
+          },
+          {
+            "id": "deepseek-v4-flash",
+            "label": "deepseek-v4-flash (DeepSeek)",
+            "provider": "deepseek",
+            "model": "deepseek-v4-flash",
+            "passRatePct": 75,
+            "sePct": 3.13,
+            "latencyP50Ms": 717,
+            "latencyP90Ms": 1218
+          }
+        ]
+      },
+      "m3Asr": {
+        "schema": "belliedmonkey.bm-bench-model-asr.v1",
+        "generatedOn": "2026-12-16",
+        "provenance": "self-measured",
+        "semanticHumanReview": 0,
+        "qualityPass": false,
+        "freeCreditSpendUsd": 0,
+        "engines": [
+          {
+            "id": "apple_speech_analyzer",
+            "label": "Apple SA (Mac $0)",
+            "deployment": "on-device",
+            "flavor": "all",
+            "status": "measured",
+            "latencyP50Ms": 218,
+            "latencyP90Ms": 320,
+            "rtfShortClips": 0.0262,
+            "peakRssMb": 38.77
+          },
+          {
+            "id": "sherpa_zipformer_multilang",
+            "label": "Sherpa Zipformer ($0)",
+            "deployment": "on-device",
+            "flavor": "all",
+            "status": "measured",
+            "latencyP50Ms": 506,
+            "latencyP90Ms": 919,
+            "rtfShortClips": 0.0638,
+            "peakRssMb": 774.98
+          },
+          {
+            "id": "qwen3_asr_06b_mlx",
+            "label": "Qwen3-ASR 0.6B MLX",
+            "deployment": "on-device",
+            "flavor": "all",
+            "status": "measured",
+            "latencyP50Ms": 231,
+            "latencyP90Ms": 312,
+            "rtfShortClips": 0.1423,
+            "peakRssMb": 648.7
+          },
+          {
+            "id": "qwen_asr",
+            "label": "Qwen-ASR (CN)",
+            "deployment": "cloud-byok",
+            "flavor": "china",
+            "status": "measured",
+            "latencyP50Ms": 933,
+            "latencyP90Ms": 8093,
+            "rtfShortClips": 0.2845,
+            "peakRssMb": null
+          },
+          {
+            "id": "qwencloud_asr",
+            "label": "Qwen3-ASR (Global)",
+            "deployment": "cloud-byok",
+            "flavor": "global",
+            "status": "measured",
+            "latencyP50Ms": 650,
+            "latencyP90Ms": 756,
+            "rtfShortClips": 0.0819,
+            "peakRssMb": null
+          },
+          {
+            "id": "openrouter_transcribe",
+            "label": "GPT-4o-mini-Transc",
+            "deployment": "cloud-byok",
+            "flavor": "global",
+            "status": "measured",
+            "latencyP50Ms": 988,
+            "latencyP90Ms": 1386,
+            "rtfShortClips": 0.1271,
+            "peakRssMb": null
+          },
+          {
+            "id": "openrouter_whisper_1",
+            "label": "Whisper-1 (OR)",
+            "deployment": "cloud-byok",
+            "flavor": "global",
+            "status": "measured",
+            "latencyP50Ms": 2031,
+            "latencyP90Ms": 2774,
+            "rtfShortClips": 0.2424,
+            "peakRssMb": null
+          },
+          {
+            "id": "gemini_transcribe",
+            "label": "Gemini-3.5-Transc",
+            "deployment": "cloud-byok",
+            "flavor": "global",
+            "status": "measured",
+            "latencyP50Ms": 3378,
+            "latencyP90Ms": 3767,
+            "rtfShortClips": 0.358,
+            "peakRssMb": null
+          },
+          {
+            "id": "openai_transcribe",
+            "label": "OpenAI Direct",
+            "deployment": "cloud-byok",
+            "flavor": "global",
+            "status": "probed-unavailable",
+            "latencyP50Ms": null,
+            "latencyP90Ms": null
+          }
+        ]
+      },
+      "m4TtsV2": {
+        "schema": "belliedmonkey.bm-bench-model-tts.v2",
+        "generatedOn": "2026-12-16",
+        "provenance": "self-measured",
+        "itemCount": 24,
+        "mosHumanReview": 0,
+        "mosBlindKitReady": true,
+        "freeCreditSpendUsd": 0,
+        "channels": [
+          {
+            "id": "macos_avspeech",
+            "label": "macOS AVSpeechSynthesizer (system voice)",
+            "provider": "apple-system",
+            "callsOk": 24,
+            "ttfaP50Ms": 412,
+            "ttfaP90Ms": 517,
+            "costUsd": 0
+          },
+          {
+            "id": "piper_sherpa_local",
+            "label": "Piper VITS via sherpa-onnx (local en/zh)",
+            "provider": "sherpa-onnx",
+            "callsOk": 19,
+            "ttfaP50Ms": 371,
+            "ttfaP90Ms": 537,
+            "costUsd": 0
+          },
+          {
+            "id": "dashscope_qwen3_tts_flash",
+            "label": "qwen3-tts-flash (DashScope CN)",
+            "provider": "qwen",
+            "callsOk": 24,
+            "ttfaP50Ms": 1821,
+            "ttfaP90Ms": 2757,
+            "costUsd": 0.002477
+          },
+          {
+            "id": "qwencloud_qwen3_tts_flash",
+            "label": "qwen3-tts-flash (QwenCloud Global)",
+            "provider": "qwencloud",
+            "callsOk": 13,
+            "ttfaP50Ms": 2136,
+            "ttfaP90Ms": 2763,
+            "costUsd": 0.001581
+          },
+          {
+            "id": "openrouter_speech_aura2",
+            "label": "deepgram/aura-2 (OpenRouter speech)",
+            "provider": "openrouter",
+            "callsOk": 24,
+            "ttfaP50Ms": 518,
+            "ttfaP90Ms": 968,
+            "costUsd": 0.05307
+          },
+          {
+            "id": "openrouter_audio_gpt_mini",
+            "label": "openai/gpt-audio-mini (OpenRouter SSE)",
+            "provider": "openrouter",
+            "callsOk": 20,
+            "ttfaP50Ms": 711,
+            "ttfaP90Ms": 1027,
+            "costUsd": 0.017037
+          }
+        ]
+      },
+      "m5Simul": {
+        "schema": "belliedmonkey.bm-bench-model-simul.v1",
+        "generatedOn": "2026-12-17",
+        "provenance": "self-measured",
+        "subTablesStrictlySeparated": true,
+        "semanticHumanReview": 0,
+        "qualityPass": false,
+        "freeCreditSpendUsd": 0,
+        "m5aDedicatedTextMt": {
+          "itemCount": 24,
+          "liveModels": [
+            {
+              "id": "dashscope-qwen-mt-flash",
+              "label": "qwen-mt-flash",
+              "category": "dedicated-mt",
+              "provenance": "self-measured",
+              "chinaReachable": true,
+              "judgePassPct": 91.67,
+              "entityStrictPct": null,
+              "zhTwStrictPass": "4/4",
+              "latencyP50Ms": 335,
+              "usdPer10kChars": 0.001905
+            },
+            {
+              "id": "dashscope-qwen-mt-plus",
+              "label": "qwen-mt-plus",
+              "category": "dedicated-mt",
+              "provenance": "self-measured",
+              "chinaReachable": true,
+              "judgePassPct": 95.83,
+              "entityStrictPct": null,
+              "zhTwStrictPass": "4/4",
+              "latencyP50Ms": 445,
+              "usdPer10kChars": 0.005783
+            },
+            {
+              "id": "dashscope-qwen-mt-uni",
+              "label": "qwen-mt-uni",
+              "category": "dedicated-mt",
+              "provenance": "self-measured",
+              "chinaReachable": true,
+              "judgePassPct": 79.17,
+              "entityStrictPct": null,
+              "zhTwStrictPass": "0/4",
+              "latencyP50Ms": 520,
+              "usdPer10kChars": 0.007015
+            },
+            {
+              "id": "ark-doubao-seed-translation-250915",
+              "label": "doubao-seed-mt",
+              "category": "dedicated-mt",
+              "provenance": "self-measured",
+              "chinaReachable": true,
+              "judgePassPct": 79.17,
+              "entityStrictPct": null,
+              "zhTwStrictPass": "0/4",
+              "latencyP50Ms": 1105,
+              "usdPer10kChars": 0.003173
+            },
+            {
+              "id": "google-web-free",
+              "label": "google-web-free",
+              "category": "free-web-mt",
+              "provenance": "self-measured",
+              "chinaReachable": false,
+              "judgePassPct": 95.83,
+              "entityStrictPct": null,
+              "zhTwStrictPass": "3/4",
+              "latencyP50Ms": 1233,
+              "usdPer10kChars": 0
+            },
+            {
+              "id": "deepseek-v4-flash",
+              "label": "deepseek-v4-flash",
+              "category": "chat-llm-control",
+              "provenance": "self-measured",
+              "chinaReachable": true,
+              "judgePassPct": 95.83,
+              "entityStrictPct": null,
+              "zhTwStrictPass": "4/4",
+              "latencyP50Ms": 362,
+              "usdPer10kChars": 0.00554
+            },
+            {
+              "id": "qwencloud-qwen3.7-plus",
+              "label": "qwen3.7-plus",
+              "category": "chat-llm-control",
+              "provenance": "self-measured",
+              "chinaReachable": false,
+              "judgePassPct": 95.83,
+              "entityStrictPct": null,
+              "zhTwStrictPass": "4/4",
+              "latencyP50Ms": 1639,
+              "usdPer10kChars": 0.010717
+            },
+            {
+              "id": "dashscope-qwen-plus",
+              "label": "qwen-plus (CN)",
+              "category": "chat-llm-control",
+              "provenance": "self-measured",
+              "chinaReachable": true,
+              "judgePassPct": 95.83,
+              "entityStrictPct": null,
+              "zhTwStrictPass": "3/4",
+              "latencyP50Ms": 1300,
+              "usdPer10kChars": 0.002862
+            }
+          ]
+        },
+        "m5bRealtimeSimulMtAndS2s": {
+          "entries": [
+            {
+              "id": "cascade-subtitles-post-bel408",
+              "label": "BM Cascade Sub (BEL-408)",
+              "architecture": "On-Device Apple SA + MTUtteranceFinalizer + deepseek-v4-flash",
+              "provenance": "self-measured",
+              "ruling": "shipped-baseline",
+              "firstSourceTokenP50Ms": 1300,
+              "postEosMtPassP50Ms": 428,
+              "longSession10mSurvivalPct": 100,
+              "hourlyCostUsd": 0.0555,
+              "chinaReachable": true,
+              "audioLeavesDevice": false
+            },
+            {
+              "id": "cascade-listen-qwen3.7-plus",
+              "label": "BM Listen (qwen3.7+)",
+              "architecture": "On-Device Apple SA + MTDeviceEmitGate + qwen3.7-plus + AVSpeech ($0)",
+              "provenance": "self-measured",
+              "ruling": "shipped-global-default",
+              "firstSourceTokenP50Ms": 1079,
+              "postEosMtPassP50Ms": 3069,
+              "longSession10mSurvivalPct": 100,
+              "hourlyCostUsd": 0.052179,
+              "chinaReachable": false,
+              "audioLeavesDevice": false
+            },
+            {
+              "id": "cascade-listen-deepseek-v4-flash",
+              "label": "BM Listen (DeepSeek)",
+              "architecture": "On-Device Apple SA + MTDeviceEmitGate + deepseek-v4-flash + AVSpeech ($0)",
+              "provenance": "self-measured",
+              "ruling": "shipped-byok-fast",
+              "firstSourceTokenP50Ms": 1079,
+              "postEosMtPassP50Ms": 1155,
+              "longSession10mSurvivalPct": 100,
+              "hourlyCostUsd": 0.024001,
+              "chinaReachable": true,
+              "audioLeavesDevice": false
+            },
+            {
+              "id": "gemini-4-live-translate",
+              "label": "Gemini 4 Live S2S",
+              "architecture": "Cloud End-to-End S2S / S2T (Gemini Live API v1beta WebSocket)",
+              "provenance": "archival-self-measured",
+              "ruling": "rejected",
+              "firstSourceTokenP50Ms": null,
+              "postEosMtPassP50Ms": null,
+              "longSession10mSurvivalPct": 0,
+              "hourlyCostUsd": 1.51,
+              "chinaReachable": false,
+              "audioLeavesDevice": true
+            },
+            {
+              "id": "openai-realtime",
+              "label": "OpenAI Realtime S2S",
+              "architecture": "Cloud End-to-End S2S (WebSocket / WebRTC Realtime API)",
+              "provenance": "unreachable",
+              "ruling": "unreachable-not-evaluated",
+              "firstSourceTokenP50Ms": null,
+              "postEosMtPassP50Ms": null,
+              "longSession10mSurvivalPct": null,
+              "hourlyCostUsd": 3.45,
+              "chinaReachable": false,
+              "audioLeavesDevice": true
+            },
+            {
+              "id": "hy-simulmt-bel91-anchor",
+              "label": "Hy-MT2 / SimulMT",
+              "architecture": "On-Device 1.8B MT (BEL-91 same-SA cascade swap; true streaming audio Hy-SimulMT unmeasured)",
+              "provenance": "archival-self-measured",
+              "ruling": "rejected",
+              "firstSourceTokenP50Ms": null,
+              "postEosMtPassP50Ms": null,
+              "longSession10mSurvivalPct": null,
+              "hourlyCostUsd": 0,
+              "chinaReachable": true,
+              "audioLeavesDevice": false
+            },
+            {
+              "id": "confucius4-t3po",
+              "label": "Confucius4-T3PO 14B",
+              "architecture": "Self-Hosted 14B Text SimulMT (READ/WRITE append-only KV-cache; requires separate streaming ASR)",
+              "provenance": "vendor-reported",
+              "ruling": "spike",
+              "firstSourceTokenP50Ms": null,
+              "postEosMtPassP50Ms": null,
+              "longSession10mSurvivalPct": null,
+              "hourlyCostUsd": null,
+              "chinaReachable": true,
+              "audioLeavesDevice": false
+            }
+          ]
+        }
+      },
+      "r1Listen": {
+        "schema": "belliedmonkey.bm-bench-realtime-listen.v1",
+        "generatedOn": "2026-12-16",
+        "provenance": "self-measured",
+        "silentExecution": true,
+        "semanticHumanReview": 0,
+        "qualityPass": false,
+        "freeCreditSpendUsd": 0,
+        "routes": [
+          {
+            "id": "deepseek-v4-flash"
+          },
+          {
+            "id": "qwencloud-qwen3.7-plus"
+          },
+          {
+            "id": "dashscope-qwen-plus"
+          }
+        ],
+        "postBel407And409Rebench": {
+          "thaiOverlapTrimmed": {
+            "before": "0/2",
+            "after": "2/2",
+            "prodBugReproducedAfter": false
+          },
+          "enControlTrimmed": {
+            "before": true,
+            "after": true
+          },
+          "endurance15mTimers": {
+            "activeTimersAfterEnd4s": {
+              "before": 5,
+              "after": 0
+            },
+            "activeTimersAfterLeave1s": {
+              "before": 4,
+              "after": 0
+            },
+            "peakActiveTimers": {
+              "before": 8,
+              "after": 3
+            }
+          }
+        }
+      },
+      "r2Subtitles": {
+        "schema": "belliedmonkey.bm-bench-realtime-subtitles.v1",
+        "generatedOn": "2026-12-16",
+        "provenance": "self-measured",
+        "strictlySeparateFromR1": true,
+        "semanticHumanReview": 0,
+        "qualityPass": false,
+        "freeCreditSpendUsd": 0,
+        "baselineSummary": {
+          "overallE2eJudgePassPct": 10,
+          "cleanE2eJudgePassPct": 20,
+          "snr15E2eJudgePassPct": 0,
+          "snr8E2eJudgePassPct": 0,
+          "blankBarFlashesShort": 79,
+          "blankBarFlashesEndurance15m": 284
+        },
+        "postBel407And408Rebench": {
+          "overallE2eJudgePassPct": {
+            "before": 10,
+            "after": 85
+          },
+          "cleanE2eJudgePassPct": {
+            "before": 20,
+            "after": 100
+          },
+          "snr15E2eJudgePassPct": {
+            "before": 0,
+            "after": 80
+          },
+          "snr8E2eJudgePassPct": {
+            "before": 0,
+            "after": 60
+          },
+          "blankBarFlashesShort": {
+            "before": 79,
+            "after": 0
+          },
+          "blankBarFlashesEndurance15m": {
+            "before": 284,
+            "after": 0
+          },
+          "outOfOrderRegressions": {
+            "before": 1,
+            "after": 0
+          },
+          "endurance15mForcedGuillotineCuts": {
+            "before": 80,
+            "after": 0
+          },
+          "byCondition": {
+            "clean": {
+              "enWerPct": {
+                "before": 18.07,
+                "after": 4.82,
+                "batchControl": 4.82
+              },
+              "zhCerPct": {
+                "before": 8.4,
+                "after": 3.05,
+                "batchControl": 3.05
+              },
+              "jaCerPct": {
+                "before": 15.79,
+                "after": 7.02,
+                "batchControl": 7.02
+              },
+              "maxUtterCutSharePct": {
+                "before": 42.86,
+                "after": 0
+              },
+              "e2eJudgePassPct": {
+                "before": 20,
+                "after": 100
+              },
+              "entityCheckNoFailPct": {
+                "before": 100,
+                "after": 100
+              }
+            },
+            "snr15": {
+              "enWerPct": {
+                "before": 26.83,
+                "after": 7.32,
+                "batchControl": 7.32
+              },
+              "zhCerPct": {
+                "before": 10.14,
+                "after": 4.35,
+                "batchControl": 4.35
+              },
+              "jaCerPct": {
+                "before": 11.11,
+                "after": 11.11,
+                "batchControl": 11.11
+              },
+              "maxUtterCutSharePct": {
+                "before": 100,
+                "after": 0
+              },
+              "e2eJudgePassPct": {
+                "before": 0,
+                "after": 80
+              },
+              "entityCheckNoFailPct": {
+                "before": 80,
+                "after": 100
+              }
+            },
+            "snr8": {
+              "enWerPct": {
+                "before": 29.27,
+                "after": 9.76,
+                "batchControl": 9.76
+              },
+              "zhCerPct": {
+                "before": 23.19,
+                "after": 18.84,
+                "batchControl": 17.39
+              },
+              "jaCerPct": {
+                "before": 11.11,
+                "after": 11.11,
+                "batchControl": 11.11
+              },
+              "maxUtterCutSharePct": {
+                "before": 100,
+                "after": 0
+              },
+              "e2eJudgePassPct": {
+                "before": 0,
+                "after": 60
+              },
+              "entityCheckNoFailPct": {
+                "before": 80,
+                "after": 100
+              }
+            }
+          }
+        }
+      },
+      "l1Learn": {
+        "schema": "belliedmonkey.bm-bench-learn.v1",
+        "generatedOn": "2026-12-16",
+        "provenance": "self-measured",
+        "humanAuditCount": 0,
+        "freeCreditSpendUsd": 0,
+        "submodulesCount": 6,
+        "aiNotesModels": [
+          {
+            "id": "deepseek-v4-flash",
+            "provider": "deepseek",
+            "latencyP50Ms": 1682
+          },
+          {
+            "id": "dashscope-qwen3.8-flash",
+            "provider": "qwen",
+            "latencyP50Ms": 2701
+          },
+          {
+            "id": "dashscope-qwen-plus",
+            "provider": "qwen",
+            "latencyP50Ms": 6637
+          },
+          {
+            "id": "dashscope-qwen3.8-max",
+            "provider": "qwen",
+            "latencyP50Ms": 5314
+          },
+          {
+            "id": "qwencloud-qwen3.7-plus",
+            "provider": "qwencloud",
+            "latencyP50Ms": 4280
+          },
+          {
+            "id": "openrouter-gemini-3.7-flash",
+            "provider": "openrouter",
+            "latencyP50Ms": 3000
+          }
+        ],
+        "postBel403And404Fixes": {
+          "alignmentExactPct": {
+            "before": 89.06,
+            "after": 95.31
+          },
+          "corruptedSplits": {
+            "before": "4/64",
+            "after": "0/64"
+          },
+          "threeLapseGoodRecovery": {
+            "before": 16,
+            "after": 2
+          },
+          "duePeakReduction180dPct": {
+            "light": -95.3,
+            "heavy": -97,
+            "sevenDayLapse": -86.3
+          }
+        }
+      },
+      "d2OcrDocsV2": {
+        "schema": "belliedmonkey.bm-bench-ocr-quick.v1",
+        "docsV2Schema": "belliedmonkey.bm-bench-docs.v2",
+        "generatedOn": "2026-12-17",
+        "provenance": "self-measured",
+        "imageCount": 20,
+        "freeCreditSpendUsd": 0,
+        "onDeviceOcr": [
+          {
+            "id": "apple-vision-accurate",
+            "label": "Apple Vision Accurate (Production screen-ocr.swift + HandoffCore)",
+            "regionGroup": "on-device",
+            "enWerMeanPct": 35.13,
+            "cjkCerMeanPct": 1.56,
+            "missedLineRateMeanPct": 1.21,
+            "entityErrorRateMeanPct": 8.49,
+            "twoColReadingOrderPct": 80,
+            "latencyP50Ms": 166,
+            "usdPerPage": 0
+          },
+          {
+            "id": "apple-vision-fast",
+            "label": "Apple Vision Fast (On-Device)",
+            "regionGroup": "on-device",
+            "enWerMeanPct": 73.02,
+            "cjkCerMeanPct": 76.93,
+            "missedLineRateMeanPct": 44.08,
+            "entityErrorRateMeanPct": 51.67,
+            "twoColReadingOrderPct": 80,
+            "latencyP50Ms": 56,
+            "usdPerPage": 0
+          }
+        ],
+        "chinaReachableOcr": [
+          {
+            "id": "dashscope-qwen3.5-ocr",
+            "label": "qwen3.5-ocr (DashScope CN)",
+            "regionGroup": "china",
+            "enWerMeanPct": 0.23,
+            "cjkCerMeanPct": 1.47,
+            "missedLineRateMeanPct": 0,
+            "entityErrorRateMeanPct": 0,
+            "twoColReadingOrderPct": 100,
+            "latencyP50Ms": 1148,
+            "usdPerPage": 0.000396
+          },
+          {
+            "id": "dashscope-qwen3-vl-plus",
+            "label": "qwen3-vl-plus (DashScope CN)",
+            "regionGroup": "china",
+            "enWerMeanPct": 4.03,
+            "cjkCerMeanPct": 1.62,
+            "missedLineRateMeanPct": 1.62,
+            "entityErrorRateMeanPct": 0.45,
+            "twoColReadingOrderPct": 100,
+            "latencyP50Ms": 4265,
+            "usdPerPage": 0.000552
+          }
+        ],
+        "globalReachableOcr": [
+          {
+            "id": "openrouter-gemini-3.7-flash",
+            "label": "google/gemini-3.7-flash (OpenRouter)",
+            "regionGroup": "global",
+            "enWerMeanPct": 1.29,
+            "cjkCerMeanPct": 1.56,
+            "missedLineRateMeanPct": 0,
+            "entityErrorRateMeanPct": 0,
+            "twoColReadingOrderPct": 100,
+            "latencyP50Ms": 3843,
+            "usdPerPage": 0.001921
+          },
+          {
+            "id": "openrouter-gpt-4.1-mini",
+            "label": "openai/gpt-4.1-mini (OpenRouter)",
+            "regionGroup": "global",
+            "enWerMeanPct": 0.79,
+            "cjkCerMeanPct": 1.42,
+            "missedLineRateMeanPct": 0,
+            "entityErrorRateMeanPct": 1.67,
+            "twoColReadingOrderPct": 100,
+            "latencyP50Ms": 2543,
+            "usdPerPage": 0.000756
+          },
+          {
+            "id": "openrouter-gpt-5-mini",
+            "label": "openai/gpt-5-mini (OpenRouter)",
+            "regionGroup": "global",
+            "enWerMeanPct": 0.52,
+            "cjkCerMeanPct": 0.36,
+            "missedLineRateMeanPct": 0,
+            "entityErrorRateMeanPct": 0.38,
+            "twoColReadingOrderPct": 100,
+            "latencyP50Ms": 5118,
+            "usdPerPage": 0.001136
+          }
+        ],
+        "terminologyAB": [
+          {
+            "id": "bel338-ofsted-en-to-zh",
+            "defaultMeanPct": 22.22,
+            "domainPromptMeanPct": 100,
+            "consistencyLiftPp": 77.78
+          },
+          {
+            "id": "zh-legal-tech-zh-to-en",
+            "defaultMeanPct": 78.57,
+            "domainPromptMeanPct": 100,
+            "consistencyLiftPp": 21.43
+          }
+        ]
+      },
+      "q1Quick": {
+        "generatedOn": "2026-12-17",
+        "provenance": "self-measured",
+        "macQuickLiveFirstCharP50Ms": null,
+        "saveToReviewCompletenessPct": 100,
+        "pasteboardCoreByteExactRatePct": 100,
+        "generalPasteboardUntouched": true,
+        "handoffCoreChunkingZeroTruncationPct": 100
+      },
+      "w2Web": {
+        "schema": "belliedmonkey.bm-bench-web.v2",
+        "generatedOn": "2026-12-17",
+        "provenance": "self-measured",
+        "freeCreditSpendUsd": 0,
+        "summary": {
+          "chromeDomSlicesPassed": 10,
+          "chromeDomSlicesRun": 10,
+          "zeroHorizontalOverflow": true,
+          "zeroExcludedBlockLeaks": true,
+          "unmarkedKatexLeakedIntoPrompt": true,
+          "darkModeAdaptiveContrastPassed": true,
+          "ux13ForeignFalseSkipRatePct": 0,
+          "ux13PureNativeLeakRatePct": 0,
+          "ux13TechMixedNativeLeakRatePct": 100,
+          "ux13NativeLeakRatePct": 25,
+          "ux13OverallAccuracyPct": 86.67,
+          "ux14Layer2ThreeGatePassRatePct": 100,
+          "ux14SafariParityPassed": true,
+          "mediaSourcesCount": 5,
+          "mediaSteadyNonSeekPrefetchHitRatePct": 100,
+          "mediaAllRunsSteadyTickHitRatePct": 99.77,
+          "mediaTotalSilentDrops": 0,
+          "mediaLineBudgetCompliancePct": 100,
+          "mediaHtmlTagLeaks": 0,
+          "livePrimaryModelId": "deepseek-v4-flash",
+          "liveTerminologyConsistencyPct": 84.21,
+          "livePronounConsistencyPct": 100,
+          "liveCodeUrlMathZeroCorruptionPct": 100,
+          "prodBugsCaughtCount": 3
+        }
+      },
+      "ux2Tier2": {
+        "schema": "belliedmonkey.bm-bench-ux-tier2.v1",
+        "generatedOn": "2026-12-17",
+        "provenance": "self-measured",
+        "silentExecution": true,
+        "freeCreditSpendUsd": 0,
+        "summary": {
+          "bel339MeasuredCells": 12,
+          "bel339TotalCells": 16,
+          "bel339PendingPhysicalCells": 4,
+          "usbPhysicalDevicesConnected": 1,
+          "usbPhysicalIpadConnected": false,
+          "macMeasuredStagesCount": 9,
+          "macNotInstalledStagesCount": 3,
+          "enduranceSimulatedDurationSec": 1800,
+          "enduranceListenPassed": true,
+          "enduranceLearnPlayerPassed": true,
+          "enduranceTotalLeakedTimers": 0,
+          "physicalBatteryThermalStatus": "pending-daytime-battery-run"
+        },
+        "macOnDeviceStages": [
+          {
+            "id": "idle_node_minimal",
+            "status": "measured",
+            "provenance": "self-measured",
+            "peakRssMb": 41.06,
+            "coldStartTtiMs": 120,
+            "rtf": null
+          },
+          {
+            "id": "idle_app_bundle_boot",
+            "status": "measured",
+            "provenance": "self-measured",
+            "peakRssMb": 93.52,
+            "coldStartTtiMs": 59,
+            "rtf": null
+          },
+          {
+            "id": "idle_swift_minimal",
+            "status": "measured",
+            "provenance": "self-measured",
+            "peakRssMb": 5.66,
+            "coldStartTtiMs": 339,
+            "rtf": null
+          },
+          {
+            "id": "macos_avspeech_silent_tts",
+            "status": "measured",
+            "provenance": "self-measured",
+            "peakRssMb": 45.13,
+            "coldStartTtiMs": 2024,
+            "rtf": 0.11
+          },
+          {
+            "id": "apple_speech_analyzer_active",
+            "status": "measured",
+            "provenance": "self-measured",
+            "peakRssMb": 19.58,
+            "coldStartTtiMs": 508,
+            "rtf": 0.0442
+          },
+          {
+            "id": "ecapa_lid_swift_policy",
+            "status": "measured",
+            "provenance": "self-measured",
+            "peakRssMb": 6.98,
+            "coldStartTtiMs": 318,
+            "rtf": null
+          },
+          {
+            "id": "ecapa_lid_coreml_weights",
+            "status": "not-installed-locally",
+            "provenance": "inventory-only",
+            "peakRssMb": null,
+            "coldStartTtiMs": null,
+            "rtf": null
+          },
+          {
+            "id": "sherpa_piper_en_tts",
+            "status": "measured",
+            "provenance": "self-measured",
+            "peakRssMb": 258.58,
+            "coldStartTtiMs": 448.1,
+            "rtf": 0.05
+          },
+          {
+            "id": "sherpa_piper_zh_tts",
+            "status": "measured",
+            "provenance": "self-measured",
+            "peakRssMb": 304.23,
+            "coldStartTtiMs": 629.8,
+            "rtf": 0.06
+          },
+          {
+            "id": "sherpa_kokoro_int8_tts",
+            "status": "measured",
+            "provenance": "self-measured",
+            "peakRssMb": 490,
+            "coldStartTtiMs": 767.7,
+            "rtf": 0.74
+          },
+          {
+            "id": "sensevoice_int8_e1_b1",
+            "status": "not-installed-locally",
+            "provenance": "inventory-only",
+            "peakRssMb": null,
+            "coldStartTtiMs": null,
+            "rtf": null
+          },
+          {
+            "id": "silero_vad_onnx",
+            "status": "not-installed-locally",
+            "provenance": "inventory-only",
+            "peakRssMb": null,
+            "coldStartTtiMs": null,
+            "rtf": null
+          }
+        ]
+      },
+      "c1Competitive": {
+        "provenanceModel": "three-lane-strict-separation",
+        "battlegroundsCovered": [
+          "C1.1",
+          "C1.2",
+          "C1.3",
+          "C1.4",
+          "C1.5"
+        ],
+        "freeCreditSpendUsd": 0,
+        "c1_1_web": {
+          "generatedOn": "2026-12-16",
+          "scenariosTotal": 12,
+          "belliedMonkeyPassedPostBel405": 11,
+          "darkContrastPostBel405Ratio": 9.52
+        },
+        "c1_2_and_c1_3_realtime": {
+          "generatedOn": "2026-12-16",
+          "scenariosTotal": 16,
+          "belliedMonkeySelfChecksPassed": 16
+        },
+        "c1_4_and_c1_5_docs_learn": {
+          "generatedOn": "2026-12-17",
+          "scenariosTotal": 16,
+          "belliedMonkeySelfChecksPassed": 16
+        },
+        "chinaComplianceFiltered": false
+      }
+    }
+  }
 }
