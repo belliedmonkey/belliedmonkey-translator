@@ -42,6 +42,11 @@ var LearnTTS = (() => {
     // review page calls stop() on every card change), which is why the marker
     // lives in stop() and not in speak().
     settleMs: 250,
+    // BEL-406: speech-dashscope upstream replicas intermittently return HTTP 400
+    // InvalidParameter ("Invalid voice specified") on valid voices before synthesis
+    // ($0 billed). Bounded immediate retries recover cleanly within the same budget.
+    dashscopeVoiceRetries: 5,
+    dashscopeRetryBaseMs: 120,
   };
 
   let cfg = Object.assign({}, DEFAULTS);
@@ -349,6 +354,18 @@ var LearnTTS = (() => {
     return String(declared || '').split(';')[0] || 'audio/mpeg';
   }
 
+  const DASH_VOICE_400_RE = /invalid voice specified/i;
+  function isDashscopeTransientVoice400(fmt, status, raw, gcode) {
+    if (fmt !== 'speech-dashscope' || status !== 400 || gcode) return false;
+    const text = String(raw || '');
+    if (!DASH_VOICE_400_RE.test(text)) return false;
+    try {
+      const d = JSON.parse(text);
+      if (d && d.code && d.code !== 'InvalidParameter') return false;
+    } catch (_) { /* SSE or plain text error carrying the same message */ }
+    return true;
+  }
+
   // ─── speech-compat transport ─────────────────────────────────────────────
   async function fetchAudio(text, lang) {
     const e = engine();
@@ -361,7 +378,9 @@ var LearnTTS = (() => {
     // 请求体由 RequestShape 一处构造（content/request-shape.js），与翻译/解析/转写同源。
     // 语音这条路的形状由地址后缀 /audio/speech 判定，与注册表 type 无关 —— 同一个自建
     // 服务可以同时提供多种形状，用哪种只有用户的地址说了算。
-    const req = RequestShape.build(WireFormat.formatFor(url, e && e.type), {
+    const fmt = WireFormat.formatFor(url, e && e.type);
+    const voice = resolveVoice(e, lang, text);
+    const req = RequestShape.build(fmt, {
       url, apiKey: cfg.apiKey,
       // BEL-257：TTS 与翻译走同一个 build 守卫 —— 只修 translation-api 会留下
       // 「朗读把 bmg_ 发给 vendor」这条旁路。
@@ -370,10 +389,10 @@ var LearnTTS = (() => {
       keyOwner: cfg.keyOwner || RequestShape.ownerOf('tts'),
       model: cfg.model || e.defaultModel,
       input: text,
-      voice: resolveVoice(e, lang, text),
+      voice,
       format: cfg.format,
     });
-    const init = { method: 'POST', headers: req.headers, body: JSON.stringify(req.body) };
+    const baseInit = { method: 'POST', headers: req.headers, body: JSON.stringify(req.body) };
     // BEL-224：只给自家中继补匿名 install_id（vendor URL 返回 {}，init 原样不动）。
     // BEL-267：surface 只取配置里**真实存在**的值（cfg.surface）；当前没有调用方传，
     // 所以朗读这一路默认省略该头 —— 传了也必须由 relayHeaders() 按枚举收窄。
@@ -381,7 +400,7 @@ var LearnTTS = (() => {
     if (typeof MTTelemetry !== 'undefined' && MTTelemetry && MTTelemetry.relayHeaders) {
       try {
         const extra = await MTTelemetry.relayHeaders(url, (cfg && cfg.surface) || '');
-        if (extra && Object.keys(extra).length) init.headers = Object.assign({}, init.headers, extra);
+        if (extra && Object.keys(extra).length) baseInit.headers = Object.assign({}, baseInit.headers, extra);
       } catch (_) {}
     }
     // A self-hosted speech endpoint that omits `Access-Control-Allow-Origin` makes
@@ -397,33 +416,51 @@ var LearnTTS = (() => {
     // next `shouldStop()`. A hung request has no reporter; it just looks like the
     // feature is slow. §9.5's 「⏸ 停止 在任何时候都可用」 cannot hold on top of an
     // unbounded await, so the bound belongs HERE rather than in the caller.
-    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const budget = (typeof RequestShape !== 'undefined' && RequestShape.timeoutMs)
       ? RequestShape.timeoutMs() : 20000;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), budget) : null;
-    if (ctrl) init.signal = ctrl.signal;
+    const deadline = Date.now() + budget;
+    const knownVoice = !e || !Array.isArray(e.voices) || !e.voices.length || e.voices.indexOf(voice) >= 0;
+    const maxRetries = (fmt === 'speech-dashscope' && knownVoice)
+      ? Math.max(0, Number(cfg.dashscopeVoiceRetries != null ? cfg.dashscopeVoiceRetries : DEFAULTS.dashscopeVoiceRetries) || 0)
+      : 0;
+    const retryBaseMs = Math.max(0, Number(cfg.dashscopeRetryBaseMs != null ? cfg.dashscopeRetryBaseMs : DEFAULTS.dashscopeRetryBaseMs) || 0);
+
     let resp;
-    try {
-      resp = await fetch(url, init);
-    } catch (netErr) {
-      const aborted = !!(ctrl && ctrl.signal && ctrl.signal.aborted);
-      const err = new Error(aborted
-        ? ('speech request exceeded ' + budget + 'ms')
-        : String((netErr && netErr.message) || netErr));
-      // Distinct from `network`: "it never answered" and "it refused the connection"
-      // are different faults, and the preload tally prints the raw code.
-      err.code = aborted ? 'timeout' : 'network';
-      err.url = url;
-      throw err;
-    } finally {
-      if (timer) clearTimeout(timer);
-    }
-    if (!resp.ok) {
+    for (let attempt = 0; ; attempt++) {
+      const remaining = Math.min(budget, Math.max(1, deadline - Date.now()));
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), remaining) : null;
+      const init = ctrl ? Object.assign({}, baseInit, { signal: ctrl.signal }) : baseInit;
+      try {
+        resp = await fetch(url, init);
+      } catch (netErr) {
+        const aborted = !!(ctrl && ctrl.signal && ctrl.signal.aborted);
+        const err = new Error(aborted
+          ? ('speech request exceeded ' + budget + 'ms')
+          : String((netErr && netErr.message) || netErr));
+        // Distinct from `network`: "it never answered" and "it refused the connection"
+        // are different faults, and the preload tally prints the raw code.
+        err.code = aborted ? 'timeout' : 'network';
+        err.url = url;
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      if (resp.ok) break;
       // 有的调用方（含测试里的假响应）给的不是完整 Response —— 没有 text() 就当没有正文，
       // 绝不让「读不到正文」变成一个抛出去的异常，那会把真正的错误码整个吃掉。
       const raw = typeof resp.text === 'function' ? await resp.text().catch(() => '') : '';
       const gcode = (typeof WireFormat !== 'undefined' && WireFormat.grantError)
         ? WireFormat.grantError(resp.status, raw) : '';
+      if (attempt < maxRetries && isDashscopeTransientVoice400(fmt, resp.status, raw, gcode)) {
+        const delay = retryBaseMs > 0
+          ? Math.round(retryBaseMs * (attempt + 1) + Math.random() * Math.min(40, retryBaseMs))
+          : 0;
+        if (Date.now() + delay < deadline) {
+          if (delay > 0) await new Promise((r) => setTimeout(r, delay));
+          continue;
+        }
+      }
       const err = new Error('speech ' + resp.status);
       err.status = resp.status;
       // 免费额度中继的具名错误优先（§8.10）。朗读比翻译更容易先烧完额度，
