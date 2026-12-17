@@ -614,7 +614,10 @@ function buildV2Rollup(inputs, flavor) {
   }
 
   const globalCharts = [
-    'bm-model-m2-pareto.svg',
+    'bm-bench-mt-pareto.svg',
+    'bm-bench-thinking-tax.svg',
+    'bm-bench-rejected-vs-cascade.svg',
+    'bm-bench-wins.svg',
     'bm-model-m3-asr-noise.svg',
     'bm-model-m4-tts.svg',
     'bm-model-m5-simul.svg',
@@ -626,13 +629,10 @@ function buildV2Rollup(inputs, flavor) {
     'bm-comp-c1-web.svg',
     'bm-comp-c1-realtime.svg',
     'bm-comp-c1-docs-learn.svg',
-    'bm-ux-rt-before-after.svg',
-    'bm-perf-thinking-savings.svg',
   ];
   const chinaSafeCharts = [
-    'bm-ux-rt-before-after.svg',
-    'bm-perf-thinking-savings.svg',
-    'bm-learn-l1.svg',
+    'bm-bench-wins.svg',
+    'bm-realtime-r1-listen.svg',
     'bm-web-w2-ux2.svg',
   ];
 

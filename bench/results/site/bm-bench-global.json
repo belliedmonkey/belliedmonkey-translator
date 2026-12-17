@@ -3871,7 +3871,10 @@
       "c1Competitive"
     ],
     "charts": [
-      "bm-model-m2-pareto.svg",
+      "bm-bench-mt-pareto.svg",
+      "bm-bench-thinking-tax.svg",
+      "bm-bench-rejected-vs-cascade.svg",
+      "bm-bench-wins.svg",
       "bm-model-m3-asr-noise.svg",
       "bm-model-m4-tts.svg",
       "bm-model-m5-simul.svg",
@@ -3882,9 +3885,7 @@
       "bm-web-w2-ux2.svg",
       "bm-comp-c1-web.svg",
       "bm-comp-c1-realtime.svg",
-      "bm-comp-c1-docs-learn.svg",
-      "bm-ux-rt-before-after.svg",
-      "bm-perf-thinking-savings.svg"
+      "bm-comp-c1-docs-learn.svg"
     ],
     "tracks": {
       "m2bRealSaV2": {

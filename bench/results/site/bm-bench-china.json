@@ -1932,9 +1932,8 @@
       "c1Competitive"
     ],
     "charts": [
-      "bm-ux-rt-before-after.svg",
-      "bm-perf-thinking-savings.svg",
-      "bm-learn-l1.svg",
+      "bm-bench-wins.svg",
+      "bm-realtime-r1-listen.svg",
       "bm-web-w2-ux2.svg"
     ],
     "tracks": {
