@@ -1068,7 +1068,59 @@
           "costSource": "on-device-free",
           "error": null
         }
-      ]
+      ],
+      "aiAudioMos": {
+        "provenance": "dual-blind-ai-audio-judge",
+        "mosHumanReview": 0,
+        "clipsEvaluated": 8,
+        "overallMosMean": 3.594,
+        "overallMosSe": 0.206,
+        "overallMosCi95": [
+          3.19,
+          3.998
+        ],
+        "crossVendorOnlyMosMean": 3.594,
+        "dimensions": {
+          "naturalnessMean": 3.54,
+          "prosodyMean": 3.56,
+          "pronunciationFidelityMean": 4.427,
+          "acousticCleanlinessMean": 4.76
+        },
+        "byBucket": {
+          "code_switching": {
+            "n": 2,
+            "overallMosMean": 3.05,
+            "pronunciationFidelityMean": 3.35
+          },
+          "trap_anti_hallucination_numeric": {
+            "n": 2,
+            "overallMosMean": 3.425,
+            "pronunciationFidelityMean": 3.9
+          },
+          "short_conversational": {
+            "n": 2,
+            "overallMosMean": 4,
+            "pronunciationFidelityMean": 5
+          },
+          "long_prose": {
+            "n": 2,
+            "overallMosMean": 3.9,
+            "pronunciationFidelityMean": 4.9
+          }
+        },
+        "defectCounts": {
+          "mispronunciation": 3,
+          "code_switch_accent": 3,
+          "robotic": 10
+        },
+        "pairwiseAb": {
+          "wins": 21,
+          "losses": 5,
+          "ties": 0,
+          "total": 26,
+          "winRatePct": 80.77
+        }
+      }
     },
     {
       "id": "piper_sherpa_local",
@@ -2044,7 +2096,60 @@
           "costSource": "on-device-free",
           "error": null
         }
-      ]
+      ],
+      "aiAudioMos": {
+        "provenance": "dual-blind-ai-audio-judge",
+        "mosHumanReview": 0,
+        "clipsEvaluated": 7,
+        "overallMosMean": 2.986,
+        "overallMosSe": 0.252,
+        "overallMosCi95": [
+          2.491,
+          3.48
+        ],
+        "crossVendorOnlyMosMean": 2.986,
+        "dimensions": {
+          "naturalnessMean": 3.223,
+          "prosodyMean": 3.262,
+          "pronunciationFidelityMean": 3.608,
+          "acousticCleanlinessMean": 4.685
+        },
+        "byBucket": {
+          "short_conversational": {
+            "n": 2,
+            "overallMosMean": 3.7,
+            "pronunciationFidelityMean": 4.925
+          },
+          "code_switching": {
+            "n": 2,
+            "overallMosMean": 2.525,
+            "pronunciationFidelityMean": 2.025
+          },
+          "trap_anti_hallucination_numeric": {
+            "n": 2,
+            "overallMosMean": 2.675,
+            "pronunciationFidelityMean": 2.825
+          },
+          "long_prose": {
+            "n": 1,
+            "overallMosMean": 3.1,
+            "pronunciationFidelityMean": 4.9
+          }
+        },
+        "defectCounts": {
+          "robotic": 10,
+          "mispronunciation": 7,
+          "code_switch_accent": 4,
+          "number_error": 3
+        },
+        "pairwiseAb": {
+          "wins": 6,
+          "losses": 16,
+          "ties": 0,
+          "total": 22,
+          "winRatePct": 27.27
+        }
+      }
     },
     {
       "id": "dashscope_qwen3_tts_flash",
@@ -3032,7 +3137,59 @@
           "costSource": "list-price-estimate",
           "error": null
         }
-      ]
+      ],
+      "aiAudioMos": {
+        "provenance": "dual-blind-ai-audio-judge",
+        "mosHumanReview": 0,
+        "clipsEvaluated": 8,
+        "overallMosMean": 3.944,
+        "overallMosSe": 0.232,
+        "overallMosCi95": [
+          3.49,
+          4.398
+        ],
+        "crossVendorOnlyMosMean": 3.944,
+        "dimensions": {
+          "naturalnessMean": 3.85,
+          "prosodyMean": 3.856,
+          "pronunciationFidelityMean": 4.581,
+          "acousticCleanlinessMean": 4.775
+        },
+        "byBucket": {
+          "long_prose": {
+            "n": 2,
+            "overallMosMean": 3.925,
+            "pronunciationFidelityMean": 4.95
+          },
+          "trap_anti_hallucination_numeric": {
+            "n": 2,
+            "overallMosMean": 3.4,
+            "pronunciationFidelityMean": 3.9
+          },
+          "code_switching": {
+            "n": 2,
+            "overallMosMean": 3.7,
+            "pronunciationFidelityMean": 4.475
+          },
+          "short_conversational": {
+            "n": 2,
+            "overallMosMean": 4.75,
+            "pronunciationFidelityMean": 5
+          }
+        },
+        "defectCounts": {
+          "robotic": 8,
+          "mispronunciation": 3,
+          "code_switch_accent": 2
+        },
+        "pairwiseAb": {
+          "wins": 15,
+          "losses": 11,
+          "ties": 0,
+          "total": 26,
+          "winRatePct": 57.69
+        }
+      }
     },
     {
       "id": "qwencloud_qwen3_tts_flash",
@@ -3999,7 +4156,60 @@
           "costSource": "list-price-estimate",
           "error": null
         }
-      ]
+      ],
+      "aiAudioMos": {
+        "provenance": "dual-blind-ai-audio-judge",
+        "mosHumanReview": 0,
+        "clipsEvaluated": 5,
+        "overallMosMean": 3.79,
+        "overallMosSe": 0.235,
+        "overallMosCi95": [
+          3.33,
+          4.25
+        ],
+        "crossVendorOnlyMosMean": 3.79,
+        "dimensions": {
+          "naturalnessMean": 3.82,
+          "prosodyMean": 3.82,
+          "pronunciationFidelityMean": 4.39,
+          "acousticCleanlinessMean": 4.81
+        },
+        "byBucket": {
+          "trap_anti_hallucination_numeric": {
+            "n": 2,
+            "overallMosMean": 3.225,
+            "pronunciationFidelityMean": 3.525
+          },
+          "long_prose": {
+            "n": 1,
+            "overallMosMean": 4.3,
+            "pronunciationFidelityMean": 5
+          },
+          "short_conversational": {
+            "n": 1,
+            "overallMosMean": 4.1,
+            "pronunciationFidelityMean": 5
+          },
+          "code_switching": {
+            "n": 1,
+            "overallMosMean": 4.1,
+            "pronunciationFidelityMean": 4.9
+          }
+        },
+        "defectCounts": {
+          "mispronunciation": 2,
+          "code_switch_accent": 1,
+          "robotic": 5,
+          "number_error": 1
+        },
+        "pairwiseAb": {
+          "wins": 8,
+          "losses": 12,
+          "ties": 0,
+          "total": 20,
+          "winRatePct": 40
+        }
+      }
     },
     {
       "id": "openrouter_speech_aura2",
@@ -4992,7 +5202,60 @@
           "costSource": "list-price-estimate",
           "error": null
         }
-      ]
+      ],
+      "aiAudioMos": {
+        "provenance": "dual-blind-ai-audio-judge",
+        "mosHumanReview": 0,
+        "clipsEvaluated": 8,
+        "overallMosMean": 2.563,
+        "overallMosSe": 0.494,
+        "overallMosCi95": [
+          1.594,
+          3.531
+        ],
+        "crossVendorOnlyMosMean": 2.563,
+        "dimensions": {
+          "naturalnessMean": 2.762,
+          "prosodyMean": 2.862,
+          "pronunciationFidelityMean": 3.408,
+          "acousticCleanlinessMean": 4.654
+        },
+        "byBucket": {
+          "trap_anti_hallucination_numeric": {
+            "n": 2,
+            "overallMosMean": 2.425,
+            "pronunciationFidelityMean": 3.15
+          },
+          "short_conversational": {
+            "n": 2,
+            "overallMosMean": 2.55,
+            "pronunciationFidelityMean": 3.05
+          },
+          "code_switching": {
+            "n": 2,
+            "overallMosMean": 1.35,
+            "pronunciationFidelityMean": 1.35
+          },
+          "long_prose": {
+            "n": 2,
+            "overallMosMean": 3.925,
+            "pronunciationFidelityMean": 4.575
+          }
+        },
+        "defectCounts": {
+          "robotic": 10,
+          "garbled_lang": 5,
+          "code_switch_accent": 3,
+          "mispronunciation": 6
+        },
+        "pairwiseAb": {
+          "wins": 9,
+          "losses": 17,
+          "ties": 0,
+          "total": 26,
+          "winRatePct": 34.62
+        }
+      }
     },
     {
       "id": "openrouter_audio_gpt_mini",
@@ -6276,7 +6539,60 @@
           "costSource": "openrouter-reported",
           "error": null
         }
-      ]
+      ],
+      "aiAudioMos": {
+        "provenance": "dual-blind-ai-audio-judge",
+        "mosHumanReview": 0,
+        "clipsEvaluated": 8,
+        "overallMosMean": 3.5,
+        "overallMosSe": 0.346,
+        "overallMosCi95": [
+          2.822,
+          4.178
+        ],
+        "crossVendorOnlyMosMean": 3.5,
+        "dimensions": {
+          "naturalnessMean": 3.663,
+          "prosodyMean": 3.694,
+          "pronunciationFidelityMean": 4.144,
+          "acousticCleanlinessMean": 4.706
+        },
+        "byBucket": {
+          "short_conversational": {
+            "n": 2,
+            "overallMosMean": 2.575,
+            "pronunciationFidelityMean": 3
+          },
+          "code_switching": {
+            "n": 2,
+            "overallMosMean": 3.825,
+            "pronunciationFidelityMean": 4.425
+          },
+          "long_prose": {
+            "n": 2,
+            "overallMosMean": 4.15,
+            "pronunciationFidelityMean": 4.95
+          },
+          "trap_anti_hallucination_numeric": {
+            "n": 2,
+            "overallMosMean": 3.45,
+            "pronunciationFidelityMean": 4.2
+          }
+        },
+        "defectCounts": {
+          "hallucination": 2,
+          "robotic": 8,
+          "mispronunciation": 2,
+          "code_switch_accent": 1
+        },
+        "pairwiseAb": {
+          "wins": 13,
+          "losses": 11,
+          "ties": 0,
+          "total": 24,
+          "winRatePct": 54.17
+        }
+      }
     }
   ],
   "notInstalledLocally": [
@@ -6315,6 +6631,903 @@
     "Latency reflects single-region residential macOS (arm64, macOS 27.0) broadband wall clock on 2026-12-16; mobile cellular / different geography will shift cloud TTFA.",
     "Shipped App offline Kokoro int8 pack (kokoro-zh-en.zip, 140.0 MiB) was not pre-installed locally on this Mac and is recorded in notInstalledLocally; cached legacy Piper EN/ZH ONNX models (sherpa-onnx 1.13.8) serve as the local neural on-device reference.",
     "OpenAI Direct TTS (gpt-4o-mini-tts) is recorded in probedUnavailable if the local BYOK keys return HTTP 401/403/429.",
-    "Round-Trip ASR WER/CER can be slightly inflated by benign punctuation/number-spelling normalization (e.g. \"$19.99\" vs \"19.99 dollars\"); numeric/entity preservation is therefore scored separately via docs/qa/checks/entity-check.js."
-  ]
+    "Round-Trip ASR WER/CER can be slightly inflated by benign punctuation/number-spelling normalization (e.g. \"$19.99\" vs \"19.99 dollars\"); numeric/entity preservation is therefore scored separately via docs/qa/checks/entity-check.js.",
+    "aiAudioMosProvenance=\"dual-blind-ai-audio-judge\" (mosHumanReview=0): 44 blinded clips & 36 position-swapped A/B pairs were evaluated by two cross-vendor multimodal audio LLMs (google/gemini-3.7-flash + xiaomi/mimo-v2.6-pro, 0/6 TTS vendor overlap; 5/44 Gemini Stage-1 clips hit false-positive SAFETY/empty refusals at $0 and used Judge B alone). AI audio judges are NOT human listeners."
+  ],
+  "aiAudioMosReview": 44,
+  "aiAudioMosPairs": 36,
+  "aiAudioMosProvenance": "dual-blind-ai-audio-judge",
+  "aiAudioMos": {
+    "schema": "belliedmonkey.bm-bench-tts-ai-mos.v1",
+    "generatedOn": "2026-12-17",
+    "mosHumanReview": 0,
+    "aiAudioMosReview": 44,
+    "aiAudioMosPairedClips": 39,
+    "aiAudioMosPairs": 36,
+    "aiAudioMosProvenance": "dual-blind-ai-audio-judge",
+    "manifestSha256": "25321fc1a9997ac4d82f42aa9f905f4b466ba97b4ead6d190f3032730a01be6b",
+    "sealedMappingSha256": "5c22cc87ae393fd6fd329999204dc4f9d04991eed2637d0db6ef376b57fe9530",
+    "judgeFailures": [
+      {
+        "judgeId": "judge_a_gemini37_flash",
+        "blindId": "M4-04",
+        "channelId": "macos_avspeech",
+        "itemId": "tts-cs-mix-02",
+        "error": "HTTP 403: {\"error\":{\"message\":\"Gemini blocked the request: SAFETY. The prompt is blocked due to safety\",\"code\":403,\"metadata\":{\"provider_name\":\"Google\",\"provider_error_code\":\"SAFETY\"}}}"
+      },
+      {
+        "judgeId": "judge_a_gemini37_flash",
+        "blindId": "M4-06",
+        "channelId": "openrouter_speech_aura2",
+        "itemId": "tts-tr-num-mix-01",
+        "error": "HTTP 403: {\"error\":{\"message\":\"Gemini blocked the request: SAFETY. The prompt is blocked due to safety\",\"code\":403,\"metadata\":{\"provider_name\":\"Google\",\"provider_error_code\":\"SAFETY\"}}}"
+      },
+      {
+        "judgeId": "judge_a_gemini37_flash",
+        "blindId": "M4-11",
+        "channelId": "openrouter_speech_aura2",
+        "itemId": "tts-cs-mix-02",
+        "error": "unparseable_or_empty_json: "
+      },
+      {
+        "judgeId": "judge_a_gemini37_flash",
+        "blindId": "M4-18",
+        "channelId": "piper_sherpa_local",
+        "itemId": "tts-cs-mix-01",
+        "error": "HTTP 403: {\"error\":{\"message\":\"Gemini blocked the request: SAFETY. The prompt is blocked due to safety\",\"code\":403,\"metadata\":{\"provider_name\":\"Google\",\"provider_error_code\":\"SAFETY\"}}}"
+      },
+      {
+        "judgeId": "judge_a_gemini37_flash",
+        "blindId": "M4-20",
+        "channelId": "openrouter_speech_aura2",
+        "itemId": "tts-cs-mix-01",
+        "error": "unparseable_or_empty_json: "
+      }
+    ],
+    "protocol": {
+      "singleClipMethod": "two-stage-reference-blind-acoustic-then-fidelity",
+      "pairwiseMethod": "dual-audio-position-swapped-across-judges",
+      "loudnessNorm": "EBU R128 loudnorm I=-16 LUFS, TP=-1.5 dB, 16kHz mono 64kbps MP3",
+      "scale": "ITU-T P.800 1.0-5.0",
+      "defectTaxonomy": [
+        "mispronunciation",
+        "code_switch_accent",
+        "robotic",
+        "cutoff",
+        "hallucination",
+        "number_error",
+        "noise",
+        "garbled_lang"
+      ],
+      "judgeSelectionSanityGate": "Probed 9 multimodal audio candidates on known-defect clips (M4-07 chatbot hallucination, M4-08 Aura-2 English-accented garbled Mandarin, M4-28 Piper code-switch collapse, M4-37 clean Mandarin). Rejected 7 candidates for reference-text parroting, reasoning failure, broken ZH audio, or missing audio wiring; selected the 2 cross-vendor judges passing all acoustic & A/B swap checks."
+    },
+    "judges": [
+      {
+        "id": "judge_a_gemini37_flash",
+        "label": "Google Gemini 3.7 Flash",
+        "model": "google/gemini-3.7-flash",
+        "vendorFamily": "google",
+        "route": "openrouter-byok",
+        "pairOrder": "A_first",
+        "vendorOverlapWithEvaluatedTtsChannels": []
+      },
+      {
+        "id": "judge_b_mimo26_pro",
+        "label": "Xiaomi MiMo v2.6 Pro",
+        "model": "xiaomi/mimo-v2.6-pro",
+        "vendorFamily": "xiaomi",
+        "route": "openrouter-byok",
+        "pairOrder": "B_first",
+        "vendorOverlapWithEvaluatedTtsChannels": []
+      }
+    ],
+    "vendorOverlapDisclosure": {
+      "totalEvaluatedChannels": 6,
+      "overlappingChannelCount": 0,
+      "crossVendorOnlyIdenticalToOverall": true,
+      "note": "Both AI audio judges (Google Gemini 3.7 Flash & Xiaomi MiMo v2.6 Pro) belong to vendor families disjoint from all 6 evaluated TTS engines (Apple, sherpa-onnx/Piper, Alibaba/Qwen x2, Deepgram, OpenAI). Zero same-vendor cells exist."
+    },
+    "interJudgeReliability": {
+      "clipsPairedCount": 39,
+      "overallMosSpearmanRho": 0.6819,
+      "overallMosPearsonR": 0.7878,
+      "overallMosMae": 0.592,
+      "overallMosMeanBiasJudgeAMinusB": 0.495,
+      "within05Pct": 51.28,
+      "within10Pct": 87.18,
+      "byDimension": {
+        "naturalness": {
+          "spearmanRho": 0.6784,
+          "pearsonR": 0.6863
+        },
+        "prosody": {
+          "spearmanRho": 0.5774,
+          "pearsonR": 0.604
+        },
+        "pronunciation_fidelity": {
+          "spearmanRho": 0.7408,
+          "pearsonR": 0.8623
+        },
+        "acoustic_cleanliness": {
+          "spearmanRho": 0.2873,
+          "pearsonR": 0.336
+        }
+      },
+      "pairwiseCount": 36,
+      "pairwiseExactAgreementPct": 75,
+      "pairwiseDecisiveCount": 36,
+      "pairwiseDecisiveAgreementPct": 75,
+      "pairwiseStrictDisagreementCount": 9,
+      "pairwiseCohensKappa": 0.5061,
+      "positionBiasCheck": {
+        "judgeAFirstPresentedWinPct": 52.78,
+        "judgeBFirstPresentedWinPct": 61.11
+      }
+    },
+    "correlationWithRoundTripAsr": {
+      "clipLevelCount": 44,
+      "clipOverallMosVsRtAccuracySpearmanRho": 0.7098,
+      "clipOverallMosVsRtAccuracyPearsonR": 0.8736,
+      "clipPronunciationVsRtAccuracySpearmanRho": 0.8014,
+      "channelLevelCount": 6,
+      "channelOverallMosVsRtAccuracySpearmanRho": 1,
+      "channelOverallMosVsRtAccuracyPearsonR": 0.9682
+    },
+    "costLedgerUsd": {
+      "perJudge": {
+        "judge_a_gemini37_flash": {
+          "model": "google/gemini-3.7-flash",
+          "clipsUsd": 0.112369,
+          "pairsUsd": 0.044861,
+          "totalUsd": 0.15723
+        },
+        "judge_b_mimo26_pro": {
+          "model": "xiaomi/mimo-v2.6-pro",
+          "clipsUsd": 0.053318,
+          "pairsUsd": 0.020084,
+          "totalUsd": 0.073402
+        }
+      },
+      "clipsUsd": 0.165687,
+      "pairsUsd": 0.064946,
+      "totalUsd": 0.230632,
+      "capUsd": 0.25,
+      "freeCreditUsd": 0
+    },
+    "archiveRef": "docs/qa/experiments/bm-bench-m4-ai-mos-20261217/REPORT.md",
+    "channels": [
+      {
+        "channelId": "dashscope_qwen3_tts_flash",
+        "channelLabel": "qwen3-tts-flash (DashScope CN)",
+        "channelVendor": "alibaba-qwen",
+        "vendorOverlapJudges": [],
+        "clipsEvaluated": 8,
+        "judgeRatingsCount": 16,
+        "overallMosMean": 3.944,
+        "overallMosSe": 0.232,
+        "overallMosCi95": [
+          3.49,
+          4.398
+        ],
+        "overallMosMin": 2.8,
+        "overallMosMax": 4.8,
+        "crossVendorOnlyMosMean": 3.944,
+        "crossVendorOnlyMosSe": 0.232,
+        "perJudgeMos": {
+          "judge_a_gemini37_flash": {
+            "model": "google/gemini-3.7-flash",
+            "n": 8,
+            "mean": 4.1,
+            "se": 0.178
+          },
+          "judge_b_mimo26_pro": {
+            "model": "xiaomi/mimo-v2.6-pro",
+            "n": 8,
+            "mean": 3.788,
+            "se": 0.293
+          }
+        },
+        "dimensions": {
+          "naturalnessMean": 3.85,
+          "prosodyMean": 3.856,
+          "pronunciationFidelityMean": 4.581,
+          "acousticCleanlinessMean": 4.775
+        },
+        "byBucket": {
+          "long_prose": {
+            "n": 2,
+            "overallMosMean": 3.925,
+            "pronunciationFidelityMean": 4.95
+          },
+          "trap_anti_hallucination_numeric": {
+            "n": 2,
+            "overallMosMean": 3.4,
+            "pronunciationFidelityMean": 3.9
+          },
+          "code_switching": {
+            "n": 2,
+            "overallMosMean": 3.7,
+            "pronunciationFidelityMean": 4.475
+          },
+          "short_conversational": {
+            "n": 2,
+            "overallMosMean": 4.75,
+            "pronunciationFidelityMean": 5
+          }
+        },
+        "byLang": {
+          "en": {
+            "n": 3,
+            "overallMosMean": 3.867
+          },
+          "fr": {
+            "n": 1,
+            "overallMosMean": 4.55
+          },
+          "mixed": {
+            "n": 3,
+            "overallMosMean": 3.533
+          },
+          "zh": {
+            "n": 1,
+            "overallMosMean": 4.8
+          }
+        },
+        "defectCounts": {
+          "robotic": 8,
+          "mispronunciation": 3,
+          "code_switch_accent": 2
+        },
+        "pairwiseAb": {
+          "wins": 15,
+          "losses": 11,
+          "ties": 0,
+          "total": 26,
+          "winRatePct": 57.69,
+          "clearWins": 11,
+          "clearLosses": 11,
+          "judgeAWins": 6,
+          "judgeBWins": 9,
+          "headToHead": {
+            "openrouter_audio_gpt_mini": {
+              "wins": 3,
+              "losses": 3,
+              "ties": 0
+            },
+            "qwencloud_qwen3_tts_flash": {
+              "wins": 1,
+              "losses": 1,
+              "ties": 0
+            },
+            "openrouter_speech_aura2": {
+              "wins": 4,
+              "losses": 2,
+              "ties": 0
+            },
+            "macos_avspeech": {
+              "wins": 1,
+              "losses": 5,
+              "ties": 0
+            },
+            "piper_sherpa_local": {
+              "wins": 6,
+              "losses": 0,
+              "ties": 0
+            }
+          }
+        },
+        "meanRoundTripAccuracyPct": 98.75
+      },
+      {
+        "channelId": "qwencloud_qwen3_tts_flash",
+        "channelLabel": "qwen3-tts-flash (QwenCloud Global)",
+        "channelVendor": "alibaba-qwen",
+        "vendorOverlapJudges": [],
+        "clipsEvaluated": 5,
+        "judgeRatingsCount": 10,
+        "overallMosMean": 3.79,
+        "overallMosSe": 0.235,
+        "overallMosCi95": [
+          3.33,
+          4.25
+        ],
+        "overallMosMin": 2.9,
+        "overallMosMax": 4.7,
+        "crossVendorOnlyMosMean": 3.79,
+        "crossVendorOnlyMosSe": 0.235,
+        "perJudgeMos": {
+          "judge_a_gemini37_flash": {
+            "model": "google/gemini-3.7-flash",
+            "n": 5,
+            "mean": 3.98,
+            "se": 0.269
+          },
+          "judge_b_mimo26_pro": {
+            "model": "xiaomi/mimo-v2.6-pro",
+            "n": 5,
+            "mean": 3.6,
+            "se": 0.305
+          }
+        },
+        "dimensions": {
+          "naturalnessMean": 3.82,
+          "prosodyMean": 3.82,
+          "pronunciationFidelityMean": 4.39,
+          "acousticCleanlinessMean": 4.81
+        },
+        "byBucket": {
+          "trap_anti_hallucination_numeric": {
+            "n": 2,
+            "overallMosMean": 3.225,
+            "pronunciationFidelityMean": 3.525
+          },
+          "long_prose": {
+            "n": 1,
+            "overallMosMean": 4.3,
+            "pronunciationFidelityMean": 5
+          },
+          "short_conversational": {
+            "n": 1,
+            "overallMosMean": 4.1,
+            "pronunciationFidelityMean": 5
+          },
+          "code_switching": {
+            "n": 1,
+            "overallMosMean": 4.1,
+            "pronunciationFidelityMean": 4.9
+          }
+        },
+        "byLang": {
+          "mixed": {
+            "n": 2,
+            "overallMosMean": 3.625
+          },
+          "fr": {
+            "n": 1,
+            "overallMosMean": 4.3
+          },
+          "zh": {
+            "n": 1,
+            "overallMosMean": 4.1
+          },
+          "en": {
+            "n": 1,
+            "overallMosMean": 3.3
+          }
+        },
+        "defectCounts": {
+          "mispronunciation": 2,
+          "code_switch_accent": 1,
+          "robotic": 5,
+          "number_error": 1
+        },
+        "pairwiseAb": {
+          "wins": 8,
+          "losses": 12,
+          "ties": 0,
+          "total": 20,
+          "winRatePct": 40,
+          "clearWins": 8,
+          "clearLosses": 10,
+          "judgeAWins": 4,
+          "judgeBWins": 4,
+          "headToHead": {
+            "dashscope_qwen3_tts_flash": {
+              "wins": 1,
+              "losses": 1,
+              "ties": 0
+            },
+            "openrouter_audio_gpt_mini": {
+              "wins": 2,
+              "losses": 4,
+              "ties": 0
+            },
+            "macos_avspeech": {
+              "wins": 1,
+              "losses": 5,
+              "ties": 0
+            },
+            "openrouter_speech_aura2": {
+              "wins": 2,
+              "losses": 2,
+              "ties": 0
+            },
+            "piper_sherpa_local": {
+              "wins": 2,
+              "losses": 0,
+              "ties": 0
+            }
+          }
+        },
+        "meanRoundTripAccuracyPct": 97.33
+      },
+      {
+        "channelId": "macos_avspeech",
+        "channelLabel": "macOS AVSpeechSynthesizer (system voice)",
+        "channelVendor": "apple",
+        "vendorOverlapJudges": [],
+        "clipsEvaluated": 8,
+        "judgeRatingsCount": 15,
+        "overallMosMean": 3.594,
+        "overallMosSe": 0.206,
+        "overallMosCi95": [
+          3.19,
+          3.998
+        ],
+        "overallMosMin": 2.5,
+        "overallMosMax": 4.8,
+        "crossVendorOnlyMosMean": 3.594,
+        "crossVendorOnlyMosSe": 0.206,
+        "perJudgeMos": {
+          "judge_a_gemini37_flash": {
+            "model": "google/gemini-3.7-flash",
+            "n": 7,
+            "mean": 4.114,
+            "se": 0.175
+          },
+          "judge_b_mimo26_pro": {
+            "model": "xiaomi/mimo-v2.6-pro",
+            "n": 8,
+            "mean": 3.275,
+            "se": 0.183
+          }
+        },
+        "dimensions": {
+          "naturalnessMean": 3.54,
+          "prosodyMean": 3.56,
+          "pronunciationFidelityMean": 4.427,
+          "acousticCleanlinessMean": 4.76
+        },
+        "byBucket": {
+          "code_switching": {
+            "n": 2,
+            "overallMosMean": 3.05,
+            "pronunciationFidelityMean": 3.35
+          },
+          "trap_anti_hallucination_numeric": {
+            "n": 2,
+            "overallMosMean": 3.425,
+            "pronunciationFidelityMean": 3.9
+          },
+          "short_conversational": {
+            "n": 2,
+            "overallMosMean": 4,
+            "pronunciationFidelityMean": 5
+          },
+          "long_prose": {
+            "n": 2,
+            "overallMosMean": 3.9,
+            "pronunciationFidelityMean": 4.9
+          }
+        },
+        "byLang": {
+          "mixed": {
+            "n": 3,
+            "overallMosMean": 3.067
+          },
+          "en": {
+            "n": 3,
+            "overallMosMean": 3.683
+          },
+          "zh": {
+            "n": 1,
+            "overallMosMean": 4.2
+          },
+          "fr": {
+            "n": 1,
+            "overallMosMean": 4.3
+          }
+        },
+        "defectCounts": {
+          "mispronunciation": 3,
+          "code_switch_accent": 3,
+          "robotic": 10
+        },
+        "pairwiseAb": {
+          "wins": 21,
+          "losses": 5,
+          "ties": 0,
+          "total": 26,
+          "winRatePct": 80.77,
+          "clearWins": 18,
+          "clearLosses": 4,
+          "judgeAWins": 10,
+          "judgeBWins": 11,
+          "headToHead": {
+            "openrouter_speech_aura2": {
+              "wins": 5,
+              "losses": 1,
+              "ties": 0
+            },
+            "qwencloud_qwen3_tts_flash": {
+              "wins": 5,
+              "losses": 1,
+              "ties": 0
+            },
+            "dashscope_qwen3_tts_flash": {
+              "wins": 5,
+              "losses": 1,
+              "ties": 0
+            },
+            "piper_sherpa_local": {
+              "wins": 4,
+              "losses": 0,
+              "ties": 0
+            },
+            "openrouter_audio_gpt_mini": {
+              "wins": 2,
+              "losses": 2,
+              "ties": 0
+            }
+          }
+        },
+        "meanRoundTripAccuracyPct": 97.04
+      },
+      {
+        "channelId": "openrouter_audio_gpt_mini",
+        "channelLabel": "openai/gpt-audio-mini (OpenRouter SSE)",
+        "channelVendor": "openai",
+        "vendorOverlapJudges": [],
+        "clipsEvaluated": 8,
+        "judgeRatingsCount": 16,
+        "overallMosMean": 3.5,
+        "overallMosSe": 0.346,
+        "overallMosCi95": [
+          2.822,
+          4.178
+        ],
+        "overallMosMin": 1.1,
+        "overallMosMax": 4.6,
+        "crossVendorOnlyMosMean": 3.5,
+        "crossVendorOnlyMosSe": 0.346,
+        "perJudgeMos": {
+          "judge_a_gemini37_flash": {
+            "model": "google/gemini-3.7-flash",
+            "n": 8,
+            "mean": 3.725,
+            "se": 0.397
+          },
+          "judge_b_mimo26_pro": {
+            "model": "xiaomi/mimo-v2.6-pro",
+            "n": 8,
+            "mean": 3.275,
+            "se": 0.345
+          }
+        },
+        "dimensions": {
+          "naturalnessMean": 3.663,
+          "prosodyMean": 3.694,
+          "pronunciationFidelityMean": 4.144,
+          "acousticCleanlinessMean": 4.706
+        },
+        "byBucket": {
+          "short_conversational": {
+            "n": 2,
+            "overallMosMean": 2.575,
+            "pronunciationFidelityMean": 3
+          },
+          "code_switching": {
+            "n": 2,
+            "overallMosMean": 3.825,
+            "pronunciationFidelityMean": 4.425
+          },
+          "long_prose": {
+            "n": 2,
+            "overallMosMean": 4.15,
+            "pronunciationFidelityMean": 4.95
+          },
+          "trap_anti_hallucination_numeric": {
+            "n": 2,
+            "overallMosMean": 3.45,
+            "pronunciationFidelityMean": 4.2
+          }
+        },
+        "byLang": {
+          "en": {
+            "n": 3,
+            "overallMosMean": 2.917
+          },
+          "mixed": {
+            "n": 3,
+            "overallMosMean": 3.633
+          },
+          "zh": {
+            "n": 1,
+            "overallMosMean": 3.9
+          },
+          "fr": {
+            "n": 1,
+            "overallMosMean": 4.45
+          }
+        },
+        "defectCounts": {
+          "hallucination": 2,
+          "robotic": 8,
+          "mispronunciation": 2,
+          "code_switch_accent": 1
+        },
+        "pairwiseAb": {
+          "wins": 13,
+          "losses": 11,
+          "ties": 0,
+          "total": 24,
+          "winRatePct": 54.17,
+          "clearWins": 13,
+          "clearLosses": 10,
+          "judgeAWins": 7,
+          "judgeBWins": 6,
+          "headToHead": {
+            "dashscope_qwen3_tts_flash": {
+              "wins": 3,
+              "losses": 3,
+              "ties": 0
+            },
+            "piper_sherpa_local": {
+              "wins": 2,
+              "losses": 2,
+              "ties": 0
+            },
+            "qwencloud_qwen3_tts_flash": {
+              "wins": 4,
+              "losses": 2,
+              "ties": 0
+            },
+            "openrouter_speech_aura2": {
+              "wins": 2,
+              "losses": 2,
+              "ties": 0
+            },
+            "macos_avspeech": {
+              "wins": 2,
+              "losses": 2,
+              "ties": 0
+            }
+          }
+        },
+        "meanRoundTripAccuracyPct": 88.72
+      },
+      {
+        "channelId": "piper_sherpa_local",
+        "channelLabel": "Piper VITS via sherpa-onnx (local en/zh)",
+        "channelVendor": "sherpa-onnx",
+        "vendorOverlapJudges": [],
+        "clipsEvaluated": 7,
+        "judgeRatingsCount": 13,
+        "overallMosMean": 2.986,
+        "overallMosSe": 0.252,
+        "overallMosCi95": [
+          2.491,
+          3.48
+        ],
+        "overallMosMin": 1.7,
+        "overallMosMax": 4.7,
+        "crossVendorOnlyMosMean": 2.986,
+        "crossVendorOnlyMosSe": 0.252,
+        "perJudgeMos": {
+          "judge_a_gemini37_flash": {
+            "model": "google/gemini-3.7-flash",
+            "n": 6,
+            "mean": 3.283,
+            "se": 0.334
+          },
+          "judge_b_mimo26_pro": {
+            "model": "xiaomi/mimo-v2.6-pro",
+            "n": 7,
+            "mean": 2.757,
+            "se": 0.252
+          }
+        },
+        "dimensions": {
+          "naturalnessMean": 3.223,
+          "prosodyMean": 3.262,
+          "pronunciationFidelityMean": 3.608,
+          "acousticCleanlinessMean": 4.685
+        },
+        "byBucket": {
+          "short_conversational": {
+            "n": 2,
+            "overallMosMean": 3.7,
+            "pronunciationFidelityMean": 4.925
+          },
+          "code_switching": {
+            "n": 2,
+            "overallMosMean": 2.525,
+            "pronunciationFidelityMean": 2.025
+          },
+          "trap_anti_hallucination_numeric": {
+            "n": 2,
+            "overallMosMean": 2.675,
+            "pronunciationFidelityMean": 2.825
+          },
+          "long_prose": {
+            "n": 1,
+            "overallMosMean": 3.1,
+            "pronunciationFidelityMean": 4.9
+          }
+        },
+        "byLang": {
+          "zh": {
+            "n": 1,
+            "overallMosMean": 3.3
+          },
+          "mixed": {
+            "n": 3,
+            "overallMosMean": 2.4
+          },
+          "en": {
+            "n": 3,
+            "overallMosMean": 3.467
+          }
+        },
+        "defectCounts": {
+          "robotic": 10,
+          "mispronunciation": 7,
+          "code_switch_accent": 4,
+          "number_error": 3
+        },
+        "pairwiseAb": {
+          "wins": 6,
+          "losses": 16,
+          "ties": 0,
+          "total": 22,
+          "winRatePct": 27.27,
+          "clearWins": 6,
+          "clearLosses": 13,
+          "judgeAWins": 3,
+          "judgeBWins": 3,
+          "headToHead": {
+            "openrouter_audio_gpt_mini": {
+              "wins": 2,
+              "losses": 2,
+              "ties": 0
+            },
+            "openrouter_speech_aura2": {
+              "wins": 4,
+              "losses": 2,
+              "ties": 0
+            },
+            "qwencloud_qwen3_tts_flash": {
+              "wins": 0,
+              "losses": 2,
+              "ties": 0
+            },
+            "macos_avspeech": {
+              "wins": 0,
+              "losses": 4,
+              "ties": 0
+            },
+            "dashscope_qwen3_tts_flash": {
+              "wins": 0,
+              "losses": 6,
+              "ties": 0
+            }
+          }
+        },
+        "meanRoundTripAccuracyPct": 82.86
+      },
+      {
+        "channelId": "openrouter_speech_aura2",
+        "channelLabel": "deepgram/aura-2 (OpenRouter speech)",
+        "channelVendor": "deepgram",
+        "vendorOverlapJudges": [],
+        "clipsEvaluated": 8,
+        "judgeRatingsCount": 13,
+        "overallMosMean": 2.563,
+        "overallMosSe": 0.494,
+        "overallMosCi95": [
+          1.594,
+          3.531
+        ],
+        "overallMosMin": 1,
+        "overallMosMax": 4.6,
+        "crossVendorOnlyMosMean": 2.563,
+        "crossVendorOnlyMosSe": 0.494,
+        "perJudgeMos": {
+          "judge_a_gemini37_flash": {
+            "model": "google/gemini-3.7-flash",
+            "n": 5,
+            "mean": 3.6,
+            "se": 0.664
+          },
+          "judge_b_mimo26_pro": {
+            "model": "xiaomi/mimo-v2.6-pro",
+            "n": 8,
+            "mean": 2.375,
+            "se": 0.417
+          }
+        },
+        "dimensions": {
+          "naturalnessMean": 2.762,
+          "prosodyMean": 2.862,
+          "pronunciationFidelityMean": 3.408,
+          "acousticCleanlinessMean": 4.654
+        },
+        "byBucket": {
+          "trap_anti_hallucination_numeric": {
+            "n": 2,
+            "overallMosMean": 2.425,
+            "pronunciationFidelityMean": 3.15
+          },
+          "short_conversational": {
+            "n": 2,
+            "overallMosMean": 2.55,
+            "pronunciationFidelityMean": 3.05
+          },
+          "code_switching": {
+            "n": 2,
+            "overallMosMean": 1.35,
+            "pronunciationFidelityMean": 1.35
+          },
+          "long_prose": {
+            "n": 2,
+            "overallMosMean": 3.925,
+            "pronunciationFidelityMean": 4.575
+          }
+        },
+        "byLang": {
+          "en": {
+            "n": 3,
+            "overallMosMean": 3.717
+          },
+          "mixed": {
+            "n": 3,
+            "overallMosMean": 1.333
+          },
+          "zh": {
+            "n": 1,
+            "overallMosMean": 1.1
+          },
+          "fr": {
+            "n": 1,
+            "overallMosMean": 4.25
+          }
+        },
+        "defectCounts": {
+          "robotic": 10,
+          "garbled_lang": 5,
+          "code_switch_accent": 3,
+          "mispronunciation": 6
+        },
+        "pairwiseAb": {
+          "wins": 9,
+          "losses": 17,
+          "ties": 0,
+          "total": 26,
+          "winRatePct": 34.62,
+          "clearWins": 8,
+          "clearLosses": 16,
+          "judgeAWins": 6,
+          "judgeBWins": 3,
+          "headToHead": {
+            "macos_avspeech": {
+              "wins": 1,
+              "losses": 5,
+              "ties": 0
+            },
+            "piper_sherpa_local": {
+              "wins": 2,
+              "losses": 4,
+              "ties": 0
+            },
+            "dashscope_qwen3_tts_flash": {
+              "wins": 2,
+              "losses": 4,
+              "ties": 0
+            },
+            "qwencloud_qwen3_tts_flash": {
+              "wins": 2,
+              "losses": 2,
+              "ties": 0
+            },
+            "openrouter_audio_gpt_mini": {
+              "wins": 2,
+              "losses": 2,
+              "ties": 0
+            }
+          }
+        },
+        "meanRoundTripAccuracyPct": 66.63
+      }
+    ]
+  }
 }

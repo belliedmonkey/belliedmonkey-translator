@@ -1331,7 +1331,8 @@ function escSvg(str) {
 
 function renderTtsV2Svg(report) {
   const channels = (report.channels || []).filter((c) => c.status === 'measured');
-  const W = 960;
+  const hasAiMos = Boolean(report.aiAudioMos && report.aiAudioMos.aiAudioMosReview > 0);
+  const W = hasAiMos ? 1100 : 960;
   const rowH = 54;
   const lineBottomY = 136 + channels.length * rowH - 8;
   const calloutY = lineBottomY + 26;
@@ -1343,8 +1344,8 @@ function renderTtsV2Svg(report) {
     ...channels.map((c) => Math.max(c.ttfaMs.p90 || 0, c.ttfaMs.p50 || 0))
   );
   const barX = 196;
-  const barW = 224;
-  const labelX = 516;
+  const barW = 210;
+  const labelX = 502;
   const slaX = barX + Math.round((3000 / maxLatency) * barW);
 
   const tierColor = (tier) => (tier === 'on-device' ? '#4ADE80' : tier === 'cloud-china' ? '#E89B63' : '#60A5FA');
@@ -1357,6 +1358,21 @@ function renderTtsV2Svg(report) {
     return { bg: '#3B1C1C', bd: '#8F3131', fg: '#FCA5A5' };
   };
 
+  const mosPillColor = (val) => {
+    if (val == null) return { bg: '#26201D', bd: '#3D342E', fg: '#9E948C' };
+    if (val >= 3.7) return { bg: '#1D3326', bd: '#2E5C41', fg: '#6EE7B7' };
+    if (val >= 3.0) return { bg: '#332818', bd: '#6B4E23', fg: '#FCD34D' };
+    return { bg: '#3B1C1C', bd: '#8F3131', fg: '#FCA5A5' };
+  };
+
+  const abPillColor = (val) => {
+    if (val == null) return { bg: '#26201D', bd: '#3D342E', fg: '#9E948C' };
+    if (val >= 55) return { bg: '#1D3326', bd: '#2E5C41', fg: '#6EE7B7' };
+    if (val >= 40) return { bg: '#332818', bd: '#6B4E23', fg: '#FCD34D' };
+    return { bg: '#3B1C1C', bd: '#8F3131', fg: '#FCA5A5' };
+  };
+
+  const costX = W - 32;
   const rowsSvg = channels.map((c, idx) => {
     const y = 136 + idx * rowH;
     const p50 = c.ttfaMs.p50;
@@ -1370,14 +1386,27 @@ function renderTtsV2Svg(report) {
     const zhVal = rt.zhCer ? rt.zhCer.ratePct : null;
     const mixVal = rt.mixedMer ? rt.mixedMer.ratePct : null;
     const banVal = c.ban23 ? c.ban23.failureRatePct : null;
+    const aiMos = c.aiAudioMos || null;
+    const mosVal = aiMos ? aiMos.overallMosMean : null;
+    const abVal = aiMos && aiMos.pairwiseAb ? aiMos.pairwiseAb.winRatePct : null;
 
     const enC = pillColor(enVal, 8, 20);
     const zhC = pillColor(zhVal, 10, 25);
     const mixC = pillColor(mixVal, 15, 35);
     const banC = pillColor(banVal, 0, 15);
+    const mosC = mosPillColor(mosVal);
+    const abC = abPillColor(abVal);
 
     const fmtPct = (v) => (v == null ? '—' : `${v.toFixed(1)}%`);
+    const fmtMos = (v) => (v == null ? '—' : `${v.toFixed(2)}`);
     const costStr = c.costPer10kCharsUsd === 0 ? '$0.00' : `$${c.costPer10kCharsUsd.toFixed(3)}`;
+
+    const aiMosCells = hasAiMos ? `
+    <rect x="812" y="7" width="66" height="22" rx="5" fill="${mosC.bg}" stroke="${mosC.bd}" stroke-width="0.9"/>
+    <text x="845" y="21.5" text-anchor="middle" fill="${mosC.fg}" font-size="10.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${escSvg(fmtMos(mosVal))}</text>
+
+    <rect x="888" y="7" width="68" height="22" rx="5" fill="${abC.bg}" stroke="${abC.bd}" stroke-width="0.9"/>
+    <text x="922" y="21.5" text-anchor="middle" fill="${abC.fg}" font-size="10.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${escSvg(fmtPct(abVal))}</text>` : '';
 
     return `
   <g transform="translate(0,${y})">
@@ -1392,31 +1421,43 @@ function renderTtsV2Svg(report) {
     <rect x="${barX}" y="19" width="${p90W}" height="9" rx="3" fill="${col}" opacity="0.45"/>
     <text x="${labelX}" y="27" text-anchor="end" fill="#A89E96" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${p90 != null ? `P90 ${p90}ms` : '—'}</text>
 
-    <rect x="536" y="7" width="60" height="22" rx="5" fill="${enC.bg}" stroke="${enC.bd}" stroke-width="0.9"/>
-    <text x="566" y="21.5" text-anchor="middle" fill="${enC.fg}" font-size="10.2" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${escSvg(fmtPct(enVal))}</text>
+    <rect x="522" y="7" width="60" height="22" rx="5" fill="${enC.bg}" stroke="${enC.bd}" stroke-width="0.9"/>
+    <text x="552" y="21.5" text-anchor="middle" fill="${enC.fg}" font-size="10.2" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${escSvg(fmtPct(enVal))}</text>
 
-    <rect x="606" y="7" width="60" height="22" rx="5" fill="${zhC.bg}" stroke="${zhC.bd}" stroke-width="0.9"/>
-    <text x="636" y="21.5" text-anchor="middle" fill="${zhC.fg}" font-size="10.2" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${escSvg(fmtPct(zhVal))}</text>
+    <rect x="592" y="7" width="60" height="22" rx="5" fill="${zhC.bg}" stroke="${zhC.bd}" stroke-width="0.9"/>
+    <text x="622" y="21.5" text-anchor="middle" fill="${zhC.fg}" font-size="10.2" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${escSvg(fmtPct(zhVal))}</text>
 
-    <rect x="676" y="7" width="60" height="22" rx="5" fill="${mixC.bg}" stroke="${mixC.bd}" stroke-width="0.9"/>
-    <text x="706" y="21.5" text-anchor="middle" fill="${mixC.fg}" font-size="10.2" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${escSvg(fmtPct(mixVal))}</text>
+    <rect x="662" y="7" width="60" height="22" rx="5" fill="${mixC.bg}" stroke="${mixC.bd}" stroke-width="0.9"/>
+    <text x="692" y="21.5" text-anchor="middle" fill="${mixC.fg}" font-size="10.2" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${escSvg(fmtPct(mixVal))}</text>
 
-    <rect x="748" y="7" width="68" height="22" rx="5" fill="${banC.bg}" stroke="${banC.bd}" stroke-width="0.9"/>
-    <text x="782" y="21.5" text-anchor="middle" fill="${banC.fg}" font-size="10.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${escSvg(fmtPct(banVal))}</text>
+    <rect x="734" y="7" width="68" height="22" rx="5" fill="${banC.bg}" stroke="${banC.bd}" stroke-width="0.9"/>
+    <text x="768" y="21.5" text-anchor="middle" fill="${banC.fg}" font-size="10.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${escSvg(fmtPct(banVal))}</text>${aiMosCells}
 
-    <text x="928" y="22" text-anchor="end" fill="${c.costPer10kCharsUsd === 0 ? '#6EE7B7' : c.costPer10kCharsUsd <= 0.02 ? '#FCD34D' : '#F87171'}" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${escSvg(costStr)}</text>
+    <text x="${costX}" y="22" text-anchor="end" fill="${c.costPer10kCharsUsd === 0 ? '#6EE7B7' : c.costPer10kCharsUsd <= 0.02 ? '#FCD34D' : '#F87171'}" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">${escSvg(costStr)}</text>
   </g>`;
   }).join('');
 
   const asrModel = (report.roundTripAsr && report.roundTripAsr.asrModel) || 'none';
   const costTotal = report.costLedgerUsd ? report.costLedgerUsd.totalUsd : 0;
+  const aiMosInfo = report.aiAudioMos || null;
+  const aiMosCallout = hasAiMos
+    ? `Dual Blind AI-MOS (mosHumanReview=${report.mosHumanReview}): <tspan fill="#FCD34D" font-weight="700">${aiMosInfo.aiAudioMosReview} clips / ${aiMosInfo.aiAudioMosPairs} A/B pairs</tspan> · Judges ρ=${aiMosInfo.interJudgeReliability.overallMosSpearmanRho} (A/B ${aiMosInfo.interJudgeReliability.pairwiseExactAgreementPct}%) · RT-ASR ρ=${aiMosInfo.correlationWithRoundTripAsr.clipOverallMosVsRtAccuracySpearmanRho} · BYOK <tspan fill="#6EE7B7" font-weight="700">$${aiMosInfo.costLedgerUsd.totalUsd.toFixed(4)}</tspan>`
+    : `RT-ASR: <tspan fill="#F2B88C" font-weight="700">${escSvg(asrModel)}</tspan> (12 clips/engine) · BYOK: <tspan fill="#6EE7B7" font-weight="700">$${costTotal.toFixed(4)}</tspan> ($0 free credit) · Blind MOS: <tspan fill="#FCD34D" font-weight="700">${report.mosBlindKit ? `${report.mosBlindKit.clipCount} clips / ${report.mosBlindKit.pairCount} A/B pairs` : 'pending'}</tspan> (mosHumanReview=${report.mosHumanReview})`;
+
+  const subtitle = hasAiMos
+    ? '24 frozen Track-S sentences (4 buckets) · TTFA P50/P90, Round-Trip ASR Error (↓), BAN-23 Fail (↓), Dual Blind AI-MOS* (1–5 ↑) &amp; AI A/B Win (↑), $/10k chars.'
+    : '24 frozen Track-S sentences (4 buckets) · TTFA P50/P90, Round-Trip ASR Error (lower = better), BAN-23 3s/Silence/Trunc Fail, $/10k chars.';
+
+  const footText = hasAiMos
+    ? `*AI-MOS (mosHumanReview=0): dual cross-vendor blind AI audio judges (Gemini 3.7 Flash + MiMo v2.6 Pro, 0/6 vendor overlap; NOT human listeners) · Wave 1 BYOK $${costTotal.toFixed(4)} + AI-MOS $${aiMosInfo.costLedgerUsd.totalUsd.toFixed(4)} ($0 free credit) · model-tts-v2.json`
+    : `Self-measured ${escSvg(report.generatedOn)} · Provenance: ${escSvg(report.provenance)} · model-tts-v2.json · Lower WER/CER/MER &amp; BAN-23 Fail is better · Kokoro device pack probed honestly`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="BelliedMonkey BM-Model M4 TTS Full-Dimension Benchmark">
   <rect width="${W}" height="${H}" rx="14" fill="#161311" stroke="#2E2723" stroke-width="1.2"/>
   <rect x="28" y="20" width="112" height="22" rx="11" fill="#2F1F16" stroke="#C67139" stroke-width="1"/>
   <text x="84" y="35" text-anchor="middle" fill="#E89B63" font-size="11" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BM-MODEL M4 v2</text>
-  <text x="152" y="36" fill="#F4EFEA" font-size="17" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">TTS Full-Dimension Benchmark: On-Device vs. Cloud BYOK</text>
-  <text x="28" y="61" fill="#A89E96" font-size="11.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">24 frozen Track-S sentences (4 buckets) · TTFA P50/P90, Round-Trip ASR Error (lower = better), BAN-23 3s/Silence/Trunc Fail, $/10k chars.</text>
+  <text x="152" y="36" fill="#F4EFEA" font-size="17" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">TTS Full-Dimension Benchmark: On-Device vs. Cloud BYOK${hasAiMos ? ' (+ Dual Blind AI-MOS)' : ''}</text>
+  <text x="28" y="61" fill="#A89E96" font-size="11.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">${subtitle}</text>
 
   <!-- Legend -->
   <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5">
@@ -1427,7 +1468,8 @@ function renderTtsV2Svg(report) {
     <rect x="292" y="76" width="10" height="10" rx="2" fill="#60A5FA"/>
     <text x="308" y="85" fill="#C7BEB6">Global Cloud BYOK</text>
     <line x1="444" y1="81" x2="462" y2="81" stroke="#F87171" stroke-width="1.5" stroke-dasharray="3,2"/>
-    <text x="468" y="85" fill="#FCA5A5">BAN-23 3.0s TTFA Guard</text>
+    <text x="468" y="85" fill="#FCA5A5">BAN-23 3.0s TTFA Guard</text>${hasAiMos ? `
+    <text x="646" y="85" fill="#FCD34D" font-weight="600">*AI-MOS ≠ Human (mosHumanReview=0)</text>` : ''}
   </g>
 
   <!-- Table headers -->
@@ -1435,13 +1477,15 @@ function renderTtsV2Svg(report) {
     <text x="28" y="114">Engine / Tier</text>
     <text x="${barX}" y="114">TTFA Bar (P50 / P90)</text>
     <text x="${labelX}" y="114" text-anchor="end">TTFA ms</text>
-    <text x="566" y="114" text-anchor="middle">EN WER</text>
-    <text x="636" y="114" text-anchor="middle">ZH CER</text>
-    <text x="706" y="114" text-anchor="middle">MIX MER</text>
-    <text x="782" y="114" text-anchor="middle">BAN-23 Fail</text>
-    <text x="928" y="114" text-anchor="end">$/10k ch</text>
+    <text x="552" y="114" text-anchor="middle">EN WER</text>
+    <text x="622" y="114" text-anchor="middle">ZH CER</text>
+    <text x="692" y="114" text-anchor="middle">MIX MER</text>
+    <text x="768" y="114" text-anchor="middle">BAN-23 Fail</text>${hasAiMos ? `
+    <text x="845" y="114" text-anchor="middle" fill="#FCD34D">AI-MOS*</text>
+    <text x="922" y="114" text-anchor="middle" fill="#FCD34D">AI A/B Win</text>` : ''}
+    <text x="${costX}" y="114" text-anchor="end">$/10k ch</text>
   </g>
-  <line x1="28" y1="122" x2="932" y2="122" stroke="#2C2521" stroke-width="1"/>
+  <line x1="28" y1="122" x2="${W - 28}" y2="122" stroke="#2C2521" stroke-width="1"/>
 
   <!-- BAN-23 3000ms vertical reference line -->
   <line x1="${slaX}" y1="124" x2="${slaX}" y2="${lineBottomY}" stroke="#F87171" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.75"/>
@@ -1451,11 +1495,11 @@ function renderTtsV2Svg(report) {
   </g>
 
   <!-- Bottom callout -->
-  <rect x="28" y="${calloutY}" width="904" height="32" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
+  <rect x="28" y="${calloutY}" width="${W - 56}" height="32" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
   <text x="42" y="${calloutY + 20}" fill="#E5DCD5" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
-    RT-ASR: <tspan fill="#F2B88C" font-weight="700">${escSvg(asrModel)}</tspan> (12 clips/engine) · BYOK: <tspan fill="#6EE7B7" font-weight="700">$${costTotal.toFixed(4)}</tspan> ($0 free credit) · Blind MOS: <tspan fill="#FCD34D" font-weight="700">${report.mosBlindKit ? `${report.mosBlindKit.clipCount} clips / ${report.mosBlindKit.pairCount} A/B pairs` : 'pending'}</tspan> (mosHumanReview=${report.mosHumanReview})
+    ${aiMosCallout}
   </text>
-  <text x="28" y="${footY}" fill="#857B74" font-size="9.4" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Self-measured ${escSvg(report.generatedOn)} · Provenance: ${escSvg(report.provenance)} · model-tts-v2.json · Lower WER/CER/MER &amp; BAN-23 Fail is better · Kokoro device pack probed honestly</text>
+  <text x="28" y="${footY}" fill="#857B74" font-size="9.4" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">${escSvg(footText)}</text>
 </svg>
 `;
 }

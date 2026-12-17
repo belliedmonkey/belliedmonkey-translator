@@ -1,6 +1,6 @@
 cae131ab0a8ee996d83c024b9af83f7ae67ed7687ad156388d7e80d8afc011aa  docs/qa/experiments/bm-bench-m4-tts-20261216/REPORT.md
 d44c553e7f77cca3ce6c970e5b8db5de5dba750c440b3cc22079061d8b724220  docs/qa/experiments/bm-bench-m4-tts-20261216/MANIFEST.json
 443a29a71e59e4f4ad9d226e0137c2e26ead4c2c34ac04d03825e748257ef215  eval/bench/datasets/model-tts-public-v1.json
-f3da1635772570c3bdde1f5de519dbc1b93f6cb1b9cca4af1f457989610eb21c  bench/results/models/model-tts-v2.json
+a50836cc8a9b174e9fc9bdd8b5bcf95330fedaa0f9faa1db3c04eb426e4d50a9  bench/results/models/model-tts-v2.json
 28cafa53b7fa5020eedb9066f0a4456977e0afb6a5d853b6ae0d63c9b3804b20  bench/results/models/tts-mos-blind-manifest.json
-735630c3ad65c6f00d33d0ab82b06c6adf96ec2efacc76b34d92d61fb1d692e1  bench/results/charts/bm-model-m4-tts.svg
+535cea4bc7874d8b54706481fa6d8b2b96f5090453d454dc621f0b14b838d984  bench/results/charts/bm-model-m4-tts.svg

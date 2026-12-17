@@ -360,6 +360,7 @@ function buildV2Rollup(inputs, flavor) {
 
   if (v2.modelTtsV2) {
     const t2 = v2.modelTtsV2;
+    const aiMos = t2.aiAudioMos || null;
     const channels = (t2.channels || [])
       .filter((c) => !isCn || CHINA_SAFE_V2_TTS_PROVIDERS.has(c.provider))
       .map((c) => ({
@@ -371,7 +372,33 @@ function buildV2Rollup(inputs, flavor) {
         ttfaP50Ms: c.ttfaMs ? c.ttfaMs.p50 : null,
         ttfaP90Ms: c.ttfaMs ? c.ttfaMs.p90 : null,
         costUsd: c.costUsd,
+        aiMosMean: c.aiAudioMos ? c.aiAudioMos.overallMosMean : null,
+        aiMosSe: c.aiAudioMos ? c.aiAudioMos.overallMosSe : null,
+        aiAbWinRatePct: c.aiAudioMos && c.aiAudioMos.pairwiseAb ? c.aiAudioMos.pairwiseAb.winRatePct : null,
       }));
+    const aiSummary = aiMos ? (isCn ? {
+      judgeCount: Array.isArray(aiMos.judges) ? aiMos.judges.length : 2,
+      overlappingChannelCount: aiMos.vendorOverlapDisclosure ? aiMos.vendorOverlapDisclosure.overlappingChannelCount : 0,
+      pairedClipsCount: aiMos.interJudgeReliability ? aiMos.interJudgeReliability.clipsPairedCount : null,
+      interJudgeSpearmanRho: aiMos.interJudgeReliability ? aiMos.interJudgeReliability.overallMosSpearmanRho : null,
+      interJudgePearsonR: aiMos.interJudgeReliability ? aiMos.interJudgeReliability.overallMosPearsonR : null,
+      interJudgePairwiseAgreePct: aiMos.interJudgeReliability ? aiMos.interJudgeReliability.pairwiseExactAgreementPct : null,
+      rtAsrClipSpearmanRho: aiMos.correlationWithRoundTripAsr ? aiMos.correlationWithRoundTripAsr.clipOverallMosVsRtAccuracySpearmanRho : null,
+      rtAsrChannelSpearmanRho: aiMos.correlationWithRoundTripAsr ? aiMos.correlationWithRoundTripAsr.channelOverallMosVsRtAccuracySpearmanRho : null,
+    } : {
+      judges: (aiMos.judges || []).map((j) => ({ id: j.id, model: j.model, vendorFamily: j.vendorFamily })),
+      overlappingChannelCount: aiMos.vendorOverlapDisclosure ? aiMos.vendorOverlapDisclosure.overlappingChannelCount : 0,
+      pairedClipsCount: aiMos.interJudgeReliability ? aiMos.interJudgeReliability.clipsPairedCount : null,
+      interJudgeSpearmanRho: aiMos.interJudgeReliability ? aiMos.interJudgeReliability.overallMosSpearmanRho : null,
+      interJudgePearsonR: aiMos.interJudgeReliability ? aiMos.interJudgeReliability.overallMosPearsonR : null,
+      interJudgeMae: aiMos.interJudgeReliability ? aiMos.interJudgeReliability.overallMosMae : null,
+      interJudgeWithin05Pct: aiMos.interJudgeReliability ? aiMos.interJudgeReliability.within05Pct : null,
+      interJudgePairwiseAgreePct: aiMos.interJudgeReliability ? aiMos.interJudgeReliability.pairwiseExactAgreementPct : null,
+      interJudgePairwiseKappa: aiMos.interJudgeReliability ? aiMos.interJudgeReliability.pairwiseCohensKappa : null,
+      rtAsrClipSpearmanRho: aiMos.correlationWithRoundTripAsr ? aiMos.correlationWithRoundTripAsr.clipOverallMosVsRtAccuracySpearmanRho : null,
+      rtAsrChannelSpearmanRho: aiMos.correlationWithRoundTripAsr ? aiMos.correlationWithRoundTripAsr.channelOverallMosVsRtAccuracySpearmanRho : null,
+      costUsd: aiMos.costLedgerUsd ? aiMos.costLedgerUsd.totalUsd : null,
+    }) : null;
     tracks.m4TtsV2 = {
       schema: t2.schema,
       generatedOn: t2.generatedOn,
@@ -379,6 +406,10 @@ function buildV2Rollup(inputs, flavor) {
       itemCount: t2.dataset ? t2.dataset.itemCount : 24,
       mosHumanReview: t2.mosHumanReview,
       mosBlindKitReady: t2.mosBlindKitReady,
+      aiAudioMosReview: t2.aiAudioMosReview || 0,
+      aiAudioMosPairs: t2.aiAudioMosPairs || 0,
+      aiAudioMosProvenance: t2.aiAudioMosProvenance || null,
+      aiAudioMosSummary: aiSummary,
       freeCreditSpendUsd: t2.freeCreditSpendUsd,
       channels,
     };
