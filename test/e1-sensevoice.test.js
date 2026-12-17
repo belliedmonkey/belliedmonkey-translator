@@ -96,11 +96,13 @@ describe('E1 关臂 ≡ 基线 SA', () => {
 });
 
 describe('E1 模型中继', () => {
-  test('SenseVoice URL 只走 MT_MODEL_RELAY', () => {
-    const m = MODELS.mtDeviceSenseVoiceFor('china');
-    const u = m.files[0].url;
-    ok(u.startsWith('https://api.belliedmonkey.com/models/'), '非中继: ' + u);
-    ok(!/huggingface|hf-mirror/i.test(JSON.stringify(m)), '清单含 HF 字样');
+  test('SenseVoice URL 只走 MT_MODEL_RELAY（china 与 global 均走 .com，因 .cc 未白名单）', () => {
+    for (const flavor of ['china', 'global']) {
+      const m = MODELS.mtDeviceSenseVoiceFor(flavor);
+      const u = m.files[0].url;
+      ok(u.startsWith('https://api.belliedmonkey.com/models/'), flavor + ' 非中继: ' + u);
+      ok(!/huggingface|hf-mirror/i.test(JSON.stringify(m)), flavor + ' 清单含 HF 字样');
+    }
   });
   test('sync-app-assets 登记 e1 块', () => {
     const sync = read('scripts/sync-app-assets.js');

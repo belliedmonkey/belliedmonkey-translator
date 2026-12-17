@@ -3638,7 +3638,7 @@ dom-processor、桥适配器）按 domain-design §「UI 层框架」未动。�
 
 1. **`bt_model_sources` 表**（运行时查询替换，`app/model-sources.js` 的优先路）
 2. **Caddy `/models/*` 重定向**（`deploy/china/Caddyfile`，部署侧文件，不进客户端包）
-3. `app/device-models.config.js` 的兜底 URL 只允许 `api.belliedmonkey.com/models/` 前缀（自家域名中继，反编译看不出实际指向）
+3. `app/device-models.config.js` 的兜底 URL 只允许自家域名中继前缀：`global` 走 `api.belliedmonkey.cc/models/`（仅限国际中继已白名单放行并返回 302 的文件；未白名单的回落 `api.belliedmonkey.com/models/`），`china` 一律严格走 `api.belliedmonkey.com/models/`（反编译看不出实际指向）
 
 **sha256 / size 不在此限** —— 它们是「下什么」的校验（客户端必须知道），不是「去哪下」（客户端不该知道）。
 

@@ -50,7 +50,8 @@ const head = (url) => request(url, { method: 'HEAD', timeout: 30000 });
 // **范围 GET `bytes=0-0`**：响应的 `content-range: bytes 0-0/<总长>` 才是真长度。
 const probe = (url) => request(url, { method: 'GET', timeout: 45000, headers: { Range: 'bytes=0-0' } });
 
-// 取头 N 字节并算 sha256。**必须跟 302**：模型地址现在是 `api.belliedmonkey.com/models/…` 的中继，
+// 取头 N 字节并算 sha256。**必须跟 302**：模型地址现在是 `api.belliedmonkey.cc/models/…`（global）
+// 与 `api.belliedmonkey.com/models/…`（china）的中继，
 // 裸 https.request 拿到的是一个 0 字节的 302（2026-10-08 D6 就是这么红的，不是地址坏了）。
 const getRange = (url, bytes, hops = 0) => new Promise((resolve) => {
   const req = https.request(url, {
