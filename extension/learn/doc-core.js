@@ -28,7 +28,22 @@ var DocCore = (() => {
     HARD_MAX_DENSE: 90, HARD_MAX_SPARSE: 330,
   };
   const has = (v) => !!String(v == null ? '' : v).trim();
-  const DENSE = /[぀-ヿ㐀-䶿一-鿿가-힯฀-๿]/;
+  const DENSE = /[぀-ヿ㐀-䶿一-鿿가-힯฀-๿\u2E80-\u2FDF]/;
+  const CJK_PUNCT = /[\u3000-\u303F\uFF01-\uFF60]/;
+  // Chrome Skia / macOS PingFang SC emits Kangxi Radicals (U+2F00–U+2FDF) and CJK Radicals
+  // Supplement (e.g. U+2EDA ⻚→页) in PDF text streams. Normalize them to standard CJK Unified
+  // Ideographs without touching superscripts/fractions/ASCII (unlike full-string NFKC).
+  const RADICAL_SUPP = {
+    '\u2EC4': '\u8F66', '\u2EC8': '\u89C1', '\u2EC9': '\u8D1D', '\u2ED3': '\u957F', '\u2ED6': '\u95E8',
+    '\u2ED9': '\u97E6', '\u2EDA': '\u9875', '\u2EDE': '\u98CE', '\u2EDF': '\u98DE', '\u2EE4': '\u9A6C',
+    '\u2EE5': '\u9C7C', '\u2EE8': '\u9E1F', '\u2EE9': '\u9EA6', '\u2EEA': '\u9EC4', '\u2EEC': '\u9F50',
+    '\u2EED': '\u9F7F', '\u2EEE': '\u9F99', '\u2EEF': '\u9F9F',
+  };
+  function normalizePdfRadicals(s) {
+    if (!s || !/[\u2E80-\u2FDF]/.test(s)) return s;
+    return s.replace(/[\u2F00-\u2FDF]/g, (c) => c.normalize('NFKC'))
+      .replace(/[\u2E80-\u2EFF]/g, (c) => RADICAL_SUPP[c] || c);
+  }
 
   // ─── 文件是什么 ─────────────────────────────────────────────────────
   function sniffKind(name, bytes) {
@@ -78,30 +93,96 @@ var DocCore = (() => {
   // ─── pdf.js 文本项 → 段落 ───────────────────────────────────────────
   // items: [{ str, transform: [a,b,c,d,x,y], width, height, hasEOL }]（getTextContent().items）。
   // 行 = y 相近（|dy| < 0.5 行高）的项按 x 排序拼起来；段 = 行距明显大于行高（> 1.45×）或
-  // 空行处断开。页码行（纯数字、短）丢掉。带标记的表格走 blocksFromStruct；这里只接
-  // 没有可用结构树的页。
-  function paragraphsFromTextItems(items) {
-    const list = (items || []).filter((it) => it && typeof it.str === 'string' && it.str.trim() && Array.isArray(it.transform));
-    if (!list.length) return [];
-    const rows = list.map((it) => ({ str: it.str, x: it.transform[4], y: it.transform[5], h: Math.abs(it.transform[3]) || Math.abs(it.height) || 10, w: it.width || 0 }));
-    rows.sort((a, b) => (b.y - a.y) || (a.x - b.x));
-    const lines = [];
-    for (const r of rows) {
-      const last = lines[lines.length - 1];
-      if (last && Math.abs(last.y - r.y) < 0.5 * Math.max(last.h, r.h)) { last.items.push(r); last.h = Math.max(last.h, r.h); }
-      else lines.push({ y: r.y, h: r.h, items: [r] });
+  // 空行处断开。页码行（纯数字、短）丢掉。无标签双栏页先按纵缝分栏再拼段，多列表格保持同行。
+  // 带标记的表格走 blocksFromStruct；这里只接没有可用结构树的页。
+  function joinTextLine(arr) {
+    arr.sort((a, b) => a.x - b.x);
+    let s = '';
+    for (const it of arr) {
+      const part = normalizePdfRadicals(it.str);
+      if (!s) { s = part; continue; }
+      const last = s.slice(-1);
+      const first = part[0];
+      const dense = (DENSE.test(last) && DENSE.test(first))
+        || (CJK_PUNCT.test(last) && DENSE.test(first))
+        || (DENSE.test(last) && CJK_PUNCT.test(first));
+      s += (dense || /\s$/.test(s) || /^\s/.test(part) ? '' : ' ') + part;
     }
-    for (const ln of lines) {
-      ln.items.sort((a, b) => a.x - b.x);
-      let s = '';
-      for (const it of ln.items) {
-        if (!s) { s = it.str; continue; }
-        const dense = DENSE.test(s.slice(-1)) && DENSE.test(it.str[0]);
-        s += (dense || /\s$/.test(s) || /^\s/.test(it.str) ? '' : ' ') + it.str;
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  function percentileNum(xs, p) {
+    if (!xs.length) return 0;
+    const s = xs.slice().sort((a, b) => a - b);
+    const idx = Math.min(s.length - 1, Math.max(0, Math.floor((s.length - 1) * p)));
+    return s[idx];
+  }
+  function detectTwoColPdf(segs, medianH) {
+    if (segs.length < 6) return null;
+    let minX = Infinity, maxR = -Infinity;
+    for (const s of segs) { if (s.x < minX) minX = s.x; if (s.r > maxR) maxR = s.r; }
+    const span = maxR - minX;
+    if (!(span > 0)) return null;
+    const body = segs.filter((s) => s.w <= span * 0.58);
+    if (body.length < 6) return null;
+    const loX = minX + span * 0.30;
+    const hiX = minX + span * 0.70;
+    const cands = [];
+    for (const s of body) {
+      if (s.r >= loX && s.r <= hiX) cands.push(s.r + 0.01);
+    }
+    let best = null;
+    for (const splitX of cands) {
+      const left = [];
+      const right = [];
+      let bodyCross = 0;
+      for (const s of body) {
+        if (s.r <= splitX) left.push(s);
+        else if (s.x >= splitX) right.push(s);
+        else bodyCross++;
       }
-      ln.text = s.replace(/\s+/g, ' ').trim();
-      ln.x = ln.items[0].x;
+      if (bodyCross > 0 || left.length < 3 || right.length < 3) continue;
+      let leftMaxR = -Infinity, rightMinX = Infinity;
+      let lMinY = Infinity, lMaxY = -Infinity, rMinY = Infinity, rMaxY = -Infinity;
+      for (const s of left) {
+        if (s.r > leftMaxR) leftMaxR = s.r;
+        if (s.y < lMinY) lMinY = s.y;
+        if (s.y > lMaxY) lMaxY = s.y;
+      }
+      for (const s of right) {
+        if (s.x < rightMinX) rightMinX = s.x;
+        if (s.y < rMinY) rMinY = s.y;
+        if (s.y > rMaxY) rMaxY = s.y;
+      }
+      const gutter = rightMinX - leftMaxR;
+      if (gutter < Math.max(medianH * 1.2, span * 0.02) || gutter > span * 0.35) continue;
+      const overlapHi = Math.min(lMaxY, rMaxY);
+      const overlapLo = Math.max(lMinY, rMinY);
+      if (!(overlapHi > overlapLo)) continue;
+      const leftIn = left.filter((s) => s.y >= overlapLo - medianH && s.y <= overlapHi + medianH);
+      const rightIn = right.filter((s) => s.y >= overlapLo - medianH && s.y <= overlapHi + medianH);
+      if (leftIn.length < 2 || rightIn.length < 2) continue;
+      // Reject 3+ column tables: neither half should have >= 2 rows with multiple disjoint cells.
+      const countMultiRows = (arr) => {
+        const byRow = new Map();
+        for (const s of arr) byRow.set(s.rowIdx, (byRow.get(s.rowIdx) || 0) + 1);
+        let n = 0;
+        for (const c of byRow.values()) if (c >= 2) n++;
+        return n;
+      };
+      if (countMultiRows(leftIn) >= 2 || countMultiRows(rightIn) >= 2) continue;
+      // Reject narrow 2-column key-value tables: both columns must carry wrapped prose width.
+      const lW = percentileNum(leftIn.map((s) => s.w), 0.75);
+      const rW = percentileNum(rightIn.map((s) => s.w), 0.75);
+      if (lW < span * 0.22 || rW < span * 0.22) continue;
+      const midX = (leftMaxR + rightMinX) / 2;
+      const score = gutter - Math.abs(midX - (minX + span * 0.5)) * 0.1;
+      if (!best || score > best.score) {
+        best = { splitX: midX, leftMaxR, rightMinX, overlapHi, overlapLo, score };
+      }
     }
+    return best;
+  }
+  function linesToParagraphs(lines) {
     const paras = [];
     let cur = null;
     for (let i = 0; i < lines.length; i++) {
@@ -117,6 +198,99 @@ var DocCore = (() => {
       }
     }
     return paras.map((p) => ({ text: p.text }));
+  }
+  function paragraphsFromTextItems(items) {
+    const list = (items || []).filter((it) => it && typeof it.str === 'string' && it.str.trim() && Array.isArray(it.transform));
+    if (!list.length) return [];
+    const rows = list.map((it) => {
+      const h = Math.abs(it.transform[3]) || Math.abs(it.height) || 10;
+      const w = (typeof it.width === 'number' && it.width > 0) ? it.width : 0;
+      return { str: it.str, x: it.transform[4], y: it.transform[5], h, w, r: it.transform[4] + w };
+    });
+    rows.sort((a, b) => (b.y - a.y) || (a.x - b.x));
+    const lines = [];
+    for (const r of rows) {
+      const last = lines[lines.length - 1];
+      if (last && Math.abs(last.y - r.y) < 0.5 * Math.max(last.h, r.h)) { last.items.push(r); last.h = Math.max(last.h, r.h); }
+      else lines.push({ y: r.y, h: r.h, items: [r] });
+    }
+    const allSegs = [];
+    const hs = [];
+    for (let rowIdx = 0; rowIdx < lines.length; rowIdx++) {
+      const ln = lines[rowIdx];
+      ln.text = joinTextLine(ln.items);
+      ln.x = ln.items[0].x;
+      if (!ln.text || /^\d{1,4}$/.test(ln.text)) continue;
+      hs.push(ln.h);
+      // Merge adjacent runs on the same visual line into horizontal segments so multi-fragment
+      // CJK runs (e.g. Kangxi radicals) stay one line while true column gutters split cleanly.
+      let curSeg = null;
+      for (const it of ln.items) {
+        const itR = it.w > 0 ? it.r : (it.x + it.str.length * it.h * 0.5);
+        if (curSeg && (it.x - curSeg.r) <= Math.max(curSeg.h, it.h) * 1.5) {
+          curSeg.items.push(it);
+          curSeg.r = Math.max(curSeg.r, itR);
+          curSeg.h = Math.max(curSeg.h, it.h);
+        } else {
+          curSeg = { y: ln.y, h: it.h, x: it.x, r: itR, items: [it], rowIdx };
+          allSegs.push(curSeg);
+        }
+      }
+    }
+    for (const sg of allSegs) {
+      sg.text = joinTextLine(sg.items);
+      sg.w = Math.max(0, sg.r - sg.x);
+    }
+    const medianH = medianNum(hs) || 10;
+    const split = detectTwoColPdf(allSegs.filter((s) => s.text && !/^\d{1,4}$/.test(s.text)), medianH);
+    if (!split) return linesToParagraphs(lines);
+
+    const mergeRowSegs = (arr) => {
+      const byRow = new Map();
+      for (const s of arr) {
+        let g = byRow.get(s.rowIdx);
+        if (!g) { g = { y: s.y, h: s.h, items: [] }; byRow.set(s.rowIdx, g); }
+        g.items.push(...s.items);
+        g.h = Math.max(g.h, s.h);
+      }
+      const out = [...byRow.values()].sort((a, b) => b.y - a.y);
+      for (const ln of out) { ln.text = joinTextLine(ln.items); ln.x = ln.items[0].x; }
+      return out;
+    };
+
+    const above = [];
+    const rest = [];
+    for (const s of allSegs) {
+      if (!s.text || /^\d{1,4}$/.test(s.text)) continue;
+      if (s.y > split.overlapHi + medianH * 0.8) above.push(s);
+      else rest.push(s);
+    }
+
+    // Split rest on any spanning line crossing the gutter so full-width subheadings/footers
+    // stay ordered while unequal-length left/right columns never reorder trailing left lines.
+    const spanning = rest.filter((s) => s.x < split.leftMaxR && s.r > split.rightMinX)
+      .sort((a, b) => b.y - a.y);
+    const out = [];
+    if (above.length) out.push(...linesToParagraphs(mergeRowSegs(above)));
+    const emitBand = (band) => {
+      const lCol = band.filter((s) => s.r <= split.splitX);
+      const rCol = band.filter((s) => s.x >= split.splitX);
+      if (lCol.length) out.push(...linesToParagraphs(mergeRowSegs(lCol)));
+      if (rCol.length) out.push(...linesToParagraphs(mergeRowSegs(rCol)));
+    };
+    if (!spanning.length) {
+      emitBand(rest);
+    } else {
+      const nonSpan = rest.filter((s) => !(s.x < split.leftMaxR && s.r > split.rightMinX));
+      let hi = Infinity;
+      for (const sp of spanning) {
+        emitBand(nonSpan.filter((s) => s.y < hi && s.y > sp.y));
+        out.push(...linesToParagraphs(mergeRowSegs([sp])));
+        hi = sp.y;
+      }
+      emitBand(nonSpan.filter((s) => s.y < hi));
+    }
+    return out;
   }
 
   // ─── 结构 IR（BEL-317）──────────────────────────────────────────────
@@ -655,7 +829,7 @@ var DocCore = (() => {
     let s = '';
     let prev = null;
     for (const r of runs || []) {
-      const str = r && r.str ? String(r.str) : '';
+      const str = r && r.str ? normalizePdfRadicals(String(r.str)) : '';
       if (!str) continue;
       if (!s) { s = str; prev = r; continue; }
       const y0 = prev && typeof prev.y === 'number' ? prev.y : null;
@@ -752,15 +926,28 @@ var DocCore = (() => {
   function blocksFromStruct(tree, items, pageNo) {
     const texts = new Map();
     const stack = [];
+    const ARTIFACT = Symbol('artifact');
+    function curMcid() {
+      for (let i = stack.length - 1; i >= 0; i--) {
+        if (stack[i] === ARTIFACT) return null;
+        if (stack[i]) return stack[i];
+      }
+      return null;
+    }
     for (const it of items || []) {
       if (!it) continue;
       if (it.type === 'beginMarkedContentProps' || it.type === 'beginMarkedContent') {
-        if (it.id) stack.push(it.id);
+        if (it.id) {
+          stack.push(it.id);
+        } else {
+          const tag = typeof it.tag === 'string' ? it.tag.replace(/^\//, '').toLowerCase() : '';
+          stack.push(tag === 'artifact' ? ARTIFACT : null);
+        }
         continue;
       }
       if (it.type === 'endMarkedContent') { stack.pop(); continue; }
       if (typeof it.str !== 'string') continue;
-      const id = stack[stack.length - 1];
+      const id = curMcid();
       if (!id) continue;
       let bucket = texts.get(id);
       if (!bucket) { bucket = []; texts.set(id, bucket); }

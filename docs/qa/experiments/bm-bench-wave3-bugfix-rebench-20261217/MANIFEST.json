@@ -1,0 +1,25 @@
+{
+  "id": "bm-bench-wave3-bugfix-rebench-20261217",
+  "date": "2026-12-17",
+  "linear": [
+    "BEL-429",
+    "BEL-430",
+    "BEL-431",
+    "BEL-395",
+    "BEL-399",
+    "BEL-400",
+    "BEL-401"
+  ],
+  "kind": "before-vs-after-bugfix-rebench",
+  "silentExecution": true,
+  "freeCreditSpendUsd": 0,
+  "byokSpendUsd": 0.004267,
+  "compositeScore": null,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "artifacts": [
+    "MANIFEST.json",
+    "REPORT.md",
+    "rebench-summary.json"
+  ]
+}

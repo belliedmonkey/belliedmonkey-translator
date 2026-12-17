@@ -509,6 +509,19 @@ Rules:
     return msg.length > SERVER_MSG_MAX ? msg.slice(0, SERVER_MSG_MAX) + '…' : msg;
   }
 
+  function isOutputTruncated(d) {
+    if (!d || typeof d !== 'object') return false;
+    if (typeof RequestShape !== 'undefined' && RequestShape.starvedByReasoning && RequestShape.starvedByReasoning(d)) {
+      return true;
+    }
+    const c = d.choices && d.choices[0];
+    if (c && c.finish_reason === 'length') return true;
+    if (d.stop_reason === 'max_tokens') return true;
+    if (d.status === 'incomplete') return true;
+    if (d.incomplete_details && d.incomplete_details.reason === 'max_output_tokens') return true;
+    return false;
+  }
+
   async function callChatAPI(o) {
     const ctx = o.ctx || null;
     const init = {
@@ -537,12 +550,13 @@ Rules:
     }
     const out = String(o.extract(parsed) || '').trim();
     const tm = tokenMetrics(parsed, ctx && ctx.chars, out);
+    const truncated = isOutputTruncated(parsed);
     // HTTP 200 + 空正文 = 服务端没意见，是我们要的东西没拿到。其中有一种必须单独说：
     // 推理模型把整个输出预算烧在思考上，一个字都没吐。它长得像「网络不好，再试一次」，
     // 但重试**永远**同样失败（同样的输入、同样的预算、同样的思考）。实测 2026-08-20：
     // gpt-5-mini 对一段 870 字的正文烧掉全部 2000 预算、耗时 27.8 秒、正文 0 字。
     // 具名之后用户至少知道要去调哪个旋钮，而不是把「点此重试」点到天荒地老。
-    if (!out && RequestShape.starvedByReasoning(parsed)) {
+    if (!out && truncated) {
       // **这里不做 i18n。** 这个文件对 TranslationCore 零依赖，而它有一个不显然的理由：
       // `options.html` 加载 translation-api.js 却**不**加载 translation-core.js，所以在
       // 设置页调 TranslationCore.t 会抛 ReferenceError —— 一个本该说人话的错误，变成
@@ -556,6 +570,22 @@ Rules:
         + ' and returned no translation');
       e.status = 0;
       e.code = 'reasoning_starved';
+      e.retryable = false;
+      e.total_ms = Date.now() - (meta.startedAt || bodyStart);
+      e.net_ms = meta.headersAt ? meta.headersAt - (meta.startedAt || 0) : undefined;
+      e.recv_ms = bodyMs; e.route = meta.route || ''; e.fallback = meta.fallback || 'none';
+      e.ctx = ctx; e.metrics = tm;
+      throw e;
+    }
+    // PROD-Q1-02 (BEL-429)：HTTP 200 + 非空正文但触发输出上限（finish_reason=length /
+    // stop_reason=max_tokens / status=incomplete）意味着尾段被服务端截断。不得静默返回
+    // 残缺译文或写入 12 小时缓存；显式抛不可重试错误，由调用方分块重译或具名报错。
+    if (out && truncated) {
+      const e = new Error(`${o.label}: response was truncated at output token limit`);
+      e.status = 0;
+      e.code = 'output_truncated';
+      e.truncated = true;
+      e.partial = out;
       e.retryable = false;
       e.total_ms = Date.now() - (meta.startedAt || bodyStart);
       e.net_ms = meta.headersAt ? meta.headersAt - (meta.startedAt || 0) : undefined;

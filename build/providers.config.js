@@ -68,10 +68,10 @@ const LIST = [
     defaultEndpoint: null, placeholder: null,
     label: { global: 'Google 翻译（免费，无需 API Key）' }, labelKey: 'provider_google_free_long', hintKey: null,
   },
-  // `vision`（2026-09-11，learning-design §9.7）：该引擎的**默认模型**接不接受 chat-compat 的
-  // `image_url` 内容块。true = 可识图；false = 不能（界面明说并 0 次请求）；缺省 = 未知
-  // （自定义端点：试发一次，400 且报文含 image 则记住不再发）。qwen / glm 的默认模型是纯文本，
-  // 要识图得在「详细」里换成各家的多模态模型 —— 那时 visionOf 仍回 false，v2 再按模型名判。
+  // `vision`（2026-09-11，learning-design §9.7；BEL-430 更新）：该引擎接不接受 chat-compat 的
+  // `image_url` 内容块。true = 可识图；false = 默认模型不支持（但用户填多模态/OCR 模型名时由
+  // EngineState.visionOf(providerId, modelId) 按模型放行）；缺省 = 未知（自定义端点：试发一次）。
+  // qwen（DashScope）同端点原生支持 qwen3.5-ocr / qwen3-vl-plus 等视觉模型，标为 true；grant 恒 false。
   {
     id: 'openai', type: 'chat-compat', flavors: ['global'],
     vision: true,
@@ -108,7 +108,7 @@ const LIST = [
   },
   {
     id: 'qwen', type: 'chat-compat', flavors: ['global', 'china'],
-    vision: false,
+    vision: true,
     needsKey: true, supportsBaseUrl: true, supportsModel: true,
     // The one entry whose old `defaultBase` already carried a path segment
     // (`/compatible-mode`) — the standing proof that "base = origin" never held.

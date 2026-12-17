@@ -15,11 +15,36 @@
 var DOMProcessor = (() => {
   // Never translated, never descended into.
   const EXCLUDE_TAGS = new Set([
-    'script', 'style', 'noscript', 'template', 'svg', 'path', 'math', 'canvas',
+    'script', 'style', 'noscript', 'template', 'svg', 'path', 'math', 'mjx-container', 'canvas',
     'img', 'picture', 'source', 'video', 'audio', 'iframe', 'object', 'embed',
     'map', 'area', 'code', 'pre', 'kbd', 'samp', 'var', 'textarea', 'input',
     'select', 'option', 'button', 'meta', 'link', 'br', 'hr', 'slot'
   ]);
+
+  // Rendered-math layers (KaTeX / MathJax) — never prose, even when page authors
+  // omit translate="no" (BEL-431 / PROD-W2-01). Keeps domain-design §3 1A-1 intact:
+  // aria-hidden="true" stays allowed outside rendered-math containers.
+  const MATH_RENDER_CLASSES = [
+    'katex-html', 'katex-mathml', 'katex-display',
+    'MathJax', 'MathJax_Display', 'MathJax_CHTML', 'MJX_Assistive_MathML', 'mjx-chtml'
+  ];
+  const MATH_CONTAINER_SELECTOR = '.katex, .katex-display, .MathJax, .MathJax_Display, mjx-container';
+
+  function isMathSubtree(el) {
+    if (!(el instanceof Element)) return false;
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'math' || tag === 'mjx-container') return true;
+    const cl = el.classList;
+    if (cl) {
+      for (let i = 0; i < MATH_RENDER_CLASSES.length; i++) {
+        if (cl.contains(MATH_RENDER_CLASSES[i])) return true;
+      }
+    }
+    if (el.getAttribute('aria-hidden') === 'true' && el.closest && el.closest(MATH_CONTAINER_SELECTOR)) {
+      return true;
+    }
+    return false;
+  }
 
   // Code-ish tags. They are in EXCLUDE_TAGS above — as a BLOCK they are a code
   // listing and stay excluded — but used INLINE inside a sentence they carry
@@ -135,6 +160,7 @@ var DOMProcessor = (() => {
       if (!(node instanceof Element)) continue;
       if (node.classList && node.classList.contains(TRANSLATION_CLASS)) continue;
       if (EXCLUDE_TAGS.has(node.tagName.toLowerCase())) continue;
+      if (isMathSubtree(node)) continue;
       if (!isVisible(node)) continue;
       if (isBlock(node) && !isContents(node)) continue;   // not inline content
       if (node.textContent && node.textContent.trim()) return true;
@@ -188,6 +214,7 @@ var DOMProcessor = (() => {
   function isExcludedSubtree(el) {
     const tag = el.tagName.toLowerCase();
     if (EXCLUDE_TAGS.has(tag)) return true;
+    if (isMathSubtree(el)) return true;
     // Never re-collect our OWN injected translation (else a sibling translation
     // div gets translated again → an endless cascade of translated translations).
     if (el.classList && el.classList.contains(TRANSLATION_CLASS)) return true;
@@ -269,6 +296,7 @@ var DOMProcessor = (() => {
       if (node.classList && node.classList.contains(TRANSLATION_CLASS)) continue;
       // 行内的 code-ish 元素要**下钻**（它的文字属于这个句子）；块级的照旧整段排除。
       if (EXCLUDE_TAGS.has(node.tagName.toLowerCase()) && !isInlineCode(node)) continue;
+      if (isMathSubtree(node)) continue;
       if (!isVisible(node)) continue;
       collectText(node, out);
     }
