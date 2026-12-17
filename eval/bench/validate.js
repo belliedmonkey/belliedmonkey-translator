@@ -354,6 +354,27 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     errors.push(...checkTextHygiene(svg, 'bm-web-w2-ux2.svg'));
   }
 
+  const ocrQuickPath = path.join(rootDir, 'bench', 'results', 'ocr-quick-v1.json');
+  if (fs.existsSync(ocrQuickPath)) {
+    const oq = JSON.parse(fs.readFileSync(ocrQuickPath, 'utf8'));
+    errors.push(...validateOcrQuickLedger(oq, rootDir));
+  }
+
+  const docsV2Path = path.join(rootDir, 'bench', 'results', 'docs-v2.json');
+  if (fs.existsSync(docsV2Path)) {
+    const d2 = JSON.parse(fs.readFileSync(docsV2Path, 'utf8'));
+    errors.push(...validateDocsV2Ledger(d2, rootDir));
+  }
+
+  const d2SvgPath = path.join(rootDir, 'bench', 'results', 'charts', 'bm-docs-d2-ocr-quick.svg');
+  if (fs.existsSync(d2SvgPath)) {
+    const svg = fs.readFileSync(d2SvgPath, 'utf8');
+    if (!svg.startsWith('<svg ') || !svg.trim().endsWith('</svg>')) {
+      fail('bm-docs-d2-ocr-quick.svg: invalid SVG document');
+    }
+    errors.push(...checkTextHygiene(svg, 'bm-docs-d2-ocr-quick.svg'));
+  }
+
   return errors;
 }
 
@@ -1059,6 +1080,129 @@ function validateUxTier2Ledger(ux2, rootDir = ROOT) {
   return errors;
 }
 
+function validateOcrQuickLedger(doc, rootDir = ROOT) {
+  const errors = [];
+  const fail = (msg) => errors.push(`ocr-quick-v1: ${msg}`);
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return ['ocr-quick-v1: must be JSON object'];
+  if (doc.schema !== 'belliedmonkey.bm-bench-ocr-quick.v1') fail('invalid schema');
+  if (doc.compositeScore !== null) fail('compositeScore must stay null');
+  if (doc.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (!VALID_PROVENANCE.has(doc.provenance)) fail(`invalid provenance "${doc.provenance}"`);
+  if (typeof doc.semanticHumanReview !== 'number' || doc.semanticHumanReview < 0) fail('semanticHumanReview invalid');
+  if (doc.semanticHumanReview === 0 && doc.qualityPass !== false) fail('qualityPass must be false when semanticHumanReview=0');
+  if (doc.silentZeroAudio !== true) fail('silentZeroAudio must be true');
+
+  const cap = typeof doc.budgetCapUsd === 'number' && doc.budgetCapUsd > 0 ? doc.budgetCapUsd : 0.25;
+  if (!doc.costLedgerUsd || doc.costLedgerUsd.freeCreditUsd !== 0
+    || typeof doc.costLedgerUsd.totalUsd !== 'number'
+    || doc.costLedgerUsd.totalUsd < 0
+    || doc.costLedgerUsd.totalUsd > cap) {
+    fail(`costLedgerUsd invalid or exceeds $${cap} cap`);
+  }
+
+  if (!doc.dataset || doc.dataset.ocrImageCount !== 20 || !doc.dataset.itemsSha256) {
+    fail('dataset must specify ocrImageCount=20 and itemsSha256');
+  }
+
+  const d2a = doc.d2aOcr;
+  if (!d2a || d2a.imageCount !== 20) {
+    fail('d2aOcr missing or imageCount != 20');
+  } else {
+    if (!Array.isArray(d2a.onDevice) || d2a.onDevice.length < 2) fail('d2aOcr.onDevice must include >= 2 Apple Vision modes');
+    if (!Array.isArray(d2a.chinaReachable) || d2a.chinaReachable.length < 1) fail('d2aOcr.chinaReachable must be non-empty');
+    if (!Array.isArray(d2a.globalReachable) || d2a.globalReachable.length < 2) fail('d2aOcr.globalReachable must include >= 2 models');
+    for (const e of d2a.onDevice || []) {
+      if (e.usdPerPage !== 0 || e.totalCostUsd !== 0) fail(`onDevice ${e.id}: cost must be $0`);
+      if (e.imagesTotal !== 20) fail(`onDevice ${e.id}: expected 20 images`);
+    }
+    for (const e of d2a.chinaReachable || []) {
+      if (e.chinaAvailable !== true || e.regionGroup !== 'china') fail(`chinaReachable ${e.id}: must have chinaAvailable=true and regionGroup=china`);
+      if (e.imagesTotal !== 20) fail(`chinaReachable ${e.id}: expected 20 images`);
+    }
+    for (const e of d2a.globalReachable || []) {
+      if (e.chinaAvailable !== false || e.regionGroup !== 'global') fail(`globalReachable ${e.id}: must have chinaAvailable=false and regionGroup=global`);
+      if (e.imagesTotal !== 20) fail(`globalReachable ${e.id}: expected 20 images`);
+    }
+  }
+
+  const q1 = doc.q1Quick;
+  if (!q1 || !q1.quickModel || !q1.pasteboardZeroPollution || !q1.translateExt) {
+    fail('q1Quick missing quickModel, pasteboardZeroPollution, or translateExt');
+  } else {
+    const pb = q1.pasteboardZeroPollution;
+    if (pb.generalPasteboardUntouched !== true) fail('q1Quick.pasteboardZeroPollution.generalPasteboardUntouched must be true');
+    if (!pb.pasteboardName || /general/i.test(pb.pasteboardName)) fail('q1Quick.pasteboardZeroPollution must use isolated named pasteboard');
+    if (pb.coreByteExactRatePct !== 100) fail('q1Quick.pasteboardZeroPollution.coreByteExactRatePct must be 100');
+    if (!q1.quickModel.saveToReviewCapture || q1.quickModel.saveToReviewCapture.completenessPct !== 100) {
+      fail('q1Quick.quickModel.saveToReviewCapture.completenessPct must be 100');
+    }
+    if (!q1.quickModel.errorAndGuardChecks || q1.quickModel.errorAndGuardChecks.allPass !== true) {
+      fail('q1Quick.quickModel.errorAndGuardChecks.allPass must be true');
+    }
+    if (!q1.translateExt.handoffCoreChunkingOffline16 || q1.translateExt.handoffCoreChunkingOffline16.zeroTruncationRatePct !== 100) {
+      fail('q1Quick.translateExt.handoffCoreChunkingOffline16.zeroTruncationRatePct must be 100');
+    }
+  }
+
+  if (doc.docsV2Ref && !fs.existsSync(path.join(rootDir, doc.docsV2Ref))) {
+    fail(`missing docsV2Ref: ${doc.docsV2Ref}`);
+  }
+  if (!Array.isArray(doc.limitations) || doc.limitations.length === 0) fail('limitations must be non-empty');
+
+  const raw = JSON.stringify(doc);
+  if (/"[^"]*(?:Key|Token|Secret)Sha256"/i.test(raw)) {
+    fail('forbidden SHA-256 field naming containing Key/Token/Secret');
+  }
+  errors.push(...checkTextHygiene(raw, 'ocr-quick-v1'));
+  return errors;
+}
+
+function validateDocsV2Ledger(doc, rootDir = ROOT) {
+  const errors = [];
+  const fail = (msg) => errors.push(`docs-v2: ${msg}`);
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return ['docs-v2: must be JSON object'];
+  if (doc.schema !== 'belliedmonkey.bm-bench-docs.v2') fail('invalid schema');
+  if (doc.compositeScore !== null) fail('compositeScore must stay null');
+  if (doc.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (!VALID_PROVENANCE.has(doc.provenance)) fail(`invalid provenance "${doc.provenance}"`);
+  if (typeof doc.semanticHumanReview !== 'number' || doc.semanticHumanReview < 0) fail('semanticHumanReview invalid');
+  if (doc.semanticHumanReview === 0 && doc.qualityPass !== false) fail('qualityPass must be false when semanticHumanReview=0');
+  if (doc.v1BaselineIntact !== true) fail('v1BaselineIntact must be true');
+  const v1Rel = doc.v1BaselineRef || 'bench/results/docs-v1.json';
+  if (!fs.existsSync(path.join(rootDir, v1Rel))) fail(`missing v1BaselineRef: ${v1Rel}`);
+
+  if (!doc.d2bFixtures || !doc.d2bFixtures.zhBilingualTwoColDocx || !doc.d2bFixtures.cleanTaggedPdfControl) {
+    fail('d2bFixtures missing required DOCX / clean tagged PDF fixtures');
+  } else {
+    if (doc.d2bFixtures.zhBilingualTwoColDocx.zeroDroppedParagraphs !== true) {
+      fail('d2bFixtures.zhBilingualTwoColDocx.zeroDroppedParagraphs must be true');
+    }
+    if (doc.d2bFixtures.cleanTaggedPdfControl.zeroDroppedParagraphs !== true) {
+      fail('d2bFixtures.cleanTaggedPdfControl.zeroDroppedParagraphs must be true');
+    }
+  }
+
+  const ab = doc.terminologyAB;
+  if (!ab || typeof ab.repeats !== 'number' || ab.repeats < 2 || !Array.isArray(ab.tracks) || ab.tracks.length < 2) {
+    fail('terminologyAB must include >= 2 tracks with repeats >= 2');
+  } else {
+    for (const tr of ab.tracks) {
+      if (!tr.defaultArm || !tr.domainPromptArm
+        || typeof tr.defaultArm.meanPct !== 'number'
+        || typeof tr.defaultArm.sePct !== 'number'
+        || typeof tr.domainPromptArm.meanPct !== 'number'
+        || typeof tr.domainPromptArm.sePct !== 'number'
+        || typeof tr.consistencyLiftPp !== 'number') {
+        fail(`terminologyAB track ${tr.id}: missing mean/SE/lift stats`);
+      }
+    }
+  }
+
+  if (!Array.isArray(doc.limitations) || doc.limitations.length === 0) fail('limitations must be non-empty');
+  errors.push(...checkTextHygiene(JSON.stringify(doc), 'docs-v2'));
+  return errors;
+}
+
 module.exports = {
   ROOT,
   VALID_SUITES,
@@ -1081,4 +1225,6 @@ module.exports = {
   validateRealtimeSubtitlesLedger,
   validateWebV2Ledger,
   validateUxTier2Ledger,
+  validateOcrQuickLedger,
+  validateDocsV2Ledger,
 };

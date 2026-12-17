@@ -1,0 +1,1414 @@
+{
+  "schema": "belliedmonkey.bm-bench-docs.v2",
+  "generatedOn": "2026-12-17",
+  "benchVersion": "2.0.0-wave3",
+  "suite": "BM-Docs",
+  "tracks": [
+    "Track-P",
+    "Track-R"
+  ],
+  "provenance": "self-measured",
+  "officialRun": false,
+  "compositeScore": null,
+  "qualityPass": false,
+  "semanticHumanReview": 0,
+  "freeCreditSpendUsd": 0,
+  "v1BaselineRef": "bench/results/docs-v1.json",
+  "v1BaselineIntact": true,
+  "v1CarryForward": {
+    "frozenSet": {
+      "id": "bel251-lp-documents-20261208-v2",
+      "path": "eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json",
+      "license": "Open Government Licence v3.0",
+      "totalCatalogDocs": 4,
+      "liveVerifiedDocs": 3,
+      "unavailableDocsCount": 1
+    },
+    "extractionSummary": {
+      "allLiveAnchorsMatch": true,
+      "allUnitCountsMatch": true,
+      "totalExtractedUnits": 973,
+      "liveVerifiedDocs": 3,
+      "unavailableDocs": [
+        "dwp-leaders-guide-on-accessibility-v0.1-docx"
+      ]
+    },
+    "translationPassSummary": {
+      "modelId": "deepseek-v4-flash",
+      "sampleCount": 16,
+      "unitCountParityPct": 100,
+      "tableCellAlignmentPct": 100,
+      "listMarkerPreservationPct": 100,
+      "entityCheckStrictOkPct": 100,
+      "costUsd": 0.000731
+    }
+  },
+  "d2bFixtures": {
+    "zhBilingualTwoColDocx": {
+      "id": "zh-bilingual-twocol-table-docx",
+      "format": "docx",
+      "license": "CC0-1.0",
+      "sha256": "6cb37acc68be5c89abe926977f98e6a121db755e2f8a578617fe4a02f6d1700e",
+      "bytes": 4950,
+      "extractMs": 3,
+      "pages": 5,
+      "totalUnits": 25,
+      "tables": 4,
+      "nestedTables": 1,
+      "colspanGt1Cells": 1,
+      "rowspanGt1Cells": 1,
+      "listItems": 3,
+      "decimalLists": 2,
+      "bulletLists": 1,
+      "headerUnitsSeparated": 1,
+      "footerUnitsSeparated": 2,
+      "sentinelPreserved": true,
+      "zeroDroppedParagraphs": true
+    },
+    "cleanTaggedPdfControl": {
+      "id": "en-twocol-clean-tagged-pdf",
+      "format": "pdf",
+      "license": "CC0-1.0",
+      "sha256": "17f8579b0142e1feb70b6380e32cc3e7d8088a421c8cc699829f7bafaab7dfd1",
+      "bytes": 3381,
+      "pages": 1,
+      "totalUnits": 10,
+      "structTables": 1,
+      "colspanGt1Cells": 1,
+      "rowspanGt1Cells": 1,
+      "nestedSpanNullIdEvents": 2,
+      "artifactHeaderFooterFiltered": true,
+      "sentinelPreserved": true,
+      "zeroDroppedParagraphs": true
+    },
+    "zhChromeTaggedPdfAudit": {
+      "id": "zh-cc0-chrome-tagged-pdf",
+      "format": "pdf",
+      "license": "CC0-1.0",
+      "sha256": "11ff4d09d25d7d2eec1da1e6d4dfa539eee73dc3b425d251fb82a024ba5664c9",
+      "bytes": 199500,
+      "pages": 2,
+      "totalUnits": 15,
+      "structTables": 1,
+      "colspanGt1Cells": 1,
+      "rowspanGt1Cells": 1,
+      "nestedSpanNullIdEvents": 29,
+      "rawTextChars": 257,
+      "extractedTextChars": 158,
+      "charRetentionPct": 61.48,
+      "silentCharDropPct": 38.52,
+      "prodBugTriggered": true,
+      "prodBugId": "PROD-D2-04",
+      "pagesDetail": [
+        {
+          "page": 1,
+          "hasStructTree": true,
+          "usedStructGrid": true,
+          "unitCount": 12,
+          "rawTextChars": 156,
+          "extractedChars": 57,
+          "unitsPreview": [
+            {
+              "kind": "heading",
+              "cellId": null,
+              "text": "2026年度中⽂"
+            },
+            {
+              "kind": "paragraph",
+              "cellId": null,
+              "text": "截⾄"
+            },
+            {
+              "kind": "cell",
+              "cellId": "p1t0r0c0",
+              "text": "⽚"
+            },
+            {
+              "kind": "cell",
+              "cellId": "p1t0r0c1",
+              "text": "2026年度运⾏"
+            },
+            {
+              "kind": "cell",
+              "cellId": "p1t0r1c0",
+              "text": "华东⽚"
+            },
+            {
+              "kind": "cell",
+              "cellId": "p1t0r1c1",
+              "text": "安全供⽔"
+            },
+            {
+              "kind": "cell",
+              "cellId": "p1t0r1c2",
+              "text": "820.4万吨"
+            },
+            {
+              "kind": "cell",
+              "cellId": "p1t0r2c1",
+              "text": "⽔"
+            }
+          ]
+        },
+        {
+          "page": 2,
+          "hasStructTree": true,
+          "usedStructGrid": false,
+          "unitCount": 3,
+          "rawTextChars": 101,
+          "extractedChars": 101,
+          "unitsPreview": [
+            {
+              "kind": "paragraph",
+              "cellId": null,
+              "text": "第 ⼆ ⻚ ：跨 ⻚ 统计与编号清单"
+            },
+            {
+              "kind": "paragraph",
+              "cellId": null,
+              "text": "第 ⼆ 条：单账号服务端存储配额50MB，对账台账留存90天，绝不留存 ⽤ 户翻译原 ⽂ 与译 ⽂ 。"
+            },
+            {
+              "kind": "paragraph",
+              "cellId": null,
+              "text": "收尾标记 ZH-CHROME-PDF-END： ⽤ 于核验中 ⽂ 标签树是否在嵌 ⼊ Span处被截断。"
+            }
+          ]
+        }
+      ]
+    },
+    "twoColUntaggedPdfAudit": {
+      "id": "en-zh-twocol-untagged-pdf",
+      "format": "pdf",
+      "license": "CC0-1.0",
+      "sha256": "79e7867a008ad63c7c84c2f79e649ab79db0d54c9410e0ad18d4ff1457e96294",
+      "bytes": 160015,
+      "pages": 2,
+      "totalUnits": 13,
+      "standalonePageNumbersFiltered": true,
+      "enTwoColReadingOrderPct": 83.33,
+      "enTwoColStrictPass": false,
+      "zhTwoColReadingOrderPct": 16.67,
+      "zhTwoColStrictPass": false,
+      "prodBugTriggered": true,
+      "prodBugId": "PROD-D2-03",
+      "extractedLinesSample": [
+        "BM-Docs D2b Two-Column Untagged Benchmark",
+        "Section 1.1 Left Column Start Section 1.2 Right Column",
+        "LEFT_A: On-device speech recognition processes Continuation",
+        "16 kHz mono audio locally without cloud upload. RIGHT_A: Downstream caption bars enforce a",
+        "2-line maximum height across narrow and wide LEFT_B: Deterministic segmentation preserves viewports. 100.0% of numbers and currency symbols across",
+        "40 test clips. RIGHT_B: Reading order must finish LEFT_A",
+        "and LEFT_B before entering RIGHT_A and",
+        "RIGHT_B."
+      ]
+    }
+  },
+  "terminologyAB": {
+    "modelId": "deepseek-v4-flash",
+    "provider": "deepseek",
+    "repeats": 3,
+    "promptMechanism": "BEL-322 reqTranslationPrompt appended to TranslationAPI.buildSystemPrompt",
+    "overallDefaultMeanPct": 50.4,
+    "overallDomainPromptMeanPct": 100,
+    "overallLiftPp": 49.6,
+    "totalCostUsd": 0.00506,
+    "tracks": [
+      {
+        "id": "bel338-ofsted-en-to-zh",
+        "title": "UK Ofsted Children’s Homes Inspection Report (BEL-338 EN→ZH)",
+        "targetLang": "zh-CN",
+        "itemCount": 6,
+        "repeats": 3,
+        "defaultArm": {
+          "repeats": 3,
+          "meanPct": 22.22,
+          "sdPct": 0,
+          "sePct": 0,
+          "perRepeat": [
+            {
+              "repeat": 1,
+              "consistentChecks": 2,
+              "totalChecks": 9,
+              "driftHits": 3,
+              "consistencyRatePct": 22.22,
+              "details": [
+                {
+                  "itemId": "bel338-u01",
+                  "term": "the home",
+                  "canonicalHit": false,
+                  "driftHit": true,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u02",
+                  "term": "YP",
+                  "canonicalHit": false,
+                  "driftHit": true,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u03",
+                  "term": "homes",
+                  "canonicalHit": false,
+                  "driftHit": true,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u04",
+                  "term": "the home",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u05",
+                  "term": "the home",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u05",
+                  "term": "registered manager",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "YP",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "homes",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "looked-after children",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "repeat": 2,
+              "consistentChecks": 2,
+              "totalChecks": 9,
+              "driftHits": 3,
+              "consistencyRatePct": 22.22,
+              "details": [
+                {
+                  "itemId": "bel338-u01",
+                  "term": "the home",
+                  "canonicalHit": false,
+                  "driftHit": true,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u02",
+                  "term": "YP",
+                  "canonicalHit": false,
+                  "driftHit": true,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u03",
+                  "term": "homes",
+                  "canonicalHit": false,
+                  "driftHit": true,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u04",
+                  "term": "the home",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u05",
+                  "term": "the home",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u05",
+                  "term": "registered manager",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "YP",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "homes",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "looked-after children",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "repeat": 3,
+              "consistentChecks": 2,
+              "totalChecks": 9,
+              "driftHits": 3,
+              "consistencyRatePct": 22.22,
+              "details": [
+                {
+                  "itemId": "bel338-u01",
+                  "term": "the home",
+                  "canonicalHit": false,
+                  "driftHit": true,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u02",
+                  "term": "YP",
+                  "canonicalHit": false,
+                  "driftHit": true,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u03",
+                  "term": "homes",
+                  "canonicalHit": false,
+                  "driftHit": true,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u04",
+                  "term": "the home",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u05",
+                  "term": "the home",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u05",
+                  "term": "registered manager",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "YP",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "homes",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "looked-after children",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                }
+              ]
+            }
+          ],
+          "callsTotal": 18,
+          "entityCheckNoFailPct": 100,
+          "latencyP50Ms": 377,
+          "latencyP90Ms": 600,
+          "costUsd": 0.000791,
+          "sampleTranslationsR1": {
+            "bel338-u01": "家里的情况怎么样\n（47条回复）",
+            "bel338-u02": "青年党人数（49）",
+            "bel338-u03": "Q12a. 您是否同意或不同意，我们在对被判定为不合格的房屋进行跟进时应采取基于风险的方法？",
+            "bel338-u04": "检查员将评估该住所是否促进积极关系，并按时监督每次安置审查。",
+            "bel338-u05": "如果注册经理离开该住所超过28天，服务提供者必须以书面形式通知Ofsted。",
+            "bel338-u06": "在2015年的咨询中，63%的YP表示，独立家访有助于让受照护儿童感到更安全。"
+          }
+        },
+        "domainPromptArm": {
+          "repeats": 3,
+          "meanPct": 100,
+          "sdPct": 0,
+          "sePct": 0,
+          "perRepeat": [
+            {
+              "repeat": 1,
+              "consistentChecks": 9,
+              "totalChecks": 9,
+              "driftHits": 0,
+              "consistencyRatePct": 100,
+              "details": [
+                {
+                  "itemId": "bel338-u01",
+                  "term": "the home",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u02",
+                  "term": "YP",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u03",
+                  "term": "homes",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u04",
+                  "term": "the home",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u05",
+                  "term": "the home",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u05",
+                  "term": "registered manager",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "YP",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "homes",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "looked-after children",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "repeat": 2,
+              "consistentChecks": 9,
+              "totalChecks": 9,
+              "driftHits": 0,
+              "consistencyRatePct": 100,
+              "details": [
+                {
+                  "itemId": "bel338-u01",
+                  "term": "the home",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u02",
+                  "term": "YP",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u03",
+                  "term": "homes",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u04",
+                  "term": "the home",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u05",
+                  "term": "the home",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u05",
+                  "term": "registered manager",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "YP",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "homes",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "looked-after children",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "repeat": 3,
+              "consistentChecks": 9,
+              "totalChecks": 9,
+              "driftHits": 0,
+              "consistencyRatePct": 100,
+              "details": [
+                {
+                  "itemId": "bel338-u01",
+                  "term": "the home",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u02",
+                  "term": "YP",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u03",
+                  "term": "homes",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u04",
+                  "term": "the home",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u05",
+                  "term": "the home",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u05",
+                  "term": "registered manager",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "YP",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "homes",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "bel338-u06",
+                  "term": "looked-after children",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                }
+              ]
+            }
+          ],
+          "callsTotal": 18,
+          "entityCheckNoFailPct": 100,
+          "latencyP50Ms": 460,
+          "latencyP90Ms": 670,
+          "costUsd": 0.001576,
+          "sampleTranslationsR1": {
+            "bel338-u01": "儿童之家表现如何\n（47条回复）",
+            "bel338-u02": "青少年人数（49）",
+            "bel338-u03": "Q12a. 您是否同意或不同意，我们在对被评定为不合格的儿童之家进行后续跟进时应采取基于风险的方法？",
+            "bel338-u04": "检查员将评估儿童之家是否促进积极关系，并按时监督每次安置审查。",
+            "bel338-u05": "如果注册院长离开儿童之家超过28天，服务提供方必须以书面形式通知Ofsted。",
+            "bel338-u06": "在2015年的咨询中，63%的青少年表示，对儿童之家的独立探访有助于受照护儿童感到更安全。"
+          }
+        },
+        "consistencyLiftPp": 77.78,
+        "consistencyLiftSePp": 0
+      },
+      {
+        "id": "zh-legal-tech-zh-to-en",
+        "title": "Chinese Legal & Technical Long-Document Spec (ZH→EN)",
+        "targetLang": "en",
+        "itemCount": 6,
+        "repeats": 3,
+        "defaultArm": {
+          "repeats": 3,
+          "meanPct": 78.57,
+          "sdPct": 0,
+          "sePct": 0,
+          "perRepeat": [
+            {
+              "repeat": 1,
+              "consistentChecks": 11,
+              "totalChecks": 14,
+              "driftHits": 1,
+              "consistencyRatePct": 78.57,
+              "details": [
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "甲方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "乙方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "先决条件",
+                  "canonicalHit": false,
+                  "driftHit": true,
+                  "ok": false
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "不可抗力",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "乙方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "默认兜底",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u03",
+                  "term": "甲方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u03",
+                  "term": "数据落盘",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "zhleg-u04",
+                  "term": "管辖法院",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u05",
+                  "term": "默认兜底",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u05",
+                  "term": "数据落盘",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "不可抗力",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "先决条件",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "管辖法院",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "repeat": 2,
+              "consistentChecks": 11,
+              "totalChecks": 14,
+              "driftHits": 1,
+              "consistencyRatePct": 78.57,
+              "details": [
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "甲方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "乙方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "先决条件",
+                  "canonicalHit": false,
+                  "driftHit": true,
+                  "ok": false
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "不可抗力",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "乙方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "默认兜底",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u03",
+                  "term": "甲方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u03",
+                  "term": "数据落盘",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "zhleg-u04",
+                  "term": "管辖法院",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u05",
+                  "term": "默认兜底",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u05",
+                  "term": "数据落盘",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "不可抗力",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "先决条件",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "管辖法院",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "repeat": 3,
+              "consistentChecks": 11,
+              "totalChecks": 14,
+              "driftHits": 1,
+              "consistencyRatePct": 78.57,
+              "details": [
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "甲方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "乙方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "先决条件",
+                  "canonicalHit": false,
+                  "driftHit": true,
+                  "ok": false
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "不可抗力",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "乙方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "默认兜底",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u03",
+                  "term": "甲方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u03",
+                  "term": "数据落盘",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "zhleg-u04",
+                  "term": "管辖法院",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u05",
+                  "term": "默认兜底",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u05",
+                  "term": "数据落盘",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "不可抗力",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "先决条件",
+                  "canonicalHit": false,
+                  "driftHit": false,
+                  "ok": false
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "管辖法院",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                }
+              ]
+            }
+          ],
+          "callsTotal": 18,
+          "entityCheckNoFailPct": 100,
+          "latencyP50Ms": 482,
+          "latencyP90Ms": 657,
+          "costUsd": 0.001059,
+          "sampleTranslationsR1": {
+            "zhleg-u01": "Article 3: Party A's completion of the security and compliance self-inspection is a prerequisite for the effectiveness of this Agreement, and Party B shall activate the interface within 5 working days after receiving written confirmation.",
+            "zhleg-u02": "Article 7: If a service interruption caused by force majeure exceeds 24 hours, Party B shall immediately activate the default fallback plan and be exempted from liability for breach of contract for the current month.",
+            "zhleg-u03": "Article 9: Unless explicitly authorized by Party A, no intermediate transcription text shall be persisted to server-side storage; it may only be temporarily held in an in-memory buffer for no more than 60 seconds.",
+            "zhleg-u04": "Article 12: If a dispute arises between Party A and Party B in the course of performing this Agreement and cannot be resolved through negotiation, either party may file a lawsuit with the competent court having jurisdiction at the place where the contract was signed.",
+            "zhleg-u05": "Appendix 2: When a remote model times out (>15 seconds), the client must automatically switch back to the default fallback path and ensure that data persistence from the local queue complies with atomic write specifications.",
+            "zhleg-u06": "Appendix 3: If the conditions precedent cannot be fulfilled on schedule due to force majeure, both parties shall extend the deadline in writing within 10 days; if no agreement is reached upon expiration of that period, the matter shall be submitted to the competent court for adjudication."
+          }
+        },
+        "domainPromptArm": {
+          "repeats": 3,
+          "meanPct": 100,
+          "sdPct": 0,
+          "sePct": 0,
+          "perRepeat": [
+            {
+              "repeat": 1,
+              "consistentChecks": 14,
+              "totalChecks": 14,
+              "driftHits": 0,
+              "consistencyRatePct": 100,
+              "details": [
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "甲方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "乙方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "先决条件",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "不可抗力",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "乙方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "默认兜底",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u03",
+                  "term": "甲方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u03",
+                  "term": "数据落盘",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u04",
+                  "term": "管辖法院",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u05",
+                  "term": "默认兜底",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u05",
+                  "term": "数据落盘",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "不可抗力",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "先决条件",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "管辖法院",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "repeat": 2,
+              "consistentChecks": 14,
+              "totalChecks": 14,
+              "driftHits": 0,
+              "consistencyRatePct": 100,
+              "details": [
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "甲方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "乙方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "先决条件",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "不可抗力",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "乙方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "默认兜底",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u03",
+                  "term": "甲方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u03",
+                  "term": "数据落盘",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u04",
+                  "term": "管辖法院",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u05",
+                  "term": "默认兜底",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u05",
+                  "term": "数据落盘",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "不可抗力",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "先决条件",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "管辖法院",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                }
+              ]
+            },
+            {
+              "repeat": 3,
+              "consistentChecks": 14,
+              "totalChecks": 14,
+              "driftHits": 0,
+              "consistencyRatePct": 100,
+              "details": [
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "甲方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "乙方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u01",
+                  "term": "先决条件",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "不可抗力",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "乙方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u02",
+                  "term": "默认兜底",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u03",
+                  "term": "甲方",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u03",
+                  "term": "数据落盘",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u04",
+                  "term": "管辖法院",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u05",
+                  "term": "默认兜底",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u05",
+                  "term": "数据落盘",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "不可抗力",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "先决条件",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                },
+                {
+                  "itemId": "zhleg-u06",
+                  "term": "管辖法院",
+                  "canonicalHit": true,
+                  "driftHit": false,
+                  "ok": true
+                }
+              ]
+            }
+          ],
+          "callsTotal": 18,
+          "entityCheckNoFailPct": 100,
+          "latencyP50Ms": 467,
+          "latencyP90Ms": 707,
+          "costUsd": 0.001634,
+          "sampleTranslationsR1": {
+            "zhleg-u01": "Article 3: Party A's completion of the security and compliance self-inspection is a condition precedent to the effectiveness of this Agreement, and Party B shall activate the interface within 5 business days after receiving written confirmation.",
+            "zhleg-u02": "Article 7: If a service interruption caused by force majeure exceeds 24 hours, Party B shall immediately activate the default fallback plan and be exempted from liability for breach of contract for the current month.",
+            "zhleg-u03": "Article 9: Unless explicitly authorized by Party A, no intermediate transcription text shall undergo server-side data persistence; it may only be temporarily stored in a memory buffer for no more than 60 seconds.",
+            "zhleg-u04": "Article 12: If a dispute arises between Party A and Party B in connection with the performance of this Agreement and cannot be resolved through negotiation, either party may file a lawsuit with the competent court having jurisdiction at the place where the contract was signed.",
+            "zhleg-u05": "Appendix 2: When a remote model times out (>15 seconds), the client must automatically switch back to the default fallback path and ensure that data persistence in the local queue complies with the atomic write specification.",
+            "zhleg-u06": "Appendix 3: If a condition precedent cannot be fulfilled on schedule due to force majeure, both parties shall extend the deadline in writing within 10 days; if no agreement is reached upon expiry of that period, the matter shall be submitted to the competent court for adjudication."
+          }
+        },
+        "consistencyLiftPp": 21.43,
+        "consistencyLiftSePp": 0
+      }
+    ]
+  },
+  "productionBugsUncovered": [
+    {
+      "id": "PROD-D2-04",
+      "severity": "P0",
+      "file": "extension/learn/doc-core.js:754-764",
+      "summary": "DocCore.blocksFromStruct skips pushing onto MCID stack when nested beginMarkedContentProps has id=null (e.g. Chrome Skia /Span ActualText around CJK Kangxi-radical glyphs), so matching endMarkedContent pops the outer paragraph/cell MCID and silently drops 38.52% of page characters."
+    },
+    {
+      "id": "PROD-D2-03",
+      "severity": "P1",
+      "file": "extension/learn/doc-core.js:83-120",
+      "summary": "DocCore.paragraphsFromTextItems groups untagged PDF text purely by y-band without column-gutter splitting, interleaving left & right columns horizontally (EN reading-order 83.33%, ZH reading-order 16.67%)."
+    }
+  ],
+  "limitations": [
+    "compositeScore=null, semanticHumanReview=0, qualityPass=false: D2b validates structural extraction through real DocCore/DocReader/pdf.js and deterministic terminology regex + entity-check.js consistency across N=3 repeats, not human semantic review.",
+    "bench/results/docs-v1.json remains untouched as the pinned Phase 2 UK OGL v3.0 baseline; docs-v2.json extends it with deterministic CC0-1.0 Chinese/two-column DOCX & PDF fixtures and BEL-338 terminology A/B.",
+    "4th UK OGL document (DWP accessibility guide) remains pinned via docs-v1.json catalog anchor."
+  ]
+}

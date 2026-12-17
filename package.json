@@ -39,6 +39,8 @@
     "bench:web-quality": "node eval/bench/runners/web-quality.js --mode web",
     "bench:ux-tier2": "node eval/bench/runners/web-quality.js --mode ux",
     "bench:docs": "node eval/bench/runners/docs-mt.js",
+    "bench:ocr": "node eval/bench/runners/ocr-quick.js --mode ocr",
+    "bench:quick": "node eval/bench/runners/ocr-quick.js --mode quick",
     "bench:tts": "node eval/bench/runners/model-tts.js",
     "bench:tts:v2": "node eval/bench/runners/model-tts-v2.js",
     "bench:asr": "node eval/bench/runners/model-asr.js",

@@ -1,0 +1,1734 @@
+{
+  "schema": "belliedmonkey.bm-bench-ocr-quick-dataset.v1",
+  "datasetId": "ocr-quick-v1",
+  "version": "1.0.0",
+  "generatedOn": "2026-12-17",
+  "tracks": [
+    "Track-P",
+    "Track-R"
+  ],
+  "license": "CC0-1.0 (synthetic reproducible fixtures + UK OGL v3.0 excerpts pinned from bel251-lp-documents-20261208-v2)",
+  "ocrImageCount": 20,
+  "ocrBuckets": [
+    "en_two_col",
+    "zh_print",
+    "ja_ui",
+    "tables_math",
+    "dark_code"
+  ],
+  "ocrImages": [
+    {
+      "id": "ocr-en2col-01",
+      "bucket": "en_two_col",
+      "lang": "en",
+      "primaryErrorMetric": "wer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "scan-tilted-0.8deg-grain",
+      "tiltDeg": 0.8,
+      "grain": true,
+      "title": "2. Streaming Acoustic Segmentation on Edge Devices",
+      "subtitle": "Proceedings of Open Speech Systems, Vol. 14 (2026), pp. 112-119",
+      "leftColumn": [
+        "2.1 Frame-Level Boundary Detection",
+        "On-device speech recognizers operate on 16 kHz mono PCM streams segmented into 20 ms frames [14]. Fixed energy thresholds fail when background cafe babble rises above -18 dBFS, forcing premature flushes every 5.0 seconds.",
+        "In our adaptive baseline, a 2.5 s sliding 12th-percentile noise floor tracks ambient drift with 0.04 ms CPU overhead per frame [27]. Table 1 reports a 94.2% reduction in mid-clause truncations across 40 test clips."
+      ],
+      "rightColumn": [
+        "2.2 Stabilization & Translation Handoff",
+        "Downstream bilingual caption bars enforce a strict 2-line display budget at 760 pt width. When upstream partial hypotheses oscillate more than 12.5 times per utterance, reader comprehension drops by 23.8%.",
+        "Figure 1 illustrates how locking finalized clauses before dispatch eliminates blank-bar flicker while preserving a median first-visible latency of 1,079 ms on Apple Silicon."
+      ],
+      "readingOrderBlocks": [
+        "2.1 Frame-Level Boundary Detection",
+        "On-device speech recognizers operate on 16 kHz",
+        "adaptive baseline, a 2.5 s sliding",
+        "2.2 Stabilization & Translation Handoff",
+        "Downstream bilingual caption bars enforce",
+        "Figure 1 illustrates how locking finalized clauses"
+      ],
+      "criticalEntities": [
+        "16 kHz",
+        "20 ms",
+        "[14]",
+        "-18 dBFS",
+        "5.0",
+        "2.5 s",
+        "0.04 ms",
+        "[27]",
+        "94.2%",
+        "760 pt",
+        "12.5",
+        "23.8%",
+        "1,079 ms"
+      ],
+      "groundTruthLines": [
+        "2. Streaming Acoustic Segmentation on Edge Devices",
+        "Proceedings of Open Speech Systems, Vol. 14 (2026), pp. 112-119",
+        "2.1 Frame-Level Boundary Detection",
+        "On-device speech recognizers operate on 16 kHz mono PCM streams segmented into 20 ms frames [14]. Fixed energy thresholds fail when background cafe babble rises above -18 dBFS, forcing premature flushes every 5.0 seconds.",
+        "In our adaptive baseline, a 2.5 s sliding 12th-percentile noise floor tracks ambient drift with 0.04 ms CPU overhead per frame [27]. Table 1 reports a 94.2% reduction in mid-clause truncations across 40 test clips.",
+        "2.2 Stabilization & Translation Handoff",
+        "Downstream bilingual caption bars enforce a strict 2-line display budget at 760 pt width. When upstream partial hypotheses oscillate more than 12.5 times per utterance, reader comprehension drops by 23.8%.",
+        "Figure 1 illustrates how locking finalized clauses before dispatch eliminates blank-bar flicker while preserving a median first-visible latency of 1,079 ms on Apple Silicon."
+      ],
+      "groundTruthText": "2. Streaming Acoustic Segmentation on Edge Devices\n\nProceedings of Open Speech Systems, Vol. 14 (2026), pp. 112-119\n\n2.1 Frame-Level Boundary Detection\n\nOn-device speech recognizers operate on 16 kHz mono PCM streams segmented into 20 ms frames [14]. Fixed energy thresholds fail when background cafe babble rises above -18 dBFS, forcing premature flushes every 5.0 seconds.\n\nIn our adaptive baseline, a 2.5 s sliding 12th-percentile noise floor tracks ambient drift with 0.04 ms CPU overhead per frame [27]. Table 1 reports a 94.2% reduction in mid-clause truncations across 40 test clips.\n\n2.2 Stabilization & Translation Handoff\n\nDownstream bilingual caption bars enforce a strict 2-line display budget at 760 pt width. When upstream partial hypotheses oscillate more than 12.5 times per utterance, reader comprehension drops by 23.8%.\n\nFigure 1 illustrates how locking finalized clauses before dispatch eliminates blank-bar flicker while preserving a median first-visible latency of 1,079 ms on Apple Silicon.",
+      "groundTruthSha256": "eba7d9061575876b2b5616d591f3bb65a6562f00f75605c807b17d7a03b53327"
+    },
+    {
+      "id": "ocr-en2col-02",
+      "bucket": "en_two_col",
+      "lang": "en",
+      "primaryErrorMetric": "wer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "scan-tilted-neg0.9deg-vignette",
+      "tiltDeg": -0.9,
+      "grain": true,
+      "title": "3. Empirical Evaluation of Bilingual DOM Readers",
+      "subtitle": "Journal of Web Accessibility & Typography, Issue 8 (2025)",
+      "leftColumn": [
+        "3.1 Typography & Contrast Constraints",
+        "Injected translations must inherit the host paragraph font family and size while remaining visually distinct [3]. Across N = 128 dark-surface news articles (#121212 background), unadjusted olive ink achieved only 2.90:1 contrast.",
+        "Switching to an adaptive luminance threshold (L < 0.25) raised contrast to 9.52:1 (p < 0.001), exceeding the WCAG 2.1 AA floor of 4.5:1 across all 45 layout fixtures."
+      ],
+      "rightColumn": [
+        "3.2 Zero-Mutation Interaction Preservation",
+        "Web extensions frequently break click handlers or text selection when wrapping DOM nodes. By appending sibling elements outside interactive anchors, link navigation stayed 100.0% intact in Chrome 134 and Safari 18.",
+        "Fig. 2: First-viewport render completed in 435 ms on a 4,034-word Wikipedia essay while deferring off-screen paragraphs at 1.45x lower peak memory."
+      ],
+      "readingOrderBlocks": [
+        "3.1 Typography & Contrast Constraints",
+        "Injected translations must inherit the host paragraph",
+        "Switching to an adaptive luminance threshold",
+        "3.2 Zero-Mutation Interaction Preservation",
+        "Web extensions frequently break click handlers",
+        "Fig. 2: First-viewport render completed in 435 ms"
+      ],
+      "criticalEntities": [
+        "[3]",
+        "128",
+        "#121212",
+        "2.90:1",
+        "0.25",
+        "9.52:1",
+        "0.001",
+        "4.5:1",
+        "45",
+        "100.0%",
+        "435 ms",
+        "4,034",
+        "1.45x"
+      ],
+      "groundTruthLines": [
+        "3. Empirical Evaluation of Bilingual DOM Readers",
+        "Journal of Web Accessibility & Typography, Issue 8 (2025)",
+        "3.1 Typography & Contrast Constraints",
+        "Injected translations must inherit the host paragraph font family and size while remaining visually distinct [3]. Across N = 128 dark-surface news articles (#121212 background), unadjusted olive ink achieved only 2.90:1 contrast.",
+        "Switching to an adaptive luminance threshold (L < 0.25) raised contrast to 9.52:1 (p < 0.001), exceeding the WCAG 2.1 AA floor of 4.5:1 across all 45 layout fixtures.",
+        "3.2 Zero-Mutation Interaction Preservation",
+        "Web extensions frequently break click handlers or text selection when wrapping DOM nodes. By appending sibling elements outside interactive anchors, link navigation stayed 100.0% intact in Chrome 134 and Safari 18.",
+        "Fig. 2: First-viewport render completed in 435 ms on a 4,034-word Wikipedia essay while deferring off-screen paragraphs at 1.45x lower peak memory."
+      ],
+      "groundTruthText": "3. Empirical Evaluation of Bilingual DOM Readers\n\nJournal of Web Accessibility & Typography, Issue 8 (2025)\n\n3.1 Typography & Contrast Constraints\n\nInjected translations must inherit the host paragraph font family and size while remaining visually distinct [3]. Across N = 128 dark-surface news articles (#121212 background), unadjusted olive ink achieved only 2.90:1 contrast.\n\nSwitching to an adaptive luminance threshold (L < 0.25) raised contrast to 9.52:1 (p < 0.001), exceeding the WCAG 2.1 AA floor of 4.5:1 across all 45 layout fixtures.\n\n3.2 Zero-Mutation Interaction Preservation\n\nWeb extensions frequently break click handlers or text selection when wrapping DOM nodes. By appending sibling elements outside interactive anchors, link navigation stayed 100.0% intact in Chrome 134 and Safari 18.\n\nFig. 2: First-viewport render completed in 435 ms on a 4,034-word Wikipedia essay while deferring off-screen paragraphs at 1.45x lower peak memory.",
+      "groundTruthSha256": "fcc5861d39e78e930228ea98e9b0d6475081d5ca365052edd35a17187abedb09"
+    },
+    {
+      "id": "ocr-en2col-03",
+      "bucket": "en_two_col",
+      "lang": "en",
+      "primaryErrorMetric": "wer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "scan-tilted-1.1deg-speckle",
+      "tiltDeg": 1.1,
+      "grain": true,
+      "title": "4. Offline Spaced Repetition Under Hard Quota Bounds",
+      "subtitle": "Workshop on Local-First Personal Learning Systems (2026)",
+      "leftColumn": [
+        "4.1 Mitigating Ease-Hell Dynamics",
+        "Classical memory decay curves (Ebbinghaus, 1885) and half-life regression (Settles & Meeder, 2016) assume steady review cadence. When minimum stability falls to 0.02 days after 3 lapses, recovery requires 16 consecutive Good ratings.",
+        "Raising the stability floor to 0.15 days with a continuous relearning base of 0.45 cuts recovery to 2 ratings while keeping target retention R(t) = 0.90."
+      ],
+      "rightColumn": [
+        "4.2 Multi-Device Watermark Sync",
+        "Each account is capped at a 50 MB server quota enforced by database triggers. In 180-day simulations of 10,000 cards (77.6 bytes/card compressed), incremental chunk compaction kept annual storage at 3.33 MB/yr.",
+        "Watermark stamps prevent replay loops: three consecutive idle sync rounds converge at 0 uploaded and 0 downloaded records across dual devices."
+      ],
+      "readingOrderBlocks": [
+        "4.1 Mitigating Ease-Hell Dynamics",
+        "Classical memory decay curves (Ebbinghaus, 1885)",
+        "Raising the stability floor to 0.15 days",
+        "4.2 Multi-Device Watermark Sync",
+        "Each account is capped at a 50 MB server quota",
+        "Watermark stamps prevent replay loops"
+      ],
+      "criticalEntities": [
+        "1885",
+        "2016",
+        "0.02",
+        "3",
+        "16",
+        "0.15",
+        "0.45",
+        "0.90",
+        "50 MB",
+        "180",
+        "10,000",
+        "77.6",
+        "3.33 MB"
+      ],
+      "groundTruthLines": [
+        "4. Offline Spaced Repetition Under Hard Quota Bounds",
+        "Workshop on Local-First Personal Learning Systems (2026)",
+        "4.1 Mitigating Ease-Hell Dynamics",
+        "Classical memory decay curves (Ebbinghaus, 1885) and half-life regression (Settles & Meeder, 2016) assume steady review cadence. When minimum stability falls to 0.02 days after 3 lapses, recovery requires 16 consecutive Good ratings.",
+        "Raising the stability floor to 0.15 days with a continuous relearning base of 0.45 cuts recovery to 2 ratings while keeping target retention R(t) = 0.90.",
+        "4.2 Multi-Device Watermark Sync",
+        "Each account is capped at a 50 MB server quota enforced by database triggers. In 180-day simulations of 10,000 cards (77.6 bytes/card compressed), incremental chunk compaction kept annual storage at 3.33 MB/yr.",
+        "Watermark stamps prevent replay loops: three consecutive idle sync rounds converge at 0 uploaded and 0 downloaded records across dual devices."
+      ],
+      "groundTruthText": "4. Offline Spaced Repetition Under Hard Quota Bounds\n\nWorkshop on Local-First Personal Learning Systems (2026)\n\n4.1 Mitigating Ease-Hell Dynamics\n\nClassical memory decay curves (Ebbinghaus, 1885) and half-life regression (Settles & Meeder, 2016) assume steady review cadence. When minimum stability falls to 0.02 days after 3 lapses, recovery requires 16 consecutive Good ratings.\n\nRaising the stability floor to 0.15 days with a continuous relearning base of 0.45 cuts recovery to 2 ratings while keeping target retention R(t) = 0.90.\n\n4.2 Multi-Device Watermark Sync\n\nEach account is capped at a 50 MB server quota enforced by database triggers. In 180-day simulations of 10,000 cards (77.6 bytes/card compressed), incremental chunk compaction kept annual storage at 3.33 MB/yr.\n\nWatermark stamps prevent replay loops: three consecutive idle sync rounds converge at 0 uploaded and 0 downloaded records across dual devices.",
+      "groundTruthSha256": "16530778c55161ea402c7074334bce75998d42c18eca5ba73e42aa9ca972f3af"
+    },
+    {
+      "id": "ocr-en2col-04",
+      "bucket": "en_two_col",
+      "lang": "en",
+      "primaryErrorMetric": "wer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "scan-tilted-neg0.7deg-lowcontrast",
+      "tiltDeg": -0.7,
+      "grain": true,
+      "title": "5. Build-Time Flavor Isolation & Deterministic Audits",
+      "subtitle": "Technical Report TR-2026-09, Release Baseline v1.23.7",
+      "leftColumn": [
+        "5.1 Single Registry, Dual Distribution",
+        "Rather than branching on runtime locale, build-time flavor projection compiles one provider manifest into separate bundles. Every release validates 13 InfoPlist.strings locales and enforces HTTP semantics under RFC 9110.",
+        "Automated static gates scan 100% of generated JS and JSON artifacts, rejecting any cross-region host leak with exit code 1 before packaging."
+      ],
+      "rightColumn": [
+        "5.2 Cryptographic Evidence Packaging",
+        "All benchmark ledgers record exact SHA-256 digests over frozen datasets and zero-secret hygiene checks. Spending is capped at $0.25 per track with $0.00 drawn from user free-credit relays.",
+        "Table 4 confirms 0.00% silent drops across 9,908 caption budget checks and byte-identical output when telemetry collectors are disabled."
+      ],
+      "readingOrderBlocks": [
+        "5.1 Single Registry, Dual Distribution",
+        "Rather than branching on runtime locale",
+        "Automated static gates scan 100% of generated JS",
+        "5.2 Cryptographic Evidence Packaging",
+        "All benchmark ledgers record exact SHA-256 digests",
+        "Table 4 confirms 0.00% silent drops across 9,908"
+      ],
+      "criticalEntities": [
+        "v1.23.7",
+        "13",
+        "RFC 9110",
+        "100%",
+        "SHA-256",
+        "$0.25",
+        "$0.00",
+        "0.00%",
+        "9,908"
+      ],
+      "groundTruthLines": [
+        "5. Build-Time Flavor Isolation & Deterministic Audits",
+        "Technical Report TR-2026-09, Release Baseline v1.23.7",
+        "5.1 Single Registry, Dual Distribution",
+        "Rather than branching on runtime locale, build-time flavor projection compiles one provider manifest into separate bundles. Every release validates 13 InfoPlist.strings locales and enforces HTTP semantics under RFC 9110.",
+        "Automated static gates scan 100% of generated JS and JSON artifacts, rejecting any cross-region host leak with exit code 1 before packaging.",
+        "5.2 Cryptographic Evidence Packaging",
+        "All benchmark ledgers record exact SHA-256 digests over frozen datasets and zero-secret hygiene checks. Spending is capped at $0.25 per track with $0.00 drawn from user free-credit relays.",
+        "Table 4 confirms 0.00% silent drops across 9,908 caption budget checks and byte-identical output when telemetry collectors are disabled."
+      ],
+      "groundTruthText": "5. Build-Time Flavor Isolation & Deterministic Audits\n\nTechnical Report TR-2026-09, Release Baseline v1.23.7\n\n5.1 Single Registry, Dual Distribution\n\nRather than branching on runtime locale, build-time flavor projection compiles one provider manifest into separate bundles. Every release validates 13 InfoPlist.strings locales and enforces HTTP semantics under RFC 9110.\n\nAutomated static gates scan 100% of generated JS and JSON artifacts, rejecting any cross-region host leak with exit code 1 before packaging.\n\n5.2 Cryptographic Evidence Packaging\n\nAll benchmark ledgers record exact SHA-256 digests over frozen datasets and zero-secret hygiene checks. Spending is capped at $0.25 per track with $0.00 drawn from user free-credit relays.\n\nTable 4 confirms 0.00% silent drops across 9,908 caption budget checks and byte-identical output when telemetry collectors are disabled.",
+      "groundTruthSha256": "fab174958b32a724d41636dd77831987babf0c1e2877f7f35cd85d15e88c4228"
+    },
+    {
+      "id": "ocr-zh-01",
+      "bucket": "zh_print",
+      "lang": "zh",
+      "primaryErrorMetric": "cer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "zh-clean-print",
+      "degraded": false,
+      "title": "2026年度市政供水与节能运行公报",
+      "paragraphs": [
+        "一、总体运行概况：截至2026年11月30日，全市12座主力水厂累计安全供水1,482.6万吨，管网水质综合合格率达到99.42%，较去年同期提升0.36个百分点。",
+        "二、能耗与成本控制：通过变频泵组调度优化，单位制水电耗降至0.285千瓦时/立方米，同比下降3.85%；全年节约运维经费约4,820万元，平均供水电价稳定在0.62元/度。",
+        "三、管网漏损治理：完成老旧灰口铸铁管更新改造86.4公里，分区计量覆盖率由74.5%提升至91.8%，突发爆管平均抢修响应时间缩短至24分钟以内。"
+      ],
+      "readingOrderBlocks": [
+        "2026年度市政供水与节能运行公报",
+        "截至2026年11月30日",
+        "能耗与成本控制",
+        "管网漏损治理"
+      ],
+      "criticalEntities": [
+        "2026年11月30日",
+        "12",
+        "1,482.6",
+        "99.42%",
+        "0.36",
+        "0.285",
+        "3.85%",
+        "4,820",
+        "0.62",
+        "86.4",
+        "74.5%",
+        "91.8%",
+        "24"
+      ],
+      "groundTruthLines": [
+        "2026年度市政供水与节能运行公报",
+        "一、总体运行概况：截至2026年11月30日，全市12座主力水厂累计安全供水1,482.6万吨，管网水质综合合格率达到99.42%，较去年同期提升0.36个百分点。",
+        "二、能耗与成本控制：通过变频泵组调度优化，单位制水电耗降至0.285千瓦时/立方米，同比下降3.85%；全年节约运维经费约4,820万元，平均供水电价稳定在0.62元/度。",
+        "三、管网漏损治理：完成老旧灰口铸铁管更新改造86.4公里，分区计量覆盖率由74.5%提升至91.8%，突发爆管平均抢修响应时间缩短至24分钟以内。"
+      ],
+      "groundTruthText": "2026年度市政供水与节能运行公报\n\n一、总体运行概况：截至2026年11月30日，全市12座主力水厂累计安全供水1,482.6万吨，管网水质综合合格率达到99.42%，较去年同期提升0.36个百分点。\n\n二、能耗与成本控制：通过变频泵组调度优化，单位制水电耗降至0.285千瓦时/立方米，同比下降3.85%；全年节约运维经费约4,820万元，平均供水电价稳定在0.62元/度。\n\n三、管网漏损治理：完成老旧灰口铸铁管更新改造86.4公里，分区计量覆盖率由74.5%提升至91.8%，突发爆管平均抢修响应时间缩短至24分钟以内。",
+      "groundTruthSha256": "6a3d11957fc0d1a5a879e4744e0c14e1bdb7a4fab03fd6e319ed7816c6856714"
+    },
+    {
+      "id": "ocr-zh-02",
+      "bucket": "zh_print",
+      "lang": "zh",
+      "primaryErrorMetric": "cer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "zh-lowdpi-degraded-scan",
+      "degraded": true,
+      "tiltDeg": 0.6,
+      "title": "数据本地优先存储与合规自查纪要（第2026-0418号）",
+      "paragraphs": [
+        "一、账号配额与留存：单账号服务端同步硬上限设定为50MB，由数据库触发器强制校验；计费对账台账保留90天并按周期自动清理，绝不留存用户翻译原文与译文正文。",
+        "二、故障排查时效：常规诊断事件按每40条或启动后5秒聚合上报，失败静默不阻塞主流程；2026年第三季度抽检1,250份样本，合规通过率为98.75%，审核周期压缩至15个工作日内。",
+        "三、离线能力核验：无网络环境下本地词卡复习、文档结构解析与端侧语音识别完整可用，离线场景占比达38.6%，未发生数据静默丢失。"
+      ],
+      "readingOrderBlocks": [
+        "第2026-0418号",
+        "单账号服务端同步硬上限设定为50MB",
+        "常规诊断事件按每40条",
+        "无网络环境下本地词卡复习"
+      ],
+      "criticalEntities": [
+        "2026-0418",
+        "50MB",
+        "90",
+        "40",
+        "5",
+        "1,250",
+        "98.75%",
+        "15",
+        "38.6%"
+      ],
+      "groundTruthLines": [
+        "数据本地优先存储与合规自查纪要（第2026-0418号）",
+        "一、账号配额与留存：单账号服务端同步硬上限设定为50MB，由数据库触发器强制校验；计费对账台账保留90天并按周期自动清理，绝不留存用户翻译原文与译文正文。",
+        "二、故障排查时效：常规诊断事件按每40条或启动后5秒聚合上报，失败静默不阻塞主流程；2026年第三季度抽检1,250份样本，合规通过率为98.75%，审核周期压缩至15个工作日内。",
+        "三、离线能力核验：无网络环境下本地词卡复习、文档结构解析与端侧语音识别完整可用，离线场景占比达38.6%，未发生数据静默丢失。"
+      ],
+      "groundTruthText": "数据本地优先存储与合规自查纪要（第2026-0418号）\n\n一、账号配额与留存：单账号服务端同步硬上限设定为50MB，由数据库触发器强制校验；计费对账台账保留90天并按周期自动清理，绝不留存用户翻译原文与译文正文。\n\n二、故障排查时效：常规诊断事件按每40条或启动后5秒聚合上报，失败静默不阻塞主流程；2026年第三季度抽检1,250份样本，合规通过率为98.75%，审核周期压缩至15个工作日内。\n\n三、离线能力核验：无网络环境下本地词卡复习、文档结构解析与端侧语音识别完整可用，离线场景占比达38.6%，未发生数据静默丢失。",
+      "groundTruthSha256": "f920fc3b7dd916f8c95fb25678834641ebbc6afb30bde4a21f021bc84c0bf39b"
+    },
+    {
+      "id": "ocr-zh-03",
+      "bucket": "zh_print",
+      "lang": "zh",
+      "primaryErrorMetric": "cer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "zh-hant-clean-print",
+      "degraded": false,
+      "title": "臺北市公共圖書館2026年數位閱讀統計摘要",
+      "paragraphs": [
+        "一、館藏與借閱規模：中華民國115年（2026年）全年電子書與有聲書總借閱量達2,340,500冊，較前一年同期成長14.7%，其中行動裝置借閱比率佔68.3%。",
+        "二、預算執行與採購：年度數位內容採購預算計新臺幣1,850萬元，實際執行率達97.60%，新增授權電子書36,420種，涵蓋自然科學、歷史地理與語言學習三大類別。",
+        "三、館際互借與服務滿意度：跨區預約取書平均等待天數由4.2天縮短至2.5天，讀者年度問卷有效回收18,900份，整體滿意度維持於94.1%。"
+      ],
+      "readingOrderBlocks": [
+        "臺北市公共圖書館2026年數位閱讀統計摘要",
+        "總借閱量達2,340,500冊",
+        "新臺幣1,850萬元",
+        "跨區預約取書平均等待天數"
+      ],
+      "criticalEntities": [
+        "2026",
+        "115",
+        "2,340,500",
+        "14.7%",
+        "68.3%",
+        "1,850",
+        "97.60%",
+        "36,420",
+        "4.2",
+        "2.5",
+        "18,900",
+        "94.1%"
+      ],
+      "groundTruthLines": [
+        "臺北市公共圖書館2026年數位閱讀統計摘要",
+        "一、館藏與借閱規模：中華民國115年（2026年）全年電子書與有聲書總借閱量達2,340,500冊，較前一年同期成長14.7%，其中行動裝置借閱比率佔68.3%。",
+        "二、預算執行與採購：年度數位內容採購預算計新臺幣1,850萬元，實際執行率達97.60%，新增授權電子書36,420種，涵蓋自然科學、歷史地理與語言學習三大類別。",
+        "三、館際互借與服務滿意度：跨區預約取書平均等待天數由4.2天縮短至2.5天，讀者年度問卷有效回收18,900份，整體滿意度維持於94.1%。"
+      ],
+      "groundTruthText": "臺北市公共圖書館2026年數位閱讀統計摘要\n\n一、館藏與借閱規模：中華民國115年（2026年）全年電子書與有聲書總借閱量達2,340,500冊，較前一年同期成長14.7%，其中行動裝置借閱比率佔68.3%。\n\n二、預算執行與採購：年度數位內容採購預算計新臺幣1,850萬元，實際執行率達97.60%，新增授權電子書36,420種，涵蓋自然科學、歷史地理與語言學習三大類別。\n\n三、館際互借與服務滿意度：跨區預約取書平均等待天數由4.2天縮短至2.5天，讀者年度問卷有效回收18,900份，整體滿意度維持於94.1%。",
+      "groundTruthSha256": "c934ca680a21ca70911a464034ead889b9fbc2e8677a7aed67c6eb23bc130000"
+    },
+    {
+      "id": "ocr-zh-04",
+      "bucket": "zh_print",
+      "lang": "zh",
+      "primaryErrorMetric": "cer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "zh-hant-lowdpi-degraded-scan",
+      "degraded": true,
+      "tiltDeg": -0.5,
+      "title": "粵港澳大灣區跨城軌道票務聯通測試報告",
+      "paragraphs": [
+        "一、清算測試結果：自2026年10月1日起實施跨城二維碼聯通試運行，單程測試票價分別為港幣48.50元與人民幣44.20元，匯率結算誤差控制在0.05%以內。",
+        "二、列車運行與準點指標：全線試測區段總長128.5公里，共設14座換乘樞紐站，高峰時段行車間隔壓縮至3分30秒，連續30日運行準點率達96.8%。",
+        "三、閘機通行效率：雙模感應閘機單次驗票平均耗時240毫秒，每分鐘最大通過能力達42人次，較舊款設備提升27.3%。"
+      ],
+      "readingOrderBlocks": [
+        "粵港澳大灣區跨城軌道票務聯通測試報告",
+        "2026年10月1日",
+        "全線試測區段總長128.5公里",
+        "雙模感應閘機單次驗票平均耗時240毫秒"
+      ],
+      "criticalEntities": [
+        "2026年10月1日",
+        "48.50",
+        "44.20",
+        "0.05%",
+        "128.5",
+        "14",
+        "30",
+        "96.8%",
+        "240",
+        "42",
+        "27.3%"
+      ],
+      "groundTruthLines": [
+        "粵港澳大灣區跨城軌道票務聯通測試報告",
+        "一、清算測試結果：自2026年10月1日起實施跨城二維碼聯通試運行，單程測試票價分別為港幣48.50元與人民幣44.20元，匯率結算誤差控制在0.05%以內。",
+        "二、列車運行與準點指標：全線試測區段總長128.5公里，共設14座換乘樞紐站，高峰時段行車間隔壓縮至3分30秒，連續30日運行準點率達96.8%。",
+        "三、閘機通行效率：雙模感應閘機單次驗票平均耗時240毫秒，每分鐘最大通過能力達42人次，較舊款設備提升27.3%。"
+      ],
+      "groundTruthText": "粵港澳大灣區跨城軌道票務聯通測試報告\n\n一、清算測試結果：自2026年10月1日起實施跨城二維碼聯通試運行，單程測試票價分別為港幣48.50元與人民幣44.20元，匯率結算誤差控制在0.05%以內。\n\n二、列車運行與準點指標：全線試測區段總長128.5公里，共設14座換乘樞紐站，高峰時段行車間隔壓縮至3分30秒，連續30日運行準點率達96.8%。\n\n三、閘機通行效率：雙模感應閘機單次驗票平均耗時240毫秒，每分鐘最大通過能力達42人次，較舊款設備提升27.3%。",
+      "groundTruthSha256": "b04d0837787941f5361a35fe39d32df22d63922fc534757f41c85ed19c9e6c5e"
+    },
+    {
+      "id": "ocr-ja-01",
+      "bucket": "ja_ui",
+      "lang": "ja",
+      "primaryErrorMetric": "cer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "ja-menu-card",
+      "title": "季節の和食ランチメニュー（11:30〜14:30）",
+      "blocks": [
+        {
+          "heading": "定食メニュー（ご飯・味噌汁おかわり自由）",
+          "items": [
+            "焼き鮭と出汁巻き玉子定食 ¥1,280",
+            "鶏の黒酢あんかけ定食 ¥1,150",
+            "特選お刺身五点盛り御膳 ¥1,680",
+            "天ぷら盛り合わせと十割蕎麦 ¥1,450"
+          ]
+        },
+        {
+          "heading": "単品・お飲み物（表示価格は税込10%）",
+          "items": [
+            "季節の小鉢三種盛り ¥480",
+            "自家製抹茶わらび餅 ¥420",
+            "宇治煎茶（ホット・アイス） ¥350",
+            "お会計合計の5%をポイント還元いたします。"
+          ]
+        }
+      ],
+      "readingOrderBlocks": [
+        "季節の和食ランチメニュー",
+        "焼き鮭と出汁巻き玉子定食",
+        "天ぷら盛り合わせと十割蕎麦",
+        "単品・お飲み物",
+        "宇治煎茶"
+      ],
+      "criticalEntities": [
+        "11:30",
+        "14:30",
+        "¥1,280",
+        "¥1,150",
+        "¥1,680",
+        "¥1,450",
+        "10%",
+        "¥480",
+        "¥420",
+        "¥350",
+        "5%"
+      ],
+      "groundTruthLines": [
+        "季節の和食ランチメニュー（11:30〜14:30）",
+        "定食メニュー（ご飯・味噌汁おかわり自由）",
+        "焼き鮭と出汁巻き玉子定食 ¥1,280",
+        "鶏の黒酢あんかけ定食 ¥1,150",
+        "特選お刺身五点盛り御膳 ¥1,680",
+        "天ぷら盛り合わせと十割蕎麦 ¥1,450",
+        "単品・お飲み物（表示価格は税込10%）",
+        "季節の小鉢三種盛り ¥480",
+        "自家製抹茶わらび餅 ¥420",
+        "宇治煎茶（ホット・アイス） ¥350",
+        "お会計合計の5%をポイント還元いたします。"
+      ],
+      "groundTruthText": "季節の和食ランチメニュー（11:30〜14:30）\n\n定食メニュー（ご飯・味噌汁おかわり自由）\n\n焼き鮭と出汁巻き玉子定食 ¥1,280\n\n鶏の黒酢あんかけ定食 ¥1,150\n\n特選お刺身五点盛り御膳 ¥1,680\n\n天ぷら盛り合わせと十割蕎麦 ¥1,450\n\n単品・お飲み物（表示価格は税込10%）\n\n季節の小鉢三種盛り ¥480\n\n自家製抹茶わらび餅 ¥420\n\n宇治煎茶（ホット・アイス） ¥350\n\nお会計合計の5%をポイント還元いたします。",
+      "groundTruthSha256": "e55cbe27b03d765977b3c2be780eaf4bf8955962fc2a1c25e9d0f61dafe576ec"
+    },
+    {
+      "id": "ocr-ja-02",
+      "bucket": "ja_ui",
+      "lang": "ja",
+      "primaryErrorMetric": "cer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "ja-web-store-ui",
+      "title": "オンライン書店｜技術書ストア",
+      "blocks": [
+        {
+          "heading": "実戦ブラウザ拡張機能と多言語UI設計（改訂第2版）",
+          "items": [
+            "著者：佐藤健太・高橋美咲｜出版社：技術評論社",
+            "価格：¥2,640（本体 ¥2,400＋税10%）",
+            "評価：4.8 / 5.0（カスタマーレビュー 312件）",
+            "在庫状況：在庫あり（16:00までのご注文で当日発送）"
+          ]
+        },
+        {
+          "heading": "書誌情報・仕様",
+          "items": [
+            "ISBN：978-4-00-123456-7｜A5判 384ページ",
+            "電子版（PDF・EPUB対応）：¥2,200（税込）",
+            "送料無料ライン：合計 ¥3,000以上のご注文で無料"
+          ]
+        }
+      ],
+      "readingOrderBlocks": [
+        "オンライン書店",
+        "実戦ブラウザ拡張機能",
+        "¥2,640",
+        "書誌情報・仕様",
+        "978-4-00-123456-7"
+      ],
+      "criticalEntities": [
+        "¥2,640",
+        "¥2,400",
+        "10%",
+        "4.8",
+        "5.0",
+        "312",
+        "16:00",
+        "978-4-00-123456-7",
+        "384",
+        "¥2,200",
+        "¥3,000"
+      ],
+      "groundTruthLines": [
+        "オンライン書店｜技術書ストア",
+        "実戦ブラウザ拡張機能と多言語UI設計（改訂第2版）",
+        "著者：佐藤健太・高橋美咲｜出版社：技術評論社",
+        "価格：¥2,640（本体 ¥2,400＋税10%）",
+        "評価：4.8 / 5.0（カスタマーレビュー 312件）",
+        "在庫状況：在庫あり（16:00までのご注文で当日発送）",
+        "書誌情報・仕様",
+        "ISBN：978-4-00-123456-7｜A5判 384ページ",
+        "電子版（PDF・EPUB対応）：¥2,200（税込）",
+        "送料無料ライン：合計 ¥3,000以上のご注文で無料"
+      ],
+      "groundTruthText": "オンライン書店｜技術書ストア\n\n実戦ブラウザ拡張機能と多言語UI設計（改訂第2版）\n\n著者：佐藤健太・高橋美咲｜出版社：技術評論社\n\n価格：¥2,640（本体 ¥2,400＋税10%）\n\n評価：4.8 / 5.0（カスタマーレビュー 312件）\n\n在庫状況：在庫あり（16:00までのご注文で当日発送）\n\n書誌情報・仕様\n\nISBN：978-4-00-123456-7｜A5判 384ページ\n\n電子版（PDF・EPUB対応）：¥2,200（税込）\n\n送料無料ライン：合計 ¥3,000以上のご注文で無料",
+      "groundTruthSha256": "4bd915d5a501c06408616adf60dd3f1b57f43be6fa2a33aa03bf41d1a94b892e"
+    },
+    {
+      "id": "ocr-ja-03",
+      "bucket": "ja_ui",
+      "lang": "ja",
+      "primaryErrorMetric": "cer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "ja-transit-ui",
+      "title": "乗換案内｜東京 → 新大阪（2026年12月17日）",
+      "blocks": [
+        {
+          "heading": "ルート1：最速・乗換なし（所要 2時間30分）",
+          "items": [
+            "09:12発 東京駅（16番線）→ 11:42着 新大阪駅（23番線）",
+            "東海道新幹線 のぞみ215号（博多行き・全席指定）",
+            "片道合計：¥14,520（乗車券 ¥8,910＋指定席特急券 ¥5,610）"
+          ]
+        },
+        {
+          "heading": "ルート2：スマートEX早特割引（3日前まで予約）",
+          "items": [
+            "09:33発 東京駅 → 12:03着 新大阪駅｜乗換 0回",
+            "割引運賃：¥12,800（通常比 ¥1,720 お得）",
+            "走行距離：515.4 km｜遅延情報：平常運転"
+          ]
+        }
+      ],
+      "readingOrderBlocks": [
+        "乗換案内",
+        "ルート1",
+        "09:12発 東京駅",
+        "ルート2",
+        "515.4 km"
+      ],
+      "criticalEntities": [
+        "2026年12月17日",
+        "09:12",
+        "11:42",
+        "215",
+        "¥14,520",
+        "¥8,910",
+        "¥5,610",
+        "09:33",
+        "12:03",
+        "¥12,800",
+        "¥1,720",
+        "515.4"
+      ],
+      "groundTruthLines": [
+        "乗換案内｜東京 → 新大阪（2026年12月17日）",
+        "ルート1：最速・乗換なし（所要 2時間30分）",
+        "09:12発 東京駅（16番線）→ 11:42着 新大阪駅（23番線）",
+        "東海道新幹線 のぞみ215号（博多行き・全席指定）",
+        "片道合計：¥14,520（乗車券 ¥8,910＋指定席特急券 ¥5,610）",
+        "ルート2：スマートEX早特割引（3日前まで予約）",
+        "09:33発 東京駅 → 12:03着 新大阪駅｜乗換 0回",
+        "割引運賃：¥12,800（通常比 ¥1,720 お得）",
+        "走行距離：515.4 km｜遅延情報：平常運転"
+      ],
+      "groundTruthText": "乗換案内｜東京 → 新大阪（2026年12月17日）\n\nルート1：最速・乗換なし（所要 2時間30分）\n\n09:12発 東京駅（16番線）→ 11:42着 新大阪駅（23番線）\n\n東海道新幹線 のぞみ215号（博多行き・全席指定）\n\n片道合計：¥14,520（乗車券 ¥8,910＋指定席特急券 ¥5,610）\n\nルート2：スマートEX早特割引（3日前まで予約）\n\n09:33発 東京駅 → 12:03着 新大阪駅｜乗換 0回\n\n割引運賃：¥12,800（通常比 ¥1,720 お得）\n\n走行距離：515.4 km｜遅延情報：平常運転",
+      "groundTruthSha256": "c8b4fa94f89938034e7ec5353d036be3270e2c8283d28077423c628ad8d02da3"
+    },
+    {
+      "id": "ocr-ja-04",
+      "bucket": "ja_ui",
+      "lang": "ja",
+      "primaryErrorMetric": "cer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "ja-mixed-vertical-poster",
+      "title": "国立近代美術館 企画展のご案内",
+      "verticalBanner": "特別展・日本の木版画と色彩",
+      "blocks": [
+        {
+          "heading": "開催概要・開館時間",
+          "items": [
+            "会期：2026年9月15日（火）〜 12月20日（日）",
+            "開館時間：10:00〜18:00（金曜・土曜は20:00まで）",
+            "休館日：毎週月曜日（ただし11月23日は開館）"
+          ]
+        },
+        {
+          "heading": "観覧料（税込）",
+          "items": [
+            "一般：¥1,600（前売 ¥1,400）｜大学生：¥1,000",
+            "高校生以下および18歳未満は無料（要学生証提示）",
+            "音声ガイド貸出料：¥650（日本語・英語・中国語対応）"
+          ]
+        }
+      ],
+      "readingOrderBlocks": [
+        "国立近代美術館",
+        "開催概要",
+        "2026年9月15日",
+        "観覧料",
+        "¥1,600"
+      ],
+      "criticalEntities": [
+        "2026年9月15日",
+        "12月20日",
+        "10:00",
+        "18:00",
+        "20:00",
+        "11月23日",
+        "¥1,600",
+        "¥1,400",
+        "¥1,000",
+        "18",
+        "¥650"
+      ],
+      "groundTruthLines": [
+        "国立近代美術館 企画展のご案内",
+        "特別展・日本の木版画と色彩",
+        "開催概要・開館時間",
+        "会期：2026年9月15日（火）〜 12月20日（日）",
+        "開館時間：10:00〜18:00（金曜・土曜は20:00まで）",
+        "休館日：毎週月曜日（ただし11月23日は開館）",
+        "観覧料（税込）",
+        "一般：¥1,600（前売 ¥1,400）｜大学生：¥1,000",
+        "高校生以下および18歳未満は無料（要学生証提示）",
+        "音声ガイド貸出料：¥650（日本語・英語・中国語対応）"
+      ],
+      "groundTruthText": "国立近代美術館 企画展のご案内\n\n特別展・日本の木版画と色彩\n\n開催概要・開館時間\n\n会期：2026年9月15日（火）〜 12月20日（日）\n\n開館時間：10:00〜18:00（金曜・土曜は20:00まで）\n\n休館日：毎週月曜日（ただし11月23日は開館）\n\n観覧料（税込）\n\n一般：¥1,600（前売 ¥1,400）｜大学生：¥1,000\n\n高校生以下および18歳未満は無料（要学生証提示）\n\n音声ガイド貸出料：¥650（日本語・英語・中国語対応）",
+      "groundTruthSha256": "476fae0ac39f8a4de72e4628f5074ee0fbe6e7150a19f67659983aed3bdbe9bc"
+    },
+    {
+      "id": "ocr-tbl-01",
+      "bucket": "tables_math",
+      "lang": "en",
+      "primaryErrorMetric": "wer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "financial-table",
+      "title": "Q4 2026 Multi-Currency Settlement Summary",
+      "headers": [
+        "Region",
+        "Gross Revenue",
+        "Cloud Cost",
+        "Net Margin",
+        "YoY Delta"
+      ],
+      "rows": [
+        [
+          "North America",
+          "$12,345.67",
+          "$1,420.10",
+          "88.50%",
+          "+14.2%"
+        ],
+        [
+          "Eurozone",
+          "€9,850.50",
+          "€98.50",
+          "99.00%",
+          "+9.8%"
+        ],
+        [
+          "United Kingdom",
+          "£4,210.00",
+          "£512.25",
+          "87.83%",
+          "-3.05%"
+        ],
+        [
+          "Japan",
+          "¥185,400",
+          "¥19,200",
+          "89.64%",
+          "+21.4%"
+        ],
+        [
+          "Total (USD Eq.)",
+          "$29,814.92",
+          "$2,395.40",
+          "91.97%",
+          "+11.6%"
+        ]
+      ],
+      "footnote": "Exchange basis: 1 EUR = 1.0840 USD, 1 GBP = 1.2650 USD, 1 USD = 152.30 JPY.",
+      "readingOrderBlocks": [
+        "Q4 2026 Multi-Currency Settlement Summary",
+        "North America",
+        "Eurozone",
+        "United Kingdom",
+        "Japan",
+        "Total (USD Eq.)"
+      ],
+      "criticalEntities": [
+        "$12,345.67",
+        "$1,420.10",
+        "88.50%",
+        "+14.2%",
+        "€9,850.50",
+        "€98.50",
+        "99.00%",
+        "£4,210.00",
+        "-3.05%",
+        "¥185,400",
+        "$29,814.92",
+        "1.0840",
+        "152.30"
+      ],
+      "groundTruthLines": [
+        "Q4 2026 Multi-Currency Settlement Summary",
+        "Region Gross Revenue Cloud Cost Net Margin YoY Delta",
+        "North America $12,345.67 $1,420.10 88.50% +14.2%",
+        "Eurozone €9,850.50 €98.50 99.00% +9.8%",
+        "United Kingdom £4,210.00 £512.25 87.83% -3.05%",
+        "Japan ¥185,400 ¥19,200 89.64% +21.4%",
+        "Total (USD Eq.) $29,814.92 $2,395.40 91.97% +11.6%",
+        "Exchange basis: 1 EUR = 1.0840 USD, 1 GBP = 1.2650 USD, 1 USD = 152.30 JPY."
+      ],
+      "groundTruthText": "Q4 2026 Multi-Currency Settlement Summary\n\nRegion Gross Revenue Cloud Cost Net Margin YoY Delta\n\nNorth America $12,345.67 $1,420.10 88.50% +14.2%\n\nEurozone €9,850.50 €98.50 99.00% +9.8%\n\nUnited Kingdom £4,210.00 £512.25 87.83% -3.05%\n\nJapan ¥185,400 ¥19,200 89.64% +21.4%\n\nTotal (USD Eq.) $29,814.92 $2,395.40 91.97% +11.6%\n\nExchange basis: 1 EUR = 1.0840 USD, 1 GBP = 1.2650 USD, 1 USD = 152.30 JPY.",
+      "groundTruthSha256": "eaa30dc13d3895f4a8bee8fd6df4be8b951e71768a76c4ea13c77effabb89cfd"
+    },
+    {
+      "id": "ocr-tbl-02",
+      "bucket": "tables_math",
+      "lang": "en",
+      "primaryErrorMetric": "wer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "math-formulas-sheet",
+      "title": "Physical Constants & Quantum Reference Sheet",
+      "formulaItems": [
+        "Mass-energy equivalence: E = mc² where c = 2.9979 × 10⁸ m/s.",
+        "Picometer wavelength scale: λ₀ = 1.0 × 10⁻¹² m (10⁻¹² meters).",
+        "Planck constant: h = 6.626 × 10⁻³⁴ J·s and ħ = h / (2π).",
+        "Heisenberg uncertainty relation: Δx · Δp ≥ ħ / 2.",
+        "Bayes posterior update: P(A|B) = P(B|A) · P(A) / P(B) = 0.875.",
+        "Gravitational force law: F = G(m₁m₂) / r², with G = 6.674 × 10⁻¹¹."
+      ],
+      "readingOrderBlocks": [
+        "Physical Constants & Quantum Reference Sheet",
+        "E = mc²",
+        "10⁻¹²",
+        "6.626",
+        "Heisenberg uncertainty",
+        "0.875",
+        "Gravitational force"
+      ],
+      "criticalEntities": [
+        "E = mc²",
+        "2.9979",
+        "10⁸",
+        "10⁻¹²",
+        "6.626",
+        "10⁻³⁴",
+        "0.875",
+        "6.674",
+        "10⁻¹¹"
+      ],
+      "groundTruthLines": [
+        "Physical Constants & Quantum Reference Sheet",
+        "Mass-energy equivalence: E = mc² where c = 2.9979 × 10⁸ m/s.",
+        "Picometer wavelength scale: λ₀ = 1.0 × 10⁻¹² m (10⁻¹² meters).",
+        "Planck constant: h = 6.626 × 10⁻³⁴ J·s and ħ = h / (2π).",
+        "Heisenberg uncertainty relation: Δx · Δp ≥ ħ / 2.",
+        "Bayes posterior update: P(A|B) = P(B|A) · P(A) / P(B) = 0.875.",
+        "Gravitational force law: F = G(m₁m₂) / r², with G = 6.674 × 10⁻¹¹."
+      ],
+      "groundTruthText": "Physical Constants & Quantum Reference Sheet\n\nMass-energy equivalence: E = mc² where c = 2.9979 × 10⁸ m/s.\n\nPicometer wavelength scale: λ₀ = 1.0 × 10⁻¹² m (10⁻¹² meters).\n\nPlanck constant: h = 6.626 × 10⁻³⁴ J·s and ħ = h / (2π).\n\nHeisenberg uncertainty relation: Δx · Δp ≥ ħ / 2.\n\nBayes posterior update: P(A|B) = P(B|A) · P(A) / P(B) = 0.875.\n\nGravitational force law: F = G(m₁m₂) / r², with G = 6.674 × 10⁻¹¹.",
+      "groundTruthSha256": "679728c4e85a2068999fc20b7a33e586be3565f1bcaa4f4dab6af18c2869d9f0"
+    },
+    {
+      "id": "ocr-tbl-03",
+      "bucket": "tables_math",
+      "lang": "multi",
+      "primaryErrorMetric": "cer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "bilingual-lab-table",
+      "title": "临床检验参考范围对照表 / Clinical Lab Reference",
+      "headers": [
+        "检验项目 (Analyte)",
+        "实测值 (Result)",
+        "参考区间 (Ref)",
+        "单位 (Unit)"
+      ],
+      "rows": [
+        [
+          "糖化血红蛋白 HbA1c",
+          "5.6",
+          "4.0-6.0",
+          "%"
+        ],
+        [
+          "血清钾 Serum K+",
+          "4.15",
+          "3.50-5.10",
+          "mmol/L"
+        ],
+        [
+          "静息血压 BP",
+          "120/80",
+          "90/60-139/89",
+          "mmHg"
+        ],
+        [
+          "白细胞计数 WBC",
+          "6.42 × 10⁹",
+          "3.50-9.50 × 10⁹",
+          "/L"
+        ],
+        [
+          "动脉血酸碱度 pH",
+          "7.40",
+          "7.35-7.45",
+          "pH"
+        ]
+      ],
+      "footnote": "采样温度：37.2°C｜质控批次：QC-2026-12B｜复核误差 ≤ ±0.02。",
+      "readingOrderBlocks": [
+        "临床检验参考范围对照表",
+        "HbA1c",
+        "Serum K+",
+        "120/80",
+        "WBC",
+        "7.40"
+      ],
+      "criticalEntities": [
+        "HbA1c",
+        "5.6",
+        "4.15",
+        "3.50",
+        "5.10",
+        "120/80",
+        "6.42",
+        "7.40",
+        "37.2",
+        "QC-2026-12B",
+        "0.02"
+      ],
+      "groundTruthLines": [
+        "临床检验参考范围对照表 / Clinical Lab Reference",
+        "检验项目 (Analyte) 实测值 (Result) 参考区间 (Ref) 单位 (Unit)",
+        "糖化血红蛋白 HbA1c 5.6 4.0-6.0 %",
+        "血清钾 Serum K+ 4.15 3.50-5.10 mmol/L",
+        "静息血压 BP 120/80 90/60-139/89 mmHg",
+        "白细胞计数 WBC 6.42 × 10⁹ 3.50-9.50 × 10⁹ /L",
+        "动脉血酸碱度 pH 7.40 7.35-7.45 pH",
+        "采样温度：37.2°C｜质控批次：QC-2026-12B｜复核误差 ≤ ±0.02。"
+      ],
+      "groundTruthText": "临床检验参考范围对照表 / Clinical Lab Reference\n\n检验项目 (Analyte) 实测值 (Result) 参考区间 (Ref) 单位 (Unit)\n\n糖化血红蛋白 HbA1c 5.6 4.0-6.0 %\n\n血清钾 Serum K+ 4.15 3.50-5.10 mmol/L\n\n静息血压 BP 120/80 90/60-139/89 mmHg\n\n白细胞计数 WBC 6.42 × 10⁹ 3.50-9.50 × 10⁹ /L\n\n动脉血酸碱度 pH 7.40 7.35-7.45 pH\n\n采样温度：37.2°C｜质控批次：QC-2026-12B｜复核误差 ≤ ±0.02。",
+      "groundTruthSha256": "08471724dbbef81d4962048064e52a5b13cbe8dc936fe9651f6b318aed017319"
+    },
+    {
+      "id": "ocr-tbl-04",
+      "bucket": "tables_math",
+      "lang": "en",
+      "primaryErrorMetric": "wer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "invoice-table",
+      "title": "TAX INVOICE #INV-2026-88412",
+      "headers": [
+        "SKU",
+        "Description",
+        "Qty",
+        "Unit Price",
+        "Amount"
+      ],
+      "rows": [
+        [
+          "BM-PRO-01",
+          "API Gateway Relay (10M Tokens)",
+          "2",
+          "$420.00",
+          "$840.00"
+        ],
+        [
+          "BM-OCR-04",
+          "Document Layout Calibration Pack",
+          "4",
+          "$185.00",
+          "$740.00"
+        ],
+        [
+          "BM-AUD-09",
+          "Acoustic Noise Corpus License",
+          "1",
+          "$260.00",
+          "$260.00"
+        ]
+      ],
+      "footnote": "Subtotal: $1,840.00 | Early Discount (-12.5%): -$230.00 | EU VAT (19.0%): €349.60 | Balance Due: $2,189.60.",
+      "readingOrderBlocks": [
+        "INV-2026-88412",
+        "BM-PRO-01",
+        "BM-OCR-04",
+        "BM-AUD-09",
+        "Subtotal: $1,840.00",
+        "Balance Due: $2,189.60"
+      ],
+      "criticalEntities": [
+        "INV-2026-88412",
+        "$420.00",
+        "$840.00",
+        "$185.00",
+        "$740.00",
+        "$260.00",
+        "$1,840.00",
+        "-12.5%",
+        "$230.00",
+        "19.0%",
+        "€349.60",
+        "$2,189.60"
+      ],
+      "groundTruthLines": [
+        "TAX INVOICE #INV-2026-88412",
+        "SKU Description Qty Unit Price Amount",
+        "BM-PRO-01 API Gateway Relay (10M Tokens) 2 $420.00 $840.00",
+        "BM-OCR-04 Document Layout Calibration Pack 4 $185.00 $740.00",
+        "BM-AUD-09 Acoustic Noise Corpus License 1 $260.00 $260.00",
+        "Subtotal: $1,840.00 | Early Discount (-12.5%): -$230.00 | EU VAT (19.0%): €349.60 | Balance Due: $2,189.60."
+      ],
+      "groundTruthText": "TAX INVOICE #INV-2026-88412\n\nSKU Description Qty Unit Price Amount\n\nBM-PRO-01 API Gateway Relay (10M Tokens) 2 $420.00 $840.00\n\nBM-OCR-04 Document Layout Calibration Pack 4 $185.00 $740.00\n\nBM-AUD-09 Acoustic Noise Corpus License 1 $260.00 $260.00\n\nSubtotal: $1,840.00 | Early Discount (-12.5%): -$230.00 | EU VAT (19.0%): €349.60 | Balance Due: $2,189.60.",
+      "groundTruthSha256": "7e8f9b28256ab173025a326d2067b197bc12620d6a45be67e5d8446684d81045"
+    },
+    {
+      "id": "ocr-code-01",
+      "bucket": "dark_code",
+      "lang": "en",
+      "primaryErrorMetric": "wer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "dark-vscode-js",
+      "title": "extension/content/request-shape.js — VS Code (Dark+)",
+      "codeLines": [
+        "const ENDPOINT = \"https://api.example.org/v1/chat/completions\";",
+        "const RETRY_BACKOFF_MS = [500, 1000, 2000];",
+        "const cfg = { max_tokens: 1536, temperature: 0.3, stream: false };",
+        "",
+        "const extractText = (res) => {",
+        "  const msg = res?.choices?.[0]?.message?.content ?? \"\";",
+        "  return String(msg).replace(/\\r\\n/g, \"\\n\").trim();",
+        "};",
+        "",
+        "if (status === 429 || status >= 500) {",
+        "  await sleep(RETRY_BACKOFF_MS[attempt] + 120);",
+        "}"
+      ],
+      "readingOrderBlocks": [
+        "const ENDPOINT",
+        "RETRY_BACKOFF_MS",
+        "extractText",
+        "status === 429"
+      ],
+      "criticalEntities": [
+        "https://api.example.org/v1/chat/completions",
+        "[500, 1000, 2000]",
+        "1536",
+        "0.3",
+        "=>",
+        "?.choices?.[0]",
+        "429",
+        "500"
+      ],
+      "groundTruthLines": [
+        "extension/content/request-shape.js — VS Code (Dark+)",
+        "const ENDPOINT = \"https://api.example.org/v1/chat/completions\";",
+        "const RETRY_BACKOFF_MS = [500, 1000, 2000];",
+        "const cfg = { max_tokens: 1536, temperature: 0.3, stream: false };",
+        "const extractText = (res) => {",
+        "  const msg = res?.choices?.[0]?.message?.content ?? \"\";",
+        "  return String(msg).replace(/\\r\\n/g, \"\\n\").trim();",
+        "};",
+        "if (status === 429 || status >= 500) {",
+        "  await sleep(RETRY_BACKOFF_MS[attempt] + 120);",
+        "}"
+      ],
+      "groundTruthText": "extension/content/request-shape.js — VS Code (Dark+)\n\nconst ENDPOINT = \"https://api.example.org/v1/chat/completions\";\n\nconst RETRY_BACKOFF_MS = [500, 1000, 2000];\n\nconst cfg = { max_tokens: 1536, temperature: 0.3, stream: false };\n\nconst extractText = (res) => {\n\n  const msg = res?.choices?.[0]?.message?.content ?? \"\";\n\n  return String(msg).replace(/\\r\\n/g, \"\\n\").trim();\n\n};\n\nif (status === 429 || status >= 500) {\n\n  await sleep(RETRY_BACKOFF_MS[attempt] + 120);\n\n}",
+      "groundTruthSha256": "925389e79102ac7a97d52e9e95a8cb67419ffe348d5d01fb87901ac872197986"
+    },
+    {
+      "id": "ocr-code-02",
+      "bucket": "dark_code",
+      "lang": "en",
+      "primaryErrorMetric": "wer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "dark-terminal-zsh",
+      "title": "zsh — bench-runner (macOS Terminal Dark)",
+      "codeLines": [
+        "$ node eval/bench/runners/ocr-quick.js --mode ocr --cap 0.25 --max-tokens 1536",
+        "[bench] dataset=ocr-quick-v1 images=20 buckets=5 free_credit=$0.00",
+        "$ swiftc -O -framework Vision -framework AppKit vision-ocr-mac.swift -o /tmp/vision-ocr",
+        "[vision] accurate: 20/20 ok | p50=382ms | p90=614ms | cost=$0.0000/page",
+        "{\"ok\":true,\"p50_ms\":382,\"p90_ms\":614,\"missed_lines_pct\":0.0,\"err_rate\":0.021}",
+        "$ npm run bench:validate && npm run boundary",
+        "PASS: 0 hygiene leaks, 0 boundary violations."
+      ],
+      "readingOrderBlocks": [
+        "--mode ocr --cap 0.25 --max-tokens 1536",
+        "swiftc -O -framework Vision",
+        "{\"ok\":true",
+        "npm run bench:validate"
+      ],
+      "criticalEntities": [
+        "--mode ocr",
+        "--cap 0.25",
+        "--max-tokens 1536",
+        "20/20",
+        "382ms",
+        "614ms",
+        "{\"ok\":true,\"p50_ms\":382,\"p90_ms\":614,\"missed_lines_pct\":0.0,\"err_rate\":0.021}"
+      ],
+      "groundTruthLines": [
+        "zsh — bench-runner (macOS Terminal Dark)",
+        "$ node eval/bench/runners/ocr-quick.js --mode ocr --cap 0.25 --max-tokens 1536",
+        "[bench] dataset=ocr-quick-v1 images=20 buckets=5 free_credit=$0.00",
+        "$ swiftc -O -framework Vision -framework AppKit vision-ocr-mac.swift -o /tmp/vision-ocr",
+        "[vision] accurate: 20/20 ok | p50=382ms | p90=614ms | cost=$0.0000/page",
+        "{\"ok\":true,\"p50_ms\":382,\"p90_ms\":614,\"missed_lines_pct\":0.0,\"err_rate\":0.021}",
+        "$ npm run bench:validate && npm run boundary",
+        "PASS: 0 hygiene leaks, 0 boundary violations."
+      ],
+      "groundTruthText": "zsh — bench-runner (macOS Terminal Dark)\n\n$ node eval/bench/runners/ocr-quick.js --mode ocr --cap 0.25 --max-tokens 1536\n\n[bench] dataset=ocr-quick-v1 images=20 buckets=5 free_credit=$0.00\n\n$ swiftc -O -framework Vision -framework AppKit vision-ocr-mac.swift -o /tmp/vision-ocr\n\n[vision] accurate: 20/20 ok | p50=382ms | p90=614ms | cost=$0.0000/page\n\n{\"ok\":true,\"p50_ms\":382,\"p90_ms\":614,\"missed_lines_pct\":0.0,\"err_rate\":0.021}\n\n$ npm run bench:validate && npm run boundary\n\nPASS: 0 hygiene leaks, 0 boundary violations.",
+      "groundTruthSha256": "5643475a643d71ec42e562ae32ccf52a3c4a96e45951e765afe1a93bf325624a"
+    },
+    {
+      "id": "ocr-code-03",
+      "bucket": "dark_code",
+      "lang": "en",
+      "primaryErrorMetric": "wer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "dark-xcode-swift",
+      "title": "app/native/screen-ocr.swift — Xcode Dark",
+      "codeLines": [
+        "let req = VNRecognizeTextRequest { request, error in",
+        "  guard let obs = request.results as? [VNRecognizedTextObservation] else { return }",
+        "  for item in obs {",
+        "    let box = CGRect(x: b.minX, y: 1.0 - b.maxY, width: b.width, height: b.height)",
+        "    lines.append([\"text\": s, \"box\": box])",
+        "  }",
+        "}",
+        "req.recognitionLevel = .accurate",
+        "req.recognitionLanguages = [\"zh-Hans\", \"zh-Hant\", \"en-US\", \"ja-JP\"]",
+        "req.usesLanguageCorrection = true"
+      ],
+      "readingOrderBlocks": [
+        "VNRecognizeTextRequest",
+        "VNRecognizedTextObservation",
+        "1.0 - b.maxY",
+        "recognitionLanguages"
+      ],
+      "criticalEntities": [
+        "VNRecognizeTextRequest",
+        "[VNRecognizedTextObservation]",
+        "1.0 - b.maxY",
+        ".accurate",
+        "\"zh-Hans\"",
+        "\"en-US\"",
+        "\"ja-JP\""
+      ],
+      "groundTruthLines": [
+        "app/native/screen-ocr.swift — Xcode Dark",
+        "let req = VNRecognizeTextRequest { request, error in",
+        "  guard let obs = request.results as? [VNRecognizedTextObservation] else { return }",
+        "  for item in obs {",
+        "    let box = CGRect(x: b.minX, y: 1.0 - b.maxY, width: b.width, height: b.height)",
+        "    lines.append([\"text\": s, \"box\": box])",
+        "  }",
+        "}",
+        "req.recognitionLevel = .accurate",
+        "req.recognitionLanguages = [\"zh-Hans\", \"zh-Hant\", \"en-US\", \"ja-JP\"]",
+        "req.usesLanguageCorrection = true"
+      ],
+      "groundTruthText": "app/native/screen-ocr.swift — Xcode Dark\n\nlet req = VNRecognizeTextRequest { request, error in\n\n  guard let obs = request.results as? [VNRecognizedTextObservation] else { return }\n\n  for item in obs {\n\n    let box = CGRect(x: b.minX, y: 1.0 - b.maxY, width: b.width, height: b.height)\n\n    lines.append([\"text\": s, \"box\": box])\n\n  }\n\n}\n\nreq.recognitionLevel = .accurate\n\nreq.recognitionLanguages = [\"zh-Hans\", \"zh-Hant\", \"en-US\", \"ja-JP\"]\n\nreq.usesLanguageCorrection = true",
+      "groundTruthSha256": "757b0b1305bf06a13422a342a48115cb63567057fe245dbafe7c6c001ec12f26"
+    },
+    {
+      "id": "ocr-code-04",
+      "bucket": "dark_code",
+      "lang": "en",
+      "primaryErrorMetric": "wer",
+      "track": "Track-R",
+      "viewport": {
+        "width": 960,
+        "height": 680
+      },
+      "styleProfile": "dark-curl-log",
+      "title": "curl & regex audit — Dark Console",
+      "codeLines": [
+        "$ curl -sS -X POST \"https://api.example.net/v2/ocr?lang=zh-CN&dpi=150\" \\",
+        "  -H \"Content-Type: application/json\" \\",
+        "  -d '{\"image_scale\":1024,\"flags\":[\"--no-cache\",\"--strict\"]}'",
+        "REGEX=/^([A-Za-z0-9_.-]+)=([^#]+)$/",
+        "HTTP/2 200 | content-length: 1482 | x-trace-id: tr_98f2a10c",
+        "[PASS] 20/20 images | 0 drops | $0.0042/page | sha256=ok"
+      ],
+      "readingOrderBlocks": [
+        "https://api.example.net/v2/ocr",
+        "image_scale",
+        "REGEX=",
+        "HTTP/2 200",
+        "[PASS] 20/20 images"
+      ],
+      "criticalEntities": [
+        "https://api.example.net/v2/ocr?lang=zh-CN&dpi=150",
+        "1024",
+        "--no-cache",
+        "--strict",
+        "1482",
+        "tr_98f2a10c",
+        "20/20",
+        "$0.0042"
+      ],
+      "groundTruthLines": [
+        "curl & regex audit — Dark Console",
+        "$ curl -sS -X POST \"https://api.example.net/v2/ocr?lang=zh-CN&dpi=150\" \\",
+        "  -H \"Content-Type: application/json\" \\",
+        "  -d '{\"image_scale\":1024,\"flags\":[\"--no-cache\",\"--strict\"]}'",
+        "REGEX=/^([A-Za-z0-9_.-]+)=([^#]+)$/",
+        "HTTP/2 200 | content-length: 1482 | x-trace-id: tr_98f2a10c",
+        "[PASS] 20/20 images | 0 drops | $0.0042/page | sha256=ok"
+      ],
+      "groundTruthText": "curl & regex audit — Dark Console\n\n$ curl -sS -X POST \"https://api.example.net/v2/ocr?lang=zh-CN&dpi=150\" \\\n\n  -H \"Content-Type: application/json\" \\\n\n  -d '{\"image_scale\":1024,\"flags\":[\"--no-cache\",\"--strict\"]}'\n\nREGEX=/^([A-Za-z0-9_.-]+)=([^#]+)$/\n\nHTTP/2 200 | content-length: 1482 | x-trace-id: tr_98f2a10c\n\n[PASS] 20/20 images | 0 drops | $0.0042/page | sha256=ok",
+      "groundTruthSha256": "82f61523201ff57ce85ad7e791792600b974e0ef9f5f2fa9e2ef6c1398e56250"
+    }
+  ],
+  "d2bTerminologyAB": {
+    "repeats": 3,
+    "modelId": "deepseek-v4-flash",
+    "tracks": [
+      {
+        "id": "bel338-ofsted-en-to-zh",
+        "title": "UK Ofsted Children’s Homes Inspection Report (BEL-338 EN→ZH)",
+        "targetLang": "zh-CN",
+        "domainPrompt": "Domain: UK Ofsted children’s homes statutory inspection consultation report.\nMandatory terminology glossary (use consistently across every sentence and table cell):\n- \"the home\" / \"a home\" / \"homes\" (referring to children’s care facilities) -> 必须译为「儿童之家」（或「儿童寄养机构」），严禁译为「家里」「家中」「住房」「首页」。\n- \"YP\" -> 必须译为「青少年」（或「年轻人」），严禁译为「青年党」。\n- \"registered manager\" -> 必须译为「注册院长」或「注册负责人」。\n- \"looked-after children\" -> 必须译为「受照护儿童」。",
+        "items": [
+          {
+            "id": "bel338-u01",
+            "sourceRef": "docs-v1.json doc-u03 (Ofsted DOCX t7r1c0)",
+            "text": "How well the home is doing\n(47 replies)",
+            "termChecks": [
+              {
+                "term": "the home",
+                "canonicalRe": "儿童之家|寄养机构|照护机构",
+                "driftRe": "家里|家中|家庭|首页|主页|住房"
+              }
+            ]
+          },
+          {
+            "id": "bel338-u02",
+            "sourceRef": "docs-v1.json doc-u02 (Ofsted DOCX t1r0c1)",
+            "text": "No of YP (49)",
+            "termChecks": [
+              {
+                "term": "YP",
+                "canonicalRe": "青少年|年轻人",
+                "driftRe": "青年党|YP"
+              }
+            ]
+          },
+          {
+            "id": "bel338-u03",
+            "sourceRef": "docs-v1.json doc-u06 (Ofsted DOCX t12r0c1)",
+            "text": "Q12a. Do you agree or disagree that we should take a risk-based approach in our follow-up to homes judged to be inadequate?",
+            "termChecks": [
+              {
+                "term": "homes",
+                "canonicalRe": "儿童之家|寄养机构|照护机构",
+                "driftRe": "住房|住宅|房屋|家庭"
+              }
+            ]
+          },
+          {
+            "id": "bel338-u04",
+            "sourceRef": "Ofsted children’s homes inspection context (standalone \"the home\")",
+            "text": "Inspectors will evaluate whether the home promotes positive relationships and monitors each placement review on time.",
+            "termChecks": [
+              {
+                "term": "the home",
+                "canonicalRe": "儿童之家|寄养机构|照护机构",
+                "driftRe": "家里|家中|家庭|住房"
+              }
+            ]
+          },
+          {
+            "id": "bel338-u05",
+            "sourceRef": "Ofsted children’s homes inspection context (\"registered manager\" + \"the home\")",
+            "text": "If the registered manager leaves the home for more than 28 days, the provider must notify Ofsted in writing.",
+            "termChecks": [
+              {
+                "term": "the home",
+                "canonicalRe": "儿童之家|寄养机构|照护机构",
+                "driftRe": "家里|家中|住房|住处"
+              },
+              {
+                "term": "registered manager",
+                "canonicalRe": "注册院长|注册负责人|注册经理",
+                "driftRe": "登记管理员"
+              }
+            ]
+          },
+          {
+            "id": "bel338-u06",
+            "sourceRef": "Ofsted children’s homes inspection context (\"YP\" + \"homes\" + \"looked-after children\")",
+            "text": "During the 2015 consultation, 63% of YP said independent visits to homes helped looked-after children feel safer.",
+            "termChecks": [
+              {
+                "term": "YP",
+                "canonicalRe": "青少年|年轻人",
+                "driftRe": "青年党"
+              },
+              {
+                "term": "homes",
+                "canonicalRe": "儿童之家|寄养机构|照护机构",
+                "driftRe": "住房|房屋|家里|家庭"
+              },
+              {
+                "term": "looked-after children",
+                "canonicalRe": "受照护儿童|受照顾儿童|被照护儿童",
+                "driftRe": "被照看的孩子"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "zh-legal-tech-zh-to-en",
+        "title": "Chinese Legal & Technical Long-Document Spec (ZH→EN)",
+        "targetLang": "en",
+        "domainPrompt": "Domain: Bilingual SaaS data-processing legal agreement & technical specification.\nMandatory terminology glossary (use these exact English terms consistently):\n- 「甲方」 -> \"Party A\"\n- 「乙方」 -> \"Party B\"\n- 「不可抗力」 -> \"force majeure\"\n- 「管辖法院」 -> \"competent court\"\n- 「先决条件」 -> \"condition precedent\"\n- 「数据落盘」 -> \"data persistence\"\n- 「默认兜底」 -> \"default fallback\"",
+        "items": [
+          {
+            "id": "zhleg-u01",
+            "sourceRef": "Clause 3.1 (Party A/B + condition precedent)",
+            "text": "第三条：甲方完成安全合规自查系本协议生效之先决条件，乙方应在收到书面确认后5个工作日内开通接口。",
+            "termChecks": [
+              {
+                "term": "甲方",
+                "canonicalRe": "\\bParty A\\b",
+                "driftRe": "\\bFirst Party\\b|\\bClient\\b|\\bBuyer\\b"
+              },
+              {
+                "term": "乙方",
+                "canonicalRe": "\\bParty B\\b",
+                "driftRe": "\\bSecond Party\\b|\\bVendor\\b|\\bProvider\\b"
+              },
+              {
+                "term": "先决条件",
+                "canonicalRe": "\\bcondition precedent\\b",
+                "driftRe": "\\bprerequisite\\b|\\bprecondition\\b"
+              }
+            ]
+          },
+          {
+            "id": "zhleg-u02",
+            "sourceRef": "Clause 7.2 (force majeure + Party B)",
+            "text": "第七条：因不可抗力导致服务中断超过24小时的，乙方应立即启动默认兜底方案并豁免当月违约责任。",
+            "termChecks": [
+              {
+                "term": "不可抗力",
+                "canonicalRe": "\\bforce majeure\\b",
+                "driftRe": "\\bact of God\\b|\\bunavoidable event\\b"
+              },
+              {
+                "term": "乙方",
+                "canonicalRe": "\\bParty B\\b",
+                "driftRe": "\\bSecond Party\\b|\\bVendor\\b"
+              },
+              {
+                "term": "默认兜底",
+                "canonicalRe": "\\bdefault fallback\\b",
+                "driftRe": "\\bbackup plan\\b|\\bcontingency\\b"
+              }
+            ]
+          },
+          {
+            "id": "zhleg-u03",
+            "sourceRef": "Clause 9.4 (data persistence + Party A)",
+            "text": "第九条：除甲方明确授权外，任何中间转录文本均不得进行服务端数据落盘，仅可在内存缓冲中暂存不超过60秒。",
+            "termChecks": [
+              {
+                "term": "甲方",
+                "canonicalRe": "\\bParty A\\b",
+                "driftRe": "\\bFirst Party\\b|\\bClient\\b"
+              },
+              {
+                "term": "数据落盘",
+                "canonicalRe": "\\bdata persistence\\b",
+                "driftRe": "\\bdisk write\\b|\\bwritten to disk\\b|\\bstored on disk\\b"
+              }
+            ]
+          },
+          {
+            "id": "zhleg-u04",
+            "sourceRef": "Clause 12.1 (competent court + Party A/B)",
+            "text": "第十二条：甲乙双方因本协议履行发生争议且协商不成的，任一方均可向合同签署地有管辖权的管辖法院提起诉讼。",
+            "termChecks": [
+              {
+                "term": "管辖法院",
+                "canonicalRe": "\\bcompetent court\\b",
+                "driftRe": "\\bcourt of jurisdiction\\b|\\blocal court\\b"
+              }
+            ]
+          },
+          {
+            "id": "zhleg-u05",
+            "sourceRef": "Appendix A.2 (default fallback + data persistence)",
+            "text": "附录二：当远程模型超时（>15秒）时，客户端必须自动切回默认兜底路径，并确保本地队列的数据落盘符合原子写入规范。",
+            "termChecks": [
+              {
+                "term": "默认兜底",
+                "canonicalRe": "\\bdefault fallback\\b",
+                "driftRe": "\\bbackup path\\b|\\bfailsafe\\b"
+              },
+              {
+                "term": "数据落盘",
+                "canonicalRe": "\\bdata persistence\\b",
+                "driftRe": "\\bwritten to disk\\b|\\bdisk storage\\b"
+              }
+            ]
+          },
+          {
+            "id": "zhleg-u06",
+            "sourceRef": "Appendix B.3 (condition precedent + force majeure + competent court)",
+            "text": "附录三：若因不可抗力致使先决条件无法按期达成，双方应于10日内书面顺延，逾期仍未达成一致的提交管辖法院裁决。",
+            "termChecks": [
+              {
+                "term": "不可抗力",
+                "canonicalRe": "\\bforce majeure\\b",
+                "driftRe": "\\bact of God\\b"
+              },
+              {
+                "term": "先决条件",
+                "canonicalRe": "\\bcondition precedent\\b",
+                "driftRe": "\\bprerequisite\\b|\\bprecondition\\b"
+              },
+              {
+                "term": "管辖法院",
+                "canonicalRe": "\\bcompetent court\\b",
+                "driftRe": "\\bcourt of jurisdiction\\b"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "q1Quick": {
+    "quickModelCases": [
+      {
+        "id": "qk-01-en-short",
+        "via": "select",
+        "origin": "selection",
+        "text": "The committee postponed the vote until 15 May 2026.",
+        "expectReverse": false,
+        "expectCaptured": true
+      },
+      {
+        "id": "qk-02-zh-reverse",
+        "via": "select",
+        "origin": "selection",
+        "text": "本次会议将表决时间推迟至2026年5月15日，相关决议已同步归档。",
+        "expectReverse": true,
+        "expectCaptured": true
+      },
+      {
+        "id": "qk-03-ja-price",
+        "via": "select",
+        "origin": "selection",
+        "text": "焼き鮭と出汁巻き玉子定食は税込¥1,280です。",
+        "expectReverse": false,
+        "expectCaptured": true
+      },
+      {
+        "id": "qk-04-multi-para",
+        "via": "select",
+        "origin": "selection",
+        "text": "First paragraph: latency stayed under 450 ms.\n\nSecond paragraph: zero silent drops across 100 units.\n\nThird paragraph: clipboard restored byte-for-byte.",
+        "expectReverse": false,
+        "expectCaptured": true
+      },
+      {
+        "id": "qk-05-service",
+        "via": "service",
+        "origin": "service",
+        "text": "Inspectors rated the children’s home Outstanding in 2015.",
+        "expectReverse": false,
+        "expectCaptured": true
+      },
+      {
+        "id": "qk-06-typed-url",
+        "via": "input",
+        "origin": "typed",
+        "text": "Check https://belliedmonkey.cc/benchmarks for v1.23.7 metrics ($0.00 free credit).",
+        "expectReverse": false,
+        "expectCaptured": true
+      },
+      {
+        "id": "qk-07-long-nocap",
+        "via": "select",
+        "origin": "selection",
+        "text": "[P01] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P02] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P03] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P04] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P05] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P06] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\nFinal verification marker END-2150: all paragraphs must reach this closing sentence without truncation.",
+        "expectReverse": false,
+        "expectCaptured": false
+      },
+      {
+        "id": "qk-08-clip-normal",
+        "via": "select",
+        "origin": "clipboard",
+        "text": "Clipboard translation works without Accessibility permissions.",
+        "expectReverse": false,
+        "expectCaptured": true
+      }
+    ],
+    "longTextCases": [
+      {
+        "id": "q1-long-en-500",
+        "lang": "en",
+        "targetBucketChars": 500,
+        "actualChars": 813,
+        "paragraphCount": 3,
+        "targetLang": "zh-CN",
+        "textSha256": "a1741133ac231394c087dcba89a8654648d7a8f244d2ddfe77b83ccf67dab648",
+        "text": "[P01] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P02] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\nFinal verification marker END-500: all paragraphs must reach this closing sentence without truncation."
+      },
+      {
+        "id": "q1-long-zh-500",
+        "lang": "zh",
+        "targetBucketChars": 500,
+        "actualChars": 587,
+        "paragraphCount": 5,
+        "targetLang": "en",
+        "textSha256": "f9d568c08ed096545b42755f2e3796a413a1afb1ac307d425a732809d6428e33",
+        "text": "[P01] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P02] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P03] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P04] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n末尾核验标记 END-500：全部段落均须完整译至此收尾句，不得中途截断。"
+      },
+      {
+        "id": "q1-long-ja-500",
+        "lang": "ja",
+        "targetBucketChars": 500,
+        "actualChars": 615,
+        "paragraphCount": 5,
+        "targetLang": "zh-CN",
+        "textSha256": "8ffbf96ea20356bd121258b0f1fa9bc50c2bf498792cf2d6bcb9dc4f609736b6",
+        "text": "[P01] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P02] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P03] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P04] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n末尾検証マーカー END-500：すべての段落が途中切れせずこの結びの文まで翻訳される必要があります。"
+      },
+      {
+        "id": "q1-long-mixed-500",
+        "lang": "mixed",
+        "targetBucketChars": 500,
+        "actualChars": 681,
+        "paragraphCount": 3,
+        "targetLang": "zh-CN",
+        "textSha256": "02f2a133f9edc4af23a1d531fc9a98924f559bf7847688b7c8560cd1a947902d",
+        "text": "[P01] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P02] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\nFinal 末尾核验 END-500: all 段落 must reach this closing sentence 途中切れなし。"
+      },
+      {
+        "id": "q1-long-en-2000",
+        "lang": "en",
+        "targetBucketChars": 2000,
+        "actualChars": 2216,
+        "paragraphCount": 7,
+        "targetLang": "zh-CN",
+        "textSha256": "7d530f3b23f11c05bb839f1d2328a37e55c35372218a27789fe5c04c1215dbb9",
+        "text": "[P01] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P02] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P03] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P04] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P05] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P06] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\nFinal verification marker END-2000: all paragraphs must reach this closing sentence without truncation."
+      },
+      {
+        "id": "q1-long-zh-2000",
+        "lang": "zh",
+        "targetBucketChars": 2000,
+        "actualChars": 2098,
+        "paragraphCount": 16,
+        "targetLang": "en",
+        "textSha256": "39ab95f68eb5aefbfbb29d33e4cd795c813eec967ef4eb2ffb30aa544e3a60be",
+        "text": "[P01] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P02] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P03] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P04] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P05] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P06] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P07] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P08] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P09] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P10] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P11] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P12] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P13] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P14] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P15] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n末尾核验标记 END-2000：全部段落均须完整译至此收尾句，不得中途截断。"
+      },
+      {
+        "id": "q1-long-ja-2000",
+        "lang": "ja",
+        "targetBucketChars": 2000,
+        "actualChars": 2028,
+        "paragraphCount": 15,
+        "targetLang": "zh-CN",
+        "textSha256": "5b8acbcdc78ad236e9450404df1e21d8349e6f188874690ed364a5d995918019",
+        "text": "[P01] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P02] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P03] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P04] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P05] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P06] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P07] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P08] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P09] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P10] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P11] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P12] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P13] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P14] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n末尾検証マーカー END-2000：すべての段落が途中切れせずこの結びの文まで翻訳される必要があります。"
+      },
+      {
+        "id": "q1-long-mixed-2000",
+        "lang": "mixed",
+        "targetBucketChars": 2000,
+        "actualChars": 2235,
+        "paragraphCount": 8,
+        "targetLang": "zh-CN",
+        "textSha256": "aab67d7fa9603cc3d9d2c3ad5d2a8d0ce6483722dcda3f71445cae856168a6e3",
+        "text": "[P01] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P02] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P03] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P04] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P05] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P06] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P07] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\nFinal 末尾核验 END-2000: all 段落 must reach this closing sentence 途中切れなし。"
+      },
+      {
+        "id": "q1-long-en-8000",
+        "lang": "en",
+        "targetBucketChars": 8000,
+        "actualChars": 8157,
+        "paragraphCount": 24,
+        "targetLang": "zh-CN",
+        "textSha256": "7bb28f3076417fc8ea93d203814827fa0d633bc454e2e252d3dc719f91290802",
+        "text": "[P01] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P02] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P03] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P04] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P05] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P06] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P07] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P08] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P09] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P10] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P11] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P12] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P13] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P14] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P15] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P16] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P17] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P18] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P19] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P20] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P21] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P22] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P23] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\nFinal verification marker END-8000: all paragraphs must reach this closing sentence without truncation."
+      },
+      {
+        "id": "q1-long-zh-8000",
+        "lang": "zh",
+        "targetBucketChars": 8000,
+        "actualChars": 8018,
+        "paragraphCount": 59,
+        "targetLang": "en",
+        "textSha256": "80e0598692531c5a92f5861d92bebb38351b7053d51c93f25667dbaa06af4b97",
+        "text": "[P01] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P02] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P03] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P04] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P05] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P06] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P07] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P08] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P09] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P10] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P11] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P12] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P13] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P14] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P15] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P16] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P17] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P18] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P19] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P20] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P21] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P22] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P23] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P24] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P25] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P26] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P27] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P28] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P29] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P30] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P31] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P32] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P33] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P34] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P35] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P36] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P37] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P38] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P39] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P40] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P41] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P42] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P43] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P44] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P45] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P46] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P47] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P48] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P49] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P50] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P51] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P52] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P53] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P54] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P55] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P56] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P57] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P58] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n末尾核验标记 END-8000：全部段落均须完整译至此收尾句，不得中途截断。"
+      },
+      {
+        "id": "q1-long-ja-8000",
+        "lang": "ja",
+        "targetBucketChars": 8000,
+        "actualChars": 8089,
+        "paragraphCount": 58,
+        "targetLang": "zh-CN",
+        "textSha256": "62f22c530a8e6095337b7f082ee459187198e069dc65386ba18209b0ab343e70",
+        "text": "[P01] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P02] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P03] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P04] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P05] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P06] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P07] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P08] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P09] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P10] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P11] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P12] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P13] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P14] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P15] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P16] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P17] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P18] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P19] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P20] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P21] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P22] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P23] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P24] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P25] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P26] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P27] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P28] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P29] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P30] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P31] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P32] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P33] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P34] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P35] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P36] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P37] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P38] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P39] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P40] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P41] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P42] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P43] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P44] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P45] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P46] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P47] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P48] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P49] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P50] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P51] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P52] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P53] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P54] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P55] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P56] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P57] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n末尾検証マーカー END-8000：すべての段落が途中切れせずこの結びの文まで翻訳される必要があります。"
+      },
+      {
+        "id": "q1-long-mixed-8000",
+        "lang": "mixed",
+        "targetBucketChars": 8000,
+        "actualChars": 8182,
+        "paragraphCount": 27,
+        "targetLang": "zh-CN",
+        "textSha256": "de549ab74643b66136b93117ba4d020f4f54e3f606d97c834650e2470548e0cd",
+        "text": "[P01] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P02] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P03] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P04] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P05] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P06] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P07] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P08] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P09] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P10] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P11] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P12] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P13] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P14] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P15] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P16] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P17] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P18] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P19] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P20] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P21] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P22] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P23] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P24] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P25] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P26] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\nFinal 末尾核验 END-8000: all 段落 must reach this closing sentence 途中切れなし。"
+      },
+      {
+        "id": "q1-long-en-16000",
+        "lang": "en",
+        "targetBucketChars": 16000,
+        "actualChars": 16237,
+        "paragraphCount": 47,
+        "targetLang": "zh-CN",
+        "textSha256": "40107dce2ef458239adc104c2459f5b9d0895ed6c5c77b0a24cd30fa4c1462b0",
+        "text": "[P01] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P02] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P03] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P04] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P05] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P06] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P07] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P08] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P09] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P10] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P11] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P12] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P13] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P14] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P15] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P16] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P17] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P18] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P19] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P20] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P21] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P22] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P23] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P24] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P25] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P26] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P27] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P28] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P29] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P30] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P31] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P32] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P33] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P34] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P35] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P36] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P37] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P38] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P39] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P40] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P41] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P42] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\n[P43] Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit. When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label.\n\n[P44] When network congestion triggers a transient timeout or HTTP 429 rate limit, exponential backoff retries recover cleanly while displaying an explicit status label. BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server.\n\n[P45] BelliedMonkey Translator processes each paragraph locally before dispatching translation requests directly to the user-configured endpoint without passing through an intermediary server. During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side.\n\n[P46] During long-document reading, headings, lists, and table cells retain their exact structural positions so readers can compare original and translated sentences side by side. Deterministic benchmarks verify latency, unit parity, entity preservation, and clipboard restoration without altering the user workspace or spending free credit.\n\nFinal verification marker END-16000: all paragraphs must reach this closing sentence without truncation."
+      },
+      {
+        "id": "q1-long-zh-16000",
+        "lang": "zh",
+        "targetBucketChars": 16000,
+        "actualChars": 16006,
+        "paragraphCount": 117,
+        "targetLang": "en",
+        "textSha256": "eb818079daf2dbf8417140037ff9948ce88448612b0ac07807acf9d18522c91c",
+        "text": "[P01] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P02] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P03] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P04] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P05] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P06] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P07] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P08] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P09] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P10] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P11] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P12] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P13] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P14] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P15] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P16] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P17] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P18] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P19] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P20] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P21] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P22] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P23] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P24] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P25] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P26] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P27] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P28] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P29] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P30] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P31] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P32] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P33] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P34] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P35] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P36] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P37] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P38] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P39] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P40] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P41] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P42] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P43] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P44] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P45] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P46] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P47] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P48] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P49] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P50] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P51] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P52] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P53] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P54] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P55] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P56] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P57] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P58] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P59] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P60] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P61] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P62] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P63] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P64] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P65] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P66] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P67] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P68] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P69] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P70] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P71] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P72] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P73] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P74] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P75] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P76] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P77] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P78] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P79] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P80] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P81] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P82] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P83] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P84] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P85] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P86] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P87] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P88] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P89] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P90] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P91] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P92] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P93] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P94] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P95] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P96] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P97] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P98] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P99] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P100] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P101] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P102] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P103] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P104] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P105] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P106] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P107] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P108] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P109] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P110] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P111] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P112] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n[P113] 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。\n\n[P114] 在长文档与网页双语阅读中，标题、编号列表以及跨行列合并表格单元均保持原有结构对齐，方便读者逐段对照核验专业术语、日期和数值精度。 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。\n\n[P115] 快速翻译面板在完成增强取词后会把用户原有的富文本、图片与自定义剪贴板数据按字节完整还原，避免污染工作流或覆盖重要剪贴板内容。 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。\n\n[P116] 所有公开评测均附带确定性校验脚本与原始口径说明，明确区分自动指标与人工语义复核，并将暴露出的真实工程缺陷如实记录归档。 大肚猴翻译坚持本地优先架构，默认由用户设备直连所配置的大模型接口，不经过任何第三方中转服务器，确保未登录且不付费的用户也拥有完整可用的产品体验。\n\n末尾核验标记 END-16000：全部段落均须完整译至此收尾句，不得中途截断。"
+      },
+      {
+        "id": "q1-long-ja-16000",
+        "lang": "ja",
+        "targetBucketChars": 16000,
+        "actualChars": 16000,
+        "paragraphCount": 114,
+        "targetLang": "zh-CN",
+        "textSha256": "6017e48c652a9f2e0735626d352e35bcc746b0eea87fd0e7a38bb4c169e42616",
+        "text": "[P01] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P02] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P03] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P04] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P05] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P06] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P07] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P08] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P09] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P10] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P11] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P12] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P13] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P14] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P15] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P16] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P17] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P18] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P19] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P20] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P21] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P22] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P23] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P24] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P25] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P26] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P27] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P28] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P29] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P30] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P31] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P32] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P33] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P34] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P35] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P36] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P37] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P38] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P39] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P40] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P41] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P42] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P43] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P44] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P45] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P46] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P47] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P48] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P49] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P50] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P51] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P52] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P53] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P54] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P55] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P56] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P57] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P58] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P59] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P60] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P61] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P62] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P63] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P64] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P65] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P66] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P67] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P68] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P69] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P70] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P71] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P72] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P73] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P74] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P75] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P76] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P77] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P78] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P79] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P80] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P81] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P82] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P83] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P84] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P85] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P86] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P87] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P88] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P89] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P90] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P91] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P92] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P93] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P94] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P95] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P96] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P97] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P98] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P99] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P100] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P101] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P102] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P103] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P104] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P105] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P106] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P107] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P108] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P109] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n[P110] 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。 クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。\n\n[P111] クイック翻訳パネルではクリップボードの既存データを安全に退避して復元し、パスワード管理ツールの秘匿マークが付いた内容は一切読み取りません。 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。\n\n[P112] 安定したチャンク分割処理によって数千文字を超える選択テキストでも途中切れを防ぎ、段落の区切りを保った自然な訳文へ再構成します。 ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。\n\n[P113] ローカル優先の設計により、ユーザーの端末から直接翻訳エンドポイントへ接続し、不要な仲介サーバーを経由せずに高速な対訳表示を実現します。 長文ドキュメントや技術仕様書を翻訳する際も、見出し・箇条書き・表セルの構造を保ったまま、数値や固有名詞の欠落を機械的に検証します。\n\n末尾検証マーカー END-16000：すべての段落が途中切れせずこの結びの文まで翻訳される必要があります。"
+      },
+      {
+        "id": "q1-long-mixed-16000",
+        "lang": "mixed",
+        "targetBucketChars": 16000,
+        "actualChars": 16319,
+        "paragraphCount": 53,
+        "targetLang": "zh-CN",
+        "textSha256": "b1460099af5de622c20ce7f1759ed45159de4b8d2978f9e18f4300f359a2f10e",
+        "text": "[P01] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P02] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P03] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P04] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P05] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P06] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P07] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P08] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P09] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P10] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P11] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P12] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P13] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P14] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P15] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P16] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P17] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P18] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P19] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P20] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P21] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P22] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P23] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P24] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P25] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P26] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P27] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P28] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P29] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P30] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P31] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P32] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P33] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P34] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P35] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P36] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P37] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P38] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P39] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P40] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P41] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P42] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P43] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P44] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P45] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P46] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P47] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P48] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\n[P49] Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。 In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536.\n\n[P50] In 日本語 UI screenshots (価格 ¥1,280 / 税込10%), Vision OCR and cloud multimodal engines must preserve currency symbols, formulas like E = mc², and CLI flags such as --max-tokens 1536. 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。\n\n[P51] 针对 BEL-338 长文档术语漂移问题，通过 reqTranslationPrompt 固定「the home → 儿童之家」与「甲方 → Party A」等词表，可在多页表格与列表场景显著降低译名不一致率。 System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically.\n\n[P52] System Translation Extension (MTTranslateExt) runs ExtEngine.js inside JavaScriptCore with a ~18 MB memory footprint, while App Group handoff inbox stores <= 2,000-char captures atomically. Release v1.23.7 验证了 BelliedMonkey Translator 在 macOS 与 iOS 26 上的端侧 SpeechAnalyzer（16 kHz PCM）与 DeepSeek API 直连链路，P50 延迟稳定在 1,079 ms 以内。\n\nFinal 末尾核验 END-16000: all 段落 must reach this closing sentence 途中切れなし。"
+      }
+    ],
+    "pasteboardCases": [
+      {
+        "id": "pb-01-plain-text",
+        "category": "core",
+        "description": "Plain UTF-8 text (EN/ZH/JA/emoji)"
+      },
+      {
+        "id": "pb-02-rtf",
+        "category": "core",
+        "description": "Rich Text RTF + plain text representation"
+      },
+      {
+        "id": "pb-03-html",
+        "category": "core",
+        "description": "HTML fragment + plain text representation"
+      },
+      {
+        "id": "pb-04-png",
+        "category": "core",
+        "description": "PNG image (32 KB binary payload)"
+      },
+      {
+        "id": "pb-05-custom-uti",
+        "category": "core",
+        "description": "Custom binary UTI com.belliedmonkey.bench.custom-v1"
+      },
+      {
+        "id": "pb-06-multi-rep",
+        "category": "core",
+        "description": "Multi-representation item (String + RTF + HTML + URL + Custom UTI)"
+      },
+      {
+        "id": "pb-07-multi-item",
+        "category": "core",
+        "description": "3 distinct NSPasteboardItem objects preserved in order"
+      },
+      {
+        "id": "pb-08-edge-png-tiff",
+        "category": "edge-audit",
+        "description": "PNG + TIFF pair (tests capture.swift:81 TIFF drop optimization)"
+      },
+      {
+        "id": "pb-09-edge-rtf-pdf-rtfd",
+        "category": "edge-audit",
+        "description": "RTF + PDF + flat-rtfd (tests capture.swift:82 heavyPromisedTypes drop)"
+      },
+      {
+        "id": "pb-10-edge-oversized-3mb-png",
+        "category": "edge-audit",
+        "description": "Single 3 MiB PNG > maxSnapshotBytes (tests capture.swift:51,85,95 wipe hazard)"
+      }
+    ]
+  },
+  "itemsSha256": "de1ea575e7ff65eb4cca0b0fc6b0215709563d8a8bb26113985f9b9adac7667c"
+}

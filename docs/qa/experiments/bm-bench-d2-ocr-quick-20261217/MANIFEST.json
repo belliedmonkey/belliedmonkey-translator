@@ -1,0 +1,157 @@
+{
+  "experimentId": "bm-bench-d2-ocr-quick-20261217",
+  "date": "2026-12-17",
+  "linear": "BEL-399",
+  "relatedIssues": [
+    "BEL-338",
+    "BEL-322"
+  ],
+  "wave": "bm-bench-v2-wave3",
+  "suite": "BM-Docs D2 (OCR / Structure / Terminology) + BM-Quick Q1",
+  "provenance": "self-measured",
+  "tracks": [
+    "Track-P",
+    "Track-R"
+  ],
+  "compositeScore": null,
+  "qualityPass": false,
+  "semanticHumanReview": 0,
+  "silentZeroAudio": true,
+  "isolatedPasteboardName": "com.belliedmonkey.bench.q1",
+  "generalPasteboardUntouched": true,
+  "freeCreditSpendUsd": 0,
+  "budgetCapUsd": 0.25,
+  "costSummaryUsd": {
+    "d2aOcrUsd": 0.095212,
+    "d2bTerminologyUsd": 0.00506,
+    "q1QuickUsd": 0.009454,
+    "totalUsd": 0.109726,
+    "freeCreditUsd": 0
+  },
+  "artifacts": {
+    "report": "docs/qa/experiments/bm-bench-d2-ocr-quick-20261217/REPORT.md",
+    "checksums": "docs/qa/experiments/bm-bench-d2-ocr-quick-20261217/SHA256SUMS",
+    "dataset": "eval/bench/datasets/ocr-quick-v1.json",
+    "ocrQuickLedger": "bench/results/ocr-quick-v1.json",
+    "docsV2Ledger": "bench/results/docs-v2.json",
+    "docsV1IntactBaseline": "bench/results/docs-v1.json",
+    "chartSvg": "bench/results/charts/bm-docs-d2-ocr-quick.svg",
+    "runner": "eval/bench/runners/ocr-quick.js",
+    "visionSwiftHelper": "eval/bench/runners/vision-ocr-mac.swift",
+    "pasteboardSwiftHelper": "eval/bench/runners/quick-pasteboard-mac.swift"
+  },
+  "headlineMetrics": {
+    "d2aOcr": {
+      "imageCount": 20,
+      "buckets": 5,
+      "onDevice": {
+        "apple-vision-accurate": {
+          "enWerPct": 35.13,
+          "cjkCerPct": 1.56,
+          "zhCerPct": 0.51,
+          "jaCerPct": 2.5,
+          "missedLineRatePct": 1.21,
+          "entityErrorRatePct": 8.49,
+          "twoColReadingOrderPct": 80,
+          "rawVisionTwoColOrderPct": 100,
+          "p50Ms": 166,
+          "usdPerPage": 0
+        },
+        "apple-vision-fast": {
+          "enWerPct": 73.02,
+          "cjkCerPct": 76.93,
+          "missedLineRatePct": 44.08,
+          "entityErrorRatePct": 51.67,
+          "twoColReadingOrderPct": 80,
+          "p50Ms": 56,
+          "usdPerPage": 0
+        }
+      },
+      "chinaReachable": {
+        "dashscope-qwen3.5-ocr": {
+          "enWerPct": 0.23,
+          "cjkCerPct": 1.47,
+          "zhCerPct": 0.22,
+          "jaCerPct": 0.22,
+          "missedLineRatePct": 0,
+          "entityErrorRatePct": 0,
+          "twoColReadingOrderPct": 100,
+          "p50Ms": 1148,
+          "usdPerPage": 0.000396
+        },
+        "dashscope-qwen3-vl-plus": {
+          "enWerPct": 4.03,
+          "cjkCerPct": 1.62,
+          "missedLineRatePct": 1.62,
+          "entityErrorRatePct": 0.45,
+          "twoColReadingOrderPct": 100,
+          "p50Ms": 4265,
+          "usdPerPage": 0.000552
+        }
+      },
+      "globalReachable": {
+        "openrouter-gpt-5-mini": {
+          "enWerPct": 0.52,
+          "cjkCerPct": 0.36,
+          "missedLineRatePct": 0,
+          "entityErrorRatePct": 0.38,
+          "twoColReadingOrderPct": 100,
+          "p50Ms": 5118,
+          "usdPerPage": 0.001136
+        },
+        "openrouter-gpt-4.1-mini": {
+          "enWerPct": 0.79,
+          "cjkCerPct": 1.42,
+          "missedLineRatePct": 0,
+          "entityErrorRatePct": 1.67,
+          "twoColReadingOrderPct": 100,
+          "p50Ms": 2543,
+          "usdPerPage": 0.000756
+        },
+        "openrouter-gemini-3.7-flash": {
+          "enWerPct": 1.29,
+          "cjkCerPct": 1.56,
+          "missedLineRatePct": 0,
+          "entityErrorRatePct": 0,
+          "twoColReadingOrderPct": 100,
+          "p50Ms": 3843,
+          "usdPerPage": 0.001921
+        }
+      }
+    },
+    "d2bDocs": {
+      "zhDocxZeroDrops": true,
+      "cleanTaggedPdfZeroDrops": true,
+      "zhChromeTaggedPdfCharRetentionPct": 61.48,
+      "untaggedTwoColOrderEnPct": 83.33,
+      "untaggedTwoColOrderZhPct": 16.67,
+      "bel338DefaultPct": 22.22,
+      "bel338DomainPromptPct": 100,
+      "bel338LiftPp": 77.78,
+      "zhLegalDefaultPct": 78.57,
+      "zhLegalDomainPromptPct": 100,
+      "zhLegalLiftPp": 21.43
+    },
+    "q1Quick": {
+      "quickModelOfflineFirstCharP50Ms": 3,
+      "quickModelLiveFirstCharP50Ms": 296,
+      "quickModelLiveFirstCharP90Ms": 369,
+      "saveToReviewCompletenessPct": 100,
+      "guardsAllPass": true,
+      "pasteboardCoreByteExactPct": 100,
+      "pasteboardEdgeAuditExactCount": 0,
+      "translateExtSwiftTypecheckOk": true,
+      "translateExtOfflineChunkingZeroTruncPct": 100,
+      "translateExtLiveUnmodifiedZeroTruncPct": 75,
+      "translateExtLiveChunkedZeroTruncPct": 100
+    }
+  },
+  "productionBugsUncovered": [
+    "PROD-D2-01",
+    "PROD-D2-02",
+    "PROD-D2-03",
+    "PROD-D2-04",
+    "PROD-Q1-01",
+    "PROD-Q1-02"
+  ]
+}

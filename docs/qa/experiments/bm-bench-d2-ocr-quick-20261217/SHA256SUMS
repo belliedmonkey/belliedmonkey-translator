@@ -1,0 +1,9 @@
+bc21ff5fbe506a2155a2387f978f8e39ed79556831a1bae73308486d43fc6be3  eval/bench/datasets/ocr-quick-v1.json
+108258949cb7fad99ac93b865e81c7f9635e001db7eecd1035903e8c780cb5d4  eval/bench/runners/ocr-quick.js
+f8fe4b9a513f59c377818f2e29adf7edd8934f3b5f23d47b044c0e368c603733  eval/bench/runners/vision-ocr-mac.swift
+7820a2441d013b13586491dd58dea191f8b2bf78c752782d5d89858077ce4399  eval/bench/runners/quick-pasteboard-mac.swift
+9d66cfc5613c7b6ba4eae4aa057f50c6b1a4718b1108f8727b2697c672e3d4da  bench/results/ocr-quick-v1.json
+2d78a21ff64478536bc38a83340ad3c568cf06178a59864b037f64fc6e16e7c6  bench/results/docs-v2.json
+45faef95fe6ee8b4a8787df0c15488a442c96432f6bf79ef07c65593298344d2  bench/results/charts/bm-docs-d2-ocr-quick.svg
+462dc6e5d6f2cc140494275f1025a9c7bf1fa33d164507797f389d5daa405d6c  docs/qa/experiments/bm-bench-d2-ocr-quick-20261217/REPORT.md
+3c83e764fafe40efbf4025d0e915265455dc33a4897d977a4e8ccb02a46085d6  docs/qa/experiments/bm-bench-d2-ocr-quick-20261217/MANIFEST.json

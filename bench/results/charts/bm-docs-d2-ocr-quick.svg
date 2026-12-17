@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">
+<defs><style>
+    .bg { fill: #fbfaf7; }
+    .card { fill: #ffffff; stroke: #e2dfd5; stroke-width: 1.2; rx: 10; }
+    .title { font: 700 20px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; fill: #18181b; }
+    .sub { font: 400 12.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; fill: #52525b; }
+    .ptitle { font: 700 14.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; fill: #18181b; }
+    .lbl { font: 500 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; fill: #27272a; }
+    .val { font: 600 11px Menlo, monospace; fill: #18181b; }
+    .muted { font: 400 10.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; fill: #71717a; }
+    .grid { stroke: #efede6; stroke-width: 1; }
+  </style></defs>
+<rect class="bg" x="0" y="0" width="1200" height="820"/>
+<text class="title" x="28" y="36">BM-Bench v2 Wave 3 · BM-Docs D2 (OCR / Structure / Terminology) &amp; BM-Quick Q1 (BEL-399)</text>
+<text class="sub" x="28" y="56">Self-Measured (2026-12-17) · 20 Standard OCR PNGs (5 Buckets) · BYOK $0.1097 (&lt;= $0.25) · $0.00 Free Credit · compositeScore=null · semanticHumanReview=0</text>
+<rect class="card" x="24" y="72" width="568" height="340"/>
+<text class="ptitle" x="42" y="98">1. BM-Docs D2a · OCR Error Rate (Lower Better) &amp; Two-Col Reading Order</text>
+<text class="muted" x="42" y="115">Bars: EN/Code WER (%) [top] &amp; ZH/JA CER (%) [bottom] · Right col: 2-Col Order %</text>
+<text class="lbl" x="42" y="149">Vision Acc ($0)</text>
+<rect x="186" y="136" width="118.7" height="10" rx="2" fill="#0f766e"/>
+<text class="val" x="309.7" y="145">WER 35.1%</text>
+<rect x="186" y="149" width="5.3" height="10" rx="2" fill="#0f766e" opacity="0.45"/>
+<text class="val" x="196.3" y="158">CER 1.6%</text>
+<text class="val" x="515" y="151" fill="#b45309">2C 80%</text>
+<text class="lbl" x="42" y="186">Vision Fast ($0)</text>
+<rect x="186" y="173" width="246.8" height="10" rx="2" fill="#0f766e"/>
+<text class="val" x="437.8" y="182">WER 73.0%</text>
+<rect x="186" y="186" width="260.0" height="10" rx="2" fill="#0f766e" opacity="0.45"/>
+<text class="val" x="451.0" y="195">CER 76.9%</text>
+<text class="val" x="515" y="188" fill="#b45309">2C 80%</text>
+<text class="lbl" x="42" y="223">CN qwen3.5-ocr</text>
+<rect x="186" y="210" width="2.0" height="10" rx="2" fill="#d97706"/>
+<text class="val" x="193.0" y="219">WER 0.2%</text>
+<rect x="186" y="223" width="5.0" height="10" rx="2" fill="#d97706" opacity="0.45"/>
+<text class="val" x="196.0" y="232">CER 1.5%</text>
+<text class="val" x="515" y="225" fill="#15803d">2C 100%</text>
+<text class="lbl" x="42" y="260">CN qwen3-vl-plus</text>
+<rect x="186" y="247" width="13.6" height="10" rx="2" fill="#d97706"/>
+<text class="val" x="204.6" y="256">WER 4.0%</text>
+<rect x="186" y="260" width="5.5" height="10" rx="2" fill="#d97706" opacity="0.45"/>
+<text class="val" x="196.5" y="269">CER 1.6%</text>
+<text class="val" x="515" y="262" fill="#15803d">2C 100%</text>
+<text class="lbl" x="42" y="297">GL gemini-3.7-flash</text>
+<rect x="186" y="284" width="4.4" height="10" rx="2" fill="#2563eb"/>
+<text class="val" x="195.4" y="293">WER 1.3%</text>
+<rect x="186" y="297" width="5.3" height="10" rx="2" fill="#2563eb" opacity="0.45"/>
+<text class="val" x="196.3" y="306">CER 1.6%</text>
+<text class="val" x="515" y="299" fill="#15803d">2C 100%</text>
+<text class="lbl" x="42" y="334">GL gpt-4.1-mini</text>
+<rect x="186" y="321" width="2.7" height="10" rx="2" fill="#2563eb"/>
+<text class="val" x="193.7" y="330">WER 0.8%</text>
+<rect x="186" y="334" width="4.8" height="10" rx="2" fill="#2563eb" opacity="0.45"/>
+<text class="val" x="195.8" y="343">CER 1.4%</text>
+<text class="val" x="515" y="336" fill="#15803d">2C 100%</text>
+<text class="lbl" x="42" y="371">GL gpt-5-mini</text>
+<rect x="186" y="358" width="2.0" height="10" rx="2" fill="#2563eb"/>
+<text class="val" x="193.0" y="367">WER 0.5%</text>
+<rect x="186" y="371" width="2.0" height="10" rx="2" fill="#2563eb" opacity="0.45"/>
+<text class="val" x="193.0" y="380">CER 0.4%</text>
+<text class="val" x="515" y="373" fill="#15803d">2C 100%</text>
+<rect class="card" x="608" y="72" width="568" height="340"/>
+<text class="ptitle" x="626" y="98">2. BM-Docs D2a · Latency P50 (ms), Entity Error Rate &amp; $/1k Pages</text>
+<text class="muted" x="626" y="115">Region-Split: Teal = On-Device ($0) · Amber = China Direct · Blue = Global OpenRouter</text>
+<text class="lbl" x="626" y="150">Vision Acc ($0)</text>
+<rect x="772" y="140" width="7.1" height="14" rx="3" fill="#0f766e"/>
+<text class="val" x="785.1" y="151">166ms</text>
+<text class="val" x="1062" y="148">EntErr 8.5%</text>
+<text class="muted" x="1062" y="161">$0.00/1k pg</text>
+<text class="lbl" x="626" y="187">Vision Fast ($0)</text>
+<rect x="772" y="177" width="3.0" height="14" rx="3" fill="#0f766e"/>
+<text class="val" x="781.0" y="188">56ms</text>
+<text class="val" x="1062" y="185">EntErr 51.7%</text>
+<text class="muted" x="1062" y="198">$0.00/1k pg</text>
+<text class="lbl" x="626" y="224">CN qwen3.5-ocr</text>
+<rect x="772" y="214" width="49.3" height="14" rx="3" fill="#d97706"/>
+<text class="val" x="827.3" y="225">1148ms</text>
+<text class="val" x="1062" y="222">EntErr 0.0%</text>
+<text class="muted" x="1062" y="235">$0.40/1k pg</text>
+<text class="lbl" x="626" y="261">CN qwen3-vl-plus</text>
+<rect x="772" y="251" width="183.3" height="14" rx="3" fill="#d97706"/>
+<text class="val" x="961.3" y="262">4265ms</text>
+<text class="val" x="1062" y="259">EntErr 0.5%</text>
+<text class="muted" x="1062" y="272">$0.55/1k pg</text>
+<text class="lbl" x="626" y="298">GL gemini-3.7-flash</text>
+<rect x="772" y="288" width="165.2" height="14" rx="3" fill="#2563eb"/>
+<text class="val" x="943.2" y="299">3843ms</text>
+<text class="val" x="1062" y="296">EntErr 0.0%</text>
+<text class="muted" x="1062" y="309">$1.92/1k pg</text>
+<text class="lbl" x="626" y="335">GL gpt-4.1-mini</text>
+<rect x="772" y="325" width="109.3" height="14" rx="3" fill="#2563eb"/>
+<text class="val" x="887.3" y="336">2543ms</text>
+<text class="val" x="1062" y="333">EntErr 1.7%</text>
+<text class="muted" x="1062" y="346">$0.76/1k pg</text>
+<text class="lbl" x="626" y="372">GL gpt-5-mini</text>
+<rect x="772" y="362" width="220.0" height="14" rx="3" fill="#2563eb"/>
+<text class="val" x="998.0" y="373">5118ms</text>
+<text class="val" x="1062" y="370">EntErr 0.4%</text>
+<text class="muted" x="1062" y="383">$1.14/1k pg</text>
+<rect class="card" x="24" y="428" width="568" height="366"/>
+<text class="ptitle" x="42" y="454">3. BM-Docs D2b · Long-Doc Terminology A/B (BEL-338, N=3, mean ± SE)</text>
+<text class="muted" x="42" y="471">Model: deepseek-v4-flash · Default Translate vs. BEL-322 reqTranslationPrompt Glossary</text>
+<text class="lbl" x="42" y="496">BEL-338 Ofsted (EN→ZH)</text>
+<text class="muted" x="42" y="512">Default</text>
+<rect x="195" y="501" width="66.7" height="16" rx="3" fill="#94a3b8"/>
+<text class="val" x="267.7" y="513">22.2% ± 0.0%</text>
+<text class="muted" x="42" y="536">Domain Prompt</text>
+<rect x="195" y="525" width="300.0" height="16" rx="3" fill="#0f766e"/>
+<text class="val" x="501.0" y="537">100.0% ± 0.0% (+77.8pp)</text>
+<text class="lbl" x="42" y="590">ZH Legal/Tech (ZH→EN)</text>
+<text class="muted" x="42" y="606">Default</text>
+<rect x="195" y="595" width="235.7" height="16" rx="3" fill="#94a3b8"/>
+<text class="val" x="436.7" y="607">78.6% ± 0.0%</text>
+<text class="muted" x="42" y="630">Domain Prompt</text>
+<rect x="195" y="619" width="300.0" height="16" rx="3" fill="#0f766e"/>
+<text class="val" x="501.0" y="631">100.0% ± 0.0% (+21.4pp)</text>
+<line x1="42" y1="686" x2="574" y2="686" class="grid"/>
+<text class="ptitle" x="42" y="708">D2b Structural Fixtures (Real DocCore / DocReader / pdf.js)</text>
+<text class="lbl" x="42" y="730">• ZH/Bilingual DOCX: 4 tables (1 nested, ColSpan+RowSpan), 3 lists, 0 drops</text>
+<text class="lbl" x="42" y="749">• Clean Tagged PDF Control: ColSpan/RowSpan OK, Artifact header/footer filtered, 0 drops</text>
+<text class="lbl" x="42" y="768" fill="#b91c1c">• PROD-D2-04 (Chrome ZH PDF): nested null-MCID /Span drops 38.5% chars</text>
+<text class="lbl" x="42" y="785" fill="#b45309">• PROD-D2-03 (Untagged 2-Col PDF): reading order EN 83.33% / ZH 16.67%</text>
+<rect class="card" x="608" y="428" width="568" height="366"/>
+<text class="ptitle" x="626" y="454">4. BM-Quick Q1 · Mac Quick, Isolated Clipboard &amp; iPhone System Translate</text>
+<text class="muted" x="626" y="471">Real quick-model.js (Chrome CDP) · Real capture.swift (isolated pb) · Real ExtEngine.js</text>
+<text class="lbl" x="626" y="500">Mac Quick Offline UI Latency</text>
+<rect x="858" y="487" width="302" height="20" rx="4" fill="#0f766e" opacity="0.11"/>
+<text class="val" x="866" y="501" fill="#0f766e">P50 3ms / P90 5ms</text>
+<text class="lbl" x="626" y="533">Mac Quick Live BYOK (DeepSeek)</text>
+<rect x="858" y="520" width="302" height="20" rx="4" fill="#2563eb" opacity="0.11"/>
+<text class="val" x="866" y="534" fill="#2563eb">P50 296ms / P90 369ms</text>
+<text class="lbl" x="626" y="566">Save-to-Review Capture Completeness</text>
+<rect x="858" y="553" width="302" height="20" rx="4" fill="#15803d" opacity="0.11"/>
+<text class="val" x="866" y="567" fill="#15803d">7/7 (100%)</text>
+<text class="lbl" x="626" y="599">Isolated Clipboard Core 7/7 Exact</text>
+<rect x="858" y="586" width="302" height="20" rx="4" fill="#15803d" opacity="0.11"/>
+<text class="val" x="866" y="600" fill="#15803d">7/7 (100%) · general pb untouched</text>
+<text class="lbl" x="626" y="632">PROD-Q1-01 (&gt;2 MiB PNG Clipboard)</text>
+<rect x="858" y="619" width="302" height="20" rx="4" fill="#b91c1c" opacity="0.11"/>
+<text class="val" x="866" y="633" fill="#b91c1c">2.48 MiB PNG wiped to 0 items (capture.swift:51,95)</text>
+<text class="lbl" x="626" y="665">iPhone ExtEngine.js (500..16k Live)</text>
+<rect x="858" y="652" width="302" height="20" rx="4" fill="#b91c1c" opacity="0.11"/>
+<text class="val" x="866" y="666" fill="#b91c1c">Unmodified: 75% zero-trunc (PROD-Q1-02)</text>
+<text class="lbl" x="626" y="698">HandoffCore Chunked (500..16k Live)</text>
+<rect x="858" y="685" width="302" height="20" rx="4" fill="#15803d" opacity="0.11"/>
+<text class="val" x="866" y="699" fill="#15803d">Chunked 1,200c: 100% zero-trunc (16/16 offline)</text>
+<text class="lbl" x="626" y="731">iPhone Swift Typecheck (iOS 26 SDK)</text>
+<rect x="858" y="718" width="302" height="20" rx="4" fill="#0f766e" opacity="0.11"/>
+<text class="val" x="866" y="732" fill="#0f766e">PASS (6 Swift files)</text>
+<text class="muted" x="626" y="778">6 real production findings logged: PROD-D2-01..04 + PROD-Q1-01..02 · 100% Silent · Zero general clipboard mutation</text>
+</svg>
