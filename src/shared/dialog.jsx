@@ -32,7 +32,7 @@ const t = (k, fb) => PageText.t(k, fb);
 const STYLE = `
 .ld-mask { position: fixed; inset: 0; z-index: 2147483000; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 24px; }
 .ld-box { background: var(--card-bg, #fff); color: var(--fg, var(--text, #201e1d)); border: 1.5px solid var(--line, var(--border, #dcd3c4)); border-radius: 16px; padding: 18px; width: min(360px, 100%); display: flex; flex-direction: column; gap: 14px; font: inherit; box-shadow: 0 12px 40px rgba(0,0,0,.18); }
-.ld-msg { margin: 0; font-size: 1rem; line-height: 1.5; white-space: pre-line; }
+.ld-msg { margin: 0; font-size: 1rem; line-height: 1.5; white-space: pre-line; text-wrap: pretty; }
 .ld-row { display: flex; gap: 10px; }
 .ld-row .ld-cancel, .ld-row .ld-ok { flex: 1; font: inherit; font-weight: 700; min-height: 44px; border-radius: 999px; cursor: pointer; padding: 10px 14px; }
 .ld-row .ld-cancel { background: none; color: var(--accent-deep, #8c491a); border: 1.5px solid var(--line, var(--border, #dcd3c4)); }

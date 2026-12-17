@@ -2886,6 +2886,19 @@ export function bootShell() {
     try { if (typeof AppListen !== 'undefined' && AppListen.open) AppListen.open('conv'); } catch (_) {}
   }
 
+  // Hydrate avatar, local counts, and engine status before revealing #signed-in so
+  // the first painted Home frame has final geometry without a post-reveal shift.
+  async function hydrateSignedInHome(session) {
+    const dn = LearnAuth.displayName(session);
+    $('who').textContent = dn;
+    $('acct-initials').textContent = ((dn.match(/[A-Za-z0-9]/) || ['·'])[0]).toUpperCase();
+    await Promise.all([
+      paintFirstRun(session).catch(() => {}),
+      paintCounts().catch(() => {}),
+      paintEngineStatus().catch(() => {}),
+    ]);
+  }
+
   async function show(session) {
     const prevSession = currentSession;
     const switched = accountSwitched(prevSession, session);
@@ -2938,7 +2951,8 @@ export function bootShell() {
       try { await switchP; } catch (_) { /* 失败已清槽，状态行会说没领到 */ }
     }
     const claimP = session ? autoClaimGrant().catch(() => { /* 领不到不挡首屏 */ }) : Promise.resolve();
-    try { await paintFirstRun(session); } catch (_) {}
+    if (session) await hydrateSignedInHome(session);
+    else { try { await paintFirstRun(session); } catch (_) {} }
     // paintFirstRun 非 packs 时只判定、不揭屏；这里把首页露出来（屏 2 由它自己露）。
     if (session && firstRunScreen !== 'packs') {
       retireBootPrep();
@@ -3011,12 +3025,6 @@ export function bootShell() {
       await paintCounts();
     }
     if (session) {
-      const dn = LearnAuth.displayName(session);
-      $('who').textContent = dn;
-      // 圆键里那一个字母（2026-10-02）：取邮箱/手机号的首个字母或数字；都没有就一个点，
-      // 免得圆键看起来是坏掉的空框。它只是装饰，可读名来自 #acct 的 aria-label。
-      $('acct-initials').textContent = ((dn.match(/[A-Za-z0-9]/) || ['·'])[0]).toUpperCase();
-      await paintCounts();
       // 播客模式入口是能力门控的（§9.5）：uiLang 能开口才渲染。Fire-and-forget —
       // 计数与登录绝不等一次语音列表加载。
       AppDriving.refreshEntry();

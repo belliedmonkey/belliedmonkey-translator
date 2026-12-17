@@ -2583,7 +2583,7 @@
     "message": "轉寫連線中斷：{why} — 正在重連…"
   },
   "listen_history_empty": {
-    "message": "雙方隨便說，每句定稿後會出現在這裡。判錯了？點 ↔ 換成另一種語言"
+    "message": "點下面的語言鍵開始說話，每句定稿後會出現在這裡。"
   },
   "listen_tr_failed": {
     "message": "譯文失敗 · 重試"

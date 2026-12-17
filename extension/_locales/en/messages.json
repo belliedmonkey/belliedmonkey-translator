@@ -2582,7 +2582,7 @@
     "message": "Transcription connection lost: {why} — reconnecting…"
   },
   "listen_history_empty": {
-    "message": "Just talk, both of you — each finished sentence shows up here. Wrong language? Tap ↔ to switch to the other one"
+    "message": "Tap a language button below to speak — each finished sentence shows up here."
   },
   "listen_tr_failed": {
     "message": "Translation failed · retry"

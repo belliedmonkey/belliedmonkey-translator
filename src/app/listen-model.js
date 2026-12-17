@@ -3156,23 +3156,37 @@ const listenModel = (() => {
   let pipReason = '';
   let subPartialShown = false;   // 条上此刻是不是一个半句（停下时要清掉，否则「粗加工。…」一直挂着 —— 真机读数 2026-09-14）
   let subLastFinalRid = 0;       // 单调行号守卫：慢回来的旧行定稿不得把悬浮条往回覆盖
-  function subShow(orig, tr, isPartial) { if (subOn()) { subPartialShown = !!isPartial; NativeAudio.subtitleShow({ orig: orig || '', tr: tr || '', partial: !!isPartial }); } }
+  function subShow(orig, tr, isPartial) {
+    if (!subOn()) return;
+    const o = orig || '', s = tr || '';
+    if (isPartial && !(LETTER_RE.test(o) || LETTER_RE.test(s))) return;
+    subPartialShown = !!isPartial;
+    NativeAudio.subtitleShow({ orig: o, tr: s, partial: !!isPartial });
+  }
   function subFinal(row) {
     if (!subOn() || !row) return;
     if (!row.tr && !row.sameLang && !row.trErr) return;
     const rid = Number(row.rid) || 0;
-    if (rid > 0 && rid < subLastFinalRid) return;
+    const caps = bridged() ? NativeAudio.audioCaps() : null;
+    // BEL-379: iOS 多行画中画（system === 'unsupported'）按 rid 保序插入历史，慢回来的长句译文不得因短句/同语种先到被静默丢弃；
+    // macOS 单行悬浮条仍保留单调行号守卫（PROD-R2-04），避免旧行把最新一句往回覆盖。
+    const multiLinePip = !!(caps && caps.system === 'unsupported');
+    const isLatest = !(rid > 0 && rid < subLastFinalRid);
+    if (!multiLinePip && !isLatest) return;
     if (rid > subLastFinalRid) subLastFinalRid = rid;
+    const ridField = rid > 0 ? { rid } : {};
     if (row.tr) {
-      subPartialShown = false; NativeAudio.subtitleShow({ orig: row.text, tr: row.tr, partial: false });
-      if (phase === 'listening') NativeAudio.subtitleState('listening');
+      if (isLatest) subPartialShown = false;
+      NativeAudio.subtitleShow(Object.assign({ orig: row.text, tr: row.tr, partial: false }, ridField));
+      if (isLatest && phase === 'listening') NativeAudio.subtitleState('listening');
     } else if (row.sameLang) {
-      subPartialShown = false; NativeAudio.subtitleShow({ orig: row.text, tr: '', partial: false });
-      if (phase === 'listening') NativeAudio.subtitleState('listening');
+      if (isLatest) subPartialShown = false;
+      NativeAudio.subtitleShow(Object.assign({ orig: row.text, tr: '', partial: false }, ridField));
+      if (isLatest && phase === 'listening') NativeAudio.subtitleState('listening');
     } else if (row.trErr) {
-      subPartialShown = false;
-      NativeAudio.subtitleShow({ orig: row.text, tr: haltRowNote(), partial: false });
-      NativeAudio.subtitleState('tr-failed');
+      if (isLatest) subPartialShown = false;
+      NativeAudio.subtitleShow(Object.assign({ orig: row.text, tr: haltRowNote(), partial: false }, ridField));
+      if (isLatest) NativeAudio.subtitleState('tr-failed');
     }
   }
   function subState(state, pct) {
@@ -5074,7 +5088,7 @@ const listenModel = (() => {
       // 空态（§9.6.1.9，2026-10-08）：**还在听**时先给一行「正在听…」，下面才是原来那句说明 ——
       // 第一行要等 3–12s（识别器第一次出字的延迟），这段空白得看得出在干活。
       listeningText: (phase === 'listening' && !sub) ? t('listen_listening', '正在听…') : '',
-      emptyText: sub ? t('subtitle_history_empty', '每句定稿后会出现在这里。') : t('listen_history_empty', '双方随便说，每句定稿后会出现在这里。判错了？点 ↔ 换成另一种语言'),
+      emptyText: sub ? t('subtitle_history_empty', '每句定稿后会出现在这里。') : t('listen_history_empty', '点下面的语言键开始说话，每句定稿后会出现在这里。'),
       title: (sub ? t('subtitle_recent', '最近句子') : t('listen_history', '整句定稿')) + (rows.length ? ' · ' + rows.length : ''),
       queueShown: !!qn,
       queueText: t('listen_read_queue_n', '朗读中 · 还有 {n} 句待读').replace('{n}', String(qn)),

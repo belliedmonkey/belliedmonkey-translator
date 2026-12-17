@@ -320,7 +320,7 @@ function AppShell() {
         {/* 引擎状态行（2026-10-01 设计稿 · 判据 J07/J08）：唯一的前置条件说明位。
             就位时是一行低对比绿摘要；某一样真缺时**原地**变成可点 chip（待办必须前置，
             不再把它扔在页脚 —— 现状那句「还没配语音引擎」在 y≈1275）。 */}
-        <div className="status" id="engine-status">
+        <div className="status" id="engine-status" hidden>
           <span className="status-text" id="engine-status-text"></span>
           <button className="status-chip" id="engine-status-fix" type="button" hidden></button>
         </div>

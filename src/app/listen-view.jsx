@@ -608,7 +608,6 @@ export function ListenView() {
           <div id="app-subs-prep" hidden={mv.prepHidden}>
             <label className="listen-tg">
               <input id="app-subs-capture" type="checkbox" checked={fv.subsCapture} onChange={(e) => listenModel.setSubsCapture(e.target.checked)} />
-              <span className="listen-tg-ico" aria-hidden="true">✓</span>
               <span id="app-subs-capture-label">{t('subtitle_capture_label', '字幕进复习（来源「实时字幕」）')}</span>
             </label>
             <p className="note" id="app-subs-tip">{mv.subsTipText}</p>

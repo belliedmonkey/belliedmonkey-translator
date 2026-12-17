@@ -26,11 +26,15 @@ describe('文案改稿 4（zdhvA）· 逐字', () => {
     }
   });
 
-  test('C-04 空历史：zh_CN 一字不差，兜底串同步，13 个语言都有译文', () => {
-    eq(msg('zh_CN', 'listen_history_empty'), '双方随便说，每句定稿后会出现在这里。判错了？点 ↔ 换成另一种语言');
-    ok(/listen_history_empty', '双方随便说，每句定稿后会出现在这里。判错了？点 ↔ 换成另一种语言'\)/.test(MODEL),
+  test('C-04 空历史：zh_CN 一字不差，兜底串同步，13 个语言都有译文且无过时 ↔', () => {
+    eq(msg('zh_CN', 'listen_history_empty'), '点下面的语言键开始说话，每句定稿后会出现在这里。');
+    ok(/listen_history_empty', '点下面的语言键开始说话，每句定稿后会出现在这里。'\)/.test(MODEL),
       'listen-model.js 的兜底串没跟着改');
-    for (const l of LOCALES) ok(msg(l, 'listen_history_empty').trim(), `${l} 的 listen_history_empty 是空的`);
+    for (const l of LOCALES) {
+      const v = msg(l, 'listen_history_empty');
+      ok(v && v.trim(), `${l} 的 listen_history_empty 是空的`);
+      ok(v.indexOf('↔') < 0, `${l} 的 listen_history_empty 不应残留 ↔`);
+    }
   });
 
   test('C-05 设置页说明：zh_CN 一字不差，兜底串同步', () => {
