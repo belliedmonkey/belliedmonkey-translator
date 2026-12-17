@@ -87,10 +87,20 @@ final class MTSubtitleBar: NSObject, NSWindowDelegate {
     }
 
     /// `subtitle-show {orig, tr, partial}`：最新一句（半句或定稿）。
+    /// 翻译等待期或波动清空的空半句不覆盖当前已显示的字幕（避免退回「正在听系统声音…」占位闪烁）；
+    /// 停机/暂停清屏走 `partial: false` 的显式空串。
     func show(_ body: [String: Any]) {
-        orig = body["orig"] as? String ?? ""
-        tr = body["tr"] as? String ?? ""
-        partial = (body["partial"] as? Bool) ?? false
+        let incomingOrig = body["orig"] as? String ?? ""
+        let incomingTr = body["tr"] as? String ?? ""
+        let incomingPartial = (body["partial"] as? Bool) ?? false
+        let meaningful = { (s: String) -> Bool in s.rangeOfCharacter(from: .alphanumerics) != nil }
+        if incomingPartial && !meaningful(incomingOrig) && !meaningful(incomingTr)
+            && (meaningful(orig) || meaningful(tr)) {
+            return
+        }
+        orig = incomingOrig
+        tr = incomingTr
+        partial = incomingPartial
         render()
     }
 

@@ -2582,7 +2582,7 @@
     "message": "Transkriptionsverbindung unterbrochen: {why} — verbinde neu…"
   },
   "listen_history_empty": {
-    "message": "Sprecht einfach beide — jeder fertige Satz erscheint hier. Falsche Sprache? Mit ↔ zur anderen wechseln"
+    "message": "Tippe unten auf eine Sprache zum Sprechen — jeder fertige Satz erscheint hier."
   },
   "listen_tr_failed": {
     "message": "Übersetzung fehlgeschlagen · erneut"

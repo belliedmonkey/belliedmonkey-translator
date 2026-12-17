@@ -181,28 +181,45 @@ function patchViewController(sharedDir) {
   // own page; auto-read is a feature, not third-party abuse.
   const MEDIA_LINE = 'mediaTypesRequiringUserActionForPlayback';
   const VDL_ANCHOR = 'super.viewDidLoad()\n\n        self.webView.navigationDelegate = self';
+  const IOS_CANVAS_MARK = 'mtFresh.underPageBackgroundColor = mtCanvas';
+  const IOS_CANVAS_LINES = (
+    '        let mtCanvas = UIColor { $0.userInterfaceStyle == .dark\n'
+    + '            ? UIColor(red: 42 / 255, green: 33 / 255, blue: 28 / 255, alpha: 1)\n'
+    + '            : UIColor(red: 245 / 255, green: 234 / 255, blue: 216 / 255, alpha: 1) }\n'
+    + '        self.view.backgroundColor = mtCanvas\n'
+    + '        let mtFresh = WKWebView(frame: self.webView.frame, configuration: mtConf)\n'
+    + '        mtFresh.isOpaque = false\n'
+    + '        mtFresh.backgroundColor = mtCanvas\n'
+    + '        mtFresh.scrollView.backgroundColor = mtCanvas\n'
+    + '        if #available(iOS 15.0, *) { mtFresh.underPageBackgroundColor = mtCanvas }'
+  );
   if (src.includes(MEDIA_LINE)) {
-    notes.push('media gate already patched');
+    if (!src.includes(IOS_CANVAS_MARK) && src.includes('let mtFresh = WKWebView(frame: self.webView.frame, configuration: mtConf)')) {
+      src = src.replace(
+        '        let mtFresh = WKWebView(frame: self.webView.frame, configuration: mtConf)',
+        IOS_CANVAS_LINES);
+      notes.push('media gate already patched · ios canvas upgraded');
+    } else {
+      notes.push('media gate already patched');
+    }
   } else if (src.includes(VDL_ANCHOR)) {
     src = src.replace(VDL_ANCHOR,
       'super.viewDidLoad()\n\n'
       + '#if os(iOS)\n'
       + '        // Patched by scripts/sync-app-assets.js — lift the media user-gesture\n'
-      + '        // gate. The storyboard web view copied its configuration at init, so it\n'
-      + '        // must be recreated with the configuration the review page needs:\n'
-      + '        // speech playback is "tap → async fetch → play()", which the default\n'
-      + '        // policy rejects; auto-read is a feature here.\n'
+      + '        // gate and paint the Organic light/dark canvas before the first HTML frame\n'
+      + '        // composites so cold launch never flashes opaque white or wrong status bar ink.\n'
       + '        let mtConf = WKWebViewConfiguration()\n'
       + '        mtConf.allowsInlineMediaPlayback = true\n'
       + '        mtConf.mediaTypesRequiringUserActionForPlayback = []\n'
-      + '        let mtFresh = WKWebView(frame: self.webView.frame, configuration: mtConf)\n'
+      + IOS_CANVAS_LINES + '\n'
       + '        mtFresh.autoresizingMask = [.flexibleWidth, .flexibleHeight]\n'
       + '        self.webView.superview?.addSubview(mtFresh)\n'
       + '        self.webView.removeFromSuperview()\n'
       + '        self.webView = mtFresh\n'
       + '#endif\n\n'
       + '        self.webView.navigationDelegate = self');
-    notes.push('media gate patched (web view recreated)');
+    notes.push('media gate + ios canvas patched (web view recreated)');
   } else {
     notes.push('media gate: viewDidLoad anchor missing');
   }
@@ -1590,34 +1607,49 @@ function patchMacStoryboardXml(src) {
 function patchIosWebViewStoryboard(appRoot) {
   const f = path.join(appRoot, 'iOS (App)', 'Base.lproj', 'Main.storyboard');
   if (!fs.existsSync(f)) return 'no iOS storyboard';
-  let xml = fs.readFileSync(f, 'utf8');
-  if (xml.includes('<!-- mt-duo-webview-pin -->')) return 'iOS storyboard webView already pinned';
-  const oldRe = /<wkWebView contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="([^"]+)">/;
-  const m = xml.match(oldRe);
-  if (!m) {
-    if (/mt-duo-wv-lead/.test(xml)) return 'iOS storyboard webView already pinned';
-    return 'iOS storyboard webView: fixedFrame 锚点未命中（模板可能已变）';
+  const src = fs.readFileSync(f, 'utf8');
+  let xml = src;
+  const notes = [];
+  if (xml.includes('<!-- mt-duo-webview-pin -->') || /mt-duo-wv-lead/.test(xml)) {
+    notes.push('iOS storyboard webView already pinned');
+  } else {
+    const oldRe = /<wkWebView contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="([^"]+)">/;
+    const m = xml.match(oldRe);
+    if (!m) return 'iOS storyboard webView: fixedFrame 锚点未命中（模板可能已变）';
+    const vid = m[1];
+    const parentM = xml.match(/<view key="view"[^>]*\bid="([^"]+)"/);
+    const parentId = parentM ? parentM[1] : '8bC-Xf-vdC';
+    xml = xml.replace(oldRe,
+      `<!-- mt-duo-webview-pin -->\n                            <wkWebView contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="${vid}">`);
+    if (!xml.includes('<!-- mt-duo-webview-constraints -->')) {
+      const constraints =
+        `                        <!-- mt-duo-webview-constraints -->\n`
+        + `                        <constraints>\n`
+        + `                            <constraint firstItem="${vid}" firstAttribute="leading" secondItem="${parentId}" secondAttribute="leading" id="mt-duo-wv-lead"/>\n`
+        + `                            <constraint firstItem="${vid}" firstAttribute="trailing" secondItem="${parentId}" secondAttribute="trailing" id="mt-duo-wv-trail"/>\n`
+        + `                            <constraint firstItem="${vid}" firstAttribute="top" secondItem="${parentId}" secondAttribute="top" id="mt-duo-wv-top"/>\n`
+        + `                            <constraint firstItem="${vid}" firstAttribute="bottom" secondItem="${parentId}" secondAttribute="bottom" id="mt-duo-wv-bot"/>\n`
+        + `                        </constraints>\n`;
+      const marker = '                        <viewLayoutGuide key="safeArea"';
+      if (!xml.includes(marker)) return '✗ iOS storyboard: safeArea 锚点缺失';
+      xml = xml.replace(marker, constraints + marker);
+    }
+    notes.push('iOS storyboard webView pinned to scene');
   }
-  const vid = m[1];
-  const parentM = xml.match(/<view key="view"[^>]*\bid="([^"]+)"/);
-  const parentId = parentM ? parentM[1] : '8bC-Xf-vdC';
-  xml = xml.replace(oldRe,
-    `<!-- mt-duo-webview-pin -->\n                            <wkWebView contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="${vid}">`);
-  if (!xml.includes('<!-- mt-duo-webview-constraints -->')) {
-    const constraints =
-      `                        <!-- mt-duo-webview-constraints -->\n`
-      + `                        <constraints>\n`
-      + `                            <constraint firstItem="${vid}" firstAttribute="leading" secondItem="${parentId}" secondAttribute="leading" id="mt-duo-wv-lead"/>\n`
-      + `                            <constraint firstItem="${vid}" firstAttribute="trailing" secondItem="${parentId}" secondAttribute="trailing" id="mt-duo-wv-trail"/>\n`
-      + `                            <constraint firstItem="${vid}" firstAttribute="top" secondItem="${parentId}" secondAttribute="top" id="mt-duo-wv-top"/>\n`
-      + `                            <constraint firstItem="${vid}" firstAttribute="bottom" secondItem="${parentId}" secondAttribute="bottom" id="mt-duo-wv-bot"/>\n`
-      + `                        </constraints>\n`;
-    const marker = '                        <viewLayoutGuide key="safeArea"';
-    if (!xml.includes(marker)) return '✗ iOS storyboard: safeArea 锚点缺失';
-    xml = xml.replace(marker, constraints + marker);
+  // Adaptive background on root view so the brief window between LaunchScreen and viewDidLoad
+  // stays dark in Dark Mode instead of flashing white.
+  if (!/key="backgroundColor"/.test(xml)) {
+    const safeLine = /(<viewLayoutGuide key="safeArea"[^>]*\/>)/;
+    if (safeLine.test(xml)) {
+      xml = xml.replace(safeLine,
+        '$1\n                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>');
+      notes.push('root adaptive backgroundColor patched');
+    }
+  } else {
+    notes.push('root backgroundColor already set');
   }
-  fs.writeFileSync(f, xml);
-  return 'iOS storyboard webView pinned to scene';
+  if (xml !== src) fs.writeFileSync(f, xml);
+  return notes.join(' · ');
 }
 
 function patchMacWindow(sharedDir) {

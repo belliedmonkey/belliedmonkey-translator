@@ -1481,12 +1481,15 @@ var ListenCore = (() => {
       const dt = nowFn() - le.at;
       const exactSame = tn === le.norm;
       const revSame = sameRevisionText(le.text, text);
-      // BEL-346 (B-16): 当上一行来自前导纯标点（如 ".."）触发的 partial 整句补救（le.rescued=true）时，
-      // 紧随其后 5ms–3.5s 到达的真实正式 final 分片（t0/t1 属于正文、不与 ".." 的伪区间重叠）会被
-      // 完整包含在 le.norm 内（含尾部短片如 "customs duties."），必须按文本包含去重，绝不信任伪时间戳。
+      // BEL-346 (B-16) / BEL-379: 当上一行来自前导纯标点（如 ".."）触发的 partial 整句补救（le.rescued=true）时，
+      // 紧随其后 5ms–3.5s 到达的真实正式 final 分片（含 3 字符句首前缀如 "The " 以及尾部短片如 "customs duties."）
+      // 会完整落在 le.norm 内，必须按文本前缀/包含去重，绝不信任伪时间戳或重新填满 pending 闪出截断半句。
+      const rescuedPrefixCover = !!(le.rescued && !crossLocale && dt <= DUP_RECENT_MS
+        && tn.length >= 1 && le.norm.startsWith(tn));
       const rescuedTailCover = !!(le.rescued && !crossLocale && dt <= DUP_RECENT_MS
         && tn.length >= SEG_DUP_MIN && (le.norm.includes(tn) && (alignWords(text).length >= 2 || tn.length >= 6)));
-      if (!exactSame && !revSame && !rescuedTailCover) return { action: 'keep', text };
+      const rescuedCover = rescuedPrefixCover || rescuedTailCover;
+      if (!exactSame && !revSame && !rescuedCover) return { action: 'keep', text };
       const isLong = (!NOSPACE_SCRIPT.test(String(text || '')) && alignWords(text).length >= 3) || tn.length >= 8;
       if (crossLocale && !isLong) return { action: 'keep', text };
       const leHasTs = !le.rescued && Number.isFinite(le.t0) && Number.isFinite(le.t1) && le.t1 > le.t0;
@@ -1494,13 +1497,13 @@ var ListenCore = (() => {
       const disjoint = !!(r && leHasTs && r.t0 >= le.t1);
       // 明确分隔的真实复述：短词只要不交叠即保留；长句若音频不交叠且墙钟间隔 >2s（或音频相距 ≥1s），视为真复述保留。
       if (disjoint && (!isLong || dt > 2000 || r.t0 >= le.t1 + DUP_SEP_MS)) return { action: 'keep', text };
-      const recentMatch = dt <= DUP_RECENT_MS && (revSame || rescuedTailCover || (exactSame && isLong));
+      const recentMatch = dt <= DUP_RECENT_MS && (revSame || rescuedCover || (exactSame && isLong));
       if (!tsOverlap && !recentMatch) return { action: 'keep', text };
       if (tn.startsWith(le.norm) && tn.length > le.norm.length) {
         const tail = text.slice(rawIndexAfterNorm(text, le.norm.length)).replace(LEAD_PUNCT, '').trim();
         return tail ? { action: 'trim', text: tail } : { action: 'drop', text: '' };
       }
-      if (rescuedTailCover && le.norm.includes(tn)) return { action: 'drop', text: '' };
+      if (rescuedCover && le.norm.includes(tn)) return { action: 'drop', text: '' };
       const peeled = peelCommittedPrefix(le.text, text);
       if (!peeled || normDupText(peeled) === tn) return { action: 'drop', text: '' };
       return { action: 'trim', text: peeled };

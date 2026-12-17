@@ -65,9 +65,10 @@ enum MTLidPolicy {
         }
         if abs(sc.llr) < effThr { return nil }
         let pick = sc.llr >= 0 ? (i.langs.first ?? sc.top) : (i.langs.count > 1 ? i.langs[1] : sc.top)
-        // **换判**：已有判词时要另过一道 —— 2 s 窗 |LLR| ≥ 6。
+        // 换判门槛：最新 2 s 窗须与主窗同向且 |LLR| ≥ changeThreshold（防反向强分数误放行换判）。
         if !i.lastDecided.isEmpty && pick != i.lastDecided {
-            guard let s2 = i.scores(changeCap), abs(s2.llr) >= changeThreshold else { return nil }
+            guard let s2 = i.scores(changeCap),
+                  (sc.llr >= 0 ? s2.llr >= changeThreshold : s2.llr <= -changeThreshold) else { return nil }
         }
         if pick == i.lastDecided { return nil }
         return (pick, sc.llr, cap, effThr)
@@ -117,9 +118,9 @@ final class MTEcapaLid {
 
     // 流式状态
     private var mel = [Float]()               // 累积的 [frames × 60]，**原始 mel 能量**（未取对数）
-                                              // —— dB 与 80 dB 下限是**整段**一起做的（frontend.py 如此），
-                                              // 判定时对当前全部帧做一遍，不能逐帧做（下限依赖整段最大值）。
+                                              // —— dB 与 80 dB 下限在判定窗口上整段计算。
     private var melFrames = 0
+    private let maxMelFrames = 600            // 保留最近 6 s 滚动窗（覆盖 4 s 主窗并避免长句内存无限增长）
     private var tail = [Float]()              // 不足一帧的剩余样本
     private var fedSamples = 0                // 已消化的样本总数（定帧数用）
     private var speechSamples: Int64 = 0      // 累计话音样本（诊断）
@@ -275,6 +276,7 @@ final class MTEcapaLid {
             mel.append(contentsOf: frameMel(win)); melFrames += 1; frameCount += 1
             i += HOP
         }
+        trimMel()
         tail = []
         let d = judge(force: true)
         // **每句结束就把累积清掉**（与 whisper 那条路 `MTDeviceLid.finish` 清 `buf` 同理）：
@@ -315,7 +317,15 @@ final class MTEcapaLid {
             frameCount += 1
             i += HOP
         }
+        trimMel()
         tail = Array(data[i...])
+    }
+
+    private func trimMel() {
+        guard melFrames > maxMelFrames else { return }
+        let drop = melFrames - maxMelFrames
+        mel.removeFirst(drop * NMELS)
+        melFrames = maxMelFrames
     }
 
     /// **只记录用**的开关（2026-10-08，用户 15:35）：开时每次判定顺带把**每一档窗长**的 LLR 都算出来，
@@ -326,19 +336,22 @@ final class MTEcapaLid {
     /// 本句两路的 partial **改写次数**（由 `MTDeviceLid` 喂进来）—— 轻量修正用（用户拍板 ③）。
     var rewrites: [String: Int] = [:]
 
-    /// 某一档窗长的两门结果：LLR（langs[0] − langs[1]）+ 各自的 log 概率 + 最高门。
+    /// 某一档窗长的两门结果：取**最近 `capFrames` 帧**（尾部滚动窗），避免跨句未切段时
+    /// 停留在上一句开头前缀导致 `zh→en` 锁死；单句 ≤4 s 时与整段一致。
     private func scores(capFrames: Int) -> (llr: Float, pa: Float, pb: Float, top: String)? {
         guard let model, capFrames >= 10, capFrames <= melFrames else { return nil }
+        let startFrame = melFrames - capFrames
+        let base = startFrame * NMELS
         let n = capFrames * NMELS
         var feat = [Float](repeating: 0, count: n)
-        for i in 0..<n { feat[i] = 10.0 * log10(max(mel[i], 1e-10)) }
+        for i in 0..<n { feat[i] = 10.0 * log10(max(mel[base + i], 1e-10)) }
         if let mx = feat.max() {
             let floorDb = mx - 80.0
             for i in 0..<n where feat[i] < floorDb { feat[i] = floorDb }
         }
         guard let arr = try? MLMultiArray(shape: [1, NSNumber(value: capFrames), NSNumber(value: NMELS)],
                                           dataType: .float32) else { return nil }
-        feat.withUnsafeBufferPointer { src in
+        _ = feat.withUnsafeBufferPointer { src in
             memcpy(arr.dataPointer, src.baseAddress!, n * MemoryLayout<Float>.size)
         }
         let tModel = Date()
@@ -386,7 +399,7 @@ final class MTEcapaLid {
     /// 这里只负责「从当前帧数算得出哪一档的分数」和记账（trace / lastLLR / lastDecided）。
     private func judge(force: Bool) -> Decision? {
         debugInfo = "enter"
-        guard let model else { debugInfo = "no-model"; return nil }
+        guard model != nil else { debugInfo = "no-model"; return nil }
         let speechSec = Double(speechSamples) / Double(SR)
         judgeCount += 1
         judgeSeq += 1

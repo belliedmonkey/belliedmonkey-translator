@@ -67,6 +67,14 @@ struct LidPolicyTest {
         ok(decide(last: ZH, fed: 32000, llr: [32000: -7.0], top: "nn").map { $0.0 } == TH,
            "top 是第三门 ⇒ 仍只可能在 langs[0] / langs[1] 里")
 
+        print("L-07 · 换判 2 s 窗必须与主窗同向（BEL-379：反向强 LLR 不得误放行换判）")
+        ok(decide(last: ZH, fed: 64000, llr: [32000: 14.0, 64000: -9.8]) == nil,
+           "4 s 窗判 th (-9.8) 但最新 2 s 窗强判 zh (+14.0) ⇒ 方向相反，不得换判")
+        ok(decide(last: TH, fed: 64000, llr: [32000: -14.0, 64000: 9.8]) == nil,
+           "4 s 窗判 zh (+9.8) 但最新 2 s 窗强判 th (-14.0) ⇒ 方向相反，不得换判")
+        ok(decide(last: ZH, fed: 64000, llr: [32000: -6.0, 64000: -5.0]).map { $0.0 } == TH,
+           "4 s 窗判 th (-5.0) 且最新 2 s 窗同向判 th (-6.0) ⇒ 正常换判")
+
         print("\n" + (fails == 0 ? "✓ L-01…L-06 全过（\(passes) 条）" : "✗ \(fails) 条红 / \(passes) 条绿"))
         exit(fails == 0 ? 0 : 1)
     }
