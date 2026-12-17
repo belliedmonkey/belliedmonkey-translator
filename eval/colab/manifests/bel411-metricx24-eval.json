@@ -1,0 +1,31 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel411-metricx24-bm-bench-eval",
+  "linear": "BEL-411",
+  "mode": "eval",
+  "target": "commercial_shippable",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "base_models": [],
+  "reward_models": [
+    {
+      "name": "google/metricx-24-hybrid-large-v2p6-bfloat16",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "google/metricx-24-hybrid-xl-v2p6-bfloat16",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    }
+  ],
+  "datasets": [
+    {
+      "name": "BM-Bench M2 frozen (Wikipedia CC BY-SA 4.0 + FLEURS CC BY 4.0 + ASCEND CC BY-SA 4.0)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public",
+      "note": "Read-only offline evaluation of frozen M2/M2b translation outputs; CC-BY-SA slices are never shipped as trained weights."
+    }
+  ],
+  "teachers": []
+}
