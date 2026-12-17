@@ -147,14 +147,57 @@ var TranslationCore = (() => {
   // returns false there and behaviour is unchanged. See docs/interaction-spec.md.
   const SCRIPT_OF_TARGET = [
     // order matters: ja before zh, because Japanese text also contains Han.
-    { test: /^ja\b/i, has: /[\p{Script=Hiragana}\p{Script=Katakana}]/u },
-    { test: /^ko\b/i, has: /\p{Script=Hangul}/u },
-    { test: /^zh\b/i, has: /\p{Script=Han}/u, notAlso: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u },
+    // `has` requires a script unique to the language (kana for ja so pure Chinese
+    // never matches ja); `native` counts all native letters once `has` passes
+    // (including Kanji inside Japanese sentences).
+    { test: /^ja\b/i, has: /[\p{Script=Hiragana}\p{Script=Katakana}]/u,
+      native: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu },
+    { test: /^ko\b/i, has: /\p{Script=Hangul}/u,
+      native: /\p{Script=Hangul}/gu },
+    { test: /^zh\b/i, has: /\p{Script=Han}/u,
+      native: /\p{Script=Han}/gu,
+      notAlso: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u },
   ];
   // Anything that is Latin for mechanical reasons rather than linguistic ones. Left in,
   // a single @handle or t.co link makes a pure-Chinese tweet look bilingual.
   const NON_LINGUISTIC = /https?:\/\/\S+|\bwww\.\S+|[@#][\w一-鿿]+|\b[\w.+-]+@[\w.-]+\.\w+\b/gu;
   const FOREIGN_RUN = /\p{Letter}+/gu;
+  const LATIN_WORD = /^\p{Script=Latin}+$/u;
+  const PROPER_OR_IDENT_WORD = /[A-Z]/;
+  const PHRASE_SEP = /[,，、;；:：.。!?！？()（）[\]【】""''「」『』/\\|]+/;
+  // Embedded technical brand/identifier guard (BEL-431 / PROD-W2-02):
+  // When a non-Latin target paragraph is overwhelmingly native (>=16 target letters,
+  // foreign <=42% of total letters), 1-3 isolated Latin technical terms/identifiers
+  // (e.g. Kubernetes, TypeScript + WebAssembly, SpeechAnalyzer) must not force a
+  // redundant translation request. Multi-word contiguous Latin spans must be
+  // proper-noun/identifier shaped (every word carries an uppercase letter) so
+  // ordinary English clauses ("never give up", "Hello my friend") still translate.
+  const NATIVE_TECH_MIN_TARGET = 16;
+  const NATIVE_TECH_MAX_FOREIGN_RATIO = 0.42;
+  const NATIVE_TECH_MAX_WORDS = 3;
+
+  function isIsolatedLatinTechTerms(body, nativeRe, targetLetters, foreign, foreignRuns) {
+    if (targetLetters < NATIVE_TECH_MIN_TARGET) return false;
+    if (foreignRuns.length === 0 || foreignRuns.length > NATIVE_TECH_MAX_WORDS) return false;
+    if (foreign / (targetLetters + foreign) > NATIVE_TECH_MAX_FOREIGN_RATIO) return false;
+    for (let i = 0; i < foreignRuns.length; i++) {
+      if (!LATIN_WORD.test(foreignRuns[i])) return false;
+    }
+    const segments = body.split(nativeRe);
+    for (let i = 0; i < segments.length; i++) {
+      const seg = segments[i];
+      if (!seg) continue;
+      const phrases = seg.split(PHRASE_SEP);
+      for (let j = 0; j < phrases.length; j++) {
+        const words = phrases[j].match(FOREIGN_RUN);
+        if (!words || words.length <= 1) continue;
+        for (let k = 0; k < words.length; k++) {
+          if (!PROPER_OR_IDENT_WORD.test(words[k])) return false;
+        }
+      }
+    }
+    return true;
+  }
 
   function isAlreadyTargetLanguage(text, targetLang) {
     if (typeof text !== 'string' || !text.trim() || !targetLang) return false;
@@ -163,15 +206,16 @@ var TranslationCore = (() => {
     const body = text.replace(NON_LINGUISTIC, ' ');
     if (!rule.has.test(body)) return false;         // no target script at all → translate
     if (rule.notAlso && rule.notAlso.test(body)) return false; // zh target, kana/Hangul present → not Chinese
-    // Count letters NOT in the target script. Digits, punctuation, whitespace and emoji
-    // are not letters, so they never count either way.
+    // Count native-script letters and foreign-script runs separately so adjacent
+    // script transitions without spaces and Kanji inside Japanese prose are measured
+    // accurately. Digits, punctuation, whitespace and emoji are not letters.
+    const nativeMatches = body.match(rule.native);
+    const targetLetters = nativeMatches ? nativeMatches.length : 0;
+    const foreignRuns = body.replace(rule.native, ' ').match(FOREIGN_RUN) || [];
     let foreign = 0;
-    for (const run of body.match(FOREIGN_RUN) || []) {
-      if (!rule.has.test(run)) foreign += run.length;
-    }
-    // A few foreign words are enough to make the paragraph worth translating — that is
-    // the "at least some words are in another language" half of the rule.
-    return foreign < FOREIGN_LETTER_FLOOR;
+    for (let i = 0; i < foreignRuns.length; i++) foreign += foreignRuns[i].length;
+    if (foreign < FOREIGN_LETTER_FLOOR) return true;
+    return isIsolatedLatinTechTerms(body, rule.native, targetLetters, foreign, foreignRuns);
   }
   const FOREIGN_LETTER_FLOOR = 8;
 
