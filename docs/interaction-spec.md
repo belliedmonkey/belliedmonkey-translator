@@ -2819,7 +2819,7 @@ App（iPhone / iPad / Mac）与浏览器扩展（桌面 Chrome / Firefox / Safar
 
 | 形态 | 触发条件 | 导航与交互规则 |
 |---|---|---|
-| **窄（Mobile）** | iPhone、iPad 分屏 / Slide Over、Mac 缩窗、Safari iOS 扩展 **< 720px** | 主屏 = 1 张共享额度卡（`<GrantCard withDetailLink />`）+ BEL-231 五组卡片（`语言` / `朗读与复习` / `功能` / `账号与数据` / `关于`）；点击行下钻子页，顶栏为无箭头「返回」+ 大标题；命中区 ≥ 44pt；开关 51×31。 |
+| **窄（Mobile）** | iPhone、iPad 分屏 / Slide Over、Mac 缩窗、Safari iOS 扩展 **< 720px** | 主屏 = 1 张共享额度卡（`<GrantCard withDetailLink />`）+ BEL-231 五组卡片（`语言` / `朗读与复习` / `功能` / `账号与数据` / `关于`）；点击行下钻子页，顶栏为带 `‹` 箭头（`aria-hidden="true"`）的「返回」+ 大标题；命中区 ≥ 44pt；开关 51×31。 |
 | **宽 · iPad** | iPad 全屏 **≥ 720px**（触控口径） | 左 220px 五顶侧栏 + 右侧单 pane（所有 `.sec` 常量挂载，只切派生 `hidden`，守 §10.4）；**不依赖 hover**；命中区 ≥ 44pt；`<select>` 原生弹层；保留 Wave 0B r3 诊断三卡（`#sec-diag`）。 |
 | **宽 · Mac** | Mac 窗口 **≥ 720px**（指针口径） | 同宽窗五顶侧栏骨架；支持 hover 态；40×24 桌面开关（保留 ≥44px 行命中区）；Mac 专属能力门控卡收口于「功能」组。 |
 | **扩展 Options** | 桌面浏览器 **≥ 720px** + Safari iOS **< 720px** | 与 App 100% 同源 `SettingsShell`（默认宽窗落地引擎页、侧栏高亮「功能」；窄屏落地五组主屏）；浏览器专属「显示样式」卡收口于「功能」末尾并带「浏览器扩展专属」分组眉；锚点（`#sync` / `#learn` / `#stt` / `#tts` / `#review` / `#grant` / `#engine*`）切换目标 pane 后再滚动聚焦。 |
@@ -2886,6 +2886,19 @@ App（iPhone / iPad / Mac）与浏览器扩展（桌面 Chrome / Firefox / Safar
    - 位于 `#engine-status` 下方、主角双卡 `.heroes` 之上，默认 `hidden`，仅当直装版检测到 `latest > current` 且用户未忽略该版本时展示；
    - 使用低噪单行卡片与次级/文字按钮（「下载更新」`.secondary` + 「忽略此版本」`.link`），**绝不使用实心主按钮**（严守首页 J03 折叠线以内实心 CTA 仅有听译/字幕两位主角），不弹窗、不抢焦点；
    - 窄屏（`<720px`）文字与按钮自动纵排折行无溢出；浅色与暖棕深色（`#2a211c`）下对比度均满足 WCAG AA。
+
+## iPhone 393px 设置页与首页微调（BEL-380 · 2026-12-17）
+
+唯一断点仍是 **`720px`**（`@media (max-width: 719.98px)` / `@media (min-width: 720px)`），覆盖全部三形态（窄 `< 720px` iPhone / 分屏 / 窄窗；宽 · iPad `≥ 720px` 触控；宽 · Mac 与桌面扩展 `≥ 720px` 指针）：
+
+| 项目 | 窄（`< 720px`：iPhone / 分屏 / 窄窗） | 宽 · iPad（`≥ 720px` 触控） | 宽 · Mac / 扩展桌面（`≥ 720px` 指针） |
+|---|---|---|---|
+| **1. 切换引擎同步清模型** | 共享 `EngineFields.modelOnEngineSwitch` + `engine-fields-view`：任一引擎下拉（`#notes-provider` / `#provider` / `#explain-provider` / `#tts-engine` / `#stt-engine`）切换不同引擎时，同步清空旧引擎残留模型名与自定义接口地址并落盘（placeholder 立即切为新引擎默认模型），**绝不覆写 `*KeyOwner`**（守 BEL-352）；同一引擎未变时保留已填自定义模型。双 flavor（global / china）一致。 | 同规则（双端同源）。 | 同规则（双端同源）。 |
+| **2. 一键配置与 URL 占位符防裁切** | `.qs-row` 竖排（标签在上、控件 100% 全宽、`flex: 0 0 auto`、`min-height: 44px`），`393px` 下平台名（`QwenCloud · maas.qwencloudapi.com`）与 API Key 占位符完整可见；`input[type="url"]` 保持 `font-size: max(16px, 1rem)` 防 iOS 聚焦缩放，占位符收 `12px` + `text-overflow: ellipsis` 完整展示示例地址。 | `.qs-row` 维持横排、`min-height: 44px` 触控命中区、不依赖 hover；下拉与占位符保留 `text-overflow: ellipsis` 兜底。 | 同宽版横排与省略号兜底，支持指针 hover 态。 |
+| **3. 软键盘 / iOS 浮动工具栏避让** | 共享 `src/shared/settings/keyboard-clearance.js`（挂载于 `SettingsShell`）：聚焦引擎或一键输入框时置位 `data-kb-open="1"` 与 `--kb-pad` 底部可滚缓冲，并按 `visualViewport`（含 iOS `^ v ✓` 浮动工具栏保守避让）最小量滚动，让当前输入框与伴随「测试连接 / 一键配好」按钮（如 `#btn-test-notes`）共同落在键盘条上方、输入框不顶出顶栏安全区；失焦延迟 `250ms` 清除缓冲避免直点测试钮被 blur 吞掉。 | 仅当软键盘弹出（`baselineHeight - visualViewport.height ≥ 100px`）时启用同套避让；外接实体键盘时零操作无跳动。 | 桌面指针设备（`kbHeight < 100`）零操作，绝无多余跳动。 |
+| **4a. 「试听一句」即时收尾** | WebAudio 路径（`LearnTTS.audibleDurationOf`）剔除云端 TTS 尾随静音并以 `AudioContext.currentTime` 硬件时钟守卫 `done`；原生 `MTSpeechChunkBox` 追踪 `audibleFrames`、裁整句尾随静音并在 `pending <= 0` 时即刻 `settle()`；设置页清理 15s 兜底计时器。语音念完即清「播放中」并恢复按钮可用（不再拖尾 2–2.5s）。 | 同规则（双端同源）。 | 同规则（双端同源）。 |
+| **4b. 窄屏子页「返回」箭头** | `#settings-subpage-back` 左侧渲染 `<span className="back-chev" aria-hidden="true">‹</span>`，保持可访问名仍为「返回」、字号 `17px`、命中区 `≥ 44pt`、不破坏 BEL-334/335 光学位移。 | 宽屏不显示 `#settings-subpage-head`（使用 `#settings-wide-crumb` 与 `#settings-page-back`）。 | 同宽屏规则。 |
+| **4c. 首页「今天待复习」入首屏** | `< 720px` 下收紧 `#signed-in` 纵向节奏（状态行、空 `.heroes-need` 零底距、两张主角卡保持 J15 等高常量 `204px`、`.today` 按钮统一 `≥ 44pt`），`393×852` 首屏完整容纳「今天待复习」卡且不触底栏安全区。 | `≥ 720px` 保持双列并排 `220px` 主角卡与 ≥ 44pt 触控 CTA。 | `≥ 720px` 保持双列并排 `220px` 主角卡与 30px 指针 CTA。 |
 
 
 

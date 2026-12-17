@@ -60,6 +60,16 @@ export function labelOf(e, t) {
 // 本机引擎（设备内置转写 / 设备内置朗读）：由 type 推导，不加布尔字段（domain-design §7）。
 export function isDevice(e) { return !!(e && typeof e.type === 'string' && e.type.indexOf('device-') === 0); }
 
+// BEL-380：换引擎时清空旧引擎残留的模型名（防止把免费额度或上一厂商的 model 带到新引擎触发 400）；
+// 同一引擎未变时保留用户已填的自定义模型。
+export function modelOnEngineSwitch(prevId, nextId, currentModel) {
+  const prev = String(prevId || '');
+  const next = String(nextId || '');
+  const cur = String(currentModel || '').trim();
+  if (prev === next) return { value: cur, cleared: false };
+  return { value: '', cleared: !!cur };
+}
+
 export function visibility(entry) {
   const e = entry || null;
   if (!e) return { key: false, baseUrl: false, model: false, basePlaceholder: '', modelPlaceholder: '' };
@@ -292,5 +302,5 @@ export function injectStyle(doc) {
 }
 
 export default {
-  labelOf, visibility, populate, SLOTS, isDevice, fieldLabels, engineSummaryStatus, STYLE, injectStyle,
+  labelOf, visibility, populate, SLOTS, isDevice, modelOnEngineSwitch, fieldLabels, engineSummaryStatus, STYLE, injectStyle,
 };

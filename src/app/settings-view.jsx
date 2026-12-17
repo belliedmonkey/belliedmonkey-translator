@@ -211,6 +211,10 @@ export default function SettingsView() {
   const notesClearedRef = useRef(false);
   const explainClearedRef = useRef(false);
   const sttClearedRef = useRef(false);
+  const ttsModelClearedRef = useRef(false);
+  const notesModelClearedRef = useRef(false);
+  const explainModelClearedRef = useRef(false);
+  const sttModelClearedRef = useRef(false);
   const tRef = useRef(t);
   tRef.current = t;
 
@@ -282,7 +286,7 @@ export default function SettingsView() {
     return [
       {
         ref: ttsCoreRef, handleRef: ttsCoreHandleRef, slot: 'tts', rowPrefix: 'tts',
-        clearedRef: ttsClearedRef,
+        clearedRef: ttsClearedRef, modelClearedRef: ttsModelClearedRef,
         entries: () => Registry.ttsEngines() || [],
         deviceOk: () => typeof NativeSpeech !== 'undefined' && NativeSpeech.available(),
         sentinel: () => ({ value: '', text: t('tts_engine_none', '未配置（不朗读）') }),
@@ -295,7 +299,7 @@ export default function SettingsView() {
       },
       {
         ref: notesCoreRef, handleRef: notesCoreHandleRef, slot: 'notes', rowPrefix: 'notes',
-        clearedRef: notesClearedRef,
+        clearedRef: notesClearedRef, modelClearedRef: notesModelClearedRef,
         storageKeys: EngineFields.SLOTS.chat.keys,
         // 保留 grantOnly 条目交给 EngineFields.populate 的保活逻辑，避免额度在用时进分项档被重置。
         entries: () => (Registry.providers() || []).filter((p) => p.type === 'chat-compat' || p.type === 'messages-compat'),
@@ -310,7 +314,7 @@ export default function SettingsView() {
       },
       {
         ref: explainCoreRef, handleRef: explainCoreHandleRef, slot: 'notes', rowPrefix: 'explain',
-        clearedRef: explainClearedRef,
+        clearedRef: explainClearedRef, modelClearedRef: explainModelClearedRef,
         storageKeys: EngineFields.SLOTS.notes.keys,
         ids: { engine: 'explain-provider', key: 'explain-api-key', baseUrl: 'explain-base-url', model: 'explain-model' },
         entries: () => (typeof LearnNotes !== 'undefined' && LearnNotes.chatEngines ? LearnNotes.chatEngines() : []),
@@ -325,7 +329,7 @@ export default function SettingsView() {
       },
       {
         ref: sttCoreRef, handleRef: sttCoreHandleRef, slot: 'stt', rowPrefix: 'stt',
-        clearedRef: sttClearedRef,
+        clearedRef: sttClearedRef, modelClearedRef: sttModelClearedRef,
         entries: () => Registry.sttEngines() || [],
         deviceOk: () => false,
         sentinel: () => ({ value: '', text: t('stt_engine_none', '未配置（不出「说」题）') }),
@@ -359,6 +363,7 @@ export default function SettingsView() {
         labels: cfg.labels(),
         onChange: (patch) => {
           if (patch && patch._clearedBase) cfg.clearedRef.current = true;
+          if (patch && (patch._clearedModel || patch._switchedEngine)) cfg.modelClearedRef.current = true;
         },
       });
     }
@@ -1566,12 +1571,15 @@ export default function SettingsView() {
       try {
         const id = sel.value;
         // BEL-352：换语音引擎清空旧自定义端点（与 notes/stt 和扩展一致），且绝不改写 ttsKeyOwner
-        // （保留 BEL-257 跨厂商防串用守卫）。
+        // （保留 BEL-257 跨厂商防串用守卫）。BEL-380：换引擎同步清空残留 ttsModel。
         const cleared = clearEndpointOnEngineSwitch('tts-base-url') || ttsClearedRef.current;
         ttsClearedRef.current = false;
+        const clearedModel = ttsModelClearedRef.current;
+        ttsModelClearedRef.current = false;
         const ttsKey = $('tts-api-key').value.trim();
         const patch = { ttsEngine: id, ttsVoice: '' };
-        if (cleared) patch.ttsBaseUrl = '';
+        if (cleared || clearedModel) patch.ttsBaseUrl = '';
+        if (clearedModel) patch.ttsModel = '';
         await settingsModel.set(patch);
         showToast(cleared ? t('toast_endpoint_cleared', '换引擎了，接口地址已清空') : t('toast_saved', '已保存'));
         const curOwner = await settingsModel.get(['ttsKeyOwner']);
@@ -1672,6 +1680,7 @@ export default function SettingsView() {
       setLastTestFailed(false);
       const cleared = clearEndpointOnEngineSwitch('notes-base-url') || notesClearedRef.current;
       notesClearedRef.current = false;
+      notesModelClearedRef.current = false;
       paintNotesFields($('notes-provider').value);
       await saveNotesCfg({ updateOwner: false });
       const msg = cleared ? t('toast_endpoint_cleared', '换引擎了，接口地址已清空') : t('toast_provider_saved', '翻译引擎已保存');
@@ -1688,6 +1697,7 @@ export default function SettingsView() {
       $('explain-provider').addEventListener('change', async () => {
         const cleared = clearEndpointOnEngineSwitch('explain-base-url') || explainClearedRef.current;
         explainClearedRef.current = false;
+        explainModelClearedRef.current = false;
         paintExplainFields();
         await saveExplainCfg({ updateOwner: false });
         const msg = cleared ? t('toast_endpoint_cleared', '换引擎了，接口地址已清空') : t('toast_saved', '已保存');
@@ -1819,6 +1829,7 @@ export default function SettingsView() {
     $('stt-engine').addEventListener('change', async () => {
       const cleared = clearEndpointOnEngineSwitch('stt-base-url') || sttClearedRef.current;
       sttClearedRef.current = false;
+      sttModelClearedRef.current = false;
       paintSttFields($('stt-engine').value);
       await saveSttCfg({ updateOwner: false });
       const msg = cleared ? t('toast_endpoint_cleared', '换引擎了，接口地址已清空') : t('toast_saved', '已保存');
@@ -1917,8 +1928,15 @@ export default function SettingsView() {
         paintTtsPack($('tts-engine').value);
         if (r.ok) {
           refreshAudioCache();
-          await Promise.race([(r.done || Promise.resolve()).catch(() => {}),
-            new Promise((res) => setTimeout(res, 15000))]);
+          let guardTimer = null;
+          try {
+            await Promise.race([
+              (r.done || Promise.resolve()).catch(() => {}),
+              new Promise((res) => { guardTimer = setTimeout(res, 15000); }),
+            ]);
+          } finally {
+            if (guardTimer) clearTimeout(guardTimer);
+          }
           if (r.fallback !== 'lang') {
             const left = Math.max(0, 600 - (Date.now() - playAt));
             if (left === 0) { if (ttsTestSeq === seq) note.textContent = ''; }

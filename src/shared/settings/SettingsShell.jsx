@@ -10,7 +10,8 @@
 //   · 平台物理能力差异以声明式 caps 注入，绝不按平台分叉第二套外壳。
 //   · 零裸 hex：全部颜色走 Organic 共享 CSS token。
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { attachKeyboardClearance } from './keyboard-clearance.js';
 
 export const WIDE_QUERY = '(min-width: 720px)';
 
@@ -130,10 +131,16 @@ export default function SettingsShell({
   children,
 }) {
   const activeRail = typeof railForPage === 'function' ? railForPage(page) : page;
+  const railRef = useRef(null);
+  useEffect(() => {
+    const root = railRef.current && railRef.current.parentElement;
+    if (!root || typeof window === 'undefined') return undefined;
+    return attachKeyboardClearance(root, window);
+  }, []);
   return (
     <>
       {pageBackEl || null}
-      <div id="settings-rail" data-host={(caps && caps.host) || ''}>
+      <div id="settings-rail" ref={railRef} data-host={(caps && caps.host) || ''}>
         {railBrandEl || null}
         <nav id="settings-nav" aria-label={t('app_set_title', '设置')}>
           {SETTINGS_PANES.map((p) => (
@@ -151,8 +158,7 @@ export default function SettingsShell({
       <h2 id="settings-title" hidden={!wide && page !== 'home'}>{title || t('app_set_title', '设置')}</h2>
 
       <div id="settings-subpage-head" hidden={wide || page === 'home'}>
-        <button id="settings-subpage-back" type="button" className="link"
-          onClick={onBackHome}>{t('settings_back', '返回')}</button>
+        <button type="button" className="link" id="settings-subpage-back" onClick={onBackHome}><span className="back-chev" aria-hidden="true">‹</span>{t('settings_back', '返回')}</button>
         <h1 id="settings-subpage-title">{subpageTitle}</h1>
       </div>
 
