@@ -541,15 +541,20 @@ var ListenCore = (() => {
     const setT = (opts && opts.setTimeout) || setTimeout;
     const clearT = (opts && opts.clearTimeout) || clearTimeout;
     let timer = 0, inFlight = false, pendingText = '', lastText = '', lastTr = '';
+    let epoch = 0;
     let onResult = null;
     function fire() {
       timer = 0;
       if (inFlight || !pendingText) return;
       const text = pendingText; pendingText = '';
+      const myEpoch = epoch;
       inFlight = true;
       Promise.resolve().then(() => translate(text)).then((tr) => {
         inFlight = false;
-        if (tr) { lastText = text; lastTr = tr; if (onResult) onResult(text, tr); }
+        if (myEpoch === epoch && tr) {
+          lastText = text; lastTr = tr;
+          if (onResult) onResult(text, tr, myEpoch);
+        }
         if (pendingText) fire();
       }, () => { inFlight = false; if (pendingText) fire(); });
     }
@@ -560,13 +565,16 @@ var ListenCore = (() => {
         if (timer) clearT(timer);
         timer = setT(fire, wait);
       },
-      // 闭合：返回可复用的译文，或 ''。
+      // 闭合：返回可复用的译文，或 ''；递增 epoch 作废同句在途请求。
       close(text) {
+        epoch++;
         if (timer) { clearT(timer); timer = 0; }
         pendingText = '';
-        return (text && text === lastText) ? lastTr : '';
+        const hit = (text && text === lastText) ? lastTr : '';
+        lastText = ''; lastTr = '';
+        return hit;
       },
-      reset() { if (timer) clearT(timer); timer = 0; pendingText = ''; lastText = ''; lastTr = ''; },
+      reset() { epoch++; if (timer) clearT(timer); timer = 0; pendingText = ''; lastText = ''; lastTr = ''; },
       result(fn) { onResult = fn; },
       busy() { return inFlight; },
     };
@@ -1391,6 +1399,9 @@ var ListenCore = (() => {
   const CJK_JOIN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}，。！？、；：]$/u;
   // 片段拼接的**唯一规则**（串句器 / 路由器 / 实时框共用）：中日韩或标点直接接，拉丁之间补一个空格。
   function joinFrag(a, b) { return !a ? b : (!b ? a : (CJK_JOIN.test(a) || /^[，。！？、；：,.!?]/.test(b) ? a + b : a + ' ' + b)); }
+  // 缩写白名单：句末句点落在常见缩写上不切句（makeStreamCutter 与 hardCutSentences 共用）。
+  // 词界保护避免把 best. / 1st. / no. 误判成缩写；No. 5 由后续数字守卫兜住。
+  const SEG_ABBR = /(?:\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|Mt|vs|etc|e\.g|i\.e|U\.S|U\.K|Nos|Fig|Approx|Inc|Ltd|Co)|(?:^|[^A-Za-z])(?:a\.m|p\.m))\.$/i;
   function makeStreamCutter(onSentence, opts) {
     const o = opts || {};
     const flushMs = o.flushMs || STREAM_FLUSH_MS;
@@ -1398,6 +1409,7 @@ var ListenCore = (() => {
     const nowFn = o.now || (() => Date.now());
     const setT = o.setTimeout || setTimeout, clearT = o.clearTimeout || clearTimeout;
     const streams = {};   // locale → { buf, pieces, timer, hard, lastEmit }
+    let lastLocale = '';
     let lastAnyEmit = null;
     const join = joinFrag;
     const DUP_RECENT_MS = 3500;
@@ -1426,8 +1438,8 @@ var ListenCore = (() => {
       if (!na || !nb) return false;
       const wa = alignWords(a), wb = alignWords(b);
       const minLen = Math.min(wa.length, wb.length);
-      const hasCjk = xtalkHasCjk(a) || xtalkHasCjk(b);
-      if (hasCjk ? minLen < 4 : minLen < 3) return false;
+      const hasCharUnit = xtalkHasCjk(a) || xtalkHasCjk(b) || NOSPACE_SCRIPT.test(String(a || '')) || NOSPACE_SCRIPT.test(String(b || ''));
+      if (hasCharUnit ? minLen < 4 : minLen < 3) return false;
       if (na === nb || na.includes(nb) || nb.includes(na)) return true;
       const shorter = wa.length <= wb.length ? wa : wb;
       const longer = wa.length <= wb.length ? wb : wa;
@@ -1475,7 +1487,7 @@ var ListenCore = (() => {
       const rescuedTailCover = !!(le.rescued && !crossLocale && dt <= DUP_RECENT_MS
         && tn.length >= SEG_DUP_MIN && (le.norm.includes(tn) && (alignWords(text).length >= 2 || tn.length >= 6)));
       if (!exactSame && !revSame && !rescuedTailCover) return { action: 'keep', text };
-      const isLong = alignWords(text).length >= 3 || tn.length >= 8;
+      const isLong = (!NOSPACE_SCRIPT.test(String(text || '')) && alignWords(text).length >= 3) || tn.length >= 8;
       if (crossLocale && !isLong) return { action: 'keep', text };
       const leHasTs = !le.rescued && Number.isFinite(le.t0) && Number.isFinite(le.t1) && le.t1 > le.t0;
       const tsOverlap = !!(r && leHasTs && (sameStretch(le.t0, le.t1, r.t0, r.t1) || overlapTs(le.t0, le.t1, r.t0, r.t1)));
@@ -1499,8 +1511,6 @@ var ListenCore = (() => {
       if (lastAnyEmit && lastAnyEmit !== st.lastEmit) return dupAgainst(lastAnyEmit, text, r, true);
       return sameLoc;
     }
-    // 旧路 TERM 不含 SEG_ABBR。缩写白名单只在模型路兜底 hardCutSentences。
-    // Mr. / p.m. 在这里仍切开。这是现网旧路行为，本拍不改。
     function pieceSpans(pieces) {
       const spans = [];
       let buf = '';
@@ -1553,6 +1563,8 @@ var ListenCore = (() => {
       let last = 0, m;
       while ((m = TERM.exec(buf))) {
         const end = m.index + m[0].length;
+        const after = buf.slice(end).match(/^\s+(\S)/);
+        if (m[0] === '.' && (SEG_ABBR.test(buf.slice(0, end)) || (after && /^\d/.test(after[1])))) continue;
         const sent = buf.slice(last, end).trim();
         if (sent && HAS_WORD.test(sent)) {
           const asr = asrForSpan(st.pieces, last, end);
@@ -1606,7 +1618,7 @@ var ListenCore = (() => {
           const bufHasTs = !!bufEnv;
           const revBuf = sameRevisionText(st.buf, t);
           const exactBuf = normDupText(st.buf) === normDupText(t);
-          const isLongBuf = alignWords(t).length >= 3 || normDupText(t).length >= 8;
+          const isLongBuf = (!NOSPACE_SCRIPT.test(t) && alignWords(t).length >= 3) || normDupText(t).length >= 8;
           const spanOverlap = !!(r && bufHasTs && (sameStretch(bufEnv.t0, bufEnv.t1, r.t0, r.t1) || overlapTs(bufEnv.t0, bufEnv.t1, r.t0, r.t1)));
           const disjointLater = !!(r && bufHasTs && r.t0 >= bufEnv.t1 + (isLongBuf ? DUP_SEP_MS : 0));
           if (!disjointLater && (revBuf || (exactBuf && (isLongBuf || spanOverlap)))) {
@@ -1623,13 +1635,31 @@ var ListenCore = (() => {
         emitDone(locale, st);
         if (st.timer) { clearT(st.timer); st.timer = 0; }
         if (!st.buf) { if (st.hard) { clearT(st.hard); st.hard = 0; } return; }
+        lastLocale = locale;
         // 绝对上限：缓冲从「空」变「非空」时起算一次，之后**不再重置** —— 这一点正是
         // 修「持续说话 ⇒ 定时器永远被推后 ⇒ 永不落行」的关键。落空后自动重新计时。
         if (!st.hard) st.hard = setT(() => { st.hard = 0; flush(locale); }, maxAgeMs);
         st.timer = setT(() => { st.timer = 0; flush(locale); }, flushMs);
       },
       flushAll() { for (const l of Object.keys(streams)) flush(l); },
-      pending(locale) { const st = streams[locale]; return st ? st.buf : ''; },
+      cancel() {
+        for (const l of Object.keys(streams)) {
+          const st = streams[l];
+          if (st.timer) { clearT(st.timer); st.timer = 0; }
+          if (st.hard) { clearT(st.hard); st.hard = 0; }
+        }
+      },
+      pending(locale) {
+        if (locale != null && locale !== '') {
+          const st = streams[locale];
+          return st ? st.buf : '';
+        }
+        if (lastLocale && streams[lastLocale] && streams[lastLocale].buf) return streams[lastLocale].buf;
+        for (const l of Object.keys(streams)) {
+          if (streams[l] && streams[l].buf) return streams[l].buf;
+        }
+        return '';
+      },
     };
   }
 
@@ -1915,10 +1945,8 @@ var ListenCore = (() => {
     return { ok: true, segments: segs, remainder };
   }
 
-  // 标点硬切（兜底）：句末标点处切，缩写/小数白名单不切。
-  //   白名单：Mr./Mrs./Ms./Dr./Prof./Sr./Jr./St./a.m./p.m./e.g./i.e./U.S./U.K./No. 与「数字.数字」。
-  //   泰文没有句末标点 ⇒ 整段作为一条返回（长度上限由调用方在送进来之前把关）。
-  const SEG_ABBR = /(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|Mt|vs|etc|e\.g|i\.e|a\.m|p\.m|U\.S|U\.K|No|Nos|Fig|Approx|Inc|Ltd|Co|Jr)\.$/i;
+  // 标点硬切（兜底）：句末标点处切，缩写/小数白名单（SEG_ABBR）不切。
+  // 泰文没有句末标点 ⇒ 整段作为一条返回（长度上限由调用方在送进来之前把关）。
   function hardCutSentences(text) {
     const buf = String(text || '').trim();
     if (!buf) return [];
@@ -1985,15 +2013,20 @@ var ListenCore = (() => {
     const n = c.cjk + c.thai;
     return n > 0 ? n <= SEG_SHORT_CJK : c.words <= SEG_SHORT_WORDS;
   }
-  // 相邻行去重用的归一化：折大小写、只留字母/数字（忽略标点空白）。与 normSuffixText 不同 ——
-  // 后者不折大小写（remainder 后缀比对要求数字/大小写逐字一致），这里的判据是「同一串字」。
-  function normDupText(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); }
+  // 相邻行去重用的归一化：折大小写、保留字母/组合音调元音标(\p{M})/数字（忽略标点空白）。
+  // 保留 \p{M} 避免泰语声调/上下元音被抹平（ข้าว vs ข่าว）或切在字簇中间留下孤立音标。
+  const NORM_CHAR = /[\p{L}\p{M}\p{N}]/u;
+  const COMBINING_MARK = /\p{M}/u;
+  const NO_SPACE_BOUNDARY_CH = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+  const SEG_NOSPACE_MIN_BOUNDED = 3;
+  const SEG_NOSPACE_MIN_EMBEDDED = 4;
+  function normDupText(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ''); }
   // 归一化后数到第 n 个字，返回它在原文里的下标（含该字符之后）。
   function rawIndexAfterNorm(s, n) {
     const str = String(s == null ? '' : s);
     let cnt = 0;
     for (let i = 0; i < str.length; i++) {
-      if (/[\p{L}\p{N}]/u.test(str.charAt(i))) { cnt++; if (cnt >= n) return i + 1; }
+      if (NORM_CHAR.test(str.charAt(i))) { cnt++; if (cnt >= n) return i + 1; }
     }
     return str.length;
   }
@@ -2003,12 +2036,12 @@ var ListenCore = (() => {
     for (let k = max; k >= SEG_DUP_MIN; k--) if (lastNorm.slice(-k) === newNorm.slice(0, k)) return k;
     return 0;
   }
-  // 归一化串里第 normPos 个字母/数字（0 起）在原文中的下标。
+  // 归一化串里第 normPos 个字符（0 起）在原文中的下标。
   function normCharIndex(raw, normPos) {
     const str = String(raw == null ? '' : raw);
     let cnt = 0;
     for (let i = 0; i < str.length; i++) {
-      if (!/[\p{L}\p{N}]/u.test(str.charAt(i))) continue;
+      if (!NORM_CHAR.test(str.charAt(i))) continue;
       if (cnt === normPos) return i;
       cnt++;
     }
@@ -2017,25 +2050,47 @@ var ListenCore = (() => {
   // 已上屏（或同一批里已经进账、即将上屏）文本的**真后缀**再次出现在下一句句首时的长度。
   // 去标点空白、折大小写。必须同时满足：
   //   · ≥SEG_DUP_MIN，且是上一句的真后缀（上一句在这段重叠之前还有字）——整句再说一遍不在这里切；
-  //   · 重叠在两头都落在词界上，不从词中间切开（yesterday / daylight 不切）；
-  //   · 重叠至少两个词。单个词（Yes, please. 后面又来的 please）不切，否则会把后句的词削掉。
+  //   · 绝不从组合音标（\p{M}）处起切或截断，避免留下孤立泰文声调/元音符；
+  //   · 有空格文字在两头都落在词界上（yesterday / daylight 不切），且重叠至少两个词；
+  //   · 无空格文字（泰/老挝/高棉/缅甸/中日）允许无空格边界，按字簇下限防误切（单侧有界 ≥3，双侧嵌字 ≥4）。
   // 返回 0 表示不切。整句复述留给「真说了两遍都留」。
   function committedPrefixNormLen(lastRaw, newRaw) {
     const lastN = normDupText(lastRaw), newN = normDupText(newRaw);
     if (!lastN || !newN) return 0;
     const max = Math.min(lastN.length - 1, newN.length);
+    const prev = String(lastRaw == null ? '' : lastRaw);
     const neu = String(newRaw == null ? '' : newRaw);
     for (let k = max; k >= SEG_DUP_MIN; k--) {
       if (lastN.slice(-k) !== newN.slice(0, k)) continue;
-      const lastStart = normCharIndex(lastRaw, lastN.length - k);
+      const lastStart = normCharIndex(prev, lastN.length - k);
       if (lastStart < 0) continue;
-      if (lastStart > 0 && /[\p{L}\p{N}]/u.test(String(lastRaw).charAt(lastStart - 1))) continue;
       const newStart = normCharIndex(neu, 0);
       const newEnd = normCharIndex(neu, k - 1);
       if (newStart < 0 || newEnd < 0) continue;
       const after = newEnd + 1;
-      if (after < neu.length && /[\p{L}\p{N}]/u.test(neu.charAt(after))) continue;
-      if (alignTokens(neu.slice(newStart, newEnd + 1)).length < 2) continue;
+      if (COMBINING_MARK.test(prev.charAt(lastStart)) || COMBINING_MARK.test(neu.charAt(newStart))) continue;
+      if (after < neu.length && COMBINING_MARK.test(neu.charAt(after))) continue;
+
+      const leftPrevCh = lastStart > 0 ? prev.charAt(lastStart - 1) : '';
+      const leftStartCh = prev.charAt(lastStart);
+      const leftHasWordChar = !!(leftPrevCh && NORM_CHAR.test(leftPrevCh));
+      const leftNoSpaceOk = leftHasWordChar && (NO_SPACE_BOUNDARY_CH.test(leftPrevCh) || NO_SPACE_BOUNDARY_CH.test(leftStartCh));
+      if (leftHasWordChar && !leftNoSpaceOk) continue;
+
+      const rightEndCh = neu.charAt(newEnd);
+      const rightAfterCh = after < neu.length ? neu.charAt(after) : '';
+      const rightHasWordChar = !!(rightAfterCh && NORM_CHAR.test(rightAfterCh));
+      const rightNoSpaceOk = rightHasWordChar && (NO_SPACE_BOUNDARY_CH.test(rightEndCh) || NO_SPACE_BOUNDARY_CH.test(rightAfterCh));
+      if (rightHasWordChar && !rightNoSpaceOk) continue;
+
+      const slice = neu.slice(newStart, after);
+      const toks = alignTokens(slice);
+      if (NO_SPACE_BOUNDARY_CH.test(slice)) {
+        const minGraphemes = (leftHasWordChar && rightHasWordChar) ? SEG_NOSPACE_MIN_EMBEDDED : SEG_NOSPACE_MIN_BOUNDED;
+        if (toks.length < minGraphemes) continue;
+      } else if (toks.length < 2) {
+        continue;
+      }
       return k;
     }
     return 0;
@@ -2108,22 +2163,32 @@ var ListenCore = (() => {
     '1st': 1, first: 1, '2nd': 2, second: 2, '3rd': 3, third: 3, '4th': 4, fourth: 4, '5th': 5, fifth: 5,
     '6th': 6, sixth: 6, '7th': 7, seventh: 7, '8th': 8, eighth: 8, '9th': 9, ninth: 9, '10th': 10, tenth: 10,
   };
-  // 对齐用的「词」：拉丁/数字连成一段；中日韩**逐字**（没有空格，整段连写没法按空格分）。
-  const ALIGN_CJK_CH = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+  // 对齐用的「词」：拉丁/数字连成一段；中日韩与无空格文字（泰/老挝/高棉/缅甸）按基字簇切分，
+  // 紧跟其后的组合音标（\p{M}）并入前一个基字簇，避免拆断泰语声调/上下元音。
+  const ALIGN_CHAR_UNIT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
   const ALIGN_WORD_CH = /[\p{L}\p{N}]/u;
   function alignTokens(text) {
     const s = String(text == null ? '' : text);
     const out = [];
-    let cur = '', curAt = 0;
+    let cur = '', curAt = 0, lastEnd = -1;
     for (let i = 0; i < s.length; i++) {
       const ch = s.charAt(i);
-      if (ALIGN_CJK_CH.test(ch)) {
+      if (COMBINING_MARK.test(ch)) {
+        if (cur) { cur += ch; }
+        else if (out.length && lastEnd === i) { out[out.length - 1].w += ch; lastEnd = i + 1; }
+      } else if (ALIGN_CHAR_UNIT.test(ch)) {
         if (cur) { out.push({ w: cur, at: curAt }); cur = ''; }
         out.push({ w: ch, at: i });
+        lastEnd = i + 1;
       } else if (ALIGN_WORD_CH.test(ch)) {
         if (!cur) curAt = i;
         cur += ch;
-      } else if (cur) { out.push({ w: cur, at: curAt }); cur = ''; }
+        lastEnd = -1;
+      } else if (cur) {
+        out.push({ w: cur, at: curAt }); cur = ''; lastEnd = -1;
+      } else {
+        lastEnd = -1;
+      }
     }
     if (cur) out.push({ w: cur, at: curAt });
     return out;
@@ -2333,7 +2398,7 @@ var ListenCore = (() => {
   // 判据改成**去掉标点与空白后**逐字后缀比对；数字/大小写/词仍必须一致（归一化只去标点空白，
   // 不折大小写、不换算数字）。比对通过后由 remSuffixRaw 按**原文位置**取回 remainder 原文，
   // 账本守恒不靠模型给的写法。
-  const SUFFIX_STRIP = /[^\p{L}\p{N}]+/gu;
+  const SUFFIX_STRIP = /[^\p{L}\p{M}\p{N}]+/gu;
   function normSuffixText(s) { return String(s == null ? '' : s).replace(SUFFIX_STRIP, ''); }
   // 归一化后的 rem 是不是 buf 的后缀？从**末尾**逐字符对齐（O(n)），不受重复词影响。
   function isSuffixLoose(buf, rem) {
@@ -2350,7 +2415,7 @@ var ListenCore = (() => {
     if (!R) return null;
     const B = String(buf == null ? '' : buf);
     let i = B.length, cnt = 0;
-    while (i > 0 && cnt < R.length) { i--; if (/[\p{L}\p{N}]/u.test(B.charAt(i))) cnt++; }
+    while (i > 0 && cnt < R.length) { i--; if (NORM_CHAR.test(B.charAt(i))) cnt++; }
     if (cnt < R.length) return null;
     const bTail = normSuffixText(B.slice(i));
     if (bTail !== R) return null;   // 数字/大小写/词不一致 ⇒ 不是后缀
