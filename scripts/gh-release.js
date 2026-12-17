@@ -241,11 +241,11 @@ if (require.main === module) (async () => {
 
   // Release 已存在？存在就只换/补挂资产，不重建（tag 与 notes 不该被一次重传改掉）。
   let exists = true;
-  try { sh(`gh release view ${tag} --json tagName`, { stdio: ['ignore', 'pipe', 'ignore'] }); }
+  try { sh(`gh release view ${tag} -R ${REPO_SLUG} --json tagName`, { stdio: ['ignore', 'pipe', 'ignore'] }); }
   catch (_) { exists = false; }
 
   const existingAssets = exists
-    ? JSON.parse(sh(`gh release view ${tag} --json assets`)).assets.map((a) => a.name)
+    ? JSON.parse(sh(`gh release view ${tag} -R ${REPO_SLUG} --json assets`)).assets.map((a) => a.name)
     : [];
   const plan = planReleaseAssets({ zipPath, dmgPath, dmgOnly, existingAssets, clobber });
 
@@ -268,7 +268,7 @@ if (require.main === module) (async () => {
   // 发之前先记下 latest 是谁。prerelease 的全部意义就是它不该变，而「不该变」
   // 只有拿发布前后两次读数比对才算数。
   let latestBefore = null;
-  try { latestBefore = JSON.parse(sh('gh release view --json tagName',
+  try { latestBefore = JSON.parse(sh(`gh release view -R ${REPO_SLUG} --json tagName`,
     { stdio: ['ignore', 'pipe', 'ignore'] })).tagName; } catch (_) { /* 一个 release 都没有 */ }
   console.log(`  当前 latest：${latestBefore || '（无）'}`);
 
@@ -295,18 +295,18 @@ if (require.main === module) (async () => {
       // 发布说明：有 store-assets/release-notes-<版本>.md 就用它的 en-US + zh-Hans 两段
       // （与商店 whatsNew 同源），没有才退回 --generate-notes。
       const notesFile = releaseNotesFile(version);
-      sh(`gh release create ${tag} ${quotedArgs} --title ${JSON.stringify(tag)}`
+      sh(`gh release create ${tag} -R ${REPO_SLUG} ${quotedArgs} --title ${JSON.stringify(tag)}`
         + (notesFile ? ` --notes-file ${JSON.stringify(notesFile)}` : ' --generate-notes')
         + (prerelease ? ' --prerelease' : ''), { stdio: 'inherit' });
     } else {
-      sh(`gh release upload ${tag} ${quotedArgs} ${clobber ? '--clobber' : ''}`, { stdio: 'inherit' });
+      sh(`gh release upload ${tag} -R ${REPO_SLUG} ${quotedArgs} ${clobber ? '--clobber' : ''}`, { stdio: 'inherit' });
     }
   } finally {
     fs.rmSync(stageDir, { recursive: true, force: true });
   }
 
   // 回读。**不是看 gh 有没有报错** —— 要确认每一份上传资产在 Release 里字节一致且直链 HTTP 200。
-  const back = JSON.parse(sh(`gh release view ${tag} --json tagName,assets,isPrerelease,isDraft`));
+  const back = JSON.parse(sh(`gh release view ${tag} -R ${REPO_SLUG} --json tagName,assets,isPrerelease,isDraft`));
   if (back.isDraft) {
     console.error('✗ 回读：Release 是 Draft —— 直链是 404。多半是 tag 被移过：`gh release edit ' + tag + ' --draft=false`');
     process.exit(1);
@@ -336,7 +336,7 @@ if (require.main === module) (async () => {
 
   // latest 的回读。prerelease 时它必须没变；正式版时它必须变成这个 tag，且 latest/download 直链 HTTP 200。
   let latestAfter = null;
-  try { latestAfter = JSON.parse(sh('gh release view --json tagName',
+  try { latestAfter = JSON.parse(sh(`gh release view -R ${REPO_SLUG} --json tagName`,
     { stdio: ['ignore', 'pipe', 'ignore'] })).tagName; } catch (_) { /* 同上 */ }
   if (prerelease) {
     if (latestAfter !== latestBefore) {
