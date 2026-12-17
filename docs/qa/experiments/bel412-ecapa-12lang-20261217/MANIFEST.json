@@ -1,0 +1,60 @@
+{
+  "schema": "belliedmonkey.experiment-manifest.v1",
+  "id": "bel412-ecapa-12lang-20261217",
+  "linear": ["BEL-412", "BEL-410", "BEL-379", "BEL-370", "BEL-393"],
+  "date": "2026-12-17",
+  "provenance": "self-measured",
+  "status": "spike-pass-ready-for-iphone-bel379",
+  "recipeVersion": "v3-multicorpus-kd-far-policy",
+  "qualityPass": false,
+  "semanticHumanReview": 0,
+  "freeCreditSpendUsd": 0,
+  "cashApiSpendUsd": 0,
+  "colabComputeUnitsUsed": {
+    "v1_v2": 2.13,
+    "v3": 2.57,
+    "total": 4.7
+  },
+  "gpu": "NVIDIA L4 (22.03 GB VRAM, bf16)",
+  "baseModel": {
+    "repo": "speechbrain/lang-id-voxlingua107-ecapa",
+    "license": "Apache-2.0",
+    "params": "21M"
+  },
+  "datasets": [
+    {
+      "repo": "google/fleurs",
+      "license": "CC-BY-4.0",
+      "languages": ["zh", "en", "ja", "ko", "fr", "de", "es", "pt", "it", "ru", "ar", "th"],
+      "splits": { "train": 11947, "dev": 1800, "test": 1800 }
+    },
+    {
+      "repo": "fsicoli/common_voice_17_0",
+      "license": "CC0-1.0",
+      "languages": ["zh", "en", "ja", "ko", "fr", "de", "es", "pt", "it", "ru", "ar", "th"],
+      "splits": { "train": 13576, "dev": 1200, "test": 1200 }
+    }
+  ],
+  "leakagePolicy": "Both FLEURS test (1,800) and Common Voice 17.0 test (1,200) strictly held out from training, checkpoint selection, and temperature calibration",
+  "artifacts": {
+    "checkpointSha256": "da9e6088d06dd0fc9ba5d6f214b5869c77c8064387bd7b1f965bf21049127813",
+    "coremlSizeMb": 40.84,
+    "bakedTemperaturePolicy": 0.65,
+    "coremlDropInZeroSwiftDiff": true
+  },
+  "scripts": [
+    "eval/colab/ecapa_lid/ecapa_frontend.py",
+    "eval/colab/ecapa_lid/augmentations.py",
+    "eval/colab/ecapa_lid/ecapa_model.py",
+    "eval/colab/ecapa_lid/train_ecapa_lid_colab.py",
+    "eval/colab/ecapa_lid/export_coreml_mac.py",
+    "eval/colab/ecapa_lid/verify_swift_parity.swift"
+  ],
+  "files": [
+    "REPORT.md",
+    "result.json",
+    "swift-coreml-parity.json",
+    "MANIFEST.json",
+    "SHA256SUMS"
+  ]
+}
