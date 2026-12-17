@@ -9,6 +9,9 @@ safari-project-macos/
 safari-project*/
 *.zip
 *.xpi
+*.dmg
+*.dmg.sha256
+dist-dmg/
 node_modules/
 __pycache__/
 *.pyc

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- macOS Developer ID 直装版（DMG）的 entitlements。
+     Apple 的 MAC_APP_DIRECT 描述文件不支持 com.apple.developer.applesignin，
+     所以直装版去掉该受限权限，Sign in with Apple 改走系统浏览器 Web OAuth +
+     belliedmonkey://auth PKCE 回跳（与 macOS Google 同路）。
+     沙箱（ENABLE_APP_SANDBOX）与录音（ENABLE_RESOURCE_ACCESS_AUDIO_INPUT）
+     仍由 Xcode 构建设置提供，不在这里重复声明。Mac App Store 版继续使用
+     macos-app.entitlements，完全不受影响。 -->
+<plist version="1.0">
+<dict/>
+</plist>

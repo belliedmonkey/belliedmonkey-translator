@@ -22,6 +22,9 @@ enum MTReview {
                 .first(where: { $0.activationState == .foregroundActive }) else { return }
             SKStoreReviewController.requestReview(in: scene)
 #elseif os(macOS)
+            // Developer ID 直装版（DMG）没有 Mac App Store 商店页，跳过商店评分弹窗，
+            // Mac App Store 版不带该键，行为保持 100% 不变。
+            if (Bundle.main.object(forInfoDictionaryKey: "MTDistributionChannel") as? String) == "direct" { return }
             SKStoreReviewController.requestReview()
 #endif
         }

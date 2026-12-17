@@ -19,6 +19,17 @@ const path = require('path');
 const { execSync, execFileSync } = require('child_process');
 const { SENTINEL, jwtPayload, sha8, hostOf } = require('../../build/backend-inject.js');
 
+// 国际版 macOS 直装 DMG 固定资产命名契约（scripts/build-mac-dmg.js、scripts/gh-release.js
+// 与官网 /download/mac 307 短链共用这一处常量，改名即断链）。
+const MAC_DMG_ASSET_NAME = 'belliedmonkey-translator-macos.dmg';
+const MAC_DMG_SHA_ASSET_NAME = 'belliedmonkey-translator-macos.dmg.sha256';
+const MAC_APP_NAME = 'BelliedMonkey Translator.app';
+const MAC_EXT_NAME = 'BelliedMonkey Translator Extension.appex';
+const MAC_APP_BUNDLE_ID = 'com.belliedmonkeytranslator';
+const MAC_EXT_BUNDLE_ID = 'com.belliedmonkeytranslator.extension';
+const MIN_MAIN_HTML_BYTES = 20000;
+const I18N_MARKDOWN_RE = /\*\*[^*]+\*\*|__[^_]+__|(?:^|[^`])`[^`]+`/;
+
 const gitIn = (cwd) => (cmd) => {
   try { return execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], cwd }).trim(); }
   catch (_) { return ''; }
@@ -100,7 +111,7 @@ function versionInZip(zipPath) {
 // MT_ALLOW_PLACEHOLDER_BACKEND: a preview artifact that was produced with the
 // escape hatch must still fail here.
 //
-// Input is the exported artifact (ipa / pkg / zip / xpi) or a dist directory.
+// Input is the exported artifact (ipa / pkg / dmg / zip / xpi) or a dist directory.
 // It reads the `MT_BACKEND` block from `learn/backend.config.js` (extension) and
 // from the host app's `Script.js`. Only the ACTIVE `url` / `anonKey` are checked:
 // `previousUrl` is the BEL-260 sentinel (`.invalid`), compared but never requested,
@@ -155,26 +166,39 @@ function collectBackendTargets(dir) {
   return targets;
 }
 
-function extractArtifact(artifact) {
+function extractArtifact(artifact, deps = {}) {
+  const runExecFile = deps.execFileSync || execFileSync;
   const ext = path.extname(artifact).toLowerCase();
   // `pkgutil --expand-full` refuses an existing destination, so always expand into
-  // a fresh child. The returned `root` is what the caller removes.
+  // a fresh child. The returned `cleanup()` detaches (for .dmg) and removes `root`.
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-backend-injected-'));
-  const out = path.join(root, 'expanded');
+  const out = path.join(root, ext === '.dmg' ? 'mount' : 'expanded');
   try {
     if (ext === '.pkg') {
       try {
-        execFileSync('pkgutil', ['--expand-full', artifact, out], { stdio: 'pipe' });
+        runExecFile('pkgutil', ['--expand-full', artifact, out], { stdio: 'pipe' });
       } catch (_) {
         fs.mkdirSync(out, { recursive: true });
-        execFileSync('xar', ['-xf', artifact, '-C', out], { stdio: 'pipe' });
+        runExecFile('xar', ['-xf', artifact, '-C', out], { stdio: 'pipe' });
       }
+      return { root, dir: out, cleanup: () => fs.rmSync(root, { recursive: true, force: true }) };
+    } else if (ext === '.dmg') {
+      fs.mkdirSync(out, { recursive: true });
+      runExecFile('hdiutil', ['attach', '-nobrowse', '-readonly', '-mountpoint', out, artifact], { stdio: 'pipe' });
+      return {
+        root,
+        dir: out,
+        cleanup: () => {
+          try { runExecFile('hdiutil', ['detach', out, '-force'], { stdio: 'pipe' }); } catch (_) {}
+          fs.rmSync(root, { recursive: true, force: true });
+        },
+      };
     } else if (ext === '.zip' || ext === '.xpi' || ext === '.ipa') {
-      execFileSync('unzip', ['-qq', '-o', artifact, '-d', out], { stdio: 'pipe' });
+      runExecFile('unzip', ['-qq', '-o', artifact, '-d', out], { stdio: 'pipe' });
+      return { root, dir: out, cleanup: () => fs.rmSync(root, { recursive: true, force: true }) };
     } else {
-      throw new Error(`unsupported artifact type ${ext || '(none)'} — want .ipa / .pkg / .zip / .xpi or --dist`);
+      throw new Error(`unsupported artifact type ${ext || '(none)'} — want .ipa / .pkg / .dmg / .zip / .xpi or --dist`);
     }
-    return { root, dir: out };
   } catch (e) {
     fs.rmSync(root, { recursive: true, force: true });
     throw e;
@@ -226,7 +250,7 @@ function checkBackendTarget(t, flavor, expectHost) {
   };
 }
 
-function checkBackendInjected({ artifact, dist, flavor = 'intl', expectHost, cwd } = {}) {
+function checkBackendInjected({ artifact, dist, flavor = 'intl', expectHost, cwd, _deps } = {}) {
   const fl = normalizeBackendFlavor(flavor);
   const base = cwd || process.cwd();
   let dir = null;
@@ -240,7 +264,7 @@ function checkBackendInjected({ artifact, dist, flavor = 'intl', expectHost, cwd
     const abs = path.resolve(base, artifact);
     if (!fs.existsSync(abs)) throw new Error(`artifact not found: ${abs}`);
     if (fs.statSync(abs).isDirectory()) dir = abs;
-    else { extracted = extractArtifact(abs); dir = extracted.dir; }
+    else { extracted = extractArtifact(abs, _deps); dir = extracted.dir; }
   }
 
   try {
@@ -250,8 +274,287 @@ function checkBackendInjected({ artifact, dist, flavor = 'intl', expectHost, cwd
     for (const t of targets) for (const v of t.violations) violations.push(`${t.file}: ${v}`);
     return { ok: violations.length === 0, flavor: fl, targets, violations };
   } finally {
-    if (extracted) fs.rmSync(extracted.root, { recursive: true, force: true });
+    if (extracted) {
+      if (typeof extracted.cleanup === 'function') extracted.cleanup();
+      else fs.rmSync(extracted.root, { recursive: true, force: true });
+    }
   }
+}
+
+// ─── BEL-423: international macOS Developer ID DMG release gate ──────────────
+//
+// Single source of truth shared by scripts/build-mac-dmg.js and scripts/gh-release.js.
+// Inspects the mounted .dmg volume (and always detaches in finally) so the direct
+// DMG channel enforces the exact same backend, version, Main.html, i18n, symlink,
+// architecture, entitlement, and notarization invariants as the store channels.
+
+function parseXmlPlistFallback(xml) {
+  const out = {};
+  const re = /<key>([^<]+)<\/key>\s*(<string>([\s\S]*?)<\/string>|<array>([\s\S]*?)<\/array>|<true\s*\/>|<false\s*\/>)/g;
+  let m;
+  while ((m = re.exec(xml)) !== null) {
+    const k = m[1];
+    if (m[3] !== undefined) out[k] = m[3];
+    else if (m[4] !== undefined) {
+      const items = [];
+      const itemRe = /<string>([\s\S]*?)<\/string>/g;
+      let im;
+      while ((im = itemRe.exec(m[4])) !== null) items.push(im[1]);
+      out[k] = items;
+    } else if (m[2].startsWith('<true')) out[k] = true;
+    else if (m[2].startsWith('<false')) out[k] = false;
+  }
+  return out;
+}
+
+function readPlistJson(plistFile, deps = {}) {
+  if (!fs.existsSync(plistFile)) return null;
+  if (typeof deps.readPlist === 'function') return deps.readPlist(plistFile);
+  const runExecFile = deps.execFileSync || execFileSync;
+  try {
+    const raw = runExecFile('plutil', ['-convert', 'json', '-o', '-', plistFile], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    return JSON.parse(raw);
+  } catch (e) {
+    // Linux CI / synthetic XML plist fallback when plutil is unavailable
+    try {
+      const text = fs.readFileSync(plistFile, 'utf8');
+      if (text.includes('<plist')) return parseXmlPlistFallback(text);
+    } catch (_) {}
+    return null;
+  }
+}
+
+function checkI18nMessagesNoMarkdown(filePath) {
+  const src = fs.readFileSync(filePath, 'utf8');
+  const start = src.indexOf('{');
+  const end = src.lastIndexOf('}');
+  if (start < 0 || end <= start) return ['invalid i18n-messages.js payload'];
+  const dict = JSON.parse(src.slice(start, end + 1));
+  const hits = [];
+  for (const [loc, msgs] of Object.entries(dict)) {
+    if (!msgs || typeof msgs !== 'object') continue;
+    for (const [key, val] of Object.entries(msgs)) {
+      if (typeof val === 'string' && I18N_MARKDOWN_RE.test(val)) {
+        hits.push(`${loc}.${key}`);
+      }
+    }
+  }
+  return hits;
+}
+
+function findBrokenSymlinks(rootDir) {
+  const bad = [];
+  const stack = [rootDir];
+  while (stack.length) {
+    const d = stack.pop();
+    let entries;
+    try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch (_) { continue; }
+    for (const e of entries) {
+      const p = path.join(d, e.name);
+      if (e.isSymbolicLink()) {
+        if (!fs.existsSync(p)) bad.push(path.relative(rootDir, p));
+      } else if (e.isDirectory()) {
+        stack.push(p);
+      }
+    }
+  }
+  return bad;
+}
+
+function inspectMacDmg({ dmgPath, expectedVersion, expectHost, requireNotarized = true, requireSigned = requireNotarized, cwd, _deps = {} } = {}) {
+  if (!dmgPath) throw new Error('inspectMacDmg: dmgPath is required');
+  const base = cwd || process.cwd();
+  const abs = path.resolve(base, dmgPath);
+  if (!fs.existsSync(abs)) throw new Error(`DMG not found: ${abs}`);
+  const runExecFile = _deps.execFileSync || execFileSync;
+
+  const isDir = fs.statSync(abs).isDirectory();
+  const isDmgFile = !isDir && path.extname(abs).toLowerCase() === '.dmg';
+  let extracted = null;
+  let rootDir = abs;
+  if (!isDir) {
+    extracted = extractArtifact(abs, _deps);
+    rootDir = extracted.dir;
+  }
+
+  const violations = [];
+  let version = null;
+  let bundleId = null;
+  let mainHtmlBytes = 0;
+  let targets = [];
+
+  try {
+    const directApp = rootDir.endsWith('.app') ? rootDir : path.join(rootDir, MAC_APP_NAME);
+    if (!rootDir.endsWith('.app')) {
+      const appsLink = path.join(rootDir, 'Applications');
+      try {
+        const st = fs.lstatSync(appsLink);
+        if (!st.isSymbolicLink() || fs.readlinkSync(appsLink) !== '/Applications') {
+          violations.push('DMG root Applications entry is not a symlink to /Applications');
+        }
+      } catch (_) {
+        violations.push('DMG root missing Applications symlink');
+      }
+    }
+    if (!fs.existsSync(directApp) || !fs.statSync(directApp).isDirectory()) {
+      violations.push(`missing ${MAC_APP_NAME} inside DMG`);
+      return { ok: false, version, bundleId, mainHtmlBytes, targets, violations };
+    }
+
+    // 1. Backend injection gate (host Script.js + extension learn/backend.config.js)
+    targets = collectBackendTargets(directApp).map((t) => checkBackendTarget(t, 'intl', expectHost));
+    if (targets.length < 2) {
+      violations.push(`expected >=2 MT_BACKEND targets (host Script.js + extension backend.config.js), found ${targets.length}`);
+    }
+    for (const t of targets) {
+      for (const v of t.violations) violations.push(`${t.file}: ${v}`);
+    }
+
+    // 2. Host Info.plist checks
+    const appPlist = readPlistJson(path.join(directApp, 'Contents', 'Info.plist'), _deps);
+    if (!appPlist) {
+      violations.push('cannot read host Contents/Info.plist');
+    } else {
+      bundleId = appPlist.CFBundleIdentifier || null;
+      version = appPlist.CFBundleShortVersionString || null;
+      if (bundleId !== MAC_APP_BUNDLE_ID) {
+        violations.push(`host CFBundleIdentifier=${bundleId || '(empty)'} != ${MAC_APP_BUNDLE_ID}`);
+      }
+      if (expectedVersion && version !== expectedVersion) {
+        violations.push(`host CFBundleShortVersionString=${version || '(empty)'} != expected ${expectedVersion}`);
+      }
+      if (appPlist.MTDistributionChannel !== 'direct') {
+        violations.push(`host Info.plist MTDistributionChannel=${appPlist.MTDistributionChannel || '(missing)'} != direct`);
+      }
+      if (Array.isArray(appPlist.UIBackgroundModes) && appPlist.UIBackgroundModes.length > 0) {
+        violations.push('macOS host Info.plist must not declare UIBackgroundModes');
+      }
+    }
+
+    // 3. REL-10: real Main.html (> 20 KB, prevents 979B converter template)
+    const mainHtml = path.join(directApp, 'Contents', 'Resources', 'Base.lproj', 'Main.html');
+    if (!fs.existsSync(mainHtml)) {
+      violations.push('missing Contents/Resources/Base.lproj/Main.html');
+    } else {
+      mainHtmlBytes = fs.statSync(mainHtml).size;
+      if (mainHtmlBytes < MIN_MAIN_HTML_BYTES) {
+        violations.push(`Main.html too small (${mainHtmlBytes} B < ${MIN_MAIN_HTML_BYTES} B — converter template?)`);
+      }
+    }
+
+    // 4. Embedded Safari Web Extension (.appex)
+    const appex = path.join(directApp, 'Contents', 'PlugIns', MAC_EXT_NAME);
+    if (!fs.existsSync(appex)) {
+      violations.push(`missing embedded extension Contents/PlugIns/${MAC_EXT_NAME}`);
+    } else {
+      const extPlist = readPlistJson(path.join(appex, 'Contents', 'Info.plist'), _deps);
+      if (!extPlist) {
+        violations.push('cannot read extension Contents/Info.plist');
+      } else {
+        if (extPlist.CFBundleIdentifier !== MAC_EXT_BUNDLE_ID) {
+          violations.push(`extension CFBundleIdentifier=${extPlist.CFBundleIdentifier || '(empty)'} != ${MAC_EXT_BUNDLE_ID}`);
+        }
+        if (expectedVersion && extPlist.CFBundleShortVersionString !== expectedVersion) {
+          violations.push(`extension CFBundleShortVersionString=${extPlist.CFBundleShortVersionString || '(empty)'} != expected ${expectedVersion}`);
+        }
+      }
+      const manifestPath = path.join(appex, 'Contents', 'Resources', 'manifest.json');
+      if (!fs.existsSync(manifestPath)) {
+        violations.push('extension missing Contents/Resources/manifest.json');
+      } else {
+        try {
+          const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+          if (expectedVersion && manifest.version !== expectedVersion) {
+            violations.push(`extension manifest.json version=${manifest.version || '(empty)'} != expected ${expectedVersion}`);
+          }
+        } catch (_) {
+          violations.push('extension manifest.json is not valid JSON');
+        }
+      }
+      const i18nPath = path.join(appex, 'Contents', 'Resources', 'content', 'i18n-messages.js');
+      if (!fs.existsSync(i18nPath)) {
+        violations.push('extension missing Contents/Resources/content/i18n-messages.js');
+      } else {
+        const mdHits = checkI18nMessagesNoMarkdown(i18nPath);
+        if (mdHits.length) {
+          violations.push(`i18n-messages.js contains markdown markup (${mdHits.length}): ${mdHits.slice(0, 6).join(', ')}`);
+        }
+      }
+    }
+
+    // 5. Broken symlink check inside .app
+    const broken = findBrokenSymlinks(directApp);
+    if (broken.length) {
+      violations.push(`broken symlink(s) inside .app (${broken.length}): ${broken.slice(0, 8).join(', ')}`);
+    }
+
+    // 6. Universal binary, deep codesign, entitlements, notarization & Gatekeeper
+    if (requireSigned || requireNotarized) {
+      const runCheck = (label, bin, args) => {
+        try {
+          return String(runExecFile(bin, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }) || '');
+        } catch (e) {
+          const detail = String((e && (e.stderr || e.stdout || e.message)) || e).trim().split('\n').slice(0, 4).join(' | ');
+          violations.push(`${label} failed: ${detail}`);
+          return null;
+        }
+      };
+
+      const binPath = path.join(directApp, 'Contents', 'MacOS', 'BelliedMonkey Translator');
+      const archsOut = runCheck('lipo -archs', 'lipo', ['-archs', binPath]);
+      if (archsOut !== null) {
+        const archs = archsOut.trim().split(/\s+/).filter(Boolean);
+        if (!archs.includes('arm64') || !archs.includes('x86_64')) {
+          violations.push(`expected Universal binary (arm64 + x86_64), got: ${archs.join(' ') || '(none)'}`);
+        }
+      }
+
+      runCheck('codesign --verify --deep --strict', 'codesign', ['--verify', '--deep', '--strict', '--verbose=2', directApp]);
+
+      const entOut = runCheck('codesign entitlements', 'codesign', ['-d', '--entitlements', '-', '--xml', directApp]);
+      if (entOut !== null) {
+        for (const reqKey of [
+          'com.apple.security.app-sandbox',
+          'com.apple.security.device.audio-input',
+          'com.apple.security.network.client',
+        ]) {
+          if (!entOut.includes(reqKey)) violations.push(`missing required entitlement ${reqKey}`);
+        }
+        if (entOut.includes('com.apple.developer.applesignin')) {
+          violations.push('direct DMG must not carry com.apple.developer.applesignin (unsupported in MAC_APP_DIRECT)');
+        }
+      }
+
+      if (requireNotarized) {
+        if (isDmgFile) {
+          runCheck('xcrun stapler validate', 'xcrun', ['stapler', 'validate', abs]);
+          runCheck('spctl -t open (dmg)', 'spctl', ['-a', '-vvv', '-t', 'open', '--context', 'context:primary-signature', abs]);
+        }
+        runCheck('spctl -t exec (app)', 'spctl', ['-a', '-vvv', '-t', 'exec', directApp]);
+      }
+    }
+
+    return { ok: violations.length === 0, version, bundleId, mainHtmlBytes, targets, violations };
+  } finally {
+    if (extracted) extracted.cleanup();
+  }
+}
+
+function assertMacDmgShippable(opts = {}) {
+  const result = inspectMacDmg(opts);
+  for (const t of result.targets) {
+    console.log(`  ${t.file}: host=${t.host || '(none)'} anonKey=sha256:${t.anonKeySha8}`
+      + (t.previousHost ? ` previousUrl=${t.previousHost}` : ''));
+  }
+  if (!result.ok) {
+    console.error(`✗ mac-dmg gate: ${result.violations.length} violation(s)`);
+    for (const v of result.violations.slice(0, 30)) console.error('  ' + v);
+    process.exit(1);
+  }
+  console.log(`✓ mac-dmg gate: ${result.bundleId} v${result.version} · Main.html ${result.mainHtmlBytes} B · ${result.targets.length} backend target(s) PASS`);
+  return result;
 }
 
 // CLI/publish-path wrapper. Always refuses placeholders: this gate is the last
@@ -274,7 +577,19 @@ function assertBackendInjected(opts = {}) {
 module.exports = {
   assertVersionIntegrity,
   versionInZip,
+  extractArtifact,
   checkBackendInjected,
   assertBackendInjected,
+  inspectMacDmg,
+  assertMacDmgShippable,
+  checkI18nMessagesNoMarkdown,
+  findBrokenSymlinks,
+  MAC_DMG_ASSET_NAME,
+  MAC_DMG_SHA_ASSET_NAME,
+  MAC_APP_NAME,
+  MAC_EXT_NAME,
+  MAC_APP_BUNDLE_ID,
+  MAC_EXT_BUNDLE_ID,
+  MIN_MAIN_HTML_BYTES,
   SHIPPING_PATHS,
 };
