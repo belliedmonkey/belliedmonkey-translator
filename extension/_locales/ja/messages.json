@@ -4604,5 +4604,44 @@
   },
   "grant_manual_paste_blocked": {
     "message": "無料クレジットのトークンは自動で発行されるため、ここには貼り付けできません。「かんたん設定」の無料クレジットを使うか、ご自身の API キーを入力してください。"
+  },
+  "mac_update_check": {
+    "message": "アップデートを確認"
+  },
+  "mac_update_checking": {
+    "message": "アップデートを確認中…"
+  },
+  "mac_update_up_to_date": {
+    "message": "最新バージョンです（v{v}）"
+  },
+  "mac_update_available": {
+    "message": "新しいバージョン v{v} が利用可能です"
+  },
+  "mac_update_download": {
+    "message": "アップデートをダウンロード"
+  },
+  "mac_update_notes": {
+    "message": "リリースノート"
+  },
+  "mac_update_dismiss": {
+    "message": "このバージョンをスキップ"
+  },
+  "mac_update_auto": {
+    "message": "起動時にアップデートを自動確認"
+  },
+  "mac_update_privacy": {
+    "message": "belliedmonkey.cc から最新バージョン番号のみを読み取ります。アカウント、インストール ID、使用内容は送信されません。"
+  },
+  "mac_update_err_timeout": {
+    "message": "アップデート確認がタイムアウトしました。しばらくしてから再試行してください。"
+  },
+  "mac_update_err_network": {
+    "message": "アップデートサーバーに接続できません。ネットワークを確認して再試行してください。"
+  },
+  "mac_update_err_http": {
+    "message": "アップデート確認に失敗しました（HTTP {code}）。しばらくしてから再試行してください。"
+  },
+  "mac_update_err_invalid": {
+    "message": "バージョン一覧の形式が正しくありません。しばらくしてから再試行してください。"
   }
 }

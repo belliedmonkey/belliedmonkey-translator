@@ -4604,5 +4604,44 @@
   },
   "grant_manual_paste_blocked": {
     "message": "تُصدر رموز الرصيد المجاني تلقائيًا ولا يمكن لصقها هنا. استخدم الرصيد المجاني في الإعداد السريع أو أدخل مفتاح API الخاص بك."
+  },
+  "mac_update_check": {
+    "message": "التحقق من التحديثات"
+  },
+  "mac_update_checking": {
+    "message": "جارٍ التحقق من التحديثات…"
+  },
+  "mac_update_up_to_date": {
+    "message": "لديك أحدث إصدار (v{v})"
+  },
+  "mac_update_available": {
+    "message": "يتوفر إصدار جديد: v{v}"
+  },
+  "mac_update_download": {
+    "message": "تنزيل التحديث"
+  },
+  "mac_update_notes": {
+    "message": "ملاحظات الإصدار"
+  },
+  "mac_update_dismiss": {
+    "message": "تخطي هذا الإصدار"
+  },
+  "mac_update_auto": {
+    "message": "التحقق من التحديثات عند التشغيل"
+  },
+  "mac_update_privacy": {
+    "message": "يقرأ رقم أحدث إصدار فقط من belliedmonkey.cc — لا يتم إرسال أي حساب أو معرّف تثبيت أو محتوى."
+  },
+  "mac_update_err_timeout": {
+    "message": "انتهت مهلة التحقق من التحديثات. يرجى المحاولة مرة أخرى."
+  },
+  "mac_update_err_network": {
+    "message": "تعذر الوصول إلى خادم التحديثات. تحقق من اتصالك وحاول مرة أخرى."
+  },
+  "mac_update_err_http": {
+    "message": "فشل التحقق من التحديثات (HTTP {code}). يرجى المحاولة مرة أخرى."
+  },
+  "mac_update_err_invalid": {
+    "message": "بيان التحديث غير صالح. يرجى المحاولة مرة أخرى."
   }
 }

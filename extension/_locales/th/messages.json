@@ -4417,5 +4417,44 @@
   },
   "grant_manual_paste_blocked": {
     "message": "โทเค็นเครดิตฟรีออกให้โดยอัตโนมัติ ไม่สามารถวางในช่องนี้ได้ กรุณาใช้เครดิตฟรีในการตั้งค่าด่วน หรือกรอก API Key ของคุณเอง"
+  },
+  "mac_update_check": {
+    "message": "ตรวจหาอัปเดต"
+  },
+  "mac_update_checking": {
+    "message": "กำลังตรวจหาอัปเดต…"
+  },
+  "mac_update_up_to_date": {
+    "message": "คุณใช้เวอร์ชันล่าสุดแล้ว (v{v})"
+  },
+  "mac_update_available": {
+    "message": "มีเวอร์ชันใหม่พร้อมใช้งาน: v{v}"
+  },
+  "mac_update_download": {
+    "message": "ดาวน์โหลดอัปเดต"
+  },
+  "mac_update_notes": {
+    "message": "บันทึกการเปลี่ยนแปลง"
+  },
+  "mac_update_dismiss": {
+    "message": "ข้ามเวอร์ชันนี้"
+  },
+  "mac_update_auto": {
+    "message": "ตรวจหาอัปเดตอัตโนมัติเมื่อเปิดแอป"
+  },
+  "mac_update_privacy": {
+    "message": "อ่านเฉพาะเลขเวอร์ชันล่าสุดจาก belliedmonkey.cc เท่านั้น ไม่ส่งบัญชี รหัสติดตั้ง หรือเนื้อหาใดๆ ของคุณ"
+  },
+  "mac_update_err_timeout": {
+    "message": "หมดเวลาตรวจหาอัปเดต กรุณาลองใหม่อีกครั้ง"
+  },
+  "mac_update_err_network": {
+    "message": "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์อัปเดตได้ กรุณาตรวจสอบเครือข่ายแล้วลองใหม่"
+  },
+  "mac_update_err_http": {
+    "message": "ตรวจหาอัปเดตไม่สำเร็จ (HTTP {code}) กรุณาลองใหม่อีกครั้ง"
+  },
+  "mac_update_err_invalid": {
+    "message": "ข้อมูลรายการเวอร์ชันไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง"
   }
 }

@@ -4604,5 +4604,44 @@
   },
   "grant_manual_paste_blocked": {
     "message": "Free-credit tokens are issued automatically and cannot be pasted here. Use Free Credit in Quick Setup, or enter your own API key."
+  },
+  "mac_update_check": {
+    "message": "Check for updates"
+  },
+  "mac_update_checking": {
+    "message": "Checking for updates…"
+  },
+  "mac_update_up_to_date": {
+    "message": "You're up to date (v{v})"
+  },
+  "mac_update_available": {
+    "message": "New version available: v{v}"
+  },
+  "mac_update_download": {
+    "message": "Download update"
+  },
+  "mac_update_notes": {
+    "message": "Release notes"
+  },
+  "mac_update_dismiss": {
+    "message": "Skip this version"
+  },
+  "mac_update_auto": {
+    "message": "Check for updates on launch"
+  },
+  "mac_update_privacy": {
+    "message": "Checks only the latest version number from belliedmonkey.cc — no account, install ID, or user content is sent."
+  },
+  "mac_update_err_timeout": {
+    "message": "Update check timed out. Please try again."
+  },
+  "mac_update_err_network": {
+    "message": "Could not reach the update server. Check your connection and try again."
+  },
+  "mac_update_err_http": {
+    "message": "Update check failed (HTTP {code}). Please try again."
+  },
+  "mac_update_err_invalid": {
+    "message": "Update manifest is invalid. Please try again."
   }
 }

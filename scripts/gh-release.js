@@ -160,6 +160,22 @@ function readbackUrl(url, expectedBytes) {
   return { status, contentLength };
 }
 
+function buildMacLatestManifest({ version, sha256, minOs = '13.3', publishedAt }) {
+  const v = String(version || '').trim().replace(/^v/i, '');
+  const hex = String(sha256 || '').trim().toLowerCase();
+  if (!/^\d+\.\d+\.\d+$/.test(v)) throw new Error(`mac-latest.json 版本号非法：${version}`);
+  if (!/^[0-9a-f]{64}$/.test(hex)) throw new Error(`mac-latest.json sha256 非法：${sha256}`);
+  const day = publishedAt || new Date().toISOString().slice(0, 10);
+  return {
+    version: v,
+    minOs: String(minOs || '13.3'),
+    downloadUrl: 'https://belliedmonkey.cc/download/mac',
+    notesUrl: `https://github.com/${REPO_SLUG}/releases/tag/v${v}`,
+    sha256: hex,
+    publishedAt: day,
+  };
+}
+
 module.exports = {
   releaseNotesFile,
   ASSET_NAME,
@@ -169,6 +185,7 @@ module.exports = {
   verifyOrBuildSha256,
   parseFinalHttpHead,
   planReleaseAssets,
+  buildMacLatestManifest,
 };
 
 if (require.main === module) (async () => {
@@ -373,6 +390,11 @@ if (require.main === module) (async () => {
       const latestUrl = `https://github.com/${REPO_SLUG}/releases/latest/download/${a.name}`;
       const head = readbackUrl(latestUrl, localSizes.get(a.name));
       console.log(`✓ 官网 latest 直链 HTTP ${head.status}：${latestUrl}`);
+    }
+    if (dmgPath && dmgShaInfo) {
+      const manifest = buildMacLatestManifest({ version, sha256: dmgShaInfo.hex });
+      console.log('\n⚑ 下一步（BEL-424）：请同步更新 https://belliedmonkey.cc/mac-latest.json（确保直装 DMG 版本检查一致）：');
+      console.log(JSON.stringify(manifest, null, 2));
     }
   }
 })();

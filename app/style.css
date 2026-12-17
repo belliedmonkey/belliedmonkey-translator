@@ -1603,6 +1603,29 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 }
 .settings-version-value { margin: 0; font-size: 17px; color: var(--text-secondary); }
 
+/* BEL-424：国际版 Mac 直装 DMG 设置页版本更新区（MAS / iOS / 中国版保持 hidden）。 */
+.mac-update-box {
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mac-update-box[hidden] { display: none; }
+.mac-update-row, .mac-update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.mac-update-actions[hidden] { display: none; }
+.mac-update-status { margin: 0; color: var(--sage-text); }
+.mac-update-status.err { color: var(--danger); }
+.mac-update-status[hidden] { display: none; }
+.mac-update-auto-row { padding-inline: 0; }
+.mac-update-box button.link { min-height: 44px; padding: 8px 6px; }
+
 /* ─── BEL-231 修正 · 窄窗横向边距（<720）──────────────────────────────────
    body 左右各有 max(20px, safe-area) 的内边距，设置页的卡片又自带 16 外边距：
    390×844 上卡片因此落在 x=36（分隔线 x=52），比设计多 20。
@@ -1911,6 +1934,36 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
 .packs-pending .note { margin: 0; }
 .packs-pending #packs-pending-go { align-self: flex-start; }
 .packs-pending-need { color: var(--muted, var(--fg)); }
+
+/* BEL-424：国际版 Mac 直装 DMG 首页非阻塞新版本提示条（仅次级/文字按钮，严守 J03）。 */
+.mac-update-banner {
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+}
+.mac-update-banner[hidden] { display: none; }
+.mac-update-banner-text { margin: 0; font-weight: 600; color: var(--text); }
+.mac-update-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.mac-update-banner-actions button.link { min-height: 44px; padding: 8px 6px; }
+@media (min-width: 720px) {
+  .mac-update-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .mac-update-banner-actions { flex-shrink: 0; }
+}
 
 /* 两位主角（J01/J02/J03）：等高同权，各自整卡可点（触控比卡内小按钮更好按）。
    BEL-168（2026-10-31 Mac 首页 remaster）：≥720 宽窗两卡并排双列；卡内 CTA 只留中文、
