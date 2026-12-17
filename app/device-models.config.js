@@ -102,31 +102,34 @@ function mtDeviceTtsModelsFor(flavor) {
 // 听译里「谁在说哪门语言」由它判（sherpa-onnx 自带 SLID，whisper tiny）—— 不再用手写文字系/置信度规则。
 // 一个 zip 装两个 onnx（encoder + decoder），App 解到 Application Support/mt-lid/<dir>/。
 // 托管与 TTS 模型同一处（ModelScope belliedmonkey-device-models，经 api.belliedmonkey.com/models/ 中转）。
-// 默认引擎 = SpeechBrain ECAPA（VoxLingua107）。为什么换（2026-10-08 Mac 外放→麦克风实测）：
-// whisper-tiny 天生偏中文（训练数据中文 23,446 h vs 泰语 226 h），短音频上倒向先验大的语言 ⇒
-// 泰语开头被判成 `zh`，中文识别器于是对泰语音频吐一行垃圾（真机「甜汤萨蛋」）。实测对照：
-// 每场判词变更 whisper 27–36 次（判词在十几门之间乱跳）vs ECAPA **恒为 1 次**；首行 10.6s → 5.3s；
-// 一半的话音即定（605ms vs 1087ms）；CPU 反而更低（16.8% vs 27.4%）。专做语种识别、Apache-2.0。
-// 产物是 .mlmodelc **目录** ⇒ 打成 zip 走与其它模型同一条下载/校验通道。
+// 默认引擎 = SpeechBrain ECAPA 12-Lang 微调版（BEL-412 v3，2026-12-17 晋升替代未微调 107 类原版）。
+// 为什么用 ECAPA 而不是 whisper-tiny（2026-10-08 Mac 外放→麦克风实测）：whisper-tiny 天生偏中文，
+// 泰语开头易误判 `zh`；ECAPA 每场判词变更恒为 1 次、CPU 更低、Apache-2.0。
+// 为什么晋升到 12-Lang v3（BEL-412 / BEL-379，2026-12-17）：原版 107 类在低音量外放与短句下易滞后或卡语种；
+// v3 在 FLEURS（CC-BY-4.0）+ Common Voice 17（CC0-1.0）+ 冻结教师跨视角蒸馏微调并烘焙 T_policy=0.65，
+// 双语料 16/16 全胜（vol58_1s +12.9pp / quiet32_1s +13.4pp，12 语 Clean 0 回退），iPhone 真机 4:5 PiP
+// vol 38 实测修复 T2 英文丢 80%、T5「好的。」误判英文、T9 中文丢前半句。
+// 产物是 .mlmodelc **目录**（包内文件名仍为 SpeechBrainECAPAVoxLingua107.mlmodelc + 12 语 labels.json，
+// 零 Swift 代码改动，老客户端靠 .installed-<sha256> 升级后自动更新）⇒ 打成 zip 走与其它模型同一条下载/校验通道。
 // 注意：CoreML 版要 iOS 18 / macOS 15，而听译这条路本身要 iOS 26 / macOS 26 ⇒ 26 ≥ 18，不冲突。
 // 来源（写在这里而不是字段里：清单字段会被「零硬编码文案」当文案检查）：
-//   speechbrain/lang-id-voxlingua107-ecapa（Apache-2.0）
-//   CoreML 版 aufklarer/SpeechBrain-ECAPA-VoxLingua107-21M-CoreML
+//   基座 speechbrain/lang-id-voxlingua107-ecapa（Apache-2.0）
+//   微调语料 google/fleurs（CC-BY-4.0）+ fsicoli/common_voice_17_0（CC0-1.0）
 var MT_DEVICE_LID = {
   kind: 'lid', dir: 'speechbrain-ecapa', engine: 'ecapa',
   model: 'SpeechBrainECAPAVoxLingua107.mlmodelc',
   files: [{
-    path: 'speechbrain-ecapa-voxlingua107.zip', size: 39614532,
-    sha256: 'f4fa066c9d949bff6709ef432fd4f56922ca288bf4825d219e4e2ada52d7eda1',
+    path: 'speechbrain-ecapa-12lang-v3.zip', size: 40174776,
+    sha256: 'a0284dc088549f23252e5cb2ba288bd5132b3d8efd45ef4fc2ccc07e96b4410d',
     url: {
-      global: MT_MODEL_RELAY + 'speechbrain-ecapa-voxlingua107.zip',
-      china: MT_MODEL_RELAY + 'speechbrain-ecapa-voxlingua107.zip',
+      global: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-v3.zip',
+      china: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-v3.zip',
     },
     // 备源 = 同一条中继的 `?src=other`（返回「按 IP 分流时不会选的那一边」）。**真实地址不写在这里**：
     // 按 IP 选源由服务端 `bt-models` 做，包内与表里都只见 api.belliedmonkey.com。
     urlAlt: {
-      global: MT_MODEL_RELAY + 'speechbrain-ecapa-voxlingua107.zip?src=other',
-      china: MT_MODEL_RELAY + 'speechbrain-ecapa-voxlingua107.zip?src=other',
+      global: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-v3.zip?src=other',
+      china: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-v3.zip?src=other',
     },
   }],
 };
