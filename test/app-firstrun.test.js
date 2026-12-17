@@ -447,12 +447,15 @@ describe('App 首屏三段式 —— 六条红线（#532）', () => {
 describe('改稿 F / 改稿 G · 多选语言包与听译准备中（2026-10-11）', () => {
   const FR = loadSrc(FIRST, 'FirstRun').FirstRun;
 
-  test('默认勾选 = 系统语言 + 中文 + English，去重', () => {
+  test('默认勾选 = 系统语言 + English（英文系统仅选 en，不再对非中文设备强塞中文包，BEL-439）', () => {
     deepEq(FR.defaultLangSelection('zh'), ['zh', 'en']);
     deepEq(FR.defaultLangSelection('zh-CN'), ['zh', 'en']);
-    deepEq(FR.defaultLangSelection('th'), ['th', 'zh', 'en']);
-    deepEq(FR.defaultLangSelection('en'), ['en', 'zh']);
-    deepEq(FR.defaultLangSelection('ja'), ['ja', 'zh', 'en']);
+    deepEq(FR.defaultLangSelection('zh-TW'), ['zh', 'en']);
+    deepEq(FR.defaultLangSelection('th'), ['th', 'en']);
+    deepEq(FR.defaultLangSelection('en'), ['en']);
+    deepEq(FR.defaultLangSelection('en-US'), ['en']);
+    deepEq(FR.defaultLangSelection('ja'), ['ja', 'en']);
+    deepEq(FR.defaultLangSelection('de-DE'), ['de', 'en']);
   });
 
   test('勾了 ไทย 不自动带泰语朗读包；勾了中文或 English 才带共用朗读包', () => {

@@ -33,16 +33,17 @@ export function baseCode(x) {
 }
 
 /**
- * 默认勾选：系统语言 + 中文 + English，去重。
- * 系统是中文 ⇒ [zh, en]；系统是泰语 ⇒ [th, zh, en]。没有单独的「对方语言」默认。
+ * 默认勾选（BEL-439 W1.1 修订，flavor 无关）：
+ *   · 系统是中文（zh / zh-CN / zh-TW）⇒ ['zh', 'en']
+ *   · 系统是英文（en / en-US / ...）  ⇒ ['en']（不再强制海外英文用户下载中文识别包）
+ *   · 其余语种（ja / th / de / ...）  ⇒ [sys, 'en']（本机语言 + English，不再强制加中文包）
  */
 export function defaultLangSelection(systemLang) {
   const sys = baseCode(systemLang) || 'en';
   const out = [];
   const add = (c) => { if (c && out.indexOf(c) < 0) out.push(c); };
   add(sys);
-  add('zh');
-  add('en');
+  if (sys !== 'en') add('en');
   return out;
 }
 
