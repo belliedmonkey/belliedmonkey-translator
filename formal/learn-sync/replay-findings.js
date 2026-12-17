@@ -136,8 +136,10 @@ function makeInMemoryIDB() {
 function makeServer() {
   let nextSeq = 0;
   let rows = [];
+  let quotaFull = false;
   return {
     get rows() { return rows; },
+    setQuotaFull(flag) { quotaFull = !!flag; },
     addFutureRow() {
       const header = JSON.stringify({ format: 'mt-learn/1', enc: 'aes-gcm-v2', createdAt: 1000, counts: { cards: 1 } }) + '\n';
       const bytes = new TextEncoder().encode(header);
@@ -152,6 +154,14 @@ function makeServer() {
         if (method === 'POST' && /bt_chunks/.test(url)) {
           if (hooks.onBeforePost) await hooks.onBeforePost(url, init);
           const body = JSON.parse(init.body);
+          const chunkBytes = String(body.blob || '').replace(/^\\x/, '').length / 2;
+          if (quotaFull && (body.kind !== 'reviews' || chunkBytes > 64 * 1024)) {
+            return {
+              ok: false,
+              status: 500,
+              text: async () => JSON.stringify({ code: '53100', message: 'bt: quota exceeded' }),
+            };
+          }
           const row = { seq: ++nextSeq, kind: body.kind, blob: body.blob, generation: body.generation || 0 };
           rows.push(row);
           return { ok: true, status: 201, text: async () => JSON.stringify([row]) };
@@ -310,7 +320,103 @@ async function main() {
     console.log('[5] NoEchoAfterSync: PASS', { d2Pulled: s2.pulled.cards, d2Pushed: s2.pushed.pushed });
   }
 
-  console.log('\nAll 5 real-code sync invariants PASS.');
+  // ── 6. ProgressSyncsWhenFull (2-device real-JS replay at 50 MB quota, BEL-406) ──
+  {
+    const server = makeServer();
+    const d1 = makeDevice(server);
+    const d2 = makeDevice(server);
+
+    // Seed c1 & c3 on D1 -> push bundle -> pull on both D1 and D2 so syncedAt > 0
+    await d1.LearnStore.putItem(makeCard('c1', T1));
+    await d1.LearnStore.putItem(makeCard('c3', T1));
+    await d1.LearnSync.push(T1 + 10);
+    await d1.LearnSync.pull();
+    await d2.LearnSync.pull();
+    assert.strictEqual((await d2.LearnStore.allItems()).length, 2, 'D2 must start with c1 and c3');
+
+    const pushedBefore = await d1.LearnStore.getMeta('syncPushedAt', 0);
+
+    // Server hits 50 MB: rejects kind='bundle' with 53100, allows kind='reviews' <= 64 KB
+    server.setQuotaFull(true);
+
+    // On D1: review synced c1, delete synced c3, and capture brand-new unsynced c2
+    const c1Local = (await d1.LearnStore.allItems()).find((x) => x.id === 'c1');
+    c1Local.sched = { s: 7, d: 4.5, lastReviewAt: T2, dueAt: T2 + 86400e3, reps: 2, lapses: 0 };
+    c1Local.lastSeenAt = T2;
+    c1Local.starred = true;
+    c1Local.skills = { read: T2 };
+    await d1.LearnStore.putItem(c1Local);
+    await d1.LearnStore.recordReview('c1', 3, T2, { mode: 'read' });
+    await d1.LearnStore.deleteItems(['c3'], T2);
+    await d1.LearnStore.putItem(makeCard('c2', T2));
+
+    let quotaErr = null;
+    try {
+      await d1.LearnSync.push(T2 + 100);
+    } catch (e) {
+      quotaErr = e;
+    }
+    assert.ok(quotaErr && quotaErr.code === 'quota', 'must throw quota when new card c2 is held back');
+    assert.ok(quotaErr.progressSynced, 'must report synced progress alongside quota error');
+    assert.strictEqual(quotaErr.progressSynced.progress, 1, 'c1 progress patch must upload');
+    assert.strictEqual(quotaErr.progressSynced.reviews, 1, 'c1 review must upload');
+    assert.strictEqual(quotaErr.progressSynced.dels, 1, 'c3 delete must upload');
+    assert.strictEqual(await d1.LearnStore.getMeta('syncPushedAt', 0), pushedBefore,
+      'syncPushedAt must stay untouched while c2 is held back');
+    assert.strictEqual(await d1.LearnStore.getMeta('syncProgressPushedAt', 0), T2 + 99,
+      'syncProgressPushedAt must advance past synced progress');
+
+    // Inspect the kind='reviews' row directly: zero card bodies, zero mention of c2
+    const revRow = server.rows.find((r) => r.kind === 'reviews');
+    assert.ok(revRow, 'server must contain a kind=reviews row');
+    const revText = await d1.LearnChunk.inflate(d1.LearnSync.fromHex(revRow.blob));
+    const revBundle = d1.LearnChunk.fromJsonl(revText);
+    assert.strictEqual(revBundle.cards.length, 0, 'kind=reviews chunk must never contain card bodies');
+    assert.strictEqual(revBundle.progress.length, 1);
+    assert.strictEqual(revBundle.progress[0].id, 'c1');
+    assert.strictEqual('text' in revBundle.progress[0], false, 'p patch must not carry text');
+    assert.strictEqual('tr' in revBundle.progress[0], false, 'p patch must not carry tr');
+
+    // D2 syncs while server is STILL at 50 MB: receives c1 progress + review + c3 delete,
+    // does NOT echo c1 progress or c1 review (BAN-34), and converges to 0 chunks on idle sync
+    // (note sync.js §7.4 deliberately allows a one-time `d` row echo until syncPushedAt passes T2).
+    const s2 = await d2.LearnSync.sync(T2 + 200);
+    assert.strictEqual(s2.pulled.progress, 1, 'D2 must apply c1 progress patch');
+    assert.strictEqual(s2.pulled.reviews, 1, 'D2 must receive c1 review');
+    assert.strictEqual(s2.pulled.deleted, 1, 'D2 must apply c3 delete');
+    assert.strictEqual(s2.pushed.pushed, 0, 'D2 must NOT echo any card');
+    assert.strictEqual(s2.pushed.progress || 0, 0, 'D2 must NOT echo c1 progress back (BAN-34)');
+    assert.strictEqual(s2.pushed.reviews, 0, 'D2 must NOT echo c1 review back (BAN-34)');
+    const rowsBeforeIdle = server.rows.length;
+    const s2Idle = await d2.LearnSync.sync(T2 + 250);
+    assert.strictEqual(s2Idle.pushed.chunks, 0, 'D2 must converge to 0 chunks on idle sync');
+    assert.strictEqual(server.rows.length, rowsBeforeIdle, 'D2 idle sync must write 0 rows');
+
+    const d2Items = await d2.LearnStore.allItems();
+    assert.strictEqual(d2Items.length, 1, 'D2 should have only c1 (c3 deleted, c2 still unsynced)');
+    assert.strictEqual(d2Items[0].id, 'c1');
+    assert.strictEqual(d2Items[0].sched.lastReviewAt, T2, 'D2 c1 schedule updated');
+    assert.strictEqual(d2Items[0].starred, true, 'D2 c1 starred updated');
+    assert.strictEqual(d2Items[0].skills.read, T2, 'D2 c1 skills updated');
+    assert.strictEqual(d2Items[0].text, 'Sentence c1', 'D2 c1 immutable text preserved');
+    assert.strictEqual(d2Items[0].syncedAt, T2, 'D2 c1 syncedAt stamped to prevent echo');
+
+    // Space clears: D1 pushes held-back c2 cleanly (never stranded!), D2 pulls and converges
+    server.setQuotaFull(false);
+    const rClear = await d1.LearnSync.push(T2 + 500);
+    assert.ok(rClear.pushed >= 1, 'held-back c2 must upload once quota clears');
+    await d2.LearnSync.pull();
+    const d2FinalIds = (await d2.LearnStore.allItems()).map((x) => x.id).sort();
+    assert.deepStrictEqual(d2FinalIds, ['c1', 'c2'], 'D2 must converge to {c1, c2}');
+
+    console.log('[6] ProgressSyncsWhenFull: PASS', {
+      progressSynced: quotaErr.progressSynced,
+      d2PushedChunksAfterPull: s2.pushed.chunks,
+      d2FinalIds,
+    });
+  }
+
+  console.log('\nAll 6 real-code sync invariants PASS.');
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

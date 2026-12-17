@@ -18,6 +18,7 @@
 
 | 日期 | 评审人 | 范围 | 结论 |
 |---|---|---|---|
+| 2026-12-17（**提案 · 待人工域设计复核**；**代码 + TLA+ 形式化证明已实装**） | belliedmonkey | **BEL-406 Item 3：50 MB 硬配额下进度续传通道（`p` 进度补丁行 + 服务端有界 `kind='reviews'` 通道 + 客户端双推水位）** — 补齐 `AGENTS.md` 规则 7 与 §7.1/§8.1「达到 50 MB 后停止新内容上传、继续同步学习进度、不静默丢数据」的现网闭环：① `mt-learn/1` 新增可加性行类型 `p`（`{id, sched, state, starred, skills, lastSeenAt}`，不含原文/译文/锚点/笔记），重放仅更新本地已存在卡片，绝不凭空创建或复活已淘汰/已删除卡；② `public.bt_enforce_quota()` 维持内容块（`kind <> 'reviews'`）50 MB 硬上限，允许 `kind = 'reviews'` 在单块 `≤ 64 KB` 且账号总上限 `55 MB`（`+5 MB` 有界溢出防滥用）内写入，`bt_usage()` 仍报 `50 MB` 上限以便 UI 诚实提示清理；③ `LearnSync.push()` 新增 `syncProgressPushedAt` 双水位，遇 `53100` 时只把已同步卡进度 / 非未同步卡复习 / 删除 / 规则按 `≤ 48 KB` 压缩分片走 `kind='reviews'` 上传，若仍有未同步新卡被挡下则保持 `syncPushedAt` 不动并续抛 `quota`（附 `err.progressSynced`），由 `formal/learn-sync/LearnSync.tla` 6 条不变量穷举验证通过。见 §8.3 / §8.4。 | 待人工域设计复核（提案 + 实现 + TLA+ 证明就绪；服务端 SQL 需先于客户端上线） |
 | 2026-10-07（**提案 · 待人评审**；**代码已实装**） | belliedmonkey | **难音频上「归属要稳住才认」+ silero VAD**（用户要求「YouTube 上找泰语视频、单人和多人都试试」后加的）：真语音实测发现多人对谈 + 背景乐 + 低电平的音频上 LID 判词会在十几门语言之间乱跳，而单条判词放行就会漏出中文垃圾行（`那你你给我们也不`/`乌克兰。`）。两层修法：① 归属只认**稳住 ≥1.5s** 的判词（稳不住 ⇒ 什么都不上屏）；② 加 silero VAD（644KB，走既有通道），**只把话音喂 LID**。效果：难音频 5 行（2 条中文垃圾）→ **1 行全泰文**；清晰单人 2 → 3 行泰文；标准 5 例仍 5/5。边界如实记：该难音频上 whisper-tiny **本身**只有 19% 判成泰语（不是门能修的）。新增 §9.6.1.4。 | 待评审（代码先行） |
 | 2026-10-07（**提案 · 待人评审**；**代码已实装**） | belliedmonkey | **语种识别（LID）取代手写规则**（用户裁定「不要再用硬代码处理语言理解逻辑，直接上模型」）：半句/定稿的归属改由**端上 LID 模型**（sherpa-onnx 自带 SLID / whisper tiny，Swift API 已就绪、零新运行时、模型 zip 60.3MB 走既有模型通道）判定；`dominantScript` 文字系比、置信度三档、`§9.6.1.2` 的「定稿确立」全部退场。代价如实记：半句预览延到 ~1–3s 才出；准确率 80–90%（非零错）。闭集 ⇒ VAD 门 + 静音不判。新增 §9.6.1.3。**实装（2026-10-07）**：模型已托管（ModelScope，sha256 校验过）+ Caddy 302 中转 + `MT_DEVICE_LID` 入清单 + `verify:model-urls` 覆盖；原生 `MTDeviceLid`（`lid-probe`/`lid-assets` → `assets-progress{kind:'lid'}`/`lid-state`/`lid-live`/`lid-result`）；JS `NativeSpeech.onLid/ensureLid/lidProbe`，`listen-model` 两处闸改 `sideMatchesLid`，`makeFinalArbiter`/`arbScore`/`pickPartial`/`partialEstablished` 已删。 | 待评审（代码先行，评审通过不改变实现方向） |
 | 2026-10-07 | belliedmonkey | **听译页文案：撤下「音频不离开设备 / 不发往任何服务器」的绝对声明**（用户裁定）：页内只讲转写/朗读的**行为**，也**不写「会上传服务器」**。改 `_locales ×12` 三键（`listen_entry_privacy_device` / `listen_device_privacy` / `listen_cost_line_device`）+ `src/app/listen-model.js` 兜底串 + `verify-listen` 的 B 断言 + interaction-spec。**Gate H 的披露正文不变**（README ×2 / 两个站点隐私页 / `NSMicrophoneUsageDescription` / 三类 usage 串）—— 页内撤下的只是绝对声明。 | 已按用户指名裁定执行（2026-10-07：「换成只讲转写效果」「入口提示一起改」） |
@@ -1230,6 +1231,35 @@ Cleanup is the same targeted action as local (§7.1): drop `state='known'` cards
 what the scheduler itself concluded you no longer need — never a starred card or one
 being actively learned.
 
+#### Bounded server progress lane at 50 MB (2026-12-17, BEL-406 — 待人工域设计复核)
+
+`AGENTS.md` rule 7 and §7.1/§8.1 promise: **on reaching 50 MB, stop accepting new
+content, keep syncing progress, and say so — never silently drop data.** Prior to
+BEL-406, `public.bt_enforce_quota()` rejected *all* `bt_chunks` inserts past 50 MB
+regardless of `kind`, even though `bt_chunks_kind_check` already listed `'reviews'`.
+
+To honour rule 7 without turning `kind = 'reviews'` into an unbounded storage backdoor,
+`bt_enforce_quota()` enforces **two-tier DB bounds**:
+
+- **Content chunks (`kind <> 'reviews'`, e.g. `'bundle'`, `'cards'`, `'sources'`)**:
+  unchanged hard **50 MB** (`50 * 1024 * 1024` bytes) ceiling per user (`SQLSTATE 53100`
+  / `disk_full`).
+- **Progress-only chunks (`kind = 'reviews'`)**: allowed past 50 MB under two
+  database-enforced anti-abuse bounds — exceeding either raises `SQLSTATE 53100`:
+  1. **Per-chunk size cap: `64 KB`** (`64 * 1024` bytes on `octet_length(new.blob)`).
+     The client packs progress chunks at `≤ 48 KB` compressed so normal batches stay
+     strictly under the trigger ceiling.
+  2. **Hard overflow ceiling: `+5 MB` (`55 MB` = `55 * 1024 * 1024` bytes total per
+     user)**. Even if an account sits at 50 MB indefinitely without cleanup, total
+     server storage per account is strictly bounded at 55 MB (+10%).
+- **Honest UI reporting**: `public.bt_usage()` continues returning
+  `(bytes, chunks, 50 * 1024 * 1024)` so review and settings surfaces keep showing
+  quota pressure and the targeted cleanup action once `bytes >= 50 MB`.
+- **Rule 9 cost estimate**: worst-case overflow is bounded at +5 MB/account (~10% of
+  the 50 MB anti-abuse cap). One compressed `p` progress patch + `r` review row is
+  ~40–80 bytes, so 5 MB absorbs ~60,000+ review events before hitting the hard 55 MB
+  ceiling.
+
 ### 8.4 Chunk format and transport
 
 ```sql
@@ -1243,12 +1273,33 @@ bt_chunks (
   created_at timestamptz not null default now())
 ```
 
-**Row kinds are additive (2026-08-09).** The JSONL body carries `{t, v}` rows;
-`fromJsonl` counts an unknown `t` as `skipped` and keeps going, which is what makes
-new kinds a compatible extension rather than a format break. The format stays
-`mt-learn/1` with five kinds: `s` (source), `c` (card), `r` (review), and since
-2026-08-09 `d` (user delete, §7.4) and `g` (governance rules, §8.9). An old client
-skips `d`/`g` rows — it merely lags on deletes/rules until it updates, then heals
+**Row kinds are additive (2026-08-09; extended 2026-12-17, BEL-406).** The JSONL body
+carries `{t, v}` rows; `fromJsonl` counts an unknown `t` as `skipped` and keeps going,
+which is what makes new kinds a compatible extension rather than a format break. The
+format stays `mt-learn/1` with six kinds: `s` (source), `c` (card), `r` (review),
+since 2026-08-09 `d` (user delete, §7.4) and `g` (governance rules, §8.9), and since
+2026-12-17 **`p` (progress patch, BEL-406)**:
+
+- **`p` row shape**: `{ t: 'p', v: { id, sched, state, starred, skills, lastSeenAt } }`.
+  Carries **only** learning progress on an already-synced card (`item.syncedAt > 0`) —
+  **never** `text`, `tr`, `anchor`, `sourceId`, `notes`, `seenCount`, `dwellMs`, or
+  `salience`.
+- **Backward compatibility**: an old client counts `p` rows as `skipped` cleanly and
+  keeps replaying `r`/`d`/`g` rows in the same chunk; full state heals on the next
+  normal `bundle` push or compaction snapshot once space exists.
+- **Replay semantics (`LearnChunk.replay` + `LearnStore.applyProgress`)**:
+  - Filtered by the user-delete ledger (`delAt >= LearnModel.progressTouchedAt(p)`) so
+    stale patches cannot touch a deleted or re-captured card.
+  - **Never creates a missing card**: `applyProgress` updates only items already
+    present in `items`. An evicted card (`tombs`) stays evicted; an unsynced card
+    stays unsynced.
+  - Merges via pure, idempotent, commutative `LearnModel.mergeProgress(existing, patch)`
+    (exact same `sched` / `state` / `starred` / `skills` / `lastSeenAt` rules as
+    `mergeItem`, never mutating `text`/`tr`/`anchor`/accumulators), and stamps
+    `merged.syncedAt = Math.max(merged.syncedAt || 0, LearnModel.progressTouchedAt(p))`
+    when `fromServer` is true so pulled progress never echoes (BAN-34).
+
+An old client skips `d`/`g`/`p` rows — it merely lags until it updates, then heals
 from the next compaction snapshot, which always carries the full ledger (§7.4).
 
 Two deliberate deviations from the earlier sketch, both discovered while applying it:
@@ -1264,8 +1315,49 @@ Two deliberate deviations from the earlier sketch, both discovered while applyin
 
 **Quota is a `BEFORE INSERT` trigger** summing `octet_length(blob)` for that user, and
 it raises rather than truncating — `AGENTS.md` rule 7's "enforced by a database
-constraint, never by client-side good behaviour" plus "never silently drop data". The
-client turns that error into §7.1's pressure state with a cleanup action.
+constraint, never by client-side good behaviour" plus "never silently drop data". Content
+chunks (`kind <> 'reviews'`) stop at **50 MB**; progress-only chunks (`kind = 'reviews'`)
+pass under the **64 KB per-chunk** and **55 MB total** ceilings (§8.3). The client turns
+`SQLSTATE 53100` into §7.1's pressure state with a cleanup action and falls back to the
+progress-only lane.
+
+**Dual client push watermark (`syncPushedAt` + `syncProgressPushedAt`, 2026-12-17, BEL-406).**
+To keep syncing progress at 50 MB without stranding unsynced new cards behind
+`syncPushedAt` (`NoPushWatermarkStranding`):
+
+1. **Normal path (`< 50 MB`)**: unchanged `insert('bundle', ...)`; on success, advances
+   both `syncPushedAt` and `syncProgressPushedAt` to `Math.max(since, at > 0 ? at - 1 : 0)`.
+2. **Quota-full fallback (`insert('bundle', ...)` hits `SQLSTATE 53100`)**:
+   - `quotaBlocked` pressure counter is bumped **once** (honest UI visibility per
+     `AGENTS.md` rule 7).
+   - Computes unsynced card set (`!(it.syncedAt > 0)`), `freshNewCards` (unsynced items
+     in `fresh`), and whether any due card/review is held back (`hasUnsyncedHeld`).
+   - Selects progress due since `effectiveSince = hasUnsyncedHeld ? Math.max(since, syncProgressPushedAt) : since`:
+     - `progItems`: already-synced items (`it.syncedAt > 0`) with
+       `touchedAt(it) > effectiveSince && touchedAt(it) > it.syncedAt`.
+     - `progRevs`: reviews with `(r.at || 0) > effectiveSince && !r.viaSync` whose
+       `itemId` is not in `unsyncedCardIds` (reviews of unsynced new cards stay safely
+       behind `syncPushedAt` until their card uploads).
+     - `progDels`: `delsAll` with `(d.at || 0) > effectiveSince`.
+     - `progRules`: `mine && rules && (rules.updatedAt || 0) > effectiveSince ? rules : null`.
+   - **No progress work** (e.g. only brand-new unsynced cards): makes **zero** extra
+     POSTs, leaves `syncPushedAt` untouched, and rethrows `quota`.
+   - **Progress work exists**: packs `p`/`r`/`d`/`g` rows into deflated `≤ 48 KB` chunks
+     and calls `insert('reviews', blob, 0, { quietQuota: true })`. If an old unmigrated
+     server still rejects `kind = 'reviews'` with `53100` (or the 55 MB progress ceiling
+     is reached), degrades gracefully without double-bumping `quotaBlocked` or advancing
+     either watermark.
+   - **On `kind = 'reviews'` success**:
+     - If `!hasUnsyncedHeld` (only synced progress/reviews/dels/rules were due): advances
+       both `syncProgressPushedAt` and `syncPushedAt` and returns
+       `{ pushed: 0, progress, reviews, dels, rules, bytes, chunks, quotaProgressOnly: true }`.
+     - If `hasUnsyncedHeld` (unsynced new cards or their reviews were held back):
+       advances **only** `syncProgressPushedAt`, keeps `syncPushedAt` **untouched** (zero
+       silent drop; held cards upload automatically once space clears), attaches
+       `err.progressSynced = { progress, reviews, dels, rules, chunks, bytes }`, and
+       rethrows `quota`.
+3. **Reset discipline**: both `ownerGate()` rehome (§8.4.3) and `forget()` reset
+   `syncProgressPushedAt` to `0` alongside `syncPushedAt`.
 
 **核心约束 — a push is batched at ~200 cards per chunk** *(promoted from an assumption
 to a rule, and implemented, 2026-08-07)*. §8.5 lever 3 had always described chunks as

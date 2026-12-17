@@ -66,15 +66,45 @@ var LearnChunk = (() => {
         createdAt: now,
         counts: { cards: cards.length, sources: srcs.length, reviews: revs.length, dels: dl.length },
       },
-      cards, sources: srcs, reviews: revs, dels: dl, rules: rules || null,
+      cards, sources: srcs, progress: [], reviews: revs, dels: dl, rules: rules || null,
+    };
+  }
+
+  // §8.3 / §8.4 (BEL-406): progress-only bundle (`p` rows + `r`/`d`/`g`) for the
+  // bounded `kind='reviews'` lane at 50 MB quota. Extracts ONLY progress fields for
+  // already-synced items (`syncedAt > 0`), never card text/tr/anchor/sourceId/notes.
+  function buildProgress(items, reviews, now, dels, rules) {
+    const progress = (items || [])
+      .filter((it) => it && it.id && (it.syncedAt || 0) > 0)
+      .map((it) => ({
+        id: it.id,
+        sched: it.sched ? Object.assign({}, it.sched) : null,
+        state: it.state || 'candidate',
+        starred: !!it.starred,
+        skills: it.skills ? Object.assign({}, it.skills) : null,
+        lastSeenAt: it.lastSeenAt || 0,
+      }));
+    const revs = (reviews || []).filter((r) => r && r.itemId);
+    const dl = (dels || []).filter((d) => d && d.id);
+    return {
+      header: {
+        format: FORMAT,
+        enc: ENC_NONE,
+        createdAt: now,
+        counts: { cards: 0, sources: 0, progress: progress.length, reviews: revs.length, dels: dl.length },
+      },
+      cards: [], sources: [], progress, reviews: revs, dels: dl, rules: rules || null,
     };
   }
 
   function toJsonl(bundle) {
     const lines = [JSON.stringify(bundle.header)];
-    for (const s of bundle.sources) lines.push(JSON.stringify({ t: 's', v: s }));
-    for (const c of bundle.cards) lines.push(JSON.stringify({ t: 'c', v: c }));
-    for (const r of bundle.reviews) lines.push(JSON.stringify({ t: 'r', v: r }));
+    for (const s of bundle.sources || []) lines.push(JSON.stringify({ t: 's', v: s }));
+    for (const c of bundle.cards || []) lines.push(JSON.stringify({ t: 'c', v: c }));
+    if (bundle.progress && bundle.progress.length) {
+      for (const p of bundle.progress) lines.push(JSON.stringify({ t: 'p', v: p }));
+    }
+    for (const r of bundle.reviews || []) lines.push(JSON.stringify({ t: 'r', v: r }));
     // Ledger entries grouped by timestamp: deletes happen in user-action batches,
     // so this is usually one row of many ids — and gzip'd JSONL makes even the
     // full 20k-entry ledger a few tens of KB.
@@ -95,7 +125,7 @@ var LearnChunk = (() => {
   // bad line, keep the rest, and report how many were skipped so the UI can say so
   // rather than silently importing less than the user expected.
   function fromJsonl(text) {
-    const out = { header: null, cards: [], sources: [], reviews: [], dels: [], rules: null, skipped: 0 };
+    const out = { header: null, cards: [], sources: [], progress: [], reviews: [], dels: [], rules: null, skipped: 0 };
     for (const raw of String(text || '').split('\n')) {
       const line = raw.trim();
       if (!line) continue;
@@ -108,6 +138,7 @@ var LearnChunk = (() => {
       if (!obj || !obj.t || !obj.v) { out.skipped++; continue; }
       if (obj.t === 'c') out.cards.push(obj.v);
       else if (obj.t === 's') out.sources.push(obj.v);
+      else if (obj.t === 'p') out.progress.push(obj.v);
       else if (obj.t === 'r') out.reviews.push(obj.v);
       else if (obj.t === 'd') {
         for (const id of obj.v.ids || []) out.dels.push({ id, at: obj.v.at || 0 });
@@ -163,7 +194,7 @@ var LearnChunk = (() => {
   // as "the server already has this" — an imported file has to be uploadable.
   async function replay(bundle, opts) {
     const fromServer = !!(opts && opts.fromServer);
-    const stats = { cards: 0, sources: 0, reviews: 0 };
+    const stats = { cards: 0, sources: 0, progress: 0, reviews: 0 };
 
     // §7.4 — user deletes apply FIRST, and on BOTH paths (sync pull AND file
     // import — a delete is the user's intent and travels with the corpus, unlike
@@ -192,10 +223,11 @@ var LearnChunk = (() => {
 
     // §7.4 — the delete ledger suppresses incoming COPIES on both paths (an old
     // export re-imported must not undo a delete; LWW would make that surprising).
-    // Unlike tombs, the comparison is time-based: a card (or review) genuinely
+    // Unlike tombs, the comparison is time-based: a card (or progress/review) genuinely
     // created AFTER the delete wins and re-admits — "a new observation re-admits;
-    // a copy of an old fact does not". Read once for both cards and reviews.
-    const ledger = (bundle.cards.length || bundle.reviews.length)
+    // a copy of an old fact does not". Read once for cards, progress, and reviews.
+    const incomingProgress = (bundle.progress && bundle.progress.length) ? bundle.progress : [];
+    const ledger = (bundle.cards.length || incomingProgress.length || bundle.reviews.length)
       ? await LearnStore.userDels() : new Map();
     if (bundle.cards.length && ledger.size) {
       const kept = bundle.cards.filter((c) => {
@@ -217,6 +249,18 @@ var LearnChunk = (() => {
         { accumulate: false, markSynced: fromServer });
       stats.merged = bundle.cards.length;
       stats.sources = bundle.sources.length;
+    }
+    // §8.4 (BEL-406) — progress patches (`p` rows): apply ONLY to cards already
+    // present locally (evicted/absent cards stay absent), filtered by userDels.
+    if (incomingProgress.length && typeof LearnStore.applyProgress === 'function') {
+      const keptProgress = incomingProgress.filter((p) => {
+        if (!p || !p.id) return false;
+        const delAt = ledger.get(p.id);
+        return !(delAt !== undefined && delAt >= LearnModel.progressTouchedAt(p));
+      });
+      if (keptProgress.length) {
+        stats.progress = await LearnStore.applyProgress(keptProgress, { markSynced: fromServer });
+      }
     }
     // Reviews are an append-only log keyed by (itemId, at), so re-importing must not
     // duplicate them, and the delete ledger must suppress reviews recorded at or before
@@ -322,7 +366,7 @@ var LearnChunk = (() => {
 
   return {
     FORMAT, ENC_NONE, encOf, canRead,
-    build, toJsonl, fromJsonl,
+    build, buildProgress, toJsonl, fromJsonl,
     deflate, inflate, hasCompression, replay,
     readRules, applyRules,
     exportBytes, importBytes, fileName,

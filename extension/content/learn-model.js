@@ -194,6 +194,39 @@ var LearnModel = (() => {
     });
   }
 
+  // Latest progress timestamp on a `p` patch (learning-design.md §8.4).
+  function progressTouchedAt(p) {
+    if (!p) return 0;
+    let m = Math.max(p.lastSeenAt || 0, (p.sched && p.sched.lastReviewAt) || 0);
+    if (p.skills) {
+      for (const k in p.skills) {
+        const v = Number(p.skills[k]) || 0;
+        if (v > m) m = v;
+      }
+    }
+    return m;
+  }
+
+  // Pure, idempotent, commutative progress-only merge (`p` rows, §8.4).
+  // Reuses mergeItem's exact sched/state/starred/skills/lastSeenAt rules and never
+  // mutates text/tr/anchor/sourceId/seenCount/dwellMs/salience.
+  function mergeProgress(existing, patch) {
+    if (!existing || !patch) return existing;
+    const es = existing.sched || null, ps = patch.sched || null;
+    const sched = !ps ? es : (!es ? ps
+      : ((ps.lastReviewAt || 0) > (es.lastReviewAt || 0) ? ps : es));
+    const state = (sched && sched === ps && patch.state) ? patch.state : existing.state;
+    const starred = !!(existing.starred || patch.starred);
+    const skills = mergeSkills(existing.skills, patch.skills);
+    return Object.assign({}, existing, {
+      lastSeenAt: Math.max(existing.lastSeenAt || 0, patch.lastSeenAt || 0),
+      sched,
+      starred,
+      skills,
+      state: starred ? (state === 'candidate' ? 'learning' : state) : state,
+    });
+  }
+
   // ─── §5.2 — the write tier's cloze, built from the sentence itself ────────
   //
   // PURE and DETERMINISTIC: no model, no randomness. A cloze that changes between
@@ -850,7 +883,7 @@ var LearnModel = (() => {
     DEFAULTS,
     DEFAULTS, OUTBOX_PREFIX, OUTBOX_INDEX, OUTBOX_DROPPED, MAX_OUTBOX_SESSIONS,
     normText, hash16, itemId, sourceId, isDense, lengthScore,
-    salience, shouldCapture, makeItem, mergeItem, mergeSkills, touchedAt,
+    salience, shouldCapture, makeItem, mergeItem, mergeProgress, mergeSkills, touchedAt, progressTouchedAt,
     clozeFor, clozeCheck, contentWords, splitSentences, splitPair, alignByGroups,
     MAX_SPLIT_INPUT,
   };

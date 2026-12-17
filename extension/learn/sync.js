@@ -16,12 +16,14 @@
 // EXTENSION PAGES ONLY.
 
 var LearnSync = (() => {
-  const CURSOR = 'syncCursor';         // highest `seq` already replayed locally
-  const PUSHED = 'syncPushedAt';       // ms; everything touched before this is up there
-  const OWNER = 'corpusOwner';         // which account this corpus belongs to (§account switch)
-  const PAGE = 200;                    // rows per pull request
-  const COMPACT_AT = 40;               // chunks before a snapshot replaces them
-  const PUSH_BATCH = 200;              // cards per chunk — §8.5 lever 3, §8.4's rule
+  const CURSOR = 'syncCursor';                  // highest `seq` already replayed locally
+  const PUSHED = 'syncPushedAt';                // ms; everything touched before this is up there
+  const PROGRESS_PUSHED = 'syncProgressPushedAt'; // ms; progress-only watermark when full (§8.3/§8.4)
+  const OWNER = 'corpusOwner';                  // which account this corpus belongs to (§account switch)
+  const PAGE = 200;                             // rows per pull request
+  const COMPACT_AT = 40;                        // chunks before a snapshot replaces them
+  const PUSH_BATCH = 200;                       // cards per chunk — §8.5 lever 3, §8.4's rule
+  const PROGRESS_CHUNK_MAX_BYTES = 48 * 1024;   // strictly under 64 KB DB trigger cap for kind='reviews'
 
   function rest(path) { return MT_BACKEND.url + '/rest/v1/' + path; }
 
@@ -117,6 +119,7 @@ var LearnSync = (() => {
       await LearnStore.setMeta(OWNER, null);
       await LearnStore.setMeta(CURSOR, 0);
       await LearnStore.setMeta(PUSHED, 0);
+      await LearnStore.setMeta(PROGRESS_PUSHED, 0);
       if (typeof LearnStore.clearSyncStamps === 'function') await LearnStore.clearSyncStamps();
     }
     const [stamp, me] = await Promise.all([
@@ -145,7 +148,12 @@ var LearnSync = (() => {
     // no path where `fresh` has already been computed and something later decides
     // whether to send it.
     const claim = await ownerGate();
-    const since = (await LearnStore.getMeta(PUSHED, 0)) || 0;
+    const [sinceRaw, progSinceRaw] = await Promise.all([
+      LearnStore.getMeta(PUSHED, 0),
+      LearnStore.getMeta(PROGRESS_PUSHED, 0),
+    ]);
+    const since = sinceRaw || 0;
+    const progressSince = Math.max(since, progSinceRaw || 0);
     const [items, sources, reviews, delsAll, rules] = await Promise.all([
       LearnStore.allItems(), LearnStore.allSources(), LearnStore.allReviews(),
       LearnStore.allDels(), LearnChunk.readRules(),
@@ -181,8 +189,10 @@ var LearnSync = (() => {
     // strand any capture, review, or delete written within the SAME millisecond `at` after
     // `allItems()` ran (formal-verification finding: NoPushWatermarkStranding).
     const watermark = Math.max(since, at > 0 ? at - 1 : 0);
+    const progressWatermark = Math.max(progressSince, at > 0 ? at - 1 : 0);
     if (!fresh.length && !revs.length && !delsDue.length && !rulesDue) {
       await LearnStore.setMeta(PUSHED, watermark);
+      await LearnStore.setMeta(PROGRESS_PUSHED, progressWatermark);
       return { pushed: 0, reviews: 0, bytes: 0, chunks: 0, dels: 0, rules: 0 };
     }
 
@@ -217,26 +227,163 @@ var LearnSync = (() => {
     const orphans = revs.filter((r) => !freshIds.has(r.itemId));
 
     const out = { pushed: 0, reviews: 0, bytes: 0, chunks: 0, dels: delsDue.length, rules: rulesDue ? 1 : 0 };
-    for (let i = 0; i < batches.length; i++) {
-      const last = i === batches.length - 1;
-      // Deletes and rules ride the FINAL chunk, like orphan reviews — one place,
-      // after every card they could refer to.
-      const bundle = LearnChunk.build(batches[i], sources, revs, at,
-        last ? delsDue : [], last ? rulesDue : null);
-      if (last && orphans.length) {
-        bundle.reviews = bundle.reviews.concat(orphans);
-        bundle.header.counts.reviews = bundle.reviews.length;
+    try {
+      for (let i = 0; i < batches.length; i++) {
+        const last = i === batches.length - 1;
+        // Deletes and rules ride the FINAL chunk, like orphan reviews — one place,
+        // after every card they could refer to.
+        const bundle = LearnChunk.build(batches[i], sources, revs, at,
+          last ? delsDue : [], last ? rulesDue : null);
+        if (last && orphans.length) {
+          bundle.reviews = bundle.reviews.concat(orphans);
+          bundle.header.counts.reviews = bundle.reviews.length;
+        }
+        if (!bundle.cards.length && !bundle.reviews.length && !bundle.dels.length && !bundle.rules) continue;
+        const blob = await LearnChunk.deflate(LearnChunk.toJsonl(bundle));
+        await insert('bundle', blob, 0);
+        out.pushed += bundle.cards.length;
+        out.reviews += bundle.reviews.length;
+        out.bytes += blob.length;
+        out.chunks++;
       }
-      if (!bundle.cards.length && !bundle.reviews.length && !bundle.dels.length && !bundle.rules) continue;
-      const blob = await LearnChunk.deflate(LearnChunk.toJsonl(bundle));
-      await insert('bundle', blob, 0);
-      out.pushed += bundle.cards.length;
-      out.reviews += bundle.reviews.length;
-      out.bytes += blob.length;
-      out.chunks++;
+    } catch (e) {
+      if (!e || e.code !== 'quota') throw e;
+      return pushProgressOnly(e, {
+        items, fresh, revs, reviews, delsAll, rules, mine,
+        since, progressSince, watermark, progressWatermark, at,
+      });
     }
     await LearnStore.setMeta(PUSHED, watermark);
+    await LearnStore.setMeta(PROGRESS_PUSHED, progressWatermark);
     return out;
+  }
+
+  // Split progress payloads recursively so every deflated `kind='reviews'` chunk stays
+  // strictly <= PROGRESS_CHUNK_MAX_BYTES (48 KB, safely under the 64 KB DB trigger cap).
+  async function packProgressChunks(pItems, pRevs, pDels, pRules, at) {
+    const bundle = LearnChunk.buildProgress(pItems, pRevs, at, pDels, pRules);
+    if (!bundle.progress.length && !bundle.reviews.length && !bundle.dels.length && !bundle.rules) {
+      return [];
+    }
+    const blob = await LearnChunk.deflate(LearnChunk.toJsonl(bundle));
+    if (blob.length <= PROGRESS_CHUNK_MAX_BYTES) {
+      return [{
+        blob,
+        progress: bundle.progress.length,
+        reviews: bundle.reviews.length,
+        dels: bundle.dels.length,
+        rules: bundle.rules ? 1 : 0,
+      }];
+    }
+    const totalParts = (pItems.length > 0 ? 1 : 0) + (pRevs.length > 0 ? 1 : 0)
+      + (pDels.length > 0 ? 1 : 0) + (pRules ? 1 : 0);
+    if (pItems.length >= 2 && pItems.length >= pRevs.length && pItems.length >= pDels.length) {
+      const mid = Math.ceil(pItems.length / 2);
+      const a = await packProgressChunks(pItems.slice(0, mid), [], [], null, at);
+      const b = await packProgressChunks(pItems.slice(mid), pRevs, pDels, pRules, at);
+      return a.concat(b);
+    }
+    if (pRevs.length >= 2 && pRevs.length >= pDels.length) {
+      const mid = Math.ceil(pRevs.length / 2);
+      const a = await packProgressChunks(pItems, pRevs.slice(0, mid), [], null, at);
+      const b = await packProgressChunks([], pRevs.slice(mid), pDels, pRules, at);
+      return a.concat(b);
+    }
+    if (pDels.length >= 2) {
+      const mid = Math.ceil(pDels.length / 2);
+      const a = await packProgressChunks(pItems, pRevs, pDels.slice(0, mid), null, at);
+      const b = await packProgressChunks([], [], pDels.slice(mid), pRules, at);
+      return a.concat(b);
+    }
+    if (totalParts > 1) {
+      if (pItems.length) {
+        return (await packProgressChunks(pItems, [], [], null, at))
+          .concat(await packProgressChunks([], pRevs, pDels, pRules, at));
+      }
+      if (pRevs.length) {
+        return (await packProgressChunks([], pRevs, [], null, at))
+          .concat(await packProgressChunks([], [], pDels, pRules, at));
+      }
+      if (pDels.length) {
+        return (await packProgressChunks([], [], pDels, null, at))
+          .concat(await packProgressChunks([], [], [], pRules, at));
+      }
+    }
+    return [{
+      blob,
+      progress: bundle.progress.length,
+      reviews: bundle.reviews.length,
+      dels: bundle.dels.length,
+      rules: bundle.rules ? 1 : 0,
+    }];
+  }
+
+  // §8.3 / §8.4 (AGENTS.md rule 7, BEL-406): when `bundle` hits SQLSTATE 53100, stop
+  // uploading new card content and keep syncing learning progress over the bounded
+  // `kind='reviews'` lane. Keeps `syncPushedAt` untouched whenever any unsynced card
+  // or unsynced-card review is held back so nothing is ever stranded.
+  async function pushProgressOnly(quotaErr, ctx) {
+    const {
+      items, fresh, revs, reviews, delsAll, rules, mine,
+      since, progressSince, watermark, progressWatermark, at,
+    } = ctx;
+    const unsyncedCardIds = new Set(items.filter((it) => !(it.syncedAt > 0)).map((it) => it.id));
+    const freshNewCards = fresh.filter((it) => !(it.syncedAt > 0));
+    const hasUnsyncedHeld = freshNewCards.length > 0 || revs.some((r) => unsyncedCardIds.has(r.itemId));
+    // When nothing unsynced is held back, sweep from `since` so any card/review that
+    // gained `syncedAt` after an earlier progress push is never stranded behind `since`.
+    const effectiveSince = hasUnsyncedHeld ? progressSince : since;
+
+    const progItems = items.filter((it) => {
+      if (!(it.syncedAt > 0)) return false;
+      const t = touchedAt(it);
+      return t > effectiveSince && t > it.syncedAt;
+    });
+    const progRevs = reviews.filter((r) => (r.at || 0) > effectiveSince && !r.viaSync && !unsyncedCardIds.has(r.itemId));
+    const progDels = delsAll.filter((d) => (d.at || 0) > effectiveSince);
+    const progRules = mine && rules && (rules.updatedAt || 0) > effectiveSince ? rules : null;
+
+    if (!progItems.length && !progRevs.length && !progDels.length && !progRules) {
+      throw quotaErr;
+    }
+
+    const chunks = await packProgressChunks(progItems, progRevs, progDels, progRules, at);
+    if (!chunks.length) throw quotaErr;
+
+    const synced = { progress: 0, reviews: 0, dels: 0, rules: 0, bytes: 0, chunks: 0 };
+    try {
+      for (const ch of chunks) {
+        await insert('reviews', ch.blob, 0, { quietQuota: true });
+        synced.progress += ch.progress;
+        synced.reviews += ch.reviews;
+        synced.dels += ch.dels;
+        synced.rules += ch.rules;
+        synced.bytes += ch.blob.length;
+        synced.chunks++;
+      }
+    } catch (e) {
+      if (e && e.code === 'quota') throw quotaErr;
+      throw e;
+    }
+
+    if (!hasUnsyncedHeld) {
+      await LearnStore.setMeta(PROGRESS_PUSHED, progressWatermark);
+      await LearnStore.setMeta(PUSHED, watermark);
+      return {
+        pushed: 0,
+        progress: synced.progress,
+        reviews: synced.reviews,
+        dels: synced.dels,
+        rules: synced.rules,
+        bytes: synced.bytes,
+        chunks: synced.chunks,
+        quotaProgressOnly: true,
+      };
+    }
+
+    await LearnStore.setMeta(PROGRESS_PUSHED, progressWatermark);
+    quotaErr.progressSynced = synced;
+    throw quotaErr;
   }
 
   // PostgREST has no bytea literal in JSON, so the blob travels as a `\x…` hex string,
@@ -254,7 +401,7 @@ var LearnSync = (() => {
     return out;
   }
 
-  async function insert(kind, blob, generation) {
+  async function insert(kind, blob, generation, opts) {
     try {
       return await call(rest(MT_BACKEND.table), {
         method: 'POST',
@@ -266,7 +413,9 @@ var LearnSync = (() => {
       // never look like success, and it must never silently drop what it could not
       // send — the local corpus keeps everything, and `PUSHED` is deliberately not
       // advanced, so the same material is retried once space exists.
-      if (e.code === 'quota') { try { await LearnStore.bumpPressure('quotaBlocked', 1); } catch (_) {} }
+      if (e.code === 'quota' && !(opts && opts.quietQuota)) {
+        try { await LearnStore.bumpPressure('quotaBlocked', 1); } catch (_) {}
+      }
       throw e;
     }
   }
@@ -309,6 +458,7 @@ var LearnSync = (() => {
         if (ours) {
           const s = await LearnChunk.replay(bundle, { fromServer: true });
           stats.cards += s.cards; stats.reviews += s.reviews; stats.chunks++;
+          if (s.progress) stats.progress = (stats.progress || 0) + s.progress;
           if (s.deleted) stats.deleted = (stats.deleted || 0) + s.deleted;
           if (s.rules) stats.rules = 1;
         } else {
@@ -534,9 +684,10 @@ var LearnSync = (() => {
   async function forget() {
     await LearnStore.setMeta(CURSOR, 0);
     await LearnStore.setMeta(PUSHED, 0);
+    await LearnStore.setMeta(PROGRESS_PUSHED, 0);
   }
 
-  return { push, pull, sync, autoSync, compact, usage, forget, onStatus, toHex, fromHex, touchedAt, ownerGate, OWNER, COMPACT_AT, AUTO_MIN_MS, LAST_OK };
+  return { push, pull, sync, autoSync, compact, usage, forget, onStatus, toHex, fromHex, touchedAt, ownerGate, OWNER, COMPACT_AT, AUTO_MIN_MS, LAST_OK, PROGRESS_PUSHED, PROGRESS_CHUNK_MAX_BYTES };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = LearnSync;
