@@ -1,0 +1,55 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bm-bench-c1-docs-learn-20261217",
+  "date": "2026-12-17",
+  "linear": ["BEL-401"],
+  "suite": "BM-Comp",
+  "battlegrounds": ["C1.4", "C1.5"],
+  "provenance": "self-measured+verified-product-spec+external-vendor-reported-isolated",
+  "deliverables": {
+    "dataset": "eval/bench/datasets/competitive-docs-learn-v1.json",
+    "datasetItemsSha256": "de91048effa4379439b162cedc07df5796ec98f1349db78ac373d575f27e2f66",
+    "linkedDocsFrozenSet": "eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json",
+    "linkedDocsFrozenSetSha256": "fe695b5f7db5a35fa384e04457908edb4d26b62cbbc7ff2fe7db7cb67a6c881a",
+    "linkedLearnDataset": "eval/bench/datasets/learn-public-v1.json",
+    "linkedLearnDatasetSha256": "3e7cc968d2c85861f6f395e0752aed6af2e3801b62533ba7503deafe8409a344",
+    "runner": "eval/bench/runners/comp-docs-learn.js",
+    "docsLearnLedger": "bench/results/competitive/docs-learn-v1.json",
+    "chart": "bench/results/charts/bm-comp-c1-docs-learn.svg"
+  },
+  "environment": {
+    "appVersion": "1.23.7",
+    "gitBase": "2d956dc5",
+    "os": "darwin 27.0.0 (arm64)",
+    "browser": "Google Chrome 159.0.8154.107",
+    "hardware": "Apple M2 Pro (12 cores)"
+  },
+  "resultsSummary": {
+    "belliedMonkeyPassedScenarios": 16,
+    "belliedMonkeyTotalScenarios": 16,
+    "c14ProductsCompared": 5,
+    "c15ProductsCompared": 5,
+    "competitorLiveCaptureStatus": "pending-manual-browser-capture",
+    "vendorReportedEntries": 10,
+    "competitorStrengthsDocumented": 8,
+    "belliedMonkeyGapsDocumented": 8,
+    "chinaComplianceProjectionLeaks": 0,
+    "honestGapsDocumented": [
+      "c14-untagged-2col-pdf-interleaves-no-visual-pdf-export",
+      "c14-no-cross-page-terminology-glossary-bel338",
+      "c14-no-offline-pdf-ocr-grant-blocked-unmeasured",
+      "c14-no-pptx-xlsx-epub-ole-doc-support",
+      "c15-scheduler-uncalibrated-on-fsrs-anki-20k",
+      "c15-notes-match-sentence-partial-slip-49-of-144-qwenplus-45.83",
+      "c15-50mb-quota-blocks-progress-only-review-pushes",
+      "c15-no-shared-decks-graded-library-win-android-native-human-audit-0"
+    ]
+  },
+  "costUsd": {
+    "total": 0,
+    "freeCredit": 0
+  },
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "compositeScore": null
+}

@@ -1,0 +1,7 @@
+aadcc8c08dd7f213705616689928dba1e5e4b87278061d5ac3a339ddd03ad979  eval/bench/datasets/model-simul-v1.json
+6657c27929afebf166570df719b14cfcfe9cfbaa4e7fd426c7ae01d111250780  eval/bench/runners/model-simul.js
+d4151f3e4e23182e4f99fbd7fc1d4487d0fe732ef1feb3998afffa82c1420d68  bench/results/models/model-simul-v1.json
+87d15b74f836f49a8dc01ec2ca9adede4495010e87b91351d1380a320c287a7b  bench/results/charts/bm-model-m5-simul.svg
+c0c28b8b5e4f6f32d712d4c997b199510b3c5a25e17d55229e8ea42ca94ce485  docs/qa/experiments/bm-bench-m5-simul-20261217/REPORT.md
+c1b8dde2723045410e5f331dc50639e7cf3807af667559ca4bc2d52020bfb8d6  docs/qa/experiments/bm-bench-m5-simul-20261217/MANIFEST.json
+c59f9e2c62c84f987df5c1254e3578ee773770f69b82d022ea738822b5d1b3df  models/doubao-seed-translation.md

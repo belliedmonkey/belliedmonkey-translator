@@ -1,0 +1,576 @@
+{
+  "schema": "belliedmonkey.bm-bench-ux-tier2.v1",
+  "generatedOn": "2026-12-17",
+  "benchVersion": "2.0.0-wave3",
+  "linear": "BEL-400",
+  "suite": "BM-UX",
+  "module": "Tier-2",
+  "tracks": [
+    "Track-R",
+    "Track-S"
+  ],
+  "provenance": "self-measured",
+  "compositeScore": null,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "silentExecution": true,
+  "freeCreditSpendUsd": 0,
+  "costUsd": 0,
+  "bel339Matrix": {
+    "sourceDoc": "docs/baselines/app-rt-before-after.md",
+    "totalCells": 16,
+    "measuredCells": 12,
+    "pendingCells": 4,
+    "headlineImprovements": {
+      "tier0_1x_health": "74/74 ALL OK, 0 BREACH, 0 JANK, 0 LongTasks (down from 4 JANK / 4 LongTasks)",
+      "tier0_4x_driveEnterP99Ms": {
+        "before": 198.4,
+        "after": 71.1,
+        "delta": "-64%"
+      },
+      "tier1_mac_ttsProbeMainThreadMs": {
+        "before": 103.77,
+        "after": 0.07,
+        "speedup": "1,400x"
+      },
+      "tier1_mac_keychainColdMainThreadMs": {
+        "before": 38.09,
+        "after": 0.03,
+        "speedup": "1,270x (main=0)"
+      },
+      "tier1_mac_chinaGearOpenP90Ms": {
+        "before": 185.2,
+        "after": 34,
+        "speedup": "5.4x (0 jank)"
+      }
+    },
+    "cells": [
+      {
+        "id": "tier0-global-narrow",
+        "tier": "Tier 0",
+        "surface": "Headless Chrome CDP (1x+4x)",
+        "flavor": "global",
+        "formFactor": "narrow-390",
+        "status": "measured",
+        "provenance": "self-measured",
+        "commit": "6a5157ce",
+        "metrics": {
+          "driveEnter4xP90Ms": 37.76,
+          "driveEnter4xP99Ms": 69.03,
+          "listenEnter1xSyncP90Ms": 0.6,
+          "breaches4x": 0,
+          "longTasks": 0
+        }
+      },
+      {
+        "id": "tier0-global-wide",
+        "tier": "Tier 0",
+        "surface": "Headless Chrome CDP (1x+4x)",
+        "flavor": "global",
+        "formFactor": "wide-1024",
+        "status": "measured",
+        "provenance": "self-measured",
+        "commit": "6a5157ce",
+        "metrics": {
+          "driveEnter4xP90Ms": 38.45,
+          "driveEnter4xP99Ms": 68.83,
+          "listenEnter1xSyncP90Ms": 0.79,
+          "breaches4x": 0,
+          "longTasks": 0
+        }
+      },
+      {
+        "id": "tier0-china-narrow",
+        "tier": "Tier 0",
+        "surface": "Headless Chrome CDP (1x+4x)",
+        "flavor": "china",
+        "formFactor": "narrow-390",
+        "status": "measured",
+        "provenance": "self-measured",
+        "commit": "6a5157ce",
+        "metrics": {
+          "driveEnter4xP90Ms": 38.9,
+          "driveEnter4xP99Ms": 68.06,
+          "listenEnter1xSyncP90Ms": 0.24,
+          "breaches4x": 0,
+          "longTasks": 0
+        }
+      },
+      {
+        "id": "tier0-china-wide",
+        "tier": "Tier 0",
+        "surface": "Headless Chrome CDP (1x+4x)",
+        "flavor": "china",
+        "formFactor": "wide-1024",
+        "status": "measured",
+        "provenance": "self-measured",
+        "commit": "6a5157ce",
+        "metrics": {
+          "driveEnter4xP90Ms": 38.7,
+          "driveEnter4xP99Ms": 71.1,
+          "listenEnter1xSyncP90Ms": 0.86,
+          "breaches4x": 0,
+          "longTasks": 0
+        }
+      },
+      {
+        "id": "tier1-sim-global-iphone",
+        "tier": "Tier 1 iOS Sim",
+        "surface": "iOS Simulator WKWebView + Swift /perf",
+        "flavor": "global",
+        "formFactor": "narrow-390",
+        "status": "measured",
+        "provenance": "self-measured",
+        "commit": "6a5157ce",
+        "metrics": {
+          "gearOpenP50Ms": 34,
+          "gearOpenP90Ms": 77.2,
+          "ttsProbeMainMs": 0.05,
+          "secureStoreMainMs": 0.02,
+          "secureStoreBgMainCount": 0
+        }
+      },
+      {
+        "id": "tier1-sim-global-ipad",
+        "tier": "Tier 1 iOS Sim",
+        "surface": "iOS Simulator WKWebView + Swift /perf",
+        "flavor": "global",
+        "formFactor": "wide-1032",
+        "status": "measured",
+        "provenance": "self-measured",
+        "commit": "6a5157ce",
+        "metrics": {
+          "gearOpenP50Ms": 33,
+          "gearOpenP90Ms": 55,
+          "ttsProbeMainMs": 0.05,
+          "secureStoreMainMs": 0.02,
+          "secureStoreBgMainCount": 0
+        }
+      },
+      {
+        "id": "tier1-sim-china-iphone",
+        "tier": "Tier 1 iOS Sim",
+        "surface": "iOS Simulator WKWebView + Swift /perf",
+        "flavor": "china",
+        "formFactor": "narrow-390",
+        "status": "measured",
+        "provenance": "self-measured",
+        "commit": "6a5157ce",
+        "metrics": {
+          "gearOpenP50Ms": 33,
+          "gearOpenP90Ms": 53.8,
+          "ttsProbeMainMs": 0.03,
+          "secureStoreMainMs": null
+        }
+      },
+      {
+        "id": "tier1-sim-china-ipad",
+        "tier": "Tier 1 iOS Sim",
+        "surface": "iOS Simulator WKWebView + Swift /perf",
+        "flavor": "china",
+        "formFactor": "wide-1032",
+        "status": "measured",
+        "provenance": "self-measured",
+        "commit": "6a5157ce",
+        "metrics": {
+          "gearOpenP50Ms": 33,
+          "gearOpenP90Ms": 88.8,
+          "ttsProbeMainMs": 0.05,
+          "secureStoreMainMs": null
+        }
+      },
+      {
+        "id": "tier1-mac-global-narrow",
+        "tier": "Tier 1 Mac App",
+        "surface": "Mac App Debug WKWebView + Swift /perf",
+        "flavor": "global",
+        "formFactor": "narrow-390",
+        "status": "measured",
+        "provenance": "self-measured",
+        "commit": "dff8808c",
+        "metrics": {
+          "gearOpenP50Ms": 33,
+          "gearOpenP90Ms": 36.6,
+          "gearOpenJank": 0,
+          "drillEnginesP90Ms": 33.6,
+          "ttsProbeCalls": 0,
+          "secureStoreMainMs": 0.03
+        }
+      },
+      {
+        "id": "tier1-mac-global-wide",
+        "tier": "Tier 1 Mac App",
+        "surface": "Mac App Debug WKWebView + Swift /perf",
+        "flavor": "global",
+        "formFactor": "wide-1024",
+        "status": "measured",
+        "provenance": "self-measured",
+        "commit": "dff8808c",
+        "metrics": {
+          "gearOpenP50Ms": 33,
+          "gearOpenP90Ms": 34.2,
+          "gearOpenJank": 0,
+          "ttsProbeCalls": 0,
+          "secureStoreMainMs": 0.03,
+          "secureStoreBgMaxMs": 39.08
+        }
+      },
+      {
+        "id": "tier1-mac-china-narrow",
+        "tier": "Tier 1 Mac App",
+        "surface": "Mac App Debug WKWebView + Swift /perf",
+        "flavor": "china",
+        "formFactor": "narrow-390",
+        "status": "measured",
+        "provenance": "self-measured",
+        "commit": "dff8808c",
+        "metrics": {
+          "gearOpenP50Ms": 33,
+          "gearOpenP90Ms": 33.6,
+          "gearOpenJank": 0,
+          "drillEnginesP90Ms": 33.6,
+          "ttsProbeCalls": 0
+        }
+      },
+      {
+        "id": "tier1-mac-china-wide",
+        "tier": "Tier 1 Mac App",
+        "surface": "Mac App Debug WKWebView + Swift /perf",
+        "flavor": "china",
+        "formFactor": "wide-1024",
+        "status": "measured",
+        "provenance": "self-measured",
+        "commit": "dff8808c",
+        "metrics": {
+          "gearOpenP50Ms": 34,
+          "gearOpenP90Ms": 34,
+          "gearOpenJank": 0,
+          "sidebarSwitchP90Ms": 42.6,
+          "ttsProbeMainMs": 0.07
+        }
+      },
+      {
+        "id": "tier2-global-iphone",
+        "tier": "Tier 2 Physical",
+        "surface": "Physical iPhone 14 Pro (USB)",
+        "flavor": "global",
+        "formFactor": "narrow-390",
+        "status": "pending-non-destructive-daytime-install",
+        "provenance": "pending",
+        "metrics": null,
+        "note": "Physical iPhone 14 Pro connected over USB (UDID redacted); untouched to uphold DEV-23 single-flavor rule and 100% silent execution."
+      },
+      {
+        "id": "tier2-global-ipad",
+        "tier": "Tier 2 Physical",
+        "surface": "Physical iPad (USB)",
+        "flavor": "global",
+        "formFactor": "wide-ipad",
+        "status": "pending-non-destructive-daytime-install",
+        "provenance": "pending",
+        "metrics": null,
+        "note": "No physical iPad attached during automated run; requires daytime non-destructive USB session."
+      },
+      {
+        "id": "tier2-china-iphone",
+        "tier": "Tier 2 Physical",
+        "surface": "Physical iPhone 14 Pro (USB)",
+        "flavor": "china",
+        "formFactor": "narrow-390",
+        "status": "pending-non-destructive-daytime-install",
+        "provenance": "pending",
+        "metrics": null,
+        "note": "Physical iPhone 14 Pro untouched per DEV-23 (cannot uninstall/replace user flavor automatically)."
+      },
+      {
+        "id": "tier2-china-ipad",
+        "tier": "Tier 2 Physical",
+        "surface": "Physical iPad (USB)",
+        "flavor": "china",
+        "formFactor": "wide-ipad",
+        "status": "pending-non-destructive-daytime-install",
+        "provenance": "pending",
+        "metrics": null,
+        "note": "No physical iPad attached during automated run; requires daytime non-destructive USB session."
+      }
+    ]
+  },
+  "usbDeviceTopology": {
+    "status": "measured-readonly",
+    "physicalDevices": [
+      {
+        "model": "iPhone 14 Pro (iPhone15,2)",
+        "state": "connected",
+        "transport": "USB",
+        "udid": "<REDACTED>",
+        "nonDestructivePolicy": "DEV-23: untouched; user installed App flavor preserved"
+      }
+    ],
+    "physicalDeviceCount": 1,
+    "physicalIpadConnected": false,
+    "simulatedDevicesCount": 4,
+    "rawUdidIncluded": false
+  },
+  "macOnDeviceResources": {
+    "hostInfo": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "nodeVersion": "v26.10.0",
+      "osVersion": "27.0",
+      "osBuild": "26A428",
+      "cpuBrand": "Apple M2 Pro",
+      "cpuCores": 12,
+      "memoryGb": 16
+    },
+    "stages": [
+      {
+        "id": "idle_node_minimal",
+        "label": "Idle Baseline — Node.js Minimal Process",
+        "status": "measured",
+        "provenance": "self-measured",
+        "coldStartTtiMs": 120,
+        "peakRssMb": 41.06,
+        "peakFootprintMb": 12.86,
+        "heapUsedMb": 3.73,
+        "cpuPct": 81.82,
+        "rtf": null
+      },
+      {
+        "id": "idle_app_bundle_boot",
+        "label": "Idle Baseline — Built dist-app/ (ExtEngine.js + Script.js parse/boot)",
+        "status": "measured",
+        "provenance": "self-measured",
+        "coldStartTtiMs": 59,
+        "processWallMs": 174,
+        "peakRssMb": 93.52,
+        "peakFootprintMb": 65.44,
+        "heapUsedMb": 12.78,
+        "cpuPct": 94.12,
+        "rtf": null,
+        "bundleSizeKb": 8169
+      },
+      {
+        "id": "idle_swift_minimal",
+        "label": "Idle Baseline — Minimal Swift Foundation Process",
+        "status": "measured",
+        "provenance": "self-measured",
+        "coldStartTtiMs": 339,
+        "peakRssMb": 5.66,
+        "peakFootprintMb": 1.81,
+        "cpuPct": 0,
+        "rtf": null
+      },
+      {
+        "id": "macos_avspeech_silent_tts",
+        "label": "macOS AVSpeechSynthesizer (Silent Buffer Write, 4 EN/ZH clips)",
+        "status": "measured",
+        "provenance": "self-measured",
+        "coldStartTtiMs": 2024,
+        "ttfaP50Ms": 328.1,
+        "peakRssMb": 45.13,
+        "peakFootprintMb": 11.25,
+        "cpuPct": 15.68,
+        "rtf": 0.11,
+        "clipsProcessed": 4,
+        "audioDurationSec": 29.88
+      },
+      {
+        "id": "apple_speech_analyzer_active",
+        "label": "Apple SpeechAnalyzer Active (16 kHz EN+ZH PCM, real sa-batch-mac.swift)",
+        "status": "measured",
+        "provenance": "self-measured",
+        "coldStartTtiMs": 508,
+        "totalProcessWallMs": 1818,
+        "peakRssMb": 19.58,
+        "swiftReportedPeakRssMb": 19.41,
+        "peakFootprintMb": 6.61,
+        "cpuPct": 8.29,
+        "rtf": 0.0442,
+        "clipsProcessed": 4,
+        "audioDurationSec": 29.88,
+        "localesVerified": [
+          "en-US",
+          "zh-CN"
+        ]
+      },
+      {
+        "id": "ecapa_lid_swift_policy",
+        "label": "ECAPA LID Swift Policy Binary (app/native/lid-ecapa.swift)",
+        "status": "measured",
+        "provenance": "self-measured",
+        "coldStartTtiMs": 318,
+        "peakRssMb": 6.98,
+        "peakFootprintMb": 2.03,
+        "cpuPct": 0,
+        "rtf": null,
+        "policyAssertionsPassed": 18
+      },
+      {
+        "id": "ecapa_lid_coreml_weights",
+        "label": "ECAPA LID CoreML Weights (SpeechBrainECAPAVoxLingua107.mlmodelc)",
+        "status": "not-installed-locally",
+        "provenance": "inventory-only",
+        "coldStartTtiMs": null,
+        "peakRssMb": null,
+        "rtf": null,
+        "packSizeMiB": 37.78,
+        "packDigestSha256": "f4fa066c9d949bff6709ef432fd4f56922ca288bf4825d219e4e2ada52d7eda1",
+        "note": "CoreML weight pack not present on local disk; zero fabricated inference RSS."
+      },
+      {
+        "id": "sherpa_piper_en_tts",
+        "label": "sherpa-onnx Piper Offline TTS (en_US-lessac-medium)",
+        "status": "measured",
+        "provenance": "self-measured",
+        "coldStartTtiMs": 448.1,
+        "synthMs": 260.6,
+        "audioDurationSec": 4.9,
+        "peakRssMb": 258.58,
+        "peakFootprintMb": 241.94,
+        "cpuPct": 73.48,
+        "rtf": 0.05
+      },
+      {
+        "id": "sherpa_piper_zh_tts",
+        "label": "sherpa-onnx Piper Offline TTS (zh_CN-huayan-medium)",
+        "status": "measured",
+        "provenance": "self-measured",
+        "coldStartTtiMs": 629.8,
+        "synthMs": 329.7,
+        "audioDurationSec": 5.89,
+        "peakRssMb": 304.23,
+        "peakFootprintMb": 287.66,
+        "cpuPct": 130.93,
+        "rtf": 0.06
+      },
+      {
+        "id": "sherpa_kokoro_int8_tts",
+        "label": "sherpa-onnx Kokoro INT8 Multi-Lang TTS (SYS-4 shipped model)",
+        "status": "measured",
+        "provenance": "self-measured",
+        "coldStartTtiMs": 767.7,
+        "synthMs": 3136.2,
+        "audioDurationSec": 4.21,
+        "peakRssMb": 490,
+        "peakFootprintMb": 470.97,
+        "cpuPct": 115.54,
+        "rtf": 0.74,
+        "note": "Validates SYS-4 single-resident Kokoro memory envelope documented in app/device-models.config.js."
+      },
+      {
+        "id": "sensevoice_int8_e1_b1",
+        "label": "SenseVoice INT8 ASR (e1_b1, sherpa-onnx)",
+        "status": "not-installed-locally",
+        "provenance": "inventory-only",
+        "coldStartTtiMs": null,
+        "peakRssMb": null,
+        "rtf": null,
+        "packSizeMiB": 152.88,
+        "packDigestSha256": "286a4b89c62be15c78f195b908bf746c80a655f07588346ee0383a8f20f21e04",
+        "archivedEvidenceRef": "docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md",
+        "note": "Model weight archive not installed locally; honestly marked not-installed-locally (zero fabricated numbers)."
+      },
+      {
+        "id": "silero_vad_onnx",
+        "label": "Silero VAD ONNX (silero_vad.onnx)",
+        "status": "not-installed-locally",
+        "provenance": "inventory-only",
+        "coldStartTtiMs": null,
+        "peakRssMb": null,
+        "rtf": null,
+        "packSizeMiB": 0.61,
+        "packDigestSha256": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
+        "note": "Model weight not present locally; zero fabricated numbers."
+      }
+    ]
+  },
+  "endurance30Min": {
+    "simulatedDurationSec": 1800,
+    "listenModel": {
+      "status": "pass",
+      "simulatedDurationSec": 1800,
+      "wallExecutionMs": 114,
+      "utterancesFed": 300,
+      "rowsEmittedTotal": 300,
+      "rowsRetainedInUiBuffer": 200,
+      "historyCapHeld": true,
+      "stressInjections": {
+        "partialCollapseInjected": 30,
+        "crosstalkInjected": 20,
+        "echoInjected": 25
+      },
+      "dupCount": 0,
+      "dropCount": 0,
+      "echoLeakedCount": 0,
+      "echoDroppedCount": 25,
+      "latencyDriftMs": 0,
+      "resources": {
+        "rssStartMb": 48.52,
+        "rssPeakMb": 55.23,
+        "rssEndMb": 55.23,
+        "rssGrowthMb": 6.71,
+        "heapStartMb": 15.76,
+        "heapPeakMb": 18.4,
+        "heapEndMb": 17.76,
+        "heapGrowthMb": 2,
+        "activeTimersAfterEnd4s": 0,
+        "leakedActiveTimersAfterEnd": 0,
+        "peakActiveTimers": 4,
+        "totalTimersScheduled": 1851,
+        "totalTimersCleared": 1851
+      }
+    },
+    "learnPlayer": {
+      "status": "pass",
+      "simulatedDurationSec": 1800,
+      "wallExecutionMs": 1,
+      "deckSize": 50,
+      "cardsPlayed": 180,
+      "speakCalls": 1260,
+      "speakCacheHits": 1260,
+      "offlineCacheHitRatePct": 100,
+      "silentStalls": 0,
+      "writeNothingViolations": 0,
+      "resources": {
+        "rssStartMb": 55.49,
+        "rssPeakMb": 55.57,
+        "rssEndMb": 55.58,
+        "rssGrowthMb": 0.09,
+        "heapStartMb": 19.11,
+        "heapPeakMb": 20.16,
+        "heapEndMb": 18.52,
+        "heapGrowthMb": -0.59,
+        "leakedActiveTimersAfterEnd": 0
+      }
+    },
+    "totalLeakedTimers": 0,
+    "totalSilentDropsOrStalls": 0
+  },
+  "physicalBatteryThermal": {
+    "status": "pending-daytime-battery-run",
+    "provenance": "pending",
+    "batteryDrainPctPerHr": null,
+    "thermalStatePeak": null,
+    "note": "Unplugged physical iPhone 30-60 min battery drain and ProcessInfo.thermalState telemetry require a dedicated daytime non-destructive battery run (zero fabricated numbers)."
+  },
+  "summary": {
+    "bel339MeasuredCells": 12,
+    "bel339TotalCells": 16,
+    "bel339PendingPhysicalCells": 4,
+    "usbPhysicalDevicesConnected": 1,
+    "usbPhysicalIpadConnected": false,
+    "macMeasuredStagesCount": 9,
+    "macNotInstalledStagesCount": 3,
+    "enduranceSimulatedDurationSec": 1800,
+    "enduranceListenPassed": true,
+    "enduranceLearnPlayerPassed": true,
+    "enduranceTotalLeakedTimers": 0,
+    "physicalBatteryThermalStatus": "pending-daytime-battery-run"
+  },
+  "limitations": [
+    "The 4 physical USB interactive Tier 2 cells remain honestly marked pending-non-destructive-daytime-install to uphold DEV-23 (never overwrite or coexist with the user installed App flavor) and 100% silent execution.",
+    "Physical iPhone unplugged battery drain and thermal throttling remain honestly marked pending-daytime-battery-run (zero fabricated estimates).",
+    "On-device model packs absent from local disk (SenseVoice e1_b1, ECAPA CoreML weights, Silero VAD) are honestly tagged not-installed-locally with exact manifest metadata from app/device-models.config.js.",
+    "30-minute (1,800s) endurance uses real production src/app/listen-model.js and extension/content/learn-driving.js under an accelerated deterministic virtual clock so RSS, V8 heap, and timer hygiene are verified reproducibly at $0.00."
+  ]
+}

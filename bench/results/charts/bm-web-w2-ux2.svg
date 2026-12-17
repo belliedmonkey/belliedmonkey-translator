@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="610" viewBox="0 0 980 610" role="img" aria-label="BelliedMonkey BM-Web W2 and BM-UX Tier 2 Benchmark Scorecard">
+  <rect width="980" height="610" rx="14" fill="#161311" stroke="#2E2723" stroke-width="1.2"/>
+  <rect x="26" y="18" width="152" height="22" rx="11" fill="#2F1F16" stroke="#C67139" stroke-width="1"/>
+  <text x="102" y="33" text-anchor="middle" fill="#E89B63" font-size="10.8" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BM-WEB W2 · BM-UX T2</text>
+  <text x="190" y="34" fill="#F4EFEA" font-size="16.5" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Webpage Consistency, Multi-Source Subtitles &amp; On-Device Resource Baseline</text>
+  <text x="26" y="58" fill="#A89E96" font-size="11.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Wave 3 Track 3 (BEL-400 Part A) · Live BYOK $0.0022 (cap $0.20, $0 free credit) · Tier 2 $0.00 100% silent · Apple M2 Pro</text>
+
+  <!-- Left Panel: BM-Web W2 -->
+  <rect x="26" y="74" width="456" height="474" rx="10" fill="#1C1815" stroke="#2B2420" stroke-width="1"/>
+  <text x="44" y="96" fill="#F4EFEA" font-size="12.5" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BM-Web W2 — Long-Context, UX-13/14 &amp; 5-Source Media</text>
+  <text x="44" y="114" fill="#9E948C" font-size="10" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Real Chrome dist/ (10/10 pass, 0 overflow, BEL-405 dark OK) + Live BYOK</text>
+  <line x1="44" y1="122" x2="464" y2="122" stroke="#292320" stroke-width="1"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+    <text x="44" y="142" fill="#F4EFEA" font-size="11.5" font-weight="700">DeepSeek v4 Flash <tspan fill="#9E948C" font-size="10" font-weight="400">(P50 429ms · $0.0018)</tspan></text>
+      <text x="44" y="159" fill="#BDB3AB" font-size="10">Term Consistency</text>
+      <rect x="156" y="150" width="182" height="10" rx="3" fill="#26201D"/>
+      <rect x="156" y="150" width="153" height="10" rx="3" fill="#F59E0B"/>
+      <text x="346" y="159" fill="#EFE8E2" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">84.2%</text>
+      <text x="44" y="176" fill="#BDB3AB" font-size="10">Pronoun Chain</text>
+      <rect x="156" y="167" width="182" height="10" rx="3" fill="#26201D"/>
+      <rect x="156" y="167" width="182" height="10" rx="3" fill="#4ADE80"/>
+      <text x="346" y="176" fill="#EFE8E2" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100.0%</text>
+      <text x="44" y="193" fill="#BDB3AB" font-size="10">Code/CLI/URL/Math</text>
+      <rect x="156" y="184" width="182" height="10" rx="3" fill="#26201D"/>
+      <rect x="156" y="184" width="182" height="10" rx="3" fill="#4ADE80"/>
+      <text x="346" y="193" fill="#EFE8E2" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100.0%</text>
+    <text x="44" y="220" fill="#F4EFEA" font-size="11.5" font-weight="700">Qwen3.8 Flash <tspan fill="#9E948C" font-size="10" font-weight="400">(P50 938ms · $0.0004)</tspan></text>
+      <text x="44" y="237" fill="#BDB3AB" font-size="10">Term Consistency</text>
+      <rect x="156" y="228" width="182" height="10" rx="3" fill="#26201D"/>
+      <rect x="156" y="228" width="163" height="10" rx="3" fill="#F59E0B"/>
+      <text x="346" y="237" fill="#EFE8E2" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">89.5%</text>
+      <text x="44" y="254" fill="#BDB3AB" font-size="10">Pronoun Chain</text>
+      <rect x="156" y="245" width="182" height="10" rx="3" fill="#26201D"/>
+      <rect x="156" y="245" width="182" height="10" rx="3" fill="#4ADE80"/>
+      <text x="346" y="254" fill="#EFE8E2" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100.0%</text>
+      <text x="44" y="271" fill="#BDB3AB" font-size="10">Code/CLI/URL/Math</text>
+      <rect x="156" y="262" width="182" height="10" rx="3" fill="#26201D"/>
+      <rect x="156" y="262" width="182" height="10" rx="3" fill="#4ADE80"/>
+      <text x="346" y="271" fill="#EFE8E2" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100.0%</text>
+  </g>
+
+  <!-- UX-13/14 Box -->
+  <rect x="40" y="294" width="428" height="66" rx="7" fill="#221D1A" stroke="#312925" stroke-width="1"/>
+  <text x="52" y="312" fill="#E7DDD5" font-size="10.8" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">UX-13/14 Same-Language Skip (Real TranslationCore + LangDetect)</text>
+  <text x="52" y="330" fill="#BDB3AB" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Foreign False-Skip: <tspan fill="#6EE7B7" font-weight="700">0.0%</tspan>  ·  Pure Native Leak: <tspan fill="#6EE7B7" font-weight="700">0.0%</tspan></text>
+  <text x="52" y="348" fill="#BDB3AB" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Tech-Term Mixed Leak (PROD-W2-02): <tspan fill="#FCD34D" font-weight="700">100.0%</tspan>  ·  L2 3-Gate: <tspan fill="#6EE7B7" font-weight="700">100%</tspan></text>
+
+  <!-- 5-Source Media Table -->
+  <text x="44" y="382" fill="#E7DDD5" font-size="10.8" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">5 Multi-Source Media Streams</text>
+  <text x="304" y="382" text-anchor="end" fill="#8E847C" font-size="9.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">60s Hit</text>
+  <text x="378" y="382" text-anchor="end" fill="#8E847C" font-size="9.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">1-Line</text>
+  <text x="462" y="382" text-anchor="end" fill="#8E847C" font-size="9.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">UX-12</text>
+  <line x1="44" y1="388" x2="464" y2="388" stroke="#292320" stroke-width="1"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+    <text x="44" y="411" fill="#E5DCD5" font-size="10">YouTube json3 (+75s seek)</text>
+    <text x="304" y="411" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">95.0%</text>
+    <text x="378" y="411" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100%</text>
+    <text x="462" y="411" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0 drops</text>
+    <text x="44" y="435" fill="#E5DCD5" font-size="10">Podcast WebVTT (UX-13)</text>
+    <text x="304" y="435" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100.0%</text>
+    <text x="378" y="435" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100%</text>
+    <text x="462" y="435" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0 drops</text>
+    <text x="44" y="459" fill="#E5DCD5" font-size="10">X/Twitter HLS 4x30s VTT</text>
+    <text x="304" y="459" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100.0%</text>
+    <text x="378" y="459" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100%</text>
+    <text x="462" y="459" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0 drops</text>
+    <text x="44" y="483" fill="#E5DCD5" font-size="10">AI AsrSource (500+UX-12)</text>
+    <text x="304" y="483" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100.0%</text>
+    <text x="378" y="483" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100%</text>
+    <text x="462" y="483" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0 drops</text>
+    <text x="44" y="507" fill="#E5DCD5" font-size="10">Rapid-Fire 60-Cue Mobile</text>
+    <text x="304" y="507" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100.0%</text>
+    <text x="378" y="507" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100%</text>
+    <text x="462" y="507" text-anchor="end" fill="#6EE7B7" font-size="10" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0 drops</text>
+  </g>
+  <text x="44" y="535" fill="#FCA5A5" font-size="9.3" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Caught: W2-01 · W2-02 · W2-03 (.katex-html · FLOOR=8 · term drift)</text>
+
+  <!-- Right Panel: BM-UX Tier 2 -->
+  <rect x="496" y="74" width="458" height="474" rx="10" fill="#1C1815" stroke="#2B2420" stroke-width="1"/>
+  <text x="514" y="96" fill="#F4EFEA" font-size="12.5" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BM-UX Tier 2 — 16-Cell Matrix &amp; On-Device Peak RSS</text>
+  <text x="514" y="114" fill="#9E948C" font-size="10" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BEL-339 preserved · Zero fabricated physical-device metrics · UDIDs redacted</text>
+  <line x1="514" y1="122" x2="938" y2="122" stroke="#292320" stroke-width="1"/>
+
+  <!-- 16-cell matrix pills -->
+  <rect x="514" y="132" width="134" height="44" rx="7" fill="#1D3326" stroke="#2E5C41" stroke-width="1"/>
+  <text x="581" y="151" text-anchor="middle" fill="#6EE7B7" font-size="13" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">12 / 16</text>
+  <text x="581" y="167" text-anchor="middle" fill="#A7F3D0" font-size="9.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Tier 0+1 MEASURED</text>
+
+  <rect x="658" y="132" width="144" height="44" rx="7" fill="#332818" stroke="#6B4E23" stroke-width="1"/>
+  <text x="730" y="151" text-anchor="middle" fill="#FCD34D" font-size="12" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">4 / 16 PENDING</text>
+  <text x="730" y="167" text-anchor="middle" fill="#FDE68A" font-size="9" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">DEV-23 Daytime USB</text>
+
+  <rect x="812" y="132" width="126" height="44" rx="7" fill="#231E1B" stroke="#3D332D" stroke-width="1"/>
+  <text x="875" y="151" text-anchor="middle" fill="#E89B63" font-size="11.5" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">USB: 1 iPhone</text>
+  <text x="875" y="167" text-anchor="middle" fill="#BDB3AB" font-size="9" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">UDID &lt;REDACTED&gt;</text>
+
+  <text x="514" y="198" fill="#E7DDD5" font-size="10.8" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Real Mac On-Device Peak RSS (MB) &amp; Cold TTI / RTF ($0, Silent)</text>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+    <text x="514" y="223" fill="#E5DCD5" font-size="10">Idle Node.js</text>
+    <rect x="646" y="214" width="144" height="11" rx="3" fill="#26201D"/>
+    <rect x="646" y="214" width="12" height="11" rx="3" fill="#4ADE80"/>
+    <text x="858" y="223" text-anchor="end" fill="#F4EFEA" font-size="9.8" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">41.1 MB</text>
+    <text x="942" y="223" text-anchor="end" fill="#9E948C" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">TTI 120ms</text>
+    <text x="514" y="247" fill="#E5DCD5" font-size="10">App JS Bundle Boot</text>
+    <rect x="646" y="238" width="144" height="11" rx="3" fill="#26201D"/>
+    <rect x="646" y="238" width="27" height="11" rx="3" fill="#4ADE80"/>
+    <text x="858" y="247" text-anchor="end" fill="#F4EFEA" font-size="9.8" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">93.5 MB</text>
+    <text x="942" y="247" text-anchor="end" fill="#9E948C" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">TTI 59ms</text>
+    <text x="514" y="271" fill="#E5DCD5" font-size="10">Idle Swift Binary</text>
+    <rect x="646" y="262" width="144" height="11" rx="3" fill="#26201D"/>
+    <rect x="646" y="262" width="6" height="11" rx="3" fill="#4ADE80"/>
+    <text x="858" y="271" text-anchor="end" fill="#F4EFEA" font-size="9.8" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">5.7 MB</text>
+    <text x="942" y="271" text-anchor="end" fill="#9E948C" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">TTI 339ms</text>
+    <text x="514" y="295" fill="#E5DCD5" font-size="10">macOS AVSpeech TTS</text>
+    <rect x="646" y="286" width="144" height="11" rx="3" fill="#26201D"/>
+    <rect x="646" y="286" width="13" height="11" rx="3" fill="#4ADE80"/>
+    <text x="858" y="295" text-anchor="end" fill="#F4EFEA" font-size="9.8" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">45.1 MB</text>
+    <text x="942" y="295" text-anchor="end" fill="#9E948C" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">RTF 0.11</text>
+    <text x="514" y="319" fill="#E5DCD5" font-size="10">Apple SpeechAnalyzer</text>
+    <rect x="646" y="310" width="144" height="11" rx="3" fill="#26201D"/>
+    <rect x="646" y="310" width="6" height="11" rx="3" fill="#4ADE80"/>
+    <text x="858" y="319" text-anchor="end" fill="#F4EFEA" font-size="9.8" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">19.6 MB</text>
+    <text x="942" y="319" text-anchor="end" fill="#9E948C" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">RTF 0.04</text>
+    <text x="514" y="343" fill="#E5DCD5" font-size="10">ECAPA LID Swift Policy</text>
+    <rect x="646" y="334" width="144" height="11" rx="3" fill="#26201D"/>
+    <rect x="646" y="334" width="6" height="11" rx="3" fill="#4ADE80"/>
+    <text x="858" y="343" text-anchor="end" fill="#F4EFEA" font-size="9.8" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">7.0 MB</text>
+    <text x="942" y="343" text-anchor="end" fill="#9E948C" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">TTI 318ms</text>
+    <text x="514" y="367" fill="#E5DCD5" font-size="10">sherpa Piper EN TTS</text>
+    <rect x="646" y="358" width="144" height="11" rx="3" fill="#26201D"/>
+    <rect x="646" y="358" width="76" height="11" rx="3" fill="#C67139"/>
+    <text x="858" y="367" text-anchor="end" fill="#F4EFEA" font-size="9.8" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">258.6 MB</text>
+    <text x="942" y="367" text-anchor="end" fill="#9E948C" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">RTF 0.05</text>
+    <text x="514" y="391" fill="#E5DCD5" font-size="10">sherpa Piper ZH TTS</text>
+    <rect x="646" y="382" width="144" height="11" rx="3" fill="#26201D"/>
+    <rect x="646" y="382" width="89" height="11" rx="3" fill="#C67139"/>
+    <text x="858" y="391" text-anchor="end" fill="#F4EFEA" font-size="9.8" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">304.2 MB</text>
+    <text x="942" y="391" text-anchor="end" fill="#9E948C" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">RTF 0.06</text>
+    <text x="514" y="415" fill="#E5DCD5" font-size="10">sherpa Kokoro INT8</text>
+    <rect x="646" y="406" width="144" height="11" rx="3" fill="#26201D"/>
+    <rect x="646" y="406" width="144" height="11" rx="3" fill="#F59E0B"/>
+    <text x="858" y="415" text-anchor="end" fill="#F4EFEA" font-size="9.8" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">490.0 MB</text>
+    <text x="942" y="415" text-anchor="end" fill="#9E948C" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">RTF 0.74</text>
+  </g>
+  <text x="514" y="446" fill="#9E948C" font-size="9.4" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Not installed locally (honest inventory): ecapa_lid_coreml, sensevoice, silero_vad</text>
+
+  <!-- 30-Min Endurance & Battery Box -->
+  <rect x="510" y="456" width="430" height="80" rx="7" fill="#221D1A" stroke="#312925" stroke-width="1"/>
+  <text x="522" y="474" fill="#E7DDD5" font-size="10.8" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">30-Min (1,800s) Silent Endurance &amp; Mobile Battery/Thermal</text>
+  <text x="522" y="492" fill="#BDB3AB" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">listen (300t): <tspan fill="#6EE7B7" font-weight="700">0 drops · 0 leaked timers</tspan> · RSS Δ +6.7 MB</text>
+  <text x="522" y="509" fill="#BDB3AB" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">learn (180c): <tspan fill="#6EE7B7" font-weight="700">100% cache · 0 stalls · 0 timers</tspan> · Δ +0.1 MB</text>
+  <text x="522" y="526" fill="#FCD34D" font-size="9.4" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Physical iPhone battery drain &amp; thermal throttling: pending-daytime-battery-run</text>
+
+  <!-- Footer -->
+  <rect x="26" y="558" width="928" height="26" rx="6" fill="#211C19" stroke="#302824" stroke-width="1"/>
+  <text x="40" y="575" fill="#D6CFC8" font-size="10" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Provenance: self-measured (2026-12-17) · compositeScore=null · semanticHumanReview=0 · qualityPass=false · freeCreditSpendUsd=$0.00 · web-v2.json + ux-tier2-v1.json</text>
+</svg>
