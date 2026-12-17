@@ -4,10 +4,13 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { describe, test, ok, eq } = require('./harness');
+const { describe, test, ok, eq, run } = require('./harness');
 const { checkTextHygiene, validateLedger, resolveActiveLedgerPath } = require('../eval/bench/validate.js');
 const ModelTtsV2 = require('../eval/bench/runners/model-tts-v2.js');
 const MosKit = require('../eval/bench/runners/tts-mos-kit.js');
+const AiMos = require('../eval/bench/runners/tts-ai-mos.js');
+const ExportSiteData = require('../eval/bench/report/export-site-data.js');
+const ChinaGate = require('../build/china-gate.js');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -347,3 +350,118 @@ describe('BM-Bench v2 M4 TTS — Blind MOS Manifest, Importer & Results Integrit
     ok(errs.length === 0, errs.join('\n'));
   });
 });
+
+describe('BM-Bench v2 M4 TTS — Dual Blind AI-Audio MOS & Honesty Invariants (BEL-394)', () => {
+  test('tts-ai-mos --dry-run runs offline at $0 and assertByokOnly hard-blocks all free-credit credentials', async () => {
+    const dry = await AiMos.runAiAudioMos({ dryRun: true, rootDir: ROOT });
+    eq(dry.dryRun, true);
+    eq(dry.freeCreditSpendUsd, 0);
+    eq(dry.mosHumanReview, 0);
+    eq(dry.aiAudioMosProvenance, 'dual-blind-ai-audio-judge');
+    eq(dry.sealedMappingSha256Verified, true);
+    eq(dry.clipCount, 44);
+    eq(dry.pairCount, 36);
+    eq(dry.judges.length, 2);
+    ok(dry.judges[0].vendorFamily !== dry.judges[1].vendorFamily, 'judges must be cross-vendor');
+    ok(dry.judges[0].pairOrder !== dry.judges[1].pairOrder, 'judges must see opposite A/B pair orders');
+
+    const blockedCases = [
+      ['bmg_free_credit_token', 'key_chat_custom_chat', 'https://openrouter.ai/api/v1/chat/completions', 'openrouter'],
+      ['sk-byok-dummy', 'key_openrouter_grant', 'https://openrouter.ai/api/v1/chat/completions', 'openrouter'],
+      ['sk-byok-dummy', 'key_chat_custom_chat', 'https://api.example.invalid/functions/v1/bt-relay/chat/completions', 'openrouter'],
+      ['sk-byok-dummy', 'key_chat_custom_chat', 'https://openrouter.ai/api/v1/chat/completions', 'grant'],
+    ];
+    for (const [k, slot, url, prov] of blockedCases) {
+      let blocked = false;
+      try { AiMos.assertByokOnly(k, slot, url, prov); }
+      catch (e) { blocked = String(e.message).includes('FREE_CREDIT_FORBIDDEN'); }
+      ok(blocked, `assertByokOnly failed to block free-credit case: ${slot} / ${prov}`);
+    }
+  });
+
+  test('AI-MOS statistical helpers (Spearman rho, Pearson r, Cohen kappa, defect taxonomy) are exact', () => {
+    eq(AiMos.spearmanRho([1, 2, 3, 4], [10, 20, 30, 40]), 1);
+    eq(AiMos.spearmanRho([1, 2, 3, 4], [40, 30, 20, 10]), -1);
+    eq(AiMos.pearsonR([1, 2, 3], [2, 4, 6]), 1);
+    eq(AiMos.cohensKappa(['A', 'B', 'A', 'B'], ['A', 'B', 'A', 'B']), 1);
+    const defs = AiMos.normalizeDefects(['hallucination', 'wrong_lang', 'robotic_voice', 'hallucination']);
+    ok(defs.includes('hallucination') && defs.includes('garbled_lang') && defs.includes('robotic'), 'defect normalization failed');
+    eq(defs.length, 3);
+    const parsed = AiMos.extractJsonObject('```json\n{"overall_mos": 4.2, "winner": "A"}\n```');
+    eq(parsed.overall_mos, 4.2);
+  });
+
+  test('model-tts-v2.json aiAudioMos block, SVG chart, archive SHA256SUMS & dual-site China compliance all pass', () => {
+    const v2 = JSON.parse(fs.readFileSync(ModelTtsV2.DEFAULT_OUT, 'utf8'));
+    // IRON HONESTY: mosHumanReview MUST remain 0
+    eq(v2.mosHumanReview, 0);
+    eq(v2.aiAudioMosReview, 44);
+    eq(v2.aiAudioMosPairs, 36);
+    eq(v2.aiAudioMosProvenance, 'dual-blind-ai-audio-judge');
+    ok(v2.aiAudioMos && typeof v2.aiAudioMos === 'object', 'missing v2.aiAudioMos block');
+    eq(v2.aiAudioMos.schema, 'belliedmonkey.bm-bench-tts-ai-mos.v1');
+    eq(v2.aiAudioMos.mosHumanReview, 0);
+    eq(v2.aiAudioMos.aiAudioMosReview, 44);
+    eq(v2.aiAudioMos.aiAudioMosPairs, 36);
+    eq(v2.aiAudioMos.aiAudioMosProvenance, 'dual-blind-ai-audio-judge');
+    eq(v2.aiAudioMos.costLedgerUsd.freeCreditUsd, 0);
+    ok(v2.aiAudioMos.costLedgerUsd.totalUsd > 0 && v2.aiAudioMos.costLedgerUsd.totalUsd <= 0.25,
+      `AI-MOS spend must be >0 and <=$0.25, got ${v2.aiAudioMos.costLedgerUsd.totalUsd}`);
+    eq(v2.aiAudioMos.vendorOverlapDisclosure.overlappingChannelCount, 0);
+    eq(v2.aiAudioMos.judges.length, 2);
+    ok(v2.aiAudioMos.interJudgeReliability.overallMosSpearmanRho > 0.5, 'expected positive inter-judge Spearman rho');
+    ok(v2.aiAudioMos.interJudgeReliability.pairwiseExactAgreementPct >= 60, 'expected >=60% pairwise agreement');
+    ok(v2.aiAudioMos.correlationWithRoundTripAsr.clipOverallMosVsRtAccuracySpearmanRho > 0.5, 'expected positive RT-ASR correlation');
+    eq(v2.aiAudioMos.channels.length, 6);
+    for (const ch of v2.channels) {
+      ok(ch.aiAudioMos, `channel ${ch.id} missing aiAudioMos`);
+      eq(ch.aiAudioMos.mosHumanReview, 0, `channel ${ch.id} must keep mosHumanReview=0`);
+      eq(ch.aiAudioMos.provenance, 'dual-blind-ai-audio-judge');
+      eq(ch.aiAudioMos.crossVendorOnlyMosMean, ch.aiAudioMos.overallMosMean, `channel ${ch.id} zero-overlap crossVendorOnlyMosMean mismatch`);
+      ok(ch.aiAudioMos.overallMosMean >= 1 && ch.aiAudioMos.overallMosMean <= 5);
+      ok(ch.aiAudioMos.pairwiseAb.winRatePct >= 0 && ch.aiAudioMos.pairwiseAb.winRatePct <= 100);
+    }
+
+    const svgText = fs.readFileSync(ModelTtsV2.DEFAULT_CHART_OUT, 'utf8');
+    ok(svgText.includes('AI-MOS*') && svgText.includes('AI A/B Win') && svgText.includes('mosHumanReview=0'),
+      'bm-model-m4-tts.svg must display AI-MOS columns and mosHumanReview=0 honesty label');
+
+    const aiExpDir = path.join(ROOT, 'docs', 'qa', 'experiments', 'bm-bench-m4-ai-mos-20261217');
+    for (const f of ['REPORT.md', 'MANIFEST.json', 'ai-mos-results.json', 'SHA256SUMS']) {
+      const abs = path.join(aiExpDir, f);
+      ok(fs.existsSync(abs), `missing AI-MOS archive file ${f}`);
+      ok(checkTextHygiene(fs.readFileSync(abs, 'utf8'), f).length === 0, `${f} failed hygiene`);
+    }
+    const aiSums = fs.readFileSync(path.join(aiExpDir, 'SHA256SUMS'), 'utf8').trim().split(/\r?\n/).filter(Boolean);
+    ok(aiSums.length >= 6, 'AI-MOS SHA256SUMS must pin report, manifest, results, blind manifest, v2 ledger, and SVG');
+    for (const line of aiSums) {
+      const m = line.match(/^([0-9a-f]{64})\s{2}(.+)$/);
+      ok(m, `malformed AI-MOS SHA256SUMS line: ${line}`);
+      const target = path.resolve(ROOT, m[2]);
+      ok(fs.existsSync(target), `AI-MOS SHA256SUMS target missing: ${m[2]}`);
+      eq(sha256File(target), m[1], `AI-MOS SHA256 mismatch for ${m[2]}`);
+    }
+
+    // Site data freshness + China compliance check
+    eq(ExportSiteData.checkSiteData(ROOT).length, 0, 'export-site-data --check must pass');
+    const siteGlobal = JSON.parse(fs.readFileSync(path.join(ROOT, 'bench', 'results', 'site', 'bm-bench-global.json'), 'utf8'));
+    const siteChinaRaw = fs.readFileSync(path.join(ROOT, 'bench', 'results', 'site', 'bm-bench-china.json'), 'utf8');
+    const siteChina = JSON.parse(siteChinaRaw);
+    for (const [label, bundle] of [['global', siteGlobal], ['china', siteChina]]) {
+      const m4 = bundle.v2Rollup.tracks.m4TtsV2;
+      eq(m4.mosHumanReview, 0, `${label} m4TtsV2 mosHumanReview must stay 0`);
+      eq(m4.aiAudioMosReview, 44, `${label} m4TtsV2 aiAudioMosReview`);
+      eq(m4.aiAudioMosPairs, 36, `${label} m4TtsV2 aiAudioMosPairs`);
+      eq(m4.aiAudioMosProvenance, 'dual-blind-ai-audio-judge', `${label} m4TtsV2 provenance`);
+      ok(m4.channels.every((c) => typeof c.aiMosMean === 'number' && typeof c.aiAbWinRatePct === 'number'),
+        `${label} m4TtsV2 channels must expose aiMosMean and aiAbWinRatePct`);
+    }
+    eq(siteChina.v2Rollup.tracks.m4TtsV2.channels.length, 3);
+    ok(ExportSiteData.assertChinaCompliant(siteChinaRaw, 'bm-bench-china.json'));
+    eq(ChinaGate.scan([{ name: 'bm-bench-china.json', text: siteChinaRaw }]).length, 0);
+  });
+});
+
+if (require.main === module) {
+  run().then((pass) => process.exit(pass ? 0 : 1));
+}

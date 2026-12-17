@@ -1,0 +1,70 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bm-bench-m4-ai-mos-20261217",
+  "date": "2026-12-17",
+  "linear": ["BEL-394"],
+  "suite": "BM-Model",
+  "subSuite": "M4_tts_v2_ai_audio_mos",
+  "tracks": ["Track-S"],
+  "provenance": "self-measured",
+  "mosHumanReview": 0,
+  "aiAudioMosReview": 44,
+  "aiAudioMosPairedClips": 39,
+  "aiAudioMosPairs": 36,
+  "aiAudioMosProvenance": "dual-blind-ai-audio-judge",
+  "freeCreditSpendUsd": 0,
+  "deliverables": {
+    "runner": "eval/bench/runners/tts-ai-mos.js",
+    "resultsJson": "docs/qa/experiments/bm-bench-m4-ai-mos-20261217/ai-mos-results.json",
+    "reportMd": "docs/qa/experiments/bm-bench-m4-ai-mos-20261217/REPORT.md",
+    "mosBlindManifest": "bench/results/models/tts-mos-blind-manifest.json",
+    "updatedV2Ledger": "bench/results/models/model-tts-v2.json",
+    "updatedChartSvg": "bench/results/charts/bm-model-m4-tts.svg"
+  },
+  "manifestSha256": "25321fc1a9997ac4d82f42aa9f905f4b466ba97b4ead6d190f3032730a01be6b",
+  "sealedMappingSha256": "5c22cc87ae393fd6fd329999204dc4f9d04991eed2637d0db6ef376b57fe9530",
+  "judges": [
+    {
+      "id": "judge_a_gemini37_flash",
+      "model": "google/gemini-3.7-flash",
+      "vendorFamily": "google",
+      "pairOrder": "A_first",
+      "vendorOverlapChannels": []
+    },
+    {
+      "id": "judge_b_mimo26_pro",
+      "model": "xiaomi/mimo-v2.6-pro",
+      "vendorFamily": "xiaomi",
+      "pairOrder": "B_first",
+      "vendorOverlapChannels": []
+    }
+  ],
+  "interJudgeReliability": {
+    "clipsPairedCount": 39,
+    "overallMosSpearmanRho": 0.6819,
+    "overallMosPearsonR": 0.7878,
+    "overallMosMae": 0.592,
+    "within05Pct": 51.28,
+    "within10Pct": 87.18,
+    "pairwiseCount": 36,
+    "pairwiseExactAgreementPct": 75.0,
+    "pairwiseCohensKappa": 0.5061
+  },
+  "correlationWithRoundTripAsr": {
+    "clipLevelCount": 44,
+    "clipOverallMosVsRtAccuracySpearmanRho": 0.7098,
+    "clipOverallMosVsRtAccuracyPearsonR": 0.8736,
+    "channelLevelCount": 6,
+    "channelOverallMosVsRtAccuracySpearmanRho": 1.0,
+    "channelOverallMosVsRtAccuracyPearsonR": 0.9682
+  },
+  "costUsd": {
+    "judgeA": 0.15723,
+    "judgeB": 0.073402,
+    "clips": 0.165687,
+    "pairs": 0.064946,
+    "total": 0.230632,
+    "cap": 0.25,
+    "freeCredit": 0
+  }
+}

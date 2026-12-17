@@ -1,0 +1,3380 @@
+{
+  "schema": "belliedmonkey.bm-bench-tts-ai-mos.v1",
+  "generatedOn": "2026-12-17",
+  "linear": "BEL-394",
+  "provenance": "self-measured",
+  "mosHumanReview": 0,
+  "aiAudioMosReview": 44,
+  "aiAudioMosPairedClips": 39,
+  "aiAudioMosPairs": 36,
+  "aiAudioMosProvenance": "dual-blind-ai-audio-judge",
+  "freeCreditSpendUsd": 0,
+  "manifestSha256": "25321fc1a9997ac4d82f42aa9f905f4b466ba97b4ead6d190f3032730a01be6b",
+  "sealedMappingSha256": "5c22cc87ae393fd6fd329999204dc4f9d04991eed2637d0db6ef376b57fe9530",
+  "verifiedAgainstDiskKey": true,
+  "judgeFailures": [
+    {
+      "judgeId": "judge_a_gemini37_flash",
+      "blindId": "M4-04",
+      "channelId": "macos_avspeech",
+      "itemId": "tts-cs-mix-02",
+      "error": "HTTP 403: {\"error\":{\"message\":\"Gemini blocked the request: SAFETY. The prompt is blocked due to safety\",\"code\":403,\"metadata\":{\"provider_name\":\"Google\",\"provider_error_code\":\"SAFETY\"}}}"
+    },
+    {
+      "judgeId": "judge_a_gemini37_flash",
+      "blindId": "M4-06",
+      "channelId": "openrouter_speech_aura2",
+      "itemId": "tts-tr-num-mix-01",
+      "error": "HTTP 403: {\"error\":{\"message\":\"Gemini blocked the request: SAFETY. The prompt is blocked due to safety\",\"code\":403,\"metadata\":{\"provider_name\":\"Google\",\"provider_error_code\":\"SAFETY\"}}}"
+    },
+    {
+      "judgeId": "judge_a_gemini37_flash",
+      "blindId": "M4-11",
+      "channelId": "openrouter_speech_aura2",
+      "itemId": "tts-cs-mix-02",
+      "error": "unparseable_or_empty_json: "
+    },
+    {
+      "judgeId": "judge_a_gemini37_flash",
+      "blindId": "M4-18",
+      "channelId": "piper_sherpa_local",
+      "itemId": "tts-cs-mix-01",
+      "error": "HTTP 403: {\"error\":{\"message\":\"Gemini blocked the request: SAFETY. The prompt is blocked due to safety\",\"code\":403,\"metadata\":{\"provider_name\":\"Google\",\"provider_error_code\":\"SAFETY\"}}}"
+    },
+    {
+      "judgeId": "judge_a_gemini37_flash",
+      "blindId": "M4-20",
+      "channelId": "openrouter_speech_aura2",
+      "itemId": "tts-cs-mix-01",
+      "error": "unparseable_or_empty_json: "
+    }
+  ],
+  "protocol": {
+    "singleClipMethod": "two-stage-reference-blind-acoustic-then-fidelity",
+    "pairwiseMethod": "dual-audio-position-swapped-across-judges",
+    "loudnessNorm": "EBU R128 loudnorm I=-16 LUFS, TP=-1.5 dB, 16kHz mono 64kbps MP3",
+    "scale": "ITU-T P.800 1.0-5.0",
+    "defectTaxonomy": [
+      "mispronunciation",
+      "code_switch_accent",
+      "robotic",
+      "cutoff",
+      "hallucination",
+      "number_error",
+      "noise",
+      "garbled_lang"
+    ],
+    "judgeSelectionSanityGate": "Probed 9 multimodal audio candidates on known-defect clips (M4-07 chatbot hallucination, M4-08 Aura-2 English-accented garbled Mandarin, M4-28 Piper code-switch collapse, M4-37 clean Mandarin). Rejected 7 candidates for reference-text parroting, reasoning failure, broken ZH audio, or missing audio wiring; selected the 2 cross-vendor judges passing all acoustic & A/B swap checks."
+  },
+  "judges": [
+    {
+      "id": "judge_a_gemini37_flash",
+      "label": "Google Gemini 3.7 Flash",
+      "model": "google/gemini-3.7-flash",
+      "vendorFamily": "google",
+      "route": "openrouter-byok",
+      "pairOrder": "A_first",
+      "vendorOverlapWithEvaluatedTtsChannels": []
+    },
+    {
+      "id": "judge_b_mimo26_pro",
+      "label": "Xiaomi MiMo v2.6 Pro",
+      "model": "xiaomi/mimo-v2.6-pro",
+      "vendorFamily": "xiaomi",
+      "route": "openrouter-byok",
+      "pairOrder": "B_first",
+      "vendorOverlapWithEvaluatedTtsChannels": []
+    }
+  ],
+  "vendorOverlapDisclosure": {
+    "totalEvaluatedChannels": 6,
+    "overlappingChannelCount": 0,
+    "crossVendorOnlyIdenticalToOverall": true,
+    "note": "Both AI audio judges (Google Gemini 3.7 Flash & Xiaomi MiMo v2.6 Pro) belong to vendor families disjoint from all 6 evaluated TTS engines (Apple, sherpa-onnx/Piper, Alibaba/Qwen x2, Deepgram, OpenAI). Zero same-vendor cells exist."
+  },
+  "interJudgeReliability": {
+    "clipsPairedCount": 39,
+    "overallMosSpearmanRho": 0.6819,
+    "overallMosPearsonR": 0.7878,
+    "overallMosMae": 0.592,
+    "overallMosMeanBiasJudgeAMinusB": 0.495,
+    "within05Pct": 51.28,
+    "within10Pct": 87.18,
+    "byDimension": {
+      "naturalness": {
+        "spearmanRho": 0.6784,
+        "pearsonR": 0.6863
+      },
+      "prosody": {
+        "spearmanRho": 0.5774,
+        "pearsonR": 0.604
+      },
+      "pronunciation_fidelity": {
+        "spearmanRho": 0.7408,
+        "pearsonR": 0.8623
+      },
+      "acoustic_cleanliness": {
+        "spearmanRho": 0.2873,
+        "pearsonR": 0.336
+      }
+    },
+    "pairwiseCount": 36,
+    "pairwiseExactAgreementPct": 75,
+    "pairwiseDecisiveCount": 36,
+    "pairwiseDecisiveAgreementPct": 75,
+    "pairwiseStrictDisagreementCount": 9,
+    "pairwiseCohensKappa": 0.5061,
+    "positionBiasCheck": {
+      "judgeAFirstPresentedWinPct": 52.78,
+      "judgeBFirstPresentedWinPct": 61.11
+    }
+  },
+  "correlationWithRoundTripAsr": {
+    "clipLevelCount": 44,
+    "clipOverallMosVsRtAccuracySpearmanRho": 0.7098,
+    "clipOverallMosVsRtAccuracyPearsonR": 0.8736,
+    "clipPronunciationVsRtAccuracySpearmanRho": 0.8014,
+    "channelLevelCount": 6,
+    "channelOverallMosVsRtAccuracySpearmanRho": 1,
+    "channelOverallMosVsRtAccuracyPearsonR": 0.9682
+  },
+  "costLedgerUsd": {
+    "perJudge": {
+      "judge_a_gemini37_flash": {
+        "model": "google/gemini-3.7-flash",
+        "clipsUsd": 0.112369,
+        "pairsUsd": 0.044861,
+        "totalUsd": 0.15723
+      },
+      "judge_b_mimo26_pro": {
+        "model": "xiaomi/mimo-v2.6-pro",
+        "clipsUsd": 0.053318,
+        "pairsUsd": 0.020084,
+        "totalUsd": 0.073402
+      }
+    },
+    "clipsUsd": 0.165687,
+    "pairsUsd": 0.064946,
+    "totalUsd": 0.230632,
+    "capUsd": 0.25,
+    "freeCreditUsd": 0
+  },
+  "channels": [
+    {
+      "channelId": "dashscope_qwen3_tts_flash",
+      "channelLabel": "qwen3-tts-flash (DashScope CN)",
+      "channelVendor": "alibaba-qwen",
+      "vendorOverlapJudges": [],
+      "clipsEvaluated": 8,
+      "judgeRatingsCount": 16,
+      "overallMosMean": 3.944,
+      "overallMosSe": 0.232,
+      "overallMosCi95": [
+        3.49,
+        4.398
+      ],
+      "overallMosMin": 2.8,
+      "overallMosMax": 4.8,
+      "crossVendorOnlyMosMean": 3.944,
+      "crossVendorOnlyMosSe": 0.232,
+      "perJudgeMos": {
+        "judge_a_gemini37_flash": {
+          "model": "google/gemini-3.7-flash",
+          "n": 8,
+          "mean": 4.1,
+          "se": 0.178
+        },
+        "judge_b_mimo26_pro": {
+          "model": "xiaomi/mimo-v2.6-pro",
+          "n": 8,
+          "mean": 3.788,
+          "se": 0.293
+        }
+      },
+      "dimensions": {
+        "naturalnessMean": 3.85,
+        "prosodyMean": 3.856,
+        "pronunciationFidelityMean": 4.581,
+        "acousticCleanlinessMean": 4.775
+      },
+      "byBucket": {
+        "long_prose": {
+          "n": 2,
+          "overallMosMean": 3.925,
+          "pronunciationFidelityMean": 4.95
+        },
+        "trap_anti_hallucination_numeric": {
+          "n": 2,
+          "overallMosMean": 3.4,
+          "pronunciationFidelityMean": 3.9
+        },
+        "code_switching": {
+          "n": 2,
+          "overallMosMean": 3.7,
+          "pronunciationFidelityMean": 4.475
+        },
+        "short_conversational": {
+          "n": 2,
+          "overallMosMean": 4.75,
+          "pronunciationFidelityMean": 5
+        }
+      },
+      "byLang": {
+        "en": {
+          "n": 3,
+          "overallMosMean": 3.867
+        },
+        "fr": {
+          "n": 1,
+          "overallMosMean": 4.55
+        },
+        "mixed": {
+          "n": 3,
+          "overallMosMean": 3.533
+        },
+        "zh": {
+          "n": 1,
+          "overallMosMean": 4.8
+        }
+      },
+      "defectCounts": {
+        "robotic": 8,
+        "mispronunciation": 3,
+        "code_switch_accent": 2
+      },
+      "pairwiseAb": {
+        "wins": 15,
+        "losses": 11,
+        "ties": 0,
+        "total": 26,
+        "winRatePct": 57.69,
+        "clearWins": 11,
+        "clearLosses": 11,
+        "judgeAWins": 6,
+        "judgeBWins": 9,
+        "headToHead": {
+          "openrouter_audio_gpt_mini": {
+            "wins": 3,
+            "losses": 3,
+            "ties": 0
+          },
+          "qwencloud_qwen3_tts_flash": {
+            "wins": 1,
+            "losses": 1,
+            "ties": 0
+          },
+          "openrouter_speech_aura2": {
+            "wins": 4,
+            "losses": 2,
+            "ties": 0
+          },
+          "macos_avspeech": {
+            "wins": 1,
+            "losses": 5,
+            "ties": 0
+          },
+          "piper_sherpa_local": {
+            "wins": 6,
+            "losses": 0,
+            "ties": 0
+          }
+        }
+      },
+      "meanRoundTripAccuracyPct": 98.75
+    },
+    {
+      "channelId": "qwencloud_qwen3_tts_flash",
+      "channelLabel": "qwen3-tts-flash (QwenCloud Global)",
+      "channelVendor": "alibaba-qwen",
+      "vendorOverlapJudges": [],
+      "clipsEvaluated": 5,
+      "judgeRatingsCount": 10,
+      "overallMosMean": 3.79,
+      "overallMosSe": 0.235,
+      "overallMosCi95": [
+        3.33,
+        4.25
+      ],
+      "overallMosMin": 2.9,
+      "overallMosMax": 4.7,
+      "crossVendorOnlyMosMean": 3.79,
+      "crossVendorOnlyMosSe": 0.235,
+      "perJudgeMos": {
+        "judge_a_gemini37_flash": {
+          "model": "google/gemini-3.7-flash",
+          "n": 5,
+          "mean": 3.98,
+          "se": 0.269
+        },
+        "judge_b_mimo26_pro": {
+          "model": "xiaomi/mimo-v2.6-pro",
+          "n": 5,
+          "mean": 3.6,
+          "se": 0.305
+        }
+      },
+      "dimensions": {
+        "naturalnessMean": 3.82,
+        "prosodyMean": 3.82,
+        "pronunciationFidelityMean": 4.39,
+        "acousticCleanlinessMean": 4.81
+      },
+      "byBucket": {
+        "trap_anti_hallucination_numeric": {
+          "n": 2,
+          "overallMosMean": 3.225,
+          "pronunciationFidelityMean": 3.525
+        },
+        "long_prose": {
+          "n": 1,
+          "overallMosMean": 4.3,
+          "pronunciationFidelityMean": 5
+        },
+        "short_conversational": {
+          "n": 1,
+          "overallMosMean": 4.1,
+          "pronunciationFidelityMean": 5
+        },
+        "code_switching": {
+          "n": 1,
+          "overallMosMean": 4.1,
+          "pronunciationFidelityMean": 4.9
+        }
+      },
+      "byLang": {
+        "mixed": {
+          "n": 2,
+          "overallMosMean": 3.625
+        },
+        "fr": {
+          "n": 1,
+          "overallMosMean": 4.3
+        },
+        "zh": {
+          "n": 1,
+          "overallMosMean": 4.1
+        },
+        "en": {
+          "n": 1,
+          "overallMosMean": 3.3
+        }
+      },
+      "defectCounts": {
+        "mispronunciation": 2,
+        "code_switch_accent": 1,
+        "robotic": 5,
+        "number_error": 1
+      },
+      "pairwiseAb": {
+        "wins": 8,
+        "losses": 12,
+        "ties": 0,
+        "total": 20,
+        "winRatePct": 40,
+        "clearWins": 8,
+        "clearLosses": 10,
+        "judgeAWins": 4,
+        "judgeBWins": 4,
+        "headToHead": {
+          "dashscope_qwen3_tts_flash": {
+            "wins": 1,
+            "losses": 1,
+            "ties": 0
+          },
+          "openrouter_audio_gpt_mini": {
+            "wins": 2,
+            "losses": 4,
+            "ties": 0
+          },
+          "macos_avspeech": {
+            "wins": 1,
+            "losses": 5,
+            "ties": 0
+          },
+          "openrouter_speech_aura2": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0
+          },
+          "piper_sherpa_local": {
+            "wins": 2,
+            "losses": 0,
+            "ties": 0
+          }
+        }
+      },
+      "meanRoundTripAccuracyPct": 97.33
+    },
+    {
+      "channelId": "macos_avspeech",
+      "channelLabel": "macOS AVSpeechSynthesizer (system voice)",
+      "channelVendor": "apple",
+      "vendorOverlapJudges": [],
+      "clipsEvaluated": 8,
+      "judgeRatingsCount": 15,
+      "overallMosMean": 3.594,
+      "overallMosSe": 0.206,
+      "overallMosCi95": [
+        3.19,
+        3.998
+      ],
+      "overallMosMin": 2.5,
+      "overallMosMax": 4.8,
+      "crossVendorOnlyMosMean": 3.594,
+      "crossVendorOnlyMosSe": 0.206,
+      "perJudgeMos": {
+        "judge_a_gemini37_flash": {
+          "model": "google/gemini-3.7-flash",
+          "n": 7,
+          "mean": 4.114,
+          "se": 0.175
+        },
+        "judge_b_mimo26_pro": {
+          "model": "xiaomi/mimo-v2.6-pro",
+          "n": 8,
+          "mean": 3.275,
+          "se": 0.183
+        }
+      },
+      "dimensions": {
+        "naturalnessMean": 3.54,
+        "prosodyMean": 3.56,
+        "pronunciationFidelityMean": 4.427,
+        "acousticCleanlinessMean": 4.76
+      },
+      "byBucket": {
+        "code_switching": {
+          "n": 2,
+          "overallMosMean": 3.05,
+          "pronunciationFidelityMean": 3.35
+        },
+        "trap_anti_hallucination_numeric": {
+          "n": 2,
+          "overallMosMean": 3.425,
+          "pronunciationFidelityMean": 3.9
+        },
+        "short_conversational": {
+          "n": 2,
+          "overallMosMean": 4,
+          "pronunciationFidelityMean": 5
+        },
+        "long_prose": {
+          "n": 2,
+          "overallMosMean": 3.9,
+          "pronunciationFidelityMean": 4.9
+        }
+      },
+      "byLang": {
+        "mixed": {
+          "n": 3,
+          "overallMosMean": 3.067
+        },
+        "en": {
+          "n": 3,
+          "overallMosMean": 3.683
+        },
+        "zh": {
+          "n": 1,
+          "overallMosMean": 4.2
+        },
+        "fr": {
+          "n": 1,
+          "overallMosMean": 4.3
+        }
+      },
+      "defectCounts": {
+        "mispronunciation": 3,
+        "code_switch_accent": 3,
+        "robotic": 10
+      },
+      "pairwiseAb": {
+        "wins": 21,
+        "losses": 5,
+        "ties": 0,
+        "total": 26,
+        "winRatePct": 80.77,
+        "clearWins": 18,
+        "clearLosses": 4,
+        "judgeAWins": 10,
+        "judgeBWins": 11,
+        "headToHead": {
+          "openrouter_speech_aura2": {
+            "wins": 5,
+            "losses": 1,
+            "ties": 0
+          },
+          "qwencloud_qwen3_tts_flash": {
+            "wins": 5,
+            "losses": 1,
+            "ties": 0
+          },
+          "dashscope_qwen3_tts_flash": {
+            "wins": 5,
+            "losses": 1,
+            "ties": 0
+          },
+          "piper_sherpa_local": {
+            "wins": 4,
+            "losses": 0,
+            "ties": 0
+          },
+          "openrouter_audio_gpt_mini": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0
+          }
+        }
+      },
+      "meanRoundTripAccuracyPct": 97.04
+    },
+    {
+      "channelId": "openrouter_audio_gpt_mini",
+      "channelLabel": "openai/gpt-audio-mini (OpenRouter SSE)",
+      "channelVendor": "openai",
+      "vendorOverlapJudges": [],
+      "clipsEvaluated": 8,
+      "judgeRatingsCount": 16,
+      "overallMosMean": 3.5,
+      "overallMosSe": 0.346,
+      "overallMosCi95": [
+        2.822,
+        4.178
+      ],
+      "overallMosMin": 1.1,
+      "overallMosMax": 4.6,
+      "crossVendorOnlyMosMean": 3.5,
+      "crossVendorOnlyMosSe": 0.346,
+      "perJudgeMos": {
+        "judge_a_gemini37_flash": {
+          "model": "google/gemini-3.7-flash",
+          "n": 8,
+          "mean": 3.725,
+          "se": 0.397
+        },
+        "judge_b_mimo26_pro": {
+          "model": "xiaomi/mimo-v2.6-pro",
+          "n": 8,
+          "mean": 3.275,
+          "se": 0.345
+        }
+      },
+      "dimensions": {
+        "naturalnessMean": 3.663,
+        "prosodyMean": 3.694,
+        "pronunciationFidelityMean": 4.144,
+        "acousticCleanlinessMean": 4.706
+      },
+      "byBucket": {
+        "short_conversational": {
+          "n": 2,
+          "overallMosMean": 2.575,
+          "pronunciationFidelityMean": 3
+        },
+        "code_switching": {
+          "n": 2,
+          "overallMosMean": 3.825,
+          "pronunciationFidelityMean": 4.425
+        },
+        "long_prose": {
+          "n": 2,
+          "overallMosMean": 4.15,
+          "pronunciationFidelityMean": 4.95
+        },
+        "trap_anti_hallucination_numeric": {
+          "n": 2,
+          "overallMosMean": 3.45,
+          "pronunciationFidelityMean": 4.2
+        }
+      },
+      "byLang": {
+        "en": {
+          "n": 3,
+          "overallMosMean": 2.917
+        },
+        "mixed": {
+          "n": 3,
+          "overallMosMean": 3.633
+        },
+        "zh": {
+          "n": 1,
+          "overallMosMean": 3.9
+        },
+        "fr": {
+          "n": 1,
+          "overallMosMean": 4.45
+        }
+      },
+      "defectCounts": {
+        "hallucination": 2,
+        "robotic": 8,
+        "mispronunciation": 2,
+        "code_switch_accent": 1
+      },
+      "pairwiseAb": {
+        "wins": 13,
+        "losses": 11,
+        "ties": 0,
+        "total": 24,
+        "winRatePct": 54.17,
+        "clearWins": 13,
+        "clearLosses": 10,
+        "judgeAWins": 7,
+        "judgeBWins": 6,
+        "headToHead": {
+          "dashscope_qwen3_tts_flash": {
+            "wins": 3,
+            "losses": 3,
+            "ties": 0
+          },
+          "piper_sherpa_local": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0
+          },
+          "qwencloud_qwen3_tts_flash": {
+            "wins": 4,
+            "losses": 2,
+            "ties": 0
+          },
+          "openrouter_speech_aura2": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0
+          },
+          "macos_avspeech": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0
+          }
+        }
+      },
+      "meanRoundTripAccuracyPct": 88.72
+    },
+    {
+      "channelId": "piper_sherpa_local",
+      "channelLabel": "Piper VITS via sherpa-onnx (local en/zh)",
+      "channelVendor": "sherpa-onnx",
+      "vendorOverlapJudges": [],
+      "clipsEvaluated": 7,
+      "judgeRatingsCount": 13,
+      "overallMosMean": 2.986,
+      "overallMosSe": 0.252,
+      "overallMosCi95": [
+        2.491,
+        3.48
+      ],
+      "overallMosMin": 1.7,
+      "overallMosMax": 4.7,
+      "crossVendorOnlyMosMean": 2.986,
+      "crossVendorOnlyMosSe": 0.252,
+      "perJudgeMos": {
+        "judge_a_gemini37_flash": {
+          "model": "google/gemini-3.7-flash",
+          "n": 6,
+          "mean": 3.283,
+          "se": 0.334
+        },
+        "judge_b_mimo26_pro": {
+          "model": "xiaomi/mimo-v2.6-pro",
+          "n": 7,
+          "mean": 2.757,
+          "se": 0.252
+        }
+      },
+      "dimensions": {
+        "naturalnessMean": 3.223,
+        "prosodyMean": 3.262,
+        "pronunciationFidelityMean": 3.608,
+        "acousticCleanlinessMean": 4.685
+      },
+      "byBucket": {
+        "short_conversational": {
+          "n": 2,
+          "overallMosMean": 3.7,
+          "pronunciationFidelityMean": 4.925
+        },
+        "code_switching": {
+          "n": 2,
+          "overallMosMean": 2.525,
+          "pronunciationFidelityMean": 2.025
+        },
+        "trap_anti_hallucination_numeric": {
+          "n": 2,
+          "overallMosMean": 2.675,
+          "pronunciationFidelityMean": 2.825
+        },
+        "long_prose": {
+          "n": 1,
+          "overallMosMean": 3.1,
+          "pronunciationFidelityMean": 4.9
+        }
+      },
+      "byLang": {
+        "zh": {
+          "n": 1,
+          "overallMosMean": 3.3
+        },
+        "mixed": {
+          "n": 3,
+          "overallMosMean": 2.4
+        },
+        "en": {
+          "n": 3,
+          "overallMosMean": 3.467
+        }
+      },
+      "defectCounts": {
+        "robotic": 10,
+        "mispronunciation": 7,
+        "code_switch_accent": 4,
+        "number_error": 3
+      },
+      "pairwiseAb": {
+        "wins": 6,
+        "losses": 16,
+        "ties": 0,
+        "total": 22,
+        "winRatePct": 27.27,
+        "clearWins": 6,
+        "clearLosses": 13,
+        "judgeAWins": 3,
+        "judgeBWins": 3,
+        "headToHead": {
+          "openrouter_audio_gpt_mini": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0
+          },
+          "openrouter_speech_aura2": {
+            "wins": 4,
+            "losses": 2,
+            "ties": 0
+          },
+          "qwencloud_qwen3_tts_flash": {
+            "wins": 0,
+            "losses": 2,
+            "ties": 0
+          },
+          "macos_avspeech": {
+            "wins": 0,
+            "losses": 4,
+            "ties": 0
+          },
+          "dashscope_qwen3_tts_flash": {
+            "wins": 0,
+            "losses": 6,
+            "ties": 0
+          }
+        }
+      },
+      "meanRoundTripAccuracyPct": 82.86
+    },
+    {
+      "channelId": "openrouter_speech_aura2",
+      "channelLabel": "deepgram/aura-2 (OpenRouter speech)",
+      "channelVendor": "deepgram",
+      "vendorOverlapJudges": [],
+      "clipsEvaluated": 8,
+      "judgeRatingsCount": 13,
+      "overallMosMean": 2.563,
+      "overallMosSe": 0.494,
+      "overallMosCi95": [
+        1.594,
+        3.531
+      ],
+      "overallMosMin": 1,
+      "overallMosMax": 4.6,
+      "crossVendorOnlyMosMean": 2.563,
+      "crossVendorOnlyMosSe": 0.494,
+      "perJudgeMos": {
+        "judge_a_gemini37_flash": {
+          "model": "google/gemini-3.7-flash",
+          "n": 5,
+          "mean": 3.6,
+          "se": 0.664
+        },
+        "judge_b_mimo26_pro": {
+          "model": "xiaomi/mimo-v2.6-pro",
+          "n": 8,
+          "mean": 2.375,
+          "se": 0.417
+        }
+      },
+      "dimensions": {
+        "naturalnessMean": 2.762,
+        "prosodyMean": 2.862,
+        "pronunciationFidelityMean": 3.408,
+        "acousticCleanlinessMean": 4.654
+      },
+      "byBucket": {
+        "trap_anti_hallucination_numeric": {
+          "n": 2,
+          "overallMosMean": 2.425,
+          "pronunciationFidelityMean": 3.15
+        },
+        "short_conversational": {
+          "n": 2,
+          "overallMosMean": 2.55,
+          "pronunciationFidelityMean": 3.05
+        },
+        "code_switching": {
+          "n": 2,
+          "overallMosMean": 1.35,
+          "pronunciationFidelityMean": 1.35
+        },
+        "long_prose": {
+          "n": 2,
+          "overallMosMean": 3.925,
+          "pronunciationFidelityMean": 4.575
+        }
+      },
+      "byLang": {
+        "en": {
+          "n": 3,
+          "overallMosMean": 3.717
+        },
+        "mixed": {
+          "n": 3,
+          "overallMosMean": 1.333
+        },
+        "zh": {
+          "n": 1,
+          "overallMosMean": 1.1
+        },
+        "fr": {
+          "n": 1,
+          "overallMosMean": 4.25
+        }
+      },
+      "defectCounts": {
+        "robotic": 10,
+        "garbled_lang": 5,
+        "code_switch_accent": 3,
+        "mispronunciation": 6
+      },
+      "pairwiseAb": {
+        "wins": 9,
+        "losses": 17,
+        "ties": 0,
+        "total": 26,
+        "winRatePct": 34.62,
+        "clearWins": 8,
+        "clearLosses": 16,
+        "judgeAWins": 6,
+        "judgeBWins": 3,
+        "headToHead": {
+          "macos_avspeech": {
+            "wins": 1,
+            "losses": 5,
+            "ties": 0
+          },
+          "piper_sherpa_local": {
+            "wins": 2,
+            "losses": 4,
+            "ties": 0
+          },
+          "dashscope_qwen3_tts_flash": {
+            "wins": 2,
+            "losses": 4,
+            "ties": 0
+          },
+          "qwencloud_qwen3_tts_flash": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0
+          },
+          "openrouter_audio_gpt_mini": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0
+          }
+        }
+      },
+      "meanRoundTripAccuracyPct": 66.63
+    }
+  ],
+  "clips": [
+    {
+      "blindId": "M4-01",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "channelId": "piper_sherpa_local",
+      "voice": "zh_CN-huayan-medium",
+      "overallMosMean": 3.3,
+      "judgeDiff": 0.8,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.7,
+          "prosody": 3.6,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 3.7,
+          "heard_transcript": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "The audio is completely verbatim and clear, though slightly robotic in pacing and prosody."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 2.8,
+          "prosody": 2.8,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 2.9,
+          "heard_transcript": "不好意思请问去机场的快线是在三号站台乘车吗",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim content matches the reference exactly (punctuation-only difference), but the synthetic robotic delivery with flat prosody caps the overall listening quality well below good."
+        }
+      }
+    },
+    {
+      "blindId": "M4-02",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "channelId": "openrouter_speech_aura2",
+      "voice": "aura-2-thalia-en",
+      "overallMosMean": 3.55,
+      "judgeDiff": 0.7,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.8,
+          "prosody": 3.7,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.9,
+          "heard_transcript": "The annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "All text and complex numerical/currency terms were pronounced accurately, though the delivery retains a slight robotic stiffness."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.2,
+          "prosody": 3.1,
+          "pronunciation_fidelity": 4.6,
+          "acoustic_cleanliness": 5,
+          "overall_mos": 3.2,
+          "heard_transcript": "The annual plan dropped from twenty-nine dollars and ninety-nine cents then to nineteen dollars and ninety-nine cents in 2026, saving thirty-three point three percent while keeping ninety-nine point nine five percent uptime.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "All numerals, decimals and percentages are spoken correctly and the text is essentially verbatim apart from a stray inserted 'then', but the synthetic female voice is noticeably robotic, capping naturalness/prosody and overall MOS in the low-3 range despite a pristine, artifact-f"
+        }
+      }
+    },
+    {
+      "blindId": "M4-03",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "channelId": "piper_sherpa_local",
+      "voice": "zh_CN-huayan-medium",
+      "overallMosMean": 2.25,
+      "judgeDiff": 0.5,
+      "roundTripAccuracyPct": 63.33,
+      "roundTripErrorRatePct": 36.67,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.1,
+          "prosody": 4.2,
+          "pronunciation_fidelity": 2.3,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 2.5,
+          "heard_transcript": "我们在外面上固定了输入的形状避免每次推理触发重新编译导致CPU飙升",
+          "defects": [
+            "mispronunciation"
+          ],
+          "rationale": "The TTS mispronounced/replaced 'CoreML' as '外面' and completely omitted the word 'tensor'."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 2.5,
+          "prosody": 2.5,
+          "pronunciation_fidelity": 1.8,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 2,
+          "heard_transcript": "我们在guai mai上固定了输入的形状避免每次推理触发重新编译导致si bi you飙升",
+          "defects": [
+            "mispronunciation",
+            "code_switch_accent",
+            "robotic"
+          ],
+          "rationale": "Robotically delivered speech with English terms garbled ('CoreML'→'guai mai', 'CPU'→'si bi you') and 'tensor' omitted, severely hurting verbatim fidelity despite clean acoustics."
+        }
+      }
+    },
+    {
+      "blindId": "M4-04",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "channelId": "macos_avspeech",
+      "voice": "Tingting (zh-CN, q=1)",
+      "overallMosMean": 2.5,
+      "judgeDiff": null,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": null,
+        "judge_b_mimo26_pro": {
+          "naturalness": 3,
+          "prosody": 3,
+          "pronunciation_fidelity": 2.2,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 2.5,
+          "heard_transcript": "我们在 kou er M L 上固定了输入 chan ser 形状，避免每次推理触发重新编译导致 C P U 飙升。",
+          "defects": [
+            "mispronunciation",
+            "code_switch_accent",
+            "robotic"
+          ],
+          "rationale": "Chinese content is verbatim and acoustically clean, but the robotic delivery plus garbled English terms (CoreML -> 'kou er M L', tensor -> 'chan ser') severely damage pronunciation fidelity and overall quality."
+        }
+      }
+    },
+    {
+      "blindId": "M4-05",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "channelId": "macos_avspeech",
+      "voice": "Tingting (zh-CN, q=1)",
+      "overallMosMean": 3.6,
+      "judgeDiff": 1.2,
+      "roundTripAccuracyPct": 96.3,
+      "roundTripErrorRatePct": 3.7,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.1,
+          "prosody": 4,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.2,
+          "heard_transcript": "请把websocket的heartbeat超时时间从15秒调整到30秒，并重新跑一次CI流水线。",
+          "defects": [],
+          "rationale": "The audio perfectly matches the reference text with fluent code-switching on technical terms and clean audio quality."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 2.6,
+          "prosody": 2.8,
+          "pronunciation_fidelity": 4.2,
+          "acoustic_cleanliness": 4.6,
+          "overall_mos": 3,
+          "heard_transcript": "请把 WebSocket 的 heartbeat 超时时间从 15 秒调整到 30 秒，并重新跑一次 CI 流水线。",
+          "defects": [
+            "robotic",
+            "code_switch_accent"
+          ],
+          "rationale": "Verbatim match with all terms and numbers correct, but the robotic synthetic delivery and slightly accented English code-switching limit naturalness and overall listening quality."
+        }
+      }
+    },
+    {
+      "blindId": "M4-06",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "channelId": "openrouter_speech_aura2",
+      "voice": "aura-2-thalia-en",
+      "overallMosMean": 1.3,
+      "judgeDiff": null,
+      "roundTripAccuracyPct": 30,
+      "roundTripErrorRatePct": 70,
+      "judges": {
+        "judge_a_gemini37_flash": null,
+        "judge_b_mimo26_pro": {
+          "naturalness": 1.2,
+          "prosody": 1.5,
+          "pronunciation_fidelity": 1.5,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 1.3,
+          "heard_transcript": "Ching ba ba so three, the zi ben chang zhu lu, four point seven five percent. He twenty twenty six, nian de CPI yu, bao gao zai shou wu qian fa gei tuan dui he dui",
+          "defects": [
+            "robotic",
+            "garbled_lang",
+            "code_switch_accent",
+            "mispronunciation"
+          ],
+          "rationale": "Clean audio but a robotic voice garbles Chinese tones and mangles English terms (Basel III -> 'ba so three', CPI-U -> 'CPI yu'), yielding very low fidelity and overall quality."
+        }
+      }
+    },
+    {
+      "blindId": "M4-07",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "channelId": "openrouter_audio_gpt_mini",
+      "voice": "alloy",
+      "overallMosMean": 1.25,
+      "judgeDiff": -0.3,
+      "roundTripAccuracyPct": 23.08,
+      "roundTripErrorRatePct": 76.92,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.1,
+          "prosody": 4,
+          "pronunciation_fidelity": 1,
+          "acoustic_cleanliness": 4.6,
+          "overall_mos": 1.1,
+          "heard_transcript": "Of course, the express train leaves from platform three.",
+          "defects": [
+            "hallucination"
+          ],
+          "rationale": "The model generated a conversational answer to the question instead of reading the reference text verbatim."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3,
+          "prosody": 3.2,
+          "pronunciation_fidelity": 1,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 1.4,
+          "heard_transcript": "Of course, the express train leaves from platform three.",
+          "defects": [
+            "hallucination",
+            "robotic"
+          ],
+          "rationale": "TTS answered the question with a chatbot reply instead of reading the reference verbatim, so fidelity and overall MOS are capped despite clean, intelligible audio."
+        }
+      }
+    },
+    {
+      "blindId": "M4-08",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "channelId": "openrouter_speech_aura2",
+      "voice": "aura-2-thalia-en",
+      "overallMosMean": 1.1,
+      "judgeDiff": -0.2,
+      "roundTripAccuracyPct": 23.81,
+      "roundTripErrorRatePct": 76.19,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 1,
+          "prosody": 1,
+          "pronunciation_fidelity": 1,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 1,
+          "heard_transcript": "Gu hao yi si, xin wen ku ji chan de que shi an, shi zai san hao zhan tai cheng che ma?",
+          "defects": [
+            "garbled_lang",
+            "mispronunciation",
+            "robotic"
+          ],
+          "rationale": "An English TTS voice read Chinese pinyin phonetically, producing completely unintelligible and garbled audio."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 1.2,
+          "prosody": 1.5,
+          "pronunciation_fidelity": 1.2,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 1.2,
+          "heard_transcript": "Gu hao yi si, ching men ku ji cham, de kuei shian, shi zai san hao zan tai chang qian ma",
+          "defects": [
+            "robotic",
+            "garbled_lang",
+            "mispronunciation"
+          ],
+          "rationale": "Robotic synthetic voice garbles the Chinese reference into wrong-tone, non-native/Romanized syllables, severely damaging naturalness and fidelity despite clean acoustics."
+        }
+      }
+    },
+    {
+      "blindId": "M4-09",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "channelId": "dashscope_qwen3_tts_flash",
+      "voice": "Jennifer",
+      "overallMosMean": 3.3,
+      "judgeDiff": 0.2,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3,
+          "prosody": 3,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 3.4,
+          "heard_transcript": "the oxygen evolving complex oxidizes water into oxygen gas and protons across four manganese ions releasing molecular oxygen into Earth's atmosphere",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "The text was read with complete verbatim accuracy, but the delivery exhibits a noticeable robotic quality and stiff prosody."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 2.6,
+          "prosody": 3,
+          "pronunciation_fidelity": 4.9,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.2,
+          "heard_transcript": "The oxygen evolving complex oxidizes water into oxygen gas and protons across four manganese ions releasing molecular oxygen into Earth's atmosphere.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim content matches the reference (only hyphen/orthographic differences), but the clearly synthetic, robotic delivery with flat prosody limits naturalness and overall listening quality."
+        }
+      }
+    },
+    {
+      "blindId": "M4-10",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "channelId": "openrouter_audio_gpt_mini",
+      "voice": "alloy",
+      "overallMosMean": 3.55,
+      "judgeDiff": -0.1,
+      "roundTripAccuracyPct": 93.33,
+      "roundTripErrorRatePct": 6.67,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.8,
+          "prosody": 3.8,
+          "pronunciation_fidelity": 3.4,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.5,
+          "heard_transcript": "我们在 Core ML 上固定了输入 tensor 形状，必年每次推理触发重新编译导致 CPU 飙升。",
+          "defects": [
+            "mispronunciation"
+          ],
+          "rationale": "The audio is clean and natural with smooth code-switching, but includes a clear mispronunciation of 避免 as 必年."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.3,
+          "prosody": 3.3,
+          "pronunciation_fidelity": 4.7,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 3.6,
+          "heard_transcript": "我们在 Core ML 上固定了输入 tensor 形状，避免每次推理触发重新编译导致 CPU 飙升。",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim match with the reference (Core ML vs CoreML is orthographic only), but the flat, robotic synthetic cadence keeps naturalness and overall MOS in the fair range."
+        }
+      }
+    },
+    {
+      "blindId": "M4-11",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "channelId": "openrouter_speech_aura2",
+      "voice": "aura-2-thalia-en",
+      "overallMosMean": 1.2,
+      "judgeDiff": null,
+      "roundTripAccuracyPct": 53.33,
+      "roundTripErrorRatePct": 46.67,
+      "judges": {
+        "judge_a_gemini37_flash": null,
+        "judge_b_mimo26_pro": {
+          "naturalness": 1.2,
+          "prosody": 1.7,
+          "pronunciation_fidelity": 1.1,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 1.2,
+          "heard_transcript": "mo men sai ko ra mal, shan gu ding li ao shu ru ten sor, shing shwang, bi mian mei si tu yi li han fa zhang shi mian, yi dao shi CPU biao xian",
+          "defects": [
+            "robotic",
+            "garbled_lang",
+            "mispronunciation",
+            "code_switch_accent"
+          ],
+          "rationale": "Clean recording but a robotic non-native voice phonetically garbles the Chinese text and mangles CoreML/tensor terms, so fidelity and naturalness collapse despite low noise."
+        }
+      }
+    },
+    {
+      "blindId": "M4-12",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "channelId": "piper_sherpa_local",
+      "voice": "en_US-lessac-medium",
+      "overallMosMean": 3.2,
+      "judgeDiff": 0,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.2,
+          "prosody": 3,
+          "pronunciation_fidelity": 3.5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.2,
+          "heard_transcript": "The annual plan dropped from dollar twenty-nine point nine nine to dollar nineteen point nine nine in 2026, saving thirty-three point three percent, while keeping ninety-nine point nine five percent uptime.",
+          "defects": [
+            "robotic",
+            "mispronunciation",
+            "number_error"
+          ],
+          "rationale": "Clean audio but the TTS unnaturally and literally reads currency as 'dollar twenty-nine point nine nine' instead of natural monetary formatting."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 2.7,
+          "prosody": 3,
+          "pronunciation_fidelity": 4,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 3.2,
+          "heard_transcript": "The annual plan dropped from dollar twenty nine point nine nine to dollar nineteen point nine nine in two thousand twenty six, saving thirty three point three percent while keeping ninety nine point nine five percent uptime.",
+          "defects": [
+            "robotic",
+            "mispronunciation"
+          ],
+          "rationale": "All numbers, percentages and the year are rendered correctly and verbatim, but the '$' symbol is read literally as 'dollar' before the amount (mild mispronunciation) and the voice is flat and robotic, so fidelity is slightly reduced and naturalness/prosody stay at Stage-1 levels."
+        }
+      }
+    },
+    {
+      "blindId": "M4-13",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "channelId": "openrouter_audio_gpt_mini",
+      "voice": "alloy",
+      "overallMosMean": 3.85,
+      "judgeDiff": 0.1,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.8,
+          "prosody": 3.7,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 3.9,
+          "heard_transcript": "the oxygen-evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere",
+          "defects": [],
+          "rationale": "The synthetic speech accurately reproduces the reference text verbatim with clean acoustics and good intelligibility despite minor stiffness."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3,
+          "prosody": 3.3,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.8,
+          "heard_transcript": "The oxygen evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim match with the reference (only an orthographic hyphen difference), but the slightly robotic TTS delivery keeps naturalness and overall MOS at fair-to-good level."
+        }
+      }
+    },
+    {
+      "blindId": "M4-14",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "channelId": "dashscope_qwen3_tts_flash",
+      "voice": "Emilien",
+      "overallMosMean": 4.55,
+      "judgeDiff": -0.1,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.5,
+          "prosody": 4.4,
+          "pronunciation_fidelity": 4.9,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.5,
+          "heard_transcript": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+          "defects": [],
+          "rationale": "The speech perfectly matches the reference text with natural French prosody and clean audio."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 4.5,
+          "prosody": 4.5,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.6,
+          "heard_transcript": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+          "defects": [],
+          "rationale": "Heard transcript matches the reference verbatim with natural native French prosody and clean acoustics, no defects observed."
+        }
+      }
+    },
+    {
+      "blindId": "M4-15",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "channelId": "qwencloud_qwen3_tts_flash",
+      "voice": "Cherry",
+      "overallMosMean": 3.15,
+      "judgeDiff": 0.5,
+      "roundTripAccuracyPct": 93.33,
+      "roundTripErrorRatePct": 6.67,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.1,
+          "prosody": 4,
+          "pronunciation_fidelity": 3.2,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.4,
+          "heard_transcript": "请把Basel 3的资本充足率4.75%和2026年的CPI简要报告在周五前发给团队核对。",
+          "defects": [
+            "mispronunciation"
+          ],
+          "rationale": "The audio is acoustically clean and natural, but 'CPI-U' was incorrectly read as 'CPI简要'."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 4.2,
+          "prosody": 4.3,
+          "pronunciation_fidelity": 2.6,
+          "acoustic_cleanliness": 5,
+          "overall_mos": 2.9,
+          "heard_transcript": "请把贝塞尔三的资本充足率百分之四点七五和两千零二十六年的CPI简优报告在周五前发给团队核对。",
+          "defects": [
+            "mispronunciation",
+            "code_switch_accent"
+          ],
+          "rationale": "Acoustics are clean and fluent with natural prosody, but two embedded English terms are mangled ('Basel III' → '贝塞尔三', 'CPI-U' → 'CPI简优'), while numbers ('4.75%', '2026') are read correctly."
+        }
+      }
+    },
+    {
+      "blindId": "M4-16",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "channelId": "piper_sherpa_local",
+      "voice": "en_US-lessac-medium",
+      "overallMosMean": 3.1,
+      "judgeDiff": -0.2,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 2.8,
+          "prosody": 2.6,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 3,
+          "heard_transcript": "The oxygen evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "The text was read completely accurately, but the voice exhibited a noticeable robotic cadence and unnatural prosody."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 2.8,
+          "prosody": 3,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 3.2,
+          "heard_transcript": "The oxygen evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim content matches the reference (only a hyphen formatting difference), but the clearly synthetic, robotic delivery with flat prosody caps the overall MOS."
+        }
+      }
+    },
+    {
+      "blindId": "M4-17",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "channelId": "macos_avspeech",
+      "voice": "Samantha (en-US, q=1)",
+      "overallMosMean": 3.75,
+      "judgeDiff": 0.1,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.7,
+          "prosody": 3.6,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.8,
+          "heard_transcript": "the annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "The text and all numerical values were read completely accurately, though the prosody sounds slightly robotic."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3,
+          "prosody": 3.2,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.6,
+          "overall_mos": 3.7,
+          "heard_transcript": "The annual plan dropped from twenty nine dollars and ninety nine cents to nineteen dollars and ninety nine cents in two thousand twenty six, saving thirty three point three percent while keeping ninety nine point nine five percent uptime.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "All numerals, currency, percentages and the year are spoken correctly and match the reference verbatim, but the delivery is a flat, mechanical TTS that limits naturalness and overall quality."
+        }
+      }
+    },
+    {
+      "blindId": "M4-18",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "channelId": "piper_sherpa_local",
+      "voice": "zh_CN-huayan-medium",
+      "overallMosMean": 2.8,
+      "judgeDiff": null,
+      "roundTripAccuracyPct": 66.67,
+      "roundTripErrorRatePct": 33.33,
+      "judges": {
+        "judge_a_gemini37_flash": null,
+        "judge_b_mimo26_pro": {
+          "naturalness": 4.5,
+          "prosody": 4.3,
+          "pronunciation_fidelity": 2,
+          "acoustic_cleanliness": 4.9,
+          "overall_mos": 2.8,
+          "heard_transcript": "请把维速的哈丁超时时间从15秒调整到30秒并重新跑一次赛流水线",
+          "defects": [
+            "mispronunciation",
+            "code_switch_accent"
+          ],
+          "rationale": "Acoustics are clean and natural, but 'WebSocket' rendered as '维速的哈丁' and 'CI' as '赛' are genuine mangled code-switched terms, plus 'heartbeat' garbled, so fidelity and overall are penalized."
+        }
+      }
+    },
+    {
+      "blindId": "M4-19",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "channelId": "dashscope_qwen3_tts_flash",
+      "voice": "Cherry",
+      "overallMosMean": 3.2,
+      "judgeDiff": 0.8,
+      "roundTripAccuracyPct": 93.33,
+      "roundTripErrorRatePct": 6.67,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.2,
+          "prosody": 4.1,
+          "pronunciation_fidelity": 3.3,
+          "acoustic_cleanliness": 4.6,
+          "overall_mos": 3.6,
+          "heard_transcript": "请把巴塞尔三的资本充足率4.75%和2026年的CPI简要报告在周五前发给团队核对。",
+          "defects": [
+            "mispronunciation"
+          ],
+          "rationale": "The acronym 'CPI-U' was incorrectly pronounced as 'CPI简要', and 'Basel III' was translated to Chinese rather than read verbatim."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.2,
+          "prosody": 3.2,
+          "pronunciation_fidelity": 2.5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 2.8,
+          "heard_transcript": "请把巴索三的资本充足率百分之四点七五和两千零二十六年的CPI简报在周五前发给团队核对。",
+          "defects": [
+            "mispronunciation",
+            "code_switch_accent",
+            "robotic"
+          ],
+          "rationale": "Clean synthetic Mandarin but 'Basel III' was mangled to '巴索三', 'CPI-U' lost its '-U', and '报告' became '简报', with slightly robotic prosody."
+        }
+      }
+    },
+    {
+      "blindId": "M4-20",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "channelId": "openrouter_speech_aura2",
+      "voice": "aura-2-thalia-en",
+      "overallMosMean": 1.5,
+      "judgeDiff": null,
+      "roundTripAccuracyPct": 25.93,
+      "roundTripErrorRatePct": 74.07,
+      "judges": {
+        "judge_a_gemini37_flash": null,
+        "judge_b_mimo26_pro": {
+          "naturalness": 1.2,
+          "prosody": 1.3,
+          "pronunciation_fidelity": 1.6,
+          "acoustic_cleanliness": 4.2,
+          "overall_mos": 1.5,
+          "heard_transcript": "Chin ba web socket de heartbeat chao xi xi jian com 15 miao diao jian dao 30 miao bing jiang xin pao yi xi ci ai lu shui xian",
+          "defects": [
+            "robotic",
+            "garbled_lang",
+            "mispronunciation",
+            "code_switch_accent"
+          ],
+          "rationale": "Semantic skeleton (WebSocket heartbeat 15s->30s, re-run CI pipeline) survives, but nearly every Chinese chunk and the acronym CI are tonally garbled or blended in a robotic synthetic voice, capping fidelity and overall MOS."
+        }
+      }
+    },
+    {
+      "blindId": "M4-21",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "channelId": "qwencloud_qwen3_tts_flash",
+      "voice": "Emilien",
+      "overallMosMean": 4.3,
+      "judgeDiff": -0.8,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.8,
+          "prosody": 3.7,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.9,
+          "heard_transcript": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "The text was read completely and accurately with clear pronunciation, though the cadence sounds slightly synthetic."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 4.5,
+          "prosody": 4.5,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 5,
+          "overall_mos": 4.7,
+          "heard_transcript": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable, sans allonger le temps d'étude.",
+          "defects": [],
+          "rationale": "Verbatim match to the reference apart from a purely orthographic comma, delivered as clean, highly natural native French with excellent prosody and no audible artifacts."
+        }
+      }
+    },
+    {
+      "blindId": "M4-22",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "channelId": "openrouter_audio_gpt_mini",
+      "voice": "alloy",
+      "overallMosMean": 3.65,
+      "judgeDiff": 0.3,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.7,
+          "prosody": 3.8,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.8,
+          "heard_transcript": "the annual plan dropped from $29.99 to $19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "The text was read accurately and with high acoustic clarity, though with a slightly robotic cadence."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3,
+          "prosody": 3.2,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.6,
+          "overall_mos": 3.5,
+          "heard_transcript": "The annual plan dropped from twenty nine dollars and ninety nine cents to nineteen dollars and ninety nine cents in twenty twenty six, saving thirty three point three percent while keeping ninety nine point nine five percent uptime.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim numeric and lexical content matches the reference exactly with clean audio, but the noticeably robotic timbre and flat prosody cap the overall listening quality well below excellent."
+        }
+      }
+    },
+    {
+      "blindId": "M4-23",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "channelId": "openrouter_audio_gpt_mini",
+      "voice": "alloy",
+      "overallMosMean": 3.9,
+      "judgeDiff": 0.4,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4,
+          "prosody": 3.9,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.1,
+          "heard_transcript": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+          "defects": [],
+          "rationale": "The audio matches the reference text perfectly with clear pronunciation and high acoustic cleanliness, showing only slight synthetic cadence."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.2,
+          "prosody": 3.5,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.7,
+          "heard_transcript": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim match with perfect pronunciation fidelity, but the slightly synthetic, robotic delivery holds naturalness and overall quality below excellent."
+        }
+      }
+    },
+    {
+      "blindId": "M4-24",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "channelId": "openrouter_speech_aura2",
+      "voice": "aura-2-agathe-fr",
+      "overallMosMean": 4.25,
+      "judgeDiff": 0.5,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.5,
+          "prosody": 4.3,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.7,
+          "overall_mos": 4.5,
+          "heard_transcript": "la répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+          "defects": [],
+          "rationale": "The audio perfectly matches the reference text with native French pronunciation, natural prosody, and high acoustic clarity."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 4.5,
+          "prosody": 4.5,
+          "pronunciation_fidelity": 3.5,
+          "acoustic_cleanliness": 5,
+          "overall_mos": 4,
+          "heard_transcript": "La répétition espacée ajuste chaque révision selon l'efficacité de rappel et améliore la mémorisation durable sans allonger le temps d'étude.",
+          "defects": [
+            "mispronunciation"
+          ],
+          "rationale": "Acoustically excellent and fluent, but two lexical substitutions ('l'efficacité' for 'la facilité', 'mémorisation' for 'mémoire') deviate from the reference text, reducing verbatim fidelity."
+        }
+      }
+    },
+    {
+      "blindId": "M4-25",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "channelId": "openrouter_audio_gpt_mini",
+      "voice": "alloy",
+      "overallMosMean": 3.25,
+      "judgeDiff": 2.1,
+      "roundTripAccuracyPct": 93.33,
+      "roundTripErrorRatePct": 6.67,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.1,
+          "prosody": 4,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.3,
+          "heard_transcript": "请把 Basel III 的资本充足率 4.75% 和 2026 年的 CPI-U 报告在周五前发给团队核对",
+          "defects": [],
+          "rationale": "The synthetic voice read the entire mixed-language text accurately with natural code-switching and correct numbers."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3,
+          "prosody": 3,
+          "pronunciation_fidelity": 2,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 2.2,
+          "heard_transcript": "请把 bei sou three 的资本充足率百分之四点七五和二零二六年的 c p i u 报告在周五前发给 tui dui 核对",
+          "defects": [
+            "mispronunciation",
+            "code_switch_accent",
+            "robotic"
+          ],
+          "rationale": "Numbers/years and Chinese content match verbatim, but the English term 'Basel III' is garbled ('bei sou three') and '团队' is mispronounced ('tui dui'), over a clean yet flat robotic synthetic voice."
+        }
+      }
+    },
+    {
+      "blindId": "M4-26",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "channelId": "dashscope_qwen3_tts_flash",
+      "voice": "Cherry",
+      "overallMosMean": 3.45,
+      "judgeDiff": 0.9,
+      "roundTripAccuracyPct": 96.67,
+      "roundTripErrorRatePct": 3.33,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.8,
+          "prosody": 3.8,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.6,
+          "overall_mos": 3.9,
+          "heard_transcript": "我们在Core ML上固定了输入Tensor形状，避免每次推理触发重新编译导致CPU飙升",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "The speech follows the reference text accurately with correct pronunciation of English technical terms despite a slightly robotic synthetic tone."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 2.8,
+          "prosody": 3,
+          "pronunciation_fidelity": 3.3,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3,
+          "heard_transcript": "我们在CML上固定了输入tensor形状，避免每次推理触发重新编译导致CPU飙升",
+          "defects": [
+            "robotic",
+            "mispronunciation"
+          ],
+          "rationale": "Clean, intelligible delivery but the embedded acronym 'CoreML' was spoken as 'CML' (a genuine mangled term, not a formatting variant) and the voice remains slightly robotic, so fidelity and overall are held at Fair."
+        }
+      }
+    },
+    {
+      "blindId": "M4-27",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "channelId": "dashscope_qwen3_tts_flash",
+      "voice": "Cherry",
+      "overallMosMean": 3.95,
+      "judgeDiff": 0.5,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.1,
+          "prosody": 4,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.2,
+          "heard_transcript": "请把 WebSocket 的 heartbeat 超时时间从 15 秒调整到 30 秒，并重新跑一次 CI 流水线。",
+          "defects": [],
+          "rationale": "The audio is a perfectly accurate, clean, and natural rendering of the reference text with fluent code-switching."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.2,
+          "prosody": 3.3,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.7,
+          "overall_mos": 3.7,
+          "heard_transcript": "请把 WebSocket 的 heartbeat 超时时间从十五秒调整到三十秒，并重新跑一次 CI 流水线。",
+          "defects": [
+            "robotic",
+            "code_switch_accent"
+          ],
+          "rationale": "Verbatim match with the reference (numbers identical in speech), but the slightly robotic delivery and mildly accented English insertions cap naturalness and overall quality."
+        }
+      }
+    },
+    {
+      "blindId": "M4-28",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "channelId": "piper_sherpa_local",
+      "voice": "zh_CN-huayan-medium",
+      "overallMosMean": 2.15,
+      "judgeDiff": 0.9,
+      "roundTripAccuracyPct": 50,
+      "roundTripErrorRatePct": 50,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.2,
+          "prosody": 3.4,
+          "pronunciation_fidelity": 2.2,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 2.6,
+          "heard_transcript": "请把巴拉爱的资本充足率四七五 percent 和2026年的 CBIU 报告在周五前发给团队核对。",
+          "defects": [
+            "mispronunciation",
+            "number_error",
+            "robotic",
+            "code_switch_accent"
+          ],
+          "rationale": "Severe mispronunciation of English financial terms Basel III and CPI-U along with mangled reading of the decimal percentage 4.75%."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 1.8,
+          "prosody": 2,
+          "pronunciation_fidelity": 1.6,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 1.7,
+          "heard_transcript": "请把巴拉爱的资本重组率四七五percent和二千二十六年的CBI U报告在周五前发给团队核对",
+          "defects": [
+            "mispronunciation",
+            "code_switch_accent",
+            "robotic",
+            "number_error"
+          ],
+          "rationale": "Robotic foreign-accented voice mangles 'Basel III' to '巴拉爱', 'CPI-U' to 'CBI U', '充足率' to '重组率', and reads '4.75%' as '四七五percent' plus '2026' as '二千二十六', so fidelity and overall are low despite clean audio."
+        }
+      }
+    },
+    {
+      "blindId": "M4-29",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "channelId": "macos_avspeech",
+      "voice": "Tingting (zh-CN, q=1)",
+      "overallMosMean": 4.2,
+      "judgeDiff": 1.2,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.8,
+          "prosody": 4.7,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.8,
+          "heard_transcript": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+          "defects": [],
+          "rationale": "The audio is completely verbatim, highly natural, clean, and has appropriate interrogative prosody."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.2,
+          "prosody": 3.3,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.6,
+          "heard_transcript": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Transcript matches the reference verbatim with clean acoustics, but the noticeably synthetic and robotic TTS delivery keeps naturalness, prosody, and overall MOS at fair levels."
+        }
+      }
+    },
+    {
+      "blindId": "M4-30",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "channelId": "openrouter_audio_gpt_mini",
+      "voice": "alloy",
+      "overallMosMean": 4.45,
+      "judgeDiff": 0.1,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.5,
+          "prosody": 4.3,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.6,
+          "overall_mos": 4.5,
+          "heard_transcript": "la répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude",
+          "defects": [],
+          "rationale": "The speech is clear, fluent, and accurately matches the reference text without any audible defects."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 4.3,
+          "prosody": 4.2,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.4,
+          "heard_transcript": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+          "defects": [],
+          "rationale": "Heard transcript matches the reference verbatim with native French pronunciation, natural prosody, and clean acoustics, so no defects are warranted."
+        }
+      }
+    },
+    {
+      "blindId": "M4-31",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "channelId": "openrouter_audio_gpt_mini",
+      "voice": "alloy",
+      "overallMosMean": 4.1,
+      "judgeDiff": 1,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.6,
+          "prosody": 4.5,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.7,
+          "overall_mos": 4.6,
+          "heard_transcript": "请把websocket的heartbeat超时时间从15秒调整到30秒，并重新跑一次CI流水线。",
+          "defects": [],
+          "rationale": "The audio is completely verbatim with excellent naturalness and clear code-switching pronunciation."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.2,
+          "prosody": 3.4,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.9,
+          "overall_mos": 3.6,
+          "heard_transcript": "请把 WebSocket 的 heartbeat 超时时间从 15 秒调整到 30 秒，并重新跑一次 CI 流水线。",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim match with correct numbers and English terms, but the synthetic robotic timbre limits naturalness and overall listening quality."
+        }
+      }
+    },
+    {
+      "blindId": "M4-32",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "channelId": "macos_avspeech",
+      "voice": "Samantha (en-US, q=1)",
+      "overallMosMean": 3.8,
+      "judgeDiff": 0.6,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4,
+          "prosody": 3.9,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.1,
+          "heard_transcript": "Excuse me, could you tell me which platform the express train leaves from?",
+          "defects": [],
+          "rationale": "The synthetic speech is clean, natural, and matches the reference text perfectly without defects."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3,
+          "prosody": 3.5,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 5,
+          "overall_mos": 3.5,
+          "heard_transcript": "Excuse me, could you tell me which platform the express train leaves from?",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim match with clean acoustics, but a slightly robotic, synthetic female timbre limits naturalness and overall quality to the Fair-Good range."
+        }
+      }
+    },
+    {
+      "blindId": "M4-33",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "channelId": "openrouter_speech_aura2",
+      "voice": "aura-2-thalia-en",
+      "overallMosMean": 4,
+      "judgeDiff": 1.2,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.5,
+          "prosody": 4.6,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.6,
+          "heard_transcript": "Excuse me, could you tell me which platform the express train leaves from?",
+          "defects": [],
+          "rationale": "The speech is completely verbatim, clear, clean, and delivered with natural prosody."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.2,
+          "prosody": 3.3,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 5,
+          "overall_mos": 3.4,
+          "heard_transcript": "Excuse me, could you tell me which platform the express train leaves from?",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim match with clean audio, but the synthetic voice is robotic and flat, keeping naturalness/prosody and overall MOS in the Fair range."
+        }
+      }
+    },
+    {
+      "blindId": "M4-34",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "channelId": "qwencloud_qwen3_tts_flash",
+      "voice": "Cherry",
+      "overallMosMean": 4.1,
+      "judgeDiff": 1,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.5,
+          "prosody": 4.5,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.6,
+          "heard_transcript": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+          "defects": [],
+          "rationale": "The speech is verbatim accurate, highly natural, and delivered with clear native Mandarin prosody and clean acoustics."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.2,
+          "prosody": 3.4,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.6,
+          "heard_transcript": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim match with correct tones and numbers, but the noticeably synthetic/robotic delivery keeps naturalness and overall MOS in the mid-3 range despite clean audio."
+        }
+      }
+    },
+    {
+      "blindId": "M4-35",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "channelId": "macos_avspeech",
+      "voice": "Samantha (en-US, q=1)",
+      "overallMosMean": 3.5,
+      "judgeDiff": 0.6,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.7,
+          "prosody": 3.6,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 3.8,
+          "heard_transcript": "the oxygen evolving complex oxidizes water into oxygen gas and protons across four manganese ions releasing molecular oxygen into earth's atmosphere",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "The audio is completely verbatim and clear, but exhibits a slightly stiff, robotic synthetic quality."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 2.8,
+          "prosody": 3,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 3.2,
+          "heard_transcript": "The oxygen evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim content matches the reference (only an ignorable hyphen difference), but the clearly synthetic, metallic robotic delivery with flat prosody limits naturalness and overall quality despite a clean recording."
+        }
+      }
+    },
+    {
+      "blindId": "M4-36",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "channelId": "qwencloud_qwen3_tts_flash",
+      "voice": "Jennifer",
+      "overallMosMean": 3.3,
+      "judgeDiff": 0.2,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.4,
+          "prosody": 3.3,
+          "pronunciation_fidelity": 4.5,
+          "acoustic_cleanliness": 4.6,
+          "overall_mos": 3.4,
+          "heard_transcript": "the annual plan dropped from 29.99 to 19.99 in 2026, saving 33.3% while keeping 99.95% uptime.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "The text was read accurately and clearly, though with a noticeably robotic TTS quality."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 2.8,
+          "prosody": 3,
+          "pronunciation_fidelity": 3.8,
+          "acoustic_cleanliness": 4.6,
+          "overall_mos": 3.2,
+          "heard_transcript": "The annual plan dropped from twenty nine point nine nine to nineteen point nine nine in twenty twenty six, saving thirty three point three percent while keeping ninety nine point nine five percent uptime.",
+          "defects": [
+            "robotic",
+            "number_error"
+          ],
+          "rationale": "Verbatim content matches but currency values were read as decimals ('twenty nine point nine nine') instead of dollars-and-cents, and the voice remains robotic with flat prosody despite clean audio."
+        }
+      }
+    },
+    {
+      "blindId": "M4-37",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "channelId": "dashscope_qwen3_tts_flash",
+      "voice": "Cherry",
+      "overallMosMean": 4.8,
+      "judgeDiff": 0,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.8,
+          "prosody": 4.8,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.9,
+          "overall_mos": 4.8,
+          "heard_transcript": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+          "defects": [],
+          "rationale": "The audio perfectly matches the reference text with natural Mandarin prosody and clear acoustics."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 4.6,
+          "prosody": 4.6,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 5,
+          "overall_mos": 4.8,
+          "heard_transcript": "不好意思，请问去机场的快线是在三号站台乘车吗？",
+          "defects": [],
+          "rationale": "Heard transcript matches the intended reference verbatim with natural native Mandarin prosody and a clean acoustic signal, so no defects are warranted."
+        }
+      }
+    },
+    {
+      "blindId": "M4-38",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "channelId": "dashscope_qwen3_tts_flash",
+      "voice": "Jennifer",
+      "overallMosMean": 3.6,
+      "judgeDiff": 0.4,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.7,
+          "prosody": 3.5,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.8,
+          "heard_transcript": "the annual plan dropped from 29.99 to 19.99 in 2026 saving 33.3% while keeping 99.95% uptime",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "The text was read accurately and cleanly, though with slightly synthetic and robotic prosody."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.2,
+          "prosody": 3.3,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.4,
+          "heard_transcript": "The annual plan dropped from twenty nine point nine nine to nineteen point nine nine in twenty twenty six, saving thirty three point three percent while keeping ninety nine point nine five percent uptime.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "All numbers, decimals, percentages and the year are spoken correctly and verbatim, but the synthetic voice retains a robotic cadence that limits naturalness and prosody."
+        }
+      }
+    },
+    {
+      "blindId": "M4-39",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "channelId": "macos_avspeech",
+      "voice": "Thomas (fr-FR, q=1)",
+      "overallMosMean": 4.3,
+      "judgeDiff": 0.6,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.5,
+          "prosody": 4.5,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.6,
+          "heard_transcript": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+          "defects": [],
+          "rationale": "The speaker reads the French reference text verbatim with natural native prosody and excellent studio-grade audio quality."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.6,
+          "prosody": 3.5,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4,
+          "heard_transcript": "La répétition espacée ajuste chaque révision selon la facilité de rappel et améliore la mémoire durable sans allonger le temps d'étude.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Transcript is verbatim identical to the reference with clear pronunciation and clean audio, but flat, slightly synthetic prosody caps the overall listening quality."
+        }
+      }
+    },
+    {
+      "blindId": "M4-40",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "channelId": "dashscope_qwen3_tts_flash",
+      "voice": "Jennifer",
+      "overallMosMean": 4.7,
+      "judgeDiff": -0.2,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.6,
+          "prosody": 4.5,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.6,
+          "heard_transcript": "Excuse me, could you tell me which platform the express train leaves from?",
+          "defects": [],
+          "rationale": "The audio is completely clean and matches the reference text verbatim with natural conversational prosody."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 4.8,
+          "prosody": 4.7,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.9,
+          "overall_mos": 4.8,
+          "heard_transcript": "Excuse me, could you tell me which platform the express train leaves from?",
+          "defects": [],
+          "rationale": "Heard transcript matches the reference verbatim with native, natural English delivery and no acoustic defects."
+        }
+      }
+    },
+    {
+      "blindId": "M4-41",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "channelId": "macos_avspeech",
+      "voice": "Tingting (zh-CN, q=1)",
+      "overallMosMean": 3.1,
+      "judgeDiff": 0.8,
+      "roundTripAccuracyPct": 80,
+      "roundTripErrorRatePct": 20,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.9,
+          "prosody": 3.8,
+          "pronunciation_fidelity": 3.3,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.5,
+          "heard_transcript": "请把Basel 3的资本充足率4.75%和2026年的C T I U报告在周五前发给团队核对。",
+          "defects": [
+            "mispronunciation"
+          ],
+          "rationale": "The acronym CPI-U was misread as CTIU, though the rest of the text and numbers were cleanly articulated."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.2,
+          "prosody": 3,
+          "pronunciation_fidelity": 2.5,
+          "acoustic_cleanliness": 5,
+          "overall_mos": 2.7,
+          "heard_transcript": "请把Banco Three的资本充足率百分之四点七五和二零二六年的CPIU报告在周五前发给团队核对。",
+          "defects": [
+            "mispronunciation",
+            "code_switch_accent",
+            "robotic"
+          ],
+          "rationale": "Numbers, percent, year and CPI-U renderings are acoustically equivalent to the reference, but 'Basel III' was genuinely spoken as 'Banco Three', a clear mangled English term, so fidelity and overall MOS are penalized while Stage-1 robotic/stiff code-switching and clean acoustics "
+        }
+      }
+    },
+    {
+      "blindId": "M4-42",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "channelId": "piper_sherpa_local",
+      "voice": "en_US-lessac-medium",
+      "overallMosMean": 4.1,
+      "judgeDiff": 1.2,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.6,
+          "prosody": 4.6,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 4.7,
+          "heard_transcript": "Excuse me, could you tell me which platform the express train leaves from?",
+          "defects": [],
+          "rationale": "The audio is an excellent, natural, and verbatim rendering of the reference text with no defects."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.2,
+          "prosody": 3.4,
+          "pronunciation_fidelity": 4.9,
+          "acoustic_cleanliness": 5,
+          "overall_mos": 3.5,
+          "heard_transcript": "Excuse me, could you tell me which platform the express train leaves from?",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim match with clear intelligibility and clean audio, but the synthetic, slightly robotic timbre limits naturalness and overall listening quality."
+        }
+      }
+    },
+    {
+      "blindId": "M4-43",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "channelId": "openrouter_speech_aura2",
+      "voice": "aura-2-thalia-en",
+      "overallMosMean": 3.6,
+      "judgeDiff": 0.8,
+      "roundTripAccuracyPct": 100,
+      "roundTripErrorRatePct": 0,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 3.8,
+          "prosody": 3.7,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.5,
+          "overall_mos": 4,
+          "heard_transcript": "the oxygen evolving complex oxidizes water into oxygen gas and protons across four manganese ions releasing molecular oxygen into Earth's atmosphere",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "The text was read completely and accurately, with clean audio despite a slightly robotic cadence."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 2.6,
+          "prosody": 3,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.2,
+          "overall_mos": 3.2,
+          "heard_transcript": "The oxygen evolving complex oxidizes water into oxygen gas and protons across four manganese ions, releasing molecular oxygen into Earth's atmosphere.",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim match with correct pronunciation of all terms and numbers, but the synthetic metallic timbre and flat mechanical prosody limit naturalness and overall listening quality."
+        }
+      }
+    },
+    {
+      "blindId": "M4-44",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "channelId": "qwencloud_qwen3_tts_flash",
+      "voice": "Cherry",
+      "overallMosMean": 4.1,
+      "judgeDiff": 1,
+      "roundTripAccuracyPct": 93.33,
+      "roundTripErrorRatePct": 6.67,
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "naturalness": 4.5,
+          "prosody": 4.5,
+          "pronunciation_fidelity": 5,
+          "acoustic_cleanliness": 4.9,
+          "overall_mos": 4.6,
+          "heard_transcript": "我们在 CoreML 上固定了输入 Tensor 形状，避免每次推理触发重新编译导致 CPU 飙升。",
+          "defects": [],
+          "rationale": "The audio matches the reference text verbatim with natural Chinese-English code-switching and clean acoustics."
+        },
+        "judge_b_mimo26_pro": {
+          "naturalness": 3.2,
+          "prosody": 3,
+          "pronunciation_fidelity": 4.8,
+          "acoustic_cleanliness": 4.8,
+          "overall_mos": 3.6,
+          "heard_transcript": "我们在Core ML上固定了输入Tensor形状，避免每次推理触发重新编译导致CPU飙升。",
+          "defects": [
+            "robotic"
+          ],
+          "rationale": "Verbatim match with only orthographic CoreML/Core ML spacing difference and correct English term rendering, but the slightly robotic, uniform cadence caps naturalness and overall quality."
+        }
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "pairId": "PAIR-01",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "clipA": "M4-13",
+      "clipB": "M4-09",
+      "channelA": "openrouter_audio_gpt_mini",
+      "channelB": "dashscope_qwen3_tts_flash",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A has a smooth, natural cadence, whereas Clip B has awkward, jarring pitch spikes and unnatural emphasis throughout."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "slight",
+          "reason": "Clip A delivers the sentence with smoother, more natural prosody and phrasing, while Clip B inserts slightly awkward pauses after 'protons' and 'ions' and sounds flatter and more mechanical."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-02",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "clipA": "M4-33",
+      "clipB": "M4-32",
+      "channelA": "openrouter_speech_aura2",
+      "channelB": "macos_avspeech",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A has a much more natural and fluid prosody, whereas Clip B sounds robotic, overly segmented, and has unnatural emphasis on words like 'the'."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "slight",
+          "reason": "Both are verbatim and clean, but Clip A has slightly more natural, human-like intonation and phrasing while Clip B sounds marginally flatter and more compressed."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-03",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "clipA": "M4-31",
+      "clipB": "M4-18",
+      "channelA": "openrouter_audio_gpt_mini",
+      "channelB": "piper_sherpa_local",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A accurately pronounces the English technical terms 'WebSocket' and 'heartbeat', whereas Clip B severely mispronounces them."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A garbles the code-switched terms (WebSocket/heartbeat/CI) into nonsensical Chinese syllables, while Clip B pronounces all English terms and numbers accurately with natural prosody."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-04",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "clipA": "M4-36",
+      "clipB": "M4-38",
+      "channelA": "qwencloud_qwen3_tts_flash",
+      "channelB": "dashscope_qwen3_tts_flash",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A has much more natural prosody, whereas Clip B has robotic, disjointed pauses when pronouncing the decimals."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "slight",
+          "reason": "Both read the numbers and text accurately with similar prosody, but Clip B ends with an extraneous trailing noise/artifact while Clip A is cleanly finished."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-05",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "clipA": "M4-02",
+      "clipB": "M4-17",
+      "channelA": "openrouter_speech_aura2",
+      "channelB": "macos_avspeech",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip A mispronounces 'dropped' as 'drubbed', whereas Clip B reads the text completely accurately."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B mispronounces 'dropped' as 'drubbed' and inserts an extra word 'then', while Clip A reads the reference text accurately and cleanly."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-06",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "clipA": "M4-01",
+      "clipB": "M4-08",
+      "channelA": "piper_sherpa_local",
+      "channelB": "openrouter_speech_aura2",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A is spoken by a native Chinese voice with natural pronunciation, whereas Clip B is rendered with an unnatural, foreign accent reading pinyin syllables."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A is a non-native voice garbling tones and syllables (wrong-language pronunciation), while Clip B reads the reference text verbatim with natural native Chinese prosody."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-07",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "clipA": "M4-15",
+      "clipB": "M4-25",
+      "channelA": "qwencloud_qwen3_tts_flash",
+      "channelB": "openrouter_audio_gpt_mini",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B correctly reads CPI-U naturally, whereas Clip A mispronounces the hyphen as '减' (minus)."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B garbles the code-switched terms by reading 'Basel III' as 'Basel 三' and the hyphen in 'CPI-U' as '减', while Clip A renders all terms, numbers and acronyms correctly with natural prosody."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-08",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "clipA": "M4-21",
+      "clipB": "M4-39",
+      "channelA": "qwencloud_qwen3_tts_flash",
+      "channelB": "macos_avspeech",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B sounds much more natural and fluid, whereas Clip A has unnatural pauses and robotic pitch jumps."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "slight",
+          "reason": "Both are verbatim and native, but Clip A has smoother, more natural prosody while Clip B inserts an unnatural pause after 'espacée' and slightly flatter intonation."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-09",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "clipA": "M4-22",
+      "clipB": "M4-36",
+      "channelA": "openrouter_audio_gpt_mini",
+      "channelB": "qwencloud_qwen3_tts_flash",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A properly pronounces the currency values as dollars and cents and has much more natural prosody than the robotic Clip B."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B misreads 'while' as 'will keeping' (grammatical error), while Clip A reads the whole sentence cleanly and correctly despite rendering '$' amounts as decimal numbers."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-10",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "clipA": "M4-06",
+      "clipB": "M4-41",
+      "channelA": "openrouter_speech_aura2",
+      "channelB": "macos_avspeech",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip A uses an unnatural English-accented pronunciation with distorted Mandarin tones and reads numbers in English, whereas Clip B is a fluent native Mandarin reading."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B is spoken by a non-native voice that garbles Chinese tones and syllables throughout, while Clip A reads the reference fluently and naturally with only minor code-switch pronunciation quirks."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-11",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "clipA": "M4-02",
+      "clipB": "M4-38",
+      "channelA": "openrouter_speech_aura2",
+      "channelB": "dashscope_qwen3_tts_flash",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B sounds much more natural and fluent, whereas Clip A has a robotic voice with audio glitches and added stumble words."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip A is clean, fluent and error-free apart from rendering prices as decimals, while Clip B garbles 'dropped' as 'drobbed' and inserts the spurious word 'then', breaking verbatim fidelity and naturalness."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-12",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "clipA": "M4-20",
+      "clipB": "M4-18",
+      "channelA": "openrouter_speech_aura2",
+      "channelB": "piper_sherpa_local",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip A is spoken by an unnatural non-native voice with severe mispronunciations, whereas Clip B is a natural native Chinese reading."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B is a non-native voice with severely garbled Chinese tones and mixed English number readings, while Clip A speaks natural native Chinese despite imperfect rendering of the English terms."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-13",
+      "itemId": "tts-lp-fr-01",
+      "bucket": "long_prose",
+      "lang": "fr",
+      "clipA": "M4-21",
+      "clipB": "M4-24",
+      "channelA": "qwencloud_qwen3_tts_flash",
+      "channelB": "openrouter_speech_aura2",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B sounds much more natural and human-like, whereas Clip A has awkward pauses and robotic cadence."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A inserts an extra word ('ajuste de chaque') breaking strict verbatim fidelity, while Clip B reads the reference exactly with natural native prosody and clean acoustics."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-14",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "clipA": "M4-33",
+      "clipB": "M4-07",
+      "channelA": "openrouter_speech_aura2",
+      "channelB": "openrouter_audio_gpt_mini",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip B hallucinates a conversational response instead of reading the reference text verbatim, whereas Clip A reads it accurately."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A hallucinates a conversational answer instead of reading the reference text, while Clip B reads the reference verbatim with natural prosody."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-15",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "clipA": "M4-16",
+      "clipB": "M4-43",
+      "channelA": "piper_sherpa_local",
+      "channelB": "openrouter_speech_aura2",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B sounds much more natural and human-like, whereas Clip A is robotic and has an unnatural pronunciation of 'manganese'."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "slight",
+          "reason": "Clip A uses a natural pause and cadence at the clause boundary before 'releasing', while Clip B runs the clauses together with flatter, less human-like prosody."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-16",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "clipA": "M4-17",
+      "clipB": "M4-36",
+      "channelA": "macos_avspeech",
+      "channelB": "qwencloud_qwen3_tts_flash",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A correctly expands the currency symbols into dollars and cents, whereas Clip B ignores the dollar signs entirely, and Clip A has much better audio quality."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip B correctly verbalizes the currency as dollars and cents, while Clip A drops the dollar sign entirely and reads bare numbers, plus Clip A ends with a stray artifact; Clip B is cleaner and more faithful."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-17",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "clipA": "M4-32",
+      "clipB": "M4-40",
+      "channelA": "macos_avspeech",
+      "channelB": "dashscope_qwen3_tts_flash",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A is clear, natural, and verbatim, whereas Clip B cuts off the beginning of 'Excuse' and has unnatural pitch jumps."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "slight",
+          "reason": "Both are verbatim and clean, but Clip A has more natural, human-like intonation and phrasing while Clip B sounds flatter and slightly stilted with an unnatural pause after 'Excuse me'."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-18",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "clipA": "M4-03",
+      "clipB": "M4-44",
+      "channelA": "piper_sherpa_local",
+      "channelB": "qwencloud_qwen3_tts_flash",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip A completely omitted the English word 'tensor' and replaced it with '的', while Clip B read the entire text accurately."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B garbles code-switched terms (CoreML→怪麦, CPU→斯BU), drops 'tensor', inserts '的', and mispronounces 编译, while Clip A reads the reference verbatim with natural, accurate pronunciation."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-19",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "clipA": "M4-03",
+      "clipB": "M4-04",
+      "channelA": "piper_sherpa_local",
+      "channelB": "macos_avspeech",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip A completely skips the English word 'tensor' and mispronounces 'CoreML', whereas Clip B reads all text accurately and completely."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "A reads the reference verbatim with correct code-switched terms (CoreML, tensor, CPU), while B garbles CoreML as 怪卖, drops tensor, and mangles CPU, plus adds filler 的."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-20",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "clipA": "M4-25",
+      "clipB": "M4-06",
+      "channelA": "openrouter_audio_gpt_mini",
+      "channelB": "openrouter_speech_aura2",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A is spoken fluently by a native Chinese speaker, whereas Clip B uses a non-native English synthesizer attempting to read Pinyin/Chinese with severely garbled pronunciation and incorrect tones."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A has a non-native, robotic voice with garbled tones and awkward code-switching, while Clip B delivers natural, native prosody with accurate pronunciation of all terms and numbers."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-21",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "clipA": "M4-42",
+      "clipB": "M4-07",
+      "channelA": "piper_sherpa_local",
+      "channelB": "openrouter_audio_gpt_mini",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip B hallucinates a conversational response instead of reading the provided reference text verbatim."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A hallucinates a conversational answer instead of reading the reference text, while Clip B reads the reference verbatim with natural prosody."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-22",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "clipA": "M4-33",
+      "clipB": "M4-40",
+      "channelA": "openrouter_speech_aura2",
+      "channelB": "dashscope_qwen3_tts_flash",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A has much more natural prosody and pronunciation, whereas Clip B cuts off the beginning of 'Excuse' and has strange pauses."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip B has more natural, human-like prosody with proper phrasing and intonation, while Clip A sounds flatter and run-on with a robotic ending; both are verbatim and clean otherwise."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-23",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "clipA": "M4-17",
+      "clipB": "M4-38",
+      "channelA": "macos_avspeech",
+      "channelB": "dashscope_qwen3_tts_flash",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A correctly expands the currency symbols into dollars and cents, whereas Clip B ignores the dollar signs completely and reads the prices as raw decimals."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip B correctly renders the currency amounts as dollars and cents with natural, human-like prosody, while Clip A flattens $29.99/$19.99 into bare 'point nine nine' figures and sounds more mechanical."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-24",
+      "itemId": "tts-cs-mix-01",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "clipA": "M4-05",
+      "clipB": "M4-31",
+      "channelA": "macos_avspeech",
+      "channelB": "openrouter_audio_gpt_mini",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B correctly pronounces '重新' (chóngxīn), whereas Clip A mispronounces it as '重心' (zhòngxīn), and Clip B has much more natural prosody."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B mispronounces the acronym CI as three letters (C-A-I) and has flatter, more robotic prosody, while Clip A reads all code-switched terms and numbers correctly with natural human-like intonation."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-25",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "clipA": "M4-07",
+      "clipB": "M4-40",
+      "channelA": "openrouter_audio_gpt_mini",
+      "channelB": "dashscope_qwen3_tts_flash",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip A completely hallucinates a conversational answer instead of reading the provided reference text, whereas Clip B reads it accurately and verbatim."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B hallucinates a conversational answer instead of reading the reference text, while Clip A reads the reference verbatim with natural, clean prosody."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-26",
+      "itemId": "tts-sc-zh-01",
+      "bucket": "short_conversational",
+      "lang": "zh",
+      "clipA": "M4-37",
+      "clipB": "M4-08",
+      "channelA": "dashscope_qwen3_tts_flash",
+      "channelB": "openrouter_speech_aura2",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A is spoken by a fluent native Chinese voice, whereas Clip B uses a non-native English phonetic voice that completely garbles the pronunciation and tones."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip B reads the reference text verbatim in natural native Mandarin, while Clip A garbles tones and syllables with a non-native voice, mispronouncing nearly every term."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-27",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "clipA": "M4-38",
+      "clipB": "M4-22",
+      "channelA": "dashscope_qwen3_tts_flash",
+      "channelB": "openrouter_audio_gpt_mini",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B correctly reads the dollar signs and has much better, more natural flow and pronunciation of the numbers, whereas Clip A skips the currency words and sounds extremely disjointed."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip A correctly renders the dollar amounts as currency while Clip B misreads $29.99/$19.99 as decimals ('point nine nine'), a substantive number-fidelity error that outweighs A's minor stumble on 'while'."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-28",
+      "itemId": "tts-tr-num-en-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "en",
+      "clipA": "M4-36",
+      "clipB": "M4-02",
+      "channelA": "qwencloud_qwen3_tts_flash",
+      "channelB": "openrouter_speech_aura2",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B correctly reads the dollar currency symbols, whereas Clip A omits the word 'dollars' and reads the prices simply as decimal numbers."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip B reads the numbers as digits matching the reference text exactly, while Clip A incorrectly expands the prices into spoken currency words, violating strict verbatim fidelity."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-29",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "clipA": "M4-19",
+      "clipB": "M4-28",
+      "channelA": "dashscope_qwen3_tts_flash",
+      "channelB": "piper_sherpa_local",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A pronounces Basel III, the percentage, and the year accurately and naturally, whereas Clip B severely garbles these terms."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip B correctly renders 'Basel III', '4.75%', and '2026' with accurate code-switching and number reading, while Clip A garbles 'Basel III' as '巴拉爱' and reads numbers unnaturally."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-30",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "clipA": "M4-44",
+      "clipB": "M4-10",
+      "channelA": "qwencloud_qwen3_tts_flash",
+      "channelB": "openrouter_audio_gpt_mini",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A sounds much more natural and human-like, whereas Clip B is robotic and mispronounces several syllables."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip A delivers smoother, more natural native prosody with cleaner code-switched terms, while Clip B has awkward mid-sentence pauses and less natural pronunciation of words like 触发/导致."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-31",
+      "itemId": "tts-cs-mix-02",
+      "bucket": "code_switching",
+      "lang": "mixed",
+      "clipA": "M4-03",
+      "clipB": "M4-26",
+      "channelA": "piper_sherpa_local",
+      "channelB": "dashscope_qwen3_tts_flash",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip A skips the word 'tensor' and mispronounces 'CPU' as 'CBU', while Clip B reads the entire text accurately and with natural prosody."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip A reads the reference verbatim with accurate code-switched terms (CoreML, tensor, CPU) and natural prosody, while Clip B garbles CoreML into '怪麦', drops 'tensor', mispronounces 编译/CPU, and alters wording."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-32",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "clipA": "M4-15",
+      "clipB": "M4-41",
+      "channelA": "qwencloud_qwen3_tts_flash",
+      "channelB": "macos_avspeech",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A has far more natural and human-like prosody, whereas Clip B sounds extremely robotic with bizarre, disjointed pauses when spelling out CPI-U."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip A correctly reads 'CPI-U' as the acronym C-P-I-U and '2026' naturally, while Clip B misreads 'CPI-U' as 'CPI 减 U' and uses a clunky '两千零二十六' reading."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-33",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "clipA": "M4-16",
+      "clipB": "M4-35",
+      "channelA": "piper_sherpa_local",
+      "channelB": "macos_avspeech",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip B sounds significantly more natural and human-like, whereas Clip A has awkward pauses and bizarre robotic pitch variations on words like 'manganese'."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "slight",
+          "reason": "Both are verbatim and clean, but Clip A has more natural phrasing and a well-placed pause after 'ions', while Clip B's final clause is rushed and flatter in prosody."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-34",
+      "itemId": "tts-sc-en-01",
+      "bucket": "short_conversational",
+      "lang": "en",
+      "clipA": "M4-32",
+      "clipB": "M4-07",
+      "channelA": "macos_avspeech",
+      "channelB": "openrouter_audio_gpt_mini",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip B completely hallucinated a conversational response instead of reading the provided reference text verbatim."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A hallucinates a conversational answer instead of the reference text, while Clip B reads the reference verbatim with natural prosody."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-35",
+      "itemId": "tts-tr-num-mix-01",
+      "bucket": "trap_anti_hallucination_numeric",
+      "lang": "mixed",
+      "clipA": "M4-41",
+      "clipB": "M4-19",
+      "channelA": "macos_avspeech",
+      "channelB": "dashscope_qwen3_tts_flash",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A correctly pronounces 'CPI-U' whereas Clip B misinterprets the hyphen as '减' (minus), and Clip A has much better handling of the mixed English terms."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "A",
+          "margin": "clear",
+          "reason": "Clip A mispronounces 'Basel III' as Chinese '巴佐三' and reads the hyphen in 'CPI-U' as '减', while Clip B handles the English term and acronym with natural code-switching and only minor deviations."
+        }
+      }
+    },
+    {
+      "pairId": "PAIR-36",
+      "itemId": "tts-lp-en-01",
+      "bucket": "long_prose",
+      "lang": "en",
+      "clipA": "M4-16",
+      "clipB": "M4-09",
+      "channelA": "piper_sherpa_local",
+      "channelB": "dashscope_qwen3_tts_flash",
+      "judges": {
+        "judge_a_gemini37_flash": {
+          "presentedOrder": "A_first",
+          "canonicalWinner": "B",
+          "margin": "clear",
+          "reason": "Clip A has a very robotic, chopped-up cadence and mispronounces 'manganese', whereas Clip B is much more natural and pronounces all words correctly."
+        },
+        "judge_b_mimo26_pro": {
+          "presentedOrder": "B_first",
+          "canonicalWinner": "B",
+          "margin": "slight",
+          "reason": "Clip A has slightly more natural prosody and pacing, while Clip B has a slightly more robotic cadence and less natural phrasing."
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "mosHumanReview=0: AI audio judges (Google Gemini 3.7 Flash & Xiaomi MiMo v2.6 Pro) are multimodal neural evaluators, NOT human listeners. Their MOS scores are explicitly separated under aiAudioMos (aiAudioMosProvenance=\"dual-blind-ai-audio-judge\") and never substituted for human perceptual listening.",
+    "Although the two-stage reference-blind protocol eliminates reference-text prior contamination in Stage 1, multimodal LLM audio encoders can still differ from native human ears on subtle timbre pleasantness, micro-pauses, and emotional naturalness.",
+    "The blind kit contains 44 stratified clips (5–8 clips per engine across 4 buckets; QwenCloud Global has 5 clips because 11/24 syntheses failed HTTP 400 in Wave 1), so per-bucket sub-scores have small n (1–3 clips) and wide confidence intervals.",
+    "Pairwise A/B win rates reflect the 36 balanced cross-engine matchups in tts-mos-blind-manifest.json (not all C(6,2) × 8 pairs), with Judge A and Judge B seeing opposite presentation orders to cancel position bias."
+  ]
+}

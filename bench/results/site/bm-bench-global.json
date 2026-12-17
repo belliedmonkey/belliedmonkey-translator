@@ -4055,6 +4055,34 @@
         "itemCount": 24,
         "mosHumanReview": 0,
         "mosBlindKitReady": true,
+        "aiAudioMosReview": 44,
+        "aiAudioMosPairs": 36,
+        "aiAudioMosProvenance": "dual-blind-ai-audio-judge",
+        "aiAudioMosSummary": {
+          "judges": [
+            {
+              "id": "judge_a_gemini37_flash",
+              "model": "google/gemini-3.7-flash",
+              "vendorFamily": "google"
+            },
+            {
+              "id": "judge_b_mimo26_pro",
+              "model": "xiaomi/mimo-v2.6-pro",
+              "vendorFamily": "xiaomi"
+            }
+          ],
+          "overlappingChannelCount": 0,
+          "pairedClipsCount": 39,
+          "interJudgeSpearmanRho": 0.6819,
+          "interJudgePearsonR": 0.7878,
+          "interJudgeMae": 0.592,
+          "interJudgeWithin05Pct": 51.28,
+          "interJudgePairwiseAgreePct": 75,
+          "interJudgePairwiseKappa": 0.5061,
+          "rtAsrClipSpearmanRho": 0.7098,
+          "rtAsrChannelSpearmanRho": 1,
+          "costUsd": 0.230632
+        },
         "freeCreditSpendUsd": 0,
         "channels": [
           {
@@ -4064,7 +4092,10 @@
             "callsOk": 24,
             "ttfaP50Ms": 412,
             "ttfaP90Ms": 517,
-            "costUsd": 0
+            "costUsd": 0,
+            "aiMosMean": 3.594,
+            "aiMosSe": 0.206,
+            "aiAbWinRatePct": 80.77
           },
           {
             "id": "piper_sherpa_local",
@@ -4073,7 +4104,10 @@
             "callsOk": 19,
             "ttfaP50Ms": 371,
             "ttfaP90Ms": 537,
-            "costUsd": 0
+            "costUsd": 0,
+            "aiMosMean": 2.986,
+            "aiMosSe": 0.252,
+            "aiAbWinRatePct": 27.27
           },
           {
             "id": "dashscope_qwen3_tts_flash",
@@ -4082,7 +4116,10 @@
             "callsOk": 24,
             "ttfaP50Ms": 1821,
             "ttfaP90Ms": 2757,
-            "costUsd": 0.002477
+            "costUsd": 0.002477,
+            "aiMosMean": 3.944,
+            "aiMosSe": 0.232,
+            "aiAbWinRatePct": 57.69
           },
           {
             "id": "qwencloud_qwen3_tts_flash",
@@ -4091,7 +4128,10 @@
             "callsOk": 13,
             "ttfaP50Ms": 2136,
             "ttfaP90Ms": 2763,
-            "costUsd": 0.001581
+            "costUsd": 0.001581,
+            "aiMosMean": 3.79,
+            "aiMosSe": 0.235,
+            "aiAbWinRatePct": 40
           },
           {
             "id": "openrouter_speech_aura2",
@@ -4100,7 +4140,10 @@
             "callsOk": 24,
             "ttfaP50Ms": 518,
             "ttfaP90Ms": 968,
-            "costUsd": 0.05307
+            "costUsd": 0.05307,
+            "aiMosMean": 2.563,
+            "aiMosSe": 0.494,
+            "aiAbWinRatePct": 34.62
           },
           {
             "id": "openrouter_audio_gpt_mini",
@@ -4109,7 +4152,10 @@
             "callsOk": 20,
             "ttfaP50Ms": 711,
             "ttfaP90Ms": 1027,
-            "costUsd": 0.017037
+            "costUsd": 0.017037,
+            "aiMosMean": 3.5,
+            "aiMosSe": 0.346,
+            "aiAbWinRatePct": 54.17
           }
         ]
       },
