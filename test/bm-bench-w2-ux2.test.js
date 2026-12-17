@@ -313,4 +313,34 @@ describe('BM-Web W2 & BM-UX Tier 2 — Ledgers, Falsification Guards, SVG Freshn
     const topErrs = validateLedger(activeLedger, ROOT);
     eq(topErrs.length, 0, topErrs.join('\n'));
   });
+
+  test('BEL-400 Part B: dual-site v2Rollup covers all 12 BM-Bench v2 tracks & keeps China bundle 0 foreign brands', () => {
+    const ExportSiteData = require('../eval/bench/report/export-site-data.js');
+    const ChinaGate = require('../build/china-gate.js');
+    const g = JSON.parse(fs.readFileSync(path.join(ROOT, 'bench', 'results', 'site', 'bm-bench-global.json'), 'utf8'));
+    const cRaw = fs.readFileSync(path.join(ROOT, 'bench', 'results', 'site', 'bm-bench-china.json'), 'utf8');
+    const c = JSON.parse(cRaw);
+
+    const expectedTracks = [
+      'm2bRealSaV2', 'm3Asr', 'm4TtsV2', 'm5Simul',
+      'r1Listen', 'r2Subtitles', 'l1Learn',
+      'd2OcrDocsV2', 'q1Quick', 'w2Web', 'ux2Tier2', 'c1Competitive',
+    ];
+    for (const [label, b] of [['global', g], ['china', c]]) {
+      ok(b.v2Rollup, `${label} missing v2Rollup`);
+      eq(b.v2Rollup.schema, 'belliedmonkey.bm-bench-v2-rollup.v1', `${label} v2Rollup schema`);
+      eq(b.v2Rollup.compositeScore, null, `${label} v2Rollup compositeScore must be null`);
+      eq(b.v2Rollup.freeCreditSpendUsd, 0, `${label} v2Rollup freeCreditSpendUsd must be 0`);
+      for (const t of expectedTracks) {
+        ok(b.v2Rollup.tracks[t], `${label} v2Rollup missing track ${t}`);
+      }
+      eq(b.v2Rollup.tracks.r2Subtitles.postBel407And408Rebench.overallE2eJudgePassPct.after, 85);
+      eq(b.v2Rollup.tracks.r1Listen.postBel407And409Rebench.thaiOverlapTrimmed.after, '2/2');
+    }
+    eq(c.v2Rollup.tracks.d2OcrDocsV2.globalReachableOcr.length, 0, 'China v2Rollup must strip globalReachableOcr');
+    eq(c.v2Rollup.tracks.c1Competitive.chinaComplianceFiltered, true, 'China v2Rollup must mark chinaComplianceFiltered=true');
+    eq(ExportSiteData.assertChinaCompliant(cRaw, 'bm-bench-china.json'), true);
+    eq(ChinaGate.scan([{ name: 'bm-bench-china.json', text: cRaw }]).length, 0);
+    eq(ExportSiteData.checkSiteData(ROOT).length, 0);
+  });
 });

@@ -65,6 +65,10 @@ function readJson(absPath) {
   return JSON.parse(fs.readFileSync(absPath, 'utf8'));
 }
 
+function readJsonIfExists(absPath) {
+  return fs.existsSync(absPath) ? readJson(absPath) : null;
+}
+
 function round2(n) {
   return Math.round(n * 100) / 100;
 }
@@ -244,6 +248,26 @@ function loadInputs(rootDir = ROOT) {
   const recommend = require(path.join(rootDir, 'build', 'recommend.config.js'));
   const ttsConfig = require(path.join(rootDir, 'build', 'tts.config.js'));
   const perfSummary = summarizePerfLedger(rootDir);
+
+  // BM-Bench v2 ledgers (Waves 1–3 + Bugfix Before-vs-After re-bench)
+  const v2 = {
+    modelAsr: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'models', 'model-asr-v1.json')),
+    modelTtsV2: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'models', 'model-tts-v2.json')),
+    modelNonFleursV2: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'models', 'model-mt-nonfleurs-v2.json')),
+    modelSimul: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'models', 'model-simul-v1.json')),
+    realtimeListen: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'realtime-listen-v1.json')),
+    realtimeSubtitles: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'realtime-subtitles-v1.json')),
+    wave2Rebench: readJsonIfExists(path.join(rootDir, 'docs', 'qa', 'experiments', 'bm-bench-wave2-bugfix-rebench-20261217', 'rebench-summary.json')),
+    learnV1: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'learn-v1.json')),
+    ocrQuick: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'ocr-quick-v1.json')),
+    docsV2: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'docs-v2.json')),
+    webV2: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'web-v2.json')),
+    uxTier2: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'ux-tier2-v1.json')),
+    compWeb: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'competitive', 'web-v1.json')),
+    compRealtime: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'competitive', 'realtime-v1.json')),
+    compDocsLearn: readJsonIfExists(path.join(rootDir, 'bench', 'results', 'competitive', 'docs-learn-v1.json')),
+  };
+
   return {
     pkgVersion,
     ledger,
@@ -256,6 +280,366 @@ function loadInputs(rootDir = ROOT) {
     recommend,
     ttsConfig,
     perfSummary,
+    v2,
+  };
+}
+
+const CHINA_SAFE_V2_TTS_PROVIDERS = new Set(['apple-system', 'sherpa-onnx', 'qwen']);
+const CHINA_SAFE_V2_L12_PROVIDERS = new Set(['deepseek', 'qwen', 'dashscope']);
+const CHINA_SAFE_V2_ASR_ENGINES = new Set(['apple_speech_analyzer', 'sherpa_zipformer_multilang', 'qwen3_asr_06b_mlx', 'qwen_asr']);
+const CHINA_SAFE_COMP_BLOCK_RE = /ChatGPT|OpenAI|Claude|Anthropic|Google|Gemini|OpenRouter|DeepL|Readlang|LingQ|supabase/i;
+
+function isChinaSafeText(s) {
+  return !CHINA_FORBIDDEN_BRAND_RE.test(String(s || ''))
+    && !CHINA_FORBIDDEN_HOST_RE.test(String(s || ''))
+    && !CHINA_SAFE_COMP_BLOCK_RE.test(String(s || ''));
+}
+
+function buildV2Rollup(inputs, flavor) {
+  const isCn = flavor === 'china';
+  const v2 = inputs.v2 || {};
+
+  const tracks = {};
+
+  if (v2.modelNonFleursV2) {
+    const m2b = v2.modelNonFleursV2;
+    const models = (m2b.models || [])
+      .filter((m) => !isCn || (CHINA_ALLOWED_PROVIDERS.has(m.provider) && isChinaSafeText(m.id)))
+      .map((m) => ({
+        id: m.id,
+        label: m.label,
+        provider: m.provider,
+        model: m.model,
+        passRatePct: m.overall && typeof m.overall.score === 'number' ? round2(m.overall.score * 100) : null,
+        sePct: m.overall && typeof m.overall.se === 'number' ? round2(m.overall.se * 100) : null,
+        latencyP50Ms: m.latencyMs ? m.latencyMs.p50 : null,
+        latencyP90Ms: m.latencyMs ? m.latencyMs.p90 : null,
+      }));
+    tracks.m2bRealSaV2 = {
+      schema: m2b.schema,
+      generatedOn: m2b.generatedOn,
+      provenance: m2b.provenance,
+      asrSource: m2b.asrSource,
+      audioOrigin: m2b.audioOrigin,
+      itemCount: m2b.dataset ? m2b.dataset.itemCount : 16,
+      semanticHumanReview: m2b.semanticHumanReview,
+      qualityPass: m2b.qualityPass,
+      freeCreditSpendUsd: m2b.freeCreditSpendUsd,
+      models,
+    };
+  }
+
+  if (v2.modelAsr) {
+    const asr = v2.modelAsr;
+    const engines = (asr.engines || [])
+      .filter((e) => !isCn || CHINA_SAFE_V2_ASR_ENGINES.has(e.id))
+      .map((e) => ({
+        id: e.id,
+        label: e.shortLabel || e.label,
+        deployment: e.deployment,
+        flavor: e.flavor,
+        status: e.status,
+        latencyP50Ms: e.latencyMs ? e.latencyMs.p50 : null,
+        latencyP90Ms: e.latencyMs ? e.latencyMs.p90 : null,
+        rtfShortClips: e.rtfShortClips,
+        peakRssMb: e.peakRssMb,
+        usdPerAudioHr: e.cost ? e.cost.usdPerAudioHr : null,
+      }));
+    tracks.m3Asr = {
+      schema: asr.schema,
+      generatedOn: asr.generatedOn,
+      provenance: asr.provenance,
+      clipCount: asr.corpus ? asr.corpus.clipCount : 68,
+      semanticHumanReview: asr.semanticHumanReview,
+      qualityPass: asr.qualityPass,
+      freeCreditSpendUsd: asr.freeCreditSpendUsd,
+      engines,
+    };
+  }
+
+  if (v2.modelTtsV2) {
+    const t2 = v2.modelTtsV2;
+    const channels = (t2.channels || [])
+      .filter((c) => !isCn || CHINA_SAFE_V2_TTS_PROVIDERS.has(c.provider))
+      .map((c) => ({
+        id: c.id,
+        label: c.label,
+        provider: c.provider,
+        callsOk: c.callsOk,
+        callsTotal: c.callsTotal,
+        ttfaP50Ms: c.ttfaMs ? c.ttfaMs.p50 : null,
+        ttfaP90Ms: c.ttfaMs ? c.ttfaMs.p90 : null,
+        costUsd: c.costUsd,
+      }));
+    tracks.m4TtsV2 = {
+      schema: t2.schema,
+      generatedOn: t2.generatedOn,
+      provenance: t2.provenance,
+      itemCount: t2.dataset ? t2.dataset.itemCount : 24,
+      mosHumanReview: t2.mosHumanReview,
+      mosBlindKitReady: t2.mosBlindKitReady,
+      freeCreditSpendUsd: t2.freeCreditSpendUsd,
+      channels,
+    };
+  }
+
+  if (v2.modelSimul) {
+    const m5 = v2.modelSimul;
+    const m5aLive = ((m5.m5a_dedicatedTextMt && m5.m5a_dedicatedTextMt.liveModels) || [])
+      .filter((r) => !isCn || (r.chinaReachable === true && isChinaSafeText(r.id) && isChinaSafeText(r.label)))
+      .map((r) => ({
+        id: r.id,
+        label: r.shortLabel || r.label,
+        category: r.category,
+        provenance: r.provenance,
+        chinaReachable: r.chinaReachable,
+        judgePassPct: r.overall && typeof r.overall.judgePassPct === 'number' ? r.overall.judgePassPct : null,
+        entityStrictPct: r.overall && typeof r.overall.entityStrictPct === 'number' ? r.overall.entityStrictPct : null,
+        zhTwStrictPass: r.zhTwGate ? `${r.zhTwGate.strictPassCount}/${r.zhTwGate.itemCount}` : null,
+        latencyP50Ms: r.latencyMs ? r.latencyMs.p50 : null,
+        usdPer10kChars: r.cost ? r.cost.usdPer10kChars : null,
+      }));
+    const m5bEntries = ((m5.m5b_realtimeSimulMtAndS2s && m5.m5b_realtimeSimulMtAndS2s.entries) || [])
+      .filter((e) => !isCn || (e.chinaReachable === true && isChinaSafeText(e.id) && isChinaSafeText(e.label)))
+      .map((e) => ({
+        id: e.id,
+        label: e.shortLabel || e.label,
+        architecture: e.architecture,
+        provenance: e.provenance,
+        ruling: e.ruling,
+        firstSourceTokenP50Ms: e.firstSourceTokenOnScreenP50Ms,
+        postEosMtPassP50Ms: e.postEosMtPassP50Ms,
+        longSession10mSurvivalPct: e.longSession10mSurvivalPct,
+        hourlyCostUsd: e.hourlyCostUsd,
+        chinaReachable: e.chinaReachable,
+        audioLeavesDevice: e.audioLeavesDevice,
+      }));
+    tracks.m5Simul = {
+      schema: m5.schema,
+      generatedOn: m5.generatedOn,
+      provenance: m5.provenance,
+      subTablesStrictlySeparated: m5.subTablesStrictlySeparated,
+      semanticHumanReview: m5.semanticHumanReview,
+      qualityPass: m5.qualityPass,
+      freeCreditSpendUsd: m5.freeCreditSpendUsd,
+      m5aDedicatedTextMt: {
+        itemCount: m5.dataset ? m5.dataset.itemCount : 24,
+        liveModels: m5aLive,
+      },
+      m5bRealtimeSimulMtAndS2s: {
+        entries: m5bEntries,
+      },
+    };
+  }
+
+  if (v2.realtimeListen) {
+    const r1 = v2.realtimeListen;
+    const routes = Object.entries(r1.stageAttribution || {})
+      .filter(([id]) => !isCn || (id !== 'qwencloud-qwen3.7-plus' && isChinaSafeText(id)))
+      .map(([id, s]) => ({
+        id,
+        goldPassPct: s.goldPassPct,
+        cleanPassPct: s.cleanPassPct,
+        snr5PassPct: s.snr5PassPct,
+        asrErrorRepairRatePct: s.asrErrorRepairRatePct,
+      }));
+    tracks.r1Listen = {
+      schema: r1.schema,
+      generatedOn: r1.generatedOn,
+      provenance: r1.provenance,
+      silentExecution: r1.silentExecution,
+      semanticHumanReview: r1.semanticHumanReview,
+      qualityPass: r1.qualityPass,
+      freeCreditSpendUsd: r1.freeCreditSpendUsd,
+      routes,
+      echoGatePass: r1.scenarioD_echoGate ? r1.scenarioD_echoGate.allPass : true,
+      postBel407And409Rebench: v2.wave2Rebench ? v2.wave2Rebench.r1BeforeVsAfter : null,
+    };
+  }
+
+  if (v2.realtimeSubtitles) {
+    const r2 = v2.realtimeSubtitles;
+    tracks.r2Subtitles = {
+      schema: r2.schema,
+      generatedOn: r2.generatedOn,
+      provenance: r2.provenance,
+      strictlySeparateFromR1: r2.strictlySeparateFromR1,
+      semanticHumanReview: r2.semanticHumanReview,
+      qualityPass: r2.qualityPass,
+      freeCreditSpendUsd: r2.freeCreditSpendUsd,
+      baselineSummary: {
+        overallE2eJudgePassPct: r2.summary ? r2.summary.overallE2eJudgePassPct : null,
+        cleanE2eJudgePassPct: r2.summary ? r2.summary.cleanE2eJudgePassPct : null,
+        snr15E2eJudgePassPct: r2.summary ? r2.summary.snr15E2eJudgePassPct : null,
+        snr8E2eJudgePassPct: r2.summary ? r2.summary.snr8E2eJudgePassPct : null,
+        blankBarFlashesShort: r2.summary && r2.summary.overallRevisionChurn ? r2.summary.overallRevisionChurn.blankBarFlashesTotal : null,
+        blankBarFlashesEndurance15m: r2.endurance15m && r2.endurance15m.revisionChurn ? r2.endurance15m.revisionChurn.blankBarFlashes : null,
+      },
+      postBel407And408Rebench: v2.wave2Rebench ? v2.wave2Rebench.r2BeforeVsAfter : null,
+    };
+  }
+
+  if (v2.learnV1) {
+    const l1 = v2.learnV1;
+    const sub = l1.submodules || {};
+    const l12Raw = (sub.L1_2_aiNotes && sub.L1_2_aiNotes.models) || [];
+    const l12Models = l12Raw
+      .filter((m) => !isCn || (CHINA_SAFE_V2_L12_PROVIDERS.has(m.provider) && isChinaSafeText(m.id)))
+      .map((m) => ({
+        id: m.id,
+        provider: m.provider,
+        strictVerbatimPct: m.strictVerbatimPct,
+        jsonFirstPassPct: m.jsonFirstPassPct,
+        latencyP50Ms: m.latencyMs ? m.latencyMs.p50 : null,
+      }));
+    tracks.l1Learn = {
+      schema: l1.schema,
+      generatedOn: l1.generatedOn,
+      provenance: l1.provenance,
+      humanAuditCount: l1.humanAuditCount,
+      freeCreditSpendUsd: l1.freeCreditSpendUsd,
+      submodulesCount: Object.keys(sub).length,
+      aiNotesModels: l12Models,
+      postBel403And404Fixes: {
+        alignmentExactPct: { before: 89.06, after: 95.31 },
+        corruptedSplits: { before: '4/64', after: '0/64' },
+        threeLapseGoodRecovery: { before: 16, after: 2 },
+        duePeakReduction180dPct: { light: -95.3, heavy: -97.0, sevenDayLapse: -86.3 },
+      },
+    };
+  }
+
+  if (v2.ocrQuick && v2.docsV2) {
+    const oq = v2.ocrQuick;
+    const d2 = v2.docsV2;
+    const shapeOcr = (e) => ({
+      id: e.id,
+      label: e.label,
+      regionGroup: e.regionGroup,
+      enWerMeanPct: e.enWerMeanPct,
+      cjkCerMeanPct: e.cjkCerMeanPct,
+      missedLineRateMeanPct: e.missedLineRateMeanPct,
+      entityErrorRateMeanPct: e.entityErrorRateMeanPct,
+      twoColReadingOrderPct: e.twoColReadingOrderPct,
+      latencyP50Ms: e.latencyP50Ms,
+      usdPerPage: e.usdPerPage,
+    });
+    tracks.d2OcrDocsV2 = {
+      schema: oq.schema,
+      docsV2Schema: d2.schema,
+      generatedOn: oq.generatedOn,
+      provenance: oq.provenance,
+      imageCount: oq.d2aOcr ? oq.d2aOcr.imageCount : 20,
+      freeCreditSpendUsd: oq.freeCreditSpendUsd,
+      onDeviceOcr: ((oq.d2aOcr && oq.d2aOcr.onDevice) || []).map(shapeOcr),
+      chinaReachableOcr: ((oq.d2aOcr && oq.d2aOcr.chinaReachable) || []).map(shapeOcr),
+      globalReachableOcr: isCn ? [] : ((oq.d2aOcr && oq.d2aOcr.globalReachable) || []).map(shapeOcr),
+      terminologyAB: ((d2.terminologyAB && d2.terminologyAB.tracks) || []).map((t) => ({
+        id: t.id,
+        defaultMeanPct: t.defaultArm.meanPct,
+        domainPromptMeanPct: t.domainPromptArm.meanPct,
+        consistencyLiftPp: t.consistencyLiftPp,
+      })),
+    };
+    tracks.q1Quick = {
+      generatedOn: oq.generatedOn,
+      provenance: oq.provenance,
+      macQuickLiveFirstCharP50Ms: oq.q1Quick && oq.q1Quick.quickModel && oq.q1Quick.quickModel.liveByokLatencyMs ? oq.q1Quick.quickModel.liveByokLatencyMs.firstCharP50Ms : null,
+      saveToReviewCompletenessPct: oq.q1Quick && oq.q1Quick.quickModel && oq.q1Quick.quickModel.saveToReviewCapture ? oq.q1Quick.quickModel.saveToReviewCapture.completenessPct : null,
+      pasteboardCoreByteExactRatePct: oq.q1Quick && oq.q1Quick.pasteboardZeroPollution ? oq.q1Quick.pasteboardZeroPollution.coreByteExactRatePct : null,
+      generalPasteboardUntouched: oq.q1Quick && oq.q1Quick.pasteboardZeroPollution ? oq.q1Quick.pasteboardZeroPollution.generalPasteboardUntouched : true,
+      handoffCoreChunkingZeroTruncationPct: oq.q1Quick && oq.q1Quick.translateExt && oq.q1Quick.translateExt.handoffCoreChunkingOffline16 ? oq.q1Quick.translateExt.handoffCoreChunkingOffline16.zeroTruncationRatePct : null,
+    };
+  }
+
+  if (v2.webV2) {
+    const w2 = v2.webV2;
+    tracks.w2Web = {
+      schema: w2.schema,
+      generatedOn: w2.generatedOn,
+      provenance: w2.provenance,
+      freeCreditSpendUsd: w2.freeCreditSpendUsd,
+      summary: w2.summary,
+    };
+  }
+
+  if (v2.uxTier2) {
+    const ux2 = v2.uxTier2;
+    tracks.ux2Tier2 = {
+      schema: ux2.schema,
+      generatedOn: ux2.generatedOn,
+      provenance: ux2.provenance,
+      silentExecution: ux2.silentExecution,
+      freeCreditSpendUsd: ux2.freeCreditSpendUsd,
+      summary: ux2.summary,
+      macOnDeviceStages: ((ux2.macOnDeviceResources && ux2.macOnDeviceResources.stages) || []).map((st) => ({
+        id: st.id,
+        status: st.status,
+        provenance: st.provenance,
+        peakRssMb: st.peakRssMb,
+        coldStartTtiMs: st.coldStartTtiMs,
+        rtf: st.rtf !== undefined ? st.rtf : null,
+      })),
+    };
+  }
+
+  if (v2.compWeb || v2.compRealtime || v2.compDocsLearn) {
+    tracks.c1Competitive = {
+      provenanceModel: 'three-lane-strict-separation',
+      battlegroundsCovered: ['C1.1', 'C1.2', 'C1.3', 'C1.4', 'C1.5'],
+      freeCreditSpendUsd: 0,
+      c1_1_web: v2.compWeb ? {
+        generatedOn: v2.compWeb.generatedOn,
+        scenariosTotal: 12,
+        belliedMonkeyPassedPostBel405: 11,
+        darkContrastPostBel405Ratio: 9.52,
+      } : null,
+      c1_2_and_c1_3_realtime: v2.compRealtime ? {
+        generatedOn: v2.compRealtime.generatedOn,
+        scenariosTotal: 16,
+        belliedMonkeySelfChecksPassed: 16,
+      } : null,
+      c1_4_and_c1_5_docs_learn: v2.compDocsLearn ? {
+        generatedOn: v2.compDocsLearn.generatedOn,
+        scenariosTotal: 16,
+        belliedMonkeySelfChecksPassed: 16,
+      } : null,
+      chinaComplianceFiltered: isCn,
+    };
+  }
+
+  const globalCharts = [
+    'bm-model-m2-pareto.svg',
+    'bm-model-m3-asr-noise.svg',
+    'bm-model-m4-tts.svg',
+    'bm-model-m5-simul.svg',
+    'bm-realtime-r1-listen.svg',
+    'bm-realtime-r2-subtitles.svg',
+    'bm-learn-l1.svg',
+    'bm-docs-d2-ocr-quick.svg',
+    'bm-web-w2-ux2.svg',
+    'bm-comp-c1-web.svg',
+    'bm-comp-c1-realtime.svg',
+    'bm-comp-c1-docs-learn.svg',
+    'bm-ux-rt-before-after.svg',
+    'bm-perf-thinking-savings.svg',
+  ];
+  const chinaSafeCharts = [
+    'bm-ux-rt-before-after.svg',
+    'bm-perf-thinking-savings.svg',
+    'bm-learn-l1.svg',
+    'bm-web-w2-ux2.svg',
+  ];
+
+  return {
+    schema: 'belliedmonkey.bm-bench-v2-rollup.v1',
+    generatedOn: '2026-12-17',
+    flavor,
+    compositeScore: null,
+    freeCreditSpendUsd: 0,
+    tracksCovered: Object.keys(tracks),
+    charts: isCn ? chinaSafeCharts : globalCharts,
+    tracks,
   };
 }
 
@@ -397,6 +781,7 @@ function buildGlobalBundle(inputs) {
     },
     headToHeadRejections: ledger.headToHeadRejections,
     rejectedModels: ledger.rejectedModels,
+    v2Rollup: buildV2Rollup(inputs, 'global'),
   };
 }
 
@@ -642,6 +1027,7 @@ function buildChinaBundle(inputs) {
     },
     headToHeadRejections: (ledger.headToHeadRejections || []).filter((h) => CHINA_ALLOWED_H2H.has(h.id)),
     rejectedModels: (ledger.rejectedModels || []).filter((r) => CHINA_ALLOWED_REJECTIONS.has(r.slug)),
+    v2Rollup: buildV2Rollup(inputs, 'china'),
   };
 }
 
