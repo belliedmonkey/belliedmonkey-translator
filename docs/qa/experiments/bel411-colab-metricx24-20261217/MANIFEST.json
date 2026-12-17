@@ -1,0 +1,26 @@
+{
+  "schema": "belliedmonkey.experiment-manifest.v1",
+  "id": "bel411-colab-metricx24-20261217",
+  "date": "2026-12-17",
+  "linear": "BEL-411",
+  "parentLinear": "BEL-410",
+  "provenance": "self-measured",
+  "freeCreditSpendUsd": 0,
+  "cashApiCostUsd": 0,
+  "colabCuConsumed": 0.19,
+  "semanticHumanReview": 40,
+  "qualityPass": false,
+  "scripts": [
+    "eval/colab/check_license.py",
+    "eval/colab/probe_ultra_env.py",
+    "eval/colab/pack_bm_bench_mt.py",
+    "eval/colab/score_metricx24_colab.py",
+    "eval/colab/reconcile_neural_vs_human.py",
+    "eval/colab/train_checkpoint_template.py"
+  ],
+  "artifacts": [
+    "REPORT.md",
+    "result.json",
+    "ultra-env-probe.json"
+  ]
+}

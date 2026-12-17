@@ -1,0 +1,47 @@
+{
+  "schema": "belliedmonkey.colab-license-policy.v1",
+  "updatedOn": "2026-12-17",
+  "owner": "BEL-411",
+  "commercialShippableLicenses": [
+    "Apache-2.0",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "CC0-1.0",
+    "CC-BY-4.0",
+    "Unlicense",
+    "OFL-1.1"
+  ],
+  "researchEvalOnlyLicenses": [
+    "CC-BY-SA-4.0",
+    "CC-BY-NC-4.0",
+    "CC-BY-NC-SA-4.0",
+    "OGL-UK-3.0",
+    "Gemma-Terms"
+  ],
+  "forbiddenForTrainingSources": [
+    "gemini_api_output",
+    "ai_studio_output",
+    "openai_api_output",
+    "anthropic_api_output",
+    "user_private_data",
+    "unverified_scrape"
+  ],
+  "forbiddenLicensesForCommercialShippable": [
+    "CC-BY-NC-4.0",
+    "CC-BY-NC-SA-4.0",
+    "CC-BY-NC-ND-4.0",
+    "GPL-3.0-incompatible-proprietary",
+    "Research-Only",
+    "Unknown"
+  ],
+  "chinaComplianceForbiddenSubstrings": [
+    "ChatGPT",
+    "OpenAI",
+    "Claude",
+    "api.openai",
+    "api.anthropic",
+    "supabase.co"
+  ]
+}

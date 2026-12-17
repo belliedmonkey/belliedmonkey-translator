@@ -1,0 +1,434 @@
+{
+  "schema": "belliedmonkey.bel411-neural-calibration.v1",
+  "packCounts": {
+    "m2Records": 972,
+    "m2bRecords": 128,
+    "totalRecords": 1100,
+    "uniqueNonEmptyPairs": 893,
+    "humanAnchoredRecords": 40
+  },
+  "colabMeta": {
+    "timestampUtc": "2026-12-17T03:47:42Z",
+    "gpuName": "NVIDIA L4",
+    "gpuVramGb": 22.03,
+    "pairCount": 893,
+    "models": {
+      "metricx24_large_qe": {
+        "modelId": "google/metricx-24-hybrid-large-v2p6-bfloat16",
+        "tokenizer": "google/mt5-xl",
+        "license": "Apache-2.0",
+        "mode": "qe_reference_free",
+        "scale": "0_to_25_lower_is_better",
+        "dtype": "torch.bfloat16",
+        "batchSize": 16,
+        "maxInputLength": 1536,
+        "loadSec": 18.3,
+        "elapsedSec": 10.63,
+        "pairsPerSec": 84.01,
+        "sanityGoodVsBad": [
+          0.3262,
+          8.625
+        ]
+      },
+      "metricx24_xl_qe": {
+        "modelId": "google/metricx-24-hybrid-xl-v2p6-bfloat16",
+        "tokenizer": "google/mt5-xl",
+        "license": "Apache-2.0",
+        "mode": "qe_reference_free",
+        "scale": "0_to_25_lower_is_better",
+        "dtype": "torch.bfloat16",
+        "batchSize": 8,
+        "maxInputLength": 1536,
+        "loadSec": 29.15,
+        "elapsedSec": 26.1,
+        "pairsPerSec": 34.21,
+        "sanityGoodVsBad": [
+          0.7969,
+          12.125
+        ]
+      }
+    }
+  },
+  "evaluators": {
+    "metricx24_large_qe": {
+      "humanCalibration": {
+        "n": 40,
+        "humanPassCount": 24,
+        "humanFailCount": 16,
+        "meanErrorOnHumanPass": 2.1776,
+        "meanErrorOnHumanFail": 5.7524,
+        "rocAuc": 0.8307,
+        "pearsonR": 0.4812,
+        "spearmanRho": 0.5614,
+        "bestThresholdOnly": {
+          "threshold": 3.5469,
+          "agreement": 0.8,
+          "agreementCount": "32/40",
+          "defectTpr": 0.6875,
+          "defectTprCount": "11/16",
+          "fpr": 0.125,
+          "fprCount": "3/24"
+        },
+        "bestThresholdOrEntityCheck": {
+          "threshold": 3.5469,
+          "agreement": 0.825,
+          "agreementCount": "33/40",
+          "defectTpr": 0.8125,
+          "defectTprCount": "13/16",
+          "fpr": 0.1667,
+          "fprCount": "4/24"
+        }
+      },
+      "M2": {
+        "suite": "M2",
+        "modelLevelSpearmanVsDualJudge": 0.8984,
+        "models": [
+          {
+            "modelId": "dashscope-qwen-plus",
+            "n": 108,
+            "meanMetricXError": 2.2503,
+            "se": 0.132,
+            "dualJudgePassRate": 0.7685,
+            "byContractMean": {
+              "P_CORRECT": 2.6793,
+              "P_PAGE": 2.005,
+              "P_SEG_PROMPT": 2.1285
+            }
+          },
+          {
+            "modelId": "openrouter-gemini-3.7-flash",
+            "n": 108,
+            "meanMetricXError": 2.3401,
+            "se": 0.1432,
+            "dualJudgePassRate": 0.8981,
+            "byContractMean": {
+              "P_CORRECT": 2.3114,
+              "P_PAGE": 2.377,
+              "P_SEG_PROMPT": 2.2869
+            }
+          },
+          {
+            "modelId": "dashscope-qwen3.8-flash",
+            "n": 108,
+            "meanMetricXError": 2.4905,
+            "se": 0.1516,
+            "dualJudgePassRate": 0.75,
+            "byContractMean": {
+              "P_CORRECT": 2.979,
+              "P_PAGE": 2.3456,
+              "P_SEG_PROMPT": 1.9481
+            }
+          },
+          {
+            "modelId": "deepseek-v4-flash",
+            "n": 108,
+            "meanMetricXError": 2.5578,
+            "se": 0.1413,
+            "dualJudgePassRate": 0.7407,
+            "byContractMean": {
+              "P_CORRECT": 2.9303,
+              "P_PAGE": 2.5346,
+              "P_SEG_PROMPT": 1.8826
+            }
+          },
+          {
+            "modelId": "dashscope-qwen3.8-max",
+            "n": 108,
+            "meanMetricXError": 2.5876,
+            "se": 0.1943,
+            "dualJudgePassRate": 0.7593,
+            "byContractMean": {
+              "P_CORRECT": 2.6461,
+              "P_PAGE": 2.343,
+              "P_SEG_PROMPT": 3.2046
+            }
+          },
+          {
+            "modelId": "openrouter-gemini-3.1-flash-lite",
+            "n": 108,
+            "meanMetricXError": 3.0123,
+            "se": 0.3179,
+            "dualJudgePassRate": 0.7407,
+            "byContractMean": {
+              "P_CORRECT": 3.5943,
+              "P_PAGE": 2.452,
+              "P_SEG_PROMPT": 3.5291
+            }
+          },
+          {
+            "modelId": "anthropic-claude-haiku-4-5",
+            "n": 108,
+            "meanMetricXError": 3.1083,
+            "se": 0.2558,
+            "dualJudgePassRate": 0.7407,
+            "byContractMean": {
+              "P_CORRECT": 3.3116,
+              "P_PAGE": 2.5589,
+              "P_SEG_PROMPT": 4.3503
+            }
+          },
+          {
+            "modelId": "qwencloud-qwen3.7-plus",
+            "n": 108,
+            "meanMetricXError": 3.4241,
+            "se": 0.4399,
+            "dualJudgePassRate": 0.7315,
+            "byContractMean": {
+              "P_CORRECT": 3.0452,
+              "P_PAGE": 2.2558,
+              "P_SEG_PROMPT": 7.6866
+            }
+          },
+          {
+            "modelId": "openrouter-gpt-5-mini",
+            "n": 108,
+            "meanMetricXError": 5.8329,
+            "se": 0.7059,
+            "dualJudgePassRate": 0.6852,
+            "byContractMean": {
+              "P_CORRECT": 11.6413,
+              "P_PAGE": 2.7597,
+              "P_SEG_PROMPT": 3.4355
+            }
+          }
+        ]
+      },
+      "M2b_realSA_v2": {
+        "suite": "M2b_realSA_v2",
+        "modelLevelSpearmanVsDualJudge": 0.8,
+        "models": [
+          {
+            "modelId": "openrouter-gemini-3.7-flash",
+            "n": 32,
+            "meanMetricXError": 1.787,
+            "se": 0.1742,
+            "dualJudgePassRate": 0.9375,
+            "byContractMean": {
+              "P_CORRECT": 1.787
+            }
+          },
+          {
+            "modelId": "dashscope-qwen-plus",
+            "n": 32,
+            "meanMetricXError": 1.9285,
+            "se": 0.1944,
+            "dualJudgePassRate": 0.8125,
+            "byContractMean": {
+              "P_CORRECT": 1.9285
+            }
+          },
+          {
+            "modelId": "dashscope-qwen3.8-max",
+            "n": 32,
+            "meanMetricXError": 2.2274,
+            "se": 0.3703,
+            "dualJudgePassRate": 0.875,
+            "byContractMean": {
+              "P_CORRECT": 2.2274
+            }
+          },
+          {
+            "modelId": "deepseek-v4-flash",
+            "n": 32,
+            "meanMetricXError": 2.4586,
+            "se": 0.3539,
+            "dualJudgePassRate": 0.75,
+            "byContractMean": {
+              "P_CORRECT": 2.4586
+            }
+          }
+        ]
+      }
+    },
+    "metricx24_xl_qe": {
+      "humanCalibration": {
+        "n": 40,
+        "humanPassCount": 24,
+        "humanFailCount": 16,
+        "meanErrorOnHumanPass": 2.3561,
+        "meanErrorOnHumanFail": 4.23,
+        "rocAuc": 0.7734,
+        "pearsonR": 0.4733,
+        "spearmanRho": 0.4642,
+        "bestThresholdOnly": {
+          "threshold": 3.2344,
+          "agreement": 0.725,
+          "agreementCount": "29/40",
+          "defectTpr": 0.5625,
+          "defectTprCount": "9/16",
+          "fpr": 0.1667,
+          "fprCount": "4/24"
+        },
+        "bestThresholdOrEntityCheck": {
+          "threshold": 3.2344,
+          "agreement": 0.75,
+          "agreementCount": "30/40",
+          "defectTpr": 0.6875,
+          "defectTprCount": "11/16",
+          "fpr": 0.2083,
+          "fprCount": "5/24"
+        }
+      },
+      "M2": {
+        "suite": "M2",
+        "modelLevelSpearmanVsDualJudge": 0.8984,
+        "models": [
+          {
+            "modelId": "dashscope-qwen-plus",
+            "n": 108,
+            "meanMetricXError": 2.2722,
+            "se": 0.1073,
+            "dualJudgePassRate": 0.7685,
+            "byContractMean": {
+              "P_CORRECT": 2.4555,
+              "P_PAGE": 2.1514,
+              "P_SEG_PROMPT": 2.2682
+            }
+          },
+          {
+            "modelId": "openrouter-gemini-3.7-flash",
+            "n": 108,
+            "meanMetricXError": 2.3636,
+            "se": 0.1281,
+            "dualJudgePassRate": 0.8981,
+            "byContractMean": {
+              "P_CORRECT": 2.0948,
+              "P_PAGE": 2.5234,
+              "P_SEG_PROMPT": 2.4214
+            }
+          },
+          {
+            "modelId": "dashscope-qwen3.8-flash",
+            "n": 108,
+            "meanMetricXError": 2.5794,
+            "se": 0.1286,
+            "dualJudgePassRate": 0.75,
+            "byContractMean": {
+              "P_CORRECT": 2.774,
+              "P_PAGE": 2.5628,
+              "P_SEG_PROMPT": 2.24
+            }
+          },
+          {
+            "modelId": "deepseek-v4-flash",
+            "n": 108,
+            "meanMetricXError": 2.6491,
+            "se": 0.1246,
+            "dualJudgePassRate": 0.7407,
+            "byContractMean": {
+              "P_CORRECT": 2.8408,
+              "P_PAGE": 2.6927,
+              "P_SEG_PROMPT": 2.1345
+            }
+          },
+          {
+            "modelId": "dashscope-qwen3.8-max",
+            "n": 108,
+            "meanMetricXError": 2.9422,
+            "se": 0.2545,
+            "dualJudgePassRate": 0.7593,
+            "byContractMean": {
+              "P_CORRECT": 2.6339,
+              "P_PAGE": 2.5883,
+              "P_SEG_PROMPT": 4.6207
+            }
+          },
+          {
+            "modelId": "openrouter-gemini-3.1-flash-lite",
+            "n": 108,
+            "meanMetricXError": 2.9615,
+            "se": 0.2715,
+            "dualJudgePassRate": 0.7407,
+            "byContractMean": {
+              "P_CORRECT": 3.0936,
+              "P_PAGE": 2.6635,
+              "P_SEG_PROMPT": 3.5911
+            }
+          },
+          {
+            "modelId": "anthropic-claude-haiku-4-5",
+            "n": 108,
+            "meanMetricXError": 3.1155,
+            "se": 0.2404,
+            "dualJudgePassRate": 0.7407,
+            "byContractMean": {
+              "P_CORRECT": 2.7999,
+              "P_PAGE": 2.728,
+              "P_SEG_PROMPT": 4.9093
+            }
+          },
+          {
+            "modelId": "qwencloud-qwen3.7-plus",
+            "n": 108,
+            "meanMetricXError": 3.4632,
+            "se": 0.4271,
+            "dualJudgePassRate": 0.7315,
+            "byContractMean": {
+              "P_CORRECT": 2.6244,
+              "P_PAGE": 2.5343,
+              "P_SEG_PROMPT": 7.9275
+            }
+          },
+          {
+            "modelId": "openrouter-gpt-5-mini",
+            "n": 108,
+            "meanMetricXError": 5.7646,
+            "se": 0.6668,
+            "dualJudgePassRate": 0.6852,
+            "byContractMean": {
+              "P_CORRECT": 10.2517,
+              "P_PAGE": 3.0687,
+              "P_SEG_PROMPT": 4.8778
+            }
+          }
+        ]
+      },
+      "M2b_realSA_v2": {
+        "suite": "M2b_realSA_v2",
+        "modelLevelSpearmanVsDualJudge": 0.8,
+        "models": [
+          {
+            "modelId": "openrouter-gemini-3.7-flash",
+            "n": 32,
+            "meanMetricXError": 1.8939,
+            "se": 0.2327,
+            "dualJudgePassRate": 0.9375,
+            "byContractMean": {
+              "P_CORRECT": 1.8939
+            }
+          },
+          {
+            "modelId": "dashscope-qwen-plus",
+            "n": 32,
+            "meanMetricXError": 1.9434,
+            "se": 0.2861,
+            "dualJudgePassRate": 0.8125,
+            "byContractMean": {
+              "P_CORRECT": 1.9434
+            }
+          },
+          {
+            "modelId": "dashscope-qwen3.8-max",
+            "n": 32,
+            "meanMetricXError": 2.2114,
+            "se": 0.3239,
+            "dualJudgePassRate": 0.875,
+            "byContractMean": {
+              "P_CORRECT": 2.2114
+            }
+          },
+          {
+            "modelId": "deepseek-v4-flash",
+            "n": 32,
+            "meanMetricXError": 2.8832,
+            "se": 0.3703,
+            "dualJudgePassRate": 0.75,
+            "byContractMean": {
+              "P_CORRECT": 2.8832
+            }
+          }
+        ]
+      }
+    }
+  }
+}
