@@ -174,8 +174,8 @@ node -e 'const {api,apps}=require("./scripts/lib/asc-client.js");(async()=>{
 仅面向**国际版**（`com.belliedmonkeytranslator`，Universal `arm64 + x86_64`，Developer ID 签名 + Apple 公证装订）；中国版（`com.belliedmonkeytranslator.cn`）仅走 Mac App Store，不发直装 DMG。
 
 - **打包与公证门禁**：必须通过 `scripts/build-mac-dmg.js --tag v<版本> --notarize`（自动运行 `assertMacDmgShippable` 校验卷标布局、`/Applications` 替身、`MTDistributionChannel=direct`、Universal 双架构、深度 `codesign`、`xcrun stapler validate`、`spctl`、`.appex` 与后端注入，并在结束后把 `safari-project` 恢复回 MAS 模式并注销临时 `pluginkit`/`lsregister` 条目）。
-- **跨仓发布顺序（硬红线）**：**必须先经用户授权执行 `scripts/gh-release.js --dmg <dmg> --apply` 且回读 `releases/latest/download/belliedmonkey-translator-macos.dmg` HTTP 200 与 `.sha256` 一致后，再推送国际官网**；严禁在资产未上线前暴露 `/download/mac` 入口。
-- **隐私口径核对**：v1 直装 DMG 不新增后台自动更新轮询或新遥测键（Apple Web OAuth 复用现有 Supabase 登录通道），因此无需修改隐私页；若后续引入自动更新检查（`BEL-424`），须按 §2 同版更新隐私说明。
+- **跨仓发布顺序（硬红线）**：**必须先经用户授权执行 `scripts/gh-release.js --dmg <dmg> --apply` 且回读 `releases/latest/download/belliedmonkey-translator-macos.dmg` HTTP 200 与 `.sha256` 一致后，再同步推送国际官网（含 `mac-latest.json`）**；严禁在资产未上线前暴露 `/download/mac` 或抬高 `mac-latest.json` 的 `version`。
+- **版本检查与隐私口径（`BEL-424`）**：仅国际版直装 DMG（`MTDistributionChannel=direct` 且非 china flavor）会向 `https://belliedmonkey.cc/mac-latest.json` 发无认证只读 GET 检查最新版本（手动或每 24h 启动检查，设置可关）；不发送账号/安装 ID/Cookie/用户内容，不静默下载或安装；Mac App Store、iOS 与中国版零 UI、零请求。该机制已按 §2 随同版写入国际官网 13 语种 `privacy.html` 与 `llms.txt`。每次发新 DMG 版本时须同步更新 `mac-latest.json` 的 `version` / `notesUrl` / `sha256` / `publishedAt` 并验证 `HTTP 200` + `Access-Control-Allow-Origin: *`。
 - **真机验收要求**：按 `docs/verification-spec.md` §2.0（单机单份），带 `com.apple.quarantine` 验证 Gatekeeper 通过、拖入 Applications 后 `pluginkit` 仅 1 条且 Safari 无需「允许未签名扩展」、Apple Web OAuth 正常唤起、并通过 `verify-app` 音画实录（Stage A + Stage B）。
 
 ## 3. 商店文案

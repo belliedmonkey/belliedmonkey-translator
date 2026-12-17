@@ -4604,5 +4604,44 @@
   },
   "grant_manual_paste_blocked": {
     "message": "Os tokens de crédito gratuito são emitidos automaticamente e não podem ser colados aqui. Use o crédito gratuito na Configuração rápida ou insira sua própria chave de API."
+  },
+  "mac_update_check": {
+    "message": "Verificar atualizações"
+  },
+  "mac_update_checking": {
+    "message": "Verificando atualizações…"
+  },
+  "mac_update_up_to_date": {
+    "message": "Você está na versão mais recente (v{v})"
+  },
+  "mac_update_available": {
+    "message": "Nova versão disponível: v{v}"
+  },
+  "mac_update_download": {
+    "message": "Baixar atualização"
+  },
+  "mac_update_notes": {
+    "message": "Notas da versão"
+  },
+  "mac_update_dismiss": {
+    "message": "Ignorar esta versão"
+  },
+  "mac_update_auto": {
+    "message": "Verificar atualizações ao iniciar"
+  },
+  "mac_update_privacy": {
+    "message": "Consulta apenas o número da versão mais recente em belliedmonkey.cc — nenhuma conta, ID de instalação ou conteúdo é enviado."
+  },
+  "mac_update_err_timeout": {
+    "message": "Tempo esgotado ao verificar atualizações. Tente novamente."
+  },
+  "mac_update_err_network": {
+    "message": "Não foi possível alcançar o servidor de atualizações. Verifique sua conexão e tente novamente."
+  },
+  "mac_update_err_http": {
+    "message": "Falha ao verificar atualizações (HTTP {code}). Tente novamente."
+  },
+  "mac_update_err_invalid": {
+    "message": "O manifesto de atualização é inválido. Tente novamente."
   }
 }

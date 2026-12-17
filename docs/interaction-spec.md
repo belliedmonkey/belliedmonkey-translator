@@ -2872,5 +2872,20 @@ App（iPhone / iPad / Mac）与浏览器扩展（桌面 Chrome / Firefox / Safar
    - 文档列表加载防并发竞态，避免免责说明与空状态重复渲染；
    - App 壳 `html` 根画布与首帧内联样式同步支持深色暖棕底（`#2a211c`），窄屏滚动超出一屏不露浅米色底。
 
+## 国际版 Mac 直装 DMG 轻量版本检查（BEL-424 · 2026-12-17）
+
+覆盖全部三形态（窄 `< 720px` 分屏/缩窗；宽 `≥ 720px` 触控与 Mac 指针），仅在国际版直装 DMG（`window.__mtDistributionChannel === 'direct'` 且非 china flavor）下可见，Mac App Store、iOS 与中国版保持 `hidden`：
+
+1. **设置 → 关于 → 版本（`#sec-about` → `#sec-version` → `#mac-update-box`）**：
+   - 在当前版本号与简介下方展示轻量更新区：
+     - **「检查更新」按钮**（`#mac-update-check`，次级按钮 `.secondary`，触控形态命中区 ≥44pt）：在途立即禁用并切换为「正在检查…」（UX-02/04），避免重复点击并发；
+     - **状态回显行**（`#mac-update-status`，`role="status" aria-live="polite"`）：明确区分「当前已是最新版本（vX.Y.Z）」、「发现新版本 vX.Y.Z」（同时展开「下载更新」`#mac-update-download` 与「更新说明」`#mac-update-notes` 按钮，走系统浏览器打开）、以及具名失败原因（超时 / 网络不可用 / HTTP 状态码 / 清单格式异常，UX-03）；
+     - **「启动时自动检查更新」开关**（`#mac-update-auto`）：直装版默认开启，每次冷启最多每 24 小时静默检查一次；关闭后不再在启动期发任何请求，仅保留手动「检查更新」；
+     - **一句隐私说明**（`#mac-update-privacy`）：明确告知「仅向 belliedmonkey.cc 读取最新版本号，不发送账号、安装 ID 或任何使用内容」，并与 `belliedmonkey.cc/privacy.html`（13 语种）同版上线。
+2. **首页非阻塞新版本提示条（`#signed-in` → `#mac-update-banner`）**：
+   - 位于 `#engine-status` 下方、主角双卡 `.heroes` 之上，默认 `hidden`，仅当直装版检测到 `latest > current` 且用户未忽略该版本时展示；
+   - 使用低噪单行卡片与次级/文字按钮（「下载更新」`.secondary` + 「忽略此版本」`.link`），**绝不使用实心主按钮**（严守首页 J03 折叠线以内实心 CTA 仅有听译/字幕两位主角），不弹窗、不抢焦点；
+   - 窄屏（`<720px`）文字与按钮自动纵排折行无溢出；浅色与暖棕深色（`#2a211c`）下对比度均满足 WCAG AA。
+
 
 

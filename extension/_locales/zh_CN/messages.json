@@ -4605,5 +4605,44 @@
   },
   "grant_manual_paste_blocked": {
     "message": "免费额度令牌由系统自动发放，不能手填到这里；请改用「一键」里的免费额度，或填入自己的 API Key。"
+  },
+  "mac_update_check": {
+    "message": "检查更新"
+  },
+  "mac_update_checking": {
+    "message": "正在检查更新…"
+  },
+  "mac_update_up_to_date": {
+    "message": "当前已是最新版本（v{v}）"
+  },
+  "mac_update_available": {
+    "message": "发现新版本 v{v}"
+  },
+  "mac_update_download": {
+    "message": "下载更新"
+  },
+  "mac_update_notes": {
+    "message": "更新说明"
+  },
+  "mac_update_dismiss": {
+    "message": "忽略此版本"
+  },
+  "mac_update_auto": {
+    "message": "启动时自动检查更新"
+  },
+  "mac_update_privacy": {
+    "message": "仅向 belliedmonkey.cc 读取最新版本号，不发送账号、安装 ID 或任何使用内容。"
+  },
+  "mac_update_err_timeout": {
+    "message": "检查更新超时，请稍后重试。"
+  },
+  "mac_update_err_network": {
+    "message": "连不上更新服务器，检查网络后重试。"
+  },
+  "mac_update_err_http": {
+    "message": "检查更新失败（HTTP {code}），请稍后重试。"
+  },
+  "mac_update_err_invalid": {
+    "message": "版本清单格式异常，请稍后重试。"
   }
 }

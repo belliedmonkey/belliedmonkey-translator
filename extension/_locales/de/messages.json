@@ -4604,5 +4604,44 @@
   },
   "grant_manual_paste_blocked": {
     "message": "Gratisguthaben-Tokens werden automatisch vergeben und können hier nicht eingefügt werden. Nutze das Gratisguthaben in der Schnelleinrichtung oder gib deinen eigenen API-Schlüssel ein."
+  },
+  "mac_update_check": {
+    "message": "Nach Updates suchen"
+  },
+  "mac_update_checking": {
+    "message": "Suche nach Updates…"
+  },
+  "mac_update_up_to_date": {
+    "message": "Du verwendest die neueste Version (v{v})"
+  },
+  "mac_update_available": {
+    "message": "Neue Version verfügbar: v{v}"
+  },
+  "mac_update_download": {
+    "message": "Update herunterladen"
+  },
+  "mac_update_notes": {
+    "message": "Versionshinweise"
+  },
+  "mac_update_dismiss": {
+    "message": "Diese Version überspringen"
+  },
+  "mac_update_auto": {
+    "message": "Beim Start nach Updates suchen"
+  },
+  "mac_update_privacy": {
+    "message": "Liest nur die neueste Versionsnummer von belliedmonkey.cc — kein Konto, keine Installations-ID und keine Nutzerinhalte werden gesendet."
+  },
+  "mac_update_err_timeout": {
+    "message": "Zeitüberschreitung bei der Update-Prüfung. Bitte erneut versuchen."
+  },
+  "mac_update_err_network": {
+    "message": "Update-Server nicht erreichbar. Verbindung prüfen und erneut versuchen."
+  },
+  "mac_update_err_http": {
+    "message": "Update-Prüfung fehlgeschlagen (HTTP {code}). Bitte erneut versuchen."
+  },
+  "mac_update_err_invalid": {
+    "message": "Update-Manifest ist ungültig. Bitte erneut versuchen."
   }
 }
