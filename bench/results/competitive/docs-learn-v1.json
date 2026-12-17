@@ -1,0 +1,1243 @@
+{
+  "schema": "belliedmonkey.bm-bench-comp-docs-learn.v1",
+  "generatedOn": "2026-12-17",
+  "benchVersion": "2.0.0-wave3",
+  "suite": "BM-Comp",
+  "battlegrounds": [
+    "C1.4",
+    "C1.5"
+  ],
+  "taxonomyNote": "Wave 3 assigns C1.4 to Document PDF/OCR Translation (aligned with BM-Docs, previously numbered C1.2 in the Wave 1 master protocol before Wave 2 split Realtime into C1.2 Listen + C1.3 Subtitles) and keeps C1.5 as Foreign-Language Learning Loop (aligned with BM-Learn L1), while preserving frozen Wave 1 competitive-protocol.md and vendor-reported-paid-v1.json immutable.",
+  "compositeScore": null,
+  "qualityPass": false,
+  "semanticHumanReview": 0,
+  "freeCreditSpendUsd": 0,
+  "costUsd": 0,
+  "environment": {
+    "appVersion": "1.23.7",
+    "gitRevision": "2d956dc55953d5e053d619f35b7ddf95ac1e5438",
+    "os": "darwin 27.0.0 (arm64)",
+    "nodeVersion": "v26.10.0",
+    "browser": "Google Chrome 159.0.8154.107",
+    "hardware": "Apple M2 Pro (12 cores)"
+  },
+  "dataset": {
+    "path": "eval/bench/datasets/competitive-docs-learn-v1.json",
+    "id": "competitive-docs-learn-v1",
+    "setVersion": "1.0.0",
+    "scenarioCount": 16,
+    "c14Count": 8,
+    "c15Count": 8,
+    "itemsSha256": "de91048effa4379439b162cedc07df5796ec98f1349db78ac373d575f27e2f66",
+    "linkedSourceDatasets": {
+      "docsFrozenSet": {
+        "manifestPath": "eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json",
+        "datasetId": "bel251-lp-documents-20261208-v2",
+        "license": "Open Government Licence v3.0",
+        "datasetSha256": "fe695b5f7db5a35fa384e04457908edb4d26b62cbbc7ff2fe7db7cb67a6c881a",
+        "totalCatalogDocs": 4,
+        "docIds": [
+          "ofsted-childrens-homes-consultation-outcome-2015-docx",
+          "ofsted-childrens-homes-consultation-outcome-2015-pdf",
+          "tna-ogl-information-provider-guidance-pdf",
+          "dwp-leaders-guide-on-accessibility-v0.1-docx"
+        ]
+      },
+      "learnPublicSet": {
+        "manifestPath": "eval/bench/datasets/learn-public-v1.json",
+        "datasetId": "learn-public-v1",
+        "license": "CC0-1.0",
+        "datasetSha256": "3e7cc968d2c85861f6f395e0752aed6af2e3801b62533ba7503deafe8409a344",
+        "itemsSha256": "5481c456d272f66e7af53d9558f41524973ba778b4623f49fe5c60c3a2028a4d",
+        "alignPairs": 64,
+        "noteSentences": 24
+      }
+    }
+  },
+  "selfMeasured": {
+    "provenance": "self-measured",
+    "verifiedSourceLedgers": {
+      "docsV1": {
+        "path": "bench/results/docs-v1.json",
+        "ledgerSha256": "cb60061946e19a9c21a6e70e7f35c7a34ee3c337d145afc373c2e60892ae6f34",
+        "liveVerifiedDocs": 3,
+        "totalCatalogDocs": 4,
+        "totalExtractedUnits": 973,
+        "sampleCount": 16
+      },
+      "learnV1": {
+        "path": "bench/results/learn-v1.json",
+        "ledgerSha256": "02d2a8a662ad59e4e44c3fafb11299d6d1656a16b08d921d67cbe81aca0dafce",
+        "datasetItemsSha256": "5481c456d272f66e7af53d9558f41524973ba778b4623f49fe5c60c3a2028a4d",
+        "aiNotesModelsMeasured": 6
+      },
+      "bel403404AfterOffline": {
+        "path": "docs/qa/experiments/bel403-404-learn-fixes-20261216/after-offline.json",
+        "ledgerSha256": "c5e8be83d331e34430c4bebdc7d3dabae02ab94a9308902b111342a9c379d00d",
+        "exactMatchRatePct": 95.31,
+        "corruptedSplitCount": 0,
+        "goodRepsToOneDay": 2
+      },
+      "bel403404Report": {
+        "evidenceDoc": "docs/qa/experiments/bel403-404-learn-fixes-20261216/REPORT.md",
+        "reportSha256": "d89572b467d1b5e2e8d08c44171928425620ddc29c86409d3d76e3a6a7a5d6bf",
+        "verifiedFromDisk": true
+      }
+    },
+    "belliedMonkey": {
+      "version": "1.23.7",
+      "totalScenarios": 16,
+      "passedScenarios": 16,
+      "documentsSummary": {
+        "battleground": "C1.4",
+        "scenariosPassed": 8,
+        "scenariosTotal": 8,
+        "extractedUnitsTotal": 973,
+        "unitCountParityPct": 100,
+        "tableCellAlignmentPct": 100,
+        "listMarkerPreservationPct": 100,
+        "entityCheckStrictOkPct": 100,
+        "liveMtLatencyP50Ms": 335,
+        "liveMtLatencyP90Ms": 484,
+        "maxLocalFileSizeMb": 30,
+        "localParsingZeroForcedUpload": true,
+        "crossPageGlossaryShipped": false,
+        "localOfflinePdfOcrShipped": false
+      },
+      "learningSummary": {
+        "battleground": "C1.5",
+        "scenariosPassed": 8,
+        "scenariosTotal": 8,
+        "alignExactCount": 61,
+        "alignTotalPairs": 64,
+        "alignExactRatePct": 95.31,
+        "alignCorruptedCount": 0,
+        "aiNotesQwen38MaxStrictGroundedPct": 87.5,
+        "aiNotesDeepseekStrictGroundedPct": 75,
+        "post3LapseGoodRecoveryReps": 2,
+        "sim180dLightPeakDue": 67,
+        "sim180dHeavyPeakDue": 189,
+        "sim180dLapse7dPeakDue": 179,
+        "sim180dLapse7dRecoveryDays": 7,
+        "drivingOfflineCacheHitPct": 100,
+        "drivingSilentStalls": 0,
+        "freeSyncQuotaMb": 50,
+        "sync10kCompressedBytesPerCard": 77.59,
+        "calibratedOnFsrsAnki20k": false
+      },
+      "scenarios": [
+        {
+          "scenarioId": "c14-01-multicolumn-table-spans",
+          "order": 1,
+          "battleground": "C1.4",
+          "surface": "document-translation",
+          "category": "multicolumn-and-table-spans",
+          "title": "Multi-column layout & table ColSpan/RowSpan structural fidelity",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "liveDocxGridSpanVMergeNestedPass": true,
+            "livePdfStructColspanRowspanInferPass": true,
+            "ofstedDocxTables": 14,
+            "ofstedDocxRows": 65,
+            "ofstedDocxCells": 254,
+            "ofstedDocxRowspanSum": 258,
+            "ofstedDocxUnits": 446,
+            "ofstedDocxExtractMs": 41,
+            "ofstedPdfPages": 21,
+            "ofstedPdfStructTables": 14,
+            "ofstedPdfVisibleDataTablePagesMatched": "10/10",
+            "ofstedPdfUnits": 495,
+            "ofstedPdfExtractMs": 149,
+            "liveMtTableCellAlignmentPct": 100,
+            "liveMtUnitCountParityPct": 100,
+            "untaggedTwoColInterleavesObserved": true
+          },
+          "honestGaps": [
+            "HONEST GAP: Untagged multi-column PDFs and line-art tables without PDF structure trees fall back to y-then-x text-item sorting (confirmed live: same-y two-column lines interleave) with no in-place visual PDF re-typesetting."
+          ]
+        },
+        {
+          "scenarioId": "c14-02-numeric-currency-formula-entity",
+          "order": 2,
+          "battleground": "C1.4",
+          "surface": "document-translation",
+          "category": "numeric-currency-formula-fidelity",
+          "title": "Numeric, currency, ratio & scientific formula zero-error fidelity (entity-check.js)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "liveEntityCheckPairsOkPct": 100,
+            "liveEntityMutationCaught": true,
+            "liveNegativeExponentMutationCaught": true,
+            "docsV1SampleCount": 16,
+            "docsV1EntityCheckNoFailPct": 100,
+            "docsV1EntityCheckStrictOkPct": 100,
+            "docsV1ListMarkerPreservationPct": 100,
+            "docsV1LatencyP50Ms": 335,
+            "docsV1LatencyP90Ms": 484,
+            "docsV1LiveMtCostUsd": 0.000731
+          },
+          "honestGaps": [
+            "docs-v1.json live MT check covers 16 stratified units on deepseek-v4-flash with semanticHumanReview=0 and qualityPass=false; dense LaTeX formula visual re-rendering is not built in."
+          ]
+        },
+        {
+          "scenarioId": "c14-03-long-doc-terminology",
+          "order": 3,
+          "battleground": "C1.4",
+          "surface": "document-translation",
+          "category": "long-doc-terminology-consistency",
+          "title": "Long-document cross-page terminology consistency (BEL-338 audit)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "unitSplitCapChars": 1200,
+            "pageMaxUnits": 80,
+            "liveExtractedTotalUnits": 973,
+            "liveMtUnitCountParityPct": 100,
+            "crossPageGlossaryShipped": false,
+            "terminologyTrackingIssue": "BEL-338"
+          },
+          "honestGaps": [
+            "HONEST GAP (BEL-338): BelliedMonkey translates document units statelessly with P_PAGE without cross-page terminology glossary extraction or whole-document memory window (unlike Kimi 200k-2M+ context or DeepL Pro glossaries)."
+          ]
+        },
+        {
+          "scenarioId": "c14-04-free-tier-limits",
+          "order": 4,
+          "battleground": "C1.4",
+          "surface": "document-translation",
+          "category": "free-tier-caps-and-formats",
+          "title": "Free-tier file-size, page/monthly caps, format coverage & output editability",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "appVersion": "1.23.7",
+            "license": "GPL-3.0-or-later",
+            "mandatorySubscriptionUsdPerYear": 0,
+            "maxFileSizeMb": 30,
+            "maxLocalCachedDocs": 50,
+            "monthlyDocQuotaCap": null,
+            "pageCapPerDoc": null,
+            "copyableEditableOutput": true,
+            "supportedFormats": [
+              "pdf",
+              "docx",
+              "txt",
+              "md",
+              "png",
+              "jpeg",
+              "webp"
+            ],
+            "unsupportedFormats": [
+              "pptx",
+              "xlsx",
+              "epub",
+              "doc"
+            ]
+          },
+          "honestGaps": [
+            "HONEST GAP: PPTX, XLSX, EPUB, and legacy OLE .doc are explicitly unsupported in DocCore.sniffKind (whereas Tencent TranSmart and Kimi accept PPTX/XLSX and Immersive Translate handles EPUB)."
+          ]
+        },
+        {
+          "scenarioId": "c14-05-local-parsing-privacy",
+          "order": 5,
+          "battleground": "C1.4",
+          "surface": "document-translation",
+          "category": "local-parsing-privacy",
+          "title": "Local-first parsing & storage without forced cloud upload of raw manuscript",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "zeroNetworkInDocCoreAndReader": true,
+            "isolatedLocalIndexedDbName": "mt-docs",
+            "rawManuscriptNeverUploadedWhole": true,
+            "pageOnDemandTextDispatchOnly": true,
+            "docsNeverSyncedToCloud": true
+          },
+          "honestGaps": []
+        },
+        {
+          "scenarioId": "c14-06-bilingual-reading-layout",
+          "order": 6,
+          "battleground": "C1.4",
+          "surface": "document-translation",
+          "category": "bilingual-reading-and-memory-bridge",
+          "title": "Bilingual side-by-side / interleaved reading view & reading-to-memory bridge",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "viewNodesTableAndNestedTablePreserved": true,
+            "viewNodesListMarkerPreserved": true,
+            "bilingualInterleavedReadingView": true,
+            "docToLearnCapturePerPageCap": 10,
+            "docToLearnCapturePerDocCap": 100,
+            "starBypassCaptureCapVerified": true
+          },
+          "honestGaps": [
+            "Renders structured bilingual HTML reader (paragraphs, tables, lists) rather than exporting a re-typeset downloadable bilingual PDF binary."
+          ]
+        },
+        {
+          "scenarioId": "c14-07-scanned-pdf-ocr",
+          "order": 7,
+          "battleground": "C1.4",
+          "surface": "document-translation",
+          "category": "scanned-pdf-ocr-path",
+          "title": "Scanned PDF & image OCR path, vision gating & honest unmeasured disclosure",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "ocrSystemPromptPresent": true,
+            "emptyTextLayerTriggersVisionByokOcr": true,
+            "freeGrantBlocksOcrDisclosed": true,
+            "macQuickScreenshotAppleVisionOcrPresent": true,
+            "localOfflinePdfOcrEngine": false,
+            "scannedPdfOcrAccuracyStatus": "unmeasured"
+          },
+          "honestGaps": [
+            "HONEST GAP: Scanned PDF pages require a vision-capable BYOK model (blocked on the $0.20 free trial grant), no offline in-browser PDF OCR weights ship (BAN-36), and scanned PDF OCR quality remains unmeasured (docs/baselines/forms/documents.md)."
+          ]
+        },
+        {
+          "scenarioId": "c14-08-china-mainland-reachability",
+          "order": 8,
+          "battleground": "C1.4",
+          "surface": "document-translation",
+          "category": "china-mainland-compliance",
+          "title": "China mainland direct reachability & zero-foreign-brand .com compliance",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "chinaMainlandDirect": true,
+            "globalDirectByokProviders": 11,
+            "chinaDirectByokProviders": 7,
+            "chinaComplianceGatePresent": true
+          },
+          "honestGaps": []
+        },
+        {
+          "scenarioId": "c15-01-capture-friction-zero-step",
+          "order": 9,
+          "battleground": "C1.5",
+          "surface": "language-learning",
+          "category": "capture-friction-zero-step",
+          "title": "Reading/listening to review friction (0-step passive capture & BAN-30 sink invariance)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "manualStepsRequiredOnceEnabled": 0,
+            "optInDefaultOffUx21": true,
+            "ban30ByteIdenticalOnVsOff": true,
+            "ban30ByteIdenticalThrowingStorage": true,
+            "sinkOverheadMsFor24Paragraphs": 3.255,
+            "selfCaptureBlockedPct": 100,
+            "leakedObserversAndTimers": 0
+          },
+          "honestGaps": []
+        },
+        {
+          "scenarioId": "c15-02-bilingual-sentence-alignment",
+          "order": 10,
+          "battleground": "C1.5",
+          "surface": "language-learning",
+          "category": "bilingual-sentence-alignment",
+          "title": "Bilingual sentence alignment accuracy on n=64 CC0-1.0 adversarial corpus (post-BEL-403)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "corpusPairsEvaluatedLive": 64,
+            "exactMatchCountPostBel403": 61,
+            "exactMatchRatePctPostBel403": 95.31,
+            "corruptedSplitCountPostBel403": 0,
+            "corruptedSplitRatePctPostBel403": 0,
+            "safeFallbackCount": 3,
+            "mismatchedSafeFallbackSpecificityPct": 100,
+            "preBel403BaselineExactRatePct": 89.06,
+            "preBel403BaselineCorruptedCount": 4
+          },
+          "honestGaps": [
+            "Minor remaining gap (PROD_SPLIT_MID_SENTENCE_ABBR): mid-sentence abbreviations (Prof., e.g.) safely keep whole (3/64 safe fallback, 0 corrupted splits)."
+          ]
+        },
+        {
+          "scenarioId": "c15-03-original-audio-pointer-replay",
+          "order": 11,
+          "battleground": "C1.5",
+          "surface": "language-learning",
+          "category": "original-audio-pointer-replay",
+          "title": "Original-audio replay via pointer-only media anchors (zero piracy, AGENTS Rule 5)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "pointerOnlyNoPiracyRule5": true,
+            "youtubeAnchorJsonBytes": 54,
+            "podcastAnchorJsonBytes": 67,
+            "thirdPartyMediaBytesHostedOnServer": 0,
+            "supportedAnchorKinds": [
+              "yt",
+              "pod",
+              "doc",
+              "conv",
+              "web"
+            ]
+          },
+          "honestGaps": []
+        },
+        {
+          "scenarioId": "c15-04-ai-notes-grounding",
+          "order": 12,
+          "battleground": "C1.5",
+          "surface": "language-learning",
+          "category": "ai-notes-verbatim-grounding",
+          "title": "AI sentence notes zero-hallucination verbatim grounding (L1.2 n=24 x 6 live models)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "modelsEvaluatedLive": 6,
+            "sentencesPerModel": 24,
+            "jsonFirstPassValidRatePct": 100,
+            "safariUndWrongSideCount": 0,
+            "qwen38MaxStrictGroundedCardPct": 87.5,
+            "qwen38MaxStrictGroundedEntryPct": 97.99,
+            "deepseekV4FlashStrictGroundedCardPct": 75,
+            "deepseekV4FlashStrictGroundedEntryPct": 93.84,
+            "deepseekV4FlashLatencyP50Ms": 1682,
+            "deepseekV4FlashCostPer1kCardsUsd": 0.164,
+            "qwenPlusCnDefaultStrictGroundedCardPct": 45.83
+          },
+          "honestGaps": [
+            "HONEST GAP (PROD_NOTES_GATE_PARTIAL_HALLUCINATION_SLIP): notesMatchSentence uses entries.some(...), allowing 49/144 cards across 6 models to display lemmatized/discontinuous phrases in UI; CN default qwen-plus scored only 45.83% strict verbatim at 6,637ms P50."
+          ]
+        },
+        {
+          "scenarioId": "c15-05-srs-ease-hell-backlog",
+          "order": 13,
+          "battleground": "C1.5",
+          "surface": "language-learning",
+          "category": "srs-ease-hell-and-backlog",
+          "title": "SRS ease-hell recovery & 180-day backlog resilience (post-BEL-404 vs FSRS-6)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "livePost3LapseStabilityDays": 0.15,
+            "livePost3LapseDifficulty": 8.8,
+            "livePost3LapseNextDayR": 0.4954,
+            "liveGoodRepsToRecoverOneDay": 2,
+            "preBel404GoodRepsToRecoverOneDay": 16,
+            "liveFreshCardsAt2xBacklog": 0,
+            "sim180dLightPeakDueBeforeAfter": "1425 -> 67 (-95.3%)",
+            "sim180dHeavyPeakDueBeforeAfter": "6401 -> 189 (-97.0%)",
+            "sim180dLapse7dPeakDueBeforeAfter": "1307 -> 179 (-86.3%)",
+            "sim180dLapse7dRecoveryDays": 7,
+            "calibratedOnFsrsAnki20kRevlogs": false
+          },
+          "honestGaps": [
+            "HONEST GAP: BelliedMonkey 4-rating scheduler has not been empirically calibrated or benchmarked on FSRS-Anki-20k real human revlogs (where Anki FSRS-6 posts Log Loss 0.3460, RMSE bins 0.0653, AUC 0.7034)."
+          ]
+        },
+        {
+          "scenarioId": "c15-06-hands-free-driving-podcast",
+          "order": 14,
+          "battleground": "C1.5",
+          "surface": "language-learning",
+          "category": "hands-free-driving-podcast",
+          "title": "Hands-free driving / commute podcast review (100% offline cache hit, 0 stalls)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "cards20SegmentsSpoken": 221,
+            "cards50SegmentsSpoken": 551,
+            "offlinePlaybackCacheHitPct": 100,
+            "playbackNetworkFetches": 0,
+            "silentStalls": 0,
+            "writeNothingViolations": 0,
+            "stateMachineInvariantsPassed": "6/6",
+            "liveBuildDeckAheadSupersetPass": true
+          },
+          "honestGaps": [
+            "60-minute physical iOS/macOS background AVAudioSession thermal/RSS and CarPlay/lock-screen soak remain physical-device scope."
+          ]
+        },
+        {
+          "scenarioId": "c15-07-free-cross-device-sync-quota",
+          "order": 15,
+          "battleground": "C1.5",
+          "surface": "language-learning",
+          "category": "free-cross-device-sync-quota",
+          "title": "Free cross-device sync ($0/mo, 50 MB server-enforced quota, 10k-card scale)",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "syncPriceUsdPerMonth": 0,
+            "serverHardQuotaMb": 50,
+            "cards10kFullPushMs": 141.53,
+            "cards10kFullPullMs": 460.71,
+            "compressedBytesPerCardAt10k": 77.59,
+            "projectedYearsTo50Mb": 15,
+            "twoDeviceConvergedExact": true,
+            "twoDeviceSilentDataLoss": 0,
+            "ban34IdleLoopFree3Rounds": true,
+            "progressOnlyBypassAt50MbShipped": false
+          },
+          "honestGaps": [
+            "HONEST GAP (PROD_QUOTA_BLOCKS_PROGRESS_REVIEWS_AT_50MB): At the 50 MB hard cap (SQLSTATE 53100), local data stays intact with 0 silent drops and pulls keep working, but prod bt_enforce_quota() & sync.js currently reject progress-only review pushes too."
+          ]
+        },
+        {
+          "scenarioId": "c15-08-china-mainland-reachability",
+          "order": 16,
+          "battleground": "C1.5",
+          "surface": "language-learning",
+          "category": "china-mainland-compliance",
+          "title": "China mainland direct reachability & zero-foreign-brand .com compliance",
+          "provenance": "self-measured",
+          "pass": true,
+          "metrics": {
+            "chinaBackendReady": true,
+            "chinaMainlandDirect": true,
+            "chinaDirectByokProviders": 7,
+            "chinaComplianceGatePresent": true
+          },
+          "honestGaps": []
+        }
+      ]
+    },
+    "competitors": {
+      "status": "pending-manual-browser-capture",
+      "importedCount": 0,
+      "runs": [],
+      "importCommand": "node eval/bench/runners/comp-docs-learn.js --run --import-capture=<path/to/capture.json>",
+      "note": "Zero live competitor browser/app runtime runs were executed in silent offline mode; zero competitor runtime metrics were fabricated. Record black-box manual user-path sessions over the frozen C1.4/C1.5 scenarios and import them via --import-capture <file>."
+    }
+  },
+  "freeTierCapabilityMatrix": {
+    "c14DocumentsOcr": [
+      {
+        "id": "belliedmonkey-docs",
+        "battleground": "C1.4",
+        "name": "BelliedMonkey Translator (Document Reader)",
+        "shortName": "BelliedMonkey v1.23.7",
+        "versionOrTier": "v1.23.7 (Free & Open Source · GPL-3.0)",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "measured",
+        "provenance": "self-measured",
+        "retrievedOn": "2026-12-17",
+        "officialSpecUrl": "https://github.com/belliedmonkey/belliedmonkey-translator",
+        "platforms": [
+          "Safari iOS/macOS",
+          "Chrome",
+          "Firefox",
+          "macOS / iOS App"
+        ],
+        "freeTierCapSummary": "Unlimited monthly docs up to 30 MB / 50 local cached files; $0 subscription via direct BYOK (optional $0.20 signed-in text trial)",
+        "capabilities": {
+          "localParsingNoForcedUpload": true,
+          "tableColRowSpanPreserved": true,
+          "multiColumnVisualPdfReTypeset": false,
+          "bilingualSideBySideOrInterleaved": true,
+          "copyableEditableOutput": true,
+          "freeScannedPdfOcr": false,
+          "longDocCrossPageGlossary": false,
+          "noMonthlyDocCountPaywall": true,
+          "openSourceAuditable": true,
+          "chinaMainlandDirect": true
+        },
+        "selfMeasuredHighlights": {
+          "extractedUnitsVerified": 973,
+          "unitCountParityPct": 100,
+          "tableCellAlignmentPct": 100,
+          "listMarkerPreservationPct": 100,
+          "entityCheckStrictOkPct": 100,
+          "docxSpanAndPdfStructInferVerified": true,
+          "maxFileSizeMb": 30
+        },
+        "notes": "100% local DOCX/PDF/TXT/MD parsing in isolated IndexedDB (mt-docs, never uploaded whole or synced); atomic table-cell units with ColSpan/RowSpan support and direct reading-to-SRS bridge. Honest gaps: no visual multi-column PDF re-typesetting, no cross-page glossary (BEL-338), no PPTX/XLSX/EPUB, and scanned PDF OCR requires a vision BYOK model (blocked on $0.20 free trial)."
+      },
+      {
+        "id": "immersive-translate-babeldoc-free",
+        "battleground": "C1.4",
+        "name": "Immersive Translate PDF (BabelDOC Free Tier)",
+        "shortName": "Immersive PDF (Free)",
+        "versionOrTier": "Free tier (~1,000 pages/mo quota, ~166 pages/file cap; Pro ~$9.99/mo unlocks 10k pages/mo & PDF Pro OCR)",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "pending-manual-browser-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-17",
+        "officialSpecUrl": "https://immersivetranslate.com/en/pricing/",
+        "secondarySpecUrl": "https://github.com/funstory-ai/BabelDOC",
+        "platforms": [
+          "Web",
+          "Chrome",
+          "Safari",
+          "Edge",
+          "Firefox",
+          "Self-hosted BabelDOC CLI"
+        ],
+        "freeTierCapSummary": "Free tier grants ~1,000 pages/mo and ~166 pages/task with basic models; PDF Pro OCR and 5,000-page batches require Pro (~$9.99-$14.99/mo)",
+        "capabilities": {
+          "localParsingNoForcedUpload": false,
+          "tableColRowSpanPreserved": true,
+          "multiColumnVisualPdfReTypeset": true,
+          "bilingualSideBySideOrInterleaved": true,
+          "copyableEditableOutput": true,
+          "freeScannedPdfOcr": false,
+          "longDocCrossPageGlossary": true,
+          "noMonthlyDocCountPaywall": false,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": true
+        },
+        "notes": "Uses the BabelDOC Intermediate Representation (open-source Python CLI available separately) for strong multi-column academic PDF, formula, and bilingual side-by-side visual PDF export; hosted web/extension PDF flow uploads files to cloud infrastructure, caps free pages/task, and gates scanned PDF Pro OCR behind paid Pro/Max subscriptions."
+      },
+      {
+        "id": "deepl-document-free",
+        "battleground": "C1.4",
+        "name": "DeepL Document Translator (Free Tier)",
+        "shortName": "DeepL Docs (Free)",
+        "versionOrTier": "Free account (3 docs/mo cap, 5 MB / 100k chars max, locked non-editable output)",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "liveRunStatus": "pending-manual-browser-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-17",
+        "officialSpecUrl": "https://www.deepl.com/en/pro",
+        "secondarySpecUrl": "https://support.deepl.com/hc/en-us/articles/360020582359-Document-translation",
+        "platforms": [
+          "Web",
+          "Windows",
+          "macOS",
+          "iOS",
+          "Android"
+        ],
+        "freeTierCapSummary": "Strictly limited to 3 non-editable document translations/month, <= 5 MB and <= 100,000 chars per file; Pro unlocks editable files, glossaries, and larger caps",
+        "capabilities": {
+          "localParsingNoForcedUpload": false,
+          "tableColRowSpanPreserved": true,
+          "multiColumnVisualPdfReTypeset": true,
+          "bilingualSideBySideOrInterleaved": false,
+          "copyableEditableOutput": false,
+          "freeScannedPdfOcr": false,
+          "longDocCrossPageGlossary": false,
+          "noMonthlyDocCountPaywall": false,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": false
+        },
+        "notes": "High-fluency layout-preserving DOCX/PPTX/PDF translation with turnkey formatting retention, but Free tier uploads full files to DeepL servers, caps at 3 files/month and 5 MB, locks translated output as non-editable, replaces source instead of bilingual reading, and is not directly available in mainland China."
+      },
+      {
+        "id": "tencent-transmart-free",
+        "battleground": "C1.4",
+        "name": "Tencent TranSmart (腾讯交互翻译 · 免费档)",
+        "shortName": "Tencent TranSmart",
+        "versionOrTier": "Free web & desktop client (up to 300 pages / 40 MB per binary file, 8M chars)",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "pending-manual-browser-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-17",
+        "officialSpecUrl": "https://transmart.qq.com/",
+        "platforms": [
+          "Web",
+          "Windows",
+          "macOS",
+          "Browser Extension"
+        ],
+        "freeTierCapSummary": "Currently $0 free across PDF/DOCX/PPTX/XLSX/TXT/MD/images (<= 40 MB, <= 300 pages per document)",
+        "capabilities": {
+          "localParsingNoForcedUpload": false,
+          "tableColRowSpanPreserved": true,
+          "multiColumnVisualPdfReTypeset": true,
+          "bilingualSideBySideOrInterleaved": true,
+          "copyableEditableOutput": true,
+          "freeScannedPdfOcr": true,
+          "longDocCrossPageGlossary": true,
+          "noMonthlyDocCountPaywall": true,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": true
+        },
+        "notes": "Strong China-direct free document translator supporting PDF, DOCX, PPTX, XLSX, and image OCR with up to 40 MB / 300 pages per file, layout-preserved export, and interactive human-in-the-loop editing; cloud-hosted closed source (raw files uploaded to Tencent servers), fixed backend engine (no BYOK LLM), and no spaced-repetition review loop."
+      },
+      {
+        "id": "kimi-document-free",
+        "battleground": "C1.4",
+        "name": "Kimi Document (Kimi 智能助手文档 · 免费档)",
+        "shortName": "Kimi Document (Free)",
+        "versionOrTier": "Free web & mobile tier (<= 100 MB/file, up to 50 files/session, 200k-2M+ char context)",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "pending-manual-browser-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-17",
+        "officialSpecUrl": "https://kimi.moonshot.cn/",
+        "secondarySpecUrl": "https://platform.moonshot.cn/docs/",
+        "platforms": [
+          "Web",
+          "iOS",
+          "Android",
+          "API"
+        ],
+        "freeTierCapSummary": "Free upload up to 100 MB/file and 50 files per conversation; no hard page count limit (bounded by 200k-2M+ char context window)",
+        "capabilities": {
+          "localParsingNoForcedUpload": false,
+          "tableColRowSpanPreserved": false,
+          "multiColumnVisualPdfReTypeset": false,
+          "bilingualSideBySideOrInterleaved": false,
+          "copyableEditableOutput": true,
+          "freeScannedPdfOcr": true,
+          "longDocCrossPageGlossary": true,
+          "noMonthlyDocCountPaywall": true,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": true
+        },
+        "notes": "Excels at ingesting entire books, contracts, or long PDFs/DOCX/XLSX/PPTX into one ultra-long context window for cross-page terminology consistency and Q&A at $0 in mainland China; chat-output format does not preserve original PDF/DOCX layout geometry or side-by-side reader tables and requires uploading full documents to cloud servers."
+      }
+    ],
+    "c15LanguageLearning": [
+      {
+        "id": "belliedmonkey-learn",
+        "battleground": "C1.5",
+        "name": "BelliedMonkey Translator (Passive Memory Loop)",
+        "shortName": "BelliedMonkey v1.23.7",
+        "versionOrTier": "v1.23.7 (Free & Open Source · GPL-3.0 · $0 Sync)",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "measured",
+        "provenance": "self-measured",
+        "retrievedOn": "2026-12-17",
+        "officialSpecUrl": "https://github.com/belliedmonkey/belliedmonkey-translator",
+        "platforms": [
+          "Safari iOS/macOS",
+          "Chrome",
+          "Firefox",
+          "macOS / iOS App"
+        ],
+        "freeTierCapSummary": "Unlimited local cards + $0/mo cross-device sync (50 MB server hard quota, ~15 yr at 77.6 B/card); direct BYOK AI notes",
+        "capabilities": {
+          "zeroStepPassiveCapture": true,
+          "bilingualSentenceAlignment": true,
+          "originalAudioPointerReplay": true,
+          "freeUnlimitedSavedCardsLocal": true,
+          "freeCrossDeviceSyncAllPlatforms": true,
+          "handsFreeOfflineDrivingPodcast": true,
+          "empiricalFsrsAnki20kCalibrated": false,
+          "curatedLibraryOrCommunityDecks": false,
+          "openSourceAuditable": true,
+          "chinaMainlandDirect": true
+        },
+        "selfMeasuredHighlights": {
+          "liveAlignExactRatePct": 95.31,
+          "liveAlignCorruptedSplits": 0,
+          "aiNotesQwen38MaxStrictGroundedPct": 87.5,
+          "aiNotesDeepseekStrictGroundedPct": 75,
+          "post3LapseGoodRecoveryReps": 2,
+          "sim180dPeakDueLightHeavy": "67 / 189",
+          "drivingOfflineCacheHitPct": 100,
+          "drivingSilentStalls": 0,
+          "sync10kBytesPerCard": 77.59
+        },
+        "notes": "0-step passive sentence capture across webpages, YouTube, podcasts, docs, and live conversations (BAN-30 byte-identical sink); post-BEL-403 95.31% exact alignment with 0/64 corruption; pointer-only audio replay (zero piracy); post-BEL-404 ease-hell recovery in 2 Good reps & -95%..-97% backlog reduction; 100% offline driving podcast; $0 sync (50 MB). Honest gaps: not calibrated on FSRS-Anki-20k revlogs, no shared decks or graded reader libraries, no single-word flashcards."
+      },
+      {
+        "id": "readlang-free",
+        "battleground": "C1.5",
+        "name": "Readlang (Free Tier)",
+        "shortName": "Readlang (Free)",
+        "versionOrTier": "Free tier (unlimited single words, 10 phrase/AI translations/day; Premium ~$6/mo or ~$48/yr)",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "liveRunStatus": "pending-manual-browser-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-17",
+        "officialSpecUrl": "https://readlang.com/pricing",
+        "platforms": [
+          "Web Reader",
+          "Chrome / Safari Web Reader Bookmarklet"
+        ],
+        "freeTierCapSummary": "Unlimited single-word lookups & text uploads, but strictly capped at 10 multi-word phrase translations (<= 6 words) and 10 AI context explanations/day",
+        "capabilities": {
+          "zeroStepPassiveCapture": false,
+          "bilingualSentenceAlignment": false,
+          "originalAudioPointerReplay": false,
+          "freeUnlimitedSavedCardsLocal": true,
+          "freeCrossDeviceSyncAllPlatforms": true,
+          "handsFreeOfflineDrivingPodcast": false,
+          "empiricalFsrsAnki20kCalibrated": false,
+          "curatedLibraryOrCommunityDecks": true,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": false
+        },
+        "notes": "Clean click-to-translate web reader with a shared public text library and automatic flashcard generation for clicked words/phrases, plus Anki export; requires manual clicking per unknown phrase, caps free phrase/AI lookups at 10/day, lacks hands-free driving podcast review, and depends on global endpoints."
+      },
+      {
+        "id": "lingq-free",
+        "battleground": "C1.5",
+        "name": "LingQ (Free Tier)",
+        "shortName": "LingQ (Free)",
+        "versionOrTier": "Free trial tier (hard cap: 20 saved LingQs & 5 imported lessons; Premium $14.99/mo or ~$10/mo annual)",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "liveRunStatus": "pending-manual-browser-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-17",
+        "officialSpecUrl": "https://www.lingq.com/en/pricing/",
+        "platforms": [
+          "Web",
+          "iOS",
+          "Android",
+          "Browser Importer Extension"
+        ],
+        "freeTierCapSummary": "Hard cap of 20 saved words/phrases (LingQs) and 5 imported lessons total; flashcard quizzes, offline mode, and full-sentence translation require Premium ($14.99/mo)",
+        "capabilities": {
+          "zeroStepPassiveCapture": false,
+          "bilingualSentenceAlignment": false,
+          "originalAudioPointerReplay": true,
+          "freeUnlimitedSavedCardsLocal": false,
+          "freeCrossDeviceSyncAllPlatforms": false,
+          "handsFreeOfflineDrivingPodcast": false,
+          "empiricalFsrsAnki20kCalibrated": false,
+          "curatedLibraryOrCommunityDecks": true,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": false
+        },
+        "notes": "Industry-leading curated graded audio/text reader library across 50+ languages with persistent word-status color tracking (known/learning/new), but Free tier stops at 20 LingQs and 5 imports (locking flashcards, offline mode, and full-sentence translation behind $14.99/mo Premium)."
+      },
+      {
+        "id": "trancy-free",
+        "battleground": "C1.5",
+        "name": "Trancy (Free Tier)",
+        "shortName": "Trancy (Free)",
+        "versionOrTier": "Free tier (bilingual video/web subtitles, 100 saved words / 50 sentences cap; Premium ~$42/yr unlocks AI)",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "pending-manual-browser-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-17",
+        "officialSpecUrl": "https://www.trancy.org/",
+        "platforms": [
+          "Chrome",
+          "Edge",
+          "Firefox",
+          "Safari",
+          "iOS",
+          "Android",
+          "Web"
+        ],
+        "freeTierCapSummary": "Free dual subtitles on Bilibili and major streaming/web platforms with basic engines, capped at 100 saved words & 50 sentences; all AI features require paid Premium",
+        "capabilities": {
+          "zeroStepPassiveCapture": false,
+          "bilingualSentenceAlignment": true,
+          "originalAudioPointerReplay": true,
+          "freeUnlimitedSavedCardsLocal": false,
+          "freeCrossDeviceSyncAllPlatforms": true,
+          "handsFreeOfflineDrivingPodcast": false,
+          "empiricalFsrsAnki20kCalibrated": false,
+          "curatedLibraryOrCommunityDecks": false,
+          "openSourceAuditable": false,
+          "chinaMainlandDirect": true
+        },
+        "notes": "Polished video-learning UX supporting Bilibili and major streaming/MOOC sites with shadowing, listening/speaking practice, and sentence collection; Free tier caps saved library at 100 words / 50 sentences, requires manual saving, and gates AI subtitles, AI pronunciation evaluation, and LLM explanations behind paid subscriptions."
+      },
+      {
+        "id": "anki-fsrs6-workflow",
+        "battleground": "C1.5",
+        "name": "Anki (FSRS-6 Manual Card Workflow)",
+        "shortName": "Anki (FSRS-6)",
+        "versionOrTier": "Open-source ($0 Desktop/AnkiWeb/AnkiDroid; $24.99 one-time iOS AnkiMobile)",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveRunStatus": "pending-manual-browser-capture",
+        "provenance": "verified-product-spec",
+        "retrievedOn": "2026-12-17",
+        "officialSpecUrl": "https://docs.ankiweb.net/deck-options.html#fsrs",
+        "secondarySpecUrl": "https://apps.ankiweb.net/",
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux",
+          "Android (AnkiDroid $0)",
+          "iOS (AnkiMobile $24.99)",
+          "AnkiWeb"
+        ],
+        "freeTierCapSummary": "$0 unlimited local decks + $0 AnkiWeb sync on Desktop/Android/Web; official iOS AnkiMobile app costs $24.99 one-time; requires manual card creation or third-party mining add-ons",
+        "capabilities": {
+          "zeroStepPassiveCapture": false,
+          "bilingualSentenceAlignment": false,
+          "originalAudioPointerReplay": false,
+          "freeUnlimitedSavedCardsLocal": true,
+          "freeCrossDeviceSyncAllPlatforms": false,
+          "handsFreeOfflineDrivingPodcast": false,
+          "empiricalFsrsAnki20kCalibrated": true,
+          "curatedLibraryOrCommunityDecks": true,
+          "openSourceAuditable": true,
+          "chinaMainlandDirect": true
+        },
+        "notes": "Gold-standard open-source SRS with built-in FSRS-6 (empirically validated on FSRS-Anki-20k: Log Loss 0.3460, ~20-30% fewer reviews than SM-2) and an unmatched ecosystem of shared community decks and add-ons; however, card capture is manual (or requires multi-tool sentence-mining setups), iOS AnkiMobile is $24.99, and no built-in driving audio podcast mode ships out of the box."
+      }
+    ]
+  },
+  "vendorReportedPaidTiers": {
+    "provenanceScope": "external-only",
+    "ledgerRef": "bench/results/competitive/vendor-reported-paid-v1.json",
+    "entryCount": 10,
+    "entries": [
+      {
+        "id": "immersive-translate-babeldoc-ir",
+        "battleground": "C1.4",
+        "originalDossierBattleground": "C1.2",
+        "vendor": "Immersive Translate (FunStory AI)",
+        "product": "Immersive Translate Pro / BabelDOC",
+        "tier": "free-and-paid",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-05",
+        "sourceUrl": "https://arxiv.org/abs/2605.10845",
+        "primaryClaim": "Layout-preserving PDF IR pipeline (multi-column, formulas, tables, adaptive typesetting): Intermediate Representation decoupling visual layout from semantic content; Pro tier raises batch cap up to 5,000 pages",
+        "methodologyCaveats": [
+          "Vendor-authored benchmark curated by the BabelDOC / Immersive Translate team; independent third-party cross-PDF regression against commercial legal/government DOCX+PDF sets is limited.",
+          "Cloud PDF Pro / high-volume BabelDOC workflows upload user PDFs to hosted infrastructure unless self-hosted via the open-source Python CLI.",
+          "Token-bundle Pro pricing (~$10-$20/mo) bundles model costs with subscription margin rather than transparent direct BYOK billing."
+        ],
+        "chinaSafeSummary": "沉浸式翻译团队开源的 BabelDOC（arXiv:2605.10845）通过中间表示（IR）解耦视觉版面与语义文本，官方论文称在多栏学术 PDF、公式与自适应重排上优于朴素文本抽取；商业 Pro 订阅按月/年打包额度并放宽单次 PDF 页数上限。"
+      },
+      {
+        "id": "moonshot-kimi-long-context-docs",
+        "battleground": "C1.4",
+        "originalDossierBattleground": "C1.2",
+        "vendor": "Moonshot AI (月之暗面)",
+        "product": "Kimi Document Translation & Long-Context Models (Kimi K2.6 / K3)",
+        "tier": "free-and-paid",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-01",
+        "sourceUrl": "https://platform.moonshot.cn/docs/",
+        "primaryClaim": "Ultra-long context whole-book / whole-PDF ingestion: 200k - 2M+ character context window enabling single-pass cross-page terminology & narrative coherence",
+        "methodologyCaveats": [
+          "Chat-based whole-document ingestion excels at semantic synthesis and cross-page coherence, but does not preserve original PDF/DOCX typesetting geometry or side-by-side layout in-place.",
+          "Cloud upload required for document ingestion; Kimi API models are also usable via BYOK inside BelliedMonkey Translator (tested and fixed in BEL-386: kimi-fixed-temp)."
+        ],
+        "chinaSafeSummary": "月之暗面 Kimi 主打超长上下文窗口（20 万至数百万字），适合整本 PDF/长研报的全局术语一致与跨页问答；但对话式文档处理不保留原 PDF/DOCX 视觉版面排版且文件须上传云端。大肚猴翻译已于 BEL-386 实测兼容 Kimi BYOK 接入。",
+        "belliedMonkeySelfMeasuredCrossRef": {
+          "evidenceDoc": "docs/qa/experiments/bel386-provider-fixes-20261216/REPORT.md",
+          "provenance": "self-measured",
+          "summary": "BelliedMonkey BEL-386 live-verified kimi-k2.6 and kimi-k3 via Moonshot API (omitting unsupported temperature fixed HTTP 400 -> 200, passing 4/4 app contracts) so users can bring Kimi directly via BYOK."
+        }
+      },
+      {
+        "id": "anki-fsrs-open-srs-benchmark",
+        "battleground": "C1.5",
+        "originalDossierBattleground": "C1.5",
+        "vendor": "Open Spaced Repetition / Anki (Jarrett Ye et al.)",
+        "product": "FSRS-5 / FSRS-6 (Anki Built-in Spaced Repetition Scheduler)",
+        "tier": "open-source",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "third-party",
+        "publicationDate": "2026-03",
+        "sourceUrl": "https://github.com/open-spaced-repetition/srs-benchmark",
+        "primaryClaim": "FSRS-6 (21 trainable params) time-series recall prediction: Log Loss 0.3460 +/- 0.0042 | RMSE (bins) 0.0653 +/- 0.0011 | AUC 0.7034 +/- 0.0023",
+        "methodologyCaveats": [
+          "Evaluates pure scheduling probability calibration on manually created flashcards; does not measure friction of capturing real sentences during browsing/watching.",
+          "Gold-standard open benchmark (third-party reproducible) — BelliedMonkey's current lightweight 4-rating scheduler has NOT yet been benchmarked on FSRS-Anki-20k revlogs (tracked for BM-Learn L1 / BEL-398)."
+        ],
+        "chinaSafeSummary": "开源间隔重复基准 open-spaced-repetition/srs-benchmark（第三方公开可复现，基于 FSRS-Anki-20k 真实复习日志）实测 FSRS-6（21 参数）达到 Log Loss 0.3460、RMSE(bins) 0.0653、AUC 0.7034，同等记忆留存率下比传统 SM-2 减少约 20–30% 复习量。"
+      },
+      {
+        "id": "readlang-lingq-trancy-learning-tiers",
+        "battleground": "C1.5",
+        "originalDossierBattleground": "C1.5",
+        "vendor": "Readlang / LingQ / Trancy",
+        "product": "Readlang Premium, LingQ Premium & Trancy Premium",
+        "tier": "free-and-paid",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-12",
+        "sourceUrl": "https://readlang.com/pricing",
+        "primaryClaim": "Readlang free vs paid limits: Free: unlimited single-word lookups & reading, 10 phrase/AI explanations per day; Premium ~$6/mo or ~$48/yr",
+        "methodologyCaveats": [
+          "No open reproducible learning-outcome benchmark published by these vendors; pricing and free-tier quotas verified from official product pages as of 2026-12-16.",
+          "Trancy covers streaming entertainment platforms (Netflix, Disney+, Coursera) and grammar/speaking drills that BelliedMonkey does not ship."
+        ]
+      },
+      {
+        "id": "deepl-document-translator-tiers",
+        "battleground": "C1.4",
+        "vendor": "DeepL",
+        "product": "DeepL Document Translator (Free vs Pro)",
+        "tier": "free-and-paid",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-12",
+        "sourceUrl": "https://www.deepl.com/en/pro",
+        "secondaryUrls": [
+          "https://support.deepl.com/hc/en-us/articles/360020582359-Document-translation"
+        ],
+        "primaryClaim": "Free account caps document uploads at 5 MB, 100k chars, limited monthly files (3/mo), and non-editable output; Pro unlocks editable DOCX/PPTX/PDF files, glossaries, and 10-30+ MB limits",
+        "methodologyCaveats": [
+          "Official product/pricing specification; DeepL does not publish an open reproducible PDF table-span or numeric entity error benchmark.",
+          "Requires uploading complete files to DeepL servers and is not directly accessible in mainland China."
+        ]
+      },
+      {
+        "id": "tencent-transmart-docs-spec",
+        "battleground": "C1.4",
+        "vendor": "Tencent AI Lab (腾讯 AI Lab)",
+        "product": "Tencent TranSmart Document Translation (腾讯交互翻译)",
+        "tier": "free-consumer",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-12",
+        "sourceUrl": "https://transmart.qq.com/",
+        "primaryClaim": "Free multi-format document translation (PDF, DOCX, PPTX, XLSX, TXT, MD, PNG/JPEG) up to 40 MB and 300 pages per document (8M chars) with interactive editing and layout preservation",
+        "methodologyCaveats": [
+          "Official product capability documentation; no public reproducible multi-table PDF cell-alignment or numeric-fidelity scorecard published.",
+          "Cloud-hosted closed service requiring full document upload to Tencent servers; fixed backend engine without BYOK model selection."
+        ],
+        "chinaSafeSummary": "腾讯交互翻译 TranSmart 免费支持 PDF/DOCX/PPTX/XLSX/图片等多格式文档翻译（单文件上限 40 MB / 300 页 / 800 万字），保留原排版并提供交互式润色；属云端闭源服务，整份文档需上传服务器且不支持自备外部模型。"
+      },
+      {
+        "id": "trancy-bilingual-learning-tiers",
+        "battleground": "C1.5",
+        "vendor": "Trancy",
+        "product": "Trancy Language Learning (Free vs Premium / Advanced AI)",
+        "tier": "free-and-paid",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "liveSpecRetrievedOn": "2026-12-17",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-12",
+        "sourceUrl": "https://www.trancy.org/",
+        "primaryClaim": "Free tier offers dual subtitles on Bilibili and major web video platforms with 100-word / 50-sentence collection cap; Premium (~$42/yr) unlocks unlimited collections, AI speech-to-subtitle (40-60 videos/day), PDF/EPUB (2k-4k pages/mo), and AI speaking evaluation",
+        "methodologyCaveats": [
+          "Official product pricing specification; Trancy does not publish an open reproducible spaced-repetition retention or sentence-alignment benchmark.",
+          "All AI transcription, pronunciation scoring, and unlimited vocabulary features require paid tiers."
+        ],
+        "chinaSafeSummary": "Trancy 支持 B 站与主流网页视频双语字幕、跟读与听力练习；免费档限制收藏 100 词 / 50 句且不含 AI 功能，AI 无字幕转写、发音评分与无限收藏需付费会员解锁，未公布公开可复现记忆留存基准。"
+      },
+      {
+        "id": "anki-ecosystem-pricing-spec",
+        "battleground": "C1.5",
+        "vendor": "Anki / Ankitects",
+        "product": "Anki Desktop, AnkiWeb, AnkiDroid & AnkiMobile iOS (FSRS-6)",
+        "tier": "open-source-and-paid-ios",
+        "chinaAvailable": true,
+        "regionScope": "both",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-12",
+        "sourceUrl": "https://docs.ankiweb.net/deck-options.html#fsrs",
+        "secondaryUrls": [
+          "https://apps.ankiweb.net/"
+        ],
+        "primaryClaim": "Open-source Desktop (macOS/Windows/Linux), AnkiDroid, and AnkiWeb cloud sync are $0 with built-in FSRS-6; official iOS AnkiMobile is a $24.99 one-time purchase funding development",
+        "methodologyCaveats": [
+          "Anki is a general-purpose flashcard engine rather than an integrated reading/translation surface; passive sentence extraction requires external browser/video mining toolchains.",
+          "FSRS-6 statistical accuracy is independently benchmarked in open-spaced-repetition/srs-benchmark (cross-referenced separately as third-party)."
+        ],
+        "chinaSafeSummary": "Anki 桌面端（Windows/macOS/Linux）、Android 端与 AnkiWeb 云同步均免费开源并内置 FSRS-6 算法，iOS 官方版 AnkiMobile 为一次性付费 $24.99；卡片需手动制作或搭配第三方挖句插件，不含阅读自动采集与离线驾驶播客。"
+      },
+      {
+        "id": "readlang-free-vs-premium-spec",
+        "battleground": "C1.5",
+        "vendor": "Readlang",
+        "product": "Readlang Web Reader & Flashcards (Free vs Premium)",
+        "tier": "free-and-paid",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-12",
+        "sourceUrl": "https://readlang.com/pricing",
+        "primaryClaim": "Free tier supports unlimited text uploads and single-word lookups, capped at 10 multi-word phrase translations (<= 6 words) and 10 AI context explanations per day; Premium (~$6/mo or ~$48/yr) removes caps",
+        "methodologyCaveats": [
+          "Official pricing specification; no open reproducible longitudinal retention or alignment benchmark published."
+        ]
+      },
+      {
+        "id": "lingq-free-vs-premium-spec",
+        "battleground": "C1.5",
+        "vendor": "LingQ",
+        "product": "LingQ Reader & Graded Library (Free vs Premium / Premium Plus)",
+        "tier": "free-and-paid",
+        "chinaAvailable": false,
+        "regionScope": "global",
+        "provenance": "vendor-reported",
+        "publicationDate": "2026-12",
+        "sourceUrl": "https://www.lingq.com/en/pricing/",
+        "primaryClaim": "Free tier caps account at 20 LingQs and 5 imported lessons (locking flashcards, offline mode, and full-sentence translation); Premium is $14.99/mo ($119.99/yr) and Premium Plus is $29.99/mo",
+        "methodologyCaveats": [
+          "Official pricing specification; no open reproducible SRS retention benchmark published."
+        ]
+      }
+    ]
+  },
+  "competitorStrengths": [
+    {
+      "battleground": "C1.4",
+      "competitor": "Immersive Translate PDF (BabelDOC)",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Layout-decoupled PDF visual reconstruction (multi-column academic papers, math formulas & bilingual PDF export)",
+      "detail": "BabelDOC decouples visual layout from semantic text via an Intermediate Representation and adaptive typesetting engine, reconstructing multi-column scientific PDFs, equations, figures, and downloadable bilingual PDF files directly in-place (plus EPUB support and Pro OCR).",
+      "actionableGapForBelliedMonkey": "BelliedMonkey DocCore parses DOCX tables and tagged PDFs locally into an HTML bilingual reader, but untagged multi-column PDFs interleave across columns, math formulas are not visually re-typeset, and it does not export a re-typeset downloadable PDF binary."
+    },
+    {
+      "battleground": "C1.4",
+      "competitor": "DeepL Document Translator",
+      "chinaAvailable": false,
+      "regionScope": "global",
+      "area": "Turnkey layout preservation across DOCX/PPTX/PDF with polished native prose & Pro custom glossaries",
+      "detail": "DeepL preserves intricate Word, PowerPoint, and PDF visual formatting with minimal layout breakage and provides turnkey formality controls and custom terminology glossaries (Pro) without any model/prompt configuration.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey does not support PPTX/XLSX, does not re-export formatted Office/PDF binaries, and has not yet shipped user-defined or auto-extracted cross-document terminology glossaries (BEL-338)."
+    },
+    {
+      "battleground": "C1.4",
+      "competitor": "Tencent TranSmart (腾讯交互翻译)",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Free 40 MB / 300-page multi-format office coverage (PDF/DOCX/PPTX/XLSX/OCR) & interactive post-editing",
+      "detail": "TranSmart provides free China-direct translation up to 40 MB and 300 pages across PDF, DOCX, PPTX, XLSX, and images with built-in OCR, layout-preserved downloads, and interactive segment-completion editing.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey caps local cached documents at 30 MB, explicitly excludes PPTX/XLSX/EPUB, lacks built-in zero-key scanned PDF OCR (vision OCR requires BYOK and is blocked on $0.20 grant), and has no interactive post-editing workbench."
+    },
+    {
+      "battleground": "C1.4",
+      "competitor": "Kimi Document (Kimi 文档)",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "200k-2M+ char whole-document context window for cross-page terminology consistency & multi-file Q&A",
+      "detail": "Kimi ingests up to 100 MB per file (50 files per session) into a single ultra-long context window, preserving cross-chapter entity names, acronyms, and narrative tone across entire books and technical specs while enabling interactive follow-up Q&A.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey translates document units statelessly with P_PAGE (no cross-page terminology consistency memory yet — BEL-338) and does not offer whole-document semantic Q&A over uploaded manuscripts."
+    },
+    {
+      "battleground": "C1.5",
+      "competitor": "Anki (FSRS-6)",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Empirically optimized FSRS-6 scheduler (FSRS-Anki-20k), massive shared decks & extensible add-on ecosystem",
+      "detail": "Anki ships FSRS-6 trained and independently benchmarked on FSRS-Anki-20k (Log Loss 0.3460, RMSE bins 0.0653, AUC 0.7034, ~20-30% fewer reviews than SM-2), backed by tens of thousands of community decks, customizable card templates, and rich add-ons across Windows, macOS, Linux, Android, and iOS.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey post-BEL-404 heuristic scheduler fixed ease-hell and 180-day synthetic avalanches, but has zero empirical calibration on real human revlogs (FSRS-Anki-20k), no shared deck marketplace, and no Windows/Linux/Android native review app."
+    },
+    {
+      "battleground": "C1.5",
+      "competitor": "LingQ",
+      "chinaAvailable": false,
+      "regionScope": "global",
+      "area": "Curated graded audio+text libraries across 50+ languages & persistent word-status vocabulary tracking",
+      "detail": "LingQ offers thousands of beginner-to-advanced curated lessons with native human audio, synced transcripts, and persistent known/learning/new color highlighting for every word across all texts.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey intentionally omits word-level flashcards and frequency lists (BAN-32/BAN-36) and ships no curated beginner content library — learners must supply their own real-world webpages, videos, podcasts, or documents."
+    },
+    {
+      "battleground": "C1.5",
+      "competitor": "Trancy",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "area": "Multi-platform streaming video integrations (Bilibili & major MOOCs/streamers), shadowing & AI speaking drills",
+      "detail": "Trancy embeds theater-mode bilingual subtitles, sentence-by-sentence looping, shadowing, and AI pronunciation scoring across Bilibili and major streaming/learning platforms on Chrome, Edge, Firefox, Safari, iOS, and Android.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey extension focuses on YouTube, X, and podcasts rather than Bilibili/MOOC/streaming player adapters, has no speaking pronunciation phoneme scorer (speakScore is pure recall without filler penalty), and lacks interactive AI roleplay coaches."
+    },
+    {
+      "battleground": "C1.5",
+      "competitor": "Readlang",
+      "chinaAvailable": false,
+      "regionScope": "global",
+      "area": "Lightweight instant single-word click lookup, public reading library & clean Anki flashcard export",
+      "detail": "Readlang gives learners unlimited free single-word tap lookups inside a clean distraction-free reader, hosts a community reading catalog sorted by CEFR difficulty, and exports mined cards directly into Anki.",
+      "actionableGapForBelliedMonkey": "BelliedMonkey prioritizes whole-sentence passive capture over tap-to-define single-word lookup inside arbitrary paragraphs and does not host a CEFR-graded public reading library."
+    }
+  ],
+  "belliedMonkeyGaps": [
+    {
+      "id": "bm-gap-c14-multicolumn-pdf",
+      "battleground": "C1.4",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "severity": "high",
+      "area": "Untagged multi-column PDF reading order & no visual PDF re-typesetting",
+      "detail": "When a PDF has no structure tree, DocCore.paragraphsFromTextItems sorts strictly by y then x (confirmed live: same-y two-column lines interleave), line-art tables have no geometric detector, and no downloadable re-typeset PDF binary is emitted."
+    },
+    {
+      "id": "bm-gap-c14-terminology-bel338",
+      "battleground": "C1.4",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "severity": "high",
+      "area": "No cross-page long-document terminology consistency / glossary (BEL-338)",
+      "detail": "Each document unit is translated independently with P_PAGE; recurring proper nouns or technical terms across a 20+ page manuscript are not enforced via a shared document glossary."
+    },
+    {
+      "id": "bm-gap-c14-scanned-ocr",
+      "battleground": "C1.4",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "severity": "high",
+      "area": "No offline PDF OCR engine, free-grant OCR block & unmeasured OCR accuracy",
+      "detail": "Scanned PDF pages depend on a vision-capable BYOK LLM (blocked when using the $0.20 free trial grant), no offline in-browser PDF OCR weights ship (BAN-36), and scanned PDF OCR quality remains unmeasured (docs/baselines/forms/documents.md)."
+    },
+    {
+      "id": "bm-gap-c14-formats",
+      "battleground": "C1.4",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "severity": "medium",
+      "area": "Office/ebook format coverage gaps (PPTX, XLSX, EPUB, OLE .doc)",
+      "detail": "DocCore.sniffKind explicitly marks PPTX, XLSX, EPUB, and legacy OLE .doc as unsupported, and docs-v1.json live MT has semanticHumanReview=0 / qualityPass=false."
+    },
+    {
+      "id": "bm-gap-c15-fsrs-revlog",
+      "battleground": "C1.5",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "severity": "high",
+      "area": "Scheduler not yet calibrated on FSRS-Anki-20k real human revlogs",
+      "detail": "Although BEL-404 fixed ease-hell (16 -> 2 Good reps) and cut 180-day synthetic backlogs by 86%-97%, BelliedMonkey has not yet measured Log Loss / RMSE(bins) / AUC against real human review logs like open-spaced-repetition/srs-benchmark."
+    },
+    {
+      "id": "bm-gap-c15-notes-slip-qwenplus",
+      "battleground": "C1.5",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "severity": "medium",
+      "area": "AI notes partial-grounding slip & CN default qwen-plus grounding gap",
+      "detail": "LearnNotes.notesMatchSentence uses entries.some(...) and passed 49/144 cards containing lemmatized/discontinuous phrases; CN default qwen-plus reached only 45.83% strict verbatim grounding at 6,637ms P50 (vs qwen3.8-max 87.5% and deepseek-v4-flash 75.0%)."
+    },
+    {
+      "id": "bm-gap-c15-quota-progress-block",
+      "battleground": "C1.5",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "severity": "medium",
+      "area": "50 MB quota blocks progress-only review pushes in current prod",
+      "detail": "While local data integrity holds with 0 silent drops and pulls stay live at 50 MB (SQLSTATE 53100), prod bt_enforce_quota() and sync.js do not yet split and allow progress-only review chunks per AGENTS.md Rule 7."
+    },
+    {
+      "id": "bm-gap-c15-ecosystem-and-human-audit",
+      "battleground": "C1.5",
+      "chinaAvailable": true,
+      "regionScope": "both",
+      "severity": "medium",
+      "area": "No shared community decks/graded libraries, no Windows/Android native app & semanticHumanReview=0",
+      "detail": "Intentionally omits word-level cards/shared decks/curated libraries; speakScore lacks filler-word precision penalty; mid-sentence abbreviations (Prof., e.g.) safely keep whole (3/64); 60-min physical driving soak and semantic human audit remain at 0."
+    }
+  ],
+  "chinaProjectionSummary": {
+    "chinaCompliant": true,
+    "chinaGateHits": 0,
+    "c14ChinaRows": 4,
+    "c15ChinaRows": 3,
+    "chinaCompetitorStrengths": 5,
+    "chinaBelliedMonkeyGaps": 8,
+    "chinaVendorEntries": 6
+  },
+  "limitations": [
+    "Zero live competitor browser/app runtime sessions were executed in silent mode (competitors.status=\"pending-manual-browser-capture\"); competitor capability rows carry URL-verified free-tier facts (provenance=\"verified-product-spec\") and zero fabricated black-box scores.",
+    "BelliedMonkey self-measured figures combine live silent local probes on HEAD (DocCore, EntityCheck, LearnModel 64/64 pairs, LearnScheduler post-BEL-404, BackendCfg, providers) with verified disk ledgers (docs-v1.json, learn-v1.json, bel403-404-learn-fixes-20261216/after-offline.json); semanticHumanReview=0 and qualityPass=false.",
+    "Honest BelliedMonkey engineering gaps remain surfaced in belliedMonkeyGaps and competitorStrengths: untagged 2-column PDF interleaving, no downloadable re-typeset PDF, no cross-page terminology glossary (BEL-338), no offline PDF OCR / unmeasured scanned OCR, no PPTX/XLSX/EPUB, uncalibrated scheduler vs FSRS-Anki-20k, notesMatchSentence partial-grounding slip (49/144), and 50 MB quota blocking progress-only review pushes.",
+    "All paid-tier and published vendor/third-party claims (BabelDOC, DeepL, TranSmart, Kimi, FSRS-Anki-20k, Readlang, LingQ, Trancy, Anki) remain strictly isolated under vendorReportedPaidTiers and are never blended into self-measured scores."
+  ]
+}

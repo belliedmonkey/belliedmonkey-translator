@@ -269,6 +269,21 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     errors.push(...checkTextHygiene(svg, 'bm-comp-c1-realtime.svg'));
   }
 
+  const compDocsLearnPath = path.join(rootDir, 'bench', 'results', 'competitive', 'docs-learn-v1.json');
+  if (fs.existsSync(compDocsLearnPath)) {
+    const cdl = JSON.parse(fs.readFileSync(compDocsLearnPath, 'utf8'));
+    errors.push(...validateCompDocsLearnLedger(cdl, rootDir));
+  }
+
+  const compDocsLearnSvgPath = path.join(rootDir, 'bench', 'results', 'charts', 'bm-comp-c1-docs-learn.svg');
+  if (fs.existsSync(compDocsLearnSvgPath)) {
+    const svg = fs.readFileSync(compDocsLearnSvgPath, 'utf8');
+    if (!svg.startsWith('<svg ') || !svg.trim().endsWith('</svg>')) {
+      fail('bm-comp-c1-docs-learn.svg: invalid SVG document');
+    }
+    errors.push(...checkTextHygiene(svg, 'bm-comp-c1-docs-learn.svg'));
+  }
+
   const learnPath = path.join(rootDir, 'bench', 'results', 'learn-v1.json');
   if (fs.existsSync(learnPath)) {
     const learn = JSON.parse(fs.readFileSync(learnPath, 'utf8'));
@@ -547,6 +562,162 @@ function validateCompetitiveRealtimeLedger(doc, rootDir = ROOT) {
   return errors;
 }
 
+const VALID_COMP_DOCS_LEARN_CAPTURE_STATUS = new Set(['pending-manual-browser-capture', 'measured-imported']);
+const FORBIDDEN_SHA_FIELD_RE = /(?:sha256.*(?:key|token|secret)|(?:key|token|secret).*sha256)/i;
+
+function findForbiddenShaFieldNames(node, prefix = '', hits = []) {
+  if (!node || typeof node !== 'object') return hits;
+  if (Array.isArray(node)) {
+    node.forEach((v, i) => findForbiddenShaFieldNames(v, `${prefix}[${i}]`, hits));
+    return hits;
+  }
+  for (const [k, v] of Object.entries(node)) {
+    const full = prefix ? `${prefix}.${k}` : k;
+    if (FORBIDDEN_SHA_FIELD_RE.test(k)) hits.push(full);
+    findForbiddenShaFieldNames(v, full, hits);
+  }
+  return hits;
+}
+
+function validateCompDocsLearnLedger(doc, rootDir = ROOT) {
+  const errors = [];
+  const fail = (msg) => errors.push(`competitive/docs-learn-v1: ${msg}`);
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return ['competitive/docs-learn-v1: must be JSON object'];
+  if (doc.schema !== 'belliedmonkey.bm-bench-comp-docs-learn.v1') fail('invalid schema');
+  if (!Array.isArray(doc.battlegrounds) || !doc.battlegrounds.includes('C1.4') || !doc.battlegrounds.includes('C1.5')) {
+    fail('battlegrounds must include both C1.4 and C1.5');
+  }
+  if (doc.compositeScore !== null) fail('compositeScore must be null');
+  if (doc.qualityPass !== false) fail('qualityPass must be false');
+  if (doc.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (doc.costUsd !== 0) fail('costUsd must be 0');
+  if (typeof doc.semanticHumanReview !== 'number' || doc.semanticHumanReview < 0) {
+    fail('semanticHumanReview must be >= 0');
+  }
+
+  const badShaFields = findForbiddenShaFieldNames(doc);
+  if (badShaFields.length) {
+    fail(`forbidden SHA-256 field name(s) matching *Key*/*Token*/*Secret*: ${badShaFields.join(', ')}`);
+  }
+
+  if (!doc.selfMeasured || doc.selfMeasured.provenance !== 'self-measured') {
+    fail('selfMeasured.provenance must be self-measured');
+  } else {
+    const bm = doc.selfMeasured.belliedMonkey;
+    if (!bm || !Array.isArray(bm.scenarios) || bm.scenarios.length !== 16) {
+      fail('selfMeasured.belliedMonkey.scenarios must have 16 entries (8 C1.4 + 8 C1.5)');
+    } else {
+      const c14 = bm.scenarios.filter((s) => s.battleground === 'C1.4');
+      const c15 = bm.scenarios.filter((s) => s.battleground === 'C1.5');
+      if (c14.length !== 8 || c15.length !== 8) {
+        fail(`selfMeasured.belliedMonkey.scenarios must split 8 C1.4 / 8 C1.5 (got ${c14.length}/${c15.length})`);
+      }
+      for (const sc of bm.scenarios) {
+        if (sc.provenance !== 'self-measured') {
+          fail(`scenario ${sc.scenarioId}: provenance must be self-measured`);
+        }
+      }
+    }
+    const comp = doc.selfMeasured.competitors;
+    if (!comp || !VALID_COMP_DOCS_LEARN_CAPTURE_STATUS.has(comp.status)) {
+      fail('selfMeasured.competitors.status must be pending-manual-browser-capture or measured-imported');
+    } else if (comp.status === 'pending-manual-browser-capture') {
+      if (comp.importedCount !== 0 || !Array.isArray(comp.runs) || comp.runs.length !== 0) {
+        fail('pending-manual-browser-capture must have importedCount=0 and empty runs (zero fabricated competitor scores)');
+      }
+    } else if (!Array.isArray(comp.runs) || comp.runs.length === 0) {
+      fail('measured-imported must include non-empty runs');
+    }
+  }
+
+  const m = doc.freeTierCapabilityMatrix;
+  if (!m || !Array.isArray(m.c14DocumentsOcr) || m.c14DocumentsOcr.length < 5
+    || !Array.isArray(m.c15LanguageLearning) || m.c15LanguageLearning.length < 5) {
+    fail('freeTierCapabilityMatrix must have >=5 C1.4 rows and >=5 C1.5 rows');
+  } else {
+    for (const [group, expectedBg, rows] of [
+      ['c14DocumentsOcr', 'C1.4', m.c14DocumentsOcr],
+      ['c15LanguageLearning', 'C1.5', m.c15LanguageLearning],
+    ]) {
+      for (const row of rows) {
+        if (!row.id || !row.name) fail(`${group} row missing id/name`);
+        if (row.battleground !== expectedBg) fail(`${group} ${row.id}: battleground must be ${expectedBg}`);
+        if (typeof row.chinaAvailable !== 'boolean') fail(`${group} ${row.id}: chinaAvailable must be boolean`);
+        if (!VALID_REGION_SCOPE.has(row.regionScope)) fail(`${group} ${row.id}: invalid regionScope "${row.regionScope}"`);
+        if (!VALID_SPEC_PROVENANCE.has(row.provenance)) fail(`${group} ${row.id}: invalid provenance "${row.provenance}"`);
+        if (row.liveRunStatus !== 'measured' && row.provenance === 'self-measured') {
+          fail(`${group} ${row.id}: non-measured competitor must not claim provenance="self-measured"`);
+        }
+        if (row.liveRunStatus === 'pending-manual-browser-capture' && row.selfMeasuredCaptureMetrics != null) {
+          fail(`${group} ${row.id}: pending competitor must not carry selfMeasuredCaptureMetrics (zero fabricated scores)`);
+        }
+        if (!row.officialSpecUrl || !/^https:\/\//.test(row.officialSpecUrl)) {
+          fail(`${group} ${row.id}: missing https officialSpecUrl`);
+        }
+      }
+    }
+  }
+
+  if (!doc.vendorReportedPaidTiers || doc.vendorReportedPaidTiers.provenanceScope !== 'external-only'
+    || !Array.isArray(doc.vendorReportedPaidTiers.entries) || doc.vendorReportedPaidTiers.entries.length === 0) {
+    fail('vendorReportedPaidTiers must be external-only with non-empty entries');
+  } else {
+    if (doc.vendorReportedPaidTiers.ledgerRef && !fs.existsSync(path.join(rootDir, doc.vendorReportedPaidTiers.ledgerRef))) {
+      fail(`missing vendorReportedPaidTiers.ledgerRef: ${doc.vendorReportedPaidTiers.ledgerRef}`);
+    }
+    for (const e of doc.vendorReportedPaidTiers.entries) {
+      if (!VALID_EXTERNAL_PROVENANCE.has(e.provenance)) {
+        fail(`vendorReportedPaidTiers ${e.id}: provenance must be vendor-reported or third-party (got "${e.provenance}")`);
+      }
+      if (typeof e.chinaAvailable !== 'boolean') fail(`vendorReportedPaidTiers ${e.id}: chinaAvailable must be boolean`);
+      if (!VALID_REGION_SCOPE.has(e.regionScope)) fail(`vendorReportedPaidTiers ${e.id}: invalid regionScope "${e.regionScope}"`);
+      if (!e.sourceUrl || !/^https:\/\//.test(e.sourceUrl)) fail(`vendorReportedPaidTiers ${e.id}: missing https sourceUrl`);
+      if (!Array.isArray(e.methodologyCaveats) || e.methodologyCaveats.length === 0) {
+        fail(`vendorReportedPaidTiers ${e.id}: methodologyCaveats must be non-empty`);
+      }
+    }
+  }
+
+  if (!Array.isArray(doc.competitorStrengths) || doc.competitorStrengths.length === 0) {
+    fail('competitorStrengths must be non-empty (mandatory honesty disclosure)');
+  } else {
+    const hasC14 = doc.competitorStrengths.some((s) => s.battleground === 'C1.4');
+    const hasC15 = doc.competitorStrengths.some((s) => s.battleground === 'C1.5');
+    if (!hasC14 || !hasC15) {
+      fail('competitorStrengths must cover BOTH C1.4 and C1.5');
+    }
+    for (const s of doc.competitorStrengths) {
+      if (!s.competitor || !s.area || !s.detail || !s.actionableGapForBelliedMonkey) {
+        fail('competitorStrengths entry missing competitor/area/detail/actionableGapForBelliedMonkey');
+      }
+      if (typeof s.chinaAvailable !== 'boolean') fail(`competitorStrengths (${s.competitor}): chinaAvailable must be boolean`);
+      if (!VALID_REGION_SCOPE.has(s.regionScope)) fail(`competitorStrengths (${s.competitor}): invalid regionScope "${s.regionScope}"`);
+    }
+  }
+
+  if (!Array.isArray(doc.belliedMonkeyGaps) || doc.belliedMonkeyGaps.length === 0) {
+    fail('belliedMonkeyGaps must be non-empty (mandatory honest gap disclosure)');
+  } else {
+    const hasC14 = doc.belliedMonkeyGaps.some((g) => g.battleground === 'C1.4');
+    const hasC15 = doc.belliedMonkeyGaps.some((g) => g.battleground === 'C1.5');
+    if (!hasC14 || !hasC15) {
+      fail('belliedMonkeyGaps must cover BOTH C1.4 and C1.5');
+    }
+    for (const g of doc.belliedMonkeyGaps) {
+      if (!g.id || !g.area || !g.detail) fail('belliedMonkeyGaps entry missing id/area/detail');
+      if (typeof g.chinaAvailable !== 'boolean') fail(`belliedMonkeyGaps (${g.id}): chinaAvailable must be boolean`);
+      if (!VALID_REGION_SCOPE.has(g.regionScope)) fail(`belliedMonkeyGaps (${g.id}): invalid regionScope "${g.regionScope}"`);
+    }
+  }
+
+  if (!Array.isArray(doc.limitations) || doc.limitations.length === 0) {
+    fail('limitations must be non-empty');
+  }
+
+  errors.push(...checkTextHygiene(JSON.stringify(doc), 'competitive/docs-learn-v1'));
+  return errors;
+}
+
 const LEARN_SUBMODULES = [
   'L1_1_alignCollect',
   'L1_2_aiNotes',
@@ -747,6 +918,7 @@ module.exports = {
   validateCompetitiveVendorDossier,
   validateCompetitiveWebLedger,
   validateCompetitiveRealtimeLedger,
+  validateCompDocsLearnLedger,
   validateLearnLedger,
   validateRealtimeListenLedger,
   validateNonFleursV2Ledger,

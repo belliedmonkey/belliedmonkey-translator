@@ -1,0 +1,416 @@
+{
+  "schema": "belliedmonkey.bm-bench-comp-docs-learn-dataset.v1",
+  "id": "competitive-docs-learn-v1",
+  "setVersion": "1.0.0",
+  "createdOn": "2026-12-17",
+  "suite": "BM-Comp",
+  "battlegrounds": [
+    "C1.4",
+    "C1.5"
+  ],
+  "purpose": "Frozen 16-scenario black-box comparison matrix (8 C1.4 Document PDF/OCR Translation + 8 C1.5 Foreign-Language Learning Loop) anchored by SHA-256 to the UK OGL v3.0 document set and CC0-1.0 learning corpus for silent $0.00 BelliedMonkey verification, URL-verified competitor free-tier comparison, and future manual browser/app side-by-side capture import.",
+  "protocol": {
+    "masterProtocolRef": "docs/baselines/competitive-protocol.md",
+    "documentsFormRef": "docs/baselines/forms/documents.md",
+    "learningDesignRef": "docs/learning-design.md",
+    "freeCreditSpendAllowed": 0,
+    "targetCostUsd": 0,
+    "silentNonInterferingMode": true,
+    "provenanceLanes": [
+      "self-measured",
+      "verified-product-spec",
+      "vendor-reported",
+      "third-party"
+    ]
+  },
+  "linkedSourceDatasets": {
+    "docsFrozenSet": {
+      "manifestPath": "eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json",
+      "datasetId": "bel251-lp-documents-20261208-v2",
+      "license": "Open Government Licence v3.0",
+      "datasetSha256": "fe695b5f7db5a35fa384e04457908edb4d26b62cbbc7ff2fe7db7cb67a6c881a",
+      "totalCatalogDocs": 4,
+      "docIds": [
+        "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "ofsted-childrens-homes-consultation-outcome-2015-pdf",
+        "tna-ogl-information-provider-guidance-pdf",
+        "dwp-leaders-guide-on-accessibility-v0.1-docx"
+      ]
+    },
+    "learnPublicSet": {
+      "manifestPath": "eval/bench/datasets/learn-public-v1.json",
+      "datasetId": "learn-public-v1",
+      "license": "CC0-1.0",
+      "datasetSha256": "3e7cc968d2c85861f6f395e0752aed6af2e3801b62533ba7503deafe8409a344",
+      "itemsSha256": "5481c456d272f66e7af53d9558f41524973ba778b4623f49fe5c60c3a2028a4d",
+      "alignPairs": 64,
+      "noteSentences": 24
+    }
+  },
+  "manualCaptureScorecardTemplate": {
+    "schema": "belliedmonkey.bm-bench-comp-docs-learn-import.v1",
+    "description": "Drop-in JSON schema accepted by node eval/bench/runners/comp-docs-learn.js --run --import-capture=<path> for future manual side-by-side browser/app competitor PDF/OCR and language-learning captures over the frozen C1.4/C1.5 scenarios.",
+    "requiredFields": [
+      "schema",
+      "capturedOn",
+      "datasetItemsSha256",
+      "captureSetup",
+      "competitorRuns"
+    ],
+    "example": {
+      "schema": "belliedmonkey.bm-bench-comp-docs-learn-import.v1",
+      "capturedOn": "2026-12-18",
+      "datasetItemsSha256": "de91048effa4379439b162cedc07df5796ec98f1349db78ac373d575f27e2f66",
+      "captureSetup": {
+        "browserOrApp": "Google Chrome 159.x (clean profile) / native client",
+        "os": "macOS 26 (arm64)",
+        "region": "global or china-mainland-direct",
+        "notes": "Manual black-box user-path observation; zero scraping, zero paywall bypass."
+      },
+      "competitorRuns": [
+        {
+          "competitorId": "tencent-transmart-free",
+          "battleground": "C1.4",
+          "appVersion": "Web 2026-12",
+          "tierTested": "free-default",
+          "scenariosEvaluated": [
+            "c14-01-multicolumn-table-spans",
+            "c14-04-free-tier-limits"
+          ],
+          "observedMetrics": {
+            "tableColSpanPreserved": null,
+            "entityZeroDropPct": null,
+            "outputEditable": null,
+            "freeCapHitDuringRun": false,
+            "uploadRequiredToCloud": true
+          },
+          "evidenceNotes": "Attach manual observation log / screenshot notes here."
+        }
+      ]
+    }
+  },
+  "scenarioCount": 16,
+  "c14Count": 8,
+  "c15Count": 8,
+  "itemsSha256": "de91048effa4379439b162cedc07df5796ec98f1349db78ac373d575f27e2f66",
+  "scenarios": [
+    {
+      "id": "c14-01-multicolumn-table-spans",
+      "order": 1,
+      "battleground": "C1.4",
+      "surface": "document-translation",
+      "category": "multicolumn-and-table-spans",
+      "title": "Multi-column layout & table ColSpan/RowSpan structural fidelity",
+      "mode": "doc-core-and-docs-ledger",
+      "linkedDocIds": [
+        "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "ofsted-childrens-homes-consultation-outcome-2015-pdf"
+      ],
+      "checks": {
+        "requireDocxGridSpanAndVMerge": true,
+        "requirePdfStructColspanRowspanInference": true,
+        "requireNestedTablePreservation": true,
+        "auditUntaggedMultiColumnGap": true
+      },
+      "manualCaptureProtocol": "Open the frozen Ofsted consultation DOCX and 21-page PDF (tables on pp. 12, 14-21 with header colspans 1/2/2 and 1/2/2/2 plus rowspan=2) and a 2-column academic PDF in the product free tier; verify whether table cells stay atomic without column drift and whether 2-column prose stays in reading order.",
+      "sha256": "127dec438135363500758feeb98474ebea70fd8e08f3c3d6127fb5532edf8b6a"
+    },
+    {
+      "id": "c14-02-numeric-currency-formula-entity",
+      "order": 2,
+      "battleground": "C1.4",
+      "surface": "document-translation",
+      "category": "numeric-currency-formula-fidelity",
+      "title": "Numeric, currency, ratio & scientific formula zero-error fidelity (entity-check.js)",
+      "mode": "entity-check-and-docs-ledger",
+      "linkedDocIds": [
+        "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "ofsted-childrens-homes-consultation-outcome-2015-pdf",
+        "tna-ogl-information-provider-guidance-pdf"
+      ],
+      "checks": {
+        "requireZeroDroppedNumbers": true,
+        "requireNegativeExponentParity": true,
+        "requireMutationFailDetection": true,
+        "minDocsEntityStrictOkPct": 100
+      },
+      "manualCaptureProtocol": "Translate table cells and technical excerpts containing currencies ($1,240.50, €890), percentages (95.3%), ratios (3:2), and negative exponents (10^-12); verify zero dropped digits, sign flips, or altered formulas via docs/qa/checks/entity-check.js.",
+      "sha256": "1bb3369a02de8f317bb5ce5aad5f3504bc8fd8bbcded4909b423acdc011242d8"
+    },
+    {
+      "id": "c14-03-long-doc-terminology",
+      "order": 3,
+      "battleground": "C1.4",
+      "surface": "document-translation",
+      "category": "long-doc-terminology-consistency",
+      "title": "Long-document cross-page terminology consistency (BEL-338 audit)",
+      "mode": "doc-arch-and-gap-audit",
+      "linkedDocIds": [
+        "ofsted-childrens-homes-consultation-outcome-2015-docx",
+        "ofsted-childrens-homes-consultation-outcome-2015-pdf"
+      ],
+      "checks": {
+        "verifyUnitSplitCapChars": 1200,
+        "verifyPageMaxUnits": 80,
+        "auditCrossPageGlossaryGapBel338": true
+      },
+      "manualCaptureProtocol": "Translate a 20+ page document with recurring domain terms across pages 1, 12, and 21 (e.g. \"Local authority Director of Children's Services\", \"best fit model\"); check whether the free tier enforces a glossary or cross-page terminology memory vs stateless per-unit translation.",
+      "sha256": "023d2b8f1373b7301cfe797c5b46a8cd1b1781e595ac313fb8d730b3a28abff5"
+    },
+    {
+      "id": "c14-04-free-tier-limits",
+      "order": 4,
+      "battleground": "C1.4",
+      "surface": "document-translation",
+      "category": "free-tier-caps-and-formats",
+      "title": "Free-tier file-size, page/monthly caps, format coverage & output editability",
+      "mode": "doc-core-caps-and-spec-audit",
+      "linkedDocIds": [],
+      "checks": {
+        "expectedMaxFileBytes": 31457280,
+        "expectedMaxCachedDocs": 50,
+        "requireZeroMonthlyDocPaywall": true,
+        "auditUnsupportedOfficeFormats": [
+          "pptx",
+          "xlsx",
+          "epub",
+          "doc"
+        ]
+      },
+      "manualCaptureProtocol": "Audit free-tier ceilings without subscription: max file size (MB), monthly document count or page cap, whether translated text/output is copyable/editable (vs locked non-editable PDF), and supported formats (PDF/DOCX/TXT/MD/PPTX/XLSX/EPUB).",
+      "sha256": "f858923560e73742b0d5fc813278ac1eb19c3166bb14c398875f55fd71b6ebb0"
+    },
+    {
+      "id": "c14-05-local-parsing-privacy",
+      "order": 5,
+      "battleground": "C1.4",
+      "surface": "document-translation",
+      "category": "local-parsing-privacy",
+      "title": "Local-first parsing & storage without forced cloud upload of raw manuscript",
+      "mode": "static-contract-audit",
+      "linkedDocIds": [],
+      "checks": {
+        "requireZeroNetworkInDocCoreAndReader": true,
+        "requireIsolatedLocalDocStoreDb": "mt-docs",
+        "requirePageOnDemandOnlyDisclosure": true
+      },
+      "manualCaptureProtocol": "Inspect network traffic when opening a local PDF/DOCX before translating: verify whether raw manuscript files are parsed locally on-device (sending only opened page text to the configured endpoint) or forcibly uploaded whole to a vendor cloud server.",
+      "sha256": "83a9554034851b1b2f24ff5245d9c2640282d4937a66554089778644ba9c2ab0"
+    },
+    {
+      "id": "c14-06-bilingual-reading-layout",
+      "order": 6,
+      "battleground": "C1.4",
+      "surface": "document-translation",
+      "category": "bilingual-reading-and-memory-bridge",
+      "title": "Bilingual side-by-side / interleaved reading view & reading-to-memory bridge",
+      "mode": "doc-core-view-and-capture",
+      "linkedDocIds": [
+        "ofsted-childrens-homes-consultation-outcome-2015-docx"
+      ],
+      "checks": {
+        "requireViewNodesTableAndListPreservation": true,
+        "requireDocToLearnCaptureGates": true,
+        "expectedPerPageCaptureCap": 10,
+        "expectedPerDocCaptureCap": 100
+      },
+      "manualCaptureProtocol": "Open a translated multi-paragraph + table document in the free tier; verify whether original and translated text appear together in bilingual side-by-side or interleaved form (preserving tables/lists) and whether starred/read sentences bridge directly into spaced-repetition review.",
+      "sha256": "7047a00d788e6ceb27a6416c8b69b01c61cf4b4c6ed9ee7f0267ebf7e5dbe318"
+    },
+    {
+      "id": "c14-07-scanned-pdf-ocr",
+      "order": 7,
+      "battleground": "C1.4",
+      "surface": "document-translation",
+      "category": "scanned-pdf-ocr-path",
+      "title": "Scanned PDF & image OCR path, vision gating & honest unmeasured disclosure",
+      "mode": "ocr-contract-and-gap-audit",
+      "linkedDocIds": [],
+      "checks": {
+        "requireOcrSystemPromptPresent": true,
+        "requireVisionAndGrantGateInDocsPage": true,
+        "verifyMacQuickVisionOcrPresent": true,
+        "auditNoLocalPdfOcrAndUnmeasuredGap": true
+      },
+      "manualCaptureProtocol": "Load an image-only scanned PDF page (empty text layer) and a PNG screenshot in the free tier; check whether OCR triggers automatically on free tier vs requires Pro/BYOK vision model, and record character/line omission rate on real scanned pages.",
+      "sha256": "6eccfc2b7163f1864f2f7cc63eea3e3ffc9b142f88198e828268db162ea0f4e6"
+    },
+    {
+      "id": "c14-08-china-mainland-reachability",
+      "order": 8,
+      "battleground": "C1.4",
+      "surface": "document-translation",
+      "category": "china-mainland-compliance",
+      "title": "China mainland direct reachability & zero-foreign-brand .com compliance",
+      "mode": "china-compliance-audit",
+      "linkedDocIds": [],
+      "checks": {
+        "minChinaByokProviders": 4,
+        "requireChinaGateZeroHits": true,
+        "requireExportSiteDataChinaCompliant": true
+      },
+      "manualCaptureProtocol": "Verify direct document translation access from mainland China without proxy/VPN and confirm China .com competitive projections carry zero forbidden foreign brand or non-CN infrastructure strings.",
+      "sha256": "7c79d700ef0bd34308e9e7fc1348095ffab4867071e5dfb9f2782ae5e5c70b92"
+    },
+    {
+      "id": "c15-01-capture-friction-zero-step",
+      "order": 9,
+      "battleground": "C1.5",
+      "surface": "language-learning",
+      "category": "capture-friction-zero-step",
+      "title": "Reading/listening to review friction (0-step passive capture & BAN-30 sink invariance)",
+      "mode": "learn-model-and-ledger",
+      "linkedAlignIds": [
+        "al-clean-01",
+        "al-clean-02"
+      ],
+      "checks": {
+        "requireZeroManualClicksOnceEnabled": true,
+        "requireBan30ByteIdenticalSink": true,
+        "requireSelfCaptureBlockedPct": 100
+      },
+      "manualCaptureProtocol": "Read a 1,000-word foreign article and watch a 5-minute video; count the manual steps (highlights, popups, copy-paste, export/import) required before sentences appear in a spaced-repetition review queue.",
+      "sha256": "2f002825e498fe0c3dbd140153f262dc27ec524337d13c98f67dacbd2bc944ac"
+    },
+    {
+      "id": "c15-02-bilingual-sentence-alignment",
+      "order": 10,
+      "battleground": "C1.5",
+      "surface": "language-learning",
+      "category": "bilingual-sentence-alignment",
+      "title": "Bilingual sentence alignment accuracy on n=64 CC0-1.0 adversarial corpus (post-BEL-403)",
+      "mode": "live-learn-model-64-pairs",
+      "linkedAlignIds": [
+        "al-quote-05",
+        "al-quote-06",
+        "al-quote-07",
+        "al-quote-08",
+        "al-mis-03",
+        "al-num-03",
+        "al-num-04"
+      ],
+      "checks": {
+        "expectedTotalPairs": 64,
+        "expectedExactCountPostBel403": 61,
+        "expectedCorruptedCountPostBel403": 0,
+        "expectedMismatchSafePct": 100
+      },
+      "manualCaptureProtocol": "Run bilingual paragraph splitting over the frozen 64 CC0-1.0 pairs (ASCII/curly quotes, ellipses, handles, decimals, citations, intentional 3:2 mismatches, >10k chars); verify exact split rate and 0% corrupted alignments.",
+      "sha256": "daadaa5152d92862cfee7325380865aeebedc5eb4a8ee38a47dabf2cc95e5260"
+    },
+    {
+      "id": "c15-03-original-audio-pointer-replay",
+      "order": 11,
+      "battleground": "C1.5",
+      "surface": "language-learning",
+      "category": "original-audio-pointer-replay",
+      "title": "Original-audio replay via pointer-only media anchors (zero piracy, AGENTS Rule 5)",
+      "mode": "learn-model-anchor-check",
+      "linkedAlignIds": [],
+      "checks": {
+        "requirePointerOnlyAnchorKinds": [
+          "yt",
+          "pod",
+          "doc",
+          "conv"
+        ],
+        "maxAnchorJsonBytes": 256,
+        "requireZeroThirdPartyMediaBlobStorage": true
+      },
+      "manualCaptureProtocol": "Capture a card from a YouTube video or podcast episode and inspect stored payload + replay path: verify original-source timestamp jump without redistributing or downloading copyrighted media blobs.",
+      "sha256": "acfe2ff21d0b763ef5aa4ea97942058a5a7a1d853342cc137004c61e5c4c25c1"
+    },
+    {
+      "id": "c15-04-ai-notes-grounding",
+      "order": 12,
+      "battleground": "C1.5",
+      "surface": "language-learning",
+      "category": "ai-notes-verbatim-grounding",
+      "title": "AI sentence notes zero-hallucination verbatim grounding (L1.2 n=24 x 6 live models)",
+      "mode": "learn-ledger-audit",
+      "linkedAlignIds": [],
+      "checks": {
+        "expectedModelsMeasured": 6,
+        "expectedNotesItems": 24,
+        "expectedJsonValidPct": 100,
+        "expectedQwen38MaxStrictGroundedPct": 87.5,
+        "expectedDeepseekStrictGroundedPct": 75
+      },
+      "manualCaptureProtocol": "Generate AI sentence notes/grammar explanations for 24 EN/JA/ZH sentences on the free tier; audit JSON/UI validity, strict verbatim grounding of highlighted words/phrases in the source sentence, and free daily cap.",
+      "sha256": "877eae58786f2e9b126cb51b2b563cd7b2626d84ff504e1c9055446914bd45cd"
+    },
+    {
+      "id": "c15-05-srs-ease-hell-backlog",
+      "order": 13,
+      "battleground": "C1.5",
+      "surface": "language-learning",
+      "category": "srs-ease-hell-and-backlog",
+      "title": "SRS ease-hell recovery & 180-day backlog resilience (post-BEL-404 vs FSRS-6)",
+      "mode": "live-scheduler-and-after-ledger",
+      "linkedAlignIds": [],
+      "checks": {
+        "expectedPost3LapseStabilityDays": 0.15,
+        "expectedPost3LapseDifficulty": 8.8,
+        "expectedGoodRepsToOneDay": 2,
+        "requireBacklogZeroFreshAt2xDeck": true,
+        "auditNoFsrsAnki20kCalibrationGap": true
+      },
+      "manualCaptureProtocol": "Stress-test scheduler after 3 consecutive daily lapses and across a 7-day missed-review vacation over 180 days; check ease-hell recovery reps, peak due backlog throttling, and whether scheduler is empirically calibrated on real revlogs (e.g. FSRS-Anki-20k).",
+      "sha256": "6b0d0f570777634274a582ca78569f5762a733dcaa8eded6543de4ed54809b49"
+    },
+    {
+      "id": "c15-06-hands-free-driving-podcast",
+      "order": 14,
+      "battleground": "C1.5",
+      "surface": "language-learning",
+      "category": "hands-free-driving-podcast",
+      "title": "Hands-free driving / commute podcast review (100% offline cache hit, 0 stalls)",
+      "mode": "live-ahead-and-learn-ledger",
+      "linkedAlignIds": [],
+      "checks": {
+        "expectedPlaybackCacheHitPct": 100,
+        "expectedSilentStalls": 0,
+        "expectedPlaybackNetworkFetches": 0,
+        "expectedStateMachineInvariants": 6
+      },
+      "manualCaptureProtocol": "Preload a 20-card and 50-card review deck, switch to offline/commute audio mode, and play end-to-end hands-free; measure offline cache hit rate, silent stalls, audio interruption pause behavior, and free-tier availability.",
+      "sha256": "1346d45aabb1d13b028158a5b584f15d7d6036ae24576ec6d9d95f0a8d9c2699"
+    },
+    {
+      "id": "c15-07-free-cross-device-sync-quota",
+      "order": 15,
+      "battleground": "C1.5",
+      "surface": "language-learning",
+      "category": "free-cross-device-sync-quota",
+      "title": "Free cross-device sync ($0/mo, 50 MB server-enforced quota, 10k-card scale)",
+      "mode": "learn-ledger-and-backend-audit",
+      "linkedAlignIds": [],
+      "checks": {
+        "expectedQuotaBytes": 52428800,
+        "expectedMaxCardsTested": 10000,
+        "expectedTwoDeviceSilentLoss": 0,
+        "requireBan34IdleZeroLoop": true,
+        "auditProgressReviewQuotaGap": true
+      },
+      "manualCaptureProtocol": "Verify free-tier saved-card ceiling and cross-device sync cost across desktop, web, and iOS/Android (comparing $0 unlimited local + $0 50 MB cloud sync vs 20-LingQ / 50-sentence caps or $24.99 iOS client fee).",
+      "sha256": "8e92775ebc1916e239c42fc5c433251f5f863d59fd70b288abfd1bbdb6edf734"
+    },
+    {
+      "id": "c15-08-china-mainland-reachability",
+      "order": 16,
+      "battleground": "C1.5",
+      "surface": "language-learning",
+      "category": "china-mainland-compliance",
+      "title": "China mainland direct reachability & zero-foreign-brand .com compliance",
+      "mode": "china-compliance-audit",
+      "linkedAlignIds": [],
+      "checks": {
+        "requireChinaBackendReady": true,
+        "requireNonSupabaseChinaHost": true,
+        "requireChinaGateZeroHits": true
+      },
+      "manualCaptureProtocol": "Verify direct account sign-in, sync, AI sentence notes, and TTS review from mainland China without VPN and confirm China .com competitive projections contain zero forbidden foreign brands.",
+      "sha256": "3641edfcdf3a077d13afd2f3a1c5e990bc37b64cdede88deae2abd0866ac42d6"
+    }
+  ]
+}

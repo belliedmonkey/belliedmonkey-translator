@@ -1,0 +1,8 @@
+b55ad4112205f54729f78342a3ace85ff9a481b8340a0a5e510846818daf6c2f  docs/qa/experiments/bm-bench-c1-docs-learn-20261217/REPORT.md
+aa4d216b823ddb6dc8702fa13824df298e2a994c47b75ef9a945c9fe61de8785  docs/qa/experiments/bm-bench-c1-docs-learn-20261217/MANIFEST.json
+70f00a7e55d40bd26543e48483591c272d24daaf9e86a00bb001fc6a293f5b60  eval/bench/datasets/competitive-docs-learn-v1.json
+fe695b5f7db5a35fa384e04457908edb4d26b62cbbc7ff2fe7db7cb67a6c881a  eval/baselines/frozen-sets/bel251-lp-documents-20261208-v2.json
+3e7cc968d2c85861f6f395e0752aed6af2e3801b62533ba7503deafe8409a344  eval/bench/datasets/learn-public-v1.json
+6024a633a0351e2687e187f2b0afe7a332870f26c0bc20128aaab9c48326a5fb  eval/bench/runners/comp-docs-learn.js
+39fd4a1932c03980eb92b92d6efa13d0619716249422588b8d68b78e7a58ac58  bench/results/competitive/docs-learn-v1.json
+ee6b1a466de885c92bc224b74945388e6d46a7c15fba02e61ff27c811dfb3d64  bench/results/charts/bm-comp-c1-docs-learn.svg

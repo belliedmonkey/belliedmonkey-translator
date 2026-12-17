@@ -45,6 +45,7 @@
     "bench:realtime-subtitles": "node eval/bench/runners/realtime-subtitles.js",
     "bench:comp:web": "node eval/bench/runners/comp-web.js",
     "bench:comp:realtime": "node eval/bench/runners/comp-realtime.js",
+    "bench:comp:docs-learn": "node eval/bench/runners/comp-docs-learn.js",
     "bench:learn": "node eval/bench/runners/learn.js",
     "bench:realtime-listen": "node eval/bench/runners/realtime-listen.js",
     "store:stats": "node scripts/store-stats.js",
