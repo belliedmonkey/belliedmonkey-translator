@@ -192,8 +192,11 @@ describe('M-02…M-04 · 语种识别包（kind=lid）也走同一条查表/探�
 describe('M-05 · VAD（kind=vad）与 LID 同一套 urlAlt 换边', () => {
   const CFG = loadModule('../app/device-models.config.js', { window: {} });
   const VAD = [CFG.mtDeviceVadFor('china')];
-  const VAD_URL = 'https://api.belliedmonkey.com/models/silero_vad.onnx';
-  const VAD_ALT = VAD_URL + '?src=other';
+  const VAD_GLOBAL = [CFG.mtDeviceVadFor('global')];
+  const VAD_URL_CHINA = 'https://api.belliedmonkey.com/models/silero_vad.onnx';
+  const VAD_ALT_CHINA = VAD_URL_CHINA + '?src=other';
+  const VAD_URL_GLOBAL = 'https://api.belliedmonkey.cc/models/silero_vad.onnx';
+  const VAD_ALT_GLOBAL = VAD_URL_GLOBAL + '?src=other';
   const VAD_SHA = '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6';
   const VAD_ROWS = [{ path: 'silero_vad.onnx', url: 'https://srv/vad.onnx', url_alt: 'https://alt/vad.onnx' }];
 
@@ -219,19 +222,27 @@ describe('M-05 · VAD（kind=vad）与 LID 同一套 urlAlt 换边', () => {
     const { calls, run } = setup({ models: VAD, server: 'down', failDefaultOnly: true });
     const r = await run();
     ok(r.ok && r.source === 'builtin-alt', JSON.stringify(r));
-    deepEq(calls.downloads.map((d) => d.urls[0]), [VAD_URL, VAD_ALT]);
+    deepEq(calls.downloads.map((d) => d.urls[0]), [VAD_URL_CHINA, VAD_ALT_CHINA]);
     ok(calls.downloads.every((d) => d.sha[0] === VAD_SHA), '换边后 sha256 不能变');
+    const g = setup({ models: VAD_GLOBAL, server: 'down', failDefaultOnly: true });
+    const rg = await g.run();
+    ok(rg.ok && rg.source === 'builtin-alt', JSON.stringify(rg));
+    deepEq(g.calls.downloads.map((d) => d.urls[0]), [VAD_URL_GLOBAL, VAD_ALT_GLOBAL]);
+    ok(g.calls.downloads.every((d) => d.sha[0] === VAD_SHA), 'global 换边后 sha256 不能变');
   });
 
-  test('M-05d VAD 的 url/urlAlt 两个 flavor 都只写中继，且 urlAlt 带 ?src=other', async () => {
-    for (const flavor of ['china', 'global']) {
+  test('M-05d VAD 的 url/urlAlt 按 flavor 分流自家中继（global=.cc / china=.com），且 urlAlt 带 ?src=other', async () => {
+    for (const [flavor, wantUrl, wantAlt, wantPrefix] of [
+      ['china', VAD_URL_CHINA, VAD_ALT_CHINA, 'https://api.belliedmonkey.com/models/'],
+      ['global', VAD_URL_GLOBAL, VAD_ALT_GLOBAL, 'https://api.belliedmonkey.cc/models/'],
+    ]) {
       const f = CFG.mtDeviceVadFor(flavor).files[0];
       eq(typeof f.url, 'string', flavor + ' url 不是字符串');
       eq(typeof f.urlAlt, 'string', flavor + ' urlAlt 不是字符串（原生会拿到对象）');
-      eq(f.url, VAD_URL);
-      eq(f.urlAlt, VAD_ALT);
-      ok(f.url.startsWith('https://api.belliedmonkey.com/models/'), flavor + ' url 不是中继');
-      ok(f.urlAlt.startsWith('https://api.belliedmonkey.com/models/'), flavor + ' urlAlt 不是中继');
+      eq(f.url, wantUrl);
+      eq(f.urlAlt, wantAlt);
+      ok(f.url.startsWith(wantPrefix), flavor + ' url 不是预期中继');
+      ok(f.urlAlt.startsWith(wantPrefix), flavor + ' urlAlt 不是预期中继');
       ok(!/modelscope|huggingface|hf-mirror|github/i.test(f.url + f.urlAlt), flavor + ' 直连了境外/第三方托管');
     }
   });

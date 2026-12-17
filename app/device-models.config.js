@@ -21,19 +21,23 @@
 // int8 一个引擎峰值 RSS ≈460 MB、24 kHz、RTF 0.5–1.1；**所以原生侧只留当前语言那一个引擎**
 // （切语言重装 1–2 s），两个语言同时驻留会被 iOS jetsam 杀。
 // 尺寸：老 Piper 两条 67 MB×2=134 MB，新包 140 MB 一条覆盖中英 —— 下载量与原来同量级。
-// 模型下载地址（2026-10-05 起对客户端不可见）：编译进包的兜底值一律走 api.belliedmonkey.com/models/
-// 中继 —— 反编译只看到自家域名，不知道实际从哪拉的。真实地址存在两处：
+// 模型下载地址（2026-10-05 起对客户端不可见；BEL-433 国际/中国兜底分流）：
+// 编译进包的兜底值一律走自家域名中继 —— 反编译只看到自家域名，不知道实际从哪拉的：
+//   - china：严格走 MT_MODEL_RELAY（api.belliedmonkey.com/models/），不出现 api.belliedmonkey.cc
+//   - global：已上国际 CF Worker 白名单并实测 302 的文件走 MT_MODEL_RELAY_GLOBAL
+//     （api.belliedmonkey.cc/models/）；未上白名单的文件保留 MT_MODEL_RELAY
+// 真实地址存在两处：
 //   1. bt_model_sources 表（优先路，model-sources.js 运行时查询替换）
-//   2. Caddyfile 的 /models/* 重定向（deploy/china/Caddyfile，部署侧）
-// 这里的 URL 是「服务器连不上时的最后兜底」—— 而服务器连不上时这个地址也连不上，
-// 所以它唯一的作用就是不暴露真实托管。
+//   2. 服务端中继（CF Worker api.belliedmonkey.cc / Caddy api.belliedmonkey.com，部署侧）
+// 这里的 URL 是「服务器连不上时的最后兜底」—— 不暴露真实第三方托管。
 var MT_MODEL_RELAY = 'https://api.belliedmonkey.com/models/';
+var MT_MODEL_RELAY_GLOBAL = 'https://api.belliedmonkey.cc/models/';
 var MT_KOKORO_PACK = {
   path: 'kokoro-zh-en.zip', size: 146767700,
   sha256: '5bab4f620353a5d80f98f8bd0a5e68cbeedccfb1c68c53baa83b834a0e926326',
   url: {
-    // 两个 flavor 同址（见文件头）；备选托管已迁中继，客户端不暴露真实源。
-    global: MT_MODEL_RELAY + 'kokoro-zh-en.zip',
+    // BEL-433：global 走国际中继 api.belliedmonkey.cc（实测 302）；china 留 api.belliedmonkey.com。
+    global: MT_MODEL_RELAY_GLOBAL + 'kokoro-zh-en.zip',
     china: MT_MODEL_RELAY + 'kokoro-zh-en.zip',
   },
 };
@@ -45,8 +49,8 @@ var MT_DEVICE_TTS_MODELS = [
       path: 'vits-mms-tha.zip', size: 105167496,
       sha256: '26ee310a040d3444a9240ba3591b0bee7b316ba9cbd6da9de6e582db97089250',
       url: {
-        // 两 flavor 都走中继（2026-10-05）：客户端不暴露真实托管。
-        global: MT_MODEL_RELAY + 'vits-mms-tha.zip',
+        // BEL-433：global 走国际中继 api.belliedmonkey.cc（实测 302）；china 留 api.belliedmonkey.com。
+        global: MT_MODEL_RELAY_GLOBAL + 'vits-mms-tha.zip',
         china: MT_MODEL_RELAY + 'vits-mms-tha.zip',
       },
     }],
@@ -122,13 +126,14 @@ var MT_DEVICE_LID = {
     path: 'speechbrain-ecapa-12lang-v3.zip', size: 40174776,
     sha256: 'a0284dc088549f23252e5cb2ba288bd5132b3d8efd45ef4fc2ccc07e96b4410d',
     url: {
-      global: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-v3.zip',
+      // BEL-433：global 走国际中继 api.belliedmonkey.cc（实测 302）；china 留 api.belliedmonkey.com。
+      global: MT_MODEL_RELAY_GLOBAL + 'speechbrain-ecapa-12lang-v3.zip',
       china: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-v3.zip',
     },
-    // 备源 = 同一条中继的 `?src=other`（返回「按 IP 分流时不会选的那一边」）。**真实地址不写在这里**：
-    // 按 IP 选源由服务端 `bt-models` 做，包内与表里都只见 api.belliedmonkey.com。
+    // 备源 = 对应 flavor 中继的 `?src=other`（返回「按 IP 分流时不会选的那一边」）。**真实地址不写在这里**：
+    // 按 IP 选源由服务端中继做，包内与表里都只见自家中继域（global=api.belliedmonkey.cc，china=api.belliedmonkey.com）。
     urlAlt: {
-      global: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-v3.zip?src=other',
+      global: MT_MODEL_RELAY_GLOBAL + 'speechbrain-ecapa-12lang-v3.zip?src=other',
       china: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-v3.zip?src=other',
     },
   }],
@@ -143,6 +148,7 @@ var MT_DEVICE_LID_WHISPER = {
     path: 'sherpa-onnx-whisper-tiny.zip', size: 60311200,
     sha256: 'ae0ba8b75d2f0d299807a41915d66a329c01cb5459832879d22a28411a684501',
     url: {
+      // BEL-433：api.belliedmonkey.cc 尚未白名单放行 whisper-tiny（实测 404），global 保留 MT_MODEL_RELAY。
       global: MT_MODEL_RELAY + 'sherpa-onnx-whisper-tiny.zip',
       china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-tiny.zip',
     },
@@ -187,14 +193,14 @@ var MT_DEVICE_VAD = {
     path: 'silero_vad.onnx', size: 643854,
     sha256: '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6',
     url: {
-      global: MT_MODEL_RELAY + 'silero_vad.onnx',
+      // BEL-433：global 走国际中继 api.belliedmonkey.cc（实测 302）；china 留 api.belliedmonkey.com。
+      global: MT_MODEL_RELAY_GLOBAL + 'silero_vad.onnx',
       china: MT_MODEL_RELAY + 'silero_vad.onnx',
     },
-    // BEL-328：备源 = 同一条中继的 `?src=other`，与 LID 逐字同形。按 IP 选源由服务端
-    // `bt-models` 做，真实托管不写在这里；客户端只认得 api.belliedmonkey.com。
-    // 发布前现网仍是固定 302 到国内源，`?src=other` 不会换边 —— 见 deploy/models-relay/README.md。
+    // BEL-328/433：备源 = 对应 flavor 中继的 `?src=other`，与 LID 逐字同形。按 IP 选源由服务端
+    // 中继做，真实托管不写在这里；客户端只认得自家中继域（global=api.belliedmonkey.cc，china=api.belliedmonkey.com）。
     urlAlt: {
-      global: MT_MODEL_RELAY + 'silero_vad.onnx?src=other',
+      global: MT_MODEL_RELAY_GLOBAL + 'silero_vad.onnx?src=other',
       china: MT_MODEL_RELAY + 'silero_vad.onnx?src=other',
     },
   }],
@@ -232,6 +238,7 @@ var MT_DEVICE_SENSEVOICE = {
     size: 160304482,
     sha256: '286a4b89c62be15c78f195b908bf746c80a655f07588346ee0383a8f20f21e04',
     url: {
+      // BEL-433：api.belliedmonkey.cc 尚未白名单放行 SenseVoice（实测 404；api.belliedmonkey.com 200 直出），global 保留 MT_MODEL_RELAY。
       global: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17.zip',
       china: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17.zip',
     },
