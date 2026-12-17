@@ -13,7 +13,7 @@
 //   node scripts/verify-backend-injected.js --dist dist-china --flavor china
 //   node scripts/verify-backend-injected.js <artifact> --flavor intl --expect-host <host>
 //
-// Accepted artifacts: .ipa / .pkg / .zip / .xpi (or a .app/.appex/dist directory).
+// Accepted artifacts: .ipa / .pkg / .dmg / .zip / .xpi (or a .app/.appex/dist directory).
 //
 // Checks (only the ACTIVE fields):
 //   · url non-empty, not *.invalid
@@ -36,7 +36,7 @@ const USAGE = `用法:
   node scripts/verify-backend-injected.js <artifact> --flavor <intl|china> [--expect-host <host>]
   node scripts/verify-backend-injected.js --dist <dir> --flavor <intl|china> [--expect-host <host>]
 
-  artifact: .ipa / .pkg / .zip / .xpi，或一个 .app/.appex/dist 目录`;
+  artifact: .ipa / .pkg / .dmg / .zip / .xpi，或一个 .app/.appex/dist 目录`;
 
 function usage(code) {
   (code ? console.error : console.log)(USAGE);
