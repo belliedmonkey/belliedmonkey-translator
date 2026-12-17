@@ -32,7 +32,22 @@ final class MTAppleSignIn: NSObject, ASAuthorizationControllerDelegate,
     // 而局部变量出了作用域就没了 —— 表现是「点了按钮，弹窗一闪而过，什么都没发生」。
     private var controller: ASAuthorizationController?
 
-    static func attach(_ view: WKWebView) { shared.webView = view }
+    static func attach(_ view: WKWebView) {
+        shared.webView = view
+        #if os(macOS)
+        // Developer ID 直装版（DMG）无法携带 com.apple.developer.applesignin 权限，
+        // 注入只读渠道标记让页面把 Apple 登录切到系统浏览器 Web OAuth（与 Google 同路）；
+        // Mac App Store 版不带 MTDistributionChannel=direct，不注入任何脚本。
+        if (Bundle.main.object(forInfoDictionaryKey: "MTDistributionChannel") as? String) == "direct" {
+            let script = WKUserScript(
+                source: "window.__mtDistributionChannel = 'direct';",
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            )
+            view.configuration.userContentController.addUserScript(script)
+        }
+        #endif
+    }
 
     /// 页面调 window.webkit.messageHandlers.mtAppleSignIn.postMessage({}) 时进来。
     static func start() { shared.begin() }

@@ -66,6 +66,18 @@ export { reportPackUnit };
 // deadlock, with `auth` instead of `oauth`).
 export const GOOGLE_AUTH_WAIT_MS = 5 * 60 * 1000;
 
+// BEL-423: Developer ID direct macOS DMG builds cannot carry the restricted
+// `com.apple.developer.applesignin` entitlement (Apple strips it from
+// MAC_APP_DIRECT profiles). The Swift host injects `window.__mtDistributionChannel
+// = 'direct'` ONLY when Info.plist carries MTDistributionChannel=direct, so
+// direct builds route Sign in with Apple through the system browser Web OAuth
+// + `belliedmonkey://auth` PKCE deeplink (identical to macOS Google).
+// Mac App Store and iOS builds never set this flag and stay on native Apple.
+export function isDirectMacDist(win) {
+  const g = win !== undefined ? win : (typeof window !== 'undefined' ? window : null);
+  return !!(g && g.__mtDistributionChannel === 'direct');
+}
+
 // BEL-290：settings_open.surface 的推导。App 只有一个打开设置页的漏斗
 // （openSettings），锚点回答「他是从哪条路进来的」：
 //   无锚点                    → app_home（首页齿轮 / 继续设置卡）
@@ -287,6 +299,7 @@ export function createGoogleAuthFlow(options) {
   const clearTimeoutFn = o.clearTimeout || ((id) => clearTimeout(id));
   const waitMs = Number(o.waitMs) > 0 ? Number(o.waitMs) : GOOGLE_AUTH_WAIT_MS;
   let active = null;
+  let activeProvider = 'google';
   let seq = 0;
   let lastSettledKey = '';
 
@@ -306,12 +319,13 @@ export function createGoogleAuthFlow(options) {
     safe(onPending, false);
   };
 
-  function begin() {
+  function begin(provider) {
     if (active && !active.settled) {
       clearTimer(active);
       active.settled = true;
     }
-    const a = { id: ++seq, settled: false, timer: null };
+    activeProvider = String(provider || 'google');
+    const a = { id: ++seq, provider: activeProvider, settled: false, timer: null };
     active = a;
     safe(setBusy, true);
     safe(onPending, true);
@@ -343,28 +357,29 @@ export function createGoogleAuthFlow(options) {
     const k = keyOf(r);
     if (!active || active.settled) {
       if (k && lastSettledKey === k) return null;   // a second carrier for the same code
-      begin();                                      // cold start / relaunch: finish the persisted transaction
+      begin(activeProvider);                        // cold start / relaunch: finish the persisted transaction
     }
     const a = active;
     if (!a) return null;
+    const provider = a.provider || activeProvider || 'google';
     if (k) lastSettledKey = k;
     clearTimer(a);
     a.settled = true;
     active = null;
     safe(onPending, false);
-    safe(o.diag, r);
+    safe(o.diag, r, provider);
 
     const error = String(r.error || '');
     if (error) {
       safe(setBusy, false);
       if (error === 'canceled' || error === 'access_denied') { safe(say, ''); return null; }
-      safe(o.noteNative, error);
+      safe(o.noteNative, error, provider);
       safe(say, o.failedText ? o.failedText() : '', true);
       return null;
     }
     if (!r.code) {
       safe(setBusy, false);
-      safe(o.noteNative, 'no_code');
+      safe(o.noteNative, 'no_code', provider);
       safe(say, o.failedText ? o.failedText() : '', true);
       return null;
     }
@@ -381,13 +396,13 @@ export function createGoogleAuthFlow(options) {
     }
     // BEL-223：登录成功的那一刻记 auth_ok（匿名）+ 第一方窄口。fire-and-forget ——
     // noteAuthOk 自己吞错，绝不把登录/后面的 show()/doSync() 拖住。
-    safe(o.noteAuthOk, session);
+    safe(o.noteAuthOk, session, provider);
     try {
       await o.show(session);
       await o.doSync();
     } catch (err) {
       safe(setBusy, false);
-      safe(o.notePostLogin, err);
+      safe(o.notePostLogin, err, provider);
       safe(say, o.humanError ? o.humanError(err) : '', true);
       return null;
     }
@@ -402,6 +417,7 @@ export function createGoogleAuthFlow(options) {
     begin,
     cancel,
     finish,
+    provider: () => activeProvider,
     isPending: () => !!(active && !active.settled),
   };
 }
@@ -3728,9 +3744,31 @@ export function bootShell() {
 
   // BEL-272：首点与失败卡上的「重试 Apple 登录」走**同一个**入口。桥的 begin() 每次
   // 都新建 ASAuthorizationController 并 performRequests()，所以面板关掉后还能再弹。
+  // BEL-423：Developer ID 直装版（DMG）无 applesignin 权限，走与 macOS Google 相同的
+  // 系统浏览器 Web OAuth + `://auth` PKCE 回跳；Mac App Store / iOS 继续走原生面板。
   let appleFailure = null;
+  let pkceReady = null;
+  function ensurePkcePrepared() {
+    if (!pkceReady) pkceReady = LearnAuth.prepareProviderSignIn();
+    return pkceReady;
+  }
   function startAppleSignIn() {
     if (appleFailure) appleFailure.hide();
+    if (isDirectMacDist()) {
+      const scheme = (Registry.flavor() === 'china') ? 'belliedmonkeycn' : 'belliedmonkey';
+      const url = LearnAuth.providerSignInUrl('apple', scheme + '://auth');
+      if (!url) { say(humanError({ code: 'pkce_missing' }), true); return; }
+      setLoginBusy(true);
+      googleFlow.begin('apple');
+      say(t('app_apple_waiting', '正在打开 Apple 登录…'));
+      try {
+        window.webkit.messageHandlers.mtAppleSignIn.postMessage({ url, scheme });
+      } catch (err) {
+        googleFlow.finish({ error: 'post_failed' }).catch(() => {});
+        say(humanError(err), true);
+      }
+      return;
+    }
     setLoginBusy(true);
     say(t('app_apple_waiting', '正在打开 Apple 登录…'));
     try {
@@ -3777,21 +3815,33 @@ export function bootShell() {
     show,
     doSync,
     prepare: () => LearnAuth.prepareProviderSignIn(),
-    noteNative: (err) => LearnAuth.noteAuthFail('google', 'native', err),
-    notePostLogin: (err) => LearnAuth.noteAuthFail('google', 'post_login', err),
-    // BEL-223：Google 的成功点（iOS sheet 与 macOS deeplink 共用 settle 点）。
-    noteAuthOk: (session) => noteAuthOk('google', session),
+    noteNative: (err, p) => (p === 'apple'
+      ? LearnAuth.noteAuthFail('apple', 'native', err)
+      : LearnAuth.noteAuthFail('google', 'native', err)),
+    notePostLogin: (err, p) => (p === 'apple'
+      ? LearnAuth.noteAuthFail('apple', 'post_login', err)
+      : LearnAuth.noteAuthFail('google', 'post_login', err)),
+    // BEL-223：OAuth 的成功点（iOS sheet 与 macOS deeplink 共用 settle 点）。
+    noteAuthOk: (session, p) => (p === 'apple'
+      ? noteAuthOk('apple', session)
+      : noteAuthOk('google', session)),
     verifyingText: () => t('app_verifying', '正在登录…'),
     failedText: googleFailedText,
     timeoutText: googleTimeoutText,
-    diag: (r) => {
-      try { DiagLog.push('auth', { provider: 'google', phase: (r && r.error) ? 'fail' : 'done', code: String((r && r.error) || '') }); } catch (_) {}
+    diag: (r, p) => {
+      try { DiagLog.push('auth', { provider: p || 'google', phase: (r && r.error) ? 'fail' : 'done', code: String((r && r.error) || '') }); } catch (_) {}
     },
   });
 
   if (appleBridge && Registry.backend() && Registry.backend().enabled && (Registry.backend().providers || []).includes('apple')) {
     paintProviderLabels();
-    $('btn-apple').hidden = false;
+    const a = $('btn-apple');
+    a.hidden = false;
+    if (isDirectMacDist()) {
+      a.disabled = true;
+      ensurePkcePrepared().then(() => { a.disabled = false; })
+        .catch(() => { /* 备不好就保持不可点 */ });
+    }
     appleFailure = createAppleFailureUi({
       $,
       t,
@@ -3817,13 +3867,13 @@ export function bootShell() {
     paintProviderLabels();
     g.hidden = false;
     g.disabled = true;
-    LearnAuth.prepareProviderSignIn().then(() => { g.disabled = false; })
+    ensurePkcePrepared().then(() => { g.disabled = false; })
       .catch(() => { /* 备不好就保持不可点 */ });
     g.addEventListener('click', () => {
       const url = LearnAuth.providerSignInUrl('google', scheme + '://auth');
       if (!url) { say(humanError({ code: 'pkce_missing' }), true); return; }
       setLoginBusy(true);
-      googleFlow.begin();
+      googleFlow.begin('google');
       say(t('app_apple_waiting', '正在打开登录…'));
       try {
         window.webkit.messageHandlers.mtAppleSignIn.postMessage({ url, scheme });

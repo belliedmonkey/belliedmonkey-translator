@@ -1031,6 +1031,13 @@ function patchPlistXml(src, keys) {
   return { xml: out, added, updated, note: parts.length ? parts.join(' · ') : 'already current' };
 }
 
+function removePlistKeyXml(src, key) {
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`[ \\t]*<key>${escaped}<\\/key>\\s*<string>[^<]*<\\/string>[ \\t]*\\n?`, 'g');
+  const out = src.replace(re, '');
+  return { xml: out, removed: out !== src };
+}
+
 // 跨面交接的自定义 scheme（learning-design §8.4.1.1）。
 //
 // **两个 flavor 两个 scheme。** 同名的话，两版同时装在一台机器上时由 iOS 随机挑一个
@@ -1135,10 +1142,11 @@ function patchDelegates(sharedDir) {
   return notes.length ? notes.join(' · ') : 'no delegates found';
 }
 
-function patchInfoPlists(sharedDir) {
+function patchInfoPlists(sharedDir, opts) {
   const appRoot = path.dirname(sharedDir);   // …/<name>/, holding "iOS (App)" etc.
   const notes = [];
   const scheme = schemeFor(sharedDir);
+  const directMacos = !!(opts && opts.directMacos && !/-china\b/.test(sharedDir));
   for (const entry of fs.readdirSync(appRoot)) {
     if (!/\(App\)$/.test(entry) || entry.startsWith('Shared')) continue;
     const plist = path.join(appRoot, entry, 'Info.plist');
@@ -1146,8 +1154,20 @@ function patchInfoPlists(sharedDir) {
     // scheme 两个平台都要：macOS App 同样可以被 URL 唤起。
     const keys = PLIST_KEYS.filter((k) => !k.only || k.only === entry)
       .concat([{ key: 'CFBundleURLTypes', xml: urlTypeXml(scheme) }]);
-    const { xml, note } = patchPlistXml(fs.readFileSync(plist, 'utf8'), keys);
-    if (/^✗/.test(note)) { notes.push(`✗ ${entry}: ${note.slice(2)}`); continue; }
+    if (directMacos && entry === 'macOS (App)') {
+      keys.push({ key: 'MTDistributionChannel', xml: '<string>direct</string>' });
+    }
+    const patched = patchPlistXml(fs.readFileSync(plist, 'utf8'), keys);
+    if (/^✗/.test(patched.note)) { notes.push(`✗ ${entry}: ${patched.note.slice(2)}`); continue; }
+    let xml = patched.xml;
+    let note = patched.note;
+    if (!(directMacos && entry === 'macOS (App)')) {
+      const cleaned = removePlistKeyXml(xml, 'MTDistributionChannel');
+      if (cleaned.removed) {
+        xml = cleaned.xml;
+        note = note === 'already current' ? 'removed MTDistributionChannel' : note + ' · removed MTDistributionChannel';
+      }
+    }
     fs.writeFileSync(plist, xml);
     notes.push(entry + ': ' + note);
   }
@@ -1238,12 +1258,19 @@ const ENTITLEMENTS = [
   { plist: 'macOS (App)/Info.plist', src: 'macos-app.entitlements' },
 ];
 
-function patchEntitlements(sharedDir) {
+function patchEntitlements(sharedDir, opts) {
   const appRoot = path.dirname(sharedDir);
   const xcodeproj = fs.readdirSync(appRoot).find((n) => n.endsWith('.xcodeproj'));
   if (!xcodeproj) return 'no xcodeproj';
   const f = path.join(appRoot, xcodeproj, 'project.pbxproj');
   if (!fs.existsSync(f)) return 'no project.pbxproj';
+
+  const directMacos = !!(opts && opts.directMacos && !/-china\b/.test(sharedDir));
+  const entries = ENTITLEMENTS.map((e) => (
+    directMacos && e.plist === 'macOS (App)/Info.plist'
+      ? { plist: e.plist, src: 'macos-app-direct.entitlements' }
+      : e
+  ));
 
   let src = fs.readFileSync(f, 'utf8');
   const shared = path.basename(sharedDir);
@@ -1251,7 +1278,7 @@ function patchEntitlements(sharedDir) {
   const missing = [];
   let updated = 0;
 
-  for (const e of ENTITLEMENTS) {
+  for (const e of entries) {
     // ① 文件本身（放进 Shared (App)/，与一次性的工程同生共死）
     const tplPath = path.join(ROOT, 'app', 'native', 'entitlements', e.src);
     if (!fs.existsSync(tplPath)) return `✗ entitlements: app/native/entitlements/${e.src} 不存在`;
@@ -2155,6 +2182,7 @@ function patchExtensionFiles(sharedDir, spec, opts) {
 }
 
 function main() {
+  const directMacos = process.argv.slice(2).includes('--direct-macos');
   let touched = 0;
   // Notes that start with ✗ are failures, and they used to disappear into the middle
   // of a ✓ line. For the §9.5 patches that is not survivable: a missing background
@@ -2224,7 +2252,7 @@ function main() {
       const vc = loud(proj, 'ViewController', patchViewController(shared));
       const bridgeFlavor = APP_SRC[proj].endsWith('-china') ? 'china' : 'global';
       const bridge = loud(proj, 'audio bridge', patchAudioBridge(shared, bridgeFlavor));
-      const plists = loud(proj, 'Info.plist', patchInfoPlists(shared)) + ' · ' + loud(proj, 'InfoPlist.strings', patchInfoPlistStrings(shared))
+      const plists = loud(proj, 'Info.plist', patchInfoPlists(shared, { directMacos })) + ' · ' + loud(proj, 'InfoPlist.strings', patchInfoPlistStrings(shared))
         + ' · ' + loud(proj, 'ServicesMenu.strings', patchServicesMenuStrings(shared));
       const dlg = loud(proj, 'delegates', patchDelegates(shared));
       // 灵动岛（§9.5）：只做 iOS，且只对已经带 iOS App target 的工程。macOS 没有灵动岛。
@@ -2239,7 +2267,7 @@ function main() {
         ? loud(proj, 'translate ext', patchExtensionFiles(shared, TRANSLATE_EXT_SPEC, { appSrc: SRC })) + ' · '
           + loud(proj, 'translate ext', patchExtensionTarget(shared, TRANSLATE_EXT_SPEC))
         : 'translate ext: 无 iOS App target，跳过';
-      console.log(`  ✓ ${proj}: 资源已灌入 · ViewController ${vc} · ${bridge} · ${widget} · ${transExt} · Info.plist ${plists} · ${dlg} · pbxproj ${patchPbxproj(shared)} · ${loud(proj, 'sherpa package', patchSwiftPackage(shared))} · ${patchChinaCompileFlag(shared)} · ${patchEntitlements(shared)} · ios-storyboard ${hasIOS ? patchIosWebViewStoryboard(path.dirname(shared)) : 'skip'} · storyboard ${patchMacWindow(shared)} · ${patchMacMenu(shared)} · ${patchAppIcon(shared)}`);
+      console.log(`  ✓ ${proj}: 资源已灌入 · ViewController ${vc} · ${bridge} · ${widget} · ${transExt} · Info.plist ${plists} · ${dlg} · pbxproj ${patchPbxproj(shared)} · ${loud(proj, 'sherpa package', patchSwiftPackage(shared))} · ${patchChinaCompileFlag(shared)} · ${patchEntitlements(shared, { directMacos })} · ios-storyboard ${hasIOS ? patchIosWebViewStoryboard(path.dirname(shared)) : 'skip'} · storyboard ${patchMacWindow(shared)} · ${patchMacMenu(shared)} · ${patchAppIcon(shared)}`);
       touched++;
     }
   }
@@ -2262,7 +2290,7 @@ if (require.main === module) main();
 module.exports = {
   classifyProject, patchViewController, patchIosWebViewStoryboard, patchMacWindowXml, patchMacBootCurtainXml, patchMacStoryboardXml, patchMacMenuXml,
   patchAudioBridgeSwift, patchMarkerBlockSwift, BLOCKS, patchSwiftPackageText, patchMacDeploymentTarget, patchDeploymentTargets,
-  patchPlistXml, patchInfoPlists, PLIST_KEYS,
+  patchPlistXml, removePlistKeyXml, patchInfoPlists, PLIST_KEYS,
   PLIST_L10N, PLIST_L10N_KEYS, infoPlistStringsText, patchPbxprojInfoPlistStrings, patchInfoPlistStrings,
   SERVICES_L10N, SERVICE_MESSAGE, SERVICE_TITLE_EN, servicesXml, servicesMenuStringsText, patchPbxprojStringsGroup, patchServicesMenuStrings,
   patchEntitlements, ENTITLEMENTS, patchChinaCompileFlag,
