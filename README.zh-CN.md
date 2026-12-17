@@ -35,7 +35,9 @@
   ·
   <a href="https://belliedmonkey.cc/#install"><b>安装指南 →</b></a>
   ·
-  <a href="docs/benchmarks.md"><b>BM-Bench 基准</b></a>
+  <a href="https://belliedmonkey.com/benchmarks"><b>BM-Bench v2 实时榜单</b></a>
+  ·
+  <a href="docs/benchmarks.md"><b>基准说明</b></a>
   ·
   <a href="docs/evaluations.md"><b>评测台账</b></a>
   ·
@@ -266,32 +268,58 @@ Web Component 也覆盖了 —— 开放的 shadow root 会被遍历，所以把
 
 ---
 
-## 工程实测与基准（`BM-Bench`）
+## 工程实测与基准（`BM-Bench v2`）
 
-> **把模型选型、延迟、听译可靠性与界面流畅度当成可复现工程，而不是宣传口号——测过且拒掉的大厂模型同样永久公开留档。**
-> 五赛道公开基准展示台与复现命令：[**`docs/benchmarks.md`**](docs/benchmarks.md) · 全量 7 大评测轨道总索引：[**`docs/evaluations.md`**](docs/evaluations.md)。
+> **把全部用户可见功能拆成 12 条正交赛道做可复现工程实测——绝不混拼总分，测过且拒掉的大厂模型、基准抓出的自家线上真 Bug 同样永久公开留档。**
+> 交互式实时榜单：[**`belliedmonkey.cc/benchmarks`**](https://belliedmonkey.cc/benchmarks)（国际版）· [**`belliedmonkey.com/benchmarks`**](https://belliedmonkey.com/benchmarks)（中国版）· 仓内基准总览：[**`docs/benchmarks.md`**](docs/benchmarks.md) · 全量评测归档：[**`docs/evaluations.md`**](docs/evaluations.md) · 实测长文合集：[**`docs/growth/bench-launch-kit/README.md`**](docs/growth/bench-launch-kit/README.md)。
 
 <p align="center">
-  <img src="bench/results/charts/bm-bench-wins.svg" alt="BM-Bench v1.23.6 优化前后实测战绩图" width="840">
+  <img src="bench/results/charts/bm-bench-wins.svg" alt="BM-Bench 优化前后实测战绩图" width="840">
 </p>
 
-### 五赛道实测状态（`v1.23.6` · 分赛道记分，绝不混拼总分）
+### 12 赛道全栈实测状态（`BM-Bench v2` · `compositeScore === null` · 免费额度消耗 `$0.00`）
 
-| 赛道 | 覆盖范围 | 语料轨 | 核心自测事实（`self-measured`） | 证据档案 |
-|---|---|---|---|---|
-| **`BM-Model`** | 真实端点参数、思维链税、ASR/S2S 与翻译帕累托 | `Track-P` / `Track-S` | **16 家 Host × 74 组探针**；**M2 9 款现网模型实测**（`972` 次调用、`1,568` 次双盲评委、`$0.94` BYOK）：`deepseek-v4-flash` 领跑网页段 `P_PAGE`（`98.1%` / `979ms` / `$0.0045/万字`）与流式分句 `P_SEG`（`100%`），`gemini-3.7-flash` 领跑噪声 ASR 纠错（`80.6%`）与综合（`89.8% ± 1.3pp`）；**当场抓出 4 处现网配置/预算缺陷** | [`M2 实测报告`](docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md) · [`docs/model-recommendations.md`](docs/model-recommendations.md) · [`models/README.md`](models/README.md) |
-| **`BM-Realtime`** | 实时听译与实时字幕端到端 | `Track-P` / `Track-R` | 真机 iPhone 纯非诊 4 轮（`DIAG_SYMS=0`，`$0.0239`）：重复 `0.00%`、丢句首 `4.08% → 0.76%`、切坏 `5.26% → 0.00%`、降级 `10.53% → 1.33%`、`abbr2 1/4 → 4/4`；**218/218** 条 Swift 实代码回放全绿 | [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md) · [`docs/cascade-segment-contract.md`](docs/cascade-segment-contract.md) |
-| **`BM-Web`** | 网页双语与视频/播客字幕 | `Track-R` | **45/45** 个真实无头 Chrome 布局回归夹具全绿，`DomSegmenter` **0** 条站点专属选择器，深浅色 WCAG AA 对比度全过 | [`docs/baselines/forms/web.md`](docs/baselines/forms/web.md) |
-| **`BM-Docs`** | PDF / DOCX / OCR 文档阅读器 | `Track-P` | 4 份英国政府 OGL v3.0 公开文档可重复结构抽取：Ofsted DOCX `14` 表 / `254` 格 / `rowspanSum 258`、PDF `9` 数据表页对齐、DWP DOCX `139/139` 列表层级保留 | [`docs/baselines/forms/documents.md`](docs/baselines/forms/documents.md) |
-| **`BM-UX`** | App 16 格交互响应 RT 与 Swift `/perf` | `Track-S` | Tier 0+1 共 12/16 格实测（`$0`）：Tier 0 1× **`74/74 全绿`（`0 卡顿`）**；Mac 打开设置 **`185ms → 34ms`（5.4×）**；`tts-probe` 主线程 **`85.9ms → 0.07ms`（1,400×）**；Keychain 峰值 **`38.1ms → 0.03ms`（1,270×，`main=0`）** | [`docs/baselines/app-rt-before-after.md`](docs/baselines/app-rt-before-after.md) |
+| 赛道 | 覆盖范围 | 核心自测事实（`self-measured`） | 证据档案 |
+|---|---|---|---|
+| **`M1` / `M2` / `M2b`** | 真实端点参数、9 款模型帕累托与真实端侧 SA 非 FLEURS 对照 | **16 家 Host × 79 组探针**（`glm-4.6` `68.9s → 4.2s`，`16.6×`）；**M2**（`972` 次调用、`$0.94` BYOK、**40 条盲审标定 `draft-derived-human-approved`：双评委一致率 `90.0%` / 联合 `entity-check.js` 缺陷召回 `87.5%`**）：`deepseek-v4-flash` 领跑网页段 `P_PAGE`（`98.1%` / `979ms` / `$0.0045/万字`）与流式分句 `P_SEG`（`100%`），`qwen3.8-flash` 网页 `96.3%` 低至 `$0.0011/万字`；**M2b Real-SA v2**（16 条零 FLEURS 样本经真实 Apple `SpeechAnalyzer` 产生实错）：`gemini-3.7-flash` `93.8%` > `qwen3.8-max` `87.5%` > `qwen-plus` `81.3%` > `deepseek-v4-flash` `75.0%`（`717ms`），将 Phase 1 的 `+33.4pp` FLEURS 差距压至 `+6.3pp` | [`M2 实测报告`](docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md) · [`M2b v2`](docs/qa/experiments/bm-bench-r2-subtitles-20261216/REPORT.md) · [`docs/model-recommendations.md`](docs/model-recommendations.md) |
+| **`M3`** | ASR / VAD / LID 噪声梯实测 | `68` 条（`1,775s`，精确 RMS 核验 `Clean → 20/10/5 dB` `±0.00 dB`）× `8` 路现网/端侧引擎：`$0` Apple SA `218ms` P50（`38.8 MB` RSS、`>10m` `0` 断连）；`gpt-4o-mini-transcribe` 领跑 EN 抗噪（`2.41%` 持平至 `5 dB`），`qwen_asr` 领跑 ZH（`0.00% → 2.29%`），`qwencloud_asr` `650/756ms` P50/P90；抓出 `gemini_transcribe` 双线上缺陷（`0 → 11,374` 字已在 `BEL-402` 修复） | [`M3 报告`](docs/qa/experiments/bm-bench-m3-asr-20261216/REPORT.md) · [`BEL-402`](docs/qa/experiments/bel402-405-wave1-bugfixes-20261216/REPORT.md) |
+| **`M4` + `AI-MOS`** | 全维度 TTS + 双独立跨厂商盲听 AI 音频 MOS | `24` 条 Track-S × `6` 路引擎 + **`44` 条音轨 / `36` 组正反序 A/B** 由 `google/gemini-3.7-flash` + `xiaomi/mimo-v2.6-pro` 双盲听评（`0/6` 厂商重叠，评委 `ρ=0.6819 / r=0.7878`，引擎排序与客观 RT-ASR **`ρ=1.0000`**，诚实标注 **`mosHumanReview=0`**）：DashScope 中国版 `qwen3-tts-flash` **`3.944`** > QwenCloud `3.790` > `$0` `macOS AVSpeech` **`3.594`**（A/B 胜率 `80.77%`、`412ms` TTFA）> `gpt-audio-mini` `3.500`（除幻觉 `3.821`）；抓出 QwenCloud 新加坡 `54.2% → 100.0%` HTTP 400（`BEL-406`）与 `gpt-audio-mini` 聊天乱答（`BEL-388`/`BEL-406`） | [`AI-MOS 报告`](docs/qa/experiments/bm-bench-m4-ai-mos-20261217/REPORT.md) · [`BEL-406`](docs/qa/experiments/bel406-tts-investigation-20261217/REPORT.md) |
+| **`M5`** | 专用翻译 × 流式同传 / 端到端 S2S | `M5a`（`24` 条 CC0 × `6` 语对 × `8` 现网模型）：`deepseek-v4-flash`（`95.8%`、`362ms`、`4/4` 繁中纯净）、`qwen-mt-flash`（`335ms`、`$0.0019/万字`、`4/4` 繁中纯净），拒选 `doubao-seed-translation-250915`（繁中 `0/4`、韩语 `4200 → 420`）；`M5b`：端侧 SA 级联 `$0.024–$0.056/hr` 且 15 分钟 `100%` 存活，对比拒选的 `Gemini 4 Live`（`$1.51/hr`、`>10m` `0%`） | [`M5 报告`](docs/qa/experiments/bm-bench-m5-simul-20261217/REPORT.md) · [`models/README.md`](models/README.md) |
+| **`R1`** | 对话 · 实时听译端到端（`Audio → TTS → EchoGate`） | 真机 iPhone 纯非诊 4 轮（`DIAG_SYMS=0`）：重复 `0.00%`、丢句首 `4.08% → 0.76%`、切坏 `5.26% → 0.00%`、降级 `10.53% → 1.33%`、`abbr2 1/4 → 4/4`；阶段归因（`qwen-plus`/`qwen3.7-plus` 噪声修复 `85.7%`/`84.2%`，`deepseek-v4-flash` `1,155ms` MT P50）、4 层回声门 `6/6`（`0/8` 漏入）、15 分钟耐久 `150/150` 行（`0` 残留定时器）、泰语无空格重叠修复 `0/2 → 2/2`（`BEL-409`） | [`R1 报告`](docs/qa/experiments/bm-bench-r1-listen-20261216/REPORT.md) · [`Wave 2 复测`](docs/qa/experiments/bm-bench-wave2-bugfix-rebench-20261217/REPORT.md) |
+| **`R2`** | 实时字幕端到端（与 `R1` 严格分表） | 真实端侧 Apple SA + `MTUtteranceFinalizer`（`BEL-407`/`BEL-408`）：`15/8 dB` 强制斩断 **`100% → 0.0%`**，Clean/15/8 dB EN WER **`18.1/26.8/29.3% → 4.82/7.32/9.76%`**（追平 Batch 基线），端到端双盲评委通过率 **`10% → 85%`（`+75pp`）**，字幕栏空白闪烁 **`79/284 → 0/0`**，`15.26m` 耐久 `0` 丢句（`RTF 0.0237`、`59.6 MB` RSS） | [`R2 报告`](docs/qa/experiments/bm-bench-r2-subtitles-20261216/REPORT.md) · [`Wave 2 复测`](docs/qa/experiments/bm-bench-wave2-bugfix-rebench-20261217/REPORT.md) |
+| **`L1`** | 外语学习、AI 句子解析、FSRS 与 50 MB 同步 | `6` 子模块（`humanAuditCount=0`）：对齐采集 **`95.31%`**（`0/64` 损坏，`BEL-403`）、`BAN-30` 逐字节一致；`144` 张实测 AI 解析卡（`100%` JSON、`0/36` Safari `und` 错边，独立 `notesProvider`/`notesModel` 推荐：`deepseek-v4-flash` `1,682ms` / `$0.164/千卡` / `75.0%` 严格、`qwen3.8-max` `87.5%`、`qwen3.8-flash` `$0.040/千卡`；归档 `18/18` 非逐字样本证实全为良性词形/搭配框架）；FSRS 摆脱 Ease-Hell **`16 → 2`** 连 `Good`、180 天峰值待复习 **`-86.3%` 至 `-97.0%`**（`BEL-404`）；驾驶播客 `100%` 缓存命中；**50 MB 配额纯进度同步经 TLA+ 穷举 `537,751` 个独立状态证毕**（6 条不变量 + `111,760` 混合双卡配额状态，`BEL-406`） | [`L1 报告`](docs/qa/experiments/bm-bench-l1-learn-20261216/REPORT.md) · [`BEL-403/404`](docs/qa/experiments/bel403-404-learn-fixes-20261216/REPORT.md) · [`formal/learn-sync/`](formal/learn-sync/LearnSync.tla) |
+| **`D2`** | 文档阅读、7 引擎 OCR 与长文档术语一致性 | `20` 张冻结图 × `7` 路 OCR（`$0` Apple Vision `.accurate` `166ms`，`qwen3.5-ocr` EN WER `0.23%` / 实体 `0%` 错 / `$0.40/千页`，`gpt-5-mini` CJK `0.36%`）；`BEL-338` 术语 A/B **`+77.8pp`** Ofsted / **`+21.4pp`** 中文；修复 Chrome 中文标签 PDF **`61.5% → 100.0%`**、Apple Vision 双栏 EN WER **`74.9% → 2.25%`**、无标签双栏 PDF 中文序 **`16.7% → 100.0%`**、中国版 `qwen` 识图（`BEL-429`/`BEL-430`） | [`D2/Q1 报告`](docs/qa/experiments/bm-bench-d2-ocr-quick-20261217/REPORT.md) · [`Wave 3 复测`](docs/qa/experiments/bm-bench-wave3-bugfix-rebench-20261217/REPORT.md) |
+| **`Q1`** | Mac 快速翻译与 iPhone 系统翻译扩展 | Mac 快译实网首字 P50 `296ms`、存复习库 `100%`；隔离剪贴板原子恢复 **`7/10 → 10/10`**（`16 MiB` 预算 + `17/18 MiB` 超限零清空守卫，`BEL-430`）；iPhone `ExtEngine.js` 长文自动分块至 `16,237` 字 **`0` 静默截断**（`3/4 → 4/4`，`BEL-429`） | [`D2/Q1 报告`](docs/qa/experiments/bm-bench-d2-ocr-quick-20261217/REPORT.md) · [`Wave 3 复测`](docs/qa/experiments/bm-bench-wave3-bugfix-rebench-20261217/REPORT.md) |
+| **`W2`** | 网页质量、`UX-13/14` 与 5 路多源媒体字幕 | **45/45** 个真实无头 Chrome 布局回归夹具（`0` 条站点专属选择器）；深色自适应对比度 **`2.90:1 → 9.52:1` AAA**（`BEL-405`）；消除 `.katex-html` 泄露且 `UX-13/14` **`86.7% → 100.0%`**（`30/30`，技术专名泄露 `4/4 → 0/4`，`BEL-431`）；5 路媒体 60s 预翻 **`100%`** 稳态命中、`0` 静默丢句 | [`W2/UX2 报告`](docs/qa/experiments/bm-bench-w2-ux2-20261217/REPORT.md) · [`Wave 3 复测`](docs/qa/experiments/bm-bench-wave3-bugfix-rebench-20261217/REPORT.md) |
+| **`UX2`** | App 交互响应 RT 与端侧原生成本 | Tier 0+1 共 `12/16` 格（`$0`）：Tier 0 1× **`74/74 全绿`（`0` 卡顿）**，Mac 设置打开 **`185ms → 34ms`（`5.4×`）**，`tts-probe` **`1,400×`**，Keychain **`1,270×`**（`main=0`）；Tier 2 实测 Mac `9` 阶段原生峰值 RSS（Apple SA `19.6 MB`、Piper `259–304 MB`、Kokoro `490 MB` / `RTF 0.74`）与 `1,800s` 耐力（`0` 定时泄漏；4 真机格与电量/温控诚实标注待补） | [`RT 报告`](docs/baselines/app-rt-before-after.md) · [`W2/UX2 报告`](docs/qa/experiments/bm-bench-w2-ux2-20261217/REPORT.md) |
+| **`C1`** | 5 大工作流免费/默认档竞品对照（`C1.1–C1.5`） | 严格三轨隔离（`self-measured` / `verified-product-spec` / 隔离 `vendor-reported`，零编造竞品跑分）：`C1.1` 真 Chrome **`12/12`**（`BEL-431` 后 `10/10` DOM 全绿），`C1.2–C1.5` **`32/32`** 自测全通，每项工作流均附强制公开的「竞品强在哪」清单 | [`C1.1`](docs/qa/experiments/bm-bench-c1-web-20261216/REPORT.md) · [`C1.2/1.3`](docs/qa/experiments/bm-bench-c1-realtime-20261216/REPORT.md) · [`C1.4/1.5`](docs/qa/experiments/bm-bench-c1-docs-learn-20261217/REPORT.md) |
 
-### 9 款现网翻译模型应用契约帕累托实测（`BM-Model M2`，实付 `$0.94`）
+### 工程自证：基准实测当场抓出并修复的 11+ 处线上真 Bug（前后实测对照）
+
+Mock `fetch()` 的单测全绿不代表线上没坑。把 `BM-Bench` 打向真实接口、真实 Chrome、真实端侧 Apple `SpeechAnalyzer` / Vision 与 TLA+ 模型检验器后，累计抓出 **11 项代表性工程修复（v1 + v2 合计 20+ 处真实生产缺陷）**，全部完成修复前后对照并锁入 CI：
+
+- **QwenCloud 国际版新加坡 `istio-envoy` 幽灵 HTTP 400**（`BEL-406`，PR `#842`）：`54.2% → 100.0%`（`24/24` 合法 WAV，严格收敛同音色短退避重试）+ 封堵 `gpt-audio-mini` `0.70×` 短答逃逸。
+- **Swift `MTUtteranceFinalizer` VAD 与自适应底噪门控**（`BEL-407`/`BEL-408`，PR `#836`）：`15/8 dB` 强斩断 `100% → 0.0%`，Clean/15/8 dB EN WER `18.1/26.8/29.3% → 4.82/7.32/9.76%`，端到端双评委通过率 `10% → 85%`（`+75pp`），字幕栏空白闪烁 `79/284 → 0/0`。
+- **Chrome 中文标签 PDF 静默丢字 38.5% 与 iPhone 万字长文腰斩**（`BEL-429`，PR `#840`）：标签 PDF 字符保留 `61.5% → 100.0%`（`257/257`），iPhone `ExtEngine.js` 分块至 `16,237` 字 `3/4 → 4/4` 零截断。
+- **Mac 快译剪贴板原子恢复与 Apple Vision 双栏 OCR**（`BEL-430`，PR `#840`）：隔离剪贴板 `7/10 → 10/10`（`16 MiB` 预算 + `17/18 MiB` 超限零清空守卫），Vision 双栏 EN WER `74.9% → 2.25%`（`-72.6pp`），无标签双栏 PDF 中文序 `16.7% → 100.0%`。
+- **FSRS 摆脱 Ease-Hell 与 50 MB 配额纯进度同步 TLA+ 形式化证明**（`BEL-404` PR `#833`、`BEL-406` PR `#843`）：3 连忘恢复 `16 → 2` 连 `Good`，180 天峰值待复习降 `86.3%–97.0%`；`t:'p'` + 有界 `kind='reviews'` 通道通过 TLC 穷举 **`537,751` 个独立状态**（6 条不变量零反例），并上线独立 AI 句子解析模型推荐。
+- **深色对比度、`.katex-html` 与 `UX-13/14`、直引号断句、`gemini_transcribe` 及 6 处 API/TTS 漂移**（`BEL-386`/`388`/`402`/`403`/`405`/`409`/`431`）：深色对比度 `2.90:1 → 9.52:1` AAA、`C1.1` `10/12 → 12/12`、`L1.1` 断句损坏 `4/64 → 0/64`、泰语重叠 `0/2 → 2/2`、`gemini-3.1-flash-lite` 费用 `-56%`、DashScope `qwen-mt-turbo`/`qwen-tts` 404 迁移。
+
+完整前后实测对照表、提交指针与复现命令见 [`07-bm-bench-v2-12-tracks-11-prod-bugs.md`](docs/growth/bench-launch-kit/07-bm-bench-v2-12-tracks-11-prod-bugs.md)。
+
+### 9 款现网翻译模型应用契约帕累托（`BM-Model M2`）与双盲 AI 音频 MOS（`M4`）
 
 <p align="center">
   <img src="bench/results/charts/bm-bench-mt-pareto.svg" alt="BM-Model M2 9 款现网翻译模型质量×延迟×成本帕累托实测" width="840">
 </p>
 
-> **没有任何一款模型通吃 3 套真实应用提示词**（`36` 条开源冻结样本 × `N=3` = `972` 次真实调用、双盲评委 + `entity-check.js`，`semanticHumanReview=0`，40 条人工盲审表已导出）：网页翻译 `deepseek-v4-flash` 与 `gpt-5-mini` 并列第一（`98.1%`），前者快 `3.8×`（`979ms`）、便宜 `8.7×`（`$0.0045/万字`），`qwen3.8-flash` 更低至 `$0.0011/万字`（`96.3%`）；而真实噪声 ASR 听译纠错 `google/gemini-3.7-flash` 断层领先（`80.6%`，注：含 FLEURS 潜在重叠声明）。本次跑分同时抓出 **4 处线上真实坑**（`gpt-5-mini` 在 512 tok 听译预算上 `41.7%` 饿死、`gemini-3.1-flash-lite` 误中前缀狂烧 2.6 万思考 token、`kimi-k2.6` 拒收 `temperature=0.3`、`qwen-mt-turbo` 404）。详见 [`bm-bench-m2-mt-pareto-20261216/REPORT.md`](docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md)。
+> **没有任何一款模型通吃 3 套真实应用提示词**（`36` 条开源冻结样本 × `N=3` = `972` 次真实调用，双盲评委已完成 **`40` 条盲审标定 `draft-derived-human-approved`：一致率 `90.0%`、联合 `entity-check.js` 缺陷召回率 `87.5%`**）：网页翻译 `deepseek-v4-flash` 与 `gpt-5-mini` 并列第一（`98.1%`），前者快 `3.8×`（`979ms`）、便宜 `8.7×`（`$0.0045/万字`），`qwen3.8-flash` 低至 `$0.0011/万字`（`96.3%`）；噪声 ASR 听译纠错 `google/gemini-3.7-flash` 在 FLEURS 集领先（`80.6%`），而在真实端侧 Apple SA 零 FLEURS 对照集（M2b v2）中领先幅度收敛至 `+6.3pp`（`93.8%` vs `qwen3.8-max` `87.5%`）。详见 [`bm-bench-m2-mt-pareto-20261216/REPORT.md`](docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md) · [`bm-bench-r2-subtitles-20261216/REPORT.md`](docs/qa/experiments/bm-bench-r2-subtitles-20261216/REPORT.md)。
+
+<p align="center">
+  <img src="bench/results/charts/bm-model-m4-tts.svg" alt="BM-Model M4 v2 TTS 全维度评测与双盲 AI 音频 MOS" width="840">
+</p>
+
+> **双独立跨厂商盲听 AI 音频 MOS（`BEL-394`，`aiAudioMosReview = 44` 条音轨 / `36` 组配对，诚实披露 `mosHumanReview = 0`）**：两款与 6 路被测 TTS 引擎零厂商重叠的多模态音频模型（`google/gemini-3.7-flash` + `xiaomi/mimo-v2.6-pro`，实付 `$0.2306` BYOK）先对 `-16 LUFS` 波形做无参考文本纯盲听再核裁（评委 `ρ = 0.6819`，引擎排序与客观 RT-ASR **`ρ = 1.0000`**），抓出 5 处 `0% WER` 漏掉的真实听感缺陷（吞美元符号 `$`、实词误读、多音字与连字符误读）。注：冻结 Wave 1 图表展示修复前 QwenCloud 国际版 `13/24`，随后 `BEL-406` 已将其提升至 `24/24 (100.0%)`。详见 [`bm-bench-m4-ai-mos-20261217/REPORT.md`](docs/qa/experiments/bm-bench-m4-ai-mos-20261217/REPORT.md)。
 
 ### 我们实测后决定不采用的明星模型
 
@@ -299,10 +327,11 @@ Web Component 也覆盖了 —— 开放的 shadow root 会被遍历，所以把
   <img src="bench/results/charts/bm-bench-rejected-vs-cascade.svg" alt="大肚猴翻译实测拒选旗舰与端侧模型头对头数据" width="840">
 </p>
 
-- **`Gemini 4 Live Translate`（`rejected`）** —— ACL `en→zh`（chrF2 `31.67` vs `34.04`）与 FLEURS `zh→en`（`47.05` vs `54.85`，句级 `17 vs 43`）双双落后于我方端侧级联；输出 `$21/1M` 且国区不可达（[档案](models/gemini-4-live-translate.md)）。
+- **`Gemini 4 Live Translate`（`rejected`）** —— ACL `en→zh`（chrF2 `31.67` vs `34.04`）与 FLEURS `zh→en`（`47.05` vs `54.85`，句级 `17 vs 43`）双双落后于我方端侧级联；输出 `$21/1M`（`$1.51/hr`）且国区不可达（[档案](models/gemini-4-live-translate.md)）。
 - **`Gemini Transcribe Live 1`（`rejected`）** —— 单会话撑不过 10 分钟音频（6 场会议须拆 16 段拼接），中文长音频报 WebSocket `1008`，AISHELL-4 漏词高于 `$0` 端侧识别（[档案](models/gemini-transcribe-1-live.md)）。
 - **`Hy-MT2 1.8B`（`rejected`）** —— 80/80 同输入配对 + 16 源双语人工盲审偏 `qwen3.7-plus` **10:3**（平 2 / 不确定 1），同 SA 输入 GEMBA 落后 `65.19` vs `76.42`（[档案](models/hy-mt2-1.8b.md)）。
 - **`Apple TranslationSession .lowLatency`（`rejected`）** —— Mac 与真机 iPhone 14 Pro 同集 `en→zh` COMET 落后 `qwen3.7-plus` `4.30` 分（`85.32` vs `89.62`），且无法承接 ASR 错词纠偏（[档案](models/apple-translation-lowlatency.md)）。
+- **`豆包专用翻译 doubao-seed-translation-250915`（`rejected`，M5）** —— 繁中纯净度 `0/4`（混入 14 个简体字）、韩语数字 10× 丢零（`4200 → 420`）、法语臆译 `450 天` 且仅认私有 `/responses` 接口（[M5 报告](docs/qa/experiments/bm-bench-m5-simul-20261217/REPORT.md)）。
 - **`Deepgram Nova-3`（`rejected`）** —— 不传 `language=zh` 时中文返回 `HTTP 200` 空串，开 `language=multi` 在中英混说里直接丢掉整段中文（[台账](docs/model-recommendations.md)）。
 
 <details>
@@ -312,9 +341,10 @@ Web Component 也覆盖了 —— 开放的 shadow root 会被遍历，所以把
   <img src="bench/results/charts/bm-bench-thinking-tax.svg" alt="16 家主流翻译 API 思维链隐形延迟实测" width="840">
 </p>
 
-- **诚实与口径原则**：每条数字均标明出处（自测 / 第三方 / 厂商自报），绝不把多赛道混成一个分数（`compositeScore === null`）。实测证实真实 LLM 端点会接受 `seed=42` 返回 200 却静默无视（单次采样噪声底 `±3.4pp`，见 [`e2e-b2c-noise`](docs/qa/experiments/e2e-b2c-noise-20261118/REPORT.md)），因此正式对比须跑 `N≥3` 重复采样并配合零成本确定性 [`entity-check.js`](docs/qa/checks/entity-check.js)。
-- **真实生产失败样本账本（`Track-R: samples-0`）**：坚持本地优先与隐私边界，真实用户生产失败样本严格为 `0`，完整 12×11 源码清点与离线抽取夹具保留于 [`docs/baselines/README.md`](docs/baselines/README.md)；2026-11 历史业界水位快照原样留档于 [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md)。
-- **本机一键校验**：`npm run bench:status` · `npm run bench:validate` · `npm run bench:diff` · `npm run bench:site-data -- --check` · `npm run bench:model -- --candidate <slug> --dry-run` · `node eval/baselines/check.js`。
+- **诚实与口径原则**：每条数字均标明出处（`self-measured` / `verified-product-spec` / `third-party` / `vendor-reported`），绝不把多赛道混成一个分数（`compositeScore === null`），严禁消耗免费额度（`freeCreditSpendUsd === 0`）。实测证实真实 LLM 端点会接受 `seed=42` 返回 200 却静默无视（单次采样噪声底 `±3.4pp`，见 [`e2e-b2c-noise`](docs/qa/experiments/e2e-b2c-noise-20261118/REPORT.md)），因此正式对比须跑 `N≥3` 重复采样并配合零成本确定性 [`entity-check.js`](docs/qa/checks/entity-check.js)。
+- **显式人审计数披露**：`m2HumanAuditCount = 40`（`draft-derived-human-approved`，一致率 `90.0%`、联合缺陷召回 `87.5%`）+ `16` 条 BEL-256 Hy-MT2 人工盲审 = 共 `56` 条；`aiAudioMosReview = 44` 条 / `36` 对为 AI 音频盲评（**`mosHumanReview = 0`**）；`learn humanAuditCount = 0`；`M2b` / `BM-Docs` / `R1` / `R2` / `W2` 均为 `semanticHumanReview = 0`。
+- **真实生产失败样本账本（`Track-R: samples-0`）**：坚持本地优先与隐私边界，真实用户生产失败样本严格为 `0`，完整 12×11 源码清点与离线抽取夹具保留于 [`docs/baselines/README.md`](docs/baselines/README.md)；2026-11 历史业界水位快照原样留档于 [`docs/benchmark-waterlevel.md`](docs/benchmark-waterlevel.md)；完整实验归档索引在 [`docs/qa/experiments/README.md`](docs/qa/experiments/README.md)。
+- **本机一键校验**：`npm run bench:status` · `npm run bench:validate` · `npm run bench:diff` · `npm run bench:site-data -- --check` · `npm run bench:export-png` · `bash formal/learn-sync/check.sh` · `node eval/baselines/check.js`。
 - **提交社区模型实测 PR**：详见 [**`bench/CONTRIBUTING.md`**](bench/CONTRIBUTING.md) 与 [`.github/PULL_REQUEST_TEMPLATE/model-benchmark.md`](.github/PULL_REQUEST_TEMPLATE/model-benchmark.md)。
 
 </details>
