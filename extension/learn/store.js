@@ -232,6 +232,36 @@ var LearnStore = (() => {
     }).then(() => added);
   }
 
+  // Apply progress-only patches (`p` rows, §8.4) onto cards that ALREADY exist in
+  // `items`. Never creates an absent card (evicted cards stay evicted; unsynced cards
+  // stay unsynced). Stamps `syncedAt` with `progressTouchedAt(p)` only when
+  // `opts.markSynced` is set so pulled progress never echoes (BAN-34).
+  function applyProgress(patches, opts) {
+    const list = (patches || []).filter((p) => p && p.id);
+    if (!list.length) return Promise.resolve(0);
+    const byId = new Map();
+    for (const p of list) {
+      const prev = byId.get(p.id);
+      byId.set(p.id, prev ? LearnModel.mergeProgress(prev, p) : p);
+    }
+    let updated = 0;
+    return tx(['items'], 'readwrite', (s) => {
+      for (const p of byId.values()) {
+        const r = s.items.get(p.id);
+        r.onsuccess = () => {
+          const prev = r.result;
+          if (!prev) return;
+          const merged = LearnModel.mergeProgress(prev, p);
+          if (opts && opts.markSynced) {
+            merged.syncedAt = Math.max(merged.syncedAt || 0, LearnModel.progressTouchedAt(p));
+          }
+          s.items.put(merged);
+          updated++;
+        };
+      }
+    }).then(() => updated);
+  }
+
   // `opts.viaSync` marks a review that arrived from the server rather than one the
   // user just gave. Same reason as `syncedAt` on items: without it the review log
   // bounces back up on the next push.
@@ -716,7 +746,7 @@ var LearnStore = (() => {
   return {
     MAX_ITEMS, MAX_AUDIO_BYTES, MAX_TOMBS, MAX_DELS, DB_NAME,
     dbNameFor, currentDbName, useDb, closeDb,
-    open, allItems, allSources, allReviews, putItem, clearSyncStamps, mergeBatch, recordReview,
+    open, allItems, allSources, allReviews, putItem, clearSyncStamps, mergeBatch, applyProgress, recordReview,
     getMeta, setMeta, evictIfNeeded, clearAll, stats,
     tombstones, hasEverEvicted, trimTombs,
     applyDels, deleteItems, deleteSourcesIfOrphan, userDels, allDels, trimDels,

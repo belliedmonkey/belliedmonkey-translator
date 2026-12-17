@@ -230,7 +230,7 @@ function sanitizeChinaPickWhy(pick) {
   if (!CHINA_FORBIDDEN_BRAND_RE.test(pick.why || '') && !CHINA_FORBIDDEN_HOST_RE.test(pick.why || '')) {
     return pick.why;
   }
-  if (pick.platform === 'deepseek' && pick.axis === 'fast') {
+  if (pick.platform === 'deepseek' && pick.capability === 'chat' && pick.axis === 'fast') {
     return '对话·实时听译「修正 + 翻译」单次调用（T:/X: 两行契约）实测：Mac p50 112ms / p90 180ms，标签合规 100%，本机转写修正后 zh CER 12.7% → 6.2%（有声书）、17.8% → 10.0%（对话），en WER 2.7% → 1.9%；真机 iPhone 14 Pro 家用 Wi-Fi p50 811–941ms，快于 DashScope qwen3.8-flash（960ms）、qwen-plus（1125ms）、豆包（1842ms）与 glm-4-flash（2732ms）。';
   }
   return `${pick.model} (${pick.host}) — basis: ${pick.basis}`;

@@ -68,6 +68,12 @@ create policy bt_chunks_delete on public.bt_chunks
 -- good behaviour. It RAISES rather than truncating — the same rule forbids silently
 -- dropping data, and the client turns this error into a visible pressure state with
 -- a cleanup action (§7.1).
+--
+-- BEL-406 (2026-12-17, §8.3/§8.4): on reaching 50 MB, content chunks (`kind <>
+-- 'reviews'`) stop with SQLSTATE 53100, while progress-only chunks (`kind =
+-- 'reviews'`) continue under two anti-abuse DB bounds: <= 64 KB per chunk and a
+-- hard +5 MB overflow ceiling (55 MB total per user). `bt_usage()` still reports
+-- the 50 MB quota so the UI continues showing quota pressure honestly.
 -- ─────────────────────────────────────────────────────────────────────────────
 
 create or replace function public.bt_enforce_quota()
@@ -77,14 +83,29 @@ security definer
 set search_path = public, pg_catalog
 as $$
 declare
-  used  bigint;
-  quota constant bigint := 50 * 1024 * 1024;
+  used                bigint;
+  chunk_bytes         bigint := octet_length(new.blob);
+  quota               constant bigint := 50 * 1024 * 1024;
+  progress_chunk_max  constant bigint := 64 * 1024;
+  progress_ceiling    constant bigint := 55 * 1024 * 1024;
 begin
   select coalesce(sum(octet_length(blob)), 0) into used
     from public.bt_chunks
    where user_id = new.user_id;
 
-  if used + octet_length(new.blob) > quota then
+  if new.kind = 'reviews' then
+    if chunk_bytes > progress_chunk_max then
+      raise exception 'bt: quota exceeded (progress chunk % > % bytes)', chunk_bytes, progress_chunk_max
+        using errcode = 'disk_full';        -- 53100; the client matches on the CODE
+    end if;
+    if used + chunk_bytes > progress_ceiling then
+      raise exception 'bt: quota exceeded (% of % bytes progress ceiling used)', used, progress_ceiling
+        using errcode = 'disk_full';        -- 53100; the client matches on the CODE
+    end if;
+    return new;
+  end if;
+
+  if used + chunk_bytes > quota then
     raise exception 'bt: quota exceeded (% of % bytes used)', used, quota
       using errcode = 'disk_full';        -- 53100; the client matches on the CODE
   end if;

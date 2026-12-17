@@ -3,7 +3,7 @@
 # Pinned to tla2tools.jar v1.7.4 (TLC 2.19) + Java 11+.
 #
 # Usage:
-#   bash formal/learn-sync/check.sh            # check all 5 invariants + replay real-code proofs
+#   bash formal/learn-sync/check.sh            # check all 6 invariants + replay real-code proofs
 #   bash formal/learn-sync/check.sh --replay   # run only the Node real-code regression replay
 
 set -euo pipefail
@@ -11,6 +11,7 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SPEC="$DIR/LearnSync.tla"
 CFG="$DIR/LearnSync.cfg"
+MIXED_CFG="$DIR/LearnSyncQuotaMixed.cfg"
 
 case "${1:-}" in
   --replay)
@@ -51,11 +52,17 @@ fi
 META_DIR="$(mktemp -d "${TMPDIR:-/tmp}/tlc-learnsync.XXXXXX")"
 trap 'rm -rf "$META_DIR"' EXIT
 
-echo "==> Running TLC (all 5 invariants) on $SPEC with $CFG"
+echo "==> Running TLC (all 6 invariants, full protocol) on $SPEC with $CFG"
 "$JAVA_BIN" -XX:+UseParallelGC -cp "$JAR" tlc2.TLC \
-  -workers 1 -fp 0 -metadir "$META_DIR" \
+  -workers auto -fp 0 -metadir "$META_DIR/full" \
   -config "$CFG" "$SPEC"
 
 echo ""
-echo "==> Verifying all 5 properties against real JS modules"
+echo "==> Running TLC (all 6 invariants, 2-card mixed 50 MB quota) on $SPEC with $MIXED_CFG"
+"$JAVA_BIN" -XX:+UseParallelGC -cp "$JAR" tlc2.TLC \
+  -workers auto -fp 0 -metadir "$META_DIR/mixed" \
+  -config "$MIXED_CFG" "$SPEC"
+
+echo ""
+echo "==> Verifying all 6 properties against real JS modules"
 node "$DIR/replay-findings.js"
