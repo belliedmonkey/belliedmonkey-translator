@@ -72,13 +72,15 @@ describe('BM-Web W2 & BM-UX Tier 2 — Dry-Run & Frozen Track-P Dataset (BEL-400
 });
 
 describe('BM-Web W2 — UX-13/14 Classification, Protection & Consistency Evaluators (BEL-400)', () => {
-  test('evaluateUx1314Matrix measures 0% foreign false-skip, 0% pure-native leak, PROD-W2-02 tech leak, 100% L2 & Safari parity', async () => {
+  test('evaluateUx1314Matrix measures 0% foreign false-skip, 0% pure-native leak, 0% tech-mixed leak (post-BEL-431), 100% accuracy, L2 & Safari parity', async () => {
     const ds = W2.loadDataset(W2.DATASET_PATH);
     const res = await W2.evaluateUx1314Matrix(ds, ROOT);
     eq(res.foreignFalseSkipRatePct, 0);
     eq(res.pureNativeLeakRatePct, 0);
     eq(res.techMixedNativeTotal, 4);
-    eq(res.techMixedNativeLeakRatePct, 100);
+    eq(res.techMixedNativeLeakRatePct, 0);
+    eq(res.nativeLeakRatePct, 0);
+    eq(res.overallAccuracyPct, 100);
     eq(res.layer2ThreeGateChecks.passRatePct, 100);
     eq(res.layer2ThreeGateChecks.passed, 6);
     eq(res.safariParity.passed, true);
