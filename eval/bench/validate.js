@@ -333,6 +333,27 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     errors.push(...checkTextHygiene(svg, 'bm-realtime-r1-listen.svg'));
   }
 
+  const webV2Path = path.join(rootDir, 'bench', 'results', 'web-v2.json');
+  if (fs.existsSync(webV2Path)) {
+    const w2 = JSON.parse(fs.readFileSync(webV2Path, 'utf8'));
+    errors.push(...validateWebV2Ledger(w2, rootDir));
+  }
+
+  const uxTier2Path = path.join(rootDir, 'bench', 'results', 'ux-tier2-v1.json');
+  if (fs.existsSync(uxTier2Path)) {
+    const ux2 = JSON.parse(fs.readFileSync(uxTier2Path, 'utf8'));
+    errors.push(...validateUxTier2Ledger(ux2, rootDir));
+  }
+
+  const w2Ux2SvgPath = path.join(rootDir, 'bench', 'results', 'charts', 'bm-web-w2-ux2.svg');
+  if (fs.existsSync(w2Ux2SvgPath)) {
+    const svg = fs.readFileSync(w2Ux2SvgPath, 'utf8');
+    if (!svg.startsWith('<svg ') || !svg.trim().endsWith('</svg>')) {
+      fail('bm-web-w2-ux2.svg: invalid SVG document');
+    }
+    errors.push(...checkTextHygiene(svg, 'bm-web-w2-ux2.svg'));
+  }
+
   return errors;
 }
 
@@ -904,6 +925,140 @@ function validateRealtimeSubtitlesLedger(r2) {
   return errors;
 }
 
+const RAW_DEVICE_UDID_RE = /(?:[0-9A-Fa-f]{8}-[0-9A-Fa-f]{12,16}|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}|\b[0-9A-Fa-f]{40}\b)/;
+
+function validateWebV2Ledger(w2, rootDir = ROOT) {
+  const errors = [];
+  const fail = (msg) => errors.push(`web-v2: ${msg}`);
+  if (!w2 || typeof w2 !== 'object' || Array.isArray(w2)) return ['web-v2: must be a JSON object'];
+  if (w2.schema !== 'belliedmonkey.bm-bench-web.v2') fail('invalid schema');
+  if (w2.compositeScore !== null) fail('compositeScore must stay null');
+  if (w2.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (!w2.costLedgerUsd || w2.costLedgerUsd.freeCreditUsd !== 0) fail('costLedgerUsd.freeCreditUsd must be 0');
+  const cap = typeof w2.budgetCapUsd === 'number' && w2.budgetCapUsd > 0 ? w2.budgetCapUsd : 0.20;
+  if (typeof w2.costUsd !== 'number' || w2.costUsd < 0 || w2.costUsd > cap) {
+    fail(`costUsd (${w2.costUsd}) out of [0, ${cap}] cap`);
+  }
+  if (!VALID_PROVENANCE.has(w2.provenance)) fail(`invalid provenance "${w2.provenance}"`);
+  if (typeof w2.semanticHumanReview !== 'number' || w2.semanticHumanReview < 0) fail('semanticHumanReview must be >= 0');
+  if (w2.semanticHumanReview === 0 && w2.qualityPass !== false) fail('qualityPass must be false when semanticHumanReview=0');
+
+  if (!w2.dataset || w2.dataset.webpageSliceCount !== 10 || w2.dataset.mediaStreamCount !== 5 || w2.dataset.track !== 'Track-P') {
+    fail('dataset must be Track-P with 10 webpage slices and 5 media streams');
+  } else if (w2.dataset.path && !fs.existsSync(path.join(rootDir, w2.dataset.path))) {
+    fail(`dataset.path missing: ${w2.dataset.path}`);
+  }
+
+  if (!w2.chromeDom || (w2.chromeDom.status === 'measured' && w2.chromeDom.slicesRun !== 10)) {
+    fail('chromeDom measured run must cover all 10 webpage slices');
+  }
+
+  if (!w2.ux1314 || typeof w2.ux1314.foreignFalseSkipRatePct !== 'number' || typeof w2.ux1314.nativeLeakRatePct !== 'number'
+    || !w2.ux1314.safariParity || w2.ux1314.safariParity.passed !== true) {
+    fail('ux1314 missing required classification rates or Safari parity check');
+  }
+
+  if (!w2.mediaSuite || w2.mediaSuite.streamCount !== 5 || w2.mediaSuite.totalSilentDrops !== 0
+    || w2.mediaSuite.lineBudgetCompliancePct !== 100) {
+    fail('mediaSuite must cover 5 streams with 0 silent drops (UX-12) and 100% single-line budget compliance');
+  }
+
+  if (!w2.liveByok || typeof w2.liveByok !== 'object') {
+    fail('liveByok block missing');
+  } else if (w2.liveByok.status === 'measured') {
+    if (!Array.isArray(w2.liveByok.models) || w2.liveByok.models.length === 0) {
+      fail('liveByok measured run must include at least 1 model');
+    } else {
+      for (const m of w2.liveByok.models) {
+        if (m.status !== 'measured') continue;
+        if (!m.terminologyConsistency || !m.pronounConsistency || !m.codeUrlMathProtection) {
+          fail(`liveByok model ${m.id} missing consistency/protection metrics`);
+        }
+      }
+    }
+  }
+
+  if (!Array.isArray(w2.limitations) || w2.limitations.length === 0) fail('limitations must be non-empty');
+  const raw = JSON.stringify(w2);
+  if (RAW_DEVICE_UDID_RE.test(raw)) fail('BAN-21 violation: raw device UDID detected in web-v2');
+  errors.push(...checkTextHygiene(raw, 'web-v2'));
+  return errors;
+}
+
+function validateUxTier2Ledger(ux2, rootDir = ROOT) {
+  const errors = [];
+  const fail = (msg) => errors.push(`ux-tier2-v1: ${msg}`);
+  if (!ux2 || typeof ux2 !== 'object' || Array.isArray(ux2)) return ['ux-tier2-v1: must be a JSON object'];
+  if (ux2.schema !== 'belliedmonkey.bm-bench-ux-tier2.v1') fail('invalid schema');
+  if (ux2.compositeScore !== null) fail('compositeScore must stay null');
+  if (ux2.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (ux2.costUsd !== 0) fail('costUsd must be 0');
+  if (ux2.silentExecution !== true) fail('silentExecution must be true');
+  if (!VALID_PROVENANCE.has(ux2.provenance)) fail(`invalid provenance "${ux2.provenance}"`);
+  if (typeof ux2.semanticHumanReview !== 'number' || ux2.semanticHumanReview < 0) fail('semanticHumanReview must be >= 0');
+  if (ux2.semanticHumanReview === 0 && ux2.qualityPass !== false) fail('qualityPass must be false when semanticHumanReview=0');
+
+  const bm = ux2.bel339Matrix;
+  if (!bm || bm.totalCells !== 16 || bm.measuredCells !== 12 || bm.pendingCells !== 4
+    || !Array.isArray(bm.cells) || bm.cells.length !== 16) {
+    fail('bel339Matrix must preserve 16 cells (12 measured + 4 pending)');
+  } else {
+    if (bm.sourceDoc && !fs.existsSync(path.join(rootDir, bm.sourceDoc))) {
+      fail(`bel339Matrix.sourceDoc missing: ${bm.sourceDoc}`);
+    }
+    const pendingCells = bm.cells.filter((c) => c.status === 'pending-non-destructive-daytime-install');
+    if (pendingCells.length !== 4) fail(`expected 4 pending-non-destructive-daytime-install cells, got ${pendingCells.length}`);
+    for (const c of pendingCells) {
+      if (c.metrics !== null || c.provenance === 'self-measured') {
+        fail(`cell ${c.id}: pending Tier 2 cell must have metrics=null and provenance!="self-measured" (zero fabrication)`);
+      }
+    }
+  }
+
+  const usb = ux2.usbDeviceTopology;
+  if (!usb || usb.rawUdidIncluded !== false || !Array.isArray(usb.physicalDevices)) {
+    fail('usbDeviceTopology missing or rawUdidIncluded !== false');
+  } else {
+    for (const d of usb.physicalDevices) {
+      if (d.udid !== '<REDACTED>') fail(`physical device ${d.model} udid must be "<REDACTED>"`);
+    }
+  }
+
+  const res = ux2.macOnDeviceResources;
+  if (!res || !Array.isArray(res.stages) || res.stages.length < 6) {
+    fail('macOnDeviceResources.stages must have >= 6 entries');
+  } else {
+    for (const st of res.stages) {
+      if (st.status === 'not-installed-locally') {
+        if (st.peakRssMb !== null || st.coldStartTtiMs !== null || st.provenance === 'self-measured') {
+          fail(`stage ${st.id}: not-installed-locally must not carry fabricated RSS/TTI or provenance="self-measured"`);
+        }
+      }
+    }
+  }
+
+  const end = ux2.endurance30Min;
+  if (!end || end.simulatedDurationSec < 1800 || end.totalLeakedTimers !== 0 || end.totalSilentDropsOrStalls !== 0
+    || !end.listenModel || end.listenModel.status !== 'pass'
+    || !end.learnPlayer || end.learnPlayer.status !== 'pass') {
+    fail('endurance30Min must run >= 1800s with both listenModel & learnPlayer passing, 0 leaked timers, and 0 drops/stalls');
+  }
+
+  const bat = ux2.physicalBatteryThermal;
+  if (!bat || !bat.status) {
+    fail('physicalBatteryThermal missing');
+  } else if (bat.status === 'pending-daytime-battery-run'
+    && (bat.batteryDrainPctPerHr !== null || bat.thermalStatePeak !== null)) {
+    fail('physicalBatteryThermal pending-daytime-battery-run must keep null metrics (zero fabrication)');
+  }
+
+  if (!Array.isArray(ux2.limitations) || ux2.limitations.length === 0) fail('limitations must be non-empty');
+  const raw = JSON.stringify(ux2);
+  if (RAW_DEVICE_UDID_RE.test(raw)) fail('BAN-21 violation: raw device UDID detected in ux-tier2-v1');
+  errors.push(...checkTextHygiene(raw, 'ux-tier2-v1'));
+  return errors;
+}
+
 module.exports = {
   ROOT,
   VALID_SUITES,
@@ -911,6 +1066,7 @@ module.exports = {
   VALID_PROVENANCE,
   VALID_EXTERNAL_PROVENANCE,
   VALID_REGION_SCOPE,
+  RAW_DEVICE_UDID_RE,
   checkTextHygiene,
   compareSemver,
   resolveActiveLedgerPath,
@@ -923,4 +1079,6 @@ module.exports = {
   validateRealtimeListenLedger,
   validateNonFleursV2Ledger,
   validateRealtimeSubtitlesLedger,
+  validateWebV2Ledger,
+  validateUxTier2Ledger,
 };

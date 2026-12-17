@@ -36,6 +36,8 @@
     "bench:model": "node eval/bench/cli.js model",
     "bench:export-png": "node eval/bench/cli.js export-png",
     "bench:web": "node eval/bench/runners/web-subtitle.js",
+    "bench:web-quality": "node eval/bench/runners/web-quality.js --mode web",
+    "bench:ux-tier2": "node eval/bench/runners/web-quality.js --mode ux",
     "bench:docs": "node eval/bench/runners/docs-mt.js",
     "bench:tts": "node eval/bench/runners/model-tts.js",
     "bench:tts:v2": "node eval/bench/runners/model-tts-v2.js",

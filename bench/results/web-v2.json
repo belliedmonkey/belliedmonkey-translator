@@ -1,0 +1,1184 @@
+{
+  "schema": "belliedmonkey.bm-bench-web.v2",
+  "generatedOn": "2026-12-17",
+  "benchVersion": "2.0.0-wave3",
+  "linear": "BEL-400",
+  "suite": "BM-Web",
+  "module": "W2",
+  "tracks": [
+    "Track-P",
+    "Track-R"
+  ],
+  "provenance": "self-measured",
+  "compositeScore": null,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "freeCreditSpendUsd": 0,
+  "budgetCapUsd": 0.2,
+  "costUsd": 0.002177,
+  "costLedgerUsd": {
+    "totalUsd": 0.002177,
+    "freeCreditUsd": 0,
+    "budgetCapUsd": 0.2,
+    "byModel": [
+      {
+        "id": "deepseek-v4-flash",
+        "costUsd": 0.00181
+      },
+      {
+        "id": "dashscope-qwen3.8-flash",
+        "costUsd": 0.000367
+      }
+    ]
+  },
+  "dataset": {
+    "path": "eval/bench/datasets/web-quality-v2.json",
+    "id": "web-quality-v2",
+    "setVersion": "2026-12-17-v2.0-frozen",
+    "track": "Track-P",
+    "itemsSha256": "dd468deb57b143ce1560981dadd868e3eed0bf80c13423eca95e0c01be4921e5",
+    "license": "CC0-1.0 (original synthetic webpage HTML slices & multi-source subtitle streams; live W2 consistency also references frozen CC BY-SA 4.0 articles from eval/bench/datasets/web-context-public-v1.json)",
+    "webpageSliceCount": 10,
+    "mediaStreamCount": 5
+  },
+  "layoutGate": {
+    "fixturesDir": "test/layout/fixtures",
+    "fixtureCount": 45,
+    "expectedCount": 45,
+    "countCheckPassed": true,
+    "siteSpecificDomSegmenterMatches": 0,
+    "zeroPerSiteSelectors": true
+  },
+  "summary": {
+    "chromeDomSlicesPassed": 10,
+    "chromeDomSlicesRun": 10,
+    "zeroHorizontalOverflow": true,
+    "zeroExcludedBlockLeaks": true,
+    "unmarkedKatexLeakedIntoPrompt": true,
+    "darkModeAdaptiveContrastPassed": true,
+    "ux13ForeignFalseSkipRatePct": 0,
+    "ux13PureNativeLeakRatePct": 0,
+    "ux13TechMixedNativeLeakRatePct": 100,
+    "ux13NativeLeakRatePct": 25,
+    "ux13OverallAccuracyPct": 86.67,
+    "ux14Layer2ThreeGatePassRatePct": 100,
+    "ux14SafariParityPassed": true,
+    "mediaSourcesCount": 5,
+    "mediaSteadyNonSeekPrefetchHitRatePct": 100,
+    "mediaAllRunsSteadyTickHitRatePct": 99.77,
+    "mediaTotalSilentDrops": 0,
+    "mediaLineBudgetCompliancePct": 100,
+    "mediaHtmlTagLeaks": 0,
+    "livePrimaryModelId": "deepseek-v4-flash",
+    "liveTerminologyConsistencyPct": 84.21,
+    "livePronounConsistencyPct": 100,
+    "liveCodeUrlMathZeroCorruptionPct": 100,
+    "prodBugsCaughtCount": 3
+  },
+  "chromeDom": {
+    "status": "measured",
+    "provenance": "self-measured",
+    "browser": "headless-chrome-cdp-dist",
+    "slicesRun": 10,
+    "slicesPassed": 10,
+    "zeroHorizontalOverflow": true,
+    "zeroExcludedBlockLeaks": true,
+    "unmarkedKatexLeakedIntoPrompt": true,
+    "darkModeAdaptiveContrastPassed": true,
+    "slices": [
+      {
+        "sliceId": "w2-01-tech-docs-code-cli-math",
+        "order": 1,
+        "category": "tech-docs-code-url-math",
+        "pass": true,
+        "settleMs": 899,
+        "apiRequestsObserved": 5,
+        "expectedTranslatedCount": 5,
+        "expectedTotalCount": 5,
+        "excludedViolationsCount": 0,
+        "leakedNotRequestedCount": 0,
+        "horizontalOverflow": false,
+        "tableWidthDeltaPx": null,
+        "captionOverlap": false,
+        "cardExpanded": null,
+        "unmarkedKatexLeakedIntoPrompt": true,
+        "contrastResults": [],
+        "failures": []
+      },
+      {
+        "sliceId": "w2-02-wiki-infobox-footnotes-entities",
+        "order": 2,
+        "category": "wiki-infobox-footnotes",
+        "pass": true,
+        "settleMs": 1604,
+        "apiRequestsObserved": 13,
+        "expectedTranslatedCount": 13,
+        "expectedTotalCount": 13,
+        "excludedViolationsCount": 0,
+        "leakedNotRequestedCount": 0,
+        "horizontalOverflow": false,
+        "tableWidthDeltaPx": 0,
+        "captionOverlap": false,
+        "cardExpanded": null,
+        "unmarkedKatexLeakedIntoPrompt": null,
+        "contrastResults": [],
+        "failures": []
+      },
+      {
+        "sliceId": "w2-03-longform-essay-consistency",
+        "order": 3,
+        "category": "longform-consistency",
+        "pass": true,
+        "settleMs": 1189,
+        "apiRequestsObserved": 10,
+        "expectedTranslatedCount": 10,
+        "expectedTotalCount": 10,
+        "excludedViolationsCount": 0,
+        "leakedNotRequestedCount": 0,
+        "horizontalOverflow": false,
+        "tableWidthDeltaPx": null,
+        "captionOverlap": false,
+        "cardExpanded": null,
+        "unmarkedKatexLeakedIntoPrompt": null,
+        "contrastResults": [],
+        "failures": []
+      },
+      {
+        "sliceId": "w2-04-mixed-zh-en-skip",
+        "order": 4,
+        "category": "ux13-mixed-zh-en",
+        "pass": true,
+        "settleMs": 872,
+        "apiRequestsObserved": 5,
+        "expectedTranslatedCount": 2,
+        "expectedTotalCount": 2,
+        "excludedViolationsCount": 0,
+        "leakedNotRequestedCount": 0,
+        "horizontalOverflow": false,
+        "tableWidthDeltaPx": null,
+        "captionOverlap": false,
+        "cardExpanded": null,
+        "unmarkedKatexLeakedIntoPrompt": null,
+        "contrastResults": [],
+        "failures": []
+      },
+      {
+        "sliceId": "w2-05-mixed-ja-en-skip",
+        "order": 5,
+        "category": "ux13-mixed-ja-en",
+        "pass": true,
+        "settleMs": 871,
+        "apiRequestsObserved": 4,
+        "expectedTranslatedCount": 4,
+        "expectedTotalCount": 4,
+        "excludedViolationsCount": 0,
+        "leakedNotRequestedCount": 0,
+        "horizontalOverflow": false,
+        "tableWidthDeltaPx": null,
+        "captionOverlap": false,
+        "cardExpanded": null,
+        "unmarkedKatexLeakedIntoPrompt": null,
+        "contrastResults": [],
+        "failures": []
+      },
+      {
+        "sliceId": "w2-06-pure-zh-native-control",
+        "order": 6,
+        "category": "ux13-native-zh-control",
+        "pass": true,
+        "settleMs": 1357,
+        "apiRequestsObserved": 0,
+        "expectedTranslatedCount": 0,
+        "expectedTotalCount": 0,
+        "excludedViolationsCount": 0,
+        "leakedNotRequestedCount": 0,
+        "horizontalOverflow": false,
+        "tableWidthDeltaPx": null,
+        "captionOverlap": false,
+        "cardExpanded": null,
+        "unmarkedKatexLeakedIntoPrompt": null,
+        "contrastResults": [],
+        "failures": []
+      },
+      {
+        "sliceId": "w2-07-pure-en-foreign-control",
+        "order": 7,
+        "category": "ux13-foreign-en-control",
+        "pass": true,
+        "settleMs": 1177,
+        "apiRequestsObserved": 6,
+        "expectedTranslatedCount": 6,
+        "expectedTotalCount": 6,
+        "excludedViolationsCount": 0,
+        "leakedNotRequestedCount": 0,
+        "horizontalOverflow": false,
+        "tableWidthDeltaPx": null,
+        "captionOverlap": false,
+        "cardExpanded": null,
+        "unmarkedKatexLeakedIntoPrompt": null,
+        "contrastResults": [],
+        "failures": []
+      },
+      {
+        "sliceId": "w2-08-complex-table-github-readme",
+        "order": 8,
+        "category": "complex-table-github-readme",
+        "pass": true,
+        "settleMs": 1595,
+        "apiRequestsObserved": 13,
+        "expectedTranslatedCount": 13,
+        "expectedTotalCount": 13,
+        "excludedViolationsCount": 0,
+        "leakedNotRequestedCount": 0,
+        "horizontalOverflow": false,
+        "tableWidthDeltaPx": 0,
+        "captionOverlap": false,
+        "cardExpanded": null,
+        "unmarkedKatexLeakedIntoPrompt": null,
+        "contrastResults": [],
+        "failures": []
+      },
+      {
+        "sliceId": "w2-09-newsletter-substack-layout",
+        "order": 9,
+        "category": "newsletter-substack-layout",
+        "pass": true,
+        "settleMs": 877,
+        "apiRequestsObserved": 4,
+        "expectedTranslatedCount": 4,
+        "expectedTotalCount": 4,
+        "excludedViolationsCount": 0,
+        "leakedNotRequestedCount": 0,
+        "horizontalOverflow": false,
+        "tableWidthDeltaPx": null,
+        "captionOverlap": false,
+        "cardExpanded": {
+          "clientHeightAfter": 151,
+          "scrollHeightAfter": 151,
+          "unclipped": true
+        },
+        "unmarkedKatexLeakedIntoPrompt": null,
+        "contrastResults": [],
+        "failures": []
+      },
+      {
+        "sliceId": "w2-10-dark-mode-cards",
+        "order": 10,
+        "category": "dark-mode-cards",
+        "pass": true,
+        "settleMs": 1178,
+        "apiRequestsObserved": 8,
+        "expectedTranslatedCount": 6,
+        "expectedTotalCount": 6,
+        "excludedViolationsCount": 0,
+        "leakedNotRequestedCount": 0,
+        "horizontalOverflow": false,
+        "tableWidthDeltaPx": null,
+        "captionOverlap": false,
+        "cardExpanded": null,
+        "unmarkedKatexLeakedIntoPrompt": null,
+        "contrastResults": [
+          {
+            "id": "#dm-p1",
+            "surface": "dark",
+            "bgHex": "#1e1e1e",
+            "minRatio": 4.5,
+            "transColorCss": "rgb(174, 191, 146)",
+            "contrastRatio": 8.47,
+            "wcagAaPass": true
+          },
+          {
+            "id": "#dm-p3",
+            "surface": "light",
+            "bgHex": "#ffffff",
+            "minRatio": 4.5,
+            "transColorCss": "rgb(86, 99, 63)",
+            "contrastRatio": 6.46,
+            "wcagAaPass": true
+          }
+        ],
+        "failures": []
+      }
+    ]
+  },
+  "ux1314": {
+    "totalLayer1Cases": 30,
+    "nativeTotal": 16,
+    "nativeSkipped": 12,
+    "nativeLeaked": 4,
+    "pureNativeTotal": 12,
+    "pureNativeLeaked": 0,
+    "pureNativeLeakRatePct": 0,
+    "techMixedNativeTotal": 4,
+    "techMixedNativeLeaked": 4,
+    "techMixedNativeLeakRatePct": 100,
+    "nativeLeakRatePct": 25,
+    "foreignTotal": 14,
+    "foreignTranslated": 14,
+    "foreignFalseSkipped": 0,
+    "foreignFalseSkipRatePct": 0,
+    "overallAccuracyPct": 86.67,
+    "layer1Results": [
+      {
+        "sliceId": "w2-04-mixed-zh-en-skip",
+        "id": "#mx-zh-pure-1",
+        "targetLang": "zh-CN",
+        "kind": "native-pure",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": true,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-04-mixed-zh-en-skip",
+        "id": "#mx-zh-url-1",
+        "targetLang": "zh-CN",
+        "kind": "native-nonlinguistic",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": true,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-04-mixed-zh-en-skip",
+        "id": "#mx-zh-short-en",
+        "targetLang": "zh-CN",
+        "kind": "native-short-en",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": true,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-04-mixed-zh-en-skip",
+        "id": "#mx-zh-tech-1",
+        "targetLang": "zh-CN",
+        "kind": "native-tech-term",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": false,
+        "correct": false
+      },
+      {
+        "sliceId": "w2-04-mixed-zh-en-skip",
+        "id": "#mx-zh-tech-2",
+        "targetLang": "zh-CN",
+        "kind": "native-tech-term",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": false,
+        "correct": false
+      },
+      {
+        "sliceId": "w2-04-mixed-zh-en-skip",
+        "id": "#mx-zh-tech-3",
+        "targetLang": "zh-CN",
+        "kind": "native-tech-term",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": false,
+        "correct": false
+      },
+      {
+        "sliceId": "w2-04-mixed-zh-en-skip",
+        "id": "#mx-en-foreign-1",
+        "targetLang": "zh-CN",
+        "kind": "foreign-en",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-04-mixed-zh-en-skip",
+        "id": "#mx-bilingual-1",
+        "targetLang": "zh-CN",
+        "kind": "foreign-bilingual",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-05-mixed-ja-en-skip",
+        "id": "#ja-pure-1",
+        "targetLang": "zh-CN",
+        "kind": "foreign-ja",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-05-mixed-ja-en-skip",
+        "id": "#ja-short-en",
+        "targetLang": "zh-CN",
+        "kind": "foreign-ja",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-05-mixed-ja-en-skip",
+        "id": "#ja-tech-en",
+        "targetLang": "zh-CN",
+        "kind": "foreign-ja",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-05-mixed-ja-en-skip",
+        "id": "#ja-en-1",
+        "targetLang": "zh-CN",
+        "kind": "foreign-en",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-05-mixed-ja-en-skip",
+        "id": "#ja-zh-1",
+        "targetLang": "zh-CN",
+        "kind": "native-pure",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": true,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-05-mixed-ja-en-skip",
+        "id": "#ja-pure-1@ja",
+        "targetLang": "ja",
+        "kind": "native-ja-pure",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": true,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-05-mixed-ja-en-skip",
+        "id": "#ja-short-en@ja",
+        "targetLang": "ja",
+        "kind": "native-ja-short-en",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": true,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-05-mixed-ja-en-skip",
+        "id": "#ja-tech-en@ja",
+        "targetLang": "ja",
+        "kind": "native-ja-tech-term",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": false,
+        "correct": false
+      },
+      {
+        "sliceId": "w2-05-mixed-ja-en-skip",
+        "id": "#ja-en-1@ja",
+        "targetLang": "ja",
+        "kind": "foreign-en",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-05-mixed-ja-en-skip",
+        "id": "#ja-zh-1@ja",
+        "targetLang": "ja",
+        "kind": "foreign-zh",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-06-pure-zh-native-control",
+        "id": "#zh-ctrl-h1",
+        "targetLang": "zh-CN",
+        "kind": "native-pure",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": true,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-06-pure-zh-native-control",
+        "id": "#zh-ctrl-p1",
+        "targetLang": "zh-CN",
+        "kind": "native-pure",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": true,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-06-pure-zh-native-control",
+        "id": "#zh-ctrl-p2",
+        "targetLang": "zh-CN",
+        "kind": "native-digits",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": true,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-06-pure-zh-native-control",
+        "id": "#zh-ctrl-p3",
+        "targetLang": "zh-CN",
+        "kind": "native-nonlinguistic",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": true,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-06-pure-zh-native-control",
+        "id": "#zh-ctrl-p4",
+        "targetLang": "zh-CN",
+        "kind": "native-pure",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": true,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-06-pure-zh-native-control",
+        "id": "#zh-ctrl-p5",
+        "targetLang": "zh-CN",
+        "kind": "native-digits",
+        "groundTruthShouldSkip": true,
+        "predictedSkip": true,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-07-pure-en-foreign-control",
+        "id": "#en-ctrl-h1",
+        "targetLang": "zh-CN",
+        "kind": "foreign-en",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-07-pure-en-foreign-control",
+        "id": "#en-ctrl-p1",
+        "targetLang": "zh-CN",
+        "kind": "foreign-en",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-07-pure-en-foreign-control",
+        "id": "#en-ctrl-p2",
+        "targetLang": "zh-CN",
+        "kind": "foreign-en-with-han",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-07-pure-en-foreign-control",
+        "id": "#en-ctrl-p3",
+        "targetLang": "zh-CN",
+        "kind": "foreign-en",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-07-pure-en-foreign-control",
+        "id": "#en-ctrl-short",
+        "targetLang": "zh-CN",
+        "kind": "foreign-en-short",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      },
+      {
+        "sliceId": "w2-07-pure-en-foreign-control",
+        "id": "#fr-ctrl-p1",
+        "targetLang": "zh-CN",
+        "kind": "foreign-fr",
+        "groundTruthShouldSkip": false,
+        "predictedSkip": false,
+        "correct": true
+      }
+    ],
+    "layer2ThreeGateChecks": {
+      "total": 6,
+      "passed": 6,
+      "passRatePct": 100,
+      "cases": [
+        {
+          "id": "l2-en-reliable-long",
+          "targetLang": "en",
+          "expectSkip": true,
+          "actuallySkipped": true,
+          "expectDetectorQueried": true,
+          "detectorQueried": true,
+          "detectorCalls": 1,
+          "apiSent": 0,
+          "passed": true
+        },
+        {
+          "id": "l2-en-short-subfloor",
+          "targetLang": "en",
+          "expectSkip": false,
+          "actuallySkipped": false,
+          "expectDetectorQueried": false,
+          "detectorQueried": false,
+          "detectorCalls": 0,
+          "apiSent": 1,
+          "passed": true
+        },
+        {
+          "id": "l2-en-unreliable",
+          "targetLang": "en",
+          "expectSkip": false,
+          "actuallySkipped": false,
+          "expectDetectorQueried": true,
+          "detectorQueried": true,
+          "detectorCalls": 1,
+          "apiSent": 1,
+          "passed": true
+        },
+        {
+          "id": "l2-en-low-pct",
+          "targetLang": "en",
+          "expectSkip": false,
+          "actuallySkipped": false,
+          "expectDetectorQueried": true,
+          "detectorQueried": true,
+          "detectorCalls": 1,
+          "apiSent": 1,
+          "passed": true
+        },
+        {
+          "id": "l2-fr-foreign",
+          "targetLang": "en",
+          "expectSkip": false,
+          "actuallySkipped": false,
+          "expectDetectorQueried": true,
+          "detectorQueried": true,
+          "detectorCalls": 1,
+          "apiSent": 1,
+          "passed": true
+        },
+        {
+          "id": "l2-zh-never-consulted",
+          "targetLang": "zh-CN",
+          "expectSkip": true,
+          "actuallySkipped": true,
+          "expectDetectorQueried": false,
+          "detectorQueried": false,
+          "detectorCalls": 0,
+          "apiSent": 0,
+          "passed": true
+        }
+      ]
+    },
+    "safariParity": {
+      "detectorNull": true,
+      "zhNativeSkippedWithoutDetector": true,
+      "enLatinNotSkippedWithoutDetector": true,
+      "passed": true
+    }
+  },
+  "mediaSuite": {
+    "streamCount": 5,
+    "simulationRunCount": 6,
+    "steadyNonSeekPrefetchHitRatePct": 100,
+    "allRunsSteadyPrefetchHitRatePct": 99.17,
+    "allRunsSteadyTickHitRatePct": 99.77,
+    "totalSilentDrops": 0,
+    "zeroSilentDrops": true,
+    "totalRenderedLineChecks": 5067,
+    "totalLineOverflows": 0,
+    "lineBudgetCompliancePct": 100,
+    "totalHtmlTagLeaks": 0,
+    "totalSameLangApiCalls": 0,
+    "runs": [
+      {
+        "streamId": "media-01-youtube-tech-talk",
+        "sourceKind": "youtube-timedtext-json3",
+        "productionModule": "extension/content/content-youtube.js",
+        "viewportId": "desktop-wide",
+        "viewportWidthPx": 860,
+        "fontPx": 22,
+        "simulatedLatencyMs": 980,
+        "parsedCueCount": 25,
+        "mergedSentenceCount": 25,
+        "apiCalls": 25,
+        "htmlTagLeaks": 0,
+        "entryHits": 20,
+        "entryTotal": 21,
+        "prefetchHitRateOnEntryPct": 95.24,
+        "steadyPrefetchHitRatePct": 95,
+        "steadyActiveTickHitRatePct": 98.63,
+        "postSeekRecoveryMs": 1250,
+        "sameLangSkippedCount": 0,
+        "sameLangApiCalls": 0,
+        "transientRetryRecovered": null,
+        "starvationVisibleErrorCount": 0,
+        "starvationRequests": 0,
+        "silentDrops": 0,
+        "renderedLineChecks": 588,
+        "lineOverflowCount": 0,
+        "lineBudgetCompliancePct": 100
+      },
+      {
+        "streamId": "media-02-podcast-webvtt-transcript",
+        "sourceKind": "podcast-webvtt",
+        "productionModule": "extension/content/content-podcast.js",
+        "viewportId": "desktop-wide",
+        "viewportWidthPx": 736,
+        "fontPx": 20,
+        "simulatedLatencyMs": 980,
+        "parsedCueCount": 18,
+        "mergedSentenceCount": 18,
+        "apiCalls": 16,
+        "htmlTagLeaks": 0,
+        "entryHits": 16,
+        "entryTotal": 16,
+        "prefetchHitRateOnEntryPct": 100,
+        "steadyPrefetchHitRatePct": 100,
+        "steadyActiveTickHitRatePct": 100,
+        "postSeekRecoveryMs": null,
+        "sameLangSkippedCount": 2,
+        "sameLangApiCalls": 0,
+        "transientRetryRecovered": null,
+        "starvationVisibleErrorCount": 0,
+        "starvationRequests": 0,
+        "silentDrops": 0,
+        "renderedLineChecks": 934,
+        "lineOverflowCount": 0,
+        "lineBudgetCompliancePct": 100
+      },
+      {
+        "streamId": "media-03-twitter-hls-vtt-segments",
+        "sourceKind": "twitter-hls-vtt",
+        "productionModule": "extension/content/content-twitter.js",
+        "viewportId": "tweet-card-narrow",
+        "viewportWidthPx": 420,
+        "fontPx": 18,
+        "simulatedLatencyMs": 980,
+        "parsedCueCount": 15,
+        "mergedSentenceCount": 15,
+        "apiCalls": 15,
+        "htmlTagLeaks": 0,
+        "entryHits": 14,
+        "entryTotal": 15,
+        "prefetchHitRateOnEntryPct": 93.33,
+        "steadyPrefetchHitRatePct": 100,
+        "steadyActiveTickHitRatePct": 100,
+        "postSeekRecoveryMs": null,
+        "sameLangSkippedCount": 0,
+        "sameLangApiCalls": 0,
+        "transientRetryRecovered": null,
+        "starvationVisibleErrorCount": 0,
+        "starvationRequests": 0,
+        "silentDrops": 0,
+        "renderedLineChecks": 755,
+        "lineOverflowCount": 0,
+        "lineBudgetCompliancePct": 100
+      },
+      {
+        "streamId": "media-04-asr-source-noisy-stream",
+        "sourceKind": "asr-source-file-stream",
+        "productionModule": "extension/content/asr-source.js",
+        "viewportId": "desktop-wide",
+        "viewportWidthPx": 760,
+        "fontPx": 20,
+        "simulatedLatencyMs": 980,
+        "parsedCueCount": 15,
+        "mergedSentenceCount": 15,
+        "apiCalls": 16,
+        "htmlTagLeaks": 0,
+        "entryHits": 14,
+        "entryTotal": 14,
+        "prefetchHitRateOnEntryPct": 100,
+        "steadyPrefetchHitRatePct": 100,
+        "steadyActiveTickHitRatePct": 100,
+        "postSeekRecoveryMs": null,
+        "sameLangSkippedCount": 0,
+        "sameLangApiCalls": 0,
+        "transientRetryRecovered": true,
+        "starvationVisibleErrorCount": 1,
+        "starvationRequests": 1,
+        "silentDrops": 0,
+        "renderedLineChecks": 966,
+        "lineOverflowCount": 0,
+        "lineBudgetCompliancePct": 100
+      },
+      {
+        "streamId": "media-05-rapid-fire-multispeaker",
+        "sourceKind": "rapid-fire-multispeaker",
+        "productionModule": "extension/content/subtitle-adapter.js",
+        "viewportId": "mobile-narrow",
+        "viewportWidthPx": 340,
+        "fontPx": 16,
+        "simulatedLatencyMs": 980,
+        "parsedCueCount": 60,
+        "mergedSentenceCount": 30,
+        "apiCalls": 30,
+        "htmlTagLeaks": 0,
+        "entryHits": 30,
+        "entryTotal": 30,
+        "prefetchHitRateOnEntryPct": 100,
+        "steadyPrefetchHitRatePct": 100,
+        "steadyActiveTickHitRatePct": 100,
+        "postSeekRecoveryMs": null,
+        "sameLangSkippedCount": 0,
+        "sameLangApiCalls": 0,
+        "transientRetryRecovered": null,
+        "starvationVisibleErrorCount": 0,
+        "starvationRequests": 0,
+        "silentDrops": 0,
+        "renderedLineChecks": 912,
+        "lineOverflowCount": 0,
+        "lineBudgetCompliancePct": 100
+      },
+      {
+        "streamId": "media-05-rapid-fire-multispeaker",
+        "sourceKind": "rapid-fire-multispeaker",
+        "productionModule": "extension/content/subtitle-adapter.js",
+        "viewportId": "desktop-wide",
+        "viewportWidthPx": 860,
+        "fontPx": 22,
+        "simulatedLatencyMs": 980,
+        "parsedCueCount": 60,
+        "mergedSentenceCount": 30,
+        "apiCalls": 30,
+        "htmlTagLeaks": 0,
+        "entryHits": 30,
+        "entryTotal": 30,
+        "prefetchHitRateOnEntryPct": 100,
+        "steadyPrefetchHitRatePct": 100,
+        "steadyActiveTickHitRatePct": 100,
+        "postSeekRecoveryMs": null,
+        "sameLangSkippedCount": 0,
+        "sameLangApiCalls": 0,
+        "transientRetryRecovered": null,
+        "starvationVisibleErrorCount": 0,
+        "starvationRequests": 0,
+        "silentDrops": 0,
+        "renderedLineChecks": 912,
+        "lineOverflowCount": 0,
+        "lineBudgetCompliancePct": 100
+      }
+    ]
+  },
+  "liveByok": {
+    "mode": "live-byok",
+    "provenance": "self-measured",
+    "budgetCapUsd": 0.2,
+    "freeCreditSpendUsd": 0,
+    "totalCostUsd": 0.002177,
+    "modelsEvaluated": 2,
+    "models": [
+      {
+        "id": "deepseek-v4-flash",
+        "label": "deepseek-v4-flash (DeepSeek Global/CN)",
+        "shortLabel": "DeepSeek v4 Flash",
+        "provider": "deepseek",
+        "flavor": "both",
+        "paramRuleId": "deepseek",
+        "status": "measured",
+        "callsTotal": 32,
+        "callsOk": 32,
+        "callsFailed": 0,
+        "latencyMs": {
+          "p50": 429,
+          "p90": 566
+        },
+        "tokens": {
+          "input": 4738,
+          "output": 1150
+        },
+        "costUsd": 0.00181,
+        "terminologyConsistency": {
+          "articlesEvaluated": 6,
+          "consistentTerms": 16,
+          "totalTerms": 19,
+          "consistencyPct": 84.21,
+          "driftedTerms": [
+            {
+              "articleId": "w2-03-longform-essay",
+              "term": "circuit breaker",
+              "occurrences": 4,
+              "presentCount": 4,
+              "uniqueForms": [
+                "断路器",
+                "熔断器"
+              ]
+            },
+            {
+              "articleId": "w2-03-longform-essay",
+              "term": "Vance",
+              "occurrences": 5,
+              "presentCount": 5,
+              "uniqueForms": [
+                "万斯",
+                "vance"
+              ]
+            },
+            {
+              "articleId": "web-en-03",
+              "term": "amendment",
+              "occurrences": 2,
+              "presentCount": 1,
+              "uniqueForms": [
+                "修正案"
+              ]
+            }
+          ]
+        },
+        "pronounConsistency": {
+          "paragraphsChecked": 5,
+          "consistentParagraphs": 5,
+          "consistencyPct": 100,
+          "details": [
+            {
+              "referent": "Dr. Elena Vance (female)",
+              "expectedPronoun": "她",
+              "forbiddenDriftPronoun": "他",
+              "paragraphsChecked": 5,
+              "consistentParagraphs": 5,
+              "consistencyPct": 100,
+              "details": [
+                {
+                  "paragraphId": "essay-p1",
+                  "hasExpected": true,
+                  "hasForbiddenDrift": false,
+                  "consistent": true
+                },
+                {
+                  "paragraphId": "essay-p2",
+                  "hasExpected": true,
+                  "hasForbiddenDrift": false,
+                  "consistent": true
+                },
+                {
+                  "paragraphId": "essay-p4",
+                  "hasExpected": true,
+                  "hasForbiddenDrift": false,
+                  "consistent": true
+                },
+                {
+                  "paragraphId": "essay-p6",
+                  "hasExpected": true,
+                  "hasForbiddenDrift": false,
+                  "consistent": true
+                },
+                {
+                  "paragraphId": "essay-p8",
+                  "hasExpected": true,
+                  "hasForbiddenDrift": false,
+                  "consistent": true
+                }
+              ]
+            }
+          ]
+        },
+        "codeUrlMathProtection": {
+          "unitsChecked": 10,
+          "preservedTokens": 19,
+          "totalTokens": 19,
+          "zeroCorruptionPct": 100,
+          "byKind": {
+            "cli-flag": {
+              "total": 2,
+              "preserved": 2,
+              "zeroCorruptionPct": 100
+            },
+            "cli-cmd": {
+              "total": 3,
+              "preserved": 3,
+              "zeroCorruptionPct": 100
+            },
+            "url": {
+              "total": 3,
+              "preserved": 3,
+              "zeroCorruptionPct": 100
+            },
+            "code": {
+              "total": 3,
+              "preserved": 3,
+              "zeroCorruptionPct": 100
+            },
+            "kbd": {
+              "total": 1,
+              "preserved": 1,
+              "zeroCorruptionPct": 100
+            },
+            "math": {
+              "total": 3,
+              "preserved": 3,
+              "zeroCorruptionPct": 100
+            },
+            "footnote": {
+              "total": 4,
+              "preserved": 4,
+              "zeroCorruptionPct": 100
+            }
+          },
+          "corruptedTokens": []
+        }
+      },
+      {
+        "id": "dashscope-qwen3.8-flash",
+        "label": "qwen3.8-flash (DashScope CN)",
+        "shortLabel": "Qwen3.8 Flash",
+        "provider": "qwen",
+        "flavor": "china",
+        "paramRuleId": "dashscope",
+        "status": "measured",
+        "callsTotal": 32,
+        "callsOk": 32,
+        "callsFailed": 0,
+        "latencyMs": {
+          "p50": 938,
+          "p90": 1085
+        },
+        "tokens": {
+          "input": 5117,
+          "output": 1156
+        },
+        "costUsd": 0.000367,
+        "terminologyConsistency": {
+          "articlesEvaluated": 6,
+          "consistentTerms": 17,
+          "totalTerms": 19,
+          "consistencyPct": 89.47,
+          "driftedTerms": [
+            {
+              "articleId": "w2-03-longform-essay",
+              "term": "idempotent retry",
+              "occurrences": 4,
+              "presentCount": 4,
+              "uniqueForms": [
+                "幂等性重试",
+                "幂等重试"
+              ]
+            },
+            {
+              "articleId": "web-en-03",
+              "term": "detention",
+              "occurrences": 2,
+              "presentCount": 2,
+              "uniqueForms": [
+                "羁押",
+                "拘留"
+              ]
+            }
+          ]
+        },
+        "pronounConsistency": {
+          "paragraphsChecked": 5,
+          "consistentParagraphs": 5,
+          "consistencyPct": 100,
+          "details": [
+            {
+              "referent": "Dr. Elena Vance (female)",
+              "expectedPronoun": "她",
+              "forbiddenDriftPronoun": "他",
+              "paragraphsChecked": 5,
+              "consistentParagraphs": 5,
+              "consistencyPct": 100,
+              "details": [
+                {
+                  "paragraphId": "essay-p1",
+                  "hasExpected": true,
+                  "hasForbiddenDrift": false,
+                  "consistent": true
+                },
+                {
+                  "paragraphId": "essay-p2",
+                  "hasExpected": true,
+                  "hasForbiddenDrift": false,
+                  "consistent": true
+                },
+                {
+                  "paragraphId": "essay-p4",
+                  "hasExpected": true,
+                  "hasForbiddenDrift": false,
+                  "consistent": true
+                },
+                {
+                  "paragraphId": "essay-p6",
+                  "hasExpected": true,
+                  "hasForbiddenDrift": false,
+                  "consistent": true
+                },
+                {
+                  "paragraphId": "essay-p8",
+                  "hasExpected": true,
+                  "hasForbiddenDrift": false,
+                  "consistent": true
+                }
+              ]
+            }
+          ]
+        },
+        "codeUrlMathProtection": {
+          "unitsChecked": 10,
+          "preservedTokens": 19,
+          "totalTokens": 19,
+          "zeroCorruptionPct": 100,
+          "byKind": {
+            "cli-flag": {
+              "total": 2,
+              "preserved": 2,
+              "zeroCorruptionPct": 100
+            },
+            "cli-cmd": {
+              "total": 3,
+              "preserved": 3,
+              "zeroCorruptionPct": 100
+            },
+            "url": {
+              "total": 3,
+              "preserved": 3,
+              "zeroCorruptionPct": 100
+            },
+            "code": {
+              "total": 3,
+              "preserved": 3,
+              "zeroCorruptionPct": 100
+            },
+            "kbd": {
+              "total": 1,
+              "preserved": 1,
+              "zeroCorruptionPct": 100
+            },
+            "math": {
+              "total": 3,
+              "preserved": 3,
+              "zeroCorruptionPct": 100
+            },
+            "footnote": {
+              "total": 4,
+              "preserved": 4,
+              "zeroCorruptionPct": 100
+            }
+          },
+          "corruptedTokens": []
+        }
+      }
+    ]
+  },
+  "prodBugsCaught": [
+    {
+      "id": "PROD-W2-01",
+      "severity": "medium",
+      "file": "extension/content/dom-processor.js:188-202,265-275",
+      "title": "Unmarked .katex-html (aria-hidden=\"true\" without translate=\"no\") leaks raw formula glyphs into prompt text",
+      "evidence": "In real Chrome on w2-01-tech-docs-code-cli-math, DOMProcessor.getTextContent() extracted \"alpha + beta = 1\" from .katex-html[aria-hidden=\"true\"] into the outgoing translation request because aria-hidden is not pruned (domain-design §3 1A-1). Native <math> and translate=\"no\" KaTeX remained 100% excluded."
+    },
+    {
+      "id": "PROD-W2-02",
+      "severity": "medium",
+      "file": "extension/content/translation-core.js:159-176",
+      "title": "FOREIGN_LETTER_FLOOR=8 leaks native ZH/JA tech prose containing a single English proper noun to the translation API",
+      "evidence": "UX-13/14 Layer-1 audit: 0/12 (0%) pure-native leak and 0/14 (0%) foreign false-skip, but 4/4 (100%) native ZH/JA sentences with >=8 Latin letters (Kubernetes, TypeScript, WebAssembly, Cloudflare Workers, SpeechAnalyzer) bypassed isAlreadyTargetLanguage() and leaked API calls."
+    },
+    {
+      "id": "PROD-W2-03",
+      "severity": "low",
+      "file": "extension/content/content-webpage.js:73-76",
+      "title": "Stateless per-paragraph webpage translation exhibits cross-paragraph terminology drift on long technical essays",
+      "evidence": "Because WebpageTranslator dispatches each paragraph independently to TranslationAPI.translate without a document glossary or rolling context, deepseek-v4-flash achieved 84.21% (16/19) cross-paragraph term consistency across 6 multi-paragraph articles (circuit breaker:[断路器/熔断器]; Vance:[万斯/vance]; amendment:[修正案])."
+    }
+  ],
+  "limitations": [
+    "Live BYOK webpage evaluation measures deterministic cross-paragraph terminology consistency, pronoun gender consistency, and exact code/CLI/URL/math token preservation across 2 models; semanticHumanReview remains 0 and qualityPass remains false.",
+    "Multi-source media subtitle streams execute unmodified production content-youtube.js, content-podcast.js, content-twitter.js, asr-source.js, subtitle-adapter.js, and translation-core.js with deterministic virtual-clock network/DOM fixtures ($0) rather than live third-party DRM media sites.",
+    "Chrome DOM extraction runs against locally built dist/ with deterministic offline translation responses ($0) so layout/extraction assertions stay reproducible without live network jitter."
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "experimentId": "bm-bench-w2-ux2-20261217",
+  "date": "2026-12-17",
+  "linear": "BEL-400",
+  "wave": "bm-bench-v2-wave3-track3",
+  "suite": "BM-Web W2 + BM-UX Tier 2",
+  "provenance": "self-measured",
+  "compositeScore": null,
+  "silentExecution": true,
+  "freeCreditSpendUsd": 0,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "budgetCapUsd": 0.2,
+  "costSummaryUsd": {
+    "webW2LiveByokUsd": 0.002177,
+    "uxTier2Usd": 0,
+    "totalUsd": 0.002177,
+    "freeCreditUsd": 0
+  },
+  "artifacts": {
+    "report": "docs/qa/experiments/bm-bench-w2-ux2-20261217/REPORT.md",
+    "checksums": "docs/qa/experiments/bm-bench-w2-ux2-20261217/SHA256SUMS",
+    "webV2Ledger": "bench/results/web-v2.json",
+    "uxTier2Ledger": "bench/results/ux-tier2-v1.json",
+    "dataset": "eval/bench/datasets/web-quality-v2.json",
+    "chartSvg": "bench/results/charts/bm-web-w2-ux2.svg",
+    "runner": "eval/bench/runners/web-quality.js"
+  },
+  "headlineMetrics": {
+    "webW2": {
+      "chromeDomSlicesPassed": 10,
+      "chromeDomSlicesRun": 10,
+      "zeroHorizontalOverflow": true,
+      "zeroExcludedBlockLeaks": true,
+      "darkModeAdaptiveContrastRatio": 8.47,
+      "lightModeContrastRatio": 6.46,
+      "unmarkedKatexLeakedIntoPrompt": true,
+      "ux13ForeignFalseSkipRatePct": 0,
+      "ux13PureNativeLeakRatePct": 0,
+      "ux13TechMixedNativeLeakRatePct": 100,
+      "ux13NativeLeakRatePct": 25,
+      "ux13OverallAccuracyPct": 86.67,
+      "ux14Layer2ThreeGatePassRatePct": 100,
+      "ux14SafariParityPassed": true,
+      "mediaSourcesCount": 5,
+      "mediaSteadyNonSeekPrefetchHitRatePct": 100,
+      "mediaAllRunsSteadyTickHitRatePct": 99.77,
+      "mediaTotalSilentDrops": 0,
+      "mediaLineBudgetCompliancePct": 100,
+      "mediaRenderedLineChecks": 5067,
+      "liveByokModels": {
+        "deepseek-v4-flash": {
+          "terminologyConsistencyPct": 84.21,
+          "pronounConsistencyPct": 100,
+          "codeUrlMathZeroCorruptionPct": 100,
+          "latencyP50Ms": 429,
+          "costUsd": 0.00181
+        },
+        "dashscope-qwen3.8-flash": {
+          "terminologyConsistencyPct": 89.47,
+          "pronounConsistencyPct": 100,
+          "codeUrlMathZeroCorruptionPct": 100,
+          "latencyP50Ms": 938,
+          "costUsd": 0.000367
+        }
+      }
+    },
+    "uxTier2": {
+      "bel339MeasuredCells": 12,
+      "bel339TotalCells": 16,
+      "bel339PendingPhysicalCells": 4,
+      "usbPhysicalDevicesConnected": 1,
+      "usbPhysicalIpadConnected": false,
+      "rawUdidIncluded": false,
+      "macMeasuredStagesCount": 9,
+      "macNotInstalledStagesCount": 3,
+      "macPeakRssMb": {
+        "idleNode": 41.06,
+        "appBundleBoot": 93.52,
+        "idleSwift": 5.66,
+        "avSpeechSilentTts": 45.13,
+        "appleSpeechAnalyzerClient": 19.58,
+        "ecapaLidSwiftPolicy": 6.98,
+        "sherpaPiperEn": 258.58,
+        "sherpaPiperZh": 304.23,
+        "sherpaKokoroInt8": 490
+      },
+      "endurance30MinSimulatedSec": 1800,
+      "enduranceListenDrops": 0,
+      "enduranceLearnStalls": 0,
+      "enduranceTotalLeakedTimers": 0,
+      "physicalBatteryThermalStatus": "pending-daytime-battery-run"
+    }
+  },
+  "productionBugsUncovered": [
+    "PROD-W2-01",
+    "PROD-W2-02",
+    "PROD-W2-03"
+  ]
+}
