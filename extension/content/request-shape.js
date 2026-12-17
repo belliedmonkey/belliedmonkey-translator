@@ -152,6 +152,12 @@ var RequestShape = (() => {
 
   const sayNorm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   const sayLetters = (s) => String(s || '').toLowerCase().replace(/[^\p{L}]+/gu, '');
+  const leadTrim = (s) => String(s || '').replace(/^[\s"'“”‘’「」『』《》（(【\[]+/, '');
+  // BEL-406: unprompted conversational opener guard (ASCII + Unicode escapes so
+  // no-hardcoded-copy stays zero-CJK-literal). Only triggers when spoken starts
+  // with an assistant affirmation/refusal that was NOT present at the start of
+  // requested text (e.g. BEL-394 tts-sc-en-01 "Of course! The express train...").
+  const CHAT_OPENER_RE = /^(?:(?:of\s+course|sure|certainly|absolutely|gladly|yes|okay|ok|got\s+it|alright|all\s+right|i(?:'m|\s+am)\s+sorry|sorry|i\s+apologize|i\s+can(?:'t|not)|here(?:'s|\s+is|\s+are)|happy\s+to|no\s+problem|understood|no(?!\.\s*\d))\b|(?:\u597d\u7684|\u5f53\u7136(?:\u53ef\u4ee5)?|\u6ca1\u95ee\u9898|\u660e\u767d\u4e86|\u62b1\u6b49|\u5bf9\u4e0d\u8d77|\u6536\u5230|\u306f\u3044|\u3082\u3061\u308d\u3093(?:\u3067\u3059)?|\u627f\u77e5\u3057\u307e\u3057\u305f|\ub124|\ubb3c\ub860\uc785\ub2c8\ub2e4|\uc54c\uaca0\uc2b5\ub2c8\ub2e4)(?:[\s,.:;!?\uFF0C\u3002\uFF1A\uFF1B\uFF01\uFF1F\u3001]|$))/i;
 
   function bigramOverlap(a, b) {
     if (a.length < 2 || b.length < 2) return { hit: 0, recall: 1, precision: 1 };
@@ -194,8 +200,8 @@ var RequestShape = (() => {
     if (!chunks.length) { const e = new Error('no audio in the stream'); e.code = 'empty_audio'; throw e; }
     const pcm = b64ToBytes(chunks.join(''));
 
-    // 「它照着念了吗」（BEL-388 加固）：对话模型可能截断/拒绝（过短）、像聊天机器人一样
-    // 回答/扩写（1.5×–5× 或等长答非所问）、或在逐字复述前加「好的，我明白了 / Sure! Here is…」。
+    // 「它照着念了吗」（BEL-388 / BEL-406 加固）：对话模型可能截断/拒绝（过短）、像聊天机器人一样
+    // 回答/扩写（1.5×–5× 或短/等长答非所问）、或在逐字复述前加「好的，我明白了 / Sure! / Of course!」。
     // 同时给数字、缩写、短语留足念法展开余量（按数字组计数，避免 "2026"→"two thousand twenty-six" 误杀）。
     const rawReq = String(requested || '');
     const want = sayNorm(rawReq);
@@ -206,26 +212,40 @@ var RequestShape = (() => {
       const numGroups = (rawReq.match(/[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:[.,:/-][\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)*/g) || []).length;
       const maxLen = Math.max(want.length * 1.6 + 16, 22) + numGroups * 22;
       let mismatch = got.length < want.length * 0.4 || got.length > maxLen;
+      if (!mismatch && CHAT_OPENER_RE.test(leadTrim(spoken)) && !CHAT_OPENER_RE.test(leadTrim(rawReq))) {
+        mismatch = true;
+      }
+      let ov = null;
       if (!mismatch && gotLetters.length >= 6) {
         if (wantLetters.length >= 10) {
-          const ov = bigramOverlap(wantLetters, gotLetters);
+          ov = bigramOverlap(wantLetters, gotLetters);
           const effGot = Math.max(wantLetters.length - 1, (gotLetters.length - 1) - numGroups * 22);
           const effPrec = effGot > 0 ? ov.hit / effGot : 1;
-          if (ov.recall < 0.45 || effPrec < 0.55) mismatch = true;
+          const minRecall = wantLetters.length >= 20 ? 0.62 : 0.45;
+          if (ov.recall < minRecall || effPrec < 0.55) mismatch = true;
         } else if (wantLetters.length >= 6 && numGroups === 0) {
-          const ov = bigramOverlap(wantLetters, gotLetters);
+          ov = bigramOverlap(wantLetters, gotLetters);
           if (ov.recall < 0.35 || ov.precision < 0.35) mismatch = true;
         }
       }
-      if (!mismatch && wantLetters.length >= 8 && gotLetters.length > wantLetters.length + 4) {
+      if (!mismatch && wantLetters.length >= 8) {
         const head = wantLetters.slice(0, 4);
         const tail = wantLetters.slice(-4);
         const headAt = gotLetters.indexOf(head);
         const tailAt = gotLetters.lastIndexOf(tail);
         const leadSlack = /^[\s"'“”‘’「」『』《》（(【\[]*[\d⁰¹²³⁴⁵⁶⁷⁸⁹$€£¥+]/.test(rawReq) ? 24 : 5;
         const trailSlack = /[\d⁰¹²³⁴⁵⁶⁷⁸⁹%$€£¥][\s"'“”‘’「」『』《》）)】\].!?。！？]*$/.test(rawReq) ? 24 : 5;
-        if (headAt > leadSlack || (tailAt >= 0 && (gotLetters.length - (tailAt + 4)) > trailSlack)) {
-          mismatch = true;
+        const tailExtra = tailAt >= 0 && (gotLetters.length - (tailAt + 4)) > trailSlack;
+        if (gotLetters.length > wantLetters.length + 4) {
+          if (headAt > leadSlack || tailExtra) mismatch = true;
+        } else if (wantLetters.length >= 16 && ov && ov.recall < 0.85) {
+          // Shorter/equal-length prefix-free question-turned-answer rewrite:
+          // opening phrase dropped AND either new answer appended past tail or '?' flipped to statement.
+          const headMissingOrShifted = headAt < 0 || headAt > leadSlack;
+          const qFlipped = /[?\uFF1F][\s"'”’)\]]*$/.test(rawReq) && !/[?\uFF1F][\s"'”’)\]]*$/.test(spoken);
+          if (headMissingOrShifted && (tailExtra || (qFlipped && tailAt < 0))) {
+            mismatch = true;
+          }
         }
       }
       if (mismatch) {

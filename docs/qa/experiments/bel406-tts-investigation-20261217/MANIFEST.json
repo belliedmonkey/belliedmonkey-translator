@@ -1,0 +1,73 @@
+{
+  "schema": "belliedmonkey.qa.experiment.manifest.v1",
+  "id": "bel406-tts-investigation-20261217",
+  "date": "2026-12-17",
+  "linear": ["BEL-406"],
+  "track": "Track-S",
+  "provenance": "self-measured",
+  "scope": [
+    "qwencloud-global-qwen3-tts-flash-http400-root-cause-and-retry-fix",
+    "parseAudioSse-short-chatbot-reply-guardrail",
+    "quota-50mb-progress-only-sync-audit-plan",
+    "cn-ai-notes-default-and-notesMatchSentence-audit"
+  ],
+  "liveProbes": {
+    "qwencloudDiagnostic": {
+      "endpoint": "https://maas.qwencloudapi.com/api/v1/services/aigc/multimodal-generation/generation",
+      "model": "qwen3-tts-flash",
+      "experimentA_reproOk": 8,
+      "experimentA_reproTotal": 16,
+      "experimentB1_autoOk": 4,
+      "experimentB1_autoTotal": 8,
+      "experimentB1_explicitOk": 2,
+      "experimentB1_explicitTotal": 8,
+      "experimentB2_sseRelayShapeOk": 2,
+      "experimentB2_sseRelayShapeTotal": 8,
+      "experimentB3_altVoicesOk": 7,
+      "experimentB3_altVoicesTotal": 10,
+      "experimentB4_delay1500msOk": 4,
+      "experimentB4_delay1500msTotal": 4,
+      "experimentB5_dashscopeIntlStatus": 400,
+      "experimentB5_dashscopeCnOk": 4,
+      "experimentB5_dashscopeCnTotal": 4,
+      "experimentC_retryFirstAttemptOk": 8,
+      "experimentC_retryWithin4AttemptsOk": 15,
+      "experimentC_retryLogicalTotal": 16,
+      "billedChars": 2216
+    },
+    "qwencloudPostFixTrackS24": {
+      "endpoint": "https://maas.qwencloudapi.com/api/v1/services/aigc/multimodal-generation/generation",
+      "model": "qwen3-tts-flash",
+      "totalItems": 24,
+      "firstAttemptOk": 13,
+      "firstAttemptSuccessPct": 54.17,
+      "finalOk": 24,
+      "finalSuccessPct": 100,
+      "totalRawApiCalls": 40,
+      "totalRawHttp400": 16,
+      "rawHttp400RatePct": 40,
+      "wallMsP50": 2800,
+      "wallMsP90": 3358,
+      "wallMsMax": 3893,
+      "billedChars": 2325
+    },
+    "openrouterAudioControl": {
+      "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+      "model": "openai/gpt-audio-mini",
+      "totalCalls": 4,
+      "hallucinationsBlocked": 2,
+      "numericControlsPassed": 2,
+      "exactCostUsd": 0.003967
+    }
+  },
+  "costUsd": {
+    "qwencloudListRate14mEst": 0.006357,
+    "qwencloudUpper10cEst": 0.04541,
+    "openrouterExactReported": 0.003967,
+    "totalListRateEst": 0.010324,
+    "totalUpperEst": 0.049377,
+    "freeCredit": 0
+  },
+  "semanticHumanReview": 0,
+  "mosHumanReview": 0
+}

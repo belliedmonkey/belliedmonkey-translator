@@ -2041,6 +2041,19 @@
         "itemCount": 24,
         "mosHumanReview": 0,
         "mosBlindKitReady": true,
+        "aiAudioMosReview": 44,
+        "aiAudioMosPairs": 36,
+        "aiAudioMosProvenance": "dual-blind-ai-audio-judge",
+        "aiAudioMosSummary": {
+          "judgeCount": 2,
+          "overlappingChannelCount": 0,
+          "pairedClipsCount": 39,
+          "interJudgeSpearmanRho": 0.6819,
+          "interJudgePearsonR": 0.7878,
+          "interJudgePairwiseAgreePct": 75,
+          "rtAsrClipSpearmanRho": 0.7098,
+          "rtAsrChannelSpearmanRho": 1
+        },
         "freeCreditSpendUsd": 0,
         "channels": [
           {
@@ -2050,7 +2063,10 @@
             "callsOk": 24,
             "ttfaP50Ms": 412,
             "ttfaP90Ms": 517,
-            "costUsd": 0
+            "costUsd": 0,
+            "aiMosMean": 3.594,
+            "aiMosSe": 0.206,
+            "aiAbWinRatePct": 80.77
           },
           {
             "id": "piper_sherpa_local",
@@ -2059,7 +2075,10 @@
             "callsOk": 19,
             "ttfaP50Ms": 371,
             "ttfaP90Ms": 537,
-            "costUsd": 0
+            "costUsd": 0,
+            "aiMosMean": 2.986,
+            "aiMosSe": 0.252,
+            "aiAbWinRatePct": 27.27
           },
           {
             "id": "dashscope_qwen3_tts_flash",
@@ -2068,7 +2087,10 @@
             "callsOk": 24,
             "ttfaP50Ms": 1821,
             "ttfaP90Ms": 2757,
-            "costUsd": 0.002477
+            "costUsd": 0.002477,
+            "aiMosMean": 3.944,
+            "aiMosSe": 0.232,
+            "aiAbWinRatePct": 57.69
           }
         ]
       },
