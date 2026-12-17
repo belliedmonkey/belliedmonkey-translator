@@ -338,6 +338,16 @@ function AppShell() {
           <p className="note packs-pending-need" id="packs-pending-tts"></p>
         </section>
 
+        {/* BEL-424：国际版 Mac 直装 DMG 新版本提示条（仅 direct 且非中国 flavor 揭开）。
+            绝不使用实心主按钮，严格保持首页 J03 折叠线以内实心 CTA 仅有听译/字幕两位主角。 */}
+        <section id="mac-update-banner" className="mac-update-banner" role="status" aria-live="polite" hidden>
+          <p className="mac-update-banner-text" id="mac-update-banner-text"></p>
+          <div className="mac-update-banner-actions">
+            <button id="mac-update-banner-dl" type="button" className="secondary"></button>
+            <button id="mac-update-banner-dismiss" type="button" className="link"></button>
+          </div>
+        </section>
+
         {/* 两位主角（2026-10-01 设计稿）：实时字幕与实时听译 —— 这一页唯一「别处做不到」的能力，
             登录后即可用。它们由 listen-view.jsx 渲染（整行可点），CSS 把它们做成等高同权的主角卡。 */}
         <div className="heroes">

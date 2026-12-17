@@ -4604,5 +4604,44 @@
   },
   "grant_manual_paste_blocked": {
     "message": "Les jetons de crédit gratuit sont émis automatiquement et ne peuvent pas être collés ici. Utilisez le crédit gratuit dans la configuration rapide ou saisissez votre propre clé API."
+  },
+  "mac_update_check": {
+    "message": "Vérifier les mises à jour"
+  },
+  "mac_update_checking": {
+    "message": "Recherche de mises à jour…"
+  },
+  "mac_update_up_to_date": {
+    "message": "Votre version est à jour (v{v})"
+  },
+  "mac_update_available": {
+    "message": "Nouvelle version disponible : v{v}"
+  },
+  "mac_update_download": {
+    "message": "Télécharger la mise à jour"
+  },
+  "mac_update_notes": {
+    "message": "Notes de version"
+  },
+  "mac_update_dismiss": {
+    "message": "Ignorer cette version"
+  },
+  "mac_update_auto": {
+    "message": "Vérifier les mises à jour au lancement"
+  },
+  "mac_update_privacy": {
+    "message": "Lit uniquement le dernier numéro de version sur belliedmonkey.cc — aucun compte, identifiant d’installation ni contenu n’est envoyé."
+  },
+  "mac_update_err_timeout": {
+    "message": "La vérification des mises à jour a expiré. Veuillez réessayer."
+  },
+  "mac_update_err_network": {
+    "message": "Impossible de joindre le serveur de mise à jour. Vérifiez votre connexion et réessayez."
+  },
+  "mac_update_err_http": {
+    "message": "Échec de la vérification des mises à jour (HTTP {code}). Veuillez réessayer."
+  },
+  "mac_update_err_invalid": {
+    "message": "Le manifeste de mise à jour est invalide. Veuillez réessayer."
   }
 }

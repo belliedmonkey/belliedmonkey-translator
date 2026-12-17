@@ -4604,5 +4604,44 @@
   },
   "grant_manual_paste_blocked": {
     "message": "무료 크레딧 토큰은 자동으로 발급되므로 여기에 직접 붙여넣을 수 없습니다. 간편 설정의 무료 크레딧을 사용하거나 본인의 API 키를 입력해 주세요."
+  },
+  "mac_update_check": {
+    "message": "업데이트 확인"
+  },
+  "mac_update_checking": {
+    "message": "업데이트 확인 중…"
+  },
+  "mac_update_up_to_date": {
+    "message": "최신 버전입니다 (v{v})"
+  },
+  "mac_update_available": {
+    "message": "새 버전 v{v} 사용 가능"
+  },
+  "mac_update_download": {
+    "message": "업데이트 다운로드"
+  },
+  "mac_update_notes": {
+    "message": "릴리스 노트"
+  },
+  "mac_update_dismiss": {
+    "message": "이 버전 건너뛰기"
+  },
+  "mac_update_auto": {
+    "message": "실행 시 자동으로 업데이트 확인"
+  },
+  "mac_update_privacy": {
+    "message": "belliedmonkey.cc에서 최신 버전 번호만 읽어옵니다. 계정, 설치 ID, 사용 내용은 전송하지 않습니다."
+  },
+  "mac_update_err_timeout": {
+    "message": "업데이트 확인 시간이 초과되었습니다. 잠시 후 다시 시도하세요."
+  },
+  "mac_update_err_network": {
+    "message": "업데이트 서버에 연결할 수 없습니다. 네트워크를 확인한 후 다시 시도하세요."
+  },
+  "mac_update_err_http": {
+    "message": "업데이트 확인에 실패했습니다 (HTTP {code}). 잠시 후 다시 시도하세요."
+  },
+  "mac_update_err_invalid": {
+    "message": "업데이트 매니페스트 형식이 올바르지 않습니다. 잠시 후 다시 시도하세요."
   }
 }

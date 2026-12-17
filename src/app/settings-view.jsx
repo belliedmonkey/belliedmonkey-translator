@@ -29,6 +29,7 @@ import { useSettingsStatus, useSettingsError } from '../store/hooks.js';
 import settingsModel from './settings-model.js';
 import listenModel from './listen-model.js';
 import * as PackPending from './pack-pending.js';
+import * as MacUpdate from './mac-update.js';
 import { deviceBridgeHost, DISCONNECT, PAIR_HINT, PAIR_LABEL } from './device-bridge-host.js';
 import LearnDialog from '../shared/dialog.jsx';
 import DepLineView from '../shared/dep-line-view.jsx';
@@ -186,6 +187,10 @@ export default function SettingsView() {
   const [auxRows, setAuxRows] = useState({ quick: false, systrans: false, extbanner: false });
   // 共享 GrantCard 的状态快照（由 paintGrant 写入）。
   const [grantState, setGrantState] = useState(null);
+  // BEL-424：国际版 Mac 直装 DMG 轻量版本检查状态（与首页横幅共享同一状态源）。
+  const [macUpdate, setMacUpdate] = useState(() => MacUpdate.getUpdateState());
+  const [macUpdateAuto, setMacUpdateAuto] = useState(() => MacUpdate.isAutoCheckEnabled());
+  useEffect(() => MacUpdate.subscribeUpdateState(setMacUpdate), []);
 
   const uiLangNow = useRef('auto');
   const toastTimer = useRef(null);
@@ -2379,6 +2384,31 @@ export default function SettingsView() {
   );
   const wideBackLabel = wide && FEATURE_SUBS.has(page) ? t('opt_sec_features', '功能') : '';
   const appVer = Registry.version() || '';
+  const directMacDist = MacUpdate.isDirectMacUpdateSupported({ flavor: Registry.flavor() });
+  const macUpdateStatusText = MacUpdate.formatUpdateStatus(macUpdate, t);
+
+  function handleMacUpdateCheck() {
+    MacUpdate.runManualCheck({
+      directDist: directMacDist,
+      flavor: Registry.flavor(),
+      currentVersion: appVer,
+    });
+  }
+  function handleMacUpdateAutoChange(e) {
+    const on = !!(e && e.target && e.target.checked);
+    setMacUpdateAuto(on);
+    MacUpdate.setAutoCheckEnabled(undefined, on);
+  }
+  function handleMacUpdateDownload() {
+    const url = (macUpdate.manifest && macUpdate.manifest.downloadUrl) || MacUpdate.MAC_DOWNLOAD_URL;
+    const h = settingsModel.hooks();
+    if (h.openExternal) h.openExternal(url);
+  }
+  function handleMacUpdateNotes() {
+    const url = (macUpdate.manifest && macUpdate.manifest.notesUrl) || MacUpdate.MAC_RELEASES_URL;
+    const h = settingsModel.hooks();
+    if (h.openExternal) h.openExternal(url);
+  }
 
   return (
     <section id="app-settings" hidden>
@@ -3055,6 +3085,51 @@ export default function SettingsView() {
             <h3 id="version-title" hidden={!wide}>{t('settings_row_version', '版本')}</h3>
             <p className="settings-version-value" id="settings-version">{appVer ? ('v' + appVer) : ''}</p>
             <p className="note" id="about-desc">{t('options_about_desc', '双语对照翻译 + 学习闭环：真正读过的句子变成复习卡。')}</p>
+            <div className="mac-update-box" id="mac-update-box" hidden={!directMacDist}>
+              <div className="mac-update-row">
+                <button
+                  id="mac-update-check"
+                  type="button"
+                  className="secondary"
+                  disabled={macUpdate.status === 'checking'}
+                  onClick={handleMacUpdateCheck}
+                >
+                  {macUpdate.status === 'checking'
+                    ? t('mac_update_checking', '正在检查更新…')
+                    : t('mac_update_check', '检查更新')}
+                </button>
+              </div>
+              <p
+                id="mac-update-status"
+                className={macUpdate.status === 'error' ? 'note mac-update-status err' : 'note mac-update-status'}
+                role="status"
+                aria-live="polite"
+                hidden={!macUpdateStatusText || macUpdate.status === 'checking'}
+              >
+                {macUpdateStatusText}
+              </p>
+              <div className="mac-update-actions" id="mac-update-actions" hidden={macUpdate.status !== 'update_available'}>
+                <button id="mac-update-download" type="button" className="secondary" onClick={handleMacUpdateDownload}>
+                  {t('mac_update_download', '下载更新')}
+                </button>
+                <button id="mac-update-notes" type="button" className="link" onClick={handleMacUpdateNotes}>
+                  {t('mac_update_notes', '更新说明')}
+                </button>
+              </div>
+              <label className="settings-field-row settings-switch-row mac-update-auto-row">
+                <span id="mac-update-auto-label">{t('mac_update_auto', '启动时自动检查更新')}</span>
+                <input
+                  id="mac-update-auto"
+                  type="checkbox"
+                  className="settings-switch"
+                  checked={macUpdateAuto}
+                  onChange={handleMacUpdateAutoChange}
+                />
+              </label>
+              <p className="note" id="mac-update-privacy">
+                {t('mac_update_privacy', '仅向 belliedmonkey.cc 读取最新版本号，不发送账号、安装 ID 或任何使用内容。')}
+              </p>
+            </div>
           </div>
         </div>
 

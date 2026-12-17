@@ -2405,3 +2405,10 @@ React 页挂载尚未翻转的共享渲染器时：ref 容器挂载，React **�
    - 双端 API Key 输入框统一拦截用户手动粘贴 `^bmg_` 令牌（扩展由 `options-model.keyOwnerPatch`、App UI 层由 `settings-model.isManualGrantPaste` 守卫；model 层 `saveModelKey` 仍保留领取路径的 `bmg_` 归属映射）。
    - App 补齐浮动 `<SettingsToast>`、测试前 flush 高级参数与 TTS 草稿、`<CorpusDataSection>` 语音缓存与目标语解析、`QuickSetup` 目标语与读失败禁用、`goDeps` 不覆写 `optDetailMode`，并移除已由共享孤岛接管的重复 `wireShapeHint`。
 4. **单源 CSS 对账门禁**：`test/settings-parity.test.js` 扩展校验 `src/shared/settings/settings.css` 存在且零裸 hex、已被 `build.js` 与 `build/app-bundle.js` 同源引入，并钉住 A1/A2/A3/A4 与暖棕黑 AA 对比度不回潮。
+
+### 10.11 国际版 Mac 直装 DMG 轻量版本检查边界（BEL-424 · 2026-12-17）
+
+- **唯一触发面与 MAS / iOS 零耦合**：版本检查逻辑集中在纯模块 `src/app/mac-update.js`，仅当 `isDirectMacDist()`（由直装专属 `Info.plist` 键 `MTDistributionChannel=direct` 在 macOS Swift 宿主启动时注入 `window.__mtDistributionChannel = 'direct'`）**且** `Registry.flavor() !== 'china'` 时激活。Mac App Store、iOS 与中国版永不展示更新控件、永不发出任何更新请求（零 App Review 2.4.5/2.5.2 风险）。
+- **只读静态清单与隐私零增量原则**：检查仅向静态文件 `https://belliedmonkey.cc/mac-latest.json` 发出匿名 HTTPS GET（`credentials: 'omit'`、`cache: 'no-store'`、10 秒超时），不带 Cookie、账号令牌、安装 ID、查询参数或任何用户内容，且不新增遥测事件或系统权限。
+- **清单白名单校验与外部下载边界**：`validateManifest()` 强制校验 `version` 为严格 semver（`^\d+\.\d+\.\d+$`）、`downloadUrl` 与可选 `notesUrl` 必须为 `https:` 且主机名限定在 `belliedmonkey.cc` / `github.com`；用户点击下载或更新说明一律通过 `openExternal()` 交由系统浏览器打开（绝不在 `WKWebView` 内跳转，也不引入自替换二进制/XPC）。
+- **本地专属状态与 §10.4 纪律**：偏好与节流状态仅存本机 `localStorage`（`mt:macUpdateAuto` 默认开启、`mt:macUpdateCheckedAt` 24 小时冷启节流、`mt:macUpdateDismissed` 按版本忽略），不同步、不进 `SETTINGS_SCHEMA`；所有新增 DOM 节点遵循 §10.4 始终挂载并以派生 `hidden` 控制显隐。

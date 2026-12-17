@@ -4605,5 +4605,44 @@
   },
   "grant_manual_paste_blocked": {
     "message": "免費額度權杖由系統自動發放，無法手動貼到這裡；請改用「一鍵」裡的免費額度，或填入自己的 API Key。"
+  },
+  "mac_update_check": {
+    "message": "檢查更新"
+  },
+  "mac_update_checking": {
+    "message": "正在檢查更新…"
+  },
+  "mac_update_up_to_date": {
+    "message": "目前已是最新版本（v{v}）"
+  },
+  "mac_update_available": {
+    "message": "發現新版本 v{v}"
+  },
+  "mac_update_download": {
+    "message": "下載更新"
+  },
+  "mac_update_notes": {
+    "message": "更新說明"
+  },
+  "mac_update_dismiss": {
+    "message": "略過此版本"
+  },
+  "mac_update_auto": {
+    "message": "啟動時自動檢查更新"
+  },
+  "mac_update_privacy": {
+    "message": "僅向 belliedmonkey.cc 讀取最新版本號，不傳送帳號、安裝 ID 或任何使用內容。"
+  },
+  "mac_update_err_timeout": {
+    "message": "檢查更新逾時，請稍後重試。"
+  },
+  "mac_update_err_network": {
+    "message": "無法連線至更新伺服器，請檢查網路後重試。"
+  },
+  "mac_update_err_http": {
+    "message": "檢查更新失敗（HTTP {code}），請稍後重試。"
+  },
+  "mac_update_err_invalid": {
+    "message": "版本清單格式異常，請稍後重試。"
   }
 }

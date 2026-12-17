@@ -4604,5 +4604,44 @@
   },
   "grant_manual_paste_blocked": {
     "message": "Los tokens de crédito gratuito se emiten automáticamente y no se pueden pegar aquí. Usa el crédito gratuito en Configuración rápida o introduce tu propia clave API."
+  },
+  "mac_update_check": {
+    "message": "Buscar actualizaciones"
+  },
+  "mac_update_checking": {
+    "message": "Buscando actualizaciones…"
+  },
+  "mac_update_up_to_date": {
+    "message": "Ya tienes la última versión (v{v})"
+  },
+  "mac_update_available": {
+    "message": "Nueva versión disponible: v{v}"
+  },
+  "mac_update_download": {
+    "message": "Descargar actualización"
+  },
+  "mac_update_notes": {
+    "message": "Notas de la versión"
+  },
+  "mac_update_dismiss": {
+    "message": "Omitir esta versión"
+  },
+  "mac_update_auto": {
+    "message": "Buscar actualizaciones al iniciar"
+  },
+  "mac_update_privacy": {
+    "message": "Solo consulta el último número de versión en belliedmonkey.cc; no envía cuenta, ID de instalación ni contenido."
+  },
+  "mac_update_err_timeout": {
+    "message": "Se agotó el tiempo al buscar actualizaciones. Inténtalo de nuevo."
+  },
+  "mac_update_err_network": {
+    "message": "No se pudo conectar con el servidor de actualizaciones. Comprueba tu conexión e inténtalo de nuevo."
+  },
+  "mac_update_err_http": {
+    "message": "Error al buscar actualizaciones (HTTP {code}). Inténtalo de nuevo."
+  },
+  "mac_update_err_invalid": {
+    "message": "El manifiesto de actualización no es válido. Inténtalo de nuevo."
   }
 }

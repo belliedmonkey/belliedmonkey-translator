@@ -4437,5 +4437,44 @@
   },
   "grant_manual_paste_blocked": {
     "message": "मुफ़्त क्रेडिट टोकन अपने आप जारी होते हैं और यहाँ पेस्ट नहीं किए जा सकते। क्विक सेटअप में मुफ़्त क्रेडिट चुनें या अपनी API कुंजी दर्ज करें।"
+  },
+  "mac_update_check": {
+    "message": "अपडेट जांचें"
+  },
+  "mac_update_checking": {
+    "message": "अपडेट जांचे जा रहे हैं…"
+  },
+  "mac_update_up_to_date": {
+    "message": "आपका ऐप नवीनतम संस्करण पर है (v{v})"
+  },
+  "mac_update_available": {
+    "message": "नया संस्करण उपलब्ध है: v{v}"
+  },
+  "mac_update_download": {
+    "message": "अपडेट डाउनलोड करें"
+  },
+  "mac_update_notes": {
+    "message": "रिलीज़ नोट्स"
+  },
+  "mac_update_dismiss": {
+    "message": "यह संस्करण छोड़ें"
+  },
+  "mac_update_auto": {
+    "message": "शुरू होते समय अपडेट जांचें"
+  },
+  "mac_update_privacy": {
+    "message": "केवल belliedmonkey.cc से नवीनतम संस्करण संख्या पढ़ता है — कोई खाता, इंस्टॉल ID या उपयोगकर्ता सामग्री नहीं भेजी जाती।"
+  },
+  "mac_update_err_timeout": {
+    "message": "अपडेट जांच का समय समाप्त हो गया। कृपया फिर प्रयास करें।"
+  },
+  "mac_update_err_network": {
+    "message": "अपडेट सर्वर से कनेक्ट नहीं हो सका। अपना नेटवर्क जांचें और फिर प्रयास करें।"
+  },
+  "mac_update_err_http": {
+    "message": "अपडेट जांच विफल रही (HTTP {code})। कृपया फिर प्रयास करें।"
+  },
+  "mac_update_err_invalid": {
+    "message": "अपडेट मैनिफ़ेस्ट अमान्य है। कृपया फिर प्रयास करें।"
   }
 }

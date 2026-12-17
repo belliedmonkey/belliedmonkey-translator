@@ -56,6 +56,7 @@ import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, pac
 import { packRetryShared, packFailureReason, packAutoRetryAllowed } from './pack-retry-policy.js';   // BEL-326
 import { acquireModalInert } from '../shared/modal-inert.js';
 import { TOP_SECTIONS, hideAllSections, showOnlySection } from './sections.js';
+import * as MacUpdate from './mac-update.js';
 export { reportPackUnit };
 
 // BEL-197: Google provider callbacks land on `scheme://auth` (intl `belliedmonkey`,
@@ -729,6 +730,7 @@ export function bootShell() {
 
   function paintStatic() {
     paintProviderLabels();
+    paintMacUpdateBanner();
     // 产品名也是要本地化的一句（`action_title`，12 个语种都有）。它原来是 index.html 里
     // 一段**写死的 h1**：没有 id、没有 data-i18n，于是谁都重画不到它 —— 界面语言切成
     // English、系统语言也切成英文之后，整屏只剩这四个字还是中文（2026-09-25 用户当场指出）。
@@ -1411,6 +1413,33 @@ export function bootShell() {
     if (why) why.textContent = t('packs_pending_why', '语言包未就绪 —— 先去「语言包」页下载');
     const tts = $('packs-pending-tts');
     if (tts) tts.textContent = t('packs_pending_tts', '离线朗读（设备 TTS）不可用：语言包未就绪');
+  }
+
+  // BEL-424：国际版 Mac 直装 DMG 首页新版本提示条。仅当 direct 分发且非中国 flavor、
+  // 检测到新版本且未忽略该版本时揭开；MAS / iOS / 中国版保持 hidden。
+  function paintMacUpdateBanner(nextState) {
+    const sec = $('mac-update-banner');
+    if (!sec) return;
+    const supported = MacUpdate.isDirectMacUpdateSupported({
+      directDist: isDirectMacDist(),
+      flavor: Registry.flavor(),
+    });
+    const st = nextState || MacUpdate.getUpdateState();
+    const showBanner = supported
+      && st.status === 'update_available'
+      && !st.dismissed
+      && !MacUpdate.isVersionDismissed(undefined, st.latestVersion);
+    sec.hidden = !showBanner;
+    const txt = $('mac-update-banner-text');
+    if (txt) {
+      txt.textContent = showBanner
+        ? t('mac_update_available', '发现新版本 v{v}').replace('{v}', st.latestVersion || '')
+        : '';
+    }
+    const dl = $('mac-update-banner-dl');
+    if (dl) dl.textContent = t('mac_update_download', '下载更新');
+    const dismiss = $('mac-update-banner-dismiss');
+    if (dismiss) dismiss.textContent = t('mac_update_dismiss', '忽略此版本');
   }
 
   async function paintFirstRun(session) {
@@ -4225,6 +4254,20 @@ export function bootShell() {
   // BEL-269：首页横幅的回包页入口。与设置页「语言包与朗读 › 管理」走同一个
   // openPackManager —— 只有一份「回包页」实现，两个入口不会画出两套状态。
   if ($('packs-pending-go')) $('packs-pending-go').addEventListener('click', () => { openPackManager(); });
+  // BEL-424：国际版 Mac 直装 DMG 首页更新提示条动作与状态订阅。
+  MacUpdate.subscribeUpdateState((st) => { paintMacUpdateBanner(st); });
+  if ($('mac-update-banner-dl')) {
+    $('mac-update-banner-dl').addEventListener('click', () => {
+      const st = MacUpdate.getUpdateState();
+      const url = (st.manifest && st.manifest.downloadUrl) || MacUpdate.MAC_DOWNLOAD_URL;
+      openExternal(url);
+    });
+  }
+  if ($('mac-update-banner-dismiss')) {
+    $('mac-update-banner-dismiss').addEventListener('click', () => {
+      MacUpdate.dismissCurrentUpdate();
+    });
+  }
   if ($('packs-cell-wait')) $('packs-cell-wait').addEventListener('click', () => { onCellWait(); });
   if ($('packs-cell-go')) $('packs-cell-go').addEventListener('click', () => { onCellGo(); });
   if ($('packs-manage-back')) $('packs-manage-back').addEventListener('click', () => { closePackManager(); });
@@ -4905,6 +4948,13 @@ export function bootShell() {
       // Fire-and-forget: launch is a heartbeat (§8.8), and the sign-in screen or
       // counts must never wait on the network for a run the user didn't ask for.
       quietSync();
+      // BEL-424：仅国际版 Mac 直装 DMG 启动静默检查（24h 节流，可在设置关闭）；
+      // MAS / iOS / 中国版在 runStartupCheck 内直接短路，零请求。
+      MacUpdate.runStartupCheck({
+        directDist: isDirectMacDist(),
+        flavor: Registry.flavor(),
+        currentVersion: Registry.version(),
+      });
     } catch (err) {
       // A corrupt session must not leave a blank window with no way forward.
       extBannerPrimed = true;

@@ -4604,5 +4604,44 @@
   },
   "grant_manual_paste_blocked": {
     "message": "Токены бесплатного лимита выдаются автоматически и не вставляются сюда вручную. Выберите бесплатный лимит в Быстрой настройке или введите собственный API-ключ."
+  },
+  "mac_update_check": {
+    "message": "Проверить обновления"
+  },
+  "mac_update_checking": {
+    "message": "Проверка обновлений…"
+  },
+  "mac_update_up_to_date": {
+    "message": "У вас последняя версия (v{v})"
+  },
+  "mac_update_available": {
+    "message": "Доступна новая версия: v{v}"
+  },
+  "mac_update_download": {
+    "message": "Скачать обновление"
+  },
+  "mac_update_notes": {
+    "message": "Что нового"
+  },
+  "mac_update_dismiss": {
+    "message": "Пропустить эту версию"
+  },
+  "mac_update_auto": {
+    "message": "Проверять обновления при запуске"
+  },
+  "mac_update_privacy": {
+    "message": "Запрашивает только номер последней версии с belliedmonkey.cc — без аккаунта, ID установки и пользовательских данных."
+  },
+  "mac_update_err_timeout": {
+    "message": "Время ожидания проверки обновлений истекло. Повторите попытку."
+  },
+  "mac_update_err_network": {
+    "message": "Не удалось связаться с сервером обновлений. Проверьте сеть и повторите попытку."
+  },
+  "mac_update_err_http": {
+    "message": "Не удалось проверить обновления (HTTP {code}). Повторите попытку."
+  },
+  "mac_update_err_invalid": {
+    "message": "Неверный формат манифеста обновлений. Повторите попытку."
   }
 }
