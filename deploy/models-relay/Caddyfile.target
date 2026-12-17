@@ -21,3 +21,9 @@ handle /models/speechbrain-ecapa-voxlingua107.zip {
 		header_up X-Real-IP {http.request.remote.host}
 	}
 }
+
+handle /models/speechbrain-ecapa-12lang-v3.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}

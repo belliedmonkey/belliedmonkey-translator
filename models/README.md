@@ -49,7 +49,7 @@
 | [Qwen3-ASR (Mac MLX ± DFlash)](qwen3-asr-mlx.md) | ASR · 离线长音频/本地视频 | Apple Silicon Mac（MLX） | Apache-2.0（量化权重待锁） | `parked` | 2026-12-16 |
 | [sherpa-onnx 多语流式 ASR 族](sherpa-multilang-asr.md) | ASR · 端侧 12 语覆盖 | 设备本机（ONNX，2 包 ~1 GB） | Apache-2.0（分包核验） | `spike` | 2026-12-16 |
 | [Doubao Seed Translation (`doubao-seed-translation-250915`)](doubao-seed-translation.md) | 专用文本翻译（火山方舟 Responses 方言） | 火山方舟云端（大陆可达） | 专有 | `rejected` | 2026-12-17 |
-| [ECAPA-TDNN 12-Lang 微调 LID](ecapa-12lang-lid.md) | LID · 端侧 12 语低音量/短窗 | 设备本机（CoreML `.mlmodelc`，40.84 MB） | 基座 Apache-2.0 · 语料 CC-BY-4.0 / CC0-1.0 | `spike` | 2026-12-17 |
+| [ECAPA-TDNN 12-Lang 微调 LID](ecapa-12lang-lid.md) | LID · 端侧 12 语低音量/短窗 | 设备本机（CoreML `.mlmodelc`，40.84 MB） | 基座 Apache-2.0 · 语料 CC-BY-4.0 / CC0-1.0 | `adopted` | 2026-12-17 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 

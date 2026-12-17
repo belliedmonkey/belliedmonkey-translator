@@ -63,7 +63,7 @@ describe('BEL-328 · VAD 清单与 flavor 解析', () => {
 
   test('BEL-269 / 327 / 326 的既有锚点没被拆（LID / TTS / SenseVoice）', () => {
     const anchors = [
-      [/path: 'speechbrain-ecapa-voxlingua107\.zip', size: 39614532,\s*sha256: 'f4fa066c9d949bff6709ef432fd4f56922ca288bf4825d219e4e2ada52d7eda1'/, 'LID ECAPA'],
+      [/path: 'speechbrain-ecapa-12lang-v3\.zip', size: 40174776,\s*sha256: 'a0284dc088549f23252e5cb2ba288bd5132b3d8efd45ef4fc2ccc07e96b4410d'/, 'LID ECAPA v3'],
       [/path: 'kokoro-zh-en\.zip', size: 146767700,\s*sha256: '5bab4f620353a5d80f98f8bd0a5e68cbeedccfb1c68c53baa83b834a0e926326'/, 'TTS Kokoro'],
       [/path: 'vits-mms-tha\.zip', size: 105167496,\s*sha256: '26ee310a040d3444a9240ba3591b0bee7b316ba9cbd6da9de6e582db97089250'/, 'TTS Thai'],
       [/path: 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17\.zip',[\s\S]{0,160}?size: 160304482,[\s\S]{0,80}?sha256: '286a4b89c62be15c78f195b908bf746c80a655f07588346ee0383a8f20f21e04'/, 'SenseVoice'],
@@ -100,8 +100,14 @@ describe('BEL-328 · VAD 下载走 LID 既有 urlAlt 链', () => {
 describe('BEL-328 · 仓库里的中继选源目标稿（只写入仓库）', () => {
   test('VAD 与 LID 在 sources.json 里同形：同 kind 维度、默认/换边关系相反', () => {
     const lid = RELAY.files['speechbrain-ecapa-voxlingua107.zip'];
+    const lidV3 = RELAY.files['speechbrain-ecapa-12lang-v3.zip'];
     const vad = RELAY.files['silero_vad.onnx'];
-    ok(lid && vad, 'sources.json 缺 LID 或 VAD 条目');
+    ok(lid && lidV3 && vad, 'sources.json 缺 LID(v1/v3) 或 VAD 条目');
+    deepEq(Object.keys(lidV3).sort(), Object.keys(lid).sort(), 'LID v3 与既有 LID 字段不同形');
+    eq(lidV3.kind, 'lid');
+    eq(lidV3.handle, '/models/speechbrain-ecapa-12lang-v3.zip');
+    deepEq(lidV3.default, lid.default);
+    deepEq(lidV3.other, lid.other);
     deepEq(Object.keys(vad).sort(), Object.keys(lid).sort(), 'VAD 与 LID 的选源字段不同形');
     eq(vad.kind, 'vad');
     eq(lid.kind, 'lid');
@@ -118,6 +124,8 @@ describe('BEL-328 · 仓库里的中继选源目标稿（只写入仓库）', ()
       'VAD handle 不是 bt-models 按 IP 选源');
     ok(/handle \/models\/speechbrain-ecapa-voxlingua107\.zip \{[\s\S]*?reverse_proxy bt-models:8000[\s\S]*?header_up X-Real-IP/.test(CADDY),
       'LID handle 不是 bt-models 按 IP 选源');
+    ok(/handle \/models\/speechbrain-ecapa-12lang-v3\.zip \{[\s\S]*?reverse_proxy bt-models:8000[\s\S]*?header_up X-Real-IP/.test(CADDY),
+      'LID v3 handle 不是 bt-models 按 IP 选源');
     ok(!/^\s*redir\s/m.test(CADDY), '目标片段里仍有固定 redir');
   });
 

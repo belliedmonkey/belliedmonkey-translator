@@ -14,6 +14,13 @@
       "other": { "china": "intl", "global": "cn" },
       "response": "302"
     },
+    "speechbrain-ecapa-12lang-v3.zip": {
+      "kind": "lid",
+      "handle": "/models/speechbrain-ecapa-12lang-v3.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
     "silero_vad.onnx": {
       "kind": "vad",
       "handle": "/models/silero_vad.onnx",
