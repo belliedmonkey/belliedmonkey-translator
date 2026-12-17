@@ -8,7 +8,7 @@
 //   3. `xcodebuild archive`（Universal `arm64 x86_64` + Hardened Runtime）；
 //   4. `xcodebuild -exportArchive`（`method: developer-id`, `signingStyle: manual`，
 //      嵌入两条 MAC_APP_DIRECT 描述文件，全程离线无需 `-allowProvisioningUpdates`）；
-//   5. 组装标准拖放安装 UDZO `.dmg`（宿主 `.app` + `/Applications` 软链 + 卷图标）并签名 `.dmg`；
+//   5. 无头组装 HFS+ 拖放安装 UDZO `.dmg`（含 `.DS_Store` 锁定图标视图、Retina 背景、`/Applications` 软链与激活卷图标）并签名 `.dmg`；
 //   6. `--notarize`：`xcrun notarytool submit --wait` → `xcrun stapler staple`；
 //   7. 生成 `.sha256` 校验文件，并通过单一真源门禁 `assertMacDmgShippable()` 强回读；
 //   8. finally 自动清理临时 DerivedData / LaunchServices / `pluginkit` 条目，并把工作树里的
@@ -37,6 +37,7 @@ const {
   MAC_EXT_BUNDLE_ID,
 } = require('./lib/release-gate.js');
 const { mainLocalDir } = require('./lib/local-dir.js');
+const { assembleHfsDmg, DEFAULT_VOL_NAME } = require('./lib/mac-dmg-layout.js');
 const { parseEnvFile } = require('../build/backend-inject.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -370,35 +371,16 @@ function main() {
     const exportedApp = path.join(tmpExport, MAC_APP_NAME);
     if (!fs.existsSync(exportedApp)) throw new Error(`exportArchive 未产出 ${MAC_APP_NAME}`);
 
-    // Step 4: 组装拖放安装 UDZO DMG 并签名 DMG 外壳
-    console.log('\n▶ Step 5/6  封装 UDZO DMG（含 /Applications 拖入软链）并签名…');
-    fs.mkdirSync(tmpStage, { recursive: true });
-    execFileSync('ditto', [exportedApp, path.join(tmpStage, MAC_APP_NAME)], { stdio: 'inherit' });
-    fs.symlinkSync('/Applications', path.join(tmpStage, 'Applications'));
-
-    // 复用 App 图标作为 DMG 挂载卷图标（无头零弹窗）
-    const appIcns = path.join(exportedApp, 'Contents', 'Resources', 'AppIcon.icns');
-    if (fs.existsSync(appIcns)) {
-      fs.copyFileSync(appIcns, path.join(tmpStage, '.VolumeIcon.icns'));
-      spawnSync('SetFile', ['-a', 'C', tmpStage], { stdio: 'ignore' });
-    }
-
-    fs.rmSync(outDmg, { force: true });
-    execFileSync('hdiutil', [
-      'create',
-      '-volname', 'BelliedMonkey Translator',
-      '-srcfolder', tmpStage,
-      '-ov',
-      '-format', 'UDZO',
+    // Step 4: 无头组装 HFS+ 拖放安装 UDZO DMG（锁定 660×400 图标视图 + Retina 背景 + 卷图标）并签名 DMG 外壳
+    console.log('\n▶ Step 5/6  封装 HFS+ UDZO DMG（.DS_Store 锁定图标视图 + Retina 背景 + /Applications 软链）并签名…');
+    assembleHfsDmg({
+      appPath: exportedApp,
       outDmg,
-    ], { stdio: 'inherit' });
-
-    execFileSync('codesign', [
-      '--force',
-      '--sign', signIdentity,
-      '--timestamp',
-      outDmg,
-    ], { stdio: 'inherit' });
+      tmpRoot,
+      volName: DEFAULT_VOL_NAME,
+      appName: MAC_APP_NAME,
+      signIdentity,
+    });
 
     // Step 5: 可选公证 + 装订
     if (opts.notarize) {
