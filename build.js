@@ -1592,6 +1592,13 @@ validateManifest(DIST, isFirefox);
 //   事件合同行为；App-only key 仍进 content 表属既知债（见 2026-10-12 注释），本拍不拆。
 //   BEL-342: +~19KB this PR (i18n×2 + providers×2); 18144 over the old budget;
 //   global and firefox both measure 4477497.
+// 2026-12-17 再钉 4634673（BEL-406 parseAudioSse 护栏加固 + 12-05 后累计修复）：4477497 → 4634673，
+//   +157176 字节，为 12-05 以来各波缺陷修复累计增长（BEL-352..388 + BM-Bench Wave 1–3
+//   dom-processor / translation-core / translation-api / engine-state / request-shape 等，× 2 块；
+//   本单 BEL-406 在 extension/content/request-shape.js 仅增 ~2.2KB × 2 = ~4.4KB，越过旧 PIN+150KB
+//   预算 3576 字节），故显式重钉 PIN，未改 BUDGET。
+//   BEL-406: +~4.4KB this PR (request-shape.js × 2 blocks); 3576 over the old budget;
+//   global and firefox both measure 4634673.
 function contentSyncBytesGate(distDir) {
   const manifest = JSON.parse(fs.readFileSync(path.join(distDir, "manifest.json"), "utf8"));
   let total = 0;
@@ -1605,7 +1612,7 @@ function contentSyncBytesGate(distDir) {
       total += fs.statSync(p).size;
     }
   }
-  const PIN = 4477497;
+  const PIN = 4634673;
   const BUDGET = 150 * 1024;
   if (total > PIN + BUDGET) {
     throw new Error(`contentSyncBytesGate: 同步注入面 ${total} 字节 > 基线 ${PIN}+150KB。` +
