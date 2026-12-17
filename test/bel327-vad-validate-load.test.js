@@ -95,7 +95,7 @@ describe('BEL-327 · VAD installed() 与 LID 同一条 sha 戳', () => {
   test('现网锚点未改（VAD / LID / TTS）', () => {
     const anchors = [
       [/path: 'silero_vad\.onnx', size: 643854,\s*sha256: '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6'/, 'VAD'],
-      [/path: 'speechbrain-ecapa-voxlingua107\.zip', size: 39614532,\s*sha256: 'f4fa066c9d949bff6709ef432fd4f56922ca288bf4825d219e4e2ada52d7eda1'/, 'LID ECAPA'],
+      [/path: 'speechbrain-ecapa-12lang-v3\.zip', size: 40174776,\s*sha256: 'a0284dc088549f23252e5cb2ba288bd5132b3d8efd45ef4fc2ccc07e96b4410d'/, 'LID ECAPA v3'],
       [/path: 'kokoro-zh-en\.zip', size: 146767700,\s*sha256: '5bab4f620353a5d80f98f8bd0a5e68cbeedccfb1c68c53baa83b834a0e926326'/, 'TTS Kokoro'],
       [/path: 'vits-mms-tha\.zip', size: 105167496,\s*sha256: '26ee310a040d3444a9240ba3591b0bee7b316ba9cbd6da9de6e582db97089250'/, 'TTS Thai'],
     ];
