@@ -177,14 +177,21 @@ async function evalIn(cdp, sessionId, expression, contextId) {
       // 字数本来就是「页面死没死」的粗代理；对这一页换成真判据：那唯一的入口在不在、
       // 可不可点。一个加载期炸掉的页面满足不了它，而一次正当的文案改动也不会误伤。
       if (p.includes('popup')) {
-        const note = JSON.parse(await evalIn(cdp, sessionId, `(() => {
-          const el = document.getElementById('setup-note');
-          const vis = !!(el && el.getClientRects().length);
-          return JSON.stringify({ vis, text: vis ? el.textContent.trim().length : 0,
-            clickable: !!(el && el.classList.contains('clickable')) });
+        // BEL-441 方案 B：未配置时升级为 #popup-quickstart 速启卡（主按钮 #btn-qs-grant +
+        // 底部自有 Key 链 #btn-qs-key），#setup-note 退居已配置态的额度警示行。
+        const qs = JSON.parse(await evalIn(cdp, sessionId, `(() => {
+          const card = document.getElementById('popup-quickstart');
+          const btn = document.getElementById('btn-qs-grant');
+          const note = document.getElementById('setup-note');
+          const cardVis = !!(card && card.getClientRects().length);
+          const btnVis = !!(btn && btn.getClientRects().length);
+          const noteVis = !!(note && note.getClientRects().length && note.classList.contains('clickable'));
+          const vis = (cardVis && btnVis) || noteVis;
+          const text = cardVis ? card.textContent.trim().length : (noteVis ? note.textContent.trim().length : 0);
+          return JSON.stringify({ vis, cardVis, btnVis, noteVis, text });
         })()`));
-        if (!note.vis || note.text < 8 || !note.clickable) {
-          problems.push(`未配置时弹窗没给出可点的那一个入口：${JSON.stringify(note)}`
+        if (!qs.vis || qs.text < 8) {
+          problems.push(`未配置时弹窗没给出可点的速启入口：${JSON.stringify(qs)}`
             + ' —— 这一页此刻只剩这一件事可做，它没了就等于什么都没有');
         }
       } else if (!(len > 60)) {

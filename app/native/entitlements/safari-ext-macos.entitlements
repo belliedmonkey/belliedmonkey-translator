@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- macOS Safari Web Extension target 的 entitlements（BEL-440 · learning-design §9.9）。
+     由 scripts/sync-app-assets.js 复制进生成的工程并挂上 CODE_SIGN_ENTITLEMENTS。
+     macOS 沙盒 App Group 必须带 $(TeamIdentifierPrefix) 前缀；不含 applesignin / translation-app。 -->
+<plist version="1.0">
+<dict>
+    <key>com.apple.security.application-groups</key>
+    <array>
+        <string>$(TeamIdentifierPrefix)group.__MT_APP_BUNDLE_ID__</string>
+    </array>
+    <key>keychain-access-groups</key>
+    <array>
+        <string>$(AppIdentifierPrefix)__MT_APP_BUNDLE_ID__.shared</string>
+    </array>
+</dict>
+</plist>

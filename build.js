@@ -347,8 +347,8 @@ function generateProviders(dir, flavor) {
       grantOnly: !!p.grantOnly,
       // 「去哪儿申请这把 key」。按 flavor 取，同 defaultEndpoint / label。
       keyUrl: pick(p.keyUrl) || null,
-      // 识图能力（§9.7）：true / false / 缺省=未知。缺省时不发这个键。
-      ...(p.vision === undefined ? {} : { vision: !!p.vision }),
+      // 识图能力（§9.7）：true / false / { global, china } / 缺省=未知。缺省时不发这个键。
+      ...(p.vision === undefined ? {} : { vision: !!pick(p.vision) }),
       // 一键卡是否列出这个平台（1.23.4，BEL-236）。缺省 true；只有显式 false 才发键，
       // 生成物因此不会因为加了一个字段而整体变样。运行时读 undefined = true。
       ...(p.oneClick === false ? { oneClick: false } : {}),
@@ -1605,6 +1605,9 @@ validateManifest(DIST, isFirefox);
 //   越过旧 PIN+150KB 预算 9248 字节），显式重钉 PIN，未改 BUDGET。
 //   BEL-435: +105784 bytes this PR (i18n-messages.js +52892 × 2 blocks; 0 bytes from exporter/drawer);
 //   9248 over the old budget; global measures 4797521.
+// 2026-12-18 再钉 4805961（BEL-438 Phase 1 W2/W3/W4b 合入 origin/main BEL-434/435/443/444 后累计）：
+//   4797521 → 4805961（保留 150KB BUDGET，未改 BUDGET）：含 BEL-438 Phase 1 13 语种 i18n-messages.js、
+//   BEL-440/442 content-main.js / translation-api.js / engine-state.js / providers.gen.js 正当增长。
 function contentSyncBytesGate(distDir) {
   const manifest = JSON.parse(fs.readFileSync(path.join(distDir, "manifest.json"), "utf8"));
   let total = 0;
@@ -1618,7 +1621,7 @@ function contentSyncBytesGate(distDir) {
       total += fs.statSync(p).size;
     }
   }
-  const PIN = 4797521;
+  const PIN = 4805961;
   const BUDGET = 150 * 1024;
   if (total > PIN + BUDGET) {
     throw new Error(`contentSyncBytesGate: 同步注入面 ${total} 字节 > 基线 ${PIN}+150KB。` +

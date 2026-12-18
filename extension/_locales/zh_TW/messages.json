@@ -4791,5 +4791,119 @@
   },
   "doc_export_scope_label_partial": {
     "message": "第 {ranges} 頁（共 {done}/{total} 頁）"
+  },
+  "popup_vault_synced": {
+    "message": "已自動同步大肚猴 App 引擎"
+  },
+  "options_vault_sync_btn": {
+    "message": "從大肚猴 App 同步已登入引擎 / 免費額度"
+  },
+  "options_vault_sync_done": {
+    "message": "已從大肚猴 App 同步引擎設定"
+  },
+  "options_vault_sync_empty": {
+    "message": "大肚猴 App 尚無可用引擎設定，請先開啟 App 登入"
+  },
+  "firstrun_intent_title": {
+    "message": "你想先用大肚猴翻譯做什麼？"
+  },
+  "firstrun_intent_lede": {
+    "message": "免費 AI 額度已隨登入自動到帳，選好馬上開始。"
+  },
+  "firstrun_intent_read_badge": {
+    "message": "0 MB · 10 秒就緒"
+  },
+  "firstrun_intent_read_title": {
+    "message": "網頁 & 影片雙語翻譯"
+  },
+  "firstrun_intent_read_desc": {
+    "message": "去瀏覽器開啟擴充功能即可直接用已到帳的免費 AI 額度，無需下載語音包。"
+  },
+  "firstrun_intent_listen_badge": {
+    "message": "約 45 MB"
+  },
+  "firstrun_intent_listen_title": {
+    "message": "即時聽譯 & 螢幕字幕"
+  },
+  "firstrun_intent_listen_desc": {
+    "message": "下載本機語音辨識與離線朗讀包，面對面對話或 Podcast 即時雙語。"
+  },
+  "firstrun_intent_go_read": {
+    "message": "去 Safari 啟用雙語翻譯 →"
+  },
+  "firstrun_intent_go_listen": {
+    "message": "下一步：選擇語音包 →"
+  },
+  "firstrun_intent_note": {
+    "message": "兩種功能隨時都能在首頁切換，不用重新登入。"
+  },
+  "popup_qs_title_grant": {
+    "message": "開啟免費 AI 雙語翻譯"
+  },
+  "popup_qs_title_key": {
+    "message": "配好翻譯引擎，開始雙語閱讀"
+  },
+  "popup_qs_desc_safari": {
+    "message": "已在大肚猴 App 登入？點下方自動同步免費 AI 額度，無需二次登入或填 Key。"
+  },
+  "popup_qs_desc_grant": {
+    "message": "免費 AI 額度由服務端提供，登入即可開翻，無需自己申請 API Key。"
+  },
+  "popup_qs_desc_key": {
+    "message": "前往設定頁填一把 API Key 即可開始翻譯網頁與影片字幕。"
+  },
+  "popup_qs_btn_sync_grant": {
+    "message": "同步 App / 開啟免費 AI 額度"
+  },
+  "popup_qs_btn_claim_grant": {
+    "message": "領取免費 AI 額度開始翻譯"
+  },
+  "popup_qs_btn_open_settings": {
+    "message": "去設定頁配好引擎 →"
+  },
+  "popup_qs_btn_free_try": {
+    "message": "先用免費直譯試一下本頁"
+  },
+  "popup_qs_link_byok": {
+    "message": "已有 API Key？去設定頁填寫 →"
+  },
+  "popup_quota_label": {
+    "message": "免費 AI 額度"
+  },
+  "popup_quota_empty": {
+    "message": "已用盡 · 點此繼續"
+  },
+  "popup_quota_left_pct": {
+    "message": "剩餘 {pct}%"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "文件只儲存在本機。翻譯時按你點開的頁經我們的中繼傳送至模型提供方（不儲存、不記錄）；圖片與掃描頁僅在你確認後經中繼傳送至視覺模型辨識，同樣不儲存、不記錄。"
+  },
+  "doc_vision_confirm_title": {
+    "message": "這一頁沒有可選文字層，需要先辨識圖片"
+  },
+  "doc_vision_confirm_body": {
+    "message": "會將壓縮後的單頁畫面經我們的中繼傳送至視覺模型擷取文字，再以免費額度翻譯。圖片不儲存、不記錄，僅消耗少量免費額度。"
+  },
+  "doc_vision_remember": {
+    "message": "記住我的選擇：之後遇到掃描頁或圖片自動辨識"
+  },
+  "doc_vision_go": {
+    "message": "辨識圖片並翻譯本頁"
+  },
+  "doc_vision_use_byok": {
+    "message": "改用自帶 API Key"
+  },
+  "doc_ocr_exhausted": {
+    "message": "免費額度已用完，填入自己的 API Key 即可繼續辨識與翻譯。"
+  },
+  "doc_ocr_busy": {
+    "message": "圖片辨識請求過於頻繁，請稍候片刻再翻回本頁重試。"
+  },
+  "quick_shot_cloud_grant": {
+    "message": "用免費額度雲端辨識再試"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "「用免費額度雲端辨識再試」會把這張截圖經我們的中繼傳送至視覺模型辨識（不儲存、不記錄），僅消耗少量免費額度。"
   }
 }

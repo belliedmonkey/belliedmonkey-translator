@@ -7,15 +7,15 @@
 //   · 中继 `/spec` 回读的三个值 —— `npm run grant:status` 逐字比，不一致就是
 //     客户端说的和服务端做的不是一回事（客户端先钉模型而中继没切 ⇒ 403）。
 //
-// 2026-11-10（BEL-236）：中继上游切到 QwenCloud 国际站之后，三档就是这三个名字。
-// 旧客户端仍送 deepseek/…、deepgram/…、openai/whisper-1，中继的 QC_LEGACY 接受并
-// 换成钉死的这一组 —— 所以换名字不会打断 1.23.3。
+// 2026-12-18（BEL-442 W4a）：国际站中继 chat 升级为 qwen3.8-flash（实测长段快 37%、
+// BM-Bench M2 75.0% 反超 qwen3.7-plus）。旧客户端仍送 qwen3.7-plus / deepseek/…，
+// 中继的 QC_LEGACY 接受并换成钉死的这一组 —— 所以换名字不会打断旧版。
 //
 // 构建期文件，不进任何出货包。
 'use strict';
 
 module.exports = {
-  chat: 'qwen3.7-plus',
+  chat: 'qwen3.8-flash',
   tts: 'qwen3-tts-flash',
   stt: 'qwen3-asr-flash',
 };

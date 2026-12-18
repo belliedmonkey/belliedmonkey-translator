@@ -4790,5 +4790,119 @@
   },
   "doc_export_scope_label_partial": {
     "message": "الصفحات {ranges} ({done}/{total} صفحات)"
+  },
+  "popup_vault_synced": {
+    "message": "تمت مزامنة محرك الترجمة من تطبيق BelliedMonkey"
+  },
+  "options_vault_sync_btn": {
+    "message": "مزامنة المحرك / الرصيد المجاني من تطبيق BelliedMonkey"
+  },
+  "options_vault_sync_done": {
+    "message": "تمت مزامنة إعدادات المحرك من تطبيق BelliedMonkey"
+  },
+  "options_vault_sync_empty": {
+    "message": "لا يوجد محرك جاهز في تطبيق BelliedMonkey بعد. افتح التطبيق وسجّل الدخول أولاً."
+  },
+  "firstrun_intent_title": {
+    "message": "بماذا تريد أن تبدأ أولاً؟"
+  },
+  "firstrun_intent_lede": {
+    "message": "تم تفعيل رصيد الذكاء الاصطناعي المجاني مع تسجيل الدخول. اختر مسار البداية."
+  },
+  "firstrun_intent_read_badge": {
+    "message": "0 م.ب · جاهز خلال 10 ثوانٍ"
+  },
+  "firstrun_intent_read_title": {
+    "message": "ترجمة ثنائية للويب والفيديو"
+  },
+  "firstrun_intent_read_desc": {
+    "message": "فعّل إضافة Safari لاستخدام رصيدك المجاني فوراً دون تنزيل حزم صوتية."
+  },
+  "firstrun_intent_listen_badge": {
+    "message": "حوالي 45 م.ب"
+  },
+  "firstrun_intent_listen_title": {
+    "message": "الاستماع الفوري والترجمة الحية"
+  },
+  "firstrun_intent_listen_desc": {
+    "message": "نزّل حزم الصوت المحلية لترجمة المحادثات والبودكاست لحظياً."
+  },
+  "firstrun_intent_go_read": {
+    "message": "التفعيل في Safari ←"
+  },
+  "firstrun_intent_go_listen": {
+    "message": "التالي: اختيار حزم الصوت ←"
+  },
+  "firstrun_intent_note": {
+    "message": "يمكنك التبديل بين الميزتين في أي وقت من الشاشة الرئيسية دون إعادة تسجيل الدخول."
+  },
+  "popup_qs_title_grant": {
+    "message": "ابدأ الترجمة الثنائية بالذكاء الاصطناعي مجاناً"
+  },
+  "popup_qs_title_key": {
+    "message": "أعدّ محرك الترجمة للبدء"
+  },
+  "popup_qs_desc_safari": {
+    "message": "سجّلت الدخول في تطبيق BelliedMonkey؟ زامن رصيدك المجاني بنقرة واحدة دون تسجيل ثانٍ."
+  },
+  "popup_qs_desc_grant": {
+    "message": "يتضمن رصيد ذكاء اصطناعي مجانياً عند تسجيل الدخول دون الحاجة لمفتاح API."
+  },
+  "popup_qs_desc_key": {
+    "message": "أضف مفتاح API من الإعدادات لبدء ترجمة الصفحات والترجمة المرفقة."
+  },
+  "popup_qs_btn_sync_grant": {
+    "message": "مزامنة التطبيق / استخدام الرصيد المجاني"
+  },
+  "popup_qs_btn_claim_grant": {
+    "message": "احصل على رصيد الذكاء الاصطناعي المجاني"
+  },
+  "popup_qs_btn_open_settings": {
+    "message": "إعداد المحرك في الإعدادات ←"
+  },
+  "popup_qs_btn_free_try": {
+    "message": "جرّب ترجمة هذه الصفحة مجاناً الآن"
+  },
+  "popup_qs_link_byok": {
+    "message": "لديك مفتاح API؟ أدخله في الإعدادات ←"
+  },
+  "popup_quota_label": {
+    "message": "رصيد الذكاء الاصطناعي المجاني"
+  },
+  "popup_quota_empty": {
+    "message": "نفد الرصيد · متابعة"
+  },
+  "popup_quota_left_pct": {
+    "message": "المتبقي {pct}%"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "تبقى المستندات على هذا الجهاز. عند الترجمة، تمر الصفحة التي تفتحها عبر وسيطنا إلى مزوّد النموذج (دون تخزين أو تسجيل)؛ ولا تُرسَل الصور والصفحات الممسوحة ضوئياً عبر وسيطنا إلى نموذج الرؤية إلا بعد تأكيدك، ولا تُخزَّن أو تُسجَّل أبداً."
+  },
+  "doc_vision_confirm_title": {
+    "message": "لا تحتوي هذه الصفحة على نص قابل للتحديد — هل تريد مسح الصورة أولاً؟"
+  },
+  "doc_vision_confirm_body": {
+    "message": "سيُرسَل رسم مضغوط لهذه الصفحة الواحدة عبر وسيطنا إلى نموذج رؤية لاستخراج النص ثم ترجمته باستخدام رصيدك المجاني. لا يتم تخزين الصور أو تسجيلها أبداً."
+  },
+  "doc_vision_remember": {
+    "message": "تذكّر اختياري: مسح الصور وصفحات PDF الممسوحة تلقائياً لاحقاً"
+  },
+  "doc_vision_go": {
+    "message": "مسح وترجمة هذه الصفحة"
+  },
+  "doc_vision_use_byok": {
+    "message": "استخدام مفتاح API الخاص بي"
+  },
+  "doc_ocr_exhausted": {
+    "message": "نفد رصيدك المجاني. أضف مفتاح API الخاص بك لمتابعة المسح والترجمة."
+  },
+  "doc_ocr_busy": {
+    "message": "طلبات مسح الصور كثيرة جداً الآن. انتظر قليلاً ثم أعد فتح هذه الصفحة للمحاولة مجدداً."
+  },
+  "quick_shot_cloud_grant": {
+    "message": "إعادة المحاولة عبر OCR السحابي بالرصيد المجاني"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "يرسل خيار «إعادة المحاولة عبر OCR السحابي بالرصيد المجاني» هذه اللقطة عبر وسيطنا إلى نموذج رؤية (دون تخزين أو تسجيل) ويستهلك قدراً ضئيلاً من رصيدك المجاني."
   }
 }

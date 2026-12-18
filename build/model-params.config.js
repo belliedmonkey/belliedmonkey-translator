@@ -241,11 +241,12 @@ module.exports = [
     // 按三态表留「不知道」—— 请求体因此仍是最小必要集加这一个字段，不是猜。
     id: 'qwencloud', flavors: ['global'],
     hosts: ['maas.qwencloudapi.com'],
-    models: ['qwen3.7-plus'],
+    models: ['qwen3.7-plus', 'qwen3.8-flash'],
     reasoning: { enable_thinking: false },
-    note: '2026-11-10 A/B（真 key，同一段）：不钉任何参数时 200 但会思考（218 completion tok）；'
-      + '显式 enable_thinking:false 后 200 / completion 1 tok / reasoning 0，译文长度不变。'
-      + '台账那一行是 adopted，测试按运行时最长前缀匹配核对这行真的会发给 qwen3.7-plus。',
+    note: '2026-11-10 A/B（qwen3.7-plus）与 2026-12-17 A/B（qwen3.8-flash，BEL-442）：'
+      + '不钉参数时均会思考（qwen3.7-plus 218 tok；qwen3.8-flash 2,461 tok / 25.1s）；'
+      + '显式 enable_thinking:false 后思考归零、长段 P50 1,944ms（-37%），译文长度不变。'
+      + '台账两行均为 adopted，测试按运行时最长前缀匹配核对。',
   },
   {
     id: 'glm', flavors: ['global', 'china'],

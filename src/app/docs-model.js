@@ -43,6 +43,7 @@ function readSettings() {
         targetLang: AppTargetLang.resolve(s, (typeof navigator !== 'undefined' && navigator.language) || '', TranslationCore.DEFAULT_TARGET_LANG),
         uiLang: s.uiLang, learnRules: s.learnRules, learnEnabled: s.learnEnabled,
         docCapture: s.docCapture, docPrefetch: s.docPrefetch, grantTail: s.grantTail,
+        grantVisionConsent: !!s.grantVisionConsent,
       });
     });
   });
@@ -103,10 +104,11 @@ function ensureView() {
     translate: (text, s) => TranslationAPI.translate(text, s.targetLang || TranslationCore.DEFAULT_TARGET_LANG,
       TranslationAPI.resolveProvider(s.provider), s.apiKey || '', s.apiBaseUrl || '', s.apiModel || '',
       { surface: 'doc', kind: 'doc', telemetry: true, maxRetries: 1 }),
-    ocr: (dataUri, s) => TranslationAPI.ocr(dataUri, TranslationAPI.resolveProvider(s.provider), s.apiKey || '', s.apiBaseUrl || '', s.apiModel || ''),
+    ocr: (dataUri, s) => TranslationAPI.ocr(dataUri, TranslationAPI.resolveProvider(s.provider), s.apiKey || '', s.apiBaseUrl || '', s.apiModel || '', { surface: 'doc' }),
     detectLang: (text, s) => TranslationAPI.detectLanguage(text, TranslationAPI.resolveProvider(s.provider), s.apiKey || '', s.apiBaseUrl || '', s.apiModel || ''),
-    visionOf: (s) => EngineState.visionOf(s.provider),
+    visionOf: (s) => EngineState.visionOf(s.provider, s.apiModel),
     grantActive: (s) => (typeof LearnGrant !== 'undefined' ? LearnGrant.activeIn(s, 'chat') : false),
+    setGrantVisionConsent: (val) => new Promise((res) => chrome.storage.local.set({ grantVisionConsent: !!val }, () => res())),
     engineTriple: triple,
     gates: { langAllowed: LearnRules.langAllowed, shouldCapture: (d) => LearnModel.shouldCapture(d) },
     // 采集是 sink，只在**写成功之后**记一次（Collector law 2：绝不在失败路径）。

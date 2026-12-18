@@ -20,6 +20,24 @@ export const PINNED_LANGS = ['zh', 'en', 'th', 'ja'];
 /** 中英共用的那一个朗读包覆盖的两门。 */
 export const KOKORO_LANGS = ['zh', 'en'];
 
+/** 首启场景分流可选目标（BEL-441 方案 B：场景先导；flavor 无关）。 */
+export const INTENT_GOALS = ['read', 'listen'];
+
+/**
+ * 是否在登录后、语音包下载前展示场景分流屏（#firstrun-intent，BEL-441 方案 B）。
+ * 仅对全新首次登录且尚未选过场景、尚未完成/跳过/就绪语音包的用户展示；
+ * 老用户（onboardSeen 为真、或已选过 firstRunIntent、或已进过/跳过包屏）不受打扰。
+ */
+export function shouldShowIntent(s) {
+  const x = s || {};
+  return !!x.loggedIn
+    && !x.onboardSeen
+    && !x.intentChosen
+    && !x.packsDone
+    && !x.packsSkipped
+    && !x.packsReady;
+}
+
 export function readyInputs() {
   return READY_INPUTS.slice();
 }

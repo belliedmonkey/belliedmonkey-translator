@@ -4790,5 +4790,119 @@
   },
   "doc_export_scope_label_partial": {
     "message": "Páginas {ranges} ({done}/{total} páginas)"
+  },
+  "popup_vault_synced": {
+    "message": "Mecanismo sincronizado do app BelliedMonkey"
+  },
+  "options_vault_sync_btn": {
+    "message": "Sincronizar mecanismo / crédito grátis do app BelliedMonkey"
+  },
+  "options_vault_sync_done": {
+    "message": "Configuração sincronizada do app BelliedMonkey"
+  },
+  "options_vault_sync_empty": {
+    "message": "Nenhum mecanismo pronto no app BelliedMonkey ainda. Abra o app e faça login primeiro."
+  },
+  "firstrun_intent_title": {
+    "message": "Por onde você quer começar?"
+  },
+  "firstrun_intent_lede": {
+    "message": "Seu crédito gratuito de IA já está ativo. Escolha seu primeiro uso."
+  },
+  "firstrun_intent_read_badge": {
+    "message": "0 MB · Pronto em 10 s"
+  },
+  "firstrun_intent_read_title": {
+    "message": "Páginas e vídeos bilíngues"
+  },
+  "firstrun_intent_read_desc": {
+    "message": "Ative a extensão no Safari para usar seu crédito de IA grátis agora mesmo, sem baixar pacotes de voz."
+  },
+  "firstrun_intent_listen_badge": {
+    "message": "~45 MB"
+  },
+  "firstrun_intent_listen_title": {
+    "message": "Escuta ao vivo e legendas"
+  },
+  "firstrun_intent_listen_desc": {
+    "message": "Baixe pacotes de voz locais para traduzir conversas e podcasts em tempo real."
+  },
+  "firstrun_intent_go_read": {
+    "message": "Ativar no Safari →"
+  },
+  "firstrun_intent_go_listen": {
+    "message": "Próximo: escolher pacotes de voz →"
+  },
+  "firstrun_intent_note": {
+    "message": "Você pode alternar entre ambos na tela inicial quando quiser."
+  },
+  "popup_qs_title_grant": {
+    "message": "Começar tradução bilíngue com IA grátis"
+  },
+  "popup_qs_title_key": {
+    "message": "Configure seu mecanismo para começar"
+  },
+  "popup_qs_desc_safari": {
+    "message": "Já fez login no app BelliedMonkey? Sincronize seu crédito de IA grátis com um toque."
+  },
+  "popup_qs_desc_grant": {
+    "message": "Inclui crédito de IA grátis ao entrar — sem precisar de chave API."
+  },
+  "popup_qs_desc_key": {
+    "message": "Adicione uma chave API nas Configurações para traduzir páginas e legendas."
+  },
+  "popup_qs_btn_sync_grant": {
+    "message": "Sincronizar app / Usar IA grátis"
+  },
+  "popup_qs_btn_claim_grant": {
+    "message": "Resgatar crédito de IA grátis"
+  },
+  "popup_qs_btn_open_settings": {
+    "message": "Configurar nas Configurações →"
+  },
+  "popup_qs_btn_free_try": {
+    "message": "Testar esta página com tradução gratuita"
+  },
+  "popup_qs_link_byok": {
+    "message": "Já tem chave API? Inserir nas Configurações →"
+  },
+  "popup_quota_label": {
+    "message": "Crédito de IA grátis"
+  },
+  "popup_quota_empty": {
+    "message": "Esgotado · Continuar"
+  },
+  "popup_quota_left_pct": {
+    "message": "{pct}% restante"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "Os documentos ficam neste dispositivo. Ao traduzir, a página aberta passa pelo nosso relay até o provedor do modelo (sem armazenar nem registrar); imagens e páginas digitalizadas só são enviadas pelo nosso relay a um modelo de visão após sua confirmação, também nunca armazenadas ou registradas."
+  },
+  "doc_vision_confirm_title": {
+    "message": "Esta página não tem texto selecionável — reconhecer a imagem primeiro?"
+  },
+  "doc_vision_confirm_body": {
+    "message": "Uma imagem compactada desta única página será enviada pelo nosso relay a um modelo de visão para extrair o texto e depois traduzida com seu crédito gratuito. As imagens nunca são salvas nem registradas."
+  },
+  "doc_vision_remember": {
+    "message": "Lembrar minha escolha: reconhecer automaticamente imagens e páginas digitalizadas"
+  },
+  "doc_vision_go": {
+    "message": "Reconhecer e traduzir esta página"
+  },
+  "doc_vision_use_byok": {
+    "message": "Usar minha própria API key"
+  },
+  "doc_ocr_exhausted": {
+    "message": "Seu crédito gratuito acabou. Adicione sua própria API key para continuar reconhecendo e traduzindo."
+  },
+  "doc_ocr_busy": {
+    "message": "Muitas solicitações de reconhecimento de imagem agora. Aguarde um instante e volte a esta página para tentar novamente."
+  },
+  "quick_shot_cloud_grant": {
+    "message": "Tentar novamente com OCR na nuvem (crédito gratuito)"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "“Tentar novamente com OCR na nuvem (crédito gratuito)” envia esta captura pelo nosso relay a um modelo de visão (sem salvar nem registrar) e usa uma pequena fração do seu crédito gratuito."
   }
 }

@@ -241,7 +241,9 @@ const LIST = [
   // 那句话有专门的文案（改回去，或填自己的 key）。
   {
     id: 'grant', type: 'chat-compat', flavors: CN_READY ? ['global', 'china'] : ['global'], grantOnly: true,
-    vision: false,
+    // BEL-442 W4b：国际版中继自动将多模态识图路由到视觉模型（需客户端首次确认 + 隐私披露）；
+    // 中国版境内中继保持 vision:false。按构建期 flavor 解析成单个布尔值进入 providers.gen.js。
+    vision: { global: true, china: false },
     needsKey: true, supportsBaseUrl: false, supportsModel: false,
     // 未就绪时只写国际版那一个值 —— 注册表与从前逐字相同，不留一个指向空主机的中国区地址。
     defaultEndpoint: CN_READY ? { global: RELAY + '/chat/completions', china: CN_RELAY + '/chat/completions' } : RELAY + '/chat/completions',

@@ -135,13 +135,20 @@
   // 用户装了这个扩展 —— 对一个把「不追踪」写进 README 的产品，那是自己给自己
   // 造了一个指纹面。这个判断是安全边界，不是优化。
   const MT_SITES = /^(www\.)?belliedmonkey\.(cc|com)$/;
-  if (MT_SITES.test(location.hostname)) {
+  const isOurSite = MT_SITES.test(location.hostname);
+  const engineIsReady = () => (typeof EngineState !== 'undefined' && EngineState.needsSetup
+    ? !EngineState.needsSetup(cfg)
+    : !!String(cfg.apiKey || '').trim());
+  if (isOurSite) {
     try {
       const el = document.documentElement;
       el.dataset.mtExtension = (chrome.runtime.getManifest() || {}).version || '1';
+      // BEL-440：仅自家域名暴露只读布尔「引擎是否已就绪」（不含任何账号/key/引擎名），
+      // 供 /setup.html 绿灯页跳过 2 分钟配 Key 教程直接进入就地试译。
+      el.dataset.mtReady = engineIsReady() ? '1' : '0';
       // 属性可能在页面自己的水合里被抹掉，事件让页面无论何时监听都收得到。
       document.dispatchEvent(new CustomEvent('mt-extension-ready', {
-        detail: { version: el.dataset.mtExtension },
+        detail: { version: el.dataset.mtExtension, ready: el.dataset.mtReady === '1' },
       }));
       // 「看没看见绿灯」（telemetry-design §3.7 B，#384，2026-09-22 用户评审通过：自家域名上凡检测到就发）。
       // 每装机一次、无属性。只在这个 if 里 —— 与上面那个标记同一条安全边界，别的网站永远触发不了它。
@@ -223,6 +230,8 @@
   function upgradeSetupNext() {
     const box = document.getElementById('mt-next');
     if (!box) return;                       // 不是启用页
+    // BEL-440：引擎已就绪（如从 App 共享凭据自动水合）时保留 setup.html 自带的就地试译出口，不再劫持去配置页。
+    if (document.documentElement.dataset.mtReady === '1') return;
     const a = box.querySelector('a[href]');
     if (!a || a.dataset.mtUpgraded) return;
     a.dataset.mtUpgraded = '1';
@@ -484,6 +493,18 @@
     for (const [key, { newValue }] of Object.entries(changes)) {
       if (key === 'targetLang') continue;
       if (key in cfg) { cfg[key] = newValue; changed = true; }
+    }
+    if (isOurSite && ('apiKey' in changes || 'provider' in changes || 'engineChosen' in changes)) {
+      try {
+        const el = document.documentElement;
+        const nowReady = engineIsReady() ? '1' : '0';
+        if (el.dataset.mtReady !== nowReady) {
+          el.dataset.mtReady = nowReady;
+          document.dispatchEvent(new CustomEvent('mt-extension-ready', {
+            detail: { version: el.dataset.mtExtension || '1', ready: nowReady === '1' },
+          }));
+        }
+      } catch (_) {}
     }
     if (!changed) return;
 

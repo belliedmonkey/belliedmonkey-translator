@@ -43,7 +43,7 @@ describe('EngineState.visionOf — 只读注册表', () => {
   });
 });
 
-describe('生成物：vision 只在注册表写了时才发射；额度那一档恒 false', () => {
+describe('生成物：vision 只在注册表写了时才发射；国际版额度支持识图、中国版恒 false', () => {
   test('dist/content/providers.gen.js', () => {
     const f = path.join(__dirname, '..', 'dist', 'content', 'providers.gen.js');
     if (!fs.existsSync(f)) { ok(true, 'dist 不在，跳过'); return; }
@@ -52,7 +52,7 @@ describe('生成物：vision 只在注册表写了时才发射；额度那一档
     const by = Object.fromEntries(window.MT_PROVIDERS.map((p) => [p.id, p]));
     eq(by.openai.vision, true); eq(by.openrouter.vision, true); eq(by.deepseek.vision, false);
     ok(!('vision' in by.custom_chat), 'custom_chat 缺省 = 未知，不发键');
-    if (by.grant) eq(by.grant.vision, false, '免费额度不识图（用户裁定 09-11）');
+    if (by.grant) eq(by.grant.vision, true, '国际版免费额度支持识图（BEL-442 W4b）');
   });
 });
 

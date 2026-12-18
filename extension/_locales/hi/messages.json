@@ -4623,5 +4623,119 @@
   },
   "doc_export_scope_label_partial": {
     "message": "पेज {ranges} ({done}/{total} पेज)"
+  },
+  "popup_vault_synced": {
+    "message": "BelliedMonkey ऐप से अनुवाद इंजन सिंक हो गया"
+  },
+  "options_vault_sync_btn": {
+    "message": "BelliedMonkey ऐप से इंजन / मुफ़्त क्रेडिट सिंक करें"
+  },
+  "options_vault_sync_done": {
+    "message": "BelliedMonkey ऐप से इंजन सेटिंग सिंक हो गईं"
+  },
+  "options_vault_sync_empty": {
+    "message": "BelliedMonkey ऐप में अभी कोई इंजन तैयार नहीं है। पहले ऐप खोलकर साइन इन करें।"
+  },
+  "firstrun_intent_title": {
+    "message": "आप पहले किस सुविधा से शुरू करना चाहते हैं?"
+  },
+  "firstrun_intent_lede": {
+    "message": "साइन-इन के साथ आपका मुफ़्त AI क्रेडिट सक्रिय हो चुका है।"
+  },
+  "firstrun_intent_read_badge": {
+    "message": "0 MB · 10 सेकंड में तैयार"
+  },
+  "firstrun_intent_read_title": {
+    "message": "वेबपेज और वीडियो द्विभाषी अनुवाद"
+  },
+  "firstrun_intent_read_desc": {
+    "message": "बिना वॉइस पैक डाउनलोड किए Safari एक्सटेंशन चालू करें और तुरंत मुफ़्त AI क्रेडिट इस्तेमाल करें।"
+  },
+  "firstrun_intent_listen_badge": {
+    "message": "लगभग 45 MB"
+  },
+  "firstrun_intent_listen_title": {
+    "message": "लाइव सुनें और उपशीर्षक"
+  },
+  "firstrun_intent_listen_desc": {
+    "message": "लाइव बातचीत और ऑडियो अनुवाद के लिए डिवाइस वॉइस पैक डाउनलोड करें।"
+  },
+  "firstrun_intent_go_read": {
+    "message": "Safari में चालू करें →"
+  },
+  "firstrun_intent_go_listen": {
+    "message": "आगे: वॉइस पैक चुनें →"
+  },
+  "firstrun_intent_note": {
+    "message": "आप होम स्क्रीन से कभी भी दोनों सुविधाओं के बीच स्विच कर सकते हैं।"
+  },
+  "popup_qs_title_grant": {
+    "message": "मुफ़्त AI द्विभाषी अनुवाद शुरू करें"
+  },
+  "popup_qs_title_key": {
+    "message": "शुरू करने के लिए अनुवाद इंजन सेट करें"
+  },
+  "popup_qs_desc_safari": {
+    "message": "BelliedMonkey ऐप में साइन-इन किया है? एक टैप में मुफ़्त AI क्रेडिट सिंक करें।"
+  },
+  "popup_qs_desc_grant": {
+    "message": "साइन-इन पर मुफ़्त AI क्रेडिट मिलता है — किसी API कुंजी की आवश्यकता नहीं।"
+  },
+  "popup_qs_desc_key": {
+    "message": "पेज और वीडियो अनुवाद शुरू करने के लिए सेटिंग्स में API कुंजी डालें।"
+  },
+  "popup_qs_btn_sync_grant": {
+    "message": "ऐप सिंक करें / मुफ़्त AI इस्तेमाल करें"
+  },
+  "popup_qs_btn_claim_grant": {
+    "message": "मुफ़्त AI क्रेडिट प्राप्त करें"
+  },
+  "popup_qs_btn_open_settings": {
+    "message": "सेटिंग्स में इंजन चुनें →"
+  },
+  "popup_qs_btn_free_try": {
+    "message": "इस पेज को मुफ़्त त्वरित अनुवाद से आज़माएँ"
+  },
+  "popup_qs_link_byok": {
+    "message": "अपनी API कुंजी है? सेटिंग्स में डालें →"
+  },
+  "popup_quota_label": {
+    "message": "मुफ़्त AI क्रेडिट"
+  },
+  "popup_quota_empty": {
+    "message": "समाप्त · जारी रखें"
+  },
+  "popup_quota_left_pct": {
+    "message": "{pct}% शेष"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "दस्तावेज़ इसी डिवाइस पर रहते हैं। अनुवाद के समय केवल आपका खोला गया पृष्ठ हमारे रिले के माध्यम से मॉडल प्रदाता को जाता है (न सहेजा जाता है, न लॉग होता है); छवियाँ और स्कैन किए गए पृष्ठ केवल आपकी पुष्टि के बाद हमारे रिले के माध्यम से विज़न मॉडल को भेजे जाते हैं, इन्हें भी कभी सहेजा या लॉग नहीं किया जाता।"
+  },
+  "doc_vision_confirm_title": {
+    "message": "इस पृष्ठ पर चुनने योग्य टेक्स्ट नहीं है — पहले इमेज स्कैन करें?"
+  },
+  "doc_vision_confirm_body": {
+    "message": "केवल इस एक पृष्ठ की संपीड़ित छवि टेक्स्ट निकालने के लिए हमारे रिले के माध्यम से विज़न मॉडल को भेजी जाएगी, फिर मुफ़्त क्रेडिट से अनुवाद होगा। छवियाँ कभी सहेजी या लॉग नहीं की जातीं।"
+  },
+  "doc_vision_remember": {
+    "message": "मेरी पसंद याद रखें: आगे से छवियाँ और स्कैन PDF पृष्ठ अपने-आप स्कैन हों"
+  },
+  "doc_vision_go": {
+    "message": "इस पृष्ठ को स्कैन और अनुवाद करें"
+  },
+  "doc_vision_use_byok": {
+    "message": "इसके बजाय अपनी API कुंजी उपयोग करें"
+  },
+  "doc_ocr_exhausted": {
+    "message": "आपका मुफ़्त क्रेडिट समाप्त हो गया है। स्कैन और अनुवाद जारी रखने के लिए अपनी API कुंजी जोड़ें।"
+  },
+  "doc_ocr_busy": {
+    "message": "अभी बहुत अधिक इमेज स्कैन अनुरोध हैं। कुछ क्षण प्रतीक्षा करें और पुनः प्रयास के लिए इस पृष्ठ पर वापस आएँ।"
+  },
+  "quick_shot_cloud_grant": {
+    "message": "मुफ़्त क्रेडिट क्लाउड OCR से फिर कोशिश करें"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "“मुफ़्त क्रेडिट क्लाउड OCR से फिर कोशिश करें” इस स्क्रीनशॉट को हमारे रिले से विज़न मॉडल को भेजता है (न सहेजा जाता है, न लॉग होता है) और आपके मुफ़्त क्रेडिट का थोड़ा हिस्सा उपयोग करता है।"
   }
 }

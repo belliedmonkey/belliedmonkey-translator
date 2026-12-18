@@ -4790,5 +4790,119 @@
   },
   "doc_export_scope_label_partial": {
     "message": "{ranges} ページ目（全 {done}/{total} ページ）"
+  },
+  "popup_vault_synced": {
+    "message": "BelliedMonkey アプリから翻訳エンジンを同期しました"
+  },
+  "options_vault_sync_btn": {
+    "message": "BelliedMonkey アプリからエンジン／無料クレジットを同期"
+  },
+  "options_vault_sync_done": {
+    "message": "BelliedMonkey アプリからエンジン設定を同期しました"
+  },
+  "options_vault_sync_empty": {
+    "message": "アプリ側に利用可能なエンジン設定がありません。先にアプリを開いてサインインしてください。"
+  },
+  "firstrun_intent_title": {
+    "message": "まずどの機能から始めますか？"
+  },
+  "firstrun_intent_lede": {
+    "message": "無料 AI クレジットはサインインと同時に付与済みです。"
+  },
+  "firstrun_intent_read_badge": {
+    "message": "0 MB · 10秒で開始"
+  },
+  "firstrun_intent_read_title": {
+    "message": "ウェブ & 動画の対訳翻訳"
+  },
+  "firstrun_intent_read_desc": {
+    "message": "Safari 拡張を有効にするだけで、音声パックなしで今すぐ無料 AI 翻訳を使えます。"
+  },
+  "firstrun_intent_listen_badge": {
+    "message": "約 45 MB"
+  },
+  "firstrun_intent_listen_title": {
+    "message": "ライブ聴き取り & 字幕"
+  },
+  "firstrun_intent_listen_desc": {
+    "message": "端末内音声認識・読み上げパックをダウンロードして会話やポッドキャストをリアルタイム翻訳。"
+  },
+  "firstrun_intent_go_read": {
+    "message": "Safari で対訳を有効にする →"
+  },
+  "firstrun_intent_go_listen": {
+    "message": "次へ：音声パックを選ぶ →"
+  },
+  "firstrun_intent_note": {
+    "message": "どちらの機能もホーム画面からいつでも切り替えられます。"
+  },
+  "popup_qs_title_grant": {
+    "message": "無料 AI 対訳翻訳を始める"
+  },
+  "popup_qs_title_key": {
+    "message": "翻訳エンジンを設定して開始"
+  },
+  "popup_qs_desc_safari": {
+    "message": "アプリにサインイン済みなら、ワンタップで無料 AI クレジットを自動同期できます。"
+  },
+  "popup_qs_desc_grant": {
+    "message": "サインインするだけで無料 AI クレジットが使えます。API キー不要です。"
+  },
+  "popup_qs_desc_key": {
+    "message": "設定画面で API キーを入力するとページや動画字幕を翻訳できます。"
+  },
+  "popup_qs_btn_sync_grant": {
+    "message": "アプリと同期 / 無料 AI を使う"
+  },
+  "popup_qs_btn_claim_grant": {
+    "message": "無料 AI クレジットを受け取る"
+  },
+  "popup_qs_btn_open_settings": {
+    "message": "設定でエンジンを構成 →"
+  },
+  "popup_qs_btn_free_try": {
+    "message": "まずは無料翻訳でこのページを試す"
+  },
+  "popup_qs_link_byok": {
+    "message": "API キーをお持ちですか？設定で入力 →"
+  },
+  "popup_quota_label": {
+    "message": "無料 AI クレジット"
+  },
+  "popup_quota_empty": {
+    "message": "残高なし · 続ける"
+  },
+  "popup_quota_left_pct": {
+    "message": "残り {pct}%"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "ドキュメントはこの端末にのみ保存されます。翻訳時は開いたページのみ中継経由でモデル提供元へ送信（保存・記録なし）。画像とスキャンページは確認後にのみ中継経由で視覚モデルへ送信し、同様に保存・記録しません。"
+  },
+  "doc_vision_confirm_title": {
+    "message": "このページには選択可能なテキストがありません。画像認識しますか？"
+  },
+  "doc_vision_confirm_body": {
+    "message": "圧縮したこの1ページを中継経由で視覚モデルに送って文字を抽出し、無料クレジットで翻訳します。画像は保存・記録されません。"
+  },
+  "doc_vision_remember": {
+    "message": "選択を記憶する：今後は画像やスキャンページを自動で認識"
+  },
+  "doc_vision_go": {
+    "message": "このページを画像認識して翻訳"
+  },
+  "doc_vision_use_byok": {
+    "message": "自分の API キーを使う"
+  },
+  "doc_ocr_exhausted": {
+    "message": "無料クレジットを使い切りました。自分の API キーを設定して続行してください。"
+  },
+  "doc_ocr_busy": {
+    "message": "画像認識リクエストが集中しています。少し待ってからこのページを開き直してください。"
+  },
+  "quick_shot_cloud_grant": {
+    "message": "無料クレジットのクラウドOCRで再試行"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "「無料クレジットのクラウドOCRで再試行」はこのスクリーンショットを中継経由で視覚モデルへ送信（保存・記録なし）し、無料クレジットを少量消費します。"
   }
 }

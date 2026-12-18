@@ -332,16 +332,20 @@ function patchViewController(sharedDir) {
   } else {
     notes.push('✗ resident install: 语音桥 install 行缺失');
   }
-  // 系统翻译的配置镜像（§9.9 / I-4 原生半边）：第五条通道，只在 iOS 编进来。
-  // `webkit.messageHandlers.mtVault` 在不在，正是 JS 那边判断「这台设备有没有系统翻译
-  // 扩展」的唯一依据 —— 少了这一行，App 那侧会安静地整个不做，而界面上看不出来。
+  // 共享配置镜像（§9.9 · BEL-440 扩至 iOS + macOS）：第五条通道，双平台安装。
+  // iOS 服务系统翻译扩展 + Safari Web Extension；macOS 服务 Safari Web Extension。
+  // 幂等兼容：已打过旧版 #if os(iOS) 块的树就地升级到无条件安装。
   const VAULT_NEEDLE = 'MTVault.shared.install';
-  const VAULT_LINES = '        #if os(iOS)\n        MTVault.shared.install(webView: self.webView)\n        #endif';
-  if (src.includes(VAULT_NEEDLE)) {
+  const OLD_VAULT_LINES = '        #if os(iOS)\n        MTVault.shared.install(webView: self.webView)\n        #endif';
+  const VAULT_LINES = '        MTVault.shared.install(webView: self.webView)';
+  if (src.includes(OLD_VAULT_LINES)) {
+    src = src.replace(OLD_VAULT_LINES, VAULT_LINES);
+    notes.push('vault install upgraded (iOS+macOS)');
+  } else if (src.includes(VAULT_NEEDLE)) {
     notes.push('vault install already patched');
   } else if (src.includes(RESIDENT_NEEDLE)) {
     // 锚在常驻那**一整块**（含它的 #endif）上，不是那一行 —— 插在 #if os(macOS) 里面
-    // 会让这条通道在 iOS 上永远不存在，而 macOS 上多一个它用不到的处理器。
+    // 会让这条通道在 iOS 上永远不存在。
     src = src.replace(RESIDENT_LINES, RESIDENT_LINES + '\n' + VAULT_LINES);
     notes.push(src.includes(VAULT_NEEDLE) ? 'vault install patched' : '✗ vault install: 常驻 install 块锚点缺失');
   } else {
@@ -1289,6 +1293,9 @@ function patchChinaCompileFlag(sharedDir) {
 const ENTITLEMENTS = [
   { plist: 'iOS (App)/Info.plist', src: 'ios-app.entitlements' },
   { plist: 'macOS (App)/Info.plist', src: 'macos-app.entitlements' },
+  // BEL-440：Safari Web Extension 只读消费 MTVault（仅 App Group + 共享 Keychain，无登录/翻译 App 权限）。
+  { plist: 'iOS (Extension)/Info.plist', src: 'safari-ext-ios.entitlements', optionalIfAbsent: true },
+  { plist: 'macOS (Extension)/Info.plist', src: 'safari-ext-macos.entitlements', optionalIfAbsent: true },
 ];
 
 function patchEntitlements(sharedDir, opts) {
@@ -1342,7 +1349,7 @@ function patchEntitlements(sharedDir, opts) {
       return '\n' + indent + 'CODE_SIGN_ENTITLEMENTS = "' + rel + '";' + tail;
     });
     if (hits) done.push(`${e.src} ×${hits}`);
-    if (!found) missing.push(e.plist);
+    if (!found && !e.optionalIfAbsent) missing.push(e.plist);
   }
 
   // 一段都没认出来 ⇒ 转换器布局变了，整体放弃并说明（绝不写一半）
@@ -2261,6 +2268,157 @@ function patchExtensionFiles(sharedDir, spec, opts) {
   return `${spec.label} files synced`;
 }
 
+// Patch 12 (BEL-440): Safari Web Extension 只读读取 MTVault 快照 + Safari 专属 nativeMessaging。
+//   1. `Shared (Extension)/SafariWebExtensionHandler.swift`：嵌入单源 `VaultNames.swift` 与
+//      `safari-vault-handler.swift`，在默认 echo 之前拦截 `{ type: "vault-pull" }`。
+//   2. `Shared (Extension)/Resources/manifest.json`：仅在 Safari 工程产物里补 `"nativeMessaging"`，
+//      绝不写进源码 `extension/manifest.json`（避免 Chrome Web Store / Firefox 弹高危权限警告）。
+const SAFARI_IMPORT_ANCHOR = /^import SafariServices$/m;
+function patchSafariMarkerBlock(src, tpl, cfg) {
+  const BEGIN = `// ─── BEGIN ${cfg.name} (generated — do not edit here) ───`;
+  const END = `// ─── END ${cfg.name} ───`;
+  const block = [
+    BEGIN,
+    `// Source: app/native/${cfg.src} · written by scripts/sync-app-assets.js.`,
+    tpl.replace(/\s+$/, ''),
+    END,
+  ].join('\n');
+  const b = src.indexOf(BEGIN);
+  const e = src.indexOf(END);
+  if ((b < 0) !== (e < 0)) return { swift: src, note: `✗ ${cfg.label}: 标记不成对，拒绝改写` };
+  if (b >= 0 && e < b) return { swift: src, note: `✗ ${cfg.label}: 标记顺序颠倒，拒绝改写` };
+  let out;
+  if (b >= 0) {
+    const tail = e + END.length + (src[e + END.length] === '\n' ? 1 : 0);
+    out = src.slice(0, b) + block + '\n' + src.slice(tail);
+  } else {
+    if (!SAFARI_IMPORT_ANCHOR.test(src)) {
+      return { swift: src, note: `✗ ${cfg.label}: import SafariServices 锚点缺失` };
+    }
+    out = src.replace(SAFARI_IMPORT_ANCHOR, 'import SafariServices\n\n' + block + '\n');
+  }
+  if (out === src) return { swift: src, note: `${cfg.label} already current` };
+  return { swift: out, note: b >= 0 ? `${cfg.label} replaced` : `${cfg.label} inserted` };
+}
+
+function patchSafariHandlerSwift(src) {
+  const namesPath = path.join(ROOT, 'app', 'native', 'translate-ext', 'VaultNames.swift');
+  const handlerPath = path.join(ROOT, 'app', 'native', 'safari-vault-handler.swift');
+  if (!fs.existsSync(namesPath)) return { swift: src, note: '✗ safari vault: VaultNames.swift 不存在' };
+  if (!fs.existsSync(handlerPath)) return { swift: src, note: '✗ safari vault: safari-vault-handler.swift 不存在' };
+
+  const notes = [];
+  let out = src;
+  for (const cfg of [
+    { name: 'mt-vault-names', src: 'translate-ext/VaultNames.swift', label: 'safari vault names', file: namesPath },
+    { name: 'mt-safari-vault-handler', src: 'safari-vault-handler.swift', label: 'safari vault handler', file: handlerPath },
+  ]) {
+    const r = patchSafariMarkerBlock(out, fs.readFileSync(cfg.file, 'utf8'), cfg);
+    if (/^✗/.test(r.note)) return { swift: src, note: r.note };
+    out = r.swift;
+    notes.push(r.note);
+  }
+
+  const NEEDLE = 'MT_SAFARI_VAULT_PULL';
+  if (out.includes(NEEDLE)) {
+    notes.push('vault-pull hook already patched');
+  } else {
+    // 兼容新旧两代 safari-web-extension-converter 模板：
+    //   · 旧模板：`let message = item?.userInfo?[SFExtensionMessageKey]`
+    //   · Xcode 15+ 模板：`let message: Any?` ... `message = request?.userInfo?[SFExtensionMessageKey]`
+    //   · 兜底：`os_log(.default, "Received message from browser.runtime.sendNativeMessage: ...`
+    const HOOK = '\n        // MT_SAFARI_VAULT_PULL — patched by scripts/sync-app-assets.js (BEL-440)\n'
+      + '        if let mtReply = MTSafariVault.handle(message) {\n'
+      + '            let mtRes = NSExtensionItem()\n'
+      + '            if #available(iOS 15.0, macOS 11.0, *) {\n'
+      + '                mtRes.userInfo = [SFExtensionMessageKey: mtReply]\n'
+      + '            } else {\n'
+      + '                mtRes.userInfo = ["message": mtReply]\n'
+      + '            }\n'
+      + '            context.completeRequest(returningItems: [mtRes], completionHandler: nil)\n'
+      + '            return\n'
+      + '        }\n';
+    const logAnchor = /([ \t]*os_log\([^\n]*Received message[^\n]*\n)/;
+    const msgAnchor = /([ \t]*let message = [^\n]*SFExtensionMessageKey[^\n]*\n)/;
+    if (logAnchor.test(out)) {
+      out = out.replace(logAnchor, HOOK + '$1');
+      notes.push('vault-pull hook patched');
+    } else if (msgAnchor.test(out)) {
+      out = out.replace(msgAnchor, '$1' + HOOK);
+      notes.push('vault-pull hook patched');
+    } else {
+      return { swift: src, note: '✗ safari vault: SafariWebExtensionHandler.swift 锚点缺失 — 转换器模板变了？' };
+    }
+  }
+  return { swift: out, note: notes.join(' · ') };
+}
+
+function patchSafariManifestJson(raw) {
+  let obj;
+  try { obj = JSON.parse(raw); } catch (_) { return { json: raw, note: '✗ safari manifest: JSON 解析失败' }; }
+  const perms = Array.isArray(obj.permissions) ? obj.permissions.slice() : [];
+  if (perms.includes('nativeMessaging')) return { json: raw, note: 'nativeMessaging already present' };
+  perms.push('nativeMessaging');
+  obj.permissions = perms;
+  return { json: JSON.stringify(obj, null, 2) + '\n', note: 'nativeMessaging added' };
+}
+
+function patchPbxprojSafariManifest(pbx) {
+  const localRe = /(\/\*\s*manifest\.json\s*\*\/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]*?)path\s*=\s*manifest\.json;/;
+  if (localRe.test(pbx)) return { pbx, note: 'pbxproj manifest already local' };
+  const extRe = /(\/\*\s*manifest\.json\s*\*\/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]*?)path\s*=\s*"?(?:\.\.\/)+dist(?:-china)?\/manifest\.json"?;/;
+  if (!extRe.test(pbx)) return { pbx, note: '✗ safari manifest: pbxproj 找不到 manifest.json 引用' };
+  return { pbx: pbx.replace(extRe, '$1path = manifest.json;'), note: 'pbxproj manifest repointed to Shared (Extension)/manifest.json' };
+}
+
+function patchSafariExtension(sharedDir, opts) {
+  const appRoot = path.dirname(sharedDir);
+  const extShared = path.join(appRoot, 'Shared (Extension)');
+  if (!fs.existsSync(extShared)) return 'safari ext: no Shared (Extension), skipped';
+  const notes = [];
+  const handlerFile = path.join(extShared, 'SafariWebExtensionHandler.swift');
+  if (fs.existsSync(handlerFile)) {
+    const before = fs.readFileSync(handlerFile, 'utf8');
+    const r = patchSafariHandlerSwift(before);
+    if (/^✗/.test(r.note)) return r.note;
+    if (r.swift !== before) fs.writeFileSync(handlerFile, r.swift);
+    notes.push(r.note);
+  } else {
+    return '✗ safari ext: no SafariWebExtensionHandler.swift';
+  }
+  const copiedManifest = path.join(extShared, 'Resources', 'manifest.json');
+  if (fs.existsSync(copiedManifest)) {
+    const before = fs.readFileSync(copiedManifest, 'utf8');
+    const r = patchSafariManifestJson(before);
+    if (/^✗/.test(r.note)) return r.note;
+    if (r.json !== before) fs.writeFileSync(copiedManifest, r.json);
+    notes.push('manifest ' + r.note);
+  } else {
+    // safari-web-extension-converter 默认不拷扩展资源，pbxproj 直接指向 ../../../dist[-china]/manifest.json。
+    // 为保证 Chrome/Firefox 产物与源码 manifest.json 零改动（绝不引入 nativeMessaging 权限弹窗），
+    // 在 Shared (Extension)/manifest.json 生成 Safari 专属副本并把 pbxproj 的 manifest.json 引用指向它。
+    const distDir = (opts && opts.distDir) || path.join(ROOT, (opts && opts.flavor === 'china') ? 'dist-china' : 'dist');
+    const srcManifest = path.join(distDir, 'manifest.json');
+    if (!fs.existsSync(srcManifest)) return `✗ safari manifest: 找不到源 ${path.relative(ROOT, srcManifest)}`;
+    const r = patchSafariManifestJson(fs.readFileSync(srcManifest, 'utf8'));
+    if (/^✗/.test(r.note)) return r.note;
+    const dstManifest = path.join(extShared, 'manifest.json');
+    if (!fs.existsSync(dstManifest) || fs.readFileSync(dstManifest, 'utf8') !== r.json) {
+      fs.writeFileSync(dstManifest, r.json);
+    }
+    notes.push('safari manifest ' + r.note);
+    const xcodeproj = fs.readdirSync(appRoot).find((d) => d.endsWith('.xcodeproj'));
+    const pbxPath = xcodeproj ? path.join(appRoot, xcodeproj, 'project.pbxproj') : '';
+    if (!pbxPath || !fs.existsSync(pbxPath)) return '✗ safari manifest: 找不到 project.pbxproj';
+    const pbxBefore = fs.readFileSync(pbxPath, 'utf8');
+    const pr = patchPbxprojSafariManifest(pbxBefore);
+    if (/^✗/.test(pr.note)) return pr.note;
+    if (pr.pbx !== pbxBefore) fs.writeFileSync(pbxPath, pr.pbx);
+    notes.push(pr.note);
+  }
+  return notes.join(' · ');
+}
+
 function main() {
   const directMacos = process.argv.slice(2).includes('--direct-macos');
   let touched = 0;
@@ -2347,7 +2505,8 @@ function main() {
         ? loud(proj, 'translate ext', patchExtensionFiles(shared, TRANSLATE_EXT_SPEC, { appSrc: SRC })) + ' · '
           + loud(proj, 'translate ext', patchExtensionTarget(shared, TRANSLATE_EXT_SPEC))
         : 'translate ext: 无 iOS App target，跳过';
-      console.log(`  ✓ ${proj}: 资源已灌入 · ViewController ${vc} · ${bridge} · ${widget} · ${transExt} · Info.plist ${plists} · ${dlg} · pbxproj ${patchPbxproj(shared)} · ${loud(proj, 'sherpa package', patchSwiftPackage(shared))} · ${patchChinaCompileFlag(shared)} · ${patchEntitlements(shared, { directMacos })} · ios-storyboard ${hasIOS ? patchIosWebViewStoryboard(path.dirname(shared)) : 'skip'} · storyboard ${patchMacWindow(shared)} · ${patchMacMenu(shared)} · ${patchAppIcon(shared)}`);
+      const safariExt = loud(proj, 'safari ext', patchSafariExtension(shared, { flavor: bridgeFlavor }));
+      console.log(`  ✓ ${proj}: 资源已灌入 · ViewController ${vc} · ${bridge} · ${safariExt} · ${widget} · ${transExt} · Info.plist ${plists} · ${dlg} · pbxproj ${patchPbxproj(shared)} · ${loud(proj, 'sherpa package', patchSwiftPackage(shared))} · ${patchChinaCompileFlag(shared)} · ${patchEntitlements(shared, { directMacos })} · ios-storyboard ${hasIOS ? patchIosWebViewStoryboard(path.dirname(shared)) : 'skip'} · storyboard ${patchMacWindow(shared)} · ${patchMacMenu(shared)} · ${patchAppIcon(shared)}`);
       touched++;
     }
   }
@@ -2377,4 +2536,5 @@ module.exports = {
   patchWidgetTarget, patchExtensionTarget, WIDGET_SPEC, patchWidgetFiles, patchExtensionFiles,
   EMBED_PLUGINS, EMBED_EXTENSIONKIT, TRANSLATE_EXT_SPEC, appBundleId, stripExtensionTarget, openUrlHosts, patchDelegates, DELEGATE_PATCHES,
   httpAllowlist, httpBridgeTemplate, patchHttpBridgeSwift, patchPbxproj, patchPbxprojText,
+  patchSafariExtension, patchSafariHandlerSwift, patchSafariManifestJson, patchPbxprojSafariManifest,
 };
