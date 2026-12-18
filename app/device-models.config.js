@@ -32,6 +32,9 @@
 // 这里的 URL 是「服务器连不上时的最后兜底」—— 不暴露真实第三方托管。
 var MT_MODEL_RELAY = 'https://api.belliedmonkey.com/models/';
 var MT_MODEL_RELAY_GLOBAL = 'https://api.belliedmonkey.cc/models/';
+function mtModelRelayFor(flavor) {
+  return flavor === 'china' ? MT_MODEL_RELAY : MT_MODEL_RELAY_GLOBAL;
+}
 var MT_KOKORO_PACK = {
   path: 'kokoro-zh-en.zip', size: 146767700,
   sha256: '5bab4f620353a5d80f98f8bd0a5e68cbeedccfb1c68c53baa83b834a0e926326',
@@ -255,4 +258,4 @@ function mtDeviceSenseVoiceFor(flavor) {
   });
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor };
+if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor };

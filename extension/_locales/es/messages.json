@@ -2741,7 +2741,7 @@
     "message": "Subir un documento (PDF / Word / imagen)"
   },
   "doc_privacy": {
-    "message": "Los documentos se quedan en este dispositivo: nunca se sincronizan ni se exportan. Al traducir, solo el texto de la página abierta se envía al punto de conexión configurado, no el archivo entero ni al subirlo; las imágenes y páginas escaneadas se envían como imagen al mismo punto, solo si tu motor admite imágenes."
+    "message": "Los documentos se quedan en este dispositivo y nunca se sincronizan (solo se guardan como archivo local cuando los exportas manualmente). Al traducir, solo el texto de la página abierta se envía al punto de conexión configurado, no el archivo entero ni al subirlo; las imágenes y páginas escaneadas se envían como imagen al mismo punto, solo si tu motor admite imágenes."
   },
   "doc_privacy_grant": {
     "message": "Los documentos se quedan en este dispositivo. Al traducir, la página abierta pasa por nuestro relé al proveedor del modelo (sin guardar ni registrar); el crédito gratis no reconoce imágenes: las imágenes y páginas escaneadas necesitan tu propia clave API."
@@ -3805,6 +3805,9 @@
   "firstrun_packs_retry_later_settings": {
     "message": "Intentar más tarde en Ajustes"
   },
+  "firstrun_packs_retry_reset_network": {
+    "message": "Cambié de red, intentar de nuevo"
+  },
   "firstrun_packs_verify_failed": {
     "message": "Este paquete de idioma no superó la verificación de archivos (error de carga o de suma de comprobación). Por ahora no se reintentará automáticamente; puedes intentarlo más tarde en Ajustes › Paquetes de idioma."
   },
@@ -4646,6 +4649,147 @@
   },
   "mac_update_err_invalid": {
     "message": "El manifiesto de actualización no es válido. Inténtalo de nuevo."
+  },
+  "doc_export_btn": {
+    "message": "Exportar"
+  },
+  "doc_export_title": {
+    "message": "Exportar documento bilingüe"
+  },
+  "doc_export_close": {
+    "message": "Cerrar"
+  },
+  "doc_export_cancel": {
+    "message": "Cancelar"
+  },
+  "doc_export_local_badge": {
+    "message": "Generado localmente sin conexión · 0 bytes subidos"
+  },
+  "doc_export_sec_format": {
+    "message": "1. Elegir formato"
+  },
+  "doc_export_fmt_docx": {
+    "message": "Documento Word"
+  },
+  "doc_export_fmt_docx_desc": {
+    "message": "Editable; conserva títulos, listas y tablas con celdas combinadas."
+  },
+  "doc_export_fmt_html": {
+    "message": "Página HTML bilingüe sin conexión"
+  },
+  "doc_export_fmt_html_desc": {
+    "message": "Archivo único sin conexión; modo claro/oscuro e impresión PDF."
+  },
+  "doc_export_sec_scope": {
+    "message": "2. Alcance de exportación"
+  },
+  "doc_export_pages_summary": {
+    "message": "{total} páginas · {done} traducidas"
+  },
+  "doc_export_partial_banner": {
+    "message": "Solo {done}/{total} páginas traducidas (páginas {ranges}): las {rest} restantes no se descartarán en silencio. Elige el alcance:"
+  },
+  "doc_export_none_banner": {
+    "message": "Aún no hay páginas traducidas (0/{total}): puedes exportar todo con el texto original marcado sin traducir, o abrir páginas primero."
+  },
+  "doc_export_full_banner": {
+    "message": "Las {total}/{total} páginas están traducidas y listas para exportar."
+  },
+  "doc_export_scope_translated": {
+    "message": "Exportar solo las {done} páginas traducidas (páginas {ranges})"
+  },
+  "doc_export_scope_translated_zero": {
+    "message": "Exportar solo páginas traducidas (ninguna aún)"
+  },
+  "doc_export_scope_translated_desc": {
+    "message": "Generación local instantánea solo con las páginas traducidas."
+  },
+  "doc_export_scope_all": {
+    "message": "Exportar las {total} páginas (conservar original en las no traducidas)"
+  },
+  "doc_export_scope_all_desc": {
+    "message": "Las páginas no traducidas conservan el original marcado [Sin traducir], sin llamar al motor."
+  },
+  "doc_export_recommended": {
+    "message": "Recomendado"
+  },
+  "doc_export_sec_content": {
+    "message": "3. Contenido bilingüe"
+  },
+  "doc_export_mode_bilingual": {
+    "message": "Original + traducción"
+  },
+  "doc_export_mode_tr_only": {
+    "message": "Solo traducción"
+  },
+  "doc_export_mode_tr_only_note": {
+    "message": "Nota: los párrafos sin traducir conservan el texto original marcado [Sin traducir] para no perder nada."
+  },
+  "doc_export_sec_layout": {
+    "message": "4. Diseño HTML"
+  },
+  "doc_export_layout_stacked": {
+    "message": "Apilado"
+  },
+  "doc_export_layout_split": {
+    "message": "Dos columnas (tablas apiladas automáticamente)"
+  },
+  "doc_export_boundary": {
+    "message": "Exportación bilingüe estructurada: conserva títulos, listas y celdas combinadas sin superposición PDF píxel a píxel."
+  },
+  "doc_export_cta_docx_partial": {
+    "message": "Exportar Word (.docx) (páginas {ranges})"
+  },
+  "doc_export_cta_docx_all": {
+    "message": "Exportar Word (.docx) (todas · {total} páginas)"
+  },
+  "doc_export_cta_html_partial": {
+    "message": "Exportar HTML (.html) (páginas {ranges})"
+  },
+  "doc_export_cta_html_all": {
+    "message": "Exportar HTML (.html) (todas · {total} páginas)"
+  },
+  "doc_export_running": {
+    "message": "Generando archivo localmente…"
+  },
+  "doc_export_foot_ext": {
+    "message": "Generado y guardado en tu dispositivo — nunca enviado a ningún servidor."
+  },
+  "doc_export_foot_app": {
+    "message": "Generado localmente y abierto en el diálogo de guardar o compartir — nunca enviado a ningún servidor."
+  },
+  "doc_export_done": {
+    "message": "Exportado: {name}"
+  },
+  "doc_export_dismiss": {
+    "message": "Entendido"
+  },
+  "doc_export_failed": {
+    "message": "Error al exportar: {reason}"
+  },
+  "doc_export_retry": {
+    "message": "Reintentar"
+  },
+  "doc_export_try_html": {
+    "message": "Probar en .html"
+  },
+  "doc_export_untranslated_tag": {
+    "message": "[Sin traducir]"
+  },
+  "doc_export_page_untranslated": {
+    "message": "Página {n} (sin traducir · original conservado)"
+  },
+  "doc_export_scan_unopened": {
+    "message": "[Sin traducir · página escaneada sin reconocer]"
+  },
+  "doc_export_meta_line": {
+    "message": "BelliedMonkey Translator · Exportación bilingüe estructurada (Alcance: {scope}) · Sin superposición PDF"
+  },
+  "doc_export_scope_label_all": {
+    "message": "Todas las {total} páginas"
+  },
+  "doc_export_scope_label_partial": {
+    "message": "Páginas {ranges} ({done}/{total} páginas)"
   },
   "popup_vault_synced": {
     "message": "Motor sincronizado desde la app BelliedMonkey"

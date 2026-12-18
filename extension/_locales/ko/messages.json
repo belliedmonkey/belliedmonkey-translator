@@ -2741,7 +2741,7 @@
     "message": "문서 업로드 (PDF / Word / 이미지)"
   },
   "doc_privacy": {
-    "message": "문서는 이 기기에만 저장되며 동기화·내보내기되지 않아요. 번역할 때는 연 페이지의 글자만 설정한 번역 엔드포인트로 보내요 —— 파일 전체도, 업로드 즉시도 아니에요. 이미지와 스캔 페이지는 엔진이 이미지 인식을 지원할 때만 같은 엔드포인트로 이미지로 보내요."
+    "message": "문서는 이 기기에만 저장되며 동기화되지 않아요(직접 내보낼 때만 로컬 파일로 저장돼요). 번역할 때는 연 페이지의 글자만 설정한 번역 엔드포인트로 보내요 —— 파일 전체도, 업로드 즉시도 아니에요. 이미지와 스캔 페이지는 엔진이 이미지 인식을 지원할 때만 같은 엔드포인트로 이미지로 보내요."
   },
   "doc_privacy_grant": {
     "message": "문서는 이 기기에만 저장돼요. 번역할 때 연 페이지가 저희 중계를 거쳐 모델 제공업체로 가요(저장·기록 안 함). 무료 크레딧은 이미지를 인식하지 않아요 —— 이미지와 스캔 페이지는 직접 넣은 API 키가 필요해요."
@@ -3805,6 +3805,9 @@
   "firstrun_packs_retry_later_settings": {
     "message": "나중에 설정에서 다시 시도"
   },
+  "firstrun_packs_retry_reset_network": {
+    "message": "네트워크를 변경했어요 · 다시 시도"
+  },
   "firstrun_packs_verify_failed": {
     "message": "이 언어 팩의 파일 검증에 실패했습니다(로드 또는 체크섬 실패). 지금은 자동으로 다시 시도하지 않습니다. 나중에 설정 › 언어 팩에서 다시 시도할 수 있습니다."
   },
@@ -4646,6 +4649,147 @@
   },
   "mac_update_err_invalid": {
     "message": "업데이트 매니페스트 형식이 올바르지 않습니다. 잠시 후 다시 시도하세요."
+  },
+  "doc_export_btn": {
+    "message": "내보내기"
+  },
+  "doc_export_title": {
+    "message": "대역 문서 내보내기"
+  },
+  "doc_export_close": {
+    "message": "닫기"
+  },
+  "doc_export_cancel": {
+    "message": "취소"
+  },
+  "doc_export_local_badge": {
+    "message": "기기 내 오프라인 생성 · 0바이트 업로드"
+  },
+  "doc_export_sec_format": {
+    "message": "1. 내보내기 형식"
+  },
+  "doc_export_fmt_docx": {
+    "message": "Word 문서"
+  },
+  "doc_export_fmt_docx_desc": {
+    "message": "재편집 가능. 제목, 목록, 병합 셀 표를 유지합니다."
+  },
+  "doc_export_fmt_html": {
+    "message": "오프라인 대역 웹페이지"
+  },
+  "doc_export_fmt_html_desc": {
+    "message": "단일 파일 오프라인 열기. 라이트/다크 모드 및 PDF 인쇄 지원."
+  },
+  "doc_export_sec_scope": {
+    "message": "2. 내보내기 범위"
+  },
+  "doc_export_pages_summary": {
+    "message": "총 {total}페이지 · 번역됨 {done}페이지"
+  },
+  "doc_export_partial_banner": {
+    "message": "현재 {done}/{total}페이지만 번역됨({ranges}페이지): 번역되지 않은 {rest}페이지는 조용히 버리지 않습니다. 범위를 선택하세요:"
+  },
+  "doc_export_none_banner": {
+    "message": "아직 번역된 페이지가 없습니다(0/{total}페이지): 미번역 표시와 함께 전체 원문을 내보내거나 먼저 페이지를 읽어 번역하세요."
+  },
+  "doc_export_full_banner": {
+    "message": "전체 {total}/{total}페이지 번역이 완료되어 문서 전체를 내보냅니다."
+  },
+  "doc_export_scope_translated": {
+    "message": "번역된 {done}페이지만 내보내기({ranges}페이지)"
+  },
+  "doc_export_scope_translated_zero": {
+    "message": "번역된 페이지만 내보내기(번역된 페이지 없음)"
+  },
+  "doc_export_scope_translated_desc": {
+    "message": "추가 비용 없이 즉시 생성하며 번역된 페이지만 포함합니다."
+  },
+  "doc_export_scope_all": {
+    "message": "전체 {total}페이지 내보내기(미번역 페이지는 원문 유지)"
+  },
+  "doc_export_scope_all_desc": {
+    "message": "미번역 페이지는 [미번역] 표시와 함께 원문을 유지하며 번역 엔진을 호출하지 않습니다."
+  },
+  "doc_export_recommended": {
+    "message": "추천"
+  },
+  "doc_export_sec_content": {
+    "message": "3. 번역문 표시"
+  },
+  "doc_export_mode_bilingual": {
+    "message": "원문 + 번역문 대조"
+  },
+  "doc_export_mode_tr_only": {
+    "message": "번역문만 내보내기"
+  },
+  "doc_export_mode_tr_only_note": {
+    "message": "참고: 미번역 단락은 누락하지 않고 [미번역] 표시와 함께 원문을 유지합니다."
+  },
+  "doc_export_sec_layout": {
+    "message": "4. 웹페이지 레이아웃"
+  },
+  "doc_export_layout_stacked": {
+    "message": "상하 대조"
+  },
+  "doc_export_layout_split": {
+    "message": "2단 대조(넓은 표는 자동 상하 전환)"
+  },
+  "doc_export_boundary": {
+    "message": "구조화 대역 내보내기: 제목, 목록, 병합 셀 표를 유지하며 원본 PDF 픽셀 단위 덮어쓰기는 하지 않습니다."
+  },
+  "doc_export_cta_docx_partial": {
+    "message": "Word (.docx) 내보내기({ranges}페이지)"
+  },
+  "doc_export_cta_docx_all": {
+    "message": "Word (.docx) 내보내기(전체 {total}페이지)"
+  },
+  "doc_export_cta_html_partial": {
+    "message": "대역 HTML (.html) 내보내기({ranges}페이지)"
+  },
+  "doc_export_cta_html_all": {
+    "message": "대역 HTML (.html) 내보내기(전체 {total}페이지)"
+  },
+  "doc_export_running": {
+    "message": "기기에서 내보내기 파일 생성 중…"
+  },
+  "doc_export_foot_ext": {
+    "message": "기기에서 생성 후 바로 저장되며 어떤 서버로도 전송되지 않습니다."
+  },
+  "doc_export_foot_app": {
+    "message": "기기에서 생성 후 시스템 저장 또는 공유 시트를 열며 어떤 서버로도 전송되지 않습니다."
+  },
+  "doc_export_done": {
+    "message": "내보내기 완료: {name}"
+  },
+  "doc_export_dismiss": {
+    "message": "확인"
+  },
+  "doc_export_failed": {
+    "message": "내보내기 실패: {reason}"
+  },
+  "doc_export_retry": {
+    "message": "다시 시도"
+  },
+  "doc_export_try_html": {
+    "message": ".html로 내보내기"
+  },
+  "doc_export_untranslated_tag": {
+    "message": "[미번역]"
+  },
+  "doc_export_page_untranslated": {
+    "message": "{n}페이지(미번역 · 원문 유지)"
+  },
+  "doc_export_scan_unopened": {
+    "message": "[미번역 · 스캔 페이지 미인식]"
+  },
+  "doc_export_meta_line": {
+    "message": "BelliedMonkey 번역 · 구조화 대역 내보내기(범위: {scope}) · 원본 PDF 픽셀 덮어쓰기 없음"
+  },
+  "doc_export_scope_label_all": {
+    "message": "전체 {total}페이지"
+  },
+  "doc_export_scope_label_partial": {
+    "message": "{ranges}페이지(총 {done}/{total}페이지)"
   },
   "popup_vault_synced": {
     "message": "BelliedMonkey 앱에서 번역 엔진을 동기화했습니다"

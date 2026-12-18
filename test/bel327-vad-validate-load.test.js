@@ -44,7 +44,9 @@ describe('BEL-327 · 哈希前拦非模型正文（HTTP / MIME / 大小 / 短响
   });
 
   test('HTTP/正文错归 http、大小错归 sha；下载器在移交给哈希之前收尾', () => {
-    ok(/case \.http, \.content: return "http"/.test(GATE), 'HTTP/正文失败没归 http');
+    ok(/case \.http\(let status\):[\s\S]{0,90}100\.\.\.599[\s\S]{0,60}"http:\\\(status\)"[\s\S]{0,30}"http"/.test(GATE),
+      'HTTP 非 2xx 失败未按 100...599 归 http:<status> / http');
+    ok(/case \.content: return "http"/.test(GATE), '正文失败没归 http');
     ok(/case \.size: return "sha"/.test(GATE), '大小不符/短响应没归 sha（既有 hash 分桶）');
     const finish = sliceBetween(SWIFT, 'didFinishDownloadingTo location: URL)', 'func urlSession(_ s: URLSession, task: URLSessionTask, didCompleteWithError');
     const gateAt = finish.indexOf('MTModelDownloadGate.validate(');

@@ -29,6 +29,7 @@ import { useSettingsStatus, useSettingsError } from '../store/hooks.js';
 import settingsModel from './settings-model.js';
 import listenModel from './listen-model.js';
 import * as PackPending from './pack-pending.js';
+import { packRetryShared } from './pack-retry-policy.js';
 import * as MacUpdate from './mac-update.js';
 import { deviceBridgeHost, DISCONNECT, PAIR_HINT, PAIR_LABEL } from './device-bridge-host.js';
 import LearnDialog from '../shared/dialog.jsx';
@@ -191,6 +192,16 @@ export default function SettingsView() {
   const [macUpdate, setMacUpdate] = useState(() => MacUpdate.getUpdateState());
   const [macUpdateAuto, setMacUpdateAuto] = useState(() => MacUpdate.isAutoCheckEnabled());
   useEffect(() => MacUpdate.subscribeUpdateState(setMacUpdate), []);
+  const [packRetryCapped, setPackRetryCapped] = useState(() => packRetryShared().hasCappedPack(Date.now()));
+  useEffect(() => packRetryShared().subscribe(() => {
+    setPackRetryCapped(packRetryShared().hasCappedPack(Date.now()));
+  }), []);
+  function resetPackRetryFromSettings() {
+    packRetryShared().resetManualCap(undefined, Date.now());
+    setPackRetryCapped(false);
+    const manage = $('set-pack-manage');
+    if (manage) manage.click();
+  }
 
   const uiLangNow = useRef('auto');
   const toastTimer = useRef(null);
@@ -2635,6 +2646,15 @@ export default function SettingsView() {
             <button id="set-pack-manage" type="button" className="secondary">{t('langpacks_manage', '管理')}</button>
           </div>
           <p className="note" id="langpacks-tts-state" role="status" aria-live="polite">{t('langpacks_tts_ready', '离线朗读 · 已就绪')}</p>
+          <button
+            id="langpacks-retry-reset"
+            type="button"
+            className="link langpacks-retry-reset"
+            hidden={!packRetryCapped}
+            onClick={resetPackRetryFromSettings}
+          >
+            {t('firstrun_packs_retry_reset_network', '我已切换网络，重新尝试')}
+          </button>
         </div>
       </div>
 

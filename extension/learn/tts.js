@@ -1100,6 +1100,7 @@ var LearnTTS = (() => {
     code = code == null ? '' : String(code);
     // 没有具名码时，5xx 仍然说「语音服务返回了错误」，不冒充额度问题。
     if (!code && status >= 500) code = 'http';
+    if (/^http:[1-5]\d\d$/.test(code)) code = 'http';
     switch (code) {
       // ── 额度码（BEL-230）──────────────────────────────────────────────
       // 此前这五个码全落到 default 的「这句暂时读不出来」，用户只知道 HTTP 402，

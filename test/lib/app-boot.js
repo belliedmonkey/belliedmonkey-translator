@@ -18,7 +18,7 @@ const { makeChrome } = require('../stubs');
 // AppShell renders these sections with `hidden` in the markup. Every other
 // looked-up element is visible by default, like the real document.
 const HIDDEN_BY_DEFAULT = new Set([
-  'signed-out', 'signed-in', 'firstrun-intent', 'firstrun-packs', 'packs-pending', 'packs-skip', 'packs-err',
+  'signed-out', 'signed-in', 'firstrun-intent', 'firstrun-packs', 'packs-pending', 'packs-skip', 'packs-retry-reset', 'packs-err',
 ]);
 
 function makeElement(id) {

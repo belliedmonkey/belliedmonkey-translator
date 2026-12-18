@@ -2566,7 +2566,7 @@
     "message": "อัปโหลดเอกสาร (PDF / Word / รูปภาพ)"
   },
   "doc_privacy": {
-    "message": "เอกสารเก็บอยู่บนอุปกรณ์นี้เท่านั้น — ไม่ซิงก์ ไม่ส่งออก เมื่อแปล ข้อความของหน้าที่คุณเปิดจะถูกส่งไปยังปลายทางการแปลที่คุณตั้งค่าไว้ — ไม่ใช่ทั้งไฟล์ และไม่ส่งตอนอัปโหลด ส่วนรูปภาพและหน้าที่สแกนจะถูกส่งเป็นรูปภาพไปยังปลายทางเดียวกัน เฉพาะเมื่อเอนจินของคุณรองรับรูปภาพ"
+    "message": "เอกสารเก็บอยู่บนอุปกรณ์นี้เท่านั้นและไม่ซิงก์ (จะบันทึกเป็นไฟล์ในเครื่องเฉพาะเมื่อคุณส่งออกด้วยตนเอง) เมื่อแปล ข้อความของหน้าที่คุณเปิดจะถูกส่งไปยังปลายทางการแปลที่คุณตั้งค่าไว้ — ไม่ใช่ทั้งไฟล์ และไม่ส่งตอนอัปโหลด ส่วนรูปภาพและหน้าที่สแกนจะถูกส่งเป็นรูปภาพไปยังปลายทางเดียวกัน เฉพาะเมื่อเอนจินของคุณรองรับรูปภาพ"
   },
   "doc_privacy_grant": {
     "message": "เอกสารเก็บอยู่บนอุปกรณ์นี้เท่านั้น เมื่อแปล หน้าที่คุณเปิดจะผ่านรีเลย์ของเราไปยังผู้ให้บริการโมเดล (ไม่จัดเก็บ ไม่บันทึก) เครดิตฟรีไม่รองรับการรู้จำรูปภาพ — รูปภาพและหน้าที่สแกนต้องใช้ API key ของคุณเอง"
@@ -3618,6 +3618,9 @@
   "firstrun_packs_retry_later_settings": {
     "message": "ลองอีกครั้งภายหลังในการตั้งค่า"
   },
+  "firstrun_packs_retry_reset_network": {
+    "message": "ฉันเปลี่ยนเครือข่ายแล้ว ลองอีกครั้ง"
+  },
   "firstrun_packs_verify_failed": {
     "message": "แพ็กภาษานี้ตรวจสอบไฟล์ไม่ผ่าน (โหลดหรือตรวจสอบค่าสรุปผิดพลาด) จะยังไม่ลองอัตโนมัติอีก ลองใหม่ภายหลังได้ในการตั้งค่า › แพ็กภาษา"
   },
@@ -4459,6 +4462,147 @@
   },
   "mac_update_err_invalid": {
     "message": "ข้อมูลรายการเวอร์ชันไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง"
+  },
+  "doc_export_btn": {
+    "message": "ส่งออก"
+  },
+  "doc_export_title": {
+    "message": "ส่งออกเอกสารสองภาษา"
+  },
+  "doc_export_close": {
+    "message": "ปิด"
+  },
+  "doc_export_cancel": {
+    "message": "ยกเลิก"
+  },
+  "doc_export_local_badge": {
+    "message": "สร้างออฟไลน์ในเครื่อง · อัปโหลด 0 ไบต์"
+  },
+  "doc_export_sec_format": {
+    "message": "1. เลือกรูปแบบไฟล์"
+  },
+  "doc_export_fmt_docx": {
+    "message": "เอกสาร Word"
+  },
+  "doc_export_fmt_docx_desc": {
+    "message": "แก้ไขต่อได้ รักษาหัวข้อ รายการ และตารางที่ผสานเซลล์"
+  },
+  "doc_export_fmt_html": {
+    "message": "เว็บเพจสองภาษาออฟไลน์"
+  },
+  "doc_export_fmt_html_desc": {
+    "message": "ไฟล์เดียวเปิดออฟไลน์ รองรับโหมดสว่าง/มืด และสั่งพิมพ์เป็น PDF ได้"
+  },
+  "doc_export_sec_scope": {
+    "message": "2. ขอบเขตการส่งออก"
+  },
+  "doc_export_pages_summary": {
+    "message": "ทั้งหมด {total} หน้า · แปลแล้ว {done} หน้า"
+  },
+  "doc_export_partial_banner": {
+    "message": "แปลแล้ว {done}/{total} หน้า (หน้า {ranges}): อีก {rest} หน้าที่เหลือจะไม่ถูกละทิ้งเงียบ ๆ กรุณาเลือกขอบเขต:"
+  },
+  "doc_export_none_banner": {
+    "message": "ยังไม่มีหน้าที่แปล (0/{total} หน้า): สามารถส่งออกต้นฉบับทั้งเล่มพร้อมป้ายกำกับ หรือเปิดอ่านเพื่อแปลก่อนได้"
+  },
+  "doc_export_full_banner": {
+    "message": "แปลครบทั้ง {total}/{total} หน้าแล้ว พร้อมส่งออกทั้งเอกสาร"
+  },
+  "doc_export_scope_translated": {
+    "message": "ส่งออกเฉพาะ {done} หน้าที่แปลแล้ว (หน้า {ranges})"
+  },
+  "doc_export_scope_translated_zero": {
+    "message": "ส่งออกเฉพาะหน้าที่แปลแล้ว (ยังไม่มี)"
+  },
+  "doc_export_scope_translated_desc": {
+    "message": "สร้างทันทีในเครื่องโดยไม่มีค่าใช้จ่าย รวมเฉพาะหน้าที่แปลแล้ว"
+  },
+  "doc_export_scope_all": {
+    "message": "ส่งออกทั้งหมด {total} หน้า (เก็บต้นฉบับในหน้าที่ยังไม่แปล)"
+  },
+  "doc_export_scope_all_desc": {
+    "message": "หน้าที่ยังไม่แปลจะเก็บต้นฉบับพร้อมป้าย [ยังไม่ได้แปล] โดยไม่เรียกเอนจินแปลเพิ่ม"
+  },
+  "doc_export_recommended": {
+    "message": "แนะนำ"
+  },
+  "doc_export_sec_content": {
+    "message": "3. รูปแบบเนื้อหา"
+  },
+  "doc_export_mode_bilingual": {
+    "message": "ต้นฉบับ + คำแปล"
+  },
+  "doc_export_mode_tr_only": {
+    "message": "เฉพาะคำแปล"
+  },
+  "doc_export_mode_tr_only_note": {
+    "message": "หมายเหตุ: ย่อหน้าที่ยังไม่แปลจะยังเก็บต้นฉบับพร้อมป้าย [ยังไม่ได้แปล] เพื่อไม่ให้ข้อมูลหาย"
+  },
+  "doc_export_sec_layout": {
+    "message": "4. การจัดวาง HTML"
+  },
+  "doc_export_layout_stacked": {
+    "message": "บน-ล่าง"
+  },
+  "doc_export_layout_split": {
+    "message": "สองคอลัมน์ (ตารางกว้างปรับเป็นบน-ล่างอัตโนมัติ)"
+  },
+  "doc_export_boundary": {
+    "message": "การส่งออกสองภาษาแบบมีโครงสร้าง: รักษาหัวข้อ รายการ และตารางผสานเซลล์ ไม่ใช่การซ้อนทับพิกเซล PDF เดิม"
+  },
+  "doc_export_cta_docx_partial": {
+    "message": "ส่งออก Word (.docx) (หน้า {ranges})"
+  },
+  "doc_export_cta_docx_all": {
+    "message": "ส่งออก Word (.docx) (ทั้งหมด {total} หน้า)"
+  },
+  "doc_export_cta_html_partial": {
+    "message": "ส่งออก HTML (.html) (หน้า {ranges})"
+  },
+  "doc_export_cta_html_all": {
+    "message": "ส่งออก HTML (.html) (ทั้งหมด {total} หน้า)"
+  },
+  "doc_export_running": {
+    "message": "กำลังสร้างไฟล์ในเครื่อง…"
+  },
+  "doc_export_foot_ext": {
+    "message": "สร้างและบันทึกในเครื่องโดยตรง ไม่ส่งผ่านเซิร์ฟเวอร์ใด ๆ"
+  },
+  "doc_export_foot_app": {
+    "message": "สร้างในเครื่องและเปิดหน้าต่างบันทึกหรือแชร์ของระบบ ไม่ส่งผ่านเซิร์ฟเวอร์ใด ๆ"
+  },
+  "doc_export_done": {
+    "message": "ส่งออกแล้ว: {name}"
+  },
+  "doc_export_dismiss": {
+    "message": "รับทราบ"
+  },
+  "doc_export_failed": {
+    "message": "ส่งออกไม่สำเร็จ: {reason}"
+  },
+  "doc_export_retry": {
+    "message": "ลองอีกครั้ง"
+  },
+  "doc_export_try_html": {
+    "message": "ลองส่งออกเป็น .html"
+  },
+  "doc_export_untranslated_tag": {
+    "message": "[ยังไม่ได้แปล]"
+  },
+  "doc_export_page_untranslated": {
+    "message": "หน้า {n} (ยังไม่แปล · เก็บต้นฉบับ)"
+  },
+  "doc_export_scan_unopened": {
+    "message": "[ยังไม่ได้แปล · หน้าสแกนยังไม่ถูกอ่าน]"
+  },
+  "doc_export_meta_line": {
+    "message": "BelliedMonkey แปลภาษา · ส่งออกสองภาษาแบบมีโครงสร้าง (ขอบเขต: {scope}) · ไม่ซ้อนทับพิกเซล PDF"
+  },
+  "doc_export_scope_label_all": {
+    "message": "ทั้งหมด {total} หน้า"
+  },
+  "doc_export_scope_label_partial": {
+    "message": "หน้า {ranges} ({done}/{total} หน้า)"
   },
   "popup_vault_synced": {
     "message": "ซิงก์เครื่องมือแปลจากแอป BelliedMonkey แล้ว"

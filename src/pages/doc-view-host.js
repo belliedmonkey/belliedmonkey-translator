@@ -7,5 +7,6 @@
 // （window.DocView.mount 哑视图 ABI），docs-page.js 的裸全局读取照常。App 侧不走这里：
 // docs-model.js 直接 import ../shared/doc-view.js（组合根直挂，§10.9）。
 import DocView from '../shared/doc-view.js';
+import DocExportDrawer from '../shared/doc-export-drawer.js';
 
-try { window.DocView = DocView; } catch (_) {}
+try { window.DocView = DocView; window.DocExportDrawer = DocExportDrawer; } catch (_) {}

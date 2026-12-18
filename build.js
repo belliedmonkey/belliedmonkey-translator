@@ -1599,11 +1599,15 @@ validateManifest(DIST, isFirefox);
 //   预算 3576 字节），故显式重钉 PIN，未改 BUDGET。
 //   BEL-406: +~4.4KB this PR (request-shape.js × 2 blocks); 3576 over the old budget;
 //   global and firefox both measure 4634673.
-// 2026-12-18 再钉 4805961（BEL-438 Phase 1 W2/W3/W4b 合入 origin/main BEL-443/444 后累计）：
-//   4634673 → 4805961（+171288 字节，× 2 块）：含 12-17 后各波 13 语种 i18n-messages.js
-//   （BEL-424/439/440/441/442/443/444）、BEL-443 request-shape.js 推理目录、以及 BEL-440/442
-//   content-main.js / translation-api.js / engine-state.js / providers.gen.js 正当增长；
-//   越过旧 PIN+150KB 预算 17688 字节，显式重钉 PIN，未改 BUDGET（150KB）。
+// 2026-12-18 再钉 4797521（BEL-435 文档双语导出 13 locale 文案 + 12-17 后累计增长）：4634673 → 4797521，
+//   +162848 字节（其中 BEL-435 仅增 extension/content/i18n-messages.js 47 条 doc_export_* × 13 locale
+//   共 +52892 × 2 块 = +105784 字节，doc-export.js 与 doc-export-drawer.js 均不进 content_scripts；
+//   越过旧 PIN+150KB 预算 9248 字节），显式重钉 PIN，未改 BUDGET。
+//   BEL-435: +105784 bytes this PR (i18n-messages.js +52892 × 2 blocks; 0 bytes from exporter/drawer);
+//   9248 over the old budget; global measures 4797521.
+// 2026-12-18 再钉 4805961（BEL-438 Phase 1 W2/W3/W4b 合入 origin/main BEL-434/435/443/444 后累计）：
+//   4797521 → 4805961（保留 150KB BUDGET，未改 BUDGET）：含 BEL-438 Phase 1 13 语种 i18n-messages.js、
+//   BEL-440/442 content-main.js / translation-api.js / engine-state.js / providers.gen.js 正当增长。
 function contentSyncBytesGate(distDir) {
   const manifest = JSON.parse(fs.readFileSync(path.join(distDir, "manifest.json"), "utf8"));
   let total = 0;

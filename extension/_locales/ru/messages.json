@@ -2741,7 +2741,7 @@
     "message": "Загрузить документ (PDF / Word / изображение)"
   },
   "doc_privacy": {
-    "message": "Документы остаются на этом устройстве — не синхронизируются и не экспортируются. При переводе на настроенную конечную точку отправляется только текст открытой страницы — не весь файл и не при загрузке; изображения и сканы отправляются как изображения туда же, только если ваш движок понимает изображения."
+    "message": "Документы остаются на этом устройстве и не синхронизируются (сохраняются в локальный файл только при ручном экспорте). При переводе на настроенную конечную точку отправляется только текст открытой страницы — не весь файл и не при загрузке; изображения и сканы отправляются как изображения туда же, только если ваш движок понимает изображения."
   },
   "doc_privacy_grant": {
     "message": "Документы остаются на этом устройстве. При переводе открытая страница идёт через наш ретранслятор к провайдеру модели (не хранится, не логируется); бесплатный лимит не распознаёт изображения — для изображений и сканов нужен ваш собственный API-ключ."
@@ -3805,6 +3805,9 @@
   "firstrun_packs_retry_later_settings": {
     "message": "Повторить позже в настройках"
   },
+  "firstrun_packs_retry_reset_network": {
+    "message": "Я сменил сеть — попробовать снова"
+  },
   "firstrun_packs_verify_failed": {
     "message": "Этот языковой пакет не прошёл проверку файлов (ошибка загрузки или контрольной суммы). Пока он не будет повторяться автоматически; можно попробовать позже в «Настройки › Языковые пакеты»."
   },
@@ -4646,6 +4649,147 @@
   },
   "mac_update_err_invalid": {
     "message": "Неверный формат манифеста обновлений. Повторите попытку."
+  },
+  "doc_export_btn": {
+    "message": "Экспорт"
+  },
+  "doc_export_title": {
+    "message": "Экспорт двуязычного документа"
+  },
+  "doc_export_close": {
+    "message": "Закрыть"
+  },
+  "doc_export_cancel": {
+    "message": "Отмена"
+  },
+  "doc_export_local_badge": {
+    "message": "Локально офлайн · 0 байт в сеть"
+  },
+  "doc_export_sec_format": {
+    "message": "1. Формат экспорта"
+  },
+  "doc_export_fmt_docx": {
+    "message": "Документ Word"
+  },
+  "doc_export_fmt_docx_desc": {
+    "message": "Редактируемый файл; сохраняет заголовки, списки и объединённые таблицы."
+  },
+  "doc_export_fmt_html": {
+    "message": "Офлайн-страница HTML"
+  },
+  "doc_export_fmt_html_desc": {
+    "message": "Один автономный файл; светлая/тёмная тема и чистая печать в PDF."
+  },
+  "doc_export_sec_scope": {
+    "message": "2. Диапазон экспорта"
+  },
+  "doc_export_pages_summary": {
+    "message": "Всего {total} стр. · переведено {done}"
+  },
+  "doc_export_partial_banner": {
+    "message": "Переведено только {done}/{total} стр. (стр. {ranges}): оставшиеся {rest} стр. не будут молча потеряны. Выберите диапазон:"
+  },
+  "doc_export_none_banner": {
+    "message": "Пока не переведено ни одной страницы (0/{total}): можно экспортировать весь оригинал с пометкой или сначала открыть страницы."
+  },
+  "doc_export_full_banner": {
+    "message": "Все {total}/{total} стр. переведены и готовы к экспорту."
+  },
+  "doc_export_scope_translated": {
+    "message": "Только переведённые {done} стр. (стр. {ranges})"
+  },
+  "doc_export_scope_translated_zero": {
+    "message": "Только переведённые страницы (пока нет)"
+  },
+  "doc_export_scope_translated_desc": {
+    "message": "Мгновенная локальная сборка только переведённых страниц."
+  },
+  "doc_export_scope_all": {
+    "message": "Весь документ ({total} стр., непереведённые — оригинал)"
+  },
+  "doc_export_scope_all_desc": {
+    "message": "На непереведённых страницах сохраняется оригинал с меткой [Не переведено], без вызова движка."
+  },
+  "doc_export_recommended": {
+    "message": "Рекомендуется"
+  },
+  "doc_export_sec_content": {
+    "message": "3. Содержимое"
+  },
+  "doc_export_mode_bilingual": {
+    "message": "Оригинал + перевод"
+  },
+  "doc_export_mode_tr_only": {
+    "message": "Только перевод"
+  },
+  "doc_export_mode_tr_only_note": {
+    "message": "Примечание: непереведённые абзацы всё равно сохраняют оригинал с меткой [Не переведено]."
+  },
+  "doc_export_sec_layout": {
+    "message": "4. Макет HTML"
+  },
+  "doc_export_layout_stacked": {
+    "message": "Сверху вниз"
+  },
+  "doc_export_layout_split": {
+    "message": "В две колонки (таблицы сверху вниз)"
+  },
+  "doc_export_boundary": {
+    "message": "Структурированный экспорт: сохраняет заголовки, списки и объединённые ячейки без попиксельной вёрстки PDF."
+  },
+  "doc_export_cta_docx_partial": {
+    "message": "Экспорт Word (.docx) (стр. {ranges})"
+  },
+  "doc_export_cta_docx_all": {
+    "message": "Экспорт Word (.docx) (все {total} стр.)"
+  },
+  "doc_export_cta_html_partial": {
+    "message": "Экспорт HTML (.html) (стр. {ranges})"
+  },
+  "doc_export_cta_html_all": {
+    "message": "Экспорт HTML (.html) (все {total} стр.)"
+  },
+  "doc_export_running": {
+    "message": "Локальная сборка файла…"
+  },
+  "doc_export_foot_ext": {
+    "message": "Создаётся и сохраняется локально — на сервер ничего не отправляется."
+  },
+  "doc_export_foot_app": {
+    "message": "Создаётся локально и передаётся в системное окно сохранения/поделиться — на сервер ничего не отправляется."
+  },
+  "doc_export_done": {
+    "message": "Экспортировано: {name}"
+  },
+  "doc_export_dismiss": {
+    "message": "Понятно"
+  },
+  "doc_export_failed": {
+    "message": "Ошибка экспорта: {reason}"
+  },
+  "doc_export_retry": {
+    "message": "Повторить"
+  },
+  "doc_export_try_html": {
+    "message": "Экспорт в .html"
+  },
+  "doc_export_untranslated_tag": {
+    "message": "[Не переведено]"
+  },
+  "doc_export_page_untranslated": {
+    "message": "Страница {n} (не переведена · оригинал)"
+  },
+  "doc_export_scan_unopened": {
+    "message": "[Не переведено · скан не распознан]"
+  },
+  "doc_export_meta_line": {
+    "message": "BelliedMonkey Translator · Структурированный экспорт (Диапазон: {scope}) · Без наложения PDF"
+  },
+  "doc_export_scope_label_all": {
+    "message": "Все {total} стр."
+  },
+  "doc_export_scope_label_partial": {
+    "message": "Стр. {ranges} ({done}/{total} стр.)"
   },
   "popup_vault_synced": {
     "message": "Движок синхронизирован из приложения BelliedMonkey"

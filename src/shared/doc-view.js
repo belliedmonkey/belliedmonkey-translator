@@ -108,6 +108,17 @@ const DocView = (() => {
       .docv-vision-actions { flex-direction:column; align-items:stretch; }
       .docv-vision-actions button { width:100%; }
     }
+    .docv-export-btn { min-height:44px; padding:0 13px; border-radius:999px; border:1.5px solid var(--accent, #ac6231); background:var(--section-bg, #f9f4ed); color:var(--accent-deep, #8c491a); font-weight:600; font-size:.88em; display:inline-flex; align-items:center; gap:6px; width:auto; white-space:nowrap; cursor:pointer; }
+    .docv-export-pill { font-size:.78em; font-weight:700; padding:2px 7px; border-radius:999px; background:var(--accent-track, #ffe1d0); color:var(--accent-deep, #8c491a); font-variant-numeric:tabular-nums; }
+    .docv-export-pill.ok { background:var(--sage-light, #e1eecc); color:var(--sage-text, #3d472b); }
+    .docv-kbd { display:none; font-size:.75em; font-weight:600; padding:1px 6px; border-radius:6px; border:1px solid var(--border, #dcd3c4); background:var(--card-bg, #ffffff); color:var(--text-secondary, #6a6255); font-family:inherit; }
+    .docv-toast { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 13px; border-radius:12px; font-size:.88em; background:var(--section-bg, #f9f4ed); border:1.5px solid var(--sage, #728157); color:var(--sage-text, #3d472b); }
+    .docv-toast button { width:auto; min-height:36px; padding:4px 12px; border-radius:999px; border:1px solid currentColor; background:transparent; color:inherit; font-size:.85em; font-weight:600; cursor:pointer; }
+    @media (min-width: 720px) and (hover: hover) and (pointer: fine) {
+      .docv-kbd { display:inline-flex; align-items:center; }
+      .docv-export-btn:hover:not(:disabled) { background:var(--accent, #ac6231); color:#ffffff; }
+      .docv-export-btn:hover:not(:disabled) .docv-export-pill { background:rgba(255,255,255,0.22); color:#ffffff; }
+    }
   `;
   let styled = false;
   function injectStyle(doc) { if (styled || !doc) return; const s = doc.createElement('style'); s.textContent = STYLE; doc.head.appendChild(s); styled = true; }
@@ -122,7 +133,16 @@ const DocView = (() => {
     let settingsCache = null;
     let pdfWarmed = false;
     let uploading = false;
+    let activeDrawer = null;
+    let toastTimer = null;
     async function settings() { settingsCache = await deps.readSettings(); return settingsCache; }
+    function closeExportDrawer() {
+      if (activeDrawer && typeof activeDrawer.close === 'function') {
+        const d = activeDrawer;
+        activeDrawer = null;
+        d.close();
+      }
+    }
     function warmPdfJs() {
       if (pdfWarmed || typeof deps.pdfjs !== 'function') return;
       const run = () => {
@@ -146,6 +166,7 @@ const DocView = (() => {
     let listGen = 0;
     async function showList(msg, bad) {
       const gen = ++listGen;
+      closeExportDrawer();
       stopEngine();
       state.view = 'list'; state.doc = null;
       const s = await settings();
@@ -164,7 +185,7 @@ const DocView = (() => {
         ? t('doc_privacy_grant_vision', '文档只保存在本机。翻译时按你点开的页经我们的中继发往模型提供方（不保存、不记录）；图片与扫描页仅在你确认后经中继发往视觉模型识别，同样不保存、不记录。')
         : grantOn
           ? t('doc_privacy_grant', '文档只保存在本机。翻译时按你点开的页发往我们的中继再到模型提供方（不保存、不记录）；免费额度不识别图片 —— 图片和扫描页要用你自己的 API key。')
-          : t('doc_privacy', '文档只保存在本机，不同步、不导出。翻译时，文档的文字按你点开的页发往你配置的翻译端点 —— 不是整份，也不是打开就发；图片与扫描页以图片形式发往同一端点识别，只在你的引擎支持识别图片时。'));
+          : t('doc_privacy', '文档只保存在本机，不同步（仅在你手动导出时保存为本机文件）。翻译时，文档的文字按你点开的页发往你配置的翻译端点 —— 不是整份，也不是打开就发；图片与扫描页以图片形式发往同一端点识别，只在你的引擎支持识别图片时。'));
       priv.id = 'docv-privacy';
       wrap.append(priv);
       const m = el('p', 'docv-msg' + (bad ? ' bad' : ''), msg || ''); m.id = 'docv-msg'; m.hidden = !msg; wrap.append(m);
@@ -225,6 +246,7 @@ const DocView = (() => {
 
     // ── 打开一份文档 ────────────────────────────────────────────────────
     async function openDoc(id, page) {
+      closeExportDrawer();
       stopEngine();
       const rec = await deps.store.get(id);
       if (!rec) { showList(t('doc_missing', '这份文档已不在本机。'), true); return; }
@@ -267,7 +289,18 @@ const DocView = (() => {
       sel.value = state.doc.lang || '';
       sel.addEventListener('change', async () => { state.doc.lang = sel.value; try { await deps.store.put(state.doc); } catch (_) {} });
       langBox.append(sel);
-      top.append(back, title, el('span', 'spacer'), langBox);
+      const exportBtn = el('button', 'docv-export-btn');
+      exportBtn.id = 'docv-export';
+      exportBtn.type = 'button';
+      exportBtn.setAttribute('aria-haspopup', 'dialog');
+      const exportLbl = el('span', '', t('doc_export_btn', '导出'));
+      const exportPill = el('span', 'docv-export-pill', '0/' + String((state.reader && state.reader.pages) || (state.doc && state.doc.pages) || 1));
+      exportPill.id = 'docv-export-pill';
+      const exportKbd = el('kbd', 'docv-kbd', '\u2318E');
+      exportKbd.setAttribute('aria-hidden', 'true');
+      exportBtn.append(exportLbl, exportPill, exportKbd);
+      exportBtn.addEventListener('click', () => { openExportDrawer(); });
+      top.append(back, title, el('span', 'spacer'), langBox, exportBtn);
       const pager = el('div', 'docv-pager'); pager.id = 'docv-pager';
       const prev = el('button', '', '‹ ' + t('doc_prev', '上一页')); prev.id = 'docv-prev'; prev.type = 'button';
       const next = el('button', '', t('doc_next', '下一页') + ' ›'); next.id = 'docv-next'; next.type = 'button';
@@ -276,10 +309,169 @@ const DocView = (() => {
       prev.addEventListener('click', () => gotoPage(state.cur - 1));
       next.addEventListener('click', () => gotoPage(state.cur + 1));
       pager.append(prev, pos, next, stat);
+      const toast = el('div', 'docv-toast'); toast.id = 'docv-toast'; toast.hidden = true;
+      const toastTxt = el('span', ''); toastTxt.id = 'docv-toast-txt';
+      const toastClose = el('button', '', t('doc_export_dismiss', '知道了')); toastClose.type = 'button';
+      toastClose.addEventListener('click', () => { toast.hidden = true; });
+      toast.append(toastTxt, toastClose);
       const msg = el('p', 'docv-msg'); msg.id = 'docv-page-msg'; msg.hidden = true;
       const page = el('div', 'docv-page'); page.id = 'docv-page';
-      wrap.append(top, pager, msg, page);
-      shell = { prev, next, pos, stat, msg, page };
+      wrap.append(top, pager, toast, msg, page);
+      shell = { prev, next, pos, stat, msg, page, exportBtn, exportPill, toast, toastTxt };
+    }
+
+    // ── 本地双语导出（domain-design §2.5 规则 7，BEL-435）────────────────────
+    function hasAnyTr(arr) {
+      return Array.isArray(arr) && arr.some((x) => String(x || '').trim().length > 0);
+    }
+    async function loadCachedPagesMap() {
+      const map = new Map();
+      if (!state.doc) return map;
+      const total = (state.reader && state.reader.pages) || state.doc.pages || 1;
+      try {
+        if (deps.store && typeof deps.store.listPages === 'function') {
+          const all = await deps.store.listPages(state.doc.id);
+          for (const rec of all || []) if (rec && rec.n) map.set(Number(rec.n), rec);
+        } else if (deps.store && typeof deps.store.getPage === 'function') {
+          for (let n = 1; n <= total; n++) {
+            const rec = await deps.store.getPage(state.doc.id, n);
+            if (rec) map.set(n, rec);
+          }
+        }
+      } catch (_) {}
+      // Merge freshest in-memory current page translations so <600ms debounce never drops latest units
+      if (state.cur && state.pageBlocks) {
+        const prev = map.get(state.cur) || {};
+        const liveTr = state.units.map((u) => (u && u.tr) || '');
+        const mergedTr = hasAnyTr(liveTr) ? liveTr : (prev.tr || []);
+        map.set(state.cur, Object.assign({}, prev, { n: state.cur, paras: state.pageBlocks, tr: mergedTr }));
+      }
+      return map;
+    }
+    async function refreshExportBadge() {
+      if (!shell || !shell.exportPill || !state.doc) return;
+      const total = Math.max(1, (state.reader && state.reader.pages) || state.doc.pages || 1);
+      const map = await loadCachedPagesMap();
+      if (!shell || !shell.exportPill) return;
+      let done = 0;
+      for (let n = 1; n <= total; n++) {
+        const rec = map.get(n);
+        if (rec && hasAnyTr(rec.tr)) done += 1;
+      }
+      shell.exportPill.textContent = done + '/' + total;
+      shell.exportPill.classList.toggle('ok', done >= total);
+    }
+    function showExportToast(filename) {
+      if (!shell || !shell.toast || !shell.toastTxt) return;
+      shell.toastTxt.textContent = t('doc_export_done', '已导出：{name}').replace('{name}', String(filename || ''));
+      shell.toast.hidden = false;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { if (shell && shell.toast) shell.toast.hidden = true; toastTimer = null; }, 6000);
+    }
+    function exportLabels() {
+      return {
+        metaLine: t('doc_export_meta_line', '大肚猴翻译 · 结构化双语对照导出（范围：{scope}）· 不含原 PDF 逐像素套版'),
+        pageHeading: t('doc_page_n', '第 {n} 页'),
+        pageUntranslated: t('doc_export_page_untranslated', '第 {n} 页（未翻译 · 保留原文）'),
+        untranslatedTag: t('doc_export_untranslated_tag', '[尚未翻译]'),
+        scanUnopened: t('doc_export_scan_unopened', '[尚未翻译 · 扫描页暂未识别]'),
+        regionHeader: t('doc_region_header', '页眉'),
+        regionFooter: t('doc_region_footer', '页脚'),
+        scopeAll: t('doc_export_scope_label_all', '全篇 {total} 页'),
+        scopePartial: t('doc_export_scope_label_partial', '第 {ranges} 页（共 {done}/{total} 页）'),
+        boundary: t('doc_export_boundary', '结构化双语对照导出：保留标题、列表与合并单元格表格；不进行原 PDF 逐像素套版。'),
+      };
+    }
+    async function saveExportBlob(payload) {
+      const BlobCtor = typeof Blob !== 'undefined' ? Blob : null;
+      const UrlObj = typeof URL !== 'undefined' ? URL : null;
+      if (!BlobCtor || !UrlObj || typeof UrlObj.createObjectURL !== 'function') {
+        return { ok: false, canceled: false, code: 'no_blob', message: 'Blob download unavailable' };
+      }
+      const blob = new BlobCtor([payload.bytes], { type: payload.mime });
+      const href = UrlObj.createObjectURL(blob);
+      const a = el('a');
+      a.href = href;
+      a.download = payload.filename;
+      a.style.display = 'none';
+      if (doc.body && doc.body.appendChild) doc.body.appendChild(a);
+      try { a.click(); } finally {
+        if (a.remove) a.remove();
+        setTimeout(() => { try { UrlObj.revokeObjectURL(href); } catch (_) {} }, 1500);
+      }
+      return { ok: true, filename: payload.filename };
+    }
+    async function openExportDrawer() {
+      if (state.view !== 'doc' || !state.doc || !state.reader || activeDrawer) return;
+      const drawerMod = deps.exportDrawer
+        || (typeof DocExportDrawer !== 'undefined' ? DocExportDrawer : null)
+        || (typeof window !== 'undefined' ? window.DocExportDrawer : null);
+      const exporter = deps.exporter
+        || (typeof DocExport !== 'undefined' ? DocExport : null)
+        || (typeof window !== 'undefined' ? window.DocExport : null);
+      if (!drawerMod || !exporter) return;
+
+      const total = Math.max(1, state.reader.pages || state.doc.pages || 1);
+      const map = await loadCachedPagesMap();
+      const translatedPages = [];
+      for (let n = 1; n <= total; n++) {
+        const rec = map.get(n);
+        if (rec && hasAnyTr(rec.tr)) translatedPages.push(n);
+      }
+      if (state.view !== 'doc' || !state.doc) return;
+
+      activeDrawer = drawerMod.open({
+        doc,
+        title: state.doc.title || '',
+        totalPages: total,
+        translatedPages,
+        hostKind: deps.hostKind || 'ext',
+        t,
+        formatPageRanges: exporter.formatPageRanges,
+        onClose: () => { activeDrawer = null; },
+        onDone: (res) => { showExportToast((res && res.filename) || ''); },
+        onExport: async (choice) => {
+          const freshMap = await loadCachedPagesMap();
+          const targetNums = choice.scope === 'translated'
+            ? translatedPages.slice()
+            : Array.from({ length: total }, (_, i) => i + 1);
+          const pagesForExport = [];
+          for (const n of targetNums) {
+            const cached = freshMap.get(n);
+            if (cached && Array.isArray(cached.paras)) {
+              pagesForExport.push({
+                n,
+                blocks: cached.paras,
+                tr: cached.tr || [],
+                translated: hasAnyTr(cached.tr),
+              });
+            } else {
+              // Pure-local parse only — NEVER calls translate() or ocr() (Rule 4)
+              let blocks = [];
+              try { blocks = await state.reader.textOf(n); } catch (_) { blocks = []; }
+              const unopenedScan = !blocks.length && !!state.reader.imageOf;
+              pagesForExport.push({ n, blocks, tr: [], translated: false, unopenedScan });
+            }
+          }
+          const uiLang = (settingsCache && settingsCache.uiLang) || 'zh-CN';
+          const buildOpts = {
+            scope: choice.scope,
+            mode: choice.mode,
+            htmlLayout: choice.htmlLayout,
+            totalPages: total,
+            translatedPages,
+            lang: uiLang,
+            labels: exportLabels(),
+          };
+          const artifact = choice.format === 'html'
+            ? exporter.buildHtml(state.doc, pagesForExport, buildOpts)
+            : await exporter.buildDocx(state.doc, pagesForExport, buildOpts);
+          const saveFn = typeof deps.saveExport === 'function' ? deps.saveExport : saveExportBlob;
+          const saved = await saveFn({ filename: artifact.filename, mime: artifact.mime, bytes: artifact.bytes });
+          if (saved && saved.ok) return Object.assign({ filename: artifact.filename }, saved);
+          return saved || { ok: false, canceled: false, message: 'save failed' };
+        },
+      });
     }
 
     // ── 翻页：只有当前页（+ 可选下一页）进 selectActive ───────────────────
@@ -305,6 +497,7 @@ const DocView = (() => {
       state.doc.lastPage = n; try { await deps.store.touch(state.doc.id, { lastPage: n }); } catch (_) {}
       if (!units) return;   // 页级提示或 V1 识图确认卡已经显示
       startEngine(units, s);
+      refreshExportBadge();
       // 预取下一页：只解析，不翻译（翻译由 selectActive 决定；默认关）；未授权识图时不静默发图
       if (s.docPrefetch && n < reader.pages) {
         state.prefetching = true;
@@ -627,7 +820,7 @@ const DocView = (() => {
         else { r.tr.textContent = t('doc_translating', '⏳ 翻译中…'); r.tr.className = 'tr pending'; }
       }
       if (!hasPending && state.retryTimer) { clearTimeout(state.retryTimer); state.retryTimer = null; }
-      if (changed) persistTr(s);
+      if (changed) { persistTr(s); refreshExportBadge(); }
     }
     let persistTimer = null;
     function persistTr(s) {
@@ -660,8 +853,22 @@ const DocView = (() => {
       }
     }
 
+    if (doc && typeof doc.addEventListener === 'function') {
+      doc.addEventListener('keydown', (e) => {
+        if (!e || state.view !== 'doc' || !state.doc || activeDrawer) return;
+        if (container && container.isConnected === false) return;
+        if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+        if (String(e.key || '').toLowerCase() !== 'e') return;
+        const tgt = e.target;
+        const tag = tgt && tgt.tagName ? String(tgt.tagName).toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+        e.preventDefault();
+        openExportDrawer();
+      });
+    }
+
     showList();
-    return { showList, openDoc, upload, state };
+    return { showList, openDoc, upload, openExportDrawer, state };
   }
 
   return { mount, wideTableReadingPage };

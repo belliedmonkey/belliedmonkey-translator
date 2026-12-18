@@ -226,6 +226,7 @@ function AppShell() {
         <p className="note" id="packs-err" hidden></p>
         <button id="packs-manage-back" type="button" className="link" hidden></button>
         <button id="packs-go" type="button"></button>
+        <button id="packs-retry-reset" type="button" className="link packs-retry-reset" hidden></button>
         <button id="packs-skip" type="button" className="link" hidden></button>
         <input type="hidden" id="packs-my-lang" />
         <input type="hidden" id="packs-other-lang" />

@@ -2574,7 +2574,7 @@
     "message": "दस्तावेज़ अपलोड करें (PDF / Word / छवि)"
   },
   "doc_privacy": {
-    "message": "दस्तावेज़ इसी डिवाइस पर रहते हैं — न सिंक, न एक्सपोर्ट। अनुवाद के समय सिर्फ़ खोले गए पेज का टेक्स्ट आपके सेट किए अनुवाद एंडपॉइंट पर जाता है — पूरी फ़ाइल नहीं, अपलोड पर भी नहीं; छवियाँ और स्कैन पेज छवि के रूप में उसी एंडपॉइंट पर जाते हैं, सिर्फ़ तब जब आपका इंजन छवियाँ समझता हो।"
+    "message": "दस्तावेज़ इसी डिवाइस पर रहते हैं और कभी सिंक नहीं होते (केवल आपके मैन्युअल एक्सपोर्ट करने पर लोकल फ़ाइल के रूप में सहेजे जाते हैं)। अनुवाद के समय सिर्फ़ खोले गए पेज का टेक्स्ट आपके सेट किए अनुवाद एंडपॉइंट पर जाता है — पूरी फ़ाइल नहीं, अपलोड पर भी नहीं; छवियाँ और स्कैन पेज छवि के रूप में उसी एंडपॉइंट पर जाते हैं, सिर्फ़ तब जब आपका इंजन छवियाँ समझता हो।"
   },
   "doc_privacy_grant": {
     "message": "दस्तावेज़ इसी डिवाइस पर रहते हैं। अनुवाद के समय खोला गया पेज हमारे रिले से होकर मॉडल प्रदाता तक जाता है (न सहेजा, न लॉग किया जाता); मुफ़्त क्रेडिट छवियाँ नहीं पहचानता — छवियों और स्कैन पेजों के लिए आपकी अपनी API key चाहिए।"
@@ -3638,6 +3638,9 @@
   "firstrun_packs_retry_later_settings": {
     "message": "बाद में सेटिंग्स में फिर कोशिश करें"
   },
+  "firstrun_packs_retry_reset_network": {
+    "message": "मैंने नेटवर्क बदल लिया है — फिर से कोशिश करें"
+  },
   "firstrun_packs_verify_failed": {
     "message": "इस भाषा पैक की फ़ाइल जाँच विफल रही (लोड या चेकसम विफल)। अभी इसे अपने आप दोबारा नहीं आज़माया जाएगा; आप बाद में सेटिंग्स › भाषा पैक में फिर कोशिश कर सकते हैं।"
   },
@@ -4479,6 +4482,147 @@
   },
   "mac_update_err_invalid": {
     "message": "अपडेट मैनिफ़ेस्ट अमान्य है। कृपया फिर प्रयास करें।"
+  },
+  "doc_export_btn": {
+    "message": "एक्सपोर्ट"
+  },
+  "doc_export_title": {
+    "message": "द्विभाषी दस्तावेज़ एक्सपोर्ट करें"
+  },
+  "doc_export_close": {
+    "message": "बंद करें"
+  },
+  "doc_export_cancel": {
+    "message": "रद्द करें"
+  },
+  "doc_export_local_badge": {
+    "message": "ऑफ़लाइन लोकल निर्माण · 0 बाइट अपलोड"
+  },
+  "doc_export_sec_format": {
+    "message": "1. एक्सपोर्ट फ़ॉर्मैट चुनें"
+  },
+  "doc_export_fmt_docx": {
+    "message": "Word दस्तावेज़"
+  },
+  "doc_export_fmt_docx_desc": {
+    "message": "संपादन योग्य; शीर्षक, सूची और मर्ज की गई तालिकाएँ सुरक्षित रहती हैं।"
+  },
+  "doc_export_fmt_html": {
+    "message": "ऑफ़लाइन द्विभाषी HTML"
+  },
+  "doc_export_fmt_html_desc": {
+    "message": "एकल ऑफ़लाइन फ़ाइल; लाइट/डार्क थीम और साफ़ PDF प्रिंट।"
+  },
+  "doc_export_sec_scope": {
+    "message": "2. एक्सपोर्ट सीमा"
+  },
+  "doc_export_pages_summary": {
+    "message": "कुल {total} पेज · अनुवादित {done} पेज"
+  },
+  "doc_export_partial_banner": {
+    "message": "अभी केवल {done}/{total} पेज अनुवादित हैं (पेज {ranges}): बाकी {rest} पेज चुपचाप नहीं हटाए जाएँगे। सीमा चुनें:"
+  },
+  "doc_export_none_banner": {
+    "message": "अभी कोई पेज अनुवादित नहीं है (0/{total}): आप बिना अनुवाद चिह्न के पूरा मूल पाठ एक्सपोर्ट कर सकते हैं या पहले पेज पढ़ सकते हैं।"
+  },
+  "doc_export_full_banner": {
+    "message": "सभी {total}/{total} पेज अनुवादित हैं और एक्सपोर्ट के लिए तैयार हैं।"
+  },
+  "doc_export_scope_translated": {
+    "message": "केवल अनुवादित {done} पेज एक्सपोर्ट करें (पेज {ranges})"
+  },
+  "doc_export_scope_translated_zero": {
+    "message": "केवल अनुवादित पेज एक्सपोर्ट करें (अभी कोई नहीं)"
+  },
+  "doc_export_scope_translated_desc": {
+    "message": "तुरंत लोकल एक्सपोर्ट, केवल अनुवादित पेजों के साथ।"
+  },
+  "doc_export_scope_all": {
+    "message": "सभी {total} पेज एक्सपोर्ट करें (शेष पेजों पर मूल पाठ रखें)"
+  },
+  "doc_export_scope_all_desc": {
+    "message": "बिना अनुवाद वाले पेजों पर मूल पाठ [अभी अनुवादित नहीं] चिह्न के साथ रहेगा; अनुवाद इंजन नहीं चलेगा।"
+  },
+  "doc_export_recommended": {
+    "message": "अनुशंसित"
+  },
+  "doc_export_sec_content": {
+    "message": "3. द्विभाषी सामग्री"
+  },
+  "doc_export_mode_bilingual": {
+    "message": "मूल + अनुवाद"
+  },
+  "doc_export_mode_tr_only": {
+    "message": "केवल अनुवाद"
+  },
+  "doc_export_mode_tr_only_note": {
+    "message": "नोट: बिना अनुवाद वाले पैराग्राफ़ भी [अभी अनुवादित नहीं] के साथ मूल पाठ रखते हैं ताकि कुछ भी न छूटे।"
+  },
+  "doc_export_sec_layout": {
+    "message": "4. HTML लेआउट"
+  },
+  "doc_export_layout_stacked": {
+    "message": "ऊपर-नीचे"
+  },
+  "doc_export_layout_split": {
+    "message": "दो कॉलम (चौड़ी तालिकाएँ अपने आप ऊपर-नीचे)"
+  },
+  "doc_export_boundary": {
+    "message": "संरचित द्विभाषी एक्सपोर्ट: शीर्षक, सूची और मर्ज सेल सुरक्षित रहते हैं; मूल PDF पिक्सेल ओवरले नहीं।"
+  },
+  "doc_export_cta_docx_partial": {
+    "message": "Word (.docx) एक्सपोर्ट करें (पेज {ranges})"
+  },
+  "doc_export_cta_docx_all": {
+    "message": "Word (.docx) एक्सपोर्ट करें (सभी {total} पेज)"
+  },
+  "doc_export_cta_html_partial": {
+    "message": "HTML (.html) एक्सपोर्ट करें (पेज {ranges})"
+  },
+  "doc_export_cta_html_all": {
+    "message": "HTML (.html) एक्सपोर्ट करें (सभी {total} पेज)"
+  },
+  "doc_export_running": {
+    "message": "लोकल एक्सपोर्ट फ़ाइल बन रही है…"
+  },
+  "doc_export_foot_ext": {
+    "message": "डिवाइस पर ही बनकर सहेजी जाती है — किसी सर्वर पर नहीं भेजी जाती।"
+  },
+  "doc_export_foot_app": {
+    "message": "डिवाइस पर बनकर सिस्टम सेव या शेयर शीट में खुलती है — किसी सर्वर पर नहीं भेजी जाती।"
+  },
+  "doc_export_done": {
+    "message": "एक्सपोर्ट हुआ: {name}"
+  },
+  "doc_export_dismiss": {
+    "message": "ठीक है"
+  },
+  "doc_export_failed": {
+    "message": "एक्सपोर्ट विफल: {reason}"
+  },
+  "doc_export_retry": {
+    "message": "पुनः प्रयास करें"
+  },
+  "doc_export_try_html": {
+    "message": "इसके बजाय .html एक्सपोर्ट करें"
+  },
+  "doc_export_untranslated_tag": {
+    "message": "[अभी अनुवादित नहीं]"
+  },
+  "doc_export_page_untranslated": {
+    "message": "पेज {n} (अनुवादित नहीं · मूल पाठ रखा गया)"
+  },
+  "doc_export_scan_unopened": {
+    "message": "[अभी अनुवादित नहीं · स्कैन पेज पहचाना नहीं गया]"
+  },
+  "doc_export_meta_line": {
+    "message": "BelliedMonkey अनुवादक · संरचित द्विभाषी एक्सपोर्ट (सीमा: {scope}) · PDF ओवरले नहीं"
+  },
+  "doc_export_scope_label_all": {
+    "message": "सभी {total} पेज"
+  },
+  "doc_export_scope_label_partial": {
+    "message": "पेज {ranges} ({done}/{total} पेज)"
   },
   "popup_vault_synced": {
     "message": "BelliedMonkey ऐप से अनुवाद इंजन सिंक हो गया"
