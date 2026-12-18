@@ -28,6 +28,13 @@
       "other": { "china": "intl", "global": "cn" },
       "response": "302"
     },
+    "sherpa-onnx-whisper-small-8lang-bel413-v1.zip": {
+      "kind": "whisper",
+      "handle": "/models/sherpa-onnx-whisper-small-8lang-bel413-v1.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
     "silero_vad.onnx": {
       "kind": "vad",
       "handle": "/models/silero_vad.onnx",

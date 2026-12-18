@@ -9,6 +9,9 @@
 import Foundation
 import AVFoundation
 import CryptoKit
+#if os(iOS)
+import UIKit
+#endif
 #if canImport(SherpaOnnx)
 import SherpaOnnx
 import SherpaOnnxC
@@ -109,6 +112,23 @@ final class MTE1SenseVoice {
     private var reco: Reco?
     /// 避免 ensureReady 多次进入时并行开多条下载。
     private var downloading = false
+
+    private init() {
+#if os(iOS)
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] _ in
+            self?.unload()
+        }
+#endif
+    }
+
+    /// 显式释放驻留内存（Single-Offline-ASR-in-RAM 不变量：Pack B 加载前及系统内存告警时调用）。
+    func unload() {
+        reco = nil
+    }
     private var root: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("mt-sensevoice", isDirectory: true)
@@ -151,6 +171,8 @@ final class MTE1SenseVoice {
             return false
         }
         if reco != nil { return true }
+        // Single-Offline-ASR-in-RAM：加载 Pack A 前先释放 Pack B，防 iOS jetsam。
+        MTE1Whisper.shared.unload()
         let d = root.appendingPathComponent(m.dir, isDirectory: true)
         let sv = sherpaOnnxOfflineSenseVoiceModelConfig(
             model: d.appendingPathComponent(m.model).path,
