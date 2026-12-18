@@ -39,7 +39,7 @@ import * as TelemetrySession from './telemetry-session.js';   // BEL-223/225/226
 import * as GrantFirstValue from './grant-first-value.js'; // BEL-342 陪跑停掉 / 离开收口
 import { makeListenRescueObs } from './listen-rescue-obs.js'; // 听译救援旁证 listen_rescue_obs
 import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, packTierFromAttempts, createVadRepairBudget } from './pack-unit.js';   // BEL-290：两处裸 ensureVad 的 start→ok/fail；BEL-328：VAD 换源 tier
-import { packRetryShared, packFailureReason } from './pack-retry-policy.js';   // BEL-326：冷却/24h 上限（与首启包屏同一份规则）
+import { packRetryShared, packFailureReason, isPackRetryCapCode } from './pack-retry-policy.js';   // BEL-326 / BEL-434：冷却/24h 上限与自助解封
 import * as PackPending from './pack-pending.js';   // BEL-269：跳过包屏后入口必须说「包未就绪」
 import { createHalt, meterText, failSurface } from './n26-session.js';
 import * as Quota from '../shared/quota.js';   // P1-1：余额的唯一运行时来源（刷新 / stale / 同口径）
@@ -2192,6 +2192,18 @@ const listenModel = (() => {
     }
     nextAttemptSource = 'user';
     warmPacks();
+  }
+  async function resetPackRetryAndRetry() {
+    if (prep.running) return;
+    const pending = [];
+    if (!prep.assets.vad) pending.push('vad');
+    if (!prep.assets.lid) pending.push('lid');
+    for (const code of pairLangs()) {
+      if (!prep.assets.asr[code]) pending.push('asr_' + C.baseCode(code));
+    }
+    if (prep.failedPackId && pending.indexOf(prep.failedPackId) < 0) pending.push(prep.failedPackId);
+    packRetry.resetManualCap(pending.length ? pending : undefined, Date.now());
+    await retryPacks();
   }
   /** 点一下：开 / 停收音（改稿 D 的核心）。返回 false = 没接（字幕模式 / 设备不支持 / 这一侧还没下好）。 */
   function pttToggle(side) {
@@ -5227,6 +5239,24 @@ const listenModel = (() => {
     if (bridged() && NativeAudio.micPermRead) NativeAudio.micPermRead();
     // tick（尖刺 S3）：主窗口隐藏时页面计时器被钳到 1 Hz，时钟改吃原生每 250 ms 一条的 tick
     if (bridged() && NativeAudio.onTick) NativeAudio.onTick(() => { if (document.hidden && session && phase !== 'ended') paintClock(); });
+    try {
+      packRetry.subscribe(() => {
+        if (prep.stalled && prep.retryGate && prep.retryGate.ok === false) {
+          prep.retryGate = null;
+          try { canvas.view('state'); } catch (_) {}
+        }
+      });
+    } catch (_) {}
+    try {
+      if (typeof NativeSpeech !== 'undefined' && NativeSpeech && typeof NativeSpeech.onNetwork === 'function') {
+        NativeSpeech.onNetwork((kind) => { packRetry.resetForNetworkChange(kind); });
+      }
+    } catch (_) {}
+    try {
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('online', () => { packRetry.resetForNetworkChange(); });
+      }
+    } catch (_) {}
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) return;
       refreshGrantBalance(true);   // 回前台：余额可能已经在会话里走了一段
@@ -5250,7 +5280,7 @@ const listenModel = (() => {
     // 视图动作（原 addEventListener 的 handler 们）
     toggle, flipRow, toggleShowRaw, openShow, closeShow, speakNow, speakShownRow, floatBtn,
     copyAll, langChange, noteTap, setAutoSpeak, setSubsCapture, setEphemeral,
-    retryPacks,
+    retryPacks, resetPackRetryAndRetry,
     // 名额已满（第 5 轮 A7/A8/A9 / 改稿 H）：卡片、底部确认框、让出并补回
     quotaView, quotaOpenSheet, quotaCloseSheet, quotaPick, quotaYieldAndRestore,
     // 收音（点一下开 / 停；改稿 D）；listen-view 的点击事件 → 状态机
@@ -5294,13 +5324,15 @@ const listenModel = (() => {
           : (readyNames.length
             ? fillPrepDetail(t('listen_prep_detail', '{what}下载中 · {pct}% · {ready}已就绪'), prep.name || '', prep.pct || 0, readyNames.join('、'))
             : fillPrepDetail(t('listen_prep_downloading', '{what}下载中 · {pct}%'), prep.name || '', prep.pct || 0, ''));
-      // BEL-326：失败后重试按钮同样按 pack_id 画冷却倒计时 / 上限，且 disabled。
+      // BEL-326 / BEL-434：失败后重试按钮按 pack_id 画冷却倒计时 / 上限；撞上限时另给切网解封入口。
       let prepRetry = '';
       let prepRetryDisabled = false;
+      let prepRetryReset = '';
+      let prepRetryResetDisabled = false;
       if (stalled) {
         const retryGate = prep.failedPackId
           ? packRetry.canAttempt(prep.failedPackId, 'user', Date.now())
-          : { ok: true };
+          : (prep.retryGate || { ok: true });
         if (retryGate && retryGate.ok === false) {
           prepRetryDisabled = true;
           if (retryGate.code === 'cooldown') {
@@ -5314,6 +5346,10 @@ const listenModel = (() => {
             }
           } else {
             prepRetry = t('firstrun_packs_retry_later_settings', '稍后在设置里再试');
+            if (isPackRetryCapCode(retryGate.code)) {
+              prepRetryReset = t('firstrun_packs_retry_reset_network', '我已切换网络，重新尝试');
+              prepRetryResetDisabled = !!prep.running;
+            }
           }
         } else {
           prepRetry = t('tts_pack_retry', '重试');
@@ -5334,6 +5370,8 @@ const listenModel = (() => {
         prepPct: prepLoading ? 0 : (prep.pct || 0),
         prepRetry,
         prepRetryDisabled,
+        prepRetryReset,
+        prepRetryResetDisabled,
         readySub,
       };
     },

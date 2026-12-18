@@ -3806,6 +3806,9 @@
   "firstrun_packs_retry_later_settings": {
     "message": "稍後在設定裡再試"
   },
+  "firstrun_packs_retry_reset_network": {
+    "message": "我已切換網路，重新嘗試"
+  },
   "firstrun_packs_verify_failed": {
     "message": "這個語言包的檔案校驗沒通過（載入或校驗失敗），先不自動重試。稍後可到「設定 › 語言包」再試。"
   },

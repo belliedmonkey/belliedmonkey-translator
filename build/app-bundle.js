@@ -210,6 +210,13 @@ function peelGrokSttFromNativeSpeech(src) {
   return t;
 }
 
+function peelGlobalModelRelayForChina(src) {
+  return String(src || '').replace(
+    /var MT_MODEL_RELAY_GLOBAL = 'https:\/\/api\.belliedmonkey\.cc\/models\/';/,
+    'var MT_MODEL_RELAY_GLOBAL = MT_MODEL_RELAY;'
+  );
+}
+
 // 国际-only App 模块（1.21.2）：intl Debug **与** intl Release 都链入（商店 BYOK 可跑）；
 // 中国包（opts.genRoot / flavor=china）与显式 opts.omitGrokStt 时剥掉 —— 中国 0×api.x.ai。
 // 原生桥编译门绑 CHINA（非 DEBUG）；见 speech-bridge.swift `#if !CHINA`。
@@ -348,6 +355,9 @@ function buildAppBundle(outDir, log, opts) {
     if (rel === 'app/native-speech.js' && !!(opts.omitGrokStt || opts.genRoot || opts.flavor === 'china')) {
       text = peelGrokSttFromNativeSpeech(text);
     }
+    if (rel === 'app/device-models.config.js' && !!(opts.genRoot || opts.flavor === 'china')) {
+      text = peelGlobalModelRelayForChina(text);
+    }
     // MT_SYNC=on: the bundle concatenates backend.config.js from SOURCE, so the
     // self-use flip must happen here too — dist/ and dist-app/ are two separate
     // emission paths and flipping only one shipped a phone build with sync on
@@ -479,4 +489,4 @@ function buildAppBundle(outDir, log, opts) {
   return { modules: modules.length + 1, bytes };
 }
 
-module.exports = { buildAppBundle, MODULES, DEBUG_ONLY_MODULES, INTL_GROK_MODULES, modulesFor, peelGrokSttFromNativeSpeech, APP_ENTRY };
+module.exports = { buildAppBundle, MODULES, DEBUG_ONLY_MODULES, INTL_GROK_MODULES, modulesFor, peelGrokSttFromNativeSpeech, peelGlobalModelRelayForChina, APP_ENTRY };

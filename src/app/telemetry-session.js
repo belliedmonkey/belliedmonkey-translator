@@ -830,8 +830,10 @@ function packProgressValue(v) {
 // BEL-293：detail 只收原生协议码，且必须是闭枚举里的值（20 值）。先别名
 // （sha_mismatch→sha），再查枚举成员表；表外的 URL、message、failed、format、
 // enospc 都 ⇒ 'other'。locale / locales 是两个原生码，不合并。
+const PACK_DETAIL_HTTP_CODE_RE = /^http:[1-5]\d\d$/;
 function packDetailValue(v) {
   const s = String(v == null ? '' : v).trim().toLowerCase();
+  if (PACK_DETAIL_HTTP_CODE_RE.test(s)) return 'http';
   const raw = PACK_DETAIL_ALIASES[s] || s;
   return PACK_DETAIL_MEMBERS[raw] === true ? raw : 'other';
 }

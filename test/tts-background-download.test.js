@@ -80,7 +80,8 @@ describe('BEL-327 · 下载完成先过闸再哈希', () => {
       SWIFT.indexOf('func urlSession(_ s: URLSession, task: URLSessionTask, didCompleteWithError'));
     ok(fin.indexOf('MTModelDownloadGate.validate(') < fin.indexOf('moveItem(at: location, to: keep)'),
       '闸门在把临时文件交出去之后才检查 —— 调用方会先拿到错误页');
-    ok(/case \.http, \.content: return "http"/.test(GATE), 'HTTP/正文错误没有归 http');
+    ok(/case \.http\(let status\):[\s\S]{0,90}100\.\.\.599[\s\S]{0,60}"http:\\\(status\)"[\s\S]{0,30}"http"/.test(GATE)
+      && /case \.content: return "http"/.test(GATE), 'HTTP/正文错误没有归 http:<status> / http');
     ok(/case \.size: return "sha"/.test(GATE), '大小不符/短响应没有归 sha（hash 分桶）');
   });
 });
