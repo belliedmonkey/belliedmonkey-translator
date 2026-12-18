@@ -2742,7 +2742,7 @@
     "message": "上传文档（PDF / Word / 图片）"
   },
   "doc_privacy": {
-    "message": "文档只保存在本机，不同步、不导出。翻译时，文档的文字按你点开的页发往你配置的翻译端点 —— 不是整份，也不是打开就发；图片与扫描页以图片形式发往同一端点识别，只在你的引擎支持识别图片时。"
+    "message": "文档只保存在本机，不同步（仅在你手动导出时保存为本机文件）。翻译时，文档的文字按你点开的页发往你配置的翻译端点 —— 不是整份，也不是打开就发；图片与扫描页以图片形式发往同一端点识别，只在你的引擎支持识别图片时。"
   },
   "doc_privacy_grant": {
     "message": "文档只保存在本机。翻译时按你点开的页经我们的中继发往模型提供方（不保存、不记录）；免费额度不识别图片 —— 图片和扫描页要用你自己的 API key。"
@@ -4650,5 +4650,146 @@
   },
   "mac_update_err_invalid": {
     "message": "版本清单格式异常，请稍后重试。"
+  },
+  "doc_export_btn": {
+    "message": "导出"
+  },
+  "doc_export_title": {
+    "message": "导出双语对照文档"
+  },
+  "doc_export_close": {
+    "message": "关闭"
+  },
+  "doc_export_cancel": {
+    "message": "取消"
+  },
+  "doc_export_local_badge": {
+    "message": "纯本机离线生成 · 0 字节上传"
+  },
+  "doc_export_sec_format": {
+    "message": "1. 选择导出格式"
+  },
+  "doc_export_fmt_docx": {
+    "message": "Word 文档"
+  },
+  "doc_export_fmt_docx_desc": {
+    "message": "可二次编辑；保留标题、列表与合并单元格表格。"
+  },
+  "doc_export_fmt_html": {
+    "message": "离线对照网页"
+  },
+  "doc_export_fmt_html_desc": {
+    "message": "单文件离线打开；自适应深浅色，可浏览器打印 PDF。"
+  },
+  "doc_export_sec_scope": {
+    "message": "2. 导出范围"
+  },
+  "doc_export_pages_summary": {
+    "message": "共 {total} 页 · 已译 {done} 页"
+  },
+  "doc_export_partial_banner": {
+    "message": "当前仅译 {done}/{total} 页（第 {ranges} 页）：未译的 {rest} 页不会静默丢弃，请选择导出范围："
+  },
+  "doc_export_none_banner": {
+    "message": "当前尚未翻译任何页面（0/{total} 页）：可导出全篇原文（标注「尚未翻译」），或先翻阅页面后再导出。"
+  },
+  "doc_export_full_banner": {
+    "message": "全篇 {total}/{total} 页均已译完，将导出完整文档。"
+  },
+  "doc_export_scope_translated": {
+    "message": "仅导出已译 {done} 页（第 {ranges} 页）"
+  },
+  "doc_export_scope_translated_zero": {
+    "message": "仅导出已译页（暂无已译页）"
+  },
+  "doc_export_scope_translated_desc": {
+    "message": "即时零费用生成，仅包含已翻译的页面。"
+  },
+  "doc_export_scope_all": {
+    "message": "导出全篇 {total} 页（未译页保留原文）"
+  },
+  "doc_export_scope_all_desc": {
+    "message": "未译页保留原文并标注 [尚未翻译]，不额外调用翻译引擎。"
+  },
+  "doc_export_recommended": {
+    "message": "推荐"
+  },
+  "doc_export_sec_content": {
+    "message": "3. 译文呈现"
+  },
+  "doc_export_mode_bilingual": {
+    "message": "原文 + 译文对照"
+  },
+  "doc_export_mode_tr_only": {
+    "message": "仅导出译文"
+  },
+  "doc_export_mode_tr_only_note": {
+    "message": "注：未译段落仍会保留原文并标注 [尚未翻译]，不会静默丢弃。"
+  },
+  "doc_export_sec_layout": {
+    "message": "4. 网页排版样式"
+  },
+  "doc_export_layout_stacked": {
+    "message": "上下对照"
+  },
+  "doc_export_layout_split": {
+    "message": "双栏对照（宽表自动转上下）"
+  },
+  "doc_export_boundary": {
+    "message": "结构化双语对照导出：保留标题、列表与合并单元格表格；不进行原 PDF 逐像素套版。"
+  },
+  "doc_export_cta_docx_partial": {
+    "message": "导出 Word (.docx)（第 {ranges} 页）"
+  },
+  "doc_export_cta_docx_all": {
+    "message": "导出 Word (.docx)（全篇 {total} 页）"
+  },
+  "doc_export_cta_html_partial": {
+    "message": "导出对照网页 (.html)（第 {ranges} 页）"
+  },
+  "doc_export_cta_html_all": {
+    "message": "导出对照网页 (.html)（全篇 {total} 页）"
+  },
+  "doc_export_running": {
+    "message": "正在本机生成导出文件…"
+  },
+  "doc_export_foot_ext": {
+    "message": "本机生成后直接保存，不经过任何服务器。"
+  },
+  "doc_export_foot_app": {
+    "message": "本机生成后唤起系统保存或分享表单，不经过任何服务器。"
+  },
+  "doc_export_done": {
+    "message": "已导出：{name}"
+  },
+  "doc_export_dismiss": {
+    "message": "知道了"
+  },
+  "doc_export_failed": {
+    "message": "导出失败：{reason}"
+  },
+  "doc_export_retry": {
+    "message": "重试"
+  },
+  "doc_export_try_html": {
+    "message": "改导出 .html"
+  },
+  "doc_export_untranslated_tag": {
+    "message": "[尚未翻译]"
+  },
+  "doc_export_page_untranslated": {
+    "message": "第 {n} 页（未翻译 · 保留原文）"
+  },
+  "doc_export_scan_unopened": {
+    "message": "[尚未翻译 · 扫描页暂未识别]"
+  },
+  "doc_export_meta_line": {
+    "message": "大肚猴翻译 · 结构化双语对照导出（范围：{scope}）· 不含原 PDF 逐像素套版"
+  },
+  "doc_export_scope_label_all": {
+    "message": "全篇 {total} 页"
+  },
+  "doc_export_scope_label_partial": {
+    "message": "第 {ranges} 页（共 {done}/{total} 页）"
   }
 }
