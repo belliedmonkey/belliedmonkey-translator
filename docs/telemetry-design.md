@@ -1,6 +1,7 @@
 # Telemetry design — anonymous usage events（匿名用量事件）
 
 > Status: **design approved 2026-09-05; backend (PR-D1) live; client + copy (PR-D2/D3) implemented the same day.**
+> **2026-12-18 amendment（BEL-446 W5.1，用户已批）**：注册表新增 2 条纯闭枚举匿名事件 `vault_pull { result: ok | empty | err }`（仅扩展侧 `src/lib/vault-pull.js`）与 `packs_skip { reason: user_skip | fail_skip | os_below_min }`（仅 App 侧 `src/app/shell-model.js`）。中国 ≡ 国际同一事件名与枚举；不含原文、URL、账号或密钥，不扩大 Gate D 披露范围。按跨仓顺序先部署并回读 `hosted/bt-ingest`，再合入公仓客户端。
 > **2026-12-08 amendment（BEL-330）**：解冻扩展宿主对匿名事件 `auth_ok` 的发送（Safari / Chrome / Firefox）；字段语义与 App 一致；匿名事件仍不带 `user_id`；第一方 `bt_auth_ok` 仍记 `user_id`↔`install_id`，且 `host` 为实际扩展宿主。中国站 ≡ 国际站同一事件名与属性集。补齐测量 ≠ 已证明扩展登录转化率；旧窗 0 条不得回填。不解冻 `live_gate` / `grant_claim_fail` / `app_open` / `pack_*` 等其它 ext 冻结事件。本修订是客户端白名单与落码；**不是**生产 ingest 部署、现网隐私发布或合入授权。
 >
 > **2026-12-07 amendment**：注册表加会话级 `listen_rescue_obs`（听译救援路径旁证；每场至多 1 条；仅 App；中国 ≡ 国际）。封闭字段见 §3 表与 §3.18。不发音频与文本。不能单独证明前缀被定稿丢掉且未补回。本修订是客户端白名单与落码；**不是**生产 ingest 已部署、已批准回读。仍没有 `listen_session` / `listen_first_line`。
@@ -173,6 +174,16 @@ from `MTFeedback.device()`) · `ui` (UI language, coarse: `zh`, `en`, …) ·
 | `pack_download_ok` | `setup_id` · `surface`（同上并集）· `pack_kind` · `pack_id` · `locale`（可缺）· `download_id` · `launch_id` · `source` · `attempt` | 语言包下载**安装/校验通过**（BEL-226）：只在 `await` 下载正常返回后发，进度 100% 不算成功；与 start / fail 用同一个 `download_id` + `setup_id` 串成一条流程；不带包名、路径或大小明细 | 同 `pack_download_start`（`src/app/pack-unit.js`） |
 | `pack_download_fail` | `setup_id` · `surface`（同上并集）· `pack_kind` · `pack_id` · `locale`（可缺）· `download_id` · `launch_id` · `source` · `attempt` · `reason: network \| timeout \| disk \| hash \| unsupported \| other` · `code`（id 型：小写字母/数字/`_`/`-`，≤32）· `tier: cache \| server \| server-alt \| builtin \| builtin-alt`（BEL-293：失败落在哪一级下载链；只有 LID/TTS 有真实换源链，ASR/VAD 直调原生 ⇒ **整个键省略**，不写 `none`）· `detail: sha \| offline \| http \| load \| timeout \| cancelled \| no-bridge \| no-engine \| locales \| locale \| analyzer \| assets \| format \| os \| download \| failed \| lang（为 TTS/ASR 后续复用预留，当前 pack-download 路径不产生） \| unsupported（预留） \| probe \| blocked（预留） \| superseded（预留） \| other`（**闭枚举 22 值**，BEL-293 定稿 2026-11-17；只取原生 `e.reason`，且必须在 `packFailReason()` 归一前取；`locale` 与 `locales` 不合并、连字符保持 `no-engine` / `no-bridge`；`sha_mismatch` 客户端 alias 成 `sha`；`enospc` 不在表内、落 `other`，磁盘满靠 `reason:'disk'` 表达；未知值 ⇒ `other` 但事件照发；**绝不含 message / URL / 原文**；1.23.3 老行没有这个键，视图里是 NULL，不回填成 `other`） · `size`（int，声明包大小，未知 0）· `progress`（int，0–100，失败时最后进度，未知 0） | 语言包下载失败（BEL-226 / BEL-293）：`code` 只用 id 型，不塞系统长文或路径；TTS 保留 `code:'tts_failed'`，把 `why` 放进 `detail`（看板前缀不变）。`reason` 仍是六值分类，`detail` 才是协议码 —— 回答「哪一步失败、失败在哪个面、哪条链、什么协议码」 | 同 `pack_download_start`（`src/app/pack-unit.js`；`packFail` 统一补 `tier/detail/size/progress`） |
 | `packs_ready` | `setup_id` · `selection_id` · `launch_id` · `surface` · `ready_kind: base \| asr \| tts \| all \| downloaded \| preexisting \| mixed` · `asr_required` / `asr_ready` / `tts_required` / `tts_ready` / `base_ready` / `required_count` / `ready_count`（int / `'true' \| 'false'`） | 语言包**齐了**的过渡（BEL-226）：按 setup_id + selection_id 的就绪过渡去重，同一 selection 只发一次；`required` / `ready` 只记数量，不记语言名单 | P1 `src/app` 「包齐了」过渡处（P0 只登记白名单） |
+| `vault_pull` | `result: ok \| empty \| err` | Safari 扩展向宿主 App 原生 `MTVault` 拉取只读快照的结局（BEL-446 W5.1，§3.20）。仅在真实执行 `pullNative()` 后记 1 条；已配置跳过（`already_configured`）或非 Safari 原生环境（`native_unavailable`）不发。中国 ≡ 国际，不含 key/令牌/域名 | `src/lib/vault-pull.js` `hydrate()`（唯一出口，覆盖 background / popup / onboard）；App 不发 |
+| `packs_skip` | `reason: user_skip \| fail_skip \| os_below_min` | App 首启跳过语音包下载直接进首页的原因分流（BEL-446 W5.1，§3.20）：`user_skip` = 方案 B 场景先导选「网页与文档翻译」；`fail_skip` = 下载失败后点「稍后补包，先进入」（`#packs-skip`）；`os_below_min` = 预留给 `< iOS 26` 自动免拦路径。中国 ≡ 国际 | `src/app/shell-model.js` `pick === 'read'`（`user_skip`）与 `onPacksSkip()`（`fail_skip`）；扩展与 CLI 不发 |
+
+### 3.20 2026-12-18（BEL-446 W5.1）：跨端桥接与语音包跳过（`vault_pull` / `packs_skip`）
+
+服务 §1 问题 1（安装到首次翻译漏斗）与问题 6（桥接与首启分流是否生效）：
+
+- **`vault_pull`**：仅在扩展侧 `src/lib/vault-pull.js` `hydrate()` 实际调用 `pullNative()` 后发出，闭枚举 `result ∈ { ok, empty, err }`。`ok` = 成功水合并落盘；`empty` = App 侧尚未登录或未写快照；`err` = 原生消息错误或快照无法解析。`already_configured` 与 `native_unavailable` 不发，避免 Chrome / Firefox / 已配置设备产生噪声。
+- **`packs_skip`**：仅在 App 侧 `src/app/shell-model.js` 跳过首启语音包落盘 `writePacksDone({ skipped: true })` 时发出，闭枚举 `reason ∈ { user_skip, fail_skip, os_below_min }`，与 `packs_ready` 互补，把「主动跳过」与「失败后跳过」从「卡死流失」中拆出来。
+- 两事件均不含原文、译文、URL、账号或密钥；中国 ≡ 国际（BEL-135）；跨端账号打通指标 `both_app_and_ext` 按方案 A 留在自有东京库 `bt-core-daily` 聚合，不向第三方分析服务发送任何账号派生标识。
 
 ### 3.19 2026-12-08：`live_gate` 门槛对照四键（工作流 2，先不改 UI）
 
