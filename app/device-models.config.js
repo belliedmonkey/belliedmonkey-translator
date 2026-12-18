@@ -183,28 +183,32 @@ function mtDeviceLidModelsFor(flavor, opts) {
   return out;
 }
 
-// ── 语音活动检测（VAD，2026-10-07）─────────────────────────────────────────────
+// ── 语音活动检测（VAD，2026-10-07；BEL-415 晋升 Silero VAD v5 2026-12-18）─────────
 // 听译里「这一段到底是不是人在说话」由 silero VAD 判：**只有它判为语音的片段才喂 LID**
-// （`MTDeviceLid`）。为什么需要它：难音频（演播室背景乐、多人交叠、电平低）上 LID 的判词会
-// 在十几门语言之间乱跳，而判错一次就会让错语言那一路的定稿上屏（真泰语多人对谈实测到
-// `那你你给我们也不`/`乌克兰。` 这种中文垃圾行）。644KB，走与 TTS/LID 同一条模型通道。
-// 拿不到它时听译不会瘫：退回原来的能量门（RMS）判「是不是话音」。
+// （`MTDeviceLid`），同时与 SenseVoice / Whisper 8-Lang 共享同一份 ONNX 权重文件。
+// 为什么升级到 Silero VAD v5（2.21 MB，MIT；替代原 629 KB v4）：
+//   2026-12-18 Apple Silicon 原生 SherpaOnnxC 1.13.8 14 轨道实测：10 语音工况平均 F1
+//   79.30% → 93.58%（+14.28pp，vol38 +15.7pp / vol28 +44.1pp / pink_5db +8.2pp /
+//   babble_10db +13.4pp，静音与 -20 dB 粉噪 FAR 0.0%）；下游 12 轮 SenseVoice v4 彻底消除
+//   vol58/vol38 轮次黏连（7/6 → 12/12 轮）并将 vol28 MER 腰斩（25.16% → 12.58%）。
+// 文件名改用 `silero_vad_v5.onnx`（不复用 `silero_vad.onnx`），避免与 bt_model_sources 旧表行冲突；
+// 老版本客户端安装戳含旧 sha256，升级后自动下载 v5；拿不到它时听译不会瘫：退回能量门（RMS）。
 var MT_DEVICE_VAD = {
   kind: 'vad', dir: 'silero-vad',
-  model: 'silero_vad.onnx',
+  model: 'silero_vad_v5.onnx',
   files: [{
-    path: 'silero_vad.onnx', size: 643854,
-    sha256: '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6',
+    path: 'silero_vad_v5.onnx', size: 2313101,
+    sha256: '6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396',
     url: {
-      // BEL-433：global 走国际中继 api.belliedmonkey.cc（实测 302）；china 留 api.belliedmonkey.com。
-      global: MT_MODEL_RELAY_GLOBAL + 'silero_vad.onnx',
-      china: MT_MODEL_RELAY + 'silero_vad.onnx',
+      // BEL-433/BEL-415：global 走国际中继 api.belliedmonkey.cc（实测 206）；china 留 api.belliedmonkey.com。
+      global: MT_MODEL_RELAY_GLOBAL + 'silero_vad_v5.onnx',
+      china: MT_MODEL_RELAY + 'silero_vad_v5.onnx',
     },
-    // BEL-328/433：备源 = 对应 flavor 中继的 `?src=other`，与 LID 逐字同形。按 IP 选源由服务端
+    // BEL-328/433/415：备源 = 对应 flavor 中继的 `?src=other`，与 LID 逐字同形。按 IP 选源由服务端
     // 中继做，真实托管不写在这里；客户端只认得自家中继域（global=api.belliedmonkey.cc，china=api.belliedmonkey.com）。
     urlAlt: {
-      global: MT_MODEL_RELAY_GLOBAL + 'silero_vad.onnx?src=other',
-      china: MT_MODEL_RELAY + 'silero_vad.onnx?src=other',
+      global: MT_MODEL_RELAY_GLOBAL + 'silero_vad_v5.onnx?src=other',
+      china: MT_MODEL_RELAY + 'silero_vad_v5.onnx?src=other',
     },
   }],
 };
