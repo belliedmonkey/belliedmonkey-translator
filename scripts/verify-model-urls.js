@@ -10,7 +10,7 @@
 'use strict';
 const https = require('https');
 const crypto = require('crypto');
-const { MT_DEVICE_TTS_MODELS, MT_DEVICE_LID, MT_DEVICE_VAD, MT_DEVICE_SENSEVOICE, MT_DEVICE_WHISPER } = require('../app/device-models.config.js');
+const { MT_DEVICE_TTS_MODELS, MT_DEVICE_LID, MT_DEVICE_VAD, MT_DEVICE_SENSEVOICE, MT_DEVICE_WHISPER, MT_DEVICE_SMART_TURN } = require('../app/device-models.config.js');
 const ranged = process.argv.includes('--range');
 
 function request(url, opts, hops = 0) {
@@ -76,7 +76,7 @@ const getRange = (url, bytes, hops = 0) => new Promise((resolve) => {
 
 (async () => {
   let bad = 0, checked = 0;
-  for (const m of [...MT_DEVICE_TTS_MODELS, MT_DEVICE_LID, MT_DEVICE_VAD, MT_DEVICE_SENSEVOICE, MT_DEVICE_WHISPER]) {
+  for (const m of [...MT_DEVICE_TTS_MODELS, MT_DEVICE_LID, MT_DEVICE_VAD, MT_DEVICE_SENSEVOICE, MT_DEVICE_WHISPER, MT_DEVICE_SMART_TURN]) {
     for (const f of m.files) {
       // BEL-328：urlAlt 也是要真下得到的地址（VAD 与 LID 同形）；默认与备源都探。
       const urls = ['global', 'china']
@@ -95,7 +95,7 @@ const getRange = (url, bytes, hops = 0) => new Promise((resolve) => {
         if (ok && ranged) {
           const g = await getRange(u, 1024 * 1024);
           const fsp = require('fs');
-          const cands = ['.local/device-models/' + f.path, '.local/lid-ecapa/model/' + f.path, '.local/lid-ecapa/' + f.path, '.local/bel413-sensevoice-work/release_v4/' + f.path, '.local/bel413-sensevoice-work/release_whisper_v1/' + f.path];
+          const cands = ['.local/device-models/' + f.path, '.local/lid-ecapa/model/' + f.path, '.local/lid-ecapa/' + f.path, '.local/bel413-sensevoice-work/release_v4/' + f.path, '.local/bel413-sensevoice-work/release_whisper_v1/' + f.path, '.local/bel415-vad-turn-work/release_smart_turn_v1/' + f.path];
           const localFile = cands.find((x) => fsp.existsSync(x));
           const expect = localFile ? crypto.createHash('sha256').update(fsp.readFileSync(localFile).slice(0, 1024 * 1024)).digest('hex') : null;
           const same = expect ? (g.sha === expect) : null;

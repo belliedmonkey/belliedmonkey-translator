@@ -596,6 +596,8 @@ const BLOCKS = [
   // 设备内置转写 + 设备内置朗读（learning-design §9.6.1）。attach 见 patchViewController 的 install 行；
   // 它要链接 app/native/vendor/ 的本地 SwiftPM 包，见 patchSwiftPackage。
   { name: 'mt-speech-bridge', src: 'speech-bridge.swift', label: 'speech bridge' },
+  // BEL-415B：端侧全 12 语语义轮次检测控制器（domain-design §2.4 Rule 11）；紧跟 speech-bridge。
+  { name: 'mt-smart-turn', src: 'smart-turn.swift', label: 'smart turn 12lang eot' },
   // BEL-19 E1 SenseVoice VAD（SPEC-E1）：RecognizerFactory + B1 臂；紧跟 speech-bridge。
   { name: 'mt-e1-sensevoice', src: 'e1-sensevoice.swift', label: 'e1 sensevoice vad' },
   // BEL-413 Wave 1.2B Pack B Whisper 8-Lang（domain-design §2.4 Rule 9）：与 Pack A 互斥驻留内存；默认关闭。

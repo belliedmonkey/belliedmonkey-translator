@@ -9,9 +9,9 @@ var NativeSpeech = (() => {
   const CHANNEL = 'mtSpeech';
 
   const PROTOCOL = {
-    toNative: ['stt-probe', 'stt-assets', 'stt-release', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'vad-reset', 'network',
+    toNative: ['stt-probe', 'stt-assets', 'stt-release', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'vad-reset', 'turn-probe', 'turn-assets', 'network',
       'grok-stt-open', 'grok-stt-pcm', 'grok-stt-cut', 'grok-stt-close'],
-    fromNative: ['stt-state', 'stt-quota', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'vad-reset-done', 'network',
+    fromNative: ['stt-state', 'stt-quota', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'vad-reset-done', 'turn-state', 'network',
       'grok-stt-event'],
   };
 
@@ -72,6 +72,9 @@ var NativeSpeech = (() => {
   let vadWaiters = [];
   const vadResetWaiters = new Map();   // BEL-327：删候选 → 回执（req → finish）
   let vadResetSeq = 0;
+  // BEL-415B：端侧语义轮次检测（Smart Turn BM12，9.80 MB）；失败不阻塞听译。
+  let turnProbe = { ok: false, reason: 'no-bridge' };
+  let turnWaiters = [];
   let netKind = 'unknown';
   let netWaiters = [];
   const netListeners = [];
@@ -180,6 +183,11 @@ var NativeSpeech = (() => {
       const done = vadResetWaiters.get(String(msg.req || ''));
       if (done) { vadResetWaiters.delete(String(msg.req || '')); done(true); }
       vadProbe = { ok: false, reason: 'assets' };
+      return;
+    }
+    if (t === 'turn-state') {
+      turnProbe = { ok: msg.state === 'ready', reason: msg.state === 'ready' ? '' : String(msg.reason || msg.state || 'assets') };
+      wake(turnWaiters, turnProbe);
       return;
     }
     if (t === 'lid-result' || t === 'lid-live') {
@@ -436,6 +444,34 @@ var NativeSpeech = (() => {
     });
   }
 
+  // ── 端侧语义轮次检测（Smart Turn BM12，BEL-415B，2026-12-18）──────────────────
+  function turnProbeRun(model) {
+    if (!available()) { turnProbe = { ok: false, reason: 'no-bridge' }; return Promise.resolve(turnProbe); }
+    return new Promise((resolve) => {
+      turnWaiters.push(resolve);
+      if (!post({ type: 'turn-probe', models: [model] })) { turnProbe = { ok: false, reason: 'no-bridge' }; wake(turnWaiters, turnProbe); }
+    });
+  }
+  function ensureTurn(model, onProgress) {
+    if (!available()) return Promise.reject({ reason: 'no-bridge' });
+    return new Promise((resolve, reject) => {
+      let failed = false, failReason = '';
+      const fn = (m) => {
+        if (m.kind !== 'turn') return;
+        try { onProgress && onProgress(m); } catch (_) {}
+        if (m.state === 'failed') { failed = true; failReason = String(m.reason || 'download'); }
+      };
+      progressListeners.push(fn);
+      const finish = (r) => {
+        const i = progressListeners.indexOf(fn); if (i >= 0) progressListeners.splice(i, 1);
+        if (failed || !r.ok) reject({ reason: failed ? (failReason || 'download') : (r.reason || 'failed') }); else resolve(r);
+      };
+      turnWaiters.push(finish);
+      if (!post({ type: 'turn-assets', models: [model] })) { const i = progressListeners.indexOf(fn); if (i >= 0) progressListeners.splice(i, 1); reject({ reason: 'no-bridge' }); }
+    });
+  }
+  function turnResult() { return turnProbe; }
+
   // 蜂窝 / Wi-Fi（改稿 F）。桥不在时退回 navigator.connection；探不到就报 unknown，不拦下载。
   function networkKind() {
     try {
@@ -577,5 +613,6 @@ var NativeSpeech = (() => {
 
   return { CHANNEL, PROTOCOL, available, probe, probeResult, probeUrl, supportedLocales, quota, releaseSlots, ensureAssets, sttOpen, ttsProbe: ttsProbeRun, invalidateTtsProbe, ttsLangs, systemVoice, speak, stop, _fromNative, diagAudio,
     lidProbe: lidProbeRun, ensureLid, onLid, lidLatest, lidResult, lidPause, vadProbe: vadProbeRun, ensureVad, vadResult, resetVad,
+    turnProbe: turnProbeRun, ensureTurn, turnResult,
     networkKind, onNetwork };
 })();

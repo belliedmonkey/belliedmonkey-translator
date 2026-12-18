@@ -165,6 +165,16 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         system.emit = { [weak self] in self?.emit($0) }
         MTDeviceLid.shared.emit = { [weak self] in self?.emit($0) }
         MTDeviceVad.shared.emit = { [weak self] in self?.emit($0) }
+        MTDeviceSmartTurn.shared.emitState = { [weak self] state, reason in
+            var msg: [String: Any] = ["type": "turn-state", "state": state]
+            if let r = reason, !r.isEmpty { msg["reason"] = r }
+            self?.emit(msg)
+        }
+        MTDeviceSmartTurn.shared.emitProgress = { [weak self] frac, state, reason in
+            var msg: [String: Any] = ["type": "assets-progress", "kind": "turn", "locale": "turn", "fraction": frac, "state": state]
+            if let r = reason, !r.isEmpty { msg["reason"] = r }
+            self?.emit(msg)
+        }
         netMonitor.pathUpdateHandler = { [weak self] path in
             guard let self = self else { return }
             let kind = self.networkKind(path)
@@ -247,10 +257,13 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
                 else if let w = transcriber as? MTE1WhisperB1Transcriber { w.cut() }
                 else if let dt = transcriber as? MTDeviceTranscriber { dt.cut() }
             }
-        case "vad-probe":  MTDeviceVad.shared.probe(models: body["models"])
-        case "vad-assets": MTDeviceVad.shared.install(models: body["models"])
+        case "vad-probe":   MTDeviceVad.shared.probe(models: body["models"])
+        case "vad-assets":  MTDeviceVad.shared.install(models: body["models"])
         // BEL-327：手动「删掉本地候选再下」的一次性出口（JS 侧限额，见 pack-unit.js）。
-        case "vad-reset":  MTDeviceVad.shared.resetCandidate(models: body["models"], req: (body["req"] as? String) ?? "")
+        case "vad-reset":   MTDeviceVad.shared.resetCandidate(models: body["models"], req: (body["req"] as? String) ?? "")
+        // BEL-415B：端侧 12 语语义轮次检测（Smart Turn BM12，缺包/卸载时静默回退 BEL-408 标准静默窗）。
+        case "turn-probe":  MTDeviceSmartTurn.shared.probe(models: body["models"])
+        case "turn-assets": MTDeviceSmartTurn.shared.install(models: body["models"])
         case "network":    emit(["type": "network", "kind": netKind])
         case "tts-speak":  if (body["backend"] as? String) == "system" { system.speak(body) } else { speech.speak(body) }
         case "tts-stop":   speech.stop(); system.stop()
@@ -1974,7 +1987,9 @@ final class MTDeviceTranscriber {
         // 会在十几门语言之间乱跳，判错一次就让错语言那一路的定稿上屏）。拿不到 VAD ⇒ 退回能量门。
         let rms = MTAudioBridge.rms(buffer)
         var sileroSpeech: Bool? = nil
+        var pcm16: [Float]? = nil
         if let pcm = MTDeviceLid.shared.pcm16(buffer) {
+            pcm16 = pcm
             let speech = MTDeviceVad.shared.accept(pcm, fallback: rms > vadLevel)
             sileroSpeech = MTDeviceVad.shared.lastSileroSignal
             MTDeviceLid.shared.feed(pcm, speech: speech)
@@ -1998,8 +2013,8 @@ final class MTDeviceTranscriber {
         fed += Int64(out.frameLength)
         let dtMs = Double(buffer.frameLength) / buffer.format.sampleRate * 1000.0
         let step = finalizer.step(rms: rms, dtMs: dtMs, fed: fed, sileroSpeech: sileroSpeech)
-        if let decision = step.decision {
-            let through = CMTime(value: decision.cut, timescale: CMTimeScale(fmt.sampleRate))
+        if let cut = MTDeviceSmartTurn.shared.observe(pcm16: pcm16, dtMs: dtMs, fed: fed, sileroSpeech: sileroSpeech, step: step, finalizer: finalizer) {
+            let through = CMTime(value: cut, timescale: CMTimeScale(fmt.sampleRate))
             Task { try? await an.finalize(through: through) }
             MTDeviceLid.shared.finish()   // 同一句结束：判一次语言（与识别器 finalize 同时刻）
         }
@@ -2015,7 +2030,8 @@ final class MTDeviceTranscriber {
     func cut() {
         // BEL-370: 点停/换边先冲出挂起的 emitGate 补救候选（如 2s 塌陷补救），避免 450ms 后 pause() 关 sock 丢句。
         emitGate?.flush { [weak self] kept in self?.emit?(kept) }
-        guard !stopped, let an = analyzer, let f = format, let at = finalizer.manualCut(fed: fed) else { return }
+        guard !stopped, let an = analyzer, let f = format,
+              let at = MTDeviceSmartTurn.shared.manualCut(fed: fed, finalizer: finalizer) else { return }
         let through = CMTime(value: at, timescale: CMTimeScale(f.sampleRate))
         Task { try? await an.finalize(through: through) }
         MTDeviceLid.shared.finish()
@@ -2033,6 +2049,7 @@ final class MTDeviceTranscriber {
         MTAudioBridge.shared.micSink = nil
         MTDeviceLid.shared.reset()   // 会话结束：丢掉没判完的那半句
         MTDeviceVad.shared.reset()
+        MTDeviceSmartTurn.shared.reset()
         continuation?.finish()
         let an = analyzer
         analyzer = nil; continuation = nil
