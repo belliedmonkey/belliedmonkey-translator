@@ -3,6 +3,21 @@
 > **生成的文件，不要手改。** 来源是 `store-assets/release-notes-*.md`（App Store「新功能」栏的唯一真源）；
 > 改内容请改那里，然后跑 `node scripts/gen-changelog.js`。日期是该版发布说明首次进仓库的那天。
 
+## 1.24.0 — 2026-12-19
+
+- ```
+- Full on-device speech stack upgrade (Conversation and Live captions require iOS 26 / macOS 26): upgraded 12-language noise-robust language ID, low-volume speaker ASR plus 8-language on-device Whisper coverage, Silero VAD v5, and 12-language semantic end-of-turn detection to hold through mid-sentence pauses and finalize faster. Live interpretation continues to be refined.
+- On-device neural TTS upgrade: added a 7.5 MB commercial-clean 24 kHz offline Thai voice (Paradee) and upgraded direct ONNX Kokoro Chinese/English synthesis for cleaner openings, smooth
+
+<details><summary>中文</summary>
+
+- 端侧离线语音栈全面升级（对话 · 实时听译与实时字幕需要 iOS 26 / macOS 26）：升级 12 语抗噪语种识别、低音量外放语音识别与 8 语端侧识别补齐、新一代抗噪语音检测（Silero VAD v5）与 12 语语义轮次检测（减少句中思考停顿被误切并加快收口）；听译仍在持续改进。
+- 离线朗读升级：上线商用合规 24 kHz 离线泰语语音包（7.5 MB），升级中英离线朗读直推路径，修复开头塌缩、中英混读截断及年份、货币、百分比、时刻（含 a.m./p.m.）与科学计数法发音。
+- 文档阅读纯本地双语导出：支持本机生成并导出双语对照或纯译文 Word（.docx）与独立网页（.html），文件不离开设备；并打磨文档排版与窄屏抽屉细节。
+- App 与 Safari 扩展联动及国际版体验：支持 App 与 Safari 扩展一键同步引擎与密钥配置；国际版免费额度解锁确认后视觉识图/截图翻译（经中继转发、不保存内容）；修复非中文系统默认目标语与语言包选择、OpenRouter 推理开关在扩展/划词中的持久化、离线包下载中继分流与 24 小时重试解封，以及学习同步 50 MB 上限时保持复习进度同步。
+
+</details>
+
 ## 1.23.6 — 2026-12-14
 
 - App navigation & modal polish: Home, Listen, Live captions, Docs, Review, and Settings stay strictly exclusive (opening Settings from the exhausted-credit prompt in Listen no longer stacks underneath); fixed dark-mode canvas cutoff, modal accessibility/PiP layering, and novelty TTS voice filtering.
