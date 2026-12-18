@@ -4709,7 +4709,7 @@
     "message": "匯出全篇 {total} 頁（未譯頁保留原文）"
   },
   "doc_export_scope_all_desc": {
-    "message": "未譯頁保留原文並標註 [尚未翻譯]，不額外呼叫翻譯引擎。"
+    "message": "未譯頁保留原文並標註[尚未翻譯]，不額外呼叫引擎。"
   },
   "doc_export_recommended": {
     "message": "推薦"
@@ -4733,7 +4733,7 @@
     "message": "上下對照"
   },
   "doc_export_layout_split": {
-    "message": "雙欄對照（寬表自動轉上下）"
+    "message": "雙欄對照（寬表轉上下）"
   },
   "doc_export_boundary": {
     "message": "結構化雙語對照匯出：保留標題、清單與合併儲存格表格；不進行原 PDF 逐像素套版。"
