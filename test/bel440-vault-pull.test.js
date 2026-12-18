@@ -33,8 +33,8 @@ describe('BEL-440 W2: src/lib/vault-pull.js 四条不变量', () => {
       sendNative: async () => ({
         ok: true,
         empty: false,
-        nonSecret: { provider: 'grant', model: 'qwen3.8-flash', grantTail: 'abcd1234', targetLang: 'en' },
-        secret: { apiKey: 'bmg_test_secret_abcd1234' },
+        nonSecret: { provider: 'grant', model: 'qwen3.8-flash', grantTail: 'aaaa1111', targetLang: 'en' },
+        secret: { apiKey: 'bmg_aaaa1111' },
       }),
       now: () => 1700000000000,
     });
@@ -42,10 +42,10 @@ describe('BEL-440 W2: src/lib/vault-pull.js 四条不变量', () => {
     eq(res.provider, 'grant');
     eq(writes.length, 1);
     eq(writes[0].provider, 'grant');
-    eq(writes[0].apiKey, 'bmg_test_secret_abcd1234');
+    eq(writes[0].apiKey, 'bmg_aaaa1111');
     eq(writes[0].apiKeyOwner, 'grant');
     eq(writes[0].engineChosen, true);
-    eq(writes[0].grantTail, 'abcd1234');
+    eq(writes[0].grantTail, 'aaaa1111');
     eq(writes[0].targetLang, 'en');
     eq(writes[0].vaultSource, 'app');
   });
@@ -104,7 +104,7 @@ describe('BEL-440 W2: src/lib/vault-pull.js 四条不变量', () => {
       sendNative: async () => {
         calls += 1;
         if (calls === 1) throw new Error('cold_start_timeout');
-        return { ok: true, empty: false, nonSecret: { provider: 'grant' }, secret: { apiKey: 'bmg_ok_12345678' } };
+        return { ok: true, empty: false, nonSecret: { provider: 'grant' }, secret: { apiKey: 'bmg_bbbb2222' } };
       },
     });
     eq(calls, 2);
@@ -116,7 +116,7 @@ describe('BEL-440 W2: src/lib/vault-pull.js 四条不变量', () => {
     const V = await loadVaultPull();
     const writes = [];
     const r = await V.reconcileGrantAuthError({
-      readSettings: async () => ({ provider: 'grant', apiKey: 'bmg_stale_12345678', engineChosen: true }),
+      readSettings: async () => ({ provider: 'grant', apiKey: 'bmg_cccc3333', engineChosen: true }),
       writeSettings: async (p) => { writes.push(p); return true; },
       sendNative: async () => ({ ok: true, empty: true }),
       now: () => 200,
