@@ -1644,6 +1644,7 @@ var ListenCore = (() => {
         if (!st.hard) st.hard = setT(() => { st.hard = 0; flush(locale); }, maxAgeMs);
         st.timer = setT(() => { st.timer = 0; flush(locale); }, flushMs);
       },
+      flush(locale) { flush(locale); },
       flushAll() { for (const l of Object.keys(streams)) flush(l); },
       cancel() {
         for (const l of Object.keys(streams)) {

@@ -49,8 +49,8 @@ struct MTExtConfig {
                   "reqMaxTokens", "reqTemperature"] {
             if let v = obj[k] as? NSNumber { seed[k] = v }
         }
-        // BEL-358：结构化翻译参数（推理开关 / 自定义翻译提示词）镜像到系统翻译扩展。
-        for k in ["reqTranslationReasoning", "reqTranslationPrompt"] {
+        // BEL-358 / BEL-443：结构化翻译参数（推理开关 / 自定义翻译提示词 / 当前 OpenRouter 模型推理策略）镜像到系统翻译扩展。
+        for k in ["reqTranslationReasoning", "reqTranslationPrompt", "openRouterReasoningPolicy"] {
             if let v = obj[k] as? String, !v.isEmpty { seed[k] = v }
         }
         let (_, key) = MTVaultNames.keychainGet("apiKey")

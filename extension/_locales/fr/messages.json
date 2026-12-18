@@ -4027,6 +4027,9 @@
   "listen_ready_tap": {
     "message": "Ready. Tap a button below to start"
   },
+  "listen_idle_tap": {
+    "message": "Appuyez sur un bouton ci-dessous pour commencer"
+  },
   "listen_prep_detail": {
     "message": "Downloading {what} · {pct}% · {ready} ready"
   },

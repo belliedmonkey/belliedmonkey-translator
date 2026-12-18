@@ -36,6 +36,7 @@
   const NON_SECRET = ['provider', 'baseUrl', 'model', 'targetLang', 'uiLang',
     'reqTimeoutSec', 'reqRetries', 'reqConcurrency', 'reqBackoffMs', 'reqMaxChars',
     'reqTranslationReasoning', 'reqMaxTokens', 'reqTranslationPrompt', 'reqTemperature',
+    'openRouterReasoningPolicy',
     'grantTail', 'learnEnabled', 'learnLangs', 'handoffCapture', 'sysTranslateFontScale', 'flavor'];
 
   // 读哪些原始键才能算出上面那些。`LearnNotes.resolveConfig` 的「解析引擎优先」规则
@@ -45,6 +46,7 @@
     'targetLang', 'uiLang', 'reqTimeoutSec', 'reqRetries', 'reqConcurrency',
     'reqBackoffMs', 'reqMaxChars',
     'reqTranslationReasoning', 'reqMaxTokens', 'reqTranslationPrompt', 'reqTemperature',
+    'orReasoningCatalog',
     'grantTail', 'learnEnabled', 'learnRules',
     'handoffCapture', 'sysTranslateFontScale'];
 
@@ -72,6 +74,31 @@
   function hasFreeChannel() {
     const list = (typeof root.MT_PROVIDERS !== 'undefined' && root.MT_PROVIDERS) || [];
     return list.some((p) => p && p.needsKey === false);
+  }
+
+  // BEL-443：只把**当前选中 OpenRouter 模型**解析出的单条推理策略镜像给 MTTranslateExt
+  // （格式 "<modelLower>=<policy>"，仅几十字节），不往 App Group 塞整份目录。
+  function resolveOpenRouterPolicy(known, tr, s) {
+    if (!known || !tr) return undefined;
+    const prov = String(tr.provider || '');
+    const base = String(tr.baseUrl || '');
+    const isOr = (typeof RequestShape !== 'undefined' && RequestShape.isOpenRouterRequest)
+      ? RequestShape.isOpenRouterRequest(base, prov)
+      : (prov === 'openrouter' || /(^|\/\/)openrouter\.ai(\/|$)/i.test(base));
+    if (!isOr) return undefined;
+    const entry = (typeof EngineState !== 'undefined' && EngineState.byId) ? EngineState.byId(prov) : null;
+    const mdl = String(tr.model || (entry && entry.defaultModel) || '').trim().toLowerCase();
+    if (!mdl) return undefined;
+    let policy = null;
+    if (typeof RequestShape !== 'undefined' && RequestShape.openRouterReasoningPolicy) {
+      policy = RequestShape.openRouterReasoningPolicy(mdl, s.orReasoningCatalog);
+    } else if (s.orReasoningCatalog && s.orReasoningCatalog.map && typeof s.orReasoningCatalog.map === 'object') {
+      const m = s.orReasoningCatalog.map;
+      const baseMdl = mdl.split(':')[0];
+      const raw = m[mdl] || (baseMdl !== mdl ? m[baseMdl] : null);
+      if (typeof raw === 'string' && raw.trim()) policy = raw.trim().toLowerCase();
+    }
+    return policy ? (mdl + '=' + policy) : undefined;
   }
 
   // 从一份设置算出要镜像的快照。纯函数，测试直接调它，不经过桥。
@@ -103,6 +130,7 @@
       reqMaxTokens: s.reqMaxTokens,
       reqTranslationPrompt: s.reqTranslationPrompt,
       reqTemperature: s.reqTemperature,
+      openRouterReasoningPolicy: resolveOpenRouterPolicy(known, tr, s),
       grantTail: s.grantTail || '',
       learnEnabled: s.learnEnabled !== false,
       learnLangs: rules.langs || null,

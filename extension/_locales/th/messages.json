@@ -3840,6 +3840,9 @@
   "listen_ready_tap": {
     "message": "โหลดแล้ว กดปุ่มด้านล่างเพื่อเริ่ม"
   },
+  "listen_idle_tap": {
+    "message": "กดปุ่มด้านล่างเพื่อเริ่ม"
+  },
   "listen_prep_detail": {
     "message": "กำลังโหลด {what} · {pct}% · {ready} พร้อมแล้ว"
   },

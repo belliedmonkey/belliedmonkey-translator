@@ -4027,6 +4027,9 @@
   "listen_ready_tap": {
     "message": "ダウンロード完了。下のボタンを押すと始まります"
   },
+  "listen_idle_tap": {
+    "message": "下のボタンを押すと始まります"
+  },
   "listen_prep_detail": {
     "message": "{what}をダウンロード中 · {pct}% · {ready}は準備完了"
   },
