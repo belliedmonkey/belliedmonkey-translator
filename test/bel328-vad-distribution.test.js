@@ -74,7 +74,7 @@ describe('BEL-328 · VAD 清单与 flavor 解析', () => {
       [/path: 'speechbrain-ecapa-12lang-v3\.zip', size: 40174776,\s*sha256: 'a0284dc088549f23252e5cb2ba288bd5132b3d8efd45ef4fc2ccc07e96b4410d'/, 'LID ECAPA v3'],
       [/path: 'kokoro-zh-en\.zip', size: 146767700,\s*sha256: '5bab4f620353a5d80f98f8bd0a5e68cbeedccfb1c68c53baa83b834a0e926326'/, 'TTS Kokoro'],
       [/path: 'vits-mms-tha\.zip', size: 105167496,\s*sha256: '26ee310a040d3444a9240ba3591b0bee7b316ba9cbd6da9de6e582db97089250'/, 'TTS Thai'],
-      [/path: 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17\.zip',[\s\S]{0,160}?size: 160304482,[\s\S]{0,80}?sha256: '286a4b89c62be15c78f195b908bf746c80a655f07588346ee0383a8f20f21e04'/, 'SenseVoice'],
+      [/path: 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4\.zip',[\s\S]{0,220}?size: 160309062,[\s\S]{0,80}?sha256: '2c11ca7d5dff6403eb7a520caf162841e9966a629514bb22e1409756d8470bea'/, 'SenseVoice v4'],
     ];
     for (const [re, name] of anchors) ok(re.test(CFG), name + ' 的 size/sha256 锚点被改动了');
   });
