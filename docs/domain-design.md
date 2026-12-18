@@ -445,6 +445,46 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
    extension is added (§9.3 holds: the only bridge between the two corpora is the
    server), and `ws-transcribe.js` stays one file shared by both hosts.
 
+9. **Asymmetric Two-Pack On-Device ASR for the Host App (2026-12-18 提案 · 待人评审，BEL-413 Wave 1.2).**
+   The host app's on-device Listen / Live Subtitle pipeline supports 12 languages, but
+   no single small model covers all 12 cleanly under low-volume speakerphone acoustics
+   (`BEL-379`): `SenseVoice-Small` covers only 5 languages (`zh / en / ja / ko / yue`,
+   `~0.023× RT`), while Apple's `DictationTranscriber` fallback for `th / ar / ru` and
+   speakerphone EU languages degrades sharply at low speaker volume (`vol 38`). To
+   cover all 12 languages locally without a server (`AGENTS.md` rules 1 & 2) and
+   without bloating every install or exceeding iOS memory limits, on-device offline
+   ASR finalization is split into **two asymmetric, mutually exclusive packs** behind
+   the same `B1` (`SpeechAnalyzer` partial + offline `sherpa-onnx` final) architecture:
+   - **Pack A (`MT_DEVICE_SENSEVOICE`, `e1-sensevoice.swift`)** — `SenseVoice-Small`
+     QUInt8 (`~160 MB` zip / `~239 MB` ONNX), covering `{zh, en, ja, ko, yue}` (low-volume
+     acoustic fine-tune `v4` promoted via `MT_DEVICE_SENSEVOICE`).
+   - **Pack B (`MT_DEVICE_WHISPER`, `e1-whisper.swift`)** — `Whisper-small` 8-lang +
+     `zh/en` replay QUInt8 (`12`-decoder, `~281 MiB` ONNX), covering the remaining 8
+     languages `{th, ar, ru, fr, de, es, pt, it}` distilled from MIT teacher weights
+     against speakerphone acoustics.
+   - **Single-Offline-ASR-in-RAM Invariant (hard jetsam boundary):** at most **one**
+     offline `sherpa-onnx` ASR recognizer (Pack A **or** Pack B, never both) may be
+     resident in memory at any instant. Loading Pack A MUST first call
+     `MTE1Whisper.shared.unload()`, and loading Pack B MUST first call
+     `MTE1SenseVoice.shared.unload()`. Both release their loaded recognizer on iOS
+     `UIApplication.didReceiveMemoryWarningNotification` when idle.
+   - **Session language binding & Thai/Arabic token budget:** vendored `sherpa-onnx`
+     `1.13.8` reads Whisper's language exclusively from `OfflineWhisperModelConfig.language`
+     at recognizer-creation time (not per-stream `SetOption`). Sessions with a single
+     Pack B language bind `language` explicitly (eliminating short-utterance language
+     misdetection); sessions with two Pack B languages (e.g. `de ↔ fr`) use `language = ""`
+     multilingual SOT auto-detection. Every stream sets `max_tokens_per_second = "24"`
+     as a forward-compatible guard against Thai/Arabic UTF-8 BPE truncation.
+   - **No second output channel & default-off rollout gate:** Pack B reuses the locked
+     Silero VAD (`MTE1VadLock`: `sil0.5_thr0.3_max8`), `BEL-337` `sharedEmitGate`,
+     `15 s` soft passthrough + `land_drop`, existing `stt-partial` / `stt-final`
+     bridge events, and closed-enum `e1-fallback` telemetry. Pack B stays strictly
+     opt-in (`whisperAsrE1Arm = "e1_whisper_b1"`, default `sa`) until human domain-design
+     review signs off and the `v2` artifact passes Apple Silicon + physical iPhone
+     verification. Model files download on demand through the existing flavor-split
+     relays (`api.belliedmonkey.cc` global / `api.belliedmonkey.com` china + `?src=other`),
+     with zero third-party vendor brand strings in `dist-china/`.
+
 ### 2.5 文档翻译 — uploaded documents, one page at a time (核心约束 — do not break)
 
 Added 2026-09-11 (第九期, `docs/learning-design.md` §9.7). The user asked for PDF /

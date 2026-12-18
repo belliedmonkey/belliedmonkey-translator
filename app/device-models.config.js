@@ -255,4 +255,43 @@ function mtDeviceSenseVoiceFor(flavor) {
   });
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor };
+// ── Whisper 8-Lang ASR Pack B（BEL-413 Wave 1.2B，domain-design §2.4 Rule 9 提案）────
+// 非对称双包：与 Pack A（SenseVoice，zh/en/ja/ko/yue）互补，覆盖 th/ar/ru/fr/de/es/pt/it。
+// 架构为 12-decoder QUInt8（encoder + decoder + tokens），复用锁死 Silero VAD（sil0.5_thr0.3_max8），
+// 与 Pack A 严格互斥驻留内存（Single-Offline-ASR-in-RAM）。
+// 状态：待 v2 训练产物通过双端实测与三源上传后填入最终 size/sha256 并登记中继；在此之前默认关闭，
+// 空 sha256 会被原生 MTE1Whisper.parse 拒绝并安全回退系统转写。
+var MT_DEVICE_WHISPER = {
+  kind: 'whisper', dir: 'sherpa-onnx-whisper-small-8lang',
+  encoder: 'small-encoder.int8.onnx',
+  decoder: 'small-decoder.int8.onnx',
+  tokens: 'small-tokens.txt',
+  langs: ['th', 'ar', 'ru', 'fr', 'de', 'es', 'pt', 'it'],
+  vadArm: 'sil0.5_thr0.3_max8',
+  vad: { minSilenceDuration: 0.5, threshold: 0.3, maxSpeechDuration: 8 },
+  files: [{
+    path: 'sherpa-onnx-whisper-small-8lang-bel413-v2.zip',
+    size: 0,
+    sha256: '',
+    url: {
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v2.zip',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-8lang-bel413-v2.zip',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v2.zip?src=other',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-8lang-bel413-v2.zip?src=other',
+    },
+  }],
+};
+
+function mtDeviceWhisperFor(flavor) {
+  const f = flavor === 'china' ? 'china' : 'global';
+  return Object.assign({}, MT_DEVICE_WHISPER, {
+    files: MT_DEVICE_WHISPER.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
+  });
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor };

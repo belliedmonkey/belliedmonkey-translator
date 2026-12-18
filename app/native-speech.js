@@ -481,6 +481,9 @@ var NativeSpeech = (() => {
     if (o && o.zhAsrE1Arm) body.zhAsrE1Arm = o.zhAsrE1Arm;
     if (o && o.lane) body.lane = o.lane;
     if (o && o.senseVoiceModels) body.senseVoiceModels = o.senseVoiceModels;
+    // BEL-413 Wave 1.2B：Pack B Whisper 8-Lang 臂与清单（默认不传 = sa）。
+    if (o && o.whisperAsrE1Arm) body.whisperAsrE1Arm = o.whisperAsrE1Arm;
+    if (o && o.whisperModels) body.whisperModels = o.whisperModels;
     // BEL-337：对话 / PTT 原生 emit 闸；字幕不传或传 off。
     if (o && o.emitPolicy) body.emitPolicy = o.emitPolicy;
     if (!post(body)) { sttSession = null; setTimeout(() => session.fire('error', { reason: 'no-bridge' }), 0); }

@@ -5,7 +5,7 @@
 // 零文案纪律同样适用 —— 这里没有一个用户可见的字，状态与原因都是协议 id，文案在 JS/locale。
 //
 // ── 协议（app/native-speech.js 的 PROTOCOL 与这里逐字对表，npm test 钉住）──────────
-//   JS → 原生：stt-probe {locales} · stt-assets {locales} · stt-start {locales, vadMs?, vadLevel?, zhAsrE1Arm?, senseVoiceModels?} · stt-stop
+//   JS → 原生：stt-probe {locales} · stt-assets {locales} · stt-start {locales, vadMs?, vadLevel?, zhAsrE1Arm?, senseVoiceModels?, whisperAsrE1Arm?, whisperModels?} · stt-stop
 //             tts-probe {models} · tts-assets {models} · tts-speak {id, text, lang, rate?} · tts-stop
 //             vad-probe {models} · vad-assets {models} · vad-reset {models, req}
 //   原生 → JS：stt-state {state: ready|unsupported|failed|ended, reason?, assets?}
@@ -229,19 +229,22 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             let locked = body["lang"] as? String
             lockedPttLang = locked
             if #available(iOS 26.0, macOS 26.0, *) {
-                if let dt = transcriber as? MTDeviceTranscriber { dt.setLockedLang(locked) }
+                if let w = transcriber as? MTE1WhisperB1Transcriber { w.setLockedLang(locked) }
+                else if let dt = transcriber as? MTDeviceTranscriber { dt.setLockedLang(locked) }
             }
             MTDeviceLid.shared.pause()
         case "lid-resume":
             lockedPttLang = nil
             if #available(iOS 26.0, macOS 26.0, *) {
-                if let dt = transcriber as? MTDeviceTranscriber { dt.setLockedLang(nil) }
+                if let w = transcriber as? MTE1WhisperB1Transcriber { w.setLockedLang(nil) }
+                else if let dt = transcriber as? MTDeviceTranscriber { dt.setLockedLang(nil) }
             }
             MTDeviceLid.shared.resume()
         // 松手 / 结束锁定时**立刻收口这一句**（不等 400ms 静音检测）—— 按住说的时间由人控制。
         case "stt-cut":
             if #available(iOS 26.0, macOS 26.0, *) {
                 if let e1 = transcriber as? MTE1B1Transcriber { e1.cut() }
+                else if let w = transcriber as? MTE1WhisperB1Transcriber { w.cut() }
                 else if let dt = transcriber as? MTDeviceTranscriber { dt.cut() }
             }
         case "vad-probe":  MTDeviceVad.shared.probe(models: body["models"])
@@ -419,6 +422,19 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         let laneRaw = (body["lane"] as? String) ?? locales.first ?? "zh"
         let lane = laneRaw.split(separator: "-").first.map(String.init)?.lowercased() ?? "zh"
         let emitPolicy = body["emitPolicy"] as? String
+        // BEL-413 Wave 1.2B：Pack B Whisper 8-Lang（默认 sa；显式 e1_whisper_b1 且会话含 8 门目标语时启用，
+        // 纯 Pack A 语对如 zh↔en 不命中 targetLangs，自动落回下方 RecognizerFactory.make）。
+        let whisperArm = MTE1WhisperFactory.resolveArm(body["whisperAsrE1Arm"] as? String)
+        if let w = MTE1WhisperFactory.makeIfEligible(arm: whisperArm, locales: locales,
+                                                     vadMs: vadMs, vadLevel: vadLevel,
+                                                     whisperModels: body["whisperModels"],
+                                                     emitPolicy: emitPolicy) {
+            w.emit = { [weak self] in self?.emit($0) }
+            w.setLockedLang(lockedPttLang)
+            transcriber = w
+            w.start()
+            return
+        }
         let runner = RecognizerFactory.make(lane: lane, arm: arm, locales: locales,
                                             vadMs: vadMs, vadLevel: vadLevel,
                                             senseVoiceModels: body["senseVoiceModels"],
@@ -445,6 +461,7 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         transcriber = nil
         if #available(iOS 26.0, macOS 26.0, *) {
             if let e1 = t as? MTE1B1Transcriber { e1.stop() }
+            else if let w = t as? MTE1WhisperB1Transcriber { w.stop() }
             else if let dt = t as? MTDeviceTranscriber { dt.stop() }
         }
         if announce { emit(["type": "stt-state", "state": "ended"]) }

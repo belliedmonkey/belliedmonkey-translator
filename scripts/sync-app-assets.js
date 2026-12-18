@@ -577,6 +577,8 @@ const BLOCKS = [
   { name: 'mt-speech-bridge', src: 'speech-bridge.swift', label: 'speech bridge' },
   // BEL-19 E1 SenseVoice VAD（SPEC-E1）：RecognizerFactory + B1 臂；紧跟 speech-bridge。
   { name: 'mt-e1-sensevoice', src: 'e1-sensevoice.swift', label: 'e1 sensevoice vad' },
+  // BEL-413 Wave 1.2B Pack B Whisper 8-Lang（domain-design §2.4 Rule 9）：与 Pack A 互斥驻留内存；默认关闭。
+  { name: 'mt-e1-whisper', src: 'e1-whisper.swift', label: 'e1 whisper 8lang' },
   // §0.6.1 诊断录音（2026-10-06）：采集与上传（麦克风/TTS PCM → write-only 信箱）。无 attach ——
   // speech-bridge 与 audio-bridge 直接调 MTDiagAudio.shared。
   { name: 'mt-diag-audio', src: 'diag-audio.swift', label: 'diag audio' },
