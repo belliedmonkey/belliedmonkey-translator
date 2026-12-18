@@ -2741,7 +2741,7 @@
     "message": "Dokument hochladen (PDF / Word / Bild)"
   },
   "doc_privacy": {
-    "message": "Dokumente bleiben auf diesem Gerät – nie synchronisiert, nie exportiert. Beim Übersetzen wird nur der Text der geöffneten Seite an den konfigurierten Endpunkt gesendet – nicht die ganze Datei und nicht beim Hochladen; Bilder und gescannte Seiten gehen als Bild an denselben Endpunkt, nur wenn deine Engine Bilder versteht."
+    "message": "Dokumente bleiben auf diesem Gerät und werden nie synchronisiert (nur beim manuellen Export als lokale Datei gespeichert). Beim Übersetzen wird nur der Text der geöffneten Seite an den konfigurierten Endpunkt gesendet – nicht die ganze Datei und nicht beim Hochladen; Bilder und gescannte Seiten gehen als Bild an denselben Endpunkt, nur wenn deine Engine Bilder versteht."
   },
   "doc_privacy_grant": {
     "message": "Dokumente bleiben auf diesem Gerät. Beim Übersetzen geht die geöffnete Seite über unser Relay zum Modellanbieter (nicht gespeichert, nicht protokolliert); das Gratis-Guthaben erkennt keine Bilder – Bilder und gescannte Seiten brauchen deinen eigenen API-Schlüssel."
@@ -4649,5 +4649,146 @@
   },
   "mac_update_err_invalid": {
     "message": "Update-Manifest ist ungültig. Bitte erneut versuchen."
+  },
+  "doc_export_btn": {
+    "message": "Exportieren"
+  },
+  "doc_export_title": {
+    "message": "Zweisprachiges Dokument exportieren"
+  },
+  "doc_export_close": {
+    "message": "Schließen"
+  },
+  "doc_export_cancel": {
+    "message": "Abbrechen"
+  },
+  "doc_export_local_badge": {
+    "message": "Lokal offline erstellt · 0 Bytes hochgeladen"
+  },
+  "doc_export_sec_format": {
+    "message": "1. Exportformat wählen"
+  },
+  "doc_export_fmt_docx": {
+    "message": "Word-Dokument"
+  },
+  "doc_export_fmt_docx_desc": {
+    "message": "Bearbeitbar; erhält Überschriften, Listen und verbundene Tabellen."
+  },
+  "doc_export_fmt_html": {
+    "message": "Offline-HTML-Ansicht"
+  },
+  "doc_export_fmt_html_desc": {
+    "message": "Einzelne Offline-Datei; Hell-/Dunkelmodus und sauberer PDF-Druck."
+  },
+  "doc_export_sec_scope": {
+    "message": "2. Exportumfang"
+  },
+  "doc_export_pages_summary": {
+    "message": "{total} Seiten · {done} übersetzt"
+  },
+  "doc_export_partial_banner": {
+    "message": "Erst {done}/{total} Seiten übersetzt (Seiten {ranges}): Die übrigen {rest} Seiten werden nicht still verworfen. Umfang wählen:"
+  },
+  "doc_export_none_banner": {
+    "message": "Noch keine Seite übersetzt (0/{total}): Du kannst alle Seiten mit Originaltext exportieren oder zuerst Seiten öffnen."
+  },
+  "doc_export_full_banner": {
+    "message": "Alle {total}/{total} Seiten sind übersetzt und bereit für den Export."
+  },
+  "doc_export_scope_translated": {
+    "message": "Nur übersetzte {done} Seiten exportieren (Seiten {ranges})"
+  },
+  "doc_export_scope_translated_zero": {
+    "message": "Nur übersetzte Seiten exportieren (noch keine)"
+  },
+  "doc_export_scope_translated_desc": {
+    "message": "Sofortige lokale Erstellung nur mit übersetzten Seiten."
+  },
+  "doc_export_scope_all": {
+    "message": "Alle {total} Seiten exportieren (Original bei unübersetzten behalten)"
+  },
+  "doc_export_scope_all_desc": {
+    "message": "Unübersetzte Seiten behalten den Originaltext mit [Noch nicht übersetzt], ohne Engine-Aufruf."
+  },
+  "doc_export_recommended": {
+    "message": "Empfohlen"
+  },
+  "doc_export_sec_content": {
+    "message": "3. Inhalt"
+  },
+  "doc_export_mode_bilingual": {
+    "message": "Original + Übersetzung"
+  },
+  "doc_export_mode_tr_only": {
+    "message": "Nur Übersetzung"
+  },
+  "doc_export_mode_tr_only_note": {
+    "message": "Hinweis: Unübersetzte Absätze behalten den Originaltext mit [Noch nicht übersetzt], damit nichts verloren geht."
+  },
+  "doc_export_sec_layout": {
+    "message": "4. HTML-Layout"
+  },
+  "doc_export_layout_stacked": {
+    "message": "Untereinander"
+  },
+  "doc_export_layout_split": {
+    "message": "Zweispaltig (Tabellen automatisch untereinander)"
+  },
+  "doc_export_boundary": {
+    "message": "Strukturierter zweisprachiger Export: erhält Überschriften, Listen und verbundene Zellen ohne pixelgenaues PDF-Overlay."
+  },
+  "doc_export_cta_docx_partial": {
+    "message": "Word (.docx) exportieren (Seiten {ranges})"
+  },
+  "doc_export_cta_docx_all": {
+    "message": "Word (.docx) exportieren (alle {total} Seiten)"
+  },
+  "doc_export_cta_html_partial": {
+    "message": "HTML (.html) exportieren (Seiten {ranges})"
+  },
+  "doc_export_cta_html_all": {
+    "message": "HTML (.html) exportieren (alle {total} Seiten)"
+  },
+  "doc_export_running": {
+    "message": "Exportdatei wird lokal erstellt…"
+  },
+  "doc_export_foot_ext": {
+    "message": "Lokal erstellt und gespeichert — niemals an einen Server gesendet."
+  },
+  "doc_export_foot_app": {
+    "message": "Lokal erstellt und über den Systemdialog gespeichert/geteilt — niemals an einen Server gesendet."
+  },
+  "doc_export_done": {
+    "message": "Exportiert: {name}"
+  },
+  "doc_export_dismiss": {
+    "message": "Verstanden"
+  },
+  "doc_export_failed": {
+    "message": "Export fehlgeschlagen: {reason}"
+  },
+  "doc_export_retry": {
+    "message": "Erneut versuchen"
+  },
+  "doc_export_try_html": {
+    "message": "Stattdessen als .html"
+  },
+  "doc_export_untranslated_tag": {
+    "message": "[Noch nicht übersetzt]"
+  },
+  "doc_export_page_untranslated": {
+    "message": "Seite {n} (unübersetzt · Original erhalten)"
+  },
+  "doc_export_scan_unopened": {
+    "message": "[Noch nicht übersetzt · Scan-Seite nicht erkannt]"
+  },
+  "doc_export_meta_line": {
+    "message": "BelliedMonkey Translator · Strukturierter Export (Umfang: {scope}) · Kein PDF-Overlay"
+  },
+  "doc_export_scope_label_all": {
+    "message": "Alle {total} Seiten"
+  },
+  "doc_export_scope_label_partial": {
+    "message": "Seiten {ranges} ({done}/{total} Seiten)"
   }
 }

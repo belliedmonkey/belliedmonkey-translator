@@ -71,6 +71,14 @@ var DocStore = (() => {
     }));
   }
   function getPage(id, n) { return open().then((db) => req(db.transaction(['pages'], 'readonly').objectStore('pages').get(key(id, n)))); }
+  function listPages(id) {
+    return open().then((db) => new Promise((resolve, reject) => {
+      const t = db.transaction(['pages'], 'readonly');
+      const r = t.objectStore('pages').index('docId').getAll(IDBKeyRange.only(id));
+      r.onsuccess = () => resolve((r.result || []).sort((a, b) => (a.n || 0) - (b.n || 0)));
+      r.onerror = () => reject(r.error);
+    }));
+  }
   function putPage(id, n, rec) { return tx(['pages'], 'readwrite', (s) => { s.pages.put(Object.assign({}, rec, { k: key(id, n), docId: id, n, at: Date.now() })); }); }
   function wipe() {
     return open().then((db) => new Promise((resolve, reject) => {
@@ -86,7 +94,7 @@ var DocStore = (() => {
     for (const d of over) await remove(d.id);
     return over.map((d) => d.id);
   }
-  return { DB_NAME, DB_VERSION, open, list, get, put, touch, remove, getPage, putPage, wipe, evict };
+  return { DB_NAME, DB_VERSION, open, list, get, put, touch, remove, getPage, listPages, putPage, wipe, evict };
 })();
 
 if (typeof window !== 'undefined') window.DocStore = DocStore;

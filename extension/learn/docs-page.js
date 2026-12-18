@@ -35,12 +35,34 @@
   }
   const triple = (s) => [EngineState.resolve(s.provider), s.apiBaseUrl || '', s.apiModel || ''].join('|');
 
+  function saveExport(payload) {
+    return new Promise((resolve) => {
+      try {
+        const blob = new Blob([payload.bytes], { type: payload.mime });
+        const href = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = payload.filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        try { a.click(); } finally {
+          a.remove();
+          setTimeout(() => { try { URL.revokeObjectURL(href); } catch (_) {} }, 1500);
+        }
+        resolve({ ok: true, filename: payload.filename });
+      } catch (e) {
+        resolve({ ok: false, canceled: false, code: 'download_failed', message: (e && e.message) || 'download failed' });
+      }
+    });
+  }
+
   async function boot() {
     PageI18n.applyI18n('doc_title');
     // 语料落在当前账号的库（§7.2）：与复习页同一条路。
     try { const session = await LearnAuth.current().catch(() => null); await LearnAuth.bindCorpus(session); } catch (_) {}
     const view = DocView.mount($('docs-root'), {
-      t, pickFile, readSettings, blobToDataUrl,
+      t, pickFile, readSettings, blobToDataUrl, saveExport,
+      hostKind: 'ext',
       langs: window.MT_LANGS || [],
       store: DocStore,
       pdfjs: () => PdfJsLoader.load(),
