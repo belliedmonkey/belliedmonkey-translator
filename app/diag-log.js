@@ -77,12 +77,20 @@ var DiagLog = (() => {
     } catch (_) {}
   }
 
+  function sanitizeDlWhy(raw) {
+    const s = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (/^http:[1-5]\d\d$/.test(s)) return s;
+    if (/^[a-z0-9_-]{1,32}$/.test(s)) return s;
+    return 'other';
+  }
+
   function push(kind, fields) {
     ensure();
     if (!SCHEMA[kind]) return;                    // 白名单外的事件类型直接丢（schema 门）
     const f = {};
     const src = fields || {};
     for (const k of SCHEMA[kind]) if (src[k] !== undefined) f[k] = src[k];   // 字段白名单过滤
+    if (kind === 'dl' && f.why !== undefined) f.why = sanitizeDlWhy(f.why);
     buf.push({ t: Date.now(), k: kind, f });
     if (buf.length > MAX) buf.splice(0, buf.length - MAX);
     persist();

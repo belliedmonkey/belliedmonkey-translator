@@ -3805,6 +3805,9 @@
   "firstrun_packs_retry_later_settings": {
     "message": "後で設定で再試行"
   },
+  "firstrun_packs_retry_reset_network": {
+    "message": "ネットワークを切り替えました・再試行"
+  },
   "firstrun_packs_verify_failed": {
     "message": "この言語パックはファイル検証に失敗しました（読み込みまたはチェックサム失敗）。自動再試行は行いません。後で「設定 › 言語パック」から再試行できます。"
   },

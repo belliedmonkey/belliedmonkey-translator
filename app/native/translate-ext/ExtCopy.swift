@@ -75,8 +75,17 @@ enum ExtCopy {
         return table["en"]?[k] ?? ""
     }
 
+    private static func normalized(_ code: String) -> String {
+        let lower = code.lowercased()
+        if lower.hasPrefix("http:"), lower.count == 8,
+           let status = Int(lower.dropFirst(5)), (100...599).contains(status) {
+            return "http"
+        }
+        return code
+    }
+
     /// 按停机码取一句。
     static func fail(_ code: String) -> String {
-        key(keyOf[code] ?? "sys_fail_unknown")
+        key(keyOf[normalized(code)] ?? "sys_fail_unknown")
     }
 }

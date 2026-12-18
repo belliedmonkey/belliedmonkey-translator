@@ -3805,6 +3805,9 @@
   "firstrun_packs_retry_later_settings": {
     "message": "أعد المحاولة لاحقًا في الإعدادات"
   },
+  "firstrun_packs_retry_reset_network": {
+    "message": "لقد بدّلت الشبكة — أعد المحاولة"
+  },
   "firstrun_packs_verify_failed": {
     "message": "فشل التحقق من ملفات حزمة اللغة هذه (فشل التحميل أو التحقق من المجموع). لن تُعاد المحاولة تلقائيًا الآن؛ يمكنك المحاولة لاحقًا في الإعدادات › حزم اللغة."
   },

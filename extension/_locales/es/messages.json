@@ -3805,6 +3805,9 @@
   "firstrun_packs_retry_later_settings": {
     "message": "Intentar más tarde en Ajustes"
   },
+  "firstrun_packs_retry_reset_network": {
+    "message": "Cambié de red, intentar de nuevo"
+  },
   "firstrun_packs_verify_failed": {
     "message": "Este paquete de idioma no superó la verificación de archivos (error de carga o de suma de comprobación). Por ahora no se reintentará automáticamente; puedes intentarlo más tarde en Ajustes › Paquetes de idioma."
   },
