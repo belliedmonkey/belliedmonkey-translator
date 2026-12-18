@@ -551,6 +551,9 @@ const EVENTS = {
     punct_final_n: ['0', '1', '2', '3_plus'],
     rescue_lead_n: ['0', '1', '2', '3_plus'],
   },
+  // BEL-446 W5.1（2026-12-18，用户评审通过，§3.20）：Safari MTVault 桥接结局 & App 语音包跳过分流。
+  vault_pull: { result: ['ok', 'empty', 'err'] },
+  packs_skip: { reason: ['user_skip', 'fail_skip', 'os_below_min'] },
   telemetry_off: {},       // 服务端收到即删该 install_id 的全部行，不落这一条
 };
 
@@ -775,6 +778,14 @@ const SEAMS = {
   listen_rescue_obs: [
     { host: 'ext', none: '听译救援旁证只在 App 听译/实时字幕；扩展不发' },
     { host: 'app', file: 'src/app/listen-rescue-obs.js', match: "track('listen_rescue_obs'" },
+  ],
+  vault_pull: [
+    { host: 'ext', file: 'src/lib/vault-pull.js', match: "track('vault_pull'" },
+    { host: 'app', none: 'App 是 MTVault 写入源，不从原生桥回拉扩展快照（BEL-446 W5.1）' },
+  ],
+  packs_skip: [
+    { host: 'ext', none: '扩展没有 App 的离线语言包首启下载屏（BEL-446 W5.1）' },
+    { host: 'app', file: 'src/app/shell-model.js', match: "track('packs_skip'" },
   ],
   telemetry_off: SHARED('extension/learn/telemetry.js'),
 };

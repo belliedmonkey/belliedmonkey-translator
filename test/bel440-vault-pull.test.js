@@ -183,4 +183,71 @@ describe('BEL-440 W2: Safari 原生补丁与权限隔离门禁', () => {
     ok(!cm.includes('sendNativeMessage'), 'content-main.js 不得直接调 sendNativeMessage');
     ok(cm.includes('dataset.mtReady'), 'content-main.js 需向自家官网 /setup.html 暴露 dataset.mtReady');
   });
+
+  test('BEL-446 W5.1：VaultPull.hydrate() 按结局发 vault_pull{ok|empty|err}，已配置或无原生桥不发', async () => {
+    const V = await loadVaultPull();
+    const events = [];
+    const track = (name, props) => events.push({ name, props });
+    const providers = [{ id: 'grant', needsKey: true }, { id: 'deepseek', needsKey: true }];
+    const emptySettings = () => Promise.resolve({ provider: 'deepseek', apiKey: '', engineChosen: false });
+    const configuredSettings = () => Promise.resolve({ provider: 'deepseek', apiKey: 'sk-user', engineChosen: true });
+    const noopWrite = () => Promise.resolve();
+
+    // 1) 已配置 → 不发 vault_pull
+    const r0 = await V.hydrate({ readSettings: configuredSettings, writeSettings: noopWrite, providers, sendNative: async () => ({ ok: true, empty: true }), track, retryDelayMs: 0 });
+    eq(r0.reason, 'already_configured');
+    eq(events.length, 0, 'already_configured 不得发 vault_pull');
+
+    // 2) 原生桥不可用 → 不发 vault_pull
+    const rUnavail = await V.hydrate({ readSettings: emptySettings, writeSettings: noopWrite, providers, track, retryDelayMs: 0 });
+    eq(rUnavail.reason, 'native_unavailable');
+    eq(events.length, 0, 'native_unavailable 不得发 vault_pull');
+
+    // 3) empty → vault_pull{result:'empty'}
+    const rEmpty = await V.hydrate({ readSettings: emptySettings, writeSettings: noopWrite, providers, sendNative: async () => ({ ok: true, empty: true }), track, retryDelayMs: 0 });
+    eq(rEmpty.reason, 'empty');
+    eq(events.length, 1);
+    eq(events[0].name, 'vault_pull');
+    eq(events[0].props.result, 'empty');
+
+    // 4) native_err → vault_pull{result:'err'}
+    const rErr = await V.hydrate({ readSettings: emptySettings, writeSettings: noopWrite, providers, sendNative: async () => ({ ok: false, code: 'bridge_down' }), track, retryDelayMs: 0 });
+    eq(rErr.ok, false);
+    eq(events.length, 2);
+    eq(events[1].props.result, 'err');
+
+    // 5) invalid_snapshot (!patch) → vault_pull{result:'err'}
+    const rBad = await V.hydrate({
+      readSettings: emptySettings,
+      writeSettings: noopWrite,
+      providers,
+      sendNative: async () => ({ ok: true, empty: false, nonSecret: { provider: 'unknown_vendor' }, secret: { apiKey: '' } }),
+      track,
+      retryDelayMs: 0,
+    });
+    eq(rBad.reason, 'invalid_snapshot');
+    eq(events.length, 3);
+    eq(events[2].props.result, 'err');
+
+    // 6) ok → vault_pull{result:'ok'}
+    const written = [];
+    const rOk = await V.hydrate({
+      readSettings: emptySettings,
+      writeSettings: async (p) => { written.push(p); },
+      providers,
+      sendNative: async () => ({
+        ok: true,
+        empty: false,
+        nonSecret: { provider: 'grant', model: 'qwen3.8-flash', grantTail: '12345678' },
+        secret: { apiKey: 'bmg_test_12345678' },
+      }),
+      track,
+      retryDelayMs: 0,
+    });
+    eq(rOk.hydrated, true);
+    eq(written.length, 1);
+    eq(events.length, 4);
+    eq(events[3].name, 'vault_pull');
+    eq(events[3].props.result, 'ok');
+  });
 });
