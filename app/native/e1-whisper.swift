@@ -37,6 +37,11 @@ enum MTE1WhisperConst {
     static let supportedLangs: Set<String> = ["th", "ar", "ru", "fr", "de", "es", "pt", "it"]
     /// 泰语/阿拉伯语 UTF-8 BPE 速率可达 12-18 tok/s；高于新版 sherpa-onnx 默认 6 tok/s 防止句尾截断。
     static let maxTokensPerSecond = "24"
+    /// 实测钉死（iPhone 14 Pro + sherpa-onnx 1.13.8）：该版本解码器按 `floor(audio_sec * 6)` 硬截断 token 数且忽略
+    /// `max_tokens_per_second`。对多字节 UTF-8 BPE 密集语种（th/ar/ru 与多语 ""）追加尾部静音（≤29.5s），
+    /// 借 v1 的 20/20 静音守卫无幻觉特性将有效预算扩至 ≥12 tok/s，彻底消除泰语/阿语句尾截断。
+    static let denseTokenLangs: Set<String> = ["th", "ar", "ru", ""]
+    static let maxWhisperSeconds: Double = 29.5
     static let numThreads: Int32 = 2
 }
 
@@ -104,9 +109,17 @@ final class MTE1Whisper {
             defer { SherpaOnnxDestroyOfflineStream(stream) }
             // 前向防御：避免新版 sherpa-onnx 默认 6 tok/s 截断泰语/阿拉伯语 UTF-8 字节序列。
             SherpaOnnxOfflineStreamSetOption(stream, "max_tokens_per_second", MTE1WhisperConst.maxTokensPerSecond)
-            samples.withUnsafeBufferPointer { buf in
+            var inputSamples = samples
+            if MTE1WhisperConst.denseTokenLangs.contains(language), sampleRate > 0 {
+                let maxSamples = Int(MTE1WhisperConst.maxWhisperSeconds * Double(sampleRate))
+                let paddedCount = min(maxSamples, max(samples.count * 2, samples.count + sampleRate * 2))
+                if paddedCount > inputSamples.count {
+                    inputSamples.append(contentsOf: repeatElement(Float(0), count: paddedCount - inputSamples.count))
+                }
+            }
+            inputSamples.withUnsafeBufferPointer { buf in
                 guard let base = buf.baseAddress else { return }
-                SherpaOnnxAcceptWaveformOffline(stream, Int32(sampleRate), base, Int32(samples.count))
+                SherpaOnnxAcceptWaveformOffline(stream, Int32(sampleRate), base, Int32(inputSamples.count))
             }
             SherpaOnnxDecodeOfflineStream(ptr, stream)
             guard let r = SherpaOnnxGetOfflineStreamResult(stream) else { return ("", "") }
@@ -309,13 +322,19 @@ final class MTE1Whisper {
 @available(iOS 26.0, macOS 26.0, *)
 final class MTE1WhisperB1Transcriber {
     var emit: (([String: Any]) -> Void)?
-    private let sa: MTDeviceTranscriber
+    private var sa: MTDeviceTranscriber?
     private let locales: [String]
+    private let vadMs: Double
+    private let vadLevel: Double
+    private let emitPolicy: String?
     private let targetLangs: Set<String>
     private let pinnedLang: String
     private let sharedEmitGate: MTDeviceEmitGate?
 
     private var sessionLockedToSa = false
+    private var directMicActive = false
+    private var stopped = false
+    private var lockedLang: String? = nil
     private var fallbackReason: MTE1FallbackReason?
     private var segSeq = 0
     private var emptyFinalStreak = 0
@@ -339,14 +358,15 @@ final class MTE1WhisperB1Transcriber {
     init(locales: [String], targetLangs: [String], vadMs: Double, vadLevel: Double,
          whisperModels: Any?, emitPolicy: String? = nil) {
         self.locales = locales
+        self.vadMs = vadMs
+        self.vadLevel = vadLevel
+        self.emitPolicy = emitPolicy
         self.targetLangs = Set(targetLangs)
         // 单 Pack B 语言会话锁定目标语种；双 Pack B 语言会话置 "" 启用多语自动判别。
         self.pinnedLang = (targetLangs.count == 1) ? targetLangs[0] : ""
         let policy = (emitPolicy ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let gate: MTDeviceEmitGate? = (policy == "conv-stretch-gate") ? MTDeviceEmitGate(holdMs: 0.6) : nil
         self.sharedEmitGate = gate
-        self.sa = MTDeviceTranscriber(locales: locales, vadMs: vadMs, vadLevel: vadLevel,
-                                      emitPolicy: emitPolicy, sharedEmitGate: gate)
 #if canImport(SherpaOnnx)
         self.whisperModels = whisperModels
 #endif
@@ -359,31 +379,103 @@ final class MTE1WhisperB1Transcriber {
             sessionLockedToSa = true
             fallbackReason = reason ?? .modelNotReady
             emitE1Telemetry(reason: fallbackReason!, phase: "hard", afterMs: 0, wFinals: 0, saFinals: 0)
+            startSa(locales: locales)
+            return
         }
-        sa.emit = { [weak self] payload in
+        // 实测钉死（iPhone 14 Pro）：Pack B 已武装时绝不把 Pack B 语种送进 Apple SpeechAnalyzer，
+        // 避免：① 设备未装 Apple 语种包（如 ar-SA）或触达 5 语上限时 SA 整体 fail 拖死 Whisper 的 PCM 旁路；
+        // ② MTDeviceTranscriber.releaseUnused 释放用户已装的 Apple 识别包名额。
+        let peerLocales = locales.filter { loc in
+            let base = loc.split(separator: "-").first.map(String.init)?.lowercased() ?? loc.lowercased()
+            return !targetLangs.contains(base)
+        }
+        if peerLocales.isEmpty {
+            attachDirectMicSink()
+        } else {
+            startSa(locales: peerLocales)
+        }
+    }
+
+    private func startSa(locales saLocales: [String]) {
+        let inst = MTDeviceTranscriber(locales: saLocales, vadMs: vadMs, vadLevel: vadLevel,
+                                       emitPolicy: emitPolicy, sharedEmitGate: sharedEmitGate)
+        inst.setLockedLang(lockedLang)
+        inst.emit = { [weak self] payload in
             self?.routeSaEvent(payload)
         }
-        sa.pcm16Tap = { [weak self] pcm in
+        inst.pcm16Tap = { [weak self] pcm in
             self?.onPcm16(pcm)
         }
-        sa.start()
+        lock.lock()
+        sa = inst
+        lock.unlock()
+        inst.start()
+    }
+
+    /// 无对端非 Pack B 语种（如 th↔ar 双 Pack B），或对端 SA 资产缺失时直挂 micSink 喂 Whisper + LID，
+    /// 保证 Pack B 100% 独立于 Apple 5 语限额与系统识别包。
+    private func attachDirectMicSink() {
+        lock.lock()
+        if stopped || directMicActive { lock.unlock(); return }
+        directMicActive = true
+        let staleSa = sa
+        sa = nil
+        lock.unlock()
+        staleSa?.pcm16Tap = nil
+        staleSa?.emit = nil
+        staleSa?.stop()
+        MTAudioBridge.shared.micSink = { [weak self] buf in
+            guard let self = self else { return }
+            let rms = MTAudioBridge.rms(buf)
+            if let pcm = MTDeviceLid.shared.pcm16(buf) {
+                let speech = MTDeviceVad.shared.accept(pcm, fallback: rms > self.vadLevel)
+                MTDeviceLid.shared.feed(pcm, speech: speech)
+                self.onPcm16(pcm)
+            }
+        }
+        emit?(["type": "stt-state", "state": "ready"])
     }
 
     func stop() {
-        sa.pcm16Tap = nil
+        lock.lock()
+        stopped = true
+        let wasDirect = directMicActive
+        directMicActive = false
+        let currentSa = sa
+        sa = nil
+        lock.unlock()
+        if wasDirect {
+            MTAudioBridge.shared.micSink = nil
+            MTDeviceLid.shared.reset()
+            MTDeviceVad.shared.reset()
+        }
+        currentSa?.pcm16Tap = nil
         flushPendingSaFinals()
         sharedEmitGate?.flush { [weak self] kept in self?.emit?(kept) }
         sharedEmitGate?.cancel()
-        sa.emit = nil
+        currentSa?.emit = nil
 #if canImport(SherpaOnnx)
         vad.reset()
 #endif
-        sa.stop()
+        currentSa?.stop()
     }
 
-    func cut() { sa.cut() }
+    func cut() {
+        sharedEmitGate?.flush { [weak self] kept in self?.emit?(kept) }
+        lock.lock()
+        let currentSa = sa
+        lock.unlock()
+        currentSa?.cut()
+    }
 
-    func setLockedLang(_ lang: String?) { sa.setLockedLang(lang) }
+    func setLockedLang(_ lang: String?) {
+        lock.lock()
+        lockedLang = lang
+        let currentSa = sa
+        lock.unlock()
+        sharedEmitGate?.setLockedLang(lang)
+        currentSa?.setLockedLang(lang)
+    }
 
     private func armWhisper(reason: inout MTE1FallbackReason?) -> Bool {
 #if canImport(SherpaOnnx)
@@ -430,6 +522,12 @@ final class MTE1WhisperB1Transcriber {
         let typ = p["type"] as? String ?? ""
         let locale = (p["locale"] as? String) ?? ""
         let base = locale.split(separator: "-").first.map(String.init)?.lowercased() ?? ""
+
+        if !sessionLockedToSa && typ == "stt-state" && (p["state"] as? String) == "failed" {
+            // 对端非 Pack B 语种在 Apple SA 启动失败时，降级直挂 micSink，绝不拖死已武装的 Pack B Whisper。
+            attachDirectMicSink()
+            return
+        }
 
         if sessionLockedToSa || !targetLangs.contains(base) {
             emit?(p)
