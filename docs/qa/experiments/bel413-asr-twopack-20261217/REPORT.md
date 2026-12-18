@@ -134,3 +134,31 @@
 
 1. **Pack A（`SenseVoice-Small v4`）**：已在本地就绪（`239.2 MB` QUInt8），**零 Swift 改代码**即可走物理 iPhone `BEL-379` 旁加载 `vol 58 / vol 38` Before vs. After 声学实录；通过后即可像 `BEL-412 v3` 一样直接发包替换现网模型。
 2. **Pack B（`Whisper-small 8 语 v1`）**：如需直接上线 8 语离线包，先提交 `docs/domain-design.md` §2.4 域设计评审（定义双包路由与单实例内存上限），并在 `app/native/` 新增轻量 `Whisper` 识别器封装与逐流 `language` / `max_tokens_per_second=24` 校验。
+
+---
+
+## 8. 2026-12-18 实体 iPhone 14 Pro（`iOS 27.2.1`）Pack B 全链路真机实测与两项真机修复
+
+在 PR #856 合入 `main`（`83bd25b5`）后，基于 Xcode 27.1 编出 iOS Debug 包（`verify:app-fresh` 5/5 逐字节一致），在物理 iPhone 14 Pro 上完成真实冷下载 + 真实麦克风外放 + 双包内存互斥逐出实测：
+
+### 8.1 现网冷下载与本地校验（物理 iPhone）
+- 首次以 `whisperAsrE1Arm = "e1_whisper_b1"` 启动未装模型的会话，于 `28 ms` 按协议回退 `e1-fallback`（`reason = model_not_ready`，`asr_pack = whisper_8lang`）并触发后台下载；
+- 物理 iPhone 直连生产中继下载 `sherpa-onnx-whisper-small-8lang-bel413-v1.zip`（`194,707,881 B`），通过 CryptoKit SHA-256（`a7f82fce...`）校验并由 `MTZip` 解压出 `small-encoder.int8.onnx`（`107.1 MB`）、`small-decoder.int8.onnx`（`174.3 MB`）、`small-tokens.txt`（`827 KB`）与许可声明，全程 `<10 s`、零崩溃、零 OOM。
+
+### 8.2 首轮真机实测暴露的两项运行时缺陷及修复（`app/native/e1-whisper.swift`）
+1. **缺陷 1（Apple `SpeechAnalyzer` 缺资产拖死 Pack B PCM 旁路）**：首轮 `ar-SA` 与 `th↔ar` 会话中，Whisper 已在 `680 ms` 武装就绪，但 `MTDeviceTranscriber.start()` 因设备未装 Apple `ar-SA` 识别包提前 `failed (assets)` 退出，未挂 `MTAudioBridge.shared.micSink` 导致 Whisper 零收音；同时 `MTDeviceTranscriber.releaseUnused` 还会误释用户既有系统识别包名额。
+   - **修复**：Pack B 已武装时绝不将 `targetLangs` 送入 Apple SA（仅把非 Pack B 对端语种交给 `peerSa`）；无非 Pack B 对端（如 `th↔ar`）或对端 SA 启动失败时自动直挂 `MTAudioBridge.shared.micSink` 喂入 Whisper + LID 并立即回 `ready`，彻底摆脱 Apple 5 语限额与系统识别包依赖。
+2. **缺陷 2（vendored `sherpa-onnx 1.13.8` 硬限 `6 tok/s` 导致泰语句尾截断）**：首轮 `th_vol58`（`-31.9 dB`）6/6 句全部在句尾截断（CER `40.08%`）。经本地 `SherpaOnnxC.framework` 对照实证，`1.13.8` 解码器忽略 `max_tokens_per_second` 且硬限 `floor(audio_sec * 6)` token。
+   - **修复**：在 `MTE1Whisper.Reco.decode` 中保留 `max_tokens_per_second = "24"` 前向选项的同时，对多字节 UTF-8 BPE 密集语种（`denseTokenLangs = ["th", "ar", "ru", ""]`）追加尾部静音至 `min(29.5s, max(2×dur, dur + 2s))`，借 `v1` 的 `20/20` 静音零幻觉特性将有效预算扩至 `≥12 tok/s`。
+
+### 8.3 修复后物理 iPhone 14 Pro 复测全量实录（`-23.0 dB` 归一化 6 句语料，真实麦克风收音）
+
+| 测试项 | 语种 / 路由 | 实测麦克风均值 / 峰值 | 加载耗时 | 回退数 | 实测指标与结果 |
+|---|---|---:|---:|---:|---|
+| 泰语常规外放 `vol 58` | `["th-TH","zh-CN"]`（`lang="th"`） | `-32.25 / -18.55 dB` | `747 ms` | `0` | **6/6 完整收尾（零截断），CER `11.90%`**（较修前 `40.08%` 降 `28.18 pp`） |
+| 泰语低音量外放 `vol 38` | `["th-TH","zh-CN"]`（复用） | `-41.86 / -28.05 dB` | `17 ms` | `0` | **6/6 完整收尾，CER `20.24%`** |
+| 阿语常规外放 `vol 58` | `["ar-SA","zh-CN"]`（`lang="ar"`，无系统 `ar` 包） | `-35.32 / -23.81 dB` | `696 ms` | `0` | **6/6 完整识别，CER `5.71%` / WER `20.00%`**（修前 0/6） |
+| 阿语低音量外放 `vol 38` | `["ar-SA","zh-CN"]`（复用，无系统 `ar` 包） | `-42.24 / -31.24 dB` | `21 ms` | `0` | **6/6 完整覆盖，CER `5.71%` / WER `12.50%`** |
+| 静音守卫 `6 s` | `["th-TH","zh-CN"]`（静音环境） | `-55.10 / -52.87 dB` | `689 ms` | `0` | **`0` 幻觉 / `0` 误出字** |
+| 双 Pack B 自动判别 | `["th-TH","ar-SA"]`（`lang=""`，直挂 `micSink`） | `-37.89 / -20.12 dB` | `557 ms` | `0` | **2/2 正确自动分流**：`det=th` 泰文 + `det=ar` 阿文（100% 精确） |
+| 内存互斥逐出闭环 | `Pack B → Pack A → Pack B`（同进程连续切换） | `-37~-38 dB` | `517 ms` / `673 ms` | `0/3` | **三段真话全出字（泰→中→泰），零崩溃、零 jetsam OOM** |
