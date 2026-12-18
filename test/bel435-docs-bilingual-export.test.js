@@ -740,6 +740,37 @@ describe('BEL-435 — 13 locales & Gate G doc_privacy wording', () => {
     const en = JSON.parse(fs.readFileSync(path.join(locDir, 'en', 'messages.json'), 'utf8')).doc_privacy.message;
     ok(!/never exported/i.test(en), 'en doc_privacy must no longer say never exported');
     ok(/manually export/i.test(en), 'en doc_privacy must state manual local export');
+    const zhMsgs = JSON.parse(fs.readFileSync(path.join(locDir, 'zh_CN', 'messages.json'), 'utf8'));
+    ok(zhMsgs.doc_export_layout_split.message.length <= 11, 'zh_CN split layout button copy stays compact for 393px');
+    ok(zhMsgs.doc_export_scope_all_desc.message.length <= 25, 'zh_CN scope-all desc avoids 393px single-char widow');
+  });
+
+  test('BEL-435 P2 — drawer toggles data-more-below scroll fade cue cleanly', async () => {
+    const { doc } = makeMiniDom();
+    const Drawer = loadSrc('src/shared/doc-export-drawer.js', 'DocExportDrawer', {
+      document: doc,
+      window: {},
+      setTimeout,
+      clearTimeout,
+    }).DocExportDrawer;
+    const handle = Drawer.open({
+      document: doc,
+      totalPages: 2,
+      translatedPages: [1],
+      onExport: async () => ({ ok: true }),
+    });
+    const panel = doc.getElementById('docv-export-panel');
+    const body = panel.children.find((c) => c.className === 'docv-exp-body');
+    ok(body, 'body container exists');
+    body.scrollHeight = 820;
+    body.clientHeight = 480;
+    body.scrollTop = 0;
+    body.dispatchEvent({ type: 'scroll' });
+    eq(panel.getAttribute('data-more-below'), '1', 'sets data-more-below when content extends below fold');
+    body.scrollTop = 340;
+    body.dispatchEvent({ type: 'scroll' });
+    eq(panel.getAttribute('data-more-below'), null, 'clears data-more-below at scroll bottom');
+    handle.close();
   });
 });
 

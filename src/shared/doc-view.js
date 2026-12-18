@@ -74,7 +74,7 @@ const DocView = (() => {
     .docv-unit .tr.error { color:var(--danger, #c0392b); cursor:pointer; text-decoration:underline; }
     .docv-unit .star { width:auto; padding:2px 8px; font-size:1em; background:none; border:1px solid var(--border, #ddd); color:var(--text-secondary, inherit); }
     .docv-unit .star.on { color:var(--accent, #c67139); border-color:var(--accent, #c67139); }
-    .docv-scroll { overflow-x:auto; max-width:100%; }
+    .docv-scroll { overflow-x:auto; max-width:100%; background:linear-gradient(to left, var(--card-bg, var(--bg, #ffffff)) 25%, transparent) right center / 18px 100% no-repeat local, radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, .18), transparent) right center / 12px 100% no-repeat scroll; }
     .docv-table { width:max-content; min-width:100%; border-collapse:collapse; }
     .docv-table th, .docv-table td { border:1px solid var(--border, #ddd); padding:6px 8px; vertical-align:top; text-align:start; min-width:12em; }
     .docv-cell { display:flex; gap:8px; align-items:flex-start; }
