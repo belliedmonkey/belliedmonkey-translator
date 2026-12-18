@@ -158,6 +158,7 @@ const MODULES = [
   'app/native-audio.js',                 // NativeAudio — §9.5 后台/锁屏播放的宿主能力
   'app/native-speech.js',                // NativeSpeech — §9.6.1 设备内置转写/朗读的桥（只在 App 里有桥）
   'app/secure-store.js',                 // AppSecureStore — 1.21.2 本机 Keychain（泰语 Grok BYOK；无桥=no-op）
+  'app/native-file-export.js',           // AppFileExport — BEL-435 文档双语导出原生保存/分享桥（mtFileExport；无桥回落 Blob）
   // app/grok-stt.js — **不**恒进 MODULES。见下方 INTL_GROK_MODULES：仅国际包（Debug+Release）链入；
   // 中国包（flavor=china / omitGrokStt / genRoot）构建时省略，避免 api.x.ai / grok-stt-* 进产物。
   'app/diag-log.js',                     // DiagLog — 诊断日志（§0.6.1 缺口补法，2026-10-06：九类事件、零内容、200 条环形）
@@ -176,6 +177,7 @@ const MODULES = [
   'extension/learn/doc-core.js',         // DocCore —— §9.7 文档翻译的纯逻辑（分段、分页、七门）
   'extension/learn/doc-reader.js',       // DocReader —— PDF / docx / 文本 / 图片读取（IO）
   'extension/learn/doc-store.js',        // DocStore —— 独立 IDB mt-docs
+  'extension/learn/doc-export.js',       // DocExport —— BEL-435 纯本机 .docx / .html 双语导出
   'extension/learn/pdfjs-loader.js',     // PdfJsLoader —— 按宿主装 pdf.js（App 走 blob，见下方 __MT_PDFJS）
   // extension/learn/doc-view.js（DocView 渲染器）PR7c 起不在 MODULES：收编为
   // src/shared/doc-view.js（哑视图，deps 注入），docs-model 直接 import；扩展页

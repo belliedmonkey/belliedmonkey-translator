@@ -2741,7 +2741,7 @@
     "message": "رفع مستند (PDF / Word / صورة)"
   },
   "doc_privacy": {
-    "message": "تبقى المستندات على هذا الجهاز — لا تُزامَن ولا تُصدَّر. عند الترجمة يُرسَل نص الصفحة المفتوحة فقط إلى نقطة الترجمة التي ضبطتها — لا الملف كاملًا، ولا عند الرفع؛ وتُرسَل الصور والصفحات الممسوحة كصور إلى النقطة نفسها فقط إن كان محركك يدعم الصور."
+    "message": "تبقى المستندات على هذا الجهاز ولا تُزامَن أبدًا (تُحفَظ كملف محلي فقط عند التصدير اليدوي). عند الترجمة يُرسَل نص الصفحة المفتوحة فقط إلى نقطة الترجمة التي ضبطتها — لا الملف كاملًا، ولا عند الرفع؛ وتُرسَل الصور والصفحات الممسوحة كصور إلى النقطة نفسها فقط إن كان محركك يدعم الصور."
   },
   "doc_privacy_grant": {
     "message": "تبقى المستندات على هذا الجهاز. عند الترجمة تمرّ الصفحة المفتوحة عبر مرحّلنا إلى مزوّد النموذج (لا تُحفظ ولا تُسجَّل)؛ الرصيد المجاني لا يتعرّف على الصور — تحتاج الصور والصفحات الممسوحة إلى مفتاح API الخاص بك."
@@ -4649,5 +4649,146 @@
   },
   "mac_update_err_invalid": {
     "message": "بيان التحديث غير صالح. يرجى المحاولة مرة أخرى."
+  },
+  "doc_export_btn": {
+    "message": "تصدير"
+  },
+  "doc_export_title": {
+    "message": "تصدير مستند ثنائي اللغة"
+  },
+  "doc_export_close": {
+    "message": "إغلاق"
+  },
+  "doc_export_cancel": {
+    "message": "إلغاء"
+  },
+  "doc_export_local_badge": {
+    "message": "إنشاء محلي دون إنترنت · 0 بايت مرفوع"
+  },
+  "doc_export_sec_format": {
+    "message": "1. اختر صيغة التصدير"
+  },
+  "doc_export_fmt_docx": {
+    "message": "مستند Word"
+  },
+  "doc_export_fmt_docx_desc": {
+    "message": "قابل للتعديل؛ يحفظ العناوين والقوائم والجداول المدمجة."
+  },
+  "doc_export_fmt_html": {
+    "message": "صفحة HTML ثنائية اللغة دون اتصال"
+  },
+  "doc_export_fmt_html_desc": {
+    "message": "ملف واحد يعمل دون اتصال؛ يدعم الوضع الفاتح والداكن وطباعة PDF."
+  },
+  "doc_export_sec_scope": {
+    "message": "2. نطاق التصدير"
+  },
+  "doc_export_pages_summary": {
+    "message": "{total} صفحات · مترجمة {done}"
+  },
+  "doc_export_partial_banner": {
+    "message": "تُرجمت {done}/{total} صفحات فقط (الصفحات {ranges}): لن تُحذف الصفحات الـ {rest} المتبقية بصمت. اختر النطاق:"
+  },
+  "doc_export_none_banner": {
+    "message": "لم تُترجم أي صفحة بعد (0/{total}): يمكنك تصدير النص الأصلي بالكامل مع وسم عدم الترجمة، أو قراءة الصفحات أولًا."
+  },
+  "doc_export_full_banner": {
+    "message": "اكتملت ترجمة جميع الصفحات ({total}/{total}) وجاهزة للتصدير."
+  },
+  "doc_export_scope_translated": {
+    "message": "تصدير الصفحات المترجمة فقط ({done} · الصفحات {ranges})"
+  },
+  "doc_export_scope_translated_zero": {
+    "message": "تصدير الصفحات المترجمة فقط (لا توجد صفحات بعد)"
+  },
+  "doc_export_scope_translated_desc": {
+    "message": "تصدير محلي فوري يتضمن الصفحات المترجمة فقط."
+  },
+  "doc_export_scope_all": {
+    "message": "تصدير كامل المستند ({total} صفحات · إبقاء الأصل لغير المترجم)"
+  },
+  "doc_export_scope_all_desc": {
+    "message": "تحتفظ الصفحات غير المترجمة بالنص الأصلي مع وسم [غير مترجم بعد] دون استدعاء محرك الترجمة."
+  },
+  "doc_export_recommended": {
+    "message": "موصى به"
+  },
+  "doc_export_sec_content": {
+    "message": "3. محتوى الترجمة"
+  },
+  "doc_export_mode_bilingual": {
+    "message": "الأصل + الترجمة"
+  },
+  "doc_export_mode_tr_only": {
+    "message": "الترجمة فقط"
+  },
+  "doc_export_mode_tr_only_note": {
+    "message": "ملاحظة: تحتفظ الفقرات غير المترجمة بالنص الأصلي مع وسم [غير مترجم بعد] حتى لا يُفقد شيء."
+  },
+  "doc_export_sec_layout": {
+    "message": "4. تخطيط صفحة HTML"
+  },
+  "doc_export_layout_stacked": {
+    "message": "متتالي (أعلى وأسفل)"
+  },
+  "doc_export_layout_split": {
+    "message": "عمودان (تتكدس الجداول تلقائيًا)"
+  },
+  "doc_export_boundary": {
+    "message": "تصدير ثنائي اللغة منظّم: يحفظ العناوين والقوائم والخلايا المدمجة دون مطابقة بكسلية لملف PDF الأصلي."
+  },
+  "doc_export_cta_docx_partial": {
+    "message": "تصدير Word (.docx) (الصفحات {ranges})"
+  },
+  "doc_export_cta_docx_all": {
+    "message": "تصدير Word (.docx) (كامل {total} صفحات)"
+  },
+  "doc_export_cta_html_partial": {
+    "message": "تصدير HTML (.html) (الصفحات {ranges})"
+  },
+  "doc_export_cta_html_all": {
+    "message": "تصدير HTML (.html) (كامل {total} صفحات)"
+  },
+  "doc_export_running": {
+    "message": "جارٍ إنشاء الملف محليًا…"
+  },
+  "doc_export_foot_ext": {
+    "message": "يُنشأ ويُحفظ محليًا — لا يُرسل إلى أي خادم."
+  },
+  "doc_export_foot_app": {
+    "message": "يُنشأ محليًا ويُفتح عبر لوحة الحفظ أو المشاركة بالنظام — لا يُرسل إلى أي خادم."
+  },
+  "doc_export_done": {
+    "message": "تم التصدير: {name}"
+  },
+  "doc_export_dismiss": {
+    "message": "حسنًا"
+  },
+  "doc_export_failed": {
+    "message": "فشل التصدير: {reason}"
+  },
+  "doc_export_retry": {
+    "message": "إعادة المحاولة"
+  },
+  "doc_export_try_html": {
+    "message": "جرّب التصدير كـ .html"
+  },
+  "doc_export_untranslated_tag": {
+    "message": "[غير مترجم بعد]"
+  },
+  "doc_export_page_untranslated": {
+    "message": "الصفحة {n} (غير مترجمة · الأصل محفوظ)"
+  },
+  "doc_export_scan_unopened": {
+    "message": "[غير مترجم بعد · صفحة ممسوحة لم تُتعرّف]"
+  },
+  "doc_export_meta_line": {
+    "message": "مترجم BelliedMonkey · تصدير ثنائي اللغة منظّم (النطاق: {scope}) · دون مطابقة PDF"
+  },
+  "doc_export_scope_label_all": {
+    "message": "كامل {total} صفحات"
+  },
+  "doc_export_scope_label_partial": {
+    "message": "الصفحات {ranges} ({done}/{total} صفحات)"
   }
 }

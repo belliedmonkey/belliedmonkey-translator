@@ -2741,7 +2741,7 @@
     "message": "Enviar um documento (PDF / Word / imagem)"
   },
   "doc_privacy": {
-    "message": "Os documentos ficam neste aparelho — nunca sincronizados nem exportados. Ao traduzir, só o texto da página aberta vai para o endpoint configurado — não o arquivo inteiro, nem no envio; imagens e páginas digitalizadas vão como imagem ao mesmo endpoint, só se o seu mecanismo aceitar imagens."
+    "message": "Os documentos ficam neste aparelho e nunca são sincronizados (salvos como arquivo local apenas quando você exporta manualmente). Ao traduzir, só o texto da página aberta vai para o endpoint configurado — não o arquivo inteiro, nem no envio; imagens e páginas digitalizadas vão como imagem ao mesmo endpoint, só se o seu mecanismo aceitar imagens."
   },
   "doc_privacy_grant": {
     "message": "Os documentos ficam neste aparelho. Ao traduzir, a página aberta passa pelo nosso relay até o provedor do modelo (sem guardar, sem registrar); o crédito grátis não reconhece imagens — imagens e páginas digitalizadas precisam da sua própria chave de API."
@@ -4649,5 +4649,146 @@
   },
   "mac_update_err_invalid": {
     "message": "O manifesto de atualização é inválido. Tente novamente."
+  },
+  "doc_export_btn": {
+    "message": "Exportar"
+  },
+  "doc_export_title": {
+    "message": "Exportar documento bilíngue"
+  },
+  "doc_export_close": {
+    "message": "Fechar"
+  },
+  "doc_export_cancel": {
+    "message": "Cancelar"
+  },
+  "doc_export_local_badge": {
+    "message": "Gerado localmente offline · 0 bytes enviados"
+  },
+  "doc_export_sec_format": {
+    "message": "1. Escolher formato"
+  },
+  "doc_export_fmt_docx": {
+    "message": "Documento Word"
+  },
+  "doc_export_fmt_docx_desc": {
+    "message": "Editável; mantém títulos, listas e tabelas com células mescladas."
+  },
+  "doc_export_fmt_html": {
+    "message": "Página HTML bilíngue offline"
+  },
+  "doc_export_fmt_html_desc": {
+    "message": "Arquivo único offline; tema claro/escuro e impressão limpa em PDF."
+  },
+  "doc_export_sec_scope": {
+    "message": "2. Escopo da exportação"
+  },
+  "doc_export_pages_summary": {
+    "message": "{total} páginas · {done} traduzidas"
+  },
+  "doc_export_partial_banner": {
+    "message": "Apenas {done}/{total} páginas traduzidas (páginas {ranges}): as {rest} restantes não serão descartadas em silêncio. Escolha o escopo:"
+  },
+  "doc_export_none_banner": {
+    "message": "Nenhuma página traduzida ainda (0/{total}): você pode exportar tudo com o original marcado sem tradução ou abrir páginas antes."
+  },
+  "doc_export_full_banner": {
+    "message": "Todas as {total}/{total} páginas estão traduzidas e prontas para exportar."
+  },
+  "doc_export_scope_translated": {
+    "message": "Exportar apenas as {done} páginas traduzidas (páginas {ranges})"
+  },
+  "doc_export_scope_translated_zero": {
+    "message": "Exportar apenas páginas traduzidas (nenhuma ainda)"
+  },
+  "doc_export_scope_translated_desc": {
+    "message": "Geração local instantânea apenas com as páginas já traduzidas."
+  },
+  "doc_export_scope_all": {
+    "message": "Exportar todas as {total} páginas (manter original nas não traduzidas)"
+  },
+  "doc_export_scope_all_desc": {
+    "message": "Páginas não traduzidas mantêm o texto original marcado [Ainda não traduzido], sem chamar o motor."
+  },
+  "doc_export_recommended": {
+    "message": "Recomendado"
+  },
+  "doc_export_sec_content": {
+    "message": "3. Conteúdo bilíngue"
+  },
+  "doc_export_mode_bilingual": {
+    "message": "Original + tradução"
+  },
+  "doc_export_mode_tr_only": {
+    "message": "Apenas tradução"
+  },
+  "doc_export_mode_tr_only_note": {
+    "message": "Nota: parágrafos não traduzidos mantêm o texto original marcado [Ainda não traduzido] para nada ser perdido."
+  },
+  "doc_export_sec_layout": {
+    "message": "4. Layout HTML"
+  },
+  "doc_export_layout_stacked": {
+    "message": "Empilhado"
+  },
+  "doc_export_layout_split": {
+    "message": "Lado a lado (tabelas empilham automaticamente)"
+  },
+  "doc_export_boundary": {
+    "message": "Exportação bilíngue estruturada: mantém títulos, listas e células mescladas sem sobreposição pixel a pixel de PDF."
+  },
+  "doc_export_cta_docx_partial": {
+    "message": "Exportar Word (.docx) (páginas {ranges})"
+  },
+  "doc_export_cta_docx_all": {
+    "message": "Exportar Word (.docx) (todas · {total} páginas)"
+  },
+  "doc_export_cta_html_partial": {
+    "message": "Exportar HTML (.html) (páginas {ranges})"
+  },
+  "doc_export_cta_html_all": {
+    "message": "Exportar HTML (.html) (todas · {total} páginas)"
+  },
+  "doc_export_running": {
+    "message": "Gerando arquivo localmente…"
+  },
+  "doc_export_foot_ext": {
+    "message": "Gerado e salvo localmente — nunca enviado a nenhum servidor."
+  },
+  "doc_export_foot_app": {
+    "message": "Gerado localmente e aberto no painel de salvar/compartilhar do sistema — nunca enviado a nenhum servidor."
+  },
+  "doc_export_done": {
+    "message": "Exportado: {name}"
+  },
+  "doc_export_dismiss": {
+    "message": "Ok"
+  },
+  "doc_export_failed": {
+    "message": "Falha ao exportar: {reason}"
+  },
+  "doc_export_retry": {
+    "message": "Tentar novamente"
+  },
+  "doc_export_try_html": {
+    "message": "Exportar como .html"
+  },
+  "doc_export_untranslated_tag": {
+    "message": "[Ainda não traduzido]"
+  },
+  "doc_export_page_untranslated": {
+    "message": "Página {n} (não traduzida · original mantido)"
+  },
+  "doc_export_scan_unopened": {
+    "message": "[Ainda não traduzido · página digitalizada não reconhecida]"
+  },
+  "doc_export_meta_line": {
+    "message": "BelliedMonkey Translator · Exportação bilíngue estruturada (Escopo: {scope}) · Sem sobreposição PDF"
+  },
+  "doc_export_scope_label_all": {
+    "message": "Todas as {total} páginas"
+  },
+  "doc_export_scope_label_partial": {
+    "message": "Páginas {ranges} ({done}/{total} páginas)"
   }
 }

@@ -551,10 +551,23 @@ translate a page; never the whole document at once*.
    replaced. The inferred rowspan is not written back onto the structure
    node, and it is not a /RowSpan from the file. *(Rowspan inference added
    2026-12-08, BEL-344. The copied-span and untagged-ruled exclusions are
-   unchanged.)* PyMuPDF and Marker weights are not in the product. Ruled but untagged PDFs,
-   Docling, and writing the translation back out as a
-   word-processor file are outside this rule until a later review. This
-   aligns a short structure-tree row. It is not a claim that the translation
+   unchanged.)* PyMuPDF and Marker weights are not in the product. Ruled but untagged PDFs and
+   Docling remain outside this rule until a later review. *(Amended 2026-12-18,
+   BEL-435, human domain-design review passed: pure-local structured bilingual
+   export to `.docx` (OOXML ZIP with `w:tbl` / `w:gridSpan` / `w:vMerge`
+   continuation cells, headings, lists, blockquotes, and code blocks) and
+   self-contained offline `.html` (stacked + side-by-side layout with automatic
+   stacked fallback for tables) is authorized in both hosts (`learn/doc-export.js`
+   + `src/shared/doc-export-drawer.js`). Zero server calls, zero extra extension
+   manifest permissions (`Blob` + `<a download>` in extension; native `mtFileExport`
+   bridge in App with `NSSavePanel` + macOS-App-only `ENABLE_USER_SELECTED_FILES = readwrite`
+   and iOS/iPadOS `UIActivityViewController` + immediate temp cleanup). Pixel-exact
+   PDF layout overlay remains out of scope. Rule 4 ("no translate all") is untouched:
+   partially translated documents offer explicit scope selection ("translated pages
+   only" vs "all pages keeping original text marked `[Not translated yet]`"), never
+   calling the translation engine on export and never silently dropping untranslated
+   paragraphs. `mt-docs` remains `DB_VERSION = 1` with read-only `DocStore.listPages(id)`.)*
+   This aligns a short structure-tree row. It is not a claim that the translation
    is semantically right.
 8. **A DOCX list item stays a paragraph and carries its marker.** *(Added
    2026-12-08, BEL-343. Rules 1–7 are unchanged.)* `w:numPr` (`w:numId`,
@@ -1424,8 +1437,9 @@ in PR3, not assumed.
 | `WsTranscribe` | `content/ws-transcribe.js` | the live-tier transport: one WebSocket client with per-vendor message adapters keyed by the registry's `liveType` (`ws-openai` subprotocol key + `input_audio_buffer.append`; `ws-gemini` `?key=` + `realtimeInput.audio` with the 10-minute reconnect; `ws-meta`). Emits `{kind:'partial'|'final', text, startMs?, endMs?}`; connect timeout, idle heartbeat, never a silent close |
 | `DocCore` | `learn/doc-core.js` | the §2.5 source's pure logic (both hosts): `docId` (content hash), `isMarkdownName` / `blocksFromMarkdown` (§2.5 rule 9, `MD_IR = 2`), text-item → paragraph grouping for pdf.js pages that have no tagged table, `blocksFromDocumentXml` / `blocksFromStruct` (§2.5 rule 7; DOCX `w:numPr` list markers are rule 8), `paginate` / `paginateBlocks`, `unitsFor(page)` (sentence split above ~1 200 chars; table cells stay atomic; `code` blocks emit 0 units), `viewNodes` (consecutive list blocks become one `list` node; code blocks emit `code` nodes), `pageStats`, and the learning-side `sourceFor` / `draftFor` / `shouldWrite` with the per-page / per-document caps (`CAPS`). No DOM, no storage — unit-tested in the vm harness |
 | `DocReader` | `learn/doc-reader.js` | file IO: `sniff` (extension + magic bytes), `openPdf(bytes, pdfjs)` → `{pages, textOf(n), imageOf(n)}` (structure tree when a page has a non-empty table, otherwise the text layer), `openDocx(bytes)` (own zip central-directory reader + `DecompressionStream('deflate-raw')` + a depth-aware scan of `word/document.xml`, `word/numbering.xml`, and `word/header*.xml` / `word/footer*.xml`), `openText(bytes, name)` (plain text or §2.5 rule 9 Markdown when `isMarkdownName(name)`), `openImage` (canvas downscale → JPEG data URL). pdf.js is injected, never required — the app may hand in a native bridge instead |
-| `DocStore` | `learn/doc-store.js` | the separate IndexedDB `mt-docs` (documents, page texts, OCR results, translations keyed by provider/base/model). Never synced, never in the corpus store, wiped alongside 「清除本机全部数据」 |
-| `DocView` | `src/shared/doc-view.js` (built to `learn/doc-view.js`) | the reader (both hosts, ids prefixed `docv-`): document list, pager, original + translation per paragraph or per table cell, list markers as `ol`/`ul`/`li` (§2.5 rule 8), Markdown headings/lists/quotes/read-only `<pre>` code blocks (§2.5 rule 9), ★, retry rows. Table cells stack original above translation and wide tables scroll (§ interaction-spec 表格, BEL-345). Owns the page-scoped `createEngine` and its tick; reports through callbacks (`pickFile`, `translate`, `ocr`, `onShown`, `onStar`, `onDelete`) and touches no storage itself |
+| `DocStore` | `learn/doc-store.js` | the separate IndexedDB `mt-docs` (`DB_VERSION = 1`: documents, page texts, OCR results, translations keyed by provider/base/model, plus read-only `listPages(id)` for local export). Never synced, never in the corpus store, wiped alongside 「清除本机全部数据」 |
+| `DocExport` | `learn/doc-export.js` | §2.5 rule 7 (amended 2026-12-18, BEL-435) pure-local, zero-dependency bilingual exporter (both hosts, vm-testable): builds valid OOXML `.docx` (IEEE CRC-32 + `deflate-raw` ZIP, `w:tbl`/`w:gridSpan`/`w:vMerge` continuation cells, headings/lists/quotes/code) and self-contained offline `.html` (`stacked` + `split` with automatic stacked table fallback, light/dark/print CSS); zero network calls, zero silent dropping of untranslated text |
+| `DocView` | `src/shared/doc-view.js` + `src/shared/doc-export-drawer.js` (built to `learn/doc-view.js`) | the reader (both hosts, ids prefixed `docv-`): document list, pager, original + translation per paragraph or per table cell, list markers as `ol`/`ul`/`li` (§2.5 rule 8), Markdown headings/lists/quotes/read-only `<pre>` code blocks (§2.5 rule 9), ★, retry rows, and the Variant B local export drawer (`acquireModalInert`, zero `aria-modal`). Table cells stack original above translation and wide tables scroll (§ interaction-spec 表格, BEL-345). Owns the page-scoped `createEngine` and its tick; reports through callbacks (`pickFile`, `translate`, `ocr`, `saveExport`, `onShown`, `onStar`, `onDelete`) and touches no storage itself |
 | `HandoffCore` | `app/quick-core.js` | the §2.6 source's pure logic (vm-testable): target-language choice incl. the same-language reversal, the clipboard traps (empty / same-as-last / concealed marker), the 2 000-character capture cap, paragraph splitting for long hand-overs, and reading-order assembly of Vision line boxes |
 | `AppHandoff` | `app/handoff.js` | the single corpus writer for §2.6 (app main page only): `ingest(records)` runs the ordinary gates and `LearnStore.mergeBatch`; drains the iOS App Group inbox on launch / foreground and receives the macOS panel's relayed captures. Anchor kind `handoff` (`learning-design` §9.9) |
 | `AppQuick` | `app/quick.js` | the macOS quick-translate panel page: the shipped bundle in `#quick` mode (boots only `TranslationAPI` + i18n + error copy — no sync, no telemetry init, no `LearnStore`); talks to native over `mtQuick` |

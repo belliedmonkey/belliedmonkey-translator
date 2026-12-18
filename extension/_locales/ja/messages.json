@@ -2741,7 +2741,7 @@
     "message": "文書をアップロード（PDF / Word / 画像）"
   },
   "doc_privacy": {
-    "message": "文書はこの端末にのみ保存され、同期も書き出しもされません。翻訳時は開いたページの文字だけが設定した翻訳エンドポイントへ送られます —— ファイル全体でも、アップロード時でもありません。画像とスキャンページは、エンジンが画像認識に対応している場合のみ、画像として同じエンドポイントへ送られます。"
+    "message": "文書はこの端末にのみ保存され、同期はされません（手動で書き出した場合のみローカルファイルとして保存されます）。翻訳時は開いたページの文字だけが設定した翻訳エンドポイントへ送られます —— ファイル全体でも、アップロード時でもありません。画像とスキャンページは、エンジンが画像認識に対応している場合のみ、画像として同じエンドポイントへ送られます。"
   },
   "doc_privacy_grant": {
     "message": "文書はこの端末にのみ保存されます。翻訳時は開いたページが当方の中継を経由してモデル提供元へ送られます（保存・記録しません）。無料枠は画像を認識しません —— 画像とスキャンページにはご自身の API キーが必要です。"
@@ -4649,5 +4649,146 @@
   },
   "mac_update_err_invalid": {
     "message": "バージョン一覧の形式が正しくありません。しばらくしてから再試行してください。"
+  },
+  "doc_export_btn": {
+    "message": "書き出し"
+  },
+  "doc_export_title": {
+    "message": "対訳文書を書き出す"
+  },
+  "doc_export_close": {
+    "message": "閉じる"
+  },
+  "doc_export_cancel": {
+    "message": "キャンセル"
+  },
+  "doc_export_local_badge": {
+    "message": "端末内オフライン生成 · 送信 0 バイト"
+  },
+  "doc_export_sec_format": {
+    "message": "1. 書き出し形式"
+  },
+  "doc_export_fmt_docx": {
+    "message": "Word 文書"
+  },
+  "doc_export_fmt_docx_desc": {
+    "message": "再編集可能。見出し・箇条書き・結合セル表を保持します。"
+  },
+  "doc_export_fmt_html": {
+    "message": "オフライン対訳 HTML"
+  },
+  "doc_export_fmt_html_desc": {
+    "message": "単一ファイルでオフライン閲覧。明暗テーマ対応、PDF 印刷可。"
+  },
+  "doc_export_sec_scope": {
+    "message": "2. 書き出し範囲"
+  },
+  "doc_export_pages_summary": {
+    "message": "全 {total} ページ · 翻訳済み {done} ページ"
+  },
+  "doc_export_partial_banner": {
+    "message": "現在 {done}/{total} ページのみ翻訳済み（{ranges} ページ目）：未翻訳の {rest} ページは黙って捨てません。範囲を選んでください："
+  },
+  "doc_export_none_banner": {
+    "message": "まだ翻訳されたページがありません（0/{total} ページ）：未翻訳表示付きで全文を書き出すか、先にページを開いて翻訳してください。"
+  },
+  "doc_export_full_banner": {
+    "message": "全 {total}/{total} ページの翻訳が完了しています。全文を書き出します。"
+  },
+  "doc_export_scope_translated": {
+    "message": "翻訳済み {done} ページのみ書き出す（{ranges} ページ目）"
+  },
+  "doc_export_scope_translated_zero": {
+    "message": "翻訳済みページのみ書き出す（翻訳済みなし）"
+  },
+  "doc_export_scope_translated_desc": {
+    "message": "追加コストなしで即座に生成。翻訳済みページのみ含めます。"
+  },
+  "doc_export_scope_all": {
+    "message": "全 {total} ページを書き出す（未翻訳ページは原文を保持）"
+  },
+  "doc_export_scope_all_desc": {
+    "message": "未翻訳ページは [未翻訳] と記して原文を保持し、翻訳エンジンは呼び出しません。"
+  },
+  "doc_export_recommended": {
+    "message": "推奨"
+  },
+  "doc_export_sec_content": {
+    "message": "3. 訳文の表示"
+  },
+  "doc_export_mode_bilingual": {
+    "message": "原文 + 訳文対照"
+  },
+  "doc_export_mode_tr_only": {
+    "message": "訳文のみ"
+  },
+  "doc_export_mode_tr_only_note": {
+    "message": "注：未翻訳の段落は黙って捨てず、[未翻訳] を付けて原文を残します。"
+  },
+  "doc_export_sec_layout": {
+    "message": "4. HTML レイアウト"
+  },
+  "doc_export_layout_stacked": {
+    "message": "上下対照"
+  },
+  "doc_export_layout_split": {
+    "message": "2 列対照（幅広表は自動で上下）"
+  },
+  "doc_export_boundary": {
+    "message": "構造化対訳書き出し：見出し・箇条書き・結合セル表を保持します（元の PDF の逐ピクセル再現は行いません）。"
+  },
+  "doc_export_cta_docx_partial": {
+    "message": "Word (.docx) を書き出す（{ranges} ページ目）"
+  },
+  "doc_export_cta_docx_all": {
+    "message": "Word (.docx) を書き出す（全 {total} ページ）"
+  },
+  "doc_export_cta_html_partial": {
+    "message": "対訳 HTML (.html) を書き出す（{ranges} ページ目）"
+  },
+  "doc_export_cta_html_all": {
+    "message": "対訳 HTML (.html) を書き出す（全 {total} ページ）"
+  },
+  "doc_export_running": {
+    "message": "端末内で書き出しファイルを生成中…"
+  },
+  "doc_export_foot_ext": {
+    "message": "端末内で生成してそのまま保存します。サーバーへは送信しません。"
+  },
+  "doc_export_foot_app": {
+    "message": "端末内で生成し、システムの保存または共有シートを開きます。サーバーへは送信しません。"
+  },
+  "doc_export_done": {
+    "message": "書き出しました：{name}"
+  },
+  "doc_export_dismiss": {
+    "message": "了解"
+  },
+  "doc_export_failed": {
+    "message": "書き出しに失敗しました：{reason}"
+  },
+  "doc_export_retry": {
+    "message": "再試行"
+  },
+  "doc_export_try_html": {
+    "message": ".html で書き出す"
+  },
+  "doc_export_untranslated_tag": {
+    "message": "[未翻訳]"
+  },
+  "doc_export_page_untranslated": {
+    "message": "{n} ページ目（未翻訳 · 原文保持）"
+  },
+  "doc_export_scan_unopened": {
+    "message": "[未翻訳 · スキャンページ未認識]"
+  },
+  "doc_export_meta_line": {
+    "message": "BelliedMonkey 翻訳 · 構造化対訳書き出し（範囲：{scope}）· 原 PDF 逐ピクセル再現なし"
+  },
+  "doc_export_scope_label_all": {
+    "message": "全 {total} ページ"
+  },
+  "doc_export_scope_label_partial": {
+    "message": "{ranges} ページ目（全 {done}/{total} ページ）"
   }
 }
