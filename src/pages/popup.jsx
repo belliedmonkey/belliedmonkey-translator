@@ -96,7 +96,7 @@ function Popup() {
   const [siteBusy, setSiteBusy] = useState(false);// 收录开关：写入在途期间锁住
   const vaultAvail = useMemo(() => VaultPull.isAvailable(), []);
   const freeProvider = useMemo(() => {
-    try { return (Registry.providers() || []).find((p) => p && p.needsKey === false) || null; } catch (_) { return null; }
+    try { return (Registry.providers() || []).find((p) => p && p.id && typeof EngineState !== 'undefined' && EngineState.needsKey({ provider: p.id }) === false) || null; } catch (_) { return null; }
   }, []);
   const grantCapable = useMemo(() => {
     try { return !!Registry.grant(); } catch (_) { return false; }

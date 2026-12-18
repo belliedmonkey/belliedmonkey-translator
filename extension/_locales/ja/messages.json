@@ -4727,5 +4727,35 @@
   },
   "popup_quota_left_pct": {
     "message": "残り {pct}%"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "ドキュメントはこの端末にのみ保存されます。翻訳時は開いたページのみ中継経由でモデル提供元へ送信（保存・記録なし）。画像とスキャンページは確認後にのみ中継経由で視覚モデルへ送信し、同様に保存・記録しません。"
+  },
+  "doc_vision_confirm_title": {
+    "message": "このページには選択可能なテキストがありません。画像認識しますか？"
+  },
+  "doc_vision_confirm_body": {
+    "message": "圧縮したこの1ページを中継経由で視覚モデルに送って文字を抽出し、無料クレジットで翻訳します。画像は保存・記録されません。"
+  },
+  "doc_vision_remember": {
+    "message": "選択を記憶する：今後は画像やスキャンページを自動で認識"
+  },
+  "doc_vision_go": {
+    "message": "このページを画像認識して翻訳"
+  },
+  "doc_vision_use_byok": {
+    "message": "自分の API キーを使う"
+  },
+  "doc_ocr_exhausted": {
+    "message": "無料クレジットを使い切りました。自分の API キーを設定して続行してください。"
+  },
+  "doc_ocr_busy": {
+    "message": "画像認識リクエストが集中しています。少し待ってからこのページを開き直してください。"
+  },
+  "quick_shot_cloud_grant": {
+    "message": "無料クレジットのクラウドOCRで再試行"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "「無料クレジットのクラウドOCRで再試行」はこのスクリーンショットを中継経由で視覚モデルへ送信（保存・記録なし）し、無料クレジットを少量消費します。"
   }
 }

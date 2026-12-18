@@ -288,8 +288,8 @@ async function shotPermission(msg) {
   } }]);
 }
 
-// 本机没认出文字。引擎支持识图、且不是免费额度（额度不发图，同文档翻译的裁定）⇒ 多一个次级按钮，
-// **旁边写明截图会发给谁** —— 点了之后截图才离开设备（D8）。
+// 本机没认出文字。引擎支持识图（国际版免费额度 vision:true 或自带支持识图的引擎）⇒ 多一个次级按钮，
+// **旁边写明截图会发给谁** —— 点了之后截图才离开设备（D8；BEL-442 W4b）。
 async function shotNothing() {
   gen += 1; const mine = gen;
   $('quick-root').hidden = false; vs.tag = originLabel('screen'); clearOut(); setSrc('', false); hideLang();
@@ -297,27 +297,33 @@ async function shotNothing() {
   const acts = [{ text: t('quick_shot_again', '重新框选'), primary: true, run: () => post({ type: 'quick-reselect' }) }];
   const s = await get(READ_KEYS);
   if (mine !== gen) return;
-  const tr = typeof LearnNotes !== 'undefined' ? LearnNotes.resolveConfig(s) : { provider: s.provider, apiKey: s.apiKey, baseUrl: s.apiBaseUrl };
+  const tr = typeof LearnNotes !== 'undefined' ? LearnNotes.resolveConfig(s) : { provider: s.provider, apiKey: s.apiKey, baseUrl: s.apiBaseUrl, model: s.apiModel };
   const configured = !(typeof EngineState !== 'undefined' && EngineState.needsSetup({ provider: tr.provider, apiKey: tr.apiKey, apiBaseUrl: tr.baseUrl }));
   const onGrant = typeof LearnGrant !== 'undefined' && LearnGrant.active && LearnGrant.active(s);
-  const vision = typeof EngineState !== 'undefined' && EngineState.visionOf ? EngineState.visionOf(tr.provider) : false;
-  if (configured && !onGrant && vision !== false) {
-    const entry = (typeof EngineState !== 'undefined' && EngineState.entry) ? (EngineState.entry({ provider: tr.provider }) || {}) : {};
-    acts.push({ text: t('quick_shot_cloud', '用我的识图引擎再试'), run: () => { clearOut(); message(t('quick_shot_cloud_busy', '正在用你的引擎识别…')); fit(); post({ type: 'quick-ocr-cloud' }); } });
-    note(t('quick_shot_cloud_note', '「用我的识图引擎再试」会把这张截图发给你配置的引擎（{engine}）。').replace('{engine}', String(entry.label || tr.provider || '')));
+  const vision = typeof EngineState !== 'undefined' && EngineState.visionOf ? EngineState.visionOf(tr.provider, tr.model) : false;
+  const canCloud = configured && (onGrant ? vision === true : vision !== false);
+  if (canCloud) {
+    if (onGrant) {
+      acts.push({ text: t('quick_shot_cloud_grant', '用免费额度云端识图再试'), run: () => { clearOut(); message(t('quick_shot_cloud_busy', '正在用你的引擎识别…')); fit(); post({ type: 'quick-ocr-cloud' }); } });
+      note(t('quick_shot_cloud_grant_note', '「用免费额度云端识图再试」会把这张截图经我们的中继发往视觉模型识别（不保存、不记录），仅消耗少量免费额度。'));
+    } else {
+      const entry = (typeof EngineState !== 'undefined' && EngineState.entry) ? (EngineState.entry({ provider: tr.provider }) || {}) : {};
+      acts.push({ text: t('quick_shot_cloud', '用我的识图引擎再试'), run: () => { clearOut(); message(t('quick_shot_cloud_busy', '正在用你的引擎识别…')); fit(); post({ type: 'quick-ocr-cloud' }); } });
+      note(t('quick_shot_cloud_note', '「用我的识图引擎再试」会把这张截图发给你配置的引擎（{engine}）。').replace('{engine}', String(entry.label || tr.provider || '')));
+    }
   }
   actions(acts);
   fit();
 }
 
-// 用户点了「用我的识图引擎再试」之后，原生才把截图交过来。识图只要原文；译文照常走 translate()。
+// 用户点了「用我的识图引擎再试」或「用免费额度云端识图再试」之后，原生才把截图交过来。识图只要原文；译文照常走 translate()。
 async function cloudOcr(dataUri) {
   gen += 1; const mine = gen;
   if (!dataUri) { clearOut(); message(t('quick_shot_cloud_gone', '这张截图已经丢弃了。重新框选一次。')); actions([{ text: t('quick_shot_again', '重新框选'), primary: true, run: () => post({ type: 'quick-reselect' }) }]); return fit(); }
   const s = await get(READ_KEYS);
   const tr = typeof LearnNotes !== 'undefined' ? LearnNotes.resolveConfig(s) : { provider: s.provider, apiKey: s.apiKey, baseUrl: s.apiBaseUrl, model: s.apiModel };
   try {
-    const text = await TranslationAPI.ocr(dataUri, TranslationAPI.resolveProvider(tr.provider), tr.apiKey, tr.baseUrl || '', tr.model || '');
+    const text = await TranslationAPI.ocr(dataUri, TranslationAPI.resolveProvider(tr.provider), tr.apiKey, tr.baseUrl || '', tr.model || '', { surface: 'quick' });
     if (mine !== gen) return;
     if (!C().hasLetters(text)) { clearOut(); message(t('quick_shot_nothing', '这一块里没有认出文字。')); actions([{ text: t('quick_shot_again', '重新框选'), primary: true, run: () => post({ type: 'quick-reselect' }) }]); return fit(); }
     show({ via: 'shot', origin: 'screen', text: String(text) });

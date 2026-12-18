@@ -4727,5 +4727,35 @@
   },
   "popup_quota_left_pct": {
     "message": "{pct}% restante"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "Os documentos ficam neste dispositivo. Ao traduzir, a página aberta passa pelo nosso relay até o provedor do modelo (sem armazenar nem registrar); imagens e páginas digitalizadas só são enviadas pelo nosso relay a um modelo de visão após sua confirmação, também nunca armazenadas ou registradas."
+  },
+  "doc_vision_confirm_title": {
+    "message": "Esta página não tem texto selecionável — reconhecer a imagem primeiro?"
+  },
+  "doc_vision_confirm_body": {
+    "message": "Uma imagem compactada desta única página será enviada pelo nosso relay a um modelo de visão para extrair o texto e depois traduzida com seu crédito gratuito. As imagens nunca são salvas nem registradas."
+  },
+  "doc_vision_remember": {
+    "message": "Lembrar minha escolha: reconhecer automaticamente imagens e páginas digitalizadas"
+  },
+  "doc_vision_go": {
+    "message": "Reconhecer e traduzir esta página"
+  },
+  "doc_vision_use_byok": {
+    "message": "Usar minha própria API key"
+  },
+  "doc_ocr_exhausted": {
+    "message": "Seu crédito gratuito acabou. Adicione sua própria API key para continuar reconhecendo e traduzindo."
+  },
+  "doc_ocr_busy": {
+    "message": "Muitas solicitações de reconhecimento de imagem agora. Aguarde um instante e volte a esta página para tentar novamente."
+  },
+  "quick_shot_cloud_grant": {
+    "message": "Tentar novamente com OCR na nuvem (crédito gratuito)"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "“Tentar novamente com OCR na nuvem (crédito gratuito)” envia esta captura pelo nosso relay a um modelo de visão (sem salvar nem registrar) e usa uma pequena fração do seu crédito gratuito."
   }
 }

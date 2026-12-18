@@ -245,6 +245,15 @@ module.exports = [
     why: '不钉会思考（218 completion tok）；钉后 200、completion 1 tok、reasoning 0 —— 翻译不该为每段付思考成本',
   },
   {
+    host: 'maas.qwencloudapi.com', model: 'qwen3.8-flash', date: '2026-12-17',
+    baseline: { ms: 25100, thinkTokens: 2461, outChars: 883, finish: 'stop',
+      note: 'BEL-442 同网络真 key 实测（883 字维基长段）：默认不传参数会思考 2,461 tok / 25.1 秒' },
+    tried: [{ params: { enable_thinking: false }, ms: 1944, thinkTokens: 0, outChars: 519,
+      note: '显式 enable_thinking:false 后思考归零：147 字短段 P50 1,119ms（-22%），519 字长段 P50 1,944ms（-37%），883 字长段 2,520–2,781ms' }],
+    verdict: 'adopted', adopted: { enable_thinking: false },
+    why: '不钉会思考 2,461 tok（25.1 秒）；钉 enable_thinking:false 后思考归零、长段提速 37%，BM-Bench M2 75.0% 反超 qwen3.7-plus',
+  },
+  {
     host: 'maas.qwencloudapi.com', model: 'qwen3-tts-flash', date: '2026-11-10',
     baseline: { ms: null, thinkTokens: null, outChars: null, finish: null,
       note: '探针 200（不带 X-DashScope-SSE），output.audio.url 有值' },

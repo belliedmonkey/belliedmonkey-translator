@@ -174,7 +174,7 @@
     "P_SHELL_PORTS": { "path": "src/app/shell-model.js", "excerpt": "openSetup(req) { return runAgentSetup(req && req.step); }" },
     "P_TEXTONLY": { "path": "extension/content/content-main.js", "excerpt": "const isTextOnlyPodcast = /(podcasts\\.apple\\.com|xiaoyuzhoufm\\.com)/" },
     "P_QWEN": { "path": "build/providers.config.js", "excerpt": "defaultModel: 'qwen-plus'" },
-    "P_GRANT": { "path": "build/grant-models.config.js", "excerpt": "chat: 'qwen3.7-plus'" },
+    "P_GRANT": { "path": "build/grant-models.config.js", "excerpt": "chat: 'qwen3.8-flash'" },
     "P_GRANT_STT": { "path": "build/grant-models.config.js", "excerpt": "stt: 'qwen3-asr-flash'" },
     "P_GRANT_TTS": { "path": "build/grant-models.config.js", "excerpt": "tts: 'qwen3-tts-flash'" },
     "P_STT_QWEN": { "path": "build/stt.config.js", "excerpt": "defaultModel: 'qwen-audio-3.0-asr-flash'" },

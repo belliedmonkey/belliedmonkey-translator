@@ -347,8 +347,8 @@ function generateProviders(dir, flavor) {
       grantOnly: !!p.grantOnly,
       // 「去哪儿申请这把 key」。按 flavor 取，同 defaultEndpoint / label。
       keyUrl: pick(p.keyUrl) || null,
-      // 识图能力（§9.7）：true / false / 缺省=未知。缺省时不发这个键。
-      ...(p.vision === undefined ? {} : { vision: !!p.vision }),
+      // 识图能力（§9.7）：true / false / { global, china } / 缺省=未知。缺省时不发这个键。
+      ...(p.vision === undefined ? {} : { vision: !!pick(p.vision) }),
       // 一键卡是否列出这个平台（1.23.4，BEL-236）。缺省 true；只有显式 false 才发键，
       // 生成物因此不会因为加了一个字段而整体变样。运行时读 undefined = true。
       ...(p.oneClick === false ? { oneClick: false } : {}),

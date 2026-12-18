@@ -2914,6 +2914,18 @@ App（iPhone / iPad / Mac）与浏览器扩展（桌面 Chrome / Firefox / Safar
 | **扩展弹窗未配置速启卡（`#popup-quickstart`）** | 弹窗固定 `320px` 宽（手机/窄视口）：主按钮 `#btn-qs-grant` 为实心陶土色「同步 App 免费 AI 额度 / 领取免费 AI 额度」（Safari 优先静默 `VaultPull.hydrate`，命中则 1 点即刻切入「翻译本页」）；次按钮 `#btn-qs-free` 仅在注册表存在免 key 通道时显示「先用免费直译试译本页」（写入 `engineChosen: true` 并直接触发本页翻译）；底部细链接 `#btn-qs-key` 进设置页填自有 API Key。 | 同 `320px` 触控尺寸，按钮最小高度 `44px`，无 hover 依赖。 | 桌面弹窗 `380px` 宽，保持同一层级（免费 AI 额度主按钮第一、免费直译次级兜底）。 |
 | **扩展弹窗常驻免费额度进度条（`#grant-quota-strip`）** | 当已配置且当前引擎为免费额度（`provider === 'grant'`）时常驻顶栏下方，显示剩余百分比进度条（`< 20%` 转陶土警示色），点击直达设置页 `#grant`；仅读本地缓存并在超 10 分钟时后台静默刷新，绝不阻塞首帧。 | 同规则。 | 同规则，支持指针 hover 态。 |
 
+## 国际版免费额度多模态识图 / 扫描 PDF 与 Mac 截图云端 OCR（BEL-442 W4b · 方案 V1 · 2026-12-18）
+
+唯一断点 **`720px`**，覆盖全部三形态（窄 `< 720px` iPhone / 分屏 / 窄窗；宽 · iPad `≥ 720px` 触控；宽 · Mac 与桌面扩展 `≥ 720px` 指针）；**仅国际版**（`grant.vision === true`），中国版 `grant.vision === false` 保持既有拦截逻辑不变：
+
+| 面与状态 | 窄（`< 720px`） | 宽 · iPad（`≥ 720px` 触控） | 宽 · Mac / 扩展桌面（`≥ 720px` 指针） |
+|---|---|---|---|
+| **文档列表隐私句（`#docv-privacy`）** | 国际版免费额度激活时显示 `doc_privacy_grant_vision`：明示文字页经中继转发、图片与扫描页仅在用户确认后经中继发往视觉模型识别，均不保存、不记录。中国版免费额度保持 `doc_privacy_grant`。 | 同规则（两宿主共用 `src/shared/doc-view.js`）。 | 同规则。 |
+| **图片上传与扫描 PDF 页 V1 确认卡（`#docv-vision-confirm`）** | 国际版免费额度下允许选择图片并打开阅读器；当页无可选文字层且未勾选记住（`grantVisionConsent !== true`）时，**不发任何图片字节**，页内渲染确认卡（标题 + Gate F 说明 + `#docv-vision-remember` 复选框 + 满宽 `≥ 44px` 实心主按钮 `#docv-vision-go`「识图并翻译本页」+ 满宽次级钮 `#docv-vision-byok`「改用自带 API Key」）。点击主按钮后立即禁用防连点；若勾选记住则持久化 `grantVisionConsent: true`，后续扫描页/图片自动识图。后台预取（`docPrefetch`）在未授权时绝不静默发图。 | 按钮横排（`flex-wrap: wrap`），复选框与按钮均满足 `min-height: 44px`，**不依赖 hover**。 | 同宽版横排按钮，支持指针 hover 态。 |
+| **识图异常与额度用尽** | 402（`credit_exhausted`）显示「免费额度已用完，填入自己的 API Key 即可继续识图与翻译」+「去设置 →」（落 `#quick`）；429（识图 6 次/分限频）显示具名等待提示。 | 同规则。 | 同规则。 |
+| **Mac 截图翻译云端 OCR 兜底（`#quick-root`）** | —（截图快捷键为 macOS 14+ 专属） | — | 当本机 Apple Vision 未认出文字且国际版免费额度启用（`vision === true`）时，展示次级按钮「用免费额度云端识图再试」及 Gate F 说明；像素仅在点击该按钮后经 `quick-ocr-cloud` 离开原生，中国版免费额度不显示该按钮。 |
+
+
 
 
 

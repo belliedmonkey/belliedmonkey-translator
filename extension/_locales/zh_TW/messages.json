@@ -4728,5 +4728,35 @@
   },
   "popup_quota_left_pct": {
     "message": "剩餘 {pct}%"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "文件只儲存在本機。翻譯時按你點開的頁經我們的中繼傳送至模型提供方（不儲存、不記錄）；圖片與掃描頁僅在你確認後經中繼傳送至視覺模型辨識，同樣不儲存、不記錄。"
+  },
+  "doc_vision_confirm_title": {
+    "message": "這一頁沒有可選文字層，需要先辨識圖片"
+  },
+  "doc_vision_confirm_body": {
+    "message": "會將壓縮後的單頁畫面經我們的中繼傳送至視覺模型擷取文字，再以免費額度翻譯。圖片不儲存、不記錄，僅消耗少量免費額度。"
+  },
+  "doc_vision_remember": {
+    "message": "記住我的選擇：之後遇到掃描頁或圖片自動辨識"
+  },
+  "doc_vision_go": {
+    "message": "辨識圖片並翻譯本頁"
+  },
+  "doc_vision_use_byok": {
+    "message": "改用自帶 API Key"
+  },
+  "doc_ocr_exhausted": {
+    "message": "免費額度已用完，填入自己的 API Key 即可繼續辨識與翻譯。"
+  },
+  "doc_ocr_busy": {
+    "message": "圖片辨識請求過於頻繁，請稍候片刻再翻回本頁重試。"
+  },
+  "quick_shot_cloud_grant": {
+    "message": "用免費額度雲端辨識再試"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "「用免費額度雲端辨識再試」會把這張截圖經我們的中繼傳送至視覺模型辨識（不儲存、不記錄），僅消耗少量免費額度。"
   }
 }

@@ -102,7 +102,7 @@
 
 ## 实测台账（全部）
 
-共 79 行。结局的含义见 `build/perf-ledger.config.js` 的文件头。
+共 80 行。结局的含义见 `build/perf-ledger.config.js` 的文件头。
 
 ### `api.openai.com`
 
@@ -161,6 +161,7 @@
 | 模型 | 日期 | 结局 | 数字 | 采纳的参数 | 说明 |
 |---|---|---|---|---|---|
 | `qwen3.7-plus` | 2026-11-10 | ✅ 采纳 | — | `{"enable_thinking":false}` | 不钉会思考（218 completion tok）；钉后 200、completion 1 tok、reasoning 0 —— 翻译不该为每段付思考成本 |
+| `qwen3.8-flash` | 2026-12-17 | ✅ 采纳 | 基线 25100ms · 思考 2461tok · 降档后 1944ms | `{"enable_thinking":false}` | 不钉会思考 2,461 tok（25.1 秒）；钉 enable_thinking:false 后思考归零、长段提速 37%，BM-Bench M2 75.0% 反超 qwen3.7-plus |
 | `qwen3-tts-flash` | 2026-11-10 | 🔵 可达（参数未扫） | — | — | 形状可达：回 OSS URL 而不是字节，现有 speech-dashscope 够用。音色与参数层面没扫过 |
 | `qwen3-asr-flash` | 2026-11-10 | 🔵 可达（参数未扫） | — | — | chat/completions + input_audio 200 并回正确文本；语言字段等参数层面没扫过 |
 

@@ -96,6 +96,18 @@ const DocView = (() => {
     .docv-lang { display:flex; gap:6px; align-items:center; font-size:.85em; color:var(--text-secondary, inherit); }
     .docv-lang select { width:auto; }
     .docv-back { width:auto; padding:4px 10px; font-size:.9em; }
+    .docv-vision-card { border:1px solid var(--border, #ddd); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:10px; background:var(--surface, transparent); }
+    .docv-vision-card h3 { margin:0; font-size:1em; line-height:1.4; }
+    .docv-vision-card p { margin:0; font-size:.9em; color:var(--text-secondary, inherit); line-height:1.5; }
+    .docv-vision-remember { display:flex; gap:8px; align-items:center; min-height:44px; font-size:.9em; cursor:pointer; }
+    .docv-vision-remember input { width:auto; margin:0; min-width:18px; min-height:18px; }
+    .docv-vision-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .docv-vision-actions button { min-height:44px; padding:8px 14px; width:auto; }
+    .docv-vision-actions .docv-vision-primary { background:var(--accent, #c67139); color:var(--on-accent, #ffffff); border-color:var(--accent, #c67139); font-weight:600; }
+    @media (max-width: 719px) {
+      .docv-vision-actions { flex-direction:column; align-items:stretch; }
+      .docv-vision-actions button { width:100%; }
+    }
   `;
   let styled = false;
   function injectStyle(doc) { if (styled || !doc) return; const s = doc.createElement('style'); s.textContent = STYLE; doc.head.appendChild(s); styled = true; }
@@ -106,7 +118,7 @@ const DocView = (() => {
     const t = deps.t || ((k, fb) => fb);
     const track = deps.track || (() => {});
     const el = (tag, cls, txt) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
-    const state = { view: 'list', doc: null, reader: null, cur: 1, units: [], pageBlocks: null, engine: null, tickTimer: null, retryTimer: null, epoch: 0, counters: null, settings: null, okSent: false, pageMsg: '' };
+    const state = { view: 'list', doc: null, reader: null, cur: 1, units: [], pageBlocks: null, engine: null, tickTimer: null, retryTimer: null, epoch: 0, counters: null, settings: null, okSent: false, pageMsg: '', allowGrantVisionPage: 0, prefetching: false };
     let settingsCache = null;
     let pdfWarmed = false;
     let uploading = false;
@@ -146,7 +158,13 @@ const DocView = (() => {
       const up = el('button', 'docv-upload', t('doc_upload', '上传文档（PDF / Word / 图片）')); up.id = 'docv-upload'; up.type = 'button';
       top.append(up);
       wrap.append(top);
-      const priv = el('p', 'docv-privacy', deps.grantActive(s) ? t('doc_privacy_grant', '文档只保存在本机。翻译时按你点开的页发往我们的中继再到模型提供方（不保存、不记录）；免费额度不识别图片 —— 图片和扫描页要用你自己的 API key。') : t('doc_privacy', '文档只保存在本机，不同步、不导出。翻译时，文档的文字按你点开的页发往你配置的翻译端点 —— 不是整份，也不是打开就发；图片与扫描页以图片形式发往同一端点识别，只在你的引擎支持识别图片时。'));
+      const grantOn = deps.grantActive(s);
+      const grantCanVision = grantOn && deps.visionOf(s) === true;
+      const priv = el('p', 'docv-privacy', grantCanVision
+        ? t('doc_privacy_grant_vision', '文档只保存在本机。翻译时按你点开的页经我们的中继发往模型提供方（不保存、不记录）；图片与扫描页仅在你确认后经中继发往视觉模型识别，同样不保存、不记录。')
+        : grantOn
+          ? t('doc_privacy_grant', '文档只保存在本机。翻译时按你点开的页发往我们的中继再到模型提供方（不保存、不记录）；免费额度不识别图片 —— 图片和扫描页要用你自己的 API key。')
+          : t('doc_privacy', '文档只保存在本机，不同步、不导出。翻译时，文档的文字按你点开的页发往你配置的翻译端点 —— 不是整份，也不是打开就发；图片与扫描页以图片形式发往同一端点识别，只在你的引擎支持识别图片时。'));
       priv.id = 'docv-privacy';
       wrap.append(priv);
       const m = el('p', 'docv-msg' + (bad ? ' bad' : ''), msg || ''); m.id = 'docv-msg'; m.hidden = !msg; wrap.append(m);
@@ -187,8 +205,8 @@ const DocView = (() => {
         if (kind === 'unsupported') { showList(t('doc_unsupported_kind', '不支持这种格式（支持 PDF、.docx、纯文本、图片）。.doc 请在 Word 里另存为 .docx。'), true); return; }
         if (!file.size) { showList(t('doc_page_empty', '这一页没有可擷取的文字。'), true); return; }
         if (file.size > DocCore.CAPS.MAX_FILE_BYTES) { showList(t('doc_too_large', '文件太大（上限 30 MB）。'), true); return; }
-        // 免费额度在用 ⇒ 图片在选文件那一刻就拦：不读取、不入库、不发请求（用户裁定 2026-09-11）。
-        if (kind === 'image' && deps.grantActive(s)) { track('doc_open', { kind: 'image', pages: 0 }); showList(t('doc_grant_no_image', '免费额度不能识别图片 —— 用自己的 API key。'), true); return; }
+        // 中国版免费额度（vision:false）在选文件那一刻即拦；国际版免费额度（vision:true）放行到页级 V1 确认卡（确认前零字节出本机）。
+        if (kind === 'image' && deps.grantActive(s) && deps.visionOf(s) !== true) { track('doc_open', { kind: 'image', pages: 0 }); showList(t('doc_grant_no_image', '免费额度不能识别图片 —— 用自己的 API key。'), true); return; }
         if (kind === 'image' && deps.visionOf(s) === false) { showList(t('doc_no_vision', '当前引擎不支持识别图片 · 去设置换模型'), true); return; }
         const bytes = new Uint8Array(await file.arrayBuffer());
         const id = DocCore.docId(bytes, file.name);
@@ -285,15 +303,61 @@ const DocView = (() => {
       }
       if (epoch !== state.epoch) return;
       state.doc.lastPage = n; try { await deps.store.touch(state.doc.id, { lastPage: n }); } catch (_) {}
-      if (!units) return;   // 页级提示已经显示（扫描页被拦 / 引擎不支持）
+      if (!units) return;   // 页级提示或 V1 识图确认卡已经显示
       startEngine(units, s);
-      // 预取下一页：只解析，不翻译（翻译由 selectActive 决定；默认关）
-      if (s.docPrefetch && n < reader.pages) unitsForPage(n + 1, s, epoch).catch(() => {});
+      // 预取下一页：只解析，不翻译（翻译由 selectActive 决定；默认关）；未授权识图时不静默发图
+      if (s.docPrefetch && n < reader.pages) {
+        state.prefetching = true;
+        unitsForPage(n + 1, s, epoch).catch(() => {}).finally(() => { state.prefetching = false; });
+      }
+    }
+
+    function persistGrantVisionConsent() {
+      try {
+        if (typeof deps.setGrantVisionConsent === 'function') return Promise.resolve(deps.setGrantVisionConsent(true)).catch(() => {});
+        if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local && typeof chrome.storage.local.set === 'function') {
+          return new Promise((res) => chrome.storage.local.set({ grantVisionConsent: true }, () => res()));
+        }
+      } catch (_) {}
+      return Promise.resolve();
+    }
+
+    function renderVisionConfirmCard(n) {
+      shell.page.textContent = '';
+      const card = el('div', 'docv-vision-card'); card.id = 'docv-vision-confirm';
+      card.append(el('h3', '', t('doc_vision_confirm_title', '这一页没有可选文字层，需要先识图')));
+      card.append(el('p', '', t('doc_vision_confirm_body', '将压缩后的单页画面经我们的中继发往视觉模型提取文字，再按免费额度翻译。图片不保存、不记录，仅消耗少量免费额度。')));
+      const rememberWrap = el('label', 'docv-vision-remember');
+      const chk = doc.createElement('input'); chk.type = 'checkbox'; chk.id = 'docv-vision-remember';
+      rememberWrap.append(chk, el('span', '', t('doc_vision_remember', '记住我的选择：以后遇到扫描页或图片自动识图')));
+      card.append(rememberWrap);
+      const acts = el('div', 'docv-vision-actions');
+      const goBtn = el('button', 'docv-vision-primary', t('doc_vision_go', '识图并翻译本页'));
+      goBtn.id = 'docv-vision-go'; goBtn.type = 'button';
+      goBtn.addEventListener('click', async () => {
+        if (goBtn.disabled) return;
+        goBtn.disabled = true; goBtn.setAttribute('aria-busy', 'true');
+        if (chk.checked) await persistGrantVisionConsent();
+        state.allowGrantVisionPage = n;
+        gotoPage(n);
+      });
+      acts.append(goBtn);
+      if (deps.openSettings) {
+        const byokBtn = el('button', 'secondary', t('doc_vision_use_byok', '改用自带 API Key'));
+        byokBtn.id = 'docv-vision-byok'; byokBtn.type = 'button';
+        byokBtn.addEventListener('click', () => deps.openSettings('#quick'));
+        acts.append(byokBtn);
+      }
+      card.append(acts);
+      shell.page.append(card);
     }
 
     // 一页的单元：优先本机缓存；PDF 无文字层 ⇒ 识图（受额度 / vision 门控）。
     // pdf/docx 上没有 ir 的旧缓存是拍扁的段落，丢掉重解析。txt 与识图结果保持原样。
     async function unitsForPage(n, s, epoch) {
+      const isPrefetch = !!state.prefetching && n !== state.cur;
+      const allowGrantVision = !isPrefetch && state.allowGrantVisionPage === n;
+      if (allowGrantVision) state.allowGrantVisionPage = 0;
       const id = state.doc.id;
       const kind = state.doc.kind;
       const isMd = kind === 'txt' && typeof DocCore.isMarkdownName === 'function' && DocCore.isMarkdownName(state.doc.title);
@@ -308,23 +372,39 @@ const DocView = (() => {
         blocks = await state.reader.textOf(n);
         if (epoch !== state.epoch) return null;
         if (!blocks.length && state.reader.imageOf) {
-          if (deps.grantActive(s)) { pageMessage(t('doc_grant_no_image', '免费额度不能识别图片 —— 用自己的 API key。'), true, '#quick'); return null; }
-          if (deps.visionOf(s) === false) { pageMessage(t('doc_no_vision', '当前引擎不支持识别图片 · 去设置换模型'), true, '#engine'); return null; }
-          pageMessage(t('doc_ocr_running', '正在识别这一页…'), false);
+          const grantOn = deps.grantActive(s);
+          const vis = deps.visionOf(s);
+          if (grantOn && vis !== true) {
+            if (!isPrefetch) pageMessage(t('doc_grant_no_image', '免费额度不能识别图片 —— 用自己的 API key。'), true, '#quick');
+            return null;
+          }
+          if (vis === false) {
+            if (!isPrefetch) pageMessage(t('doc_no_vision', '当前引擎不支持识别图片 · 去设置换模型'), true, '#engine');
+            return null;
+          }
+          if (grantOn && vis === true && !s.grantVisionConsent && !allowGrantVision) {
+            if (!isPrefetch) renderVisionConfirmCard(n);
+            return null;
+          }
+          if (!isPrefetch) pageMessage(t('doc_ocr_running', '正在识别这一页…'), false);
           try {
             const dataUri = await state.reader.imageOf(n, 1600);
             const text = await deps.ocr(dataUri, s);
             if (epoch !== state.epoch) return null;
             blocks = String(text || '').split(/\n\s*\n/).map((x) => x.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean).map((x) => ({ text: x }));
             ocrUsed = true;
-            shell.msg.hidden = true;
+            if (!isPrefetch) shell.msg.hidden = true;
           } catch (e) {
             if (epoch !== state.epoch) return null;
-            if (e && e.code === 'vision_unsupported') pageMessage(t('doc_no_vision', '当前引擎不支持识别图片 · 去设置换模型'), true, '#engine');
-            else pageMessage(t('doc_ocr_failed', '识别失败：') + ((e && e.message) || ''), true);
+            if (!isPrefetch) {
+              if (e && (e.status === 402 || e.code === 'credit_exhausted')) pageMessage(t('doc_ocr_exhausted', '免费额度已用完，填入自己的 API Key 即可继续识图与翻译。'), true, '#quick');
+              else if (e && e.status === 429) pageMessage(t('doc_ocr_busy', '识图请求太频繁，请稍等片刻再翻回本页重试。'), true);
+              else if (e && e.code === 'vision_unsupported') pageMessage(t('doc_no_vision', '当前引擎不支持识别图片 · 去设置换模型'), true, '#engine');
+              else pageMessage(t('doc_ocr_failed', '识别失败：') + ((e && e.message) || ''), true);
+            }
             return null;
           }
-          if (!blocks.length) { pageMessage(t('doc_page_empty', '这一页没有可提取的文字。'), false); return []; }
+          if (!blocks.length) { if (!isPrefetch) pageMessage(t('doc_page_empty', '这一页没有可提取的文字。'), false); return []; }
         }
         try { await deps.store.putPage(id, n, { paras: blocks, ir: expectIr, ocr: ocrUsed }); } catch (_) {}
         cached = { paras: blocks, ir: expectIr, ocr: ocrUsed };

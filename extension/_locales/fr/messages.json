@@ -4727,5 +4727,35 @@
   },
   "popup_quota_left_pct": {
     "message": "{pct}% restant"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "Les documents restent sur cet appareil. Lors de la traduction, la page ouverte passe par notre relais vers le fournisseur du modèle (ni stockée ni journalisée) ; les images et pages numérisées ne sont envoyées à un modèle de vision via notre relais qu’après votre confirmation, également sans stockage ni journalisation."
+  },
+  "doc_vision_confirm_title": {
+    "message": "Cette page ne contient pas de texte sélectionnable — analyser l’image d’abord ?"
+  },
+  "doc_vision_confirm_body": {
+    "message": "Une image compressée de cette seule page sera envoyée via notre relais à un modèle de vision pour extraire le texte, puis traduite avec votre crédit gratuit. Les images ne sont jamais stockées ni journalisées."
+  },
+  "doc_vision_remember": {
+    "message": "Mémoriser mon choix : analyser automatiquement les images et pages numérisées"
+  },
+  "doc_vision_go": {
+    "message": "Analyser et traduire cette page"
+  },
+  "doc_vision_use_byok": {
+    "message": "Utiliser ma propre clé API"
+  },
+  "doc_ocr_exhausted": {
+    "message": "Votre crédit gratuit est épuisé. Ajoutez votre propre clé API pour continuer à analyser et traduire."
+  },
+  "doc_ocr_busy": {
+    "message": "Trop de demandes d’analyse d’image pour le moment. Patientez un instant puis revenez sur cette page."
+  },
+  "quick_shot_cloud_grant": {
+    "message": "Réessayer avec l’OCR cloud (crédit gratuit)"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "« Réessayer avec l’OCR cloud (crédit gratuit) » envoie cette capture via notre relais vers un modèle de vision (sans stockage ni journalisation) et consomme une petite part de votre crédit gratuit."
   }
 }

@@ -4727,5 +4727,35 @@
   },
   "popup_quota_left_pct": {
     "message": "{pct}% übrig"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "Dokumente bleiben auf diesem Gerät. Beim Übersetzen wird die geöffnete Seite über unser Relay an den Modellanbieter gesendet (nicht gespeichert, nicht protokolliert); Bilder und gescannte Seiten werden erst nach Ihrer Bestätigung über unser Relay an ein Vision-Modell gesendet und ebenfalls nie gespeichert oder protokolliert."
+  },
+  "doc_vision_confirm_title": {
+    "message": "Diese Seite enthält keinen markierbaren Text — zuerst per Bild-OCR erkennen?"
+  },
+  "doc_vision_confirm_body": {
+    "message": "Ein komprimiertes Bild dieser einzelnen Seite wird über unser Relay an ein Vision-Modell zur Texterkennung gesendet und dann mit Ihrem Gratis-Guthaben übersetzt. Bilder werden nicht gespeichert oder protokolliert."
+  },
+  "doc_vision_remember": {
+    "message": "Auswahl merken: Bilder und gescannte PDF-Seiten künftig automatisch erkennen"
+  },
+  "doc_vision_go": {
+    "message": "Diese Seite scannen & übersetzen"
+  },
+  "doc_vision_use_byok": {
+    "message": "Stattdessen eigenen API-Schlüssel verwenden"
+  },
+  "doc_ocr_exhausted": {
+    "message": "Ihr Gratis-Guthaben ist aufgebraucht. Fügen Sie Ihren eigenen API-Schlüssel hinzu, um weiterzuscannen und zu übersetzen."
+  },
+  "doc_ocr_busy": {
+    "message": "Zu viele Bild-OCR-Anfragen gleichzeitig. Bitte kurz warten und diese Seite erneut öffnen."
+  },
+  "quick_shot_cloud_grant": {
+    "message": "Mit Gratis-Guthaben Cloud-OCR erneut versuchen"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "„Mit Gratis-Guthaben Cloud-OCR erneut versuchen“ sendet diesen Screenshot über unser Relay an ein Vision-Modell (nicht gespeichert, nicht protokolliert) und verbraucht etwas Gratis-Guthaben."
   }
 }

@@ -4727,5 +4727,35 @@
   },
   "popup_quota_left_pct": {
     "message": "{pct}% 남음"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "문서는 이 기기에만 저장됩니다. 번역 시 열어본 페이지만 중계 서버를 거쳐 모델 제공자에게 전송(저장·기록 안 함)되며, 이미지와 스캔 페이지는 확인 후에만 중계를 통해 비전 모델로 전송되고 마찬가지로 저장·기록되지 않습니다."
+  },
+  "doc_vision_confirm_title": {
+    "message": "이 페이지에 선택 가능한 텍스트가 없습니다. 이미지를 먼저 인식할까요?"
+  },
+  "doc_vision_confirm_body": {
+    "message": "압축된 이 단일 페이지를 중계 서버를 통해 비전 모델로 보내 텍스트를 추출한 뒤 무료 크레딧으로 번역합니다. 이미지는 저장하거나 기록하지 않습니다."
+  },
+  "doc_vision_remember": {
+    "message": "내 선택 기억: 앞으로 스캔 페이지와 이미지를 자동으로 인식"
+  },
+  "doc_vision_go": {
+    "message": "이 페이지 이미지 인식 및 번역"
+  },
+  "doc_vision_use_byok": {
+    "message": "내 API 키 대신 사용"
+  },
+  "doc_ocr_exhausted": {
+    "message": "무료 크레딧을 모두 사용했습니다. 내 API 키를 입력해 계속 인식하고 번역하세요."
+  },
+  "doc_ocr_busy": {
+    "message": "이미지 인식 요청이 너무 많습니다. 잠시 후 이 페이지로 다시 이동해 시도하세요."
+  },
+  "quick_shot_cloud_grant": {
+    "message": "무료 크레딧 클라우드 OCR로 다시 시도"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "“무료 크레딧 클라우드 OCR로 다시 시도”는 이 스크린샷을 중계를 거쳐 비전 모델로 전송(저장·기록 안 함)하며 소량의 무료 크레딧을 사용합니다."
   }
 }

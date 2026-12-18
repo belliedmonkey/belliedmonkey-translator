@@ -117,6 +117,7 @@ const SETTINGS_SCHEMA = (() => {
     grantTail:       { default: '',    surfaces: ['popup', 'docs', 'quick', 'onboard', 'app'], note: '[flow] masked key tail' },
     grantBalance:    { default: null,  surfaces: ['popup', 'app'], note: '[flow]' },
     grant:           { default: '',    surfaces: ['docs'], note: '[flow]' },
+    grantVisionConsent: { default: false, surfaces: ['docs', 'app'], note: '[flow] BEL-442 V1 free-grant vision OCR consent remembered' },
     // 「以后再设置」裁定（2026-09-22，interaction-spec）：note 走 ASCII，中文引文放行注释 ——
     // no-hardcoded-copy 对字符串字面量零豁免（注释会被剥掉，不误伤）。
     onboardSeen:     { default: 0,     surfaces: ['app'], note: '[flow] 1 = done; see the later-set ruling in app.js' },

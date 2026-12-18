@@ -939,12 +939,12 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 #firstrun-intent button.intent-card {
   display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
   text-align: left; padding: 16px; min-height: 44px; width: 100%;
-  border-radius: 16px; background: var(--card); color: var(--fg);
+  border-radius: 16px; background: var(--card-bg); color: var(--fg);
   border: 1.5px solid var(--line); cursor: pointer;
 }
 #firstrun-intent button.intent-card.active {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  background: color-mix(in srgb, var(--accent) 8%, var(--card-bg));
 }
 #firstrun-intent .intent-badge {
   display: inline-block; font-size: 0.75rem; font-weight: 700;

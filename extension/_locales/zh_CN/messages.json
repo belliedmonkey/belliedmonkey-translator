@@ -4728,5 +4728,35 @@
   },
   "popup_quota_left_pct": {
     "message": "剩余 {pct}%"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "文档只保存在本机。翻译时按你点开的页经我们的中继发往模型提供方（不保存、不记录）；图片与扫描页仅在你确认后经中继发往视觉模型识别，同样不保存、不记录。"
+  },
+  "doc_vision_confirm_title": {
+    "message": "这一页没有可选文字层，需要先识图"
+  },
+  "doc_vision_confirm_body": {
+    "message": "将压缩后的单页画面经我们的中继发往视觉模型提取文字，再按免费额度翻译。图片不保存、不记录，仅消耗少量免费额度。"
+  },
+  "doc_vision_remember": {
+    "message": "记住我的选择：以后遇到扫描页或图片自动识图"
+  },
+  "doc_vision_go": {
+    "message": "识图并翻译本页"
+  },
+  "doc_vision_use_byok": {
+    "message": "改用自带 API Key"
+  },
+  "doc_ocr_exhausted": {
+    "message": "免费额度已用完，填入自己的 API Key 即可继续识图与翻译。"
+  },
+  "doc_ocr_busy": {
+    "message": "识图请求太频繁，请稍等片刻再翻回本页重试。"
+  },
+  "quick_shot_cloud_grant": {
+    "message": "用免费额度云端识图再试"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "「用免费额度云端识图再试」会把这张截图经我们的中继发往视觉模型识别（不保存、不记录），仅消耗少量免费额度。"
   }
 }

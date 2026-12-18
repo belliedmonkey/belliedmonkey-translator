@@ -90,7 +90,8 @@ var EngineState = (() => {
   }
 
   // 「这个引擎能不能识图」（文档翻译 §9.7）：true / false / null（未知：自定义端点，试发一次）。
-  // 免费额度那一档恒 false（用户裁定：额度不识图）；chat-compat 引擎支持单参回退注册表、双参按模型名放行多模态/OCR 模型。
+  // 免费额度按构建期注册表决定（国际版 vision:true 经中继路由视觉模型；中国版恒 false，即使带 OCR 模型名也不放行）；
+  // chat-compat 引擎支持单参回退注册表、双参按模型名放行多模态/OCR 模型。
   function visionOf(providerId, modelId) {
     let pid = providerId;
     let mdl = modelId;
@@ -100,7 +101,7 @@ var EngineState = (() => {
     }
     const p = byId(resolve(pid));
     if (!p) return null;
-    if (p.grantOnly || p.id === 'grant') return false;
+    if (p.grantOnly || p.id === 'grant') return p.vision === true;
     if (p.type === 'chat-compat' && matchesVisionModel(p, mdl)) return true;
     return p.vision === undefined ? null : !!p.vision;
   }

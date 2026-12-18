@@ -4727,5 +4727,35 @@
   },
   "popup_quota_left_pct": {
     "message": "{pct}% left"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "Documents stay on this device. When translating, the page you open goes through our relay to the model provider (not stored, not logged); images and scanned pages are sent via our relay to a vision model only after you confirm, also never stored or logged."
+  },
+  "doc_vision_confirm_title": {
+    "message": "This page has no selectable text — scan image first?"
+  },
+  "doc_vision_confirm_body": {
+    "message": "A compressed image of this single page will be sent via our relay to a vision model to extract text, then translated with your free credit. Images are never stored or logged."
+  },
+  "doc_vision_remember": {
+    "message": "Remember my choice: auto-scan images and scanned PDF pages"
+  },
+  "doc_vision_go": {
+    "message": "Scan & translate this page"
+  },
+  "doc_vision_use_byok": {
+    "message": "Use my own API key instead"
+  },
+  "doc_ocr_exhausted": {
+    "message": "Your free credit is used up. Add your own API key to keep scanning and translating."
+  },
+  "doc_ocr_busy": {
+    "message": "Too many image scan requests right now. Wait a moment and revisit this page to retry."
+  },
+  "quick_shot_cloud_grant": {
+    "message": "Retry with free-credit cloud OCR"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "“Retry with free-credit cloud OCR” sends this screenshot through our relay to a vision model (never stored or logged) and uses a small amount of your free credit."
   }
 }

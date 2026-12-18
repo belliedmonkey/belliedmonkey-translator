@@ -350,7 +350,7 @@
     }
   },
   "perfLedger": {
-    "totalRows": 79,
+    "totalRows": 80,
     "hostCount": 16,
     "hosts": [
       "1320551096-7zvs1q2ggu.ap-beijing.tencentscf.com",
@@ -371,7 +371,7 @@
       "openrouter.ai"
     ],
     "verdicts": {
-      "adopted": 19,
+      "adopted": 20,
       "rejected": 37,
       "reachable": 14,
       "inferred": 3,
@@ -425,6 +425,18 @@
         "starved": false,
         "timeout": false,
         "speedup": 8.15
+      },
+      {
+        "host": "maas.qwencloudapi.com",
+        "model": "qwen3.8-flash",
+        "date": "2026-12-17",
+        "baselineMs": 25100,
+        "tunedMs": 1944,
+        "baselineThink": 2461,
+        "tunedThink": 0,
+        "starved": false,
+        "timeout": false,
+        "speedup": 12.91
       },
       {
         "host": "open.bigmodel.cn",
@@ -798,6 +810,21 @@
           "enable_thinking": false
         },
         "why": "不钉会思考（218 completion tok）；钉后 200、completion 1 tok、reasoning 0 —— 翻译不该为每段付思考成本"
+      },
+      {
+        "host": "maas.qwencloudapi.com",
+        "model": "qwen3.8-flash",
+        "date": "2026-12-17",
+        "verdict": "adopted",
+        "baselineMs": 25100,
+        "tunedMs": 1944,
+        "baselineThinkTokens": 2461,
+        "tunedThinkTokens": 0,
+        "speedup": 12.91,
+        "adoptedParams": {
+          "enable_thinking": false
+        },
+        "why": "不钉会思考 2,461 tok（25.1 秒）；钉 enable_thinking:false 后思考归零、长段提速 37%，BM-Bench M2 75.0% 反超 qwen3.7-plus"
       },
       {
         "host": "maas.qwencloudapi.com",

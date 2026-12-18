@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const t = PageI18n.t;
   const KEYS = ['provider', 'apiKey', 'apiBaseUrl', 'apiModel', 'targetLang', 'uiLang', 'learnRules', 'learnEnabled',
-    'docCapture', 'docPrefetch', 'grantTail', 'grant'];
+    'docCapture', 'docPrefetch', 'grantTail', 'grant', 'grantVisionConsent'];
 
   async function readSettings() {
     const r = await PageSettings.read(KEYS);
@@ -47,11 +47,12 @@
       translate: (text, s) => TranslationAPI.translate(text, s.targetLang || TranslationCore.DEFAULT_TARGET_LANG,
         TranslationAPI.resolveProvider(s.provider), s.apiKey || '', s.apiBaseUrl || '', s.apiModel || '',
         { surface: 'doc', maxRetries: 1 }),
-      ocr: (dataUri, s) => TranslationAPI.ocr(dataUri, TranslationAPI.resolveProvider(s.provider), s.apiKey || '', s.apiBaseUrl || '', s.apiModel || ''),
+      ocr: (dataUri, s) => TranslationAPI.ocr(dataUri, TranslationAPI.resolveProvider(s.provider), s.apiKey || '', s.apiBaseUrl || '', s.apiModel || '', { surface: 'doc' }),
       detectLang: (text, s) => TranslationAPI.detectLanguage(text, TranslationAPI.resolveProvider(s.provider), s.apiKey || '', s.apiBaseUrl || '', s.apiModel || ''),
-      visionOf: (s) => EngineState.visionOf(s.provider),
+      visionOf: (s) => EngineState.visionOf(s.provider, s.apiModel),
       // 免费额度在用 = 翻译槽装的是额度令牌（identically to grant.js：尾号命中）。
       grantActive: (s) => (typeof LearnGrant !== 'undefined' ? LearnGrant.activeIn(s, 'chat') : false),
+      setGrantVisionConsent: (val) => new Promise((res) => chrome.storage.local.set({ grantVisionConsent: !!val }, () => res())),
       engineTriple: triple,
       gates: { langAllowed: LearnRules.langAllowed, shouldCapture: (d) => LearnModel.shouldCapture(d) },
       write: (draft, source) => LearnStore.mergeBatch([LearnModel.makeItem(draft, Date.now())], [source]),
