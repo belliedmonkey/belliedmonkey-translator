@@ -407,11 +407,14 @@ final class MTE1B1Transcriber {
         guard MTE1SenseVoice.shared.ensureReady(models: svModels, reason: &reason) else {
             return false
         }
-        // SV-VAD 与 LID 门共用同一 silero **文件**，另建检测器、锁 E1 参数。
-        let vadRoot = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        // SV-VAD 与 LID 门共用同一 silero **文件**，另建检测器、锁 E1 参数（优先 v5，兼容升级前旧 v4）。
+        let vadDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("mt-vad", isDirectory: true)
             .appendingPathComponent("silero-vad", isDirectory: true)
-            .appendingPathComponent("silero_vad.onnx")
+        let vadV5 = vadDir.appendingPathComponent("silero_vad_v5.onnx")
+        let vadRoot = FileManager.default.fileExists(atPath: vadV5.path)
+            ? vadV5
+            : vadDir.appendingPathComponent("silero_vad.onnx")
         guard FileManager.default.fileExists(atPath: vadRoot.path),
               svVad.load(modelPath: vadRoot.path) else {
             reason = .modelNotReady

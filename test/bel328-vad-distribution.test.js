@@ -22,11 +22,11 @@ const CADDY = read('deploy/models-relay/Caddyfile.target');
 const RELAY_README = read('deploy/models-relay/README.md');
 const TLS_DOC = read('docs/bel328-vad-relay-tls-triage.md');
 
-const RELAY_VAD_CHINA = 'https://api.belliedmonkey.com/models/silero_vad.onnx';
-const RELAY_VAD_GLOBAL = 'https://api.belliedmonkey.cc/models/silero_vad.onnx';
+const RELAY_VAD_CHINA = 'https://api.belliedmonkey.com/models/silero_vad_v5.onnx';
+const RELAY_VAD_GLOBAL = 'https://api.belliedmonkey.cc/models/silero_vad_v5.onnx';
 const RELAY_ALT_CHINA = RELAY_VAD_CHINA + '?src=other';
 const RELAY_ALT_GLOBAL = RELAY_VAD_GLOBAL + '?src=other';
-const VAD_SHA = '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6';
+const VAD_SHA = '6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396';
 
 describe('BEL-328 · VAD 清单与 flavor 解析', () => {
   const M = loadModule('../app/device-models.config.js', { window: {} });
@@ -58,14 +58,14 @@ describe('BEL-328 · VAD 清单与 flavor 解析', () => {
       eq(typeof vad.url, 'string', flavor + ' VAD url 不是字符串');
       eq(typeof vad.urlAlt, 'string', flavor + ' VAD urlAlt 不是字符串');
       eq(typeof lid.urlAlt, 'string', flavor + ' LID urlAlt 不是字符串');
-      ok(vad.urlAlt.indexOf('silero_vad.onnx') >= 0, flavor + ' VAD urlAlt 路径不对');
+      ok(vad.urlAlt.indexOf('silero_vad_v5.onnx') >= 0, flavor + ' VAD urlAlt 路径不对');
     }
   });
 
-  test('VAD 的 size / sha256 锚点一个字节都没动', () => {
-    ok(/path: 'silero_vad\.onnx', size: 643854,\s*sha256: '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6'/.test(CFG),
-      'VAD 锚点被改动了');
-    eq(M.MT_DEVICE_VAD.files[0].size, 643854);
+  test('VAD v5 的 size / sha256 锚点（BEL-415 晋升）', () => {
+    ok(/path: 'silero_vad_v5\.onnx', size: 2313101,\s*sha256: '6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396'/.test(CFG),
+      'VAD v5 锚点被改动了');
+    eq(M.MT_DEVICE_VAD.files[0].size, 2313101);
     eq(M.MT_DEVICE_VAD.files[0].sha256, VAD_SHA);
   });
 
@@ -110,26 +110,35 @@ describe('BEL-328 · 仓库里的中继选源目标稿（只写入仓库）', ()
     const lid = RELAY.files['speechbrain-ecapa-voxlingua107.zip'];
     const lidV3 = RELAY.files['speechbrain-ecapa-12lang-v3.zip'];
     const vad = RELAY.files['silero_vad.onnx'];
-    ok(lid && lidV3 && vad, 'sources.json 缺 LID(v1/v3) 或 VAD 条目');
+    const vadV5 = RELAY.files['silero_vad_v5.onnx'];
+    ok(lid && lidV3 && vad && vadV5, 'sources.json 缺 LID(v1/v3) 或 VAD(v4/v5) 条目');
     deepEq(Object.keys(lidV3).sort(), Object.keys(lid).sort(), 'LID v3 与既有 LID 字段不同形');
     eq(lidV3.kind, 'lid');
     eq(lidV3.handle, '/models/speechbrain-ecapa-12lang-v3.zip');
     deepEq(lidV3.default, lid.default);
     deepEq(lidV3.other, lid.other);
     deepEq(Object.keys(vad).sort(), Object.keys(lid).sort(), 'VAD 与 LID 的选源字段不同形');
+    deepEq(Object.keys(vadV5).sort(), Object.keys(lid).sort(), 'VAD v5 与 LID 的选源字段不同形');
     eq(vad.kind, 'vad');
+    eq(vadV5.kind, 'vad');
     eq(lid.kind, 'lid');
     deepEq(vad.default, { china: 'cn', global: 'intl' });
     deepEq(vad.other, { china: 'intl', global: 'cn' });
     deepEq(vad.default, lid.default);
     deepEq(vad.other, lid.other);
+    deepEq(vadV5.default, lid.default);
+    deepEq(vadV5.other, lid.other);
     eq(vad.handle, '/models/silero_vad.onnx');
+    eq(vadV5.handle, '/models/silero_vad_v5.onnx');
     eq(vad.response, '302');
+    eq(vadV5.response, '302');
   });
 
   test('目标稿 Caddyfile 两条都是 reverse_proxy（不是固定 redir）', () => {
     ok(/handle \/models\/silero_vad\.onnx \{[\s\S]*?reverse_proxy bt-models:8000[\s\S]*?header_up X-Real-IP/.test(CADDY),
       'VAD handle 不是 bt-models 按 IP 选源');
+    ok(/handle \/models\/silero_vad_v5\.onnx \{[\s\S]*?reverse_proxy bt-models:8000[\s\S]*?header_up X-Real-IP/.test(CADDY),
+      'VAD v5 handle 不是 bt-models 按 IP 选源');
     ok(/handle \/models\/speechbrain-ecapa-voxlingua107\.zip \{[\s\S]*?reverse_proxy bt-models:8000[\s\S]*?header_up X-Real-IP/.test(CADDY),
       'LID handle 不是 bt-models 按 IP 选源');
     ok(/handle \/models\/speechbrain-ecapa-12lang-v3\.zip \{[\s\S]*?reverse_proxy bt-models:8000[\s\S]*?header_up X-Real-IP/.test(CADDY),

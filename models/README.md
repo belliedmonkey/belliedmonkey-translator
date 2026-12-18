@@ -55,6 +55,9 @@
 | [Gemini Live 1 (`gemini-live-1`)](gemini-live-1.md) | 实时语音对话 / 语音同传（S2S） | Google 云端（Live API v1beta，国区不可达） | 专有 | `rejected` | 2026-12-18 |
 | [OpenAI GPT Realtime Translate (`gpt-realtime-translate`)](openai-gpt-realtime-translate.md) | 专用平价实时语音翻译（S2S） | OpenAI 云端（`/v1/realtime/translations`，国区不可达） | 专有 | `rejected` | 2026-12-18 |
 | [OpenAI GPT Realtime 2.1 Mini (`gpt-realtime-2.1-mini`)](openai-gpt-realtime-2.1-mini.md) | 云端实时语音到文本（S2T）/ 语音（S2S） | OpenAI 云端（`/v1/realtime`，国区不可达） | 专有 | `parked` | 2026-12-18 |
+| [Silero VAD v5（2.2 MB 直替 v4）](vad-silero-v5.md) | VAD · 端侧实时听译语音检测 | 设备本机（`sherpa-onnx` ONNX，2.21 MB） | MIT | `adopted` | 2026-12-18 |
+| [TEN VAD（324 KB / 127 KB INT8）](ten-vad.md) | VAD · 候选超轻量语音检测 | 设备本机（`sherpa-onnx` ONNX，324 KB / 127 KB） | Apache-2.0 | `rejected` | 2026-12-18 |
+| [Smart Turn v3.2 BM12（9.80 MB 全 12 语 INT8 ONNX）](smart-turn-v3.md) | 语义轮次检测（End-of-Turn，全 12 语） | 设备本机（`onnxruntime` INT8，9.80 MB） | BSD-2-Clause · 语料 CC-BY-4.0 / CC0-1.0 | `spike` | 2026-12-18 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 
