@@ -96,12 +96,19 @@ describe('E1 关臂 ≡ 基线 SA', () => {
 });
 
 describe('E1 模型中继', () => {
-  test('SenseVoice URL 只走 MT_MODEL_RELAY（china 与 global 均走 .com，因 .cc 未白名单）', () => {
+  test('SenseVoice URL 走双域中继（china 走 .com，global 走 .cc；均有 ?src=other 备源，零第三方主机）', () => {
+    const expectPrefix = {
+      china: 'https://api.belliedmonkey.com/models/',
+      global: 'https://api.belliedmonkey.cc/models/',
+    };
     for (const flavor of ['china', 'global']) {
       const m = MODELS.mtDeviceSenseVoiceFor(flavor);
       const u = m.files[0].url;
-      ok(u.startsWith('https://api.belliedmonkey.com/models/'), flavor + ' 非中继: ' + u);
-      ok(!/huggingface|hf-mirror/i.test(JSON.stringify(m)), flavor + ' 清单含 HF 字样');
+      const alt = m.files[0].urlAlt;
+      ok(u.startsWith(expectPrefix[flavor]), flavor + ' 非预期中继: ' + u);
+      eq(alt, u + '?src=other', flavor + ' urlAlt 非 ?src=other');
+      if (flavor === 'china') ok(!/api\.belliedmonkey\.cc/.test(u + alt), 'china 泄漏 .cc');
+      ok(!/huggingface|hf-mirror|modelscope|github/i.test(JSON.stringify(m)), flavor + ' 清单含第三方托管字样');
     }
   });
   test('sync-app-assets 登记 e1 块', () => {
