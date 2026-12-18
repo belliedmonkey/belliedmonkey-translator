@@ -104,4 +104,17 @@ describe('BEL-413 Pack B · sherpa-onnx 1.13.8 语言绑定、token 预算与 B1
     ok(/Single-Offline-ASR-in-RAM Invariant/.test(DOMAIN), 'domain-design.md 缺单模型驻留不变量');
     ok(/max_tokens_per_second = "24"/.test(DOMAIN), 'domain-design.md 缺 max_tokens_per_second=24 约束');
   });
+
+  test('真机回归门：Pack B 武装时不把目标语送入 Apple SA（支持无系统语种包/双 Pack B 直挂 micSink），并对 th/ar/ru 追加尾部静音规避 sherpa 1.13.8 的 6 tok/s 截断', () => {
+    ok(/denseTokenLangs:\s*Set<String>\s*=\s*\["th",\s*"ar",\s*"ru",\s*""\]/.test(SWIFT_W),
+      '缺 denseTokenLangs 多字节 BPE 尾部静音预算');
+    ok(/maxWhisperSeconds:\s*Double\s*=\s*29\.5/.test(SWIFT_W),
+      '缺 29.5s 尾部静音封顶');
+    ok(/let peerLocales = locales\.filter/.test(SWIFT_W) && /!targetLangs\.contains\(base\)/.test(SWIFT_W),
+      'Pack B 武装时仍把 Pack B 语种送入 Apple SA，会导致缺系统资产（如 ar-SA）或触达 5 语上限时拖死 Whisper');
+    ok(/private func attachDirectMicSink\(\)/.test(SWIFT_W) && /MTAudioBridge\.shared\.micSink =/.test(SWIFT_W),
+      '缺双 Pack B / 对端 SA 失败时的直挂 micSink 兜底');
+    ok(/typ == "stt-state" && \(p\["state"\] as\? String\) == "failed"/.test(SWIFT_W),
+      '对端 SA 失败未降级直挂 micSink');
+  });
 });
