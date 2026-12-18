@@ -2353,7 +2353,7 @@ final class MTDeviceSpeech {
                 return 1
             }
             let ptr = Unmanaged.passUnretained(box).toOpaque()
-            let sid: Int32 = (m.type == "kokoro") ? Int32(MTKokoroFrontEnd.speakerId(text: text, lang: lang)) : 0
+            let sid = (m.type == "kokoro") ? MTKokoroFrontEnd.speakerId(text: text, lang: lang) : 0
             let audio = tts.generateWithCallbackWithArg(text: text, callback: cb, arg: ptr, sid: sid, speed: Float(rate))
             let n = audio.audio != nil ? Int(audio.audio.pointee.n) : -1
             self.finishBox(box, id: id, n: n)
