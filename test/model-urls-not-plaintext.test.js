@@ -5,7 +5,7 @@
 // 门禁：
 //   - device-models.config.js 的 url/urlAlt 只许自家中继前缀：
 //     china 严格 api.belliedmonkey.com/models/（零 api.belliedmonkey.cc），
-//     global 已白名单条目（kokoro / paradee-thai-int8-bel414-v1 / speechbrain-ecapa-12lang-v3 / silero_vad_v5 / sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4 / sherpa-onnx-whisper-small-8lang-bel413-v1）走 api.belliedmonkey.cc/models/。
+//     global 已白名单条目（kokoro / paradee-thai-int8-bel414-v1 / speechbrain-ecapa-12lang-v3 / silero_vad_v5 / smart-turn-v3.2-bm12 / sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4 / sherpa-onnx-whisper-small-8lang-bel413-v1）走 api.belliedmonkey.cc/models/。
 const fs = require('fs');
 const path = require('path');
 const { describe, test, ok, eq, loadSrc } = require('./harness');
@@ -53,6 +53,7 @@ describe('模型下载地址不得明文进包（硬编码禁令 & BEL-433 双�
       M.mtDeviceVadFor('china'),
       M.mtDeviceSenseVoiceFor('china'),
       M.mtDeviceWhisperFor('china'),
+      M.mtDeviceSmartTurnFor('china'),
     ];
     for (const spec of chinaSpecs) {
       for (const f of spec.files) {
@@ -88,6 +89,10 @@ describe('模型下载地址不得明文进包（硬编码禁令 & BEL-433 双�
     const whGlobal = M.mtDeviceWhisperFor('global').files[0];
     eq(whGlobal.url, RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip');
     eq(whGlobal.urlAlt, RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip?src=other');
+
+    const stGlobal = M.mtDeviceSmartTurnFor('global').files[0];
+    eq(stGlobal.url, RELAY_GLOBAL + 'smart-turn-v3.2-bm12.int8.onnx');
+    eq(stGlobal.urlAlt, RELAY_GLOBAL + 'smart-turn-v3.2-bm12.int8.onnx?src=other');
 
     // 未在 api.belliedmonkey.cc 白名单放行的 1 条保留 api.belliedmonkey.com
     const whisperGlobal = M.mtDeviceLidModelsFor('global', { engine: 'whisper' }).files[0];

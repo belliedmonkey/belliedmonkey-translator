@@ -292,4 +292,37 @@ function mtDeviceWhisperFor(flavor) {
   });
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor };
+// ── 端侧语义轮次检测（Smart Turn v3.2 BM12，BEL-415B，domain-design §2.4 Rule 11）──
+// 12 语低音量外放微调 INT8 ONNX（9.80 MB，BSD-2-Clause 基座 + FLEURS CC-BY-4.0 / CV17 CC0-1.0）。
+// 叠挂在 Silero VAD v5 + MTUtteranceFinalizer 之上：250 ms 静默处判别完句（省约 350 ms 延迟）
+// 或句中停顿（延窗至 1,000 ms 防误切）；缺包/卸载/内存告警时静默回退 BEL-408 标准窗，绝不阻塞听译。
+var MT_DEVICE_SMART_TURN = {
+  kind: 'turn', dir: 'smart-turn-bm12',
+  model: 'smart-turn-v3.2-bm12.int8.onnx',
+  files: [{
+    path: 'smart-turn-v3.2-bm12.int8.onnx',
+    // BEL-415B 2026-12-18：全 12 语微调 INT8 ONNX，FLEURS test Clean AUC 0.969 / vol38 0.924 / th 0.953
+    size: 10271212,
+    sha256: '1f2c5874b20fa36550dfbad48303500d4bfd2b489a55bd2f3448b767f639082d',
+    url: {
+      global: MT_MODEL_RELAY_GLOBAL + 'smart-turn-v3.2-bm12.int8.onnx',
+      china: MT_MODEL_RELAY + 'smart-turn-v3.2-bm12.int8.onnx',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'smart-turn-v3.2-bm12.int8.onnx?src=other',
+      china: MT_MODEL_RELAY + 'smart-turn-v3.2-bm12.int8.onnx?src=other',
+    },
+  }],
+};
+
+function mtDeviceSmartTurnFor(flavor) {
+  const f = flavor === 'china' ? 'china' : 'global';
+  return Object.assign({}, MT_DEVICE_SMART_TURN, {
+    files: MT_DEVICE_SMART_TURN.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
+  });
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor };
