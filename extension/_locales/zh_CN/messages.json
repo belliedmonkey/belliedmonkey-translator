@@ -4709,7 +4709,7 @@
     "message": "导出全篇 {total} 页（未译页保留原文）"
   },
   "doc_export_scope_all_desc": {
-    "message": "未译页保留原文并标注 [尚未翻译]，不额外调用翻译引擎。"
+    "message": "未译页保留原文并标注[尚未翻译]，不额外调用引擎。"
   },
   "doc_export_recommended": {
     "message": "推荐"
@@ -4733,7 +4733,7 @@
     "message": "上下对照"
   },
   "doc_export_layout_split": {
-    "message": "双栏对照（宽表自动转上下）"
+    "message": "双栏对照（宽表转上下）"
   },
   "doc_export_boundary": {
     "message": "结构化双语对照导出：保留标题、列表与合并单元格表格；不进行原 PDF 逐像素套版。"

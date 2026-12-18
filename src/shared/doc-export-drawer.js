@@ -269,6 +269,7 @@ const STYLE = `
     font-size: 12px;
     color: var(--text-secondary, #6a6255);
     line-height: 1.45;
+    text-wrap: pretty;
   }
   .docv-exp-tag {
     font-size: 11px;
@@ -295,6 +296,7 @@ const STYLE = `
     font-weight: 600;
     cursor: pointer;
     text-align: center;
+    text-wrap: balance;
     width: 100%;
   }
   .docv-exp-seg-btn[aria-pressed="true"] {
@@ -370,6 +372,7 @@ const STYLE = `
     color: var(--text, #201e1d);
   }
   .docv-exp-ft {
+    position: relative;
     flex: none;
     padding: 10px 16px 14px;
     border-top: 1px solid var(--border, #dcd3c4);
@@ -377,6 +380,16 @@ const STYLE = `
     display: flex;
     flex-direction: column;
     gap: 7px;
+  }
+  .docv-exp-panel[data-more-below="1"] .docv-exp-ft::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -25px;
+    height: 24px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--card-bg, #ffffff));
   }
   .docv-exp-ft-row {
     display: flex;
@@ -645,7 +658,7 @@ function open(opts) {
     scopeAllBtn = makeRadio(
       'docv-exp-scope-all',
       fill(t('doc_export_scope_all', '导出全篇 {total} 页（未译页保留原文）'), { total }),
-      t('doc_export_scope_all_desc', '未译页保留原文并标注 [尚未翻译]，不额外调用翻译引擎。'),
+      t('doc_export_scope_all_desc', '未译页保留原文并标注[尚未翻译]，不额外调用引擎。'),
       '',
     );
     radios.append(scopeTrBtn, scopeAllBtn);
@@ -682,7 +695,7 @@ function open(opts) {
   const layoutStackedBtn = el('button', 'docv-exp-seg-btn', t('doc_export_layout_stacked', '上下对照'));
   layoutStackedBtn.id = 'docv-exp-layout-stacked';
   layoutStackedBtn.type = 'button';
-  const layoutSplitBtn = el('button', 'docv-exp-seg-btn', t('doc_export_layout_split', '双栏对照（宽表自动转上下）'));
+  const layoutSplitBtn = el('button', 'docv-exp-seg-btn', t('doc_export_layout_split', '双栏对照（宽表转上下）'));
   layoutSplitBtn.id = 'docv-exp-layout-split';
   layoutSplitBtn.type = 'button';
   layoutSeg.append(layoutStackedBtn, layoutSplitBtn);
@@ -736,9 +749,22 @@ function open(opts) {
 
   let closed = false;
   let releaseInert = null;
+  function syncScrollCue() {
+    if (closed) return;
+    try {
+      const sh = Number(body.scrollHeight) || 0;
+      const ch = Number(body.clientHeight) || 0;
+      const stTop = Number(body.scrollTop) || 0;
+      const more = sh > ch + 4 && (stTop + ch) < (sh - 4);
+      if (more) panel.setAttribute('data-more-below', '1');
+      else panel.removeAttribute('data-more-below');
+    } catch (_) {}
+  }
+  const win = doc && doc.defaultView;
   function close() {
     if (closed) return;
     closed = true;
+    try { if (win && win.removeEventListener) win.removeEventListener('resize', syncScrollCue); } catch (_) {}
     if (releaseInert) { releaseInert(); releaseInert = null; }
     if (overlay.remove) overlay.remove();
     if (typeof o.onClose === 'function') o.onClose();
@@ -804,13 +830,18 @@ function open(opts) {
       tryHtmlBtn.hidden = st.format !== 'docx';
     }
     submitBtn.textContent = st.busy ? t('doc_export_running', '正在本机生成导出文件…') : ctaLabel();
+    if (win && typeof win.requestAnimationFrame === 'function') win.requestAnimationFrame(syncScrollCue);
+    else syncScrollCue();
   }
 
   async function runExport() {
     if (st.busy) return;
     st.busy = true;
     st.error = '';
-    syncUi();
+    body.addEventListener('scroll', syncScrollCue);
+  try { if (win && win.addEventListener) win.addEventListener('resize', syncScrollCue); } catch (_) {}
+
+  syncUi();
     let res;
     try {
       res = await o.onExport({
@@ -831,11 +862,17 @@ function open(opts) {
     }
     if (res && res.canceled) {
       st.error = '';
-      syncUi();
+      body.addEventListener('scroll', syncScrollCue);
+  try { if (win && win.addEventListener) win.addEventListener('resize', syncScrollCue); } catch (_) {}
+
+  syncUi();
       return;
     }
     st.error = (res && (res.message || res.code)) || 'unknown';
-    syncUi();
+    body.addEventListener('scroll', syncScrollCue);
+  try { if (win && win.addEventListener) win.addEventListener('resize', syncScrollCue); } catch (_) {}
+
+  syncUi();
   }
 
   fmtDocxBtn.addEventListener('click', () => { st.format = 'docx'; st.error = ''; syncUi(); });
@@ -852,6 +889,9 @@ function open(opts) {
   retryBtn.addEventListener('click', () => { runExport(); });
   tryHtmlBtn.addEventListener('click', () => { st.format = 'html'; st.error = ''; syncUi(); runExport(); });
   overlay.addEventListener('click', (e) => { if (e && e.target === overlay) tryClose(); });
+
+  body.addEventListener('scroll', syncScrollCue);
+  try { if (win && win.addEventListener) win.addEventListener('resize', syncScrollCue); } catch (_) {}
 
   syncUi();
   try { closeBtn.focus(); } catch (_) {}
