@@ -193,12 +193,12 @@ describe('M-05 · VAD（kind=vad）与 LID 同一套 urlAlt 换边', () => {
   const CFG = loadModule('../app/device-models.config.js', { window: {} });
   const VAD = [CFG.mtDeviceVadFor('china')];
   const VAD_GLOBAL = [CFG.mtDeviceVadFor('global')];
-  const VAD_URL_CHINA = 'https://api.belliedmonkey.com/models/silero_vad.onnx';
+  const VAD_URL_CHINA = 'https://api.belliedmonkey.com/models/silero_vad_v5.onnx';
   const VAD_ALT_CHINA = VAD_URL_CHINA + '?src=other';
-  const VAD_URL_GLOBAL = 'https://api.belliedmonkey.cc/models/silero_vad.onnx';
+  const VAD_URL_GLOBAL = 'https://api.belliedmonkey.cc/models/silero_vad_v5.onnx';
   const VAD_ALT_GLOBAL = VAD_URL_GLOBAL + '?src=other';
-  const VAD_SHA = '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6';
-  const VAD_ROWS = [{ path: 'silero_vad.onnx', url: 'https://srv/vad.onnx', url_alt: 'https://alt/vad.onnx' }];
+  const VAD_SHA = '6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396';
+  const VAD_ROWS = [{ path: 'silero_vad_v5.onnx', url: 'https://srv/vad.onnx', url_alt: 'https://alt/vad.onnx' }];
 
   test('M-05a 表里有 vad 行 ⇒ 用表里的默认地址；sha256/size 仍是清单锚点', async () => {
     const { calls, run } = setup({ models: VAD, rows: VAD_ROWS });
@@ -206,7 +206,7 @@ describe('M-05 · VAD（kind=vad）与 LID 同一套 urlAlt 换边', () => {
     ok(r.ok && r.source === 'server', JSON.stringify(r));
     deepEq(calls.downloads[0].urls, ['https://srv/vad.onnx']);
     eq(calls.downloads[0].sha[0], VAD_SHA);
-    eq(calls.downloads[0].size[0], 643854);
+    eq(calls.downloads[0].size[0], 2313101);
   });
 
   test('M-05b 默认源失败 ⇒ 用表里的 url_alt；地址变了、sha256 不变', async () => {
@@ -215,7 +215,7 @@ describe('M-05 · VAD（kind=vad）与 LID 同一套 urlAlt 换边', () => {
     ok(r.ok && r.source === 'server-alt', JSON.stringify(r));
     deepEq(calls.downloads.map((d) => d.urls[0]), ['https://srv/vad.onnx', 'https://alt/vad.onnx']);
     eq(calls.downloads[1].sha[0], VAD_SHA);
-    eq(calls.downloads[1].size[0], 643854);
+    eq(calls.downloads[1].size[0], 2313101);
   });
 
   test('M-05c 表里没有 vad 行 ⇒ 清单内置默认失败后走清单 urlAlt（不另起状态机）', async () => {

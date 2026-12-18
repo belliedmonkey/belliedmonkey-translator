@@ -41,6 +41,13 @@
       "default": { "china": "cn", "global": "intl" },
       "other": { "china": "intl", "global": "cn" },
       "response": "302"
+    },
+    "silero_vad_v5.onnx": {
+      "kind": "vad",
+      "handle": "/models/silero_vad_v5.onnx",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
     }
   }
 }

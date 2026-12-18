@@ -1,0 +1,13 @@
+# Smart Turn v3.2 BM12（9.80 MB INT8 ONNX，全 12 语端侧语义轮次结束检测，BEL-415B）
+
+**来源**：2026-12-18 调研、Colab 全 12 语微调与 Apple Silicon 原生 `onnxruntime.framework` 实测（[BEL-415](https://linear.app/belliedmonkey/issue/BEL-415)，详报 [`docs/qa/experiments/bel415-vad-smart-turn-20261218/REPORT.md`](../docs/qa/experiments/bel415-vad-smart-turn-20261218/REPORT.md)，训练脚本 `eval/colab/smart_turn/train_smart_turn_12lang_colab.py`，合规清单 `eval/colab/manifests/bel415-smart-turn-12lang.json`，Colab 累计 `3.02 CUs` / 现金 `$0.00`）；基座为 `pipecat-ai/smart-turn-v3`（`smart-turn-v3.2-gpu.onnx`，`BSD-2-Clause`），在商用干净 `FLEURS`（`CC-BY-4.0`，12 语）+ `Common Voice 17.0`（`CC0-1.0`，`th/zh/en/ja/ar`）+ 合成中英混读 + 低音量外放增强 + 11 锚定语种冻结清洁教师 KD 下微调导出 `smart-turn-v3.2-bm12.int8.onnx`（`10,271,212 B` / `9.80 MB`，`sha256: 1f2c5874...`）。
+**任务**：语义轮次检测（End-of-Turn / Turn-Taking）· 在实时听译中覆盖大肚猴全 12 门语言，区分「已说完（提前收口降延迟）」与「句中停顿/犹豫（延窗防误切 `badCut`）」
+**许可**：基座 `BSD-2-Clause` · 训练语料 `CC-BY-4.0` (`FLEURS`) + `CC0-1.0` (`Common Voice 17.0`)（已过 `eval/colab/check_license.py` 商用干净门禁，零 `CC-BY-NC` / 零用户数据 / 中国合规 0 风险）
+**形态**：单文件 INT8 ONNX（`9.80 MB`，输入 `[1, 80, 800]` 8s Whisper log-mel 特征，输出完句概率），直接经既有 `onnxruntime.framework` 推理；**必须**严格遵守 `do_normalize=True`（8s 左补零后零均值单位方差归一化）与 `tail=0ms`（剥离尾静音、仅喂活跃语音）。
+**跑在哪**：设备本机（Apple Silicon 原生 `onnxruntime.framework` 冷加载 **`24.2 ms`**，2 线程 **`P50 = 23.0 ms` / `P90 = 23.6 ms`**，1 线程 `P50 = 42.4 ms`）
+**服务的面**：App 实时听译 `BEL-20` 动态断句控制层（与 `Silero VAD v5` 串联，在 `250 ms` 静默处触发一次判别）
+**实测**：**2026-12-18 严格留出 `FLEURS test` 全 12 语 + 7 组真语音 Apple Silicon 原生 INT8 实测（`qualityPass = false` · `semanticHumanReview = 0`）**：
+- **12/12 语种全面胜出、零回退（`FLEURS test`）**：12 语均值 clean AUC **`0.821 → 0.969`（`+0.148`）**、`vol38` 低音量均值 AUC **`0.731 → 0.924`（`+0.193`）**；原盲区泰语 **`th` `0.713 → 0.947`**（INT8 **`0.953`**，`Comp 88.8% / Hold 86.9%`，`vol38 0.580 → 0.859`），`zh` `0.756 → 0.914`（`vol38 0.619 → 0.811`），`en` `0.912 → 0.997`，`ja` `0.873 → 0.995`，`ar` `0.757 → 0.984`，`ru` `0.803 → 0.975`。
+- **7/7 真语音 Apple Silicon 原生 INT8 实测（vs 官方 `v3.2`）**：`th_real` clean AUC **`0.410 → 0.861` (`+0.451`，`Comp 0% → 66.7%`)**、`th_paradee` **`0.309 → 0.917`（`vol38 0.238 → 0.931`）**、`mixed` 中英混读 clean & `vol38` 均达 **`1.000`**（`Comp 100% / Hold 100%`）、`zh` clean **`1.000`** / `vol38 0.940`、`ar_real` 双工况 **`1.000`**、`conv` **`0.793 → 0.975`**（`vol38 0.960`）；诚实边界：极低音量真人泰语 `th_real vol38` 置信度偏保守（AUC `0.556`, `Hold 100%`），未达阈值时安全回落标准静默窗不误切。
+**结论**：**`spike`**（全 12 语与低音量外放微调已全面达标并产出 `9.80 MB` 可分发 INT8 权重，待完成 `docs/domain-design.md` 动态断句状态机审签、三源/双域上架及 `BEL-20` 实体 iPhone 真机实测后晋升 `adopted`）。
+**治理**：接入 `Smart Turn BM12` 属于 `docs/domain-design.md` 实时听译断句状态机扩展，下一步 ① 撰写并审签 `domain-design.md` 动态断句条款；② 上传 `smart-turn-v3.2-bm12.int8.onnx` 至三源镜像与双域中继；③ 实装 `app/native/smart-turn.swift` 并通过 `BEL-20` 实体 iPhone 真机回归与 `verify-app` 验收。

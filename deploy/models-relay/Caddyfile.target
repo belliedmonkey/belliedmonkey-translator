@@ -16,6 +16,12 @@ handle /models/silero_vad.onnx {
 	}
 }
 
+handle /models/silero_vad_v5.onnx {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
 handle /models/speechbrain-ecapa-voxlingua107.zip {
 	reverse_proxy bt-models:8000 {
 		header_up X-Real-IP {http.request.remote.host}

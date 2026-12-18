@@ -482,10 +482,13 @@ final class MTE1WhisperB1Transcriber {
         guard MTE1Whisper.shared.ensureReady(models: whisperModels, language: pinnedLang, reason: &reason) else {
             return false
         }
-        let vadRoot = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let vadDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("mt-vad", isDirectory: true)
             .appendingPathComponent("silero-vad", isDirectory: true)
-            .appendingPathComponent("silero_vad.onnx")
+        let vadV5 = vadDir.appendingPathComponent("silero_vad_v5.onnx")
+        let vadRoot = FileManager.default.fileExists(atPath: vadV5.path)
+            ? vadV5
+            : vadDir.appendingPathComponent("silero_vad.onnx")
         guard FileManager.default.fileExists(atPath: vadRoot.path),
               vad.load(modelPath: vadRoot.path) else {
             reason = .modelNotReady
