@@ -99,7 +99,7 @@ describe('BEL-327 · VAD installed() 与 LID 同一条 sha 戳', () => {
       [/path: 'silero_vad_v5\.onnx', size: 2313101,\s*sha256: '6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396'/, 'VAD v5'],
       [/path: 'speechbrain-ecapa-12lang-v3\.zip', size: 40174776,\s*sha256: 'a0284dc088549f23252e5cb2ba288bd5132b3d8efd45ef4fc2ccc07e96b4410d'/, 'LID ECAPA v3'],
       [/path: 'kokoro-zh-en\.zip', size: 146767700,\s*sha256: '5bab4f620353a5d80f98f8bd0a5e68cbeedccfb1c68c53baa83b834a0e926326'/, 'TTS Kokoro'],
-      [/path: 'vits-mms-tha\.zip', size: 105167496,\s*sha256: '26ee310a040d3444a9240ba3591b0bee7b316ba9cbd6da9de6e582db97089250'/, 'TTS Thai'],
+      [/path: 'paradee-thai-int8-bel414-v1\.zip', size: 7868020,\s*sha256: '4ff5f453552de4c72026b4042d6b0d9afe6c8d09c8dcbc82e42b1cc93e8e7292'/, 'TTS Thai Paradee'],
     ];
     for (const [re, name] of anchors) ok(re.test(CFG), name + ' 的 size/sha256 锚点被改动了');
   });

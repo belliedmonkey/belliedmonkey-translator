@@ -590,6 +590,9 @@ const BLOCKS = [
   // BEL-327：模型下载的「这不是模型正文」闸（HTTP / Content-Type / 声明大小 / 短响应）。
   // 必须在 speech-bridge 之前贴入 —— 后者在 fetch 完成与 VAD install 两处引用它。
   { name: 'mt-model-gate', src: 'model-gate.swift', label: 'model download gate' },
+  // BEL-414：原生直推 ONNX Runtime TTS 后端（Paradee 泰语 7.5 MB + 单句修复版 Kokoro-zh-en）。
+  // 必须在 speech-bridge 之前贴入 —— MTDeviceSpeech.speak() 优先调用 MTOrtTtsManager。
+  { name: 'mt-ort-tts', src: 'ort-tts.swift', label: 'ort tts (paradee + kokoro direct)' },
   // 设备内置转写 + 设备内置朗读（learning-design §9.6.1）。attach 见 patchViewController 的 install 行；
   // 它要链接 app/native/vendor/ 的本地 SwiftPM 包，见 patchSwiftPackage。
   { name: 'mt-speech-bridge', src: 'speech-bridge.swift', label: 'speech bridge' },
