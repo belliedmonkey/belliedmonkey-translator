@@ -29,6 +29,7 @@ import SETTINGS_SCHEMA from '../store/schema.js';
 import SettingsStore from '../store/settings-store.js';
 import { useSettings, useSettingsStatus } from '../store/hooks.js';
 import { shouldNotePermDenied } from './popup-perm.js';
+import VaultPull from '../lib/vault-pull.js';
 
 // BEL-290：内容脚本没回应时，只有「http(s) 页面 + 权限明确 false」才是
 // perm_denied。判据在 popup-perm.js；这里只负责发零 props 的事件。
@@ -127,6 +128,24 @@ function Popup() {
   useEffect(() => {
     SettingsStore.init(SETTINGS_SCHEMA.keysFor('popup'));
   }, []);
+  // BEL-440：Safari 扩展首次打开且尚未配置时，静默从宿主 App MTVault 拉取一次（免费额度 / BYOK）。
+  const vaultTriedRef = useRef(false);
+  useEffect(() => {
+    if (!ready || vaultTriedRef.current) return;
+    const needs = EngineState.needsSetup({ provider: s.provider, apiKey: s.apiKey, engineChosen: s.engineChosen });
+    if (!needs) return;
+    vaultTriedRef.current = true;
+    VaultPull.hydrate({
+      writeSettings: async (patch) => {
+        for (const k of Object.keys(patch)) await SettingsStore.set(k, patch[k]);
+        return true;
+      },
+    }).then((res) => {
+      if (res && res.hydrated) {
+        showToast(t('popup_vault_synced', '已自动同步大肚猴 App 引擎'));
+      }
+    }).catch(() => {});
+  }, [ready, s.provider, s.apiKey, s.engineChosen]);
   useEffect(() => {
     PageText.setUiLang(s.uiLang);
   }, [s.uiLang]);

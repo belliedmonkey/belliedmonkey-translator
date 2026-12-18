@@ -4643,5 +4643,17 @@
   },
   "mac_update_err_invalid": {
     "message": "O manifesto de atualização é inválido. Tente novamente."
+  },
+  "popup_vault_synced": {
+    "message": "Mecanismo sincronizado do app BelliedMonkey"
+  },
+  "options_vault_sync_btn": {
+    "message": "Sincronizar mecanismo / crédito grátis do app BelliedMonkey"
+  },
+  "options_vault_sync_done": {
+    "message": "Configuração sincronizada do app BelliedMonkey"
+  },
+  "options_vault_sync_empty": {
+    "message": "Nenhum mecanismo pronto no app BelliedMonkey ainda. Abra o app e faça login primeiro."
   }
 }

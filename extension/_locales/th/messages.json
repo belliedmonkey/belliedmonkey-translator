@@ -4456,5 +4456,17 @@
   },
   "mac_update_err_invalid": {
     "message": "ข้อมูลรายการเวอร์ชันไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง"
+  },
+  "popup_vault_synced": {
+    "message": "ซิงก์เครื่องมือแปลจากแอป BelliedMonkey แล้ว"
+  },
+  "options_vault_sync_btn": {
+    "message": "ซิงก์เครื่องมือแปล / เครดิตฟรีจากแอป BelliedMonkey"
+  },
+  "options_vault_sync_done": {
+    "message": "ซิงก์การตั้งค่าเครื่องมือแปลจากแอป BelliedMonkey แล้ว"
+  },
+  "options_vault_sync_empty": {
+    "message": "ยังไม่พบเครื่องมือแปลที่พร้อมใช้งานในแอป BelliedMonkey กรุณาเปิดแอปและเข้าสู่ระบบก่อน"
   }
 }

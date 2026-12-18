@@ -4643,5 +4643,17 @@
   },
   "mac_update_err_invalid": {
     "message": "El manifiesto de actualización no es válido. Inténtalo de nuevo."
+  },
+  "popup_vault_synced": {
+    "message": "Motor sincronizado desde la app BelliedMonkey"
+  },
+  "options_vault_sync_btn": {
+    "message": "Sincronizar motor / crédito gratis desde la app BelliedMonkey"
+  },
+  "options_vault_sync_done": {
+    "message": "Configuración del motor sincronizada desde la app BelliedMonkey"
+  },
+  "options_vault_sync_empty": {
+    "message": "Aún no hay ningún motor listo en la app BelliedMonkey. Abre la app e inicia sesión primero."
   }
 }

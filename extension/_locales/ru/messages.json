@@ -4643,5 +4643,17 @@
   },
   "mac_update_err_invalid": {
     "message": "Неверный формат манифеста обновлений. Повторите попытку."
+  },
+  "popup_vault_synced": {
+    "message": "Движок синхронизирован из приложения BelliedMonkey"
+  },
+  "options_vault_sync_btn": {
+    "message": "Синхронизировать движок / бесплатный баланс из приложения BelliedMonkey"
+  },
+  "options_vault_sync_done": {
+    "message": "Настройки движка синхронизированы из приложения BelliedMonkey"
+  },
+  "options_vault_sync_empty": {
+    "message": "В приложении BelliedMonkey ещё нет готового движка. Сначала откройте приложение и войдите."
   }
 }

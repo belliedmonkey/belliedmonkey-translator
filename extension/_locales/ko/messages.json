@@ -4643,5 +4643,17 @@
   },
   "mac_update_err_invalid": {
     "message": "업데이트 매니페스트 형식이 올바르지 않습니다. 잠시 후 다시 시도하세요."
+  },
+  "popup_vault_synced": {
+    "message": "BelliedMonkey 앱에서 번역 엔진을 동기화했습니다"
+  },
+  "options_vault_sync_btn": {
+    "message": "BelliedMonkey 앱에서 엔진 / 무료 크레딧 동기화"
+  },
+  "options_vault_sync_done": {
+    "message": "BelliedMonkey 앱에서 엔진 설정을 동기화했습니다"
+  },
+  "options_vault_sync_empty": {
+    "message": "앱에 사용 가능한 엔진 설정이 아직 없습니다. 먼저 앱을 열어 로그인하세요."
   }
 }

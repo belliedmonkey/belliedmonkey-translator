@@ -4643,5 +4643,17 @@
   },
   "mac_update_err_invalid": {
     "message": "Update-Manifest ist ungültig. Bitte erneut versuchen."
+  },
+  "popup_vault_synced": {
+    "message": "Übersetzungs-Engine aus der BelliedMonkey-App synchronisiert"
+  },
+  "options_vault_sync_btn": {
+    "message": "Engine / Gratisguthaben aus der BelliedMonkey-App synchronisieren"
+  },
+  "options_vault_sync_done": {
+    "message": "Engine-Konfiguration aus der BelliedMonkey-App synchronisiert"
+  },
+  "options_vault_sync_empty": {
+    "message": "In der BelliedMonkey-App ist noch keine Engine bereit. Öffnen Sie zuerst die App und melden Sie sich an."
   }
 }

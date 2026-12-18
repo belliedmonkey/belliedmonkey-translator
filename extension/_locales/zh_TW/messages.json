@@ -4644,5 +4644,17 @@
   },
   "mac_update_err_invalid": {
     "message": "版本清單格式異常，請稍後重試。"
+  },
+  "popup_vault_synced": {
+    "message": "已自動同步大肚猴 App 引擎"
+  },
+  "options_vault_sync_btn": {
+    "message": "從大肚猴 App 同步已登入引擎 / 免費額度"
+  },
+  "options_vault_sync_done": {
+    "message": "已從大肚猴 App 同步引擎設定"
+  },
+  "options_vault_sync_empty": {
+    "message": "大肚猴 App 尚無可用引擎設定，請先開啟 App 登入"
   }
 }

@@ -4328,15 +4328,24 @@ App Group `UserDefaults`）—— 否则 App 里看着清干净了，系统翻�
 
 ### 桥协议
 
-**`mtVault`（iOS；`app/vault-mirror.js` ↔ `app/native/vault-bridge.swift`，整份 `#if os(iOS)`）**
+**`mtVault`（iOS + macOS，BEL-440 扩至双平台；`app/vault-mirror.js` ↔ `app/native/vault-bridge.swift`）**
 
 | 方向 | 消息 | 内容 |
 |---|---|---|
-| JS → 原生 | `vault-sync` | **全量快照**（不是增量：快照里没有的键要在原生侧删掉 —— iOS 的 Keychain 卸载后仍在，增量会留下「扩展里有 key、App 里没配」）。`nonSecret`：`provider`（先过 `EngineState.byId`，过期 id 不许静默回落到免费引擎）、`baseUrl`、`model`、`targetLang`、`uiLang`、`req*` 五项、`grantTail`、`learnEnabled`、`learnLangs`、`handoffCapture`、`flavor`、`schema: 1`；`secret.apiKey`（额度在用时是 `bmg_…` 令牌）|
+| JS → 原生 | `vault-sync` | **全量快照**（不是增量：快照里没有的键要在原生侧删掉 —— 钥匙串卸载后仍在，增量会留下「扩展里有 key、App 里没配」）。`nonSecret`：`provider`（先过 `EngineState.byId`，过期 id 不许静默回落到免费引擎）、`baseUrl`、`model`、`targetLang`、`uiLang`、`req*`、 `grantTail`、`learnEnabled`、`learnLangs`、`handoffCapture`、`flavor`、`schema: 1`；`secret.apiKey`（额度在用时是 `bmg_…` 令牌）。macOS 使用 Data Protection Keychain 与 `$(TeamIdentifierPrefix)group.<bundleId>` App Group |
 | 原生 → JS | `vault-ack` | 键名列表 + `OSStatus`。**永不回传 key 的值** |
 | JS → 原生 | `vault-clear` | 清空两处 |
-| JS → 原生 | `inbox-drain` / `inbox-ack{names}` / `inbox-clear` | 见上 |
+| JS → 原生 | `inbox-drain` / `inbox-ack{names}` / `inbox-clear` | 仅 iOS 系统翻译收件箱（macOS 返回空批次，不触文件） |
 | 原生 → JS | `inbox-batch{records}` | 文件名 + 记录 |
+
+**Safari Web Extension 只读拉取（BEL-440，iOS + macOS；`src/lib/vault-pull.js` ↔ `app/native/safari-vault-handler.swift`）**
+
+| 方向 | 消息 | 内容与边界 |
+|---|---|---|
+| Safari 扩展页 → 原生 | `vault-pull` | 无载荷。仅限扩展背景页 / 弹窗 / 引导页 / 设置页调用 `sendNativeMessage`（内置 1 次 350ms 冷启动退避重试）；**内容脚本禁止调用**。`"nativeMessaging"` 权限仅由 `sync-app-assets.js` 注入 Safari 工程的 `manifest.json`，不进 Chrome/Firefox 产物 |
+| 原生 → Safari 扩展页 | `vault-snapshot` | `{ ok: true, empty: boolean, nonSecret?, secret?: { apiKey } }`。当快照不存在或 `provider` 为空时返回 `empty: true`；`apiKey` 仅在扩展侧写入本地 `chrome.storage.local`，**严禁进日志、遥测或网页 DOM** |
+
+四条不变量：① 自动水合仅在 `EngineState.needsSetup(s) === true` 时写入，绝不覆盖用户手动配好的 BYOK（设置页另提供手动同步按钮）；② `bmg_` 令牌写入 `provider: 'grant'` + `apiKeyOwner: 'grant'` + `engineChosen: true`，BYOK 写入 `apiKeyOwner: ''` + `engineChosen: true`（BEL-266）；③ 扩展持有的同步 `grant` 令牌遇到 `401 grant_invalid` / `403 grant_revoked` 时，经背景页向原生复核一次，若 `empty: true` 立即清理过期令牌回落未配置态；④ 离线或未开 App 时扩展仍完全独立运行在自身 `chrome.storage.local` 上（不推翻 2026-08-07 历史裁定）。
 
 镜像的是**解析后的结果**（`LearnNotes.resolveConfig` 的「解析引擎优先」规则留在 JS 里，Swift 不重写解析）。
 触发：启动时一次 + `chrome-shim.js` 的 `onChanged` 总线上相关键变化时。

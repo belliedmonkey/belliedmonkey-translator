@@ -50,6 +50,7 @@ import { render as renderQuickSetup } from '../shared/quick-setup-view.jsx';
 import * as LearnGrant from '../shared/grant.js';
 import { render as renderGrant } from '../shared/grant-view.jsx';
 import { render as renderEngineFields } from '../shared/engine-fields-view.jsx';
+import VaultPull from '../lib/vault-pull.js';
 
 // 引导页是独立的一页，打开即出现 ⇒ 这一行就是「引导出现」的时刻（telemetry-design §3.9）。
 const shownAt = Date.now();
@@ -342,6 +343,14 @@ function Onboard() {
   useEffect(() => {
     SettingsStore.init(ONBOARD_KEYS);
     const id = setTimeout(() => setInitTimedOut(true), 3000);
+    // BEL-440：Safari 引导页打开时若本地未配，静默向宿主 App 拉取 MTVault 快照，避免二次登录/重填 key。
+    VaultPull.hydrate({
+      writeSettings: async (patch) => {
+        await writePatch(patch);
+        setEpoch((n) => n + 1);
+        return true;
+      },
+    }).catch(() => {});
     return () => clearTimeout(id);
   }, []);
   // 原版 applyI18n 只在启动跑一次 —— 引导页开着时 uiLang 不会变（这页没人改它）。

@@ -4643,5 +4643,17 @@
   },
   "mac_update_err_invalid": {
     "message": "بيان التحديث غير صالح. يرجى المحاولة مرة أخرى."
+  },
+  "popup_vault_synced": {
+    "message": "تمت مزامنة محرك الترجمة من تطبيق BelliedMonkey"
+  },
+  "options_vault_sync_btn": {
+    "message": "مزامنة المحرك / الرصيد المجاني من تطبيق BelliedMonkey"
+  },
+  "options_vault_sync_done": {
+    "message": "تمت مزامنة إعدادات المحرك من تطبيق BelliedMonkey"
+  },
+  "options_vault_sync_empty": {
+    "message": "لا يوجد محرك جاهز في تطبيق BelliedMonkey بعد. افتح التطبيق وسجّل الدخول أولاً."
   }
 }

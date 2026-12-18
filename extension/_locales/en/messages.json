@@ -4643,5 +4643,17 @@
   },
   "mac_update_err_invalid": {
     "message": "Update manifest is invalid. Please try again."
+  },
+  "popup_vault_synced": {
+    "message": "Synced translation engine from BelliedMonkey App"
+  },
+  "options_vault_sync_btn": {
+    "message": "Sync signed-in engine / free credit from BelliedMonkey App"
+  },
+  "options_vault_sync_done": {
+    "message": "Synced engine configuration from BelliedMonkey App"
+  },
+  "options_vault_sync_empty": {
+    "message": "No ready engine found in the BelliedMonkey App yet. Open the App and sign in first."
   }
 }

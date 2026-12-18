@@ -4643,5 +4643,17 @@
   },
   "mac_update_err_invalid": {
     "message": "バージョン一覧の形式が正しくありません。しばらくしてから再試行してください。"
+  },
+  "popup_vault_synced": {
+    "message": "BelliedMonkey アプリから翻訳エンジンを同期しました"
+  },
+  "options_vault_sync_btn": {
+    "message": "BelliedMonkey アプリからエンジン／無料クレジットを同期"
+  },
+  "options_vault_sync_done": {
+    "message": "BelliedMonkey アプリからエンジン設定を同期しました"
+  },
+  "options_vault_sync_empty": {
+    "message": "アプリ側に利用可能なエンジン設定がありません。先にアプリを開いてサインインしてください。"
   }
 }

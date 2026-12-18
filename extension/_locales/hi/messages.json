@@ -4476,5 +4476,17 @@
   },
   "mac_update_err_invalid": {
     "message": "अपडेट मैनिफ़ेस्ट अमान्य है। कृपया फिर प्रयास करें।"
+  },
+  "popup_vault_synced": {
+    "message": "BelliedMonkey ऐप से अनुवाद इंजन सिंक हो गया"
+  },
+  "options_vault_sync_btn": {
+    "message": "BelliedMonkey ऐप से इंजन / मुफ़्त क्रेडिट सिंक करें"
+  },
+  "options_vault_sync_done": {
+    "message": "BelliedMonkey ऐप से इंजन सेटिंग सिंक हो गईं"
+  },
+  "options_vault_sync_empty": {
+    "message": "BelliedMonkey ऐप में अभी कोई इंजन तैयार नहीं है। पहले ऐप खोलकर साइन इन करें।"
   }
 }

@@ -1053,9 +1053,13 @@ describe('sync-app-assets: 每 target 一份 entitlements（I-2）', () => {
       eq(new Set(got).size, 1, plat + ' 两档要指同一份');
       ok(got[0].endsWith(file), plat + ' 要挂 ' + file + '，实际 ' + got[0]);
     }
-    // 扩展不登录，多一个权限只会在审核时被问
-    ok(!/CODE_SIGN_ENTITLEMENTS[^\n]*\n\s*INFOPLIST_FILE = "(iOS|macOS) \(Extension\)/.test(out),
-      '扩展 target 不该有 CODE_SIGN_ENTITLEMENTS');
+    // BEL-440：Safari Extension target 挂只读 MTVault 所需权限（仅 App Group + 共享 Keychain，无登录/翻译 App 权限）
+    for (const [plat, file] of [['iOS', 'safari-ext-ios.entitlements'], ['macOS', 'safari-ext-macos.entitlements']]) {
+      const re = new RegExp('CODE_SIGN_ENTITLEMENTS = "([^"]+)";\\s*\\n\\s*INFOPLIST_FILE = "' + plat + ' \\(Extension\\)/Info\\.plist";', 'g');
+      const got = [...out.matchAll(re)].map((m) => m[1]);
+      eq(got.length, 2, plat + ' Extension 两档配置都要挂上');
+      ok(got[0].endsWith(file), plat + ' Extension 要挂 ' + file + '，实际 ' + got[0]);
+    }
   });
 
   test('★ 守卫按配置块判，不按整份判 —— 否则第二个 target 永远挂不上', () => {
@@ -1084,11 +1088,18 @@ describe('sync-app-assets: 每 target 一份 entitlements（I-2）', () => {
     } finally { ENTITLEMENTS[1].src = saved; }
   });
 
-  test('每份模板都只放该 target 用得上的 —— macOS 永远不该有 App Group / translation-app', () => {
+  test('每份模板都只放该 target 用得上的 —— macOS 有带 TeamIdentifierPrefix 的 App Group + 共享 Keychain，但永无 translation-app；Safari 扩展无 applesignin', () => {
     const mac = fs.readFileSync(path.join(ROOT, 'app', 'native', 'entitlements', 'macos-app.entitlements'), 'utf8');
     const body = mac.slice(mac.indexOf('<plist'));
-    for (const k of ['application-groups', 'keychain-access-groups', 'translation-app']) {
-      ok(!body.includes(k), 'macOS 的 entitlements 里不该有 ' + k + '（系统翻译是 iOS 独有的）');
+    ok(!body.includes('translation-app'), 'macOS 的 entitlements 里永不该有 translation-app（系统翻译是 iOS 独有的）');
+    ok(body.includes('$(TeamIdentifierPrefix)group.__MT_APP_BUNDLE_ID__'), 'macOS App Group 必须带 $(TeamIdentifierPrefix) 前缀');
+    ok(body.includes('keychain-access-groups'), 'macOS App 需要共享 Keychain 向 Safari 扩展镜像');
+    for (const f of ['safari-ext-ios.entitlements', 'safari-ext-macos.entitlements']) {
+      const ext = fs.readFileSync(path.join(ROOT, 'app', 'native', 'entitlements', f), 'utf8');
+      const eb = ext.slice(ext.indexOf('<plist'));
+      ok(!eb.includes('applesignin'), f + ' 不该有 applesignin');
+      ok(!eb.includes('translation-app'), f + ' 不该有 translation-app');
+      ok(eb.includes('application-groups') && eb.includes('keychain-access-groups'), f + ' 需同时具备 App Group 与共享 Keychain');
     }
   });
 });
@@ -2784,7 +2795,7 @@ describe('sync-app-assets: 系统翻译扩展（I-5b）', () => {
     const inboxAck = s.slice(s.indexOf('private func ack(names:'), s.indexOf('private func clearInbox'));
     ok(!/apiKey|secret\[/.test(inboxAck), '收件箱的 ack 里同样不许出现 key');
     ok(s.includes('"keys": keys') && s.includes('"status": Int(status)'), '回执只有键名与 OSStatus');
-    ok(/#if os\(iOS\)/.test(s) && /#endif/.test(s), 'macOS 没有这个扩展点，整份要被条件编译挡住');
+    ok(/#if os\(iOS\)/.test(s) && /#endif/.test(s), 'handoff-inbox 文件读取仍只限 iOS 条件编译');
   });
 
   test('★ 扩展的文案没有第二份登记处 —— 全部来自 extension/_locales', () => {

@@ -4643,5 +4643,17 @@
   },
   "mac_update_err_invalid": {
     "message": "Le manifeste de mise à jour est invalide. Veuillez réessayer."
+  },
+  "popup_vault_synced": {
+    "message": "Moteur synchronisé depuis l’app BelliedMonkey"
+  },
+  "options_vault_sync_btn": {
+    "message": "Synchroniser le moteur / crédit gratuit depuis l’app BelliedMonkey"
+  },
+  "options_vault_sync_done": {
+    "message": "Configuration du moteur synchronisée depuis l’app BelliedMonkey"
+  },
+  "options_vault_sync_empty": {
+    "message": "Aucun moteur prêt dans l’app BelliedMonkey. Ouvrez l’app et connectez-vous d’abord."
   }
 }

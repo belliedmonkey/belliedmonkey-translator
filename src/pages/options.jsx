@@ -43,6 +43,7 @@ import GrantCard from '../shared/grant-view.jsx';
 import * as SourcesView from '../shared/sources-view-view.jsx';
 import DepLineView from '../shared/dep-line-view.jsx';
 import '../shared/dialog-host.jsx';
+import VaultPull from '../lib/vault-pull.js';
 
 const READ_KEYS = SETTINGS_SCHEMA.keysFor('options');
 const DETAIL_KEY = 'optDetailMode';
@@ -279,6 +280,29 @@ function Options() {
   const [grantActive, setGrantActive] = useState(false);
   const [grantCardHidden, setGrantCardHidden] = useState(true);
   const [grantSumHidden, setGrantSumHidden] = useState(true);
+  const [vaultBusy, setVaultBusy] = useState(false);
+  const vaultAvail = useMemo(() => VaultPull.isAvailable(), []);
+  const syncFromAppVault = async () => {
+    if (vaultBusy) return;
+    setVaultBusy(true);
+    try {
+      const res = await VaultPull.hydrate({
+        force: true,
+        writeSettings: async (patch) => {
+          for (const k of Object.keys(patch)) await SettingsStore.set(k, patch[k]);
+          return true;
+        },
+      });
+      if (res && res.hydrated) {
+        showToast(t('options_vault_sync_done', '已从大肚猴 App 同步引擎配置'));
+        refreshGrant(true).catch(() => {});
+      } else {
+        showToast(t('options_vault_sync_empty', '大肚猴 App 侧尚无可用引擎配置，请先打开 App 登录'));
+      }
+    } finally {
+      setVaultBusy(false);
+    }
+  };
 
   // ── 来源治理 ──
   const [sourcesOpen, setSourcesOpen] = useState(false);
@@ -1913,6 +1937,12 @@ function Options() {
                 className="card quick-only"
                 hidden={!showGrantOnEngines}
               />
+
+              <p className="hint" id="vault-sync-row" hidden={!vaultAvail}>
+                <button type="button" className="link-btn" id="vault-sync-btn" disabled={vaultBusy} onClick={syncFromAppVault}>
+                  {T('options_vault_sync_btn', '从大肚猴 App 同步已登录引擎 / 免费额度')}
+                </button>
+              </p>
 
               <section className="card quick-only" id="quick-setup-card" hidden={!showQuickCard}>
                 <h2>{T('qs_title', '用一把 key 配好全部')}</h2>

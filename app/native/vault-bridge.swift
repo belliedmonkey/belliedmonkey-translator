@@ -1,7 +1,7 @@
-// app/native/vault-bridge.swift — mtVault 的原生半边（learning-design §9.9）。
-// JS 半边：app/vault-mirror.js。**整份 #if os(iOS)**：macOS 没有这个扩展点，
-// 而 `webkit.messageHandlers.mtVault` 在不在，正是 JS 那边判断「这台设备有没有系统
-// 翻译扩展」的唯一依据（能力靠探测，不靠 UA）。
+// app/native/vault-bridge.swift — mtVault 的原生半边（learning-design §9.9 · BEL-440）。
+// JS 半边：app/vault-mirror.js。iOS 与 macOS 均编译启用：
+//   · iOS 侧服务系统翻译扩展（MTTranslateExt）与 Safari Web Extension；
+//   · macOS 侧服务 Safari Web Extension（handoff-inbox 仍仅 iOS 读写）。
 //
 // 由 scripts/sync-app-assets.js 以标记块的形式贴进 ViewController.swift。
 // **改这里，然后跑 `npm run app:sync`**；直接改工程里那份会被覆盖。
@@ -12,10 +12,9 @@
 //   3. 回一条 vault-ack：只有键名与 OSStatus，**永远没有 key 的值**
 //
 // 「镜像，不搬家」：真源仍然是 App 这边的 chrome.storage，扩展拿到的是只读快照。
-// 全量而不是增量 —— iOS 的钥匙串在 App 卸载后仍然留着，增量会留下「扩展里有一把 key、
+// 全量而不是增量 —— 钥匙串卸载后仍然留着，增量会留下「扩展里有一把 key、
 // 而 App 里早就没配了」这种状态，而那一把 key 还会被拿去发请求。
 
-#if os(iOS)
 final class MTVault: NSObject, WKScriptMessageHandler {
     static let shared = MTVault()
     /// Keychain / App Group / handoff-inbox I/O 全走专用串行后台队列（BEL-363 SYS-2）：
@@ -87,11 +86,15 @@ final class MTVault: NSObject, WKScriptMessageHandler {
         ack(keys: [], status: status)
     }
 
-    // MARK: - 收件箱（§9.9）
+    // MARK: - 收件箱（§9.9；仅 iOS 系统翻译扩展写入，macOS 返回空批次不触文件）
 
     private var inboxDir: URL? {
+#if os(iOS)
         guard let c = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: MTVaultNames.group) else { return nil }
         return c.appendingPathComponent("handoff-inbox", isDirectory: true)
+#else
+        return nil
+#endif
     }
 
     /// 把收件箱里的记录整批交给页面。**只读不删** —— 先写库后删文件：item id 是内容哈希、
@@ -145,4 +148,3 @@ final class MTVault: NSObject, WKScriptMessageHandler {
         }
     }
 }
-#endif
