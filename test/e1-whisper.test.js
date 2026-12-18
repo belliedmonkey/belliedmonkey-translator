@@ -91,7 +91,11 @@ describe('BEL-413 Pack B · sherpa-onnx 1.13.8 语言绑定、token 预算与 B1
     ok(/whisperAsrE1Arm/.test(NATIVE_JS) && /whisperModels/.test(NATIVE_JS), 'native-speech.js 未透传 Pack B 键');
   });
 
-  test('空 sha256 被 parse 拒绝（未上传正式 v2 包前绝不误下载）', () => {
+  test('MT_DEVICE_WHISPER 锚定真实 v1 交付包（194,707,881 B / sha256），且空 sha256 仍被 parse 拒绝', () => {
+    const f = MODELS.MT_DEVICE_WHISPER.files[0];
+    eq(f.path, 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip');
+    eq(f.size, 194707881);
+    eq(f.sha256, 'a7f82fce67e6d62266d5588edf1a674756c9d25e595552e4c28bf309f8096ad7');
     ok(/!s\.isEmpty/.test(SWIFT_W), 'MTE1Whisper.parse 未拒绝空 sha256');
   });
 

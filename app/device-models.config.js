@@ -265,11 +265,11 @@ function mtDeviceSenseVoiceFor(flavor) {
 }
 
 // ── Whisper 8-Lang ASR Pack B（BEL-413 Wave 1.2B，domain-design §2.4 Rule 9 已签字）────
-// 非对称双包：与 Pack A（SenseVoice，zh/en/ja/ko/yue）互补，覆盖 th/ar/ru/fr/de/es/pt/it。
+// 非对称双包：与 Pack A（SenseVoice，zh/en/ja/ko/yue）互补，覆盖 th/ar/ru/fr/de/es/pt/it（含 zh/en 回放）。
 // 架构为 12-decoder QUInt8（encoder + decoder + tokens），复用锁死 Silero VAD（sil0.5_thr0.3_max8），
 // 与 Pack A 严格互斥驻留内存（Single-Offline-ASR-in-RAM）。
-// 状态：domain-design §2.4 Rule 9 已于 2026-12-18 签字；待选定首发权重（v1 vs v2）上传三源与中继后
-// 填入真实 size/sha256；在此之前默认关闭，空 sha256 会被原生 MTE1Whisper.parse 拒绝并安全回退系统转写。
+// 首发权重：v1（2026-12-18 用户拍板选定，全 8 语三档均值最佳：clean 14.31% / vol58 35.56% / vol38 47.53%
+// [-16.00pp]，静音守卫 20/20 零幻觉；MIT 基座与教师 + 商用干净开源人声）。默认关闭（arm=sa），按需显式开启。
 var MT_DEVICE_WHISPER = {
   kind: 'whisper', dir: 'sherpa-onnx-whisper-small-8lang',
   encoder: 'small-encoder.int8.onnx',
@@ -279,16 +279,17 @@ var MT_DEVICE_WHISPER = {
   vadArm: 'sil0.5_thr0.3_max8',
   vad: { minSilenceDuration: 0.5, threshold: 0.3, maxSpeechDuration: 8 },
   files: [{
-    path: 'sherpa-onnx-whisper-small-8lang-bel413-v2.zip',
-    size: 0,
-    sha256: '',
+    path: 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip',
+    // BEL-413 Wave 1.2B v1 真包标定 2026-12-18：扁平 zip（encoder/decoder int8 + tokens + MIT + NOTICE）
+    size: 194707881,
+    sha256: 'a7f82fce67e6d62266d5588edf1a674756c9d25e595552e4c28bf309f8096ad7',
     url: {
-      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v2.zip',
-      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-8lang-bel413-v2.zip',
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip',
     },
     urlAlt: {
-      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v2.zip?src=other',
-      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-8lang-bel413-v2.zip?src=other',
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip?src=other',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip?src=other',
     },
   }],
 };
