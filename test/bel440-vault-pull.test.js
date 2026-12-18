@@ -238,8 +238,8 @@ describe('BEL-440 W2: Safari 原生补丁与权限隔离门禁', () => {
       sendNative: async () => ({
         ok: true,
         empty: false,
-        nonSecret: { provider: 'grant', model: 'qwen3.8-flash', grantTail: '12345678' },
-        secret: { apiKey: 'bmg_test_12345678' },
+        nonSecret: { provider: 'grant', model: 'qwen3.8-flash', grantTail: 'aaaa1111' },
+        secret: { apiKey: 'bmg_aaaa1111' },
       }),
       track,
       retryDelayMs: 0,
