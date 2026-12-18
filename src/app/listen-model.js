@@ -526,6 +526,19 @@ const listenModel = (() => {
   const ENTRY_SUFFIXES = ['', '2'];
   // 入口卡的**数据**（entryView），视图按它渲染。键按 sfx 分存。
   const entryState = { '': null, '2': null };
+  let firstEntryP = null;
+  // BEL-444: 首页揭屏前等待冷启首轮 refreshEntry（复用已在飞的 firstEntryP，零重复探针/遥测，
+  // 且设上限超时防止原生桥异常拖死冷启），避免 #app-listen-entry / #app-subs-entry 晚 0.3–0.5s 异步插入推挤下方复习卡。
+  function readyEntry(timeoutMs) {
+    if (entryState[''] && subsEntryState['']) return Promise.resolve();
+    const p = firstEntryP || (firstEntryP = refreshEntry());
+    const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : 1200;
+    let timer = 0;
+    return Promise.race([
+      Promise.resolve(p).catch(() => {}),
+      new Promise((res) => { timer = setTimeout(res, ms); }),
+    ]).finally(() => { if (timer) clearTimeout(timer); });
+  }
   async function refreshEntry() {
     let ok = false;
     let probe = null;
@@ -1519,6 +1532,36 @@ const listenModel = (() => {
     return list.reduce((a, b) => ((b.at || 0) >= (a.at || 0) ? b : a));
   }
   function clearPartials() { partialBy = {}; partial = ''; partialRec = ''; partialTr = ''; partialTrFor = ''; incEpoch++; }
+  // BEL-444: 实时字幕在 ECAPA 切语种（如 en → zh）前，若旧语种有稳定 >= 1.8s 且非省略号塌陷的未定稿短句
+  // （如 "Sure." 译文 "当然。" 已停留 2.5s 但原生未吐 stt-final），先按原语种保序落行再切语种；
+  // 新语种 2s 判词窗内产生的新鲜错语幻觉（stableMs < 1800ms）、"eating..." 与第三语噪点严格拒收。
+  const LID_SWITCH_PARTIAL_MIN_STABLE_MS = 1800;
+  function commitPendingSubtitlePartialOnLidSwitch(prevLang, nextLang) {
+    if (mode !== 'subtitle' || !session || phase !== 'listening' || !sock || ptt || pttForce) return;
+    if (!prevLang || !nextLang || prevLang === nextLang) return;
+    const locales = deviceLocales(cfg);
+    if (!locales.some((loc) => C.baseCode(loc) === nextLang)) return;
+    const p = partialBy[prevLang];
+    if (!p) return;
+    const pTxt = String(p.text || '').trim();
+    const pLoc = localeForBase(prevLang);
+    const nowAt = Date.now();
+    const stableMs = nowAt - (p.changedAt || p.at || 0);
+    const ageMs = nowAt - (p.at || 0);
+    const lastRow = (session.rows && session.rows.length) ? session.rows[session.rows.length - 1] : null;
+    const dupLast = !!(lastRow && C.normDupText && C.normDupText(lastRow.text) === C.normDupText(pTxt));
+    const valid = !!(pLoc && pTxt && LETTER_RE.test(pTxt)
+      && !ELLIPSIS_TAIL_RE.test(pTxt)
+      && !C.crosstalkShape(pTxt)
+      && !echo.isEcho(pTxt, now())
+      && !dupLast
+      && stableMs >= LID_SWITCH_PARTIAL_MIN_STABLE_MS
+      && ageMs <= 15000);
+    delete partialBy[prevLang];
+    if (!valid) return;
+    feedRecognized(pLoc, pTxt, { force: true, rescued: true });
+    if (cutter && cutter.flush) cutter.flush(pLoc);
+  }
   // LID 判词订阅（§9.6.1.3）。**本场归属的唯一判据**：判词到一条就把当前语言换成它。
   // 订阅一次即可（会话结束麦克风也就停了，不会再判词），新会话只把语言清空从头来。
   function lidOn() {
@@ -1530,6 +1573,8 @@ const listenModel = (() => {
       lidUnsub = NativeSpeech.onLid((r) => {
         const lang = C.lidBase(r && r.lang);
         if (!lang || lang === lidLang) return;   // 同一门语言重复报：不算新的（稳定性按「换的那一刻」起算）
+        const prevLang = lidLang;
+        try { commitPendingSubtitlePartialOnLidSwitch(prevLang, lang); } catch (_) {}
         lidLang = lang;
         // BEL-370: ECAPA 已在原生侧过 2.0s + |LLR|>=6.0 硬闸（MTLidPolicy），切语言无需再叠 500ms 静默窗；
         // Whisper 等弱判词仍走完整 LID_CONFIRM_MS 确认。
@@ -3102,9 +3147,11 @@ const listenModel = (() => {
       // 才有的。若将来原生给 partial 也带音频区间，就一并存下：partialWorthRescue 用它界定「哪段
       // partial 文字属于这条 final 的音频区间」（没有就退回「只在 final 无字母时救」的保守判据）。
       const t0 = Number(ev && ev.t0), t1 = Number(ev && ev.t1);
+      const sameText = !!(prevP && C.normDupText && C.normDupText(prevP.text) === C.normDupText(t));
+      const changedAt = (sameText && prevP.changedAt) ? prevP.changedAt : nowAt;
       partialBy[key] = (Number.isFinite(t0) && Number.isFinite(t1))
-        ? { text: t, base: key, at: nowAt, t0, t1 }
-        : { text: t, base: key, at: nowAt };
+        ? { text: t, base: key, at: nowAt, changedAt, t0, t1 }
+        : { text: t, base: key, at: nowAt, changedAt };
     }
     // 方案 2（R12）：告诉路由器「这条 locale 的 partial 还在到达」—— 命中窗口内的 ≤2 词短片
     // 留在缓冲与后文合并，不强制补调/不硬切/不走旧路（listen-core 的 partialSpeaking）。
@@ -4744,7 +4791,7 @@ const listenModel = (() => {
       }
       if (chrome.showsListening && ptt) return pttPhrase(t('listen_listening_lang', '正在听{lang}…'), langLabel(pttLangOf(ptt.side)));
       if (phase === 'paused' || phase === 'halted') return t('listen_clock_paused', '已暂停');
-      if (phase === 'idle') return t('listen_ready_tap', '点下面的键开始');
+      if (phase === 'idle') return t('listen_idle_tap', '点下面的键开始');
     }
     return sub ? t('subtitle_now_label', '现在')
       : phase === 'listening' ? t('listen_listening', '正在听…')
@@ -5157,7 +5204,7 @@ const listenModel = (() => {
       setOpenEnginePicker(() => opts.openSettings('stt-engine'));
       openSettingsAt = (id) => opts.openSettings(id);
     }
-    refreshEntry();
+    firstEntryP = refreshEntry();
     // 名额本机记忆（装过 / 最后使用）先读一次，供满员让出的默认选择用。
     try { ASRQuota.readMemory().then((m) => { quotaMemCache = m || quotaMemCache; }); } catch (_) {}
     try {
@@ -5192,7 +5239,7 @@ const listenModel = (() => {
 
   return {
     canvas,
-    wire, open, leave, start, pause, resume, end, refreshEntry,
+    wire, open, leave, start, pause, resume, end, refreshEntry, readyEntry,
     // BEL-230 Q1：shell 的 show() 在退出/换号时调；递增账号 epoch、清 cfg、停 TTS。
     accountChanged,
     // BEL-323：B 的 claim 落盘后由 shell 调；按新账号重读 cfg、复位额度缓存并重开识别路。
