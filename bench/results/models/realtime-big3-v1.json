@@ -1,0 +1,233 @@
+{
+  "schema": "belliedmonkey.bm-bench-realtime-big3.v1",
+  "suite": "BM-Model",
+  "subSuite": "M5b-Realtime-Big3",
+  "linear": ["BEL-418", "BEL-421", "BEL-422"],
+  "parentIssue": "BEL-252",
+  "generatedOn": "2026-12-18",
+  "provenance": "self-measured",
+  "compositeScore": null,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "freeCreditSpendUsd": 0,
+  "budgetCapUsd": 8.0,
+  "spendLedgerUsd": {
+    "bel418_soniox": { "actualUsd": 0.2321, "capUsd": 1.0 },
+    "bel421_gemini_live": { "actualUsd": 3.3806, "conservativeUsd": 3.7744, "capUsd": 4.0 },
+    "bel422_openai_realtime": { "actualUsd": 2.308, "capUsd": 3.0 },
+    "grandTotalActualUsd": 5.9207,
+    "grandTotalConservativeUsd": 6.3145,
+    "freeCreditSpendUsd": 0.0
+  },
+  "corpus": {
+    "sharedFrozenClips": 91,
+    "coreTranslateClips": 60,
+    "coreExclCantoneseClips": 50,
+    "gapMatchedClipsWithGemini4Translate": 40,
+    "s2sMatchedClipsWithOpenaiMiniS2s": 26,
+    "longStreams": [
+      { "id": "b5-long-en-10m", "lang": "en", "targetLang": "zh", "durationSec": 608.68, "origin": "fleurs-public-stitched" },
+      { "id": "b5-long-zh-10m", "lang": "zh", "targetLang": "en", "durationSec": 611.56, "origin": "fleurs-public-stitched" },
+      { "id": "endurance-en-15m", "lang": "en", "targetLang": "zh", "durationSec": 915.6, "origin": "fleurs-public-stitched" }
+    ],
+    "protocolProbes": [
+      { "id": "probe-silence-60s", "durationSec": 60, "pattern": "15s speech + 30s exact silence + 15s speech" },
+      { "id": "probe-idle-170s", "durationSec": 170, "pattern": "20s speech + 130s exact silence + 20s speech" }
+    ],
+    "licenses": ["CC-BY-4.0 (google/fleurs)", "CC-BY-SA-4.0 (CAiRE/ASCEND)", "CC0-1.0 (deterministic TTS)"]
+  },
+  "dualJudgeMeta": {
+    "promptVersion": "unified-v1",
+    "judges": ["openai/gpt-4.1-mini", "qwen/qwen3-235b-a22b-2507"],
+    "agreementRatePct": { "soniox": 88.1, "gemini": 94.2, "openai": 85.6 }
+  },
+  "aiBlindAudit": {
+    "auditor": "isolated-blind-ai-reviewer",
+    "disclosure": "Conducted by an isolated read-only AI reviewer with zero visibility into vendor identities or sealed mappings (per-item shuffled System A..F). Explicitly separated from human semantic review: semanticHumanReview remains 0 and qualityPass remains false.",
+    "itemsAudited": 36,
+    "candidatesAudited": 191,
+    "calibrationVsDualOpenRouterJudge": {
+      "evaluatedShortCandidates": 173,
+      "exactAgreementCount": 154,
+      "exactAgreementPct": 89.0,
+      "cohensKappa": 0.779,
+      "defectRecallPct": 87.7,
+      "defectPrecisionPct": 88.8
+    }
+  },
+  "systems": [
+    {
+      "id": "belliedmonkey_cascade",
+      "label": "BelliedMonkey On-Device Cascade",
+      "shortLabel": "BM Cascade (On-Device)",
+      "vendor": "BelliedMonkey",
+      "track": "both",
+      "verdict": "shipped-default",
+      "regionScope": "both",
+      "audioLeavesDevice": false,
+      "hourlyCostUsd": { "min": 0.011, "max": 0.087, "representative": 0.056, "silenceUsdPerHr": 0.0 },
+      "sessionLimit": "unlimited",
+      "clocksMs": { "firstSourceP50": 1300, "firstTranslatedP50": 5577, "postUtterancePassP50": 1015, "e2eStableP50": 494 },
+      "asrBaseline": { "appleSaEnWerPct": 5.74, "appleSaZhCerPct": 3.65, "qwen3MlxEnWerPct": 2.46, "qwen3MlxZhCerPct": 0.52, "appleSaSnr5EnPct": 10.84, "appleSaSnr5ZhPct": 12.21 },
+      "notes": "Shipped reference baseline from bench/results/realtime-listen-v1.json, realtime-subtitles-v1.json (post-BEL-408 R2 E2E 85%), and model-asr-v1.json."
+    },
+    {
+      "id": "gemini_live_1_s2s",
+      "label": "Google gemini-live-1 (S2S AUDIO)",
+      "shortLabel": "gemini-live-1 (S2S)",
+      "vendor": "Google",
+      "track": "realtime-listen",
+      "verdict": "rejected",
+      "regionScope": "global",
+      "audioLeavesDevice": true,
+      "textModalitySupported": false,
+      "textModalityCloseCode": 1007,
+      "hourlyCostUsd": { "tenMin": 3.946, "fifteenMin": 5.408, "marginalMin10to15": 7.476, "representative": 5.41 },
+      "shortMetrics": {
+        "core60PassPct": 81.7, "core60Pass": 49, "core60N": 60, "core60DimMeanPct": 93.7,
+        "core50NoYuePassPct": 84.0, "gap40PassPct": 85.0, "s2s26PassPct": 88.5,
+        "b1CleanPct": 92.9, "b2CodeSwitchPct": 80.0, "b3NoisePct": 75.0, "b4LowVolPct": 75.0,
+        "e1CantonesePct": 70.0, "e2AdversarialPassPct": 100.0, "chatDriftPct": 0.0,
+        "zhTwPurityPct": 75.0, "zhTwScLeakCount": 0, "entityOkPct": 96.7, "emptyDrops": 0
+      },
+      "aiBlindAudit": { "short32PassPct": 90.6, "short32Pass": 29, "short32N": 32, "shortMeanScore": 4.53, "all36PassPct": 80.6, "allMeanScore": 4.19, "bargeInDefects": 6, "totalDefects": 7 },
+      "clocksMs": { "paradigm": "turn-based-barge-in", "firstSourceP50": 7694, "firstTranslatedP50": 7806, "firstAudioP50": 7817, "postSpeechFirstTranslatedP50": 387, "postSpeechFinalizeP50": 6205 },
+      "longForm": {
+        "tenMinZhSamplePass": "0/8", "fifteenMinEnSamplePass": "0/8",
+        "fifteenMinOutputRatio2ndVs1st": 0.596, "implicitCacheHitPct10m": 61.6, "implicitCacheHitPct15m": 67.3,
+        "zeroCacheMissSpikes": 4, "bargeInTruncationSevere": true
+      },
+      "idleProbe": { "disconnectMs": 120356, "closeCode": 1008, "goAwayFired": false, "resumptionReconnectMs": 1436, "digitalZeroAlive170s": true }
+    },
+    {
+      "id": "openai_21mini_s2t",
+      "label": "OpenAI gpt-realtime-2.1-mini (S2T Text)",
+      "shortLabel": "gpt-rt-2.1-mini (S2T)",
+      "vendor": "OpenAI",
+      "track": "realtime-subtitles",
+      "verdict": "parked",
+      "regionScope": "global",
+      "audioLeavesDevice": true,
+      "hourlyCostUsd": { "shortModelOnly": 0.449, "shortWithTranscribe": 0.601, "tenMinModelOnly": 0.797, "tenMinWithTranscribe": 0.929, "representative": 0.80 },
+      "shortMetrics": {
+        "core60PassPct": 63.3, "core60Pass": 38, "core60N": 60, "core60DimMeanPct": 87.5,
+        "core50NoYuePassPct": 72.0, "gap40PassPct": 60.0, "s2s26PassPct": 53.8,
+        "b1CleanPct": 71.4, "b2CodeSwitchPct": 60.0, "b3NoisePct": 62.5, "b4LowVolPct": 75.0,
+        "e1CantonesePct": 20.0, "e2AdversarialPassPct": 83.3, "chatDriftPct": 0.0,
+        "zhTwPurityPct": 100.0, "zhTwTermsHit": "14/14", "zhTwScLeakCount": 0, "entityOkPct": 96.7, "emptyDrops": 0
+      },
+      "aiBlindAudit": { "short32PassPct": 65.6, "short32Pass": 21, "short32N": 32, "shortMeanScore": 3.84, "all36PassPct": 58.3, "allMeanScore": 3.69, "longPauseHallucinations": 2 },
+      "clocksMs": { "paradigm": "server-vad-no-interrupt", "firstSourceP50": 7588, "firstTranslatedP50": 7784, "firstAudioP50": null, "postVadTtftP50": 403, "postSpeechFinalizeP50": 683 },
+      "longForm": {
+        "tenMinEnSamplePassPct": 83.3, "tenMinZhSamplePassPct": 50.0,
+        "prefixCacheHitPct": 95.8, "survivalPct": 100.0,
+        "truncationEventsAt3000PostInstr": 0, "inTextEnd10m": 2901, "inAudioEnd10m": 4710
+      }
+    },
+    {
+      "id": "soniox_s2t",
+      "label": "Soniox stt-rt-v6 (S2T one_way)",
+      "shortLabel": "Soniox stt-rt-v6",
+      "vendor": "Soniox",
+      "track": "realtime-subtitles",
+      "verdict": "parked",
+      "regionScope": "global",
+      "audioLeavesDevice": true,
+      "hourlyCostUsd": { "sttOnly": 0.12, "sttPlusMt": 0.18, "with50PctSilenceKeepalive": 0.36, "representative": 0.18 },
+      "shortMetrics": {
+        "core60PassPct": 51.7, "core60Pass": 31, "core60N": 60, "core60DimMeanPct": 79.8,
+        "core50NoYuePassPct": 62.0, "gap40PassPct": 52.5, "s2s26PassPct": 50.0,
+        "b1CleanPct": 71.4, "b2CodeSwitchPct": 50.0, "b3NoisePct": 37.5, "b4LowVolPct": 62.5,
+        "e1CantonesePct": 0.0, "e2AdversarialPassPct": 66.7, "chatDriftPct": 0.0,
+        "zhTwPurityPct": 0.0, "zhTwApiError": "400 Invalid language", "zhTwScLeakCount": 4, "entityOkPct": 96.7, "emptyDrops": 1
+      },
+      "aiBlindAudit": { "short32PassPct": 46.9, "short32Pass": 15, "short32N": 32, "shortMeanScore": 3.31, "all34PassPct": 44.1, "allMeanScore": 3.24, "bargeInDefects": 0 },
+      "pureSttM3": {
+        "overallMicroErrorPct": 6.75, "enWerPct": 2.46, "zhCerPct": 2.08, "lid8LangPct": 100.0,
+        "b2MerPct": 16.67, "snr20Pct": 2.8, "snr10Pct": 3.74, "snr5Pct": 5.14,
+        "b5En10mWerPct": 2.87, "b5Zh10mCerPct": 9.32, "rewritesPerFinalTokenMax": 0.006
+      },
+      "clocksMs": { "paradigm": "streaming-segment-mt", "firstSourceP50": 2114, "firstSourceAfterOnsetP50": 1098, "firstTranslatedP50": 4834, "streamLaalP50": 2183, "asrFinalToMtDeltaP50": 48, "postSpeechFinalizeP50": 703 },
+      "longForm": {
+        "fifteenMinDisconnects": 0, "fifteenMinWerByWindowPct": [4.13, 3.93, 4.14],
+        "fifteenMinLaalByWindowMs": [1892, 1883, 1882], "fifteenMin2mChunkNmtPass": "0/3"
+      },
+      "silenceProbe": { "noKeepaliveTimeoutSec": 21.4, "noKeepaliveCode": 408, "keepalive5sRecoveryMs": 536, "wallClockBilledPct": 100 }
+    },
+    {
+      "id": "gemini_4_translate",
+      "label": "Google gemini-4-live-translate (Dedicated S2S)",
+      "shortLabel": "gemini-4-live-tr",
+      "vendor": "Google",
+      "track": "realtime-listen",
+      "verdict": "rejected",
+      "regionScope": "global",
+      "audioLeavesDevice": true,
+      "hourlyCostUsd": { "flatLinear": 2.205, "representative": 2.21 },
+      "shortMetrics": {
+        "gap40PassPct": 50.0, "gap40Pass": 20, "gap40N": 40, "gap40DimMeanPct": 73.8,
+        "e1CantonesePct": 10.0, "e2AdversarialPassPct": 66.7, "chatDriftPct": 0.0,
+        "zhTwPurityPct": 100.0, "zhTwScLeakCount": 0, "entityOkPct": 97.5, "emptyDrops": 2
+      },
+      "aiBlindAudit": { "short24PassPct": 45.8, "short24Pass": 11, "short24N": 24, "shortMeanScore": 3.25, "all26PassPct": 42.3, "allMeanScore": 3.15 },
+      "clocksMs": { "paradigm": "true-simultaneous-s2s", "firstSourceP50": 1547, "firstTranslatedP50": 1798, "firstAudioP50": 1817, "postSpeechFinalizeP50": 1894 },
+      "longForm": { "tenMinZhSamplePass": "2/8", "tenMinOutputRatio2ndVs1st": 0.992, "disconnects": 0 },
+      "bel340PriorBaseline": { "sessions": 154, "aclEnZhChrf2": 31.67, "cascadeEnZhChrf2": 34.04, "fleursZhEnChrf2": 47.05, "cascadeZhEnChrf2": 54.85, "sentenceWinsVsCascade": "17 vs 43" }
+    },
+    {
+      "id": "openai_21mini_s2s",
+      "label": "OpenAI gpt-realtime-2.1-mini (S2S Audio)",
+      "shortLabel": "gpt-rt-2.1-mini (S2S)",
+      "vendor": "OpenAI",
+      "track": "realtime-listen",
+      "verdict": "parked",
+      "regionScope": "global",
+      "audioLeavesDevice": true,
+      "hourlyCostUsd": { "shortModelOnly": 1.728, "tenMinModelOnly": 2.132, "tenMinWithTranscribe": 2.263, "representative": 2.13 },
+      "shortMetrics": {
+        "s2s26PassPct": 42.3, "s2s26Pass": 11, "s2s26N": 26, "s2s26DimMeanPct": 78.3,
+        "e1CantonesePct": 0.0, "e2AdversarialPassPct": 83.3, "chatDriftPct": 0.0,
+        "entityOkPct": 88.5, "emptyDrops": 0
+      },
+      "aiBlindAudit": { "short21PassPct": 33.3, "short21Pass": 7, "short21N": 21, "shortMeanScore": 3.14, "all23PassPct": 30.4, "allMeanScore": 3.13 },
+      "clocksMs": { "paradigm": "server-vad-no-interrupt", "firstSourceP50": 7470, "firstTranslatedP50": 7652, "firstAudioP50": 7777, "postVadTtfaP50": 624, "postSpeechFinalizeP50": 1350 },
+      "longForm": { "tenMinEnSamplePassPct": 66.7, "prefixCacheHitPct": 93.5, "survivalPct": 100.0 }
+    },
+    {
+      "id": "openai_translate",
+      "label": "OpenAI gpt-realtime-translate (Dedicated S2S)",
+      "shortLabel": "gpt-rt-translate",
+      "vendor": "OpenAI",
+      "track": "realtime-listen",
+      "verdict": "rejected",
+      "regionScope": "global",
+      "audioLeavesDevice": true,
+      "hourlyCostUsd": { "flatWallClock": 2.04, "representative": 2.04 },
+      "shortMetrics": {
+        "core60PassPct": 30.0, "core60Pass": 18, "core60N": 60, "core60DimMeanPct": 74.7,
+        "core50NoYuePassPct": 34.0, "gap40PassPct": 30.0, "s2s26PassPct": 30.8,
+        "b1CleanPct": 57.1, "b2CodeSwitchPct": 0.0, "b3NoisePct": 12.5, "b4LowVolPct": 25.0,
+        "e1CantonesePct": 10.0, "e2AdversarialPassPct": 50.0, "chatDriftPct": 0.0,
+        "zhTwPurityPct": 0.0, "zhTwApiError": "invalid_request_error (58 ISO-639-1 codes only)", "zhTwScLeakCount": 4, "entityOkPct": 91.7, "emptyDrops": 3
+      },
+      "aiBlindAudit": { "short32PassPct": 28.1, "short32Pass": 9, "short32N": 32, "shortMeanScore": 2.63, "all36PassPct": 25.0, "allMeanScore": 2.64 },
+      "clocksMs": { "paradigm": "true-simultaneous-s2s", "firstSourceP50": 1923, "firstTranslatedP50": 2332, "rawSilentPcmDeltaP50": 556, "firstAudioVoicedP50": 3044, "postSpeechFinalizeP50": 1440 },
+      "longForm": { "tenMinSamplePassPct": 66.7, "survivalPct": 100.0, "silence60sSilentPackets": 67, "silenceHallucinations": 0 }
+    }
+  ],
+  "pitfallsProvenLive": [
+    { "id": "PIT-BIG3-01", "vendor": "OpenAI gpt-realtime-translate", "title": "556ms Silent-PCM TTFA Mirage", "measured": "Emits all-zero PCM frames from 556ms p50; true RMS > -45 dBFS voiced TTFA is 3,044ms (5.5x slower)." },
+    { "id": "PIT-BIG3-02", "vendor": "Google gemini-live-1", "title": "Barge-In Chops Continuous Streams", "measured": "90.6% short-clip blind pass collapses to 0/8 on 10m/15m continuous speech (output ratio 0.596; 6/7 blind defects are barge-in truncation)." },
+    { "id": "PIT-BIG3-03", "vendor": "Google gemini-live-1", "title": "95% Implicit Cache -> 67% & $7.48/hr Spike", "measured": "Real 15m cache hit 67.3% with 4 zero-cache spikes ($0.066-$0.072/turn), driving 15m cost to $5.41/hr and min 10-15 marginal rate to $7.48/hr." },
+    { "id": "PIT-BIG3-04", "vendor": "Google gemini-live-1", "title": "120.36s Hard Disconnect Without GoAway", "measured": "Stopping audio triggers WS 1008 at 120,356ms with goAwayFired=false (sessionResumption recovers in 1,436ms)." },
+    { "id": "PIT-BIG3-05", "vendor": "Soniox + Gemini-4-Tr + OpenAI-Tr", "title": "3-Vendor Cantonese -> Vietnamese Mis-LID", "measured": "All three misidentified real HK Cantonese (yue-hk-02) as Vietnamese; only gemini-live-1 passed Cantonese (7/10 = 70%)." },
+    { "id": "PIT-BIG3-06", "vendor": "Soniox + OpenAI-Tr", "title": "zh-TW API 400 Hard Reject -> 100% SC Leak", "measured": "Both reject zh-TW at session setup; falling back to zh yields 0% Taiwan terms and 100% Simplified Chinese." },
+    { "id": "PIT-BIG3-07", "vendor": "OpenAI gpt-realtime-2.1-mini", "title": "post_instructions:3000 Misses inAudio Growth", "measured": "At minute 10, inText=2,901 (<3,000, truncationEvents=0) while inAudio grew to 4,710, lifting S2T cost from $0.45/hr to $0.80/hr + 2 pause hallucinations." }
+  ],
+  "limitations": [
+    "semanticHumanReview = 0 and qualityPass = false: the 36-item blind review (191 candidate grades, 89.0% agreement / kappa=0.779 vs OpenRouter dual judges) was performed by an isolated read-only AI auditor, not native human reviewers.",
+    "All Stage 2 tests used frozen 16kHz PCM16 WAV replay over WebSockets (not live room speaker-to-mic acoustic playback on physical iPhone).",
+    "gemini-4-live-translate short EN/ZH was reused from BEL-340 (154 sessions) rather than re-run, and only gap slices (40 short + 10m ZH) were newly executed.",
+    "OpenAI flagship gpt-realtime-2.1 ($5.8/hr S2S) was intentionally omitted to keep research spend within the approved $8.00 cap ($5.92 actual)."
+  ]
+}

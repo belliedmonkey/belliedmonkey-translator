@@ -89,6 +89,21 @@ We test flagship launches against our shipped routes before adopting them — an
 | **Apple TranslationSession (`.lowLatency`)** | On-device system MT side-arm | `rejected` | Lagged `qwen3.7-plus` on Mac & iPhone 14 Pro (`en→zh` COMET `85.32` vs `89.62`, `−4.30`) and cannot correct upstream ASR errors | [`models/apple-translation-lowlatency.md`](../models/apple-translation-lowlatency.md) |
 | **Deepgram Nova-3** | Auto-language media STT | `rejected` | Returned `HTTP 200` with empty text for Chinese without `language=zh` and dropped Chinese in code-switching under `language=multi` | [`docs/model-recommendations.md`](model-recommendations.md) |
 
+### 3.4 Cloud Realtime Voice Big-3 Head-to-Head (`BEL-418` / `BEL-421` / `BEL-422`, 2026-12-18)
+
+We ran **Soniox (`stt-rt-v6`)**, **Google Gemini Live (`gemini-live-1` & `gemini-4-live-translate`)**, and **OpenAI GPT Realtime (`gpt-realtime-translate` & `gpt-realtime-2.1-mini` S2T/S2S)** on the exact same frozen 91-clip 16 kHz PCM16 corpus (Core 60 multilingual / code-switching / 5–10 dB noise / `-32 dBFS` / real HK Cantonese / prompt-injection adversarial / `zh-TW` purity + 10m/15.3m endurance + 60s silence & 170s idle probes; **`$5.92`** BYOK actual / **`$0.00`** free credit; **`semanticHumanReview = 0`**, **`qualityPass = false`**, calibrated with a **36-item / 191-candidate isolated read-only AI blind audit** at **`89.0%` agreement / `κ = 0.779`**).
+
+<p align="center">
+  <img src="../bench/results/charts/bm-realtime-big3-pareto.svg" alt="Cloud Realtime Voice Big-3 Short-Clip Quality vs 10m/15m Real Cost & Continuity Cliff" width="900">
+</p>
+
+<p align="center">
+  <img src="../bench/results/charts/bm-realtime-big3-pitfalls.svg" alt="Seven Production Pitfalls Proven Live Across Soniox, Gemini Live, and OpenAI GPT Realtime" width="900">
+</p>
+
+- **Full reproducible report & ledger**: [`docs/qa/experiments/bm-bench-realtime-big3-20261218/REPORT.md`](qa/experiments/bm-bench-realtime-big3-20261218/REPORT.md) · [`bench/results/models/realtime-big3-v1.json`](../bench/results/models/realtime-big3-v1.json)
+- **Ready-to-post bilingual growth kit (X / HN / V2EX / 知乎)**: [`docs/growth/bench-launch-kit/10-realtime-voice-big3-head-to-head.md`](growth/bench-launch-kit/10-realtime-voice-big3-head-to-head.md)
+
 ---
 
 ## 4. Scientific Eval Lessons Baked Into `BM-Bench`

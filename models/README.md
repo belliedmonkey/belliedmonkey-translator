@@ -51,6 +51,10 @@
 | [Doubao Seed Translation (`doubao-seed-translation-250915`)](doubao-seed-translation.md) | 专用文本翻译（火山方舟 Responses 方言） | 火山方舟云端（大陆可达） | 专有 | `rejected` | 2026-12-17 |
 | [ECAPA-TDNN 12-Lang 微调 LID](ecapa-12lang-lid.md) | LID · 端侧 12 语低音量/短窗 | 设备本机（CoreML `.mlmodelc`，40.84 MB） | 基座 Apache-2.0 · 语料 CC-BY-4.0 / CC0-1.0 | `adopted` | 2026-12-17 |
 | [端侧 12 语非对称双包 ASR（SenseVoice v4 + Whisper 8 语 v1/v2）](asr-twopack-lowvol.md) | ASR · 端侧 12 语低音量外放双包 | 设备本机（`sherpa-onnx` QUInt8，Pack A 239 MB / Pack B 295 MB） | FunASR-1.1 / MIT · 语料 Apache-2.0 / CC-BY-4.0 / CC0-1.0 | `adopted` | 2026-12-17 |
+| [Soniox Real-Time (`stt-rt-v6`)](soniox-stt-rt-v6.md) | ASR · 云端流式 STT + 单/双向文本同传 | Soniox 云端（WebSocket，国区不可达） | 专有（零训模·内存瞬态） | `parked` | 2026-12-18 |
+| [Gemini Live 1 (`gemini-live-1`)](gemini-live-1.md) | 实时语音对话 / 语音同传（S2S） | Google 云端（Live API v1beta，国区不可达） | 专有 | `rejected` | 2026-12-18 |
+| [OpenAI GPT Realtime Translate (`gpt-realtime-translate`)](openai-gpt-realtime-translate.md) | 专用平价实时语音翻译（S2S） | OpenAI 云端（`/v1/realtime/translations`，国区不可达） | 专有 | `rejected` | 2026-12-18 |
+| [OpenAI GPT Realtime 2.1 Mini (`gpt-realtime-2.1-mini`)](openai-gpt-realtime-2.1-mini.md) | 云端实时语音到文本（S2T）/ 语音（S2S） | OpenAI 云端（`/v1/realtime`，国区不可达） | 专有 | `parked` | 2026-12-18 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 

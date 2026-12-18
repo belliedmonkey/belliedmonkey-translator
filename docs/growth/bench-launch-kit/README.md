@@ -1,4 +1,4 @@
-# BM-Bench Launch Kit · 9 篇可复现增长实测稿 + v2 多平台社媒即发包
+# BM-Bench Launch Kit · 10 篇可复现增长实测稿 + v2 多平台社媒即发包
 
 > **使用前 4 项自查（守 `docs/growth-spec.md` 与 `SUP-13`）**：
 > 1. **数据零篡改**：所有数字均来自本仓冻结台账（`bench/results/v1.23.6.json`、`bench/results/site/bm-bench-{global,china}.json`、`bench/results/models/*.json`、`bench/results/competitive/*.json`、`docs/qa/experiments/*/REPORT.md`、`formal/learn-sync/check.sh`、`models/`、`docs/model-recommendations.md` 与 `docs/baselines/app-rt-before-after.md`）；发布前勿删「自测口径 / 样本量 / 人审计数 / 局限性」注脚（保留 `compositeScore=null`、`$0.00` 免费额度、`m2HumanAuditCount=40`、`aiAudioMosReview=44 / mosHumanReview=0`、`learn humanAuditCount=0`、`realUserFailureSamples=0`）。
@@ -25,6 +25,7 @@
 | **07** | **BM-Bench v2 旗舰长文：12 条正交赛道全栈实测 + 11 项线上真 Bug + TLA+ 50 MB 配额同步** | **HN (`Show HN`) · X (EN/CN) · Reddit · V2EX · 知乎 · 掘金** | 全功能 12 赛道（`compositeScore=null`），11 项前后实测修复（`R2` `10%→85%`、Chrome PDF `61.5%→100%`、Vision 2 栏 `74.9%→2.25%`、FSRS `16→2` `Good`），TLA+ 穷举 **`537,751`** 状态证毕 50 MB 纯进度同步 | `https://belliedmonkey.cc/benchmarks` · `https://belliedmonkey.com/benchmarks` | [`07-bm-bench-v2-12-tracks-11-prod-bugs.md`](07-bm-bench-v2-12-tracks-11-prod-bugs.md) |
 | **08** | **双盲跨厂商 AI 音频 MOS + 新加坡 `istio-envoy` 50% 幽灵 400 破案 + 144 张 AI 解析卡审计** | **HN · X (EN/CN) · Reddit `r/LocalLLaMA` / `r/MachineLearning` · V2EX · 知乎** | 9 选 2 跨厂商盲听评委（`0/6` 重叠、引擎级 `ρ=1.00`、`mosHumanReview=0`）抓出 5 处 `0% WER` 盲区；148 探针破案新加坡 `46.6%` HTTP 400（`54.2%→100%`）；`18/18` 非逐字解析卡全为良性搭配/词典原型 + 独立解析推荐 | `https://belliedmonkey.cc/benchmarks` · `https://belliedmonkey.com/benchmarks` | [`08-dual-blind-ai-audio-mos-and-notes-bench.md`](08-dual-blind-ai-audio-mos-and-notes-bench.md) |
 | **09** | **5 大工作流免费/默认档公平竞品对照（`C1.1–C1.5`）与强制公开「竞品强在哪」** | **HN · Reddit `r/macapps` / `r/languagelearning` · X · V2EX · 少数派** | 严格三轨隔离、零编造竞品运行分：网页 `12/12`、实时听译/字幕、PDF/OCR、外语复习闭环逐项对比 Immersive / DeepL / Chrome / Safari / Apple / Anki / LingQ / Trancy，明写各自优势边界 | `https://belliedmonkey.cc/benchmarks` · `https://belliedmonkey.com/benchmarks` | [`09-head-to-head-vs-immersive-deepl-google.md`](09-head-to-head-vs-immersive-deepl-google.md) |
+| **10** | **实时语音三巨头同场硬刚（Soniox vs Gemini Live vs OpenAI GPT Realtime，91 条冻结音频）** | **HN · X (EN/CN) · V2EX · 知乎** | 实锤 6 大上线硬坑：556ms 静音帧假 TTFA（真声 3,044ms）、`gemini-live-1` 长流 barge-in 腰斩（0/8）与 67% 缓存飙 `$7.48/hr`、120.36s 无预警强断 `1008`、三家同把粤语认成越南语、2.1-mini S2T 漏截 `inAudio`、Soniox 21.4s `408`/墙钟静音计费（36 条隔离 AI 盲审如实披露，`semanticHumanReview=0`） | `https://belliedmonkey.cc/benchmarks` · `https://belliedmonkey.com/benchmarks` | [`10-realtime-voice-big3-head-to-head.md`](10-realtime-voice-big3-head-to-head.md) |
 | **Pack** | **BM-Bench v2 多平台直接可贴草稿包（纯草稿，严禁自动发帖）** | **X (EN 7 条 / CN 7 条) · Show HN · Reddit 3 板块 · V2EX · 即刻 · 小红书** | 含逐平台字数/文化适配文案、≤80 字 HN 标题、中国版合规即刻/小红书底稿，以及全部 15 张 2× Retina PNG 精确配图表 | `https://belliedmonkey.cc/benchmarks` · `https://belliedmonkey.com/benchmarks` | [`social-pack-v2-ready-to-post.md`](social-pack-v2-ready-to-post.md) |
 
 ---
@@ -50,5 +51,7 @@
 | `bm-comp-c1-web.svg` | `1920×1220` | 稿 09 · `r/macapps`（注 `BEL-431` 后 `C1.1` 为 `12/12`） |
 | `bm-comp-c1-realtime.svg` | `2240×1392` | 稿 09（C1.2 实时听译 + C1.3 实时字幕竞品矩阵） |
 | `bm-comp-c1-docs-learn.svg` | `2280×1432` | 稿 09 · `r/languagelearning`（C1.4 文档 + C1.5 学习竞品矩阵） |
+| `bm-realtime-big3-pareto.svg` | `2080×1176` | 稿 10 · X (EN/CN) 首条 · HN · V2EX（三巨头质量 × 真实小时成本 × 长流断崖） |
+| `bm-realtime-big3-pitfalls.svg` | `2040×1292` | 稿 10 · X (EN/CN) 第 2 条 · HN · 知乎（6 大实测硬坑总览卡） |
 
 > **自动生成版本差分草稿**：每次新版本发版后，可用 `npm run bench:marketing -- --stdout`（或 `--out /tmp/bench-drafts`）基于 `bench/results/` 与 `bench/results/history/` 一键生成带 `growth-spec.md` 红线守卫与强制口径注脚的四渠道底稿。
