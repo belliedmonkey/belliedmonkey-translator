@@ -219,12 +219,15 @@ function mtDeviceVadFor(flavor) {
 }
 
 
-// ── SenseVoice ASR（BEL-19 E1，SPEC-E1 2026-10-25）────────────────────────────
+// ── SenseVoice ASR（BEL-19 E1，SPEC-E1 2026-10-25；BEL-413 Wave 1.2A v4 晋升 2026-12-18）────
 // A 层：Release 由 schema `zhAsrE1` 开；Debug 测试桥与设置开关写同一 schema 键。
 // 只在臂 `e1_b1` 且会话 zh 路需要定稿时触发下载（对齐「仅 SV 组下」）。
-// 走 MT_MODEL_RELAY；中国版 url/urlAlt **不得**直连境外模型托管（只许中继）。
-// sha256/size 已换真包标定（2026-10-25）；中继/下载接线另拍。未预置时 ensureReady 仍失败 → 回退 SA。
-// Debug 可用本地桩覆盖（仅 Debug）；Release 未开 `zhAsrE1` 时走不到 e1_b1，不依赖桩。
+// 走自家双域中继（global=api.belliedmonkey.cc，china=api.belliedmonkey.com）+ `?src=other` 备源；
+// 中国版 url/urlAlt **不得**直连境外模型托管（只许中继）。
+// BEL-413 Wave 1.2A v4（2026-12-18）：冻结 Stage-2（76.0M）+ 对齐无关 CTC 声学微调（FunASR-Model-License-1.1
+// 基座 + AISHELL-1 Apache-2.0 + FLEURS/LibriSpeech CC-BY-4.0 + CV17 CC0-1.0）；实体 iPhone 14 Pro 实测
+// vol 58 ZH CER 21.88%→12.50%（-9.38pp），vol 38 ZH CER 13.54%→10.42% / EN WER 23.81%→11.11%（-12.70pp），0 回退。
+// 老版本客户端安装戳含旧 sha256，升级后自动后台拉取新包并原子换入；未装完前仍回退 SA。
 var MT_DEVICE_SENSEVOICE = {
   kind: 'sensevoice', dir: 'sherpa-onnx-sense-voice',
   model: 'model.int8.onnx',
@@ -233,14 +236,17 @@ var MT_DEVICE_SENSEVOICE = {
   vadArm: 'sil0.5_thr0.3_max8',
   vad: { minSilenceDuration: 0.5, threshold: 0.3, maxSpeechDuration: 8 },
   files: [{
-    path: 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17.zip',
-    // 真包标定 2026-10-25（research/e1-sv-relay-proxy-mapping）：扁平 zip 字节
-    size: 160304482,
-    sha256: '286a4b89c62be15c78f195b908bf746c80a655f07588346ee0383a8f20f21e04',
+    path: 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip',
+    // BEL-413 Wave 1.2A v4 真包标定 2026-12-18：扁平 zip（model.int8.onnx + tokens.txt + MODEL_LICENSE + NOTICE-BEL413-DATA.txt）
+    size: 160309062,
+    sha256: '2c11ca7d5dff6403eb7a520caf162841e9966a629514bb22e1409756d8470bea',
     url: {
-      // BEL-433：api.belliedmonkey.cc 尚未白名单放行 SenseVoice（实测 404；api.belliedmonkey.com 200 直出），global 保留 MT_MODEL_RELAY。
-      global: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17.zip',
-      china: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17.zip',
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip?src=other',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip?src=other',
     },
   }],
 };

@@ -5,7 +5,7 @@
 // 门禁：
 //   - device-models.config.js 的 url/urlAlt 只许自家中继前缀：
 //     china 严格 api.belliedmonkey.com/models/（零 api.belliedmonkey.cc），
-//     global 已白名单条目（kokoro / vits-mms-tha / speechbrain-ecapa-12lang-v3 / silero_vad）走 api.belliedmonkey.cc/models/。
+//     global 已白名单条目（kokoro / vits-mms-tha / speechbrain-ecapa-12lang-v3 / silero_vad / sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4）走 api.belliedmonkey.cc/models/。
 const fs = require('fs');
 const path = require('path');
 const { describe, test, ok, eq, loadSrc } = require('./harness');
@@ -65,7 +65,7 @@ describe('模型下载地址不得明文进包（硬编码禁令 & BEL-433 双�
     }
   });
 
-  test('★ BEL-433：global 已白名单 4 条走 api.belliedmonkey.cc，未白名单 2 条保留 api.belliedmonkey.com', () => {
+  test('★ BEL-433/BEL-413：global 已白名单 5 条走 api.belliedmonkey.cc，未白名单 1 条保留 api.belliedmonkey.com', () => {
     const ttsGlobal = M.mtDeviceTtsModelsFor('global');
     for (const m of ttsGlobal) {
       for (const f of m.files) {
@@ -80,11 +80,13 @@ describe('模型下载地址不得明文进包（硬编码禁令 & BEL-433 双�
     eq(vadGlobal.url, RELAY_GLOBAL + 'silero_vad.onnx');
     eq(vadGlobal.urlAlt, RELAY_GLOBAL + 'silero_vad.onnx?src=other');
 
-    // 未在 api.belliedmonkey.cc 白名单放行的 2 条保留 api.belliedmonkey.com
+    const svGlobal = M.mtDeviceSenseVoiceFor('global').files[0];
+    eq(svGlobal.url, RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip');
+    eq(svGlobal.urlAlt, RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip?src=other');
+
+    // 未在 api.belliedmonkey.cc 白名单放行的 1 条保留 api.belliedmonkey.com
     const whisperGlobal = M.mtDeviceLidModelsFor('global', { engine: 'whisper' }).files[0];
     eq(whisperGlobal.url, RELAY_CN + 'sherpa-onnx-whisper-tiny.zip');
-    const svGlobal = M.mtDeviceSenseVoiceFor('global').files[0];
-    eq(svGlobal.url, RELAY_CN + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17.zip');
   });
 
   test('★ packSourceFromSpec 对两条自家中继（.cc 与 .com）均归因 other', () => {
