@@ -3805,6 +3805,9 @@
   "firstrun_packs_retry_later_settings": {
     "message": "Try again later in Settings"
   },
+  "firstrun_packs_retry_reset_network": {
+    "message": "I switched networks — try again"
+  },
   "firstrun_packs_verify_failed": {
     "message": "This language pack failed file verification (load or checksum failure). It will not retry automatically for now; you can try again later in Settings › Language Packs."
   },

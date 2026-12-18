@@ -3805,6 +3805,9 @@
   "firstrun_packs_retry_later_settings": {
     "message": "Réessayer plus tard dans Réglages"
   },
+  "firstrun_packs_retry_reset_network": {
+    "message": "J’ai changé de réseau — réessayer"
+  },
   "firstrun_packs_verify_failed": {
     "message": "Ce pack de langue a échoué à la vérification des fichiers (échec de chargement ou de somme de contrôle). Il ne sera pas réessayé automatiquement pour l'instant ; vous pouvez réessayer plus tard dans Réglages › Packs de langue."
   },

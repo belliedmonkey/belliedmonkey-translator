@@ -43,6 +43,10 @@ export function isPackTransientFailure(reason) {
   return TRANSIENT_REASONS.indexOf(String(reason || '').toLowerCase()) >= 0;
 }
 
+export function isPackRetryCapCode(code) {
+  return code === 'manual-limit' || code === 'user-limit' || code === 'total-limit';
+}
+
 // 失败原因归一（与 TelemetrySession.packFailReason 同一个六值口径：
 // network / timeout / disk / hash / unsupported / other）。这里独立一份是给
 // 下载编排层用的纯函数（不碰存储 / 遥测）；test/bel326-pack-retry-cooldown.test.js
@@ -97,6 +101,7 @@ function emptyRecord() {
     failCount: 0,     // 连续失败次数（成功重装归零），用于冷却阶梯
     cooldownUntil: 0,
     lastReason: '',
+    manualResetAt: 0, // 最近一次手动解封 / 切网解封时间；只放行 user，不放松 auto 总顶
   };
 }
 
@@ -127,6 +132,14 @@ export function createPackRetryPolicy(opts) {
   const nowFn = typeof o.now === 'function' ? o.now : () => Date.now();
   const onChange = typeof o.onChange === 'function' ? o.onChange : null;
   let packs = Object.create(null);
+  let lastNetKind = '';
+  const listeners = new Set();
+
+  function notify() {
+    for (const fn of Array.from(listeners)) {
+      try { fn(); } catch (_) {}
+    }
+  }
 
   function ensure(id) {
     const key = String(id || '');
@@ -139,12 +152,17 @@ export function createPackRetryPolicy(opts) {
     rec.autoAt = cleanTimes(rec.autoAt, now);
     rec.retryAt = cleanTimes(rec.retryAt, now);
     rec.failCount = Math.max(0, Math.floor(Number(rec.failCount) || 0));
+    const resetAt = Number(rec.manualResetAt);
+    rec.manualResetAt = (Number.isFinite(resetAt) && resetAt > now - PACK_RETRY_WINDOW_MS && resetAt <= now)
+      ? resetAt : 0;
     return rec;
   }
 
   function emit() {
-    if (!onChange) return;
-    try { onChange(snapshot()); } catch (_) { /* 落盘失败不挡下载 */ }
+    if (onChange) {
+      try { onChange(snapshot()); } catch (_) { /* 落盘失败不挡下载 */ }
+    }
+    notify();
   }
 
   // 现在能不能再发一次。source='user' 是用户手势，'auto' 是自动再跑 / 网络恢复。
@@ -162,12 +180,15 @@ export function createPackRetryPolicy(opts) {
       if (rec.userAt.length >= PACK_RETRY_USER_LIMIT) {
         return { ok: false, code: 'user-limit', packId: String(id || ''), reason: rec.lastReason, userCount: rec.userAt.length, limit: PACK_RETRY_USER_LIMIT };
       }
-      if (rec.userAt.length + rec.autoAt.length >= PACK_RETRY_TOTAL_LIMIT) {
-        return { ok: false, code: 'total-limit', packId: String(id || ''), reason: rec.lastReason, total: rec.userAt.length + rec.autoAt.length, limit: PACK_RETRY_TOTAL_LIMIT };
+      const autoSinceReset = rec.manualResetAt > 0
+        ? rec.autoAt.filter((t) => t > rec.manualResetAt).length
+        : rec.autoAt.length;
+      if (rec.userAt.length + autoSinceReset >= PACK_RETRY_TOTAL_LIMIT) {
+        return { ok: false, code: 'total-limit', packId: String(id || ''), reason: rec.lastReason, total: rec.userAt.length + autoSinceReset, limit: PACK_RETRY_TOTAL_LIMIT };
       }
       return { ok: true, code: 'ok', packId: String(id || '') };
     }
-    // 自动尝试只受总尝试硬顶约束；冷却 / 用户次数不该挡住网络恢复后的自动补包。
+    // 自动尝试始终受 24h 总尝试硬顶约束，绝不因手动解封或切网而绕过。
     if (rec.userAt.length + rec.autoAt.length >= PACK_RETRY_TOTAL_LIMIT) {
       return { ok: false, code: 'total-limit', packId: String(id || ''), reason: rec.lastReason, total: rec.userAt.length + rec.autoAt.length, limit: PACK_RETRY_TOTAL_LIMIT };
     }
@@ -234,6 +255,59 @@ export function createPackRetryPolicy(opts) {
     return Math.max(0, rec.cooldownUntil - now);
   }
 
+  function resetManualCap(packIds, at) {
+    const now = Number.isFinite(at) ? at : nowFn();
+    const ids = (typeof packIds === 'string' && packIds)
+      ? [packIds]
+      : (Array.isArray(packIds) && packIds.length ? packIds.map((x) => String(x || '')).filter(Boolean) : Object.keys(packs));
+    let changed = false;
+    for (const id of ids) {
+      const rec = packs[id];
+      if (!rec) continue;
+      prune(rec, now);
+      const hasAutoCap = rec.autoAt.length >= PACK_RETRY_TOTAL_LIMIT && rec.manualResetAt < now;
+      if (rec.userAt.length || rec.retryAt.length || rec.cooldownUntil > now || rec.failCount > 0 || rec.lastReason || hasAutoCap) {
+        rec.userAt = [];
+        rec.retryAt = [];
+        rec.failCount = 0;
+        rec.cooldownUntil = 0;
+        rec.lastReason = '';
+        rec.manualResetAt = now;
+        changed = true;
+      }
+    }
+    if (changed) emit();
+    return changed;
+  }
+
+  function resetForNetworkChange(nextKind, at) {
+    const kind = typeof nextKind === 'string' ? nextKind.toLowerCase() : '';
+    const now = typeof nextKind === 'number'
+      ? nextKind
+      : (Number.isFinite(at) ? at : nowFn());
+    if (kind && kind !== 'online') {
+      const prev = lastNetKind;
+      lastNetKind = kind;
+      if (!prev || prev === kind || (kind !== 'wifi' && kind !== 'cellular')) return false;
+    }
+    return resetManualCap(undefined, now);
+  }
+
+  function hasCappedPack(at) {
+    const now = Number.isFinite(at) ? at : nowFn();
+    for (const id of Object.keys(packs)) {
+      const g = canAttempt(id, 'user', now);
+      if (!g.ok && isPackRetryCapCode(g.code)) return true;
+    }
+    return false;
+  }
+
+  function subscribe(fn) {
+    if (typeof fn !== 'function') return () => {};
+    listeners.add(fn);
+    return () => { listeners.delete(fn); };
+  }
+
   function snapshot() {
     const out = {};
     for (const id of Object.keys(packs)) {
@@ -245,6 +319,7 @@ export function createPackRetryPolicy(opts) {
         failCount: rec.failCount,
         cooldownUntil: rec.cooldownUntil,
         lastReason: rec.lastReason,
+        manualResetAt: rec.manualResetAt || 0,
       };
     }
     return { v: 1, packs: out };
@@ -262,16 +337,19 @@ export function createPackRetryPolicy(opts) {
       rec.failCount = Math.max(0, Math.floor(Number(src.failCount) || 0));
       rec.cooldownUntil = Math.max(0, Number(src.cooldownUntil) || 0);
       rec.lastReason = String(src.lastReason || '');
+      rec.manualResetAt = Math.max(0, Number(src.manualResetAt) || 0);
       next[id] = rec;
     }
     packs = next;
+    notify();
     return true;
   }
 
-  function reset() { packs = Object.create(null); }
+  function reset() { packs = Object.create(null); lastNetKind = ''; notify(); }
 
   return {
     canAttempt, gateFor, noteAttempt, noteFailure, noteSuccess,
+    resetManualCap, resetForNetworkChange, hasCappedPack, subscribe,
     remainingMs, snapshot, hydrate, reset,
   };
 }

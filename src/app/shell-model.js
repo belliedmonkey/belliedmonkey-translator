@@ -53,7 +53,7 @@ import { createAppleFailureUi, classifyAppleResult } from './apple-native.js'; /
 // 是因为 listen-model 的两处裸 ensureVad 也要用同一份契约；这里 re-export 保持
 // shell-model 的既有出口（测试与调用点都从 ShellModel.reportPackUnit 读）。
 import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, packTierFromAttempts, createVadRepairBudget } from './pack-unit.js';
-import { packRetryShared, packFailureReason, packAutoRetryAllowed } from './pack-retry-policy.js';   // BEL-326
+import { packRetryShared, packFailureReason, packAutoRetryAllowed, isPackRetryCapCode } from './pack-retry-policy.js';   // BEL-326 / BEL-434
 import { acquireModalInert } from '../shared/modal-inert.js';
 import { TOP_SECTIONS, hideAllSections, showOnlySection } from './sections.js';
 import * as MacUpdate from './mac-update.js';
@@ -2055,6 +2055,12 @@ export function bootShell() {
     const userGate = packRetry.gateFor(pendingPackIds(), 'user', Date.now());
     const errEl = $('packs-err');
     const failed = !!(errEl && !errEl.hidden && errEl.textContent);
+    const capped = !dlBusy && packPhase !== 'done'
+      && !!(userGate && userGate.ok === false && isPackRetryCapCode(userGate.code));
+    if (packsManage && capped && errEl && errEl.hidden) {
+      errEl.hidden = false;
+      errEl.textContent = packRetryGateCopy(userGate);
+    }
     const go = $('packs-go');
     if (go) {
       go.disabled = dlBusy;
@@ -2065,7 +2071,7 @@ export function bootShell() {
         go.disabled = true;
       } else {
         go.hidden = false;
-        if (failed && !dlBusy) {
+        if ((failed || (packsManage && capped)) && !dlBusy) {
           if (userGate && userGate.ok === false) {
             if (userGate.code === 'cooldown') {
               go.textContent = packCooldownLabel(userGate.retryAfterMs);
@@ -2090,6 +2096,13 @@ export function bootShell() {
             : t('firstrun_packs_go', '下载并继续');
         }
       }
+    }
+    const resetBtn = $('packs-retry-reset');
+    if (resetBtn) {
+      const showReset = capped && (failed || packsManage);
+      resetBtn.hidden = !showReset;
+      resetBtn.disabled = dlBusy;
+      resetBtn.textContent = t('firstrun_packs_retry_reset_network', '我已切换网络，重新尝试');
     }
     // BEL-269：只有「两次都失败、且不在下载/管理/完成态」才露备用出口。成功路径、
     // 其他状态一律 hidden；它是 link，不是第二个填色按钮（R6）。
@@ -2400,6 +2413,15 @@ export function bootShell() {
       }
     }
     await runFirstRunPacks('user');
+  }
+
+  async function onPacksRetryReset() {
+    if (packsBusy || packPhase === 'downloading' || packPhase === 'waiting' || packPhase === 'done') return;
+    const ids = pendingPackIds();
+    packRetry.resetManualCap(ids.length ? ids : undefined, Date.now());
+    const err = $('packs-err');
+    if (err) err.hidden = true;
+    await onPacksGo();
   }
 
   function onCellWait() {
@@ -4260,8 +4282,24 @@ export function bootShell() {
   // （未登录复习入口的监听随该入口一起退役，2026-10-01 #532）
   // 屏 2 的主按钮：下载 → 重探 → 前进；失败留在原地并说明原因（#532）。
   if ($('packs-go')) $('packs-go').addEventListener('click', () => { onPacksGo(); });
+  if ($('packs-retry-reset')) $('packs-retry-reset').addEventListener('click', () => { onPacksRetryReset(); });
   // BEL-269：失败后的备用出口（下载成功/进行中它都被 paintPackChrome 藏起来）。
   if ($('packs-skip')) $('packs-skip').addEventListener('click', () => { onPacksSkip(); });
+  packRetry.subscribe(() => {
+    if (!packsBusy && (firstRunScreen === 'packs' || packsManage)) {
+      try { paintPackChrome(); } catch (_) {}
+    }
+  });
+  try {
+    if (typeof NativeSpeech !== 'undefined' && NativeSpeech && typeof NativeSpeech.onNetwork === 'function') {
+      NativeSpeech.onNetwork((kind) => { packRetry.resetForNetworkChange(kind); });
+    }
+  } catch (_) {}
+  try {
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('online', () => { packRetry.resetForNetworkChange(); });
+    }
+  } catch (_) {}
   // BEL-269：首页横幅的回包页入口。与设置页「语言包与朗读 › 管理」走同一个
   // openPackManager —— 只有一份「回包页」实现，两个入口不会画出两套状态。
   if ($('packs-pending-go')) $('packs-pending-go').addEventListener('click', () => { openPackManager(); });

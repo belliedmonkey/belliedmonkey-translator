@@ -3805,6 +3805,9 @@
   "firstrun_packs_retry_later_settings": {
     "message": "Später in den Einstellungen erneut versuchen"
   },
+  "firstrun_packs_retry_reset_network": {
+    "message": "Netzwerk gewechselt – erneut versuchen"
+  },
   "firstrun_packs_verify_failed": {
     "message": "Die Dateiprüfung dieses Sprachpakets ist fehlgeschlagen (Laden oder Prüfsumme). Es wird vorerst nicht automatisch erneut versucht; du kannst es später unter Einstellungen › Sprachpakete erneut versuchen."
   },

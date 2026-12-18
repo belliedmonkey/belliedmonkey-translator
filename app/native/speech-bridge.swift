@@ -2752,6 +2752,10 @@ final class MTBackgroundDownloader: NSObject, URLSessionDownloadDelegate {
         q.sync { job = jobs[task.taskIdentifier] }
         guard let job else { return }
         guard mtdlRetryable(error), job.attempt + 1 < Self.maxAttempts else {
+            if let status = (task.response as? HTTPURLResponse)?.statusCode,
+               (100...599).contains(status), !(200..<300).contains(status) {
+                settle(task, .failure(MTModelGateFailure.http(status))); return
+            }
             settle(task, .failure(error)); return
         }
         // 手边的 resume data —— 真机上就是这个字段带着 11862 字节，以前被我们丢掉了。
