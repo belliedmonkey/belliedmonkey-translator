@@ -12,7 +12,8 @@
 import Foundation
 
 /// 闸门拒绝的三种形状。`protocolCode` 是送到界面/遥测的**协议码**（不是文案）：
-///   · HTTP 非 2xx / 明显非模型 Content-Type / HTML·JSON 错误页 → `http`
+///   · HTTP 非 2xx（100...599）→ `http:<code>`（如 `http:403` / `http:407` / `http:502`，不含 URL/代理/正文）
+///   · 越界 HTTP 状态 / 明显非模型 Content-Type / HTML·JSON 错误页 → `http`
 ///   · 声明大小不符 / 短响应 / 实际字节数不符                       → `sha`
 /// 两者分别落到既有 `pack_download_fail` 的 `detail=http`（reason=network）与
 /// `detail=sha`（reason=hash）分桶；永远不是「先当模型哈希失败」。
@@ -23,7 +24,9 @@ enum MTModelGateFailure: Error, Equatable {
 
     var protocolCode: String {
         switch self {
-        case .http, .content: return "http"
+        case .http(let status):
+            return (100...599).contains(status) ? "http:\(status)" : "http"
+        case .content: return "http"
         case .size: return "sha"
         }
     }

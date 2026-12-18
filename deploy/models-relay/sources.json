@@ -21,6 +21,13 @@
       "other": { "china": "intl", "global": "cn" },
       "response": "302"
     },
+    "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip": {
+      "kind": "sensevoice",
+      "handle": "/models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
     "silero_vad.onnx": {
       "kind": "vad",
       "handle": "/models/silero_vad.onnx",

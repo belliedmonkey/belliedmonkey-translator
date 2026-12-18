@@ -33,16 +33,22 @@ struct ModelGateTests {
         check(true, "")
     } catch { check(false, "正常模型被闸门拦住：\(error)") }
 
-    // 2) HTTP 非 2xx ⇒ http，绝不当模型去哈希。
-    if let f = expectFailure({
-        try MTModelDownloadGate.validate(status: 404, mime: "application/octet-stream",
-                                         expectedSize: expected, declaredLength: 0,
-                                         actualSize: expected, head: binary)
-    }) {
-        check(f == .http(404), "404 应归 http(404)，实际 \(f)")
-        check(f.protocolCode == "http", "404 协议码应为 http，实际 \(f.protocolCode)")
-        check(f.urlError.code == .badServerResponse, "404 的 URLError 应为 badServerResponse")
-    } else { check(false, "404 没有被拒绝") }
+    // 2) HTTP 非 2xx ⇒ http:<code>（100...599），越界回退 http，绝不当模型去哈希。
+    for code in [403, 404, 407, 502, 503] {
+        if let f = expectFailure({
+            try MTModelDownloadGate.validate(status: code, mime: "application/octet-stream",
+                                             expectedSize: expected, declaredLength: 0,
+                                             actualSize: expected, head: binary)
+        }) {
+            check(f == .http(code), "\(code) 应归 http(\(code))，实际 \(f)")
+            check(f.protocolCode == "http:\(code)", "\(code) 协议码应为 http:\(code)，实际 \(f.protocolCode)")
+            check(f.urlError.code == .badServerResponse, "\(code) 的 URLError 应为 badServerResponse")
+        } else { check(false, "\(code) 没有被拒绝") }
+    }
+    for bad in [0, 99, 600, 999] {
+        let f = MTModelGateFailure.http(bad)
+        check(f.protocolCode == "http", "越界状态 \(bad) 协议码应回退 http，实际 \(f.protocolCode)")
+    }
 
     // 3) HTTP 200 但 Content-Type 是 HTML ⇒ http，不能先哈希。
     if let f = expectFailure({

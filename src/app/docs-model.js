@@ -16,6 +16,7 @@ import PageText from '../lib/i18n.js';
 import SETTINGS_SCHEMA from '../store/schema.js';
 import DocView from '../shared/doc-view.js'; // PR7c：渲染器收编 src/shared/doc-view.js（哑视图，
                                              // deps 注入同前）—— 裸全局 DocView 换组合根 import。
+import DocExportDrawer from '../shared/doc-export-drawer.js';
 import * as TelemetrySession from './telemetry-session.js'; // BEL-223：文档面 surface
 import { showOnlySection } from './sections.js';
 
@@ -67,10 +68,34 @@ function pickFile() {
 }
 const triple = (s) => [EngineState.resolve(s.provider), s.apiBaseUrl || '', s.apiModel || ''].join('|');
 
+async function saveExport(payload) {
+  if (typeof window !== 'undefined' && window.AppFileExport && window.AppFileExport.available()) {
+    return window.AppFileExport.save(payload);
+  }
+  try {
+    const blob = new Blob([payload.bytes], { type: payload.mime });
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = payload.filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    try { a.click(); } finally {
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(href); } catch (_) {} }, 1500);
+    }
+    return { ok: true, filename: payload.filename };
+  } catch (e) {
+    return { ok: false, canceled: false, code: 'download_failed', message: (e && e.message) || 'download failed' };
+  }
+}
+
 function ensureView() {
   if (view) return view;
   view = DocView.mount($('app-docs-root'), {
-    t, pickFile, readSettings,
+    t, pickFile, readSettings, saveExport,
+    hostKind: 'app',
+    exportDrawer: DocExportDrawer,
     blobToDataUrl: (file, maxPx) => DocReader.openImage(file, maxPx).then((r) => r.imageOf(1)),
     langs: Registry.langs(),
     store: DocStore,

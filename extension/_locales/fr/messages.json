@@ -2741,7 +2741,7 @@
     "message": "Importer un document (PDF / Word / image)"
   },
   "doc_privacy": {
-    "message": "Les documents restent sur cet appareil — jamais synchronisés ni exportés. À la traduction, seul le texte de la page ouverte est envoyé au point de terminaison configuré — pas le fichier entier, ni à l'import ; les images et pages scannées sont envoyées en tant qu'images au même point de terminaison, uniquement si votre moteur gère les images."
+    "message": "Les documents restent sur cet appareil et ne sont jamais synchronisés (enregistrés en fichier local uniquement lorsque vous exportez manuellement). À la traduction, seul le texte de la page ouverte est envoyé au point de terminaison configuré — pas le fichier entier, ni à l'import ; les images et pages scannées sont envoyées en tant qu'images au même point de terminaison, uniquement si votre moteur gère les images."
   },
   "doc_privacy_grant": {
     "message": "Les documents restent sur cet appareil. À la traduction, la page ouverte passe par notre relais vers le fournisseur du modèle (ni stockée, ni journalisée) ; le crédit gratuit ne reconnaît pas les images — images et pages scannées nécessitent votre propre clé API."
@@ -3805,6 +3805,9 @@
   "firstrun_packs_retry_later_settings": {
     "message": "Réessayer plus tard dans Réglages"
   },
+  "firstrun_packs_retry_reset_network": {
+    "message": "J’ai changé de réseau — réessayer"
+  },
   "firstrun_packs_verify_failed": {
     "message": "Ce pack de langue a échoué à la vérification des fichiers (échec de chargement ou de somme de contrôle). Il ne sera pas réessayé automatiquement pour l'instant ; vous pouvez réessayer plus tard dans Réglages › Packs de langue."
   },
@@ -4026,6 +4029,9 @@
   },
   "listen_ready_tap": {
     "message": "Ready. Tap a button below to start"
+  },
+  "listen_idle_tap": {
+    "message": "Appuyez sur un bouton ci-dessous pour commencer"
   },
   "listen_prep_detail": {
     "message": "Downloading {what} · {pct}% · {ready} ready"
@@ -4643,5 +4649,146 @@
   },
   "mac_update_err_invalid": {
     "message": "Le manifeste de mise à jour est invalide. Veuillez réessayer."
+  },
+  "doc_export_btn": {
+    "message": "Exporter"
+  },
+  "doc_export_title": {
+    "message": "Exporter le document bilingue"
+  },
+  "doc_export_close": {
+    "message": "Fermer"
+  },
+  "doc_export_cancel": {
+    "message": "Annuler"
+  },
+  "doc_export_local_badge": {
+    "message": "Généré localement hors ligne · 0 octet envoyé"
+  },
+  "doc_export_sec_format": {
+    "message": "1. Choisir le format"
+  },
+  "doc_export_fmt_docx": {
+    "message": "Document Word"
+  },
+  "doc_export_fmt_docx_desc": {
+    "message": "Modifiable ; conserve titres, listes et tableaux fusionnés."
+  },
+  "doc_export_fmt_html": {
+    "message": "Page HTML bilingue hors ligne"
+  },
+  "doc_export_fmt_html_desc": {
+    "message": "Fichier unique hors ligne ; thème clair/sombre et impression PDF."
+  },
+  "doc_export_sec_scope": {
+    "message": "2. Portée de l’export"
+  },
+  "doc_export_pages_summary": {
+    "message": "{total} pages · {done} traduites"
+  },
+  "doc_export_partial_banner": {
+    "message": "Seulement {done}/{total} pages traduites (pages {ranges}) : les {rest} autres pages ne seront pas ignorées silencieusement. Choisissez la portée :"
+  },
+  "doc_export_none_banner": {
+    "message": "Aucune page traduite (0/{total}) : vous pouvez exporter tout le texte original marqué non traduit, ou lire des pages d’abord."
+  },
+  "doc_export_full_banner": {
+    "message": "Toutes les {total}/{total} pages sont traduites et prêtes à être exportées."
+  },
+  "doc_export_scope_translated": {
+    "message": "Exporter uniquement les {done} pages traduites (pages {ranges})"
+  },
+  "doc_export_scope_translated_zero": {
+    "message": "Exporter uniquement les pages traduites (aucune pour l’instant)"
+  },
+  "doc_export_scope_translated_desc": {
+    "message": "Génération locale instantanée avec les pages déjà traduites."
+  },
+  "doc_export_scope_all": {
+    "message": "Exporter les {total} pages (garder l’original sur les pages non traduites)"
+  },
+  "doc_export_scope_all_desc": {
+    "message": "Les pages non traduites gardent le texte original marqué [Non traduit] sans appeler le moteur."
+  },
+  "doc_export_recommended": {
+    "message": "Recommandé"
+  },
+  "doc_export_sec_content": {
+    "message": "3. Contenu bilingue"
+  },
+  "doc_export_mode_bilingual": {
+    "message": "Original + traduction"
+  },
+  "doc_export_mode_tr_only": {
+    "message": "Traduction uniquement"
+  },
+  "doc_export_mode_tr_only_note": {
+    "message": "Note : les paragraphes non traduits conservent le texte original marqué [Non traduit] afin de ne rien perdre."
+  },
+  "doc_export_sec_layout": {
+    "message": "4. Mise en page HTML"
+  },
+  "doc_export_layout_stacked": {
+    "message": "Empilé"
+  },
+  "doc_export_layout_split": {
+    "message": "Côte à côte (tableaux empilés auto)"
+  },
+  "doc_export_boundary": {
+    "message": "Export bilingue structuré : conserve titres, listes et cellules fusionnées sans superposition PDF pixel par pixel."
+  },
+  "doc_export_cta_docx_partial": {
+    "message": "Exporter Word (.docx) (pages {ranges})"
+  },
+  "doc_export_cta_docx_all": {
+    "message": "Exporter Word (.docx) (tout · {total} pages)"
+  },
+  "doc_export_cta_html_partial": {
+    "message": "Exporter HTML (.html) (pages {ranges})"
+  },
+  "doc_export_cta_html_all": {
+    "message": "Exporter HTML (.html) (tout · {total} pages)"
+  },
+  "doc_export_running": {
+    "message": "Génération locale du fichier…"
+  },
+  "doc_export_foot_ext": {
+    "message": "Généré et enregistré localement — jamais envoyé à un serveur."
+  },
+  "doc_export_foot_app": {
+    "message": "Généré localement puis ouvert dans le panneau système — jamais envoyé à un serveur."
+  },
+  "doc_export_done": {
+    "message": "Exporté : {name}"
+  },
+  "doc_export_dismiss": {
+    "message": "OK"
+  },
+  "doc_export_failed": {
+    "message": "Échec de l’export : {reason}"
+  },
+  "doc_export_retry": {
+    "message": "Réessayer"
+  },
+  "doc_export_try_html": {
+    "message": "Essayer en .html"
+  },
+  "doc_export_untranslated_tag": {
+    "message": "[Non traduit]"
+  },
+  "doc_export_page_untranslated": {
+    "message": "Page {n} (non traduite · original conservé)"
+  },
+  "doc_export_scan_unopened": {
+    "message": "[Non traduit · page scannée non reconnue]"
+  },
+  "doc_export_meta_line": {
+    "message": "BelliedMonkey Translator · Export bilingue structuré (Portée : {scope}) · Sans superposition PDF"
+  },
+  "doc_export_scope_label_all": {
+    "message": "Toutes les {total} pages"
+  },
+  "doc_export_scope_label_partial": {
+    "message": "Pages {ranges} ({done}/{total} pages)"
   }
 }

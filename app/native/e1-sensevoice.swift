@@ -84,7 +84,7 @@ final class MTE1SenseVoice {
         let dir: String
         let model: String
         let tokens: String
-        let files: [(path: String, url: String, sha256: String, size: Int)]
+        let files: [(path: String, url: String, urlAlt: String?, sha256: String, size: Int)]
     }
 
     /// 薄包装：避免 Sherpa Swift 包装在 create 失败时 fatalError。
@@ -140,9 +140,9 @@ final class MTE1SenseVoice {
             guard let dir = m["dir"] as? String,
                   let model = m["model"] as? String,
                   let tokens = m["tokens"] as? String else { return nil }
-            let fs = (m["files"] as? [[String: Any]] ?? []).compactMap { f -> (String, String, String, Int)? in
+            let fs = (m["files"] as? [[String: Any]] ?? []).compactMap { f -> (String, String, String?, String, Int)? in
                 guard let p = f["path"] as? String, let u = f["url"] as? String, let s = f["sha256"] as? String else { return nil }
-                return (p, u, s, (f["size"] as? Int) ?? 0)
+                return (p, u, f["urlAlt"] as? String, s, (f["size"] as? Int) ?? 0)
             }
             return Model(dir: dir, model: model, tokens: tokens, files: fs)
         }
@@ -204,14 +204,28 @@ final class MTE1SenseVoice {
             var staging: URL?
             for f in m.files where f.path.hasSuffix(".zip") {
                 do {
-                    guard let url = URL(string: f.url) else { throw URLError(.badURL) }
-                    let tmp = try await MTDeviceSpeech.fetch(url) { _ in }
-                    let data = try Data(contentsOf: tmp)
-                    let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-                    guard digest == f.sha256.lowercased() else {
-                        try? FileManager.default.removeItem(at: tmp)
-                        throw URLError(.cannotDecodeContentData)
+                    // BEL-413: 主中继失败时回退到 `?src=other` 备源（与 LID/VAD 同形），仍强制 sha256 校验。
+                    let candidates = [f.url, f.urlAlt].compactMap { $0 }.filter { !$0.isEmpty }
+                    var fetchedTmp: URL?
+                    var lastErr: Error = URLError(.badURL)
+                    for raw in candidates {
+                        guard let url = URL(string: raw) else { continue }
+                        do {
+                            let tmp = try await MTDeviceSpeech.fetch(url) { _ in }
+                            let data = try Data(contentsOf: tmp)
+                            let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+                            guard digest == f.sha256.lowercased() else {
+                                try? FileManager.default.removeItem(at: tmp)
+                                throw URLError(.cannotDecodeContentData)
+                            }
+                            fetchedTmp = tmp
+                            break
+                        } catch {
+                            lastErr = error
+                        }
                     }
+                    guard let tmp = fetchedTmp else { throw lastErr }
+                    let data = try Data(contentsOf: tmp)
                     let parent = d.deletingLastPathComponent()
                     try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
                     let stage = parent.appendingPathComponent(".staging-" + UUID().uuidString, isDirectory: true)

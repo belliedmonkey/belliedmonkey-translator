@@ -27,3 +27,9 @@ handle /models/speechbrain-ecapa-12lang-v3.zip {
 		header_up X-Real-IP {http.request.remote.host}
 	}
 }
+
+handle /models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}

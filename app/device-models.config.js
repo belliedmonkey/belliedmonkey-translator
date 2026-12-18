@@ -32,6 +32,9 @@
 // 这里的 URL 是「服务器连不上时的最后兜底」—— 不暴露真实第三方托管。
 var MT_MODEL_RELAY = 'https://api.belliedmonkey.com/models/';
 var MT_MODEL_RELAY_GLOBAL = 'https://api.belliedmonkey.cc/models/';
+function mtModelRelayFor(flavor) {
+  return flavor === 'china' ? MT_MODEL_RELAY : MT_MODEL_RELAY_GLOBAL;
+}
 var MT_KOKORO_PACK = {
   path: 'kokoro-zh-en.zip', size: 146767700,
   sha256: '5bab4f620353a5d80f98f8bd0a5e68cbeedccfb1c68c53baa83b834a0e926326',
@@ -219,12 +222,15 @@ function mtDeviceVadFor(flavor) {
 }
 
 
-// ── SenseVoice ASR（BEL-19 E1，SPEC-E1 2026-10-25）────────────────────────────
+// ── SenseVoice ASR（BEL-19 E1，SPEC-E1 2026-10-25；BEL-413 Wave 1.2A v4 晋升 2026-12-18）────
 // A 层：Release 由 schema `zhAsrE1` 开；Debug 测试桥与设置开关写同一 schema 键。
 // 只在臂 `e1_b1` 且会话 zh 路需要定稿时触发下载（对齐「仅 SV 组下」）。
-// 走 MT_MODEL_RELAY；中国版 url/urlAlt **不得**直连境外模型托管（只许中继）。
-// sha256/size 已换真包标定（2026-10-25）；中继/下载接线另拍。未预置时 ensureReady 仍失败 → 回退 SA。
-// Debug 可用本地桩覆盖（仅 Debug）；Release 未开 `zhAsrE1` 时走不到 e1_b1，不依赖桩。
+// 走自家双域中继（global=api.belliedmonkey.cc，china=api.belliedmonkey.com）+ `?src=other` 备源；
+// 中国版 url/urlAlt **不得**直连境外模型托管（只许中继）。
+// BEL-413 Wave 1.2A v4（2026-12-18）：冻结 Stage-2（76.0M）+ 对齐无关 CTC 声学微调（FunASR-Model-License-1.1
+// 基座 + AISHELL-1 Apache-2.0 + FLEURS/LibriSpeech CC-BY-4.0 + CV17 CC0-1.0）；实体 iPhone 14 Pro 实测
+// vol 58 ZH CER 21.88%→12.50%（-9.38pp），vol 38 ZH CER 13.54%→10.42% / EN WER 23.81%→11.11%（-12.70pp），0 回退。
+// 老版本客户端安装戳含旧 sha256，升级后自动后台拉取新包并原子换入；未装完前仍回退 SA。
 var MT_DEVICE_SENSEVOICE = {
   kind: 'sensevoice', dir: 'sherpa-onnx-sense-voice',
   model: 'model.int8.onnx',
@@ -233,14 +239,17 @@ var MT_DEVICE_SENSEVOICE = {
   vadArm: 'sil0.5_thr0.3_max8',
   vad: { minSilenceDuration: 0.5, threshold: 0.3, maxSpeechDuration: 8 },
   files: [{
-    path: 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17.zip',
-    // 真包标定 2026-10-25（research/e1-sv-relay-proxy-mapping）：扁平 zip 字节
-    size: 160304482,
-    sha256: '286a4b89c62be15c78f195b908bf746c80a655f07588346ee0383a8f20f21e04',
+    path: 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip',
+    // BEL-413 Wave 1.2A v4 真包标定 2026-12-18：扁平 zip（model.int8.onnx + tokens.txt + MODEL_LICENSE + NOTICE-BEL413-DATA.txt）
+    size: 160309062,
+    sha256: '2c11ca7d5dff6403eb7a520caf162841e9966a629514bb22e1409756d8470bea',
     url: {
-      // BEL-433：api.belliedmonkey.cc 尚未白名单放行 SenseVoice（实测 404；api.belliedmonkey.com 200 直出），global 保留 MT_MODEL_RELAY。
-      global: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17.zip',
-      china: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17.zip',
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip?src=other',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip?src=other',
     },
   }],
 };
@@ -255,12 +264,12 @@ function mtDeviceSenseVoiceFor(flavor) {
   });
 }
 
-// ── Whisper 8-Lang ASR Pack B（BEL-413 Wave 1.2B，domain-design §2.4 Rule 9 提案）────
+// ── Whisper 8-Lang ASR Pack B（BEL-413 Wave 1.2B，domain-design §2.4 Rule 9 已签字）────
 // 非对称双包：与 Pack A（SenseVoice，zh/en/ja/ko/yue）互补，覆盖 th/ar/ru/fr/de/es/pt/it。
 // 架构为 12-decoder QUInt8（encoder + decoder + tokens），复用锁死 Silero VAD（sil0.5_thr0.3_max8），
 // 与 Pack A 严格互斥驻留内存（Single-Offline-ASR-in-RAM）。
-// 状态：待 v2 训练产物通过双端实测与三源上传后填入最终 size/sha256 并登记中继；在此之前默认关闭，
-// 空 sha256 会被原生 MTE1Whisper.parse 拒绝并安全回退系统转写。
+// 状态：domain-design §2.4 Rule 9 已于 2026-12-18 签字；待选定首发权重（v1 vs v2）上传三源与中继后
+// 填入真实 size/sha256；在此之前默认关闭，空 sha256 会被原生 MTE1Whisper.parse 拒绝并安全回退系统转写。
 var MT_DEVICE_WHISPER = {
   kind: 'whisper', dir: 'sherpa-onnx-whisper-small-8lang',
   encoder: 'small-encoder.int8.onnx',
@@ -294,4 +303,4 @@ function mtDeviceWhisperFor(flavor) {
   });
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor };
+if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor };

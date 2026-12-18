@@ -411,6 +411,18 @@ function patchViewController(sharedDir) {
   } else {
     notes.push('✗ http bridge install: MCP OAuth install 行缺失');
   }
+  // 本地文档双语导出桥（BEL-435，domain-design §2.5 规则 7）：macOS 走 NSSavePanel、
+  // iOS 走 UIActivityViewController；两平台两 flavor 共用，紧跟 HTTP 桥 install。
+  const FILE_EXPORT_NEEDLE = 'MTFileExport.shared.install';
+  const FILE_EXPORT_LINES = '        MTFileExport.shared.install(webView: self.webView)';
+  if (src.includes(FILE_EXPORT_NEEDLE)) {
+    notes.push('file export bridge install already patched');
+  } else if (src.includes(HTTP_LINES)) {
+    src = src.replace(HTTP_LINES, HTTP_LINES + '\n' + FILE_EXPORT_LINES);
+    notes.push(src.includes(FILE_EXPORT_NEEDLE) ? 'file export bridge install patched' : '✗ file export bridge install: 锚点替换失败');
+  } else {
+    notes.push('✗ file export bridge install: HTTP bridge install 行缺失');
+  }
   // Patch 9 (#177): 让 macOS 的两条 Safari 调用**失败可见**。
   //
   // 转换器模板在两处都留了一句字面上的邀请 ——「Insert code to inform the user
@@ -569,6 +581,8 @@ const BLOCKS = [
   { name: 'mt-review-bridge', src: 'review-bridge.swift', label: 'review bridge' },
   // macOS 的 <input type=file>（§9.7 文档翻译 D5）：没有 runOpenPanel 就是死按钮。attach 见下。
   { name: 'mt-file-panel', src: 'file-panel-bridge.swift', label: 'file panel bridge' },
+  // BEL-435：文档双语导出原生保存/分享桥（macOS NSSavePanel + iOS UIActivityViewController）。
+  { name: 'mt-file-export', src: 'file-export-bridge.swift', label: 'file export bridge' },
   // BEL-327：模型下载的「这不是模型正文」闸（HTTP / Content-Type / 声明大小 / 短响应）。
   // 必须在 speech-bridge 之前贴入 —— 后者在 fetch 完成与 VAD install 两处引用它。
   { name: 'mt-model-gate', src: 'model-gate.swift', label: 'model download gate' },
@@ -1458,27 +1472,59 @@ function patchSwiftPackage(sharedDir) {
   return note + ' · ' + dt.note;
 }
 
+// Pure helper (exported for unit tests): patch macOS App target sandbox build settings ONLY.
+//   1. ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = YES (when ENABLE_APP_SANDBOX = YES)
+//   2. ENABLE_USER_SELECTED_FILES = readwrite (BEL-435: NSSavePanel for bilingual doc export)
+// Strictly scoped to XCBuildConfiguration blocks carrying INFOPLIST_FILE = "macOS (App)/Info.plist";
+// NEVER loosens Safari Web Extension, iOS App, MTPodcastWidget, or MTTranslateExt targets.
+function patchPbxprojText(src) {
+  let out = src;
+  let audioHits = 0;
+  let rwHits = 0;
+  let matchedBlocks = 0;
+
+  const BLOCK_RE = /(buildSettings = \{)([^{}]*?INFOPLIST_FILE = "macOS \(App\)\/Info\.plist";[^{}]*?)(\};)/g;
+  out = out.replace(BLOCK_RE, (m, open, body, close) => {
+    matchedBlocks += 1;
+    let next = body;
+    if (/ENABLE_APP_SANDBOX = YES;/.test(next) && !/ENABLE_RESOURCE_ACCESS_AUDIO_INPUT\s*=/.test(next)) {
+      next = next.replace('ENABLE_APP_SANDBOX = YES;', 'ENABLE_APP_SANDBOX = YES;\n\t\t\t\tENABLE_RESOURCE_ACCESS_AUDIO_INPUT = YES;');
+      audioHits += 1;
+    }
+    if (/ENABLE_USER_SELECTED_FILES\s*=\s*readwrite;/.test(next)) {
+      // already readwrite
+    } else if (/ENABLE_USER_SELECTED_FILES\s*=\s*[^;]+;/.test(next)) {
+      next = next.replace(/ENABLE_USER_SELECTED_FILES\s*=\s*[^;]+;/, 'ENABLE_USER_SELECTED_FILES = readwrite;');
+      rwHits += 1;
+    } else {
+      next = next.replace(/(\n(\s*))INFOPLIST_FILE = "macOS \(App\)\/Info\.plist";/,
+        '$1ENABLE_USER_SELECTED_FILES = readwrite;$1INFOPLIST_FILE = "macOS (App)/Info.plist";');
+      rwHits += 1;
+    }
+    return open + next + close;
+  });
+
+  if (!matchedBlocks) {
+    return { src, note: 'pbxproj: macOS (App) buildSettings block not found — converter layout changed?' };
+  }
+  const parts = [];
+  if (audioHits) parts.push(`audio-input patched (${audioHits})`);
+  else parts.push('audio-input already current');
+  if (rwHits) parts.push(`user-selected-files=readwrite patched (${rwHits})`);
+  else parts.push('user-selected-files=readwrite already current');
+  return { src: out, note: parts.join(' · ') };
+}
+
 function patchPbxproj(sharedDir) {
   const appRoot = path.dirname(sharedDir);
   const xcodeproj = fs.readdirSync(appRoot).find((n) => n.endsWith('.xcodeproj'));
   if (!xcodeproj) return 'no xcodeproj';
   const f = path.join(appRoot, xcodeproj, 'project.pbxproj');
   if (!fs.existsSync(f)) return 'no project.pbxproj';
-  let src = fs.readFileSync(f, 'utf8');
-  if (src.includes('ENABLE_RESOURCE_ACCESS_AUDIO_INPUT')) return 'audio-input entitlement already patched';
-  // The sandbox line and the INFOPLIST_FILE line that identifies the target sit a
-  // few (alphabetically sorted) settings apart — match the span WITHIN one build
-  // configuration block (no `}` may intervene), so an extension target's sandbox
-  // line can never borrow the app target's identifier line.
-  const NEEDLE = /ENABLE_APP_SANDBOX = YES;((?:\n[^\n}]*){0,10}?\n\s*INFOPLIST_FILE = "macOS \(App\)\/Info\.plist";)/g;
-  let hits = 0;
-  src = src.replace(NEEDLE, (m, tail) => {
-    hits++;
-    return 'ENABLE_APP_SANDBOX = YES;\n\t\t\t\tENABLE_RESOURCE_ACCESS_AUDIO_INPUT = YES;' + tail;
-  });
-  if (!hits) return 'audio-input: macOS (App) sandbox block not found — converter layout changed?';
-  fs.writeFileSync(f, src);
-  return `audio-input entitlement patched (${hits} configs)`;
+  const before = fs.readFileSync(f, 'utf8');
+  const { src, note } = patchPbxprojText(before);
+  if (src !== before) fs.writeFileSync(f, src);
+  return note;
 }
 
 // Patch 5: the macOS host window. The converter's storyboard gives it
@@ -2330,5 +2376,5 @@ module.exports = {
   patchEntitlements, ENTITLEMENTS, patchChinaCompileFlag,
   patchWidgetTarget, patchExtensionTarget, WIDGET_SPEC, patchWidgetFiles, patchExtensionFiles,
   EMBED_PLUGINS, EMBED_EXTENSIONKIT, TRANSLATE_EXT_SPEC, appBundleId, stripExtensionTarget, openUrlHosts, patchDelegates, DELEGATE_PATCHES,
-  httpAllowlist, httpBridgeTemplate, patchHttpBridgeSwift,
+  httpAllowlist, httpBridgeTemplate, patchHttpBridgeSwift, patchPbxproj, patchPbxprojText,
 };

@@ -67,11 +67,39 @@
     try { RequestShape.refresh(); } catch (_) {}
   }
 
+  // BEL-439 (W1.1)：目标语言为空（用户选了「跟随界面语言」或 Safari 首装抢跑）时按界面/浏览器语言解析，
+  // 不再无条件回落成 zh-CN（否则海外英文用户在设置页选「Follow interface language」仍会被翻成简体中文）。
+  const SUPPORTED_TARGETS = new Set([
+    'zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'fr', 'de', 'es', 'ar', 'pt', 'ru', 'it', 'th',
+  ]);
+  function targetFromLocale(locale) {
+    const c = String(locale || '').trim().replace(/_/g, '-');
+    if (!c) return '';
+    const low = c.toLowerCase();
+    if (low === 'zh-tw' || low === 'zh-hk' || low === 'zh-mo' || low.indexOf('zh-hant') === 0) return 'zh-TW';
+    if (low === 'zh' || low.indexOf('zh-') === 0) return 'zh-CN';
+    const base = low.split('-')[0];
+    return SUPPORTED_TARGETS.has(base) ? base : 'en';
+  }
+  function resolveEffectiveTargetLang(rawTarget, uiLang) {
+    if (rawTarget) return String(rawTarget);
+    const explicitUi = uiLang && uiLang !== 'auto' ? uiLang : '';
+    let browserLoc = '';
+    try { if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.getUILanguage === 'function') browserLoc = chrome.i18n.getUILanguage() || ''; } catch (_) {}
+    if (!browserLoc) {
+      try { if (typeof navigator !== 'undefined' && navigator.language) browserLoc = navigator.language || ''; } catch (_) {}
+    }
+    return targetFromLocale(explicitUi) || targetFromLocale(browserLoc) || TranslationCore.DEFAULT_TARGET_LANG;
+  }
+
+  let rawTargetLang = settings.targetLang || '';
+  let currentUiLang = settings.uiLang || 'auto';
+
   const cfg = {
     // Always start OFF on page load. Translation begins only after the user
     // turns it on (FAB for page text, in-player 译 button for video subtitles).
     enabled: false,
-    targetLang: settings.targetLang || TranslationCore.DEFAULT_TARGET_LANG,
+    targetLang: resolveEffectiveTargetLang(rawTargetLang, currentUiLang),
     // 默认引擎来自注册表，不再硬写（见 translation-api.js 的 defaultProvider）。
     provider: TranslationAPI.resolveProvider(settings.provider),
     apiKey: settings.apiKey || '',
@@ -441,7 +469,20 @@
 
   chrome.storage.onChanged.addListener((changes) => {
     let changed = false;
+    if ('targetLang' in changes) {
+      rawTargetLang = changes.targetLang.newValue || '';
+      const nextTarget = resolveEffectiveTargetLang(rawTargetLang, currentUiLang);
+      if (nextTarget !== cfg.targetLang) { cfg.targetLang = nextTarget; changed = true; }
+    }
+    if ('uiLang' in changes) {
+      currentUiLang = changes.uiLang.newValue || 'auto';
+      if (!rawTargetLang) {
+        const nextTarget = resolveEffectiveTargetLang(rawTargetLang, currentUiLang);
+        if (nextTarget !== cfg.targetLang) { cfg.targetLang = nextTarget; changed = true; }
+      }
+    }
     for (const [key, { newValue }] of Object.entries(changes)) {
+      if (key === 'targetLang') continue;
       if (key in cfg) { cfg[key] = newValue; changed = true; }
     }
     if (!changed) return;

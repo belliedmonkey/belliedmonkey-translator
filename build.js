@@ -1599,6 +1599,12 @@ validateManifest(DIST, isFirefox);
 //   预算 3576 字节），故显式重钉 PIN，未改 BUDGET。
 //   BEL-406: +~4.4KB this PR (request-shape.js × 2 blocks); 3576 over the old budget;
 //   global and firefox both measure 4634673.
+// 2026-12-18 再钉 4797521（BEL-435 文档双语导出 13 locale 文案 + 12-17 后累计增长）：4634673 → 4797521，
+//   +162848 字节（其中 BEL-435 仅增 extension/content/i18n-messages.js 47 条 doc_export_* × 13 locale
+//   共 +52892 × 2 块 = +105784 字节，doc-export.js 与 doc-export-drawer.js 均不进 content_scripts；
+//   越过旧 PIN+150KB 预算 9248 字节），显式重钉 PIN，未改 BUDGET。
+//   BEL-435: +105784 bytes this PR (i18n-messages.js +52892 × 2 blocks; 0 bytes from exporter/drawer);
+//   9248 over the old budget; global measures 4797521.
 function contentSyncBytesGate(distDir) {
   const manifest = JSON.parse(fs.readFileSync(path.join(distDir, "manifest.json"), "utf8"));
   let total = 0;
@@ -1612,7 +1618,7 @@ function contentSyncBytesGate(distDir) {
       total += fs.statSync(p).size;
     }
   }
-  const PIN = 4634673;
+  const PIN = 4797521;
   const BUDGET = 150 * 1024;
   if (total > PIN + BUDGET) {
     throw new Error(`contentSyncBytesGate: 同步注入面 ${total} 字节 > 基线 ${PIN}+150KB。` +

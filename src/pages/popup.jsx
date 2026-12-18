@@ -57,6 +57,21 @@ async function sendToPage(action) {
 // **不是第二份写死的字符串** —— 换模型只改 build/providers.config.js 一处。
 // 取不到就返回空串，那时模型那一条不判：拿一个猜出来的模型名去说「你改错了」，
 // 比不说更糟。
+// BEL-439 (W1.1)：当 targetLang 为空（「跟随界面语言」）时按生效界面语言映射到 13 语种之一，
+// 避免海外用户在弹窗里误看到「简体中文」。与 options.jsx / app/target-lang.js 同口径。
+const POPUP_UI_TO_TARGET = {
+  zh_CN: 'zh-CN', zh_TW: 'zh-TW', en: 'en', ja: 'ja', ko: 'ko',
+  fr: 'fr', de: 'de', es: 'es', ar: 'ar', pt_BR: 'pt', ru: 'ru', th: 'th',
+};
+function popupFollowTarget() {
+  try {
+    const eff = PageText.effectiveLocale();
+    if (eff && POPUP_UI_TO_TARGET[eff]) return POPUP_UI_TO_TARGET[eff];
+    if (eff) return 'en';
+  } catch (_) {}
+  return 'zh-CN';
+}
+
 function grantPinnedModel() {
   try {
     const g = Registry.grant();
@@ -470,7 +485,7 @@ function Popup() {
         <div className="row">
           <span className="row-label">{t('popup_target_lang', '目标语言')}</span>
           <select id="target-lang" className="select"
-            value={s.targetLang || 'zh-CN'} onChange={onTargetLang}>
+            value={s.targetLang || popupFollowTarget()} onChange={onTargetLang}>
             {/* 语言名是 endonym（每种语言自己的名字），interaction-spec 判定原样
                 显示、不进翻译表。 */}
             <option value="zh-CN">简体中文</option>

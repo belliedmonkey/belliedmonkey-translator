@@ -95,7 +95,7 @@ describe('BEL-413 Pack B · sherpa-onnx 1.13.8 语言绑定、token 预算与 B1
     ok(/!s\.isEmpty/.test(SWIFT_W), 'MTE1Whisper.parse 未拒绝空 sha256');
   });
 
-  test('domain-design.md §2.4 已写明 Rule 9 非对称双包提案（待人评审）', () => {
+  test('domain-design.md §2.4 已写明 Rule 9 非对称双包（已评审通过）', () => {
     ok(/9\. \*\*Asymmetric Two-Pack On-Device ASR/.test(DOMAIN), 'domain-design.md 缺 §2.4 Rule 9');
     ok(/Single-Offline-ASR-in-RAM Invariant/.test(DOMAIN), 'domain-design.md 缺单模型驻留不变量');
     ok(/max_tokens_per_second = "24"/.test(DOMAIN), 'domain-design.md 缺 max_tokens_per_second=24 约束');
