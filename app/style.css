@@ -140,7 +140,7 @@ h1 { font-size: 1.45rem; margin: 0 0 6px; }
 }
 :where(#signed-out, #signed-in, #app-settings) input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 
-:where(#signed-out, #signed-in, #app-settings, #firstrun-packs, #packs-cellular) button {
+:where(#signed-out, #signed-in, #app-settings, #firstrun-intent, #firstrun-packs, #packs-cellular) button {
   font: inherit;
   font-weight: 700;
   color: #fff;
@@ -159,9 +159,9 @@ h1 { font-size: 1.45rem; margin: 0 0 6px; }
    2026-09-24 Mac 真机验证时才看见：引导第一屏的「以后再设置」渲染成与主按钮等宽的白色药丸，
    而 #386 的画布定的是**文字链**（照 `ext` 屏 2026-09-02「等宽灰按钮」那次先例）。扩展那侧的
    onboard.html 是另一套 CSS，不受影响 —— 所以商店图里它是文字链，App 里不是，两边对不上。 */
-:where(#signed-out, #signed-in, #app-settings, #onboard, #firstrun-packs, #packs-cellular) :where(button, select, input):disabled { opacity: 0.45; cursor: default; }
+:where(#signed-out, #signed-in, #app-settings, #onboard, #firstrun-intent, #firstrun-packs, #packs-cellular) :where(button, select, input):disabled { opacity: 0.45; cursor: default; }
 
-:where(#signed-out, #signed-in, #app-settings, #onboard, #firstrun-packs, #packs-cellular) button.link {
+:where(#signed-out, #signed-in, #app-settings, #onboard, #firstrun-intent, #firstrun-packs, #packs-cellular) button.link {
   background: none;
   color: var(--accent-deep);
   font-weight: 400;
@@ -269,7 +269,7 @@ header {
    without this the 播客模式 row sits flush against 开始复习/同步 and the two read
    as one control block (真机实测 2026-08-17). Same 10px as the intra-row gap. */
 .row + .row { margin-top: 10px; }
-:where(#signed-out, #signed-in, #app-settings, #firstrun-packs, #packs-cellular) button.secondary { background: none; color: var(--accent-deep); border: 1.5px solid var(--line); }
+:where(#signed-out, #signed-in, #app-settings, #firstrun-intent, #firstrun-packs, #packs-cellular) button.secondary { background: none; color: var(--accent-deep); border: 1.5px solid var(--line); }
 #review-view { display: flex; flex-direction: column; gap: 6px; }
 /* The one shell-owned control INSIDE the review surface, so the scoped rules
    above no longer reach it — it carries its link styling by id (which also
@@ -932,6 +932,39 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
    两个**全宽**选择器块 —— 标签在上、选择器在下，纵向排开。此前是行内 label+select 挤成一行、
    紧贴下面的包列表（build 78 用户截图里就剩两个空小方框）。颜色只走共享 token，不写裸 hex。 */
 :where(#firstrun-packs) .packs-langs { display: flex; flex-direction: column; gap: 14px; margin: 0 0 18px; }
+
+/* BEL-441 方案 B：屏 1.5 场景先导（窄 <720px 单列 / 宽 ≥720px 双列，iPad 触控 ≥44pt 无 hover 依赖） */
+#firstrun-intent { display: flex; flex-direction: column; gap: 14px; }
+#firstrun-intent .intent-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 4px 0 6px; }
+#firstrun-intent button.intent-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  text-align: left; padding: 16px; min-height: 44px; width: 100%;
+  border-radius: 16px; background: var(--card); color: var(--fg);
+  border: 1.5px solid var(--line); cursor: pointer;
+}
+#firstrun-intent button.intent-card.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+}
+#firstrun-intent .intent-badge {
+  display: inline-block; font-size: 0.75rem; font-weight: 700;
+  padding: 2px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--sage) 18%, transparent); color: var(--sage-deep);
+}
+#firstrun-intent .intent-badge.neutral {
+  background: color-mix(in srgb, var(--text-secondary) 14%, transparent); color: var(--text-secondary);
+}
+#firstrun-intent .intent-card-title { font-size: 1rem; font-weight: 700; color: var(--fg); line-height: 1.35; }
+#firstrun-intent .intent-card-desc { font-size: 0.85rem; font-weight: 400; color: var(--text-secondary); line-height: 1.45; }
+#firstrun-intent #intent-go { width: 100%; min-height: 48px; }
+#firstrun-intent #intent-note { text-align: center; margin: 0; }
+@media (min-width: 720px) {
+  #firstrun-intent .intent-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+  #firstrun-intent button.intent-card { padding: 18px; }
+}
+@media (hover: hover) {
+  #firstrun-intent button.intent-card:hover { border-color: var(--accent); }
+}
 :where(#firstrun-packs) .packs-lang { display: flex; flex-direction: column; gap: 8px; margin: 0; }
 :where(#firstrun-packs) .packs-lang-label { color: var(--text-secondary); font-size: 0.85rem; }
 :where(#firstrun-packs) .packs-lang select {

@@ -1077,6 +1077,91 @@ export function bootShell() {
   });
   // 首启包屏完成过一次（r6）：之后冷启动不再按探针回包屏，见 FirstRun.step 的注释。
   const PACKS_DONE = PACKS_DONE_KEY;
+  // BEL-441 方案 B：首启场景先导（read | listen）；全新登录且未选过场景、未进/未跳包屏时问一次。
+  const FIRST_RUN_INTENT_KEY = 'firstRunIntent';
+  let firstRunIntentMem = '';
+  let intentPick = 'read';
+  let activeClaimP = Promise.resolve();
+  const readFirstRunIntent = () => new Promise((r) => {
+    if (firstRunIntentMem) { r(firstRunIntentMem); return; }
+    try {
+      chrome.storage.local.get([FIRST_RUN_INTENT_KEY], (v) => {
+        const val = String((v && v[FIRST_RUN_INTENT_KEY]) || '');
+        if (val) firstRunIntentMem = val;
+        r(val);
+      });
+    } catch (_) { r(''); }
+  });
+  function paintIntentChrome() {
+    const title = $('intent-title');
+    if (title) title.textContent = t('firstrun_intent_title', '你想先用大肚猴翻译做什么？');
+    const lede = $('intent-lede');
+    if (lede) lede.textContent = t('firstrun_intent_lede', '免费 AI 额度已随登录自动到账，选好马上开始。');
+    const rb = $('intent-read-badge');
+    if (rb) rb.textContent = t('firstrun_intent_read_badge', '0 MB · 10 秒就绪');
+    const rt = $('intent-read-title');
+    if (rt) rt.textContent = t('firstrun_intent_read_title', '🌐 网页 & YouTube 双语翻译');
+    const rd = $('intent-read-desc');
+    if (rd) rd.textContent = t('firstrun_intent_read_desc', '去 Safari 打开扩展即可直接用已到账的免费 AI 额度，无需下载语音包。');
+    const lb = $('intent-listen-badge');
+    if (lb) lb.textContent = t('firstrun_intent_listen_badge', '约 45 MB');
+    const lt = $('intent-listen-title');
+    if (lt) lt.textContent = t('firstrun_intent_listen_title', '🎙️ 实时听译 & 屏幕字幕');
+    const ld = $('intent-listen-desc');
+    if (ld) ld.textContent = t('firstrun_intent_listen_desc', '下载本机语音识别与离线朗读包，面对面对话或播客实时双语。');
+    const rc = $('intent-card-read');
+    const lc = $('intent-card-listen');
+    if (rc) {
+      rc.classList.toggle('active', intentPick === 'read');
+      rc.setAttribute('aria-checked', intentPick === 'read' ? 'true' : 'false');
+    }
+    if (lc) {
+      lc.classList.toggle('active', intentPick === 'listen');
+      lc.setAttribute('aria-checked', intentPick === 'listen' ? 'true' : 'false');
+    }
+    const go = $('intent-go');
+    if (go) {
+      go.textContent = intentPick === 'read'
+        ? t('firstrun_intent_go_read', '去 Safari 启用双语翻译 →')
+        : t('firstrun_intent_go_listen', '下一步：选择语音包 →');
+    }
+    const note = $('intent-note');
+    if (note) note.textContent = t('firstrun_intent_note', '两种功能随时都能在首页切换，不用重新登录。');
+  }
+  async function onIntentGo() {
+    const intentSec = $('firstrun-intent');
+    const go = $('intent-go');
+    if (go) go.disabled = true;
+    try {
+      const pick = intentPick === 'listen' ? 'listen' : 'read';
+      firstRunIntentMem = pick;
+      try {
+        await new Promise((r) => chrome.storage.local.set({ [FIRST_RUN_INTENT_KEY]: pick, [OB_SEEN]: 1 }, r));
+      } catch (_) {}
+      if (!obIntentRecorded) { obIntentRecorded = true; try { trackIntent(pick); } catch (_) {} }
+      if (pick === 'read') {
+        try { await activeClaimP; } catch (_) {}
+        try { if (typeof AppVault !== 'undefined' && AppVault.sync) await AppVault.sync({ force: true }); } catch (_) {}
+        try { await writePacksDone({ skipped: true }); } catch (_) {}
+        try {
+          if (typeof MTTelemetry !== 'undefined' && MTTelemetry.track) {
+            MTTelemetry.track('onboarding_done', { surface: 'app', result: 'web_only', step: 'firstuse' });
+          }
+        } catch (_) {}
+        if (intentSec) intentSec.hidden = true;
+        firstRunScreen = 'home';
+        showOnlySection(document, 'signed-in');
+        paintPacksPending();
+        paintExtBanner();
+        try { openExternal(withUtm(setupPageUrl(), 'firstrun_intent_read')); } catch (_) {}
+        return;
+      }
+      if (intentSec) intentSec.hidden = true;
+      await paintFirstRun(currentSession);
+    } finally {
+      if (go) go.disabled = false;
+    }
+  }
   // BEL-269：内存真值。心跳/重绘可能在存储回调之前就发生 —— 路由不能等一次异步读，
   // 否则跳过后的第一帧重绘会按「done=false」又回包屏。写成功先立内存，再落盘。
   let packsDoneMem = false;
@@ -1444,24 +1529,33 @@ export function bootShell() {
 
   async function paintFirstRun(session) {
     const sec = $('firstrun-packs');
+    const intentSec = $('firstrun-intent');
     // 每一次判定都从「还没定」开始 —— show() 靠 `firstRunScreen !== 'packs'` 决定判完之后
     // 要不要露首页；留着上一次的 'packs' 会在这次判定失败（元素不在）时把首页一直藏着。
     firstRunScreen = '';
     if (!sec) return;
-    if (!session) { sec.hidden = true; firstRunScreen = 'login'; paintPacksPending(); return; }
+    if (!session) {
+      sec.hidden = true;
+      if (intentSec) intentSec.hidden = true;
+      firstRunScreen = 'login';
+      paintPacksPending();
+      return;
+    }
     // 默认勾选读系统语言（getUILanguage），不是「对方的语言」。
     let ui = 'en';
     try { ui = FirstRun.baseCode(chrome.i18n.getUILanguage()); } catch (_) { ui = 'en'; }
-    // BEL-362 P0-6：先并行读存储标记（packsDone / packsSkipped / onboardingSeen / 已选语言），
+    // BEL-362 P0-6：先并行读存储标记（packsDone / packsSkipped / onboardingSeen / firstRunIntent / 已选语言），
     // 已完成首启且非跳过/管理/下载态时直接放行首页，不在冷启首屏前阻塞 await probePacks()。
     let done = false;
     let skipped = false;
     let seen = false;
-    [, done, skipped, seen] = await Promise.all([
+    let intentChosen = '';
+    [, done, skipped, seen, intentChosen] = await Promise.all([
       loadPackSelection(ui),
       readPacksDone(),
       readPacksSkipped(),
       readObSeen(),
+      readFirstRunIntent(),
     ]);
     if (done && !skipped && !packsManage && packPhase !== 'done'
         && packPhase !== 'downloading' && packPhase !== 'waiting') {
@@ -1476,6 +1570,7 @@ export function bootShell() {
       });
       if (firstRunScreen !== 'packs') {
         sec.hidden = true;
+        if (intentSec) intentSec.hidden = true;
         paintPacksPending();
         return;
       }
@@ -1493,6 +1588,26 @@ export function bootShell() {
       try { await writePacksDone(); } catch (_) {}
       done = true;
     }
+    // BEL-441 方案 B：全新登录后尚未选过场景、未装好/未跳过语音包时，先出屏 1.5 场景先导，
+    // 避免想用 Safari 网页/YouTube 翻译的用户被 45MB 语音包硬墙挡死。
+    if (intentSec && !packsManage && FirstRun.shouldShowIntent({
+      loggedIn: !!session,
+      onboardSeen: seen,
+      intentChosen: !!intentChosen,
+      packsDone: done,
+      packsSkipped: skipped,
+      packsReady: packsReadyNow(),
+    })) {
+      firstRunScreen = 'intent';
+      sec.hidden = true;
+      retireBootPrep();
+      hideAllSections(document);
+      intentSec.hidden = false;
+      paintPacksPending();
+      paintIntentChrome();
+      return;
+    }
+    if (intentSec) intentSec.hidden = true;
     firstRunScreen = firstRunScreenFor({
       session: !!session,
       packsDone: done,
@@ -2951,10 +3066,11 @@ export function bootShell() {
       try { await switchP; } catch (_) { /* 失败已清槽，状态行会说没领到 */ }
     }
     const claimP = session ? autoClaimGrant().catch(() => { /* 领不到不挡首屏 */ }) : Promise.resolve();
+    activeClaimP = claimP;
     if (session) await hydrateSignedInHome(session);
     else { try { await paintFirstRun(session); } catch (_) {} }
-    // paintFirstRun 非 packs 时只判定、不揭屏；这里把首页露出来（屏 2 由它自己露）。
-    if (session && firstRunScreen !== 'packs') {
+    // paintFirstRun 非 packs/intent 时只判定、不揭屏；这里把首页露出来（屏 1.5 / 屏 2 由它自己露）。
+    if (session && firstRunScreen !== 'packs' && firstRunScreen !== 'intent') {
       retireBootPrep();
       showOnlySection(document, 'signed-in');
     }
@@ -3090,7 +3206,7 @@ export function bootShell() {
     // 首屏让位（#532）：**不看 firstRunScreen，因为它可能还没被算出**（横幅由原生状态
     // 推送先画，早于 show()）。判据直接读事实：没登录 ⇒ 屏 1（只有登录）；
     // 已登录但屏 2 在场 ⇒ 资源包。2026-10-01 模拟器实测：不让位时这张横幅把首屏整屏占满。
-    const firstRunActive = !currentSession || firstRunScreen === 'packs';
+    const firstRunActive = !currentSession || firstRunScreen === 'packs' || firstRunScreen === 'intent';
     if (away || (browserSideOk && !ios) || extBannerDone || onboardIntent === 'listen' || firstRunActive) { sec.hidden = true; collapseExtPanel(); syncReview(); paintSysBanner(); return; }
     // 引导进行中不挂横幅：引导第 3 屏本身就是这件事，两个一起显示会把同一句话
     // 一字不差地说两遍（2026-08-28 模拟器实测看到的，自动化断言看不出来 ——
@@ -3186,7 +3302,7 @@ export function bootShell() {
     // 首屏三段式（#532）：屏 1 / 屏 2 在场上时，这一张也**不许**在场 —— 三屏是独占的。
     // 2026-10-01 模拟器实测：屏 2 的截图上方挂着这张（iOS「翻译」App 那三步 +「我已设好」），
     // 与屏 2 的内容挤在同一页 —— R1b 那次只收掉了 Safari 扩展横幅，漏了这张同族的。
-    const firstRun = firstRunScreen === 'login' || firstRunScreen === 'packs';
+    const firstRun = firstRunScreen === 'login' || firstRunScreen === 'packs' || firstRunScreen === 'intent';
     const away = firstRun || !$('review-view').hidden || !$('app-drive').hidden || !$('app-listen').hidden
       || !$('app-docs').hidden || !$('app-settings').hidden;
     AppSysBanner.paint({
@@ -4256,6 +4372,9 @@ export function bootShell() {
   // 直接点那个真正的按钮 —— 同 AppSysBanner 的做法（见本文件下方 openReview 的桥）。
   // （未登录复习入口的监听随该入口一起退役，2026-10-01 #532）
   // 屏 2 的主按钮：下载 → 重探 → 前进；失败留在原地并说明原因（#532）。
+  if ($('intent-card-read')) $('intent-card-read').addEventListener('click', () => { intentPick = 'read'; paintIntentChrome(); });
+  if ($('intent-card-listen')) $('intent-card-listen').addEventListener('click', () => { intentPick = 'listen'; paintIntentChrome(); });
+  if ($('intent-go')) $('intent-go').addEventListener('click', () => { onIntentGo(); });
   if ($('packs-go')) $('packs-go').addEventListener('click', () => { onPacksGo(); });
   // BEL-269：失败后的备用出口（下载成功/进行中它都被 paintPackChrome 藏起来）。
   if ($('packs-skip')) $('packs-skip').addEventListener('click', () => { onPacksSkip(); });

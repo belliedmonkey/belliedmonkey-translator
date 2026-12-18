@@ -92,7 +92,15 @@ function Popup() {
   const [due, setDue] = useState('');
   const [asrNote, setAsrNote] = useState(null);   // null = 走 iframe 派生默认
   const [busy, setBusy] = useState(false);        // 翻译按钮：内容脚本往返期间锁住
+  const [qsBusy, setQsBusy] = useState(false);    // BEL-441：未配置速启卡在途锁
   const [siteBusy, setSiteBusy] = useState(false);// 收录开关：写入在途期间锁住
+  const vaultAvail = useMemo(() => VaultPull.isAvailable(), []);
+  const freeProvider = useMemo(() => {
+    try { return (Registry.providers() || []).find((p) => p && p.needsKey === false) || null; } catch (_) { return null; }
+  }, []);
+  const grantCapable = useMemo(() => {
+    try { return !!Registry.grant(); } catch (_) { return false; }
+  }, []);
   const [toast, setToast] = useState('');
   const toastTimer = useRef(null);
 
@@ -173,9 +181,20 @@ function Popup() {
     : (typeof LearnGrant !== 'undefined'
       ? LearnGrant.popupRow(s, { t, pinnedModel: grantPinnedModel() })
       : null);
-  const setupNote = setup
-    ? { text: t('popup_need_setup', '还没配好翻译引擎 —— 点这里去设置页，一把 key 就能配好。') }
-    : (grantRow ? { text: grantRow.text } : null);
+  // BEL-441 方案 B：未配置态升级为 #popup-quickstart 速启卡，#setup-note 退居已配置态的额度警示行（如余额低/改错模型）。
+  const setupNote = setup ? null : (grantRow ? { text: grantRow.text } : null);
+  // BEL-441：常驻免费额度剩余进度条（已配置且正在使用免费额度时可见；读本地缓存，绝不阻塞首帧）。
+  const onGrant = !setup && s.provider === 'grant';
+  const quotaPct = useMemo(() => {
+    if (!onGrant) return null;
+    const b = s.grantBalance;
+    if (b && Number(b.limitUsd) > 0) {
+      const left = Math.max(0, Number(b.limitUsd) - Number(b.spentUsd || 0));
+      return Math.max(0, Math.min(100, Math.round((left / Number(b.limitUsd)) * 100)));
+    }
+    return 100;
+  }, [onGrant, s.grantBalance]);
+  const quotaLow = quotaPct !== null && quotaPct <= 20;
 
   // 首次运行入口。extObSeen 是**流程标记，不是配置标记**（test/ext-ob-seen.test.js
   // 钉着全仓只有这里读它）：任何一次「以后再设置」都会写它，设置页的「重看引导」
@@ -260,6 +279,49 @@ function Popup() {
   function goSettingsAndClose() {
     try { chrome.runtime.openOptionsPage(); } catch (_) {}
     window.close();
+  }
+  function openGrantSettings() {
+    try { window.open(chrome.runtime.getURL('options/options.html') + '#grant', '_blank'); } catch (_) {
+      try { chrome.runtime.openOptionsPage(); } catch (__) {}
+    }
+    window.close();
+  }
+  // BEL-441 方案 B：弹窗主按钮 —— Safari 先尝试同步宿主 App 免费额度，命中即就地切到可翻译态；
+  // 未命中或非 Safari 直接送往设置页 #grant 领取免费 AI 额度。
+  async function onQuickGrant() {
+    if (qsBusy) return;
+    setQsBusy(true);
+    try {
+      if (vaultAvail) {
+        const res = await VaultPull.hydrate({
+          force: true,
+          writeSettings: async (patch) => {
+            for (const k of Object.keys(patch)) await SettingsStore.set(k, patch[k]);
+            return true;
+          },
+        });
+        if (res && res.hydrated) {
+          showToast(t('popup_vault_synced', '已自动同步大肚猴 App 引擎'));
+          return;
+        }
+      }
+      if (grantCapable) openGrantSettings();
+      else goSettingsAndClose();
+    } finally {
+      setQsBusy(false);
+    }
+  }
+  // BEL-441 方案 B 次级兜底：仅当本 flavor 注册表存在免 key 通道时可见，1 点启用并立刻翻译本页。
+  async function onQuickFree() {
+    if (qsBusy || !freeProvider) return;
+    setQsBusy(true);
+    try {
+      await SettingsStore.set('provider', freeProvider.id);
+      await SettingsStore.set('engineChosen', true);
+      await onTranslate();
+    } finally {
+      setQsBusy(false);
+    }
   }
   function openTab(url) {
     try { window.open(url, '_blank'); } catch (_) {}
@@ -450,6 +512,53 @@ function Popup() {
         style={{ display: setupNote ? 'block' : 'none' }}
         onClick={setupNote ? goSettingsAndClose : undefined}
       >{setupNote ? setupNote.text : ''}</div>
+
+      {/* BEL-441 方案 B：未配置态速启卡 —— 主按钮始终优先免费 AI 额度（Safari 先同步 App），
+           免 key 直译作为次级退路；严守 hidden 纪律（常驻挂载）。 */}
+      <div className="section qs-card" id="popup-quickstart" hidden={!setup}>
+        <p className="qs-title" id="qs-title">
+          {grantCapable
+            ? t('popup_qs_title_grant', '开启免费 AI 双语翻译')
+            : t('popup_qs_title_key', '配好翻译引擎，开始双语阅读')}
+        </p>
+        <p className="qs-desc" id="qs-desc">
+          {vaultAvail && grantCapable
+            ? t('popup_qs_desc_safari', '已在大肚猴 App 登录？点下方自动同步免费 AI 额度，无需二次登录或填 Key。')
+            : (grantCapable
+              ? t('popup_qs_desc_grant', '免费 AI 额度由服务端提供，登录即可开翻，无需自己申请 API Key。')
+              : t('popup_qs_desc_key', '前往设置页填一把 API Key 即可开始翻译网页与视频字幕。'))}
+        </p>
+        <button className="btn-primary qs-btn" id="btn-qs-grant" type="button" disabled={qsBusy} onClick={onQuickGrant}>
+          {vaultAvail && grantCapable
+            ? t('popup_qs_btn_sync_grant', '同步 App / 开启免费 AI 额度')
+            : (grantCapable
+              ? t('popup_qs_btn_claim_grant', '领取免费 AI 额度开始翻译')
+              : t('popup_qs_btn_open_settings', '去设置页配好引擎 →'))}
+        </button>
+        <button className="btn-secondary qs-btn" id="btn-qs-free" type="button"
+          hidden={!freeProvider} disabled={qsBusy} onClick={onQuickFree}>
+          {t('popup_qs_btn_free_try', '先用免费直译试一下本页')}
+        </button>
+        <button className="qs-link" id="btn-qs-key" type="button" onClick={goSettingsAndClose}>
+          {t('popup_qs_link_byok', '已有 API Key？去设置页填写 →')}
+        </button>
+      </div>
+
+      {/* BEL-441：常驻免费额度剩余进度条（已配置且正在使用免费额度时可见）。 */}
+      <button className={'section quota-strip' + (quotaLow ? ' low' : '')} id="grant-quota-strip"
+        type="button" hidden={!onGrant} onClick={openGrantSettings}>
+        <span className="quota-strip-head">
+          <span className="quota-strip-label">{t('popup_quota_label', '免费 AI 额度')}</span>
+          <span className="quota-strip-pct" id="grant-quota-pct">
+            {quotaPct === 0
+              ? t('popup_quota_empty', '已用尽 · 点此继续')
+              : t('popup_quota_left_pct', '剩余 {pct}%').replace('{pct}', String(quotaPct == null ? 100 : quotaPct))}
+          </span>
+        </span>
+        <span className="quota-strip-track" aria-hidden="true">
+          <span className="quota-strip-fill" style={{ width: `${quotaPct == null ? 100 : quotaPct}%` }} />
+        </span>
+      </button>
 
       {/* 复习入口。到期为 0 时这一行仍然显示（只是没有计数）—— 藏起来会让整个功能
            无从发现。计数不用 action badge：service worker 在 Safari iOS 上会死，

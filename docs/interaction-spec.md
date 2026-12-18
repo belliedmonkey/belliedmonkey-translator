@@ -2904,5 +2904,16 @@ App（iPhone / iPad / Mac）与浏览器扩展（桌面 Chrome / Firefox / Safar
 | **4b. 窄屏子页「返回」箭头** | `#settings-subpage-back` 左侧渲染 `<span className="back-chev" aria-hidden="true">‹</span>`，保持可访问名仍为「返回」、字号 `17px`、命中区 `≥ 44pt`、不破坏 BEL-334/335 光学位移。 | 宽屏不显示 `#settings-subpage-head`（使用 `#settings-wide-crumb` 与 `#settings-page-back`）。 | 同宽屏规则。 |
 | **4c. 首页「今天待复习」入首屏** | `< 720px` 下收紧 `#signed-in` 纵向节奏（状态行、空 `.heroes-need` 零底距、两张主角卡保持 J15 等高常量 `204px`、`.today` 按钮统一 `≥ 44pt`），`393×852` 首屏完整容纳「今天待复习」卡且不触底栏安全区。 | `≥ 720px` 保持双列并排 `220px` 主角卡与 ≥ 44pt 触控 CTA。 | `≥ 720px` 保持双列并排 `220px` 主角卡与 30px 指针 CTA。 |
 
+## 首启场景先导与扩展弹窗免费额度直通（BEL-441 方案 B · 2026-12-18）
+
+唯一断点 **`720px`**，覆盖全部三形态（窄 `< 720px` iPhone / 分屏 / 窄窗；宽 · iPad `≥ 720px` 触控；宽 · Mac 与桌面扩展 `≥ 720px` 指针）：
+
+| 面与控件 | 窄（`< 720px`） | 宽 · iPad（`≥ 720px` 触控） | 宽 · Mac / 扩展弹窗（`≥ 720px` 指针） |
+|---|---|---|---|
+| **App 屏 1.5 场景先导（`#firstrun-intent`）** | 仅对全新首次登录且尚未选过场景、尚未完成/跳过/就绪语言包的用户展示；单列堆叠两张场景卡（默认选中「🌐 网页 & YouTube 双语翻译 · 0 MB 10 秒就绪」，次选「🎙️ 实时听译 & 屏幕字幕 · 约 45 MB」），整屏仅底部 `#intent-go` 一个填色主按钮（严守 R6），命中区 `≥ 44pt`。选网页/YouTube 时强制 `AppVault.sync({ force: true })`、写入 `listenPacksSkipped=1` 进入首页并直达 Safari 启用页；选听译时进入 `#firstrun-packs` 下载语音包。 | 双列并排（`grid-template-columns: 1fr 1fr`），触控命中区 `≥ 44pt`，**不依赖 hover**，选中态以边框 + 浅暖底色明示。 | 同宽版双列布局；`@media (hover: hover)` 提供指针悬停边框高亮，不改变触控逻辑。 |
+| **扩展弹窗未配置速启卡（`#popup-quickstart`）** | 弹窗固定 `320px` 宽（手机/窄视口）：主按钮 `#btn-qs-grant` 为实心陶土色「同步 App 免费 AI 额度 / 领取免费 AI 额度」（Safari 优先静默 `VaultPull.hydrate`，命中则 1 点即刻切入「翻译本页」）；次按钮 `#btn-qs-free` 仅在注册表存在免 key 通道时显示「先用免费直译试译本页」（写入 `engineChosen: true` 并直接触发本页翻译）；底部细链接 `#btn-qs-key` 进设置页填自有 API Key。 | 同 `320px` 触控尺寸，按钮最小高度 `44px`，无 hover 依赖。 | 桌面弹窗 `380px` 宽，保持同一层级（免费 AI 额度主按钮第一、免费直译次级兜底）。 |
+| **扩展弹窗常驻免费额度进度条（`#grant-quota-strip`）** | 当已配置且当前引擎为免费额度（`provider === 'grant'`）时常驻顶栏下方，显示剩余百分比进度条（`< 20%` 转陶土警示色），点击直达设置页 `#grant`；仅读本地缓存并在超 10 分钟时后台静默刷新，绝不阻塞首帧。 | 同规则。 | 同规则，支持指针 hover 态。 |
+
+
 
 

@@ -4655,5 +4655,77 @@
   },
   "options_vault_sync_empty": {
     "message": "앱에 사용 가능한 엔진 설정이 아직 없습니다. 먼저 앱을 열어 로그인하세요."
+  },
+  "firstrun_intent_title": {
+    "message": "어떤 기능부터 시작할까요?"
+  },
+  "firstrun_intent_lede": {
+    "message": "로그인과 함께 무료 AI 크레딧이 이미 지급되었습니다."
+  },
+  "firstrun_intent_read_badge": {
+    "message": "0 MB · 10초 준비"
+  },
+  "firstrun_intent_read_title": {
+    "message": "웹페이지 & 영상 이중 자막"
+  },
+  "firstrun_intent_read_desc": {
+    "message": "음성 팩 다운로드 없이 Safari 확장만 켜면 바로 무료 AI 번역을 사용할 수 있습니다."
+  },
+  "firstrun_intent_listen_badge": {
+    "message": "약 45 MB"
+  },
+  "firstrun_intent_listen_title": {
+    "message": "실시간 통역 & 화면 자막"
+  },
+  "firstrun_intent_listen_desc": {
+    "message": "기기 내 음성 인식과 오프라인 낭독 팩을 내려받아 대화와 오디오를 실시간 번역합니다."
+  },
+  "firstrun_intent_go_read": {
+    "message": "Safari에서 번역 켜기 →"
+  },
+  "firstrun_intent_go_listen": {
+    "message": "다음: 음성 팩 선택 →"
+  },
+  "firstrun_intent_note": {
+    "message": "두 기능 모두 홈 화면에서 언제든 다시 로그인 없이 전환할 수 있습니다."
+  },
+  "popup_qs_title_grant": {
+    "message": "무료 AI 이중 번역 시작하기"
+  },
+  "popup_qs_title_key": {
+    "message": "번역 엔진 설정 후 시작하기"
+  },
+  "popup_qs_desc_safari": {
+    "message": "앱에 이미 로그인하셨나요? 아래 버튼으로 무료 AI 크레딧을 바로 동기화하세요."
+  },
+  "popup_qs_desc_grant": {
+    "message": "로그인만으로 API 키 없이 무료 AI 번역을 시작할 수 있습니다."
+  },
+  "popup_qs_desc_key": {
+    "message": "설정에서 API 키를 입력하면 웹페이지와 영상 자막을 번역할 수 있습니다."
+  },
+  "popup_qs_btn_sync_grant": {
+    "message": "앱 동기화 / 무료 AI 시작"
+  },
+  "popup_qs_btn_claim_grant": {
+    "message": "무료 AI 크레딧 받기"
+  },
+  "popup_qs_btn_open_settings": {
+    "message": "설정에서 엔진 구성 →"
+  },
+  "popup_qs_btn_free_try": {
+    "message": "무료 즉시 번역으로 이 페이지 먼저 체험"
+  },
+  "popup_qs_link_byok": {
+    "message": "API 키가 있나요? 설정에 입력 →"
+  },
+  "popup_quota_label": {
+    "message": "무료 AI 크레딧"
+  },
+  "popup_quota_empty": {
+    "message": "소진됨 · 계속하기"
+  },
+  "popup_quota_left_pct": {
+    "message": "{pct}% 남음"
   }
 }
