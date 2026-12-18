@@ -2886,8 +2886,8 @@ export function bootShell() {
     try { if (typeof AppListen !== 'undefined' && AppListen.open) AppListen.open('conv'); } catch (_) {}
   }
 
-  // Hydrate avatar, local counts, and engine status before revealing #signed-in so
-  // the first painted Home frame has final geometry without a post-reveal shift.
+  // Hydrate avatar, local counts, engine status, and Home Hero entries before revealing
+  // #signed-in so the first painted Home frame has final geometry without a post-reveal shift.
   async function hydrateSignedInHome(session) {
     const dn = LearnAuth.displayName(session);
     $('who').textContent = dn;
@@ -2896,6 +2896,9 @@ export function bootShell() {
       paintFirstRun(session).catch(() => {}),
       paintCounts().catch(() => {}),
       paintEngineStatus().catch(() => {}),
+      (typeof AppListen !== 'undefined' && AppListen && AppListen.readyEntry
+        ? AppListen.readyEntry(1200).catch(() => {})
+        : Promise.resolve()),
     ]);
   }
 
