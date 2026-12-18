@@ -484,6 +484,43 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
      relays (`api.belliedmonkey.cc` global / `api.belliedmonkey.com` china + `?src=other`),
      with zero third-party vendor brand strings in `dist-china/`.
 
+10. **Direct On-Device `OrtSession` TTS Backend for Commercial-Clean Thai (`MakHam Paradee`) and Single-Sentence `Kokoro-zh-en` (2026-12-18 已评审通过 · 用户批准，BEL-414).**
+    The host app's on-device offline TTS (`MTDeviceSpeech` in `app/native/speech-bridge.swift`,
+    backed by `app/native/ort-tts.swift`) links `onnxruntime.framework` directly via its
+    vendored `module onnxruntime` (zero new binary dependencies, zero added app-bundle
+    size) to serve two on-device neural TTS models under the existing `mtSpeech` protocol
+    (`returnsAudio: false`, PCM never crosses the JS bridge):
+    - **Commercial-Clean Thai (`type: 'paradee'`, `MT_DEVICE_TTS_MODELS` `lang: 'th'`):**
+      replaces the non-commercial `CC-BY-NC 4.0` `vits-mms-tha` (`100.3 MB` zip) with
+      `MakHam Paradee` (`paradee-thai-int8-bel414-v1.zip`, `7.50 MB`, Apache-2.0 weights
+      and FastThaiG2P lexicon, CC-BY-4.0 dataset attribution in `NOTICE`). Swift performs
+      zero-dependency Thai text normalization (numerals, currency, percentages, time,
+      abbreviations, `ๆ` maiyamok) and minimum-word DP Viterbi lexicon segmentation with
+      word-boundary spaces (`24 kHz`, `RTF 0.028–0.035`, `< 30 MB` peak RAM).
+    - **Single-Sentence `Kokoro-zh-en` (`type: 'kokoro'`, `zh` / `en` sharing existing `kokoro-zh-en.zip`):**
+      eliminates four deterministic `SherpaOnnxC 1.13.8` / bridge defects with **zero**
+      extra download bytes:
+      (a) language-aware voice selection (`sid = 3` `zf_001` when `lang == "zh"` or text
+      contains CJK; `sid = 0` `af_maple` for pure English);
+      (b) zero-dependency ZH/EN/mixed frontend text normalization (superscript powers,
+      Chinese years/percentages/numbers, English currency/decimals/percentages, Roman
+      numerals, CamelCase & acronym spacing);
+      (c) single-sentence `OrtSession` synthesis (up to 450 tokens per pass, splitting
+      only long paragraphs at punctuation with minimum chunk floor) to eliminate
+      `sherpa-onnx`'s micro-chunking collapse on 1–3 leading CJK characters before
+      English terms;
+      (d) dictionary-first `lexicon-us-en.txt` (178,401 entries, zero illegal `\U+025a`
+      `ɚ`) + morphological inflection (`-s/-es/-ed/-ing/-ly/-er/-est`) + compound split,
+      with hot-fixed `SherpaOnnxC` (`sid = 3/0`, bundled `phone/date/number-zh.fst`,
+      `en-gb` for pure EN) retained strictly as graceful fallback for rare OOV or load
+      errors.
+    - **Memory & Compliance Invariants (`SYS-4`):** at most **one** Kokoro `OrtSession`
+      instance (`dir = "kokoro-zh-en"`, shared by `zh` & `en`) may be resident in RAM;
+      `Paradee` (`< 30 MB` RAM) is evicted on iOS `didReceiveMemoryWarningNotification`
+      alongside idle TTS engines. Both models download exclusively through our dual-domain
+      relays (`api.belliedmonkey.cc` global / `api.belliedmonkey.com` china + `?src=other`)
+      with build-pinned SHA-256 verification and zero vendor brand strings in `dist-china/`.
+
 ### 2.5 文档翻译 — uploaded documents, one page at a time (核心约束 — do not break)
 
 Added 2026-09-11 (第九期, `docs/learning-design.md` §9.7). The user asked for PDF /

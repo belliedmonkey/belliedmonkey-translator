@@ -1684,9 +1684,10 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       '"req"',
       '"text"', '"conf"', '"alts"', '"t0"', '"t1"', '"range_quality"', '"exact"', '"unavailable"', '"range_unavailable"', '"dictation"', '"langs"', '"id"', '"lang"', '"rate"', '"models"', '"dir"', '"model"',
       '"tokens"', '"dataDir"', '"files"', '"path"', '"url"', '"sha256"', '"size"',
-      // 引擎类型（2026-10-03，高质量语音）：清单里的 `type` 值与 Kokoro 多出来的字段名 ——
-      // 都是**协议值**（清单字段），不是文案。
-      '"vits"', '"kokoro"', '"voices"', '"dictDir"', '"lexicon"', '"kokoroLang"', '","',
+      // 引擎类型（2026-10-03，高质量语音；2026-12-18 BEL-414 Paradee 泰语 + Kokoro FST 回退）：
+      // 清单里的 `type` 值、FST 文件名与 Kokoro 字段名 —— 都是**协议值**，不是文案。
+      '"vits"', '"kokoro"', '"paradee"', '"voices"', '"dictDir"', '"lexicon"', '"kokoroLang"', '","',
+      '"phone-zh.fst"', '"date-zh.fst"', '"number-zh.fst"',
       // 后台续传（2026-10-04）：会话标识 + 下载失败的协议码（offline/http/sha/load）。
       // 界面只认码，人话在 JS 侧用既有 i18n 键拼 —— 真机上那句 Error Domain=… 就是从
       // 「reason 送 String(describing: error)」漏出去的。

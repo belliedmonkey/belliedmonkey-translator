@@ -46,15 +46,21 @@ var MT_KOKORO_PACK = {
 };
 var MT_DEVICE_TTS_MODELS = [
   {
-    lang: 'th', dir: 'vits-mms-tha', type: 'vits', dataDir: '',
-    model: 'model.onnx', tokens: 'tokens.txt',
+    // BEL-414（2026-12-18 商用干净离线泰语 TTS）：MakHam Paradee INT8（Apache-2.0 权重 + FastThaiG2P
+    // Apache-2.0 62k 词典 + CC-BY-4.0 数据集署名），7.50 MB zip 替代禁商用 CC-BY-NC vits-mms-tha（100.3 MB）。
+    // 原生经 app/native/ort-tts.swift 直推 onnxruntime（24 kHz、RTF 0.027–0.035、< 30 MB 内存、0 OOV）。
+    lang: 'th', dir: 'paradee-thai', type: 'paradee', dataDir: '',
+    model: 'model.int8.onnx', tokens: 'config.json', lexicon: 'thai-lexicon.tsv',
     files: [{
-      path: 'vits-mms-tha.zip', size: 105167496,
-      sha256: '26ee310a040d3444a9240ba3591b0bee7b316ba9cbd6da9de6e582db97089250',
+      path: 'paradee-thai-int8-bel414-v1.zip', size: 7868020,
+      sha256: '4ff5f453552de4c72026b4042d6b0d9afe6c8d09c8dcbc82e42b1cc93e8e7292',
       url: {
-        // BEL-433：global 走国际中继 api.belliedmonkey.cc（实测 302）；china 留 api.belliedmonkey.com。
-        global: MT_MODEL_RELAY_GLOBAL + 'vits-mms-tha.zip',
-        china: MT_MODEL_RELAY + 'vits-mms-tha.zip',
+        global: MT_MODEL_RELAY_GLOBAL + 'paradee-thai-int8-bel414-v1.zip',
+        china: MT_MODEL_RELAY + 'paradee-thai-int8-bel414-v1.zip',
+      },
+      urlAlt: {
+        global: MT_MODEL_RELAY_GLOBAL + 'paradee-thai-int8-bel414-v1.zip?src=other',
+        china: MT_MODEL_RELAY + 'paradee-thai-int8-bel414-v1.zip?src=other',
       },
     }],
   },
@@ -65,43 +71,21 @@ var MT_DEVICE_TTS_MODELS = [
     files: [MT_KOKORO_PACK],
   },
   {
-    lang: 'en', dir: 'kokoro-zh-en', type: 'kokoro', kokoroLang: 'en-us',
+    lang: 'en', dir: 'kokoro-zh-en', type: 'kokoro', kokoroLang: 'en-gb',
     model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: 'espeak-ng-data',
     voices: 'voices.bin', dictDir: 'dict', lexicon: 'lexicon-us-en.txt,lexicon-zh.txt',
     files: [MT_KOKORO_PACK],
   },
-  // ── 泰语朗读：**暂时没有默认离线包**（2026-10-04 用户裁定按保守处理）────────────
-  // 我们打过、也托管过 `vits-mms-tha`（Meta MMS-TTS），但它权重是 **CC-BY-NC 4.0（禁商用）**
-  // ⇒ 不能当成可上架的默认分发包，也不进构建。**已从两处托管与这张清单里摘掉**（附件在
-  // `.local/device-models/` 留着，将来换到许可干净的模型时可直接用）。
-  // 泰语朗读因此回落到**系统语音**（`tts_device_lang_fallback` 那行会在界面上具名说明）——
-  // 这条路径许可干净、且本来就有。
-  // 商用候选（2026-10-04 查证）：**没有** —— MMS / F5-Thonburian 都是 NC；MeloTTS 是 MIT 但不含泰语；
-  // Piper 官方没有泰语声；sherpa-onnx 的 #3028 也仍把泰语列为缺失。找到许可干净、体积可接受的
-  // 泰语模型后再按 Kokoro 那套（打包 → 双托管 → sha256/尺寸 → 中国版地址表 → verify:model-urls）替换。
-  //
-  // ── 泰语朗读（2026-10-04 用户拍板：**不再把 CC-BY-NC 的 vits-mms-tha 当正式默认包**）──────
-  // 目标换成 ModelScope 达摩院 `iic/speech_sambert-hifigan_tts_waan_Thai_16k`
-  // （SAMBERT + HiFi-GAN、发音人 waan、16 kHz、**Apache 2.0**、resource.zip 248 MB）。
-  //
-  // **但它今天进不了这条流程 —— 卡在三点（都实测过，不是推测）**：
-  //   ① 仓库里**一个 `.onnx` 都没有**（199 个文件：`.pth` 权重 sambert 162.8 MB + hifigan 865.6 MB、
-  //      `.scm` 词典、yaml/conf、festival 资源，外加 resource.zip 248 MB）⇒ 这是 PyTorch 的
-  //      **DAMO pipeline** 模型，而设备端朗读走的是 sherpa-onnx（只吃 ONNX）。
-  //   ② sherpa-onnx 的 TTS 家族只有 vits / matcha / kokoro / kitten / supertonic / pocket / zipvoice，
-  //      **没有 SAMBERT+HiFi-GAN**；它是「声学 + 声码器」**两段式**，不是端到端单图 ⇒ 即使导出了 ONNX，
-  //      也得先在原生侧写一套两段式推理（或把它推给 sherpa-onnx 上游）—— 那是工程，不是配置。
-  //   ③ 它的 pipeline 包装是 Linux/Python（同族中文模型写明 pipeline 只支持 Linux），本机跑不了。
-  // ⇒ 泰语朗读此刻回落**系统语音**（`tts_device_lang_fallback` 会在行上具名说明）。
-  //    真要换上：先做 ONNX 导出 + 两段式运行时，再按 Kokoro 那套接（打包 → 双托管 → sha256/尺寸 →
-  //    中国版地址表 → verify:model-urls）。许可证届时按 **Apache 2.0** 记。
 ];
 
-// 给原生的形状：url 按 flavor 解开成一个字符串（原生不认 flavor）。
+// 给原生的形状：url / urlAlt 按 flavor 解开成一个字符串（原生不认 flavor）。
 function mtDeviceTtsModelsFor(flavor) {
   const f = flavor === 'china' ? 'china' : 'global';
   return MT_DEVICE_TTS_MODELS.map((m) => Object.assign({}, m, {
-    files: m.files.map((x) => Object.assign({}, x, { url: typeof x.url === 'string' ? x.url : x.url[f] })),
+    files: m.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
   }));
 }
 

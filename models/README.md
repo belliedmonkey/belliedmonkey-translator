@@ -58,6 +58,7 @@
 | [Silero VAD v5（2.2 MB 直替 v4）](vad-silero-v5.md) | VAD · 端侧实时听译语音检测 | 设备本机（`sherpa-onnx` ONNX，2.21 MB） | MIT | `adopted` | 2026-12-18 |
 | [TEN VAD（324 KB / 127 KB INT8）](ten-vad.md) | VAD · 候选超轻量语音检测 | 设备本机（`sherpa-onnx` ONNX，324 KB / 127 KB） | Apache-2.0 | `rejected` | 2026-12-18 |
 | [Smart Turn v3.2 BM12（9.80 MB 全 12 语 INT8 ONNX）](smart-turn-v3.md) | 语义轮次检测（End-of-Turn，全 12 语） | 设备本机（`onnxruntime` INT8，9.80 MB） | BSD-2-Clause · 语料 CC-BY-4.0 / CC0-1.0 | `spike` | 2026-12-18 |
+| [MakHam Paradee 泰语离线 TTS（7.5 MB + FastThaiG2P）](tts-thai-makham-paradee.md) | TTS · 端侧离线泰语朗读（24 kHz） | 设备本机（`onnxruntime` INT8，7.50 MB zip） | 权重与词典 Apache-2.0 · 语料 CC-BY-4.0（OmniVoice 合成） | `adopted` | 2026-12-18 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 
