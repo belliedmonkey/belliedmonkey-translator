@@ -47,7 +47,8 @@ describe('telemetry registry — 白名单是唯一登记处', () => {
     // BEL-342（2026-12-05）：+grant_receipt / +grant_companion ⇒ 41→43。BEL-290 四事件 props 钉值不变。
     // 2026-12-07：+listen_rescue_obs ⇒ 43→44（救援路径旁证；不合入前仍是提案登记）。
     // t1217u：+translate_req ⇒ 44→45。
-    eq(Object.keys(cfg.EVENTS).length, 45);
+    // BEL-446 W5.1（2026-12-18）：+vault_pull / +packs_skip ⇒ 45→47。
+    eq(Object.keys(cfg.EVENTS).length, 47);
     eq(cfg.EVENTS.setup_apply_ok.surface.join(','), 'ext_settings,app_feature,onboard');
     eq(cfg.EVENTS.setup_apply_ok.wrote.join(','), 'none,any');
     eq(cfg.EVENTS.setup_apply_ok.replaced.join(','), 'none,grant');
@@ -110,6 +111,13 @@ describe('telemetry registry — 白名单是唯一登记处', () => {
     eq(e.rem_mismatch_seen.join(','), 'true,false');
     eq(e.punct_final_n.join(','), '0,1,2,3_plus');
     eq(e.rescue_lead_n.join(','), '0,1,2,3_plus');
+  });
+
+  test('BEL-446 W5.1：vault_pull 与 packs_skip 闭枚举白名单', () => {
+    eq(Object.keys(cfg.EVENTS.vault_pull).join(','), 'result');
+    eq(cfg.EVENTS.vault_pull.result.join(','), 'ok,empty,err');
+    eq(Object.keys(cfg.EVENTS.packs_skip).join(','), 'reason');
+    eq(cfg.EVENTS.packs_skip.reason.join(','), 'user_skip,fail_skip,os_below_min');
   });
 });
 

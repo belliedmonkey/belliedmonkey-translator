@@ -951,6 +951,20 @@
         "3_plus"
       ]
     },
+    "vault_pull": {
+      "result": [
+        "ok",
+        "empty",
+        "err"
+      ]
+    },
+    "packs_skip": {
+      "reason": [
+        "user_skip",
+        "fail_skip",
+        "os_below_min"
+      ]
+    },
     "telemetry_off": {}
   },
   "limits": {

@@ -1146,6 +1146,11 @@ export function bootShell() {
         try { await writePacksDone({ skipped: true }); } catch (_) {}
         try {
           if (typeof MTTelemetry !== 'undefined' && MTTelemetry.track) {
+            MTTelemetry.track('packs_skip', { reason: 'user_skip' });
+          }
+        } catch (_) {}
+        try {
+          if (typeof MTTelemetry !== 'undefined' && MTTelemetry.track) {
             MTTelemetry.track('onboarding_done', { surface: 'app', result: 'web_only', step: 'firstuse' });
           }
         } catch (_) {}
@@ -2881,6 +2886,11 @@ export function bootShell() {
       persist: () => writePacksDone({ skipped: true }),
       enterHome: async () => { await dismissPacksAfterDone(); },
     });
+    try {
+      if (typeof MTTelemetry !== 'undefined' && MTTelemetry.track) {
+        MTTelemetry.track('packs_skip', { reason: 'fail_skip' });
+      }
+    } catch (_) {}
   }
 
   // BEL-226/268 失败 code 的归一化（download → download_<stage>）在 pack-unit.js。

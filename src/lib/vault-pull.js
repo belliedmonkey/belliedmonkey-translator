@@ -180,6 +180,18 @@ function defaultWrite(patch) {
 
 const READ_KEYS = ['provider', 'apiKey', 'apiBaseUrl', 'apiModel', 'apiKeyOwner', 'engineChosen', 'grantTail', 'targetLang', 'uiLang'].concat(REQ_KEYS);
 
+function trackVaultPull(result, trackFn) {
+  try {
+    if (typeof trackFn === 'function') {
+      trackFn('vault_pull', { result });
+      return;
+    }
+    if (typeof MTTelemetry !== 'undefined' && MTTelemetry && typeof MTTelemetry.track === 'function') {
+      MTTelemetry.track('vault_pull', { result });
+    }
+  } catch (_) {}
+}
+
 export async function hydrate(opts) {
   const o = opts || {};
   const read = o.readSettings || (() => defaultRead(READ_KEYS));
@@ -195,13 +207,23 @@ export async function hydrate(opts) {
     return { ok: false, hydrated: false, reason: 'native_unavailable' };
   }
   const snap = await pullNative({ sendNative: o.sendNative, retryDelayMs: o.retryDelayMs });
-  if (!snap.ok) return { ok: false, hydrated: false, reason: snap.code || 'native_err' };
-  if (snap.empty) return { ok: true, hydrated: false, empty: true, reason: 'empty' };
+  if (!snap.ok) {
+    trackVaultPull('err', o.track);
+    return { ok: false, hydrated: false, reason: snap.code || 'native_err' };
+  }
+  if (snap.empty) {
+    trackVaultPull('empty', o.track);
+    return { ok: true, hydrated: false, empty: true, reason: 'empty' };
+  }
 
   const patch = buildPatch(snap, cur, { force: !!o.force, providers, needsSetup: needsSetupFn, now: o.now });
-  if (!patch) return { ok: true, hydrated: false, reason: 'invalid_snapshot' };
+  if (!patch) {
+    trackVaultPull('err', o.track);
+    return { ok: true, hydrated: false, reason: 'invalid_snapshot' };
+  }
 
   await write(patch);
+  trackVaultPull('ok', o.track);
   try {
     if (typeof MTTelemetry !== 'undefined' && MTTelemetry && typeof MTTelemetry.track === 'function') {
       MTTelemetry.track('engine_set', { provider: patch.provider });
