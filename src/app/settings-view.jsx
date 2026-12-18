@@ -1454,7 +1454,12 @@ export default function SettingsView() {
     paintRatePct();
     try {
       if (typeof RequestShape !== 'undefined' && RequestShape.prefetchOpenRouterCatalog) {
-        RequestShape.prefetchOpenRouterCatalog();
+        const tr = (typeof LearnNotes !== 'undefined' && LearnNotes.resolveConfig)
+          ? LearnNotes.resolveConfig(cur)
+          : { provider: cur.provider || '', baseUrl: cur.apiBaseUrl || '', model: cur.apiModel || '' };
+        if (!RequestShape.isOpenRouterRequest || RequestShape.isOpenRouterRequest(tr.baseUrl, tr.provider)) {
+          RequestShape.prefetchOpenRouterCatalog(null, { model: String(tr.model || '').trim() });
+        }
       }
     } catch (_) {}
     // `!== false`：默认开，且不需要往存储里播种默认值（见 src/app/driving-model.js 同款读法）。
@@ -1849,11 +1854,17 @@ export default function SettingsView() {
       const targetLang = (typeof AppTargetLang !== 'undefined' && AppTargetLang.resolve)
         ? AppTargetLang.resolve({ targetLang: $('target-lang').value, uiLang: uiLangNow.current }, (typeof navigator !== 'undefined' && navigator.language) || '')
         : ($('target-lang').value || 'zh-CN');
+      const testProv = $('notes-provider').value;
+      const testBase = $('notes-base-url').value.trim();
+      const testModel = $('notes-model').value.trim();
+      if (typeof RequestShape !== 'undefined' && RequestShape.ensureOpenRouterCatalog) {
+        await RequestShape.ensureOpenRouterCatalog(testBase, testProv, testModel);
+      }
       const r = await EngineTest.translation({
-        provider: $('notes-provider').value,
+        provider: testProv,
         apiKey: $('notes-api-key').value.trim(),
-        baseUrl: $('notes-base-url').value.trim(),
-        model: $('notes-model').value.trim(),
+        baseUrl: testBase,
+        model: testModel,
         targetLang,
         surface: 'setup_fields',
       });

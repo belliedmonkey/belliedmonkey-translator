@@ -450,12 +450,19 @@ var RequestShape = (() => {
   }
 
   function readOnce() {
-    return storageGet(ADV_KEYS.concat(OWNER_KEYS), {}).then((res) => {
+    const keys = ADV_KEYS.concat(OWNER_KEYS, [OPENROUTER_CATALOG_STORAGE_KEY, OPENROUTER_POLICY_KEY]);
+    return storageGet(keys, {}).then((res) => {
+      const r = res || {};
       // 读失败/超时 = 空 = 「用户什么都没设」= 最小必要集。安全方向。
-      try { _prefs = normalizePrefs(res || {}); } catch (_) { _prefs = {}; }
+      try { _prefs = normalizePrefs(r); } catch (_) { _prefs = {}; }
       const owners = {};
-      for (const k of OWNER_KEYS) owners[k] = String((res || {})[k] == null ? '' : (res || {})[k]);
+      for (const k of OWNER_KEYS) owners[k] = String(r[k] == null ? '' : r[k]);
       _owners = Object.freeze(owners);
+      try { hydrateStoredOpenRouterCatalog(r[OPENROUTER_CATALOG_STORAGE_KEY]); } catch (_) {}
+      try {
+        const mp = String(r[OPENROUTER_POLICY_KEY] == null ? '' : r[OPENROUTER_POLICY_KEY]).trim();
+        _mirroredOpenRouterPolicy = mp || null;
+      } catch (_) { _mirroredOpenRouterPolicy = null; }
       return _prefs;
     });
   }
@@ -472,7 +479,8 @@ var RequestShape = (() => {
 
   try {
     chrome.storage.onChanged.addListener((changes) => {
-      if (ADV_KEYS.concat(OWNER_KEYS).some((k) => k in changes)) refresh();
+      const watch = ADV_KEYS.concat(OWNER_KEYS, [OPENROUTER_CATALOG_STORAGE_KEY, OPENROUTER_POLICY_KEY]);
+      if (watch.some((k) => k in changes)) refresh();
     });
   } catch (_) { /* 无 chrome（测试/Node）时不装监听 */ }
 
@@ -573,27 +581,178 @@ var RequestShape = (() => {
   // 把表里的推理片段合并进请求体。只有一条形状差异需要翻译（见下），其余原样带过去。
   // 白名单在 registry.test.js 那一侧钉住 —— 这里不做校验，是因为运行时悄悄丢掉一个
   // 字段比发出去更难查：发错了服务端会说话，丢掉了没有任何一方会说话。
-  // ─── BEL-320：翻译路径的 OpenRouter 推理开关 ────────────────────────────
+  // ─── BEL-320 / BEL-443：翻译路径的 OpenRouter 推理开关 ──────────────────
   // 面向翻译，默认关闭。按现网 GET /api/v1/models 的 reasoning 字段分流：
   //   mandatory:false → reasoning.enabled:false
-  //   mandatory:true  → reasoning.effort:"low"（不可发 enabled:false / effort:"none"）
-  // 目录拉取失败时用下面这份公开目录快照（2026-12-03，无 key 的 GET，不是付费探针）。
+  //   mandatory:true  → 从 supported_efforts 选最低允许档位（minimal→low→medium→high→xhigh→max，
+  //                     缺省 low；不可发 enabled:false / effort:"none"）
+  // 精简映射持久化到 chrome.storage.local[orReasoningCatalog]（全量约 12 KB），供扩展内容脚本、
+  // Mac #quick、App 冷启动零热路径网络请求直接命中；iOS 系统划词扩展（MTTranslateExt）通过
+  // AppVault / ExtVault 镜像当前模型的单条策略（openRouterReasoningPolicy = "<model>=<policy>"）。
+  // 离线或首次未拉取时退回下方公开目录快照（2026-12-18，无 key 的 GET，零品牌词以过中国合规门）。
   // 用户打开开关后不发本开关的关闭/降档片段；能力表里已有的实测推理片段仍照常合并。
   const OPENROUTER_CATALOG_URL = 'https://openrouter.ai/api/v1/models';
+  const OPENROUTER_CATALOG_STORAGE_KEY = 'orReasoningCatalog';
+  const OPENROUTER_POLICY_KEY = 'openRouterReasoningPolicy';
+  const OPENROUTER_CATALOG_TTL_MS = 6 * 60 * 60 * 1000;
+  const OPENROUTER_UNKNOWN_COOLDOWN_MS = 5 * 60 * 1000;
+  const OPENROUTER_EFFORT_ORDER = Object.freeze(['minimal', 'low', 'medium', 'high', 'xhigh', 'max']);
+  const OPENROUTER_VALID_POLICIES = Object.freeze(['off'].concat(OPENROUTER_EFFORT_ORDER));
   const OPENROUTER_REASONING_FALLBACK = Object.freeze({
     'deepseek/deepseek-v4.1-flash': Object.freeze({
+      mandatory: false, default_enabled: true,
+      supported_efforts: Object.freeze(['max', 'high', 'low', 'none']),
+    }),
+    'deepseek/deepseek-v4.1-flash-1214': Object.freeze({
+      mandatory: false, default_enabled: true,
+      supported_efforts: Object.freeze(['max', 'high', 'low', 'none']),
+    }),
+    'deepseek/deepseek-v4.1-flash-1017': Object.freeze({
+      mandatory: false, default_enabled: true,
+      supported_efforts: Object.freeze(['max', 'high', 'low', 'none']),
+    }),
+    'deepseek/deepseek-v4-flash': Object.freeze({
+      mandatory: false,
+      supported_efforts: Object.freeze(['xhigh', 'high', 'none']),
+    }),
+    'deepseek/deepseek-v4-flash-0731': Object.freeze({
       mandatory: false, default_enabled: true,
       supported_efforts: Object.freeze(['max', 'high', 'low', 'none']),
     }),
     'qwen/qwen3.7-flash': Object.freeze({
       mandatory: false, default_enabled: true,
     }),
+    'qwen/qwen3.7-plus': Object.freeze({
+      mandatory: false, default_enabled: true,
+    }),
     'z-ai/glm-5.3-flash': Object.freeze({
       mandatory: true, default_enabled: true,
       supported_efforts: Object.freeze(['max', 'high', 'low']),
     }),
+    'z-ai/glm-5.3': Object.freeze({
+      mandatory: true, default_enabled: true,
+      supported_efforts: Object.freeze(['max', 'high', 'low']),
+    }),
+    'z-ai/glm-5.4': Object.freeze({
+      mandatory: true, default_enabled: true,
+      supported_efforts: Object.freeze(['max', 'high', 'low']),
+    }),
+    'minimax/minimax-m3.1-flash': Object.freeze({
+      mandatory: true,
+      supported_efforts: Object.freeze(['max', 'xhigh', 'high', 'medium', 'low']),
+    }),
+    'minimax/minimax-m3': Object.freeze({
+      mandatory: false,
+    }),
   });
-  let _openRouterCatalog = null;   // id → {mandatory, ...}；null = 尚未摄入现网目录
+  let _openRouterCatalog = null;        // idLower → {mandatory, policy, ...}；null = 尚未摄入/加载目录
+  let _openRouterCatalogTs = 0;         // 目录更新时间戳（ms）
+  let _openRouterPrefetchInFlight = null;
+  let _mirroredOpenRouterPolicy = null; // 仅 MTTranslateExt __mtSeed 传入："<modelLower>=<policy>" 或 "<policy>"
+
+  function normalizeOpenRouterPolicy(v) {
+    const s = String(v == null ? '' : v).trim().toLowerCase();
+    return OPENROUTER_VALID_POLICIES.indexOf(s) >= 0 ? s : null;
+  }
+
+  function policyFromReasoning(r) {
+    if (!r || typeof r !== 'object') return null;
+    if (r.policy) {
+      const p = normalizeOpenRouterPolicy(r.policy);
+      if (p) return p;
+    }
+    if (r.mandatory === false) return 'off';
+    if (r.mandatory === true) {
+      if (Array.isArray(r.supported_efforts) && r.supported_efforts.length) {
+        const lower = r.supported_efforts.map((x) => String(x == null ? '' : x).trim().toLowerCase());
+        for (const eff of OPENROUTER_EFFORT_ORDER) {
+          if (lower.indexOf(eff) >= 0) return eff;
+        }
+      }
+      return 'low';
+    }
+    return null;
+  }
+
+  function entryFromPolicy(policy) {
+    const p = normalizeOpenRouterPolicy(policy);
+    if (!p) return null;
+    if (p === 'off') return { mandatory: false, policy: 'off' };
+    return { mandatory: true, supported_efforts: [p], policy: p };
+  }
+
+  function fragmentFromPolicy(policy) {
+    const p = normalizeOpenRouterPolicy(policy);
+    if (!p) return null;
+    if (p === 'off') return { reasoning: { enabled: false } };
+    return { reasoning: { effort: p } };
+  }
+
+  function buildCompactOpenRouterMap(map) {
+    const out = {};
+    for (const k of Object.keys(map || {})) {
+      const p = policyFromReasoning(map[k]);
+      if (p) out[k] = p;
+    }
+    return out;
+  }
+
+  function hydrateStoredOpenRouterCatalog(stored) {
+    if (!stored || typeof stored !== 'object') return;
+    const rawMap = (stored.map && typeof stored.map === 'object') ? stored.map : null;
+    if (!rawMap) return;
+    const ts = Number(stored.ts) || 0;
+    const merged = Object.assign({}, _openRouterCatalog || {});
+    let count = 0;
+    for (const k of Object.keys(rawMap)) {
+      const id = String(k || '').trim().toLowerCase();
+      const entry = entryFromPolicy(rawMap[k]);
+      if (!id || !entry) continue;
+      // 本次会话现拉的条目更完整（带 supported_efforts）；仅在缺失或存储更新时覆写。
+      if (!merged[id] || ts > _openRouterCatalogTs) {
+        merged[id] = entry;
+      }
+      count++;
+    }
+    if (count > 0) {
+      _openRouterCatalog = merged;
+      if (ts > _openRouterCatalogTs) _openRouterCatalogTs = ts;
+    }
+  }
+
+  function lookupInOpenRouterMap(map, idLower) {
+    if (!map || !idLower) return null;
+    if (map[idLower]) return map[idLower];
+    const base = idLower.split(':')[0];
+    if (base !== idLower && map[base]) return map[base];
+    return null;
+  }
+
+  function parseMirroredOpenRouterPolicy(raw) {
+    const s = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (!s) return null;
+    const eqIdx = s.lastIndexOf('=');
+    if (eqIdx > 0) {
+      const model = s.slice(0, eqIdx).trim();
+      const policy = normalizeOpenRouterPolicy(s.slice(eqIdx + 1));
+      if (model && policy) return { model, policy };
+      return null;
+    }
+    const policy = normalizeOpenRouterPolicy(s);
+    return policy ? { model: '', policy } : null;
+  }
+
+  function mirroredOpenRouterPolicyFor(model, rawOverride) {
+    const parsed = parseMirroredOpenRouterPolicy(
+      rawOverride !== undefined ? rawOverride : _mirroredOpenRouterPolicy);
+    if (!parsed) return null;
+    if (!parsed.model) return parsed.policy;
+    const id = String(model == null ? '' : model).trim().toLowerCase();
+    if (!id) return null;
+    if (id === parsed.model) return parsed.policy;
+    if (id.split(':')[0] === parsed.model.split(':')[0]) return parsed.policy;
+    return null;
+  }
 
   function translationReasoningOn(prefs) {
     return prefs && String(prefs.reqTranslationReasoning || '').toLowerCase() === 'on';
@@ -606,57 +765,140 @@ var RequestShape = (() => {
     return String(providerId || '') === 'openrouter';
   }
 
-  function ingestOpenRouterCatalog(payload) {
+  function ingestOpenRouterCatalog(payload, opts) {
     const rows = payload && (payload.data || payload.models);
     if (!Array.isArray(rows)) return _openRouterCatalog;
     const map = Object.assign({}, _openRouterCatalog || {});
     for (const row of rows) {
       if (!row || typeof row !== 'object') continue;
-      const id = String(row.id || '').trim();
-      if (!id) continue;
       const r = row.reasoning;
       if (!r || typeof r !== 'object') continue;
-      map[id] = {
+      const policy = policyFromReasoning(r);
+      if (!policy) continue;
+      const entry = {
         mandatory: r.mandatory === true,
         default_enabled: r.default_enabled === true,
         supported_efforts: Array.isArray(r.supported_efforts) ? r.supported_efforts.slice() : undefined,
+        policy,
       };
+      const id = String(row.id || '').trim().toLowerCase();
+      if (id) map[id] = entry;
+      const slug = String(row.canonical_slug || '').trim().toLowerCase();
+      if (slug && slug !== id && !map[slug]) map[slug] = entry;
     }
     _openRouterCatalog = map;
+    _openRouterCatalogTs = Date.now();
+    if (!opts || opts.persist !== false) {
+      try {
+        if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local && chrome.storage.local.set) {
+          chrome.storage.local.set({
+            [OPENROUTER_CATALOG_STORAGE_KEY]: {
+              v: 1,
+              ts: _openRouterCatalogTs,
+              map: buildCompactOpenRouterMap(map),
+            },
+          });
+        }
+      } catch (_) { /* 持久化失败不阻断内存使用 */ }
+    }
     return _openRouterCatalog;
   }
 
-  function resetOpenRouterCatalog() { _openRouterCatalog = null; }
-
-  // 无 key 的公开目录拉取。失败保持快照/已摄入缓存，不抛。不是付费生成探针。
-  function prefetchOpenRouterCatalog(fetchFn) {
-    const f = fetchFn || (typeof fetch === 'function' ? fetch : null);
-    if (!f) return Promise.resolve(null);
-    return Promise.resolve(f(OPENROUTER_CATALOG_URL, { method: 'GET' })).then((res) => {
-      if (!res || res.ok === false) return null;
-      if (typeof res.json === 'function') return res.json();
-      return res;
-    }).then((data) => data ? ingestOpenRouterCatalog(data) : null).catch(() => null);
+  function resetOpenRouterCatalog() {
+    _openRouterCatalog = null;
+    _openRouterCatalogTs = 0;
+    _openRouterPrefetchInFlight = null;
+    _mirroredOpenRouterPolicy = null;
   }
 
-  function openRouterCatalogEntry(model) {
-    const id = String(model == null ? '' : model).trim();
+  function isOpenRouterCatalogFresh(wantModel) {
+    if (!_openRouterCatalog || _openRouterCatalogTs <= 0) return false;
+    const age = Date.now() - _openRouterCatalogTs;
+    if (age >= OPENROUTER_CATALOG_TTL_MS) return false;
+    if (!wantModel) return true;
+    if (lookupInOpenRouterMap(_openRouterCatalog, wantModel)) return true;
+    // 对未知/刚发布模型在 5 分钟冷却内不反复拉取，超过 5 分钟允许刷新一次以捕获新模型。
+    return age < OPENROUTER_UNKNOWN_COOLDOWN_MS;
+  }
+
+  // 无 key 的公开目录拉取（带 TTL、并发折叠与本地持久化）。失败保持快照/已摄入缓存，不抛。
+  function prefetchOpenRouterCatalog(fetchFn, opts) {
+    let f = fetchFn;
+    let o = opts;
+    if (f && typeof f === 'object' && typeof f !== 'function') { o = f; f = null; }
+    o = o || {};
+    const force = !!o.force;
+    const wantModel = String(o.model || '').trim().toLowerCase();
+    if (!force && isOpenRouterCatalogFresh(wantModel)) {
+      return Promise.resolve(_openRouterCatalog);
+    }
+    if (!force && _openRouterPrefetchInFlight) return _openRouterPrefetchInFlight;
+    const fn = f || (typeof fetch === 'function' ? fetch : null);
+    if (!fn) return Promise.resolve(null);
+    const p = Promise.resolve()
+      .then(() => ready())
+      .then(() => {
+        if (!force && isOpenRouterCatalogFresh(wantModel)) return _openRouterCatalog;
+        return Promise.resolve(fn(OPENROUTER_CATALOG_URL, { method: 'GET' })).then((res) => {
+          if (!res || res.ok === false) return null;
+          if (typeof res.json === 'function') return res.json();
+          return res;
+        }).then((data) => (data ? ingestOpenRouterCatalog(data) : null));
+      })
+      .catch(() => null)
+      .finally(() => { if (_openRouterPrefetchInFlight === p) _openRouterPrefetchInFlight = null; });
+    _openRouterPrefetchInFlight = p;
+    return p;
+  }
+
+  // 测试连接等单次入口前的有界等待：仅当 OpenRouter 且目录里尚无该模型时拉取，超时或失败不阻断。
+  function ensureOpenRouterCatalog(url, providerId, model, timeoutMs) {
+    if (!isOpenRouterRequest(url, providerId)) return Promise.resolve(null);
+    const m = String(model == null ? '' : model).trim();
+    if (openRouterCatalogEntry(m)) return Promise.resolve(_openRouterCatalog);
+    const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : 3000;
+    return new Promise((resolve) => {
+      let done = false;
+      const fin = (v) => { if (!done) { done = true; clearTimeout(t); resolve(v); } };
+      const t = setTimeout(() => fin(null), ms);
+      Promise.resolve(prefetchOpenRouterCatalog(null, { model: m })).then(fin, () => fin(null));
+    });
+  }
+
+  function openRouterCatalogEntry(model, storedOverride) {
+    const id = String(model == null ? '' : model).trim().toLowerCase();
     if (!id) return null;
-    const live = _openRouterCatalog || {};
-    if (live[id]) return live[id];
-    const base = id.split(':')[0];
-    if (base !== id && live[base]) return live[base];
-    if (OPENROUTER_REASONING_FALLBACK[id]) return OPENROUTER_REASONING_FALLBACK[id];
-    if (base !== id && OPENROUTER_REASONING_FALLBACK[base]) return OPENROUTER_REASONING_FALLBACK[base];
+    const liveHit = lookupInOpenRouterMap(_openRouterCatalog, id);
+    if (liveHit) return liveHit;
+    if (storedOverride && typeof storedOverride === 'object') {
+      const rawMap = (storedOverride.map && typeof storedOverride.map === 'object')
+        ? storedOverride.map : storedOverride;
+      const hit = lookupInOpenRouterMap(rawMap, id);
+      if (hit) return typeof hit === 'string' ? entryFromPolicy(hit) : hit;
+    }
+    const mirrored = mirroredOpenRouterPolicyFor(id);
+    if (mirrored) return entryFromPolicy(mirrored);
+    const fb = lookupInOpenRouterMap(OPENROUTER_REASONING_FALLBACK, id);
+    if (fb) return fb;
     return null;
   }
 
+  function openRouterReasoningPolicy(model, storedOverride) {
+    const entry = openRouterCatalogEntry(model, storedOverride);
+    return entry ? policyFromReasoning(entry) : null;
+  }
+
   // 根据目录条目构造关闭/降档片段。没有目录信息就不要猜，免得对不支持的模型发 400。
-  function openRouterReasoningFragment(model) {
+  function openRouterReasoningFragment(model, prefs) {
     const entry = openRouterCatalogEntry(model);
-    if (!entry) return null;
-    if (entry.mandatory === true) return { reasoning: { effort: 'low' } };
-    if (entry.mandatory === false) return { reasoning: { enabled: false } };
+    if (entry) {
+      const policy = policyFromReasoning(entry);
+      if (policy) return fragmentFromPolicy(policy);
+    }
+    if (prefs && prefs[OPENROUTER_POLICY_KEY]) {
+      const mp = mirroredOpenRouterPolicyFor(model, prefs[OPENROUTER_POLICY_KEY]);
+      if (mp) return fragmentFromPolicy(mp);
+    }
     return null;
   }
 
@@ -664,9 +906,10 @@ var RequestShape = (() => {
   // 自定义参数仍在 applyCustom 里最后合并，用户赢。
   function applyTranslationReasoningSwitch(body, o, shape, prefs) {
     if (!o || o.intent !== 'translate') return;
-    if (translationReasoningOn(prefs || _prefs)) return;
+    const p = prefs || _prefs;
+    if (translationReasoningOn(p)) return;
     if (!isOpenRouterRequest(o.url, o.providerId)) return;
-    applyReasoning(body, openRouterReasoningFragment(o.model), shape);
+    applyReasoning(body, openRouterReasoningFragment(o.model, p), shape);
   }
 
   function applyReasoning(body, frag, shape) {
@@ -1120,9 +1363,11 @@ var RequestShape = (() => {
     DEFAULT_TEMPERATURE, DEFAULT_MAX_OUT_TRANSLATION, TRANSLATION_MAX_TOKEN_PRESETS,
     UNKNOWN, ADV_KEYS, CLAMP, translateLang, starvedByReasoning, applyReasoning,
     requestedTranslationMax,
-    ingestOpenRouterCatalog, resetOpenRouterCatalog, prefetchOpenRouterCatalog, openRouterCatalogEntry, openRouterReasoningFragment,
+    ingestOpenRouterCatalog, resetOpenRouterCatalog, prefetchOpenRouterCatalog, ensureOpenRouterCatalog,
+    openRouterCatalogEntry, openRouterReasoningPolicy, openRouterReasoningFragment,
     applyTranslationReasoningSwitch, translationReasoningOn, isOpenRouterRequest,
-    OPENROUTER_CATALOG_URL, OPENROUTER_REASONING_FALLBACK,
+    OPENROUTER_CATALOG_URL, OPENROUTER_CATALOG_STORAGE_KEY, OPENROUTER_POLICY_KEY,
+    OPENROUTER_EFFORT_ORDER, OPENROUTER_REASONING_FALLBACK,
     // 设置页用 CUSTOM_FORBIDDEN 来告诉用户「哪些键会被忽略」。它必须是**同一份**常量 ——
     // 界面上说的和运行时做的不一致，比不说更糟。
     customFor, applyCustom, CUSTOM_FORBIDDEN,
