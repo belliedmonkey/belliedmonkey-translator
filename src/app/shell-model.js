@@ -773,8 +773,9 @@ export function bootShell() {
     AppDriving.paintStatic();
     AppDocs.paintStatic();
     paintAppEmptyState();
-    // 包未就绪横幅也跟着界面语言重画（它可能正好在切语言时挂着）。
+    // 包未就绪横幅与屏 1.5 场景先导也跟着界面语言重画。
     paintPacksPending();
+    paintIntentChrome();
     // 引擎状态行跟着每一次重绘走（它是唯一的前置条件说明位，判据 J07/J08）。
     paintEngineStatus().catch(() => {});
   }

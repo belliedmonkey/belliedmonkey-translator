@@ -306,24 +306,33 @@ function makePng(w, h) {
     if (calls.length !== before8) fail(`⑧ 发了 ${calls.length - before8} 次请求（应 0）`); else pass('⑧ 0 次请求');
     if (await ev(`!!document.getElementById('docv-page')`)) fail('⑧ 不该进阅读器');
 
-    // ⑨ 免费额度在用 → 图片在选文件那一刻就拦
-    console.log('⑨ 免费额度拦图片');
+    // ⑨ 免费额度在用：中国版（vision:false）在选文件那一刻即拦；国际版（BEL-442 W4b, vision:true）进页先弹 V1 确认卡且确认前 0 次请求
+    console.log(FLAVOR === 'china' ? '⑨ 中国版免费额度拦图片' : '⑨ 国际版免费额度图片 V1 确认卡');
     const TOKEN = 'bmg_verifydocsverifydocsverifydocs00000001';
-    await storageSet({ provider: 'grant', apiKey: TOKEN, grantTail: TOKEN.slice(-8), apiBaseUrl: '', apiModel: 'm' });
+    await storageSet({ provider: 'grant', apiKey: TOKEN, grantTail: TOKEN.slice(-8), apiBaseUrl: '', apiModel: 'qwen3.8-flash', grantVisionConsent: false });
     await reload();
     const priv9 = await ev(`(document.getElementById('docv-privacy') || {}).textContent || ''`);
     if (!/免费额度|free credit|中继|relay/i.test(priv9)) fail('⑨ 额度在用时隐私句没换成中继版'); else pass('⑨ 额度版隐私句在');
+    const PNG_GRANT = path.join(tmp, 'sample-grant.png');
+    fs.writeFileSync(PNG_GRANT, makePng(72, 48));
     const before9 = calls.length;
-    await upload(PNG);
+    await upload(PNG_GRANT);
     await sleep(1500);
-    const msg9 = await ev(`(document.getElementById('docv-msg')||{}).textContent || ''`);
-    if (!/免费额度|free credit/i.test(msg9)) fail('⑨ 没出现「免费额度不能识别图片」：' + msg9.slice(0, 80)); else pass('⑨ 拦截提示在');
-    if (calls.length !== before9) fail(`⑨ 发了 ${calls.length - before9} 次请求（应 0）`); else pass('⑨ 0 次请求');
-    const docs9 = JSON.parse(await ev(`DocStore.list().then(l => JSON.stringify(l.map(d => d.kind)))`));
-    if (docs9.includes('image') && docs9.filter((k) => k === 'image').length > 1) fail('⑨ 被拦的图片仍入库了');
-    else pass('⑨ 被拦的图片没入库（库里 ' + docs9.length + ' 份：' + docs9.join(',') + '）');
+    if (FLAVOR === 'china') {
+      const msg9 = await ev(`(document.getElementById('docv-msg')||{}).textContent || ''`);
+      if (!/免费额度|free credit/i.test(msg9)) fail('⑨ 没出现「免费额度不能识别图片」：' + msg9.slice(0, 80)); else pass('⑨ 拦截提示在');
+      if (calls.length !== before9) fail(`⑨ 发了 ${calls.length - before9} 次请求（应 0）`); else pass('⑨ 0 次请求');
+      const docs9 = JSON.parse(await ev(`DocStore.list().then(l => JSON.stringify(l.map(d => d.kind)))`));
+      if (docs9.includes('image') && docs9.filter((k) => k === 'image').length > 1) fail('⑨ 被拦的图片仍入库了');
+      else pass('⑨ 被拦的图片没入库（库里 ' + docs9.length + ' 份：' + docs9.join(',') + '）');
+    } else {
+      const hasConfirm = await ev(`!!document.getElementById('docv-vision-confirm') && !!document.getElementById('docv-vision-go') && !!document.getElementById('docv-vision-remember')`);
+      if (!hasConfirm) fail('⑨ 国际版免费额度打开图片未渲染 V1 确认卡（#docv-vision-confirm / #docv-vision-go / #docv-vision-remember）');
+      else pass('⑨ 国际版免费额度打开图片先弹出 V1 确认卡（含记住勾选与确认按钮）');
+      if (calls.length !== before9) fail(`⑨ 确认前发了 ${calls.length - before9} 次请求（应 0）`); else pass('⑨ 确认前 0 次请求（零字节出本机）');
+    }
 
-    await storageRemove(['provider', 'apiKey', 'apiBaseUrl', 'apiModel', 'grantTail', 'reqConcurrency']);
+    await storageRemove(['provider', 'apiKey', 'apiBaseUrl', 'apiModel', 'grantTail', 'grantVisionConsent', 'reqConcurrency']);
 
     // ── App 段：宿主 App 的同一份渲染器 + pdf.js 走 blob 路（D0 探针的那条）─────────
     console.log('App 段');

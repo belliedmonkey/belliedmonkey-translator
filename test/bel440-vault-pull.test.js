@@ -7,6 +7,7 @@ const { describe, test, ok, eq, deepEq } = require('./harness');
 const {
   patchSafariHandlerSwift,
   patchSafariManifestJson,
+  patchPbxprojSafariManifest,
 } = require('../scripts/sync-app-assets.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -141,6 +142,12 @@ describe('BEL-440 W2: Safari 原生补丁与权限隔离门禁', () => {
     ok(pm.permissions.includes('nativeMessaging'), 'Safari manifest 产物必须含 nativeMessaging');
     const twice = patchSafariManifestJson(patched.json);
     eq(twice.json, patched.json, '幂等');
+    const pbxSample = '\t\t043D7D3330D4C0150097B3E3 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = ../../../dist/manifest.json; sourceTree = "<group>"; };';
+    const pr1 = patchPbxprojSafariManifest(pbxSample);
+    ok(pr1.pbx.includes('path = manifest.json;') && !pr1.pbx.includes('../../../dist/manifest.json'), 'pbxproj 应将 manifest.json 指向 Shared (Extension)/manifest.json');
+    const pr2 = patchPbxprojSafariManifest(pr1.pbx);
+    eq(pr2.pbx, pr1.pbx, 'pbxproj manifest 补丁必须幂等');
+    ok(/^✗/.test(patchPbxprojSafariManifest('empty').note), '缺失 manifest 引用时必须响亮报错');
   });
 
   test('patchSafariHandlerSwift 注入单源 VaultNames + MTSafariVault 并幂等', () => {

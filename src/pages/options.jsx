@@ -8,7 +8,7 @@
 //   · CorpusDataSection（BEL-359：50MB 云配额条 + .mtlearn 导入导出 + 3 阶段拆分 + 缓存/全清）
 //   · 保留全部既有 DOM id 与 §10.4 hidden 纪律（全页常量挂载，切换只切 hidden）。
 
-import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import PageText from '../lib/i18n.js';

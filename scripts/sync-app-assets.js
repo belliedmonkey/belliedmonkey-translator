@@ -2315,7 +2315,15 @@ function patchSafariManifestJson(raw) {
   return { json: JSON.stringify(obj, null, 2) + '\n', note: 'nativeMessaging added' };
 }
 
-function patchSafariExtension(sharedDir) {
+function patchPbxprojSafariManifest(pbx) {
+  const localRe = /(\/\*\s*manifest\.json\s*\*\/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]*?)path\s*=\s*manifest\.json;/;
+  if (localRe.test(pbx)) return { pbx, note: 'pbxproj manifest already local' };
+  const extRe = /(\/\*\s*manifest\.json\s*\*\/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]*?)path\s*=\s*"?(?:\.\.\/)+dist(?:-china)?\/manifest\.json"?;/;
+  if (!extRe.test(pbx)) return { pbx, note: '✗ safari manifest: pbxproj 找不到 manifest.json 引用' };
+  return { pbx: pbx.replace(extRe, '$1path = manifest.json;'), note: 'pbxproj manifest repointed to Shared (Extension)/manifest.json' };
+}
+
+function patchSafariExtension(sharedDir, opts) {
   const appRoot = path.dirname(sharedDir);
   const extShared = path.join(appRoot, 'Shared (Extension)');
   if (!fs.existsSync(extShared)) return 'safari ext: no Shared (Extension), skipped';
@@ -2324,17 +2332,41 @@ function patchSafariExtension(sharedDir) {
   if (fs.existsSync(handlerFile)) {
     const before = fs.readFileSync(handlerFile, 'utf8');
     const r = patchSafariHandlerSwift(before);
-    if (!/^✗/.test(r.note) && r.swift !== before) fs.writeFileSync(handlerFile, r.swift);
+    if (/^✗/.test(r.note)) return r.note;
+    if (r.swift !== before) fs.writeFileSync(handlerFile, r.swift);
     notes.push(r.note);
   } else {
-    notes.push('✗ safari ext: no SafariWebExtensionHandler.swift');
+    return '✗ safari ext: no SafariWebExtensionHandler.swift';
   }
-  const manifestFile = path.join(extShared, 'Resources', 'manifest.json');
-  if (fs.existsSync(manifestFile)) {
-    const before = fs.readFileSync(manifestFile, 'utf8');
+  const copiedManifest = path.join(extShared, 'Resources', 'manifest.json');
+  if (fs.existsSync(copiedManifest)) {
+    const before = fs.readFileSync(copiedManifest, 'utf8');
     const r = patchSafariManifestJson(before);
-    if (!/^✗/.test(r.note) && r.json !== before) fs.writeFileSync(manifestFile, r.json);
+    if (/^✗/.test(r.note)) return r.note;
+    if (r.json !== before) fs.writeFileSync(copiedManifest, r.json);
     notes.push('manifest ' + r.note);
+  } else {
+    // safari-web-extension-converter 默认不拷扩展资源，pbxproj 直接指向 ../../../dist[-china]/manifest.json。
+    // 为保证 Chrome/Firefox 产物与源码 manifest.json 零改动（绝不引入 nativeMessaging 权限弹窗），
+    // 在 Shared (Extension)/manifest.json 生成 Safari 专属副本并把 pbxproj 的 manifest.json 引用指向它。
+    const distDir = (opts && opts.distDir) || path.join(ROOT, (opts && opts.flavor === 'china') ? 'dist-china' : 'dist');
+    const srcManifest = path.join(distDir, 'manifest.json');
+    if (!fs.existsSync(srcManifest)) return `✗ safari manifest: 找不到源 ${path.relative(ROOT, srcManifest)}`;
+    const r = patchSafariManifestJson(fs.readFileSync(srcManifest, 'utf8'));
+    if (/^✗/.test(r.note)) return r.note;
+    const dstManifest = path.join(extShared, 'manifest.json');
+    if (!fs.existsSync(dstManifest) || fs.readFileSync(dstManifest, 'utf8') !== r.json) {
+      fs.writeFileSync(dstManifest, r.json);
+    }
+    notes.push('safari manifest ' + r.note);
+    const xcodeproj = fs.readdirSync(appRoot).find((d) => d.endsWith('.xcodeproj'));
+    const pbxPath = xcodeproj ? path.join(appRoot, xcodeproj, 'project.pbxproj') : '';
+    if (!pbxPath || !fs.existsSync(pbxPath)) return '✗ safari manifest: 找不到 project.pbxproj';
+    const pbxBefore = fs.readFileSync(pbxPath, 'utf8');
+    const pr = patchPbxprojSafariManifest(pbxBefore);
+    if (/^✗/.test(pr.note)) return pr.note;
+    if (pr.pbx !== pbxBefore) fs.writeFileSync(pbxPath, pr.pbx);
+    notes.push(pr.note);
   }
   return notes.join(' · ');
 }
@@ -2425,7 +2457,7 @@ function main() {
         ? loud(proj, 'translate ext', patchExtensionFiles(shared, TRANSLATE_EXT_SPEC, { appSrc: SRC })) + ' · '
           + loud(proj, 'translate ext', patchExtensionTarget(shared, TRANSLATE_EXT_SPEC))
         : 'translate ext: 无 iOS App target，跳过';
-      const safariExt = loud(proj, 'safari ext', patchSafariExtension(shared));
+      const safariExt = loud(proj, 'safari ext', patchSafariExtension(shared, { flavor: bridgeFlavor }));
       console.log(`  ✓ ${proj}: 资源已灌入 · ViewController ${vc} · ${bridge} · ${safariExt} · ${widget} · ${transExt} · Info.plist ${plists} · ${dlg} · pbxproj ${patchPbxproj(shared)} · ${loud(proj, 'sherpa package', patchSwiftPackage(shared))} · ${patchChinaCompileFlag(shared)} · ${patchEntitlements(shared, { directMacos })} · ios-storyboard ${hasIOS ? patchIosWebViewStoryboard(path.dirname(shared)) : 'skip'} · storyboard ${patchMacWindow(shared)} · ${patchMacMenu(shared)} · ${patchAppIcon(shared)}`);
       touched++;
     }
@@ -2456,5 +2488,5 @@ module.exports = {
   patchWidgetTarget, patchExtensionTarget, WIDGET_SPEC, patchWidgetFiles, patchExtensionFiles,
   EMBED_PLUGINS, EMBED_EXTENSIONKIT, TRANSLATE_EXT_SPEC, appBundleId, stripExtensionTarget, openUrlHosts, patchDelegates, DELEGATE_PATCHES,
   httpAllowlist, httpBridgeTemplate, patchHttpBridgeSwift,
-  patchSafariExtension, patchSafariHandlerSwift, patchSafariManifestJson,
+  patchSafariExtension, patchSafariHandlerSwift, patchSafariManifestJson, patchPbxprojSafariManifest,
 };

@@ -933,14 +933,15 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
    紧贴下面的包列表（build 78 用户截图里就剩两个空小方框）。颜色只走共享 token，不写裸 hex。 */
 :where(#firstrun-packs) .packs-langs { display: flex; flex-direction: column; gap: 14px; margin: 0 0 18px; }
 
-/* BEL-441 方案 B：屏 1.5 场景先导（窄 <720px 单列 / 宽 ≥720px 双列，iPad 触控 ≥44pt 无 hover 依赖） */
+/* BEL-441 方案 B：屏 1.5 场景先导（窄 <720px 单列 / 宽 ≥720px 双列，iPad 触控 ≥44pt 无 hover 依赖）。
+   按钮内用块级排版而不是 flex-direction:column，规避 WebKit RenderButton 在 CSS Grid 1fr 折行时
+   错误沿用单行固有高度导致底部字贴边的问题。 */
 #firstrun-intent { display: flex; flex-direction: column; gap: 14px; }
-#firstrun-intent .intent-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 4px 0 6px; }
+#firstrun-intent .intent-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 4px 0 6px; }
 #firstrun-intent button.intent-card {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
-  text-align: left; padding: 16px; min-height: 44px; width: 100%;
+  display: block; text-align: left; padding: 16px 16px 18px; min-height: 44px; width: 100%; height: auto;
   border-radius: 16px; background: var(--card-bg); color: var(--fg);
-  border: 1.5px solid var(--line); cursor: pointer;
+  border: 1.5px solid var(--line); cursor: pointer; vertical-align: top;
 }
 #firstrun-intent button.intent-card.active {
   border-color: var(--accent);
@@ -954,13 +955,13 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 #firstrun-intent .intent-badge.neutral {
   background: color-mix(in srgb, var(--text-secondary) 14%, transparent); color: var(--text-secondary);
 }
-#firstrun-intent .intent-card-title { font-size: 1rem; font-weight: 700; color: var(--fg); line-height: 1.35; }
-#firstrun-intent .intent-card-desc { font-size: 0.85rem; font-weight: 400; color: var(--text-secondary); line-height: 1.45; }
+#firstrun-intent .intent-card-title { display: block; margin-top: 8px; font-size: 1rem; font-weight: 700; color: var(--fg); line-height: 1.35; }
+#firstrun-intent .intent-card-desc { display: block; margin-top: 6px; font-size: 0.85rem; font-weight: 400; color: var(--text-secondary); line-height: 1.45; }
 #firstrun-intent #intent-go { width: 100%; min-height: 48px; }
 #firstrun-intent #intent-note { text-align: center; margin: 0; }
 @media (min-width: 720px) {
-  #firstrun-intent .intent-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
-  #firstrun-intent button.intent-card { padding: 18px; }
+  #firstrun-intent .intent-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  #firstrun-intent button.intent-card { padding: 18px 18px 20px; }
 }
 @media (hover: hover) {
   #firstrun-intent button.intent-card:hover { border-color: var(--accent); }

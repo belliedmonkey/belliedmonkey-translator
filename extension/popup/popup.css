@@ -297,6 +297,10 @@ button:disabled, input:disabled, select:disabled {
    iPad 也报 fine，而它的主输入仍然是手指。放宽到 380 —— Chrome 弹窗上限 800，
    380 仍然是个弹窗不是一扇窗。 */
 html[data-device="desktop"], html[data-device="desktop"] body { width: 380px; }
+/* Chrome 弹窗硬上限 600px：常驻额度进度条 + 全部节同显时略收紧桌面卡片间距，避免底部主按钮被裁切。 */
+html[data-device="desktop"] .popup-header { padding: 12px 16px 10px; }
+html[data-device="desktop"] .section { margin: 0 14px 8px; }
+html[data-device="desktop"] .actions { padding: 2px 14px 12px; }
 
 /* BEL-441 方案 B：弹窗未配置速启卡与常驻免费额度进度条 */
 .qs-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
@@ -308,8 +312,8 @@ html[data-device="desktop"], html[data-device="desktop"] body { width: 380px; }
   font-size: 12px; color: var(--accent); text-align: center; text-decoration: underline;
 }
 .quota-strip {
-  display: flex; flex-direction: column; gap: 6px; width: calc(100% - 28px);
-  border: 0; padding: 10px 14px; cursor: pointer; text-align: left; font: inherit;
+  display: flex; flex-direction: column; gap: 5px; width: calc(100% - 28px);
+  border: 0; padding: 8px 14px; cursor: pointer; text-align: left; font: inherit;
 }
 .quota-strip-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
 .quota-strip-label { font-weight: 600; color: var(--text); }
