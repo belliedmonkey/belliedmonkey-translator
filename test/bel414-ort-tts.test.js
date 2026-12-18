@@ -78,6 +78,7 @@ describe('BEL-414 · 原生直推 OrtSession 接线与 SYS-4 内存不变量', (
     ok(/MTOrtTtsManager\.shared\.unloadKokoro\(\)/.test(BRIDGE), '缺回退 Sherpa 前卸载直推 Kokoro（违反 SYS-4）');
     ok(/phone-zh\.fst.*date-zh\.fst.*number-zh\.fst/.test(BRIDGE), 'Sherpa 回退路径缺 FST 挂载');
     ok(/MTKokoroFrontEnd\.speakerId\(text: text, lang: lang\)/.test(BRIDGE), 'Sherpa 回退路径缺语言感知 sid');
+    ok(!/let sid:\s*Int32\b/.test(BRIDGE), 'SherpaOnnxOfflineTtsWrapper.generateWithCallbackWithArg 的 sid 必须是 Swift Int，不能标 Int32');
   });
 
   test('ort-tts.swift 包含泰语 DP Viterbi G2P、中英前端 TN、sid=3/0 与 iOS 内存告警驱逐', () => {
@@ -85,6 +86,7 @@ describe('BEL-414 · 原生直推 OrtSession 接线与 SYS-4 内存不变量', (
     ok(/enum MTThaiTextNormalizer/.test(ORT), '缺泰语文本规范化器');
     ok(/final class MTThaiG2P/.test(ORT), '缺泰语 DP Viterbi G2P');
     ok(/enum MTKokoroTextNormalizer/.test(ORT), '缺 Kokoro 中英前端 TN');
+    ok(/\\b\(\[aApP\]\)\\\.\(\[mM\]\)\\\./.test(ORT), '缺英文 a.m./p.m. 规范化（避免 10 a.m. 读成 ten a, m）');
     ok(/final class MTKokoroFrontEnd/.test(ORT), '缺 Kokoro 单句词典前端');
     ok(/return \(lang == "zh" \|\| MTKokoroTextNormalizer\.hasCJK\(text\)\) \? 3 : 0/.test(ORT), 'sid=3/0 语言路由不符');
     ok(/didReceiveMemoryWarningNotification/.test(ORT), '缺 iOS 内存告警驱逐');

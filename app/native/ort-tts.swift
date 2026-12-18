@@ -758,6 +758,10 @@ enum MTKokoroTextNormalizer {
                 let yr = Int(ns.substring(with: m.range(at: 2))) ?? 2026
                 return "\(prep) \(yearToEn(yr))"
             }
+            // 11b. English clock meridiem ("10 a.m." -> "10 A M") so "." does not insert a pause or read "a" as schwa
+            s = replaceRegex(#"\b([aApP])\.([mM])\."#, in: s) { m, ns in
+                return "\(ns.substring(with: m.range(at: 1)).uppercased()) \(ns.substring(with: m.range(at: 2)).uppercased())"
+            }
         }
 
         // 12. Remaining numbers (comma & decimal & integer)
