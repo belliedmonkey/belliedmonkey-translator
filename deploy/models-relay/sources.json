@@ -48,6 +48,13 @@
       "default": { "china": "cn", "global": "intl" },
       "other": { "china": "intl", "global": "cn" },
       "response": "302"
+    },
+    "paradee-thai-int8-bel414-v1.zip": {
+      "kind": "tts",
+      "handle": "/models/paradee-thai-int8-bel414-v1.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
     }
   }
 }

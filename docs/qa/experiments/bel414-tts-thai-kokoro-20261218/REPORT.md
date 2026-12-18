@@ -104,3 +104,18 @@
 2. **推荐落地顺序（待用户审批后启动）**：
    - **立即可修（零架构改动、最小热修）**：在 `app/native/speech-bridge.swift` 中为 `kokoro-zh-en` 修复 `sid`（中文 `3` / 英文 `0`）并挂载 `phone-zh.fst,date-zh.fst,number-zh.fst` + `en` 侧传 `en-gb` 规避 `\U+025a`，立省 `-20 pp` MER。
    - **完整收官（需先审 `docs/domain-design.md`）**：在 `app/native/` 新增轻量原生直推 `OrtSession` TTS 后端，统一承载 **`Paradee` 泰语（`7.50 MB` zip，上传三源镜像与双域中继并写入 `app/device-models.config.js`）** 与 **单句无拆段 `Kokoro-zh-en`（零新增模型下载，含通用前端 TN）**，完成 Mac + 实体 iPhone `verify-app` 音画实录与双端合规门禁。
+
+---
+
+## 4. 生产 Swift 实装与原生复测收口（2026-12-18 用户审批后落地）
+
+在 `docs/domain-design.md` §2.4 Rule 10 签字落地后，已完成 `app/native/ort-tts.swift` 纯 Swift 直推 `onnxruntime.framework`（零新二进制、零 C 垫片）实装、`app/native/speech-bridge.swift` 接线（坚守 `SYS-4` 单 Kokoro 驱逐不变量并同步热修 `SherpaOnnx` 回退路径）、`app/device-models.config.js` 切换商用干净 `paradee-thai-int8-bel414-v1.zip`（`7,868,020 B`），并在 Apple Silicon 本机用生产 Swift 代码直接编译推理复测：
+
+- **生产 Swift `Paradee` 泰语实测**（Apple Silicon 单线程）：`th_tones` `88.4 ms`（`3.23 s`，`RTF = 0.027`）、`th_time` `140.6 ms`（`5.17 s`，`RTF = 0.027`）、`th_disc` `167.2 ms`（`5.90 s`，`RTF = 0.028`）；直接音频听检 `th_price.wav`（`ราคาทั้งหมด 3,500 บาท รวมภาษีมูลค่าเพิ่ม 7% แล้วครับ`）全句逐字清晰自然。
+- **生产 Swift `Kokoro-zh-en` 全量 M4 19 句实测**（同一 `SenseVoice v4` 口径，优于原型 `9.29%`）：
+  - **ALL (19)**：**`8.69%`**（`43/495`，较现网 `M0 34.95%` **`-26.26 pp`**）
+  - **ZH (5)**：**`5.88%`**（`10/170`，较现网 `21.18%` **`-15.30 pp`**）
+  - **EN (6)**：**`2.75%`**（`3/109`，较现网 `7.34%` **`-4.59 pp`**；`tts-lp-en-01` / `tts-sc-en-01` / `tts-tr-chat-en-01` / `tts-tr-num-en-01` 4/6 条 **`0.0%`**）
+  - **MIXED (8)**：**`13.89%`**（`30/216`，较现网 `59.72%` **`-45.83 pp`**）
+  - **NUM/TRAP (6)**：**`7.05%`**（`11/156`，较现网 `39.10%` **`-32.05 pp`**）
+- **跨平台编译与分发门禁**：`swiftc -typecheck` 双端通过（`iPhoneOS27.0.sdk` / `arm64-apple-ios16.4` + `MacOSX27.0.sdk` / `arm64-apple-macos13.3`）、`verify-model-urls --range` **24/24 PASS**、单测 **344 passed, 0 failed**、`check-boundary.js` **PASS**。

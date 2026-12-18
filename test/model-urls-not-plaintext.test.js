@@ -5,7 +5,7 @@
 // 门禁：
 //   - device-models.config.js 的 url/urlAlt 只许自家中继前缀：
 //     china 严格 api.belliedmonkey.com/models/（零 api.belliedmonkey.cc），
-//     global 已白名单条目（kokoro / vits-mms-tha / speechbrain-ecapa-12lang-v3 / silero_vad_v5 / sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4 / sherpa-onnx-whisper-small-8lang-bel413-v1）走 api.belliedmonkey.cc/models/。
+//     global 已白名单条目（kokoro / paradee-thai-int8-bel414-v1 / speechbrain-ecapa-12lang-v3 / silero_vad_v5 / sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4 / sherpa-onnx-whisper-small-8lang-bel413-v1）走 api.belliedmonkey.cc/models/。
 const fs = require('fs');
 const path = require('path');
 const { describe, test, ok, eq, loadSrc } = require('./harness');

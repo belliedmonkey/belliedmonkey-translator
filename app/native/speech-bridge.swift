@@ -2110,11 +2110,13 @@ final class MTDeviceSpeech {
             guard let attrs = try? fm.attributesOfItem(atPath: p.path), (attrs[.size] as? Int) == f.size else { return false }
         }
         guard !m.files.isEmpty else { return false }
-        // MMS-TTS 没有 espeak-ng-data（`dataDir` 为空串）—— 不要因此把它判成「没装」。
+        // Paradee（泰语）需要词典文件也在，半个模型等于没有；无 espeak-ng-data（dataDir 为空串）。
         let dataOk = m.dataDir.isEmpty || fm.fileExists(atPath: d.appendingPathComponent(m.dataDir).path)
+        let lexOk = m.type != "paradee" || m.lexicon.isEmpty || fm.fileExists(atPath: d.appendingPathComponent(m.lexicon).path)
         return fm.fileExists(atPath: d.appendingPathComponent(m.model).path)
             && fm.fileExists(atPath: d.appendingPathComponent(m.tokens).path)
             && dataOk
+            && lexOk
     }
 
     /// tts-state 同时带系统语音后端的可用语言（`system` / `systemLangs`），JS 的 `browser` 引擎据此决定走原生还是 WebKit。
@@ -2202,6 +2204,30 @@ final class MTDeviceSpeech {
 
     private func loadedLangs() -> [String] { models.values.filter { installed($0) }.map { $0.lang }.sorted() }
 
+    private func prepareBox(id: String, sampleRate: Double) -> MTSpeechChunkBox? {
+        let player: AVAudioPlayerNode
+        do { player = try self.ensurePlayer(rate: sampleRate) } catch {
+            DispatchQueue.main.async { self.emit?(["type": "tts-failed", "id": id, "reason": mtdlCode(error)]) }
+            return nil
+        }
+        let box = MTSpeechChunkBox(player: player, rate: sampleRate)
+        box.ttsStream = "tts-\(id)"
+        DispatchQueue.main.async { self.emit?(["type": "tts-debug", "id": id, "step": "player"]) }
+        box.onFirst = { [weak self] in MTAudioBridge.shared.muteInput = true; self?.emit?(["type": "tts-start", "id": id]) }
+        box.isCancelled = { [weak self] in self?.cancelled ?? true }
+        return box
+    }
+
+    private func finishBox(_ box: MTSpeechChunkBox, id: String, n: Int) {
+        DispatchQueue.main.async { self.emit?(["type": "tts-debug", "id": id, "step": "generated", "n": n]) }
+        box.finish { [weak self] in
+            guard let self else { return }
+            MTAudioBridge.shared.muteInput = false
+            guard self.currentId == id else { self.emit?(["type": "tts-debug", "id": id, "step": "stale"]); return }
+            self.emit?(["type": "tts-end", "id": id])
+        }
+    }
+
     func speak(_ body: [String: Any]) {
         guard let id = body["id"] as? String, let text = body["text"] as? String, let lang = body["lang"] as? String else { return }
 #if DEBUG
@@ -2215,6 +2241,54 @@ final class MTDeviceSpeech {
         currentId = id
         emit?(["type": "tts-debug", "id": id, "step": "speak"])
         queue.async { [self] in
+            let d = root.appendingPathComponent(m.dir, isDirectory: true)
+#if canImport(onnxruntime)
+            // BEL-414（domain-design §2.4 Rule 10）：Paradee 泰语（Apache-2.0 7.5 MB）直推 onnxruntime。
+            if m.type == "paradee" {
+                guard let box = self.prepareBox(id: id, sampleRate: 24000.0) else { return }
+                var totalN = 0
+                let ok = MTOrtTtsManager.shared.synthesizeParadee(
+                    dir: d, modelFile: m.model, configFile: m.tokens, lexiconFile: m.lexicon,
+                    text: text, speed: Float(rate),
+                    isCancelled: { [weak self] in self?.cancelled ?? true }
+                ) { chunk in
+                    totalN += chunk.count
+                    chunk.withUnsafeBufferPointer { ptr in
+                        if let base = ptr.baseAddress { box.schedule(base, chunk.count) }
+                    }
+                }
+                guard ok else {
+                    MTAudioBridge.shared.muteInput = false
+                    DispatchQueue.main.async { self.emit?(["type": "tts-failed", "id": id, "reason": "load"]) }
+                    return
+                }
+                self.finishBox(box, id: id, n: totalN)
+                return
+            }
+            // BEL-414：单句直推 Kokoro-zh-en（修 sid=3/0 + 前端 TN + 消除短中文开头塌缩与 \U+025a 丢音）。
+            // 硬 RSS 不变量（SYS-4）：直推装载前先驱逐 Sherpa 侧缓存，绝不同时驻留两份 Kokoro。
+            if m.type == "kokoro" {
+                for k in Array(loaded.keys) { loaded.removeValue(forKey: k) }
+                guard let box = self.prepareBox(id: id, sampleRate: 24000.0) else { return }
+                let outcome = MTOrtTtsManager.shared.synthesizeKokoro(
+                    dir: d, modelFile: m.model, tokensFile: m.tokens, voicesFile: m.voices, lexiconFiles: m.lexicon,
+                    lang: lang, text: text, speed: Float(rate),
+                    isCancelled: { [weak self] in self?.cancelled ?? true }
+                ) { chunk in
+                    chunk.withUnsafeBufferPointer { ptr in
+                        if let base = ptr.baseAddress { box.schedule(base, chunk.count) }
+                    }
+                }
+                switch outcome {
+                case .ok(let totalN):
+                    self.finishBox(box, id: id, n: totalN)
+                    return
+                case .fallbackToSherpa, .failed:
+                    // SYS-4：回退 SherpaOnnx 前必须先卸载直推 Kokoro，严守单 Kokoro 驻留上限。
+                    MTOrtTtsManager.shared.unloadKokoro()
+                }
+            }
+#endif
             let tts: SherpaOnnxOfflineTtsWrapper
             let loadKey = (m.type == "kokoro") ? m.dir : lang
             if let t = loaded[loadKey] { tts = t } else {
@@ -2225,13 +2299,10 @@ final class MTDeviceSpeech {
                 if m.type == "kokoro" {
                     for k in Array(loaded.keys) where k != loadKey { loaded.removeValue(forKey: k) }
                 }
-                let d = root.appendingPathComponent(m.dir, isDirectory: true)
                 let model: SherpaOnnxOfflineTtsModelConfig
+                var ruleFsts = ""
                 if m.type == "kokoro" {
-                    // Kokoro 多语（sherpa-onnx 的 kokoro 清单）：**一个引擎同时念中英** ——
-                    // 词表按字符区间自己分流（kokoro-multi-lang-lexicon.cc 的
-                    // expr_chinese / expr_not_chinese），所以中英各一条清单也共用同一份模型。
-                    // lang 是给 espeak 的语言提示（cmn / en-us），词典两本都要给。
+                    // Kokoro 多语回退路径（BEL-414 同步热修：挂载包内 FST + en-gb 避开 \U+025a）。
                     let k = sherpaOnnxOfflineTtsKokoroModelConfig(
                         model: d.appendingPathComponent(m.model).path,
                         voices: d.appendingPathComponent(m.voices).path,
@@ -2241,31 +2312,23 @@ final class MTDeviceSpeech {
                         lexicon: m.lexicon.split(separator: ",").map { d.appendingPathComponent(String($0)).path }.joined(separator: ","),
                         lang: m.voiceLang)
                     model = sherpaOnnxOfflineTtsModelConfig(kokoro: k, numThreads: 2)
+                    let fsts = ["phone-zh.fst", "date-zh.fst", "number-zh.fst"]
+                        .map { d.appendingPathComponent($0).path }
+                        .filter { FileManager.default.fileExists(atPath: $0) }
+                    ruleFsts = fsts.joined(separator: ",")
                 } else {
                     let vits = sherpaOnnxOfflineTtsVitsModelConfig(
                         model: d.appendingPathComponent(m.model).path,
                         tokens: d.appendingPathComponent(m.tokens).path,
-                        // **dataDir 为空必须传空串**（#567 真凶，2026-10-06 sherpa stderr 实锤：
-                        // 传目录会被当 espeak 数据目录校验 phontab，不存在即拒载 —— vits 在任何
-                        // 包里都没装载成功过，此前泰语全靠系统语音兜底；iOS 无泰语语音 ⇒ 全哑）。
                         dataDir: m.dataDir.isEmpty ? "" : d.appendingPathComponent(m.dataDir).path)
                     model = sherpaOnnxOfflineTtsModelConfig(vits: vits, numThreads: 2)
                 }
-                var cfg = sherpaOnnxOfflineTtsConfig(model: model, maxNumSentences: 1)
+                var cfg = sherpaOnnxOfflineTtsConfig(model: model, ruleFsts: ruleFsts, maxNumSentences: 1)
                 let t = SherpaOnnxOfflineTtsWrapper(config: &cfg)
                 guard t.tts != nil else { DispatchQueue.main.async { self.emit?(["type": "tts-failed", "id": id, "reason": "load"]) }; return }
                 loaded[loadKey] = t; tts = t
             }
-            let sampleRate = Double(tts.sampleRate)
-            let player: AVAudioPlayerNode
-            do { player = try self.ensurePlayer(rate: sampleRate) } catch {
-                DispatchQueue.main.async { self.emit?(["type": "tts-failed", "id": id, "reason": mtdlCode(error)]) }; return
-            }
-            let box = MTSpeechChunkBox(player: player, rate: sampleRate)
-            box.ttsStream = "tts-\(id)"
-            DispatchQueue.main.async { self.emit?(["type": "tts-debug", "id": id, "step": "player"]) }
-            box.onFirst = { [weak self] in MTAudioBridge.shared.muteInput = true; self?.emit?(["type": "tts-start", "id": id]) }
-            box.isCancelled = { [weak self] in self?.cancelled ?? true }
+            guard let box = self.prepareBox(id: id, sampleRate: Double(tts.sampleRate)) else { return }
             let cb: TtsCallbackWithArg = { samples, n, arg in
                 let b = Unmanaged<MTSpeechChunkBox>.fromOpaque(arg!).takeUnretainedValue()
                 if b.isCancelled() { return 0 }
@@ -2273,15 +2336,10 @@ final class MTDeviceSpeech {
                 return 1
             }
             let ptr = Unmanaged.passUnretained(box).toOpaque()
-            let audio = tts.generateWithCallbackWithArg(text: text, callback: cb, arg: ptr, sid: 0, speed: Float(rate))
+            let sid: Int32 = (m.type == "kokoro") ? Int32(MTKokoroFrontEnd.speakerId(text: text, lang: lang)) : 0
+            let audio = tts.generateWithCallbackWithArg(text: text, callback: cb, arg: ptr, sid: sid, speed: Float(rate))
             let n = audio.audio != nil ? Int(audio.audio.pointee.n) : -1
-            DispatchQueue.main.async { self.emit?(["type": "tts-debug", "id": id, "step": "generated", "n": n]) }
-            box.finish { [weak self] in
-                guard let self else { return }
-                MTAudioBridge.shared.muteInput = false
-                guard self.currentId == id else { self.emit?(["type": "tts-debug", "id": id, "step": "stale"]); return }
-                self.emit?(["type": "tts-end", "id": id])
-            }
+            self.finishBox(box, id: id, n: n)
         }
 #else
         emit?(["type": "tts-failed", "id": id, "reason": "no-engine"])
