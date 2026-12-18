@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="646" viewBox="0 0 1020 646" role="img" aria-label="Six Production Pitfalls Proven Live Across Soniox, Gemini Live, and OpenAI GPT Realtime">
+  <rect width="1020" height="646" rx="14" fill="#161311" stroke="#2E2723" stroke-width="1.2"/>
+  <rect x="28" y="20" width="154" height="22" rx="11" fill="#2F1F16" stroke="#C67139" stroke-width="1"/>
+  <text x="105" y="35" text-anchor="middle" fill="#E89B63" font-size="10.8" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">LIVE STRESS PROBES</text>
+  <text x="194" y="36" fill="#F4EFEA" font-size="17.5" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">6 Real-World Pitfalls Vendor Docs Never Tell You (Soniox · Gemini · OpenAI)</text>
+  <text x="28" y="61" fill="#A89E96" font-size="11" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Measured live on identical 16kHz PCM16 audio (2026-12-18) · Every number reproducible from public CC-BY / CC0 audio + JSON ledger</text>
+
+  <g>
+    <g>
+      <rect x="28" y="82" width="472" height="146" rx="10" fill="#1C1815" stroke="#2D2622" stroke-width="1"/>
+      <rect x="42" y="94" width="214" height="18" rx="4" fill="#27211D" stroke="#F87171" stroke-width="0.8"/>
+      <text x="50" y="106.5" fill="#F87171" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">OPENAI · gpt-realtime-translate</text>
+      <text x="486" y="107.5" text-anchor="end" fill="#F87171" font-size="12.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">556 ms → 3,044 ms</text>
+      <text x="42" y="131" fill="#F4EFEA" font-size="13.2" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">1. The 556 ms Silent-PCM TTFA Mirage</text>
+      <text x="42" y="147" fill="#A89E96" font-size="9.6" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">5.5× slower once gated by RMS &gt; -45 dBFS true speech onset</text>
+      <line x1="42" y1="156" x2="486" y2="156" stroke="#2A231F" stroke-width="1"/>
+      <text x="42" y="174" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Emits all-zero silent PCM frames starting at 556ms p50</text>
+      <text x="42" y="193" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• True voiced TTFA is 3,044ms p50 (p90 4,956ms)</text>
+      <text x="42" y="212" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Ranked LAST: 30.0% Core 60 · 28.1% AI blind · 3 empty drops</text>
+    </g>
+    <g>
+      <rect x="520" y="82" width="472" height="146" rx="10" fill="#1C1815" stroke="#2D2622" stroke-width="1"/>
+      <rect x="534" y="94" width="162" height="18" rx="4" fill="#27211D" stroke="#F87171" stroke-width="0.8"/>
+      <text x="542" y="106.5" fill="#F87171" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">GOOGLE · gemini-live-1</text>
+      <text x="978" y="107.5" text-anchor="end" fill="#F87171" font-size="12.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">90.6% → 0/8 (0%)</text>
+      <text x="534" y="131" fill="#F4EFEA" font-size="13.2" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">2. Barge-In Chops Continuous Speech</text>
+      <text x="534" y="147" fill="#A89E96" font-size="9.6" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">6 of 7 isolated blind-audit defects were barge-in truncation</text>
+      <line x1="534" y1="156" x2="978" y2="156" stroke="#2A231F" stroke-width="1"/>
+      <text x="534" y="174" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Short clips: #1 (81.7% judge / 90.6% blind / 70% Cantonese)</text>
+      <text x="534" y="193" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• 10m &amp; 15m streams: next sentence cuts prior translation tail</text>
+      <text x="534" y="212" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• 15m 2nd/1st output ratio fell to 0.596 (7-char fragments)</text>
+    </g>
+    <g>
+      <rect x="28" y="240" width="472" height="146" rx="10" fill="#1C1815" stroke="#2D2622" stroke-width="1"/>
+      <rect x="42" y="252" width="162" height="18" rx="4" fill="#27211D" stroke="#FB923C" stroke-width="0.8"/>
+      <text x="50" y="264.5" fill="#FB923C" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">GOOGLE · gemini-live-1</text>
+      <text x="486" y="265.5" text-anchor="end" fill="#FB923C" font-size="12.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">67.3% hit · $7.48/hr</text>
+      <text x="42" y="289" fill="#F4EFEA" font-size="13.2" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">3. 95% Cache Myth → $7.48/hr Marginal</text>
+      <text x="42" y="305" fill="#A89E96" font-size="9.6" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">134× BelliedMonkey on-device cascade ($0.056/hr)</text>
+      <line x1="42" y1="314" x2="486" y2="314" stroke="#2A231F" stroke-width="1"/>
+      <text x="42" y="332" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Real 15m implicit cache hit 67.3% (10m: 61.6%), not 95%</text>
+      <text x="42" y="351" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• 4× 0% cache-miss spikes ($0.066–$0.072 per single 8s turn)</text>
+      <text x="42" y="370" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Plus TEXT modality hard-rejected (WS 1007) at session setup</text>
+    </g>
+    <g>
+      <rect x="520" y="240" width="472" height="146" rx="10" fill="#1C1815" stroke="#2D2622" stroke-width="1"/>
+      <rect x="534" y="252" width="162" height="18" rx="4" fill="#27211D" stroke="#FBBF24" stroke-width="0.8"/>
+      <text x="542" y="264.5" fill="#FBBF24" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">GOOGLE · gemini-live-1</text>
+      <text x="978" y="265.5" text-anchor="end" fill="#FBBF24" font-size="12.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">120,356 ms · WS 1008</text>
+      <text x="534" y="289" fill="#F4EFEA" font-size="13.2" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">4. 120.36 s Hard Drop (Zero GoAway)</text>
+      <text x="534" y="305" fill="#A89E96" font-size="9.6" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">goAwayFired=false · sessionResumption recovers in 1,436 ms</text>
+      <line x1="534" y1="314" x2="978" y2="314" stroke="#2A231F" stroke-width="1"/>
+      <text x="534" y="332" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Stopping audio during 130s silence killed WS at 120.36s</text>
+      <text x="534" y="351" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• No GoAway warning sent; WS ping/pong does not reset timer</text>
+      <text x="534" y="370" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Pure digital-zero frames kept alive 170s ($0 VAD-dropped)</text>
+    </g>
+    <g>
+      <rect x="28" y="398" width="472" height="146" rx="10" fill="#1C1815" stroke="#2D2622" stroke-width="1"/>
+      <rect x="42" y="410" width="204" height="18" rx="4" fill="#27211D" stroke="#A78BFA" stroke-width="0.8"/>
+      <text x="50" y="422.5" fill="#A78BFA" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">SONIOX + GEMINI-4 + OPENAI-TR</text>
+      <text x="486" y="423.5" text-anchor="end" fill="#A78BFA" font-size="12.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3/4 Vendors Failed yue</text>
+      <text x="42" y="447" fill="#F4EFEA" font-size="13.2" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">5. Cantonese → Vietnamese &amp; zh-TW 400</text>
+      <text x="42" y="463" fill="#A89E96" font-size="9.6" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Soniox 0/10 · Gemini-4-Tr 1/10 · OpenAI-Tr 1/10</text>
+      <line x1="42" y1="472" x2="486" y2="472" stroke="#2A231F" stroke-width="1"/>
+      <text x="42" y="490" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• All 3 mis-LID’d real HK Cantonese (yue-hk-02) as Vietnamese</text>
+      <text x="42" y="509" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Soniox &amp; gpt-rt-translate API-reject zh-TW (100% SC leak)</text>
+      <text x="42" y="528" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Only gemini-live-1 passed Cantonese (70%); 2.1-mini 100% zh-TW</text>
+    </g>
+    <g>
+      <rect x="520" y="398" width="472" height="146" rx="10" fill="#1C1815" stroke="#2D2622" stroke-width="1"/>
+      <rect x="534" y="410" width="178" height="18" rx="4" fill="#27211D" stroke="#38BDF8" stroke-width="0.8"/>
+      <text x="542" y="422.5" fill="#38BDF8" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">SONIOX + OPENAI 2.1-MINI</text>
+      <text x="978" y="423.5" text-anchor="end" fill="#38BDF8" font-size="12.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">21.4 s 408 · 4,710 tok</text>
+      <text x="534" y="447" fill="#F4EFEA" font-size="13.2" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">6. Silence Billing &amp; inAudio Truncation Trap</text>
+      <text x="534" y="463" fill="#A89E96" font-size="9.6" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Two real-world billing leaks caught in 10m &amp; 60s probes</text>
+      <line x1="534" y1="472" x2="978" y2="472" stroke="#2A231F" stroke-width="1"/>
+      <text x="534" y="490" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Soniox: 21.4s idle -&gt; 408; 5s keepalive bills 100% wall-clock</text>
+      <text x="534" y="509" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• 2.1-mini: post_instructions:3000 missed 4,710 inAudio tokens</text>
+      <text x="534" y="528" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Lifted S2T 10m cost $0.45 -&gt; $0.80/hr + 2 pause hallucinations</text>
+    </g></g>
+
+  <rect x="28" y="566" width="964" height="36" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
+  <text x="42" y="588" fill="#E5DCD5" font-size="10.8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Best cloud engineering hybrids if needed (Global BYOK only): <tspan fill="#38BDF8" font-weight="700">Soniox Pure STT ($0.12/hr) + BYOK LLM</tspan> (~$0.15/hr, VAD disconnect) or <tspan fill="#FCD34D" font-weight="700">2.1-mini S2T</tspan> (tighter truncation).</text>
+  <text x="28" y="625" fill="#857B74" font-size="9.3" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Self-measured 2026-12-18 (BEL-418/421/422, $5.92 BYOK, $0 free credit) · semanticHumanReview=0, qualityPass=false (36-item isolated AI blind audit, 89.0% agree) · realtime-big3-v1.json</text>
+</svg>
