@@ -4790,5 +4790,119 @@
   },
   "doc_export_scope_label_partial": {
     "message": "Seiten {ranges} ({done}/{total} Seiten)"
+  },
+  "popup_vault_synced": {
+    "message": "Übersetzungs-Engine aus der BelliedMonkey-App synchronisiert"
+  },
+  "options_vault_sync_btn": {
+    "message": "Engine / Gratisguthaben aus der BelliedMonkey-App synchronisieren"
+  },
+  "options_vault_sync_done": {
+    "message": "Engine-Konfiguration aus der BelliedMonkey-App synchronisiert"
+  },
+  "options_vault_sync_empty": {
+    "message": "In der BelliedMonkey-App ist noch keine Engine bereit. Öffnen Sie zuerst die App und melden Sie sich an."
+  },
+  "firstrun_intent_title": {
+    "message": "Womit möchten Sie starten?"
+  },
+  "firstrun_intent_lede": {
+    "message": "Ihr kostenloses KI-Guthaben ist bereits aktiv. Wählen Sie Ihren Einstieg."
+  },
+  "firstrun_intent_read_badge": {
+    "message": "0 MB · In 10 Sek. bereit"
+  },
+  "firstrun_intent_read_title": {
+    "message": "Webseiten & Videos zweisprachig"
+  },
+  "firstrun_intent_read_desc": {
+    "message": "Aktivieren Sie die Safari-Erweiterung und nutzen Sie Ihr KI-Guthaben sofort ohne Sprachpaket-Download."
+  },
+  "firstrun_intent_listen_badge": {
+    "message": "ca. 45 MB"
+  },
+  "firstrun_intent_listen_title": {
+    "message": "Live-Zuhören & Untertitel"
+  },
+  "firstrun_intent_listen_desc": {
+    "message": "Laden Sie lokale Sprachpakete für Live-Gespräche und Audio-Untertitel herunter."
+  },
+  "firstrun_intent_go_read": {
+    "message": "In Safari aktivieren →"
+  },
+  "firstrun_intent_go_listen": {
+    "message": "Weiter: Sprachpakete wählen →"
+  },
+  "firstrun_intent_note": {
+    "message": "Sie können jederzeit auf der Startseite zwischen beiden Funktionen wechseln."
+  },
+  "popup_qs_title_grant": {
+    "message": "Kostenlose KI-Übersetzung starten"
+  },
+  "popup_qs_title_key": {
+    "message": "Übersetzungs-Engine einrichten"
+  },
+  "popup_qs_desc_safari": {
+    "message": "In der BelliedMonkey-App angemeldet? Synchronisieren Sie Ihr KI-Guthaben mit einem Klick."
+  },
+  "popup_qs_desc_grant": {
+    "message": "Kostenloses KI-Startguthaben nach Anmeldung — kein eigener API-Schlüssel nötig."
+  },
+  "popup_qs_desc_key": {
+    "message": "Fügen Sie in den Einstellungen einen API-Schlüssel hinzu, um zu starten."
+  },
+  "popup_qs_btn_sync_grant": {
+    "message": "App synchronisieren / Gratis-KI nutzen"
+  },
+  "popup_qs_btn_claim_grant": {
+    "message": "Gratis-KI-Guthaben aktivieren"
+  },
+  "popup_qs_btn_open_settings": {
+    "message": "Engine in Einstellungen einrichten →"
+  },
+  "popup_qs_btn_free_try": {
+    "message": "Diese Seite mit kostenloser Sofortübersetzung testen"
+  },
+  "popup_qs_link_byok": {
+    "message": "Eigener API-Schlüssel? In Einstellungen eingeben →"
+  },
+  "popup_quota_label": {
+    "message": "Gratis-KI-Guthaben"
+  },
+  "popup_quota_empty": {
+    "message": "Aufgebraucht · Weiter"
+  },
+  "popup_quota_left_pct": {
+    "message": "{pct}% übrig"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "Dokumente bleiben auf diesem Gerät. Beim Übersetzen wird die geöffnete Seite über unser Relay an den Modellanbieter gesendet (nicht gespeichert, nicht protokolliert); Bilder und gescannte Seiten werden erst nach Ihrer Bestätigung über unser Relay an ein Vision-Modell gesendet und ebenfalls nie gespeichert oder protokolliert."
+  },
+  "doc_vision_confirm_title": {
+    "message": "Diese Seite enthält keinen markierbaren Text — zuerst per Bild-OCR erkennen?"
+  },
+  "doc_vision_confirm_body": {
+    "message": "Ein komprimiertes Bild dieser einzelnen Seite wird über unser Relay an ein Vision-Modell zur Texterkennung gesendet und dann mit Ihrem Gratis-Guthaben übersetzt. Bilder werden nicht gespeichert oder protokolliert."
+  },
+  "doc_vision_remember": {
+    "message": "Auswahl merken: Bilder und gescannte PDF-Seiten künftig automatisch erkennen"
+  },
+  "doc_vision_go": {
+    "message": "Diese Seite scannen & übersetzen"
+  },
+  "doc_vision_use_byok": {
+    "message": "Stattdessen eigenen API-Schlüssel verwenden"
+  },
+  "doc_ocr_exhausted": {
+    "message": "Ihr Gratis-Guthaben ist aufgebraucht. Fügen Sie Ihren eigenen API-Schlüssel hinzu, um weiterzuscannen und zu übersetzen."
+  },
+  "doc_ocr_busy": {
+    "message": "Zu viele Bild-OCR-Anfragen gleichzeitig. Bitte kurz warten und diese Seite erneut öffnen."
+  },
+  "quick_shot_cloud_grant": {
+    "message": "Mit Gratis-Guthaben Cloud-OCR erneut versuchen"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "„Mit Gratis-Guthaben Cloud-OCR erneut versuchen“ sendet diesen Screenshot über unser Relay an ein Vision-Modell (nicht gespeichert, nicht protokolliert) und verbraucht etwas Gratis-Guthaben."
   }
 }

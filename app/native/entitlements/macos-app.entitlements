@@ -9,14 +9,23 @@
      两者同时存在时会不会把沙箱弄丢，判据是归档之后 `codesign -d --entitlements`
      的回读，不是「构建没报错」（macOS 沙箱丢了会被 App Review 拒，而本地跑得好好的）。
 
-     **这里只放 macOS App 真正用到的。** 系统翻译是 iOS 独有的（TranslationUIProvider 没有 macOS 对应物），
-     所以 App Group / 共享 Keychain / translation-app 那三项**永远不会出现在这份文件里** ——
-     Mac 那边对应的能力是「快速翻译」，它不需要任何额外 entitlement。 -->
+     **这里只放 macOS App 真正用到的。** 系统翻译（com.apple.developer.translation-app）仍是
+     iOS 独有，**永远不会出现在这份文件里**。BEL-440（2026-12-18 域设计审定）起增加
+     macOS App Group（带 `$(TeamIdentifierPrefix)` 前缀，符合 macOS 13–15 沙盒规范）与
+     共享 Keychain，仅用于向同包 macOS Safari Web Extension 单向镜像引擎配置与额度令牌。 -->
 <plist version="1.0">
 <dict>
     <key>com.apple.developer.applesignin</key>
     <array>
         <string>Default</string>
+    </array>
+    <key>com.apple.security.application-groups</key>
+    <array>
+        <string>$(TeamIdentifierPrefix)group.__MT_APP_BUNDLE_ID__</string>
+    </array>
+    <key>keychain-access-groups</key>
+    <array>
+        <string>$(AppIdentifierPrefix)__MT_APP_BUNDLE_ID__.shared</string>
     </array>
 </dict>
 </plist>

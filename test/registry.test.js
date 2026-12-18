@@ -531,7 +531,7 @@ describe('provider one-click registration (BEL-236)', () => {
         `${id} is not on the maas host: ${ep}`);
       ok(e.needsKey && e.supportsKey !== false, `${id} cannot be one-clicked without a key`);
     }
-    eq(byId(P, 'qwencloud').defaultModel, 'qwen3.7-plus');
+    eq(byId(P, 'qwencloud').defaultModel, 'qwen3.8-flash');
     eq(byId(T, 'qwencloud_tts').defaultModel, 'qwen3-tts-flash');
     eq(byId(S, 'qwencloud_asr').defaultModel, 'qwen3-asr-flash');
   });

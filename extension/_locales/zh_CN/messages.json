@@ -4791,5 +4791,119 @@
   },
   "doc_export_scope_label_partial": {
     "message": "第 {ranges} 页（共 {done}/{total} 页）"
+  },
+  "popup_vault_synced": {
+    "message": "已自动同步大肚猴 App 引擎"
+  },
+  "options_vault_sync_btn": {
+    "message": "从大肚猴 App 同步已登录引擎 / 免费额度"
+  },
+  "options_vault_sync_done": {
+    "message": "已从大肚猴 App 同步引擎配置"
+  },
+  "options_vault_sync_empty": {
+    "message": "大肚猴 App 侧尚无可用引擎配置，请先打开 App 登录"
+  },
+  "firstrun_intent_title": {
+    "message": "你想先用大肚猴翻译做什么？"
+  },
+  "firstrun_intent_lede": {
+    "message": "免费 AI 额度已随登录自动到账，选好马上开始。"
+  },
+  "firstrun_intent_read_badge": {
+    "message": "0 MB · 10 秒就绪"
+  },
+  "firstrun_intent_read_title": {
+    "message": "网页 & 视频双语翻译"
+  },
+  "firstrun_intent_read_desc": {
+    "message": "去浏览器打开扩展即可直接用已到账的免费 AI 额度，无需下载语音包。"
+  },
+  "firstrun_intent_listen_badge": {
+    "message": "约 45 MB"
+  },
+  "firstrun_intent_listen_title": {
+    "message": "实时听译 & 屏幕字幕"
+  },
+  "firstrun_intent_listen_desc": {
+    "message": "下载本机语音识别与离线朗读包，面对面对话或播客实时双语。"
+  },
+  "firstrun_intent_go_read": {
+    "message": "去 Safari 启用双语翻译 →"
+  },
+  "firstrun_intent_go_listen": {
+    "message": "下一步：选择语音包 →"
+  },
+  "firstrun_intent_note": {
+    "message": "两种功能随时都能在首页切换，不用重新登录。"
+  },
+  "popup_qs_title_grant": {
+    "message": "开启免费 AI 双语翻译"
+  },
+  "popup_qs_title_key": {
+    "message": "配好翻译引擎，开始双语阅读"
+  },
+  "popup_qs_desc_safari": {
+    "message": "已在大肚猴 App 登录？点下方自动同步免费 AI 额度，无需二次登录或填 Key。"
+  },
+  "popup_qs_desc_grant": {
+    "message": "免费 AI 额度由服务端提供，登录即可开翻，无需自己申请 API Key。"
+  },
+  "popup_qs_desc_key": {
+    "message": "前往设置页填一把 API Key 即可开始翻译网页与视频字幕。"
+  },
+  "popup_qs_btn_sync_grant": {
+    "message": "同步 App / 开启免费 AI 额度"
+  },
+  "popup_qs_btn_claim_grant": {
+    "message": "领取免费 AI 额度开始翻译"
+  },
+  "popup_qs_btn_open_settings": {
+    "message": "去设置页配好引擎 →"
+  },
+  "popup_qs_btn_free_try": {
+    "message": "先用免费直译试一下本页"
+  },
+  "popup_qs_link_byok": {
+    "message": "已有 API Key？去设置页填写 →"
+  },
+  "popup_quota_label": {
+    "message": "免费 AI 额度"
+  },
+  "popup_quota_empty": {
+    "message": "已用尽 · 点此继续"
+  },
+  "popup_quota_left_pct": {
+    "message": "剩余 {pct}%"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "文档只保存在本机。翻译时按你点开的页经我们的中继发往模型提供方（不保存、不记录）；图片与扫描页仅在你确认后经中继发往视觉模型识别，同样不保存、不记录。"
+  },
+  "doc_vision_confirm_title": {
+    "message": "这一页没有可选文字层，需要先识图"
+  },
+  "doc_vision_confirm_body": {
+    "message": "将压缩后的单页画面经我们的中继发往视觉模型提取文字，再按免费额度翻译。图片不保存、不记录，仅消耗少量免费额度。"
+  },
+  "doc_vision_remember": {
+    "message": "记住我的选择：以后遇到扫描页或图片自动识图"
+  },
+  "doc_vision_go": {
+    "message": "识图并翻译本页"
+  },
+  "doc_vision_use_byok": {
+    "message": "改用自带 API Key"
+  },
+  "doc_ocr_exhausted": {
+    "message": "免费额度已用完，填入自己的 API Key 即可继续识图与翻译。"
+  },
+  "doc_ocr_busy": {
+    "message": "识图请求太频繁，请稍等片刻再翻回本页重试。"
+  },
+  "quick_shot_cloud_grant": {
+    "message": "用免费额度云端识图再试"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "「用免费额度云端识图再试」会把这张截图经我们的中继发往视觉模型识别（不保存、不记录），仅消耗少量免费额度。"
   }
 }

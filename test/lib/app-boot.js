@@ -18,7 +18,7 @@ const { makeChrome } = require('../stubs');
 // AppShell renders these sections with `hidden` in the markup. Every other
 // looked-up element is visible by default, like the real document.
 const HIDDEN_BY_DEFAULT = new Set([
-  'signed-out', 'signed-in', 'firstrun-packs', 'packs-pending', 'packs-skip', 'packs-retry-reset', 'packs-err',
+  'signed-out', 'signed-in', 'firstrun-intent', 'firstrun-packs', 'packs-pending', 'packs-skip', 'packs-retry-reset', 'packs-err',
 ]);
 
 function makeElement(id) {
@@ -196,6 +196,7 @@ function bootApp(opts = {}) {
     DiagLog: { push() {} },
     // BEL-290：默认不注入（undefined ⇒ typeof 守卫跳过），测试可传一个 recorder。
     MTTelemetry: opts.MTTelemetry || undefined,
+    AppVault: opts.AppVault || undefined,
     console, URL, setTimeout, clearTimeout, setInterval, clearInterval,
   };
 

@@ -3,7 +3,7 @@
   <rect x="28" y="20" width="96" height="22" rx="11" fill="#2F1F16" stroke="#C67139" stroke-width="1"/>
   <text x="76" y="35" text-anchor="middle" fill="#E89B63" font-size="11" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BM-MODEL M1</text>
   <text x="136" y="36" fill="#F4EFEA" font-size="17" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Hidden Thinking-Token Tax Across Live Translation APIs</text>
-  <text x="28" y="61" fill="#A89E96" font-size="12" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Same 870-char paragraph across 79 live probes (16 API hosts). Untuned defaults starve output budget or stall for 20-120s.</text>
+  <text x="28" y="61" fill="#A89E96" font-size="12" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Same 870-char paragraph across 80 live probes (16 API hosts). Untuned defaults starve output budget or stall for 20-120s.</text>
   <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
     <rect x="286" y="74" width="10" height="10" rx="2" fill="#E06C5A" opacity="0.85"/>
     <text x="302" y="83" fill="#C7BEB6" font-size="11">Default API Call (Untuned)</text>
@@ -53,6 +53,16 @@
     <text x="772" y="19" text-anchor="middle" fill="#F2B88C" font-size="10" font-weight="700">8.1x faster</text>
   </g>
   <g transform="translate(0,272)">
+    <text x="28" y="13" fill="#F4EFEA" font-size="12.5" font-weight="600">qwen3.8-flash</text>
+    <text x="28" y="28" fill="#9E948C" font-size="10.5">maas.qwencloudapi.com · 2461 -&gt; 0 think tok</text>
+    <rect x="286" y="2" width="72" height="10" rx="3" fill="#E06C5A" opacity="0.85"/>
+    <text x="365" y="11" fill="#E89A8E" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">25.1s</text>
+    <rect x="286" y="16" width="6" height="10" rx="3" fill="#C67139"/>
+    <text x="299" y="25" fill="#F2B88C" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1.9s</text>
+    <rect x="708" y="5" width="128" height="20" rx="10" fill="#26201C" stroke="#4C3B31" stroke-width="1"/>
+    <text x="772" y="19" text-anchor="middle" fill="#F2B88C" font-size="10" font-weight="700">12.9x faster</text>
+  </g>
+  <g transform="translate(0,314)">
     <text x="28" y="13" fill="#F4EFEA" font-size="12.5" font-weight="600">glm-4.6</text>
     <text x="28" y="28" fill="#9E948C" font-size="10.5">BigModel · 1995 -&gt; 0 think tok</text>
     <rect x="286" y="2" width="71" height="10" rx="3" fill="#E06C5A" opacity="0.85"/>
@@ -62,7 +72,7 @@
     <rect x="708" y="5" width="128" height="20" rx="10" fill="#26201C" stroke="#4C3B31" stroke-width="1"/>
     <text x="772" y="19" text-anchor="middle" fill="#F2B88C" font-size="10" font-weight="700">17.6x faster</text>
   </g>
-  <g transform="translate(0,314)">
+  <g transform="translate(0,356)">
     <text x="28" y="13" fill="#F4EFEA" font-size="12.5" font-weight="600">kimi-k3</text>
     <text x="28" y="28" fill="#9E948C" font-size="10.5">DashScope · 805 -&gt; 0 think tok</text>
     <rect x="286" y="2" width="70" height="10" rx="3" fill="#E06C5A" opacity="0.85"/>
@@ -72,7 +82,7 @@
     <rect x="708" y="5" width="128" height="20" rx="10" fill="#26201C" stroke="#4C3B31" stroke-width="1"/>
     <text x="772" y="19" text-anchor="middle" fill="#F2B88C" font-size="10" font-weight="700">3.7x faster</text>
   </g>
-  <g transform="translate(0,356)">
+  <g transform="translate(0,398)">
     <text x="28" y="13" fill="#F4EFEA" font-size="12.5" font-weight="600">qwen3.8-flash</text>
     <text x="28" y="28" fill="#9E948C" font-size="10.5">DashScope · 2365 -&gt; 0 think tok</text>
     <rect x="286" y="2" width="61" height="10" rx="3" fill="#E06C5A" opacity="0.85"/>
@@ -82,16 +92,6 @@
     <rect x="708" y="5" width="128" height="20" rx="10" fill="#26201C" stroke="#4C3B31" stroke-width="1"/>
     <text x="772" y="19" text-anchor="middle" fill="#F2B88C" font-size="10" font-weight="700">9.5x faster</text>
   </g>
-  <g transform="translate(0,398)">
-    <text x="28" y="13" fill="#F4EFEA" font-size="12.5" font-weight="600">deepseek-v4-flash-0731</text>
-    <text x="28" y="28" fill="#9E948C" font-size="10.5">DashScope · 1410 -&gt; 0 think tok</text>
-    <rect x="286" y="2" width="47" height="10" rx="3" fill="#E06C5A" opacity="0.85"/>
-    <text x="340" y="11" fill="#E89A8E" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">16.5s</text>
-    <rect x="286" y="16" width="8" height="10" rx="3" fill="#C67139"/>
-    <text x="301" y="25" fill="#F2B88C" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">2.6s</text>
-    <rect x="708" y="5" width="128" height="20" rx="10" fill="#26201C" stroke="#4C3B31" stroke-width="1"/>
-    <text x="772" y="19" text-anchor="middle" fill="#F2B88C" font-size="10" font-weight="700">6.3x faster</text>
   </g>
-  </g>
-  <text x="28" y="498" fill="#857B74" font-size="10.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Source: build/perf-ledger.config.js (19 adopted · 37 rejected · 14 reachable) · Full ledger: docs/model-recommendations.md</text>
+  <text x="28" y="498" fill="#857B74" font-size="10.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Source: build/perf-ledger.config.js (20 adopted · 37 rejected · 14 reachable) · Full ledger: docs/model-recommendations.md</text>
 </svg>

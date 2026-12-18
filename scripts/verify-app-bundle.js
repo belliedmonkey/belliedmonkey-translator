@@ -994,10 +994,29 @@ setTimeout(() => { console.log('\n✗ 超时（150s），没有结论'); process
       // listenPacksDone 落盘。
       const nrD3 = await cdp.send('Page.addScriptToEvaluateOnNewDocument',
         { source: "window.__mtPacksReady = false; try { localStorage.removeItem('mt:listenPacksDone'); } catch (_) {}" }, sessionId);
-      await cdp.send('Runtime.evaluate', { expression: `new Promise((r) => chrome.storage.local.remove(['onboardSeen', 'onboardResume', 'extBannerDoneAt', 'engineChosen', 'onboardIntent', 'provider', 'apiKey', 'listenPacksDone'], () => chrome.storage.local.set({}, r)))`, awaitPromise: true }, sessionId);
+      await cdp.send('Runtime.evaluate', { expression: `new Promise((r) => chrome.storage.local.remove(['onboardSeen', 'onboardResume', 'extBannerDoneAt', 'engineChosen', 'onboardIntent', 'firstRunIntent', 'provider', 'apiKey', 'listenPacksDone'], () => chrome.storage.local.set({}, r)))`, awaitPromise: true }, sessionId);
       await cdp.send('Page.reload', {}, sessionId);
       await new Promise((r) => setTimeout(r, 1500));
       await installSweep(cdp, sessionId);
+      // BEL-441 方案 B：全新登录后先出屏 1.5 场景先导（#firstrun-intent），扫完深浅色对比度后再选听译进包屏。
+      const intentShown = await cdp.send('Runtime.evaluate', { expression: `JSON.stringify({ hidden: document.getElementById('firstrun-intent').hidden })`, returnByValue: true }, sessionId);
+      const isIntent = !JSON.parse(intentShown.result.value).hidden;
+      need(isIntent, 'BEL-441：未就绪且无 firstRunIntent 时应先显示屏 1.5 场景先导 #firstrun-intent');
+      if (isIntent) {
+        const intentBad = await sweepBoth(cdp, sessionId, '#firstrun-intent');
+        need(intentBad.length === 0, '【首启场景先导】看不清的文字: ' + intentBad.slice(0, 6).join(' | ')
+          + (intentBad.length > 6 ? ` …共 ${intentBad.length} 处` : ''));
+        await cdp.send('Runtime.evaluate', {
+          expression: `(async () => {
+            document.getElementById('intent-card-listen').click();
+            document.getElementById('intent-go').click();
+            const t0 = Date.now();
+            while (Date.now() - t0 < 5000 && document.getElementById('firstrun-packs').hidden) {
+              await new Promise((r) => setTimeout(r, 40));
+            }
+          })()`, awaitPromise: true,
+        }, sessionId);
+      }
       const packShown = await cdp.send('Runtime.evaluate', { expression: `JSON.stringify({ hidden: document.getElementById('firstrun-packs').hidden, phase: document.getElementById('firstrun-packs').getAttribute('data-phase') || '' })`, returnByValue: true }, sessionId);
       const ps = JSON.parse(packShown.result.value);
       need(!ps.hidden, '首启包屏在未就绪且无 listenPacksDone 时没显示：' + JSON.stringify(ps));

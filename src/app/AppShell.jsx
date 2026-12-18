@@ -160,6 +160,29 @@ function AppShell() {
         </div>
       </section>
 
+      {/* 屏 1.5 · 场景先导（BEL-441 方案 B，2026-12-18 拍板）。
+           仅对全新登录后未装过语言包的用户出现一次：先选「网页/YouTube 双语（0 MB 免下包，
+           直接同步免费额度到 Safari）」还是「实时听译/字幕（进入屏 2 下载 45MB 语音包）」。
+           严格遵守 R6：两张场景卡用 .secondary，整屏仅 #intent-go 一个填色主按钮。 */}
+      <section id="firstrun-intent" hidden>
+        <h1 id="intent-title"></h1>
+        <p className="lede" id="intent-lede"></p>
+        <div className="intent-grid" role="radiogroup" aria-labelledby="intent-title">
+          <button id="intent-card-read" type="button" className="secondary intent-card active" role="radio" aria-checked="true">
+            <span className="intent-badge" id="intent-read-badge"></span>
+            <strong className="intent-card-title" id="intent-read-title"></strong>
+            <span className="intent-card-desc" id="intent-read-desc"></span>
+          </button>
+          <button id="intent-card-listen" type="button" className="secondary intent-card" role="radio" aria-checked="false">
+            <span className="intent-badge neutral" id="intent-listen-badge"></span>
+            <strong className="intent-card-title" id="intent-listen-title"></strong>
+            <span className="intent-card-desc" id="intent-listen-desc"></span>
+          </button>
+        </div>
+        <button id="intent-go" type="button"></button>
+        <p className="note" id="intent-note"></p>
+      </section>
+
       {/* 屏 2 · 资源包（2026-10-01，#532）。
            硬门：**识别语言包** + **高质量朗读包** 下完才放行 —— 成功路径**不许有跳过按钮**。
            唯一例外是 BEL-269：自动重试一次后仍失败，才露「稍后补包，先进入」（#packs-skip）

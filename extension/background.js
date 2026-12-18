@@ -104,6 +104,8 @@ chrome.runtime.onInstalled.addListener((details) => {
     // instead, where both facts are comfortable.
 
     if (Object.keys(toSet).length > 0) chrome.storage.local.set(toSet);
+    // BEL-440：Safari 侧首装或更新后若仍未配置，静默向宿主 App 只读拉取 MTVault 快照（350ms 退避重试）。
+    try { hydrateFromAppVault(false); } catch (_) {}
   });
 
   // First run only: put a dot on the toolbar icon so the user looks at the popup
@@ -451,5 +453,97 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   MTCrash.report(payload, 'extension').then((ok) => sendResponse({ ok: !!ok }), () => sendResponse({ ok: false }));
+  return true;
+});
+
+// ─── BEL-440：Safari Web Extension 只读拉取宿主 App MTVault 快照 ─────────────
+// 仅在存在 sendNativeMessage（Safari 扩展工程由 sync-app-assets 注入 nativeMessaging）
+// 且本地尚未配置时执行一次性水合；Chrome/Firefox 无原生宿主时静默返回，零副作用。
+function sendVaultNative() {
+  try {
+    if (typeof browser !== 'undefined' && browser && browser.runtime && typeof browser.runtime.sendNativeMessage === 'function') {
+      return Promise.resolve(browser.runtime.sendNativeMessage('application.id', { type: 'vault-pull' }));
+    }
+  } catch (_) {}
+  try {
+    if (typeof chrome !== 'undefined' && chrome && chrome.runtime && typeof chrome.runtime.sendNativeMessage === 'function') {
+      return new Promise((resolve, reject) => {
+        try {
+          chrome.runtime.sendNativeMessage('application.id', { type: 'vault-pull' }, (res) => {
+            if (chrome.runtime && chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
+            else resolve(res);
+          });
+        } catch (e) { reject(e); }
+      });
+    }
+  } catch (_) {}
+  return Promise.reject(new Error('native_unavailable'));
+}
+
+async function pullVaultSnapshotWithRetry() {
+  const once = async () => {
+    const res = await sendVaultNative();
+    if (!res || typeof res !== 'object' || res.ok !== true) throw new Error('bad_vault_reply');
+    return res;
+  };
+  try {
+    return await once();
+  } catch (e) {
+    if (e && e.message === 'native_unavailable') return null;
+    await new Promise((r) => setTimeout(r, 350));
+    try { return await once(); } catch (_) { return null; }
+  }
+}
+
+async function hydrateFromAppVault(reconcileOnly) {
+  const cur = await new Promise((res) => {
+    try {
+      chrome.storage.local.get(['provider', 'apiKey', 'engineChosen', 'targetLang', 'uiLang'], (v) => res(v || {}));
+    } catch (_) { res({}); }
+  });
+  const hasKey = !!String(cur.apiKey || '').trim();
+  if (reconcileOnly) {
+    if (!/^bmg_/i.test(String(cur.apiKey || '').trim())) return { ok: true, action: 'noop' };
+    const snap = await pullVaultSnapshotWithRetry();
+    if (!snap) return { ok: false, action: 'unavailable' };
+    if (snap.empty) {
+      await new Promise((res) => chrome.storage.local.set({ apiKey: '', apiKeyOwner: '', grantTail: '', engineChosen: false }, res));
+      return { ok: true, action: 'cleared' };
+    }
+    return { ok: true, action: 'unchanged' };
+  }
+  if (hasKey || cur.engineChosen) return { ok: true, hydrated: false };
+  const snap = await pullVaultSnapshotWithRetry();
+  if (!snap || snap.empty || !snap.nonSecret || !snap.nonSecret.provider) return { ok: true, hydrated: false };
+  const apiKey = String((snap.secret && snap.secret.apiKey) || '').trim();
+  const isGrant = /^bmg_/i.test(apiKey);
+  const provider = isGrant ? 'grant' : String(snap.nonSecret.provider).trim();
+  if (!provider || (provider !== 'google' && !apiKey)) return { ok: true, hydrated: false };
+  const patch = {
+    provider,
+    apiKey,
+    apiBaseUrl: isGrant ? '' : String(snap.nonSecret.baseUrl || ''),
+    apiModel: String(snap.nonSecret.model || ''),
+    apiKeyOwner: isGrant ? 'grant' : '',
+    engineChosen: true,
+    vaultSyncedAt: Date.now(),
+    vaultSource: 'app',
+  };
+  if (isGrant) patch.grantTail = String(snap.nonSecret.grantTail || '') || apiKey.slice(-8);
+  await new Promise((res) => chrome.storage.local.set(patch, res));
+  return { ok: true, hydrated: true, provider };
+}
+
+try {
+  if (chrome.runtime && chrome.runtime.onStartup && typeof chrome.runtime.onStartup.addListener === 'function') {
+    chrome.runtime.onStartup.addListener(() => { hydrateFromAppVault(false).catch(() => {}); });
+  }
+} catch (_) {}
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (!msg || msg.action !== 'vaultReconcileGrant') return;
+  const mine = !!(chrome.runtime.id && sender && sender.id === chrome.runtime.id);
+  if (!mine) { sendResponse({ ok: false, action: 'foreign_sender' }); return true; }
+  hydrateFromAppVault(true).then(sendResponse, () => sendResponse({ ok: false, action: 'err' }));
   return true;
 });

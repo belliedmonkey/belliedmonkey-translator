@@ -420,6 +420,16 @@ Rules:
       // so every caller — not just the engine's classifyFail — hands on a code the
       // backend accepts. The three names that already are enum values pass through.
       if (gcode) {
+        // BEL-440：同步自 App 的免费额度令牌若遇 401/403（如 App 已登出或撤销），
+        // 交由背景页向原生 MTVault 复核一次（内容脚本绝不直接调 sendNativeMessage），
+        // 若原生已清空则自愈清理过期令牌，避免 401 死循环。
+        if (gcode === 'grant_invalid' || gcode === 'grant_revoked') {
+          try {
+            if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.sendMessage === 'function') {
+              chrome.runtime.sendMessage({ action: 'vaultReconcileGrant' }, () => { void (chrome.runtime && chrome.runtime.lastError); });
+            }
+          } catch (_) {}
+        }
         e.code = relayGrantCode(gcode);
         // `busy` is the relay's 429; keep the retry-after semantics of that status
         // even if a relay/proxy wrapper ever reports it with a different status code.

@@ -433,24 +433,27 @@ describe('PROD-D2-01 (P1) — HandoffCore.assembleLines two-column gutter split'
 describe('PROD-D2-02 (P1) — EngineState.visionOf model-level support & China DashScope qwen', () => {
   const PROVIDERS = require(path.join(ROOT, 'build', 'providers.config.js'));
 
-  test('build/providers.config.js enables vision on China DashScope qwen while keeping deepseek & grant false', () => {
+  test('build/providers.config.js enables vision on China DashScope qwen while keeping deepseek & China grant false', () => {
+    const pick = (v, flavor) => (v && typeof v === 'object' && !Array.isArray(v)) ? v[flavor] : v;
     const qwen = PROVIDERS.find((p) => p.id === 'qwen');
     const ds = PROVIDERS.find((p) => p.id === 'deepseek');
     const grant = PROVIDERS.find((p) => p.id === 'grant');
     ok(qwen && qwen.flavors.includes('china'), 'qwen must ship in China flavor');
-    eq(qwen.vision, true, 'qwen (DashScope) must declare vision:true so China users are not blocked');
-    eq(ds.vision, false, 'deepseek remains vision:false');
-    eq(grant.vision, false, 'grant (free credit) must remain vision:false');
-    const chinaVisionCount = PROVIDERS.filter((p) => p.flavors.includes('china') && p.vision === true).length;
+    eq(pick(qwen.vision, 'china'), true, 'qwen (DashScope) must declare vision:true so China users are not blocked');
+    eq(pick(ds.vision, 'china'), false, 'deepseek remains vision:false');
+    eq(pick(grant.vision, 'china'), false, 'China grant (free credit) must remain vision:false');
+    eq(pick(grant.vision, 'global'), true, 'Global grant enables vision (BEL-442 W4b)');
+    const chinaVisionCount = PROVIDERS.filter((p) => p.flavors.includes('china') && pick(p.vision, 'china') === true).length;
     ok(chinaVisionCount >= 1, `expected >= 1 China built-in vision provider, got ${chinaVisionCount}`);
   });
 
   test('EngineState.visionOf(providerId, modelId) recognizes China vision/OCR models while keeping 1-arg compat & hard guards', () => {
+    const pick = (v, flavor) => (v && typeof v === 'object' && !Array.isArray(v)) ? v[flavor] : v;
     const chinaRegistry = PROVIDERS
       .filter((p) => p.flavors.includes('china'))
       .map((p) => ({
         id: p.id, type: p.type, needsKey: !!p.needsKey, grantOnly: !!p.grantOnly,
-        ...(p.vision === undefined ? {} : { vision: !!p.vision }),
+        ...(p.vision === undefined ? {} : { vision: !!pick(p.vision, 'china') }),
       }));
     // Also include grant & google to test hard guards
     chinaRegistry.push({ id: 'grant', type: 'chat-compat', needsKey: true, grantOnly: true, vision: false });

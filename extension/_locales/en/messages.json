@@ -4790,5 +4790,119 @@
   },
   "doc_export_scope_label_partial": {
     "message": "Pages {ranges} ({done}/{total} pages)"
+  },
+  "popup_vault_synced": {
+    "message": "Synced translation engine from BelliedMonkey App"
+  },
+  "options_vault_sync_btn": {
+    "message": "Sync signed-in engine / free credit from BelliedMonkey App"
+  },
+  "options_vault_sync_done": {
+    "message": "Synced engine configuration from BelliedMonkey App"
+  },
+  "options_vault_sync_empty": {
+    "message": "No ready engine found in the BelliedMonkey App yet. Open the App and sign in first."
+  },
+  "firstrun_intent_title": {
+    "message": "What would you like to start with?"
+  },
+  "firstrun_intent_lede": {
+    "message": "Your free AI credit is already active. Pick a starting path below."
+  },
+  "firstrun_intent_read_badge": {
+    "message": "0 MB · Ready in 10s"
+  },
+  "firstrun_intent_read_title": {
+    "message": "Webpage & Video Bilingual"
+  },
+  "firstrun_intent_read_desc": {
+    "message": "Enable the Safari extension to use your free AI credit right away — no voice pack download."
+  },
+  "firstrun_intent_listen_badge": {
+    "message": "~45 MB"
+  },
+  "firstrun_intent_listen_title": {
+    "message": "Live Listen & Subtitles"
+  },
+  "firstrun_intent_listen_desc": {
+    "message": "Download on-device speech and voice packs for live conversation and audio subtitles."
+  },
+  "firstrun_intent_go_read": {
+    "message": "Enable in Safari →"
+  },
+  "firstrun_intent_go_listen": {
+    "message": "Next: Choose Voice Packs →"
+  },
+  "firstrun_intent_note": {
+    "message": "You can switch between both anytime from Home."
+  },
+  "popup_qs_title_grant": {
+    "message": "Start Free AI Bilingual Translation"
+  },
+  "popup_qs_title_key": {
+    "message": "Set up your engine to start reading"
+  },
+  "popup_qs_desc_safari": {
+    "message": "Signed in on the BelliedMonkey App? Sync your free AI credit with one tap — no second login."
+  },
+  "popup_qs_desc_grant": {
+    "message": "Includes free AI starter credit on sign-in — no API key needed to try."
+  },
+  "popup_qs_desc_key": {
+    "message": "Add an API key in Settings to start translating pages and video captions."
+  },
+  "popup_qs_btn_sync_grant": {
+    "message": "Sync App / Use Free AI Credit"
+  },
+  "popup_qs_btn_claim_grant": {
+    "message": "Claim Free AI Credit"
+  },
+  "popup_qs_btn_open_settings": {
+    "message": "Configure Engine in Settings →"
+  },
+  "popup_qs_btn_free_try": {
+    "message": "Try this page with free instant translation"
+  },
+  "popup_qs_link_byok": {
+    "message": "Already have an API key? Enter in Settings →"
+  },
+  "popup_quota_label": {
+    "message": "Free AI Credit"
+  },
+  "popup_quota_empty": {
+    "message": "Used up · Continue"
+  },
+  "popup_quota_left_pct": {
+    "message": "{pct}% left"
+  },
+  "doc_privacy_grant_vision": {
+    "message": "Documents stay on this device. When translating, the page you open goes through our relay to the model provider (not stored, not logged); images and scanned pages are sent via our relay to a vision model only after you confirm, also never stored or logged."
+  },
+  "doc_vision_confirm_title": {
+    "message": "This page has no selectable text — scan image first?"
+  },
+  "doc_vision_confirm_body": {
+    "message": "A compressed image of this single page will be sent via our relay to a vision model to extract text, then translated with your free credit. Images are never stored or logged."
+  },
+  "doc_vision_remember": {
+    "message": "Remember my choice: auto-scan images and scanned PDF pages"
+  },
+  "doc_vision_go": {
+    "message": "Scan & translate this page"
+  },
+  "doc_vision_use_byok": {
+    "message": "Use my own API key instead"
+  },
+  "doc_ocr_exhausted": {
+    "message": "Your free credit is used up. Add your own API key to keep scanning and translating."
+  },
+  "doc_ocr_busy": {
+    "message": "Too many image scan requests right now. Wait a moment and revisit this page to retry."
+  },
+  "quick_shot_cloud_grant": {
+    "message": "Retry with free-credit cloud OCR"
+  },
+  "quick_shot_cloud_grant_note": {
+    "message": "“Retry with free-credit cloud OCR” sends this screenshot through our relay to a vision model (never stored or logged) and uses a small amount of your free credit."
   }
 }
