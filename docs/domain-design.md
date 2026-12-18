@@ -521,6 +521,48 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
       relays (`api.belliedmonkey.cc` global / `api.belliedmonkey.com` china + `?src=other`)
       with build-pinned SHA-256 verification and zero vendor brand strings in `dist-china/`.
 
+11. **On-Device 12-Language Semantic End-of-Turn Controller (`Smart Turn v3.2 BM12`, 2026-12-18 已评审通过 · 用户批准，BEL-415B).**
+    The host app's real-time listen / live-subtitles pipeline (`MTDeviceTranscriber` in
+    `app/native/speech-bridge.swift`, backed by `app/native/smart-turn.swift`) layers an
+    optional, non-blocking semantic end-of-turn (EOT) gate on top of `Silero VAD v5` and
+    the byte-locked `BEL-408` `MTUtteranceFinalizer`, reusing the already-vendored
+    `onnxruntime.framework` (`import onnxruntime`, zero new binaries):
+    - **Model & Preprocessing Contract (`MT_DEVICE_SMART_TURN`):**
+      `smart-turn-v3.2-bm12.int8.onnx` (`10,271,212 B` / `9.80 MB`, `BSD-2-Clause` base +
+      `FLEURS CC-BY-4.0` / `CV17 CC0-1.0`, 12-language low-volume fine-tuned). Swift's
+      `MTWhisperMel8s` computes exact Whisper 80-mel features over up to `8.0 s`
+      (`128,000` samples @ `16 kHz`) right-aligned with left zero-padding, mandatory
+      `do_normalize = True` (`(x - mean) / sqrt(var + 1e-7)` across the full 8 s window),
+      and **`tail = 0 ms`** (stripping the `250 ms` Silero silence tail and trailing
+      sub-threshold silence so only active speech enters the feature extractor). Output
+      is a completion probability `p ∈ [0, 1]` (~`23 ms` P50 on Apple Silicon, 2 threads).
+    - **Dynamic Silence-Budget State Machine (Zero Audio-Tap Blocking):**
+      - Active speech frames (`sileroSpeech == true`) append into an 8 s rolling ring buffer
+        on the tap thread (`< 0.1 ms` lock) without blocking audio capture.
+      - On the `sileroSpeech: true → false` transition (after `Silero VAD v5`'s `250 ms`
+        `minSilenceDuration`, provided active speech `>= 300 ms`), one epoch-tagged async
+        inference is dispatched on a dedicated serial background queue (`mt.smartturn`).
+      - **Complete (`p >= 0.50`):** early-finalizes immediately via `finalizer.manualCut(fed:)`
+        on the next callback (saving `~350 ms` over the fixed `400 ms` post-Silero silence
+        window).
+      - **Incomplete (`p < 0.50`, mid-sentence hesitation):** suppresses `MTUtteranceFinalizer`'s
+        `.pause` cut at `400 ms` and holds up to `+600 ms` extra (`1,000 ms` post-Silero /
+        `1,250 ms` total silence). If speech resumes within the hold window, the held cut
+        is discarded and the utterance continues unbroken (cutting mid-pause `badCut`);
+        otherwise the utterance flushes cleanly at the hold deadline.
+      - **Unconditional Safety Caps & Graceful Fallback:** `MTUtteranceFinalizer` remains
+        byte-identical to `eval/bench/runners/sa-batch-mac.swift`; `.softCap` (`7 s`) and
+        `.hardCap` (`12 s`, `PIT-61`) are never held (nor is a hold entered once cumulative
+        utterance duration reaches `7 s`); manual `cut()` (PTT release) flushes any held
+        utterance immediately. When the model is not installed, unloaded, evicted under iOS
+        `didReceiveMemoryWarningNotification`, or using energy-fallback (`sileroSpeech == nil`),
+        the gate is a zero-overhead pass-through (`100%` `BEL-408` behavior).
+    - **Distribution & Non-Blocking Startup:** downloaded on demand alongside `MTDeviceVad`
+      via dual-domain relays (`api.belliedmonkey.cc` global / `api.belliedmonkey.com` china
+      + `?src=other`), validated by `MTModelDownloadGate` + `.installed-<sha256>` stamp;
+      download or load failure never blocks listen startup. Zero vendor brand strings in
+      `dist-china/`.
+
 ### 2.5 文档翻译 — uploaded documents, one page at a time (核心约束 — do not break)
 
 Added 2026-09-11 (第九期, `docs/learning-design.md` §9.7). The user asked for PDF /

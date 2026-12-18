@@ -2036,6 +2036,7 @@ const listenModel = (() => {
           lastVadFailReason = '';
         }
       }
+      warmSmartTurn();
       if (!prep.assets.lid) {
         const lm = lidModel();
         if (lm && NativeSpeech.ensureLid) {
@@ -2475,6 +2476,34 @@ const listenModel = (() => {
       if (typeof mtDeviceVadFor !== 'function') return null;
       return mtDeviceVadFor(Registry.flavor() || 'global');
     } catch (_) { return null; }
+  }
+  // Smart Turn BM12 语义轮次检测清单（BEL-415B，domain-design §2.4 Rule 11）；后台静默预热，绝不阻塞听译。
+  let smartTurnWarmStarted = false;
+  function turnModel() {
+    try {
+      if (typeof mtDeviceSmartTurnFor !== 'function') return null;
+      return mtDeviceSmartTurnFor(Registry.flavor() || 'global');
+    } catch (_) { return null; }
+  }
+  function warmSmartTurn() {
+    if (smartTurnWarmStarted) return;
+    const tm = turnModel();
+    if (!tm || typeof NativeSpeech === 'undefined' || !NativeSpeech || !NativeSpeech.turnProbe || !NativeSpeech.ensureTurn) return;
+    smartTurnWarmStarted = true;
+    (async () => {
+      try {
+        const pr = await NativeSpeech.turnProbe(tm);
+        if (pr && pr.ok) return;
+        if (typeof ModelSources !== 'undefined' && ModelSources && typeof ModelSources.run === 'function') {
+          await ModelSources.run([tm], Registry.flavor() || 'global', (spec) => NativeSpeech.ensureTurn(spec[0]));
+        } else {
+          await NativeSpeech.ensureTurn(tm);
+        }
+      } catch (_) {
+        // 失败不阻塞听译；原生自动回退 BEL-408 标准静默窗。
+        smartTurnWarmStarted = false;
+      }
+    })();
   }
   // SenseVoice 清单（BEL-19 E1）；只在 Debug 臂 e1_b1 时随 stt-start 下发。
   function senseVoiceModel() {
@@ -3847,6 +3876,8 @@ const listenModel = (() => {
         }
       }
     }
+    // BEL-415B：听译启动时后台静默探测/拉取 Smart Turn BM12（9.80 MB），绝不阻塞开麦。
+    if (!ptt && deviceBridge()) warmSmartTurn();
     // 设备内置朗读（§9.6.1）：模型缺失 ⇒ 同一个 downloading 态先下载（与转写资产共用一种态）
     // 设备内置朗读（§9.6.1）：**自动识别换来的语言不在这里下朗读包**（`skipTts`）——
     // 用户什么都没点，不该因为 LID 听到一门新语言就悄悄下 105MB（2026-10-07 真机批 28：

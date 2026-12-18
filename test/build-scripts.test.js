@@ -1755,7 +1755,9 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       // BEL-361：#if DEBUG MTPerfSpans 探针名与后端前缀（仅 Debug 编入，Release 剥离，非文案）
       '"speech.msg"', '"speech.sttProbe"', '"speech.ttsProbe"', '"speech.ttsSpeak"', '"device:"', '"system:"',
       // BEL-413 Wave 1.2B：Pack B Whisper 8-Lang 协议键名（仅 stt-start 入参，非文案）
-      '"whisperAsrE1Arm"', '"whisperModels"']);
+      '"whisperAsrE1Arm"', '"whisperModels"',
+      // BEL-415B：端侧 Smart Turn BM12 语义轮次检测协议 id（非文案）
+      '"turn-probe"', '"turn-assets"', '"turn-state"', '"turn"']);
     for (const lit of strings) ok(allowed.has(lit), `原生侧出现了非协议字符串（可能是文案）：${lit}`);
   });
 

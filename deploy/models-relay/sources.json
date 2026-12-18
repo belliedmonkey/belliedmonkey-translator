@@ -55,6 +55,13 @@
       "default": { "china": "cn", "global": "intl" },
       "other": { "china": "intl", "global": "cn" },
       "response": "302"
+    },
+    "smart-turn-v3.2-bm12.int8.onnx": {
+      "kind": "turn",
+      "handle": "/models/smart-turn-v3.2-bm12.int8.onnx",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
     }
   }
 }

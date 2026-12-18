@@ -51,3 +51,9 @@ handle /models/paradee-thai-int8-bel414-v1.zip {
 		header_up X-Real-IP {http.request.remote.host}
 	}
 }
+
+handle /models/smart-turn-v3.2-bm12.int8.onnx {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
