@@ -2425,6 +2425,10 @@ original + provisional translation), **finalized sentences** below.
   - **冷启动首帧与首页水合**：iOS `Main.storyboard` 根视图声明自适应 `systemBackgroundColor`，`ViewController` 重建 `WKWebView` 时设置 `isOpaque = false` 与浅/深自适应画布底色（`#F5EAD8` / `#2A211C` 及 `underPageBackgroundColor`），消除深浅双模 `<0.5s` 白色闪屏与深色状态栏首帧反色；已登录首页 `#engine-status` 初始 `hidden` 且 `show(session)` 在揭屏前完成本机计数/头像/引擎状态水合（不阻塞于网络 `claim`），消除全形态揭屏后位移。
   - **实时字幕开关与宽屏舞台**：`#app-subs-capture` 保留单一原生复选框（去除紧邻的重复字面 `✓`）；宽屏（`≥720px` iPad / Mac）实时字幕舞台 `.subs-stage` 在 flex 列内使用 `height: auto; flex: 1 1 auto`（替代 `height: 100%`），避免 `#app-listen-meter` 在场时深色预览框向下溢出遮挡「视频语言」胶囊。
   - **对话空态与窄屏排版**：对话模式历史空态（`listen_history_empty`，全 13 语）改为与双键点按收音一致的提示（「点下面的语言键开始说话，每句定稿后会出现在这里。」），不再提及不存在的 `↔` 翻边键；`#signin-why` 与确认弹窗 `.ld-msg` 均启用 `text-wrap: pretty`，避免窄屏与弹窗末行单字孤行（如 `置。` / `留。`）。
+- **首页 Hero 预水合、后台 PiP 切语种短词保序与对话闲置文案收口（2026-12-18 BEL-444，覆盖 `<720px` 窄屏 / `≥720px` 宽屏 iPad / `≥720px` 宽屏 Mac）**：
+  - **首页 Hero 卡揭屏前就位**：`AppListen.readyEntry(1200)` 复用冷启首轮 `refreshEntry()`（零重复探针与遥测，1200ms 超时兜底不阻断冷启），并入 `hydrateSignedInHome(session)` 的 `Promise.all` 在 `showOnlySection(document, 'signed-in')` 揭屏前落定 `#app-listen-entry` 与 `#app-subs-entry`；窄屏（`<720px` iPhone / 分屏）与宽屏（`≥720px` iPad 触控双栏 / Mac 指针双栏）首帧即以最终几何绘制，不再先露「今天待复习」0.3–0.5s 后再异步插卡推挤。
+  - **后台 PiP 切语种短词防覆盖**：实时字幕「自动」语种下，ECAPA 触发有效语种切换（如 `en → zh`）前，若旧语种半句已稳定停留 `≥ 1.8s`（按文字内容变化时间 `changedAt` 计）、非省略号塌陷（拒收 `"eating..."`）、非串音/回声且未与末行重复（如 `"Sure."` 译文 `"当然。"` 已可见但原生未吐 `stt-final`），先按原语种经 `makeStreamCutter.flush(locale)` 保序定稿获 `rid` 再切语种；新语种 2s 判词窗内产生的新鲜错语幻觉（`< 1.8s`）与第三语噪点严格拒收（窄屏 iPhone 与宽屏 iPad 4:5 PiP / 宽屏 Mac 悬浮条均适用）。
+  - **对话闲置卡文案去误报**：`nowLabel()` 在 `phase === 'idle'` 且本轮未触发下载（`chrome.card !== 'ready-tap'`）时使用独立文案键 `listen_idle_tap`（全 13 语，如简体中文「点下面的键开始」），与刚下完包 4s 窗口的 `listen_ready_tap`（「下好了，点下面的键开始」+ `✓ 已就绪` 胶囊 + `readySub`）彻底分离，全形态不再在语言包已预装时误报「下好了」。
 - **实时字幕**：`视频语言：［自动 ▾］ → 译成 ［中文 ▾］`。左格默认「自动」（候选 = 上次认出来的那门
   + 译成，由 LID 在两门里取；认出来的那门记进 `subtitleVideoLang`，下次当候选）；指了具体语言就只开
   那一路。**两格不挂反**：识别器开在左格（视频语言），译文恒为右格（译成）—— 2026-10-07 发现并修了

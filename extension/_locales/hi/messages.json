@@ -3860,6 +3860,9 @@
   "listen_ready_tap": {
     "message": "Ready. Tap a button below to start"
   },
+  "listen_idle_tap": {
+    "message": "शुरू करने के लिए नीचे कोई बटन टैप करें"
+  },
   "listen_prep_detail": {
     "message": "Downloading {what} · {pct}% · {ready} ready"
   },
