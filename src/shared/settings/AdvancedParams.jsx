@@ -114,6 +114,21 @@ export default function AdvancedParams({
     sync(promptRef, v.reqTranslationPrompt || '');
   }, [v.reqTemperature, v.reqMaxTokens, v.reqTimeoutSec, v.reqConcurrency, v.reqTranslationPrompt]);
 
+  // BEL-443：OpenRouter 激活或切换模型时自动预拉并持久化目录（无需等用户点开高级参数折叠栏）。
+  // prefetchOpenRouterCatalog 内置 TTL + 并发折叠，不会反复发请求。
+  useEffect(() => {
+    try {
+      if (typeof RequestShape === 'undefined' || !RequestShape.prefetchOpenRouterCatalog) return;
+      const provEntry = (Registry.providers() || []).find((p) => p.id === provider);
+      const url = (typeof WireFormat !== 'undefined' && WireFormat.resolveEndpoint)
+        ? WireFormat.resolveEndpoint(String(apiBaseUrl || '').trim(), provEntry)
+        : String(apiBaseUrl || '').trim();
+      if (RequestShape.isOpenRouterRequest && RequestShape.isOpenRouterRequest(url, provider)) {
+        RequestShape.prefetchOpenRouterCatalog(null, { model: String(apiModel || '').trim() });
+      }
+    } catch (_) {}
+  }, [provider, apiBaseUrl, apiModel]);
+
   const refreshShape = () => {
     try { if (typeof RequestShape !== 'undefined' && RequestShape.refresh) RequestShape.refresh(); } catch (_) {}
   };
@@ -130,7 +145,13 @@ export default function AdvancedParams({
     if (next) {
       try {
         if (typeof RequestShape !== 'undefined' && RequestShape.prefetchOpenRouterCatalog) {
-          RequestShape.prefetchOpenRouterCatalog();
+          const provEntry = (Registry.providers() || []).find((p) => p.id === provider);
+          const url = (typeof WireFormat !== 'undefined' && WireFormat.resolveEndpoint)
+            ? WireFormat.resolveEndpoint(String(apiBaseUrl || '').trim(), provEntry)
+            : String(apiBaseUrl || '').trim();
+          if (!RequestShape.isOpenRouterRequest || RequestShape.isOpenRouterRequest(url, provider)) {
+            RequestShape.prefetchOpenRouterCatalog(null, { model: String(apiModel || '').trim() });
+          }
         }
       } catch (_) {}
     }

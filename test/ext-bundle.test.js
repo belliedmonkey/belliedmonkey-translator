@@ -133,6 +133,29 @@ describe('ext-bundle: 扩展里的翻译引擎与 App 里的是同一份（I-3�
     }
   });
 
+  test('★ BEL-443：OpenRouter 新模型经镜像单条策略在 ExtEngine.js 发出的请求与 App 持持久化目录逐键深度相等', async () => {
+    if (!HAS) return;
+    const extSeed = {
+      provider: 'openrouter', apiKey: 'sk-or-test', apiModel: 'acme/brand-new-2027-opt',
+      targetLang: 'zh-CN', reqTranslationReasoning: 'off', reqMaxTokens: 4096,
+      openRouterReasoningPolicy: 'acme/brand-new-2027-opt=off',
+    };
+    const appSeed = {
+      provider: 'openrouter', apiKey: 'sk-or-test', apiModel: 'acme/brand-new-2027-opt',
+      targetLang: 'zh-CN', reqTranslationReasoning: 'off', reqMaxTokens: 4096,
+      orReasoningCatalog: { v: 1, ts: Date.now(), map: { 'acme/brand-new-2027-opt': 'off' } },
+    };
+    const ext = boot(extSeed, okReply(CHAT_OK));
+    await ext.ctx.MTExt.translate('Hello world.', {});
+    const app = viaApp(appSeed, okReply(CHAT_OK));
+    await app.ctx.window.TranslationAPI.translate('Hello world.', 'zh-CN', 'openrouter', 'sk-or-test', '', 'acme/brand-new-2027-opt');
+    eq(ext.calls.length, 1, '扩展热路径零额外 /models 请求');
+    eq(app.calls.length, 1, 'App 热路径零额外 /models 请求');
+    eq(plain(ext.calls[0]), plain(app.calls[0]), '扩展与 App 发出的 OpenRouter 请求必须逐键相同');
+    eq(JSON.parse(ext.calls[0].body).reasoning, { enabled: false });
+    eq(JSON.parse(ext.calls[0].body).max_tokens, 4096);
+  });
+
   test('★ 401 归成 auth，而不是一句原始错误', async () => {
     if (!HAS) return;
     const { ctx } = boot({ provider: 'deepseek', apiKey: 'bad' },

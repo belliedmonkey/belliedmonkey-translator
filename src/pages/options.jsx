@@ -1398,12 +1398,18 @@ function Options() {
       noteSet(t('engine_test_running', '测试中…'));
       try {
         await saveNow();
+        const tp = SettingsStore.get('provider');
+        const tb = String(SettingsStore.get('apiBaseUrl') || '').trim();
+        const tm = String(SettingsStore.get('apiModel') || '').trim();
+        if (typeof RequestShape !== 'undefined' && RequestShape.ensureOpenRouterCatalog) {
+          await RequestShape.ensureOpenRouterCatalog(tb, tp, tm);
+        }
         const r = await EngineTest.translation({
           targetLang: SettingsStore.get('targetLang') || resolveFollowTarget(),
-          provider: SettingsStore.get('provider'),
+          provider: tp,
           apiKey: String(SettingsStore.get('apiKey') || '').trim(),
-          baseUrl: String(SettingsStore.get('apiBaseUrl') || '').trim(),
-          model: String(SettingsStore.get('apiModel') || '').trim(),
+          baseUrl: tb,
+          model: tm,
           surface: 'setup_fields',
         });
         setLastTestFailed(false);
