@@ -403,6 +403,14 @@ function buildCharts(rootDir = ROOT, { write = true } = {}) {
     if (compSvg) charts['bm-comp-c1-web.svg'] = compSvg;
   }
 
+  const big3Path = path.join(rootDir, 'bench', 'results', 'models', 'realtime-big3-v1.json');
+  if (fs.existsSync(big3Path)) {
+    const big3Ledger = JSON.parse(fs.readFileSync(big3Path, 'utf8'));
+    const { renderRealtimeBig3ParetoSvg, renderRealtimeBig3PitfallsSvg } = require('./build-realtime-big3-charts.js');
+    charts['bm-realtime-big3-pareto.svg'] = renderRealtimeBig3ParetoSvg(big3Ledger);
+    charts['bm-realtime-big3-pitfalls.svg'] = renderRealtimeBig3PitfallsSvg(big3Ledger);
+  }
+
   if (write) {
     const outDir = path.join(rootDir, 'bench', 'results', 'charts');
     fs.mkdirSync(outDir, { recursive: true });
