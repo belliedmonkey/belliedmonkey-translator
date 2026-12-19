@@ -98,6 +98,12 @@ describe('BM-Bench M2 — frozen Track-P dataset & model-mt runner (BEL-383)', (
     eq(orReq.body.temperature, undefined);
     eq(orReq.body.reasoning.effort, 'low');
 
+    const orHelium = ModelMt.CANDIDATES.find((c) => c.id === 'openrouter-gemini-helium');
+    const heliumReq = ModelMt.buildCandidateRequest(orHelium, pageItem, 'test-byok-key');
+    eq(heliumReq.caps.id, 'openrouter-gemini-minimal');
+    eq(heliumReq.body.temperature, 0.3);
+    eq(heliumReq.body.reasoning.effort, 'minimal');
+
     const claude = ModelMt.CANDIDATES.find((c) => c.id === 'anthropic-claude-haiku-4-5');
     const claudeReq = ModelMt.buildCandidateRequest(claude, pageItem, 'test-byok-key');
     ok(typeof claudeReq.body.system === 'string' && claudeReq.body.system.includes('professional translator'));
@@ -151,7 +157,8 @@ describe('BM-Bench M2 — frozen Track-P dataset & model-mt runner (BEL-383)', (
     const mt = JSON.parse(fs.readFileSync(mtPath, 'utf8'));
     eq(mt.schema, 'belliedmonkey.bm-bench-model-mt.v1');
     eq(mt.freeCreditSpendUsd, 0);
-    eq(mt.models.length, 9);
+    eq(mt.models.length, 10);
+    ok(mt.models.some((m) => m.id === 'openrouter-gemini-helium'), 'expected openrouter-gemini-helium in model-mt-v1.json');
     ok(mt.costLedgerUsd.totalUsd < 2.8, 'M2 spend must remain under $2.80 cap');
     ok(checkTextHygiene(JSON.stringify(mt), 'model-mt-v1.json').length === 0, 'model-mt-v1.json failed hygiene');
     const expDir = path.join(ROOT, 'docs', 'qa', 'experiments', 'bm-bench-m2-mt-pareto-20261216');

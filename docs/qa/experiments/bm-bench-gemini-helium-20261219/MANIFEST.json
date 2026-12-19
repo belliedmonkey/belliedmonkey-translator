@@ -1,0 +1,47 @@
+{
+  "schema": "belliedmonkey.bm-bench-manifest.v1",
+  "id": "bm-bench-gemini-helium-20261219",
+  "linear": "BEL-456",
+  "createdAt": "2026-12-19",
+  "provenance": "self-measured",
+  "compositeScore": null,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "freeCreditSpendUsd": 0,
+  "totalByokSpendUsd": 0.317976,
+  "candidate": {
+    "id": "openrouter-gemini-helium",
+    "model": "google/gemini-helium",
+    "directModel": "gemini-helium",
+    "provider": "openrouter",
+    "directHost": "generativelanguage.googleapis.com",
+    "flavor": "global",
+    "listPricePerMTokensUsd": {
+      "in": 1.5,
+      "out": 7.5,
+      "cachedIn": 0.075
+    },
+    "openRouterReasoningCatalog": {
+      "mandatory": true,
+      "supported_efforts": [
+        "xhigh",
+        "high",
+        "medium",
+        "low",
+        "minimal"
+      ],
+      "default_effort": "medium"
+    },
+    "ruling": "pareto-dominated-for-translation",
+    "recommendation": "Do not replace shipped defaults (google/gemini-3.7-flash on OpenRouter, deepseek-v4-flash / qwen3.8-flash BYOK). Keep narrow reasoning minimal rows in build/model-params.config.js to prevent untuned 0-char budget starvation for BYOK users."
+  },
+  "ledgersUpdated": [
+    "build/model-params.config.js",
+    "build/perf-ledger.config.js",
+    "bench/results/models/model-mt-v1.json"
+  ],
+  "files": [
+    "REPORT.md",
+    "result.json"
+  ]
+}

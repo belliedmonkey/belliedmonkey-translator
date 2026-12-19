@@ -38,9 +38,9 @@ Traditional translation apps either publish cherry-picked marketing demos or ble
 
 ## 3. Deep-Dive Charts (Generated from Source Ledgers)
 
-### 3.1 Multi-Model App-Contract Translation Pareto (`BM-Model M2`, 9 Live Models)
+### 3.1 Multi-Model App-Contract Translation Pareto (`BM-Model M2`, 10 Live Models)
 
-Instead of quoting generic BLEU scores, `BM-Model M2` runs **9 live BYOK models across 5 providers** on BelliedMonkey's **3 exact production prompts** (`P_PAGE` webpage paragraphs, `P_CORRECT` real Apple SpeechAnalyzer noisy-ASR `T:/X:` repair+translate, and `P_SEG_PROMPT` streaming JSON segmentation with `force=true/false`) using our exact `build/model-params.config.js` request shapes, `N=3` repeats (`972` calls, `0` errors), deterministic `entity-check.js`, and calibrated dual blind judges (`openai/gpt-4.1-mini` + `qwen/qwen3-235b-a22b-2507`, `1,568/1,568` verdicts, **`$0.9408` BYOK / `$0.00` free credit**).
+Instead of quoting generic BLEU scores, `BM-Model M2` runs **10 live BYOK models across 5 providers** on BelliedMonkey's **3 exact production prompts** (`P_PAGE` webpage paragraphs, `P_CORRECT` real Apple SpeechAnalyzer noisy-ASR `T:/X:` repair+translate, and `P_SEG_PROMPT` streaming JSON segmentation with `force=true/false`) using our exact `build/model-params.config.js` request shapes, `N=3` repeats (`1,080` calls, `0` errors), deterministic `entity-check.js`, and calibrated dual blind judges (`openai/gpt-4.1-mini` + `qwen/qwen3-235b-a22b-2507`, `1,750/1,750` verdicts, **`$1.1334` BYOK / `$0.00` free credit**).
 
 <p align="center">
   <img src="../bench/results/charts/bm-bench-mt-pareto.svg" alt="BM-Model M2 App-Contract Translation Quality vs Latency vs Cost Pareto" width="900">
@@ -49,6 +49,7 @@ Instead of quoting generic BLEU scores, `BM-Model M2` runs **9 live BYOK models 
 | Model | Overall (`36 × N=3`) | `P_PAGE` (`18`) | `P_CORRECT` (`12`) | `P_SEG` (`6`) | `P_PAGE` P50 | Cost / 10k src chars | `entity-check` Fail | `威廉一世` Fidelity |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | **`google/gemini-3.7-flash`** *(OpenRouter)* | **89.8% ± 1.3pp** | 92.6% | **80.6%** *(see note)* | **100.0%** | 2,494 ms | `$0.0316` *(OR)* | 7.4% | 1/3 |
+| **`google/gemini-helium`** *(OpenRouter, `minimal`)* | **79.6% ± 1.3pp** | 90.7% | 61.1% | 83.3% *(judge-a `Aerosmith`)* | 1,767 ms | `$0.0537` *(OR)* | 5.6% | 2/3 |
 | **`qwen-plus`** *(DashScope)* | **76.9% ± 1.7pp** | 90.7% | 47.2% | 94.4% | 3,317 ms | `$0.0025` *(est)* | 5.6% | 0/3 |
 | **`qwen3.8-max`** *(DashScope)* | **75.9% ± 1.7pp** | 96.3% | 47.2% | 72.2% | 3,071 ms | `$0.0116` *(est)* | **2.8%** | **3/3** |
 | **`qwen3.8-flash`** *(DashScope)* | **75.0% ± 1.5pp** | 96.3% | 44.4% | 72.2% | 1,670 ms | **`$0.0011`** *(est)* | 8.3% | 0/3 |
@@ -58,12 +59,13 @@ Instead of quoting generic BLEU scores, `BM-Model M2` runs **9 live BYOK models 
 | **`qwen3.7-plus`** *(QwenCloud)* | **73.1% ± 1.7pp** | 94.4% | 41.7% | 72.2% | 3,119 ms | `$0.0099` *(est)* | 11.1% | 0/3 |
 | **`openai/gpt-5-mini`** *(OpenRouter)* | **68.5% ± 1.3pp** | **98.1%** | **16.7%** *(starved)* | 83.3% | 3,722 ms | `$0.0391` *(OR)* | 3.0% | **3/3** |
 
-- **4 live production bugs caught by running M2**:
+- **5 live production bugs caught by running M1/M2**:
   1. `openai/gpt-5-mini` (OpenRouter) starved `15/36` (`41.7%`) of `512`-token `P_CORRECT` calls on reasoning (`448–512` thinking tokens, 9 completely empty outputs).
   2. `google/gemini-3.1-flash-lite` matched `openrouter-thinking`'s `'google/gemini'` prefix, silently turning reasoning ON (`26,291` thinking tokens, inflating cost to `$0.0253/10k` and truncating a `P_SEG_PROMPT` JSON).
   3. `moonshot-kimi-k2.6` rejected our `temperature: 0.3` default (`HTTP 400: only 0.6 is allowed`).
   4. `dashscope-qwen-mt-turbo` returned `HTTP 404 model_not_found` on live DashScope.
-- **Honesty caveats**: M2 `semanticHumanReview = 40` (`draft-derived-human-approved`, `36/40 = 90.0%` dual-judge agreement, `14/16 = 87.5%` combined defect recall with `entity-check.js`, see [`AUDIT-CALIBRATION-HUMAN.md`](qa/experiments/bm-bench-m2-mt-pareto-20261216/AUDIT-CALIBRATION-HUMAN.md)). **Phase 2 M2b Non-FLEURS Control follow-up** (`12` zero-FLEURS items × `4` models × `N=2`, `$0.0709` BYOK, `asrSource=synthetic-sa-homophone-noise`, `semanticHumanReview=0`): `google/gemini-3.7-flash`, `deepseek-v4-flash` (`692ms`, 3.1× faster) & `dashscope-qwen3.8-max` all tied at **`100.0%`** (`qwen-plus` `83.3%`, UK OGL `33.3%`), strongly implicating FLEURS overlap in Phase 1's `+33.4pp` gap (synthetic-ceiling caveat noted). Full Phase 1 & Phase 2 reports: [`bm-bench-m2-mt-pareto-20261216/REPORT.md`](qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md) · [`bm-bench-phase2-20261216/REPORT.md`](qa/experiments/bm-bench-phase2-20261216/REPORT.md).
+  5. `google/gemini-helium` (OpenRouter) & `gemini-helium` (Direct) untuned starved the `2,000`-token translation budget (`HTTP 200`, `finish=length`, `0` output chars, `11.7s` / `$0.0154`); explicit `effort: minimal` zeroed thinking (`0/164` calls) and cut cost `7.2×` ([`bm-bench-gemini-helium-20261219/REPORT.md`](qa/experiments/bm-bench-gemini-helium-20261219/REPORT.md)).
+- **Honesty caveats**: M2 baseline 9 models carry `semanticHumanReview = 40` (`draft-derived-human-approved`, `36/40 = 90.0%` dual-judge agreement, `14/16 = 87.5%` combined defect recall with `entity-check.js`, see [`AUDIT-CALIBRATION-HUMAN.md`](qa/experiments/bm-bench-m2-mt-pareto-20261216/AUDIT-CALIBRATION-HUMAN.md)); incremental `google/gemini-helium` (2026-12-19) carries `semanticHumanReview = 0` of its own under the same calibrated dual judges. **Phase 2 M2b Non-FLEURS Control follow-up** (`12` zero-FLEURS items × `4` models × `N=2`, `$0.0709` BYOK, `asrSource=synthetic-sa-homophone-noise`, `semanticHumanReview=0`): `google/gemini-3.7-flash`, `deepseek-v4-flash` (`692ms`, 3.1× faster) & `dashscope-qwen3.8-max` all tied at **`100.0%`** (`qwen-plus` `83.3%`, UK OGL `33.3%`), strongly implicating FLEURS overlap in Phase 1's `+33.4pp` gap (synthetic-ceiling caveat noted). Full reports: [`bm-bench-m2-mt-pareto-20261216/REPORT.md`](qa/experiments/bm-bench-m2-mt-pareto-20261216/REPORT.md) · [`bm-bench-phase2-20261216/REPORT.md`](qa/experiments/bm-bench-phase2-20261216/REPORT.md) · [`bm-bench-gemini-helium-20261219/REPORT.md`](qa/experiments/bm-bench-gemini-helium-20261219/REPORT.md).
 
 ### 3.2 Hidden Thinking-Token Tax Across Live LLM APIs (`BM-Model M1`)
 
