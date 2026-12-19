@@ -151,7 +151,7 @@ final class MTE1SenseVoice {
     private func installed(_ m: Model) -> Bool {
         let d = root.appendingPathComponent(m.dir, isDirectory: true)
         let fm = FileManager.default
-        for f in m.files where f.path.hasSuffix(".zip") {
+        for f in m.files where f.path.hasSuffix(".zip") || f.path.hasSuffix(".aar") {
             guard fm.fileExists(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path) else { return false }
         }
         return fm.fileExists(atPath: d.appendingPathComponent(m.model).path)
@@ -202,8 +202,11 @@ final class MTE1SenseVoice {
             defer { downloading = false }
             let d = root.appendingPathComponent(m.dir, isDirectory: true)
             var staging: URL?
-            for f in m.files where f.path.hasSuffix(".zip") {
+            for f in m.files where f.path.hasSuffix(".zip") || f.path.hasSuffix(".aar") {
                 do {
+                    // BEL-455：下载前预检磁盘（≥1.5× 解包估值）+ 1 MiB 流式 SHA-256 + 恒定内存流式解压。
+                    let unpackedEst = Int64(max(f.size * 2, f.size))
+                    try MTStoragePreflight.requireSpace(at: d, unpackedBytes: unpackedEst)
                     // BEL-413: 主中继失败时回退到 `?src=other` 备源（与 LID/VAD 同形），仍强制 sha256 校验。
                     let candidates = [f.url, f.urlAlt].compactMap { $0 }.filter { !$0.isEmpty }
                     var fetchedTmp: URL?
@@ -211,12 +214,12 @@ final class MTE1SenseVoice {
                     for raw in candidates {
                         guard let url = URL(string: raw) else { continue }
                         do {
-                            let tmp = try await MTDeviceSpeech.fetch(url) { _ in }
-                            let data = try Data(contentsOf: tmp)
-                            let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-                            guard digest == f.sha256.lowercased() else {
+                            let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { _ in }
+                            do {
+                                try MTStreamHash.verifyFile(tmp, expectedSha256: f.sha256, expectedSize: Int64(f.size))
+                            } catch {
                                 try? FileManager.default.removeItem(at: tmp)
-                                throw URLError(.cannotDecodeContentData)
+                                throw error
                             }
                             fetchedTmp = tmp
                             break
@@ -225,12 +228,11 @@ final class MTE1SenseVoice {
                         }
                     }
                     guard let tmp = fetchedTmp else { throw lastErr }
-                    let data = try Data(contentsOf: tmp)
                     let parent = d.deletingLastPathComponent()
                     try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
                     let stage = parent.appendingPathComponent(".staging-" + UUID().uuidString, isDirectory: true)
                     staging = stage
-                    try MTZip.extract(data, into: stage)
+                    try MTStreamArchive.extract(fileAt: tmp, archiveName: f.path, into: stage)
                     FileManager.default.createFile(
                         atPath: stage.appendingPathComponent(".installed-" + f.sha256.lowercased()).path,
                         contents: Data())
@@ -242,7 +244,6 @@ final class MTE1SenseVoice {
                     try? FileManager.default.removeItem(at: tmp)
                 } catch {
                     if let s = staging { try? FileManager.default.removeItem(at: s) }
-                    // 失败不写戳；下次 ensureReady 仍 modelNotReady → 回退 SA（SPEC-E1 §5）
                     return
                 }
             }

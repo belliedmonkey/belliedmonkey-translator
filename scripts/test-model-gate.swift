@@ -3,6 +3,11 @@
 //   swiftc app/native/model-gate.swift scripts/test-model-gate.swift -o "$TMPDIR/mt-model-gate"
 // 这里跑的是**生产代码**（app/native/model-gate.swift），不是复制一份实现。
 import Foundation
+import CryptoKit
+#if canImport(AppleArchive) && canImport(System)
+import AppleArchive
+import System
+#endif
 
 var failures = 0
 func check(_ ok: Bool, _ msg: String) {
@@ -136,10 +141,170 @@ struct ModelGateTests {
     } else { check(false, "落盘 HTML 没有被拒绝") }
     try? FileManager.default.removeItem(at: tmp2)
 
+    // ─── BEL-455：磁盘空间预检 / 孤儿 staging 回收 / 流式 SHA-256 / 流式 ZIP64 & AppleArchive 解压 ───
+    let workRoot = URL(fileURLWithPath: NSTemporaryDirectory())
+        .appendingPathComponent("mt-bel455-test-\(UUID().uuidString)", isDirectory: true)
+    let fm = FileManager.default
+    try? fm.createDirectory(at: workRoot, withIntermediateDirectories: true)
+    defer { try? fm.removeItem(at: workRoot) }
+
+    // 11) 磁盘空间预检：正常大小放行，超大需求报 .diskFull (protocolCode == "disk")
+    do {
+        try MTStoragePreflight.requireSpace(at: workRoot, unpackedBytes: 1_048_576, minFloorBytes: 1_048_576)
+        check(true, "")
+    } catch { check(false, "1 MB 空间预检不应失败：\(error)") }
+    if let f = expectFailure({
+        try MTStoragePreflight.requireSpace(at: workRoot, unpackedBytes: Int64.max / 4)
+    }) {
+        check(f.protocolCode == "disk", "磁盘不足协议码应为 disk，实际 \(f.protocolCode)")
+        check(f.urlError.code == .cannotWriteToFile, "磁盘不足 URLError 应为 cannotWriteToFile")
+    } else { check(false, "超大磁盘需求未被 MTStoragePreflight 拦截") }
+
+    // 12) 孤儿 .staging-* 回收 + 目录体积统计
+    let goodDir = workRoot.appendingPathComponent("sensevoice-v4", isDirectory: true)
+    let orphan1 = workRoot.appendingPathComponent(".staging-abc123", isDirectory: true)
+    let orphan2 = workRoot.appendingPathComponent(".staging-def456", isDirectory: true)
+    try? fm.createDirectory(at: goodDir, withIntermediateDirectories: true)
+    try? fm.createDirectory(at: orphan1, withIntermediateDirectories: true)
+    try? fm.createDirectory(at: orphan2, withIntermediateDirectories: true)
+    try? Data(repeating: 0x42, count: 4096).write(to: goodDir.appendingPathComponent("model.onnx"))
+    try? Data(repeating: 0x11, count: 8192).write(to: orphan1.appendingPathComponent("partial.onnx"))
+    let cleaned = MTStoragePreflight.gcOrphanStaging(in: [workRoot])
+    check(cleaned == 2, "应清理 2 个孤儿 staging 目录，实际 \(cleaned)")
+    check(fm.fileExists(atPath: goodDir.appendingPathComponent("model.onnx").path), "正式模型目录不应被误删")
+    check(!fm.fileExists(atPath: orphan1.path) && !fm.fileExists(atPath: orphan2.path), "孤儿 staging 未删净")
+    check(MTStoragePreflight.directorySizeBytes(goodDir) == 4096, "目录大小统计应为 4096")
+
+    // 13) 1 MiB 流式 SHA-256 与整块 CryptoKit.SHA256 逐字节一致（3.5 MiB 多块跨越）
+    let bigBlobURL = workRoot.appendingPathComponent("blob35m.bin")
+    var blobBytes = [UInt8](repeating: 0, count: 3_670_016)
+    for i in 0..<blobBytes.count { blobBytes[i] = UInt8((i &* 31 &+ (i >> 9)) & 0xFF) }
+    let blobData = Data(blobBytes)
+    try? blobData.write(to: bigBlobURL)
+    let expectedHash = SHA256.hash(data: blobData).map { String(format: "%02x", $0) }.joined()
+    do {
+        let gotHash = try MTStreamHash.sha256(fileAt: bigBlobURL, chunkBytes: 262_144)
+        check(gotHash == expectedHash, "流式 SHA-256 应匹配：\(gotHash) vs \(expectedHash)")
+        try MTStreamHash.verifyFile(bigBlobURL, expectedSha256: expectedHash, expectedSize: Int64(blobData.count))
+    } catch { check(false, "流式 SHA-256 失败：\(error)") }
+
+    // 14) 流式 ZIP 解压（STORE + 3.5 MiB DEFLATE + 嵌套目录 + zip-slip 防护）
+    let zipURL = workRoot.appendingPathComponent("sample.zip")
+    let zipSrc = workRoot.appendingPathComponent("zip-src", isDirectory: true)
+    let zipOut = workRoot.appendingPathComponent("zip-out", isDirectory: true)
+    try? fm.createDirectory(at: zipSrc.appendingPathComponent("sub/dir", isDirectory: true), withIntermediateDirectories: true)
+    let smallTxt = "hello-store-entry-bel455\n".data(using: .utf8)!
+    try? smallTxt.write(to: zipSrc.appendingPathComponent("sub/dir/readme.txt"))
+    try? blobData.write(to: zipSrc.appendingPathComponent("weights.bin"))
+    let pZip = Process()
+    pZip.executableURL = URL(fileURLWithPath: "/usr/bin/zip")
+    pZip.currentDirectoryURL = zipSrc
+    pZip.arguments = ["-q", "-r", zipURL.path, "sub/dir/readme.txt", "weights.bin"]
+    try? pZip.run(); pZip.waitUntilExit()
+    if pZip.terminationStatus == 0 {
+        do {
+            try MTStreamArchive.extractZip(fileAt: zipURL, into: zipOut, chunkBytes: 65_536)
+            let gotTxt = try Data(contentsOf: zipOut.appendingPathComponent("sub/dir/readme.txt"))
+            let gotBig = try Data(contentsOf: zipOut.appendingPathComponent("weights.bin"))
+            check(gotTxt == smallTxt, "流式解压小文件字节应一致")
+            check(gotBig == blobData, "流式解压 3.5 MiB DEFLATE 文件字节应完全一致")
+        } catch { check(false, "流式 ZIP 解压失败：\(error)") }
+    } else {
+        check(false, "/usr/bin/zip 构建测试归档失败")
+    }
+
+    // 15) 合成 ZIP64 扩展头 + zip-slip 条目安全校验
+    func makeSyntheticZip64(entryName: String, payload: Data) -> Data {
+        func w16(_ v: UInt16) -> Data { var x = v.littleEndian; return Data(bytes: &x, count: 2) }
+        func w32(_ v: UInt32) -> Data { var x = v.littleEndian; return Data(bytes: &x, count: 4) }
+        func w64(_ v: UInt64) -> Data { var x = v.littleEndian; return Data(bytes: &x, count: 8) }
+        let nameData = Data(entryName.utf8)
+        var d = Data()
+        // Local file header (method 0 STORE)
+        let localOff: UInt64 = 0
+        d.append(w32(0x04034b50)); d.append(w16(45)); d.append(w16(0)); d.append(w16(0))
+        d.append(w16(0)); d.append(w16(0)); d.append(w32(0))
+        d.append(w32(UInt32(payload.count))); d.append(w32(UInt32(payload.count)))
+        d.append(w16(UInt16(nameData.count))); d.append(w16(0))
+        d.append(nameData); d.append(payload)
+        let cdOff = UInt64(d.count)
+        // Central directory header with 0xFFFFFFFF sentinels + ZIP64 extra field (0x0001)
+        var extra = Data()
+        extra.append(w16(0x0001)); extra.append(w16(24))
+        extra.append(w64(UInt64(payload.count)))
+        extra.append(w64(UInt64(payload.count)))
+        extra.append(w64(localOff))
+        var cd = Data()
+        cd.append(w32(0x02014b50)); cd.append(w16(45)); cd.append(w16(45)); cd.append(w16(0)); cd.append(w16(0))
+        cd.append(w16(0)); cd.append(w16(0)); cd.append(w32(0))
+        cd.append(w32(0xFFFFFFFF)); cd.append(w32(0xFFFFFFFF))
+        cd.append(w16(UInt16(nameData.count))); cd.append(w16(UInt16(extra.count))); cd.append(w16(0))
+        cd.append(w16(0)); cd.append(w16(0)); cd.append(w32(0)); cd.append(w32(0xFFFFFFFF))
+        cd.append(nameData); cd.append(extra)
+        d.append(cd)
+        let z64EocdOff = UInt64(d.count)
+        // ZIP64 EOCD (56 bytes)
+        d.append(w32(0x06064b50)); d.append(w64(44)); d.append(w16(45)); d.append(w16(45))
+        d.append(w32(0)); d.append(w32(0)); d.append(w64(1)); d.append(w64(1))
+        d.append(w64(UInt64(cd.count))); d.append(w64(cdOff))
+        // ZIP64 EOCD Locator (20 bytes)
+        d.append(w32(0x07064b50)); d.append(w32(0)); d.append(w64(z64EocdOff)); d.append(w32(1))
+        // Standard EOCD with 0xFFFF / 0xFFFFFFFF sentinels
+        d.append(w32(0x06054b50)); d.append(w16(0)); d.append(w16(0))
+        d.append(w16(0xFFFF)); d.append(w16(0xFFFF))
+        d.append(w32(0xFFFFFFFF)); d.append(w32(0xFFFFFFFF)); d.append(w16(0))
+        return d
+    }
+    let z64Payload = Data("zip64-streaming-ok".utf8)
+    let z64URL = workRoot.appendingPathComponent("z64.zip")
+    let z64Out = workRoot.appendingPathComponent("z64-out", isDirectory: true)
+    try? makeSyntheticZip64(entryName: "../../safe/nested.txt", payload: z64Payload).write(to: z64URL)
+    do {
+        try MTStreamArchive.extract(fileAt: z64URL, archiveName: "z64.zip", into: z64Out)
+        let got = try Data(contentsOf: z64Out.appendingPathComponent("safe/nested.txt"))
+        check(got == z64Payload, "ZIP64 解压内容应匹配")
+        check(!fm.fileExists(atPath: workRoot.appendingPathComponent("safe/nested.txt").path), "zip-slip 路径穿越未被剥离")
+    } catch { check(false, "ZIP64 解析与解包失败：\(error)") }
+
+    // 16) AppleArchive (.aar LZFSE) 流式解包闭环
+    #if canImport(AppleArchive) && canImport(System)
+    let aarURL = workRoot.appendingPathComponent("pack.aar")
+    let aarOut = workRoot.appendingPathComponent("aar-out", isDirectory: true)
+    do {
+        guard let dstStream = ArchiveByteStream.fileStream(
+            path: FilePath(aarURL.path),
+            mode: .writeOnly,
+            options: [.create, .truncate],
+            permissions: FilePermissions(rawValue: 0o644)
+        ),
+        let compStream = ArchiveByteStream.compressionStream(using: .lzfse, writingTo: dstStream),
+        let encStream = ArchiveStream.encodeStream(writingTo: compStream) else {
+            throw MTStreamArchive.Err.bad("aar-create")
+        }
+        try encStream.writeDirectoryContents(
+            archiveFrom: FilePath(zipSrc.path),
+            keySet: ArchiveHeader.FieldKeySet("TYP,PAT,DAT,MOD")!
+        )
+        try encStream.close(); try compStream.close(); try dstStream.close()
+        check(MTStreamArchive.isAppleArchiveMagic(aarURL), "LZFSE .aar 魔数应被识别")
+        try MTStreamArchive.extract(fileAt: aarURL, archiveName: "pack.aar", into: aarOut)
+        let gotAarBig = try Data(contentsOf: aarOut.appendingPathComponent("weights.bin"))
+        check(gotAarBig == blobData, "AppleArchive .aar 流式解压 3.5 MiB 文件字节应一致")
+    } catch { check(false, "AppleArchive .aar 往返失败：\(error)") }
+    #endif
+
+    // 17) 截断损坏的 ZIP 必须拒绝
+    let badZip = workRoot.appendingPathComponent("bad.zip")
+    try? Data(repeating: 0x50, count: 64).write(to: badZip)
+    var badThrew = false
+    do { try MTStreamArchive.extractZip(fileAt: badZip, into: workRoot.appendingPathComponent("bad-out")) }
+    catch { badThrew = true }
+    check(badThrew, "损坏 ZIP 必须抛错")
+
     if failures > 0 {
         FileHandle.standardError.write(("\(failures) check(s) failed\n").data(using: .utf8)!)
         exit(1)
     }
-    print("test-model-gate: 11 scenarios OK")
+    print("test-model-gate: 17 scenarios OK")
     }
 }

@@ -181,7 +181,7 @@ final class MTE1Whisper {
     private func installed(_ m: Model) -> Bool {
         let d = root.appendingPathComponent(m.dir, isDirectory: true)
         let fm = FileManager.default
-        for f in m.files where f.path.hasSuffix(".zip") {
+        for f in m.files where f.path.hasSuffix(".zip") || f.path.hasSuffix(".aar") {
             guard fm.fileExists(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path) else { return false }
         }
         return fm.fileExists(atPath: d.appendingPathComponent(m.encoder).path)
@@ -262,20 +262,23 @@ final class MTE1Whisper {
             defer { self.setDownloading(false) }
             let d = root.appendingPathComponent(m.dir, isDirectory: true)
             var staging: URL?
-            for f in m.files where f.path.hasSuffix(".zip") {
+            for f in m.files where f.path.hasSuffix(".zip") || f.path.hasSuffix(".aar") {
                 do {
+                    // BEL-455：下载前磁盘预检 + 1 MiB 流式 SHA-256 + 恒定内存流式解压。
+                    let unpackedEst = Int64(max(f.size * 2, f.size))
+                    try MTStoragePreflight.requireSpace(at: d, unpackedBytes: unpackedEst)
                     let candidates = [f.url, f.urlAlt].compactMap { $0 }.filter { !$0.isEmpty }
                     var fetchedTmp: URL?
                     var lastErr: Error = URLError(.badURL)
                     for raw in candidates {
                         guard let url = URL(string: raw) else { continue }
                         do {
-                            let tmp = try await MTDeviceSpeech.fetch(url) { _ in }
-                            let data = try Data(contentsOf: tmp)
-                            let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-                            guard digest == f.sha256.lowercased() else {
+                            let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { _ in }
+                            do {
+                                try MTStreamHash.verifyFile(tmp, expectedSha256: f.sha256, expectedSize: Int64(f.size))
+                            } catch {
                                 try? FileManager.default.removeItem(at: tmp)
-                                throw URLError(.cannotDecodeContentData)
+                                throw error
                             }
                             fetchedTmp = tmp
                             break
@@ -284,12 +287,11 @@ final class MTE1Whisper {
                         }
                     }
                     guard let tmp = fetchedTmp else { throw lastErr }
-                    let data = try Data(contentsOf: tmp)
                     let parent = d.deletingLastPathComponent()
                     try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
                     let stage = parent.appendingPathComponent(".staging-" + UUID().uuidString, isDirectory: true)
                     staging = stage
-                    try MTZip.extract(data, into: stage)
+                    try MTStreamArchive.extract(fileAt: tmp, archiveName: f.path, into: stage)
                     FileManager.default.createFile(
                         atPath: stage.appendingPathComponent(".installed-" + f.sha256.lowercased()).path,
                         contents: Data())
