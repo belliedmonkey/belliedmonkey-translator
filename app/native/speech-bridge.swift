@@ -175,6 +175,13 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             if let r = reason, !r.isEmpty { msg["reason"] = r }
             self?.emit(msg)
         }
+        // BEL-455：后台异步回收残留 .staging-* 临时目录，不阻塞主线程。
+        DispatchQueue.global(qos: .utility).async {
+            let appSup = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            let roots = ["mt-tts", "mt-lid", "mt-vad", "mt-smart-turn", "mt-sensevoice", "mt-whisper", "mt-asr-packs"]
+                .map { appSup.appendingPathComponent($0, isDirectory: true) }
+            MTStoragePreflight.gcOrphanStaging(in: roots)
+        }
         netMonitor.pathUpdateHandler = { [weak self] path in
             guard let self = self else { return }
             let kind = self.networkKind(path)
@@ -2119,7 +2126,7 @@ final class MTDeviceSpeech {
         let d = root.appendingPathComponent(m.dir, isDirectory: true)
         let fm = FileManager.default
         for f in m.files {
-            if f.path.hasSuffix(".zip") {
+            if f.path.hasSuffix(".zip") || f.path.hasSuffix(".aar") {
                 guard fm.fileExists(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path) else { return false }
                 continue
             }
@@ -2167,6 +2174,8 @@ final class MTDeviceSpeech {
                 for f in m.files {
                     let dst = d.appendingPathComponent(f.path)
                     do {
+                        let unpackedEst = Int64(max(f.size * 2, f.size))
+                        try MTStoragePreflight.requireSpace(at: d, unpackedBytes: unpackedEst)
                         try FileManager.default.createDirectory(at: dst.deletingLastPathComponent(), withIntermediateDirectories: true)
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
                         let before = done
@@ -2179,14 +2188,28 @@ final class MTDeviceSpeech {
                             let fraction = (Double(before) + frac * Double(f.size)) / Double(total)
                             DispatchQueue.main.async { self?.emit?(["type": "assets-progress", "kind": "tts", "locale": m.lang, "fraction": fraction, "state": "downloading"]) }
                         }
-                        let data = try Data(contentsOf: tmp)
-                        let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-                        guard digest == f.sha256.lowercased() else { try? FileManager.default.removeItem(at: tmp); throw URLError(.cannotDecodeContentData) }
-                        if f.path.hasSuffix(".zip") {
-                            // 解包到模型目录（扁平布局），成功后留安装戳；zip 本身不留
-                            try MTZip.extract(data, into: d)
+                        do {
+                            try MTStreamHash.verifyFile(tmp, expectedSha256: f.sha256, expectedSize: Int64(f.size))
+                        } catch {
                             try? FileManager.default.removeItem(at: tmp)
-                            FileManager.default.createFile(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path, contents: Data())
+                            throw error
+                        }
+                        if f.path.hasSuffix(".zip") || f.path.hasSuffix(".aar") {
+                            // BEL-455：恒定内存流式解压到同级暂存目录再原子换入，成功后留安装戳；归档本身不留。
+                            let parent = d.deletingLastPathComponent()
+                            try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
+                            let stage = parent.appendingPathComponent(".staging-" + UUID().uuidString, isDirectory: true)
+                            do {
+                                try MTStreamArchive.extract(fileAt: tmp, archiveName: f.path, into: stage)
+                                FileManager.default.createFile(atPath: stage.appendingPathComponent(".installed-" + f.sha256.lowercased()).path, contents: Data())
+                                if FileManager.default.fileExists(atPath: d.path) { try? FileManager.default.removeItem(at: d) }
+                                try FileManager.default.moveItem(at: stage, to: d)
+                                try? FileManager.default.removeItem(at: tmp)
+                            } catch {
+                                try? FileManager.default.removeItem(at: stage)
+                                try? FileManager.default.removeItem(at: tmp)
+                                throw error
+                            }
                         } else {
                             try? FileManager.default.removeItem(at: dst)
                             try FileManager.default.moveItem(at: tmp, to: dst)
@@ -2676,6 +2699,11 @@ enum MTZip {
     struct Entry { let name: String; let method: UInt16; let compSize: Int; let size: Int; let offset: Int }
     enum Err: Error { case bad(String) }
 
+    /// BEL-455：优先走文件流式解包（恒定内存，支持 ZIP64 与 AppleArchive `.aar`）。
+    static func extract(fileAt url: URL, archiveName: String = "", into dir: URL) throws {
+        try MTStreamArchive.extract(fileAt: url, archiveName: archiveName, into: dir)
+    }
+
     static func extract(_ data: Data, into dir: URL) throws {
         let fm = FileManager.default
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -2986,7 +3014,7 @@ final class MTDeviceLid {
     private func installed(_ m: Model) -> Bool {
         let d = root.appendingPathComponent(m.dir, isDirectory: true)
         let fm = FileManager.default
-        for f in m.files where f.path.hasSuffix(".zip") {
+        for f in m.files where f.path.hasSuffix(".zip") || f.path.hasSuffix(".aar") {
             guard fm.fileExists(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path) else { return false }
         }
         if m.engine == "ecapa" {
@@ -3024,6 +3052,8 @@ final class MTDeviceLid {
                 var staging: URL?
                 for f in m.files {
                     do {
+                        let unpackedEst = Int64(max(f.size * 2, f.size))
+                        try MTStoragePreflight.requireSpace(at: d, unpackedBytes: unpackedEst)
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
                         let before = done
                         var lastEmit = 0.0
@@ -3034,18 +3064,18 @@ final class MTDeviceLid {
                             let fraction = (Double(before) + frac * Double(f.size)) / Double(total)
                             DispatchQueue.main.async { self?.emit?(["type": "assets-progress", "kind": "lid", "locale": "lid", "fraction": fraction, "state": "downloading"]) }
                         }
-                        let data = try Data(contentsOf: tmp)
-                        let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-                        guard digest == f.sha256.lowercased() else { try? FileManager.default.removeItem(at: tmp); throw URLError(.cannotDecodeContentData) }
-                        // M-05 / H5：**校验通过 → 解到同级暂存目录 → 原子换入**。
-                        // 直接往正式目录里解，解压中途被杀掉就会留下「半个 .mlmodelc」——虽然标记
-                        // 还没写、`installed()` 会判否，但半个产物本身已经躺在用户容器里，且下次
-                        // 解压要在它上面覆盖。暂存目录让正式目录只有两种状态：旧的完整产物，或不存在。
+                        do {
+                            try MTStreamHash.verifyFile(tmp, expectedSha256: f.sha256, expectedSize: Int64(f.size))
+                        } catch {
+                            try? FileManager.default.removeItem(at: tmp)
+                            throw error
+                        }
+                        // M-05 / H5 / BEL-455：**流式校验通过 → 流式解到同级暂存目录 → 原子换入**。
                         let parent = d.deletingLastPathComponent()
                         try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
                         let stage = parent.appendingPathComponent(".staging-" + UUID().uuidString, isDirectory: true)
                         staging = stage
-                        try MTZip.extract(data, into: stage)
+                        try MTStreamArchive.extract(fileAt: tmp, archiveName: f.path, into: stage)
                         FileManager.default.createFile(atPath: stage.appendingPathComponent(".installed-" + f.sha256.lowercased()).path, contents: Data())
                         if FileManager.default.fileExists(atPath: d.path) { try? FileManager.default.removeItem(at: d) }
                         try FileManager.default.moveItem(at: stage, to: d)
@@ -3330,6 +3360,7 @@ final class MTDeviceVad {
                 let d = root.appendingPathComponent(m.dir, isDirectory: true)
                 for f in m.files {
                     do {
+                        try MTStoragePreflight.requireSpace(at: d, unpackedBytes: Int64(f.size))
                         try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
                         var lastEmit = 0.0
@@ -3339,12 +3370,13 @@ final class MTDeviceVad {
                             lastEmit = now
                             DispatchQueue.main.async { self?.emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": frac, "state": "downloading"]) }
                         }
-                        // BEL-327：fetch 已按响应头查过；这里再按落盘文件复核一次，
-                        // 任何非模型正文/短响应都在 Data(contentsOf:) + sha256 之前被拦住。
-                        try MTModelDownloadGate.validateDownloadedFile(tmp, expectedSize: Int64(f.size))
-                        let data = try Data(contentsOf: tmp)
-                        let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-                        guard digest == f.sha256.lowercased() else { try? FileManager.default.removeItem(at: tmp); throw URLError(.cannotDecodeContentData) }
+                        // BEL-327 / BEL-455：落盘闸门 + 1 MiB 流式 SHA-256 一步校验。
+                        do {
+                            try MTStreamHash.verifyFile(tmp, expectedSha256: f.sha256, expectedSize: Int64(f.size))
+                        } catch {
+                            try? FileManager.default.removeItem(at: tmp)
+                            throw error
+                        }
                         let dst = d.appendingPathComponent(f.path)
                         try? FileManager.default.removeItem(at: dst)
                         try FileManager.default.moveItem(at: tmp, to: dst)

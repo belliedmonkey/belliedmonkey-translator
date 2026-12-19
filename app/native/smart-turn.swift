@@ -744,6 +744,7 @@ final class MTDeviceSmartTurn: @unchecked Sendable {
                 let d = self.root.appendingPathComponent(m.dir, isDirectory: true)
                 for f in m.files {
                     do {
+                        try MTStoragePreflight.requireSpace(at: d, unpackedBytes: Int64(f.size))
                         try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
                         var lastEmit = 0.0
@@ -753,12 +754,11 @@ final class MTDeviceSmartTurn: @unchecked Sendable {
                             lastEmit = now
                             DispatchQueue.main.async { self.emitProgress?(frac, "downloading", nil) }
                         }
-                        try MTModelDownloadGate.validateDownloadedFile(tmp, expectedSize: Int64(f.size))
-                        let data = try Data(contentsOf: tmp)
-                        let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-                        guard digest == f.sha256.lowercased() else {
+                        do {
+                            try MTStreamHash.verifyFile(tmp, expectedSha256: f.sha256, expectedSize: Int64(f.size))
+                        } catch {
                             try? FileManager.default.removeItem(at: tmp)
-                            throw URLError(.cannotDecodeContentData)
+                            throw error
                         }
                         let dst = d.appendingPathComponent(f.path)
                         try? FileManager.default.removeItem(at: dst)

@@ -81,8 +81,9 @@ describe('BEL-328 · VAD 清单与 flavor 解析', () => {
 });
 
 describe('BEL-328 · VAD 下载走 LID 既有 urlAlt 链', () => {
-  test('ModelSources 查表把 vad 与 tts/lid 放同一张表', () => {
-    ok(/kind=in\.\(tts,lid,vad\)/.test(SOURCES), 'bt_model_sources 查询没有 vad');
+  test('ModelSources 查表把 vad / turn / asr 与 tts/lid 放同一张表', () => {
+    ok(/kind=in\.\(tts,lid,vad(?:,[^)]+)?\)/.test(SOURCES), 'bt_model_sources 查询没有 vad');
+    ok(/kind=in\.\([^)]*\basr\b[^)]*\)/.test(SOURCES), 'bt_model_sources 查询没有 asr（BEL-455）');
     ok(/urlAlt/.test(SOURCES), 'ModelSources 里没有 urlAlt 兜底');
   });
 
