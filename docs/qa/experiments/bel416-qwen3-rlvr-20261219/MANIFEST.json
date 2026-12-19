@@ -1,0 +1,32 @@
+{
+  "schema": "belliedmonkey.experiment-manifest.v1",
+  "id": "bel416-qwen3-rlvr-20261219",
+  "date": "2026-12-19",
+  "linear": "BEL-416",
+  "parentLinear": "BEL-410",
+  "provenance": "self-measured",
+  "freeCreditSpendUsd": 0,
+  "cashApiCostUsd": 0,
+  "colabCuConsumed": 11.81,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "compositeScore": null,
+  "licenseManifests": [
+    "eval/colab/manifests/bel416-qwen3-0.6b-pseg.json",
+    "eval/colab/manifests/bel416-qwen3-l12-notes.json"
+  ],
+  "scripts": [
+    "eval/colab/bel416/pseg_reward.py",
+    "eval/colab/bel416/l12_reward.py",
+    "eval/colab/bel416/test_rewards.py",
+    "eval/colab/bel416/train_pseg_rlvr_colab.py",
+    "eval/colab/bel416/train_l12_rlvr_colab.py",
+    "eval/colab/bel416/eval_production_parity.js",
+    "eval/colab/bel416/merge_and_quantize_mlx.py",
+    "eval/colab/bel416/bench_mac_mlx_gguf.py"
+  ],
+  "artifacts": [
+    "REPORT.md",
+    "result.json"
+  ]
+}
