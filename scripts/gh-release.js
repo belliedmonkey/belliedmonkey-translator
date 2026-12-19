@@ -39,6 +39,7 @@ const {
   assertBackendInjected,
   inspectMacDmg,
   assertMacDmgShippable,
+  assertReleaseMatrixReceipt,
   MAC_DMG_ASSET_NAME,
   MAC_DMG_SHA_ASSET_NAME,
 } = require('./lib/release-gate.js');
@@ -201,6 +202,8 @@ if (require.main === module) (async () => {
   const shaOpt = opt('--dmg-sha') ? path.resolve(opt('--dmg-sha')) : (dmgPath ? dmgPath + '.sha256' : null);
   const tagOpt = opt('--tag');
   const worktree = opt('--worktree');
+  const receiptOpt = opt('--receipt');
+  const allowMatrixWaiver = argv.includes('--allow-matrix-waiver');
 
   if (dmgOnly && !dmgPath) {
     console.error('✗ --dmg-only 必须同时指定 --dmg <路径>');
@@ -254,6 +257,21 @@ if (require.main === module) (async () => {
     assertBackendInjected({ artifact: dmgPath, flavor: 'intl' });
     // BEL-423/425：DMG 发布前强制完整公证、装订、Gatekeeper、签名、Main.html 与版本一致门禁
     assertMacDmgShippable({ dmgPath, expectedVersion: version, requireSigned: true, requireNotarized: true });
+  }
+
+  // 发版全矩阵回归门禁（pstack /correct，2026-12-19）：正式版必查全矩阵收据，仅内测 --prerelease 豁免。
+  if (!prerelease) {
+    assertReleaseMatrixReceipt({
+      version,
+      tag: tagOpt || tag,
+      receiptPath: receiptOpt,
+      cwd: worktree || ROOT,
+      allowWaiver: allowMatrixWaiver,
+      dryRun: !apply,
+      what: 'GitHub Release',
+    });
+  } else {
+    console.log('  ⚑ 内测（prerelease）：跳过正式发版全矩阵门禁');
   }
 
   // Release 已存在？存在就只换/补挂资产，不重建（tag 与 notes 不该被一次重传改掉）。

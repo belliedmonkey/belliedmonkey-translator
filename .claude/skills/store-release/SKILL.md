@@ -289,7 +289,23 @@ node scripts/asc.js privacy --apply  # 有进行中的版本时才改得动
   「不出售 / 不用于无关用途 / 不用于信用评估」声明保持。
 - Firefox 的 `data_collection_permissions` 由 `build.js` 的 `WANT_DCP` 钉住，不用手填。
 
-### 5. 真机验证
+### 5. 全矩阵回归门禁与真机验证（硬门，2026-12-19 `pstack /correct`）
+
+**在进入 §8 提审 / §10 扩展上传 / §11 正式 GitHub Release 前，必须跑完当前 tag 的全矩阵回归并生成机器收据**——四条对外脚本（`asc-submit.js`、`cws-publish.js`、`amo-publish.js`、`gh-release.js`）现在会在执行前**硬性校验**这份收据（单一真源 `scripts/lib/release-gate.js`），缺任何一行、证据为空、SHA 错位、`av-report.json` 有异常或触发 `BEL-374` 未验物理 iPhone 都会直接 `exit 1`：
+
+```bash
+# 1. 初始化当前 tag 收据（自动挂接 BEL-124 / BEL-125 扫描与 BEL-374 判定）
+node scripts/release-matrix.js init --tag v<版本> --base v<上一RFS版本> [--worktree <干净发版树>]
+
+# 2. 跑齐 A0 自动化浏览器与 App 包门禁（7 条命令全绿才落盘）
+node scripts/release-matrix.js run-auto --tag v<版本> [--worktree <干净发版树>]
+
+# 3. 逐行补齐 R1..R10 真机/实录证据（每行必须指向真实非空日志/截图/av-report.json）
+node scripts/release-matrix.js record --tag v<版本> --row <ROW_ID> --status verified-live --evidence <路径1,路径2> [--bel374-checked] --notes "<实测摘要>"
+
+# 4. 终审收据（全绿才允许进入阶段二；A0 与 R8 严禁写 na，确需特批须用户当次确认并显式加 --allow-matrix-waiver）
+node scripts/release-matrix.js check --tag v<版本> [--worktree <干净发版树>]
+```
 
 **§2.0：一台机器同一时刻只能装一份。** 不是「先关掉另一个」，是**卸载**。
 关掉的那份仍在扩展列表里、仍参与 LaunchServices 的注册竞争，于是「跑的是哪一份」

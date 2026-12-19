@@ -18,6 +18,7 @@ const os = require('os');
 const path = require('path');
 const { execSync, execFileSync } = require('child_process');
 const { SENTINEL, jwtPayload, sha8, hostOf } = require('../../build/backend-inject.js');
+const { mainLocalDir } = require('./local-dir.js');
 const { BG_FILE_NAME, DS_STORE_FILE_NAME, isValidDsStoreHeader } = require('./mac-dmg-layout.js');
 
 // 国际版 macOS 直装 DMG 固定资产命名契约（scripts/build-mac-dmg.js、scripts/gh-release.js
@@ -584,6 +585,278 @@ function assertBackendInjected(opts = {}) {
   return result;
 }
 
+// ── 发版全矩阵回归门禁（pstack /correct，2026-12-19）────────────────────────────
+//
+// 为什么不能只写在 docs/release-checklist.md / verification-spec.md：
+// 2026-12-19 v1.24.0 备版时，只跑完单特性 Mac/iPhone 实录就直接跑完阶段一出包、
+// TestFlight VALID 与 DMG 公证，四条发布脚本全程零报错——因为没有任何代码检查
+// 「当前 tag 的全矩阵回归收据」。按 pstack /correct 原则，把检查下沉成唯一真源：
+// 四条对外入口（asc-submit / cws-publish / amo-publish / gh-release）全部调它。
+const RELEASE_MATRIX_SCHEMA = 'belliedmonkey.release-matrix.v1';
+const BEL374_PATHS = Object.freeze(['src/app/', 'src/shared/settings/', 'app/style.css']);
+
+// 与 docs/verification-spec.md §1 + docs/release-checklist.md §0/§1/§2.5 一一对齐。
+// A0 与 R8（Windows 11）严禁写 na（verification-spec.md §1 明确规定「没跑就写未跑，不写 N/A」）。
+const RELEASE_MATRIX_ROWS = Object.freeze([
+  Object.freeze({ id: 'A0_auto_browser_gates', label: 'A0 自动化浏览器/App 门禁（test:layout / test:app / china / docs / onboard / wipe / smoke）', allowNa: false }),
+  Object.freeze({ id: 'R1_iphone_safari', label: '1 · iPhone Safari 扩展', allowNa: true }),
+  Object.freeze({ id: 'R2_ipad_safari', label: '2 · iPad Safari 扩展', allowNa: true }),
+  Object.freeze({ id: 'R3_macos_safari', label: '3 · macOS Safari 扩展', allowNa: true }),
+  Object.freeze({ id: 'R4_macos_chrome', label: '4 · macOS Chrome 扩展（dist/）', allowNa: true }),
+  Object.freeze({ id: 'R5_macos_firefox', label: '5 · macOS Firefox 扩展（dist-firefox/）', allowNa: true }),
+  Object.freeze({ id: 'R6_ios_host_app', label: '6 · 实体 iPhone 宿主 App（国际 & 中国版 + BEL-374）', allowNa: true }),
+  Object.freeze({ id: 'R7_macos_host_app', label: '7 · macOS 宿主 App（国际 & 中国版 + Direct DMG）', allowNa: true }),
+  Object.freeze({ id: 'R8_windows11_browsers', label: '8 · Windows 11 Chrome / Edge / Firefox（/win-matrix）', allowNa: false }),
+  Object.freeze({ id: 'R9_ios_translate_ext', label: '9 · iOS 系统翻译扩展（MTTranslateExt）', allowNa: true }),
+  Object.freeze({ id: 'R10_macos_quick_translate', label: '10 · macOS 快速翻译（热键 / 截图 / 服务菜单）', allowNa: true }),
+  Object.freeze({ id: 'R11_cli', label: '11 · CLI（未出货时可标 na）', allowNa: true }),
+]);
+
+function defaultMatrixReceiptPath({ version, tagSha, root }) {
+  const baseRoot = root || path.join(__dirname, '..', '..');
+  const localDir = mainLocalDir(baseRoot);
+  const sha8Part = tagSha ? String(tagSha).slice(0, 8) : 'unknown';
+  return path.join(localDir, 'release-matrix', `v${version}-${sha8Part}.json`);
+}
+
+function resolveEvidencePath(p, cwd) {
+  if (!p || typeof p !== 'string') return null;
+  if (path.isAbsolute(p)) return p;
+  const base = cwd || path.join(__dirname, '..', '..');
+  const direct = path.resolve(base, p);
+  if (fs.existsSync(direct)) return direct;
+  const mainRoot = path.dirname(mainLocalDir(base));
+  const inMain = path.resolve(mainRoot, p);
+  if (fs.existsSync(inMain)) return inMain;
+  return direct;
+}
+
+function detectBel374Required({ baseRfsSha, tagSha, cwd }) {
+  if (!baseRfsSha || !tagSha) return false;
+  try {
+    const out = execFileSync(
+      'git',
+      ['diff', '--name-only', `${baseRfsSha}..${tagSha}`, '--', ...BEL374_PATHS],
+      { cwd: cwd || path.join(__dirname, '..', '..'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    ).trim();
+    return Boolean(out);
+  } catch (_) {
+    return false;
+  }
+}
+
+function isIsoDate(s) {
+  return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+}
+
+/**
+ * 纯函数校验发版全矩阵回归收据（可单测、无退出副作用）。
+ *
+ * @param {object} o
+ * @param {string} o.version       目标发版版本号（如 '1.24.0'）
+ * @param {string} [o.tag]         对照 git tag（默认 v<version>）
+ * @param {string} [o.tagSha]      期望的 40 位 commit SHA（未传时自动从 git tag 解析）
+ * @param {string} [o.receiptPath] 收据 JSON 路径（未传时按默认路径定位）
+ * @param {string} [o.cwd]         git 工作树目录
+ * @param {boolean} [o.allowWaiver] 是否允许经用户当次确认且未过期的 waived 行放行
+ * @param {string} [o.nowDate]     当前日期 YYYY-MM-DD（默认今天，供单测注入）
+ */
+function checkReleaseMatrixReceipt(o = {}) {
+  const cwd = o.cwd || path.join(__dirname, '..', '..');
+  const git = gitIn(cwd);
+  const version = String(o.version || '').trim();
+  const tag = o.tag || (version ? `v${version}` : '');
+  const expectedTagSha = o.tagSha || (tag ? git(`git rev-list -n1 ${tag}`) : '');
+  const receiptPath = o.receiptPath
+    ? path.resolve(cwd, o.receiptPath)
+    : defaultMatrixReceiptPath({ version, tagSha: expectedTagSha, root: cwd });
+  const today = o.nowDate || new Date().toISOString().slice(0, 10);
+
+  const errors = [];
+  const warnings = [];
+  const waivedRows = [];
+  const missingRows = [];
+  const rowResults = {};
+
+  if (!version) errors.push('缺少目标版本号 version');
+  if (!receiptPath || !fs.existsSync(receiptPath)) {
+    errors.push(`缺少全矩阵回归收据：${receiptPath}（先跑 node scripts/release-matrix.js init --tag ${tag || 'v<ver>'}）`);
+    return { ok: false, version, tag, tagSha: expectedTagSha, receiptPath, errors, warnings, waivedRows, missingRows: RELEASE_MATRIX_ROWS.map((r) => r.id), rowResults };
+  }
+
+  let doc = null;
+  try {
+    doc = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
+  } catch (e) {
+    errors.push(`收据 JSON 无法解析：${receiptPath} (${e.message})`);
+    return { ok: false, version, tag, tagSha: expectedTagSha, receiptPath, errors, warnings, waivedRows, missingRows: RELEASE_MATRIX_ROWS.map((r) => r.id), rowResults };
+  }
+
+  if (doc.schema !== RELEASE_MATRIX_SCHEMA) {
+    errors.push(`收据 schema 不符：期望 ${RELEASE_MATRIX_SCHEMA}，实际 ${doc.schema || '(空)'}`);
+  }
+  if (version && doc.version !== version) {
+    errors.push(`收据版本不匹配：期望 ${version}，收据里是 ${doc.version || '(空)'}（禁止拿旧版收据顶替）`);
+  }
+  if (tag && doc.tag !== tag) {
+    errors.push(`收据 tag 不匹配：期望 ${tag}，收据里是 ${doc.tag || '(空)'}`);
+  }
+  if (!/^[0-9a-f]{40}$/i.test(String(doc.tagSha || ''))) {
+    errors.push(`收据缺少合法 40 位 tagSha（实际 ${doc.tagSha || '(空)'}）`);
+  } else if (expectedTagSha && doc.tagSha.toLowerCase() !== expectedTagSha.toLowerCase()) {
+    errors.push(`收据 tagSha=${doc.tagSha.slice(0, 8)} 与当前 ${tag}=${expectedTagSha.slice(0, 8)} 不一致（禁止拿旧提交或单特性分支收据冒充正式版）`);
+  }
+
+  // BEL-124 / BEL-125 硬门收据核对
+  const gates = doc.gates || {};
+  for (const [key, label] of [['bel124TipDiff', 'BEL-124 tip-diff'], ['bel125MainFirst', 'BEL-125 main-first']]) {
+    const raw = gates[key];
+    const resolved = resolveEvidencePath(raw, cwd);
+    if (!raw || !resolved || !fs.existsSync(resolved) || fs.statSync(resolved).size === 0) {
+      errors.push(`缺少有效 ${label} 收据文件（gates.${key}=${raw || '(空)'}）`);
+    } else {
+      const txt = fs.readFileSync(resolved, 'utf8');
+      const m = txt.match(/MISSING\s+(\d+)/);
+      if (m && Number(m[1]) > 0 && !gates.missingExplained) {
+        errors.push(`${label} 收据存在未解释的 MISSING ${m[1]}（${raw}）`);
+      }
+    }
+  }
+
+  // BEL-374：凡相对上一上架 RFS tip 改动过 src/app/、src/shared/settings/ 或 app/style.css，必核实体 iPhone <select>/软键盘
+  const bel374FromGit = detectBel374Required({ baseRfsSha: doc.baseRfsSha, tagSha: doc.tagSha, cwd });
+  const bel374Required = Boolean(doc.bel374Required || bel374FromGit);
+
+  const rows = (doc.rows && typeof doc.rows === 'object') ? doc.rows : {};
+  for (const def of RELEASE_MATRIX_ROWS) {
+    const entry = rows[def.id];
+    if (!entry || typeof entry !== 'object') {
+      missingRows.push(def.id);
+      rowResults[def.id] = { ok: false, status: 'missing', reason: '未登记' };
+      errors.push(`矩阵行缺失：${def.id}（${def.label}）`);
+      continue;
+    }
+    const st = String(entry.status || '').trim();
+    if (st === 'verified-live') {
+      const evs = Array.isArray(entry.evidence) ? entry.evidence.filter((x) => typeof x === 'string' && x.trim()) : [];
+      if (!evs.length) {
+        rowResults[def.id] = { ok: false, status: st, reason: '缺少 evidence 证据文件' };
+        errors.push(`${def.id}: status=verified-live 但 evidence 为空（禁止口头 PASS）`);
+        continue;
+      }
+      const evErrors = [];
+      for (const ev of evs) {
+        const abs = resolveEvidencePath(ev, cwd);
+        if (!abs || !fs.existsSync(abs)) {
+          evErrors.push(`证据文件不存在: ${ev}`);
+          continue;
+        }
+        const stat = fs.statSync(abs);
+        if (stat.isFile() && stat.size === 0) {
+          evErrors.push(`证据文件为空: ${ev}`);
+          continue;
+        }
+        if (stat.isDirectory() && fs.readdirSync(abs).length === 0) {
+          evErrors.push(`证据目录为空: ${ev}`);
+          continue;
+        }
+        if (path.basename(abs) === 'av-report.json') {
+          try {
+            const av = JSON.parse(fs.readFileSync(abs, 'utf8'));
+            if (av.ok !== true) evErrors.push(`av-report.json ok=${av.ok} (${ev})`);
+            if (Array.isArray(av.flags) && av.flags.length > 0) evErrors.push(`av-report.json 存在异常标记 ${JSON.stringify(av.flags)} (${ev})`);
+          } catch (e) {
+            evErrors.push(`av-report.json 损坏 (${ev}): ${e.message}`);
+          }
+        }
+      }
+      if (def.id === 'R6_ios_host_app' && bel374Required && entry.bel374Checked !== true) {
+        evErrors.push('触发 BEL-374（改动了 src/app/、src/shared/settings/ 或 app/style.css），R6 必须实测物理 iPhone 原生 <select> 与软键盘并标 bel374Checked: true');
+      }
+      if (evErrors.length) {
+        rowResults[def.id] = { ok: false, status: st, reason: evErrors.join('; ') };
+        errors.push(`${def.id}: ${evErrors.join('; ')}`);
+      } else {
+        rowResults[def.id] = { ok: true, status: st, evidenceCount: evs.length };
+      }
+    } else if (st === 'na') {
+      if (!def.allowNa) {
+        rowResults[def.id] = { ok: false, status: st, reason: '该行禁止标 N/A' };
+        errors.push(`${def.id}（${def.label}）禁止写 status=na（按 verification-spec.md §0/§1 每次必跑，若确需当次特批请走用户确认的 waived）`);
+      } else if (!String(entry.notes || '').trim()) {
+        rowResults[def.id] = { ok: false, status: st, reason: 'na 缺少理由 notes' };
+        errors.push(`${def.id}: status=na 必须填写理由 notes`);
+      } else {
+        rowResults[def.id] = { ok: true, status: st, notes: entry.notes };
+      }
+    } else if (st === 'waived') {
+      const w = entry.waiver && typeof entry.waiver === 'object' ? entry.waiver : null;
+      const reason = w ? String(w.reason || '').trim() : '';
+      const expiresOn = w ? String(w.expiresOn || '').trim() : '';
+      const approvedBy = w ? String(w.approvedBy || '').trim() : '';
+      const wErrs = [];
+      if (!reason) wErrs.push('缺 waiver.reason');
+      if (!isIsoDate(expiresOn)) wErrs.push('缺合法 waiver.expiresOn (YYYY-MM-DD)');
+      else if (expiresOn < today) wErrs.push(`waiver 已过期 (${expiresOn} < ${today})`);
+      if (!approvedBy) wErrs.push('缺 waiver.approvedBy（须用户当次确认）');
+      if (wErrs.length) {
+        rowResults[def.id] = { ok: false, status: st, reason: wErrs.join('; ') };
+        errors.push(`${def.id}: 无效豁免（${wErrs.join('; ')}）`);
+      } else if (!o.allowWaiver) {
+        rowResults[def.id] = { ok: false, status: st, reason: '含豁免行但未显式传 --allow-matrix-waiver' };
+        errors.push(`${def.id}: 已标 waived（${reason}，到期 ${expiresOn}，批准人 ${approvedBy}），须显式传 --allow-matrix-waiver 确认放行，严禁冒充全矩阵 PASS`);
+      } else {
+        waivedRows.push({ id: def.id, reason, expiresOn, approvedBy });
+        warnings.push(`${def.id} WAIVED（${reason}；到期 ${expiresOn}；批准 ${approvedBy}）`);
+        rowResults[def.id] = { ok: true, status: st, waived: true };
+      }
+    } else {
+      missingRows.push(def.id);
+      rowResults[def.id] = { ok: false, status: st || 'pending', reason: `未完成（status=${st || 'pending'}）` };
+      errors.push(`${def.id}（${def.label}）未完成：status=${st || 'pending'}`);
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    version,
+    tag,
+    tagSha: expectedTagSha || doc.tagSha || '',
+    receiptPath,
+    bel374Required,
+    errors,
+    warnings,
+    waivedRows,
+    missingRows,
+    rowResults,
+  };
+}
+
+function assertReleaseMatrixReceipt(opts = {}) {
+  const res = checkReleaseMatrixReceipt(opts);
+  const what = opts.what || '本次发布';
+  if (res.ok) {
+    if (res.waivedRows.length) {
+      console.log(`\x1b[33m⚠ 全矩阵门禁（带人工豁免放行 · 非全绿）：${res.tag} (${res.tagSha.slice(0, 8)})\x1b[0m`);
+      for (const w of res.warnings) console.log(`    · ${w}`);
+    } else {
+      console.log(`✓ 全矩阵回归门禁通过：${res.tag} (${res.tagSha.slice(0, 8)}) · ${path.basename(res.receiptPath)}`);
+    }
+    return res;
+  }
+  const header = `✗ 全矩阵回归门禁未通过（${what} · ${res.tag || res.version}）：共 ${res.errors.length} 项阻断`;
+  if (opts.dryRun) {
+    console.log(`\x1b[31m${header}\x1b[0m`);
+    for (const e of res.errors.slice(0, 20)) console.log(`    · ${e}`);
+    console.log(`  修复：运行 node scripts/release-matrix.js check --tag ${res.tag || 'v<版本>'} 补齐缺失行后再 --apply`);
+    return res;
+  }
+  console.error(header);
+  for (const e of res.errors.slice(0, 20)) console.error(`  · ${e}`);
+  console.error(`  修复：先跑 node scripts/release-matrix.js check --tag ${res.tag || 'v<版本>'} 完成全矩阵回归并落盘证据；紧急特批须用户确认后显式加 --allow-matrix-waiver。`);
+  process.exit(1);
+}
+
 module.exports = {
   assertVersionIntegrity,
   versionInZip,
@@ -594,6 +867,13 @@ module.exports = {
   assertMacDmgShippable,
   checkI18nMessagesNoMarkdown,
   findBrokenSymlinks,
+  checkReleaseMatrixReceipt,
+  assertReleaseMatrixReceipt,
+  defaultMatrixReceiptPath,
+  detectBel374Required,
+  RELEASE_MATRIX_SCHEMA,
+  RELEASE_MATRIX_ROWS,
+  BEL374_PATHS,
   MAC_DMG_ASSET_NAME,
   MAC_DMG_SHA_ASSET_NAME,
   MAC_APP_NAME,

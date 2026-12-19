@@ -85,12 +85,15 @@ node build.js firefox    # Firefox
 BEL-123～126 防丢闸继续。发版前另查：公仓无旁仓引用 / 无闭源符号
 （`npm run boundary` + `gitleaks dir . -c .gitleaks.toml`），后端 host/anon key 仅由构建注入。
 
-## 1. 设备矩阵与提审显式回执（BEL-375 硬挂钩）
+## 1. 设备矩阵与提审硬门禁（BEL-375 + 2026-12-19 `pstack /correct`）
 
 按 [`verification-spec.md`](verification-spec.md) §0：**全矩阵，每次**。
-每一行要么跑过，要么显式标 `N/A` / `documented-not-run` 并写出原因 —— 禁止口头豁免或写「大概没影响」。
+从 2026-12-19 起，这项约束不再仅靠文档自觉，已下沉为共享代码门禁（`scripts/lib/release-gate.js` 的 `assertReleaseMatrixReceipt`，配合 `scripts/release-matrix.js` 跑盘与 `test/release-matrix-gate.test.js` 单测守卫）：`scripts/asc-submit.js`、`scripts/cws-publish.js`、`scripts/amo-publish.js` 与 `scripts/gh-release.js`（非 `--prerelease`）在对外写操作前都会**强制校验当前 tag 的全矩阵收据**（`.local/release-matrix/v<ver>-<sha8>.json`）。
 
-大版本提审合裁（[`docs/quality/TEMPLATE-QD-JUDGE-submit.md`](quality/TEMPLATE-QD-JUDGE-submit.md) 硬门第 9–11 行）必须显式填写以下三项回执槽位，**静默略过即 `BLOCKED`**：
+- **A0 自动化浏览器/App 门禁（`A0_auto_browser_gates`）与第 8 行 Windows 11（`R8_windows11_browsers`）禁止标 `na`**：没跑必红；若当次确实无法运行，必须经用户当次确认后登记带到期日的 `waived` 并在发布命令显式传 `--allow-matrix-waiver`（不会冒充全绿）。
+- **单特性 / 旧 SHA 收据不认**：收据内的 `version` 与 40 位 `tagSha` 必须严格等于当前发布 tag；每条 `verified-live` 必须指向磁盘真实非空证据（含 `av-report.json` 时自动校验 `ok === true && flags.length === 0`）；触及 `src/app/`、`src/shared/settings/` 或 `app/style.css` 时强制校验 `R6_ios_host_app.bel374Checked === true`。
+
+大版本提审合裁（[`docs/quality/TEMPLATE-QD-JUDGE-submit.md`](quality/TEMPLATE-QD-JUDGE-submit.md) 硬门第 9–11 行）同时必须显式填写以下三项回执槽位，**静默略过即 `BLOCKED`**：
 
 - **矩阵第 8 行 `/win-matrix`（Windows 11 Chrome / Edge / Firefox）**：跑过附 `scripts/win-matrix/*` 证据路径；未跑须明文标 `documented-not-run` 与原因。
 - **矩阵第 1–3 行 Safari 扩展真跑（macOS / iOS / iPad）**：跑过附真机/音画证据路径；未跑须明文标 `documented-not-run` 与原因（禁止用 Chrome 扩展结果替代 Safari 扩展，TST-03）。

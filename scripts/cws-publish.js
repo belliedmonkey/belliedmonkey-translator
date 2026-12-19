@@ -16,7 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const { assertVersionIntegrity, versionInZip, assertBackendInjected } = require('./lib/release-gate.js');
+const { assertVersionIntegrity, versionInZip, assertBackendInjected, assertReleaseMatrixReceipt } = require('./lib/release-gate.js');
 
 const ROOT = path.join(__dirname, '..');
 const KEYS = path.join(ROOT, '.local', 'keys.md');
@@ -85,7 +85,7 @@ async function api(token, method, url, body, extraHeaders) {
     publish: argv.includes('--publish') };
   if (!want.check && !want.upload) {
     console.log('用法: node scripts/cws-publish.js --check | --upload [--publish]');
-    console.log('  从历史 tag 重出产物: --zip <路径> --tag <tag> --worktree <目录>');
+    console.log('  从历史 tag 重出产物: --zip <路径> --tag <tag> --worktree <目录> [--receipt <路径>] [--allow-matrix-waiver]');
     console.log('  --check   只体检，不动任何东西');
     console.log('  --upload  传 zip 生成草稿');
     console.log('  --publish 提审（对外动作，必须与 --upload 一起显式给出）');
@@ -165,6 +165,16 @@ async function api(token, method, url, body, extraHeaders) {
 
   // BEL-259：上传前读**包内**的 MT_BACKEND。占位后端在这里硬拦；版本门看不到后端。
   assertBackendInjected({ artifact: ZIP, flavor: 'intl' });
+
+  // 发版全矩阵回归门禁（pstack /correct，2026-12-19）：与 ASC / AMO / GitHub Release 共享同一份收据校验。
+  assertReleaseMatrixReceipt({
+    version: zipVersion,
+    tag: opt('--tag') || (zipVersion ? `v${zipVersion}` : ''),
+    receiptPath: opt('--receipt'),
+    cwd: opt('--worktree') || ROOT,
+    allowWaiver: argv.includes('--allow-matrix-waiver'),
+    what: 'Chrome Web Store 上传',
+  });
 
   const up = await api(token, 'PUT',
     `https://www.googleapis.com/upload/chromewebstore/v1.1/items/${itemId}`,

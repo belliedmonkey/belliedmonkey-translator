@@ -25,6 +25,7 @@
     "amo:check": "node scripts/amo-publish.js --check",
     "cws:check": "node scripts/cws-publish.js --check",
     "gh:check": "node scripts/gh-release.js",
+    "release:matrix": "node scripts/release-matrix.js",
     "perf:probe": "node scripts/perf-probe.js",
     "perf:status": "node scripts/perf-probe.js --status",
     "bench:build": "node eval/bench/cli.js build",
