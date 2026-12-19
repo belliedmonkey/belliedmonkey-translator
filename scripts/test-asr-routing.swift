@@ -106,6 +106,12 @@ struct AsrRoutingTests {
               "韩语词间空格必须保留")
         check(MTAsrRouter.cleanCjkSpaces("We ship next Tuesday", lang: "en") == "We ship next Tuesday",
               "英语词间空格必须保留")
+        check(MTAsrRouter.cleanCjkSpaces("The morning flight departs at830 from terminalminal 2.", lang: "en") == "The morning flight departs at 830 from terminal 2.",
+              "应修复拉丁词+数字缺空格(at830)与CTC尾音节重复(terminalminal)")
+        check(MTAsrRouter.cleanCjkSpaces("from terminalal 2.", lang: "en") == "from terminal 2.",
+              "应修复 2 字符尾音节重复(terminalal)")
+        check(MTAsrRouter.cleanCjkSpaces("Whisper v3 and MP3 ready", lang: "en") == "Whisper v3 and MP3 ready",
+              "不得误拆型号名 v3 / MP3")
 
         // 6) 滚动草稿节流策略
         let fastPol = MTRollingDraftPolicy.forPack(.packASenseVoice)
@@ -127,9 +133,18 @@ struct AsrRoutingTests {
         check(stab.committedPrefix == "We can ", "英文应只锁到词边界 'We can '，不锁半词 'shi'")
         // 假设第 3 帧前部轻微抖动把 "We can" 改写成 "We cam"，已锁前缀应稳住不跳回
         let s3 = stab.update("We cam ship the first batch")
-        check(s3.hasPrefix("We can "), "抖动帧不得破坏已锁定前缀，实际：\(s3)")
+        check(s3 == "We can ship the first batch", "抖动帧应按词对齐稳住已锁前缀且不截词，实际：\(s3)")
         stab.reset()
         check(stab.committedPrefix == "" && stab.lastHyp == "", "reset 应彻底清空")
+
+        // Stage-B 实录回归：SenseVoice 英文滚动草稿 "flight to." -> "flight to parts of8." -> "flight departs at 8:30 from Terminal 2."
+        // 绝不得按字符下标腰斩单词拼出 "toparts" / "terminalmin" / "Teral 2"
+        _ = stab.update("The morning flight to.")
+        _ = stab.update("The morning flight to parts of8.")
+        let sFixed = stab.update("The morning flight departs at 8:30 from Terminal 2.")
+        check(sFixed == "The morning flight departs at 8:30 from Terminal 2.", "模型改词时应干净回退到公共词前缀并展示完整新句，实际：\(sFixed)")
+        check(!sFixed.contains("toparts") && !sFixed.contains("Teral"), "绝不得拼出半词乱码")
+        stab.reset()
 
         // 中文字符级稳定前缀
         _ = stab.update("今天天气真不错")

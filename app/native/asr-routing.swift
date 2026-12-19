@@ -206,36 +206,94 @@ enum MTAsrRouter {
         return need.isEmpty ? [.packASenseVoice] : need
     }
 
-    /// 清洗 SenseVoice SentencePiece 在日语/中文汉字与假名间残留的多余空格（保留拉丁词间空格与韩语词间空格）。
+    /// 清洗 SenseVoice SentencePiece 在日语/中文汉字与假名间残留的多余空格（保留拉丁词间空格与韩语词间空格），
+    /// 同时修复拉丁词与数字紧贴缺空格（如 `at830` → `at 830`）与 CTC 尾音节重复拼接伪影（如 `terminalminal` → `terminal`）。
     static func cleanCjkSpaces(_ raw: String, lang: String) -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return "" }
         let b = baseCode(lang)
-        guard b == "zh" || b == "ja" || b == "yue" || b.isEmpty else { return trimmed }
-        let scalars = Array(trimmed.unicodeScalars)
-        var out: [UnicodeScalar] = []
-        out.reserveCapacity(scalars.count)
-        func isHanOrKana(_ s: UnicodeScalar) -> Bool {
-            let v = s.value
-            return (0x4E00...0x9FFF).contains(v)
-                || (0x3400...0x4DBF).contains(v)
-                || (0x3040...0x309F).contains(v) // Hiragana
-                || (0x30A0...0x30FF).contains(v) // Katakana
-                || (0x3000...0x303F).contains(v) // CJK punctuation
-                || (0xFF00...0xFFEF).contains(v) // Fullwidth punct
+        var text = trimmed
+        if b == "zh" || b == "ja" || b == "yue" || b.isEmpty {
+            let scalars = Array(trimmed.unicodeScalars)
+            var out: [UnicodeScalar] = []
+            out.reserveCapacity(scalars.count)
+            func isHanOrKana(_ s: UnicodeScalar) -> Bool {
+                let v = s.value
+                return (0x4E00...0x9FFF).contains(v)
+                    || (0x3400...0x4DBF).contains(v)
+                    || (0x3040...0x309F).contains(v) // Hiragana
+                    || (0x30A0...0x30FF).contains(v) // Katakana
+                    || (0x3000...0x303F).contains(v) // CJK punctuation
+                    || (0xFF00...0xFFEF).contains(v) // Fullwidth punct
+            }
+            for i in 0..<scalars.count {
+                let c = scalars[i]
+                if c == " ", !out.isEmpty, i + 1 < scalars.count {
+                    let prev = out[out.count - 1]
+                    let next = scalars[i + 1]
+                    if isHanOrKana(prev) && isHanOrKana(next) {
+                        continue
+                    }
+                }
+                out.append(c)
+            }
+            text = String(String.UnicodeScalarView(out))
         }
-        for i in 0..<scalars.count {
-            let c = scalars[i]
-            if c == " ", !out.isEmpty, i + 1 < scalars.count {
-                let prev = out[out.count - 1]
-                let next = scalars[i + 1]
-                if isHanOrKana(prev) && isHanOrKana(next) {
-                    continue
+        return normalizeLatinArtifacts(text)
+    }
+
+    /// 修复 CTC/BPE 在拉丁语种滚动窗上偶发的两个伪影：
+    ///   1. 介词/单词与纯数字紧贴缺空格（如 `at830` → `at 830`，但保留常见型号如 `v3` / `5G` / `MP3`）；
+    ///   2. 尾音节重复子词粘贴（如 `terminalminal` → `terminal`：≥4 字符后缀紧接自身重复）。
+    static func normalizeLatinArtifacts(_ s: String) -> String {
+        guard !s.isEmpty else { return "" }
+        let tokens = s.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
+        var out: [String] = []
+        out.reserveCapacity(tokens.count)
+        for tok in tokens {
+            guard !tok.isEmpty else { continue }
+            // 拆分尾部标点，避免影响词尾检查
+            var core = tok
+            var trailingPunct = ""
+            while let last = core.last, (last == "." || last == "," || last == "?" || last == "!" || last == ":" || last == ";") {
+                trailingPunct.insert(last, at: trailingPunct.startIndex)
+                core.removeLast()
+            }
+            // 1) 去尾音节重复（len >= 8 且末尾存在长度 >= 2 的连续重叠后缀 X + X，例如 terminal + minal 或 terminal + al）
+            if core.count >= 8 && core.allSatisfy({ $0.isASCII && $0.isLetter }) {
+                let chars = Array(core)
+                let lower = Array(core.lowercased())
+                let maxHalf = chars.count / 2
+                if maxHalf >= 2 {
+                    for subLen in stride(from: maxHalf, through: 2, by: -1) {
+                        let aStart = chars.count - 2 * subLen
+                        let bStart = chars.count - subLen
+                        if Array(lower[aStart..<bStart]) == Array(lower[bStart..<chars.count]) {
+                            core = String(chars[0..<bStart])
+                            break
+                        }
+                    }
                 }
             }
-            out.append(c)
+            // 2) 小写英文词 (>=2 字母) 紧接 >=2 位数字（如 at830 / on12）→ 插入空格
+            if core.count >= 4 {
+                let chars = Array(core)
+                var splitAt: Int? = nil
+                for i in 2..<(chars.count - 1) {
+                    if chars[i].isASCII && chars[i].isNumber
+                        && chars[0..<i].allSatisfy({ $0.isASCII && $0.isLetter && $0.isLowercase })
+                        && chars[i..<chars.count].allSatisfy({ $0.isASCII && $0.isNumber }) {
+                        splitAt = i
+                        break
+                    }
+                }
+                if let idx = splitAt {
+                    core = String(chars[0..<idx]) + " " + String(chars[idx..<chars.count])
+                }
+            }
+            out.append(core + trailingPunct)
         }
-        return String(String.UnicodeScalarView(out))
+        return out.joined(separator: " ")
     }
 }
 
@@ -277,8 +335,10 @@ final class MTRollingDraftStabilizer {
         let hyp = rawHyp.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !hyp.isEmpty else { return committedPrefix }
 
+        // 剥离滑动窗末尾常见的临时句末标点后再比对前缀，避免 "flight to." 因临时句号锁死半句。
+        let hypNorm = Self.stripTrailingSentencePunct(hyp)
         if !lastHyp.isEmpty {
-            let lcp = Self.boundarySafeLCP(lastHyp, hyp)
+            let lcp = Self.boundarySafeLCP(Self.stripTrailingSentencePunct(lastHyp), hypNorm)
             if lcp.count > committedPrefix.count && lcp.hasPrefix(committedPrefix) {
                 committedPrefix = lcp
             }
@@ -291,13 +351,74 @@ final class MTRollingDraftStabilizer {
         if hyp.hasPrefix(committedPrefix) {
             return hyp
         }
-        // 新假设在已锁定前缀内发生轻微抖动：保住已锁定前缀，只拼接最新假设超出前缀长度后的尾部。
+        // 空格分词语言（英文/欧语/俄/阿）：按词边界对齐，绝不按字符下标腰斩单词（防止 toparts / terminalmin / Teral 2）。
+        if Self.isSpaceDelimitedText(committedPrefix) || Self.isSpaceDelimitedText(hyp) {
+            return Self.mergeSpaceDelimited(committed: &committedPrefix, hyp: hyp)
+        }
+        // CJK / 泰语按字符对齐：保住已锁定前缀，只拼接最新假设超出前缀长度后的尾部。
         if hyp.count <= committedPrefix.count {
             return committedPrefix
         }
         let tailStart = hyp.index(hyp.startIndex, offsetBy: committedPrefix.count)
         let tail = String(hyp[tailStart...])
         return committedPrefix + tail
+    }
+
+    private static func stripTrailingSentencePunct(_ s: String) -> String {
+        var end = s.endIndex
+        while end > s.startIndex {
+            let prev = s.index(before: end)
+            let ch = s[prev]
+            if ch == "." || ch == "。" || ch == "," || ch == "，" || ch == "!" || ch == "！" || ch == "?" || ch == "？" {
+                end = prev
+            } else {
+                break
+            }
+        }
+        return String(s[..<end])
+    }
+
+    private static func isSpaceDelimitedText(_ s: String) -> Bool {
+        var hasSpace = false
+        for ch in s {
+            if isNonSpaceScriptChar(ch) { return false }
+            if ch == " " { hasSpace = true }
+        }
+        return hasSpace
+    }
+
+    /// 空格分词语言的词级防抖合并：
+    /// - 若只是已锁前缀内轻微单字抖动（如 "We can" vs "We cam"，词数相近且首字母一致），保住已锁词前缀并接上词对齐后的完整尾词；
+    /// - 若模型推翻重解了已锁尾词（如 "flight to" -> "flight departs"，两词完全不相似），把锁退回到真实公共词前缀并展示完整新句，绝不拼出半词乱码。
+    private static func mergeSpaceDelimited(committed: inout String, hyp: String) -> String {
+        let cWords = committed.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        let hWords = hyp.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        guard !cWords.isEmpty else { return hyp }
+        if hWords.count <= cWords.count {
+            return committed.trimmingCharacters(in: .whitespaces)
+        }
+        var matchCount = 0
+        while matchCount < cWords.count && matchCount < hWords.count && cWords[matchCount] == hWords[matchCount] {
+            matchCount += 1
+        }
+        // 检查首个分歧词是轻微单字抖动（长度差 <= 1 且前缀重合 >= 50%）还是模型实质改词
+        let minorJitter: Bool = {
+            guard matchCount < cWords.count, matchCount < hWords.count else { return false }
+            let a = Array(cWords[matchCount].lowercased())
+            let b = Array(hWords[matchCount].lowercased())
+            guard abs(a.count - b.count) <= 1, min(a.count, b.count) >= 2 else { return false }
+            var same = 0
+            for i in 0..<min(a.count, b.count) where a[i] == b[i] { same += 1 }
+            return same * 2 >= max(a.count, b.count)
+        }()
+        if minorJitter {
+            let prefix = committed.hasSuffix(" ") ? committed : (committed + " ")
+            let tail = hWords[cWords.count...].joined(separator: " ")
+            return tail.isEmpty ? committed.trimmingCharacters(in: .whitespaces) : (prefix + tail)
+        }
+        // 实质改词（如 "to" -> "departs"）：回退锁到真实匹配词边界，透出干净完整新假设
+        committed = matchCount > 0 ? (cWords[0..<matchCount].joined(separator: " ") + " ") : ""
+        return hyp
     }
 
     /// 词边界/字符边界安全的最长公共前缀：

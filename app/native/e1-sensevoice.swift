@@ -329,7 +329,7 @@ final class MTSelfHostedTranscriber {
     private var stopped = false
     private var fedSamples: Int64 = 0
     private var preRoll: [Float] = []
-    private let preRollCap = 3200               // 200 ms @ 16 kHz，保住句首辅音
+    private let preRollCap = 8000               // 500 ms @ 16 kHz，保住句首轻辅音/短起音（如 "Sure,"）
     private var utterBuf: [Float] = []
     private let utterCap = 224_000              // 14 s 上限（~0.9 MB），防长独白内存膨胀
     private var utterStartFed: Int64 = 0
@@ -580,7 +580,10 @@ final class MTSelfHostedTranscriber {
             self.bufLock.unlock()
             guard !stale else { return }
 
-            guard let out = self.decodeWithPlan(plan, samples: samples) else { return }
+            // 与定稿一致在尾部补 160 ms 静音，避免 CTC 在截断音节上吐出半词/复读伪影（如 Termin / terminalminal）。
+            var padded = samples
+            padded.append(contentsOf: repeatElement(Float(0), count: 2560))
+            guard let out = self.decodeWithPlan(plan, samples: padded) else { return }
 
             // 推理返回后再次检查 epoch，杜绝旧草稿覆写已定稿句子。
             self.bufLock.lock()
