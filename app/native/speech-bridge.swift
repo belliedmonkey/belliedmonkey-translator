@@ -237,6 +237,8 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
 
     private func sttProbe(_ body: [String: Any]) {
         let locales = strings(body["locales"])
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
         let req = (body["req"] as? String) ?? ""
         let svModels = body["senseVoiceModels"]
         let whModels = body["whisperModels"]

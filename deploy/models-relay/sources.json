@@ -62,6 +62,34 @@
       "default": { "china": "cn", "global": "intl" },
       "other": { "china": "intl", "global": "cn" },
       "response": "302"
+    },
+    "speechbrain-ecapa-12lang-onnx-v3.zip": {
+      "kind": "lid",
+      "handle": "/models/speechbrain-ecapa-12lang-onnx-v3.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
+    "sherpa-onnx-whisper-small-12lang-bel450-v3.zip": {
+      "kind": "whisper",
+      "handle": "/models/sherpa-onnx-whisper-small-12lang-bel450-v3.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
+    "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip": {
+      "kind": "asr_eu",
+      "handle": "/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
+    "sherpa-onnx-qwen3-asr-0.6B-int8.zip": {
+      "kind": "asr_flagship",
+      "handle": "/models/sherpa-onnx-qwen3-asr-0.6B-int8.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
     }
   }
 }

@@ -590,15 +590,19 @@ export default function SettingsView() {
 
   // 当前语言对（§9.6.1.5）：**语言是自动识别的**，设置页不再有下拉 —— 这两个值来自存储，
   // 也就是最近一次自动识别/手动指定到的对。只用来给「识别语言包」行说包在不在。
-  let curLangs = { my: '', other: '' };
+  const curLangsRef = useRef({ my: '', other: '' });
 
   // ── 识别语言包行（对话 · 实时字幕；§9.1.1 镜像 §9.6 的 downloading 态）──────
-  // 语言包由**系统**下载（不是我们的文件服务器），换语言时系统也会自动下 —— 这一行只是
+  // 语言包由自托管离线模型提供，换语言时会自动按需下载 —— 这一行只是
   // 让「在不在」在开始听之前就看得见，并给一个手动的「下载」。
   function listenLocales() {
     const L = ListenCore.toLocale;
-    const a = L(curLangs.my), b = L(curLangs.other);
-    return a === b ? [a] : [a, b];
+    const c = curLangsRef.current || {};
+    const a = L(c.my), b = L(c.other);
+    const out = [];
+    if (a) out.push(a);
+    if (b && b !== a) out.push(b);
+    return out;
   }
   // 语言本名（改稿 H / C2）：设置页不许再画 zh-CN 这类 locale 码。注册表里有就写本名。
   function endonymOf(code) {
@@ -1532,7 +1536,7 @@ export default function SettingsView() {
     // 「我的语言」没选过就跟着界面语言走 —— 只在读取时回落，不往存储播种默认值，
     // 这样用户改界面语言时它会跟着变，直到他自己选过一次。
     // 语言下拉在每次进设置页时重填：本机识别器支持的语种清单是探过桥才有的
-    curLangs = {
+    curLangsRef.current = {
       my: settingsModel.myLangOf(cur),
       other: ListenCore.baseCode(cur.listenOtherLang) || 'en',
     };
@@ -2911,7 +2915,7 @@ export default function SettingsView() {
                   <span className="asr-tier-pill" id="asr-tier-pill">{tierText}</span>
                 </summary>
                 <p className="note" id="asr-models-lede">
-                  {t('asr_models_lede', '全部 12 门语言均使用自托管离线模型，无系统 5 语名额上限，音频不离开设备。')}
+                  {t('asr_models_lede', '全部 12 门语言均使用自托管离线模型，无系统 5 语名额上限，音频不离开设备。').replace(/[。.]\s*$/, '')}
                   {availBytes > 0 ? (' · ' + t('asr_disk_free', '可用空间 {size}').replace('{size}', formatSizeMB(availBytes))) : ''}
                 </p>
                 {asrPackErr === 'disk' && (

@@ -1332,3 +1332,27 @@ describe('BEL-218 — 字幕视频语言默认 auto + 显式点选标记（真�
     ok(!/subtitleVideoLangPicked/.test(rv), '回退路径不得写 marker（否则用户没点过也被当成点过）');
   });
 });
+
+describe('BEL-451 回归锁 — 设置页重绘不得清空 curLangs 毒化 sttProbe，且 #asr-models-block 永不因 .na 隐藏', () => {
+  test('settings-view.jsx 用 useRef 持久化 curLangs，listenLocales 过滤空串', () => {
+    const src = read('src/app/settings-view.jsx');
+    ok(/const\s+curLangsRef\s*=\s*useRef\(/.test(src), 'curLangs 必须存在 useRef 里，React 重绘后不得归空');
+    ok(!/\blet\s+curLangs\s*=\s*\{/.test(src), '不得再把 curLangs 写成组件函数体内的 plain let');
+    const fnIdx = src.indexOf('function listenLocales()');
+    ok(fnIdx > 0, '存在 listenLocales()');
+    const fnBody = src.slice(fnIdx, fnIdx + 400);
+    ok(/curLangsRef\.current/.test(fnBody), 'listenLocales 读 curLangsRef.current');
+    ok(/if\s*\(a\)/.test(fnBody), 'listenLocales 跳过空串，绝不把 [""] 传给 NativeSpeech.probe');
+  });
+
+  test('style.css #g-listen.na 放行 #asr-models-block，speech-bridge.swift sttProbe 过滤空 locale', () => {
+    const css = read('app/style.css');
+    ok(/#g-listen\.na\s*>\s*:not\(h3\):not\(#listen-pack-row\):not\(#thai-grok-block\):not\(#asr-models-block\)/.test(css),
+      '#g-listen.na 必须放行 #asr-models-block，防止模型管理区被隐藏');
+    const sw = read('app/native/speech-bridge.swift');
+    const probeIdx = sw.indexOf('private func sttProbe(');
+    ok(probeIdx > 0, '存在 sttProbe');
+    const probeHead = sw.slice(probeIdx, probeIdx + 320);
+    ok(/filter\s*\{\s*!\$0\.isEmpty\s*\}/.test(probeHead), 'sttProbe 过滤空 locale 字符串');
+  });
+});

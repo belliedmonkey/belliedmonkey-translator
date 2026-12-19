@@ -1717,7 +1717,7 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 
 /* 对话 · 实时字幕块的旧系统态：本机识别器不可用 ⇒ 只留标题 + 一句（#listen-pack-row 里那句）。
    例外：#thai-grok-block（BYOK）在 .na 时仍可见 —— 泰语识别走云端 Grok，不依赖本机识别器。 */
-#app-settings #g-listen.na > :not(h3):not(#listen-pack-row):not(#thai-grok-block) { display: none; }
+#app-settings #g-listen.na > :not(h3):not(#listen-pack-row):not(#thai-grok-block):not(#asr-models-block) { display: none; }
 #app-adv-hint { margin: 0; }
 /* 功能块首行的「依赖」行（learn/dep-line.js）：只读、标签来自注册表 */
 .dep { display: block; font-size: .84rem; line-height: 1.5; color: var(--dim); background: var(--bg); border-radius: 12px; padding: 8px 12px; }
@@ -2309,8 +2309,8 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
 #thai-grok-block h4 { margin: 14px 0 8px; font-size: 0.95rem; }
 /* BYOK 标签/清除键走正文色：--dim 在暖暗卡上只有 2.7:1（test:app 对比度门）。 */
 #thai-grok-key-label, #thai-grok-key-clear { color: var(--text); }
-#thai-grok-key-row .row { display: flex; gap: 8px; align-items: center; }
-#thai-grok-key-row .row input { flex: 1; min-width: 0; }
+#thai-grok-key-row .row { display: flex; gap: 8px; align-items: center; min-width: 270px; }
+#thai-grok-key-row .row input { flex: 1; min-width: 170px; }
 
 /* 来源列表限高：条目无限拉长时整页会把「泰语识别（Grok）」顶到滚不到的地方 */
 #app-settings #app-sources { max-height: 240px; overflow-y: auto; }
@@ -2329,16 +2329,25 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
   padding: 10px 12px;
   background: var(--card-bg);
 }
-.asr-models-block > summary {
-  display: flex;
+#app-settings #asr-models-block > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 6px 8px;
   min-height: 44px;
+  padding-right: 4px;
   cursor: pointer;
   font-weight: 600;
   color: var(--text);
   list-style: none;
+}
+#app-settings #asr-models-block > summary > span:first-child { grid-column: 1; grid-row: 1; white-space: nowrap; }
+#app-settings #asr-models-block > summary::after { grid-column: 2; grid-row: 1; justify-self: end; }
+#app-settings #asr-models-block > summary > .asr-tier-pill { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+@media (min-width: 720px) {
+  #app-settings #asr-models-block > summary { grid-template-columns: auto 1fr auto; }
+  #app-settings #asr-models-block > summary > .asr-tier-pill { grid-column: 2; grid-row: 1; justify-self: end; }
+  #app-settings #asr-models-block > summary::after { grid-column: 3; grid-row: 1; }
 }
 .asr-models-block > summary::-webkit-details-marker { display: none; }
 .asr-tier-pill {
@@ -2384,7 +2393,7 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
 .asr-pack-badge { font-size: 0.78rem; color: var(--text-secondary); }
 .asr-pack-card.installed .asr-pack-badge { color: var(--accent-deep); font-weight: 600; }
 .asr-pack-desc { margin: 0; font-size: 0.82rem; }
-.asr-pack-acts { margin-top: 4px; display: flex; }
+.asr-pack-acts { margin-top: auto; padding-top: 4px; display: flex; }
 .asr-pack-btn {
   width: 100%;
   min-height: 44px;

@@ -104,14 +104,18 @@ describe('BEL-413 Pack B / BEL-452 Parakeet / BEL-453 Qwen3-ASR 原生约束', (
       '缺 29.5s 尾部静音封顶');
   });
 
-  test('BEL-452 Parakeet TDT 0.6B v3 使用 nemo_transducer 且限 high_spec / desktop_pro', () => {
-    eq(MODELS.MT_DEVICE_PARAKEET.hostedReady, false, '未获上传授权前 hostedReady 必须为 false');
+  test('BEL-452 Parakeet TDT 0.6B v3 使用 nemo_transducer 且限 high_spec / desktop_pro（已上架中继 hostedReady: true）', () => {
+    eq(MODELS.MT_DEVICE_PARAKEET.hostedReady, true, '已上架双域中继后 hostedReady 必须为 true');
+    eq(MODELS.MT_DEVICE_PARAKEET.files[0].size, 479321171);
+    eq(MODELS.MT_DEVICE_PARAKEET.files[0].sha256, 'c63b963fdc958ff7bc55ca3e272850818f8e21fed6b7c0982ddbe71f978e7fe5');
     ok(/modelType:\s*"nemo_transducer"/.test(SWIFT_BIG), 'MTE1Parakeet 未指定 modelType = nemo_transducer');
     ok(/tier == \.highSpec \|\| tier == \.desktopPro/.test(SWIFT_ROUTER), 'Parakeet 未限制在 high_spec / desktop_pro');
   });
 
-  test('BEL-453 Qwen3-ASR 0.6B 仅 desktop_pro 全 12 语，禁用 Whisper 2x 尾静音并封顶 10s（Whisper-large-v3-turbo 已否决）', () => {
-    eq(MODELS.MT_DEVICE_QWEN3_ASR.hostedReady, false, '未获上传授权前 hostedReady 必须为 false');
+  test('BEL-453 Qwen3-ASR 0.6B 仅 desktop_pro 全 12 语，禁用 Whisper 2x 尾静音并封顶 10s（已上架中继 hostedReady: true）', () => {
+    eq(MODELS.MT_DEVICE_QWEN3_ASR.hostedReady, true, '已上架双域中继后 hostedReady 必须为 true');
+    eq(MODELS.MT_DEVICE_QWEN3_ASR.files[0].size, 844893948);
+    eq(MODELS.MT_DEVICE_QWEN3_ASR.files[0].sha256, 'a87cfa968fc8824cace4e745b660014692fa7d28b58fb61cb7c7fc0491c9bc09');
     ok(/sherpaOnnxOfflineQwen3ASRModelConfig\(/.test(SWIFT_BIG), 'MTE1Qwen3Asr 未使用 sherpaOnnxOfflineQwen3ASRModelConfig');
     ok(/guard MTHardwareCaps\.current\(\)\.tier == \.desktopPro/.test(SWIFT_BIG), 'MTE1Qwen3Asr 缺少 desktop_pro 硬门');
     ok(/samples\.count > 160_000/.test(SWIFT_BIG), 'MTE1Qwen3Asr 缺少 10s 样本上限（160,000）');
@@ -125,11 +129,11 @@ describe('BEL-413 Pack B / BEL-452 Parakeet / BEL-453 Qwen3-ASR 原生约束', (
       'MTSelfHostedTranscriber 未接通 Parakeet 与 Qwen3-ASR 解码分支');
   });
 
-  test('MT_DEVICE_WHISPER 锚定真实 v1 交付包（194,707,881 B / sha256），且空 sha256 仍被 parse 拒绝', () => {
+  test('MT_DEVICE_WHISPER 锚定真实 BEL-450 12 语 v3 交付包（194,910,245 B / sha256），且空 sha256 仍被 parse 拒绝', () => {
     const f = MODELS.MT_DEVICE_WHISPER.files[0];
-    eq(f.path, 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip');
-    eq(f.size, 194707881);
-    eq(f.sha256, 'a7f82fce67e6d62266d5588edf1a674756c9d25e595552e4c28bf309f8096ad7');
+    eq(f.path, 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip');
+    eq(f.size, 194910245);
+    eq(f.sha256, 'b86627677b0e72c80ef97715a1554e357b3f33bf575db79e6527b09c472bae81');
     ok(/!s\.isEmpty/.test(SWIFT_W), 'MTE1Whisper.parse 未拒绝空 sha256');
   });
 

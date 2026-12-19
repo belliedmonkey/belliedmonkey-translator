@@ -109,20 +109,18 @@ function mtDeviceTtsModelsFor(flavor) {
 //   微调语料 google/fleurs（CC-BY-4.0）+ fsicoli/common_voice_17_0（CC0-1.0）
 var MT_DEVICE_LID = {
   kind: 'lid', dir: 'speechbrain-ecapa', engine: 'ecapa',
-  model: 'SpeechBrainECAPAVoxLingua107.mlmodelc',
+  model: 'ecapa_12lang_v3.onnx',
   files: [{
-    path: 'speechbrain-ecapa-12lang-v3.zip', size: 40174776,
-    sha256: 'a0284dc088549f23252e5cb2ba288bd5132b3d8efd45ef4fc2ccc07e96b4410d',
+    path: 'speechbrain-ecapa-12lang-onnx-v3.zip', size: 80105855,
+    sha256: '861e0db3f84f0b46a561ffd925d6c4c28f536591f9e123b4ccd9d48706830120',
     url: {
-      // BEL-433：global 走国际中继 api.belliedmonkey.cc（实测 302）；china 留 api.belliedmonkey.com。
-      global: MT_MODEL_RELAY_GLOBAL + 'speechbrain-ecapa-12lang-v3.zip',
-      china: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-v3.zip',
+      // BEL-454：跨 OS ONNX FP32 v3（iOS 16.4 / macOS 13.3），global 走 .cc、china 走 .com。
+      global: MT_MODEL_RELAY_GLOBAL + 'speechbrain-ecapa-12lang-onnx-v3.zip',
+      china: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-onnx-v3.zip',
     },
-    // 备源 = 对应 flavor 中继的 `?src=other`（返回「按 IP 分流时不会选的那一边」）。**真实地址不写在这里**：
-    // 按 IP 选源由服务端中继做，包内与表里都只见自家中继域（global=api.belliedmonkey.cc，china=api.belliedmonkey.com）。
     urlAlt: {
-      global: MT_MODEL_RELAY_GLOBAL + 'speechbrain-ecapa-12lang-v3.zip?src=other',
-      china: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-v3.zip?src=other',
+      global: MT_MODEL_RELAY_GLOBAL + 'speechbrain-ecapa-12lang-onnx-v3.zip?src=other',
+      china: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-onnx-v3.zip?src=other',
     },
   }],
 };
@@ -268,17 +266,17 @@ var MT_DEVICE_WHISPER = {
   vadArm: 'sil0.5_thr0.3_max8',
   vad: { minSilenceDuration: 0.5, threshold: 0.3, maxSpeechDuration: 8 },
   files: [{
-    path: 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip',
-    // BEL-413 Wave 1.2B v1 真包标定 2026-12-18：扁平 zip（encoder/decoder int8 + tokens + MIT + NOTICE）
-    size: 194707881,
-    sha256: 'a7f82fce67e6d62266d5588edf1a674756c9d25e595552e4c28bf309f8096ad7',
+    path: 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip',
+    // BEL-450 12 语全量回放 v3 真包标定 2026-12-19：扁平 zip（encoder/decoder int8 + tokens + MIT + NOTICE）
+    size: 194910245,
+    sha256: 'b86627677b0e72c80ef97715a1554e357b3f33bf575db79e6527b09c472bae81',
     url: {
-      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip',
-      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip',
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip',
     },
     urlAlt: {
-      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip?src=other',
-      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip?src=other',
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip?src=other',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip?src=other',
     },
   }],
 };
@@ -340,12 +338,12 @@ var MT_DEVICE_PARAKEET = {
   tokens: 'tokens.txt',
   langs: ['en', 'fr', 'de', 'es', 'pt', 'it', 'ru'],
   minTier: 'high_spec',
-  hostedReady: false,
+  hostedReady: true,
   diskBytesEst: 671725568,
   files: [{
     path: 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip',
-    size: 488251891,
-    sha256: 'a2bc508667e101602c7800d62727b0e9fd15c0e8f48c092d1c1f40f975f6be3c',
+    size: 479321171,
+    sha256: 'c63b963fdc958ff7bc55ca3e272850818f8e21fed6b7c0982ddbe71f978e7fe5',
     url: {
       global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip',
       china: MT_MODEL_RELAY + 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip',
@@ -381,12 +379,12 @@ var MT_DEVICE_QWEN3_ASR = {
   tokenizerDir: 'tokenizer',
   langs: ['zh', 'en', 'ja', 'ko', 'th', 'ar', 'ru', 'fr', 'de', 'es', 'pt', 'it'],
   minTier: 'desktop_pro',
-  hostedReady: false,
+  hostedReady: true,
   diskBytesEst: 987013120,
   files: [{
     path: 'sherpa-onnx-qwen3-asr-0.6B-int8.zip',
-    size: 878702423,
-    sha256: '393f8a14e2f5fb960cb844a2a015e3cc6c74a2346ff6f8dc94624df0d49ea5dc',
+    size: 844893948,
+    sha256: 'a87cfa968fc8824cace4e745b660014692fa7d28b58fb61cb7c7fc0491c9bc09',
     url: {
       global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-qwen3-asr-0.6B-int8.zip',
       china: MT_MODEL_RELAY + 'sherpa-onnx-qwen3-asr-0.6B-int8.zip',
