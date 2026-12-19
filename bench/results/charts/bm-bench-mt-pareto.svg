@@ -170,7 +170,7 @@
       <text x="884" y="428" text-anchor="end" fill="#F87171" font-size="10.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">$0.0391</text>
     </g>
   </g>
-  <text x="484" y="464" fill="#9E948C" font-size="9.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">SE ±1.1–1.9pp overall · gemini-helium @ effort:minimal (0 think tok) · gpt-5-mini P_CORR 16.7% starved</text>
+  <text x="484" y="464" fill="#9E948C" font-size="9.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">SE ±1.1–1.9pp · helium @ minimal (0 think) · gpt-5-mini P_CORR starved</text>
 
   <!-- Bottom callout -->
   <rect x="28" y="486" width="864" height="32" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>

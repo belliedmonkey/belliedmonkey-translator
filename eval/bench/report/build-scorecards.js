@@ -375,7 +375,7 @@ function renderMtParetoSvg(mtLedger) {
   <line x1="484" y1="135" x2="884" y2="135" stroke="#2C2521" stroke-width="1"/>
   <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">${matrixRows}
   </g>
-  <text x="484" y="${noteY}" fill="#9E948C" font-size="9.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">SE ±1.1–1.9pp overall · gemini-helium @ effort:minimal (0 think tok) · gpt-5-mini P_CORR 16.7% starved</text>
+  <text x="484" y="${noteY}" fill="#9E948C" font-size="9.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">SE ±1.1–1.9pp · helium @ minimal (0 think) · gpt-5-mini P_CORR starved</text>
 
   <!-- Bottom callout -->
   <rect x="28" y="${calloutY}" width="864" height="32" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
