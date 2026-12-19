@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execSync } = require('child_process');
-const { assertVersionIntegrity, versionInZip, assertBackendInjected } = require('./lib/release-gate.js');
+const { assertVersionIntegrity, versionInZip, assertBackendInjected, assertReleaseMatrixReceipt } = require('./lib/release-gate.js');
 
 const ROOT = path.join(__dirname, '..');
 const KEYS = path.join(ROOT, '.local', 'keys.md');
@@ -80,7 +80,7 @@ async function api(method, url, body, headers) {
     publish: argv.includes('--publish'), sourceZip: argv.includes('--source-zip') };
   if (!want.check && !want.upload) {
     console.log('用法: node scripts/amo-publish.js --check | --upload [--publish]');
-    console.log('  从历史 tag 重出产物: --xpi <路径> --tag <tag> --worktree <目录>');
+    console.log('  从历史 tag 重出产物: --xpi <路径> --tag <tag> --worktree <目录> [--receipt <路径>] [--allow-matrix-waiver]');
     console.log('  --check   只体检，不动任何东西');
     console.log('  --upload  传 xpi 并等 AMO 校验完成（不建版本）');
     console.log('  --publish 建版本（对外动作，必须与 --upload 一起显式给出）');
@@ -134,6 +134,16 @@ async function api(method, url, body, headers) {
   // 错 flavor 的 host）在这里硬拦 —— 版本完整性门看不到后端，预览产物的
   // MT_ALLOW_PLACEHOLDER_BACKEND 也在这里不被承认。
   assertBackendInjected({ artifact: XPI, flavor: 'intl' });
+
+  // 发版全矩阵回归门禁（pstack /correct，2026-12-19）：与 ASC / CWS / GitHub Release 共享同一份收据校验。
+  assertReleaseMatrixReceipt({
+    version: xpiVersion,
+    tag: opt('--tag') || (xpiVersion ? `v${xpiVersion}` : ''),
+    receiptPath: opt('--receipt'),
+    cwd: opt('--worktree') || ROOT,
+    allowWaiver: argv.includes('--allow-matrix-waiver'),
+    what: 'Firefox AMO 上传',
+  });
 
   // ── 上传 ────────────────────────────────────────────────────────────────
   const fd = new FormData();

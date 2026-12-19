@@ -32,6 +32,7 @@ const API = 'https://api.appstoreconnect.apple.com/v1';
 // 出货清单的唯一登记处是 asc-media.js 的 PLAN —— 这里只读它，不复制一份。
 // （它被 require 时不连 ASC，见那边的 `require.main === module` 守卫。）
 const { expectedCounts } = require('./asc-media.js');
+const { assertReleaseMatrixReceipt } = require('./lib/release-gate.js');
 
 function slot(name) {
   const m = new RegExp('^' + name + '[^\\S\\n]*=[^\\S\\n]*(\\S+)', 'm').exec(fs.readFileSync(KEYS, 'utf8'));
@@ -91,6 +92,7 @@ async function cancelReview(version, bundleIds, apply) {
 
 (async () => {
   const argv = process.argv.slice(2);
+  const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : null; };
   const version = argv.find((a) => /^\d+\.\d+\.\d+$/.test(a));
   const apply = argv.includes('--apply');
   const cancelIdx = argv.indexOf('--cancel');
@@ -106,7 +108,7 @@ async function cancelReview(version, bundleIds, apply) {
     return;
   }
   if (!version) {
-    console.log('用法: node scripts/asc-submit.js <版本号> [--only <bundleId>]… [--apply]');
+    console.log('用法: node scripts/asc-submit.js <版本号> [--only <bundleId>]… [--tag <tag>] [--worktree <目录>] [--receipt <路径>] [--allow-matrix-waiver] [--apply]');
     process.exit(1);
   }
   console.log(apply ? '\x1b[1m模式：真的提交审核（不可逆）\x1b[0m' : '模式：只打印计划（加 --apply 才提交）');
@@ -257,6 +259,17 @@ async function cancelReview(version, bundleIds, apply) {
       targets.push({ appId: app.id, versionId: v.id, platform: plat, label });
     }
   }
+
+  // 发版全矩阵回归门禁（pstack /correct，2026-12-19）：四条对外入口共享同一份收据校验。
+  assertReleaseMatrixReceipt({
+    version,
+    tag: opt('--tag') || `v${version}`,
+    receiptPath: opt('--receipt'),
+    cwd: opt('--worktree') || ROOT,
+    allowWaiver: argv.includes('--allow-matrix-waiver'),
+    dryRun: !apply,
+    what: 'App Store 提审',
+  });
 
   if (!apply) { console.log(`\n共 ${targets.length} 条线待提交。确认无误后加 --apply`); return; }
 
