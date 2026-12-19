@@ -117,4 +117,4 @@
 3. **`L1.2` 两个立即可修项**：
    - 补强 `l12_reward.py` 增加 `explainLang` 语种一致性校验，根治 `1.7B` 在 `zh→en` 卡上的 `3/8` 语法说明中英漂移及事实性语法误解（如 `note-zh-01`）；
    - 如需 `0.6B` 压到 4-bit 跑 `L1.2`，必须上 QAT 或 AWQ 校准量化（严禁朴素 PTQ）。
-4. **产品落地路径**：**不修改** `app/device-models.config.js` 与 `build/providers.config.js`；当前定位保持 **`spike`**，优先推荐给 Mac `≥16 GB` 进阶用户/后续 Mac 本地可选离线学习解析包研究方向，iPhone 端待端侧内存门控与人工抽检完成后再决策。
+4. **产品裁定（2026-12-19 用户拍板，`rejected`）**：**外语句子学习解析与翻译本身不应以静态本地模型替代**——新词、流行语与前沿术语需要持续大规模训练更新的云端模型及时跟进，而非锁死在端侧静态权重里。端侧本地化投入明确聚焦非翻译/非词义解析类的其他模型（已落地的 `Silero VAD v5`、`ECAPA 12-Lang v3`、`Smart Turn v3.2 BM12`、`SenseVoice v4` / `Whisper 8-Lang v1`、`MakHam Paradee` / `Kokoro` 等声学、信号与边界检测模型）。本报告与 `models/qwen3-contract-rlvr.md` 以 `rejected` 永久留档，不修改 `app/device-models.config.js` 或 `build/providers.config.js`。
