@@ -1,0 +1,27 @@
+{
+  "schema": "belliedmonkey.experiment-manifest.v1",
+  "id": "bel417-4slice-zeroshot-20261219",
+  "date": "2026-12-19",
+  "linear": "BEL-417",
+  "parentLinear": "BEL-410",
+  "provenance": "self-measured",
+  "freeCreditSpendUsd": 0,
+  "cashApiCostUsd": 0.038523,
+  "colabCuConsumed": 0.24,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "compositeScore": null,
+  "licenseManifest": "eval/colab/manifests/bel417-4slice-zeroshot-eval.json",
+  "dataset": "eval/bench/datasets/bel417-4slice-v1.json",
+  "datasetSha256": "579a8549d48f2adb57ef5be8742f1c13d4846874b74142571e48439033ae2128",
+  "scripts": [
+    "eval/colab/bel417/build_4slice_dataset.py",
+    "eval/colab/bel417/metrics_4slice.py",
+    "eval/colab/bel417/run_cloud_controls.js",
+    "eval/colab/bel417/run_4slice_zeroshot_colab.py"
+  ],
+  "artifacts": [
+    "REPORT.md",
+    "result.json"
+  ]
+}

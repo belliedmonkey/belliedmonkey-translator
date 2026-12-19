@@ -1,0 +1,2340 @@
+{
+  "schema": "belliedmonkey.bm-bench-dataset.v1",
+  "id": "bel417-4slice-v1",
+  "version": "1.0.0",
+  "frozenOn": "2026-12-19",
+  "linear": "BEL-417",
+  "track": "Track-P",
+  "status": "frozen-research-eval",
+  "license": "CC0-1.0 (slices 1-3 & new tech items) + CC-BY-SA-4.0 (10 M2 Wikipedia anchors)",
+  "itemCount": 120,
+  "sliceCounts": {
+    "zh_th": 30,
+    "en_zhtw": 30,
+    "ux09_subtitle": 30,
+    "tech_code_entity": 30
+  },
+  "itemsSha256": "579a8549d48f2adb57ef5be8742f1c13d4846874b74142571e48439033ae2128",
+  "items": [
+    {
+      "id": "zh-th-01",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "请问去素万那普机场的快线列车在几号站台发车？",
+      "authoritativeSource": "请问去素万那普机场的快线列车在几号站台发车？",
+      "sourceSha256": "65a623d2922ef103288859a0f188635a16aa0c68fbe10b4cd82d096e7e559f31",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "transit-place"
+      }
+    },
+    {
+      "id": "zh-th-02",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "我要一份冬阴功汤、一份泰式炒河粉，还有一份芒果糯米饭，微辣，不要放香菜。",
+      "authoritativeSource": "我要一份冬阴功汤、一份泰式炒河粉，还有一份芒果糯米饭，微辣，不要放香菜。",
+      "sourceSha256": "69f07469b3fc6a4e8f30fb53966ea013ba81a01c9a67f206248f67cb12e27406",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "cuisine-order"
+      }
+    },
+    {
+      "id": "zh-th-03",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "这份账单总共是 3,500 泰铢，已经包含 7% 的增值税和 10% 的服务费了。",
+      "authoritativeSource": "这份账单总共是 3,500 泰铢，已经包含 7% 的增值税和 10% 的服务费了。",
+      "sourceSha256": "50dd5bf417adc59ca1f6e5502f5b56cffff7ca0c0763fdf79bfc249bf98a6743",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "numbers-currency"
+      }
+    },
+    {
+      "id": "zh-th-04",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "不好意思，请问附近有可以刷信用卡或者扫码支付的药店吗？",
+      "authoritativeSource": "不好意思，请问附近有可以刷信用卡或者扫码支付的药店吗？",
+      "sourceSha256": "570c958abd1c3bbd0f6437526f39bddce12d1e28fb1bfe92285c26e36380b1bb",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "polite-colloquial"
+      }
+    },
+    {
+      "id": "zh-th-05",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "明天早上 8 点半我们在清迈古城塔佩门集合，请提前 15 分钟到达。",
+      "authoritativeSource": "明天早上 8 点半我们在清迈古城塔佩门集合，请提前 15 分钟到达。",
+      "sourceSha256": "17bbaa85128330c79210efe305550f9b8b8d16a7c5787c9d0684a90250c0d82f",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "place-time"
+      }
+    },
+    {
+      "id": "zh-th-06",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "这杯泰式奶茶请帮我做半糖、少冰，谢谢您。",
+      "authoritativeSource": "这杯泰式奶茶请帮我做半糖、少冰，谢谢您。",
+      "sourceSha256": "2d7a72380030be46994dee824e9d650d2f42f5120a32c7152ca4d3c84bf36e6b",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "cuisine-polite"
+      }
+    },
+    {
+      "id": "zh-th-07",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "因为曼谷下午 5 点到 7 点非常堵车，我们最好坐轻轨 BTS 去暹罗广场。",
+      "authoritativeSource": "因为曼谷下午 5 点到 7 点非常堵车，我们最好坐轻轨 BTS 去暹罗广场。",
+      "sourceSha256": "09d410400faea14b3c8c3c3e1ab6b4177863ec59e4f3fd15ecf0e213d2a6e274",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "transit-colloquial"
+      }
+    },
+    {
+      "id": "zh-th-08",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "请问这件棉质衬衫有 L 码吗？如果买两件可以打九折吗？",
+      "authoritativeSource": "请问这件棉质衬衫有 L 码吗？如果买两件可以打九折吗？",
+      "sourceSha256": "f37d2d5eec877803db384926f1ddaa7d482276df22b415f47d830b24c268231e",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "shopping-numbers"
+      }
+    },
+    {
+      "id": "zh-th-09",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "我们对合同第 4 条的交付期限有疑问，希望能把上线时间顺延两周。",
+      "authoritativeSource": "我们对合同第 4 条的交付期限有疑问，希望能把上线时间顺延两周。",
+      "sourceSha256": "fbfa0fd83ac34e7d9abcb0c7b6d18d3b9a3ca21b4bad37edf00b71a960a9f870",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "business-formal"
+      }
+    },
+    {
+      "id": "zh-th-10",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "我在酒店前台寄存了两件行李，退房后下午 4 点回来取，行李牌号码是 208。",
+      "authoritativeSource": "我在酒店前台寄存了两件行李，退房后下午 4 点回来取，行李牌号码是 208。",
+      "sourceSha256": "df7aee81ded6f042cbe1ba14157db6e1c220970b0fc3b2dc31e522fd4fcaf3ca",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "hotel-numbers"
+      }
+    },
+    {
+      "id": "zh-th-11",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "我对花生和海鲜严重过敏，请务必确认这道菜里没有放虾酱或花生碎。",
+      "authoritativeSource": "我对花生和海鲜严重过敏，请务必确认这道菜里没有放虾酱或花生碎。",
+      "sourceSha256": "a87d5ff64da662804a342f6df33cd19cc1635aa68187eced4a4d6cb13b299272",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "safety-allergy"
+      }
+    },
+    {
+      "id": "zh-th-12",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "下载完离线语音包后，就算手机没有网络信号，也可以继续进行双语实时字幕翻译。",
+      "authoritativeSource": "下载完离线语音包后，就算手机没有网络信号，也可以继续进行双语实时字幕翻译。",
+      "sourceSha256": "d37acc818a118d0fb3554ce2ebbf5c64eec7de3e05b4984c8f1003bcd8cfecba",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "product-tech"
+      }
+    },
+    {
+      "id": "zh-th-13",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "昨天晚上的雷阵雨导致航班延误了 2 小时 40 分钟，所以我们凌晨才到芭提雅。",
+      "authoritativeSource": "昨天晚上的雷阵雨导致航班延误了 2 小时 40 分钟，所以我们凌晨才到芭提雅。",
+      "sourceSha256": "4a3619c11b3af49a1182d5739370a986a2aea946af8320fd2384e3587c97f8f9",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "travel-time"
+      }
+    },
+    {
+      "id": "zh-th-14",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "请问从大皇宫坐渡轮到郑王庙需要多久？单程船票多少钱？",
+      "authoritativeSource": "请问从大皇宫坐渡轮到郑王庙需要多久？单程船票多少钱？",
+      "sourceSha256": "bec494f310ffaa8d91bbc6661c70b03e6109f84ecac66c4e9cf19e2327b05a1d",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "landmark-transit"
+      }
+    },
+    {
+      "id": "zh-th-15",
+      "slice": "zh_th",
+      "direction": "zh-CN->th",
+      "sourceLang": "zh-CN",
+      "targetLang": "th",
+      "inputText": "别急，你先把问题从头到尾慢慢讲一遍，我听完再给你出主意。",
+      "authoritativeSource": "别急，你先把问题从头到尾慢慢讲一遍，我听完再给你出主意。",
+      "sourceSha256": "97b40657c0f58302eff3b9cef309aa1ee33e6f8344dc33fc070f4a5b557c2fd3",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "colloquial-spoken"
+      }
+    },
+    {
+      "id": "th-zh-01",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "รถไฟด่วนไปสนามบินสุวรรณภูมิอยู่ที่ชานชาลาหมายเลขสองครับ ออกทุกสิบห้านาที",
+      "authoritativeSource": "รถไฟด่วนไปสนามบินสุวรรณภูมิอยู่ที่ชานชาลาหมายเลขสองครับ ออกทุกสิบห้านาที",
+      "sourceSha256": "18b3bffaacdc1975b127831ac77e70e31a492582159030cde2bd7ec84ea01015",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "transit-polite"
+      }
+    },
+    {
+      "id": "th-zh-02",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "ขอต้มยำกุ้งน้ำข้นหนึ่งชาม ผัดไทยกุ้งสดหนึ่งจาน แล้วก็ชาไทยหวานน้อยไม่ใส่น้ำแข็งเยอะค่ะ",
+      "authoritativeSource": "ขอต้มยำกุ้งน้ำข้นหนึ่งชาม ผัดไทยกุ้งสดหนึ่งจาน แล้วก็ชาไทยหวานน้อยไม่ใส่น้ำแข็งเยอะค่ะ",
+      "sourceSha256": "e42273248408ad4429daf9fc36172c313614e1419ad9dd3ba6d09930d025a9b6",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "cuisine-order"
+      }
+    },
+    {
+      "id": "th-zh-03",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "ราคาทั้งหมด 4,280 บาท รวมภาษีมูลค่าเพิ่ม 7% เรียบร้อยแล้วครับ รับเงินสดหรือสแกนคิวอาร์โค้ดก็ได้",
+      "authoritativeSource": "ราคาทั้งหมด 4,280 บาท รวมภาษีมูลค่าเพิ่ม 7% เรียบร้อยแล้วครับ รับเงินสดหรือสแกนคิวอาร์โค้ดก็ได้",
+      "sourceSha256": "b953bf7f0720780688eb4fbe2e3dcc50d0febb5730864d0dedef1710b7d70d84",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "numbers-currency"
+      }
+    },
+    {
+      "id": "th-zh-04",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "ช่วงเย็นแถวอโศกกับสยามรถติดหนักมาก แนะนำให้นั่งรถไฟฟ้าบีทีเอสจะเร็วกว่าขับรถเองเยอะเลยครับ",
+      "authoritativeSource": "ช่วงเย็นแถวอโศกกับสยามรถติดหนักมาก แนะนำให้นั่งรถไฟฟ้าบีทีเอสจะเร็วกว่าขับรถเองเยอะเลยครับ",
+      "sourceSha256": "31f8b942c31c972e6d70570cb32809a3acb7b32c0016fca242f0716f52f21e59",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "spaceless-long-colloquial"
+      }
+    },
+    {
+      "id": "th-zh-05",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "พรุ่งนี้ตอน 09:30 น. เรามีนัดประชุมกับทีมวิศวกรที่เชียงใหม่เพื่อสรุปแผนเปิดตัวรุ่นใหม่ค่ะ",
+      "authoritativeSource": "พรุ่งนี้ตอน 09:30 น. เรามีนัดประชุมกับทีมวิศวกรที่เชียงใหม่เพื่อสรุปแผนเปิดตัวรุ่นใหม่ค่ะ",
+      "sourceSha256": "9a0418c54859cd76e856b37a3456355d6fa4d458d758e90e2eedd22e7e7605d7",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "business-time"
+      }
+    },
+    {
+      "id": "th-zh-06",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "ขอโทษนะคะ ห้องน้ำอยู่ตรงไหนคะ แล้วตรงชั้นสามมีร้านขายยาที่เปิดถึงสี่ทุ่มไหมคะ",
+      "authoritativeSource": "ขอโทษนะคะ ห้องน้ำอยู่ตรงไหนคะ แล้วตรงชั้นสามมีร้านขายยาที่เปิดถึงสี่ทุ่มไหมคะ",
+      "sourceSha256": "0615c95b4f0951f1cb6138c529f54fcf39a6cd4691a14745e55109275ac9785a",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "polite-question"
+      }
+    },
+    {
+      "id": "th-zh-07",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "ผมแพ้ถั่วลิสงกับอาหารทะเลอย่างรุนแรง รบกวนเช็กให้หน่อยนะครับว่าเมนูนี้ใส่น้ำปลาหรือกุ้งแห้งไหม",
+      "authoritativeSource": "ผมแพ้ถั่วลิสงกับอาหารทะเลอย่างรุนแรง รบกวนเช็กให้หน่อยนะครับว่าเมนูนี้ใส่น้ำปลาหรือกุ้งแห้งไหม",
+      "sourceSha256": "93c6206dd7afd658f10ede2ef5c261ff474c41a71458cc9f7aefc7b00527bd26",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "safety-allergy"
+      }
+    },
+    {
+      "id": "th-zh-08",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "หลังจากอัปเดตแอปเป็นเวอร์ชัน 1.24 แล้ว ระบบแปลภาษาแบบออฟไลน์ทำงานได้เร็วขึ้นและใช้หน่วยความจำน้อยลง",
+      "authoritativeSource": "หลังจากอัปเดตแอปเป็นเวอร์ชัน 1.24 แล้ว ระบบแปลภาษาแบบออฟไลน์ทำงานได้เร็วขึ้นและใช้หน่วยความจำน้อยลง",
+      "sourceSha256": "418b22398ad194065c6777536bb391f5c366954de40f294394b9a310b32187a0",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "product-tech"
+      }
+    },
+    {
+      "id": "th-zh-09",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "ถ้าซื้อครบ 2,000 บาทขึ้นไป สามารถขอทำเอกสารคืนภาษีสำหรับนักท่องเที่ยวที่เคาน์เตอร์ชั้นหนึ่งได้เลยค่ะ",
+      "authoritativeSource": "ถ้าซื้อครบ 2,000 บาทขึ้นไป สามารถขอทำเอกสารคืนภาษีสำหรับนักท่องเที่ยวที่เคาน์เตอร์ชั้นหนึ่งได้เลยค่ะ",
+      "sourceSha256": "dae8c81284f0ec8dfe5e63e8f45f4510bf07d466d41d29df1d4b12048d7ee041",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "shopping-tax"
+      }
+    },
+    {
+      "id": "th-zh-10",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "เที่ยวบินจากกรุงเทพฯ ไปภูเก็ตล่าช้าไปประมาณ 45 นาทีเนื่องจากสภาพอากาศแปรปรวนบริเวณรันเวย์",
+      "authoritativeSource": "เที่ยวบินจากกรุงเทพฯ ไปภูเก็ตล่าช้าไปประมาณ 45 นาทีเนื่องจากสภาพอากาศแปรปรวนบริเวณรันเวย์",
+      "sourceSha256": "577441043be2844a473dcc265894b761f26540a1693d16dba8556e6306854d40",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "travel-formal"
+      }
+    },
+    {
+      "id": "th-zh-11",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "ไม่ต้องรีบนะครับ ค่อยๆ อธิบายทีละขั้นตอนได้เลย เดี๋ยวผมช่วยจดประเด็นสำคัญไว้ให้เอง",
+      "authoritativeSource": "ไม่ต้องรีบนะครับ ค่อยๆ อธิบายทีละขั้นตอนได้เลย เดี๋ยวผมช่วยจดประเด็นสำคัญไว้ให้เอง",
+      "sourceSha256": "5f6e27cd1d8ac5fd4878a2e88fb31d2ce32498d4610d24c72f6f7ff098cb5db1",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "colloquial-spoken"
+      }
+    },
+    {
+      "id": "th-zh-12",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "ข้าวเหนียวมะม่วงร้านนี้กะทิหอมมันมากแต่มะม่วงวันนี้ยังไม่ค่อยสุกเท่าไรเลยเปรี้ยวนิดหน่อย",
+      "authoritativeSource": "ข้าวเหนียวมะม่วงร้านนี้กะทิหอมมันมากแต่มะม่วงวันนี้ยังไม่ค่อยสุกเท่าไรเลยเปรี้ยวนิดหน่อย",
+      "sourceSha256": "6cd9e7ad894697f58b21cb0da5555d7abf391bbc17906c7df5ce9ff8e35f2729",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "spaceless-colloquial"
+      }
+    },
+    {
+      "id": "th-zh-13",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "กรุณาเช็กเอาต์ก่อนเที่ยงวันนะครับ หากต้องการฝากกระเป๋าไว้ที่ล็อบบี้สามารถฝากได้ฟรีจนถึงหกโมงเย็น",
+      "authoritativeSource": "กรุณาเช็กเอาต์ก่อนเที่ยงวันนะครับ หากต้องการฝากกระเป๋าไว้ที่ล็อบบี้สามารถฝากได้ฟรีจนถึงหกโมงเย็น",
+      "sourceSha256": "4c3ac8b172298c7a785888049c297b7799815902e3001f76f4010f23789e8109",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "hotel-polite"
+      }
+    },
+    {
+      "id": "th-zh-14",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "สัญญาฉบับนี้มีผลบังคับใช้ตั้งแต่วันที่ 1 มกราคม 2027 เป็นต้นไป โดยมีระยะเวลาทั้งหมด 18 เดือน",
+      "authoritativeSource": "สัญญาฉบับนี้มีผลบังคับใช้ตั้งแต่วันที่ 1 มกราคม 2027 เป็นต้นไป โดยมีระยะเวลาทั้งหมด 18 เดือน",
+      "sourceSha256": "bf2e166fce72fa5ccca5370e41d59dfc476578ee420adcd7d2f0c5a59a01a281",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "legal-dates"
+      }
+    },
+    {
+      "id": "th-zh-15",
+      "slice": "zh_th",
+      "direction": "th->zh-CN",
+      "sourceLang": "th",
+      "targetLang": "zh-CN",
+      "inputText": "เรือข้ามฟากจากท่าเตียนไปวัดอรุณใช้เวลาไม่ถึงห้านาที ค่าโดยสารแค่คนละ 5 บาทเท่านั้นเองครับ",
+      "authoritativeSource": "เรือข้ามฟากจากท่าเตียนไปวัดอรุณใช้เวลาไม่ถึงห้านาที ค่าโดยสารแค่คนละ 5 บาทเท่านั้นเองครับ",
+      "sourceSha256": "387da361d997cab59792b62ec114cc6c3c8638c88c50d202487ec6f221b0b793",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "landmark-numbers"
+      }
+    },
+    {
+      "id": "zhtw-m5-en-zhtw-01",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "The enterprise software crashed after the Taipei server ran out of 64 GB memory while indexing 250,000 database records.",
+      "authoritativeSource": "The enterprise software crashed after the Taipei server ran out of 64 GB memory while indexing 250,000 database records.",
+      "sourceSha256": "4f9cba8c711bad0317798149478ba8535a935d31634840bc7d1deafd036772df",
+      "provenance": {
+        "dataset": "model-simul-v1.json",
+        "sourceId": "m5-en-zhtw-01",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "m5a-anchor",
+        "expectedTwTerms": []
+      }
+    },
+    {
+      "id": "zhtw-m5-en-zhtw-02",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Even though fiber network bandwidth reached 1,000 Mbps, the wireless mouse still lagged on the 4K screen and did not respond for 2.5 seconds.",
+      "authoritativeSource": "Even though fiber network bandwidth reached 1,000 Mbps, the wireless mouse still lagged on the 4K screen and did not respond for 2.5 seconds.",
+      "sourceSha256": "96319288b34177a0ab697a2a5fa614394c032782d862d5409539fde70efd308b",
+      "provenance": {
+        "dataset": "model-simul-v1.json",
+        "sourceId": "m5-en-zhtw-02",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "m5a-anchor",
+        "expectedTwTerms": []
+      }
+    },
+    {
+      "id": "zhtw-m5-en-zhtw-03",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "After updating the operating system to version 15.2, the default backup tool refused to write a 4.8 GB file to the external hard drive.",
+      "authoritativeSource": "After updating the operating system to version 15.2, the default backup tool refused to write a 4.8 GB file to the external hard drive.",
+      "sourceSha256": "37a4aa5b03e035ad30c9667ffb43c2af7ef8b94c0a637caf0fed42f3415941b9",
+      "provenance": {
+        "dataset": "model-simul-v1.json",
+        "sourceId": "m5-en-zhtw-03",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "m5a-anchor",
+        "expectedTwTerms": []
+      }
+    },
+    {
+      "id": "zhtw-m5-en-zhtw-04",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "For NT$18,500, the studio upgraded its video capture hardware to improve 60 fps stream quality, but it did not replace the office laser printer.",
+      "authoritativeSource": "For NT$18,500, the studio upgraded its video capture hardware to improve 60 fps stream quality, but it did not replace the office laser printer.",
+      "sourceSha256": "c6fa150986ba7bd4630469945360df1f700ec42ebd0caac1962c4e245a206bdc",
+      "provenance": {
+        "dataset": "model-simul-v1.json",
+        "sourceId": "m5-en-zhtw-04",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "m5a-anchor",
+        "expectedTwTerms": []
+      }
+    },
+    {
+      "id": "zhtw-05",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Please select Traditional Chinese in the software settings so the database cache refreshes automatically.",
+      "authoritativeSource": "Please select Traditional Chinese in the software settings so the database cache refreshes automatically.",
+      "sourceSha256": "c27881b0090672f09c0ac2db5ed8a83e0096fb34b601425bd63d06e2aef64723",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "繁體中文",
+          "軟體",
+          "資料庫",
+          "快取"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-06",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "The production server dropped 12% of packets because the firmware update reset the default network interface.",
+      "authoritativeSource": "The production server dropped 12% of packets because the firmware update reset the default network interface.",
+      "sourceSha256": "c297d28cff35081235a40a2ed0583f0cb6f7451eb32bca7116f2fac109842884",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "伺服器",
+          "韌體",
+          "預設",
+          "網路"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-07",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Before installing the browser plugin, verify that your operating system is compatible with the new audio driver.",
+      "authoritativeSource": "Before installing the browser plugin, verify that your operating system is compatible with the new audio driver.",
+      "sourceSha256": "247f240278102ac38cd21b849ec7b7f5ef89050ebeaf5215fd39bc10f9c128c8",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "外掛",
+          "作業系統",
+          "相容",
+          "音訊"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-08",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Click the right button on your wireless mouse to copy the video file onto the external hard drive.",
+      "authoritativeSource": "Click the right button on your wireless mouse to copy the video file onto the external hard drive.",
+      "sourceSha256": "23b408dd7b4e98616c950e72cb1a56abb68189ec0c9ebd1fbc614ebac1a5bd1f",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "滑鼠",
+          "影片",
+          "檔案",
+          "硬碟"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-09",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Lowering the screen resolution from 4K to 1080p cut GPU memory usage by 38% during live streaming.",
+      "authoritativeSource": "Lowering the screen resolution from 4K to 1080p cut GPU memory usage by 38% during live streaming.",
+      "sourceSha256": "3ced7f53fdd814641cc1bc2849a6ef022fb6c5d506eca7fa3e9da85cd02adba9",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "螢幕",
+          "解析度",
+          "記憶體"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-10",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Users can take the Taipei MRT or hail a taxi to reach the conference venue within 20 minutes.",
+      "authoritativeSource": "Users can take the Taipei MRT or hail a taxi to reach the conference venue within 20 minutes.",
+      "sourceSha256": "edfafe82e5db5870dc309716bf7c33d266b59a2bc9e34a4fa1456745b3bac4fa",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "捷運",
+          "計程車"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-11",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "The cloud backup service encrypts your personal information locally before uploading each 16 MB chunk.",
+      "authoritativeSource": "The cloud backup service encrypts your personal information locally before uploading each 16 MB chunk.",
+      "sourceSha256": "6ff3d62f3adee2dab9f4f1d0669fcf195ab7407b855d785d85544b22a4eb95cf",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "資訊",
+          "備份"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-12",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "A faulty memory module caused the workstation to freeze whenever the compiler linked large binary files.",
+      "authoritativeSource": "A faulty memory module caused the workstation to freeze whenever the compiler linked large binary files.",
+      "sourceSha256": "eec2ba684dc246b1c3312c92a14d2dbaf9206b9844f6921d2135c70a0dc5674e",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "記憶體",
+          "檔案"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-13",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Enable hardware acceleration to improve video playback quality and reduce frame drops on older laptops.",
+      "authoritativeSource": "Enable hardware acceleration to improve video playback quality and reduce frame drops on older laptops.",
+      "sourceSha256": "dbdaf243a0cec67af5bcd50819aecd62455d1dc6117397922e667e7361272f8c",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "硬體",
+          "影片",
+          "品質"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-14",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "The IT administrator revoked the expired security certificate and restarted the proxy server at 03:00.",
+      "authoritativeSource": "The IT administrator revoked the expired security certificate and restarted the proxy server at 03:00.",
+      "sourceSha256": "622d844437648b593bbcf254ffdef4e6a15942185f4c45fb0384958ebcbfc995",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "伺服器",
+          "憑證"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-15",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Our mobile app supports offline speech recognition without sending any microphone audio to remote servers.",
+      "authoritativeSource": "Our mobile app supports offline speech recognition without sending any microphone audio to remote servers.",
+      "sourceSha256": "defd016ca0af30459b18f19ee4cbd068e102b9420e5ddcc7e1c6c69fc91ab864",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "音訊",
+          "伺服器"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-16",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Clearing the browser cache fixed the login loop, though saved form preferences remained intact.",
+      "authoritativeSource": "Clearing the browser cache fixed the login loop, though saved form preferences remained intact.",
+      "sourceSha256": "b23754edc3713cdb6cb3409cab2a4449c7d6a3de4e1562829d8c6b1192067b8e",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "快取",
+          "登入"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-17",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "High network latency degraded the voice call quality even when download bandwidth exceeded 500 Mbps.",
+      "authoritativeSource": "High network latency degraded the voice call quality even when download bandwidth exceeded 500 Mbps.",
+      "sourceSha256": "6fd79dfb0f2ca4ff1a6a25f5ea2288d1fecf79a2abed633cc469c44b9c6cdff2",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "網路",
+          "延遲",
+          "品質",
+          "頻寬"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-18",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "The office color laser printer jammed on page 42 while printing the quarterly financial spreadsheet.",
+      "authoritativeSource": "The office color laser printer jammed on page 42 while printing the quarterly financial spreadsheet.",
+      "sourceSha256": "841dcdb2d4e270c14b05803b130d505a09afb56a8eb073bd67138cbae2be9fc4",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "印表機"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-19",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Developers should test keyboard shortcuts and touch targets on both narrow phones and wide desktop screens.",
+      "authoritativeSource": "Developers should test keyboard shortcuts and touch targets on both narrow phones and wide desktop screens.",
+      "sourceSha256": "94b9ec8f0d7c644c9a358aaa27d2ae1304006c023fc38750de5174555caa0d71",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "鍵盤",
+          "螢幕"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-20",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "When the solid-state hard drive reaches 95% capacity, database write throughput drops sharply.",
+      "authoritativeSource": "When the solid-state hard drive reaches 95% capacity, database write throughput drops sharply.",
+      "sourceSha256": "a5023f02448a0bc3b3ea52d83f6ca127ae28bf1e9485e21e7afb95918fd1e87e",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "硬碟",
+          "資料庫"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-21",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Open the default terminal application and check whether the local software package is up to date.",
+      "authoritativeSource": "Open the default terminal application and check whether the local software package is up to date.",
+      "sourceSha256": "296e4c423921d63fcd8111ddaea07621b57b798ffed51cc0ab5cdca2825eb9eb",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "預設",
+          "軟體"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-22",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "We migrated 1.4 million user accounts to a replicated database cluster with zero scheduled downtime.",
+      "authoritativeSource": "We migrated 1.4 million user accounts to a replicated database cluster with zero scheduled downtime.",
+      "sourceSha256": "cb20f77db090da6f88015e7de93ff41dc45cdeffc243066455a6a3fd6a8e45e6",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "資料庫",
+          "帳號"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-23",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "The camera firmware introduces 10-bit video recording and faster autofocus tracking in low light.",
+      "authoritativeSource": "The camera firmware introduces 10-bit video recording and faster autofocus tracking in low light.",
+      "sourceSha256": "ae881bbd1f2885879d7ac30a4f96ffec50cfa30a6b78a6c2d787696dc2e8c922",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "韌體",
+          "影片"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-24",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Do not unplug the USB flash drive until the operating system confirms that all cached writes have finished.",
+      "authoritativeSource": "Do not unplug the USB flash drive until the operating system confirms that all cached writes have finished.",
+      "sourceSha256": "de036cabeb60174dc66f9680d34f338aae0e4a74e98bf5060d4ea8758507395f",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "作業系統",
+          "快取"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-25",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Third-party browser extensions must declare every network permission explicitly in the manifest file.",
+      "authoritativeSource": "Third-party browser extensions must declare every network permission explicitly in the manifest file.",
+      "sourceSha256": "f0059261004fe7c47da48ee12b73ee7e29004144231be95cbf4a639dff4c2345",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "網路",
+          "檔案"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-26",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Audio quality improved noticeably after we switched from Bluetooth hands-free mode to a wired headset.",
+      "authoritativeSource": "Audio quality improved noticeably after we switched from Bluetooth hands-free mode to a wired headset.",
+      "sourceSha256": "20411f54cdff062cd2bf80805e311e86c0475e9230fce7706eea45319bfc8ef8",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "音訊",
+          "品質"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-27",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "The engineering team released a hotfix for the login crash affecting devices with 6 GB of memory.",
+      "authoritativeSource": "The engineering team released a hotfix for the login crash affecting devices with 6 GB of memory.",
+      "sourceSha256": "769d71b1d79f5a95b58efe3c8afcaf5e708752fd96ab9584bb954a29e7a4fdbe",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "登入",
+          "記憶體"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-28",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Please export the bilingual transcript as an HTML document so colleagues can review it on any screen.",
+      "authoritativeSource": "Please export the bilingual transcript as an HTML document so colleagues can review it on any screen.",
+      "sourceSha256": "e1b3702cdb4329b3a382017b6cef8bdaf1d35a47a9df98323cc680cce43b909e",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "螢幕"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-29",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Because the old accounting software is not compatible with arm64 chips, the branch still runs an x86 server.",
+      "authoritativeSource": "Because the old accounting software is not compatible with arm64 chips, the branch still runs an x86 server.",
+      "sourceSha256": "f5a9538b0ad68e758ad793d73e355bb99aa357e52c7b8de5865c9a7cf9a339e9",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "軟體",
+          "相容",
+          "伺服器"
+        ]
+      }
+    },
+    {
+      "id": "zhtw-30",
+      "slice": "en_zhtw",
+      "direction": "en->zh-TW",
+      "sourceLang": "en",
+      "targetLang": "zh-TW",
+      "inputText": "Activate two-factor authentication using an authenticator app instead of SMS verification codes for stronger security.",
+      "authoritativeSource": "Activate two-factor authentication using an authenticator app instead of SMS verification codes for stronger security.",
+      "sourceSha256": "726e0720c1e5d4a7a0135d0c11343da83518006d65cc3bce31d666864c89b07a",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "tw-lexical-trap",
+        "expectedTwTerms": [
+          "驗證"
+        ]
+      }
+    },
+    {
+      "id": "ux09-01",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Welcome everyone to our deep dive on local-first browser translation.",
+      "authoritativeSource": "Welcome everyone to our deep dive on local-first browser translation.",
+      "sourceSha256": "d7f3aac1f2b4d92599afd966beaf9ebe3ef3a60319f8f70680f6234d359ddd29",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-01-youtube-tech-talk",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 2600,
+        "bucket": "youtube-tech-talk"
+      }
+    },
+    {
+      "id": "ux09-02",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Today we will trace how the sixty-second prefetch window eliminates caption lag.",
+      "authoritativeSource": "Today we will trace how the sixty-second prefetch window eliminates caption lag.",
+      "sourceSha256": "8ff57d8728a9209175c6d791e1d474d87e9532b03e8a2650bb4a1d69013e6075",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-01-youtube-tech-talk",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 2800,
+        "bucket": "youtube-tech-talk"
+      }
+    },
+    {
+      "id": "ux09-03",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "First, the extension captures the full timedtext transcript before playback advances.",
+      "authoritativeSource": "First, the extension captures the full timedtext transcript before playback advances.",
+      "sourceSha256": "ba7dfcd7132ebea8e869fc0640c3d22e015def592e5b3f449631d8d04fe7482e",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-01-youtube-tech-talk",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 3000,
+        "bucket": "youtube-tech-talk"
+      }
+    },
+    {
+      "id": "ux09-04",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Instead of translating isolated words, cues are merged into complete sentences.",
+      "authoritativeSource": "Instead of translating isolated words, cues are merged into complete sentences.",
+      "sourceSha256": "32c68bf65b1b18bbd1e4a1adecd80ca200eda047aea758300106854c252bb9ad",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-01-youtube-tech-talk",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 3200,
+        "bucket": "youtube-tech-talk"
+      }
+    },
+    {
+      "id": "ux09-05",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "This prevents broken grammar and lowers provider token overhead by over half.",
+      "authoritativeSource": "This prevents broken grammar and lowers provider token overhead by over half.",
+      "sourceSha256": "8ac6533a146a03df205e2f06a64b2ed8f3067a31d2e6f7a349260cc97ece5a2f",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-01-youtube-tech-talk",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 3100,
+        "bucket": "youtube-tech-talk"
+      }
+    },
+    {
+      "id": "ux09-06",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Every 250 milliseconds the display tick matches the active sentence against currentTime.",
+      "authoritativeSource": "Every 250 milliseconds the display tick matches the active sentence against currentTime.",
+      "sourceSha256": "bbe2a5214cba7dcbfe0f29604e61b3ed48db55c92860a248711d0988f01f0a08",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-01-youtube-tech-talk",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 3000,
+        "bucket": "youtube-tech-talk"
+      }
+    },
+    {
+      "id": "ux09-07",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Notice that zero-duration events infer their end time from the next cue.",
+      "authoritativeSource": "Notice that zero-duration events infer their end time from the next cue.",
+      "sourceSha256": "9eaa4eb55b1fe59423fcaecab23b5703b04572b203c1cb52861b5efff47032f8",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-01-youtube-tech-talk",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 0,
+        "bucket": "youtube-tech-talk"
+      }
+    },
+    {
+      "id": "ux09-08",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Our measure-based pager keeps each language strictly within one visible line.",
+      "authoritativeSource": "Our measure-based pager keeps each language strictly within one visible line.",
+      "sourceSha256": "5c11e69e285fcae95acf86d3afeae9772f24cd2048585d6591f41677f07bd3f0",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-01-youtube-tech-talk",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 3200,
+        "bucket": "youtube-tech-talk"
+      }
+    },
+    {
+      "id": "ux09-09",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "When an utterance exceeds the player width, it pages proportionally across time.",
+      "authoritativeSource": "When an utterance exceeds the player width, it pages proportionally across time.",
+      "sourceSha256": "42cc2f7f02c1d2a45c20c54ee4ffb638164b51d4c44762aea6ff0bd0b052ff19",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-01-youtube-tech-talk",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 3400,
+        "bucket": "youtube-tech-talk"
+      }
+    },
+    {
+      "id": "ux09-10",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "That way subtitles never obscure slide diagrams or lower-third captions.",
+      "authoritativeSource": "That way subtitles never obscure slide diagrams or lower-third captions.",
+      "sourceSha256": "384762443f4ba29748606b2a9be6a6ba319606dc3159124a141043665737db34",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-01-youtube-tech-talk",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 3200,
+        "bucket": "youtube-tech-talk"
+      }
+    },
+    {
+      "id": "ux09-11",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Welcome back to Systems Radio, where we unpack real-world audio pipelines.",
+      "authoritativeSource": "Welcome back to Systems Radio, where we unpack real-world audio pipelines.",
+      "sourceSha256": "0b4a59a872c05ad15bd3295e2f86ada21b8504cae111e2cc006ea1e23a6b9edf",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-02-podcast-webvtt-transcript",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4500,
+        "bucket": "podcast-vtt"
+      }
+    },
+    {
+      "id": "ux09-12",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Thanks for having me. Today we are talking about podcast transcripts and WebVTT parsing.",
+      "authoritativeSource": "Thanks for having me. Today we are talking about podcast transcripts and WebVTT parsing.",
+      "sourceSha256": "a8e1ae55fba803cefd14419107a2774b8774cc52af029fd0a33c7c575a233e1a",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-02-podcast-webvtt-transcript",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4500,
+        "bucket": "podcast-vtt"
+      }
+    },
+    {
+      "id": "ux09-13",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Many RSS feeds publish Podcasting 2.0 transcript links alongside the main audio enclosure.",
+      "authoritativeSource": "Many RSS feeds publish Podcasting 2.0 transcript links alongside the main audio enclosure.",
+      "sourceSha256": "df3a3fe3c7c1445ca9dc73b4eb37b5b2b2f9e5c42de3e94ac59bb0256534466c",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-02-podcast-webvtt-transcript",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4500,
+        "bucket": "podcast-vtt"
+      }
+    },
+    {
+      "id": "ux09-14",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "When a CDN serves signed CloudFront URLs, sending cookies causes an immediate HTTP 503 failure.",
+      "authoritativeSource": "When a CDN serves signed CloudFront URLs, sending cookies causes an immediate HTTP 503 failure.",
+      "sourceSha256": "688f8cdcd090b4f685bd0f6965c9dfcdf12c35433727498bc848a2dd2cd2cb1a",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-02-podcast-webvtt-transcript",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4500,
+        "bucket": "podcast-vtt"
+      }
+    },
+    {
+      "id": "ux09-15",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Exactly, so the fetcher omits credentials and enforces a ten-second body read timeout.",
+      "authoritativeSource": "Exactly, so the fetcher omits credentials and enforces a ten-second body read timeout.",
+      "sourceSha256": "fda3bcea9a5e3d980ced810b9ec99d649e5e7ae9cf55d03141e01df88905ef38",
+      "provenance": {
+        "dataset": "web-quality-v2.json",
+        "stream": "media-02-podcast-webvtt-transcript",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4500,
+        "bucket": "podcast-vtt"
+      }
+    },
+    {
+      "id": "ux09-16",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "If you look closely at the latency flamegraph right here, you can see that almost half the time is spent waiting for DNS.",
+      "authoritativeSource": "If you look closely at the latency flamegraph right here, you can see that almost half the time is spent waiting for DNS.",
+      "sourceSha256": "ede1ea4653bc58246b2f1c330a90c9999dc5a8dd07b6027e77d735de6dbd0a9b",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4200,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-17",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "What most people forget when tuning a small language model is that bad training data hurts way more than fewer parameters.",
+      "authoritativeSource": "What most people forget when tuning a small language model is that bad training data hurts way more than fewer parameters.",
+      "sourceSha256": "ef46f8db7c2b439e9de39d5e344d185a87492c0f2676a4b07e88f4f314971c20",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4600,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-18",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "So instead of sending every single keystroke over the network, we buffer locally and only flush once the speaker pauses.",
+      "authoritativeSource": "So instead of sending every single keystroke over the network, we buffer locally and only flush once the speaker pauses.",
+      "sourceSha256": "da9f48b3f02995d12d19ebdbdd7c17c4b55fe46228687e082d11779cb8a01caa",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4400,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-19",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "And by the way, if your battery drops below twenty percent, the app automatically falls back to lightweight CPU inference.",
+      "authoritativeSource": "And by the way, if your battery drops below twenty percent, the app automatically falls back to lightweight CPU inference.",
+      "sourceSha256": "e11f8c064a56268c6d275c30c754b199c32bc503a9824fde50e589a71383b388",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4500,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-20",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Let me pause right here and show you why naive punctuation splitting completely breaks on abbreviations like Dr. and p.m.",
+      "authoritativeSource": "Let me pause right here and show you why naive punctuation splitting completely breaks on abbreviations like Dr. and p.m.",
+      "sourceSha256": "f51902727241d995955607b3ec7da3327c339b2a542648b3837654dedfcea640",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4800,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-21",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "The whole point of keeping audio on your own phone is that private conversations never leave the device in the first place.",
+      "authoritativeSource": "The whole point of keeping audio on your own phone is that private conversations never leave the device in the first place.",
+      "sourceSha256": "ae18ebe2331b162895319ecbb7aefe30517fb91c0363bcb01a49b824299d3ba8",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4500,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-22",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "When we tested this on a noisy street corner at 5 dB SNR, the old energy threshold chopped every sentence in half.",
+      "authoritativeSource": "When we tested this on a noisy street corner at 5 dB SNR, the old energy threshold chopped every sentence in half.",
+      "sourceSha256": "4e9c95aef35565e9e337fb31065ad669f523d4e26e622360024f81a324998d82",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4700,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-23",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "You don't need a massive data center GPU to run real-time voice activity detection; a 2 MB ONNX model handles it easily.",
+      "authoritativeSource": "You don't need a massive data center GPU to run real-time voice activity detection; a 2 MB ONNX model handles it easily.",
+      "sourceSha256": "79d19881563631a9ea59613e40af4fd4f473ee586dc33a022a0bad1143be2979",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4900,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-24",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Notice how the overlay stays pinned above the progress bar so it never jumps around when you move your mouse cursor.",
+      "authoritativeSource": "Notice how the overlay stays pinned above the progress bar so it never jumps around when you move your mouse cursor.",
+      "sourceSha256": "f29655278c5b22870f5a7de5cd71bb2fc5a6eb27ee7e6187011359abd1ae88e4",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4400,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-25",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Before we wrap up today's walkthrough, remember to back up your local vocabulary deck before wiping browser storage.",
+      "authoritativeSource": "Before we wrap up today's walkthrough, remember to back up your local vocabulary deck before wiping browser storage.",
+      "sourceSha256": "f27f2b360e398c7ddb8cc6cf44f6d0bdfd30089e010ba04348e1a71b1f1b9e02",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4600,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-26",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Actually, the tricky part wasn't training the neural network itself—it was matching the exact mel spectrogram layout in Swift.",
+      "authoritativeSource": "Actually, the tricky part wasn't training the neural network itself—it was matching the exact mel spectrogram layout in Swift.",
+      "sourceSha256": "f69dc9cb2229451c4af0e19be76d4015f6e9b74749edd1821e1084edd19ae999",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4800,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-27",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Whenever two speakers talk over each other in different languages, a two-second detection window feels noticeably sluggish.",
+      "authoritativeSource": "Whenever two speakers talk over each other in different languages, a two-second detection window feels noticeably sluggish.",
+      "sourceSha256": "e0d4847ed59c7753e1e10369198c174a06d2cd3525f4a4a5d899eddc435015be",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4600,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-28",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "That single off-by-one bug in the subtitle timer caused seventy-nine blank flashes during a fifteen-minute live stream.",
+      "authoritativeSource": "That single off-by-one bug in the subtitle timer caused seventy-nine blank flashes during a fifteen-minute live stream.",
+      "sourceSha256": "e3697278b5d79c14811ceb7368496e910ec1a1c7809c459c59347e6c7bcf45d1",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4500,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-29",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "If you're traveling in Bangkok and have no roaming data, offline Thai speech synthesis still reads every translated line aloud.",
+      "authoritativeSource": "If you're traveling in Bangkok and have no roaming data, offline Thai speech synthesis still reads every translated line aloud.",
+      "sourceSha256": "72943ad085311f41c7ecfaa3fc06cc1d670a45297d4aefa3aca430a74fdf32d3",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4700,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "ux09-30",
+      "slice": "ux09_subtitle",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "To keep subtitles readable in a single line, drop filler words while preserving every number, name, and core takeaway.",
+      "authoritativeSource": "To keep subtitles readable in a single line, drop filler words while preserving every number, name, and core takeaway.",
+      "sourceSha256": "c3dc88d310418d048c3974de901fe0be5f20975a0cd0557d4858f298c183a16c",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "durationMs": 4500,
+        "bucket": "spoken-concise-stress"
+      }
+    },
+    {
+      "id": "tech-page-en-02",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "The oxygen-evolving complex is the site of water oxidation. It is a metallo-oxo cluster comprising four manganese ions (in oxidation states ranging from +3 to +4) and one divalent calcium ion. When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) sidechain and then to P680 itself. It is composed of three protein subunits, OEE1 (PsbO), OEE2 (PsbP) and OEE3 (PsbQ); a fourth PsbR peptide is associated nearby.",
+      "authoritativeSource": "The oxygen-evolving complex is the site of water oxidation. It is a metallo-oxo cluster comprising four manganese ions (in oxidation states ranging from +3 to +4) and one divalent calcium ion. When it oxidizes water, producing oxygen gas and protons, it sequentially delivers the four electrons from water to a tyrosine (D1-Y161) sidechain and then to P680 itself. It is composed of three protein subunits, OEE1 (PsbO), OEE2 (PsbP) and OEE3 (PsbQ); a fourth PsbR peptide is associated nearby.",
+      "sourceSha256": "bea8274d580f6c91a653d7cbc1ad959e965acc387fc87ed5df7cfa77c82a08e6",
+      "provenance": {
+        "dataset": "model-mt-public-v1.json",
+        "sourceId": "page-en-02",
+        "license": "CC BY-SA 4.0"
+      },
+      "meta": {
+        "bucket": "science-biochem",
+        "requiredSpans": []
+      }
+    },
+    {
+      "id": "tech-page-en-04",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "According to the IMF World Economic Outlook Database (April 2021), the level of Gross Government debt-to-GDP ratio in Canada was 116.3%, in China 66.8%, in India 89.6%, in Germany 70.3%, in France 115.2% and in the United States 132.8%.",
+      "authoritativeSource": "According to the IMF World Economic Outlook Database (April 2021), the level of Gross Government debt-to-GDP ratio in Canada was 116.3%, in China 66.8%, in India 89.6%, in Germany 70.3%, in France 115.2% and in the United States 132.8%.",
+      "sourceSha256": "b36f3a055138b73df7fbb835ac45f2a379db82821320c875b494946cbb03dd5d",
+      "provenance": {
+        "dataset": "model-mt-public-v1.json",
+        "sourceId": "page-en-04",
+        "license": "CC BY-SA 4.0"
+      },
+      "meta": {
+        "bucket": "economics-numbers",
+        "requiredSpans": []
+      }
+    },
+    {
+      "id": "tech-page-en-06",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Basel III is a framework published by the Basel Committee on Banking Supervision (BCBS) in response to the deficiencies in financial regulation revealed by the 2008 financial crisis. It sets international standards and recommendations for bank capital requirements, stress tests, liquidity regulations, and leverage, with the goal of mitigating the risk of bank runs and bank failures. Basel III builds upon the standards of Basel II, introduced in 2004, and Basel I, introduced in 1988.",
+      "authoritativeSource": "Basel III is a framework published by the Basel Committee on Banking Supervision (BCBS) in response to the deficiencies in financial regulation revealed by the 2008 financial crisis. It sets international standards and recommendations for bank capital requirements, stress tests, liquidity regulations, and leverage, with the goal of mitigating the risk of bank runs and bank failures. Basel III builds upon the standards of Basel II, introduced in 2004, and Basel I, introduced in 1988.",
+      "sourceSha256": "62e7496bb9e5e3002b47981b84d86a0243ce620361911d80d1997ce1fa6f7cdd",
+      "provenance": {
+        "dataset": "model-mt-public-v1.json",
+        "sourceId": "page-en-06",
+        "license": "CC BY-SA 4.0"
+      },
+      "meta": {
+        "bucket": "finance-numbers",
+        "requiredSpans": []
+      }
+    },
+    {
+      "id": "tech-page-en-07",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "The roe deer is a relatively small deer, with a body length of 95–135 cm (3 ft 1 in – 4 ft 5 in) throughout its range, and a shoulder height of 63–67 cm (2 ft 1 in – 2 ft 2 in), and an average weight of 20–25 kg (45–55 lb). In healthy populations, where population density is restricted by hunting or predators, bucks are slightly larger than does. Under other conditions, males can be similar in size to females, or slightly smaller, with weights ranging from 15–35 kg (35–75 lb).",
+      "authoritativeSource": "The roe deer is a relatively small deer, with a body length of 95–135 cm (3 ft 1 in – 4 ft 5 in) throughout its range, and a shoulder height of 63–67 cm (2 ft 1 in – 2 ft 2 in), and an average weight of 20–25 kg (45–55 lb). In healthy populations, where population density is restricted by hunting or predators, bucks are slightly larger than does. Under other conditions, males can be similar in size to females, or slightly smaller, with weights ranging from 15–35 kg (35–75 lb).",
+      "sourceSha256": "593b9702a40c2b3fd65674c37300c974f53a455e8d9bd754e4a100e16540d2d4",
+      "provenance": {
+        "dataset": "model-mt-public-v1.json",
+        "sourceId": "page-en-07",
+        "license": "CC BY-SA 4.0"
+      },
+      "meta": {
+        "bucket": "biology-units",
+        "requiredSpans": []
+      }
+    },
+    {
+      "id": "tech-page-en-08",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Many exoplanets (especially the close-in ones) are expected to be in spin–orbit resonances higher than 1:1. A Mercury-like terrestrial planet can, for example, become captured in a 3:2, 2:1, or 5:2 spin–orbit resonance, with the probability of each being dependent on the orbital eccentricity.",
+      "authoritativeSource": "Many exoplanets (especially the close-in ones) are expected to be in spin–orbit resonances higher than 1:1. A Mercury-like terrestrial planet can, for example, become captured in a 3:2, 2:1, or 5:2 spin–orbit resonance, with the probability of each being dependent on the orbital eccentricity.",
+      "sourceSha256": "45c7f0d336893279ce22c1b2fe3b6e458d47a5c8e124a6932c231bfb4bfcd630",
+      "provenance": {
+        "dataset": "model-mt-public-v1.json",
+        "sourceId": "page-en-08",
+        "license": "CC BY-SA 4.0"
+      },
+      "meta": {
+        "bucket": "astronomy-ratios",
+        "requiredSpans": []
+      }
+    },
+    {
+      "id": "tech-page-en-09",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "The fabrication process is performed in highly specialized semiconductor fabrication plants, also called foundries or \"fabs\", with the central part being the \"clean room\". In more advanced semiconductor devices, such as modern 14/10/7 nm nodes, fabrication can take up to 15 weeks, with 11–13 weeks being the industry average. Production in advanced fabrication facilities is completely automated, with automated material handling systems taking care of the transport of wafers from machine to machine.",
+      "authoritativeSource": "The fabrication process is performed in highly specialized semiconductor fabrication plants, also called foundries or \"fabs\", with the central part being the \"clean room\". In more advanced semiconductor devices, such as modern 14/10/7 nm nodes, fabrication can take up to 15 weeks, with 11–13 weeks being the industry average. Production in advanced fabrication facilities is completely automated, with automated material handling systems taking care of the transport of wafers from machine to machine.",
+      "sourceSha256": "6b20f3fb1a2049a394c4c908267fcf041d39e10ceb65ceebade0afb2ffcaf7ee",
+      "provenance": {
+        "dataset": "model-mt-public-v1.json",
+        "sourceId": "page-en-09",
+        "license": "CC BY-SA 4.0"
+      },
+      "meta": {
+        "bucket": "engineering-terms",
+        "requiredSpans": []
+      }
+    },
+    {
+      "id": "tech-page-zh-01",
+      "slice": "tech_code_entity",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "inputText": "阿爾伯特·愛因斯坦、鮑里斯·波多爾斯基和納森·羅森於1935年發表的爱因斯坦-波多尔斯基-罗森佯谬（EPR佯谬）論述到上述現象。埃爾溫·薛丁格稍後也發表幾篇關於量子糾纏的論文，並且給出「量子糾纏」這一術語。愛因斯坦認為這種行為違背定域實在論，稱之為「鬼魅般的超距作用」(spooky action at a distance)，他總結，量子力學的標準表述不具完備性。然而，多年來完成的多個實驗證實量子力學的反直覺預言正確無誤，還檢試出定域實在論不可能正確。甚至當對於兩個粒子分別做測量的時間間隔，比光波傳播於兩個測量位置所需的時間間隔還短暫之時，這現象依然發生，也就是說，量子糾纏的作用速度比光速還快。最近完成的一項實驗顯示，量子糾纏的作用速度至少比光速快10,000倍。這還只是速度下限。根據量子理論，測量的效應具有瞬時性質。可是，這效應不能被用來以超光速傳輸經典信息，因此并不違反因果律。詳情見通信禁律一文。",
+      "authoritativeSource": "阿爾伯特·愛因斯坦、鮑里斯·波多爾斯基和納森·羅森於1935年發表的爱因斯坦-波多尔斯基-罗森佯谬（EPR佯谬）論述到上述現象。埃爾溫·薛丁格稍後也發表幾篇關於量子糾纏的論文，並且給出「量子糾纏」這一術語。愛因斯坦認為這種行為違背定域實在論，稱之為「鬼魅般的超距作用」(spooky action at a distance)，他總結，量子力學的標準表述不具完備性。然而，多年來完成的多個實驗證實量子力學的反直覺預言正確無誤，還檢試出定域實在論不可能正確。甚至當對於兩個粒子分別做測量的時間間隔，比光波傳播於兩個測量位置所需的時間間隔還短暫之時，這現象依然發生，也就是說，量子糾纏的作用速度比光速還快。最近完成的一項實驗顯示，量子糾纏的作用速度至少比光速快10,000倍。這還只是速度下限。根據量子理論，測量的效應具有瞬時性質。可是，這效應不能被用來以超光速傳輸經典信息，因此并不違反因果律。詳情見通信禁律一文。",
+      "sourceSha256": "4d89265b78757b90302a040e3e6b5a4e424a3955654a391afc382dc9ba3f31ca",
+      "provenance": {
+        "dataset": "model-mt-public-v1.json",
+        "sourceId": "page-zh-01",
+        "license": "CC BY-SA 4.0"
+      },
+      "meta": {
+        "bucket": "science-negation",
+        "requiredSpans": []
+      }
+    },
+    {
+      "id": "tech-page-zh-03",
+      "slice": "tech_code_entity",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "inputText": "因為每一種測量法都基於他種測量法，並以固定模式結合在一起，經濟學家經常爭議在各測量法及通貨膨脹模式中是否有偏差存在。例如，Boskin委員會於1995年找出美國勞工部統計局（BLS）所計算出的CPI具有偏差。在對其偏差進行定量分析後，他們認為當年度的通貨膨脹遭過分誇大。因「快樂論」（hedonic）所帶來的科技創新增加與以平價品取代昂貴的商品，兩者都會降低CPI-U的昇高率。另一個例子是在1980年代早期，無人居住的出租單位並不計入CPI-U與CPI-W的租金收入部分；在加計此部分後，通貨膨脹率實際上是極度的受低估，於是在1982年的CPI計算中加入了這項改變。",
+      "authoritativeSource": "因為每一種測量法都基於他種測量法，並以固定模式結合在一起，經濟學家經常爭議在各測量法及通貨膨脹模式中是否有偏差存在。例如，Boskin委員會於1995年找出美國勞工部統計局（BLS）所計算出的CPI具有偏差。在對其偏差進行定量分析後，他們認為當年度的通貨膨脹遭過分誇大。因「快樂論」（hedonic）所帶來的科技創新增加與以平價品取代昂貴的商品，兩者都會降低CPI-U的昇高率。另一個例子是在1980年代早期，無人居住的出租單位並不計入CPI-U與CPI-W的租金收入部分；在加計此部分後，通貨膨脹率實際上是極度的受低估，於是在1982年的CPI計算中加入了這項改變。",
+      "sourceSha256": "971345b8e175c797355bdd18596de21ebec1592ae5ab9829945d5d9faacef26a",
+      "provenance": {
+        "dataset": "model-mt-public-v1.json",
+        "sourceId": "page-zh-03",
+        "license": "CC BY-SA 4.0"
+      },
+      "meta": {
+        "bucket": "economics-acronyms",
+        "requiredSpans": []
+      }
+    },
+    {
+      "id": "tech-page-zh-05",
+      "slice": "tech_code_entity",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "inputText": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为（弱）等效原理的实验事实：引力质量与惯性质量是相等的（目前实验证实，在10−12的精确度范围内，仍没有看到引力质量与惯性质量的差别）。这一事实也可以理解为，当除了引力之外不受其他力时，所有质量足够小（即其本身的质量对引力场的影响可以忽略）的测验物体在同一引力场中以同样的方式运动。既然如此，则不妨认为引力其实并不是一种“力”，而是一种时空效应，即物体的质量（准确的说应当为非零的能动张量）能够产生时空的弯曲，引力源对于测验物体的引力正是这种时空弯曲所造成的一种几何效应。这时，所有的测验物体就在这个弯曲的时空中做惯性运动，其运动轨迹正是该弯曲时空的测地线，它们都遵守测地线方程。正是在这样的思路下，爱因斯坦得到了其广义相对论。",
+      "authoritativeSource": "爱因斯坦在1915年左右发表的一系列论文中给出了广义相对论最初的形式。他首先注意到了被称之为（弱）等效原理的实验事实：引力质量与惯性质量是相等的（目前实验证实，在10−12的精确度范围内，仍没有看到引力质量与惯性质量的差别）。这一事实也可以理解为，当除了引力之外不受其他力时，所有质量足够小（即其本身的质量对引力场的影响可以忽略）的测验物体在同一引力场中以同样的方式运动。既然如此，则不妨认为引力其实并不是一种“力”，而是一种时空效应，即物体的质量（准确的说应当为非零的能动张量）能够产生时空的弯曲，引力源对于测验物体的引力正是这种时空弯曲所造成的一种几何效应。这时，所有的测验物体就在这个弯曲的时空中做惯性运动，其运动轨迹正是该弯曲时空的测地线，它们都遵守测地线方程。正是在这样的思路下，爱因斯坦得到了其广义相对论。",
+      "sourceSha256": "8070faa691ee76ff82a403ed0f1b8854536c75945c475d5e7121a8b5f351e412",
+      "provenance": {
+        "dataset": "model-mt-public-v1.json",
+        "sourceId": "page-zh-05",
+        "license": "CC BY-SA 4.0"
+      },
+      "meta": {
+        "bucket": "science-negation",
+        "requiredSpans": []
+      }
+    },
+    {
+      "id": "tech-page-zh-06",
+      "slice": "tech_code_entity",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "inputText": "英格兰银行成立于1694年。在后续的历史中，苏格兰和北爱尔兰相继成为联合王国的一部分，但作为最初的中央银行，英格兰银行的名字沿用至今。英格兰银行最初成立的目的是为英格兰国王威廉一世融资，以支付战争经费和王国开支。英格兰银行，以英王未来的税收为抵押向政府提供贷款。同年威廉一世为英格兰银行颁发了皇家特许执照，英格兰银行成为独家为政府服务的银行，并为政府管理其债务。在成立之初，英格兰银行一直是一家私有银行。而其同时向私人客户开放，提供存取款业务，但是后期成为仅向其他银行开放的“银行的银行”。在十九世纪时，英格兰银行成为英国其他商业银行的最终借款人。1931英国宣布离开金本位制度，英格兰银行的黄金和外汇储备移交国库所有，但仍为政府经手管理这些财产。1946年英格兰银行成为国有银行。1998年，英格兰银行法案确立了英格兰银行独立执行货币政策的权力。",
+      "authoritativeSource": "英格兰银行成立于1694年。在后续的历史中，苏格兰和北爱尔兰相继成为联合王国的一部分，但作为最初的中央银行，英格兰银行的名字沿用至今。英格兰银行最初成立的目的是为英格兰国王威廉一世融资，以支付战争经费和王国开支。英格兰银行，以英王未来的税收为抵押向政府提供贷款。同年威廉一世为英格兰银行颁发了皇家特许执照，英格兰银行成为独家为政府服务的银行，并为政府管理其债务。在成立之初，英格兰银行一直是一家私有银行。而其同时向私人客户开放，提供存取款业务，但是后期成为仅向其他银行开放的“银行的银行”。在十九世纪时，英格兰银行成为英国其他商业银行的最终借款人。1931英国宣布离开金本位制度，英格兰银行的黄金和外汇储备移交国库所有，但仍为政府经手管理这些财产。1946年英格兰银行成为国有银行。1998年，英格兰银行法案确立了英格兰银行独立执行货币政策的权力。",
+      "sourceSha256": "49b7170dac72c43b60e23f7b048e29fcea6141e4e957d83eb2c08e5f3ddf20d5",
+      "provenance": {
+        "dataset": "model-mt-public-v1.json",
+        "sourceId": "page-zh-06",
+        "license": "CC BY-SA 4.0"
+      },
+      "meta": {
+        "bucket": "history-fidelity-trap",
+        "requiredSpans": [],
+        "williamITrap": true
+      }
+    },
+    {
+      "id": "tech-en-11",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Run `node build.js --flavor china --verify` before archiving so `dist-china/` fails immediately on forbidden vendor strings.",
+      "authoritativeSource": "Run `node build.js --flavor china --verify` before archiving so `dist-china/` fails immediately on forbidden vendor strings.",
+      "sourceSha256": "5b132d2cb9708ba37f61fc2fa058223ab72ec9c9af965964d862ec96bc831ac3",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "node build.js --flavor china --verify",
+          "dist-china/"
+        ]
+      }
+    },
+    {
+      "id": "tech-en-12",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "When `parseSegReply(raw, { buffer, last })` detects `ratio < 0.55 || ratio > 1.8`, it returns `{ ok: false, reason: 'drift' }`.",
+      "authoritativeSource": "When `parseSegReply(raw, { buffer, last })` detects `ratio < 0.55 || ratio > 1.8`, it returns `{ ok: false, reason: 'drift' }`.",
+      "sourceSha256": "5039bf675242ce226e10868469a5f6d913341e8fdaa84f87fa0f7cac32eb9547",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "parseSegReply(raw, { buffer, last })",
+          "ratio < 0.55 || ratio > 1.8",
+          "{ ok: false, reason: 'drift' }"
+        ]
+      }
+    },
+    {
+      "id": "tech-en-13",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Set `MAX_OUT_TRANSLATION = 2000` and `budget: 1536` to avoid `finish_reason: \"length\"` truncation on reasoning models.",
+      "authoritativeSource": "Set `MAX_OUT_TRANSLATION = 2000` and `budget: 1536` to avoid `finish_reason: \"length\"` truncation on reasoning models.",
+      "sourceSha256": "a5a7936ea343aec8ca2e87c79aba69832e51a66fe6c3ebfb9af54e6295b4794f",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "MAX_OUT_TRANSLATION = 2000",
+          "budget: 1536"
+        ]
+      }
+    },
+    {
+      "id": "tech-en-14",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Fetch manifests from https://api.example.org/v2/models?flavor=global&sha256=1f2c5874 without sending browser cookies (`credentials: 'omit'`).",
+      "authoritativeSource": "Fetch manifests from https://api.example.org/v2/models?flavor=global&sha256=1f2c5874 without sending browser cookies (`credentials: 'omit'`).",
+      "sourceSha256": "26c5e2e92de07e561e6cb0bce765ef73018d4abcc3ebc7d5238336ceccce27f5",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "https://api.example.org/v2/models?flavor=global&sha256=1f2c5874",
+          "credentials: 'omit'"
+        ]
+      }
+    },
+    {
+      "id": "tech-en-15",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "The time complexity drops from $O(n^2)$ to $O(n \\log n)$ once we sort token intervals by `t0` and sweep linearly.",
+      "authoritativeSource": "The time complexity drops from $O(n^2)$ to $O(n \\log n)$ once we sort token intervals by `t0` and sweep linearly.",
+      "sourceSha256": "9d5b6889b8d4531bc2c48a805c68941d682407dcc29f59249c841c007b3eae11",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "$O(n^2)$",
+          "$O(n \\log n)$",
+          "t0"
+        ]
+      }
+    },
+    {
+      "id": "tech-en-16",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Thermal noise density stays below 10⁻¹² W/Hz across the 16 kHz band when the bandpass filter cuts frequencies under 80 Hz.",
+      "authoritativeSource": "Thermal noise density stays below 10⁻¹² W/Hz across the 16 kHz band when the bandpass filter cuts frequencies under 80 Hz.",
+      "sourceSha256": "333eca5501c25cf550ae9589433780c698e3284073a3c8a67687b92eeb447f0a",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "16 kHz",
+          "80 Hz"
+        ]
+      }
+    },
+    {
+      "id": "tech-en-17",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Configure `curl --noproxy '*' -sS http://192.168.1.42:8787/healthz` so local VM probes bypass corporate HTTP proxies.",
+      "authoritativeSource": "Configure `curl --noproxy '*' -sS http://192.168.1.42:8787/healthz` so local VM probes bypass corporate HTTP proxies.",
+      "sourceSha256": "c869a69270c5530dbd556d09c3dae8e6a5406d7d8129a19f0d6c3bc005376ccf",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "curl --noproxy '*' -sS http://192.168.1.42:8787/healthz"
+        ]
+      }
+    },
+    {
+      "id": "tech-en-18",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "The release tag `v1.24.0-rc.2` requires Node.js >= 22.0.0 for layout gates while `npm test` remains compatible with Node.js >= 20.",
+      "authoritativeSource": "The release tag `v1.24.0-rc.2` requires Node.js >= 22.0.0 for layout gates while `npm test` remains compatible with Node.js >= 20.",
+      "sourceSha256": "12be2d43c47f97dc7ca1d7b1ea7d12a3a46889b545bdcc7e4ab4b584d606d0b7",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "v1.24.0-rc.2",
+          "npm test"
+        ]
+      }
+    },
+    {
+      "id": "tech-en-19",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Never call `innerHTML` or `insertAdjacentHTML` on YouTube pages; Trusted Types enforces `document.createElement` and `textContent`.",
+      "authoritativeSource": "Never call `innerHTML` or `insertAdjacentHTML` on YouTube pages; Trusted Types enforces `document.createElement` and `textContent`.",
+      "sourceSha256": "7ce78bb7749f6a084c6ffb6f1cd066b756de8381bbb2ed696caab5a13c2a3c7a",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "innerHTML",
+          "insertAdjacentHTML",
+          "document.createElement",
+          "textContent"
+        ]
+      }
+    },
+    {
+      "id": "tech-en-20",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Keep the JSON keys `{\"words\":[{\"w\":\"...\",\"g\":\"...\"}],\"phrases\":[],\"grammar\":\"...\"}` unchanged and write only values in Chinese.",
+      "authoritativeSource": "Keep the JSON keys `{\"words\":[{\"w\":\"...\",\"g\":\"...\"}],\"phrases\":[],\"grammar\":\"...\"}` unchanged and write only values in Chinese.",
+      "sourceSha256": "a3c3775cfc52660ea4bf156b1332dbb1ba861ec083c342314b844f8ab577c52a",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "\"words\"",
+          "\"phrases\"",
+          "\"grammar\""
+        ]
+      }
+    },
+    {
+      "id": "tech-en-21",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Export CoreML weights with fixed input shapes `[1, 51, 60]`, `[1, 101, 60]`, and `[1, 201, 60]` to prevent 40–70 ms ANE replanning spikes.",
+      "authoritativeSource": "Export CoreML weights with fixed input shapes `[1, 51, 60]`, `[1, 101, 60]`, and `[1, 201, 60]` to prevent 40–70 ms ANE replanning spikes.",
+      "sourceSha256": "26725051b70edeeff4a3e44115d9a139697042498b749500f42b3b011441bac4",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "[1, 51, 60]",
+          "[1, 101, 60]",
+          "[1, 201, 60]"
+        ]
+      }
+    },
+    {
+      "id": "tech-en-22",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "In `supabase/schema.sql`, the `bt_chunks` trigger raises SQLSTATE `P0001` once `SUM(octet_length(payload))` exceeds `52428800` bytes.",
+      "authoritativeSource": "In `supabase/schema.sql`, the `bt_chunks` trigger raises SQLSTATE `P0001` once `SUM(octet_length(payload))` exceeds `52428800` bytes.",
+      "sourceSha256": "acaddfec133b3418b7063194149b90fb209ea5965b3a360f38e1964a2e60bf2c",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "supabase/schema.sql",
+          "bt_chunks",
+          "P0001",
+          "52428800"
+        ]
+      }
+    },
+    {
+      "id": "tech-en-23",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Quantizing `MatMul` and `Gather` ops to `QUInt8` shrank `small-decoder.int8.onnx` from 294 MiB to 174 MiB with `avgRTF = 0.1829`.",
+      "authoritativeSource": "Quantizing `MatMul` and `Gather` ops to `QUInt8` shrank `small-decoder.int8.onnx` from 294 MiB to 174 MiB with `avgRTF = 0.1829`.",
+      "sourceSha256": "53608c75fc366052101c10589f7ccc406de51dd3a98553eb707047dc6eeeb784",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "MatMul",
+          "Gather",
+          "QUInt8",
+          "small-decoder.int8.onnx"
+        ]
+      }
+    },
+    {
+      "id": "tech-en-24",
+      "slice": "tech_code_entity",
+      "direction": "en->zh-CN",
+      "sourceLang": "en",
+      "targetLang": "zh-CN",
+      "inputText": "Apply `chmod 600 ~/.config/colab-cli/token.json` and pass `colab --auth=adc stop -s bel416-pseg` immediately after downloading artifacts.",
+      "authoritativeSource": "Apply `chmod 600 ~/.config/colab-cli/token.json` and pass `colab --auth=adc stop -s bel416-pseg` immediately after downloading artifacts.",
+      "sourceSha256": "e2bf375ec20d88ec3adf11d9a62a99a8f7a2af6260a9657540400ef95af6eaec",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "chmod 600 ~/.config/colab-cli/token.json",
+          "colab --auth=adc stop -s bel416-pseg"
+        ]
+      }
+    },
+    {
+      "id": "tech-zh-25",
+      "slice": "tech_code_entity",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "inputText": "执行 `python3 eval/colab/check_license.py eval/colab/manifests/bel416.json` 时，若检测到 `CC-BY-NC-4.0` 或 `gemini_api_output` 必须返回非零退出码。",
+      "authoritativeSource": "执行 `python3 eval/colab/check_license.py eval/colab/manifests/bel416.json` 时，若检测到 `CC-BY-NC-4.0` 或 `gemini_api_output` 必须返回非零退出码。",
+      "sourceSha256": "84c3bbe377f4ab56819e35d62e23d6071b01726467a3d8d31f5645cdf3510d90",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "python3 eval/colab/check_license.py eval/colab/manifests/bel416.json",
+          "CC-BY-NC-4.0",
+          "gemini_api_output"
+        ]
+      }
+    },
+    {
+      "id": "tech-zh-26",
+      "slice": "tech_code_entity",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "inputText": "当窗口宽度满足 `@media (min-width: 720px)` 时界面切换为宽屏布局，但所有可点击按钮的命中区仍须不小于 44×44 pt。",
+      "authoritativeSource": "当窗口宽度满足 `@media (min-width: 720px)` 时界面切换为宽屏布局，但所有可点击按钮的命中区仍须不小于 44×44 pt。",
+      "sourceSha256": "cfdfce723da06de471ab1166e0aade5ffad5eae1ddfe18dea86dca32c708883b",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "@media (min-width: 720px)"
+        ]
+      }
+    },
+    {
+      "id": "tech-zh-27",
+      "slice": "tech_code_entity",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "inputText": "实测表明该传感器的暗电流约为 3.2 × 10⁻¹² A，在 -20 °C 下连续运行 72 小时的零点漂移不超过 0.05%。",
+      "authoritativeSource": "实测表明该传感器的暗电流约为 3.2 × 10⁻¹² A，在 -20 °C 下连续运行 72 小时的零点漂移不超过 0.05%。",
+      "sourceSha256": "7f96c067573efe9af82de6ceda1b1e7c78a22c5aedde2a5ec3dc4d9d8bb9e56e",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "3.2",
+          "72",
+          "0.05%"
+        ]
+      }
+    },
+    {
+      "id": "tech-zh-28",
+      "slice": "tech_code_entity",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "inputText": "请把配置文件里的 `enable_thinking` 设为 `false`，并保持 `temperature = 0.3`，否则推理 token 会吃光 512 字节输出配额。",
+      "authoritativeSource": "请把配置文件里的 `enable_thinking` 设为 `false`，并保持 `temperature = 0.3`，否则推理 token 会吃光 512 字节输出配额。",
+      "sourceSha256": "efff84ae9986508cc9cfc9c40d90d41509a03b70952e057e6ce12b5775f7f8ab",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "enable_thinking",
+          "false",
+          "temperature = 0.3"
+        ]
+      }
+    },
+    {
+      "id": "tech-zh-29",
+      "slice": "tech_code_entity",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "inputText": "访问 https://docs.example.com/api/v3/webhooks#retry-policy 查看指数退避策略，单次请求超时上限固定为 12,000 ms。",
+      "authoritativeSource": "访问 https://docs.example.com/api/v3/webhooks#retry-policy 查看指数退避策略，单次请求超时上限固定为 12,000 ms。",
+      "sourceSha256": "fbba16bbcc1df1b246584cb76f692648f56533cdd4d8b3b601cf15007c0a5224",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "https://docs.example.com/api/v3/webhooks#retry-policy"
+        ]
+      }
+    },
+    {
+      "id": "tech-zh-30",
+      "slice": "tech_code_entity",
+      "direction": "zh-CN->en",
+      "sourceLang": "zh-CN",
+      "targetLang": "en",
+      "inputText": "根据 2026 年 12 月的测试台账，`smart-turn-v3.2-bm12.int8.onnx` 体积为 9.80 MB，在 250 ms 静音处完成一次前向推理仅需 41.7 ms。",
+      "authoritativeSource": "根据 2026 年 12 月的测试台账，`smart-turn-v3.2-bm12.int8.onnx` 体积为 9.80 MB，在 250 ms 静音处完成一次前向推理仅需 41.7 ms。",
+      "sourceSha256": "81b2bbdfa213aaee210176969910e035515e30bfc0113b98225500cac53263f7",
+      "provenance": {
+        "dataset": "belliedmonkey-cc0-bel417",
+        "license": "CC0-1.0"
+      },
+      "meta": {
+        "bucket": "code-cli-math",
+        "requiredSpans": [
+          "smart-turn-v3.2-bm12.int8.onnx",
+          "9.80 MB",
+          "250 ms",
+          "41.7 ms"
+        ]
+      }
+    }
+  ]
+}
