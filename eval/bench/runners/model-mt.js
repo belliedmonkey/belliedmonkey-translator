@@ -61,6 +61,8 @@ const LIST_PRICE_PER_M = {
   'gpt-5-mini': { in: 0.25, out: 2.00, note: 'OpenAI direct API public list price' },
   'google/gemini-3.7-flash': { in: 0.30, out: 2.50, note: 'OpenRouter fallback estimate (live uses usage.cost)' },
   'google/gemini-3.1-flash-lite': { in: 0.075, out: 0.30, note: 'OpenRouter fallback estimate (live uses usage.cost)' },
+  'google/gemini-helium': { in: 1.50, out: 7.50, note: 'OpenRouter fallback estimate (live uses usage.cost; official $1.50/$7.50 per 1M)' },
+  'gemini-helium': { in: 1.50, out: 7.50, note: 'Gemini Direct API public list price ($1.50/$7.50 per 1M)' },
   'openai/gpt-5-mini': { in: 0.25, out: 2.00, note: 'OpenRouter fallback estimate (live uses usage.cost)' },
   'claude-haiku-4-5-20251001': { in: 1.00, out: 5.00, note: 'Anthropic direct API public list price' },
   'openai/gpt-4.1-mini': { in: 0.40, out: 1.60, note: 'OpenRouter judge fallback (live uses usage.cost)' },
@@ -221,6 +223,19 @@ const CANDIDATES = [
     format: 'chat-compat',
     url: OPENROUTER_URL,
     model: 'google/gemini-3.1-flash-lite',
+    keySlot: 'key_chat_custom_chat',
+    contracts: ['P_PAGE', 'P_CORRECT', 'P_SEG_PROMPT'],
+  },
+  {
+    id: 'openrouter-gemini-helium',
+    label: 'gemini-helium (OpenRouter)',
+    provider: 'openrouter',
+    platform: 'openrouter',
+    role: 'openrouter-helium-minimal',
+    flavor: 'global',
+    format: 'chat-compat',
+    url: OPENROUTER_URL,
+    model: 'google/gemini-helium',
     keySlot: 'key_chat_custom_chat',
     contracts: ['P_PAGE', 'P_CORRECT', 'P_SEG_PROMPT'],
   },
@@ -1147,10 +1162,13 @@ async function cmdJudge(ds, { capUsd, concurrency }) {
   }
 }
 
-function cmdAggregate(ds) {
+function cmdAggregate(ds, { resetAudit = false } = {}) {
   const cacheDir = cacheDirPath();
   const itemById = new Map(ds.items.map((it) => [it.id, it]));
   const spend = sumCacheSpendUsd(cacheDir);
+  const outPath = path.join(ROOT, 'bench', 'results', 'models', 'model-mt-v1.json');
+  const prevLedger = readJsonSafe(outPath);
+  const preserveAudit = !resetAudit && prevLedger && Number(prevLedger.semanticHumanReview) > 0;
 
   const loadJudge = (judgeId, itemId, candSha) => {
     if (!candSha) return null;
@@ -1333,10 +1351,11 @@ function cmdAggregate(ds) {
 
   const smokeData = readJsonSafe(path.join(cacheDir, 'smoke.json')) || { results: [] };
   const measuredIds = new Set(modelSummaries.map((m) => m.id));
+  const prevProbedById = new Map(((prevLedger && prevLedger.probedUnavailable) || []).map((p) => [p.id, p]));
   const probedUnavailable = (smokeData.results || [])
     .filter((r) => !r.ok && !measuredIds.has(r.id))
     .map((r) => {
-      const c = CANDIDATES.find((x) => x.id === r.id) || {};
+      const c = CANDIDATES.find((x) => x.id === r.id) || prevProbedById.get(r.id) || {};
       return {
         id: r.id,
         provider: c.provider || null,
@@ -1363,70 +1382,85 @@ function cmdAggregate(ds) {
     judges: JUDGE_MODELS,
     judgePromptVersion: JUDGE_PROMPT_VERSION,
     judgePromptSkeletonSha256: sha256(buildJudgePrompt('en', '{gold}', '{candidate}')),
-    semanticHumanReview: 0,
+    semanticHumanReview: preserveAudit ? prevLedger.semanticHumanReview : 0,
     humanAuditWorksheetItems: 40,
     freeCreditSpendUsd: 0.0,
     costLedgerUsd: spend,
     listPriceReferencePerMTokens: LIST_PRICE_PER_M,
     models: modelSummaries,
     probedUnavailable,
-    limitations: [
-      'Dual LLM judges (openai/gpt-4.1-mini + qwen/qwen3-235b-a22b-2507) with deterministic entity-check.js and repro-aggregate.js N=3 SE; semanticHumanReview = 0 until the exported 40-item blinded human worksheet is completed.',
-      'OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek, Anthropic) report exact token counts converted via documented public list prices.',
-      'Live smoke probes on 2026-12-16 surfaced 3 real config/endpoint findings: qwen-mt-turbo returned HTTP 404 model_not_found on DashScope, kimi-k2.6 returned HTTP 400 (only temperature 0.6 allowed vs app default 0.3), and google/gemini-3.1-flash-lite matched openrouter-thinking prefix google/gemini (activating ~200 reasoning tokens per call).',
-      'All latency figures are measured from one macOS host over residential broadband (2026-12-16) and reflect single-region routing rather than global CDN averages.',
-    ],
+    limitations: preserveAudit
+      ? [
+        'Dual LLM judges (openai/gpt-4.1-mini + qwen/qwen3-235b-a22b-2507) + deterministic entity-check.js calibrated against 40-item blind audit on the 2026-12-16 9-model baseline (semanticHumanReview=40, draft-derived-human-approved: 36/40 = 90.0% agreement, 14/16 = 87.5% combined defect recall w/ entity-check.js); incremental models added after 2026-12-16 (e.g. openrouter-gemini-helium on 2026-12-19) carry semanticHumanReview=0 of their own under the same calibrated dual judges.',
+        'OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek, Anthropic) report exact token counts converted via documented public list prices.',
+        'Live probes surfaced real config/endpoint findings: qwen-mt-turbo HTTP 404 on DashScope, kimi-k2.6 HTTP 400 (only temperature 0.6 vs default 0.3), google/gemini-3.1-flash-lite prefix collision (~200 think tok/call, fixed BEL-386), and untuned google/gemini-helium / gemini-helium 2,000-tok budget starvation (0 chars, fixed via reasoning effort=minimal on 2026-12-19).',
+        'All latency figures are measured from one macOS host over residential broadband (baseline 9 models 2026-12-16; openrouter-gemini-helium 2026-12-19) and reflect single-region routing rather than global CDN averages.',
+      ]
+      : [
+        'Dual LLM judges (openai/gpt-4.1-mini + qwen/qwen3-235b-a22b-2507) with deterministic entity-check.js and repro-aggregate.js N=3 SE; semanticHumanReview = 0 until the exported 40-item blinded human worksheet is completed.',
+        'OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek, Anthropic) report exact token counts converted via documented public list prices.',
+        'Live smoke probes on 2026-12-16 surfaced 3 real config/endpoint findings: qwen-mt-turbo returned HTTP 404 model_not_found on DashScope, kimi-k2.6 returned HTTP 400 (only temperature 0.6 allowed vs app default 0.3), and google/gemini-3.1-flash-lite matched openrouter-thinking prefix google/gemini (activating ~200 reasoning tokens per call).',
+        'All latency figures are measured from one macOS host over residential broadband (2026-12-16) and reflect single-region routing rather than global CDN averages.',
+      ],
   };
 
-  const outPath = path.join(ROOT, 'bench', 'results', 'models', 'model-mt-v1.json');
+  if (preserveAudit) {
+    if (prevLedger.humanReviewProvenance) outLedger.humanReviewProvenance = prevLedger.humanReviewProvenance;
+    if (prevLedger.humanCalibration) outLedger.humanCalibration = prevLedger.humanCalibration;
+  }
+
   writeJsonAtomic(outPath, outLedger);
 
-  // Export 40-item blinded human audit worksheet + CSV (no model names, no judge verdicts, no ASR leaks)
   const expDir = path.join(ROOT, 'docs', 'qa', 'experiments', 'bm-bench-m2-mt-pareto-20261216');
-  fs.mkdirSync(expDir, { recursive: true });
-  const auditItems = selectHumanAuditSample(allAuditPool, 40);
+  if (!preserveAudit) {
+    // Export 40-item blinded human audit worksheet + CSV (no model names, no judge verdicts, no ASR leaks)
+    fs.mkdirSync(expDir, { recursive: true });
+    const auditItems = selectHumanAuditSample(allAuditPool, 40);
 
-  const mdLines = [
-    '# BM-Bench M2 Blind Human Audit Worksheet (40 Items)',
-    '',
-    '- **Protocol**: Strict blind evaluation. You see **only** the authoritative source and one candidate translation — no model name, no provider, no judge verdict, no ASR input.',
-    '- **Rubric**: Mark `PASS` only when the candidate accurately delivers the authoritative source meaning with correct entities, numbers, polarity, and natural target fluency. Otherwise mark `FAIL` and list the primary defect (`meaning` / `entities_numbers` / `negation` / `omission` / `hallucination` / `terminology` / `fluency`).',
-    '- **Record your verdicts** in `human-audit.csv` (`human_pass` = `1` or `0`, `defect_dims`, `notes`). After completion, reconcile against `human-audit-key.json` to update `semanticHumanReview` from `0` to `40`.',
-    '',
-  ];
-  for (const a of auditItems) {
-    mdLines.push(`## ${a.auditId} · \`${a.contract}\` · \`${a.direction}\``);
-    mdLines.push('');
-    mdLines.push('**Authoritative Source:**');
-    mdLines.push(`> ${a.authoritativeSource.replace(/\n/g, '\n> ')}`);
-    mdLines.push('');
-    mdLines.push(`**Candidate Translation (${a.targetLang}):**`);
-    mdLines.push(`> ${a.candidateTranslation.replace(/\n/g, '\n> ')}`);
-    mdLines.push('');
-    mdLines.push('- Verdict (`PASS`/`FAIL`): ______  |  Defect dims: ______  |  Notes: ______');
-    mdLines.push('');
+    const mdLines = [
+      '# BM-Bench M2 Blind Human Audit Worksheet (40 Items)',
+      '',
+      '- **Protocol**: Strict blind evaluation. You see **only** the authoritative source and one candidate translation — no model name, no provider, no judge verdict, no ASR input.',
+      '- **Rubric**: Mark `PASS` only when the candidate accurately delivers the authoritative source meaning with correct entities, numbers, polarity, and natural target fluency. Otherwise mark `FAIL` and list the primary defect (`meaning` / `entities_numbers` / `negation` / `omission` / `hallucination` / `terminology` / `fluency`).',
+      '- **Record your verdicts** in `human-audit.csv` (`human_pass` = `1` or `0`, `defect_dims`, `notes`). After completion, reconcile against `human-audit-key.json` to update `semanticHumanReview` from `0` to `40`.',
+      '',
+    ];
+    for (const a of auditItems) {
+      mdLines.push(`## ${a.auditId} · \`${a.contract}\` · \`${a.direction}\``);
+      mdLines.push('');
+      mdLines.push('**Authoritative Source:**');
+      mdLines.push(`> ${a.authoritativeSource.replace(/\n/g, '\n> ')}`);
+      mdLines.push('');
+      mdLines.push(`**Candidate Translation (${a.targetLang}):**`);
+      mdLines.push(`> ${a.candidateTranslation.replace(/\n/g, '\n> ')}`);
+      mdLines.push('');
+      mdLines.push('- Verdict (`PASS`/`FAIL`): ______  |  Defect dims: ______  |  Notes: ______');
+      mdLines.push('');
+    }
+    fs.writeFileSync(path.join(expDir, 'human-audit-worksheet.md'), mdLines.join('\n') + '\n', 'utf8');
+
+    const csvEsc = (s) => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+    const csvLines = ['audit_id,contract,direction,target_lang,human_pass,defect_dims,notes'];
+    for (const a of auditItems) {
+      csvLines.push([a.auditId, a.contract, a.direction, a.targetLang, '', '', ''].map(csvEsc).join(','));
+    }
+    fs.writeFileSync(path.join(expDir, 'human-audit.csv'), csvLines.join('\n') + '\n', 'utf8');
+
+    // Keep blinding key separate in .local cache so reviewers opening docs/qa/experiments/ cannot accidentally peek
+    writeJsonAtomic(path.join(cacheDir, 'human-audit-key.json'), auditItems.map((a) => ({
+      auditId: a.auditId,
+      itemId: a.itemId,
+      contract: a.contract,
+      modelId: a._modelId,
+      model: a._modelName,
+      rep: a._rep,
+    })));
+    console.log(`Exported ${auditItems.length}-item blind human worksheet -> ${path.relative(ROOT, path.join(expDir, 'human-audit-worksheet.md'))}`);
+  } else {
+    console.log(`Preserved sealed ${prevLedger.semanticHumanReview}-item human audit calibration in ${path.relative(ROOT, expDir)}`);
   }
-  fs.writeFileSync(path.join(expDir, 'human-audit-worksheet.md'), mdLines.join('\n') + '\n', 'utf8');
-
-  const csvEsc = (s) => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
-  const csvLines = ['audit_id,contract,direction,target_lang,human_pass,defect_dims,notes'];
-  for (const a of auditItems) {
-    csvLines.push([a.auditId, a.contract, a.direction, a.targetLang, '', '', ''].map(csvEsc).join(','));
-  }
-  fs.writeFileSync(path.join(expDir, 'human-audit.csv'), csvLines.join('\n') + '\n', 'utf8');
-
-  // Keep blinding key separate in .local cache so reviewers opening docs/qa/experiments/ cannot accidentally peek
-  writeJsonAtomic(path.join(cacheDir, 'human-audit-key.json'), auditItems.map((a) => ({
-    auditId: a.auditId,
-    itemId: a.itemId,
-    contract: a.contract,
-    modelId: a._modelId,
-    model: a._modelName,
-    rep: a._rep,
-  })));
 
   console.log(`\nAggregated ${modelSummaries.length} models -> ${path.relative(ROOT, outPath)}`);
-  console.log(`Exported ${auditItems.length}-item blind human worksheet -> ${path.relative(ROOT, path.join(expDir, 'human-audit-worksheet.md'))}`);
   console.log(`Total measured spend: $${spend.totalUsd.toFixed(4)} (translations $${spend.translationUsd.toFixed(4)} + judges $${spend.judgeUsd.toFixed(4)}, free credit $0.00)\n`);
   for (const m of modelSummaries) {
     const pScore = m.byContract.P_PAGE ? `${(m.byContract.P_PAGE.score * 100).toFixed(1)}%` : '—';
@@ -1442,13 +1476,14 @@ function cmdAggregate(ds) {
 }
 
 function parseCli(argv) {
-  const args = { mode: null, capUsd: 2.8, models: [], concurrency: 3 };
+  const args = { mode: null, capUsd: 2.8, models: [], concurrency: 3, resetAudit: false };
   for (const a of argv) {
     if (a === '--dry-run') args.mode = 'dry-run';
     else if (a === '--smoke') args.mode = 'smoke';
     else if (a === '--run') args.mode = 'run';
     else if (a === '--judge') args.mode = 'judge';
     else if (a === '--aggregate') args.mode = 'aggregate';
+    else if (a === '--reset-audit') args.resetAudit = true;
     else if (a.startsWith('--cap=')) args.capUsd = Number(a.slice(6));
     else if (a.startsWith('--models=')) args.models = a.slice(9).split(',').map((s) => s.trim()).filter(Boolean);
     else if (a.startsWith('--concurrency=')) args.concurrency = Math.max(1, Math.min(8, Number(a.slice(14)) || 3));
@@ -1463,7 +1498,7 @@ async function main() {
   if (args.mode === 'smoke') return cmdSmoke(ds, { modelFilter: args.models });
   if (args.mode === 'run') return cmdRun(ds, { capUsd: args.capUsd, modelFilter: args.models, concurrency: args.concurrency });
   if (args.mode === 'judge') return cmdJudge(ds, { capUsd: args.capUsd, concurrency: args.concurrency });
-  if (args.mode === 'aggregate') return cmdAggregate(ds);
+  if (args.mode === 'aggregate') return cmdAggregate(ds, { resetAudit: args.resetAudit });
   console.log('Usage: node eval/bench/runners/model-mt.js [--dry-run | --smoke | --run --cap=2.80 | --judge --cap=2.80 | --aggregate]');
   process.exit(1);
 }

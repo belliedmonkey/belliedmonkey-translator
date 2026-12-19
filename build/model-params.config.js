@@ -167,6 +167,17 @@ module.exports = [
       + ' 另注：该端点期间多次返回 503（This model is currently experiencing high demand），'
       + '所以单次耗时不能当证据，这也是这一行按出参 token 而非墙钟时间下结论的原因。',
   },
+  {
+    id: 'gemini-helium-compat', flavors: ['global'],
+    hosts: ['generativelanguage.googleapis.com'],
+    models: ['gemini-helium', 'gemini-4-helium'],
+    temperature: true, budget: true, systemRole: 'system',
+    reasoning: { reasoning_effort: 'minimal' },
+    note: '实测 2026-12-19（真 key，870 字维基正文，max_tokens=2000，两遍）：gemini-helium 不发 reasoning_effort 时'
+      + '默认高档思考，首遍 8,899ms HTTP 200 finish_reason=length 正文 0 字（预算饿死），次遍 7,352ms 289 字；'
+      + "加 reasoning_effort:'minimal' 后两遍均 2,072–2,230ms finish=stop、287–289 字、零饿死（快 3.7–4.3 倍）。"
+      + '仅钉窄前缀 gemini-helium / gemini-4-helium，不影响默认不思考的旧型号。',
+  },
 
   // ── 聚合网关 ────────────────────────────────────────────────────────────
   {
@@ -204,6 +215,17 @@ module.exports = [
     note: 'google/gemini-3.7-flash 实测 2026-08-30（2026-12-16 复核）：基线每段思考 1369 tok / 13.3 秒（复核 782 tok / 8.1s / $0.00399）；嵌套 reasoning:{effort:low} 后思考归零、2.9–3.3 秒（复核 3.2s / $0.00106），译文长度不变。reasoning:{enabled:false} 直接 400（Reasoning is mandatory），thinking:{type:disabled} 返回 200 但被完全无视（仍思考 1093 tok）。'
       + ' 2026-12-16（BEL-386）将前缀从 google/gemini 收窄为 google/gemini-3.7：旧前缀误中 google/gemini-3.1-flash-lite（基线思考 0 tok / 1.9s / $0.00040），发 effort:low 反而开启思考至 201–204 tok（+75% 成本），P_PAGE+P_SEG 24 组对照 5,535→0 tok、$0.0248→$0.0109/万字。'
       + ' deepseek/deepseek-r1 实测 2026-08-20（思考 466→237 tok）。两个前缀共用本行而不并进 openrouter-reasoning：那行的 temperature:false 仅属 OpenAI 推理系列。',
+  },
+  {
+    id: 'openrouter-gemini-minimal', flavors: ['global'],
+    hosts: ['openrouter.ai'], models: ['google/gemini-helium', 'google/gemini-4-helium'],
+    temperature: true, budget: true, systemRole: 'system',
+    reasoning: { reasoning: { effort: 'minimal' } },
+    note: 'google/gemini-helium 实测 2026-12-19（真 key，870 字维基正文，max_tokens=2000，两遍）：基线无 reasoning 时'
+      + '首遍 11,735ms finish=length 思考 2,000/2,000 tok 正文 0 字（$0.015435，预算饿死），次遍 10,953ms 思考 1,702 tok 285 字（$0.014865）；'
+      + "加嵌套 reasoning:{effort:'minimal'} 后两遍均思考 0 tok、1,894–2,958ms、289–298 字、$0.002107–$0.002145（提速 ~5–6 倍、降本 ~7.2 倍、零饿死）。"
+      + "effort:'low' 首遍仍思考 195 tok（$0.003525）；effort:'none' 与 enabled:false 均 HTTP 400（Reasoning is mandatory）。"
+      + '目录 supported_efforts 含 minimal，本行作为冷启动/离线/BM-Bench 静态兜底，与 BEL-443 动态目录策略一致。',
   },
   {
     // 但归一化不是万能的：走它转推理系模型时，上游的拒绝会一字不差地透传出来。

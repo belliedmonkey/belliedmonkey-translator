@@ -707,6 +707,25 @@ module.exports = [
     why: '为「官网教程推荐哪个模型」而测，真 key。基线每段思考 1369 tok / 13.3 秒（2026-12-16 复核 782 tok / 8.1s）；降档后思考归零、2.9–3.3 秒，译文长度不变 —— 快 3–4 倍。2026-12-16（BEL-386）将 openrouter-thinking 前缀从 google/gemini 收窄为 google/gemini-3.7，既保住本模型降档，又不误伤默认不思考的 flash-lite。',
   },
   {
+    host: 'openrouter.ai', model: 'google/gemini-helium', date: '2026-12-19',
+    baseline: { ms: 11735, thinkTokens: 2000, outChars: 0, finish: 'length',
+      note: '2026-12-19 两遍（870 字维基正文，max_tokens=2000）：首遍 11,735ms finish=length 思考 2,000/2,000 tok 正文 0 字（$0.015435，预算饿死）；次遍 10,953ms finish=stop 思考 1,702 tok 正文 285 字（$0.014865）' },
+    tried: [
+      { params: { reasoning: { effort: 'minimal' } }, ms: 1894, thinkTokens: 0, outChars: 289,
+        note: '两遍均思考归零：1,894/2,958ms、out 223/228 tok、正文 289/298 字、实付 $0.002107/$0.002145（较基线降本 7.2 倍、零饿死）' },
+      { params: { reasoning: { effort: 'low' } }, ms: 3665, thinkTokens: 195, outChars: 283,
+        note: '两遍：3,665ms 思考 195 tok（$0.003525）/ 1,948ms 思考 0 tok（$0.002115），不如 minimal 稳定归零' },
+      { params: { reasoning: { effort: 'none' } }, ms: 112, thinkTokens: null, outChars: 0,
+        note: 'HTTP 400 —— "Reasoning is mandatory for this endpoint and cannot be disabled."' },
+      { params: { reasoning: { enabled: false } }, ms: 108, thinkTokens: null, outChars: 0,
+        note: 'HTTP 400 —— "Reasoning is mandatory for this endpoint and cannot be disabled."' },
+      { params: { reasoning_effort: 'minimal' }, ms: 1878, thinkTokens: 0, outChars: 291,
+        note: '顶层拼法两遍也归零（1,878/1,899ms、$0.002077/$0.002107），沿用本 host 嵌套 reasoning:{effort} 规范' },
+    ],
+    verdict: 'adopted', adopted: { reasoning: { effort: 'minimal' } },
+    why: '默认思考会把 2000 预算吃光返回 HTTP 200 正文 0 字（11.7s / $0.0154）；降到 minimal 后思考稳定归零、1.9–3.0s、$0.0021（降本 7.2 倍），且仅匹配 google/gemini-helium 前缀不伤其它模型',
+  },
+  {
     host: 'openrouter.ai', model: 'openai/gpt-oss-120b', date: '2026-08-30',
     baseline: { ms: 2294, thinkTokens: 37, outChars: 275, finish: 'stop' },
     tried: [
@@ -747,6 +766,21 @@ module.exports = [
     ],
     verdict: 'rejected',
     why: '出参 token 基本不变，没有可测量的收益；期间多次 503（high demand），所以按 token 而非墙钟下结论',
+  },
+  {
+    host: 'generativelanguage.googleapis.com', model: 'gemini-helium', date: '2026-12-19',
+    baseline: { ms: 8899, thinkTokens: null, outChars: 0, finish: 'length',
+      note: '2026-12-19 两遍（870 字维基正文，max_tokens=2000，兼容端点不单报 reasoning_tokens）：首遍 8,899ms finish=length 正文 0 字（预算饿死）；次遍 7,352ms finish=stop 289 字' },
+    tried: [
+      { params: { reasoning_effort: 'minimal' }, ms: 2072, thinkTokens: null, outChars: 287,
+        note: '两遍均稳定 2,072/2,230ms、out 220/223 tok、正文 287/289 字、finish=stop 零饿死' },
+      { params: { reasoning_effort: 'low' }, ms: 2665, thinkTokens: null, outChars: 293,
+        note: '两遍：2,665/2,429ms、293/291 字，略慢于 minimal' },
+      { params: { reasoning_effort: 'none' }, ms: 2149, thinkTokens: null, outChars: 286,
+        note: '两遍：2,149/1,791ms、286/295 字；但同 host 旧型号（gemini-3.6-flash）对 none 返回 HTTP 400，选 minimal 兼顾规范与安全' },
+    ],
+    verdict: 'adopted', adopted: { reasoning_effort: 'minimal' },
+    why: '兼容端点直连 gemini-helium 基线会出现 finish=length 正文 0 字预算饿死；显式 reasoning_effort:minimal 后两遍均 2.1–2.2s 稳定出文 287–289 字、零饿死',
   },
 
   // ── 打不到（带日期的欠条，不是免责声明）────────────────────────────────
