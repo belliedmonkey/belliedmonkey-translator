@@ -587,9 +587,11 @@ const BLOCKS = [
   { name: 'mt-file-panel', src: 'file-panel-bridge.swift', label: 'file panel bridge' },
   // BEL-435：文档双语导出原生保存/分享桥（macOS NSSavePanel + iOS UIActivityViewController）。
   { name: 'mt-file-export', src: 'file-export-bridge.swift', label: 'file export bridge' },
-  // BEL-327：模型下载的「这不是模型正文」闸（HTTP / Content-Type / 声明大小 / 短响应）。
-  // 必须在 speech-bridge 之前贴入 —— 后者在 fetch 完成与 VAD install 两处引用它。
+  // BEL-327 / BEL-455：模型下载闸门、流式 SHA-256、磁盘预检与流式 ZIP64 / AppleArchive 解压。
+  // 必须在 speech-bridge 之前贴入 —— 后者在 fetch 完成与各模型 install 处引用它。
   { name: 'mt-model-gate', src: 'model-gate.swift', label: 'model download gate' },
+  // BEL-449 / BEL-451：硬件分档、12 语 66 语对确定性分包路由与滚动草稿 LocalAgreement-2 防抖。
+  { name: 'mt-asr-routing', src: 'asr-routing.swift', label: 'asr hardware routing & rolling draft' },
   // BEL-414：原生直推 ONNX Runtime TTS 后端（Paradee 泰语 7.5 MB + 单句修复版 Kokoro-zh-en）。
   // 必须在 speech-bridge 之前贴入 —— MTDeviceSpeech.speak() 优先调用 MTOrtTtsManager。
   { name: 'mt-ort-tts', src: 'ort-tts.swift', label: 'ort tts (paradee + kokoro direct)' },
@@ -600,8 +602,10 @@ const BLOCKS = [
   { name: 'mt-smart-turn', src: 'smart-turn.swift', label: 'smart turn 12lang eot' },
   // BEL-19 E1 SenseVoice VAD（SPEC-E1）：RecognizerFactory + B1 臂；紧跟 speech-bridge。
   { name: 'mt-e1-sensevoice', src: 'e1-sensevoice.swift', label: 'e1 sensevoice vad' },
-  // BEL-413 Wave 1.2B Pack B Whisper 8-Lang（domain-design §2.4 Rule 9）：与 Pack A 互斥驻留内存；默认关闭。
-  { name: 'mt-e1-whisper', src: 'e1-whisper.swift', label: 'e1 whisper 8lang' },
+  // BEL-413 Wave 1.2B Pack B Whisper 12-Lang（domain-design §2.4 Rule 9/12）：与其它离线 ASR 互斥驻留内存。
+  { name: 'mt-e1-whisper', src: 'e1-whisper.swift', label: 'e1 whisper 12lang' },
+  // BEL-452 & BEL-453：欧语大包 Parakeet TDT 0.6B v3 + Mac/高配 iPad Pro 旗舰 Qwen3-ASR 0.6B（互斥驻留内存）。
+  { name: 'mt-e1-bigpacks', src: 'e1-bigpacks.swift', label: 'e1 bigpacks (parakeet + qwen3-asr)' },
   // §0.6.1 诊断录音（2026-10-06）：采集与上传（麦克风/TTS PCM → write-only 信箱）。无 attach ——
   // speech-bridge 与 audio-bridge 直接调 MTDiagAudio.shared。
   { name: 'mt-diag-audio', src: 'diag-audio.swift', label: 'diag audio' },

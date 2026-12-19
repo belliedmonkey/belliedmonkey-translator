@@ -9,9 +9,9 @@ var NativeSpeech = (() => {
   const CHANNEL = 'mtSpeech';
 
   const PROTOCOL = {
-    toNative: ['stt-probe', 'stt-assets', 'stt-release', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'vad-reset', 'turn-probe', 'turn-assets', 'network',
+    toNative: ['stt-probe', 'stt-assets', 'hw-caps', 'asr-remove', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'vad-reset', 'turn-probe', 'turn-assets', 'network',
       'grok-stt-open', 'grok-stt-pcm', 'grok-stt-cut', 'grok-stt-close'],
-    fromNative: ['stt-state', 'stt-quota', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'vad-reset-done', 'turn-state', 'network',
+    fromNative: ['stt-state', 'hw-caps', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'vad-reset-done', 'turn-state', 'network',
       'grok-stt-event'],
   };
 
@@ -56,10 +56,33 @@ var NativeSpeech = (() => {
   let sttReqSeq = 0;
   const sttProbeReqs = new Map();   // req → finish(snapshot)：stt-probe 的收尾
   const sttAssetReqs = new Map();   // req → finish(sttProbe)：stt-assets 的收尾
-  // 识别语言名额（第 5 轮 A2）：上限与已占预留都由原生当场报（`AssetInventory.maximumReservedLocales`
-  // / `reservedLocales`），JS 不写死 5。`stt-state` 里带上，`stt-quota` 单独回（让出之后）。
-  let sttQuota = { max: 5, reserved: [] };
-  let quotaWaiters = [];
+  // BEL-449 / BEL-451 / BEL-455：硬件分档 + 磁盘空间快照（替代旧 5 名额系统限额）。
+  let hwCapsSnap = null;
+  let hwCapsWaiters = [];
+  function defaultFlavor() {
+    try { return (typeof window !== 'undefined' && window.MT_FLAVOR === 'china') ? 'china' : 'global'; } catch (_) { return 'global'; }
+  }
+  function defaultAsrManifests(o) {
+    const f = (o && o.flavor) || defaultFlavor();
+    const out = {};
+    try {
+      if (o && o.senseVoiceModels) out.senseVoiceModels = o.senseVoiceModels;
+      else if (typeof mtDeviceSenseVoiceFor === 'function') out.senseVoiceModels = [mtDeviceSenseVoiceFor(f)];
+    } catch (_) {}
+    try {
+      if (o && o.whisperModels) out.whisperModels = o.whisperModels;
+      else if (typeof mtDeviceWhisperFor === 'function') out.whisperModels = [mtDeviceWhisperFor(f)];
+    } catch (_) {}
+    try {
+      if (o && o.parakeetModels) out.parakeetModels = o.parakeetModels;
+      else if (typeof mtDeviceParakeetFor === 'function') out.parakeetModels = [mtDeviceParakeetFor(f)];
+    } catch (_) {}
+    try {
+      if (o && o.qwen3Models) out.qwen3Models = o.qwen3Models;
+      else if (typeof mtDeviceQwen3AsrFor === 'function') out.qwen3Models = [mtDeviceQwen3AsrFor(f)];
+    } catch (_) {}
+    return out;
+  }
   const PROBE_TIMEOUT_MS = 20000;   // 一条探针不落定不许把 warmTail 钉死（问题 2 的 0% 卡死）
   // 语种识别（LID，§9.6.1.3）：模型 = 探/装一处；`lidLast` = 最近一条判词（listen-model 据此归属）。
   let lidProbe = { ok: false, reason: 'no-bridge' };
@@ -97,10 +120,11 @@ var NativeSpeech = (() => {
       try { if (typeof GrokStt !== 'undefined' && GrokStt && typeof GrokStt._fromNative === 'function') GrokStt._fromNative(msg); } catch (_) {}
       return;
     }
-    if (t === 'stt-quota') {
-      sttQuota = { max: Number(msg.maxReserved) || 5, reserved: Array.isArray(msg.reserved) ? msg.reserved.map(String) : [] };
-      const ws = quotaWaiters.splice(0);
-      for (const w of ws) { try { w(quota()); } catch (_) {} }
+    if (t === 'hw-caps') {
+      hwCapsSnap = Object.assign({}, msg);
+      delete hwCapsSnap.type;
+      const ws = hwCapsWaiters.splice(0);
+      for (const w of ws) { try { w(hwCapsResult()); } catch (_) {} }
       return;
     }
     if (t === 'stt-state') {
@@ -124,9 +148,9 @@ var NativeSpeech = (() => {
       if (msg.state === 'ended' && sttStopsPending > 0) { sttStopsPending--; return; }
       // 本机识别器支持的 locale 清单（2026-09-17）：对话的语言下拉只列它支持的，由设备当场报出、不写死
       if (Array.isArray(msg.supported)) sttSupported = msg.supported.map(String);
-      // 名额快照（第 5 轮 A2）：上限读系统，已占读系统的预留清单。
-      if (typeof msg.maxReserved === 'number') {
-        sttQuota = { max: Number(msg.maxReserved) || 5, reserved: Array.isArray(msg.reserved) ? msg.reserved.map(String) : sttQuota.reserved };
+      // 硬件能力与磁盘占用快照（BEL-449 / BEL-455，随 stt-state 捎带刷新）
+      if (msg.hwCaps && typeof msg.hwCaps === 'object') {
+        hwCapsSnap = Object.assign({}, msg.hwCaps);
       }
       if (msg.state === 'unsupported') sttProbe = { ok: false, reason: msg.reason || 'os', assets: 'missing', locales: sttProbe.locales };
       else if (msg.state === 'ready' && msg.assets) sttProbe = { ok: true, reason: '', assets: msg.assets, locales: sttProbe.locales };
@@ -266,10 +290,29 @@ var NativeSpeech = (() => {
         finish(prior ? Object.assign({}, prior, { stale: true }) : { ok: false, reason: 'timeout', assets: 'missing', locales: ls, stale: true });
       }, PROBE_TIMEOUT_MS);
       sttProbeReqs.set(req, { key, finish });
-      if (!post({ type: 'stt-probe', locales: ls, req })) { sttProbe = { ok: false, reason: 'no-bridge', assets: 'missing', locales: ls }; finish(sttProbe); }
+      const body = Object.assign({ type: 'stt-probe', locales: ls, req }, defaultAsrManifests());
+      if (!post(body)) { sttProbe = { ok: false, reason: 'no-bridge', assets: 'missing', locales: ls }; finish(sttProbe); }
     });
   }
   function probeResult() { return sttProbe; }
+  function hwCapsResult() { return hwCapsSnap ? Object.assign({}, hwCapsSnap) : null; }
+  function hwCaps() {
+    if (!available()) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      const t = setTimeout(() => resolve(hwCapsResult()), 2000);
+      hwCapsWaiters.push((v) => { clearTimeout(t); resolve(v || hwCapsResult()); });
+      if (!post({ type: 'hw-caps' })) { clearTimeout(t); resolve(hwCapsResult()); }
+    });
+  }
+  function removeAsrPack(pack) {
+    const id = String(pack || '').trim();
+    if (!available() || !id) return Promise.resolve(hwCapsResult());
+    return new Promise((resolve) => {
+      const t = setTimeout(() => resolve(hwCapsResult()), 5000);
+      hwCapsWaiters.push((v) => { clearTimeout(t); resolve(v || hwCapsResult()); });
+      if (!post({ type: 'asr-remove', pack: id })) { clearTimeout(t); resolve(hwCapsResult()); }
+    });
+  }
   // ── 地址可用性探测（learning-design §9.6.1.1）：原生发 Range 0-0 的 GET，5 s 超时；2xx 算可用。
   //    ModelSources 用它决定「缓存的地址还能不能用」；桥不在 / 没回应 ⇒ false（当作不可用，交给下一级）。
   const urlProbes = new Map(); let probeSeq = 0;
@@ -284,21 +327,6 @@ var NativeSpeech = (() => {
   }
   /** 本机识别器支持的 locale 清单（探过之后才有；空数组 = 不知道，调用方别据此过滤）。 */
   function supportedLocales() { return sttSupported.slice(); }
-
-  /** 识别语言名额快照 { max, reserved }（第 5 轮 A2；上限读系统，不是写死的 5）。 */
-  function quota() { return { max: Number(sttQuota.max) || 5, reserved: sttQuota.reserved.slice() }; }
-
-  /** 显式让出一门/几门语言的名额（改稿 H：「让出一门并补回」）。等原生回 `stt-quota`。
-   *  **只在用户确认让出时调**：释放会把该 locale 的资产从 .installed 打回 .supported。 */
-  function releaseSlots(locales) {
-    const ls = (Array.isArray(locales) ? locales : [locales]).map(String).filter(Boolean);
-    if (!available() || !ls.length) return Promise.resolve(quota());
-    return new Promise((resolve) => {
-      const t = setTimeout(() => resolve(quota()), 8000);
-      quotaWaiters.push((q) => { clearTimeout(t); resolve(q || quota()); });
-      if (!post({ type: 'stt-release', locales: ls })) { clearTimeout(t); resolve(quota()); }
-    });
-  }
 
   /**
    * 下载缺的资产。kind: 'stt'（系统识别器的语言包）| 'tts'（离线朗读模型）。
@@ -347,7 +375,15 @@ var NativeSpeech = (() => {
       if (ms > 0) {
         timer = setTimeout(() => settle({ reason: 'timeout' }), ms);
       }
-      if (kind === 'stt') { sttWaiters.push(finish); if (req) sttAssetReqs.set(req, finish); post({ type: 'stt-assets', locales: spec, req }); }
+      if (kind === 'stt') {
+        sttWaiters.push(finish);
+        if (req) sttAssetReqs.set(req, finish);
+        const isObj = spec && !Array.isArray(spec) && typeof spec === 'object';
+        const locales = isObj ? (Array.isArray(spec.locales) ? spec.locales : []) : (Array.isArray(spec) ? spec : []);
+        const body = Object.assign({ type: 'stt-assets', locales, req }, defaultAsrManifests(isObj ? spec : null));
+        if (isObj && spec.pack) body.pack = String(spec.pack);
+        post(body);
+      }
       else { invalidateTtsProbe(); ttsWaiters.push(finish); post({ type: 'tts-assets', models: spec }); }
     });
     // 切到另一门时把这一轮的 waiter 摘掉并拒绝，下一轮才能单独等自己的 stt-state。
@@ -510,16 +546,11 @@ var NativeSpeech = (() => {
     };
     if (sttSession) { const s = sttSession; sttSession = null; s.closed = true; }   // 原生的 stt-start 静默停掉在跑的那一路（不回 ended，那是 stt-stop 的回执）
     sttSession = session;
-    const body = { type: 'stt-start', locales: (o && o.locales) || [] };
+    const body = Object.assign({ type: 'stt-start', locales: (o && o.locales) || [] }, defaultAsrManifests(o));
     if (o && o.vadMs) body.vadMs = o.vadMs;
     if (o && o.vadLevel) body.vadLevel = o.vadLevel;
-    // BEL-19 E1：臂与 SenseVoice 清单只随 stt-start 下发（不新开收听口；Release 原生恒 sa）。
-    if (o && o.zhAsrE1Arm) body.zhAsrE1Arm = o.zhAsrE1Arm;
     if (o && o.lane) body.lane = o.lane;
-    if (o && o.senseVoiceModels) body.senseVoiceModels = o.senseVoiceModels;
-    // BEL-413 Wave 1.2B：Pack B Whisper 8-Lang 臂与清单（默认不传 = sa）。
-    if (o && o.whisperAsrE1Arm) body.whisperAsrE1Arm = o.whisperAsrE1Arm;
-    if (o && o.whisperModels) body.whisperModels = o.whisperModels;
+    if (o && o.preferredPack) body.preferredPack = String(o.preferredPack);
     // BEL-337：对话 / PTT 原生 emit 闸；字幕不传或传 off。
     if (o && o.emitPolicy) body.emitPolicy = o.emitPolicy;
     if (!post(body)) { sttSession = null; setTimeout(() => session.fire('error', { reason: 'no-bridge' }), 0); }
@@ -611,7 +642,7 @@ var NativeSpeech = (() => {
     post({ type: 'tts-stop' });
   }
 
-  return { CHANNEL, PROTOCOL, available, probe, probeResult, probeUrl, supportedLocales, quota, releaseSlots, ensureAssets, sttOpen, ttsProbe: ttsProbeRun, invalidateTtsProbe, ttsLangs, systemVoice, speak, stop, _fromNative, diagAudio,
+  return { CHANNEL, PROTOCOL, available, probe, probeResult, probeUrl, supportedLocales, hwCaps, hwCapsResult, removeAsrPack, ensureAssets, sttOpen, ttsProbe: ttsProbeRun, invalidateTtsProbe, ttsLangs, systemVoice, speak, stop, _fromNative, diagAudio,
     lidProbe: lidProbeRun, ensureLid, onLid, lidLatest, lidResult, lidPause, vadProbe: vadProbeRun, ensureVad, vadResult, resetVad,
     turnProbe: turnProbeRun, ensureTurn, turnResult,
     networkKind, onNetwork };

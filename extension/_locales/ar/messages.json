@@ -3065,7 +3065,7 @@
     "message": "لا صوت منذ 30 ثانية — تم الإيقاف المؤقت. الفيديو يعمل بلا ترجمة؟ ربما لم يُسمح بتسجيل صوت النظام"
   },
   "listen_need_os": {
-    "message": "تتطلب المحادثة والترجمة المباشرة iOS 26 / macOS 26"
+    "message": "تتطلب المحادثة والترجمة المباشرة iOS 16.4 / macOS 13.3"
   },
   "listen_need_locale": {
     "message": "أداة التعرف المدمجة لا تدعم هذه اللغة — جرّب لغة أخرى"
@@ -3183,7 +3183,7 @@
     "message": "التفريغ المباشر"
   },
   "dep_live_device": {
-    "message": "مدمج في الجهاز (iOS 26 / macOS 26)"
+    "message": "مدمج في الجهاز (iOS 16.4 / macOS 13.3)"
   },
   "target_lang_label": {
     "message": "الترجمة إلى"
@@ -4904,5 +4904,77 @@
   },
   "quick_shot_cloud_grant_note": {
     "message": "يرسل خيار «إعادة المحاولة عبر OCR السحابي بالرصيد المجاني» هذه اللقطة عبر وسيطنا إلى نموذج رؤية (دون تخزين أو تسجيل) ويستهلك قدراً ضئيلاً من رصيدك المجاني."
+  },
+  "asr_models_title": {
+    "message": "نماذج الصوت دون إنترنت (متقدم)"
+  },
+  "asr_models_lede": {
+    "message": "تعمل جميع اللغات الـ12 على نماذج محلية دون حد 5 لغات للنظام. لا يغادر الصوت جهازك."
+  },
+  "asr_disk_free": {
+    "message": "مساحة متاحة {size}"
+  },
+  "asr_disk_full_action": {
+    "message": "المساحة غير كافية (يتطلب ~1.5 ضعف). احذف الحزم غير المستخدمة أدناه ثم أعد المحاولة."
+  },
+  "asr_tier_desktop_pro": {
+    "message": "فئة سطح المكتب · جميع النماذج الكبيرة"
+  },
+  "asr_tier_high_spec": {
+    "message": "فئة عالية · حزمة أوروبا مفعلة"
+  },
+  "asr_tier_standard": {
+    "message": "قياسي · حزمتان لـ12 لغة"
+  },
+  "asr_tier_legacy": {
+    "message": "توافق · يوصى بقراءة النظام"
+  },
+  "asr_pack_a_title": {
+    "message": "الحزمة السريعة · ZH/EN/JA/KO"
+  },
+  "asr_pack_a_desc": {
+    "message": "SenseVoice-Small v4 · حوالي 153 MB · سرعة 43x في الوقت الفعلي"
+  },
+  "asr_pack_b_title": {
+    "message": "جميع الـ12 لغة · TH/AR/EU"
+  },
+  "asr_pack_b_desc": {
+    "message": "Whisper-small 12 لغة · ~186 MB · بلا حد"
+  },
+  "asr_pack_eu_title": {
+    "message": "دقة أوروبية عالية · Parakeet 0.6B"
+  },
+  "asr_pack_eu_desc": {
+    "message": "الإنجليزية والفرنسية والألمانية والإسبانية والإيطالية والبرتغالية والروسية · ~466 MB · 36x"
+  },
+  "asr_pack_flagship_title": {
+    "message": "النموذج الرائد 12 لغة · Qwen3-ASR 0.6B"
+  },
+  "asr_pack_flagship_desc": {
+    "message": "نموذج موحد لـ12 لغة · ~838 MB · 8.2x"
+  },
+  "asr_lock_high_spec": {
+    "message": "يتطلب ذاكرة 8 GB فأكثر"
+  },
+  "asr_lock_desktop_pro": {
+    "message": "لأجهزة Apple Silicon Mac و iPad Pro 16 GB فقط"
+  },
+  "asr_pack_locked": {
+    "message": "الجهاز غير مؤهل"
+  },
+  "asr_pack_pending": {
+    "message": "قريباً"
+  },
+  "asr_pack_delete": {
+    "message": "حذف لتحرير المساحة"
+  },
+  "asr_pack_downloading": {
+    "message": "جارٍ التنزيل…"
+  },
+  "asr_pref_label": {
+    "message": "استراتيجية نموذج التعرف"
+  },
+  "asr_pref_auto": {
+    "message": "اختيار تلقائي للأفضل (موصى به)"
   }
 }

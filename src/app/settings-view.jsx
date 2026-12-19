@@ -188,6 +188,12 @@ export default function SettingsView() {
   const [auxRows, setAuxRows] = useState({ quick: false, systrans: false, extbanner: false });
   // 共享 GrantCard 的状态快照（由 paintGrant 写入）。
   const [grantState, setGrantState] = useState(null);
+  // BEL-451 / BEL-452 / BEL-453 / BEL-455：C+B 混合离线语音模型面板状态（零 5 名额限额）。
+  const [asrCaps, setAsrCaps] = useState(null);
+  const [asrPreferred, setAsrPreferred] = useState('');
+  const [asrBusyPack, setAsrBusyPack] = useState('');
+  const [asrPackPct, setAsrPackPct] = useState(0);
+  const [asrPackErr, setAsrPackErr] = useState('');
   // BEL-424：国际版 Mac 直装 DMG 轻量版本检查状态（与首页横幅共享同一状态源）。
   const [macUpdate, setMacUpdate] = useState(() => MacUpdate.getUpdateState());
   const [macUpdateAuto, setMacUpdateAuto] = useState(() => MacUpdate.isAutoCheckEnabled());
@@ -625,21 +631,21 @@ export default function SettingsView() {
     // 这块里的开关与语言下拉都没有意义，只留标题 + 这一句；依赖行也收起，免得同一句写两遍。
     $('g-listen').classList.toggle('na', !r.ok);
     if (!r.ok) {
-      const msg = r.reason === 'locale' ? t('listen_need_locale', '本机识别器不支持这门语言 —— 换一种语言试试') : t('listen_need_os', '对话 · 实时字幕需要 iOS 26 / macOS 26');
+      const msg = r.reason === 'locale' ? t('listen_need_locale', '本机识别器不支持这门语言 —— 换一种语言试试') : t('listen_need_os', '对话 · 实时字幕需要 iOS 16.4 / macOS 13.3');
       if (state) state.textContent = msg;
       if (lpState) lpState.textContent = msg;
       if (dl) dl.hidden = true; return;
     }
-    // 本名 + 全部**占着名额**的语言（C2：原来只画当前这一对的 code，漏掉了已就绪的 ไทย）。
-    let ready = [];
     try {
-      const q = (typeof NativeSpeech.quota === 'function') ? NativeSpeech.quota() : null;
-      for (const c of ((q && q.reserved) || [])) {
-        const b = ListenCore.baseCode(c);
-        if (b && ready.indexOf(b) < 0) ready.push(b);
+      if (typeof NativeSpeech.hwCaps === 'function') {
+        const caps = await NativeSpeech.hwCaps();
+        if (caps) setAsrCaps(caps);
+      } else if (typeof NativeSpeech.hwCapsResult === 'function') {
+        const caps = NativeSpeech.hwCapsResult();
+        if (caps) setAsrCaps(caps);
       }
     } catch (_) {}
-    if (!ready.length && r.assets === 'installed') ready = locales.map((x) => ListenCore.baseCode(x)).filter(Boolean);
+    const ready = locales.map((x) => ListenCore.baseCode(x)).filter(Boolean);
     const names = ready.map(endonymOf);
     const list = names.join('、');
     if (r.assets === 'installed') {
@@ -652,6 +658,52 @@ export default function SettingsView() {
       if (lpState) lpState.textContent = miss;
       if (state) state.textContent = miss;
       if (dl) { dl.hidden = false; dl.textContent = t('listen_pack_dl', '下载'); }
+    }
+  }
+
+  function formatSizeMB(bytes) {
+    const n = Number(bytes) || 0;
+    if (n <= 0) return '';
+    if (n >= 1073741824) return (n / 1073741824).toFixed(1) + ' GB';
+    return Math.max(1, Math.round(n / 1048576)) + ' MB';
+  }
+
+  async function downloadAsrPack(packId) {
+    if (asrBusyPack || typeof NativeSpeech === 'undefined' || !NativeSpeech.available()) return;
+    setAsrBusyPack(packId);
+    setAsrPackPct(0);
+    setAsrPackErr('');
+    try {
+      await NativeSpeech.ensureAssets('stt', { pack: packId, locales: listenLocales() }, (m) => {
+        setAsrPackPct(Math.round((Number(m && m.fraction) || 0) * 100));
+      });
+      if (typeof NativeSpeech.hwCaps === 'function') {
+        const caps = await NativeSpeech.hwCaps();
+        if (caps) setAsrCaps(caps);
+      }
+      await paintListenPack();
+    } catch (e) {
+      setAsrPackErr(String((e && e.reason) || 'download'));
+    } finally {
+      setAsrBusyPack('');
+      setAsrPackPct(0);
+    }
+  }
+
+  async function deleteAsrPack(packId) {
+    if (asrBusyPack || typeof NativeSpeech === 'undefined' || !NativeSpeech.removeAsrPack) return;
+    setAsrBusyPack(packId);
+    setAsrPackErr('');
+    try {
+      const caps = await NativeSpeech.removeAsrPack(packId);
+      if (caps) setAsrCaps(caps);
+      if (asrPreferred === packId) {
+        setAsrPreferred('');
+        await settingsModel.set({ asrPreferredPack: '' });
+      }
+      await paintListenPack();
+    } finally {
+      setAsrBusyPack('');
     }
   }
 
@@ -1487,7 +1539,7 @@ export default function SettingsView() {
     paintListenPack();
     setDepsSettings(Object.assign({}, cur));
     $('listen-autospeak').checked = cur.listenAutoSpeak !== false;
-    $('listen-e1').checked = cur.zhAsrE1 !== false;
+    setAsrPreferred(String(cur.asrPreferredPack || ''));
     $('doc-capture').checked = cur.docCapture !== false;
     if ($('quick-enabled')) $('quick-enabled').checked = cur.quickEnabled !== false;
     $('doc-prefetch').checked = !!cur.docPrefetch;
@@ -1732,7 +1784,6 @@ export default function SettingsView() {
     $('listen-capture').addEventListener('change', () => { settingsModel.set({ listenCapture: $('listen-capture').checked }); });
     if ($('subtitle-capture')) $('subtitle-capture').addEventListener('change', () => { settingsModel.set({ subtitleCapture: $('subtitle-capture').checked }); });
     $('listen-autospeak').addEventListener('change', () => { settingsModel.set({ listenAutoSpeak: $('listen-autospeak').checked }); });
-    if ($('listen-e1')) $('listen-e1').addEventListener('change', () => { settingsModel.set({ zhAsrE1: $('listen-e1').checked === true }); });
     if ($('thai-grok-enable')) {
       $('thai-grok-enable').addEventListener('change', async () => {
         await settingsModel.set({ thaiGrokStt: $('thai-grok-enable').checked === true });
@@ -2798,17 +2849,145 @@ export default function SettingsView() {
           </label>
           <p className="note" id="listen-autospeak-note">{t('listen_autospeak_note',
             '整句翻译完之后自动读出来。对方说的读给你听，你说的读给对方听。')}</p>
-          {/* BEL-19 E1 A 层：中文默认开。App 的两个宿主（macOS / iOS）× 两个 flavor 常显；
-              行为门在 listen-model（lane==zh 才走 SenseVoice）。 */}
-          <label className="check" id="listen-e1-row"
-            hidden={!listenModel.isMacHost() && !listenModel.isIOSHost()}>
-            <input id="listen-e1" type="checkbox" />
-            <span id="listen-e1-label">{t('app_e1_label', '中文听译 SenseVoice')}</span>
-          </label>
-          <p className="note" id="listen-e1-note"
-            hidden={!listenModel.isMacHost() && !listenModel.isIOSHost()}>
-            {t('app_e1_note', '默认开启，仅中文（zh）。首次使用会在后台下载约 160MB；下载完成前及失败时仍用系统听写，完成后的下一次会话生效。关闭后回到系统听写。')}
-          </p>
+          {/* BEL-451 / BEL-452 / BEL-453 / BEL-455：C+B 混合离线语音模型管理（默认折叠，展开可看硬件分档、空间占用、一键删包与大包选项；零 5 名额限额）。 */}
+          {(listenModel.isMacHost() || listenModel.isIOSHost()) && (() => {
+            const tier = (asrCaps && asrCaps.tier) || (listenModel.isMacHost() ? 'desktop_pro' : 'standard');
+            const diskMap = (asrCaps && asrCaps.packDiskBytes) || {};
+            const availBytes = (asrCaps && asrCaps.availableDiskBytes) || 0;
+            const supportsEu = tier === 'high_spec' || tier === 'desktop_pro';
+            const supportsFlagship = tier === 'desktop_pro';
+            const tierText = tier === 'desktop_pro'
+              ? t('asr_tier_desktop_pro', '桌面旗舰档 · 支持全部大模型')
+              : tier === 'high_spec'
+                ? t('asr_tier_high_spec', '高配档 · 支持欧语大包')
+                : tier === 'legacy'
+                  ? t('asr_tier_legacy', '兼容档 · 建议配合系统朗读')
+                  : t('asr_tier_standard', '标准档 · 全 12 语离线双包');
+            const flavor = (Registry.flavor && Registry.flavor()) || 'global';
+            const pkManifest = (typeof mtDeviceParakeetFor === 'function') ? mtDeviceParakeetFor(flavor) : null;
+            const qwManifest = (typeof mtDeviceQwen3AsrFor === 'function') ? mtDeviceQwen3AsrFor(flavor) : null;
+            const pkHosted = !!(pkManifest && pkManifest.hostedReady);
+            const qwHosted = !!(qwManifest && qwManifest.hostedReady);
+            const packs = [
+              {
+                id: 'sensevoice_4lang',
+                title: t('asr_pack_a_title', '极速包 · 中/英/日/韩'),
+                desc: t('asr_pack_a_desc', 'SenseVoice-Small v4 · 约 153 MB · 43× 实时低延迟'),
+                bytes: Number(diskMap.sensevoice_4lang) || 0,
+                eligible: true,
+                hosted: true,
+              },
+              {
+                id: 'whisper_12lang',
+                title: t('asr_pack_b_title', '全 12 语包 · 泰/阿/欧语'),
+                desc: t('asr_pack_b_desc', 'Whisper-small 12 语 · 约 186 MB · 零名额限制'),
+                bytes: Number(diskMap.whisper_12lang) || 0,
+                eligible: true,
+                hosted: true,
+              },
+              {
+                id: 'parakeet_tdt_eu',
+                title: t('asr_pack_eu_title', '欧语高精大包 · Parakeet 0.6B'),
+                desc: t('asr_pack_eu_desc', '英/法/德/西/意/葡/俄 · 约 466 MB · 36× 实时'),
+                bytes: Number(diskMap.parakeet_tdt_eu) || 0,
+                eligible: supportsEu,
+                lockText: t('asr_lock_high_spec', '需要 8 GB 及以上内存设备'),
+                hosted: pkHosted,
+              },
+              {
+                id: 'qwen3_asr',
+                title: t('asr_pack_flagship_title', '旗舰全 12 语大包 · Qwen3-ASR 0.6B'),
+                desc: t('asr_pack_flagship_desc', '单模型统一 12 语 · 约 838 MB · 8.2× 实时'),
+                bytes: Number(diskMap.qwen3_asr) || 0,
+                eligible: supportsFlagship,
+                lockText: t('asr_lock_desktop_pro', '仅限 Apple Silicon Mac / 16 GB iPad Pro'),
+                hosted: qwHosted,
+              },
+            ];
+            return (
+              <details className="subblock asr-models-block" id="asr-models-block">
+                <summary id="asr-models-summary">
+                  <span>{t('asr_models_title', '离线语音模型（高级）')}</span>
+                  <span className="asr-tier-pill" id="asr-tier-pill">{tierText}</span>
+                </summary>
+                <p className="note" id="asr-models-lede">
+                  {t('asr_models_lede', '全部 12 门语言均使用自托管离线模型，无系统 5 语名额上限，音频不离开设备。')}
+                  {availBytes > 0 ? (' · ' + t('asr_disk_free', '可用空间 {size}').replace('{size}', formatSizeMB(availBytes))) : ''}
+                </p>
+                {asrPackErr === 'disk' && (
+                  <p className="note err asr-disk-alert" id="asr-disk-alert" role="alert">
+                    {t('asr_disk_full_action', '可用存储空间不足（需预留约 1.5 倍解压空间）。请先删除下方暂不使用的模型包或清理系统空间后再试。')}
+                  </p>
+                )}
+                {asrPackErr && asrPackErr !== 'disk' && (
+                  <p className="note err" id="asr-pack-err" role="alert">
+                    {t('listen_pack_failed', '识别语言包下载失败：{why} —— 多半是网络问题，稍后重试').replace('{why}', asrPackErr)}
+                  </p>
+                )}
+                <div className="asr-pack-grid" id="asr-pack-grid">
+                  {packs.map((p) => {
+                    const installed = p.bytes > 0;
+                    const busy = asrBusyPack === p.id;
+                    return (
+                      <div key={p.id} className={'asr-pack-card' + (!p.eligible ? ' locked' : '') + (installed ? ' installed' : '')} id={'asr-pack-' + p.id}>
+                        <div className="asr-pack-head">
+                          <strong className="asr-pack-name">{p.title}</strong>
+                          <span className="asr-pack-badge">
+                            {busy
+                              ? (asrPackPct + '%')
+                              : installed
+                                ? (t('firstrun_packs_done', '已就绪') + ' · ' + formatSizeMB(p.bytes))
+                                : !p.eligible
+                                  ? t('asr_pack_locked', '硬件未达档')
+                                  : !p.hosted
+                                    ? t('asr_pack_pending', '即将上架')
+                                    : t('firstrun_quota_tag_absent', '未下载')}
+                          </span>
+                        </div>
+                        <p className="note asr-pack-desc">{!p.eligible && p.lockText ? p.lockText : p.desc}</p>
+                        <div className="asr-pack-acts">
+                          {installed ? (
+                            <button type="button" className="secondary asr-pack-btn" disabled={!!asrBusyPack}
+                              onClick={() => deleteAsrPack(p.id)}>
+                              {t('asr_pack_delete', '删除释放空间')}
+                            </button>
+                          ) : (p.eligible && p.hosted) ? (
+                            <button type="button" className="secondary asr-pack-btn" disabled={!!asrBusyPack}
+                              onClick={() => downloadAsrPack(p.id)}>
+                              {busy ? t('asr_pack_downloading', '下载中…') : t('listen_pack_dl', '下载')}
+                            </button>
+                          ) : null}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <label className="field asr-pref-field" htmlFor="asr-preferred-pack">
+                  <span>{t('asr_pref_label', '识别模型策略')}</span>
+                  <select id="asr-preferred-pack" value={asrPreferred} onChange={async (e) => {
+                    const v = String(e.target.value || '');
+                    setAsrPreferred(v);
+                    await settingsModel.set({ asrPreferredPack: v });
+                    showToast(t('toast_saved', '已保存'));
+                  }}>
+                    <option value="">{t('asr_pref_auto', '自动匹配最佳模型（推荐）')}</option>
+                    <option value="sensevoice_4lang">{t('asr_pack_a_title', '极速包 · 中/英/日/韩')}</option>
+                    <option value="whisper_12lang">{t('asr_pack_b_title', '全 12 语包 · 泰/阿/欧语')}</option>
+                    {supportsEu && (
+                      <option value="parakeet_tdt_eu" disabled={!(Number(diskMap.parakeet_tdt_eu) > 0)}>
+                        {t('asr_pack_eu_title', '欧语高精大包 · Parakeet 0.6B')}
+                      </option>
+                    )}
+                    {supportsFlagship && (
+                      <option value="qwen3_asr" disabled={!(Number(diskMap.qwen3_asr) > 0)}>
+                        {t('asr_pack_flagship_title', '旗舰全 12 语大包 · Qwen3-ASR 0.6B')}
+                      </option>
+                    )}
+                  </select>
+                </label>
+              </details>
+            );
+          })()}
           {/* 1.21.2 泰语 Grok BYOK（Pencil B-01/02/03）。china flavor 整块隐藏。 */}
           <div id="thai-grok-block" hidden>
             <h4 id="thai-grok-title">{t('thai_grok_section', '泰语识别（Grok）')}</h4>

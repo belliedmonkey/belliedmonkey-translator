@@ -58,13 +58,14 @@ describe('BEL-327 · 哈希前拦非模型正文（HTTP / MIME / 大小 / 短响
       'mtdlCode 没有把闸门的 http/sha 归因带出来');
   });
 
-  test('VAD 在 Data(contentsOf:)+sha256 之前再按落盘文件复核一次', () => {
-    const gateAt = VAD_INSTALL.indexOf('MTModelDownloadGate.validateDownloadedFile(tmp, expectedSize: Int64(f.size))');
-    const readAt = VAD_INSTALL.indexOf('Data(contentsOf: tmp)');
-    const hashAt = VAD_INSTALL.indexOf('SHA256.hash(data: data)');
-    ok(gateAt >= 0, 'VAD install 没有在哈希前复核落盘文件');
-    ok(readAt > gateAt, 'VAD 先读文件再复核 —— 顺序反了');
-    ok(hashAt > gateAt, 'VAD 先哈希再复核 —— 顺序反了');
+  test('VAD 走 MTStreamHash.verifyFile（内部先过 MTModelDownloadGate.validateDownloadedFile 再流式 SHA-256，零整包入内存）', () => {
+    ok(/MTStreamHash\.verifyFile\(tmp, expectedSha256: f\.sha256, expectedSize: Int64\(f\.size\)\)/.test(VAD_INSTALL),
+      'VAD install 没有走 MTStreamHash.verifyFile');
+    ok(!/Data\(contentsOf: tmp\)/.test(VAD_INSTALL), 'VAD install 不得再把整文件一次读进内存');
+    const verifyFn = sliceBetween(GATE, 'static func verifyFile(', 'enum MTStoragePreflight');
+    const gateAt = verifyFn.indexOf('MTModelDownloadGate.validateDownloadedFile(url, expectedSize: expectedSize)');
+    const hashAt = verifyFn.indexOf('sha256(fileAt: url)');
+    ok(gateAt >= 0 && hashAt > gateAt, 'MTStreamHash.verifyFile 必须先过落盘复核再流式哈希');
     ok(/MTDeviceSpeech\.fetch\(url, expectedSize: Int64\(f\.size\)\)/.test(VAD_INSTALL),
       'VAD fetch 没把清单声明大小交给下载器');
   });
@@ -80,7 +81,7 @@ describe('BEL-327 · VAD installed() 与 LID 同一条 sha 戳', () => {
   });
 
   test('install() 哈希通过后才写戳；同大小坏文件不会带戳', () => {
-    const hashGuard = VAD_INSTALL.indexOf('guard digest == f.sha256.lowercased()');
+    const hashGuard = VAD_INSTALL.indexOf('MTStreamHash.verifyFile(tmp, expectedSha256: f.sha256, expectedSize: Int64(f.size))');
     const stamp = VAD_INSTALL.indexOf('createFile(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased())');
     ok(hashGuard >= 0 && stamp > hashGuard, '安装戳不是哈希通过后才写');
   });

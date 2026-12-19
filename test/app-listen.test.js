@@ -856,12 +856,9 @@ describe('ListenCore — 本机转写路：locale、收 final 的规则、串句
     ok(/revertLangIfNeeded\(\); return;/.test(haltFn), 'halt 里没有兜住「这门语言弄不了」');
     ok(/listen_lang_unsupported_revert/.test(MODEL), '回到上一对时没有说明');
   });
-  test('失败按真实原因说：名额用满 / 识别包没装好 / 不支持，三句各不同', () => {
-    // 第 5 轮 A8：名额用满（协议码 locales）不再拼进下载失败那句，改挂「名额已满」独立卡片，
-    // 出路是「让出一门并补回」。
-    ok(/why1 === 'locales'[\s\S]{0,200}setQuotaFull/.test(MODEL), '名额用满没有走「名额已满」那张卡片');
-    ok(/listen_quota_card_btn/.test(MODEL), '名额已满卡片没有「让出一门并补回」的出路');
+  test('失败按真实原因说：识别包没装好 / 空间不足 / 不支持各不同，彻底移除 5 语名额满卡', () => {
     ok(/why1 === 'assets'[\s\S]{0,160}listen_lang_assets_missing/.test(MODEL), '「包没装好」没有与「不支持」分开说');
+    ok(!/setQuotaFull|listen_quota_card_btn/.test(MODEL), 'BEL-451 去 Apple SA 后不得再残留 5 语名额满卡逻辑');
   });
   test('模型：自动跟随只认支持的语言；存量坏值读取时自愈', () => {
 
@@ -1200,10 +1197,9 @@ async function waitUntil(fn, ms) {
   return !!fn();
 }
 
-// BEL-19：默认是**读时**决定（不播种、不写盘）。seed 里没有 zhAsrE1 时必须得到 e1_b1，
-// 显式 false 才回 sa。2026-11-28 起覆盖 App 两宿主（macOS / iOS）× 两 flavor：
-// 中国版 iOS、中国版 Mac、国际站 iOS 与国际站 Mac 同一条默认。
-describe('BEL-19 中文默认 SenseVoice — 读时默认与平台/flavor 门', () => {
+// BEL-451：去 Apple SA 后全 12 语纯自托管离线识别（无 SA 回落、无 5 名额限制），
+// 并在 sttOpen 透传用户选定的高阶模型偏好 preferredPack（asrPreferredPack）。
+describe('BEL-451 纯自托管离线识别 — 零 SA 回落与 preferredPack 透传', () => {
   async function arm(seed, env) {
     const box = bootListen(seed, new Set(['en', 'zh']), env);
     box.A.open('conv');
@@ -1214,78 +1210,53 @@ describe('BEL-19 中文默认 SenseVoice — 读时默认与平台/flavor 门', 
   const IPHONE = { platform: 'iPhone', maxTouchPoints: 5 };
   const IPAD_DESKTOP_UA = { platform: 'MacIntel', maxTouchPoints: 5 };
 
-  test('intl Mac 未存过 → e1_b1，且不写盘/不播种', async () => {
-    const box = await arm({}, { flavor: 'global' });
-    eq(box.A._debug().cfgE1Arm, 'e1_b1', '未存过应默认开');
-    ok(!('zhAsrE1' in box.store), '读时默认不应播种 zhAsrE1');
-    ok(!box.writes.some((w) => 'zhAsrE1' in w), '读时默认不应写盘: ' + JSON.stringify(box.writes));
-  });
-
-  test('china Mac 未存过 → e1_b1（本令新增），且不写盘', async () => {
-    const box = await arm({}, { flavor: 'china' });
-    eq(box.A._debug().cfgE1Arm, 'e1_b1', '中国版 Mac 未存过应默认开');
-    ok(!('zhAsrE1' in box.store), '读时默认不应播种 zhAsrE1');
-    ok(!box.writes.some((w) => 'zhAsrE1' in w), '读时默认不应写盘: ' + JSON.stringify(box.writes));
-  });
-
-  test('china iPhone 未存过 → e1_b1（本令新增）', async () => {
-    eq((await arm({}, Object.assign({ flavor: 'china' }, IPHONE))).A._debug().cfgE1Arm, 'e1_b1',
-      '中国版 iPhone 未存过应默认开');
-  });
-
-  test('intl iPhone / iPad 未存过 → e1_b1（本令新增）', async () => {
-    eq((await arm({}, Object.assign({ flavor: 'global' }, IPHONE))).A._debug().cfgE1Arm, 'e1_b1',
-      '国际站 iPhone 未存过应默认开');
-    eq((await arm({}, Object.assign({ flavor: 'global' }, IPAD_DESKTOP_UA))).A._debug().cfgE1Arm, 'e1_b1',
-      'iPadOS 桌面 UA 未存过应默认开');
-  });
-
-  test('显式 false 在三端都回 sa（用户关掉后回系统听写）', async () => {
-    eq((await arm({ zhAsrE1: false }, { flavor: 'global' })).A._debug().cfgE1Arm, 'sa', 'intl Mac 显式 false');
-    eq((await arm({ zhAsrE1: false }, { flavor: 'china' })).A._debug().cfgE1Arm, 'sa', 'china Mac 显式 false');
-    eq((await arm({ zhAsrE1: false }, Object.assign({ flavor: 'china' }, IPHONE))).A._debug().cfgE1Arm, 'sa',
-      'china iPhone 显式 false');
-    eq((await arm({ zhAsrE1: false }, Object.assign({ flavor: 'global' }, IPHONE))).A._debug().cfgE1Arm, 'sa',
-      'intl iPhone 显式 false');
-  });
-
-  test('显式 true 也开（三端），读路径不改写显式值', async () => {
-    for (const env of [{ flavor: 'global' }, { flavor: 'china' }, Object.assign({ flavor: 'china' }, IPHONE),
-      Object.assign({ flavor: 'global' }, IPHONE)]) {
-      const box = await arm({ zhAsrE1: true }, env);
-      eq(box.A._debug().cfgE1Arm, 'e1_b1', '显式 true 未开: ' + JSON.stringify(env));
-      eq(box.store.zhAsrE1, true, '读路径不应改写显式 true: ' + JSON.stringify(env));
+  test('全端（intl/china × Mac/iPhone/iPad）恒为纯自托管路径，不播种也不写盘', async () => {
+    for (const env of [
+      { flavor: 'global' },
+      { flavor: 'china' },
+      Object.assign({ flavor: 'china' }, IPHONE),
+      Object.assign({ flavor: 'global' }, IPHONE),
+      Object.assign({ flavor: 'global' }, IPAD_DESKTOP_UA),
+    ]) {
+      const box = await arm({}, env);
+      eq(box.A._debug().cfgE1Arm, 'e1_b1', '未存过应走纯自托管: ' + JSON.stringify(env));
+      ok(!('zhAsrE1' in box.store), '读时不应播种 zhAsrE1');
+      ok(!box.writes.some((w) => 'zhAsrE1' in w), '读时不应写盘: ' + JSON.stringify(box.writes));
     }
   });
 
-  test('非 App 宿主（Chrome/Linux）不因默认而开', async () => {
-    eq((await arm({}, { flavor: 'global', platform: 'Linux x86_64', maxTouchPoints: 0 })).A._debug().cfgE1Arm, 'sa',
-      '非 App 宿主应保持 sa');
+  test('存量旧键 zhAsrE1: false 也不再回落已删除的 Apple SA', async () => {
+    for (const env of [{ flavor: 'global' }, { flavor: 'china' }, Object.assign({ flavor: 'china' }, IPHONE)]) {
+      eq((await arm({ zhAsrE1: false }, env)).A._debug().cfgE1Arm, 'e1_b1', '存量 zhAsrE1:false 不得回落 SA');
+    }
   });
 
-  test('字幕路径同样按三端默认开', async () => {
+  test('字幕路径同样走纯自托管识别', async () => {
     const box = bootListen({}, new Set(['en', 'zh']), Object.assign({ flavor: 'china' }, IPHONE));
     box.A.open('subtitle');
     const ready = await waitUntil(() => box.A._debug().cfgReady && box.A._debug().cfgE1Arm !== undefined);
     ok(ready, '字幕 cfg 未读入');
     eq(box.A._debug().mode, 'subtitle', '不是字幕模式');
-    eq(box.A._debug().cfgE1Arm, 'e1_b1', '字幕路径未按中文默认开选臂');
+    eq(box.A._debug().cfgE1Arm, 'e1_b1', '字幕路径未走纯自托管');
   });
 
-  test('会话开始把本场臂下发给原生；中文 lane=zh', async () => {
-    const box = bootListen({ listenMyLang: 'zh', listenOtherLang: 'en' }, new Set(['en', 'zh']),
-      Object.assign({ flavor: 'china' }, IPHONE));
+  test('会话开始把 preferredPack 与 lane 透传给原生 sttOpen', async () => {
+    const box = bootListen(
+      { listenMyLang: 'zh', listenOtherLang: 'fr', asrPreferredPack: 'eu_parakeet' },
+      new Set(['zh', 'fr']),
+      { flavor: 'global' }
+    );
     box.A.open('conv');
     await waitUntil(() => box.A._debug().cfgReady);
     await box.A.start();
     const opened = await waitUntil(() => box.sttOpens.length > 0, 2500);
     ok(opened, 'start 后 NativeSpeech.sttOpen 未调用: ' + JSON.stringify(box.A._debug()));
     const o = box.sttOpens[0];
-    eq(o.zhAsrE1Arm, 'e1_b1', '本场臂未下发 e1_b1');
-    eq(o.lane, 'zh', '中文 lane 不是 zh: ' + o.lane);
+    eq(o.preferredPack, 'eu_parakeet', 'preferredPack 未透传给原生');
+    eq(o.lane, 'zh', '含中文对话 lane 应为 zh: ' + o.lane);
   });
 
-  test('非中文 lane 仍把 lane 交给原生工厂（arm 只被 zh 分支采用）', async () => {
+  test('非中文会话不混入 zh locale，且默认 preferredPack 为 undefined（自动路由）', async () => {
     const box = bootListen({ listenMyLang: 'en', listenOtherLang: 'en' }, new Set(['en', 'zh']),
       Object.assign({ flavor: 'global' }, IPHONE));
     box.A.open('conv');
@@ -1294,78 +1265,23 @@ describe('BEL-19 中文默认 SenseVoice — 读时默认与平台/flavor 门', 
     const opened = await waitUntil(() => box.sttOpens.length > 0, 2500);
     ok(opened, 'start 后 NativeSpeech.sttOpen 未调用: ' + JSON.stringify(box.A._debug()));
     const o = box.sttOpens[0];
-    eq(o.zhAsrE1Arm, 'e1_b1', '默认开时应把臂如实下发（由原生按 lane 分叉）');
+    eq(o.preferredPack, undefined, '未设偏好包时 preferredPack 应为 undefined');
     eq(String(o.lane).split(/[-_]/)[0].toLowerCase(), 'en', '非中文 lane 被冒充成 zh: ' + o.lane);
     ok(!(o.locales || []).some((l) => String(l).toLowerCase().split(/[-_]/)[0] === 'zh'), '非中文会话混进了 zh locale');
   });
 });
 
-describe('BEL-216 — 名额已满卡按当下语言对/资产派生（真模型，假 NativeSpeech）', () => {
-  async function bootWithQuotaCard() {
+describe('BEL-451 — 彻底移除 5 语系统名额上限（零名额满卡 / 零让出弹层）', () => {
+  test('切到未下载语言（es）不再弹出 5 语名额满卡，quotaState().full 恒为 null', async () => {
     const box = bootListen({ listenMyLang: 'es', listenOtherLang: 'en' }, new Set(['en', 'zh']));
     box.A.open('conv');
-    const shown = await waitUntil(() => box.A.quotaView().shown);
-    ok(shown, '满 5 门 + 选了未缓存的 es ⇒ 应出「名额已满」卡：' + JSON.stringify(box.A._debug().quotaState()));
-    eq(box.A._debug().quotaState().full.need, 'es');
-    return box;
-  }
-
-  test('★ 满 5 → 选未缓存 es → 卡出 → 切回已缓存 zh ⇒ 卡和 sheet 都没', async () => {
-    const { A } = await bootWithQuotaCard();
-    A.quotaOpenSheet();
-    eq(A.quotaView().sheetShown, true, '点「让出一门」后 sheet 应打开');
-    A.langChange('my', 'zh');
-    await waitUntil(() => A._debug().quotaState().full === null);
-    eq(A._debug().cfgLangs().myLang, 'zh');
-    eq(A.quotaView().shown, false, '切回已缓存的 zh 后卡必须没');
-    eq(A.quotaView().sheetShown, false, '切回已缓存的 zh 后 sheet 必须没');
-    eq(A._debug().quotaState().full, null, '挂起态也要清干净（防止从别的入口复活）');
-  });
-
-  test('★ 真满且仍指向未缓存 es ⇒ 卡留（不过度清）', async () => {
-    const { A } = await bootWithQuotaCard();
-    // 同一对里再走一次补包（es 仍未装）—— 卡必须还在，不能因为「有一次 bump」就清掉。
-    A.langChange('other', 'en');
-    await waitUntil(() => A.quotaView().shown);
-    eq(A.quotaView().shown, true, '真满且 pair 仍含 es ⇒ 卡留');
-    eq(A.quotaView().need, 'es');
-    eq(A._debug().quotaState().full.need, 'es');
-  });
-
-  test('★ need 已装好（asr[need]===true）⇒ quotaView 派生隐藏，不靠清对象', async () => {
-    const { A, installed } = await bootWithQuotaCard();
-    installed.add('es');                       // es 现在已在设备上，但卡对象还没清
-    const snaps = [];
-    A.canvas.view = (area) => {
-      if (area !== 'state') return;
-      snaps.push({ full: A._debug().quotaState().full, qv: A.quotaView() });
-    };
-    A.langChange('other', 'en');               // pair 仍是 es/en，不清对象，只让 warm 重探
-    await waitUntil(() => A._debug().quotaState().full === null);
-    ok(snaps.some((s) => s.full && s.full.need === 'es' && s.qv.shown === false),
-      'warmBody 的 bump 时 quotaView 应已因 assets.asr.es 为真而隐藏（那时对象还在）');
-  });
-
-  test('源码钉：派生条件、langChange/subLangChange 的窄清卡、warmBody 清卡后有 bump', () => {
-    const model = stripComments(MODEL);
-    const qv = model.slice(model.indexOf('function quotaView'), model.indexOf('function quotaOpenSheet'));
-    ok(/pair\.indexOf\(need\) < 0 \|\| prep\.assets\.asr\[need\] === true/.test(qv),
-      'quotaView 没有按「need 不在当前 pair / need 已装」派生隐藏');
-    const lc = model.slice(model.indexOf('function langChange'), model.indexOf('function setAutoSpeak'));
-    const cfgAt = lc.indexOf('cfg.myLang = mySelVal');
-    const clearAt = lc.indexOf('prep.quotaFull = null');
-    const whichAt = lc.indexOf("if (which === 'my')");
-    ok(cfgAt >= 0 && clearAt > cfgAt && whichAt > clearAt,
-      'langChange 的清卡必须在 cfg 更新后、which 分支前（my 的中段短路不走 warm）');
-    ok(/pairLangs\(\)\.indexOf\(need\) < 0/.test(lc), 'langChange 清卡条件必须按当前 pairLangs()');
-    const sl = model.slice(model.indexOf('function subLangChange'), model.indexOf('function langChange'));
-    const slCfgAt = sl.indexOf('cfg.myLang = video');
-    const slClearAt = sl.indexOf('prep.quotaFull = null');
-    ok(slCfgAt >= 0 && slClearAt > slCfgAt && /pairLangs\(\)\.indexOf\(need\) < 0/.test(sl),
-      'subLangChange 没有同一句防御');
-    const wb = model.slice(model.indexOf('async function warmBody'), model.indexOf('async function ensurePacksForPair'));
-    ok(/prep\.quotaFull = null; canvas\.view\('state'\); return;/.test(wb),
-      'warmBody 在 :1264 清卡后没有补一次 canvas.view —— 状态清了、DOM 不重画');
+    await waitUntil(() => box.A._debug().cfgReady);
+    await tick(30);
+    eq(box.A._debug().quotaState().full, null, '不再维护 5 语满额挂起态');
+    eq(box.A.quotaView().shown, false, 'quotaView().shown 恒为 false');
+    eq(box.A.quotaView().sheetShown, false, 'quotaView().sheetShown 恒为 false');
+    eq(typeof box.A.quotaOpenSheet, 'undefined', '已移除 listenModel.quotaOpenSheet');
+    ok(!/id="app-listen-quota"/.test(read('src/app/listen-view.jsx')), 'listen-view.jsx 不得残留 5 语名额卡 DOM');
   });
 });
 

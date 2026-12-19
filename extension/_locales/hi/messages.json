@@ -2898,7 +2898,7 @@
     "message": "30 सेकंड से आवाज़ नहीं — रोक दिया गया। वीडियो चल रहा है पर सबटाइटल नहीं? शायद सिस्टम ऑडियो रिकॉर्डिंग की अनुमति नहीं है"
   },
   "listen_need_os": {
-    "message": "बातचीत और लाइव सबटाइटल के लिए iOS 26 / macOS 26 चाहिए"
+    "message": "बातचीत और लाइव सबटाइटल के लिए iOS 16.4 / macOS 13.3 चाहिए"
   },
   "listen_need_locale": {
     "message": "डिवाइस का इनबिल्ट रिकग्नाइज़र इस भाषा को सपोर्ट नहीं करता — दूसरी भाषा आज़माएँ"
@@ -3016,7 +3016,7 @@
     "message": "लाइव ट्रांसक्रिप्शन"
   },
   "dep_live_device": {
-    "message": "डिवाइस पर (iOS 26 / macOS 26)"
+    "message": "डिवाइस पर (iOS 16.4 / macOS 13.3)"
   },
   "target_lang_label": {
     "message": "इस भाषा में अनुवाद करें"
@@ -4737,5 +4737,77 @@
   },
   "quick_shot_cloud_grant_note": {
     "message": "“मुफ़्त क्रेडिट क्लाउड OCR से फिर कोशिश करें” इस स्क्रीनशॉट को हमारे रिले से विज़न मॉडल को भेजता है (न सहेजा जाता है, न लॉग होता है) और आपके मुफ़्त क्रेडिट का थोड़ा हिस्सा उपयोग करता है।"
+  },
+  "asr_models_title": {
+    "message": "ऑफ़लाइन स्पीच मॉडल (उन्नत)"
+  },
+  "asr_models_lede": {
+    "message": "सभी 12 भाषाएँ स्थानीय ऑफ़लाइन मॉडल पर चलती हैं, OS की 5-भाषा सीमा नहीं है। ऑडियो डिवाइस पर ही रहता है।"
+  },
+  "asr_disk_free": {
+    "message": "{size} खाली"
+  },
+  "asr_disk_full_action": {
+    "message": "पर्याप्त स्थान नहीं है (~1.5x आवश्यक)। नीचे अनुपयोगी पैक हटाएँ और फिर प्रयास करें।"
+  },
+  "asr_tier_desktop_pro": {
+    "message": "डेस्कटॉप प्रो · सभी बड़े मॉडल उपलब्ध"
+  },
+  "asr_tier_high_spec": {
+    "message": "हाई-स्पेक · यूरोपीय बड़ा पैक उपलब्ध"
+  },
+  "asr_tier_standard": {
+    "message": "मानक · 12-भाषा डुअल पैक"
+  },
+  "asr_tier_legacy": {
+    "message": "संगत · सिस्टम TTS अनुशंसित"
+  },
+  "asr_pack_a_title": {
+    "message": "फास्ट पैक · ZH/EN/JA/KO"
+  },
+  "asr_pack_a_desc": {
+    "message": "SenseVoice-Small v4 · ~153 MB · 43x"
+  },
+  "asr_pack_b_title": {
+    "message": "सभी 12 भाषाएँ · TH/AR/EU"
+  },
+  "asr_pack_b_desc": {
+    "message": "Whisper-small 12 भाषाएँ · ~186 MB · कोई सीमा नहीं"
+  },
+  "asr_pack_eu_title": {
+    "message": "यूरोपीय उच्च-सटीकता · Parakeet 0.6B"
+  },
+  "asr_pack_eu_desc": {
+    "message": "EN/FR/DE/ES/IT/PT/RU · ~466 MB · 36x"
+  },
+  "asr_pack_flagship_title": {
+    "message": "फ्लैगशिप 12-भाषा · Qwen3-ASR 0.6B"
+  },
+  "asr_pack_flagship_desc": {
+    "message": "एकीकृत 12-भाषा मॉडल · ~838 MB · 8.2x"
+  },
+  "asr_lock_high_spec": {
+    "message": "8 GB+ RAM डिवाइस आवश्यक"
+  },
+  "asr_lock_desktop_pro": {
+    "message": "केवल Apple Silicon Mac / 16 GB iPad Pro"
+  },
+  "asr_pack_locked": {
+    "message": "हार्डवेयर असमर्थित"
+  },
+  "asr_pack_pending": {
+    "message": "जल्द आ रहा है"
+  },
+  "asr_pack_delete": {
+    "message": "पैक हटाएँ"
+  },
+  "asr_pack_downloading": {
+    "message": "डाउनलोड हो रहा है…"
+  },
+  "asr_pref_label": {
+    "message": "स्पीच मॉडल नीति"
+  },
+  "asr_pref_auto": {
+    "message": "स्वतः सर्वश्रेष्ठ मॉडल चुनें (अनुशंसित)"
   }
 }

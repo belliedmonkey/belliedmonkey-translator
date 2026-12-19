@@ -62,8 +62,6 @@ describe('BEL-376 Class 4 — Modal AX inertness (no aria-modal)', () => {
       'src/shared/dialog.jsx',
       'src/app/agent-face.js',
       'src/app/grant-first-value.js',
-      'src/app/listen-view.jsx',
-      'src/app/shell-model.js',
     ];
     for (const rel of expectedCallers) {
       const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');

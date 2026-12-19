@@ -3065,7 +3065,7 @@
     "message": "Seit 30 Sekunden kein Ton – pausiert. Video läuft, aber keine Untertitel? Vielleicht ist die Systemaudioaufnahme nicht erlaubt"
   },
   "listen_need_os": {
-    "message": "Gespräch und Live-Untertitel benötigen iOS 26 / macOS 26"
+    "message": "Gespräch und Live-Untertitel benötigen iOS 16.4 / macOS 13.3"
   },
   "listen_need_locale": {
     "message": "Die integrierte Erkennung unterstützt diese Sprache nicht – versuche eine andere"
@@ -3183,7 +3183,7 @@
     "message": "Live-Transkription"
   },
   "dep_live_device": {
-    "message": "auf dem Gerät (iOS 26 / macOS 26)"
+    "message": "auf dem Gerät (iOS 16.4 / macOS 13.3)"
   },
   "target_lang_label": {
     "message": "Übersetzen nach"
@@ -4904,5 +4904,77 @@
   },
   "quick_shot_cloud_grant_note": {
     "message": "„Mit Gratis-Guthaben Cloud-OCR erneut versuchen“ sendet diesen Screenshot über unser Relay an ein Vision-Modell (nicht gespeichert, nicht protokolliert) und verbraucht etwas Gratis-Guthaben."
+  },
+  "asr_models_title": {
+    "message": "Offline-Sprachmodelle (Erweitert)"
+  },
+  "asr_models_lede": {
+    "message": "Alle 12 Sprachen laufen auf lokalen Offline-Modellen ohne 5-Sprachen-Systemlimit. Audio verlässt Ihr Gerät nicht."
+  },
+  "asr_disk_free": {
+    "message": "{size} frei"
+  },
+  "asr_disk_full_action": {
+    "message": "Nicht genügend Speicher (~1,5x benötigt). Löschen Sie ungenutzte Pakete unten und versuchen Sie es erneut."
+  },
+  "asr_tier_desktop_pro": {
+    "message": "Desktop Pro · Alle großen Modelle"
+  },
+  "asr_tier_high_spec": {
+    "message": "High-Spec · EU-Großpaket freigeschaltet"
+  },
+  "asr_tier_standard": {
+    "message": "Standard · 12-Sprachen-Dualpaket"
+  },
+  "asr_tier_legacy": {
+    "message": "Kompatibel · System-TTS empfohlen"
+  },
+  "asr_pack_a_title": {
+    "message": "Schnellpaket · ZH/EN/JA/KO"
+  },
+  "asr_pack_a_desc": {
+    "message": "SenseVoice-Small v4 · ~153 MB · 43x Echtzeit"
+  },
+  "asr_pack_b_title": {
+    "message": "Alle 12 Sprachen · TH/AR/EU"
+  },
+  "asr_pack_b_desc": {
+    "message": "Whisper-small 12 Sprachen · ~186 MB · Kein Limit"
+  },
+  "asr_pack_eu_title": {
+    "message": "EU-Hochpräzision · Parakeet 0.6B"
+  },
+  "asr_pack_eu_desc": {
+    "message": "EN/FR/DE/ES/IT/PT/RU · ~466 MB · 36x Echtzeit"
+  },
+  "asr_pack_flagship_title": {
+    "message": "Flaggschiff 12 Sprachen · Qwen3-ASR 0.6B"
+  },
+  "asr_pack_flagship_desc": {
+    "message": "Einheitsmodell 12 Sprachen · ~838 MB · 8,2x Echtzeit"
+  },
+  "asr_lock_high_spec": {
+    "message": "Erfordert Gerät mit mindestens 8 GB RAM"
+  },
+  "asr_lock_desktop_pro": {
+    "message": "Nur Apple Silicon Mac / 16 GB iPad Pro"
+  },
+  "asr_pack_locked": {
+    "message": "Hardware nicht ausreichend"
+  },
+  "asr_pack_pending": {
+    "message": "Demnächst verfügbar"
+  },
+  "asr_pack_delete": {
+    "message": "Paket löschen"
+  },
+  "asr_pack_downloading": {
+    "message": "Wird geladen…"
+  },
+  "asr_pref_label": {
+    "message": "Sprachmodell-Strategie"
+  },
+  "asr_pref_auto": {
+    "message": "Automatisch optimal wählen (Empfohlen)"
   }
 }

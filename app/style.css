@@ -2317,3 +2317,92 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
 /* BEL-371 / §10.10.1：共享设置样式（#setup-note / .settings-row-badge / .adv-params /
    .corpus-quota-box / .ef-* / #settings-wide-crumb / .settings-toast）已单源迁至
    src/shared/settings/settings.css，由 build/app-bundle.js 同源拼入 Style.css。 */
+
+/* ─── BEL-451 / BEL-452 / BEL-453 · C+B 混合离线语音模型管理（三形态响应式）──────
+   窄窗（<720px：iPhone / iPad 分屏 / Mac 缩窗）：单栏列表、通栏操作钮、最小触控命中 44px。
+   宽窗 · iPad（≥720px，触控口径）：2 列卡片，保持 44px 触控命中、零 hover 依赖、<select> 原生弹层。
+   宽窗 · Mac（≥720px + hover: hover + pointer: fine）：指针 hover 态微调。 */
+.asr-models-block {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--card-bg);
+}
+.asr-models-block > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+  list-style: none;
+}
+.asr-models-block > summary::-webkit-details-marker { display: none; }
+.asr-tier-pill {
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.asr-disk-alert {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--danger);
+  color: var(--text);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+.asr-pack-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+.asr-pack-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.asr-pack-card.locked { opacity: 0.75; }
+.asr-pack-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.asr-pack-name { font-size: 0.92rem; color: var(--text); }
+.asr-pack-badge { font-size: 0.78rem; color: var(--text-secondary); }
+.asr-pack-card.installed .asr-pack-badge { color: var(--accent-deep); font-weight: 600; }
+.asr-pack-desc { margin: 0; font-size: 0.82rem; }
+.asr-pack-acts { margin-top: 4px; display: flex; }
+.asr-pack-btn {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+}
+.asr-pref-field { margin-top: 8px; }
+.asr-pref-field select { min-height: 44px; }
+
+@media (min-width: 720px) {
+  .asr-pack-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .asr-pack-acts { justify-content: flex-end; }
+  .asr-pack-btn { width: auto; min-width: 120px; padding-inline: 14px; }
+}
+@media (min-width: 720px) and (hover: hover) and (pointer: fine) {
+  .asr-pack-card:not(.locked):hover { border-color: var(--accent); }
+  .asr-models-block > summary:hover { color: var(--accent-deep); }
+}
