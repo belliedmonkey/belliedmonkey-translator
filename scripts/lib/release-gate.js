@@ -596,7 +596,8 @@ const RELEASE_MATRIX_SCHEMA = 'belliedmonkey.release-matrix.v1';
 const BEL374_PATHS = Object.freeze(['src/app/', 'src/shared/settings/', 'app/style.css']);
 
 // 与 docs/verification-spec.md §1 + docs/release-checklist.md §0/§1/§2.5 一一对齐。
-// A0 与 R8（Windows 11）严禁写 na（verification-spec.md §1 明确规定「没跑就写未跑，不写 N/A」）。
+// A0 严禁写 na；第 8 行 Windows 11 Chrome / Edge / Firefox 已于 2026-12-19 经用户裁定永久退役
+// （Chrome / Firefox 在 Windows 与 macOS 上差异极小，全矩阵不再包含此行）。
 const RELEASE_MATRIX_ROWS = Object.freeze([
   Object.freeze({ id: 'A0_auto_browser_gates', label: 'A0 自动化浏览器/App 门禁（test:layout / test:app / china / docs / onboard / wipe / smoke）', allowNa: false }),
   Object.freeze({ id: 'R1_iphone_safari', label: '1 · iPhone Safari 扩展', allowNa: true }),
@@ -606,7 +607,6 @@ const RELEASE_MATRIX_ROWS = Object.freeze([
   Object.freeze({ id: 'R5_macos_firefox', label: '5 · macOS Firefox 扩展（dist-firefox/）', allowNa: true }),
   Object.freeze({ id: 'R6_ios_host_app', label: '6 · 实体 iPhone 宿主 App（国际 & 中国版 + BEL-374）', allowNa: true }),
   Object.freeze({ id: 'R7_macos_host_app', label: '7 · macOS 宿主 App（国际 & 中国版 + Direct DMG）', allowNa: true }),
-  Object.freeze({ id: 'R8_windows11_browsers', label: '8 · Windows 11 Chrome / Edge / Firefox（/win-matrix）', allowNa: false }),
   Object.freeze({ id: 'R9_ios_translate_ext', label: '9 · iOS 系统翻译扩展（MTTranslateExt）', allowNa: true }),
   Object.freeze({ id: 'R10_macos_quick_translate', label: '10 · macOS 快速翻译（热键 / 截图 / 服务菜单）', allowNa: true }),
   Object.freeze({ id: 'R11_cli', label: '11 · CLI（未出货时可标 na）', allowNa: true }),
