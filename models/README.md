@@ -59,6 +59,7 @@
 | [TEN VAD（324 KB / 127 KB INT8）](ten-vad.md) | VAD · 候选超轻量语音检测 | 设备本机（`sherpa-onnx` ONNX，324 KB / 127 KB） | Apache-2.0 | `rejected` | 2026-12-18 |
 | [Smart Turn v3.2 BM12（9.80 MB 全 12 语 INT8 ONNX）](smart-turn-v3.md) | 语义轮次检测（End-of-Turn，全 12 语） | 设备本机（`onnxruntime` INT8，9.80 MB） | BSD-2-Clause · 语料 CC-BY-4.0 / CC0-1.0 | `adopted` | 2026-12-18 |
 | [MakHam Paradee 泰语离线 TTS（7.5 MB + FastThaiG2P）](tts-thai-makham-paradee.md) | TTS · 端侧离线泰语朗读（24 kHz） | 设备本机（`onnxruntime` INT8，7.50 MB zip） | 权重与词典 Apache-2.0 · 语料 CC-BY-4.0（OmniVoice 合成） | `adopted` | 2026-12-18 |
+| [Qwen3-0.6B / 1.7B 契约专精微调（P_SEG & L1.2 SFT+GRPO）](qwen3-contract-rlvr.md) | 契约 LLM · `P_SEG` 流式断句与 `L1.2` 学习卡片解析 | Apple Silicon Mac（MLX `331–934 MB`）/ 自托管 | 基座与教师 Apache-2.0 · 语料 CC-BY-4.0 / CC0-1.0 | `spike` | 2026-12-19 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 
