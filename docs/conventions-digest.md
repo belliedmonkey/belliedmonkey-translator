@@ -143,7 +143,7 @@
 - DEV-16 iPhone 预览片（IPHONE_67，886×1920）要真机；QuickTime 只当取景器，录制交给 ffmpeg——不让 QuickTime 自己录（它是沙盒 App，只接受存储面板给的位置，脚本路径一律弹权限，试两次会把保存流程顶死）—— 来源「.claude/skills/preview-video/SKILL.md:91-102」
 - DEV-17 取景器必须是活的：两帧之间故意改变手机画面，两帧 md5 必须不同；一样就是镜像冻了，拔插数据线重来 —— 来源「.claude/skills/preview-video/SKILL.md:114-118」
 - DEV-18 录预览片前手机上必须先配好翻译引擎（TestFlight 新装容器是空的，而 runner 一上来就点「以后再设置」跳过引导 ⇒ 每句「译文失败」）；一键卡里没有 DeepSeek、其默认 OpenRouter 境内对默认模型 403；可用组合是「详细」档 DeepSeek + 凭证 —— 来源「.claude/skills/preview-video/SKILL.md:129-137」
-- DEV-19 Windows 验收行（矩阵第 8 行）跑 `/win-matrix`：Windows 11 Chrome / Edge / Firefox，从 Mac 走网络驱动（`scripts/win-matrix/`）；矩阵只增不减，没跑写 ⬜ 不写 N/A —— 来源「.claude/skills/win-matrix/SKILL.md:6-32」「CLAUDE.md:53-60」
+- DEV-19 Windows 验收行（原矩阵第 8 行 `/win-matrix`）已于 **2026-12-19 经用户裁定永久退役**：Chrome / Firefox 在 Windows 与 macOS 上实测差异极小，今后全矩阵不再包含此行（`scripts/win-matrix/` 与历史读数仅留档备查，不再作为发版回归门禁） —— 来源「docs/verification-spec.md §1」「scripts/lib/release-gate.js」
 - DEV-20 每一条在 Mac 上跑的 node 命令都要清掉代理变量（否则连 192.168.x 的请求都会被送去代理、换回 503 / 空 body、报 bad json）；curl 同理加不绕过代理的参数 —— 来源「.claude/skills/win-matrix/SKILL.md:41-48」
 - DEV-21 YouTube 字幕读数只有在带广告状态时才有效；要按当前 video 参数过滤字幕资源计时条目；「译」开着时绝不用肉眼判断原生字幕（扩展用注入样式把它藏了），要读字幕段元素 —— 来源「docs/verification-spec.md:1535-1542」
 - DEV-22 全屏是一等公民、必须验证：任何触碰视频字幕的改动，每个桌面浏览器 × 每个视频站点进入原生全屏都是必检项；iOS（iPhone/iPad）全屏 = 不适用、绝不许报告成通过 —— 来源「docs/verification-spec.md:748-765」「docs/interaction-spec.md:331-339」

@@ -303,7 +303,7 @@ node scripts/release-matrix.js run-auto --tag v<版本> [--worktree <干净发�
 # 3. 逐行补齐 R1..R10 真机/实录证据（每行必须指向真实非空日志/截图/av-report.json）
 node scripts/release-matrix.js record --tag v<版本> --row <ROW_ID> --status verified-live --evidence <路径1,路径2> [--bel374-checked] --notes "<实测摘要>"
 
-# 4. 终审收据（全绿才允许进入阶段二；A0 与 R8 严禁写 na，确需特批须用户当次确认并显式加 --allow-matrix-waiver）
+# 4. 终审收据（全绿才允许进入阶段二；A0 严禁写 na；Row 8 Windows 11 已按 2026-12-19 用户裁定退役；确需特批须用户当次确认并显式加 --allow-matrix-waiver）
 node scripts/release-matrix.js check --tag v<版本> [--worktree <干净发版树>]
 ```
 

@@ -89,7 +89,7 @@ describe('发版全矩阵回归门禁（release-matrix gate）', () => {
     try {
       const fx = makeHealthyFixtures(dir);
       const receipt = path.join(dir, 'partial.json');
-      // 模拟当天只跑了单特性 Mac + iPhone、缺 A0 / Safari / Chrome / Firefox / Win11 / R9 / R10 且未核 BEL-374
+      // 模拟当天只跑了单特性 Mac + iPhone、缺 A0 / Safari / Chrome / Firefox / R9 / R10 且未核 BEL-374
       writeFile(receipt, JSON.stringify({
         schema: RG.RELEASE_MATRIX_SCHEMA,
         version: '1.24.0',
@@ -119,12 +119,12 @@ describe('发版全矩阵回归门禁（release-matrix gate）', () => {
         'R3_macos_safari',
         'R4_macos_chrome',
         'R5_macos_firefox',
-        'R8_windows11_browsers',
         'R9_ios_translate_ext',
         'R10_macos_quick_translate',
       ]) {
         ok(res.missingRows.includes(mustMiss), `未报缺失行 ${mustMiss}`);
       }
+      ok(!RG.RELEASE_MATRIX_ROWS.some((r) => r.id === 'R8_windows11_browsers'), 'R8 Windows 11 已于 2026-12-19 退役，不应再出现在 RELEASE_MATRIX_ROWS');
       ok(res.errors.some((e) => e.includes('BEL-374')), '未拦 R6 缺少 bel374Checked');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -243,14 +243,13 @@ describe('发版全矩阵回归门禁（release-matrix gate）', () => {
     }
   });
 
-  test('禁止 na 的核心行（A0、R8 Windows 11）写 na 必红；豁免行须未过期且显式 --allow-matrix-waiver', () => {
+  test('禁止 na 的核心行（A0）写 na 必红；豁免行须未过期且显式 --allow-matrix-waiver', () => {
     const dir = tmpdir();
     try {
       const fx = makeHealthyFixtures(dir);
-      // 1. A0 和 R8 写 na → 必红
+      // 1. A0 写 na → 必红
       const badNa = makeFullReceipt(dir, fx);
       badNa.rows.A0_auto_browser_gates = { status: 'na', notes: '想跳过' };
-      badNa.rows.R8_windows11_browsers = { status: 'na', notes: '没开机' };
       const pNa = writeFile(path.join(dir, 'bad-na.json'), JSON.stringify(badNa));
       const rNa = RG.checkReleaseMatrixReceipt({
         version: '1.24.0',
@@ -261,13 +260,12 @@ describe('发版全矩阵回归门禁（release-matrix gate）', () => {
       });
       ok(!rNa.ok);
       ok(rNa.errors.some((e) => e.includes('A0_auto_browser_gates') && e.includes('禁止写 status=na')));
-      ok(rNa.errors.some((e) => e.includes('R8_windows11_browsers') && e.includes('禁止写 status=na')));
 
       // 2. 过期 waiver → 即使 allowWaiver:true 也必红
       const expDoc = makeFullReceipt(dir, fx);
-      expDoc.rows.R8_windows11_browsers = {
+      expDoc.rows.R3_macos_safari = {
         status: 'waived',
-        waiver: { reason: 'Omarchy VM 离线', expiresOn: '2026-12-18', approvedBy: 'user' },
+        waiver: { reason: '测试过期特批', expiresOn: '2026-12-18', approvedBy: 'user' },
       };
       const pExp = writeFile(path.join(dir, 'exp-waiver.json'), JSON.stringify(expDoc));
       const rExp = RG.checkReleaseMatrixReceipt({
@@ -284,9 +282,9 @@ describe('发版全矩阵回归门禁（release-matrix gate）', () => {
 
       // 3. 有效未过期 waiver：不带 allowWaiver 必红；带 allowWaiver 才放行并带响亮警告
       const okWDoc = makeFullReceipt(dir, fx);
-      okWDoc.rows.R8_windows11_browsers = {
+      okWDoc.rows.R3_macos_safari = {
         status: 'waived',
-        waiver: { reason: 'Omarchy VM 离线，用户当次特批延后', expiresOn: '2026-12-22', approvedBy: 'user' },
+        waiver: { reason: '用户当次特批延后', expiresOn: '2026-12-22', approvedBy: 'user' },
       };
       const pOkW = writeFile(path.join(dir, 'ok-waiver.json'), JSON.stringify(okWDoc));
 
@@ -313,8 +311,8 @@ describe('发版全矩阵回归门禁（release-matrix gate）', () => {
       });
       ok(rAllow.ok, rAllow.errors.join(' | '));
       eq(rAllow.waivedRows.length, 1);
-      eq(rAllow.waivedRows[0].id, 'R8_windows11_browsers');
-      ok(rAllow.warnings.some((w) => w.includes('R8_windows11_browsers WAIVED')));
+      eq(rAllow.waivedRows[0].id, 'R3_macos_safari');
+      ok(rAllow.warnings.some((w) => w.includes('R3_macos_safari WAIVED')));
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
