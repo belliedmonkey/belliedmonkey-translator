@@ -14,7 +14,7 @@ When Google launched **Gemini 4 Live Translate** and **Gemini Transcribe Live 1*
 We ran head-to-head benchmarks — and **rejected both**. Here's the data. 🧵
 
 **2/**
-First: **Gemini 4 Live Translate** vs. our shipped cascade (on-device ASR + text LLM).
+First: **Gemini 4 Live Translate** vs. our research cascade (`BEL-340`, Shot 1 used cloud Qwen RT ASR + LLM; not on-device Apple Speech).
 - **ACL en→zh** (`n=71` vs `n=72`): Cascade **chrF2 34.04 / BLEU 52.45** vs. Gemini **31.67 / 48.91**.
 - **FLEURS zh→en** (`n=60`): Cascade **chrF2 54.85** vs. Gemini **47.05** — sentence-level wins **43 to 17**, with visible truncations and mistranslations in Gemini outputs.
 
@@ -50,7 +50,7 @@ https://github.com/belliedmonkey/belliedmonkey-translator/blob/main/docs/benchma
 
 最近两周我们连续测了 Google 的 **Gemini 4 Live Translate** 和 **Gemini Transcribe Live 1**，最终都给出了 **`rejected`（不采用）** 的裁定，核心实测事实分享给大家参考：
 
-### 1. Gemini 4 Live Translate：端到端 S2S 没跑赢「端侧 ASR + LLM 级联」
+### 1. Gemini 4 Live Translate：端到端 S2S 没跑赢「ASR + LLM 级联」（`BEL-340` 研究级联）
 - **ACL `en→zh` 头对头（`n=71` vs `n=72`）**：级联 **chrF2 34.04 / BLEU 52.45**，高于 Gemini **31.67 / 48.91**。
 - **FLEURS `zh→en` 朗读（`n=60`）**：级联 **chrF2 54.85 / BLEU 25.22**，明显高于 Gemini **47.05 / 20.14**；逐句 chrF 级联 **43 胜 17 负**，抽看发现 Gemini 存在截断和明显错译。
 - **成本与隐私账**：输出单价高达 `$21 / 1M tokens`，且必须把麦克风原始音频持续上传云端；而我们现行的端侧识别 + 文本翻译级联路线音频不离设备、成本低一个量级。

@@ -205,7 +205,7 @@ function renderRejectedVsCascadeSvg(ledger) {
   <text x="28" y="61" fill="#A89E96" font-size="12" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Higher is better. Every rejection stays permanently archived in models/ with methodology, cost, and limitations.</text>
   <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
     <rect x="248" y="74" width="10" height="10" rx="2" fill="#4ADE80"/>
-    <text x="264" y="83" fill="#C7BEB6" font-size="11">Shipped Cascade / Default Route</text>
+    <text x="264" y="83" fill="#C7BEB6" font-size="11">Shipped / Research Cascade Baseline</text>
     <rect x="466" y="74" width="10" height="10" rx="2" fill="#78716C"/>
     <text x="482" y="83" fill="#C7BEB6" font-size="11">Evaluated Candidate (Rejected)</text>
   </g>

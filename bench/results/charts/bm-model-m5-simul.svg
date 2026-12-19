@@ -207,8 +207,8 @@
       <rect x="568" y="302" width="40" height="16" rx="4" fill="#22283A" stroke="#3B4A70" stroke-width="0.8"/>
       <text x="588" y="313" text-anchor="middle" fill="#93C5FD" font-size="8" font-weight="700">ARCH</text>
       <text x="614" y="314" fill="#F4EFEA" font-size="10.4" font-weight="600">Gemini 4 Live S2S</text>
-      <text x="844" y="314" text-anchor="end" fill="#FCA5A5" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">FAIL (1008)</text>
-      <text x="914" y="314" text-anchor="end" fill="#FCA5A5" font-size="9.4" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">$1.51/hr</text>
+      <text x="844" y="314" text-anchor="end" fill="#6EE7B7" font-size="9.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100% (10m)</text>
+      <text x="914" y="314" text-anchor="end" fill="#FCA5A5" font-size="9.4" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">$2.21/hr</text>
       <text x="954" y="314" text-anchor="middle" fill="#FCA5A5" font-size="9.2" font-weight="700">NO</text>
       <text x="1012" y="314" text-anchor="middle" fill="#FCA5A5" font-size="9.2" font-weight="700">CLOUD</text>
       <text x="1124" y="314" text-anchor="end" fill="#E89B63" font-size="9.1" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1.34s audio</text>
@@ -255,6 +255,6 @@
   <!-- Bottom summary banner -->
   <rect x="24" y="530" width="1112" height="44" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
   <text x="38" y="549" fill="#E5DCD5" font-size="10.8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Takeaway: <tspan fill="#F59E0B" font-weight="700">Dedicated MT</tspan> is ultra-fast (335-445ms) for plain text but fails custom prompts/ASR repair &amp; leaks zh-TW/echo traps; <tspan fill="#6EE7B7" font-weight="700">On-Device SA Cascade</tspan></text>
-  <text x="38" y="565" fill="#E5DCD5" font-size="10.8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">wins Realtime on accuracy (85-100%), 15m survival (100%), cost ($0.01-$0.09/hr vs $1.51-$3.45/hr S2S), CN reachability, and local audio privacy.</text>
+  <text x="38" y="565" fill="#E5DCD5" font-size="10.8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">wins Realtime on accuracy (85-100%), 15m survival (100%), cost ($0.01-$0.09/hr vs $2.21-$3.45/hr S2S), CN reachability, and local audio privacy.</text>
   <text x="24" y="594" fill="#857B74" font-size="9.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BEL-395 · 2026-12-17 · Dual blind judges (gpt-4.1-mini + qwen3-235b) + entity-check.js + zh-TW purity gate · bench/results/models/model-simul-v1.json · qualityPass=false</text>
 </svg>

@@ -169,11 +169,11 @@ function renderRealtimeBig3ParetoSvg(ledger) {
     {
       title: 'Dedicated S2S (gpt-rt-tr & gemini-4-tr)',
       shortPct: 40.0,
-      longPct: 45.8,
+      longPct: 58.3,
       shortLbl: 'Short: 30.0% (OAI) / 50.0% (Gem-4)',
-      longLbl: '10m linear: 66.7% (OAI) / 25% (Gem-4)',
+      longLbl: '10m linear: 66.7% (OAI) / 50%* (Gem-4)',
       accent: '#FB923C',
-      detail: 'True mid-sentence S2S, but 36-39x cost & weak quality',
+      detail: 'True mid-sentence S2S (*4/8 corr., 2/8 raw), 36-39x cost',
     },
   ];
 
@@ -284,11 +284,11 @@ function renderRealtimeBig3PitfallsSvg(ledger) {
       badge: 'SONIOX + GEMINI-4 + OPENAI-TR',
       badgeW: 204,
       badgeColor: '#A78BFA',
-      title: '5. Cantonese → Vietnamese & zh-TW 400',
+      title: '5. Cantonese → vi/th Mis-LID & zh-TW 400',
       bigStat: '3/4 Vendors Failed yue',
       bigSub: 'Soniox 0/10 · Gemini-4-Tr 1/10 · OpenAI-Tr 1/10',
       lines: [
-        '• All 3 mis-LID’d real HK Cantonese (yue-hk-02) as Vietnamese',
+        '• Soniox & OpenAI mis-LID’d yue-hk-02 as vi; Gem-4 → th/vi',
         '• Soniox & gpt-rt-translate API-reject zh-TW (100% SC leak)',
         '• Only gemini-live-1 passed Cantonese (70%); 2.1-mini 100% zh-TW',
       ],

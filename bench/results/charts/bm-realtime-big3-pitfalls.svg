@@ -59,10 +59,10 @@
       <rect x="42" y="410" width="204" height="18" rx="4" fill="#27211D" stroke="#A78BFA" stroke-width="0.8"/>
       <text x="50" y="422.5" fill="#A78BFA" font-size="8.8" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">SONIOX + GEMINI-4 + OPENAI-TR</text>
       <text x="486" y="423.5" text-anchor="end" fill="#A78BFA" font-size="12.2" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3/4 Vendors Failed yue</text>
-      <text x="42" y="447" fill="#F4EFEA" font-size="13.2" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">5. Cantonese → Vietnamese &amp; zh-TW 400</text>
+      <text x="42" y="447" fill="#F4EFEA" font-size="13.2" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">5. Cantonese → vi/th Mis-LID &amp; zh-TW 400</text>
       <text x="42" y="463" fill="#A89E96" font-size="9.6" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Soniox 0/10 · Gemini-4-Tr 1/10 · OpenAI-Tr 1/10</text>
       <line x1="42" y1="472" x2="486" y2="472" stroke="#2A231F" stroke-width="1"/>
-      <text x="42" y="490" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• All 3 mis-LID’d real HK Cantonese (yue-hk-02) as Vietnamese</text>
+      <text x="42" y="490" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Soniox &amp; OpenAI mis-LID’d yue-hk-02 as vi; Gem-4 → th/vi</text>
       <text x="42" y="509" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Soniox &amp; gpt-rt-translate API-reject zh-TW (100% SC leak)</text>
       <text x="42" y="528" fill="#D6CEC7" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">• Only gemini-live-1 passed Cantonese (70%); 2.1-mini 100% zh-TW</text>
     </g>
