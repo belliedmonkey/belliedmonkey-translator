@@ -33,7 +33,6 @@ import Registry from '../lib/registry.js';
 import SETTINGS_SCHEMA from '../store/schema.js';
 import * as FirstRun from './firstrun.js';
 import * as PackProgress from './pack-progress.js';
-import * as ASRQuota from './asr-quota.js';   // 识别语言名额的本机记忆（第 5 轮 A / 改稿 H）
 import * as MicPerm from './mic-permission.js';   // BEL-273：进听译前的麦克风权限状态机
 import * as TelemetrySession from './telemetry-session.js';   // BEL-223/225/226 的 launch_id/surface/gate
 import * as GrantFirstValue from './grant-first-value.js'; // BEL-342 陪跑停掉 / 离开收口
@@ -128,13 +127,7 @@ const listenModel = (() => {
     // BEL-326：系统识别包等待中的主文案、失败 pack_id / 原因，以及被冷却/上限挡住时
     // 要画在重试按钮上的倒计时。warmPacks 每次开始都重置这些一次性状态。
     waitingAsr: false, failedPackId: '', failedReason: '', retryGate: null,
-    // 第 5 轮 A7/A8：名额已满（独立于下载失败 / 网络问题的一类）。
-    // null | { need, max, reserved, pick, lastUsed, sheetOpen, restoring }
-    quotaFull: null,
   };
-  // 名额本机记忆（装过 / 最后使用）的缓存：同步路径（halt / 行小字）也要能算「最久没用」。
-  let quotaMemCache = { installed: {}, lastUsed: {} };
-  let quotaNeedCode = '';   // 撞 Code=11 时「想用而没名额」的那门，给 halt 拼卡片用
   // 听译页补包的轮次。切语言就加一，上一轮的回调不再写卡片。
   let warmJob = 0;
   let warmTail = Promise.resolve();
@@ -381,11 +374,9 @@ const listenModel = (() => {
           captureOn: sub ? s.subtitleCapture !== false : s.listenCapture !== false,
           mode: sub ? 'subtitle' : 'conv',
           lidEngine: s.lidEngine === 'whisper' ? 'whisper' : 'ecapa',
-          // BEL-19 E1 A 层：中文默认开（未存过 / true）；显式 false 关。
-          // 2026-11-28 起覆盖 App 的两个宿主（macOS + iOS）、两个 flavor（global + china）：
-          // 中国版 iOS / 中国版 Mac / 国际站 iOS 与国际站 Mac 同一条读时默认，不写 seed。
-          zhAsrE1Arm: ((isMacHost() || isIOSHost()) && s.zhAsrE1 !== false)
-            ? 'e1_b1' : 'sa',
+          // BEL-451：去 Apple SA 后全 12 语纯自托管离线转写，保留 asrPreferredPack 供高阶大包切换。
+          asrPreferredPack: String(s.asrPreferredPack || ''),
+          zhAsrE1Arm: 'e1_b1',
           lidThreshold: Number(s.lidThreshold) > 0 ? Number(s.lidThreshold) : 6,
           lidCpuOnly: s.lidCpuOnly === true,
           lidTrace: s.lidTrace === true,
@@ -516,7 +507,7 @@ const listenModel = (() => {
     if (!reason) return '';
     return reason === 'locale'
       ? t('listen_need_locale', '本机识别器不支持这门语言 —— 换一种语言试试')
-      : t('listen_need_os', '对话 · 实时字幕需要 iOS 26 / macOS 26');
+      : t('listen_need_os', '对话 · 实时字幕需要 iOS 16.4 / macOS 13.3');
   }
   let trackedNoLive = false;
   let gateRefreshSeen = false;
@@ -1765,99 +1756,8 @@ const listenModel = (() => {
   // 进听译页、以及听译里改语言，都在后台把缺的包补上。不改相位、不开麦、下完也不自己开始。
   // 切语言不等上一轮结束才排队：先撤掉还挂着的那次 ensureAssets（否则它的 waiter 会把下一轮的
   // stt-state 一起吃掉），进度立刻换成新的一门，再排队跑正文。
-  // ── 识别语言名额（第 5 轮 A7/A8/A9 / 改稿 H）──────────────────────────────
-  function quotaSnapshot() {
-    try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech.quota) return NativeSpeech.quota(); } catch (_) {}
-    return { max: 5, reserved: [] };
-  }
-  function quotaPairNow() {
-    return [C.baseCode(cfg && cfg.myLang), C.baseCode(cfg && cfg.otherLang)].filter(Boolean);
-  }
-  function quotaWhenText(code) {
-    const at = Number((quotaMemCache.lastUsed || {})[code]);
-    if (!Number.isFinite(at) || at <= 0) return t('firstrun_quota_never', '最久没用');
-    const days = Math.floor((Date.now() - at) / 86400000);
-    if (days >= 1) return t('firstrun_quota_days', '最久没用 · {n} 天前').replace('{n}', String(days));
-    return t('firstrun_quota_today', '今天用过');
-  }
-  // 名额满 ⇒ 挂起「让出一门并补回」卡片（独立于下载失败 / 网络问题）。
-  function setQuotaFull(need) {
-    const q = quotaSnapshot();
-    const pair = quotaPairNow();
-    const reserved = (q.reserved || []).filter(Boolean);
-    const pick = C.pickYield(reserved, pair, quotaMemCache.lastUsed) || '';
-    prep.quotaFull = { need: C.baseCode(need), max: q.max, reserved, pick, sheetOpen: false, restoring: false };
-    prep.running = false;
-    prep.stalled = false;
-    canvas.view('state');
-  }
-  function quotaView() {
-    const qf = prep.quotaFull;
-    if (!qf) return { shown: false, sheetShown: false };
-    const pair = quotaPairNow();
-    const need = C.baseCode(qf.need);
-    // BEL-216：卡是挂起态，但「还需要这门吗」要按**当下**的语言对与资产重算。
-    // 切回已缓存的语言（need 不在当前 pair）或 need 已装好 ⇒ 卡与 sheet 都不画。
-    if (pair.indexOf(need) < 0 || prep.assets.asr[need] === true) return { shown: false, sheetShown: false };
-    const rows = (qf.reserved || []).map((loc) => {
-      const code = C.baseCode(loc);
-      return { code, name: endonymOf(code), when: quotaWhenText(code), disabled: !C.canYield(code, pair), selected: qf.pick === code };
-    });
-    return {
-      shown: true,
-      need: qf.need,
-      needName: endonymOf(qf.need),
-      max: qf.max,
-      restoring: !!qf.restoring,
-      sheetShown: !!qf.sheetOpen,
-      rows,
-      pickName: endonymOf(qf.pick),
-      title: t('listen_quota_card_title', '还不能听 {lang}：识别语言已占满 {max} 门').replace('{lang}', endonymOf(qf.need)).replace('{max}', String(qf.max)),
-      sub: t('listen_quota_card_sub', '{lang} 装过，但名额让给了别的语言 —— 不是下载失败，跟网络也无关。').replace('{lang}', endonymOf(qf.need)),
-      btn: t('listen_quota_card_btn', '让出一门并补回'),
-      hint: t('listen_quota_card_hint', '约 1–2 秒 · 不用重新下载'),
-      sheetTitle: t('firstrun_quota_sheet_title', '识别语言已满 {max} 门').replace('{max}', String(qf.max)),
-      sheetLede: t('listen_quota_sheet_lede', '要用 {lang}，需要先让出一门。').replace('{lang}', endonymOf(qf.need)),
-      go: t('listen_quota_sheet_go', '让出 {yield} · 补回 {need}').replace('{yield}', endonymOf(qf.pick)).replace('{need}', endonymOf(qf.need)),
-      cancel: t('firstrun_quota_cancel', '取消'),
-    };
-  }
-  function quotaOpenSheet() { if (prep.quotaFull) { prep.quotaFull.sheetOpen = true; canvas.view('state'); } }
-  function quotaCloseSheet() { if (prep.quotaFull) { prep.quotaFull.sheetOpen = false; canvas.view('state'); } }
-  function quotaPick(code) {
-    if (!prep.quotaFull) return;
-    if (!C.canYield(code, quotaPairNow())) return;
-    prep.quotaFull.pick = C.baseCode(code);
-    canvas.view('state');
-  }
-  // A9：补回期间已就绪的一侧照常能说 —— 只动「需要的那门」，另一侧的状态不碰。
-  async function quotaYieldAndRestore() {
-    const qf = prep.quotaFull;
-    if (!qf || qf.restoring) return;
-    qf.restoring = true;
-    canvas.view('state');
-    try {
-      if (typeof NativeSpeech !== 'undefined' && NativeSpeech.releaseSlots) {
-        await NativeSpeech.releaseSlots([C.toLocale(qf.pick)]);
-      }
-      ASRQuota.markInstalled(quotaMemCache, [qf.pick]);   // 让出后仍是「装过」= 可补回
-      ASRQuota.saveInstalled(quotaMemCache);
-      prep.assets.asr[qf.pick] = false;                   // release 会把 .installed 打回 .supported
-    } catch (_) {}
-    const need = qf.need;
-    prep.quotaFull = null;
-    prep.assets.asr[need] = false;
-    canvas.view('state');
-    warmPacks();
-  }
-  // 记一次「这门被用于听译」（满员让出默认按它选）。
-  async function noteLangsUsed(codes) {
-    try {
-      const at = Date.now();
-      ASRQuota.noteUsed(quotaMemCache.lastUsed, codes, at);
-      for (const c of codes) { const b = C.baseCode(c); if (b) quotaMemCache.lastUsed[b] = at; }
-    } catch (_) {}
-  }
+  // BEL-451：纯自托管双包全 12 语零 5 名额限额，不再有「名额已满 / 让出一门」流程。
+  function quotaView() { return { shown: false, sheetShown: false }; }
 
   async function warmPacks() {
     // BEL-269：跳过包屏后，听译页的「进入即补包」必须停下来 —— 它没有用户手势，
@@ -1892,16 +1792,15 @@ const listenModel = (() => {
     const needAsr = langs.filter((c) => prep.assets.asr[c] !== true);
     const needLid = prep.assets.lid !== true;
     const needVad = prep.assets.vad !== true;
-    // BEL-362 P0-3：当前语言对的 ASR + LID + VAD 均已确认就绪且无名额卡时直接复用缓存，零重复探针。
-    if (!needAsr.length && !needLid && !needVad && !prep.quotaFull) {
+    // BEL-362 P0-3：当前语言对的 ASR + LID + VAD 均已确认就绪时直接复用缓存，零重复探针。
+    if (!needAsr.length && !needLid && !needVad) {
       prep.probed = true;
       prep.running = false;
       prep.stalled = false;
-      prep.quotaFull = null;
       canvas.view('state');
       return;
     }
-    const toProbeAsr = prep.quotaFull ? langs : needAsr;
+    const toProbeAsr = needAsr;
     try {
       const tasks = [];
       for (const code of toProbeAsr) {
@@ -1946,20 +1845,7 @@ const listenModel = (() => {
     canvas.view('state');
     const missingBase = !(prep.assets.lid && prep.assets.vad);
     const missingAsr = langs.filter((c) => !prep.assets.asr[c]);
-    if (!missingBase && !missingAsr.length) { prep.running = false; prep.stalled = false; prep.quotaFull = null; canvas.view('state'); return; }
-    // 第 5 轮 A7/A8：名额满、而且需要的那门不在系统预留里 ⇒ 不硬下（会撞 Code=11），
-    // 显示「名额已满」这张独立卡片，出路是「让出一门并补回」。已就绪的一侧照旧能说（A9）。
-    if (missingAsr.length) {
-      const q = quotaSnapshot();
-      const reserved = (q.reserved || []).map(C.baseCode);
-      const notReserved = missingAsr.filter((c) => reserved.indexOf(C.baseCode(c)) < 0);
-      if (notReserved.length && reserved.length >= q.max) {
-        try { quotaMemCache = await ASRQuota.readMemory(); } catch (_) {}
-        setQuotaFull(notReserved[0]);
-        return;
-      }
-    }
-    prep.quotaFull = null;
+    if (!missingBase && !missingAsr.length) { prep.running = false; prep.stalled = false; canvas.view('state'); return; }
     prep.running = true;
     prep.didDownload = true;
     prep.stalled = false;
@@ -2103,13 +1989,6 @@ const listenModel = (() => {
           packRetry.noteFailure('asr_' + bad.code, reason);
           prep.failedPackId = 'asr_' + bad.code;
           prep.failedReason = reason;
-          // A8：Code=11（原生协议码 'locales'）归「名额已满」，不按下载失败/网络说。
-          if (bad.reason === 'locales') {
-            try { quotaMemCache = await ASRQuota.readMemory(); } catch (_) {}
-            const bn = (bad.code && endonymOf(bad.code)) || '';
-            setQuotaFull(bn);
-            return;
-          }
           prep.stalled = true;
           prep.readyUntil = 0;
           canvas.view('state');
@@ -2178,7 +2057,6 @@ const listenModel = (() => {
       canvas.view('state');
       return;
     }
-    prep.quotaFull = null;   // 名额已满那张卡片有自己的出路（让出一门并补回）；重试先撤掉它
     prep.retryGate = null;
     if (prep.forCode) prep.assets.asr[prep.forCode] = false;
     prep.stalled = false;
@@ -2373,10 +2251,6 @@ const listenModel = (() => {
   function pttHintFor(chrome, lang) {
     if (chrome.hint === 'preparing') {
       const code = FirstRun.baseCode(lang);
-      // A7：这一侧正是「名额已满」想要的那门 ⇒ 小字说名额，不是「下载 0%」。
-      if (prep.quotaFull && prep.quotaFull.need === code) {
-        return t('listen_ptt_quota_full', '名额已满 · 让出一门才能用');
-      }
       // 百分比只属于正在下的那一门。另一侧不许借走上一门留下的 100。
       const pct = (prep.forCode && code === prep.forCode) ? (prep.pct || 0) : 0;
       // BEL-184: 没在真下（首帧 pct 尚为 0）就不报百分比，改说在检查语言包。
@@ -3091,38 +2965,29 @@ const listenModel = (() => {
       else if (kind === 'error') socketLost(ev.reason || '');
       else if (kind === 'close') { if (phase !== 'ended' && phase !== 'halted' && phase !== 'paused' && phase !== 'idle') socketLost(ev.reason || ''); }
     };
-    // BEL-19 E1 Debug 臂：会话开始读一次；关臂 ⇒ 不传模型清单，原生 ≡ 基线。
-    const e1Models = ((cfg && cfg.zhAsrE1Arm === 'e1_b1') && senseVoiceModel()) ? [senseVoiceModel()] : undefined;
+    // BEL-451：纯自托管离线识别清单（NativeSpeech 也会按 flavor 自动附齐，此处显式传入偏好大包）。
+    const preferredPack = (cfg && cfg.asrPreferredPack) ? String(cfg.asrPreferredPack) : undefined;
     if (!grokRoute) {
-      // 基线单路：开关关或本场无 th。开臂时只多传 E1 三键，其余参数不变。
       sock = NativeSpeech.sttOpen({
         locales,
         // 只有**模型断句路**才把静音定稿门槛设为 600ms（相对原生默认 400ms 抬高 200ms）。
         // 原生 final 因此更晚、更粗；行界仍由账本 + 模型断句决定。走旧路（Google / qwen-mt /
         // 降级）时不传 vadMs，两个模式都维持原生默认 400ms。
         vadMs,
-        // BEL-19 E1：Debug 臂；会话开始读一次（下一会话再生效）。关臂 ⇒ 不传 / sa，原生 ≡ 基线。
-        zhAsrE1Arm: (cfg && cfg.zhAsrE1Arm === 'e1_b1') ? 'e1_b1' : 'sa',
-        // 仅当本会话 locales 含 zh 时 lane=zh，否则工厂不会开 E1 臂
         lane: (locales || []).some((x) => String(x).toLowerCase().split(/[-_]/)[0] === 'zh') ? 'zh' : String((locales && locales[0]) || 'en'),
-        senseVoiceModels: e1Models,
+        preferredPack,
         // BEL-337：仅对话 / PTT 装原生 emit 闸；字幕不传（闸 off）。
         emitPolicy: (mode === 'conv') ? 'conv-stretch-gate' : undefined,
         onEvent,
       });
       return;
     }
-    // Grok 路：th 只开 Grok（**不再**进 stt-start），其余语言仍开原生。两个句柄合成一个 sock，
-    // PCM 转发给各方，close/cut 都调；事件共用同一个 onEvent，但 Grok 这一路带 source 标记 ——
-    // 它的失败只作用于自己（见上面 dropGrok）。
     const grokOnEvent = (kind, ev) => onEvent(kind, ev, 'grok');
     if (nativeLocales.length) {
       handles.push(NativeSpeech.sttOpen({
         locales: nativeLocales, vadMs, onEvent,
-        // E1 三键同样下发原生这一路（th 已剥给 Grok）；lane 按这一路的 locales 判。
-        zhAsrE1Arm: (cfg && cfg.zhAsrE1Arm === 'e1_b1') ? 'e1_b1' : 'sa',
         lane: (nativeLocales || []).some((x) => String(x).toLowerCase().split(/[-_]/)[0] === 'zh') ? 'zh' : String((nativeLocales && nativeLocales[0]) || 'en'),
-        senseVoiceModels: e1Models,
+        preferredPack,
         emitPolicy: (mode === 'conv') ? 'conv-stretch-gate' : undefined,
       }));
     }
@@ -3728,18 +3593,6 @@ const listenModel = (() => {
           const code = FirstRun.baseCode(loc);
           if (code && codes0.indexOf(code) < 0) codes0.push(code);
         }
-        // A7：名额满、且这门口还没占名额 ⇒ 不开下（Code=11 的来源），显示「名额已满」卡片。
-        const q0 = quotaSnapshot();
-        const reserved0 = (q0.reserved || []).map(C.baseCode);
-        const need0 = codes0.filter((c) => reserved0.indexOf(c) < 0);
-        if (need0.length && reserved0.length >= q0.max) {
-          try { quotaMemCache = await ASRQuota.readMemory(); } catch (_) {}
-          setQuotaFull(need0[0]);
-          phase = 'idle';
-          noteAsrFail('device', 'locales');
-          canvas.view('state');
-          return false;
-        }
         phase = 'downloading';
         const codes = codes0;
         const job = ++warmJob;
@@ -3765,13 +3618,6 @@ const listenModel = (() => {
         if (warmJob !== job) return false;
         const bad = dl.find((x) => !x.ok);
         if (bad) {
-          if (bad.reason === 'locales') {
-            // A8：Code=11 ⇒ 「名额已满」这张独立卡片（不是下载失败、也不是网络问题）。
-            try { quotaMemCache = await ASRQuota.readMemory(); } catch (_) {}
-            quotaNeedCode = bad.code || codes[0] || '';
-            if (phase === 'downloading') halt('device', 'locales');
-            return false;
-          }
           if (phase === 'downloading') halt('assets', bad.stalled ? 'timeout' : (bad.reason || 'download'));
           return false;
         }
@@ -3943,8 +3789,6 @@ const listenModel = (() => {
     }
     openSocket();
     canvas.view('state');
-    // 记「这门被用于听译」——满员时默认让出「最久没用」的那门按它算（改稿 H）。
-    try { noteLangsUsed([cfg && cfg.myLang, cfg && cfg.otherLang]); } catch (_) {}
     startedAt = now();
     await keepAliveOn();
     if (phase !== 'preparing') return;   // 等保活的这一拍里被停掉了
@@ -4078,10 +3922,6 @@ const listenModel = (() => {
     if (inc) inc.reset();
     clearPartials();
     const why1 = String(why || '').replace(/\s+/g, ' ').slice(0, 80);
-    // A8：Code=11（协议码 'locales'）是「名额已满」，独立卡片；不拼进下载失败那句。
-    if (why1 === 'locales') {
-      try { setQuotaFull(quotaNeedCode || (cfg && cfg.otherLang) || (cfg && cfg.myLang)); } catch (_) {}
-    }
     const grantCode = reason === 'grant' ? (why1 || 'auth') : '';
     const msg = reason === 'grant' ? (typeof TranslationCore !== 'undefined' ? TranslationCore.haltMessage(grantCode) : '')
       : reason === 'headphones' ? t('subtitle_bar_headphones', '听不到视频声音 · 摘下耳机用外放')
@@ -4782,8 +4622,6 @@ const listenModel = (() => {
     return null;
   }
   function pillView() {
-    // A7：名额已满是独立的一类，胶囊直接写它（不写成下载失败/网络）。
-    if (prep.quotaFull) return { text: t('listen_pill_quota_full', '名额已满'), live: false, quota: true };
     const early = prepPill();
     if (!session) return early;
     const ms = C.listenedMs(session, now());
@@ -4987,11 +4825,6 @@ const listenModel = (() => {
     if (!Object.keys(p).length) { canvas.view('mode'); return; }
     chrome.storage.local.set(p);
     cfg.myLang = video; cfg.otherLang = target; cfg.targetLang = target; cfg.lang = target;
-    // BEL-216 防御：字幕模式一般不设 quotaFull，但同一句清卡逻辑留着（切走后不再指向 need）。
-    if (prep.quotaFull) {
-      const need = C.baseCode(prep.quotaFull.need);
-      if (need && pairLangs().indexOf(need) < 0) { prep.quotaFull = null; prep.stalled = false; }
-    }
     if (swapped) note(t('listen_lang_swapped', '两边不能是同一种语言 — 已对调'), false);
     if (video !== prevVideo && session && sock && (phase === 'listening' || phase === 'preparing')) {
       langRevert = { video: prevVideo };
@@ -5022,12 +4855,6 @@ const listenModel = (() => {
     if (cfg) {
       cfg.myLang = mySelVal; cfg.targetLang = mySelVal;
       cfg.otherLang = otherSelVal; cfg.lang = otherSelVal;
-    }
-    // BEL-216：切走后「名额已满」卡指向的那门可能已不在当前语言对里 —— 立刻清掉挂起态。
-    // 放在 which 分支之前，my / other 两条都覆盖（my 的中段短路根本不走 warmPacks）。
-    if (prep.quotaFull) {
-      const need = C.baseCode(prep.quotaFull.need);
-      if (need && pairLangs().indexOf(need) < 0) { prep.quotaFull = null; prep.stalled = false; }
     }
     // 语言不下发给转写端（langs 恒为空数组，厂商自动检测），所以改语言**不重连**，
     // 只影响翻译方向与归属判断。已定稿的行不动 —— 要改用行尾的 ↔。
@@ -5248,8 +5075,6 @@ const listenModel = (() => {
       openSettingsAt = (id) => opts.openSettings(id);
     }
     firstEntryP = refreshEntry();
-    // 名额本机记忆（装过 / 最后使用）先读一次，供满员让出的默认选择用。
-    try { ASRQuota.readMemory().then((m) => { quotaMemCache = m || quotaMemCache; }); } catch (_) {}
     try {
       chrome.storage.onChanged.addListener((changes, area) => {
         if (area && area !== 'local') return;
@@ -5312,8 +5137,8 @@ const listenModel = (() => {
     toggle, flipRow, toggleShowRaw, openShow, closeShow, speakNow, speakShownRow, floatBtn,
     copyAll, langChange, noteTap, setAutoSpeak, setSubsCapture, setEphemeral,
     retryPacks, resetPackRetryAndRetry,
-    // 名额已满（第 5 轮 A7/A8/A9 / 改稿 H）：卡片、底部确认框、让出并补回
-    quotaView, quotaOpenSheet, quotaCloseSheet, quotaPick, quotaYieldAndRestore,
+    // BEL-451：零 5 名额限制，quotaView 恒返回空对象（保留导出避免外部只读探针报错）。
+    quotaView,
     // 收音（点一下开 / 停；改稿 D）；listen-view 的点击事件 → 状态机
     pttToggle, pttView,
     // BEL-273 方案 B：行内 hint / waiting / denied（不再有独立权限卡或「继续」）
@@ -5444,7 +5269,7 @@ const listenModel = (() => {
       // 当前 pair、挂起卡与已装资产、以及左格迁移的纯判据。
       cfgLangs: () => (cfg ? { myLang: cfg.myLang, otherLang: cfg.otherLang, targetLang: cfg.targetLang } : null),
       quotaState: () => ({
-        full: prep.quotaFull ? { need: prep.quotaFull.need, sheetOpen: !!prep.quotaFull.sheetOpen } : null,
+        full: null,
         asr: Object.assign({}, prep.assets.asr),
       }),
       videoLangOf: (v, target, picked) => videoLangOf(v, target, picked),

@@ -43,7 +43,7 @@ describe('EngineTest.device — 本机识别器的测试', () => {
     ok(err, '应当抛错');
     eq(err.code, 'device_unavailable');
     const text = E.format(null, err, T);
-    ok(/^✗/.test(text) && /iOS 26/.test(text), text);
+    ok(/^✗/.test(text) && /iOS 16\.4/.test(text), text);
     ok(!/device_/.test(text), '原始代码漏给了用户：' + text);
     ok(!/云端/.test(text), '2026-09-17 起没有云端实时引擎可选，不许再指人去「选一个云端实时引擎」：' + text);
   });

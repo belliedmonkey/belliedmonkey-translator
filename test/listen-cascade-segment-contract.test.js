@@ -410,9 +410,10 @@ describe('BEL-20 源码与效果门对表', () => {
     ok(!/定稿碎一点/.test(model));
     ok(!/更早进账本/.test(model));
     ok(/const vadMs = \(mode === 'conv' && segRoute === 'model'\) \? 600 : undefined/.test(model));
+    const e1Swift = read('app/native/e1-sensevoice.swift');
     ok(/\?\? 400/.test(swift));
-    ok(/payload\["range_quality"\] = "exact"/.test(swift));
-    ok(/payload\["range_quality"\] = "unavailable"/.test(swift));
+    ok(/"range_quality":\s*"exact"/.test(e1Swift), 'MTSelfHostedTranscriber final 必须标 range_quality = exact（样本索引精确区段）');
+    ok(/"range_quality":\s*"approx"/.test(e1Swift), 'MTSelfHostedTranscriber rolling draft partial 必须标 range_quality = approx');
     const intake = model.slice(model.indexOf('const intakeFinal'), model.indexOf('const vadMs'));
     const iDecide = intake.indexOf('C.intakeDecide');
     const iClear = intake.indexOf('delete partialBy[base]');

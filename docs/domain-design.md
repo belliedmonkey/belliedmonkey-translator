@@ -605,26 +605,31 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
          effective Jetsam ceiling). Runs **Pack A** (`SenseVoice-Small v4`, `~160 MB` zip /
          `239 MB` ONNX, `{zh, en, ja, ko}`) and **Pack B** (`Whisper-small v3` 12-lang full
          replay, `~195 MB` zip / `281 MiB` ONNX, `{th, ar, ru, fr, de, es, pt, it}` +
-         `{zh, en, ja, ko}` replay), plus optional opt-in enhanced packs (e.g., `Parakeet
-         TDT 0.6B v3` INT8 `~640 MB`) **only** after passing 6 GB physical-device Jetsam &
-         thermal gates. Enforces the **Single-Offline-ASR-in-RAM Invariant** (at most one
-         offline ASR recognizer loaded at a time, evicted on `didReceiveMemoryWarningNotification`).
+         `{zh, en, ja, ko}` replay). Enforces the **Single-Offline-ASR-in-RAM Invariant** (at
+         most one offline ASR recognizer loaded at a time, evicted on
+         `didReceiveMemoryWarningNotification`). `Parakeet TDT 0.6B v3` (`1.18 GB` measured
+         `phys_footprint`) is gated to `high_spec` (`≥ 8 GB`) by default until 6 GB 30-min
+         physical-device Jetsam soak passes.
          *(Legacy `< 5 GB` devices, if allowed to launch, MUST auto-fallback TTS from Kokoro
          `~490 MB` to system `AVSpeechSynthesizer` `~45 MB` to preserve ASR headroom.)*
       2. **`high_spec` (`iOS / iPadOS`, `RAM ≥ 8 GB` — e.g., iPhone 15 Pro+ / 16+ / M-series iPad Pro):**
-         unlocks optional high-accuracy large packs (`Parakeet TDT 0.6B v3` INT8 for 7 EU+EN
-         languages, and any future language pack demonstrating verified `≥ 3–5pp` WER/CER gain
-         under commercial-clean license) and relaxes single-pack reload eviction where RAM
-         headroom permits (`os_proc_available_memory()` guarded).
+         unlocks the optional EU large pack **`Parakeet TDT 0.6B v3` INT8** (`BEL-452`,
+         CC-BY-4.0, `465.6 MiB` download / `640.6 MiB` unpacked, `1.16–1.20 GB` `phys_footprint`,
+         verified 2026-12-19 on native `SherpaOnnxC 1.13.8`: `27×–36×` real-time, `0.0%` semantic
+         WER across all 6 EU langs `fr/de/es/it/pt/ru`, `6/6` silence guard pass, zero China
+         brand hits) for `{en, fr, de, es, it, pt, ru}` sessions.
       3. **`desktop_pro` (`macOS` Apple Silicon & `iPadOS` M-series `RAM ≥ 16 GB`):**
          **decoupled from iOS model selection** so desktop/pro hardware can run large-parameter
-         flagship on-device models to open a clear accuracy lead over standard mobile packs —
-         e.g. `Parakeet TDT 0.6B v3` (CC-BY-4.0, EU+EN), `Whisper-large-v3-turbo` (MIT,
-         INT8 `~1.04 GB`, 12 langs), and **per-language whitelisted** `Qwen3-ASR 0.6B / 1.7B`
-         (Apache-2.0, `sherpa-onnx 1.13.8` native `OfflineQwen3ASRModelConfig`; strictly
-         whitelisted only on languages verified hallucination-free — Thai remains routed to
-         Pack B / Whisper-turbo to prevent the `BEL-393` repetition loop). macOS `sherpa-onnx`
-         runs pure native Swift/C++ with zero Python sidecar dependency.
+         flagship on-device models: both **`Parakeet TDT 0.6B v3` INT8** (EU+EN) and the
+         unified 12-language flagship **`Qwen3-ASR 0.6B` INT8** (`BEL-453`, Apache-2.0,
+         `838.0 MiB` download / `941.3 MiB` unpacked, `1.70 GB` `phys_footprint`, `8.2×` RT @ 4T,
+         `6/6` silence guard pass, `0` `BEL-393` Thai/Arabic repeat loops verified on native
+         `SherpaOnnxC 1.13.8` — `th CER 2.8%`, `ar WER 7.5%`, `zh CER 5.2%`, `ja 0.0%`, `ko 1.2%`;
+         **MUST NOT** apply Whisper's 2× tail silence padding and stays capped to `max8s` VAD
+         segments). **`Whisper-large-v3-turbo` INT8 is explicitly rejected** after native
+         benchmarking (`0/5` silence guard hallucinations, `28.1%` ZH CER degradation, `6 tok/s`
+         truncation even with `max_tokens_per_second="24"`, `2.10–2.29 GB` `phys_footprint`).
+         macOS `sherpa-onnx` runs pure native Swift/C++ with zero Python sidecar dependency.
 
     - **(c) 12-Language Pairwise Routing & Unified Shared Audio Front-End (`BEL-450` / `BEL-451`):**
       All 66 unordered pairs over the 12-language whitelist (`build/langs.config.js`) route

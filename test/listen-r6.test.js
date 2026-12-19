@@ -56,39 +56,24 @@ describe('r6 ① 原生预录：识别器挂上之前的麦克风帧不许丢', 
   });
 });
 
-describe('r6 ③ 名额：已用从全部预留起算；探针不占；让出在重开后有效', () => {
-  test('占着 th 却没勾它：已用要算上 th，第 5 门就放不下', () => {
+describe('r6 ③ BEL-451 去 Apple SA 后彻底移除 5 语系统名额上限', () => {
+  test('历史纯函数 quotaSelectPlan 仍在 listen-core（向后兼容），但壳层与原生均不再受 5 门限制', () => {
     const plan = C.quotaSelectPlan({ selected: ['zh', 'en', 'ja', 'ko', 'fr'], reserved: ['zh', 'en', 'th'], installed: {}, max: 5 });
     deepEq(plan.keep, ['zh', 'en', 'ja', 'ko']);
     eq(plan.later.length, 1); eq(plan.later[0].code, 'fr'); eq(plan.later[0].nth, 6);
   });
-  test('一门都没占：照勾选顺序填满上限', () => {
-    const plan = C.quotaSelectPlan({ selected: ['zh', 'en', 'ja', 'ko', 'fr', 'de'], reserved: [], installed: {}, max: 5 });
-    deepEq(plan.keep, ['zh', 'en', 'ja', 'ko', 'fr']);
-    eq(plan.later[0].code, 'de');
+  test('原生 speech-bridge.swift 零 AssetInventory / 零 stt-release / 零 stt-quota', () => {
+    const sb = read('app/native/speech-bridge.swift');
+    ok(!/AssetInventory/.test(sb), 'speech-bridge 不得残留 AssetInventory');
+    ok(!/stt-release|stt-quota/.test(sb), 'speech-bridge 不得残留 stt-release / stt-quota');
+    ok(/MTAsrRouter\.supportedLocales/.test(sb), 'sttProbe 须直接返回自托管 12 语列表');
   });
-  const sb = read('app/native/speech-bridge.swift');
-  const probe = sb.slice(sb.indexOf('private func sttProbe'), sb.indexOf('private func sttAssets'));
-  test('探针不再登记预留，且每条出口之前都先还掉这次多占的', () => {
-    ok(!/noteReserved\(/.test(probe), '探针里不许 noteReserved（只有安装才占名额）');
-    ok(/let before = Set\(await AssetInventory\.reservedLocales/.test(probe), '探针前要读一次系统预留');
-    const emits = (probe.match(/self\.emit\(await self\.withQuota/g) || []).length;
-    const releases = (probe.match(/releaseProbeLeftovers\(before: before, keys: probedKeys\)/g) || []).length;
-    ok(emits >= 3 && releases >= emits, '每条带名额快照的出口之前都要先还（emit ' + emits + ' / release ' + releases + '）');
-  });
-  test('releaseExplicit 表里找不到时按短码去系统 reservedLocales 里找', () => {
-    const fn = sb.slice(sb.indexOf('static func releaseExplicit'), sb.indexOf('static func keyOf'));
-    ok(/for loc in await AssetInventory\.reservedLocales/.test(fn));
-  });
-  test('「装过」只记本 App 占着名额的（探针看到 .installed 不算）', () => {
+  test('首启包屏全量勾选无超额队列（later 恒空），无 packs-quota-over / ASRQuota', () => {
     const sm = read('src/app/shell-model.js');
-    ok(!/if \(packAsrByLang\[code\]\) ASRQuota\.markInstalled/.test(sm), '探针不许凭 .installed 直接记装过');
-    ok(/held\.indexOf\(code\) >= 0/.test(sm), '要按 NativeSpeech.quota().reserved 过滤');
-  });
-  test('首启就绪与下载只看放得下的那些（firstRunAsrLangs = plan.keep）', () => {
-    const sm = read('src/app/shell-model.js');
-    ok(/function firstRunAsrLangs\(s\) \{\s*return asrPlan\(\)\.keep;/.test(sm));
-    ok(/id="packs-quota-over"/.test(read('src/app/AppShell.jsx')), '改稿 H 第 1 张的超额提示块');
+    const shell = read('src/app/AppShell.jsx');
+    ok(!/ASRQuota/.test(sm), 'shell-model 不得再引用已删除的 ASRQuota');
+    ok(!/id="packs-quota-over"/.test(shell), 'AppShell 不得再展示 5 语超额提示块');
+    ok(/later:\s*\[\]/.test(sm), 'asrPlan().later 应恒为空数组');
   });
 });
 

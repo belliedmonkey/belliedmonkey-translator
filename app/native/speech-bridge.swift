@@ -1,141 +1,34 @@
-// app/native/speech-bridge.swift — 「对话 · 实时听译」本机路的原生一半（learning-design §9.6.1）：
-// 设备内置转写（iOS 26 / macOS 26 SpeechAnalyzer）+ 设备内置朗读（sherpa-onnx 离线模型，Piper）。
+// app/native/speech-bridge.swift — 「对话 · 实时听译」与「实时字幕」纯自托管端侧原生桥（BEL-451 / domain-design §2.4 规则 12）：
+// 全 12 语纯自托管离线转写（Pack A SenseVoice-Small v4 + Pack B Whisper-small v3 + 可选高阶大包，零 Apple SpeechAnalyzer / 零 5 名额限额 / iOS 16.4+ & macOS 13.3+）
+// + 设备内置离线朗读（Paradee Thai / Kokoro-zh-en / 系统 AVSpeech）。
 //
 // 同 audio-bridge.swift：不是工程成员，由 scripts/sync-app-assets.js 整块贴进 ViewController.swift。
 // 零文案纪律同样适用 —— 这里没有一个用户可见的字，状态与原因都是协议 id，文案在 JS/locale。
 //
 // ── 协议（app/native-speech.js 的 PROTOCOL 与这里逐字对表，npm test 钉住）──────────
-//   JS → 原生：stt-probe {locales} · stt-assets {locales} · stt-start {locales, vadMs?, vadLevel?, zhAsrE1Arm?, senseVoiceModels?, whisperAsrE1Arm?, whisperModels?} · stt-stop
+//   JS → 原生：stt-probe {locales, senseVoiceModels?, whisperModels?, req?} · stt-assets {locales, senseVoiceModels?, whisperModels?, pack?, req?}
+//             stt-start {locales, vadMs?, vadLevel?, senseVoiceModels?, whisperModels?, preferredPack?, emitPolicy?} · stt-stop · stt-cut
+//             hw-caps · asr-remove {pack}
 //             tts-probe {models} · tts-assets {models} · tts-speak {id, text, lang, rate?} · tts-stop
+//             lid-probe {models} · lid-assets {models} · lid-pause · lid-resume
 //             vad-probe {models} · vad-assets {models} · vad-reset {models, req}
-//   原生 → JS：stt-state {state: ready|unsupported|failed|ended, reason?, assets?}
-//             assets-progress {kind: stt|tts|lid|vad, locale, fraction, state: downloading|installed|failed|missing|unsupported}
-//             stt-partial {locale, text, conf} · stt-final {locale, text, conf, alts?, t0?, t1?, range_quality?}
+//             turn-probe {models} · turn-assets {models} · network
+//   原生 → JS：stt-state {state: ready|unsupported|failed|ended, reason?, assets?, supported?, hwCaps?, req?}
+//             hw-caps {platform, ramGB, tier, isAppleSilicon, availableDiskBytes?, packDiskBytes?}
+//             assets-progress {kind: stt|tts|lid|vad|turn, locale, fraction, state: downloading|installed|failed|missing|unsupported, reason?}
+//             stt-partial {locale, text, conf, seg_id, lane, kind, range_quality, asr_pack}
+//             stt-final {locale, text, conf, t0, t1, range_quality, seg_id, lane, kind, asr_pack}
 //             tts-state {state: ready|assets|failed, langs, reason?} · tts-start {id} · tts-end {id} · tts-failed {id, reason}
-//             lid-state {state: ready|assets|failed} · vad-state {state: ready|assets|failed, reason?}
-//             vad-reset-done {req}
-//
-// ── 音频从哪儿来 ───────────────────────────────────────────────────────────────
-// 不第二次装 tap。MTAudioBridge 的 micSink 把 inputNode 原生格式的缓冲交到这里，转成 analyzer 要的
-// 格式后喂两路识别器（我方 / 对方语言各一路，一个 locale 一路）。PCM 不过桥 —— 本机路里 JS 只收
-// mic-level。朗读的音频也留在原生：playerNode 按块调度，首块到即出声，PCM 永不回 JS。
-//
-// ── 为什么自己收口 ─────────────────────────────────────────────────────────────
-// 2026-09-12 实测：识别器的 final 是懒的时间片（停顿不收口，有声书 p90 14 s），所以这里用
-// RMS 静音检测（默认 400 ms）调 analyzer.finalize(through:)，停顿后整句 ≈0.4–0.9 s 到。
-// 句子切分不在这里做：final 串起来按标点切是 JS 的 sentenceCutter 的活。
+//             lid-state {state: ready|assets|failed} · vad-state {state: ready|assets|failed, reason?} · vad-reset-done {req}
+//             turn-state {state: ready|assets|failed, reason?} · network {kind}
 import WebKit
 import AVFoundation
-import Speech
 import CryptoKit
 import Network
 #if canImport(SherpaOnnx)
 import SherpaOnnx
 import SherpaOnnxC
 #endif
-
-/// 归一化到 Apple 转写器认的 locale（Apple 配方第一条，2026-10-02 真机实测）。
-/// 传短码（"en"）会抛 SFSpeechErrorDomain Code=4「Some modules are configured with an unsupported
-/// configuration.」—— 屏 2 的识别包于是永远装不上；归一化后是 "en-US" ✓。
-/// 归一化不到 ⇒ nil，调用方按 unsupported 处理（不让它走到抛错那一步）。
-///
-/// **2026-10-04 起问两台转写器**：Apple 在 iOS 26 给了第二个模块 `DictationTranscriber`，
-/// 它与 `SpeechTranscriber` 共用 `SpeechAnalyzer` 宿主，但语言集**更宽**（本机实测 54 门 ⊃ 45 门，
-/// 多出 th-TH / ru-RU / ar-SA / vi-VN / id-ID / tr-TR …）。只问前者时，泰语在听译页根本列不出来
-/// （45 门 ∩ 我们 12 门注册表 = 9 门 —— 与真机截图那 9 个语言完全吻合）。
-@available(iOS 26.0, macOS 26.0, *)
-func mtSpeechLocale(_ id: String) async -> Locale? {
-    await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: id))
-}
-
-@available(iOS 26.0, macOS 26.0, *)
-func mtDictationLocale(_ id: String) async -> Locale? {
-    await DictationTranscriber.supportedLocale(equivalentTo: Locale(identifier: id))
-}
-
-/// 这门语言该用哪台转写器：**能用窄的（SpeechTranscriber）就用窄的**
-/// （它是 Apple 的新模型，长文/对话场景更好），窄的不支持才落回 `DictationTranscriber`。
-/// 返回 nil = 两台都不认 ⇒ 调用方按 unsupported 处理。
-///
-/// **2026-10-04 真机（iOS 26.x）修正**：`SpeechTranscriber.supportedLocale(equivalentTo:)`
-/// 在 **iOS 26.x 上对「窄的那台并不支持」的语言也会归一化出一个 locale**（27.0 才改成回 nil）。
-/// 只信它，就会把泰/俄/阿错分给窄的那台 —— 而那台的 `AssetInventory.status` 是 `unsupported`
-/// ⇒ 整个探针回 `unsupported/locale` ⇒ 首页「对话/实时字幕」两个入口一起变灰。判据：必须真出现在
-/// `SpeechTranscriber.supportedLocales` 清单里才认窄的这台。
-///
-/// **2026-10-04 晚（#563 追踪，15 Pro/26.6.2 浮层数据）再修**：名单说支持 ≠ 资产说可用 ——
-/// 未就绪（未下载/元数据未同步）的模块会被 `AssetInventory` 报成 `.unsupported`，只看名单会把
-/// 「没下载好」误判成「语言不支持」，包屏随即藏掉「识别语言包」行、永远不去下它（死循环）。
-/// 所以两台**都**按资产状态问一遍，先用「资产不是 unsupported」的那台；都不行才返回原选
-/// （调用方按 status 报真因）。实测 26.6.2：`speechN=30 dictN=54`，泰语 `dictation installed`。
-@available(iOS 26.0, macOS 26.0, *)
-enum MTTranscriberKind { case speech, dictation }
-
-@available(iOS 26.0, macOS 26.0, *)
-func mtModuleUsable(_ kind: MTTranscriberKind, _ l: Locale) async -> Bool {
-    let st = await AssetInventory.status(forModules: [mtProbeModule(kind, l)])
-    if case .unsupported = st { return false }
-    return true
-}
-
-/// 这台引擎的资产**确实已装**（不是「支持但还要下」）。
-/// 第 4 轮（113 报告问题 2/4）：探针必须能分清「已装」与「支持未下」，否则「装好了却报缺」。
-@available(iOS 26.0, macOS 26.0, *)
-func mtModuleInstalled(_ kind: MTTranscriberKind, _ l: Locale) async -> Bool {
-    let st = await AssetInventory.status(forModules: [mtProbeModule(kind, l)])
-    if case .installed = st { return true }
-    return false
-}
-
-@available(iOS 26.0, macOS 26.0, *)
-func mtTranscriberFor(_ id: String) async -> (kind: MTTranscriberKind, locale: Locale)? {
-    let speechLocales = await SpeechTranscriber.supportedLocales
-    var speech: (MTTranscriberKind, Locale)? = nil
-    if let l = await mtSpeechLocale(id),
-       speechLocales.contains(where: { $0.identifier(.bcp47) == l.identifier(.bcp47) }) {
-        speech = (.speech, l)
-    }
-    let dict = await mtDictationLocale(id).map { (MTTranscriberKind.dictation, $0) }
-    // 第 4 轮（113 报告问题 2/4）：**资产已装的那台优先**。原来只挑「status != .unsupported」
-    // 的第一台，会在 Speech 只说支持、资产还没下时选中它，而 Dictation 那台早已 `.installed`
-    // ⇒ 探针报 missing、会话报 assets（真机「重开 1 秒就绪 / 点下载 2 秒就绪」的根）。
-    // 探针、下载、会话三处必须选同一台。
-    if let s = speech, await mtModuleInstalled(s.0, s.1) { return s }
-    if let d = dict, await mtModuleInstalled(d.0, d.1) { return d }
-    if let s = speech, await mtModuleUsable(s.0, s.1) { return s }
-    if let d = dict, await mtModuleUsable(d.0, d.1) { return d }
-    return speech ?? dict
-}
-
-/// 报给 JS 的「本机识别器支持哪些 locale」= **两台之并**（不写死，当场问设备）。
-@available(iOS 26.0, macOS 26.0, *)
-func mtSupportedLocalesUnion() async -> [String] {
-    let a = await SpeechTranscriber.supportedLocales.map { $0.identifier(.bcp47) }
-    let b = await DictationTranscriber.supportedLocales.map { $0.identifier(.bcp47) }
-    return Array(Set(a).union(b)).sorted()
-}
-
-/// 识别语言名额的快照（第 5 轮 A2/改稿 H）：上限**读系统**（`maximumReservedLocales`，不要写死 5），
-/// 已占的预留读 `reservedLocales`（SDK 里它是 **async** getter）。JS 侧据此画「已用 N / 上限」。
-@available(iOS 26.0, macOS 26.0, *)
-func mtQuotaSnapshot() async -> (max: Int, reserved: [String]) {
-    let max = AssetInventory.maximumReservedLocales
-    let locales = await AssetInventory.reservedLocales
-    let res = locales.map { $0.identifier(.bcp47) }.sorted()
-    return (max, res)
-}
-
-/// 给 `AssetInventory` 用的探针模块：按上面选出来的那台转写器造一个。
-/// （资产按**模块**管理，所以探测也得用同一种模块，否则读到的状态不是它真会用的那份。）
-@available(iOS 26.0, macOS 26.0, *)
-func mtProbeModule(_ kind: MTTranscriberKind, _ locale: Locale) -> any SpeechModule {
-    switch kind {
-    case .speech:
-        return SpeechTranscriber(locale: locale, preset: .transcription)
-    case .dictation:
-        return DictationTranscriber(locale: locale, preset: .progressiveLongDictation)
-    }
-}
 
 final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
 
@@ -144,7 +37,7 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
     static let channel = "mtSpeech"
 
     private weak var webView: WKWebView?
-    private var transcriber: AnyObject?          // MTDeviceTranscriber（iOS 26+ 才有，所以按 AnyObject 存）
+    private var transcriber: MTSelfHostedTranscriber?
     private var lockedPttLang: String? = nil     // BEL-370: PTT 激活侧语种，同步给 emitGate 防异侧串台覆盖
 #if !CHINA
     /// 泰语 Grok STT 原生鉴权 WebSocket 会话（req → 会话）。key 只活在这里，close/失败即清。
@@ -163,8 +56,10 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         ucc.add(self, name: MTSpeechBridge.channel)
         speech.emit = { [weak self] in self?.emit($0) }
         system.emit = { [weak self] in self?.emit($0) }
+#if canImport(SherpaOnnx)
         MTDeviceLid.shared.emit = { [weak self] in self?.emit($0) }
         MTDeviceVad.shared.emit = { [weak self] in self?.emit($0) }
+#endif
         MTDeviceSmartTurn.shared.emitState = { [weak self] state, reason in
             var msg: [String: Any] = ["type": "turn-state", "state": state]
             if let r = reason, !r.isEmpty { msg["reason"] = r }
@@ -178,7 +73,7 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         // BEL-455：后台异步回收残留 .staging-* 临时目录，不阻塞主线程。
         DispatchQueue.global(qos: .utility).async {
             let appSup = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            let roots = ["mt-tts", "mt-lid", "mt-vad", "mt-smart-turn", "mt-sensevoice", "mt-whisper", "mt-asr-packs"]
+            let roots = ["mt-tts", "mt-lid", "mt-vad", "mt-smart-turn", "mt-sensevoice", "mt-whisper", "mt-parakeet", "mt-qwen3-asr", "mt-asr-packs"]
                 .map { appSup.appendingPathComponent($0, isDirectory: true) }
             MTStoragePreflight.gcOrphanStaging(in: roots)
         }
@@ -207,7 +102,7 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         defer { MTPerfSpans.end(_sp, meta: type) }
 #endif
         switch type {
-        case "stt-probe":  sttProbe(locales: strings(body["locales"]), req: (body["req"] as? String) ?? "")
+        case "stt-probe":  sttProbe(body)
         case "diag-audio":
             // §0.4.1 诊断录音（2026-10-06）：JS 武装/收尾。文本 sidecar 只随音频包走。
             if let on = body["on"] as? Int, on == 1,
@@ -216,8 +111,9 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             } else {
                 MTDiagAudio.shared.disarm(sidecar: (body["sidecar"] as? String) ?? "")
             }
-        case "stt-assets": sttAssets(locales: strings(body["locales"]), req: (body["req"] as? String) ?? "")
-        case "stt-release": sttRelease(locales: strings(body["locales"]))
+        case "stt-assets": sttAssets(body)
+        case "hw-caps":    emitHwCaps()
+        case "asr-remove": asrRemove(pack: (body["pack"] as? String) ?? "")
         case "stt-start":  sttStart(body)
         case "stt-stop":   sttStop()
 #if !CHINA
@@ -238,36 +134,39 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
                 }
             }
         case "tts-assets": speech.download(models: body["models"])
+#if canImport(SherpaOnnx)
         case "lid-probe":  MTDeviceLid.shared.probe(models: body["models"])
         case "lid-assets": MTDeviceLid.shared.install(models: body["models"])
         // 按住说 / 点一下（2026-10-08）：**这一句的语言由人指定**，语种判定整个让开。
-        // 两条消息都回一条 `lid-paused`（进 DiagLog 与 __mtTest.rec()，P 组靠它断言）。
         case "lid-pause":
             let locked = body["lang"] as? String
             lockedPttLang = locked
-            if #available(iOS 26.0, macOS 26.0, *) {
-                if let w = transcriber as? MTE1WhisperB1Transcriber { w.setLockedLang(locked) }
-                else if let dt = transcriber as? MTDeviceTranscriber { dt.setLockedLang(locked) }
-            }
+            transcriber?.setLockedLang(locked)
             MTDeviceLid.shared.pause()
         case "lid-resume":
             lockedPttLang = nil
-            if #available(iOS 26.0, macOS 26.0, *) {
-                if let w = transcriber as? MTE1WhisperB1Transcriber { w.setLockedLang(nil) }
-                else if let dt = transcriber as? MTDeviceTranscriber { dt.setLockedLang(nil) }
-            }
+            transcriber?.setLockedLang(nil)
             MTDeviceLid.shared.resume()
         // 松手 / 结束锁定时**立刻收口这一句**（不等 400ms 静音检测）—— 按住说的时间由人控制。
         case "stt-cut":
-            if #available(iOS 26.0, macOS 26.0, *) {
-                if let e1 = transcriber as? MTE1B1Transcriber { e1.cut() }
-                else if let w = transcriber as? MTE1WhisperB1Transcriber { w.cut() }
-                else if let dt = transcriber as? MTDeviceTranscriber { dt.cut() }
-            }
+            transcriber?.cut()
         case "vad-probe":   MTDeviceVad.shared.probe(models: body["models"])
         case "vad-assets":  MTDeviceVad.shared.install(models: body["models"])
         // BEL-327：手动「删掉本地候选再下」的一次性出口（JS 侧限额，见 pack-unit.js）。
         case "vad-reset":   MTDeviceVad.shared.resetCandidate(models: body["models"], req: (body["req"] as? String) ?? "")
+#else
+        case "lid-probe":   emit(["type": "lid-state", "state": "unsupported", "reason": "runtime"])
+        case "lid-pause":
+            let locked = body["lang"] as? String
+            lockedPttLang = locked
+            transcriber?.setLockedLang(locked)
+        case "lid-resume":
+            lockedPttLang = nil
+            transcriber?.setLockedLang(nil)
+        case "stt-cut":
+            transcriber?.cut()
+        case "vad-probe":   emit(["type": "vad-state", "state": "unsupported", "reason": "runtime"])
+#endif
         // BEL-415B：端侧 12 语语义轮次检测（Smart Turn BM12，缺包/卸载时静默回退 BEL-408 标准静默窗）。
         case "turn-probe":  MTDeviceSmartTurn.shared.probe(models: body["models"])
         case "turn-assets": MTDeviceSmartTurn.shared.install(models: body["models"])
@@ -281,23 +180,40 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
 
     private func strings(_ v: Any?) -> [String] { (v as? [Any])?.compactMap { $0 as? String } ?? [] }
 
-    /// 给一条消息带上名额快照（第 5 轮 A2）：上限与已占的预留都由系统当场报，JS 不写死。
-    @available(iOS 26.0, macOS 26.0, *)
-    private func withQuota(_ d: [String: Any]) async -> [String: Any] {
-        var m = d
-        let q = await mtQuotaSnapshot()
-        m["maxReserved"] = q.max
-        m["reserved"] = q.reserved
-        return m
+    /// 硬件分档 + 磁盘空间快照（BEL-449 / BEL-455，异步读取磁盘不阻塞主线程）。
+    private func emitHwCaps() {
+        let caps = MTHardwareCaps.current()
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let appSup = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            let avail = MTStoragePreflight.availableBytes(at: appSup)
+            var sizes: [String: Int64] = [:]
+#if canImport(SherpaOnnx)
+            sizes[MTAsrPackKind.packASenseVoice.rawValue] = MTE1SenseVoice.shared.diskBytes()
+            sizes[MTAsrPackKind.packBWhisper.rawValue] = MTE1Whisper.shared.diskBytes()
+            sizes[MTAsrPackKind.euParakeet.rawValue] = MTE1Parakeet.shared.diskBytes()
+            sizes[MTAsrPackKind.flagshipQwen3.rawValue] = MTE1Qwen3Asr.shared.diskBytes()
+#endif
+            var msg = caps.toDictionary(availableDiskBytes: avail, packDiskBytes: sizes)
+            msg["type"] = "hw-caps"
+            self?.emit(msg)
+        }
     }
 
-    /// 显式让出名额（第 5 轮 A5：「让出一门并补回」）。释放后回一条 `stt-quota`（不碰当前会话）。
-    private func sttRelease(locales: [String]) {
-        guard #available(iOS 26.0, macOS 26.0, *) else { return }
-        Task {
-            _ = await MTDeviceTranscriber.releaseExplicit(locales)
-            let q = await mtQuotaSnapshot()
-            self.emit(["type": "stt-quota", "maxReserved": q.max, "reserved": q.reserved])
+    /// 设置页一键删除指定端侧 ASR 模型包并回传最新磁盘快照（BEL-455）。
+    private func asrRemove(pack: String) {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+#if canImport(SherpaOnnx)
+            if pack == MTAsrPackKind.packASenseVoice.rawValue {
+                MTE1SenseVoice.shared.removeInstalled()
+            } else if pack == MTAsrPackKind.packBWhisper.rawValue {
+                MTE1Whisper.shared.removeInstalled()
+            } else if pack == MTAsrPackKind.euParakeet.rawValue {
+                MTE1Parakeet.shared.removeInstalled()
+            } else if pack == MTAsrPackKind.flagshipQwen3.rawValue {
+                MTE1Qwen3Asr.shared.removeInstalled()
+            }
+#endif
+            self?.emitHwCaps()
         }
     }
 
@@ -317,158 +233,159 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         }.resume()
     }
 
-    // MARK: - 转写
+    // MARK: - 转写（纯自托管 12 语，零 Apple SpeechAnalyzer / 零 5 名额限额 / iOS 16.4+ & macOS 13.3+）
 
-    private func sttProbe(locales: [String], req: String = "") {
-        guard #available(iOS 26.0, macOS 26.0, *) else {
-            emit(["type": "stt-state", "state": "unsupported", "reason": "os", "req": req]); return
-        }
+    private func sttProbe(_ body: [String: Any]) {
+        let locales = strings(body["locales"])
+        let req = (body["req"] as? String) ?? ""
+        let svModels = body["senseVoiceModels"]
+        let whModels = body["whisperModels"]
+        let caps = MTHardwareCaps.current()
+
         Task.detached(priority: .userInitiated) { [weak self] in
             guard let self else { return }
 #if DEBUG
             let _sp = MTPerfSpans.begin("speech.sttProbe")
-            defer { MTPerfSpans.end(_sp, meta: locales.joined(separator: ",")) }
+            defer { MTPerfSpans.end(_sp) }
 #endif
-            guard SpeechTranscriber.isAvailable else {
-                self.emit(["type": "stt-state", "state": "unsupported", "reason": "os", "req": req]); return
-            }
-            // 本机识别器支持的 locale 清单（2026-09-17，2026-10-04 起取两台的并集）：
-            // JS 侧据此只列支持的语言 —— 清单由设备当场报，不写死。
-            let supported = await mtSupportedLocalesUnion()
+#if canImport(SherpaOnnx)
+            let supported = MTAsrRouter.supportedLocales
+            let packAOk = MTE1SenseVoice.shared.isInstalled(models: svModels)
+            let packBOk = MTE1Whisper.shared.isInstalled(models: whModels)
             var allInstalled = true
-            var enginePicks: [String] = []   // 诊断（§0.4.1，2026-10-06）：每门语言实际选了哪台识别器
-                                             // （st=SpeechTranscriber 窄引擎 / dt=DictationTranscriber）——
-                                             // 「混对会话把好引擎拖回旧引擎」的量化数据
-            // 探针不占名额（r6）：见 `releaseProbeLeftovers`。每条出口之前都先还。
-            let probedKeys = Set(locales.map { MTDeviceTranscriber.keyOf($0) })
-            let before = Set(await AssetInventory.reservedLocales.map { $0.identifier(.bcp47) })
+            var enginePicks: [String] = []
+            var events: [[String: Any]] = []
             for id in locales {
-                // 归一化（2026-10-02）：短码 "en" 是不受支持的配置 ⇒ 先归一化成 "en-US"。
-                // 2026-10-04：窄的不支持就落回 DictationTranscriber（泰语/俄语/阿拉伯语靠它）。
-                guard let pick = await mtTranscriberFor(id) else {
-                    await MTDeviceTranscriber.releaseProbeLeftovers(before: before, keys: probedKeys)
-                    self.emit(["type": "assets-progress", "kind": "stt", "locale": id, "fraction": 0, "state": "unsupported", "req": req])
-                    self.emit(await self.withQuota(["type": "stt-state", "state": "unsupported", "reason": "locale", "supported": supported, "req": req]))
+                guard MTAsrRouter.isSupportedLocale(id) else {
+                    let ev1: [String: Any] = ["type": "assets-progress", "kind": "stt", "locale": id, "fraction": 0, "state": "unsupported", "req": req]
+                    let ev2: [String: Any] = ["type": "stt-state", "state": "unsupported", "reason": "locale", "supported": supported, "req": req]
+                    let batch = events + [ev1, ev2]
+                    await MainActor.run { [weak self] in
+                        for msg in batch { self?.emit(msg) }
+                    }
                     return
                 }
-                enginePicks.append((pick.kind == .dictation ? "dt:" : "st:") + id)
-                let t = mtProbeModule(pick.kind, pick.locale)
-                let st = await AssetInventory.status(forModules: [t])
-                switch st {
-                case .unsupported:
-                    await MTDeviceTranscriber.releaseProbeLeftovers(before: before, keys: probedKeys)
-                    self.emit(["type": "assets-progress", "kind": "stt", "locale": id, "fraction": 0, "state": "unsupported", "req": req])
-                    self.emit(await self.withQuota(["type": "stt-state", "state": "unsupported", "reason": "locale", "supported": supported, "req": req]))
-                    return
-                case .installed:
-                    self.emit(["type": "assets-progress", "kind": "stt", "locale": id, "fraction": 1, "state": "installed", "req": req])
-                default:
+                let base = MTAsrRouter.baseCode(id)
+                let isPackA = MTAsrRouter.packALangs.contains(base)
+                let ok = isPackA ? packAOk : packBOk
+                enginePicks.append((isPackA ? "sv:" : "wh:") + id)
+                if ok {
+                    events.append(["type": "assets-progress", "kind": "stt", "locale": id, "fraction": 1, "state": "installed", "req": req])
+                } else {
                     allInstalled = false
-                    self.emit(["type": "assets-progress", "kind": "stt", "locale": id, "fraction": 0, "state": "missing", "req": req])
+                    events.append(["type": "assets-progress", "kind": "stt", "locale": id, "fraction": 0, "state": "missing", "req": req])
                 }
             }
-            await MTDeviceTranscriber.releaseProbeLeftovers(before: before, keys: probedKeys)
-            self.emit(await self.withQuota(["type": "stt-state", "state": "ready", "assets": allInstalled ? "installed" : "missing", "supported": supported, "engines": enginePicks, "req": req]))
+            let appSup = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            let avail = MTStoragePreflight.availableBytes(at: appSup)
+            let sizes: [String: Int64] = [
+                MTAsrPackKind.packASenseVoice.rawValue: MTE1SenseVoice.shared.diskBytes(),
+                MTAsrPackKind.packBWhisper.rawValue: MTE1Whisper.shared.diskBytes(),
+                MTAsrPackKind.euParakeet.rawValue: MTE1Parakeet.shared.diskBytes(),
+                MTAsrPackKind.flagshipQwen3.rawValue: MTE1Qwen3Asr.shared.diskBytes(),
+            ]
+            events.append([
+                "type": "stt-state",
+                "state": "ready",
+                "assets": allInstalled ? "installed" : "missing",
+                "supported": supported,
+                "engines": enginePicks,
+                "hwCaps": caps.toDictionary(availableDiskBytes: avail, packDiskBytes: sizes),
+                "req": req,
+            ])
+            let finalBatch = events
+            await MainActor.run { [weak self] in
+                for msg in finalBatch { self?.emit(msg) }
+            }
+#else
+            await MainActor.run { [weak self] in
+                self?.emit(["type": "stt-state", "state": "unsupported", "reason": "sherpa_unavailable", "req": req])
+            }
+#endif
         }
     }
 
-    private func sttAssets(locales: [String], req: String = "") {
-        guard #available(iOS 26.0, macOS 26.0, *) else {
-            emit(["type": "stt-state", "state": "unsupported", "reason": "os", "req": req]); return
-        }
-        Task {
-            for id in locales {
-                // 归一化（2026-10-02）：短码会让 assetInstallationRequest 抛 SFSpeechErrorDomain Code=4。
-                // 2026-10-04：窄的不支持就落回 DictationTranscriber（泰语等靠它）。
-                guard let pick = await mtTranscriberFor(id) else {
-                    self.emit(["type": "assets-progress", "kind": "stt", "locale": id, "fraction": 0, "state": "unsupported", "req": req])
-                    self.emit(await self.withQuota(["type": "stt-state", "state": "unsupported", "reason": "locale", "req": req]))
-                    return
+    private func sttAssets(_ body: [String: Any]) {
+        let locales = strings(body["locales"])
+        let req = (body["req"] as? String) ?? ""
+        let svModels = body["senseVoiceModels"]
+        let whModels = body["whisperModels"]
+        let pkModels = body["parakeetModels"]
+        let qwModels = body["qwen3Models"]
+        let explicitPack = (body["pack"] as? String).flatMap { MTAsrPackKind(rawValue: $0) }
+
+        Task { [weak self] in
+            guard let self else { return }
+#if canImport(SherpaOnnx)
+            let packs: [MTAsrPackKind] = explicitPack.map { [$0] } ?? MTAsrRouter.requiredDefaultPacks(for: locales)
+            for pack in packs {
+                let targetLocales: [String] = locales.filter { loc in
+                    let b = MTAsrRouter.baseCode(loc)
+                    return (pack == .packASenseVoice) ? MTAsrRouter.packALangs.contains(b) : MTAsrRouter.packBOnlyLangs.contains(b)
                 }
-                // 第 5 轮 A1：安装请求占用的名额同样登记，才能在第 6 门时被显式让出。
-                MTDeviceTranscriber.noteReserved(id, pick.locale)
-                let t = mtProbeModule(pick.kind, pick.locale)
-                // 诊断（2026-10-02）：真机上识别资产装不上时，屏上只剩「没动静」——这里把当场读到的
-                // 状态与硬件可用性报出去，JS 会把它显示在超时那行。
-                let st0 = await AssetInventory.status(forModules: [t])
-                let supportedIds = await mtSupportedLocalesUnion()
-                // 系统里早已装好（听写 / Siri 下过）就别先报一次 missing·0% —— 界面会闪一下假进度（r6）。
-                var already = false
-                if case .installed = st0 { already = true }
-                self.emit(["type": "assets-progress", "kind": "stt", "locale": id, "fraction": already ? 1 : 0, "state": already ? "installed" : "missing", "req": req,
-                           "status": String(describing: st0), "ready": SpeechTranscriber.isAvailable, "supported": supportedIds.contains(id)])
+                let notifyLocales = targetLocales.isEmpty ? (locales.isEmpty ? [pack.rawValue] : [locales[0]]) : targetLocales
+                var lastEmit = 0.0
                 do {
-                    guard let installment = try await AssetInventory.assetInstallationRequest(supporting: [t]) else {
-                        self.emit(["type": "assets-progress", "kind": "stt", "locale": id, "fraction": 1, "state": "installed", "req": req]); continue
-                    }
-                    let p = installment.progress
-                    let watcher = Task {
-                        while !Task.isCancelled {
-                            let f = p.fractionCompleted
-                            self.emit(["type": "assets-progress", "kind": "stt", "locale": id, "fraction": f, "state": "downloading", "req": req,
-                                       "total": p.totalUnitCount, "completed": p.completedUnitCount])
-                            try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    let onProgress: (Double) -> Void = { [weak self] frac in
+                        let now = Date().timeIntervalSince1970
+                        guard frac >= 1.0 || now - lastEmit >= 0.25 else { return }
+                        lastEmit = now
+                        for loc in notifyLocales {
+                            self?.emit(["type": "assets-progress", "kind": "stt", "locale": loc, "fraction": frac, "state": "downloading", "req": req])
                         }
                     }
-                    try await installment.downloadAndInstall()
-                    watcher.cancel()
-                    self.emit(["type": "assets-progress", "kind": "stt", "locale": id, "fraction": 1, "state": "installed", "req": req])
+                    switch pack {
+                    case .packASenseVoice:
+                        try await MTE1SenseVoice.shared.installAsync(models: svModels, progress: onProgress)
+                    case .packBWhisper:
+                        try await MTE1Whisper.shared.installAsync(models: whModels, progress: onProgress)
+                    case .euParakeet:
+                        try await MTE1Parakeet.shared.installAsync(models: pkModels, progress: onProgress)
+                    case .flagshipQwen3:
+                        try await MTE1Qwen3Asr.shared.installAsync(models: qwModels, progress: onProgress)
+                    }
+                    for loc in notifyLocales {
+                        self.emit(["type": "assets-progress", "kind": "stt", "locale": loc, "fraction": 1, "state": "installed", "req": req])
+                    }
                 } catch {
-                    self.emit(["type": "assets-progress", "kind": "stt", "locale": id, "fraction": 0, "state": "failed", "reason": mtPrepareCode(error), "req": req])
-                    // fail fast（2026-10-02）：以前这里直接 return，JS 只能干等满 120 s 超时（屏上只剩
-                    // 「没动静」，真因不可见）；补一条带 assets 的 stt-state 立刻唤醒它，错误当场显示。
-                    self.emit(await self.withQuota(["type": "stt-state", "state": "ready", "assets": "missing", "req": req]))
+                    let code = mtdlCode(error)
+                    for loc in notifyLocales {
+                        self.emit(["type": "assets-progress", "kind": "stt", "locale": loc, "fraction": 0, "state": "failed", "reason": code, "req": req])
+                    }
+                    self.emit(["type": "stt-state", "state": "ready", "assets": "missing", "reason": code, "req": req])
                     return
                 }
             }
-            self.emit(await self.withQuota(["type": "stt-state", "state": "ready", "assets": "installed", "req": req]))
+            self.emit(["type": "stt-state", "state": "ready", "assets": "installed", "supported": MTAsrRouter.supportedLocales, "req": req])
+#else
+            self.emit(["type": "stt-state", "state": "unsupported", "reason": "sherpa_unavailable", "req": req])
+#endif
         }
     }
 
     private func sttStart(_ body: [String: Any]) {
-        // 旧的一路**静默**停掉：`ended` 是 `stt-stop` 的回执，在 start 里回一条会被刚开的新会话
-        // 当成「自己结束了」（页面在会话进行中被 reload、或原生里还挂着上一场的 transcriber 时，
-        // 下一个 start 就会把自己立刻打回 halted/socket）。
+        // 旧的一路静默停掉：`ended` 仅作 `stt-stop` 的回执，不在新 start 里误发。
         mtStopCurrentTranscriber(announce: false)
-        guard #available(iOS 26.0, macOS 26.0, *) else {
-            emit(["type": "stt-state", "state": "unsupported", "reason": "os"]); return
-        }
         let locales = strings(body["locales"])
         guard !locales.isEmpty else { emit(["type": "stt-state", "state": "failed", "reason": "locales"]); return }
         let vadMs = (body["vadMs"] as? Double) ?? 400
         let vadLevel = (body["vadLevel"] as? Double) ?? 0.012
-        // BEL-19 E1：唯一分叉 RecognizerFactory（SPEC-E1）。Release 下 resolveArm 恒 sa。
-        let arm = RecognizerFactory.resolveArm(body["zhAsrE1Arm"] as? String)
-        let laneRaw = (body["lane"] as? String) ?? locales.first ?? "zh"
-        let lane = laneRaw.split(separator: "-").first.map(String.init)?.lowercased() ?? "zh"
         let emitPolicy = body["emitPolicy"] as? String
-        // BEL-413 Wave 1.2B：Pack B Whisper 8-Lang（默认 sa；显式 e1_whisper_b1 且会话含 8 门目标语时启用，
-        // 纯 Pack A 语对如 zh↔en 不命中 targetLangs，自动落回下方 RecognizerFactory.make）。
-        let whisperArm = MTE1WhisperFactory.resolveArm(body["whisperAsrE1Arm"] as? String)
-        if let w = MTE1WhisperFactory.makeIfEligible(arm: whisperArm, locales: locales,
-                                                     vadMs: vadMs, vadLevel: vadLevel,
-                                                     whisperModels: body["whisperModels"],
-                                                     emitPolicy: emitPolicy) {
-            w.emit = { [weak self] in self?.emit($0) }
-            w.setLockedLang(lockedPttLang)
-            transcriber = w
-            w.start()
-            return
-        }
-        let runner = RecognizerFactory.make(lane: lane, arm: arm, locales: locales,
-                                            vadMs: vadMs, vadLevel: vadLevel,
-                                            senseVoiceModels: body["senseVoiceModels"],
-                                            emitPolicy: emitPolicy)
-        if let e1 = runner as? MTE1B1Transcriber {
-            e1.emit = { [weak self] in self?.emit($0) }
-            transcriber = e1
-            e1.start()
-        } else if let t = runner as? MTDeviceTranscriber {
-            t.emit = { [weak self] in self?.emit($0) }
-            t.setLockedLang(lockedPttLang)
-            transcriber = t
-            t.start()
-        }
+        let preferredPack = (body["preferredPack"] as? String).flatMap { MTAsrPackKind(rawValue: $0) }
+        let runner = MTSelfHostedTranscriber(
+            locales: locales,
+            vadMs: vadMs,
+            vadLevel: vadLevel,
+            senseVoiceModels: body["senseVoiceModels"],
+            whisperModels: body["whisperModels"],
+            parakeetModels: body["parakeetModels"],
+            qwen3Models: body["qwen3Models"],
+            preferredPack: preferredPack,
+            emitPolicy: emitPolicy)
+        runner.emit = { [weak self] in self?.emit($0) }
+        runner.setLockedLang(lockedPttLang)
+        transcriber = runner
+        runner.start()
     }
 
     private func sttStop() {
@@ -479,11 +396,7 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
     private func mtStopCurrentTranscriber(announce: Bool) {
         guard let t = transcriber else { return }
         transcriber = nil
-        if #available(iOS 26.0, macOS 26.0, *) {
-            if let e1 = t as? MTE1B1Transcriber { e1.stop() }
-            else if let w = t as? MTE1WhisperB1Transcriber { w.stop() }
-            else if let dt = t as? MTDeviceTranscriber { dt.stop() }
-        }
+        t.stop()
         if announce { emit(["type": "stt-state", "state": "ended"]) }
     }
 
@@ -1062,7 +975,7 @@ final class MTUtteranceFinalizer {
 // without embedding filler-word dictionaries (zero-copy gate forbids those literals here).
 // BEL-20 PLAN-v8 + 实现补遗：en 路纯标点塌陷（punct 硬拒）的受控 partial 补救、
 // 2000 ms 定段上限初值、会话级独立 enEmitted 重叠防护（R1-R17 含 B15）、E0 / R0 生命周期。
-@available(iOS 26.0, macOS 26.0, *)
+// BEL-454：无 iOS 26 依赖，原生下探至 iOS 16.4 / macOS 13.3。
 final class MTDeviceEmitGate {
     private let holdMs: Double
     private let rescueSettleMs: Double
@@ -1709,364 +1622,7 @@ final class MTDeviceEmitGate {
     }
 }
 
-// MARK: - 设备内置转写（SpeechAnalyzer）
-
-@available(iOS 26.0, macOS 26.0, *)
-final class MTDeviceTranscriber {
-    var emit: (([String: Any]) -> Void)?
-    /// E1 B1：把 16 kHz PCM 旁路给 SV-VAD（不改 SA / LID 门行为）。
-    var pcm16Tap: (([Float]) -> Void)?
-    private let locales: [String]
-    private let vadMs: Double
-    private let vadLevel: Double
-    /// BEL-337：`conv-stretch-gate` = 对话/PTT 原生 emit 闸；其它/空 = 基线直发。
-    private let emitPolicy: String
-    private let emitGate: MTDeviceEmitGate?
-    private var analyzer: SpeechAnalyzer?
-    private var continuation: AsyncStream<AnalyzerInput>.Continuation?
-    private var readers: [String: Task<Void, Never>] = [:]     // locale → reader
-    /// locale ↔ 引擎 **成对**带出（混装后下标不再等于 locales 的下标）。
-    private enum Mod { case speech(SpeechTranscriber); case dictation(DictationTranscriber) }
-    private var converter: AVAudioConverter?
-    private var format: AVAudioFormat?
-    private var fed: Int64 = 0
-    /// BEL-408: Silero VAD primary + adaptive noise-floor fallback + soft/hard utterance cap (PIT-61).
-    private let finalizer: MTUtteranceFinalizer
-    private var stopped = false
-    /// BEL-346 (B-16): 同一 locale 重复发出同文定稿（含 finalize 后时间戳微移/邻接/短窗重复）时在原生侧去重（不丢修订稿或真实复述）。
-    private let lastFinalLock = NSLock()
-    private var lastFinalByLocale: [String: (t0: Int, t1: Int, norm: String, at: Double)] = [:]
-
-    init(locales: [String], vadMs: Double, vadLevel: Double, emitPolicy: String? = nil,
-         sharedEmitGate: MTDeviceEmitGate? = nil) {
-        self.locales = locales; self.vadMs = vadMs; self.vadLevel = vadLevel
-        self.finalizer = MTUtteranceFinalizer(vadMs: vadMs, vadLevel: vadLevel)
-        let policy = (emitPolicy ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        self.emitPolicy = policy
-        // 契约与 app/listen-core.js 的 makeDeviceEmitGate / deviceEmitDecide 对齐；
-        // 夹具真源：test/fixtures/bel337-device-emit-decide.json（JS 单测钉死）。
-        // sharedEmitGate：E1 注入同一闸实例，供 SA deliver 与 SV onSvSegment 共享 peer 窗。
-        if let shared = sharedEmitGate {
-            self.emitGate = shared
-        } else {
-            self.emitGate = (policy == "conv-stretch-gate") ? MTDeviceEmitGate(holdMs: 0.6) : nil
-        }
-    }
-
-    /// BEL-337：E1 SV 就绪出口复用**同一** emitGate（不得另建独立闸）。
-    func offerEmit(_ payload: [String: Any], emit: @escaping ([String: Any]) -> Void) {
-        if let gate = emitGate {
-            gate.offer(payload, emit: emit)
-        } else {
-            emit(payload)
-        }
-    }
-
-    /// E1 stop：先用外层 emit 冲闸，再清 sa.emit，避免共享闸里 SV hold 误走 routeSaEvent。
-    func flushEmitGate(emit: @escaping ([String: Any]) -> Void) {
-        emitGate?.flush(emit: emit)
-        emitGate?.cancel()
-    }
-
-    /// 进程内**已经 reserve 过的 locale**（短码 → Locale）。
-    /// Apple 对每个 App 有硬上限：超过就抛 `SFSpeechErrorDomain Code=11 "Too many allocated
-    /// locales, 5 maximum."` —— 2026-10-07 真机批 28：来回切语言之后点「开始听」就炸
-    /// （每次 `stt-start` 都新建一个 transcriber，旧那一对的 locale **从来没释放过**）。
-    /// 规矩：**每次 start 之前先把不再用的释放掉，只留当前这一对**。
-    private static let heldLock = NSLock()
-    private static var held: [String: Locale] = [:]        // 会话（makeModule）占的
-    private static var reserved: [String: Locale] = [:]    // 探针/安装占的（第 5 轮 A1）
-    private static func heldKey(_ code: String) -> String {
-        String(code.lowercased().split(separator: "-").first ?? "")
-    }
-    /// 释放 `want` 之外的（**必须在建新模块之前调**：新模块自己也要占名额，先腾位置）。
-    /// 只动**会话**占的那一份：探针/安装占的那些归「让出一门」（`releaseExplicit`），
-    /// 在这里顺手放掉会把已就绪的语言打回 .supported（第 5 轮 A1 的硬约束）。
-    static func releaseUnused(_ want: [String]) async {
-        let keep = Set(want.map { heldKey($0) })
-        heldLock.lock()
-        let drop = held.filter { !keep.contains($0.key) }
-        for k in drop.keys { held[k] = nil }
-        heldLock.unlock()
-        for (_, loc) in drop { _ = await AssetInventory.release(reservedLocale: loc) }
-    }
-    static func noteHeld(_ code: String, _ locale: Locale) {
-        heldLock.lock(); held[heldKey(code)] = locale; heldLock.unlock()
-    }
-    /// 探针/安装碰过的 locale（第 5 轮 A1）：登记，好让「让出一门」能精确释放它。
-    static func noteReserved(_ code: String, _ locale: Locale) {
-        heldLock.lock(); reserved[heldKey(code)] = locale; heldLock.unlock()
-    }
-    /// 显式让出名额（改稿 H）：从两张表里取 locale，调用 `AssetInventory.release(reservedLocale:)`。
-    /// 返回真正释放的短码。**只在用户确认让出时调** —— 成功路径上释放会把 .installed 打回 .supported。
-    static func releaseExplicit(_ want: [String]) async -> [String] {
-        let keys = Set(want.map { heldKey($0) })
-        heldLock.lock()
-        var drop: [String: Locale] = [:]
-        for (k, v) in held where keys.contains(k) { drop[k] = v; held[k] = nil }
-        for (k, v) in reserved where keys.contains(k) { drop[k] = v; reserved[k] = nil }
-        heldLock.unlock()
-        // 两张表只在本进程里有；App 重开之后它们是空的，而系统仍记着上次的预留（r6）。
-        // 表里找不到的按短码去系统的 reservedLocales 里找，否则「让出一门」在重开后什么也没放掉。
-        for loc in await AssetInventory.reservedLocales {
-            let k = heldKey(loc.identifier(.bcp47))
-            if keys.contains(k), drop[k] == nil { drop[k] = loc }
-        }
-        for (_, loc) in drop { _ = await AssetInventory.release(reservedLocale: loc) }
-        return Array(drop.keys).sorted()
-    }
-    static func keyOf(_ code: String) -> String { heldKey(code) }
-    /// 探针**不占名额**（1.19.4 r6）：查状态时系统可能顺手给这门语言记一份预留 —— 那样光是打开
-    /// 包屏看一眼，「已用 N」就涨了（系统里早就有听写模型的用户最明显）。探针前后各读一次系统
-    /// 预留，这次探针新多出来的、又不是会话正在用的，当场还回去。探针前就占着的一份不动
-    /// （那是用户装过的，放掉会把 .installed 打回 .supported）。
-    static func releaseProbeLeftovers(before: Set<String>, keys: Set<String>) async {
-        heldLock.lock(); let inUse = Set(held.keys); heldLock.unlock()
-        for loc in await AssetInventory.reservedLocales {
-            let id = loc.identifier(.bcp47)
-            let k = heldKey(id)
-            guard !before.contains(id), keys.contains(k), !inUse.contains(k) else { continue }
-            _ = await AssetInventory.release(reservedLocale: loc)
-        }
-    }
-    /// 此刻我们登记着的预留（诊断/测试读；系统真值仍以 `AssetInventory.reservedLocales` 为准）。
-    static func reservedKeys() -> [String] {
-        heldLock.lock(); defer { heldLock.unlock() }
-        return Array(Set(held.keys).union(reserved.keys)).sorted()
-    }
-
-    func start() {
-        Task {
-            // 先释放不再用的 locale（上限 5 个；见 `releaseUnused` 的注释）。
-            await MTDeviceTranscriber.releaseUnused(locales)
-            // 2026-10-06（#570 / §9.6.1.2）：**每种语言各按自己的引擎定，不再整体降级。**
-            // 旧规则「只要有一门需要 DictationTranscriber，整个会话都用它」会把 zh 从更准的
-            // SpeechTranscriber 拖走，而 Dictation 不报置信度 ⇒ 中泰会话里错语言那一路（泰语路把
-            // 中文硬解成泰文）既过文字系、又无置信度可判，直接成为一行假译（真机 94 号）。
-            // 现在两种模块混装在**同一个** SpeechAnalyzer 里（它收的就是 `[any SpeechModule]`，
-            // 而读取本来就是「每模块一个 reader」），Speech 那一路拿回置信度，交给 JS 的跨语言
-            // 仲裁（listen-core 的 makeFinalArbiter）用。
-            var mods: [any SpeechModule] = []
-            var pairs: [(String, Mod)] = []
-            for id in locales {
-                guard let m = await makeModule(id) else {
-                    emit?(["type": "stt-state", "state": "failed", "reason": lastModuleFail]); return
-                }
-                pairs.append(m); mods.append(module(m))
-            }
-            guard let fmt = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: mods) else {
-                emit?(["type": "stt-state", "state": "failed", "reason": "format"]); return
-            }
-            let (stream, cont) = AsyncStream<AnalyzerInput>.makeStream()
-            let an = SpeechAnalyzer(inputSequence: stream, modules: mods, options: nil,
-                                    analysisContext: AnalysisContext(), volatileRangeChangedHandler: nil)
-            do { try await an.prepareToAnalyze(in: fmt) } catch {
-                // **不要把系统原文送出去**（协议规矩：reason 是 id，人话由 JS 拼）。这条真机上
-                // 长这样：`Error Domain=SFSpeechErrorDomain Code=11 "Too many allocated locales,
-                // 5 maximum."` —— 而界面把它拼进「离线模型下载失败：…多半是网络问题」（误报）。
-                emit?(["type": "stt-state", "state": "failed", "reason": mtPrepareCode(error)]); return
-            }
-            if stopped { return }
-            analyzer = an; continuation = cont; format = fmt
-            for (id, m) in pairs { startReader(id, m) }
-            MTAudioBridge.shared.micSink = { [weak self] buf in self?.feed(buf) }
-            emit?(["type": "stt-state", "state": "ready"])
-        }
-    }
-
-    /// 上一次 `makeModule` 失败的原因，**分两种**（2026-10-07 真机批 28：以前一律说「不支持」，
-    /// 而实测 probe 会回 `{ok:true, assets:"missing"}` —— 设备**说支持**、只是**识别包没装好**）：
-    ///   `locale` = 设备根本不支持这门语言（两台转写器都不认）
-    ///   `assets` = 支持，但资产不是 `.installed`（没下载 / 正在下 / 装不上）
-    private var lastModuleFail = "locale"
-
-    /// 这门语言该用哪个模块（能窄的用窄的）；建不出来 ⇒ nil（原因见 `lastModuleFail`）。
-    private func makeModule(_ id: String) async -> (String, Mod)? {
-        guard let p = await mtTranscriberFor(id) else { lastModuleFail = "locale"; return nil }
-        MTDeviceTranscriber.noteHeld(id, p.locale)   // 记下「这个 locale 被我们占着」（见 releaseUnused）
-        switch p.kind {
-        case .speech:
-            let t = SpeechTranscriber(locale: p.locale, transcriptionOptions: [],
-                                      reportingOptions: [.volatileResults, .fastResults, .alternativeTranscriptions],
-                                      attributeOptions: [.audioTimeRange, .transcriptionConfidence])
-            let st = await AssetInventory.status(forModules: [t])
-            guard st == .installed else { lastModuleFail = (st == .unsupported ? "locale" : "assets"); return nil }
-            return (id, .speech(t))
-        case .dictation:
-            let t = DictationTranscriber(locale: p.locale, preset: .progressiveLongDictation)
-            let st = await AssetInventory.status(forModules: [t])
-            guard st == .installed else { lastModuleFail = (st == .unsupported ? "locale" : "assets"); return nil }
-            return (id, .dictation(t))
-        }
-    }
-    private func module(_ m: (String, Mod)) -> any SpeechModule {
-        switch m.1 { case .speech(let t): return t; case .dictation(let t): return t }
-    }
-    /// 给一路起 reader（`deliver` 拿置信度、`deliverDictation` 没有）。
-    private func startReader(_ id: String, _ m: Mod) {
-        guard readers[id] == nil else { return }
-        readers[id] = Task { [weak self] in
-            do {
-                switch m {
-                case .speech(let t): for try await r in t.results { self?.deliver(id, r) }
-                case .dictation(let t): for try await r in t.results { self?.deliverDictation(id, r) }
-                }
-            } catch {
-                self?.emit?(["type": "stt-state", "state": "failed", "reason": mtPrepareCode(error)])
-            }
-        }
-    }
-
-    private func deliver(_ locale: String, _ r: SpeechTranscriber.Result) {
-        var n = 0, sum = 0.0
-        for run in r.text.runs { if let c = run.transcriptionConfidence { sum += c; n += 1 } }
-        // 只用于 LID 的轻量修正（2026-10-08 用户拍板 ③）：告诉它每一路吐了多少条 partial、
-        // 以及 final 的 conf。**不改识别行为**，也不上屏。
-        MTDeviceLid.shared.noteText(locale: locale, isFinal: r.isFinal,
-                                    conf: n > 0 ? sum / Double(n) : -1, text: String(r.text.characters))
-        var payload: [String: Any] = [
-            "type": r.isFinal ? "stt-final" : "stt-partial",
-            "locale": locale,
-            "text": String(r.text.characters),
-            "conf": n > 0 ? sum / Double(n) : -1,
-        ]
-        if r.isFinal {
-            let t0 = Int(r.range.start.seconds * 1000)
-            let t1 = Int(r.range.end.seconds * 1000)
-            let norm = String(r.text.characters).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-            let nowAt = ProcessInfo.processInfo.systemUptime
-            if !norm.isEmpty {
-                lastFinalLock.lock()
-                let prev = lastFinalByLocale[locale]
-                let sameText = (prev?.norm == norm)
-                let bothTs = (t1 > t0) && ((prev?.t1 ?? 0) > (prev?.t0 ?? 0))
-                let tsClose = bothTs && t0 <= (prev?.t1 ?? 0) + 500
-                let clearlyLater = bothTs && t0 >= (prev?.t1 ?? 0) + 1000
-                let recentLong = sameText && prev != nil && (nowAt - prev!.at) <= 2.5 && norm.count >= 8 && !clearlyLater
-                let isDup = sameText && (tsClose || recentLong)
-                if !isDup { lastFinalByLocale[locale] = (t0, t1, norm, nowAt) }
-                lastFinalLock.unlock()
-                if isDup { return }
-            }
-            payload["alts"] = r.alternatives.dropFirst().prefix(3).map { String($0.characters) }
-            payload["t0"] = t0
-            payload["t1"] = t1
-            payload["range_quality"] = "exact"
-            // BEL-337：对话 emit 闸 —— 对手/纯标点/异脚本在进入 _fromNative 前不发出。
-            if let gate = emitGate {
-                gate.offer(payload) { [weak self] kept in self?.emit?(kept) }
-                return
-            }
-        } else if let gate = emitGate {
-            // BEL-20 PLAN-v8 接口 4：流式局部结果喂入 emitGate 作 P0 快照（不改对页面发出的 stt-partial）。
-            gate.notePartial(locale: locale, text: String(r.text.characters))
-        }
-        emit?(payload)
-    }
-
-    /// 落回 `DictationTranscriber` 的会话走这一条（2026-10-04）。
-    /// 与 `deliver` 的差别是**它没有 audioTimeRange / 置信度**（那两样是 SpeechTranscriber 的属性），
-    /// 所以这条 final 标 `range_quality=unavailable`，不编造 t0/t1。语言能力优先。
-    private func deliverDictation(_ locale: String, _ r: DictationTranscriber.Result) {
-        var payload: [String: Any] = [
-            "type": r.isFinal ? "stt-final" : "stt-partial",
-            "locale": locale,
-            "text": String(r.text.characters),
-            "conf": -1,
-        ]
-        if r.isFinal {
-            // Dictation 无可靠 t0/t1：不能做 sameStretch；至少纯标点 + script 闸（range_unavailable）。
-            payload["range_quality"] = "unavailable"
-            payload["range_unavailable"] = true
-            payload["dictation"] = true
-            if let gate = emitGate {
-                gate.offer(payload) { [weak self] kept in self?.emit?(kept) }
-                return
-            }
-        }
-        emit?(payload)
-    }
-
-    /// 由 MTAudioBridge 的 tap 线程调用：转格式、喂 analyzer、顺手做静音检测。
-    private func feed(_ buffer: AVAudioPCMBuffer) {
-        // §9.6.1.3：同一段麦克风 PCM 顺手喂语种识别。**先过 VAD**（silero）——「这段是不是人在说话」
-        // 由它判，只有真语音才累计进 LID（真泰语多人对谈实测：演播室背景乐 + 多人交叠时，LID 的判词
-        // 会在十几门语言之间乱跳，判错一次就让错语言那一路的定稿上屏）。拿不到 VAD ⇒ 退回能量门。
-        let rms = MTAudioBridge.rms(buffer)
-        var sileroSpeech: Bool? = nil
-        var pcm16: [Float]? = nil
-        if let pcm = MTDeviceLid.shared.pcm16(buffer) {
-            pcm16 = pcm
-            let speech = MTDeviceVad.shared.accept(pcm, fallback: rms > vadLevel)
-            sileroSpeech = MTDeviceVad.shared.lastSileroSignal
-            MTDeviceLid.shared.feed(pcm, speech: speech)
-            pcm16Tap?(pcm)   // E1：SV 定稿前 VAD（与 LID 门分离）
-        }
-        guard !stopped, let fmt = format, let cont = continuation, let an = analyzer else { return }
-        if converter == nil || converter!.inputFormat != buffer.format {
-            converter = AVAudioConverter(from: buffer.format, to: fmt)   // 路由切换后格式会变：懒重建
-        }
-        guard let conv = converter else { return }
-        let cap = AVAudioFrameCount(Double(buffer.frameLength) * fmt.sampleRate / buffer.format.sampleRate) + 16
-        guard let out = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: cap) else { return }
-        var consumed = false
-        var err: NSError?
-        conv.convert(to: out, error: &err) { _, status in
-            if consumed { status.pointee = .noDataNow; return nil }
-            consumed = true; status.pointee = .haveData; return buffer
-        }
-        guard err == nil, out.frameLength > 0 else { return }
-        cont.yield(AnalyzerInput(buffer: out, bufferStartTime: CMTime(value: fed, timescale: CMTimeScale(fmt.sampleRate))))
-        fed += Int64(out.frameLength)
-        let dtMs = Double(buffer.frameLength) / buffer.format.sampleRate * 1000.0
-        let step = finalizer.step(rms: rms, dtMs: dtMs, fed: fed, sileroSpeech: sileroSpeech)
-        if let cut = MTDeviceSmartTurn.shared.observe(pcm16: pcm16, dtMs: dtMs, fed: fed, sileroSpeech: sileroSpeech, step: step, finalizer: finalizer) {
-            let through = CMTime(value: cut, timescale: CMTimeScale(fmt.sampleRate))
-            Task { try? await an.finalize(through: through) }
-            MTDeviceLid.shared.finish()   // 同一句结束：判一次语言（与识别器 finalize 同时刻）
-        }
-    }
-
-    /// **立刻收口**（按住说松手 / 退出锁定时由 JS 调 `stt-cut`）：不等 400ms 静音检测。
-    /// 与停顿收口走同一段：切点用当前 `fed` —— 松手那一刻就是这句的结束。没有话音就什么都不做
-    /// （P-06：按住/锁定后没出声，不该落行）。
-    func setLockedLang(_ lang: String?) {
-        emitGate?.setLockedLang(lang)
-    }
-
-    func cut() {
-        // BEL-370: 点停/换边先冲出挂起的 emitGate 补救候选（如 2s 塌陷补救），避免 450ms 后 pause() 关 sock 丢句。
-        emitGate?.flush { [weak self] kept in self?.emit?(kept) }
-        guard !stopped, let an = analyzer, let f = format,
-              let at = MTDeviceSmartTurn.shared.manualCut(fed: fed, finalizer: finalizer) else { return }
-        let through = CMTime(value: at, timescale: CMTimeScale(f.sampleRate))
-        Task { try? await an.finalize(through: through) }
-        MTDeviceLid.shared.finish()
-    }
-
-    func stop() {
-        stopped = true
-        finalizer.reset()
-        lastFinalLock.lock()
-        lastFinalByLocale = [:]
-        lastFinalLock.unlock()
-        emitGate?.flush { [weak self] kept in self?.emit?(kept) }
-        emitGate?.cancel()
-        pcm16Tap = nil
-        MTAudioBridge.shared.micSink = nil
-        MTDeviceLid.shared.reset()   // 会话结束：丢掉没判完的那半句
-        MTDeviceVad.shared.reset()
-        MTDeviceSmartTurn.shared.reset()
-        continuation?.finish()
-        let an = analyzer
-        analyzer = nil; continuation = nil
-        let rs = Array(readers.values); readers = [:]
-        Task {
-            if let an { await an.cancelAndFinishNow() }
-            for r in rs { r.cancel() }
-        }
-    }
-}
+// MARK: - 设备内置转写已迁至 MTSelfHostedTranscriber（app/native/e1-sensevoice.swift，BEL-451）
 
 // MARK: - 设备内置朗读（sherpa-onnx 离线模型）
 
@@ -2166,7 +1722,8 @@ final class MTDeviceSpeech {
     func download(models v: Any?) {
         let list = parse(v)
         for m in list { models[m.lang] = m }
-        Task {
+        Task { [weak self] in
+            guard let self else { return }
             for m in list where !installed(m) {
                 let d = root.appendingPathComponent(m.dir, isDirectory: true)
                 var done = 0
@@ -2180,13 +1737,14 @@ final class MTDeviceSpeech {
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
                         let before = done
                         var lastEmit = 0.0
-                        let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { [weak self] frac in
+                        let emitFn = self.emit
+                        let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { frac in
                             // ≤ 4 次/秒：每个字节回调都过桥会把主线程淹掉
                             let now = Date().timeIntervalSince1970
                             guard now - lastEmit >= 0.25 else { return }
                             lastEmit = now
                             let fraction = (Double(before) + frac * Double(f.size)) / Double(total)
-                            DispatchQueue.main.async { self?.emit?(["type": "assets-progress", "kind": "tts", "locale": m.lang, "fraction": fraction, "state": "downloading"]) }
+                            DispatchQueue.main.async { emitFn?(["type": "assets-progress", "kind": "tts", "locale": m.lang, "fraction": fraction, "state": "downloading"]) }
                         }
                         do {
                             try MTStreamHash.verifyFile(tmp, expectedSha256: f.sha256, expectedSize: Int64(f.size))
@@ -2202,8 +1760,7 @@ final class MTDeviceSpeech {
                             do {
                                 try MTStreamArchive.extract(fileAt: tmp, archiveName: f.path, into: stage)
                                 FileManager.default.createFile(atPath: stage.appendingPathComponent(".installed-" + f.sha256.lowercased()).path, contents: Data())
-                                if FileManager.default.fileExists(atPath: d.path) { try? FileManager.default.removeItem(at: d) }
-                                try FileManager.default.moveItem(at: stage, to: d)
+                                try self.commitStagingDir(stage, dest: d)
                                 try? FileManager.default.removeItem(at: tmp)
                             } catch {
                                 try? FileManager.default.removeItem(at: stage)
@@ -2229,8 +1786,8 @@ final class MTDeviceSpeech {
                 }
                 emit?(["type": "assets-progress", "kind": "tts", "locale": m.lang, "fraction": 1, "state": "installed"])
             }
-            let langs = models.values.filter { installed($0) }.map { $0.lang }.sorted()
-            emit?(["type": "tts-state", "state": "ready", "langs": langs])
+            let langs = self.models.values.filter { self.installed($0) }.map { $0.lang }.sorted()
+            self.emit?(["type": "tts-state", "state": "ready", "langs": langs])
         }
     }
 
@@ -2243,6 +1800,13 @@ final class MTDeviceSpeech {
     }
 
     private func loadedLangs() -> [String] { models.values.filter { installed($0) }.map { $0.lang }.sorted() }
+
+    private func commitStagingDir(_ stage: URL, dest: URL) throws {
+        if FileManager.default.fileExists(atPath: dest.path) {
+            try? FileManager.default.removeItem(at: dest)
+        }
+        try FileManager.default.moveItem(at: stage, to: dest)
+    }
 
     private func prepareBox(id: String, sampleRate: Double) -> MTSpeechChunkBox? {
         let player: AVAudioPlayerNode
@@ -2903,16 +2467,8 @@ private func mtdlRetryable(_ error: Error) -> Bool {
     }
 }
 
-/// 识别器装配失败 ⇒ **协议码**。`SFSpeechErrorDomain Code=11` 是「locale 分配超上限」（每 App 5 个），
-/// 与网络无关 —— 真机上被拼进「离线模型下载失败…多半是网络问题」是误报（2026-10-07 批 28）。
-private func mtPrepareCode(_ error: Error) -> String {
-    let e = error as NSError
-    if e.domain == "SFSpeechErrorDomain", e.code == 11 { return "locales" }
-    return "analyzer"
-}
-
 /// 下载失败 ⇒ **协议码**（不是文案、也不是系统原文）。人话由 JS 用既有 i18n 键拼。
-private func mtdlCode(_ error: Error) -> String {
+func mtdlCode(_ error: Error) -> String {
     // BEL-327：下载闸门自己的归因（http / sha）优先。非 2xx / 非模型正文 = http；
     // 声明大小不符 / 短响应 = sha（既有 hash 分桶）。
     if let gate = error as? MTModelGateFailure { return gate.protocolCode }
@@ -2982,7 +2538,20 @@ final class MTDeviceLid {
     private let maxSamples = 16000 * 20           // 只留最近 20s（模型也只用 <30s）
     private var conv: AVAudioConverter?
     private var lastLive = 0.0        // 上一次「边说边判」的时刻
-    private var lastLang = ""         // 上一次判出的语言（变了才发 lid-live）
+    private let latestLangLock = NSLock()
+    private var _latestDecidedLang = ""
+    /// 供纯自托管转写器线程安全读取最近一次 ECAPA/SLID 语种判词（零队列阻塞）。
+    var latestDecidedLang: String {
+        latestLangLock.lock(); defer { latestLangLock.unlock() }
+        return _latestDecidedLang
+    }
+    private var lastLang = "" {         // 上一次判出的语言（变了才发 lid-live）
+        didSet {
+            latestLangLock.lock()
+            _latestDecidedLang = lastLang
+            latestLangLock.unlock()
+        }
+    }
     private var sawSpeech = false     // 本句累计里有没有过话音（静音不判）
     private var quietRun = 0          // 连续没话音的样本数（超过阈值就不再累计）
     private let fmt16 = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16000, channels: 1, interleaved: false)
@@ -3018,9 +2587,10 @@ final class MTDeviceLid {
             guard fm.fileExists(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path) else { return false }
         }
         if m.engine == "ecapa" {
-            // ECAPA 的产物是 .mlmodelc **目录**（zip 解出来就是它），上面那条 .installed-<sha> 标记
-            // 与其它模型同样必须；这里再加一道产物自检 —— 标记在、文件却被删过时不至于带病启动。
-            return fm.fileExists(atPath: d.appendingPathComponent("SpeechBrainECAPAVoxLingua107.mlmodelc").path)
+            // BEL-454：优先识别跨 OS ONNX (`ecapa_12lang_v3.onnx`)，同时兼容旧版 CoreML `.mlmodelc` 目录。
+            let hasOnnx = fm.fileExists(atPath: d.appendingPathComponent("ecapa_12lang_v3.onnx").path)
+            let hasCoreML = fm.fileExists(atPath: d.appendingPathComponent("SpeechBrainECAPAVoxLingua107.mlmodelc").path)
+            return (hasOnnx || hasCoreML)
                 && fm.fileExists(atPath: d.appendingPathComponent("labels.json").path)
         }
         return !m.files.isEmpty
@@ -3044,9 +2614,10 @@ final class MTDeviceLid {
     /// 逐文件下载 + sha256 校验（与 `MTDeviceSpeech.download` 同一形状）。
     func install(models v: Any?) {
         models = parse(v)
-        Task {
-            for m in models where !installed(m) {
-                let d = root.appendingPathComponent(m.dir, isDirectory: true)
+        Task { [weak self] in
+            guard let self else { return }
+            for m in self.models where !self.installed(m) {
+                let d = self.root.appendingPathComponent(m.dir, isDirectory: true)
                 var done = 0
                 let total = max(m.files.reduce(0) { $0 + $1.size }, 1)
                 var staging: URL?
@@ -3057,12 +2628,13 @@ final class MTDeviceLid {
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
                         let before = done
                         var lastEmit = 0.0
-                        let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { [weak self] frac in
+                        let emitFn = self.emit
+                        let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { frac in
                             let now = Date().timeIntervalSince1970
                             guard now - lastEmit >= 0.25 else { return }
                             lastEmit = now
                             let fraction = (Double(before) + frac * Double(f.size)) / Double(total)
-                            DispatchQueue.main.async { self?.emit?(["type": "assets-progress", "kind": "lid", "locale": "lid", "fraction": fraction, "state": "downloading"]) }
+                            DispatchQueue.main.async { emitFn?(["type": "assets-progress", "kind": "lid", "locale": "lid", "fraction": fraction, "state": "downloading"]) }
                         }
                         do {
                             try MTStreamHash.verifyFile(tmp, expectedSha256: f.sha256, expectedSize: Int64(f.size))
@@ -3355,20 +2927,22 @@ final class MTDeviceVad {
     /// 单文件下载 + sha256 校验（与 LID 同形，但它是一个普通文件，不是 zip）。
     func install(models v: Any?) {
         models = parse(v)
-        Task {
-            for m in models where !installed(m) {
-                let d = root.appendingPathComponent(m.dir, isDirectory: true)
+        Task { [weak self] in
+            guard let self else { return }
+            for m in self.models where !self.installed(m) {
+                let d = self.root.appendingPathComponent(m.dir, isDirectory: true)
                 for f in m.files {
                     do {
                         try MTStoragePreflight.requireSpace(at: d, unpackedBytes: Int64(f.size))
                         try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
                         var lastEmit = 0.0
-                        let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { [weak self] frac in
+                        let emitFn = self.emit
+                        let tmp = try await MTDeviceSpeech.fetch(url, expectedSize: Int64(f.size)) { frac in
                             let now = Date().timeIntervalSince1970
                             guard now - lastEmit >= 0.25 else { return }
                             lastEmit = now
-                            DispatchQueue.main.async { self?.emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": frac, "state": "downloading"]) }
+                            DispatchQueue.main.async { emitFn?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": frac, "state": "downloading"]) }
                         }
                         // BEL-327 / BEL-455：落盘闸门 + 1 MiB 流式 SHA-256 一步校验。
                         do {

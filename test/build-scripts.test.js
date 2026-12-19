@@ -1631,7 +1631,8 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
     for (const verb of toNative) ok(body.includes(`case "${verb}":`), `${jsFile} toNative「${verb}」在 .swift 里没有 case`);
     for (const verb of fromNative) ok(body.includes(`"${verb}"`), `${jsFile} fromNative「${verb}」在 .swift 里从未发出`);
   };
-  test('native-speech.js 的 PROTOCOL 与 speech-bridge.swift 逐字对表', () => mirror('native-speech.js', tpl));
+  const e1Swift = fs.readFileSync(path.join(R, 'app', 'native', 'e1-sensevoice.swift'), 'utf8');
+  test('native-speech.js 的 PROTOCOL 与 speech-bridge.swift + e1-sensevoice.swift 逐字对表', () => mirror('native-speech.js', tpl + '\n' + e1Swift));
   test('native-audio.js 的 PROTOCOL 与 audio-bridge.swift 逐字对表', () => mirror('native-audio.js', audio));
 
   test('AVAudioSession only ever appears inside #if os(iOS)', () => {
@@ -1642,121 +1643,98 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
     }
   });
 
-  test('locale 归一化（2026-10-02 真机；2026-10-04 扩到两台转写器）：构造都不许直接吃短码', () => {
+  test('BEL-451/454：speech-bridge 彻底去 Apple SA（零 SpeechTranscriber / DictationTranscriber / AssetInventory / iOS 26 门禁）', () => {
     const body = stripComments(tpl);
-    ok(!/SpeechTranscriber\(locale: Locale\(identifier:/.test(body),
-      '不许直接 Locale(identifier:) 构造 —— 短码 "en" 会抛 SFSpeechErrorDomain Code=4（屏 2 的识别包永远装不上）');
-    ok(!/DictationTranscriber\(locale: Locale\(identifier:/.test(body),
-      'DictationTranscriber 同样不许直接吃 Locale(identifier:)');
-    // 2026-10-04：选择改由 `mtTranscriberFor` 统一做（窄的不支持就问宽的），三处仍必须经过它。
-    eq((body.match(/await mtTranscriberFor\(/g) || []).length, 3,
-      '三处（probe / assets / transcriber）都要经 mtTranscriberFor 选与归一化');
-    ok(/func mtSpeechLocale\(/.test(body) && /func mtDictationLocale\(/.test(body),
-      '两台各自的归一化助手都要在（2026-10-04 起不只有 SpeechTranscriber）');
-    eq((body.match(/supportedLocale\(equivalentTo:/g) || []).length, 2,
-      '两个助手都要用 Apple 配方的 supportedLocale(equivalentTo:)');
+    ok(!/import Speech\b/.test(body), 'speech-bridge 不得再 import Speech');
+    ok(!/SpeechTranscriber|DictationTranscriber|AssetInventory|SpeechAnalyzer/.test(body),
+      'speech-bridge 不得残留 Apple SA 符号');
+    ok(!/@available\([^)]*26\.0/.test(body), 'speech-bridge 不得残留 iOS 26 / macOS 26 门禁');
+    ok(/MTAsrRouter\.supportedLocales/.test(body), 'sttProbe 未报 MTAsrRouter.supportedLocales');
+    ok(/MTSelfHostedTranscriber\(/.test(body), 'sttStart 未构造 MTSelfHostedTranscriber');
   });
-  test('识别包装不上时 fail fast（2026-10-02 真机）：failed 之后必须补一条 stt-state', () => {
+  test('识别包装不上时 fail fast（2026-10-02 真机 / BEL-451 自托管）：failed 之后必须补一条 stt-state', () => {
     const body = stripComments(tpl);
-    // reason 必须是**协议码**（2026-10-07 批 28：以前这里送系统原文，界面上把
-    // `Error Domain=SFSpeechErrorDomain Code=11 …` 拼进了「多半是网络问题」）。
-    const failIdx = body.indexOf('"state": "failed", "reason": mtPrepareCode(error)');
-    const fastIdx = body.indexOf('"state": "ready", "assets": "missing"');
+    const failIdx = body.indexOf('"state": "failed", "reason": code, "req": req');
+    const fastIdx = body.indexOf('"state": "ready", "assets": "missing", "reason": code, "req": req');
     ok(failIdx > 0, '要有 assets-progress 的 failed 分支');
-    ok(fastIdx > failIdx, 'failed 之后要立刻发 stt-state（否则 JS 只能干等 120 s 超时，真因不可见）');
+    ok(fastIdx > failIdx, 'failed 之后要立刻发 stt-state（否则 JS 只能干等超时，真因不可见）');
   });
   test('it carries no user-visible copy — states and reasons are protocol ids', () => {
     const strings = stripComments(tpl).match(/"[^"]*"/g) || [];
     const allowed = new Set(['""', '"mtSpeech"',
       // JS → 原生
-      '"stt-probe"', '"stt-assets"', '"stt-start"', '"stt-stop"', '"tts-probe"', '"tts-assets"', '"tts-speak"', '"tts-stop"',
+      '"stt-probe"', '"stt-assets"', '"stt-start"', '"stt-stop"', '"hw-caps"', '"asr-remove"',
+      '"tts-probe"', '"tts-assets"', '"tts-speak"', '"tts-stop"',
       // 原生 → JS
       '"stt-state"', '"assets-progress"', '"stt-partial"', '"stt-final"', '"tts-state"', '"tts-start"', '"tts-end"', '"tts-failed"',
-      '"tts-debug"', '"step"', '"speak"', '"player"', '"generated"', '"n"', '"stale"',   // 朗读链路的调试事件（JS 不认就忽略）
-      // 系统语音的原生后端（MTSystemSpeech）：请求字段、tts-state 的能力字段、选声用的 identifier 前缀
+      '"tts-debug"', '"step"', '"speak"', '"player"', '"generated"', '"n"', '"stale"',
+      // 系统语音的原生后端（MTSystemSpeech）
       '"backend"', '"system"', '"systemLangs"', '"voice"', '"-"',
       '"com.apple.voice."', '"ttsbundle"', '"com.apple.eloquence."', '"com.apple.speech.synthesis.voice."',
       // 字段
       '"type"', '"state"', '"reason"', '"assets"', '"kind"', '"locale"', '"fraction"', '"locales"', '"vadMs"', '"vadLevel"',
-      // BEL-19 E1：stt-start 的臂 / lane / SenseVoice 清单字段（协议 id 与语言码，非文案）
-      '"zhAsrE1Arm"', '"lane"', '"senseVoiceModels"', '"zh"', '"en"',
-      // 第 4 轮：请求 id（stt-probe / stt-assets 与它们的终态一一对应，防跨轮串话）。协议字段名，非文案。
+      // BEL-451/452/453 纯自托管 ASR 清单与硬件能力字段
+      '"senseVoiceModels"', '"whisperModels"', '"parakeetModels"', '"qwen3Models"',
+      '"preferredPack"', '"pack"', '"hwCaps"', '"sv:"', '"wh:"', '"zh"', '"en"', '"sherpa_unavailable"', '"runtime"',
+      '"mt-tts"', '"mt-smart-turn"', '"mt-sensevoice"', '"mt-whisper"', '"mt-parakeet"', '"mt-qwen3-asr"', '"mt-asr-packs"',
+      // 第 4 轮：请求 id
       '"req"',
-      '"text"', '"conf"', '"alts"', '"t0"', '"t1"', '"range_quality"', '"exact"', '"unavailable"', '"range_unavailable"', '"dictation"', '"langs"', '"id"', '"lang"', '"rate"', '"models"', '"dir"', '"model"',
+      '"text"', '"conf"', '"alts"', '"t0"', '"t1"', '"range_quality"', '"exact"', '"unavailable"', '"range_unavailable"', '"langs"', '"id"', '"lang"', '"rate"', '"models"', '"dir"', '"model"',
       '"tokens"', '"dataDir"', '"files"', '"path"', '"url"', '"sha256"', '"size"',
-      // 引擎类型（2026-10-03，高质量语音；2026-12-18 BEL-414 Paradee 泰语 + Kokoro FST 回退）：
-      // 清单里的 `type` 值、FST 文件名与 Kokoro 字段名 —— 都是**协议值**，不是文案。
+      // 引擎类型
       '"vits"', '"kokoro"', '"paradee"', '"voices"', '"dictDir"', '"lexicon"', '"kokoroLang"', '","',
       '"phone-zh.fst"', '"date-zh.fst"', '"number-zh.fst"',
-      // 后台续传（2026-10-04）：会话标识 + 下载失败的协议码（offline/http/sha/load）。
-      // 界面只认码，人话在 JS 侧用既有 i18n 键拼 —— 真机上那句 Error Domain=… 就是从
-      // 「reason 送 String(describing: error)」漏出去的。
+      // 后台续传 + 错误码
       '"com.belliedmonkeytranslator.mt-speech.download"', '"mt.speech.download"',
-      '"offline"', '"http"', '"sha"', '"load"',
-      '"supported"',   // stt-state 里本机识别器支持的 locale 清单（2026-09-17）：JS 据此只列支持的语言
-      '"ready"', '"total"', '"completed"',   // assets-progress 的诊断字段（2026-10-02）：AssetInventory 的可用性/字节数，文案由 JS 拼
-      '"url-probe"', '"https"', '"Range"', '"bytes=0-0"', '"ok"', '"status"',   // 地址可用性探测（learning-design §9.6.1.1，2026-09-17）：Range 0-0，回 ok/status
+      '"offline"', '"http"', '"sha"', '"load"', '"disk"',
+      '"supported"',
+      '"url-probe"', '"https"', '"Range"', '"bytes=0-0"', '"ok"', '"status"',
       // 状态 / 原因 id
       '"ready"', '"unsupported"', '"failed"', '"ended"', '"installed"', '"missing"', '"downloading"',
-      '"os"', '"locale"', '"locales"', '"format"', '"stt"', '"tts"', '"no-engine"', '"download"', '"load"', '"lang"',
+      '"os"', '"locale"', '"locales"', '"format"', '"stt"', '"tts"', '"no-engine"', '"download"', '"lang"',
       // 路径 / 杂项
       '"mt-speech"', '"mt.speech.tts"', '"%02x"',
-      // zip 解包（MTZip）：错误码与路径片段
-      '".zip"', '".installed-"', '"/"', '".."', '"."', '"eocd"', '"cdir"', '"name"', '"local"', '"range"', '"method"', '"inflate"',
+      // 归档解包（MTStreamArchive / MTZip）：错误码与路径片段
+      '".zip"', '".aar"', '".installed-"', '"/"', '".."', '"."', '"eocd"', '"cdir"', '"name"', '"local"', '"range"', '"method"', '"inflate"',
       '"window.NativeSpeech && window.NativeSpeech._fromNative(\\(json))"',
-      // 诊断录音通道（§0.6.1，2026-10-06）：协议 id
+      // 诊断录音通道
       '"diag-audio"', '"mic"', '"on"', '"session"', '"url"', '"sidecar"',
-      // 引擎选择标记（st/dt 前缀，§0.6.1 转写质量量化）
-      '"dt:"', '"st:"', '"engines"', '"tts-\\(id)"',
-      // 端上语种识别（LID，§9.6.1.3，2026-10-07）：协议 id 与清单字段名（都非文案）。
-      // lid-probe/lid-assets = 入口；lid-state/lid-result/lid-live = 出口；lid = kind 与 locale；
-      // encoder/decoder/dir = 清单字段；mt-lid/mt.lid = 目录与队列名；assets/ms = 状态与时长字段。
+      // 引擎选择标记
+      '"engines"', '"tts-\\(id)"',
+      // 端上语种识别（LID）
       '"lid-probe"', '"lid-assets"', '"lid-state"', '"lid-result"', '"lid-live"',
-      // 按住说 / 点一下（2026-10-08）：暂停/恢复判定 + 立刻收口 + 它们的回执（都是协议 id / 字段名）
-      '"lid-pause"', '"lid-resume"', '"stt-cut"', '"lid-paused"', '"on"',
-      '"lid"', '"encoder"', '"decoder"', '"mt-lid"', '"mt.lid"', '"assets"', '"ms"',
-      // 识别器装配失败的域判据（SFSpeechErrorDomain Code=11 = locale 名额用满，2026-10-07 批 28）。
-      '"SFSpeechErrorDomain"', '"locales"', '"analyzer"',
-      // 识别语言名额（第 5 轮 A / 改稿 H，2026-10-12）：stt-release 让出、stt-quota 回名额快照，
-      // maxReserved/reserved 是 `AssetInventory.maximumReservedLocales` / `.reservedLocales` 的字段名。
-      '"stt-release"', '"stt-quota"', '"maxReserved"', '"reserved"',
-      // BEL-337：对话/PTT 原生 emit 闸策略 id / 硬拒绝 why / 文字系名（非文案）
+      '"lid-pause"', '"lid-resume"', '"stt-cut"', '"lid-paused"',
+      '"lid"', '"encoder"', '"decoder"', '"mt-lid"', '"mt.lid"', '"ms"',
+      // BEL-337：对话/PTT 原生 emit 闸策略 id / 硬拒绝 why / 文字系名
       '"emitPolicy"', '"conv-stretch-gate"', '"emit:drop"', '"emit:keep"', '"emit:hold"',
       '"empty"', '"punct"', '"script"', '"conf"', '"stretch"', '"shape"', '"force"', '"wait"',
       '"Han"', '"Kana"', '"Hangul"', '"Latin"', '"Thai"', '"Cyrillic"', '"Arabic"',
-      // BEL-20 PLAN-v8：en 路纯标点补救协议字段 / 原因码 / 屈折后缀与规则 id（非文案）
+      // BEL-20 PLAN-v8：en 路纯标点补救协议字段 / 原因码 / 屈折后缀与规则 id
       '"rescued"', '"rescue-emit"', '"no-rescue-covered"', '"no-rescue-continued"', '"no-rescue-dup-emitted"',
       '"ing"', '"ed"', '"d"', '"a1"', '"a2"', '"a3a"', '"a3b"', '"a4"', '"b1"', '"b2"',
-      // 步 2b：Grok STT 原生鉴权 WebSocket。四条 JS→原生、一条原生→JS，外加带进来的
-      // 请求/事件字段名与服务端 transcript 事件名 —— 全是协议 id，界面文案在 JS。
+      // Grok STT 原生鉴权 WebSocket（intl；china 编译剥）
       '"grok-stt-open"', '"grok-stt-pcm"', '"grok-stt-cut"', '"grok-stt-close"', '"grok-stt-event"',
       '"pcm"', '"apiKey"', '"Authorization"', '"Bearer "',
       '"transcript.created"', '"transcript.partial"', '"transcript.done"', '"finalize"', '"audio.done"',
       '"speech_final"', '"is_final"', '"confidence"', '"start"', '"duration"',
-      // Grok 事件 kind / 会话态（JS onEvent 同名：partial/final/ready；原生只发协议 id）
-      '"partial"', '"final"', '"ready"',
+      '"partial"', '"final"',
       '"ws"', '"wss"', '"server"', '"client"', '"done"', '"error"', '"close"', '"socket"',
-      // 语音活动检测（VAD，2026-10-07）：协议 id 与目录名（都非文案）。
-      // BEL-327：vad-reset / vad-reset-done 是手动「删候选再下」的请求与回执 id。
+      // VAD
       '"vad-probe"', '"vad-assets"', '"vad-state"', '"vad-reset"', '"vad-reset-done"', '"vad"', '"mt-vad"',
-      // 蜂窝确认（改稿 F，2026-10-11）：NWPathMonitor 只报接口种类，不报地址。
+      // 网络状态
       '"network"', '"cellular"', '"wifi"', '"unknown"', '"mt.speech.network"',
-      // LID 引擎选择 + ECAPA 实验引擎的计时/诊断字段（2026-10-08，§9.6.1.3）。
-      // engine/whisper/ecapa = 引擎 id；modelMs/feMs/judges/llr/speechMs = 诊断字段名。都非文案。
+      // LID 引擎选择 + ECAPA ONNX/CoreML 字段
       '"engine"', '"whisper"', '"ecapa"', '"modelMs"', '"feMs"', '"judges"', '"llr"', '"speechMs"',
-      '"langs"', '"threshold"', '"cpuOnly"', '"trace"', '"lid-trace"',   // 只记录的日志开关与它的事件名
-      // lid-trace 的字段名（都非文案）：每一档窗长的分数 + 话音/喂入量 + 当前判词
-      '"quietMs"', '"speechMs"', '"fedMs"', '"melFrames"', '"caps"', '"decided"', '"verdict"', '"verdictLlr"',
-      '"pa"', '"pb"', '"top"', '"ms"', '"seq"', '"rewrites"', '"baseThreshold"', '"feTotalMs"', '"frames"',   // ECAPA 清单字段（只比哪两门 / |LLR| 阈值）
-      '"SpeechBrainECAPAVoxLingua107"', '"SpeechBrainECAPAVoxLingua107.mlmodelc"',   // 侧载产物名/目录名（非文案）
-      '"labels.json"', '"mel_features"', '"rewriteFix"',   // ECAPA 轻量修正开关（H2 / L-16）
-      // M-05 / H5：解压用的**同级暂存目录前缀**（原子换入），非文案
+      '"threshold"', '"cpuOnly"', '"trace"', '"lid-trace"',
+      '"quietMs"', '"fedMs"', '"melFrames"', '"caps"', '"decided"', '"verdict"', '"verdictLlr"',
+      '"pa"', '"pb"', '"top"', '"seq"', '"rewrites"', '"baseThreshold"', '"feTotalMs"', '"frames"',
+      '"ecapa_12lang_v3.onnx"', '"SpeechBrainECAPAVoxLingua107"', '"SpeechBrainECAPAVoxLingua107.mlmodelc"',
+      '"labels.json"', '"mel_features"', '"rewriteFix"',
+      // 原子换入暂存前缀
       '".staging-"',
-      // BEL-361：#if DEBUG MTPerfSpans 探针名与后端前缀（仅 Debug 编入，Release 剥离，非文案）
+      // BEL-361 Debug 探针名
       '"speech.msg"', '"speech.sttProbe"', '"speech.ttsProbe"', '"speech.ttsSpeak"', '"device:"', '"system:"',
-      // BEL-413 Wave 1.2B：Pack B Whisper 8-Lang 协议键名（仅 stt-start 入参，非文案）
-      '"whisperAsrE1Arm"', '"whisperModels"',
-      // BEL-415B：端侧 Smart Turn BM12 语义轮次检测协议 id（非文案）
+      // BEL-415B Smart Turn
       '"turn-probe"', '"turn-assets"', '"turn-state"', '"turn"']);
     for (const lit of strings) ok(allowed.has(lit), `原生侧出现了非协议字符串（可能是文案）：${lit}`);
   });
@@ -1775,9 +1753,10 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
 
   test('LID 喂音频（§9.6.1.3）：样本在 tap 线程拷走、先过 VAD、只喂话音 —— 两个坑都是 Mac 实测踩出来的', () => {
     const sp = stripComments(tpl);
-    ok(/MTDeviceVad\.shared\.accept\(pcm, fallback: rms > vadLevel\)/.test(sp),
+    const e1 = stripComments(e1Swift);
+    ok(/MTDeviceVad\.shared\.accept\(pcm, fallback: rms > vadLevel\)/.test(e1),
       '喂 LID 之前必须先过 VAD（拿不到 VAD 才退回能量门）');
-    ok(/MTDeviceLid\.shared\.feed\(pcm, speech: speech\)/.test(sp), '识别器没有把 VAD 的判定交给 LID');
+    ok(/MTDeviceLid\.shared\.feed\(pcm, speech: speech\)/.test(e1), '识别器没有把 VAD 的判定交给 LID');
     const lid = sp.slice(sp.indexOf('final class MTDeviceLid'));
     ok(lid.length > 0, 'speech-bridge 里没有 MTDeviceLid');
     const feed = lid.slice(lid.indexOf('func feed(_ pcm'), lid.indexOf('func finish()'));
@@ -1798,32 +1777,14 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
     ok(/now - self\.lastLive >= 0\.5/.test(feed), 'live 判定的节奏应当是每 0.5s');
   });
 
-  // 2026-10-07 真机批 28：English⇄한국어 点「开始听」失败 ——
-  // `SFSpeechErrorDomain Code=11 "Too many allocated locales, 5 maximum."`。
-  // 根因：每次 stt-start 都新建 transcriber，旧那一对的 locale **从来没释放过**，来回切几次就撞上限。
-  test('★ locale 名额（真机批 28 Code=11）：建模块前先释放不再用的，只留当前语言对', () => {
+  test('★ BEL-451 去 Apple SA：零 SFSpeechErrorDomain Code=11 / 零 5 名额预留 / 原因码只发协议码', () => {
     const sp = stripComments(tpl);
-    ok(/static func releaseUnused\(/.test(sp), '没有 releaseUnused（不再用的 locale 要 AssetInventory.release）');
-    ok(/AssetInventory\.release\(reservedLocale:/.test(sp), 'releaseUnused 没真的调 AssetInventory.release');
-    // **顺序**：先释放再建模块（新模块自己也要占名额，先腾位置）
-    const iRel = sp.indexOf('await MTDeviceTranscriber.releaseUnused(');
-    const iMake = sp.indexOf('guard let m = await makeModule(id)');
-    ok(iRel > 0 && iMake > iRel, '释放必须在建模块**之前**（先腾位置再占）');
-    ok(/noteHeld\(id, p\.locale\)/.test(sp), '没记下「占着哪个 locale」（释放就无从谈起）');
-  });
-  test('★ 建不出模块要分「不支持」与「包没装好」（真机批 28 查实 probe 会回 assets:"missing"）', () => {
-    const sp = stripComments(tpl);
-    ok(/private var lastModuleFail = "locale"/.test(sp), '没有 lastModuleFail（分不出两种原因）');
-    ok(/st == .unsupported \? "locale" : "assets"/.test(sp), '没有按 AssetInventory 状态分「不支持 / 包没装好」');
-    ok(/reason": lastModuleFail/.test(sp), 'start 里没有用 lastModuleFail 报真因');
-  });
-
-  test('★ 识别器失败的 reason 是协议码，不是系统原文（真机批 28 把 Code=11 原文拼进了「多半是网络问题」）', () => {
-    const sp = stripComments(tpl);
-    ok(!/"reason": String\(describing: error\)/.test(sp), '还有把系统原文当 reason 送出去的地方');
-    ok(/private func mtPrepareCode\(_ error: Error\) -> String/.test(sp), '没有 mtPrepareCode');
-    ok(/e\.domain == "SFSpeechErrorDomain", e\.code == 11 \{ return "locales" \}/.test(sp), 'Code=11 没有映射成 locales');
-    ok(/reason": mtPrepareCode\(error\)/.test(sp), 'prepare 失败没有走 mtPrepareCode');
+    const e1 = stripComments(e1Swift);
+    ok(!/SFSpeechErrorDomain/.test(sp), 'speech-bridge 不得再依赖 SFSpeechErrorDomain');
+    ok(!/"reason": String\(describing: error\)/.test(sp), '不得把系统原文当 reason 送出去');
+    ok(/let code = mtdlCode\(error\)/.test(sp), '下载失败必须经 mtdlCode 转协议码');
+    ok(/let failCode = \(reason == \.modelNotReady\) \? "assets" : \(reason\?\.rawValue \?\? "load"\)/.test(e1),
+      '自托管转写启动失败必须区分 assets 与 load 协议码');
   });
 
   // 2026-10-08 用户实测「泰文没有成功断句」：识别器的 final 是懒时间片，而收口只按「停顿 ≥vadMs」——
@@ -1831,6 +1792,7 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
   // BEL-408：收口状态机抽为可单测的 MTUtteranceFinalizer（Silero 主判 + 自适应底噪 + 软/硬上限 + 近期停顿谷）。
   test('★ 一句话要有绝对上限（泰语连续说话 25–56s 才吐一片，切句器无从下手）', () => {
     const sp = stripComments(tpl);
+    const e1 = stripComments(e1Swift);
     ok(/var maxUtterMs: Double = \d+/.test(sp) && /var hardMaxUtterMs: Double = \d+/.test(sp),
       'MTUtteranceFinalizer 须同时声明软上限 maxUtterMs 与硬上限 hardMaxUtterMs');
     ok(/private var utterMs: Double = 0/.test(sp), '没有 utterMs（距上次收口的累计）');
@@ -1841,8 +1803,8 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
     // 硬上限触发要优先切在近期停顿谷上 —— 硬切会切出半个词（泰文实测）
     ok(/rawCut = hasRecentPause \? pauseFed : fed/.test(sp), '硬上限触发没有优先切在近期停顿谷上');
     ok(/utterMs = 0/.test(sp), '收口后没有重置累计');
-    ok(/finalizer\.step\(rms: rms, dtMs: dtMs, fed: fed, sileroSpeech: sileroSpeech\)/.test(sp),
-      'MTDeviceTranscriber.feed 没有经由 MTUtteranceFinalizer 驱动收口');
+    ok(/finalizer\.step\(rms: rms, dtMs: dtMs, fed: fedNow, sileroSpeech: sileroSpeech\)/.test(e1),
+      'MTSelfHostedTranscriber.feed 没有经由 MTUtteranceFinalizer 驱动收口');
   });
 
   test('朗读期间静麦（§9.6 回声段 2026-09-13）：audio-bridge 有 muteInput，两个朗读后端出声置 true、收尾置 false', () => {
@@ -1865,7 +1827,7 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
     ok(body.includes('"mic-level"'), '要发 mic-level');
     ok(body.includes('"deliver"'), 'mic-start 要认 deliver');
     ok(!stripComments(tpl).includes('installTap'), 'speech-bridge 不许自己再装 tap');
-    ok(stripComments(tpl).includes('MTAudioBridge.shared.micSink'), 'speech-bridge 通过 micSink 拿音频');
+    ok(stripComments(e1Swift).includes('MTAudioBridge.shared.micSink'), 'MTSelfHostedTranscriber 通过 micSink 拿音频');
   });
 
   describe('patchSwiftPackageText（本地 SwiftPM 包进 pbxproj）', () => {

@@ -74,73 +74,22 @@ describe('听译页语言列表：始终列全（含 ไทย）', () => {
   });
 });
 
-describe('本机识别：不只问 SpeechTranscriber', () => {
-  test('★ 落回 DictationTranscriber（它含 th-TH）', () => {
-    ok(/DictationTranscriber\.supportedLocale/.test(SWIFT), '没有问 DictationTranscriber 的 locale');
-    ok(/func mtTranscriberFor/.test(SWIFT), '没有「这台不支持就问那台」的选择函数');
-    ok(/DictationTranscriber\(locale:/.test(SWIFT), '没有真的构造过它');
+describe('本机识别（BEL-451 纯自托管 12 语，零 Apple SA）', () => {
+  const ROUTER = read('app/native/asr-routing.swift');
+  const E1 = read('app/native/e1-sensevoice.swift');
+
+  test('★ 全 12 语（含 th-TH）由 MTAsrRouter 统一支持，彻底移除 SpeechTranscriber / DictationTranscriber', () => {
+    ok(!/import Speech/.test(SWIFT), 'speech-bridge 不得再 import Speech');
+    ok(!/SpeechTranscriber|DictationTranscriber|AssetInventory/.test(SWIFT), 'speech-bridge 不得残留 Apple SA 符号');
+    ok(/MTAsrRouter\.supportedLocales/.test(SWIFT), 'sttProbe 未报 MTAsrRouter.supportedLocales');
+    ok(/"th-TH"/.test(ROUTER), 'MTAsrRouter.supportedLocales 缺 th-TH');
+    ok(/packBOnlyLangs.*"th"/.test(ROUTER), '泰语未映射到 Pack B（Whisper-small）');
   });
 
-  test('★ 选窄的那台前必须核对支持清单 —— iOS 26.x 会为不支持的语言也归一化出 locale', () => {
-    // 2026-10-04 真机：iOS 26.x 上 `SpeechTranscriber.supportedLocale(equivalentTo: "th")` 返回
-    // `th-TH`（其实不含泰语），27.0 才改成回 nil。只信它会把泰/俄/阿错分给窄的那台，那台的资产
-    // 状态是 unsupported ⇒ 探针回 unsupported/locale ⇒ 首页两个入口一起灰。
-    const body = SWIFT.replace(/\/\/.*$/gm, '');
-    const i = body.indexOf('func mtTranscriberFor');
-    ok(i > 0, '没有 mtTranscriberFor');
-    const fn = body.slice(i, body.indexOf('\n}', i));
-    ok(/supportedLocales/.test(fn),
-      'mtTranscriberFor 选 speech 前没有核对 SpeechTranscriber.supportedLocales');
-    ok(/contains\(where:/.test(fn), '没有用「在清单里」这条判据');
-    ok(fn.indexOf('supportedLocales') < fn.indexOf('.speech'),
-      '核对必须在「返回 .speech」之前 —— 否则仍旧只信 supportedLocale()');
-  });
-
-  test('★ 名单说支持 ≠ 资产说可用：两台都按资产状态问，先可用者胜（#563 追踪，15 Pro/26.6.2）', () => {
-    // 2026-10-04 晚，浮层数据（speechN=30 dictN=54，th dictation installed）：80 失败、82 好转
-    // 之间没有代码差异 ⇒ 名单之外还有一层 —— 未就绪（未下载/元数据未同步）的模块会被
-    // AssetInventory 报 .unsupported，只看名单会把「没下载好」误判成「语言不支持」，包屏随即
-    // 藏掉「识别语言包」行、永远不去下它（死循环）。选择必须两台都问资产状态。
-    const body = SWIFT.replace(/\/\/.*$/gm, '');
-    const i = body.indexOf('func mtTranscriberFor');
-    const fn = body.slice(i, body.indexOf('\n}', i));
-    ok(/mtModuleUsable/.test(fn) && /AssetInventory\.status/.test(body),
-      'mtTranscriberFor 没有按 AssetInventory.status 判「这台能不能用」—— 名单之外还得看资产（#563）');
-    ok((fn.match(/mtModuleUsable\(/g) || []).length >= 2,
-      '窄/宽两台都要按资产状态问一遍 —— 只问一台仍会把「没下载好」判成「不支持」');
-    ok(/mtDictationLocale/.test(fn), '窄的那台不行时没有回落到宽的那台');
-  });
-
-  test('报给 JS 的支持集是**两台之并**（否则列表里的泰语会被判成不支持）', () => {
-    ok(/func mtSupportedLocalesUnion/.test(SWIFT), '没有并集函数');
-    const i = SWIFT.indexOf('func mtSupportedLocalesUnion');
-    const body = SWIFT.slice(i, i + 600);
-    ok(/SpeechTranscriber\.supportedLocales/.test(body) && /DictationTranscriber\.supportedLocales/.test(body),
-      '并集只问了一台');
-    ok(/\.union\(/.test(body), '没有取并集');
-  });
-
-  test('识别会话**每种语言各按自己的引擎定**（不再整场降级），两种模块混装在一个 analyzer 里', () => {
-    // 2026-10-06（#570 / §9.6.1.2）：旧规则「任一门需要 Dictation 就整场换」会把 zh 从更准的
-    // SpeechTranscriber 拖走、丢掉置信度，泰语路的假字于是没有任何仲裁依据。改为每门语言各自选，
-    // Speech 那一路拿回置信度，交给 JS 的 makeFinalArbiter。
-    const body = SWIFT.replace(/\/\/.*$/gm, '');
-    ok(!/needDictation/.test(body), '不该再有整场降级的 needDictation');
-    // 2026-10-07（§9.6.1.4）：建模块抽成 `makeModule`（会话中途换语言 `setLangs` 也要用它），
-    // 「每门语言各选引擎」这条判据跟着搬到那里。
-    const cls = body.indexOf('final class MTDeviceTranscriber');
-    const mk = body.indexOf('private func makeModule', cls);
-    ok(mk > cls, '没有 makeModule（每门语言各选引擎 + 会话中途换语言共用）');
-    const fn = body.slice(mk, body.indexOf('private func module(', mk));
-    ok(/mtTranscriberFor\(/.test(fn), 'makeModule 里没有按语言选引擎');
-    ok(/case \.speech:/.test(fn) && /case \.dictation:/.test(fn), '两种引擎没有各自分支');
-    // locale 与引擎必须成对带出（混装后下标不再等于 locales 的下标）：
-    // 现在这一对放在 `mounted: [(String, Mod)]`（换语言时还要复用/停掉某一路），reader 按 locale 存。
-    ok(/return \(id, \.speech\(t\)\)/.test(fn) && /return \(id, \.dictation\(t\)\)/.test(fn),
-      'makeModule 没有把 (locale, 引擎) 成对返回');
-    const cls2 = body.slice(cls);
-    ok(/private var readers: \[String: Task/.test(cls2), 'reader 应当按 locale 存');
-    ok(/deliver\(/.test(SWIFT) && /deliverDictation\(/.test(SWIFT), '两种投递分支都要在');
-    ok(/var mods: \[any SpeechModule\]/.test(SWIFT), '模块数组没有放宽到 any SpeechModule');
+  test('★ 统一纯自托管转写器 MTSelfHostedTranscriber 负责单双语路由与定稿发射', () => {
+    ok(/final class MTSelfHostedTranscriber/.test(E1), '缺少 MTSelfHostedTranscriber');
+    ok(/MTAsrRouter\.route\(/.test(E1), 'MTSelfHostedTranscriber 未经 MTAsrRouter.route 选包');
+    ok(/MTSelfHostedTranscriber\(/.test(SWIFT), 'speech-bridge sttStart 未构造 MTSelfHostedTranscriber');
+    ok(/resolveBaseLang\(/.test(E1), '缺少会话内语种归属解析');
   });
 });

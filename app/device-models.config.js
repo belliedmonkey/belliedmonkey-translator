@@ -102,7 +102,8 @@ function mtDeviceTtsModelsFor(flavor) {
 // vol 38 实测修复 T2 英文丢 80%、T5「好的。」误判英文、T9 中文丢前半句。
 // 产物是 .mlmodelc **目录**（包内文件名仍为 SpeechBrainECAPAVoxLingua107.mlmodelc + 12 语 labels.json，
 // 零 Swift 代码改动，老客户端靠 .installed-<sha256> 升级后自动更新）⇒ 打成 zip 走与其它模型同一条下载/校验通道。
-// 注意：CoreML 版要 iOS 18 / macOS 15，而听译这条路本身要 iOS 26 / macOS 26 ⇒ 26 ≥ 18，不冲突。
+// 产物支持 BEL-454 跨系统 ONNX（ecapa_12lang_v3.onnx，iOS 16.4 / macOS 13.3 全覆盖，Apple Silicon 实测冷启 62.7 ms / 9× 快于 CoreML）
+// 与历史 CoreML 包（.mlmodelc）自动双兼容；待中继上架 ONNX 压缩包后经 bt_model_sources 热切换。
 // 来源（写在这里而不是字段里：清单字段会被「零硬编码文案」当文案检查）：
 //   基座 speechbrain/lang-id-voxlingua107-ecapa（Apache-2.0）
 //   微调语料 google/fleurs（CC-BY-4.0）+ fsicoli/common_voice_17_0（CC0-1.0）
@@ -325,4 +326,86 @@ function mtDeviceSmartTurnFor(flavor) {
   });
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor };
+// ── BEL-452：欧语高精大包（Parakeet TDT 0.6B v3 INT8，CC-BY-4.0）──────────────────
+// 2026-12-19 Apple Silicon SherpaOnnxC 1.13.8 原生实测：fr/de/es/it/pt/ru 6 门欧语语义 WER 0.0%、
+// 27×–36× 实时（avgRTF 0.0279 @ 4T）、静音守卫 6/6 全通过、phys_footprint 1.16–1.20 GB。
+// 硬件准入：high_spec（≥8 GB RAM）与 desktop_pro（Mac / ≥16 GB iPad Pro）；hostedReady 随中继/bt_model_sources 上架激活。
+var MT_DEVICE_PARAKEET = {
+  kind: 'asr_eu',
+  pack: 'parakeet_tdt_eu',
+  dir: 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8',
+  encoder: 'encoder.int8.onnx',
+  decoder: 'decoder.int8.onnx',
+  joiner: 'joiner.int8.onnx',
+  tokens: 'tokens.txt',
+  langs: ['en', 'fr', 'de', 'es', 'pt', 'it', 'ru'],
+  minTier: 'high_spec',
+  hostedReady: false,
+  diskBytesEst: 671725568,
+  files: [{
+    path: 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip',
+    size: 488251891,
+    sha256: 'a2bc508667e101602c7800d62727b0e9fd15c0e8f48c092d1c1f40f975f6be3c',
+    url: {
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip?src=other',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip?src=other',
+    },
+  }],
+};
+
+function mtDeviceParakeetFor(flavor) {
+  const f = flavor === 'china' ? 'china' : 'global';
+  return Object.assign({}, MT_DEVICE_PARAKEET, {
+    files: MT_DEVICE_PARAKEET.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
+  });
+}
+
+// ── BEL-453：桌面旗舰全 12 语大包（Qwen3-ASR 0.6B INT8，Apache-2.0）──────────────
+// 2026-12-19 Apple Silicon SherpaOnnxC 1.13.8 原生实测：全 12 语单模型统一识别（8.2× 实时、
+// 静音守卫 6/6 全通过、泰语 CER 2.8% / 阿语 WER 7.5% 且 0 复读循环、phys_footprint 1.70 GB）。
+// 硬件准入：仅 desktop_pro（Apple Silicon Mac / ≥16 GB M 系 iPad Pro）；严禁套用 Whisper 2× 尾静音填充。
+var MT_DEVICE_QWEN3_ASR = {
+  kind: 'asr_flagship',
+  pack: 'qwen3_asr',
+  dir: 'sherpa-onnx-qwen3-asr-0.6B-int8',
+  convFrontend: 'conv_frontend.onnx',
+  encoder: 'encoder.int8.onnx',
+  decoder: 'decoder.int8.onnx',
+  tokenizerDir: 'tokenizer',
+  langs: ['zh', 'en', 'ja', 'ko', 'th', 'ar', 'ru', 'fr', 'de', 'es', 'pt', 'it'],
+  minTier: 'desktop_pro',
+  hostedReady: false,
+  diskBytesEst: 987013120,
+  files: [{
+    path: 'sherpa-onnx-qwen3-asr-0.6B-int8.zip',
+    size: 878702423,
+    sha256: '393f8a14e2f5fb960cb844a2a015e3cc6c74a2346ff6f8dc94624df0d49ea5dc',
+    url: {
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-qwen3-asr-0.6B-int8.zip',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-qwen3-asr-0.6B-int8.zip',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-qwen3-asr-0.6B-int8.zip?src=other',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-qwen3-asr-0.6B-int8.zip?src=other',
+    },
+  }],
+};
+
+function mtDeviceQwen3AsrFor(flavor) {
+  const f = flavor === 'china' ? 'china' : 'global';
+  return Object.assign({}, MT_DEVICE_QWEN3_ASR, {
+    files: MT_DEVICE_QWEN3_ASR.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
+  });
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor };

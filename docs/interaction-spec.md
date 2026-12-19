@@ -2962,6 +2962,18 @@ App（iPhone / iPad / Mac）与浏览器扩展（桌面 Chrome / Firefox / Safar
 | **识图异常与额度用尽** | 402（`credit_exhausted`）显示「免费额度已用完，填入自己的 API Key 即可继续识图与翻译」+「去设置 →」（落 `#quick`）；429（识图 6 次/分限频）显示具名等待提示。 | 同规则。 | 同规则。 |
 | **Mac 截图翻译云端 OCR 兜底（`#quick-root`）** | —（截图快捷键为 macOS 14+ 专属） | — | 当本机 Apple Vision 未认出文字且国际版免费额度启用（`vision === true`）时，展示次级按钮「用免费额度云端识图再试」及 Gate F 说明；像素仅在点击该按钮后经 `quick-ocr-cloud` 离开原生，中国版免费额度不显示该按钮。 |
 
+## 去 Apple SpeechAnalyzer · C+B 混合离线语音模型管理与滚动草稿（BEL-451 / BEL-452 / BEL-453 / BEL-454 / BEL-455 · 2026-12-19）
+
+彻底移除 Apple `SpeechAnalyzer` / `DictationTranscriber` 与系统 5 门语言名额上限（`SFSpeechErrorDomain Code=11`），实时听译与 iOS 实时字幕下限回到 `build/os-floor.config.js` 的 **`iOS 16.4 / macOS 13.3`**（仅 macOS 系统声音采集保留 `macOS 14.4+` 能力门）。唯一断点仍是 **`720px`**（`@media (min-width: 720px)`），覆盖全部三形态：
+
+| 面与交互规则 | 窄（`< 720px`：iPhone / iPad 分屏 / Mac 缩窗） | 宽 · iPad（`≥ 720px` 触控） | 宽 · Mac（`≥ 720px` 指针） |
+|---|---|---|---|
+| **1. 移除 5 语名额卡、三态图例与满员让出弹窗** | 首启包屏（`#firstrun-packs`）、包管理屏与听译页（`#app-listen`）均不再出现「识别语言已用 N/5」名额条、三态图例（占名额 / 可补回 / 未下载）或「让出一门并补回」弹窗。勾选任意数量（最多全 12 门）语言均可直接下载就绪。 | 同规则（零名额限制）。 | 同规则（零名额限制）。 |
+| **2. 设置页 C+B 混合「离线语音模型（高级）」（`#asr-models-block`）** | 位于「设置 › 对话 · 实时听译」（`#sec-listen`），**默认折叠**（C 级清爽：普通用户只看状态摘要，不被引擎参数打扰）；展开后单栏展示硬件分档徽章（`#asr-tier-pill`）、可用磁盘空间、4 张离线模型包卡（Pack A 极速包 ~153 MB / Pack B 全 12 语 ~186 MB / 欧语大包 Parakeet 0.6B ~466 MB / 旗舰 12 语 Qwen3-ASR 0.6B ~838 MB）与「识别模型策略」下拉（`#asr-preferred-pack`）。操作按钮通栏、命中区 `min-height: 44px`。 | 展开后 `.asr-pack-grid` 为 2 列卡片网格，操作按钮右对齐且维持 `min-height: 44px` 触控命中；**不依赖 hover**，`<select>` 点开走系统原生弹层；8 GB+ 设备解锁欧语大包，16 GB M 系 iPad Pro 解锁旗舰 12 语大包。 | 同宽版 2 列布局，在 `(hover: hover) and (pointer: fine)` 下提供卡片边框与折叠头 hover 高亮；Apple Silicon Mac 归入 `desktop_pro` 档并解锁全部大模型。 |
+| **3. 空间不足可操作提示（`reason === 'disk'`）** | 任一离线包在 1.5× 磁盘预检失败时，在 `#asr-models-block` 内以 `role="alert"`（`#asr-disk-alert`）明确提示空间不足并引导直接点击下方已装模型包的「删除释放空间」按钮（走 `asr-remove` 立即释放并刷新可用空间）。 | 同规则。 | 同规则。 |
+| **4. 单模型滚动草稿实时吐字（Rolling Draft + LocalAgreement-2）** | 无 Apple SA 后仍沿用既有 `stt-partial` / `stt-final` 渲染路径：极速包（SenseVoice v4 / Parakeet TDT）每 `550 ms` 在后台串行队列输出滚动草稿并经 LocalAgreement-2 词/字边界前缀锁定，避免前部已出字抖动跳回；长句自回归包（Whisper-small / Qwen3-ASR）短句 `< 2.5 s` 直出定稿、长句 `≥ 2.5 s` 低频 `1.6 s` 刷新，不阻塞音频采集。 | 同规则。 | 同规则。 |
+
+
 
 
 
