@@ -1,0 +1,48 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel417-4slice-zeroshot-eval",
+  "linear": "BEL-417",
+  "mode": "eval",
+  "target": "research_eval_only",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "base_models": [
+    {
+      "name": "Qwen/Qwen3-1.7B",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "Qwen/Qwen3-4B",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "tencent/Hy-MT2-1.8B",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "google/translategemma-4b-it",
+      "license": "Gemma-Terms",
+      "source_type": "open_public",
+      "note": "Read-only zero-shot control baseline only; never fine-tuned or shipped into China or commercial GPL-3.0 bundles."
+    }
+  ],
+  "reward_models": [
+    {
+      "name": "google/metricx-24-hybrid-large-v2p6-bfloat16",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    }
+  ],
+  "datasets": [
+    {
+      "name": "eval/bench/datasets/bel417-4slice-v1.json (CC0-1.0 + BM-Bench M2 CC-BY-SA-4.0 read-only eval slices)",
+      "license": "CC-BY-SA-4.0",
+      "source_type": "open_public",
+      "note": "Read-only zero-shot benchmark across zh<->th, en->zh-TW, UX-09 subtitles, and tech/code/math/entities; never used for training."
+    }
+  ],
+  "teachers": []
+}

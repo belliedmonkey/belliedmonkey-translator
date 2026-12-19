@@ -1,0 +1,530 @@
+{
+  "schema": "belliedmonkey.bel417-4slice-zeroshot-report.v1",
+  "date": "2026-12-19",
+  "linear": "BEL-417",
+  "parentLinear": "BEL-410",
+  "provenance": "self-measured",
+  "dataset": "eval/bench/datasets/bel417-4slice-v1.json",
+  "datasetId": "bel417-4slice-v1",
+  "datasetSha256": "579a8549d48f2adb57ef5be8742f1c13d4846874b74142571e48439033ae2128",
+  "licenseManifest": "eval/colab/manifests/bel417-4slice-zeroshot-eval.json",
+  "gpu": {
+    "name": "NVIDIA L4",
+    "vramGb": 22.03
+  },
+  "metricxMeta": {
+    "modelId": "google/metricx-24-hybrid-large-v2p6-bfloat16",
+    "license": "Apache-2.0",
+    "loadSec": 16.27,
+    "elapsedSec": 7.63,
+    "pairCount": 839,
+    "pairsPerSec": 109.96,
+    "sanityGoodVsBad": [
+      0.9648,
+      7.8125
+    ]
+  },
+  "spend": {
+    "colabCuConsumed": 0.24,
+    "cashApiCostUsd": 0.038523,
+    "freeCreditSpendUsd": 0.0
+  },
+  "honesty": {
+    "semanticHumanReview": 0,
+    "qualityPass": false,
+    "compositeScore": null,
+    "geminiDistillationUsed": false,
+    "notes": [
+      "MetricX-24-Large-QE + deterministic rules != blind human review (see BEL-256 Hy-MT2-1.8B blind review 3 vs 10).",
+      "google/translategemma-4b-it returned HTTP 401 gated repo and was skipped honestly.",
+      "Local Colab max_new_tokens=256 clipped tech-page-zh-01/06 on Qwen3-1.7B/4B and tech-page-zh-06 on Hy-MT2-1.8B; unclipped 27-item tech MetricX is reported separately.",
+      "cloud::deepseek-v4-flash returned empty HTTP 200 on tech-page-zh-03 after 2 attempts (119/120).",
+      "zhtw-28 (HTML document) triggers mainland-lex rule on 文件 across 3 cloud models even though HTML 文件 is acceptable in Taiwan usage."
+    ]
+  },
+  "models": {
+    "qwen3-1.7b": {
+      "id": "qwen3-1.7b",
+      "label": "Qwen3-1.7B (Apache-2.0, no-think)",
+      "license": "Apache-2.0",
+      "status": "ok",
+      "summary": {
+        "overallMeanMetricX": 2.667,
+        "zh_th": {
+          "n": 30,
+          "meanMetricX": 3.9746,
+          "zhToThMetricX": 4.5854,
+          "thToZhMetricX": 3.3639,
+          "scriptPurityPct": 90.0
+        },
+        "en_zhtw": {
+          "n": 30,
+          "meanMetricX": 1.2347,
+          "scriptPurePct": 100.0,
+          "lexPurePct": 50.0,
+          "twStrictPassPct": 50.0
+        },
+        "ux09_subtitle": {
+          "n": 30,
+          "meanMetricX": 2.4771,
+          "desktopOneLinePct": 50.0,
+          "mobileOneLinePct": 0.0,
+          "meanDesktopLines": 1.5,
+          "meanMobileLines": 2.2667,
+          "meanCharsPerSrcWord": 1.5892
+        },
+        "tech_code_entity": {
+          "n": 30,
+          "meanMetricX": 2.9817,
+          "allSpansPreservedPct": 95.0,
+          "williamITrapPass": true
+        }
+      },
+      "techUnclipped27MeanMetricX": 2.8876,
+      "localClipped256Ids": [
+        "tech-page-zh-01",
+        "tech-page-zh-06"
+      ],
+      "entityCheck": {
+        "total": 120,
+        "fail": 7,
+        "failPct": 5.83,
+        "warn": 7,
+        "sliceFail": {
+          "zh_th": 2,
+          "en_zhtw": 2,
+          "ux09_subtitle": 3,
+          "tech_code_entity": 0
+        },
+        "sampleFails": [
+          "zh-th-07:5/7",
+          "th-zh-08:1.24",
+          "zhtw-22:0",
+          "zhtw-30:2",
+          "ux09-07:0",
+          "ux09-08:1"
+        ]
+      },
+      "colabLoadSec": 26.18,
+      "colabInferSec": 35.47,
+      "colabTokensPerSec": 149.3,
+      "thinkLeaks": 0
+    },
+    "qwen3-4b": {
+      "id": "qwen3-4b",
+      "label": "Qwen3-4B (Apache-2.0, no-think)",
+      "license": "Apache-2.0",
+      "status": "ok",
+      "summary": {
+        "overallMeanMetricX": 2.2487,
+        "zh_th": {
+          "n": 30,
+          "meanMetricX": 2.7844,
+          "zhToThMetricX": 3.3599,
+          "thToZhMetricX": 2.2089,
+          "scriptPurityPct": 100.0
+        },
+        "en_zhtw": {
+          "n": 30,
+          "meanMetricX": 1.5612,
+          "scriptPurePct": 96.67,
+          "lexPurePct": 66.67,
+          "twStrictPassPct": 63.33
+        },
+        "ux09_subtitle": {
+          "n": 30,
+          "meanMetricX": 2.0951,
+          "desktopOneLinePct": 56.67,
+          "mobileOneLinePct": 0.0,
+          "meanDesktopLines": 1.4333,
+          "meanMobileLines": 2.2333,
+          "meanCharsPerSrcWord": 1.7627
+        },
+        "tech_code_entity": {
+          "n": 30,
+          "meanMetricX": 2.5543,
+          "allSpansPreservedPct": 95.0,
+          "williamITrapPass": true
+        }
+      },
+      "techUnclipped27MeanMetricX": 2.4376,
+      "localClipped256Ids": [
+        "tech-page-zh-01",
+        "tech-page-zh-06"
+      ],
+      "entityCheck": {
+        "total": 120,
+        "fail": 10,
+        "failPct": 8.33,
+        "warn": 6,
+        "sliceFail": {
+          "zh_th": 3,
+          "en_zhtw": 3,
+          "ux09_subtitle": 3,
+          "tech_code_entity": 1
+        },
+        "sampleFails": [
+          "zh-th-05:8",
+          "zh-th-07:5/7",
+          "th-zh-05:09:30",
+          "zhtw-m5-en-zhtw-01:250000",
+          "zhtw-22:1.4/0",
+          "zhtw-30:2"
+        ]
+      },
+      "colabLoadSec": 34.8,
+      "colabInferSec": 66.97,
+      "colabTokensPerSec": 78.4,
+      "thinkLeaks": 0
+    },
+    "hy-mt-1.8b": {
+      "id": "hy-mt-1.8b",
+      "label": "Tencent HY-MT 1.8B (Apache-2.0)",
+      "license": "Apache-2.0",
+      "status": "ok",
+      "summary": {
+        "overallMeanMetricX": 1.7959,
+        "zh_th": {
+          "n": 30,
+          "meanMetricX": 2.1428,
+          "zhToThMetricX": 2.1156,
+          "thToZhMetricX": 2.1701,
+          "scriptPurityPct": 100.0
+        },
+        "en_zhtw": {
+          "n": 30,
+          "meanMetricX": 1.0094,
+          "scriptPurePct": 100.0,
+          "lexPurePct": 86.67,
+          "twStrictPassPct": 86.67
+        },
+        "ux09_subtitle": {
+          "n": 30,
+          "meanMetricX": 1.6846,
+          "desktopOneLinePct": 60.0,
+          "mobileOneLinePct": 0.0,
+          "meanDesktopLines": 1.4,
+          "meanMobileLines": 2.2,
+          "meanCharsPerSrcWord": 1.7246
+        },
+        "tech_code_entity": {
+          "n": 30,
+          "meanMetricX": 2.3465,
+          "allSpansPreservedPct": 95.0,
+          "williamITrapPass": true
+        }
+      },
+      "techUnclipped27MeanMetricX": 2.2085,
+      "localClipped256Ids": [
+        "tech-page-zh-06"
+      ],
+      "entityCheck": {
+        "total": 120,
+        "fail": 8,
+        "failPct": 6.67,
+        "warn": 6,
+        "sliceFail": {
+          "zh_th": 2,
+          "en_zhtw": 2,
+          "ux09_subtitle": 3,
+          "tech_code_entity": 1
+        },
+        "sampleFails": [
+          "zh-th-05:8",
+          "th-zh-05:09:30",
+          "zhtw-22:1.4/0",
+          "zhtw-30:2",
+          "ux09-02:60",
+          "ux09-07:0"
+        ]
+      },
+      "colabLoadSec": 42.63,
+      "colabInferSec": 37.5,
+      "colabTokensPerSec": 142.7,
+      "thinkLeaks": 0
+    },
+    "translategemma-4b": {
+      "id": "translategemma-4b",
+      "label": "TranslateGemma-4B-IT (Gemma-Terms, eval-only)",
+      "license": "Gemma-Terms",
+      "status": "gated_or_unavailable",
+      "error": "HTTP 401 gated HuggingFace repo (google/translategemma-4b-it); skipped honestly without bypass."
+    },
+    "cloud::deepseek-v4-flash": {
+      "id": "cloud::deepseek-v4-flash",
+      "label": "deepseek-v4-flash (DeepSeek)",
+      "license": "cloud-byok-control",
+      "status": "ok",
+      "summary": {
+        "overallMeanMetricX": 2.1103,
+        "zh_th": {
+          "n": 30,
+          "meanMetricX": 2.1096,
+          "zhToThMetricX": 2.3766,
+          "thToZhMetricX": 1.8427,
+          "scriptPurityPct": 100.0
+        },
+        "en_zhtw": {
+          "n": 30,
+          "meanMetricX": 1.3707,
+          "scriptPurePct": 100.0,
+          "lexPurePct": 96.67,
+          "twStrictPassPct": 96.67
+        },
+        "ux09_subtitle": {
+          "n": 30,
+          "meanMetricX": 2.0143,
+          "desktopOneLinePct": 43.33,
+          "mobileOneLinePct": 0.0,
+          "meanDesktopLines": 1.5667,
+          "meanMobileLines": 2.3,
+          "meanCharsPerSrcWord": 1.8113
+        },
+        "tech_code_entity": {
+          "n": 30,
+          "meanMetricX": 2.9755,
+          "allSpansPreservedPct": 100.0,
+          "williamITrapPass": true
+        }
+      },
+      "techUnclipped27MeanMetricX": 2.7769,
+      "localClipped256Ids": [],
+      "entityCheck": {
+        "total": 119,
+        "fail": 9,
+        "failPct": 7.56,
+        "warn": 3,
+        "sliceFail": {
+          "zh_th": 1,
+          "en_zhtw": 2,
+          "ux09_subtitle": 4,
+          "tech_code_entity": 2
+        },
+        "sampleFails": [
+          "zh-th-05:8",
+          "zhtw-22:1.4/0",
+          "zhtw-30:2",
+          "ux09-07:0",
+          "ux09-08:1",
+          "ux09-19:20"
+        ]
+      },
+      "cloudMeta": {
+        "model": "deepseek-v4-flash",
+        "format": "chat-compat",
+        "okCount": 119,
+        "totalCount": 120,
+        "costUsd": 0.018756,
+        "p50LatencyMs": 1186,
+        "p90LatencyMs": 1903
+      }
+    },
+    "cloud::dashscope-qwen-plus": {
+      "id": "cloud::dashscope-qwen-plus",
+      "label": "qwen-plus (DashScope CN)",
+      "license": "cloud-byok-control",
+      "status": "ok",
+      "summary": {
+        "overallMeanMetricX": 1.7997,
+        "zh_th": {
+          "n": 30,
+          "meanMetricX": 1.9491,
+          "zhToThMetricX": 2.026,
+          "thToZhMetricX": 1.8722,
+          "scriptPurityPct": 96.67
+        },
+        "en_zhtw": {
+          "n": 30,
+          "meanMetricX": 1.1294,
+          "scriptPurePct": 100.0,
+          "lexPurePct": 100.0,
+          "twStrictPassPct": 100.0
+        },
+        "ux09_subtitle": {
+          "n": 30,
+          "meanMetricX": 1.807,
+          "desktopOneLinePct": 50.0,
+          "mobileOneLinePct": 0.0,
+          "meanDesktopLines": 1.5,
+          "meanMobileLines": 2.1667,
+          "meanCharsPerSrcWord": 1.7518
+        },
+        "tech_code_entity": {
+          "n": 30,
+          "meanMetricX": 2.3132,
+          "allSpansPreservedPct": 90.0,
+          "williamITrapPass": false
+        }
+      },
+      "techUnclipped27MeanMetricX": 2.2322,
+      "localClipped256Ids": [],
+      "entityCheck": {
+        "total": 120,
+        "fail": 15,
+        "failPct": 12.5,
+        "warn": 4,
+        "sliceFail": {
+          "zh_th": 4,
+          "en_zhtw": 6,
+          "ux09_subtitle": 3,
+          "tech_code_entity": 2
+        },
+        "sampleFails": [
+          "zh-th-05:8",
+          "zh-th-07:5/7",
+          "zh-th-10:4",
+          "th-zh-05:09:30",
+          "zhtw-m5-en-zhtw-01:250000",
+          "zhtw-m5-en-zhtw-04:18500"
+        ]
+      },
+      "cloudMeta": {
+        "model": "qwen-plus",
+        "format": "chat-compat",
+        "okCount": 120,
+        "totalCount": 120,
+        "costUsd": 0.003718,
+        "p50LatencyMs": 980,
+        "p90LatencyMs": 2036
+      }
+    },
+    "cloud::qwencloud-qwen3.7-plus": {
+      "id": "cloud::qwencloud-qwen3.7-plus",
+      "label": "qwen3.7-plus (QwenCloud)",
+      "license": "cloud-byok-control",
+      "status": "ok",
+      "summary": {
+        "overallMeanMetricX": 1.7625,
+        "zh_th": {
+          "n": 30,
+          "meanMetricX": 1.8875,
+          "zhToThMetricX": 2.0081,
+          "thToZhMetricX": 1.767,
+          "scriptPurityPct": 100.0
+        },
+        "en_zhtw": {
+          "n": 30,
+          "meanMetricX": 1.0337,
+          "scriptPurePct": 100.0,
+          "lexPurePct": 90.0,
+          "twStrictPassPct": 90.0
+        },
+        "ux09_subtitle": {
+          "n": 30,
+          "meanMetricX": 1.7603,
+          "desktopOneLinePct": 40.0,
+          "mobileOneLinePct": 0.0,
+          "meanDesktopLines": 1.6,
+          "meanMobileLines": 2.3333,
+          "meanCharsPerSrcWord": 1.7686
+        },
+        "tech_code_entity": {
+          "n": 30,
+          "meanMetricX": 2.3684,
+          "allSpansPreservedPct": 95.0,
+          "williamITrapPass": false
+        }
+      },
+      "techUnclipped27MeanMetricX": 2.2843,
+      "localClipped256Ids": [],
+      "entityCheck": {
+        "total": 120,
+        "fail": 13,
+        "failPct": 10.83,
+        "warn": 3,
+        "sliceFail": {
+          "zh_th": 4,
+          "en_zhtw": 3,
+          "ux09_subtitle": 4,
+          "tech_code_entity": 2
+        },
+        "sampleFails": [
+          "zh-th-05:8",
+          "zh-th-07:5/7",
+          "zh-th-10:4",
+          "th-zh-05:09:30",
+          "zhtw-14:03:00",
+          "zhtw-22:1.4/0"
+        ]
+      },
+      "cloudMeta": {
+        "model": "qwen3.7-plus",
+        "format": "chat-compat",
+        "okCount": 120,
+        "totalCount": 120,
+        "costUsd": 0.01362,
+        "p50LatencyMs": 1660,
+        "p90LatencyMs": 2543
+      }
+    },
+    "cloud::dashscope-qwen-mt-flash": {
+      "id": "cloud::dashscope-qwen-mt-flash",
+      "label": "qwen-mt-flash (DashScope MT)",
+      "license": "cloud-byok-control",
+      "status": "ok",
+      "summary": {
+        "overallMeanMetricX": 1.7906,
+        "zh_th": {
+          "n": 30,
+          "meanMetricX": 1.8999,
+          "zhToThMetricX": 2.0003,
+          "thToZhMetricX": 1.7995,
+          "scriptPurityPct": 96.67
+        },
+        "en_zhtw": {
+          "n": 30,
+          "meanMetricX": 1.0286,
+          "scriptPurePct": 100.0,
+          "lexPurePct": 96.67,
+          "twStrictPassPct": 96.67
+        },
+        "ux09_subtitle": {
+          "n": 30,
+          "meanMetricX": 1.8559,
+          "desktopOneLinePct": 33.33,
+          "mobileOneLinePct": 0.0,
+          "meanDesktopLines": 1.6667,
+          "meanMobileLines": 2.3667,
+          "meanCharsPerSrcWord": 1.9459
+        },
+        "tech_code_entity": {
+          "n": 30,
+          "meanMetricX": 2.3781,
+          "allSpansPreservedPct": 90.0,
+          "williamITrapPass": true
+        }
+      },
+      "techUnclipped27MeanMetricX": 2.261,
+      "localClipped256Ids": [],
+      "entityCheck": {
+        "total": 120,
+        "fail": 12,
+        "failPct": 10,
+        "warn": 3,
+        "sliceFail": {
+          "zh_th": 4,
+          "en_zhtw": 4,
+          "ux09_subtitle": 3,
+          "tech_code_entity": 1
+        },
+        "sampleFails": [
+          "zh-th-05:8",
+          "zh-th-07:5/7",
+          "zh-th-10:4",
+          "th-zh-05:09:30",
+          "zhtw-m5-en-zhtw-01:250000",
+          "zhtw-14:03:00"
+        ]
+      },
+      "cloudMeta": {
+        "model": "qwen-mt-flash",
+        "format": "translate-compat",
+        "okCount": 120,
+        "totalCount": 120,
+        "costUsd": 0.002429,
+        "p50LatencyMs": 302,
+        "p90LatencyMs": 513
+      }
+    }
+  }
+}
