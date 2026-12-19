@@ -322,24 +322,24 @@
     {
       "id": "bel340-acl",
       "label": "ACL en->zh (chrF2)",
-      "oursLabel": "On-device Cascade",
+      "oursLabel": "Research Cascade",
       "oursValue": 34.04,
       "candidateLabel": "Gemini 4 Live Translate",
       "candidateValue": 31.67,
       "maxScale": 60,
       "unit": "chrF2",
-      "note": "n=71 vs n=72 · BEL-340"
+      "note": "n=71 vs n=72 · BEL-340 (Qwen RT ASR)"
     },
     {
       "id": "bel340-fleurs",
       "label": "FLEURS zh->en (chrF2)",
-      "oursLabel": "On-device Cascade",
+      "oursLabel": "Research Cascade",
       "oursValue": 54.85,
       "candidateLabel": "Gemini 4 Live Translate",
       "candidateValue": 47.05,
       "maxScale": 60,
       "unit": "chrF2",
-      "note": "n=60 · sentence win 43 vs 17"
+      "note": "n=60 · win 43 vs 17 · BEL-340"
     },
     {
       "id": "bel91-gemba",
@@ -382,7 +382,7 @@
       "task": "Live Speech-to-Speech Translation",
       "date": "2026-12-12",
       "provenance": "self-measured",
-      "summary": "Trailed our cascade on both ACL en->zh (chrF2 31.67 vs 34.04) and FLEURS zh->en (47.05 vs 54.85, sentence 17 vs 43); $21/1M output; unreachable in mainland China.",
+      "summary": "Trailed our research cascade on both ACL en->zh (chrF2 31.67 vs 34.04; Qwen RT ASR) and FLEURS zh->en (47.05 vs 54.85, sentence 17 vs 43); $2.21/hr ($21/1M output); one-way only; unreachable in mainland China.",
       "evidenceDoc": "models/gemini-4-live-translate.md"
     },
     {

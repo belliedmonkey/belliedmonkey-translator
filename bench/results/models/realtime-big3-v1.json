@@ -171,7 +171,7 @@
       },
       "aiBlindAudit": { "short24PassPct": 45.8, "short24Pass": 11, "short24N": 24, "shortMeanScore": 3.25, "all26PassPct": 42.3, "allMeanScore": 3.15 },
       "clocksMs": { "paradigm": "true-simultaneous-s2s", "firstSourceP50": 1547, "firstTranslatedP50": 1798, "firstAudioP50": 1817, "postSpeechFinalizeP50": 1894 },
-      "longForm": { "tenMinZhSamplePass": "2/8", "tenMinOutputRatio2ndVs1st": 0.992, "disconnects": 0 },
+      "longForm": { "tenMinZhSamplePass": "2/8", "tenMinZhSamplePassCorrected": "4/8", "tenMinOutputRatio2ndVs1st": 0.992, "disconnects": 0 },
       "bel340PriorBaseline": { "sessions": 154, "aclEnZhChrf2": 31.67, "cascadeEnZhChrf2": 34.04, "fleursZhEnChrf2": 47.05, "cascadeZhEnChrf2": 54.85, "sentenceWinsVsCascade": "17 vs 43" }
     },
     {
@@ -220,7 +220,7 @@
     { "id": "PIT-BIG3-02", "vendor": "Google gemini-live-1", "title": "Barge-In Chops Continuous Streams", "measured": "90.6% short-clip blind pass collapses to 0/8 on 10m/15m continuous speech (output ratio 0.596; 6/7 blind defects are barge-in truncation)." },
     { "id": "PIT-BIG3-03", "vendor": "Google gemini-live-1", "title": "95% Implicit Cache -> 67% & $7.48/hr Spike", "measured": "Real 15m cache hit 67.3% with 4 zero-cache spikes ($0.066-$0.072/turn), driving 15m cost to $5.41/hr and min 10-15 marginal rate to $7.48/hr." },
     { "id": "PIT-BIG3-04", "vendor": "Google gemini-live-1", "title": "120.36s Hard Disconnect Without GoAway", "measured": "Stopping audio triggers WS 1008 at 120,356ms with goAwayFired=false (sessionResumption recovers in 1,436ms)." },
-    { "id": "PIT-BIG3-05", "vendor": "Soniox + Gemini-4-Tr + OpenAI-Tr", "title": "3-Vendor Cantonese -> Vietnamese Mis-LID", "measured": "All three misidentified real HK Cantonese (yue-hk-02) as Vietnamese; only gemini-live-1 passed Cantonese (7/10 = 70%)." },
+    { "id": "PIT-BIG3-05", "vendor": "Soniox + Gemini-4-Tr + OpenAI-Tr", "title": "3-Vendor Cantonese -> SE-Asian Mis-LID", "measured": "Soniox and gpt-realtime-translate mis-LID'd yue-hk-02 as Vietnamese, while gemini-4-live-translate mis-LID'd yue-hk-01 as Vietnamese and yue-hk-02 as Thai; only gemini-live-1 passed Cantonese (7/10 = 70%)." },
     { "id": "PIT-BIG3-06", "vendor": "Soniox + OpenAI-Tr", "title": "zh-TW API 400 Hard Reject -> 100% SC Leak", "measured": "Both reject zh-TW at session setup; falling back to zh yields 0% Taiwan terms and 100% Simplified Chinese." },
     { "id": "PIT-BIG3-07", "vendor": "OpenAI gpt-realtime-2.1-mini", "title": "post_instructions:3000 Misses inAudio Growth", "measured": "At minute 10, inText=2,901 (<3,000, truncationEvents=0) while inAudio grew to 4,710, lifting S2T cost from $0.45/hr to $0.80/hr + 2 pause hallucinations." }
   ],
@@ -228,6 +228,7 @@
     "semanticHumanReview = 0 and qualityPass = false: the 36-item blind review (191 candidate grades, 89.0% agreement / kappa=0.779 vs OpenRouter dual judges) was performed by an isolated read-only AI auditor, not native human reviewers.",
     "All Stage 2 tests used frozen 16kHz PCM16 WAV replay over WebSockets (not live room speaker-to-mic acoustic playback on physical iPhone).",
     "gemini-4-live-translate short EN/ZH was reused from BEL-340 (154 sessions) rather than re-run, and only gap slices (40 short + 10m ZH) were newly executed.",
-    "OpenAI flagship gpt-realtime-2.1 ($5.8/hr S2S) was intentionally omitted to keep research spend within the approved $8.00 cap ($5.92 actual)."
+    "OpenAI flagship gpt-realtime-2.1 ($5.8/hr S2S) was intentionally omitted to keep research spend within the approved $8.00 cap ($5.92 actual).",
+    "2026-12-19 audit self-correction (SUP-13) on gemini-4-live-translate (raw scores preserved): (1) 10m zh->en fixed-window slicing [start+0.8s, nextStart+1.2s] clipped seg33's 'economic output.' and pulled prior 'a ball.' into seg45 (true sampled pass 4/8 vs 2/8 raw); (2) BLIND-33/34 fed 105/147-char single slices to gemini-4-live-translate vs 420-char streams to OpenAI, falsely tagging barge-in despite 2nd/1st=0.992 and zero barge-in; (3) 2.8s trailing silence clipped 2 short tails (adv-q-zh-05, b1-ja-02); (4) yue-hk-02 was mis-LID'd as Thai (yue-hk-01 as Vietnamese). Rejected verdict stands on real code-switch/entity/Cantonese failures, $2.205/hr linear cost, one-way targetLanguageCode mismatch with two-way Listen, and CN unreachability."
   ]
 }

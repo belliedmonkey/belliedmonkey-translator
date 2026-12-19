@@ -24,7 +24,7 @@ The real-world results broke almost every vendor claim. 🧵👇
 **Surprise #1: Dedicated simultaneous S2S models got crushed by general models — AND faked their TTFA.**
 - OpenAI `gpt-realtime-translate` (`$2.04/hr`) ranked **dead last**: **30.0% (18/60)** strict dual-judge pass (**28.1%** on our isolated blind review), 3 silent empty drops, **0%** on code-switching.
 - Worse: it streams **all-zero silent PCM frames starting at `556 ms` p50**! Gate by RMS > `-45 dBFS` and true voiced TTFA is **`3,044 ms` (5.5× slower)**.
-- Google `gemini-4-live-translate` (`$2.21/hr`) scored **50.0%** on the 40-item gap slice (**10%** Cantonese, 2/8 on 10m `zh→en`).
+- Google `gemini-4-live-translate` (`$2.21/hr`) scored **50.0%** on the 40-item gap slice (**10%** Cantonese, **4/8** alignment-corrected / `2/8` raw on 10m `zh→en`).
 
 **3/**
 **Surprise #2: `gemini-live-1` won short clips by a landslide — then collapsed completely on continuous lectures.**
@@ -45,7 +45,7 @@ The real-world results broke almost every vendor claim. 🧵👇
 **Surprise #5: Soniox `stt-rt-v6` (`$0.12–$0.18/hr`) is the cloud streaming STT stability king — with 3 sharp edges.**
 - Pure STT across 68 clips: **6.75%** error (EN `2.46%`, ZH `2.08%`, 8-lang LID **100%**, SNR 5dB `5.14%`), **0 disconnects & 0.00% drift across 15.3m**.
 - **3 pitfalls**:
-  1. Real HK Cantonese: **0/10** (`yue-hk-02` mis-LID'd as **Vietnamese**, just like Gemini-4 & OpenAI-Translate!).
+  1. Real HK Cantonese: **0/10** (`yue-hk-02` mis-LID'd as **Vietnamese**, like OpenAI-Translate; Gemini-4-Tr mis-LID'd `yue-hk-01` as Vietnamese and `yue-hk-02` as Thai).
   2. `zh-TW`: API `400 Invalid language` → 100% Simplified leak.
   3. Idle 21.4s without keepalive → `408`; 5s keepalive recovers in `536ms` but **bills 100% of wall-clock silence**.
 
@@ -87,7 +87,7 @@ The real-world results broke almost every vendor claim. 🧵👇
 **5/**
 **反常识 #4：Soniox `stt-rt-v6`（`$0.12–$0.18/hr`）是云端纯 STT 与超长连接稳态之王，但三硬伤实锤**
 - M3 68 项纯 STT 错误率 **6.75%**（EN `2.46%`、ZH `2.08%`、8 语 LID **100%**、5dB 强噪 `5.14%`），**15.3 分钟单连接 0 断线零漂移**，字幕几乎零闪烁。
-- **三硬伤**：① 香港粤语 **0/10**（`yue-hk-02` 跟 Gemini-4、OpenAI-Translate **三家齐齐误判成越南语**！）；② `zh-TW` 接口 **`400` 硬拒**，回退 `zh` 100% 简体泄漏；③ 无 keepalive 静默 `21.4s` 必断 `408`，发 5s keepalive 虽能 `536ms` 恢复，但**按墙钟 100% 持续扣静音费**；15m 自带无前瞻 NMT 2 分钟整段抽样 `0/3`。
+- **三硬伤**：① 香港粤语 **0/10**（`yue-hk-02` 跟 OpenAI-Translate 一样误判成越南语，Gemini-4 则把粤语误判成越南语/泰语）；② `zh-TW` 接口 **`400` 硬拒**，回退 `zh` 100% 简体泄漏；③ 无 keepalive 静默 `21.4s` 必断 `408`，发 5s keepalive 虽能 `536ms` 恢复，但**按墙钟 100% 持续扣静音费**；15m 自带无前瞻 NMT 2 分钟整段抽样 `0/3`。
 
 **6/**
 **我们的工程结论 & 诚实口径声明：**
@@ -118,7 +118,7 @@ https://github.com/belliedmonkey/belliedmonkey-translator/blob/main/docs/qa/expe
 > 3. **Implicit cache hit 67.3% (not 95%) → `$7.48/hr` marginal**: On a 15.3m `gemini-live-1` stream, we saw 4 full `0%` cache-miss spikes (`$0.066–$0.072` per single 8s turn) at 24.8K–27.0K tokens, pushing real 15m spend to `$5.41/hr` and minutes 10–15 marginal spend to `$7.48/hr`. Also `responseModalities: ["TEXT"]` failed immediately with WS `1007`, and stopping audio killed the WS at `120.36s` with `1008` and `goAwayFired = false`.
 > 4. **Text-only `gpt-realtime-2.1-mini` (`S2T`) beat its own S2S & dedicated translator — with a subtle `inAudio` truncation trap**: With `output_modalities: ["text"]` + `interrupt_response: false`, it hit `63.3%` (`72.0%` excl. Cantonese), `14/14` Taiwan `zh-TW` terms, `0/6` prompt-injection drift, and `95.8%` Prefix Cache across 10m (`83.3%` EN pass). However, GA `token_limits.post_instructions: 3000` fired `0` truncations in 10 minutes because `inText` reached `2,901` while `inAudio` grew to `4,710`, silently pushing S2T 10m cost from `$0.45/hr` to `$0.80/hr` (and our blind reviewer caught 2 inter-sentence silence hallucinations).
 > 5. **Soniox `stt-rt-v6` (`$0.12–$0.18/hr`) is rock-solid pure STT (`6.75%` M3 error, `0` disconnects / `0.00%` drift across 15.3m)** — but failed real HK Cantonese (`0/10`), hard-rejected `zh-TW` (`400`), timed out at `21.4s` idle without keepalive (`408`), and billed 100% of wall-clock silence when sending 5s keepalives.
-> 6. **Three vendors simultaneously mistook HK Cantonese (`yue-hk-02`) for Vietnamese** (Soniox, `gemini-4-live-translate`, and `gpt-realtime-translate`).
+> 6. **Three vendors mis-LID'd real HK Cantonese as Vietnamese or Thai** (Soniox & `gpt-realtime-translate` turned `yue-hk-02` into Vietnamese; `gemini-4-live-translate` turned `yue-hk-01` into Vietnamese and `yue-hk-02` into Thai).
 >
 > **Important methodological caveat**: Because I couldn't personally native-grade all 11 languages, our 36-item (191-candidate) shuffled blind audit was executed by an **isolated read-only AI reviewer** with zero access to vendor identities or sealed keys (`89.0%` agreement / `κ = 0.779` against the dual OpenRouter judges). We explicitly keep `semanticHumanReview = 0` and `qualityPass = false` in the public ledger rather than claiming human review. Happy to answer questions on the WebSocket traces, truncation math, or on-device cascade trade-offs!
 

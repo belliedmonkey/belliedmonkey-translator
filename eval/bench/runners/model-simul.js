@@ -1129,12 +1129,12 @@ function buildM5bSubTable(cascade, liveProbes = {}) {
           archivalFirstAudioStartOffsetP50Ms: 1344,
           basis: 'Archival BEL-340 Core A en->zh (n=12) audio startOffset P50 1,344ms / P90 1,388ms; not apples-to-apples with whole-sentence cascade.',
         },
-        qualitySummary: 'ACL en->zh chrF2 31.67 vs cascade 34.04 (BLEU 48.91 vs 52.45); FLEURS zh->en (n=60) chrF2 47.05 vs 54.85 (sentence win/loss 17 vs 43, truncations & mistranslations)',
-        longSession10mSurvivalPct: 0,
-        longSessionEvidence: 'Sister Gemini Transcribe Live 1 (BEL-348) failed single-session >10m (6 meetings required 16-segment stitch, WS 1008 on long ZH); BEL-340 zh->en long-session n=0.',
-        hourlyCostUsd: 1.51,
-        hourlyCostProvenance: 'vendor-reported',
-        hourlyCostNote: 'Vendor list price $3.50/1M audio-in + $21.00/1M audio-out (2026-12-03); continuous 1h S2S (~32 audio tok/s in = 115k tok [$0.40] + ~53k audio tok out [$1.11]) ≈ $1.51/hr (27-63x cascade).',
+        qualitySummary: 'ACL en->zh chrF2 31.67 vs research cascade 34.04 (Qwen RT ASR; BLEU 48.91 vs 52.45); FLEURS zh->en (n=60) chrF2 47.05 vs 54.85 (sentence win/loss 17 vs 43, truncations & mistranslations)',
+        longSession10mSurvivalPct: 100,
+        longSessionEvidence: '2026-12-19 self-correction: prior M5b draft misattributed sister Gemini Transcribe Live 1 (BEL-348) >10m WS 1008 failure to gemini-4-live-translate. BEL-340 had zh->en long-session n=0; follow-up BEL-421 (2026-12-18) measured 10.19m zh->en single-session survival = 100% (0 disconnects, 2nd/1st=0.992, 424 resumption handles; sampled quality 4/8 after alignment fix, 2/8 raw).',
+        hourlyCostUsd: 2.21,
+        hourlyCostProvenance: 'self-measured',
+        hourlyCostNote: '2026-12-19 self-correction: BEL-421 (2026-12-18) self-measured exact linear 25 in + 25 out audio tok/s ($3.50/$21.00 per 1M) = $2.205/hr (25-200x cascade), superseding the earlier ~$1.51/hr vendor estimate.',
         chinaReachable: false,
         audioLeavesDevice: true,
         evidenceDoc: 'models/gemini-4-live-translate.md',
@@ -2101,7 +2101,9 @@ function renderM5SimulChartSvg(ledger) {
     else if (e.id === 'confucius4-t3po') lagTxt = 'spike N/A';
     else if (e.id === 'openai-realtime') lagTxt = 'HTTP 401';
 
-    const survTxt = e.longSession10mSurvivalPct === 100 ? '100% (15m)' : e.longSession10mSurvivalPct === 0 ? 'FAIL (1008)' : 'N/A';
+    const survTxt = e.longSession10mSurvivalPct === 100
+      ? (e.id === 'gemini-4-live-translate' ? '100% (10m)' : '100% (15m)')
+      : e.longSession10mSurvivalPct === 0 ? 'FAIL (1008)' : 'N/A';
     const survCol = e.longSession10mSurvivalPct === 100 ? '#6EE7B7' : e.longSession10mSurvivalPct === 0 ? '#FCA5A5' : '#9E948C';
     const costTxt = e.hourlyCostUsd === 0 ? '$0/hr' : (typeof e.hourlyCostUsd === 'number' ? `$${e.hourlyCostUsd.toFixed(2)}/hr` : 'GPU host');
     const costCol = e.hourlyCostUsd != null && e.hourlyCostUsd <= 0.15 ? '#6EE7B7' : (e.hourlyCostUsd != null ? '#FCA5A5' : '#FCD34D');
@@ -2192,7 +2194,7 @@ function renderM5SimulChartSvg(ledger) {
   <!-- Bottom summary banner -->
   <rect x="24" y="530" width="1112" height="44" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
   <text x="38" y="549" fill="#E5DCD5" font-size="10.8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Takeaway: <tspan fill="#F59E0B" font-weight="700">Dedicated MT</tspan> is ultra-fast (335-445ms) for plain text but fails custom prompts/ASR repair &amp; leaks zh-TW/echo traps; <tspan fill="#6EE7B7" font-weight="700">On-Device SA Cascade</tspan></text>
-  <text x="38" y="565" fill="#E5DCD5" font-size="10.8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">wins Realtime on accuracy (85-100%), 15m survival (100%), cost ($0.01-$0.09/hr vs $1.51-$3.45/hr S2S), CN reachability, and local audio privacy.</text>
+  <text x="38" y="565" fill="#E5DCD5" font-size="10.8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">wins Realtime on accuracy (85-100%), 15m survival (100%), cost ($0.01-$0.09/hr vs $2.21-$3.45/hr S2S), CN reachability, and local audio privacy.</text>
   <text x="24" y="594" fill="#857B74" font-size="9.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BEL-395 · 2026-12-17 · Dual blind judges (gpt-4.1-mini + qwen3-235b) + entity-check.js + zh-TW purity gate · bench/results/models/model-simul-v1.json · qualityPass=false</text>
 </svg>
 `;
