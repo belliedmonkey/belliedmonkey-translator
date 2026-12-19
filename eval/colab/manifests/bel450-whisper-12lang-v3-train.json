@@ -1,0 +1,41 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel450-whisper-12lang-v3-train",
+  "linear": "BEL-450",
+  "mode": "train",
+  "target": "commercial_shippable",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "base_models": [
+    {
+      "name": "whisper-small (MIT open-source weights; 12-enc + 12-dec)",
+      "license": "MIT",
+      "source_type": "open_public"
+    }
+  ],
+  "datasets": [
+    {
+      "name": "google/fleurs (12-lang th/ar/ru/fr/de/es/pt/it + zh/en/ja/ko train splits only; test/dev strictly excluded)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "fsicoli/common_voice_17_0 (12-lang th/ar/ru/fr/de/es/pt/it + zh-CN/en/ja/ko train splits only; CC0-1.0)",
+      "license": "CC0-1.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "AISHELL-1 Mandarin (OpenSLR SLR33 train split only, zh replay)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    }
+  ],
+  "reward_models": [],
+  "teachers": [
+    {
+      "name": "whisper-large-v3-turbo (MIT open-source weights; clean-audio teacher for 12-lang low-vol speakerphone + clean-parity distillation)",
+      "license": "MIT",
+      "source_type": "open_public"
+    }
+  ]
+}
