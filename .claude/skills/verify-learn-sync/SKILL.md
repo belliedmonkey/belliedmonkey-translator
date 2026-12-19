@@ -11,18 +11,18 @@ Use this whenever a change touches sync push/pull watermarks, chunk replay, user
 
 ## Coverage Record & Sync Commit
 
-- **Last confirmed sync commit:** `6bc8974284c83c0828b75a3b52b3a8bb636fb095` (`v1.23.6` — verified `b2cc3df0` + `8a6c188a` `audioKeys` read-only addition through `HEAD`)
+- **Last confirmed sync commit:** `3f4ea841b7af58bbdef21d440e1bdee489611f1d` (`BEL-406` Item 3 — 50 MB bounded `kind='reviews'` progress-only sync lane, `p` patch rows, dual push watermark `syncPushedAt` + `syncProgressPushedAt`, and 6th invariant `ProgressSyncsWhenFull`)
 - **Covered files and functions:**
-  - `extension/learn/sync.js` — `push`, `pull`, `sync`, `compact`, `insert`
-  - `extension/learn/chunk.js` — `build`, `replay`, `canRead`, `encOf`
-  - `extension/learn/store.js` — `mergeBatch`, `applyDels`, `deleteItems`, `evictIfNeeded`, `recordReview`
-  - `extension/content/learn-model.js` — `touchedAt`, `mergeItem`
-  - `supabase/schema.sql` — `public.bt_chunks` (append-only server-assigned `seq`, no `UPDATE` policy) and `bt_enforce_quota`
+  - `extension/learn/sync.js` — `push`, `pushProgressOnly`, `packProgressChunks`, `pull`, `sync`, `compact`, `insert`
+  - `extension/learn/chunk.js` — `build`, `buildProgress`, `replay`, `canRead`, `encOf`
+  - `extension/learn/store.js` — `mergeBatch`, `applyProgress`, `applyDels`, `deleteItems`, `evictIfNeeded`, `recordReview`
+  - `extension/content/learn-model.js` — `touchedAt`, `progressTouchedAt`, `mergeItem`, `mergeProgress`
+  - `supabase/schema.sql` — `public.bt_chunks` (append-only server-assigned `seq`, no `UPDATE` policy) and `bt_enforce_quota` (50 MB content cap + bounded `kind='reviews'` `<= 64 KB`/chunk, `<= 55 MB` ceiling)
 
 Check whether your change touches covered code before starting:
 
 ```bash
-git diff 6bc8974284c83c0828b75a3b52b3a8bb636fb095..HEAD -- \
+git diff 3f4ea841b7af58bbdef21d440e1bdee489611f1d..HEAD -- \
   extension/learn/sync.js \
   extension/learn/chunk.js \
   extension/learn/store.js \
@@ -32,9 +32,9 @@ git diff 6bc8974284c83c0828b75a3b52b3a8bb636fb095..HEAD -- \
 
 If that diff is non-empty, inspect every changed function against `formal/learn-sync/LearnSync.tla` before trusting a pass. **Move the sync commit forward only after you confirm that `LearnSync.tla` accurately describes the code at the new commit.**
 
-## Properties Checked (All 5 + `NoDeadlock` Passing)
+## Properties Checked (All 6 + `NoDeadlock` Passing)
 
-All 5 invariants and deadlock freedom hold exhaustively across all **81,622 distinct states** in TLC (`LearnSync.cfg`) and pass on the real JS modules (`replay-findings.js`):
+All 6 invariants and deadlock freedom hold exhaustively across all **537,751 distinct states** (`2,689,105` generated, depth 27) in `LearnSync.cfg` AND all **111,760 distinct states** (`551,780` generated, depth 21) in the 2-card mixed-quota config `LearnSyncQuotaMixed.cfg`, and pass on the real JS modules (`replay-findings.js`):
 
 1. **`NoCompactionDataLoss`** — Compaction (`LearnSync.compact`) never erases a pushed, non-deleted card update from `bt_chunks` (guarded by `syncCursor >= highWater`, `!items.length`, and `!hasEverEvicted()`).
    - *User harm if broken:* Permanent loss of cards/progress across every device in the account.
@@ -44,8 +44,10 @@ All 5 invariants and deadlock freedom hold exhaustively across all **81,622 dist
    - *User harm if broken:* Deleted privacy-sensitive history quietly comes back and inflates review counts.
 4. **`NoUnreadableSkip`** — Encountering a chunk with an unsupported encryption envelope (`!LearnChunk.canRead`) never advances `syncCursor` past it, and `sync()` does not push on top of it.
    - *User harm if broken:* Upgrading later can never recover the skipped material.
-5. **`NoEchoAfterSync`** — A card version received solely via `pull` is never re-uploaded on a subsequent `push` (BAN-34).
+5. **`NoEchoAfterSync`** — A card version received solely via `pull` (including `p` progress patches) is never re-uploaded on a subsequent `push` (BAN-34).
    - *User harm if broken:* Two devices ping-pong the entire corpus back into the 50 MB quota until uploads block.
+6. **`ProgressSyncsWhenFull`** — At the 50 MB hard quota (`quotaFull`), progress patches (`p`), synced-card reviews (`r`), and deletes (`d`) still sync via the bounded `kind = 'reviews'` lane without resurrecting absent/deleted cards, without leaking unsynced-card reviews, and without advancing `syncPushedAt` over held unsynced cards (AGENTS.md Rule 7).
+   - *User harm if broken:* Users at 50 MB either lose cross-device review progress or silently drop newly captured cards.
 
 ## How to Run
 
