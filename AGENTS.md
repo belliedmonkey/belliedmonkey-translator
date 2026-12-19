@@ -620,6 +620,18 @@ full procedure is in [`docs/verification-spec.md`](docs/verification-spec.md); i
 
 Never push on a red suite; never claim coverage of a matrix surface you didn't run.
 
+### Enforced release & verification rules (`pstack /correct` rule table)
+
+Every recurring release/verification lesson must stay paired with its structural gate and test (never a prose-only rule):
+
+| Rule | Enforced by | Guard test |
+|---|---|---|
+| Same version tag must match shipped bytes | `assertVersionIntegrity` (`scripts/lib/release-gate.js`) | `test/backend-inject-gate.test.js` |
+| No placeholder / wrong-flavor `MT_BACKEND` in artifacts | `assertBackendInjected` (`scripts/lib/release-gate.js`) | `test/backend-inject-gate.test.js`, `test/build-scripts.test.js` |
+| Direct macOS DMG must be Universal, signed, notarized, stapled | `assertMacDmgShippable` (`scripts/lib/release-gate.js`) | `test/gh-release-dmg.test.js` |
+| Full-matrix regression receipt (`A0` + `R1`–`R11`, `BEL-124`/`125`/`374`) required before external submit/publish (`asc-submit` / `cws-publish` / `amo-publish` / `gh-release`) | `assertReleaseMatrixReceipt` (`scripts/lib/release-gate.js`) + `scripts/release-matrix.js` | `test/release-matrix-gate.test.js` |
+| Public repo never leaks private paths, emails, or secrets | `scripts/check-boundary.js` + `.gitleaks.toml` | `npm run boundary` + CI gitleaks |
+
 ## Conventions
 
 - **Never brand or describe this product with another product's name.** Use our
