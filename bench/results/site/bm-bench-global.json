@@ -350,7 +350,7 @@
     }
   },
   "perfLedger": {
-    "totalRows": 80,
+    "totalRows": 82,
     "hostCount": 16,
     "hosts": [
       "1320551096-7zvs1q2ggu.ap-beijing.tencentscf.com",
@@ -371,7 +371,7 @@
       "openrouter.ai"
     ],
     "verdicts": {
-      "adopted": 20,
+      "adopted": 22,
       "rejected": 37,
       "reachable": 14,
       "inferred": 3,
@@ -509,6 +509,30 @@
         "starved": false,
         "timeout": false,
         "speedup": 3.99
+      },
+      {
+        "host": "openrouter.ai",
+        "model": "google/gemini-helium",
+        "date": "2026-12-19",
+        "baselineMs": 11735,
+        "tunedMs": 1894,
+        "baselineThink": 2000,
+        "tunedThink": 0,
+        "starved": true,
+        "timeout": false,
+        "speedup": 6.2
+      },
+      {
+        "host": "generativelanguage.googleapis.com",
+        "model": "gemini-helium",
+        "date": "2026-12-19",
+        "baselineMs": 8899,
+        "tunedMs": 2072,
+        "baselineThink": null,
+        "tunedThink": null,
+        "starved": true,
+        "timeout": false,
+        "speedup": 4.29
       },
       {
         "host": "api.openai.com",
@@ -1433,6 +1457,23 @@
       },
       {
         "host": "openrouter.ai",
+        "model": "google/gemini-helium",
+        "date": "2026-12-19",
+        "verdict": "adopted",
+        "baselineMs": 11735,
+        "tunedMs": 1894,
+        "baselineThinkTokens": 2000,
+        "tunedThinkTokens": 0,
+        "speedup": 6.2,
+        "adoptedParams": {
+          "reasoning": {
+            "effort": "minimal"
+          }
+        },
+        "why": "默认思考会把 2000 预算吃光返回 HTTP 200 正文 0 字（11.7s / $0.0154）；降到 minimal 后思考稳定归零、1.9–3.0s、$0.0021（降本 7.2 倍），且仅匹配 google/gemini-helium 前缀不伤其它模型"
+      },
+      {
+        "host": "openrouter.ai",
         "model": "openai/gpt-oss-120b",
         "date": "2026-08-30",
         "verdict": "rejected",
@@ -1482,6 +1523,21 @@
         "speedup": null,
         "adoptedParams": null,
         "why": "出参 token 基本不变，没有可测量的收益；期间多次 503（high demand），所以按 token 而非墙钟下结论"
+      },
+      {
+        "host": "generativelanguage.googleapis.com",
+        "model": "gemini-helium",
+        "date": "2026-12-19",
+        "verdict": "adopted",
+        "baselineMs": 8899,
+        "tunedMs": 2072,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": 4.29,
+        "adoptedParams": {
+          "reasoning_effort": "minimal"
+        },
+        "why": "兼容端点直连 gemini-helium 基线会出现 finish=length 正文 0 字预算饿死；显式 reasoning_effort:minimal 后两遍均 2.1–2.2s 稳定出文 287–289 字、零饿死"
       },
       {
         "host": "api.anthropic.com",
@@ -1697,9 +1753,9 @@
     },
     "freeCreditSpendUsd": 0,
     "costLedgerUsd": {
-      "translationUsd": 0.435059,
-      "judgeUsd": 0.505751,
-      "totalUsd": 0.94081
+      "translationUsd": 0.571817,
+      "judgeUsd": 0.561606,
+      "totalUsd": 1.133423
     },
     "models": [
       {
@@ -2309,6 +2365,81 @@
         }
       },
       {
+        "id": "openrouter-gemini-helium",
+        "label": "gemini-helium (OpenRouter)",
+        "provider": "openrouter",
+        "platform": "openrouter",
+        "model": "google/gemini-helium",
+        "role": "openrouter-helium-minimal",
+        "flavor": "global",
+        "format": "chat-compat",
+        "capsRow": "openrouter-gemini-minimal",
+        "callsTotal": 108,
+        "callsOk": 108,
+        "formatComplianceRate": 1,
+        "overall": {
+          "items": 36,
+          "score": 0.796296,
+          "se": 0.013095,
+          "ci95": {
+            "low": 0.770631,
+            "high": 0.821961
+          },
+          "unstableCount": 3,
+          "unstableItems": [
+            "page-zh-03",
+            "page-zh-06",
+            "corr-zh-05"
+          ],
+          "unanimousItems": 33
+        },
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "score": 0.907407,
+            "se": 0.021383,
+            "unstableCount": 2
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "score": 0.611111,
+            "se": 0.02268,
+            "unstableCount": 1
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "score": 0.833333,
+            "se": 0,
+            "unstableCount": 0
+          }
+        },
+        "latencyMs": {
+          "allP50": 1555,
+          "allP90": 2362,
+          "pageP50": 1767,
+          "pageP90": 2657
+        },
+        "cost": {
+          "totalUsd": 0.136758,
+          "usdPer10kChars": 0.053713,
+          "costSource": "openrouter-reported",
+          "promptTokens": 28272,
+          "completionTokens": 12580,
+          "reasoningTokens": 0
+        },
+        "deterministicChecks": {
+          "entityFailRate": 0.0556,
+          "entityWarnRate": 0.1019,
+          "williamIFidelity": "2/3"
+        },
+        "judgeAgreement": {
+          "samples": 108,
+          "agreeRate": 0.8704,
+          "judgeAOnlyPass": 10,
+          "judgeBOnlyPass": 4
+        }
+      },
+      {
         "id": "openrouter-gemini-3.1-flash-lite",
         "label": "gemini-3.1-flash-lite (OpenRouter)",
         "provider": "openrouter",
@@ -2395,7 +2526,7 @@
         "url": "https://api.z.ai/api/paas/v4/chat/completions",
         "status": 429,
         "error": "HTTP 429: {\"error\":{\"code\":\"1113\",\"message\":\"Insufficient balance or no resource package. Please recharge.\"}}",
-        "probedAt": "2026-12-16"
+        "probedAt": "2026-12-19"
       },
       {
         "id": "moonshot-kimi-k2.6",
@@ -2404,7 +2535,7 @@
         "url": "https://api.moonshot.ai/v1/chat/completions",
         "status": 400,
         "error": "HTTP 400: {\"error\":{\"message\":\"invalid temperature: only 0.6 is allowed for this model\",\"type\":\"invalid_request_error\"}}",
-        "probedAt": "2026-12-16"
+        "probedAt": "2026-12-19"
       },
       {
         "id": "openai-gpt-5-mini-direct",
@@ -2413,7 +2544,7 @@
         "url": "https://api.openai.com/v1/chat/completions",
         "status": 401,
         "error": "HTTP 401: {\n  \"error\": {\n    \"message\": \"The OpenAI account associated with this API key has been deactivated. If you are the developer for this OpenAI app, please check your email for more information. If you are seeing",
-        "probedAt": "2026-12-16"
+        "probedAt": "2026-12-19"
       },
       {
         "id": "dashscope-qwen-mt-turbo",
@@ -2435,10 +2566,10 @@
       }
     ],
     "limitations": [
-      "Dual LLM judges (openai/gpt-4.1-mini + qwen/qwen3-235b-a22b-2507) + deterministic entity-check.js calibrated against 40-item blind audit (semanticHumanReview=40, draft-derived-human-approved: 36/40 = 90.0% agreement, 14/16 = 87.5% combined defect recall w/ entity-check.js).",
+      "Dual LLM judges (openai/gpt-4.1-mini + qwen/qwen3-235b-a22b-2507) + deterministic entity-check.js calibrated against 40-item blind audit on the 2026-12-16 9-model baseline (semanticHumanReview=40, draft-derived-human-approved: 36/40 = 90.0% agreement, 14/16 = 87.5% combined defect recall w/ entity-check.js); incremental models added after 2026-12-16 (e.g. openrouter-gemini-helium on 2026-12-19) carry semanticHumanReview=0 of their own under the same calibrated dual judges.",
       "OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek, Anthropic) report exact token counts converted via documented public list prices.",
-      "Live smoke probes on 2026-12-16 surfaced 3 real config/endpoint findings: qwen-mt-turbo returned HTTP 404 model_not_found on DashScope, kimi-k2.6 returned HTTP 400 (only temperature 0.6 allowed vs app default 0.3), and google/gemini-3.1-flash-lite matched openrouter-thinking prefix google/gemini (activating ~200 reasoning tokens per call).",
-      "All latency figures are measured from one macOS host over residential broadband (2026-12-16) and reflect single-region routing rather than global CDN averages."
+      "Live probes surfaced real config/endpoint findings: qwen-mt-turbo HTTP 404 on DashScope, kimi-k2.6 HTTP 400 (only temperature 0.6 vs default 0.3), google/gemini-3.1-flash-lite prefix collision (~200 think tok/call, fixed BEL-386), and untuned google/gemini-helium / gemini-helium 2,000-tok budget starvation (0 chars, fixed via reasoning effort=minimal on 2026-12-19).",
+      "All latency figures are measured from one macOS host over residential broadband (baseline 9 models 2026-12-16; openrouter-gemini-helium 2026-12-19) and reflect single-region routing rather than global CDN averages."
     ]
   },
   "nonFleursControl": {

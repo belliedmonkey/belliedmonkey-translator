@@ -147,7 +147,7 @@ describe('BM-Bench Phase 3 — Deterministic Dual-Site Exporter & China Complian
     }
 
     eq(g.flavor, 'global');
-    eq(g.mtPareto.models.length, 9);
+    eq(g.mtPareto.models.length, 10);
     eq(g.perfLedger.hostCount, 16);
     eq(g.rejectedModels.length, 5);
 
