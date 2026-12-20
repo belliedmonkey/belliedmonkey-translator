@@ -66,6 +66,7 @@
 | [端侧 ASR Wave 3 强化（SenseVoice v5 混语/静音守卫 + Parakeet LoRA 对照）](asr-wave3-cs-parakeet-lowvol.md) | ASR · 混语/粤语校准/静音防幻觉 + 欧语低音量 | 设备本机（`sherpa-onnx` QUInt8，`239.2 MB` / `653.4 MB`） | FunASR-1.1 / CC-BY-4.0 · 语料 Apache-2.0 / CC-BY-4.0 / CC0-1.0 | `spike` | 2026-12-20 |
 | [GTCRN-2x C=32 商用干净流式音频增强（607 KB MIT ONNX）](denoise-gtcrn-clean.md) | 音频增强 · 16 kHz 流式降噪/去混响（双分支仅喂 VAD + Smart Turn） | 设备本机（`SherpaOnnxC 1.13.8` 原生 `0.69 ms/帧`，`RTF 0.044`，`+30 MiB`） | MIT 从零训练 · 语料 CC-BY-4.0 / CC0-1.0 / Apache-2.0 / MIT | `spike` | 2026-12-20 |
 | [mMiniLMv2-6L 端侧 12+1 语流式标点与句界切分器（`21.63 MiB` INT8 ONNX）](punct-12lang-minilm.md) | 标点恢复与流式句界切分（全 12+1 语，零字符改写） | 设备本机（`onnxruntime` INT8，`21.63 MiB`） | 学生与教师 MIT · 语料 CC-BY-4.0 / CC0-1.0 / Apache-2.0 | `spike` | 2026-12-20 |
+| [3D-Speaker CAM++ 低音量说话人声纹微调（BEL-464 v1）](speaker-sv-campplus.md) | 说话人声纹 · 自声抑制 & 同语种在线聚簇（中 / 英） | 设备本机（`SherpaOnnxC 1.13.8` ONNX，推荐 `w16a32 14.59 MB`） | 基座 Apache-2.0 · 语料 CC-BY-4.0 / CC0-1.0 / MIT | `spike` | 2026-12-20 |
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 
 `来源` · `任务` · `许可` · `形态` · `跑在哪` · `服务的面` · `实测` · `结论` · `治理`
