@@ -20,6 +20,119 @@ import Foundation
 import Accelerate
 import CoreML
 import AVFoundation
+#if canImport(onnxruntime)
+import onnxruntime
+#endif
+
+#if canImport(onnxruntime)
+/// BEL-454：ECAPA-TDNN 12-Lang v3 ONNX Runtime C-API 会话（iOS 16.4+ / macOS 13.3+ 原生支持，
+/// 消除 CoreML `ct.target.iOS18` 门槛与动态 shape 重编译尖峰；严禁在 ORT 1.28.2 上使用 FP16 算子）。
+private final class MTEcapaOrtSession {
+    private let api: UnsafePointer<OrtApi>
+    private let env: OpaquePointer
+    private let memInfo: OpaquePointer
+    private let session: OpaquePointer
+    private let inputName: String
+    private let outputName: String
+
+    init?(modelPath: String, intraThreads: Int32 = 2) {
+        guard let base = OrtGetApiBase(),
+              let apiPtr = base.pointee.GetApi?(UInt32(ORT_API_VERSION)) else { return nil }
+        let a = apiPtr.pointee
+        func ok(_ st: OpaquePointer?) -> Bool {
+            if let st { a.ReleaseStatus?(st); return false }
+            return true
+        }
+        var envPtr: OpaquePointer? = nil
+        guard ok(a.CreateEnv?(ORT_LOGGING_LEVEL_WARNING, "mt_ecapa_lid", &envPtr)), let e = envPtr else { return nil }
+        var memPtr: OpaquePointer? = nil
+        guard ok(a.CreateCpuMemoryInfo?(OrtArenaAllocator, OrtMemTypeDefault, &memPtr)), let m = memPtr else {
+            a.ReleaseEnv?(e); return nil
+        }
+        var optsPtr: OpaquePointer? = nil
+        guard ok(a.CreateSessionOptions?(&optsPtr)), let opts = optsPtr else {
+            a.ReleaseMemoryInfo?(m); a.ReleaseEnv?(e); return nil
+        }
+        defer { a.ReleaseSessionOptions?(opts) }
+        _ = ok(a.SetIntraOpNumThreads?(opts, intraThreads))
+        _ = ok(a.SetInterOpNumThreads?(opts, 1))
+        _ = ok(a.SetSessionGraphOptimizationLevel?(opts, ORT_ENABLE_ALL))
+
+        var sessPtr: OpaquePointer? = nil
+        let created = modelPath.withCString { cPath in ok(a.CreateSession?(e, cPath, opts, &sessPtr)) }
+        guard created, let s = sessPtr else {
+            a.ReleaseMemoryInfo?(m); a.ReleaseEnv?(e); return nil
+        }
+        self.api = apiPtr
+        self.env = e
+        self.memInfo = m
+        self.session = s
+        self.inputName = "mel_features"
+        self.outputName = "log_probabilities"
+    }
+
+    deinit {
+        api.pointee.ReleaseSession?(session)
+        api.pointee.ReleaseMemoryInfo?(memInfo)
+        api.pointee.ReleaseEnv?(env)
+    }
+
+    /// 推理 `mel_features: [1, frames, 60]` → `log_probabilities: [1, 12]`。
+    /// 关键不变量：`a.Run(...)` 必须在 `withUnsafeMutableBytes` 闭包内执行，防止 `-O` 提前释放输入缓冲。
+    func predict(melFeatures: [Float], frames: Int) -> [Float]? {
+        guard frames >= 5, melFeatures.count == frames * 60 else { return nil }
+        let a = api.pointee
+        func ok(_ st: OpaquePointer?) -> Bool {
+            if let st { a.ReleaseStatus?(st); return false }
+            return true
+        }
+        var mutableFeats = melFeatures
+        let dims: [Int64] = [1, Int64(frames), 60]
+        let byteLen = mutableFeats.count * MemoryLayout<Float>.size
+        return mutableFeats.withUnsafeMutableBytes { raw -> [Float]? in
+            var inTensor: OpaquePointer? = nil
+            let created = dims.withUnsafeBufferPointer { dPtr in
+                ok(a.CreateTensorWithDataAsOrtValue?(
+                    memInfo, raw.baseAddress, byteLen, dPtr.baseAddress, 3,
+                    ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT, &inTensor))
+            }
+            guard created, let inVal = inTensor else { return nil }
+            defer { a.ReleaseValue?(inVal) }
+
+            var outTensor: OpaquePointer? = nil
+            let ran: Bool = inputName.withCString { cIn in
+                outputName.withCString { cOut in
+                    let inNames: [UnsafePointer<CChar>?] = [cIn]
+                    let outNames: [UnsafePointer<CChar>?] = [cOut]
+                    let inVals: [OpaquePointer?] = [inVal]
+                    return inNames.withUnsafeBufferPointer { inNP in
+                        outNames.withUnsafeBufferPointer { outNP in
+                            inVals.withUnsafeBufferPointer { inVP in
+                                ok(a.Run?(session, nil, inNP.baseAddress, inVP.baseAddress, 1, outNP.baseAddress, 1, &outTensor))
+                            }
+                        }
+                    }
+                }
+            }
+            guard ran, let outVal = outTensor else { return nil }
+            defer { a.ReleaseValue?(outVal) }
+
+            var shapeInfoPtr: OpaquePointer? = nil
+            guard ok(a.GetTensorTypeAndShape?(outVal, &shapeInfoPtr)), let si = shapeInfoPtr else { return nil }
+            defer { a.ReleaseTensorTypeAndShapeInfo?(si) }
+            var outDimCount: Int = 0
+            _ = ok(a.GetDimensionsCount?(si, &outDimCount))
+            var outDims = [Int64](repeating: 0, count: outDimCount)
+            outDims.withUnsafeMutableBufferPointer { odp in _ = ok(a.GetDimensions?(si, odp.baseAddress, outDimCount)) }
+            let totalElems = outDims.reduce(1) { $0 * Int($1) }
+            guard totalElems > 0 else { return nil }
+            var dataPtr: UnsafeMutableRawPointer? = nil
+            guard ok(a.GetTensorMutableData?(outVal, &dataPtr)), let ptr = dataPtr else { return nil }
+            return Array(UnsafeBufferPointer(start: ptr.assumingMemoryBound(to: Float.self), count: totalElems))
+        }
+    }
+}
+#endif
 
 /// 判定策略（H2）：**纯函数**，不碰模型、不碰音频 —— 输入是已经算好的分数，输出是判词或 nil。
 ///
@@ -89,6 +202,9 @@ final class MTEcapaLid {
 
     private var model: MLModel?
     private var modelURL: URL?
+#if canImport(onnxruntime)
+    private var ortSession: MTEcapaOrtSession?
+#endif
     private var codes: [String] = []          // 索引 → 语言短码（labels.json）
     private var idx: [String: Int] = [:]      // 短码 → 索引
     private var langs: [String] = []          // 用户选的两门（短码）
@@ -190,26 +306,17 @@ final class MTEcapaLid {
 
     // MARK: 生命周期
 
-    /// 从 `<dir>/SpeechBrainECAPAVoxLingua107.mlmodelc` + `<dir>/labels.json` 装载。
+    /// 优先装载 BEL-454 ONNX (`<dir>/ecapa_12lang_v3.onnx`，支持 iOS 16.4 / macOS 13.3，零 CoreML 形状重编译)；
+    /// 若磁盘为旧版 CoreML 包则兼容回退 `<dir>/SpeechBrainECAPAVoxLingua107.mlmodelc`。
     func load(dir: URL, langs wanted: [String], threshold t: Float, cpuOnly co: Bool = false, rewriteFix rw: Bool = true) -> Bool {
         #if os(iOS)
-        // BEL-370: iOS denies CoreML GPU/ANE command buffers in background even with
-        // UIBackgroundModes: audio + active 4:5 PiP, causing `.all` to silently fail
-        // and freeze LID on the pre-background language. Force `.cpuOnly` on iOS
-        // (single RAM copy, ~12-30 ms on Apple Silicon CPU, zero swap pause on Home press).
         cpuOnly = true
         #else
         cpuOnly = co
         #endif
         rewriteFix = rw
-        let mURL = dir.appendingPathComponent("SpeechBrainECAPAVoxLingua107.mlmodelc", isDirectory: true)
-        guard FileManager.default.fileExists(atPath: mURL.path) else { return false }
-        modelURL = mURL
         if hamming.isEmpty { buildTables() }
-        let cfg = MLModelConfiguration()
-        // 实验：可切计算单元（定位 App 内 CPU 远高于独立测试的原因；见 `cpuOnly` 字段）
-        cfg.computeUnits = cpuOnly ? .cpuOnly : .all
-        guard let m = try? MLModel(contentsOf: mURL, configuration: cfg) else { return false }
+
         // labels.json：[{id, code, ...}]
         if codes.isEmpty {
             let lURL = dir.appendingPathComponent("labels.json")
@@ -224,7 +331,29 @@ final class MTEcapaLid {
             }
         }
         guard !codes.isEmpty else { return false }
-        model = m
+
+        var loadedBackend = false
+        #if canImport(onnxruntime)
+        let onnxURL = dir.appendingPathComponent("ecapa_12lang_v3.onnx")
+        if FileManager.default.fileExists(atPath: onnxURL.path),
+           let sess = MTEcapaOrtSession(modelPath: onnxURL.path, intraThreads: 2) {
+            ortSession = sess
+            model = nil
+            modelURL = onnxURL
+            loadedBackend = true
+        }
+        #endif
+
+        if !loadedBackend {
+            let mURL = dir.appendingPathComponent("SpeechBrainECAPAVoxLingua107.mlmodelc", isDirectory: true)
+            guard FileManager.default.fileExists(atPath: mURL.path) else { return false }
+            let cfg = MLModelConfiguration()
+            cfg.computeUnits = cpuOnly ? .cpuOnly : .all
+            guard let m = try? MLModel(contentsOf: mURL, configuration: cfg) else { return false }
+            model = m
+            modelURL = mURL
+        }
+
         langs = wanted.filter { idx[$0] != nil }
         threshold = t
         reset()
@@ -239,7 +368,13 @@ final class MTEcapaLid {
         speechSamples = 0; fedAudioSamples = 0; lastJudgeSpeech = 0; lastLLR = 0; lastDecided = ""; lastText = ""
     }
 
-    var ready: Bool { model != nil && !langs.isEmpty }
+    private var hasBackend: Bool {
+        #if canImport(onnxruntime)
+        if ortSession != nil { return true }
+        #endif
+        return model != nil
+    }
+    var ready: Bool { hasBackend && !langs.isEmpty }
     var currentLLR: Float { lastLLR }
     // 耗时（实验要报「单次推理耗时」）：上游/下前段分开计量，模型那次单独算。
     private(set) var lastFrontendMs: Double = 0
@@ -339,7 +474,7 @@ final class MTEcapaLid {
     /// 某一档窗长的两门结果：取**最近 `capFrames` 帧**（尾部滚动窗），避免跨句未切段时
     /// 停留在上一句开头前缀导致 `zh→en` 锁死；单句 ≤4 s 时与整段一致。
     private func scores(capFrames: Int) -> (llr: Float, pa: Float, pb: Float, top: String)? {
-        guard let model, capFrames >= 10, capFrames <= melFrames else { return nil }
+        guard hasBackend, capFrames >= 10, capFrames <= melFrames else { return nil }
         let startFrame = melFrames - capFrames
         let base = startFrame * NMELS
         let n = capFrames * NMELS
@@ -349,48 +484,60 @@ final class MTEcapaLid {
             let floorDb = mx - 80.0
             for i in 0..<n where feat[i] < floorDb { feat[i] = floorDb }
         }
-        guard let arr = try? MLMultiArray(shape: [1, NSNumber(value: capFrames), NSNumber(value: NMELS)],
-                                          dataType: .float32) else { return nil }
-        _ = feat.withUnsafeBufferPointer { src in
-            memcpy(arr.dataPointer, src.baseAddress!, n * MemoryLayout<Float>.size)
-        }
         let tModel = Date()
-        guard let prov = try? MLDictionaryFeatureProvider(dictionary: ["mel_features": MLFeatureValue(multiArray: arr)]) else { return nil }
-        let out: MLFeatureProvider
-        do {
-            out = try model.prediction(from: prov)
-        } catch {
-            // BEL-370: if CoreML GPU/ANE prediction fails (e.g. background execution denial),
-            // swap in-place to .cpuOnly and retry synchronously instead of silently dropping LID.
-            guard !cpuOnly, let mURL = modelURL else {
-                debugInfo = "ecapa-pred-err:\(error.localizedDescription)"
+        var probs: [Float] = []
+        #if canImport(onnxruntime)
+        if let sess = ortSession {
+            guard let p = sess.predict(melFeatures: feat, frames: capFrames) else {
+                debugInfo = "ecapa-ort-err"
                 return nil
             }
-            let cpuCfg = MLModelConfiguration()
-            cpuCfg.computeUnits = .cpuOnly
-            guard let cpuModel = try? MLModel(contentsOf: mURL, configuration: cpuCfg),
-                  let retryOut = try? cpuModel.prediction(from: prov) else {
-                debugInfo = "ecapa-cpu-fallback-err:\(error.localizedDescription)"
-                return nil
-            }
-            self.model = cpuModel
-            self.cpuOnly = true
-            self.bgFallbackCount += 1
-            out = retryOut
+            probs = p
         }
-        guard let key = out.featureNames.first,
-              let mv = out.featureValue(for: key)?.multiArrayValue else { return nil }
+        #endif
+        if probs.isEmpty {
+            guard let model else { return nil }
+            guard let arr = try? MLMultiArray(shape: [1, NSNumber(value: capFrames), NSNumber(value: NMELS)],
+                                              dataType: .float32) else { return nil }
+            _ = feat.withUnsafeBufferPointer { src in
+                memcpy(arr.dataPointer, src.baseAddress!, n * MemoryLayout<Float>.size)
+            }
+            guard let prov = try? MLDictionaryFeatureProvider(dictionary: ["mel_features": MLFeatureValue(multiArray: arr)]) else { return nil }
+            let out: MLFeatureProvider
+            do {
+                out = try model.prediction(from: prov)
+            } catch {
+                guard !cpuOnly, let mURL = modelURL else {
+                    debugInfo = "ecapa-pred-err:\(error.localizedDescription)"
+                    return nil
+                }
+                let cpuCfg = MLModelConfiguration()
+                cpuCfg.computeUnits = .cpuOnly
+                guard let cpuModel = try? MLModel(contentsOf: mURL, configuration: cpuCfg),
+                      let retryOut = try? cpuModel.prediction(from: prov) else {
+                    debugInfo = "ecapa-cpu-fallback-err:\(error.localizedDescription)"
+                    return nil
+                }
+                self.model = cpuModel
+                self.cpuOnly = true
+                self.bgFallbackCount += 1
+                out = retryOut
+            }
+            guard let key = out.featureNames.first,
+                  let mv = out.featureValue(for: key)?.multiArrayValue else { return nil }
+            probs = (0..<mv.count).map { mv[$0].floatValue }
+        }
         lastModelMs = Date().timeIntervalSince(tModel) * 1000
         var best = -Float.greatestFiniteMagnitude
         var bestLang = ""
         for c in langs {
-            guard let i = idx[c], i < mv.count else { continue }
-            let v = mv[i].floatValue
+            guard let i = idx[c], i < probs.count else { continue }
+            let v = probs[i]
             if v > best { best = v; bestLang = c }
         }
         var llr: Float = 0, pa: Float = 0, pb: Float = 0
-        if langs.count >= 2, let i0 = idx[langs[0]], let i1 = idx[langs[1]], i0 < mv.count, i1 < mv.count {
-            pa = mv[i0].floatValue; pb = mv[i1].floatValue; llr = pa - pb
+        if langs.count >= 2, let i0 = idx[langs[0]], let i1 = idx[langs[1]], i0 < probs.count, i1 < probs.count {
+            pa = probs[i0]; pb = probs[i1]; llr = pa - pb
         }
         return (llr, pa, pb, bestLang)
     }
@@ -399,7 +546,7 @@ final class MTEcapaLid {
     /// 这里只负责「从当前帧数算得出哪一档的分数」和记账（trace / lastLLR / lastDecided）。
     private func judge(force: Bool) -> Decision? {
         debugInfo = "enter"
-        guard model != nil else { debugInfo = "no-model"; return nil }
+        guard hasBackend else { debugInfo = "no-model"; return nil }
         let speechSec = Double(speechSamples) / Double(SR)
         judgeCount += 1
         judgeSeq += 1

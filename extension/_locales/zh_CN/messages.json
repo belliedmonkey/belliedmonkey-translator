@@ -2460,7 +2460,7 @@
     "message": "对话进复习（来源「对话」）"
   },
   "listen_capture_note": {
-    "message": "「对话 · 实时听译」把麦克风的声音实时发送到你自己配置的转写端点，只在你点底部录音键开始收音之后、只发那一个端点；我们的服务器不接触音频；不保存任何录音，只保留文字（且只在这个开关开着时保留）。"
+    "message": "「对话 · 实时听译」默认在本机离线识别，只在你点底部录音键开始收音后启动，音频不经我们的服务器；不保存任何录音，只保留文字（且只在这个开关开着时保留）。"
   },
   "listen_who_them": {
     "message": "对方"
@@ -3066,7 +3066,7 @@
     "message": "30 秒没有声音，已暂停 — 视频在放却没字？可能没开系统录音权限"
   },
   "listen_need_os": {
-    "message": "对话 · 实时字幕需要 iOS 26 / macOS 26"
+    "message": "对话 · 实时字幕需要 iOS 16.4 / macOS 13.3"
   },
   "listen_need_locale": {
     "message": "本机识别器不支持这门语言 —— 换一种语言试试"
@@ -3184,7 +3184,7 @@
     "message": "实时转写"
   },
   "dep_live_device": {
-    "message": "设备内置（本机 · iOS 26 / macOS 26）"
+    "message": "设备内置（本机 · iOS 16.4 / macOS 13.3）"
   },
   "target_lang_label": {
     "message": "译成"
@@ -4905,5 +4905,77 @@
   },
   "quick_shot_cloud_grant_note": {
     "message": "「用免费额度云端识图再试」会把这张截图经我们的中继发往视觉模型识别（不保存、不记录），仅消耗少量免费额度。"
+  },
+  "asr_models_title": {
+    "message": "离线语音模型（高级）"
+  },
+  "asr_models_lede": {
+    "message": "全部 12 门语言均使用自托管离线模型，无系统 5 语名额上限，音频不离开设备。"
+  },
+  "asr_disk_free": {
+    "message": "可用空间 {size}"
+  },
+  "asr_disk_full_action": {
+    "message": "可用存储空间不足（需预留约 1.5 倍解压空间）。请先删除下方暂不使用的模型包或清理系统空间后再试。"
+  },
+  "asr_tier_desktop_pro": {
+    "message": "桌面旗舰档 · 支持全部大模型"
+  },
+  "asr_tier_high_spec": {
+    "message": "高配档 · 支持欧语大包"
+  },
+  "asr_tier_standard": {
+    "message": "标准档 · 全 12 语离线双包"
+  },
+  "asr_tier_legacy": {
+    "message": "兼容档 · 建议配合系统朗读"
+  },
+  "asr_pack_a_title": {
+    "message": "极速包 · 中/英/日/韩"
+  },
+  "asr_pack_a_desc": {
+    "message": "SenseVoice-Small v4 · 下载约 153 MB · 43× 实时"
+  },
+  "asr_pack_b_title": {
+    "message": "全 12 语包 · 泰/阿/欧语"
+  },
+  "asr_pack_b_desc": {
+    "message": "Whisper-small 12 语 · 下载约 186 MB · 无名额上限"
+  },
+  "asr_pack_eu_title": {
+    "message": "欧语高精大包 · Parakeet 0.6B"
+  },
+  "asr_pack_eu_desc": {
+    "message": "英/法/德/西/意/葡/俄 · 下载约 466 MB · 36× 实时"
+  },
+  "asr_pack_flagship_title": {
+    "message": "旗舰全 12 语大包 · Qwen3-ASR 0.6B"
+  },
+  "asr_pack_flagship_desc": {
+    "message": "单模型统一 12 语 · 下载约 838 MB · 8.2× 实时"
+  },
+  "asr_lock_high_spec": {
+    "message": "需要 8 GB 及以上内存设备"
+  },
+  "asr_lock_desktop_pro": {
+    "message": "仅限 Apple Silicon Mac / 16 GB iPad Pro"
+  },
+  "asr_pack_locked": {
+    "message": "硬件未达档"
+  },
+  "asr_pack_pending": {
+    "message": "即将上架"
+  },
+  "asr_pack_delete": {
+    "message": "删除释放空间"
+  },
+  "asr_pack_downloading": {
+    "message": "下载中…"
+  },
+  "asr_pref_label": {
+    "message": "识别模型策略"
+  },
+  "asr_pref_auto": {
+    "message": "自动匹配最佳模型（推荐）"
   }
 }

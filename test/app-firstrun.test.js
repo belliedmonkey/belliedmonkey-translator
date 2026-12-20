@@ -226,8 +226,8 @@ describe('App 首屏三段式 —— 六条红线（#532）', () => {
     ok(/firstrun_packs_progress_pct/.test(model), '总进度缺 xx% · 约 MB 文案键');
     ok(/firstrun_packs_details_progress/.test(model) && /进度详情/.test(model),
       '下载态详情未改「进度详情」');
-    ok(/!dlPhase/.test(model) && /packs-quota-mini/.test(model),
-      '下载态仍会画 packs-quota-mini —— 应 !dlPhase 才画');
+    ok(!/packs-quota-mini/.test(model) && !/packs-quota-mini/.test(shellSrc),
+      'BEL-451 去 Apple SA 后不再展示 5 语系统名额条（packs-quota-mini）');
     ok(/firstrun_packs_retry/.test(model) && /重试/.test(model),
       '失败后 CTA 没有「重试」口径');
     ok(/packPhase === 'downloading'/.test(model) && /disabled: locked/.test(model),

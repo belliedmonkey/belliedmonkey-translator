@@ -2459,7 +2459,7 @@
     "message": "会話を復習に入れる（ソース「会話」）"
   },
   "listen_capture_note": {
-    "message": "「会話 · リアルタイム通訳」はマイクの音声を、あなたが設定した文字起こしエンドポイントにのみ、下部の録音キーで収音を始めた後だけ送信します。当方のサーバーは音声に触れず、録音は保存せずテキストのみ（このスイッチがオンの間だけ）保持します。"
+    "message": "「会話・リアルタイム通訳」は既定で端末内オフライン文字起こしを行い、下部の録音ボタンをタップした時だけ動作します。音声は当社のサーバーを経由せず、録音は保存されません。テキストのみがこのスイッチがオンの時に保存されます。"
   },
   "listen_who_them": {
     "message": "相手"
@@ -3065,7 +3065,7 @@
     "message": "30 秒間音がないため一時停止しました — 動画は再生中なのに字幕が出ない？システム音声の収録が許可されていないかもしれません"
   },
   "listen_need_os": {
-    "message": "会話・ライブ字幕には iOS 26 / macOS 26 が必要です"
+    "message": "会話・ライブ字幕には iOS 16.4 / macOS 13.3 が必要です"
   },
   "listen_need_locale": {
     "message": "デバイス内蔵の認識器はこの言語に対応していません — 別の言語をお試しください"
@@ -3183,7 +3183,7 @@
     "message": "リアルタイム文字起こし"
   },
   "dep_live_device": {
-    "message": "デバイス内蔵（iOS 26 / macOS 26）"
+    "message": "デバイス内蔵（iOS 16.4 / macOS 13.3）"
   },
   "target_lang_label": {
     "message": "翻訳先の言語"
@@ -4904,5 +4904,77 @@
   },
   "quick_shot_cloud_grant_note": {
     "message": "「無料クレジットのクラウドOCRで再試行」はこのスクリーンショットを中継経由で視覚モデルへ送信（保存・記録なし）し、無料クレジットを少量消費します。"
+  },
+  "asr_models_title": {
+    "message": "オフライン音声モデル（詳細）"
+  },
+  "asr_models_lede": {
+    "message": "全12言語が端末内モデルで動作し、OSの5言語上限はありません。音声は端末外へ送信されません。"
+  },
+  "asr_disk_free": {
+    "message": "空き容量 {size}"
+  },
+  "asr_disk_full_action": {
+    "message": "空き容量が不足しています（展開用に約1.5倍の容量が必要）。下の未使用モデルを削除してから再試行してください。"
+  },
+  "asr_tier_desktop_pro": {
+    "message": "デスクトップ上位 · 全大型モデル対応"
+  },
+  "asr_tier_high_spec": {
+    "message": "高スペック · 欧州言語大型パック対応"
+  },
+  "asr_tier_standard": {
+    "message": "標準 · 12言語デュアルパック"
+  },
+  "asr_tier_legacy": {
+    "message": "互換 · システム読み上げ推奨"
+  },
+  "asr_pack_a_title": {
+    "message": "高速パック · 中/英/日/韓"
+  },
+  "asr_pack_a_desc": {
+    "message": "SenseVoice-Small v4 · 約153 MB · 43倍速"
+  },
+  "asr_pack_b_title": {
+    "message": "全12言語パック · 泰/阿/欧州"
+  },
+  "asr_pack_b_desc": {
+    "message": "Whisper-small 12言語 · 約186 MB · 上限なし"
+  },
+  "asr_pack_eu_title": {
+    "message": "欧州高精度 · Parakeet 0.6B"
+  },
+  "asr_pack_eu_desc": {
+    "message": "英/仏/独/西/伊/葡/露 · 約466 MB · 36倍速"
+  },
+  "asr_pack_flagship_title": {
+    "message": "フラッグシップ12言語 · Qwen3-ASR 0.6B"
+  },
+  "asr_pack_flagship_desc": {
+    "message": "単一12言語モデル · 約838 MB · 8.2倍速"
+  },
+  "asr_lock_high_spec": {
+    "message": "8 GB以上のRAM搭載端末が必要"
+  },
+  "asr_lock_desktop_pro": {
+    "message": "Apple Silicon Mac / 16 GB iPad Pro専用"
+  },
+  "asr_pack_locked": {
+    "message": "ハードウェア対象外"
+  },
+  "asr_pack_pending": {
+    "message": "近日公開"
+  },
+  "asr_pack_delete": {
+    "message": "削除して容量を空ける"
+  },
+  "asr_pack_downloading": {
+    "message": "ダウンロード中…"
+  },
+  "asr_pref_label": {
+    "message": "認識モデルの選択"
+  },
+  "asr_pref_auto": {
+    "message": "最適なモデルを自動選択（推奨）"
   }
 }

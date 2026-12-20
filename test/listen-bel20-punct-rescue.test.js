@@ -15,7 +15,7 @@ const SWIFT_HARNESS = path.join(ROOT, 'scripts', 'test-emit-gate-bel20.swift');
 
 function extractEmitGateClass(swiftText) {
   const startMarker = '// MARK: - BEL-337 device emit gate';
-  const endMarker = '// MARK: - 设备内置转写（SpeechAnalyzer）';
+  const endMarker = '// MARK: - 设备内置转写已迁至';
   const a = swiftText.indexOf(startMarker);
   const b = swiftText.indexOf(endMarker);
   if (a < 0 || b <= a) throw new Error('speech-bridge.swift 中找不到 MTDeviceEmitGate 区块锚点');
@@ -28,7 +28,8 @@ describe('BEL-20 PLAN-v8 · 原生 MTDeviceEmitGate 纯标点补救', () => {
   test('源码结构不变量：单文件落地、独立 enEmitted、2000ms 初值、无去 e 加 ing、不改 JS 收口', () => {
     ok(/rescueSettleMs:\s*Double\s*=\s*2\.0/.test(swift), '定段上限初值须为 2.0 (2000 ms)');
     ok(/func notePartial\(/.test(swift), 'MTDeviceEmitGate 须暴露 notePartial 接 en 路局部结果');
-    ok(/gate\.notePartial\(/.test(swift), 'MTDeviceTranscriber.deliver 须在 !r.isFinal 时喂 notePartial');
+    const senseVoiceSwift = fs.readFileSync(path.join(ROOT, 'app', 'native', 'e1-sensevoice.swift'), 'utf8');
+    ok(/emitGate\?\.notePartial\(/.test(senseVoiceSwift), 'MTSelfHostedTranscriber 须在滚动草稿时喂 emitGate?.notePartial');
     ok(/private var enEmitted:\s*\[\[String\]\]/.test(swift), 'enEmitted 须为独立会话级数组（不得复用 recentMax=12）');
     ok(/enEmitted\.removeAll\(\)/.test(swift), 'cancel() 须清空 enEmitted（R0 单会话隔离）');
     ok(/payload\["rescued"\]\s*=\s*true/.test(swift), '补发 payload 须标 rescued = true');
@@ -51,7 +52,7 @@ describe('BEL-20 PLAN-v8 · 原生 MTDeviceEmitGate 纯标点补救', () => {
       fs.writeFileSync(path.join(tmp, 'EmitGate.swift'), slice, 'utf8');
       fs.copyFileSync(SWIFT_HARNESS, path.join(tmp, 'Tests.swift'));
       try {
-        execFileSync('swiftc', ['-O', 'EmitGate.swift', 'Tests.swift', '-o', 'run'], { cwd: tmp, stdio: 'pipe' });
+        execFileSync('swiftc', ['-O', '-module-cache-path', path.join(os.tmpdir(), 'swift-modcache'), 'EmitGate.swift', 'Tests.swift', '-o', 'run'], { cwd: tmp, stdio: 'pipe' });
       } catch (e) {
         const msg = String(e.stderr || e.stdout || e.message);
         throw new Error('Swift 编译失败：\n' + msg.split('\n').slice(0, 25).join('\n'));

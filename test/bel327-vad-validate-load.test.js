@@ -58,13 +58,14 @@ describe('BEL-327 · 哈希前拦非模型正文（HTTP / MIME / 大小 / 短响
       'mtdlCode 没有把闸门的 http/sha 归因带出来');
   });
 
-  test('VAD 在 Data(contentsOf:)+sha256 之前再按落盘文件复核一次', () => {
-    const gateAt = VAD_INSTALL.indexOf('MTModelDownloadGate.validateDownloadedFile(tmp, expectedSize: Int64(f.size))');
-    const readAt = VAD_INSTALL.indexOf('Data(contentsOf: tmp)');
-    const hashAt = VAD_INSTALL.indexOf('SHA256.hash(data: data)');
-    ok(gateAt >= 0, 'VAD install 没有在哈希前复核落盘文件');
-    ok(readAt > gateAt, 'VAD 先读文件再复核 —— 顺序反了');
-    ok(hashAt > gateAt, 'VAD 先哈希再复核 —— 顺序反了');
+  test('VAD 走 MTStreamHash.verifyFile（内部先过 MTModelDownloadGate.validateDownloadedFile 再流式 SHA-256，零整包入内存）', () => {
+    ok(/MTStreamHash\.verifyFile\(tmp, expectedSha256: f\.sha256, expectedSize: Int64\(f\.size\)\)/.test(VAD_INSTALL),
+      'VAD install 没有走 MTStreamHash.verifyFile');
+    ok(!/Data\(contentsOf: tmp\)/.test(VAD_INSTALL), 'VAD install 不得再把整文件一次读进内存');
+    const verifyFn = sliceBetween(GATE, 'static func verifyFile(', 'enum MTStoragePreflight');
+    const gateAt = verifyFn.indexOf('MTModelDownloadGate.validateDownloadedFile(url, expectedSize: expectedSize)');
+    const hashAt = verifyFn.indexOf('sha256(fileAt: url)');
+    ok(gateAt >= 0 && hashAt > gateAt, 'MTStreamHash.verifyFile 必须先过落盘复核再流式哈希');
     ok(/MTDeviceSpeech\.fetch\(url, expectedSize: Int64\(f\.size\)\)/.test(VAD_INSTALL),
       'VAD fetch 没把清单声明大小交给下载器');
   });
@@ -80,7 +81,7 @@ describe('BEL-327 · VAD installed() 与 LID 同一条 sha 戳', () => {
   });
 
   test('install() 哈希通过后才写戳；同大小坏文件不会带戳', () => {
-    const hashGuard = VAD_INSTALL.indexOf('guard digest == f.sha256.lowercased()');
+    const hashGuard = VAD_INSTALL.indexOf('MTStreamHash.verifyFile(tmp, expectedSha256: f.sha256, expectedSize: Int64(f.size))');
     const stamp = VAD_INSTALL.indexOf('createFile(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased())');
     ok(hashGuard >= 0 && stamp > hashGuard, '安装戳不是哈希通过后才写');
   });
@@ -97,7 +98,7 @@ describe('BEL-327 · VAD installed() 与 LID 同一条 sha 戳', () => {
   test('现网锚点未改（VAD / LID / TTS）', () => {
     const anchors = [
       [/path: 'silero_vad_v5\.onnx', size: 2313101,\s*sha256: '6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396'/, 'VAD v5'],
-      [/path: 'speechbrain-ecapa-12lang-v3\.zip', size: 40174776,\s*sha256: 'a0284dc088549f23252e5cb2ba288bd5132b3d8efd45ef4fc2ccc07e96b4410d'/, 'LID ECAPA v3'],
+      [/path: 'speechbrain-ecapa-12lang-onnx-v3\.zip', size: 80105855,\s*sha256: '861e0db3f84f0b46a561ffd925d6c4c28f536591f9e123b4ccd9d48706830120'/, 'LID ECAPA ONNX v3'],
       [/path: 'kokoro-zh-en\.zip', size: 146767700,\s*sha256: '5bab4f620353a5d80f98f8bd0a5e68cbeedccfb1c68c53baa83b834a0e926326'/, 'TTS Kokoro'],
       [/path: 'paradee-thai-int8-bel414-v1\.zip', size: 7868020,\s*sha256: '4ff5f453552de4c72026b4042d6b0d9afe6c8d09c8dcbc82e42b1cc93e8e7292'/, 'TTS Thai Paradee'],
     ];

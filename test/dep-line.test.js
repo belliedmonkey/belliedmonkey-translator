@@ -52,7 +52,7 @@ describe('DepLine.items — 五种槽、四种状态', () => {
     const D = load();
     eq(D.items({}, { slots: ['live'], live: { ok: true }, t: T })[0].state, 'ok');
     const os = D.items({}, { slots: ['live'], live: { ok: false, reason: 'os' }, t: T })[0];
-    ok(os.state === 'na' && /iOS 26/.test(os.text), JSON.stringify(os));
+    ok(os.state === 'na' && /iOS 16\.4/.test(os.text), JSON.stringify(os));
     ok(/语言/.test(D.items({}, { slots: ['live'], live: { ok: false, reason: 'locale' }, t: T })[0].text));
   });
   test('快速档且一键卡表示得了这份配置 ⇒ 只有一句「由一键配置提供 ✓」', () => {
@@ -76,7 +76,7 @@ describe('DepLine.segments — 旧 render 的文本拼接现在是数据；go �
     eq(segs[1].go, 'stt', 'unset 的槽才有「去配置」');
     eq(segs[2].state, 'na');
     eq(segs[2].go, '', '实时转写不可用不是配置问题，没有「去配置」');
-    ok(/iOS 26/.test(segs[2].text));
+    ok(/iOS 16\.4/.test(segs[2].text));
     // 快速档：' · ' 前缀 + 一句话，无名字段、无 go
     const q = D.segments(D.items({ provider: 'deepseek', apiKey: 'k' }, { slots: ['chat'], quick: true, t: T }), (s) => s);
     eq(q[0].text, ' · 由一键配置提供 ✓');

@@ -37,7 +37,7 @@ var EngineTest = (() => {
       case 'no_engine': return t('engine_test_no_engine', '还没选引擎');
       // 设备内置转写（§9.6.1）没有端点可测：这一档的「测试」对它没有定义 —— 具名说清，不是「失败」
       // 本机识别器不可用 / 没回应（device() 抛的）。沿用听译页那句已有文案，不另写一份。
-      case 'device_unavailable': return t('listen_need_os', '对话 · 实时字幕需要 iOS 26 / macOS 26');
+      case 'device_unavailable': return t('listen_need_os', '对话 · 实时字幕需要 iOS 16.4 / macOS 13.3');
       case 'device_timeout': return t('engine_test_device_timeout', '本机识别没有回应 —— 关掉 App 重开再试');
       case 'unknown_provider': return t('engine_test_unknown_provider', '这个版本不认识当前存着的引擎，请在上面重新选一个');
       case 'network': return t('stt_network', '连不上端点——检查地址是否可达；自建服务还需允许跨域访问（CORS）')

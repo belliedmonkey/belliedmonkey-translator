@@ -60,6 +60,8 @@
 | [Smart Turn v3.2 BM12（9.80 MB 全 12 语 INT8 ONNX）](smart-turn-v3.md) | 语义轮次检测（End-of-Turn，全 12 语） | 设备本机（`onnxruntime` INT8，9.80 MB） | BSD-2-Clause · 语料 CC-BY-4.0 / CC0-1.0 | `adopted` | 2026-12-18 |
 | [MakHam Paradee 泰语离线 TTS（7.5 MB + FastThaiG2P）](tts-thai-makham-paradee.md) | TTS · 端侧离线泰语朗读（24 kHz） | 设备本机（`onnxruntime` INT8，7.50 MB zip） | 权重与词典 Apache-2.0 · 语料 CC-BY-4.0（OmniVoice 合成） | `adopted` | 2026-12-18 |
 | [Qwen3-0.6B / 1.7B 契约专精微调（P_SEG & L1.2 SFT+GRPO）](qwen3-contract-rlvr.md) | 契约 LLM · `P_SEG` 流式断句与 `L1.2` 学习卡片解析 | Apple Silicon Mac（MLX `331–934 MB`）/ 自托管 | 基座与教师 Apache-2.0 · 语料 CC-BY-4.0 / CC0-1.0 | `rejected` | 2026-12-19 |
+| [端侧高阶大包 ASR（Parakeet TDT 0.6B v3 & Qwen3-ASR 0.6B）](asr-bigpacks-parakeet-qwen3.md) | ASR · 欧语高精大包 + 桌面旗舰 12 语 | 设备本机（`sherpa-onnx` INT8，Parakeet 641 MiB / Qwen3 941 MiB） | CC-BY-4.0 / Apache-2.0 | `candidate` | 2026-12-19 |
+| [Whisper-large-v3-turbo INT8（BEL-453 桌面候选）](asr-whisper-large-v3-turbo.md) | ASR · 桌面旗舰 12 语候选 | 设备本机（`sherpa-onnx` INT8，989 MiB / 2.29 GB footprint） | MIT | `rejected` | 2026-12-19 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 

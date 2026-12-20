@@ -61,8 +61,8 @@ export function items(settings, o) {
       else { const e = byId(Registry.providers(), s.notesProvider); out.push({ slot, name, label: labelOf(e, t), state: e ? 'ok' : 'unset', text: e ? '' : t('dep_unset', '未配置') }); }
     } else if (slot === 'live') {
       const l = o.live || { ok: false, reason: 'no-bridge' };
-      out.push(l.ok ? { slot, name, label: t('dep_live_device', '设备内置（本机 · iOS 26 / macOS 26）'), state: 'ok', text: '' }
-        : { slot, name, label: '', state: 'na', text: l.reason === 'locale' ? t('listen_need_locale', '本机识别器不支持这门语言 —— 换一种语言试试') : t('listen_need_os', '对话 · 实时字幕需要 iOS 26 / macOS 26') });
+      out.push(l.ok ? { slot, name, label: t('dep_live_device', '设备内置（本机 · iOS 16.4 / macOS 13.3）'), state: 'ok', text: '' }
+        : { slot, name, label: '', state: 'na', text: l.reason === 'locale' ? t('listen_need_locale', '本机识别器不支持这门语言 —— 换一种语言试试') : t('listen_need_os', '对话 · 实时字幕需要 iOS 16.4 / macOS 13.3') });
     }
   }
   return out;

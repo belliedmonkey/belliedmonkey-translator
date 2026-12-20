@@ -2459,7 +2459,7 @@
     "message": "Adicionar conversas à revisão (fonte “Conversa”)"
   },
   "listen_capture_note": {
-    "message": "“Conversa · intérprete ao vivo” transmite o microfone ao endpoint de transcrição que você configurou, apenas após tocar numa tecla de gravação embaixo e apenas para esse endpoint; nossos servidores nunca tocam no áudio; nenhuma gravação é guardada, só texto — e só enquanto esta chave estiver ligada."
+    "message": "“Conversa · intérprete ao vivo” transcreve off-line no dispositivo por padrão, somente após tocar em um botão de gravação abaixo; nossos servidores nunca tocam no áudio; nenhuma gravação é salva, apenas o texto — e só enquanto esta opção estiver ativada."
   },
   "listen_who_them": {
     "message": "Ele"
@@ -3065,7 +3065,7 @@
     "message": "Sem som por 30 segundos — pausado. O vídeo toca mas sem legendas? Talvez a gravação de áudio do sistema não esteja permitida"
   },
   "listen_need_os": {
-    "message": "Conversa e legendas ao vivo exigem iOS 26 / macOS 26"
+    "message": "Conversa e legendas ao vivo exigem iOS 16.4 / macOS 13.3"
   },
   "listen_need_locale": {
     "message": "O reconhecedor integrado não suporta este idioma — tente outro"
@@ -3183,7 +3183,7 @@
     "message": "Transcrição ao vivo"
   },
   "dep_live_device": {
-    "message": "no dispositivo (iOS 26 / macOS 26)"
+    "message": "no dispositivo (iOS 16.4 / macOS 13.3)"
   },
   "target_lang_label": {
     "message": "Traduzir para"
@@ -4904,5 +4904,77 @@
   },
   "quick_shot_cloud_grant_note": {
     "message": "“Tentar novamente com OCR na nuvem (crédito gratuito)” envia esta captura pelo nosso relay a um modelo de visão (sem salvar nem registrar) e usa uma pequena fração do seu crédito gratuito."
+  },
+  "asr_models_title": {
+    "message": "Modelos de voz offline (Avançado)"
+  },
+  "asr_models_lede": {
+    "message": "Todos os 12 idiomas usam modelos locais sem limite de 5 idiomas do sistema. O áudio não sai do dispositivo."
+  },
+  "asr_disk_free": {
+    "message": "{size} livres"
+  },
+  "asr_disk_full_action": {
+    "message": "Espaço insuficiente (~1,5x necessário). Exclua pacotes não usados abaixo e tente novamente."
+  },
+  "asr_tier_desktop_pro": {
+    "message": "Desktop Pro · Todos os modelos grandes"
+  },
+  "asr_tier_high_spec": {
+    "message": "Alto desempenho · Pacote europeu liberado"
+  },
+  "asr_tier_standard": {
+    "message": "Padrão · Pacote duplo de 12 idiomas"
+  },
+  "asr_tier_legacy": {
+    "message": "Compatível · TTS do sistema recomendado"
+  },
+  "asr_pack_a_title": {
+    "message": "Pacote rápido · ZH/EN/JA/KO"
+  },
+  "asr_pack_a_desc": {
+    "message": "SenseVoice-Small v4 · ~153 MB · 43x tempo real"
+  },
+  "asr_pack_b_title": {
+    "message": "Todos os 12 idiomas · TH/AR/EU"
+  },
+  "asr_pack_b_desc": {
+    "message": "Whisper-small 12 idiomas · ~186 MB · Sem limite"
+  },
+  "asr_pack_eu_title": {
+    "message": "Europa alta precisão · Parakeet 0.6B"
+  },
+  "asr_pack_eu_desc": {
+    "message": "EN/FR/DE/ES/IT/PT/RU · ~466 MB · 36x tempo real"
+  },
+  "asr_pack_flagship_title": {
+    "message": "Principal 12 idiomas · Qwen3-ASR 0.6B"
+  },
+  "asr_pack_flagship_desc": {
+    "message": "Modelo unificado 12 idiomas · ~838 MB · 8,2x tempo real"
+  },
+  "asr_lock_high_spec": {
+    "message": "Requer dispositivo com 8 GB+ de RAM"
+  },
+  "asr_lock_desktop_pro": {
+    "message": "Apenas Mac Apple Silicon / iPad Pro 16 GB"
+  },
+  "asr_pack_locked": {
+    "message": "Hardware incompatível"
+  },
+  "asr_pack_pending": {
+    "message": "Em breve"
+  },
+  "asr_pack_delete": {
+    "message": "Excluir pacote"
+  },
+  "asr_pack_downloading": {
+    "message": "Baixando…"
+  },
+  "asr_pref_label": {
+    "message": "Preferência de modelo"
+  },
+  "asr_pref_auto": {
+    "message": "Seleção automática (Recomendado)"
   }
 }

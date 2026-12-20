@@ -2459,7 +2459,7 @@
     "message": "Ajouter les conversations à la révision (source « Conversation »)"
   },
   "listen_capture_note": {
-    "message": "« Conversation · interprète en direct » envoie le micro en continu au point de transcription que vous avez configuré, seulement après avoir touché une touche d’enregistrement en bas et seulement à ce point ; nos serveurs ne touchent jamais l’audio ; aucun enregistrement n’est conservé, seulement du texte — et seulement tant que cet interrupteur est activé."
+    "message": "« Conversation · interprète en direct » transcrit hors ligne sur l’appareil par défaut, uniquement après avoir touché un bouton d’enregistrement en bas ; nos serveurs ne reçoivent jamais l’audio ; aucun enregistrement n’est conservé, uniquement le texte — et seulement tant que cet interrupteur est activé."
   },
   "listen_who_them": {
     "message": "Lui"
@@ -3065,7 +3065,7 @@
     "message": "Aucun son depuis 30 secondes — en pause. La vidéo joue mais pas de sous-titres ? L’enregistrement audio du système n’est peut-être pas autorisé"
   },
   "listen_need_os": {
-    "message": "La conversation et les sous-titres en direct nécessitent iOS 26 / macOS 26"
+    "message": "La conversation et les sous-titres en direct nécessitent iOS 16.4 / macOS 13.3"
   },
   "listen_need_locale": {
     "message": "La reconnaissance intégrée ne prend pas en charge cette langue — essayez-en une autre"
@@ -3183,7 +3183,7 @@
     "message": "Transcription en direct"
   },
   "dep_live_device": {
-    "message": "intégré à l’appareil (iOS 26 / macOS 26)"
+    "message": "intégré à l’appareil (iOS 16.4 / macOS 13.3)"
   },
   "target_lang_label": {
     "message": "Traduire en"
@@ -4904,5 +4904,77 @@
   },
   "quick_shot_cloud_grant_note": {
     "message": "« Réessayer avec l’OCR cloud (crédit gratuit) » envoie cette capture via notre relais vers un modèle de vision (sans stockage ni journalisation) et consomme une petite part de votre crédit gratuit."
+  },
+  "asr_models_title": {
+    "message": "Modèles vocaux hors ligne (Avancé)"
+  },
+  "asr_models_lede": {
+    "message": "Les 12 langues utilisent nos modèles hors ligne sans limite système de 5 langues. L audio reste sur votre appareil."
+  },
+  "asr_disk_free": {
+    "message": "{size} libres"
+  },
+  "asr_disk_full_action": {
+    "message": "Espace insuffisant (~1,5x requis). Supprimez des packs inutilisés ci-dessous puis réessayez."
+  },
+  "asr_tier_desktop_pro": {
+    "message": "Desktop Pro · Tous les grands modèles"
+  },
+  "asr_tier_high_spec": {
+    "message": "Haute capacité · Pack européen débloqué"
+  },
+  "asr_tier_standard": {
+    "message": "Standard · Double pack 12 langues"
+  },
+  "asr_tier_legacy": {
+    "message": "Compatibilité · Voix système conseillée"
+  },
+  "asr_pack_a_title": {
+    "message": "Pack rapide · ZH/EN/JA/KO"
+  },
+  "asr_pack_a_desc": {
+    "message": "SenseVoice-Small v4 · ~153 Mo · 43x temps réel"
+  },
+  "asr_pack_b_title": {
+    "message": "12 langues · TH/AR/EU"
+  },
+  "asr_pack_b_desc": {
+    "message": "Whisper-small 12 langues · ~186 Mo · Sans limite"
+  },
+  "asr_pack_eu_title": {
+    "message": "Europe haute précision · Parakeet 0.6B"
+  },
+  "asr_pack_eu_desc": {
+    "message": "EN/FR/DE/ES/IT/PT/RU · ~466 Mo · 36x temps réel"
+  },
+  "asr_pack_flagship_title": {
+    "message": "Phare 12 langues · Qwen3-ASR 0.6B"
+  },
+  "asr_pack_flagship_desc": {
+    "message": "Modèle unifié 12 langues · ~838 Mo · 8,2x temps réel"
+  },
+  "asr_lock_high_spec": {
+    "message": "Nécessite 8 Go de RAM minimum"
+  },
+  "asr_lock_desktop_pro": {
+    "message": "Mac Apple Silicon / iPad Pro 16 Go uniquement"
+  },
+  "asr_pack_locked": {
+    "message": "Matériel non éligible"
+  },
+  "asr_pack_pending": {
+    "message": "Bientôt disponible"
+  },
+  "asr_pack_delete": {
+    "message": "Supprimer le pack"
+  },
+  "asr_pack_downloading": {
+    "message": "Téléchargement…"
+  },
+  "asr_pref_label": {
+    "message": "Stratégie de modèle vocal"
+  },
+  "asr_pref_auto": {
+    "message": "Sélection automatique (Recommandé)"
   }
 }

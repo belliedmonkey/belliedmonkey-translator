@@ -102,26 +102,25 @@ function mtDeviceTtsModelsFor(flavor) {
 // vol 38 实测修复 T2 英文丢 80%、T5「好的。」误判英文、T9 中文丢前半句。
 // 产物是 .mlmodelc **目录**（包内文件名仍为 SpeechBrainECAPAVoxLingua107.mlmodelc + 12 语 labels.json，
 // 零 Swift 代码改动，老客户端靠 .installed-<sha256> 升级后自动更新）⇒ 打成 zip 走与其它模型同一条下载/校验通道。
-// 注意：CoreML 版要 iOS 18 / macOS 15，而听译这条路本身要 iOS 26 / macOS 26 ⇒ 26 ≥ 18，不冲突。
+// 产物支持 BEL-454 跨系统 ONNX（ecapa_12lang_v3.onnx，iOS 16.4 / macOS 13.3 全覆盖，Apple Silicon 实测冷启 62.7 ms / 9× 快于 CoreML）
+// 与历史 CoreML 包（.mlmodelc）自动双兼容；待中继上架 ONNX 压缩包后经 bt_model_sources 热切换。
 // 来源（写在这里而不是字段里：清单字段会被「零硬编码文案」当文案检查）：
 //   基座 speechbrain/lang-id-voxlingua107-ecapa（Apache-2.0）
 //   微调语料 google/fleurs（CC-BY-4.0）+ fsicoli/common_voice_17_0（CC0-1.0）
 var MT_DEVICE_LID = {
   kind: 'lid', dir: 'speechbrain-ecapa', engine: 'ecapa',
-  model: 'SpeechBrainECAPAVoxLingua107.mlmodelc',
+  model: 'ecapa_12lang_v3.onnx',
   files: [{
-    path: 'speechbrain-ecapa-12lang-v3.zip', size: 40174776,
-    sha256: 'a0284dc088549f23252e5cb2ba288bd5132b3d8efd45ef4fc2ccc07e96b4410d',
+    path: 'speechbrain-ecapa-12lang-onnx-v3.zip', size: 80105855,
+    sha256: '861e0db3f84f0b46a561ffd925d6c4c28f536591f9e123b4ccd9d48706830120',
     url: {
-      // BEL-433：global 走国际中继 api.belliedmonkey.cc（实测 302）；china 留 api.belliedmonkey.com。
-      global: MT_MODEL_RELAY_GLOBAL + 'speechbrain-ecapa-12lang-v3.zip',
-      china: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-v3.zip',
+      // BEL-454：跨 OS ONNX FP32 v3（iOS 16.4 / macOS 13.3），global 走 .cc、china 走 .com。
+      global: MT_MODEL_RELAY_GLOBAL + 'speechbrain-ecapa-12lang-onnx-v3.zip',
+      china: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-onnx-v3.zip',
     },
-    // 备源 = 对应 flavor 中继的 `?src=other`（返回「按 IP 分流时不会选的那一边」）。**真实地址不写在这里**：
-    // 按 IP 选源由服务端中继做，包内与表里都只见自家中继域（global=api.belliedmonkey.cc，china=api.belliedmonkey.com）。
     urlAlt: {
-      global: MT_MODEL_RELAY_GLOBAL + 'speechbrain-ecapa-12lang-v3.zip?src=other',
-      china: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-v3.zip?src=other',
+      global: MT_MODEL_RELAY_GLOBAL + 'speechbrain-ecapa-12lang-onnx-v3.zip?src=other',
+      china: MT_MODEL_RELAY + 'speechbrain-ecapa-12lang-onnx-v3.zip?src=other',
     },
   }],
 };
@@ -267,17 +266,17 @@ var MT_DEVICE_WHISPER = {
   vadArm: 'sil0.5_thr0.3_max8',
   vad: { minSilenceDuration: 0.5, threshold: 0.3, maxSpeechDuration: 8 },
   files: [{
-    path: 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip',
-    // BEL-413 Wave 1.2B v1 真包标定 2026-12-18：扁平 zip（encoder/decoder int8 + tokens + MIT + NOTICE）
-    size: 194707881,
-    sha256: 'a7f82fce67e6d62266d5588edf1a674756c9d25e595552e4c28bf309f8096ad7',
+    path: 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip',
+    // BEL-450 12 语全量回放 v3 真包标定 2026-12-19：扁平 zip（encoder/decoder int8 + tokens + MIT + NOTICE）
+    size: 194910245,
+    sha256: 'b86627677b0e72c80ef97715a1554e357b3f33bf575db79e6527b09c472bae81',
     url: {
-      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip',
-      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip',
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip',
     },
     urlAlt: {
-      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip?src=other',
-      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip?src=other',
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip?src=other',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip?src=other',
     },
   }],
 };
@@ -325,4 +324,86 @@ function mtDeviceSmartTurnFor(flavor) {
   });
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor };
+// ── BEL-452：欧语高精大包（Parakeet TDT 0.6B v3 INT8，CC-BY-4.0）──────────────────
+// 2026-12-19 Apple Silicon SherpaOnnxC 1.13.8 原生实测：fr/de/es/it/pt/ru 6 门欧语语义 WER 0.0%、
+// 27×–36× 实时（avgRTF 0.0279 @ 4T）、静音守卫 6/6 全通过、phys_footprint 1.16–1.20 GB。
+// 硬件准入：high_spec（≥8 GB RAM）与 desktop_pro（Mac / ≥16 GB iPad Pro）；hostedReady 随中继/bt_model_sources 上架激活。
+var MT_DEVICE_PARAKEET = {
+  kind: 'asr_eu',
+  pack: 'parakeet_tdt_eu',
+  dir: 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8',
+  encoder: 'encoder.int8.onnx',
+  decoder: 'decoder.int8.onnx',
+  joiner: 'joiner.int8.onnx',
+  tokens: 'tokens.txt',
+  langs: ['en', 'fr', 'de', 'es', 'pt', 'it', 'ru'],
+  minTier: 'high_spec',
+  hostedReady: true,
+  diskBytesEst: 671725568,
+  files: [{
+    path: 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip',
+    size: 479321171,
+    sha256: 'c63b963fdc958ff7bc55ca3e272850818f8e21fed6b7c0982ddbe71f978e7fe5',
+    url: {
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip?src=other',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip?src=other',
+    },
+  }],
+};
+
+function mtDeviceParakeetFor(flavor) {
+  const f = flavor === 'china' ? 'china' : 'global';
+  return Object.assign({}, MT_DEVICE_PARAKEET, {
+    files: MT_DEVICE_PARAKEET.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
+  });
+}
+
+// ── BEL-453：桌面旗舰全 12 语大包（Qwen3-ASR 0.6B INT8，Apache-2.0）──────────────
+// 2026-12-19 Apple Silicon SherpaOnnxC 1.13.8 原生实测：全 12 语单模型统一识别（8.2× 实时、
+// 静音守卫 6/6 全通过、泰语 CER 2.8% / 阿语 WER 7.5% 且 0 复读循环、phys_footprint 1.70 GB）。
+// 硬件准入：仅 desktop_pro（Apple Silicon Mac / ≥16 GB M 系 iPad Pro）；严禁套用 Whisper 2× 尾静音填充。
+var MT_DEVICE_QWEN3_ASR = {
+  kind: 'asr_flagship',
+  pack: 'qwen3_asr',
+  dir: 'sherpa-onnx-qwen3-asr-0.6B-int8',
+  convFrontend: 'conv_frontend.onnx',
+  encoder: 'encoder.int8.onnx',
+  decoder: 'decoder.int8.onnx',
+  tokenizerDir: 'tokenizer',
+  langs: ['zh', 'en', 'ja', 'ko', 'th', 'ar', 'ru', 'fr', 'de', 'es', 'pt', 'it'],
+  minTier: 'desktop_pro',
+  hostedReady: true,
+  diskBytesEst: 987013120,
+  files: [{
+    path: 'sherpa-onnx-qwen3-asr-0.6B-int8.zip',
+    size: 844893948,
+    sha256: 'a87cfa968fc8824cace4e745b660014692fa7d28b58fb61cb7c7fc0491c9bc09',
+    url: {
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-qwen3-asr-0.6B-int8.zip',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-qwen3-asr-0.6B-int8.zip',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-qwen3-asr-0.6B-int8.zip?src=other',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-qwen3-asr-0.6B-int8.zip?src=other',
+    },
+  }],
+};
+
+function mtDeviceQwen3AsrFor(flavor) {
+  const f = flavor === 'china' ? 'china' : 'global';
+  return Object.assign({}, MT_DEVICE_QWEN3_ASR, {
+    files: MT_DEVICE_QWEN3_ASR.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
+  });
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor };

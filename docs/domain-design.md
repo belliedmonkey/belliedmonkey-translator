@@ -258,6 +258,13 @@ ahead) and overlay renderer. Twitter-specific parts are only the **source**
 > **2026-09-16 修订（待人评审）**：Tier B（边说边出的实时档）**从扩展端下掉**，只保留在 App。
 > 理由与后果写在下方第 3 条。Tier A（整段转写）逐字不变。
 
+> **2026-12-19 架构升级（人类批准试行，`BEL-448` / `BEL-449`）**：全面移除 Apple
+> `SpeechAnalyzer` / `DictationTranscriber` 及 `AssetInventory` 5 语名额机制，改由纯自托管多包端侧
+> ASR 架构（规则 12，含滚动草稿 + C+B 混合交互方向）承接全部 12 门支持语种，将 iOS/macOS 实时听译与实时字幕
+> 从 `iOS 26 / macOS 26` 解放至 `iOS 16.4 / macOS 13.3`（Mac 系统录音保持 `macOS 14.4+`），并建立按平台与
+> 物理内存分档的模型体系（最低目标硬件 `iPhone 14 Pro+ / ≥ 6 GB RAM`，Mac 与高配 iPad Pro 独立开放大尺寸旗舰档）。
+> 2026-09-17 旧口径与规则 9–11 保留作为历史演进与现网回溯记录。
+
 > **2026-09-17 修订（待人评审）—— 已被 `docs/verification-spec.md` §3.1.5 与 `docs/learn-regression.md` M22 / M23 的作废记录取代**（设备内置识别是唯一路，云端实时条目已删；「待人评审」只剩流程标签，不再表示口径未定）：实时转写在 App 里也**不再是一个引擎**。云端实时条目
 > （`openai_transcribe` / `qwen_asr` 上的 `liveEndpoint / liveType / liveModel / liveRate /
 > liveKeyProtocol`）与 `device` 这条 STT 注册表条目一并**从注册表删除**；「对话 · 实时听译」与
@@ -562,6 +569,131 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
       + `?src=other`), validated by `MTModelDownloadGate` + `.installed-<sha256>` stamp;
       download or load failure never blocks listen startup. Zero vendor brand strings in
       `dist-china/`.
+
+12. **Full Apple `SpeechAnalyzer` Removal, Hardware-Tiered Self-Hosted On-Device ASR,
+    Rolling Drafts, and Streaming Zero-Friction Distribution (2026-12-19 人类批准试行 ·
+    规则 12 + C+B 混合交互方向 + 滚动草稿，
+    `BEL-448` / `BEL-449` / `BEL-450` / `BEL-451` / `BEL-452` / `BEL-453` / `BEL-454` / `BEL-455`).**
+    Replaces Apple's proprietary `SpeechAnalyzer` / `DictationTranscriber` / `AssetInventory`
+    as the host app's live speech recognition substrate so the product eliminates the hard
+    OS-enforced 5-locale reservation cap (`SFSpeechErrorDomain Code=11`), removes the
+    `iOS 26 / macOS 26` OS floor lock, and unifies all 12 supported languages under our own
+    commercial-clean, fine-tunable on-device ASR models (`AGENTS.md` rules 1, 2, 10, 11).
+    The host app remains strictly local-first (audio never leaves the device); browser
+    extensions remain unaffected (§5.3).
+
+    - **(a) Removal of Apple Speech Framework & 5-Locale Quota Subsystem (`BEL-451`):**
+      `MTDeviceTranscriber` (`SpeechTranscriber` / `DictationTranscriber`), all
+      `AssetInventory` reservation/release hooks (`held` / `reserved` / `releaseUnused` /
+      `releaseExplicit` / `releaseProbeLeftovers`), the `stt-quota` / `stt-release` bridge
+      messages, `src/app/asr-quota.js`, and all 5-slot quota bars, three-state legends,
+      and full-quota yield sheets are removed from production. Live transcription routes
+      exclusively through self-hosted on-device engines backed by the already-vendored
+      `sherpa-onnx` (`1.13.8`) and `onnxruntime` (`1.28.2`) binaries (zero new runtime
+      dependencies, zero binary size increase, full MAS sandbox & Universal macOS DMG
+      compatibility; `mlx-swift` is deliberately not adopted because it requires
+      `macOS 14 / iOS 17` and `arm64`-only builds, violating `build/os-floor.config.js`).
+
+    - **(b) Hardware & Platform Tiering Contract — Never Model-String Matching (`BEL-449` / `BEL-452` / `BEL-453`):**
+      Model eligibility and defaults are resolved at runtime from native hardware capabilities
+      (`platform ∈ {ios, ipados, macos}`, `ProcessInfo.processInfo.physicalMemory`, and
+      `isAppleSilicon`) reported via the `mtSpeech` capability handshake — never hardcoded
+      iPhone/Mac marketing names. Three capability tiers govern ASR model selection and RAM
+      invariants (current minimum supported target hardware: **`iPhone 14 Pro+` / `≥ 6 GB RAM`**):
+      1. **`standard` (`iOS / iPadOS`, `6 GB ≤ RAM < 8 GB`, baseline `iPhone 14 Pro+`):**
+         requires `com.apple.developer.kernel.increased-memory-limit` entitlement (~`3.5–4.0 GB`
+         effective Jetsam ceiling). Runs **Pack A** (`SenseVoice-Small v4`, `~160 MB` zip /
+         `239 MB` ONNX, `{zh, en, ja, ko}`) and **Pack B** (`Whisper-small v3` 12-lang full
+         replay, `~195 MB` zip / `281 MiB` ONNX, `{th, ar, ru, fr, de, es, pt, it}` +
+         `{zh, en, ja, ko}` replay). Enforces the **Single-Offline-ASR-in-RAM Invariant** (at
+         most one offline ASR recognizer loaded at a time, evicted on
+         `didReceiveMemoryWarningNotification`). `Parakeet TDT 0.6B v3` (`1.18 GB` measured
+         `phys_footprint`) is gated to `high_spec` (`≥ 8 GB`) by default until 6 GB 30-min
+         physical-device Jetsam soak passes.
+         *(Legacy `< 5 GB` devices, if allowed to launch, MUST auto-fallback TTS from Kokoro
+         `~490 MB` to system `AVSpeechSynthesizer` `~45 MB` to preserve ASR headroom.)*
+      2. **`high_spec` (`iOS / iPadOS`, `RAM ≥ 8 GB` — e.g., iPhone 15 Pro+ / 16+ / M-series iPad Pro):**
+         unlocks the optional EU large pack **`Parakeet TDT 0.6B v3` INT8** (`BEL-452`,
+         CC-BY-4.0, `465.6 MiB` download / `640.6 MiB` unpacked, `1.16–1.20 GB` `phys_footprint`,
+         verified 2026-12-19 on native `SherpaOnnxC 1.13.8`: `27×–36×` real-time, `0.0%` semantic
+         WER across all 6 EU langs `fr/de/es/it/pt/ru`, `6/6` silence guard pass, zero China
+         brand hits) for `{en, fr, de, es, it, pt, ru}` sessions.
+      3. **`desktop_pro` (`macOS` Apple Silicon & `iPadOS` M-series `RAM ≥ 16 GB`):**
+         **decoupled from iOS model selection** so desktop/pro hardware can run large-parameter
+         flagship on-device models: both **`Parakeet TDT 0.6B v3` INT8** (EU+EN) and the
+         unified 12-language flagship **`Qwen3-ASR 0.6B` INT8** (`BEL-453`, Apache-2.0,
+         `838.0 MiB` download / `941.3 MiB` unpacked, `1.70 GB` `phys_footprint`, `8.2×` RT @ 4T,
+         `6/6` silence guard pass, `0` `BEL-393` Thai/Arabic repeat loops verified on native
+         `SherpaOnnxC 1.13.8` — `th CER 2.8%`, `ar WER 7.5%`, `zh CER 5.2%`, `ja 0.0%`, `ko 1.2%`;
+         **MUST NOT** apply Whisper's 2× tail silence padding and stays capped to `max8s` VAD
+         segments). **`Whisper-large-v3-turbo` INT8 is explicitly rejected** after native
+         benchmarking (`0/5` silence guard hallucinations, `28.1%` ZH CER degradation, `6 tok/s`
+         truncation even with `max_tokens_per_second="24"`, `2.10–2.29 GB` `phys_footprint`).
+         macOS `sherpa-onnx` runs pure native Swift/C++ with zero Python sidecar dependency.
+
+    - **(c) 12-Language Pairwise Routing & Unified Shared Audio Front-End (`BEL-450` / `BEL-451`):**
+      All 66 unordered pairs over the 12-language whitelist (`build/langs.config.js`) route
+      deterministically without cross-pack mid-turn reload stalls:
+      - User-installed tier-eligible **Enhanced / Flagship Pack** covering both active
+        languages takes top priority;
+      - Otherwise, any pair contained in `{zh, en, ja, ko}` routes to **Pack A** (`SenseVoice-Small v4`,
+        43× RT,解除 `zh`-only lock; uses `auto` or per-utterance `OrtSession` language-token
+        prompt guided by ECAPA LID);
+      - Any pair containing at least one of `{th, ar, ru, fr, de, es, pt, it}` routes to a
+        single resident **Pack B `v3`** instance (trained with full `{zh, en, ja, ko}` replay
+        in `BEL-450`, eliminating `ja/ko × Pack B` forgetting; explicit `language` pin on
+        single-lang / PTT turns, `language = ""` auto-detect on bilingual turns, preserving
+        `denseTokenLangs` tail-silence expansion for `sherpa-onnx 1.13.8`'s `6 tok/s` ceiling).
+      - `MTAudioBridge.shared.micSink` feeds one shared front-end: **`Silero VAD v5` +
+        `BEL-408 MTUtteranceFinalizer` + `BEL-415B MTDeviceSmartTurn` + `BEL-412 ECAPA LID`**,
+        decoupling semantic end-of-turn detection from Apple SA so every self-hosted pack
+        inherits early complete-turn cut (`-350 ms`) and hesitation hold (`badCut` guard).
+
+    - **(d) Rolling Draft `stt-partial` Contract Without Apple SA (`BEL-451`):**
+      Because Pack A / Pack B / Parakeet / Qwen3-ASR are offline-segment decoders, live UI
+      responsiveness is preserved by a non-blocking **Rolling Draft** scheduler on a dedicated
+      serial background queue (zero audio-tap blocking, drop-if-busy semantics):
+      - **Fast CTC / TDT packs (RTF `≤ 0.06`, e.g. Pack A SenseVoice v4 & Parakeet TDT):**
+        emit `stt-partial` (`kind = "partial"`, `range_quality = "approx"`) every `500–700 ms`
+        over the current utterance buffer (`≤ 8 s`), maintaining `< 1 s` first-visible text.
+      - **Autoregressive encoder-decoder packs (RTF `0.15–0.25`, e.g. Pack B Whisper-small):**
+        short utterances (`< 2.5 s`) wait directly for `Smart Turn` finalization (`~1 s`
+        total); long utterances (`≥ 2.5 s`) emit low-frequency non-queued drafts every
+        `1.5–2.0 s` to avoid CPU saturation and thermal throttling.
+      - Downstream bridge contract (`stt-partial` / `stt-final` / `BEL-337` `sharedEmitGate`)
+        remains unchanged; no second event channel is introduced.
+
+    - **(e) OS Floor Unlock: `iOS 16.4 / macOS 13.3` Parity (`BEL-454`):**
+      Once Apple SA is removed, all `@available(iOS 26.0, macOS 26.0, *)` guards on the live
+      speech path are deleted. The sole remaining OS 18 gate — `BEL-412 v3` ECAPA 12-Lang LID
+      compiled for `ct.target.iOS18` CoreML — is exported to ONNX and executed via the
+      already-linked `onnxruntime.framework` `OrtSession` (zero new binary, numerical parity
+      `Δ|LLR| ≤ 0.01`, eliminating CoreML dynamic-shape re-plan spikes). Live Listen and iOS
+      Live Subtitles then match `build/os-floor.config.js` (`iOS 16.4 / macOS 13.3`); macOS
+      system-audio capture (`MTSystemTap`, Core Audio Process Tap) cleanly retains its
+      `macOS 14.4+` OS capability gate (`audio-caps.system === 'os'`) while microphone Listen
+      works down to `macOS 13.3`.
+
+    - **(f) Zero-Friction Preload & Streaming Constant-Memory Packaging (`BEL-455`):**
+      - **Bundle Size Discipline:** iOS App Store `.ipa` stays strictly `< 100 MB` (preserving
+        the `200 MB` cellular auto-download threshold for store conversion). Core micro-assets
+        (`Silero VAD v5` `2.2 MB` + `Smart Turn BM12` `9.8 MB`, optionally ONNX ECAPA `~40 MB`)
+        may ship in-bundle; **Pack A (`160 MB`)** uses **Apple `Background Assets`**
+        (`BADownloaderExtension`, preferring Apple-Hosted Managed `.aar` up to 200 GB free CDN
+        with `prefetch / essential` policy so Pack A downloads silently immediately after App
+        Store install before first open; legacy `ODR` is forbidden due to iOS 27 deprecation).
+        `iOS 16.4–17.x` and offline fallbacks transparently use our dual-domain 302 relays
+        (`api.belliedmonkey.cc` global / `api.belliedmonkey.com` china + `?src=other`). Direct
+        macOS DMG (outside App Store cellular limits) may optionally pre-bundle Pack A.
+      - **Streaming Verification & Extraction (Replaces In-RAM `MTZip`):** in-memory
+        `Data(contentsOf:)` hashing and extraction (`MTZip`, non-ZIP64) MUST be replaced by
+        incremental `CryptoKit.SHA256` + streaming extraction (`AppleArchive` `.aar` with
+        `LZFSE` / `LZMA`, or streaming ZIP64 / `zstd`) bounded to **`≤ 30 MB` peak RAM delta**
+        for `650 MB–2.0 GB` packs, with pre-flight free-disk checks (`≥ 1.5×` unpacked size),
+        resumable per-file chunking via `MTBackgroundDownloader`, orphan `.staging-*` GC on
+        launch, and one-tap per-pack storage cleanup in Settings. All packs register under
+        `app/model-sources.js` (`bt_model_sources`, zero upstream URLs in client binaries per
+        `BAN-22`) and pass commercial license + China brand-free gates before promotion.
 
 ### 2.5 文档翻译 — uploaded documents, one page at a time (核心约束 — do not break)
 

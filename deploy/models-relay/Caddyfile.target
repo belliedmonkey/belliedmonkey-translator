@@ -57,3 +57,27 @@ handle /models/smart-turn-v3.2-bm12.int8.onnx {
 		header_up X-Real-IP {http.request.remote.host}
 	}
 }
+
+handle /models/speechbrain-ecapa-12lang-onnx-v3.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
+handle /models/sherpa-onnx-whisper-small-12lang-bel450-v3.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
+handle /models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
+handle /models/sherpa-onnx-qwen3-asr-0.6B-int8.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}

@@ -39,5 +39,8 @@
     </array>
     <key>com.apple.developer.translation-app</key>
     <true/>
+    <!-- BEL-451：iPhone 14 Pro+（6 GB RAM）端侧离线 ASR + Kokoro TTS 内存护栏，将 Jetsam 上限从 ~2.1 GB 抬至 ~3.5–4.0 GB -->
+    <key>com.apple.developer.kernel.increased-memory-limit</key>
+    <true/>
 </dict>
 </plist>

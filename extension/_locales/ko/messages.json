@@ -2459,7 +2459,7 @@
     "message": "대화를 복습에 추가 (출처 「대화」)"
   },
   "listen_capture_note": {
-    "message": "「대화 · 실시간 통역」은 하단의 녹음 키로 수음을 시작한 뒤에만, 설정한 전사 엔드포인트로만 마이크 음성을 전송합니다. 저희 서버는 음성에 접근하지 않으며, 녹음은 저장하지 않고 텍스트만(이 스위치가 켜진 동안만) 남깁니다."
+    "message": "「대화 · 실시간 통역」은 기본적으로 기기 내 오프라인으로 음성 인식하며, 하단 녹음 버튼을 누른 후에만 동작합니다. 오디오는 당사 서버를 거치지 않으며 녹음은 저장되지 않고, 이 스위치가 켜져 있을 때만 텍스트가 보관됩니다."
   },
   "listen_who_them": {
     "message": "상대"
@@ -3065,7 +3065,7 @@
     "message": "30초 동안 소리가 없어 일시 정지했습니다 — 동영상은 재생 중인데 자막이 없나요? 시스템 오디오 녹음이 허용되지 않았을 수 있습니다"
   },
   "listen_need_os": {
-    "message": "대화 · 실시간 자막은 iOS 26 / macOS 26이 필요합니다"
+    "message": "대화 · 실시간 자막은 iOS 16.4 / macOS 13.3이 필요합니다"
   },
   "listen_need_locale": {
     "message": "기기 내장 인식기가 이 언어를 지원하지 않습니다 — 다른 언어를 선택해 보세요"
@@ -3183,7 +3183,7 @@
     "message": "실시간 전사"
   },
   "dep_live_device": {
-    "message": "기기 내장 (iOS 26 / macOS 26)"
+    "message": "기기 내장 (iOS 16.4 / macOS 13.3)"
   },
   "target_lang_label": {
     "message": "번역 대상 언어"
@@ -4904,5 +4904,77 @@
   },
   "quick_shot_cloud_grant_note": {
     "message": "“무료 크레딧 클라우드 OCR로 다시 시도”는 이 스크린샷을 중계를 거쳐 비전 모델로 전송(저장·기록 안 함)하며 소량의 무료 크레딧을 사용합니다."
+  },
+  "asr_models_title": {
+    "message": "오프라인 음성 모델 (고급)"
+  },
+  "asr_models_lede": {
+    "message": "12개 언어 모두 자체 오프라인 모델로 동작하며 OS 5개 언어 제한이 없습니다. 오디오는 기기 밖으로 나가지 않습니다."
+  },
+  "asr_disk_free": {
+    "message": "사용 가능 공간 {size}"
+  },
+  "asr_disk_full_action": {
+    "message": "저장 공간이 부족합니다(압축 해제용 약 1.5배 필요). 아래 미사용 모델 팩을 삭제한 뒤 다시 시도하세요."
+  },
+  "asr_tier_desktop_pro": {
+    "message": "데스크톱 프로 · 모든 대형 모델 지원"
+  },
+  "asr_tier_high_spec": {
+    "message": "고성능 · 유럽어 대형 팩 지원"
+  },
+  "asr_tier_standard": {
+    "message": "표준 · 12개 언어 듀얼 팩"
+  },
+  "asr_tier_legacy": {
+    "message": "호환 · 시스템 TTS 권장"
+  },
+  "asr_pack_a_title": {
+    "message": "고속 팩 · 중/영/일/한"
+  },
+  "asr_pack_a_desc": {
+    "message": "SenseVoice-Small v4 · 약 153 MB · 43배속"
+  },
+  "asr_pack_b_title": {
+    "message": "전체 12개 언어 · 태/아/유럽"
+  },
+  "asr_pack_b_desc": {
+    "message": "Whisper-small 12언어 · 약 186 MB · 제한 없음"
+  },
+  "asr_pack_eu_title": {
+    "message": "유럽어 고정밀 · Parakeet 0.6B"
+  },
+  "asr_pack_eu_desc": {
+    "message": "영/프/독/스/이/포/러 · 약 466 MB · 36배속"
+  },
+  "asr_pack_flagship_title": {
+    "message": "플래그십 12언어 · Qwen3-ASR 0.6B"
+  },
+  "asr_pack_flagship_desc": {
+    "message": "통합 12언어 모델 · 약 838 MB · 8.2배속"
+  },
+  "asr_lock_high_spec": {
+    "message": "8 GB 이상 RAM 기기 필요"
+  },
+  "asr_lock_desktop_pro": {
+    "message": "Apple Silicon Mac / 16 GB iPad Pro 전용"
+  },
+  "asr_pack_locked": {
+    "message": "하드웨어 미지원"
+  },
+  "asr_pack_pending": {
+    "message": "출시 예정"
+  },
+  "asr_pack_delete": {
+    "message": "삭제하여 공간 확보"
+  },
+  "asr_pack_downloading": {
+    "message": "다운로드 중…"
+  },
+  "asr_pref_label": {
+    "message": "음성 모델 선택"
+  },
+  "asr_pref_auto": {
+    "message": "최적 모델 자동 선택 (권장)"
   }
 }
