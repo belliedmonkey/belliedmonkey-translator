@@ -2459,7 +2459,7 @@
     "message": "Ajouter les conversations à la révision (source « Conversation »)"
   },
   "listen_capture_note": {
-    "message": "« Conversation · interprète en direct » envoie le micro en continu au point de transcription que vous avez configuré, seulement après avoir touché une touche d’enregistrement en bas et seulement à ce point ; nos serveurs ne touchent jamais l’audio ; aucun enregistrement n’est conservé, seulement du texte — et seulement tant que cet interrupteur est activé."
+    "message": "« Conversation · interprète en direct » transcrit hors ligne sur l’appareil par défaut, uniquement après avoir touché un bouton d’enregistrement en bas ; nos serveurs ne reçoivent jamais l’audio ; aucun enregistrement n’est conservé, uniquement le texte — et seulement tant que cet interrupteur est activé."
   },
   "listen_who_them": {
     "message": "Lui"

@@ -2460,7 +2460,7 @@
     "message": "對話進複習（來源「對話」）"
   },
   "listen_capture_note": {
-    "message": "「對話 · 即時聽譯」把麥克風的聲音即時傳送到你自己設定的轉寫端點，只在你點底部錄音鍵開始收音之後、只傳那一個端點；我們的伺服器不接觸音訊；不保存任何錄音，只保留文字（且只在這個開關開著時保留）。"
+    "message": "「對話 · 即時聽譯」預設於本機離線辨識，只在你點底部錄音鍵開始收音後啟動，音訊不經我們的伺服器；不保存任何錄音，只保留文字（且只在這個開關開著時保留）。"
   },
   "listen_who_them": {
     "message": "對方"
@@ -4934,25 +4934,25 @@
     "message": "極速包 · 中/英/日/韓"
   },
   "asr_pack_a_desc": {
-    "message": "SenseVoice-Small v4 · 約 153 MB · 43× 即時低延遲"
+    "message": "SenseVoice-Small v4 · 下載約 153 MB · 43× 即時"
   },
   "asr_pack_b_title": {
     "message": "全 12 語包 · 泰/阿/歐語"
   },
   "asr_pack_b_desc": {
-    "message": "Whisper-small 12 語 · 約 186 MB · 零名額限制"
+    "message": "Whisper-small 12 語 · 下載約 186 MB · 無名額上限"
   },
   "asr_pack_eu_title": {
     "message": "歐語高精大包 · Parakeet 0.6B"
   },
   "asr_pack_eu_desc": {
-    "message": "英/法/德/西/義/葡/俄 · 約 466 MB · 36× 即時"
+    "message": "英/法/德/西/意/葡/俄 · 下載約 466 MB · 36× 即時"
   },
   "asr_pack_flagship_title": {
     "message": "旗艦全 12 語大包 · Qwen3-ASR 0.6B"
   },
   "asr_pack_flagship_desc": {
-    "message": "單模型統一 12 語 · 約 838 MB · 8.2× 即時"
+    "message": "單模型統一 12 語 · 下載約 838 MB · 8.2× 即時"
   },
   "asr_lock_high_spec": {
     "message": "需要 8 GB 及以上記憶體裝置"

@@ -102,6 +102,18 @@ body {
   flex-direction: column;
   gap: 14px;
 }
+/* iOS 安全区顶栏遮罩：内容上滑时不透出在状态栏/灵动岛背后；macOS env(safe-area-inset-top)=0px 无高度。 */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 60;
+  pointer-events: none;
+}
 
 h1 { font-size: 1.45rem; margin: 0 0 6px; }
 .lede { margin: 0 0 20px; color: var(--dim); }
@@ -744,10 +756,13 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 :where(#app-settings) .row-toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
 
 /* 对话 · 实时听译（§9.6）—— 同 #app-drive 的作用域纪律 */
+main#app:has(> #app-listen:not([hidden])) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 #app-listen { display: flex; flex-direction: column; gap: 12px; }
 /* Duo P0 B2/B3：可见时吃满壳高，历史区用容器剩余高，不用 vh */
 #app-listen:not([hidden]) { flex: 1 1 auto; min-height: 0; }
-#app-listen-history-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#app-listen-history-wrap { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; overflow: hidden; }
+#app-listen-note:empty { display: none; }
+#app-listen-ephemeral-why { margin: 0; font-size: 0.8rem; line-height: 1.35; }
 #app-listen h2 { font-size: 1.25rem; margin: 0; }
 #app-listen-back { align-self: flex-start; font: inherit; background: none; border: 0; color: var(--accent-deep); font-weight: 400; min-height: 0; padding: 6px; text-decoration: underline; cursor: pointer; }
 :where(#app-listen) .listen-head { display: flex; align-items: center; gap: 12px; }
@@ -862,6 +877,10 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
 :where(#app-listen) .listen-ptt-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 :where(#app-listen) .listen-ptt-btn.on .listen-ptt-hint { color: rgba(255, 255, 255, 0.85); }
 :where(#app-listen) .listen-ptt-btn:disabled { opacity: 0.45; cursor: default; }
+@media (hover: none) {
+  /* 触屏设备点击停止后不保留 review.css 全局 button:hover 的琥珀色描边 */
+  #app-listen .listen-ptt-btn:not(.on):hover { border-color: var(--border); }
+}
 @keyframes mt-listen-flash {
   0% { background: var(--sage-light); }
   100% { background: var(--card-bg); }
@@ -2384,15 +2403,28 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
 .asr-pack-card.locked { opacity: 0.75; }
 .asr-pack-head {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 10px;
+  flex-wrap: nowrap;
 }
-.asr-pack-name { font-size: 0.92rem; color: var(--text); }
-.asr-pack-badge { font-size: 0.78rem; color: var(--text-secondary); }
+.asr-pack-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: var(--text);
+}
+.asr-pack-badge {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  padding-top: 1px;
+  color: var(--text-secondary);
+}
 .asr-pack-card.installed .asr-pack-badge { color: var(--accent-deep); font-weight: 600; }
-.asr-pack-desc { margin: 0; font-size: 0.82rem; }
+.asr-pack-desc { margin: 0; font-size: 0.82rem; text-wrap: pretty; }
 .asr-pack-acts { margin-top: auto; padding-top: 4px; display: flex; }
 .asr-pack-btn {
   width: 100%;

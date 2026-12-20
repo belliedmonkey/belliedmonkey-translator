@@ -1355,4 +1355,20 @@ describe('BEL-451 回归锁 — 设置页重绘不得清空 curLangs 毒化 sttP
     const probeHead = sw.slice(probeIdx, probeIdx + 320);
     ok(/filter\s*\{\s*!\$0\.isEmpty\s*\}/.test(probeHead), 'sttProbe 过滤空 locale 字符串');
   });
+
+  test('Stage-B 393pt 版式锁：模型卡头不折行右对齐、对话高度链贯通防底栏裁切、触屏清 hover 残影与顶栏安全区遮罩', () => {
+    const css = read('app/style.css');
+    ok(/main#app:has\(>\s*#app-listen:not\(\[hidden\]\)\)/.test(css),
+      'main#app 必须在听译页贯通弹性高度链，防 393pt 竖屏两行草稿把底部提示挤进贴底双键');
+    ok(/#app-listen-note:empty\s*\{\s*display:\s*none;\s*\}/.test(css),
+      '空 #app-listen-note 不得白占 38px 纵向空白');
+    ok(/@media\s*\(hover:\s*none\)[\s\S]{0,160}#app-listen\s+\.listen-ptt-btn:not\(\.on\):hover/.test(css),
+      '触屏设备点停后必须清除 review.css button:hover 残留的琥珀色边框');
+    ok(/\.asr-pack-head\s*\{[\s\S]{0,140}flex-wrap:\s*nowrap;/.test(css),
+      '.asr-pack-head 必须 nowrap 保持徽章右对齐，防卡 4 硬件未达档掉到第二行');
+    ok(/\.asr-pack-badge\s*\{[\s\S]{0,140}white-space:\s*nowrap;/.test(css),
+      '.asr-pack-badge 禁止折行');
+    ok(/body::before\s*\{[\s\S]{0,200}height:\s*env\(safe-area-inset-top,\s*0px\);/.test(css),
+      'iOS 安全区顶栏遮罩必须存在，防止设置页上滑透出状态栏背后');
+  });
 });

@@ -2459,7 +2459,7 @@
     "message": "Gespräche zur Wiederholung hinzufügen (Quelle „Gespräch“)"
   },
   "listen_capture_note": {
-    "message": "„Gespräch · Live-Dolmetscher“ streamt das Mikrofon an den von dir konfigurierten Transkriptions-Endpunkt, erst wenn du unten eine Aufnahmetaste tippst und nur dorthin; unsere Server berühren das Audio nie; es wird keine Aufnahme gespeichert, nur Text — und nur solange dieser Schalter an ist."
+    "message": "„Gespräch · Live-Dolmetscher“ transkribiert standardmäßig offline auf dem Gerät und nur nach Antippen einer Aufnahmetaste unten; unsere Server erhalten niemals Audio; es werden keine Aufnahmen gespeichert, nur Text — und nur solange dieser Schalter aktiv ist."
   },
   "listen_who_them": {
     "message": "Gegenüber"

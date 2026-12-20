@@ -2459,7 +2459,7 @@
     "message": "Add conversations to review (source “Conversation”)"
   },
   "listen_capture_note": {
-    "message": "“Conversation · live interpreter” streams the microphone to the transcription endpoint you configured, only after you tap a record key at the bottom and only to that endpoint; our servers never touch the audio; no recording is kept, only text — and only while this switch is on."
+    "message": "“Conversation · live interpreter” transcribes on-device by default, only after you tap a record key at the bottom; our servers never touch the audio; no recording is kept, only text — and only while this switch is on."
   },
   "listen_who_them": {
     "message": "Them"

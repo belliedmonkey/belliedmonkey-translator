@@ -2832,7 +2832,7 @@ export default function SettingsView() {
             <input id="listen-capture" type="checkbox" />
             <span id="listen-capture-label">{t('listen_capture_label', '对话进复习（来源「对话」）')}</span>
           </label>
-          <p className="note" id="listen-capture-note">{t('listen_capture_note', '「对话 · 实时听译」把麦克风的声音实时发送到你自己配置的转写端点，只在你点底部录音键开始收音之后、只发那一个端点；我们的服务器不接触音频；不保存任何录音，只保留文字（且只在这个开关开着时保留）。')}</p>
+          <p className="note" id="listen-capture-note">{t('listen_capture_note', '「对话 · 实时听译」默认在本机离线识别，只在你点底部录音键开始收音后启动，音频不经我们的服务器；不保存任何录音，只保留文字（且只在这个开关开着时保留）。')}</p>
           {/* 两段披露从听译页搬到这里（改稿 D，2026-10-09 用户定：听译页精简，说明放设置）。
               文字一字不改 —— 免费额度那条路仍有单独披露（AGENTS.md 规则 4 / learning-design §2.1）。 */}
           <p className="note" id="set-listen-privacy">{t('listen_device_privacy', '本机转写：边说边出字；整句定稿后连同前几句上下文一起发去翻译：自己配了 key 时直接发给你配的服务商，用免费额度时经我们的服务器转发，不保存文字。选「设备内置朗读」时，语音在你的设备上合成，首次使用会下载一次离线模型。')}</p>
@@ -2876,7 +2876,7 @@ export default function SettingsView() {
               {
                 id: 'sensevoice_4lang',
                 title: t('asr_pack_a_title', '极速包 · 中/英/日/韩'),
-                desc: t('asr_pack_a_desc', 'SenseVoice-Small v4 · 约 153 MB · 43× 实时低延迟'),
+                desc: t('asr_pack_a_desc', 'SenseVoice-Small v4 · 下载约 153 MB · 43× 实时'),
                 bytes: Number(diskMap.sensevoice_4lang) || 0,
                 eligible: true,
                 hosted: true,
@@ -2884,7 +2884,7 @@ export default function SettingsView() {
               {
                 id: 'whisper_12lang',
                 title: t('asr_pack_b_title', '全 12 语包 · 泰/阿/欧语'),
-                desc: t('asr_pack_b_desc', 'Whisper-small 12 语 · 约 186 MB · 零名额限制'),
+                desc: t('asr_pack_b_desc', 'Whisper-small 12 语 · 下载约 186 MB · 无名额上限'),
                 bytes: Number(diskMap.whisper_12lang) || 0,
                 eligible: true,
                 hosted: true,
@@ -2892,7 +2892,7 @@ export default function SettingsView() {
               {
                 id: 'parakeet_tdt_eu',
                 title: t('asr_pack_eu_title', '欧语高精大包 · Parakeet 0.6B'),
-                desc: t('asr_pack_eu_desc', '英/法/德/西/意/葡/俄 · 约 466 MB · 36× 实时'),
+                desc: t('asr_pack_eu_desc', '英/法/德/西/意/葡/俄 · 下载约 466 MB · 36× 实时'),
                 bytes: Number(diskMap.parakeet_tdt_eu) || 0,
                 eligible: supportsEu,
                 lockText: t('asr_lock_high_spec', '需要 8 GB 及以上内存设备'),
@@ -2901,7 +2901,7 @@ export default function SettingsView() {
               {
                 id: 'qwen3_asr',
                 title: t('asr_pack_flagship_title', '旗舰全 12 语大包 · Qwen3-ASR 0.6B'),
-                desc: t('asr_pack_flagship_desc', '单模型统一 12 语 · 约 838 MB · 8.2× 实时'),
+                desc: t('asr_pack_flagship_desc', '单模型统一 12 语 · 下载约 838 MB · 8.2× 实时'),
                 bytes: Number(diskMap.qwen3_asr) || 0,
                 eligible: supportsFlagship,
                 lockText: t('asr_lock_desktop_pro', '仅限 Apple Silicon Mac / 16 GB iPad Pro'),
