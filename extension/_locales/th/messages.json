@@ -4367,6 +4367,12 @@
   "grant_receipt_dismiss": {
     "message": "ไว้ก่อน"
   },
+  "grant_receipt_body_read": {
+    "message": "เครดิตทดลองใช้พร้อมแล้วและซิงก์ไปยังส่วนขยาย Safari แล้ว เปิดหน้าเว็บหรือวิดีโอใดก็ได้ใน Safari เพื่อลองแปลสองภาษา"
+  },
+  "grant_receipt_cta_safari": {
+    "message": "เปิดการตั้งค่า Safari"
+  },
   "grant_companion_tip": {
     "message": "พาไปครั้งเดียว: พูดสักหนึ่งสองประโยคแล้วรอคำแปล หลังสำเร็จครั้งแรกจะไม่แสดงอีก"
   },

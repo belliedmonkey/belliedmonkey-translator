@@ -1102,10 +1102,11 @@ main#app:has(> #app-listen:not([hidden])) { flex: 1 1 auto; min-height: 0; displ
      全屏 iPad / Mac / Duo 内屏 regular 同属这一套；<720 回落窄版。 */
   #app-listen:not([hidden]) { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr); column-gap: 20px; row-gap: 10px; align-items: start;
     height: 100%; min-height: 0;
-    grid-template-areas: "head head" "macnote macnote" "now hist" "ctl hist" "actions hist" "ptt hist" "queue hist" "note hist" "enginehist hist" "ephwhy hist"; }
+    grid-template-areas: "head head" "gftip gftip" "macnote macnote" "now hist" "ctl hist" "actions hist" "ptt hist" "queue hist" "note hist" "enginehist hist" "ephwhy hist"; }
   /* 每个直接子元素都要有自己的格子（test/app-listen-grid.test.js）：没写的会被自动放置，
      共用 class 的会叠进同一格 —— 「这次不留记录」曾与「朗读译文」叠在 speakrow 里。 */
   :where(#app-listen) .listen-head { grid-area: head; }
+  #grant-companion-tip { grid-area: gftip; }
   :where(#app-listen) .listen-mac-note { grid-area: macnote; margin: 0; }
   #app-listen-now { grid-area: now; align-self: start; }
   #app-listen-history-wrap { grid-area: hist; align-self: stretch; min-height: 0; height: 100%; overflow: hidden; }
@@ -1337,6 +1338,7 @@ main#app:has(> #app-listen:not([hidden])) { flex: 1 1 auto; min-height: 0; displ
     min-height: 0;
     grid-template-areas:
       "head head"
+      "gftip gftip"
       "macnote macnote"
       "now hist"
       "ctl hist"
@@ -2027,6 +2029,56 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
   }
   .mac-update-banner-actions { flex-shrink: 0; }
 }
+
+/* 免费额度首页非阻塞内联回执卡：仅次级/文字按钮，严守 J03 折叠线以内实心主按钮 ≤ 2。 */
+.grant-receipt {
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+}
+.grant-receipt[hidden] { display: none; }
+.grant-receipt-title { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text); line-height: 1.35; }
+.grant-receipt-body { margin: 0; color: var(--text-secondary); line-height: 1.45; }
+.grant-receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.grant-receipt-actions button.secondary {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+.grant-receipt-actions button.link {
+  min-height: 44px;
+  padding: 8px 10px;
+}
+@media (hover: hover) {
+  .grant-receipt-actions button.secondary:hover { border-color: var(--accent); }
+}
+@media (min-width: 720px) {
+  .grant-receipt { padding: 14px 16px; gap: 10px; }
+}
+
+/* 免费额度一次性听译陪跑提示条（#grant-companion-tip）：文档流内嵌在 #app-listen 顶栏下方，
+   不浮盖底部双 PTT 键或字幕开始键。 */
+.gf-tip {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  color: var(--fg);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.gf-tip[hidden] { display: none; }
 
 /* 两位主角（J01/J02/J03）：等高同权，各自整卡可点（触控比卡内小按钮更好按）。
    BEL-168（2026-10-31 Mac 首页 remaster）：≥720 宽窗两卡并排双列；卡内 CTA 只留中文、

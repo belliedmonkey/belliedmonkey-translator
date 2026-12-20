@@ -772,9 +772,10 @@ export function bootShell() {
     AppDriving.paintStatic();
     AppDocs.paintStatic();
     paintAppEmptyState();
-    // 包未就绪横幅与屏 1.5 场景先导也跟着界面语言重画。
+    // 包未就绪横幅、领额内联回执与屏 1.5 场景先导也跟着界面语言重画。
     paintPacksPending();
     paintIntentChrome();
+    try { GrantFirstValue.repaint(); } catch (_) {}
     // 引擎状态行跟着每一次重绘走（它是唯一的前置条件说明位，判据 J07/J08）。
     paintEngineStatus().catch(() => {});
   }
@@ -1154,6 +1155,7 @@ export function bootShell() {
         showOnlySection(document, 'signed-in');
         paintPacksPending();
         paintExtBanner();
+        try { GrantFirstValue.onHomeStateChanged().catch(() => {}); } catch (_) {}
         try { openExternal(withUtm(setupPageUrl(), 'firstrun_intent_read')); } catch (_) {}
         return;
       }
@@ -1170,7 +1172,13 @@ export function bootShell() {
   let packsSkippedLoaded = false;
   const readPacksDone = () => new Promise((r) => {
     if (packsDoneMem) { r(true); return; }
-    try { chrome.storage.local.get([PACKS_DONE], (v) => r(!!(v && v[PACKS_DONE]))); } catch (_) { r(false); }
+    try {
+      chrome.storage.local.get([PACKS_DONE], (v) => {
+        const done = !!(v && v[PACKS_DONE]);
+        if (done) packsDoneMem = true;
+        r(done);
+      });
+    } catch (_) { r(false); }
   });
   const readPacksSkipped = async () => {
     if (packsSkippedLoaded) return packsSkippedMem;
@@ -1318,6 +1326,7 @@ export function bootShell() {
       const row = $('engine-status');
       if (row) row.hidden = true;
       if (chip) chip.hidden = true;
+      syncGrantReceipt();
       return;
     }
     const row = $('engine-status');
@@ -1457,6 +1466,11 @@ export function bootShell() {
   // BEL-269：首页「语言包未就绪」横幅。它不是一次性 toast —— 只要「上次是跳过进来」
   // 且包还没齐，每次重绘都重新露出来；包真齐 / 进了包屏才收。文案与判据分离：
   // packsBannerState 只回答 show，画布只负责把四个原因写到固定叶子上。
+  function syncGrantReceipt() {
+    if (!currentSession || firstRunScreen === 'packs' || firstRunScreen === 'intent') return;
+    try { GrantFirstValue.onHomeStateChanged().catch(() => {}); } catch (_) {}
+  }
+
   function paintPacksPending() {
     const sec = $('packs-pending');
     if (!sec) return;
@@ -1467,6 +1481,7 @@ export function bootShell() {
       screen: (firstRunScreen === 'packs' || packsManage) ? 'packs' : 'home',
     });
     sec.hidden = !view.show;
+    syncGrantReceipt();
     if (!view.show) return;
     const title = $('packs-pending-title');
     if (title) title.textContent = t('packs_pending_title', '语言包未就绪');
@@ -2623,6 +2638,7 @@ export function bootShell() {
     const skip = $('packs-skip');
     if (skip) skip.hidden = true;
     paintPacksPending();
+    try { GrantFirstValue.onHomeStateChanged().catch(() => {}); } catch (_) {}
   }
 
   // BEL-269：失败后的备用出口。写的就是 listenPacksDone（与成功同一个键），所以
@@ -2915,6 +2931,7 @@ export function bootShell() {
       // 登出 ⇒ 登录锁必须复位（2026-10-06）：成功路径按裁定**不**解锁（屏已换），但如果
       // 不在回到登录面时复位，下一次登录的按钮全是死的。
       setLoginBusy(false);
+      try { GrantFirstValue.onSignOut(); } catch (_) {}
       // A3：退出后回到可浏览的首页，表单收起来 —— 不要又变成一堵墙。
       $('signin-forms').hidden = true;
       $('signin-prompt').hidden = false;
@@ -4569,11 +4586,21 @@ export function bootShell() {
     // P1-2：listen 的「从哪来」只认这个显式 getter；启动恢复时 currentSession
     // 已由 show()/LearnAuth 落定，杀进程重开也能回到正确的首页。
     AppListen.wire({ openSettings, session: () => currentSession });
-    // BEL-342：回执 CTA 只走现网两张入口（listenModel.open / open('subtitle')），不自动开麦。
+    // 领额回执（首页非阻塞内联卡）：绑定路由与实时首启/语音包上下文。
     try {
       GrantFirstValue.bind({
         openListen: () => { try { AppListen.open(); } catch (_) {} },
         openLiveCaption: () => { try { AppListen.open('subtitle'); } catch (_) {} },
+        openSafariSetup: () => { try { openExternal(withUtm(setupPageUrl(), 'grant_receipt_read')); } catch (_) {} },
+        context: () => {
+          const homeEl = $('signed-in');
+          return {
+            homeVisible: !!(homeEl && !homeEl.hidden),
+            screen: firstRunScreen || '',
+            intent: firstRunIntentMem || '',
+            packsReady: packsReadyNow() || (packsDoneMem && !packsSkippedMem),
+          };
+        },
       });
     } catch (_) {}
     AppDocs.wire({ openSettings });

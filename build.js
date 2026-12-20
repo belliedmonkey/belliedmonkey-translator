@@ -1608,6 +1608,10 @@ validateManifest(DIST, isFirefox);
 // 2026-12-18 再钉 4805961（BEL-438 Phase 1 W2/W3/W4b 合入 origin/main BEL-434/435/443/444 后累计）：
 //   4797521 → 4805961（保留 150KB BUDGET，未改 BUDGET）：含 BEL-438 Phase 1 13 语种 i18n-messages.js、
 //   BEL-440/442 content-main.js / translation-api.js / engine-state.js / providers.gen.js 正当增长。
+// 2026-12-20 再钉 4966573（BEL-457 rebase 到 origin/main 327563d5 含 BEL-448/458 后累计）：
+//   4805961 → 4966573（保留 150KB BUDGET，未改 BUDGET）：含 BEL-448 端侧 ASR 13 语种文案累计增长，
+//   以及本单 BEL-457 新增 2 条 i18n 键（grant_receipt_body_read / grant_receipt_cta_safari × 13 语种 × 2 块，
+//   0 字节新增 content_scripts 逻辑），超出旧 PIN+150KB 预算 7012 字节，显式重钉 PIN。
 function contentSyncBytesGate(distDir) {
   const manifest = JSON.parse(fs.readFileSync(path.join(distDir, "manifest.json"), "utf8"));
   let total = 0;
@@ -1621,7 +1625,7 @@ function contentSyncBytesGate(distDir) {
       total += fs.statSync(p).size;
     }
   }
-  const PIN = 4805961;
+  const PIN = 4966573;
   const BUDGET = 150 * 1024;
   if (total > PIN + BUDGET) {
     throw new Error(`contentSyncBytesGate: 同步注入面 ${total} 字节 > 基线 ${PIN}+150KB。` +

@@ -4554,6 +4554,12 @@
   "grant_receipt_dismiss": {
     "message": "لاحقًا"
   },
+  "grant_receipt_body_read": {
+    "message": "رصيدك التجريبي جاهز وتمت مزامنته مع إضافة Safari. افتح أي صفحة ويب أو فيديو في Safari لتجربة الترجمة ثنائية اللغة."
+  },
+  "grant_receipt_cta_safari": {
+    "message": "فتح إعداد Safari"
+  },
   "grant_companion_tip": {
     "message": "مرافقة لمرة واحدة: قل جملة أو جملتين وانتظر الترجمة. لن تظهر هذه النصيحة بعد أول نجاح."
   },

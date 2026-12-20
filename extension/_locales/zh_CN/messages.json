@@ -4555,6 +4555,12 @@
   "grant_receipt_dismiss": {
     "message": "先看看"
   },
+  "grant_receipt_body_read": {
+    "message": "免费试用额度已到账并同步到 Safari 扩展。前往 Safari 打开任意网页或视频即可体验双语翻译。"
+  },
+  "grant_receipt_cta_safari": {
+    "message": "去 Safari 启用"
+  },
   "grant_companion_tip": {
     "message": "第一次陪跑：对着手机说一两句，等出现译文。成功后本提示不再出现。"
   },
