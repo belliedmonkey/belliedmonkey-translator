@@ -20,7 +20,7 @@
       "filename": "model.int8.onnx",
       "sizeBytes": 239234107,
       "sha256": "7fc60acf95941fa03833e9492ff26b298e564e964f9794353885d3317de3acf6",
-      "tokensSha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
+      "vocabFileSha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
       "dropInZeroSwiftChange": true,
       "trackedInGit": false
     },

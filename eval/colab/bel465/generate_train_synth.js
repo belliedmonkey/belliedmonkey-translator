@@ -599,7 +599,7 @@ const TWO_COL_CODE_DOCS = [
     title: 'Idempotency Headers and Structured Error Envelopes',
     lH1: '6.1 Idempotent POST Requests',
     lP1: 'Clients attach a unique Idempotency-Key header on payment or ledger creation requests so network retries return the original result safely.',
-    lC1: `$ curl -X POST https://api.ledger.local/v1/transfers \\\n  -H "Idempotency-Key: tr_0194f7a2-8c1b" \\\n  -d '{"amount_cents":4500,"currency":"USD"}'`,
+    lC1: `$ curl -X POST https://api.ledger.local/v1/transfers \\\n  -H "Idempotency-Key: req-0001-0001" \\\n  -d '{"amount_cents":4500,"currency":"USD"}'`,
     lP2: 'A matching retry within twenty-four hours replays the stored HTTP 201 body without executing the debit a second time.',
     lC2: `{"transfer_id":"tx_8821","replayed":true}`,
     lH2: '6.2 RFC-9457 Problem Details',
