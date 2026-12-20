@@ -70,6 +70,12 @@ handle /models/sherpa-onnx-whisper-small-12lang-bel450-v3.zip {
 	}
 }
 
+handle /models/sherpa-onnx-whisper-small-12lang-bel468-v3.1.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
 handle /models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip {
 	reverse_proxy bt-models:8000 {
 		header_up X-Real-IP {http.request.remote.host}

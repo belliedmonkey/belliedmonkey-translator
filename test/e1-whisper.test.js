@@ -129,11 +129,11 @@ describe('BEL-413 Pack B / BEL-452 Parakeet / BEL-453 Qwen3-ASR 原生约束', (
       'MTSelfHostedTranscriber 未接通 Parakeet 与 Qwen3-ASR 解码分支');
   });
 
-  test('MT_DEVICE_WHISPER 锚定真实 BEL-450 12 语 v3 交付包（194,910,245 B / sha256），且空 sha256 仍被 parse 拒绝', () => {
+  test('MT_DEVICE_WHISPER 锚定真实 BEL-468 12 语 WiSE-FT v3.1 交付包（195,172,778 B / sha256），且空 sha256 仍被 parse 拒绝', () => {
     const f = MODELS.MT_DEVICE_WHISPER.files[0];
-    eq(f.path, 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip');
-    eq(f.size, 194910245);
-    eq(f.sha256, 'b86627677b0e72c80ef97715a1554e357b3f33bf575db79e6527b09c472bae81');
+    eq(f.path, 'sherpa-onnx-whisper-small-12lang-bel468-v3.1.zip');
+    eq(f.size, 195172778);
+    eq(f.sha256, '0233c9ce97cb45fc4866eb5a6e5941fdc5848656d9af71941ff120650f0c2569');
     ok(/!s\.isEmpty/.test(SWIFT_W), 'MTE1Whisper.parse 未拒绝空 sha256');
   });
 

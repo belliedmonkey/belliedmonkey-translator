@@ -77,6 +77,13 @@
       "other": { "china": "intl", "global": "cn" },
       "response": "302"
     },
+    "sherpa-onnx-whisper-small-12lang-bel468-v3.1.zip": {
+      "kind": "whisper",
+      "handle": "/models/sherpa-onnx-whisper-small-12lang-bel468-v3.1.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
     "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip": {
       "kind": "asr_eu",
       "handle": "/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip",
