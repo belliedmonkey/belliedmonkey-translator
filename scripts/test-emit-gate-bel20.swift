@@ -67,7 +67,6 @@ final class FakeClock {
     }
 }
 
-@available(macOS 26.0, iOS 26.0, *)
 func makeTestGate(_ clk: FakeClock, holdMs: Double = 0.6, rescueSettleMs: Double = 2.0) -> MTDeviceEmitGate {
     MTDeviceEmitGate(
         holdMs: holdMs,
@@ -78,7 +77,6 @@ func makeTestGate(_ clk: FakeClock, holdMs: Double = 0.6, rescueSettleMs: Double
     )
 }
 
-@available(macOS 26.0, iOS 26.0, *)
 func runRulesSuite() {
     // ── #63: 4 条屈折精确对齐（严禁「去 e 加 ing」）──
     check(MTDeviceEmitGate.isInflection("make", "making") == false, "#63 isInflection(make, making) must be false")
@@ -188,7 +186,6 @@ func runRulesSuite() {
     }
 }
 
-@available(macOS 26.0, iOS 26.0, *)
 func runStateMachineSuite() {
     // ── #64 & #65: abbr2 完整轨迹 + 2000ms 定段上限 + 补发 Payload 精确字段 ──
     do {
@@ -624,7 +621,6 @@ func runStateMachineSuite() {
     }
 }
 
-@available(macOS 26.0, iOS 26.0, *)
 func runBatch36ReplayIfAvailable() {
     let qaRoot = ProcessInfo.processInfo.environment["MT_BEL20_QA_DIR"] ?? (NSHomeDirectory() + "/qa")
     let path = qaRoot + "/bel20-abbr2-fix-plan-20261212/work-v8/recompute-v8.json"
@@ -747,7 +743,6 @@ func runBatch36ReplayIfAvailable() {
 
 /// BEL-350 真实置信度重放（保留 2026-12-12 两拍 8 轮真实 conf）：
 /// 验证 7c631e34 r3 gid=8 误拦转为 rescue-emit，同时 27/27 条真阳性 no-rescue-covered 零漏放。
-@available(macOS 26.0, iOS 26.0, *)
 func runReal1212ReplayIfAvailable() {
     let qaRoot = ProcessInfo.processInfo.environment["MT_BEL20_QA_DIR"] ?? (NSHomeDirectory() + "/qa")
     let dirs = [
@@ -852,15 +847,10 @@ func runReal1212ReplayIfAvailable() {
 @main
 struct EmitGateBel20Tests {
     static func main() {
-        if #available(macOS 26.0, iOS 26.0, *) {
-            runRulesSuite()
-            runStateMachineSuite()
-            runBatch36ReplayIfAvailable()
-            runReal1212ReplayIfAvailable()
-        } else {
-            FileHandle.standardError.write("SKIP: macOS 26+ required\n".data(using: .utf8)!)
-            exit(1)
-        }
+        runRulesSuite()
+        runStateMachineSuite()
+        runBatch36ReplayIfAvailable()
+        runReal1212ReplayIfAvailable()
         if failures > 0 {
             FileHandle.standardError.write("BEL-20 Swift EmitGate: \(failures) failed, \(passed) passed\n".data(using: .utf8)!)
             exit(1)

@@ -75,8 +75,8 @@ describe('模型下载地址不得明文进包（硬编码禁令 & BEL-433 双�
       }
     }
     const lidGlobal = M.mtDeviceLidModelsFor('global').files[0];
-    eq(lidGlobal.url, RELAY_GLOBAL + 'speechbrain-ecapa-12lang-v3.zip');
-    eq(lidGlobal.urlAlt, RELAY_GLOBAL + 'speechbrain-ecapa-12lang-v3.zip?src=other');
+    eq(lidGlobal.url, RELAY_GLOBAL + 'speechbrain-ecapa-12lang-onnx-v3.zip');
+    eq(lidGlobal.urlAlt, RELAY_GLOBAL + 'speechbrain-ecapa-12lang-onnx-v3.zip?src=other');
 
     const vadGlobal = M.mtDeviceVadFor('global').files[0];
     eq(vadGlobal.url, RELAY_GLOBAL + 'silero_vad_v5.onnx');
@@ -87,8 +87,16 @@ describe('模型下载地址不得明文进包（硬编码禁令 & BEL-433 双�
     eq(svGlobal.urlAlt, RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip?src=other');
 
     const whGlobal = M.mtDeviceWhisperFor('global').files[0];
-    eq(whGlobal.url, RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip');
-    eq(whGlobal.urlAlt, RELAY_GLOBAL + 'sherpa-onnx-whisper-small-8lang-bel413-v1.zip?src=other');
+    eq(whGlobal.url, RELAY_GLOBAL + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip');
+    eq(whGlobal.urlAlt, RELAY_GLOBAL + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip?src=other');
+
+    const pkGlobal = M.mtDeviceParakeetFor('global').files[0];
+    eq(pkGlobal.url, RELAY_GLOBAL + 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip');
+    eq(pkGlobal.urlAlt, RELAY_GLOBAL + 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.zip?src=other');
+
+    const qwGlobal = M.mtDeviceQwen3AsrFor('global').files[0];
+    eq(qwGlobal.url, RELAY_GLOBAL + 'sherpa-onnx-qwen3-asr-0.6B-int8.zip');
+    eq(qwGlobal.urlAlt, RELAY_GLOBAL + 'sherpa-onnx-qwen3-asr-0.6B-int8.zip?src=other');
 
     const stGlobal = M.mtDeviceSmartTurnFor('global').files[0];
     eq(stGlobal.url, RELAY_GLOBAL + 'smart-turn-v3.2-bm12.int8.onnx');

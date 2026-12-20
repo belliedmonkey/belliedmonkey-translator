@@ -50,15 +50,17 @@ describe('BEL-415B · 端侧全 12 语 Smart Turn BM12 语义轮次检测（doma
     ok(syncSrc.includes("src: 'smart-turn.swift'"), 'mt-smart-turn 未指向 smart-turn.swift');
   });
 
-  test('speech-bridge.swift 接入 MTDeviceSmartTurn 且保持 BEL-408 MTUtteranceFinalizer 完好', () => {
+  test('speech-bridge.swift + e1-sensevoice.swift 接入 MTDeviceSmartTurn 且保持 BEL-408 MTUtteranceFinalizer 完好', () => {
+    const e1Src = fs.readFileSync(path.join(ROOT, 'app', 'native', 'e1-sensevoice.swift'), 'utf8');
     ok(/case "turn-probe":\s*MTDeviceSmartTurn\.shared\.probe/.test(speechBridgeSrc), '缺少 turn-probe 分支');
     ok(/case "turn-assets":\s*MTDeviceSmartTurn\.shared\.install/.test(speechBridgeSrc), '缺少 turn-assets 分支');
     ok(/MTDeviceSmartTurn\.shared\.emitState\s*=/.test(speechBridgeSrc), '缺少 emitState 接线');
-    ok(/MTDeviceSmartTurn\.shared\.observe\(pcm16:/.test(speechBridgeSrc), 'feed() 未经由 MTDeviceSmartTurn.shared.observe');
-    ok(/MTDeviceSmartTurn\.shared\.manualCut\(fed: fed, finalizer: finalizer\)/.test(speechBridgeSrc), 'cut() 未走 MTDeviceSmartTurn.shared.manualCut');
-    ok(/MTDeviceSmartTurn\.shared\.reset\(\)/.test(speechBridgeSrc), 'stop() 未重置 MTDeviceSmartTurn');
+    ok(/MTDeviceSmartTurn\.shared\.observe\(\s*pcm16:/.test(e1Src), 'MTSelfHostedTranscriber.feed() 未经由 MTDeviceSmartTurn.shared.observe');
+    ok(/MTDeviceSmartTurn\.shared\.manualCut\(fed: fed, finalizer: finalizer\)/.test(e1Src), 'cut() 未走 MTDeviceSmartTurn.shared.manualCut');
+    ok(/MTDeviceSmartTurn\.shared\.reset\(\)/.test(e1Src), 'stop() 未重置 MTDeviceSmartTurn');
     ok(/didReceiveMemoryWarningNotification/.test(smartTurnSrc), 'smart-turn.swift 必须监听 iOS 内存告警释放模型');
-    ok(/MTModelDownloadGate\.validateDownloadedFile/.test(smartTurnSrc), 'smart-turn.swift 下载必须过 MTModelDownloadGate');
+    ok(/MTStreamHash\.verifyFile\(/.test(smartTurnSrc), 'smart-turn.swift 下载必须走 MTStreamHash.verifyFile（含 MTModelDownloadGate）');
+    ok(/MTStoragePreflight\.requireSpace\(/.test(smartTurnSrc), 'smart-turn.swift 下载前必须过磁盘余量检查');
     ok(/\.installed-/.test(smartTurnSrc), 'smart-turn.swift 必须写 .installed-<sha256> 安装戳');
   });
 
@@ -118,6 +120,8 @@ describe('BEL-415B · 端侧全 12 语 Smart Turn BM12 语义轮次检测（doma
     const stubs = [
       'import Foundation',
       'enum MTModelDownloadGate { static func validateDownloadedFile(_ url: URL, expectedSize: Int64) throws {} }',
+      'enum MTStreamHash { static func verifyFile(_ url: URL, expectedSha256: String, expectedSize: Int64) throws {} }',
+      'enum MTStoragePreflight { static func requireSpace(at dir: URL, unpackedBytes: Int64) throws {} }',
       'enum MTDeviceSpeech { static func fetch(_ url: URL, expectedSize: Int64, onProgress: @escaping (Double) -> Void) async throws -> URL { throw URLError(.unsupportedURL) } }',
       'func mtdlCode(_ error: Error) -> String { return "download" }',
     ].join('\n');

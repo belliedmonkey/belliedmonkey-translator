@@ -41,7 +41,6 @@ import { presentAgentDeepLink } from './agent-face.js';
 import { deviceBridgeHost } from './device-bridge-host.js';
 import * as FirstRun from './firstrun.js';   // 首屏三段式的纯判定（#532）
 import * as PackProgress from './pack-progress.js';
-import * as ASRQuota from './asr-quota.js';   // 识别语言名额的本机记忆（第 5 轮 A / 改稿 H）
 import * as TelemetrySession from './telemetry-session.js';   // BEL-223/225/226 的冷启会话
 import * as GrantFirstValue from './grant-first-value.js'; // BEL-342 领额回执+陪跑
 import * as PackPending from './pack-pending.js';   // BEL-269：首页「语言包未就绪」的共享真值
@@ -1068,10 +1067,6 @@ export function bootShell() {
   let netUnsub = null;
   let packSelectionLoaded = false;
   let firstRunScreen = '';   // '' | 'login' | 'packs' | 'onboarding' | 'home' —— 横幅要据此让位
-  // 识别语言名额（第 5 轮 A / 改稿 H）：系统快照（上限 + 已占预留）+ 本机记忆（装过 / 最后使用）。
-  let quotaSnap = { max: 5, reserved: [] };
-  let quotaMem = { installed: {}, lastUsed: {} };
-  let packSheet = null;      // 满员让出的底部确认框：null | { need, pick, onDone }
 
   const readObSeen = () => new Promise((r) => {
     try { chrome.storage.local.get([OB_SEEN], (v) => r(!!(v && v[OB_SEEN]))); } catch (_) { r(false); }
@@ -1217,15 +1212,10 @@ export function bootShell() {
   function firstRunLocales(s) {
     return FirstRun.ttsLangsFor(packLangs, packThaiTts, packKokoroOff ? false : undefined);
   }
-  // 首启多选按名额排：放得下的这次下，放不下的标「未就绪 · 第 N 门」、这次不下（改稿 H 第 1 张）。
-  // 就绪判定与下载都只看 keep —— 否则勾到第 6 门的人会被一门永远装不上的语言卡在包屏。
+  // BEL-451：纯自托管双包（Pack A + Pack B）全 12 语零 5 名额上限；勾选的语言全部直接进入下载队列。
   function asrPlan() {
-    let q = quotaSnap;
-    try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech.quota) q = NativeSpeech.quota(); } catch (_) {}
     const picked = Array.from(new Set(packLangs.filter(Boolean).map((x) => FirstRun.baseCode(x))));
-    try {
-      return ListenCore.quotaSelectPlan({ selected: picked, reserved: (q && q.reserved) || [], installed: quotaMem.installed, max: q && q.max });
-    } catch (_) { return { keep: picked, later: [], used: 0, max: 5 }; }
+    return { keep: picked, later: [], used: picked.length, max: 12 };
   }
   function firstRunAsrLangs(s) {
     return asrPlan().keep;
@@ -1378,15 +1368,7 @@ export function bootShell() {
 
   async function probePacks() {
     const s = await readObSettings();
-    // 名额快照与本机记忆（第 5 轮 A2）：上限由系统当场报，不写死 5。
-    try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech.quota) quotaSnap = NativeSpeech.quota(); } catch (_) {}
-
-    // BEL-362 P0-6：所有独立探针（名额记忆 / 设备 TTS / 逐门 ASR / LID / VAD）并行执行，
-    // 消除冷启与包屏里串行排队等待。
-    const memTask = (async () => {
-      try { quotaMem = await ASRQuota.readMemory(); } catch (_) {}
-    })();
-
+    // BEL-362 P0-6：所有独立探针（设备 TTS / 逐门 ASR / LID / VAD）并行执行。
     const ttsTask = (async () => {
       if (typeof LearnTTS !== 'undefined' && LearnTTS.deviceStatus) {
         try {
@@ -1429,20 +1411,12 @@ export function bootShell() {
                 packAsrByLang[code] = FirstRun.asrInstalled(r);
               }
             }
-            await memTask;
-            // 「装过」只记本 App 真占着名额的（r6）：探针看到 .installed 可能只是系统听写 / Siri
-            // 下过的共享模型，记成「装过」会被画成「未就绪 · 可补回」—— 我们从没占过它，谈不上补回。
-            let held = [];
-            try { held = ((typeof NativeSpeech !== 'undefined' && NativeSpeech.quota && NativeSpeech.quota().reserved) || []).map((x) => FirstRun.baseCode(x)); } catch (_) { held = []; }
-            ASRQuota.markInstalled(quotaMem, asrLangs.filter((code) => packAsrByLang[code] && held.indexOf(code) >= 0));
             packAsrUnsupported = unsupported === asrLangs.length;
             packAsrReady = FirstRun.readiness(
               { asr: packAsrByLang, tts: {}, lid: true, vad: true },
               { asrLangs: asrLangs, ttsLangs: [], base: false },
             ).asrPack;
           }
-          try { ASRQuota.saveInstalled(quotaMem); } catch (_) {}
-          try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech.quota) quotaSnap = NativeSpeech.quota(); } catch (_) {}
         } catch (_) { packAsrReady = false; packAsrUnsupported = false; packAsrByLang = {}; }
       } else { packAsrReady = false; packAsrUnsupported = false; packAsrByLang = {}; }
     })();
@@ -1464,7 +1438,7 @@ export function bootShell() {
       }
     })();
 
-    await Promise.all([memTask, ttsTask, asrTask, baseTask]);
+    await Promise.all([ttsTask, asrTask, baseTask]);
     // BEL-226：每次探包后交给过渡去重器。只在「未齐 → 齐」时发一条（按 kind），
     // 重复探、重启后仍齐都不会再发；从齐变不齐再变齐可再记（见 telemetry-session.js）。
     try { TelemetrySession.packsReady(packReadinessCounts(s)); } catch (_) {}
@@ -1694,171 +1668,7 @@ export function bootShell() {
     } catch (_) { return []; }
   }
 
-  // ── 识别语言名额（第 5 轮 A / 改稿 H）─────────────────────────────────────
-  function quotaPair() { return (langPair || []).map(FirstRun.baseCode).filter(Boolean); }
-  function quotaRowsNow() {
-    try {
-      return ListenCore.quotaRows({
-        catalog: langCatalog(),
-        reserved: (quotaSnap && quotaSnap.reserved) || [],
-        installed: quotaMem.installed,
-        max: quotaSnap && quotaSnap.max,
-      });
-    } catch (_) { return { rows: [], used: 0, max: 5, full: false }; }
-  }
-  function quotaStateByCode() {
-    const q = quotaRowsNow();
-    const by = {};
-    for (const r of q.rows) by[r.code] = r.state;
-    return { by, used: q.used, max: q.max, full: q.full };
-  }
-  function quotaTagText(state) {
-    if (state === 'ready') return t('firstrun_quota_tag_ready', '占名额');
-    if (state === 'recoverable') return t('firstrun_quota_tag_recover', '未就绪');
-    return t('firstrun_quota_tag_absent', '未下载');
-  }
-  function quotaStatusText(state) {
-    if (state === 'ready') return t('firstrun_packs_done', '已就绪');
-    if (state === 'recoverable') return t('firstrun_quota_recover_hint', '点一下补回 · 约 1–2 秒');
-    return t('firstrun_quota_tag_absent', '未下载');
-  }
-  function paintQuota() {
-    // 每次重画都读一次原生缓存的名额快照：下载/探针过程中 stt-state 到一条就更新一条，
-    // 卡片因此能实时跟着「已用 N」走（不等到下一次 probePacks）。
-    try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech.quota) quotaSnap = NativeSpeech.quota(); } catch (_) {}
-    const q = quotaRowsNow();
-    const card = $('packs-quota');
-    if (!card) return q;
-    const bridge = !!(typeof NativeSpeech !== 'undefined' && NativeSpeech.available && NativeSpeech.available());
-    // N24：选语言未满名额时不大卡图例，小字「识别最多 5 门」改由 paintPackBody 画。
-    const showQuotaCard = bridge && (packsManage || q.full);
-    card.hidden = !showQuotaCard;
-    const legend = $('packs-legend');
-    if (legend) legend.hidden = !bridge || !packsManage;
-    const label = $('packs-quota-label');
-    if (label) label.textContent = t('firstrun_quota_label', '识别语言');
-    const used = $('packs-quota-used');
-    if (used) used.textContent = t('firstrun_quota_used', '已用 {n} / {max}').replace('{n}', String(q.used)).replace('{max}', String(q.max));
-    const bar = $('packs-quota-bar');
-    if (bar) {
-      bar.hidden = false;
-      bar.textContent = '';
-      const max = Math.max(1, q.max);
-      for (let i = 0; i < max; i++) {
-        const seg = document.createElement('span');
-        seg.className = 'quota-seg' + (i < q.used ? (q.full && i === q.used - 1 ? ' full' : ' on') : '');
-        bar.appendChild(seg);
-      }
-    }
-    const note = $('packs-quota-note');
-    if (note) note.textContent = q.full
-      ? t('firstrun_quota_note_full', '{max} 门都占着名额 · 再装新的会先标为「未就绪」').replace('{max}', String(q.max))
-      : t('firstrun_quota_note', '识别最多 {max} 门').replace('{max}', String(q.max));
-    const over = $('packs-quota-over');
-    if (over) {
-      const later = (!packsManage && packPhase === 'pick' && bridge) ? asrPlan().later : [];
-      over.hidden = !later.length;
-      if (later.length) {
-        const names = later.map((x) => endonym(x.code)).join('、');
-        const ot = $('packs-quota-over-title');
-        if (ot) ot.textContent = t('firstrun_quota_over_title', '已满 {max} 门：{langs} 会标为「未就绪」').replace('{max}', String(q.max)).replace('{langs}', names);
-        const ob = $('packs-quota-over-body');
-        if (ob) ob.textContent = t('firstrun_quota_over_body', '要用时点一下补回（约 1–2 秒），同时让出最久没用的语言；不想让就先别勾。');
-      }
-    }
-    const lr = $('packs-legend-ready'); if (lr) lr.textContent = t('firstrun_quota_leg_ready', '已就绪 · 占名额');
-    const lc = $('packs-legend-recover'); if (lc) lc.textContent = t('firstrun_quota_leg_recover', '未就绪 · 可补回');
-    const la = $('packs-legend-absent'); if (la) la.textContent = t('firstrun_quota_leg_absent', '未下载');
-    return q;
-  }
-  // 满员让出的底部确认框（改稿 H 第 3 / 5b 张）：默认「最久没用」，当前语言对不可选。
-  function openYieldSheet(needCode, onDone) {
-    const q = quotaRowsNow();
-    const pair = quotaPair();
-    const reserved = q.rows.filter((r) => r.state === 'ready').map((r) => r.code);
-    const yieldable = reserved.filter((c) => ListenCore.canYield(c, pair));
-    if (!yieldable.length) return false;
-    const def = ListenCore.pickYield(reserved, pair, quotaMem.lastUsed) || yieldable[0];
-    packSheet = { need: FirstRun.baseCode(needCode), pick: def, onDone: onDone || null };
-    paintPackSheet(q);
-    return true;
-  }
-  let releasePackSheetInert = null;
-  function closeYieldSheet() { packSheet = null; try { paintPackChrome(uiLangCode()); } catch (_) { paintPackSheet(quotaRowsNow()); } }
-  function paintPackSheet(q0) {
-    const back = $('packs-sheet');
-    if (!back) return;
-    const q = q0 || quotaRowsNow();
-    if (!packSheet) {
-      if (releasePackSheetInert) { releasePackSheetInert(); releasePackSheetInert = null; }
-      back.hidden = true;
-      return;
-    }
-    back.hidden = false;
-    if (!releasePackSheetInert) {
-      releasePackSheetInert = acquireModalInert(back, { trapTab: true, onEscape: () => closeYieldSheet() });
-      const cancel = $('packs-sheet-cancel');
-      if (cancel) { try { cancel.focus(); } catch (_) {} }
-    }
-    const need = packSheet.need;
-    const pair = quotaPair();
-    const max = q.max;
-    const title = $('packs-sheet-title');
-    if (title) title.textContent = t('firstrun_quota_sheet_title', '识别语言已满 {max} 门').replace('{max}', String(max));
-    const lede = $('packs-sheet-lede');
-    if (lede) lede.textContent = t('firstrun_quota_sheet_lede', '要补回 {need}，需要先让出一门。被让出的会变回「未就绪」，再用时补回，约 1–2 秒，不用重新下载。').replace('{need}', endonym(need));
-    const pl = $('packs-sheet-pick-label');
-    if (pl) pl.textContent = t('firstrun_quota_sheet_pick', '选一门让出（默认：最久没用）');
-    const list = $('packs-sheet-list');
-    if (list) {
-      list.textContent = '';
-      for (const row of q.rows.filter((r) => r.state === 'ready')) {
-        const item = document.createElement('label');
-        item.className = 'quota-pick' + (ListenCore.canYield(row.code, pair) ? '' : ' disabled');
-        const radio = document.createElement('input');
-        radio.type = 'radio';
-        radio.name = 'packs-quota-yield';
-        radio.value = row.code;
-        radio.checked = packSheet.pick === row.code;
-        radio.disabled = !ListenCore.canYield(row.code, pair);
-        radio.addEventListener('change', () => { if (!radio.disabled) { packSheet.pick = row.code; paintPackSheet(q); } });
-        const name = document.createElement('span');
-        name.className = 'quota-pick-name';
-        name.textContent = endonym(row.code);
-        const when = document.createElement('span');
-        when.className = 'quota-pick-when';
-        when.textContent = ListenCore.canYield(row.code, pair) ? quotaWhenLabel(row.code) : t('firstrun_quota_in_use', '当前语言对 · 不能让出');
-        item.appendChild(radio); item.appendChild(name); item.appendChild(when);
-        list.appendChild(item);
-      }
-    }
-    const cancel = $('packs-sheet-cancel'); if (cancel) cancel.textContent = t('firstrun_quota_cancel', '取消');
-    const go = $('packs-sheet-go');
-    if (go) {
-      go.disabled = !packSheet.pick;
-      go.textContent = t('firstrun_quota_sheet_go', '让出 {yield} · 补回 {need}')
-        .replace('{yield}', endonym(packSheet.pick)).replace('{need}', endonym(need));
-    }
-    const foot = $('packs-sheet-foot');
-    if (foot) foot.textContent = t('firstrun_quota_sheet_foot', '按钮跟着你选的语言变。');
-  }
-  function quotaWhenLabel(code) {
-    const at = Number((quotaMem.lastUsed || {})[code]);
-    if (!Number.isFinite(at) || at <= 0) return t('firstrun_quota_never', '最久没用');
-    const days = Math.floor((Date.now() - at) / 86400000);
-    if (days >= 1) return t('firstrun_quota_days', '最久没用 · {n} 天前').replace('{n}', String(days));
-    return t('firstrun_quota_today', '今天用过');
-  }
-  // 行内「补回 / 下载」（改稿 H 第 2 / 6 张）：名额满时先弹确认框让出一门，否则直接补。
-  function onQuotaAction(code, st) {
-    if (packsBusy) return;
-    const q = quotaRowsNow();
-    const reserved = q.rows.filter((r) => r.state === 'ready').map((r) => r.code);
-    if (reserved.indexOf(code) >= 0) return;
-    if (q.full) { openYieldSheet(code, (need) => ensureOne(need)); return; }
-    ensureOne(code);
-  }
-  // 补回 / 下载一门识别包，然后重探名额与状态。
+  // ── 离线识别语言包管理（BEL-451：零 5 名额限制，12 语按需直接下载）────────
   async function ensureOne(code) {
     if (packsBusy) return;
     packsBusy = true;
@@ -1869,35 +1679,12 @@ export function bootShell() {
         const p = NativeSpeech.ensureAssets('stt', [speechLocale(code)]);
         // 与屏 2 同一条纪律：原生不回来不能永远挂住（R3d）。
         await Promise.race([p, new Promise((_res, rej) => setTimeout(() => rej({ reason: 'timeout' }), PackProgress.ASR_PACK_TIMEOUT_MS))]);
-        ASRQuota.markInstalled(quotaMem, [code]);
-        ASRQuota.saveInstalled(quotaMem);
       }
     } catch (_) { /* 失败就保持原状态，用户可再点 */ }
     packsBusy = false;
     try { await probePacks(); } catch (_) {}
     paintPackChrome(uiLangCode());
     paintPackBody(uiLangCode());
-  }
-
-  // 真让出 + 补回（改稿 H 第 4 / 5c 张）：释放选中的名额，再把需要的那门补上。
-  async function yieldAndRestore() {
-    if (!packSheet) return false;
-    const need = packSheet.need;
-    const yieldCode = packSheet.pick;
-    const done = packSheet.onDone;
-    const go = $('packs-sheet-go');
-    if (go) { go.disabled = true; go.textContent = t('firstrun_quota_working', '正在补回…'); }
-    try {
-      if (typeof NativeSpeech !== 'undefined' && NativeSpeech.releaseSlots) {
-        await NativeSpeech.releaseSlots([speechLocale(yieldCode)]);
-      }
-      quotaSnap = (typeof NativeSpeech !== 'undefined' && NativeSpeech.quota) ? NativeSpeech.quota() : quotaSnap;
-      ASRQuota.markInstalled(quotaMem, [yieldCode]);   // 让出后仍是「装过」= 可补回
-      ASRQuota.saveInstalled(quotaMem);
-    } catch (_) {}
-    closeYieldSheet();
-    if (done) { try { await done(need); } catch (_) {} }
-    return true;
   }
 
   function flavorNow() {
@@ -2107,9 +1894,6 @@ export function bootShell() {
   function paintPackChrome(ui) {
     const sec = $('firstrun-packs');
     if (sec) sec.setAttribute('data-phase', packPhase || 'pick');
-    paintQuota();
-    paintPackSheet();
-    if (packSheet) return;   // 确认框开着时不再重画正文按钮（避免把 sheet 盖掉后的状态画乱）
     // 隐藏的探测行给 Mac 探针读「探完了」。下载进行中不覆盖进度句。
     if (!packsBusy) {
       const ttsNote = $('pack-tts-state');
@@ -2327,43 +2111,28 @@ export function bootShell() {
       const item = byCode[code];
       if (!item) return;
       const checked = packLangs.indexOf(code) >= 0;
-      const q = quotaStateByCode();
-      const st = q.by[code] || 'absent';
+      const ready = asrLangReady(code);
+      const st = ready ? 'ready' : 'absent';
       const bits = [];
       if (code === FirstRun.baseCode(ui)) bits.push(t('firstrun_packs_system', '系统语言'));
       const row = rowPhase('asr:' + code);
       const downloading = row.phase === 'downloading' || row.phase === 'queued';
       if (packsManage) {
-        // 管理屏（改稿 H 第 2 / 6 张）：无勾选框，状态点 + 本名 + 标签 + 动作。
         body.appendChild(makeRow({
           id: 'asr-' + code, code, kind: 'asr', noBox: true, state: st, name: item.label,
-          sub: bits.join(' · '), tag: quotaTagText(st), tagState: st,
-          status: downloading ? statusText('asr:' + code, true) : quotaStatusText(st),
-          action: st === 'recoverable' ? t('firstrun_quota_recover_btn', '补回')
-            : (st === 'absent' ? t('firstrun_quota_download_btn', '下载') : ''),
-          actionKind: st === 'recoverable' ? 'recover' : 'download',
+          sub: bits.join(' · '),
+          status: downloading ? statusText('asr:' + code, true) : (ready ? t('firstrun_packs_done', '已就绪') : t('firstrun_quota_tag_absent', '未下载')),
+          action: ready ? '' : t('firstrun_quota_download_btn', '下载'),
+          actionKind: 'download',
           actionDisabled: locked,
-          onAction: () => onQuotaAction(code, st),
+          onAction: () => ensureOne(code),
         }));
       } else {
-        const later = checked ? plan.later.find((x) => x.code === code) : null;
-        // N24 M-01：右态仅「未下载 / 已就绪」；下载中显示进度；未勾置灰不显示进度
-        let right = '';
-        let tag = '';
-        let tagState = '';
-        if (later) {
-          tag = t('firstrun_quota_tag_later', '未就绪 · 第 {n} 门').replace('{n}', String(later.nth));
-          tagState = 'recoverable';
-          right = t('firstrun_quota_skip_now', '这次不下载');
-        } else if (dlPhase) {
-          right = statusText('asr:' + code, checked);
-        } else {
-          right = pickRightStatus(st === 'ready' || asrLangReady(code));
-        }
+        // N24 M-01 / BEL-451：右态仅「未下载 / 已就绪」；下载中显示进度；未勾置灰不显示进度，零 5 门名额截断。
+        const right = dlPhase ? statusText('asr:' + code, checked) : pickRightStatus(ready);
         body.appendChild(makeRow({
           id: 'asr-' + code, code, kind: 'asr', name: item.label, checked, disabled: locked,
-          state: later ? 'recoverable' : st,
-          tag, tagState,
+          state: st,
           sub: bits.join(' · '),
           status: right,
           dim: dlPhase && !checked,
@@ -2371,7 +2140,6 @@ export function bootShell() {
         }));
       }
     };
-    const plan = asrPlan();
     for (const code of vis.pinned) paintLang(code);
     if (vis.rest.length && !packMoreOpen) {
       const more = document.createElement('button');
@@ -2384,17 +2152,6 @@ export function bootShell() {
     } else {
       for (const code of vis.rest) paintLang(code);
     }
-    // N24：名额未满小字（大卡已在 paintQuota 收掉）；D-02：下载态不常显，让进度抢主视线
-    try {
-      const qn = quotaRowsNow();
-      if (!packsManage && !qn.full && !dlPhase) {
-        const tip = document.createElement('p');
-        tip.className = 'note packs-quota-mini';
-        tip.id = 'packs-quota-mini';
-        tip.textContent = t('firstrun_quota_mini', '识别最多 5 门');
-        body.appendChild(tip);
-      }
-    } catch (_) {}
     // N24：三大块默认折叠；D-02 下载态改「进度详情」，勿再开第二套详情叙事
     const details = document.createElement('details');
     details.className = 'packs-details';
@@ -4451,10 +4208,6 @@ export function bootShell() {
   if ($('packs-cell-go')) $('packs-cell-go').addEventListener('click', () => { onCellGo(); });
   if ($('packs-manage-back')) $('packs-manage-back').addEventListener('click', () => { closePackManager(); });
   if ($('set-pack-manage')) $('set-pack-manage').addEventListener('click', () => { openPackManager(); });
-  // 满员让出确认框（改稿 H 第 3 / 5b 张）：取消 / 让出并补回 / 点背板取消。
-  if ($('packs-sheet-cancel')) $('packs-sheet-cancel').addEventListener('click', () => { closeYieldSheet(); });
-  if ($('packs-sheet-go')) $('packs-sheet-go').addEventListener('click', () => { yieldAndRestore(); });
-  if ($('packs-sheet')) $('packs-sheet').addEventListener('click', (e) => { if (e.target === $('packs-sheet')) closeYieldSheet(); });
 
   // ─── Top-level view exclusivity (canonical helper in sections.js) ──────────
   $('review').addEventListener('click', () => {

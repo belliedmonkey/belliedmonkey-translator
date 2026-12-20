@@ -222,12 +222,13 @@ describe('BEL-346 Batch 2A · B-15 & B-16 Live Subtitles ASR revision & duplicat
     eq(out.length, 2, 'disjoint later repeat must NOT be dropped');
   });
 
-  test('speech-bridge.swift deduplicates same-locale duplicate finals (shifted/adjacent/recent) & resets on stop', () => {
-    const sw = read('app/native/speech-bridge.swift');
-    ok(sw.includes('lastFinalByLocale'), 'MTDeviceTranscriber must track lastFinalByLocale');
-    ok(sw.includes('lastFinalLock'), 'MTDeviceTranscriber must guard lastFinalByLocale with a lock');
-    ok(sw.includes('tsClose || recentLong'), 'same-locale final dedup covers overlapping/adjacent ts and rapid repeats');
-    ok(sw.includes('lastFinalByLocale = [:]'), 'stop() resets lastFinalByLocale');
+  test('MTSelfHostedTranscriber isolates utterances via utteranceEpoch + utterBuf clear & resets on stop', () => {
+    const e1 = read('app/native/e1-sensevoice.swift');
+    ok(e1.includes('utteranceEpoch += 1'), 'MTSelfHostedTranscriber must bump utteranceEpoch on finalize and stop');
+    ok(e1.includes('utterBuf.removeAll(keepingCapacity: true)'), 'finalizeUtterance must drain utterBuf so disjoint segments never overlap');
+    ok(e1.includes('let staleAfter = self.stopped || self.finalPending || (epoch != self.utteranceEpoch)'),
+      'rolling draft must re-check epoch after decode so late drafts never overwrite finals');
+    ok(e1.includes('stabilizer.reset()'), 'stop() and finalize must reset rolling stabilizer');
   });
 });
 

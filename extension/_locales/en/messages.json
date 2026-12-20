@@ -2459,7 +2459,7 @@
     "message": "Add conversations to review (source “Conversation”)"
   },
   "listen_capture_note": {
-    "message": "“Conversation · live interpreter” streams the microphone to the transcription endpoint you configured, only after you tap a record key at the bottom and only to that endpoint; our servers never touch the audio; no recording is kept, only text — and only while this switch is on."
+    "message": "“Conversation · live interpreter” transcribes on-device by default, only after you tap a record key at the bottom; our servers never touch the audio; no recording is kept, only text — and only while this switch is on."
   },
   "listen_who_them": {
     "message": "Them"
@@ -3065,7 +3065,7 @@
     "message": "No sound for 30 seconds — paused. Video playing but no subtitles? System audio recording may not be allowed"
   },
   "listen_need_os": {
-    "message": "Conversation and live subtitles need iOS 26 / macOS 26"
+    "message": "Conversation and live subtitles need iOS 16.4 / macOS 13.3"
   },
   "listen_need_locale": {
     "message": "The on-device recognizer doesn't support this language — try another"
@@ -3183,7 +3183,7 @@
     "message": "Live transcription"
   },
   "dep_live_device": {
-    "message": "on-device (iOS 26 / macOS 26)"
+    "message": "on-device (iOS 16.4 / macOS 13.3)"
   },
   "target_lang_label": {
     "message": "Translate into"
@@ -4904,5 +4904,77 @@
   },
   "quick_shot_cloud_grant_note": {
     "message": "“Retry with free-credit cloud OCR” sends this screenshot through our relay to a vision model (never stored or logged) and uses a small amount of your free credit."
+  },
+  "asr_models_title": {
+    "message": "Offline Speech Models (Advanced)"
+  },
+  "asr_models_lede": {
+    "message": "All 12 languages run on self-hosted offline models with no 5-language OS quota. Audio stays on your device."
+  },
+  "asr_disk_free": {
+    "message": "{size} free"
+  },
+  "asr_disk_full_action": {
+    "message": "Not enough free storage (requires ~1.5x unpacked space). Delete unused model packs below or free up space and retry."
+  },
+  "asr_tier_desktop_pro": {
+    "message": "Desktop Pro · All large models unlocked"
+  },
+  "asr_tier_high_spec": {
+    "message": "High-Spec · EU large pack unlocked"
+  },
+  "asr_tier_standard": {
+    "message": "Standard · 12-language dual packs"
+  },
+  "asr_tier_legacy": {
+    "message": "Legacy · System TTS recommended"
+  },
+  "asr_pack_a_title": {
+    "message": "Fast Pack · ZH/EN/JA/KO"
+  },
+  "asr_pack_a_desc": {
+    "message": "SenseVoice-Small v4 · ~153 MB · 43x real-time"
+  },
+  "asr_pack_b_title": {
+    "message": "All 12 Languages · TH/AR/EU"
+  },
+  "asr_pack_b_desc": {
+    "message": "Whisper-small 12-lang · ~186 MB · No slot limit"
+  },
+  "asr_pack_eu_title": {
+    "message": "EU High-Accuracy · Parakeet 0.6B"
+  },
+  "asr_pack_eu_desc": {
+    "message": "EN/FR/DE/ES/IT/PT/RU · ~466 MB · 36x real-time"
+  },
+  "asr_pack_flagship_title": {
+    "message": "Flagship 12-Lang · Qwen3-ASR 0.6B"
+  },
+  "asr_pack_flagship_desc": {
+    "message": "Unified 12-lang model · ~838 MB · 8.2x real-time"
+  },
+  "asr_lock_high_spec": {
+    "message": "Requires 8 GB+ RAM device"
+  },
+  "asr_lock_desktop_pro": {
+    "message": "Apple Silicon Mac / 16 GB iPad Pro only"
+  },
+  "asr_pack_locked": {
+    "message": "Hardware locked"
+  },
+  "asr_pack_pending": {
+    "message": "Coming soon"
+  },
+  "asr_pack_delete": {
+    "message": "Delete pack"
+  },
+  "asr_pack_downloading": {
+    "message": "Downloading…"
+  },
+  "asr_pref_label": {
+    "message": "Speech model preference"
+  },
+  "asr_pref_auto": {
+    "message": "Auto-select best model (Recommended)"
   }
 }

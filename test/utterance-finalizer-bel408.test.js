@@ -38,13 +38,14 @@ describe('BEL-408 (PROD-R2-03) · 原生 MTUtteranceFinalizer（Silero 主判 + 
       'MTUtteranceFinalizer 必须暴露纯函数 step(...) 供单测与生产共用');
     ok(/func manualCut\(fed: Int64\) -> Int64\?/.test(prodBlock), '缺少 manualCut(fed:)');
 
-    const feedStart = swift.indexOf('private func feed(_ buffer: AVAudioPCMBuffer)');
-    const feedEnd = swift.indexOf('func setLockedLang(', feedStart);
-    ok(feedStart > 0 && feedEnd > feedStart, '找不到 MTDeviceTranscriber.feed');
-    const feedBody = swift.slice(feedStart, feedEnd);
+    const e1 = fs.readFileSync(path.join(ROOT, 'app', 'native', 'e1-sensevoice.swift'), 'utf8');
+    const feedStart = e1.indexOf('private func feed(_ buffer: AVAudioPCMBuffer)');
+    const feedEnd = e1.indexOf('private func runRollingDraft(', feedStart);
+    ok(feedStart > 0 && feedEnd > feedStart, '找不到 MTSelfHostedTranscriber.feed');
+    const feedBody = e1.slice(feedStart, feedEnd);
     ok(/sileroSpeech = MTDeviceVad\.shared\.lastSileroSignal/.test(feedBody),
       'feed() 未读取 MTDeviceVad.shared.lastSileroSignal');
-    ok(/finalizer\.step\(rms: rms, dtMs: dtMs, fed: fed, sileroSpeech: sileroSpeech\)/.test(feedBody),
+    ok(/finalizer\.step\(rms: rms, dtMs: dtMs, fed: fedNow, sileroSpeech: sileroSpeech\)/.test(feedBody),
       'feed() 未调用 finalizer.step(...)');
     ok(!/if rms > vadLevel/.test(feedBody),
       'feed() 中不得残留裸 rms > vadLevel 分支');
