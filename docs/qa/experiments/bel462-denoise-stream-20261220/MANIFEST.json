@@ -1,0 +1,90 @@
+{
+  "schema": "belliedmonkey.experiment-manifest.v1",
+  "id": "bel462-denoise-stream-20261220",
+  "date": "2026-12-20",
+  "linear": "BEL-462",
+  "provenance": "self-measured",
+  "cashUsd": 0,
+  "freeGrantUsd": 0,
+  "cashApiCostUsd": 0,
+  "freeCreditSpendUsd": 0,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "compositeScore": null,
+  "licenseManifests": [
+    {
+      "path": "eval/colab/manifests/bel462-denoise-zeroshot-eval.json",
+      "id": "bel462-denoise-zeroshot-eval",
+      "target": "research_eval_only",
+      "gate": "PASS (python3 eval/colab/check_license.py)"
+    },
+    {
+      "path": "eval/colab/manifests/bel462-gtcrn-clean-train.json",
+      "id": "bel462-gtcrn-clean-train",
+      "target": "commercial_shippable",
+      "gate": "PASS (python3 eval/colab/check_license.py)"
+    }
+  ],
+  "modelArtifacts": {
+    "gtcrn_clean_c32_v2": {
+      "filename": "gtcrn_clean_c32_v2.onnx",
+      "sizeBytes": 607417,
+      "sha256": "fabf638ac064f036181a77c596e1e90874a5ac7d83a8d69959a6e594e17ccc27",
+      "license": "MIT (100% commercially-clean from-scratch weights; BEL-462)",
+      "target": "commercial_shippable",
+      "channels": 32,
+      "params": 113493,
+      "bestEpoch": 28,
+      "bestLoss": 0.329832,
+      "bestStft": 0.029632,
+      "minStft": 0.029436,
+      "bestMel": 1.194704,
+      "ortOfflineVsOnlineSpecMaxAbsDiff": 9.48e-6,
+      "ortOfflineVsOnlineWavMaxAbsDiff": 2.53e-7,
+      "trackedInGit": false
+    },
+    "gtcrn_clean_c32_v1": {
+      "filename": "gtcrn_clean_c32.onnx",
+      "sizeBytes": 607417,
+      "sha256": "434e1234517e9bf2557d89b7b18bbd40fc062023387959453e3e0cbaea1a3e05",
+      "license": "MIT (100% commercially-clean from-scratch weights; BEL-462)",
+      "target": "commercial_shippable",
+      "bestEpoch": 10,
+      "trackedInGit": false
+    },
+    "gtcrn_simple_research_ref": {
+      "filename": "gtcrn_simple.onnx",
+      "sizeBytes": 535638,
+      "sha256": "e77603ac0c23dac3227dd2d7135b3a585cbee2679048aecfa886657d3ae1b534",
+      "license": "CC-BY-SA-4.0 (research_eval_only; DNS3/VoiceBank-DEMAND)",
+      "target": "research_eval_only",
+      "trackedInGit": false
+    },
+    "dpdfnet_baseline_research_ref": {
+      "filename": "dpdfnet_baseline.onnx",
+      "sizeBytes": 8791035,
+      "sha256": "debaf0e8893479fca91b8b4c1eae8db195aa8980ccc9012f5809fde2b738151a",
+      "license": "CC-BY-SA-4.0 (research_eval_only; DNS Challenge)",
+      "target": "research_eval_only",
+      "trackedInGit": false
+    }
+  },
+  "scripts": [
+    "eval/colab/bel462/bench_se_pipeline.swift",
+    "eval/colab/bel462/prep_and_score.py",
+    "eval/colab/bel462/train_gtcrn_clean_colab.py"
+  ],
+  "reproduction": [
+    "python3 eval/colab/check_license.py eval/colab/manifests/bel462-denoise-zeroshot-eval.json",
+    "python3 eval/colab/check_license.py eval/colab/manifests/bel462-gtcrn-clean-train.json",
+    "python3 eval/colab/bel462/train_gtcrn_clean_colab.py --smoke --channels 32 --out-dir .local/w3t2-work/gtcrn_smoke",
+    "xcrun swiftc -O -F app/native/vendor/sherpa-onnx/macos/sherpa-onnx.xcframework/macos-arm64_x86_64 -F app/native/vendor/onnxruntime-libs/macos/onnxruntime.xcframework/macos-arm64_x86_64 -framework SherpaOnnxC -framework onnxruntime -framework Accelerate -framework CoreML -lc++ -module-cache-path /tmp/bel462-swift-mc eval/colab/bel462/bench_se_pipeline.swift -o .local/w3t2-work/bench_se_pipeline",
+    "python3 eval/colab/bel462/prep_and_score.py prep",
+    ".local/w3t2-work/bench_se_pipeline --eval-all .local/w3t2-work/trained_out_v2/eval_bundle_c32_v2.json .local/w3t2-work/trained_out_v2/eval_results_c32_v2.json",
+    "python3 eval/colab/bel462/prep_and_score.py score --results .local/w3t2-work/trained_out_v2/eval_results_c32_v2.json --out .local/w3t2-work/trained_out_v2/summary_c32_v2.json"
+  ],
+  "artifacts": [
+    "REPORT.md",
+    "result.json"
+  ]
+}
