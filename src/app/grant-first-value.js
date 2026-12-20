@@ -95,20 +95,7 @@ function receiptProps(action, state, snap, extra) {
   return p;
 }
 
-// ── 一次性听译陪跑底部状态条（非阻断）────────────────────────────────────
-const TIP_STYLE = `
-.gf-tip{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147482000;background:var(--card-bg,#fff);color:var(--fg,#201e1d);border:1.5px solid var(--line,#dcd3c4);border-radius:12px;padding:10px 12px;font-size:.85rem;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.12);}
-`;
-let styled = false;
-function ensureStyle(doc) {
-  if (styled) return;
-  styled = true;
-  if (!doc || !doc.head || typeof doc.createElement !== 'function') return;
-  const s = doc.createElement('style');
-  s.textContent = TIP_STYLE;
-  doc.head.appendChild(s);
-}
-
+// ── 一次性听译陪跑提示条（文档流内嵌在 #app-listen 顶栏下，绝不浮盖底部 PTT 键）──
 let tipEl = null;
 let wiredButtons = false;
 let activeMode = ''; // '' | 'listen' | 'read'
@@ -131,26 +118,37 @@ function byId(id) {
   try { return (typeof document !== 'undefined' && document && typeof document.getElementById === 'function') ? document.getElementById(id) : null; } catch (_) { return null; }
 }
 
+function tipText() {
+  return t('grant_companion_tip',
+    'One-time companion: say a line or two and wait for a translation. This tip will not show again after the first success.');
+}
+
 function hideReceipt() {
   const sec = byId('grant-receipt');
   if (sec) sec.hidden = true;
 }
 
 function hideTip() {
+  const slot = byId('grant-companion-tip');
+  if (slot) slot.hidden = true;
   if (tipEl && tipEl.parentNode) tipEl.parentNode.removeChild(tipEl);
   tipEl = null;
 }
 
 function showTip() {
+  const slot = byId('grant-companion-tip');
+  if (slot) {
+    slot.textContent = tipText();
+    slot.hidden = false;
+    return;
+  }
   const doc = typeof document !== 'undefined' ? document : null;
   if (!doc || !doc.body || typeof doc.createElement !== 'function') return;
-  ensureStyle(doc);
   hideTip();
   const el = doc.createElement('div');
   el.className = 'gf-tip';
   el.setAttribute('role', 'status');
-  el.textContent = t('grant_companion_tip',
-    'One-time companion: say a line or two and wait for a translation. This tip will not show again after the first success.');
+  el.textContent = tipText();
   doc.body.appendChild(el);
   tipEl = el;
 }
@@ -209,6 +207,10 @@ export function repaint() {
   const sec = byId('grant-receipt');
   if (sec && !sec.hidden && activeMode) {
     paintInlineCard(activeMode);
+  }
+  const slot = byId('grant-companion-tip');
+  if (slot && !slot.hidden) {
+    slot.textContent = tipText();
   }
 }
 

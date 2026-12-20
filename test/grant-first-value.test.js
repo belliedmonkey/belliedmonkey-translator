@@ -400,5 +400,38 @@ describe('BEL-457 方案 B：非阻塞首页内联回执卡（绝不抢盖首启
       '冷启快路径（listenPacksDone=1 且未跳过）跳过 probePacks 时仍须判 packsReady=true');
     ok(/if \(done\) packsDoneMem = true;/.test(smSrc),
       'readPacksDone 读到落盘 listenPacksDone=1 时须同步置位 packsDoneMem');
+
+    // 真机 iPhone Stage B 回归门禁：一次性陪跑提示条必须在 #app-listen 文档流内（#grant-companion-tip），
+    // 绝不可用 position:fixed; bottom: 浮盖底部「说中文 / English」双 PTT 键。
+    ok(!/position\s*:\s*fixed[^}]*bottom\s*:/i.test(gfSrc),
+      'grant-first-value.js 不得注入 position:fixed 贴底浮层，避免遮挡 iPhone 底部 PTT 按钮');
+    const lvSrc = read('src/app/listen-view.jsx');
+    ok(lvSrc.includes('id="grant-companion-tip"'),
+      'listen-view.jsx 必须在 #app-listen 内挂载 #grant-companion-tip 文档流卡槽');
+    ok(css.includes('.gf-tip[hidden] { display: none; }'),
+      'app/style.css 须显式保护 .gf-tip[hidden]');
+  });
+
+  test('⑤ 陪跑提示条挂载进 #grant-companion-tip 文档流卡槽并在完成/登出时收起', async () => {
+    const doc = makeInlineDoc();
+    const slot = { id: 'grant-companion-tip', hidden: true, textContent: '', setAttribute() {} };
+    doc.els['grant-companion-tip'] = slot;
+    const { TS, GF } = loadPair({ document: doc });
+    await GF._resetForTest();
+    TS._resetForTest();
+    GF.bind({
+      context: () => ({ homeVisible: true, screen: 'home', intent: 'listen', packsReady: true }),
+      openListen: () => {},
+    });
+    const snap = { ready: true, gate_result: 'ok', os_meets_min: true, home_no_live: false, device_unavailable: false };
+    await GF.afterSilentClaim({ reused: false, token: 'x' }, { snap });
+    eq(doc.els['grant-receipt'].hidden, false);
+
+    await GF.onEntryOpened('listen');
+    eq(slot.hidden, false, '进入听译陪跑后应打开文档流内的 #grant-companion-tip');
+    ok(slot.textContent.length > 0, '#grant-companion-tip 应填充陪跑引导文案');
+
+    await GF.onCompanionFinished();
+    eq(slot.hidden, true, '离开/完成陪跑后应隐藏 #grant-companion-tip');
   });
 });

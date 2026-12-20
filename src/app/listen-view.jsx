@@ -439,6 +439,8 @@ export function ListenView() {
         <h2 id="app-listen-title">{mv.title}</h2>
         <span id="app-listen-pill" className={'listen-pill' + (pill && pill.live ? ' live' : '') + (pill && pill.quota ? ' quota' : '')} hidden={!(pill && pill.text)}>{pill ? pill.text : ''}</span>
       </div>
+      {/* 免费额度一次性陪跑提示条（BEL-457 真机回归）：放进文档流，绝不用 fixed 贴底遮挡底部 PTT 按钮。 */}
+      <div id="grant-companion-tip" className="gf-tip" role="status" aria-live="polite" hidden></div>
       {mv.captionDesk && mv.deskWide ? (
         <p className="subs-desk-cta note" id="app-subs-desk-cta">{mv.deskCtaText}</p>
       ) : null}
