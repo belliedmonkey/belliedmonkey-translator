@@ -350,11 +350,10 @@
     }
   },
   "perfLedger": {
-    "totalRows": 82,
-    "hostCount": 16,
+    "totalRows": 79,
+    "hostCount": 15,
     "hosts": [
       "1320551096-7zvs1q2ggu.ap-beijing.tencentscf.com",
-      "api.anthropic.com",
       "api.deepseek.com",
       "api.minimax.io",
       "api.moonshot.ai",
@@ -372,7 +371,7 @@
     ],
     "verdicts": {
       "adopted": 22,
-      "rejected": 37,
+      "rejected": 34,
       "reachable": 14,
       "inferred": 3,
       "unreachable": 6
@@ -1540,45 +1539,6 @@
         "why": "兼容端点直连 gemini-helium 基线会出现 finish=length 正文 0 字预算饿死；显式 reasoning_effort:minimal 后两遍均 2.1–2.2s 稳定出文 287–289 字、零饿死"
       },
       {
-        "host": "api.anthropic.com",
-        "model": "claude-haiku-4-5-20251001",
-        "date": "2026-08-21",
-        "verdict": "rejected",
-        "baselineMs": 4721,
-        "tunedMs": null,
-        "baselineThinkTokens": 0,
-        "tunedThinkTokens": null,
-        "speedup": null,
-        "adoptedParams": null,
-        "why": "extended thinking 是 opt-in，默认就是关的（三个档位实测均为 0）。没有可关的东西；显式发 disabled 只是多一个字段，不省任何东西"
-      },
-      {
-        "host": "api.anthropic.com",
-        "model": "claude-sonnet-4-5-20250929",
-        "date": "2026-08-21",
-        "verdict": "rejected",
-        "baselineMs": 6379,
-        "tunedMs": null,
-        "baselineThinkTokens": 0,
-        "tunedThinkTokens": null,
-        "speedup": null,
-        "adoptedParams": null,
-        "why": "同 haiku：默认不思考"
-      },
-      {
-        "host": "api.anthropic.com",
-        "model": "claude-opus-4-5-20251101",
-        "date": "2026-08-21",
-        "verdict": "rejected",
-        "baselineMs": 6996,
-        "tunedMs": null,
-        "baselineThinkTokens": 0,
-        "tunedThinkTokens": null,
-        "speedup": null,
-        "adoptedParams": null,
-        "why": "同 haiku：默认不思考。三个档位（haiku/sonnet/opus）一致"
-      },
-      {
         "host": "api.minimax.io",
         "model": "MiniMax-M2",
         "date": "2026-08-21",
@@ -1589,7 +1549,7 @@
         "tunedThinkTokens": null,
         "speedup": null,
         "adoptedParams": null,
-        "why": "区间重叠，分不出。⚠️ 但这一轮挖出两个**产品 bug**（都已修 + 加回归）：① OpenAI 兼容口上该模型把思考写进正文（<think>…</think>），261 字符输入换回 693 字符 —— 不剥就会把一段英文思考独白当译文渲染，而 isTranslated 只看非空，没有任何一方会报错；② messages 形状上 thinking 是 content 的第 0 块，而 extractMessages 原来只取 content[0].text ⇒ 一律取到空串 ⇒ 用户看到「翻译失败」，而响应里明明有译文。 另注：真正能用的 host 是 api.minimax.io（用户给出），不是表里原先写的 api.minimax.chat / api.minimaxi.com —— 后两者本轮 key 被拒，未能打通。"
+        "why": "区间重叠，分不出。⚠️ 但这一轮挖出产品 bug（已修 + 加回归）：OpenAI 兼容口上该模型把思考写进正文（<think>…</think>），261 字符输入换回 693 字符 —— 不剥就会把一段英文思考独白当译文渲染，而 isTranslated 只看非空，没有任何一方会报错。 另注：真正能用的 host 是 api.minimax.io（用户给出），不是表里原先写的 api.minimax.chat / api.minimaxi.com —— 后两者本轮 key 被拒，未能打通。"
       },
       {
         "host": "ark.cn-beijing.volces.com",
@@ -2062,80 +2022,6 @@
         }
       },
       {
-        "id": "anthropic-claude-haiku-4-5",
-        "label": "claude-haiku-4-5 (Anthropic)",
-        "provider": "claude",
-        "platform": "anthropic",
-        "model": "claude-haiku-4-5-20251001",
-        "role": "anthropic-default",
-        "flavor": "global",
-        "format": "messages-compat",
-        "capsRow": "anthropic",
-        "callsTotal": 108,
-        "callsOk": 108,
-        "formatComplianceRate": 0.9722,
-        "overall": {
-          "items": 36,
-          "score": 0.740741,
-          "se": 0.010692,
-          "ci95": {
-            "low": 0.719785,
-            "high": 0.761696
-          },
-          "unstableCount": 2,
-          "unstableItems": [
-            "page-zh-07",
-            "corr-en-05"
-          ],
-          "unanimousItems": 34
-        },
-        "byContract": {
-          "P_PAGE": {
-            "items": 18,
-            "score": 0.962963,
-            "se": 0.01512,
-            "unstableCount": 1
-          },
-          "P_CORRECT": {
-            "items": 12,
-            "score": 0.444444,
-            "se": 0.02268,
-            "unstableCount": 1
-          },
-          "P_SEG_PROMPT": {
-            "items": 6,
-            "score": 0.666667,
-            "se": 0,
-            "unstableCount": 0
-          }
-        },
-        "latencyMs": {
-          "allP50": 1863,
-          "allP90": 2868,
-          "pageP50": 2113,
-          "pageP90": 3086
-        },
-        "cost": {
-          "totalUsd": 0.111453,
-          "usdPer10kChars": 0.043774,
-          "costSource": "list-price-estimate",
-          "promptTokens": 29523,
-          "completionTokens": 16386,
-          "reasoningTokens": 0
-        },
-        "deterministicChecks": {
-          "entityFailRate": 0.0556,
-          "entityWarnRate": 0.1111,
-          "williamIFidelity": "3/3"
-        },
-        "judgeAgreement": {
-          "samples": 105,
-          "agreeRate": 0.9524,
-          "judgeAOnlyPass": 2,
-          "judgeBOnlyPass": 3
-        }
-      },
-      {
         "id": "qwencloud-qwen3.7-plus",
         "label": "qwen3.7-plus (QwenCloud)",
         "provider": "qwencloud",
@@ -2567,7 +2453,7 @@
     ],
     "limitations": [
       "Dual LLM judges (openai/gpt-4.1-mini + qwen/qwen3-235b-a22b-2507) + deterministic entity-check.js calibrated against 40-item blind audit on the 2026-12-16 9-model baseline (semanticHumanReview=40, draft-derived-human-approved: 36/40 = 90.0% agreement, 14/16 = 87.5% combined defect recall w/ entity-check.js); incremental models added after 2026-12-16 (e.g. openrouter-gemini-helium on 2026-12-19) carry semanticHumanReview=0 of their own under the same calibrated dual judges.",
-      "OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek, Anthropic) report exact token counts converted via documented public list prices.",
+      "OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek) report exact token counts converted via documented public list prices.",
       "Live probes surfaced real config/endpoint findings: qwen-mt-turbo HTTP 404 on DashScope, kimi-k2.6 HTTP 400 (only temperature 0.6 vs default 0.3), google/gemini-3.1-flash-lite prefix collision (~200 think tok/call, fixed BEL-386), and untuned google/gemini-helium / gemini-helium 2,000-tok budget starvation (0 chars, fixed via reasoning effort=minimal on 2026-12-19).",
       "All latency figures are measured from one macOS host over residential broadband (baseline 9 models 2026-12-16; openrouter-gemini-helium 2026-12-19) and reflect single-region routing rather than global CDN averages."
     ]

@@ -225,9 +225,6 @@
   "hint_openai": {
     "message": "Ключ OpenAI API (sk-…)."
   },
-  "hint_claude": {
-    "message": "Ключ Anthropic API (sk-ant-…)."
-  },
   "hint_deepseek": {
     "message": "Ключ DeepSeek API."
   },
@@ -260,9 +257,6 @@
   },
   "hint_custom_chat": {
     "message": "Любой чат-эндпоинт формата Chat Completions. Укажите полный URL, модель и ключ. Если адрес заканчивается на responses, отправляется формат Responses."
-  },
-  "hint_custom_msg": {
-    "message": "Любой чат-эндпоинт формата Messages. Укажите полный URL, модель и ключ."
   },
   "label_custom_model": {
     "message": "Модель"

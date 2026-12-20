@@ -91,7 +91,7 @@ function template() {
     return lines.join('\n');
   }).join('\n');
   const chat = reg('providers.config.js')
-    .filter((e) => e.type === 'chat-compat' || e.type === 'messages-compat')
+    .filter((e) => e.type === 'chat-compat')
     .map((e) => e.id);
 
   return `# 本地凭证（不进 git）
@@ -153,7 +153,7 @@ ascKeyPath   =
 ${matrix}
 \`\`\`
 
-## 我（Claude）以后怎么用它
+## Agent 以后怎么用它
 
 - 需要凭证时先读这里，不再问你要；\`check\` 的输出只有槽位状态，不含值。
 - 往 App / 扩展的设置面里填时，值直接从这里取。

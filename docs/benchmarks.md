@@ -40,7 +40,7 @@ Traditional translation apps either publish cherry-picked marketing demos or ble
 
 ### 3.1 Multi-Model App-Contract Translation Pareto (`BM-Model M2`, 10 Live Models)
 
-Instead of quoting generic BLEU scores, `BM-Model M2` runs **10 live BYOK models across 5 providers** on BelliedMonkey's **3 exact production prompts** (`P_PAGE` webpage paragraphs, `P_CORRECT` real Apple SpeechAnalyzer noisy-ASR `T:/X:` repair+translate, and `P_SEG_PROMPT` streaming JSON segmentation with `force=true/false`) using our exact `build/model-params.config.js` request shapes, `N=3` repeats (`1,080` calls, `0` errors), deterministic `entity-check.js`, and calibrated dual blind judges (`openai/gpt-4.1-mini` + `qwen/qwen3-235b-a22b-2507`, `1,750/1,750` verdicts, **`$1.1334` BYOK / `$0.00` free credit**).
+Instead of quoting generic BLEU scores, `BM-Model M2` runs **9 live BYOK models across 4 providers** on BelliedMonkey's **3 exact production prompts** (`P_PAGE` webpage paragraphs, `P_CORRECT` real Apple SpeechAnalyzer noisy-ASR `T:/X:` repair+translate, and `P_SEG_PROMPT` streaming JSON segmentation with `force=true/false`) using our exact `build/model-params.config.js` request shapes, `N=3` repeats, deterministic `entity-check.js`, and calibrated dual blind judges (`openai/gpt-4.1-mini` + `qwen/qwen3-235b-a22b-2507`, **`$0.00` free credit**).
 
 <p align="center">
   <img src="../bench/results/charts/bm-bench-mt-pareto.svg" alt="BM-Model M2 App-Contract Translation Quality vs Latency vs Cost Pareto" width="900">
@@ -54,7 +54,6 @@ Instead of quoting generic BLEU scores, `BM-Model M2` runs **10 live BYOK models
 | **`qwen3.8-max`** *(DashScope)* | **75.9% ± 1.7pp** | 96.3% | 47.2% | 72.2% | 3,071 ms | `$0.0116` *(est)* | **2.8%** | **3/3** |
 | **`qwen3.8-flash`** *(DashScope)* | **75.0% ± 1.5pp** | 96.3% | 44.4% | 72.2% | 1,670 ms | **`$0.0011`** *(est)* | 8.3% | 0/3 |
 | **`deepseek-v4-flash`** *(DeepSeek)* | **74.1% ± 1.3pp** | **98.1%** | 25.0% | **100.0%** | **979 ms** | `$0.0045` *(est)* | **2.8%** | **3/3** |
-| **`claude-haiku-4-5-20251001`** *(Anthropic)* | **74.1% ± 1.1pp** | 96.3% | 44.4% | 66.7% | 2,113 ms | `$0.0438` *(est)* | 5.6% | **3/3** |
 | **`google/gemini-3.1-flash-lite`** *(OpenRouter)* | **74.1% ± 1.9pp** | 87.0% | 47.2% | 88.9% | 1,786 ms | `$0.0253` *(OR)* | 6.5% | 0/3 |
 | **`qwen3.7-plus`** *(QwenCloud)* | **73.1% ± 1.7pp** | 94.4% | 41.7% | 72.2% | 3,119 ms | `$0.0099` *(est)* | 11.1% | 0/3 |
 | **`openai/gpt-5-mini`** *(OpenRouter)* | **68.5% ± 1.3pp** | **98.1%** | **16.7%** *(starved)* | 83.3% | 3,722 ms | `$0.0391` *(OR)* | 3.0% | **3/3** |
@@ -69,7 +68,7 @@ Instead of quoting generic BLEU scores, `BM-Model M2` runs **10 live BYOK models
 
 ### 3.2 Hidden Thinking-Token Tax Across Live LLM APIs (`BM-Model M1`)
 
-Across 79 live probes on 16 API hosts, untuned defaults on reasoning-capable models routinely starve our output token budget (`HTTP 200`, `0` output characters) or stall for 20–120 seconds. Worse, **the parameter syntax is host-dependent and sometimes inverted**: sending OpenRouter's `reasoning: { effort: "low" }` to non-thinking models (`deepseek-v4-flash`, `ernie`, `mistral-small`) actually *turned thinking ON* and made them 2–3× slower.
+Across 79 live probes on 15 API hosts, untuned defaults on reasoning-capable models routinely starve our output token budget (`HTTP 200`, `0` output characters) or stall for 20–120 seconds. Worse, **the parameter syntax is host-dependent and sometimes inverted**: sending OpenRouter's `reasoning: { effort: "low" }` to non-thinking models (`deepseek-v4-flash`, `ernie`, `mistral-small`) actually *turned thinking ON* and made them 2–3× slower.
 
 <p align="center">
   <img src="../bench/results/charts/bm-bench-thinking-tax.svg" alt="Hidden Thinking-Token Tax Across Live Translation APIs" width="860">

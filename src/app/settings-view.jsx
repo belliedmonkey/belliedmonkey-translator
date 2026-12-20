@@ -319,7 +319,7 @@ export default function SettingsView() {
         clearedRef: notesClearedRef, modelClearedRef: notesModelClearedRef,
         storageKeys: EngineFields.SLOTS.chat.keys,
         // 保留 grantOnly 条目交给 EngineFields.populate 的保活逻辑，避免额度在用时进分项档被重置。
-        entries: () => (Registry.providers() || []).filter((p) => p.type === 'chat-compat' || p.type === 'messages-compat'),
+        entries: () => (Registry.providers() || []).filter((p) => p.type === 'chat-compat'),
         deviceOk: () => false,
         sentinel: () => ({ value: '', text: t('app_set_notes_none', '不使用') }),
         labels: () => ({

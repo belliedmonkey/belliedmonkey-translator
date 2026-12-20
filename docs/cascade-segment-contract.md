@@ -22,7 +22,7 @@ BRIEF SHA256：`94518834e78d0707c4e63b2e91e5b5e8eb7632dd2eae4e2d04f59e516e6aaa0e
 字幕模式留在旧路，不在本契约的交付范围内。播客朗读的分块（`speech-chunks.js`）不是这条契约。
 
 路由：`google` / `qwen_mt` / 翻译专用模型名 / `translate-compat` | `google` | `browser` → 旧路。
-`chat-compat` | `messages-compat` | `responses-compat`（含免费额度）→ 模型路。
+`chat-compat` | `responses-compat`（含免费额度）→ 模型路。
 形状未知时默认模型路。连续两条非法 JSON 把这一场降到旧路，并记诊断计数。
 
 ## 2. 装配线顺序

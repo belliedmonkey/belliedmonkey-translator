@@ -5,10 +5,10 @@
 //   node build.js --flavor china     → Chrome/Safari build, CHINA flavor (dist-china/)
 //   node build.js firefox            → Firefox build (dist-firefox/)
 //
-// Flavor: GLOBAL ships Google/OpenAI/Claude/DeepSeek/GLM/Qwen/Kimi + custom.
-// CHINA ships domestic only (DeepSeek/GLM/Qwen/Kimi + brand-free custom endpoints)
-// and MUST contain no OpenAI/ChatGPT/Claude brand strings or api.openai.com /
-// api.anthropic.com endpoints (App Store Guideline 5). Enforced by the compliance
+// Flavor: GLOBAL ships Google/OpenAI/DeepSeek/GLM/Qwen/QwenCloud/Kimi/OpenRouter + custom.
+// CHINA ships domestic only (DeepSeek/GLM/Qwen/Kimi + brand-free custom endpoint)
+// and MUST contain no disallowed foreign brand strings or endpoints
+// (App Store Guideline 5). Enforced by the compliance
 // gate below. Provider set is the single source of truth in build/providers.config.js.
 
 const fs = require('fs');
@@ -362,7 +362,7 @@ function generateProviders(dir, flavor) {
   // carrying more than one global.)
   //
   // It inherits the flavor filter for free, which it needs: `api.openai.com`,
-  // `api.anthropic.com` and the bare id `openai` are the three strings in this table
+  // `api.openai.com` and the bare id `openai` are the strings in this table
   // that the China compliance grep would hit.
   //
   // The output field list is an ALLOWLIST, same discipline as the providers map above —
@@ -597,14 +597,14 @@ function legacyBrandGate(dir, label, extraSrcDirs) {
 
 // ─── China: brand-free _locales ─────────────────────────────────────────────
 // Rewrites dist-china/_locales/*/messages.json so the manifest's __MSG__ resolves
-// to a China-safe description, and strips brand hint keys (hint_openai/hint_claude)
-// that are unused in China but would otherwise carry OpenAI/Claude strings past the
+// to a China-safe description, and strips brand hint keys (e.g. hint_openai)
+// that are unused in China but would otherwise carry foreign brand strings past the
 // compliance gate. The i18n table is regenerated from these afterward.
 
 // Which message keys belong ONLY to entries the China bundle does not ship — so their
 // strings (which may name a brand) never reach the compliance gate.
 //
-// This used to be a hand-written list, `['hint_openai', 'hint_claude']`. That list was
+// This used to be a hand-written list of global-only hint keys. That list was
 // correct for the provider registry and silently wrong the moment a SECOND registry
 // (speech engines) arrived with a brand hint of its own. Derive it from the registries
 // instead: a list a human must remember to extend is not a gate, it is a wish. The
@@ -646,7 +646,7 @@ function descriptionBrandGate(dir) {
   }
   if (hits.length) {
     err('extension_description names a provider — the registry is the single source of truth\n' +
-        '  (CLAUDE.md: never re-state a model name, endpoint or provider list in UI strings).\n' +
+        '  (AGENTS.md: never re-state a model name, endpoint or provider list in UI strings).\n' +
         '  Describe the capability instead; the list will drift the moment the registry changes.\n' +
         hits.map((h) => '   ' + h).join('\n'));
     process.exit(1);
@@ -758,10 +758,8 @@ function applyChinaLocales(dir) {
 }
 
 // ─── Compliance gate (China only) ───────────────────────────────────────────
-// Fails the build if any brand reference to OpenAI/ChatGPT/Claude or a global
-// endpoint leaks into the China bundle. `anthropic-version` (a protocol header for
-// the generic Messages format) is intentionally NOT flagged — it is not a brand
-// reference. See docs/domain-design.md.
+// Fails the build if any disallowed foreign brand reference or global endpoint
+// leaks into the China bundle. See docs/domain-design.md.
 
 function complianceGateChina(dir, label) {
   // 公仓只守通用不变量（品牌词 + 无 *.supabase.co），判据与证伪在 build/china-gate.js。
@@ -784,7 +782,7 @@ function complianceGateChina(dir, label) {
     process.exit(1);
   }
   log(`China compliance gate passed for ${label || 'dist-china'} (public invariant:`
-    + ' no OpenAI/ChatGPT/Claude brand, no *.supabase.co host)');
+    + ' no disallowed foreign brand, no *.supabase.co host)');
 }
 
 // ─── Speech (TTS) engine registry bundle ────────────────────────────────────
@@ -1678,7 +1676,7 @@ nameLengthGate(DIST);
 // being true when the China app shipped, and nothing went back to fix it. The effect:
 // `app:sync` pushed the ONE global `dist-app/` into BOTH project trees, so the China
 // host App carried the GLOBAL engine registry. Its settings page offered ChatGPT
-// (OpenAI), Claude (Anthropic) and Google with `api.openai.com` endpoints, while the
+// (OpenAI) and Google with `api.openai.com` endpoints, while the
 // China extension right next to it had them stripped. Two standards inside one
 // product, and it shipped that way in 1.6.4.
 //

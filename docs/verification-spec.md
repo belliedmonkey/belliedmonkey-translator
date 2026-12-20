@@ -35,7 +35,7 @@ Corollaries:
   的地方给 · 一半用 `hidden` 一半用 `style.display`（前者会被后者压掉）· 四个输入框
   id 与注册表对不上 · 同一概念两份 i18n key。**守它的门禁必须覆盖每一个 host** ——
   原来那道只 grep `options.js`，于是 App 那三份从来不会让任何测试变红。见 §3.1.4。
-- **Drive real surfaces via cua-driver only** — never `claude-in-chrome` or other
+- **Drive real surfaces via cua-driver only** — never third-party browser automation extensions or other
   browser/computer-use tools — for every surface, including desktop Chrome.
 - **装 App 之前先验资源新鲜度，且构建输出一律不许吞掉（2026-10-01，#536）。** App 的资源是
   `node build.js` → `npm run app:sync` → `xcodebuild` 三步灌进去的。**任何一步被跳过或失败，
@@ -103,7 +103,7 @@ but say so.
 
 ### 0.1.3 可选视觉工具与历史口径注记
 
-- **Pencil / OpenPencil（`.pen`）降级为可选工具（2026-12-13）**：仅在全新大页视觉定调、品牌视觉规范或商店素材设计时按需使用（见 `.claude/skills/pencil-draft/SKILL.md`）；**不再**作为常规交互/文案/布局改动或发版的前置阻断闸。
+- **Pencil / OpenPencil（`.pen`）降级为可选工具（2026-12-13）**：仅在全新大页视觉定调、品牌视觉规范或商店素材设计时按需使用（见 `.agents/skills/pencil-draft/SKILL.md`）；**不再**作为常规交互/文案/布局改动或发版的前置阻断闸。
 - **历史记录保留**：2026-11-09 曾执行「任何用户可见改动先在 OpenPencil 出 `.pen` 稿并逐像素核对（字号 ≤0.5pt / 间距 ≤1pt / ΔE ≤2）+ `design/pencil/<TICKET>.review.md` 人工签核」；既有 `design/pencil/` 下的 `.pen` 与 `.review.md` 作为历史归档保留。OpenDesign / OD 仍属 2026-10-08 之前的废弃历史工具，禁止使用。
 
 ## 0.2 提审人工确认闸（强制，2026-11-09）
@@ -748,8 +748,8 @@ same endpoint in both flavors and is therefore one row.
    key hint, a wrong address gives something other than the bare CORS copy.
 4. Recorded here with a date. An undated "works" is not a verification (§4).
 
-**How the two brand-free custom entries are verified.** `custom_chat` / `custom_msg`
-have no endpoint of their own — the thing under test is "user supplies a complete
+**How the brand-free custom entry is verified.** `custom_chat`
+has no endpoint of its own — the thing under test is "user supplies a complete
 endpoint URL of this wire shape, and we speak it".
 
 Pointing `custom_chat` at an endpoint that ALSO ships as its own registry row (say
@@ -769,8 +769,6 @@ the sentence 「中转代理与自建服务都适用」 in the settings hint. It
 address→shape rule end to end: the suffix `/chat/completions` is what selects the
 transport, and nothing in the registry names OpenRouter at all.
 
-`custom_msg` still reuses any Messages-shaped endpoint we hold a key for (row 3).
-
 **Self-hosted rows need a server, not a key.** `local` (TTS) needs any
 `/v1/audio/speech`-shaped server; `local` (STT) has one in-repo already —
 `scripts/dev-whisper-server.js` on `127.0.0.1:18790`. Both must be reached from the
@@ -782,7 +780,6 @@ surface under test, which on a real device means the Mac's LAN IP and a server t
 |---|---|---|---|---|---|
 | 1 | `google` | global | `google` | — (free endpoint, no key) | ❌ 未记录 |
 | 2 | `openai` | global | `chat-compat` | OpenAI key | ❌ 未记录（key 在手） |
-| 3 | `claude` | global | `messages-compat` | Anthropic key | ❌ **缺 key** |
 | 4 | `deepseek` | global + china（同一端点） | `chat-compat` | DeepSeek key | ✅ 长期基线（§0） |
 | 5 | `glm` | global (`api.z.ai`) | `chat-compat` | Z.ai key | ❌ **缺 key** |
 | 6 | `glm` | china (`open.bigmodel.cn`) | `chat-compat` | 智谱 key | ❌ **缺 key** |
@@ -791,7 +788,6 @@ surface under test, which on a real device means the Mac's LAN IP and a server t
 | 9 | `kimi` | global (`api.moonshot.ai`) | `chat-compat` | Moonshot 海外 key | ❌ **缺 key** |
 | 10 | `kimi` | china (`api.moonshot.cn`) | `chat-compat` | Moonshot 国内 key | ❌ **缺 key** |
 | 11 | `custom_chat` | global + china | `chat-compat` | OpenRouter key（第三方中转，见上） | ✅ 2026-08-18 Chrome 真机（`qwen/qwen3.8-27b`；`/v1/chat/completions` 自检 3538ms + 整页翻译；**同 host 换 `/v1/responses` 后自检 10317ms 通过**，同一把 key，形状由后缀判定） |
-| 12 | `custom_msg` | global + china | `messages-compat` | 需一个 Messages 形状端点 | ❌ **依赖第 3 行的 key** |
 | 13 | `browser` (TTS) | global + china | `browser`；**宿主 App 内经 `mtSpeech` 桥走原生 `AVSpeechSynthesizer`（2026-09-13 起）**，桥不在 / 该语言原生无声 / 原生开口失败 ⇒ WebKit `speechSynthesis` | — (系统语音；App 内按 优质 > 增强 > 默认 挑) | ✅ 随复习流程长期在跑；原生路 2026-09-13 真机（iPhone 14 Pro · iOS 27.0）探针：婷婷增强 / Han 优质 / Ava 优质 / Samantha 增强 开口 2–5 ms。**为什么要原生**：WKWebView 的 `getVoices()` 只暴露 compact / super-compact（70 个），原生有 209 个含 premium 4 / enhanced 12 —— 用户装的高档声只有原生拿得到 |
 | 14 | `local` (TTS) | global + china | `speech-compat` | 自建 `/v1/audio/speech` 服务 | ❌ **缺服务** |
 | 15 | `openai_speech` | global | `speech-compat` | OpenAI key | ✅ 已在用 |
@@ -1182,7 +1178,7 @@ So there are two real paths for macOS Safari — **prefer the first**:
     Web Inspector, such as an attribute or log the new build emits).
   - **⚠️ Multiple `dist/` folders exist — verify the PATH picked in the file dialog
     (burned 2026-07-12).** The main checkout (`~/mobiletranslator/dist`, built from
-    `main`) and each git worktree (`…/.claude/worktrees/<name>/dist`, built from the
+    `main`) and each git worktree (`…/.local/worktrees/<name>/dist`, built from the
     feature branch) all have a `dist/`, plus `dist-china/` / `dist-firefox/`. A re-add
     that picks the WRONG dist silently loads code without the change under test — the
     symptom looks exactly like "the fix doesn't work on Safari". Before re-adding, state
@@ -1431,7 +1427,7 @@ verification in one connection, or restart web-ext between attempts.
 
 ### H. Windows 11 Chrome / Edge / Firefox (Windows VM on Omarchy — current; VMware Fusion VM 2026-09-18 历史) — ✅ verified 2026-09-18
 
-> **Executable half: run `/win-matrix`** (`.claude/skills/win-matrix/SKILL.md`) — the commands, the
+> **Executable half: run `/win-matrix`** (`.agents/skills/win-matrix/SKILL.md`) — the commands, the
 > read-back criterion for each step, and the trap index. This section keeps the record and the reasons.
 >
 > **Current target (user ruling 2026-10-12): the Windows VM hosted on Omarchy.** Chrome, Edge and
@@ -2699,7 +2695,7 @@ surface (§1)** and screenshot every visual item.
 
 - **Setup (one-time, needs the user):** install `com.trycua.driver`; grant **Accessibility
   + Screen Recording** (`cua-driver permissions grant`); register at **user scope**
-  (`claude mcp add --scope user --transport stdio cua-driver -- cua-driver mcp`). Gotcha:
+  (MCP stdio command: `cua-driver mcp`). Gotcha:
   before grants, `cua-driver mcp` prints a plain-text line on stdout that corrupts the
   JSON-RPC handshake — grant, then restart, then tools appear.
 - **Native macOS / iOS-Simulator UI is AX-bridged** → click by `element_token` (no pixel
@@ -3618,7 +3614,7 @@ dom-processor、桥适配器）按 domain-design §「UI 层框架」未动。�
 | 7 | macOS 宿主 App | ⬜ 待跑 |
 | 8 | Windows 11 虚拟机 | ⬜ 待 /win-matrix（需在 VM 里粘一行 PowerShell 启动浏览器） |
 | 9 | 真机（ZHAO的iPhone） | ⬜ 待用户安排 |
-| — | 中国版关键行 | ✅ 拆包判据直接读 `dist-china/`：default_locale=zh_CN；OpenAI/ChatGPT/Claude 零命中（「anthropic」仅存于 Messages 线格式协议头与第三方 DOM 注释，非 provider 引用，与已出货版本一致）；MT_PROVIDERS 仅 deepseek/glm/qwen/qwen_mt/kimi/custom_*（global 的 google/openai/claude/anthropic/grant/grok/minimax/openrouter 全不在）；默认引擎 = 注册表首项 deepseek（EngineState.defaultId()=MT_PROVIDERS[0]，构建期 defaultProviderGate 已查 background.js）；MT_TELEMETRY=null（中国版不发）；MT_SYNC_ENABLED=true 为当前正确状态（1.16.1 已更正「中国版 sync 关」的过时判据）；dist-app-china 后端=api.belliedmonkey.com |
+| — | 中国版关键行 | ✅ 拆包判据直接读 `dist-china/`：default_locale=zh_CN；OpenAI/ChatGPT 等海外厂商零命中；MT_PROVIDERS 仅 deepseek/glm/qwen/qwen_mt/kimi/custom_*（global 的 google/openai/grant/grok/minimax/openrouter 全不在）；默认引擎 = 注册表首项 deepseek（EngineState.defaultId()=MT_PROVIDERS[0]，构建期 defaultProviderGate 已查 background.js）；MT_TELEMETRY=null（中国版不发）；MT_SYNC_ENABLED=true 为当前正确状态（1.16.1 已更正「中国版 sync 关」的过时判据）；dist-app-china 后端=api.belliedmonkey.com |
 
 ### 遗留
 

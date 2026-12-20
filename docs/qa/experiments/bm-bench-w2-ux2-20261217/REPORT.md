@@ -11,7 +11,7 @@
 - **Result Artifacts**:
   - `BM-Web W2` 台账：[`bench/results/web-v2.json`](../../../../bench/results/web-v2.json)（`schema: belliedmonkey.bm-bench-web.v2`）
   - `BM-UX Tier 2` 台账：[`bench/results/ux-tier2-v1.json`](../../../../bench/results/ux-tier2-v1.json)（`schema: belliedmonkey.bm-bench-ux-tier2.v1`）
-  - 冻结 `Track-P` 数据集：[`eval/bench/datasets/web-quality-v2.json`](../../../../eval/bench/datasets/web-quality-v2.json)（`10` 个网页 HTML 切片 + `5` 路多源媒体字幕流，SHA-256 `dd468deb57b143ce1560981dadd868e3eed0bf80c13423eca95e0c01be4921e5`）
+  - 冻结 `Track-P` 数据集：[`eval/bench/datasets/web-quality-v2.json`](../../../../eval/bench/datasets/web-quality-v2.json)（`10` 个网页 HTML 切片 + `5` 路多源媒体字幕流，SHA-256 `762b32f19148908c4afeab0bb698b54e8e59163e3e5207139e9fa2fe4dacc6cf`）
   - 战绩图（Chrome 无头渲染目视复核，零重叠/零裁切）：[`bench/results/charts/bm-web-w2-ux2.svg`](../../../../bench/results/charts/bm-web-w2-ux2.svg)
   - 统一复现器：[`eval/bench/runners/web-quality.js`](../../../../eval/bench/runners/web-quality.js)（`npm run bench:web-quality` / `npm run bench:ux-tier2`）
 

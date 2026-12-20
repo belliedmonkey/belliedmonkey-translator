@@ -516,22 +516,6 @@ var RequestShape = (() => {
       && d.choices[0].message.content) || '');
   }
 
-  // 与上面方向相反的同一个毛病：这条形状把思考放在**独立的块**里，而思考块排在第 0 位。
-  // 原来写的是 content[0].text —— 于是带 thinking 的响应一律取到空串，翻译「失败」。
-  // 实测 2026-08-21（api.minimax.io/anthropic，MiniMax-M2）：块序 thinking → text，
-  // 旧实现取到 ""，正确实现取到「间隔重复有效。」。Anthropic 自家模型一旦打开
-  // extended thinking 也是同样的块序。
-  //
-  // 这条教训在下面 extractResponses 的注释里已经写过一次（「NEVER output[0]」），
-  // 只是当时没有同时用到这条形状上。
-  function extractMessages(d) {
-    const blocks = (d && Array.isArray(d.content)) ? d.content : [];
-    // 收所有文本块。对 `type` 宽容（缺省也算文本）——中转网关未必带上它，而缺了 type
-    // 的思考块没有 `text` 字段，所以宽容不会把思考误当正文。
-    return blocks.filter((b) => b && typeof b.text === 'string'
-        && (b.type === undefined || b.type === 'text'))
-      .map((b) => b.text).join('').trim();
-  }
   // NEVER output[0]：推理模型把 `{type:'reasoning'}` 放在第 0 位、答案在其后，所以
   // 索引 0 在人们最常用的那批模型上恰好是空的。`output_text` 是扁平便利字段，可能
   // 不存在于原始 HTTP 正文里，所以遍历才是实现、它只是快路径。
@@ -976,33 +960,9 @@ var RequestShape = (() => {
     const caps = paramsFor(o.url, o.model);
     const bearer = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
     // 文档翻译的识图（learning-design §9.7）：o.image 是 data URL。第一版只做 chat-compat 的
-    // `image_url` 内容块（各家兼容层都收）；messages-compat 与其余
+    // `image_url` 内容块（各家兼容层都收）；其余
     // 形状具名回 vision_unsupported —— 调用方据此说「当前引擎不支持识别图片」，0 次请求。
     if (o.image && fmt !== 'chat-compat') return { error: 'vision_unsupported', caps };
-
-    if (fmt === 'messages-compat') {
-      const budget = requestedTranslationMax(p, o) || o.budget;
-      return {
-        headers: grantHeaders({
-          'Content-Type': 'application/json',
-          'x-api-key': key,
-          // 协议头，不是品牌引用（build.js 的合规门注释里写明了这一点）。
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-direct-browser-access': 'true',
-        }),
-        // max_tokens 在这条链路上是**协议必填**，不是可选字段：表说 false 也照发。
-        // 一行观测表不能推翻一条 API 契约。
-        body: (function () {
-          const body = put({
-            model: o.model, max_tokens: budget, system: o.system,
-            messages: [{ role: 'user', content: o.user }],
-          }, 'temperature', optional(caps.temperature, p.reqTemperature, DEFAULT_TEMPERATURE));
-          applyTranslationReasoningSwitch(body, o, 'chat', p);
-          return applyCustom(body, o.providerId);
-        })(),
-        extract: extractMessages, caps,
-      };
-    }
 
     if (fmt === 'responses-compat') {
       const body = { model: o.model, instructions: o.system, input: o.user };
@@ -1359,7 +1319,7 @@ var RequestShape = (() => {
     // BEL-257：凭证类别 / 归属 / 端点。translation-api 把它们传给后台做纵深检查；
     // 测试直接对它们断言，避免再抄一份 grant id 列表。
     GRANT_IDS, grantHosts, isGrantEndpoint, ownerOf, preflightError, hostOfUrl,
-    extractChat, extractMessages, extractResponses, extractGemini, stripThink,
+    extractChat, extractResponses, extractGemini, stripThink,
     DEFAULT_TEMPERATURE, DEFAULT_MAX_OUT_TRANSLATION, TRANSLATION_MAX_TOKEN_PRESETS,
     UNKNOWN, ADV_KEYS, CLAMP, translateLang, starvedByReasoning, applyReasoning,
     requestedTranslationMax,

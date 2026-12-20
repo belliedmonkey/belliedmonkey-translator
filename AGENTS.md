@@ -175,7 +175,7 @@ Key rules:
   synchronized video + audio capture and both Stage A (functional/state cross-check) and Stage B
   (independent read-only watch + listen sensory audit) per [`docs/verification-spec.md`](docs/verification-spec.md) §0.1 / §0.4.0.
 - **Pencil (`.pen` / pen.dev) is now an optional visual tool (2026-12-13).** Keep
-  [`.claude/skills/pencil-draft/SKILL.md`](.claude/skills/pencil-draft/SKILL.md) only for optional
+  [`.agents/skills/pencil-draft/SKILL.md`](.agents/skills/pencil-draft/SKILL.md) only for optional
   brand visual direction, major new-screen visual look-and-feel exploration, or App Store
   marketing graphics; it is **no longer** a blocking prerequisite for routine UI, interaction, or
   copy changes. Existing `design/pencil/*.pen` files remain historical archive. OpenDesign/OD
@@ -272,7 +272,7 @@ governed by the same human-review rule above. Key invariants:
   (`window.MT_FLAVOR` + `window.MT_PROVIDERS`) read by the transport, options, and
   popup. Do **not** re-introduce a hardcoded provider list anywhere.
 - **Transport is format-keyed, not vendor-keyed** (`google` / `chat-compat` /
-  `messages-compat` / `responses-compat`). The format is declared by the endpoint URL's
+  `responses-compat` / `translate-compat`). The format is declared by the endpoint URL's
   path suffix first and the registry `type` second, family-closed so a suffix only picks
   a variant within one capability — see `docs/domain-design.md` §7. Never hardcode a
   vendor endpoint in `translation-api.js`.
@@ -289,8 +289,8 @@ governed by the same human-review rule above. Key invariants:
   mainland legal isolation (App Store Guideline 5 / MIIT) forbids OpenAI/ChatGPT
   references, and one app record serves one binary to all storefronts.
 - **China build is brand-free and gated.** The china flavor carries no
-  Google/OpenAI/Claude and no vendor brand strings; `build.js` runs a **compliance
-  gate** over `dist-china/` (fails on `/ChatGPT|OpenAI|Claude|api.openai|api.anthropic/i`).
+  disallowed foreign brands and no vendor brand strings; `build.js` runs the
+  `build/china-gate.js` **compliance gate** over `dist-china/` and fails on any hit.
   Any change to china-flavor providers/labels must keep that gate green.
 
 ## Linear 状态实时同步（强制，2026-12-12 用户裁定）
@@ -348,103 +348,46 @@ versions ahead of it.
 The same asymmetry applies inside a release: `package.json` is the source of truth
 for the *version*, but only the store knows the last accepted *build number*.
 
-## Two hosts, one project (Claude Code + Reasonix)
+## Shared agent surface — single source
 
-This repo is driven by **two agent hosts**, and the working tree is the only place
-their configuration lives. Claude Code is the original host; Reasonix runs the same
-repo and must stay able to do everything the rules here demand — chiefly that
-verification is cua-driver-driven ("Verification" below) and that release state is
-read from gbrain, never inferred from the repo.
+The working tree is the single source of truth for agent instructions, project skills,
+and MCP configuration. Never create duplicate instruction files or shadow skill roots.
 
-**Shared surface — one source, both hosts read it. Never add a second copy.**
-
-| What | Single source | How each host reads it |
+| What | Single source | Rule |
 |---|---|---|
-| Instructions | [`AGENTS.md`](AGENTS.md) (primary) + [`CLAUDE.md`](CLAUDE.md) (host-neutral supplement) | Both hosts load `AGENTS.md` / `CLAUDE.md` from the project root, in that order. Reasonix *also* recognizes `REASONIX.md` — **do not create one**; a third copy is exactly the drift this table exists to prevent. |
-| Project skills | `.claude/skills/<name>/SKILL.md` | Claude Code reads its own directory; Reasonix treats `.claude/skills` as a **project skill root**. Keep `.reasonix/skills`, `.agents/skills` and `.agent/skills` empty — the same name in two roots is shadowing, not extension. **Exception (2026-10-12): symlinks under the user-level `~/.agents/skills/` that point at this repo's `.claude/skills/` are allowed** — that is how dsh auto-discovers the project skills. The repo tree's `.agents/skills` must still stay empty; never put a copy or a link there. |
-| MCP servers | project-root `.mcp.json` | Claude Code reads it natively at **project** scope; Reasonix reads a Claude-Code `.mcp.json` **as-is**. |
+| Instructions | [`AGENTS.md`](AGENTS.md) | Primary and sole project instruction file. Do **not** create `CLAUDE.md` or `REASONIX.md` — extra copies drift (`test/host-parity.test.js` enforces this). |
+| Project skills | `.agents/skills/<name>/SKILL.md` | Single project skill root (migrated from legacy roots under BEL-467). Keep `.claude/skills`, `.reasonix/skills`, and `.agent/skills` absent. User-level `~/.agents/skills/` symlinks may point at this repo's `.agents/skills/`. Every skill must declare `name:` and `description:` in YAML frontmatter. |
+| MCP servers | project-root `.mcp.json` | Single source for project-scoped MCP server declarations; never commit personal absolute paths or inline credentials. |
 
-The list of servers is in `.mcp.json` and nowhere else — do not restate it here, in
-a host config, or in a doc (same one-registry rule as the provider list).
+### 待办（人要做的事）与外部 Issue 巡检
 
-**Host-local surface — never copy these into the other host's file.**
+- **所有需要用户人工去做、或要等外部结果的事，一律写进 `.local/TODO.md`**（gitignored，不提交）。开工先读它，只有拿到独立回读证据才可标 `[x]`。
+- **开工同时跑一次 `npm run issues`**（`scripts/issues-triage.js`）：挑出外部 issue / PR 中尚未回复的条目，及时响应。
 
-| Host | Files (both host-specific) | Holds |
-|---|---|---|
-| Claude Code | `.claude/settings.json`; `.claude/settings.local.json` (gitignored, per-machine) | plugins, per-machine permission allowlist |
-| Reasonix | `.reasonix/settings.json` (project hooks); `reasonix.toml` (project config) | hooks, project-scoped config |
+### Skill routing
 
-**Verify by reading back the resolution, not the file's existence:**
-
-```bash
-reasonix doctor capabilities --json   # instructions: 2 · every project skill present · mcp_servers == the count in .mcp.json
-```
-
-In Claude Code, `/mcp` must list the same server names.
-
-**Rules that keep the two from drifting:**
-
-- Change the shared surface once, then read it back **in both hosts** before pushing.
-  A `.mcp.json` edit verified only in Reasonix is not verified.
-- Claude Code resolves MCP by name with **local > project > user** precedence and does
-  **not** field-merge definitions, so an entry for this project in `~/.claude.json`
-  shadows the `.mcp.json` entry of the same name. Name them identically so resolution
-  is a no-op, and keep this project's servers defined in `.mcp.json` alone.
-- A skill Reasonix must index needs `name:` and `description:` in its YAML frontmatter;
-  without `description` it still loads, but with a weak index entry. `npm test`
-  enforces both for every project skill.
-- **Known gaps, deliberate:** Reasonix does not read `.claude/settings.json` hooks and
-  gstack ships no Reasonix host (see `.claude/skills/gstack/hosts/`), so the global
-  gstack `Stop` hook is not ported — it is not a project capability. `bt-supabase` is
-  an HTTP MCP endpoint whose OAuth grant is per-host, so its first Reasonix use may
-  need its own authorization.
+When the user's request matches an available project skill under `.agents/skills/`, load its `SKILL.md` first:
+- Release to any of the six store surfaces → [`.agents/skills/store-release/SKILL.md`](.agents/skills/store-release/SKILL.md)
+- Adding or measuring a provider/model → [`.agents/skills/perf-tune/SKILL.md`](.agents/skills/perf-tune/SKILL.md)
+- Re-shooting or extending a store preview video → [`.agents/skills/preview-video/SKILL.md`](.agents/skills/preview-video/SKILL.md)
+- Interactive UI/audio verification → [`.agents/skills/verify-app/SKILL.md`](.agents/skills/verify-app/SKILL.md)
+- Formal sync / engine verification → [`.agents/skills/verify-learn-sync/SKILL.md`](.agents/skills/verify-learn-sync/SKILL.md), [`.agents/skills/verify-translation-core/SKILL.md`](.agents/skills/verify-translation-core/SKILL.md)
 
 ## Parallel agent sessions — one worktree each
 
-This repo is routinely worked by **several agent sessions at once** (Claude Code and
-Reasonix). They must not share a working tree. On 2026-09-26/27 that broke twice in one
-night, and neither failure announced itself:
-
-- Two Claude Code sessions both ran with `cwd = <the main tree>`. A prompt meant for one of
-  them landed in the other; within the same minute **both** started the same PR and both
-  `cd`-ed into the *same* worktree — two agents about to write the same files. Caught by
-  the user minutes in; that tree was still clean.
-- A third session `git switch`ed the shared main tree from `release/1.16.1` onto its own
-  feature branch (one based on `main`, so the tree's *code* changed generation too),
-  silently changing the environment of the other two.
-
-**Why a shared tree is not "just a directory they share":**
-
-- **The HEAD is shared.** One session's `git switch` / `checkout` / `stash` / `commit`
-  moves the floor under every other session in that tree. Claude Code records `gitBranch`
-  in *every* message, so the change is invisible in prose and total in effect — the only
-  trace of the switch above was a `gitBranch` field flipping between two consecutive
-  messages.
-- **`.local/TODO.md` is shared across branches *and* sessions** (it is gitignored, so it is
-  the same file whichever branch each tree is on), and the opening ritual in
-  [`CLAUDE.md`](CLAUDE.md) requires reading it. So a line there is **not** a task addressed
-  to one session: any session that reads it may claim the work. That is how a session on a
-  different line of work picked up the React migration's "next step".
-- **`~/.claude/plans/*.md` is likewise global**, not scoped to a session.
+This repo is routinely worked by **several agent sessions at once**. They must not share
+a working tree: HEAD is shared (a `git switch` moves the floor under other sessions) and
+`.local/TODO.md` is shared across branches and sessions.
 
 **The rules:**
 
-1. **One parallel task = one worktree.** The repo already works this way (main tree,
-   `-1170`, `-hotfix`, `-react`); a new parallel line of work starts with
-   `git worktree add`, not with a second session in the main tree.
-2. **Never switch branches in a shared tree.** To work on a branch, give it its own
-   worktree. The section above was added by a change that itself `git switch`ed the shared
-   tree — that is the bug this rule exists to prevent, not a hypothetical.
+1. **One parallel task = one worktree.** Start each parallel line of work with
+   `git worktree add` (e.g. under `.local/worktrees/<task>` or `/Users/belliedmonkey/wt-<task>`),
+   never by reusing or switching branches in the main tree.
+2. **Never switch branches in a shared tree.**
 3. **Route work by talking to the session, not by writing it into `.local/TODO.md`.** TODO
    records what the *repo* owes; it does not address a particular agent.
-4. **Verify the split — two sessions in one tree are invisible until something collides:**
-
-   ```bash
-   git worktree list                       # the trees that exist
-   for f in "$HOME"/.claude/sessions/*.json; do
-     python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d.get("name"),"->",d.get("cwd"))' "$f"
-   done                                    # every live session name must map to a DIFFERENT tree
-   ```
+4. **Verify active worktrees** with `git worktree list`.
 
 ## Verification — governed by the verification spec
 
@@ -458,14 +401,13 @@ task MUST follow it exactly.** The load-bearing rule:
 > **Firefox desktop** (real Mac, sandboxed). Once a device/browser is adapted, it is
 > permanently added to the matrix. Verifying on one surface is **not** verification.
 
-单功能开发与音画实录自验先读 [`.claude/skills/verify-app/SKILL.md`](.claude/skills/verify-app/SKILL.md) 和 [`.claude/skills/verify-app/features/`](.claude/skills/verify-app/features/README.md)；发版前回归仍按本段的全矩阵，这份技能不取代 `docs/verification-spec.md`。
+单功能开发与音画实录自验先读 [`.agents/skills/verify-app/SKILL.md`](.agents/skills/verify-app/SKILL.md) 和 [`.agents/skills/verify-app/features/`](.agents/skills/verify-app/features/README.md)；发版前回归仍按本段的全矩阵，这份技能不取代 `docs/verification-spec.md`。
 
 The spec also carries: the per-surface build→install→enable→open-URL→drive commands,
 the `npm test` automated gate (green before every push), the verification-honesty
 rules (a DOM element existing is NOT proof; screenshot the built+loaded extension;
 **screen-RECORDING** for behavior-over-time bugs; state what was vs wasn't verified),
-the **cua-driver-only** dev norm (never `claude-in-chrome`), and the cua-driver
-tooling reference. The itemized manual scenarios remain in
+the **cua-driver-only** dev norm, and the cua-driver tooling reference. The itemized manual scenarios remain in
 [`docs/regression-tests.md`](docs/regression-tests.md); the historical device-run log
 is in [`docs/device-verification.md`](docs/device-verification.md).
 
@@ -560,18 +502,21 @@ BUILD_NUMBER=11 bash build-safari.sh global macos   # also set the upload build 
   existing value and tells you to check App Store Connect. The repo cannot know
   the store's state — see the release-state rule below.
 
-## Architecture
+## Architecture & Engineering Reference
 
-- `extension/content/translation-api.js` — multi-provider translate + cache;
-  `fetch()` runs in the content script (deliberate, to dodge a Safari iOS
-  service-worker bug).
-- `extension/content/dom-processor.js` — webpage paragraph detection + injecting
-  the `.mt-translation` line.
+- **Runtime zero-dependency** (build-time devDependencies only: esbuild / react pinned in `package-lock.json`, Node ≥20 for `npm test`, ≥22 for Chrome gates).
+- **Critical Safari iOS bug**: the background service worker goes permanently `undefined` after device lock on Safari iOS, so all translation API `fetch()` calls live in `extension/content/translation-api.js` (content script context); `background.js` handles storage init and settings sync only.
+- **Provider registry & model params**: `build/providers.config.js` → `content/providers.gen.js` (`window.MT_PROVIDERS`), `build/model-params.config.js` → `window.MT_MODEL_PARAMS`, and `build/perf-ledger.config.js` (measured via `/perf-tune`, `scripts/perf-probe.js`). Never re-state model names, endpoints, or provider lists outside the registry. Cache: in-memory Map (1000 entries) + `chrome.storage.local` (TTL 12h), keyed `tr:{provider}:{lang}:{text}`.
+- **Content script load order** (IIFE, no ES modules): generated registries (`i18n-messages.js`, `palette.gen.js`, `providers.gen.js`, `langs.gen.js`, `stt.gen.js`) → `translation-core.js` → `lang-detect.js` → `wire-format.js` → `request-shape.js` → `translation-api.js` → `dom-processor.js` → `floating-button.js` → `content-webpage.js` → `content-youtube.js` → `content-main.js`.
+- **i18n**: keys in `extension/_locales/<locale>/messages.json` (`default_locale`: `en`, forked to `zh_CN` in China build). Content scripts use `TranslationCore.t(key, fallback)`; pages use `PageI18n`. Always pass a Chinese fallback; never hardcode user-visible CJK copy outside a `t()` fallback.
+- **Key DOM markers**: `.mt-translation`, `data-mt-processed`, `data-mt-translatable`, `data-mt-hidden`, `data-mt-flow-fix`, `data-mt-pos-fix`, `#mt-yt-overlay` (`.mt-yt-orig` / `.mt-yt-trans`), `#mt-fab`.
+- **Gate trigger table** (details in `docs/verification-spec.md` §3): `npm test` (every push), `test:layout` (`content/**`, `styles/**`), `test:smoke` (transport), `test:app` (`app/**`, `options/**`, `app-bundle`), `test:idb` (`DB_VERSION`), `test:learn`, `test:listen`, `test:quick`, `test:asr`, `test:docs`, `test:wipe`, `test:inbox`, `test:chrome-cleanup`.
+- `extension/content/translation-api.js` — multi-provider translate + cache.
+- `extension/content/dom-processor.js` — webpage paragraph detection + injecting `.mt-translation`.
 - `extension/content/content-webpage.js` — webpage orchestration.
 - `extension/content/content-youtube.js` — YouTube bilingual subtitles.
 - `extension/content/content-main.js` — entry point; routes YouTube vs webpage.
-- `docs/adapter-architecture.md` — planned per-layout adapter design (not yet
-  implemented).
+- `docs/adapter-architecture.md` — planned per-layout adapter design (not yet implemented).
 
 ## Gotchas (hard-won)
 
@@ -645,7 +590,4 @@ Every recurring release/verification lesson must stay paired with its structural
   Co-Authored-By: DeepSeek V4.1 Flash <noreply@deepseek.com>
   Co-Authored-By: GLM 5.3 <noreply@zhipuai.cn>
   ```
-
-  *(2026-09-30 更正：这一行此前写的是 `Co-Authored-By: Claude 4.8 <noreply@anthropic.com>`，
-  与实际干活的宿主/模型不符 —— 用户裁定按上面三位署名。已合进 main 的历史**不重写**。)*
 - Don't commit to `main` directly; use a feature branch.

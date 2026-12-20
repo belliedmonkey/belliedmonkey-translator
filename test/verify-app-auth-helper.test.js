@@ -4,7 +4,7 @@ const { pathToFileURL } = require('node:url');
 const { describe, test, eq, deepEq, match } = require('./harness');
 
 const ROOT = path.resolve(__dirname, '..');
-const AUTH_HELPER_PATH = path.join(ROOT, '.claude/skills/verify-app/helpers/auth-helper.mjs');
+const AUTH_HELPER_PATH = path.join(ROOT, '.agents/skills/verify-app/helpers/auth-helper.mjs');
 
 async function loadHelper() {
   return import(pathToFileURL(AUTH_HELPER_PATH).href);

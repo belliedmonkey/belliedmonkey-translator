@@ -74,7 +74,7 @@ var FloatingButton = (() => {
     watchRemount();
   }
 
-  // A hydrating SPA (Next.js/React — anthropic.com) reconciles body children
+  // A hydrating SPA (e.g., Next.js/React marketing sites) reconciles body children
   // AFTER our document_idle injection and sweeps the FAB out of the DOM. That is
   // why the FAB "never shows" on Chrome/iOS Safari, whose injection precedes the
   // sweep, while Firefox/macOS Safari inject after it and survive (issue #30).

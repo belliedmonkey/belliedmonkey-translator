@@ -113,7 +113,7 @@ describe('site-audit: sitemap / robots / 段落', () => {
   test('robots：只有专门给 AI 爬虫写 Disallow: / 才算屏蔽；* 的 Allow 不算', () => {
     deepEq(A.aiBotsBlocked('User-agent: *\nAllow: /\n\nSitemap: x'), []);
     deepEq(A.aiBotsBlocked('User-agent: GPTBot\nDisallow: /\nUser-agent: *\nDisallow: /private/'), ['GPTBot']);
-    deepEq(A.aiBotsBlocked('User-agent: ClaudeBot\nDisallow: /tmp/'), []);
+    deepEq(A.aiBotsBlocked('User-agent: GPTBot\nDisallow: /tmp/'), []);
   });
   test('h2 分段计词：拉丁按词、CJK 按字，script/style 不算', () => {
     const html = '<style>a{}</style><h2>One</h2><p>' + 'word '.repeat(150) + '</p><h2>二</h2><p>' + '字'.repeat(120) + ' and two</p>';

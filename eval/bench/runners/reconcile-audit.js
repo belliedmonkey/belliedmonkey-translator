@@ -19,10 +19,12 @@ const EXP_DIR = path.join(ROOT, 'docs', 'qa', 'experiments', 'bm-bench-m2-mt-par
 
 function resolveMainRepoRoot() {
   if (fs.existsSync(path.join(ROOT, '.local', 'bm-bench-m2-cache', 'human-audit-key.json'))) return ROOT;
-  const idx = ROOT.indexOf(`${path.sep}.claude${path.sep}worktrees${path.sep}`);
-  if (idx > 0) {
-    const mainRoot = ROOT.slice(0, idx);
-    if (fs.existsSync(path.join(mainRoot, '.local', 'bm-bench-m2-cache', 'human-audit-key.json'))) return mainRoot;
+  for (const sub of ['.local', '.agents']) {
+    const idx = ROOT.indexOf(`${path.sep}${sub}${path.sep}worktrees${path.sep}`);
+    if (idx > 0) {
+      const mainRoot = ROOT.slice(0, idx);
+      if (fs.existsSync(path.join(mainRoot, '.local', 'bm-bench-m2-cache', 'human-audit-key.json'))) return mainRoot;
+    }
   }
   return ROOT;
 }

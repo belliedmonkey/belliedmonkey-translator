@@ -13,7 +13,6 @@ const { makeTelemetry, expectAttribution, deriveGrantEvent } = require('./attrib
 const PROVIDERS = [
   { id: 'google', type: 'google', label: 'G' },
   { id: 'chat1', type: 'chat-compat', label: 'C', defaultEndpoint: 'https://chat.example/v1/chat/completions', defaultModel: 'm1' },
-  { id: 'msg1', type: 'messages-compat', label: 'M', defaultEndpoint: 'https://msg.example/v1/messages', defaultModel: 'm2' },
   // Neither google nor chat-capable. Without this row, "exclude by name" and
   // "exclude by type" are indistinguishable — the fixture's only non-chat engine
   // WAS google, and the whole point of type-gating is that a future non-chat type
@@ -51,8 +50,6 @@ describe('LearnNotes — the capability gate (§9.2)', () => {
     const { N } = setup();
     N.configure({ provider: 'chat1', apiKey: 'k' });
     eq(N.capable(), true);
-    N.configure({ provider: 'msg1', apiKey: 'k' });
-    eq(N.capable(), true, 'messages 格式同样是 chat 能力');
     N.configure({ provider: 'google', apiKey: 'k' });
     eq(N.capable(), false, '翻译通道做不了解析 —— 按 type 拒，不按名字');
     N.configure({ provider: 'chat1', apiKey: '' });
@@ -300,25 +297,6 @@ describe('LearnNotes — the key is charged AT MOST ONCE per card (§9.2)', () =
     eq(c.init.model, 'm1');
     ok(c.init.messages[0].content.indexOf('fr') >= 0, '解释语言要进提示词');
     ok(c.init.messages[1].content.indexOf(ITEM.text) >= 0, '句子要进用户消息');
-  });
-
-  test('messages-compat request uses its own headers and shape', async () => {
-    const { N, calls } = setup({
-      fetch: async (url, init) => {
-        calls.fetch.push({ url, init: JSON.parse(init.body), headers: init.headers });
-        // 'curve' 逐字来自 ITEM.text —— 生词回验（notesMatchSentence）放行的前提。
-        return { ok: true, status: 200, json: async () => ({ content: [{ text:
-          '{"words":[{"w":"curve","g":"曲线"}],"phrases":[],"grammar":""}' }] }) };
-      },
-    });
-    const { calls: c2 } = { calls };   // alias for clarity
-    N.configure({ provider: 'msg1', apiKey: 'sk-m' });
-    await N.get(ITEM, 'zh-CN');
-    const c = calls.fetch[0];
-    eq(c.url, 'https://msg.example/v1/messages');
-    eq(c.headers['x-api-key'], 'sk-m');
-    ok(!!c.headers['anthropic-version'], 'Messages 格式的协议头是硬要求');
-    ok(typeof c.init.system === 'string', 'system 在顶层，不在 messages 里');
   });
 
   test('unusable output is an ERROR with a code — never cached', async () => {

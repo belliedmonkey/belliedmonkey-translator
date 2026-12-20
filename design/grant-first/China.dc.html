@@ -54,7 +54,7 @@
 
   <div style="flex:none; border-top:1px dashed #dcd3c4; background:#f9f4ed; padding:14px 20px; display:flex; flex-direction:column; gap:6px">
     <div style="font-size:.8rem; font-weight:700; color:#6a6255; letter-spacing:.04em">中国版 · 分流屏不出现</div>
-    <div style="font-size:.84rem; line-height:1.5; color:#6a6255">中国版注册表里**没有 grant**（build 输出：<code style="font-size:.82rem">china: deepseek, glm, qwen, qwen_mt, kimi, custom_chat, custom_msg</code>），也没有一个 <code style="font-size:.82rem">needsKey:false</code> 的引擎 —— 分流屏上「免费额度」那张卡**一张都画不出来**，剩一张卡的选择题不是选择题。</div>
+    <div style="font-size:.84rem; line-height:1.5; color:#6a6255">中国版注册表里**没有 grant**（build 输出：<code style="font-size:.82rem">china: deepseek, glm, qwen, qwen_mt, kimi, custom_chat</code>），也没有一个 <code style="font-size:.82rem">needsKey:false</code> 的引擎 —— 分流屏上「免费额度」那张卡**一张都画不出来**，剩一张卡的选择题不是选择题。</div>
     <div style="font-size:.84rem; line-height:1.5; color:#6a6255"><b style="color:#201e1d">所以中国版直接沿用今天这一屏，一个像素不改。</b>判据按注册表内容判，**不按 flavor 名** —— 沿用 <code style="font-size:.82rem">app/app.js:308-312</code> 已确立的规则：有没有 <code style="font-size:.82rem">needsKey:false</code> 的引擎，有就画分流屏，没有就跳过。</div>
   </div>
 </div>

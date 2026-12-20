@@ -57,7 +57,7 @@ const ALLOW = new Set([
   // 品牌与产品名 —— 不翻译是对的。action_title 是工具栏标题，值就是品牌全名，
   // 所以它同时会在字形门和长度门里被点名（中文品牌名 5 字，德语 24 字 = 4.8×）。
   ...LOCALES.flatMap((l) => ['about_line', 'action_title', 'extension_name',
-    'provider_openai', 'provider_claude', 'provider_deepseek'].map((k) => `${k}:${l}`)),
+    'provider_openai', 'provider_deepseek'].map((k) => `${k}:${l}`)),
   // 通用技术术语：各语言普遍原样使用，翻了反而看不懂。
   // 判据是「用户在该语言的技术语境里本来就这么说」，不是「我懒得翻」——
   // 所以这个名单必须逐条点名，不能用前缀通配。

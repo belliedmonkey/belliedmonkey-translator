@@ -11,15 +11,12 @@
 'use strict';
 
 const HOST_SUBSCRIPTION = Object.freeze([
-  ['ANTHROPIC_AUTH_TOKEN', 'claude-code', 'anthropic'],
-  ['CLAUDE_CODE_OAUTH_TOKEN', 'claude-code', 'anthropic'],
   ['OPENAI_ACCESS_TOKEN', 'codex', 'openai'],
   ['CODEX_ACCESS_TOKEN', 'codex', 'openai'],
   ['DEEPSEEK_AUTH_TOKEN', 'dsh', 'deepseek'],
 ]);
 
 const HOST_KEYS = Object.freeze([
-  ['ANTHROPIC_API_KEY', 'claude-code', 'anthropic'],
   ['OPENAI_API_KEY', 'codex', 'openai'],
   ['CODEX_API_KEY', 'codex', 'openai'],
   ['DEEPSEEK_API_KEY', 'dsh', 'deepseek'],

@@ -61,7 +61,7 @@ const WORDING_BANNED = [
 const SCHEMA_DEPRECATED = new Set(['HowTo', 'SpecialAnnouncement', 'ClaimReview', 'VehicleListing']);
 
 // AI 引擎的爬虫。robots.txt 若单独给它们写 Disallow，等于自己把 GEO 那扇门关上。
-const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'anthropic-ai', 'PerplexityBot',
+const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot',
   'Google-Extended', 'Bingbot', 'CCBot'];
 
 // 分享卡：多数平台 200×200 以下不显示图；大卡要 1200×630。

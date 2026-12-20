@@ -81,10 +81,10 @@ const CHAT = {
 
 describe('BEL-266 — ownerPatchForKey：按槽位写对应 owner', () => {
   test('四种厂商的 TTS/STT key 各自写自己的 owner', () => {
-    for (const vendor of ['openai_speech', 'deepseek_tts', 'qwencloud_tts', 'claude_speech']) {
+    for (const vendor of ['openai_speech', 'deepseek_tts', 'qwencloud_tts', 'qwen_tts']) {
       eq(Owner.ownerPatchForKey('ttsApiKey', USER, vendor).ttsKeyOwner, vendor);
     }
-    for (const vendor of ['openai_transcribe', 'deepseek_stt', 'qwencloud_asr', 'claude_transcribe']) {
+    for (const vendor of ['openai_transcribe', 'deepseek_stt', 'qwencloud_asr', 'qwen_asr']) {
       eq(Owner.ownerPatchForKey('sttApiKey', USER, vendor).sttKeyOwner, vendor);
     }
     eq(Owner.ownerPatchForKey('apiKey', USER, 'deepseek').apiKeyOwner, 'deepseek');
@@ -106,8 +106,8 @@ describe('BEL-266 — ownerPatchForKey：按槽位写对应 owner', () => {
 
 describe('BEL-266 — App 手动保存 TTS/STT key 写对应 owner（读回存储）', () => {
   test('每种厂商：保存 TTS/STT key 后 owner 都是该厂商', async () => {
-    const ttsVendors = ['openai_speech', 'deepseek_tts', 'qwencloud_tts', 'claude_speech'];
-    const sttVendors = ['openai_transcribe', 'deepseek_stt', 'qwencloud_asr', 'claude_transcribe'];
+    const ttsVendors = ['openai_speech', 'deepseek_tts', 'qwencloud_tts', 'qwen_tts'];
+    const sttVendors = ['openai_transcribe', 'deepseek_stt', 'qwencloud_asr', 'qwen_asr'];
     for (const vendor of ttsVendors) {
       const h = loadAppSettings({});
       await h.Settings.saveModelKey({ ttsApiKey: USER }, 'ttsApiKey', USER, vendor);

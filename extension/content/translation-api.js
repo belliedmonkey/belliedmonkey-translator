@@ -634,7 +634,7 @@ Rules:
   // Provider config comes from the build-time registry (window.MT_PROVIDERS,
   // generated per flavor from build/providers.config.js). Transport is keyed by
   // request FORMAT, not by vendor: 'chat-compat' = the Chat Completions request
-  // shape; 'messages-compat' = the Messages request shape. Brand-free on purpose so
+  // shape; 'responses-compat' = the Responses shape. Brand-free on purpose so
   // a China build carries no vendor brand strings (App Store Guideline 5).
   // 三个 helper 现在都转调 content/engine-state.js —— 归一化只剩一份实现。
   // 原因见那个文件的文件头：归一化与否在一个注册表不认识的 id 上会给出**相反**的结论，

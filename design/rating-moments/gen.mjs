@@ -1,6 +1,6 @@
 // 「评分为什么是 0」· 评分触发点交互稿 · 画布生成器（2026-09-25，ASO/评分长期方案 P1b+P2）。
 // 改画布 = 改这个文件再 `node gen.mjs`。形状同 design/ext-banner/gen.mjs（辅助函数原样搬来）。
-// 发布：Artifact publish url=https://claude.ai/artifact/RmJMXH1TF59zKm66xgs54y root=design/rating-moments file_path=project/canvas.json files=project/*
+// 发布：Artifact publish root=design/rating-moments file_path=project/canvas.json files=project/*
 //
 // 这张稿由**线上读数**驱动。2026-09-25 回读：
 //   · 星级评分两条线 12 个店面全是 0（iTunes lookup userRatingCount），文字评论 0

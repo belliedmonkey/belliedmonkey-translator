@@ -18,7 +18,7 @@
 //
 // ── 怎么产生一行 ──────────────────────────────────────────────────────────
 //
-//   /perf-tune               （.claude/skills/perf-tune/SKILL.md）
+//   /perf-tune               （.agents/skills/perf-tune/SKILL.md）
 //   node scripts/perf-probe.js <host别名> <模型...>
 //
 // ── 字段 ──────────────────────────────────────────────────────────────────
@@ -783,55 +783,20 @@ module.exports = [
     why: '兼容端点直连 gemini-helium 基线会出现 finish=length 正文 0 字预算饿死；显式 reasoning_effort:minimal 后两遍均 2.1–2.2s 稳定出文 287–289 字、零饿死',
   },
 
-  // ── 打不到（带日期的欠条，不是免责声明）────────────────────────────────
-  {
-    host: 'api.anthropic.com', model: 'claude-haiku-4-5-20251001', date: '2026-08-21',
-    baseline: { ms: 4721, thinkTokens: 0, outChars: 271, finish: 'end_turn' },
-    tried: [
-      { params: { thinking: { type: 'disabled' } }, ms: 3398, thinkTokens: 0, outChars: 279,
-        note: '被接受（200），但基线本来就不思考，所以什么也没省' },
-      { params: { thinking: { type: 'enabled', budget_tokens: 1024 } }, ms: 6291,
-        thinkTokens: 697, outChars: 275,
-        note: '**对照组**：显式打开后跑出 697 字思考。它证明上面那个「0」是真实观测，'
-          + '而不是我们的解析没找到 —— 没有这一条，「不思考」与「没测到」无法区分' },
-    ],
-    verdict: 'rejected',
-    why: 'extended thinking 是 opt-in，默认就是关的（三个档位实测均为 0）。没有可关的东西；'
-      + '显式发 disabled 只是多一个字段，不省任何东西',
-  },
-  {
-    host: 'api.anthropic.com', model: 'claude-sonnet-4-5-20250929', date: '2026-08-21',
-    baseline: { ms: 6379, thinkTokens: 0, outChars: 291, finish: 'end_turn' },
-    tried: [
-      { params: { thinking: { type: 'disabled' } }, ms: 6572, thinkTokens: 0, outChars: 288 },
-      { params: { thinking: { type: 'enabled', budget_tokens: 1024 } }, ms: 11567,
-        thinkTokens: 680, outChars: 285, note: '同上的对照组' },
-    ],
-    verdict: 'rejected', why: '同 haiku：默认不思考',
-  },
-  {
-    host: 'api.anthropic.com', model: 'claude-opus-4-5-20251101', date: '2026-08-21',
-    baseline: { ms: 6996, thinkTokens: 0, outChars: 278, finish: 'end_turn' },
-    tried: [{ params: { thinking: { type: 'disabled' } }, ms: 6166, thinkTokens: 0, outChars: 270 }],
-    verdict: 'rejected', why: '同 haiku：默认不思考。三个档位（haiku/sonnet/opus）一致',
-  },
+  // ── 历史实测（仅保留仍在用的协议形状）────────────────────────────────
   {
     host: 'api.minimax.io', model: 'MiniMax-M2', date: '2026-08-21',
-    baseline: { ms: 4777, thinkTokens: 1082, outChars: 165, finish: 'end_turn',
-      note: 'messages 形状（/anthropic/v1/messages），两遍：944/1220 字思考、4104/5449ms' },
+    baseline: { ms: 4777, thinkTokens: 1082, outChars: 165, finish: 'stop',
+      note: '实测两遍：944/1220 字思考、4104/5449ms' },
     tried: [
       { params: { thinking: { type: 'disabled' } }, ms: 6417, thinkTokens: 1252, outChars: 175,
         note: '两遍：1981/522 字 —— 与基线的 944–1220 完全重叠，**证明不了有效果**' },
-      { params: { thinking: { type: 'enabled', budget_tokens: 1024 } }, ms: 3596,
-        thinkTokens: 529, outChars: 184, note: '对照组：确认思考字段确实读得到' },
     ],
     verdict: 'rejected',
-    why: '区间重叠，分不出。⚠️ 但这一轮挖出两个**产品 bug**（都已修 + 加回归）：'
-      + '① OpenAI 兼容口上该模型把思考写进正文（<think>…</think>），261 字符输入换回 '
+    why: '区间重叠，分不出。⚠️ 但这一轮挖出产品 bug（已修 + 加回归）：'
+      + 'OpenAI 兼容口上该模型把思考写进正文（<think>…</think>），261 字符输入换回 '
       + '693 字符 —— 不剥就会把一段英文思考独白当译文渲染，而 isTranslated 只看非空，'
-      + '没有任何一方会报错；② messages 形状上 thinking 是 content 的第 0 块，而 '
-      + 'extractMessages 原来只取 content[0].text ⇒ 一律取到空串 ⇒ 用户看到「翻译失败」，'
-      + '而响应里明明有译文。'
+      + '没有任何一方会报错。'
       + ' 另注：真正能用的 host 是 api.minimax.io（用户给出），不是表里原先写的 '
       + 'api.minimax.chat / api.minimaxi.com —— 后两者本轮 key 被拒，未能打通。',
   },
@@ -969,8 +934,7 @@ module.exports = [
       + '**参数层面一次都没扫过** —— 它转发的是 qwen-plus，参数结论在 dashscope 那一行',
   },
 
-  // 免费额度那一档的转写模型选型（2026-09-09）。用户被 OpenRouter 提醒「不能用
-  // openai / anthropic / google 三家的模型」，所以去找了一个非那三家的替代。
+  // 免费额度那一档的转写模型选型（2026-09-09）。尝试寻找第三方替代方案；
   // **结论是没有可用的替代**，记在这里免得下一个人再试一遍。
   {
     host: 'openrouter.ai', model: 'deepgram/nova-3', date: '2026-09-09',

@@ -44,9 +44,9 @@ describe('中国版 App：宿主字面量改写', () => {
 
   test('不改写时合规门仍然打得红', () => {
     const bare = bundle();
-    ok(scan(bare).length >= 7, '未改写的 credentials 包没有撞门 —— 门或字面量丢了');
+    ok(scan(bare).length >= 2, '未改写的 credentials 包没有撞门 —— 门或字面量丢了');
     ok(bare.includes('OPENAI_API_KEY'), '国际版要留下的 env 名不在未改写的包里');
-    ok(bare.includes('claude-code'), '未改写的包里没有宿主 id');
+    ok(bare.includes('OPENAI_ACCESS_TOKEN'), '未改写的包里没有订阅 env 名');
   });
 
   test('改写后的包过门，运行时的表与源文件相同', () => {
@@ -54,7 +54,7 @@ describe('中国版 App：宿主字面量改写', () => {
     const packed = rewriteBundledCredentials(bundle());
     ok(scan(packed).length === 0, '改写后的包仍撞门:\n' + scan(packed).join('\n'));
     ok(!packed.includes('OPENAI_API_KEY'), '改写后的包里还有 env 名整词');
-    ok(!packed.includes('claude-code'), '改写后的包里还有宿主 id 整词');
+    ok(!packed.includes('OPENAI_ACCESS_TOKEN'), '改写后的包里还有订阅 env 名整词');
     const packedMod = loadCjs(packed);
     deepEq(packedMod.HOST_SUBSCRIPTION, original.HOST_SUBSCRIPTION);
     deepEq(packedMod.HOST_KEYS, original.HOST_KEYS);
@@ -72,15 +72,15 @@ describe('中国版 App：宿主字面量改写', () => {
 
   test('优先级仍是 host_subscription → host_key → byok → grant', () => {
     const cases = [
-      [{ env: { ANTHROPIC_AUTH_TOKEN: 's', ANTHROPIC_API_KEY: 'k' }, readiness: { byok: true, grant: true } },
-        { kind: 'host_subscription', via: 'ANTHROPIC_AUTH_TOKEN', host: 'claude-code', provider: 'anthropic' }],
+      [{ env: { OPENAI_ACCESS_TOKEN: 's', OPENAI_API_KEY: 'k' }, readiness: { byok: true, grant: true } },
+        { kind: 'host_subscription', via: 'OPENAI_ACCESS_TOKEN', host: 'codex', provider: 'openai' }],
       [{ env: { OPENAI_API_KEY: 'k' }, readiness: { byok: true, grant: true } },
         { kind: 'host_key', via: 'OPENAI_API_KEY', host: 'codex', provider: 'openai' }],
       [{ env: { CODEX_ACCESS_TOKEN: 's' }, readiness: {} },
         { kind: 'host_subscription', via: 'CODEX_ACCESS_TOKEN', host: 'codex', provider: 'openai' }],
       [{ env: { DEEPSEEK_API_KEY: 'k' }, readiness: { grant: true } },
         { kind: 'host_key', via: 'DEEPSEEK_API_KEY', host: 'dsh', provider: 'deepseek' }],
-      [{ env: { ANTHROPIC_API_KEY: '   ' }, readiness: { byok: true, grant: true } },
+      [{ env: { OPENAI_API_KEY: '   ' }, readiness: { byok: true, grant: true } },
         { kind: 'byok', via: 'app', host: '', provider: '' }],
       [{ env: {}, readiness: { grant: true } },
         { kind: 'grant', via: 'grant', host: '', provider: '' }],

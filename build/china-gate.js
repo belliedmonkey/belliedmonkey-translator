@@ -6,7 +6,7 @@
 // `check-dist.js` for a built artifact). See BOUNDARY.md §4.
 //
 // What remains public is the invariant the public artifact must be able to prove on its own:
-//   ① no OpenAI / ChatGPT / Claude brand reference (App Store Guideline 5), and
+//   ① no OpenAI / ChatGPT / Claude / Anthropic brand reference (App Store Guideline 5), and
 //   ② no `*.supabase.co` host (the Tokyo backend) anywhere in the China artifact.
 // Both are public promises, not operator policy. A China store release additionally runs the
 // private `check-dist.js`; the public gate is not a substitute for it, and the private gate
@@ -18,7 +18,7 @@
 // Thai Grok peel (BEL-169 / SPEC-THAI-GROK-RELEASE-PEEL): the China artifact must not
 // carry the Grok STT protocol event or the xAI endpoints. This is a product peel, not
 // the region policy that moved to the private compliance repo (BOUNDARY.md §4).
-const BRANDS = /ChatGPT|OpenAI|\bClaude\b|api\.openai\.com|api\.anthropic\.com|api\.x\.ai|wss:\/\/api\.x\.ai|grok-stt-open/i;
+const BRANDS = /ChatGPT|OpenAI|\bClaude\b|Anthropic|api\.openai\.com|api\.anthropic\.com|api\.x\.ai|wss:\/\/api\.x\.ai|grok-stt-open/i;
 // BEL-303 US_INGEST：任何路径的 sentry.io 主机都红。这是**主机**规则，不是品牌词，
 // 所以不塞进 BRANDS（BRANDS 是 App Store Guideline 5 的品牌指代）。`.invalid` 占位与
 // 裸词 `sentry` 不命中：前者不是 sentry.io，后者不是主机名。

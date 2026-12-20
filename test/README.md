@@ -13,7 +13,7 @@ npm test        # or: node test/run.js
 | File | Module under test | Scenarios |
 |---|---|---|
 | `translation-core.test.js` | `extension/content/translation-core.js` | language helpers (`isTranslated`, `endsSentence`, `joinCue`, `wordBreakIndex`, `looksLikeCode`), `mergeSentences` cue→sentence merge, i18n / UI-language resolution (OS default, override, live switch, fallback order), `createEngine` state machine (pending→done, retry, error, `MAX_PER_TICK`, reset), `createSubtitleEngine` (`activeAt`, sliding window, grace), `createPager` pagination |
-| `translation-api.test.js` | `extension/content/translation-api.js` | each provider's request shape (Google, OpenAI, DeepSeek, GLM, Claude), custom base URL, cache (memory + `chrome.storage` key format), retry + Google fallback, `translateBatch` |
+| `translation-api.test.js` | `extension/content/translation-api.js` | each provider's request shape (Google, OpenAI, DeepSeek, GLM, Qwen), custom base URL, cache (memory + `chrome.storage` key format), retry + Google fallback |
 
 ## How it works
 

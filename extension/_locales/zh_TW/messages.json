@@ -225,9 +225,6 @@
   "hint_openai": {
     "message": "OpenAI API Key（sk-…）。"
   },
-  "hint_claude": {
-    "message": "Anthropic API Key（sk-ant-…）。"
-  },
   "hint_deepseek": {
     "message": "DeepSeek API Key。"
   },
@@ -260,9 +257,6 @@
   },
   "hint_custom_chat": {
     "message": "任意 Chat Completions 格式的對話介面。填寫完整的介面位址、模型與 Key。位址末段是 responses 時按 Responses 格式傳送。"
-  },
-  "hint_custom_msg": {
-    "message": "任意 Messages 格式的對話介面。填寫完整的介面位址、模型與 Key。"
   },
   "label_custom_model": {
     "message": "模型"

@@ -12,7 +12,7 @@ const { stripComments, stripJsx } = require('./lib/strip-comments');
 const ROOT = path.join(__dirname, '..');
 const EN = JSON.parse(fs.readFileSync(path.join(ROOT, 'extension/_locales/en/messages.json'), 'utf8'));
 
-// 不是界面文字：发给模型的提示词。翻译逻辑不随界面语言变（CLAUDE.md「Internationalization」），
+// 不是界面文字：发给模型的提示词。翻译逻辑不随界面语言变（AGENTS.md「Internationalization」），
 // 所以它们**故意**不进 _locales —— 进了反而会让法语界面的用户拿到一份法语提示词。
 const NOT_UI = new Set(['listen_seg_system', 'listen_seg_user']);
 

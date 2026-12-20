@@ -110,11 +110,6 @@
       "out": 2,
       "note": "OpenRouter fallback estimate (live uses usage.cost)"
     },
-    "claude-haiku-4-5-20251001": {
-      "in": 1,
-      "out": 5,
-      "note": "Anthropic direct API public list price"
-    },
     "openai/gpt-4.1-mini": {
       "in": 0.4,
       "out": 1.6,
@@ -448,85 +443,6 @@
         "agreeRate": 0.8704,
         "judgeAOnlyPass": 12,
         "judgeBOnlyPass": 2
-      }
-    },
-    {
-      "id": "anthropic-claude-haiku-4-5",
-      "label": "claude-haiku-4-5 (Anthropic)",
-      "provider": "claude",
-      "platform": "anthropic",
-      "model": "claude-haiku-4-5-20251001",
-      "role": "anthropic-default",
-      "flavor": "global",
-      "format": "messages-compat",
-      "capsRow": "anthropic",
-      "contractsSupported": [
-        "P_PAGE",
-        "P_CORRECT",
-        "P_SEG_PROMPT"
-      ],
-      "callsTotal": 108,
-      "callsOk": 108,
-      "formatComplianceRate": 0.9722,
-      "overall": {
-        "items": 36,
-        "score": 0.740741,
-        "se": 0.010692,
-        "ci95": {
-          "low": 0.719785,
-          "high": 0.761696
-        },
-        "unstableCount": 2,
-        "unstableItems": [
-          "page-zh-07",
-          "corr-en-05"
-        ],
-        "unanimousItems": 34
-      },
-      "byContract": {
-        "P_PAGE": {
-          "items": 18,
-          "score": 0.962963,
-          "se": 0.01512,
-          "unstableCount": 1
-        },
-        "P_CORRECT": {
-          "items": 12,
-          "score": 0.444444,
-          "se": 0.02268,
-          "unstableCount": 1
-        },
-        "P_SEG_PROMPT": {
-          "items": 6,
-          "score": 0.666667,
-          "se": 0,
-          "unstableCount": 0
-        }
-      },
-      "latencyMs": {
-        "allP50": 1863,
-        "allP90": 2868,
-        "pageP50": 2113,
-        "pageP90": 3086
-      },
-      "cost": {
-        "totalUsd": 0.111453,
-        "usdPer10kChars": 0.043774,
-        "costSource": "list-price-estimate",
-        "promptTokens": 29523,
-        "completionTokens": 16386,
-        "reasoningTokens": 0
-      },
-      "deterministicChecks": {
-        "entityFailRate": 0.0556,
-        "entityWarnRate": 0.1111,
-        "williamIFidelity": "3/3"
-      },
-      "judgeAgreement": {
-        "samples": 105,
-        "agreeRate": 0.9524,
-        "judgeAOnlyPass": 2,
-        "judgeBOnlyPass": 3
       }
     },
     {
@@ -986,7 +902,7 @@
   ],
   "limitations": [
     "Dual LLM judges (openai/gpt-4.1-mini + qwen/qwen3-235b-a22b-2507) + deterministic entity-check.js calibrated against 40-item blind audit on the 2026-12-16 9-model baseline (semanticHumanReview=40, draft-derived-human-approved: 36/40 = 90.0% agreement, 14/16 = 87.5% combined defect recall w/ entity-check.js); incremental models added after 2026-12-16 (e.g. openrouter-gemini-helium on 2026-12-19) carry semanticHumanReview=0 of their own under the same calibrated dual judges.",
-    "OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek, Anthropic) report exact token counts converted via documented public list prices.",
+    "OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek) report exact token counts converted via documented public list prices.",
     "Live probes surfaced real config/endpoint findings: qwen-mt-turbo HTTP 404 on DashScope, kimi-k2.6 HTTP 400 (only temperature 0.6 vs default 0.3), google/gemini-3.1-flash-lite prefix collision (~200 think tok/call, fixed BEL-386), and untuned google/gemini-helium / gemini-helium 2,000-tok budget starvation (0 chars, fixed via reasoning effort=minimal on 2026-12-19).",
     "All latency figures are measured from one macOS host over residential broadband (baseline 9 models 2026-12-16; openrouter-gemini-helium 2026-12-19) and reflect single-region routing rather than global CDN averages."
   ],

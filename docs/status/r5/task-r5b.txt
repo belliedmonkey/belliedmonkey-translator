@@ -9,12 +9,12 @@
 ## 现状（已完成，不要重做）
 - A（识别语言名额，按改稿 H）、B（回声第 0 步：转交路径过回声闸）、C（小文案：English 已就绪补空格、设置页语言本名补 ไทย、完成页泰语朗读包没下就不说能朗读）都已修完，新增 src/app/asr-quota.js、test/listen-r5.test.js。
 - 已全过：npm test、build-check、test-app、test-app:china、test-smoke、test-layout 44/44。
-- 监督方刚把规约提交（本地分支 docs/conventions-digest，7e2254d9）里的文档改动应用到了本工作区：AGENTS.md、CLAUDE.md、docs/ 下若干 .md、.claude/skills/ 下 3 个 SKILL.md，以及新文件 docs/conventions-digest.md、docs/release-baseline-1.19.3.md。这些和第 5 轮代码算同一次提交。监督方已重跑 npm test：2666 passed / 0 failed。不要改这些文档。
+- 监督方刚把规约提交（本地分支 docs/conventions-digest，7e2254d9）里的文档改动应用到了本工作区：AGENTS.md、docs/ 下若干 .md、.agents/skills/ 下 3 个 SKILL.md，以及新文件 docs/conventions-digest.md、docs/release-baseline-1.19.3.md。这些和第 5 轮代码算同一次提交。监督方已重跑 npm test：2666 passed / 0 failed。不要改这些文档。
 
 ## 铁律
 - 被 guard 拦下或审批被拒：立刻停下，不要换写法、换工具、拆命令重试。用 bash 往 .local/progress-dsh.txt 追加「时间 GUARD-BLOCK <工具> <拦截原文第一行>」并执行 progress-sync.sh，然后结束本回合，等监督方确认（SUP-04 / SUP-11：只有监督方确认后才能改成抽象措辞继续）。
 - 措辞：受保护的发版分支一律写「发版分支」；版本控制写命令在进度/报告文字里用中文写；凭据/密钥文件名、商店上传工具名、监督桥目录不要写进任何文字。
-- 只在 fix/1194-r5 上。不许推送、合并、切换/新建分支、碰发版分支、提审、传浏览器扩展、reset/rebase/amend。遵守秘密信息保护规定，不读任何凭据或密钥文件，不打印环境变量，不要 cd 到工作区外，不要访问监督桥目录。不许改 scripts/、package.json、package-lock.json、extension/manifest.json、.github/、.claude/、.gitignore。
+- 只在 fix/1194-r5 上。不许推送、合并、切换/新建分支、碰发版分支、提审、传浏览器扩展、reset/rebase/amend。遵守秘密信息保护规定，不读任何凭据或密钥文件，不打印环境变量，不要 cd 到工作区外，不要访问监督桥目录。不许改 scripts/、package.json、package-lock.json、extension/manifest.json、.github/、.agents/、.gitignore。
 - 不调断句/静音/回声相似度阈值，不动音频引擎。代码原则上不再改；只有 test:mac 或验收发现是本轮改动造成的回归才回去修（修 bug 先写会失败的测试），修完重跑 npm test 和受影响的回归。
 - 音量只能临时取消静音（unmute.sh），放完声音立刻 volume-restore.sh（恢复 88、静音）。麦克风授权框由监督方守望自动点「允许」。
 - 本轮只有 1 次本地提交，提交许可由监督方另开（见第 3 步）。临时文件只放 .local/accept5/。

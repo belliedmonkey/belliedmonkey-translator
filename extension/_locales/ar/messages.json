@@ -225,9 +225,6 @@
   "hint_openai": {
     "message": "مفتاح OpenAI API (sk-…)."
   },
-  "hint_claude": {
-    "message": "مفتاح Anthropic API (sk-ant-…)."
-  },
   "hint_deepseek": {
     "message": "مفتاح DeepSeek API."
   },
@@ -260,9 +257,6 @@
   },
   "hint_custom_chat": {
     "message": "أي نقطة نهاية محادثة بصيغة Chat Completions. اكتب عنوان نقطة النهاية الكامل والنموذج والمفتاح. وإذا انتهى العنوان بـ responses فسنرسل بصيغة Responses."
-  },
-  "hint_custom_msg": {
-    "message": "أي نقطة نهاية محادثة بصيغة Messages. اكتب عنوان نقطة النهاية الكامل والنموذج والمفتاح."
   },
   "label_custom_model": {
     "message": "الطراز"

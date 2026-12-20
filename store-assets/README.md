@@ -62,7 +62,7 @@ node build.js                                   # 出 dist/
 node store-assets/src/capture.js                # 18 张扩展页面（自带 http 服务，不用另起）
 node store-assets/src/capture-live.js phone article
 node store-assets/src/capture-live.js tablet article
-# 视频两张 + 桌面 f1/f2：手拍，见 .claude/skills/store-release/assets.md「手工那几张」
+# 视频两张 + 桌面 f1/f2：手拍，见 .agents/skills/store-release/assets.md「手工那几张」
 bash store-assets/src/render.sh                 # 合成 72 张（9 帧 × 2 语种 × 4 尺寸）+ iPhone 第 10 帧
 ```
 

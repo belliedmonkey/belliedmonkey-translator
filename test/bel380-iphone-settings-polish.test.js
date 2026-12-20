@@ -78,7 +78,7 @@ describe('BEL-380 Bug 1 — 切换引擎清空旧模型（双 flavor、不破 BE
     // china: grant → deepseek
     deepEq(EF.modelOnEngineSwitch('grant', 'deepseek', 'qwen-plus'), { value: '', cleared: true });
     // 任意两家切换
-    deepEq(EF.modelOnEngineSwitch('openai', 'anthropic', 'gpt-4o-mini'), { value: '', cleared: true });
+    deepEq(EF.modelOnEngineSwitch('openai', 'deepseek', 'gpt-4o-mini'), { value: '', cleared: true });
     // 旧模型本就为空时，value 仍为 ''，cleared 为 false
     deepEq(EF.modelOnEngineSwitch('deepseek', 'openai', ''), { value: '', cleared: false });
     // 同一引擎不变：保留用户自填自定义模型

@@ -190,14 +190,14 @@ At a glance:
 - **Dual subtitles** for YouTube, x.com video and podcasts, merged into whole sentences and translated ahead of the playhead
 - **AI transcript subtitles** for media that has no captions at all, using your own transcription key (nothing is transcribed unless you tap the button)
 - **Review cards** from the sentences you actually read — spaced repetition with read / listen / write tiers; off by default
-- **Bring your own key** — any OpenAI- or Anthropic-compatible endpoint, or a free Google channel with no key
+- **Bring your own key** — any OpenAI-compatible endpoint, or a free Google channel with no key
 - **No account required**; multi-device sync is optional; only anonymous usage events, and one switch turns them off
 - **Safari on iPhone, iPad and Mac, Chrome and Firefox** — one codebase, six store surfaces
   (Apple iOS and macOS × international and China editions, plus the Chrome Web Store and
   Firefox Add-ons)
 - **Free, GPL-3.0**; after sign-in, an optional $0.20 free credit paid for by us
 - **Document translation** — upload a PDF, Word file or image (scanned pages via your own multimodal engine) and read it bilingually, one page at a time; sentences you read can join your review deck (capped per page and per document)
-- **Agent plugins (1.22.0)** — Claude Code and Codex can drive the translator through a local MCP server (stdio). The seven actions match the app: readiness check, setup, live subtitles, page translation, video captions, study capture, and explain or drill. Sensitive actions ask you to confirm on this device first. A remote MCP is deployed for the connect flow (see Agent plugins below); it orchestrates only — page, subtitle and microphone work stays on this device.
+- **Agent plugins (1.22.0)** — Codex and dsh can drive the translator through a local MCP server (stdio). The seven actions match the app: readiness check, setup, live subtitles, page translation, video captions, study capture, and explain or drill. Sensitive actions ask you to confirm on this device first. A remote MCP is deployed for the connect flow (see Agent plugins below); it orchestrates only — page, subtitle and microphone work stays on this device.
 - **What’s new (1.22.3)** — On the Safari extension, translation of the rest of a page, or the remaining subtitle lines, stops as soon as a failure is final: the free credit is used up (`credit_exhausted`), the credit pool is unavailable (`grant_unavailable`), the model is not on the free list (`model_not_allowed`), or the API key is rejected (`auth`). Chrome and Firefox use that same stop. A timeout pauses only after five failures in a row. An ordinary HTTP error, a network error, or a rate limit (429) stays a retry on that line and is not treated as an invalid key. Agent actions that need confirmation still ask you on this device. When a coding host drives the translator through MCP, you can pay with the host's subscription, or with that host's own key, for page translation, video subtitle translation, and explain or drill, on the China and international editions. The app records first-listen steps — permission, start, failure, and whether translation began — to improve listening. Those steps include no audio and no words. While language packs download, one progress bar shows the overall percent and an approximate size. When that download finishes successfully, the pack screen closes on its own: first run returns home, and a download started from Settings returns to Settings. Settings includes a Language packs & speech block for pack and speech status. On the pack screen, Choose languages says to select the languages you want to listen and translate, and Downloading says you can switch away and come back when it finishes. Switching between one-tap and per-engine setup asks you to confirm first, so the setup you are not using is not overwritten without asking. In listen and translate, the sentence list shows the newest sentence on top.
 - **What’s new (1.23.1)** — On Mac, the app home now puts Conversation · live interpreter and Live Subtitles side by side once the window is at least 720 pt wide: two equal-height cards instead of two full-width ones. Each card’s action is a single-language label that hugs its text at the card’s bottom-right; the fixed English line now sits under the title. The dark app chrome uses the design pack’s warmer brown-black; the extension pages keep the shared palette. On Mac, Settings can connect this device to an assistant you have already set up: it asks for confirmation on this device before it registers the Mac as reachable, and a deep link or MCP call that wants to open setup now asks on this device first. That confirmation says only that it opens the Settings page — it does not open the microphone, read the page, or write the study library.
 - **What’s new (1.22.4)** — On the China edition, anonymous usage events now use the same set as the international edition: which features you used, and whether the free credit was claimed or used up. Never page content, never audio, and never the words. Events stay on our in-country server. One switch turns them off, the same as on the international edition.
@@ -216,7 +216,7 @@ whole-sentence pairs, never word-by-word fragments, and no stutter even with a s
 a viewport-anchored overlay tracks the audio clock.
 
 **Any LLM you want, or none.** Transport is keyed by request *format* rather than by vendor —
-Google, OpenAI-compatible chat completions, and Anthropic-compatible messages — so any
+Google and OpenAI-compatible chat completions / responses — so any
 endpoint speaking one of those shapes works, including your own. (A fourth shape,
 OpenAI-compatible *responses*, is implemented but no built-in engine uses it; it is
 reachable only by typing an address whose path ends in `/responses`.) You give it the **complete endpoint URL** and that exact address is
@@ -228,17 +228,17 @@ duplicated here — every copy of it is one more thing that goes stale.
 
 ---
 
-## Agent plugins (Claude Code · Codex · MCP)
+## Agent plugins (Codex · dsh · MCP)
 
 From **1.22.0**, a coding agent on your machine can call BelliedMonkey Translator through MCP.
 
-- **Hosts.** Claude Code (its plugin, or `claude mcp add`) and Codex (`codex mcp add`, or a project config). Both start the same local stdio server, named `belliedmonkey`.
+- **Hosts.** Codex (`codex mcp add`, or project config `.codex/config.toml`) and dsh (`agent/hosts/dsh/`). Both start the same local stdio server, named `belliedmonkey`.
 - **Actions.** Seven, and the names match the app contract: `ready.check`, `open_setup`, `start_live_subtitles`, `translate_page`, `translate_video_captions`, `capture_to_study`, `explain_or_drill`.
 - **Confirm on this device.** An action that touches the page, captions, live audio, or study material shows a confirm card first. Cancel returns `cancelled`.
 - **Your own key on the host (1.22.3).** That confirm card stays on this device. The host can run the tools with your own API key, or with the subscription or key already set in that host, on both the China edition and the international edition. The free credit is an optional fallback, not a requirement.
 - **Connect this Mac (1.23.1).** On Mac, Settings → Account has “连接此设备到助手”. It asks for confirmation on this device, then registers this Mac as reachable with the assistant you already connected; it sends no page content and no files, and it does not open the microphone. A deep link or MCP call that wants to open setup also asks first, and its card says only that it opens the Settings page.
 - **Local first, remote for pairing.** Stdio on this Mac or PC is the day-to-day path. A remote MCP service is deployed at `https://mcp.belliedmonkey.cc/mcp/v1` (international) and `https://mcp.belliedmonkey.com/mcp/v1` (China) for the connect flow. It orchestrates; it does not translate, read the page, or open the microphone itself — those side effects stay on this device. It is not a store-listed cloud MCP, and it is not the inference gateway (`bt-relay`), which is a separate hosted service.
-- **Setup.** Developer steps are in [`agent/hosts/README.md`](agent/hosts/README.md). To use it, install Claude Code or Codex, point it at this repo's launcher, then ask the agent to translate a page or start live subtitles.
+- **Setup.** Developer steps are in [`agent/hosts/README.md`](agent/hosts/README.md). To use it, install Codex or dsh, point it at this repo's launcher, then ask the agent to translate a page or start live subtitles.
 
 ---
 
@@ -636,7 +636,7 @@ With your own key, the text you translate goes straight from your browser to the
 <details>
 <summary><b>Which translation engines can I use?</b></summary>
 
-A free channel that needs no key, or your own key for any AI service — the built-in list lives in [`build/providers.config.js`](build/providers.config.js), and any OpenAI- or Anthropic-compatible endpoint works, including a company gateway or a model you host yourself. You enter the complete endpoint URL and that exact address is what gets requested.
+A free channel that needs no key, or your own key for any AI service — the built-in list lives in [`build/providers.config.js`](build/providers.config.js), and any OpenAI-compatible endpoint works, including a company gateway or a model you host yourself. You enter the complete endpoint URL and that exact address is what gets requested.
 </details>
 
 <details>

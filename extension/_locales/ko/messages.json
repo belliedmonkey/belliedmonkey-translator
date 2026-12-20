@@ -225,9 +225,6 @@
   "hint_openai": {
     "message": "OpenAI API 키(sk-…)."
   },
-  "hint_claude": {
-    "message": "Anthropic API 키(sk-ant-…)."
-  },
   "hint_deepseek": {
     "message": "DeepSeek API 키."
   },
@@ -260,9 +257,6 @@
   },
   "hint_custom_chat": {
     "message": "Chat Completions 형식의 대화 엔드포인트. 완전한 엔드포인트 URL, 모델, 키를 입력하세요. 주소가 responses로 끝나면 Responses 형식으로 보냅니다."
-  },
-  "hint_custom_msg": {
-    "message": "Messages 형식의 대화 엔드포인트. 완전한 엔드포인트 URL, 모델, 키를 입력하세요."
   },
   "label_custom_model": {
     "message": "모델"

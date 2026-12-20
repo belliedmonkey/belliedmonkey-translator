@@ -1,7 +1,7 @@
 4ff67d10dccd46603cfbfbcd1aae33544b5321f45d06ad71e1e91c5b63f4559c  docs/qa/experiments/bm-bench-c1-web-20261216/REPORT.md
 1310a9e1c6eae84bdb8601417993a2b7c8b813d54af1c397ac1ad23d4035a5ff  docs/qa/experiments/bm-bench-c1-web-20261216/MANIFEST.json
-91f07f2058327cbe9046a8b149e415ec926061ca3f2dcecf1ac973f61b007c1f  docs/baselines/competitive-protocol.md
+405536d07284cedcd9a101c30a8b61db51a2e3f8ca8a9ac70748077b7fb51f68  docs/baselines/competitive-protocol.md
 83cfb10e7e6c98842395934d18010bdc382dd179bab56298c06fa1febe1bc67a  eval/bench/datasets/competitive-web-v1.json
-2377771fbca3a377435f477050ade46b62ac54f4259649efa0b6b98fae4b692f  bench/results/competitive/vendor-reported-paid-v1.json
-98c514527ab0ad60b5c685d77c972ecbf28f3cd7359568a5cda70f337bc82375  docs/qa/experiments/bm-bench-c1-web-20261216/web-v1.baseline.json
+3a35f996ffd68e6b3fb56921ea52b9d34399cc21288a2ee69d5007c599f6b748  bench/results/competitive/vendor-reported-paid-v1.json
+d698adb0e295d21ca6f2273b16add7d6d2093b85b3f0826e1491688c3c2709d3  docs/qa/experiments/bm-bench-c1-web-20261216/web-v1.baseline.json
 86e1cf2a22713696dec54b967273e26d15fdafd5414ebeb8013e526d4bf6a3ed  docs/qa/experiments/bm-bench-c1-web-20261216/bm-comp-c1-web.baseline.svg

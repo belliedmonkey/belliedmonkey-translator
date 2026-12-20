@@ -95,8 +95,7 @@ function shipFiles() {
   const out = [
     'build-safari.sh',
     'AGENTS.md',
-    'CLAUDE.md',
-    '.claude/skills/store-release/SKILL.md',
+    '.agents/skills/store-release/SKILL.md',
     'docs/release-checklist.md',
     'docs/verification-spec.md',
   ];

@@ -37,7 +37,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const { ramps: PALETTE_RAMPS } = require(path.join(ROOT, 'build', 'palette.config.js'));
 // 每个工程灌**它自己 flavor** 的宿主 App 包。以前只有一个 `dist-app/`，两棵树都灌它，
-// 于是中国版 App 带的是国际版引擎注册表 —— 设置页列出 ChatGPT / Claude / Google，而它
+// 于是中国版 App 带的是国际版引擎注册表 —— 设置页列出 ChatGPT / Google 等国际引擎，而它
 // 旁边的中国版扩展早就把这些滤掉了。同一个产品两套标准，1.6.4 就这么出货了。
 // 来源必须跟着 flavor 走，而不是跟着「有哪个目录」走。
 // 一棵树里最新的改动时间。用来判断出货包是不是比源码旧（见下面的过期守卫）。

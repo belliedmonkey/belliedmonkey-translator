@@ -225,9 +225,6 @@
   "hint_openai": {
     "message": "OpenAI API-Schlüssel (sk-…)."
   },
-  "hint_claude": {
-    "message": "Anthropic API-Schlüssel (sk-ant-…)."
-  },
   "hint_deepseek": {
     "message": "DeepSeek API-Schlüssel."
   },
@@ -260,9 +257,6 @@
   },
   "hint_custom_chat": {
     "message": "Beliebiger Chat-Endpunkt im Chat-Completions-Format. Vollständige Endpunkt-URL, Modell und Schlüssel eintragen. Endet die Adresse auf responses, wird das Responses-Format gesendet."
-  },
-  "hint_custom_msg": {
-    "message": "Beliebiger Chat-Endpunkt im Messages-Format. Vollständige Endpunkt-URL, Modell und Schlüssel eintragen."
   },
   "label_custom_model": {
     "message": "Modell"

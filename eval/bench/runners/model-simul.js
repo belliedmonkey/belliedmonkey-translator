@@ -576,7 +576,7 @@ function buildM5aRequest(candidate, item, apiKey) {
     };
   }
 
-  // Production request shaping via ModelMt.buildCandidateRequest (chat-compat, translate-compat, messages-compat)
+  // Production request shaping via ModelMt.buildCandidateRequest (chat-compat, translate-compat)
   const built = ModelMt.buildCandidateRequest(candidate, item, apiKey);
   return { method: 'POST', url: built.url, headers: built.headers, body: built.body, caps: built.caps };
 }
@@ -836,7 +836,6 @@ function parseCandidateSpec(candidateArg, opts = {}) {
     qwen_mt: 'key_chat_qwen_mt_china',
     qwencloud: 'key_chat_qwencloud_global',
     openai: 'key_chat_openai',
-    claude: 'key_chat_claude',
     openrouter: 'key_chat_custom_chat',
     glm: flavor === 'china' ? 'key_chat_glm_china' : 'key_chat_glm_global',
     kimi: 'key_chat_kimi_global',

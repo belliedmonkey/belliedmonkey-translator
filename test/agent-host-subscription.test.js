@@ -31,9 +31,8 @@ const REPLY = 'OK-FROM-PROVIDER';
 const TRACK_LINE = 'Empty text on translate_page and translate_video_captions is a billing probe; with text it is host page MT. Probe success is not a full page done.';
 
 const HOST_ENV = [
-  'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN',
   'OPENAI_ACCESS_TOKEN', 'CODEX_ACCESS_TOKEN', 'DEEPSEEK_AUTH_TOKEN',
-  'ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'CODEX_API_KEY', 'DEEPSEEK_API_KEY',
+  'OPENAI_API_KEY', 'CODEX_API_KEY', 'DEEPSEEK_API_KEY',
   'MT_AGENT_TEST_HOST', 'MT_AGENT_TRANSPORT_FIXTURE', 'MT_AGENT_READINESS',
   'MT_AGENT_QUOTA_LOG', 'MT_AGENT_EFFECT_LOG', 'MT_AGENT_SITE', 'MT_AGENT_HOME',
 ];
@@ -312,8 +311,8 @@ describe('ARCH-SHORT host-subscription-cli-wire §6', () => {
       MT_AGENT_HOME: home,
       MT_AGENT_READINESS: prepare(home, READY),
       MT_AGENT_QUOTA_LOG: quotaFile,
-      MT_AGENT_TRANSPORT_FIXTURE: 'http://127.0.0.1:' + port + '/v1/messages',
-      ANTHROPIC_AUTH_TOKEN: OAUTH,
+      MT_AGENT_TRANSPORT_FIXTURE: 'http://127.0.0.1:' + port + '/v1/chat/completions',
+      OPENAI_ACCESS_TOKEN: OAUTH,
     }));
     try {
       await handshake(client);
@@ -323,12 +322,11 @@ describe('ARCH-SHORT host-subscription-cli-wire §6', () => {
       eq(explained.ok, false);
       eq(explained.code, 'subscription_cannot_pay');
       eq(seen.length, 1);
-      eq(seen[0].path, '/v1/messages');
-      eq(seen[0].apiKey, OAUTH);
-      eq(seen[0].auth, '');
+      eq(seen[0].path, '/v1/chat/completions');
+      eq(seen[0].auth, 'Bearer ' + OAUTH);
       ok(seen[0].body.includes(SENTENCE));
-      const claude = loadTransport().providers.find((row) => row.id === 'claude');
-      eq(JSON.parse(seen[0].body).model, claude.defaultModel);
+      const openai = loadTransport().providers.find((row) => row.id === 'openai');
+      eq(JSON.parse(seen[0].body).model, openai.defaultModel);
 
       const captured = receiptOf(await client.request('tools/call', {
         name: 'capture_to_study', arguments: { text: SENTENCE },
@@ -346,8 +344,8 @@ describe('ARCH-SHORT host-subscription-cli-wire §6', () => {
       const lines = quotaLines(quotaFile);
       eq(lines.length, 1);
       eq(lines[0].kind, 'host_subscription');
-      eq(lines[0].via, 'ANTHROPIC_AUTH_TOKEN');
-      eq(lines[0].provider, 'anthropic');
+      eq(lines[0].via, 'OPENAI_ACCESS_TOKEN');
+      eq(lines[0].provider, 'openai');
       eq(lines[0].code, 'subscription_cannot_pay');
       noSecret(JSON.stringify({ explained, captured, live, lines }), 'E3');
 
@@ -355,7 +353,6 @@ describe('ARCH-SHORT host-subscription-cli-wire §6', () => {
         'agent/hosts/README.md',
         'agent/hosts/codex/README.md',
         'agent/hosts/dsh/README.md',
-        'agent/hosts/claude-code/skills/belliedmonkey/SKILL.md',
         'agent/hosts/dsh/skills/belliedmonkey/SKILL.md',
       ];
       for (let i = 0; i < docs.length; i++) {
@@ -487,7 +484,6 @@ describe('ARCH-SHORT host-subscription-cli-wire §6', () => {
       'agent/hosts/README.md',
       'agent/hosts/codex/README.md',
       'agent/hosts/dsh/README.md',
-      'agent/hosts/claude-code/skills/belliedmonkey/SKILL.md',
       'agent/hosts/dsh/skills/belliedmonkey/SKILL.md',
     ];
     for (let i = 0; i < docs.length; i++) {

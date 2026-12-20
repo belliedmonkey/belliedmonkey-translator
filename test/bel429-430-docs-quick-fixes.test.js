@@ -28,7 +28,6 @@ function loadTranslationApi(program, providers) {
     MT_PROVIDERS: providers || [
       { id: 'deepseek', type: 'chat-compat', needsKey: true, defaultEndpoint: 'https://api.deepseek.com/v1/chat/completions', defaultModel: 'deepseek-v4-flash', vision: false },
       { id: 'custom_chat', type: 'chat-compat', needsKey: true, defaultEndpoint: null, defaultModel: '' },
-      { id: 'custom_msg', type: 'messages-compat', needsKey: true, defaultEndpoint: null, defaultModel: '' },
     ],
     MT_MODEL_PARAMS: [],
   };
@@ -231,7 +230,6 @@ describe('PROD-Q1-02 (P0) — TranslationAPI truncation guard & MTExt.translate 
   test('TranslationAPI.translate rejects non-empty output when finish_reason=length / stop_reason=max_tokens / status=incomplete (non-retryable, not cached)', async () => {
     const truncatedPayloads = [
       { name: 'chat-compat length', provider: 'deepseek', url: '', body: { choices: [{ message: { content: 'Partial translated text...' }, finish_reason: 'length' }] } },
-      { name: 'messages-compat max_tokens', provider: 'custom_msg', url: 'https://gw.example/v1/messages', body: { content: [{ type: 'text', text: 'Partial messages text...' }], stop_reason: 'max_tokens' } },
       { name: 'responses-compat incomplete', provider: 'custom_chat', url: 'https://gw.example/v1/responses', body: { status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' }, output_text: 'Partial responses text...' } },
     ];
     for (const tc of truncatedPayloads) {
@@ -483,7 +481,6 @@ describe('PROD-D2-02 (P1) — EngineState.visionOf model-level support & China D
     eq(ES.visionOf('grant', 'qwen3.5-ocr'), false, 'free credit must NEVER allow vision even with OCR model name');
     eq(ES.visionOf('grant', 'qwen3-vl-plus'), false);
     eq(ES.visionOf('google', 'qwen3.5-ocr'), false, 'non-chat-compat google must NEVER allow vision');
-    eq(ES.visionOf('custom_msg', 'qwen3-vl-plus'), null, 'messages-compat must NOT be upgraded to true by model name');
   });
 
   test('engine-state.js is 100% China compliance gate clean (0 forbidden brand hits)', () => {

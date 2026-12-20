@@ -31,7 +31,7 @@ from onnxconverter_common import float16 as occ_float16
 from onnxruntime.quantization import QuantType, quantize_dynamic
 
 REPO_ROOT = pathlib.Path("/Users/belliedmonkey/mobiletranslator")
-ECAPA_CODE_DIR = REPO_ROOT / ".claude/worktrees/bel449-no-sa-design/eval/colab/ecapa_lid"
+ECAPA_CODE_DIR = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ECAPA_CODE_DIR))
 
 from ecapa_frontend import compute_fbank_swift_exact  # noqa: E402

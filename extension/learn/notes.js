@@ -53,14 +53,14 @@ var LearnNotes = (() => {
     // 走中继 —— 那条路本来就通，不需要在选择器里再出现一次。而它出现在选择器里，
     // 就是一个没有 key 可填、选了必然 401 的选项。
     return list.filter((p) => !p.grantOnly
-      && (p.type === 'chat-compat' || p.type === 'messages-compat'));
+      && p.type === 'chat-compat');
   }
 
   // Chat-capable AND keyed. `google` is excluded by type, not by name — the registry
   // stays the single place that knows what each engine is.
   function capable() {
     const p = providerInfo();
-    return !!(p && (p.type === 'chat-compat' || p.type === 'messages-compat') && cfg.apiKey);
+    return !!(p && p.type === 'chat-compat' && cfg.apiKey);
   }
 
   // Prompt contract version, stored on every cached note. Bump ONLY when a prompt

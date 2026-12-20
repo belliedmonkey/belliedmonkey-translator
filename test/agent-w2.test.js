@@ -108,7 +108,7 @@ describe('agent W1 parse + confirm + receipt', () => {
   });
 
   test('anon card has no assistant allow; caller display name is not an id', () => {
-    const anon = confirm.buildConfirmCard('start_live_subtitles', { caller: 'Claude' });
+    const anon = confirm.buildConfirmCard('start_live_subtitles', { caller: 'Codex' });
     eq(anon.assistantAllow, null);
     eq(anon.title, '确认调用');
     eq(anon.primary, '允许这一次');
@@ -244,7 +244,7 @@ describe('agent W1 parse + confirm + receipt', () => {
   test('deeplink session asks confirm before the port, anon card stays anon', async () => {
     const seen = [];
     let card = null;
-    const receipt = await session.handleAgentUrl('belliedmonkey://agent/v1/start_live_subtitles?caller=Claude', {
+    const receipt = await session.handleAgentUrl('belliedmonkey://agent/v1/start_live_subtitles?caller=Codex', {
       hostConnected: true,
       readiness: { login: true, packs: true, os: true, mic: true },
       ports: { enterSubtitle() { seen.push('enter'); return { ok: true }; } },
@@ -407,15 +407,15 @@ describe('BEL-104 appendix cards and host key', () => {
       scheme: 'belliedmonkey',
       sourceFallback: 'mcp',
       hostConnected: true,
-      env: { ANTHROPIC_API_KEY: SECRET },
+      env: { OPENAI_API_KEY: SECRET },
       readiness: { login: false, engine: false, packs: true, os: true, mic: true, grant: false, byok: false },
       confirmed: { allow: true },
       ports: { enterSubtitle(req) { seen = req; return { ok: true }; } },
     });
     eq(out.receipt.code, 'ok');
     eq(seen.auth.kind, 'host_key');
-    eq(seen.auth.via, 'ANTHROPIC_API_KEY');
-    eq(seen.auth.host, 'claude-code');
+    eq(seen.auth.via, 'OPENAI_API_KEY');
+    eq(seen.auth.host, 'codex');
     ok(!JSON.stringify(out.receipt).includes(SECRET));
     ok(!JSON.stringify(seen).includes(SECRET));
   });
@@ -472,7 +472,7 @@ describe('BEL-104 appendix cards and host key', () => {
       scheme: 'belliedmonkey',
       sourceFallback: 'mcp',
       hostConnected: true,
-      env: { ANTHROPIC_API_KEY: '   ' },
+      env: { OPENAI_API_KEY: '   ' },
       readiness: { login: false, engine: false, grant: false, byok: false, packs: true, os: true, mic: true },
       confirmed: { allow: true },
       ports: { enterSubtitle() { calls++; return { ok: true }; } },
@@ -752,7 +752,7 @@ describe('agent W2 stdio MCP', () => {
       };
       const call = await c.request('tools/call', {
         name: 'start_live_subtitles',
-        arguments: { confirmed: true, caller: 'Claude', video_lang: 'en' },
+        arguments: { confirmed: true, caller: 'Codex', video_lang: 'en' },
       });
       const rec = receiptOf(call);
       eq(rec.code, 'ok');
@@ -769,7 +769,7 @@ describe('agent W2 stdio MCP', () => {
       ok(!fs.readFileSync(log, 'utf8').includes('startMic'));
       const grants = JSON.parse(fs.readFileSync(path.join(home, 'grants.json'), 'utf8'));
       eq(grants.device['start_live_subtitles'], true);
-      eq(grants.assistants['Claude'], undefined);
+      eq(grants.assistants['Codex'], undefined);
 
       c.onServerRequest = () => { askedAgain = true; };
       const again = await c.request('tools/call', { name: 'start_live_subtitles', arguments: {} });

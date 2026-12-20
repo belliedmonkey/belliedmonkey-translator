@@ -1,6 +1,6 @@
 // test/i18n-parity.test.js — 11 份 messages.json 必须是同一个键集。
 //
-// 为什么现在才有这道门：在此之前，「加 UI 文案要改 11 个文件」靠的是 CLAUDE.md 里的
+// 为什么现在才有这道门：在此之前，「加 UI 文案要改 11 个文件」靠的是 AGENTS.md 里的
 // 一句提醒和人的记性。仓库自己对这种安排有一句话——**a list a human must remember to
 // extend is not a gate, it is a wish**（domain-design §7 的注册表论证）。而漏掉的代价
 // 不是报错：`chrome.i18n.getMessage` 对不存在的键返回空字符串，所以漏一份 locale 的

@@ -16,7 +16,7 @@ BelliedMonkey Translator shows the original paragraph with its translation right
 and adds dual subtitles to YouTube and any video or podcast with a transcript. The iPhone, iPad
 and Mac app adds Live Subtitles for whatever the device is playing and a live conversation
 interpreter. Sentences you actually read can become spaced-repetition cards. Free and GPL-3.0; Google translation works
-with no key, or bring your own OpenAI / Claude / DeepSeek / GLM key (an optional $0.20 free credit
+with no key, or bring your own OpenAI / DeepSeek / GLM / Qwen key (an optional $0.20 free credit
 after sign-in). No account required, no server of the author's in the translation path with your
 own key; only anonymous usage events, with a switch to turn them off. iPhone, iPad, Mac (app +
 Safari), Chrome, Firefox.

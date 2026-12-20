@@ -32,13 +32,13 @@
 | 2026-10-06 | belliedmonkey | **双语定稿仲裁**（真机 94 号中泰「说中文转成泰文」追根）：①删掉会话级 `needDictation` 全量降级，每种语言各按 `mtTranscriberFor` 选引擎、同一个 `SpeechAnalyzer` 混装两种模块（拿回 zh 的置信度）；②新增跨语言定稿仲裁：final 到达先扣 W ms（600 ms），**两片文字系不同**才仲裁、按**三档**（高置信＝可信 / 已知低置信＝可疑 / 无置信 Dictation＝中性）定去留，同档都放行；③两边都只能用 Dictation 的语言对（th↔ru）没有置信度可比，是已知缺口、退化为都放行；④门限 T 与窗口 W 待 §0.5 判分台在真机录音上校准。新增 §9.6.1.2。第一批（文字系补全 + 切句器绝对上限 + 诊断 sidecar 竞态）已先行落地（#570）。 | **已评审通过（2026-10-06，用户：「都同意 都通过」）** —— 实现：`speech-bridge.swift` 每语言各选引擎，`listen-core.js` 的 `makeFinalArbiter`/`arbScore`，`listen-model.js` final 分支 + `closeSocket` flushAll |
 | 2026-09-30（**提案 · 待人评审**） | belliedmonkey | **命令行宿主（CLI）**（用户提议）：新增第三个宿主，复用同一份传输字节（Node 垫片；`build/cli-bundle.js`）与同一套学习层纯逻辑（`LearnModel`/`LearnScheduler`/`LearnChunk`，**不用 `LearnStore`**）。翻译面：文本 / 文档(pdf·docx·txt·md) / 批量 / 本地字幕(VTT·SRT)；复习面：只读 `plan` + 交互式 `review`（打分 → `applyReview` → `recordReview`）。语料三条来源：导入/导出 `.mtlearn`、翻译时按句采集、登录后经 §8 同步。v1 不发遥测、不接免费额度中继。新增 §9.10；domain-design §2.7 + §6 + §7 + §8；interaction-spec「命令行」；verification-spec 矩阵第 11 行 + §3.1.13；telemetry-design §2 | **已评审通过（2026-09-30，用户评审 PR #509）** |
 | 2026-09-22 | belliedmonkey | **后端换了：主库跟着第一个登录的人走**（§8.4.3 新增一节）。中国版 1.15.0 切境内后端时模拟器实测：老用户用同一邮箱在境内重登，境内 userId ≠ 东京 userId，被判「另一个账号」给了空库，本机 4660 张卡永久看不见。用户裁定「留在本机并上传到国内」。规则：主库归属 = (userId, 认领时的后端)；后端不同 ⇒ 这次登录的人接管主库并整库上传（ownerGate 清同步账与 syncedAt / viaSync）；旧后端签的会话不许认领 / 接管；国际版（无 previousUrl）行为逐字不变。代码 2f84ded。 | **通过（2026-09-22，用户：「设计文档没问题」）** |
-| 2026-09-22（待人评审） | belliedmonkey | **引导屏序重排 + 额度发放三件**（由 2026-09-21/22 的线上读数驱动）。用户当日已裁定：① 登录从 App 引导第 5 屏**提到第 2 屏** ② 登录之后**自动**领额度、不再问 ③ 扩展引导第 3 屏（采集，默认已开）**砍掉** ④ 中国版**也给免费额度**，模型走**通义千问** ⑤ 中继按**方案 C**（身份走现有后端、只传令牌不含原文；**原文只走境内中继 → 千问，一步不出境**）。交互稿：https://claude.ai/artifact/PTAr3ymseUw7s1sKvUX7Kf （3 页 13 板）。本行涉及**额度发放规则**与**跨境路径**，按 `AGENTS.md` 规则 2/4 与治理条属领域设计改动 ⇒ 先出本提案（§8.10.1）过评审，代码不先走。 |
-| 2026-09-19 | belliedmonkey | **系统翻译（iPhone「默认翻译 App」）+ 快速翻译（Mac 划词 / 输入 / 截图）**（用户提议，App 专属）。用户已裁定：Mac 第一版含截图翻译；Mac 取词分层（默认零权限 = 服务菜单 +「翻译剪贴板」热键，「增强取词」默认关、打开才申请权限并原样还原剪贴板）；两个面翻过的句子**都进复习库**；先交互稿 → 两个尖刺 → 文档 → 代码。交互画布用户已点头（https://claude.ai/artifact/8MhQaLV87tzgoG13GBaUpb ，12 条裁定「按默认」，工作文件 `design/system-translate/`）；两个尖刺 T1 / T2 已量完、两面都无阻断项（读数 `.local/spike/READINGS.md`）。本次改动：domain-design §2.6（第六种来源「交来的文字」）+ §5 作用域 + §8 收窄 + §9.2 第六挂点 + §9.3 收件箱不是第二座桥；本文 §8（密钥镜像 = Keychain 迁移第 1 步）、新 §9.9、§10 新 **Gate J**、§12 五条；telemetry-design §3.5（`translate_ok.kind` 加 `quick`）；interaction-spec 两节；verification-spec 矩阵第 9、10 行；release-checklist Gate J | **通过（2026-09-19，用户评审 PR #331；五个重点判断全部按原文）** |
+| 2026-09-22（待人评审） | belliedmonkey | **引导屏序重排 + 额度发放三件**（由 2026-09-21/22 的线上读数驱动）。用户当日已裁定：① 登录从 App 引导第 5 屏**提到第 2 屏** ② 登录之后**自动**领额度、不再问 ③ 扩展引导第 3 屏（采集，默认已开）**砍掉** ④ 中国版**也给免费额度**，模型走**通义千问** ⑤ 中继按**方案 C**（身份走现有后端、只传令牌不含原文；**原文只走境内中继 → 千问，一步不出境**）。交互稿（本地存档，3 页 13 板）。本行涉及**额度发放规则**与**跨境路径**，按 `AGENTS.md` 规则 2/4 与治理条属领域设计改动 ⇒ 先出本提案（§8.10.1）过评审，代码不先走。 |
+| 2026-09-19 | belliedmonkey | **系统翻译（iPhone「默认翻译 App」）+ 快速翻译（Mac 划词 / 输入 / 截图）**（用户提议，App 专属）。用户已裁定：Mac 第一版含截图翻译；Mac 取词分层（默认零权限 = 服务菜单 +「翻译剪贴板」热键，「增强取词」默认关、打开才申请权限并原样还原剪贴板）；两个面翻过的句子**都进复习库**；先交互稿 → 两个尖刺 → 文档 → 代码。交互画布用户已点头（12 条裁定「按默认」，工作文件 `design/system-translate/`）；两个尖刺 T1 / T2 已量完、两面都无阻断项（读数 `.local/spike/READINGS.md`）。本次改动：domain-design §2.6（第六种来源「交来的文字」）+ §5 作用域 + §8 收窄 + §9.2 第六挂点 + §9.3 收件箱不是第二座桥；本文 §8（密钥镜像 = Keychain 迁移第 1 步）、新 §9.9、§10 新 **Gate J**、§12 五条；telemetry-design §3.5（`translate_ok.kind` 加 `quick`）；interaction-spec 两节；verification-spec 矩阵第 9、10 行；release-checklist Gate J | **通过（2026-09-19，用户评审 PR #331；五个重点判断全部按原文）** |
 | 2026-09-19 | belliedmonkey | **Gate J 拆成 J-1（Mac 快速翻译，随 1.13.0）与 J-2（iPhone 系统翻译，随 iPhone 线 I-8）**。用户同日裁定：Mac 先发、版本号 1.13.0、中国版带上。原稿把两个面写成同一段隐私说明、同一版出货；Mac 线 M-1…M-7 已全部合入 main，iPhone 线未动 —— 隐私文案必须与那一版真的有的功能逐字对得上，所以 J-1 只说 Mac，J-2 出货时**新增一段**、不改 J-1 的口。J-1 的段落比原稿多两句落地后才说得准的细节（截图不保存；增强取词只在按下快捷键的那一刻替你按一次 ⌘C 并恢复剪贴板）；键名以落地后的为准（原稿表里的 `quick_enh_does` / `quick_shot_pre` 是拟名）；审核备注从一条扩到三条；`build.js` 的耦合判据各自独立。本次改动：§10 Gate J、§12、`release-checklist.md` Gate 表。docs-only。 | **通过（2026-09-19，用户评审 PR #342；四处重点全部按原文）** |
 | 2026-09-17（晚，待人评审） | belliedmonkey | **离线朗读模型的下载地址改为后端配置表决定**（用户提议「地址存入数据库，每次从数据库获取，以后地址不能用了还可以换」）。清单 `app/device-models.config.js` 继续钉 **sha256 与 size**（服务器只能说「去哪下」，不能说「下什么」——换了文件过不了校验照旧丢），`url` 变成兜底默认值；表里每个文件放**默认 + 备用**两个地址；客户端：没缓存先问服务器，有缓存先探可用性、可用直下、不可用重新问，新默认也不可用才用当次的备用（备用不缓存），服务器连不上才回清单。动因：09-17 真机实测境内拉不动 GitHub，换托管每次都要发版；同日建了两处我们自己的托管：ModelScope `belliedmonkey/belliedmonkey-device-models`（真机 18.7 MB/s，中国版默认）与 Hugging Face 同名仓库（经 hf-mirror ≈580 KB/s，备选）；Supabase 公开桶也可用但按流量计费，只作最后备选。不进包（用户同日收回「存包」：不同语言要不同模型）。§9.6.1 新增 §9.6.1.1；§10 Gate H 隐私文案补一句。 | 待评审 |
-| 2026-09-17 | belliedmonkey | **设置体验重设计**（用户提议，App + 扩展）：① 实时转写**固定为设备内置**（SpeechAnalyzer，iOS 26 / macOS 26），云端实时条目的 `live*` 字段与 `device` STT 注册表条目一并删除 —— 转写从此只剩整段转写一个槽，没有第二把 key、没有一键卡「实时转写（可选）」格；② 系统要求只管对话 · 实时字幕，App 与扩展下限仍 iOS 16.4 / macOS 13.3；③ 对话语言只列本机识别器支持的语种（设备报出）；④ 说题不接本机（§9.4 悬案关闭）；⑤ 设置页按用途分四节（引擎与密钥 / 功能 / 账号与数据 / 关于），「快速 / 详细」只管第一节，控件只搬不改 id；⑥ 朗读卡加「离线模型」行五态，四处首播统一走同一个下载入口（今天只有对话开始那一步会下载，设置试听 / 复习 ▶ 静默失败为 `blocked`）；⑦ 对话块加「识别语言包」行；`subtitleVideoLang` 进设置页。画布用户已点头：https://claude.ai/artifact/7QC3NQBgtto5SrH3tceYTo（工作文件 `design/settings-ia/`） | **待评审（本 PR，docs-only）** —— 见 §9.1.1 / §9.4 / §9.6 门控 / §9.8 / §12；domain-design §2.4、§7，interaction-spec「实时转写（可选）」退役 + 新节「设置页信息架构」，telemetry §3.3.3，verification-spec §1.0 表注、§3.1.4、§3.1.5 同 PR 修订 |
+| 2026-09-17 | belliedmonkey | **设置体验重设计**（用户提议，App + 扩展）：① 实时转写**固定为设备内置**（SpeechAnalyzer，iOS 26 / macOS 26），云端实时条目的 `live*` 字段与 `device` STT 注册表条目一并删除 —— 转写从此只剩整段转写一个槽，没有第二把 key、没有一键卡「实时转写（可选）」格；② 系统要求只管对话 · 实时字幕，App 与扩展下限仍 iOS 16.4 / macOS 13.3；③ 对话语言只列本机识别器支持的语种（设备报出）；④ 说题不接本机（§9.4 悬案关闭）；⑤ 设置页按用途分四节（引擎与密钥 / 功能 / 账号与数据 / 关于），「快速 / 详细」只管第一节，控件只搬不改 id；⑥ 朗读卡加「离线模型」行五态，四处首播统一走同一个下载入口（今天只有对话开始那一步会下载，设置试听 / 复习 ▶ 静默失败为 `blocked`）；⑦ 对话块加「识别语言包」行；`subtitleVideoLang` 进设置页。画布用户已点头（工作文件 `design/settings-ia/`） | **待评审（本 PR，docs-only）** —— 见 §9.1.1 / §9.4 / §9.6 门控 / §9.8 / §12；domain-design §2.4、§7，interaction-spec「实时转写（可选）」退役 + 新节「设置页信息架构」，telemetry §3.3.3，verification-spec §1.0 表注、§3.1.4、§3.1.5 同 PR 修订 |
 | 2026-09-15 | belliedmonkey | iPhone「实时字幕」画中画小窗点 ✕ **改为暂停听**（原 2026-09-13 画布 v5「✕ 关小窗不停止听译」）：用户问「关掉画中画以后是不是录音就结束了」—— 关掉后屏幕上已看不到任何字幕，麦克风却还在听、云端转写还在计费，只剩系统的橙色麦克风点提示。给了 A 维持 / B 暂停 / C 结束三个选项，用户选 B。§9.8 协议补充决定（三）19 加修订；Mac 不受影响（条上 ✕ 本来就是结束） | 待评审 |
-| 2026-09-13 | belliedmonkey | 「实时字幕」（用户提议，App 专属）：App 直接听这台设备**正在播放的声音**，给扩展在 Safari 上抓不到的视频（MSE / HLS）配双语字幕 —— 与对话·实时听译**同一条管线**，只是单向、不朗读、显示在 App 窗口之外。Mac：Core Audio process tap（macOS 14.4+）+ 置顶悬浮字幕条；iPhone 一期：后台麦克风听外放 + 画中画悬浮字幕窗（09-13 晚用户看真机后改选，取代灵动岛 / 锁屏卡）；iPhone 二期：屏幕录制广播扩展（戴耳机可用，一期发版后另开）。交互画布用户已点头（https://claude.ai/code/artifact/40723584-a674-418b-ae71-cac6fab7cb19，工作文件 `design/live-subtitles/`）。新 Gate I | **待评审（本 PR，docs-only）** —— 见 §9.8 / §10 Gate I / §12；domain-design §2.4 规则 8、§2.4 规则 4 注、§5.3 第五例、§8，interaction-spec「实时字幕」，verification-spec §2.4 表与 M26–M32，learn-regression M26–M32。**两处已裁定（用户 2026-09-13：「进复习。加一句。」）**：①字幕句子进复习 —— 默认开、单独开关「字幕进复习」、沿用 `k:'conv'` 加 `mode:'subtitle'` ②Safari 扩展遇流媒体停下时，停机提示后**加一句**指向 App 的「实时字幕」（domain-design §2.4 规则 4 注、interaction-spec「AI 转写字幕」停机表） |
+| 2026-09-13 | belliedmonkey | 「实时字幕」（用户提议，App 专属）：App 直接听这台设备**正在播放的声音**，给扩展在 Safari 上抓不到的视频（MSE / HLS）配双语字幕 —— 与对话·实时听译**同一条管线**，只是单向、不朗读、显示在 App 窗口之外。Mac：Core Audio process tap（macOS 14.4+）+ 置顶悬浮字幕条；iPhone 一期：后台麦克风听外放 + 画中画悬浮字幕窗（09-13 晚用户看真机后改选，取代灵动岛 / 锁屏卡）；iPhone 二期：屏幕录制广播扩展（戴耳机可用，一期发版后另开）。交互画布用户已点头（工作文件 `design/live-subtitles/`）。新 Gate I | **待评审（本 PR，docs-only）** —— 见 §9.8 / §10 Gate I / §12；domain-design §2.4 规则 8、§2.4 规则 4 注、§5.3 第五例、§8，interaction-spec「实时字幕」，verification-spec §2.4 表与 M26–M32，learn-regression M26–M32。**两处已裁定（用户 2026-09-13：「进复习。加一句。」）**：①字幕句子进复习 —— 默认开、单独开关「字幕进复习」、沿用 `k:'conv'` 加 `mode:'subtitle'` ②Safari 扩展遇流媒体停下时，停机提示后**加一句**指向 App 的「实时字幕」（domain-design §2.4 规则 4 注、interaction-spec「AI 转写字幕」停机表） |
 | 2026-09-12 | belliedmonkey | 对话模式的**本机转写 + 远程修正 + 本地朗读**（用户提议，App 专属）：SpeechAnalyzer（iOS 26 / macOS 26 起，每语言一路）快速吐字 + 我们自己的静音检测主动收口 → 按标点切句 → **一次**远程调用返回「修正后原文 + 译文」→ Piper 本地 TTS 朗读；注册表加 `device` STT / `device` TTS 两条本机条目（只在 App 下拉出现，rule-10 门不改）；旧系统入口灰 + 具名；新 Gate H。真机尖刺（Mac + iPhone 14 Pro）读数在 `.local/spike/READINGS.md` | **待评审（本 PR，D1 docs-only）** —— 见 §9.1「`device` 条目」/ §9.4 / §9.6 门控 / §9.6.1 / §10 Gate H / §11 / §12；domain-design、interaction-spec、verification-spec 同 PR 各自修订。**待裁定两处**：①本机转写要不要也接进「说」题型（第一版不接，§9.4）；②「朗读期间静音 analyzer 输入」那道可选闸要不要做成设置项（默认不做，§9.6 回声段）—— **2026-09-13 裁定：常开、不做设置项**（§9.6 回声段追加） |
 | 2026-09-11 | belliedmonkey | 文档翻译（用户提议，扩展与 App 两端）：上传 PDF / Word / 图片，**打开一页翻一页**、并发走既有传输队列、不一次性翻整份；译文进学习语料但**限量**（每页 ≤ 10 句、每份 ≤ 100 句，用户裁定）；新来源类别「文档」与新 anchor kind `doc`；图片与扫描页发用户自配的多模态引擎识别；文档与译文存独立 IDB 不同步；新 Gate G。domain-design §2 第四种来源 + §2.5 + §8 收窄 | **已评审（2026-09-11，#235 合入）**；实现 D1 #237 / D2 #238 / D3 #239 / D4 #240 / D5 #241，Gate G 落点随 D6 —— 见 §9.7 / §10 Gate G / §11 / §12，domain-design §2.5，interaction-spec「文档翻译」，telemetry §3 |
 | 2026-08-04 | belliedmonkey | 记忆层 V1 + TTS + V3 同步（`feat/learn-tts`, PR #71） | 通过，附 4 项修订（见下） |
@@ -1539,7 +1539,7 @@ App 审核要求提供 username+password 演示账号，而纯 OTP 流程给不�
 
 - 内容脚本**只取 `code` 与 `state` 两个查询参数**，不读响应体、不发任何请求；
 - 兑换只发生在扩展页（设置页），**不经 background** —— Safari iOS 锁屏后 service
-  worker 永久 undefined，`chrome.runtime.sendMessage` 会静默失败（CLAUDE.md 头号约束）；
+  worker 永久 undefined，`chrome.runtime.sendMessage` 会静默失败（AGENTS.md 头号约束）；
 - `state` 不符即整条流程停住，且不发网络请求。
 
 **会话仍然永不跨界。** 这里放宽的是「一张换不出东西的票」，与 `userId` 同级；
@@ -2059,7 +2059,7 @@ App 里读到「同步完成，但服务器上还没有内容」，而他什么�
 
 ### 8.10 免费额度 — 每个登录用户 0.2 美元，经我们的服务端中继（2026-09-08，用户裁定）
 
-交互稿：https://claude.ai/code/artifact/03de6027-eeb8-4562-b008-425669449b79 （12 块画板：10 个表面 × 13 种状态，
+交互稿（本地存档，12 块画板：10 个表面 × 13 种状态，
 文案清单，五个裁定）。上位规约：`AGENTS.md` 规则 2 / 3 / 4 / 8 / 11 的 2026-09-08 注；§2.1 的
 「有界的免费样品」例外。
 
@@ -2184,7 +2184,7 @@ Lighthouse 三件外部事（§8.4.1.2）；用东京的中继就是把中国用
 > （端点在 relayUrl、模型取 qwen 的中国区默认值）；合规门改写到 `build/china-gate.js`（纯函数 +
 > `test/china-gate.test.js`，见下「要改的门禁」）；`bt-relay` 加 `UPSTREAM=dashscope` 与 `CLAIM_PROXY`
 > （不设时行为不变）；`grant.js` / `quick-setup.js` 接受只有翻译一槽的平台。部署契约与翻开关前的
-> 回读在 `deploy/china-relay/README.md`。交互稿：https://claude.ai/artifact/PTAr3ymseUw7s1sKvUX7Kf
+> 回读在 `deploy/china-relay/README.md`。交互稿（本地存档）
 
 **读数（2026-09-21/22；口径：只从 2026-09-05 起收 · 中国版一条不发 · 我们自己的机器也在
 里面 · `install_id` 按宿主分，两个面不能 join）**
@@ -2589,7 +2589,7 @@ Supabase 公开桶 `device-models` 也传了同一份，按流量计费（Pro 25
 不进掌握标准（§5.2、§11 的边界都不动）。
 
 - **能力门控，同 domain-design §5.3 规则 1。** 只有 chat 类引擎（`MT_PROVIDERS`
-  中 `type` 为 `chat-compat` / `messages-compat`）能做这件事；免费 Google 通道是
+  中 `type` 为 `chat-compat`）能做这件事；免费 Google 通道是
   翻译 API，做不了。没配可用引擎时**整个入口不渲染**——能力缺失 = 功能不存在，
   不是灰按钮加解释。
 - **「至多一次」是按设备算的（2026-08-23 评审裁定，写明既有的隐含语义）。** 所有派生物
@@ -3257,7 +3257,7 @@ target，于是**整体跳过** —— 而「跳过」的表现是「中国版�
 **语言**判断是谁说的，译成另一种语言，译文**自动朗读**。显示与扩展直播双显同型：上半块是
 **当下**（逐词原文 + 边说边译的临时译文），下半块是**整句定稿历史**（原文 + 整句译文，可加星）。
 *(2026-09-08 改：原来是「按住我说」的推挽式，见 §12。)* 设计稿：
-https://claude.ai/code/artifact/36a2cded-50a7-4713-a854-d5bdf327e40f 。
+（本地设计稿已归档）。
 
 **App 专属**，理由与播客模式同一条：它要一个能在锁屏后继续录音的音频会话，而 Safari
 扩展页没有任何会话可言（§9.5 开头）。iPhone 优先，macOS App 同步做（用户 09-06 裁定）。
@@ -4150,7 +4150,7 @@ macOS 26 ⇒ 不冲突。
 ### 图片与扫描页：两步，走用户的多模态引擎
 
 - 注册表加 `vision` 布尔（`build/providers.config.js`，§7 单一登记处）：该引擎的默认模型接受
-  `image_url` 内容块（第一版只做 `chat-compat` 形状；`messages-compat` 与其它形状回
+  `image_url` 内容块（第一版只做 `chat-compat` 形状；其它形状回
   `vision_unsupported`）。不支持 ⇒ 段位显示「当前引擎不支持识别图片 · 去设置换模型 →」且
   **0 次请求**；未知（自定义端点）⇒ 试发一次，400 且报文含 image ⇒ 同一句话并记住不再重发。
 - OCR 提示词只要原文（逐字、按阅读顺序、段落间空行、不翻译不解释）；结果存 `pages.ocr`，
@@ -4179,7 +4179,7 @@ macOS 26 ⇒ 不冲突。
 ## 9.8 实时字幕 (live subtitles) — App 专属（2026-09-13）
 
 用户原话（2026-09-13）：「mac app 是不是可以用相同的实时听译架构解决浏览器扩展端实时字幕的问题，只是最后不播放声音而已。手机扩展端的实时听译也可以这么解决？用手机 app 在后台听译？」
-用户裁定：Mac 用 **App 自己的置顶悬浮字幕条**（不做 App → 扩展通道）；iPhone **两期都做，先麦克风**；iPhone 字幕原定 **灵动岛 + 锁屏卡**（不做画中画），**同日 20:10 用户看真机后改为画中画悬浮字幕窗**（见本节 S6 / S7 读数）。交互画布已点头：https://claude.ai/code/artifact/40723584-a674-418b-ae71-cac6fab7cb19（工作文件 `design/live-subtitles/`，3 页 31 张；画板编号在 interaction-spec「实时字幕」里引用）。
+用户裁定：Mac 用 **App 自己的置顶悬浮字幕条**（不做 App → 扩展通道）；iPhone **两期都做，先麦克风**；iPhone 字幕原定 **灵动岛 + 锁屏卡**（不做画中画），**同日 20:10 用户看真机后改为画中画悬浮字幕窗**（见本节 S6 / S7 读数）。交互画布已点头（工作文件 `design/live-subtitles/`，3 页 31 张；画板编号在 interaction-spec「实时字幕」里引用）。
 
 **为什么要有它。** domain-design §2.4 规则 4：Safari 对 MSE（`blob:`）恒静音、HLS 清单具名停（verification-spec §2.4 表，2026-09-07/08 实测），扩展在 Safari 上只剩文件档，而用户最想要字幕的 YouTube / Twitch / X 全在外面。这在网页里修不了；App 不经过网页。
 

@@ -13,7 +13,7 @@ AI Mode 用的是同一套排名系统**。页面先得被索引、能出摘要�
   = GEO。
 - **`llms.txt` 不是引用杠杆**：Google 明说「忽略它」；SE Ranking 30 万域研究里最常被 AI 引用的 50 个域只有
   1 个有它；AI 爬虫流量 0.1% 打到它（OtterlyAI 日志）。**但对开发者工具类站点它有真实用途** —— Cursor /
-  Claude Code 这类编码代理会读。我们保留并维护它（它是全站写得最好的一份文本），**不再往上投入**，也不在任何
+  主流编码代理会读。我们保留并维护它（它是全站写得最好的一份文本），**不再往上投入**，也不在任何
   文案里把它当成「做了 GEO」的证据。
 - **品牌提及 > 反链**（Ahrefs 2025-12，7.5 万品牌）：YouTube 提及相关性 0.737 最强，Reddit / Wikipedia 高，
   域评级只有 0.266；**只有 11% 的域同时被 ChatGPT 与 AIO 引用**。分类型问题（"best … for Safari iPhone"）
@@ -73,7 +73,6 @@ Translate 的「Suggest alternative」）→ Show HN → Reddit r/languagelearni
 
 ## 6. 学习来源（2026-09-10 从 GitHub 最火的 SEO/GEO skill 里取的方法，未安装任何一个）
 
-`AgriciDaniel/claude-seo`（16.5k★，GEO=SEO 基本功、llms.txt 证据档、schema 退役表）·
-`zubair-trabzada/geo-seo-claude`（10.3k★，引用性/品牌提及/E-E-A-T/技术/结构化/平台 = 25/20/20/15/10/10）·
+开源 SEO/GEO 指南（GEO=SEO 基本功、llms.txt 证据档、schema 退役表；引用性/品牌提及/E-E-A-T/技术/结构化/平台 = 25/20/20/15/10/10）·
 `JeffLi1993/seo-audit-skill`（Script + LLM 两层，本文的结构就来自它）· `yaojingang/GEOHub`（证据受限、诚实标缺失）·
 `RankSpotAI/awesome-seo-agent-skills`（点名 hreflang / 国际化几乎没人做 —— 我们有 11 套语言页，是优势）。

@@ -10,12 +10,9 @@ const ROOT = path.join(__dirname, '..');
 const contract = require('../agent/contract');
 const copy = require('../agent/copy');
 
-const LAUNCHER = path.join(ROOT, 'agent/hosts/claude-code/stdio.js');
-const SKILL = path.join(ROOT, 'agent/hosts/claude-code/skills/belliedmonkey/SKILL.md');
+const LAUNCHER = path.join(ROOT, 'agent/hosts/codex/stdio.js');
 const HOSTS_README = path.join(ROOT, 'agent/hosts/README.md');
 const CODEX_README = path.join(ROOT, 'agent/hosts/codex/README.md');
-const CLAUDE_MCP = path.join(ROOT, 'agent/hosts/claude-code/.mcp.json');
-const PLUGIN = path.join(ROOT, 'agent/hosts/claude-code/.claude-plugin/plugin.json');
 const CODEX_TOML = path.join(ROOT, '.codex/config.toml');
 
 const HONEST = [
@@ -94,27 +91,12 @@ function client(script) {
   };
 }
 
-describe('agent H1 Claude Code + Codex packaging', () => {
-  test('Claude Code plugin and Codex config launch the same stdio file', () => {
-    const mcp = JSON.parse(read(CLAUDE_MCP));
-    const names = Object.keys(mcp.mcpServers);
-    deepEq(names, ['belliedmonkey']);
-    const server = mcp.mcpServers.belliedmonkey;
-    eq(server.type, 'stdio');
-    eq(server.command, 'node');
-    deepEq(server.args, ['${CLAUDE_PLUGIN_ROOT}/stdio.js']);
-    ok(server.url == null, 'Claude Code packaging declares a remote URL');
-
-    const plugin = JSON.parse(read(PLUGIN));
-    eq(plugin.name, 'belliedmonkey-translator');
-    eq(plugin.version, '1.23.2');
-    deepEq(plugin, JSON.parse(read(path.join(ROOT, '.claude-plugin/plugin.json'))));
-    ok(!plugin.mcpServers, 'plugin.json must not grow a second server map');
-
+describe('agent H1 Codex packaging', () => {
+  test('Codex config launches the stdio file and root .mcp.json points to remote MCP', () => {
     const toml = read(CODEX_TOML);
     eq((toml.match(/^\[mcp_servers\.[^\]]+\]/gm) || []).join('\n'), '[mcp_servers.belliedmonkey]');
     ok(/^command = "node"$/m.test(toml));
-    ok(/^args = \["agent\/hosts\/claude-code\/stdio\.js"\]$/m.test(toml));
+    ok(/^args = \["agent\/hosts\/codex\/stdio\.js"\]$/m.test(toml));
     ok(!/https?:\/\//.test(toml));
     ok(!/^url\s*=/m.test(toml));
 
@@ -124,7 +106,6 @@ describe('agent H1 Claude Code + Codex packaging', () => {
     eq(rootMcp.mcpServers.belliedmonkey.url, REMOTE);
 
     const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
-    // 产品版本。插件 version（上面的 1.23.2）是 marketplace manifest 轨，不跟这里对齐。
     eq(pkg.version, '1.25.0');
     eq(pkg.scripts['agent:mcp'], 'node agent/mcp-stdio.js');
   });
@@ -140,49 +121,18 @@ describe('agent H1 Claude Code + Codex packaging', () => {
     ok(files.indexOf(LAUNCHER) !== -1);
   });
 
-  test('skill, READMEs, and Codex docs name the same seven tools', () => {
-    const skill = read(SKILL);
-    deepEq(toolBullets(skill), contract.ACTIONS.slice());
-    ok(skill.includes('Do not call `ready_check`.'));
+  test('READMEs and Codex docs name the same seven tools', () => {
     deepEq(dottedTools(read(HOSTS_README)), contract.ACTIONS.slice());
     deepEq(dottedTools(read(CODEX_README)), contract.ACTIONS.slice());
     ok(read(CODEX_README).includes('没有第二份名字 `ready_check`'));
-    for (const file of [SKILL, HOSTS_README, CODEX_README]) {
+    for (const file of [HOSTS_README, CODEX_README]) {
       const text = read(file);
       for (const line of HONEST) ok(text.includes(line), path.basename(file) + ' missing: ' + line);
       ok(text.includes(copy.HOST_KEY_HONEST), path.basename(file) + ' missing host-key line');
       ok(!/https?:\/\//.test(text.split(REMOTE).join('')), path.basename(file) + ' has an unexpected URL');
     }
-    ok(read(HOSTS_README).includes('codex mcp add belliedmonkey -- node "$PWD/agent/hosts/claude-code/stdio.js"'));
-    ok(read(HOSTS_README).includes('claude mcp add --transport stdio --scope user belliedmonkey -- node "$PWD/agent/hosts/claude-code/stdio.js"'));
-    ok(read(HOSTS_README).includes('claude --plugin-dir "$PWD/agent/hosts/claude-code"'));
-    ok(read(CODEX_README).includes('codex mcp add belliedmonkey -- node "$PWD/agent/hosts/claude-code/stdio.js"'));
-  });
-
-  test('skill surfaces the locked confirm and failure copy', () => {
-    const skill = read(SKILL);
-    const locked = [
-      copy.TITLE,
-      copy.ALLOW_ONCE,
-      copy.CANCEL,
-      copy.FOOTNOTE,
-      copy.FAILURE_TITLE,
-      copy.ASSISTANT_ALLOW,
-      copy.ACTIONS.start_live_subtitles.name,
-      copy.ACTIONS.capture_to_study.name,
-      copy.deviceAllow(copy.ACTIONS.start_live_subtitles.short),
-    ];
-    for (const s of locked) ok(skill.includes(s), 'skill missing locked copy: ' + s);
-    for (const f of Object.values(copy.FAILURES)) {
-      ok(skill.includes(f.line), f.line);
-      ok(skill.includes(f.primary), f.primary);
-      ok(skill.includes(f.secondary), f.secondary);
-    }
-    ok(skill.includes('If there is no `caller_id`, that line must not appear.'));
-    ok(skill.includes('Banned near-synonyms: 语音包, 收录复习.'));
-    ok(skill.includes('do not offer a one-click store install link'));
-    ok(skill.includes(copy.HOST_KEY_NOTE));
-    ok(skill.includes('需要你在本机点确认'));
+    ok(read(HOSTS_README).includes('codex mcp add belliedmonkey -- node "$PWD/agent/hosts/codex/stdio.js"'));
+    ok(read(CODEX_README).includes('codex mcp add belliedmonkey -- node "$PWD/agent/hosts/codex/stdio.js"'));
   });
 
   test('stdio launcher returns the W2 tool list and rejects ready_check', async () => {

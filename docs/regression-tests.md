@@ -378,7 +378,7 @@ Markers: `#mt-tw-overlay` + `.mt-tw-orig`/`.mt-tw-trans` (overlay), `#mt-tw-btn`
 
 - [ ] **Brand names + endonyms stay verbatim.** Any UI language. **Expected:**
   language-picker endonyms (简体中文 / English / 日本語 …) and brand names (ChatGPT
-  (OpenAI) / Claude (Anthropic) / DeepSeek / 智谱 GLM) are **not** translated. *(Spec:
+  (OpenAI) / DeepSeek / 智谱 GLM) are **not** translated. *(Spec:
   Interface language — "two deliberate exceptions shown verbatim".)*
 
 - [ ] **UI language ≠ target language.** Set 界面语言 = English but 目标语言 = 中文.
@@ -394,7 +394,7 @@ Markers: `#mt-tw-overlay` + `.mt-tw-orig`/`.mt-tw-trans` (overlay), `#mt-tw-btn`
 ## 6. Providers
 
 - [ ] **Google free = default.** Fresh install, no key. **Expected:** provider is
-  `google` and translation works with no API key. *(CLAUDE.md provider table;
+  `google` and translation works with no API key. *(AGENTS.md provider table;
   content-main `provider:'google'`.)*
 
 - [ ] **Every keyed provider in the flavor, with an API key.** For each entry in
@@ -468,7 +468,7 @@ Markers: `#mt-tw-overlay` + `.mt-tw-orig`/`.mt-tw-trans` (overlay), `#mt-tw-btn`
 - [ ] **Service-worker-undefined-after-lock → fetch stays in content script.** On iOS
   Safari, lock the device, unlock, then translate. **Expected:** translation still
   works — all API `fetch()` runs in the content script; the SW is only storage/badge.
-  *(CLAUDE.md "Critical Safari iOS Bug".)*
+  *(AGENTS.md "Critical Safari iOS Bug".)*
 
 - [ ] **Per-site permission resets to "ask" on fresh install.** Fresh install / app
   upgrade. **Expected:** the `<all_urls>` per-site grant is reset to *ask*; content
@@ -486,7 +486,7 @@ Markers: `#mt-tw-overlay` + `.mt-tw-orig`/`.mt-tw-trans` (overlay), `#mt-tw-btn`
 
 - [ ] **`node build.js` produces dist/ + zip.** Run it. **Expected:** `dist/`
   populated and `belliedmonkeytranslator.zip` created; build validates and passes.
-  *(CLAUDE.md Build; AGENTS.md Build & run.)*
+  *(AGENTS.md Build & run.)*
 
 - [ ] **Icons are real PNGs.** **Expected:** `extension/icons/*.png` are genuine PNGs;
   the build **fails** if any is SVG renamed to `.png`. *(AGENTS.md "Icons … build
@@ -505,7 +505,7 @@ Markers: `#mt-tw-overlay` + `.mt-tw-orig`/`.mt-tw-trans` (overlay), `#mt-tw-btn`
 > （storage / `AppListen._debug().lat` / 桥事件 `tts-start` / `assets-progress`）；遥测走
 > `bt_events` SQL（flush：terminate+activate 后等几分钟）。**[H]** = 只能人做（输密码、人耳听声）。
 > **双 flavor**：两台模拟器各装一版（§2.0 一机一版）；标注「intl-only / cn-only」的除外，
-> 中国版的判据见各项尾注（chips 无 google/openai/claude、额度位置放的是**阿里云官方**那张卡而不是
+> 中国版的判据见各项尾注（chips 无 google/openai、额度位置放的是**阿里云官方**那张卡而不是
 > 我们那张。用量事件与国际版同一白名单，发往境内 `api.belliedmonkey.com/.../bt-ingest`，不共东京（BEL-135）。Phase B 未回读不得把 404 当成没发）。
 > 声源一律用播放代替真人（§0.5：Mac `afplay` conv 语料 / 外放英语视频）。
 
@@ -601,7 +601,7 @@ Markers: `#mt-tw-overlay` + `.mt-tw-orig`/`.mt-tw-trans` (overlay), `#mt-tw-btn`
 - [ ] **跳过 → 继续设置卡。** 「以后再设置」记屏不写 `onboardSeen` → 卡出现 3 次（横幅让路）→
   第 4 次自动收起（expired）；✕ 当场永久（dismissed）；已配引擎根本不出。
 - [ ] **冷启动两支。** 已配引擎 / 已登录 ⇒ 无引导无卡。已登录者登出再进不重弹引导。
-- [ ] **flavor 面。** cn：引擎 chips 无 google/openai/claude（有即红）；「免费通道」话术零出现；
+- [ ] **flavor 面。** cn：引擎 chips 无 google/openai（有即红）；「免费通道」话术零出现；
   登录屏**无**出境同意框（境内后端）；`tm:queue` 里的用量事件与国际版同一白名单，flush 的主机是 `api.belliedmonkey.com` 且路径含 `bt-ingest`（不是 supabase.co）。Phase B 未回读前 SQL 可以还没有这行。
 - [ ] **语言与布局。** zh（模拟器默认）+ en（真机系统语言，期望文案以 `_locales/en` 为准）；
   iPad 布局抽查；系统 Dynamic Type +2 档 welcome 屏主行动完整可见。
@@ -701,7 +701,7 @@ Markers: `#mt-tw-overlay` + `.mt-tw-orig`/`.mt-tw-trans` (overlay), `#mt-tw-btn`
   (engine, cue merge, i18n resolution, provider request-building).
 - **Manual (this file):** work through the relevant sections on **every adapted surface**
   — **iPhone + iPad** in the Xcode Simulator, and **macOS Safari / macOS Chrome / Firefox**
-  on the real Mac (sandboxed) — all driven via **cua-driver only** (never claude-in-chrome).
+  on the real Mac (sandboxed) — all driven via **cua-driver only** (never third-party browser automation extensions).
   The exact per-surface build → install → enable → drive commands and the sandboxing rules
   are in [`verification-spec.md`](verification-spec.md). **Screenshot every visual item**
   on the built + loaded extension (a DOM element existing is not proof the user sees it).

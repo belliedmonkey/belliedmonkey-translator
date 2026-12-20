@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url');
 const { describe, test, eq, deepEq, match, ok } = require('./harness');
 
 const ROOT = path.resolve(__dirname, '..');
-const MACOS_HARNESS_PATH = path.join(ROOT, '.claude/skills/verify-app/helpers/macos-harness.mjs');
+const MACOS_HARNESS_PATH = path.join(ROOT, '.agents/skills/verify-app/helpers/macos-harness.mjs');
 
 async function loadHarness() {
   return import(pathToFileURL(MACOS_HARNESS_PATH).href);

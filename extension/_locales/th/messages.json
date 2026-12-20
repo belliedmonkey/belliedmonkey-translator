@@ -224,9 +224,6 @@
   "hint_openai": {
     "message": "OpenAI API Key (sk-…)"
   },
-  "hint_claude": {
-    "message": "Anthropic API Key (sk-ant-…)"
-  },
   "hint_deepseek": {
     "message": "DeepSeek API Key"
   },
@@ -259,9 +256,6 @@
   },
   "hint_custom_chat": {
     "message": "ปลายทางแชตแบบ Chat-Completions ใดก็ได้ กรอก URL ปลายทางแบบเต็ม โมเดล และคีย์ หากที่อยู่ลงท้ายด้วย responses ระบบจะส่งรูปแบบ Responses แทน"
-  },
-  "hint_custom_msg": {
-    "message": "ปลายทางแชตแบบ Messages ใดก็ได้ กรอก URL ปลายทางแบบเต็ม โมเดล และคีย์"
   },
   "label_custom_model": {
     "message": "โมเดล"

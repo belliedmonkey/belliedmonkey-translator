@@ -225,9 +225,6 @@
   "hint_openai": {
     "message": "Clé API OpenAI (sk-…)."
   },
-  "hint_claude": {
-    "message": "Clé API Anthropic (sk-ant-…)."
-  },
   "hint_deepseek": {
     "message": "Clé API DeepSeek."
   },
@@ -260,9 +257,6 @@
   },
   "hint_custom_chat": {
     "message": "Tout point de terminaison de conversation au format Chat Completions. Saisissez l’URL complète, le modèle et la clé. Si l’adresse se termine par responses, le format Responses est utilisé."
-  },
-  "hint_custom_msg": {
-    "message": "Tout point de terminaison de conversation au format Messages. Saisissez l’URL complète, le modèle et la clé."
   },
   "label_custom_model": {
     "message": "Modèle"

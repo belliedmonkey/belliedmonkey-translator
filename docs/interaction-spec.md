@@ -414,7 +414,7 @@ analogue of YouTube/Podcast — see [`domain-design.md`](domain-design.md) §2.3
 ### 译文末尾一行：去复习（2026-09-10 起是评分提示；2026-09-25 三轮改写，不再要评分）
 
 用户裁定（09-10）：放在**译文末尾一行**，不是悬浮气泡、不是弹窗。
-**09-25 改写**（评分画布 https://claude.ai/artifact/RmJMXH1TF59zKm66xgs54y ，源 `design/rating-moments/`，
+**09-25 改写**（评分画布，源 `design/rating-moments/`，
 三轮裁定；遥测见 telemetry-design §3.12）：原先这一行是「觉得好用？去商店给个评分 →」。星级评分两条线 12 个店面全是 0；
 这一行被插进页面几百次、真实点击约为 0，而且我们从来不知道有没有人真看见过它。**苹果审核指南 5.6.1 禁止自定义评分提示**
 （Safari 扩展是 App 的一部分）；Chrome / Firefox 虽不受它管，但同样 0 点击、商店评分对量几乎没有影响。
@@ -745,8 +745,7 @@ So the onboarding tells them what to expect **before** a bad first result, never
 ## 免费额度 — 登录领 0.2 美元额度，经我们的服务端中继（2026-09-08）
 
 Governed by [`learning-design.md`](learning-design.md) §8.10. 交互稿（每个表面 × 每种
-状态，每格写「显示什么 · 可点什么去哪 · 不可见副作用」）：
-https://claude.ai/code/artifact/03de6027-eeb8-4562-b008-425669449b79 。这里只记**不变量**，画布是它们的展开。
+状态，每格写「显示什么 · 可点什么去哪 · 不可见副作用」）。这里只记**不变量**，画布是它们的展开。
 
 - **它是一键配置的一部分，不是第二张卡。** 额度段落在 `#quick-setup-card` 顶上
   （`#grant-card`），与「用自己的 key」表单同一张卡、同一个 tab；「一键配置与逐引擎配置
@@ -1036,7 +1035,7 @@ Governed by [`domain-design.md`](domain-design.md) §2.5 规则 4 / 规则 5 / �
 
 ## 设置页信息架构 — 2026-09-17（两宿主，待人评审）
 
-画布（用户已按默认便签点头）：https://claude.ai/artifact/7QC3NQBgtto5SrH3tceYTo；工作文件
+画布（用户已按默认便签点头）；工作文件
 `design/settings-ia/`（`gen.mjs` 生成 `project/*.dc.html`）。起因是用户 2026-09-17 的五条投诉：一键卡 /
 快速 / 详细三层叠在一起；朗读的模式 / 引擎 / 音色 / 语速 / 试听散在一堆；听译一组孤立；账号 / 额度 /
 遥测等非引擎项混在长页；「系统 tts 下载触发也没感受到」。
@@ -1084,7 +1083,7 @@ Governed by [`domain-design.md`](domain-design.md) §2.5 规则 4 / 规则 5 / �
 
 ## 系统翻译（iPhone）与快速翻译（Mac）— 2026-09-19（App 专属）
 
-展开见画布 `design/system-translate/`（https://claude.ai/artifact/8MhQaLV87tzgoG13GBaUpb ，6 页 35 板；用户 2026-09-19
+展开见画布 `design/system-translate/`（6 页 35 板；用户 2026-09-19
 「按默认」落定 12 条）。这里只记**不变量**；来源模型在 domain-design §2.6，桥与采集在 learning-design §9.9。
 
 ### 两个面共用
@@ -1604,8 +1603,8 @@ app 最大卡点」。
 判据：`test/app-settings-layout.test.js`（静态四条）+ `test:app` 的「**320px × 全部语种**」探针
 （逐张 `.sgroup` 量 `scrollWidth <= clientWidth + 1`）。
 
-> **⚠️ 2026-10-03 记录（历史：OpenDesign，2026-10-08 前；现为 Pencil）：这一稿没有走 OpenDesign 的生成流水线。** 四次尝试全部失败 ——
-> Claude（周/月限额 429）、Codex（401 未登录）、Reasonix（跑完 `artifactCount:0`）、
+> **⚠️ 2026-10-03 记录（历史：OpenDesign，2026-10-08 前）：这一稿没有走 OpenDesign 的生成流水线。** 四次尝试全部失败 ——
+> 上游模型（周/月限额 429）、Codex（401 未登录）、Reasonix（跑完 `artifactCount:0`）、
 > opencode（stall 600s 超时）。画布是**人（agent）直接写进 OpenDesign** 的，
 > 因此「设计稿 → 人工签署」这一步的**审核对象是画布，不是 OD 生成物** —— 用户签的就是那份画布。
 > 流水线恢复后应让它重出正式稿并 diff。
@@ -1639,7 +1638,7 @@ menu, and every subtitle/notice state (`⏳ 译文准备中…`, `⏳ 翻译中�
   string literal outside a `t()` fallback position fails the build.
 - The **deliberate exceptions, shown verbatim**, are exactly three: language-picker
   **endonyms** (简体中文 / English / 日本語 …), third-party **brand names**
-  (ChatGPT (OpenAI) / Claude (Anthropic) / DeepSeek / 智谱 GLM), and the product's
+  (ChatGPT (OpenAI) / DeepSeek / 智谱 GLM / Qwen), and the product's
   own **译 button glyph** — an icon that happens to be a character, identical in
   every locale. The test's allowlist must stay exactly as long as this list.
 
@@ -1981,8 +1980,8 @@ Safari 上没有 `chrome.i18n.detectLanguage`，所以**在 Safari 里采集的�
 - *(2026-09-22，#385，用户裁定:)* **没填 key 也离线就说，翻译与解析两槽与朗读 / 转写对齐。**
   - 「测试连接」在发请求之前判一次：引擎在注册表里 `needsKey` 且 key 为空 ⇒ 具名 `no_key`
     （「还没填 API Key」），**一个请求都不发**。原来这两槽照样发出去、回 401、被记成 `http`。
-  - **只对「地址由注册表给定」的平台生效**。自定义地址（`requiresEndpoint`：`custom_chat` /
-    `custom_msg`）注册表里也标着要 key，但接本地模型（Ollama 等）的人根本没有 key —— 对它们
+  - **只对「地址由注册表给定」的平台生效**。自定义地址（`requiresEndpoint`：`custom_chat`）
+    注册表里也标着要 key，但接本地模型（Ollama 等）的人根本没有 key —— 对它们
     **照旧真的试一次**，不能把一个能用的配置说成坏的。认不出的引擎也不拦。
   - 判据只在 `EngineTest` 的两条传输里（同上一条「不许有第二份判定」），读注册表生成物，不另写引擎表。
 
@@ -2153,8 +2152,7 @@ out follows the standing rules unchanged)*:
 ### 对话 · 实时听译 (live conversation) — 2026-09-07（App 专属）
 
 Governed by [`learning-design.md`](learning-design.md) §9.6 (and domain-design §2.4
-rule 7). Canvas: https://claude.ai/code/artifact/36a2cded-50a7-4713-a854-d5bdf327e40f .
-Same dual display as the extension's live subtitles: **now** on top (word-by-word
+rule 7). Same dual display as the extension's live subtitles: **now** on top (word-by-word
 original + provisional translation), **finalized sentences** below.
 
 #### Entry & gating
@@ -2577,7 +2575,7 @@ original + provisional translation), **finalized sentences** below.
 
 ### 实时字幕 (live subtitles) — 2026-09-13（App 专属）
 
-交互画布（用户已点头）：https://claude.ai/code/artifact/40723584-a674-418b-ae71-cac6fab7cb19；工作文件 `design/live-subtitles/`。下文括号里是画板编号（M = Mac，I = iPhone 一期，B = iPhone 二期，X2 = 文案表）。**文案以 X2 为准。** 管线与规则见 learning-design §9.8；未提到的行为同「对话 · 实时听译」。
+交互画布（用户已点头）：工作文件 `design/live-subtitles/`。下文括号里是画板编号（M = Mac，I = iPhone 一期，B = iPhone 二期，X2 = 文案表）。**文案以 X2 为准。** 管线与规则见 learning-design §9.8；未提到的行为同「对话 · 实时听译」。
 
 **入口与门控**（M1 / M2 / I1）。首页「听」组新行「实时字幕 · 给正在播放的视频、直播、会议配双语字幕」。门没过整行 45% + 一条原因 + 直达设置，按顺序判：① 没有带实时接口的转写引擎 ② 转写引擎没填 key（「设备内置转写」可用时 ① ② 不拦）③ 系统低于本机识别器的下限（iOS/macOS 26，2026-09-17 §9.6 修订后的唯一实时通路）：「对话 · 实时字幕需要 iOS 26 / macOS 26」。**2026-09-29 清理**：原 ③ 的「系统声音字幕需要 macOS 14.4 或更新」已删 —— 26 下限把 14.4 那条永远挡在前面（caps.system='os' 只出现在 <14.4 的机器上，那里的 entryGate 先回 ③ 的 26 那句），留着只是第二份会过期的版本号。
 
@@ -2846,7 +2844,7 @@ IX 线框半稿，非 pen.dev 真机稿）。范围只到**首页入口区**；�
 - 失败帧标题「还差一步」。没有专卡的失败码也用这个标题，正文用回执里的 message。取消回执的标题是「已取消」。F3 的次按钮复制一段说明，不放商店一键安装。F4「改用实时字幕」只打开字幕表面。
 - 附录卡，主次按钮逐字：`need_app` 正文 `尚未检测到本机「大肚猴翻译」。请先安装或打开 App，再重试。`，主 `去安装 / 打开 App`，次 `打开安装说明`；`need_login`「需要登录 / 去登录 / 取消」；`grant_or_key_unavailable`「本机额度或密钥不可用 / 去配置引擎与密钥 / 取消」，脚注「亦可在宿主配置自有 Key 或订阅」；`network_unavailable`「网络暂时不可用 / 重试 / 取消」。线协议里额度或密钥仍是 `quota_or_key`，卡上的 code 是 `grant_or_key_unavailable`。宿主订阅被提供方拒绝代付时，线协议码是 `subscription_cannot_pay`，用户看见的仍是这张卡。
 - `grant_or_key_unavailable` 的「去配置引擎与密钥」打开设置里的引擎与密钥（用户自己的 key）。它不去登录页。宿主 API Key 会打到提供方，用量不进回执。宿主订阅走同一条请求；不肯代付时回执是 `subscription_cannot_pay`，不改走大肚猴额度假装成功。环境变量非空本身不是成功。本机已经填好的 key 仍然可以跑。`network_unavailable` 的「重试」再走同一次调用，不打开引擎、登录或鉴权页。
-- 安装引导（Claude Code / Codex / dsh）脚注含「宿主可用自有订阅或 API Key · 大肚猴额度不是唯一路径」，并保留本机 stdio、Remote 已发布（`https://mcp.belliedmonkey.com/mcp/v1`，OAuth）、仓库根 `.mcp.json` 声明产品 remote server。
+- 安装引导（Codex / dsh）脚注含「宿主可用自有订阅或 API Key · 大肚猴额度不是唯一路径」，并保留本机 stdio、Remote 已发布（`https://mcp.belliedmonkey.com/mcp/v1`，OAuth）、仓库根 `.mcp.json` 声明产品 remote server。
 - CLI 没有确认卡。没有 elicitation 时回执是 `need_confirm`，正文「需要你在本机点确认」。确认卡只在 App。
 - 在途时主次按钮 disabled，并降到 45% 不透明度。
 

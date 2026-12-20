@@ -106,7 +106,7 @@ function ChromeWindow({
   width = 900, height = 600, children,
 }) {
   return (
-    // data-om-starter: inert presence marker — Claude Design's starter-usage
+    // data-om-starter: inert presence marker — Design tool's starter-usage
     // probe reads it; it renders nothing. Keep it on this root element.
     <div data-om-starter="browser-window" style={{
       width, height, borderRadius: 10, overflow: 'hidden',

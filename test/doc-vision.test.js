@@ -24,9 +24,9 @@ describe('RequestShape.build — image 内容块', () => {
     const r = R.build('chat-compat', { url: 'https://x/v1/chat/completions', apiKey: 'k', model: 'm', system: 'S', user: 'U', budget: 1000, prefs: {} });
     eq(r.body.messages[1].content, 'U');
   });
-  test('messages-compat / responses-compat / translate-compat 带 image ⇒ vision_unsupported，不构造请求', () => {
+  test('responses-compat / translate-compat 带 image ⇒ vision_unsupported，不构造请求', () => {
     const R = loadShape();
-    for (const fmt of ['messages-compat', 'responses-compat', 'translate-compat']) {
+    for (const fmt of ['responses-compat', 'translate-compat']) {
       const r = R.build(fmt, { url: 'https://x', apiKey: 'k', model: 'm', system: 'S', user: 'U', image: 'data:image/png;base64,AA', budget: 1000, prefs: {} });
       eq(r.error, 'vision_unsupported', fmt);
       ok(!r.body, fmt + ' 不该有 body');
@@ -75,11 +75,11 @@ describe('TranslationAPI.ocr — 走同一把并发闸，不走缓存，不支�
     eq(calls[0].messages[1].content[1].type, 'image_url');
     ok(/OCR engine/.test(calls[0].messages[0].content));
   });
-  test('messages-compat 引擎：vision_unsupported，一次请求都不发', async () => {
+  test('responses-compat 引擎：vision_unsupported，一次请求都不发', async () => {
     let n = 0;
     const api = loadApi(async () => { n++; return { ok: true, status: 200, json: async () => ({}), text: async () => '', headers: { get: () => '' } }; },
-      [{ id: 'cl', type: 'messages-compat', needsKey: true, defaultEndpoint: 'https://api.example/v1/messages', defaultModel: 'm', vision: false }]);
-    let code = null; try { await api.ocr('data:image/png;base64,AA', 'cl', 'k', '', ''); } catch (e) { code = e.code; }
+      [{ id: 'rp', type: 'responses-compat', needsKey: true, defaultEndpoint: 'https://api.example/v1/responses', defaultModel: 'm', vision: false }]);
+    let code = null; try { await api.ocr('data:image/png;base64,AA', 'rp', 'k', '', ''); } catch (e) { code = e.code; }
     eq(code, 'vision_unsupported'); eq(n, 0);
   });
 });

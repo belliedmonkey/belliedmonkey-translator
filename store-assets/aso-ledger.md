@@ -1,6 +1,6 @@
 # ASO 台账
 
-规矩在 `docs/growth-spec.md` §6，发版时怎么走在 `.claude/skills/store-release/SKILL.md` §6.5。
+规矩在 `docs/growth-spec.md` §6，发版时怎么走在 `.agents/skills/store-release/SKILL.md` §6.5。
 
 每一条 = 平台 · 语种 · 字段 · 改前 / 改后原文 · 假设 · 基线读数 · 改后读数（过审后 7 天、14 天）· 结论。
 结论只有三种：**adopted**（测过、留下）· **rejected**（测过、撤回或不再往这个方向走）· **inconclusive**

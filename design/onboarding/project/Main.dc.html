@@ -351,7 +351,7 @@ class Component extends DCLogic {
     }));
 
     // 值取自 build/providers.config.js —— 真实注册表就是这些。产品里这一屏必须
-    // 从 window.MT_PROVIDERS 读，绝不能像这里一样写死（CLAUDE.md 的单一注册表规则）。
+    // 从 window.MT_PROVIDERS 读，绝不能像这里一样写死（AGENTS.md 的单一注册表规则）。
     const ENGINES = [
       { id: 'deepseek', name: 'DeepSeek', what: '便宜、够快，国内外都能直连',
         endpoint: 'https://api.deepseek.com/v1/chat/completions',

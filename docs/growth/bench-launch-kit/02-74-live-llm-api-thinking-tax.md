@@ -10,7 +10,7 @@
 
 **Title**: *74 live probes across 16 LLM API hosts: thinking-token starvation, inverted OpenRouter flags, and why `seed=42` is a lie*
 
-While building **BelliedMonkey Translator** (an open-source BYOK bilingual browser extension + iOS/macOS app supporting arbitrary OpenAI/Anthropic-compatible endpoints), users kept reporting mysterious `"Translation failed"` errors on models that returned **HTTP 200**.
+While building **BelliedMonkey Translator** (an open-source BYOK bilingual browser extension + iOS/macOS app supporting arbitrary OpenAI-compatible endpoints), users kept reporting mysterious `"Translation failed"` errors on models that returned **HTTP 200**.
 
 Instead of trusting provider docs, we built a live probe harness (`scripts/perf-probe.js`) and ran **74 real-endpoint measurements across 16 API hosts**. Five findings broke almost every assumption we started with:
 
@@ -30,7 +30,7 @@ Every host expects a different spelling (`reasoning_effort`, `thinking: { type: 
 
 ### 3. Silent HTTP 200 traps in audio & chat endpoints
 - **Deepgram Nova-3 (OpenRouter)**: sending Chinese audio without `language=zh` returns **HTTP 200 with empty text**; sending `language=multi` on bilingual speech **drops the Chinese segments completely**.
-- **MiniMax-M2**: leaks `<think>...</think>` into the response body on OpenAI-compat and puts the thinking block at `content[0]` on Anthropic Messages shape, breaking naive `content[0].text` extractors.
+- **MiniMax-M2**: leaks `<think>...</think>` into the response body on OpenAI-compat, breaking naive response extractors unless `<think>` tags are stripped cleanly.
 
 ### 4. `seed=42` at `temperature=0` is silently ignored (eval noise floor = ±3.4pp)
 When building our E2E translation benchmark (`e2e-b2c`), we tested 120 live calls at `temperature=0` with `seed=42` and `seed=7`. Every call returned HTTP 200, yet **6 identical calls still produced 2 to 5 distinct translations** (up to 42.9% edit distance).

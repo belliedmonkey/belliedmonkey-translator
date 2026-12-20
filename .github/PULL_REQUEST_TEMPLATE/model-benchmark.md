@@ -5,7 +5,7 @@
 ### 1. Candidate Model & Provenance
 - **Candidate Model Slug**: `<e.g., deepseek-v4-flash or vendor/model-id>`
 - **Provider / Endpoint Host**: `<e.g., api.deepseek.com / dashscope.aliyuncs.com / openrouter.ai>`
-- **Wire Format**: `<chat-compat | messages-compat | translate-compat | speech-compat | speech-dashscope>`
+- **Wire Format**: `<chat-compat | responses-compat | translate-compat | speech-compat | speech-dashscope>`
 - **Region Flavor Scope**: `[ ] global` · `[ ] china`
 - **Provenance**: `<third-party | self-measured | vendor-reported>`
 - **Measurement Date**: `YYYY-MM-DD`

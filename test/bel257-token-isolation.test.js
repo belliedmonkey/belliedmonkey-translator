@@ -37,7 +37,7 @@ describe('BEL-257 — RequestShape.build 在 fetch 之前拒绝', () => {
 
   const SHAPES = [
     ['chat-compat', { url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini', system: 's', user: 'u' }, 'openai'],
-    ['messages-compat', { url: 'https://api.anthropic.com/v1/messages', model: 'claude-haiku-4-5-20251001', system: 's', user: 'u' }, 'claude'],
+    ['responses-compat', { url: 'https://api.openai.com/v1/responses', model: 'gpt-4o-mini', system: 's', user: 'u' }, 'openai'],
     ['speech-compat', { url: 'https://api.openai.com/v1/audio/speech', model: 'gpt-4o-mini-tts', input: 'hi', voice: 'alloy' }, 'openai_speech'],
     ['transcribe-compat', { url: 'https://api.openai.com/v1/audio/transcriptions', model: 'whisper-1', file: new Blob(), filename: 'a.webm' }, 'openai_transcribe'],
   ];

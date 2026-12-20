@@ -211,7 +211,7 @@ describe('provider brand derivation (#69)', () => {
   test('every branded provider contributes a token', () => {
     const brands = providerBrands().map((b) => b.toLowerCase());
     // One token per real vendor name that appears in a label, in either flavor.
-    for (const expected of ['google', 'chatgpt', 'openai', 'claude', 'anthropic',
+    for (const expected of ['google', 'chatgpt', 'openai',
       'deepseek', 'glm', 'qwen', 'kimi', '智谱', '通义千问']) {
       ok(brands.indexOf(expected.toLowerCase()) >= 0, `品牌词漏了 "${expected}" —— 闸门会放行点名它的文案`);
     }

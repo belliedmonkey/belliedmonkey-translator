@@ -31,10 +31,9 @@
 //
 // ── 字段 ──────────────────────────────────────────────────────────────────
 //  id          仅用于诊断与日志，不参与匹配。带品牌词的行必须是 global-only。
-//  flavors     必填。哪些包收录这一行。带 OpenAI / Claude / api.openai.com /
-//              api.anthropic.com 字样的行必须 ['global'] —— 中国合规门连注释一起
-//              逐行 grep（build.js 的 complianceGateChina）。实测只有这三个字符串
-//              会命中：api.openai.com、api.anthropic.com、裸 id `openai`。
+//  flavors     必填。哪些包收录这一行。带 OpenAI / api.openai.com 字样的行
+//              必须 ['global'] —— 中国合规门连注释一起逐行 grep
+//              （build.js 的 complianceGateChina）。实测会命中：api.openai.com、裸 id `openai`。
 //  hosts       必填，**精确主机名**数组，小写、不带端口、不做通配。
 //              不允许 '*.aliyuncs.com'：通配是一个会烂的假设（今天的子域明天换），
 //              而漏配的代价只是走最小必要集。国内外双域就老实写两条字符串。
@@ -48,8 +47,6 @@
 //                'max_completion_tokens'  收，但 chat-compat 下改叫这个名字
 //                false                    明确不收
 //                缺省                     不知道
-//              ⚠️ messages-compat 例外：那条链路上 max_tokens 是 **API 必填**，
-//              表说 false 也照发。一行观测表不能推翻一条协议契约。
 //  reasoning   「把思考压下去」的那组字段，**按 chat-compat 的写法存一个请求体片段**。
 //              缺省 = 不发 = 用模型自己的默认行为 = 今天的行为。
 //
@@ -75,8 +72,8 @@
 //              ⚠️ 关掉思考是一个**质量取舍**,不只是速度。对翻译这个任务实测下来译文
 //              长度与可读性相当(见各行 note),但那是这个任务的结论,不是普适结论。
 //  systemRole  chat-compat 里系统消息的 role：'system'（默认）| 'developer'。
-//              只对 chat-compat 有意义 —— messages-compat 走顶层 system、
-//              responses-compat 走顶层 instructions，那是**形状**的属性，不是模型的。
+//              只对 chat-compat 有意义 —— responses-compat 走顶层 instructions，
+//              那是**形状**的属性，不是模型的。
 //  note        为什么写这一行。**必填**，且必须是可被证伪的事实。这张表腐烂的方式是
 //              被人凭印象加行。`note` **不出货**（build.js 的白名单不带它）——它是给
 //              维护者的证据，也是最容易夹带品牌原话的一段自由文本。
@@ -136,16 +133,6 @@ module.exports = [
       + "model. Supported values are: 'low', …」；改用 low 后两者均 200"
       + '（o3-mini 2785ms、o4-mini 2642ms，对照不发档位时 5782ms / 3332ms）。'
       + ' temperature 与 developer 角色同 gpt-5 系。',
-  },
-
-  // ── Anthropic 官方域（messages-compat）──────────────────────────────────
-  {
-    id: 'anthropic', flavors: ['global'],
-    hosts: ['api.anthropic.com'],
-    // models 省略 = host 通行。这条链路上 max_tokens 本来就是必填，budget:true 只是
-    // 让「用户设的预算」能覆盖调用方的默认值，而不是决定发不发。
-    temperature: true, budget: true,
-    note: 'Messages 形状：max_tokens 必填、temperature 合法、system 走顶层（文档 + 长期在用）。',
   },
 
   // ── Gemini 的 chat-compat 端点 ──────────────────────────────────────────
@@ -366,21 +353,17 @@ module.exports = [
   },
   {
     id: 'minimax', flavors: ['global', 'china'],
-    // 2026-08-21：真正能用的是 api.minimax.io（用户给出），同一个 host 上 chat-compat
-    // 与 messages-compat 两条口都通。原先表里写的 api.minimax.chat / api.minimaxi.com
+    // 2026-08-21：真正能用的是 api.minimax.io（用户给出），走 chat-compat 口。
+    // 原先表里写的 api.minimax.chat / api.minimaxi.com
     // 是**错的地址**，已删 —— 留着一个从未打通、能力未证实的 host，等于让这张表说一句
     // 我们并不知道的话；而删掉之后它们只是「表外」，照样能用，只是走最小必要集。
     hosts: ['api.minimax.io'],
     temperature: true, budget: true, systemRole: 'system',
     note: 'Chat Completions 兼容（文档）。temperature 需 > 0，因此高级面板的下限是 0.01 而非 0。'
-      + ' reasoning 一列**测过之后决定留空**（2026-08-21，api.minimax.io，真 key）：'
-      + 'MiniMax-M2 在 messages 形状上基线思考 944/1220 字，thinking:{type:\'disabled\'}'
-      + ' 之后是 1981/522 字 —— 区间完全重叠，证明不了有效果。'
       + ' ⚠️ 两个真陷阱：① 该模型在 chat-compat 那条口上**把思考写进正文**（<think>…</think>），'
       + '不进 reasoning_content —— 261 字符输入换回 693 字符，不剥就会把英文思考独白当译文'
-      + '渲染出去；② 它在 messages 形状上把 thinking 放在 content 的**第 0 块**。'
-      + '两处都已在 request-shape.js 的 extractChat / extractMessages 修掉并加了回归。'
-      + ' ③ 老域名 /v1/text/chatcompletion_v2 把错误包在 HTTP 200 里（无效 key 也返回'
+      + '渲染出去（已在 request-shape.js 的 extractChat 修掉并加了回归）；'
+      + ' ② 老域名 /v1/text/chatcompletion_v2 把错误包在 HTTP 200 里（无效 key 也返回'
       + ' 200 + 空正文）。',
   },
 ];

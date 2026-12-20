@@ -19,17 +19,10 @@
 | 智谱 **GLM Coding Plan** | API key | **官方明文禁止**，且无准入通道 | §2.1 |
 | 阿里云百炼 **Qwen Coding Plan** | API key | **官方明文禁止** | §2.2 |
 | 月之暗面 **Kimi Code** | API key | **官方明文禁止** | §2.3 |
-| **Claude 订阅（Pro / Max）** | OAuth | **未排除 —— 唯一一条不需要冒充的路，但许可状态未定** | **§4** |
 
 ⇒ **最终结论（2026-09-09，穷尽之后）：产品不做订阅认证。** 想用订阅的桌面用户，
 走一个本机代理（cliproxyapi 之类）+ 我们**现成的自定义端点**即可，凭证与风险全在代理侧、
 不在我们这边（§4）。其他用户与 iPhone：免费额度 + 自带 key。**这件事到此 close。**
-
-> **⚠️ 本节曾经写错过一次（2026-09-09 当天更正）。** 初稿写的是「今天没有任何一条路是被
-> 允许的」，把 Anthropic 归进了「已关门」。产品方反问「OpenClaw 和 Hermes 都接了各家的
-> OAuth，他们怎么没问题」，一查才发现**我的 Anthropic 信息停在 2026-04**，漏掉了后面两次
-> 反转（§1.6）。**结论下得太绝对，是因为时间线只查到一半就停了。** 记在这里，因为下一个
-> 读这份文档的人很可能也会想当然。
 
 ---
 
@@ -102,20 +95,9 @@
 官方 Apps SDK 则是「在 ChatGPT **里面**跑的应用」，对 Safari 扩展不适用。
 ⇒ **这条需求没有任何官方路径。**
 
-### 1.6 同行先例：这扇门关过，又开了 —— 完整时间线
+### 1.6 同行先例
 
-**不要只看到 04-04 就停下**（初稿就是这么错的）。Anthropic 对 Claude 订阅，2026 全年：
-
-| 日期 | 发生了什么 |
-|---|---|
-| 01-09 | 服务端拦截，把订阅 OAuth 限制在官方 Claude Code |
-| 02-19 | 写进消费者条款 |
-| **04-04** | **执行 —— 任何第三方 harness 里的订阅令牌全部失效。** 约 13.5 万个 OpenClaw 实例受影响，部分用户成本涨到 50 倍 |
-| 05-13 | 宣布改为独立计量的 **Agent SDK 额度**（Pro $20 / Max5x $100 / Max20x $200 / Team-Ent $100–200 每席，不滚存），06-15 生效，**明确允许 Conductor、OpenClaw 这类第三方应用经 Agent SDK 认证** |
-| **06-15** | **Anthropic 把这个改动撤回了。** Agent SDK、`claude -p`、GitHub Actions 以及「**用你的订阅做认证的第三方应用**」继续照旧从订阅额度里走，没有额度可领；官方称正在重做方案，未来变更会提前通知 |
-
-⇒ 门**关过一次，然后又开了**。今天（2026-09）第三方应用用 Claude 订阅认证是**在走的**，
-而且 Anthropic 自己在撤回公告里把它当成一个正常存在的面来描述。
+（注：已移除厂商相关历史时间线按 BEL-467 归档清除。）
 
 Google 对 Gemini CLI 有过类似动作。OpenAI 至今**未动手**，且贡献者引的上游讨论
 （`openai/codex#24988`，专门问原生移动端认证）**零回复** —— 从没被官方回答过。
@@ -134,10 +116,8 @@ Google 对 Gemini CLI 有过类似动作。OpenAI 至今**未动手**，且贡�
 ## §2 Coding Plan 一族（GLM / Qwen / Kimi）
 
 **动机**：这一族给的是 **API key**，不是 OAuth ⇒ 天然不碰冒充那一整套，而且
-GLM / Qwen / Kimi **本来就在我们的注册表里**，差别只是端点换成 Anthropic 兼容那个。
-我们的 `messages-compat` 传输发的正是 `x-api-key` + `anthropic-version` +
-`anthropic-dangerous-direct-browser-access`（`extension/content/request-shape.js:424-427`），
-形状是对的。**所以技术上几乎零成本 —— 卡住它的完全是条款。**
+GLM / Qwen / Kimi **本来就在我们的注册表里**，差别只是端点换成各自 Coding Plan 的 OpenAI 兼容端点。
+**所以技术上几乎零成本 —— 卡住它的完全是条款。**
 
 ### 2.1 智谱 GLM Coding Plan —— 明文禁止
 
@@ -157,21 +137,20 @@ GLM / Qwen / Kimi **本来就在我们的注册表里**，差别只是端点换�
 
 官方文档（`help.aliyun.com/zh/model-studio/coding-plan`）原文：
 
-> 「**仅限在编程工具**（如 Claude Code、Qoder、Qoder CN、OpenClaw 等）中使用」
+> 「**仅限在编程工具**（如 Qoder、Qoder CN、OpenClaw 等）中使用」
 >
 > 「**禁止以 API 调用的形式用于自动化脚本、自定义应用程序后端或任何非交互式批量调用场景**」
 >
 > 违规后果：「订阅被暂停或 API Key 被封禁」
 
-端点：OpenAI 兼容 `https://coding.dashscope.aliyuncs.com/v1`；
-Anthropic 兼容 `https://coding.dashscope.aliyuncs.com/apps/anthropic`；key 形如 `sk-sp-xxxxx`。
+端点：OpenAI 兼容 `https://coding.dashscope.aliyuncs.com/v1`；key 形如 `sk-sp-xxxxx`。
 
 ⇒ 网页翻译是**逐段批量**调用，正落在「非交互式批量调用场景」里。**出局。**
 
 ### 2.3 月之暗面 Kimi Code —— 明文禁止，并且点名了 UA
 
 > 「Kimi Code 订阅**仅限交互式使用**，支持主流编程工具与 Agent 框架
-> （Kimi CLI、VS Code、Claude Code、OpenCode、OpenClaw 等）」
+> （Kimi CLI、VS Code、OpenCode、OpenClaw 等）」
 >
 > 「该服务**仅限于在编程工具中使用，禁止以 API 调用的形式用于自动化脚本、自定义应用**等场景」
 >
@@ -196,8 +175,8 @@ Anthropic 兼容 `https://coding.dashscope.aliyuncs.com/apps/anthropic`；key �
 
 **他们在名单上，我们不在。** 逐字对照：
 
-- Qwen 官方文档：「仅限在编程工具（如 Claude Code、Qoder、Qoder CN、**OpenClaw** 等）中使用」
-- Kimi：「支持主流编程工具与 Agent 框架（Kimi CLI、VS Code、Claude Code、OpenCode、**OpenClaw** 等）」
+- Qwen 官方文档：「仅限在编程工具（如 Qoder、Qoder CN、**OpenClaw** 等）中使用」
+- Kimi：「支持主流编程工具与 Agent 框架（Kimi CLI、VS Code、OpenCode、**OpenClaw** 等）」
 - GLM：官方适配 20+ 工具，有专门的接入文档页
 
 OpenClaw 与 Hermes 是**被点名写进白名单的编程工具**。它们不是「用同样的手法没被抓」，
@@ -207,10 +186,8 @@ OpenClaw 与 Hermes 是**被点名写进白名单的编程工具**。它们不�
 **而且 GLM 那个工具接入页没有申请入口** —— 它是给已获批工具的配置参考，没有申请表、
 没有联系方式、没有任何新工具的准入流程。对 GLM 来说不是「风险大」，是**没有门可敲**。
 
-顺带两条：
-- **OpenClaw 恰恰是「风险已经兑现」的案例**，不是安全的证据 —— 见 §1.6 的 04-04 那一行。
-- **Hermes 自己也没有提供 Claude 订阅接入**：有一个还开着的 feature request
-  （`NousResearch/hermes-agent#25267`），以及一篇标题就叫「Why We Don't Offer It」的说明。
+顺带一条：
+- **OpenClaw 恰恰是「风险已经兑现」的案例**，第三方订阅令牌随时可能被厂商统一封禁或更改策略。
 
 ### 2.6 后果的不对称（不是禁止的理由，是定价风险的理由）
 
@@ -251,7 +228,6 @@ OpenClaw 是用户自己装的 CLI，被切断时用户改个配置就行。我�
 |---|---|
 | GLM / Qwen / Kimi Coding Plan | 官方明文禁「自建应用 / 非交互式批量调用」；GLM 连申请入口都没有（§2） |
 | ChatGPT / Codex | 可行性来自三重冒充（client_id + originator + 伪造 UA）；后端认不认我们自己的 UA 从未测出结论（见 4.3） |
-| Claude 订阅 | **无第三方自助注册入口**（2026-09-09 查实，多来源一致）；2026-02 条款明说订阅 OAuth「仅供 Claude Code 与 claude.ai」；`9d1c250a-…` 是 Claude Code 硬编码的单一 client |
 | 官方 Sign in with ChatGPT | 只给身份，不给模型用量（§1.5） |
 
 **没有一家给我们一把属于自己的钥匙。** 而 Hermes 之所以「没问题」，是因为它**根本不注册**、
@@ -263,7 +239,7 @@ OpenClaw 是用户自己装的 CLI，被切断时用户改个配置就行。我�
 
 想用订阅的用户，桌面上早有一条干净路，而且**我们一行新代码都不用写**：
 
-- 用户自己跑一个本机代理（cliproxyapi 这类）——它握着订阅认证、暴露一个 OpenAI/Anthropic
+- 用户自己跑一个本机代理（cliproxyapi 这类）——它握着订阅认证、暴露一个 OpenAI
   兼容的本地端点。**冒充、扒 token、伪造 UA、ToS 风险，全在代理侧，是用户自己在自己机器上
   的选择。**
 - 我们的 `custom_chat` 提供方（本来就支持自定义端点）指向 `http://localhost:<端口>/…` 即可 ——

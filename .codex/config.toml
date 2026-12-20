@@ -4,4 +4,4 @@
 
 [mcp_servers.belliedmonkey]
 command = "node"
-args = ["agent/hosts/claude-code/stdio.js"]
+args = ["agent/hosts/codex/stdio.js"]

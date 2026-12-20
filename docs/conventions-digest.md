@@ -6,14 +6,12 @@
 - 处理日期：2026-10-12（第 9 节 CON-01～14 已按用户批准口径在源文件改掉，来源行号已按改后源文件重新核对）
 - 读过的文件清单（相对路径）：
   - `AGENTS.md`
-  - `CLAUDE.md`
-  - `.claude/settings.json`
-  - `.claude/skills/pencil-draft/SKILL.md`
-  - `.claude/skills/perf-tune/SKILL.md`
-  - `.claude/skills/preview-video/SKILL.md`
-  - `.claude/skills/store-release/SKILL.md`
-  - `.claude/skills/store-release/assets.md`
-  - `.claude/skills/win-matrix/SKILL.md`
+  - `.agents/skills/pencil-draft/SKILL.md`
+  - `.agents/skills/perf-tune/SKILL.md`
+  - `.agents/skills/preview-video/SKILL.md`
+  - `.agents/skills/store-release/SKILL.md`
+  - `.agents/skills/store-release/assets.md`
+  - `.agents/skills/win-matrix/SKILL.md`
   - `docs/adapter-architecture.md`
   - `docs/amo-build.md`
   - `docs/china-backend-cost.md`
@@ -73,18 +71,18 @@
 ## 2. 交互原型与可选 Pencil 稿规矩（PEN；2026-12-13 切换至 pstack 原型 + 音画实录路线）
 
 - PEN-01 **2026-12-13 更新（取代旧 Pencil 强制前置）**：非平凡交互变更走 pstack 路线——先做 2–3 个可交互抛弃式原型（覆盖窄/宽形态与关键状态）→ 人工拍板方向 → 扔掉原型进 `Feature` 落码 + 同提交更新 `docs/interaction-spec.md` → `verify-app` 音画同录双阶验收（Stage A 硬判据 + Stage B 独立看片听片感官巡检）；纯 UI 重构走 `Visual parity` 像素 diff —— 来源「AGENTS.md:151-190」「docs/verification-spec.md:70-108」
-- PEN-02 **2026-12-13 更新**：鼓励在独立 scratch 目录用抛弃式 HTML/JS 原型比选交互体感（**严禁**把抛弃式原型代码直接抄进生产源码）；仅当按需使用 Pencil 视觉定调时才走 `.pen` 流程 —— 来源「AGENTS.md:163-178」「.claude/skills/pencil-draft/SKILL.md:8-15」
-- PEN-03 Pencil（pen.dev）自 2026-12-13 起为**可选视觉工具**（大页视觉定调 / 品牌规范 / 商店图按需使用），不再强制覆盖所有交互/文案改动；OpenDesign / OD 仍属 2026-10-08 前废弃历史工具，禁止使用 —— 来源「AGENTS.md:174-179」「.claude/skills/pencil-draft/SKILL.md:8-16」
-- PEN-04 *(仅按需使用 Pencil 画布 MCP 时适用)* 画布 MCP 的所有工具（取应用状态 / 读技能 / execute / browser / 取样式）都要求编辑器里有一个 `.pen` 文档处于打开状态，否则一律报「文件需在编辑器中打开才能执行此操作」—— 来源「.claude/skills/pencil-draft/SKILL.md:41-46」
-- PEN-05 *(仅按需使用 Pencil 时适用)* 画布 MCP 不能新建文档；要空白文档就让用户在 Pen.app 里新建，或打开一个已有的 —— 来源「.claude/skills/pencil-draft/SKILL.md:58」
-- PEN-06 *(仅按需使用 Pencil 时适用)* `.pen` 是加密的：永远不要用读文件 / 内容搜索的方式去读它，只能经画布 MCP —— 来源「.claude/skills/pencil-draft/SKILL.md:59」
-- PEN-07 *(仅按需使用 Pencil 时适用)* 动手前必须先读 execute 与 pen-schema 两份文档；优先照抄已有稿的视觉语言（字体 / 字号 / 底色 / 圆角），别自造一套 —— 来源「.claude/skills/pencil-draft/SKILL.md:63-65」
-- PEN-08 *(仅按需使用 Pencil 时适用)* execute 的 input 是一段「脚本」而不是函数：不要写顶层 return，结果用 `Print(...)` 读 —— 来源「.claude/skills/pencil-draft/SKILL.md:67-70」
-- PEN-09 *(仅按需使用 Pencil 时适用)* 别把 pen 的代码写进 Code Mode 的顶层沙箱：那层没有画布 API，会报 Unknown identifier（Print/Get/Insert/document 同理）；那是误报，不是版本或授权问题 —— 来源「.claude/skills/pencil-draft/SKILL.md:71-74」
-- PEN-10 *(仅按需使用 Pencil 时适用)* 每个新增节点都要有可读的 `name`；更新操作不能改 id / type / ref —— 来源「.claude/skills/pencil-draft/SKILL.md:79」
-- PEN-11 *(仅按需使用 Pencil 时适用)* 文本节点必须同时给 `textGrowth: "fixed-width"` 和宽度（`width: "fill_container"`）；只设宽度不生效，长文本会撑破父 frame 被裁 —— 来源「.claude/skills/pencil-draft/SKILL.md:80-82」
-- PEN-12 *(仅按需使用 Pencil 时适用)* 别在普通 frame 上用「先 placeholder: true 再更新为 false」；要显式数字高度，`height: "fit_content"` 出 NaN 时也退回显式数字 —— 来源「.claude/skills/pencil-draft/SKILL.md:88-90」
-- PEN-13 *(仅按需使用 Pencil 时适用)* 用带访问器的读取查 problems（溢出 / 被裁）与 bounds 量测；截图一次一张、只在成稿后截一次 —— 来源「.claude/skills/pencil-draft/SKILL.md:91-94」
+- PEN-02 **2026-12-13 更新**：鼓励在独立 scratch 目录用抛弃式 HTML/JS 原型比选交互体感（**严禁**把抛弃式原型代码直接抄进生产源码）；仅当按需使用 Pencil 视觉定调时才走 `.pen` 流程 —— 来源「AGENTS.md:163-178」「.agents/skills/pencil-draft/SKILL.md:8-15」
+- PEN-03 Pencil（pen.dev）自 2026-12-13 起为**可选视觉工具**（大页视觉定调 / 品牌规范 / 商店图按需使用），不再强制覆盖所有交互/文案改动；OpenDesign / OD 仍属 2026-10-08 前废弃历史工具，禁止使用 —— 来源「AGENTS.md:174-179」「.agents/skills/pencil-draft/SKILL.md:8-16」
+- PEN-04 *(仅按需使用 Pencil 画布 MCP 时适用)* 画布 MCP 的所有工具（取应用状态 / 读技能 / execute / browser / 取样式）都要求编辑器里有一个 `.pen` 文档处于打开状态，否则一律报「文件需在编辑器中打开才能执行此操作」—— 来源「.agents/skills/pencil-draft/SKILL.md:41-46」
+- PEN-05 *(仅按需使用 Pencil 时适用)* 画布 MCP 不能新建文档；要空白文档就让用户在 Pen.app 里新建，或打开一个已有的 —— 来源「.agents/skills/pencil-draft/SKILL.md:58」
+- PEN-06 *(仅按需使用 Pencil 时适用)* `.pen` 是加密的：永远不要用读文件 / 内容搜索的方式去读它，只能经画布 MCP —— 来源「.agents/skills/pencil-draft/SKILL.md:59」
+- PEN-07 *(仅按需使用 Pencil 时适用)* 动手前必须先读 execute 与 pen-schema 两份文档；优先照抄已有稿的视觉语言（字体 / 字号 / 底色 / 圆角），别自造一套 —— 来源「.agents/skills/pencil-draft/SKILL.md:63-65」
+- PEN-08 *(仅按需使用 Pencil 时适用)* execute 的 input 是一段「脚本」而不是函数：不要写顶层 return，结果用 `Print(...)` 读 —— 来源「.agents/skills/pencil-draft/SKILL.md:67-70」
+- PEN-09 *(仅按需使用 Pencil 时适用)* 别把 pen 的代码写进 Code Mode 的顶层沙箱：那层没有画布 API，会报 Unknown identifier（Print/Get/Insert/document 同理）；那是误报，不是版本或授权问题 —— 来源「.agents/skills/pencil-draft/SKILL.md:71-74」
+- PEN-10 *(仅按需使用 Pencil 时适用)* 每个新增节点都要有可读的 `name`；更新操作不能改 id / type / ref —— 来源「.agents/skills/pencil-draft/SKILL.md:79」
+- PEN-11 *(仅按需使用 Pencil 时适用)* 文本节点必须同时给 `textGrowth: "fixed-width"` 和宽度（`width: "fill_container"`）；只设宽度不生效，长文本会撑破父 frame 被裁 —— 来源「.agents/skills/pencil-draft/SKILL.md:80-82」
+- PEN-12 *(仅按需使用 Pencil 时适用)* 别在普通 frame 上用「先 placeholder: true 再更新为 false」；要显式数字高度，`height: "fit_content"` 出 NaN 时也退回显式数字 —— 来源「.agents/skills/pencil-draft/SKILL.md:88-90」
+- PEN-13 *(仅按需使用 Pencil 时适用)* 用带访问器的读取查 problems（溢出 / 被裁）与 bounds 量测；截图一次一张、只在成稿后截一次 —— 来源「.agents/skills/pencil-draft/SKILL.md:91-94」
 - PEN-14 **2026-12-13 更新**：常规交互的评审对象为可交互原型演示/录屏与取舍说明（拍板后再落生产并同提交更新 `docs/interaction-spec.md`）；若按需出了 `.pen` 视觉稿，同样须先经用户看图确认再落码 —— 来源「AGENTS.md:160-179」
 - PEN-15 **2026-12-13 更新**：常规交互交付验收以真实表面 `verify-app` 音画实录（Stage A + Stage B）为准，不再以静态 `.pen` 逐像素核对卡单；内部诊断页与开发者开关继续豁免 —— 来源「AGENTS.md:169-179」「docs/verification-spec.md:83-102」
 - PEN-16 **2026-12-13 更新**：原型先行（非平凡交互）与音画验收后置均不可跳过；无法在目标面完成验证时必须停下并如实说明，禁止静默降级 —— 来源「AGENTS.md:163-199」
@@ -101,8 +99,8 @@
 - TST-03 不许单面「标准」通过：只在 iPhone 上或只在 Chrome 上验过都不叫验证，除非明确写明对该面不适用 —— 来源「docs/verification-spec.md:19-22」
 - TST-04 每项任务须逐面如实报告：实测有据（截图 / 录像）· 记录未跑 · 不适用；禁止暗示做过而其实没做的覆盖 —— 来源「docs/verification-spec.md:26-28」
 - TST-05 每次推送前必须通过 `npm test`（纯逻辑套件）与完整面矩阵；红着套件绝不推送 —— 来源「AGENTS.md:526-537」「docs/verification-spec.md:2026-2032」
-- TST-06 改了什么就必须跑哪一门：门禁触发表含 `npm test`（每次推送）· `test:layout`（content/styles）· `test:smoke`（传输层）· `test:app`（app/options/模块清单）· `test:idb`（DB_VERSION）· `test:learn` · `test:listen` · `test:quick` · `test:asr` · `test:docs` · `test:wipe` · `test:inbox` · `test:chrome-cleanup`；判据与事故在 verification-spec §3 —— 来源「CLAUDE.md:118-136」
-- TST-07 一条贯穿所有门的判据纪律：`test:smoke` / `test:docs` / `test:quick` / `test:wipe` 的判据都是端点或数据库收到了什么，不是页面画了什么 —— 来源「CLAUDE.md:138-140」
+- TST-06 改了什么就必须跑哪一门：门禁触发表含 `npm test`（每次推送）· `test:layout`（content/styles）· `test:smoke`（传输层）· `test:app`（app/options/模块清单）· `test:idb`（DB_VERSION）· `test:learn` · `test:listen` · `test:quick` · `test:asr` · `test:docs` · `test:wipe` · `test:inbox` · `test:chrome-cleanup`；判据与事故在 verification-spec §3 —— 来源「AGENTS.md:118-136」
+- TST-07 一条贯穿所有门的判据纪律：`test:smoke` / `test:docs` / `test:quick` / `test:wipe` 的判据都是端点或数据库收到了什么，不是页面画了什么 —— 来源「AGENTS.md:138-140」
 - TST-08 绿套件看不到的三个盲区：断言生产构建的配置（保留一个故意不完整的用例）、断言「没做的事」（`expectNotRequested` / `asked === 0`）、断言资源生命周期（注入记录的 setTimeout/clearTimeout）；绿套件只证 happy path 产出了对的输出 —— 来源「docs/verification-spec.md:2048-2074」
 - TST-09 改存储版本号必跑 `test:idb`：用上一版出货 schema 播种、经存储打开自己的库，断言旧 items/reviews/meta/索引全部存活；这是唯一触碰用户已有数据的迁移 —— 来源「docs/verification-spec.md:2076-2092」
 - TST-10 学习面变化必跑 `test:learn`：真 Chrome、两个宿主（出货 app bundle 布局 + 扩展复习页）、对数据库断言行为；学习面治理 = `npm test` + `test:learn` + `test:app`（碰 DB_VERSION 加 `test:idb`）—— 来源「docs/verification-spec.md:2101-2110」「docs/learn-regression.md:130-131」
@@ -112,7 +110,7 @@
 - TST-14 新发现的 bug 一律先补一条先红后绿的用例再修；真机新 bug 先归类到层（逻辑 / 引擎 / 平台），在对应层补用例 —— 来源「docs/learn-regression.md:6-7」「docs/learn-regression.md:132-133」
 - TST-15 颜色对比度：每个页面门在深浅两种配色下跑共享清扫，任何可见文本低于 WCAG AA（4.5:1，大字 3:1）即失败 —— 来源「docs/verification-spec.md:2454-2460」
 - TST-16 Provider 矩阵：注册表每个出货条目必须至少对着真实端点驱动过一次并记进 §1.0 表；模型参数表写 `false` 必须有真实服务器拒绝原句，写 `true` 可引文档；未标日期的「能用」不是验证 —— 来源「docs/verification-spec.md:579-598」
-- TST-17 新增提供方必须有性能台账行，否则 `npm test` 变红；结果分 adopted / rejected / unreachable / inferred，实测永远优先 —— 来源「.claude/skills/perf-tune/SKILL.md:10-11」「CLAUDE.md:219-230」
+- TST-17 新增提供方必须有性能台账行，否则 `npm test` 变红；结果分 adopted / rejected / unreachable / inferred，实测永远优先 —— 来源「.agents/skills/perf-tune/SKILL.md:10-11」「AGENTS.md:219-230」
 - TST-18 装 App 前先跑 `npm run verify:app-fresh`（`.app` 内每份灌入资源与 `dist-app/` 逐字节相同）；构建链的输出一律不许吞掉，`app:sync` 的非零退出码是真要处理的 —— 来源「docs/verification-spec.md:40-48」
 - TST-19 学习层回归分三层：纯逻辑（vm harness）· 真实引擎（真 Chrome）· 真机矩阵；每条用例标注它的载体，自动化覆盖不了的写明真机步骤 —— 来源「docs/learn-regression.md:5」「docs/learn-regression.md:16-20」
 - TST-20 真机连续暴露的 bug 全是一个形状：逻辑是对的、表面是坏的（绿字绿底的播放按钮、永远关着的 ttsMode、指错路的报错文案）；vm harness 里没有 CSS / 存储竞速 / 布局，这些 bug 一个都测不到 —— 来源「docs/learn-regression.md:11-14」
@@ -120,7 +118,7 @@
 - TST-22 门禁要「证伪」过才算存在：删掉模块清单一行、恢复一处手写显隐、把旧 id 放回来、让某字段恒显，四种破坏方式必须当场各红一次 —— 来源「docs/verification-spec.md:2269-2270」
 - TST-23 所有真实面一律只用 cua-driver 驱动，禁用其他浏览器 / 电脑操作工具（含桌面 Chrome）—— 来源「docs/verification-spec.md:38-39」
 - TST-24 两个宿主的同一控件族必须由同一个组件渲染，规则只能一份；守门禁必须覆盖每一个宿主，只查一处等于修了一半 —— 来源「docs/verification-spec.md:29-37」
-- TST-25 开工同时跑一次 `npm run issues`，把别人提的 issue / PR 里「我们一条都没回」的挑出来；只有拿到结果并回读过才可以标完成 —— 来源「CLAUDE.md:86-93」
+- TST-25 开工同时跑一次 `npm run issues`，把别人提的 issue / PR 里「我们一条都没回」的挑出来；只有拿到结果并回读过才可以标完成 —— 来源「AGENTS.md:86-93」
 - TST-26 **BEL-376 `/correct` 高频缺陷机械门禁**：VM/Node 20 宿主全局守卫（`test/vm-globals-guard.test.js`）、全仓禁 `aria-modal` 与 7 顶层视图互斥唯一出口 `showOnlySection`（`test/modal-ax-and-sections.test.js` + `verify-app-bundle.js`）、设置页动作隔离至 `#settings-toast` 不污染 `#status`（`test/settings-toast-isolation.test.js` + `verify-app-bundle.js`）、双端表单 44px/防 128px 拉伸与暖棕黑开关 `--switch-track` 对比度（`test/settings-parity.test.js` + `test/palette-contrast.test.js` + `verify-app-bundle.js` + `verify-extension-smoke.js`），每门均有先红后绿变异验证；对照总表见 `AGENTS.md`「Rule ↔ Enforcement」—— 来源「AGENTS.md」
 
 ## 4. 真机和录屏验收（DEV）
@@ -138,13 +136,13 @@
 - DEV-11 DOM 里有元素不等于用户看得见（曾出现 `.mt-yt-dual` 存在却被祖先 `overflow:hidden` 裁掉）；凡是用户要看的译文 / 字幕 / 布局，必须用已构建 + 已加载扩展的截图验证真实渲染 —— 来源「docs/verification-spec.md:2466-2472」
 - DEV-12 交互 / 视觉类随时间变化的行为必须用录屏而不是截图（点击闪一下、布局先动后回、字幕计时、滚动卡顿，静止图抓不到瞬态）；保留修复前（复现）与修复后两段 —— 来源「docs/verification-spec.md:2473-2476」
 - DEV-13 含播客 / 视频的页面必须在播放中验证（按播放并让它跑 ≥20–30 秒）；只看加载态几乎什么都没验 —— 来源「docs/verification-spec.md:2545-2549」
-- DEV-14 「有东西出现」不是判据，「出现的是该出现的那个」才是：画中画窗里有英文 ≠ 真字幕（判据是原文下面有译文且没有失败提示）；窗口截图出手机图 ≠ 取景器是活的 —— 来源「.claude/skills/preview-video/SKILL.md:16-27」
-- DEV-15 屏幕锁了的三个判据（一秒钟的事）：整屏截图字节数（锁屏约 11 万 vs 醒着 100 万以上）；拿一个已知正常的窗口问 AX 也返回 0；权限查询仍说 accessibility 为真 —— 来源「.claude/skills/preview-video/SKILL.md:36-46」
-- DEV-16 iPhone 预览片（IPHONE_67，886×1920）要真机；QuickTime 只当取景器，录制交给 ffmpeg——不让 QuickTime 自己录（它是沙盒 App，只接受存储面板给的位置，脚本路径一律弹权限，试两次会把保存流程顶死）—— 来源「.claude/skills/preview-video/SKILL.md:91-102」
-- DEV-17 取景器必须是活的：两帧之间故意改变手机画面，两帧 md5 必须不同；一样就是镜像冻了，拔插数据线重来 —— 来源「.claude/skills/preview-video/SKILL.md:114-118」
-- DEV-18 录预览片前手机上必须先配好翻译引擎（TestFlight 新装容器是空的，而 runner 一上来就点「以后再设置」跳过引导 ⇒ 每句「译文失败」）；一键卡里没有 DeepSeek、其默认 OpenRouter 境内对默认模型 403；可用组合是「详细」档 DeepSeek + 凭证 —— 来源「.claude/skills/preview-video/SKILL.md:129-137」
+- DEV-14 「有东西出现」不是判据，「出现的是该出现的那个」才是：画中画窗里有英文 ≠ 真字幕（判据是原文下面有译文且没有失败提示）；窗口截图出手机图 ≠ 取景器是活的 —— 来源「.agents/skills/preview-video/SKILL.md:16-27」
+- DEV-15 屏幕锁了的三个判据（一秒钟的事）：整屏截图字节数（锁屏约 11 万 vs 醒着 100 万以上）；拿一个已知正常的窗口问 AX 也返回 0；权限查询仍说 accessibility 为真 —— 来源「.agents/skills/preview-video/SKILL.md:36-46」
+- DEV-16 iPhone 预览片（IPHONE_67，886×1920）要真机；QuickTime 只当取景器，录制交给 ffmpeg——不让 QuickTime 自己录（它是沙盒 App，只接受存储面板给的位置，脚本路径一律弹权限，试两次会把保存流程顶死）—— 来源「.agents/skills/preview-video/SKILL.md:91-102」
+- DEV-17 取景器必须是活的：两帧之间故意改变手机画面，两帧 md5 必须不同；一样就是镜像冻了，拔插数据线重来 —— 来源「.agents/skills/preview-video/SKILL.md:114-118」
+- DEV-18 录预览片前手机上必须先配好翻译引擎（TestFlight 新装容器是空的，而 runner 一上来就点「以后再设置」跳过引导 ⇒ 每句「译文失败」）；一键卡里没有 DeepSeek、其默认 OpenRouter 境内对默认模型 403；可用组合是「详细」档 DeepSeek + 凭证 —— 来源「.agents/skills/preview-video/SKILL.md:129-137」
 - DEV-19 Windows 验收行（原矩阵第 8 行 `/win-matrix`）已于 **2026-12-19 经用户裁定永久退役**：Chrome / Firefox 在 Windows 与 macOS 上实测差异极小，今后全矩阵不再包含此行（`scripts/win-matrix/` 与历史读数仅留档备查，不再作为发版回归门禁） —— 来源「docs/verification-spec.md §1」「scripts/lib/release-gate.js」
-- DEV-20 每一条在 Mac 上跑的 node 命令都要清掉代理变量（否则连 192.168.x 的请求都会被送去代理、换回 503 / 空 body、报 bad json）；curl 同理加不绕过代理的参数 —— 来源「.claude/skills/win-matrix/SKILL.md:41-48」
+- DEV-20 每一条在 Mac 上跑的 node 命令都要清掉代理变量（否则连 192.168.x 的请求都会被送去代理、换回 503 / 空 body、报 bad json）；curl 同理加不绕过代理的参数 —— 来源「.agents/skills/win-matrix/SKILL.md:41-48」
 - DEV-21 YouTube 字幕读数只有在带广告状态时才有效；要按当前 video 参数过滤字幕资源计时条目；「译」开着时绝不用肉眼判断原生字幕（扩展用注入样式把它藏了），要读字幕段元素 —— 来源「docs/verification-spec.md:1535-1542」
 - DEV-22 全屏是一等公民、必须验证：任何触碰视频字幕的改动，每个桌面浏览器 × 每个视频站点进入原生全屏都是必检项；iOS（iPhone/iPad）全屏 = 不适用、绝不许报告成通过 —— 来源「docs/verification-spec.md:748-765」「docs/interaction-spec.md:331-339」
 - DEV-23 一台机器同一时刻只允许装一份大肚猴翻译（国际版与中国版是两个 bundle id，系统允许并存但我们的验证不允许）；测完一个必须卸载（不是关掉）再装另一个，出现两条则本轮此前观测全部作废 —— 来源「docs/verification-spec.md:929-958」
@@ -154,35 +152,35 @@
 ## 5. 发版和 TestFlight（REL）
 
 - REL-01 任何发布前过 `docs/release-checklist.md`；它装的是构建门禁看不见的东西（跨仓库或跨账号），另一边是商店脚本（名称略）；清单弱于门禁，能变成门禁的项都要搬进构建脚本并从清单删除 —— 来源「AGENTS.md:195-199」「docs/release-checklist.md:3-14」
-- REL-02 发版流程走 `/store-release`：六面顺序为 Apple iOS 国际版 → Apple macOS 国际版 → Apple iOS 中国版 → Apple macOS 中国版 → Chrome Web Store → Firefox AMO → GitHub Release + 官网 —— 来源「.claude/skills/store-release/SKILL.md:8-20」
-- REL-03 一条铁律：只信回读，不信「没报错」；这条流程里每一个「成功」都可能是假的（查询显示未挂、上传停在 UPLOAD_COMPLETE、PATCH 返回 204 无正文），判据没过就是这一步没做完 —— 来源「.claude/skills/store-release/SKILL.md:45-56」
-- REL-04 build 号只有 App Store Connect 知道、问商店不问仓库；iOS 与 macOS 各自独立自增且同在一个 app 下；新 build 号 = 该平台当前最大值 + 1，别用「取最新那条」—— 来源「.claude/skills/store-release/SKILL.md:71-84」
-- REL-05 改版本号两处都要改（包清单与扩展清单），构建脚本有版本漂移门禁同时校验两者；Safari 工程每次重生成会静默重置三样：MARKETING_VERSION / CURRENT_PROJECT_VERSION、扩展 target 的 bundle id 大小写、DEVELOPMENT_TEAM —— 来源「.claude/skills/store-release/SKILL.md:94-95」「docs/release-checklist.md:207-216」
-- REL-06 归档前必须先跑应用资源同步（漏了会出转换器 979 字节模板页，曾有 macOS 版本就这么上架过三个版本）；Safari 构建脚本成功也会非零退出，判据是工程产物与资源路径对不对 —— 来源「.claude/skills/store-release/SKILL.md:102-108」
-- REL-07 不要用导出命令直接上传（那条路依赖 Xcode 里会过期的 Apple ID 登录态，两次失败的退出码都是 0）；正确做法是本地导出（不联网）+ API key 上传；凭据相关步骤由沙箱外代办脚本执行，按监督方规定不记录 —— 来源「.claude/skills/store-release/SKILL.md:201-232」
-- REL-08 上传判据是出现 "No errors uploading"（退出码不可信，上传工具失败时也返回 0）；传完查 build 列表并等该 build 变 VALID（约 1–3 分钟）—— 来源「.claude/skills/store-release/SKILL.md:231-239」
-- REL-09 挂 build 必须显式写 build 号，不接受「取最新那个」（两平台号各自独立自增，按号排序取首条会安静地挂上另一个平台的包）；该命令 PATCH 之后会回读，回读不符即非零退出 —— 来源「.claude/skills/store-release/SKILL.md:240-245」
-- REL-10 包体自查拆开看、不要信构建日志：iOS 资源在 bundle 根、macOS 在 `Contents/Resources/`；通用六项含版本 / build、bundle id、宿主页 `Main.html` 应为两万余字节（979 字节就是转换器模板页）、这一版真正改的东西、星号残留为 0、签名；中国版另有三项 —— 来源「.claude/skills/store-release/SKILL.md:174-197」
-- REL-11 素材过时审计必须走、不要跳过（曾出现国际版商店图正展示已修 bug、另两张印着作者真实邮箱的事故）；判据逐张过内容而不是只比日期 —— 来源「.claude/skills/store-release/SKILL.md:86-89」「.claude/skills/store-release/assets.md:47-49」
-- REL-12 素材上传先探一条、回读 `assetDeliveryState.state === 'COMPLETE'`、再推其余；ASC 资产上传是三步（预留 → 逐段 PUT → 提交校验和），漏了校验和会永远停在 `UPLOAD_COMPLETE` 而 API 全程不报错 —— 来源「.claude/skills/store-release/SKILL.md:320-322」
-- REL-13 ASO：关键词 / 副标题 / 描述只能在版本记录还是 `PREPARE_FOR_SUBMISSION` 时改，提审之后就锁到下一版；底稿不直接上传，由商店脚本（名称略）派生 iOS 与 Mac 两份；每一版、每个语种组只改一个变量 —— 来源「.claude/skills/store-release/SKILL.md:324-343」「docs/growth-spec.md:121-128」
-- REL-14 国际版与中国版的文案不该相同（中国版有它独有的修复，国际版没有那个 bug，写进去就是假的）—— 来源「.claude/skills/store-release/SKILL.md:357-358」
+- REL-02 发版流程走 `/store-release`：六面顺序为 Apple iOS 国际版 → Apple macOS 国际版 → Apple iOS 中国版 → Apple macOS 中国版 → Chrome Web Store → Firefox AMO → GitHub Release + 官网 —— 来源「.agents/skills/store-release/SKILL.md:8-20」
+- REL-03 一条铁律：只信回读，不信「没报错」；这条流程里每一个「成功」都可能是假的（查询显示未挂、上传停在 UPLOAD_COMPLETE、PATCH 返回 204 无正文），判据没过就是这一步没做完 —— 来源「.agents/skills/store-release/SKILL.md:45-56」
+- REL-04 build 号只有 App Store Connect 知道、问商店不问仓库；iOS 与 macOS 各自独立自增且同在一个 app 下；新 build 号 = 该平台当前最大值 + 1，别用「取最新那条」—— 来源「.agents/skills/store-release/SKILL.md:71-84」
+- REL-05 改版本号两处都要改（包清单与扩展清单），构建脚本有版本漂移门禁同时校验两者；Safari 工程每次重生成会静默重置三样：MARKETING_VERSION / CURRENT_PROJECT_VERSION、扩展 target 的 bundle id 大小写、DEVELOPMENT_TEAM —— 来源「.agents/skills/store-release/SKILL.md:94-95」「docs/release-checklist.md:207-216」
+- REL-06 归档前必须先跑应用资源同步（漏了会出转换器 979 字节模板页，曾有 macOS 版本就这么上架过三个版本）；Safari 构建脚本成功也会非零退出，判据是工程产物与资源路径对不对 —— 来源「.agents/skills/store-release/SKILL.md:102-108」
+- REL-07 不要用导出命令直接上传（那条路依赖 Xcode 里会过期的 Apple ID 登录态，两次失败的退出码都是 0）；正确做法是本地导出（不联网）+ API key 上传；凭据相关步骤由沙箱外代办脚本执行，按监督方规定不记录 —— 来源「.agents/skills/store-release/SKILL.md:201-232」
+- REL-08 上传判据是出现 "No errors uploading"（退出码不可信，上传工具失败时也返回 0）；传完查 build 列表并等该 build 变 VALID（约 1–3 分钟）—— 来源「.agents/skills/store-release/SKILL.md:231-239」
+- REL-09 挂 build 必须显式写 build 号，不接受「取最新那个」（两平台号各自独立自增，按号排序取首条会安静地挂上另一个平台的包）；该命令 PATCH 之后会回读，回读不符即非零退出 —— 来源「.agents/skills/store-release/SKILL.md:240-245」
+- REL-10 包体自查拆开看、不要信构建日志：iOS 资源在 bundle 根、macOS 在 `Contents/Resources/`；通用六项含版本 / build、bundle id、宿主页 `Main.html` 应为两万余字节（979 字节就是转换器模板页）、这一版真正改的东西、星号残留为 0、签名；中国版另有三项 —— 来源「.agents/skills/store-release/SKILL.md:174-197」
+- REL-11 素材过时审计必须走、不要跳过（曾出现国际版商店图正展示已修 bug、另两张印着作者真实邮箱的事故）；判据逐张过内容而不是只比日期 —— 来源「.agents/skills/store-release/SKILL.md:86-89」「.agents/skills/store-release/assets.md:47-49」
+- REL-12 素材上传先探一条、回读 `assetDeliveryState.state === 'COMPLETE'`、再推其余；ASC 资产上传是三步（预留 → 逐段 PUT → 提交校验和），漏了校验和会永远停在 `UPLOAD_COMPLETE` 而 API 全程不报错 —— 来源「.agents/skills/store-release/SKILL.md:320-322」
+- REL-13 ASO：关键词 / 副标题 / 描述只能在版本记录还是 `PREPARE_FOR_SUBMISSION` 时改，提审之后就锁到下一版；底稿不直接上传，由商店脚本（名称略）派生 iOS 与 Mac 两份；每一版、每个语种组只改一个变量 —— 来源「.agents/skills/store-release/SKILL.md:324-343」「docs/growth-spec.md:121-128」
+- REL-14 国际版与中国版的文案不该相同（中国版有它独有的修复，国际版没有那个 bug，写进去就是假的）—— 来源「.agents/skills/store-release/SKILL.md:357-358」
 - REL-15 隐私文案必须与本次发布的功能同版上线（页面自己写「不会提前写、也不事后补」）；两个站点的隐私改动与扩展发版同时推送，各自托管在推送后自动部署 —— 来源「docs/release-checklist.md:73-88」
-- REL-16 商店页的隐私政策 URL 是 ASC 里一个独立字段（改好页面并推上线不等于它指向新页面）；该字段在 READY_FOR_SALE 下改不了（409），只能跟着一次发版改，发版时顺手核一次 —— 来源「docs/release-checklist.md:96-130」「.claude/skills/store-release/SKILL.md:247-262」
+- REL-16 商店页的隐私政策 URL 是 ASC 里一个独立字段（改好页面并推上线不等于它指向新页面）；该字段在 READY_FOR_SALE 下改不了（409），只能跟着一次发版改，发版时顺手核一次 —— 来源「docs/release-checklist.md:96-130」「.agents/skills/store-release/SKILL.md:247-262」
 - REL-17 发布说明要带齐历史版本：先从各自发布分支取回缺的说明、再生成、后提交；判据是 CHANGELOG 里本版下面紧邻上一版、不跳号，且生成脚本的检查绿 —— 来源「docs/release-checklist.md:160-176」
-- REL-18 `whatsNew` 每个本地化一处都不能空，否则提审报「version is not in valid state」（API 里没有它让你去看的关联错误）；提审脚本先干运行（五道前置：状态可提交 / 挂了 build / build 是 VALID / 有截图 / 每个本地化有更新说明）—— 来源「.claude/skills/store-release/SKILL.md:352-373」
-- REL-19 撤审命令必须明确点名 bundle id，不接受「撤全部」（排队位置清零，中国版上次首提排了 40 天）；撤审后的状态是 `DEVELOPER_REJECTED`（是开发者自己撤回，不是被审核拒了）；提交集合不允许 DELETE，重试前先复用没有条目的空壳 —— 来源「.claude/skills/store-release/SKILL.md:378-395」
-- REL-20 CWS 上一版在审时什么都做不了；撞到「在审」先请用户去开发者后台点取消审核（API 没有撤回提交的端点），不要挂每 10 分钟重试的循环；AMO 体检要带 `filter=all_with_unlisted`，否则看不见刚提交的那一版 —— 来源「.claude/skills/store-release/SKILL.md:428-460」
-- REL-21 GitHub Release 是真正的发布面、与 CWS / AMO 平级：官网首页下载按钮直链最新 Release 的下载资产，资产名是契约，改名等于把下载按钮变成 404 —— 来源「.claude/skills/store-release/SKILL.md:473-475」
-- REL-22 三条路共用一道版本完整性门禁：包内版本必须有同名标签、HEAD 必须就在那个标签上、源码目录必须干净；走 worktree 是通过检查不是跳过，不用允许脏树的逃生参数 —— 来源「.claude/skills/store-release/SKILL.md:416-426」「.claude/skills/store-release/SKILL.md:477-488」
-- REL-23 改过任何一份官网 i18n 文件之后，必须重新生成 11 套语言页，否则搜索引擎索引到的是旧文案；`llms.txt` 不在字典里、每次要单独改 —— 来源「.claude/skills/store-release/SKILL.md:523-539」
+- REL-18 `whatsNew` 每个本地化一处都不能空，否则提审报「version is not in valid state」（API 里没有它让你去看的关联错误）；提审脚本先干运行（五道前置：状态可提交 / 挂了 build / build 是 VALID / 有截图 / 每个本地化有更新说明）—— 来源「.agents/skills/store-release/SKILL.md:352-373」
+- REL-19 撤审命令必须明确点名 bundle id，不接受「撤全部」（排队位置清零，中国版上次首提排了 40 天）；撤审后的状态是 `DEVELOPER_REJECTED`（是开发者自己撤回，不是被审核拒了）；提交集合不允许 DELETE，重试前先复用没有条目的空壳 —— 来源「.agents/skills/store-release/SKILL.md:378-395」
+- REL-20 CWS 上一版在审时什么都做不了；撞到「在审」先请用户去开发者后台点取消审核（API 没有撤回提交的端点），不要挂每 10 分钟重试的循环；AMO 体检要带 `filter=all_with_unlisted`，否则看不见刚提交的那一版 —— 来源「.agents/skills/store-release/SKILL.md:428-460」
+- REL-21 GitHub Release 是真正的发布面、与 CWS / AMO 平级：官网首页下载按钮直链最新 Release 的下载资产，资产名是契约，改名等于把下载按钮变成 404 —— 来源「.agents/skills/store-release/SKILL.md:473-475」
+- REL-22 三条路共用一道版本完整性门禁：包内版本必须有同名标签、HEAD 必须就在那个标签上、源码目录必须干净；走 worktree 是通过检查不是跳过，不用允许脏树的逃生参数 —— 来源「.agents/skills/store-release/SKILL.md:416-426」「.agents/skills/store-release/SKILL.md:477-488」
+- REL-23 改过任何一份官网 i18n 文件之后，必须重新生成 11 套语言页，否则搜索引擎索引到的是旧文案；`llms.txt` 不在字典里、每次要单独改 —— 来源「.agents/skills/store-release/SKILL.md:523-539」
 - REL-24 系统要求写在功能旁边：App 与扩展下限是 iOS 16.4 / macOS 13.3，「对话 · 实时听译」与「实时字幕」另要求 iOS 26 / macOS 26；不许把 ASC 的最低系统版本抬到 26 —— 来源「docs/release-checklist.md:153-158」
 - REL-25 任何发布信息（哪些商店在架、什么版本、哪个 listing）必须先查 gbrain，绝不从仓库推断；`package.json` 是版本权威，但只有商店知道最后被接受的 build number —— 来源「AGENTS.md:270-285」
 - REL-26 当前基线是 1.19.3：TestFlight 只上传、未提审、未挂到版本、未推送；ASC 读回四个 build 都是 VALID；不比基线差就可以发版 —— 来源「docs/release-baseline-1.19.3.md:39-45」「docs/release-baseline-1.19.3.md:1-3」
 - REL-27 权限弹窗文案也是本地化的一部分（1.12.1 国际 iOS 曾因权限请求语言与 App 本地化语言不一致被拒）：Info.plist 里放英文，App 界面支持的每个语种各一份 `<lproj>/InfoPlist.strings`；出包后回读 lproj 计数期望 13 —— 来源「docs/release-checklist.md:185-205」
 - REL-28 商店描述有两个上限、小的那个只在上传时才检查：Chrome Web Store 摘要 132、Safari `extension_description` 112；已由构建期描述长度门禁覆盖 —— 来源「docs/release-checklist.md:254-271」
 - REL-29 发 TestFlight 的顺序不能错：先改版本再跑 Safari 构建脚本；已发布版本的 train 关着、同版本号不能再传新 build；`verify:ios` 必须对着本次的 `.xcarchive` 跑（不给参数会读上一次的产物）—— 来源「docs/verification-spec.md:218-231」
-- REL-30 中国版合规硬判据：合规门两产物绿、被禁端点路径全 0、同步关闭、无被禁厂商、默认指定引擎、评分不出现、相关门禁绿 —— 来源「docs/verification-spec.md:3287」「.claude/skills/store-release/SKILL.md:190-197」
+- REL-30 中国版合规硬判据：合规门两产物绿、被禁端点路径全 0、同步关闭、无被禁厂商、默认指定引擎、评分不出现、相关门禁绿 —— 来源「docs/verification-spec.md:3287」「.agents/skills/store-release/SKILL.md:190-197」
 
 ## 6. 禁止事项（BAN）
 
@@ -206,7 +204,7 @@
 - BAN-18 验证一律只用 cua-driver，禁用其他浏览器 / 电脑操作工具（含桌面 Chrome）—— 来源「docs/verification-spec.md:38-39」
 - BAN-19 每个面验证前必须配 DeepSeek，禁用免费 Google 端点 —— 来源「docs/verification-spec.md:49-57」
 - BAN-20 语音类验证一律不靠真人说话（是规则不是建议）；声源一律是播放的语料 —— 来源「docs/verification-spec.md:394-400」
-- BAN-21 绝不把密钥 / 令牌贴进对话、日志、提交或拉取请求；秘密信息不打印、不进日志、不进任何提交 —— 来源「docs/verification-spec.md:106-114」「.claude/skills/perf-tune/SKILL.md:42」
+- BAN-21 绝不把密钥 / 令牌贴进对话、日志、提交或拉取请求；秘密信息不打印、不进日志、不进任何提交 —— 来源「docs/verification-spec.md:106-114」「.agents/skills/perf-tune/SKILL.md:42」
 - BAN-22 模型下载地址不得以明文出现在编译进客户端包的任何文件里（反编译能看到全部字符串）—— 来源「docs/verification-spec.md:3497-3511」
 - BAN-23 TTS 不得静默堵死：任何 TTS 失败必须在 3 秒内让用户知道，任何卡住不得阻塞整条队列 —— 来源「docs/verification-spec.md:3515-3517」
 - BAN-24 绝不把「扩展上报的请求数为零」当作没发送（Safari 没有这类通道）；任何「没看到请求」的结论必须先有阳性对照 —— 来源「docs/verification-spec.md:901-906」
@@ -227,7 +225,7 @@
 
 ## 7. 各类已知坑（PIT）
 
-- PIT-01 Safari iOS 上设备锁屏后后台 service worker 会永久变成 `undefined`，内容脚本的 `chrome.runtime.sendMessage()` 静默失败；所有翻译 API 的 `fetch()` 必须住在内容脚本，service worker 只处理存储 / 角标 / 设置同步 —— 来源「CLAUDE.md:179-183」
+- PIT-01 Safari iOS 上设备锁屏后后台 service worker 会永久变成 `undefined`，内容脚本的 `chrome.runtime.sendMessage()` 静默失败；所有翻译 API 的 `fetch()` 必须住在内容脚本，service worker 只处理存储 / 角标 / 设置同步 —— 来源「AGENTS.md:179-183」
 - PIT-02 iOS 无热重载：资源在 Xcode 构建时打包，改代码必须重新 Run（⌘R）会重装；刷新页面只重跑已打包的代码 —— 来源「AGENTS.md:515-517」
 - PIT-03 Safari 转换器以相对路径引用 `dist/` 而非拷贝；保持 `dist/` 在原位并重建 —— 来源「AGENTS.md:518-520」
 - PIT-04 内容脚本可在同一 frame 被注入两次；必须用 `window.__mtMainLoaded` 防双重初始化并让 DOM 注入幂等 —— 来源「AGENTS.md:512-514」
@@ -254,14 +252,14 @@
 - PIT-25 Safari 临时扩展是快照：重建 `dist/` 不会更新已加载的临时扩展，旧快照会伪装成「修复没生效」；每次构建后都必须重新添加 —— 来源「docs/verification-spec.md:1067-1094」
 - PIT-26 存在多个 `dist/` 文件夹（主检出与各工作树、中国版 / 火狐版），必须核对文件对话框里选中的路径，否则会静默加载不含本次改动的代码 —— 来源「docs/verification-spec.md:1095-1102」
 - PIT-27 不要用扩展详情面板的「重新载入」来拾取重建（会让扩展保持加载但失效）；不退出而加载新构建要用「卸载」再「添加临时扩展」—— 来源「docs/verification-spec.md:1119-1124」
-- PIT-28 本机环境变量会让任何 node 脚本一跑就崩（指向不存在的 preload）；所有 node / 含 node 的脚本都要先清掉它 —— 来源「.claude/skills/store-release/SKILL.md:113-114」
+- PIT-28 本机环境变量会让任何 node 脚本一跑就崩（指向不存在的 preload）；所有 node / 含 node 的脚本都要先清掉它 —— 来源「.agents/skills/store-release/SKILL.md:113-114」
 - PIT-29 Firefox 让内容脚本的请求受宿主页面 CSP 约束（Chrome 与 WebKit 都豁免）；无 CSP 页正常、有 CSP 页每段「翻译失败」，用户无从得知原因 —— 来源「docs/verification-spec.md:3007-3019」「docs/domain-design.md:1061-1077」
 - PIT-30 模拟器会抢控制通道：iPhone 模拟器里同一个调试包也在拉命令，一小时内所有「真机」结果其实全是模拟器；验真机前先关掉所有模拟器 —— 来源「docs/verification-spec.md:315-318」
 - PIT-31 构建会清空产物目录，而浏览器正加载着那个目录 ⇒ 扩展被静默卸载（页面照常打开但整段界面不在 DOM 里）；构建之后必须重新装载扩展 —— 来源「docs/verification-spec.md:2905-2907」
 - PIT-32 关闭调试连接不等于关闭标签页：被「关掉」的页面还开着、采集器照常刷外发箱，于是看起来完全像同步不收敛（改变了被观察对象的观察工具，产出的是假象）—— 来源「docs/verification-spec.md:2908-2910」
-- PIT-33 「没报错」不是判据、回读才是；查询显示 build「未挂」可能是 `include=build` 不返回关系数据且不报错；上传 200 也可能停在 `UPLOAD_COMPLETE` —— 来源「.claude/skills/store-release/SKILL.md:51-53」
-- PIT-34 CWS 的 API 读不到审核状态（`uploadState: NOT_FOUND` 说的是「草稿里没有待传的包」，不是找不到条目）；AMO 的「线上版本」只算审核通过的，看不见刚提交的那一版 —— 来源「.claude/skills/store-release/SKILL.md:442-460」
-- PIT-35 智能体光标会被印进商店素材（守护进程要带 `--no-overlay` 重启，用完还原）；录屏工具的窗口录制不是无遮挡的、起录会抢焦点、标签栏会泄露浏览记录 —— 来源「.claude/skills/store-release/assets.md:159-172」
+- PIT-33 「没报错」不是判据、回读才是；查询显示 build「未挂」可能是 `include=build` 不返回关系数据且不报错；上传 200 也可能停在 `UPLOAD_COMPLETE` —— 来源「.agents/skills/store-release/SKILL.md:51-53」
+- PIT-34 CWS 的 API 读不到审核状态（`uploadState: NOT_FOUND` 说的是「草稿里没有待传的包」，不是找不到条目）；AMO 的「线上版本」只算审核通过的，看不见刚提交的那一版 —— 来源「.agents/skills/store-release/SKILL.md:442-460」
+- PIT-35 智能体光标会被印进商店素材（守护进程要带 `--no-overlay` 重启，用完还原）；录屏工具的窗口录制不是无遮挡的、起录会抢焦点、标签栏会泄露浏览记录 —— 来源「.agents/skills/store-release/assets.md:159-172」
 - PIT-36 麦克风样本全零不是「房间很安静」而是设备被别人占着或权限被拒；安静房间是 −45 到 −50 dBFS 的底噪，不是 −∞ —— 来源「docs/verification-spec.md:2529-2532」
 - PIT-37 后台标签页节流 `requestAnimationFrame`，真实字幕 / 叠层只在前台标签页渲染；对后台标签页的自动截图可能漏掉它们 —— 来源「docs/verification-spec.md:2543-2544」
 - PIT-38 检查器自己要包住主体并给硬超时：「会挂起的检查」与「还在工作的检查」无法区分 —— 来源「docs/verification-spec.md:2094-2099」
@@ -272,8 +270,8 @@
 - PIT-43 不要把容器内网地址段（172.18.x.x）当用户；那是容器自己发出来的 —— 来源「docs/troubleshooting.md:127-128」
 - PIT-44 别用「可见文本包含」判断元素在不在：自动化 UI 测试的 AX 快照会静默缺项；要确认元素在不在，用能看见的兄弟元素做锚点、滚到它可见并截图，文本搜索只用于同一份快照里刚成功匹配过的文字 —— 来源「docs/troubleshooting.md:339-352」
 - PIT-45 同比例不等于「整屏」（裁剪只要按原比例切，比例就一模一样）；判据是内容（状态栏 / Home 指示条 / 能否继续下拉）—— 来源「docs/troubleshooting.md:320-330」
-- PIT-46 HTTP 200 不等于成功 / 生效 / 最优：无效 key 可能被包在 200 里、参数可能被无视、两种拼法都 200 但一贵一倍 —— 来源「.claude/skills/perf-tune/SKILL.md:23-25」
-- PIT-47 `max_completion_tokens` 在推理模型上同时覆盖思考与输出：长段落上思考先把预算吃光，返回 200 + 正文 0 字，用户看到「翻译失败」且重试永远同样失败 —— 来源「.claude/skills/perf-tune/SKILL.md:28-30」
+- PIT-46 HTTP 200 不等于成功 / 生效 / 最优：无效 key 可能被包在 200 里、参数可能被无视、两种拼法都 200 但一贵一倍 —— 来源「.agents/skills/perf-tune/SKILL.md:23-25」
+- PIT-47 `max_completion_tokens` 在推理模型上同时覆盖思考与输出：长段落上思考先把预算吃光，返回 200 + 正文 0 字，用户看到「翻译失败」且重试永远同样失败 —— 来源「.agents/skills/perf-tune/SKILL.md:28-30」
 - PIT-48 缺路径造成的失败与 CORS 失败在 WebKit 里表征完全相同、运行时无法区分，只有离线形状检查能分清；「我们调用了哪个地址」的结果行是唯一能把两者分开的事实 —— 来源「docs/interaction-spec.md:1845-1850」
 - PIT-49 macOS 宿主必须实现 `runOpenPanel`，否则文件上传是死按钮；取消分支必须调 completionHandler(nil)，漏了这一下 `<input>` 会永远卡住且没有任何错误 —— 来源「docs/interaction-spec.md:787-789」「docs/device-verification.md:241-245」
 - PIT-50 Safari 逐站权限在新装 / 升级后会重置为「询问」，未走完授权并重启 Safari 前内容脚本静默不注入（无 FAB），会伪装成代码 bug —— 来源「docs/regression-tests.md:469-472」「docs/device-verification.md:92-98」
@@ -316,21 +314,21 @@
 
 > 用户 2026-10-12 11:38 已批准以下处理口径，本单已在源文件按口径改掉；行号为**改完后**的当前行号，来源已重新核对。只改文档类文件，未改代码 / 脚本 / 配置。
 
-- CON-01 Pencil 出稿方式冲突 —— **已处理**：`.claude/skills/pencil-draft/SKILL.md:15-34` 新增 §0「出稿主路径：pen.dev 自带 AI」（写需求 → `npx @pen.dev/cli --in/--out/--prompt` 出稿 → 审稿 → 不合要求打回重画、**最多 3 轮**）；原「自己用 MCP 逐条画」降为 `.claude/skills/pencil-draft/SKILL.md:36-94` 的排查 / 微调**备用手段**，画布硬坑保留；同口径写进 `AGENTS.md:157-165`、`docs/release-checklist.md:27-29`。
-- CON-02 影子技能根 —— **已处理**：`AGENTS.md:300` 与 `CLAUDE.md:33-37` 补例外——用户目录 `~/.agents/skills/` 下**指向仓库 `.claude/skills/` 的符号链接是允许的**（为了让 dsh 自动发现技能，2026-10-12）；仓库里的 `.agents/skills` 仍须为空 / 不存在。
-- CON-03 发版 / 提审 / 推送流程冲突 —— **已处理**：`.claude/skills/store-release/SKILL.md:28-48` 新增「阶段闸门：提审 / 推送 / 传扩展 / 发 Release **默认禁止**，只有用户**当次明确授权**才能做」，并在对应步骤 `.claude/skills/store-release/SKILL.md:362-364`（§8 提审）、`:380-382`（§9 撤审）、`:403-405`（§10 两店扩展）、`:464-466`（§11 GitHub Release + 官网）各加禁令；`docs/release-checklist.md:16-21`（顶部闸门）与 `:82-84`（§2 推送）同口径。**只上传 TestFlight 不在禁止之列**，但「已在 TestFlight」只以 ASC 读回该 build 为 `VALID` 为准。
-- CON-04 OD 稿与历史设计工具 —— **已处理**：`AGENTS.md:139-141`、`docs/release-checklist.md:27-29`、`docs/interaction-spec.md:1431`、`:1492`、`:2610`、`:2616` 的 OpenDesign / OD 字样统一标为「**2026-10-08 之前的历史工具**，不要据它实现任何界面」，纯历史记录保留不删；`.claude/skills/pencil-draft/SKILL.md:12-13` 保持「禁止 Open Design / OD」。`design/pencil-archive:design/pencil/INDEX.md` 不在本单允许改的文档类内，未动。
+- CON-01 Pencil 出稿方式冲突 —— **已处理**：`.agents/skills/pencil-draft/SKILL.md:15-34` 新增 §0「出稿主路径：pen.dev 自带 AI」（写需求 → `npx @pen.dev/cli --in/--out/--prompt` 出稿 → 审稿 → 不合要求打回重画、**最多 3 轮**）；原「自己用 MCP 逐条画」降为 `.agents/skills/pencil-draft/SKILL.md:36-94` 的排查 / 微调**备用手段**，画布硬坑保留；同口径写进 `AGENTS.md:157-165`、`docs/release-checklist.md:27-29`。
+- CON-02 影子技能根 —— **已处理**：`AGENTS.md:300` 与 `AGENTS.md:33-37` 补例外——用户目录 `~/.agents/skills/` 下**指向仓库 `.agents/skills/` 的符号链接是允许的**（为了让 dsh 自动发现技能，2026-10-12）；仓库里的 `.agents/skills` 仍须为空 / 不存在。
+- CON-03 发版 / 提审 / 推送流程冲突 —— **已处理**：`.agents/skills/store-release/SKILL.md:28-48` 新增「阶段闸门：提审 / 推送 / 传扩展 / 发 Release **默认禁止**，只有用户**当次明确授权**才能做」，并在对应步骤 `.agents/skills/store-release/SKILL.md:362-364`（§8 提审）、`:380-382`（§9 撤审）、`:403-405`（§10 两店扩展）、`:464-466`（§11 GitHub Release + 官网）各加禁令；`docs/release-checklist.md:16-21`（顶部闸门）与 `:82-84`（§2 推送）同口径。**只上传 TestFlight 不在禁止之列**，但「已在 TestFlight」只以 ASC 读回该 build 为 `VALID` 为准。
+- CON-04 OD 稿与历史设计工具 —— **已处理**：`AGENTS.md:139-141`、`docs/release-checklist.md:27-29`、`docs/interaction-spec.md:1431`、`:1492`、`:2610`、`:2616` 的 OpenDesign / OD 字样统一标为「**2026-10-08 之前的历史工具**，不要据它实现任何界面」，纯历史记录保留不删；`.agents/skills/pencil-draft/SKILL.md:12-13` 保持「禁止 Open Design / OD」。`design/pencil-archive:design/pencil/INDEX.md` 不在本单允许改的文档类内，未动。
 - CON-05 旧版本号与旧商店状态 —— **已处理**：`AGENTS.md:448-452`（macOS 1.4.0/1.4.1/1.4.2 模板页事故）、`AGENTS.md:470-472`（`MARKETING_VERSION` 停在 1.0）、`docs/release-checklist.md:35-38`（08-01 / 08-08 商店状态表）都标成「**历史读数，已过时**」，现行以 `docs/release-baseline-1.19.3.md` 与 gbrain / ASC 回读为准；历史记录一条没删。
 - CON-06 旧测试计数 —— **已处理**：`docs/verification-spec.md:3289`（1635，标 2026-09-11 历史读数）、`docs/verification-spec.md:3478`（2294，标 2026-09-28）、`docs/device-verification.md:420`（2382，2026-10-04）、`:495`（2384）、`:517`（2386）、`:541`（2387，2026-10-05）全部标成带日期的历史读数，并指向现行基线 2628/2628（`docs/release-baseline-1.19.3.md:8`）。
-- CON-07 旧 Node 下限 —— **已处理**：`docs/amo-build.md:10-12` 按 `CLAUDE.md` 分档改写——构建与真 Chrome 门 **≥22**，`npm test` **≥20**，`package.json` engines ≥20。
-- CON-08 旧 VM 位置（Windows 测试）—— **已处理**：`.claude/skills/win-matrix/SKILL.md:3`、`:6`、`:17-32` 目标改为**现行是 Omarchy 上的 Windows VM**（Edge / Chrome / Firefox 都在那台测；需要人工介入就放弃该项并如实记 ⬜），VMware Fusion 那段标「历史」保留；`docs/verification-spec.md:1335-1352`（§H 标题与目标段）、`CLAUDE.md:53-60` 同口径改写。
+- CON-07 旧 Node 下限 —— **已处理**：`docs/amo-build.md:10-12` 按 `AGENTS.md` 分档改写——构建与真 Chrome 门 **≥22**，`npm test` **≥20**，`package.json` engines ≥20。
+- CON-08 旧 VM 位置（Windows 测试）—— **已处理**：`.agents/skills/win-matrix/SKILL.md:3`、`:6`、`:17-32` 目标改为**现行是 Omarchy 上的 Windows VM**（Edge / Chrome / Firefox 都在那台测；需要人工介入就放弃该项并如实记 ⬜），VMware Fusion 那段标「历史」保留；`docs/verification-spec.md:1335-1352`（§H 标题与目标段）、`AGENTS.md:53-60` 同口径改写。
 - CON-09 中国版「一个字节都不发」 —— **2026-10-29 再改（BEL-135）**：用量白名单与国际版相同，入口境内；诊断通道仍不含原文和译文。现行文在 `docs/telemetry-design.md` 原则 6、`docs/decisions.md` §2.4、`AGENTS.md` 规则 4 的 2026-10-29 注。`docs/china-backend-cost.md:30` 未改——那句指同步（未登录不上传），不是遥测。
 - CON-10 云端实时「待人评审」与已落地的删除 —— **已处理**：`docs/domain-design.md:254`、`docs/domain-design.md:1309`、`docs/verification-spec.md:725`、`docs/telemetry-design.md:294` 四处旧口径标注「**已被 `docs/verification-spec.md` §3.1.5 与 `docs/learn-regression.md` M22 / M23 的作废记录取代**（设备内置识别是唯一路，云端实时条目已删）」，不删。
-- CON-11 提供方清单被复述 —— **已处理**：`CLAUDE.md:100-103` 删掉复述，改为指向唯一注册表 `build/providers.config.js` → `content/providers.gen.js`，并说明「不再在此复述」。
+- CON-11 提供方清单被复述 —— **已处理**：`AGENTS.md:100-103` 删掉复述，改为指向唯一注册表 `build/providers.config.js` → `content/providers.gen.js`，并说明「不再在此复述」。
 - CON-12 oauth-design 整篇过期 —— **已处理**：`docs/oauth-design.md:3-8` 文件开头加醒目标注「**已过期（2026-10-12）：仅作历史，订阅认证以 `docs/subscription-auth-research.md` 为准**」，正文与 2026-09-09 复核记录保留不删。
 - CON-13 播客锁屏 / 后台播放的否决记录 —— **已处理**：`docs/learning-design.md:4778` 的否决行标注「**已被 `docs/learning-design.md` §9.5「后台与锁屏播放」取代**（推翻于 2026-08-24），本行只作历史」，不删。
 - CON-14 浏览器语音识别的旧口径 —— **已处理**：`docs/learning-design.md:4717` 的「permanently out」标注「**已被 `docs/learning-design.md` §9.4 与 §12 的 2026-08-12 三审收窄取代**：否定的是「录音离开用户自选端点」，不是「一切 ASR」；「学习层永不转写页面音视频」仍然成立」，不删。
-- CON-15 Pencil 静态稿前置 + 逐像素验收与 pstack 原型/音画实录路线冲突 —— **已处理（2026-12-13 用户裁定）**：全面改走 pstack「可交互抛弃原型（`Prototype` / `/arena`）→ 人工拍板 → `Feature` 落码 + `docs/interaction-spec.md` → `verify-app` 音画同录双阶感官验收（纯 UI 重构走 `Visual parity`）」；`AGENTS.md`、`docs/verification-spec.md` §0.1 & §0.4.0、`docs/release-checklist.md`、`.claude/skills/pencil-draft/SKILL.md` 及本摘要 `PEN-*` / `DEV-01~02` / `SUP-01` 已同步改写，Pencil（`.pen`）降级为可选视觉工具（仅大视觉定调 / 品牌规范 / 商店图按需用），历史归档保留不删。
+- CON-15 Pencil 静态稿前置 + 逐像素验收与 pstack 原型/音画实录路线冲突 —— **已处理（2026-12-13 用户裁定）**：全面改走 pstack「可交互抛弃原型（`Prototype` / `/arena`）→ 人工拍板 → `Feature` 落码 + `docs/interaction-spec.md` → `verify-app` 音画同录双阶感官验收（纯 UI 重构走 `Visual parity`）」；`AGENTS.md`、`docs/verification-spec.md` §0.1 & §0.4.0、`docs/release-checklist.md`、`.agents/skills/pencil-draft/SKILL.md` 及本摘要 `PEN-*` / `DEV-01~02` / `SUP-01` 已同步改写，Pencil（`.pen`）降级为可选视觉工具（仅大视觉定调 / 品牌规范 / 商店图按需用），历史归档保留不删。
 
 ## 统计
 

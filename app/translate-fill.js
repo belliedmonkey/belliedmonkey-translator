@@ -62,7 +62,7 @@ var LearnTranslateFill = (() => {
   }
   function capable() {
     const p = providerInfo();
-    return !!(p && (p.type === 'chat-compat' || p.type === 'messages-compat') && cfg.apiKey);
+    return !!(p && p.type === 'chat-compat' && cfg.apiKey);
   }
 
   // Concurrent callers get one promise, so the price-then-spend pass and a warm-up

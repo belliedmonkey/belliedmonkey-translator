@@ -59,7 +59,7 @@ Summary (165 commits, 1327 paths at the tip):
 - **External human authors: none.** No identity outside the owner / his agents appears as
   `%an`, `%ae`, `%cn`, or `%ce`.
 - `Co-Authored-By` trailers name AI coding agents (`opencode`, `DeepSeek V4.1 Flash`,
-  `GLM 5.3`, `Claude *`, `Cursor Agent`) and the owner himself. Those are attribution
+  `GLM 5.3`, `Cursor Agent`, and retired legacy agents) and the owner himself. Those are attribution
   conventions adopted by the project (AGENTS.md, 2026-09-30), not independent copyright
   holders. Bot commits are made on the owner's behalf and vest in the owner.
 - `.mailmap` is absent; no display-name collapsing was applied. The raw identities above

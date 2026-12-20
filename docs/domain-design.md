@@ -1517,7 +1517,7 @@ working path on that surface, and it must be built.
 **Today's instance — Firefox applies the host page's CSP to content-script `fetch`.**
 
 Measured 2026-08-06, same Mac, same page (`en.wikipedia.org`, whose CSP `default-src`
-allows `*.googleapis.com` / `api.openai.com` / `api.anthropic.com` but **not**
+allows `*.googleapis.com` / `api.openai.com` but **not**
 `api.deepseek.com`), same DeepSeek key, same extension code:
 
 | Browser | Result |
@@ -1536,7 +1536,7 @@ not. This is not a capability we can decline to use. It breaks the product.
 
 1. **The default stays Safari's.** All translation `fetch` lives in
    `content/translation-api.js` because Safari iOS's service worker goes permanently
-   `undefined` after device lock (§5.3.1 / CLAUDE.md). Safari is the floor and the
+   `undefined` after device lock (§5.3.1 / AGENTS.md). Safari is the floor and the
    floor sets the default.
 2. **A restriction earns exactly one exception, at one chokepoint.** Firefox routes
    the same request through the background page, which is not subject to any page's
@@ -1699,7 +1699,7 @@ in PR3, not assumed.
 | `OfflineVideoAsr` | `tools/offline-video-asr/` + `app/offline-video-asr.js` + `app/native/offline-video-asr.swift` | §2.8 Mac file subtitles. One CLI (`python -m offline_video_asr`); the app `Process` launches that module. Not the listen bridge, not §2.7's translate CLI, not an Engine source |
 | `VaultMirror` | `app/vault-mirror.js` + `app/native/vault-bridge.swift` (`mtVault`) + `app/native/safari-vault-handler.swift` + `src/lib/vault-pull.js` | one-way, full-snapshot mirror of the *resolved* engine configuration from the **iOS and macOS host App** into App Group `UserDefaults` (`group.<id>` on iOS, `<TeamID>.group.<id>` on macOS) and of the key into the shared Data Protection Keychain group, serving two read-only consumers: the iOS system translation extension (`MTTranslateExt`, §2.6 rule 7) and the **Safari Web Extension** (iOS + macOS, via `SafariWebExtensionHandler` read-only `vault-pull`, BEL-440). Host App remains the sole writer; extensions never write back. |
 | `TwitterTranslator` | `content/content-twitter.js` + `content/tw-media-observer.js` | x.com/twitter.com in-tweet **video** subtitles (§2.3): `tw-media-observer.js` (isolated, `document_start`) records `video.twimg.com` HLS `.m3u8` URLs from the Resource Timing API into `window.__mtTwHlsUrls`; `content-twitter.js` fetches the master → SUBTITLES sub-playlist → `.vtt` segments → `parseTimedText` → `mergeSentences` → same Engine → overlay anchored to the active tweet's `<video>`. VTT-only, no ASR. (Shared overlay/tick/menu/SRT to be factored into `subtitle-adapter.js` — PR2a.) |
-| `TranslationAPI` | `content/translation-api.js` | provider-agnostic transport (timeout/429/retry, concurrency queue); dispatches by request **format** (`chat-compat` / `messages-compat` / `google`) read from the build-time registry — see §7 |
+| `TranslationAPI` | `content/translation-api.js` | provider-agnostic transport (timeout/429/retry, concurrency queue); dispatches by request **format** (`chat-compat` / `responses-compat` / `translate-compat` / `google`) read from the build-time registry — see §7 |
 | Provider registry | `build/providers.config.js` → `content/providers.gen.js` | single source of truth for the provider list, resolved per **region flavor** at build time (§7) |
 | `LearnModel` | `content/learn-model.js` | learning layer (§9): pure — content-addressed id (FNV-1a, **not** `crypto.subtle`, which is absent on plain-`http` pages), text normalization, script-aware salience scoring, `Item` factory |
 | `LearnScheduler` | `content/learn-scheduler.js` | learning layer (§9): pure Ebbinghaus scheduler — `retrievability` / `nextDue` / `applyReview` / `buildDeck`; `now()` injected, config merged over production `DEFAULTS` |
@@ -1813,7 +1813,7 @@ proxying, as defence in depth. Owner keys (`apiKeyOwner`, `ttsKeyOwner`, `sttKey
   in this order:**
 
   1. **The endpoint URL's path suffix** — `/chat/completions`, `/responses`,
-     `/messages`, `/audio/speech`, `/audio/transcriptions`,
+     `/audio/speech`, `/audio/transcriptions`,
      `/multimodal-generation/generation`, `/interactions`. A path is part of an API
      contract, not part of a vendor's identity.
   2. **The registry entry's `type`** — the default shape, used when the address says
@@ -1821,13 +1821,15 @@ proxying, as defence in depth. Owner keys (`apiKeyOwner`, `ttsKeyOwner`, `sttKey
 
   The URL wins because `type` is our *guess* about an id, while the URL is the user's
   *statement* about their endpoint. Vendors participate in neither: no adapter names
-  one, and the suffix table contains only protocol paths. `anthropic-version` is sent
-  for `messages-compat` as a required *protocol* header, not a brand reference.
+  one, and the suffix table contains only protocol paths. *(Amended 2026-12-20,
+  BEL-467: the `messages-compat` wire shape, its `/messages` suffix rule, and the
+  `custom_msg` custom entry are retired along with the removed vendor preset, so
+  runtime transport carries zero vendor-specific protocol headers.)*
 
   Matching is **family-closed**: the suffix only selects a variant *within the same
   capability* (chat / speech / transcription), so a speech endpoint that happens to end
-  in `/messages` can never be turned into a chat transport. It is also **end-anchored
-  on the path** with the query string stripped first — `…/messages/v1/chat/completions`
+  in `/responses` can never be turned into a chat transport. It is also **end-anchored
+  on the path** with the query string stripped first — `…/responses/v1/chat/completions`
   is Chat Completions, and an Azure-shaped `…/chat/completions?api-version=…` is
   recognised rather than missed. Unrecognised suffix ⇒ fall back to `type`, which is
   what keeps every unknown third-party endpoint behaving exactly as it does today.
@@ -2073,14 +2075,15 @@ proxying, as defence in depth. Owner keys (`apiKeyOwner`, `ttsKeyOwner`, `sttKey
   runtime per-request branch.** `node build.js --flavor global|china` filters the
   registry by each entry's `flavors` and resolves flavor-varying `defaultEndpoint` /
   `label` to a single value:
-  - **global** (`dist/`, `com.belliedmonkeytranslator`): Google, OpenAI, Claude,
-    DeepSeek, GLM, Qwen, Kimi + custom (Chat / Messages). International endpoints
-    (`api.z.ai`, `dashscope-intl…`, `api.moonshot.ai`). **Not available in China.**
+  - **global** (`dist/`, `com.belliedmonkeytranslator`): Google, OpenAI,
+    DeepSeek, GLM, Qwen, QwenCloud, Kimi, OpenRouter + custom (`custom_chat`).
+    International endpoints (`api.z.ai`, `dashscope-intl…`, `api.moonshot.ai`).
+    **Not available in China.**
   - **china** (`dist-china/`, `com.belliedmonkeytranslator.cn`): DeepSeek, GLM
-    (智谱), Qwen (通义千问), Kimi + two brand-free custom endpoints (Chat / Messages
-    format, user-supplied base URL). Domestic endpoints (`open.bigmodel.cn`,
-    `dashscope.aliyuncs.com`, `api.moonshot.cn`). **No Google/OpenAI/Claude, and no
-    vendor brand strings anywhere in UI or metadata.**
+    (智谱), Qwen (通义千问), Kimi + brand-free custom endpoint (`custom_chat`,
+    Chat Completions format, user-supplied URL). Domestic endpoints
+    (`open.bigmodel.cn`, `dashscope.aliyuncs.com`, `api.moonshot.cn`). **No
+    Google/OpenAI, and no vendor brand strings anywhere in UI or metadata.**
 
 - **Why two binaries (not runtime storefront gating).** An App Store app record
   serves one binary to every storefront, so China-mainland legal isolation
@@ -2090,9 +2093,9 @@ proxying, as defence in depth. Owner keys (`apiKeyOwner`, `ttsKeyOwner`, `sttKey
   Xcode project + bundle id.
 
 - **Compliance gate (build-enforced).** After a `--flavor china` build, `build.js`
-  greps `dist-china/` for `/ChatGPT|OpenAI|\bClaude\b|api\.openai\.com|api\.anthropic\.com/i`
-  and **fails the build on any hit**. Brand-free labels + no default global
-  endpoints + description substitution together keep this at zero.
+  runs `build/china-gate.js` over `dist-china/` for disallowed foreign vendor brands
+  and endpoints and **fails the build on any hit**. Brand-free labels + no default
+  global endpoints + description substitution together keep this at zero.
 
 - **China has no free/no-key default.** Google is absent (blocked in China), so the
   china build defaults to a keyed domestic provider (GLM has a free tier); the

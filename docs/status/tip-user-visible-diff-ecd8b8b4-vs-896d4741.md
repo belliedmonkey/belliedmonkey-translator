@@ -1,6 +1,6 @@
 # User-visible tip diff `ecd8b8b4` vs `896d4741`
 
-- Base: `ecd8b8b4d19e965942ab738366b767e4032a7a79` — feat(agent): Claude Code and Codex packaging for N25 H1 (#598)
+- Base: `ecd8b8b4d19e965942ab738366b767e4032a7a79` — feat(agent): Host CLI and Codex packaging for N25 H1 (#598)
 - Head: `896d4741c421472a9ad0c0ae89663f2d9cff9858` — Merge pull request #614 from belliedmonkey/cursor/readme-1223-host-subscription-8412
 - Generated: 2026-10-29T01:35Z by `scripts/tip-user-visible-diff.sh`
 - Checklist: `docs/product/user-visible-checklist.md`

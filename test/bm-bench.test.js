@@ -104,11 +104,6 @@ describe('BM-Bench M2 — frozen Track-P dataset & model-mt runner (BEL-383)', (
     eq(heliumReq.body.temperature, 0.3);
     eq(heliumReq.body.reasoning.effort, 'minimal');
 
-    const claude = ModelMt.CANDIDATES.find((c) => c.id === 'anthropic-claude-haiku-4-5');
-    const claudeReq = ModelMt.buildCandidateRequest(claude, pageItem, 'test-byok-key');
-    ok(typeof claudeReq.body.system === 'string' && claudeReq.body.system.includes('professional translator'));
-    eq(claudeReq.headers['anthropic-version'], '2023-06-01');
-
     let blocked = false;
     try {
       ModelMt.buildCandidateRequest(dsCand, pageItem, 'bmg_secret_grant_token');
@@ -157,7 +152,7 @@ describe('BM-Bench M2 — frozen Track-P dataset & model-mt runner (BEL-383)', (
     const mt = JSON.parse(fs.readFileSync(mtPath, 'utf8'));
     eq(mt.schema, 'belliedmonkey.bm-bench-model-mt.v1');
     eq(mt.freeCreditSpendUsd, 0);
-    eq(mt.models.length, 10);
+    eq(mt.models.length, 9);
     ok(mt.models.some((m) => m.id === 'openrouter-gemini-helium'), 'expected openrouter-gemini-helium in model-mt-v1.json');
     ok(mt.costLedgerUsd.totalUsd < 2.8, 'M2 spend must remain under $2.80 cap');
     ok(checkTextHygiene(JSON.stringify(mt), 'model-mt-v1.json').length === 0, 'model-mt-v1.json failed hygiene');
@@ -166,7 +161,7 @@ describe('BM-Bench M2 — frozen Track-P dataset & model-mt runner (BEL-383)', (
       ok(fs.existsSync(path.join(expDir, f)), `missing experiment archive file ${f}`);
     }
     const ws = fs.readFileSync(path.join(expDir, 'human-audit-worksheet.md'), 'utf8');
-    ok(!/deepseek-v4-flash|gpt-5-mini|gemini-3\.7-flash|qwen3\.8-max|claude-haiku/.test(ws),
+    ok(!/deepseek-v4-flash|gpt-5-mini|gemini-3\.7-flash|qwen3\.8-max/.test(ws),
       'blind human audit worksheet must never leak model names');
   });
 });

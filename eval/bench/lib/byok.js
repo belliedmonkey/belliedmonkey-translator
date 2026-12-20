@@ -11,11 +11,13 @@ const ROOT = path.resolve(__dirname, '..', '..', '..');
 function resolveMainRepoRoot(rootDir = ROOT) {
   const localKeys = path.join(rootDir, '.local', 'keys.md');
   if (fs.existsSync(localKeys)) return rootDir;
-  const marker = `${path.sep}.claude${path.sep}worktrees${path.sep}`;
-  const idx = rootDir.indexOf(marker);
-  if (idx > 0) {
-    const mainRoot = rootDir.slice(0, idx);
-    if (fs.existsSync(path.join(mainRoot, '.local', 'keys.md'))) return mainRoot;
+  for (const sub of ['.local', '.agents']) {
+    const marker = `${path.sep}${sub}${path.sep}worktrees${path.sep}`;
+    const idx = rootDir.indexOf(marker);
+    if (idx > 0) {
+      const mainRoot = rootDir.slice(0, idx);
+      if (fs.existsSync(path.join(mainRoot, '.local', 'keys.md'))) return mainRoot;
+    }
   }
   return rootDir;
 }

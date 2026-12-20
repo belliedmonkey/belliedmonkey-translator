@@ -225,9 +225,6 @@
   "hint_openai": {
     "message": "OpenAI API キー（sk-…）。"
   },
-  "hint_claude": {
-    "message": "Anthropic API キー（sk-ant-…）。"
-  },
   "hint_deepseek": {
     "message": "DeepSeek API キー。"
   },
@@ -260,9 +257,6 @@
   },
   "hint_custom_chat": {
     "message": "Chat Completions 形式の対話エンドポイント。完全なエンドポイント URL・モデル・キーを入力してください。末尾が responses の場合は Responses 形式で送信します。"
-  },
-  "hint_custom_msg": {
-    "message": "Messages 形式の対話エンドポイント。完全なエンドポイント URL・モデル・キーを入力してください。"
   },
   "label_custom_model": {
     "message": "モデル"

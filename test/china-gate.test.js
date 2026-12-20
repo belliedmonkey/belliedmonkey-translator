@@ -21,9 +21,10 @@ describe('中国版公开不变量：品牌词', () => {
     ok(scan('api.openai.com/v1').length === 1, 'openai 端点没被拦');
   });
 
-  test('通用协议头不算品牌（anthropic-version）', () => {
-    ok(scan("headers: { 'anthropic-version': '2023-06-01' }").length === 0,
-      'anthropic-version 是 Messages 协议头，不是品牌指代');
+  test('移除 messages-compat 后，Anthropic 品牌与旧协议头一律拦截（BEL-467）', () => {
+    ok(scan('label: "Anthropic"').length === 1, 'Anthropic 没被拦');
+    ok(scan("headers: { 'anthropic-version': '2023-06-01' }").length === 1,
+      'anthropic-version 旧协议头没被拦');
   });
 });
 

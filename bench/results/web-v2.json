@@ -36,7 +36,7 @@
     "id": "web-quality-v2",
     "setVersion": "2026-12-17-v2.0-frozen",
     "track": "Track-P",
-    "itemsSha256": "dd468deb57b143ce1560981dadd868e3eed0bf80c13423eca95e0c01be4921e5",
+    "itemsSha256": "762b32f19148908c4afeab0bb698b54e8e59163e3e5207139e9fa2fe4dacc6cf",
     "license": "CC0-1.0 (original synthetic webpage HTML slices & multi-source subtitle streams; live W2 consistency also references frozen CC BY-SA 4.0 articles from eval/bench/datasets/web-context-public-v1.json)",
     "webpageSliceCount": 10,
     "mediaStreamCount": 5

@@ -137,7 +137,7 @@
     "P_LID": { "path": "src/app/listen-model.js", "excerpt": "lidEngine: s.lidEngine === 'whisper' ? 'whisper' : 'ecapa'" },
     "P_LID_FIX": { "path": "src/app/listen-model.js", "excerpt": "lidRewriteFix: s.lidRewriteFix !== false" },
     "P_THAI": { "path": "src/app/listen-model.js", "excerpt": "thaiGrokStt: s.thaiGrokStt === true" },
-    "P_SEG": { "path": "app/listen-core.js", "excerpt": "if (p.fmt === 'chat-compat' || p.fmt === 'messages-compat' || p.fmt === 'responses-compat') return 'model'" },
+    "P_SEG": { "path": "app/listen-core.js", "excerpt": "if (p.fmt === 'chat-compat' || p.fmt === 'responses-compat') return 'model'" },
     "P_SEG_CONV": { "path": "src/app/listen-model.js", "excerpt": "if (mode !== 'conv') return 'legacy'" },
     "P_SUB_OWN": { "path": "src/app/listen-model.js", "excerpt": "字幕模式不动（有自己的行协议）" },
     "P_CORRECT": { "path": "app/listen-core.js", "excerpt": "You are the correction stage of a live conversation interpreter" },

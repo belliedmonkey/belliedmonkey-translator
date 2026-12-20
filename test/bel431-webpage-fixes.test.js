@@ -471,7 +471,7 @@ describe('BEL-431 / PROD-W2-02 — UX-13/14 native tech-term refinement in Trans
       'translation-core.test.js:49 5-word English paper title must still translate');
     eq(A('我们最近在读 Attention Is All You Need 这篇论文，里面的 self-attention 机制值得反复推敲。', 'zh-CN'), false,
       'layout fixture 27 #mixed must still translate');
-    eq(A('我会创建一个 Obsidian 文档，告诉 Claude Code 挂一个心跳', 'zh-CN'), false,
+    eq(A('我会创建一个 Obsidian 文档，告诉 Codex 挂一个心跳', 'zh-CN'), false,
       'layout fixture 28 line 2 (short native + 18 Latin letters) must still translate');
 
     // Long native Chinese prose embedding real English prose clauses (>=4 words or lowercase multi-word phrases)

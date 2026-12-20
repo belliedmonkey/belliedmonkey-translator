@@ -147,8 +147,8 @@ describe('BM-Bench Phase 3 — Deterministic Dual-Site Exporter & China Complian
     }
 
     eq(g.flavor, 'global');
-    eq(g.mtPareto.models.length, 10);
-    eq(g.perfLedger.hostCount, 16);
+    eq(g.mtPareto.models.length, 9);
+    eq(g.perfLedger.hostCount, 15);
     eq(g.rejectedModels.length, 5);
 
     eq(c.flavor, 'china');
@@ -238,11 +238,6 @@ describe('BM-Bench Phase 3 — 48h Candidate Model Runner (--dry-run & BYOK Guar
     const gemPlan = CandidateModel.buildDryRunPlan({ candidate: 'google/gemini-3.7-flash', provider: 'openrouter' }, ROOT);
     eq(gemPlan.spec.providerId, 'openrouter');
     eq(gemPlan.spec.paramRule.id, 'openrouter-thinking');
-
-    const claudePlan = CandidateModel.buildDryRunPlan({ candidate: 'claude-haiku-4-5-20251001' }, ROOT);
-    eq(claudePlan.spec.providerId, 'claude');
-    eq(claudePlan.spec.wireFormat, 'messages-compat');
-    eq(claudePlan.spec.paramRule.id, 'anthropic');
 
     const customPlan = CandidateModel.buildDryRunPlan({
       candidate: 'new-lab-model-v1',

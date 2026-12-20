@@ -1719,7 +1719,7 @@ var ListenCore = (() => {
     if (p.providerId === 'qwen_mt') return 'legacy';
     if (p.translationModel) return 'legacy';
     if (p.fmt === 'translate-compat' || p.fmt === 'google' || p.fmt === 'browser') return 'legacy';
-    if (p.fmt === 'chat-compat' || p.fmt === 'messages-compat' || p.fmt === 'responses-compat') return 'model';
+    if (p.fmt === 'chat-compat' || p.fmt === 'responses-compat') return 'model';
     return 'model';   // 拿不到形状（没配端点等）⇒ 默认新路，由调用方保证 cfg 完整
   }
   // 组装路由判定所需的全部输入并给结论（P0-1 的可测形状）：provider 是**注册表条目对象**

@@ -12,16 +12,14 @@ const { describe, test, ok, eq } = require('./harness');
 const WF = require('../extension/content/wire-format.js');
 
 describe('WireFormat.formatFor — 后缀判定，家族封闭', () => {
-  test('三种对话形状各自认得出来', () => {
+  test('两种对话形状各自认得出来', () => {
     eq(WF.formatFor('https://api.example/v1/chat/completions', 'chat-compat'), 'chat-compat');
     eq(WF.formatFor('https://api.example/v1/responses', 'chat-compat'), 'responses-compat');
-    eq(WF.formatFor('https://api.example/v1/messages', 'chat-compat'), 'messages-compat');
   });
 
   test('末尾锚定，不是包含 —— 中转前缀命中，中间出现的关键词不命中', () => {
-    // `includes('/messages')` 会把这个判成 Messages 形状，然后往一个 Chat Completions
-    // 端点发 Anthropic 的 body。末尾锚定是唯一能同时处理下面两行的写法。
-    eq(WF.formatFor('https://api.example/messages/v1/chat/completions', 'chat-compat'), 'chat-compat');
+    // 末尾锚定保证中间路径词不会把 Chat Completions 误判成 Responses。
+    eq(WF.formatFor('https://api.example/responses/v1/chat/completions', 'chat-compat'), 'chat-compat');
     eq(WF.formatFor('https://proxy.example/openai/v1/chat/completions', 'chat-compat'), 'chat-compat');
     eq(WF.formatFor('https://p.example/responses-proxy/v1/chat/completions', 'chat-compat'), 'chat-compat');
   });
@@ -40,8 +38,8 @@ describe('WireFormat.formatFor — 后缀判定，家族封闭', () => {
   });
 
   test('家族封闭：语音/转写端点绝不会被判成对话形状', () => {
-    // 一个碰巧以 /messages 结尾的语音端点，如果判定跨家族，就会被拿去发对话请求。
-    eq(WF.formatFor('https://tts.example/v1/messages', 'speech-compat'), 'speech-compat');
+    // 一个碰巧以 /responses 结尾的语音端点，如果判定跨家族，就会被拿去发对话请求。
+    eq(WF.formatFor('https://tts.example/v1/responses', 'speech-compat'), 'speech-compat');
     eq(WF.formatFor('https://tts.example/v1/audio/speech', 'speech-compat'), 'speech-compat');
     // 同一个后缀在转写家族里仍只落到转写变体（2026-11-10 新增的 chat-audio），
     // 绝不会变成对话传输 —— 这就是家族封闭的机械保证。
@@ -51,7 +49,7 @@ describe('WireFormat.formatFor — 后缀判定，家族封闭', () => {
 
   test('认不出的后缀回落到注册表 type —— 未知端点的行为与今天完全一致', () => {
     eq(WF.formatFor('https://proxy.example/api/llm', 'chat-compat'), 'chat-compat');
-    eq(WF.formatFor('https://proxy.example/api/llm', 'messages-compat'), 'messages-compat');
+    eq(WF.formatFor('https://proxy.example/api/llm', 'responses-compat'), 'responses-compat');
     eq(WF.formatFor('https://proxy.example', 'chat-compat'), 'chat-compat');
     eq(WF.formatFor('', 'chat-compat'), 'chat-compat');
   });

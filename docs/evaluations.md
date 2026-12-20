@@ -103,12 +103,12 @@
 
 ## 3. Live Provider Parameter, Latency & Reachability Ledger · 真实端点参数与性能台账
 
-> *"Parameters are measured against live endpoints, never copied from vendor docs."* — [`perf-tune`](../.claude/skills/perf-tune/SKILL.md)
+> *"Parameters are measured against live endpoints, never copied from vendor docs."* — [`perf-tune`](../.agents/skills/perf-tune/SKILL.md)
 
 - **Generated human-readable report / 自动生成的推荐与实测全表**：[`docs/model-recommendations.md`](model-recommendations.md)（由 `build/recommend.config.js` + `build/perf-ledger.config.js` 生成，含每次实测耗时、思考 token 变化、单次成本、拒绝原话与「我们没有测过的」诚实披露）。
 - **Machine-checked evidence ledger / 门禁锁死的实测台账**：[`build/perf-ledger.config.js`](../build/perf-ledger.config.js) + 能力表 [`build/model-params.config.js`](../build/model-params.config.js)（门禁 [`test/perf-ledger.test.js`](../test/perf-ledger.test.js)）。
 - **Coverage snapshot (as of 2026-12-16) / 覆盖快照（截至 2026-12-16）**：**79 real measurements across 16 API hosts** (`19 adopted` · `37 rejected` · `14 reachable` · `3 inferred` · `6 unreachable`), covering:
-  - **Reasoning-token starvation & per-host parameter sweeps** (OpenAI, DeepSeek, Qwen/DashScope, QwenCloud, GLM/Z.ai, Kimi/Moonshot, Grok/xAI, Anthropic, MiniMax, Ark, OpenRouter — e.g., catching `o3-mini` HTTP 400 on `minimal`, GLM silently ignoring `reasoning_effort`, OpenRouter toggling reasoning *on* for non-thinking models, `qwen3.7-plus` `enable_thinking:false` saving 218 reasoning tokens per call).
+  - **Reasoning-token starvation & per-host parameter sweeps** (OpenAI, DeepSeek, Qwen/DashScope, QwenCloud, GLM/Z.ai, Kimi/Moonshot, Grok/xAI, MiniMax, Ark, OpenRouter — e.g., catching `o3-mini` HTTP 400 on `minimal`, GLM silently ignoring `reasoning_effort`, OpenRouter toggling reasoning *on* for non-thinking models, `qwen3.7-plus` `enable_thinking:false` saving 218 reasoning tokens per call).
   - **Real-endpoint ASR & TTS probes** (`scripts/asr-probe.js`, `scripts/asr-cors-probe.js`, `scripts/capability-probe.js` — including `whisper-1`, `gpt-live-transcribe`, `qwen-audio-3.0-asr-flash`, `gemini-3.5-transcribe` [en 29.8 min WER 2.9%, zh 19.9 min CER 12.0%], `gemini-3.5-transcribe-live` [`rejected`, free-tier throttled p90 97s], `deepgram/aura-2`, `qwen3-tts-flash` [replacing retired 404 `qwen-tts` on DashScope CN], and real-Chrome CORS verification).
   - **16-candidate Listen-Translate latency & repair sweep (2026-09-12)** across Mac and physical iPhone on residential Wi-Fi without proxy.
 

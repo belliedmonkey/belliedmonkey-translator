@@ -54,10 +54,6 @@ const CANDIDATES = [
   { label: "reasoning:{effort:'low'}", params: { reasoning: { effort: 'low' } } },
   { label: 'reasoning:{enabled:false}', params: { reasoning: { enabled: false } } },
   { label: 'enable_thinking:false', params: { enable_thinking: false } },
-  // messages-compat 的写法。Anthropic 的 extended thinking 本就是 opt-in，
-  // 所以这里试的是「显式关掉会不会被拒」，不是「能不能省」。
-  { label: "thinking:{type:'disabled'}（messages 形状同名）", params: { thinking: { type: 'disabled' } },
-    onlyShape: 'messages' },
 ];
 
 const hostOf = (u) => {
@@ -91,48 +87,29 @@ function thinkOf(d) {
   if (rt != null) return rt;
   const m = d.choices && d.choices[0] && d.choices[0].message;
   if (m && m.reasoning_content) return String(m.reasoning_content).length;   // 字符数，不是 token
-  // messages-compat：思考是一类 content 块，不是一个 usage 字段。
-  if (Array.isArray(d.content)) {
-    const t = d.content.filter((b) => b.type === 'thinking' || b.type === 'redacted_thinking');
-    if (t.length) return t.reduce((a, b) => a + String(b.thinking || '').length, 0);
-  }
   return null;
 }
 
-// 正文：chat 在 choices[0].message.content，messages 在 content 里的 text 块。
+// 正文：chat 在 choices[0].message.content。
 function textOf(d) {
   const m = d.choices && d.choices[0] && d.choices[0].message;
   if (m) return String(m.content || '').trim();
-  if (Array.isArray(d.content)) {
-    return d.content.filter((b) => b.type === 'text').map((b) => b.text || '').join('').trim();
-  }
   return '';
 }
 
-// 形状由地址后缀判定，与 wire-format.js 同一条规则。
-// 本来只写了 chat-compat —— 而我们自己的注册表就有 messages 形状的条目（claude /
-// custom_msg）。一个测不了自家形状的测量工具，会让 /perf-tune 变成一句空话。
-function shapeOf(url) {
-  const n = String(url).split('?')[0].replace(/\/+$/, '').toLowerCase();
-  return n.endsWith('/messages') ? 'messages' : 'chat';
+function shapeOf() {
+  return 'chat';
 }
 
 async function once(url, key, model, extra, budgetKey, text) {
-  const shape = shapeOf(url);
-  // messages-compat：系统提示走**顶层 system**（不是一条 message），max_tokens 是
-  // API 必填，鉴权用 x-api-key + anthropic-version 而不是 Bearer。
-  const body = shape === 'messages'
-    ? { model, max_tokens: 2000, system: SYS, messages: [{ role: 'user', content: text }] }
-    : { model, messages: [{ role: 'system', content: SYS }, { role: 'user', content: text }] };
-  if (shape !== 'messages') body[budgetKey] = 2000;
+  const body = { model, messages: [{ role: 'system', content: SYS }, { role: 'user', content: text }] };
+  body[budgetKey] = 2000;
   Object.assign(body, extra || {});
   const t0 = Date.now();
   try {
     const r = await fetch(url, {
       method: 'POST',
-      headers: shape === 'messages'
-        ? { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' }
-        : { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(120000),
     });
@@ -203,7 +180,7 @@ const fmt = (r) => `${String(r.ms).padStart(6)}ms HTTP ${String(r.status).padEnd
     }
     console.log(gaps.length ? '\n⚠️  没有任何记录的引擎（npm test 会红）:\n  ' + gaps.join('\n  ')
       : '\n✓ 每个自带端点的引擎都有台账记录');
-    console.log('\n补一条: /perf-tune（.claude/skills/perf-tune/SKILL.md）\n');
+    console.log('\n补一条: /perf-tune（.agents/skills/perf-tune/SKILL.md）\n');
     process.exit(0);
   }
 

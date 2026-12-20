@@ -1,7 +1,7 @@
 // 系统翻译（iPhone）与快速翻译（Mac）· 交互稿 · 画布生成器（2026-09-19）。
 // 改画布 = 改 parts/*.mjs 再 `node gen.mjs`。形状同 design/settings-ia/gen.mjs。
 // 发布：Artifact publish url=<画布> root=design/system-translate file_path=project/canvas.json files=project/*。
-// 计划：~/.claude/plans/app-mac-moonlit-origami.md（第 0 步）。别的产品名不进任何一块板。
+// 计划：本地历史规划稿（第 0 步）。别的产品名不进任何一块板。
 import fs from 'node:fs';
 import path from 'node:path';
 import { OUT, W, META, css } from './parts/00-base.mjs';

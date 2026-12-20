@@ -1,6 +1,6 @@
 // build/descriptions.china.js — China-flavor extension_description per locale.
 //
-// The default _locales descriptions name OpenAI/ChatGPT/Claude, which China's App
+// The default _locales descriptions may name foreign brands, which China's App
 // Store rejects (Guideline 5). For `--flavor china`, build.js swaps
 // extension_description (in both the generated i18n table AND dist-china/_locales)
 // with these BRAND-FREE strings. Any locale not listed falls back to `_default`.
@@ -29,6 +29,6 @@ module.exports = {
   ar:     'ترجمة ثنائية اللغة لصفحات الويب؛ يمكن تحويل الجمل المقروءة إلى بطاقات مراجعة محلية.',
   hi: 'द्विभाषी वेबपेज अनुवाद; पढ़े गए वाक्य स्थानीय रिवीज़न कार्ड बन सकते हैं। कस्टम एंडपॉइंट समर्थित।',
   // 2026-10-03：泰国语（临时加入）。机翻，品牌无关、不提 YouTube、学习措辞保持本机 ——
-  // 与其余各条同一条合规口径（china 构建的 gate 只查 OpenAI/ChatGPT/Claude 字样）。
+  // 与其余各条同一条合规口径（china 构建的 gate 拦截禁用海外品牌字样）。
   th:     'แปลหน้าเว็บแบบสองภาษา; ประโยคที่คุณอ่านสามารถกลายเป็นการ์ดทบทวนในเครื่องได้ รองรับ endpoint ที่กำหนดเอง',
 };

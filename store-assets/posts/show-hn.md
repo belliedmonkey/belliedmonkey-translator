@@ -42,7 +42,7 @@ What it does:
 
 What it deliberately doesn't do: no ads, no account required, no server of mine in the
 translation path when you use your own key. Translation goes straight from your browser to the
-engine you picked (Google's free endpoint with no key, or OpenAI / Claude / DeepSeek / GLM / any
+engine you picked (Google's free endpoint with no key, or OpenAI / DeepSeek / GLM / Qwen / any
 OpenAI-compatible endpoint with yours). Keys stay on device. The only thing it phones home with
 is anonymous usage events (which features were used, never page content), and one switch turns
 them off. If you sign in there's an optional $0.20 credit I pay for, metered through a relay of

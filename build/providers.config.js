@@ -8,16 +8,14 @@
 //
 // Per docs/domain-design.md: region↔provider separation is a BUILD/DISTRIBUTION
 // concern, not a runtime per-request branch. China builds must contain NO
-// OpenAI/ChatGPT/Claude brand strings and NO api.openai.com / api.anthropic.com
-// endpoints (Guideline 5 — Chinese MIIT permitting). build.js enforces this with
-// a compliance grep gate over dist-china/.
+// disallowed foreign brand strings or endpoints (Guideline 5 — Chinese MIIT
+// permitting). build.js enforces this with a compliance grep gate over dist-china/.
 //
 // Field notes:
-//   type            'google' | 'chat-compat' (OpenAI Chat Completions format)
-//                   | 'messages-compat' (Anthropic Messages format). BRAND-FREE
-//                   type names on purpose so the China bundle carries no brand word.
-//                   It is the DEFAULT shape; the endpoint URL's path suffix refines it
-//                   at runtime (content/wire-format.js, domain-design §7).
+//   type            'google' | 'chat-compat' (OpenAI Chat Completions format).
+//                   BRAND-FREE type names on purpose so the China bundle carries
+//                   no brand word. It is the DEFAULT shape; the endpoint URL's path
+//                   suffix refines it at runtime (content/wire-format.js, domain-design §7).
 //   defaultEndpoint string | { china, global } | null. The COMPLETE request URL, path
 //                   included — never an origin to append to. null = the user must
 //                   supply the whole address (the generic custom endpoints); it is
@@ -28,7 +26,7 @@
 //                   meaningful when defaultEndpoint is null. It lives here rather than
 //                   in the i18n copy for the same reason every other endpoint does:
 //                   a path written into UI strings is a second copy that drifts
-//                   (CLAUDE.md — the DeepSeek model-name incident).
+//                   (AGENTS.md — the DeepSeek model-name incident).
 //   label           string | { china, global }. China labels are brand-free.
 //   flavors         which builds include this provider.
 //   supportsBaseUrl / supportsModel  whether the UI shows the endpoint / model field.
@@ -80,13 +78,6 @@ const LIST = [
     defaultModel: 'gpt-4o-mini', label: { global: 'ChatGPT (OpenAI)' }, hintKey: 'hint_openai',
     keyUrl: { global: 'https://platform.openai.com/api-keys' },
     oneClick: false,   // 1.23.4：一键卡只留 QwenCloud 这一条自助路（同 host 三档全藏）
-  },
-  {
-    id: 'claude', type: 'messages-compat', flavors: ['global'],
-    vision: false,
-    needsKey: true, supportsBaseUrl: true, supportsModel: true,
-    defaultEndpoint: { global: 'https://api.anthropic.com/v1/messages' }, placeholder: null,
-    defaultModel: 'claude-haiku-4-5-20251001', label: { global: 'Claude (Anthropic)' }, hintKey: 'hint_claude',
   },
   {
     id: 'deepseek', type: 'chat-compat', flavors: ['global', 'china'],
@@ -222,18 +213,6 @@ const LIST = [
     defaultModel: '',
     label: { china: '自定义 · Chat Completions 格式', global: 'Custom (OpenAI-compatible)' },
     hintKey: 'hint_custom_chat',
-  },
-  {
-    // Generic Anthropic Messages-format endpoint (also brand-free). The transport
-    // sends the protocol header `anthropic-version` — a technical API-format
-    // requirement for ANY Messages-compatible endpoint, NOT a Claude/brand
-    // reference. See docs/domain-design.md compliance note.
-    id: 'custom_msg', type: 'messages-compat', flavors: ['global', 'china'],
-    needsKey: true, supportsBaseUrl: true, supportsModel: true, requiresEndpoint: true,
-    defaultEndpoint: null, placeholder: 'https://your-endpoint.example/v1/messages',
-    defaultModel: '',
-    label: { china: '自定义 · Messages 格式', global: 'Custom (Anthropic-compatible)' },
-    hintKey: 'hint_custom_msg',
   },
   // 免费额度的中继。**不进任何下拉**（grantOnly）—— 它不是一个用户可以选的引擎，
   // 是领取额度之后系统替他填上的那一档。手动选它只会得到 401（没有令牌）。

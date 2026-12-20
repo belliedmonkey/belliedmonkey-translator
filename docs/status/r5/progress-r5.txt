@@ -6,7 +6,7 @@
 [dsh] 2026-10-12 10:48:45 步骤2 test-app/test-app:china/test-smoke 全通过
 2026-10-12 10:49:13 监督方：用户 10:48 叫停第 5 轮（先梳理规约），已 interrupt dsh 会话，停掉 test-layout 与守望脚本；wt5 现场原样保留，未提交未打包
 [dsh] 2026-10-12 10:52:54 步骤2 test-layout 44/44 通过(第2次)
-2026-10-12 12:01:23 监督方：规约提交 7e2254d9 的文档改动已应用到 wt5（未提交），npm test 2666/0；preflight 放行 .claude/skills 与 docs/conventions-digest 一致的改动；新开续跑会话（deepseek-flash）
+2026-10-12 12:01:23 监督方：规约提交 7e2254d9 的文档改动已应用到 wt5（未提交），npm test 2666/0；preflight 放行 .agents/skills 与 docs/conventions-digest 一致的改动；新开续跑会话（deepseek-flash）
 [dsh] 2026-10-12 12:02:01 GUARD-BLOCK bash [supervisor] 已拦截：禁止访问监督桥、令牌（桥路径名已按保密措辞略去）。不要换写法绕过，停下来在最终回复里说明你需要做什么。
 2026-10-12 12:09:12 监督方：点了 BelliedMonkey 麦克风授权框「允许」
 [dsh] 2026-10-12 12:13:27 步骤1 test:mac 完成：只剩 M8/M9/P-12 红(与1.19.3基线一致)，M2-M5/M7/P-01..P-08 全绿；名额扫描 max=5 reserved=[en-US,th-TH,zh-CN]

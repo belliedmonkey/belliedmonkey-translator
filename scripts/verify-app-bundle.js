@@ -252,7 +252,7 @@ setTimeout(() => { console.log('\n✗ 超时（150s），没有结论'); process
         notesPickerWant: 1 + (window.LearnNotes ? LearnNotes.chatEngines().length : -99),
         notesPickerHasNonChat: [...document.getElementById('notes-provider').options].some(
           (o) => o.value && !(window.MT_PROVIDERS || []).some((p) => p.id === o.value
-            && (p.type === 'chat-compat' || p.type === 'messages-compat'))),
+            && p.type === 'chat-compat')),
         // The speech-engine picker must be registry-fed too — one row per
         // MT_TTS_ENGINES entry, counted against the live registry.
         ttsEngineCount: document.getElementById('tts-engine').options.length,

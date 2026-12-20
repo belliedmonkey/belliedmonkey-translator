@@ -262,7 +262,7 @@ describe('性能台账：新增供应商必须先打一遍', () => {
     const missing = [];
     for (const [reg, entries] of [['providers', PROVIDERS], ['tts', TTS], ['stt', STT]]) {
       for (const e of entries) {
-        // 用户自填地址的条目（custom_chat / custom_msg / local）没有可测的对象 ——
+        // 用户自填地址的条目（custom_chat / local）没有可测的对象 ——
         // 我们量不了一个还不存在的地址。google 用查询参数在调用时拼地址，
         // browser 那条根本不说 HTTP，同理。
         if (e.requiresEndpoint || !e.defaultEndpoint) continue;
@@ -276,7 +276,7 @@ describe('性能台账：新增供应商必须先打一遍', () => {
     }
     eq(missing.length, 0,
       '这些引擎还没有性能台账记录：\n  ' + missing.join('\n  ')
-      + '\n\n新增供应商要先跑 `/perf-tune`（.claude/skills/perf-tune/SKILL.md）：'
+      + '\n\n新增供应商要先跑 `/perf-tune`（.agents/skills/perf-tune/SKILL.md）：'
       + '把它下面能做翻译的模型逐个打一遍，把结果记进 build/perf-ledger.config.js。'
       + '\n打不到就记一条 verdict:"unreachable" —— 那是带日期的欠条，不是免责声明。');
   });

@@ -57,7 +57,7 @@ function registries(reg) {
 //   3. 组必须三样齐全（见 platforms 末尾的 filter）。
 //
 // 注意这里**没有**再写一遍「什么算对话引擎」：providers 里同时满足「有 host」
-// 且「needsKey」的条目，今天全部是 chat-compat / messages-compat（google 被
+// 且「needsKey」的条目，今天全部是 chat-compat（google 被
 // needsKey 挡掉、custom_* 被 requiresEndpoint 挡掉）。多写一份 type 白名单就是
 // LearnNotes.chatEngines() 的第二份副本，而那正是它的注释在防的事。
 function eligible(e) {
@@ -83,7 +83,7 @@ function eligible(e) {
 function customPlatform(reg) {
   const r = registries(reg);
   const e = (r.providers || []).find((x) => x && x.requiresEndpoint && x.needsKey === true
-    && !x.grantOnly && (x.type === 'chat-compat' || x.type === 'messages-compat'));
+    && !x.grantOnly && x.type === 'chat-compat');
   return e ? { host: '', custom: true, chat: e, tts: null, stt: null } : null;
 }
 

@@ -391,7 +391,7 @@ describe('推理片段：三家三种拼法，这就是它存片段而非枚举�
   });
 
   test('实测之后决定不写的行,确实一个字都不发', () => {
-    // grok / gemini / minimax / ark / kimi / anthropic / dashscope —— 每一条留空的理由
+    // grok / gemini / minimax / ark / kimi / dashscope —— 每一条留空的理由
     // 都写在 config 的 note 里(测过没收益 / key 无效 / 模型 id 拿不到 / 默认就不思考)。
     // 这条测试防的是「下一个人照文档把它们补上」。
     const S = RS();
@@ -437,39 +437,6 @@ describe('extractChat：思考写在正文里时要剥掉', () => {
     const RS2 = RS();
     eq(RS2.extractChat({ choices: [{ message: { content: '  间隔重复有效。  ' } }] }), '间隔重复有效。');
     eq(RS2.stripThink('a < b and c > d'), 'a < b and c > d');
-  });
-});
-
-describe('extractMessages：思考是独立的块，且排在第 0 位', () => {
-  const RS = () => shapeWith(TABLE);
-
-  test('thinking 块在前时仍能取到译文 —— 旧实现在这里返回空串', () => {
-    // 实测块序（api.minimax.io/anthropic，MiniMax-M2）：thinking → text。
-    // 旧实现取 content[0].text ⇒ undefined ⇒ ''，用户看到「翻译失败」，而响应里
-    // 明明有译文。Anthropic 自家模型打开 extended thinking 后也是同样的块序。
-    const d = { content: [
-      { type: 'thinking', thinking: 'Let me translate this carefully…' },
-      { type: 'text', text: '间隔重复有效。' },
-    ] };
-    eq(RS().extractMessages(d), '间隔重复有效。');
-  });
-
-  test('多个文本块要拼起来，思考块永远不进正文', () => {
-    const d = { content: [
-      { type: 'thinking', thinking: 'aaa' },
-      { type: 'text', text: '前半' },
-      { type: 'redacted_thinking', data: 'zzz' },
-      { type: 'text', text: '后半' },
-    ] };
-    eq(RS().extractMessages(d), '前半后半');
-  });
-
-  test('缺 type 的块按文本处理 —— 中转网关未必带上它', () => {
-    eq(RS().extractMessages({ content: [{ text: '你好' }] }), '你好');
-  });
-
-  test('只有思考块（被截断）⇒ 空串 ⇒ 具名失败，而不是把思考当译文', () => {
-    eq(RS().extractMessages({ content: [{ type: 'thinking', thinking: '…' }] }), '');
   });
 });
 
@@ -580,11 +547,8 @@ describe('自定义参数：逃生口', () => {
     ok(!('thinking' in sp), '对话旋钮发给语音端点，最好被忽略、最坏 400');
   });
 
-  test('messages / responses / translate 三条形状也生效', async () => {
+  test('responses / translate 两条形状也生效', async () => {
     const S = await withCustom({ p: '{"top_p":0.7}' });
-    const m = S.build('messages-compat', { url: 'https://x.example/v1/messages',
-      model: 'm', system: 's', user: 'u', budget: 2000, providerId: 'p' }).body;
-    eq(m.top_p, 0.7);
     const r = S.build('responses-compat', { url: 'https://x.example/v1/responses',
       model: 'm', system: 's', user: 'u', budget: 2000, providerId: 'p' }).body;
     eq(r.top_p, 0.7);

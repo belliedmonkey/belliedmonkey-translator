@@ -194,14 +194,6 @@ describe('TranslationAPI — the address is the request, and it picks the shape'
     eq(await API.translate('hello', 'zh-CN', 'openai', 'KEY', 'https://api.openai.com/v1/responses', ''), '你好');
   });
 
-  test('/v1/messages on a chat-compat entry selects the Messages shape', async () => {
-    // 形状由地址声明，不由我们对这个 id 的猜测声明。
-    const { API, fetch } = loadAPI([okJson({ content: [{ text: '你好' }] })]);
-    eq(await API.translate('hello', 'zh-CN', 'openai', 'KEY', 'https://proxy.example/v1/messages', '', true), '你好');
-    eq(fetch.calls[0].opts.headers['x-api-key'], 'KEY');
-    eq(fetch.calls[0].opts.headers['anthropic-version'], '2023-06-01');
-  });
-
   test('an unrecognised path falls back to the registry type — unknown endpoints behave as today', async () => {
     const { API, fetch } = loadAPI([okJson({ choices: [{ message: { content: 'x' } }] })]);
     await API.translate('hello', 'zh-CN', 'openai', 'KEY', 'https://proxy.example/api/llm', '', true);
@@ -342,17 +334,6 @@ describe('TranslationAPI — 请求体：查表 + 最小必要兜底', () => {
     eq(bodyOf(fetch.calls[0]).temperature, 0.01);
   });
 
-  test('messages-compat 无表也照发 max_tokens —— 协议必填，压不掉', async () => {
-    // 一张观测表不能推翻一条协议契约。这是「最小必要」唯一的例外，所以要钉住。
-    const { API, fetch } = loadAPI([okJson({ content: [{ text: '你好' }] })]);
-    await API.translate('hello', 'zh-CN', 'custom_chat', 'K',
-      'https://gateway.example-corp.com/v1/messages');
-    const body = bodyOf(fetch.calls[0]);
-    eq(body.max_tokens, 2000, '这条链路上 max_tokens 是必填');
-    ok(!('temperature' in body), '但可选的仍然不发');
-    ok(typeof body.system === 'string', 'system 走顶层，不是一条 message');
-  });
-
   test('400 就是 400 —— 不猜是哪个字段，只发一次，把服务端原话交出去', async () => {
     // 协商删除后的行为契约：一次请求、一次失败、原话可见。用户看得见的失败，好过
     // 一个取决于对方错误信息长什么样的赌局。
@@ -443,21 +424,6 @@ describe('TranslationAPI — 缓存键包含端点与模型', () => {
   // 「Google 批量与单条共用同一套键」这条随 translateBatch 一起删除（2026-08-22）：
   // 批量入口没有任何调用方，而它绕过 callProvider。键格式那条不变量仍由 cacheKey()
   // 的其余用例守着。
-});
-
-// ─────────────────────────────────────────────────────────────────────────
-describe('TranslationAPI — Claude', () => {
-  test('messages endpoint, x-api-key header, haiku model, content parse', async () => {
-    const { API, fetch } = loadAPI([okJson({ content: [{ text: '你好' }] })]);
-    eq(await API.translate('hello', 'zh-CN', 'claude', 'SK', ''), '你好');
-    const call = fetch.calls[0];
-    eq(call.url, 'https://api.anthropic.com/v1/messages');
-    eq(call.opts.headers['x-api-key'], 'SK');
-    eq(call.opts.headers['anthropic-version'], '2023-06-01');
-    const b = bodyOf(call);
-    match(b.model, /^claude-haiku-4-5/);
-    eq(b.messages[0].content, 'hello');
-  });
 });
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -724,7 +690,7 @@ describe('TranslationAPI — relay 请求带 install_id，vendor 不带（BEL-22
 // ─── domain-design §5.4: Firefox routes through the background ────────────────
 // Firefox applies the HOST PAGE's CSP to a content script's fetch; Chrome and WebKit
 // do not. Measured 2026-08-06 on one Mac: en.wikipedia.org (CSP allows googleapis /
-// openai / anthropic but not api.deepseek.com) — Safari translated 26/26 paragraphs,
+// openai but not api.deepseek.com) — Safari translated 26/26 paragraphs,
 // Firefox failed every one. On a CSP-free page the same Firefox worked. So on Firefox
 // whether translation works depends on which site the reader happens to be on.
 //

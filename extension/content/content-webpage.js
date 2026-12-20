@@ -408,7 +408,7 @@ var WebpageTranslator = (() => {
       // Column-direction flex already stacks new items vertically — no fix needed.
       // Forcing wrap + flex-basis:100% there is actively harmful: basis means HEIGHT
       // in a column, so the translation fills the column and WRAPS INTO A NEW COLUMN
-      // beside the original (Anthropic QuoteCarousel cards: a squeezed right-side strip).
+      // beside the original (column-flex carousel cards: a squeezed right-side strip).
       if ((cs.flexDirection || 'row').startsWith('column')) {
         // A responsive flip (row → column media query) can leave our earlier wrap
         // mutation stranded on the parent — revert it here rather than waiting for disable().
@@ -428,7 +428,7 @@ var WebpageTranslator = (() => {
   }
 
   // A block original that is NARROWER than its parent's content box (max-width +
-  // margin:auto reading columns — Anthropic, Medium-style articles) does not pass
+  // margin:auto reading columns — narrow editorial/Medium-style articles) does not pass
   // that constraint to a sibling: the translation would span the full container
   // width, flush left. Mirror the original's horizontal geometry: cap max-width to
   // the original's used width (responsive: it can still shrink), and reproduce

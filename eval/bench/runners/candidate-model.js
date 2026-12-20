@@ -80,7 +80,6 @@ function inferProviderId(candidateSlug, flavor = 'global', explicitEndpoint = ''
   if (s.startsWith('qwen-mt')) return { providerId: 'qwen_mt', model: candidateSlug, defaultUrl: '' };
   if (s.startsWith('qwen3.7') && flavor === 'global') return { providerId: 'qwencloud', model: candidateSlug, defaultUrl: '' };
   if (s.startsWith('qwen')) return { providerId: 'qwen', model: candidateSlug, defaultUrl: '' };
-  if (s.startsWith('claude')) return { providerId: 'claude', model: candidateSlug, defaultUrl: '' };
   if (/^(gpt-|o1|o3|o4|chatgpt-)/.test(s)) return { providerId: 'openai', model: candidateSlug, defaultUrl: '' };
   if (s.startsWith('glm')) return { providerId: 'glm', model: candidateSlug, defaultUrl: '' };
   if (s.startsWith('kimi') || s.startsWith('moonshot')) return { providerId: 'kimi', model: candidateSlug, defaultUrl: '' };
@@ -92,8 +91,7 @@ function inferProviderId(candidateSlug, flavor = 'global', explicitEndpoint = ''
     };
   }
   if (explicitEndpoint) {
-    const typeId = /\/messages\/?(\?.*)?$/i.test(explicitEndpoint) ? 'custom_msg' : 'custom_chat';
-    return { providerId: typeId, model: candidateSlug, defaultUrl: explicitEndpoint };
+    return { providerId: 'custom_chat', model: candidateSlug, defaultUrl: explicitEndpoint };
   }
   return { providerId: 'custom_chat', model: candidateSlug, defaultUrl: '' };
 }

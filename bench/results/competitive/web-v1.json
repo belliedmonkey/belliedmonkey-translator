@@ -721,7 +721,7 @@
         "sourceUrl": "https://www.deepl.com/en/blog/deepls-next-gen-llm-outperforming-chatgpt-4-google-and-microsoft-for-enterprise-translation-quality",
         "primaryClaim": "Blind preference ratio vs Google Translate: 1.3x more often preferred by language experts",
         "methodologyCaveats": [
-          "Baseline comparator is 2024 ChatGPT-4 rather than 2026 frontier/flash models (e.g., DeepSeek v4, Qwen 3.8, Gemini 3.7, Claude 4.5).",
+          "Baseline comparator is 2024 ChatGPT-4 rather than 2026 frontier/flash models (e.g., DeepSeek v4, Qwen 3.8, Gemini 3.7).",
           "Test corpus, exact LLM system prompt, and statistical significance bounds are proprietary and not reproducible by external researchers.",
           "No per-10k-character API cost or end-to-end webpage latency comparison is disclosed alongside quality ratios.",
           "DeepL Chrome extension full-page translation requires a paid DeepL Pro subscription; free extension limits users to snippet selection and character caps."

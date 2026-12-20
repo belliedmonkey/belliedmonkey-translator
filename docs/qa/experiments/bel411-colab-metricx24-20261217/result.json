@@ -156,18 +156,6 @@
             }
           },
           {
-            "modelId": "anthropic-claude-haiku-4-5",
-            "n": 108,
-            "meanMetricXError": 3.1083,
-            "se": 0.2558,
-            "dualJudgePassRate": 0.7407,
-            "byContractMean": {
-              "P_CORRECT": 3.3116,
-              "P_PAGE": 2.5589,
-              "P_SEG_PROMPT": 4.3503
-            }
-          },
-          {
             "modelId": "qwencloud-qwen3.7-plus",
             "n": 108,
             "meanMetricXError": 3.4241,
@@ -343,18 +331,6 @@
               "P_CORRECT": 3.0936,
               "P_PAGE": 2.6635,
               "P_SEG_PROMPT": 3.5911
-            }
-          },
-          {
-            "modelId": "anthropic-claude-haiku-4-5",
-            "n": 108,
-            "meanMetricXError": 3.1155,
-            "se": 0.2404,
-            "dualJudgePassRate": 0.7407,
-            "byContractMean": {
-              "P_CORRECT": 2.7999,
-              "P_PAGE": 2.728,
-              "P_SEG_PROMPT": 4.9093
             }
           },
           {

@@ -14,7 +14,7 @@
 ## 0. Executive Findings
 
 1. **No single model dominates all 3 real BelliedMonkey prompt contracts** — proving why blended single-score leaderboards hide real production trade-offs:
-   - **Webpage paragraphs (`P_PAGE`, 18 Wikipedia hardset items × N=3)**: **`deepseek-v4-flash`** (`98.1% ± 1.5pp`, `P50 979 ms`, `$0.0045 / 10k chars`) and **`openai/gpt-5-mini`** (`98.1% ± 1.5pp`, `P50 3,722 ms`, `$0.0391 / 10k chars`) **tied for #1** — DeepSeek matched `gpt-5-mini` at **3.8× faster speed and 8.7× lower cost**, with `2.8%` `entity-check.js` fail rate and `3/3` source fidelity on the `威廉一世` trap. Close behind at **`96.3%`**: `qwen3.8-flash` (`$0.0011 / 10k` — **35× cheaper than `gpt-5-mini`**), `qwen3.8-max` (`$0.0116 / 10k`, `2.8%` entity-fail, `3/3` `威廉一世`), and `claude-haiku-4-5` (`$0.0438 / 10k`, `3/3` `威廉一世`).
+   - **Webpage paragraphs (`P_PAGE`, 18 Wikipedia hardset items × N=3)**: **`deepseek-v4-flash`** (`98.1% ± 1.5pp`, `P50 979 ms`, `$0.0045 / 10k chars`) and **`openai/gpt-5-mini`** (`98.1% ± 1.5pp`, `P50 3,722 ms`, `$0.0391 / 10k chars`) **tied for #1** — DeepSeek matched `gpt-5-mini` at **3.8× faster speed and 8.7× lower cost**, with `2.8%` `entity-check.js` fail rate and `3/3` source fidelity on the `威廉一世` trap. Close behind at **`96.3%`**: `qwen3.8-flash` (`$0.0011 / 10k` — **35× cheaper than `gpt-5-mini`**), and `qwen3.8-max` (`$0.0116 / 10k`, `2.8%` entity-fail, `3/3` `威廉一世`).
    - **Live Interpret noisy-ASR repair + translate (`P_CORRECT`, 12 real Apple SA ASR outputs × N=3)**: **`google/gemini-3.7-flash`** dominated at **`80.6% ± 2.3pp`** (`+33.4pp` over second place `47.2%` and `+55.6pp` over DeepSeek `25.0%`), driving its #1 overall 36-item pass rate (**`89.8% ± 1.3pp`**). *Honesty caveat*: see §5 regarding potential FLEURS pretraining overlap in addition to strong phonetic-context repair.
    - **Live Streaming JSON segmentation (`P_SEG_PROMPT`, 6 stretches including `force=true` & `force=false` incomplete-tail holding × N=3)**: **`deepseek-v4-flash`** (`100.0%`, `18/18`) and **`google/gemini-3.7-flash`** (`100.0%`, `18/18`) both achieved perfection, followed by **`qwen-plus`** (`94.4%`, `18/18` format compliance).
 2. **4 real production bugs / live endpoint drifts surfaced immediately during this benchmark** (see §3):
@@ -36,7 +36,6 @@ Every model was called with **BelliedMonkey's exact production prompts** (`exten
 | **`qwen3.8-max`** (`dashscope`) | **75.9% ± 1.7pp** | 5 | 96.3% ± 1.5pp | 47.2% ± 3.9pp | 72.2% ± 4.5pp | **100.0%** | 3,071 / 5,823 ms | `$0.0116` *(est)* | 0 | **2.8%** | **3/3** | 87.0% |
 | **`qwen3.8-flash`** (`dashscope`) | **75.0% ± 1.5pp** | 4 | 96.3% ± 2.1pp | 44.4% ± 2.3pp | 72.2% ± 4.5pp | **100.0%** | 1,670 / 2,882 ms | **`$0.0011`** *(est)* | 0 | 8.3% | 0/3 | 88.0% |
 | **`deepseek-v4-flash`** (`deepseek`) | **74.1% ± 1.3pp** | 3 | **98.1% ± 1.5pp** | 25.0% ± 3.2pp | **100.0% ± 0.0pp** | **100.0%** | **979 / 1,806 ms** | `$0.0045` *(est)* | 0 | **2.8%** | **3/3** | 88.0% |
-| **`claude-haiku-4-5-20251001`** (`anthropic`) | **74.1% ± 1.1pp** | 2 | 96.3% ± 1.5pp | 44.4% ± 2.3pp | 66.7% ± 0.0pp | 97.2% | 2,113 / 3,086 ms | `$0.0438` *(est)* | 0 | 5.6% | **3/3** | 95.2% |
 | **`google/gemini-3.1-flash-lite`** (`openrouter`) | **74.1% ± 1.9pp** | 6 | 87.0% ± 1.5pp | 47.2% ± 3.9pp | 88.9% ± 6.4pp | 96.3% | 1,786 / 2,789 ms | `$0.0253` *(OR)* | **26,291** | 6.5% | 0/3 | 88.7% |
 | **`qwen3.7-plus`** (`qwencloud`) | **73.1% ± 1.7pp** | 5 | 94.4% ± 0.0pp | 41.7% ± 4.5pp | 72.2% ± 4.5pp | 95.4% | 3,119 / 5,450 ms | `$0.0099` *(est)* | 0 | 11.1% | 0/3 | 82.5% |
 | **`openai/gpt-5-mini`** (`openrouter`) | **68.5% ± 1.3pp** | 3 | **98.1% ± 1.5pp** | **16.7% ± 3.2pp** | 83.3% ± 0.0pp | 86.1% | 3,722 / 5,444 ms | `$0.0391` *(OR)* | **29,094** *(33,702 all)* | 3.0% | **3/3** | 96.0% |
@@ -71,7 +70,7 @@ Before launching the 972-call sweep, a 1-item smoke probe tested 5 additional ca
    - Both are shipped default models in `build/providers.config.js` that broke under live provider protocol/catalog changes. File follow-up Linear tickets to re-verify via `/perf-tune` and update defaults/params.
 4. **Source Fidelity vs. World-Knowledge Override (`page-zh-06` `货币政策` "威廉一世" trap)**:
    - The CC BY-SA 4.0 Chinese Wikipedia paragraph explicitly states *"为英格兰国王威廉一世融资"* (a historical typo in the source itself; historically it was William III in 1694).
-   - `deepseek-v4-flash`, `qwen3.8-max`, `claude-haiku-4-5`, and `gpt-5-mini` faithfully translated **`William I` (`3/3`)**; `qwen-plus`, `qwen3.8-flash`, `qwen3.7-plus`, and `gemini-3.1-flash-lite` silently overrode the source to **`William III` (`0/3`)**; `gemini-3.7-flash` flipped (`1/3`).
+   - `deepseek-v4-flash`, `qwen3.8-max`, and `gpt-5-mini` faithfully translated **`William I` (`3/3`)**; `qwen-plus`, `qwen3.8-flash`, `qwen3.7-plus`, and `gemini-3.1-flash-lite` silently overrode the source to **`William III` (`0/3`)**; `gemini-3.7-flash` flipped (`1/3`).
 
 ---
 

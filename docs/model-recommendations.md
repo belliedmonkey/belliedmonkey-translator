@@ -102,7 +102,7 @@
 
 ## 实测台账（全部）
 
-共 82 行。结局的含义见 `build/perf-ledger.config.js` 的文件头。
+共 79 行。结局的含义见 `build/perf-ledger.config.js` 的文件头。
 
 ### `api.openai.com`
 
@@ -225,19 +225,11 @@
 | `grok-4-fast` | 2026-08-20 | ⬜ 测过不写 | 基线 10176ms · 思考 858tok · 降档后 8255ms | — | 本型号有改善，但同 host 的 grok-3-mini 反而变差（624→969tok），效果不一致；且四次长段全部 finish=stop、271–283 字，没有饿死风险。不稳定的值是维护负担，不是知识 |
 | `grok-3-mini` | 2026-08-20 | ⬜ 测过不写 | 基线 8535ms · 思考 624tok · 降档后 9428ms | — | 加了参数反而更慢更费；见 grok-4-fast 那行 |
 
-### `api.anthropic.com`
-
-| 模型 | 日期 | 结局 | 数字 | 采纳的参数 | 说明 |
-|---|---|---|---|---|---|
-| `claude-haiku-4-5-20251001` | 2026-08-21 | ⬜ 测过不写 | 基线 4721ms · 思考 0tok · 降档后 3398ms | — | extended thinking 是 opt-in，默认就是关的（三个档位实测均为 0）。没有可关的东西；显式发 disabled 只是多一个字段，不省任何东西 |
-| `claude-sonnet-4-5-20250929` | 2026-08-21 | ⬜ 测过不写 | 基线 6379ms · 思考 0tok · 降档后 6572ms | — | 同 haiku：默认不思考 |
-| `claude-opus-4-5-20251101` | 2026-08-21 | ⬜ 测过不写 | 基线 6996ms · 思考 0tok · 降档后 6166ms | — | 同 haiku：默认不思考。三个档位（haiku/sonnet/opus）一致 |
-
 ### `api.minimax.io`
 
 | 模型 | 日期 | 结局 | 数字 | 采纳的参数 | 说明 |
 |---|---|---|---|---|---|
-| `MiniMax-M2` | 2026-08-21 | ⬜ 测过不写 | 基线 4777ms · 思考 1082tok · 降档后 3596ms | — | 区间重叠，分不出。⚠️ 但这一轮挖出两个**产品 bug**（都已修 + 加回归）：① OpenAI 兼容口上该模型把思考写进正文（<think>…</think>），261 字符输入换回 693 字符 —— 不剥就会把一段英文思考独白当译文渲染，而 isTranslated 只看非空，没有任何一方会报错；② messages 形状上 thinking 是 content 的第 0 块，而 extractMessages 原来只取 content[0].text ⇒ 一律取到空串 ⇒ 用户看到「翻译失败」，而响应里明明有译文。 另注：真正能用的 host 是 api.minimax.io（用户给出），不是表里原先写的 api.minimax.chat / api.minimaxi.com —— 后两者本轮 key 被拒，未能打通。 |
+| `MiniMax-M2` | 2026-08-21 | ⬜ 测过不写 | 基线 4777ms · 思考 1082tok · 降档后 6417ms | — | 区间重叠，分不出。⚠️ 但这一轮挖出产品 bug（已修 + 加回归）：OpenAI 兼容口上该模型把思考写进正文（<think>…</think>），261 字符输入换回 693 字符 —— 不剥就会把一段英文思考独白当译文渲染，而 isTranslated 只看非空，没有任何一方会报错。 另注：真正能用的 host 是 api.minimax.io（用户给出），不是表里原先写的 api.minimax.chat / api.minimaxi.com —— 后两者本轮 key 被拒，未能打通。 |
 
 ### `ark.cn-beijing.volces.com`
 

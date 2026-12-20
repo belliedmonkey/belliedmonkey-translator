@@ -28,11 +28,12 @@ def resolve_repo_roots() -> tuple[pathlib.Path, pathlib.Path]:
     if (wt_root / ".local" / "bm-bench-m2-cache" / "human-audit-key.json").exists():
         return wt_root, wt_root
     parts = wt_root.parts
-    if ".claude" in parts and "worktrees" in parts:
-        idx = parts.index(".claude")
-        main_root = pathlib.Path(*parts[:idx])
-        if (main_root / ".local" / "bm-bench-m2-cache" / "human-audit-key.json").exists():
-            return wt_root, main_root
+    for sub in (".local", ".agents"):
+        if sub in parts and "worktrees" in parts:
+            idx = parts.index(sub)
+            main_root = pathlib.Path(*parts[:idx])
+            if (main_root / ".local" / "bm-bench-m2-cache" / "human-audit-key.json").exists():
+                return wt_root, main_root
     return wt_root, wt_root
 
 

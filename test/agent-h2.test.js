@@ -23,7 +23,7 @@ const BUNDLE_PATCH = path.join(DSH, 'cordis.patch.yml');
 const REPO_PATCH = path.join(DSH, 'repo-mcp.patch.yml');
 const PKG = path.join(DSH, 'package.json');
 const KERNEL = path.join(ROOT, 'agent/mcp-stdio.js');
-const CLAUDE_LAUNCHER = path.join(ROOT, 'agent/hosts/claude-code/stdio.js');
+const CODEX_LAUNCHER = path.join(ROOT, 'agent/hosts/codex/stdio.js');
 
 const HONEST = [
   'Remote MCP is published at https://mcp.belliedmonkey.com/mcp/v1 (OAuth).',
@@ -194,7 +194,7 @@ describe('agent H2 dsh packaging', () => {
     ok(read(HOSTS_README).includes('dsh plugin --profile <profile> add "$PWD/agent/hosts/dsh"'));
     ok(read(HOSTS_README).includes('dsh --profile <profile> --patch "$PWD/agent/hosts/dsh/repo-mcp.patch.yml"'));
     ok(read(README).includes('ln -sfn "$PWD/agent/hosts/dsh/skills/belliedmonkey"'));
-    ok(read(README).includes('本仓库不放置 `.agents/skills`'));
+    ok(read(README).includes('不要把这份产品 skill 混进仓库工程技能目录 `.agents/skills`'));
   });
 
   test('skill surfaces the locked confirm and failure copy', () => {
@@ -226,13 +226,13 @@ describe('agent H2 dsh packaging', () => {
   test('dsh stdio lists the same seven tools as the W2 kernel', async () => {
     const dsh = await listedTools(LAUNCHER);
     const kernel = await listedTools(KERNEL);
-    const claude = await listedTools(CLAUDE_LAUNCHER);
+    const codex = await listedTools(CODEX_LAUNCHER);
     eq(dsh.init.result.serverInfo.name, 'belliedmonkey');
     eq(dsh.init.result.serverInfo.version, contract.TRACK);
     ok(dsh.init.result.instructions.includes('Remote MCP is published at https://mcp.belliedmonkey.com/mcp/v1 (OAuth).'));
     deepEq(dsh.tools.map((t) => t.name), contract.ACTIONS.slice());
     deepEq(dsh.tools, kernel.tools);
-    deepEq(dsh.tools, claude.tools);
+    deepEq(dsh.tools, codex.tools);
     deepEq(dsh.tools, contract.TOOLS);
 
     const c = client(LAUNCHER);

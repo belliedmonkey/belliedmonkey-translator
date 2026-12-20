@@ -97,7 +97,7 @@
       ],
       "sampleSizeOrScope": "Vendor-commissioned blind tests with professional translators (exact test set text, prompt template for ChatGPT-4, sample size n, and statistical confidence intervals are not publicly released)",
       "methodologyCaveats": [
-        "Baseline comparator is 2024 ChatGPT-4 rather than 2026 frontier/flash models (e.g., DeepSeek v4, Qwen 3.8, Gemini 3.7, Claude 4.5).",
+        "Baseline comparator is 2024 ChatGPT-4 rather than 2026 frontier/flash models (e.g., DeepSeek v4, Qwen 3.8, Gemini 3.7).",
         "Test corpus, exact LLM system prompt, and statistical significance bounds are proprietary and not reproducible by external researchers.",
         "No per-10k-character API cost or end-to-end webpage latency comparison is disclosed alongside quality ratios.",
         "DeepL Chrome extension full-page translation requires a paid DeepL Pro subscription; free extension limits users to snippet selection and character caps."

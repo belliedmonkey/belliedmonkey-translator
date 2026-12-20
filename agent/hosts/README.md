@@ -1,4 +1,4 @@
-# N25 宿主包装 · Claude Code、Codex、dsh
+# N25 宿主包装 · Codex、dsh
 
 - 轨：marketing **1.22.0**（`serverInfo.version` = `1.22.0-n25`）。不改 `package.json` 的现行版本号。
 - 内核：W2 stdio MCP，`agent/mcp-stdio.js`。本目录只有包装。
@@ -10,7 +10,6 @@ Remote MCP is published at https://mcp.belliedmonkey.com/mcp/v1 (OAuth). Local s
 
 | 宿主 | 订阅（任一非空即可） | API Key（任一非空即可） |
 | --- | --- | --- |
-| Claude Code | `ANTHROPIC_AUTH_TOKEN`、`CLAUDE_CODE_OAUTH_TOKEN` | `ANTHROPIC_API_KEY` |
 | Codex | `OPENAI_ACCESS_TOKEN`、`CODEX_ACCESS_TOKEN` | `OPENAI_API_KEY`、`CODEX_API_KEY` |
 | dsh | `DEEPSEEK_AUTH_TOKEN` | `DEEPSEEK_API_KEY` |
 
@@ -20,33 +19,16 @@ Remote MCP is published at https://mcp.belliedmonkey.com/mcp/v1 (OAuth). Local s
 
 本包装不包含 Grok 或 Muse 的本地插件。
 
-## 三个宿主怎么接到同一个进程
+## 两个宿主怎么接到同一个进程
 
 | 宿主 | 配置 | 启动的文件 |
 | --- | --- | --- |
-| Claude Code | `agent/hosts/claude-code/.mcp.json` | `${CLAUDE_PLUGIN_ROOT}/stdio.js` |
-| Codex | `.codex/config.toml` 的 `[mcp_servers.belliedmonkey]` | `agent/hosts/claude-code/stdio.js` |
+| Codex | `.codex/config.toml` 的 `[mcp_servers.belliedmonkey]` | `agent/hosts/codex/stdio.js` |
 | dsh | `agent/hosts/dsh/cordis.patch.yml` 的 `mcp-belliedmonkey` | `agent/hosts/dsh/stdio.js` |
 
-`agent/hosts/claude-code/stdio.js` 与 `agent/hosts/dsh/stdio.js` 都只加载 `agent/mcp-stdio.js`。它们不声明工具。
+`agent/hosts/codex/stdio.js` 与 `agent/hosts/dsh/stdio.js` 都只加载 `agent/mcp-stdio.js`。它们不声明工具。
 
-仓库根上的 `.mcp.json` 声明产品 remote server `belliedmonkey`（`https://mcp.belliedmonkey.com/mcp/v1`，OAuth）。本目录的 Claude Code / Codex / dsh 包装仍是本机 stdio，不声明 remote URL；也不要在本仓库里执行 `claude mcp add --scope project` 来覆盖它。
-
-## Claude Code
-
-在仓库根：
-
-```bash
-claude --plugin-dir "$PWD/agent/hosts/claude-code"
-```
-
-插件带上 skill `skills/belliedmonkey/SKILL.md` 和上面的 `.mcp.json`。启用后服务器名是 `belliedmonkey`。
-
-不装插件、只挂服务器时，用用户级配置（`$PWD` 会展开成绝对路径）：
-
-```bash
-claude mcp add --transport stdio --scope user belliedmonkey -- node "$PWD/agent/hosts/claude-code/stdio.js"
-```
+仓库根上的 `.mcp.json` 声明产品 remote server `belliedmonkey`（`https://mcp.belliedmonkey.com/mcp/v1`，OAuth）。本目录的 Codex / dsh 包装仍是本机 stdio，不声明 remote URL。
 
 ## Codex
 
@@ -55,7 +37,7 @@ claude mcp add --transport stdio --scope user belliedmonkey -- node "$PWD/agent/
 等价的用户级命令（写进本机 `~/.codex/config.toml`，不要把绝对路径提交回来）：
 
 ```bash
-codex mcp add belliedmonkey -- node "$PWD/agent/hosts/claude-code/stdio.js"
+codex mcp add belliedmonkey -- node "$PWD/agent/hosts/codex/stdio.js"
 ```
 
 然后 `codex mcp list`。看服务器名 `belliedmonkey`，命令是 `node`，参数指向 `stdio.js`。不要加 `--url`。

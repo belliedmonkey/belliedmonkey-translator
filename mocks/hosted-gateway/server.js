@@ -17,7 +17,7 @@
 const http = require('http');
 
 const TOKEN_PREFIX = 'bmg_test_';
-const UPSTREAM_KEY_FIELDS = ['upstream_api_key', 'provider_api_key', 'api_key', 'openai_api_key', 'anthropic_api_key'];
+const UPSTREAM_KEY_FIELDS = ['upstream_api_key', 'provider_api_key', 'api_key', 'openai_api_key'];
 const MODELS = ['deepseek/deepseek-v4-flash'];
 const LEGACY_RELAY = /^\/functions\/v1\/bt-relay\/(chat\/completions|audio\/speech|audio\/transcriptions)$/;
 

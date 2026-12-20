@@ -64,7 +64,6 @@ const LIST_PRICE_PER_M = {
   'google/gemini-helium': { in: 1.50, out: 7.50, note: 'OpenRouter fallback estimate (live uses usage.cost; official $1.50/$7.50 per 1M)' },
   'gemini-helium': { in: 1.50, out: 7.50, note: 'Gemini Direct API public list price ($1.50/$7.50 per 1M)' },
   'openai/gpt-5-mini': { in: 0.25, out: 2.00, note: 'OpenRouter fallback estimate (live uses usage.cost)' },
-  'claude-haiku-4-5-20251001': { in: 1.00, out: 5.00, note: 'Anthropic direct API public list price' },
   'openai/gpt-4.1-mini': { in: 0.40, out: 1.60, note: 'OpenRouter judge fallback (live uses usage.cost)' },
   'qwen/qwen3-235b-a22b-2507': { in: 0.13, out: 0.60, note: 'OpenRouter judge fallback (live uses usage.cost)' },
 };
@@ -252,19 +251,6 @@ const CANDIDATES = [
     keySlot: 'key_chat_custom_chat',
     contracts: ['P_PAGE', 'P_CORRECT', 'P_SEG_PROMPT'],
   },
-  {
-    id: 'anthropic-claude-haiku-4-5',
-    label: 'claude-haiku-4-5 (Anthropic)',
-    provider: 'claude',
-    platform: 'anthropic',
-    role: 'anthropic-default',
-    flavor: 'global',
-    format: 'messages-compat',
-    url: 'https://api.anthropic.com/v1/messages',
-    model: 'claude-haiku-4-5-20251001',
-    keySlot: 'key_chat_claude',
-    contracts: ['P_PAGE', 'P_CORRECT', 'P_SEG_PROMPT'],
-  },
 ];
 
 function sha256(s) {
@@ -364,7 +350,7 @@ function translateLangCode(code) {
   return String(code || 'zh').trim();
 }
 
-// Mirrors extension/content/request-shape.js:build for chat-compat, translate-compat, messages-compat
+// Mirrors extension/content/request-shape.js:build for chat-compat, translate-compat
 function buildCandidateRequest(candidate, item, apiKey) {
   const key = String(apiKey || '').trim();
   if (/^bmg_/i.test(key) || /bt-relay/i.test(candidate.url) || candidate.provider === 'grant') {
@@ -392,26 +378,6 @@ function buildCandidateRequest(candidate, item, apiKey) {
       headers: {
         'Content-Type': 'application/json',
         Authorization: 'Bearer ' + key,
-      },
-      body,
-      caps,
-    };
-  }
-
-  if (candidate.format === 'messages-compat') {
-    const body = {
-      model: candidate.model,
-      max_tokens: prompt.budget,
-      system: prompt.system,
-      messages: [{ role: 'user', content: prompt.user }],
-    };
-    if (caps.temperature === true) body.temperature = DEFAULT_TEMPERATURE;
-    return {
-      url: candidate.url,
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': key,
-        'anthropic-version': '2023-06-01',
       },
       body,
       caps,
@@ -456,29 +422,12 @@ function stripThink(text) {
 
 function extractResponseText(format, data) {
   if (!data || typeof data !== 'object') return '';
-  if (format === 'messages-compat') {
-    const blocks = Array.isArray(data.content) ? data.content : [];
-    return blocks
-      .filter((b) => b && typeof b.text === 'string' && (b.type === undefined || b.type === 'text'))
-      .map((b) => b.text)
-      .join('')
-      .trim();
-  }
   const raw = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
   return stripThink(raw || '');
 }
 
 function extractUsage(format, data) {
   const u = (data && data.usage) || {};
-  if (format === 'messages-compat') {
-    return {
-      promptTokens: Number(u.input_tokens || 0),
-      completionTokens: Number(u.output_tokens || 0),
-      reasoningTokens: 0,
-      reportedCostUsd: null,
-      finishReason: (data && data.stop_reason) || null,
-    };
-  }
   const cDetails = u.completion_tokens_details || {};
   const reasoningTokens = Number(cDetails.reasoning_tokens || u.reasoning_tokens || 0);
   const reportedCostUsd = typeof u.cost === 'number' && Number.isFinite(u.cost) ? u.cost : null;
@@ -636,13 +585,15 @@ function verifyDataset(ds) {
 }
 
 function resolveMainRepoRoot() {
-  // Inside a git worktree `.claude/worktrees/<name>`, `.local/keys.md` lives in the main checkout.
+  // Inside a git worktree `.local/worktrees/<name>`, `.local/keys.md` lives in the main checkout.
   const localKeys = path.join(ROOT, '.local', 'keys.md');
   if (fs.existsSync(localKeys)) return ROOT;
-  const idx = ROOT.indexOf(`${path.sep}.claude${path.sep}worktrees${path.sep}`);
-  if (idx > 0) {
-    const mainRoot = ROOT.slice(0, idx);
-    if (fs.existsSync(path.join(mainRoot, '.local', 'keys.md'))) return mainRoot;
+  for (const sub of ['.local', '.agents']) {
+    const idx = ROOT.indexOf(`${path.sep}${sub}${path.sep}worktrees${path.sep}`);
+    if (idx > 0) {
+      const mainRoot = ROOT.slice(0, idx);
+      if (fs.existsSync(path.join(mainRoot, '.local', 'keys.md'))) return mainRoot;
+    }
   }
   return ROOT;
 }
@@ -1392,13 +1343,13 @@ function cmdAggregate(ds, { resetAudit = false } = {}) {
     limitations: preserveAudit
       ? [
         'Dual LLM judges (openai/gpt-4.1-mini + qwen/qwen3-235b-a22b-2507) + deterministic entity-check.js calibrated against 40-item blind audit on the 2026-12-16 9-model baseline (semanticHumanReview=40, draft-derived-human-approved: 36/40 = 90.0% agreement, 14/16 = 87.5% combined defect recall w/ entity-check.js); incremental models added after 2026-12-16 (e.g. openrouter-gemini-helium on 2026-12-19) carry semanticHumanReview=0 of their own under the same calibrated dual judges.',
-        'OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek, Anthropic) report exact token counts converted via documented public list prices.',
+        'OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek) report exact token counts converted via documented public list prices.',
         'Live probes surfaced real config/endpoint findings: qwen-mt-turbo HTTP 404 on DashScope, kimi-k2.6 HTTP 400 (only temperature 0.6 vs default 0.3), google/gemini-3.1-flash-lite prefix collision (~200 think tok/call, fixed BEL-386), and untuned google/gemini-helium / gemini-helium 2,000-tok budget starvation (0 chars, fixed via reasoning effort=minimal on 2026-12-19).',
         'All latency figures are measured from one macOS host over residential broadband (baseline 9 models 2026-12-16; openrouter-gemini-helium 2026-12-19) and reflect single-region routing rather than global CDN averages.',
       ]
       : [
         'Dual LLM judges (openai/gpt-4.1-mini + qwen/qwen3-235b-a22b-2507) with deterministic entity-check.js and repro-aggregate.js N=3 SE; semanticHumanReview = 0 until the exported 40-item blinded human worksheet is completed.',
-        'OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek, Anthropic) report exact token counts converted via documented public list prices.',
+        'OpenRouter models report exact usage.cost USD; direct vendor APIs (DashScope, QwenCloud, DeepSeek) report exact token counts converted via documented public list prices.',
         'Live smoke probes on 2026-12-16 surfaced 3 real config/endpoint findings: qwen-mt-turbo returned HTTP 404 model_not_found on DashScope, kimi-k2.6 returned HTTP 400 (only temperature 0.6 allowed vs app default 0.3), and google/gemini-3.1-flash-lite matched openrouter-thinking prefix google/gemini (activating ~200 reasoning tokens per call).',
         'All latency figures are measured from one macOS host over residential broadband (2026-12-16) and reflect single-region routing rather than global CDN averages.',
       ],

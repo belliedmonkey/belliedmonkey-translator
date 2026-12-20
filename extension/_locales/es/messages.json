@@ -225,9 +225,6 @@
   "hint_openai": {
     "message": "API Key de OpenAI (sk-…)."
   },
-  "hint_claude": {
-    "message": "API Key de Anthropic (sk-ant-…)."
-  },
   "hint_deepseek": {
     "message": "API Key de DeepSeek."
   },
@@ -260,9 +257,6 @@
   },
   "hint_custom_chat": {
     "message": "Cualquier endpoint de chat en formato Chat Completions. Escribe la URL completa, el modelo y la clave. Si la dirección termina en responses, se envía el formato Responses."
-  },
-  "hint_custom_msg": {
-    "message": "Cualquier endpoint de chat en formato Messages. Escribe la URL completa, el modelo y la clave."
   },
   "label_custom_model": {
     "message": "Modelo"

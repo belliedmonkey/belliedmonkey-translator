@@ -923,7 +923,7 @@ if (MT_SITES.test(location.hostname)) { … MTTelemetry.once('setup_detected'); 
 ### 3.12 2026-09-25 amendment（**同日用户评审通过**，两轮裁定）：评分提示换口径 —— Safari 改「回 App」，App 的系统评分请求第一次被量到
 
 **起因（09-25 回读）**：星级评分两条线 12 个店面全是 0，文字评论 0，而 App Store 曝光 ~99% 来自搜索 ——
-评分是排序的权重项。评分画布（https://claude.ai/artifact/RmJMXH1TF59zKm66xgs54y ，源 `design/rating-moments/`）
+评分是排序的权重项。评分画布（源 `design/rating-moments/`）
 算清了三件事：
 
 - **机会在 Safari 扩展，不在 App**：成功翻译过的设备 Safari 58 / App 9；「成功 ≥3 次且跨 ≥2 天」Safari 17 / App 1。

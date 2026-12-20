@@ -306,7 +306,7 @@ function buildAppBundle(outDir, log, opts) {
   // 生成物必须跟着 flavor 走。`generateProviders/Tts/Stt` 把**全局**那一份写进
   // `extension/content/`，中国版那一份只覆盖到 `dist-china/content/`。这里如果照旧读
   // `extension/`，中国版宿主 App 拿到的就是国际版注册表 —— 设置页列出 ChatGPT /
-  // Claude / Google，而它旁边的中国版扩展早把这些滤掉了（1.6.4 就这么出货的）。
+  // Google 等国际引擎，而它旁边的中国版扩展早把这些滤掉了（1.6.4 就这么出货的）。
   //
   // 只重定向**生成物**：手写模块两个 flavor 完全相同，从 dist 读它们只会让「源码在
   // extension/」这件事变得不真。

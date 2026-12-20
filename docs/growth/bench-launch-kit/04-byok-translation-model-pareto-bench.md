@@ -52,7 +52,7 @@ Total cost: **`$0.9408`**.
 
 ### 标题候选
 1. **花了 \$0.94、真跑 972 次 API 横评 9 款翻译模型：没有全能冠军，顺手抓出了自家 App 的 4 个线上 Bug**
-2. **别再信单一 BLEU 榜了：用 3 套真实应用提示词实测 9 款大模型（含 DeepSeek / Qwen / Gemini / GPT-5-mini / Claude）**
+2. **别再信单一 BLEU 榜了：用 3 套真实应用提示词实测主流大模型（含 DeepSeek / Qwen / Gemini / GPT-5-mini 等）**
 
 ### 正文骨架
 

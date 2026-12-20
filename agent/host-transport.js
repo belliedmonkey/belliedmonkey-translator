@@ -15,7 +15,6 @@ const path = require('path');
 const vm = require('vm');
 
 const REGISTRY_ID = {
-  anthropic: 'claude',
   openai: 'openai',
   deepseek: 'deepseek',
 };

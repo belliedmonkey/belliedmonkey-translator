@@ -34,7 +34,7 @@ dsh --profile <profile> --patch "$PWD/agent/hosts/dsh/repo-mcp.patch.yml"
 
 ## Skill
 
-dsh 从 `$DSH_HOME/skills` 读用户 skill（未设置 `DSH_HOME` 时是 `~/.dsh/skills`）。本仓库不放置 `.agents/skills`，也不把这份产品 skill 放进 `.claude/skills`。
+dsh 从 `$DSH_HOME/skills` 读用户 skill（未设置 `DSH_HOME` 时是 `~/.dsh/skills`）。不要把这份产品 skill 混进仓库工程技能目录 `.agents/skills`。
 
 ```bash
 mkdir -p "${DSH_HOME:-$HOME/.dsh}/skills"

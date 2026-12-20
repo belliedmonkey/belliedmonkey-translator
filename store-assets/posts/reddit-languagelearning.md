@@ -33,7 +33,7 @@ open-sourced it.
 **What it costs**
 
 The app and the extensions are free and GPL-licensed. Google translation works with no key. If you want an
-LLM (better with idioms and long sentences), you paste your own OpenAI / Claude / DeepSeek /
+LLM (better with idioms and long sentences), you paste your own OpenAI / DeepSeek / Qwen /
 GLM key and pay your provider directly (roughly $0.0004 a page on a budget model) — nothing
 goes through a server of mine, and there's no account unless you want sync. It does send
 anonymous usage events (which features you used, never page content); one switch turns them

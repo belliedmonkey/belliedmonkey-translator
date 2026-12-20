@@ -113,7 +113,7 @@ describe('README ×2 里写死的仓库事实', () => {
 
     const SA = fs.readFileSync(path.join(ROOT, 'store-assets', 'README.md'), 'utf8');
     const CN = fs.readFileSync(path.join(ROOT, 'screenshots-cn', 'README.md'), 'utf8');
-    const AS = fs.readFileSync(path.join(ROOT, '.claude', 'skills', 'store-release', 'assets.md'), 'utf8');
+    const AS = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'store-release', 'assets.md'), 'utf8');
 
     eq(pick(SA, 'store-assets/README 的 1..N', /\{iphone,ipad,mac,web\}-1\.\.(\d+)\.png/), enShared);
     eq(pick(CN, 'screenshots-cn/README 的 1..N', /cn-\{iphone,ipad,mac,web\}-1\.\.(\d+)\.png/), cnShared);

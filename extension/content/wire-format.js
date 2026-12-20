@@ -23,7 +23,7 @@
 // ── 形状由地址声明 ────────────────────────────────────────────────────────
 // wire shape 优先看 URL 的路径后缀，认不出来才回落到注册表 `type`。理由：`type` 是
 // **我们对一个 id 的猜测**，URL 是**用户对端点的陈述**。判定家族封闭——后缀只在同一
-// 能力（对话／语音／转写）内部选变体，所以一个碰巧以 /messages 结尾的语音端点绝不会
+// 能力（对话／语音／转写）内部选变体，所以一个碰巧以 /responses 结尾的语音端点绝不会
 // 被翻译成对话传输。厂商在两处都不参与：后缀表里全是协议路径，没有一个是厂商名。
 
 var WireFormat = (() => {
@@ -31,7 +31,6 @@ var WireFormat = (() => {
   const FAMILY = {
     'chat-compat': 'chat',
     'translate-compat': 'chat',
-    'messages-compat': 'chat',
     'responses-compat': 'chat',
     'speech-compat': 'speech',
     'transcribe-compat': 'transcribe',
@@ -52,7 +51,6 @@ var WireFormat = (() => {
     chat: [
       ['/chat/completions', 'chat-compat'],
       ['/responses', 'responses-compat'],
-      ['/messages', 'messages-compat'],
     ],
     speech: [
       ['/audio/speech', 'speech-compat'],
@@ -112,7 +110,7 @@ var WireFormat = (() => {
   }
 
   // 末尾锚定匹配，不是 `includes`。`includes` 会把
-  // `https://api.example/messages/v1/chat/completions` 判成 Messages 形状；而末尾
+  // `https://api.example/responses/v1/chat/completions` 判成 Responses 形状；而末尾
   // 锚定既能正确判成 chat，又能命中带中转前缀的 `https://proxy/upstream/v1/chat/completions`。
   // （示例地址刻意不写厂商名：这个文件进出货包，而中国合规门连注释一起扫。）
   //

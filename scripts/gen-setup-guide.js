@@ -6,7 +6,7 @@
 //
 // ── 为什么是生成的，不是写的 ────────────────────────────────────────────────
 //
-// 教程页天生全是模型名、端点地址和供应商列表 —— 而 CLAUDE.md 的规矩是「注册表之外
+// 教程页天生全是模型名、端点地址和供应商列表 —— 而 AGENTS.md 的规矩是「注册表之外
 // 永不复述」，因为每一份副本都是一个会停止跟踪注册表的消费者。DeepSeek 那条提示词
 // 就是这样在 API 早已拒绝 `deepseek-chat` 之后还写了很久。
 //
@@ -63,7 +63,6 @@ const CONSOLE = {
   qwen_mt: { china: 'https://bailian.console.aliyun.com', global: 'https://modelstudio.console.alibabacloud.com' },
   kimi: { china: 'https://platform.moonshot.cn', global: 'https://platform.moonshot.ai' },
   openai: 'https://platform.openai.com/api-keys',
-  claude: 'https://console.anthropic.com',
   openai_transcribe: 'https://platform.openai.com/api-keys',
   openai_speech: 'https://platform.openai.com/api-keys',
 };

@@ -112,7 +112,7 @@ var EngineTest = (() => {
   // 本该离线就能具名说出来的错。
   //
   // **只拦「地址由注册表给定」的平台**（DeepSeek、智谱、千问…）。自定义地址（requiresEndpoint，
-  // custom_chat / custom_msg）注册表里也标着 needsKey，但接本地 Ollama 这类的人根本没有 key ——
+  // custom_chat）注册表里也标着 needsKey，但接本地 Ollama 这类的人根本没有 key ——
   // 对它们照旧真的试一次，免得把一个能用的配置说成坏的。读注册表生成物，不另写一份引擎表；
   // 认不出的引擎不拦（交给传输层照旧处理）。
   function assertKey(provider, apiKey) {

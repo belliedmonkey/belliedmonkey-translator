@@ -224,9 +224,6 @@
   "hint_openai": {
     "message": "OpenAI API 密钥（sk-…）。"
   },
-  "hint_claude": {
-    "message": "Anthropic API 密钥（sk-ant-…）。"
-  },
   "hint_deepseek": {
     "message": "DeepSeek API 密钥。"
   },
@@ -259,9 +256,6 @@
   },
   "hint_custom_chat": {
     "message": "任意兼容 Chat-Completions 格式的聊天端点。输入完整的端点 URL、模型和密钥。如果地址以 responses 结尾，则发送 Responses 格式。"
-  },
-  "hint_custom_msg": {
-    "message": "任意兼容 Messages 格式的聊天端点。输入完整的端点 URL、模型和密钥。"
   },
   "label_custom_model": {
     "message": "模型"

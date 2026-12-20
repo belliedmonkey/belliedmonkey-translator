@@ -29,7 +29,7 @@
 - Firefox 附加元件：https://addons.mozilla.org/en-US/firefox/addon/%E5%A4%A7%E8%82%9A%E7%8C%B4%E7%BF%BB%E8%AF%91/
 
 主要特色（與現有商業插件的差異）：
-1. 完整開源、無訂閱無廣告：瀏覽器擴充功能免登入即可使用，國際版內建免費 Google 通道；如果想追求更高品質，可以直接填入自己的 OpenAI、Claude、DeepSeek、GLM、Qwen、Kimi 或任何相容 API Key，由瀏覽器直連服務商按量計費（不抽成、不經我們伺服器；若登入也可領取可選的 $0.2 試用額度）。
+1. 完整開源、無訂閱無廣告：瀏覽器擴充功能免登入即可使用，國際版內建免費 Google 通道；如果想追求更高品質，可以直接填入自己的 OpenAI、DeepSeek、GLM、Qwen、Kimi 或任何相容 API Key，由瀏覽器直連服務商按量計費（不抽成、不經我們伺服器；若登入也可領取可選的 $0.2 試用額度）。
 2. 原生支援 iPhone / iPad / Mac 的 Safari 擴充功能：多數開源網頁翻譯插件只支援 Chrome / Firefox，大肚猴翻譯把同一套核心做到 Safari，同時提供 Chrome 與 Firefox 版本。
 3. YouTube 整句雙語字幕：先抓完整字幕合併成完整句子再翻譯，避免逐條斷句破碎，在 iPhone Safari 上也能顯示雙語字幕。
 4. App 額外支援即時字幕、對話聽譯與句卡複習：在 iOS 26 / macOS 26 上可做本機端語音辨識即時雙語字幕，並把真正讀完的句子轉成遺忘曲線複習卡。
@@ -59,7 +59,7 @@
 市面上的双语网页翻译里，沉浸式翻译功能很全，但闭源且重度功能绑订阅；不少开源替代方案（比如 KISS Translator、FluentRead 等）在 Chrome/Firefox 很好用，但到了 iPhone / Mac 的 Safari 上往往缺失。我想要一个同时满足这几条的工具：
 
 1. **GPL-3.0 完整开源、无订阅、无广告**，浏览器扩展免登录即可用；
-2. **自带 API Key 直连**：支持 DeepSeek / OpenAI / Claude / 智谱 GLM / 通义千问 / Kimi 以及任意 OpenAI/Anthropic 兼容端点，自带 Key 时请求从浏览器直达厂商，不经我们服务器（登录 App 后也提供一份可选的 $0.2 免费试用额度方便先体验，该路径经中继但不存正文）；
+2. **自带 API Key 直连**：支持 DeepSeek / OpenAI / 智谱 GLM / 通义千问 / Kimi 以及任意 OpenAI 兼容端点，自带 Key 时请求从浏览器直达厂商，不经我们服务器（登录 App 后也提供一份可选的 $0.2 免费试用额度方便先体验，该路径经中继但不存正文）；
 3. **Safari（iPhone / iPad / Mac）一等公民**，同时发 Chrome 与 Firefox，核心翻译管线六端同源；
 4. **YouTube 双语字幕先合句再翻**：不按时间 cue 逐条切碎翻，而是一次抓完整字幕合回完整句子，在播放前 60 秒滑动窗口提前翻好，手机 Safari 也能跑；
 5. **读过的句子变复习卡（可选）**：只收真正停下来读完的句子，按遗忘曲线做读/听/写三档练习，支持多端同步；iOS 26 / macOS 26 App 里还加了本机语音识别的实时字幕和面对面听译。
@@ -97,7 +97,7 @@
   2. 推薦與客觀對比：貼精簡版「大肚猴翻譯 vs 沉浸式翻譯 vs KISS Translator」表格，內鏈 `https://belliedmonkey.cc/zh-TW/immersive-translate-alternative.html`。
   3. 三步驟啟用教學（iPhone Safari + 桌面 Chrome/Firefox）：安裝 → 設定開擴充 → 開 `https://belliedmonkey.cc/zh-TW/setup.html` 變綠確認。
   4. YouTube 整句雙語字幕與「句卡複習」實戰用法：內鏈 `https://belliedmonkey.cc/youtube-dual-subtitles.html`。
-  5. 自帶 API Key（DeepSeek / OpenAI / Claude / Qwen）省錢攻略：內鏈 `https://belliedmonkey.cc/benchmarks`。
+  5. 自帶 API Key（DeepSeek / OpenAI / Qwen / Gemini）省錢攻略：內鏈 `https://belliedmonkey.cc/benchmarks`。
 
 ---
 

@@ -44,7 +44,7 @@ When a new LLM launches, test it against BelliedMonkey's **exact production prom
 npm run bench:model -- --candidate deepseek-v4-flash --dry-run
 npm run bench:model -- --candidate google/gemini-3.7-flash --provider openrouter --dry-run
 
-# Custom OpenAI-compatible or Anthropic-compatible endpoint
+# Custom OpenAI-compatible endpoint
 npm run bench:model -- --candidate my-model-v1 \
   --provider custom_chat \
   --endpoint https://api.example.com/v1/chat/completions \
@@ -52,7 +52,7 @@ npm run bench:model -- --candidate my-model-v1 \
 ```
 
 Verify the dry-run output prints:
-- Resolved endpoint URL (zero URL concatenation) & wire format (`chat-compat` / `messages-compat` / `translate-compat`),
+- Resolved endpoint URL (zero URL concatenation) & wire format (`chat-compat` / `responses-compat` / `translate-compat`),
 - Matched `build/model-params.config.js` rule (or `minimal-set` fallback for unknown hosts),
 - Exact call counts (`M1` thinking-tax probe + `M2` 36 items × `N=3` + `M2b` 12 non-FLEURS items × `N=2` + `entity-check.js` + dual blind judges),
 - Estimated token & USD spend within `--budget-usd`.
@@ -72,7 +72,7 @@ npm run bench:model -- --candidate <model-slug> \
   --out docs/qa/experiments/candidate-<slug>-YYYYMMDD
 ```
 
-For endpoint-parameter / thinking-token discovery (before adding a row to `build/model-params.config.js`), also run `node scripts/perf-probe.js` following `.claude/skills/perf-tune/SKILL.md`.
+For endpoint-parameter / thinking-token discovery (before adding a row to `build/model-params.config.js`), also run `node scripts/perf-probe.js` following `.agents/skills/perf-tune/SKILL.md`.
 
 ---
 
@@ -95,7 +95,7 @@ Every community model benchmark PR **must** satisfy all seven non-negotiable rul
    - Keep `compositeScore === null` — never collapse latency, webpage accuracy, noisy-ASR repair, and streaming JSON compliance into one number.
    - Explicitly declare `semanticHumanReview` (`0` unless human-audited) and `mosHumanReview` (`0` for TTS unless MOS-audited) plus concrete limitations.
 7. **Region & Compliance Separation**:
-   - Never leak global-only providers (`ChatGPT` / `OpenAI` / `Claude` / `Anthropic` / `Google` / `Gemini` / `OpenRouter`) into China-flavor bundles or `bench/results/site/bm-bench-china.json`. Run `npm run bench:site-data && npm run bench:validate` after any ledger update.
+   - Never leak global-only foreign providers into China-flavor bundles or `bench/results/site/bm-bench-china.json`. Run `npm run bench:site-data && npm run bench:validate` after any ledger update.
 
 ---
 
