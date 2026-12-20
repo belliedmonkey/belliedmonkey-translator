@@ -1,0 +1,77 @@
+{
+  "schema": "belliedmonkey.experiment-manifest.v1",
+  "id": "bel466-tts-lite-20261220",
+  "date": "2026-12-20",
+  "linear": "BEL-466",
+  "track": "Wave 3 Track 6",
+  "provenance": "self-measured",
+  "freeCreditSpendUsd": 0,
+  "cashApiCostUsd": 0,
+  "colabGpu": "NVIDIA L4",
+  "colabElapsedSec": 7990.2,
+  "colabCuEstimated": 6.06,
+  "mosHumanReview": 0,
+  "qualityPass": false,
+  "compositeScore": null,
+  "licenseGateStatus": "PASS",
+  "licenseManifests": [
+    "eval/colab/manifests/bel466-tts-lite-train.json"
+  ],
+  "modelArtifacts": [
+    {
+      "name": "paradee_zh_en_int8.onnx",
+      "format": "onnx-int8",
+      "sizeBytes": 14449823,
+      "sizeMiB": 13.78,
+      "sha256": "96ff92f17a84bc1d42395db7a3c8d155dc7100e290a22a4fd9bdef43cd535737",
+      "verified": true,
+      "committedToGit": false
+    },
+    {
+      "name": "paradee_zh_en_fp32.onnx",
+      "format": "onnx-fp32",
+      "sizeBytes": 51152745,
+      "sizeMiB": 48.78,
+      "sha256": "e6c7ee30397054295a36879d93e4bcfa3948e58fb2ca19743c9db861b1eb07e2",
+      "verified": false,
+      "note": "FP32 archival hash from Colab EXPERIMENT_LEDGER.json; omitted from local transfer archive",
+      "committedToGit": false
+    },
+    {
+      "name": "config_zh_en.json",
+      "format": "json",
+      "sizeBytes": 463,
+      "sha256": "102ac7d646b436d5395fc7ccab4b90013e211838b31835f261145a5dd9850360",
+      "verified": true,
+      "committedToGit": false
+    }
+  ],
+  "reproductionCommands": [
+    "python3 eval/colab/check_license.py eval/colab/manifests/bel466-tts-lite-train.json",
+    "python3 eval/colab/bel466/prepare_kokoro_k3_k4.py",
+    "python3 eval/colab/bel466/run_phase0_ablation.py --modes K0,K1a,K1b,K1b_basic,K2_shrink,K3_shrink,K4a_shrink,K4b_shrink --with-paradee-ref",
+    "python3 eval/colab/bel466/audit_piper_cards.py",
+    "python3 eval/colab/bel466/download_phase1_models.py",
+    "python3 eval/colab/bel466/run_phase1_piper_eu.py",
+    "python3 eval/colab/bel466/train_paradee_distill_colab.py --lang zh_en --stage all",
+    "python3 eval/colab/bel466/run_phase3_verify.py"
+  ],
+  "scripts": [
+    "eval/colab/bel466/prepare_kokoro_k3_k4.py",
+    "eval/colab/bel466/run_phase0_ablation.py",
+    "eval/colab/bel466/bench_kokoro_mem.swift",
+    "eval/colab/bel466/audit_piper_cards.py",
+    "eval/colab/bel466/download_phase1_models.py",
+    "eval/colab/bel466/bench_paradee_en.swift",
+    "eval/colab/bel466/bench_piper_ort.cpp",
+    "eval/colab/bel466/run_phase1_piper_eu.py",
+    "eval/colab/bel466/score_asr.swift",
+    "eval/colab/bel466/train_paradee_distill_colab.py",
+    "eval/colab/bel466/bench_paradee_zh_en.swift",
+    "eval/colab/bel466/run_phase3_verify.py"
+  ],
+  "artifacts": [
+    "REPORT.md",
+    "result.json"
+  ]
+}
