@@ -337,6 +337,18 @@ function AppShell() {
           </div>
         </section>
 
+        {/* 免费额度领额回执（非阻塞首页内联卡）：首启意图/下包期间延后，落首页后按 read/listen 分流展示；
+            仅使用次级/文字按钮，严守 J03 折叠线以内实心 CTA 仅有听译/字幕两位主角。 */}
+        <section id="grant-receipt" className="grant-receipt" role="status" aria-live="polite" hidden>
+          <p className="grant-receipt-title" id="grant-receipt-title"></p>
+          <p className="note grant-receipt-body" id="grant-receipt-body"></p>
+          <div className="grant-receipt-actions">
+            <button id="grant-receipt-cta1" type="button" className="secondary"></button>
+            <button id="grant-receipt-cta2" type="button" className="secondary" hidden></button>
+            <button id="grant-receipt-dismiss" type="button" className="link"></button>
+          </div>
+        </section>
+
         {/* 两位主角（2026-10-01 设计稿）：实时字幕与实时听译 —— 这一页唯一「别处做不到」的能力，
             登录后即可用。它们由 listen-view.jsx 渲染（整行可点），CSS 把它们做成等高同权的主角卡。 */}
         <div className="heroes">

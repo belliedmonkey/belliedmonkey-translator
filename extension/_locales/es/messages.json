@@ -4554,6 +4554,12 @@
   "grant_receipt_dismiss": {
     "message": "Ahora no"
   },
+  "grant_receipt_body_read": {
+    "message": "Tu crédito de prueba está listo y sincronizado con la extensión de Safari. Abre cualquier página web o video en Safari para probar la traducción bilingüe."
+  },
+  "grant_receipt_cta_safari": {
+    "message": "Abrir configuración de Safari"
+  },
   "grant_companion_tip": {
     "message": "Acompañamiento único: di una o dos frases y espera la traducción. Tras el primer éxito, este aviso no vuelve."
   },

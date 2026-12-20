@@ -4554,6 +4554,12 @@
   "grant_receipt_dismiss": {
     "message": "Agora não"
   },
+  "grant_receipt_body_read": {
+    "message": "Seu crédito de avaliação está pronto e sincronizado com a extensão do Safari. Abra qualquer página ou vídeo no Safari para experimentar a tradução bilíngue."
+  },
+  "grant_receipt_cta_safari": {
+    "message": "Abrir configuração do Safari"
+  },
   "grant_companion_tip": {
     "message": "Acompanhamento único: diga uma ou duas frases e espere a tradução. Depois do primeiro sucesso, este aviso não volta."
   },

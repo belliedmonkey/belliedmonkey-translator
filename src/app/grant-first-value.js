@@ -1,16 +1,14 @@
-// src/app/grant-first-value.js — BEL-342 / 2026-12-05 工作流 1：领额回执 + 一次性陪跑（App）。
+// src/app/grant-first-value.js — 领额回执（首页非阻塞内联卡）+ 一次性听译陪跑（App）。
 //
-// 合同：grant-first-value-events-spec-2026-12-05.md + 产品令 order-rd-grant-receipt-companion-ws1。
 // 只在**第一次静默领取成功**（grant_claimed，!reused）之后走；reused=true 不发本路径事件。
+// 首启意图选择（#firstrun-intent）与语音包下载（#firstrun-packs）期间严格延后为 deferred，
+// 绝不压盖首启流程；落到 #signed-in 首页后再按 read（Safari 引导）/ listen（包齐后双入口）
+// 渲染页内非阻塞内联卡（#grant-receipt，零遮罩、零实心主按钮，守 J03/UX-25）。
 // 门禁用户（首页 os_below_min / 设备侧 no_live）只发 grant_receipt{action=suppressed}，
-// 不出陪跑主按钮，不进听译页或灰卡。合格者出示回执，CTA 只走现网两张入口（listen /
-// live_caption），不自动开麦、不跳过设备确认、不另造第三入口。
-//
-// 纯逻辑 + 命令式 DOM 回执层（同 setup-done / dialog）：可被 test/harness loadSrc 单测。
+// 不出陪跑动作，不进听译页或灰卡。
 'use strict';
 import PageText from '../lib/i18n.js';
 import * as TelemetrySession from './telemetry-session.js';
-import { acquireModalInert } from '../shared/modal-inert.js';
 
 const t = (k, fb) => PageText.t(k, fb);
 
@@ -38,8 +36,9 @@ function sset(obj) {
 
 function emptyState() {
   return {
-    // idle | pending | shown | suppressed | dismissed | companion | done
+    // idle | deferred | pending | shown | suppressed | dismissed | companion | done
     status: 'idle',
+    mode: '', // '' | 'listen' | 'read'
     receipt_id: '',
     eligibility: '',
     surface: '',
@@ -61,8 +60,8 @@ async function writeState(patch) {
 }
 
 // ── 资格判定（与首页门禁互斥）────────────────────────────────────────────
-// 产品令锁定：gate_suppressed = 首页 live_gate=os_below_min 或首页设备侧 no_live。
-// 仅「语言包未就绪」不单独算工作流 2（那批人应能看到回执，点 CTA 后仍走现网包下载→确认→开麦）。
+// gate_suppressed = 首页 live_gate=os_below_min 或首页设备侧 no_live。
+// 仅「语言包未就绪」不算设备门禁，听译路径在首页等待 packsReady 后再呈现内联回执。
 export function decideEligibility(snap) {
   const s = snap || {};
   const gate = GATE_RESULTS.indexOf(s.gate_result) >= 0 ? s.gate_result : '';
@@ -71,7 +70,6 @@ export function decideEligibility(snap) {
   if (gate === 'os_below_min') {
     return { eligibility: 'gate_suppressed', reason: 'os_below_min' };
   }
-  // 首页 asr_entry no_live 且设备探针不可用 → 工作流 2；包未就绪单独标 packs_pending 不算。
   if (homeNoLive && deviceUnavailable) {
     return { eligibility: 'gate_suppressed', reason: 'home_no_live' };
   }
@@ -90,56 +88,62 @@ function receiptProps(action, state, snap, extra) {
   else if (s.os_meets_min === false || s.os_meets_min === 'false') p.os_meets_min = 'false';
   if (s.home_no_live === true || s.home_no_live === 'true') p.home_no_live = 'true';
   else if (s.home_no_live === false || s.home_no_live === 'false') p.home_no_live = 'false';
-  // surface 仅 action=cta
+  // surface 仅 action=cta 且命中注册表枚举时携带，避免 read 路径触发非法键丢弃。
   if (action === 'cta' && SURFACES.indexOf(extra && extra.surface) >= 0) {
     p.surface = extra.surface;
   }
   return p;
 }
 
-// ── UI（命令式 overlay，同 LearnDialog 形状）──────────────────────────────
-const STYLE = `
-.gf-mask{position:fixed;inset:0;z-index:2147482500;background:rgba(32,30,29,.35);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom));}
-.gf-card{background:var(--card-bg,#fff);color:var(--fg,var(--text,#201e1d));border:1.5px solid var(--line,var(--border,#dcd3c4));border-radius:16px;padding:18px;width:min(400px,100%);display:flex;flex-direction:column;gap:12px;font:inherit;box-shadow:0 12px 40px rgba(0,0,0,.18);}
-.gf-title{margin:0;font-size:1.1rem;font-weight:700;line-height:1.35;}
-.gf-body{margin:0;font-size:.95rem;line-height:1.5;color:var(--muted,#6a6255);}
-.gf-actions{display:flex;flex-direction:column;gap:8px;}
-.gf-cta,.gf-cta2,.gf-dismiss{font:inherit;font-weight:700;min-height:44px;border-radius:999px;cursor:pointer;padding:10px 14px;}
-.gf-cta{background:var(--accent,#ac6231);color:#fff;border:0;}
-.gf-cta2{background:none;color:var(--accent-deep,#8c491a);border:1.5px solid var(--line,var(--border,#dcd3c4));}
-.gf-dismiss{background:none;border:0;color:var(--muted,#6a6255);font-weight:600;min-height:40px;}
+// ── 一次性听译陪跑底部状态条（非阻断）────────────────────────────────────
+const TIP_STYLE = `
 .gf-tip{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147482000;background:var(--card-bg,#fff);color:var(--fg,#201e1d);border:1.5px solid var(--line,#dcd3c4);border-radius:12px;padding:10px 12px;font-size:.85rem;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.12);}
 `;
 let styled = false;
 function ensureStyle(doc) {
   if (styled) return;
   styled = true;
+  if (!doc || !doc.head || typeof doc.createElement !== 'function') return;
   const s = doc.createElement('style');
-  s.textContent = STYLE;
+  s.textContent = TIP_STYLE;
   doc.head.appendChild(s);
 }
 
-let maskEl = null;
-let releaseMaskInert = null;
 let tipEl = null;
-let uiHooks = { openListen: null, openLiveCaption: null };
+let wiredButtons = false;
+let activeMode = ''; // '' | 'listen' | 'read'
+let uiHooks = { openListen: null, openLiveCaption: null, openSafariSetup: null, context: null };
 
 export function bind(hooks) {
   uiHooks = Object.assign({}, uiHooks, hooks || {});
 }
 
-function hideReceipt() {
-  if (releaseMaskInert) { releaseMaskInert(); releaseMaskInert = null; }
-  if (maskEl && maskEl.parentNode) maskEl.parentNode.removeChild(maskEl);
-  maskEl = null;
+function readContext(opts) {
+  if (opts && opts.context) return opts.context;
+  if (typeof uiHooks.context === 'function') {
+    try { return uiHooks.context() || {}; } catch (_) { return {}; }
+  }
+  // 未注入 context 的隔离单测沿用就绪首页口径，保证既有用例可直测核心状态机。
+  return { homeVisible: true, screen: 'home', intent: '', packsReady: true };
 }
+
+function byId(id) {
+  try { return (typeof document !== 'undefined' && document && typeof document.getElementById === 'function') ? document.getElementById(id) : null; } catch (_) { return null; }
+}
+
+function hideReceipt() {
+  const sec = byId('grant-receipt');
+  if (sec) sec.hidden = true;
+}
+
 function hideTip() {
   if (tipEl && tipEl.parentNode) tipEl.parentNode.removeChild(tipEl);
   tipEl = null;
 }
 
 function showTip() {
-  const doc = document;
+  const doc = typeof document !== 'undefined' ? document : null;
+  if (!doc || !doc.body || typeof doc.createElement !== 'function') return;
   ensureStyle(doc);
   hideTip();
   const el = doc.createElement('div');
@@ -151,6 +155,63 @@ function showTip() {
   tipEl = el;
 }
 
+function wireInlineButtons() {
+  if (wiredButtons) return;
+  const cta1 = byId('grant-receipt-cta1');
+  const cta2 = byId('grant-receipt-cta2');
+  const dismiss = byId('grant-receipt-dismiss');
+  if (!cta1 || !dismiss) return;
+  wiredButtons = true;
+  cta1.addEventListener('click', () => {
+    if (activeMode === 'read') onSafariCta();
+    else onCta('listen');
+  });
+  if (cta2) {
+    cta2.addEventListener('click', () => { onCta('live_caption'); });
+  }
+  dismiss.addEventListener('click', () => { onDismiss(); });
+}
+
+function paintInlineCard(mode) {
+  const sec = byId('grant-receipt');
+  if (!sec) return;
+  activeMode = mode === 'read' ? 'read' : 'listen';
+  wireInlineButtons();
+  const title = byId('grant-receipt-title');
+  const body = byId('grant-receipt-body');
+  const cta1 = byId('grant-receipt-cta1');
+  const cta2 = byId('grant-receipt-cta2');
+  const dismiss = byId('grant-receipt-dismiss');
+  if (title) title.textContent = t('grant_receipt_title', 'Free credit is ready');
+  if (activeMode === 'read') {
+    if (body) {
+      body.textContent = t('grant_receipt_body_read',
+        'Your trial credit is ready and synced to the Safari extension. Open any webpage or video in Safari to try bilingual translation.');
+    }
+    if (cta1) cta1.textContent = t('grant_receipt_cta_safari', 'Open Safari setup');
+    if (cta2) cta2.hidden = true;
+  } else {
+    if (body) {
+      body.textContent = t('grant_receipt_body',
+        'Your trial credit is claimed. Try a real mic start with Listen or Live captions — opening a page alone does not count as success. Device and mic confirmation still come first; nothing auto-starts.');
+    }
+    if (cta1) cta1.textContent = t('grant_receipt_cta_listen', 'Start first Listen');
+    if (cta2) {
+      cta2.textContent = t('grant_receipt_cta_live_caption', 'Start first Live captions');
+      cta2.hidden = false;
+    }
+  }
+  if (dismiss) dismiss.textContent = t('grant_receipt_dismiss', 'Not now');
+  sec.hidden = false;
+}
+
+export function repaint() {
+  const sec = byId('grant-receipt');
+  if (sec && !sec.hidden && activeMode) {
+    paintInlineCard(activeMode);
+  }
+}
+
 async function onDismiss() {
   hideReceipt();
   const st = await readState();
@@ -160,7 +221,21 @@ async function onDismiss() {
   await writeState({ status: 'dismissed' });
 }
 
-async function onCta(surface) {
+async function onSafariCta() {
+  hideReceipt();
+  const st = await readState();
+  if (st.status !== 'shown' || st.eligibility !== 'eligible') return;
+  const snap = TelemetrySession.homeProbeSnapshot();
+  const next = await writeState({ status: 'done' });
+  try {
+    TelemetrySession.grantReceipt(receiptProps('cta', next, snap));
+  } catch (_) {}
+  try {
+    if (typeof uiHooks.openSafariSetup === 'function') uiHooks.openSafariSetup();
+  } catch (_) {}
+}
+
+async function startListenCompanion(surface, openTarget) {
   if (SURFACES.indexOf(surface) < 0) return;
   hideReceipt();
   const st = await readState();
@@ -177,6 +252,7 @@ async function onCta(surface) {
     });
   } catch (_) {}
   showTip();
+  if (!openTarget) return;
   try {
     if (surface === 'live_caption' && typeof uiHooks.openLiveCaption === 'function') {
       uiHooks.openLiveCaption();
@@ -186,64 +262,55 @@ async function onCta(surface) {
   } catch (_) {}
 }
 
-function showReceiptCard() {
-  const doc = document;
-  ensureStyle(doc);
-  hideReceipt();
-  const mask = doc.createElement('div');
-  mask.className = 'gf-mask';
-  mask.setAttribute('role', 'presentation');
-  const card = doc.createElement('div');
-  card.className = 'gf-card';
-  card.setAttribute('role', 'dialog');
-  card.setAttribute('aria-labelledby', 'gf-receipt-title');
-  const title = doc.createElement('h2');
-  title.id = 'gf-receipt-title';
-  title.className = 'gf-title';
-  title.textContent = t('grant_receipt_title', 'Free credit is ready');
-  const body = doc.createElement('p');
-  body.className = 'gf-body';
-  body.textContent = t('grant_receipt_body',
-    'Your trial credit is claimed. Try a real mic start with Listen or Live captions — opening a page alone does not count as success. Device and mic confirmation still come first; nothing auto-starts.');
-  const actions = doc.createElement('div');
-  actions.className = 'gf-actions';
-  const cta1 = doc.createElement('button');
-  cta1.type = 'button';
-  cta1.className = 'gf-cta';
-  cta1.textContent = t('grant_receipt_cta_listen', 'Start first Listen');
-  cta1.addEventListener('click', () => { onCta('listen'); });
-  const cta2 = doc.createElement('button');
-  cta2.type = 'button';
-  cta2.className = 'gf-cta2';
-  cta2.textContent = t('grant_receipt_cta_live_caption', 'Start first Live captions');
-  cta2.addEventListener('click', () => { onCta('live_caption'); });
-  const dismiss = doc.createElement('button');
-  dismiss.type = 'button';
-  dismiss.className = 'gf-dismiss';
-  dismiss.textContent = t('grant_receipt_dismiss', 'Not now');
-  dismiss.addEventListener('click', () => { onDismiss(); });
-  actions.append(cta1, cta2, dismiss);
-  card.append(title, body, actions);
-  mask.appendChild(card);
-  mask.addEventListener('click', (e) => { if (e.target === mask) onDismiss(); });
-  doc.body.appendChild(mask);
-  maskEl = mask;
-  releaseMaskInert = acquireModalInert(mask, { trapTab: true, trapEl: card, onEscape: () => onDismiss() });
-  try { dismiss.focus(); } catch (_) {}
+async function onCta(surface) {
+  return startListenCompanion(surface, true);
+}
+
+// 首页非阻塞内联卡在场时，用户直接点两张主角卡也视为完成回执承接，自动收起卡片进陪跑。
+export async function onEntryOpened(surface) {
+  if (SURFACES.indexOf(surface) < 0) return;
+  const st = await readState();
+  if (st.status !== 'shown' || st.mode === 'read') return;
+  return startListenCompanion(surface, false);
 }
 
 // ── 主路径 ────────────────────────────────────────────────────────────────
 let considerFlight = null;
 
-export async function afterSilentClaim(claimed, opts) {
-  // reused=true：不出回执，也不补发本路径事件（令文锁定）。
-  if (!claimed || claimed.reused) return { skipped: 'reused' };
+function canPresentNow(ctx) {
+  if (!ctx || !ctx.homeVisible) return { ok: false, reason: 'not_home' };
+  if (ctx.screen === 'intent' || ctx.screen === 'packs' || ctx.screen === 'login') {
+    return { ok: false, reason: 'not_home' };
+  }
+  if (ctx.intent === 'read') {
+    return { ok: true, mode: 'read' };
+  }
+  if (!ctx.packsReady) {
+    return { ok: false, reason: 'packs_not_ready' };
+  }
+  return { ok: true, mode: 'listen' };
+}
+
+async function maybePresent(opts) {
   if (considerFlight) return considerFlight;
   const cur = await readState();
-  if (cur.translate_ok) return { skipped: 'translate_ok' };
-  // 本安装已走过 shown/suppressed/companion/done/dismissed/pending → 不再二次出示。
-  if (cur.status && cur.status !== 'idle') {
-    return { skipped: 'already_' + cur.status };
+  if (cur.translate_ok) { hideReceipt(); return { skipped: 'translate_ok' }; }
+
+  // 已经展示过：回到首页且条件满足时保持可见（不重发 shown），离开首页时收起。
+  if (cur.status === 'shown') {
+    const gate = canPresentNow(readContext(opts));
+    if (gate.ok) paintInlineCard(cur.mode || gate.mode);
+    else hideReceipt();
+    return { skipped: 'already_shown' };
+  }
+  if (cur.status !== 'deferred') {
+    return { skipped: 'already_' + (cur.status || 'idle') };
+  }
+
+  const gate = canPresentNow(readContext(opts));
+  if (!gate.ok) {
+    hideReceipt();
+    return { action: 'deferred', reason: gate.reason };
   }
 
   const receipt_id = cur.receipt_id || TelemetrySession.newReceiptId();
@@ -252,9 +319,15 @@ export async function afterSilentClaim(claimed, opts) {
 
   considerFlight = (async () => {
     try {
-      // 出示带 CTA 的回执前，先等这次首页探测（令文锁定未决项 1）。
-      // opts.snap 仅供单测注入（与产品路径的 waitHomeProbe 同形）。
       const snap = forcedSnap || await TelemetrySession.waitHomeProbe(8000);
+      // 等待探针期间用户可能离开了首页或切换了路径，重新校验前置条件。
+      const afterGate = canPresentNow(readContext(opts));
+      if (!afterGate.ok) {
+        await writeState({ status: 'deferred', receipt_id });
+        hideReceipt();
+        return { action: 'deferred', reason: afterGate.reason };
+      }
+
       const decision = decideEligibility(snap || {});
       const st = await writeState({
         eligibility: decision.eligibility,
@@ -266,21 +339,45 @@ export async function afterSilentClaim(claimed, opts) {
           TelemetrySession.grantReceipt(receiptProps('suppressed', st, snap));
         } catch (_) {}
         await writeState({ status: 'suppressed' });
+        hideReceipt();
         return { action: 'suppressed', eligibility: 'gate_suppressed', receipt_id };
       }
 
-      // eligible：出示带 CTA 的回执。
+      const mode = afterGate.mode;
       try {
         TelemetrySession.grantReceipt(receiptProps('shown', st, snap));
       } catch (_) {}
-      await writeState({ status: 'shown' });
-      try { showReceiptCard(); } catch (_) {}
-      return { action: 'shown', eligibility: 'eligible', receipt_id };
+      await writeState({ status: 'shown', mode });
+      try { paintInlineCard(mode); } catch (_) {}
+      return { action: 'shown', mode, eligibility: 'eligible', receipt_id };
     } finally {
       considerFlight = null;
     }
   })();
   return considerFlight;
+}
+
+export async function afterSilentClaim(claimed, opts) {
+  if (!claimed || claimed.reused) return { skipped: 'reused' };
+  if (considerFlight) return considerFlight;
+  const cur = await readState();
+  if (cur.translate_ok) return { skipped: 'translate_ok' };
+  if (cur.status && cur.status !== 'idle' && cur.status !== 'deferred') {
+    return { skipped: 'already_' + cur.status };
+  }
+  const receipt_id = cur.receipt_id || TelemetrySession.newReceiptId();
+  await writeState({ status: 'deferred', receipt_id, eligibility: '', surface: '' });
+  return maybePresent(opts);
+}
+
+export async function onHomeStateChanged(opts) {
+  return maybePresent(opts);
+}
+
+export function onSignOut() {
+  activeMode = '';
+  hideReceipt();
+  hideTip();
 }
 
 export async function onCompanionFinished() {
@@ -296,8 +393,6 @@ export async function onCompanionFinished() {
     });
   } catch (_) {}
   hideTip();
-  // finished ≠ 永久停掉；若尚未 translate_ok，状态保持 companion 已结束但不再二次 started。
-  // 下一次 translate_ok 会发 stopped_after_ok 并标 done。
 }
 
 export async function onTranslateOk(surface) {
@@ -306,10 +401,8 @@ export async function onTranslateOk(surface) {
   const next = await writeState({ translate_ok: true, status: 'done' });
   hideTip();
   hideReceipt();
-  // 只在本旅程曾进入陪跑时发 stopped_after_ok（有 receipt_id + companion/shown 过）。
   if (!next.receipt_id) return;
   if (st.status !== 'companion' && st.status !== 'done' && st.surface === '') {
-    // 用户从未点 CTA：仍标记 translate_ok，不再出示；不发 companion 事件。
     return;
   }
   const surf = SURFACES.indexOf(surface) >= 0 ? surface
@@ -331,12 +424,15 @@ export const _writeState = writeState;
 export const _hideAll = () => { hideReceipt(); hideTip(); };
 export const _resetForTest = async () => {
   considerFlight = null;
+  wiredButtons = false;
+  activeMode = '';
   hideReceipt();
   hideTip();
   await sset({ [STORE_KEY]: emptyState() });
 };
 
 export default {
-  bind, afterSilentClaim, onCompanionFinished, onTranslateOk, decideEligibility,
+  bind, afterSilentClaim, onHomeStateChanged, onEntryOpened, onSignOut, repaint,
+  onCompanionFinished, onTranslateOk, decideEligibility,
   _STORE_KEY, _readState, _writeState, _hideAll, _resetForTest,
 };

@@ -4185,6 +4185,7 @@ const listenModel = (() => {
     } catch (_) {}
     cameFrom = sourceNow();
     showOnlySection(document, 'app-listen');
+    try { GrantFirstValue.onEntryOpened(funnelSurface()).catch(() => {}); } catch (_) {}
     refreshGrantBalance(true);
     // BEL-362 P0-3：把 open() 同步阶段的 note / paintMode / history / now / summary / micPermEnter / state
     // 全部合并为 1 次 flushSync，消除进入听译/实时字幕时的 7–9× 连续整树提交。

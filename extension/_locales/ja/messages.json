@@ -4554,6 +4554,12 @@
   "grant_receipt_dismiss": {
     "message": "あとで"
   },
+  "grant_receipt_body_read": {
+    "message": "無料のお試しクレジットが有効になり、Safari 機能拡張に同期されました。Safari で任意のウェブページや動画を開いて二言語翻訳をお試しください。"
+  },
+  "grant_receipt_cta_safari": {
+    "message": "Safari で設定を開く"
+  },
   "grant_companion_tip": {
     "message": "初回ガイド：短い一文を話して訳文を待ちます。初回成功後はこの案内は出ません。"
   },

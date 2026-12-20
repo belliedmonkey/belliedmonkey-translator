@@ -4554,6 +4554,12 @@
   "grant_receipt_dismiss": {
     "message": "Später"
   },
+  "grant_receipt_body_read": {
+    "message": "Dein Testguthaben ist bereit und mit der Safari-Erweiterung synchronisiert. Öffne eine beliebige Webseite oder ein Video in Safari, um die zweisprachige Übersetzung zu testen."
+  },
+  "grant_receipt_cta_safari": {
+    "message": "Safari-Einrichtung öffnen"
+  },
   "grant_companion_tip": {
     "message": "Einmalige Begleitung: sagen Sie ein bis zwei Sätze und warten Sie auf die Übersetzung. Nach dem ersten Erfolg erscheint dieser Hinweis nicht mehr."
   },

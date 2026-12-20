@@ -4554,6 +4554,12 @@
   "grant_receipt_dismiss": {
     "message": "Not now"
   },
+  "grant_receipt_body_read": {
+    "message": "Your trial credit is ready and synced to the Safari extension. Open any webpage or video in Safari to try bilingual translation."
+  },
+  "grant_receipt_cta_safari": {
+    "message": "Open Safari setup"
+  },
   "grant_companion_tip": {
     "message": "One-time companion: say a line or two and wait for a translation. This tip will not show again after the first success."
   },

@@ -19,6 +19,7 @@ const { makeChrome } = require('../stubs');
 // looked-up element is visible by default, like the real document.
 const HIDDEN_BY_DEFAULT = new Set([
   'signed-out', 'signed-in', 'firstrun-intent', 'firstrun-packs', 'packs-pending', 'packs-skip', 'packs-retry-reset', 'packs-err',
+  'grant-receipt', 'grant-receipt-cta2',
 ]);
 
 function makeElement(id) {

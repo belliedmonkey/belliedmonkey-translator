@@ -61,12 +61,13 @@ describe('BEL-376 Class 4 — Modal AX inertness (no aria-modal)', () => {
     const expectedCallers = [
       'src/shared/dialog.jsx',
       'src/app/agent-face.js',
-      'src/app/grant-first-value.js',
     ];
     for (const rel of expectedCallers) {
       const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
       ok(/acquireModalInert\s*\(/.test(src), `${rel} must call acquireModalInert(...)`);
     }
+    const gfSrc = fs.readFileSync(path.join(ROOT, 'src/app/grant-first-value.js'), 'utf8');
+    ok(!/gf-mask|role['"]\s*,\s*['"]dialog/.test(gfSrc), 'grant-first-value.js is now an inline home card and must not mount a modal overlay');
   });
 
   test('acquireModalInert marks nested & body-level non-modal siblings inert and restores focus on release', () => {

@@ -216,3 +216,189 @@ describe('BEL-342 reused / translate_ok 停掉', () => {
     eq(again.skipped, 'translate_ok');
   });
 });
+
+describe('BEL-457 方案 B：非阻塞首页内联回执卡（绝不抢盖首启意图/下包屏，按 read/listen 分流）', () => {
+  const fs = require('fs');
+  const ROOT = path.join(__dirname, '..');
+  const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+
+  function makeInlineDoc() {
+    const els = {};
+    const mk = (id, hidden = false) => {
+      const listeners = {};
+      const el = {
+        id, hidden, textContent: '', className: '', type: '', style: {},
+        attrs: {},
+        setAttribute(k, v) { el.attrs[k] = v; },
+        getAttribute(k) { return el.attrs[k] || ''; },
+        addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
+        click() { for (const fn of (listeners.click || [])) fn({ preventDefault() {}, target: el }); },
+        append() {}, appendChild() {}, focus() {},
+      };
+      els[id] = el;
+      return el;
+    };
+    mk('grant-receipt', true);
+    mk('grant-receipt-title', false);
+    mk('grant-receipt-body', false);
+    mk('grant-receipt-cta1', false);
+    mk('grant-receipt-cta2', true);
+    mk('grant-receipt-dismiss', false);
+    const bodyChildren = [];
+    const doc = {
+      els,
+      bodyChildren,
+      getElementById: (id) => els[id] || null,
+      createElement: (tag) => {
+        const node = mk('dyn-' + tag + '-' + bodyChildren.length, false);
+        node.tagName = tag;
+        return node;
+      },
+      body: {
+        appendChild(c) { c.parentNode = doc.body; bodyChildren.push(c); return c; },
+        removeChild(c) {
+          const idx = bodyChildren.indexOf(c);
+          if (idx >= 0) bodyChildren.splice(idx, 1);
+          c.parentNode = null;
+        },
+      },
+      head: { appendChild() {} },
+      activeElement: null,
+    };
+    return doc;
+  }
+
+  test('① 首启 #firstrun-intent / #firstrun-packs 期间领额：延后 deferred，不发 shown、不显卡片、不创建 .gf-mask', async () => {
+    const doc = makeInlineDoc();
+    const { TS, GF, events } = loadPair({ document: doc });
+    await GF._resetForTest();
+    TS._resetForTest();
+    let ctx = { homeVisible: false, screen: 'intent', intent: '', packsReady: false };
+    GF.bind({ context: () => ctx });
+
+    const r1 = await GF.afterSilentClaim({ reused: false, token: 'x' }, {
+      snap: { ready: true, gate_result: 'ok', os_meets_min: true, home_no_live: false, device_unavailable: false },
+    });
+    eq(r1.action, 'deferred', '屏 1.5 意图选择期间不得抢弹回执');
+    eq(events.filter((e) => e.name === 'grant_receipt').length, 0);
+    eq(doc.els['grant-receipt'].hidden, true);
+    eq(doc.bodyChildren.filter((c) => /gf-mask/.test(c.className)).length, 0, '方案 B 禁止创建全屏 .gf-mask 遮罩');
+
+    // 进入 #firstrun-packs 下包期间仍保持 deferred
+    ctx = { homeVisible: false, screen: 'packs', intent: 'listen', packsReady: false };
+    const r2 = await GF.onHomeStateChanged({
+      snap: { ready: true, gate_result: 'ok', os_meets_min: true, home_no_live: false, device_unavailable: false },
+    });
+    eq(r2.action, 'deferred', '屏 2 下包期间不得抢弹回执');
+    eq(events.filter((e) => e.name === 'grant_receipt').length, 0);
+    eq(doc.els['grant-receipt'].hidden, true);
+  });
+
+  test('② 听译路径：跳过下包进首页（packsReady=false）不叠卡；包齐后展示内联卡，点主角卡自动收起进陪跑', async () => {
+    const doc = makeInlineDoc();
+    const { TS, GF, events } = loadPair({ document: doc });
+    await GF._resetForTest();
+    TS._resetForTest();
+    const opened = [];
+    let ctx = { homeVisible: true, screen: 'home', intent: 'listen', packsReady: false };
+    GF.bind({
+      context: () => ctx,
+      openListen: () => opened.push('listen'),
+      openLiveCaption: () => opened.push('live_caption'),
+    });
+
+    const snap = { ready: true, gate_result: 'ok', os_meets_min: true, home_no_live: false, device_unavailable: false };
+    const rSkip = await GF.afterSilentClaim({ reused: false, token: 'x' }, { snap });
+    eq(rSkip.action, 'deferred', '听译路径语音包未就绪时不得提前出回执');
+    eq(doc.els['grant-receipt'].hidden, true);
+
+    // 语音包下齐后进入首页：自动揭开非阻塞内联卡（listen + live_caption 双次级 CTA）
+    ctx = { homeVisible: true, screen: 'home', intent: 'listen', packsReady: true };
+    const rReady = await GF.onHomeStateChanged({ snap });
+    eq(rReady.action, 'shown');
+    eq(rReady.mode, 'listen');
+    eq(doc.els['grant-receipt'].hidden, false, '包齐进入首页后应展示 #grant-receipt 内联卡');
+    eq(doc.els['grant-receipt-cta2'].hidden, false, '听译路径应展示实时听译 + 实时字幕两个次级动作');
+    eq(doc.bodyChildren.filter((c) => /gf-mask/.test(c.className)).length, 0, '不得再创建全屏 .gf-mask 遮罩');
+
+    // 用户直接点首页主角卡（未点内联卡按钮）：自动收起回执并转入陪跑态
+    await GF.onEntryOpened('listen');
+    eq(doc.els['grant-receipt'].hidden, true, '直点主角卡后内联回执卡应自动收起');
+    const cta = events.filter((e) => e.name === 'grant_receipt' && e.props.action === 'cta');
+    const comp = events.filter((e) => e.name === 'grant_companion' && e.props.action === 'started');
+    eq(cta.length, 1);
+    eq(cta[0].props.surface, 'listen');
+    eq(comp.length, 1);
+    eq(comp[0].props.surface, 'listen');
+  });
+
+  test('③ 网页/YouTube 路径（intent=read）：落首页后展示 Safari 引导内联卡，绝不推听译/不发非法 surface', async () => {
+    const doc = makeInlineDoc();
+    const { TS, GF, events } = loadPair({ document: doc });
+    await GF._resetForTest();
+    TS._resetForTest();
+    let safariOpened = 0;
+    let listenOpened = 0;
+    let ctx = { homeVisible: false, screen: 'intent', intent: '', packsReady: false };
+    GF.bind({
+      context: () => ctx,
+      openListen: () => { listenOpened += 1; },
+      openSafariSetup: () => { safariOpened += 1; },
+    });
+
+    const snap = { ready: true, gate_result: 'ok', os_meets_min: true, home_no_live: false, device_unavailable: false };
+    eq((await GF.afterSilentClaim({ reused: false, token: 'x' }, { snap })).action, 'deferred');
+
+    ctx = { homeVisible: true, screen: 'home', intent: 'read', packsReady: false };
+    const r = await GF.onHomeStateChanged({ snap });
+    eq(r.action, 'shown');
+    eq(r.mode, 'read');
+    eq(doc.els['grant-receipt'].hidden, false);
+    eq(doc.els['grant-receipt-cta2'].hidden, true, 'read 路径只展示单一 Safari 启用次级动作，不露听译第二按钮');
+
+    // 点击「去 Safari 启用」
+    doc.els['grant-receipt-cta1'].click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    eq(safariOpened, 1, '应触发 openSafariSetup');
+    eq(listenOpened, 0, 'read 路径绝不得拉起听译页');
+    eq(doc.els['grant-receipt'].hidden, true);
+    const ctaEv = events.find((e) => e.name === 'grant_receipt' && e.props.action === 'cta');
+    ok(ctaEv, '应记录 grant_receipt cta 事件');
+    eq(ctaEv.props.surface, undefined, 'read 路径不发白名单之外的 surface');
+    eq(events.filter((e) => e.name === 'grant_companion').length, 0, 'read 路径不发听译陪跑事件');
+  });
+
+  test('④ 静态结构与 J03/UX-25/13 语种门禁：#grant-receipt 在 #signed-in 内 .heroes 之上、零实心钮、无 .gf-mask', () => {
+    const shell = read('src/app/AppShell.jsx');
+    const siStart = shell.indexOf('id="signed-in"');
+    const si = shell.slice(siStart, shell.indexOf('id="review-view"', siStart));
+    const start = si.indexOf('id="grant-receipt"');
+    const end = si.indexOf('</section>', start);
+    ok(start > 0 && end > start, '#grant-receipt 未挂载在 #signed-in 内');
+    ok(start < si.indexOf('className="heroes"'), '#grant-receipt 应在 .heroes 之上');
+    const block = si.slice(start, end);
+    ok(/\bhidden\b/.test(block), '#grant-receipt 必须默认 hidden');
+    const btns = [...block.matchAll(/<button([^>]*)>/g)].map((m) => m[1]);
+    eq(btns.length, 3, '#grant-receipt 应含 cta1 / cta2 / dismiss 三个按钮');
+    for (const attrs of btns) {
+      ok(/className="[^"]*\b(?:secondary|link)\b/.test(attrs),
+        `#grant-receipt 不得包含实心主按钮（守 UX-25/J03）：${attrs}`);
+    }
+    const gfSrc = read('src/app/grant-first-value.js');
+    ok(!/\.gf-mask/.test(gfSrc), '方案 B 已彻底移除 .gf-mask 全屏阻断遮罩');
+    const css = read('app/style.css');
+    ok(css.includes('.grant-receipt[hidden] { display: none; }'), 'app/style.css 须显式保护 .grant-receipt[hidden]');
+    const locales = fs.readdirSync(path.join(ROOT, 'extension/_locales')).sort();
+    eq(locales.length, 13);
+    for (const loc of locales) {
+      const msg = JSON.parse(read(`extension/_locales/${loc}/messages.json`));
+      ok(msg.grant_receipt_body_read && msg.grant_receipt_body_read.message, `${loc} 缺 grant_receipt_body_read`);
+      ok(msg.grant_receipt_cta_safari && msg.grant_receipt_cta_safari.message, `${loc} 缺 grant_receipt_cta_safari`);
+    }
+    const smSrc = read('src/app/shell-model.js');
+    ok(/packsReady:\s*packsReadyNow\(\)\s*\|\|\s*\(packsDoneMem\s*&&\s*!packsSkippedMem\)/.test(smSrc),
+      '冷启快路径（listenPacksDone=1 且未跳过）跳过 probePacks 时仍须判 packsReady=true');
+    ok(/if \(done\) packsDoneMem = true;/.test(smSrc),
+      'readPacksDone 读到落盘 listenPacksDone=1 时须同步置位 packsDoneMem');
+  });
+});

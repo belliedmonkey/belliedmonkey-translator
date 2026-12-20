@@ -2028,6 +2028,42 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
   .mac-update-banner-actions { flex-shrink: 0; }
 }
 
+/* 免费额度首页非阻塞内联回执卡：仅次级/文字按钮，严守 J03 折叠线以内实心主按钮 ≤ 2。 */
+.grant-receipt {
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+}
+.grant-receipt[hidden] { display: none; }
+.grant-receipt-title { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text); line-height: 1.35; }
+.grant-receipt-body { margin: 0; color: var(--text-secondary); line-height: 1.45; }
+.grant-receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.grant-receipt-actions button.secondary {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+.grant-receipt-actions button.link {
+  min-height: 44px;
+  padding: 8px 10px;
+}
+@media (hover: hover) {
+  .grant-receipt-actions button.secondary:hover { border-color: var(--accent); }
+}
+@media (min-width: 720px) {
+  .grant-receipt { padding: 14px 16px; gap: 10px; }
+}
+
 /* 两位主角（J01/J02/J03）：等高同权，各自整卡可点（触控比卡内小按钮更好按）。
    BEL-168（2026-10-31 Mac 首页 remaster）：≥720 宽窗两卡并排双列；卡内 CTA 只留中文、
    hug content、右下角 —— 不再是全卡宽的中英双语胶囊。窄窗仍叠放（本拍未画叠态，
