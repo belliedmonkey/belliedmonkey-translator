@@ -1,0 +1,97 @@
+{
+  "schema": "belliedmonkey.experiment-manifest.v1",
+  "id": "bel465-doclayout-20261220",
+  "date": "2026-12-20",
+  "linear": "BEL-465",
+  "track": "Wave 3 Track 5",
+  "provenance": "self-measured",
+  "status": "spike",
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "compositeScore": null,
+  "cashUsd": 0.0,
+  "freeGrantUsd": 0.0,
+  "hardware": {
+    "train": "Colab Ultra NVIDIA L4 (10 epochs L2-SP, 258.9s ~ 4.3 min)",
+    "evalAndNativeBench": "Apple M2 Pro (macOS, Apple Vision .accurate OCR + native Swift CoreML MLModel & ORT 1.28.2)"
+  },
+  "licenseVerification": {
+    "gateScript": "eval/colab/check_license.py",
+    "status": "PASS",
+    "manifests": [
+      {
+        "path": "eval/colab/manifests/bel465-doclayout-eval.json",
+        "target": "commercial_shippable",
+        "status": "PASS"
+      },
+      {
+        "path": "eval/colab/manifests/bel465-doclayout-train.json",
+        "target": "commercial_shippable",
+        "status": "PASS"
+      }
+    ],
+    "rejectedLicenses": [
+      "DocLayout-YOLO (AGPL-3.0)",
+      "Surya (Modified OpenRAIL-M)",
+      "M6Doc (CC-BY-NC-ND-4.0)",
+      "CDLA (Unknown)"
+    ]
+  },
+  "trainCorpusLeakageAudit": {
+    "corpusLicense": "CC0-1.0",
+    "pages": 120,
+    "totalBoxes": 1819,
+    "evalTextsChecked": 314,
+    "exactHits": 0,
+    "shingleHits": 0,
+    "brandHits": 0
+  },
+  "recommendedArtifacts": {
+    "primary": {
+      "name": "egret_medium_ft_coreml_w8a16_linear",
+      "format": "CoreML iOS18 MLProgram (.mlpackage, ComputeUnits=CPU_AND_GPU)",
+      "sizeMB": 19.35,
+      "p50Ms": 24.38,
+      "stressMAP50": 99.99,
+      "codeAP50": 100.0,
+      "bodyFalseDropPct": 0.0
+    },
+    "fallback": {
+      "name": "egret_medium_ft_int8_qint8",
+      "format": "ONNX dynamic QInt8 (.onnx, static DFineSinePositionEmbedding, IR<=9)",
+      "sizeMB": 20.97,
+      "ort1282Cpu4tP50Ms": 437.78,
+      "stressMAP50": 98.75,
+      "codeRecall50": 100.0,
+      "formulaRecall50": 100.0,
+      "bodyFalseDropPct": 0.0
+    }
+  },
+  "scripts": [
+    "eval/colab/bel465/generate_stress_layout.js",
+    "eval/colab/bel465/generate_train_synth.js",
+    "eval/colab/bel465/bench_doclayout.py",
+    "eval/colab/bel465/train_doclayout_colab.py",
+    "eval/colab/bel465/export_coreml_egret.py",
+    "eval/colab/bel465/verify_macos_doclayout.swift"
+  ],
+  "reproduceCommands": {
+    "licenseGate": [
+      "python3 eval/colab/check_license.py eval/colab/manifests/bel465-doclayout-eval.json",
+      "python3 eval/colab/check_license.py eval/colab/manifests/bel465-doclayout-train.json",
+      "node test/colab-license-gate.test.js"
+    ],
+    "generateEvalAndTrainCorpora": [
+      "node eval/colab/bel465/generate_stress_layout.js",
+      "node eval/colab/bel465/generate_train_synth.js"
+    ],
+    "phase2TrainColabL4": "python3 eval/colab/bel465/train_doclayout_colab.py --manifest eval/colab/manifests/bel465-doclayout-train.json --synth-gt .local/w3t5-work/train_synth/train_synth_gt.json --out-dir .local/w3t5-work/trained_out --epochs 10 --batch-size 8 --lr 5e-5 --l2sp-lambda 1e-4",
+    "exportCoreML": "python3 eval/colab/bel465/export_coreml_egret.py --model .local/w3t5-work/trained_out/best_hf --out-dir .local/w3t5-work/trained_out/coreml --target ios18 --compute-units CPU_AND_GPU --no-palettize",
+    "phase1And3Eval": "python3 eval/colab/bel465/bench_doclayout.py",
+    "compileNativeOrtVerifier": "swiftc -O -parse-as-library -F app/native/vendor/onnxruntime-libs/macos/onnxruntime.xcframework/macos-arm64_x86_64 -framework onnxruntime -framework ImageIO -framework CoreGraphics -framework CoreML -framework Foundation -lc++ eval/colab/bel465/verify_macos_doclayout.swift -o .local/w3t5-work/verify_macos_doclayout"
+  },
+  "artifacts": [
+    "REPORT.md",
+    "result.json"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel464-speaker-sv-train",
+  "linear": "BEL-464",
+  "mode": "train",
+  "target": "commercial_shippable",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "base_models": [
+    {
+      "name": "3D-Speaker CAM++ (3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced & 3dspeaker_speech_campplus_sv_en_voxceleb_16k)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "WeSpeaker ResNet34-LM (wespeaker_en_voxceleb_resnet34_LM; weights Apache-2.0 / VoxCeleb CC-BY-4.0)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    }
+  ],
+  "datasets": [
+    {
+      "name": "OpenSLR LibriSpeech (train-clean / test-clean speaker-disjoint splits)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "AISHELL-1 (OpenSLR SLR33 Mandarin multi-speaker corpus)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "AISHELL-3 (OpenSLR SLR93 Mandarin multi-speaker corpus)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "CSTR VCTK Corpus (multi-speaker English)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "Mozilla Common Voice 17.0 (zh-CN / en speaker-id splits)",
+      "license": "CC0-1.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "AMI Meeting Corpus (multi-speaker meeting dialogues)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "OpenSLR MUSAN (music, speech, and noise augmentation corpus)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "OpenSLR RIRS_NOISES (room impulse responses and isotropic/point-source noises)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "pyroomacoustics (synthetic room impulse response generator for speakerphone augmentation)",
+      "license": "MIT",
+      "source_type": "open_public"
+    }
+  ],
+  "reward_models": [],
+  "teachers": [
+    {
+      "name": "3D-Speaker CAM++ (frozen clean-audio self-teacher for cross-view cosine distillation)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    }
+  ]
+}

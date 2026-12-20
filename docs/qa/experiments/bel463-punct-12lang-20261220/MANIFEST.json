@@ -1,0 +1,77 @@
+{
+  "schema": "belliedmonkey.experiment-manifest.v1",
+  "id": "bel463-punct-12lang-20261220",
+  "date": "2026-12-20",
+  "linear": "BEL-463",
+  "provenance": "self-measured",
+  "status": "spike",
+  "cashUsd": 0.0,
+  "freeGrantUsd": 0.0,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "compositeScore": null,
+  "licenseGate": {
+    "manifest": "eval/colab/manifests/bel463-punct-12lang-train.json",
+    "checker": "eval/colab/check_license.py",
+    "target": "commercial_shippable",
+    "chinaCompatible": true,
+    "containsUserData": false,
+    "geminiDistillationUsed": false
+  },
+  "zeroLeakage": {
+    "m2ExcludedFleursIdsCount": 13,
+    "m2ExcludedFleursIds": [
+      "1668",
+      "1669",
+      "1670",
+      "1671",
+      "1673",
+      "1674",
+      "1675",
+      "1676",
+      "1677",
+      "1678",
+      "1679",
+      "1680",
+      "1682"
+    ],
+    "excludedAcrossAll13Languages": true
+  },
+  "modelArtifactsUncommitted": [
+    {
+      "file": "punct_12lang_6l_int8.onnx",
+      "bytes": 22676295,
+      "mib": 21.626,
+      "sha256": "f646c765908020f94c9f0c2ebc5b0750af7217ff7a5300e6ea27cb9a251cf695",
+      "quantization": "per-row INT8 embedding (Gather->Cast->Mul) + QUInt8 encoder MatMul, FP32 heads/LayerNorm (opset 17, ir 8)"
+    },
+    {
+      "file": "vocab.tsv",
+      "bytes": 684115,
+      "kib": 668.1,
+      "sha256": "4d0eba84583db0f534d7f5950700cc7413d8688e927014d9c9f0b04088a07316",
+      "format": "28,000-entry SentencePiece Unigram TSV (id\\tpiece\\tscore)"
+    }
+  ],
+  "scripts": [
+    "eval/colab/bel463/punct_eval.py",
+    "eval/colab/bel463/punct_stress_12lang.json",
+    "eval/colab/bel463/onnx_quant_utils.py",
+    "eval/colab/bel463/train_punct_12lang_colab.py",
+    "eval/colab/bel463/verify_macos_punct.swift",
+    "eval/colab/manifests/bel463-punct-12lang-train.json"
+  ],
+  "reproduceCommands": [
+    "python3 eval/colab/check_license.py eval/colab/manifests/bel463-punct-12lang-train.json",
+    "node test/colab-license-gate.test.js",
+    "python3 eval/colab/bel463/punct_eval.py --stress eval/colab/bel463/punct_stress_12lang.json --m2 eval/bench/datasets/model-mt-public-v1.json --out .local/w3t3-work/rule_baseline.json",
+    "python3 eval/colab/bel463/train_punct_12lang_colab.py --student-layers 6 --vocab-size 28000 --m2-path eval/bench/datasets/model-mt-public-v1.json --stress-path eval/colab/bel463/punct_stress_12lang.json --out-dir .local/w3t3-work/trained_out",
+    "swiftc -O -parse-as-library -module-cache-path /tmp/swift-modcache-bel463 -F app/native/vendor/onnxruntime-libs/macos/onnxruntime.xcframework/macos-arm64_x86_64 -framework onnxruntime -framework Foundation -lc++ -Xlinker -rpath -Xlinker \"$PWD/app/native/vendor/onnxruntime-libs/macos/onnxruntime.xcframework/macos-arm64_x86_64\" eval/colab/bel463/verify_macos_punct.swift -o .local/w3t3-work/verify_macos_punct",
+    "/usr/bin/time -l .local/w3t3-work/verify_macos_punct --bench .local/w3t3-work/trained_out/punct_12lang_6l_int8.onnx --vocab .local/w3t3-work/trained_out/vocab.tsv --lengths 32,64,128 --threads 1,2,4"
+  ],
+  "artifacts": [
+    "REPORT.md",
+    "result.json",
+    "MANIFEST.json"
+  ]
+}
