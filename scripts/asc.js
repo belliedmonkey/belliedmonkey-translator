@@ -8,6 +8,10 @@
 //   node scripts/asc.js sources [天数]         # 商店曝光从哪来：按地区 × 来源（搜索 / 浏览 / 引荐），默认 14 天
 //   node scripts/asc.js bind <bundleId> <IOS|MAC_OS> <版本号> <build号>
 //                                              # 把某个 build 挂到某个版本（对外动作）
+//   node scripts/asc.js release <bundleId> <IOS|MAC_OS> <版本号> [--apply]
+//                                              # 放行 PENDING_DEVELOPER_RELEASE 版本上架（默认干运行，不可撤销）
+//   node scripts/asc.js releasetype <bundleId> <IOS|MAC_OS> <版本号> <MANUAL|AFTER_APPROVAL> [--apply]
+//                                              # 切换未上架版本的发布模式（默认干运行）
 //   例：node scripts/asc.js bind com.belliedmonkeytranslator IOS 1.6.4 43
 //
 // 为什么走 API 不走网页（`asc-api-beats-browser`）：ASC 的网页端按钮多是 hover 才挂
@@ -201,6 +205,100 @@ async function cmdNewVersion(bundleId, platform, versionString, apply) {
   console.log(`  ${app.name} [${platform}] ${versionString}: `
     + (got ? `已建 · ${got.attributes.appStoreState}  ✓` : '✗ 回读不到，没建成'));
   return !!got;
+}
+
+// 放行已通过审核、停在 PENDING_DEVELOPER_RELEASE 的版本立即上架。
+//
+// 2026-12-20（v1.24.0）：自 1.23.4 起版本继承了 MANUAL 发布模式，过审后三端停在
+// PENDING_DEVELOPER_RELEASE，而 asc.js 此前没有放行子命令，只能手写脚本或进网页点。
+// POST /appStoreVersionReleaseRequests 不可撤销，所以默认干运行，必须显式 --apply。
+async function cmdRelease(bundleId, platform, versionString, apply) {
+  const app = (await apps()).find((a) => a.bundleId === bundleId);
+  if (!app) throw new Error(`找不到 app ${bundleId}`);
+
+  const vs = await api('GET', `/apps/${app.id}/appStoreVersions?limit=30`
+    + `&filter[platform]=${platform}`
+    + '&fields[appStoreVersions]=versionString,appStoreState,platform,releaseType');
+  const v = vs.data.find((x) => x.attributes.versionString === versionString);
+  if (!v) throw new Error(`${app.name} [${platform}] 没有 ${versionString} 的版本记录`);
+
+  const state = v.attributes.appStoreState;
+  if (state === 'READY_FOR_SALE' || state === 'PROCESSING_FOR_APP_STORE') {
+    console.log(`  ${app.name} [${platform}] ${versionString} 已经是 ${state}  ✓（不动）`);
+    return true;
+  }
+  if (state !== 'PENDING_DEVELOPER_RELEASE') {
+    throw new Error(`${app.name} [${platform}] ${versionString} 状态是 ${state}，`
+      + '只有 PENDING_DEVELOPER_RELEASE 才能放行 —— 不动它');
+  }
+  if (!apply) {
+    console.log(`  ${app.name} [${platform}] ${versionString} (${v.id}) · `
+      + `${state} → 将放行上架（干运行，加 --apply 才执行，不可撤销）`);
+    return true;
+  }
+  await api('POST', '/appStoreVersionReleaseRequests', {
+    data: {
+      type: 'appStoreVersionReleaseRequests',
+      relationships: {
+        appStoreVersion: { data: { type: 'appStoreVersions', id: v.id } },
+      },
+    },
+  });
+  // 回读。POST 返回 201 不算数 —— 判据是版本状态切出 PENDING_DEVELOPER_RELEASE。
+  let after = await api('GET', `/appStoreVersions/${v.id}`
+    + '?fields[appStoreVersions]=versionString,appStoreState,releaseType');
+  let got = after.data && after.data.attributes.appStoreState;
+  if (got === 'PENDING_DEVELOPER_RELEASE') {
+    await new Promise((r) => setTimeout(r, 3000));
+    after = await api('GET', `/appStoreVersions/${v.id}`
+      + '?fields[appStoreVersions]=versionString,appStoreState,releaseType');
+    got = after.data && after.data.attributes.appStoreState;
+  }
+  const ok = got === 'READY_FOR_SALE' || got === 'PROCESSING_FOR_APP_STORE';
+  console.log(`  ${app.name} [${platform}] ${versionString}: ${state} → ${got}`
+    + (ok ? '  ✓' : '  ✗ 回读未离开 PENDING_DEVELOPER_RELEASE！'));
+  return ok;
+}
+
+// 切换未上架版本的发布方式（MANUAL / AFTER_APPROVAL）。
+// 仅在版本尚未上架时生效（如 PREPARE_FOR_SUBMISSION / WAITING_FOR_REVIEW / IN_REVIEW）。
+const RELEASE_TYPES = ['MANUAL', 'AFTER_APPROVAL'];
+async function cmdReleaseType(bundleId, platform, versionString, releaseType, apply) {
+  if (!RELEASE_TYPES.includes(releaseType)) {
+    throw new Error(`releaseType 只支持 ${RELEASE_TYPES.join(' / ')}，收到「${releaseType}」`);
+  }
+  const app = (await apps()).find((a) => a.bundleId === bundleId);
+  if (!app) throw new Error(`找不到 app ${bundleId}`);
+
+  const vs = await api('GET', `/apps/${app.id}/appStoreVersions?limit=30`
+    + `&filter[platform]=${platform}`
+    + '&fields[appStoreVersions]=versionString,appStoreState,platform,releaseType');
+  const v = vs.data.find((x) => x.attributes.versionString === versionString);
+  if (!v) throw new Error(`${app.name} [${platform}] 没有 ${versionString} 的版本记录`);
+
+  const state = v.attributes.appStoreState;
+  if (state === 'READY_FOR_SALE' || state === 'REPLACED_WITH_NEW_VERSION') {
+    throw new Error(`${app.name} [${platform}] ${versionString} 状态是 ${state}，已上架不可改 releaseType`);
+  }
+  const cur = v.attributes.releaseType;
+  if (cur === releaseType) {
+    console.log(`  ${app.name} [${platform}] ${versionString} 已经是 ${releaseType}  ✓（不动）`);
+    return true;
+  }
+  if (!apply) {
+    console.log(`  ${app.name} [${platform}] ${versionString} [${state}]: ${cur} → ${releaseType}（干运行）`);
+    return true;
+  }
+  await api('PATCH', `/appStoreVersions/${v.id}`, {
+    data: { type: 'appStoreVersions', id: v.id, attributes: { releaseType } },
+  });
+  // 回读。PATCH 返回 200/204 不算数，GET 回读才作数。
+  const after = await api('GET', `/appStoreVersions/${v.id}`
+    + '?fields[appStoreVersions]=versionString,appStoreState,releaseType');
+  const got = after.data && after.data.attributes.releaseType;
+  console.log(`  ${app.name} [${platform}] ${versionString}: ${cur} → ${got}`
+    + (got === releaseType ? '  ✓' : '  ✗ 回读不符！'));
+  return got === releaseType;
 }
 
 // 把发布说明写进每个本地化的 whatsNew。
@@ -928,6 +1026,24 @@ async function cmdDevices(udid, name, macFlag) {
     const ok = await cmdBind(bundleId, platform, versionString, buildNumber);
     process.exit(ok ? 0 : 1);
   }
+  if (cmd === 'release') {
+    const [bundleId, platform, versionString] = rest;
+    if (!bundleId || !platform || !versionString) {
+      console.log('用法: node scripts/asc.js release <bundleId> <IOS|MAC_OS> <版本号> [--apply]');
+      process.exit(1);
+    }
+    const ok = await cmdRelease(bundleId, platform, versionString, rest.includes('--apply'));
+    process.exit(ok ? 0 : 1);
+  }
+  if (cmd === 'releasetype') {
+    const [bundleId, platform, versionString, releaseType] = rest;
+    if (!bundleId || !platform || !versionString || !releaseType) {
+      console.log('用法: node scripts/asc.js releasetype <bundleId> <IOS|MAC_OS> <版本号> <MANUAL|AFTER_APPROVAL> [--apply]');
+      process.exit(1);
+    }
+    const ok = await cmdReleaseType(bundleId, platform, versionString, releaseType, rest.includes('--apply'));
+    process.exit(ok ? 0 : 1);
+  }
   if (cmd === 'newversion') {
     const [bundleId, platform, versionString] = rest;
     if (!bundleId || !platform || !versionString) {
@@ -981,6 +1097,8 @@ async function cmdDevices(udid, name, macFlag) {
     + ' | newversion <bundleId> <平台> <版本> [--apply]'
     + ' | renameversion <bundleId> <平台> <旧版本> <新版本> [--apply]'
     + ' | notes <bundleId> <平台> <版本> <文案md> [--apply]'
-    + ' | bind <bundleId> <平台> <版本> <build>');
+    + ' | bind <bundleId> <平台> <版本> <build>'
+    + ' | release <bundleId> <平台> <版本> [--apply]'
+    + ' | releasetype <bundleId> <平台> <版本> <MANUAL|AFTER_APPROVAL> [--apply]');
   process.exit(1);
 })().catch((e) => { console.error('✗ ' + ((e && e.message) || e)); process.exit(1); });

@@ -92,7 +92,7 @@ Your keys and settings stay on your device. With your own key, text goes straigh
 ## 国际版 · en-US · promotionalText
 
 ```
-First launch redesigned: sign in, the two speech packs download to your device, then you're set. Live subtitles, interpreting, documents and review cards all still here.
+v1.24: upgraded on-device speech (Live Subtitles & Conversation require iOS 26 / macOS 26), local Word/HTML bilingual export, offline Thai voice & App-Safari sharing.
 ```
 
 ---
@@ -151,7 +151,7 @@ YouTube、播客与网页视频逐句对齐双语字幕；没有字幕的视频�
 ## 国际版 · zh-Hans · promotionalText
 
 ```
-首次打开改版：先登录，两个语音包下到本机，之后直接用。实时字幕、对话听译、文档翻译、复习卡照旧。
+v1.24 端侧离线语音栈升级（实时字幕与对话听译需 iOS 26 / macOS 26）：新增离线泰语与中英朗读优化、纯本地双语 Word/HTML 导出，以及 App 与 Safari 扩展一键共享引擎配置。
 ```
 
 ---
@@ -209,7 +209,7 @@ Safari 扩展在每段原文下方即时显示译文，边读边对照，不打�
 ## 中国版 · zh-Hans · promotionalText
 
 ```
-中国版也有了免费额度：登录后自动到账，不必先申请 key。首次打开改版：先登录、把语音包下好，之后直接用。
+v1.24 端侧语音栈升级（实时字幕与对话听译需 iOS 26 / macOS 26）：新增离线泰语与中英朗读优化、纯本地双语 Word/HTML 文档导出，以及 App 与 Safari 扩展一键共享引擎配置。
 ```
 
 ---
@@ -268,7 +268,7 @@ PDF・Word・画像を開き、ページごとに原文と訳文を並べて読�
 ## 国际版 · ja · promotionalText
 
 ```
-初回起動を刷新：サインインして音声パックを端末にダウンロード、すぐ使えます。リアルタイム字幕・会話の同時通訳・書類翻訳・復習カードはそのまま。
+v1.24：端末内音声認識を強化（ライブ字幕・会話通訳は iOS 26 / macOS 26 必須）。ローカルWord/HTML対訳出力、オフラインタイ語音声、AppとSafari拡張の設定共有を追加。
 ```
 
 ---
@@ -327,7 +327,7 @@ PDF, Word, 이미지를 열어 페이지마다 원문과 번역을 나란히 읽
 ## 国际版 · ko · promotionalText
 
 ```
-첫 실행 화면을 새로 만들었습니다: 로그인하고 두 음성 팩을 내려받으면 바로 사용. 실시간 자막, 대화 통역, 문서 번역, 복습 카드는 그대로입니다.
+v1.24: 온디바이스 음성 스택 강화(실시간 자막·대화 통역은 iOS 26 / macOS 26 필요), 로컬 Word/HTML 이중언어 내보내기, 오프라인 태국어 음성, 앱-Safari 설정 공유 지원.
 ```
 
 ---
@@ -386,7 +386,7 @@ YouTube、Podcast 與網頁影片逐句對齊雙語字幕；沒有字幕的影�
 ## 国际版 · zh-Hant · promotionalText
 
 ```
-首次開啟改版：先登入，兩個語音包下到本機，之後直接用。即時字幕、對話聽譯、文件翻譯、複習卡照舊。
+v1.24 端側離線語音棧升級（即時字幕與對話聽譯需 iOS 26 / macOS 26）：新增離線泰語與中英朗讀最佳化、純本機雙語 Word/HTML 匯出，以及 App 與 Safari 擴充功能一鍵共享設定。
 ```
 
 ---
@@ -445,7 +445,7 @@ Schlüssel und Einstellungen bleiben auf deinem Gerät. Mit eigenem Schlüssel g
 ## 国际版 · de-DE · promotionalText
 
 ```
-Neuer Erststart: anmelden, die zwei Sprachpakete laden, fertig. Live-Untertitel, Gesprächsdolmetscher, Dokumente und Wiederholungskarten bleiben.
+v1.24: On-Device-Sprachstack verbessert (Live-Untertitel & Dialog: iOS 26 / macOS 26), lokaler Word/HTML-Export, Offline-Thai-Stimme & 1-Tipp-Sync für App und Safari.
 ```
 
 ---
@@ -504,7 +504,7 @@ Vos clés et réglages restent sur votre appareil. Avec votre clé, le texte va 
 ## 国际版 · fr-FR · promotionalText
 
 ```
-Nouveau premier lancement : connexion, téléchargement des deux packs vocaux, c'est prêt. Sous-titres en direct, interprétation, documents et fiches restent.
+v1.24 : pile vocale locale améliorée (Sous-titres & Dialogue : iOS 26 / macOS 26), export bilingue local Word/HTML, voix thaïe hors ligne et partage App vers Safari.
 ```
 
 ---
@@ -563,7 +563,7 @@ Tus claves y ajustes se quedan en tu dispositivo. Con tu clave, el texto va dire
 ## 国际版 · es-ES · promotionalText
 
 ```
-Nuevo primer arranque: inicia sesión, se descargan los dos paquetes de voz y listo. Subtítulos en directo, interpretación, documentos y tarjetas siguen.
+v1.24: voz local mejorada (Subtítulos y Conversación: iOS 26 / macOS 26), exportación bilingüe local a Word/HTML, voz tailandesa sin conexión y ajuste compartido Safari.
 ```
 
 ---
@@ -622,7 +622,7 @@ YouTube, подкасты и веб-видео получают двуязычн
 ## 国际版 · ru · promotionalText
 
 ```
-Новый первый запуск: вход, загрузка двух голосовых пакетов — и всё готово. Субтитры, перевод разговоров, документы и карточки на месте.
+v1.24: обновлён локальный голосовой стек (Субтитры и Диалог: iOS 26 / macOS 26), локальный экспорт Word/HTML, офлайн-голос тайского и перенос настроек в Safari.
 ```
 
 ---
@@ -681,7 +681,7 @@ Suas chaves e ajustes ficam no aparelho. Com a sua chave, o texto vai direto par
 ## 国际版 · pt-BR · promotionalText
 
 ```
-Nova primeira abertura: entrar, baixar os dois pacotes de voz e pronto. Legendas ao vivo, interpretação, documentos e cartões continuam.
+v1.24: voz local aprimorada (Legendas e Conversa: iOS 26 / macOS 26), exportação bilíngue local em Word/HTML, voz tailandesa offline e ajuste compartilhado com Safari.
 ```
 
 ---
@@ -740,7 +740,7 @@ BelliedMonkey مترجم
 ## 国际版 · ar-SA · promotionalText
 
 ```
-تشغيل أول مُعاد تصميمه: سجّل الدخول، تُنزَّل حزمتا الصوت، ثم تبدأ. الترجمة الفورية والمحادثات والمستندات وبطاقات المراجعة كما هي.
+v1.24: ترقية الصوت المحلي (الترجمة الفورية والمحادثة تتطلب iOS 26 / macOS 26)، تصدير محلي ثنائي اللغة Word/HTML، صوت تايلاندي محلي ومشاركة الإعدادات مع Safari.
 ```
 
 ---
@@ -799,7 +799,7 @@ Chiavi e impostazioni restano sul tuo dispositivo. Con la tua chiave il testo va
 ## 国际版 · it · promotionalText
 
 ```
-Nuovo primo avvio: accedi, scarica i due pacchetti vocali e sei pronto. Sottotitoli in diretta, interpretariato, documenti e schede restano.
+v1.24: stack vocale locale potenziato (Sottotitoli e Dialogo: iOS 26 / macOS 26), export bilingue locale Word/HTML, voce thai offline e condivisione App verso Safari.
 ```
 
 ---
@@ -858,7 +858,7 @@ Anahtarların ve ayarların cihazında kalır. Kendi anahtarınla metin doğruda
 ## 国际版 · tr · promotionalText
 
 ```
-İlk açılış yenilendi: giriş yap, iki ses paketi indirilsin, hazırsın. Canlı altyazı, sohbet çevirisi, belgeler ve tekrar kartları yerinde.
+v1.24: cihaz içi konuşma yenilendi (Canlı Altyazı ve Konuşma: iOS 26 / macOS 26), yerel Word/HTML dışa aktarım, çevrimdışı Tayca ses ve App-Safari ayar paylaşımı.
 ```
 
 ---
@@ -917,7 +917,7 @@ Khóa và cài đặt ở lại trên thiết bị. Dùng khóa của bạn thì
 ## 国际版 · vi · promotionalText
 
 ```
-Khởi động lại lần đầu: đăng nhập, hai gói giọng nói được tải về máy, thế là xong. Phụ đề trực tiếp, phiên dịch, tài liệu và thẻ ôn tập vẫn còn nguyên.
+v1.24: nâng cấp giọng nói cục bộ (Phụ đề & Hội thoại cần iOS 26 / macOS 26), xuất song ngữ Word/HTML tại máy, giọng Thái ngoại tuyến và chia sẻ cài đặt sang Safari.
 ```
 
 ---
@@ -976,5 +976,5 @@ Klucze i ustawienia zostają na urządzeniu. Z własnym kluczem tekst trafia pro
 ## 国际版 · pl · promotionalText
 
 ```
-Nowy pierwszy start: zaloguj się, dwa pakiety głosu pobiorą się na urządzenie i gotowe. Napisy na żywo, tłumaczenie rozmów, dokumenty i fiszki zostają.
+v1.24: ulepszony stos mowy na urządzeniu (Napisy i Rozmowa: iOS 26 / macOS 26), lokalny eksport Word/HTML, tajski głos offline i udostępnianie ustawień do Safari.
 ```
