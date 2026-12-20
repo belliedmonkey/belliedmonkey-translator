@@ -29,7 +29,11 @@ from typing import Any
 import sentencepiece as spm
 import torch
 from huggingface_hub import hf_hub_download
-from transformers import AutoModelForCausalLM, AutoTokenizer, MT5ForConditionalGeneration
+from transformers import (
+    AutoModelForCausalLM,
+    AutoTokenizer,
+    MT5ForConditionalGeneration,
+)
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import metrics_4slice as M4
