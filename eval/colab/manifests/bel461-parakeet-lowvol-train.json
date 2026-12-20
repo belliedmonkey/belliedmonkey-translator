@@ -1,0 +1,56 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel461-parakeet-lowvol-train",
+  "linear": "BEL-461",
+  "mode": "train",
+  "target": "commercial_shippable",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "base_models": [
+    {
+      "name": "nvidia/parakeet-tdt-0.6b-v3",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8 (sherpa-onnx export metadata and runtime contract)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    }
+  ],
+  "datasets": [
+    {
+      "name": "google/fleurs (en_us/fr_fr/de_de/es_419/it_it/pt_br/ru_ru train splits only; frozen test IDs strictly excluded)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "fsicoli/common_voice_17_0 (en/fr/de/es/it/pt/ru train splits only)",
+      "license": "CC0-1.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "OpenSLR LibriSpeech train-clean-100 (English train split only)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "OpenSLR SLR28 RIRS_NOISES (real room impulse responses for speakerphone augmentation)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "OpenSLR SLR17 MUSAN (real ambient noise/babble/music corpus)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    }
+  ],
+  "reward_models": [],
+  "teachers": [
+    {
+      "name": "nvidia/parakeet-tdt-0.6b-v3 (frozen clean-audio encoder teacher for conditional FastConformer Encoder-LoRA acoustic denoising)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    }
+  ]
+}

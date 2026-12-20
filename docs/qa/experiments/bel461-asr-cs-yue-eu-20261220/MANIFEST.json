@@ -1,0 +1,72 @@
+{
+  "schema": "belliedmonkey.experiment-manifest.v1",
+  "id": "bel461-asr-cs-yue-eu-20261220",
+  "date": "2026-12-20",
+  "linear": "BEL-461",
+  "epic": "BEL-460",
+  "provenance": "self-measured",
+  "cashUsd": 0,
+  "freeGrantUsd": 0,
+  "cashApiCostUsd": 0,
+  "freeCreditSpendUsd": 0,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "compositeScore": null,
+  "licenseManifests": [
+    {
+      "path": "eval/colab/manifests/bel461-sensevoice-v5-train.json",
+      "id": "bel461-sensevoice-v5-train",
+      "target": "commercial_shippable",
+      "gate": "PASS (python3 eval/colab/check_license.py)"
+    },
+    {
+      "path": "eval/colab/manifests/bel461-parakeet-lowvol-train.json",
+      "id": "bel461-parakeet-lowvol-train",
+      "target": "commercial_shippable",
+      "gate": "PASS (python3 eval/colab/check_license.py)"
+    },
+    {
+      "path": "eval/colab/manifests/bel461-ascend-eval.json",
+      "id": "bel461-ascend-eval",
+      "target": "research_eval_only",
+      "gate": "PASS (python3 eval/colab/check_license.py)"
+    }
+  ],
+  "modelArtifacts": {
+    "sensevoice_v5_int8": {
+      "filename": "model.int8.onnx",
+      "sizeBytes": 239234107,
+      "sha256": "7fc60acf95941fa03833e9492ff26b298e564e964f9794353885d3317de3acf6",
+      "license": "FunASR-Model-License-1.1 (commercially-clean fine-tune; BEL-461 Track 1A)",
+      "target": "commercial_shippable",
+      "status": "spike",
+      "trackedInGit": false
+    },
+    "parakeet_tdt_06b_v3_lora_encoder_int8": {
+      "filename": "encoder.int8.onnx",
+      "sizeBytes": 653398889,
+      "sha256": "c2179423ba250a21aaa8ae7705cad2d22db3b33419c193b5d12839997bb55cd5",
+      "license": "CC-BY-4.0 / Apache-2.0 (FastConformer Encoder-LoRA r=16 merged; BEL-461 Track 1B)",
+      "target": "commercial_shippable",
+      "status": "rejected_for_adoption",
+      "trackedInGit": false
+    }
+  },
+  "scripts": [
+    "eval/colab/bel461/train_sensevoice_v5_colab.py",
+    "eval/colab/bel461/probe_parakeet_lowvol_colab.py",
+    "eval/colab/bel461/train_parakeet_lora_colab.py"
+  ],
+  "reproduction": [
+    "python3 eval/colab/check_license.py eval/colab/manifests/bel461-sensevoice-v5-train.json",
+    "python3 eval/colab/check_license.py eval/colab/manifests/bel461-parakeet-lowvol-train.json",
+    "python3 eval/colab/check_license.py eval/colab/manifests/bel461-ascend-eval.json",
+    "python3 eval/colab/bel461/train_sensevoice_v5_colab.py --out-dir /content/out_bel461_sv5 --epochs 2 --epoch-samples 12000 --skip-slr-download",
+    "python3 eval/colab/bel461/probe_parakeet_lowvol_colab.py --max-per-lang 40 --out-dir /content/out_bel461_parakeet_probe",
+    "python3 eval/colab/bel461/train_parakeet_lora_colab.py --out-dir /content/out_bel461_parakeet_lora --lora-r 16 --lora-alpha 32.0 --epochs 2 --epoch-samples 10000 --eval-max-per-lang 40 --skip-slr-download"
+  ],
+  "artifacts": [
+    "REPORT.md",
+    "result.json"
+  ]
+}

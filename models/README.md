@@ -63,6 +63,7 @@
 | [端侧高阶大包 ASR（Parakeet TDT 0.6B v3 & Qwen3-ASR 0.6B）](asr-bigpacks-parakeet-qwen3.md) | ASR · 欧语高精大包 + 桌面旗舰 12 语 | 设备本机（`sherpa-onnx` INT8，Parakeet 641 MiB / Qwen3 941 MiB） | CC-BY-4.0 / Apache-2.0 | `candidate` | 2026-12-19 |
 | [Whisper-large-v3-turbo INT8（BEL-453 桌面候选）](asr-whisper-large-v3-turbo.md) | ASR · 桌面旗舰 12 语候选 | 设备本机（`sherpa-onnx` INT8，989 MiB / 2.29 GB footprint） | MIT | `rejected` | 2026-12-19 |
 
+| [端侧 ASR Wave 3 强化（SenseVoice v5 混语/静音守卫 + Parakeet LoRA 对照）](asr-wave3-cs-parakeet-lowvol.md) | ASR · 混语/粤语校准/静音防幻觉 + 欧语低音量 | 设备本机（`sherpa-onnx` QUInt8，`239.2 MB` / `653.4 MB`） | FunASR-1.1 / CC-BY-4.0 · 语料 Apache-2.0 / CC-BY-4.0 / CC0-1.0 | `spike` | 2026-12-20 |
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 
 `来源` · `任务` · `许可` · `形态` · `跑在哪` · `服务的面` · `实测` · `结论` · `治理`

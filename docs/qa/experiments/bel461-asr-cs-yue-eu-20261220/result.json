@@ -1,0 +1,183 @@
+{
+  "schema": "belliedmonkey.bel461-asr-wave3-result.v1",
+  "date": "2026-12-20",
+  "linear": "BEL-461",
+  "epic": "BEL-460",
+  "provenance": "self-measured",
+  "cashUsd": 0,
+  "freeGrantUsd": 0,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "compositeScore": null,
+  "hardware": {
+    "colabGpu": "NVIDIA L4 (2.73 CUs/hr; Wave 3 6-track total 24.20 CUs, final balance 2566.42 CUs, Active assignments: 0)",
+    "localNative": "Apple Silicon M2 Pro macOS, vendored SherpaOnnxC.framework 1.13.8 + onnxruntime 1.28.2"
+  },
+  "track1a_sensevoice_v5": {
+    "status": "spike",
+    "baseModel": "FunAudioLLM/SenseVoiceSmall (FunASR-Model-License-1.1)",
+    "artifact": {
+      "filename": "model.int8.onnx",
+      "sizeBytes": 239234107,
+      "sha256": "7fc60acf95941fa03833e9492ff26b298e564e964f9794353885d3317de3acf6",
+      "tokensSha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
+      "dropInZeroSwiftChange": true,
+      "trackedInGit": false
+    },
+    "trainingSummary": {
+      "bestEpoch": 2,
+      "bestVariant": "raw",
+      "totalWallSec": 3483.3,
+      "acousticPoolMode": "synthetic_rir_noise_only (--skip-slr-download)",
+      "samplingNote": "19% ZH+EN dual-prefix CS + 3% nospeech negative supervision + CV17 yue/zh-HK"
+    },
+    "yueOrthographyCalibration": {
+      "description": "FLEURS yue_hant_hk test (n=100) uses Traditional references while SenseVoice outputs Simplified; OpenCC t2s removes 26.8-29.5 pp orthography mismatch.",
+      "shipped_yue": {
+        "clean_rawPct": 37.61,
+        "clean_t2sPct": 8.15,
+        "orthoGapCleanPp": 29.46,
+        "vol58_rawPct": 40.46,
+        "vol58_t2sPct": 12.26,
+        "vol38_rawPct": 43.33,
+        "vol38_t2sPct": 16.47,
+        "noise5db_rawPct": 43.14,
+        "noise5db_t2sPct": 16.31
+      },
+      "v4_yue": {
+        "clean_rawPct": 37.55,
+        "clean_t2sPct": 8.22,
+        "vol58_rawPct": 39.06,
+        "vol58_t2sPct": 10.97,
+        "vol38_rawPct": 42.04,
+        "vol38_t2sPct": 15.17,
+        "noise5db_rawPct": 40.9,
+        "noise5db_t2sPct": 13.18
+      },
+      "v5_yue": {
+        "clean_rawPct": 37.33,
+        "clean_t2sPct": 8.98,
+        "vol58_rawPct": 41.62,
+        "vol58_t2sPct": 15.06,
+        "vol38_rawPct": 43.76,
+        "vol38_t2sPct": 18.5,
+        "noise5db_rawPct": 42.37,
+        "noise5db_t2sPct": 16.49,
+        "cv17_yue_clean_rawPct": 30.61,
+        "cv17_yue_clean_t2sPct": 8.59,
+        "cv17_yue_vol38_rawPct": 40.58,
+        "cv17_yue_vol38_t2sPct": 21.16
+      }
+    },
+    "silenceGuard": {
+      "v4_synthetic20_blankRate": 0.0,
+      "v5_zh_synthetic20_blankRate": 1.0,
+      "v5_auto_synthetic20_blankRate": 1.0,
+      "v5_auto_nospeechCount": "20/20",
+      "v5_macos_silenceProbe5": "5/5",
+      "v5_macos_shortTurnRecall": "T05 好的。(0.66s) + T06 Sure.(0.77s) 100% preserved"
+    },
+    "ascendZeroShot200": {
+      "auto_clean": { "shipped": 16.08, "v4": 16.26, "v5": 16.52, "deltaVsV4Pp": 0.26 },
+      "auto_vol58_pip": { "shipped": 32.51, "v4": 32.86, "v5": 29.85, "deltaVsV4Pp": -3.01, "deltaVsShippedPp": -2.66 },
+      "auto_vol38_quiet": { "shipped": 40.62, "v4": 41.25, "v5": 37.55, "deltaVsV4Pp": -3.70, "deltaVsShippedPp": -3.07 },
+      "auto_bm_m3_6_clean": { "shipped": 43.9, "v4": 31.71, "v5": 41.46, "deltaVsV4Pp": 9.75 },
+      "auto_bm_m3_6_vol38": { "shipped": 58.54, "v4": 70.73, "v5": 60.98, "deltaVsV4Pp": -9.75 },
+      "zh_clean": { "shipped": 16.98, "v4": 16.78, "v5": 15.38, "deltaVsV4Pp": -1.40, "deltaVsShippedPp": -1.60 },
+      "zh_vol58_pip": { "shipped": 34.07, "v4": 30.85, "v5": 28.81, "deltaVsV4Pp": -2.04, "deltaVsShippedPp": -5.26 },
+      "zh_vol38_quiet": { "shipped": 41.94, "v4": 38.99, "v5": 35.81, "deltaVsV4Pp": -3.18, "deltaVsShippedPp": -6.13 },
+      "zh_bm_m3_6_clean": { "shipped": 39.02, "v4": 39.02, "v5": 36.59, "deltaVsV4Pp": -2.43 },
+      "zh_bm_m3_6_vol38": { "shipped": 82.93, "v4": 75.61, "v5": 65.85, "deltaVsV4Pp": -9.76, "deltaVsShippedPp": -17.08 }
+    },
+    "fleurs5LangMonolingual": {
+      "clean": { "shipped": 15.42, "v4": 15.06, "v5_rawMacro": 15.45, "v5_calibratedMacro": 9.78, "deltaVsV4Pp": 0.39 },
+      "vol58_pip": { "shipped": 21.59, "v4": 20.89, "v5_rawMacro": 21.72, "v5_calibratedMacro": 16.40, "deltaVsV4Pp": 0.83 },
+      "vol38_quiet": { "shipped": 26.96, "v4": 25.73, "v5_rawMacro": 27.24, "v5_calibratedMacro": 22.19, "deltaVsV4Pp": 1.51 },
+      "noise5db_babble": { "shipped": 24.12, "v4": 20.82, "v5_rawMacro": 21.87, "v5_calibratedMacro": 16.69, "deltaVsV4Pp": 1.05, "deltaVsShippedPp": -2.25 }
+    },
+    "macosNativeSherpaOnnx": {
+      "standaloneAvgRtf": 0.0227,
+      "standaloneLoadMs": 577.5,
+      "peakFootprintMiB": 590.9,
+      "silenceProbePass": "5/5"
+    }
+  },
+  "track1b_parakeet_tdt_06b_v3": {
+    "status": "gated_agc_viable_but_synthetic_kl_lora_rejected",
+    "baseModel": "nvidia/parakeet-tdt-0.6b-v3 (CC-BY-4.0) + csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8 (Apache-2.0)",
+    "gatedAgcSpec": {
+      "lowGateDb": -45.0,
+      "highGateDb": -18.0,
+      "targetDb": -18.0,
+      "peakLimit": 0.95
+    },
+    "nemoReexportParity": {
+      "fp32VsOnnxMaxAbsDiff": 2e-6,
+      "fp32VsOnnxCosine": 1.0,
+      "reexportedInt8VsShippedInt8Cosine": 1.0,
+      "sherpaE2eShippedWerPct": 4.45,
+      "sherpaE2eReexportedWerPct": 4.45,
+      "sherpaE2eExactMatch": "13/14",
+      "reexportedInt8Bytes": 653398889,
+      "reexportedInt8Sha256": "6628246b318aa349247e140368d46c5466235aa64b7003b23cb32aca7117d0cf",
+      "parityPass": true,
+      "wallSec": 99.8
+    },
+    "encoderLoraArtifact": {
+      "filename": "encoder.int8.onnx",
+      "sizeBytes": 653398889,
+      "sha256": "c2179423ba250a21aaa8ae7705cad2d22db3b33419c193b5d12839997bb55cd5",
+      "loraLayersMerged": 216,
+      "loraRank": 16,
+      "loraAlpha": 32.0,
+      "trainableParams": 11796480,
+      "frozenParams": 627008134,
+      "step0MaxAbsDiff": 0.0,
+      "epochs": 2,
+      "epochSamples": 10000,
+      "finalTrainKl": 0.771,
+      "finalTrainCos": 0.1354,
+      "finalTrainSil": 0.001,
+      "acousticPoolMode": "synthetic_rir_noise_only (--skip-slr-download)",
+      "trackedInGit": false
+    },
+    "colab7EuFleurs280": {
+      "nPerLang": 40,
+      "totalUtts": 280,
+      "silenceGuard": {
+        "shippedRaw": "5/5",
+        "shippedAgc": "5/5",
+        "loraRaw": "5/5",
+        "loraAgc": "5/5"
+      },
+      "regimesMacroWerPct": {
+        "clean": { "shippedRaw": 4.82, "shippedAgc": 4.82, "loraRaw": 5.11, "loraAgc": 5.11 },
+        "vol58_pip": { "shippedRaw": 12.71, "shippedAgc": 12.66, "loraRaw": 14.01, "loraAgc": 14.03 },
+        "vol38_quiet": { "shippedRaw": 21.66, "shippedAgc": 21.47, "loraRaw": 21.85, "loraAgc": 22.39 },
+        "noise5db_babble": { "shippedRaw": 14.89, "shippedAgc": 14.84, "loraRaw": 14.60, "loraAgc": 14.57 },
+        "ultraquiet_m30db": { "shippedRaw": 5.04, "shippedAgc": 4.81, "loraRaw": 5.06, "loraAgc": 4.79 }
+      }
+    },
+    "macosNativeSherpa60": {
+      "nLocalFixtures": 18,
+      "nFleurs7Eu": 42,
+      "threads": 4,
+      "silenceGuard": {
+        "shippedRaw": "5/5",
+        "shippedAgc": "5/5",
+        "loraRaw": "5/5",
+        "loraAgc": "5/5"
+      },
+      "regimesCombined60MicroWerPct": {
+        "clean": { "shippedRaw": 4.79, "shippedAgc": 4.79, "loraRaw": 5.13, "loraAgc": 5.13 },
+        "vol58_pip": { "shippedRaw": 13.71, "shippedAgc": 13.60, "loraRaw": 15.50, "loraAgc": 14.38 },
+        "vol38_quiet": { "shippedRaw": 23.41, "shippedAgc": 22.19, "loraRaw": 23.86, "loraAgc": 24.97 },
+        "noise5db_babble": { "shippedRaw": 16.05, "shippedAgc": 15.94, "loraRaw": 15.05, "loraAgc": 14.83 },
+        "ultraquiet_m30db": { "shippedRaw": 4.79, "shippedAgc": 4.68, "loraRaw": 4.79, "loraAgc": 5.13 }
+      },
+      "loraRtfRange": [0.0973, 0.2284],
+      "loraPeakRssMbRange": [707.9, 834.2]
+    },
+    "negativeConclusion": "Synthetic-RIR + dummy-probe Frozen-Joiner KL LoRA only improved noise5db_babble (-0.29pp Colab / -1.11pp Mac) while regressing clean (+0.29/+0.34pp), vol58_pip (+1.30/+1.79pp), and vol38_quiet (+0.19/+0.45pp). Rejected for adoption; keep shipped Parakeet + zero-cost Gated AGC; future LoRA v2 must use true supervised TDT loss + real SLR28 RIR/MUSAN pools."
+  }
+}
