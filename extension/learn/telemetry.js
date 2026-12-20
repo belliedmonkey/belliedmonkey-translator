@@ -706,6 +706,15 @@ var MTTelemetry = (() => {
   // 同一页面里的入队串行化：队列是「读-改-写」，两条 track 交错会互相覆盖（页面上
   // translate_fail 一段一条，401 那种一拍五条并发正好撞上）。跨标签页的交错仍在 ——
   // storage 没有原子操作，那部分由日聚合的 count(distinct install_id) 吸收。
+  // 同一页面里所有 K.queue 读-改-写（入队、出队、失败回队、停用清空）共用这一把锁，
+  // 防止异步 storage 下 trackOne 与 flushOnce 交错复活已出队事件；网络 send() 保持在锁外。
+  let queueLock = Promise.resolve();
+  function withQueueLock(fn) {
+    const run = queueLock.then(fn, fn);
+    queueLock = run.catch(() => {});
+    return run;
+  }
+
   let trackChain = Promise.resolve();
   function track(name, props, now) {
     const run = trackChain.then(() => trackOne(name, props, now), () => trackOne(name, props, now));
@@ -730,14 +739,24 @@ var MTTelemetry = (() => {
       // 三条；而四条路都经过这一行。中继的 402 本身就是「用完了」的判定，不再加第二道。
       // once ⇒ 每装机一次（§3 表的定义）。不 await：它自己会排进 trackChain。
       if (name === 'translate_fail' && e.props && e.props.code === 'credit_exhausted') once('grant_exhausted', {}, now);
-      const r = await sget([K.queue]);
-      const q = Array.isArray(r[K.queue]) ? r[K.queue] : [];
-      q.push(e);
-      let dropped = 0;
-      while (q.length > QUEUE_CAP) { q.shift(); dropped += 1; }
-      await sset({ [K.queue]: q });
-      if (dropped) await noteDropped(dropped);
-      if (q.length >= FLUSH_AT) flush(); else schedule();
+      const res = await withQueueLock(async () => {
+        const r = await sget([K.on, K.queue]);
+        if (r[K.on] === false) return { disabled: true, len: 0, dropped: 0 };
+        const q = Array.isArray(r[K.queue]) ? r[K.queue].slice() : [];
+        q.push(e);
+        let dropped = 0;
+        while (q.length > QUEUE_CAP) { q.shift(); dropped += 1; }
+        await sset({ [K.queue]: q });
+        return { disabled: false, len: q.length, dropped };
+      });
+      if (res.disabled) return false;
+      if (res.dropped) await noteDropped(res.dropped);
+      if (res.len >= FLUSH_AT) {
+        if (flushFlight) schedule();
+        flush();
+      } else {
+        schedule();
+      }
       return true;
     } catch (_) { return false; }
   }
@@ -881,53 +900,66 @@ var MTTelemetry = (() => {
   async function flushOnce() {
     try {
       if (!(await enabled())) return false;
-      const r = await sget([K.queue, K.last]);
-      const q = Array.isArray(r[K.queue]) ? r[K.queue] : [];
-      if (!q.length) return false;
-      // 两个页面同时 flush（弹窗 + 设置页各自 init）会把同一批发两遍 —— 09-05 实测表里
-      // 成对重复。storage 没有原子操作，用 tm:last 当 5 秒的软锁：窗口从「读到写」缩到
-      // 一次 get 的往返；剩下的重复由日聚合的 count(distinct install_id) 吸收。
-      if (Number(r[K.last]) && Date.now() - Number(r[K.last]) < 5000) { schedule(); return false; }
-      // 先清再发：结果回来后按 accepted / rejected 逐条决定去留（BEL-229）。
-      await sset({ [K.queue]: [], [K.last]: Date.now() });
-      const { id } = await installId();
-      // 一批 ≤50 条，且编码后 ≤64KB —— SW 的体限不是「发送后才发现」的失败。
-      // 正常事件（单条 ≤1KB 白名单值上限）远到不了，这里守的是异常膨胀。
-      const batch = [];
-      const picked = [];
-      let bytes = 2;                                   // "[]"
-      for (const e of q.slice(0, 50)) {
-        const row = envelope(id, e);
-        const rowBytes = byteLen(JSON.stringify(row)) + (batch.length ? 1 : 0);
-        if (batch.length && bytes + rowBytes > BODY_MAX) break;
-        picked.push(e); batch.push(row); bytes += rowBytes;
-      }
-      // BEL-304：同一批被放回队列后重发必须复用同一个 batch id（服务端按
-      // (install_id, batch_id, batch_seq) 去重）。队列只往尾部追加：失败批次回队时
-      // 老事件仍在队首，所以沿用队首的 `_b`。之后新入队的事件排在后面，服务端看到
-      // 的是同一个 batch id 下更大的 seq —— 旧行被去重、新行照常入库。
-      let batchId = '';
-      if (picked.length) {
-        const prev = picked[0] && picked[0]._b;
-        batchId = (typeof prev === 'string' && /^[0-9a-f]{16}$/.test(prev)) ? prev : newBatchId();
-        for (const e of picked) { if (e && typeof e === 'object') e._b = batchId; }
-      }
+      const dequeued = await withQueueLock(async () => {
+        const r = await sget([K.on, K.queue, K.last]);
+        if (r[K.on] === false) return { skip: 'disabled' };
+        const q = Array.isArray(r[K.queue]) ? r[K.queue].slice() : [];
+        if (!q.length) return { skip: 'empty' };
+        // 两个页面同时 flush（弹窗 + 设置页各自 init）会把同一批发两遍 —— 09-05 实测表里
+        // 成对重复。storage 没有原子操作，用 tm:last 当 5 秒的软锁：窗口从「读到写」缩到
+        // 一次 get 的往返；剩下的重复由日聚合的 count(distinct install_id) 吸收。
+        if (Number(r[K.last]) && Date.now() - Number(r[K.last]) < 5000) return { skip: 'cooldown' };
+        const { id } = await installId();
+        // 一批 ≤50 条，且编码后 ≤64KB —— SW 的体限不是「发送后才发现」的失败。
+        // 正常事件（单条 ≤1KB 白名单值上限）远到不了，这里守的是异常膨胀。
+        const batch = [];
+        const picked = [];
+        let bytes = 2;                                   // "[]"
+        for (const e of q.slice(0, 50)) {
+          const row = envelope(id, e);
+          const rowBytes = byteLen(JSON.stringify(row)) + (batch.length ? 1 : 0);
+          if (batch.length && bytes + rowBytes > BODY_MAX) break;
+          picked.push(e); batch.push(row); bytes += rowBytes;
+        }
+        // 同一批被放回队列后重发必须复用同一个 batch id（服务端按 (install_id, batch_id, batch_seq)
+        // 去重）。只出队本批 picked，把超批上限的 rest 留在队首等待下一轮，不静默清空。
+        let batchId = '';
+        if (picked.length) {
+          const prev = picked[0] && picked[0]._b;
+          batchId = (typeof prev === 'string' && /^[0-9a-f]{16}$/.test(prev)) ? prev : newBatchId();
+          for (const e of picked) { if (e && typeof e === 'object') e._b = batchId; }
+        }
+        const rest = q.slice(picked.length);
+        await sset({ [K.queue]: rest, [K.last]: Date.now() });
+        return { skip: '', batch, picked, batchId, hasMore: rest.length > 0 };
+      });
+      if (dequeued.skip === 'cooldown') { schedule(); return false; }
+      if (dequeued.skip) return false;
+
+      const { batch, picked, batchId, hasMore } = dequeued;
       const res = await send(batch, batchId);
       const verdict = sendVerdict(res, picked.length);
-      if (verdict.kind === 'all') return true;
+      if (verdict.kind === 'all') {
+        if (hasMore) schedule();
+        return true;
+      }
 
       if (verdict.kind === 'fail') {
         // 没送达 / 非 2xx：整批放回。**不动** `_r` —— 传输失败不是服务端拒收，
         // 不消耗重试预算（那由 mtTelemetryDirectFail 单独计数）。
-        const r2 = await sget([K.queue]);
-        const q2 = Array.isArray(r2[K.queue]) ? r2[K.queue] : [];
-        const merged = q.concat(q2);
-        const over = Math.max(0, merged.length - QUEUE_CAP);
-        const keep = over ? merged.slice(over) : merged;
-        // 溢出丢的是队首老事件：同一个 batch id 下的 seq 会整体前移，再复用 id 会
-        // 让服务端把事件 A 当成事件 B 去重。让下一轮换新 id，宁可重复也不张冠李戴。
-        if (over) for (const e of keep) { if (e && typeof e === 'object') delete e._b; }
-        await sset({ [K.queue]: keep });
+        const over = await withQueueLock(async () => {
+          const r2 = await sget([K.on, K.queue]);
+          if (r2[K.on] === false) return 0;
+          const q2 = Array.isArray(r2[K.queue]) ? r2[K.queue].slice() : [];
+          const merged = picked.concat(q2);
+          const ov = Math.max(0, merged.length - QUEUE_CAP);
+          const keep = ov ? merged.slice(ov) : merged;
+          // 溢出丢的是队首老事件：同一个 batch id 下的 seq 会整体前移，再复用 id 会
+          // 让服务端把事件 A 当成事件 B 去重。让下一轮换新 id，宁可重复也不张冠李戴。
+          if (ov) for (const e of keep) { if (e && typeof e === 'object') delete e._b; }
+          await sset({ [K.queue]: keep });
+          return ov;
+        });
         if (over) await noteDropped(over);
         return false;
       }
@@ -953,13 +985,17 @@ var MTTelemetry = (() => {
       if (kept.length !== picked.length) {
         for (const e of kept) { if (e && typeof e === 'object') delete e._b; }
       }
-      const r2 = await sget([K.queue]);
-      const q2 = Array.isArray(r2[K.queue]) ? r2[K.queue] : [];
-      const merged = kept.concat(q2);
-      const over = Math.max(0, merged.length - QUEUE_CAP);
-      const keep = over ? merged.slice(over) : merged;
-      if (over) for (const e of keep) { if (e && typeof e === 'object') delete e._b; }
-      await sset({ [K.queue]: keep });
+      const over = await withQueueLock(async () => {
+        const r2 = await sget([K.on, K.queue]);
+        if (r2[K.on] === false) return 0;
+        const q2 = Array.isArray(r2[K.queue]) ? r2[K.queue].slice() : [];
+        const merged = kept.concat(q2);
+        const ov = Math.max(0, merged.length - QUEUE_CAP);
+        const keep = ov ? merged.slice(ov) : merged;
+        if (ov) for (const e of keep) { if (e && typeof e === 'object') delete e._b; }
+        await sset({ [K.queue]: keep });
+        return ov;
+      });
       if (over) await noteDropped(over);
       // 可观测：服务端拒收（发了但被拒）与触顶丢弃分开记，且都是纯数字。
       if (verdict.rejected) await bumpServerCount(K.srvRej, verdict.rejected);
@@ -970,7 +1006,7 @@ var MTTelemetry = (() => {
       if (verdict.rejected) {
         try { console.warn('[mt] telemetry server rejected', verdict.rejected); } catch (_) {}
       }
-      if (kept.length) schedule();
+      if (kept.length || hasMore) schedule();
       return false;
     } catch (_) { return false; }
   }
@@ -983,8 +1019,10 @@ var MTTelemetry = (() => {
     if (r[K.id]) {
       await send([envelope(r[K.id], { name: 'telemetry_off', props: {}, ts: ts() })]);
     }
-    await sremove([K.id, K.queue, K.once, K.day, K.last, K.dropped, K.directFail, K.swFail, K.srvRej, K.srvDrop]);
-    await sset({ [K.on]: false });
+    await withQueueLock(async () => {
+      await sremove([K.id, K.queue, K.once, K.day, K.last, K.dropped, K.directFail, K.swFail, K.srvRej, K.srvDrop]);
+      await sset({ [K.on]: false });
+    });
     idFlight = null;                           // 下次打开要生成新 id，不能复用内存里的旧的
     initFlight = null;
     return false;

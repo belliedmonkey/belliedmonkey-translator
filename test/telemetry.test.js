@@ -427,3 +427,219 @@ describe('MTTelemetry — review_session 的 opened / nothing_due（§3.10）', 
     eq(JSON.stringify(Object.keys(e.props).sort()), JSON.stringify(['graded', 'left', 'result']));
   });
 });
+
+describe('BEL-458 — track 与 flush 并发读-改-写互斥（不换新 batch_id 重发、不丢事件、不锁网络）', () => {
+  function loadAsync({ getDelayMs = 2, setDelayMs = 2, fetchImpl = null } = {}) {
+    const store = {};
+    const sends = [];
+    const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+    const tel = {
+      url: 'https://x.test/functions/v1/bt-ingest',
+      spec: { common: cfg.COMMON, events: cfg.EVENTS, limits: cfg.LIMITS },
+    };
+    const sandbox = {
+      window: { MT_VERSION: '9.9.9', MT_FLAVOR: 'global', MT_TELEMETRY: tel },
+      URL,
+      navigator: {
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile/15E148 Safari/604.1',
+        platform: 'iPhone',
+        language: 'zh-CN',
+      },
+      crypto: require('crypto').webcrypto,
+      fetch: async (url, init) => {
+        if (fetchImpl) return fetchImpl(url, init, sends);
+        sends.push({ url, batch: init.headers && init.headers['x-mt-batch'], body: JSON.parse(init.body) });
+        return { ok: true, status: 200, json: async () => ({ accepted: JSON.parse(init.body).length, rejected: [] }) };
+      },
+      chrome: {
+        i18n: { getUILanguage: () => 'zh-CN' },
+        storage: {
+          local: {
+            get: (keys, cb) => setTimeout(() => {
+              const out = {};
+              for (const k of keys) out[k] = clone(store[k]);
+              cb(out);
+            }, getDelayMs),
+            set: (obj, cb) => setTimeout(() => {
+              for (const k of Object.keys(obj)) store[k] = clone(obj[k]);
+              cb && cb();
+            }, setDelayMs),
+            remove: (keys, cb) => setTimeout(() => {
+              for (const k of keys) delete store[k];
+              cb && cb();
+            }, setDelayMs),
+          },
+        },
+      },
+    };
+    const ctx = loadModule(['learn/telemetry.js'], sandbox);
+    return { T: ctx.MTTelemetry, store, sends };
+  }
+
+  test('① 突发 16 条 track 撞上异步存储 + 慢速 send：零重复上报、不阻塞后续入队', async () => {
+    let releaseFirstSend = null;
+    let firstSendStarted = false;
+    let firstSendDone = false;
+    let sendCount = 0;
+    const { T, store, sends } = loadAsync({
+      getDelayMs: 3,
+      setDelayMs: 3,
+      fetchImpl: async (url, init, out) => {
+        sendCount += 1;
+        const body = JSON.parse(init.body);
+        if (sendCount === 1) {
+          firstSendStarted = true;
+          await new Promise((r) => { releaseFirstSend = r; });
+          firstSendDone = true;
+        }
+        out.push({ url, batch: init.headers && init.headers['x-mt-batch'], body });
+        return { ok: true, status: 200, json: async () => ({ accepted: body.length, rejected: [] }) };
+      },
+    });
+
+    const tracks = [];
+    for (let i = 1; i <= 16; i += 1) {
+      tracks.push(T.track('translate_ok', { provider: 'deepseek', kind: 'page', ms: i }));
+    }
+    const results = await Promise.all(tracks);
+    ok(results.every(Boolean), '所有 16 条合法事件都应成功入队');
+    ok(firstSendStarted, '第 10 条达到 FLUSH_AT 后应已发起首批发送');
+    eq(firstSendDone, false, '后续 track 不应被锁在网络 send() 之后');
+
+    releaseFirstSend();
+    await new Promise((r) => setTimeout(r, 30));
+
+    // 拨老 5 秒软锁再 flush 剩余队列（模拟真实 10s/60s 定时器或下一批触发）
+    store[T.KEYS.last] = Date.now() - 6000;
+    await T.flush();
+    // 再做一次空 flush 确认不会复活旧事件
+    store[T.KEYS.last] = Date.now() - 6000;
+    await T.flush();
+
+    const deliveredMs = sends.flatMap((s) => s.body.map((e) => e.props.ms));
+    const uniqueMs = new Set(deliveredMs);
+    eq(deliveredMs.length, 16, '存在重复或丢失事件：总送达 ' + deliveredMs.length + ' 条（去重 ' + uniqueMs.size + '）');
+    eq(uniqueMs.size, 16, '16 条事件应全部送达且无缺失');
+    eq(q(store, T).length, 0, '全部送达后队列应清空');
+  });
+
+  test('② 失败回队与并发 track 交错：零丢失、零重复，失败批次复用同一 x-mt-batch', async () => {
+    let failFirst = true;
+    let releaseFailSend = null;
+    let injectedLate = null;
+    let failRequeueSeen = false;
+    const store = {};
+    const sends = [];
+    const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+    const tel = {
+      url: 'https://x.test/functions/v1/bt-ingest',
+      spec: { common: cfg.COMMON, events: cfg.EVENTS, limits: cfg.LIMITS },
+    };
+    const sandbox = {
+      window: { MT_VERSION: '9.9.9', MT_FLAVOR: 'global', MT_TELEMETRY: tel },
+      URL,
+      navigator: {
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile/15E148 Safari/604.1',
+        platform: 'iPhone',
+        language: 'zh-CN',
+      },
+      crypto: require('crypto').webcrypto,
+      console: Object.assign({}, console, { warn: () => {} }),
+      fetch: async (url, init) => {
+        const body = JSON.parse(init.body);
+        const batch = init.headers && init.headers['x-mt-batch'];
+        sends.push({ url, batch, body, ok: !failFirst });
+        if (failFirst) {
+          failFirst = false;
+          await new Promise((r) => { releaseFailSend = r; });
+          failRequeueSeen = true;
+          return { ok: false, status: 500 };
+        }
+        return { ok: true, status: 200, json: async () => ({ accepted: body.length, rejected: [] }) };
+      },
+      chrome: {
+        i18n: { getUILanguage: () => 'zh-CN' },
+        storage: {
+          local: {
+            get: (keys, cb) => {
+              const isRequeueRead = failRequeueSeen && !injectedLate && keys.includes('tm:queue');
+              if (isRequeueRead) {
+                // 在 flushOnce 失败回队的 sget 挂起期间，精确注入并发 track
+                injectedLate = Promise.all([6, 7].map((i) => ctx.MTTelemetry.track('translate_ok', {
+                  provider: 'deepseek', kind: 'page', ms: i,
+                })));
+              }
+              setTimeout(() => {
+                const out = {};
+                for (const k of keys) out[k] = clone(store[k]);
+                cb(out);
+              }, isRequeueRead ? 10 : 1);
+            },
+            set: (obj, cb) => setTimeout(() => {
+              for (const k of Object.keys(obj)) store[k] = clone(obj[k]);
+              cb && cb();
+            }, 2),
+            remove: (keys, cb) => setTimeout(() => {
+              for (const k of keys) delete store[k];
+              cb && cb();
+            }, 2),
+          },
+        },
+      },
+    };
+    const ctx = loadModule(['learn/telemetry.js'], sandbox);
+    const T = ctx.MTTelemetry;
+
+    for (let i = 1; i <= 5; i += 1) {
+      await T.track('translate_ok', { provider: 'deepseek', kind: 'page', ms: i });
+    }
+    const f1 = T.flush();
+    await new Promise((r) => setTimeout(r, 15));
+    releaseFailSend();
+    eq(await f1, false);
+    ok(injectedLate, '测试钩子应命中失败回队的 sget');
+    await injectedLate;
+
+    store[T.KEYS.last] = Date.now() - 6000;
+    eq(await T.flush(), true);
+
+    eq(sends.length, 2);
+    eq(sends[1].batch, sends[0].batch, '失败回队重发必须复用同一个 batch id');
+    const retryMs = sends[1].body.map((e) => e.props.ms);
+    deepEq(retryMs, [1, 2, 3, 4, 5, 6, 7], '失败回队与并发新事件必须按序完整保留，不能互相覆盖');
+    eq(q(store, T).length, 0);
+  });
+
+  test('③ 队列超过单批上限 50 条：flush 只出队已发 50 条，不静默清空剩余事件', async () => {
+    const { T, store, sends } = loadAsync({ getDelayMs: 1, setDelayMs: 1 });
+    store[T.KEYS.queue] = Array.from({ length: 55 }, (_, i) => ({
+      name: 'translate_ok',
+      props: { provider: 'deepseek', kind: 'page', ms: i + 1 },
+      ts: '2026-12-20T01:00:00Z',
+    }));
+    eq(await T.flush(), true);
+    eq(sends.length, 1);
+    eq(sends[0].body.length, 50);
+    eq(q(store, T).length, 5, '超过 50 条的剩余 5 条不能被整表清空');
+
+    store[T.KEYS.last] = Date.now() - 6000;
+    eq(await T.flush(), true);
+    eq(sends.length, 2);
+    eq(sends[1].body.length, 5);
+    const all = sends.flatMap((s) => s.body.map((e) => e.props.ms));
+    eq(all.length, 55);
+    eq(new Set(all).size, 55);
+    eq(q(store, T).length, 0);
+  });
+
+  test('④ 关闭遥测 setEnabled(false) 与并发 track 交错：不复活已清空队列', async () => {
+    const { T, store } = loadAsync({ getDelayMs: 3, setDelayMs: 3 });
+    await T.installId();
+    const t1 = T.track('heartbeat');
+    const off = T.setEnabled(false);
+    const t2 = T.track('heartbeat');
+    await Promise.all([t1, off, t2]);
+    eq(store[T.KEYS.on], false);
+    eq(store[T.KEYS.queue], undefined, '关闭遥测后并发 track 不能把队列写回');
+  });
+});
