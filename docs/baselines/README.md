@@ -6,7 +6,7 @@
 
 > 2026-12-01：计划正文仍来自已关闭且未合并的 [PR #663](https://github.com/belliedmonkey/belliedmonkey-translator/pull/663)（归档说明见 [ARCHIVAL-NOTE.md](ARCHIVAL-NOTE.md)）。`eval/baselines/` 现已按那个分支重放到当前 main，供离线检查。这不是合并 #663，评委复验仍是 FAIL，端到端仍待测。BEL-251 不因本索引存在而完成。36 条组件记录在 [`docs/qa/experiments/sa-sv-36-llm-judge-20261113/`](../qa/experiments/sa-sv-36-llm-judge-20261113/README.md)。
 
-适用范围：仓库 `package.json` 版本见 `eval/baselines/inventory.json` 的 `sourceVersion`（`1.24.0` 尚未按本协议重测，端到端仍待测）。这是源码清点与协议，不是一次端到端测量。
+适用范围：仓库 `package.json` 版本见 `eval/baselines/inventory.json` 的 `sourceVersion`（`1.25.0` 尚未按本协议重测，端到端仍待测）。这是源码清点与协议，不是一次端到端测量。
 
 端到端质量、延迟、成本仍 **待测**。这里没有总分，没有通过门槛。公开 SA 文件组件有一次 16 句探索性分数，见 [asr-public.md](asr-public.md)，不是达标，也不是排行榜。2026-10 的数字仍只在 [`docs/benchmark-waterlevel.md`](../benchmark-waterlevel.md)，标为历史参考，未按本协议重测。
 
