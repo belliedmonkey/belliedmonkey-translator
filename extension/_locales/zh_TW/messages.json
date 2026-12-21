@@ -5017,6 +5017,273 @@
   "fail_no_key_next": {
     "message": "目前引擎需要填寫 API Key 才能翻譯。"
   },
+  "learn_mode_chunk": {
+    "message": "語塊模式"
+  },
+  "learn_mode_srs": {
+    "message": "標準複習"
+  },
+  "chunk_tab_today": {
+    "message": "今日精練"
+  },
+  "chunk_tab_scenes": {
+    "message": "場景庫"
+  },
+  "chunk_mask_on": {
+    "message": "遮外文"
+  },
+  "chunk_mask_off": {
+    "message": "顯示外文"
+  },
+  "chunk_mask_tap": {
+    "message": "點此回想並揭示原文"
+  },
+  "chunk_picker_title": {
+    "message": "從最近讀過的句子裡挑今日 2–3 句"
+  },
+  "chunk_picker_hint": {
+    "message": "金標準：每個詞都認識，但湊在一起你想不到這麼說"
+  },
+  "chunk_picker_toggle": {
+    "message": "挑語塊"
+  },
+  "chunk_picker_hide": {
+    "message": "收起挑選"
+  },
+  "chunk_picker_empty": {
+    "message": "最近採集的句子都已加入精選，繼續閱讀或看影片就會有新句子進來。"
+  },
+  "chunk_focus_add": {
+    "message": "選進今日"
+  },
+  "chunk_focus_remove": {
+    "message": "移出今日"
+  },
+  "chunk_focus_badge": {
+    "message": "今日精選"
+  },
+  "chunk_focus_count": {
+    "message": "今日精選 {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "今日已選 {n} 條，貪多容易複習崩潰，建議先吃透再加。"
+  },
+  "chunk_focus_empty_title": {
+    "message": "今天還沒挑語塊"
+  },
+  "chunk_focus_empty_body": {
+    "message": "每天只挑 2–3 句地道表達，歸入場景、綁住畫面並造 3 個自己的句子，比狂背幾十張卡更有效。"
+  },
+  "chunk_scene_all": {
+    "message": "全部"
+  },
+  "chunk_scene_daily": {
+    "message": "日常"
+  },
+  "chunk_scene_social": {
+    "message": "社交"
+  },
+  "chunk_scene_work": {
+    "message": "職場"
+  },
+  "chunk_scene_emotion": {
+    "message": "情緒"
+  },
+  "chunk_scene_opinion": {
+    "message": "觀點"
+  },
+  "chunk_scene_story": {
+    "message": "經歷"
+  },
+  "chunk_scene_help": {
+    "message": "求助"
+  },
+  "chunk_scene_unassigned": {
+    "message": "未分類"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "自訂場景名（Enter 新增）"
+  },
+  "chunk_scene_custom_add": {
+    "message": "新增場景"
+  },
+  "chunk_scene_label": {
+    "message": "場景歸類"
+  },
+  "chunk_cue_label": {
+    "message": "觸發畫面（什麼瞬間你會脫口而出？）"
+  },
+  "chunk_cue_placeholder": {
+    "message": "例：開會解釋延期時 / 打噴嚏找紙巾時"
+  },
+  "chunk_examples_label": {
+    "message": "換詞套娃 · 自己造 3 句"
+  },
+  "chunk_example_placeholder": {
+    "message": "換個主語或生活場景，寫一句自己的表達…"
+  },
+  "chunk_save_btn": {
+    "message": "儲存筆記"
+  },
+  "chunk_saved": {
+    "message": "已儲存"
+  },
+  "chunk_practice_btn": {
+    "message": "去精練"
+  },
+  "chunk_scenes_empty": {
+    "message": "這個場景還沒有語塊。先去「今日精練」把句卡歸入場景吧。"
+  },
+  "chunk_audio_play": {
+    "message": "聽一遍"
+  },
+  "chunk_media_open": {
+    "message": "跳原影片時間戳"
+  },
+  "chunk_queue_title": {
+    "message": "今日精選佇列"
+  },
+  "chunk_loop_start": {
+    "message": "0.8x 跟讀循環"
+  },
+  "chunk_loop_stop": {
+    "message": "停止循環"
+  },
+  "chunk_radio_title": {
+    "message": "語塊播客電台"
+  },
+  "chunk_radio_hint": {
+    "message": "按本場景鎖屏連播（原句 → 譯文 → 解析，不寫複習進度）"
+  },
+  "chunk_radio_play": {
+    "message": "連播本場景"
+  },
+  "drive_source_label": {
+    "message": "播放來源"
+  },
+  "drive_source_deck": {
+    "message": "今日牌庫"
+  },
+  "drive_source_focus": {
+    "message": "今日精選語塊"
+  },
+  "drive_rate_slow": {
+    "message": "🐢 0.8x 跟讀"
+  },
+  "drive_rate_normal": {
+    "message": "⚡ 1.0x 原速"
+  },
+  "chunk_kind_collocation": {
+    "message": "固定搭配"
+  },
+  "chunk_kind_phrase": {
+    "message": "片語塊"
+  },
+  "chunk_kind_frame": {
+    "message": "框架塊 Frame"
+  },
+  "chunk_kind_expression": {
+    "message": "整句表達"
+  },
+  "chunk_notes_title": {
+    "message": "語塊深度解析"
+  },
+  "chunk_notes_loading": {
+    "message": "解析中…"
+  },
+  "chunk_notes_upgrade": {
+    "message": "升級為 4 類語塊解析（1 次呼叫）"
+  },
+  "chunk_notes_frame_prefix": {
+    "message": "句型框架："
+  },
+  "chunk_notes_cue_prefix": {
+    "message": "觸發時機："
+  },
+  "chunk_notes_alts_label": {
+    "message": "同義替換："
+  },
+  "chunk_notes_fetch": {
+    "message": "解析語塊與同義替換"
+  },
+  "chunk_notes_cost": {
+    "message": "使用你設定的 API，一次呼叫永久快取（不自動批次消耗）"
+  },
+  "chunk_notes_err_credit": {
+    "message": "免費額度已用完，填入自己的 API Key 即可繼續解析。"
+  },
+  "chunk_notes_err": {
+    "message": "語塊解析未能完成，請稍後重試。"
+  },
+  "chunk_mic_start": {
+    "message": "🎙 錄音試說"
+  },
+  "chunk_mic_stop": {
+    "message": "⏹ 停止錄音"
+  },
+  "chunk_mic_play": {
+    "message": "▶ 回放我的錄音"
+  },
+  "chunk_mic_playing": {
+    "message": "⏹ 停止回放"
+  },
+  "chunk_mic_clear": {
+    "message": "清除錄音"
+  },
+  "chunk_mic_privacy": {
+    "message": "錄音僅在目前記憶體回放，不儲存、不上傳、不同步"
+  },
+  "chunk_mic_denied": {
+    "message": "麥克風權限被拒絕，可在系統或瀏覽器設定中開啟。"
+  },
+  "chunk_mic_err": {
+    "message": "無法存取麥克風，請檢查麥克風權限後重試。"
+  },
+  "chunk_asr_start": {
+    "message": "🗣️ 離線轉寫填入"
+  },
+  "chunk_asr_stop": {
+    "message": "⏹ 結束離線轉寫"
+  },
+  "chunk_asr_listening": {
+    "message": "正在本機離線聽寫…"
+  },
+  "chunk_asr_err": {
+    "message": "本機離線語音轉寫暫不可用，請直接打字或使用錄音回放。"
+  },
+  "chunk_ex_check": {
+    "message": "檢查造句道地度（1 次呼叫）"
+  },
+  "chunk_ex_checking": {
+    "message": "檢查中…"
+  },
+  "chunk_ex_feedback_err": {
+    "message": "道地度檢查未能完成，請稍後重試。"
+  },
+  "chunk_wall_toggle": {
+    "message": "🗓 獨白牆"
+  },
+  "chunk_wall_title": {
+    "message": "4 週自由串聯 · 1 分鐘獨白提示牆"
+  },
+  "chunk_wall_checked": {
+    "message": "已串聯 {n} 個語塊"
+  },
+  "chunk_wall_hint": {
+    "message": "不用背誦：挑 3–5 個提示語塊，按生活話題錄一段 1 分鐘自由獨白，說到哪個點亮哪個。"
+  },
+  "chunk_wall_rec_start": {
+    "message": "🎙 錄 1 分鐘獨白"
+  },
+  "chunk_wall_rec_stop": {
+    "message": "⏹ 結束獨白"
+  },
+  "chunk_wall_rec_play": {
+    "message": "▶ 回放獨白"
+  },
+  "chunk_wall_empty": {
+    "message": "最近 4 週還沒有歸類的語塊。先在「今日精練」挑選並標註幾句語塊，獨白牆會自動彙整。"
+  },
   "doc_code_badge": {
     "message": "程式碼 · 原樣保留"
   },

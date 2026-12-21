@@ -4849,6 +4849,273 @@
   "fail_no_key_next": {
     "message": "अनुवाद के लिए चुने गए इंजन की API कुंजी दर्ज करें।"
   },
+  "learn_mode_chunk": {
+    "message": "चंक मोड"
+  },
+  "learn_mode_srs": {
+    "message": "मानक दोहराव"
+  },
+  "chunk_tab_today": {
+    "message": "आज का फोकस"
+  },
+  "chunk_tab_scenes": {
+    "message": "परिस्थितियाँ"
+  },
+  "chunk_mask_on": {
+    "message": "मूल छिपाएँ"
+  },
+  "chunk_mask_off": {
+    "message": "मूल दिखाएँ"
+  },
+  "chunk_mask_tap": {
+    "message": "मूल देखने के लिए टैप करें"
+  },
+  "chunk_picker_title": {
+    "message": "हाल के वाक्यों में से आज के 2–3 चुनें"
+  },
+  "chunk_picker_hint": {
+    "message": "सुनहरा नियम: हर शब्द जानते हैं, पर ऐसे बोलना नहीं सूझता"
+  },
+  "chunk_picker_toggle": {
+    "message": "चुनें"
+  },
+  "chunk_picker_hide": {
+    "message": "चयन छिपाएँ"
+  },
+  "chunk_picker_empty": {
+    "message": "हाल के सभी वाक्य पहले से चुने जा चुके हैं। नए वाक्यों के लिए पढ़ना या देखना जारी रखें।"
+  },
+  "chunk_focus_add": {
+    "message": "आज के लिए चुनें"
+  },
+  "chunk_focus_remove": {
+    "message": "हटाएँ"
+  },
+  "chunk_focus_badge": {
+    "message": "आज का फोकस"
+  },
+  "chunk_focus_count": {
+    "message": "फोकस {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "आज पहले से {n} चुने हैं — अधिक लेने से थकान होती है। पहले इन्हें पक्का करें।"
+  },
+  "chunk_focus_empty_title": {
+    "message": "आज अभी कोई चंक नहीं चुना गया"
+  },
+  "chunk_focus_empty_body": {
+    "message": "रोज़ केवल 2–3 असली वाक्य चुनें, उन्हें परिस्थिति से जोड़ें और 3 अपने वाक्य बनाएँ।"
+  },
+  "chunk_scene_all": {
+    "message": "सभी"
+  },
+  "chunk_scene_daily": {
+    "message": "दैनिक"
+  },
+  "chunk_scene_social": {
+    "message": "सामाजिक"
+  },
+  "chunk_scene_work": {
+    "message": "काम"
+  },
+  "chunk_scene_emotion": {
+    "message": "भावनाएँ"
+  },
+  "chunk_scene_opinion": {
+    "message": "विचार"
+  },
+  "chunk_scene_story": {
+    "message": "अनुभव"
+  },
+  "chunk_scene_help": {
+    "message": "अनुरोध"
+  },
+  "chunk_scene_unassigned": {
+    "message": "अवर्गीकृत"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "कस्टम परिस्थिति नाम"
+  },
+  "chunk_scene_custom_add": {
+    "message": "जोड़ें"
+  },
+  "chunk_scene_label": {
+    "message": "परिस्थिति"
+  },
+  "chunk_cue_label": {
+    "message": "ट्रिगर पल (आप इसे कब बोलेंगे?)"
+  },
+  "chunk_cue_placeholder": {
+    "message": "उदा. मीटिंग में देरी समझाते समय"
+  },
+  "chunk_examples_label": {
+    "message": "शब्द बदलें · अपने 3 वाक्य लिखें"
+  },
+  "chunk_example_placeholder": {
+    "message": "विषय या संदर्भ बदलकर अपना वाक्य लिखें…"
+  },
+  "chunk_save_btn": {
+    "message": "सहेजें"
+  },
+  "chunk_saved": {
+    "message": "सहेजा गया"
+  },
+  "chunk_practice_btn": {
+    "message": "अभ्यास करें"
+  },
+  "chunk_scenes_empty": {
+    "message": "इस परिस्थिति में अभी कोई चंक नहीं है। आज के फोकस से परिस्थिति जोड़ें।"
+  },
+  "chunk_audio_play": {
+    "message": "सुनें"
+  },
+  "chunk_media_open": {
+    "message": "वीडियो उसी समय पर खोलें"
+  },
+  "chunk_queue_title": {
+    "message": "आज की सूची"
+  },
+  "chunk_loop_start": {
+    "message": "0.8x दोहराव लूप"
+  },
+  "chunk_loop_stop": {
+    "message": "लूप रोकें"
+  },
+  "chunk_radio_title": {
+    "message": "चंक पॉडकास्ट रेडियो"
+  },
+  "chunk_radio_hint": {
+    "message": "इस परिस्थिति का लॉक-स्क्रीन लगातार प्लेबैक (प्रगति नहीं बदलता)"
+  },
+  "chunk_radio_play": {
+    "message": "यह परिस्थिति चलाएँ"
+  },
+  "drive_source_label": {
+    "message": "प्लेलिस्ट स्रोत"
+  },
+  "drive_source_deck": {
+    "message": "आज का डेक"
+  },
+  "drive_source_focus": {
+    "message": "आज के चुने चंक्स"
+  },
+  "drive_rate_slow": {
+    "message": "🐢 0.8x धीमा"
+  },
+  "drive_rate_normal": {
+    "message": "⚡ 1.0x सामान्य"
+  },
+  "chunk_kind_collocation": {
+    "message": "कोलोकेशन"
+  },
+  "chunk_kind_phrase": {
+    "message": "वाक्यांश"
+  },
+  "chunk_kind_frame": {
+    "message": "वाक्य ढाँचा"
+  },
+  "chunk_kind_expression": {
+    "message": "पूर्ण अभिव्यक्ति"
+  },
+  "chunk_notes_title": {
+    "message": "चंक विश्लेषण"
+  },
+  "chunk_notes_loading": {
+    "message": "विश्लेषण जारी…"
+  },
+  "chunk_notes_upgrade": {
+    "message": "4-प्रकार चंक विश्लेषण में अपग्रेड करें (1 कॉल)"
+  },
+  "chunk_notes_frame_prefix": {
+    "message": "ढाँचा: "
+  },
+  "chunk_notes_cue_prefix": {
+    "message": "प्रसंग: "
+  },
+  "chunk_notes_alts_label": {
+    "message": "विकल्प:"
+  },
+  "chunk_notes_fetch": {
+    "message": "चंक और विकल्प विश्लेषित करें"
+  },
+  "chunk_notes_cost": {
+    "message": "आपके API से · 1 कॉल, स्थायी कैश"
+  },
+  "chunk_notes_err_credit": {
+    "message": "मुफ़्त क्रेडिट समाप्त। जारी रखने के लिए अपनी API कुंजी जोड़ें।"
+  },
+  "chunk_notes_err": {
+    "message": "विश्लेषण विफल रहा। कृपया पुनः प्रयास करें।"
+  },
+  "chunk_mic_start": {
+    "message": "🎙 अभ्यास रिकॉर्ड करें"
+  },
+  "chunk_mic_stop": {
+    "message": "⏹ रिकॉर्डिंग रोकें"
+  },
+  "chunk_mic_play": {
+    "message": "▶ मेरी रिकॉर्डिंग सुनें"
+  },
+  "chunk_mic_playing": {
+    "message": "⏹ रोकें"
+  },
+  "chunk_mic_clear": {
+    "message": "हटाएँ"
+  },
+  "chunk_mic_privacy": {
+    "message": "केवल मेमोरी में — कभी सहेजा या अपलोड नहीं होता"
+  },
+  "chunk_mic_denied": {
+    "message": "माइक्रोफ़ोन अनुमति अस्वीकृत। सेटिंग्स में अनुमति दें।"
+  },
+  "chunk_mic_err": {
+    "message": "माइक्रोफ़ोन उपलब्ध नहीं है।"
+  },
+  "chunk_asr_start": {
+    "message": "🗣️ ऑफ़लाइन बोलकर लिखें"
+  },
+  "chunk_asr_stop": {
+    "message": "⏹ डिक्टेशन रोकें"
+  },
+  "chunk_asr_listening": {
+    "message": "डिवाइस पर ऑफ़लाइन सुन रहा है…"
+  },
+  "chunk_asr_err": {
+    "message": "ऑफ़लाइन ट्रांसक्रिप्शन उपलब्ध नहीं है।"
+  },
+  "chunk_ex_check": {
+    "message": "स्वाभाविकता जाँचें (1 कॉल)"
+  },
+  "chunk_ex_checking": {
+    "message": "जाँच जारी…"
+  },
+  "chunk_ex_feedback_err": {
+    "message": "जाँच विफल रही। पुनः प्रयास करें।"
+  },
+  "chunk_wall_toggle": {
+    "message": "🗓 मोनोलॉग"
+  },
+  "chunk_wall_title": {
+    "message": "4 सप्ताह · 1 मिनट मुक्त बोलचाल वॉल"
+  },
+  "chunk_wall_checked": {
+    "message": "{n} चंक उपयोग किए"
+  },
+  "chunk_wall_hint": {
+    "message": "3–5 चंक चुनें, 1 मिनट मुक्त बोलें और उपयोग किए चंक पर टैप करें।"
+  },
+  "chunk_wall_rec_start": {
+    "message": "🎙 1 मिनट मोनोलॉग रिकॉर्ड करें"
+  },
+  "chunk_wall_rec_stop": {
+    "message": "⏹ मोनोलॉग रोकें"
+  },
+  "chunk_wall_rec_play": {
+    "message": "▶ मोनोलॉग सुनें"
+  },
+  "chunk_wall_empty": {
+    "message": "पिछले 4 सप्ताह में कोई चंक नहीं है। पहले आज के फ़ोकस में चुनें।"
+  },
   "doc_code_badge": {
     "message": "कोड · मूल रूप में"
   },

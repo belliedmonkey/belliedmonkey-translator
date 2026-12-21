@@ -5016,6 +5016,273 @@
   "fail_no_key_next": {
     "message": "Введите API-ключ для выбранного движка, чтобы переводить."
   },
+  "learn_mode_chunk": {
+    "message": "Режим фраз"
+  },
+  "learn_mode_srs": {
+    "message": "Обычное повторение"
+  },
+  "chunk_tab_today": {
+    "message": "Фокус дня"
+  },
+  "chunk_tab_scenes": {
+    "message": "Сцены"
+  },
+  "chunk_mask_on": {
+    "message": "Скрыть оригинал"
+  },
+  "chunk_mask_off": {
+    "message": "Показать оригинал"
+  },
+  "chunk_mask_tap": {
+    "message": "Нажмите, чтобы открыть оригинал"
+  },
+  "chunk_picker_title": {
+    "message": "Выберите 2–3 фразы из недавнего чтения"
+  },
+  "chunk_picker_hint": {
+    "message": "Правило: вы знаете каждое слово, но сами бы так не сказали"
+  },
+  "chunk_picker_toggle": {
+    "message": "Выбрать"
+  },
+  "chunk_picker_hide": {
+    "message": "Скрыть выбор"
+  },
+  "chunk_picker_empty": {
+    "message": "Все недавние фразы уже выбраны. Продолжайте читать или смотреть видео."
+  },
+  "chunk_focus_add": {
+    "message": "На сегодня"
+  },
+  "chunk_focus_remove": {
+    "message": "Убрать"
+  },
+  "chunk_focus_badge": {
+    "message": "Фокус дня"
+  },
+  "chunk_focus_count": {
+    "message": "Фокус {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "Сегодня уже выбрано {n} — слишком много ведёт к выгоранию. Сначала закрепите эти."
+  },
+  "chunk_focus_empty_title": {
+    "message": "На сегодня ещё ничего не выбрано"
+  },
+  "chunk_focus_empty_body": {
+    "message": "Выбирайте 2–3 живые фразы в день, привязывайте к ситуации и составляйте 3 своих примера."
+  },
+  "chunk_scene_all": {
+    "message": "Все"
+  },
+  "chunk_scene_daily": {
+    "message": "Повседневное"
+  },
+  "chunk_scene_social": {
+    "message": "Общение"
+  },
+  "chunk_scene_work": {
+    "message": "Работа"
+  },
+  "chunk_scene_emotion": {
+    "message": "Эмоции"
+  },
+  "chunk_scene_opinion": {
+    "message": "Мнение"
+  },
+  "chunk_scene_story": {
+    "message": "Истории"
+  },
+  "chunk_scene_help": {
+    "message": "Просьбы"
+  },
+  "chunk_scene_unassigned": {
+    "message": "Без сцены"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "Своя сцена"
+  },
+  "chunk_scene_custom_add": {
+    "message": "Добавить"
+  },
+  "chunk_scene_label": {
+    "message": "Сцена"
+  },
+  "chunk_cue_label": {
+    "message": "Ситуация-триггер (когда это сказать?)"
+  },
+  "chunk_cue_placeholder": {
+    "message": "напр. объясняя задержку на встрече"
+  },
+  "chunk_examples_label": {
+    "message": "Подстановка · 3 своих предложения"
+  },
+  "chunk_example_placeholder": {
+    "message": "Подставьте свою ситуацию или подлежащее…"
+  },
+  "chunk_save_btn": {
+    "message": "Сохранить"
+  },
+  "chunk_saved": {
+    "message": "Сохранено"
+  },
+  "chunk_practice_btn": {
+    "message": "Тренировать"
+  },
+  "chunk_scenes_empty": {
+    "message": "В этой сцене пока нет фраз. Назначьте сцены в «Фокусе дня»."
+  },
+  "chunk_audio_play": {
+    "message": "Слушать"
+  },
+  "chunk_media_open": {
+    "message": "Открыть видео на моменте"
+  },
+  "chunk_queue_title": {
+    "message": "Список на сегодня"
+  },
+  "chunk_loop_start": {
+    "message": "Повтор 0.8x"
+  },
+  "chunk_loop_stop": {
+    "message": "Остановить"
+  },
+  "chunk_radio_title": {
+    "message": "Аудиорадио фраз"
+  },
+  "chunk_radio_hint": {
+    "message": "Непрерывное воспроизведение этой сцены на заблокированном экране (не меняет прогресс)"
+  },
+  "chunk_radio_play": {
+    "message": "Слушать сцену"
+  },
+  "drive_source_label": {
+    "message": "Источник списка"
+  },
+  "drive_source_deck": {
+    "message": "Колода дня"
+  },
+  "drive_source_focus": {
+    "message": "Фокусные фразы дня"
+  },
+  "drive_rate_slow": {
+    "message": "🐢 0.8x Медленно"
+  },
+  "drive_rate_normal": {
+    "message": "⚡ 1.0x Обычно"
+  },
+  "chunk_kind_collocation": {
+    "message": "Коллокация"
+  },
+  "chunk_kind_phrase": {
+    "message": "Фраза"
+  },
+  "chunk_kind_frame": {
+    "message": "Конструкция"
+  },
+  "chunk_kind_expression": {
+    "message": "Выражение"
+  },
+  "chunk_notes_title": {
+    "message": "Разбор чанков"
+  },
+  "chunk_notes_loading": {
+    "message": "Разбор…"
+  },
+  "chunk_notes_upgrade": {
+    "message": "Обновить до 4 типов чанков (1 запрос)"
+  },
+  "chunk_notes_frame_prefix": {
+    "message": "Шаблон: "
+  },
+  "chunk_notes_cue_prefix": {
+    "message": "Ситуация: "
+  },
+  "chunk_notes_alts_label": {
+    "message": "Синонимы:"
+  },
+  "chunk_notes_fetch": {
+    "message": "Разобрать чанки и синонимы"
+  },
+  "chunk_notes_cost": {
+    "message": "Через ваш API · 1 запрос, вечный кэш"
+  },
+  "chunk_notes_err_credit": {
+    "message": "Бесплатный лимит исчерпан. Добавьте свой API-ключ."
+  },
+  "chunk_notes_err": {
+    "message": "Не удалось разобрать. Повторите попытку."
+  },
+  "chunk_mic_start": {
+    "message": "🎙 Записать речь"
+  },
+  "chunk_mic_stop": {
+    "message": "⏹ Остановить"
+  },
+  "chunk_mic_play": {
+    "message": "▶ Прослушать"
+  },
+  "chunk_mic_playing": {
+    "message": "⏹ Стоп"
+  },
+  "chunk_mic_clear": {
+    "message": "Удалить"
+  },
+  "chunk_mic_privacy": {
+    "message": "Только в памяти — не сохраняется и не отправляется"
+  },
+  "chunk_mic_denied": {
+    "message": "Доступ к микрофону запрещён. Включите в настройках."
+  },
+  "chunk_mic_err": {
+    "message": "Нет доступа к микрофону."
+  },
+  "chunk_asr_start": {
+    "message": "🗣️ Офлайн-диктовка"
+  },
+  "chunk_asr_stop": {
+    "message": "⏹ Завершить"
+  },
+  "chunk_asr_listening": {
+    "message": "Локальное распознавание…"
+  },
+  "chunk_asr_err": {
+    "message": "Офлайн-распознавание недоступно. Введите текст вручную."
+  },
+  "chunk_ex_check": {
+    "message": "Проверить естественность (1 запрос)"
+  },
+  "chunk_ex_checking": {
+    "message": "Проверка…"
+  },
+  "chunk_ex_feedback_err": {
+    "message": "Не удалось проверить. Повторите попытку."
+  },
+  "chunk_wall_toggle": {
+    "message": "🗓 Монолог"
+  },
+  "chunk_wall_title": {
+    "message": "Стена чанков за 4 недели · монолог 1 мин"
+  },
+  "chunk_wall_checked": {
+    "message": "Использовано чанков: {n}"
+  },
+  "chunk_wall_hint": {
+    "message": "Выберите 3–5 чанков, запишите 1-минутный монолог и отмечайте сказанные."
+  },
+  "chunk_wall_rec_start": {
+    "message": "🎙 Записать монолог (1 мин)"
+  },
+  "chunk_wall_rec_stop": {
+    "message": "⏹ Остановить монолог"
+  },
+  "chunk_wall_rec_play": {
+    "message": "▶ Прослушать монолог"
+  },
+  "chunk_wall_empty": {
+    "message": "За последние 4 недели нет чанков. Сначала отметьте их в «Фокусе дня»."
+  },
   "doc_code_badge": {
     "message": "Код · Без перевода"
   },

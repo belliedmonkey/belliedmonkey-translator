@@ -62,6 +62,7 @@ const SETTINGS_SCHEMA = (() => {
     bilingualMode:   { default: 'below',  surfaces: ['background', 'options'] },
     // ── learning layer ────────────────────────────────────────────────────
     learnEnabled:    { default: false, surfaces: ['options', 'popup', 'review', 'docs', 'quick', 'handoff', 'listen', 'onboard', 'app'] },
+    learnMode:       { default: 'chunk', surfaces: ['review', 'app'], note: "BEL-477 D1: 'chunk' (default) | 'srs'" },
     learnDailyNew:   { default: 15,    surfaces: ['options', 'popup', 'review', 'app'] },  // = LearnScheduler.DEFAULTS.dailyNew
     learnRules:      { default: null,  surfaces: ['options', 'popup', 'review', 'docs', 'quick', 'handoff', 'listen', 'onboard', 'app'] },
     docCapture:      { default: true,  surfaces: ['options', 'docs', 'app'] },

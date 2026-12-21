@@ -354,3 +354,104 @@ describe('resolveConfig — notes-engine override (§9.2)', () => {
     ok(N.capable(), '翻译用非 chat 引擎时，独立解析引擎照样开门');
   });
 });
+
+describe('LearnNotes — BEL-480 D3 方案 A1：4 类语块解析、老缓存兼容与地道度检查', () => {
+  test('PROMPT_VERSION 保持为 2，老 v2 缓存零失效、零二次扣费', async () => {
+    const { N, notesDb, calls } = setup();
+    N.configure({ provider: 'chat1', apiKey: 'k' });
+    eq(N.PROMPT_VERSION, 2, '绝不因功能增强升 PROMPT_VERSION 令老缓存失效');
+    notesDb.set(ITEM.id, {
+      id: ITEM.id, v: 2,
+      data: { words: [{ w: 'curve', g: '曲线' }], phrases: [{ p: 'over time', g: '随时间' }], grammar: '一般现在时' },
+    });
+    const hit = await N.get(ITEM, 'zh-CN');
+    eq(hit.cached, true);
+    eq(calls.fetch.length, 0, '老 v2 缓存直接命中，绝不强制重算扣费');
+
+    // 显式 force: true 才绕过缓存升级为带 chunks 的新解析
+    const refreshed = await N.get(ITEM, 'zh-CN', { force: true });
+    eq(refreshed.cached, false);
+    eq(calls.fetch.length, 1);
+  });
+
+  test('parseNotes 校验 4 类 chunks、钳制数量与 alts 去重；老形状不污染输出', () => {
+    const { N } = setup();
+    const legacy = N.parseNotes('{"words":[{"w":"a","g":"b"}],"phrases":[],"grammar":""}');
+    eq('chunks' in legacy, false, '没有 chunks 时保持老对象键集');
+
+    const rich = N.parseNotes(JSON.stringify({
+      words: [{ w: 'curve', g: '曲线' }],
+      phrases: [{ p: 'over time', g: '随时间' }],
+      grammar: '一般现在时',
+      chunks: [
+        { t: 'over time', k: 'collocation', frame: '[verb] over time', g: '随时间推移', cue: '谈长期变化', alts: ['gradually', 'over time', 'as time goes by', 'in the long run', 'extra'] },
+        { t: 'curve bends', k: 'UNKNOWN_KIND', g: '曲线弯曲', alts: ['the curve shifts'] },
+        { t: 'bends over', k: 'frame', g: '向下弯' },
+        { t: 'fourth dropped', k: 'expression', g: '超出 3 条应截断' },
+      ],
+    }));
+    eq(rich.chunks.length, 3, 'chunks 最多 3 条');
+    eq(rich.chunks[0].k, 'collocation');
+    eq(rich.chunks[0].frame, '[verb] over time');
+    eq(rich.chunks[0].alts.length, 3, 'alts 去重 t 本身并最多 3 条');
+    eq(rich.chunks[1].k, 'phrase', '非法 k 归一化为 phrase');
+  });
+
+  test('notesMatchSentence 支持纯 chunks 命中并覆盖多语种（EN/JA/KO/FR/DE/TH）', () => {
+    const { N } = setup();
+    const samples = [
+      ['The curve bends over time.', 'over time'],
+      ['少しずつ慣れてきました。', '慣れてきました'],
+      ['시간이 지나면서 자연스러워졌어요.', '시간이 지나면서'],
+      ['Au bout du compte, cela fonctionne bien.', 'Au bout du compte'],
+      ['Auf lange Sicht lohnt sich das.', 'Auf lange Sicht'],
+      ['ค่อยๆ ชินไปเองเมื่อเวลาผ่านไป', 'เมื่อเวลาผ่านไป'],
+    ];
+    for (const [sent, chunk] of samples) {
+      ok(N.notesMatchSentence({ words: [], phrases: [], chunks: [{ t: chunk, k: 'phrase', g: 'ok' }] }, sent), sent);
+    }
+    ok(!N.notesMatchSentence({ words: [], phrases: [], chunks: [{ t: '随时间', k: 'phrase', g: '译文串台' }] }, ITEM.text));
+  });
+
+  test('callEngine 滤除混入 alts 的译文，且 reviewExamples 严格受能力门控', async () => {
+    const { N, calls } = setup({
+      fetch: async (url, init) => {
+        calls.fetch.push({ url, body: JSON.parse(init.body) });
+        const body = JSON.parse(init.body);
+        const sys = body.messages[0].content;
+        if (sys.indexOf('speaking coach') >= 0) {
+          return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '1. 很自然！' } }] }) };
+        }
+        return {
+          ok: true, status: 200,
+          json: async () => ({
+            choices: [{
+              message: {
+                content: JSON.stringify({
+                  words: [{ w: 'curve', g: '曲线' }],
+                  phrases: [],
+                  grammar: '',
+                  chunks: [{ t: 'over time', k: 'phrase', g: '随时间', alts: [ITEM.tr, 'gradually'] }],
+                }),
+              },
+            }],
+          }),
+        };
+      },
+    });
+    N.configure({ provider: 'google', apiKey: '' });
+    let noEng = '';
+    try { await N.reviewExamples(ITEM, ['Things change over time.'], 'zh-CN'); } catch (e) { noEng = e.code; }
+    eq(noEng, 'no_engine', '未配 chat 引擎时 reviewExamples 必须拒收');
+
+    N.configure({ provider: 'chat1', apiKey: 'k' });
+    const got = await N.get(ITEM, 'zh-CN');
+    eq(got.data.chunks[0].alts.length, 1);
+    eq(got.data.chunks[0].alts[0], 'gradually', '混入 alts 的译文须被滤除');
+
+    const fb = await N.reviewExamples(ITEM, ['Things improve over time.'], 'zh-CN');
+    eq(fb.ok, true);
+    ok(fb.feedback.indexOf('很自然') >= 0);
+    eq(calls.fetch.length, 2, 'reviewExamples 仅单次调用');
+  });
+});

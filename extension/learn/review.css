@@ -286,3 +286,213 @@ button:hover { border-color: var(--accent); }
   font: inherit; font-size: .9rem; cursor: pointer;
 }
 .go-app:hover { background: var(--accent); color: #fff; }
+
+/* ─── §9.11 Chunk（语块）学习法 · 共享复习面（三形态唯一断点 @media min-width: 720px）─── */
+.bar-title-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.learn-mode-seg {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  background: var(--section-bg); border: 1px solid var(--border); border-radius: 999px;
+}
+.learn-mode-seg .mode-btn {
+  border: 0; background: transparent; color: var(--text-secondary);
+  font-size: 13px; font-weight: 600; padding: 6px 12px; min-height: 36px; border-radius: 999px;
+}
+.learn-mode-seg .mode-btn.active {
+  background: var(--accent); color: #fff;
+}
+
+@media (min-width: 720px) {
+  .page:has(#chunk-root:not([hidden])) { max-width: 980px; }
+}
+
+.chunk-root { display: flex; flex-direction: column; gap: 14px; }
+.chunk-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+.chunk-subtabs {
+  display: inline-flex; gap: 4px; padding: 3px;
+  background: var(--section-bg); border: 1px solid var(--border); border-radius: 999px;
+}
+.chunk-subtab {
+  border: 0; background: transparent; color: var(--text-secondary);
+  font-size: 13px; font-weight: 600; padding: 8px 14px; min-height: 44px; border-radius: 999px;
+}
+.chunk-subtab.active {
+  background: var(--sage-light); color: var(--sage-deep); border: 1.5px solid var(--sage);
+}
+.chunk-toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.chunk-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 14px; font-size: 13.5px; font-weight: 600;
+  border-radius: 999px; border: 1.5px solid var(--border);
+  background: var(--card-bg); color: var(--text);
+}
+.chunk-btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chunk-btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.chunk-btn-sage { background: var(--sage-light); border-color: var(--sage); color: var(--sage-deep); }
+.chunk-btn-accent-on { background: var(--accent-track); border-color: var(--accent); color: var(--accent-deep); }
+
+.chunk-panel {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 12px; min-width: 0;
+}
+.chunk-h2 { font-size: 16px; font-weight: 700; color: var(--text); }
+.chunk-hint { font-size: 13px; color: var(--text-secondary); }
+.chunk-meta { font-size: 12.5px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.chunk-row-between {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+.chunk-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chunk-badge {
+  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; background: var(--section-bg); color: var(--text-secondary);
+}
+.chunk-badge-sage { background: var(--sage-light); color: var(--sage-deep); }
+.chunk-badge-accent { background: var(--accent-track); color: var(--accent-deep); }
+.chunk-notice {
+  padding: 10px 14px; border-radius: var(--radius-md);
+  background: var(--accent-track); color: var(--accent-deep);
+  border: 1px solid var(--accent); font-size: 13px; font-weight: 600;
+}
+
+.chunk-orig { font-size: 19px; line-height: 1.5; font-weight: 700; overflow-wrap: anywhere; }
+.chunk-tr { font-size: 15px; color: var(--sage-text); overflow-wrap: anywhere; }
+.chunk-mask-box {
+  width: 100%; min-height: 52px; padding: 12px 16px; border-radius: var(--radius-md);
+  border: 1.5px dashed var(--accent); background: var(--section-bg);
+  color: var(--accent-deep); font-weight: 700; text-align: center;
+}
+.chunk-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chunk-picker-list { display: flex; flex-direction: column; gap: 8px; }
+.chunk-picker-item {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px; border-radius: var(--radius-md);
+  background: var(--section-bg); border: 1px solid var(--border);
+}
+.chunk-picker-copy { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 3px; }
+.chunk-picker-orig { font-size: 14.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.chunk-picker-tr { font-size: 13px; color: var(--text-secondary); overflow-wrap: anywhere; }
+
+.chunk-today-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 720px) {
+  .chunk-today-grid { grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.95fr); align-items: start; }
+}
+
+.chunk-editor {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 14px; border-radius: var(--radius-md);
+  background: var(--section-bg); border: 1px solid var(--border);
+}
+.chunk-field { display: flex; flex-direction: column; gap: 6px; }
+.chunk-label { font-size: 12.5px; font-weight: 700; color: var(--text-secondary); }
+.chunk-input {
+  width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; font-size: 15px;
+  color: var(--text); background: var(--card-bg);
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+}
+.chunk-custom-row { display: flex; gap: 8px; align-items: stretch; }
+.chunk-custom-row .chunk-input { flex: 1; min-width: 0; }
+.chunk-ex-row { display: flex; align-items: center; gap: 8px; }
+.chunk-ex-num {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  background: var(--sage-light); color: var(--sage-deep);
+  font-size: 12px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+.chunk-queue-list { display: flex; flex-direction: column; gap: 8px; }
+.chunk-q-item {
+  width: 100%; text-align: left; padding: 12px; border-radius: var(--radius-md);
+  border: 1.5px solid var(--border); background: var(--card-bg); color: var(--text);
+  display: flex; flex-direction: column; gap: 4px; min-height: 44px;
+}
+.chunk-q-item.active { border-color: var(--accent); background: var(--section-bg); }
+.chunk-q-orig { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.chunk-q-tr { font-size: 12.5px; color: var(--text-secondary); overflow-wrap: anywhere; }
+
+.chunk-scenes-wrap { display: flex; flex-direction: column; gap: 12px; }
+.chunk-scene-chip {
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1.5px solid var(--border); background: var(--card-bg); color: var(--text);
+  font-size: 13px; font-weight: 600;
+}
+.chunk-scene-chip.active {
+  background: var(--sage-light); border-color: var(--sage); color: var(--sage-deep);
+}
+
+.chunk-scenes-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 720px) {
+  .chunk-scenes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.chunk-radio-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px; border-radius: var(--radius);
+  background: var(--sage-light); color: var(--sage-deep);
+  border: 1px solid var(--sage);
+}
+.chunk-radio-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.chunk-radio-bar .chunk-meta { color: var(--sage-deep); }
+
+/* BEL-480: BYOK 4-category chunk notes, local micro-output, and 4-week monologue wall */
+.chunk-notes-panel {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 12px 14px; border-radius: var(--radius-md);
+  background: var(--section-bg); border: 1px solid var(--border);
+}
+.chunk-notes-list { display: flex; flex-direction: column; gap: 8px; }
+.chunk-note-item {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  background: var(--card-bg); border: 1px solid var(--border);
+}
+.chunk-note-term { font-size: 14.5px; color: var(--text); overflow-wrap: anywhere; }
+.chunk-note-gloss { font-size: 13.5px; color: var(--text); overflow-wrap: anywhere; }
+.chunk-frame {
+  font-size: 13px; font-weight: 600; color: var(--accent-deep);
+  background: var(--accent-track); padding: 4px 10px; border-radius: 8px;
+  align-self: flex-start; overflow-wrap: anywhere;
+}
+.chunk-alts-row { margin-top: 2px; }
+.chunk-alt-pill {
+  min-height: 44px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--sage); background: var(--sage-light); color: var(--sage-deep);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.chunk-alt-pill:disabled { opacity: 0.45; cursor: default; }
+
+.chunk-mic-bar {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  background: var(--card-bg); border: 1px dashed var(--border);
+}
+.chunk-feedback {
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  background: var(--sage-light); color: var(--sage-deep);
+  border: 1px solid var(--sage); font-size: 13.5px; line-height: 1.55;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.chunk-err {
+  margin: 0; font-size: 13px; font-weight: 600; color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+.chunk-wall-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 720px) {
+  .chunk-wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.chunk-wall-chip {
+  width: 100%; text-align: left; min-height: 56px; padding: 12px;
+  border-radius: var(--radius-md); border: 1.5px solid var(--border);
+  background: var(--card-bg); color: var(--text);
+  display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+}
+.chunk-wall-chip.active {
+  background: var(--sage-light); border-color: var(--sage); color: var(--sage-deep);
+}
+.chunk-wall-chip.active .chunk-q-orig,
+.chunk-wall-chip.active .chunk-q-tr,
+.chunk-wall-chip.active .chunk-meta { color: var(--sage-deep); }

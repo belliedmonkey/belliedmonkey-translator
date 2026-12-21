@@ -5016,6 +5016,273 @@
   "fail_no_key_next": {
     "message": "Enter an API key for the selected engine to translate."
   },
+  "learn_mode_chunk": {
+    "message": "Chunk Mode"
+  },
+  "learn_mode_srs": {
+    "message": "Standard Review"
+  },
+  "chunk_tab_today": {
+    "message": "Today's Focus"
+  },
+  "chunk_tab_scenes": {
+    "message": "Scenes"
+  },
+  "chunk_mask_on": {
+    "message": "Hide Original"
+  },
+  "chunk_mask_off": {
+    "message": "Show Original"
+  },
+  "chunk_mask_tap": {
+    "message": "Tap to recall and reveal original"
+  },
+  "chunk_picker_title": {
+    "message": "Pick 2–3 sentences from recent reading"
+  },
+  "chunk_picker_hint": {
+    "message": "Golden rule: you know every word, yet wouldn't phrase it this way"
+  },
+  "chunk_picker_toggle": {
+    "message": "Pick Chunks"
+  },
+  "chunk_picker_hide": {
+    "message": "Hide Picker"
+  },
+  "chunk_picker_empty": {
+    "message": "All recent sentences are already in Focus. Keep reading or watching to capture more."
+  },
+  "chunk_focus_add": {
+    "message": "Focus Today"
+  },
+  "chunk_focus_remove": {
+    "message": "Remove"
+  },
+  "chunk_focus_badge": {
+    "message": "Today's Focus"
+  },
+  "chunk_focus_count": {
+    "message": "Focus {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "Already {n} focused today — too many causes burnout. Master these first."
+  },
+  "chunk_focus_empty_title": {
+    "message": "No focus chunks yet today"
+  },
+  "chunk_focus_empty_body": {
+    "message": "Pick just 2–3 authentic sentences a day — anchor a scene and write 3 variations instead of grinding huge backlogs."
+  },
+  "chunk_scene_all": {
+    "message": "All"
+  },
+  "chunk_scene_daily": {
+    "message": "Daily"
+  },
+  "chunk_scene_social": {
+    "message": "Social"
+  },
+  "chunk_scene_work": {
+    "message": "Work"
+  },
+  "chunk_scene_emotion": {
+    "message": "Emotion"
+  },
+  "chunk_scene_opinion": {
+    "message": "Opinion"
+  },
+  "chunk_scene_story": {
+    "message": "Stories"
+  },
+  "chunk_scene_help": {
+    "message": "Requests"
+  },
+  "chunk_scene_unassigned": {
+    "message": "Unassigned"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "Custom scene name"
+  },
+  "chunk_scene_custom_add": {
+    "message": "Add Scene"
+  },
+  "chunk_scene_label": {
+    "message": "Scene"
+  },
+  "chunk_cue_label": {
+    "message": "Trigger moment (when would you say this?)"
+  },
+  "chunk_cue_placeholder": {
+    "message": "e.g. explaining a delay in a meeting"
+  },
+  "chunk_examples_label": {
+    "message": "Swap & say · 3 personal sentences"
+  },
+  "chunk_example_placeholder": {
+    "message": "Swap the subject or context with your own…"
+  },
+  "chunk_save_btn": {
+    "message": "Save"
+  },
+  "chunk_saved": {
+    "message": "Saved"
+  },
+  "chunk_practice_btn": {
+    "message": "Practice"
+  },
+  "chunk_scenes_empty": {
+    "message": "No chunks in this scene yet. Assign scenes from Today's Focus."
+  },
+  "chunk_audio_play": {
+    "message": "Listen"
+  },
+  "chunk_media_open": {
+    "message": "Open video at timestamp"
+  },
+  "chunk_queue_title": {
+    "message": "Today's Focus Queue"
+  },
+  "chunk_loop_start": {
+    "message": "0.8x Shadow Loop"
+  },
+  "chunk_loop_stop": {
+    "message": "Stop Loop"
+  },
+  "chunk_radio_title": {
+    "message": "Chunk Podcast Radio"
+  },
+  "chunk_radio_hint": {
+    "message": "Hands-free lock-screen loop for this scene (source → translation → notes; never alters review progress)"
+  },
+  "chunk_radio_play": {
+    "message": "Play Scene Loop"
+  },
+  "drive_source_label": {
+    "message": "Playlist source"
+  },
+  "drive_source_deck": {
+    "message": "Today's Deck"
+  },
+  "drive_source_focus": {
+    "message": "Today's Focus Chunks"
+  },
+  "drive_rate_slow": {
+    "message": "🐢 0.8x Slow"
+  },
+  "drive_rate_normal": {
+    "message": "⚡ 1.0x Normal"
+  },
+  "chunk_kind_collocation": {
+    "message": "Collocation"
+  },
+  "chunk_kind_phrase": {
+    "message": "Phrase"
+  },
+  "chunk_kind_frame": {
+    "message": "Frame"
+  },
+  "chunk_kind_expression": {
+    "message": "Expression"
+  },
+  "chunk_notes_title": {
+    "message": "Chunk Breakdown"
+  },
+  "chunk_notes_loading": {
+    "message": "Analyzing…"
+  },
+  "chunk_notes_upgrade": {
+    "message": "Upgrade to 4-type chunk breakdown (1 call)"
+  },
+  "chunk_notes_frame_prefix": {
+    "message": "Frame: "
+  },
+  "chunk_notes_cue_prefix": {
+    "message": "Trigger: "
+  },
+  "chunk_notes_alts_label": {
+    "message": "Alternatives:"
+  },
+  "chunk_notes_fetch": {
+    "message": "Analyze chunks & alternatives"
+  },
+  "chunk_notes_cost": {
+    "message": "Uses your configured API · 1 call, cached forever (never auto-batched)"
+  },
+  "chunk_notes_err_credit": {
+    "message": "Free credit used up. Add your own API key to continue."
+  },
+  "chunk_notes_err": {
+    "message": "Chunk analysis failed. Please try again."
+  },
+  "chunk_mic_start": {
+    "message": "🎙 Record practice"
+  },
+  "chunk_mic_stop": {
+    "message": "⏹ Stop recording"
+  },
+  "chunk_mic_play": {
+    "message": "▶ Play my recording"
+  },
+  "chunk_mic_playing": {
+    "message": "⏹ Stop playback"
+  },
+  "chunk_mic_clear": {
+    "message": "Clear recording"
+  },
+  "chunk_mic_privacy": {
+    "message": "In-memory playback only — never saved, uploaded, or synced"
+  },
+  "chunk_mic_denied": {
+    "message": "Microphone permission denied. Enable it in system or browser settings."
+  },
+  "chunk_mic_err": {
+    "message": "Cannot access microphone. Check permissions and try again."
+  },
+  "chunk_asr_start": {
+    "message": "🗣️ Offline dictate"
+  },
+  "chunk_asr_stop": {
+    "message": "⏹ Stop dictation"
+  },
+  "chunk_asr_listening": {
+    "message": "Listening offline on device…"
+  },
+  "chunk_asr_err": {
+    "message": "On-device offline transcription is unavailable. Type directly or use audio playback."
+  },
+  "chunk_ex_check": {
+    "message": "Check naturalness (1 call)"
+  },
+  "chunk_ex_checking": {
+    "message": "Checking…"
+  },
+  "chunk_ex_feedback_err": {
+    "message": "Naturalness check failed. Please try again."
+  },
+  "chunk_wall_toggle": {
+    "message": "🗓 Monologue"
+  },
+  "chunk_wall_title": {
+    "message": "4-Week Free Talk · 1-Min Monologue Wall"
+  },
+  "chunk_wall_checked": {
+    "message": "{n} chunks woven in"
+  },
+  "chunk_wall_hint": {
+    "message": "No memorization: pick 3–5 prompt chunks, record a 1-minute monologue on daily life, and tap each chunk as you use it."
+  },
+  "chunk_wall_rec_start": {
+    "message": "🎙 Record 1-min monologue"
+  },
+  "chunk_wall_rec_stop": {
+    "message": "⏹ Stop monologue"
+  },
+  "chunk_wall_rec_play": {
+    "message": "▶ Play monologue"
+  },
+  "chunk_wall_empty": {
+    "message": "No chunks from the last 4 weeks yet. Pick and tag a few in Today's Focus first."
+  },
   "doc_code_badge": {
     "message": "Code · Kept verbatim"
   },

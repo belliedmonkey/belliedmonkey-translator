@@ -351,8 +351,44 @@ var LearnDriving = (() => {
     return null;
   }
 
+  // §9.11.5 (BEL-479) — 0.8x slow shadowing rate toggle & chunk play sources
+  // Pure helpers: zero DOM, zero clock, zero scheduler contact.
+  const RATE_STEPS = [1, 0.8];
+  function nextRate(r) {
+    const i = RATE_STEPS.indexOf(Number(r));
+    return RATE_STEPS[(i < 0 ? 0 : i + 1) % RATE_STEPS.length];
+  }
+
+  function filterDeckBySource(items, defaultDeck, source, dayStr) {
+    const src = String(source || 'deck');
+    if (!src || src === 'deck') return Array.isArray(defaultDeck) ? defaultDeck : [];
+    const list = Array.isArray(items) ? items : [];
+    if (src === 'focus') {
+      if (typeof LearnModel !== 'undefined' && LearnModel.chunkFocusItems) {
+        return LearnModel.chunkFocusItems(list, dayStr || '').active;
+      }
+      return list.filter((it) => it && it.chunk && it.chunk.focus);
+    }
+    if (src.startsWith('scene:')) {
+      const want = src.slice(6);
+      return list
+        .filter((it) => {
+          if (!it || !it.chunk) return false;
+          const has = (typeof LearnModel !== 'undefined' && LearnModel.hasChunkContent)
+            ? LearnModel.hasChunkContent(it) : !!(it.chunk.focus || it.chunk.scene || it.chunk.cue);
+          if (!has) return false;
+          const norm = (typeof LearnModel !== 'undefined' && LearnModel.normalizeScene)
+            ? (LearnModel.normalizeScene(it.chunk.scene) || 'unassigned')
+            : (it.chunk.scene || 'unassigned');
+          return want === 'all' ? true : norm === want;
+        })
+        .sort((a, b) => ((b.chunk && b.chunk.updatedAt) || 0) - ((a.chunk && a.chunk.updatedAt) || 0));
+    }
+    return Array.isArray(defaultDeck) ? defaultDeck : [];
+  }
+
   return {
-    DEFAULTS, MODES, DEFAULT_MODE, PASSES, nextMode,
+    DEFAULTS, MODES, DEFAULT_MODE, PASSES, RATE_STEPS, nextMode, nextRate, filterDeckBySource,
     buildOrder, advance, peekNext, cardPlan, notesToSpeech, notesToLines, reduce,
     ACTIVE, REMOTE_EVENTS, PAUSED_LIKE, isPausedLike, nativeEvent, NOTE_LINES_MAX,
   };

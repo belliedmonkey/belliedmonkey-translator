@@ -72,23 +72,35 @@ var LearnNotes = (() => {
   // signal at all; observed on-device studying the TRANSLATION (an English card
   // "parsed" into pinyin'd Chinese vocabulary).
   const PROMPT_VERSION = 2;
+  const CHUNK_KINDS = ['collocation', 'phrase', 'frame', 'expression'];
 
   // English system prompt (the project convention); the EXPLANATIONS come back in
   // the user's UI language. JSON-only output so the parser has a fighting chance.
   // The study side is pinned explicitly: words come FROM THE SENTENCE, never the
   // translation — `lang` is 'und' on every Safari capture, so the prompt is the
   // only place this can be said.
+  //
+  // §9.11.3 (BEL-480 D3 Scheme A1): PROMPT_VERSION stays 2 so existing cached
+  // notes never invalidate or force re-billing. Newly generated (or manually
+  // refreshed) notes additionally include optional `chunks` (1-3 reusable chunks
+  // with 4-category kind, optional slot frame, trigger cue, and idiomatic alts).
   function buildPrompt(explainLang) {
+    const lang = explainLang || 'zh-CN';
     return 'You are a language-learning assistant. The learner is studying the '
       + 'language the Sentence is written in; the Translation is in the learner\'s '
-      + 'own language and is context only. Produce concise study notes: every word '
-      + 'and phrase must be picked FROM THE SENTENCE ONLY, copied verbatim — never '
-      + 'from the Translation. Write all glosses and explanations in '
-      + (explainLang || 'zh-CN') + '. The grammar point must be about the Sentence\'s '
+      + 'own language and is context only. Produce concise study notes: every word, '
+      + 'phrase, and chunk `t` must be picked FROM THE SENTENCE ONLY, copied verbatim — never '
+      + 'from the Translation. Write all glosses, cues, and explanations in '
+      + lang + '. The grammar point must be about the Sentence\'s '
       + 'language. Respond with ONLY a JSON object, no markdown, in exactly this shape: '
-      + '{"words":[{"w":"...","g":"..."}],"phrases":[{"p":"...","g":"..."}],"grammar":"..."} '
-      + '— 3 to 6 key words with glosses, 1 to 3 phrases or collocations, and one '
-      + 'grammar point worth knowing.';
+      + '{"words":[{"w":"...","g":"..."}],"phrases":[{"p":"...","g":"..."}],"grammar":"...",'
+      + '"chunks":[{"t":"...","k":"collocation|phrase|frame|expression","frame":"...","g":"...","cue":"...","alts":["..."]}]} '
+      + '— 3 to 6 key words with glosses, 1 to 3 phrases or collocations, one '
+      + 'grammar point worth knowing, and 1 to 3 reusable chunks (golden rule: familiar '
+      + 'words combined naturally; `t` verbatim from Sentence; `k` one of collocation, phrase, '
+      + 'frame, expression; `frame` reusable slot pattern in Sentence\'s language if applicable; '
+      + '`cue` brief real-life speaking trigger in ' + lang + '; `alts` 1 to 2 idiomatic '
+      + 'alternatives in the Sentence\'s language).';
   }
 
   // Model output is untrusted input, as a premise rather than a surprise: strip
@@ -109,12 +121,42 @@ var LearnNotes = (() => {
         && x[k].trim() && x.g.trim())
       .map((x) => ({ [k]: x[k].trim(), g: x.g.trim() }));
 
+    const parseChunks = (arr) => (Array.isArray(arr) ? arr : [])
+      .filter((x) => x && typeof x.t === 'string' && typeof x.g === 'string'
+        && x.t.trim() && x.g.trim())
+      .slice(0, 3)
+      .map((x) => {
+        const t = x.t.trim().slice(0, 140);
+        const kRaw = typeof x.k === 'string' ? x.k.trim().toLowerCase() : '';
+        const k = CHUNK_KINDS.indexOf(kRaw) >= 0 ? kRaw : 'phrase';
+        const g = x.g.trim().slice(0, 160);
+        const entry = { t, k, g };
+        if (typeof x.frame === 'string' && x.frame.trim()) entry.frame = x.frame.trim().slice(0, 140);
+        if (typeof x.cue === 'string' && x.cue.trim()) entry.cue = x.cue.trim().slice(0, 120);
+        if (Array.isArray(x.alts)) {
+          const seen = new Set([t.toLowerCase()]);
+          const alts = [];
+          for (const raw of x.alts) {
+            if (typeof raw !== 'string') continue;
+            const v = raw.trim().slice(0, 120);
+            if (!v || seen.has(v.toLowerCase())) continue;
+            seen.add(v.toLowerCase());
+            alts.push(v);
+            if (alts.length >= 3) break;
+          }
+          if (alts.length) entry.alts = alts;
+        }
+        return entry;
+      });
+
+    const chunks = parseChunks(j.chunks);
     const out = {
       words: pair(j.words, 'w').slice(0, 8),
       phrases: pair(j.phrases, 'p').slice(0, 4),
       grammar: typeof j.grammar === 'string' ? j.grammar.trim() : '',
     };
-    if (!out.words.length && !out.phrases.length && !out.grammar) return null;
+    if (chunks.length) out.chunks = chunks;
+    if (!out.words.length && !out.phrases.length && !out.grammar && !chunks.length) return null;
     return out;
   }
 
@@ -243,6 +285,16 @@ var LearnNotes = (() => {
       try { console.error('[learn/notes] bad_output (not from sentence):', JSON.stringify(parsed).slice(0, 500), '| sentence:', String(item.text).slice(0, 200)); } catch (_) {}
       const e = new Error('notes not from the sentence'); e.code = 'bad_output'; throw e;
     }
+    // Guard against translation bleed into chunk alternative phrasings.
+    if (Array.isArray(parsed.chunks) && item.tr) {
+      const trNorm = String(item.tr).trim().toLowerCase();
+      for (const ch of parsed.chunks) {
+        if (Array.isArray(ch.alts)) {
+          ch.alts = ch.alts.filter((alt) => String(alt).trim().toLowerCase() !== trNorm);
+          if (!ch.alts.length) delete ch.alts;
+        }
+      }
+    }
     return parsed;
   }
 
@@ -256,7 +308,8 @@ var LearnNotes = (() => {
     const s = String(sentence || '').toLowerCase();
     if (!s) return true;
     const entries = (notes.words || []).map((x) => x.w)
-      .concat((notes.phrases || []).map((x) => x.p));
+      .concat((notes.phrases || []).map((x) => x.p))
+      .concat((notes.chunks || []).map((x) => x.t));
     if (!entries.length) return true;   // grammar-only output has nothing to check
     return entries.some((w) => s.indexOf(String(w).toLowerCase()) >= 0);
   }
@@ -270,10 +323,15 @@ var LearnNotes = (() => {
   // version. A version mismatch (or a pre-versioning record) is a miss: those
   // notes were generated by a prompt that produced wrong output, and serving
   // them forever is worse than one more charge.
-  async function get(item, explainLang) {
+  // `opts.force === true` bypasses the cache ONLY on explicit user click
+  // (e.g. upgrading a v2 cache to include 4-category chunks); still deduped.
+  async function get(item, explainLang, opts) {
+    const force = !!(opts && opts.force);
     if (inflight.has(item.id)) return inflight.get(item.id);
-    const hit = await LearnStore.getNote(item.id);
-    if (hit && hit.data && hit.v === PROMPT_VERSION) return { data: hit.data, cached: true };
+    if (!force) {
+      const hit = await LearnStore.getNote(item.id);
+      if (hit && hit.data && hit.v === PROMPT_VERSION) return { data: hit.data, cached: true };
+    }
     if (inflight.has(item.id)) return inflight.get(item.id);
     const p = (async () => {
       const data = await callEngine(item, explainLang);
@@ -287,6 +345,29 @@ var LearnNotes = (() => {
     })();
     inflight.set(item.id, p);
     try { return await p; } finally { inflight.delete(item.id); }
+  }
+
+  // §9.11.4 (BEL-480) — optional single-call BYOK naturalness feedback for 1-3
+  // learner-written sentences ("换词套娃"). Never cached, never batched, strictly
+  // capability-gated.
+  async function reviewExamples(item, examples, explainLang) {
+    if (!capable()) { const e = new Error('no chat engine configured'); e.code = 'no_engine'; throw e; }
+    const list = (Array.isArray(examples) ? examples : [])
+      .map((s) => String(s == null ? '' : s).trim())
+      .filter(Boolean)
+      .slice(0, 3);
+    if (!list.length) return { ok: false, reason: 'empty', feedback: '' };
+    const lang = explainLang || 'zh-CN';
+    const system = 'You are a concise, encouraging foreign-language speaking coach. '
+      + 'The learner practiced reusing a chunk from the Original Sentence in their own sentences. '
+      + 'Evaluate each numbered learner sentence briefly in ' + lang + ': '
+      + 'say whether it sounds natural to a native speaker, and if not, give one more natural phrasing. '
+      + 'Keep the total reply short (3-6 lines), plain text only, no markdown headers.';
+    const user = 'Original Sentence (' + ((item && item.lang) || 'und') + '): ' + ((item && item.text) || '')
+      + '\nTranslation: ' + ((item && item.tr) || '')
+      + '\nLearner sentences:\n' + list.map((s, i) => (i + 1) + '. ' + s).join('\n');
+    const feedback = String(await chat(system, user)).trim();
+    return { ok: true, feedback };
   }
 
   // Same gates as get(): a stale-version or dataless note must not auto-render
@@ -311,7 +392,7 @@ var LearnNotes = (() => {
   }
 
   return { configure, resolveConfig, capable, chatEngines, parseNotes, buildPrompt,
-    chat, test, get, cached, notesMatchSentence, PROMPT_VERSION };
+    chat, test, get, cached, notesMatchSentence, reviewExamples, PROMPT_VERSION, CHUNK_KINDS };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = LearnNotes;
