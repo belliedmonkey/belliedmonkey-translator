@@ -738,7 +738,7 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
       `4.81%`). It MUST NOT run ahead of `SenseVoice` or `ECAPA` (whose acoustic training assumes
       un-normalized level cues).
 
-14. **Pack A `SenseVoice-Small v5.1` Promotion Contract — Silence-Hallucination & Code-Switching Upgrade (`BEL-473` · 待人类领域设计评审 / Pending Human Review).**
+14. **Pack A `SenseVoice-Small v5.1` Promotion Contract — Silence-Hallucination & Code-Switching Upgrade (`BEL-473` · 人类批准试行 2026-12-21 / D1 + D4 Phase 1).**
     Designates `SenseVoice-Small v5.1` (`239.2 MB` QUInt8 `model.int8.onnx` + byte-identical
     `tokens.txt`, commercial-clean MIT-IR + dynamic babble + batch-fraction normalized CTC)
     as the sole replacement candidate superseding `BEL-461 v5` for **Pack A (`MT_DEVICE_SENSEVOICE`)**,
@@ -759,7 +759,7 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
         (`ko` sampling boost + `nospeechWeight 3.5 → 2.0`); otherwise roll out smoothly via
         hosted mirrors → dual-domain 302 relay verify → `.installed-<sha256>` replacement.
 
-15. **On-Device 12+1 Language Streaming Punctuation & Boundary Segmenter (`BEL-472` · 待人类领域设计评审 / Pending Human Review).**
+15. **On-Device 12+1 Language Streaming Punctuation & Boundary Segmenter (`BEL-472` · 人类批准试行 2026-12-21 / D2 + D4 Phase 2).**
     Adds an optional, deterministic, local post-ASR punctuation and sentence-boundary model
     (`punct_12lang_6l_v2_int8.onnx` `26.81 MiB` + `42k` `vocab.tsv` `1.02 MiB`, `MIT` backbone,
     `opset 17 / ir 8`) running on the already-vendored `onnxruntime.framework 1.28.2` (`2T`,
@@ -781,7 +781,7 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
       explicitly authorized for all tiers). Optional `v2.1` weight calibration (`NO_SPLIT_ABBR`
       `8.0 → 4.0`, `QMARK` `10.0 → 6.5`) may swap transparently via `.installed-<sha256>`.
 
-16. **On-Device Low-Volume Speaker Verification & Online Diarization (`CAM++ v2`, `BEL-474` · 待人类领域设计评审 / Pending Human Review).**
+16. **On-Device Low-Volume Speaker Verification & Online Diarization (`CAM++ v2`, `BEL-474` · 人类批准试行 2026-12-21 / D3 + D4 Phase 3).**
     Introduces an optional, opt-in local speaker-embedding engine (`campplus_zh_en_lowvol_v2`,
     `Apache-2.0` + `CC-BY-4.0 / CC0-1.0 / MIT`, mobile default `int8_sel_w8a32` `8.99 MB` /
     `94.44 MiB` peak `phys_footprint` / `75.67 MiB` steady / `0.00 MiB` 50-run leak / `3.0s` P50
@@ -1161,7 +1161,7 @@ Added 2026-12-01（BEL-20）。可对表文本是 [`docs/cascade-segment-contrac
 2. **一条会话只选一次路。** 模型断句，或旧路的标点 / 空闲缓冲。字幕模式留在旧路，不在本契约的交付范围内。
 3. **交付段回溯识别音频。** 整数毫秒区间加 `range_quality`，或者显式 `range_unavailable`。不把墙钟当成音频钟。学习草稿 `draftFor` 不抄这个区间；capture 仍是汇，不是源。
 4. **效果门本拍不标绿。** 重复、丢句首、切坏、降级率、时延要先在开工基线 `9a9cad9bf3375fdb0a7456a11d92609f100cd4b0` 上有读数。BEL-91 的研究数字不是现网门，也不接进产品。
-5. **与 §2.4 规则 15（端侧 12+1 语标点切分器 `BEL-472` · 待人审）的关系。** 若规则 15 通过人审，端侧零改写标点切分器作为本地确定性后处理器承接「无标点 / 长连说」流式转写分句，仍严格遵守「一条会话只选一次路」「零字符改写」「不可用时静默回落 `streamCutter`」与「学习层仍是汇、不抄内部音频区间」四条不变量。
+5. **与 §2.4 规则 15（端侧 12+1 语标点切分器 `BEL-472` · 人类批准试行 2026-12-21）的关系。** 端侧零改写标点切分器作为本地确定性后处理器承接「无标点 / 长连说」流式转写分句，严格遵守「一条会话只选一次路」「零字符改写」「不可用时静默回落 `streamCutter`」与「学习层仍是汇、不抄内部音频区间」四条不变量。
 
 ## 3. Generality — DomSegmenter uses only standard HTML semantics
 
