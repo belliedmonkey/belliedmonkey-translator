@@ -5368,7 +5368,7 @@
     "message": "Hardware bereit · Demnächst"
   },
   "tts_flagship_desc_ready": {
-    "message": "Apache-2.0 neuronale TTS für 10 Sprachen (~1,88 GB) mit 9 Stimmen. Läuft lokal auf Apple Silicon Macs ab 16 GB RAM."
+    "message": "Apache-2.0-Neuronalsprache für 10 Sprachen (~1,8 GB) mit 9 Stimmen. Läuft lokal auf Apple-Silicon-Macs ab 16 GB RAM."
   },
   "tts_flagship_desc_locked": {
     "message": "Erfordert Apple Silicon Mac, 16 GB+ RAM und macOS 14+. Nutzen Sie oben Apple Premium-Stimmen oder leichte Pakete unten."
@@ -5383,7 +5383,7 @@
     "message": "Paradee · Thai-Offlinepaket"
   },
   "tts_pack_paradee_desc": {
-    "message": "Leichtes Apache-2.0-Thai-Modell (~7,5 MB) mit natürlicher, verzögerungsfreier Sprachausgabe."
+    "message": "Leichtgewichtiges Apache-2.0-Offline-Modell für Thai mit natürlicher Aussprache."
   },
   "tts_pack_use_btn": {
     "message": "Als Stimme verwenden"
@@ -5393,5 +5393,35 @@
   },
   "tts_pack_deleted_toast": {
     "message": "Offline-Sprachpaket gelöscht"
+  },
+  "tts_flagship_voice_label": {
+    "message": "Flaggschiff-Stimme"
+  },
+  "tts_eu_packs_summary": {
+    "message": "Weitere europäische Offline-Pakete (DE / FR / ES / IT / PT / RU)"
+  },
+  "tts_eu_packs_installed_count": {
+    "message": "{n} installiert"
+  },
+  "tts_pack_piper_desc": {
+    "message": "Leichtgewichtige Open-Source-Offline-Stimme (Piper 1.5), funktioniert ohne Internet."
+  },
+  "tts_flagship_bundle_missing": {
+    "message": "Flaggschiff-Inferenz-Plug-in ist in diesem Build nicht enthalten"
+  },
+  "tts_pack_deleting": {
+    "message": "Wird gelöscht…"
+  },
+  "tts_pack_active_by_lang": {
+    "message": "Aktiv · automatisch je Sprache"
+  },
+  "tts_pack_size_dl": {
+    "message": "Download ca. {size}"
+  },
+  "tts_pack_size_disk": {
+    "message": "{size} belegt"
+  },
+  "tts_pack_preview_btn": {
+    "message": "Probehören"
   }
 }

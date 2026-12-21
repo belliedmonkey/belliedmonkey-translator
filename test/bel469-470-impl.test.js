@@ -203,16 +203,16 @@ describe('BEL-469 · 端侧版面（Docling Egret-Medium CoreML + XY-Cut++ + App
   });
 });
 
-describe('BEL-469/470 与冻结中的 BEL-471 TTS 严格解耦护栏', () => {
-  test('Kokoro 与 TTS 清单保持 origin/main 基线，不含 BEL-471 K4b / 欧语 Piper 条目', () => {
+describe('BEL-469/470 与 BEL-471 v2 Phase 2 TTS 协同校验', () => {
+  test('Kokoro 已晋升 K4b（62.4 MB BML1），且 6 欧语 Piper 与 Mac 旗舰 Qwen3 走独立可选表不污染默认下载', () => {
     const zh = CFG.MT_DEVICE_TTS_MODELS.find((m) => m.lang === 'zh');
     const en = CFG.MT_DEVICE_TTS_MODELS.find((m) => m.lang === 'en');
-    ok(zh && en, '缺少 zh / en Kokoro 基线条目');
-    eq(zh.files[0].path, 'kokoro-zh-en.zip');
-    eq(zh.files[0].size, 146767700);
-    eq(en.files[0].path, 'kokoro-zh-en.zip');
-    ok(!CFG.MT_DEVICE_TTS_MODELS.some((m) => m.type === 'piper'), '本分支严禁包含冻结中的 BEL-471 欧语 Piper 条目');
-    ok(!SOURCES.files['kokoro-zh-en-k4b-bel471-v1.zip'], 'sources.json 严禁包含 BEL-471 kokoro K4b');
-    ok(!CADDY.includes('bel471'), 'Caddyfile.target 严禁包含 BEL-471 条目');
+    ok(zh && en, '缺少 zh / en Kokoro 条目');
+    eq(zh.files[0].path, 'kokoro-zh-en-k4b-bel471-v1.zip');
+    eq(zh.files[0].size, 65464127);
+    eq(en.files[0].path, 'kokoro-zh-en-k4b-bel471-v1.zip');
+    ok(!CFG.MT_DEVICE_TTS_MODELS.some((m) => m.optional), '默认 MT_DEVICE_TTS_MODELS 不得包含可选大包');
+    ok(SOURCES.files['kokoro-zh-en-k4b-bel471-v1.zip'], 'sources.json 应已登记 BEL-471 Kokoro K4b');
+    ok(CADDY.includes('kokoro-zh-en-k4b-bel471-v1.zip'), 'Caddyfile.target 应已登记 BEL-471 Kokoro K4b');
   });
 });

@@ -3609,6 +3609,7 @@ export function bootShell() {
       LearnTTS.configure(Object.assign({}, LearnTTS.config, {
         engineId: s.ttsEngine || '', apiKey: s.ttsApiKey || '', baseUrl: s.ttsBaseUrl || '',
         model: s.ttsModel || '', voice: s.ttsVoice || '',
+        preferredPack: String(s.ttsPreferredPack || ''), flagshipVoice: String(s.ttsFlagshipVoice || 'Vivian'),
       }));
       const r = await LearnTTS.speak(tryText, tryLang);
       if (!r || !r.ok) { tryOut('✗ ' + LearnTTS.reason(r && r.reason, t), 'bad'); return; }

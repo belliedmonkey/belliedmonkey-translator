@@ -1577,6 +1577,8 @@ export function boot() {
       model: settings.ttsModel || '',
       voice: settings.ttsVoice || '',
       rate: Number(settings.ttsRate) > 0 ? Number(settings.ttsRate) : 1,
+      preferredPack: String(settings.ttsPreferredPack || ''),
+      flagshipVoice: String(settings.ttsFlagshipVoice || 'Vivian'),
     });
     sched = Object.assign({}, LearnScheduler.DEFAULTS, {
       dailyNew: Number(settings.learnDailyNew) > 0

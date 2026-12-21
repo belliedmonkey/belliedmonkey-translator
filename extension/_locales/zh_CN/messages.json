@@ -5369,7 +5369,7 @@
     "message": "硬件已就绪 · 即将上架"
   },
   "tts_flagship_desc_ready": {
-    "message": "Apache-2.0 10 语原生神经语音（约 1.88 GB），支持情感表达与 9 种音色，仅在 Apple Silicon ≥16 GB Mac 本地运行。"
+    "message": "Apache-2.0 10 语原生神经语音（约 1.8 GB），支持情感表达与 9 种音色，仅在 Apple Silicon ≥16 GB Mac 本地运行。"
   },
   "tts_flagship_desc_locked": {
     "message": "需 Apple Silicon Mac、16 GB 以上内存及 macOS 14+。当前设备建议使用上方苹果系统优质人声或下方轻量离线包。"
@@ -5384,7 +5384,7 @@
     "message": "Paradee · 泰语离线包"
   },
   "tts_pack_paradee_desc": {
-    "message": "Apache-2.0 轻量泰语离线模型（约 7.5 MB），零延迟高自然度泰语朗读。"
+    "message": "Apache-2.0 轻量泰语离线模型，零延迟高自然度泰语朗读。"
   },
   "tts_pack_use_btn": {
     "message": "设为当前语音"
@@ -5394,5 +5394,35 @@
   },
   "tts_pack_deleted_toast": {
     "message": "已删除离线语音包并释放空间"
+  },
+  "tts_flagship_voice_label": {
+    "message": "旗舰音色"
+  },
+  "tts_eu_packs_summary": {
+    "message": "更多欧语离线包（德/法/西/意/葡/俄）"
+  },
+  "tts_eu_packs_installed_count": {
+    "message": "已装 {n} 门"
+  },
+  "tts_pack_piper_desc": {
+    "message": "开源轻量离线神经语音（Piper 1.5），断网可用。"
+  },
+  "tts_flagship_bundle_missing": {
+    "message": "当前构建未包含旗舰推理插件"
+  },
+  "tts_pack_deleting": {
+    "message": "删除中…"
+  },
+  "tts_pack_active_by_lang": {
+    "message": "已启用 · 按语种自动"
+  },
+  "tts_pack_size_dl": {
+    "message": "下载约 {size}"
+  },
+  "tts_pack_size_disk": {
+    "message": "占 {size}"
+  },
+  "tts_pack_preview_btn": {
+    "message": "试听"
   }
 }

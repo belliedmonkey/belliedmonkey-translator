@@ -364,6 +364,8 @@ function liveTtsConfigure(cfg) {
     baseUrl: String(c.baseUrl || '').trim(),
     model: String(c.model || '').trim(),
     voice: c.voice,
+    ...(c.preferredPack !== undefined ? { preferredPack: String(c.preferredPack || '') } : {}),
+    ...(c.flagshipVoice !== undefined ? { flagshipVoice: String(c.flagshipVoice || 'Vivian') } : {}),
   }));
 }
 
@@ -383,6 +385,8 @@ async function syncLiveTts(settings) {
     baseUrl: s.ttsBaseUrl,
     model: s.ttsModel,
     voice: s.ttsVoice,
+    preferredPack: String(s.ttsPreferredPack || ''),
+    flagshipVoice: String(s.ttsFlagshipVoice || 'Vivian'),
   });
   return true;
 }

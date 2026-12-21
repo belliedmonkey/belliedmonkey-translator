@@ -5368,7 +5368,7 @@
     "message": "Hardware listo · Próximamente"
   },
   "tts_flagship_desc_ready": {
-    "message": "Voz neuronal Apache-2.0 en 10 idiomas (~1,88 GB) con 9 voces expresivas. Se ejecuta en local en Mac Apple Silicon con ≥16 GB de RAM."
+    "message": "Voz neuronal nativa Apache-2.0 en 10 idiomas (~1,8 GB) con 9 voces. Se ejecuta localmente en Mac con Apple Silicon y 16 GB+ de RAM."
   },
   "tts_flagship_desc_locked": {
     "message": "Requiere Mac Apple Silicon, 16 GB+ de RAM y macOS 14+. Usa las voces Apple Premium arriba o los paquetes ligeros abajo."
@@ -5383,7 +5383,7 @@
     "message": "Paradee · Paquete sin conexión de tailandés"
   },
   "tts_pack_paradee_desc": {
-    "message": "Modelo ligero Apache-2.0 de tailandés (~7,5 MB) con lectura natural y latencia mínima."
+    "message": "Modelo ligero de tailandés sin conexión Apache-2.0 con lectura natural e instantánea."
   },
   "tts_pack_use_btn": {
     "message": "Usar esta voz"
@@ -5393,5 +5393,35 @@
   },
   "tts_pack_deleted_toast": {
     "message": "Paquete de voz sin conexión eliminado"
+  },
+  "tts_flagship_voice_label": {
+    "message": "Voz insignia"
+  },
+  "tts_eu_packs_summary": {
+    "message": "Más paquetes europeos sin conexión (DE / FR / ES / IT / PT / RU)"
+  },
+  "tts_eu_packs_installed_count": {
+    "message": "{n} instalado(s)"
+  },
+  "tts_pack_piper_desc": {
+    "message": "Voz neuronal ligera de código abierto (Piper 1.5), funciona sin conexión."
+  },
+  "tts_flagship_bundle_missing": {
+    "message": "El complemento de inferencia insignia no está incluido en esta compilación"
+  },
+  "tts_pack_deleting": {
+    "message": "Eliminando…"
+  },
+  "tts_pack_active_by_lang": {
+    "message": "Activo · automático por idioma"
+  },
+  "tts_pack_size_dl": {
+    "message": "Descarga ~{size}"
+  },
+  "tts_pack_size_disk": {
+    "message": "{size} en disco"
+  },
+  "tts_pack_preview_btn": {
+    "message": "Probar"
   }
 }

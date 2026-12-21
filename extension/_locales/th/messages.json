@@ -5181,7 +5181,7 @@
     "message": "ฮาร์ดแวร์พร้อม · เร็วๆ นี้"
   },
   "tts_flagship_desc_ready": {
-    "message": "เสียงประสาท 10 ภาษา Apache-2.0 (~1.88 GB) พร้อม 9 โทนเสียง รันในเครื่องสำหรับ Mac Apple Silicon RAM 16 GB ขึ้นไป"
+    "message": "เสียงประสาทเทียม Apache-2.0 รองรับ 10 ภาษา (~1.8 GB) พร้อม 9 โทนเสียง ประมวลผลในเครื่องบน Mac ชิป Apple Silicon แรม 16 GB ขึ้นไป"
   },
   "tts_flagship_desc_locked": {
     "message": "ต้องใช้ Mac Apple Silicon, RAM 16 GB ขึ้นไป และ macOS 14+ แนะนำให้ใช้เสียง Apple ระดับพรีเมียมด้านบนหรือแพ็กเบาด้านล่าง"
@@ -5196,7 +5196,7 @@
     "message": "Paradee · แพ็กออฟไลน์ภาษาไทย"
   },
   "tts_pack_paradee_desc": {
-    "message": "โมเดลเสียงไทยออฟไลน์ขนาดเบา Apache-2.0 (~7.5 MB) เป็นธรรมชาติและตอบสนองทันที"
+    "message": "โมเดลภาษาไทยออฟไลน์ขนาดเบา Apache-2.0 อ่านออกเสียงเป็นธรรมชาติทันที"
   },
   "tts_pack_use_btn": {
     "message": "ตั้งเป็นเสียงปัจจุบัน"
@@ -5206,5 +5206,35 @@
   },
   "tts_pack_deleted_toast": {
     "message": "ลบแพ็กเสียงออฟไลน์และคืนพื้นที่แล้ว"
+  },
+  "tts_flagship_voice_label": {
+    "message": "เสียงระดับเรือธง"
+  },
+  "tts_eu_packs_summary": {
+    "message": "แพ็กเสียงออฟไลน์ภาษายุโรปเพิ่มเติม (DE / FR / ES / IT / PT / RU)"
+  },
+  "tts_eu_packs_installed_count": {
+    "message": "ติดตั้งแล้ว {n} ภาษา"
+  },
+  "tts_pack_piper_desc": {
+    "message": "เสียงประสาทเทียมโอเพนซอร์สขนาดเบา (Piper 1.5) ใช้งานออฟไลน์ได้"
+  },
+  "tts_flagship_bundle_missing": {
+    "message": "บิลด์นี้ไม่ได้รวมปลั๊กอินประมวลผลเสียงระดับเรือธง"
+  },
+  "tts_pack_deleting": {
+    "message": "กำลังลบ…"
+  },
+  "tts_pack_active_by_lang": {
+    "message": "เปิดใช้ · อัตโนมัติตามภาษา"
+  },
+  "tts_pack_size_dl": {
+    "message": "ดาวน์โหลด ~{size}"
+  },
+  "tts_pack_size_disk": {
+    "message": "ใช้พื้นที่ {size}"
+  },
+  "tts_pack_preview_btn": {
+    "message": "ทดลองฟัง"
   }
 }

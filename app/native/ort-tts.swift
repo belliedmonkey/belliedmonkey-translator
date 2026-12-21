@@ -783,8 +783,104 @@ enum MTKokoroTextNormalizer {
     }
 }
 
+/// BEL-471 v2 Phase 2：零堆 mmap 二进制词典（BML1，32 字节头 + UTF-8 字节序有序偏移表 + 直接 Kokoro uint8 token IDs）。
+/// 彻底省掉启动时解析 24.6 万条 `.txt` 文本词典产生的 ~25 MB Swift 堆字典常驻与 ~180 ms 词典反序列化耗时。
+final class MTBml1Lexicon {
+    private let data: Data
+    let enCount: Int
+    let zhCount: Int
+    let maxZhLen: Int
+    private let enTabOffset: Int
+    private let zhTabOffset: Int
+    private let poolOffset: Int
+
+    init?(url: URL) {
+        guard let d = try? Data(contentsOf: url, options: .mappedIfSafe), d.count >= 32 else { return nil }
+        guard d[0] == 0x42 && d[1] == 0x4D && d[2] == 0x4C && d[3] == 0x31 else { return nil } // "BML1"
+        func u32(_ off: Int) -> Int {
+            return Int(d[off]) | (Int(d[off + 1]) << 8) | (Int(d[off + 2]) << 16) | (Int(d[off + 3]) << 24)
+        }
+        let ver = u32(4)
+        guard ver == 1 else { return nil }
+        let ec = u32(8), zc = u32(12), mzl = u32(16), eto = u32(20), zto = u32(24), po = u32(28)
+        guard ec >= 0, zc >= 0, eto >= 32, zto >= eto + ec * 4, po >= zto + zc * 4, po <= d.count else { return nil }
+        self.data = d
+        self.enCount = ec
+        self.zhCount = zc
+        self.maxZhLen = min(max(mzl, 1), 16)
+        self.enTabOffset = eto
+        self.zhTabOffset = zto
+        self.poolOffset = po
+    }
+
+    func lookupEn(_ lowerWord: String) -> [Int64]? {
+        return lookup(lowerWord, tabOffset: enTabOffset, count: enCount)
+    }
+
+    func lookupZh(_ word: String) -> [Int64]? {
+        return lookup(word, tabOffset: zhTabOffset, count: zhCount)
+    }
+
+    private func lookup(_ key: String, tabOffset: Int, count: Int) -> [Int64]? {
+        guard count > 0, !key.isEmpty else { return nil }
+        let keyBytes = Array(key.utf8)
+        let kTargetLen = keyBytes.count
+        return data.withUnsafeBytes { raw -> [Int64]? in
+            guard let base = raw.baseAddress?.assumingMemoryBound(to: UInt8.self) else { return nil }
+            let totalLen = raw.count
+            var lo = 0
+            var hi = count - 1
+            while lo <= hi {
+                let mid = (lo + hi) >> 1
+                let tOff = tabOffset + mid * 4
+                let relOff = Int(base[tOff])
+                    | (Int(base[tOff + 1]) << 8)
+                    | (Int(base[tOff + 2]) << 16)
+                    | (Int(base[tOff + 3]) << 24)
+                let pos = poolOffset + relOff
+                guard pos + 2 <= totalLen else { return nil }
+                let klen = Int(base[pos])
+                guard pos + 2 + klen <= totalLen else { return nil }
+                let minLen = min(kTargetLen, klen)
+                var cmp = 0
+                for idx in 0..<minLen {
+                    let a = keyBytes[idx]
+                    let b = base[pos + 1 + idx]
+                    if a != b {
+                        cmp = a < b ? -1 : 1
+                        break
+                    }
+                }
+                if cmp == 0 {
+                    if kTargetLen != klen {
+                        cmp = kTargetLen < klen ? -1 : 1
+                    }
+                }
+                if cmp == 0 {
+                    let vlen = Int(base[pos + 1 + klen])
+                    let vStart = pos + 2 + klen
+                    guard vStart + vlen <= totalLen else { return nil }
+                    var out: [Int64] = []
+                    out.reserveCapacity(vlen)
+                    for j in 0..<vlen {
+                        out.append(Int64(base[vStart + j]))
+                    }
+                    return out
+                } else if cmp < 0 {
+                    hi = mid - 1
+                } else {
+                    lo = mid + 1
+                }
+            }
+            return nil
+        }
+    }
+}
+
 final class MTKokoroFrontEnd {
     let tokens: [String: Int64]
+    let idToSym: [Int64: String]
+    let bml1: MTBml1Lexicon?
     let enLex: [String: [String]]
     let zhLex: [String: [String]]
     let maxZhLen: Int
@@ -799,13 +895,22 @@ final class MTKokoroFrontEnd {
         "x": ["ˈ", "ɛ", "k", "s"], "y": ["w", "ˈ", "I"], "z": ["z", "ˈ", "i"],
     ]
 
-    init(tokens: [String: Int64], enLex: [String: [String]], zhLex: [String: [String]]) {
+    init(tokens: [String: Int64], enLex: [String: [String]], zhLex: [String: [String]], bml1: MTBml1Lexicon? = nil) {
         self.tokens = tokens
+        var inv: [Int64: String] = [:]
+        inv.reserveCapacity(tokens.count)
+        for (k, v) in tokens { inv[v] = k }
+        self.idToSym = inv
+        self.bml1 = bml1
         self.enLex = enLex
         self.zhLex = zhLex
-        var m = 1
-        for k in zhLex.keys where k.count > m { m = k.count }
-        self.maxZhLen = min(m, 12)
+        if let b = bml1 {
+            self.maxZhLen = min(b.maxZhLen, 12)
+        } else {
+            var m = 1
+            for k in zhLex.keys where k.count > m { m = k.count }
+            self.maxZhLen = min(m, 12)
+        }
     }
 
     convenience init?(dir: URL, tokensFile: String, lexiconFiles: String) {
@@ -828,11 +933,26 @@ final class MTKokoroFrontEnd {
         }
         guard !tokMap.isEmpty else { return nil }
 
+        let names = lexiconFiles.split(separator: ",").map({ String($0).trimmingCharacters(in: .whitespaces) }).filter({ !$0.isEmpty })
+        // BEL-471 v2 Phase 2：优先挂载零堆 mmap BML1 二进制词典（lexicon_zh_en.bin），向下兼容旧版 .txt。
+        for name in names where name.hasSuffix(".bin") {
+            let u = dir.appendingPathComponent(name)
+            if let bin = MTBml1Lexicon(url: u) {
+                self.init(tokens: tokMap, enLex: [:], zhLex: [:], bml1: bin)
+                return
+            }
+        }
+        let defaultBin = dir.appendingPathComponent("lexicon_zh_en.bin")
+        if let bin = MTBml1Lexicon(url: defaultBin) {
+            self.init(tokens: tokMap, enLex: [:], zhLex: [:], bml1: bin)
+            return
+        }
+
         var enMap: [String: [String]] = [:]
         var zhMap: [String: [String]] = [:]
         enMap.reserveCapacity(180000)
         zhMap.reserveCapacity(120000)
-        for name in lexiconFiles.split(separator: ",").map({ String($0).trimmingCharacters(in: .whitespaces) }) where !name.isEmpty {
+        for name in names {
             let u = dir.appendingPathComponent(name)
             guard let content = try? String(contentsOf: u, encoding: .utf8) else { continue }
             let isZh = name.contains("zh")
@@ -846,7 +966,15 @@ final class MTKokoroFrontEnd {
             }
         }
         guard !enMap.isEmpty || !zhMap.isEmpty else { return nil }
-        self.init(tokens: tokMap, enLex: enMap, zhLex: zhMap)
+        self.init(tokens: tokMap, enLex: enMap, zhLex: zhMap, bml1: nil)
+    }
+
+    private func enEntry(_ lower: String) -> [String]? {
+        if let b = bml1 {
+            guard let ids = b.lookupEn(lower) else { return nil }
+            return ids.compactMap { idToSym[$0] }
+        }
+        return enLex[lower]
     }
 
     static func speakerId(text: String, lang: String) -> Int {
@@ -860,54 +988,54 @@ final class MTKokoroFrontEnd {
         if raw.count == 1, let ch = lower.first, let lp = MTKokoroFrontEnd.letterPron[ch] {
             return (lp, false)
         }
-        if let hit = enLex[lower] { return (hit, false) }
+        if let hit = enEntry(lower) { return (hit, false) }
 
         // Possessive / contraction 's
         if lower.hasSuffix("'s") || lower.hasSuffix("’s") {
             let stem = String(lower.dropLast(2))
-            if let hit = enLex[stem] { return (appendS(hit, stem: stem), false) }
+            if let hit = enEntry(stem) { return (appendS(hit, stem: stem), false) }
         }
 
         // Morphological inflection fallbacks (-es, -s, -ed, -ing, -ly, -er, -est)
         if lower.count > 4 && lower.hasSuffix("ies") {
             let stem = String(lower.dropLast(3)) + "y"
-            if let hit = enLex[stem] { return (hit + ["z"], false) }
+            if let hit = enEntry(stem) { return (hit + ["z"], false) }
         }
         if lower.count > 3 && lower.hasSuffix("es") {
             let stem1 = String(lower.dropLast(1))
-            if let hit = enLex[stem1] { return (appendS(hit, stem: stem1), false) }
+            if let hit = enEntry(stem1) { return (appendS(hit, stem: stem1), false) }
             let stem2 = String(lower.dropLast(2))
-            if let hit = enLex[stem2] { return (appendS(hit, stem: stem2), false) }
+            if let hit = enEntry(stem2) { return (appendS(hit, stem: stem2), false) }
         }
         if lower.count > 2 && lower.hasSuffix("s") {
             let stem = String(lower.dropLast(1))
-            if let hit = enLex[stem] { return (appendS(hit, stem: stem), false) }
+            if let hit = enEntry(stem) { return (appendS(hit, stem: stem), false) }
         }
         if lower.count > 4 && lower.hasSuffix("ied") {
             let stem = String(lower.dropLast(3)) + "y"
-            if let hit = enLex[stem] { return (hit + ["d"], false) }
+            if let hit = enEntry(stem) { return (hit + ["d"], false) }
         }
         if lower.count > 3 && lower.hasSuffix("ed") {
             let stem1 = String(lower.dropLast(1))
-            if let hit = enLex[stem1] { return (appendEd(hit), false) }
+            if let hit = enEntry(stem1) { return (appendEd(hit), false) }
             let stem2 = String(lower.dropLast(2))
-            if let hit = enLex[stem2] { return (appendEd(hit), false) }
+            if let hit = enEntry(stem2) { return (appendEd(hit), false) }
             if stem2.count >= 3 && stem2.last == stem2.dropLast().last {
                 let stem3 = String(stem2.dropLast())
-                if let hit = enLex[stem3] { return (appendEd(hit), false) }
+                if let hit = enEntry(stem3) { return (appendEd(hit), false) }
             }
         }
         if lower.count > 4 && lower.hasSuffix("ing") {
             let stem = String(lower.dropLast(3))
-            if let hit = enLex[stem] { return (hit + ["ɪ", "ŋ"], false) }
-            if let hit = enLex[stem + "e"] { return (hit + ["ɪ", "ŋ"], false) }
+            if let hit = enEntry(stem) { return (hit + ["ɪ", "ŋ"], false) }
+            if let hit = enEntry(stem + "e") { return (hit + ["ɪ", "ŋ"], false) }
             if stem.count >= 3 && stem.last == stem.dropLast().last {
-                if let hit = enLex[String(stem.dropLast())] { return (hit + ["ɪ", "ŋ"], false) }
+                if let hit = enEntry(String(stem.dropLast())) { return (hit + ["ɪ", "ŋ"], false) }
             }
         }
         if lower.count > 4 && lower.hasSuffix("ly") {
             let stem = String(lower.dropLast(2))
-            if let hit = enLex[stem] { return (hit + ["l", "i"], false) }
+            if let hit = enEntry(stem) { return (hit + ["l", "i"], false) }
         }
 
         // 2-part compound split (e.g. silencedetect -> silence + detect, ffmpeg -> f f + mpeg)
@@ -916,7 +1044,7 @@ final class MTKokoroFrontEnd {
             for split in stride(from: chars.count - 2, through: 2, by: -1) {
                 let left = String(chars[0..<split])
                 let right = String(chars[split..<chars.count])
-                if let lHit = enLex[left], let rHit = enLex[right] {
+                if let lHit = enEntry(left), let rHit = enEntry(right) {
                     return (lHit + rHit, false)
                 }
             }
@@ -924,7 +1052,7 @@ final class MTKokoroFrontEnd {
 
         // Known tech prefix fallback (ffmpeg -> f f mpeg)
         if lower == "ffmpeg" {
-            let mpeg = enLex["mpeg"] ?? ["ˈ", "ɛ", "m", "p", "ɛ", "ɡ"]
+            let mpeg = enEntry("mpeg") ?? ["ˈ", "ɛ", "m", "p", "ɛ", "ɡ"]
             return (["ˈ", "ɛ", "f", "ˈ", "ɛ", "f"] + mpeg, false)
         }
 
@@ -1016,6 +1144,12 @@ final class MTKokoroFrontEnd {
             return out
         }
 
+        func lookupZhIds(_ w: String) -> [Int64]? {
+            if let b = bml1 { return b.lookupZh(w) }
+            if let syms = zhLex[w] { return mapSyms(syms) }
+            return nil
+        }
+
         while i < n {
             let ch = chars[i]
             if MTKokoroFrontEnd.isCJK(ch) {
@@ -1026,9 +1160,8 @@ final class MTKokoroFrontEnd {
                 let cjkRun = String(chars[i..<j])
                 let cjkWords = MTKokoroFrontEnd.tokenizeCJKWords(cjkRun)
                 for word in cjkWords {
-                    if let exactSyms = zhLex[word] {
-                        let ids = mapSyms(exactSyms)
-                        if !ids.isEmpty { pieces.append((ids, false, false)) }
+                    if let exactIds = lookupZhIds(word) {
+                        if !exactIds.isEmpty { pieces.append((exactIds, false, false)) }
                         continue
                     }
                     let wChars = Array(word)
@@ -1036,18 +1169,17 @@ final class MTKokoroFrontEnd {
                     var p = 0
                     while p < wn {
                         var matchedLen = 0
-                        var matchedSyms: [String]? = nil
+                        var matchedIds: [Int64]? = nil
                         let lim = min(maxZhLen, wn - p)
                         for l in stride(from: lim, through: 1, by: -1) {
                             let sub = String(wChars[p..<(p + l)])
-                            if let syms = zhLex[sub] {
+                            if let ids = lookupZhIds(sub) {
                                 matchedLen = l
-                                matchedSyms = syms
+                                matchedIds = ids
                                 break
                             }
                         }
-                        if let syms = matchedSyms {
-                            let ids = mapSyms(syms)
+                        if let ids = matchedIds {
                             if !ids.isEmpty { pieces.append((ids, false, false)) }
                             p += matchedLen
                         } else {
@@ -1515,8 +1647,9 @@ final class MTOrtTtsManager {
         }
 
         let res = state.frontend.phonemize(text, lang: lang)
-        // 纯英文长句若有较多生僻专名不在 178k 词典内，优雅回落到热修后的 SherpaOnnx (en-gb)
-        if res.sid == 0 && res.oovLatinWords >= 2 && res.oovLatinWords * 3 >= max(res.totalLatinWords, 1) {
+        // 纯英文长句若有较多生僻专名不在 178k 词典内，仅在旧包带 espeak-ng-data 时回落 SherpaOnnx；
+        // K4b 精简包（bml1 != nil）已移除 espeak-ng-data/dict，直接用形态屈折与拼读回退完成直推。
+        if state.frontend.bml1 == nil && res.sid == 0 && res.oovLatinWords >= 2 && res.oovLatinWords * 3 >= max(res.totalLatinWords, 1) {
             return .fallbackToSherpa
         }
         guard !res.chunks.isEmpty else { return .ok(samples: 0) }
@@ -1524,7 +1657,9 @@ final class MTOrtTtsManager {
         let clampedSpeed = max(0.5, min(2.0, speed))
         // Kokoro INT8 声码器在极短词（如中文「你好。」「好的。」、英文 4-phoneme 词）下
         // 主声线偶发 +1.0 直流爆音；命中 isCorruptedPcm 时透明换用同语种稳定声线重试。
-        let candidateSids: [Int] = (res.sid == 3) ? [3, 45, 46, 48] : [0, 2, 1]
+        // 兼容 K4b 7 声线 voices_7spk.bin（槽位 0..6 映射 [0,1,2,3,45,46,48]）与旧版 103 声线 voices.bin。
+        let numVoices = state.voicesData.count / (510 * 256 * MemoryLayout<Float>.size)
+        let candidateSids: [Int] = (res.sid == 3) ? (numVoices >= 49 ? [3, 45, 46, 48] : [3, 4, 5, 6]) : [0, 2, 1]
         var totalSamples = 0
         for ids in res.chunks {
             if isCancelled() { return .ok(samples: totalSamples) }

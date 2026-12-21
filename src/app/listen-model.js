@@ -306,7 +306,7 @@ const listenModel = (() => {
     } catch (_) {}
     return grokVaultKey || '';
   }
-  const TTS_CFG_KEYS = ['ttsEngine', 'ttsApiKey', 'ttsKeyOwner', 'ttsBaseUrl', 'ttsModel', 'ttsVoice', 'ttsRate'];
+  const TTS_CFG_KEYS = ['ttsEngine', 'ttsApiKey', 'ttsKeyOwner', 'ttsBaseUrl', 'ttsModel', 'ttsVoice', 'ttsRate', 'ttsPreferredPack', 'ttsFlagshipVoice'];
   function syncTtsFromSettings(s) {
     if (typeof LearnTTS === 'undefined' || !LearnTTS.configure || !s) return;
     try {
@@ -318,6 +318,8 @@ const listenModel = (() => {
         model: s.ttsModel || '',
         voice: s.ttsVoice || '',
         rate: Number(s.ttsRate) > 0 ? Number(s.ttsRate) : 1,
+        preferredPack: String(s.ttsPreferredPack || ''),
+        flagshipVoice: String(s.ttsFlagshipVoice || 'Vivian'),
       }));
     } catch (_) {}
   }

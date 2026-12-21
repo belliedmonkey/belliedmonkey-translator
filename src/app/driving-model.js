@@ -144,8 +144,13 @@ function applySettings(s) {
   LearnTTS.configure({
     engineId: s.ttsEngine || LearnTTS.DEFAULTS.engineId,
     baseUrl: s.ttsBaseUrl || '',
-    apiKey: s.ttsApiKey || '', model: s.ttsModel || '',
-    voice: s.ttsVoice || '', rate: Number(s.ttsRate) > 0 ? Number(s.ttsRate) : 1,
+    apiKey: s.ttsApiKey || '',
+    keyOwner: s.ttsKeyOwner || '',
+    model: s.ttsModel || '',
+    voice: s.ttsVoice || '',
+    rate: Number(s.ttsRate) > 0 ? Number(s.ttsRate) : 1,
+    preferredPack: String(s.ttsPreferredPack || ''),
+    flagshipVoice: String(s.ttsFlagshipVoice || 'Vivian'),
   });
   LearnNotes.configure(LearnNotes.resolveConfig(s));
   notesOk = LearnNotes.capable();

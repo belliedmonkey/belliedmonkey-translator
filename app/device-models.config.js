@@ -35,13 +35,19 @@ var MT_MODEL_RELAY_GLOBAL = 'https://api.belliedmonkey.cc/models/';
 function mtModelRelayFor(flavor) {
   return flavor === 'china' ? MT_MODEL_RELAY : MT_MODEL_RELAY_GLOBAL;
 }
+// 2026-12-21（BEL-471 v2 Phase 2）：升级至 Kokoro K4b 精简中英包（62.4 MB，较旧包减重 55%）。
+// 去除 Sherpa 旧路径冗余的 espeak-ng-data / jieba dict，改为原生零堆 mmap BML1 词典（lexicon_zh_en.bin）
+// + 系统零体积 NLTokenizer 词切分 + 7 声线 voices_7spk.bin；老版本客户端安装戳含旧 sha256，升级后按需自动换新。
 var MT_KOKORO_PACK = {
-  path: 'kokoro-zh-en.zip', size: 146767700,
-  sha256: '5bab4f620353a5d80f98f8bd0a5e68cbeedccfb1c68c53baa83b834a0e926326',
+  path: 'kokoro-zh-en-k4b-bel471-v1.zip', size: 65464127,
+  sha256: 'cb4db3d11b5a494667919c83eee493cf0ff2ee987f69e93851ed0109d475b9c3',
   url: {
-    // BEL-433：global 走国际中继 api.belliedmonkey.cc（实测 302）；china 留 api.belliedmonkey.com。
-    global: MT_MODEL_RELAY_GLOBAL + 'kokoro-zh-en.zip',
-    china: MT_MODEL_RELAY + 'kokoro-zh-en.zip',
+    global: MT_MODEL_RELAY_GLOBAL + 'kokoro-zh-en-k4b-bel471-v1.zip',
+    china: MT_MODEL_RELAY + 'kokoro-zh-en-k4b-bel471-v1.zip',
+  },
+  urlAlt: {
+    global: MT_MODEL_RELAY_GLOBAL + 'kokoro-zh-en-k4b-bel471-v1.zip?src=other',
+    china: MT_MODEL_RELAY + 'kokoro-zh-en-k4b-bel471-v1.zip?src=other',
   },
 };
 var MT_DEVICE_TTS_MODELS = [
@@ -66,27 +72,179 @@ var MT_DEVICE_TTS_MODELS = [
   },
   {
     lang: 'zh', dir: 'kokoro-zh-en', type: 'kokoro', kokoroLang: 'cmn',
-    model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: 'espeak-ng-data',
-    voices: 'voices.bin', dictDir: 'dict', lexicon: 'lexicon-us-en.txt,lexicon-zh.txt',
+    model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: '',
+    voices: 'voices_7spk.bin', dictDir: '', lexicon: 'lexicon_zh_en.bin',
     files: [MT_KOKORO_PACK],
   },
   {
     lang: 'en', dir: 'kokoro-zh-en', type: 'kokoro', kokoroLang: 'en-gb',
-    model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: 'espeak-ng-data',
-    voices: 'voices.bin', dictDir: 'dict', lexicon: 'lexicon-us-en.txt,lexicon-zh.txt',
+    model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: '',
+    voices: 'voices_7spk.bin', dictDir: '', lexicon: 'lexicon_zh_en.bin',
     files: [MT_KOKORO_PACK],
   },
 ];
 
-// 给原生的形状：url / urlAlt 按 flavor 解开成一个字符串（原生不认 flavor）。
-function mtDeviceTtsModelsFor(flavor) {
+// BEL-471 v2 Phase 2：6 门商用干净欧语 Piper 1.5 INT8 可选离线包（MIT / CC0 / CC-BY-4.0 / BSD，
+// 零新增运行时 —— 复用既有 SherpaOnnxOfflineTts vits 管线，20–35× 实时，每包约 21 MB）。
+// 标记 optional:true，绝不在默认下载路径里强制拉取，由用户按语种在设置页按需下载/删除。
+var MT_DEVICE_TTS_EU_MODELS = [
+  {
+    lang: 'de', dir: 'piper-de-thorsten', type: 'vits', optional: true,
+    model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: 'espeak-ng-data',
+    files: [{
+      path: 'piper-de-thorsten-int8-bel471-v1.zip', size: 22642455,
+      sha256: 'f1ebe79415595c111651d666b40f1011b494a47b1c95b46efac9081926610841',
+      url: {
+        global: MT_MODEL_RELAY_GLOBAL + 'piper-de-thorsten-int8-bel471-v1.zip',
+        china: MT_MODEL_RELAY + 'piper-de-thorsten-int8-bel471-v1.zip',
+      },
+      urlAlt: {
+        global: MT_MODEL_RELAY_GLOBAL + 'piper-de-thorsten-int8-bel471-v1.zip?src=other',
+        china: MT_MODEL_RELAY + 'piper-de-thorsten-int8-bel471-v1.zip?src=other',
+      },
+    }],
+  },
+  {
+    lang: 'fr', dir: 'piper-fr-siwis', type: 'vits', optional: true,
+    model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: 'espeak-ng-data',
+    files: [{
+      path: 'piper-fr-siwis-int8-bel471-v1.zip', size: 22274134,
+      sha256: 'ca80c664b48d2a10a1085cf544363621ce47c69525b2b809fdd7ad9a2bcf3610',
+      url: {
+        global: MT_MODEL_RELAY_GLOBAL + 'piper-fr-siwis-int8-bel471-v1.zip',
+        china: MT_MODEL_RELAY + 'piper-fr-siwis-int8-bel471-v1.zip',
+      },
+      urlAlt: {
+        global: MT_MODEL_RELAY_GLOBAL + 'piper-fr-siwis-int8-bel471-v1.zip?src=other',
+        china: MT_MODEL_RELAY + 'piper-fr-siwis-int8-bel471-v1.zip?src=other',
+      },
+    }],
+  },
+  {
+    lang: 'es', dir: 'piper-es-davefx', type: 'vits', optional: true,
+    model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: 'espeak-ng-data',
+    files: [{
+      path: 'piper-es-davefx-int8-bel471-v1.zip', size: 22580709,
+      sha256: '0089186aaec19d55bbc5ff1faba3517d25eafa920ca0308b9f72d989f4bcc8f7',
+      url: {
+        global: MT_MODEL_RELAY_GLOBAL + 'piper-es-davefx-int8-bel471-v1.zip',
+        china: MT_MODEL_RELAY + 'piper-es-davefx-int8-bel471-v1.zip',
+      },
+      urlAlt: {
+        global: MT_MODEL_RELAY_GLOBAL + 'piper-es-davefx-int8-bel471-v1.zip?src=other',
+        china: MT_MODEL_RELAY + 'piper-es-davefx-int8-bel471-v1.zip?src=other',
+      },
+    }],
+  },
+  {
+    lang: 'it', dir: 'piper-it-paola', type: 'vits', optional: true,
+    model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: 'espeak-ng-data',
+    files: [{
+      path: 'piper-it-paola-int8-bel471-v1.zip', size: 22290870,
+      sha256: '06197b3c88e82dfc790c1a01ffa4a6e4313fccc480ef93a2d4016cf8a2bbea81',
+      url: {
+        global: MT_MODEL_RELAY_GLOBAL + 'piper-it-paola-int8-bel471-v1.zip',
+        china: MT_MODEL_RELAY + 'piper-it-paola-int8-bel471-v1.zip',
+      },
+      urlAlt: {
+        global: MT_MODEL_RELAY_GLOBAL + 'piper-it-paola-int8-bel471-v1.zip?src=other',
+        china: MT_MODEL_RELAY + 'piper-it-paola-int8-bel471-v1.zip?src=other',
+      },
+    }],
+  },
+  {
+    lang: 'pt', dir: 'piper-pt-faber', type: 'vits', optional: true,
+    model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: 'espeak-ng-data',
+    files: [{
+      path: 'piper-pt-faber-int8-bel471-v1.zip', size: 22339218,
+      sha256: 'be115c9b361f75e125f5bc36d1faf2b17699d48fdf34408c8a4df6abf15d20e2',
+      url: {
+        global: MT_MODEL_RELAY_GLOBAL + 'piper-pt-faber-int8-bel471-v1.zip',
+        china: MT_MODEL_RELAY + 'piper-pt-faber-int8-bel471-v1.zip',
+      },
+      urlAlt: {
+        global: MT_MODEL_RELAY_GLOBAL + 'piper-pt-faber-int8-bel471-v1.zip?src=other',
+        china: MT_MODEL_RELAY + 'piper-pt-faber-int8-bel471-v1.zip?src=other',
+      },
+    }],
+  },
+  {
+    lang: 'ru', dir: 'piper-ru-dmitri', type: 'vits', optional: true,
+    model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: 'espeak-ng-data',
+    files: [{
+      path: 'piper-ru-dmitri-int8-bel471-v1.zip', size: 22337589,
+      sha256: '927b8b3b4fe154cb098323d5ba50ffbc0a9a372177030b176f7c72e9a1006916',
+      url: {
+        global: MT_MODEL_RELAY_GLOBAL + 'piper-ru-dmitri-int8-bel471-v1.zip',
+        china: MT_MODEL_RELAY + 'piper-ru-dmitri-int8-bel471-v1.zip',
+      },
+      urlAlt: {
+        global: MT_MODEL_RELAY_GLOBAL + 'piper-ru-dmitri-int8-bel471-v1.zip?src=other',
+        china: MT_MODEL_RELAY + 'piper-ru-dmitri-int8-bel471-v1.zip?src=other',
+      },
+    }],
+  },
+];
+
+// BEL-471 v2 Phase 2：Mac 旗舰端侧神经语音（Qwen3-TTS 0.6B 8-bit MLX，Apache-2.0，10 语 9 音色，24 kHz）。
+// 仅在 Apple Silicon + ≥16 GB RAM + macOS 14+ 的 Mac 上经独立加载插件 MTQwen3TTS.bundle 本地推理；
+// iOS / iPadOS 不链接 MLX，也不向用户展示该卡位。标记 optional:true 与 lang:'qwen3'，绝不触发自动下载。
+var MT_MAC_FLAGSHIP_TTS_MODEL = {
+  lang: 'qwen3',
+  langs: ['zh', 'en', 'ja', 'ko', 'de', 'fr', 'es', 'it', 'pt', 'ru'],
+  dir: 'qwen3-tts-06b',
+  type: 'qwen3_mlx',
+  model: 'model.safetensors',
+  tokens: 'config.json',
+  dataDir: 'speech_tokenizer',
+  voices: ['Vivian', 'Serena', 'Uncle_Fu', 'Ryan', 'Aiden', 'Ono_Anna', 'Sohee', 'Eric', 'Dylan'],
+  defaultVoice: 'Vivian',
+  minTier: 'desktop_pro',
+  macOnly: true,
+  optional: true,
+  files: [{
+    path: 'qwen3-tts-06b-8bit-bel471-v1.zip', size: 1970840115,
+    sha256: '37e3ef087e277d9fbd4e219ca12a6292adce70a31385f5a334c5db11aca4374f',
+    url: {
+      global: MT_MODEL_RELAY_GLOBAL + 'qwen3-tts-06b-8bit-bel471-v1.zip',
+      china: MT_MODEL_RELAY + 'qwen3-tts-06b-8bit-bel471-v1.zip',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'qwen3-tts-06b-8bit-bel471-v1.zip?src=other',
+      china: MT_MODEL_RELAY + 'qwen3-tts-06b-8bit-bel471-v1.zip?src=other',
+    },
+  }],
+};
+
+function mtResolveModelList(list, flavor) {
   const f = flavor === 'china' ? 'china' : 'global';
-  return MT_DEVICE_TTS_MODELS.map((m) => Object.assign({}, m, {
+  return (list || []).map((m) => Object.assign({}, m, {
     files: m.files.map((x) => Object.assign({}, x, {
       url: typeof x.url === 'string' ? x.url : x.url[f],
       ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
     })),
   }));
+}
+
+// 给原生的形状：核心轻量包（Paradee Thai + Kokoro K4b），不含可选大包，防默认路径误下 2+ GB。
+function mtDeviceTtsModelsFor(flavor) {
+  return mtResolveModelList(MT_DEVICE_TTS_MODELS, flavor);
+}
+
+function mtDeviceTtsEuModelsFor(flavor) {
+  return mtResolveModelList(MT_DEVICE_TTS_EU_MODELS, flavor);
+}
+
+function mtMacFlagshipTtsFor(flavor) {
+  return mtResolveModelList([MT_MAC_FLAGSHIP_TTS_MODEL], flavor)[0];
+}
+
+// 全量离线朗读包清单（核心 + 6 欧语 Piper + Mac 旗舰 Qwen3），用于探测已装体积与按包定向下载。
+function mtDeviceTtsAllModelsFor(flavor) {
+  return mtResolveModelList(
+    MT_DEVICE_TTS_MODELS.concat(MT_DEVICE_TTS_EU_MODELS, [MT_MAC_FLAGSHIP_TTS_MODEL]),
+    flavor
+  );
 }
 
 // ── 语种识别（LID）模型（§9.6.1.3，2026-10-07）────────────────────────────────
@@ -473,4 +631,4 @@ function mtDeviceDocLayoutFor(flavor) {
   });
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor, MT_DEVICE_DENOISE, mtDeviceDenoiseFor, MT_DEVICE_DOCLAYOUT, mtDeviceDocLayoutFor };
+if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_KOKORO_PACK, MT_DEVICE_TTS_MODELS, MT_DEVICE_TTS_EU_MODELS, MT_MAC_FLAGSHIP_TTS_MODEL, mtDeviceTtsModelsFor, mtDeviceTtsEuModelsFor, mtMacFlagshipTtsFor, mtDeviceTtsAllModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor, MT_DEVICE_DENOISE, mtDeviceDenoiseFor, MT_DEVICE_DOCLAYOUT, mtDeviceDocLayoutFor };

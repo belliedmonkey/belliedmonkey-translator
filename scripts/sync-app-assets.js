@@ -596,6 +596,9 @@ const BLOCKS = [
   // BEL-414：原生直推 ONNX Runtime TTS 后端（Paradee 泰语 7.5 MB + 单句修复版 Kokoro-zh-en）。
   // 必须在 speech-bridge 之前贴入 —— MTDeviceSpeech.speak() 优先调用 MTOrtTtsManager。
   { name: 'mt-ort-tts', src: 'ort-tts.swift', label: 'ort tts (paradee + kokoro direct)' },
+  // BEL-471 v2 Phase 2：Mac 旗舰 Qwen3-TTS 0.6B 懒加载桥（仅 macOS 14+ arm64 运行时动态加载 MTQwen3TTS.bundle，零主 App MLX 链接）。
+  // 必须在 speech-bridge 之前贴入 —— MTDeviceSpeech 引用 MTMacFlagshipTts。
+  { name: 'mt-mac-flagship-tts', src: 'mac-flagship-tts.swift', label: 'mac flagship tts bridge' },
   // 设备内置转写 + 设备内置朗读（learning-design §9.6.1）。attach 见 patchViewController 的 install 行；
   // 它要链接 app/native/vendor/ 的本地 SwiftPM 包，见 patchSwiftPackage。
   { name: 'mt-speech-bridge', src: 'speech-bridge.swift', label: 'speech bridge' },
@@ -1530,17 +1533,24 @@ function intentionalAbove(floor) {
     .filter((v) => OS_FLOOR.cmp(v, floor) > 0));
 }
 
+function intentionalAboveMac(floor) {
+  return new Set([MAC_QWEN3_BUNDLE_SPEC]
+    .map((s) => s.deploy)
+    .filter((v) => OS_FLOOR.cmp(v, floor) > 0));
+}
+
 function patchDeploymentTargets(src, floor) {
   const f = floor || OS_FLOOR.FLOOR;
-  const keep = intentionalAbove(f.ios);
+  const keepIos = intentionalAbove(f.ios);
+  const keepMac = intentionalAboveMac(f.macos);
   let n = 0;
   const pin = (text, key, want, exempt) => text.replace(new RegExp(key + ' = ([0-9.]+);', 'g'), (m, cur) => {
-    if (exempt && exempt.has(cur)) return m;          // 某个扩展 target 自己声明的更高下限
+    if (exempt && exempt.has(cur)) return m;          // 某个扩展或 Mac 插件 target 自己声明的更高下限
     if (OS_FLOOR.cmp(cur, want) === 0) return m;
     n++; return `${key} = ${want};`;
   });
-  let out = pin(src, 'IPHONEOS_DEPLOYMENT_TARGET', f.ios, keep);
-  out = pin(out, 'MACOSX_DEPLOYMENT_TARGET', f.macos, null);
+  let out = pin(src, 'IPHONEOS_DEPLOYMENT_TARGET', f.ios, keepIos);
+  out = pin(out, 'MACOSX_DEPLOYMENT_TARGET', f.macos, keepMac);
   if (!n) return { src, note: `deployment targets 已钉在 iOS ${f.ios} / macOS ${f.macos}` };
   return { src: out, note: `deployment targets 钉到 iOS ${f.ios} / macOS ${f.macos}（${n} 处）` };
 }
@@ -2043,6 +2053,252 @@ const BA_EXT_SPEC = {
   },
   plain: [{ name: 'ba-ext.entitlements', from: 'app/native/entitlements/ba-ext.entitlements' }],
 };
+
+// BEL-471 v2 Phase 2：Mac 旗舰端侧神经语音 Loadable Bundle（MTQwen3TTS.bundle，macOS 14.0+ arm64）。
+// 隔离在独立插件目标中：主 macOS App 维持 13.3、iOS App 维持 16.4 且零 MLX 链接；
+// 仅当本机存在 app/native/vendor/mlx-audio-swift/Package.swift 时写入 pbxproj（CI 无 MLX 时优雅跳过）。
+const MAC_QWEN3_BUNDLE_SPEC = {
+  needle: 'MT_MAC_QWEN3_TTS_BUNDLE',
+  label: 'mac qwen3 tts bundle',
+  dir: 'macOS (Qwen3TTS)',
+  name: 'MTQwen3TTS',
+  deploy: '14.0',
+  srcDir: 'qwen3-tts-plugin',
+  srcs: ['MTQwen3TtsPlugin.swift'],
+  plist: '\t<key>CFBundlePackageType</key>\n\t<string>BNDL</string>\n'
+    + '\t<key>NSPrincipalClass</key>\n\t<string>MTQwen3TtsPlugin</string>\n',
+};
+
+const QID = (n) => 'MT47D06CA57E' + String(n).padStart(10, '0');
+
+function patchMacQwen3BundleFiles(sharedDir) {
+  const vendorOk = fs.existsSync(path.join(ROOT, 'app', 'native', 'vendor', 'mlx-audio-swift', 'Package.swift'));
+  if (!vendorOk) return 'mac qwen3 bundle: mlx-audio-swift 未就位，跳过';
+  const appRoot = path.dirname(sharedDir);
+  const dir = path.join(appRoot, MAC_QWEN3_BUNDLE_SPEC.dir);
+  const put = (dst, text) => {
+    if (fs.existsSync(dst) && fs.readFileSync(dst, 'utf8') === text) return;
+    fs.writeFileSync(dst, text);
+  };
+  for (const name of MAC_QWEN3_BUNDLE_SPEC.srcs) {
+    if (!fs.existsSync(path.join(ROOT, 'app', 'native', MAC_QWEN3_BUNDLE_SPEC.srcDir, name))) {
+      return `✗ ${MAC_QWEN3_BUNDLE_SPEC.label}: app/native/${MAC_QWEN3_BUNDLE_SPEC.srcDir}/${name} 不存在`;
+    }
+  }
+  fs.mkdirSync(dir, { recursive: true });
+  for (const name of MAC_QWEN3_BUNDLE_SPEC.srcs) {
+    put(path.join(dir, name), fs.readFileSync(path.join(ROOT, 'app', 'native', MAC_QWEN3_BUNDLE_SPEC.srcDir, name), 'utf8'));
+  }
+  put(path.join(dir, 'Info.plist'), '<?xml version="1.0" encoding="UTF-8"?>\n'
+    + '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+    + '<plist version="1.0">\n<dict>\n' + MAC_QWEN3_BUNDLE_SPEC.plist + '</dict>\n</plist>\n');
+  return `${MAC_QWEN3_BUNDLE_SPEC.label} files synced`;
+}
+
+function patchMacQwen3BundleText(src, relMlxPath) {
+  const spec = MAC_QWEN3_BUNDLE_SPEC;
+  if (src.includes(spec.needle)) return { src, note: `${spec.label} target already patched` };
+
+  const macAppMatch = src.match(
+    /([0-9A-F]{24}) \/\* ([^*]*\(macOS\)) \*\/ = \{\s*isa = PBXNativeTarget;[\s\S]*?productType = "com\.apple\.product-type\.application";/);
+  if (!macAppMatch) return { src, note: `${spec.label}: 无 macOS App target，跳过` };
+  const macAppId = macAppMatch[1];
+  const macAppLabel = macAppMatch[2];
+  if (!src.includes('/* End PBXCopyFilesBuildPhase section */')) {
+    return { src, note: `✗ ${spec.label}: 没有 PBXCopyFilesBuildPhase 段` };
+  }
+
+  const marketing = (src.match(/MARKETING_VERSION = ([^;]+);/) || [null, '1.0'])[1];
+  const current = (src.match(/CURRENT_PROJECT_VERSION = ([^;]+);/) || [null, '1'])[1];
+  const bundlePrefix = (src.match(/PRODUCT_BUNDLE_IDENTIFIER = ([a-zA-Z0-9.]+);/) || [null, 'com.belliedmonkeytranslator'])[1]
+    .replace(/\.extension$/i, '');
+  const bid = bundlePrefix + '.' + spec.name;
+
+  const ids = {
+    target: QID(1), product: QID(2), group: QID(3), sources: QID(4), frameworks: QID(5),
+    resources: QID(6), cfgList: QID(7), cfgDebug: QID(8), cfgRelease: QID(9),
+    srcFile: QID(10), srcBuild: QID(11),
+    dep: QID(12), proxy: QID(13), embedFile: QID(14), embedPhase: QID(15),
+    pkgAudioRef: QID(31), pkgMlxRef: QID(32),
+    depTts: QID(33), depCore: QID(34), depMlx: QID(35),
+    fwTts: QID(36), fwCore: QID(37), fwMlx: QID(38),
+  };
+
+  const settings = {
+    ARCHS: 'arm64',
+    CODE_SIGN_STYLE: 'Automatic',
+    COMBINE_HIDPI_IMAGES: 'YES',
+    CURRENT_PROJECT_VERSION: current,
+    ENABLE_HARDENED_RUNTIME: 'YES',
+    GENERATE_INFOPLIST_FILE: 'YES',
+    INFOPLIST_FILE: `"${spec.dir}/Info.plist"`,
+    INFOPLIST_KEY_NSHumanReadableCopyright: '""',
+    LD_RUNPATH_SEARCH_PATHS: '(\n\t\t\t\t\t"$(inherited)",\n\t\t\t\t\t"@loader_path/../Frameworks",\n\t\t\t\t\t"@executable_path/../Frameworks",\n\t\t\t\t)',
+    MACOSX_DEPLOYMENT_TARGET: spec.deploy,
+    MARKETING_VERSION: marketing,
+    PRODUCT_BUNDLE_IDENTIFIER: bid,
+    PRODUCT_NAME: '"$(TARGET_NAME)"',
+    SDKROOT: 'macosx',
+    SKIP_INSTALL: 'YES',
+    SUPPORTED_PLATFORMS: 'macosx',
+    SWIFT_OPTIMIZATION_LEVEL: '"-O"',
+    SWIFT_VERSION: '5.0',
+  };
+  const settingsText = Object.keys(settings).sort().map((k) => cfgLine(k, settings[k])).join('');
+  const cfg = (name) => `\t\t${name === 'Debug' ? ids.cfgDebug : ids.cfgRelease} /* ${name} */ = {\n`
+    + '\t\t\tisa = XCBuildConfiguration;\n\t\t\tbuildSettings = {\n'
+    + settingsText
+    + `\t\t\t};\n\t\t\tname = ${name};\n\t\t};\n`;
+
+  let out = src;
+  const mainSrc = spec.srcs[0];
+  // ① PBXBuildFile
+  out = out.replace('/* End PBXBuildFile section */',
+    `\t\t${ids.srcBuild} /* ${mainSrc} in Sources */ = {isa = PBXBuildFile; fileRef = ${ids.srcFile} /* ${mainSrc} */; };\n`
+    + `\t\t${ids.fwTts} /* MLXAudioTTS in Frameworks */ = {isa = PBXBuildFile; productRef = ${ids.depTts} /* MLXAudioTTS */; };\n`
+    + `\t\t${ids.fwCore} /* MLXAudioCore in Frameworks */ = {isa = PBXBuildFile; productRef = ${ids.depCore} /* MLXAudioCore */; };\n`
+    + `\t\t${ids.fwMlx} /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = ${ids.depMlx} /* MLX */; };\n`
+    + `\t\t${ids.embedFile} /* ${spec.name}.bundle in Embed Qwen3TTS PlugIn */ = {isa = PBXBuildFile; fileRef = ${ids.product} /* ${spec.name}.bundle */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };\n`
+    + '/* End PBXBuildFile section */');
+
+  // ② PBXFileReference
+  out = out.replace('/* End PBXFileReference section */',
+    `\t\t${ids.srcFile} /* ${mainSrc} */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ${mainSrc}; sourceTree = "<group>"; };\n`
+    + `\t\t${ids.product} /* ${spec.name}.bundle */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "${spec.name}.bundle"; sourceTree = BUILT_PRODUCTS_DIR; };\n`
+    + '/* End PBXFileReference section */');
+
+  // ③ PBXGroup
+  out = out.replace('/* End PBXGroup section */',
+    `\t\t${ids.group} /* ${spec.dir} */ = {\n\t\t\tisa = PBXGroup;\n\t\t\tchildren = (\n\t\t\t\t${ids.srcFile} /* ${mainSrc} */,\n\t\t\t);\n\t\t\tpath = "${spec.dir}";\n\t\t\tsourceTree = SOURCE_ROOT;\n\t\t};\n`
+    + '/* End PBXGroup section */');
+  const mainGroupId = (out.match(/mainGroup = ([0-9A-F]{24});/) || [])[1];
+  if (!mainGroupId) return { src, note: `✗ ${spec.label}: 找不到 mainGroup` };
+  out = out.replace(new RegExp('(' + mainGroupId + ' = \\{\\s*isa = PBXGroup;\\s*children = \\()'),
+    `$1\n\t\t\t\t${ids.group} /* ${spec.dir} */,`);
+  const productsGroup = out.match(/([0-9A-F]{24}) \/\* Products \*\/ = \{\s*isa = PBXGroup;\s*children = \(/);
+  if (!productsGroup) return { src, note: `✗ ${spec.label}: 找不到 Products group` };
+  out = out.replace(productsGroup[0], productsGroup[0] + `\n\t\t\t\t${ids.product} /* ${spec.name}.bundle */,`);
+
+  // ④ BuildPhases
+  out = out.replace('/* End PBXSourcesBuildPhase section */',
+    `\t\t${ids.sources} /* Sources */ = {\n\t\t\tisa = PBXSourcesBuildPhase;\n\t\t\tbuildActionMask = 2147483647;\n\t\t\tfiles = (\n\t\t\t\t${ids.srcBuild} /* ${mainSrc} in Sources */,\n\t\t\t);\n\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t};\n`
+    + '/* End PBXSourcesBuildPhase section */');
+  out = out.replace('/* End PBXFrameworksBuildPhase section */',
+    `\t\t${ids.frameworks} /* Frameworks */ = {\n\t\t\tisa = PBXFrameworksBuildPhase;\n\t\t\tbuildActionMask = 2147483647;\n\t\t\tfiles = (\n`
+    + `\t\t\t\t${ids.fwTts} /* MLXAudioTTS in Frameworks */,\n`
+    + `\t\t\t\t${ids.fwCore} /* MLXAudioCore in Frameworks */,\n`
+    + `\t\t\t\t${ids.fwMlx} /* MLX in Frameworks */,\n`
+    + '\t\t\t);\n\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t};\n'
+    + '/* End PBXFrameworksBuildPhase section */');
+  out = out.replace('/* End PBXResourcesBuildPhase section */',
+    `\t\t${ids.resources} /* Resources */ = {\n\t\t\tisa = PBXResourcesBuildPhase;\n\t\t\tbuildActionMask = 2147483647;\n\t\t\tfiles = (\n\t\t\t);\n\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t};\n`
+    + '/* End PBXResourcesBuildPhase section */');
+
+  // ⑤ PBXNativeTarget (macOS-only Loadable Bundle, NEVER linked by iOS)
+  out = out.replace('/* End PBXNativeTarget section */',
+    `\t\t${ids.target} /* ${spec.name} */ = {\n\t\t\tisa = PBXNativeTarget;\n\t\t\t/* ${spec.needle} — patched by scripts/sync-app-assets.js */\n`
+    + `\t\t\tbuildConfigurationList = ${ids.cfgList} /* Build configuration list for PBXNativeTarget "${spec.name}" */;\n`
+    + `\t\t\tbuildPhases = (\n\t\t\t\t${ids.sources} /* Sources */,\n\t\t\t\t${ids.frameworks} /* Frameworks */,\n\t\t\t\t${ids.resources} /* Resources */,\n\t\t\t);\n`
+    + '\t\t\tbuildRules = (\n\t\t\t);\n\t\t\tdependencies = (\n\t\t\t);\n'
+    + `\t\t\tname = ${spec.name};\n`
+    + `\t\t\tpackageProductDependencies = (\n\t\t\t\t${ids.depTts} /* MLXAudioTTS */,\n\t\t\t\t${ids.depCore} /* MLXAudioCore */,\n\t\t\t\t${ids.depMlx} /* MLX */,\n\t\t\t);\n`
+    + `\t\t\tproductName = ${spec.name};\n`
+    + `\t\t\tproductReference = ${ids.product} /* ${spec.name}.bundle */;\n`
+    + '\t\t\tproductType = "com.apple.product-type.bundle";\n\t\t};\n'
+    + '/* End PBXNativeTarget section */');
+
+  // ⑥ Configurations
+  out = out.replace('/* End XCConfigurationList section */',
+    `\t\t${ids.cfgList} /* Build configuration list for PBXNativeTarget "${spec.name}" */ = {\n\t\t\tisa = XCConfigurationList;\n\t\t\tbuildConfigurations = (\n\t\t\t\t${ids.cfgDebug} /* Debug */,\n\t\t\t\t${ids.cfgRelease} /* Release */,\n\t\t\t);\n\t\t\tdefaultConfigurationIsVisible = 0;\n\t\t\tdefaultConfigurationName = Release;\n\t\t};\n`
+    + '/* End XCConfigurationList section */');
+  out = out.replace('/* End XCBuildConfiguration section */',
+    cfg('Debug') + cfg('Release') + '/* End XCBuildConfiguration section */');
+
+  // ⑦ Project targets + SwiftPM package references
+  out = out.replace(/(targets = \(\n)/, `$1\t\t\t\t${ids.target} /* ${spec.name} */,\n`);
+  const pkgRefLines = `\t\t\t\t${ids.pkgAudioRef} /* XCLocalSwiftPackageReference "${relMlxPath}" */,\n`
+    + `\t\t\t\t${ids.pkgMlxRef} /* XCRemoteSwiftPackageReference "mlx-swift" */,\n`;
+  if (/packageReferences = \(\n/.test(out)) {
+    out = out.replace(/packageReferences = \(\n/, 'packageReferences = (\n' + pkgRefLines);
+  } else {
+    const PROJ_ANCHOR = '\t\t\tproductRefGroup = ';
+    if (!out.includes(PROJ_ANCHOR)) return { src, note: `✗ ${spec.label}: productRefGroup 锚点缺失` };
+    out = out.replace(PROJ_ANCHOR, `\t\t\tpackageReferences = (\n${pkgRefLines}\t\t\t);\n` + PROJ_ANCHOR);
+  }
+
+  const localObj = `\t\t${ids.pkgAudioRef} /* XCLocalSwiftPackageReference "${relMlxPath}" */ = {\n`
+    + '\t\t\tisa = XCLocalSwiftPackageReference;\n'
+    + `\t\t\trelativePath = "${relMlxPath}";\n\t\t};\n`;
+  const remoteObj = `\t\t${ids.pkgMlxRef} /* XCRemoteSwiftPackageReference "mlx-swift" */ = {\n`
+    + '\t\t\tisa = XCRemoteSwiftPackageReference;\n'
+    + '\t\t\trepositoryURL = "https://github.com/ml-explore/mlx-swift.git";\n'
+    + '\t\t\trequirement = {\n\t\t\t\tkind = upToNextMajorVersion;\n\t\t\t\tminimumVersion = 0.33.0;\n\t\t\t};\n\t\t};\n';
+  const prodDepsObj = `\t\t${ids.depTts} /* MLXAudioTTS */ = {\n\t\t\tisa = XCSwiftPackageProductDependency;\n`
+    + `\t\t\tpackage = ${ids.pkgAudioRef} /* XCLocalSwiftPackageReference "${relMlxPath}" */;\n\t\t\tproductName = MLXAudioTTS;\n\t\t};\n`
+    + `\t\t${ids.depCore} /* MLXAudioCore */ = {\n\t\t\tisa = XCSwiftPackageProductDependency;\n`
+    + `\t\t\tpackage = ${ids.pkgAudioRef} /* XCLocalSwiftPackageReference "${relMlxPath}" */;\n\t\t\tproductName = MLXAudioCore;\n\t\t};\n`
+    + `\t\t${ids.depMlx} /* MLX */ = {\n\t\t\tisa = XCSwiftPackageProductDependency;\n`
+    + `\t\t\tpackage = ${ids.pkgMlxRef} /* XCRemoteSwiftPackageReference "mlx-swift" */;\n\t\t\tproductName = MLX;\n\t\t};\n`;
+
+  const TAIL = '\t};\n\trootObject = ';
+  if (out.includes('/* End XCLocalSwiftPackageReference section */')) {
+    out = out.replace('/* End XCLocalSwiftPackageReference section */', localObj + '/* End XCLocalSwiftPackageReference section */');
+  } else {
+    out = out.replace(TAIL, '/* Begin XCLocalSwiftPackageReference section */\n' + localObj + '/* End XCLocalSwiftPackageReference section */\n' + TAIL);
+  }
+  if (out.includes('/* End XCRemoteSwiftPackageReference section */')) {
+    out = out.replace('/* End XCRemoteSwiftPackageReference section */', remoteObj + '/* End XCRemoteSwiftPackageReference section */');
+  } else {
+    out = out.replace(TAIL, '/* Begin XCRemoteSwiftPackageReference section */\n' + remoteObj + '/* End XCRemoteSwiftPackageReference section */\n' + TAIL);
+  }
+  if (out.includes('/* End XCSwiftPackageProductDependency section */')) {
+    out = out.replace('/* End XCSwiftPackageProductDependency section */', prodDepsObj + '/* End XCSwiftPackageProductDependency section */');
+  } else {
+    out = out.replace(TAIL, '/* Begin XCSwiftPackageProductDependency section */\n' + prodDepsObj + '/* End XCSwiftPackageProductDependency section */\n' + TAIL);
+  }
+
+  // ⑧ ONLY macOS App target depends on MTQwen3TTS and embeds MTQwen3TTS.bundle into Contents/PlugIns/
+  const projectId = (out.match(/([0-9A-F]{24}) \/\* Project object \*\//) || [])[1];
+  out = out.replace('/* End PBXTargetDependency section */',
+    `\t\t${ids.dep} /* PBXTargetDependency */ = {\n\t\t\tisa = PBXTargetDependency;\n\t\t\ttarget = ${ids.target} /* ${spec.name} */;\n\t\t\ttargetProxy = ${ids.proxy} /* PBXContainerItemProxy */;\n\t\t};\n`
+    + '/* End PBXTargetDependency section */');
+  out = out.replace('/* End PBXContainerItemProxy section */',
+    `\t\t${ids.proxy} /* PBXContainerItemProxy */ = {\n\t\t\tisa = PBXContainerItemProxy;\n\t\t\tcontainerPortal = ${projectId} /* Project object */;\n\t\t\tproxyType = 1;\n\t\t\tremoteGlobalIDString = ${ids.target};\n\t\t\tremoteInfo = ${spec.name};\n\t\t};\n`
+    + '/* End PBXContainerItemProxy section */');
+
+  const macBlock = out.slice(out.indexOf(macAppId + ' /* ' + macAppLabel + ' */ = {'));
+  const macEnd = macBlock.indexOf('productType = "com.apple.product-type.application";');
+  const macSlice = macBlock.slice(0, macEnd);
+  let newMacSlice = macSlice.replace(/dependencies = \(\n/, `dependencies = (\n\t\t\t\t${ids.dep} /* PBXTargetDependency */,\n`);
+  newMacSlice = newMacSlice.replace(/(buildPhases = \([\s\S]*?)(\n\t\t\t\);)/, `$1\n\t\t\t\t${ids.embedPhase} /* Embed Qwen3TTS PlugIn */,$2`);
+  out = out.replace(macSlice, newMacSlice);
+
+  out = out.replace('/* End PBXCopyFilesBuildPhase section */',
+    `\t\t${ids.embedPhase} /* Embed Qwen3TTS PlugIn */ = {\n\t\t\tisa = PBXCopyFilesBuildPhase;\n\t\t\tbuildActionMask = 2147483647;\n`
+    + '\t\t\tdstPath = "";\n\t\t\tdstSubfolderSpec = 13;\n'
+    + `\t\t\tfiles = (\n\t\t\t\t${ids.embedFile} /* ${spec.name}.bundle in Embed Qwen3TTS PlugIn */,\n\t\t\t);\n`
+    + '\t\t\tname = "Embed Qwen3TTS PlugIn";\n\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t};\n'
+    + '/* End PBXCopyFilesBuildPhase section */');
+
+  return { src: out, note: `${spec.label} target patched (${spec.name}.bundle, macOS ${spec.deploy}+ arm64)` };
+}
+
+function patchMacQwen3BundleTarget(sharedDir) {
+  const vendorDir = path.join(ROOT, 'app', 'native', 'vendor', 'mlx-audio-swift');
+  if (!fs.existsSync(path.join(vendorDir, 'Package.swift'))) {
+    return 'mac qwen3 bundle: mlx-audio-swift 未就位，跳过';
+  }
+  const appRoot = path.dirname(sharedDir);
+  const xcodeproj = fs.readdirSync(appRoot).find((n) => n.endsWith('.xcodeproj'));
+  if (!xcodeproj) return 'mac qwen3 bundle: no xcodeproj';
+  const f = path.join(appRoot, xcodeproj, 'project.pbxproj');
+  if (!fs.existsSync(f)) return 'mac qwen3 bundle: no project.pbxproj';
+  const rel = path.relative(appRoot, vendorDir).split(path.sep).join('/');
+  const before = fs.readFileSync(f, 'utf8');
+  const { src, note } = patchMacQwen3BundleText(before, rel);
+  if (!/^✗/.test(note) && src !== before) fs.writeFileSync(f, src);
+  return note;
+}
 
 // pbxproj 的对象 id 是 24 位十六进制。用固定前缀 + 序号，**不随机** —— 随机 id 会让
 // 每次 app:sync 都产生一个不同的 pbxproj，幂等就无从谈起（也没法 diff）。
@@ -2787,7 +3043,13 @@ function main() {
         : 'bg assets ext: off';
       const preload = loud(proj, 'preload', patchPreloadBundleAssets(shared, { preloadDir, directMacos, flavor: bridgeFlavor }));
       const safariExt = loud(proj, 'safari ext', patchSafariExtension(shared, { flavor: bridgeFlavor }));
-      console.log(`  ✓ ${proj}: 资源已灌入 · ViewController ${vc} · ${bridge} · ${safariExt} · ${widget} · ${transExt} · ${baExt} · ${preload} · Info.plist ${plists} · ${dlg} · pbxproj ${patchPbxproj(shared)} · ${loud(proj, 'sherpa package', patchSwiftPackage(shared))} · ${patchChinaCompileFlag(shared)} · ${patchEntitlements(shared, { directMacos })} · ios-storyboard ${hasIOS ? patchIosWebViewStoryboard(path.dirname(shared)) : 'skip'} · storyboard ${patchMacWindow(shared)} · ${patchMacMenu(shared)} · ${patchAppIcon(shared)}`);
+      const sherpaNote = loud(proj, 'sherpa package', patchSwiftPackage(shared));
+      const hasMac = fs.existsSync(path.join(path.dirname(shared), 'macOS (App)'));
+      const macQwen3 = hasMac
+        ? loud(proj, 'mac qwen3 bundle', patchMacQwen3BundleFiles(shared)) + ' · '
+          + loud(proj, 'mac qwen3 bundle', patchMacQwen3BundleTarget(shared))
+        : 'mac qwen3 bundle: 无 macOS App target，跳过';
+      console.log(`  ✓ ${proj}: 资源已灌入 · ViewController ${vc} · ${bridge} · ${safariExt} · ${widget} · ${transExt} · ${baExt} · ${preload} · Info.plist ${plists} · ${dlg} · pbxproj ${patchPbxproj(shared)} · ${sherpaNote} · ${macQwen3} · ${patchChinaCompileFlag(shared)} · ${patchEntitlements(shared, { directMacos })} · ios-storyboard ${hasIOS ? patchIosWebViewStoryboard(path.dirname(shared)) : 'skip'} · storyboard ${patchMacWindow(shared)} · ${patchMacMenu(shared)} · ${patchAppIcon(shared)}`);
       touched++;
     }
   }
@@ -2817,6 +3079,7 @@ module.exports = {
   patchWidgetTarget, patchExtensionTarget, WIDGET_SPEC, patchWidgetFiles, patchExtensionFiles,
   EMBED_PLUGINS, EMBED_EXTENSIONKIT, TRANSLATE_EXT_SPEC, BA_EXT_SPEC, BA_HOST_PLIST_KEYS,
   IOS_MAX_PRELOAD_BYTES, MAC_DIRECT_MAX_PRELOAD_BYTES, patchPreloadBundleAssets, patchPbxprojPreloadFolder, parseSyncArgs,
+  MAC_QWEN3_BUNDLE_SPEC, patchMacQwen3BundleFiles, patchMacQwen3BundleTarget, patchMacQwen3BundleText,
   appBundleId, stripExtensionTarget, openUrlHosts, patchDelegates, DELEGATE_PATCHES,
   httpAllowlist, httpBridgeTemplate, patchHttpBridgeSwift, patchPbxproj, patchPbxprojText,
   patchSafariExtension, patchSafariHandlerSwift, patchSafariManifestJson, patchPbxprojSafariManifest,

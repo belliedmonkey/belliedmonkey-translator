@@ -99,3 +99,51 @@ handle /models/doclayout-egret-medium-w8a16-bel469-v1.zip {
 		header_up X-Real-IP {http.request.remote.host}
 	}
 }
+
+handle /models/kokoro-zh-en-k4b-bel471-v1.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
+handle /models/piper-de-thorsten-int8-bel471-v1.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
+handle /models/piper-fr-siwis-int8-bel471-v1.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
+handle /models/piper-es-davefx-int8-bel471-v1.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
+handle /models/piper-it-paola-int8-bel471-v1.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
+handle /models/piper-pt-faber-int8-bel471-v1.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
+handle /models/piper-ru-dmitri-int8-bel471-v1.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
+handle /models/qwen3-tts-06b-8bit-bel471-v1.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}

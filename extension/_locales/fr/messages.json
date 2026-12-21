@@ -5368,7 +5368,7 @@
     "message": "Matériel prêt · Bientôt disponible"
   },
   "tts_flagship_desc_ready": {
-    "message": "Synthèse neurale 10 langues Apache-2.0 (~1,88 Go) avec 9 voix expressives, exécutée localement sur Mac Apple Silicon ≥16 Go."
+    "message": "Voix neurale native Apache-2.0 en 10 langues (~1,8 Go) avec 9 voix. Exécution locale sur Mac Apple Silicon avec 16 Go+ de RAM."
   },
   "tts_flagship_desc_locked": {
     "message": "Nécessite un Mac Apple Silicon, 16 Go+ de RAM et macOS 14+. Utilisez les voix Apple Premium ou les packs légers ci-dessous."
@@ -5383,7 +5383,7 @@
     "message": "Paradee · Pack hors ligne thaï"
   },
   "tts_pack_paradee_desc": {
-    "message": "Modèle thaï léger Apache-2.0 (~7,5 Mo), synthèse naturelle à très faible latence."
+    "message": "Modèle thaï hors ligne léger Apache-2.0, lecture instantanée et naturelle."
   },
   "tts_pack_use_btn": {
     "message": "Utiliser cette voix"
@@ -5393,5 +5393,35 @@
   },
   "tts_pack_deleted_toast": {
     "message": "Pack vocal hors ligne supprimé"
+  },
+  "tts_flagship_voice_label": {
+    "message": "Voix phare"
+  },
+  "tts_eu_packs_summary": {
+    "message": "Autres packs hors ligne européens (DE / FR / ES / IT / PT / RU)"
+  },
+  "tts_eu_packs_installed_count": {
+    "message": "{n} installé(s)"
+  },
+  "tts_pack_piper_desc": {
+    "message": "Voix neurale hors ligne légère open source (Piper 1.5), utilisable sans réseau."
+  },
+  "tts_flagship_bundle_missing": {
+    "message": "Le module d’inférence phare n’est pas inclus dans cette version"
+  },
+  "tts_pack_deleting": {
+    "message": "Suppression…"
+  },
+  "tts_pack_active_by_lang": {
+    "message": "Activé · auto par langue"
+  },
+  "tts_pack_size_dl": {
+    "message": "Téléchargement ~{size}"
+  },
+  "tts_pack_size_disk": {
+    "message": "{size} sur disque"
+  },
+  "tts_pack_preview_btn": {
+    "message": "Écouter"
   }
 }
