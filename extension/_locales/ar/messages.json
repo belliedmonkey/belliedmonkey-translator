@@ -5368,7 +5368,7 @@
     "message": "العتاد جاهز · قريبًا"
   },
   "tts_flagship_desc_ready": {
-    "message": "صوت عصبي بـ 10 لغات بترخيص Apache-2.0 (~1.88 غ.ب) و9 نبرات، يعمل محليًا على Mac Apple Silicon بذاكرة 16 غ.ب فأكثر."
+    "message": "صوت عصبي أصلي (Apache-2.0) بـ 10 لغات (~1.8 جيجابايت) مع 9 أصوات. يعمل محليًا على أجهزة Mac بشريحة Apple Silicon وذاكرة 16 جيجابايت فأكثر."
   },
   "tts_flagship_desc_locked": {
     "message": "يتطلب Mac Apple Silicon وذاكرة 16 غ.ب فأكثر وmacOS 14+. استخدم أصوات Apple الممتازة أعلاه أو الحزم الخفيفة أدناه."
@@ -5383,7 +5383,7 @@
     "message": "Paradee · حزمة التايلاندية دون اتصال"
   },
   "tts_pack_paradee_desc": {
-    "message": "نموذج تايلاندي خفيف بترخيص Apache-2.0 (~7.5 م.ب) بنطق طبيعي واستجابة فورية."
+    "message": "نموذج تايلاندي خفيف دون اتصال (Apache-2.0) بقراءة طبيعية فورية."
   },
   "tts_pack_use_btn": {
     "message": "تعيين كصوت حالي"
@@ -5393,5 +5393,35 @@
   },
   "tts_pack_deleted_toast": {
     "message": "تم حذف حزمة الصوت وتحرير المساحة"
+  },
+  "tts_flagship_voice_label": {
+    "message": "الصوت الرائد"
+  },
+  "tts_eu_packs_summary": {
+    "message": "حزم أوروبية إضافية دون اتصال (DE / FR / ES / IT / PT / RU)"
+  },
+  "tts_eu_packs_installed_count": {
+    "message": "تم تثبيت {n}"
+  },
+  "tts_pack_piper_desc": {
+    "message": "صوت عصبي خفيف مفتوح المصدر (Piper 1.5)، يعمل دون اتصال."
+  },
+  "tts_flagship_bundle_missing": {
+    "message": "إضافة الاستدلال الرائدة غير مضمّنة في هذا الإصدار"
+  },
+  "tts_pack_deleting": {
+    "message": "جارٍ الحذف…"
+  },
+  "tts_pack_active_by_lang": {
+    "message": "مفعّل · تلقائي حسب اللغة"
+  },
+  "tts_pack_size_dl": {
+    "message": "تنزيل ~{size}"
+  },
+  "tts_pack_size_disk": {
+    "message": "{size} على الجهاز"
+  },
+  "tts_pack_preview_btn": {
+    "message": "معاينة"
   }
 }

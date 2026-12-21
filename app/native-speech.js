@@ -806,8 +806,12 @@ var NativeSpeech = (() => {
     doneP.catch(() => {});
     if (speakJob) { const j = speakJob; speakJob = null; j.started(false); j.fail('superseded'); }
     speakJob = { id, started, done, fail };
-    if (!available() || !post({ type: 'tts-speak', id, text: String((o && o.text) || ''), lang: String((o && o.lang) || ''), rate: (o && o.rate) || 1,
-      backend: String((o && o.backend) || ''), voice: String((o && o.voice) || '') })) {
+    const payload = {
+      type: 'tts-speak', id, text: String((o && o.text) || ''), lang: String((o && o.lang) || ''), rate: (o && o.rate) || 1,
+      backend: String((o && o.backend) || ''), voice: String((o && o.voice) || ''),
+    };
+    if (o && o.pack) payload.pack = String(o.pack);
+    if (!available() || !post(payload)) {
       speakJob = null; started(false); fail('no-bridge');
     }
     return { id, started: startedP, done: doneP };

@@ -5368,7 +5368,7 @@
     "message": "Hardware pronto · Em breve"
   },
   "tts_flagship_desc_ready": {
-    "message": "Voz neural Apache-2.0 em 10 idiomas (~1,88 GB) com 9 vozes expressivas. Roda localmente em Mac Apple Silicon com 16 GB+ de RAM."
+    "message": "Voz neural nativa Apache-2.0 em 10 idiomas (~1,8 GB) com 9 vozes. Executa localmente em Macs Apple Silicon com 16 GB+ de RAM."
   },
   "tts_flagship_desc_locked": {
     "message": "Requer Mac Apple Silicon, 16 GB+ de RAM e macOS 14+. Use vozes Apple Premium acima ou pacotes leves abaixo."
@@ -5383,7 +5383,7 @@
     "message": "Paradee · Pacote offline tailandês"
   },
   "tts_pack_paradee_desc": {
-    "message": "Modelo leve Apache-2.0 de tailandês (~7,5 MB) com fala natural e latência mínima."
+    "message": "Modelo leve offline de tailandês Apache-2.0 com leitura natural e instantânea."
   },
   "tts_pack_use_btn": {
     "message": "Usar esta voz"
@@ -5393,5 +5393,35 @@
   },
   "tts_pack_deleted_toast": {
     "message": "Pacote de voz offline removido"
+  },
+  "tts_flagship_voice_label": {
+    "message": "Voz principal"
+  },
+  "tts_eu_packs_summary": {
+    "message": "Mais pacotes europeus offline (DE / FR / ES / IT / PT / RU)"
+  },
+  "tts_eu_packs_installed_count": {
+    "message": "{n} instalado(s)"
+  },
+  "tts_pack_piper_desc": {
+    "message": "Voz neural leve de código aberto (Piper 1.5), funciona offline."
+  },
+  "tts_flagship_bundle_missing": {
+    "message": "O plug-in de inferência principal não está incluído nesta compilação"
+  },
+  "tts_pack_deleting": {
+    "message": "Excluindo…"
+  },
+  "tts_pack_active_by_lang": {
+    "message": "Ativo · automático por idioma"
+  },
+  "tts_pack_size_dl": {
+    "message": "Download ~{size}"
+  },
+  "tts_pack_size_disk": {
+    "message": "{size} em disco"
+  },
+  "tts_pack_preview_btn": {
+    "message": "Ouvir"
   }
 }

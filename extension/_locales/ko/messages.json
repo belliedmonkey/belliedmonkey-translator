@@ -5368,7 +5368,7 @@
     "message": "하드웨어 준비됨 · 곧 출시"
   },
   "tts_flagship_desc_ready": {
-    "message": "Apache-2.0 10개 언어 신경망 음성(약 1.88 GB). 9가지 음색을 지원하며 Apple Silicon 16 GB 이상 Mac에서 로컬 실행됩니다."
+    "message": "Apache-2.0 10개 언어 네이티브 신경망 음성(약 1.8 GB), 9가지 음색 지원. Apple Silicon 16 GB 이상 Mac에서 로컬 실행됩니다."
   },
   "tts_flagship_desc_locked": {
     "message": "Apple Silicon Mac, 16 GB 이상 메모리 및 macOS 14+가 필요합니다. 위 Apple 프리미엄 음성이나 아래 경량 팩을 사용하세요."
@@ -5383,7 +5383,7 @@
     "message": "Paradee · 태국어 오프라인 팩"
   },
   "tts_pack_paradee_desc": {
-    "message": "Apache-2.0 경량 태국어 오프라인 모델(약 7.5 MB). 자연스럽고 빠른 태국어 낭독을 제공합니다."
+    "message": "Apache-2.0 경량 태국어 오프라인 모델, 빠르고 자연스러운 읽기."
   },
   "tts_pack_use_btn": {
     "message": "현재 음성으로 설정"
@@ -5393,5 +5393,35 @@
   },
   "tts_pack_deleted_toast": {
     "message": "오프라인 음성 팩을 삭제했습니다"
+  },
+  "tts_flagship_voice_label": {
+    "message": "플래그십 음성"
+  },
+  "tts_eu_packs_summary": {
+    "message": "유럽어 오프라인 팩 더 보기 (독 / 불 / 스 / 이 / 포 / 러)"
+  },
+  "tts_eu_packs_installed_count": {
+    "message": "{n}개 설치됨"
+  },
+  "tts_pack_piper_desc": {
+    "message": "오픈소스 경량 오프라인 신경망 음성(Piper 1.5), 오프라인 사용 가능."
+  },
+  "tts_flagship_bundle_missing": {
+    "message": "이 빌드에는 플래그십 추론 플러그인이 포함되어 있지 않습니다"
+  },
+  "tts_pack_deleting": {
+    "message": "삭제 중…"
+  },
+  "tts_pack_active_by_lang": {
+    "message": "활성화 · 언어별 자동"
+  },
+  "tts_pack_size_dl": {
+    "message": "다운로드 약 {size}"
+  },
+  "tts_pack_size_disk": {
+    "message": "디스크 {size}"
+  },
+  "tts_pack_preview_btn": {
+    "message": "미리 듣기"
   }
 }

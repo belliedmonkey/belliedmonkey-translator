@@ -5368,7 +5368,7 @@
     "message": "Оборудование готово · Скоро"
   },
   "tts_flagship_desc_ready": {
-    "message": "Нейросинтез Apache-2.0 на 10 языков (~1,88 ГБ) с 9 голосами. Работает локально на Mac Apple Silicon с ≥16 ГБ ОЗУ."
+    "message": "Нативный нейросетевой голос Apache-2.0 на 10 языках (~1,8 ГБ) с 9 голосами. Работает локально на Mac Apple Silicon с 16 ГБ+ ОЗУ."
   },
   "tts_flagship_desc_locked": {
     "message": "Требуется Mac Apple Silicon, ≥16 ГБ ОЗУ и macOS 14+. Используйте премиум-голоса Apple выше или легкие пакеты ниже."
@@ -5383,7 +5383,7 @@
     "message": "Paradee · Офлайн-пакет тайского"
   },
   "tts_pack_paradee_desc": {
-    "message": "Легкая офлайн-модель тайского языка Apache-2.0 (~7,5 МБ) с естественным звучанием и минимальной задержкой."
+    "message": "Лёгкая офлайн-модель тайского языка Apache-2.0 с естественным звучанием."
   },
   "tts_pack_use_btn": {
     "message": "Использовать этот голос"
@@ -5393,5 +5393,35 @@
   },
   "tts_pack_deleted_toast": {
     "message": "Офлайн-пакет озвучки удален"
+  },
+  "tts_flagship_voice_label": {
+    "message": "Флагманский голос"
+  },
+  "tts_eu_packs_summary": {
+    "message": "Европейские офлайн-пакеты (DE / FR / ES / IT / PT / RU)"
+  },
+  "tts_eu_packs_installed_count": {
+    "message": "Установлено: {n}"
+  },
+  "tts_pack_piper_desc": {
+    "message": "Лёгкий открытый офлайн-голос (Piper 1.5), работает без сети."
+  },
+  "tts_flagship_bundle_missing": {
+    "message": "Флагманский плагин инференса не включён в эту сборку"
+  },
+  "tts_pack_deleting": {
+    "message": "Удаление…"
+  },
+  "tts_pack_active_by_lang": {
+    "message": "Включено · авто по языку"
+  },
+  "tts_pack_size_dl": {
+    "message": "Загрузка ~{size}"
+  },
+  "tts_pack_size_disk": {
+    "message": "{size} на диске"
+  },
+  "tts_pack_preview_btn": {
+    "message": "Прослушать"
   }
 }

@@ -38,6 +38,9 @@ const STYLE = `
 .ld-row .ld-cancel { background: none; color: var(--accent-deep, #8c491a); border: 1.5px solid var(--line, var(--border, #dcd3c4)); }
 .ld-row .ld-ok { background: var(--accent, #ac6231); color: #fff; border: 0; }
 .ld-row .ld-ok.ld-danger { background: var(--danger, #b3261e); }
+@media (prefers-color-scheme: dark) {
+  .ld-row .ld-ok.ld-danger { color: var(--bg); }
+}
 `;
 let styled = false;
 function ensureStyle(doc) {

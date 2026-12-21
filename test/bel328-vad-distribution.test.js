@@ -72,7 +72,7 @@ describe('BEL-328 · VAD 清单与 flavor 解析', () => {
   test('BEL-269 / 327 / 326 的既有锚点没被拆（LID / TTS / SenseVoice）', () => {
     const anchors = [
       [/path: 'speechbrain-ecapa-12lang-onnx-v3\.zip', size: 80105855,\s*sha256: '861e0db3f84f0b46a561ffd925d6c4c28f536591f9e123b4ccd9d48706830120'/, 'LID ECAPA ONNX v3'],
-      [/path: 'kokoro-zh-en\.zip', size: 146767700,\s*sha256: '5bab4f620353a5d80f98f8bd0a5e68cbeedccfb1c68c53baa83b834a0e926326'/, 'TTS Kokoro'],
+      [/path: 'kokoro-zh-en-k4b-bel471-v1\.zip', size: 65464127,\s*sha256: 'cb4db3d11b5a494667919c83eee493cf0ff2ee987f69e93851ed0109d475b9c3'/, 'TTS Kokoro K4b'],
       [/path: 'paradee-thai-int8-bel414-v1\.zip', size: 7868020,\s*sha256: '4ff5f453552de4c72026b4042d6b0d9afe6c8d09c8dcbc82e42b1cc93e8e7292'/, 'TTS Thai Paradee'],
       [/path: 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4\.zip',[\s\S]{0,220}?size: 160309062,[\s\S]{0,80}?sha256: '2c11ca7d5dff6403eb7a520caf162841e9966a629514bb22e1409756d8470bea'/, 'SenseVoice v4'],
     ];

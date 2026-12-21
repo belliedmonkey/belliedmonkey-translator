@@ -5369,7 +5369,7 @@
     "message": "硬體已就緒 · 即將上架"
   },
   "tts_flagship_desc_ready": {
-    "message": "Apache-2.0 10 語原生神經語音（約 1.88 GB），支援情感表達與 9 種音色，僅於 Apple Silicon ≥16 GB Mac 本機執行。"
+    "message": "Apache-2.0 10 語原生神經語音（約 1.8 GB），支援情感表達與 9 種音色，僅於 Apple Silicon ≥16 GB Mac 本機執行。"
   },
   "tts_flagship_desc_locked": {
     "message": "需 Apple Silicon Mac、16 GB 以上記憶體及 macOS 14+。目前裝置建議使用上方蘋果系統優質人聲或下方輕量離線包。"
@@ -5384,7 +5384,7 @@
     "message": "Paradee · 泰語離線包"
   },
   "tts_pack_paradee_desc": {
-    "message": "Apache-2.0 輕量泰語離線模型（約 7.5 MB），低延遲高自然度泰語朗讀。"
+    "message": "Apache-2.0 輕量泰語離線模型，低延遲高自然度泰語朗讀。"
   },
   "tts_pack_use_btn": {
     "message": "設為目前語音"
@@ -5394,5 +5394,35 @@
   },
   "tts_pack_deleted_toast": {
     "message": "已刪除離線語音包並釋放空間"
+  },
+  "tts_flagship_voice_label": {
+    "message": "旗艦音色"
+  },
+  "tts_eu_packs_summary": {
+    "message": "更多歐語離線包（德/法/西/意/葡/俄）"
+  },
+  "tts_eu_packs_installed_count": {
+    "message": "已安裝 {n} 門"
+  },
+  "tts_pack_piper_desc": {
+    "message": "開源輕量離線神經語音（Piper 1.5），斷網可用。"
+  },
+  "tts_flagship_bundle_missing": {
+    "message": "目前建置未包含旗艦推論外掛"
+  },
+  "tts_pack_deleting": {
+    "message": "刪除中…"
+  },
+  "tts_pack_active_by_lang": {
+    "message": "已啟用 · 依語種自動"
+  },
+  "tts_pack_size_dl": {
+    "message": "下載約 {size}"
+  },
+  "tts_pack_size_disk": {
+    "message": "佔 {size}"
+  },
+  "tts_pack_preview_btn": {
+    "message": "試聽"
   }
 }

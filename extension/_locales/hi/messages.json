@@ -5201,7 +5201,7 @@
     "message": "हार्डवेयर तैयार · जल्द आ रहा है"
   },
   "tts_flagship_desc_ready": {
-    "message": "Apache-2.0 10-भाषा न्यूरल TTS (~1.88 GB), 9 आवाज़ों के साथ। केवल Apple Silicon ≥16 GB RAM Mac पर लोकल चलता है।"
+    "message": "Apache-2.0 10-भाषा नेटिव न्यूरल आवाज़ (~1.8 GB) 9 आवाज़ों के साथ। केवल Apple Silicon और 16 GB+ RAM वाले Mac पर स्थानीय रूप से चलता है।"
   },
   "tts_flagship_desc_locked": {
     "message": "Apple Silicon Mac, 16 GB+ RAM और macOS 14+ आवश्यक। इस डिवाइस पर ऊपर Apple प्रीमियम आवाज़ या नीचे हल्के पैक उपयोग करें।"
@@ -5216,7 +5216,7 @@
     "message": "Paradee · थाई ऑफ़लाइन पैक"
   },
   "tts_pack_paradee_desc": {
-    "message": "Apache-2.0 हल्का थाई ऑफ़लाइन मॉडल (~7.5 MB), प्राकृतिक और त्वरित उच्चारण।"
+    "message": "Apache-2.0 हल्का थाई ऑफ़लाइन मॉडल, त्वरित और स्वाभाविक उच्चारण।"
   },
   "tts_pack_use_btn": {
     "message": "इस आवाज़ का उपयोग करें"
@@ -5226,5 +5226,35 @@
   },
   "tts_pack_deleted_toast": {
     "message": "ऑफ़लाइन वॉइस पैक हटा दिया गया"
+  },
+  "tts_flagship_voice_label": {
+    "message": "फ्लैगशिप आवाज़"
+  },
+  "tts_eu_packs_summary": {
+    "message": "अतिरिक्त यूरोपीय ऑफ़लाइन पैक (DE / FR / ES / IT / PT / RU)"
+  },
+  "tts_eu_packs_installed_count": {
+    "message": "{n} इंस्टॉल"
+  },
+  "tts_pack_piper_desc": {
+    "message": "ओपन-सोर्स हल्की ऑफ़लाइन न्यूरल आवाज़ (Piper 1.5), बिना इंटरनेट काम करती है।"
+  },
+  "tts_flagship_bundle_missing": {
+    "message": "इस बिल्ड में फ्लैगशिप इन्फ़रेंस प्लग-इन शामिल नहीं है"
+  },
+  "tts_pack_deleting": {
+    "message": "हटाया जा रहा है…"
+  },
+  "tts_pack_active_by_lang": {
+    "message": "सक्रिय · भाषा अनुसार स्वतः"
+  },
+  "tts_pack_size_dl": {
+    "message": "डाउनलोड ~{size}"
+  },
+  "tts_pack_size_disk": {
+    "message": "डिस्क पर {size}"
+  },
+  "tts_pack_preview_btn": {
+    "message": "सुनें"
   }
 }

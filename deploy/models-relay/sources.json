@@ -111,6 +111,62 @@
       "default": { "china": "cn", "global": "intl" },
       "other": { "china": "intl", "global": "cn" },
       "response": "302"
+    },
+    "kokoro-zh-en-k4b-bel471-v1.zip": {
+      "kind": "tts",
+      "handle": "/models/kokoro-zh-en-k4b-bel471-v1.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
+    "piper-de-thorsten-int8-bel471-v1.zip": {
+      "kind": "tts",
+      "handle": "/models/piper-de-thorsten-int8-bel471-v1.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
+    "piper-fr-siwis-int8-bel471-v1.zip": {
+      "kind": "tts",
+      "handle": "/models/piper-fr-siwis-int8-bel471-v1.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
+    "piper-es-davefx-int8-bel471-v1.zip": {
+      "kind": "tts",
+      "handle": "/models/piper-es-davefx-int8-bel471-v1.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
+    "piper-it-paola-int8-bel471-v1.zip": {
+      "kind": "tts",
+      "handle": "/models/piper-it-paola-int8-bel471-v1.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
+    "piper-pt-faber-int8-bel471-v1.zip": {
+      "kind": "tts",
+      "handle": "/models/piper-pt-faber-int8-bel471-v1.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
+    "piper-ru-dmitri-int8-bel471-v1.zip": {
+      "kind": "tts",
+      "handle": "/models/piper-ru-dmitri-int8-bel471-v1.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
+    "qwen3-tts-06b-8bit-bel471-v1.zip": {
+      "kind": "tts",
+      "handle": "/models/qwen3-tts-06b-8bit-bel471-v1.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
     }
   }
 }

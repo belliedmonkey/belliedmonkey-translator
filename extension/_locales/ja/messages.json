@@ -5368,7 +5368,7 @@
     "message": "ハードウェア対応 · 近日公開"
   },
   "tts_flagship_desc_ready": {
-    "message": "Apache-2.0 10言語ネイティブ音声（約 1.88 GB）。感情表現と9種の声に対応し、Apple Silicon 16 GB 以上の Mac でローカル動作します。"
+    "message": "Apache-2.0 10言語対応ネイティブ音声（約 1.8 GB）、9種類の声に対応。Apple Silicon・16 GB以上 RAM の Mac でローカル実行します。"
   },
   "tts_flagship_desc_locked": {
     "message": "Apple Silicon Mac・16 GB 以上のメモリ・macOS 14 以降が必要です。上の Apple プレミアム音声または下の軽量パックをご利用ください。"
@@ -5383,7 +5383,7 @@
     "message": "Paradee · タイ語オフラインパック"
   },
   "tts_pack_paradee_desc": {
-    "message": "Apache-2.0 軽量タイ語モデル（約 7.5 MB）。低遅延で自然なタイ語読み上げが可能です。"
+    "message": "Apache-2.0 軽量タイ語オフラインモデル。低遅延で自然な発声。"
   },
   "tts_pack_use_btn": {
     "message": "この音声を使う"
@@ -5393,5 +5393,35 @@
   },
   "tts_pack_deleted_toast": {
     "message": "オフライン音声パックを削除しました"
+  },
+  "tts_flagship_voice_label": {
+    "message": "フラッグシップ音声"
+  },
+  "tts_eu_packs_summary": {
+    "message": "欧州言語オフラインパック（独 / 仏 / 西 / 伊 / 葡 / 露）"
+  },
+  "tts_eu_packs_installed_count": {
+    "message": "{n} 言語インストール済み"
+  },
+  "tts_pack_piper_desc": {
+    "message": "オープンソース軽量オフライン音声（Piper 1.5）、オフライン再生対応。"
+  },
+  "tts_flagship_bundle_missing": {
+    "message": "このビルドにはフラッグシップ推論プラグインが含まれていません"
+  },
+  "tts_pack_deleting": {
+    "message": "削除中…"
+  },
+  "tts_pack_active_by_lang": {
+    "message": "有効 · 言語別に自動切替"
+  },
+  "tts_pack_size_dl": {
+    "message": "ダウンロード約 {size}"
+  },
+  "tts_pack_size_disk": {
+    "message": "使用容量 {size}"
+  },
+  "tts_pack_preview_btn": {
+    "message": "試聴"
   }
 }

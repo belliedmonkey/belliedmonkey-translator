@@ -494,7 +494,8 @@ describe('设备内置朗读条目（learning-design §9.6.1）', () => {
     const kok = M.MT_DEVICE_TTS_MODELS.filter((m) => m.type === 'kokoro');
     ok(kok.length > 0, '一条 Kokoro 条目都没有 —— 版本回退了？');
     for (const m of kok) {
-      for (const k of ['voices', 'dictDir', 'lexicon', 'kokoroLang']) ok(typeof m[k] === 'string' && m[k], m.lang + ' 缺 ' + k);
+      for (const k of ['voices', 'lexicon', 'kokoroLang']) ok(typeof m[k] === 'string' && m[k], m.lang + ' 缺 ' + k);
+      ok(typeof m.dictDir === 'string', m.lang + ' 缺 dictDir 字段（K4b 允许为空串）');
       ok(/^model\..*\.onnx$/.test(m.model), m.lang + ' 的 model 不像 Kokoro 模型名：' + m.model);
     }
     // 中英共用同一个 dir + 同一个包：原生按 dir 里的安装戳判「装过没有」⇒ 只下一次。

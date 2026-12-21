@@ -1748,8 +1748,8 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       '"open_failed"', '"ios_manual_only"',
       '"systemTiers"', '"tier"', '"premium"', '"enhanced"', '"compact"', '"identifier"', '"language"',
       '"ttsCapabilities"', '"platform"', '"ramGB"', '"isAppleSilicon"', '"osMajor"', '"recommendSystemTts"',
-      '"supportsMacFlagshipTts"', '"macFlagshipReason"', '"macos"', '"not_macos"', '"intel_mac"', '"ram_below_16gb"', '"os_below_14"',
-      '"installedPacks"', '"bytes"']);
+      '"supportsMacFlagshipTts"', '"flagshipBundleReady"', '"macFlagshipReason"', '"macos"', '"not_macos"', '"intel_mac"', '"ram_below_16gb"', '"os_below_14"',
+      '"installedPacks"', '"bytes"', '"optional"', '"qwen3_mlx"', '".bin"']);
     for (const lit of strings) ok(allowed.has(lit), `原生侧出现了非协议字符串（可能是文案）：${lit}`);
   });
 

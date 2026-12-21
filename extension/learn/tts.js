@@ -27,6 +27,8 @@ var LearnTTS = (() => {
     // 语音要用户填了引擎/端点才有 —— 见文件头。
     engineId: '',
     baseUrl: '', apiKey: '', keyOwner: '', model: '', voice: '',
+    // BEL-471 v2 Phase 2：设备本地偏好包（''=auto | 'qwen3-tts-06b' | 'kokoro-zh-en' | ...）与 Mac 旗舰 Qwen3 音色。
+    preferredPack: '', flagshipVoice: 'Vivian',
     // 「这个地址是按新语义（原样使用）存的」的戳；缺席 ⇒ 走 wire-format 的 legacy 分支。
     rate: 1, pitch: 1,
     format: 'mp3',
@@ -87,40 +89,76 @@ var LearnTTS = (() => {
     if (typeof mtDeviceTtsModelsFor !== 'function') return null;   // 清单只在 App 包里（app/device-models.config.js）
     return mtDeviceTtsModelsFor((typeof window !== 'undefined' && window.MT_FLAVOR) || 'global');
   }
+  function deviceAllModels() {
+    const f = (typeof window !== 'undefined' && window.MT_FLAVOR) || 'global';
+    if (typeof mtDeviceTtsAllModelsFor === 'function') return mtDeviceTtsAllModelsFor(f);
+    return deviceModels();
+  }
   function deviceSize(models) {
-    return (models || []).reduce((n, m) => n + (m.files || []).reduce((k, f) => k + (Number(f.size) || 0), 0), 0);
+    // 多语共享包（如 kokoro-zh-en）按 path 去重计体积，避免把同一个 zip 算两遍。
+    const seen = new Set();
+    let total = 0;
+    for (const m of (models || [])) {
+      for (const f of (m.files || [])) {
+        const key = String(f.path || f.sha256 || '');
+        if (key && seen.has(key)) continue;
+        if (key) seen.add(key);
+        total += Number(f.size) || 0;
+      }
+    }
+    return total;
   }
   // deviceStatus() → { device, bridge, ready, langs, size, models, reason }
-  //   device: 当前引擎是不是设备内置朗读；bridge: 原生桥在不在；ready: 模型已就位；
-  //   reason: 'assets'（缺模型）| 'no-bridge' | 'not_device' | 其它原生原因
-  //   engineIdOpt：设置页在**保存之前**就要画这一行（下拉刚换、cfg 还是旧的），所以允许指定引擎；不给就看当前配置。
-  // deviceStatus() → { device, bridge, ready, langs, size, models, reason }
-  //   langOpt（2026-10-05，#565 六轮）：只探**这些语言**的模型 —— 全量探会把「泰语 105 MB
-  //   没下好」当成「整个设备引擎不可用」，中文也跟着不朗读。接受 string 或 string[]。
-  //   过滤后为空（选了 fr↔de 这门没有离线模型的语言）⇒ 视为就绪（走系统语音，不缺什么）。
+  //   langOpt（2026-10-05，#565 六轮）：只探这些语言的模型。不传时探全量包（含 6 欧语 Piper 与 Mac 旗舰 Qwen3），
+  //   以便 installedPacks 完整回报所有已装包体积；原生按 optional 标志区分默认就绪与按需大包。
   async function deviceStatus(engineIdOpt, langOpt) {
     const e = engineIdOpt ? engineById(engineIdOpt) : engine();
     const device = !!(e && e.type === 'device-speech');
-    const all = deviceModels();
+    const core = deviceModels();
+    const all = deviceAllModels();
     const langList = langOpt
       ? (Array.isArray(langOpt) ? langOpt : [langOpt]).map((x) => String(x || '').split('-')[0].toLowerCase())
       : null;
     const models = langList
-      ? (all || []).filter((m) => langList.includes(String(m.lang || '').split('-')[0].toLowerCase()))
-      : all;
+      ? (core || []).filter((m) => langList.includes(String(m.lang || '').split('-')[0].toLowerCase()))
+      : core;
+    const probeList = langList ? models : all;
     const out = { device, bridge: deviceBridge(), ready: false, langs: [], size: deviceSize(models), models, reason: '' };
     if (!device) { out.reason = 'not_device'; return out; }
     if (!out.bridge || !models) { out.reason = 'no-bridge'; return out; }
     if (langList && models.length === 0) {
-      // 选的语言没有离线模型（fr/de/es 等）⇒ 走系统语音，不缺什么 —— 视为就绪
+      // 选的语言没有默认离线模型（fr/de/es/ja/ko 等）：若已装可选包（EU Piper / Mac Qwen3）则直用，否则退回系统语音。
       out.ready = true; out.reason = '';
       return out;
     }
-    const r = await NativeSpeech.ttsProbe(models);
+    const r = await NativeSpeech.ttsProbe(probeList || models);
     out.ready = !!(r && r.ok);
     out.langs = (r && r.langs) || [];
     out.reason = out.ready ? '' : ((r && r.reason) || 'failed');
     return out;
+  }
+  // BEL-471 v2 Phase 2：按包目录名定向下载单个端侧离线语音包（Kokoro K4b / Paradee / 6 欧语 Piper / Mac 旗舰 Qwen3）。
+  // 绝不顺带拉取其他可选包；经 ModelSources 走双域中继与 `?src=other` 备源兜底。
+  async function downloadDevicePack(packDir, onProgress) {
+    const dir = String(packDir || '').trim();
+    if (!deviceBridge() || !dir) return { ok: false, downloaded: false, reason: 'unsupported' };
+    const all = deviceAllModels() || [];
+    const target = all.filter((m) => m && m.dir === dir);
+    if (!target.length) return { ok: false, downloaded: false, reason: 'unsupported' };
+    const flavor = (typeof window !== 'undefined' && window.MT_FLAVOR) || 'global';
+    if (typeof ModelSources !== 'undefined' && ModelSources && typeof ModelSources.run === 'function') {
+      const r = await ModelSources.run(target, flavor,
+        (spec) => NativeSpeech.ensureAssets('tts', spec, onProgress),
+        (source) => { try { onProgress && onProgress({ kind: 'tts', state: 'switching', source }); } catch (_) {} });
+      if (!r.ok) return { ok: false, downloaded: false, reason: 'assets', why: r.why || 'download', attempts: r.attempts };
+      return { ok: true, downloaded: true, source: r.source, attempts: r.attempts };
+    }
+    try {
+      await NativeSpeech.ensureAssets('tts', target, onProgress);
+      return { ok: true, downloaded: true };
+    } catch (err) {
+      return { ok: false, downloaded: false, reason: 'assets', why: (err && err.reason) || 'download' };
+    }
   }
   // ensureDeviceReady(onProgress, engineIdOpt, langOpt) → { ok, downloaded, reason?, why? }
   //   onProgress 收原生 assets-progress 原样 { kind:'tts', locale, fraction, state }；调用方画在自己的状态行上，不弹框。
@@ -748,22 +786,34 @@ var LearnTTS = (() => {
 
     const rate = (opts && Number(opts.rate) > 0) ? Number(opts.rate) : (Number(cfg.rate) > 0 ? Number(cfg.rate) : 1);
 
-    // 设备内置朗读（§9.6.1）：音频在原生合成与播放，PCM 不回 JS。模型不含这个语言 ⇒ 回落系统语音，
-    // 返回值带 fallback:'lang' 让调用方在行上具名（不静默）。桥不在 / 模型没就位 ⇒ 具名 reason。
+    // 设备内置朗读（§9.6.1 / BEL-471 v2）：音频在原生合成与播放，PCM 不回 JS。
+    // 若已装任意覆盖该语种的离线包（Mac 旗舰 Qwen3 / Kokoro K4b / Paradee / 6 欧语 Piper）则直播，不触发多余下载；
+    // 否则按核心清单确保该语种离线模型或优雅回落系统语音（带 fallback:'lang'）。
     if (e.type === 'device-speech') {
       if (typeof NativeSpeech === 'undefined' || !NativeSpeech.available()) return { ok: false, reason: 'unsupported' };
-      // 模型没就位 ⇒ 先下载（四处首播同一入口）。此前这里直接看 ttsLangs()，模型缺失时它是空的，
-      // 于是无声地「回落系统语音」—— 那正是「系统 tts 下载触发没感受到」的根因（2026-09-17）。
-      const rd = await ensureDeviceReady(opts && opts.onProgress, undefined, baseLang(lang) || scriptLang(clean) || '');
-      if (stale()) return { ok: false, reason: 'superseded' };
-      if (!rd.ok) return { ok: false, reason: rd.reason || 'assets', why: rd.why };
       const base = baseLang(lang) || scriptLang(clean) || '';
+      if (NativeSpeech.ttsLangs().indexOf(base) < 0) {
+        // 先做一次全量探测，确认已装可选包（如 Mac Qwen3 或 EU Piper）已登记到原生侧。
+        const allM = deviceAllModels();
+        if (allM && allM.length) {
+          try { await NativeSpeech.ttsProbe(allM); } catch (_) {}
+          if (stale()) return { ok: false, reason: 'superseded' };
+        }
+      }
+      if (NativeSpeech.ttsLangs().indexOf(base) < 0) {
+        const rd = await ensureDeviceReady(opts && opts.onProgress, undefined, base);
+        if (stale()) return { ok: false, reason: 'superseded' };
+        if (!rd.ok) return { ok: false, reason: rd.reason || 'assets', why: rd.why };
+      }
       if (NativeSpeech.ttsLangs().indexOf(base) < 0) {
         const r = await speakBrowser(clean, lang, myEpoch, rate);
         if (r && r.ok) r.fallback = 'lang';
         return r;
       }
-      return speakNative({ text: clean, lang: base, rate }, e.id, myEpoch);
+      const speakOpts = { text: clean, lang: base, rate };
+      if (cfg.preferredPack) speakOpts.pack = String(cfg.preferredPack);
+      if (cfg.flagshipVoice) speakOpts.voice = String(cfg.flagshipVoice);
+      return speakNative(speakOpts, e.id, myEpoch);
     }
     if (e.type === 'browser') return speakBrowser(clean, lang, myEpoch, rate);
     return speakBytes(clean, lang, e, myEpoch, rate);
@@ -1147,7 +1197,7 @@ var LearnTTS = (() => {
     configure, engines, engineById, engine,
     loadVoices, onVoicesChanged, pickVoice, resolveVoice, voiceQuality, scriptLang, baseLang, undLang, cacheKey,
     getAudio, prefetch, speak, stop, available, test, reason,
-    deviceStatus, ensureDeviceReady,
+    deviceStatus, ensureDeviceReady, downloadDevicePack, deviceAllModels,
     get config() { return cfg; },
   };
 })();
