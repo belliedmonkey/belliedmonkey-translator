@@ -240,10 +240,60 @@ final class MTE1Parakeet {
         }
     }
 
+    /// BEL-470 / BEL-461 Scoped Pre-Parakeet Gated AGC（domain-design §2.4 Rule 13）：
+    /// 仅作用于 Parakeet TDT 0.6B v3（严禁前置到 SenseVoice 或 ECAPA）。
+    /// - 静音 / 极低噪声（activeRMS <= -45.0 dBFS）与正常音量（activeRMS >= -18.0 dBFS）严格原样透传（SIL 5/5 零幻觉）；
+    /// - 低音量人声（-45.0 < activeRMS < -18.0 dBFS）线性抬升至 -18.0 dBFS，叠加比例峰值限幅 0.95 防削顶。
+    static func applyScopedGatedAgc(_ samples: [Float]) -> [Float] {
+        guard !samples.isEmpty else { return samples }
+        let frameLen = 320   // 20 ms @ 16 kHz
+        let gateLin: Double = 0.005623413251903491   // 10^(-45.0 / 20.0)
+        let targetLin: Double = 0.12589254117941673  // 10^(-18.0 / 20.0)
+        let peakCeiling: Double = 0.95
+
+        var activeEnergySum: Double = 0
+        var activeSampleCount = 0
+        var peak: Double = 0
+
+        var idx = 0
+        let total = samples.count
+        while idx < total {
+            let end = min(total, idx + frameLen)
+            var frameSq: Double = 0
+            for j in idx..<end {
+                let a = abs(Double(samples[j]))
+                if a > peak { peak = a }
+                frameSq += a * a
+            }
+            let cnt = end - idx
+            let frameRms = sqrt(frameSq / Double(max(cnt, 1)))
+            if frameRms > gateLin {
+                activeEnergySum += frameSq
+                activeSampleCount += cnt
+            }
+            idx = end
+        }
+        // 静音保护：无有效语音帧或有效总长 < 100 ms（1600 样本）时原样透传。
+        guard activeSampleCount >= 1600, peak > 1e-6 else { return samples }
+        let activeRms = sqrt(activeEnergySum / Double(activeSampleCount))
+        guard activeRms > gateLin && activeRms < targetLin else { return samples }
+
+        let desiredGain = targetLin / activeRms
+        let limitedGain = Float(min(desiredGain, peakCeiling / peak))
+        guard limitedGain > 1.001 else { return samples }
+
+        var out = [Float](repeating: 0, count: total)
+        for i in 0..<total {
+            out[i] = max(-1.0, min(1.0, samples[i] * limitedGain))
+        }
+        return out
+    }
+
     func decode(samples: [Float]) -> (text: String, lang: String)? {
         let rec = stateLock.withLock { recognizer }
         guard let rec, !samples.isEmpty else { return nil }
-        let res = rec.decode(samples: samples, sampleRate: Int(MTE1VadLock.sampleRate))
+        let prepared = MTE1Parakeet.applyScopedGatedAgc(samples)
+        let res = rec.decode(samples: prepared, sampleRate: Int(MTE1VadLock.sampleRate))
         let txt = res.text.trimmingCharacters(in: .whitespacesAndNewlines)
         return (txt, "")
     }

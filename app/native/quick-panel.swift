@@ -230,7 +230,11 @@ final class MTQuickPanel: NSObject, WKScriptMessageHandler {
             guard let s = self, let image = image else { return }      // Esc / 太小 / 截不到：什么都不出现
             s.present(["type": "quick-show", "via": "shot", "origin": "screen", "busy": true, "first": !MTScreenShot.visionWarm],
                       focus: false, force: true)
-            MTScreenShot.recognize(image) { lines in s.send(["type": "quick-ocr", "lines": lines]) }
+            MTScreenShot.recognizeWithLayout(image) { lines, blocks in
+                var payload: [String: Any] = ["type": "quick-ocr", "lines": lines]
+                if let blocks = blocks, !blocks.isEmpty { payload["blocks"] = blocks }
+                s.send(payload)
+            }
         }
     }
 

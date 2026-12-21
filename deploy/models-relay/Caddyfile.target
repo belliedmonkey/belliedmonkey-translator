@@ -87,3 +87,15 @@ handle /models/sherpa-onnx-qwen3-asr-0.6B-int8.zip {
 		header_up X-Real-IP {http.request.remote.host}
 	}
 }
+
+handle /models/gtcrn_clean_c32_v2.onnx {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
+handle /models/doclayout-egret-medium-w8a16-bel469-v1.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}

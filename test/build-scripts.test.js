@@ -1632,7 +1632,9 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
     for (const verb of fromNative) ok(body.includes(`"${verb}"`), `${jsFile} fromNative「${verb}」在 .swift 里从未发出`);
   };
   const e1Swift = fs.readFileSync(path.join(R, 'app', 'native', 'e1-sensevoice.swift'), 'utf8');
-  test('native-speech.js 的 PROTOCOL 与 speech-bridge.swift + e1-sensevoice.swift 逐字对表', () => mirror('native-speech.js', tpl + '\n' + e1Swift));
+  const denoiseSwift = fs.readFileSync(path.join(R, 'app', 'native', 'denoise-gtcrn.swift'), 'utf8');
+  const docLayoutSwift = fs.readFileSync(path.join(R, 'app', 'native', 'doc-layout.swift'), 'utf8');
+  test('native-speech.js 的 PROTOCOL 与 speech-bridge.swift + e1-sensevoice.swift + denoise-gtcrn.swift + doc-layout.swift 逐字对表', () => mirror('native-speech.js', tpl + '\n' + e1Swift + '\n' + denoiseSwift + '\n' + docLayoutSwift));
   test('native-audio.js 的 PROTOCOL 与 audio-bridge.swift 逐字对表', () => mirror('native-audio.js', audio));
 
   test('AVAudioSession only ever appears inside #if os(iOS)', () => {
@@ -1735,7 +1737,10 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       // BEL-361 Debug 探针名
       '"speech.msg"', '"speech.sttProbe"', '"speech.ttsProbe"', '"speech.ttsSpeak"', '"device:"', '"system:"',
       // BEL-415B Smart Turn
-      '"turn-probe"', '"turn-assets"', '"turn-state"', '"turn"']);
+      '"turn-probe"', '"turn-assets"', '"turn-state"', '"turn"',
+      // BEL-470 双分支流式降噪 & BEL-469 端侧版面分析
+      '"se-probe"', '"se-assets"', '"se-state"', '"denoise"', '"mt-denoise"',
+      '"doclayout-probe"', '"doclayout-assets"', '"doclayout-analyze"', '"doclayout-state"', '"doclayout-result"', '"doclayout"', '"mt-doclayout"', '"dataUri"', '"lines"']);
     for (const lit of strings) ok(allowed.has(lit), `原生侧出现了非协议字符串（可能是文案）：${lit}`);
   });
 
@@ -1754,8 +1759,8 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
   test('LID 喂音频（§9.6.1.3）：样本在 tap 线程拷走、先过 VAD、只喂话音 —— 两个坑都是 Mac 实测踩出来的', () => {
     const sp = stripComments(tpl);
     const e1 = stripComments(e1Swift);
-    ok(/MTDeviceVad\.shared\.accept\(pcm, fallback: rms > vadLevel\)/.test(e1),
-      '喂 LID 之前必须先过 VAD（拿不到 VAD 才退回能量门）');
+    ok(/MTDeviceVad\.shared\.accept\(vadPcm, fallback: rms > vadLevel\)/.test(e1),
+      '喂 LID 之前必须先过 VAD（BEL-470 Branch B 喂 Silero VAD，拿不到 VAD 才退回能量门）');
     ok(/MTDeviceLid\.shared\.feed\(pcm, speech: speech\)/.test(e1), '识别器没有把 VAD 的判定交给 LID');
     const lid = sp.slice(sp.indexOf('final class MTDeviceLid'));
     ok(lid.length > 0, 'speech-bridge 里没有 MTDeviceLid');

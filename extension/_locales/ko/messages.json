@@ -5282,5 +5282,32 @@
   },
   "chunk_wall_empty": {
     "message": "최근 4주간 정리된 청크가 없습니다. 먼저 오늘의 집중에서 분류해 보세요."
+  },
+  "doc_code_badge": {
+    "message": "코드 · 원문 유지"
+  },
+  "doc_formula_badge": {
+    "message": "수식 · 원문 유지"
+  },
+  "doc_translate_anyway": {
+    "message": "그래도 번역"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "머리글/바닥글 {n}개 자동 건너뜀 · 표시"
+  },
+  "doc_hf_hide_pill": {
+    "message": "머리글/바닥글 {n}개 표시 중 · 숨기기"
+  },
+  "quick_layout_protected": {
+    "message": "기기 내 레이아웃 정렬 적용 · 코드/수식 {n}개 번역 제외"
+  },
+  "doc_code_badge_on": {
+    "message": "코드 · 요청에 따라 번역됨"
+  },
+  "doc_formula_badge_on": {
+    "message": "수식 · 요청에 따라 번역됨"
+  },
+  "doc_protected_unchanged": {
+    "message": "원문이 순수 코드/기호로만 구성되어 번역할 내용이 없습니다"
   }
 }

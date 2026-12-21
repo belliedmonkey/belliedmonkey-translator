@@ -104,6 +104,12 @@ final class MTScreenShot {
 
     /// 行框：坐标归一化到 0–1、**左上原点**（Vision 给的是左下原点，这里换算好再交出去）。回调在主线程。
     static func recognize(_ image: CGImage, _ done: @escaping ([[String: Any]]) -> Void) {
+        recognizeWithLayout(image) { lines, _ in done(lines) }
+    }
+
+    /// BEL-469: runs Vision `.accurate` OCR and, when the optional on-device layout model is installed,
+    /// applies in-memory Egret-Medium + XY-Cut++ ordering & code/formula tagging (zero disk writes).
+    static func recognizeWithLayout(_ image: CGImage, _ done: @escaping ([[String: Any]], [[String: Any]]?) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
             var lines: [[String: Any]] = []
             let req = VNRecognizeTextRequest { r, _ in
@@ -119,7 +125,13 @@ final class MTScreenShot {
             req.recognitionLanguages = ["zh-Hans", "zh-Hant", "en-US", "ja-JP", "ko-KR", "fr-FR", "de-DE", "es-ES", "pt-BR", "ru-RU"]
             try? VNImageRequestHandler(cgImage: image, options: [:]).perform([req])
             UserDefaults.standard.set(true, forKey: warmKey)
-            DispatchQueue.main.async { done(lines) }
+            var outLines = lines
+            var outBlocks: [[String: Any]]? = nil
+            if !lines.isEmpty, let layout = MTDeviceDocLayout.shared.analyze(cgImage: image, ocrLines: lines) {
+                if !layout.lines.isEmpty { outLines = layout.lines }
+                if !layout.blocks.isEmpty { outBlocks = layout.blocks }
+            }
+            DispatchQueue.main.async { done(outLines, outBlocks) }
         }
     }
 

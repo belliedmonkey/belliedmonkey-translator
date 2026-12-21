@@ -5095,5 +5095,32 @@
   },
   "chunk_wall_empty": {
     "message": "ยังไม่มีชังก์ในช่วง 4 สัปดาห์ที่ผ่านมา กรุณาจัดหมวดในโฟกัสวันนี้ก่อน"
+  },
+  "doc_code_badge": {
+    "message": "โค้ด · คงต้นฉบับ"
+  },
+  "doc_formula_badge": {
+    "message": "สูตร · คงต้นฉบับ"
+  },
+  "doc_translate_anyway": {
+    "message": "แปลต่อไป"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "ข้ามส่วนหัว/ท้ายกระดาษ {n} จุดอัตโนมัติ · แสดง"
+  },
+  "doc_hf_hide_pill": {
+    "message": "กำลังแสดงส่วนหัว/ท้ายกระดาษ {n} จุด · ซ่อน"
+  },
+  "quick_layout_protected": {
+    "message": "จัดลำดับบนอุปกรณ์แล้ว และปกป้องบล็อกโค้ด/สูตร {n} จุดไม่ให้ถูกแปล"
+  },
+  "doc_code_badge_on": {
+    "message": "โค้ด · แปลตามคำขอแล้ว"
+  },
+  "doc_formula_badge_on": {
+    "message": "สูตร · แปลตามคำขอแล้ว"
+  },
+  "doc_protected_unchanged": {
+    "message": "ต้นฉบับเป็นโค้ดหรือสัญลักษณ์ล้วน ไม่มีข้อความให้แปล"
   }
 }

@@ -1923,6 +1923,7 @@ const listenModel = (() => {
         }
       }
       warmSmartTurn();
+      warmDenoise();
       if (!prep.assets.lid) {
         const lm = lidModel();
         if (lm && NativeSpeech.ensureLid) {
@@ -2376,6 +2377,34 @@ const listenModel = (() => {
       } catch (_) {
         // 失败不阻塞听译；原生自动回退 BEL-408 标准静默窗。
         smartTurnWarmStarted = false;
+      }
+    })();
+  }
+  // BEL-470：端侧双分支流式语音降噪（GTCRN-2x C=32 v2，607 KB MIT）；后台静默预热，绝不阻塞听译。
+  let denoiseWarmStarted = false;
+  function denoiseModel() {
+    try {
+      if (typeof mtDeviceDenoiseFor !== 'function') return null;
+      return mtDeviceDenoiseFor(Registry.flavor() || 'global');
+    } catch (_) { return null; }
+  }
+  function warmDenoise() {
+    if (denoiseWarmStarted) return;
+    const dm = denoiseModel();
+    if (!dm || typeof NativeSpeech === 'undefined' || !NativeSpeech || !NativeSpeech.denoiseProbe || !NativeSpeech.ensureDenoise) return;
+    denoiseWarmStarted = true;
+    (async () => {
+      try {
+        const pr = await NativeSpeech.denoiseProbe(dm);
+        if (pr && pr.ok) return;
+        if (typeof ModelSources !== 'undefined' && ModelSources && typeof ModelSources.run === 'function') {
+          await ModelSources.run([dm], Registry.flavor() || 'global', (spec) => NativeSpeech.ensureDenoise(spec[0]));
+        } else {
+          await NativeSpeech.ensureDenoise(dm);
+        }
+      } catch (_) {
+        // 失败不阻塞听译；原生自动零开销透传 Branch A Raw。
+        denoiseWarmStarted = false;
       }
     })();
   }
@@ -3723,7 +3752,7 @@ const listenModel = (() => {
       }
     }
     // BEL-415B：听译启动时后台静默探测/拉取 Smart Turn BM12（9.80 MB），绝不阻塞开麦。
-    if (!ptt && deviceBridge()) warmSmartTurn();
+    if (!ptt && deviceBridge()) { warmSmartTurn(); warmDenoise(); }
     // 设备内置朗读（§9.6.1）：模型缺失 ⇒ 同一个 downloading 态先下载（与转写资产共用一种态）
     // 设备内置朗读（§9.6.1）：**自动识别换来的语言不在这里下朗读包**（`skipTts`）——
     // 用户什么都没点，不该因为 LID 听到一门新语言就悄悄下 105MB（2026-10-07 真机批 28：

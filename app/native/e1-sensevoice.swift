@@ -421,6 +421,7 @@ final class MTSelfHostedTranscriber {
             }
             self.finalizer.reset()
             MTDeviceSmartTurn.shared.reset()
+            MTDeviceSpeechEnhancer.shared.reset()
             self.bufLock.unlock()
 
             MTAudioBridge.shared.micSink = { [weak self] buffer in
@@ -477,6 +478,7 @@ final class MTSelfHostedTranscriber {
         MTDeviceLid.shared.reset()
         MTDeviceVad.shared.reset()
         MTDeviceSmartTurn.shared.reset()
+        MTDeviceSpeechEnhancer.shared.reset()
         emitGate?.flush { [weak self] kept in self?.emit?(kept) }
         emitGate?.cancel()
         decodeQueue.async { [weak self] in
@@ -490,7 +492,11 @@ final class MTSelfHostedTranscriber {
 #if canImport(SherpaOnnx)
         let rms = MTAudioBridge.rms(buffer)
         guard let pcm = MTDeviceLid.shared.pcm16(buffer), !pcm.isEmpty else { return }
-        let speech = MTDeviceVad.shared.accept(pcm, fallback: rms > vadLevel)
+        // BEL-470 双分支拓扑（domain-design §2.4 Rule 13）：
+        //   Branch A（pcm，原始未动）→ ASR（preRoll / utterBuf）与 ECAPA 12-Lang LID；
+        //   Branch B（vadPcm，GTCRN-2x OA alpha=0.75，未安装时零开销透传 raw）→ 仅喂 Silero VAD v5 与 Smart Turn BM12。
+        let vadPcm = MTDeviceSpeechEnhancer.shared.enhanceBranchB(pcm)
+        let speech = MTDeviceVad.shared.accept(vadPcm, fallback: rms > vadLevel)
         let sileroSpeech = MTDeviceVad.shared.lastSileroSignal
         MTDeviceLid.shared.feed(pcm, speech: speech)
 
@@ -532,8 +538,9 @@ final class MTSelfHostedTranscriber {
             }
         }
 
+        let turnPcm = vadPcm.isEmpty ? pcm : vadPcm
         if let cut = MTDeviceSmartTurn.shared.observe(
-            pcm16: pcm, dtMs: dtMs, fed: fedNow,
+            pcm16: turnPcm, dtMs: dtMs, fed: fedNow,
             sileroSpeech: sileroSpeech, step: step, finalizer: finalizer
         ) {
             shouldFinalizeCut = cut

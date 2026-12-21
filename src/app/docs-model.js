@@ -31,6 +31,39 @@ const READ_KEYS = SETTINGS_SCHEMA.keysFor('docs');
 let view = null;
 let cameFrom = 'signed-in';
 let opts = {};
+let docLayoutWarmStarted = false;
+
+function docLayoutModel() {
+  try {
+    if (typeof mtDeviceDocLayoutFor !== 'function') return null;
+    return mtDeviceDocLayoutFor(Registry.flavor() || 'global');
+  } catch (_) { return null; }
+}
+function warmDocLayout() {
+  if (docLayoutWarmStarted) return;
+  const dm = docLayoutModel();
+  if (!dm || typeof NativeSpeech === 'undefined' || !NativeSpeech || !NativeSpeech.available || !NativeSpeech.available() || !NativeSpeech.docLayoutProbe || !NativeSpeech.ensureDocLayout) return;
+  docLayoutWarmStarted = true;
+  (async () => {
+    try {
+      const pr = await NativeSpeech.docLayoutProbe(dm);
+      if (pr && pr.ok) return;
+      if (typeof ModelSources !== 'undefined' && ModelSources && typeof ModelSources.run === 'function') {
+        await ModelSources.run([dm], Registry.flavor() || 'global', (spec) => NativeSpeech.ensureDocLayout(spec[0]));
+      } else {
+        await NativeSpeech.ensureDocLayout(dm);
+      }
+    } catch (_) {
+      docLayoutWarmStarted = false;
+    }
+  })();
+}
+function analyzePageLayout(dataUri, lines) {
+  if (typeof NativeSpeech === 'undefined' || !NativeSpeech || !NativeSpeech.available || !NativeSpeech.available() || !NativeSpeech.docLayoutAnalyze) {
+    return Promise.resolve({ ok: false, reason: 'no-bridge', lines: [], blocks: [] });
+  }
+  return NativeSpeech.docLayoutAnalyze(dataUri, lines);
+}
 
 function readSettings() {
   return new Promise((resolve) => {
@@ -96,6 +129,7 @@ function ensureView() {
   view = DocView.mount($('app-docs-root'), {
     t, pickFile, readSettings, saveExport,
     hostKind: 'app',
+    analyzePageLayout,
     exportDrawer: DocExportDrawer,
     blobToDataUrl: (file, maxPx) => DocReader.openImage(file, maxPx).then((r) => r.imageOf(1)),
     langs: Registry.langs(),
@@ -151,6 +185,7 @@ function open(docId, page) {
   // BEL-223：文档翻译是一个功能面（doc）。冷启时若上次停在这里，app_open.surface 用它。
   try { TelemetrySession.enter('doc'); } catch (_) {}
   enter();
+  warmDocLayout();
   const v = ensureView();
   if (docId) v.openDoc(docId, page || 1); else v.showList();
 }

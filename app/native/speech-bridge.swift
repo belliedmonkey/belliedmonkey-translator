@@ -12,15 +12,17 @@
 //             tts-probe {models} · tts-assets {models} · tts-speak {id, text, lang, rate?} · tts-stop
 //             lid-probe {models} · lid-assets {models} · lid-pause · lid-resume
 //             vad-probe {models} · vad-assets {models} · vad-reset {models, req}
-//             turn-probe {models} · turn-assets {models} · network
+//             turn-probe {models} · turn-assets {models} · se-probe {models} · se-assets {models}
+//             doclayout-probe {models} · doclayout-assets {models} · doclayout-analyze {req, dataUri, lines?} · network
 //   原生 → JS：stt-state {state: ready|unsupported|failed|ended, reason?, assets?, supported?, hwCaps?, req?}
 //             hw-caps {platform, ramGB, tier, isAppleSilicon, availableDiskBytes?, packDiskBytes?}
-//             assets-progress {kind: stt|tts|lid|vad|turn, locale, fraction, state: downloading|installed|failed|missing|unsupported, reason?}
+//             assets-progress {kind: stt|tts|lid|vad|turn|denoise|doclayout, locale, fraction, state: downloading|installed|failed|missing|unsupported, reason?}
 //             stt-partial {locale, text, conf, seg_id, lane, kind, range_quality, asr_pack}
 //             stt-final {locale, text, conf, t0, t1, range_quality, seg_id, lane, kind, asr_pack}
 //             tts-state {state: ready|assets|failed, langs, reason?} · tts-start {id} · tts-end {id} · tts-failed {id, reason}
 //             lid-state {state: ready|assets|failed} · vad-state {state: ready|assets|failed, reason?} · vad-reset-done {req}
-//             turn-state {state: ready|assets|failed, reason?} · network {kind}
+//             turn-state {state: ready|assets|failed, reason?} · se-state {state: ready|assets|failed|unsupported, reason?}
+//             doclayout-state {state: ready|assets|failed, reason?} · doclayout-result {req, ok, lines?, blocks?, reason?} · network {kind}
 import WebKit
 import AVFoundation
 import CryptoKit
@@ -70,10 +72,30 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             if let r = reason, !r.isEmpty { msg["reason"] = r }
             self?.emit(msg)
         }
+        MTDeviceSpeechEnhancer.shared.emitState = { [weak self] state, reason in
+            var msg: [String: Any] = ["type": "se-state", "state": state]
+            if let r = reason, !r.isEmpty { msg["reason"] = r }
+            self?.emit(msg)
+        }
+        MTDeviceSpeechEnhancer.shared.emitProgress = { [weak self] frac, state, reason in
+            var msg: [String: Any] = ["type": "assets-progress", "kind": "denoise", "locale": "denoise", "fraction": frac, "state": state]
+            if let r = reason, !r.isEmpty { msg["reason"] = r }
+            self?.emit(msg)
+        }
+        MTDeviceDocLayout.shared.emitState = { [weak self] state, reason in
+            var msg: [String: Any] = ["type": "doclayout-state", "state": state]
+            if let r = reason, !r.isEmpty { msg["reason"] = r }
+            self?.emit(msg)
+        }
+        MTDeviceDocLayout.shared.emitProgress = { [weak self] frac, state, reason in
+            var msg: [String: Any] = ["type": "assets-progress", "kind": "doclayout", "locale": "doclayout", "fraction": frac, "state": state]
+            if let r = reason, !r.isEmpty { msg["reason"] = r }
+            self?.emit(msg)
+        }
         // BEL-455：后台异步回收残留 .staging-* 临时目录，不阻塞主线程。
         DispatchQueue.global(qos: .utility).async {
             let appSup = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            let roots = ["mt-tts", "mt-lid", "mt-vad", "mt-smart-turn", "mt-sensevoice", "mt-whisper", "mt-parakeet", "mt-qwen3-asr", "mt-asr-packs"]
+            let roots = ["mt-tts", "mt-lid", "mt-vad", "mt-smart-turn", "mt-denoise", "mt-doclayout", "mt-sensevoice", "mt-whisper", "mt-parakeet", "mt-qwen3-asr", "mt-asr-packs"]
                 .map { appSup.appendingPathComponent($0, isDirectory: true) }
             MTStoragePreflight.gcOrphanStaging(in: roots)
         }
@@ -170,6 +192,19 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         // BEL-415B：端侧 12 语语义轮次检测（Smart Turn BM12，缺包/卸载时静默回退 BEL-408 标准静默窗）。
         case "turn-probe":  MTDeviceSmartTurn.shared.probe(models: body["models"])
         case "turn-assets": MTDeviceSmartTurn.shared.install(models: body["models"])
+        // BEL-470：端侧双分支流式语音降噪（GTCRN-2x C=32 v2，仅喂 Silero VAD v5 + Smart Turn BM12）。
+        case "se-probe":    MTDeviceSpeechEnhancer.shared.probe(models: body["models"])
+        case "se-assets":   MTDeviceSpeechEnhancer.shared.install(models: body["models"])
+        // BEL-469：端侧文档与截图版面分析（Egret-Medium CoreML W8A16 CPU_AND_GPU + XY-Cut++）。
+        case "doclayout-probe":  MTDeviceDocLayout.shared.probe(models: body["models"])
+        case "doclayout-assets": MTDeviceDocLayout.shared.install(models: body["models"])
+        case "doclayout-analyze":
+            let req = (body["req"] as? String) ?? ""
+            let dataUri = (body["dataUri"] as? String) ?? ""
+            let ocrLines = (body["lines"] as? [[String: Any]]) ?? []
+            MTDeviceDocLayout.shared.analyzeDataUrl(req: req, dataUrl: dataUri, ocrLines: ocrLines) { [weak self] res in
+                self?.emit(res)
+            }
         case "network":    emit(["type": "network", "kind": netKind])
         case "tts-speak":  if (body["backend"] as? String) == "system" { system.speak(body) } else { speech.speak(body) }
         case "tts-stop":   speech.stop(); system.stop()

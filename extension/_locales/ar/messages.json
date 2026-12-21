@@ -5282,5 +5282,32 @@
   },
   "chunk_wall_empty": {
     "message": "لا توجد عبارات خلال آخر 4 أسابيع بعد."
+  },
+  "doc_code_badge": {
+    "message": "شفرة · محفوظة كما هي"
+  },
+  "doc_formula_badge": {
+    "message": "معادلة · محفوظة كما هي"
+  },
+  "doc_translate_anyway": {
+    "message": "ترجمة على أي حال"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "تم تخطي {n} رأس/تذييل تلقائياً · إظهار"
+  },
+  "doc_hf_hide_pill": {
+    "message": "عرض {n} رأس/تذييل · إخفاء"
+  },
+  "quick_layout_protected": {
+    "message": "تم الترتيب محلياً وحماية {n} كتلة شفرة/معادلة دون ترجمة"
+  },
+  "doc_code_badge_on": {
+    "message": "شيفرة · تُرجمت عند الطلب"
+  },
+  "doc_formula_badge_on": {
+    "message": "معادلة · تُرجمت عند الطلب"
+  },
+  "doc_protected_unchanged": {
+    "message": "الأصل شيفرة أو رموز فقط ولا يحتاج إلى ترجمة"
   }
 }

@@ -132,7 +132,7 @@
     "P_E1_COMMENT": { "path": "app/native/speech-bridge.swift", "excerpt": "全 12 语纯自托管离线转写" },
     "P_E1_RESOLVE": { "path": "app/native/e1-sensevoice.swift", "excerpt": "final class MTSelfHostedTranscriber" },
     "P_E1_OS": { "path": "app/native/e1-sensevoice.swift", "excerpt": "原生下探至 iOS 16.4 / macOS 13.3" },
-    "P_VAD": { "path": "app/native/e1-sensevoice.swift", "excerpt": "MTDeviceVad.shared.accept(pcm, fallback: rms > vadLevel)" },
+    "P_VAD": { "path": "app/native/e1-sensevoice.swift", "excerpt": "MTDeviceVad.shared.accept(vadPcm, fallback: rms > vadLevel)" },
     "P_E1_VAD": { "path": "app/native/e1-sensevoice.swift", "excerpt": "static let armName = \"sil0.5_thr0.3_max8\"" },
     "P_LID": { "path": "src/app/listen-model.js", "excerpt": "lidEngine: s.lidEngine === 'whisper' ? 'whisper' : 'ecapa'" },
     "P_LID_FIX": { "path": "src/app/listen-model.js", "excerpt": "lidRewriteFix: s.lidRewriteFix !== false" },

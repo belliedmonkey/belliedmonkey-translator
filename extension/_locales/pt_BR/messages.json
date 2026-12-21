@@ -5282,5 +5282,32 @@
   },
   "chunk_wall_empty": {
     "message": "Nenhum chunk nas últimas 4 semanas. Organize alguns em Foco de hoje."
+  },
+  "doc_code_badge": {
+    "message": "Código · Mantido original"
+  },
+  "doc_formula_badge": {
+    "message": "Fórmula · Mantida original"
+  },
+  "doc_translate_anyway": {
+    "message": "Traduzir mesmo assim"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "{n} cabeçalho(s)/rodapé(s) ignorado(s) · Mostrar"
+  },
+  "doc_hf_hide_pill": {
+    "message": "Mostrando {n} cabeçalho(s)/rodapé(s) · Ocultar"
+  },
+  "quick_layout_protected": {
+    "message": "Ordenado no dispositivo; {n} bloco(s) de código/fórmula protegidos"
+  },
+  "doc_code_badge_on": {
+    "message": "Código · Traduzido sob demanda"
+  },
+  "doc_formula_badge_on": {
+    "message": "Fórmula · Traduzida sob demanda"
+  },
+  "doc_protected_unchanged": {
+    "message": "O original contém apenas código ou símbolos"
   }
 }

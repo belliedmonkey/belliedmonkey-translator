@@ -9,9 +9,9 @@ var NativeSpeech = (() => {
   const CHANNEL = 'mtSpeech';
 
   const PROTOCOL = {
-    toNative: ['stt-probe', 'stt-assets', 'hw-caps', 'asr-remove', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'vad-reset', 'turn-probe', 'turn-assets', 'network',
+    toNative: ['stt-probe', 'stt-assets', 'hw-caps', 'asr-remove', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'vad-reset', 'turn-probe', 'turn-assets', 'se-probe', 'se-assets', 'doclayout-probe', 'doclayout-assets', 'doclayout-analyze', 'network',
       'grok-stt-open', 'grok-stt-pcm', 'grok-stt-cut', 'grok-stt-close'],
-    fromNative: ['stt-state', 'hw-caps', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'vad-reset-done', 'turn-state', 'network',
+    fromNative: ['stt-state', 'hw-caps', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'vad-reset-done', 'turn-state', 'se-state', 'doclayout-state', 'doclayout-result', 'network',
       'grok-stt-event'],
   };
 
@@ -98,6 +98,14 @@ var NativeSpeech = (() => {
   // BEL-415B：端侧语义轮次检测（Smart Turn BM12，9.80 MB）；失败不阻塞听译。
   let turnProbe = { ok: false, reason: 'no-bridge' };
   let turnWaiters = [];
+  // BEL-470：端侧双分支流式语音降噪（GTCRN-2x C=32 v2，607 KB）；失败静默透传 Branch A Raw。
+  let denoiseProbe = { ok: false, reason: 'no-bridge' };
+  let denoiseWaiters = [];
+  // BEL-469：端侧文档与截图版面分析（Egret-Medium CoreML W8A16）；失败静默回退 1D 行序。
+  let docLayoutProbe = { ok: false, reason: 'no-bridge' };
+  let docLayoutWaiters = [];
+  const docLayoutAnalyzeWaiters = new Map();
+  let docLayoutReqSeq = 0;
   let netKind = 'unknown';
   let netWaiters = [];
   const netListeners = [];
@@ -212,6 +220,30 @@ var NativeSpeech = (() => {
     if (t === 'turn-state') {
       turnProbe = { ok: msg.state === 'ready', reason: msg.state === 'ready' ? '' : String(msg.reason || msg.state || 'assets') };
       wake(turnWaiters, turnProbe);
+      return;
+    }
+    if (t === 'se-state') {
+      denoiseProbe = { ok: msg.state === 'ready', reason: msg.state === 'ready' ? '' : String(msg.reason || msg.state || 'assets') };
+      wake(denoiseWaiters, denoiseProbe);
+      return;
+    }
+    if (t === 'doclayout-state') {
+      docLayoutProbe = { ok: msg.state === 'ready', reason: msg.state === 'ready' ? '' : String(msg.reason || msg.state || 'assets') };
+      wake(docLayoutWaiters, docLayoutProbe);
+      return;
+    }
+    if (t === 'doclayout-result') {
+      const req = String(msg.req || '');
+      const finish = docLayoutAnalyzeWaiters.get(req);
+      if (finish) {
+        docLayoutAnalyzeWaiters.delete(req);
+        finish({
+          ok: !!msg.ok,
+          reason: String(msg.reason || ''),
+          lines: Array.isArray(msg.lines) ? msg.lines : [],
+          blocks: Array.isArray(msg.blocks) ? msg.blocks : [],
+        });
+      }
       return;
     }
     if (t === 'lid-result' || t === 'lid-live') {
@@ -508,6 +540,81 @@ var NativeSpeech = (() => {
   }
   function turnResult() { return turnProbe; }
 
+  // ── 端侧双分支流式降噪（GTCRN-2x C=32 v2，BEL-470）──────────────────────────
+  function denoiseProbeRun(model) {
+    if (!available()) { denoiseProbe = { ok: false, reason: 'no-bridge' }; return Promise.resolve(denoiseProbe); }
+    return new Promise((resolve) => {
+      denoiseWaiters.push(resolve);
+      if (!post({ type: 'se-probe', models: [model] })) { denoiseProbe = { ok: false, reason: 'no-bridge' }; wake(denoiseWaiters, denoiseProbe); }
+    });
+  }
+  function ensureDenoise(model, onProgress) {
+    if (!available()) return Promise.reject({ reason: 'no-bridge' });
+    return new Promise((resolve, reject) => {
+      let failed = false, failReason = '';
+      const fn = (m) => {
+        if (m.kind !== 'denoise') return;
+        try { onProgress && onProgress(m); } catch (_) {}
+        if (m.state === 'failed') { failed = true; failReason = String(m.reason || 'download'); }
+      };
+      progressListeners.push(fn);
+      const finish = (r) => {
+        const i = progressListeners.indexOf(fn); if (i >= 0) progressListeners.splice(i, 1);
+        if (failed || !r.ok) reject({ reason: failed ? (failReason || 'download') : (r.reason || 'failed') }); else resolve(r);
+      };
+      denoiseWaiters.push(finish);
+      if (!post({ type: 'se-assets', models: [model] })) { const i = progressListeners.indexOf(fn); if (i >= 0) progressListeners.splice(i, 1); reject({ reason: 'no-bridge' }); }
+    });
+  }
+  function denoiseResult() { return denoiseProbe; }
+
+  // ── 端侧文档与截图版面分析（Egret-Medium CoreML + XY-Cut++，BEL-469）────────
+  function docLayoutProbeRun(model) {
+    if (!available()) { docLayoutProbe = { ok: false, reason: 'no-bridge' }; return Promise.resolve(docLayoutProbe); }
+    return new Promise((resolve) => {
+      docLayoutWaiters.push(resolve);
+      if (!post({ type: 'doclayout-probe', models: [model] })) { docLayoutProbe = { ok: false, reason: 'no-bridge' }; wake(docLayoutWaiters, docLayoutProbe); }
+    });
+  }
+  function ensureDocLayout(model, onProgress) {
+    if (!available()) return Promise.reject({ reason: 'no-bridge' });
+    return new Promise((resolve, reject) => {
+      let failed = false, failReason = '';
+      const fn = (m) => {
+        if (m.kind !== 'doclayout') return;
+        try { onProgress && onProgress(m); } catch (_) {}
+        if (m.state === 'failed') { failed = true; failReason = String(m.reason || 'download'); }
+      };
+      progressListeners.push(fn);
+      const finish = (r) => {
+        const i = progressListeners.indexOf(fn); if (i >= 0) progressListeners.splice(i, 1);
+        if (failed || !r.ok) reject({ reason: failed ? (failReason || 'download') : (r.reason || 'failed') }); else resolve(r);
+      };
+      docLayoutWaiters.push(finish);
+      if (!post({ type: 'doclayout-assets', models: [model] })) { const i = progressListeners.indexOf(fn); if (i >= 0) progressListeners.splice(i, 1); reject({ reason: 'no-bridge' }); }
+    });
+  }
+  function docLayoutResult() { return docLayoutProbe; }
+  function docLayoutAnalyze(dataUri, lines, timeoutMs) {
+    if (!available() || !dataUri) return Promise.resolve({ ok: false, reason: 'no-bridge', lines: [], blocks: [] });
+    return new Promise((resolve) => {
+      const req = 'dl-' + (++docLayoutReqSeq);
+      let settled = false;
+      const finish = (res) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        docLayoutAnalyzeWaiters.delete(req);
+        resolve(res);
+      };
+      const timer = setTimeout(() => finish({ ok: false, reason: 'timeout', lines: [], blocks: [] }), Number(timeoutMs) > 0 ? Number(timeoutMs) : 45000);
+      docLayoutAnalyzeWaiters.set(req, finish);
+      const msg = { type: 'doclayout-analyze', req, dataUri: String(dataUri) };
+      if (Array.isArray(lines) && lines.length) msg.lines = lines;
+      if (!post(msg)) finish({ ok: false, reason: 'no-bridge', lines: [], blocks: [] });
+    });
+  }
+
   // 蜂窝 / Wi-Fi（改稿 F）。桥不在时退回 navigator.connection；探不到就报 unknown，不拦下载。
   function networkKind() {
     try {
@@ -645,5 +752,7 @@ var NativeSpeech = (() => {
   return { CHANNEL, PROTOCOL, available, probe, probeResult, probeUrl, supportedLocales, hwCaps, hwCapsResult, removeAsrPack, ensureAssets, sttOpen, ttsProbe: ttsProbeRun, invalidateTtsProbe, ttsLangs, systemVoice, speak, stop, _fromNative, diagAudio,
     lidProbe: lidProbeRun, ensureLid, onLid, lidLatest, lidResult, lidPause, vadProbe: vadProbeRun, ensureVad, vadResult, resetVad,
     turnProbe: turnProbeRun, ensureTurn, turnResult,
+    denoiseProbe: denoiseProbeRun, ensureDenoise, denoiseResult,
+    docLayoutProbe: docLayoutProbeRun, ensureDocLayout, docLayoutResult, docLayoutAnalyze,
     networkKind, onNetwork };
 })();

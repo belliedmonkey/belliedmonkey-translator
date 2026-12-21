@@ -5282,5 +5282,32 @@
   },
   "chunk_wall_empty": {
     "message": "За последние 4 недели нет чанков. Сначала отметьте их в «Фокусе дня»."
+  },
+  "doc_code_badge": {
+    "message": "Код · Без перевода"
+  },
+  "doc_formula_badge": {
+    "message": "Формула · Без перевода"
+  },
+  "doc_translate_anyway": {
+    "message": "Всё равно перевести"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "Пропущено колонтитулов: {n} · Показать"
+  },
+  "doc_hf_hide_pill": {
+    "message": "Показано колонтитулов: {n} · Скрыть"
+  },
+  "quick_layout_protected": {
+    "message": "Упорядочено локально; защищено блоков кода/формул: {n}"
+  },
+  "doc_code_badge_on": {
+    "message": "Код · Переведено по запросу"
+  },
+  "doc_formula_badge_on": {
+    "message": "Формула · Переведено по запросу"
+  },
+  "doc_protected_unchanged": {
+    "message": "Исходный блок состоит только из кода или символов"
   }
 }

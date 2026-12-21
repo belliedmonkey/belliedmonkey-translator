@@ -600,6 +600,8 @@ const BLOCKS = [
   { name: 'mt-speech-bridge', src: 'speech-bridge.swift', label: 'speech bridge' },
   // BEL-415B：端侧全 12 语语义轮次检测控制器（domain-design §2.4 Rule 11）；紧跟 speech-bridge。
   { name: 'mt-smart-turn', src: 'smart-turn.swift', label: 'smart turn 12lang eot' },
+  // BEL-470：端侧双分支流式语音降噪（GTCRN-2x C=32 v2，607 KB MIT，OA alpha=0.75 仅喂 VAD + Smart Turn）。
+  { name: 'mt-denoise-gtcrn', src: 'denoise-gtcrn.swift', label: 'denoise gtcrn dual-branch' },
   // BEL-19 E1 SenseVoice VAD（SPEC-E1）：RecognizerFactory + B1 臂；紧跟 speech-bridge。
   { name: 'mt-e1-sensevoice', src: 'e1-sensevoice.swift', label: 'e1 sensevoice vad' },
   // BEL-413 Wave 1.2B Pack B Whisper 12-Lang（domain-design §2.4 Rule 9/12）：与其它离线 ASR 互斥驻留内存。
@@ -630,6 +632,8 @@ const BLOCKS = [
   { name: 'mt-services', src: 'services.swift', label: 'services' },
   // 增强取词（M-5）：替用户按一次 ⌘C、读到后把剪贴板原样写回。默认关，要 PostEvent 权限。
   { name: 'mt-capture', src: 'capture.swift', label: 'capture' },
+  // BEL-469：端侧文档与截图版面分析（Docling Egret-Medium CoreML W8A16 CPU_AND_GPU + XY-Cut++，iOS & macOS）。
+  { name: 'mt-doc-layout', src: 'doc-layout.swift', label: 'doc layout egret coreml + xy-cut++' },
   // 截图翻译（M-6）：框选层 + ScreenCaptureKit 区域截图 + 本机 Vision 识别。截图不落盘、不离开设备。
   { name: 'mt-screen-ocr', src: 'screen-ocr.swift', label: 'screen ocr' },
   // 登录时启动（SMAppService，默认关）+ 两个系统设置页的直达（M-7）。

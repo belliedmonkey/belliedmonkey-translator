@@ -5115,5 +5115,32 @@
   },
   "chunk_wall_empty": {
     "message": "पिछले 4 सप्ताह में कोई चंक नहीं है। पहले आज के फ़ोकस में चुनें।"
+  },
+  "doc_code_badge": {
+    "message": "कोड · मूल रूप में"
+  },
+  "doc_formula_badge": {
+    "message": "सूत्र · मूल रूप में"
+  },
+  "doc_translate_anyway": {
+    "message": "फिर भी अनुवाद करें"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "{n} हेडर/फ़ुटर स्वतः छोड़े गए · दिखाएँ"
+  },
+  "doc_hf_hide_pill": {
+    "message": "{n} हेडर/फ़ुटर दिखाई दे रहे हैं · छिपाएँ"
+  },
+  "quick_layout_protected": {
+    "message": "डिवाइस पर व्यवस्थित; {n} कोड/सूत्र ब्लॉक अनुवाद से सुरक्षित"
+  },
+  "doc_code_badge_on": {
+    "message": "कोड · अनुरोध पर अनुवादित"
+  },
+  "doc_formula_badge_on": {
+    "message": "सूत्र · अनुरोध पर अनुवादित"
+  },
+  "doc_protected_unchanged": {
+    "message": "मूल केवल कोड या प्रतीक है, अनुवाद आवश्यक नहीं"
   }
 }

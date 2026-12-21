@@ -51,8 +51,8 @@ describe('ModelSources.run —— 用户口述的五种情形', () => {
     deepEq(store.data.deviceModelSources.china, { 'piper-zh.zip': 'https://srv/piper-zh.zip', 'piper-en.zip': 'https://srv/piper-en.zip' });
     ok(!JSON.stringify(store.data).includes('https://alt/'), '备用地址不进缓存');
     // 2026-10-08：kind 从只管 tts 放开到 tts + lid（语种识别包走同一套查表）
-    // BEL-328：再把 vad 加进同一张表；BEL-415B / BEL-451：再纳管 turn 与自托管 asr 包
-    ok(/kind=in\.\(tts,lid,vad,turn,asr\)&flavor=eq\.china&active=is\.true/.test(calls.lastUrl), calls.lastUrl);
+    // BEL-328 / BEL-415B / BEL-451 / BEL-469 / BEL-470：全部纳管同一张表
+    ok(/kind=in\.\(tts,lid,vad,turn,asr,denoise,doclayout\)&flavor=eq\.china&active=is\.true/.test(calls.lastUrl), calls.lastUrl);
   });
   test('② 有缓存 ⇒ 先探；可用直接下，不问服务器', async () => {
     const cache = { 'piper-zh.zip': 'https://cached/piper-zh.zip', 'piper-en.zip': 'https://cached/piper-en.zip' };

@@ -5283,5 +5283,32 @@
   },
   "chunk_wall_empty": {
     "message": "最近 4 週還沒有歸類的語塊。先在「今日精練」挑選並標註幾句語塊，獨白牆會自動彙整。"
+  },
+  "doc_code_badge": {
+    "message": "程式碼 · 原樣保留"
+  },
+  "doc_formula_badge": {
+    "message": "公式 · 原樣保留"
+  },
+  "doc_translate_anyway": {
+    "message": "仍要翻譯"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "已自動略過 {n} 處頁首/頁尾 · 顯示"
+  },
+  "doc_hf_hide_pill": {
+    "message": "已顯示 {n} 處頁首/頁尾 · 隱藏"
+  },
+  "quick_layout_protected": {
+    "message": "已依端側版面排序，自動保護 {n} 處程式碼/公式區塊（不送翻譯）"
+  },
+  "doc_code_badge_on": {
+    "message": "程式碼 · 已按需翻譯"
+  },
+  "doc_formula_badge_on": {
+    "message": "公式 · 已按需翻譯"
+  },
+  "doc_protected_unchanged": {
+    "message": "原文全為程式碼/符號，無需翻譯"
   }
 }

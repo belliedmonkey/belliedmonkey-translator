@@ -253,7 +253,7 @@ var DocExport = (() => {
       nodes = DocCore.viewNodes(blocks, units);
     } else {
       nodes = blocks.map((b, i) => {
-        if (b && b.kind === 'code') return { type: 'code', text: b.text || '', lang: b.lang || '', region: b.region || 'body' };
+        if (b && (b.kind === 'code' || b.kind === 'formula')) return { type: b.kind, text: b.text || '', lang: b.lang || '', region: b.region || 'body' };
         if (b && b.kind === 'table') {
           return {
             type: 'table',
@@ -544,7 +544,7 @@ var DocExport = (() => {
         seenRegion = region;
         if (node.type === 'table') {
           body.push(docxTable(node, mode, labels));
-        } else if (node.type === 'code') {
+        } else if (node.type === 'code' || node.type === 'formula') {
           body.push(docxCodeBlock(node.text));
         } else if (node.type === 'list') {
           for (const it of flattenListItems(node.items)) {
@@ -786,7 +786,7 @@ var DocExport = (() => {
           seenRegion = region;
           if (node.type === 'table') {
             parts.push(htmlTable(node, mode, labels, false));
-          } else if (node.type === 'code') {
+          } else if (node.type === 'code' || node.type === 'formula') {
             parts.push('<pre class="mt-exp-code"><code>' + escHtml(node.text || '') + '</code></pre>');
           } else if (node.type === 'list') {
             parts.push(htmlList(node.items, mode, labels));

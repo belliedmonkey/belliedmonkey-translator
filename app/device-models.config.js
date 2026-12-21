@@ -406,4 +406,71 @@ function mtDeviceQwen3AsrFor(flavor) {
   });
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor };
+// ── BEL-470：端侧双分支流式语音降噪（GTCRN-2x C=32 v2，607 KB MIT）─────────────────
+// 仅喂 Silero VAD v5 与 Smart Turn BM12（OA alpha=0.75，0-sample lag）；Branch A 原始 PCM 原样喂 ASR 与 ECAPA LID。
+// 缺包 / 加载失败 / iOS 内存告警驱逐时零开销透传 Branch A Raw，绝不阻塞听译启动。
+var MT_DEVICE_DENOISE = {
+  kind: 'denoise',
+  dir: 'gtcrn-se',
+  model: 'gtcrn_clean_c32_v2.onnx',
+  oaAlpha: 0.75,
+  files: [{
+    path: 'gtcrn_clean_c32_v2.onnx',
+    size: 607417,
+    sha256: 'fabf638ac064f036181a77c596e1e90874a5ac7d83a8d69959a6e594e17ccc27',
+    url: {
+      global: MT_MODEL_RELAY_GLOBAL + 'gtcrn_clean_c32_v2.onnx',
+      china: MT_MODEL_RELAY + 'gtcrn_clean_c32_v2.onnx',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'gtcrn_clean_c32_v2.onnx?src=other',
+      china: MT_MODEL_RELAY + 'gtcrn_clean_c32_v2.onnx?src=other',
+    },
+  }],
+};
+
+function mtDeviceDenoiseFor(flavor) {
+  const f = flavor === 'china' ? 'china' : 'global';
+  return Object.assign({}, MT_DEVICE_DENOISE, {
+    files: MT_DEVICE_DENOISE.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
+  });
+}
+
+// ── BEL-469：端侧文档与截图版面分析（Docling Egret-Medium CoreML W8A16 + XY-Cut++）──
+// 仅宿主 App 离线运行（CPU_AND_GPU、零像素出设备、零落盘）；缺包或浏览器扩展侧静默回退既有 1D 行序。
+var MT_DEVICE_DOCLAYOUT = {
+  kind: 'doclayout',
+  dir: 'doclayout-egret-medium',
+  model: 'egret_medium_w8a16_linear.mlmodelc',
+  labels: 'labels.json',
+  inputSize: 640,
+  headerFooterMargin: 0.115,
+  files: [{
+    path: 'doclayout-egret-medium-w8a16-bel469-v1.zip',
+    size: 17153228,
+    sha256: 'ec973f320c1390b9c3a7383b36a7b44a6da2061f93e9d8af0f4cab175aa95b11',
+    url: {
+      global: MT_MODEL_RELAY_GLOBAL + 'doclayout-egret-medium-w8a16-bel469-v1.zip',
+      china: MT_MODEL_RELAY + 'doclayout-egret-medium-w8a16-bel469-v1.zip',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'doclayout-egret-medium-w8a16-bel469-v1.zip?src=other',
+      china: MT_MODEL_RELAY + 'doclayout-egret-medium-w8a16-bel469-v1.zip?src=other',
+    },
+  }],
+};
+
+function mtDeviceDocLayoutFor(flavor) {
+  const f = flavor === 'china' ? 'china' : 'global';
+  return Object.assign({}, MT_DEVICE_DOCLAYOUT, {
+    files: MT_DEVICE_DOCLAYOUT.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
+  });
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_DEVICE_TTS_MODELS, mtDeviceTtsModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor, MT_DEVICE_DENOISE, mtDeviceDenoiseFor, MT_DEVICE_DOCLAYOUT, mtDeviceDocLayoutFor };
