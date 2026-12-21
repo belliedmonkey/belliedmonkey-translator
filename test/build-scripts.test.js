@@ -1634,7 +1634,8 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
   const e1Swift = fs.readFileSync(path.join(R, 'app', 'native', 'e1-sensevoice.swift'), 'utf8');
   const denoiseSwift = fs.readFileSync(path.join(R, 'app', 'native', 'denoise-gtcrn.swift'), 'utf8');
   const docLayoutSwift = fs.readFileSync(path.join(R, 'app', 'native', 'doc-layout.swift'), 'utf8');
-  test('native-speech.js 的 PROTOCOL 与 speech-bridge.swift + e1-sensevoice.swift + denoise-gtcrn.swift + doc-layout.swift 逐字对表', () => mirror('native-speech.js', tpl + '\n' + e1Swift + '\n' + denoiseSwift + '\n' + docLayoutSwift));
+  const punctSwift = fs.readFileSync(path.join(R, 'app', 'native', 'punct-seg.swift'), 'utf8');
+  test('native-speech.js 的 PROTOCOL 与 speech-bridge.swift + e1-sensevoice.swift + denoise-gtcrn.swift + doc-layout.swift + punct-seg.swift 逐字对表', () => mirror('native-speech.js', tpl + '\n' + e1Swift + '\n' + denoiseSwift + '\n' + docLayoutSwift + '\n' + punctSwift));
   test('native-audio.js 的 PROTOCOL 与 audio-bridge.swift 逐字对表', () => mirror('native-audio.js', audio));
 
   test('AVAudioSession only ever appears inside #if os(iOS)', () => {
@@ -1738,7 +1739,7 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       '"speech.msg"', '"speech.sttProbe"', '"speech.ttsProbe"', '"speech.ttsSpeak"', '"device:"', '"system:"',
       // BEL-415B Smart Turn
       '"turn-probe"', '"turn-assets"', '"turn-state"', '"turn"',
-      // BEL-470 双分支流式降噪 & BEL-469 端侧版面分析
+      // BEL-470 双分支流式降噪、BEL-469 端侧版面分析与 BEL-472 端侧标点切分器
       '"se-probe"', '"se-assets"', '"se-state"', '"denoise"', '"mt-denoise"',
       '"doclayout-probe"', '"doclayout-assets"', '"doclayout-analyze"', '"doclayout-state"', '"doclayout-result"', '"doclayout"', '"mt-doclayout"', '"dataUri"', '"lines"',
       // BEL-471 v2 端侧 TTS 分层升级协议（Apple 系统档位检测 + 官方设置跳转 + 设备能力 + 单包管理）
@@ -1749,7 +1750,9 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       '"systemTiers"', '"tier"', '"premium"', '"enhanced"', '"compact"', '"identifier"', '"language"',
       '"ttsCapabilities"', '"platform"', '"ramGB"', '"isAppleSilicon"', '"osMajor"', '"recommendSystemTts"',
       '"supportsMacFlagshipTts"', '"flagshipBundleReady"', '"macFlagshipReason"', '"macos"', '"not_macos"', '"intel_mac"', '"ram_below_16gb"', '"os_below_14"',
-      '"installedPacks"', '"bytes"', '"optional"', '"qwen3_mlx"', '".bin"']);
+      '"installedPacks"', '"bytes"', '"optional"', '"qwen3_mlx"', '".bin"',
+      // BEL-472 端侧标点与语义断句协议
+      '"punct-probe"', '"punct-assets"', '"punct-segment"', '"punct-state"', '"punct-result"', '"punct"', '"mt-punct"', '"flush"']);
     for (const lit of strings) ok(allowed.has(lit), `原生侧出现了非协议字符串（可能是文案）：${lit}`);
   });
 

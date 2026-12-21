@@ -167,6 +167,20 @@
       "default": { "china": "cn", "global": "intl" },
       "other": { "china": "intl", "global": "cn" },
       "response": "302"
+    },
+    "punct-12lang-6l-v2-int8-bel472.zip": {
+      "kind": "punct",
+      "handle": "/models/punct-12lang-6l-v2-int8-bel472.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
+    "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel473-v51.zip": {
+      "kind": "sensevoice",
+      "handle": "/models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel473-v51.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
     }
   }
 }

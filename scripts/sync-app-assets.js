@@ -638,6 +638,8 @@ const BLOCKS = [
   { name: 'mt-capture', src: 'capture.swift', label: 'capture' },
   // BEL-469：端侧文档与截图版面分析（Docling Egret-Medium CoreML W8A16 CPU_AND_GPU + XY-Cut++，iOS & macOS）。
   { name: 'mt-doc-layout', src: 'doc-layout.swift', label: 'doc layout egret coreml + xy-cut++' },
+  // BEL-472：端侧 12+1 语流式标点与边界切分器 v2（MiniLMv2-6L INT8 ONNX + 零字符改写守恒，iOS & macOS）。
+  { name: 'mt-punct-seg', src: 'punct-seg.swift', label: 'punct segmenter 12lang v2' },
   // 截图翻译（M-6）：框选层 + ScreenCaptureKit 区域截图 + 本机 Vision 识别。截图不落盘、不离开设备。
   { name: 'mt-screen-ocr', src: 'screen-ocr.swift', label: 'screen ocr' },
   // 登录时启动（SMAppService，默认关）+ 两个系统设置页的直达（M-7）。

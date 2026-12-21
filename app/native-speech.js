@@ -9,9 +9,9 @@ var NativeSpeech = (() => {
   const CHANNEL = 'mtSpeech';
 
   const PROTOCOL = {
-    toNative: ['stt-probe', 'stt-assets', 'hw-caps', 'asr-remove', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'tts-open-system-voices', 'tts-remove', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'vad-reset', 'turn-probe', 'turn-assets', 'se-probe', 'se-assets', 'doclayout-probe', 'doclayout-assets', 'doclayout-analyze', 'network',
+    toNative: ['stt-probe', 'stt-assets', 'hw-caps', 'asr-remove', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'tts-open-system-voices', 'tts-remove', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'vad-reset', 'turn-probe', 'turn-assets', 'se-probe', 'se-assets', 'doclayout-probe', 'doclayout-assets', 'doclayout-analyze', 'punct-probe', 'punct-assets', 'punct-segment', 'network',
       'grok-stt-open', 'grok-stt-pcm', 'grok-stt-cut', 'grok-stt-close'],
-    fromNative: ['stt-state', 'hw-caps', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'tts-system-voices-open', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'vad-reset-done', 'turn-state', 'se-state', 'doclayout-state', 'doclayout-result', 'network',
+    fromNative: ['stt-state', 'hw-caps', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'tts-system-voices-open', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'vad-reset-done', 'turn-state', 'se-state', 'doclayout-state', 'doclayout-result', 'punct-state', 'punct-result', 'network',
       'grok-stt-event'],
   };
 
@@ -108,6 +108,11 @@ var NativeSpeech = (() => {
   let docLayoutWaiters = [];
   const docLayoutAnalyzeWaiters = new Map();
   let docLayoutReqSeq = 0;
+  // BEL-472：端侧 12+1 语流式标点与边界切分器 v2（零字符改写）；不可用/逐出时静默回退 streamCutter。
+  let punctProbe = { ok: false, reason: 'no-bridge' };
+  let punctWaiters = [];
+  const punctSegmentWaiters = new Map();
+  let punctReqSeq = 0;
   let netKind = 'unknown';
   let netWaiters = [];
   const netListeners = [];
@@ -244,6 +249,28 @@ var NativeSpeech = (() => {
           reason: String(msg.reason || ''),
           lines: Array.isArray(msg.lines) ? msg.lines : [],
           blocks: Array.isArray(msg.blocks) ? msg.blocks : [],
+        });
+      }
+      return;
+    }
+    if (t === 'punct-state') {
+      punctProbe = { ok: msg.state === 'ready', reason: msg.state === 'ready' ? '' : String(msg.reason || msg.state || 'assets') };
+      wake(punctWaiters, punctProbe);
+      return;
+    }
+    if (t === 'punct-result') {
+      const req = String(msg.req || '');
+      const finish = punctSegmentWaiters.get(req);
+      if (finish) {
+        punctSegmentWaiters.delete(req);
+        finish({
+          ok: !!msg.ok,
+          reason: String(msg.reason || ''),
+          segments: Array.isArray(msg.segments) ? msg.segments : [],
+          tail: typeof msg.tail === 'string' ? msg.tail : '',
+          holdTail: !!msg.holdTail,
+          tailHoldProb: typeof msg.tailHoldProb === 'number' ? msg.tailHoldProb : 0,
+          elapsedMs: typeof msg.elapsedMs === 'number' ? msg.elapsedMs : 0,
         });
       }
       return;
@@ -643,6 +670,57 @@ var NativeSpeech = (() => {
     });
   }
 
+  // ── 端侧 12+1 语流式标点与边界切分器 v2（BEL-472，零改写，缺包/逐出静默回落 streamCutter）──
+  function punctDefaultEnabledForTier(tier) {
+    return tier === 'high_spec' || tier === 'desktop_pro';
+  }
+  function punctProbeRun(model) {
+    if (!available()) { punctProbe = { ok: false, reason: 'no-bridge' }; return Promise.resolve(punctProbe); }
+    return new Promise((resolve) => {
+      punctWaiters.push(resolve);
+      if (!post({ type: 'punct-probe', models: [model] })) { punctProbe = { ok: false, reason: 'no-bridge' }; wake(punctWaiters, punctProbe); }
+    });
+  }
+  function ensurePunct(model, onProgress) {
+    if (!available()) return Promise.reject({ reason: 'no-bridge' });
+    return new Promise((resolve, reject) => {
+      let failed = false, failReason = '';
+      const fn = (m) => {
+        if (m.kind !== 'punct') return;
+        try { onProgress && onProgress(m); } catch (_) {}
+        if (m.state === 'failed') { failed = true; failReason = String(m.reason || 'download'); }
+      };
+      progressListeners.push(fn);
+      const finish = (r) => {
+        const i = progressListeners.indexOf(fn); if (i >= 0) progressListeners.splice(i, 1);
+        if (failed || !r.ok) reject({ reason: failed ? (failReason || 'download') : (r.reason || 'failed') }); else resolve(r);
+      };
+      punctWaiters.push(finish);
+      if (!post({ type: 'punct-assets', models: [model] })) { const i = progressListeners.indexOf(fn); if (i >= 0) progressListeners.splice(i, 1); reject({ reason: 'no-bridge' }); }
+    });
+  }
+  function punctResult() { return punctProbe; }
+  function punctSegment(text, opts) {
+    const o = opts || {};
+    if (!available() || !text) return Promise.resolve({ ok: false, reason: 'no-bridge', segments: [], tail: '', holdTail: false, tailHoldProb: 0, elapsedMs: 0 });
+    return new Promise((resolve) => {
+      const req = 'pt-' + (++punctReqSeq);
+      let settled = false;
+      const finish = (res) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        punctSegmentWaiters.delete(req);
+        resolve(res);
+      };
+      const ms = Number(o.timeoutMs) > 0 ? Number(o.timeoutMs) : 500;
+      const timer = setTimeout(() => finish({ ok: false, reason: 'timeout', segments: [], tail: '', holdTail: false, tailHoldProb: 0, elapsedMs: ms }), ms);
+      punctSegmentWaiters.set(req, finish);
+      const msg = { type: 'punct-segment', req, text: String(text), lang: String(o.lang || 'en'), flush: !!o.flush };
+      if (!post(msg)) finish({ ok: false, reason: 'no-bridge', segments: [], tail: '', holdTail: false, tailHoldProb: 0, elapsedMs: 0 });
+    });
+  }
+
   // 蜂窝 / Wi-Fi（改稿 F）。桥不在时退回 navigator.connection；探不到就报 unknown，不拦下载。
   function networkKind() {
     try {
@@ -826,5 +904,6 @@ var NativeSpeech = (() => {
     turnProbe: turnProbeRun, ensureTurn, turnResult,
     denoiseProbe: denoiseProbeRun, ensureDenoise, denoiseResult,
     docLayoutProbe: docLayoutProbeRun, ensureDocLayout, docLayoutResult, docLayoutAnalyze,
+    punctProbe: punctProbeRun, ensurePunct, punctResult, punctSegment, punctDefaultEnabledForTier,
     networkKind, onNetwork };
 })();

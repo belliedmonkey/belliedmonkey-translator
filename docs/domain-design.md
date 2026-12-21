@@ -738,6 +738,78 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
       `4.81%`). It MUST NOT run ahead of `SenseVoice` or `ECAPA` (whose acoustic training assumes
       un-normalized level cues).
 
+14. **Pack A `SenseVoice-Small v5.1` Promotion Contract — Silence-Hallucination & Code-Switching Upgrade (`BEL-473` · 人类批准试行 2026-12-21 / D1 + D4 Phase 1).**
+    Designates `SenseVoice-Small v5.1` (`239.2 MB` QUInt8 `model.int8.onnx` + byte-identical
+    `tokens.txt`, commercial-clean MIT-IR + dynamic babble + batch-fraction normalized CTC)
+    as the sole replacement candidate superseding `BEL-461 v5` for **Pack A (`MT_DEVICE_SENSEVOICE`)**,
+    with zero binary upgrade, zero disk delta, and zero steady-RAM increase (`321.8 MiB` steady,
+    `607–631 MiB` peak, `+0.02 MiB` over 120 runs, `45×` RT on `SherpaOnnxC 1.13.8`):
+    - **Audio Topology Invariant:** remains strictly on **Branch A Raw** (Rule 13); MUST NOT
+      receive GTCRN-enhanced audio or Pre-Parakeet Gated AGC.
+    - **Promotion Gate (Physical iPhone A/B Required Before Mirror Cutover):**
+      - Offline trade-off accepted for trial: eliminates `v4`'s deterministic `0/20` (`0/5` Mac)
+        silence hallucinations (`→ 20/20` & `5/5 <|nospeech|>`) and improves `ASCEND(auto)`
+        code-switching by `-2.71 / -3.60 pp` (`vol58/vol38`) and native `CONV12 vol38_quiet`
+        to `11.95%` (vs `v4 14.47%`), in exchange for `+0.94–0.98 pp` synthetic `FLEURS`
+        `noise5db/vol38` gap (mainly `ko +1.46 pp`, `en vol38 +1.60 pp`; `zh` within
+        `+0.30–0.43 pp`) and `< 1 s` ultra-low-SNR `<|nospeech|>` sensitivity.
+      - Before updating `app/device-models.config.js` or production mirrors, `v5.1` MUST pass a
+        paired physical iPhone speaker-playback + room-silence A/B (`v4` vs `v5.1`, `verify-app`
+        A/V audit). If `ko`/`en` quiet-speech drop is perceptible on real hardware, spin `v5.2`
+        (`ko` sampling boost + `nospeechWeight 3.5 → 2.0`); otherwise roll out smoothly via
+        hosted mirrors → dual-domain 302 relay verify → `.installed-<sha256>` replacement.
+
+15. **On-Device 12+1 Language Streaming Punctuation & Boundary Segmenter (`BEL-472` · 人类批准试行 2026-12-21 / D2 + D4 Phase 2).**
+    Adds an optional, deterministic, local post-ASR punctuation and sentence-boundary model
+    (`punct_12lang_6l_v2_int8.onnx` `26.81 MiB` + `42k` `vocab.tsv` `1.02 MiB`, `MIT` backbone,
+    `opset 17 / ir 8`) running on the already-vendored `onnxruntime.framework 1.28.2` (`2T`,
+    `L=64` P50 `4.47 ms`, `~78.7 MiB` single-session Peak Footprint, `+0.00 MiB` 50-run leak,
+    pure Swift `SPUnigramTokenizer` `100%` bit-exact with Python across all 130 stress cases):
+    - **Zero-Rewrite & Character-Conservation Law (Hard Invariant):** the segmenter is a pure
+      boundary/punctuation annotator, NEVER a text rewriter or ASR corrector. Non-punctuation
+      characters MUST survive byte-for-byte in exact input order (`0%` entity mutation, Thai
+      `\p{M}` combining marks unbroken, zero Western `.` injected into Thai).
+    - **Scope & Fallback (`§2.9` Boundary Preserved):** attaches strictly downstream of host-app
+      ASR text and upstream of translation in Listen / Live Subtitles (never webpage / YouTube /
+      Podcast / Document / CLI). When uninstalled, disabled, or evicted under iOS
+      `didReceiveMemoryWarningNotification`, execution falls back transparently to existing
+      `listen-core.js` `streamCutter` with zero startup blocking.
+    - **Hardware Tiering & Memory Discipline:** registered under `MT_DEVICE_PUNCT` (dual-domain
+      relays + SHA-256 + `MTStreamArchive`, zero China brand hits). Default enablement is gated
+      by hardware tier (`high_spec` `≥ 8 GB` & `desktop_pro` default-on first; `standard` 6 GB
+      iOS gated behind memory-warning eviction and a 30-min physical iPhone Jetsam soak unless
+      explicitly authorized for all tiers). Optional `v2.1` weight calibration (`NO_SPLIT_ABBR`
+      `8.0 → 4.0`, `QMARK` `10.0 → 6.5`) may swap transparently via `.installed-<sha256>`.
+
+16. **On-Device Low-Volume Speaker Verification & Online Diarization (`CAM++ v2`, `BEL-474` · 人类批准试行 2026-12-21 / D3 + D4 Phase 3).**
+    Introduces an optional, opt-in local speaker-embedding engine (`campplus_zh_en_lowvol_v2`,
+    `Apache-2.0` + `CC-BY-4.0 / CC0-1.0 / MIT`, mobile default `int8_sel_w8a32` `8.99 MB` /
+    `94.44 MiB` peak `phys_footprint` / `75.67 MiB` steady / `0.00 MiB` 50-run leak / `3.0s` P50
+    `29.53 ms`; optional desktop lossless reference `w16a32` `14.59 MB`) reusing vendored
+    `SherpaOnnxC.framework 1.13.8` (`SherpaOnnxSpeakerEmbeddingExtractor` + `Manager`, zero new
+    binaries):
+    - **Biometric Privacy Red Line (Non-Negotiable):**
+      - Online diarization embeddings (`192-dim float32`) live **strictly in volatile RAM** for
+        the active session and are zeroed/released immediately on session stop; they are NEVER
+        written to disk, IndexedDB, SQLite, Supabase, telemetry, diagnostics, or `LearnStore`.
+      - Optional self-voice suppression enrollment (`3 s` reference voiceprint) is **off by
+        default / explicit opt-in**, stored solely in local device sandbox (excluded from cloud
+        & iCloud sync), deletable in one tap, and NEVER transmitted over any network. Privacy
+        disclosure (`docs/release-checklist.md` §2) MUST ship in the same version.
+    - **Audio Input & Mandatory `≥ 2.5–3.0 s` Window Guard:** consumes **Branch A Raw** 16 kHz
+      PCM (never GTCRN-enhanced audio). New speaker cluster creation and centroid updates MUST
+      enforce a hard **`≥ 2.5–3.0 s` active speech duration floor** (empirically required
+      because `1.5 s` fragments incur `70%` EN `vol38` over-splitting and `+0.80–0.94 pp` ZH EER
+      regression); shorter bursts `< 2.5 s` accumulate via rolling ring buffer or inherit the
+      active speaker without spawning new clusters.
+    - **Additive `stt-final` Contract & Collector Isolation:** `stt-final` MAY include optional
+      session-scoped fields `speakerId?: string` (`"self" | "spk_1" | ...`, reset every session)
+      and `speakerConf?: number` (`[0, 1]`). Omitted whenever disabled, uninstalled, memory-evicted,
+      or below window/confidence floor. Collector (§9.1) MUST ignore `speakerId` / `speakerConf`.
+    - **Staged Rollout & Jetsam Budget:** off by default (`opt-in`) on initial rollout; gated on
+      physical iPhone + Mac real-room playback A/V audit and 6 GB Jetsam coexistence check
+      (`SenseVoice + VAD + Smart Turn + ECAPA + GTCRN + CAM++` + memory-warning eviction).
+
 ### 2.5 文档翻译 — uploaded documents, one page at a time (核心约束 — do not break)
 
 Added 2026-09-11 (第九期, `docs/learning-design.md` §9.7). The user asked for PDF /
@@ -1089,6 +1161,7 @@ Added 2026-12-01（BEL-20）。可对表文本是 [`docs/cascade-segment-contrac
 2. **一条会话只选一次路。** 模型断句，或旧路的标点 / 空闲缓冲。字幕模式留在旧路，不在本契约的交付范围内。
 3. **交付段回溯识别音频。** 整数毫秒区间加 `range_quality`，或者显式 `range_unavailable`。不把墙钟当成音频钟。学习草稿 `draftFor` 不抄这个区间；capture 仍是汇，不是源。
 4. **效果门本拍不标绿。** 重复、丢句首、切坏、降级率、时延要先在开工基线 `9a9cad9bf3375fdb0a7456a11d92609f100cd4b0` 上有读数。BEL-91 的研究数字不是现网门，也不接进产品。
+5. **与 §2.4 规则 15（端侧 12+1 语标点切分器 `BEL-472` · 人类批准试行 2026-12-21）的关系。** 端侧零改写标点切分器作为本地确定性后处理器承接「无标点 / 长连说」流式转写分句，严格遵守「一条会话只选一次路」「零字符改写」「不可用时静默回落 `streamCutter`」与「学习层仍是汇、不抄内部音频区间」四条不变量。
 
 ## 3. Generality — DomSegmenter uses only standard HTML semantics
 

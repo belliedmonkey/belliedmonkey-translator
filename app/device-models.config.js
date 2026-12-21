@@ -372,10 +372,11 @@ function mtDeviceVadFor(flavor) {
 // 只在臂 `e1_b1` 且会话 zh 路需要定稿时触发下载（对齐「仅 SV 组下」）。
 // 走自家双域中继（global=api.belliedmonkey.cc，china=api.belliedmonkey.com）+ `?src=other` 备源；
 // 中国版 url/urlAlt **不得**直连境外模型托管（只许中继）。
-// BEL-413 Wave 1.2A v4（2026-12-18）：冻结 Stage-2（76.0M）+ 对齐无关 CTC 声学微调（FunASR-Model-License-1.1
-// 基座 + AISHELL-1 Apache-2.0 + FLEURS/LibriSpeech CC-BY-4.0 + CV17 CC0-1.0）；实体 iPhone 14 Pro 实测
-// vol 58 ZH CER 21.88%→12.50%（-9.38pp），vol 38 ZH CER 13.54%→10.42% / EN WER 23.81%→11.11%（-12.70pp），0 回退。
-// 老版本客户端安装戳含旧 sha256，升级后自动后台拉取新包并原子换入；未装完前仍回退 SA。
+// BEL-473 Wave 3 Tier 2 v5.1（2026-12-21）：Pack A SenseVoice-Small 低音量微调晋升包（FunASR-Model-License-1.1
+// 基座 + AISHELL-1 Apache-2.0 + FLEURS/LibriSpeech CC-BY-4.0 + CV17 CC0-1.0）；真机 iPhone 控变量 A/B 实测
+// 室温静音 6s 零幻觉（v4 误吐 "."/"그." → v5.1 空串），中英混读修偏（"PR review" 100% 命中，v4 误识别为 "TER review"），
+// 低音量 -12 dB 英文与韩语零回退。三路镜像与双域 302 中继 8/8 回读验真通过。
+// 老版本客户端安装戳含旧 sha256，升级后自动后台拉取新包并原子换入。
 var MT_DEVICE_SENSEVOICE = {
   kind: 'sensevoice', dir: 'sherpa-onnx-sense-voice',
   model: 'model.int8.onnx',
@@ -384,17 +385,17 @@ var MT_DEVICE_SENSEVOICE = {
   vadArm: 'sil0.5_thr0.3_max8',
   vad: { minSilenceDuration: 0.5, threshold: 0.3, maxSpeechDuration: 8 },
   files: [{
-    path: 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip',
-    // BEL-413 Wave 1.2A v4 真包标定 2026-12-18：扁平 zip（model.int8.onnx + tokens.txt + MODEL_LICENSE + NOTICE-BEL413-DATA.txt）
-    size: 160309062,
-    sha256: '2c11ca7d5dff6403eb7a520caf162841e9966a629514bb22e1409756d8470bea',
+    path: 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel473-v51.zip',
+    // BEL-473 v5.1 真包标定 2026-12-21：扁平 zip（model.int8.onnx + tokens.txt + MODEL_LICENSE + NOTICE-BEL473-DATA.txt）
+    size: 160284411,
+    sha256: 'd4ccb57add2b548bcbadb57bacb40e0e46b8dfc13ddb84ca933030c81f04d994',
     url: {
-      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip',
-      china: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip',
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel473-v51.zip',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel473-v51.zip',
     },
     urlAlt: {
-      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip?src=other',
-      china: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip?src=other',
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel473-v51.zip?src=other',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel473-v51.zip?src=other',
     },
   }],
 };
@@ -631,4 +632,41 @@ function mtDeviceDocLayoutFor(flavor) {
   });
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_KOKORO_PACK, MT_DEVICE_TTS_MODELS, MT_DEVICE_TTS_EU_MODELS, MT_MAC_FLAGSHIP_TTS_MODEL, mtDeviceTtsModelsFor, mtDeviceTtsEuModelsFor, mtMacFlagshipTtsFor, mtDeviceTtsAllModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor, MT_DEVICE_DENOISE, mtDeviceDenoiseFor, MT_DEVICE_DOCLAYOUT, mtDeviceDocLayoutFor };
+// ── BEL-472：端侧 12+1 语流式标点与边界切分器 v2（domain-design §2.4 Rule 15 + §2.9 Rule 5）──
+// 纯本机离线（$0，文字不离开设备；MIT 6L-H384 INT8 ONNX + 42k vocab.tsv，零字符改写硬不变量）。
+// D2 硬件分档：high_spec (≥8 GB) / desktop_pro 默认启用，standard (6 GB) 留开关且内存告警立即逐出回落 streamCutter。
+// 三路镜像（GitHub Releases / HuggingFace / ModelScope）与双域 302 中继已上线并通过 8/8 回读验真（2026-12-21）。
+var MT_DEVICE_PUNCT = {
+  kind: 'punct',
+  dir: 'punct-12lang-v2',
+  model: 'punct_12lang_6l_v2_int8.onnx',
+  vocab: 'vocab.tsv',
+  tauHold: 0.26,
+  hostedReady: true,
+  defaultTiers: ['high_spec', 'desktop_pro'],
+  files: [{
+    path: 'punct-12lang-6l-v2-int8-bel472.zip',
+    size: 23063395,
+    sha256: 'a819db02a701a50fbef9e941e1c90830f408264e9775847a50afc5d7b7b332d9',
+    url: {
+      global: MT_MODEL_RELAY_GLOBAL + 'punct-12lang-6l-v2-int8-bel472.zip',
+      china: MT_MODEL_RELAY + 'punct-12lang-6l-v2-int8-bel472.zip',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'punct-12lang-6l-v2-int8-bel472.zip?src=other',
+      china: MT_MODEL_RELAY + 'punct-12lang-6l-v2-int8-bel472.zip?src=other',
+    },
+  }],
+};
+
+function mtDevicePunctFor(flavor) {
+  const f = flavor === 'china' ? 'china' : 'global';
+  return Object.assign({}, MT_DEVICE_PUNCT, {
+    files: MT_DEVICE_PUNCT.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
+  });
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_KOKORO_PACK, MT_DEVICE_TTS_MODELS, MT_DEVICE_TTS_EU_MODELS, MT_MAC_FLAGSHIP_TTS_MODEL, mtDeviceTtsModelsFor, mtDeviceTtsEuModelsFor, mtMacFlagshipTtsFor, mtDeviceTtsAllModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor, MT_DEVICE_DENOISE, mtDeviceDenoiseFor, MT_DEVICE_DOCLAYOUT, mtDeviceDocLayoutFor, MT_DEVICE_PUNCT, mtDevicePunctFor };
