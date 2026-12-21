@@ -90,6 +90,8 @@ describe('BEL-414 · 原生直推 OrtSession 接线与 SYS-4 内存不变量', (
     ok(/final class MTKokoroFrontEnd/.test(ORT), '缺 Kokoro 单句词典前端');
     ok(/return \(lang == "zh" \|\| MTKokoroTextNormalizer\.hasCJK\(text\)\) \? 3 : 0/.test(ORT), 'sid=3/0 语言路由不符');
     ok(/didReceiveMemoryWarningNotification/.test(ORT), '缺 iOS 内存告警驱逐');
+    ok(/static func isCorruptedPcm/.test(ORT), '缺 ONNX INT8 短句直流爆音防线 isCorruptedPcm');
+    ok(/\[3,\s*45,\s*46,\s*48\]/.test(ORT) && /\[0,\s*2,\s*1\]/.test(ORT), '缺短句直流爆音同语种声线重试池');
     ok(!/ChatGPT|OpenAI|Claude|api\.openai|api\.anthropic/i.test(ORT), 'ort-tts.swift 含中国合规禁用词');
   });
 });

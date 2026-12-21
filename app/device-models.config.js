@@ -266,17 +266,17 @@ var MT_DEVICE_WHISPER = {
   vadArm: 'sil0.5_thr0.3_max8',
   vad: { minSilenceDuration: 0.5, threshold: 0.3, maxSpeechDuration: 8 },
   files: [{
-    path: 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip',
-    // BEL-450 12 语全量回放 v3 真包标定 2026-12-19：扁平 zip（encoder/decoder int8 + tokens + MIT + NOTICE）
-    size: 194910245,
-    sha256: 'b86627677b0e72c80ef97715a1554e357b3f33bf575db79e6527b09c472bae81',
+    path: 'sherpa-onnx-whisper-small-12lang-bel468-v3.1.zip',
+    // BEL-468 12 语 WiSE-FT v3.1（0.75*BEL-450-v3 + 0.25*v0）真包标定 2026-12-20：扁平 zip（encoder/decoder int8 + tokens + MIT + NOTICE）
+    size: 195172778,
+    sha256: '0233c9ce97cb45fc4866eb5a6e5941fdc5848656d9af71941ff120650f0c2569',
     url: {
-      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip',
-      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip',
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-12lang-bel468-v3.1.zip',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-12lang-bel468-v3.1.zip',
     },
     urlAlt: {
-      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip?src=other',
-      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-12lang-bel450-v3.zip?src=other',
+      global: MT_MODEL_RELAY_GLOBAL + 'sherpa-onnx-whisper-small-12lang-bel468-v3.1.zip?src=other',
+      china: MT_MODEL_RELAY + 'sherpa-onnx-whisper-small-12lang-bel468-v3.1.zip?src=other',
     },
   }],
 };

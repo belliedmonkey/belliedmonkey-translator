@@ -1,0 +1,59 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel462-denoise-zeroshot-eval",
+  "linear": "BEL-462",
+  "mode": "eval",
+  "target": "research_eval_only",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "base_models": [
+    {
+      "name": "k2-fsa/sherpa-onnx gtcrn_simple.onnx (pretrained streaming SE baseline)",
+      "license": "CC-BY-SA-4.0",
+      "source_type": "open_public",
+      "note": "Read-only zero-shot baseline evaluation only. Upstream GTCRN code is MIT, but gtcrn_simple.onnx pretrained weights were trained on DNS3/VoiceBank-DEMAND containing CC-BY-SA-3.0 and CC-BY-4.0 corpora (mapped to policy bucket CC-BY-SA-4.0). Never shipped commercially and never used as a training/distillation teacher."
+    },
+    {
+      "name": "Ceva-IP/DPDFNet dpdfnet_baseline.onnx (pretrained streaming SE baseline via k2-fsa/sherpa-onnx)",
+      "license": "CC-BY-SA-4.0",
+      "source_type": "open_public",
+      "note": "Read-only zero-shot baseline evaluation only. Upstream DPDFNet code is MIT, while pretrained weights derive from DNS Challenge corpora containing CC-BY-SA-3.0 and CC-BY-4.0 audio (mapped to policy bucket CC-BY-SA-4.0). Never shipped commercially and never used as a training/distillation teacher."
+    },
+    {
+      "name": "snakers4/silero-vad silero_vad_v5.onnx (frozen downstream VAD evaluator)",
+      "license": "MIT",
+      "source_type": "open_public"
+    },
+    {
+      "name": "FunAudioLLM/SenseVoiceSmall v4 INT8 (frozen downstream ASR evaluator, BEL-413)",
+      "license": "FunASR-Model-License-1.1",
+      "source_type": "open_public"
+    },
+    {
+      "name": "BelliedMonkey ECAPA-TDNN 12-lang v3 INT8 ONNX (frozen downstream LID evaluator, BEL-412/BEL-454)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "pipecat-ai/smart-turn v3.2 BM12 INT8 ONNX (frozen downstream End-of-Turn evaluator, BEL-415)",
+      "license": "BSD-2-Clause",
+      "source_type": "open_public"
+    }
+  ],
+  "datasets": [
+    {
+      "name": "Local frozen BEL-415 14-track VAD benchmark (clean, pink/babble 5-20dB, vol58/38/28, 4 negative noise tracks)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public",
+      "note": "Read-only local evaluation audio; contains zero user private data."
+    },
+    {
+      "name": "Local frozen BEL-450/BEL-452 multilingual probe sets (conv12 ZH+EN, jako_probe, thar_probe, eu_probe + deterministic speakerphone augmentations)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public",
+      "note": "Read-only local evaluation audio for SenseVoice v4 MER, ECAPA 12-lang LID, and Smart Turn stability; contains zero user private data."
+    }
+  ],
+  "reward_models": [],
+  "teachers": []
+}

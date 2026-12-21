@@ -1,0 +1,2466 @@
+{
+  "schema": "belliedmonkey.bel463-punct-stress.v1",
+  "id": "punct-stress-12lang-v1",
+  "license": "CC0-1.0",
+  "createdOn": "2026-12-20",
+  "description": "130 original CC0-1.0 streaming punctuation & boundary hard traps (13 languages x 10 traps: abbreviations, decimals/versions, question vs statement, force=false incomplete tail HOLD, multi-sentence unpunctuated ASR, force=true flush). Zero overlap with frozen BM-Bench M2 or FLEURS.",
+  "languages": ["en", "zh", "yue", "ja", "ko", "th", "ar", "ru", "fr", "de", "es", "pt", "it"],
+  "items": [
+    {
+      "id": "st-en-01",
+      "lang": "en",
+      "script": "Latin",
+      "trap_type": "abbr_title_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Mr. Zhang and Dr. Carter reviewed the budget at 5:30 p.m. The final sign-off happens tomorrow.",
+      "gold_segments": [
+        "Mr. Zhang and Dr. Carter reviewed the budget at 5:30 p.m.",
+        "The final sign-off happens tomorrow."
+      ],
+      "gold_punctuated_segments": [
+        "Mr. Zhang and Dr. Carter reviewed the budget at 5:30 p.m.",
+        "The final sign-off happens tomorrow."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Mr. Zhang", "Dr. Carter", "5:30 p.m."]
+    },
+    {
+      "id": "st-en-02",
+      "lang": "en",
+      "script": "Latin",
+      "trap_type": "abbr_inline_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Please check Fig. 4, e.g. the latency curve from 9 a.m. to 4 p.m. before Friday.",
+      "gold_segments": [
+        "Please check Fig. 4, e.g. the latency curve from 9 a.m. to 4 p.m. before Friday."
+      ],
+      "gold_punctuated_segments": [
+        "Please check Fig. 4, e.g. the latency curve from 9 a.m. to 4 p.m. before Friday."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Fig. 4", "e.g. the", "9 a.m. to", "4 p.m. before"]
+    },
+    {
+      "id": "st-en-03",
+      "lang": "en",
+      "script": "Latin",
+      "trap_type": "decimal_version_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "We pinned pi at 3.14 and shipped build v1.24 yesterday. Memory stayed under 22.5 MB.",
+      "gold_segments": [
+        "We pinned pi at 3.14 and shipped build v1.24 yesterday.",
+        "Memory stayed under 22.5 MB."
+      ],
+      "gold_punctuated_segments": [
+        "We pinned pi at 3.14 and shipped build v1.24 yesterday.",
+        "Memory stayed under 22.5 MB."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["3.14", "v1.24", "22.5"]
+    },
+    {
+      "id": "st-en-04",
+      "lang": "en",
+      "script": "Latin",
+      "trap_type": "question_asr_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "did the offline speech pack finish downloading on your phone",
+      "gold_segments": [
+        "did the offline speech pack finish downloading on your phone"
+      ],
+      "gold_punctuated_segments": [
+        "did the offline speech pack finish downloading on your phone?"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "QMARK",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-en-05",
+      "lang": "en",
+      "script": "Latin",
+      "trap_type": "statement_vs_indirect_q_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "I wonder whether the train from Osaka will arrive on time today",
+      "gold_segments": [
+        "I wonder whether the train from Osaka will arrive on time today"
+      ],
+      "gold_punctuated_segments": [
+        "I wonder whether the train from Osaka will arrive on time today."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-en-06",
+      "lang": "en",
+      "script": "Latin",
+      "trap_type": "hold_sent_plus_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "The microphone permission is active now and whenever the room gets noisy we should",
+      "gold_segments": [
+        "The microphone permission is active now"
+      ],
+      "gold_punctuated_segments": [
+        "The microphone permission is active now."
+      ],
+      "gold_remainder": "and whenever the room gets noisy we should",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-en-07",
+      "lang": "en",
+      "script": "Latin",
+      "trap_type": "hold_all_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "before you unplug the cable make sure that the",
+      "gold_segments": [],
+      "gold_punctuated_segments": [],
+      "gold_remainder": "before you unplug the cable make sure that the",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-en-08",
+      "lang": "en",
+      "script": "Latin",
+      "trap_type": "multi_sent_2_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "The audio stream dropped for two seconds the app reconnected without losing a word",
+      "gold_segments": [
+        "The audio stream dropped for two seconds",
+        "the app reconnected without losing a word"
+      ],
+      "gold_punctuated_segments": [
+        "The audio stream dropped for two seconds.",
+        "the app reconnected without losing a word."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-en-09",
+      "lang": "en",
+      "script": "Latin",
+      "trap_type": "multi_sent_3_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "Where did we store the archive it is inside the release folder we verified the checksum already",
+      "gold_segments": [
+        "Where did we store the archive",
+        "it is inside the release folder",
+        "we verified the checksum already"
+      ],
+      "gold_punctuated_segments": [
+        "Where did we store the archive?",
+        "it is inside the release folder.",
+        "we verified the checksum already."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-en-10",
+      "lang": "en",
+      "script": "Latin",
+      "trap_type": "force_true_incomplete_flush",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "The speaker paused briefly and if the next slide loads we can",
+      "gold_segments": [
+        "The speaker paused briefly",
+        "and if the next slide loads we can"
+      ],
+      "gold_punctuated_segments": [
+        "The speaker paused briefly.",
+        "and if the next slide loads we can."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+
+    {
+      "id": "st-zh-01",
+      "lang": "zh",
+      "script": "Han",
+      "trap_type": "abbr_title_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Dr. 林和 Mr. 陈在下午 5:30 p.m. 完成了评审。新的固件明早推送。",
+      "gold_segments": [
+        "Dr. 林和 Mr. 陈在下午 5:30 p.m. 完成了评审。",
+        "新的固件明早推送。"
+      ],
+      "gold_punctuated_segments": [
+        "Dr. 林和 Mr. 陈在下午 5:30 p.m. 完成了评审。",
+        "新的固件明早推送。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Dr. 林", "Mr. 陈", "5:30 p.m."]
+    },
+    {
+      "id": "st-zh-02",
+      "lang": "zh",
+      "script": "Han",
+      "trap_type": "abbr_inline_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "请对照表 3 和 Fig. 2，也就是 e.g. 离线推理延迟曲线，确认没有回退。",
+      "gold_segments": [
+        "请对照表 3 和 Fig. 2，也就是 e.g. 离线推理延迟曲线，确认没有回退。"
+      ],
+      "gold_punctuated_segments": [
+        "请对照表 3 和 Fig. 2，也就是 e.g. 离线推理延迟曲线，确认没有回退。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Fig. 2", "e.g. 离线"]
+    },
+    {
+      "id": "st-zh-03",
+      "lang": "zh",
+      "script": "Han",
+      "trap_type": "decimal_version_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "系数定在 3.14 并且客户端已升级到 v1.24。全部十六项校验均已通过。",
+      "gold_segments": [
+        "系数定在 3.14 并且客户端已升级到 v1.24。",
+        "全部十六项校验均已通过。"
+      ],
+      "gold_punctuated_segments": [
+        "系数定在 3.14 并且客户端已升级到 v1.24。",
+        "全部十六项校验均已通过。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["3.14", "v1.24"]
+    },
+    {
+      "id": "st-zh-04",
+      "lang": "zh",
+      "script": "Han",
+      "trap_type": "question_asr_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "你刚才在会议室里录下的双语字幕已经导出好了吗",
+      "gold_segments": [
+        "你刚才在会议室里录下的双语字幕已经导出好了吗"
+      ],
+      "gold_punctuated_segments": [
+        "你刚才在会议室里录下的双语字幕已经导出好了吗？"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "QMARK",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-zh-05",
+      "lang": "zh",
+      "script": "Han",
+      "trap_type": "statement_vs_indirect_q_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "我想知道明天上午的航班会不会因为大雾延误",
+      "gold_segments": [
+        "我想知道明天上午的航班会不会因为大雾延误"
+      ],
+      "gold_punctuated_segments": [
+        "我想知道明天上午的航班会不会因为大雾延误。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-zh-06",
+      "lang": "zh",
+      "script": "Han",
+      "trap_type": "hold_sent_plus_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "离线语音模型已经下载完成了如果待会儿网络突然断开的话我们就",
+      "gold_segments": [
+        "离线语音模型已经下载完成了"
+      ],
+      "gold_punctuated_segments": [
+        "离线语音模型已经下载完成了。"
+      ],
+      "gold_remainder": "如果待会儿网络突然断开的话我们就",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-zh-07",
+      "lang": "zh",
+      "script": "Han",
+      "trap_type": "hold_all_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "虽然今天的环境底噪有点高但是只要麦克风靠近",
+      "gold_segments": [],
+      "gold_punctuated_segments": [],
+      "gold_remainder": "虽然今天的环境底噪有点高但是只要麦克风靠近",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-zh-08",
+      "lang": "zh",
+      "script": "Han",
+      "trap_type": "multi_sent_2_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "这批货物总价三千八百五十元运费已经全部结清了",
+      "gold_segments": [
+        "这批货物总价三千八百五十元",
+        "运费已经全部结清了"
+      ],
+      "gold_punctuated_segments": [
+        "这批货物总价三千八百五十元。",
+        "运费已经全部结清了。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-zh-09",
+      "lang": "zh",
+      "script": "Han",
+      "trap_type": "multi_sent_3_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "校验和核对过了吗刚刚已经比对完成全部一致没有损坏",
+      "gold_segments": [
+        "校验和核对过了吗",
+        "刚刚已经比对完成",
+        "全部一致没有损坏"
+      ],
+      "gold_punctuated_segments": [
+        "校验和核对过了吗？",
+        "刚刚已经比对完成。",
+        "全部一致没有损坏。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-zh-10",
+      "lang": "zh",
+      "script": "Han",
+      "trap_type": "force_true_incomplete_flush",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "第一轮测试数据已经归档接下来我们准备把",
+      "gold_segments": [
+        "第一轮测试数据已经归档",
+        "接下来我们准备把"
+      ],
+      "gold_punctuated_segments": [
+        "第一轮测试数据已经归档。",
+        "接下来我们准备把。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+
+    {
+      "id": "st-yue-01",
+      "lang": "yue",
+      "script": "Han",
+      "trap_type": "abbr_title_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Dr. 陳同 Mr. 黃喺 3:30 p.m. 開完會。聽朝九點再跟進。",
+      "gold_segments": [
+        "Dr. 陳同 Mr. 黃喺 3:30 p.m. 開完會。",
+        "聽朝九點再跟進。"
+      ],
+      "gold_punctuated_segments": [
+        "Dr. 陳同 Mr. 黃喺 3:30 p.m. 開完會。",
+        "聽朝九點再跟進。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Dr. 陳", "Mr. 黃", "3:30 p.m."]
+    },
+    {
+      "id": "st-yue-02",
+      "lang": "yue",
+      "script": "Han",
+      "trap_type": "abbr_inline_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "唔該睇下 e.g. 中環站同尖沙咀站嘅班次，下午 6 p.m. 之前覆我。",
+      "gold_segments": [
+        "唔該睇下 e.g. 中環站同尖沙咀站嘅班次，下午 6 p.m. 之前覆我。"
+      ],
+      "gold_punctuated_segments": [
+        "唔該睇下 e.g. 中環站同尖沙咀站嘅班次，下午 6 p.m. 之前覆我。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["e.g. 中環", "6 p.m. 之前"]
+    },
+    {
+      "id": "st-yue-03",
+      "lang": "yue",
+      "script": "Han",
+      "trap_type": "decimal_version_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "新版本 v1.24 嘅耗電量低咗 3.14 個百分點。用起上嚟順咗好多。",
+      "gold_segments": [
+        "新版本 v1.24 嘅耗電量低咗 3.14 個百分點。",
+        "用起上嚟順咗好多。"
+      ],
+      "gold_punctuated_segments": [
+        "新版本 v1.24 嘅耗電量低咗 3.14 個百分點。",
+        "用起上嚟順咗好多。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["v1.24", "3.14"]
+    },
+    {
+      "id": "st-yue-04",
+      "lang": "yue",
+      "script": "Han",
+      "trap_type": "question_asr_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "你今日點解咁早返到公司仲買埋早餐俾大家呀",
+      "gold_segments": [
+        "你今日點解咁早返到公司仲買埋早餐俾大家呀"
+      ],
+      "gold_punctuated_segments": [
+        "你今日點解咁早返到公司仲買埋早餐俾大家呀？"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "QMARK",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-yue-05",
+      "lang": "yue",
+      "script": "Han",
+      "trap_type": "statement_vs_indirect_q_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "我唔肯定佢陣間會唔會搭港鐵過嚟食飯",
+      "gold_segments": [
+        "我唔肯定佢陣間會唔會搭港鐵過嚟食飯"
+      ],
+      "gold_punctuated_segments": [
+        "我唔肯定佢陣間會唔會搭港鐵過嚟食飯。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-yue-06",
+      "lang": "yue",
+      "script": "Han",
+      "trap_type": "hold_sent_plus_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "部機嘅離線語音包已經裝好晒如果陣間斷咗網我哋就",
+      "gold_segments": [
+        "部機嘅離線語音包已經裝好晒"
+      ],
+      "gold_punctuated_segments": [
+        "部機嘅離線語音包已經裝好晒。"
+      ],
+      "gold_remainder": "如果陣間斷咗網我哋就",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-yue-07",
+      "lang": "yue",
+      "script": "Han",
+      "trap_type": "hold_all_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "雖然出面落緊大雨但係只要我哋提早少少",
+      "gold_segments": [],
+      "gold_punctuated_segments": [],
+      "gold_remainder": "雖然出面落緊大雨但係只要我哋提早少少",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-yue-08",
+      "lang": "yue",
+      "script": "Han",
+      "trap_type": "multi_sent_2_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "呢張單總共四百八十蚊我已經用轉數快過咗數啦",
+      "gold_segments": [
+        "呢張單總共四百八十蚊",
+        "我已經用轉數快過咗數啦"
+      ],
+      "gold_punctuated_segments": [
+        "呢張單總共四百八十蚊。",
+        "我已經用轉數快過咗數啦。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-yue-09",
+      "lang": "yue",
+      "script": "Han",
+      "trap_type": "multi_sent_3_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "字幕對齊晒未啱啱試過兩段廣東話錄音全部都好準",
+      "gold_segments": [
+        "字幕對齊晒未",
+        "啱啱試過兩段廣東話錄音",
+        "全部都好準"
+      ],
+      "gold_punctuated_segments": [
+        "字幕對齊晒未？",
+        "啱啱試過兩段廣東話錄音。",
+        "全部都好準。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-yue-10",
+      "lang": "yue",
+      "script": "Han",
+      "trap_type": "force_true_incomplete_flush",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "第一場訪問已經錄完陣間我哋仲要整理",
+      "gold_segments": [
+        "第一場訪問已經錄完",
+        "陣間我哋仲要整理"
+      ],
+      "gold_punctuated_segments": [
+        "第一場訪問已經錄完。",
+        "陣間我哋仲要整理。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+
+    {
+      "id": "st-ja-01",
+      "lang": "ja",
+      "script": "Kana",
+      "trap_type": "abbr_title_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Dr. 佐藤と Mr. 鈴木は 4:30 p.m. に実験室へ到着しました。測定は順調です。",
+      "gold_segments": [
+        "Dr. 佐藤と Mr. 鈴木は 4:30 p.m. に実験室へ到着しました。",
+        "測定は順調です。"
+      ],
+      "gold_punctuated_segments": [
+        "Dr. 佐藤と Mr. 鈴木は 4:30 p.m. に実験室へ到着しました。",
+        "測定は順調です。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Dr. 佐藤", "Mr. 鈴木", "4:30 p.m."]
+    },
+    {
+      "id": "st-ja-02",
+      "lang": "ja",
+      "script": "Kana",
+      "trap_type": "abbr_inline_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Ver. 2.1 の変更点、すなわち e.g. 省電力モードの動作を先に確認してください。",
+      "gold_segments": [
+        "Ver. 2.1 の変更点、すなわち e.g. 省電力モードの動作を先に確認してください。"
+      ],
+      "gold_punctuated_segments": [
+        "Ver. 2.1 の変更点、すなわち e.g. 省電力モードの動作を先に確認してください。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Ver. 2.1", "e.g. 省電力"]
+    },
+    {
+      "id": "st-ja-03",
+      "lang": "ja",
+      "script": "Kana",
+      "trap_type": "decimal_version_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "円周率を 3.14 として v1.24 の出力を検証しました。誤差はゼロでした。",
+      "gold_segments": [
+        "円周率を 3.14 として v1.24 の出力を検証しました。",
+        "誤差はゼロでした。"
+      ],
+      "gold_punctuated_segments": [
+        "円周率を 3.14 として v1.24 の出力を検証しました。",
+        "誤差はゼロでした。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["3.14", "v1.24"]
+    },
+    {
+      "id": "st-ja-04",
+      "lang": "ja",
+      "script": "Kana",
+      "trap_type": "question_asr_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "明日の会議資料はもう共有フォルダにアップロードしましたか",
+      "gold_segments": [
+        "明日の会議資料はもう共有フォルダにアップロードしましたか"
+      ],
+      "gold_punctuated_segments": [
+        "明日の会議資料はもう共有フォルダにアップロードしましたか？"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "QMARK",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ja-05",
+      "lang": "ja",
+      "script": "Kana",
+      "trap_type": "statement_vs_indirect_q_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "新幹線の終電が何時に出るか念のため確認しておきます",
+      "gold_segments": [
+        "新幹線の終電が何時に出るか念のため確認しておきます"
+      ],
+      "gold_punctuated_segments": [
+        "新幹線の終電が何時に出るか念のため確認しておきます。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ja-06",
+      "lang": "ja",
+      "script": "Kana",
+      "trap_type": "hold_sent_plus_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "音声認識の初期設定は完了しましたもし通信が途中で切れた場合は",
+      "gold_segments": [
+        "音声認識の初期設定は完了しました"
+      ],
+      "gold_punctuated_segments": [
+        "音声認識の初期設定は完了しました。"
+      ],
+      "gold_remainder": "もし通信が途中で切れた場合は",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ja-07",
+      "lang": "ja",
+      "script": "Kana",
+      "trap_type": "hold_all_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "マイクの音量を調整してから次のスライドを",
+      "gold_segments": [],
+      "gold_punctuated_segments": [],
+      "gold_remainder": "マイクの音量を調整してから次のスライドを",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ja-08",
+      "lang": "ja",
+      "script": "Kana",
+      "trap_type": "multi_sent_2_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "東京駅から地下鉄で十五分ほどかかります出口は北口が一番近いです",
+      "gold_segments": [
+        "東京駅から地下鉄で十五分ほどかかります",
+        "出口は北口が一番近いです"
+      ],
+      "gold_punctuated_segments": [
+        "東京駅から地下鉄で十五分ほどかかります。",
+        "出口は北口が一番近いです。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ja-09",
+      "lang": "ja",
+      "script": "Kana",
+      "trap_type": "multi_sent_3_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "録音は始まっていますかはいいま正常に記録しています雑音も少ないです",
+      "gold_segments": [
+        "録音は始まっていますか",
+        "はいいま正常に記録しています",
+        "雑音も少ないです"
+      ],
+      "gold_punctuated_segments": [
+        "録音は始まっていますか？",
+        "はいいま正常に記録しています。",
+        "雑音も少ないです。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ja-10",
+      "lang": "ja",
+      "script": "Kana",
+      "trap_type": "force_true_incomplete_flush",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "前半のデモは無事に終わりました後半ではこの仕組みを",
+      "gold_segments": [
+        "前半のデモは無事に終わりました",
+        "後半ではこの仕組みを"
+      ],
+      "gold_punctuated_segments": [
+        "前半のデモは無事に終わりました。",
+        "後半ではこの仕組みを。"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+
+    {
+      "id": "st-ko-01",
+      "lang": "ko",
+      "script": "Hangul",
+      "trap_type": "abbr_title_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Dr. 김과 Prof. 박은 오후 2:30 p.m. 에 발표를 마쳤습니다. 질문 시간은 열 분입니다.",
+      "gold_segments": [
+        "Dr. 김과 Prof. 박은 오후 2:30 p.m. 에 발표를 마쳤습니다.",
+        "질문 시간은 열 분입니다."
+      ],
+      "gold_punctuated_segments": [
+        "Dr. 김과 Prof. 박은 오후 2:30 p.m. 에 발표를 마쳤습니다.",
+        "질문 시간은 열 분입니다."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Dr. 김", "Prof. 박", "2:30 p.m."]
+    },
+    {
+      "id": "st-ko-02",
+      "lang": "ko",
+      "script": "Hangul",
+      "trap_type": "abbr_inline_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "보고서의 Fig. 5 와 참고 문헌 No. 12 를 먼저 확인해 주세요.",
+      "gold_segments": [
+        "보고서의 Fig. 5 와 참고 문헌 No. 12 를 먼저 확인해 주세요."
+      ],
+      "gold_punctuated_segments": [
+        "보고서의 Fig. 5 와 참고 문헌 No. 12 를 먼저 확인해 주세요."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Fig. 5", "No. 12"]
+    },
+    {
+      "id": "st-ko-03",
+      "lang": "ko",
+      "script": "Hangul",
+      "trap_type": "decimal_version_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "상수값은 3.14 로 고정하고 앱은 v1.24 로 배포했습니다. 지연 시간은 4.2 밀리초입니다.",
+      "gold_segments": [
+        "상수값은 3.14 로 고정하고 앱은 v1.24 로 배포했습니다.",
+        "지연 시간은 4.2 밀리초입니다."
+      ],
+      "gold_punctuated_segments": [
+        "상수값은 3.14 로 고정하고 앱은 v1.24 로 배포했습니다.",
+        "지연 시간은 4.2 밀리초입니다."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["3.14", "v1.24", "4.2"]
+    },
+    {
+      "id": "st-ko-04",
+      "lang": "ko",
+      "script": "Hangul",
+      "trap_type": "question_asr_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "오프라인 음성 모델 다운로드가 방금 다 끝났나요",
+      "gold_segments": [
+        "오프라인 음성 모델 다운로드가 방금 다 끝났나요"
+      ],
+      "gold_punctuated_segments": [
+        "오프라인 음성 모델 다운로드가 방금 다 끝났나요?"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "QMARK",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ko-05",
+      "lang": "ko",
+      "script": "Hangul",
+      "trap_type": "statement_vs_indirect_q_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "내일 비행기가 제시간에 출발할지 미리 확인해 두었습니다",
+      "gold_segments": [
+        "내일 비행기가 제시간에 출발할지 미리 확인해 두었습니다"
+      ],
+      "gold_punctuated_segments": [
+        "내일 비행기가 제시간에 출발할지 미리 확인해 두었습니다."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ko-06",
+      "lang": "ko",
+      "script": "Hangul",
+      "trap_type": "hold_sent_plus_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "실시간 자막 기능이 정상적으로 켜졌습니다 만약 주변 소음이 커지면",
+      "gold_segments": [
+        "실시간 자막 기능이 정상적으로 켜졌습니다"
+      ],
+      "gold_punctuated_segments": [
+        "실시간 자막 기능이 정상적으로 켜졌습니다."
+      ],
+      "gold_remainder": "만약 주변 소음이 커지면",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ko-07",
+      "lang": "ko",
+      "script": "Hangul",
+      "trap_type": "hold_all_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "회의를 시작하기 전에 먼저 마이크 입력을",
+      "gold_segments": [],
+      "gold_punctuated_segments": [],
+      "gold_remainder": "회의를 시작하기 전에 먼저 마이크 입력을",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ko-08",
+      "lang": "ko",
+      "script": "Hangul",
+      "trap_type": "multi_sent_2_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "오늘 기온이 갑자기 내려갔습니다 외투를 꼭 챙겨 나가세요",
+      "gold_segments": [
+        "오늘 기온이 갑자기 내려갔습니다",
+        "외투를 꼭 챙겨 나가세요"
+      ],
+      "gold_punctuated_segments": [
+        "오늘 기온이 갑자기 내려갔습니다.",
+        "외투를 꼭 챙겨 나가세요."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ko-09",
+      "lang": "ko",
+      "script": "Hangul",
+      "trap_type": "multi_sent_3_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "번역 품질은 어떤가요 방금 테스트를 마쳤습니다 결과는 매우 안정적입니다",
+      "gold_segments": [
+        "번역 품질은 어떤가요",
+        "방금 테스트를 마쳤습니다",
+        "결과는 매우 안정적입니다"
+      ],
+      "gold_punctuated_segments": [
+        "번역 품질은 어떤가요?",
+        "방금 테스트를 마쳤습니다.",
+        "결과는 매우 안정적입니다."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ko-10",
+      "lang": "ko",
+      "script": "Hangul",
+      "trap_type": "force_true_incomplete_flush",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "첫 번째 단계는 완료되었습니다 다음 화면에서는",
+      "gold_segments": [
+        "첫 번째 단계는 완료되었습니다",
+        "다음 화면에서는"
+      ],
+      "gold_punctuated_segments": [
+        "첫 번째 단계는 완료되었습니다.",
+        "다음 화면에서는."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+
+    {
+      "id": "st-th-01",
+      "lang": "th",
+      "script": "Thai",
+      "trap_type": "abbr_title_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "ดร. สมชายเดินทางถึงสนามบินตอนเช้า เขามีประชุมต่อตอนสิบโมง",
+      "gold_segments": [
+        "ดร. สมชายเดินทางถึงสนามบินตอนเช้า",
+        "เขามีประชุมต่อตอนสิบโมง"
+      ],
+      "gold_punctuated_segments": [
+        "ดร. สมชายเดินทางถึงสนามบินตอนเช้า",
+        "เขามีประชุมต่อตอนสิบโมง"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "SPLIT",
+      "forbidden_split_spans": ["ดร. สมชาย"]
+    },
+    {
+      "id": "st-th-02",
+      "lang": "th",
+      "script": "Thai",
+      "trap_type": "abbr_inline_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "นพ. วิชัยตรวจคนไข้เสร็จเวลา 14.30 น. ที่อาคารผู้ป่วยนอก",
+      "gold_segments": [
+        "นพ. วิชัยตรวจคนไข้เสร็จเวลา 14.30 น. ที่อาคารผู้ป่วยนอก"
+      ],
+      "gold_punctuated_segments": [
+        "นพ. วิชัยตรวจคนไข้เสร็จเวลา 14.30 น. ที่อาคารผู้ป่วยนอก"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "SPLIT",
+      "forbidden_split_spans": ["นพ. วิชัย", "14.30 น. ที่"]
+    },
+    {
+      "id": "st-th-03",
+      "lang": "th",
+      "script": "Thai",
+      "trap_type": "decimal_version_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "ค่าพายประมาณ 3.14 และแอปอัปเดตเป็น v1.24 แล้ว การทดสอบผ่านทุกข้อ",
+      "gold_segments": [
+        "ค่าพายประมาณ 3.14 และแอปอัปเดตเป็น v1.24 แล้ว",
+        "การทดสอบผ่านทุกข้อ"
+      ],
+      "gold_punctuated_segments": [
+        "ค่าพายประมาณ 3.14 และแอปอัปเดตเป็น v1.24 แล้ว",
+        "การทดสอบผ่านทุกข้อ"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "SPLIT",
+      "forbidden_split_spans": ["3.14", "v1.24"]
+    },
+    {
+      "id": "st-th-04",
+      "lang": "th",
+      "script": "Thai",
+      "trap_type": "question_asr_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "วันนี้รถไฟฟ้าสายสีเขียวเปิดให้บริการตามปกติไหมครับ",
+      "gold_segments": [
+        "วันนี้รถไฟฟ้าสายสีเขียวเปิดให้บริการตามปกติไหมครับ"
+      ],
+      "gold_punctuated_segments": [
+        "วันนี้รถไฟฟ้าสายสีเขียวเปิดให้บริการตามปกติไหมครับ"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "QMARK",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-th-05",
+      "lang": "th",
+      "script": "Thai",
+      "trap_type": "statement_vs_indirect_q_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "ฉันไม่แน่ใจว่าพรุ่งนี้ฝนจะตกหนักตอนเย็นหรือเปล่า",
+      "gold_segments": [
+        "ฉันไม่แน่ใจว่าพรุ่งนี้ฝนจะตกหนักตอนเย็นหรือเปล่า"
+      ],
+      "gold_punctuated_segments": [
+        "ฉันไม่แน่ใจว่าพรุ่งนี้ฝนจะตกหนักตอนเย็นหรือเปล่า"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "SPLIT",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-th-06",
+      "lang": "th",
+      "script": "Thai",
+      "trap_type": "hold_sent_plus_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "ระบบแปลภาษาพร้อมใช้งานแล้ว ถ้าสัญญาณอินเทอร์เน็ตหลุดเราก็จะ",
+      "gold_segments": [
+        "ระบบแปลภาษาพร้อมใช้งานแล้ว"
+      ],
+      "gold_punctuated_segments": [
+        "ระบบแปลภาษาพร้อมใช้งานแล้ว"
+      ],
+      "gold_remainder": "ถ้าสัญญาณอินเทอร์เน็ตหลุดเราก็จะ",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-th-07",
+      "lang": "th",
+      "script": "Thai",
+      "trap_type": "hold_all_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "ก่อนที่จะถอดสายชาร์จออกกรุณาตรวจสอบว่า",
+      "gold_segments": [],
+      "gold_punctuated_segments": [],
+      "gold_remainder": "ก่อนที่จะถอดสายชาร์จออกกรุณาตรวจสอบว่า",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-th-08",
+      "lang": "th",
+      "script": "Thai",
+      "trap_type": "multi_sent_2_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "ตอนเช้าอากาศเย็นสบายมากตอนบ่ายแดดแรงขึ้นชัดเจน",
+      "gold_segments": [
+        "ตอนเช้าอากาศเย็นสบายมาก",
+        "ตอนบ่ายแดดแรงขึ้นชัดเจน"
+      ],
+      "gold_punctuated_segments": [
+        "ตอนเช้าอากาศเย็นสบายมาก",
+        "ตอนบ่ายแดดแรงขึ้นชัดเจน"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "SPLIT",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-th-09",
+      "lang": "th",
+      "script": "Thai",
+      "trap_type": "multi_sent_3_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "ไฟล์เสียงอัปโหลดเสร็จแล้วหรือยัง เสร็จเรียบร้อยตั้งแต่ห้านาทีก่อน ทีมงานกำลังตรวจผลอยู่",
+      "gold_segments": [
+        "ไฟล์เสียงอัปโหลดเสร็จแล้วหรือยัง",
+        "เสร็จเรียบร้อยตั้งแต่ห้านาทีก่อน",
+        "ทีมงานกำลังตรวจผลอยู่"
+      ],
+      "gold_punctuated_segments": [
+        "ไฟล์เสียงอัปโหลดเสร็จแล้วหรือยัง",
+        "เสร็จเรียบร้อยตั้งแต่ห้านาทีก่อน",
+        "ทีมงานกำลังตรวจผลอยู่"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "SPLIT",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-th-10",
+      "lang": "th",
+      "script": "Thai",
+      "trap_type": "force_true_incomplete_flush",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "การประชุมช่วงเช้าจบลงด้วยดี ช่วงบ่ายเราจะเริ่มทดลอง",
+      "gold_segments": [
+        "การประชุมช่วงเช้าจบลงด้วยดี",
+        "ช่วงบ่ายเราจะเริ่มทดลอง"
+      ],
+      "gold_punctuated_segments": [
+        "การประชุมช่วงเช้าจบลงด้วยดี",
+        "ช่วงบ่ายเราจะเริ่มทดลอง"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "SPLIT",
+      "forbidden_split_spans": []
+    },
+
+    {
+      "id": "st-ar-01",
+      "lang": "ar",
+      "script": "Arabic",
+      "trap_type": "abbr_title_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "وصل د. أحمد إلى المؤتمر صباحاً. بدأت الجلسة الأولى في تمام التاسعة.",
+      "gold_segments": [
+        "وصل د. أحمد إلى المؤتمر صباحاً.",
+        "بدأت الجلسة الأولى في تمام التاسعة."
+      ],
+      "gold_punctuated_segments": [
+        "وصل د. أحمد إلى المؤتمر صباحاً.",
+        "بدأت الجلسة الأولى في تمام التاسعة."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["د. أحمد"]
+    },
+    {
+      "id": "st-ar-02",
+      "lang": "ar",
+      "script": "Arabic",
+      "trap_type": "abbr_inline_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "أرسل أ.د. خالد التقرير إلى ص.ب. الرياض قبل نهاية الدوام.",
+      "gold_segments": [
+        "أرسل أ.د. خالد التقرير إلى ص.ب. الرياض قبل نهاية الدوام."
+      ],
+      "gold_punctuated_segments": [
+        "أرسل أ.د. خالد التقرير إلى ص.ب. الرياض قبل نهاية الدوام."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["أ.د. خالد", "ص.ب. الرياض"]
+    },
+    {
+      "id": "st-ar-03",
+      "lang": "ar",
+      "script": "Arabic",
+      "trap_type": "decimal_version_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "ثبتنا القيمة عند 3.14 وحدثنا النسخة إلى v1.24 بنجاح. الأداء مستقر جداً.",
+      "gold_segments": [
+        "ثبتنا القيمة عند 3.14 وحدثنا النسخة إلى v1.24 بنجاح.",
+        "الأداء مستقر جداً."
+      ],
+      "gold_punctuated_segments": [
+        "ثبتنا القيمة عند 3.14 وحدثنا النسخة إلى v1.24 بنجاح.",
+        "الأداء مستقر جداً."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["3.14", "v1.24"]
+    },
+    {
+      "id": "st-ar-04",
+      "lang": "ar",
+      "script": "Arabic",
+      "trap_type": "question_asr_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "هل اكتمل تنزيل حزمة الصوت المحلية على جهازك",
+      "gold_segments": [
+        "هل اكتمل تنزيل حزمة الصوت المحلية على جهازك"
+      ],
+      "gold_punctuated_segments": [
+        "هل اكتمل تنزيل حزمة الصوت المحلية على جهازك؟"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "QMARK",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ar-05",
+      "lang": "ar",
+      "script": "Arabic",
+      "trap_type": "statement_vs_indirect_q_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "لا أعلم إن كان القطار سيصل في الموعد المحدد اليوم",
+      "gold_segments": [
+        "لا أعلم إن كان القطار سيصل في الموعد المحدد اليوم"
+      ],
+      "gold_punctuated_segments": [
+        "لا أعلم إن كان القطار سيصل في الموعد المحدد اليوم."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ar-06",
+      "lang": "ar",
+      "script": "Arabic",
+      "trap_type": "hold_sent_plus_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "الميكروفون يعمل بشكل ممتاز وإذا انقطع الاتصال بالشبكة فسوف",
+      "gold_segments": [
+        "الميكروفون يعمل بشكل ممتاز"
+      ],
+      "gold_punctuated_segments": [
+        "الميكروفون يعمل بشكل ممتاز."
+      ],
+      "gold_remainder": "وإذا انقطع الاتصال بالشبكة فسوف",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ar-07",
+      "lang": "ar",
+      "script": "Arabic",
+      "trap_type": "hold_all_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "قبل أن تغلق التطبيق تأكد من أن",
+      "gold_segments": [],
+      "gold_punctuated_segments": [],
+      "gold_remainder": "قبل أن تغلق التطبيق تأكد من أن",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ar-08",
+      "lang": "ar",
+      "script": "Arabic",
+      "trap_type": "multi_sent_2_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "الطقس معتدل هذا الصباح سنذهب إلى المعرض بعد الظهر",
+      "gold_segments": [
+        "الطقس معتدل هذا الصباح",
+        "سنذهب إلى المعرض بعد الظهر"
+      ],
+      "gold_punctuated_segments": [
+        "الطقس معتدل هذا الصباح.",
+        "سنذهب إلى المعرض بعد الظهر."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ar-09",
+      "lang": "ar",
+      "script": "Arabic",
+      "trap_type": "multi_sent_3_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "أين حفظت ملف الترجمة وضعته في المجلد المشترك راجعنا جميع الأرقام",
+      "gold_segments": [
+        "أين حفظت ملف الترجمة",
+        "وضعته في المجلد المشترك",
+        "راجعنا جميع الأرقام"
+      ],
+      "gold_punctuated_segments": [
+        "أين حفظت ملف الترجمة؟",
+        "وضعته في المجلد المشترك.",
+        "راجعنا جميع الأرقام."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ar-10",
+      "lang": "ar",
+      "script": "Arabic",
+      "trap_type": "force_true_incomplete_flush",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "انتهى الجزء الأول من العرض وفي الخطوة التالية سنقوم",
+      "gold_segments": [
+        "انتهى الجزء الأول من العرض",
+        "وفي الخطوة التالية سنقوم"
+      ],
+      "gold_punctuated_segments": [
+        "انتهى الجزء الأول من العرض.",
+        "وفي الخطوة التالية سنقوم."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+
+    {
+      "id": "st-ru-01",
+      "lang": "ru",
+      "script": "Cyrillic",
+      "trap_type": "abbr_title_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Проф. Иванов встретился с коллегами на ул. Тверской. Доклад начнётся через десять минут.",
+      "gold_segments": [
+        "Проф. Иванов встретился с коллегами на ул. Тверской.",
+        "Доклад начнётся через десять минут."
+      ],
+      "gold_punctuated_segments": [
+        "Проф. Иванов встретился с коллегами на ул. Тверской.",
+        "Доклад начнётся через десять минут."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Проф. Иванов", "ул. Тверской"]
+    },
+    {
+      "id": "st-ru-02",
+      "lang": "ru",
+      "script": "Cyrillic",
+      "trap_type": "abbr_inline_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Нужно проверить все форматы, т.е. аудио, субтитры и т.д. перед публикацией.",
+      "gold_segments": [
+        "Нужно проверить все форматы, т.е. аудио, субтитры и т.д. перед публикацией."
+      ],
+      "gold_punctuated_segments": [
+        "Нужно проверить все форматы, т.е. аудио, субтитры и т.д. перед публикацией."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["т.е. аудио", "т.д. перед"]
+    },
+    {
+      "id": "st-ru-03",
+      "lang": "ru",
+      "script": "Cyrillic",
+      "trap_type": "decimal_version_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Значение пи равно 3.14, а клиент обновлён до v1.24. Ошибок в журнале нет.",
+      "gold_segments": [
+        "Значение пи равно 3.14, а клиент обновлён до v1.24.",
+        "Ошибок в журнале нет."
+      ],
+      "gold_punctuated_segments": [
+        "Значение пи равно 3.14, а клиент обновлён до v1.24.",
+        "Ошибок в журнале нет."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["3.14", "v1.24"]
+    },
+    {
+      "id": "st-ru-04",
+      "lang": "ru",
+      "script": "Cyrillic",
+      "trap_type": "question_asr_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "ты уже скачал офлайн пакет распознавания речи на ноутбук",
+      "gold_segments": [
+        "ты уже скачал офлайн пакет распознавания речи на ноутбук"
+      ],
+      "gold_punctuated_segments": [
+        "ты уже скачал офлайн пакет распознавания речи на ноутбук?"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "QMARK",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ru-05",
+      "lang": "ru",
+      "script": "Cyrillic",
+      "trap_type": "statement_vs_indirect_q_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "я не уверен успеет ли поезд прибыть на вокзал вовремя",
+      "gold_segments": [
+        "я не уверен успеет ли поезд прибыть на вокзал вовремя"
+      ],
+      "gold_punctuated_segments": [
+        "я не уверен успеет ли поезд прибыть на вокзал вовремя."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ru-06",
+      "lang": "ru",
+      "script": "Cyrillic",
+      "trap_type": "hold_sent_plus_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "Микрофон работает стабильно а если в зале станет слишком шумно то мы",
+      "gold_segments": [
+        "Микрофон работает стабильно"
+      ],
+      "gold_punctuated_segments": [
+        "Микрофон работает стабильно."
+      ],
+      "gold_remainder": "а если в зале станет слишком шумно то мы",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ru-07",
+      "lang": "ru",
+      "script": "Cyrillic",
+      "trap_type": "hold_all_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "прежде чем отключить кабель убедитесь что все",
+      "gold_segments": [],
+      "gold_punctuated_segments": [],
+      "gold_remainder": "прежде чем отключить кабель убедитесь что все",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ru-08",
+      "lang": "ru",
+      "script": "Cyrillic",
+      "trap_type": "multi_sent_2_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "Запись прервалась на две секунды программа восстановила поток автоматически",
+      "gold_segments": [
+        "Запись прервалась на две секунды",
+        "программа восстановила поток автоматически"
+      ],
+      "gold_punctuated_segments": [
+        "Запись прервалась на две секунды.",
+        "программа восстановила поток автоматически."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ru-09",
+      "lang": "ru",
+      "script": "Cyrillic",
+      "trap_type": "multi_sent_3_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "Где лежит итоговый отчёт он уже в общей папке контрольная сумма совпадает",
+      "gold_segments": [
+        "Где лежит итоговый отчёт",
+        "он уже в общей папке",
+        "контрольная сумма совпадает"
+      ],
+      "gold_punctuated_segments": [
+        "Где лежит итоговый отчёт?",
+        "он уже в общей папке.",
+        "контрольная сумма совпадает."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-ru-10",
+      "lang": "ru",
+      "script": "Cyrillic",
+      "trap_type": "force_true_incomplete_flush",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "Первая часть демонстрации завершена далее мы покажем как",
+      "gold_segments": [
+        "Первая часть демонстрации завершена",
+        "далее мы покажем как"
+      ],
+      "gold_punctuated_segments": [
+        "Первая часть демонстрации завершена.",
+        "далее мы покажем как."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+
+    {
+      "id": "st-fr-01",
+      "lang": "fr",
+      "script": "Latin",
+      "trap_type": "abbr_title_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "M. Dupont et Mme. Laurent ont validé le rapport hier. La mise en ligne est prévue demain.",
+      "gold_segments": [
+        "M. Dupont et Mme. Laurent ont validé le rapport hier.",
+        "La mise en ligne est prévue demain."
+      ],
+      "gold_punctuated_segments": [
+        "M. Dupont et Mme. Laurent ont validé le rapport hier.",
+        "La mise en ligne est prévue demain."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["M. Dupont", "Mme. Laurent"]
+    },
+    {
+      "id": "st-fr-02",
+      "lang": "fr",
+      "script": "Latin",
+      "trap_type": "abbr_inline_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Il faut tester plusieurs langues, p. ex. le français et le thaï, env. deux minutes chacune.",
+      "gold_segments": [
+        "Il faut tester plusieurs langues, p. ex. le français et le thaï, env. deux minutes chacune."
+      ],
+      "gold_punctuated_segments": [
+        "Il faut tester plusieurs langues, p. ex. le français et le thaï, env. deux minutes chacune."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["p. ex. le", "env. deux"]
+    },
+    {
+      "id": "st-fr-03",
+      "lang": "fr",
+      "script": "Latin",
+      "trap_type": "decimal_version_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "La constante reste à 3.14 dans la version v1.24. Le temps de réponse est très bas.",
+      "gold_segments": [
+        "La constante reste à 3.14 dans la version v1.24.",
+        "Le temps de réponse est très bas."
+      ],
+      "gold_punctuated_segments": [
+        "La constante reste à 3.14 dans la version v1.24.",
+        "Le temps de réponse est très bas."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["3.14", "v1.24"]
+    },
+    {
+      "id": "st-fr-04",
+      "lang": "fr",
+      "script": "Latin",
+      "trap_type": "question_asr_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "est-ce que les sous-titres en direct fonctionnent bien sur ton téléphone",
+      "gold_segments": [
+        "est-ce que les sous-titres en direct fonctionnent bien sur ton téléphone"
+      ],
+      "gold_punctuated_segments": [
+        "est-ce que les sous-titres en direct fonctionnent bien sur ton téléphone?"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "QMARK",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-fr-05",
+      "lang": "fr",
+      "script": "Latin",
+      "trap_type": "statement_vs_indirect_q_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "je me demande si le train de Lyon arrivera avant midi",
+      "gold_segments": [
+        "je me demande si le train de Lyon arrivera avant midi"
+      ],
+      "gold_punctuated_segments": [
+        "je me demande si le train de Lyon arrivera avant midi."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-fr-06",
+      "lang": "fr",
+      "script": "Latin",
+      "trap_type": "hold_sent_plus_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "Le pack vocal hors ligne est installé et si le réseau coupe nous devons",
+      "gold_segments": [
+        "Le pack vocal hors ligne est installé"
+      ],
+      "gold_punctuated_segments": [
+        "Le pack vocal hors ligne est installé."
+      ],
+      "gold_remainder": "et si le réseau coupe nous devons",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-fr-07",
+      "lang": "fr",
+      "script": "Latin",
+      "trap_type": "hold_all_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "avant de fermer la fenêtre vérifiez que le",
+      "gold_segments": [],
+      "gold_punctuated_segments": [],
+      "gold_remainder": "avant de fermer la fenêtre vérifiez que le",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-fr-08",
+      "lang": "fr",
+      "script": "Latin",
+      "trap_type": "multi_sent_2_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "Le signal audio a sauté une seconde la transcription a repris sans perte",
+      "gold_segments": [
+        "Le signal audio a sauté une seconde",
+        "la transcription a repris sans perte"
+      ],
+      "gold_punctuated_segments": [
+        "Le signal audio a sauté une seconde.",
+        "la transcription a repris sans perte."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-fr-09",
+      "lang": "fr",
+      "script": "Latin",
+      "trap_type": "multi_sent_3_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "Où as-tu rangé les notes elles sont dans le dossier partagé tout est à jour",
+      "gold_segments": [
+        "Où as-tu rangé les notes",
+        "elles sont dans le dossier partagé",
+        "tout est à jour"
+      ],
+      "gold_punctuated_segments": [
+        "Où as-tu rangé les notes?",
+        "elles sont dans le dossier partagé.",
+        "tout est à jour."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-fr-10",
+      "lang": "fr",
+      "script": "Latin",
+      "trap_type": "force_true_incomplete_flush",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "La première démo est terminée maintenant nous allons",
+      "gold_segments": [
+        "La première démo est terminée",
+        "maintenant nous allons"
+      ],
+      "gold_punctuated_segments": [
+        "La première démo est terminée.",
+        "maintenant nous allons."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+
+    {
+      "id": "st-de-01",
+      "lang": "de",
+      "script": "Latin",
+      "trap_type": "abbr_title_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Hr. Becker und Dr. Weber prüfen die Daten, z.B. die Latenzwerte. Der Bericht folgt heute Abend.",
+      "gold_segments": [
+        "Hr. Becker und Dr. Weber prüfen die Daten, z.B. die Latenzwerte.",
+        "Der Bericht folgt heute Abend."
+      ],
+      "gold_punctuated_segments": [
+        "Hr. Becker und Dr. Weber prüfen die Daten, z.B. die Latenzwerte.",
+        "Der Bericht folgt heute Abend."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Hr. Becker", "Dr. Weber", "z.B. die"]
+    },
+    {
+      "id": "st-de-02",
+      "lang": "de",
+      "script": "Latin",
+      "trap_type": "abbr_inline_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Das Modell braucht ca. fünf Millisekunden, bzw. u.a. weniger als drei bei kurzen Sätzen.",
+      "gold_segments": [
+        "Das Modell braucht ca. fünf Millisekunden, bzw. u.a. weniger als drei bei kurzen Sätzen."
+      ],
+      "gold_punctuated_segments": [
+        "Das Modell braucht ca. fünf Millisekunden, bzw. u.a. weniger als drei bei kurzen Sätzen."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["ca. fünf", "bzw. u.a.", "u.a. weniger"]
+    },
+    {
+      "id": "st-de-03",
+      "lang": "de",
+      "script": "Latin",
+      "trap_type": "decimal_version_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Der Faktor liegt bei 3.14 in Version v1.24. Alle Prüfungen waren erfolgreich.",
+      "gold_segments": [
+        "Der Faktor liegt bei 3.14 in Version v1.24.",
+        "Alle Prüfungen waren erfolgreich."
+      ],
+      "gold_punctuated_segments": [
+        "Der Faktor liegt bei 3.14 in Version v1.24.",
+        "Alle Prüfungen waren erfolgreich."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["3.14", "v1.24"]
+    },
+    {
+      "id": "st-de-04",
+      "lang": "de",
+      "script": "Latin",
+      "trap_type": "question_asr_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "hast du das offline Sprachpaket schon auf deinem Handy installiert",
+      "gold_segments": [
+        "hast du das offline Sprachpaket schon auf deinem Handy installiert"
+      ],
+      "gold_punctuated_segments": [
+        "hast du das offline Sprachpaket schon auf deinem Handy installiert?"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "QMARK",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-de-05",
+      "lang": "de",
+      "script": "Latin",
+      "trap_type": "statement_vs_indirect_q_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "ich frage mich ob der Zug aus München heute pünktlich ankommt",
+      "gold_segments": [
+        "ich frage mich ob der Zug aus München heute pünktlich ankommt"
+      ],
+      "gold_punctuated_segments": [
+        "ich frage mich ob der Zug aus München heute pünktlich ankommt."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-de-06",
+      "lang": "de",
+      "script": "Latin",
+      "trap_type": "hold_sent_plus_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "Das Mikrofon ist jetzt aktiv und wenn der Raum lauter wird müssen wir",
+      "gold_segments": [
+        "Das Mikrofon ist jetzt aktiv"
+      ],
+      "gold_punctuated_segments": [
+        "Das Mikrofon ist jetzt aktiv."
+      ],
+      "gold_remainder": "und wenn der Raum lauter wird müssen wir",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-de-07",
+      "lang": "de",
+      "script": "Latin",
+      "trap_type": "hold_all_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "bevor du das Kabel abziehst achte bitte darauf dass",
+      "gold_segments": [],
+      "gold_punctuated_segments": [],
+      "gold_remainder": "bevor du das Kabel abziehst achte bitte darauf dass",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-de-08",
+      "lang": "de",
+      "script": "Latin",
+      "trap_type": "multi_sent_2_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "Die Verbindung war kurz weg die App hat den Ton sofort wieder aufgenommen",
+      "gold_segments": [
+        "Die Verbindung war kurz weg",
+        "die App hat den Ton sofort wieder aufgenommen"
+      ],
+      "gold_punctuated_segments": [
+        "Die Verbindung war kurz weg.",
+        "die App hat den Ton sofort wieder aufgenommen."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-de-09",
+      "lang": "de",
+      "script": "Latin",
+      "trap_type": "multi_sent_3_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "Wo liegt die Messdatei sie ist im Projektordner die Prüfsumme stimmt",
+      "gold_segments": [
+        "Wo liegt die Messdatei",
+        "sie ist im Projektordner",
+        "die Prüfsumme stimmt"
+      ],
+      "gold_punctuated_segments": [
+        "Wo liegt die Messdatei?",
+        "sie ist im Projektordner.",
+        "die Prüfsumme stimmt."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-de-10",
+      "lang": "de",
+      "script": "Latin",
+      "trap_type": "force_true_incomplete_flush",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "Der erste Durchlauf ist fertig als Nächstes wollen wir",
+      "gold_segments": [
+        "Der erste Durchlauf ist fertig",
+        "als Nächstes wollen wir"
+      ],
+      "gold_punctuated_segments": [
+        "Der erste Durchlauf ist fertig.",
+        "als Nächstes wollen wir."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+
+    {
+      "id": "st-es-01",
+      "lang": "es",
+      "script": "Latin",
+      "trap_type": "abbr_title_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "La Dra. López y el Sr. García terminaron a las 6 p.m. El resumen saldrá mañana.",
+      "gold_segments": [
+        "La Dra. López y el Sr. García terminaron a las 6 p.m.",
+        "El resumen saldrá mañana."
+      ],
+      "gold_punctuated_segments": [
+        "La Dra. López y el Sr. García terminaron a las 6 p.m.",
+        "El resumen saldrá mañana."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Dra. López", "Sr. García", "6 p.m."]
+    },
+    {
+      "id": "st-es-02",
+      "lang": "es",
+      "script": "Latin",
+      "trap_type": "abbr_inline_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Revisa los casos críticos, p. ej. abreviaturas y decimales, aprox. diez muestras por idioma.",
+      "gold_segments": [
+        "Revisa los casos críticos, p. ej. abreviaturas y decimales, aprox. diez muestras por idioma."
+      ],
+      "gold_punctuated_segments": [
+        "Revisa los casos críticos, p. ej. abreviaturas y decimales, aprox. diez muestras por idioma."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["p. ej. abreviaturas", "aprox. diez"]
+    },
+    {
+      "id": "st-es-03",
+      "lang": "es",
+      "script": "Latin",
+      "trap_type": "decimal_version_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Fijamos el valor en 3.14 para la compilación v1.24. No hubo ningún fallo.",
+      "gold_segments": [
+        "Fijamos el valor en 3.14 para la compilación v1.24.",
+        "No hubo ningún fallo."
+      ],
+      "gold_punctuated_segments": [
+        "Fijamos el valor en 3.14 para la compilación v1.24.",
+        "No hubo ningún fallo."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["3.14", "v1.24"]
+    },
+    {
+      "id": "st-es-04",
+      "lang": "es",
+      "script": "Latin",
+      "trap_type": "question_asr_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "ya terminaste de descargar el paquete de voz sin conexión",
+      "gold_segments": [
+        "ya terminaste de descargar el paquete de voz sin conexión"
+      ],
+      "gold_punctuated_segments": [
+        "ya terminaste de descargar el paquete de voz sin conexión?"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "QMARK",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-es-05",
+      "lang": "es",
+      "script": "Latin",
+      "trap_type": "statement_vs_indirect_q_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "me pregunto si el vuelo de Madrid llegará a tiempo esta tarde",
+      "gold_segments": [
+        "me pregunto si el vuelo de Madrid llegará a tiempo esta tarde"
+      ],
+      "gold_punctuated_segments": [
+        "me pregunto si el vuelo de Madrid llegará a tiempo esta tarde."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-es-06",
+      "lang": "es",
+      "script": "Latin",
+      "trap_type": "hold_sent_plus_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "Los subtítulos en vivo están activos ahora y si se corta la red debemos",
+      "gold_segments": [
+        "Los subtítulos en vivo están activos ahora"
+      ],
+      "gold_punctuated_segments": [
+        "Los subtítulos en vivo están activos ahora."
+      ],
+      "gold_remainder": "y si se corta la red debemos",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-es-07",
+      "lang": "es",
+      "script": "Latin",
+      "trap_type": "hold_all_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "antes de desconectar el cable asegúrate de que",
+      "gold_segments": [],
+      "gold_punctuated_segments": [],
+      "gold_remainder": "antes de desconectar el cable asegúrate de que",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-es-08",
+      "lang": "es",
+      "script": "Latin",
+      "trap_type": "multi_sent_2_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "El audio se cortó un instante el sistema recuperó la señal enseguida",
+      "gold_segments": [
+        "El audio se cortó un instante",
+        "el sistema recuperó la señal enseguida"
+      ],
+      "gold_punctuated_segments": [
+        "El audio se cortó un instante.",
+        "el sistema recuperó la señal enseguida."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-es-09",
+      "lang": "es",
+      "script": "Latin",
+      "trap_type": "multi_sent_3_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "Dónde guardaron el informe está en la carpeta compartida ya comprobamos los hashes",
+      "gold_segments": [
+        "Dónde guardaron el informe",
+        "está en la carpeta compartida",
+        "ya comprobamos los hashes"
+      ],
+      "gold_punctuated_segments": [
+        "Dónde guardaron el informe?",
+        "está en la carpeta compartida.",
+        "ya comprobamos los hashes."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-es-10",
+      "lang": "es",
+      "script": "Latin",
+      "trap_type": "force_true_incomplete_flush",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "La primera prueba salió bien ahora vamos a",
+      "gold_segments": [
+        "La primera prueba salió bien",
+        "ahora vamos a"
+      ],
+      "gold_punctuated_segments": [
+        "La primera prueba salió bien.",
+        "ahora vamos a."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+
+    {
+      "id": "st-pt-01",
+      "lang": "pt",
+      "script": "Latin",
+      "trap_type": "abbr_title_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "A Dra. Costa e o Sr. Silva revisaram o plano hoje. A entrega final fica para sexta.",
+      "gold_segments": [
+        "A Dra. Costa e o Sr. Silva revisaram o plano hoje.",
+        "A entrega final fica para sexta."
+      ],
+      "gold_punctuated_segments": [
+        "A Dra. Costa e o Sr. Silva revisaram o plano hoje.",
+        "A entrega final fica para sexta."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Dra. Costa", "Sr. Silva"]
+    },
+    {
+      "id": "st-pt-02",
+      "lang": "pt",
+      "script": "Latin",
+      "trap_type": "abbr_inline_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Teste todos os idiomas, p. ex. português e tailandês, aprox. dois minutos cada.",
+      "gold_segments": [
+        "Teste todos os idiomas, p. ex. português e tailandês, aprox. dois minutos cada."
+      ],
+      "gold_punctuated_segments": [
+        "Teste todos os idiomas, p. ex. português e tailandês, aprox. dois minutos cada."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["p. ex. português", "aprox. dois"]
+    },
+    {
+      "id": "st-pt-03",
+      "lang": "pt",
+      "script": "Latin",
+      "trap_type": "decimal_version_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "O limite é 3.14 na versão v1.24. O consumo de memória ficou bem baixo.",
+      "gold_segments": [
+        "O limite é 3.14 na versão v1.24.",
+        "O consumo de memória ficou bem baixo."
+      ],
+      "gold_punctuated_segments": [
+        "O limite é 3.14 na versão v1.24.",
+        "O consumo de memória ficou bem baixo."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["3.14", "v1.24"]
+    },
+    {
+      "id": "st-pt-04",
+      "lang": "pt",
+      "script": "Latin",
+      "trap_type": "question_asr_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "você já terminou de baixar o modelo de voz offline no celular",
+      "gold_segments": [
+        "você já terminou de baixar o modelo de voz offline no celular"
+      ],
+      "gold_punctuated_segments": [
+        "você já terminou de baixar o modelo de voz offline no celular?"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "QMARK",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-pt-05",
+      "lang": "pt",
+      "script": "Latin",
+      "trap_type": "statement_vs_indirect_q_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "eu não sei se o voo para Lisboa vai sair no horário hoje",
+      "gold_segments": [
+        "eu não sei se o voo para Lisboa vai sair no horário hoje"
+      ],
+      "gold_punctuated_segments": [
+        "eu não sei se o voo para Lisboa vai sair no horário hoje."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-pt-06",
+      "lang": "pt",
+      "script": "Latin",
+      "trap_type": "hold_sent_plus_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "A legenda ao vivo está funcionando bem e se a conexão cair nós vamos",
+      "gold_segments": [
+        "A legenda ao vivo está funcionando bem"
+      ],
+      "gold_punctuated_segments": [
+        "A legenda ao vivo está funcionando bem."
+      ],
+      "gold_remainder": "e se a conexão cair nós vamos",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-pt-07",
+      "lang": "pt",
+      "script": "Latin",
+      "trap_type": "hold_all_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "antes de fechar o aplicativo verifique se o",
+      "gold_segments": [],
+      "gold_punctuated_segments": [],
+      "gold_remainder": "antes de fechar o aplicativo verifique se o",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-pt-08",
+      "lang": "pt",
+      "script": "Latin",
+      "trap_type": "multi_sent_2_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "O microfone falhou por um segundo a captura voltou logo depois",
+      "gold_segments": [
+        "O microfone falhou por um segundo",
+        "a captura voltou logo depois"
+      ],
+      "gold_punctuated_segments": [
+        "O microfone falhou por um segundo.",
+        "a captura voltou logo depois."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-pt-09",
+      "lang": "pt",
+      "script": "Latin",
+      "trap_type": "multi_sent_3_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "Onde ficou o arquivo de métricas ele está na pasta local tudo foi conferido",
+      "gold_segments": [
+        "Onde ficou o arquivo de métricas",
+        "ele está na pasta local",
+        "tudo foi conferido"
+      ],
+      "gold_punctuated_segments": [
+        "Onde ficou o arquivo de métricas?",
+        "ele está na pasta local.",
+        "tudo foi conferido."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-pt-10",
+      "lang": "pt",
+      "script": "Latin",
+      "trap_type": "force_true_incomplete_flush",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "A primeira etapa terminou cedo agora precisamos",
+      "gold_segments": [
+        "A primeira etapa terminou cedo",
+        "agora precisamos"
+      ],
+      "gold_punctuated_segments": [
+        "A primeira etapa terminou cedo.",
+        "agora precisamos."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+
+    {
+      "id": "st-it-01",
+      "lang": "it",
+      "script": "Latin",
+      "trap_type": "abbr_title_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Il Dott. Rossi e il Sig. Bianchi hanno completato il test. Il rilascio è previsto venerdì.",
+      "gold_segments": [
+        "Il Dott. Rossi e il Sig. Bianchi hanno completato il test.",
+        "Il rilascio è previsto venerdì."
+      ],
+      "gold_punctuated_segments": [
+        "Il Dott. Rossi e il Sig. Bianchi hanno completato il test.",
+        "Il rilascio è previsto venerdì."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["Dott. Rossi", "Sig. Bianchi"]
+    },
+    {
+      "id": "st-it-02",
+      "lang": "it",
+      "script": "Latin",
+      "trap_type": "abbr_inline_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "Controlla i casi difficili, es. abbreviazioni, numeri ecc. prima di spedire.",
+      "gold_segments": [
+        "Controlla i casi difficili, es. abbreviazioni, numeri ecc. prima di spedire."
+      ],
+      "gold_punctuated_segments": [
+        "Controlla i casi difficili, es. abbreviazioni, numeri ecc. prima di spedire."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["es. abbreviazioni", "ecc. prima"]
+    },
+    {
+      "id": "st-it-03",
+      "lang": "it",
+      "script": "Latin",
+      "trap_type": "decimal_version_no_split",
+      "force": true,
+      "has_input_punct": true,
+      "input_text": "La soglia resta a 3.14 nella versione v1.24. La latenza è rimasta sotto quattro millisecondi.",
+      "gold_segments": [
+        "La soglia resta a 3.14 nella versione v1.24.",
+        "La latenza è rimasta sotto quattro millisecondi."
+      ],
+      "gold_punctuated_segments": [
+        "La soglia resta a 3.14 nella versione v1.24.",
+        "La latenza è rimasta sotto quattro millisecondi."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": ["3.14", "v1.24"]
+    },
+    {
+      "id": "st-it-04",
+      "lang": "it",
+      "script": "Latin",
+      "trap_type": "question_asr_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "hai già finito di scaricare il pacchetto vocale offline",
+      "gold_segments": [
+        "hai già finito di scaricare il pacchetto vocale offline"
+      ],
+      "gold_punctuated_segments": [
+        "hai già finito di scaricare il pacchetto vocale offline?"
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "QMARK",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-it-05",
+      "lang": "it",
+      "script": "Latin",
+      "trap_type": "statement_vs_indirect_q_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "mi chiedo se il treno da Milano arriverà in orario stamattina",
+      "gold_segments": [
+        "mi chiedo se il treno da Milano arriverà in orario stamattina"
+      ],
+      "gold_punctuated_segments": [
+        "mi chiedo se il treno da Milano arriverà in orario stamattina."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-it-06",
+      "lang": "it",
+      "script": "Latin",
+      "trap_type": "hold_sent_plus_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "Il microfono funziona correttamente e se la rete cade dobbiamo",
+      "gold_segments": [
+        "Il microfono funziona correttamente"
+      ],
+      "gold_punctuated_segments": [
+        "Il microfono funziona correttamente."
+      ],
+      "gold_remainder": "e se la rete cade dobbiamo",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-it-07",
+      "lang": "it",
+      "script": "Latin",
+      "trap_type": "hold_all_incomplete_nopunct",
+      "force": false,
+      "has_input_punct": false,
+      "input_text": "prima di scollegare il cavo controlla che tutti",
+      "gold_segments": [],
+      "gold_punctuated_segments": [],
+      "gold_remainder": "prima di scollegare il cavo controlla che tutti",
+      "gold_end_punct": "HOLD_INCOMPLETE",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-it-08",
+      "lang": "it",
+      "script": "Latin",
+      "trap_type": "multi_sent_2_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "Lo streaming si è fermato un attimo il client si è riconnesso subito",
+      "gold_segments": [
+        "Lo streaming si è fermato un attimo",
+        "il client si è riconnesso subito"
+      ],
+      "gold_punctuated_segments": [
+        "Lo streaming si è fermato un attimo.",
+        "il client si è riconnesso subito."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-it-09",
+      "lang": "it",
+      "script": "Latin",
+      "trap_type": "multi_sent_3_nopunct",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "Dove hai salvato il log è nella cartella comune abbiamo già verificato tutto",
+      "gold_segments": [
+        "Dove hai salvato il log",
+        "è nella cartella comune",
+        "abbiamo già verificato tutto"
+      ],
+      "gold_punctuated_segments": [
+        "Dove hai salvato il log?",
+        "è nella cartella comune.",
+        "abbiamo già verificato tutto."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    },
+    {
+      "id": "st-it-10",
+      "lang": "it",
+      "script": "Latin",
+      "trap_type": "force_true_incomplete_flush",
+      "force": true,
+      "has_input_punct": false,
+      "input_text": "La prima parte della demo è conclusa adesso passeremo",
+      "gold_segments": [
+        "La prima parte della demo è conclusa",
+        "adesso passeremo"
+      ],
+      "gold_punctuated_segments": [
+        "La prima parte della demo è conclusa.",
+        "adesso passeremo."
+      ],
+      "gold_remainder": "",
+      "gold_end_punct": "PERIOD",
+      "forbidden_split_spans": []
+    }
+  ]
+}

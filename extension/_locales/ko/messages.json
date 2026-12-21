@@ -4977,6 +4977,45 @@
   "asr_pref_auto": {
     "message": "최적 모델 자동 선택 (권장)"
   },
+  "engine_test_key_owner_mismatch": {
+    "message": "이 API 키는 다른 엔진에 속해 있습니다. 선택한 엔진의 API 키를 다시 붙여넣고 저장하세요."
+  },
+  "engine_test_grant_wrong_engine": {
+    "message": "무료 크레딧 토큰은 이 엔진에서 사용할 수 없습니다. 해당 엔진의 API 키를 입력하거나 무료 크레딧으로 되돌리세요."
+  },
+  "engine_test_grant_wrong_endpoint": {
+    "message": "무료 크레딧 토큰은 공식 릴레이에서만 사용할 수 있습니다. 사용자 지정 엔드포인트 URL을 비우거나 직접 API 키를 사용하세요."
+  },
+  "engine_test_output_truncated": {
+    "message": "모델 출력이 잘렸습니다. 고급 설정에서 최대 출력 길이를 늘리거나 다른 모델로 변경하세요."
+  },
+  "ef_hint_grant_token_wrong_engine": {
+    "message": "무료 크레딧 토큰은 이 엔진에서 사용할 수 없습니다. 이 엔진의 API 키로 교체하세요."
+  },
+  "ef_hint_key_owner_mismatch": {
+    "message": "이 API 키는 다른 엔진에 속해 있습니다. 이 엔진의 API 키를 다시 붙여넣고 저장하세요."
+  },
+  "fail_key_owner_title": {
+    "message": "API 키가 현재 엔진과 일치하지 않음"
+  },
+  "fail_key_owner_next": {
+    "message": "이 API 키는 다른 엔진용입니다. 엔진 설정에서 맞는 키를 다시 붙여넣고 저장하세요."
+  },
+  "fail_grant_token_title": {
+    "message": "무료 크레딧 토큰을 사용할 수 없음"
+  },
+  "fail_grant_token_next": {
+    "message": "엔진 설정에서 이 엔진의 API 키를 입력하거나 무료 크레딧으로 되돌리세요."
+  },
+  "fail_grant_endpoint_next": {
+    "message": "무료 크레딧 토큰은 공식 릴레이에서만 작동합니다. 사용자 지정 엔드포인트 URL을 비우거나 직접 키를 사용하세요."
+  },
+  "fail_no_key_title": {
+    "message": "API 키가 비어 있음"
+  },
+  "fail_no_key_next": {
+    "message": "번역하려면 선택한 엔진의 API 키를 입력하세요."
+  },
   "learn_mode_chunk": {
     "message": "청크 모드"
   },

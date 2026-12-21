@@ -1239,7 +1239,10 @@ export default function SettingsView() {
     if (updateOwner) {
       // BEL-266 / BEL-352：只在 key 输入框显式变更时写 apiKeyOwner（与 key 同笔落盘）；
       // 仅切换下拉或改地址/模型时不动 apiKeyOwner，保留 BEL-257 跨厂商防串用守卫。
-      await settingsModel.saveModelKey(cfgNow, 'apiKey', cfgNow.apiKey, cfgNow.provider);
+      const saved = await settingsModel.saveModelKey(cfgNow, 'apiKey', cfgNow.apiKey, cfgNow.provider);
+      if (notesCoreHandleRef.current && notesCoreHandleRef.current.setKeyOwner) {
+        notesCoreHandleRef.current.setKeyOwner(saved.apiKeyOwner || '', cfgNow.apiKey);
+      }
     } else {
       await settingsModel.set(cfgNow);
     }
@@ -1264,7 +1267,10 @@ export default function SettingsView() {
       return false;
     }
     if (updateOwner) {
-      await settingsModel.saveModelKey(cfgNow, 'notesApiKey', cfgNow.notesApiKey, cfgNow.notesProvider);
+      const saved = await settingsModel.saveModelKey(cfgNow, 'notesApiKey', cfgNow.notesApiKey, cfgNow.notesProvider);
+      if (explainCoreHandleRef.current && explainCoreHandleRef.current.setKeyOwner) {
+        explainCoreHandleRef.current.setKeyOwner(saved.notesKeyOwner || '', cfgNow.notesApiKey);
+      }
     } else {
       await settingsModel.set(cfgNow);
     }
@@ -1301,6 +1307,9 @@ export default function SettingsView() {
       // BEL-266 / BEL-352：仅在显式保存 STT key 时更新 sttKeyOwner；只切引擎/地址/模型不改 owner。
       const saved = await settingsModel.saveModelKey(c, 'sttApiKey', c.sttApiKey, c.sttEngine);
       keyOwner = saved.sttKeyOwner || '';
+      if (sttCoreHandleRef.current && sttCoreHandleRef.current.setKeyOwner) {
+        sttCoreHandleRef.current.setKeyOwner(keyOwner, c.sttApiKey);
+      }
     } else {
       await settingsModel.set(c);
       const curOwner = await settingsModel.get(['sttKeyOwner']);
@@ -1697,6 +1706,9 @@ export default function SettingsView() {
           // BEL-266 / BEL-352：只在手动编辑 TTS key 时写 ttsKeyOwner；改地址/模型不覆写 owner。
           const saved = await settingsModel.saveModelKey(c, 'ttsApiKey', c.ttsApiKey, $('tts-engine').value);
           keyOwner = saved.ttsKeyOwner || '';
+          if (ttsCoreHandleRef.current && ttsCoreHandleRef.current.setKeyOwner) {
+            ttsCoreHandleRef.current.setKeyOwner(keyOwner, c.ttsApiKey);
+          }
         } else {
           await settingsModel.set(c);
           const curOwner = await settingsModel.get(['ttsKeyOwner']);

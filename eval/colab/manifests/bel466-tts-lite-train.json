@@ -1,0 +1,81 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel466-tts-lite-train",
+  "linear": "BEL-466",
+  "mode": "train",
+  "target": "commercial_shippable",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "base_models": [
+    {
+      "name": "sahilmahendrakar/paradee (Paradee compact acoustic + vocoder student architecture)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "sahilmahendrakar/Paradee-8M-v1.2 (8.5 MB INT8 ONNX English pretrained checkpoint & student initialization)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    }
+  ],
+  "teachers": [
+    {
+      "name": "hexgrad/Kokoro-82M (v1.0 Japanese jf_alpha & English teacher; v1.1-zh zh/en bilingual zf_001 + af_maple teacher)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "Qwen/Qwen3-TTS-12Hz-0.6B (Korean open-weight teacher for Hangul->Jamo Paradee distillation)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    }
+  ],
+  "datasets": [
+    {
+      "name": "AISHELL-3 (OpenSLR SLR93 Mandarin multi-speaker speech corpus; train split only)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "LibriTTS-R (OpenSLR SLR141 restored clean English speech corpus; train splits only)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "LJSpeech (LJSpeech-1.1 public domain single-speaker English speech corpus)",
+      "license": "CC0-1.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "ReazonSpeech (reazon-research Japanese speech corpus; train split only)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "CSS10 (Single-speaker speech corpus covering ja/de/fr/es/ru/zh; Apache-2.0)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "Zeroth-Korean (OpenSLR SLR40 Korean ASR/TTS speech corpus; train split only)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "Common Voice 17 (Mozilla Common Voice 17.0 multi-language train splits only)",
+      "license": "CC0-1.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "FLEURS (google/fleurs multi-language train splits only; dev/test strictly excluded)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "BelliedMonkey deterministic CC0 zh-en code-switching text prompts for teacher feature synthesis",
+      "license": "CC0-1.0",
+      "source_type": "synthetic_deterministic"
+    }
+  ],
+  "reward_models": []
+}

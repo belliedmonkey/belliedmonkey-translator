@@ -1,0 +1,54 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel463-punct-12lang-train",
+  "linear": "BEL-463",
+  "mode": "train",
+  "target": "commercial_shippable",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "base_models": [
+    {
+      "name": "nreimers/mMiniLMv2-L6-H384-distilled-from-XLMR-Large",
+      "license": "MIT",
+      "source_type": "open_public",
+      "note": "Primary 6L x H384 student backbone (MIT via microsoft/unilm); vocab pruned 250k -> 28k for 12+1 languages."
+    },
+    {
+      "name": "microsoft/Multilingual-MiniLM-L12-H384",
+      "license": "MIT",
+      "source_type": "open_public",
+      "note": "Fallback / ablation MiniLM multilingual student backbone (MIT)."
+    }
+  ],
+  "reward_models": [],
+  "teachers": [
+    {
+      "name": "FacebookAI/xlm-roberta-base",
+      "license": "MIT",
+      "source_type": "open_public",
+      "note": "Offline teacher fine-tuned exclusively on commercial-clean corpora; zero closed-API distillation."
+    }
+  ],
+  "datasets": [
+    {
+      "name": "google/fleurs (train split across 13 locales: en, zh, yue, ja, ko, th, ar, ru, fr, de, es, pt, it; strictly excludes FLEURS test and all BM-Bench model-mt-public-v1.json sentenceIds across all 13 languages)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "fsicoli/common_voice_17_0 (train split text transcripts only across target languages)",
+      "license": "CC0-1.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "google-research-datasets/tydiqa (train split natural questions for QMARK/declarative contrast)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "BelliedMonkey 12+1 language deterministic streaming hard-trap synthetic generator & punct_stress_12lang.json",
+      "license": "CC0-1.0",
+      "source_type": "synthetic_deterministic"
+    }
+  ]
+}

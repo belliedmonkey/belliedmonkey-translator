@@ -4977,6 +4977,45 @@
   "asr_pref_auto": {
     "message": "اختيار تلقائي للأفضل (موصى به)"
   },
+  "engine_test_key_owner_mismatch": {
+    "message": "مفتاح API هذا تابع لمحرك آخر — يرجى لصق وحفظ مفتاح المحرك المحدد."
+  },
+  "engine_test_grant_wrong_engine": {
+    "message": "هذا الرمز مخصص للرصيد المجاني ولا يمكن استخدامه مع هذا المحرك — أدخل مفتاح API الخاص بك أو عد إلى الرصيد المجاني."
+  },
+  "engine_test_grant_wrong_endpoint": {
+    "message": "رمز الرصيد المجاني يعمل فقط مع الخادم الرسمي — امسح عنوان URL المخصص أو استخدم مفتاح API الخاص بك."
+  },
+  "engine_test_output_truncated": {
+    "message": "تم اقتطاع مخرجات النموذج — زد الحد الأقصى لطول المخرجات في الإعدادات المتقدمة أو اختر نموذجًا آخر."
+  },
+  "ef_hint_grant_token_wrong_engine": {
+    "message": "هذا رمز رصيد مجاني ولا يمكن استخدامه مع هذا المحرك — استبدله بمفتاح API الخاص بهذا المحرك."
+  },
+  "ef_hint_key_owner_mismatch": {
+    "message": "مفتاح API هذا تابع لمحرك آخر — أعد لصق وحفظ مفتاح هذا المحرك."
+  },
+  "fail_key_owner_title": {
+    "message": "مفتاح API لا يطابق المحرك الحالي"
+  },
+  "fail_key_owner_next": {
+    "message": "مفتاح API هذا تابع لمحرك آخر. افتح إعدادات المحرك للصق المفتاح الصحيح وحفظه."
+  },
+  "fail_grant_token_title": {
+    "message": "لا يمكن استخدام رمز الرصيد المجاني هنا"
+  },
+  "fail_grant_token_next": {
+    "message": "أدخل مفتاح API الخاص بهذا المحرك في الإعدادات أو عد إلى الرصيد المجاني."
+  },
+  "fail_grant_endpoint_next": {
+    "message": "رمز الرصيد المجاني يعمل فقط مع الخادم الرسمي. امسح العنوان المخصص أو استخدم مفتاحك الخاص."
+  },
+  "fail_no_key_title": {
+    "message": "مفتاح API مفقود"
+  },
+  "fail_no_key_next": {
+    "message": "أدخل مفتاح API للمحرك المحدد لبدء الترجمة."
+  },
   "learn_mode_chunk": {
     "message": "وضع التراكيب"
   },

@@ -12,7 +12,7 @@
 //   · 支持可选自检按钮（onTest / onTestResult）与 syncValues() 无重建回填。
 //   · 零 innerHTML / 零裸 hex。
 
-import { SLOTS, fieldLabels, visibility, populate, modelOnEngineSwitch, injectStyle } from './engine-fields.js';
+import { SLOTS, fieldLabels, visibility, populate, modelOnEngineSwitch, keyMismatchHint, injectStyle } from './engine-fields.js';
 import Registry from '../lib/registry.js';
 
 function createEyeButton(doc, id, titleText, inputEl) {
@@ -134,14 +134,39 @@ export function render(container, opts) {
   const shapeNote = el('p', 'ef-field-note');
   shapeNote.hidden = true;
   rows.baseUrl.row.append(shapeNote);
+  let curT = t;
   function paintShape() {
     const hint = (typeof EngineTest !== 'undefined' && typeof EngineTest.shapeHint === 'function')
-      ? EngineTest.shapeHint(rows.baseUrl.input.value, t) : '';
+      ? EngineTest.shapeHint(rows.baseUrl.input.value, curT) : '';
     shapeNote.textContent = hint;
     shapeNote.hidden = !hint;
   }
   rows.baseUrl.input.addEventListener('blur', paintShape);
   rows.baseUrl.input.addEventListener('input', () => { if (!shapeNote.hidden) paintShape(); });
+
+  // BEL-482：密钥归属/免费额度令牌跨引擎内联防呆提示（与 shapeNote 同款 .ef-field-note）。
+  const keyNote = el('p', 'ef-field-note');
+  keyNote.id = `${ids.key}-mismatch`;
+  keyNote.hidden = true;
+  rows.key.row.append(keyNote);
+  let curKeyOwner = keys.owner ? String(values[keys.owner] || '').trim() : '';
+  let syncedKey = String(values[keys.key] || '').trim();
+  function paintKeyHint() {
+    const cur = curEntries.find((e) => e.id === sel.value) || null;
+    const val = String(rows.key.input.value || '').trim();
+    // 用户正在输入框中替换成新 key 时，不拿旧 key 的 owner 误报；仍立即拦截新输入的 bmg_ 令牌。
+    const effectiveOwner = val === syncedKey ? curKeyOwner : '';
+    const hint = keyMismatchHint({
+      engineId: sel.value,
+      apiKey: val,
+      keyOwner: effectiveOwner,
+      isGrantOnly: !!(cur && cur.grantOnly),
+    }, curT);
+    keyNote.textContent = hint;
+    keyNote.hidden = !hint;
+  }
+  rows.key.input.addEventListener('input', paintKeyHint);
+  rows.key.input.addEventListener('change', paintKeyHint);
 
   let hiddenAll = false;
   function paint(paintOpts) {
@@ -150,6 +175,7 @@ export function render(container, opts) {
     const v = visibility(cur);
     const isGrantOnly = !!(cur && cur.grantOnly);
     paintShape();
+    paintKeyHint();
     rows.key.row.hidden = hiddenAll || !v.key || isGrantOnly;
     if (isGrantOnly) {
       rows.key.input.type = 'password';
@@ -161,11 +187,19 @@ export function render(container, opts) {
     rows.model.input.placeholder = v.modelPlaceholder;
   }
 
+  function setKeyOwner(nextOwner, nextKey) {
+    curKeyOwner = String(nextOwner == null ? '' : nextOwner).trim();
+    if (nextKey !== undefined) syncedKey = String(nextKey == null ? '' : nextKey).trim();
+    else syncedKey = String(rows.key.input.value || '').trim();
+    paintKeyHint();
+  }
+
   // 无重建同步存储值（不丢失节点引用与宿主监听，且保留 grantOnly / device- 选中项）。
   function syncValues(nextValues, syncOpts) {
     const nv = nextValues || {};
     const so = syncOpts || {};
     const nextT = so.t || t;
+    curT = nextT;
     if (so.entries) curEntries = so.entries;
     if (typeof so.deviceOk === 'boolean') curDeviceOk = so.deviceOk;
     if (so.t || so.labels) {
@@ -187,7 +221,11 @@ export function render(container, opts) {
       deviceOk: curDeviceOk,
     });
     lastEngineId = sel.value;
-    if (keys.key in nv) rows.key.input.value = nv[keys.key] || '';
+    if (keys.key in nv) {
+      rows.key.input.value = nv[keys.key] || '';
+      syncedKey = String(nv[keys.key] || '').trim();
+    }
+    if (keys.owner && keys.owner in nv) curKeyOwner = String(nv[keys.owner] || '').trim();
     if (keys.baseUrl in nv) rows.baseUrl.input.value = nv[keys.baseUrl] || '';
     if (keys.model in nv) rows.model.input.value = nv[keys.model] || '';
     paint(so);
@@ -256,6 +294,8 @@ export function render(container, opts) {
     select: sel,
     paint,
     paintShape,
+    paintKeyHint,
+    setKeyOwner,
     syncValues,
     rows,
     ids,

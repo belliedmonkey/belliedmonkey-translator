@@ -33,8 +33,13 @@ var EngineTest = (() => {
     const code = (e && e.code) || '';
     switch (code) {
       case 'no_base': return t('engine_test_no_base', '还没填端点地址');
-      case 'no_key': return t('engine_test_no_key', '还没填 API Key');
+      case 'no_key':
+      case 'no_key_for_provider': return t('engine_test_no_key', '还没填 API Key');
       case 'no_engine': return t('engine_test_no_engine', '还没选引擎');
+      case 'key_owner_mismatch': return t('engine_test_key_owner_mismatch', '当前 API Key 归属另一个引擎，请重新粘贴或确认保存当前引擎的 API Key');
+      case 'grant_token_wrong_engine': return t('engine_test_grant_wrong_engine', '当前填入的是免费额度令牌，不能用于此引擎 —— 请换成该引擎自己的 API Key，或改回免费额度');
+      case 'grant_token_wrong_endpoint': return t('engine_test_grant_wrong_endpoint', '免费额度令牌只能用于官方中继地址 —— 请清空自定义接口地址，或改用自己的 API Key');
+      case 'output_truncated': return t('engine_test_output_truncated', '模型输出被截断 —— 请在「高级参数」里调高「单次最大输出长度」，或换一个模型');
       // 设备内置转写（§9.6.1）没有端点可测：这一档的「测试」对它没有定义 —— 具名说清，不是「失败」
       // 本机识别器不可用 / 没回应（device() 抛的）。沿用听译页那句已有文案，不另写一份。
       case 'device_unavailable': return t('listen_need_os', '对话 · 实时字幕需要 iOS 16.4 / macOS 13.3');
@@ -209,7 +214,9 @@ var EngineTest = (() => {
   const TRACK_CODES = ['no_key', 'no_base', 'no_path', 'bad_url', 'no_engine', 'unknown_provider',
     'network', 'timeout', 'http', 'bad_output', 'empty_output', 'empty_audio',
     'reasoning_starved', 'auth', 'model_not_allowed', 'credit_exhausted', 'grant_unavailable',
-    'stalled'];   // device_no_file 留在白名单里给历史行读回，客户端自 2026-09-17 起不再产生
+    'stalled',
+    'key_owner_mismatch', 'grant_token_wrong_engine', 'grant_token_wrong_endpoint',
+    'no_key_for_provider', 'output_truncated'];   // device_no_file 留在白名单里给历史行读回，客户端自 2026-09-17 起不再产生
   // 与 engine_set.provider 的 'id' 规则同一把尺子（telemetry.config.js）。不另造枚举。
   const PROVIDER_ID = /^[a-z0-9_-]{1,32}$/;
   // BEL-290：surface 与注册表 ENGINE_TEST_SURFACES 同源（五个旧功能面 + 三个设定面）。

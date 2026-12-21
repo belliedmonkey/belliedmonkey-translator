@@ -70,6 +70,27 @@ export function modelOnEngineSwitch(prevId, nextId, currentModel) {
   return { value: '', cleared: !!cur };
 }
 
+// BEL-482：设置页内联防呆提示（纯函数，App 与扩展共用）。
+// 当下拉选了非免费额度引擎但输入框里仍是 bmg_ 额度令牌，或已存 key 的归属与当前所选引擎不符时，
+// 当场给出具名提示，避免用户直接进实时字幕或反复点「测试连接」踩进预检拦截。
+export function keyMismatchHint(opts, translate) {
+  const o = opts || {};
+  const t = typeof translate === 'function' ? translate : ((k, fb) => fb);
+  const engineId = String(o.engineId || '').trim();
+  const key = String(o.apiKey || '').trim();
+  const owner = String(o.keyOwner || '').trim();
+  if (!engineId || o.isGrantOnly || !key) return '';
+  if (/^bmg_/i.test(key)) {
+    return t('ef_hint_grant_token_wrong_engine',
+      '当前是免费额度令牌，不能用于此引擎 —— 请替换为该引擎自己的 API Key');
+  }
+  if (owner && owner !== engineId) {
+    return t('ef_hint_key_owner_mismatch',
+      '当前 API Key 归属其他引擎，请重新粘贴或保存此引擎的 API Key');
+  }
+  return '';
+}
+
 export function visibility(entry) {
   const e = entry || null;
   if (!e) return { key: false, baseUrl: false, model: false, basePlaceholder: '', modelPlaceholder: '' };
@@ -147,14 +168,14 @@ export function populate(sel, entries, opts) {
 export const SLOTS = {
   chat: {
     registry: 'providers',
-    keys: { engine: 'provider', key: 'apiKey', baseUrl: 'apiBaseUrl', model: 'apiModel' },
+    keys: { engine: 'provider', key: 'apiKey', owner: 'apiKeyOwner', baseUrl: 'apiBaseUrl', model: 'apiModel' },
     ids: { engine: 'provider', key: 'api-key', baseUrl: 'api-base-url', model: 'api-model' },
     labelKey: 'qs_slot_chat',
     sentinelKey: null,
   },
   tts: {
     registry: 'ttsEngines',
-    keys: { engine: 'ttsEngine', key: 'ttsApiKey', baseUrl: 'ttsBaseUrl', model: 'ttsModel' },
+    keys: { engine: 'ttsEngine', key: 'ttsApiKey', owner: 'ttsKeyOwner', baseUrl: 'ttsBaseUrl', model: 'ttsModel' },
     ids: { engine: 'tts-engine', key: 'tts-api-key', baseUrl: 'tts-base-url', model: 'tts-model' },
     labelKey: 'qs_slot_tts',
     // '' 是**有语义的空**：未配置 ⇒ 不朗读。2026-09-04 起语音不再默认走系统自带
@@ -167,7 +188,7 @@ export const SLOTS = {
   // 组件不认识 LearnNotes。
   notes: {
     registry: 'providers',
-    keys: { engine: 'notesProvider', key: 'notesApiKey', baseUrl: 'notesBaseUrl', model: 'notesModel' },
+    keys: { engine: 'notesProvider', key: 'notesApiKey', owner: 'notesKeyOwner', baseUrl: 'notesBaseUrl', model: 'notesModel' },
     ids: { engine: 'notes-provider', key: 'notes-api-key', baseUrl: 'notes-base-url', model: 'notes-model' },
     labelKey: 'notes_engine',
     // '' = 跟随翻译引擎的**整组**配置。选了别的就只用解析自己这一组 —— 全有或全无，
@@ -177,7 +198,7 @@ export const SLOTS = {
   },
   stt: {
     registry: 'sttEngines',
-    keys: { engine: 'sttEngine', key: 'sttApiKey', baseUrl: 'sttBaseUrl', model: 'sttModel' },
+    keys: { engine: 'sttEngine', key: 'sttApiKey', owner: 'sttKeyOwner', baseUrl: 'sttBaseUrl', model: 'sttModel' },
     ids: { engine: 'stt-engine', key: 'stt-api-key', baseUrl: 'stt-base-url', model: 'stt-model' },
     labelKey: 'qs_slot_stt',
     // '' 是**有语义的空**：未配置 ⇒ 不出「说」题。「录音去哪儿必须是一次显式选择」
@@ -302,5 +323,5 @@ export function injectStyle(doc) {
 }
 
 export default {
-  labelOf, visibility, populate, SLOTS, isDevice, modelOnEngineSwitch, fieldLabels, engineSummaryStatus, STYLE, injectStyle,
+  labelOf, visibility, populate, SLOTS, isDevice, modelOnEngineSwitch, keyMismatchHint, fieldLabels, engineSummaryStatus, STYLE, injectStyle,
 };

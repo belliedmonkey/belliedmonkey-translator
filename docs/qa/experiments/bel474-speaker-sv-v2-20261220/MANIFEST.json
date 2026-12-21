@@ -1,0 +1,169 @@
+{
+  "schema": "belliedmonkey.experiment-manifest.v1",
+  "id": "bel474-speaker-sv-v2-20261220",
+  "date": "2026-12-20",
+  "linear": "BEL-474",
+  "supersedes": "bel464-speaker-sv-20261220",
+  "track": "Tier 2C (On-Device Low-Volume & Multi-Crop CAM++ Speaker Verification v2)",
+  "provenance": "self-measured",
+  "verdict": "verified_pending_domain_design_review",
+  "modelLedgerStatus": "spike",
+  "recommendedArtifactMobile": "campplus_zh_en_lowvol_v2.int8_sel_w8a32.onnx",
+  "recommendedArtifactReference": "campplus_zh_en_lowvol_v2.w16a32.onnx",
+  "recommendedWindowSec": ">=2.5-3.0",
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "compositeScore": null,
+  "cashUsd": 0.0,
+  "freeGrantUsd": 0.0,
+  "colabCuEstimate": null,
+  "colabCuNote": "Colab Tesla T4 (FP32) elapsedSec=4058.17s incl. 409.2s dataset prep; exact CU delta was not recorded in EXPERIMENT_LEDGER.json.",
+  "gpu": "Tesla T4 (FP32, bf16=false)",
+  "elapsedSec": 4058.17,
+  "selectedEpoch": 7,
+  "totalEpochs": 12,
+  "totalSteps": 3840,
+  "hostRuntime": "Apple M2 Pro macOS (native SherpaOnnxC 1.13.8 / onnxruntime 1.28.2, 2 threads + /usr/bin/time -l phys_footprint + 50-round leak check)",
+  "licenseManifests": [
+    "eval/colab/manifests/bel474-speaker-sv-v2-train.json"
+  ],
+  "baseModel": {
+    "name": "3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced",
+    "license": "Apache-2.0",
+    "embeddingDim": 192,
+    "sizeBytes": 28281165,
+    "sizeMB": 28.28,
+    "sha256": "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b"
+  },
+  "trainingCorpus": {
+    "datasets": [
+      {
+        "name": "OpenSLR LibriSpeech train-clean-100 & train-clean-360",
+        "license": "CC-BY-4.0",
+        "lang": "en",
+        "speakers": 950,
+        "utterances": 15200
+      },
+      {
+        "name": "Mozilla Common Voice 17.0 zh-CN train & dev",
+        "license": "CC0-1.0",
+        "lang": "zh",
+        "speakers": 350,
+        "utterances": 7212
+      },
+      {
+        "name": "MIT Acoustical Reverberation Scene Statistics Survey (16 kHz real RIR)",
+        "license": "CC-BY-4.0",
+        "lang": "aug",
+        "count": 270
+      },
+      {
+        "name": "pyroomacoustics parametric shoebox RIR",
+        "license": "MIT",
+        "lang": "aug",
+        "count": 256
+      },
+      {
+        "name": "Dynamic 2-5 Speaker Multilingual Babble (from training speakers)",
+        "license": "CC-BY-4.0",
+        "lang": "aug",
+        "poolClips": 1200
+      }
+    ],
+    "valSplit": {
+      "en": "LibriSpeech dev-clean (CC-BY-4.0, 30 speakers)",
+      "zh": "Common Voice 17.0 zh-CN dev (CC0-1.0, 24 speakers)",
+      "totalUtterances": 324
+    },
+    "totalSpeakers": 1300,
+    "totalUtterances": 22412,
+    "excludedEnTestSpeakers": 40,
+    "excludedZhTestSpeakers": 2804,
+    "speakerDisjointFromValAndTest": true
+  },
+  "evalCorpus": {
+    "en": {
+      "source": "LibriSpeech test-clean",
+      "license": "CC-BY-4.0",
+      "speakers": 28,
+      "genderBalance": "15F / 13M",
+      "utterances": 168
+    },
+    "zh": {
+      "source": "Mozilla Common Voice 17.0 zh-CN test",
+      "license": "CC0-1.0",
+      "speakers": 20,
+      "genderBalance": "10F / 10M",
+      "utterances": 120
+    },
+    "regimes": [
+      "clean",
+      "vol58_pip",
+      "vol38_quiet",
+      "noise5db_babble"
+    ],
+    "windowsSec": [
+      1.5,
+      3.0
+    ],
+    "embeddingsPerVariant": 2304,
+    "identicalToBel464": true
+  },
+  "trainedArtifacts": {
+    "int8_sel_w8a32": {
+      "file": "campplus_zh_en_lowvol_v2.int8_sel_w8a32.onnx",
+      "sizeBytes": 8988534,
+      "sizeMB": 8.99,
+      "sizeMiB": 8.57,
+      "peakPhysFootprintMiB": 94.44,
+      "leakDelta50RoundsMiB": 0.0,
+      "sha256": "cbf7bfdb699e96883b0e66b61e10dcedd768a310d8d3ab0087851cee2b5768c5",
+      "recommended": true,
+      "role": "primary_mobile",
+      "notes": "Cured v1 -3.57pp EN vol38 fixed-threshold drop (now 96.43%, 0.00pp diff vs w16a32; EN vol58 EER 2.660%); -38.45 MiB peak footprint vs w16a32; keep cluster creation restricted to >=2.5-3.0s"
+    },
+    "w16a32": {
+      "file": "campplus_zh_en_lowvol_v2.w16a32.onnx",
+      "sizeBytes": 14593701,
+      "sizeMB": 14.59,
+      "sizeMiB": 13.92,
+      "peakPhysFootprintMiB": 132.89,
+      "leakDelta50RoundsMiB": 0.0,
+      "sha256": "d162e4cec72a6d56671f6dd2b51ac40ee25a1fd32d9eb3eec41a5740bb56eac8",
+      "recommended": true,
+      "role": "desktop_lossless_reference",
+      "notes": "Lossless vs FP32 (cos 0.999998); EN vol58 3.0s EER 2.800%, EN vol38 4.048%, ZH 3.0s clean 0.365%; keep cluster creation restricted to >=2.5-3.0s"
+    },
+    "fp32": {
+      "file": "campplus_zh_en_lowvol_v2.fp32.onnx",
+      "sizeBytes": 28281042,
+      "sizeMB": 28.28,
+      "sizeMiB": 26.97,
+      "peakPhysFootprintMiB": 137.45,
+      "leakDelta50RoundsMiB": 0.0,
+      "sha256": "493ab5e1bf398cf8c36f92e26825add136794e47f10ca386dead3519dcc8cda4",
+      "recommended": false,
+      "role": "fp32_reference"
+    }
+  },
+  "scripts": [
+    "eval/colab/bel464/train_campplus_lowvol_v2_colab.py",
+    "eval/colab/bel464/bench_speaker_sv.swift",
+    "eval/colab/bel464/eval_speaker_sv.py",
+    "eval/colab/bel464/quantize_speaker_onnx.py"
+  ],
+  "reproduceCommands": {
+    "licenseGate": "python3 eval/colab/check_license.py eval/colab/manifests/bel474-speaker-sv-v2-train.json",
+    "trainColabV2": "python3 eval/colab/bel464/train_campplus_lowvol_v2_colab.py --license-manifest eval/colab/manifests/bel474-speaker-sv-v2-train.json --out-dir <out_dir> --epochs 12 --steps-per-epoch 320",
+    "buildNativeBench": "VENDOR=app/native/vendor && xcrun swiftc -O -DSWIFT_PACKAGE -F \"$VENDOR/sherpa-onnx/macos/sherpa-onnx.xcframework/macos-arm64_x86_64\" -F \"$VENDOR/onnxruntime-libs/macos/onnxruntime.xcframework/macos-arm64_x86_64\" -framework SherpaOnnxC -framework onnxruntime -framework CoreML -lc++ -Xlinker -rpath -Xlinker \"$VENDOR/sherpa-onnx/macos/sherpa-onnx.xcframework/macos-arm64_x86_64\" -Xlinker -rpath -Xlinker \"$VENDOR/onnxruntime-libs/macos/onnxruntime.xcframework/macos-arm64_x86_64\" -module-cache-path /tmp/swift_modcache \"$VENDOR/sherpa-onnx/Sources/SherpaOnnx/SherpaOnnx.swift\" eval/colab/bel464/bench_speaker_sv.swift -o /tmp/bench_speaker_sv",
+    "extractNativeEmbeddings": "/tmp/bench_speaker_sv extract --model <model.onnx> --manifest <work_dir>/eval_audio/extract_manifest.jsonl --out <work_dir>/embeddings/<tag>.jsonl --threads 2",
+    "scoreMetrics": "python3 eval/colab/bel464/eval_speaker_sv.py score --work-dir <work_dir> --report-out <work_dir>/eval_report.json",
+    "verifyChecksums": "(cd docs/qa/experiments/bel474-speaker-sv-v2-20261220 && shasum -a 256 -c SHA256SUMS)"
+  },
+  "files": [
+    "MANIFEST.json",
+    "REPORT.md",
+    "result.json",
+    "SHA256SUMS"
+  ]
+}

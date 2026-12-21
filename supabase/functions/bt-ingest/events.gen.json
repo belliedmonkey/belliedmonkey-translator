@@ -102,7 +102,12 @@
         "model_not_allowed",
         "credit_exhausted",
         "grant_unavailable",
-        "stalled"
+        "stalled",
+        "key_owner_mismatch",
+        "grant_token_wrong_engine",
+        "grant_token_wrong_endpoint",
+        "no_key_for_provider",
+        "output_truncated"
       ],
       "http": "int",
       "route": [
@@ -208,7 +213,12 @@
         "relay_bad_messages",
         "relay_bad_audio",
         "relay_bad_input",
-        "cancelled"
+        "cancelled",
+        "key_owner_mismatch",
+        "grant_token_wrong_engine",
+        "grant_token_wrong_endpoint",
+        "no_key_for_provider",
+        "output_truncated"
       ],
       "status": "int",
       "route": [
@@ -841,7 +851,12 @@
         "relay_bad_messages",
         "relay_bad_audio",
         "relay_bad_input",
-        "cancelled"
+        "cancelled",
+        "key_owner_mismatch",
+        "grant_token_wrong_engine",
+        "grant_token_wrong_endpoint",
+        "no_key_for_provider",
+        "output_truncated"
       ],
       "status": "int",
       "route": [

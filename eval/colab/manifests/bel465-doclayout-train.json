@@ -1,0 +1,46 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel465-doclayout-train",
+  "linear": "BEL-465",
+  "mode": "train",
+  "target": "commercial_shippable",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "notes": "Wave 3 Track 5 Phase 2 optional Colab L4 fine-tuning manifest for commercial-clean document layout detection (.katex formulas, dark IDE/terminal code, CJK mixed/vertical layouts). Strictly excludes AGPL-3.0, OpenRAIL-M, CC-BY-NC-ND, and Unknown-license models/datasets.",
+  "base_models": [
+    {
+      "name": "ds4sd/docling-layout-egret-medium",
+      "license": "Apache-2.0",
+      "source_type": "open_public",
+      "note": "Primary fine-tuning backbone (HF DFineForObjectDetection, Apache-2.0)."
+    },
+    {
+      "name": "D-FINE-S (ustc-community/dfine-small-obj2coco)",
+      "license": "Apache-2.0",
+      "source_type": "open_public",
+      "note": "Optional lightweight D-FINE-S Apache-2.0 backbone."
+    },
+    {
+      "name": "PaddlePaddle/PP-DocLayout-M",
+      "license": "Apache-2.0",
+      "source_type": "open_public",
+      "note": "Optional PaddleDetection RT-DETR-M Apache-2.0 backbone."
+    }
+  ],
+  "datasets": [
+    {
+      "name": "DocBank",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public",
+      "note": "Commercial-clean CC-BY-4.0 document layout dataset (title, paragraph, equation, table, figure, caption, footer, etc.)."
+    },
+    {
+      "name": "Chrome CDP DOM-Box Synthetic Layout Corpus (BEL-465)",
+      "license": "CC0-1.0",
+      "source_type": "open_public",
+      "note": "In-house reproducible Headless Chrome DOM getBoundingClientRect() synthetic generator targeting KaTeX formulas, dark IDE/terminal code, CJK 2-col/3-col/vertical-RL layouts, and skewed scans."
+    }
+  ],
+  "reward_models": [],
+  "teachers": []
+}

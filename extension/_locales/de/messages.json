@@ -4977,6 +4977,45 @@
   "asr_pref_auto": {
     "message": "Automatisch optimal wählen (Empfohlen)"
   },
+  "engine_test_key_owner_mismatch": {
+    "message": "Dieser API-Schlüssel gehört zu einer anderen Engine — fügen Sie den Schlüssel für die gewählte Engine ein und speichern Sie ihn."
+  },
+  "engine_test_grant_wrong_engine": {
+    "message": "Dies ist ein Gratisguthaben-Token und kann nicht mit dieser Engine verwendet werden — geben Sie Ihren eigenen API-Schlüssel ein oder wechseln Sie zurück zum Gratisguthaben."
+  },
+  "engine_test_grant_wrong_endpoint": {
+    "message": "Gratisguthaben-Tokens funktionieren nur mit dem offiziellen Relay — leeren Sie die benutzerdefinierte Endpunkt-URL oder nutzen Sie Ihren eigenen API-Schlüssel."
+  },
+  "engine_test_output_truncated": {
+    "message": "Die Modellausgabe wurde abgeschnitten — erhöhen Sie die maximale Ausgabelänge in den erweiterten Einstellungen oder wechseln Sie das Modell."
+  },
+  "ef_hint_grant_token_wrong_engine": {
+    "message": "Dies ist ein Gratisguthaben-Token — ersetzen Sie ihn durch den eigenen API-Schlüssel dieser Engine."
+  },
+  "ef_hint_key_owner_mismatch": {
+    "message": "Dieser API-Schlüssel gehört zu einer anderen Engine — fügen Sie den Schlüssel für diese Engine ein und speichern Sie ihn."
+  },
+  "fail_key_owner_title": {
+    "message": "API-Schlüssel passt nicht zu dieser Engine"
+  },
+  "fail_key_owner_next": {
+    "message": "Dieser API-Schlüssel gehört zu einer anderen Engine. Öffnen Sie die Engine-Einstellungen und speichern Sie den passenden Schlüssel."
+  },
+  "fail_grant_token_title": {
+    "message": "Gratisguthaben-Token hier nicht verwendbar"
+  },
+  "fail_grant_token_next": {
+    "message": "Geben Sie in den Engine-Einstellungen den eigenen API-Schlüssel ein oder wechseln Sie zurück zum Gratisguthaben."
+  },
+  "fail_grant_endpoint_next": {
+    "message": "Gratisguthaben-Tokens funktionieren nur mit dem offiziellen Relay. Leeren Sie die benutzerdefinierte URL oder nutzen Sie Ihren eigenen Schlüssel."
+  },
+  "fail_no_key_title": {
+    "message": "API-Schlüssel fehlt"
+  },
+  "fail_no_key_next": {
+    "message": "Geben Sie einen API-Schlüssel für die gewählte Engine ein, um zu übersetzen."
+  },
   "learn_mode_chunk": {
     "message": "Chunk-Modus"
   },

@@ -4978,6 +4978,45 @@
   "asr_pref_auto": {
     "message": "自动匹配最佳模型（推荐）"
   },
+  "engine_test_key_owner_mismatch": {
+    "message": "当前 API Key 归属另一个引擎，请重新粘贴或确认保存当前引擎的 API Key"
+  },
+  "engine_test_grant_wrong_engine": {
+    "message": "当前填入的是免费额度令牌，不能用于此引擎 —— 请换成该引擎自己的 API Key，或改回免费额度"
+  },
+  "engine_test_grant_wrong_endpoint": {
+    "message": "免费额度令牌只能用于官方中继地址 —— 请清空自定义接口地址，或改用自己的 API Key"
+  },
+  "engine_test_output_truncated": {
+    "message": "模型输出被截断 —— 请在「高级参数」里调高「单次最大输出长度」，或换一个模型"
+  },
+  "ef_hint_grant_token_wrong_engine": {
+    "message": "当前是免费额度令牌，不能用于此引擎 —— 请替换为该引擎自己的 API Key"
+  },
+  "ef_hint_key_owner_mismatch": {
+    "message": "当前 API Key 归属其他引擎，请重新粘贴或保存此引擎的 API Key"
+  },
+  "fail_key_owner_title": {
+    "message": "API Key 与当前引擎不匹配"
+  },
+  "fail_key_owner_next": {
+    "message": "当前 API Key 归属另一个引擎，请去引擎设置重新粘贴并保存。"
+  },
+  "fail_grant_token_title": {
+    "message": "免费额度令牌不能用于此引擎"
+  },
+  "fail_grant_token_next": {
+    "message": "请去引擎设置填入该引擎自己的 API Key，或切回免费额度。"
+  },
+  "fail_grant_endpoint_next": {
+    "message": "免费额度令牌只能用于官方中继地址，请清空自定义接口地址或改用自己的 Key。"
+  },
+  "fail_no_key_title": {
+    "message": "还没填 API Key"
+  },
+  "fail_no_key_next": {
+    "message": "当前引擎需要填写 API Key 才能翻译。"
+  },
   "learn_mode_chunk": {
     "message": "语块模式"
   },

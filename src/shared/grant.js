@@ -323,6 +323,27 @@ export function migrateOwners(s) {
   return out;
 }
 
+// BEL-482：幂等常驻兜底 —— 仅纠正已存在的「owner ∈ grant* 但 key 非 bmg_」脏态，
+// 不补写缺省 owner 键（给 ownerFix257 已为 true 的 1.23.4 存量升级设备用，干净状态严格 no-op）。
+export function healGrantOwners(s) {
+  const st = s || {};
+  const g = /^bmg_/i;
+  const grantOwners = { grant: true, grant_speech: true, grant_stt: true };
+  const out = {};
+  for (const [key, ownerKey] of [
+    ['apiKey', 'apiKeyOwner'],
+    ['ttsApiKey', 'ttsKeyOwner'],
+    ['sttApiKey', 'sttKeyOwner'],
+    ['notesApiKey', 'notesKeyOwner'],
+  ]) {
+    if (st[ownerKey] === undefined) continue;
+    const v = String(st[key] == null ? '' : st[key]).trim();
+    const owner = String(st[ownerKey] == null ? '' : st[ownerKey]).trim();
+    if (grantOwners[owner] && !g.test(v)) out[ownerKey] = '';
+  }
+  return out;
+}
+
 export function clearOnSignOut(s) {
   // 不写 grant:null —— 退出保留领取记录，换号才由 clearForAccountSwitch 清。
   return { writes: grantTokenWrites(s), marks: { grantTail: '', grantBalance: null } };
@@ -597,5 +618,5 @@ export async function claimWithRetry(opts) {
 export default {
   spec, enabled, claim, claimWithRetry, classifyGrantFailure, grantFailureView,
   plan, platform, status, active, activeIn,
-  fresh, leftUsd, spentText, clearOnSignOut, clearForAccountSwitch, migrateOwners, tail, cardFor, officialCard, popupRow, toastKey, CACHE_MS, LOW_USD,
+  fresh, leftUsd, spentText, clearOnSignOut, clearForAccountSwitch, migrateOwners, healGrantOwners, tail, cardFor, officialCard, popupRow, toastKey, CACHE_MS, LOW_USD,
 };

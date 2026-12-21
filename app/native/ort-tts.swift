@@ -1377,6 +1377,22 @@ final class MTOrtTtsManager {
     }
 
     /// 直推 Paradee 泰语（24 kHz，< 30 MB 峰值内存）。
+    /// 检测 ONNX INT8 声码器在极短句上偶发的 NaN / ±inf / 直流满幅啸叫（0 dBFS rail）。
+    /// 正常人声 DC offset < 0.025、削顶占比 < 0.01；满幅直流爆音 DC ≥ 0.44、削顶 > 0.50。
+    static func isCorruptedPcm(_ samples: [Float]) -> Bool {
+        guard !samples.isEmpty else { return true }
+        var sum: Double = 0
+        var clipped = 0
+        for s in samples {
+            if !s.isFinite { return true }
+            sum += Double(s)
+            if abs(s) >= 0.995 { clipped += 1 }
+        }
+        if abs(sum / Double(samples.count)) > 0.20 { return true }
+        if Double(clipped) / Double(samples.count) > 0.15 { return true }
+        return false
+    }
+
     func synthesizeParadee(
         dir: URL, modelFile: String, configFile: String, lexiconFile: String,
         text: String, speed: Float,
@@ -1412,7 +1428,9 @@ final class MTOrtTtsManager {
         var emittedAny = false
         for ids in chunks {
             if isCancelled() { return true }
-            guard let samples = state.session.runParadee(ids: ids, speed: clampedSpeed), !samples.isEmpty else {
+            guard let samples = state.session.runParadee(ids: ids, speed: clampedSpeed),
+                  !samples.isEmpty,
+                  !MTOrtTtsManager.isCorruptedPcm(samples) else {
                 return emittedAny
             }
             emittedAny = true
@@ -1462,19 +1480,30 @@ final class MTOrtTtsManager {
         guard !res.chunks.isEmpty else { return .ok(samples: 0) }
 
         let clampedSpeed = max(0.5, min(2.0, speed))
+        // Kokoro INT8 声码器在极短词（如中文「你好。」「好的。」、英文 4-phoneme 词）下
+        // 主声线偶发 +1.0 直流爆音；命中 isCorruptedPcm 时透明换用同语种稳定声线重试。
+        let candidateSids: [Int] = (res.sid == 3) ? [3, 45, 46, 48] : [0, 2, 1]
         var totalSamples = 0
         for ids in res.chunks {
             if isCancelled() { return .ok(samples: totalSamples) }
             let styleIdx = min(509, max(0, ids.count - 2))
-            let byteOffset = (res.sid * 510 + styleIdx) * 256 * MemoryLayout<Float>.size
-            guard byteOffset + 256 * MemoryLayout<Float>.size <= state.voicesData.count else {
-                return .fallbackToSherpa
+            var cleanSamples: [Float]? = nil
+            for sid in candidateSids {
+                if isCancelled() { return .ok(samples: totalSamples) }
+                let byteOffset = (sid * 510 + styleIdx) * 256 * MemoryLayout<Float>.size
+                guard byteOffset + 256 * MemoryLayout<Float>.size <= state.voicesData.count else { continue }
+                let style: [Float] = state.voicesData.withUnsafeBytes { raw in
+                    let ptr = raw.baseAddress!.advanced(by: byteOffset).assumingMemoryBound(to: Float.self)
+                    return Array(UnsafeBufferPointer(start: ptr, count: 256))
+                }
+                if let samples = state.session.runKokoro(tokens: ids, style: style, speed: clampedSpeed),
+                   !samples.isEmpty,
+                   !MTOrtTtsManager.isCorruptedPcm(samples) {
+                    cleanSamples = samples
+                    break
+                }
             }
-            let style: [Float] = state.voicesData.withUnsafeBytes { raw in
-                let ptr = raw.baseAddress!.advanced(by: byteOffset).assumingMemoryBound(to: Float.self)
-                return Array(UnsafeBufferPointer(start: ptr, count: 256))
-            }
-            guard let samples = state.session.runKokoro(tokens: ids, style: style, speed: clampedSpeed), !samples.isEmpty else {
+            guard let samples = cleanSamples else {
                 return totalSamples > 0 ? .ok(samples: totalSamples) : .fallbackToSherpa
             }
             totalSamples += samples.count

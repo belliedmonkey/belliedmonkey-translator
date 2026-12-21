@@ -1,0 +1,25 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel461-ascend-eval",
+  "linear": "BEL-461",
+  "mode": "eval",
+  "target": "research_eval_only",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "base_models": [
+    {
+      "name": "FunAudioLLM/SenseVoiceSmall",
+      "license": "FunASR-Model-License-1.1",
+      "source_type": "open_public"
+    }
+  ],
+  "datasets": [
+    {
+      "name": "CAiRE/ASCEND (test split only; zero-shot ZH+EN code-switching read-only evaluation, strictly excluded from all training)",
+      "license": "CC-BY-SA-4.0",
+      "source_type": "open_public"
+    }
+  ],
+  "reward_models": [],
+  "teachers": []
+}

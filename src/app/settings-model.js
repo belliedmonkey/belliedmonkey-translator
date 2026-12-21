@@ -181,14 +181,35 @@ async function saveModelKey(patch, key, value, explicitVendor) {
   return merged;
 }
 
-// BEL-257 的一次性纠正逻辑。**不写盘**：ensureDefaults 把它并进自己那一笔，
-// correctKeyOwners 单独调用时也不拆成两笔。ownerFix257 标记让整段只跑一次；
-// patch 为空的那次也要落标记，否则每次启动都会重扫。
+// BEL-257 / BEL-482 纠正逻辑。**不写盘**：ensureDefaults 把它并进自己那一笔，
+// correctKeyOwners 单独调用时也不拆成两笔。
+// - 首次运行（ownerFix257 !== true）：执行全量 LearnGrant.migrateOwners 并写标记。
+// - 之后每次启动：保持幂等常驻兜底 —— 1.23.4 存量用户在首启置位 ownerFix257=true 之后
+//   才从免费额度切到 BYOK 引擎，会留下非 bmg_ 的 key 却挂着 grant* owner 以及免费额度
+//   pinModel 写死的跨厂商模型名（如中国版 qwen-plus 残留在 deepseek 上）。干净状态返回
+//   空 patch，重复调用仍是 no-op。
 function ownerCorrectionPatch(cur) {
   const patch = {};
-  if (cur && cur[OWNER_FIX_KEY] !== true) {
+  if (!cur) return patch;
+  if (cur[OWNER_FIX_KEY] !== true) {
     Object.assign(patch, LearnGrant.migrateOwners(cur));
     patch[OWNER_FIX_KEY] = true;
+  } else if (typeof LearnGrant.healGrantOwners === 'function') {
+    Object.assign(patch, LearnGrant.healGrantOwners(cur));
+  }
+  const provId = String(cur.provider || '').trim();
+  const curModel = String(cur.apiModel || '').trim();
+  const curBase = String(cur.apiBaseUrl || '').trim();
+  if (provId && provId !== 'grant' && curModel && !curBase) {
+    const list = Registry.providers() || [];
+    const grantEntry = list.find((p) => p && p.id === 'grant');
+    const provEntry = list.find((p) => p && p.id === provId);
+    const grantModel = grantEntry && typeof grantEntry.defaultModel === 'string' ? grantEntry.defaultModel.trim() : '';
+    const provModel = provEntry && typeof provEntry.defaultModel === 'string' ? provEntry.defaultModel.trim() : '';
+    if (grantModel && provEntry && !provEntry.grantOnly && !provEntry.requiresEndpoint
+        && curModel === grantModel && provModel && provModel !== grantModel) {
+      patch.apiModel = '';
+    }
   }
   return patch;
 }

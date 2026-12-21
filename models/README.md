@@ -63,6 +63,12 @@
 | [端侧高阶大包 ASR（Parakeet TDT 0.6B v3 & Qwen3-ASR 0.6B）](asr-bigpacks-parakeet-qwen3.md) | ASR · 欧语高精大包 + 桌面旗舰 12 语 | 设备本机（`sherpa-onnx` INT8，Parakeet 641 MiB / Qwen3 941 MiB） | CC-BY-4.0 / Apache-2.0 | `candidate` | 2026-12-19 |
 | [Whisper-large-v3-turbo INT8（BEL-453 桌面候选）](asr-whisper-large-v3-turbo.md) | ASR · 桌面旗舰 12 语候选 | 设备本机（`sherpa-onnx` INT8，989 MiB / 2.29 GB footprint） | MIT | `rejected` | 2026-12-19 |
 
+| [端侧 ASR Wave 3+ 强化（SenseVoice v5 → v5.1 真实 MIT-IR/混语/静音守卫 + Parakeet LoRA 对照）](asr-wave3-cs-parakeet-lowvol.md) | ASR · 混语/粤语校准/静音防幻觉 + 欧语低音量 | 设备本机（`sherpa-onnx` QUInt8，`239.2 MB` / `653.4 MB`） | FunASR-1.1 / CC-BY-4.0 · 语料 Apache-2.0 / CC-BY-4.0 / CC0-1.0 / MIT | `spike` | 2026-12-20 |
+| [GTCRN-2x C=32 商用干净流式音频增强（607 KB MIT ONNX）](denoise-gtcrn-clean.md) | 音频增强 · 16 kHz 流式降噪/去混响（双分支仅喂 VAD + Smart Turn） | 设备本机（`SherpaOnnxC 1.13.8` 原生 `0.69 ms/帧`，`RTF 0.044`，`+30 MiB`） | MIT 从零训练 · 语料 CC-BY-4.0 / CC0-1.0 / Apache-2.0 / MIT | `spike` | 2026-12-20 |
+| [mMiniLMv2-6L 端侧 12+1 语流式标点与句界切分器（v2 `42k` `26.81 MiB` INT8 ONNX）](punct-12lang-minilm.md) | 标点恢复与流式句界切分（全 12+1 语，零字符改写） | 设备本机（`onnxruntime` INT8，`26.81 MiB`，单会话 `78.74 MiB`） | 学生与教师 MIT · 语料 CC-BY-4.0 / CC0-1.0 / Apache-2.0 | `spike` | 2026-12-20 |
+| [3D-Speaker CAM++ 低音量说话人声纹微调（BEL-464 v1 → BEL-474 v2，已验证待域审）](speaker-sv-campplus.md) | 说话人声纹 · 自声抑制 & 同语种在线聚簇（中 / 英） | 设备本机（`SherpaOnnxC 1.13.8` ONNX，v2 移动主荐 `int8_sel_w8a32 8.99 MB` / 桌面 `w16a32 14.59 MB`） | 基座 Apache-2.0 · 语料 CC-BY-4.0 / CC0-1.0 / MIT | `spike` | 2026-12-20 |
+| [Docling Layout Egret-Medium 微调版（19.35 MB CoreML W8A16 / 20.97 MB ONNX QInt8）](doclayout-egret-medium.md) | 文档版面分析与 2D 阅读顺序恢复（`XY-Cut++`） | 设备本机（CoreML `CPU_AND_GPU` `24.38 ms` / ONNX `QInt8` 备选） | 基座 Apache-2.0 · 合成语料 CC0-1.0 | `spike` | 2026-12-20 |
+| [Paradee-zh-en Vocos-lite v1/v2 超轻量离线 TTS（13.78 MiB + Kokoro K4b / 欧语 Piper 1.5 · BEL-466 / BEL-471）](tts-paradee-vocos-zh-en.md) | TTS · 端侧离线中英双语（及 6 欧语）超低内存朗读（24 kHz） | 设备本机（`onnxruntime` INT8，总资产 `19.20 MiB`） | 权重与教师 Apache-2.0 / MIT · 语料 CC-BY-4.0 / CC0-1.0 | `spike` | 2026-12-20 |
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 
 `来源` · `任务` · `许可` · `形态` · `跑在哪` · `服务的面` · `实测` · `结论` · `治理`

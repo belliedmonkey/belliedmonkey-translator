@@ -1,0 +1,52 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel465-doclayout-eval",
+  "linear": "BEL-465",
+  "mode": "eval",
+  "target": "commercial_shippable",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "notes": "Wave 3 Track 5 Phase 1 local zero-shot evaluation of three Apache-2.0 document layout ONNX candidates on Apple M2 Pro (BM-Docs D2a/D2b + 12-page CC0-1.0 layout stress suite). Strictly excludes AGPL-3.0, OpenRAIL-M, CC-BY-NC-ND, and Unknown-license artifacts.",
+  "base_models": [
+    {
+      "name": "PaddlePaddle/PP-DocLayout-S",
+      "license": "Apache-2.0",
+      "source_type": "open_public",
+      "note": "480x480 ultra-lightweight PP-DocLayout-S (~4.8 MB FP32 ONNX)."
+    },
+    {
+      "name": "PaddlePaddle/PP-DocLayout-M",
+      "license": "Apache-2.0",
+      "source_type": "open_public",
+      "note": "640x640 PP-DocLayout-M (~22.6 MB FP32 / ~11.3 MB FP16 ONNX)."
+    },
+    {
+      "name": "ds4sd/docling-layout-egret-medium",
+      "license": "Apache-2.0",
+      "source_type": "open_public",
+      "note": "640x640 D-FINE medium layout detector (native Code/Formula/Table/Header/Footer classes, ~20 MB INT8 ONNX)."
+    }
+  ],
+  "datasets": [
+    {
+      "name": "BM-Docs D2a/D2b (eval/bench/datasets/ocr-quick-v1.json + untagged bilingual 2-column PDF)",
+      "license": "CC0-1.0",
+      "source_type": "open_public",
+      "note": "20 synthetic Chrome-rendered OCR benchmark PNGs (5 buckets x 4) plus 2-page untagged bilingual 2-column PDF rendered at 150 DPI."
+    },
+    {
+      "name": "BEL-465 12-page Layout Stress Suite (Chrome CDP DOM-Box ground truth)",
+      "license": "CC0-1.0",
+      "source_type": "open_public",
+      "note": "12 synthetic multi-script stress pages (3-col, 2.5deg skew, spanning tables/formulas/headers/footers, dark IDE/terminal code, Japanese vertical-RL sidebar, Chinese 2-col with captions) with pixel-accurate DOM getBoundingClientRect() boxes and reading order."
+    },
+    {
+      "name": "DocBank",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public",
+      "note": "Public academic document layout benchmark (LaTeX token-level annotations)."
+    }
+  ],
+  "reward_models": [],
+  "teachers": []
+}

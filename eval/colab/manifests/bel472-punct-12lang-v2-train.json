@@ -1,0 +1,54 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel472-punct-12lang-v2-train",
+  "linear": "BEL-472",
+  "mode": "train",
+  "target": "commercial_shippable",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "base_models": [
+    {
+      "name": "nreimers/mMiniLMv2-L6-H384-distilled-from-XLMR-Large",
+      "license": "MIT",
+      "source_type": "open_public",
+      "note": "Primary 6L x H384 student backbone (MIT via microsoft/unilm); v2 balanced vocab pruning 250k -> 42k with complete CJK/Thai/13-script character fallback so dev <unk> < 0.5% while per-row INT8 ONNX stays <= 30 MiB (~26.8 MiB)."
+    },
+    {
+      "name": "microsoft/Multilingual-MiniLM-L12-H384",
+      "license": "MIT",
+      "source_type": "open_public",
+      "note": "Fallback / ablation MiniLM multilingual student backbone (MIT)."
+    }
+  ],
+  "reward_models": [],
+  "teachers": [
+    {
+      "name": "FacebookAI/xlm-roberta-base",
+      "license": "MIT",
+      "source_type": "open_public",
+      "note": "Offline teacher fine-tuned exclusively on commercial-clean corpora (pure FP32 master weights, BF16 autocast); zero closed-API distillation."
+    }
+  ],
+  "datasets": [
+    {
+      "name": "google/fleurs (train split ONLY across 13 locales: en, zh, yue, ja, ko, th, ar, ru, fr, de, es, pt, it; mines all real questions ending in ?/fullwidth-?/Arabic-? and abbreviations while strictly excluding FLEURS test and all 13 BM-Bench model-mt-public-v1.json sentenceIds across all 13 languages)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "fsicoli/common_voice_17_0 (train split text TSV ONLY across target languages; full-file scan for general transcripts, all real ?/fullwidth-?/Arabic-? questions, and real abbreviation/decimal sentences; zero audio download, zero dev/test splits)",
+      "license": "CC0-1.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "google-research-datasets/tydiqa (train split natural questions for QMARK/declarative contrast)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "BelliedMonkey 12+1 language deterministic CC0 multilingual question, direct-vs-indirect contrast, and abbreviation/decimal/version/URL hard-trap generator (strictly disjoint from punct_stress_12lang.json and frozen BM-Bench M2)",
+      "license": "CC0-1.0",
+      "source_type": "synthetic_deterministic"
+    }
+  ]
+}
