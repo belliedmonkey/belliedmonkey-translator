@@ -562,3 +562,28 @@ describe('LearnDriving.nativeEvent — 遥控 → 会话事件', () => {
     }
   });
 });
+
+describe('LearnDriving — M-01 语块来源筛选与 0.8x 跟读倍速 (BEL-479)', () => {
+  const all = [
+    { id: 'c1', text: 'So here is the thing.', chunk: { focus: true, focusDay: '2026-12-21', scene: 'work', updatedAt: 200 } },
+    { id: 'c2', text: 'Let me sleep on it.', chunk: { focus: true, focusDay: '2026-12-20', scene: 'daily', updatedAt: 150 } },
+    { id: 'c3', text: 'I could not agree more.', chunk: { focus: false, focusDay: '', scene: 'work', updatedAt: 300 } },
+    { id: 'c4', text: 'Plain item without chunk.' },
+  ];
+  const defaultDeck = [all[0], all[3]];
+
+  test('nextRate 在 1.0x 与 0.8x 之间可靠切换', () => {
+    deepEq(D.RATE_STEPS, [1, 0.8]);
+    eq(D.nextRate(1), 0.8);
+    eq(D.nextRate(0.8), 1);
+    eq(D.nextRate(0.5), 1);
+  });
+
+  test('filterDeckBySource：deck / focus / scene:all / scene:<id> 各守边界且绝不写字段', () => {
+    deepEq(D.filterDeckBySource(all, defaultDeck, 'deck', '2026-12-21').map((x) => x.id), ['c1', 'c4']);
+    deepEq(D.filterDeckBySource(all, defaultDeck, 'focus', '2026-12-21').map((x) => x.id), ['c1', 'c2']);
+    deepEq(D.filterDeckBySource(all, defaultDeck, 'scene:work', '2026-12-21').map((x) => x.id), ['c3', 'c1']);
+    deepEq(D.filterDeckBySource(all, defaultDeck, 'scene:all', '2026-12-21').map((x) => x.id), ['c3', 'c1', 'c2']);
+    deepEq(D.filterDeckBySource(all, defaultDeck, 'unknown', '2026-12-21').map((x) => x.id), ['c1', 'c4']);
+  });
+});

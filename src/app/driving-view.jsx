@@ -50,6 +50,14 @@ export default function DrivingView() {
     <section id="app-drive" hidden>
       <button id="app-drive-back" type="button" className="link">{t('app_review_back', '← 返回')}</button>
       <h2 id="app-drive-title">{t('drive_entry', '播客模式')}</h2>
+      <div className="drive-source-row">
+        <select id="app-drive-source" aria-label={t('drive_source_label', '播放来源')}
+          value={v.playSource} onChange={(e) => drivingModel.onSourceChange(e.target.value)}>
+          {(v.sourceOptions || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+        <button id="app-drive-rate" type="button" className="secondary"
+          onClick={() => drivingModel.onRateClick()}>{v.rateLabel}</button>
+      </div>
       <p className="note" id="app-drive-progress">{v.progress || null}</p>
       <div className="drive-card">
         <p id="app-drive-text">{v.cardText || null}</p>

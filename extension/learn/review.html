@@ -11,7 +11,13 @@
 <body>
   <div class="page">
     <header class="bar">
-      <h1 data-i18n="learn_title">复习</h1>
+      <div class="bar-title-group">
+        <h1 data-i18n="learn_title">复习</h1>
+        <div class="learn-mode-seg" id="learn-mode-seg" role="tablist">
+          <button type="button" id="mode-chunk" class="mode-btn" data-learn-mode="chunk" data-i18n="learn_mode_chunk">语块模式</button>
+          <button type="button" id="mode-srs" class="mode-btn" data-learn-mode="srs" data-i18n="learn_mode_srs">标准复习</button>
+        </div>
+      </div>
       <div class="counts" id="counts"></div>
       <!-- interaction-spec「多设备同步一致性」: 常驻同步状态行。五态：同步中 /
            同步完成·时间 / 离线 / 失败 / 未登录。公开构建（sync 未编入）整行隐藏。 -->
@@ -115,6 +121,9 @@
         <button id="practice-start" data-i18n="learn_practice_start">开始练习</button>
       </div>
     </section>
+
+    <!-- §9.11 Chunk（语块）学习法共享视图（App #review-view + 扩展共用；不增顶层 section） -->
+    <section class="chunk-root" id="chunk-root" hidden></section>
 
     <section class="card" id="card" hidden>
       <div class="src" id="src"></div>

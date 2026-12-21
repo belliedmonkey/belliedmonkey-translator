@@ -20,6 +20,7 @@
 import Registry from '../lib/registry.js';
 import PageText from '../lib/i18n.js';
 import SETTINGS_SCHEMA from '../store/schema.js';
+import { createChunkView } from './chunk-review.js';
 export function boot() {
 (async () => {
   const $ = (id) => document.getElementById(id);
@@ -162,6 +163,7 @@ export function boot() {
     // (never interrupt #app-drive lock-screen audio on visibilitychange).
     const rv = typeof document !== 'undefined' ? document.getElementById('review-view') : null;
     if (!rv || !rv.hidden) {
+      try { if (chunkView && chunkView.cleanup) chunkView.cleanup(); } catch (_) {}
       try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
     }
   }
@@ -1327,6 +1329,7 @@ export function boot() {
     $('practice-setup').hidden = !(items.length && !deck.length);
 
     if (!items.length) {
+      if ($('chunk-root')) $('chunk-root').hidden = true;
       $('card').hidden = true; $('nothing-due').hidden = true; $('empty').hidden = false;
       // 空态两支。采集开着时不许再说「去打开采集」—— 那句话对他是错的，
       // 而且会让他以为自己哪里做错了（2026-09-02 链路核查）。
@@ -1343,6 +1346,50 @@ export function boot() {
       if (row) row.hidden = other || capOn;
       $('progress').textContent = '';
       return;
+    }
+
+    // §9.11（BEL-477 D1 + BEL-478）：默认进入 Chunk（语块）模式；顶栏一键切回标准 SRS，
+    // 既有 sched/skills 与所有 SRS 面板零损保留。
+    paintModeToggle();
+    if (learnMode === 'chunk' && $('chunk-root')) {
+      $('empty').hidden = true;
+      $('card').hidden = true;
+      $('nothing-due').hidden = true;
+      if ($('group-done')) $('group-done').hidden = true;
+      $('practice-setup').hidden = true;
+      if ($('howto')) $('howto').hidden = true;
+      $('chunk-root').hidden = false;
+      $('progress').textContent = '';
+      let chunkTtsReady = false;
+      if (typeof LearnTTS !== 'undefined' && LearnTTS.engine && LearnTTS.engine()) {
+        const sample = items.find((x) => x && x.text && !(x.anchor && x.anchor.k === 'media'));
+        const av = await LearnTTS.available(
+          (sample && sample.lang) || 'en',
+          200,
+          (sample && sample.text) || 'hello'
+        ).catch(() => ({ ok: false }));
+        chunkTtsReady = !!(av && av.ok);
+      }
+      const micReady = !!(typeof LearnSpeech !== 'undefined' && LearnSpeech.micPresent && LearnSpeech.micPresent());
+      const localAsrReady = !!(AppLink.inApp()
+        && typeof NativeSpeech !== 'undefined'
+        && NativeSpeech.available && NativeSpeech.available()
+        && NativeSpeech.probeResult && NativeSpeech.probeResult().ok);
+      ensureChunkView().update({
+        items,
+        sources,
+        today: dayKey(now),
+        ttsReady: chunkTtsReady,
+        podcastReady: !!(AppLink.inApp() && typeof window !== 'undefined' && window.AppDriving && typeof window.AppDriving.start === 'function'),
+        notesCapable: !!(typeof LearnNotes !== 'undefined' && LearnNotes.capable && LearnNotes.capable()),
+        micReady,
+        localAsrReady,
+      });
+      return;
+    }
+    if ($('chunk-root')) {
+      $('chunk-root').hidden = true;
+      try { if (chunkView && chunkView.cleanup) chunkView.cleanup(); } catch (_) {}
     }
     if (!deck.length) {
       $('card').hidden = true; $('empty').hidden = true; $('nothing-due').hidden = false;
@@ -1403,10 +1450,105 @@ export function boot() {
   // storage and pushed nothing. The extension's review page reloads per open, so
   // there this only adds "options changed in another tab ⇒ live here".
   let settings = {};
+  let learnMode = 'chunk';
+  let chunkView = null;
   let explainLang = (typeof navigator !== 'undefined' && navigator.language) || 'zh-CN';
+
+  function paintModeToggle() {
+    const btnC = $('mode-chunk');
+    const btnS = $('mode-srs');
+    if (btnC) {
+      btnC.classList.toggle('active', learnMode === 'chunk');
+      btnC.setAttribute('aria-selected', learnMode === 'chunk' ? 'true' : 'false');
+    }
+    if (btnS) {
+      btnS.classList.toggle('active', learnMode === 'srs');
+      btnS.setAttribute('aria-selected', learnMode === 'srs' ? 'true' : 'false');
+    }
+  }
+
+  function ensureChunkView() {
+    if (chunkView) return chunkView;
+    chunkView = createChunkView({
+      root: $('chunk-root'),
+      t,
+      onUpdateChunk: async (id, patch) => {
+        const updated = await LearnStore.updateItemChunk(id, patch, Date.now());
+        if (updated) {
+          poolItems = poolItems.map((x) => (x.id === updated.id ? updated : x));
+        }
+        return updated;
+      },
+      onPlayItem: async (item, playOpts) => {
+        if (!item || typeof LearnTTS === 'undefined' || !LearnTTS.speak) return { ok: false };
+        const lang = (item.lang && item.lang !== 'und') ? item.lang : LearnTTS.scriptLang(item.text || '');
+        try { return await LearnTTS.speak(item.text || '', lang, playOpts || {}); } catch (_) { return { ok: false }; }
+      },
+      onPlayText: async (text, rawLang, playOpts) => {
+        if (!text || typeof LearnTTS === 'undefined' || !LearnTTS.speak) return { ok: false };
+        const lang = (rawLang && rawLang !== 'und') ? rawLang : LearnTTS.scriptLang(text);
+        try { return await LearnTTS.speak(text, lang, playOpts || {}); } catch (_) { return { ok: false }; }
+      },
+      onStopAudio: () => {
+        try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
+      },
+      onGetCachedNote: (id) => (typeof LearnNotes !== 'undefined' && LearnNotes.cached ? LearnNotes.cached(id) : Promise.resolve(null)),
+      onFetchNote: (item, noteOpts) => LearnNotes.get(item, explainLang, noteOpts),
+      onReviewExamples: (item, examples) => LearnNotes.reviewExamples(item, examples, explainLang),
+      onStartMic: () => LearnSpeech.startRecording(),
+      onStartLocalAsr: (lang, onEvent) => {
+        const locales = lang ? [lang] : [];
+        return NativeSpeech.sttOpen({
+          locales,
+          onEvent: (kind, payload) => {
+            if (kind === 'partial' && payload && payload.text) onEvent('partial', payload.text);
+            else if (kind === 'final' && payload && payload.text) onEvent('final', payload.text);
+            else if (kind === 'error') onEvent('error', '');
+          },
+        });
+      },
+      onStartPodcast: (opts) => {
+        if (typeof window === 'undefined' || !window.AppDriving || typeof window.AppDriving.start !== 'function') return;
+        const rv = $('review-view');
+        const dr = $('app-drive');
+        if (rv) rv.hidden = true;
+        if (dr) dr.hidden = false;
+        window.AppDriving.start(opts || {});
+      },
+      onOpenMedia: (item, src) => {
+        const url = src && src.url;
+        if (!url) return;
+        try {
+          const u = new URL(url);
+          if (item && item.anchor && Number(item.anchor.startSec) > 0) {
+            u.searchParams.set('t', String(Math.floor(item.anchor.startSec)));
+          }
+          window.open(u.toString(), '_blank', 'noopener');
+        } catch (_) {}
+      },
+    });
+    return chunkView;
+  }
+
+  async function setLearnMode(next) {
+    const mode = next === 'srs' ? 'srs' : 'chunk';
+    if (mode === learnMode) return;
+    learnMode = mode;
+    settings = Object.assign({}, settings, { learnMode: mode });
+    paintModeToggle();
+    try {
+      await new Promise((res) => chrome.storage.local.set({ learnMode: mode }, res));
+    } catch (_) {}
+    await start();
+  }
+
+  if ($('mode-chunk')) $('mode-chunk').addEventListener('click', () => { setLearnMode('chunk'); });
+  if ($('mode-srs')) $('mode-srs').addEventListener('click', () => { setLearnMode('srs'); });
 
   function applySettings(s) {
     settings = s || {};
+    learnMode = settings.learnMode === 'srs' ? 'srs' : 'chunk';
+    paintModeToggle();
     ttsMode = settings.ttsMode || 'off';
     ttsAutoPlay = settings.ttsAutoPlay !== false;
     // §9.2 — the notes gate follows the translator's engine unless a dedicated
@@ -1450,6 +1592,7 @@ export function boot() {
   // start() anyway, which rebuilds the deck under the new `sched`.
   async function reloadSettings() {
     const prevLang = settings.uiLang || 'auto';
+    const prevMode = learnMode;
     const r = await loadSettings();
     if (!r || !r.ok) return;
     applySettings(r.data);
@@ -1460,6 +1603,14 @@ export function boot() {
       PageText.setUiLang(settings.uiLang);
       PageI18n.setUiLang(settings.uiLang);
       PageI18n.applyI18n(document.getElementById('review-view') ? null : 'learn_title_full');
+    }
+    if (learnMode !== prevMode && !(AppLink.inApp() && $('review-view') && $('review-view').hidden)) {
+      await start();
+      return;
+    }
+    if (learnMode === 'chunk' && $('chunk-root') && !$('chunk-root').hidden) {
+      await start();
+      return;
     }
     const it = deck[idx];
     const card = $('card');

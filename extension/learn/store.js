@@ -165,6 +165,22 @@ var LearnStore = (() => {
 
   function putItem(item) { return tx(['items'], 'readwrite', (s) => { s.items.put(item); }); }
 
+  // §9.11.3 — atomic per-card chunk metadata update (focus / scene / cue / examples).
+  // Stamps monotonic LWW `chunk.updatedAt` via LearnModel.withChunkPatch so LearnSync.push
+  // reliably picks up edits on already-synced cards without touching text/tr/anchor.
+  function updateItemChunk(id, patch, now) {
+    let updated = null;
+    return tx(['items'], 'readwrite', (s) => {
+      const r = s.items.get(id);
+      r.onsuccess = () => {
+        const prev = r.result;
+        if (!prev) return;
+        updated = LearnModel.withChunkPatch(prev, patch, now || Date.now());
+        if (updated) s.items.put(updated);
+      };
+    }).then(() => updated);
+  }
+
   // 后端换了（learning-design §8.4.3「后端换了」）：抹掉「已从旧后端同步过」的戳 —— 卡的 syncedAt、
   // 复习记录的 viaSync。不抹的话从旧后端拉下来的卡永远不会被推上新后端（push 的挡板是 > syncedAt）。
   // 只改这两个字段，不碰任何学习状态。返回改了几条（给测试与日志看）。
@@ -746,7 +762,7 @@ var LearnStore = (() => {
   return {
     MAX_ITEMS, MAX_AUDIO_BYTES, MAX_TOMBS, MAX_DELS, DB_NAME,
     dbNameFor, currentDbName, useDb, closeDb,
-    open, allItems, allSources, allReviews, putItem, clearSyncStamps, mergeBatch, applyProgress, recordReview,
+    open, allItems, allSources, allReviews, putItem, updateItemChunk, clearSyncStamps, mergeBatch, applyProgress, recordReview,
     getMeta, setMeta, evictIfNeeded, clearAll, stats,
     tombstones, hasEverEvicted, trimTombs,
     applyDels, deleteItems, deleteSourcesIfOrphan, userDels, allDels, trimDels,

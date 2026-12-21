@@ -189,7 +189,7 @@ At a glance:
 - **Thai listen & translate (1.21.2, international)** — in Conversation / live interpreter, microphone audio now reaches speech recognition reliably for Thai (Grok STT). The China edition still peels Grok.
 - **Dual subtitles** for YouTube, x.com video and podcasts, merged into whole sentences and translated ahead of the playhead
 - **AI transcript subtitles** for media that has no captions at all, using your own transcription key (nothing is transcribed unless you tap the button)
-- **Review cards** from the sentences you actually read — spaced repetition with read / listen / write tiers; off by default
+- **Review & Chunk learning** from the sentences you actually read — defaults to **Chunk mode** (pick 2–3 natural chunks per day, organize by real-life scenes, active recall with one-tap foreign masking, `0.8×` slow shadowing & 5-rep loop, App Podcast Radio by scene, optional BYOK 4-category chunk breakdown with playable synonyms, local in-memory micro-output recording & 4-week monologue wall), with one-tap switching back to **Standard SRS** (read / listen / write tiers, zero loss of progress); capture is off by default
 - **Bring your own key** — any OpenAI-compatible endpoint, or a free Google channel with no key
 - **No account required**; multi-device sync is optional; only anonymous usage events, and one switch turns them off
 - **Safari on iPhone, iPad and Mac, Chrome and Firefox** — one codebase, six store surfaces

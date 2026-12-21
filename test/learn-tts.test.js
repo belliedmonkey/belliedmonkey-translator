@@ -1075,4 +1075,32 @@ describe('语音默认：不许有回落到系统自带的暗门', () => {
     TTS.configure({ engineId: 'qwen_tts', voice: 'Chelsie' });
     eq(TTS.resolveVoice(qwen, 'en', 'Hello world'), 'Chelsie', '用户显式选过的旧音色保持兼容');
   });
+
+  test('BEL-479：单次 opts.rate=0.8 生效于系统语音与缓存字节回放，且完全复用原缓存键（零重复请求）', async () => {
+    const sp = fakeSpeech([voice('Alex', 'en-US')]);
+    const { TTS: BTTS } = setup({ speechSynthesis: sp.api, SpeechSynthesisUtterance: sp.Utterance });
+    BTTS.configure({ engineId: 'browser', rate: 1.0 });
+    await BTTS.speak('Slow shadowing test', 'en', { rate: 0.8 });
+    eq(sp.spoken[0].rate, 0.8, '单次 opts.rate=0.8 必须覆盖本次 utterance.rate');
+    await BTTS.speak('Normal speed test', 'en');
+    eq(sp.spoken[1].rate, 1.0, '不传 opts.rate 时必须回到全局默认语速');
+
+    const created = [];
+    function AudioStub(src) {
+      this.src = src; this.playbackRate = 1; this.__on = {};
+      this.addEventListener = (t2, fn) => { this.__on[t2] = fn; };
+      this.play = () => Promise.resolve();
+      this.pause = () => {};
+      created.push(this);
+    }
+    const { TTS, calls } = setup({ Audio: AudioStub });
+    TTS.configure({ engineId: 'local', baseUrl: 'https://tts.example/v1/audio/speech', model: 'kokoro', voice: 'af', rate: 1.0 });
+    const k1 = TTS.cacheKey('So here is the thing.', 'en');
+    await TTS.speak('So here is the thing.', 'en');
+    await TTS.speak('So here is the thing.', 'en', { rate: 0.8 });
+    eq(calls.fetch.length, 1, '0.8x 慢速回放必须复用既有音频缓存，绝不二次收费/合成');
+    eq(TTS.cacheKey('So here is the thing.', 'en'), k1);
+    eq(created[0].playbackRate, 1);
+    eq(created[1].playbackRate, 0.8, '<audio> 回放须按 opts.rate 调整 playbackRate');
+  });
 });

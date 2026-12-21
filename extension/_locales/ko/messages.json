@@ -5015,5 +5015,272 @@
   },
   "fail_no_key_next": {
     "message": "번역하려면 선택한 엔진의 API 키를 입력하세요."
+  },
+  "learn_mode_chunk": {
+    "message": "청크 모드"
+  },
+  "learn_mode_srs": {
+    "message": "표준 복습"
+  },
+  "chunk_tab_today": {
+    "message": "오늘의 집중"
+  },
+  "chunk_tab_scenes": {
+    "message": "상황별"
+  },
+  "chunk_mask_on": {
+    "message": "원문 가리기"
+  },
+  "chunk_mask_off": {
+    "message": "원문 보기"
+  },
+  "chunk_mask_tap": {
+    "message": "눌러서 원문 떠올리기"
+  },
+  "chunk_picker_title": {
+    "message": "최근 읽은 문장에서 오늘의 2~3개 고르기"
+  },
+  "chunk_picker_hint": {
+    "message": "기준: 단어는 다 알지만 이렇게 조합해 말하긴 어려운 표현"
+  },
+  "chunk_picker_toggle": {
+    "message": "청크 고르기"
+  },
+  "chunk_picker_hide": {
+    "message": "선택 닫기"
+  },
+  "chunk_picker_empty": {
+    "message": "최근 문장이 모두 오늘의 집중에 들어 있습니다. 계속 읽거나 시청하면 새 문장이 쌓입니다."
+  },
+  "chunk_focus_add": {
+    "message": "오늘에 추가"
+  },
+  "chunk_focus_remove": {
+    "message": "제외"
+  },
+  "chunk_focus_badge": {
+    "message": "오늘의 집중"
+  },
+  "chunk_focus_count": {
+    "message": "집중 {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "오늘 이미 {n}개를 골랐습니다. 너무 많으면 지치기 쉬우니 먼저 익혀보세요."
+  },
+  "chunk_focus_empty_title": {
+    "message": "오늘 고른 청크가 아직 없어요"
+  },
+  "chunk_focus_empty_body": {
+    "message": "하루에 2~3문장만 골라 상황에 묶고 직접 3문장 만들어 보는 것이 훨씬 효과적입니다."
+  },
+  "chunk_scene_all": {
+    "message": "전체"
+  },
+  "chunk_scene_daily": {
+    "message": "일상"
+  },
+  "chunk_scene_social": {
+    "message": "소통"
+  },
+  "chunk_scene_work": {
+    "message": "직장"
+  },
+  "chunk_scene_emotion": {
+    "message": "감정"
+  },
+  "chunk_scene_opinion": {
+    "message": "의견"
+  },
+  "chunk_scene_story": {
+    "message": "경험"
+  },
+  "chunk_scene_help": {
+    "message": "부탁"
+  },
+  "chunk_scene_unassigned": {
+    "message": "미분류"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "사용자 지정 상황"
+  },
+  "chunk_scene_custom_add": {
+    "message": "추가"
+  },
+  "chunk_scene_label": {
+    "message": "상황 분류"
+  },
+  "chunk_cue_label": {
+    "message": "떠올릴 장면 (언제 이 표현을 쓸까요?)"
+  },
+  "chunk_cue_placeholder": {
+    "message": "예: 회의에서 지연을 설명할 때"
+  },
+  "chunk_examples_label": {
+    "message": "단어 바꿔 말하기 · 내 문장 3개"
+  },
+  "chunk_example_placeholder": {
+    "message": "주어나 상황을 바꿔 나만의 문장을 써보세요…"
+  },
+  "chunk_save_btn": {
+    "message": "저장"
+  },
+  "chunk_saved": {
+    "message": "저장됨"
+  },
+  "chunk_practice_btn": {
+    "message": "연습하기"
+  },
+  "chunk_scenes_empty": {
+    "message": "이 상황에 아직 청크가 없습니다. 오늘의 집중에서 상황을 지정해보세요."
+  },
+  "chunk_audio_play": {
+    "message": "듣기"
+  },
+  "chunk_media_open": {
+    "message": "원본 영상 타임스탬프 열기"
+  },
+  "chunk_queue_title": {
+    "message": "오늘의 집중 목록"
+  },
+  "chunk_loop_start": {
+    "message": "0.8x 따라읽기 반복"
+  },
+  "chunk_loop_stop": {
+    "message": "반복 중지"
+  },
+  "chunk_radio_title": {
+    "message": "청크 팟캐스트 라디오"
+  },
+  "chunk_radio_hint": {
+    "message": "이 상황을 잠금 화면에서도 연속 재생 (원문→번역→해설, 복습 진도에 영향 없음)"
+  },
+  "chunk_radio_play": {
+    "message": "이 상황 연속 재생"
+  },
+  "drive_source_label": {
+    "message": "재생 목록"
+  },
+  "drive_source_deck": {
+    "message": "오늘의 덱"
+  },
+  "drive_source_focus": {
+    "message": "오늘의 집중 청크"
+  },
+  "drive_rate_slow": {
+    "message": "🐢 0.8x 느리게"
+  },
+  "drive_rate_normal": {
+    "message": "⚡ 1.0x 기본"
+  },
+  "chunk_kind_collocation": {
+    "message": "연어(Collocation)"
+  },
+  "chunk_kind_phrase": {
+    "message": "구문 청크"
+  },
+  "chunk_kind_frame": {
+    "message": "프레임 패턴"
+  },
+  "chunk_kind_expression": {
+    "message": "통문장 표현"
+  },
+  "chunk_notes_title": {
+    "message": "청크 심층 분석"
+  },
+  "chunk_notes_loading": {
+    "message": "분석 중…"
+  },
+  "chunk_notes_upgrade": {
+    "message": "4유형 청크 분석으로 업그레이드 (1회 호출)"
+  },
+  "chunk_notes_frame_prefix": {
+    "message": "문장 틀: "
+  },
+  "chunk_notes_cue_prefix": {
+    "message": "상황 트리거: "
+  },
+  "chunk_notes_alts_label": {
+    "message": "유사 표현:"
+  },
+  "chunk_notes_fetch": {
+    "message": "청크 및 유사 표현 분석"
+  },
+  "chunk_notes_cost": {
+    "message": "설정한 API 사용 · 1회 호출 영구 캐시 (자동 일괄 호출 없음)"
+  },
+  "chunk_notes_err_credit": {
+    "message": "무료 크레딧을 모두 사용했습니다. 본인 API 키를 입력해 주세요."
+  },
+  "chunk_notes_err": {
+    "message": "청크 분석에 실패했습니다. 다시 시도해 주세요."
+  },
+  "chunk_mic_start": {
+    "message": "🎙 말하기 녹음"
+  },
+  "chunk_mic_stop": {
+    "message": "⏹ 녹음 중지"
+  },
+  "chunk_mic_play": {
+    "message": "▶ 내 녹음 듣기"
+  },
+  "chunk_mic_playing": {
+    "message": "⏹ 재생 중지"
+  },
+  "chunk_mic_clear": {
+    "message": "녹음 지우기"
+  },
+  "chunk_mic_privacy": {
+    "message": "메모리에서만 재생 — 저장, 업로드, 동기화하지 않습니다"
+  },
+  "chunk_mic_denied": {
+    "message": "마이크 권한이 거부되었습니다. 설정에서 허용해 주세요."
+  },
+  "chunk_mic_err": {
+    "message": "마이크에 접근할 수 없습니다. 권한을 확인해 주세요."
+  },
+  "chunk_asr_start": {
+    "message": "🗣️ 오프라인 음성 입력"
+  },
+  "chunk_asr_stop": {
+    "message": "⏹ 음성 입력 종료"
+  },
+  "chunk_asr_listening": {
+    "message": "기기 내 오프라인 인식 중…"
+  },
+  "chunk_asr_err": {
+    "message": "기기 내 오프라인 인식을 사용할 수 없습니다. 직접 입력하거나 녹음 재생을 이용해 주세요."
+  },
+  "chunk_ex_check": {
+    "message": "자연스러움 검사 (1회)"
+  },
+  "chunk_ex_checking": {
+    "message": "검사 중…"
+  },
+  "chunk_ex_feedback_err": {
+    "message": "자연스러움 검사에 실패했습니다. 다시 시도해 주세요."
+  },
+  "chunk_wall_toggle": {
+    "message": "🗓 독백 보드"
+  },
+  "chunk_wall_title": {
+    "message": "4주 자유 연결 · 1분 독백 프롬프트 보드"
+  },
+  "chunk_wall_checked": {
+    "message": "{n}개 청크 연결됨"
+  },
+  "chunk_wall_hint": {
+    "message": "암기 없이 3–5개 청크를 골라 1분간 자유롭게 말하고 사용한 표현을 체크하세요."
+  },
+  "chunk_wall_rec_start": {
+    "message": "🎙 1분 독백 녹음"
+  },
+  "chunk_wall_rec_stop": {
+    "message": "⏹ 독백 종료"
+  },
+  "chunk_wall_rec_play": {
+    "message": "▶ 독백 재생"
+  },
+  "chunk_wall_empty": {
+    "message": "최근 4주간 정리된 청크가 없습니다. 먼저 오늘의 집중에서 분류해 보세요."
   }
 }

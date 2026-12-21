@@ -5015,5 +5015,272 @@
   },
   "fail_no_key_next": {
     "message": "翻訳するには選択中のエンジンの API キーを入力してください。"
+  },
+  "learn_mode_chunk": {
+    "message": "チャンク学習"
+  },
+  "learn_mode_srs": {
+    "message": "標準復習"
+  },
+  "chunk_tab_today": {
+    "message": "今日の厳選"
+  },
+  "chunk_tab_scenes": {
+    "message": "シーン別"
+  },
+  "chunk_mask_on": {
+    "message": "原文を隠す"
+  },
+  "chunk_mask_off": {
+    "message": "原文を表示"
+  },
+  "chunk_mask_tap": {
+    "message": "タップして原文を表示"
+  },
+  "chunk_picker_title": {
+    "message": "最近読んだ文から今日の2〜3文を選ぶ"
+  },
+  "chunk_picker_hint": {
+    "message": "目安：単語は知っているのに、自分では思いつかない自然な言い回し"
+  },
+  "chunk_picker_toggle": {
+    "message": "チャンクを選ぶ"
+  },
+  "chunk_picker_hide": {
+    "message": "選択を閉じる"
+  },
+  "chunk_picker_empty": {
+    "message": "最近の文はすべて厳選済みです。読書や視聴を続けると新しい文が入ります。"
+  },
+  "chunk_focus_add": {
+    "message": "今日に追加"
+  },
+  "chunk_focus_remove": {
+    "message": "外す"
+  },
+  "chunk_focus_badge": {
+    "message": "今日の厳選"
+  },
+  "chunk_focus_count": {
+    "message": "厳選 {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "今日はすでに{n}件選択中です。増やしすぎると続かなくなるため、まずこれらを定着させましょう。"
+  },
+  "chunk_focus_empty_title": {
+    "message": "今日のチャンクがまだありません"
+  },
+  "chunk_focus_empty_body": {
+    "message": "1日2〜3文だけ選び、場面に紐づけて3文作ってみる方が大量暗記より効果的です。"
+  },
+  "chunk_scene_all": {
+    "message": "すべて"
+  },
+  "chunk_scene_daily": {
+    "message": "日常"
+  },
+  "chunk_scene_social": {
+    "message": "社交"
+  },
+  "chunk_scene_work": {
+    "message": "仕事"
+  },
+  "chunk_scene_emotion": {
+    "message": "感情"
+  },
+  "chunk_scene_opinion": {
+    "message": "意見"
+  },
+  "chunk_scene_story": {
+    "message": "体験"
+  },
+  "chunk_scene_help": {
+    "message": "お願い"
+  },
+  "chunk_scene_unassigned": {
+    "message": "未分類"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "カスタムシーン名"
+  },
+  "chunk_scene_custom_add": {
+    "message": "追加"
+  },
+  "chunk_scene_label": {
+    "message": "シーン"
+  },
+  "chunk_cue_label": {
+    "message": "思い出す場面（どんな瞬間に使う？）"
+  },
+  "chunk_cue_placeholder": {
+    "message": "例：会議で遅れを説明するとき"
+  },
+  "chunk_examples_label": {
+    "message": "言い換え練習・自分で3文作る"
+  },
+  "chunk_example_placeholder": {
+    "message": "主語や場面を変えて自分の文を書く…"
+  },
+  "chunk_save_btn": {
+    "message": "保存"
+  },
+  "chunk_saved": {
+    "message": "保存しました"
+  },
+  "chunk_practice_btn": {
+    "message": "練習する"
+  },
+  "chunk_scenes_empty": {
+    "message": "このシーンのチャンクはまだありません。「今日の厳選」から振り分けてみましょう。"
+  },
+  "chunk_audio_play": {
+    "message": "聴く"
+  },
+  "chunk_media_open": {
+    "message": "元の動画の該当箇所を開く"
+  },
+  "chunk_queue_title": {
+    "message": "今日の厳選リスト"
+  },
+  "chunk_loop_start": {
+    "message": "0.8x シャドー反復"
+  },
+  "chunk_loop_stop": {
+    "message": "反復を停止"
+  },
+  "chunk_radio_title": {
+    "message": "チャンク・ポッドキャスト"
+  },
+  "chunk_radio_hint": {
+    "message": "このシーンをロック画面でも連続再生（原文→訳→解説・進捗には影響しません）"
+  },
+  "chunk_radio_play": {
+    "message": "このシーンを連播"
+  },
+  "drive_source_label": {
+    "message": "再生ソース"
+  },
+  "drive_source_deck": {
+    "message": "今日のデッキ"
+  },
+  "drive_source_focus": {
+    "message": "今日の厳選チャンク"
+  },
+  "drive_rate_slow": {
+    "message": "🐢 0.8x 低速"
+  },
+  "drive_rate_normal": {
+    "message": "⚡ 1.0x 標準"
+  },
+  "chunk_kind_collocation": {
+    "message": "コロケーション"
+  },
+  "chunk_kind_phrase": {
+    "message": "フレーズ塊"
+  },
+  "chunk_kind_frame": {
+    "message": "フレーム型"
+  },
+  "chunk_kind_expression": {
+    "message": "定型表現"
+  },
+  "chunk_notes_title": {
+    "message": "チャンク詳細解説"
+  },
+  "chunk_notes_loading": {
+    "message": "解析中…"
+  },
+  "chunk_notes_upgrade": {
+    "message": "4分類チャンク解説に更新（1回呼び出し）"
+  },
+  "chunk_notes_frame_prefix": {
+    "message": "文型フレーム："
+  },
+  "chunk_notes_cue_prefix": {
+    "message": "使う場面："
+  },
+  "chunk_notes_alts_label": {
+    "message": "言い換え："
+  },
+  "chunk_notes_fetch": {
+    "message": "チャンクと言い換えを解析"
+  },
+  "chunk_notes_cost": {
+    "message": "設定済みAPIを使用・1回のみで永久キャッシュ（自動一括実行なし）"
+  },
+  "chunk_notes_err_credit": {
+    "message": "無料クレジットを使い切りました。自分のAPIキーを入力してください。"
+  },
+  "chunk_notes_err": {
+    "message": "チャンク解析に失敗しました。もう一度お試しください。"
+  },
+  "chunk_mic_start": {
+    "message": "🎙 発話録音"
+  },
+  "chunk_mic_stop": {
+    "message": "⏹ 録音停止"
+  },
+  "chunk_mic_play": {
+    "message": "▶ 録音を再生"
+  },
+  "chunk_mic_playing": {
+    "message": "⏹ 再生停止"
+  },
+  "chunk_mic_clear": {
+    "message": "録音を消去"
+  },
+  "chunk_mic_privacy": {
+    "message": "メモリ内のみで再生 — 保存・アップロード・同期は一切行いません"
+  },
+  "chunk_mic_denied": {
+    "message": "マイク権限が拒否されました。設定から許可してください。"
+  },
+  "chunk_mic_err": {
+    "message": "マイクにアクセスできません。権限を確認してください。"
+  },
+  "chunk_asr_start": {
+    "message": "🗣️ オフライン音声入力"
+  },
+  "chunk_asr_stop": {
+    "message": "⏹ 音声入力終了"
+  },
+  "chunk_asr_listening": {
+    "message": "端末内でオフライン認識中…"
+  },
+  "chunk_asr_err": {
+    "message": "端末内オフライン認識は現在利用できません。手入力または録音再生をご利用ください。"
+  },
+  "chunk_ex_check": {
+    "message": "自然さをチェック（1回）"
+  },
+  "chunk_ex_checking": {
+    "message": "チェック中…"
+  },
+  "chunk_ex_feedback_err": {
+    "message": "自然さチェックに失敗しました。もう一度お試しください。"
+  },
+  "chunk_wall_toggle": {
+    "message": "🗓 独り言"
+  },
+  "chunk_wall_title": {
+    "message": "4週間まとめ · 1分モノローグ壁"
+  },
+  "chunk_wall_checked": {
+    "message": "{n} 個のチャンクを使用"
+  },
+  "chunk_wall_hint": {
+    "message": "暗記不要：3〜5個選んで1分間自由に話し、口に出せたチャンクをタップしましょう。"
+  },
+  "chunk_wall_rec_start": {
+    "message": "🎙 1分モノローグ録音"
+  },
+  "chunk_wall_rec_stop": {
+    "message": "⏹ 録音終了"
+  },
+  "chunk_wall_rec_play": {
+    "message": "▶ モノローグ再生"
+  },
+  "chunk_wall_empty": {
+    "message": "直近4週間のチャンクがありません。まず「今日の精選」で分類してください。"
   }
 }
