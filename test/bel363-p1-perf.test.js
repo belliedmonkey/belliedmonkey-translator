@@ -633,7 +633,7 @@ describe('BEL-363 SYS-6 — review.js 非阻塞 backfillLang + 评分增量计�
         i18n: { getMessage: () => '', getUILanguage: () => 'zh-CN' },
       },
       PageI18n: { setUiLang() {}, applyI18n() {} },
-      PageSettings: { read: async () => ({ ok: true, data: { provider: 'deepseek', apiKey: 'sk-test', ttsMode: 'assist', ttsAutoPlay: false, learnDailyNew: 15 } }) },
+      PageSettings: { read: async () => ({ ok: true, data: { provider: 'deepseek', apiKey: 'sk-test', ttsMode: 'assist', ttsAutoPlay: false, learnDailyNew: 15, learnMode: 'srs' } }) },
       AppLink: { inApp: () => !!o.inApp, deepLink: () => '', open() {}, storeUrl: () => '' },
       LearnAuth: { bindCorpus: async () => {}, current: async () => null, lastLoadError: () => null, otherAccountOnDevice: async () => false },
       LearnDrain: { run: async () => {} },

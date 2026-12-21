@@ -4977,5 +4977,131 @@
   },
   "asr_pref_auto": {
     "message": "自动匹配最佳模型（推荐）"
+  },
+  "learn_mode_chunk": {
+    "message": "语块模式"
+  },
+  "learn_mode_srs": {
+    "message": "标准复习"
+  },
+  "chunk_tab_today": {
+    "message": "今日精练"
+  },
+  "chunk_tab_scenes": {
+    "message": "场景库"
+  },
+  "chunk_mask_on": {
+    "message": "遮外文"
+  },
+  "chunk_mask_off": {
+    "message": "显示外文"
+  },
+  "chunk_mask_tap": {
+    "message": "点此回想并揭示原文"
+  },
+  "chunk_picker_title": {
+    "message": "从最近读过的句子里挑今日 2–3 句"
+  },
+  "chunk_picker_hint": {
+    "message": "金标准：每个词都认识，但凑在一起你想不到这么说"
+  },
+  "chunk_picker_toggle": {
+    "message": "挑语块"
+  },
+  "chunk_picker_hide": {
+    "message": "收起挑拣"
+  },
+  "chunk_picker_empty": {
+    "message": "最近采集的句子都已加入精选，继续阅读或看视频就会有新句子进来。"
+  },
+  "chunk_focus_add": {
+    "message": "选进今日"
+  },
+  "chunk_focus_remove": {
+    "message": "移出今日"
+  },
+  "chunk_focus_badge": {
+    "message": "今日精选"
+  },
+  "chunk_focus_count": {
+    "message": "今日精选 {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "今日已选 {n} 条，贪多容易复习崩溃，建议先吃透再加。"
+  },
+  "chunk_focus_empty_title": {
+    "message": "今天还没挑语块"
+  },
+  "chunk_focus_empty_body": {
+    "message": "每天只挑 2–3 句地道表达，归入场景、绑住画面并造 3 个自己的句子，比狂背几十张卡更有效。"
+  },
+  "chunk_scene_all": {
+    "message": "全部"
+  },
+  "chunk_scene_daily": {
+    "message": "日常"
+  },
+  "chunk_scene_social": {
+    "message": "社交"
+  },
+  "chunk_scene_work": {
+    "message": "职场"
+  },
+  "chunk_scene_emotion": {
+    "message": "情绪"
+  },
+  "chunk_scene_opinion": {
+    "message": "观点"
+  },
+  "chunk_scene_story": {
+    "message": "经历"
+  },
+  "chunk_scene_help": {
+    "message": "求助"
+  },
+  "chunk_scene_unassigned": {
+    "message": "未分类"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "自定义场景名（回车添加）"
+  },
+  "chunk_scene_custom_add": {
+    "message": "添加场景"
+  },
+  "chunk_scene_label": {
+    "message": "场景归类"
+  },
+  "chunk_cue_label": {
+    "message": "触发画面（什么瞬间你会脱口而出？）"
+  },
+  "chunk_cue_placeholder": {
+    "message": "例：开会解释延期时 / 打喷嚏找纸巾时"
+  },
+  "chunk_examples_label": {
+    "message": "换词套娃 · 自己造 3 句"
+  },
+  "chunk_example_placeholder": {
+    "message": "换个主语或生活场景，写一句自己的表达…"
+  },
+  "chunk_save_btn": {
+    "message": "保存笔记"
+  },
+  "chunk_saved": {
+    "message": "已保存"
+  },
+  "chunk_practice_btn": {
+    "message": "去精练"
+  },
+  "chunk_scenes_empty": {
+    "message": "这个场景还没有语块。先去「今日精练」把句卡归入场景吧。"
+  },
+  "chunk_audio_play": {
+    "message": "听一遍"
+  },
+  "chunk_media_open": {
+    "message": "跳原视频时间戳"
+  },
+  "chunk_queue_title": {
+    "message": "今日精选队列"
   }
 }

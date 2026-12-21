@@ -4976,5 +4976,131 @@
   },
   "asr_pref_auto": {
     "message": "최적 모델 자동 선택 (권장)"
+  },
+  "learn_mode_chunk": {
+    "message": "청크 모드"
+  },
+  "learn_mode_srs": {
+    "message": "표준 복습"
+  },
+  "chunk_tab_today": {
+    "message": "오늘의 집중"
+  },
+  "chunk_tab_scenes": {
+    "message": "상황별"
+  },
+  "chunk_mask_on": {
+    "message": "원문 가리기"
+  },
+  "chunk_mask_off": {
+    "message": "원문 보기"
+  },
+  "chunk_mask_tap": {
+    "message": "눌러서 원문 떠올리기"
+  },
+  "chunk_picker_title": {
+    "message": "최근 읽은 문장에서 오늘의 2~3개 고르기"
+  },
+  "chunk_picker_hint": {
+    "message": "기준: 단어는 다 알지만 이렇게 조합해 말하긴 어려운 표현"
+  },
+  "chunk_picker_toggle": {
+    "message": "청크 고르기"
+  },
+  "chunk_picker_hide": {
+    "message": "선택 닫기"
+  },
+  "chunk_picker_empty": {
+    "message": "최근 문장이 모두 오늘의 집중에 들어 있습니다. 계속 읽거나 시청하면 새 문장이 쌓입니다."
+  },
+  "chunk_focus_add": {
+    "message": "오늘에 추가"
+  },
+  "chunk_focus_remove": {
+    "message": "제외"
+  },
+  "chunk_focus_badge": {
+    "message": "오늘의 집중"
+  },
+  "chunk_focus_count": {
+    "message": "집중 {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "오늘 이미 {n}개를 골랐습니다. 너무 많으면 지치기 쉬우니 먼저 익혀보세요."
+  },
+  "chunk_focus_empty_title": {
+    "message": "오늘 고른 청크가 아직 없어요"
+  },
+  "chunk_focus_empty_body": {
+    "message": "하루에 2~3문장만 골라 상황에 묶고 직접 3문장 만들어 보는 것이 훨씬 효과적입니다."
+  },
+  "chunk_scene_all": {
+    "message": "전체"
+  },
+  "chunk_scene_daily": {
+    "message": "일상"
+  },
+  "chunk_scene_social": {
+    "message": "소통"
+  },
+  "chunk_scene_work": {
+    "message": "직장"
+  },
+  "chunk_scene_emotion": {
+    "message": "감정"
+  },
+  "chunk_scene_opinion": {
+    "message": "의견"
+  },
+  "chunk_scene_story": {
+    "message": "경험"
+  },
+  "chunk_scene_help": {
+    "message": "부탁"
+  },
+  "chunk_scene_unassigned": {
+    "message": "미분류"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "사용자 지정 상황"
+  },
+  "chunk_scene_custom_add": {
+    "message": "추가"
+  },
+  "chunk_scene_label": {
+    "message": "상황 분류"
+  },
+  "chunk_cue_label": {
+    "message": "떠올릴 장면 (언제 이 표현을 쓸까요?)"
+  },
+  "chunk_cue_placeholder": {
+    "message": "예: 회의에서 지연을 설명할 때"
+  },
+  "chunk_examples_label": {
+    "message": "단어 바꿔 말하기 · 내 문장 3개"
+  },
+  "chunk_example_placeholder": {
+    "message": "주어나 상황을 바꿔 나만의 문장을 써보세요…"
+  },
+  "chunk_save_btn": {
+    "message": "저장"
+  },
+  "chunk_saved": {
+    "message": "저장됨"
+  },
+  "chunk_practice_btn": {
+    "message": "연습하기"
+  },
+  "chunk_scenes_empty": {
+    "message": "이 상황에 아직 청크가 없습니다. 오늘의 집중에서 상황을 지정해보세요."
+  },
+  "chunk_audio_play": {
+    "message": "듣기"
+  },
+  "chunk_media_open": {
+    "message": "원본 영상 타임스탬프 열기"
+  },
+  "chunk_queue_title": {
+    "message": "오늘의 집중 목록"
   }
 }

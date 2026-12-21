@@ -4789,5 +4789,131 @@
   },
   "asr_pref_auto": {
     "message": "เลือกอัตโนมัติ (แนะนำ)"
+  },
+  "learn_mode_chunk": {
+    "message": "โหมดกลุ่มคำ"
+  },
+  "learn_mode_srs": {
+    "message": "ทบทวนมาตรฐาน"
+  },
+  "chunk_tab_today": {
+    "message": "โฟกัสวันนี้"
+  },
+  "chunk_tab_scenes": {
+    "message": "คลังสถานการณ์"
+  },
+  "chunk_mask_on": {
+    "message": "ซ่อนต้นฉบับ"
+  },
+  "chunk_mask_off": {
+    "message": "แสดงต้นฉบับ"
+  },
+  "chunk_mask_tap": {
+    "message": "แตะเพื่อเฉลยต้นฉบับ"
+  },
+  "chunk_picker_title": {
+    "message": "เลือก 2–3 ประโยคจากที่อ่านล่าสุด"
+  },
+  "chunk_picker_hint": {
+    "message": "เกณฑ์คัดเลือก: รู้จักทุกคำ แต่คิดไม่ถึงว่าจะพูดแบบนี้"
+  },
+  "chunk_picker_toggle": {
+    "message": "เลือกกลุ่มคำ"
+  },
+  "chunk_picker_hide": {
+    "message": "ซ่อนตัวเลือก"
+  },
+  "chunk_picker_empty": {
+    "message": "ประโยคล่าสุดทั้งหมดถูกเลือกแล้ว อ่านหรือดูวิดีโอต่อเพื่อเก็บประโยคใหม่"
+  },
+  "chunk_focus_add": {
+    "message": "เลือกฝึกวันนี้"
+  },
+  "chunk_focus_remove": {
+    "message": "เอาออก"
+  },
+  "chunk_focus_badge": {
+    "message": "คัดสรรวันนี้"
+  },
+  "chunk_focus_count": {
+    "message": "โฟกัส {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "เลือกไว้แล้ว {n} ประโยควันนี้ เยอะเกินไปจะท้อได้ง่าย แนะนำฝึกชุดนี้ให้คล่องก่อน"
+  },
+  "chunk_focus_empty_title": {
+    "message": "ยังไม่ได้เลือกกลุ่มคำสำหรับวันนี้"
+  },
+  "chunk_focus_empty_body": {
+    "message": "เลือกเพียงวันละ 2–3 ประโยคที่เจ้าของภาษาใช้จริง ผูกกับสถานการณ์แล้วแต่งเอง 3 ประโยค"
+  },
+  "chunk_scene_all": {
+    "message": "ทั้งหมด"
+  },
+  "chunk_scene_daily": {
+    "message": "ชีวิตประจำวัน"
+  },
+  "chunk_scene_social": {
+    "message": "เข้าสังคม"
+  },
+  "chunk_scene_work": {
+    "message": "การทำงาน"
+  },
+  "chunk_scene_emotion": {
+    "message": "อารมณ์"
+  },
+  "chunk_scene_opinion": {
+    "message": "ความคิดเห็น"
+  },
+  "chunk_scene_story": {
+    "message": "เล่าเรื่อง"
+  },
+  "chunk_scene_help": {
+    "message": "ขอความช่วยเหลือ"
+  },
+  "chunk_scene_unassigned": {
+    "message": "ยังไม่จัดหมวด"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "ชื่อสถานการณ์กำหนดเอง"
+  },
+  "chunk_scene_custom_add": {
+    "message": "เพิ่ม"
+  },
+  "chunk_scene_label": {
+    "message": "สถานการณ์"
+  },
+  "chunk_cue_label": {
+    "message": "ภาพจำกระตุ้น (จะพูดประโยคนี้ตอนไหน?)"
+  },
+  "chunk_cue_placeholder": {
+    "message": "เช่น อธิบายเรื่องงานล่าช้าในที่ประชุม"
+  },
+  "chunk_examples_label": {
+    "message": "สลับคำแต่งเอง · 3 ประโยค"
+  },
+  "chunk_example_placeholder": {
+    "message": "เปลี่ยนประธานหรือบริบทเป็นเรื่องของตัวเอง…"
+  },
+  "chunk_save_btn": {
+    "message": "บันทึก"
+  },
+  "chunk_saved": {
+    "message": "บันทึกแล้ว"
+  },
+  "chunk_practice_btn": {
+    "message": "ไปฝึก"
+  },
+  "chunk_scenes_empty": {
+    "message": "ยังไม่มีกลุ่มคำในสถานการณ์นี้ ลองจัดหมวดจากหน้าโฟกัสวันนี้"
+  },
+  "chunk_audio_play": {
+    "message": "ฟัง"
+  },
+  "chunk_media_open": {
+    "message": "เปิดวิดีโอตรงเวลาเดิม"
+  },
+  "chunk_queue_title": {
+    "message": "คิวฝึกวันนี้"
   }
 }

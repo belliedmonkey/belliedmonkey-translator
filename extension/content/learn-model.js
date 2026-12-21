@@ -166,6 +166,123 @@ var LearnModel = (() => {
     return out;
   }
 
+  const CHUNK_SCENES = ['daily', 'social', 'work', 'emotion', 'opinion', 'story', 'help'];
+  const CHUNK_DAILY_GOAL = 3;
+  const CHUNK_MAX_CUE = 120;
+  const CHUNK_MAX_EXAMPLES = 5;
+  const CHUNK_MAX_EXAMPLE_LEN = 200;
+  const CHUNK_MAX_CUSTOM_SCENE = 24;
+  const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+  function normalizeScene(raw) {
+    const s = normText(raw || '');
+    if (!s) return '';
+    if (CHUNK_SCENES.indexOf(s) >= 0) return s;
+    if (s.startsWith('custom:')) {
+      const label = normText(s.slice(7)).slice(0, CHUNK_MAX_CUSTOM_SCENE);
+      return label ? 'custom:' + label : '';
+    }
+    return '';
+  }
+
+  // §9.11.3 — canonicalize optional per-card chunk metadata so LWW tie-breaking
+  // and sync replay are deterministic across devices. Returns undefined when empty.
+  function normalizeChunk(raw) {
+    if (!raw || typeof raw !== 'object') return undefined;
+    const focus = !!raw.focus;
+    const focusDay = typeof raw.focusDay === 'string' && DAY_RE.test(raw.focusDay) ? raw.focusDay : '';
+    const scene = normalizeScene(raw.scene);
+    const cue = normText(raw.cue || '').slice(0, CHUNK_MAX_CUE);
+    const examples = Array.isArray(raw.examples)
+      ? raw.examples.map((x) => normText(x || '').slice(0, CHUNK_MAX_EXAMPLE_LEN)).filter(Boolean).slice(0, CHUNK_MAX_EXAMPLES)
+      : [];
+    const updatedAt = Math.max(0, Number(raw.updatedAt) || 0);
+    if (!focus && !focusDay && !scene && !cue && !examples.length && !updatedAt) return undefined;
+    return { focus, focusDay, scene, cue, examples, updatedAt };
+  }
+
+  // Pure, idempotent, commutative, associative LWW merge for `item.chunk` (§9.11.3).
+  function mergeChunk(a, b) {
+    const ca = normalizeChunk(a);
+    const cb = normalizeChunk(b);
+    if (!ca && !cb) return undefined;
+    if (!ca) return cb;
+    if (!cb) return ca;
+    if (cb.updatedAt > ca.updatedAt) return cb;
+    if (ca.updatedAt > cb.updatedAt) return ca;
+    return JSON.stringify(cb) > JSON.stringify(ca) ? cb : ca;
+  }
+
+  function withChunkPatch(item, patch, now) {
+    if (!item) return null;
+    const prev = normalizeChunk(item.chunk) || { focus: false, focusDay: '', scene: '', cue: '', examples: [], updatedAt: 0 };
+    const p = patch || {};
+    const ts = Math.max(Number(now) || 0, prev.updatedAt + 1);
+    const next = normalizeChunk({
+      focus: 'focus' in p ? !!p.focus : prev.focus,
+      focusDay: 'focusDay' in p ? p.focusDay : prev.focusDay,
+      scene: 'scene' in p ? p.scene : prev.scene,
+      cue: 'cue' in p ? p.cue : prev.cue,
+      examples: 'examples' in p ? p.examples : prev.examples,
+      updatedAt: ts,
+    });
+    const out = Object.assign({}, item);
+    if (next) out.chunk = next;
+    else delete out.chunk;
+    return out;
+  }
+
+  function hasChunkContent(item) {
+    const c = item && item.chunk;
+    if (!c) return false;
+    return !!(c.focus || c.scene || c.cue || (Array.isArray(c.examples) && c.examples.length));
+  }
+
+  function chunkFocusItems(items, dayStr) {
+    const d = typeof dayStr === 'string' && DAY_RE.test(dayStr) ? dayStr : '';
+    const active = (items || [])
+      .filter((it) => it && it.chunk && it.chunk.focus)
+      .sort((a, b) => {
+        const at = (d && a.chunk.focusDay === d) ? 1 : 0;
+        const bt = (d && b.chunk.focusDay === d) ? 1 : 0;
+        if (bt !== at) return bt - at;
+        const ua = (a.chunk && a.chunk.updatedAt) || 0;
+        const ub = (b.chunk && b.chunk.updatedAt) || 0;
+        if (ub !== ua) return ub - ua;
+        return String(a.id || '').localeCompare(String(b.id || ''));
+      });
+    const today = d ? active.filter((it) => it.chunk.focusDay === d) : active;
+    return { active, today, todayCount: today.length, activeCount: active.length };
+  }
+
+  function chunkPickerPool(items, limit) {
+    const cap = Number(limit) > 0 ? Number(limit) : 24;
+    return (items || [])
+      .filter((it) => it && !(it.chunk && it.chunk.focus))
+      .sort((a, b) => {
+        const la = a.lastSeenAt || a.createdAt || 0;
+        const lb = b.lastSeenAt || b.createdAt || 0;
+        if (lb !== la) return lb - la;
+        return String(a.id || '').localeCompare(String(b.id || ''));
+      })
+      .slice(0, cap);
+  }
+
+  function chunkSceneSummary(items) {
+    const byScene = {};
+    const customSet = new Set();
+    let total = 0;
+    for (const sc of CHUNK_SCENES) byScene[sc] = 0;
+    for (const it of items || []) {
+      if (!hasChunkContent(it)) continue;
+      total++;
+      const sc = normalizeScene(it.chunk && it.chunk.scene) || 'unassigned';
+      byScene[sc] = (byScene[sc] || 0) + 1;
+      if (sc.startsWith('custom:')) customSet.add(sc);
+    }
+    return { total, byScene, customScenes: Array.from(customSet).sort() };
+  }
+
   function mergeItem(existing, incoming, opts) {
     const accumulate = !opts || opts.accumulate !== false;
     const pick = accumulate
@@ -181,8 +298,9 @@ var LearnModel = (() => {
     const starred = !!(existing.starred || incoming.starred);
 
     const skills = mergeSkills(existing.skills, incoming.skills);
+    const chunk = mergeChunk(existing.chunk, incoming.chunk);
 
-    return Object.assign({}, existing, {
+    const merged = Object.assign({}, existing, {
       seenCount: pick(existing.seenCount || 1, incoming.seenCount || 1),
       dwellMs: pick(existing.dwellMs, incoming.dwellMs),
       lastSeenAt: Math.max(existing.lastSeenAt || 0, incoming.lastSeenAt || 0),
@@ -192,6 +310,9 @@ var LearnModel = (() => {
       skills,
       state: starred ? (state === 'candidate' ? 'learning' : state) : state,
     });
+    if (chunk) merged.chunk = chunk;
+    else delete merged.chunk;
+    return merged;
   }
 
   // Latest progress timestamp on a `p` patch (learning-design.md §8.4).
@@ -380,7 +501,8 @@ var LearnModel = (() => {
   // copies of this three-field max is exactly how the echo would come back.
   function touchedAt(item) {
     const sched = (item && item.sched) || {};
-    return Math.max(item.createdAt || 0, item.lastSeenAt || 0, sched.lastReviewAt || 0);
+    const ch = (item && item.chunk) || {};
+    return Math.max(item.createdAt || 0, item.lastSeenAt || 0, sched.lastReviewAt || 0, ch.updatedAt || 0);
   }
 
   // ─── §4.2 sentence splitting at capture ───────────────────────────────────
@@ -882,8 +1004,10 @@ var LearnModel = (() => {
   return {
     DEFAULTS,
     DEFAULTS, OUTBOX_PREFIX, OUTBOX_INDEX, OUTBOX_DROPPED, MAX_OUTBOX_SESSIONS,
+    CHUNK_SCENES, CHUNK_DAILY_GOAL, CHUNK_MAX_CUE, CHUNK_MAX_EXAMPLES, CHUNK_MAX_EXAMPLE_LEN, CHUNK_MAX_CUSTOM_SCENE,
     normText, hash16, itemId, sourceId, isDense, lengthScore,
     salience, shouldCapture, makeItem, mergeItem, mergeProgress, mergeSkills, touchedAt, progressTouchedAt,
+    normalizeScene, normalizeChunk, mergeChunk, withChunkPatch, hasChunkContent, chunkFocusItems, chunkPickerPool, chunkSceneSummary,
     clozeFor, clozeCheck, contentWords, splitSentences, splitPair, alignByGroups,
     MAX_SPLIT_INPUT,
   };

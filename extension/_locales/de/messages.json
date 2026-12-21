@@ -4976,5 +4976,131 @@
   },
   "asr_pref_auto": {
     "message": "Automatisch optimal wählen (Empfohlen)"
+  },
+  "learn_mode_chunk": {
+    "message": "Chunk-Modus"
+  },
+  "learn_mode_srs": {
+    "message": "Standard-Wiederholung"
+  },
+  "chunk_tab_today": {
+    "message": "Tagesfokus"
+  },
+  "chunk_tab_scenes": {
+    "message": "Szenen"
+  },
+  "chunk_mask_on": {
+    "message": "Original ausblenden"
+  },
+  "chunk_mask_off": {
+    "message": "Original anzeigen"
+  },
+  "chunk_mask_tap": {
+    "message": "Tippen zum Aufdecken"
+  },
+  "chunk_picker_title": {
+    "message": "2–3 Sätze aus kürzlichen Texten wählen"
+  },
+  "chunk_picker_hint": {
+    "message": "Goldene Regel: Du kennst jedes Wort, hättest es aber nicht so formuliert"
+  },
+  "chunk_picker_toggle": {
+    "message": "Auswählen"
+  },
+  "chunk_picker_hide": {
+    "message": "Auswahl ausblenden"
+  },
+  "chunk_picker_empty": {
+    "message": "Alle aktuellen Sätze sind bereits im Fokus. Lies oder schau weiter für neue Sätze."
+  },
+  "chunk_focus_add": {
+    "message": "Für heute wählen"
+  },
+  "chunk_focus_remove": {
+    "message": "Entfernen"
+  },
+  "chunk_focus_badge": {
+    "message": "Tagesfokus"
+  },
+  "chunk_focus_count": {
+    "message": "Fokus {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "Heute schon {n} gewählt – zu viele führen zu Burnout. Erst diese festigen."
+  },
+  "chunk_focus_empty_title": {
+    "message": "Heute noch keine Chunks gewählt"
+  },
+  "chunk_focus_empty_body": {
+    "message": "Wähle täglich nur 2–3 authentische Sätze, ordne sie einer Szene zu und bilde 3 eigene Sätze."
+  },
+  "chunk_scene_all": {
+    "message": "Alle"
+  },
+  "chunk_scene_daily": {
+    "message": "Alltag"
+  },
+  "chunk_scene_social": {
+    "message": "Soziales"
+  },
+  "chunk_scene_work": {
+    "message": "Arbeit"
+  },
+  "chunk_scene_emotion": {
+    "message": "Gefühle"
+  },
+  "chunk_scene_opinion": {
+    "message": "Meinung"
+  },
+  "chunk_scene_story": {
+    "message": "Erlebnisse"
+  },
+  "chunk_scene_help": {
+    "message": "Bitten"
+  },
+  "chunk_scene_unassigned": {
+    "message": "Ohne Szene"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "Eigener Szenenname"
+  },
+  "chunk_scene_custom_add": {
+    "message": "Hinzufügen"
+  },
+  "chunk_scene_label": {
+    "message": "Szene"
+  },
+  "chunk_cue_label": {
+    "message": "Auslöser (in welchem Moment sagst du das?)"
+  },
+  "chunk_cue_placeholder": {
+    "message": "z. B. eine Verzögerung im Meeting erklären"
+  },
+  "chunk_examples_label": {
+    "message": "Variieren · 3 eigene Sätze"
+  },
+  "chunk_example_placeholder": {
+    "message": "Subjekt oder Situation durch eigene ersetzen…"
+  },
+  "chunk_save_btn": {
+    "message": "Speichern"
+  },
+  "chunk_saved": {
+    "message": "Gespeichert"
+  },
+  "chunk_practice_btn": {
+    "message": "Üben"
+  },
+  "chunk_scenes_empty": {
+    "message": "Noch keine Chunks in dieser Szene. Weise sie im Tagesfokus zu."
+  },
+  "chunk_audio_play": {
+    "message": "Anhören"
+  },
+  "chunk_media_open": {
+    "message": "Video an Zeitstempel öffnen"
+  },
+  "chunk_queue_title": {
+    "message": "Tagesfokus-Liste"
   }
 }

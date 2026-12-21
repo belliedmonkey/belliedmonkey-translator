@@ -416,7 +416,65 @@ async function main() {
     });
   }
 
-  console.log('\nAll 6 real-code sync invariants PASS.');
+  // ── Scenario 7: BEL-478 item.chunk LWW multi-device sync, zero echo, & p-row isolation ──
+  {
+    const server = makeServer();
+    const d1 = makeDevice(server);
+    const d2 = makeDevice(server);
+    const T0 = 10000;
+    const base = {
+      id: 'c_chunk', text: "I'm torn between coffee and tea.", tr: '我在咖啡和茶之间纠结。',
+      lang: 'en', sourceId: 's1', createdAt: T0, lastSeenAt: T0, seenCount: 1, salience: 0.9, state: 'candidate',
+    };
+    await d1.LearnStore.putItem(base);
+    await d1.LearnSync.sync(T0 + 10);
+    await d2.LearnSync.sync(T0 + 20);
+
+    // D1 annotates chunk metadata on an already-synced card → touchedAt advances → push uploads it
+    const T1 = T0 + 1000;
+    const u1 = await d1.LearnStore.updateItemChunk('c_chunk', {
+      focus: true, focusDay: '2026-12-21', scene: 'emotion',
+      cue: 'weekend choice', examples: ["I'm torn between A and B."],
+    }, T1);
+    assert.strictEqual(u1.chunk.scene, 'emotion');
+    assert.strictEqual(d1.LearnModel.touchedAt(u1), T1);
+    const p1 = await d1.LearnSync.push(T1 + 10);
+    assert.strictEqual(p1.pushed, 1, 'chunk edit on synced card must push');
+
+    // D2 pulls → receives chunk metadata and does NOT echo back (BAN-34)
+    const s2 = await d2.LearnSync.sync(T1 + 50);
+    assert.strictEqual(s2.pushed.pushed, 0, 'D2 must not echo pulled chunk edit');
+    const d2Card = (await d2.LearnStore.allItems())[0];
+    assert.strictEqual(d2Card.chunk.scene, 'emotion');
+    assert.strictEqual(d2Card.chunk.cue, 'weekend choice');
+    assert.strictEqual(d2Card.chunk.examples.length, 1);
+
+    // Concurrent edit with later timestamp on D2 wins cleanly on both devices
+    const T2 = T1 + 500;
+    await d2.LearnStore.updateItemChunk('c_chunk', {
+      scene: 'work', cue: 'meeting choice',
+      examples: ["I'm torn between two offers."],
+    }, T2);
+    await d2.LearnSync.sync(T2 + 10);
+    const s1 = await d1.LearnSync.sync(T2 + 20);
+    assert.strictEqual(s1.pushed.pushed, 0, 'D1 must not echo D2 newer chunk');
+    const d1Final = (await d1.LearnStore.allItems())[0];
+    const d2Final = (await d2.LearnStore.allItems())[0];
+    assert.deepStrictEqual(d1Final.chunk, d2Final.chunk, 'D1 and D2 chunk LWW must converge identically');
+    assert.strictEqual(d1Final.chunk.scene, 'work');
+
+    // Progress-only bundle (50 MB quota lane) must never include chunk metadata
+    const pBundle = d1.LearnChunk.buildProgress([d1Final], [], T2 + 30, [], null);
+    assert.strictEqual('chunk' in pBundle.progress[0], false, 'p row must stay progress-only without chunk');
+
+    console.log('[7] ChunkMetaLwwAndQuotaIsolation: PASS', {
+      scene: d1Final.chunk.scene,
+      d2Echo: s2.pushed.pushed,
+      d1Echo: s1.pushed.pushed,
+    });
+  }
+
+  console.log('\nAll 7 real-code sync invariants PASS.');
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

@@ -4976,5 +4976,131 @@
   },
   "asr_pref_auto": {
     "message": "Sélection automatique (Recommandé)"
+  },
+  "learn_mode_chunk": {
+    "message": "Mode Blocs"
+  },
+  "learn_mode_srs": {
+    "message": "Révision standard"
+  },
+  "chunk_tab_today": {
+    "message": "Focus du jour"
+  },
+  "chunk_tab_scenes": {
+    "message": "Scènes"
+  },
+  "chunk_mask_on": {
+    "message": "Masquer l'original"
+  },
+  "chunk_mask_off": {
+    "message": "Afficher l'original"
+  },
+  "chunk_mask_tap": {
+    "message": "Touchez pour révéler l'original"
+  },
+  "chunk_picker_title": {
+    "message": "Choisissez 2 à 3 phrases récentes"
+  },
+  "chunk_picker_hint": {
+    "message": "Règle d'or : vous connaissez chaque mot mais ne l'auriez pas formulé ainsi"
+  },
+  "chunk_picker_toggle": {
+    "message": "Choisir"
+  },
+  "chunk_picker_hide": {
+    "message": "Masquer la liste"
+  },
+  "chunk_picker_empty": {
+    "message": "Toutes les phrases récentes sont déjà sélectionnées. Continuez à lire ou regarder."
+  },
+  "chunk_focus_add": {
+    "message": "Ajouter au jour"
+  },
+  "chunk_focus_remove": {
+    "message": "Retirer"
+  },
+  "chunk_focus_badge": {
+    "message": "Focus du jour"
+  },
+  "chunk_focus_count": {
+    "message": "Focus {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "Déjà {n} éléments aujourd'hui : en prendre trop épuise vite. Maîtrisez ceux-ci d'abord."
+  },
+  "chunk_focus_empty_title": {
+    "message": "Aucun bloc choisi aujourd'hui"
+  },
+  "chunk_focus_empty_body": {
+    "message": "Choisissez 2 à 3 phrases naturelles par jour, ancrez-les dans une scène et créez 3 variantes."
+  },
+  "chunk_scene_all": {
+    "message": "Tout"
+  },
+  "chunk_scene_daily": {
+    "message": "Quotidien"
+  },
+  "chunk_scene_social": {
+    "message": "Social"
+  },
+  "chunk_scene_work": {
+    "message": "Travail"
+  },
+  "chunk_scene_emotion": {
+    "message": "Émotions"
+  },
+  "chunk_scene_opinion": {
+    "message": "Opinions"
+  },
+  "chunk_scene_story": {
+    "message": "Récits"
+  },
+  "chunk_scene_help": {
+    "message": "Demandes"
+  },
+  "chunk_scene_unassigned": {
+    "message": "Sans scène"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "Nom de scène personnalisé"
+  },
+  "chunk_scene_custom_add": {
+    "message": "Ajouter"
+  },
+  "chunk_scene_label": {
+    "message": "Scène"
+  },
+  "chunk_cue_label": {
+    "message": "Moment déclencheur (quand le dire ?)"
+  },
+  "chunk_cue_placeholder": {
+    "message": "ex. expliquer un retard en réunion"
+  },
+  "chunk_examples_label": {
+    "message": "Variantes · 3 phrases personnelles"
+  },
+  "chunk_example_placeholder": {
+    "message": "Changez le sujet ou le contexte…"
+  },
+  "chunk_save_btn": {
+    "message": "Enregistrer"
+  },
+  "chunk_saved": {
+    "message": "Enregistré"
+  },
+  "chunk_practice_btn": {
+    "message": "Pratiquer"
+  },
+  "chunk_scenes_empty": {
+    "message": "Aucun bloc dans cette scène. Classez des phrases depuis Focus du jour."
+  },
+  "chunk_audio_play": {
+    "message": "Écouter"
+  },
+  "chunk_media_open": {
+    "message": "Ouvrir la vidéo à ce moment"
+  },
+  "chunk_queue_title": {
+    "message": "File du jour"
   }
 }

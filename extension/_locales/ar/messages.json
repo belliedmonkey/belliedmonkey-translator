@@ -4976,5 +4976,131 @@
   },
   "asr_pref_auto": {
     "message": "اختيار تلقائي للأفضل (موصى به)"
+  },
+  "learn_mode_chunk": {
+    "message": "وضع التراكيب"
+  },
+  "learn_mode_srs": {
+    "message": "المراجعة القياسية"
+  },
+  "chunk_tab_today": {
+    "message": "تركيز اليوم"
+  },
+  "chunk_tab_scenes": {
+    "message": "المواقف"
+  },
+  "chunk_mask_on": {
+    "message": "إخفاء الأصل"
+  },
+  "chunk_mask_off": {
+    "message": "إظهار الأصل"
+  },
+  "chunk_mask_tap": {
+    "message": "انقر لاسترجاع النص الأصلي"
+  },
+  "chunk_picker_title": {
+    "message": "اختر 2–3 جمل من قراءتك الأخيرة"
+  },
+  "chunk_picker_hint": {
+    "message": "القاعدة الذهبية: تعرف كل كلمة لكنك لا تصوغها بهذه الطريقة"
+  },
+  "chunk_picker_toggle": {
+    "message": "اختيار"
+  },
+  "chunk_picker_hide": {
+    "message": "إخفاء القائمة"
+  },
+  "chunk_picker_empty": {
+    "message": "تم اختيار كل الجمل الحديثة بالفعل. واصل القراءة أو المشاهدة لجمع المزيد."
+  },
+  "chunk_focus_add": {
+    "message": "لتركيز اليوم"
+  },
+  "chunk_focus_remove": {
+    "message": "إزالة"
+  },
+  "chunk_focus_badge": {
+    "message": "تركيز اليوم"
+  },
+  "chunk_focus_count": {
+    "message": "التركيز {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "اخترت {n} اليوم بالفعل؛ الإكثار يسبب الإرهاق. أتقن هذه أولاً."
+  },
+  "chunk_focus_empty_title": {
+    "message": "لم تختر تراكيب لليوم بعد"
+  },
+  "chunk_focus_empty_body": {
+    "message": "اختر 2–3 جمل طبيعية يومياً واربطها بموقف واكتب 3 أمثلة من عندك."
+  },
+  "chunk_scene_all": {
+    "message": "الكل"
+  },
+  "chunk_scene_daily": {
+    "message": "يومي"
+  },
+  "chunk_scene_social": {
+    "message": "اجتماعي"
+  },
+  "chunk_scene_work": {
+    "message": "العمل"
+  },
+  "chunk_scene_emotion": {
+    "message": "المشاعر"
+  },
+  "chunk_scene_opinion": {
+    "message": "الآراء"
+  },
+  "chunk_scene_story": {
+    "message": "التجارب"
+  },
+  "chunk_scene_help": {
+    "message": "الطلبات"
+  },
+  "chunk_scene_unassigned": {
+    "message": "غير مصنف"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "اسم موقف مخصص"
+  },
+  "chunk_scene_custom_add": {
+    "message": "إضافة"
+  },
+  "chunk_scene_label": {
+    "message": "الموقف"
+  },
+  "chunk_cue_label": {
+    "message": "لحظة التذكر (متى تقول هذه العبارة؟)"
+  },
+  "chunk_cue_placeholder": {
+    "message": "مثال: شرح تأخير في اجتماع"
+  },
+  "chunk_examples_label": {
+    "message": "التبديل والتكوين · 3 جمل شخصية"
+  },
+  "chunk_example_placeholder": {
+    "message": "بدّل الفاعل أو السياق بموقف من حياتك…"
+  },
+  "chunk_save_btn": {
+    "message": "حفظ"
+  },
+  "chunk_saved": {
+    "message": "تم الحفظ"
+  },
+  "chunk_practice_btn": {
+    "message": "تدرّب"
+  },
+  "chunk_scenes_empty": {
+    "message": "لا توجد تراكيب في هذا الموقف بعد. صنّف الجمل من تركيز اليوم."
+  },
+  "chunk_audio_play": {
+    "message": "استماع"
+  },
+  "chunk_media_open": {
+    "message": "فتح الفيديو عند التوقيت"
+  },
+  "chunk_queue_title": {
+    "message": "قائمة اليوم"
   }
 }

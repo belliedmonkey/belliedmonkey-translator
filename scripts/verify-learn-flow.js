@@ -352,6 +352,53 @@ async function runHost(host) {
     await ev(`LearnReview.start().then(() => 'ok')`);
     await new Promise((r) => setTimeout(r, 400));
 
+    // ─── Step 0 (BEL-477 D1 + BEL-478): 默认语块模式全链路（双宿主 + 深浅双扫 + IDB 回读）───
+    {
+      need(!(await hidden('#chunk-root')), '默认应进入语块模式（#chunk-root 不可见）');
+      need(await hidden('#card'), '语块模式下 SRS #card 应隐藏');
+      need(!(await hidden('#chunk-picker')), '精选不足 3 条时应默认展开挑语块面板');
+      await sweep('语块·默认今日精练', host.scope);
+
+      await click('[data-chunk-pick="read1"]');
+      await new Promise((r) => setTimeout(r, 300));
+      const picked = await item('read1');
+      need(!!(picked && picked.chunk && picked.chunk.focus), '点击选进今日后 IDB 未写入 chunk.focus=true');
+
+      await ev(`(() => {
+        const s = document.getElementById('chunk-scene-select');
+        const c = document.getElementById('chunk-cue-input');
+        const e0 = document.querySelector('[data-chunk-ex="0"]');
+        if (s) s.value = 'work';
+        if (c) c.value = 'meeting delay';
+        if (e0) e0.value = 'My own chunk example.';
+        return 'ok';
+      })()`);
+      await click('#chunk-save-btn');
+      await new Promise((r) => setTimeout(r, 300));
+      const saved = await item('read1');
+      need(saved && saved.chunk && saved.chunk.scene === 'work' && saved.chunk.cue === 'meeting delay'
+        && Array.isArray(saved.chunk.examples) && saved.chunk.examples[0] === 'My own chunk example.',
+      '保存语块场景/触发画面/造句后 IDB 回读不符: ' + JSON.stringify(saved && saved.chunk));
+
+      await click('#chunk-mask-toggle');
+      await new Promise((r) => setTimeout(r, 150));
+      need(!(await hidden('[data-chunk-reveal="read1"]')), '开启遮外文后未渲染揭示按钮');
+      await click('[data-chunk-reveal="read1"]');
+      await new Promise((r) => setTimeout(r, 150));
+      need(await hidden('[data-chunk-reveal="read1"]'), '点击揭示按钮后应显示原文');
+
+      await click('#chunk-tab-scenes');
+      await new Promise((r) => setTimeout(r, 200));
+      need(!(await hidden('[data-scene-chip="work"]')), '场景库应展示已归类的职场场景胶囊');
+      await sweep('语块·场景库', host.scope);
+
+      // 一键切回标准复习，下面全套 SRS 回归照常跑通
+      await click('#mode-srs');
+      await new Promise((r) => setTimeout(r, 400));
+      need(await hidden('#chunk-root'), '切回标准复习后 #chunk-root 必须隐藏');
+      console.log('  chunk: M-01 默认语块模式 + 挑拣/场景/造句/遮外文 + 切回标准复习 通过');
+    }
+
     // 老键里的两天必须出现在新键里，今天也在 —— 少一条就是「升级那天连续天数归零」。
     {
       const days = JSON.parse(await ev(`new Promise((r) => chrome.storage.local.get(['reviewDays'], (v) => r(JSON.stringify((v || {})['reviewDays'] || []))))`));

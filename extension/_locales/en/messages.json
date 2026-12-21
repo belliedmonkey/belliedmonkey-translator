@@ -4976,5 +4976,131 @@
   },
   "asr_pref_auto": {
     "message": "Auto-select best model (Recommended)"
+  },
+  "learn_mode_chunk": {
+    "message": "Chunk Mode"
+  },
+  "learn_mode_srs": {
+    "message": "Standard Review"
+  },
+  "chunk_tab_today": {
+    "message": "Today's Focus"
+  },
+  "chunk_tab_scenes": {
+    "message": "Scenes"
+  },
+  "chunk_mask_on": {
+    "message": "Hide Original"
+  },
+  "chunk_mask_off": {
+    "message": "Show Original"
+  },
+  "chunk_mask_tap": {
+    "message": "Tap to recall and reveal original"
+  },
+  "chunk_picker_title": {
+    "message": "Pick 2–3 sentences from recent reading"
+  },
+  "chunk_picker_hint": {
+    "message": "Golden rule: you know every word, yet wouldn't phrase it this way"
+  },
+  "chunk_picker_toggle": {
+    "message": "Pick Chunks"
+  },
+  "chunk_picker_hide": {
+    "message": "Hide Picker"
+  },
+  "chunk_picker_empty": {
+    "message": "All recent sentences are already in Focus. Keep reading or watching to capture more."
+  },
+  "chunk_focus_add": {
+    "message": "Focus Today"
+  },
+  "chunk_focus_remove": {
+    "message": "Remove"
+  },
+  "chunk_focus_badge": {
+    "message": "Today's Focus"
+  },
+  "chunk_focus_count": {
+    "message": "Focus {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "Already {n} focused today — too many causes burnout. Master these first."
+  },
+  "chunk_focus_empty_title": {
+    "message": "No focus chunks yet today"
+  },
+  "chunk_focus_empty_body": {
+    "message": "Pick just 2–3 authentic sentences a day — anchor a scene and write 3 variations instead of grinding huge backlogs."
+  },
+  "chunk_scene_all": {
+    "message": "All"
+  },
+  "chunk_scene_daily": {
+    "message": "Daily"
+  },
+  "chunk_scene_social": {
+    "message": "Social"
+  },
+  "chunk_scene_work": {
+    "message": "Work"
+  },
+  "chunk_scene_emotion": {
+    "message": "Emotion"
+  },
+  "chunk_scene_opinion": {
+    "message": "Opinion"
+  },
+  "chunk_scene_story": {
+    "message": "Stories"
+  },
+  "chunk_scene_help": {
+    "message": "Requests"
+  },
+  "chunk_scene_unassigned": {
+    "message": "Unassigned"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "Custom scene name"
+  },
+  "chunk_scene_custom_add": {
+    "message": "Add Scene"
+  },
+  "chunk_scene_label": {
+    "message": "Scene"
+  },
+  "chunk_cue_label": {
+    "message": "Trigger moment (when would you say this?)"
+  },
+  "chunk_cue_placeholder": {
+    "message": "e.g. explaining a delay in a meeting"
+  },
+  "chunk_examples_label": {
+    "message": "Swap & say · 3 personal sentences"
+  },
+  "chunk_example_placeholder": {
+    "message": "Swap the subject or context with your own…"
+  },
+  "chunk_save_btn": {
+    "message": "Save"
+  },
+  "chunk_saved": {
+    "message": "Saved"
+  },
+  "chunk_practice_btn": {
+    "message": "Practice"
+  },
+  "chunk_scenes_empty": {
+    "message": "No chunks in this scene yet. Assign scenes from Today's Focus."
+  },
+  "chunk_audio_play": {
+    "message": "Listen"
+  },
+  "chunk_media_open": {
+    "message": "Open video at timestamp"
+  },
+  "chunk_queue_title": {
+    "message": "Today's Focus Queue"
   }
 }

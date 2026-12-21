@@ -4976,5 +4976,131 @@
   },
   "asr_pref_auto": {
     "message": "Seleção automática (Recomendado)"
+  },
+  "learn_mode_chunk": {
+    "message": "Modo Blocos"
+  },
+  "learn_mode_srs": {
+    "message": "Revisão padrão"
+  },
+  "chunk_tab_today": {
+    "message": "Foco de hoje"
+  },
+  "chunk_tab_scenes": {
+    "message": "Cenas"
+  },
+  "chunk_mask_on": {
+    "message": "Ocultar original"
+  },
+  "chunk_mask_off": {
+    "message": "Mostrar original"
+  },
+  "chunk_mask_tap": {
+    "message": "Toque para revelar o original"
+  },
+  "chunk_picker_title": {
+    "message": "Escolha 2–3 frases da leitura recente"
+  },
+  "chunk_picker_hint": {
+    "message": "Regra de ouro: você conhece cada palavra, mas não diria assim"
+  },
+  "chunk_picker_toggle": {
+    "message": "Escolher"
+  },
+  "chunk_picker_hide": {
+    "message": "Ocultar lista"
+  },
+  "chunk_picker_empty": {
+    "message": "Todas as frases recentes já estão em foco. Continue lendo ou assistindo."
+  },
+  "chunk_focus_add": {
+    "message": "Focar hoje"
+  },
+  "chunk_focus_remove": {
+    "message": "Remover"
+  },
+  "chunk_focus_badge": {
+    "message": "Foco de hoje"
+  },
+  "chunk_focus_count": {
+    "message": "Foco {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "Já são {n} hoje — exagerar cansa rápido. Domine estes primeiro."
+  },
+  "chunk_focus_empty_title": {
+    "message": "Nenhum bloco escolhido hoje"
+  },
+  "chunk_focus_empty_body": {
+    "message": "Escolha apenas 2–3 frases reais por dia, associe a uma cena e crie 3 variações."
+  },
+  "chunk_scene_all": {
+    "message": "Tudo"
+  },
+  "chunk_scene_daily": {
+    "message": "Dia a dia"
+  },
+  "chunk_scene_social": {
+    "message": "Social"
+  },
+  "chunk_scene_work": {
+    "message": "Trabalho"
+  },
+  "chunk_scene_emotion": {
+    "message": "Emoções"
+  },
+  "chunk_scene_opinion": {
+    "message": "Opinião"
+  },
+  "chunk_scene_story": {
+    "message": "Histórias"
+  },
+  "chunk_scene_help": {
+    "message": "Pedidos"
+  },
+  "chunk_scene_unassigned": {
+    "message": "Sem cena"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "Nome da cena"
+  },
+  "chunk_scene_custom_add": {
+    "message": "Adicionar"
+  },
+  "chunk_scene_label": {
+    "message": "Cena"
+  },
+  "chunk_cue_label": {
+    "message": "Momento gatilho (quando você diria isso?)"
+  },
+  "chunk_cue_placeholder": {
+    "message": "ex. explicar um atraso na reunião"
+  },
+  "chunk_examples_label": {
+    "message": "Substituição · 3 frases próprias"
+  },
+  "chunk_example_placeholder": {
+    "message": "Troque o sujeito ou contexto pelo seu…"
+  },
+  "chunk_save_btn": {
+    "message": "Salvar"
+  },
+  "chunk_saved": {
+    "message": "Salvo"
+  },
+  "chunk_practice_btn": {
+    "message": "Praticar"
+  },
+  "chunk_scenes_empty": {
+    "message": "Ainda não há blocos nesta cena. Atribua cenas no Foco de hoje."
+  },
+  "chunk_audio_play": {
+    "message": "Ouvir"
+  },
+  "chunk_media_open": {
+    "message": "Abrir vídeo no trecho"
+  },
+  "chunk_queue_title": {
+    "message": "Fila de hoje"
   }
 }

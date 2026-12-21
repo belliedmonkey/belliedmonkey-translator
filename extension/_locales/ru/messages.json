@@ -4976,5 +4976,131 @@
   },
   "asr_pref_auto": {
     "message": "Автовыбор лучшей модели (Рекомендуется)"
+  },
+  "learn_mode_chunk": {
+    "message": "Режим фраз"
+  },
+  "learn_mode_srs": {
+    "message": "Обычное повторение"
+  },
+  "chunk_tab_today": {
+    "message": "Фокус дня"
+  },
+  "chunk_tab_scenes": {
+    "message": "Сцены"
+  },
+  "chunk_mask_on": {
+    "message": "Скрыть оригинал"
+  },
+  "chunk_mask_off": {
+    "message": "Показать оригинал"
+  },
+  "chunk_mask_tap": {
+    "message": "Нажмите, чтобы открыть оригинал"
+  },
+  "chunk_picker_title": {
+    "message": "Выберите 2–3 фразы из недавнего чтения"
+  },
+  "chunk_picker_hint": {
+    "message": "Правило: вы знаете каждое слово, но сами бы так не сказали"
+  },
+  "chunk_picker_toggle": {
+    "message": "Выбрать"
+  },
+  "chunk_picker_hide": {
+    "message": "Скрыть выбор"
+  },
+  "chunk_picker_empty": {
+    "message": "Все недавние фразы уже выбраны. Продолжайте читать или смотреть видео."
+  },
+  "chunk_focus_add": {
+    "message": "На сегодня"
+  },
+  "chunk_focus_remove": {
+    "message": "Убрать"
+  },
+  "chunk_focus_badge": {
+    "message": "Фокус дня"
+  },
+  "chunk_focus_count": {
+    "message": "Фокус {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "Сегодня уже выбрано {n} — слишком много ведёт к выгоранию. Сначала закрепите эти."
+  },
+  "chunk_focus_empty_title": {
+    "message": "На сегодня ещё ничего не выбрано"
+  },
+  "chunk_focus_empty_body": {
+    "message": "Выбирайте 2–3 живые фразы в день, привязывайте к ситуации и составляйте 3 своих примера."
+  },
+  "chunk_scene_all": {
+    "message": "Все"
+  },
+  "chunk_scene_daily": {
+    "message": "Повседневное"
+  },
+  "chunk_scene_social": {
+    "message": "Общение"
+  },
+  "chunk_scene_work": {
+    "message": "Работа"
+  },
+  "chunk_scene_emotion": {
+    "message": "Эмоции"
+  },
+  "chunk_scene_opinion": {
+    "message": "Мнение"
+  },
+  "chunk_scene_story": {
+    "message": "Истории"
+  },
+  "chunk_scene_help": {
+    "message": "Просьбы"
+  },
+  "chunk_scene_unassigned": {
+    "message": "Без сцены"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "Своя сцена"
+  },
+  "chunk_scene_custom_add": {
+    "message": "Добавить"
+  },
+  "chunk_scene_label": {
+    "message": "Сцена"
+  },
+  "chunk_cue_label": {
+    "message": "Ситуация-триггер (когда это сказать?)"
+  },
+  "chunk_cue_placeholder": {
+    "message": "напр. объясняя задержку на встрече"
+  },
+  "chunk_examples_label": {
+    "message": "Подстановка · 3 своих предложения"
+  },
+  "chunk_example_placeholder": {
+    "message": "Подставьте свою ситуацию или подлежащее…"
+  },
+  "chunk_save_btn": {
+    "message": "Сохранить"
+  },
+  "chunk_saved": {
+    "message": "Сохранено"
+  },
+  "chunk_practice_btn": {
+    "message": "Тренировать"
+  },
+  "chunk_scenes_empty": {
+    "message": "В этой сцене пока нет фраз. Назначьте сцены в «Фокусе дня»."
+  },
+  "chunk_audio_play": {
+    "message": "Слушать"
+  },
+  "chunk_media_open": {
+    "message": "Открыть видео на моменте"
+  },
+  "chunk_queue_title": {
+    "message": "Список на сегодня"
   }
 }

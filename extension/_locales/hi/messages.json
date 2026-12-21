@@ -4809,5 +4809,131 @@
   },
   "asr_pref_auto": {
     "message": "स्वतः सर्वश्रेष्ठ मॉडल चुनें (अनुशंसित)"
+  },
+  "learn_mode_chunk": {
+    "message": "चंक मोड"
+  },
+  "learn_mode_srs": {
+    "message": "मानक दोहराव"
+  },
+  "chunk_tab_today": {
+    "message": "आज का फोकस"
+  },
+  "chunk_tab_scenes": {
+    "message": "परिस्थितियाँ"
+  },
+  "chunk_mask_on": {
+    "message": "मूल छिपाएँ"
+  },
+  "chunk_mask_off": {
+    "message": "मूल दिखाएँ"
+  },
+  "chunk_mask_tap": {
+    "message": "मूल देखने के लिए टैप करें"
+  },
+  "chunk_picker_title": {
+    "message": "हाल के वाक्यों में से आज के 2–3 चुनें"
+  },
+  "chunk_picker_hint": {
+    "message": "सुनहरा नियम: हर शब्द जानते हैं, पर ऐसे बोलना नहीं सूझता"
+  },
+  "chunk_picker_toggle": {
+    "message": "चुनें"
+  },
+  "chunk_picker_hide": {
+    "message": "चयन छिपाएँ"
+  },
+  "chunk_picker_empty": {
+    "message": "हाल के सभी वाक्य पहले से चुने जा चुके हैं। नए वाक्यों के लिए पढ़ना या देखना जारी रखें।"
+  },
+  "chunk_focus_add": {
+    "message": "आज के लिए चुनें"
+  },
+  "chunk_focus_remove": {
+    "message": "हटाएँ"
+  },
+  "chunk_focus_badge": {
+    "message": "आज का फोकस"
+  },
+  "chunk_focus_count": {
+    "message": "फोकस {n}/3"
+  },
+  "chunk_focus_soft_limit": {
+    "message": "आज पहले से {n} चुने हैं — अधिक लेने से थकान होती है। पहले इन्हें पक्का करें।"
+  },
+  "chunk_focus_empty_title": {
+    "message": "आज अभी कोई चंक नहीं चुना गया"
+  },
+  "chunk_focus_empty_body": {
+    "message": "रोज़ केवल 2–3 असली वाक्य चुनें, उन्हें परिस्थिति से जोड़ें और 3 अपने वाक्य बनाएँ।"
+  },
+  "chunk_scene_all": {
+    "message": "सभी"
+  },
+  "chunk_scene_daily": {
+    "message": "दैनिक"
+  },
+  "chunk_scene_social": {
+    "message": "सामाजिक"
+  },
+  "chunk_scene_work": {
+    "message": "काम"
+  },
+  "chunk_scene_emotion": {
+    "message": "भावनाएँ"
+  },
+  "chunk_scene_opinion": {
+    "message": "विचार"
+  },
+  "chunk_scene_story": {
+    "message": "अनुभव"
+  },
+  "chunk_scene_help": {
+    "message": "अनुरोध"
+  },
+  "chunk_scene_unassigned": {
+    "message": "अवर्गीकृत"
+  },
+  "chunk_scene_custom_placeholder": {
+    "message": "कस्टम परिस्थिति नाम"
+  },
+  "chunk_scene_custom_add": {
+    "message": "जोड़ें"
+  },
+  "chunk_scene_label": {
+    "message": "परिस्थिति"
+  },
+  "chunk_cue_label": {
+    "message": "ट्रिगर पल (आप इसे कब बोलेंगे?)"
+  },
+  "chunk_cue_placeholder": {
+    "message": "उदा. मीटिंग में देरी समझाते समय"
+  },
+  "chunk_examples_label": {
+    "message": "शब्द बदलें · अपने 3 वाक्य लिखें"
+  },
+  "chunk_example_placeholder": {
+    "message": "विषय या संदर्भ बदलकर अपना वाक्य लिखें…"
+  },
+  "chunk_save_btn": {
+    "message": "सहेजें"
+  },
+  "chunk_saved": {
+    "message": "सहेजा गया"
+  },
+  "chunk_practice_btn": {
+    "message": "अभ्यास करें"
+  },
+  "chunk_scenes_empty": {
+    "message": "इस परिस्थिति में अभी कोई चंक नहीं है। आज के फोकस से परिस्थिति जोड़ें।"
+  },
+  "chunk_audio_play": {
+    "message": "सुनें"
+  },
+  "chunk_media_open": {
+    "message": "वीडियो उसी समय पर खोलें"
+  },
+  "chunk_queue_title": {
+    "message": "आज की सूची"
   }
 }
