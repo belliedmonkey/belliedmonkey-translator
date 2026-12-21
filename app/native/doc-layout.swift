@@ -159,19 +159,83 @@ enum MTXYCutSolver {
         let xGapMin = max(0.015, medH * 0.8)
         let yGapMin = max(0.006, yTol * 0.6)
 
+        let colGapMin = max(xGapMin, 0.025)
+        let colCoalesceMaxYGap = max(0.15, medH * 5.0)
+
+        func verticalOverlap(_ a: [Int], _ b: [Int]) -> Bool {
+            var aMin = Double.infinity, aMax = -Double.infinity
+            for i in a {
+                if rects[i].minY < aMin { aMin = rects[i].minY }
+                if rects[i].maxY > aMax { aMax = rects[i].maxY }
+            }
+            var bMin = Double.infinity, bMax = -Double.infinity
+            for i in b {
+                if rects[i].minY < bMin { bMin = rects[i].minY }
+                if rects[i].maxY > bMax { bMax = rects[i].maxY }
+            }
+            return min(aMax, bMax) > max(aMin, bMin)
+        }
+
+        func splitColumns(_ idxs: [Int]) -> [[Int]]? {
+            guard let xGroups = splitAlongX(idxs, rects: rects, minGap: colGapMin) else { return nil }
+            for i in 0..<xGroups.count {
+                for j in (i + 1)..<xGroups.count {
+                    if verticalOverlap(xGroups[i], xGroups[j]) {
+                        return xGroups
+                    }
+                }
+            }
+            return nil
+        }
+
+        func groupMaxY(_ g: [Int]) -> Double {
+            g.reduce(-Double.infinity) { max($0, rects[$1].maxY) }
+        }
+        func groupMinY(_ g: [Int]) -> Double {
+            g.reduce(Double.infinity) { min($0, rects[$1].minY) }
+        }
+
         func recurse(_ indices: [Int], depth: Int) -> [Int] {
             if indices.count <= 1 { return indices }
             if depth > 16 { return fallbackRowSort(indices, rects: rects, yTol: yTol) }
 
-            // 1. Try horizontal Y-cut first (separates full-width headers/banners/paragraphs from multi-column regions).
-            if let yGroups = splitAlongY(indices, rects: rects, minGap: yGapMin) {
-                return yGroups.flatMap { recurse($0, depth: depth + 1) }
+            // 1. Column-first XY-Cut++: when no full-width element bridges the vertical gutter
+            //    AND columns overlap vertically, split columns first so left column completes
+            //    top-to-bottom before right column (avoids row-interleaving on aligned paragraph gaps).
+            if let xGroups = splitColumns(indices) {
+                return xGroups.flatMap { recurse($0, depth: depth + 1) }
             }
-            // 2. Try vertical X-cut (separates left/right columns cleanly).
+
+            // 2. Horizontal Y-cut peels full-width titles/banners/footers; coalesce adjacent
+            //    multi-column bands that share a clean vertical gutter before recursing.
+            if let rawYGroups = splitAlongY(indices, rects: rects, minGap: yGapMin) {
+                var merged: [[Int]] = []
+                for g in rawYGroups {
+                    if let prev = merged.last {
+                        let gap = groupMinY(g) - groupMaxY(prev)
+                        let combined = prev + g
+                        if gap <= colCoalesceMaxYGap,
+                           splitColumns(prev) != nil,
+                           splitColumns(combined) != nil {
+                            merged[merged.count - 1] = combined
+                            continue
+                        }
+                    }
+                    merged.append(g)
+                }
+                if merged.count > 1 {
+                    return merged.flatMap { recurse($0, depth: depth + 1) }
+                }
+                if let xGroups = splitColumns(merged[0]) {
+                    return xGroups.flatMap { recurse($0, depth: depth + 1) }
+                }
+                return rawYGroups.flatMap { recurse($0, depth: depth + 1) }
+            }
+
+            // 3. Non-overlapping vertical split or leaf y-band row sort.
             if let xGroups = splitAlongX(indices, rects: rects, minGap: xGapMin) {
                 return xGroups.flatMap { recurse($0, depth: depth + 1) }
             }
-            // 3. Leaf fallback: y-band grouped top-to-bottom, left-to-right.
             return fallbackRowSort(indices, rects: rects, yTol: yTol)
         }
 
@@ -323,7 +387,15 @@ enum MTXYCutSolver {
             }
         }
 
-        let regOrder = orderIndices(regions.map { $0.box })
+        // Order header bands, body (XY-Cut++ 2D), and footer bands separately so
+        // edge-anchored running headers/footers never interleave with body columns.
+        let headerIdxs = regions.indices.filter { regions[$0].region == "header" }
+        let bodyIdxs = regions.indices.filter { regions[$0].region != "header" && regions[$0].region != "footer" }
+        let footerIdxs = regions.indices.filter { regions[$0].region == "footer" }
+        let ordHeader = orderIndices(headerIdxs.map { regions[$0].box }).map { headerIdxs[$0] }
+        let ordBody = orderIndices(bodyIdxs.map { regions[$0].box }).map { bodyIdxs[$0] }
+        let ordFooter = orderIndices(footerIdxs.map { regions[$0].box }).map { footerIdxs[$0] }
+        let regOrder = ordHeader + ordBody + ordFooter
         var outLines: [[String: Any]] = []
         var outBlocks: [[String: Any]] = []
 

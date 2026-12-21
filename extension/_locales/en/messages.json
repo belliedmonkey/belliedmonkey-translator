@@ -5033,5 +5033,14 @@
   },
   "quick_layout_protected": {
     "message": "Ordered on-device; {n} code/formula block(s) kept untranslated"
+  },
+  "doc_code_badge_on": {
+    "message": "Code · Translated on request"
+  },
+  "doc_formula_badge_on": {
+    "message": "Formula · Translated on request"
+  },
+  "doc_protected_unchanged": {
+    "message": "Source is pure code or symbols — no natural language to translate"
   }
 }

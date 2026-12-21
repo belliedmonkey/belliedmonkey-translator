@@ -5033,5 +5033,14 @@
   },
   "quick_layout_protected": {
     "message": "기기 내 레이아웃 정렬 적용 · 코드/수식 {n}개 번역 제외"
+  },
+  "doc_code_badge_on": {
+    "message": "코드 · 요청에 따라 번역됨"
+  },
+  "doc_formula_badge_on": {
+    "message": "수식 · 요청에 따라 번역됨"
+  },
+  "doc_protected_unchanged": {
+    "message": "원문이 순수 코드/기호로만 구성되어 번역할 내용이 없습니다"
   }
 }

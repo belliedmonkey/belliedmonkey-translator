@@ -4866,5 +4866,14 @@
   },
   "quick_layout_protected": {
     "message": "डिवाइस पर व्यवस्थित; {n} कोड/सूत्र ब्लॉक अनुवाद से सुरक्षित"
+  },
+  "doc_code_badge_on": {
+    "message": "कोड · अनुरोध पर अनुवादित"
+  },
+  "doc_formula_badge_on": {
+    "message": "सूत्र · अनुरोध पर अनुवादित"
+  },
+  "doc_protected_unchanged": {
+    "message": "मूल केवल कोड या प्रतीक है, अनुवाद आवश्यक नहीं"
   }
 }

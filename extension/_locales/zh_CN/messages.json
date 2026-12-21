@@ -5034,5 +5034,14 @@
   },
   "quick_layout_protected": {
     "message": "已按端侧版面排序，自动保护 {n} 处代码/公式块（不送翻译）"
+  },
+  "doc_code_badge_on": {
+    "message": "代码 · 已按需翻译"
+  },
+  "doc_formula_badge_on": {
+    "message": "公式 · 已按需翻译"
+  },
+  "doc_protected_unchanged": {
+    "message": "原文全为代码/符号，无需翻译"
   }
 }

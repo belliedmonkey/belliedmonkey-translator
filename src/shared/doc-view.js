@@ -70,10 +70,13 @@ const DocView = (() => {
     .docv-protected { display:flex; flex-direction:column; gap:6px; width:100%; max-width:100%; box-sizing:border-box; }
     .docv-protected-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
     .docv-protected-tag { font-size:.78em; font-weight:600; color:var(--text-secondary, inherit); padding:2px 8px; border-radius:999px; border:1px solid var(--border, #ddd); }
+    .docv-protected-tag.on { color:var(--sage-text, #3d472b); border-color:var(--sage, #728157); background:var(--sage-light, #e1eecc); }
     .docv-translate-anyway { min-height:44px; min-width:44px; padding:0 12px; width:auto; border-radius:999px; border:1px solid var(--border, #ddd); background:var(--section-bg, transparent); color:var(--text-primary, inherit); font-size:.82em; font-weight:600; cursor:pointer; }
     .docv-translate-anyway:disabled { opacity:.55; cursor:default; }
     .docv-protected-tr .tr { margin:4px 0 0; white-space:pre-wrap; color:var(--sage-text, #56633f); border-top:1px solid var(--border, #ddd); padding-top:4px; }
+    .docv-protected[data-kind="code"] .docv-protected-tr .tr:not(.unchanged):not(.pending):not(.error) { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9em; }
     .docv-protected-tr .tr.pending { color:var(--text-secondary, inherit); font-style:italic; }
+    .docv-protected-tr .tr.unchanged { color:var(--text-secondary, inherit); font-style:italic; font-size:.9em; }
     .docv-protected-tr .tr.error { color:var(--danger, #c0392b); cursor:pointer; text-decoration:underline; }
     .docv-hf-bar { display:flex; justify-content:flex-start; width:100%; }
     .docv-hf-pill { min-height:44px; padding:6px 14px; border-radius:999px; border:1px solid var(--border, #ddd); background:var(--section-bg, #f9f4ed); color:var(--text-secondary, inherit); font-size:.85em; font-weight:600; cursor:pointer; width:auto; }
@@ -84,6 +87,8 @@ const DocView = (() => {
     .docv-unit .body { flex:1; min-width:0; }
     .docv-unit .orig { margin:0 0 4px; white-space:pre-wrap; }
     .docv-unit .orig.heading { font-weight:700; }
+    .docv-unit.docv-unit-hf .orig { font-size:.88em; font-weight:400; color:var(--text-secondary, inherit); }
+    .docv-unit.docv-unit-hf .tr { font-size:.88em; opacity:.82; }
     .docv-unit .tr { margin:0; white-space:pre-wrap; color:var(--sage-text, #56633f); border-top:1px solid var(--border, #ddd); padding-top:4px; }
     .docv-unit .tr.pending { color:var(--text-secondary, inherit); font-style:italic; }
     .docv-unit .tr.error { color:var(--danger, #c0392b); cursor:pointer; text-decoration:underline; }
@@ -146,7 +151,8 @@ const DocView = (() => {
     const t = deps.t || ((k, fb) => fb);
     const track = deps.track || (() => {});
     const el = (tag, cls, txt) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
-    const state = { view: 'list', doc: null, reader: null, cur: 1, units: [], pageBlocks: null, engine: null, tickTimer: null, retryTimer: null, epoch: 0, counters: null, settings: null, okSent: false, pageMsg: '', allowGrantVisionPage: 0, prefetching: false, showFilteredHeaderFooter: false };
+    const state = { view: 'list', doc: null, reader: null, cur: 1, units: [], pageBlocks: null, engine: null, tickTimer: null, retryTimer: null, epoch: 0, counters: null, settings: null, okSent: false, pageMsg: '', allowGrantVisionPage: 0, prefetching: false, showFilteredHeaderFooter: false, writtenKeys: new Set(), trByKey: {} };
+    const unitKey = (u) => ((u && u.blockId) || '') + ':' + ((u && u.sub) || 0);
     let settingsCache = null;
     let pdfWarmed = false;
     let uploading = false;
@@ -356,12 +362,18 @@ const DocView = (() => {
           }
         }
       } catch (_) {}
-      // Merge freshest in-memory current page translations so <600ms debounce never drops latest units
+      // Merge freshest in-memory current page translations so <600ms debounce never drops latest units.
+      // Align flat `tr` to default-visibility units by stable unitKey so expanded header/footer never shifts export rows.
       if (state.cur && state.pageBlocks) {
         const prev = map.get(state.cur) || {};
-        const liveTr = state.units.map((u) => (u && u.tr) || '');
-        const mergedTr = hasAnyTr(liveTr) ? liveTr : (prev.tr || []);
-        map.set(state.cur, Object.assign({}, prev, { n: state.cur, paras: state.pageBlocks, tr: mergedTr }));
+        const mergedMap = Object.assign({}, prev.trByKey || {}, state.trByKey || {});
+        for (const u of state.units || []) {
+          if (u && u.tr) mergedMap[unitKey(u)] = u.tr;
+        }
+        const exportUnits = DocCore.unitsFor(state.cur, state.pageBlocks, { showFilteredHeaderFooter: false });
+        const keyAlignedTr = exportUnits.map((u) => mergedMap[unitKey(u)] || '');
+        const mergedTr = hasAnyTr(keyAlignedTr) ? keyAlignedTr : (prev.tr || []);
+        map.set(state.cur, Object.assign({}, prev, { n: state.cur, paras: state.pageBlocks, tr: mergedTr, trByKey: mergedMap }));
       }
       return map;
     }
@@ -495,7 +507,7 @@ const DocView = (() => {
     async function gotoPage(n) {
       const reader = state.reader; if (!reader) return;
       n = Math.min(Math.max(1, n), reader.pages);
-      state.cur = n; state.epoch++; state.showFilteredHeaderFooter = false;
+      state.cur = n; state.epoch++; state.showFilteredHeaderFooter = false; state.writtenKeys = new Set(); state.trByKey = {};
       const epoch = state.epoch;
       shell.pos.textContent = n + ' / ' + reader.pages;
       shell.prev.disabled = n <= 1; shell.next.disabled = n >= reader.pages;
@@ -585,6 +597,7 @@ const DocView = (() => {
         // 先走纯本机离线 Egret-Medium + Vision OCR + XY-Cut++（$0、像素不出设备、不触及免费额度禁图红线）；
         // 未安装或扩展页静默跳过并沿用既有路径。
         if (!blocks.length && state.reader.imageOf && typeof deps.analyzePageLayout === 'function') {
+          if (!isPrefetch) pageMessage(t('doc_ocr_running', '正在识别这一页…'), false);
           try {
             const localUri = await state.reader.imageOf(n, 1600);
             if (epoch !== state.epoch) return null;
@@ -593,6 +606,7 @@ const DocView = (() => {
             if (localRes && localRes.ok && Array.isArray(localRes.blocks) && localRes.blocks.length) {
               blocks = DocCore.assignBlockIds(localRes.blocks);
               ocrUsed = true;
+              if (!isPrefetch) shell.msg.hidden = true;
             }
           } catch (_) {}
         }
@@ -635,22 +649,42 @@ const DocView = (() => {
         cached = { paras: blocks, ir: expectIr, ocr: ocrUsed };
       }
       if (epoch !== state.epoch) return null;
-      if (n === state.cur) state.pageBlocks = blocks;
+      if (n === state.cur) {
+        state.pageBlocks = blocks;
+        state.writtenKeys = new Set(Array.isArray(cached && cached.writtenKeys) ? cached.writtenKeys : []);
+        state.trByKey = (trustTr && cached && cached.trByKey && cached.triple === deps.engineTriple(s))
+          ? Object.assign({}, cached.trByKey)
+          : {};
+      }
       const layoutOpts = { showFilteredHeaderFooter: !!state.showFilteredHeaderFooter };
       const units = DocCore.unitsFor(n, blocks, layoutOpts);
-      if (trustTr && cached && cached.tr && cached.triple === deps.engineTriple(s)) {
-        units.forEach((u, i) => { if (cached.tr[i]) u.tr = cached.tr[i]; });
-      } else if (trustTr && cached && cached.tr && cached.triple && cached.triple !== deps.engineTriple(s)) {
+      const hasCachedTr = !!(cached && ((cached.trByKey && Object.keys(cached.trByKey).length) || (Array.isArray(cached.tr) && cached.tr.length)));
+      if (trustTr && hasCachedTr && cached.triple === deps.engineTriple(s)) {
+        if (cached.trByKey && typeof cached.trByKey === 'object') {
+          units.forEach((u) => {
+            const k = unitKey(u);
+            if (cached.trByKey[k]) u.tr = cached.trByKey[k];
+            if (n === state.cur && state.writtenKeys.has(k)) u._written = true;
+          });
+        } else if (Array.isArray(cached.tr) && cached.tr.length === units.length) {
+          units.forEach((u, i) => {
+            if (cached.tr[i]) u.tr = cached.tr[i];
+            if (n === state.cur && state.writtenKeys.has(unitKey(u))) u._written = true;
+          });
+        }
+      } else if (trustTr && hasCachedTr && cached.triple && cached.triple !== deps.engineTriple(s)) {
         pageMessage(t('doc_old_engine', '这一页的译文是用旧引擎译的 —— 已按现在的引擎重译。'), false);
       }
+      if (n === state.cur && shell) updatePageStat(blocks, units);
+      return units;
+    }
+    function updatePageStat(blocks, units) {
+      if (!shell || !shell.stat) return;
       const st = DocCore.pageStats(units);
       const grid = DocCore.gridCounts(blocks);
-      if (n === state.cur && shell) {
-        shell.stat.textContent = grid.tables
-          ? t('doc_page_stat_grid', '本页 {units} 个单元 · {tables} 张表 · 约 {chars} 字').replace('{units}', String(st.units)).replace('{tables}', String(grid.tables)).replace('{chars}', String(st.chars))
-          : t('doc_page_stat', '本页 {units} 段 · 约 {chars} 字').replace('{units}', String(st.units)).replace('{chars}', String(st.chars));
-      }
-      return units;
+      shell.stat.textContent = grid.tables
+        ? t('doc_page_stat_grid', '本页 {units} 个单元 · {tables} 张表 · 约 {chars} 字').replace('{units}', String(st.units)).replace('{tables}', String(grid.tables)).replace('{chars}', String(st.chars))
+        : t('doc_page_stat', '本页 {units} 段 · 约 {chars} 字').replace('{units}', String(st.units)).replace('{chars}', String(st.chars));
     }
     function pageMessage(text, bad, hash) {
       shell.msg.textContent = text; shell.msg.className = 'docv-msg' + (bad ? ' bad' : ''); shell.msg.hidden = false;
@@ -752,9 +786,10 @@ const DocView = (() => {
       rows.set(u, { tr, key: '' });
       return tr;
     }
-    function renderUnit(u, heading, s, quote) {
+    function renderUnit(u, heading, s, quote, region) {
       const row = el('div', 'docv-unit');
       if (quote) row.classList.add('docv-quote');
+      if (region === 'header' || region === 'footer') row.classList.add('docv-unit-hf');
       const body = el('div', 'body');
       body.append(el('p', 'orig' + (heading ? ' heading' : ''), u.text), renderTr(u));
       row.append(body, renderStar(u, s));
@@ -819,9 +854,14 @@ const DocView = (() => {
       const wrapBox = el('div', 'docv-protected');
       wrapBox.dataset.kind = node.type;
       const hd = el('div', 'docv-protected-hd');
-      const badge = el('span', 'docv-protected-tag', node.type === 'formula'
-        ? t('doc_formula_badge', '公式 · 原样保留')
-        : t('doc_code_badge', '代码 · 原样保留'));
+      const badgeLabel = node.forceTranslate
+        ? (node.type === 'formula'
+          ? t('doc_formula_badge_on', '公式 · 已按需翻译')
+          : t('doc_code_badge_on', '代码 · 已按需翻译'))
+        : (node.type === 'formula'
+          ? t('doc_formula_badge', '公式 · 原样保留')
+          : t('doc_code_badge', '代码 · 原样保留'));
+      const badge = el('span', 'docv-protected-tag' + (node.forceTranslate ? ' on' : ''), badgeLabel);
       hd.append(badge);
       if (!node.forceTranslate && typeof node.blockIdx === 'number' && state.pageBlocks && state.pageBlocks[node.blockIdx]) {
         const btn = el('button', 'docv-translate-anyway', t('doc_translate_anyway', '仍要翻译'));
@@ -847,15 +887,27 @@ const DocView = (() => {
     }
     function rebuildCurrentPageUnits(s) {
       if (!state.pageBlocks || !state.doc) return;
-      const prevTrByKey = new Map();
+      const prevByKey = new Map();
       for (const u of state.units || []) {
-        if (u && u.tr) prevTrByKey.set((u.blockId || '') + ':' + u.sub, u.tr);
+        if (!u) continue;
+        const k = unitKey(u);
+        prevByKey.set(k, u);
+        if (u.tr) state.trByKey[k] = u.tr;
       }
       const nextUnits = DocCore.unitsFor(state.cur, state.pageBlocks, { showFilteredHeaderFooter: !!state.showFilteredHeaderFooter });
       for (const u of nextUnits) {
-        const prevTr = prevTrByKey.get((u.blockId || '') + ':' + u.sub);
-        if (prevTr) u.tr = prevTr;
+        const ukey = unitKey(u);
+        const prev = prevByKey.get(ukey);
+        if (prev) {
+          if (prev.tr) u.tr = prev.tr;
+          if (prev._written) u._written = true;
+          if (prev.starred) u.starred = true;
+        } else if (state.trByKey && state.trByKey[ukey]) {
+          u.tr = state.trByKey[ukey];
+        }
+        if (state.writtenKeys && state.writtenKeys.has(ukey)) u._written = true;
       }
+      updatePageStat(state.pageBlocks, nextUnits);
       startEngine(nextUnits, s);
     }
     function renderPage(units, engine, s) {
@@ -895,7 +947,7 @@ const DocView = (() => {
         else if (node.type === 'list') {
           const list = renderList(node.items, s);
           if (list) shell.page.append(list);
-        } else shell.page.append(renderUnit(node.unit, !!node.heading, s, !!node.quote));
+        } else shell.page.append(renderUnit(node.unit, !!node.heading, s, !!node.quote, region));
       }
     }
     function tick(engine, s) {
@@ -910,7 +962,17 @@ const DocView = (() => {
         const key = st.state + '|' + (st.translation ? 'T' : '');
         if (key === r.key) continue;
         r.key = key;
-        if (st.translation) { r.tr.textContent = st.translation; r.tr.className = 'tr'; r.tr.onclick = null; maybeWrite(u, s, false); changed = true; }
+        if (st.translation) {
+          state.trByKey[unitKey(u)] = st.translation;
+          const sameProtected = !!(u.fromProtected && String(st.translation).trim() === String(u.text || '').trim());
+          r.tr.textContent = sameProtected
+            ? t('doc_protected_unchanged', '原文全为代码/符号，无需翻译')
+            : st.translation;
+          r.tr.className = sameProtected ? 'tr unchanged' : 'tr';
+          r.tr.onclick = null;
+          maybeWrite(u, s, false);
+          changed = true;
+        }
         else if (st.state === 'error') { r.tr.textContent = t('doc_translate_failed', '翻译失败 · 点此重试'); r.tr.className = 'tr error'; r.tr.onclick = () => { engine.retry(u); r.key = ''; tick(engine, s); }; }
         else { r.tr.textContent = t('doc_translating', '⏳ 翻译中…'); r.tr.className = 'tr pending'; }
       }
@@ -923,14 +985,40 @@ const DocView = (() => {
       persistTimer = setTimeout(async () => {
         persistTimer = null;
         if (!state.doc || !state.units.length) return;
-        const tr = state.units.map((u) => u.tr || '');
-        try { const cached = await deps.store.getPage(state.doc.id, state.cur); await deps.store.putPage(state.doc.id, state.cur, Object.assign({}, cached || {}, { paras: (cached && cached.paras) || null, tr, triple: deps.engineTriple(s) })); } catch (_) {}
+        const docId = state.doc.id;
+        const pageNum = state.cur;
+        const curBlocks = state.pageBlocks;
+        const trMap = Object.assign({}, state.trByKey || {});
+        for (const u of state.units) {
+          if (u && u.tr) trMap[unitKey(u)] = u.tr;
+        }
+        const curWritten = state.writtenKeys ? Array.from(state.writtenKeys) : [];
+        try {
+          const cached = await deps.store.getPage(docId, pageNum);
+          const mergedByKey = Object.assign({}, (cached && cached.trByKey) || {}, trMap);
+          const blocks = (cached && cached.paras) || curBlocks || [];
+          const defaultUnits = Array.isArray(blocks) && blocks.length
+            ? DocCore.unitsFor(pageNum, blocks, { showFilteredHeaderFooter: false })
+            : state.units;
+          const tr = defaultUnits.map((u) => mergedByKey[unitKey(u)] || '');
+          const mergedWritten = Array.from(new Set([].concat(Array.isArray(cached && cached.writtenKeys) ? cached.writtenKeys : [], curWritten)));
+          await deps.store.putPage(docId, pageNum, Object.assign({}, cached || {}, {
+            paras: (cached && cached.paras) || null,
+            tr,
+            trByKey: mergedByKey,
+            writtenKeys: mergedWritten,
+            triple: deps.engineTriple(s),
+          }));
+        } catch (_) {}
       }, 600);
     }
 
     // ── 进语料（§9.7）：译文首次渲染即算「看过」；宿主写 ─────────────────
     async function maybeWrite(u, s, starred) {
-      if (!u.tr || u._written) return;
+      const ukey = (u.blockId || '') + ':' + u.sub;
+      if (!u.tr || u._written || (!starred && state.writtenKeys && state.writtenKeys.has(ukey))) return;
+      const markedKey = !starred && state.writtenKeys;
+      if (markedKey) state.writtenKeys.add(ukey);
       const pairs = (typeof LearnModel !== 'undefined' && LearnModel.splitPair) ? LearnModel.splitPair(u.text, u.tr, state.doc.lang || 'und', s.targetLang || '') : [{ text: u.text, tr: u.tr }];
       const cfg = { lang: state.doc.lang || 'und', targetLang: s.targetLang || '', captureOn: s.docCapture !== false, langs: s.learnRules && s.learnRules.langs, registry: deps.langs || [] };
       let wrote = 0;
@@ -943,8 +1031,12 @@ const DocView = (() => {
       }
       if (wrote) {
         u._written = true;
+        if (state.writtenKeys) state.writtenKeys.add(ukey);
         state.doc.captured = { total: state.counters.total, byPage: state.counters.page };
         try { await deps.store.touch(state.doc.id, { captured: state.doc.captured }); } catch (_) {}
+        persistTr(s);
+      } else if (markedKey && !u._written) {
+        state.writtenKeys.delete(ukey);
       }
     }
 

@@ -5033,5 +5033,14 @@
   },
   "quick_layout_protected": {
     "message": "تم الترتيب محلياً وحماية {n} كتلة شفرة/معادلة دون ترجمة"
+  },
+  "doc_code_badge_on": {
+    "message": "شيفرة · تُرجمت عند الطلب"
+  },
+  "doc_formula_badge_on": {
+    "message": "معادلة · تُرجمت عند الطلب"
+  },
+  "doc_protected_unchanged": {
+    "message": "الأصل شيفرة أو رموز فقط ولا يحتاج إلى ترجمة"
   }
 }

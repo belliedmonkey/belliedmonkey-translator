@@ -5033,5 +5033,14 @@
   },
   "quick_layout_protected": {
     "message": "Упорядочено локально; защищено блоков кода/формул: {n}"
+  },
+  "doc_code_badge_on": {
+    "message": "Код · Переведено по запросу"
+  },
+  "doc_formula_badge_on": {
+    "message": "Формула · Переведено по запросу"
+  },
+  "doc_protected_unchanged": {
+    "message": "Исходный блок состоит только из кода или символов"
   }
 }

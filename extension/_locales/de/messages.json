@@ -5033,5 +5033,14 @@
   },
   "quick_layout_protected": {
     "message": "Lokal sortiert; {n} Code-/Formelblock/-blöcke nicht übersetzt"
+  },
+  "doc_code_badge_on": {
+    "message": "Code · Auf Wunsch übersetzt"
+  },
+  "doc_formula_badge_on": {
+    "message": "Formel · Auf Wunsch übersetzt"
+  },
+  "doc_protected_unchanged": {
+    "message": "Der Quelltext besteht nur aus Code oder Symbolen"
   }
 }

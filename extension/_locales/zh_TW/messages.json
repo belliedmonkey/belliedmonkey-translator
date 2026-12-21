@@ -5034,5 +5034,14 @@
   },
   "quick_layout_protected": {
     "message": "已依端側版面排序，自動保護 {n} 處程式碼/公式區塊（不送翻譯）"
+  },
+  "doc_code_badge_on": {
+    "message": "程式碼 · 已按需翻譯"
+  },
+  "doc_formula_badge_on": {
+    "message": "公式 · 已按需翻譯"
+  },
+  "doc_protected_unchanged": {
+    "message": "原文全為程式碼/符號，無需翻譯"
   }
 }

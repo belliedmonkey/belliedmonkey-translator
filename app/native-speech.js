@@ -607,7 +607,7 @@ var NativeSpeech = (() => {
         docLayoutAnalyzeWaiters.delete(req);
         resolve(res);
       };
-      const timer = setTimeout(() => finish({ ok: false, reason: 'timeout', lines: [], blocks: [] }), Number(timeoutMs) > 0 ? Number(timeoutMs) : 15000);
+      const timer = setTimeout(() => finish({ ok: false, reason: 'timeout', lines: [], blocks: [] }), Number(timeoutMs) > 0 ? Number(timeoutMs) : 45000);
       docLayoutAnalyzeWaiters.set(req, finish);
       const msg = { type: 'doclayout-analyze', req, dataUri: String(dataUri) };
       if (Array.isArray(lines) && lines.length) msg.lines = lines;

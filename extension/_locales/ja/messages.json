@@ -5033,5 +5033,14 @@
   },
   "quick_layout_protected": {
     "message": "端末内レイアウト順で整理・コード/数式 {n} 件を翻訳対象外にしました"
+  },
+  "doc_code_badge_on": {
+    "message": "コード · オンデマンド翻訳済み"
+  },
+  "doc_formula_badge_on": {
+    "message": "数式 · オンデマンド翻訳済み"
+  },
+  "doc_protected_unchanged": {
+    "message": "原文はコード・記号のみのため翻訳不要です"
   }
 }

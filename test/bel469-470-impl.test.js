@@ -124,13 +124,25 @@ describe('BEL-469 · 端侧版面（Docling Egret-Medium CoreML + XY-Cut++ + App
     ok(!/computeUnits\s*=\s*\.all\b/.test(DOCLAYOUT_SWIFT), 'doc-layout.swift 严禁使用 .all / ANE');
     ok(/headerFooterMargin:\s*Double\s*=\s*0\.115/.test(DOCLAYOUT_SWIFT), 'doc-layout.swift 缺 11.5% 页眉页脚边缘常量');
     ok(/yBandHeightRatio:\s*Double\s*=\s*0\.35/.test(DOCLAYOUT_SWIFT), 'doc-layout.swift 缺 0.35 y-band 容差');
+    ok(/func splitColumns\(/.test(DOCLAYOUT_SWIFT) && /verticalOverlap\(/.test(DOCLAYOUT_SWIFT),
+      'doc-layout.swift 必须具备 column-first + verticalOverlap XY-Cut++ 合并防跨栏交错');
     ok(/didReceiveMemoryWarningNotification/.test(DOCLAYOUT_SWIFT) && /scheduleIdleUnload/.test(DOCLAYOUT_SWIFT), 'doc-layout.swift 缺空闲与内存告警瞬态卸载');
     ok(/MTDeviceDocLayout\.shared\.analyze/.test(SCREENOCR_SWIFT), 'screen-ocr.swift 未接 MTDeviceDocLayout 内存分析');
+    ok(/Number\(timeoutMs\) > 0 \? Number\(timeoutMs\) : 45000/.test(read('app/native-speech.js')),
+      'docLayoutAnalyze 默认超时须 >=45s 以覆盖首次 CoreML CPU_AND_GPU 着色器编译');
   });
 
   test('DocCore & DocView：code/formula 默认不送翻不进复习，点 ≥44pt「仍要翻译」才送翻；页眉页脚可一键展开还原（UX-12）', async () => {
     ok(/\.docv-translate-anyway\s*\{[^}]*min-height:\s*44px/.test(DOCVIEW_SRC), '仍要翻译按钮命中区不足 44px');
     ok(/\.docv-hf-pill\s*\{[^}]*min-height:\s*44px/.test(DOCVIEW_SRC), '页眉页脚折叠胶囊命中区不足 44px');
+    ok(/doc_code_badge_on/.test(DOCVIEW_SRC) && /doc_protected_unchanged/.test(DOCVIEW_SRC),
+      '代码块按需翻译后须切换徽标态并对纯代码无变化结果诚实提示');
+    ok(/state\.writtenKeys/.test(DOCVIEW_SRC) && /prev\._written/.test(DOCVIEW_SRC),
+      'rebuildCurrentPageUnits 切换页眉页脚或按需翻译时严禁重复采集/重复累加已采句数');
+    ok(/cached\.trByKey/.test(DOCVIEW_SRC) && /mergedByKey/.test(DOCVIEW_SRC) && /mergedWritten/.test(DOCVIEW_SRC),
+      '页级缓存必须按稳定 unitKey 读写译文与已采键，严禁展开页眉页脚后重开文档造成译文错位 +1 行或重复计句');
+    ok(/\.docv-unit\.docv-unit-hf\s+\.orig/.test(DOCVIEW_SRC) && /\.docv-unit\.docv-unit-hf\s+\.tr/.test(DOCVIEW_SRC),
+      '展开的页眉/页脚原文与译文须同步降权字重与字号以区分正文主标题');
     ok(/@media \(max-width: 719px\)/.test(DOCVIEW_SRC) && /@media \(min-width: 720px\) and \(hover: hover\) and \(pointer: fine\)/.test(DOCVIEW_SRC),
       '三形态断点应遵循单一 720px + 指针 hover 守卫');
 

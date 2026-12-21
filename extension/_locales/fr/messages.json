@@ -5033,5 +5033,14 @@
   },
   "quick_layout_protected": {
     "message": "Mis en ordre localement ; {n} bloc(s) code/formule protégé(s)"
+  },
+  "doc_code_badge_on": {
+    "message": "Code · Traduit à la demande"
+  },
+  "doc_formula_badge_on": {
+    "message": "Formule · Traduite à la demande"
+  },
+  "doc_protected_unchanged": {
+    "message": "Le texte source ne contient que du code ou des symboles"
   }
 }

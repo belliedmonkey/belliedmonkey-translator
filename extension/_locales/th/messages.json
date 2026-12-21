@@ -4846,5 +4846,14 @@
   },
   "quick_layout_protected": {
     "message": "จัดลำดับบนอุปกรณ์แล้ว และปกป้องบล็อกโค้ด/สูตร {n} จุดไม่ให้ถูกแปล"
+  },
+  "doc_code_badge_on": {
+    "message": "โค้ด · แปลตามคำขอแล้ว"
+  },
+  "doc_formula_badge_on": {
+    "message": "สูตร · แปลตามคำขอแล้ว"
+  },
+  "doc_protected_unchanged": {
+    "message": "ต้นฉบับเป็นโค้ดหรือสัญลักษณ์ล้วน ไม่มีข้อความให้แปล"
   }
 }
