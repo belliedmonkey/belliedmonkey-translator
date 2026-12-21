@@ -64,9 +64,10 @@ describe('登录后的引擎就位（真机反馈 ①，2026-10-01）', () => {
     ok(!w.ttsEngine && !w.sttEngine, '中国版不该凭空写出朗读/转写槽（中继没有那两条）');
     // App 侧必须补上（否则真机就是「还没配语音引擎」）。2026-10-06 起 set 里还一并清
     // 脏引擎的 key 残留（ensureDeviceTts 修脏不只修空），判据跟着放宽成前缀匹配。
+    // BEL-471 v2（2026-12-21）：新装/脏 id 默认自愈到苹果系统语音（browser，0 MB 零等待、原生 AVSpeechSynthesizer）。
     const model = read('src/app/shell-model.js').replace(/\/\/.*$/gm, '');
-    ok(/chrome\.storage\.local\.set\(\{ ttsEngine: 'device'/.test(model),
-      'App 没有把朗读补成设备内置 —— 中国版登录后仍是「未配置」');
+    ok(/chrome\.storage\.local\.set\(\{ ttsEngine: 'browser'/.test(model),
+      'App 没有把朗读补成苹果系统语音（browser） —— 中国版登录后仍是「未配置」');
   });
 
   test('★ 领取失败时，状态行必须说「没领到」并给一条重领的路（不许只说「未配置」）', () => {

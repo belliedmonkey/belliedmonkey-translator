@@ -3783,7 +3783,7 @@
     "message": "Read aloud · {langs}"
   },
   "firstrun_packs_tts_shared_note": {
-    "message": "One pack covers 中文 and English. Checking 中文 or English includes it automatically"
+    "message": "डिफ़ॉल्ट रूप से अनचेक (Apple सिस्टम आवाज़ें तुरंत तैयार हैं); ऑफ़लाइन न्यूरल पैक डाउनलोड करने के लिए चुनें"
   },
   "firstrun_packs_bytes": {
     "message": "About {size}"
@@ -5142,5 +5142,89 @@
   },
   "doc_protected_unchanged": {
     "message": "मूल केवल कोड या प्रतीक है, अनुवाद आवश्यक नहीं"
+  },
+  "tts_upgrade_title": {
+    "message": "आवाज़ें और ऑफ़लाइन वॉइस पैक"
+  },
+  "tts_device_local_badge": {
+    "message": "केवल इस डिवाइस पर · सिंक नहीं"
+  },
+  "tts_apple_layer_title": {
+    "message": "Apple सिस्टम आवाज़ें"
+  },
+  "tts_apple_default_badge": {
+    "message": "डिफ़ॉल्ट · 0 MB"
+  },
+  "tts_apple_active_badge": {
+    "message": "सक्रिय"
+  },
+  "tts_apple_layer_desc": {
+    "message": "शून्य डाउनलोड और 5-भाषा सीमा नहीं। Enhanced या Premium सिस्टम आवाज़ इंस्टॉल करने से स्पष्टता काफ़ी बढ़ जाती है।"
+  },
+  "tts_use_apple_btn": {
+    "message": "Apple सिस्टम आवाज़ चुनें"
+  },
+  "tts_tier_premium": {
+    "message": "प्रीमियम"
+  },
+  "tts_tier_enhanced": {
+    "message": "बेहतर"
+  },
+  "tts_tier_compact": {
+    "message": "मानक · अपग्रेड उपलब्ध"
+  },
+  "tts_apple_open_mac": {
+    "message": "सिस्टम सेटिंग्स में आवाज़ अपग्रेड करें ↗"
+  },
+  "tts_apple_opened_hint": {
+    "message": "सिस्टम सेटिंग्स › एक्सेसिबिलिटी › स्पोकन कंटेंट खुल गया है। डाउनलोड के बाद ऐप पर लौटते ही अपने-आप रीफ़्रेश होगा।"
+  },
+  "tts_apple_open_failed": {
+    "message": "सिस्टम सेटिंग्स अपने-आप नहीं खुली। कृपया सिस्टम सेटिंग्स › एक्सेसिबिलिटी › स्पोकन कंटेंट › सिस्टम वॉइस खोलें।"
+  },
+  "tts_apple_ios_step1": {
+    "message": "1. सेटिंग्स › एक्सेसिबिलिटी › स्पोकन कंटेंट › आवाज़ें खोलें"
+  },
+  "tts_apple_ios_step2": {
+    "message": "2. भाषा चुनें, Enhanced या Premium आवाज़ डाउनलोड करें और ऐप पर लौटें"
+  },
+  "tts_neural_layer_title": {
+    "message": "ओपन-सोर्स ऑफ़लाइन न्यूरल आवाज़ें (वैकल्पिक)"
+  },
+  "tts_low_ram_guard": {
+    "message": "इस डिवाइस में मेमोरी कम है। लाइव ट्रांसक्रिप्शन के लिए पर्याप्त RAM बचाने हेतु Apple सिस्टम आवाज़ें चुनें।"
+  },
+  "tts_flagship_title": {
+    "message": "Qwen3-TTS 0.6B · Mac फ़्लैगशिप"
+  },
+  "tts_flagship_coming_soon": {
+    "message": "हार्डवेयर तैयार · जल्द आ रहा है"
+  },
+  "tts_flagship_desc_ready": {
+    "message": "Apache-2.0 10-भाषा न्यूरल TTS (~1.88 GB), 9 आवाज़ों के साथ। केवल Apple Silicon ≥16 GB RAM Mac पर लोकल चलता है।"
+  },
+  "tts_flagship_desc_locked": {
+    "message": "Apple Silicon Mac, 16 GB+ RAM और macOS 14+ आवश्यक। इस डिवाइस पर ऊपर Apple प्रीमियम आवाज़ या नीचे हल्के पैक उपयोग करें।"
+  },
+  "tts_pack_kokoro_title": {
+    "message": "Kokoro · चीनी-अंग्रेज़ी ऑफ़लाइन पैक"
+  },
+  "tts_pack_kokoro_desc": {
+    "message": "Apache-2.0 हल्का ऑफ़लाइन मॉडल, सटीक चीनी उच्चारण के लिए सिस्टम शब्द विभाजन सहित।"
+  },
+  "tts_pack_paradee_title": {
+    "message": "Paradee · थाई ऑफ़लाइन पैक"
+  },
+  "tts_pack_paradee_desc": {
+    "message": "Apache-2.0 हल्का थाई ऑफ़लाइन मॉडल (~7.5 MB), प्राकृतिक और त्वरित उच्चारण।"
+  },
+  "tts_pack_use_btn": {
+    "message": "इस आवाज़ का उपयोग करें"
+  },
+  "tts_pack_delete_confirm": {
+    "message": "स्टोरेज खाली करने के लिए इस डिवाइस से यह ऑफ़लाइन वॉइस पैक हटाएँ? (अन्य डिवाइस प्रभावित नहीं होंगे)"
+  },
+  "tts_pack_deleted_toast": {
+    "message": "ऑफ़लाइन वॉइस पैक हटा दिया गया"
   }
 }

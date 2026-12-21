@@ -3950,7 +3950,7 @@
     "message": "قراءة · {langs}"
   },
   "firstrun_packs_tts_shared_note": {
-    "message": "حزمة واحدة تغطي 中文 و English. تعليم 中文 أو English يضيفها تلقائيًا"
+    "message": "غير محدد افتراضيًا (أصوات نظام Apple جاهزة فورًا)؛ حدده لتنزيل حزمة الصوت العصبية دون اتصال"
   },
   "firstrun_packs_bytes": {
     "message": "حوالي {size}"
@@ -5309,5 +5309,89 @@
   },
   "doc_protected_unchanged": {
     "message": "الأصل شيفرة أو رموز فقط ولا يحتاج إلى ترجمة"
+  },
+  "tts_upgrade_title": {
+    "message": "الأصوات وحزم الصوت دون اتصال"
+  },
+  "tts_device_local_badge": {
+    "message": "لهذا الجهاز فقط · لا يُزامن"
+  },
+  "tts_apple_layer_title": {
+    "message": "أصوات نظام Apple"
+  },
+  "tts_apple_default_badge": {
+    "message": "افتراضي · 0 م.ب"
+  },
+  "tts_apple_active_badge": {
+    "message": "قيد الاستخدام"
+  },
+  "tts_apple_layer_desc": {
+    "message": "دون تنزيل ودون حد 5 لغات. تثبيت الأصوات المحسّنة أو الممتازة يرفع الوضوح والطبيعية بشكل ملحوظ."
+  },
+  "tts_use_apple_btn": {
+    "message": "التبديل إلى أصوات نظام Apple"
+  },
+  "tts_tier_premium": {
+    "message": "ممتاز"
+  },
+  "tts_tier_enhanced": {
+    "message": "محسّن"
+  },
+  "tts_tier_compact": {
+    "message": "قياسي · قابل للترقية"
+  },
+  "tts_apple_open_mac": {
+    "message": "ترقية جودة الصوت في إعدادات النظام ↗"
+  },
+  "tts_apple_opened_hint": {
+    "message": "تم فتح إعدادات النظام › تسهيلات الاستخدام › المحتوى المنطوق. ارجع بعد التنزيل للتحديث تلقائيًا."
+  },
+  "tts_apple_open_failed": {
+    "message": "تعذر فتح إعدادات النظام تلقائيًا. انتقل إلى إعدادات النظام › تسهيلات الاستخدام › المحتوى المنطوق › صوت النظام."
+  },
+  "tts_apple_ios_step1": {
+    "message": "1. افتح الإعدادات › تسهيلات الاستخدام › المحتوى المنطوق › الأصوات"
+  },
+  "tts_apple_ios_step2": {
+    "message": "2. اختر اللغة ونزّل صوتًا محسّنًا أو ممتازًا ثم عد إلى التطبيق للتفعيل تلقائيًا"
+  },
+  "tts_neural_layer_title": {
+    "message": "أصوات عصبية مفتوحة المصدر دون اتصال (اختياري)"
+  },
+  "tts_low_ram_guard": {
+    "message": "ذاكرة الجهاز محدودة. نوصي بأصوات نظام Apple لإبقاء ذاكرة كافية للنسخ الفوري."
+  },
+  "tts_flagship_title": {
+    "message": "Qwen3-TTS 0.6B · جودة Mac الرائدة"
+  },
+  "tts_flagship_coming_soon": {
+    "message": "العتاد جاهز · قريبًا"
+  },
+  "tts_flagship_desc_ready": {
+    "message": "صوت عصبي بـ 10 لغات بترخيص Apache-2.0 (~1.88 غ.ب) و9 نبرات، يعمل محليًا على Mac Apple Silicon بذاكرة 16 غ.ب فأكثر."
+  },
+  "tts_flagship_desc_locked": {
+    "message": "يتطلب Mac Apple Silicon وذاكرة 16 غ.ب فأكثر وmacOS 14+. استخدم أصوات Apple الممتازة أعلاه أو الحزم الخفيفة أدناه."
+  },
+  "tts_pack_kokoro_title": {
+    "message": "Kokoro · حزمة الصينية والإنجليزية دون اتصال"
+  },
+  "tts_pack_kokoro_desc": {
+    "message": "نموذج خفيف بترخيص Apache-2.0 دون اتصال مع تقسيم الكلمات بالنظام لدقة نطق الصينية."
+  },
+  "tts_pack_paradee_title": {
+    "message": "Paradee · حزمة التايلاندية دون اتصال"
+  },
+  "tts_pack_paradee_desc": {
+    "message": "نموذج تايلاندي خفيف بترخيص Apache-2.0 (~7.5 م.ب) بنطق طبيعي واستجابة فورية."
+  },
+  "tts_pack_use_btn": {
+    "message": "تعيين كصوت حالي"
+  },
+  "tts_pack_delete_confirm": {
+    "message": "هل تريد حذف حزمة الصوت هذه من هذا الجهاز لتحرير المساحة؟ (لا تتأثر الأجهزة الأخرى)"
+  },
+  "tts_pack_deleted_toast": {
+    "message": "تم حذف حزمة الصوت وتحرير المساحة"
   }
 }

@@ -3951,7 +3951,7 @@
     "message": "朗讀 · {langs}"
   },
   "firstrun_packs_tts_shared_note": {
-    "message": "一個包覆蓋中英兩門；勾了中文或 English 就自動帶上"
+    "message": "預設不勾選（蘋果系統語音已開箱即用）；勾選後下載離線神經語音包"
   },
   "firstrun_packs_bytes": {
     "message": "約 {size}"
@@ -5310,5 +5310,89 @@
   },
   "doc_protected_unchanged": {
     "message": "原文全為程式碼/符號，無需翻譯"
+  },
+  "tts_upgrade_title": {
+    "message": "聲音與離線語音包"
+  },
+  "tts_device_local_badge": {
+    "message": "僅目前裝置生效 · 不跨裝置同步"
+  },
+  "tts_apple_layer_title": {
+    "message": "蘋果系統語音"
+  },
+  "tts_apple_default_badge": {
+    "message": "預設 · 零下載"
+  },
+  "tts_apple_active_badge": {
+    "message": "目前使用中"
+  },
+  "tts_apple_layer_desc": {
+    "message": "零體積、無 5 語名額限制。安裝系統增強或優質人聲後，清晰度與自然度大幅提升。"
+  },
+  "tts_use_apple_btn": {
+    "message": "切回蘋果系統語音"
+  },
+  "tts_tier_premium": {
+    "message": "優質檔"
+  },
+  "tts_tier_enhanced": {
+    "message": "增強檔"
+  },
+  "tts_tier_compact": {
+    "message": "標準檔 · 可升級"
+  },
+  "tts_apple_open_mac": {
+    "message": "前往系統設定升級音質 ↗"
+  },
+  "tts_apple_opened_hint": {
+    "message": "已開啟系統設定 › 輔助使用 › 語音內容（閱讀與朗讀）。下載後切回本應用程式將自動重新整理。"
+  },
+  "tts_apple_open_failed": {
+    "message": "無法自動開啟系統設定，請手動前往「系統設定 › 輔助使用 › 語音內容（閱讀與朗讀）› 系統聲音」。"
+  },
+  "tts_apple_ios_step1": {
+    "message": "1. 開啟「設定」›「輔助使用」›「語音內容」›「聲音」"
+  },
+  "tts_apple_ios_step2": {
+    "message": "2. 選擇對應語言，下載「增強」或「優質」人聲後切回本應用程式即自動生效"
+  },
+  "tts_neural_layer_title": {
+    "message": "開源離線神經語音（選用）"
+  },
+  "tts_low_ram_guard": {
+    "message": "目前裝置記憶體較低，建議優先使用蘋果系統語音，為即時轉寫保留充足記憶體。"
+  },
+  "tts_flagship_title": {
+    "message": "Qwen3-TTS 0.6B · Mac 旗艦音質"
+  },
+  "tts_flagship_coming_soon": {
+    "message": "硬體已就緒 · 即將上架"
+  },
+  "tts_flagship_desc_ready": {
+    "message": "Apache-2.0 10 語原生神經語音（約 1.88 GB），支援情感表達與 9 種音色，僅於 Apple Silicon ≥16 GB Mac 本機執行。"
+  },
+  "tts_flagship_desc_locked": {
+    "message": "需 Apple Silicon Mac、16 GB 以上記憶體及 macOS 14+。目前裝置建議使用上方蘋果系統優質人聲或下方輕量離線包。"
+  },
+  "tts_pack_kokoro_title": {
+    "message": "Kokoro · 中英雙語離線包"
+  },
+  "tts_pack_kokoro_desc": {
+    "message": "Apache-2.0 輕量離線模型，離線可用；已整合系統分詞修復多音字。"
+  },
+  "tts_pack_paradee_title": {
+    "message": "Paradee · 泰語離線包"
+  },
+  "tts_pack_paradee_desc": {
+    "message": "Apache-2.0 輕量泰語離線模型（約 7.5 MB），低延遲高自然度泰語朗讀。"
+  },
+  "tts_pack_use_btn": {
+    "message": "設為目前語音"
+  },
+  "tts_pack_delete_confirm": {
+    "message": "將從目前裝置刪除此離線語音包並釋放儲存空間（不影響其他裝置）。要繼續嗎？"
+  },
+  "tts_pack_deleted_toast": {
+    "message": "已刪除離線語音包並釋放空間"
   }
 }

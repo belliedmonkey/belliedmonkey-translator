@@ -458,25 +458,28 @@ describe('改稿 F / 改稿 G · 多选语言包与听译准备中（2026-10-11�
     deepEq(FR.defaultLangSelection('de-DE'), ['de', 'en']);
   });
 
-  test('勾了 ไทย 不自动带泰语朗读包；勾了中文或 English 才带共用朗读包', () => {
-    eq(FR.kokoroChecked(['zh'], undefined), true);
-    eq(FR.kokoroChecked(['en'], undefined), true);
-    eq(FR.kokoroChecked(['th'], undefined), false);
-    eq(FR.kokoroChecked(['zh'], false), false, '用户明确关掉共用包时不再自动勾回');
-    deepEq(FR.ttsLangsFor(['th', 'zh'], false, undefined), ['zh']);
+  test('BEL-471 v2：首启默认 0 MB 强制朗读包（苹果系统语音开箱即用）；仅用户显式勾选才带上 Kokoro / 泰语离线包', () => {
+    eq(FR.kokoroChecked(['zh'], undefined), false, '默认不强制勾选 Kokoro 离线朗读包');
+    eq(FR.kokoroChecked(['en'], undefined), false, '默认不强制勾选 Kokoro 离线朗读包');
+    eq(FR.kokoroChecked(['zh'], true), true, '用户显式勾选且选中 zh 时带上 Kokoro');
+    eq(FR.kokoroChecked(['en'], true), true, '用户显式勾选且选中 en 时带上 Kokoro');
+    eq(FR.kokoroChecked(['th'], true), false, '未选 zh/en 时不带 Kokoro');
+    eq(FR.kokoroChecked(['zh'], false), false, '用户明确关掉共用包时不带');
+    deepEq(FR.ttsLangsFor(['th', 'zh'], false, undefined), []);
+    deepEq(FR.ttsLangsFor(['th', 'zh'], false, true), ['zh']);
     deepEq(FR.ttsLangsFor(['th'], true, undefined), ['th']);
-    deepEq(FR.ttsLangsFor(['zh', 'en'], false, undefined), ['zh', 'en']);
+    deepEq(FR.ttsLangsFor(['zh', 'en'], false, true), ['zh', 'en']);
   });
 
   // BEL-226：设备上的朗读包只有三个模型（device-models.config.js：th / zh / en）。
   // 旧路径 ensureDeviceReady(firstRunLocales) 本来就按模型过滤，其它语言没有包可下；
   // 这两条把「无包语言不产出、有包语言才保留」钉死，防止以后有人加 catch-all。
-  test('TTS 语言覆盖：没有设备包的语言不产出朗读包（ja/fr/de/ko，即便开了泰语朗读）', () => {
-    deepEq(FR.ttsLangsFor(['ja', 'fr', 'de', 'ko'], true, undefined), []);
+  test('TTS 语言覆盖：没有设备包的语言不产出朗读包（ja/fr/de/ko，即便开了泰语/中英离线朗读）', () => {
+    deepEq(FR.ttsLangsFor(['ja', 'fr', 'de', 'ko'], true, true), []);
   });
 
-  test('TTS 语言覆盖：只保留有设备包的语言（ja + zh ⇒ 只有 zh）', () => {
-    deepEq(FR.ttsLangsFor(['ja', 'zh'], true, undefined), ['zh']);
+  test('TTS 语言覆盖：只保留有设备包的语言（ja + zh 且显式勾选 Kokoro ⇒ 只有 zh）', () => {
+    deepEq(FR.ttsLangsFor(['ja', 'zh'], true, true), ['zh']);
   });
 
   test('就绪含基础组件：语种识别和人声检测都要在；说话键不看朗读包', () => {

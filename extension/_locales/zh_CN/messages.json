@@ -3951,7 +3951,7 @@
     "message": "朗读 · {langs}"
   },
   "firstrun_packs_tts_shared_note": {
-    "message": "一个包覆盖中英两门；勾了中文或 English 就自动带上"
+    "message": "默认不勾（苹果系统语音已开箱即用）；勾选后下载离线神经语音包"
   },
   "firstrun_packs_bytes": {
     "message": "约 {size}"
@@ -5310,5 +5310,89 @@
   },
   "doc_protected_unchanged": {
     "message": "原文全为代码/符号，无需翻译"
+  },
+  "tts_upgrade_title": {
+    "message": "声音与离线语音包"
+  },
+  "tts_device_local_badge": {
+    "message": "仅当前设备生效 · 不跨设备同步"
+  },
+  "tts_apple_layer_title": {
+    "message": "苹果系统语音"
+  },
+  "tts_apple_default_badge": {
+    "message": "默认 · 零下载"
+  },
+  "tts_apple_active_badge": {
+    "message": "当前使用中"
+  },
+  "tts_apple_layer_desc": {
+    "message": "零体积、无 5 语名额限制。安装系统增强或优质人声后，清晰度与自然度大幅提升。"
+  },
+  "tts_use_apple_btn": {
+    "message": "切回苹果系统语音"
+  },
+  "tts_tier_premium": {
+    "message": "优质档"
+  },
+  "tts_tier_enhanced": {
+    "message": "增强档"
+  },
+  "tts_tier_compact": {
+    "message": "标准档 · 可升级"
+  },
+  "tts_apple_open_mac": {
+    "message": "前往系统设置升级音质 ↗"
+  },
+  "tts_apple_opened_hint": {
+    "message": "已打开系统设置 › 辅助功能 › 朗读内容（阅读与朗读）。下载后切回本应用将自动刷新。"
+  },
+  "tts_apple_open_failed": {
+    "message": "未能自动打开系统设置，请手动前往「系统设置 › 辅助功能 › 朗读内容（阅读与朗读）› 系统声音」。"
+  },
+  "tts_apple_ios_step1": {
+    "message": "1. 打开「设置」›「辅助功能」›「朗读内容」›「声音」"
+  },
+  "tts_apple_ios_step2": {
+    "message": "2. 选择对应语言，下载「增强」或「优质」人声后切回本应用即自动生效"
+  },
+  "tts_neural_layer_title": {
+    "message": "开源离线神经语音（可选）"
+  },
+  "tts_low_ram_guard": {
+    "message": "当前设备内存较低，建议优先使用苹果系统语音，为实时转写保留充足内存。"
+  },
+  "tts_flagship_title": {
+    "message": "Qwen3-TTS 0.6B · Mac 旗舰音质"
+  },
+  "tts_flagship_coming_soon": {
+    "message": "硬件已就绪 · 即将上架"
+  },
+  "tts_flagship_desc_ready": {
+    "message": "Apache-2.0 10 语原生神经语音（约 1.88 GB），支持情感表达与 9 种音色，仅在 Apple Silicon ≥16 GB Mac 本地运行。"
+  },
+  "tts_flagship_desc_locked": {
+    "message": "需 Apple Silicon Mac、16 GB 以上内存及 macOS 14+。当前设备建议使用上方苹果系统优质人声或下方轻量离线包。"
+  },
+  "tts_pack_kokoro_title": {
+    "message": "Kokoro · 中英双语离线包"
+  },
+  "tts_pack_kokoro_desc": {
+    "message": "Apache-2.0 轻量离线模型，断网可用；已集成系统词边界切分修复多音字。"
+  },
+  "tts_pack_paradee_title": {
+    "message": "Paradee · 泰语离线包"
+  },
+  "tts_pack_paradee_desc": {
+    "message": "Apache-2.0 轻量泰语离线模型（约 7.5 MB），零延迟高自然度泰语朗读。"
+  },
+  "tts_pack_use_btn": {
+    "message": "设为当前语音"
+  },
+  "tts_pack_delete_confirm": {
+    "message": "将从当前设备删除该离线语音包并释放存储空间（不影响其他设备）。要继续吗？"
+  },
+  "tts_pack_deleted_toast": {
+    "message": "已删除离线语音包并释放空间"
   }
 }

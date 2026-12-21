@@ -1740,7 +1740,16 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       '"turn-probe"', '"turn-assets"', '"turn-state"', '"turn"',
       // BEL-470 双分支流式降噪 & BEL-469 端侧版面分析
       '"se-probe"', '"se-assets"', '"se-state"', '"denoise"', '"mt-denoise"',
-      '"doclayout-probe"', '"doclayout-assets"', '"doclayout-analyze"', '"doclayout-state"', '"doclayout-result"', '"doclayout"', '"mt-doclayout"', '"dataUri"', '"lines"']);
+      '"doclayout-probe"', '"doclayout-assets"', '"doclayout-analyze"', '"doclayout-state"', '"doclayout-result"', '"doclayout"', '"mt-doclayout"', '"dataUri"', '"lines"',
+      // BEL-471 v2 端侧 TTS 分层升级协议（Apple 系统档位检测 + 官方设置跳转 + 设备能力 + 单包管理）
+      '"tts-open-system-voices"', '"tts-system-voices-open"', '"tts-remove"',
+      '"x-apple.systempreferences:com.apple.Accessibility-Settings.extension?SpokenContent"',
+      '"x-apple.systempreferences:com.apple.preference.universalaccess?SpokenContent"',
+      '"open_failed"', '"ios_manual_only"',
+      '"systemTiers"', '"tier"', '"premium"', '"enhanced"', '"compact"', '"identifier"', '"language"',
+      '"ttsCapabilities"', '"platform"', '"ramGB"', '"isAppleSilicon"', '"osMajor"', '"recommendSystemTts"',
+      '"supportsMacFlagshipTts"', '"macFlagshipReason"', '"macos"', '"not_macos"', '"intel_mac"', '"ram_below_16gb"', '"os_below_14"',
+      '"installedPacks"', '"bytes"']);
     for (const lit of strings) ok(allowed.has(lit), `原生侧出现了非协议字符串（可能是文案）：${lit}`);
   });
 

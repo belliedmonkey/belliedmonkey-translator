@@ -1057,7 +1057,8 @@ export function bootShell() {
   // paint 与下载读同一份，重画不会把「我的 / 对方」对调（#564）。
   let packLangs = [];
   let packThaiTts = false;
-  let packKokoroOff = false;
+  // BEL-471 v2：首启默认不勾选 Kokoro 离线朗读包（0 MB 强制朗读下载，苹果系统语音开箱即用）；仅用户显式勾选时为 true。
+  let packKokoroOn = false;
   let packMoreOpen = false;
   let packDetailsOpen = false;  // N24：下载内容详情默认折叠
   let packPhase = 'pick';
@@ -1215,10 +1216,9 @@ export function bootShell() {
     try { return FirstRun.baseCode(chrome.i18n.getUILanguage()); } catch (_) { return 'en'; }
   }
 
-  // 朗读包只下勾选带上的那些。没勾泰语朗读就不传 th —— deviceStatus / ensureDeviceReady
-  // 看到的语言表里不会有泰语，105 MB 不会被探、也不会被下。
+  // 朗读包只下勾选带上的那些。没勾泰语/中英离线朗读包就不传 —— 苹果系统语音开箱即用。
   function firstRunLocales(s) {
-    return FirstRun.ttsLangsFor(packLangs, packThaiTts, packKokoroOff ? false : undefined);
+    return FirstRun.ttsLangsFor(packLangs, packThaiTts, packKokoroOn ? true : false);
   }
   // BEL-451：纯自托管双包（Pack A + Pack B）全 12 语零 5 名额上限；勾选的语言全部直接进入下载队列。
   function asrPlan() {
@@ -1356,22 +1356,17 @@ export function bootShell() {
     chip.onclick = () => openSettings(miss === 'tts' ? 'tts-engine' : 'sec-engines');
   }
 
-  // 登录即就位：朗读那格钉到设备内置（2026-10-01 裁定）。用户选过就不动 —— 与额度领取
-  // 「不碰用户自己的 key」同一条纪律。
-  // 2026-10-06（中国版中泰全哑真机）：**只填空不够**。存储里可能躺着注册表解析不了的 id ——
-  // 09-09~09-22 之间「登录即领取」给中国版写进过 grant_speech，而它自方案 C（8748ada2，
-  // 09-22）起只在国际版注册表里 ⇒ engine() 为 null ⇒ 听译每一句都被 ttsReady() 静默跳过，
-  // 零提示、且更新安装永远不会再过首启（首启才会写 device）。「选过就不动」保护的是**能解析
-  // 的选择**；解析不了的 id 不是选择，是脏数据 —— 重写成 device（设备引擎本就是必选项，
-  // #532 裁定），key 一并清掉（它们属于那个不存在的引擎）。
+  // 登录即就位：BEL-471 v2（2026-12-21 用户裁定）新装默认落到苹果系统语音（`browser`，0 MB 零等待、
+  // 原生 AVSpeechSynthesizer 直出、无 5 名额限制）。用户选过且能在当前注册表解析就不动；
+  // 脏 id 或空值才自愈重写成 `browser` 并清掉残留 key。
   async function ensureDeviceTts() {
     const s = await readObSettings();
     const resolvable = (id) => !!(Registry.ttsEngines() || []).some((e) => e.id === id);
     if (s && s.ttsEngine && resolvable(s.ttsEngine)) return;
-    try { DiagLog.push('engine_fix', { from: String(s && s.ttsEngine || '(empty)'), to: 'device' }); } catch (_) {}
-    await new Promise((r) => { try { chrome.storage.local.set({ ttsEngine: 'device', ttsApiKey: '', ttsBaseUrl: '', ttsModel: '', ttsVoice: '' }, r); } catch (_) { r(); } });
+    try { DiagLog.push('engine_fix', { from: String(s && s.ttsEngine || '(empty)'), to: 'browser' }); } catch (_) {}
+    await new Promise((r) => { try { chrome.storage.local.set({ ttsEngine: 'browser', ttsApiKey: '', ttsBaseUrl: '', ttsModel: '', ttsVoice: '' }, r); } catch (_) { r(); } });
     try {
-      LearnTTS.configure(Object.assign({}, LearnTTS.config, { engineId: 'device', apiKey: '', baseUrl: '', model: '', voice: '' }));
+      LearnTTS.configure(Object.assign({}, LearnTTS.config, { engineId: 'browser', apiKey: '', baseUrl: '', model: '', voice: '' }));
     } catch (_) {}
   }
 
@@ -1642,7 +1637,7 @@ export function bootShell() {
         packLangs = FirstRun.defaultLangSelection(ui);
       }
       packThaiTts = stored.listenPackThaiTts === true;
-      packKokoroOff = stored.listenPackKokoro === false;
+      packKokoroOn = stored.listenPackKokoro === true;
       packSelectionLoaded = true;
     }
     syncPair(ui);
@@ -1661,7 +1656,7 @@ export function bootShell() {
       chrome.storage.local.set({
         listenPackLangs: packLangs.slice(),
         listenPackThaiTts: !!packThaiTts,
-        listenPackKokoro: packKokoroOff ? false : true,
+        listenPackKokoro: !!packKokoroOn,
         listenMyLang: langPair[0],
         listenOtherLang: langPair[1],
       }, () => {});
@@ -1735,7 +1730,7 @@ export function bootShell() {
     let n = 0;
     // 已经在设备上的不计进「还要下」。勾选一变，这一数就跟着变。
     if (!(packLidReady && packVadReady)) n += sz.base;
-    const kokoroOn = FirstRun.kokoroChecked(packLangs, packKokoroOff ? false : undefined);
+    const kokoroOn = FirstRun.kokoroChecked(packLangs, packKokoroOn);
     const kokoroInstalled = packTtsReady && packTtsProbeLangs.some((c) => c === 'zh' || c === 'en');
     if (kokoroOn && !kokoroInstalled) n += sz.kokoro;
     const thaiInstalled = packTtsReady && packTtsProbeLangs.indexOf('th') >= 0;
@@ -1755,7 +1750,7 @@ export function bootShell() {
   function selectedTotalBytes() {
     const sz = packByteSizes();
     let n = Number(sz.base) || 0;
-    const kokoroOn = FirstRun.kokoroChecked(packLangs, packKokoroOff ? false : undefined);
+    const kokoroOn = FirstRun.kokoroChecked(packLangs, packKokoroOn);
     if (kokoroOn) n += Number(sz.kokoro) || 0;
     if (packThaiTts && packLangs.indexOf('th') >= 0) n += Number(sz.thai) || 0;
     return n;
@@ -1846,7 +1841,7 @@ export function bootShell() {
     if (row && row.phase) return row;
     if (packPhase === 'done') return { phase: 'ready', pct: 100 };
     if (id === 'base' && packLidReady && packVadReady) return { phase: 'ready', pct: 100 };
-    if (id === 'tts:zh-en' && packTtsReady && FirstRun.kokoroChecked(packLangs, packKokoroOff ? false : undefined)) return { phase: 'ready', pct: 100 };
+    if (id === 'tts:zh-en' && packTtsReady && FirstRun.kokoroChecked(packLangs, packKokoroOn)) return { phase: 'ready', pct: 100 };
     if (id === 'tts:th' && packTtsReady && packThaiTts) return { phase: 'ready', pct: 100 };
     if (id.indexOf('asr:') === 0 && asrLangReady(id.slice(4))) return { phase: 'ready', pct: 100 };
     return { phase: packPhase === 'downloading' ? 'queued' : '', pct: 0 };
@@ -1855,7 +1850,7 @@ export function bootShell() {
   // 未选中的识别语言行、没勾的朗读行都不在内；base 恒在（必需）。
   function packRowIds() {
     const ids = ['base'];
-    if (FirstRun.kokoroChecked(packLangs, packKokoroOff ? false : undefined)) ids.push('tts:zh-en');
+    if (FirstRun.kokoroChecked(packLangs, packKokoroOn)) ids.push('tts:zh-en');
     if (packThaiTts && packLangs.indexOf('th') >= 0) ids.push('tts:th');
     for (const code of packLangs) { const c = FirstRun.baseCode(code); if (c) ids.push('asr:' + c); }
     return ids;
@@ -1925,7 +1920,7 @@ export function bootShell() {
       // C3：泰语朗读包没下就别说 ไทย 能朗读。朗读能力只算**真的下过朗读包**的语言。
       const speakNames = [];
       try {
-        const kokoroOn = FirstRun.kokoroChecked(packLangs, packKokoroOff ? false : undefined);
+        const kokoroOn = FirstRun.kokoroChecked(packLangs, packKokoroOn);
         if (packTtsReady && kokoroOn) {
           if (packLangs.indexOf('zh') >= 0) speakNames.push(endonym('zh'));
           if (packLangs.indexOf('en') >= 0) speakNames.push(endonym('en'));
@@ -1939,7 +1934,7 @@ export function bootShell() {
         lede.textContent = allSpeak
           ? t('firstrun_packs_all_lede', '{langs} 可以听译和朗读了。要加别的语言，随时去「设置 · 语言包」里加。').replace('{langs}', names)
           : t('firstrun_packs_all_lede_listen', '{langs} 可以听译了；{speak} 可以朗读。要加别的语言，随时去「设置 · 语言包」里加。')
-            .replace('{langs}', names).replace('{speak}', speakNames.join('、') || t('firstrun_packs_base', '听译基础'));
+            .replace('{langs}', names).replace('{speak}', speakNames.join('、') || t('tts_apple_layer_title', '苹果系统语音'));
       }
     } else if (packPhase === 'downloading' || packPhase === 'waiting') {
       // N24 文案锁 M-02
@@ -2182,7 +2177,7 @@ export function bootShell() {
     const detailBody = document.createElement('div');
     detailBody.className = 'packs-details-body';
     const sizes = packByteSizes();
-    const kokoroOn = FirstRun.kokoroChecked(packLangs, packKokoroOff ? false : undefined);
+    const kokoroOn = FirstRun.kokoroChecked(packLangs, packKokoroOn);
     const kokoroLangs = packLangs.filter((c) => c === 'zh' || c === 'en');
     const appendDetail = (row) => { detailBody.appendChild(row); };
     if (byCode.zh || byCode.en) {
@@ -2191,10 +2186,10 @@ export function bootShell() {
         id: 'tts-zh-en', kind: 'tts', name: t('firstrun_packs_tts_shared', '朗读 · {langs}').replace('{langs}', label),
         checked: kokoroOn, disabled: locked || kokoroLangs.length === 0,
         dim: dlPhase && !kokoroOn,
-        sub: dlPhase ? '' : (t('firstrun_packs_tts_shared_note', '一个包覆盖中英两门；勾了中文或 English 就自动带上')
-          + ' · ' + t('firstrun_packs_bytes', '约 {size}').replace('{size}', mbLabel(sizes.kokoro))),
+        sub: dlPhase ? '' : (t('firstrun_packs_tts_shared_note', '默认不勾（苹果系统语音已开箱即用）；勾选后下载离线神经语音包')
+          + ' · ' + t('firstrun_packs_optional', '约 {size} · 可选').replace('{size}', mbLabel(sizes.kokoro))),
         status: statusText('tts:zh-en', kokoroOn), locked,
-        onChange: (on) => { packKokoroOff = !on; persistSelection(); paintPackChrome(ui); paintPackBody(ui); },
+        onChange: (on) => { packKokoroOn = !!on; persistSelection(); paintPackChrome(ui); paintPackBody(ui); },
       }));
     }
     if (byCode.th) {
@@ -2236,10 +2231,9 @@ export function bootShell() {
     if (packsBusy || packPhase === 'downloading') return;
     if (on) {
       if (packLangs.indexOf(code) < 0) packLangs.push(code);
-      if (code === 'zh' || code === 'en') packKokoroOff = false;
     } else {
       packLangs = packLangs.filter((c) => c !== code);
-      if (packLangs.indexOf('zh') < 0 && packLangs.indexOf('en') < 0) packKokoroOff = true;
+      if (packLangs.indexOf('zh') < 0 && packLangs.indexOf('en') < 0) packKokoroOn = false;
       if (code === 'th') packThaiTts = false;
     }
     persistSelection();
@@ -2707,7 +2701,7 @@ export function bootShell() {
     // BEL-226：不再按「整批」发一条 start/ok/fail —— 每个真正下载的单元由 download*()
     // 里的 runPackUnit() 各自发 start → ok/fail（同一个 download_id）。这里只负责编排。
     // 把当前这一对**落盘**（#564）：选「默认值」不触发 change 时，重画不能按「未设置」重算。
-    try { chrome.storage.local.set({ listenMyLang: langPair[0], listenOtherLang: langPair[1], listenPackLangs: packLangs.slice(), listenPackThaiTts: !!packThaiTts, listenPackKokoro: packKokoroOff ? false : true }, () => {}); } catch (_) {}
+    try { chrome.storage.local.set({ listenMyLang: langPair[0], listenOtherLang: langPair[1], listenPackLangs: packLangs.slice(), listenPackThaiTts: !!packThaiTts, listenPackKokoro: !!packKokoroOn }, () => {}); } catch (_) {}
     const err = $('packs-err');
     // 重试/手动重试一开始就收掉上一次的失败态（含 #packs-skip），下载中不露失败出口。
     if (err) err.hidden = true;

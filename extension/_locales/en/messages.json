@@ -3950,7 +3950,7 @@
     "message": "Read aloud · {langs}"
   },
   "firstrun_packs_tts_shared_note": {
-    "message": "One pack covers 中文 and English. Checking 中文 or English includes it automatically"
+    "message": "Unchecked by default (Apple system voices work out of the box); check to download the offline neural pack"
   },
   "firstrun_packs_bytes": {
     "message": "About {size}"
@@ -5309,5 +5309,89 @@
   },
   "doc_protected_unchanged": {
     "message": "Source is pure code or symbols — no natural language to translate"
+  },
+  "tts_upgrade_title": {
+    "message": "Voices & Offline Voice Packs"
+  },
+  "tts_device_local_badge": {
+    "message": "This device only · Not synced"
+  },
+  "tts_apple_layer_title": {
+    "message": "Apple System Voices"
+  },
+  "tts_apple_default_badge": {
+    "message": "Default · 0 MB"
+  },
+  "tts_apple_active_badge": {
+    "message": "Active"
+  },
+  "tts_apple_layer_desc": {
+    "message": "Zero download and no 5-language cap. Installing Enhanced or Premium system voices dramatically improves clarity."
+  },
+  "tts_use_apple_btn": {
+    "message": "Use Apple System Voices"
+  },
+  "tts_tier_premium": {
+    "message": "Premium"
+  },
+  "tts_tier_enhanced": {
+    "message": "Enhanced"
+  },
+  "tts_tier_compact": {
+    "message": "Standard · Upgradeable"
+  },
+  "tts_apple_open_mac": {
+    "message": "Upgrade Voice Quality in System Settings ↗"
+  },
+  "tts_apple_opened_hint": {
+    "message": "Opened System Settings › Accessibility › Spoken Content. Switch back after downloading to refresh automatically."
+  },
+  "tts_apple_open_failed": {
+    "message": "Could not open System Settings automatically. Open System Settings › Accessibility › Spoken Content › System Voice."
+  },
+  "tts_apple_ios_step1": {
+    "message": "1. Open Settings › Accessibility › Spoken Content › Voices"
+  },
+  "tts_apple_ios_step2": {
+    "message": "2. Choose a language, download an Enhanced or Premium voice, then return here to auto-apply"
+  },
+  "tts_neural_layer_title": {
+    "message": "Open-Source Offline Neural Voices (Optional)"
+  },
+  "tts_low_ram_guard": {
+    "message": "This device has limited memory. Apple System Voices are recommended to keep maximum RAM free for live transcription."
+  },
+  "tts_flagship_title": {
+    "message": "Qwen3-TTS 0.6B · Mac Flagship"
+  },
+  "tts_flagship_coming_soon": {
+    "message": "Hardware Ready · Coming Soon"
+  },
+  "tts_flagship_desc_ready": {
+    "message": "Apache-2.0 10-language native neural TTS (~1.88 GB) with expressive speech and 9 voices. Runs locally on Apple Silicon Macs with 16 GB+ RAM."
+  },
+  "tts_flagship_desc_locked": {
+    "message": "Requires an Apple Silicon Mac, 16 GB+ RAM, and macOS 14+. Use Apple Premium voices above or lightweight packs below on this device."
+  },
+  "tts_pack_kokoro_title": {
+    "message": "Kokoro · Chinese & English Offline Pack"
+  },
+  "tts_pack_kokoro_desc": {
+    "message": "Apache-2.0 lightweight offline model with system word segmentation for accurate Chinese pronunciation."
+  },
+  "tts_pack_paradee_title": {
+    "message": "Paradee · Thai Offline Pack"
+  },
+  "tts_pack_paradee_desc": {
+    "message": "Apache-2.0 lightweight Thai offline model (~7.5 MB) with natural, ultra-low-latency synthesis."
+  },
+  "tts_pack_use_btn": {
+    "message": "Use This Voice"
+  },
+  "tts_pack_delete_confirm": {
+    "message": "Remove this offline voice pack from this device to free storage (other devices are unaffected)?"
+  },
+  "tts_pack_deleted_toast": {
+    "message": "Offline voice pack removed"
   }
 }

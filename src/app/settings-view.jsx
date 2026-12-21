@@ -194,6 +194,38 @@ export default function SettingsView() {
   const [asrBusyPack, setAsrBusyPack] = useState('');
   const [asrPackPct, setAsrPackPct] = useState(0);
   const [asrPackErr, setAsrPackErr] = useState('');
+  // BEL-471 v2：端侧 TTS 分层升级卡状态（仅当前设备生效，不跨设备同步）。
+  const [ttsEngineId, setTtsEngineId] = useState('');
+  const [ttsSysTiers, setTtsSysTiers] = useState({});
+  const [ttsCaps, setTtsCaps] = useState(null);
+  const [ttsInstalledPacks, setTtsInstalledPacks] = useState([]);
+  const [ttsCardBusyPack, setTtsCardBusyPack] = useState('');
+  const [ttsCardPct, setTtsCardPct] = useState(0);
+  const [ttsCardErr, setTtsCardErr] = useState('');
+  const [ttsOpenHint, setTtsOpenHint] = useState('');
+  useEffect(() => {
+    if (typeof NativeSpeech === 'undefined' || !NativeSpeech.available()) return;
+    const syncTtsSnap = (snap) => {
+      if (!snap) return;
+      if (snap.systemTiers && typeof snap.systemTiers === 'object') setTtsSysTiers(Object.assign({}, snap.systemTiers));
+      if (snap.ttsCapabilities && typeof snap.ttsCapabilities === 'object') setTtsCaps(Object.assign({}, snap.ttsCapabilities));
+      if (Array.isArray(snap.installedPacks)) setTtsInstalledPacks(snap.installedPacks.slice());
+    };
+    try {
+      syncTtsSnap({
+        systemTiers: typeof NativeSpeech.ttsSystemTiers === 'function' ? NativeSpeech.ttsSystemTiers() : {},
+        ttsCapabilities: typeof NativeSpeech.ttsCapabilities === 'function' ? NativeSpeech.ttsCapabilities() : null,
+        installedPacks: typeof NativeSpeech.ttsInstalledPacks === 'function' ? NativeSpeech.ttsInstalledPacks() : [],
+      });
+    } catch (_) {}
+    if (typeof NativeSpeech.onTtsState === 'function') {
+      return NativeSpeech.onTtsState((snap) => {
+        syncTtsSnap(snap);
+        // 切回前台收到原生刷新的系统档位后，自动收起「已打开系统设置」引导句。
+        setTtsOpenHint('');
+      });
+    }
+  }, []);
   // BEL-424：国际版 Mac 直装 DMG 轻量版本检查状态（与首页横幅共享同一状态源）。
   const [macUpdate, setMacUpdate] = useState(() => MacUpdate.getUpdateState());
   const [macUpdateAuto, setMacUpdateAuto] = useState(() => MacUpdate.isAutoCheckEnabled());
@@ -527,6 +559,15 @@ export default function SettingsView() {
     }
     el.textContent = t('langpacks_tts_na', '离线朗读 · 仅 App 可用');
   }
+  function syncTtsUpgradeCardFromBridge() {
+    if (typeof NativeSpeech === 'undefined' || !NativeSpeech.available()) return;
+    try {
+      if (typeof NativeSpeech.ttsSystemTiers === 'function') setTtsSysTiers(NativeSpeech.ttsSystemTiers());
+      if (typeof NativeSpeech.ttsCapabilities === 'function') setTtsCaps(NativeSpeech.ttsCapabilities());
+      if (typeof NativeSpeech.ttsInstalledPacks === 'function') setTtsInstalledPacks(NativeSpeech.ttsInstalledPacks());
+    } catch (_) {}
+  }
+
   async function paintTtsPack(engineId) {
     const row = $('tts-offline-row'); if (!row) return;
     const e = settingsModel.engineById(engineId);
@@ -535,13 +576,15 @@ export default function SettingsView() {
     if (!dev) {
       paintTtsTestLabel(null);
       try {
-        const st0 = await LearnTTS.deviceStatus(engineId || 'device');
+        const st0 = await LearnTTS.deviceStatus('device');
         paintLangpacksTtsLine(st0);
+        syncTtsUpgradeCardFromBridge();
       } catch (_) { paintLangpacksTtsLine(null); }
       return;
     }
     if (ttsPackBusy.current) return;   // 下载中由 downloadTtsPack 自己画进度
     const st = await LearnTTS.deviceStatus(engineId);   // 下拉刚换、还没保存时 LearnTTS 的 cfg 还是旧的 ⇒ 指定引擎
+    syncTtsUpgradeCardFromBridge();
     if ($('tts-engine').value !== engineId || ttsPackBusy.current) return;
     paintLangpacksTtsLine(st);
     const state = $('tts-offline-state'), dl = $('tts-offline-dl'), prog = $('tts-offline-progress');
@@ -708,6 +751,101 @@ export default function SettingsView() {
       await paintListenPack();
     } finally {
       setAsrBusyPack('');
+    }
+  }
+
+  // BEL-471 v2：分层声音升级卡的快捷切换 / 苹果系统设置直达 / 离线包按需下删（仅当前设备生效）。
+  async function switchTtsEngineQuick(nextId) {
+    const sel = $('tts-engine');
+    if (sel) sel.value = nextId;
+    const patch = { ttsEngine: nextId, ttsVoice: '' };
+    if (nextId && $('tts-mode') && $('tts-mode').value === 'off') {
+      $('tts-mode').value = 'assist';
+      patch.ttsMode = 'assist';
+    }
+    await settingsModel.set(patch);
+    setTtsEngineId(nextId);
+    try {
+      if (typeof NativeSpeech !== 'undefined' && NativeSpeech.invalidateTtsProbe) {
+        NativeSpeech.invalidateTtsProbe();
+      }
+    } catch (_) {}
+    paintTtsFields(nextId);
+    await paintVoices('');
+    const curOwner = await settingsModel.get(['ttsKeyOwner']);
+    settingsModel.liveTtsConfigure({
+      engineId: nextId,
+      apiKey: $('tts-api-key') ? $('tts-api-key').value.trim() : '',
+      keyOwner: (curOwner && curOwner.ttsKeyOwner) || '',
+      baseUrl: $('tts-base-url') ? $('tts-base-url').value.trim() : '',
+      model: $('tts-model') ? $('tts-model').value.trim() : '',
+      voice: $('tts-voice') ? $('tts-voice').value : '',
+    });
+    resetPreload();
+    await refreshAudioCache();
+    showToast(t('toast_saved', '已保存'));
+  }
+
+  async function openAppleSystemVoices() {
+    if (typeof NativeSpeech === 'undefined' || !NativeSpeech.openSystemVoices) return;
+    const res = await NativeSpeech.openSystemVoices();
+    if (res && res.ok) {
+      const msg = t('tts_apple_opened_hint', '已打开系统设置 › 辅助功能 › 朗读内容（阅读与朗读）。下载后切回本应用将自动刷新。');
+      setTtsOpenHint(msg);
+    } else if (!res || res.reason !== 'ios_manual_only') {
+      const msg = t('tts_apple_open_failed', '未能自动打开系统设置，请手动前往「系统设置 › 辅助功能 › 朗读内容（阅读与朗读）› 系统声音」。');
+      setTtsOpenHint(msg);
+    }
+  }
+
+  async function downloadNeuralTtsPack(packDir, langs) {
+    if (ttsCardBusyPack || typeof NativeSpeech === 'undefined' || !NativeSpeech.available()) return;
+    setTtsCardBusyPack(packDir);
+    setTtsCardPct(0);
+    setTtsCardErr('');
+    try {
+      const r = await LearnTTS.ensureDeviceReady((m) => {
+        if (m && m.state === 'switching') { setTtsCardPct(0); return; }
+        setTtsCardPct(Math.round((Number(m && m.fraction) || 0) * 100));
+      }, 'device', langs);
+      if (!r || !r.ok) {
+        setTtsCardErr(LearnTTS.reason((r && (r.why || r.reason)) || 'download', t));
+        return;
+      }
+      if (typeof NativeSpeech.invalidateTtsProbe === 'function') NativeSpeech.invalidateTtsProbe();
+      await paintTtsPack($('tts-engine') ? $('tts-engine').value : 'browser');
+      syncTtsUpgradeCardFromBridge();
+      showToast(t('toast_saved', '已保存'));
+    } catch (e) {
+      setTtsCardErr(LearnTTS.reason((e && e.reason) || 'download', t));
+    } finally {
+      setTtsCardBusyPack('');
+      setTtsCardPct(0);
+    }
+  }
+
+  async function deleteNeuralTtsPack(packDir) {
+    if (ttsCardBusyPack || typeof NativeSpeech === 'undefined' || !NativeSpeech.removeTtsPack) return;
+    const okConfirm = await LearnDialog.confirm(
+      t('tts_pack_delete_confirm', '将从当前设备删除该离线语音包并释放存储空间（不影响其他设备）。要继续吗？'),
+    );
+    if (!okConfirm) return;
+    setTtsCardBusyPack(packDir);
+    setTtsCardErr('');
+    try {
+      const snap = await NativeSpeech.removeTtsPack(packDir);
+      syncTtsUpgradeCardFromBridge();
+      const remaining = (snap && Array.isArray(snap.installedPacks))
+        ? snap.installedPacks.some((p) => p && p.installed)
+        : false;
+      if (($('tts-engine') && $('tts-engine').value === 'device') && !remaining) {
+        await switchTtsEngineQuick('browser');
+      } else {
+        await paintTtsPack($('tts-engine') ? $('tts-engine').value : 'browser');
+      }
+      showToast(t('tts_pack_deleted_toast', '已删除离线语音包并释放空间'));
+    } finally {
+      setTtsCardBusyPack('');
     }
   }
 
@@ -1523,6 +1661,7 @@ export default function SettingsView() {
     $('tts-mode').value = cur.ttsMode || 'off';
     // 三组引擎孤岛同步存储值（不重建节点，保留 grantOnly / device- 选中保活与眼睛按钮）。
     populateStatic(cur);
+    setTtsEngineId(String($('tts-engine').value));
     paintTtsFields($('tts-engine').value);
     $('tts-auto').checked = !!cur.ttsAutoPlay;
     $('tts-rate').value = cur.ttsRate != null ? cur.ttsRate : 1;
@@ -1662,6 +1801,7 @@ export default function SettingsView() {
         if (cleared || clearedModel) patch.ttsBaseUrl = '';
         if (clearedModel) patch.ttsModel = '';
         await settingsModel.set(patch);
+        setTtsEngineId(id);
         showToast(cleared ? t('toast_endpoint_cleared', '换引擎了，接口地址已清空') : t('toast_saved', '已保存'));
         const curOwner = await settingsModel.get(['ttsKeyOwner']);
         const ttsKeyOwner = (curOwner && curOwner.ttsKeyOwner) || '';
@@ -2660,6 +2800,200 @@ export default function SettingsView() {
             </div>
           </div>
         </div>
+
+        {/* BEL-471 v2：Variant A 分层声音升级卡（仅当前设备生效 · 苹果系统语音升级 + 开源离线神经语音按平台分治） */}
+        {typeof NativeSpeech !== 'undefined' && NativeSpeech.available() ? (() => {
+          const caps = ttsCaps || asrCaps || {};
+          const plat = String(caps.platform || '');
+          const isMac = plat === 'macos';
+          const isMobile = plat === 'ios' || plat === 'ipados';
+          const supportsMacFlagship = !!caps.supportsMacFlagshipTts;
+          const lowRamGuard = !!caps.recommendSystemTts;
+          const isAppleActive = ttsEngineId === 'browser';
+          const isDeviceActive = ttsEngineId === 'device';
+          const packMap = {};
+          for (const p of (ttsInstalledPacks || [])) {
+            if (p && p.dir) packMap[p.dir] = p;
+          }
+          const manifestModels = (typeof mtDeviceTtsModelsFor === 'function')
+            ? mtDeviceTtsModelsFor(Registry.flavor()) : [];
+          const manifestSize = (dir) => {
+            const m = manifestModels.find((x) => x && x.dir === dir);
+            return m ? (m.files || []).reduce((n, f) => n + (Number(f.size) || 0), 0) : 0;
+          };
+          const candLangs = ['zh', 'en'];
+          if (curLangsRef.current && curLangsRef.current.my && candLangs.indexOf(curLangsRef.current.my) < 0) candLangs.push(curLangsRef.current.my);
+          if (curLangsRef.current && curLangsRef.current.other && candLangs.indexOf(curLangsRef.current.other) < 0) candLangs.push(curLangsRef.current.other);
+          for (const extra of ['ja', 'th']) {
+            if (candLangs.length < 4 && ttsSysTiers && ttsSysTiers[extra] && candLangs.indexOf(extra) < 0) candLangs.push(extra);
+          }
+          const tierLangs = candLangs.slice(0, 4).filter((c) => !Object.keys(ttsSysTiers || {}).length || !!ttsSysTiers[c]);
+          const tierLabel = (tier) => {
+            if (tier === 'premium') return t('tts_tier_premium', '优质档');
+            if (tier === 'enhanced') return t('tts_tier_enhanced', '增强档');
+            return t('tts_tier_compact', '标准档 · 可升级');
+          };
+          const neuralPacks = [
+            {
+              dir: 'kokoro-zh-en',
+              langs: ['zh', 'en'],
+              title: t('tts_pack_kokoro_title', 'Kokoro · 中英双语离线包'),
+              desc: t('tts_pack_kokoro_desc', 'Apache-2.0 轻量离线模型，断网可用；已集成系统词边界切分修复多音字。'),
+              estBytes: manifestSize('kokoro-zh-en') || 146767700,
+            },
+            {
+              dir: 'paradee-thai',
+              langs: ['th'],
+              title: t('tts_pack_paradee_title', 'Paradee · 泰语离线包'),
+              desc: t('tts_pack_paradee_desc', 'Apache-2.0 轻量泰语离线模型（约 7.5 MB），零延迟高自然度泰语朗读。'),
+              estBytes: manifestSize('paradee-thai') || 7868020,
+            },
+          ];
+          const devTag = plat
+            ? ((isMac ? 'Mac' : plat === 'ipados' ? 'iPad' : 'iPhone') + (caps.ramGB ? (' · ' + caps.ramGB + ' GB') : ''))
+            : '';
+          return (
+            <div className="settings-card-group" id="tts-upgrade-group">
+              <div className="tts-upgrade-heading">
+                <h3 className="settings-group-title">{t('tts_upgrade_title', '声音与离线语音包')}</h3>
+                <span className="tts-device-local-pill" id="tts-device-local-pill">
+                  {t('tts_device_local_badge', '仅当前设备生效 · 不跨设备同步')}
+                </span>
+              </div>
+              <div className="sgroup settings-card tts-upgrade-card" id="tts-upgrade-card">
+                <div className="tts-layer-block" id="tts-layer-apple">
+                  <div className="tts-layer-head">
+                    <div className="tts-layer-title-wrap">
+                      <strong className="tts-layer-title">{t('tts_apple_layer_title', '苹果系统语音')}</strong>
+                      <span className={'tts-layer-badge' + (isAppleActive ? ' is-active' : '')} id="tts-apple-status-badge">
+                        {isAppleActive ? t('tts_apple_active_badge', '当前使用中') : t('tts_apple_default_badge', '默认 · 零下载')}
+                      </span>
+                    </div>
+                    {!isAppleActive ? (
+                      <button type="button" className="secondary tts-layer-switch-btn" id="tts-use-apple-btn"
+                        onClick={() => switchTtsEngineQuick('browser')}>
+                        {t('tts_use_apple_btn', '切回苹果系统语音')}
+                      </button>
+                    ) : null}
+                  </div>
+                  <p className="note tts-layer-desc">{t('tts_apple_layer_desc', '零体积、无 5 语名额限制。安装系统增强或优质人声后，清晰度与自然度大幅提升。')}</p>
+                  <div className="tts-tier-list" id="tts-apple-tiers">
+                    {tierLangs.map((code) => {
+                      const info = (ttsSysTiers && ttsSysTiers[code]) || null;
+                      const tier = (info && info.tier) || 'compact';
+                      const voiceName = (info && info.voice) || '';
+                      return (
+                        <div key={code} className={'tts-tier-chip is-' + tier} data-lang={code} data-tier={tier}>
+                          <span className="tts-tier-lang">{endonymOf(code)}</span>
+                          {voiceName ? <span className="tts-tier-voice">{voiceName}</span> : null}
+                          <span className="tts-tier-badge">{tierLabel(tier)}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {isMac ? (
+                    <div className="tts-apple-act-row">
+                      <button type="button" className="tts-apple-upgrade-btn" id="tts-apple-upgrade-btn"
+                        onClick={openAppleSystemVoices}>
+                        {t('tts_apple_open_mac', '前往系统设置升级音质 ↗')}
+                      </button>
+                      {ttsOpenHint ? <p className="note tts-open-hint" id="tts-open-hint" role="status" aria-live="polite">{ttsOpenHint}</p> : null}
+                    </div>
+                  ) : isMobile ? (
+                    <div className="tts-ios-guide" id="tts-apple-ios-guide">
+                      <p className="note">{t('tts_apple_ios_step1', '1. 打开「设置」›「辅助功能」›「朗读内容」›「声音」')}</p>
+                      <p className="note">{t('tts_apple_ios_step2', '2. 选择对应语言，下载「增强」或「优质」人声后切回本应用即自动生效')}</p>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="tts-layer-sep" role="separator" />
+
+                <div className="tts-layer-block" id="tts-layer-neural">
+                  <div className="tts-layer-head">
+                    <strong className="tts-layer-title">{t('tts_neural_layer_title', '开源离线神经语音（可选）')}</strong>
+                    {devTag ? <span className="asr-tier-pill" id="tts-dev-pill">{devTag}</span> : null}
+                  </div>
+                  {lowRamGuard ? (
+                    <p className="note tts-low-ram-tip" id="tts-low-ram-tip" role="status">
+                      {t('tts_low_ram_guard', '当前设备内存较低，建议优先使用苹果系统语音，为实时转写保留充足内存。')}
+                    </p>
+                  ) : null}
+                  {ttsCardErr ? (
+                    <p className="note err" id="tts-card-err" role="alert">
+                      {t('tts_pack_failed', '离线朗读下载失败：{why} —— 多半是网络问题，稍后重试').replace('{why}', ttsCardErr)}
+                    </p>
+                  ) : null}
+
+                  {isMac ? (
+                    <div className={'tts-flagship-card' + (supportsMacFlagship ? '' : ' locked')} id="tts-pack-qwen3-flagship">
+                      <div className="asr-pack-head">
+                        <strong className="asr-pack-name">{t('tts_flagship_title', 'Qwen3-TTS 0.6B · Mac 旗舰音质')}</strong>
+                        <span className={'asr-pack-badge' + (supportsMacFlagship ? ' is-ready' : '')} id="tts-flagship-badge">
+                          {supportsMacFlagship
+                            ? t('tts_flagship_coming_soon', '硬件已就绪 · 即将上架')
+                            : t('asr_pack_locked', '硬件未达档')}
+                        </span>
+                      </div>
+                      <p className="note asr-pack-desc">
+                        {supportsMacFlagship
+                          ? t('tts_flagship_desc_ready', 'Apache-2.0 10 语原生神经语音（约 1.88 GB），支持情感表达与 9 种音色，仅在 Apple Silicon ≥16 GB Mac 本地运行。')
+                          : t('tts_flagship_desc_locked', '需 Apple Silicon Mac、16 GB 以上内存及 macOS 14+。当前设备建议使用上方苹果系统优质人声或下方轻量离线包。')}
+                      </p>
+                    </div>
+                  ) : null}
+
+                  <div className="tts-pack-grid" id="tts-pack-grid">
+                    {neuralPacks.map((p) => {
+                      const info = packMap[p.dir];
+                      const installed = !!(info && info.installed);
+                      const diskBytes = (info && Number(info.bytes)) || 0;
+                      const busy = ttsCardBusyPack === p.dir;
+                      return (
+                        <div key={p.dir} className={'asr-pack-card tts-pack-card' + (installed ? ' installed' : '')} id={'tts-pack-' + p.dir}>
+                          <div className="asr-pack-head">
+                            <strong className="asr-pack-name">{p.title}</strong>
+                            <span className="asr-pack-badge">
+                              {busy
+                                ? (ttsCardPct + '%')
+                                : installed
+                                  ? (t('firstrun_packs_done', '已就绪') + (diskBytes > 0 ? (' · ' + formatSizeMB(diskBytes)) : ''))
+                                  : (t('firstrun_quota_tag_absent', '未下载') + ' · ' + formatSizeMB(p.estBytes))}
+                            </span>
+                          </div>
+                          <p className="note asr-pack-desc">{p.desc}</p>
+                          <div className="asr-pack-acts tts-pack-acts">
+                            {installed ? (
+                              <>
+                                {!isDeviceActive ? (
+                                  <button type="button" className="secondary asr-pack-btn" id={'tts-pack-use-' + p.dir}
+                                    disabled={!!ttsCardBusyPack} onClick={() => switchTtsEngineQuick('device')}>
+                                    {t('tts_pack_use_btn', '设为当前语音')}
+                                  </button>
+                                ) : (
+                                  <span className="tts-pack-active-tag">{t('tts_apple_active_badge', '当前使用中')}</span>
+                                )}
+                                <button type="button" className="secondary asr-pack-btn tts-pack-rm-btn" id={'tts-pack-rm-' + p.dir}
+                                  disabled={!!ttsCardBusyPack} onClick={() => deleteNeuralTtsPack(p.dir)}>
+                                  {t('asr_pack_delete', '删除释放空间')}
+                                </button>
+                              </>
+                            ) : (
+                              <button type="button" className="secondary asr-pack-btn" id={'tts-pack-dl-' + p.dir}
+                                disabled={!!ttsCardBusyPack} onClick={() => downloadNeuralTtsPack(p.dir, p.langs)}>
+                                {busy ? t('asr_pack_downloading', '下载中…') : t('tts_pack_dl', '下载')}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })() : null}
 
         <div className="settings-card-group">
           <h3 className="settings-group-title">{t('review_section', '复习')}</h3>
