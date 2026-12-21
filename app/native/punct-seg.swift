@@ -315,6 +315,27 @@ enum MTPunctDecoder {
         return trailingPunctChars.contains(last)
     }
 
+    /// Forward lookahead for already-punctuated ASR streams (e.g. SenseVoice ITN):
+    /// returns true when the next non-whitespace scalar at `idx` is already punctuation,
+    /// preventing duplicate punctuation injection (such as `，，` or `。。`).
+    private static func nextScalarIsPunct(_ scalars: [UnicodeScalar], from idx: Int) -> Bool {
+        var j = idx
+        while j < scalars.count && CharacterSet.whitespacesAndNewlines.contains(scalars[j]) {
+            j += 1
+        }
+        guard j < scalars.count else { return false }
+        return trailingPunctChars.contains(scalars[j])
+    }
+
+    /// Defensive Rule 15 script guard: even when `lang` is auto/empty/en on mixed speech,
+    /// never append Western/CJK punctuation immediately after a Thai Unicode scalar (`U+0E00...U+0E7F`).
+    private static func endsWithThaiScript(_ slice: String) -> Bool {
+        guard let last = slice.unicodeScalars.reversed().first(where: { !CharacterSet.whitespacesAndNewlines.contains($0) }) else {
+            return false
+        }
+        return last.value >= 0x0E00 && last.value <= 0x0E7F
+    }
+
     /// Decode token labels + tail_hold_logit into zero-rewrite segments and optional incomplete tail.
     static func decode(
         raw: String,
@@ -358,13 +379,34 @@ enum MTPunctDecoder {
                 break
             case .comma:
                 let glyph = punctGlyph(for: .comma, langBase: langBase)
-                if !glyph.isEmpty && !alreadyEndsWithPunct(curBuf) {
+                if !glyph.isEmpty
+                    && !alreadyEndsWithPunct(curBuf)
+                    && !nextScalarIsPunct(scalars, from: cursor)
+                    && !endsWithThaiScript(curBuf)
+                {
                     curBuf.append(glyph)
                 }
             case .period, .qmark:
-                let glyph = punctGlyph(for: lbl, langBase: langBase)
-                if !glyph.isEmpty && !alreadyEndsWithPunct(curBuf) {
-                    curBuf.append(glyph)
+                if nextScalarIsPunct(scalars, from: cursor) {
+                    // Consume existing raw trailing punctuation into the closing segment
+                    // so we neither double-insert nor leave stray leading punct on the next segment.
+                    var j = cursor
+                    while j < scalars.count && CharacterSet.whitespacesAndNewlines.contains(scalars[j]) {
+                        j += 1
+                    }
+                    let punctStart = j
+                    while j < scalars.count && trailingPunctChars.contains(scalars[j]) {
+                        j += 1
+                    }
+                    if j > punctStart {
+                        curBuf.append(String(String.UnicodeScalarView(scalars[cursor..<j])))
+                        cursor = j
+                    }
+                } else {
+                    let glyph = punctGlyph(for: lbl, langBase: langBase)
+                    if !glyph.isEmpty && !alreadyEndsWithPunct(curBuf) && !endsWithThaiScript(curBuf) {
+                        curBuf.append(glyph)
+                    }
                 }
                 let seg = curBuf.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !seg.isEmpty {
