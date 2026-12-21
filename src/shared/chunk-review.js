@@ -9,7 +9,9 @@ export function createChunkView(opts) {
     t,
     onUpdateChunk,
     onPlayItem,
+    onStopAudio,
     onOpenMedia,
+    onStartPodcast,
   } = opts;
 
   const state = {
@@ -17,9 +19,13 @@ export function createChunkView(opts) {
     sources: new Map(),
     today: '',
     ttsReady: false,
+    podcastReady: false,
     subview: 'today',        // 'today' | 'scenes'
     maskForeign: false,
     revealed: new Set(),
+    rate: 0.8,               // §9.11.5 (BEL-479): 0.8x slow shadowing default in Chunk mode
+    loopingId: '',
+    loopEpoch: 0,
     selectedId: '',
     pickerOpen: null,        // null = auto open when active < CHUNK_DAILY_GOAL
     activeScene: 'all',
@@ -27,6 +33,47 @@ export function createChunkView(opts) {
     busyIds: new Set(),
     savedIds: new Set(),
   };
+
+  function stopLoop() {
+    if (!state.loopingId) return;
+    state.loopEpoch++;
+    state.loopingId = '';
+    if (onStopAudio) { try { onStopAudio(); } catch (_) {} }
+  }
+
+  async function toggleLoop(item) {
+    if (!item || !onPlayItem) return;
+    if (state.loopingId === item.id) {
+      stopLoop();
+      render();
+      return;
+    }
+    stopLoop();
+    const myEpoch = ++state.loopEpoch;
+    state.loopingId = item.id;
+    state.rate = 0.8;
+    render();
+    try {
+      for (let i = 0; i < 5; i++) {
+        if (state.loopEpoch !== myEpoch) return;
+        const r = await onPlayItem(item, { rate: 0.8 });
+        if (state.loopEpoch !== myEpoch) return;
+        if (r && r.ok === false) break;
+        if (r && r.done) {
+          await r.done;
+          if (state.loopEpoch !== myEpoch) return;
+        }
+        if (i < 4) {
+          await new Promise((res) => setTimeout(res, 1100));
+        }
+      }
+    } finally {
+      if (state.loopEpoch === myEpoch) {
+        state.loopingId = '';
+        render();
+      }
+    }
+  }
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -114,13 +161,27 @@ export function createChunkView(opts) {
       mediaBtn.addEventListener('click', () => onOpenMedia(item, state.sources.get(item.sourceId)));
       row.append(mediaBtn);
     } else if (state.ttsReady && onPlayItem) {
-      const playBtn = el('button', 'chunk-btn chunk-btn-sage', t('chunk_audio_play', '听一遍'));
+      const rateTag = state.rate === 0.8 ? ' (0.8x)' : ' (1.0x)';
+      const playBtn = el('button', 'chunk-btn chunk-btn-sage', t('chunk_audio_play', '听一遍') + rateTag);
       playBtn.type = 'button';
+      playBtn.setAttribute('data-chunk-play', item.id);
       playBtn.addEventListener('click', async () => {
+        stopLoop();
         playBtn.disabled = true;
-        try { await onPlayItem(item); } finally { playBtn.disabled = false; }
+        try { await onPlayItem(item, { rate: state.rate }); } finally { playBtn.disabled = false; }
       });
       row.append(playBtn);
+
+      const isLoop = state.loopingId === item.id;
+      const loopBtn = el(
+        'button',
+        'chunk-btn' + (isLoop ? ' chunk-btn-accent-on' : ''),
+        isLoop ? t('chunk_loop_stop', '停止循环') : t('chunk_loop_start', '0.8x 跟读循环')
+      );
+      loopBtn.type = 'button';
+      loopBtn.setAttribute('data-chunk-loop', item.id);
+      loopBtn.addEventListener('click', () => { toggleLoop(item); });
+      row.append(loopBtn);
     }
     return row;
   }
@@ -170,6 +231,21 @@ export function createChunkView(opts) {
       render();
     });
     right.append(maskBtn);
+
+    if (state.ttsReady) {
+      const rateBtn = el(
+        'button',
+        'chunk-btn' + (state.rate === 0.8 ? ' chunk-btn-sage' : ''),
+        state.rate === 0.8 ? t('drive_rate_slow', '🐢 0.8x 跟读') : t('drive_rate_normal', '⚡ 1.0x 原速')
+      );
+      rateBtn.type = 'button';
+      rateBtn.id = 'chunk-rate-toggle';
+      rateBtn.addEventListener('click', () => {
+        state.rate = state.rate === 0.8 ? 1 : 0.8;
+        render();
+      });
+      right.append(rateBtn);
+    }
 
     if (state.subview === 'today') {
       const open = state.pickerOpen !== null ? state.pickerOpen : focusInfo.activeCount < LearnModel.CHUNK_DAILY_GOAL;
@@ -413,6 +489,7 @@ export function createChunkView(opts) {
       qBtn.append(el('div', 'chunk-q-orig', it.text || ''));
       if (it.tr) qBtn.append(el('div', 'chunk-q-tr', it.tr));
       qBtn.addEventListener('click', () => {
+        stopLoop();
         state.selectedId = it.id;
         render();
       });
@@ -446,6 +523,27 @@ export function createChunkView(opts) {
       chipBar.append(b);
     }
     wrap.append(chipBar);
+
+    // §9.11.5 (BEL-479): App-only Podcast Radio bar for current scene / focus chunks
+    if (state.podcastReady && onStartPodcast && summary.total > 0) {
+      const radioBar = el('div', 'chunk-radio-bar');
+      radioBar.id = 'chunk-radio-bar';
+      const radioText = el('div', 'chunk-radio-copy');
+      radioText.append(
+        el('strong', '', t('chunk_radio_title', '语块播客电台')),
+        el('span', 'chunk-meta', t('chunk_radio_hint', '按本场景锁屏连播（原句 → 译文 → 解析，不写复习进度）'))
+      );
+      const radioBtn = el('button', 'chunk-btn chunk-btn-primary', t('chunk_radio_play', '连播本场景'));
+      radioBtn.type = 'button';
+      radioBtn.id = 'chunk-radio-play';
+      radioBtn.addEventListener('click', () => {
+        stopLoop();
+        const src = state.activeScene === 'all' ? 'scene:all' : 'scene:' + state.activeScene;
+        onStartPodcast({ source: src, rate: state.rate });
+      });
+      radioBar.append(radioText, radioBtn);
+      wrap.append(radioBar);
+    }
 
     const list = state.items
       .filter((it) => LearnModel.hasChunkContent(it))
@@ -538,9 +636,10 @@ export function createChunkView(opts) {
       if (next.sources instanceof Map) state.sources = next.sources;
       if (typeof next.today === 'string') state.today = next.today;
       if (typeof next.ttsReady === 'boolean') state.ttsReady = next.ttsReady;
+      if (typeof next.podcastReady === 'boolean') state.podcastReady = next.podcastReady;
     }
     render();
   }
 
-  return { update, render, showNotice };
+  return { update, render, showNotice, stopLoop };
 }

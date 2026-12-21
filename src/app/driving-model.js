@@ -60,6 +60,9 @@ let deck = [];             // speakable text cards only (media + voiceless filte
 let order = [];            // deck indices, in playback order
 let pos = 0;               // index INTO deck (not into order)
 let mode = LearnDriving.DEFAULT_MODE;
+let playSource = 'deck';   // 'deck' | 'focus' | 'scene:<id>' (BEL-479)
+let playRate = 1;          // 1 | 0.8 (BEL-479 slow shadowing)
+let availableScenes = [];  // populated from corpus on start()
 let playNotes = false;
 let notesOk = false;       // a chat engine is configured — the notes gate (§9.2)
 let schedCfg = LearnScheduler.DEFAULTS;
@@ -310,6 +313,39 @@ function backgroundNote() {
 // ─── View ─────────────────────────────────────────────────────────────────
 // PR6d：原 paint() 的全部 DOM 输出现在由 view() 在渲染期现算（同一批表达式，逐字），
 // paint() 本身退化为 bump() + paintNowPlaying()。返回普通快照对象给 driving-view.jsx。
+function sourceLabel(src) {
+  if (!src || src === 'deck') return t('drive_source_deck', '今日牌库');
+  if (src === 'focus') return t('drive_source_focus', '今日精选语块');
+  if (src.startsWith('scene:')) {
+    const sc = src.slice(6);
+    if (sc === 'all') return t('chunk_tab_scenes', '场景库');
+    if (sc.startsWith('custom:')) return sc.slice(7);
+    const map = {
+      daily: t('chunk_scene_daily', '日常'),
+      social: t('chunk_scene_social', '社交'),
+      work: t('chunk_scene_work', '职场'),
+      emotion: t('chunk_scene_emotion', '情绪'),
+      opinion: t('chunk_scene_opinion', '观点'),
+      story: t('chunk_scene_story', '经历'),
+      help: t('chunk_scene_help', '求助'),
+      unassigned: t('chunk_scene_unassigned', '未分类'),
+    };
+    return map[sc] || sc;
+  }
+  return t('drive_source_deck', '今日牌库');
+}
+
+function sourceOptions() {
+  const opts = [
+    { value: 'deck', label: sourceLabel('deck') },
+    { value: 'focus', label: sourceLabel('focus') },
+  ];
+  for (const sc of availableScenes) {
+    opts.push({ value: 'scene:' + sc, label: t('chunk_scene_label', '场景归类') + ' · ' + sourceLabel('scene:' + sc) });
+  }
+  return opts;
+}
+
 function view() {
   const active = state.name !== 'idle' && state.name !== 'session_done';
   const pauseLike = pausedLike();
@@ -325,6 +361,11 @@ function view() {
     explainHidden: !(pauseLike && notesOk),
     explainDisabled: state.name === 'explain_fetch' || state.name === 'explain_speak',
     controlsHidden: !active,
+    playSource,
+    sourceOptions: sourceOptions(),
+    rateLabel: playRate === 0.8
+      ? t('drive_rate_slow', '🐢 0.8x 跟读')
+      : t('drive_rate_normal', '⚡ 1.0x 原速'),
     // The mode button stays live at all times — it changes what happens at the END
     // of the current card, never interrupting what is playing, which is exactly why
     // it is safe to press while moving.
@@ -512,8 +553,9 @@ async function execSpeak(fx) {
   // 再经 speechChunks 二次切句，否则与预载（segmentsOf）缓存键错位（BEL-367）。
   // **只动音频**：屏上仍按现在的高亮走，没有新的屏上行为。
   const chunks = fx.what === 'notes' ? [text] : speechChunks(text, lang);
+  const segRate = fx.what === 'source' ? playRate : 1;
   for (let i = 0; i < chunks.length; i++) {
-    const r = await LearnTTS.speak(chunks[i], lang);
+    const r = await LearnTTS.speak(chunks[i], lang, { rate: segRate });
     if (myGen !== gen || mySeq !== speakSeq) return;
     if (!r.ok) {
       // `superseded` means a newer speak owns the session — not a failure here.
@@ -809,8 +851,23 @@ async function speakableDeck(full) {
 async function buildSession() {
   const [items, reviews] = await Promise.all([LearnStore.allItems(), LearnStore.allReviews()]);
   const now = Date.now();
-  const full = LearnScheduler.buildDeck(items, now, schedCfg,
+  const d = new Date(now);
+  const dayStr = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const sum = (typeof LearnModel !== 'undefined' && LearnModel.chunkSceneSummary)
+    ? LearnModel.chunkSceneSummary(items) : { byScene: {}, customScenes: [] };
+  const presets = (typeof LearnModel !== 'undefined' && LearnModel.CHUNK_SCENES) || [];
+  availableScenes = [];
+  for (const sc of presets) {
+    if (sum.byScene && sum.byScene[sc]) availableScenes.push(sc);
+  }
+  for (const csc of (sum.customScenes || [])) availableScenes.push(csc);
+  if (sum.byScene && sum.byScene.unassigned) availableScenes.push('unassigned');
+
+  const defaultDeck = LearnScheduler.buildDeck(items, now, schedCfg,
     LearnScheduler.introducedToday(reviews, now));
+  const full = (typeof LearnDriving !== 'undefined' && LearnDriving.filterDeckBySource)
+    ? LearnDriving.filterDeckBySource(items, defaultDeck, playSource, dayStr)
+    : defaultDeck;
   const r = await speakableDeck(full);
   deck = r.deck;
   order = LearnDriving.buildOrder(deck.length, mode, Math.random);
@@ -1004,9 +1061,13 @@ async function preloadRun(plan, opts) {
   return { done, total, stopped, failures: Array.from(failures.entries()).map(([r, n]) => ({ reason: r, n })) };
 }
 
-async function start() {
+async function start(opts) {
   gen++;
   LearnTTS.stop();
+  if (opts && typeof opts.source === 'string') playSource = opts.source;
+  else if (!opts) playSource = 'deck';
+  if (opts && Number(opts.rate) > 0) playRate = Number(opts.rate) === 0.8 ? 0.8 : 1;
+  else if (!opts) playRate = 1;
   // 先要会话，再算 sessionNote —— `session-ready` 是异步回来的，但 `backgroundNote()`
   // 只有在 applySettings 之后才知道用的是哪个引擎，两者的顺序在 start() 里是对的：
   // 请求发在最前面，读结果发生在下面几个 await 之后。
@@ -1142,6 +1203,18 @@ function _debug() {
       mediaActions: NativeAudio.mediaActions() } };
 }
 
+function onRateClick() {
+  playRate = LearnDriving.nextRate(playRate);
+  paint();
+}
+
+function onSourceChange(nextSource) {
+  const next = String(nextSource || 'deck');
+  if (next === playSource) return;
+  playSource = next;
+  start({ source: playSource, rate: playRate });
+}
+
 const api = {
   start, stop, wire, paintStatic, refreshEntry, preloadPlan, preloadRun, _debug,
   // 视图层（driving-view.jsx）用：canvas 接线、渲染快照、会话页按钮的事件回入口
@@ -1151,7 +1224,9 @@ const api = {
   onNextClick: () => dispatch('tap_next'),
   onRepeatClick: () => dispatch('tap_repeat'),
   onModeClick: () => dispatch('tap_mode'),
+  onRateClick,
+  onSourceChange,
   onExplainClick: () => dispatch('tap_explain'),
-  onMoreClick: () => { start(); },
+  onMoreClick: () => { start({ source: playSource, rate: playRate }); },
 };
 export default api;

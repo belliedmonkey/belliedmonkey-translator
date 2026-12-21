@@ -5102,5 +5102,35 @@
   },
   "chunk_queue_title": {
     "message": "Tagesfokus-Liste"
+  },
+  "chunk_loop_start": {
+    "message": "0.8x Nachsprech-Loop"
+  },
+  "chunk_loop_stop": {
+    "message": "Loop stoppen"
+  },
+  "chunk_radio_title": {
+    "message": "Chunk-Podcast-Radio"
+  },
+  "chunk_radio_hint": {
+    "message": "Dauerwiedergabe im Sperrbildschirm für diese Szene (ohne Fortschritt zu ändern)"
+  },
+  "chunk_radio_play": {
+    "message": "Szene abspielen"
+  },
+  "drive_source_label": {
+    "message": "Wiedergabequelle"
+  },
+  "drive_source_deck": {
+    "message": "Heutiges Deck"
+  },
+  "drive_source_focus": {
+    "message": "Heutige Fokus-Chunks"
+  },
+  "drive_rate_slow": {
+    "message": "🐢 0.8x Langsam"
+  },
+  "drive_rate_normal": {
+    "message": "⚡ 1.0x Normal"
   }
 }

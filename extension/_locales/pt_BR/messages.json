@@ -5102,5 +5102,35 @@
   },
   "chunk_queue_title": {
     "message": "Fila de hoje"
+  },
+  "chunk_loop_start": {
+    "message": "Loop 0.8x"
+  },
+  "chunk_loop_stop": {
+    "message": "Parar loop"
+  },
+  "chunk_radio_title": {
+    "message": "Rádio de blocos"
+  },
+  "chunk_radio_hint": {
+    "message": "Reprodução contínua em segundo plano para esta cena (não altera o progresso)"
+  },
+  "chunk_radio_play": {
+    "message": "Tocar cena"
+  },
+  "drive_source_label": {
+    "message": "Fonte da lista"
+  },
+  "drive_source_deck": {
+    "message": "Baralho de hoje"
+  },
+  "drive_source_focus": {
+    "message": "Blocos de hoje"
+  },
+  "drive_rate_slow": {
+    "message": "🐢 0.8x Lento"
+  },
+  "drive_rate_normal": {
+    "message": "⚡ 1.0x Normal"
   }
 }

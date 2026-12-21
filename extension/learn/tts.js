@@ -746,6 +746,8 @@ var LearnTTS = (() => {
     const e = engine();
     if (!e) return { ok: false, reason: 'unsupported' };
 
+    const rate = (opts && Number(opts.rate) > 0) ? Number(opts.rate) : (Number(cfg.rate) > 0 ? Number(cfg.rate) : 1);
+
     // 设备内置朗读（§9.6.1）：音频在原生合成与播放，PCM 不回 JS。模型不含这个语言 ⇒ 回落系统语音，
     // 返回值带 fallback:'lang' 让调用方在行上具名（不静默）。桥不在 / 模型没就位 ⇒ 具名 reason。
     if (e.type === 'device-speech') {
@@ -757,14 +759,14 @@ var LearnTTS = (() => {
       if (!rd.ok) return { ok: false, reason: rd.reason || 'assets', why: rd.why };
       const base = baseLang(lang) || scriptLang(clean) || '';
       if (NativeSpeech.ttsLangs().indexOf(base) < 0) {
-        const r = await speakBrowser(clean, lang, myEpoch);
+        const r = await speakBrowser(clean, lang, myEpoch, rate);
         if (r && r.ok) r.fallback = 'lang';
         return r;
       }
-      return speakNative({ text: clean, lang: base, rate: cfg.rate || 1 }, e.id, myEpoch);
+      return speakNative({ text: clean, lang: base, rate }, e.id, myEpoch);
     }
-    if (e.type === 'browser') return speakBrowser(clean, lang, myEpoch);
-    return speakBytes(clean, lang, e, myEpoch);
+    if (e.type === 'browser') return speakBrowser(clean, lang, myEpoch, rate);
+    return speakBytes(clean, lang, e, myEpoch, rate);
   }
 
   // 经原生桥念一句（Piper 或系统语音的原生后端，协议相同）：started 落定即出声，done 在播完时落定。
@@ -796,8 +798,9 @@ var LearnTTS = (() => {
   }
 
   // 系统语音（Web Speech）那一支；device 引擎在模型不含该语言时也回落到这里。
-  async function speakBrowser(clean, lang, myEpoch) {
+  async function speakBrowser(clean, lang, myEpoch, rateOpt) {
     const stale = () => epoch !== myEpoch;
+    const effRate = Number(rateOpt) > 0 ? Number(rateOpt) : (cfg.rate || 1);
     // App 里优先走原生 AVSpeechSynthesizer（2026-09-13 真机实证：WKWebView 的 speechSynthesis 只暴露
     // compact 档，用户装的增强/优质声只有原生拿得到；原生也走 App 的音频会话，锁屏能出声）。
     // 桥不在 / 老桥 / 这个语言原生没声 ⇒ 照旧走 WebKit；原生开口失败也落回 WebKit，不让一句静掉。
@@ -806,7 +809,7 @@ var LearnTTS = (() => {
       const native = await NativeSpeech.systemVoice(base);
       if (stale()) return { ok: false, reason: 'superseded' };
       if (native) {
-        const r = await speakNative({ text: clean, lang: base, rate: cfg.rate || 1, voice: cfg.voice || '', backend: 'system' }, 'browser', myEpoch);
+        const r = await speakNative({ text: clean, lang: base, rate: effRate, voice: cfg.voice || '', backend: 'system' }, 'browser', myEpoch);
         if (r.ok || r.reason === 'superseded') { if (r.ok) r.native = true; return r; }
       }
     }
@@ -839,7 +842,7 @@ var LearnTTS = (() => {
       const u = new SpeechSynthesisUtterance(clean);
       u.voice = v;
       u.lang = v.lang;
-      u.rate = cfg.rate || 1;
+      u.rate = effRate;
       u.pitch = cfg.pitch || 1;
       // Wait for `start`, do NOT just check that speak() didn't throw.
       //
@@ -880,8 +883,9 @@ var LearnTTS = (() => {
   }
 
   // 返回音频字节的引擎（云端 / 自建）：整段下载完再播。
-  async function speakBytes(clean, lang, e, myEpoch) {
+  async function speakBytes(clean, lang, e, myEpoch, rateOpt) {
     const stale = () => epoch !== myEpoch;
+    const effRate = Math.max(0.25, Number(rateOpt) > 0 ? Number(rateOpt) : (Number(cfg.rate) || 1));
     let got;
     try {
       got = await getAudio(clean, lang);
@@ -926,7 +930,7 @@ var LearnTTS = (() => {
           }
           const rawDur = Number(decoded && decoded.duration) || 0;
           const playDur = audibleDurationOf(decoded);
-          const rate = Math.max(0.25, Number(cfg.rate) || 1);
+          const rate = effRate;
           const startClock = Number(webAudioCtx.currentTime) || 0;
           const startAt = startDelay ? startClock + startDelay : startClock;
           const src = webAudioCtx.createBufferSource();
@@ -1003,7 +1007,7 @@ var LearnTTS = (() => {
     // in every host we ship to.
     const url = 'data:' + (got.type || 'audio/mpeg') + ';base64,' + bufToBase64(got.buf);
     const audio = new Audio(url);
-    audio.playbackRate = cfg.rate || 1;
+    audio.playbackRate = effRate;
     current = audio;
     let doneResolve;
     const done = new Promise((resolve) => { doneResolve = resolve; });

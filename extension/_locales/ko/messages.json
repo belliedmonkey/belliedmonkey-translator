@@ -5102,5 +5102,35 @@
   },
   "chunk_queue_title": {
     "message": "오늘의 집중 목록"
+  },
+  "chunk_loop_start": {
+    "message": "0.8x 따라읽기 반복"
+  },
+  "chunk_loop_stop": {
+    "message": "반복 중지"
+  },
+  "chunk_radio_title": {
+    "message": "청크 팟캐스트 라디오"
+  },
+  "chunk_radio_hint": {
+    "message": "이 상황을 잠금 화면에서도 연속 재생 (원문→번역→해설, 복습 진도에 영향 없음)"
+  },
+  "chunk_radio_play": {
+    "message": "이 상황 연속 재생"
+  },
+  "drive_source_label": {
+    "message": "재생 목록"
+  },
+  "drive_source_deck": {
+    "message": "오늘의 덱"
+  },
+  "drive_source_focus": {
+    "message": "오늘의 집중 청크"
+  },
+  "drive_rate_slow": {
+    "message": "🐢 0.8x 느리게"
+  },
+  "drive_rate_normal": {
+    "message": "⚡ 1.0x 기본"
   }
 }

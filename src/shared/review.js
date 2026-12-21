@@ -163,6 +163,7 @@ export function boot() {
     // (never interrupt #app-drive lock-screen audio on visibilitychange).
     const rv = typeof document !== 'undefined' ? document.getElementById('review-view') : null;
     if (!rv || !rv.hidden) {
+      try { if (chunkView && chunkView.stopLoop) chunkView.stopLoop(); } catch (_) {}
       try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
     }
   }
@@ -1364,6 +1365,7 @@ export function boot() {
         sources,
         today: dayKey(now),
         ttsReady: !!(typeof LearnTTS !== 'undefined' && LearnTTS.available && LearnTTS.available().ok),
+        podcastReady: !!(AppLink.inApp() && typeof window !== 'undefined' && window.AppDriving && typeof window.AppDriving.start === 'function'),
       });
       return;
     }
@@ -1456,10 +1458,21 @@ export function boot() {
         }
         return updated;
       },
-      onPlayItem: async (item) => {
-        if (!item || typeof LearnTTS === 'undefined' || !LearnTTS.speak) return;
+      onPlayItem: async (item, playOpts) => {
+        if (!item || typeof LearnTTS === 'undefined' || !LearnTTS.speak) return { ok: false };
         const lang = (item.lang && item.lang !== 'und') ? item.lang : LearnTTS.scriptLang(item.text || '');
-        try { await LearnTTS.speak(item.text || '', lang); } catch (_) {}
+        try { return await LearnTTS.speak(item.text || '', lang, playOpts || {}); } catch (_) { return { ok: false }; }
+      },
+      onStopAudio: () => {
+        try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
+      },
+      onStartPodcast: (opts) => {
+        if (typeof window === 'undefined' || !window.AppDriving || typeof window.AppDriving.start !== 'function') return;
+        const rv = $('review-view');
+        const dr = $('app-drive');
+        if (rv) rv.hidden = true;
+        if (dr) dr.hidden = false;
+        window.AppDriving.start(opts || {});
       },
       onOpenMedia: (item, src) => {
         const url = src && src.url;
