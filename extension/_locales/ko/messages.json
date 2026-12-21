@@ -5015,5 +5015,23 @@
   },
   "fail_no_key_next": {
     "message": "번역하려면 선택한 엔진의 API 키를 입력하세요."
+  },
+  "doc_code_badge": {
+    "message": "코드 · 원문 유지"
+  },
+  "doc_formula_badge": {
+    "message": "수식 · 원문 유지"
+  },
+  "doc_translate_anyway": {
+    "message": "그래도 번역"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "머리글/바닥글 {n}개 자동 건너뜀 · 표시"
+  },
+  "doc_hf_hide_pill": {
+    "message": "머리글/바닥글 {n}개 표시 중 · 숨기기"
+  },
+  "quick_layout_protected": {
+    "message": "기기 내 레이아웃 정렬 적용 · 코드/수식 {n}개 번역 제외"
   }
 }

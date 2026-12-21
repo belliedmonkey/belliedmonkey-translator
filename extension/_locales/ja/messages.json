@@ -5015,5 +5015,23 @@
   },
   "fail_no_key_next": {
     "message": "翻訳するには選択中のエンジンの API キーを入力してください。"
+  },
+  "doc_code_badge": {
+    "message": "コード · 原文のまま"
+  },
+  "doc_formula_badge": {
+    "message": "数式 · 原文のまま"
+  },
+  "doc_translate_anyway": {
+    "message": "それでも翻訳"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "ヘッダー/フッター {n} 件を自動スキップ · 表示"
+  },
+  "doc_hf_hide_pill": {
+    "message": "ヘッダー/フッター {n} 件を表示中 · 隠す"
+  },
+  "quick_layout_protected": {
+    "message": "端末内レイアウト順で整理・コード/数式 {n} 件を翻訳対象外にしました"
   }
 }

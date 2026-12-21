@@ -1191,16 +1191,30 @@ var DocCore = (() => {
   function emitTable(units, page, block, i) {
     for (const row of (block && block.rows) || []) for (const cell of row.cells || []) pushCell(units, page, block, i, cell);
   }
-  function unitsFor(page, paras) {
+  function isProtectedBlock(b) {
+    return !!(b && (b.kind === 'code' || b.kind === 'formula'));
+  }
+  function countFilteredHeaderFooter(blocks) {
+    let n = 0;
+    for (const b of blocks || []) if (b && b.filteredHeaderFooter) n++;
+    return n;
+  }
+  function unitsFor(page, paras, opts) {
+    const showHf = !!(opts && opts.showFilteredHeaderFooter);
     const units = [];
     (paras || []).forEach((p, i) => {
-      if (p && p.kind === 'table') { emitTable(units, page, p, i); return; }
-      if (p && p.kind === 'code') return; // §2.5 Rule 9: fenced code stays untranslated & out of learning sink
-      const parts = textParts(p && p.text);
+      if (!p) return;
+      if (p.filteredHeaderFooter && !showHf) return;
+      if (p.kind === 'table') { emitTable(units, page, p, i); return; }
+      // §2.5 Rule 9 / Rule 10 (BEL-469): code & formula stay untranslated & out of learning sink
+      // unless the user explicitly clicked the >=44pt "translate anyway" control (`forceTranslate`).
+      if (isProtectedBlock(p) && !p.forceTranslate) return;
+      const parts = textParts(p.text);
       parts.forEach((t, j) => units.push({
         page, idx: i, sub: j, text: t, heading: !!p.heading,
-        kind: (p && p.kind) || 'paragraph', blockId: blockKey(p, i),
-        atomic: false, region: (p && p.region) || 'body',
+        kind: p.kind || 'paragraph', blockId: blockKey(p, i),
+        atomic: false, region: p.region || 'body',
+        fromProtected: isProtectedBlock(p),
       }));
     });
     // 段落仍可合并到每页上限。格子是原子的：合并停在格子前，不把两格拼成一次请求。
@@ -1280,7 +1294,7 @@ var DocCore = (() => {
     for (const block of blocks || []) {
       if (!block) continue;
       if (block.kind === 'table') addTable(block);
-      else if (block.kind === 'code') addCode(block);
+      else if (block.kind === 'code' || block.kind === 'formula') addCode(block);
       else addPara(block);
     }
     if (cur.length) pages.push(cur);
@@ -1330,7 +1344,8 @@ var DocCore = (() => {
     }
     return out;
   }
-  function viewNodes(blocks, units) {
+  function viewNodes(blocks, units, opts) {
+    const showHf = !!(opts && opts.showFilteredHeaderFooter);
     const byBlock = new Map();
     const byCell = new Map();
     for (const u of units || []) {
@@ -1345,6 +1360,7 @@ var DocCore = (() => {
     const nodes = [];
     (blocks || []).forEach((block, i) => {
       if (!block) return;
+      if (block.filteredHeaderFooter && !showHf) return;
       if (block.kind === 'table') {
         nodes.push({
           type: 'table', id: blockKey(block, i), region: block.region || 'body',
@@ -1355,17 +1371,20 @@ var DocCore = (() => {
               colspan: cell.colspan || 1,
               rowspan: cell.rowspan || 1,
               text: cell.text || '',
-              nested: (cell.nested && cell.nested.length) ? viewNodes(cell.nested, units).filter((n) => n.type === 'table') : [],
+              nested: (cell.nested && cell.nested.length) ? viewNodes(cell.nested, units, opts).filter((n) => n.type === 'table') : [],
               units: byCell.get(cellKey(block, i, cell)) || [],
             })),
           })),
         });
         return;
       }
-      if (block.kind === 'code') {
+      if (block.kind === 'code' || block.kind === 'formula') {
+        const parts = byBlock.get(blockKey(block, i)) || [];
         nodes.push({
-          type: 'code', id: blockKey(block, i), region: block.region || 'body',
+          type: block.kind, id: blockKey(block, i), blockIdx: i, region: block.region || 'body',
           text: block.text || '', lang: block.lang || '',
+          forceTranslate: !!block.forceTranslate,
+          unit: parts[0] || null,
         });
         return;
       }
@@ -1419,6 +1438,7 @@ var DocCore = (() => {
   // counters: { page: {[n]: 已采数}, total } —— 由宿主维护并回写 DocStore。
   function shouldWrite(unit, pair, doc, cfg, deps, counters) {
     if (!unit || !pair || pair.written) return false;
+    if (unit.fromProtected) return false;                    // §2.5 Rule 10 (BEL-469): code/formula never enter review corpus
     if (!has(pair.text) || !has(pair.tr)) return false;
     if (unit.starred) return true;                          // ★ 绕过一切门，含配额
     const c = cfg || {};
@@ -1437,7 +1457,7 @@ var DocCore = (() => {
   return {
     IR, MD_IR, CAPS, sniffKind, isMarkdownName, docId, stripExt, paragraphsFromTextItems, unescapeXml,
     blocksFromDocumentXml, blocksFromStruct, blocksFromMarkdown, hasGrid, assignBlockIds,
-    paginate, paginateBlocks, unitsFor, viewNodes, gridCounts, pageStats,
+    paginate, paginateBlocks, unitsFor, viewNodes, gridCounts, pageStats, countFilteredHeaderFooter,
     sourceFor, draftFor, shouldWrite, _fnv16: fnv16,
   };
 })();

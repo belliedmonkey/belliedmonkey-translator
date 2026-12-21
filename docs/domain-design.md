@@ -716,7 +716,7 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
         `app/model-sources.js` (`bt_model_sources`, zero upstream URLs in client binaries per
         `BAN-22`) and pass commercial license + China brand-free gates before promotion.
 
-13. **Dual-Branch Streaming Speech Enhancement (`GTCRN-2x C=32 v2`, `607 KB` MIT) & Optional Pre-Parakeet Gated AGC (`BEL-470` / `BEL-461` · 待人类领域设计评审 / Pending Human Review).**
+13. **Dual-Branch Streaming Speech Enhancement (`GTCRN-2x C=32 v2`, `607 KB` MIT) & Optional Pre-Parakeet Gated AGC (`BEL-470` / `BEL-461` · 2026-12-21 已评审通过 · 用户批准).**
     Adds a zero-binary-upgrade streaming audio enhancement front-end inside the host app's
     shared live-listen / live-subtitles capture path (`MTAudioBridge.shared.micSink`), backed
     by the already-vendored `SherpaOnnxC.framework 1.13.8` (`SherpaOnnxOnlineSpeechDenoiser`):
@@ -912,7 +912,7 @@ translate a page; never the whole document at once*.
      (`2`) so previously cached `.md` pages (`ir: 1` or untagged) re-parse once
      without invalidating cached PDF, DOCX, or plain-`.txt` pages. Inline Markdown
      formatting and Markdown pipe tables remain outside this rule.
-10. **On-Device Document & Screenshot Layout Analysis (`Docling Egret-Medium` + `XY-Cut++`, `BEL-469` · 待人类领域设计评审 / Pending Human Review).**
+10. **On-Device Document & Screenshot Layout Analysis (`Docling Egret-Medium` + `XY-Cut++`, `BEL-469` · 2026-12-21 已评审通过 · 用户批准).**
     Adds a strictly local, offline (`$0`, zero pixel upload) 2D layout segmentation and reading-order
     pass in the **host app only** between Apple Vision `.accurate` OCR (native macOS screenshot
     `app/native/screen-ocr.swift` and native PDFKit page-image rendering for untagged multi-column /
@@ -1006,7 +1006,7 @@ Interaction: canvas `design/system-translate/` (user-approved 2026-09-19, 12 rul
    exists in the native macOS host: Vision is on the device, free, offline, and measured
    at 100 % on Simplified Chinese, 94–98 % on English / Japanese, ~0.1–0.4 s per region.
    So the pixels **stay on the Mac**; only the recognised text follows the normal
-   translation path. *(Amended `BEL-469` · 待人类领域设计评审: when the optional on-device
+   translation path. *(Amended `BEL-469` · 2026-12-21 已批准: when the optional on-device
    layout model in §2.5 Rule 10 is installed, `MTScreenShot.recognize` runs `Egret-Medium`
    locally on the same in-memory `CGImage` [never written to disk, preserving invariant ①]
    before `HandoffCore` paragraph assembly, fixing multi-column / dark IDE code reading order

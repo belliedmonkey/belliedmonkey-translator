@@ -66,6 +66,21 @@ const DocView = (() => {
     .docv-unit { display:flex; gap:8px; align-items:flex-start; }
     .docv-unit.docv-quote { border-left:3px solid var(--border, #ddd); padding-left:10px; }
     .docv-code { margin:0; padding:8px 10px; border:1px solid var(--border, #ddd); border-radius:8px; max-width:100%; box-sizing:border-box; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9em; white-space:pre; }
+    .docv-formula { margin:0; padding:8px 10px; border:1px solid var(--border, #ddd); border-radius:8px; max-width:100%; box-sizing:border-box; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9em; white-space:pre-wrap; background:var(--section-bg, #f9f4ed); }
+    .docv-protected { display:flex; flex-direction:column; gap:6px; width:100%; max-width:100%; box-sizing:border-box; }
+    .docv-protected-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .docv-protected-tag { font-size:.78em; font-weight:600; color:var(--text-secondary, inherit); padding:2px 8px; border-radius:999px; border:1px solid var(--border, #ddd); }
+    .docv-translate-anyway { min-height:44px; min-width:44px; padding:0 12px; width:auto; border-radius:999px; border:1px solid var(--border, #ddd); background:var(--section-bg, transparent); color:var(--text-primary, inherit); font-size:.82em; font-weight:600; cursor:pointer; }
+    .docv-translate-anyway:disabled { opacity:.55; cursor:default; }
+    .docv-protected-tr .tr { margin:4px 0 0; white-space:pre-wrap; color:var(--sage-text, #56633f); border-top:1px solid var(--border, #ddd); padding-top:4px; }
+    .docv-protected-tr .tr.pending { color:var(--text-secondary, inherit); font-style:italic; }
+    .docv-protected-tr .tr.error { color:var(--danger, #c0392b); cursor:pointer; text-decoration:underline; }
+    .docv-hf-bar { display:flex; justify-content:flex-start; width:100%; }
+    .docv-hf-pill { min-height:44px; padding:6px 14px; border-radius:999px; border:1px solid var(--border, #ddd); background:var(--section-bg, #f9f4ed); color:var(--text-secondary, inherit); font-size:.85em; font-weight:600; cursor:pointer; width:auto; }
+    .docv-hf-pill:disabled { opacity:.55; cursor:default; }
+    @media (max-width: 719px) {
+      .docv-hf-pill { width:100%; text-align:center; }
+    }
     .docv-unit .body { flex:1; min-width:0; }
     .docv-unit .orig { margin:0 0 4px; white-space:pre-wrap; }
     .docv-unit .orig.heading { font-weight:700; }
@@ -118,6 +133,8 @@ const DocView = (() => {
       .docv-kbd { display:inline-flex; align-items:center; }
       .docv-export-btn:hover:not(:disabled) { background:var(--accent, #ac6231); color:#ffffff; }
       .docv-export-btn:hover:not(:disabled) .docv-export-pill { background:rgba(255,255,255,0.22); color:#ffffff; }
+      .docv-translate-anyway:hover:not(:disabled),
+      .docv-hf-pill:hover:not(:disabled) { border-color:var(--accent, #ac6231); color:var(--accent-deep, #8c491a); }
     }
   `;
   let styled = false;
@@ -129,7 +146,7 @@ const DocView = (() => {
     const t = deps.t || ((k, fb) => fb);
     const track = deps.track || (() => {});
     const el = (tag, cls, txt) => { const n = doc.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
-    const state = { view: 'list', doc: null, reader: null, cur: 1, units: [], pageBlocks: null, engine: null, tickTimer: null, retryTimer: null, epoch: 0, counters: null, settings: null, okSent: false, pageMsg: '', allowGrantVisionPage: 0, prefetching: false };
+    const state = { view: 'list', doc: null, reader: null, cur: 1, units: [], pageBlocks: null, engine: null, tickTimer: null, retryTimer: null, epoch: 0, counters: null, settings: null, okSent: false, pageMsg: '', allowGrantVisionPage: 0, prefetching: false, showFilteredHeaderFooter: false };
     let settingsCache = null;
     let pdfWarmed = false;
     let uploading = false;
@@ -478,7 +495,7 @@ const DocView = (() => {
     async function gotoPage(n) {
       const reader = state.reader; if (!reader) return;
       n = Math.min(Math.max(1, n), reader.pages);
-      state.cur = n; state.epoch++;
+      state.cur = n; state.epoch++; state.showFilteredHeaderFooter = false;
       const epoch = state.epoch;
       shell.pos.textContent = n + ' / ' + reader.pages;
       shell.prev.disabled = n <= 1; shell.next.disabled = n >= reader.pages;
@@ -564,6 +581,21 @@ const DocView = (() => {
       if (!trustTr) {
         blocks = await state.reader.textOf(n);
         if (epoch !== state.epoch) return null;
+        // BEL-469（domain-design §2.5 Rule 10）：宿主 App 端侧版面引擎已安装时，对无文字层的图片/扫描页
+        // 先走纯本机离线 Egret-Medium + Vision OCR + XY-Cut++（$0、像素不出设备、不触及免费额度禁图红线）；
+        // 未安装或扩展页静默跳过并沿用既有路径。
+        if (!blocks.length && state.reader.imageOf && typeof deps.analyzePageLayout === 'function') {
+          try {
+            const localUri = await state.reader.imageOf(n, 1600);
+            if (epoch !== state.epoch) return null;
+            const localRes = await deps.analyzePageLayout(localUri, []);
+            if (epoch !== state.epoch) return null;
+            if (localRes && localRes.ok && Array.isArray(localRes.blocks) && localRes.blocks.length) {
+              blocks = DocCore.assignBlockIds(localRes.blocks);
+              ocrUsed = true;
+            }
+          } catch (_) {}
+        }
         if (!blocks.length && state.reader.imageOf) {
           const grantOn = deps.grantActive(s);
           const vis = deps.visionOf(s);
@@ -604,7 +636,8 @@ const DocView = (() => {
       }
       if (epoch !== state.epoch) return null;
       if (n === state.cur) state.pageBlocks = blocks;
-      const units = DocCore.unitsFor(n, blocks);
+      const layoutOpts = { showFilteredHeaderFooter: !!state.showFilteredHeaderFooter };
+      const units = DocCore.unitsFor(n, blocks, layoutOpts);
       if (trustTr && cached && cached.tr && cached.triple === deps.engineTriple(s)) {
         units.forEach((u, i) => { if (cached.tr[i]) u.tr = cached.tr[i]; });
       } else if (trustTr && cached && cached.tr && cached.triple && cached.triple !== deps.engineTriple(s)) {
@@ -782,10 +815,72 @@ const DocView = (() => {
       }
       return list;
     }
+    function renderProtected(node, s) {
+      const wrapBox = el('div', 'docv-protected');
+      wrapBox.dataset.kind = node.type;
+      const hd = el('div', 'docv-protected-hd');
+      const badge = el('span', 'docv-protected-tag', node.type === 'formula'
+        ? t('doc_formula_badge', '公式 · 原样保留')
+        : t('doc_code_badge', '代码 · 原样保留'));
+      hd.append(badge);
+      if (!node.forceTranslate && typeof node.blockIdx === 'number' && state.pageBlocks && state.pageBlocks[node.blockIdx]) {
+        const btn = el('button', 'docv-translate-anyway', t('doc_translate_anyway', '仍要翻译'));
+        btn.type = 'button';
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          btn.disabled = true;
+          const blk = state.pageBlocks && state.pageBlocks[node.blockIdx];
+          if (!blk) return;
+          blk.forceTranslate = true;
+          rebuildCurrentPageUnits(s);
+        });
+        hd.append(btn);
+      }
+      const pre = el('pre', node.type === 'formula' ? 'docv-formula' : 'docv-code', node.text || '');
+      wrapBox.append(hd, pre);
+      if (node.forceTranslate && node.unit) {
+        const trWrap = el('div', 'docv-protected-tr');
+        trWrap.append(renderTr(node.unit));
+        wrapBox.append(trWrap);
+      }
+      return wrapBox;
+    }
+    function rebuildCurrentPageUnits(s) {
+      if (!state.pageBlocks || !state.doc) return;
+      const prevTrByKey = new Map();
+      for (const u of state.units || []) {
+        if (u && u.tr) prevTrByKey.set((u.blockId || '') + ':' + u.sub, u.tr);
+      }
+      const nextUnits = DocCore.unitsFor(state.cur, state.pageBlocks, { showFilteredHeaderFooter: !!state.showFilteredHeaderFooter });
+      for (const u of nextUnits) {
+        const prevTr = prevTrByKey.get((u.blockId || '') + ':' + u.sub);
+        if (prevTr) u.tr = prevTr;
+      }
+      startEngine(nextUnits, s);
+    }
     function renderPage(units, engine, s) {
       shell.page.textContent = ''; rows = new Map();
       const blocks = state.pageBlocks || [];
-      const nodes = DocCore.viewNodes(blocks, units);
+      const hfCount = typeof DocCore.countFilteredHeaderFooter === 'function' ? DocCore.countFilteredHeaderFooter(blocks) : 0;
+      if (hfCount > 0) {
+        const hfBar = el('div', 'docv-hf-bar');
+        const label = state.showFilteredHeaderFooter
+          ? t('doc_hf_hide_pill', '已显示 {n} 处页眉/页脚 · 隐藏').replace('{n}', String(hfCount))
+          : t('doc_hf_skipped_pill', '已自动跳过 {n} 处页眉/页脚 · 显示').replace('{n}', String(hfCount));
+        const pill = el('button', 'docv-hf-pill', label);
+        pill.type = 'button';
+        pill.id = 'docv-hf-toggle';
+        pill.setAttribute('aria-expanded', state.showFilteredHeaderFooter ? 'true' : 'false');
+        pill.addEventListener('click', () => {
+          if (pill.disabled) return;
+          pill.disabled = true;
+          state.showFilteredHeaderFooter = !state.showFilteredHeaderFooter;
+          rebuildCurrentPageUnits(s);
+        });
+        hfBar.append(pill);
+        shell.page.append(hfBar);
+      }
+      const nodes = DocCore.viewNodes(blocks, units, { showFilteredHeaderFooter: !!state.showFilteredHeaderFooter });
       shell.page.classList.toggle('docv-wide-table', wideTableReadingPage(nodes));
       let seen = 'body';
       for (const node of nodes) {
@@ -796,7 +891,7 @@ const DocView = (() => {
         }
         seen = region;
         if (node.type === 'table') shell.page.append(renderTable(node, s, false));
-        else if (node.type === 'code') shell.page.append(el('pre', 'docv-code', node.text || ''));
+        else if (node.type === 'code' || node.type === 'formula') shell.page.append(renderProtected(node, s));
         else if (node.type === 'list') {
           const list = renderList(node.items, s);
           if (list) shell.page.append(list);

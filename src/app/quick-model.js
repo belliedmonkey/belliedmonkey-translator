@@ -338,6 +338,20 @@ function _fromNative(msg) {
   if (!msg || typeof msg.type !== 'string') return;
   if (msg.type === 'quick-show') { show(msg); return; }
   if (msg.type === 'quick-ocr') {
+    const blocks = Array.isArray(msg.blocks) ? msg.blocks : null;
+    if (blocks && blocks.length) {
+      const bodyBlocks = blocks.filter((b) => b && !b.filteredHeaderFooter && b.kind !== 'code' && b.kind !== 'formula' && String(b.text || '').trim());
+      const protectedBlocks = blocks.filter((b) => b && (b.kind === 'code' || b.kind === 'formula') && String(b.text || '').trim());
+      const chosen = bodyBlocks.length ? bodyBlocks : protectedBlocks;
+      const text = chosen.map((b) => String(b.text || '').trim()).filter(Boolean).join('\n\n');
+      if (!text) { shotNothing(); return; }
+      show({ via: 'shot', origin: 'screen', text });
+      if (protectedBlocks.length && bodyBlocks.length) {
+        note(t('quick_layout_protected', '已按端侧版面排序，自动保护 {n} 处代码/公式块（不送翻译）').replace('{n}', String(protectedBlocks.length)));
+        fit();
+      }
+      return;
+    }
     const text = C().assembleLines(msg.lines);
     if (!text) { shotNothing(); return; }
     show({ via: 'shot', origin: 'screen', text });

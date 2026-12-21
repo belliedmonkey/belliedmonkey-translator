@@ -5015,5 +5015,23 @@
   },
   "fail_no_key_next": {
     "message": "Enter an API key for the selected engine to translate."
+  },
+  "doc_code_badge": {
+    "message": "Code · Kept verbatim"
+  },
+  "doc_formula_badge": {
+    "message": "Formula · Kept verbatim"
+  },
+  "doc_translate_anyway": {
+    "message": "Translate anyway"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "Skipped {n} header/footer block(s) · Show"
+  },
+  "doc_hf_hide_pill": {
+    "message": "Showing {n} header/footer block(s) · Hide"
+  },
+  "quick_layout_protected": {
+    "message": "Ordered on-device; {n} code/formula block(s) kept untranslated"
   }
 }

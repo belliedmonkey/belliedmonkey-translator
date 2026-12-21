@@ -54,6 +54,10 @@ describe('模型下载地址不得明文进包（硬编码禁令 & BEL-433 双�
       M.mtDeviceSenseVoiceFor('china'),
       M.mtDeviceWhisperFor('china'),
       M.mtDeviceSmartTurnFor('china'),
+      M.mtDeviceParakeetFor('china'),
+      M.mtDeviceQwen3AsrFor('china'),
+      M.mtDeviceDenoiseFor('china'),
+      M.mtDeviceDocLayoutFor('china'),
     ];
     for (const spec of chinaSpecs) {
       for (const f of spec.files) {
@@ -101,6 +105,14 @@ describe('模型下载地址不得明文进包（硬编码禁令 & BEL-433 双�
     const stGlobal = M.mtDeviceSmartTurnFor('global').files[0];
     eq(stGlobal.url, RELAY_GLOBAL + 'smart-turn-v3.2-bm12.int8.onnx');
     eq(stGlobal.urlAlt, RELAY_GLOBAL + 'smart-turn-v3.2-bm12.int8.onnx?src=other');
+
+    const seGlobal = M.mtDeviceDenoiseFor('global').files[0];
+    eq(seGlobal.url, RELAY_GLOBAL + 'gtcrn_clean_c32_v2.onnx');
+    eq(seGlobal.urlAlt, RELAY_GLOBAL + 'gtcrn_clean_c32_v2.onnx?src=other');
+
+    const dlGlobal = M.mtDeviceDocLayoutFor('global').files[0];
+    eq(dlGlobal.url, RELAY_GLOBAL + 'doclayout-egret-medium-w8a16-bel469-v1.zip');
+    eq(dlGlobal.urlAlt, RELAY_GLOBAL + 'doclayout-egret-medium-w8a16-bel469-v1.zip?src=other');
 
     // 未在 api.belliedmonkey.cc 白名单放行的 1 条保留 api.belliedmonkey.com
     const whisperGlobal = M.mtDeviceLidModelsFor('global', { engine: 'whisper' }).files[0];

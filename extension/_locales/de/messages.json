@@ -5015,5 +5015,23 @@
   },
   "fail_no_key_next": {
     "message": "Geben Sie einen API-Schlüssel für die gewählte Engine ein, um zu übersetzen."
+  },
+  "doc_code_badge": {
+    "message": "Code · Unverändert"
+  },
+  "doc_formula_badge": {
+    "message": "Formel · Unverändert"
+  },
+  "doc_translate_anyway": {
+    "message": "Trotzdem übersetzen"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "{n} Kopf-/Fußzeile(n) übersprungen · Anzeigen"
+  },
+  "doc_hf_hide_pill": {
+    "message": "{n} Kopf-/Fußzeile(n) sichtbar · Ausblenden"
+  },
+  "quick_layout_protected": {
+    "message": "Lokal sortiert; {n} Code-/Formelblock/-blöcke nicht übersetzt"
   }
 }

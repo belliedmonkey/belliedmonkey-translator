@@ -4828,5 +4828,23 @@
   },
   "fail_no_key_next": {
     "message": "โปรดกรอกคีย์ API สำหรับเอ็นจินที่เลือกเพื่อเริ่มแปล"
+  },
+  "doc_code_badge": {
+    "message": "โค้ด · คงต้นฉบับ"
+  },
+  "doc_formula_badge": {
+    "message": "สูตร · คงต้นฉบับ"
+  },
+  "doc_translate_anyway": {
+    "message": "แปลต่อไป"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "ข้ามส่วนหัว/ท้ายกระดาษ {n} จุดอัตโนมัติ · แสดง"
+  },
+  "doc_hf_hide_pill": {
+    "message": "กำลังแสดงส่วนหัว/ท้ายกระดาษ {n} จุด · ซ่อน"
+  },
+  "quick_layout_protected": {
+    "message": "จัดลำดับบนอุปกรณ์แล้ว และปกป้องบล็อกโค้ด/สูตร {n} จุดไม่ให้ถูกแปล"
   }
 }

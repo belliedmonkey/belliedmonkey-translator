@@ -97,6 +97,20 @@
       "default": { "china": "cn", "global": "intl" },
       "other": { "china": "intl", "global": "cn" },
       "response": "302"
+    },
+    "gtcrn_clean_c32_v2.onnx": {
+      "kind": "denoise",
+      "handle": "/models/gtcrn_clean_c32_v2.onnx",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
+    },
+    "doclayout-egret-medium-w8a16-bel469-v1.zip": {
+      "kind": "doclayout",
+      "handle": "/models/doclayout-egret-medium-w8a16-bel469-v1.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
     }
   }
 }

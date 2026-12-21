@@ -5016,5 +5016,23 @@
   },
   "fail_no_key_next": {
     "message": "当前引擎需要填写 API Key 才能翻译。"
+  },
+  "doc_code_badge": {
+    "message": "代码 · 原样保留"
+  },
+  "doc_formula_badge": {
+    "message": "公式 · 原样保留"
+  },
+  "doc_translate_anyway": {
+    "message": "仍要翻译"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "已自动跳过 {n} 处页眉/页脚 · 显示"
+  },
+  "doc_hf_hide_pill": {
+    "message": "已显示 {n} 处页眉/页脚 · 隐藏"
+  },
+  "quick_layout_protected": {
+    "message": "已按端侧版面排序，自动保护 {n} 处代码/公式块（不送翻译）"
   }
 }

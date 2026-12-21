@@ -5015,5 +5015,23 @@
   },
   "fail_no_key_next": {
     "message": "Saisissez une clé API pour le moteur sélectionné afin de traduire."
+  },
+  "doc_code_badge": {
+    "message": "Code · Conservé tel quel"
+  },
+  "doc_formula_badge": {
+    "message": "Formule · Conservée telle quelle"
+  },
+  "doc_translate_anyway": {
+    "message": "Traduire quand même"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "{n} en-tête(s)/pied(s) de page ignoré(s) · Afficher"
+  },
+  "doc_hf_hide_pill": {
+    "message": "{n} en-tête(s)/pied(s) de page affiché(s) · Masquer"
+  },
+  "quick_layout_protected": {
+    "message": "Mis en ordre localement ; {n} bloc(s) code/formule protégé(s)"
   }
 }

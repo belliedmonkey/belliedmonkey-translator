@@ -4848,5 +4848,23 @@
   },
   "fail_no_key_next": {
     "message": "अनुवाद के लिए चुने गए इंजन की API कुंजी दर्ज करें।"
+  },
+  "doc_code_badge": {
+    "message": "कोड · मूल रूप में"
+  },
+  "doc_formula_badge": {
+    "message": "सूत्र · मूल रूप में"
+  },
+  "doc_translate_anyway": {
+    "message": "फिर भी अनुवाद करें"
+  },
+  "doc_hf_skipped_pill": {
+    "message": "{n} हेडर/फ़ुटर स्वतः छोड़े गए · दिखाएँ"
+  },
+  "doc_hf_hide_pill": {
+    "message": "{n} हेडर/फ़ुटर दिखाई दे रहे हैं · छिपाएँ"
+  },
+  "quick_layout_protected": {
+    "message": "डिवाइस पर व्यवस्थित; {n} कोड/सूत्र ब्लॉक अनुवाद से सुरक्षित"
   }
 }
