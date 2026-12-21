@@ -65,13 +65,12 @@ export function defaultLangSelection(systemLang) {
   return out;
 }
 
-/** 勾了中文或 English 就带上共用朗读包；用户明确关掉（override === false）才不带。两门都没勾则不带。 */
+/** BEL-471 v2：苹果系统语音开箱即用，首启默认 0 MB 强制下载离线朗读包；仅在勾了中文或 English 且显式勾选（override === true）时才带上。 */
 export function kokoroChecked(selectedLangs, kokoroOverride) {
   const sel = (selectedLangs || []).map(baseCode);
   const has = sel.indexOf('zh') >= 0 || sel.indexOf('en') >= 0;
   if (!has) return false;
-  if (kokoroOverride === false) return false;
-  return true;
+  return kokoroOverride === true;
 }
 
 /**

@@ -9,9 +9,9 @@ var NativeSpeech = (() => {
   const CHANNEL = 'mtSpeech';
 
   const PROTOCOL = {
-    toNative: ['stt-probe', 'stt-assets', 'hw-caps', 'asr-remove', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'vad-reset', 'turn-probe', 'turn-assets', 'se-probe', 'se-assets', 'doclayout-probe', 'doclayout-assets', 'doclayout-analyze', 'network',
+    toNative: ['stt-probe', 'stt-assets', 'hw-caps', 'asr-remove', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'tts-open-system-voices', 'tts-remove', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'vad-reset', 'turn-probe', 'turn-assets', 'se-probe', 'se-assets', 'doclayout-probe', 'doclayout-assets', 'doclayout-analyze', 'network',
       'grok-stt-open', 'grok-stt-pcm', 'grok-stt-cut', 'grok-stt-close'],
-    fromNative: ['stt-state', 'hw-caps', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'vad-reset-done', 'turn-state', 'se-state', 'doclayout-state', 'doclayout-result', 'network',
+    fromNative: ['stt-state', 'hw-caps', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'tts-system-voices-open', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'vad-reset-done', 'turn-state', 'se-state', 'doclayout-state', 'doclayout-result', 'network',
       'grok-stt-event'],
   };
 
@@ -22,7 +22,9 @@ var NativeSpeech = (() => {
   // 上一次结论，而不是把「没探到」写成「缺失」——那会把已就绪误判成未就绪（问题 2/4）。
   const sttProbeCache = new Map();
   let sttSupported = [];   // 原生报的本机识别器支持的 locale（BCP-47）；空 = 还没探过 / 老壳不报
-  let ttsProbe = { ok: false, reason: 'no-bridge', langs: [] };
+  let ttsProbe = { ok: false, reason: 'no-bridge', langs: [], system: false, systemLangs: [], systemTiers: {}, ttsCapabilities: null, installedPacks: [] };
+  const ttsStateListeners = [];
+  let ttsOpenVoiceWaiters = [];
   // 一次 stt-start 之后的事件接收者；`sttOpen` 返回的句柄关掉时清空。
   let sttSession = null;
   // 朗读：一次一句（JS 侧的 speakQueue 已经串行），id 对得上才回调。
@@ -266,12 +268,38 @@ var NativeSpeech = (() => {
       if (sttSession) sttSession.fire(t === 'stt-final' ? 'final' : 'partial', msg);
       return;
     }
+    if (t === 'tts-system-voices-open') {
+      wake(ttsOpenVoiceWaiters, { ok: !!msg.ok, reason: String(msg.reason || '') });
+      return;
+    }
     if (t === 'tts-state') {
-      ttsProbe = { ok: msg.state === 'ready', reason: msg.state === 'ready' ? '' : (msg.reason || msg.state), langs: Array.isArray(msg.langs) ? msg.langs : [],
-        system: !!msg.system, systemLangs: Array.isArray(msg.systemLangs) ? msg.systemLangs.map((l) => String(l).toLowerCase()) : [] };
+      const prev = ttsProbe || {};
+      const hasSystem = Object.prototype.hasOwnProperty.call(msg, 'system');
+      const nextTiers = (msg.systemTiers && typeof msg.systemTiers === 'object')
+        ? Object.assign({}, msg.systemTiers)
+        : (prev.systemTiers || {});
+      const nextCaps = (msg.ttsCapabilities && typeof msg.ttsCapabilities === 'object')
+        ? Object.assign({}, msg.ttsCapabilities)
+        : (prev.ttsCapabilities || null);
+      const nextPacks = Array.isArray(msg.installedPacks)
+        ? msg.installedPacks.slice()
+        : (Array.isArray(prev.installedPacks) ? prev.installedPacks.slice() : []);
+      ttsProbe = {
+        ok: msg.state === 'ready',
+        reason: msg.state === 'ready' ? '' : (msg.reason || msg.state),
+        langs: Array.isArray(msg.langs) ? msg.langs : [],
+        system: hasSystem ? !!msg.system : !!prev.system,
+        systemLangs: Array.isArray(msg.systemLangs)
+          ? msg.systemLangs.map((l) => String(l).toLowerCase())
+          : (Array.isArray(prev.systemLangs) ? prev.systemLangs.slice() : []),
+        systemTiers: nextTiers,
+        ttsCapabilities: nextCaps,
+        installedPacks: nextPacks,
+      };
       ttsProbed = true;
       try { DiagLog.push('probe', { kind: 'tts', ok: ttsProbe.ok, reason: ttsProbe.reason, assets: ttsProbe.assets, langs: (ttsProbe.langs || []).length }); } catch (_) {}
       wake(ttsWaiters, ttsProbe);
+      for (const fn of ttsStateListeners) { try { fn(ttsProbe); } catch (_) {} }
       return;
     }
     if (t === 'tts-start' || t === 'tts-end' || t === 'tts-failed') {
@@ -712,6 +740,46 @@ var NativeSpeech = (() => {
     return p;
   }
   function ttsLangs() { return ttsProbe.langs.slice(); }
+  function ttsSystemTiers() {
+    return (ttsProbe && ttsProbe.systemTiers && typeof ttsProbe.systemTiers === 'object')
+      ? Object.assign({}, ttsProbe.systemTiers) : {};
+  }
+  function ttsCapabilities() {
+    return (ttsProbe && ttsProbe.ttsCapabilities && typeof ttsProbe.ttsCapabilities === 'object')
+      ? Object.assign({}, ttsProbe.ttsCapabilities) : null;
+  }
+  function ttsInstalledPacks() {
+    return (ttsProbe && Array.isArray(ttsProbe.installedPacks)) ? ttsProbe.installedPacks.slice() : [];
+  }
+  function onTtsState(fn) {
+    if (typeof fn !== 'function') return () => {};
+    ttsStateListeners.push(fn);
+    return () => { const i = ttsStateListeners.indexOf(fn); if (i >= 0) ttsStateListeners.splice(i, 1); };
+  }
+  /** BEL-471 v2：macOS 打开系统「朗读内容」设置；iOS/iPadOS 返 { ok:false, reason:'ios_manual_only' }。 */
+  function openSystemVoices() {
+    if (!available()) return Promise.resolve({ ok: false, reason: 'no-bridge' });
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (v) => { if (done) return; done = true; clearTimeout(t); resolve(v); };
+      const t = setTimeout(() => finish({ ok: false, reason: 'timeout' }), 2000);
+      ttsOpenVoiceWaiters.push(finish);
+      if (!post({ type: 'tts-open-system-voices' })) finish({ ok: false, reason: 'no-bridge' });
+    });
+  }
+  /** BEL-471 v2：删除单个离线朗读包并等待最新 tts-state（仅当前设备生效）。 */
+  function removeTtsPack(pack) {
+    const id = String(pack || '').trim();
+    if (!available() || !id) return Promise.resolve(ttsProbe);
+    invalidateTtsProbe();
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (v) => { if (done) return; done = true; clearTimeout(t); resolve(v || ttsProbe); };
+      const t = setTimeout(() => finish(ttsProbe), 5000);
+      ttsWaiters.push(finish);
+      if (!post({ type: 'tts-remove', pack: id })) finish(ttsProbe);
+    });
+  }
   /**
    * 系统语音的原生后端能不能读这个语言（小写基础语言，如 'zh'）。没探过就先探一次（沿用上次的模型清单，
    * 不会把 Piper 的 langs 冲掉）；桥不答 ⇒ 1.5 s 后当不能，由调用方走 WebKit。老桥（没有 system 字段）恒 false。
@@ -749,7 +817,7 @@ var NativeSpeech = (() => {
     post({ type: 'tts-stop' });
   }
 
-  return { CHANNEL, PROTOCOL, available, probe, probeResult, probeUrl, supportedLocales, hwCaps, hwCapsResult, removeAsrPack, ensureAssets, sttOpen, ttsProbe: ttsProbeRun, invalidateTtsProbe, ttsLangs, systemVoice, speak, stop, _fromNative, diagAudio,
+  return { CHANNEL, PROTOCOL, available, probe, probeResult, probeUrl, supportedLocales, hwCaps, hwCapsResult, removeAsrPack, ensureAssets, sttOpen, ttsProbe: ttsProbeRun, invalidateTtsProbe, ttsLangs, ttsSystemTiers, ttsCapabilities, ttsInstalledPacks, onTtsState, openSystemVoices, removeTtsPack, systemVoice, speak, stop, _fromNative, diagAudio,
     lidProbe: lidProbeRun, ensureLid, onLid, lidLatest, lidResult, lidPause, vadProbe: vadProbeRun, ensureVad, vadResult, resetVad,
     turnProbe: turnProbeRun, ensureTurn, turnResult,
     denoiseProbe: denoiseProbeRun, ensureDenoise, denoiseResult,

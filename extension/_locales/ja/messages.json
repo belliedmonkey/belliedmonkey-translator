@@ -3950,7 +3950,7 @@
     "message": "読み上げ · {langs}"
   },
   "firstrun_packs_tts_shared_note": {
-    "message": "中文と English を一つのパックでカバーします。中文か English にチェックすると自動で付きます"
+    "message": "デフォルトはオフ（Appleシステム音声がそのまま使えます）。オンにするとオフライン音声パックを取得します"
   },
   "firstrun_packs_bytes": {
     "message": "約 {size}"
@@ -5309,5 +5309,89 @@
   },
   "doc_protected_unchanged": {
     "message": "原文はコード・記号のみのため翻訳不要です"
+  },
+  "tts_upgrade_title": {
+    "message": "音声とオフライン音声パック"
+  },
+  "tts_device_local_badge": {
+    "message": "このデバイスのみ · 同期なし"
+  },
+  "tts_apple_layer_title": {
+    "message": "Apple システム音声"
+  },
+  "tts_apple_default_badge": {
+    "message": "標準 · 0 MB"
+  },
+  "tts_apple_active_badge": {
+    "message": "使用中"
+  },
+  "tts_apple_layer_desc": {
+    "message": "追加容量ゼロ・5言語上限なし。システムの拡張またはプレミアム音声を入れると音質が大きく向上します。"
+  },
+  "tts_use_apple_btn": {
+    "message": "Apple システム音声に戻す"
+  },
+  "tts_tier_premium": {
+    "message": "プレミアム"
+  },
+  "tts_tier_enhanced": {
+    "message": "拡張"
+  },
+  "tts_tier_compact": {
+    "message": "標準 · アップグレード可"
+  },
+  "tts_apple_open_mac": {
+    "message": "システム設定で高音質音声を追加 ↗"
+  },
+  "tts_apple_opened_hint": {
+    "message": "システム設定 › アクセシビリティ › 読み上げコンテンツを開きました。ダウンロード後に戻ると自動更新されます。"
+  },
+  "tts_apple_open_failed": {
+    "message": "システム設定を開けませんでした。「システム設定 › アクセシビリティ › 読み上げコンテンツ › システムの声」を手動で開いてください。"
+  },
+  "tts_apple_ios_step1": {
+    "message": "1. 「設定」›「アクセシビリティ」›「読み上げコンテンツ」›「声」を開く"
+  },
+  "tts_apple_ios_step2": {
+    "message": "2. 言語を選び「拡張」または「プレミアム」をダウンロード後、このアプリに戻ると自動反映されます"
+  },
+  "tts_neural_layer_title": {
+    "message": "オープンソース・オフライン神経音声（任意）"
+  },
+  "tts_low_ram_guard": {
+    "message": "メモリが少ないデバイスのため、文字起こし用メモリ確保のため Apple システム音声の利用を推奨します。"
+  },
+  "tts_flagship_title": {
+    "message": "Qwen3-TTS 0.6B · Mac フラッグシップ"
+  },
+  "tts_flagship_coming_soon": {
+    "message": "ハードウェア対応 · 近日公開"
+  },
+  "tts_flagship_desc_ready": {
+    "message": "Apache-2.0 10言語ネイティブ音声（約 1.88 GB）。感情表現と9種の声に対応し、Apple Silicon 16 GB 以上の Mac でローカル動作します。"
+  },
+  "tts_flagship_desc_locked": {
+    "message": "Apple Silicon Mac・16 GB 以上のメモリ・macOS 14 以降が必要です。上の Apple プレミアム音声または下の軽量パックをご利用ください。"
+  },
+  "tts_pack_kokoro_title": {
+    "message": "Kokoro · 中英オフラインパック"
+  },
+  "tts_pack_kokoro_desc": {
+    "message": "Apache-2.0 軽量オフラインモデル。システム単語分割により中国語の多音字読み分けを改善しています。"
+  },
+  "tts_pack_paradee_title": {
+    "message": "Paradee · タイ語オフラインパック"
+  },
+  "tts_pack_paradee_desc": {
+    "message": "Apache-2.0 軽量タイ語モデル（約 7.5 MB）。低遅延で自然なタイ語読み上げが可能です。"
+  },
+  "tts_pack_use_btn": {
+    "message": "この音声を使う"
+  },
+  "tts_pack_delete_confirm": {
+    "message": "このデバイスからオフライン音声パックを削除して空き容量を増やしますか？（他デバイスには影響しません）"
+  },
+  "tts_pack_deleted_toast": {
+    "message": "オフライン音声パックを削除しました"
   }
 }

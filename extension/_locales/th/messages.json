@@ -3763,7 +3763,7 @@
     "message": "อ่านออกเสียง · {langs}"
   },
   "firstrun_packs_tts_shared_note": {
-    "message": "แพ็กเดียวครอบ 中文 กับ English ติ๊ก 中文 หรือ English แล้วจะติดมาเอง"
+    "message": "ไม่เลือกไว้เป็นค่าเริ่มต้น (ใช้เสียงระบบ Apple ได้ทันที); เลือกเพื่อดาวน์โหลดแพ็กเสียงออฟไลน์เพิ่มเติม"
   },
   "firstrun_packs_bytes": {
     "message": "ประมาณ {size}"
@@ -5122,5 +5122,89 @@
   },
   "doc_protected_unchanged": {
     "message": "ต้นฉบับเป็นโค้ดหรือสัญลักษณ์ล้วน ไม่มีข้อความให้แปล"
+  },
+  "tts_upgrade_title": {
+    "message": "เสียงอ่านและแพ็กเสียงออฟไลน์"
+  },
+  "tts_device_local_badge": {
+    "message": "เฉพาะอุปกรณ์นี้ · ไม่ซิงก์ข้ามเครื่อง"
+  },
+  "tts_apple_layer_title": {
+    "message": "เสียงระบบ Apple"
+  },
+  "tts_apple_default_badge": {
+    "message": "ค่าเริ่มต้น · 0 MB"
+  },
+  "tts_apple_active_badge": {
+    "message": "กำลังใช้งาน"
+  },
+  "tts_apple_layer_desc": {
+    "message": "ไม่ต้องดาวน์โหลดเพิ่มและไม่จำกัด 5 ภาษา ติดตั้งเสียงระดับ Enhanced หรือ Premium เพื่อความคมชัดและเป็นธรรมชาติยิ่งขึ้น"
+  },
+  "tts_use_apple_btn": {
+    "message": "สลับมาใช้เสียงระบบ Apple"
+  },
+  "tts_tier_premium": {
+    "message": "พรีเมียม"
+  },
+  "tts_tier_enhanced": {
+    "message": "ปรับปรุงแล้ว"
+  },
+  "tts_tier_compact": {
+    "message": "มาตรฐาน · อัปเกรดได้"
+  },
+  "tts_apple_open_mac": {
+    "message": "เปิดการตั้งค่าระบบเพื่ออัปเกรดเสียง ↗"
+  },
+  "tts_apple_opened_hint": {
+    "message": "เปิดการตั้งค่าระบบ › การช่วยการเข้าถึง › เนื้อหาเสียงพูดแล้ว เมื่อดาวน์โหลดเสร็จกลับมาที่แอปจะรีเฟรชอัตโนมัติ"
+  },
+  "tts_apple_open_failed": {
+    "message": "ไม่สามารถเปิดการตั้งค่าระบบอัตโนมัติได้ โปรดไปที่ การตั้งค่าระบบ › การช่วยการเข้าถึง › เนื้อหาเสียงพูด › เสียงระบบ"
+  },
+  "tts_apple_ios_step1": {
+    "message": "1. เปิด การตั้งค่า › การช่วยการเข้าถึง › เนื้อหาเสียงพูด › เสียง"
+  },
+  "tts_apple_ios_step2": {
+    "message": "2. เลือกภาษาแล้วดาวน์โหลดเสียงระดับ Enhanced หรือ Premium จากนั้นกลับมาที่แอปเพื่อใช้งานทันที"
+  },
+  "tts_neural_layer_title": {
+    "message": "เสียงโครงข่ายประสาทออฟไลน์โอเพนซอร์ส (ตัวเลือก)"
+  },
+  "tts_low_ram_guard": {
+    "message": "อุปกรณ์นี้มีหน่วยความจำจำกัด แนะนำให้ใช้เสียงระบบ Apple เพื่อสงวนหน่วยความจำให้การถอดเสียงสด"
+  },
+  "tts_flagship_title": {
+    "message": "Qwen3-TTS 0.6B · รุ่นเรือธง Mac"
+  },
+  "tts_flagship_coming_soon": {
+    "message": "ฮาร์ดแวร์พร้อม · เร็วๆ นี้"
+  },
+  "tts_flagship_desc_ready": {
+    "message": "เสียงประสาท 10 ภาษา Apache-2.0 (~1.88 GB) พร้อม 9 โทนเสียง รันในเครื่องสำหรับ Mac Apple Silicon RAM 16 GB ขึ้นไป"
+  },
+  "tts_flagship_desc_locked": {
+    "message": "ต้องใช้ Mac Apple Silicon, RAM 16 GB ขึ้นไป และ macOS 14+ แนะนำให้ใช้เสียง Apple ระดับพรีเมียมด้านบนหรือแพ็กเบาด้านล่าง"
+  },
+  "tts_pack_kokoro_title": {
+    "message": "Kokoro · แพ็กออฟไลน์จีน-อังกฤษ"
+  },
+  "tts_pack_kokoro_desc": {
+    "message": "โมเดลออฟไลน์ขนาดเบา Apache-2.0 ผสานการตัดคำของระบบเพื่อการออกเสียงภาษาจีนที่แม่นยำขึ้น"
+  },
+  "tts_pack_paradee_title": {
+    "message": "Paradee · แพ็กออฟไลน์ภาษาไทย"
+  },
+  "tts_pack_paradee_desc": {
+    "message": "โมเดลเสียงไทยออฟไลน์ขนาดเบา Apache-2.0 (~7.5 MB) เป็นธรรมชาติและตอบสนองทันที"
+  },
+  "tts_pack_use_btn": {
+    "message": "ตั้งเป็นเสียงปัจจุบัน"
+  },
+  "tts_pack_delete_confirm": {
+    "message": "ลบแพ็กเสียงออฟไลน์นี้ออกจากอุปกรณ์นี้เพื่อเพิ่มพื้นที่ว่างหรือไม่? (ไม่มีผลกับอุปกรณ์อื่น)"
+  },
+  "tts_pack_deleted_toast": {
+    "message": "ลบแพ็กเสียงออฟไลน์และคืนพื้นที่แล้ว"
   }
 }

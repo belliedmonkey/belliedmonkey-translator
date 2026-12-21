@@ -527,27 +527,19 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
       alongside idle TTS engines. Both models download exclusively through our dual-domain
       relays (`api.belliedmonkey.cc` global / `api.belliedmonkey.com` china + `?src=other`)
       with build-pinned SHA-256 verification and zero vendor brand strings in `dist-china/`.
-    - **Amendment — `Kokoro K4b_shrink` Memory Diet, `BML1` Mmap Lexicon & 6 Commercial-Clean EU `Piper 1.5` Voices (`BEL-471` · 待人类领域设计评审 / Pending Human Review):**
-      Extends Rule 10 without adding any binary dependency (`onnxruntime.framework 1.28.2`):
-      1. **Mandatory Darwin ORT Memory Discipline (`Kokoro K4b`):** `OrtSession` MUST run with
-         CPU Arena **enabled** + `DisableMemPattern` + `memory.enable_memory_arena_shrinkage = "cpu:0"`
-         (`DisableCpuMemArena` is explicitly forbidden because Darwin `libmalloc` worsens Peak
-         Footprint by `+93.4 MiB` and slows synthesis `2.59×`). Shipped `kokoro-zh-en` migrates
-         to `K4b` (66 ALBERT `Identity` nodes stripped, `ConvTranspose` WOQ INT8, 2-voice slice,
-         plus zero-copy `BML1` mmap binary lexicon saving `-71.7 MiB` and `8.2×` cold-load time:
-         total assets `168.0 → 85.9 MiB`, long-text `phys_footprint` `875.7 → 502.2 MiB`
-         [`-42.6%`], speed `+18.6%`).
-      2. **6 Commercial-Clean EU `Piper 1.5` Offline Voices (`MIT`, `17.79 MiB` INT8/lang):**
-         registers `de` (`thorsten-medium`), `fr` (`siwis-medium`), `es` (`davefx-medium`),
-         `it` (`paola-medium`), `pt` (`faber-medium`), and `ru` (`dmitri-medium`) under
-         `MT_DEVICE_TTS_MODELS` (`type: 'piper'`, strict Single-Active-TTS-in-RAM + memory-warning
-         eviction invariant). Non-commercial / license-tainted candidates (`KittenTTS 2`,
-         `Supertonic`, `MeloTTS`, `lessac`, `irina`, `upmc`) remain permanently banned.
-      3. **Reserved `Paradee-zh-en` Vocos-lite Slot (`type: 'paradee-vocos'`, gated on v2):**
-         reserves the zero-SineGen Vocos-lite architecture (`19.20 MiB` total assets, `< 80 MiB`
-         Peak Footprint, `161×` RT, Apache-2.0) to eventually supersede `Kokoro K4b` on 4–6 GB
-         iPhones once `BEL-471` v2 closes mixed-reading MER (`≤ 14.8%`) and `+3.2 dB` loudness
-         calibration and passes physical iPhone Jetsam coexistence verification.
+    - **Amendment — `BEL-471 v2` 苹果原生默认 + 音质升级双轨 + Mac / iPad / iPhone 分端管理（2026-12-21 已评审通过 · 用户批准）：**
+      Supersedes the 2026-10-01/10-03 mandatory `device` TTS first-run default and extends Rule 10 across three hardware tiers without adding iOS binary bloat:
+      1. **Apple Native `AVSpeechSynthesizer` (`browser` / `MTSystemSpeech`) Restored as Default:**
+         New App installs default to `ttsEngine = 'browser'` (`0 MB` first-run download, zero 5-slot limit — the 5-slot cap only applied to the retired `SpeechAnalyzer` ASR — `2–5 ms` onset, zero Jetsam). Existing users' explicit `ttsEngine` choices are never overwritten. First-Run Screen 2 (`firstrun-packs`) drops mandatory Kokoro TTS download (`kokoroChecked` defaults to `false`, opt-in only) so first-run downloads lightweight ASR packs only.
+      2. **Real-Time Apple Voice Tier Detection, Foreground Refresh & App Store 2.5.1 Compliance:**
+         `MTSystemSpeech` probes `AVSpeechSynthesisVoice.speechVoices()` per language and emits `systemTiers` (`premium` / `enhanced` / `compact` + voice name) inside `tts-state`; foreground activation (`NSApplication.didBecomeActiveNotification` / `UIApplication.willEnterForegroundNotification`) invalidates the cache and re-emits fresh tiers automatically. macOS provides a 1-click official jump (`x-apple.systempreferences:com.apple.Accessibility-Settings.extension?SpokenContent` via `tts-open-system-voices`); iOS/iPadOS NEVER invokes private `App-Prefs:` URLs (returns `ios_manual_only`) and displays live tier badges + a 2-step system Settings guide.
+      3. **Strict Device-Local Management & Hardware-Tiered Open-Source Neural TTS (`MTHardwareCaps`):**
+         TTS engine tier, voice selection, and installed offline packs live strictly on-device (never cross-device synced).
+         - **Mac Flagship (`platform == "macos" && isAppleSilicon && ramGB >= 16 && macOS >= 14.0`):** reserves/opens `Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit` (Apache-2.0, `1.88 GB`, 10 langs, 9 built-in preset voices, 24 kHz, RTF `0.43–0.49`; 4-bit explicitly forbidden; native Metal via `Blaizzy/mlx-audio-swift` MIT strictly isolated behind `#if os(macOS) && arch(arm64)` + `@available(macOS 14.0, *)`, zero iOS binary impact, 5-min idle unload). Non-qualifying Macs (`<16 GB` / Intel / macOS 13.3) show an honest hardware-gate notice without crashing.
+         - **iPad / iPhone / Standard Mac Lightweight Optional (`onnxruntime.framework`):**
+           (a) `MTKokoroFrontEnd.phonemize` integrates Apple's built-in `NaturalLanguage.NLTokenizer(unit: .word)` (zero binary cost) ahead of per-word CJK lexicon matching to eliminate greedy polyphone misreads (`并重新` → `并(bìng) + 重新(chóng xīn)`);
+           (b) `Kokoro K4b` (`62.4 MB` zip, `BML1` mmap lexicon + Darwin ORT CPU Arena + `DisableMemPattern` + `cpu:0` arena shrinkage + 7-voice `BEL-475` clean pool), Thai `Paradee` (`7.5 MB`), and 6 commercial-clean EU `Piper 1.5` INT8 (`de/fr/es/it/pt/ru`, `MIT`, ~`22 MB`/lang) under strict Single-Active-TTS-in-RAM + `tts-remove` per-pack disk cleanup + iOS `didReceiveMemoryWarningNotification` instant eviction back to Apple Native.
+           (c) Non-commercial / license-tainted candidates (`KittenTTS 2`, `Supertonic`, `MeloTTS`, `CosyVoice3` Emilia, `lessac`, `irina`, `upmc`) remain permanently banned.
 
 11. **On-Device 12-Language Semantic End-of-Turn Controller (`Smart Turn v3.2 BM12`, 2026-12-18 已评审通过 · 用户批准，BEL-415B).**
     The host app's real-time listen / live-subtitles pipeline (`MTDeviceTranscriber` in

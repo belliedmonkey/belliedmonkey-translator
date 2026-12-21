@@ -3950,7 +3950,7 @@
     "message": "Озвучка · {langs}"
   },
   "firstrun_packs_tts_shared_note": {
-    "message": "Один пакет покрывает 中文 и English. Отметка 中文 или English включает его сама"
+    "message": "По умолчанию снято (системные голоса Apple работают сразу); отметьте для загрузки офлайн-пакета"
   },
   "firstrun_packs_bytes": {
     "message": "Около {size}"
@@ -5309,5 +5309,89 @@
   },
   "doc_protected_unchanged": {
     "message": "Исходный блок состоит только из кода или символов"
+  },
+  "tts_upgrade_title": {
+    "message": "Голоса и офлайн-пакеты озвучки"
+  },
+  "tts_device_local_badge": {
+    "message": "Только это устройство · Без синхронизации"
+  },
+  "tts_apple_layer_title": {
+    "message": "Системные голоса Apple"
+  },
+  "tts_apple_default_badge": {
+    "message": "По умолчанию · 0 МБ"
+  },
+  "tts_apple_active_badge": {
+    "message": "Активно"
+  },
+  "tts_apple_layer_desc": {
+    "message": "Без загрузки и без лимита на 5 языков. Установка улучшенных или премиум-голосов заметно повышает четкость."
+  },
+  "tts_use_apple_btn": {
+    "message": "Переключить на голоса Apple"
+  },
+  "tts_tier_premium": {
+    "message": "Премиум"
+  },
+  "tts_tier_enhanced": {
+    "message": "Улучшенный"
+  },
+  "tts_tier_compact": {
+    "message": "Стандарт · Можно улучшить"
+  },
+  "tts_apple_open_mac": {
+    "message": "Улучшить голос в Системных настройках ↗"
+  },
+  "tts_apple_opened_hint": {
+    "message": "Открыт раздел Системные настройки › Универсальный доступ › Устный контент. Вернитесь после загрузки для обновления."
+  },
+  "tts_apple_open_failed": {
+    "message": "Не удалось открыть настройки. Перейдите в Системные настройки › Универсальный доступ › Устный контент › Системный голос."
+  },
+  "tts_apple_ios_step1": {
+    "message": "1. Откройте Настройки › Универсальный доступ › Устный контент › Голоса"
+  },
+  "tts_apple_ios_step2": {
+    "message": "2. Выберите язык, скачайте Улучшенный или Премиум голос и вернитесь в приложение"
+  },
+  "tts_neural_layer_title": {
+    "message": "Открытые офлайн-нейроголоса (по желанию)"
+  },
+  "tts_low_ram_guard": {
+    "message": "На устройстве мало памяти. Рекомендуются системные голоса Apple, чтобы сохранить ОЗУ для распознавания речи."
+  },
+  "tts_flagship_title": {
+    "message": "Qwen3-TTS 0.6B · Флагман для Mac"
+  },
+  "tts_flagship_coming_soon": {
+    "message": "Оборудование готово · Скоро"
+  },
+  "tts_flagship_desc_ready": {
+    "message": "Нейросинтез Apache-2.0 на 10 языков (~1,88 ГБ) с 9 голосами. Работает локально на Mac Apple Silicon с ≥16 ГБ ОЗУ."
+  },
+  "tts_flagship_desc_locked": {
+    "message": "Требуется Mac Apple Silicon, ≥16 ГБ ОЗУ и macOS 14+. Используйте премиум-голоса Apple выше или легкие пакеты ниже."
+  },
+  "tts_pack_kokoro_title": {
+    "message": "Kokoro · Офлайн-пакет китайский/английский"
+  },
+  "tts_pack_kokoro_desc": {
+    "message": "Легкая офлайн-модель Apache-2.0 с системной сегментацией слов для точного китайского произношения."
+  },
+  "tts_pack_paradee_title": {
+    "message": "Paradee · Офлайн-пакет тайского"
+  },
+  "tts_pack_paradee_desc": {
+    "message": "Легкая офлайн-модель тайского языка Apache-2.0 (~7,5 МБ) с естественным звучанием и минимальной задержкой."
+  },
+  "tts_pack_use_btn": {
+    "message": "Использовать этот голос"
+  },
+  "tts_pack_delete_confirm": {
+    "message": "Удалить этот офлайн-пакет озвучки с текущего устройства для освобождения места? (Другие устройства не затронуты)"
+  },
+  "tts_pack_deleted_toast": {
+    "message": "Офлайн-пакет озвучки удален"
   }
 }

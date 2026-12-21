@@ -3950,7 +3950,7 @@
     "message": "읽어 주기 · {langs}"
   },
   "firstrun_packs_tts_shared_note": {
-    "message": "中文 과 English 를 한 팩이 덮습니다. 中文 또는 English 를 고르면 자동으로 포함됩니다"
+    "message": "기본 해제(Apple 시스템 음성 바로 사용 가능); 선택 시 오프라인 신경망 음성 팩을 다운로드합니다"
   },
   "firstrun_packs_bytes": {
     "message": "약 {size}"
@@ -5309,5 +5309,89 @@
   },
   "doc_protected_unchanged": {
     "message": "원문이 순수 코드/기호로만 구성되어 번역할 내용이 없습니다"
+  },
+  "tts_upgrade_title": {
+    "message": "음성 및 오프라인 음성 팩"
+  },
+  "tts_device_local_badge": {
+    "message": "이 기기에만 적용 · 동기화 안 함"
+  },
+  "tts_apple_layer_title": {
+    "message": "Apple 시스템 음성"
+  },
+  "tts_apple_default_badge": {
+    "message": "기본 · 0 MB"
+  },
+  "tts_apple_active_badge": {
+    "message": "사용 중"
+  },
+  "tts_apple_layer_desc": {
+    "message": "추가 용량 없이 5개 언어 제한도 없습니다. 향상된 음성 또는 프리미엄 음성을 설치하면 음질이 크게 좋아집니다."
+  },
+  "tts_use_apple_btn": {
+    "message": "Apple 시스템 음성으로 전환"
+  },
+  "tts_tier_premium": {
+    "message": "프리미엄"
+  },
+  "tts_tier_enhanced": {
+    "message": "향상됨"
+  },
+  "tts_tier_compact": {
+    "message": "기본 · 업그레이드 가능"
+  },
+  "tts_apple_open_mac": {
+    "message": "시스템 설정에서 음질 업그레이드 ↗"
+  },
+  "tts_apple_opened_hint": {
+    "message": "시스템 설정 › 손쉬운 사용 › 콘텐츠 말하기를 열었습니다. 다운로드 후 돌아오면 자동으로 새로고침됩니다."
+  },
+  "tts_apple_open_failed": {
+    "message": "시스템 설정을 자동으로 열지 못했습니다. 시스템 설정 › 손쉬운 사용 › 콘텐츠 말하기 › 시스템 음성으로 이동하세요."
+  },
+  "tts_apple_ios_step1": {
+    "message": "1. 설정 › 손쉬운 사용 › 콘텐츠 말하기 › 음성 열기"
+  },
+  "tts_apple_ios_step2": {
+    "message": "2. 언어를 선택해 향상됨 또는 프리미엄 음성을 다운로드한 뒤 앱으로 돌아오면 자동 적용됩니다"
+  },
+  "tts_neural_layer_title": {
+    "message": "오픈소스 오프라인 신경망 음성(선택)"
+  },
+  "tts_low_ram_guard": {
+    "message": "기기 메모리가 부족합니다. 실시간 전사 메모리 확보를 위해 Apple 시스템 음성을 권장합니다."
+  },
+  "tts_flagship_title": {
+    "message": "Qwen3-TTS 0.6B · Mac 플래그십"
+  },
+  "tts_flagship_coming_soon": {
+    "message": "하드웨어 준비됨 · 곧 출시"
+  },
+  "tts_flagship_desc_ready": {
+    "message": "Apache-2.0 10개 언어 신경망 음성(약 1.88 GB). 9가지 음색을 지원하며 Apple Silicon 16 GB 이상 Mac에서 로컬 실행됩니다."
+  },
+  "tts_flagship_desc_locked": {
+    "message": "Apple Silicon Mac, 16 GB 이상 메모리 및 macOS 14+가 필요합니다. 위 Apple 프리미엄 음성이나 아래 경량 팩을 사용하세요."
+  },
+  "tts_pack_kokoro_title": {
+    "message": "Kokoro · 중·영 오프라인 팩"
+  },
+  "tts_pack_kokoro_desc": {
+    "message": "Apache-2.0 경량 오프라인 모델. 시스템 단어 분절을 적용해 중국어 다음자 발음을 개선했습니다."
+  },
+  "tts_pack_paradee_title": {
+    "message": "Paradee · 태국어 오프라인 팩"
+  },
+  "tts_pack_paradee_desc": {
+    "message": "Apache-2.0 경량 태국어 오프라인 모델(약 7.5 MB). 자연스럽고 빠른 태국어 낭독을 제공합니다."
+  },
+  "tts_pack_use_btn": {
+    "message": "현재 음성으로 설정"
+  },
+  "tts_pack_delete_confirm": {
+    "message": "이 기기에서 오프라인 음성 팩을 삭제하고 저장 공간을 확보할까요? (다른 기기에는 영향 없음)"
+  },
+  "tts_pack_deleted_toast": {
+    "message": "오프라인 음성 팩을 삭제했습니다"
   }
 }

@@ -9,7 +9,7 @@
 //   JS → 原生：stt-probe {locales, senseVoiceModels?, whisperModels?, req?} · stt-assets {locales, senseVoiceModels?, whisperModels?, pack?, req?}
 //             stt-start {locales, vadMs?, vadLevel?, senseVoiceModels?, whisperModels?, preferredPack?, emitPolicy?} · stt-stop · stt-cut
 //             hw-caps · asr-remove {pack}
-//             tts-probe {models} · tts-assets {models} · tts-speak {id, text, lang, rate?} · tts-stop
+//             tts-probe {models} · tts-assets {models} · tts-speak {id, text, lang, rate?} · tts-stop · tts-open-system-voices · tts-remove {pack}
 //             lid-probe {models} · lid-assets {models} · lid-pause · lid-resume
 //             vad-probe {models} · vad-assets {models} · vad-reset {models, req}
 //             turn-probe {models} · turn-assets {models} · se-probe {models} · se-assets {models}
@@ -19,7 +19,7 @@
 //             assets-progress {kind: stt|tts|lid|vad|turn|denoise|doclayout, locale, fraction, state: downloading|installed|failed|missing|unsupported, reason?}
 //             stt-partial {locale, text, conf, seg_id, lane, kind, range_quality, asr_pack}
 //             stt-final {locale, text, conf, t0, t1, range_quality, seg_id, lane, kind, asr_pack}
-//             tts-state {state: ready|assets|failed, langs, reason?} · tts-start {id} · tts-end {id} · tts-failed {id, reason}
+//             tts-state {state: ready|assets|failed, langs, system?, systemLangs?, systemTiers?, ttsCapabilities?, installedPacks?, reason?} · tts-start {id} · tts-end {id} · tts-failed {id, reason} · tts-system-voices-open {ok, reason}
 //             lid-state {state: ready|assets|failed} · vad-state {state: ready|assets|failed, reason?} · vad-reset-done {req}
 //             turn-state {state: ready|assets|failed, reason?} · se-state {state: ready|assets|failed|unsupported, reason?}
 //             doclayout-state {state: ready|assets|failed, reason?} · doclayout-result {req, ok, lines?, blocks?, reason?} · network {kind}
@@ -27,6 +27,11 @@ import WebKit
 import AVFoundation
 import CryptoKit
 import Network
+#if os(macOS)
+import AppKit
+#elseif os(iOS)
+import UIKit
+#endif
 #if canImport(SherpaOnnx)
 import SherpaOnnx
 import SherpaOnnxC
@@ -50,6 +55,15 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
     private let system = MTSystemSpeech()      // 系统语音的原生后端（AVSpeechSynthesizer）：WebKit 只暴露 compact 档，增强/优质只有这里拿得到
     private let netMonitor = NWPathMonitor()
     private var netKind = "unknown"
+    private var fgObserver: NSObjectProtocol?
+    private var lastTtsModels: Any?
+    private var hasProbedTts = false
+
+    deinit {
+        if let obs = fgObserver {
+            NotificationCenter.default.removeObserver(obs)
+        }
+    }
 
     func install(webView: WKWebView) {
         self.webView = webView
@@ -106,6 +120,39 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             self.emit(["type": "network", "kind": kind])
         }
         netMonitor.start(queue: DispatchQueue(label: "mt.speech.network"))
+        // BEL-471 v2：切回前台时自动使系统语音缓存失效并重推最新挡位（用户在系统设置下载完 Enhanced/Premium 后切回即见）。
+        if let oldObs = fgObserver {
+            NotificationCenter.default.removeObserver(oldObs)
+            fgObserver = nil
+        }
+#if os(macOS)
+        fgObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.refreshTtsOnForeground()
+        }
+#elseif os(iOS)
+        fgObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.willEnterForegroundNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.refreshTtsOnForeground()
+        }
+#endif
+    }
+
+    private func refreshTtsOnForeground() {
+        system.invalidateCache()
+        guard hasProbedTts, webView != nil else { return }
+        let modelsPayload = lastTtsModels
+        system.langsAsync { [weak self] langs in
+            guard let self else { return }
+            let tiers = self.system.cachedTiersIfFresh() ?? [:]
+            self.speech.probe(models: modelsPayload, systemLangs: langs, systemTiers: tiers)
+        }
     }
 
     /// wifi / cellular / offline / unknown。只报接口种类，不报地址。
@@ -147,15 +194,25 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
         case "grok-stt-close": grokSttClose(body)
 #endif
         case "tts-probe":
+            hasProbedTts = true
             let modelsPayload = body["models"]
-            if let cached = system.cachedLangsIfFresh() {
-                speech.probe(models: modelsPayload, systemLangs: cached)
+            if modelsPayload != nil { lastTtsModels = modelsPayload }
+            if let cached = system.cachedLangsIfFresh(), let tiers = system.cachedTiersIfFresh() {
+                speech.probe(models: modelsPayload, systemLangs: cached, systemTiers: tiers)
             } else {
                 system.langsAsync { [weak self] langs in
-                    self?.speech.probe(models: modelsPayload, systemLangs: langs)
+                    guard let self else { return }
+                    let tiers = self.system.cachedTiersIfFresh() ?? [:]
+                    self.speech.probe(models: modelsPayload, systemLangs: langs, systemTiers: tiers)
                 }
             }
         case "tts-assets": speech.download(models: body["models"])
+        case "tts-open-system-voices":
+            let res = system.openSystemVoices()
+            emit(["type": "tts-system-voices-open", "ok": res.ok, "reason": res.reason])
+        case "tts-remove":
+            let pack = (body["pack"] as? String) ?? ""
+            ttsRemove(pack: pack)
 #if canImport(SherpaOnnx)
         case "lid-probe":  MTDeviceLid.shared.probe(models: body["models"])
         case "lid-assets": MTDeviceLid.shared.install(models: body["models"])
@@ -249,6 +306,23 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             }
 #endif
             self?.emitHwCaps()
+        }
+    }
+
+    /// BEL-471 v2：设置页一键卸载单个端侧离线朗读包并回传最新 tts-state（仅当前设备生效）。
+    private func ttsRemove(pack: String) {
+        let modelsPayload = lastTtsModels
+        speech.removePack(pack) { [weak self] _ in
+            guard let self else { return }
+            if let cached = self.system.cachedLangsIfFresh(), let tiers = self.system.cachedTiersIfFresh() {
+                self.speech.probe(models: modelsPayload, systemLangs: cached, systemTiers: tiers)
+            } else {
+                self.system.langsAsync { [weak self] langs in
+                    guard let self else { return }
+                    let tiers = self.system.cachedTiersIfFresh() ?? [:]
+                    self.speech.probe(models: modelsPayload, systemLangs: langs, systemTiers: tiers)
+                }
+            }
         }
     }
 
@@ -1687,6 +1761,121 @@ final class MTDeviceSpeech {
     private var playerRate: Double = 0
     private var currentId = ""
     private var cancelled = false
+    private var diskBytesCache: [String: Int64] = [:]
+
+    /// BEL-471 v2：设备本地 TTS 能力分档（Mac 旗舰 Qwen3-TTS 0.6B 严守 Apple Silicon + ≥16 GB + macOS 14+ 门禁）。
+    static func ttsCapabilities() -> [String: Any] {
+        let caps = MTHardwareCaps.current()
+        let osMajor = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+        let supportsFlagship = (caps.platform == "macos" && caps.isAppleSilicon && caps.ramGB >= 16 && osMajor >= 14)
+        let reason: String
+        if supportsFlagship {
+            reason = ""
+        } else if caps.platform != "macos" {
+            reason = "not_macos"
+        } else if !caps.isAppleSilicon {
+            reason = "intel_mac"
+        } else if caps.ramGB < 16 {
+            reason = "ram_below_16gb"
+        } else {
+            reason = "os_below_14"
+        }
+        return [
+            "platform": caps.platform,
+            "ramGB": caps.ramGB,
+            "isAppleSilicon": caps.isAppleSilicon,
+            "tier": caps.tier.rawValue,
+            "osMajor": osMajor,
+            "recommendSystemTts": caps.tier == .legacy,
+            "supportsMacFlagshipTts": supportsFlagship,
+            "macFlagshipReason": reason,
+        ]
+    }
+
+    private func dirDiskBytes(_ dir: URL, dirName: String) -> Int64 {
+        if let hit = diskBytesCache[dirName] { return hit }
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: dir.path) else { return 0 }
+        var total: Int64 = 0
+        if let it = fm.enumerator(at: dir, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey]) {
+            for case let u as URL in it {
+                if let vals = try? u.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+                   vals.isRegularFile == true, let sz = vals.fileSize {
+                    total += Int64(sz)
+                }
+            }
+        }
+        diskBytesCache[dirName] = total
+        return total
+    }
+
+    /// 汇总已知 TTS 模型包的本机安装态与实际磁盘占用（按 dir 去重合并多语共享包，如 kokoro-zh-en）。
+    func installedPacks() -> [[String: Any]] {
+        var byDir: [String: (type: String, langs: Set<String>, installed: Bool)] = [:]
+        for m in models.values {
+            let inst = installed(m)
+            if var cur = byDir[m.dir] {
+                cur.langs.insert(m.lang)
+                cur.installed = cur.installed || inst
+                byDir[m.dir] = cur
+            } else {
+                byDir[m.dir] = (type: m.type, langs: [m.lang], installed: inst)
+            }
+        }
+        var out: [[String: Any]] = []
+        for dir in byDir.keys.sorted() {
+            guard let info = byDir[dir] else { continue }
+            let d = root.appendingPathComponent(dir, isDirectory: true)
+            let bytes: Int64 = info.installed ? dirDiskBytes(d, dirName: dir) : 0
+            out.append([
+                "dir": dir,
+                "type": info.type,
+                "langs": info.langs.sorted(),
+                "installed": info.installed,
+                "bytes": bytes,
+            ])
+        }
+        return out
+    }
+
+    /// 卸载单个端侧离线朗读包：先停播并驱逐常驻内存，再删目录释放空间。
+    func removePack(_ pack: String, completion: @escaping (Bool) -> Void) {
+        guard !pack.isEmpty, !pack.contains("/"), !pack.contains(".."), pack != "." else {
+            DispatchQueue.main.async { completion(false) }
+            return
+        }
+        stop()
+        let targetDir = root.appendingPathComponent(pack, isDirectory: true)
+        let affectedLangs = models.values.filter { $0.dir == pack }.map { $0.lang }
+        queue.async { [weak self] in
+            guard let self else {
+                DispatchQueue.main.async { completion(false) }
+                return
+            }
+#if canImport(SherpaOnnx)
+            self.loaded.removeValue(forKey: pack)
+            for l in affectedLangs { self.loaded.removeValue(forKey: l) }
+#endif
+#if canImport(onnxruntime)
+            MTOrtTtsManager.shared.evict(dirPath: targetDir.path)
+#endif
+            self.diskBytesCache.removeValue(forKey: pack)
+            var removed = true
+            if FileManager.default.fileExists(atPath: targetDir.path) {
+                do {
+                    try FileManager.default.removeItem(at: targetDir)
+                } catch {
+                    removed = false
+                }
+            }
+            DispatchQueue.main.async {
+                for l in affectedLangs {
+                    self.emit?(["type": "assets-progress", "kind": "tts", "locale": l, "fraction": 0, "state": "missing"])
+                }
+                completion(removed)
+            }
+        }
+    }
 
     private var root: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -1736,22 +1925,44 @@ final class MTDeviceSpeech {
             && lexOk
     }
 
-    /// tts-state 同时带系统语音后端的可用语言（`system` / `systemLangs`），JS 的 `browser` 引擎据此决定走原生还是 WebKit。
-    func probe(models v: Any?, systemLangs: [String]) {
+    /// tts-state 同时带系统语音后端的可用语言（`system` / `systemLangs`）、各语种最高音质档（`systemTiers`）、
+    /// 设备 TTS 硬件能力（`ttsCapabilities`）与已装离线包体积（`installedPacks`）。
+    func probe(models v: Any?, systemLangs: [String], systemTiers: [String: [String: String]] = [:]) {
 #if DEBUG
         let _sp = MTPerfSpans.begin("speech.ttsProbe")
         defer { MTPerfSpans.end(_sp) }
 #endif
         let list = parse(v)
         for m in list { models[m.lang] = m }
+        let caps = MTDeviceSpeech.ttsCapabilities()
+        let packs = installedPacks()
 #if canImport(SherpaOnnx)
         let langs = list.filter { installed($0) }.map { $0.lang }
         for m in list {
             emit?(["type": "assets-progress", "kind": "tts", "locale": m.lang, "fraction": installed(m) ? 1 : 0, "state": installed(m) ? "installed" : "missing"])
         }
-        emit?(["type": "tts-state", "state": langs.count == list.count && !list.isEmpty ? "ready" : "assets", "langs": langs, "system": true, "systemLangs": systemLangs])
+        emit?([
+            "type": "tts-state",
+            "state": langs.count == list.count && !list.isEmpty ? "ready" : "assets",
+            "langs": langs,
+            "system": true,
+            "systemLangs": systemLangs,
+            "systemTiers": systemTiers,
+            "ttsCapabilities": caps,
+            "installedPacks": packs,
+        ])
 #else
-        emit?(["type": "tts-state", "state": "failed", "reason": "no-engine", "langs": [], "system": true, "systemLangs": systemLangs])
+        emit?([
+            "type": "tts-state",
+            "state": "failed",
+            "reason": "no-engine",
+            "langs": [],
+            "system": true,
+            "systemLangs": systemLangs,
+            "systemTiers": systemTiers,
+            "ttsCapabilities": caps,
+            "installedPacks": packs,
+        ])
 #endif
     }
 
@@ -1821,10 +2032,17 @@ final class MTDeviceSpeech {
                         return
                     }
                 }
+                self.diskBytesCache.removeValue(forKey: m.dir)
                 emit?(["type": "assets-progress", "kind": "tts", "locale": m.lang, "fraction": 1, "state": "installed"])
             }
             let langs = self.models.values.filter { self.installed($0) }.map { $0.lang }.sorted()
-            self.emit?(["type": "tts-state", "state": "ready", "langs": langs])
+            self.emit?([
+                "type": "tts-state",
+                "state": "ready",
+                "langs": langs,
+                "ttsCapabilities": MTDeviceSpeech.ttsCapabilities(),
+                "installedPacks": self.installedPacks(),
+            ])
         }
     }
 
@@ -2039,17 +2257,65 @@ final class MTSystemSpeech: NSObject {
     private var playerRate: Double = 0
     private let cacheLock = NSLock()
     private var cachedLangs: [String]?
+    private var cachedTiers: [String: [String: String]]?
     private var cachedLangsAt: TimeInterval = 0
     private var langsWaiters: [([String]) -> Void] = []
     private let langsTtl: TimeInterval = 60.0
 
-    private static func computeLangs() -> [String] {
+    private static func tierName(_ v: AVSpeechSynthesisVoice) -> String {
+        switch v.quality {
+        case .premium: return "premium"
+        case .enhanced: return "enhanced"
+        default: return "compact"
+        }
+    }
+
+    private static func voiceScore(_ v: AVSpeechSynthesisVoice, want: String) -> Int {
+        var n = tier(v) * 10
+        let id = v.identifier
+        if id.hasPrefix("com.apple.voice.") || id.contains("ttsbundle") { n += 2 }
+        if id.hasPrefix("com.apple.eloquence.") || id.hasPrefix("com.apple.speech.synthesis.voice.") { n -= 5 }
+        if !want.isEmpty && v.language.lowercased() == want { n += 1 }
+        return n
+    }
+
+    /// 一次遍历枚举系统声音：同时算出可用语言清单 + 各语种当前已装最高档（premium / enhanced / compact）。
+    private static func computeLangsAndTiers() -> ([String], [String: [String: String]]) {
         var seen = Set<String>()
+        var best: [String: (score: Int, voice: AVSpeechSynthesisVoice)] = [:]
         for v in AVSpeechSynthesisVoice.speechVoices() {
             let base = v.language.split(separator: "-").first.map { String($0).lowercased() } ?? ""
-            if !base.isEmpty { seen.insert(base) }
+            guard !base.isEmpty else { continue }
+            seen.insert(base)
+            let sc = voiceScore(v, want: "")
+            if let cur = best[base] {
+                if sc > cur.score { best[base] = (sc, v) }
+            } else {
+                best[base] = (sc, v)
+            }
         }
-        return seen.sorted()
+        var tiers: [String: [String: String]] = [:]
+        for (base, item) in best {
+            tiers[base] = [
+                "tier": tierName(item.voice),
+                "voice": item.voice.name,
+                "identifier": item.voice.identifier,
+                "language": item.voice.language,
+            ]
+        }
+        return (seen.sorted(), tiers)
+    }
+
+    private static func computeLangs() -> [String] {
+        return computeLangsAndTiers().0
+    }
+
+    func invalidateCache() {
+        cacheLock.lock()
+        cachedLangs = nil
+        cachedTiers = nil
+        cachedLangsAt = 0
+        cacheLock.unlock()
     }
 
     func cachedLangsIfFresh() -> [String]? {
@@ -2060,9 +2326,38 @@ final class MTSystemSpeech: NSObject {
         return nil
     }
 
-    /// 后台计算系统语音语言清单并缓存 60s（并发冷探针合并，避免主线程卡顿 80–104ms）。
+    func cachedTiersIfFresh() -> [String: [String: String]]? {
+        let now = ProcessInfo.processInfo.systemUptime
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        if let tiers = cachedTiers, (now - cachedLangsAt) < langsTtl { return tiers }
+        return nil
+    }
+
+    /// BEL-471 v2：macOS 官方一级跳系统「辅助功能 › 阅读与朗读 / 朗读内容」设置（Ventura–Tahoe 实测直达）；
+    /// iOS/iPadOS 严禁私有 App-Prefs:（Guideline 2.5.1），返回 ios_manual_only。
+    func openSystemVoices() -> (ok: Bool, reason: String) {
+#if os(macOS)
+        let candidates = [
+            "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?SpokenContent",
+            "x-apple.systempreferences:com.apple.preference.universalaccess?SpokenContent",
+        ]
+        for raw in candidates {
+            if let url = URL(string: raw), NSWorkspace.shared.open(url) {
+                return (true, "")
+            }
+        }
+        return (false, "open_failed")
+#elseif os(iOS)
+        return (false, "ios_manual_only")
+#else
+        return (false, "unsupported")
+#endif
+    }
+
+    /// 后台计算系统语音语言清单与各语种最高音质档并缓存 60s（并发冷探针合并，避免主线程卡顿 80–104ms）。
     func langsAsync(_ completion: @escaping ([String]) -> Void) {
-        if let cached = cachedLangsIfFresh() {
+        if let cached = cachedLangsIfFresh(), cachedTiersIfFresh() != nil {
             completion(cached)
             return
         }
@@ -2072,11 +2367,12 @@ final class MTSystemSpeech: NSObject {
         cacheLock.unlock()
         guard shouldFetch else { return }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let result = MTSystemSpeech.computeLangs()
+            let (result, tiers) = MTSystemSpeech.computeLangsAndTiers()
             guard let self else { return }
             let now = ProcessInfo.processInfo.systemUptime
             self.cacheLock.lock()
             self.cachedLangs = result
+            self.cachedTiers = tiers
             self.cachedLangsAt = now
             let waiters = self.langsWaiters
             self.langsWaiters.removeAll()
@@ -2090,10 +2386,11 @@ final class MTSystemSpeech: NSObject {
     /// 有声音的语言（小写、去地区），给 JS 判「这个语言原生能不能读」。
     func langs() -> [String] {
         if let cached = cachedLangsIfFresh() { return cached }
-        let result = MTSystemSpeech.computeLangs()
+        let (result, tiers) = MTSystemSpeech.computeLangsAndTiers()
         let now = ProcessInfo.processInfo.systemUptime
         cacheLock.lock()
         cachedLangs = result
+        cachedTiers = tiers
         cachedLangsAt = now
         cacheLock.unlock()
         return result

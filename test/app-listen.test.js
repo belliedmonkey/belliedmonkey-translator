@@ -347,8 +347,8 @@ describe('ListenCore — 回声闸（朗读被自己录回去）', () => {
     const shell = stripComments(read('src/app/shell-model.js'));
     ok(/resolvable = \(id\).*Registry\.ttsEngines\(\)/.test(shell.replace(/\n/g, ' ')),
       'ensureDeviceTts 没有按注册表判「能不能解析」—— 脏 id 会被当成「用户选过」而永不自愈（中泰全哑的根）');
-    ok(/ttsEngine: 'device', ttsApiKey: ''/.test(shell),
-      '自愈重写 device 时没有清掉脏引擎的 key 残留');
+    ok(/ttsEngine: 'browser', ttsApiKey: ''/.test(shell),
+      '自愈重写 browser（苹果系统语音，BEL-471 v2）时没有清掉脏引擎的 key 残留');
     const model = stripComments(read('src/app/listen-model.js'));
     ok(/autoSkip === 'tts' && !ttsHinted/.test(model),
       'autoSpeak 对引擎不可用还是静默跳过 —— #565 六轮「不静默」漏了这一类');

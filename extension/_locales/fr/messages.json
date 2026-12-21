@@ -3950,7 +3950,7 @@
     "message": "Read aloud · {langs}"
   },
   "firstrun_packs_tts_shared_note": {
-    "message": "One pack covers 中文 and English. Checking 中文 or English includes it automatically"
+    "message": "Décoché par défaut (les voix système Apple fonctionnent immédiatement) ; cochez pour télécharger le pack neural hors ligne"
   },
   "firstrun_packs_bytes": {
     "message": "About {size}"
@@ -5309,5 +5309,89 @@
   },
   "doc_protected_unchanged": {
     "message": "Le texte source ne contient que du code ou des symboles"
+  },
+  "tts_upgrade_title": {
+    "message": "Voix et packs vocaux hors ligne"
+  },
+  "tts_device_local_badge": {
+    "message": "Cet appareil uniquement · Non synchronisé"
+  },
+  "tts_apple_layer_title": {
+    "message": "Voix système Apple"
+  },
+  "tts_apple_default_badge": {
+    "message": "Par défaut · 0 Mo"
+  },
+  "tts_apple_active_badge": {
+    "message": "Actif"
+  },
+  "tts_apple_layer_desc": {
+    "message": "Aucun téléchargement et aucune limite de 5 langues. Installer les voix Améliorée ou Premium améliore nettement la clarté."
+  },
+  "tts_use_apple_btn": {
+    "message": "Utiliser les voix système Apple"
+  },
+  "tts_tier_premium": {
+    "message": "Premium"
+  },
+  "tts_tier_enhanced": {
+    "message": "Améliorée"
+  },
+  "tts_tier_compact": {
+    "message": "Standard · Améliorable"
+  },
+  "tts_apple_open_mac": {
+    "message": "Améliorer la voix dans Réglages Système ↗"
+  },
+  "tts_apple_opened_hint": {
+    "message": "Réglages Système › Accessibilité › Contenu énoncé ouvert. Revenez après le téléchargement pour actualiser automatiquement."
+  },
+  "tts_apple_open_failed": {
+    "message": "Impossible d’ouvrir Réglages Système. Ouvrez Réglages Système › Accessibilité › Contenu énoncé › Voix système."
+  },
+  "tts_apple_ios_step1": {
+    "message": "1. Ouvrez Réglages › Accessibilité › Contenu énoncé › Voix"
+  },
+  "tts_apple_ios_step2": {
+    "message": "2. Choisissez une langue, téléchargez une voix Améliorée ou Premium, puis revenez ici"
+  },
+  "tts_neural_layer_title": {
+    "message": "Voix neurales hors ligne open source (optionnel)"
+  },
+  "tts_low_ram_guard": {
+    "message": "Mémoire limitée sur cet appareil. Les voix système Apple sont recommandées pour garder de la RAM libre pour la transcription."
+  },
+  "tts_flagship_title": {
+    "message": "Qwen3-TTS 0.6B · Mac Fleuron"
+  },
+  "tts_flagship_coming_soon": {
+    "message": "Matériel prêt · Bientôt disponible"
+  },
+  "tts_flagship_desc_ready": {
+    "message": "Synthèse neurale 10 langues Apache-2.0 (~1,88 Go) avec 9 voix expressives, exécutée localement sur Mac Apple Silicon ≥16 Go."
+  },
+  "tts_flagship_desc_locked": {
+    "message": "Nécessite un Mac Apple Silicon, 16 Go+ de RAM et macOS 14+. Utilisez les voix Apple Premium ou les packs légers ci-dessous."
+  },
+  "tts_pack_kokoro_title": {
+    "message": "Kokoro · Pack hors ligne chinois-anglais"
+  },
+  "tts_pack_kokoro_desc": {
+    "message": "Modèle léger Apache-2.0 hors ligne avec segmentation système pour une prononciation chinoise plus juste."
+  },
+  "tts_pack_paradee_title": {
+    "message": "Paradee · Pack hors ligne thaï"
+  },
+  "tts_pack_paradee_desc": {
+    "message": "Modèle thaï léger Apache-2.0 (~7,5 Mo), synthèse naturelle à très faible latence."
+  },
+  "tts_pack_use_btn": {
+    "message": "Utiliser cette voix"
+  },
+  "tts_pack_delete_confirm": {
+    "message": "Supprimer ce pack vocal hors ligne de cet appareil pour libérer de l’espace (sans effet sur vos autres appareils) ?"
+  },
+  "tts_pack_deleted_toast": {
+    "message": "Pack vocal hors ligne supprimé"
   }
 }

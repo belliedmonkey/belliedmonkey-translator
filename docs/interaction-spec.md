@@ -1091,6 +1091,22 @@ Governed by [`domain-design.md`](domain-design.md) §2.5 规则 4 / 规则 5 / �
 
 **不做**：按引擎类型分组 + 加「用途」列（画布第 2 页存档）—— 只回应了投诉 ④ 的一半。
 
+### 朗读声音升级与 Mac / iPad / iPhone 分端管理（App 专属 · `BEL-471 v2` · 2026-12-21 已批准 · 方案 A 分层升级卡）
+
+- **默认路径（零下载、零名额限制）**：App 新装默认使用苹果原生系统朗读（`browser` / `MTSystemSpeech`），不覆写老用户的显式引擎选择；首启屏 2（`#firstrun-packs`）取消默认勾选 140 MB 离线朗读包（仅默认下载轻量识别包，离线朗读包改为设置页按需自选）。
+- **分端独立管理**：设置页「朗读与复习」`#sec-langpacks` 内新增本机声音升级卡（`#tts-upgrade-card`，采用已拍板的**方案 A · 分层升级卡**），顶部明确标注「仅当前设备生效 · 不跨设备同步」。
+- **第一层 · 苹果系统音质升级（全端）**：
+  - 实时展示当前已学/常用语言的苹果系统语音最高档位徽章（`优质音质` / `增强音质` / `基础音质` + 人声名），切出下载后返回 App 自动刷新升档。
+  - **宽 · Mac（`≥ 720px` 指针）**：提供一键跳转按钮（`#tts-apple-upgrade-btn`，命中区 `≥ 44pt`），调用官方 `x-apple.systempreferences:com.apple.Accessibility-Settings.extension?SpokenContent` 直达系统设置「辅助功能 › 朗读内容」。
+  - **宽 · iPad（`≥ 720px` 触控）与窄 · iPhone（`< 720px`）**：严禁调用私有 `App-Prefs:` URL（App Store 2.5.1）；展示实时档位徽章 + 2 步系统路径指引（`设置 › 辅助功能 › 朗读内容 › 声音`），回到 App 自动识别升档。
+- **第二层 · 应用内开放离线语音升级（按硬件分档）**：
+  - **Mac 旗舰槽（仅 `platform === 'macos'`）**：`Apple Silicon + ≥16 GB 内存 + macOS 14+` 显示 `Qwen3-TTS 0.6B` 旗舰离线语音卡（`1.88 GB` · 10 语种 · 9 预设音色）；未达门槛的 Mac（`<16 GB` / Intel / macOS 13.3）诚实灰显门槛原因，不隐瞒不崩溃。
+  - **轻量离线语音包（Mac / iPad / iPhone 通用）**：展示各本机离线语音包安装状态、实际磁盘占用、一键下载/启用与一键删除释放空间按钮（命中区 `≥ 44pt`）；`< 6 GB` 内存 iPhone 附诚实内存保护建议（推荐保持苹果原生，不强制封锁）。
+- **三形态响应规则（单一 `720px` 断点）**：
+  - **窄（`< 720px`，iPhone / iPad 分屏 / Mac 缩窗）**：单栏纵向堆叠，主按钮通栏全宽且高度 `≥ 44pt`。
+  - **宽 · iPad（`≥ 720px` 触控）**：双列卡片或同行操作条，零 hover-only 交互，所有可点控件 `≥ 44pt`。
+  - **宽 · Mac（`≥ 720px` 指针，`@media (min-width: 720px) and (hover: hover) and (pointer: fine)`）**：启用悬停边框反馈与 Mac 专属一键系统设置跳转按钮。
+
 ## 系统翻译（iPhone）与快速翻译（Mac）— 2026-09-19（App 专属）
 
 展开见画布 `design/system-translate/`（6 页 35 板；用户 2026-09-19

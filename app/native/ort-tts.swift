@@ -12,6 +12,9 @@
 // 零用户文案纪律：不输出任何面向用户的自然语言，所有失败回落给 MTDeviceSpeech 协议码。
 
 import Foundation
+#if canImport(NaturalLanguage)
+import NaturalLanguage
+#endif
 #if os(iOS)
 import UIKit
 #endif
@@ -967,6 +970,25 @@ final class MTKokoroFrontEnd {
         let totalLatinWords: Int
     }
 
+    /// BEL-471 v2：用系统零体积 `NLTokenizer(unit: .word)` 对连续中文段落做词边界切分，
+    /// 消除纯最长贪心匹配跨词误切多音字（如「并重新」被切为「并重(zhòng)+新」而非「并(bìng)+重新(chóng xīn)」）。
+    static func tokenizeCJKWords(_ text: String) -> [String] {
+        guard !text.isEmpty else { return [] }
+#if canImport(NaturalLanguage)
+        let tokenizer = NLTokenizer(unit: .word)
+        tokenizer.string = text
+        tokenizer.setLanguage(.simplifiedChinese)
+        var words: [String] = []
+        tokenizer.enumerateTokens(in: text.startIndex..<text.endIndex) { range, _ in
+            let w = String(text[range])
+            if !w.isEmpty { words.append(w) }
+            return true
+        }
+        if !words.isEmpty { return words }
+#endif
+        return [text]
+    }
+
     func phonemize(_ text: String, lang: String, maxTokens: Int = 450) -> PhonemizeResult {
         let isZh = (lang == "zh") || MTKokoroTextNormalizer.hasCJK(text)
         let sid = isZh ? 3 : 0
@@ -999,26 +1021,38 @@ final class MTKokoroFrontEnd {
             if MTKokoroFrontEnd.isCJK(ch) {
                 var j = i
                 while j < n && MTKokoroFrontEnd.isCJK(chars[j]) { j += 1 }
-                // Greedy longest-match over zhLex (matches sherpa-onnx jieba/lexicon entries)
-                var p = i
-                while p < j {
-                    var matchedLen = 0
-                    var matchedSyms: [String]? = nil
-                    let lim = min(maxZhLen, j - p)
-                    for l in stride(from: lim, through: 1, by: -1) {
-                        let sub = String(chars[p..<(p + l)])
-                        if let syms = zhLex[sub] {
-                            matchedLen = l
-                            matchedSyms = syms
-                            break
-                        }
-                    }
-                    if let syms = matchedSyms {
-                        let ids = mapSyms(syms)
+                // BEL-471 v2：先经 Apple NaturalLanguage.NLTokenizer 做词切分，再逐词查词典；
+                // 仅对未收录长词在词内回退最长匹配，杜绝跨词贪心把「并重新」误读为「并重+新」。
+                let cjkRun = String(chars[i..<j])
+                let cjkWords = MTKokoroFrontEnd.tokenizeCJKWords(cjkRun)
+                for word in cjkWords {
+                    if let exactSyms = zhLex[word] {
+                        let ids = mapSyms(exactSyms)
                         if !ids.isEmpty { pieces.append((ids, false, false)) }
-                        p += matchedLen
-                    } else {
-                        p += 1
+                        continue
+                    }
+                    let wChars = Array(word)
+                    let wn = wChars.count
+                    var p = 0
+                    while p < wn {
+                        var matchedLen = 0
+                        var matchedSyms: [String]? = nil
+                        let lim = min(maxZhLen, wn - p)
+                        for l in stride(from: lim, through: 1, by: -1) {
+                            let sub = String(wChars[p..<(p + l)])
+                            if let syms = zhLex[sub] {
+                                matchedLen = l
+                                matchedSyms = syms
+                                break
+                            }
+                        }
+                        if let syms = matchedSyms {
+                            let ids = mapSyms(syms)
+                            if !ids.isEmpty { pieces.append((ids, false, false)) }
+                            p += matchedLen
+                        } else {
+                            p += 1
+                        }
                     }
                 }
                 i = j
@@ -1437,6 +1471,14 @@ final class MTOrtTtsManager {
             onChunk(samples)
         }
         return emittedAny
+    }
+
+    /// 释放指定模型目录已驻留的 ONNX Runtime 会话（BEL-471 v2 卸载包时立即归还内存）。
+    func evict(dirPath: String) {
+        lock.lock()
+        if paradee?.dirPath == dirPath { paradee = nil }
+        if kokoro?.dirPath == dirPath { kokoro = nil }
+        lock.unlock()
     }
 
     enum KokoroDirectOutcome {
