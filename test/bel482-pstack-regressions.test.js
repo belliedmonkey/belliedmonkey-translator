@@ -423,7 +423,7 @@ describe('pstack /tdd — 中国版 免费额度 / 跨厂商 / 1.23.4 升级 端
     const rt = createRuntime({
       ownerFix257: true,
       provider: 'deepseek',
-      apiKey: 'sk-deepseek-1234-victim',
+      apiKey: 'sk-deepseek-test-only',
       apiKeyOwner: 'grant',
       apiBaseUrl: '',
       apiModel: 'qwen-plus',
@@ -443,7 +443,7 @@ describe('pstack /tdd — 中国版 免费额度 / 跨厂商 / 1.23.4 升级 端
     eq(await rt.Settings.correctKeyOwners(), true, '首次启动必须治愈 1.23.4 遗留坏态');
     eq(rt.store.apiKeyOwner, '');
     eq(rt.store.apiModel, '');
-    eq(rt.store.apiKey, 'sk-deepseek-1234-victim', '绝不改动用户自带 Key');
+    eq(rt.store.apiKey, 'sk-deepseek-test-only', '绝不改动用户自带 Key');
 
     // 自愈后：实时字幕直接打通 DeepSeek 且不带 qwen-plus（否则 mock DeepSeek 会返回 400）
     await rt.RequestShape.refresh();
