@@ -168,10 +168,15 @@ let tsv = [
     "19\\tดี\\t-1.0",
     "20\\t\\u{2581}كيف\\t-1.0",
     "21\\t\\u{2581}حالك\\t-1.0",
+    "22\\t，\\t-1.0",
+    "23\\t。\\t-1.0",
+    "24\\t我们\\t-1.0",
+    "25\\t开会\\t-1.0",
+    "26\\t\\u{2581}今天\\t-1.0",
 ].joined(separator: "\\n")
 
 let tok = MTPunctTokenizer(tsvContent: tsv)
-check(tok.vocabSize == 22, "vocabSize mismatch: \\(tok.vocabSize)")
+check(tok.vocabSize == 27, "vocabSize mismatch: \\(tok.vocabSize)")
 
 // T1: Abbreviation NO_SPLIT_ABBR must NOT split at Dr., QMARK ends sentence 2, HOLD_INCOMPLETE holds tail
 do {
@@ -236,6 +241,50 @@ check(MTPunctDecoder.defaultEnabledForTier("legacy") == false, "T5 legacy")
 // T6: Conservation check rejects any character mutation
 check(MTPunctDecoder.verifyConservation(raw: "Hello 1.5 world", segments: ["Hello 1.5 world."], tail: "") == true, "T6 valid")
 check(MTPunctDecoder.verifyConservation(raw: "Hello 1.5 world", segments: ["Hello 1.6 world."], tail: "") == false, "T6 mutation must fail")
+
+// T7: SenseVoice ITN already-punctuated ZH text MUST NOT double-insert commas (，，)
+do {
+    let raw = "今天，我们开会"
+    let enc = tok.encode(raw)
+    // <s>, 今天, ，, 我们, 开会, </s>
+    check(enc.inputIds.count == 6, "T7 count \\(enc.inputIds.count)")
+    // Model predicts COMMA on 今天 (right before existing '，') and PERIOD on 开会
+    let labels = [0, 1, 0, 0, 2, 0]
+    let out = MTPunctDecoder.decode(raw: raw, spans: enc.scalarSpans, labels: labels, tailHoldLogit: -2.0, lang: "zh-CN", flush: true)
+    check(out != nil, "T7 decode nil")
+    check(out!.segments == ["今天，我们开会。"], "T7 ITN double-comma leak: \\(out!.segments)")
+    for s in out!.segments {
+        check(!s.contains("，，"), "T7 leaked double comma: \\(s)")
+    }
+}
+
+// T8: SenseVoice ITN already-punctuated period MUST NOT double-insert (。。) or leave stray leading '。'
+do {
+    let raw = "今天很好。我们开会"
+    let enc = tok.encode(raw)
+    // <s>, 今天, 很好, 。, 我们, 开会, </s>
+    check(enc.inputIds.count == 7, "T8 count \\(enc.inputIds.count)")
+    // Model predicts PERIOD on 很好 (right before existing '。') and PERIOD on 开会
+    let labels = [0, 0, 2, 0, 0, 2, 0]
+    let out = MTPunctDecoder.decode(raw: raw, spans: enc.scalarSpans, labels: labels, tailHoldLogit: -2.0, lang: "zh-CN", flush: true)
+    check(out != nil, "T8 decode nil")
+    check(out!.segments == ["今天很好。", "我们开会。"], "T8 ITN period split mismatch: \\(out!.segments)")
+}
+
+// T9: Defensive Rule 15 script guard — Thai scalars MUST NEVER get Western '.' even if lang defaults to 'en' or ''
+do {
+    let raw = "วันนี้ฝนตกพรุ่งนี้ดี"
+    let enc = tok.encode(raw)
+    let labels = [0, 0, 2, 0, 2, 0]
+    for fallbackLang in ["", "en", "auto"] {
+        let out = MTPunctDecoder.decode(raw: raw, spans: enc.scalarSpans, labels: labels, tailHoldLogit: -3.0, lang: fallbackLang, flush: true)
+        check(out != nil, "T9 thai fallback decode nil for \\(fallbackLang)")
+        check(out!.segments == ["วันนี้ฝนตก", "พรุ่งนี้ดี"], "T9 thai fallback segments for \\(fallbackLang): \\(out!.segments)")
+        for s in out!.segments {
+            check(!s.contains(".") && !s.contains(","), "T9 leaked Western punct for \\(fallbackLang): \\(s)")
+        }
+    }
+}
 
 print("MT_PUNCT_SWIFT_OK")
 `;
