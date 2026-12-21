@@ -18,7 +18,7 @@
 
 | 日期 | 评审人 | 范围 | 结论 |
 |---|---|---|---|
-| 2026-12-21（`BEL-477` · **提案 · 待人评审**） | belliedmonkey | **多学习方法论底座 + `M-01` Chunk（语块）学习法完整落地方案（新增 §9.11）**：① 引入本机偏好 `learnMode`（默认 `'srs'` 零改动，可选 `'chunk'`，为未来多人群方法论预留统一扩展点）；② 守住「句子为唯一采集/同步单元、多语种无关、本地免费路径完整」三条红线，以句卡可选子对象 `item.chunk`（`focus/focusDay/scene/cue/examples/updatedAt` LWW，约 `~160 KB/人/年`，不 bump `DB_VERSION`、不碰 `BEL-406` 50 MB `p` 行通道）承载每日 2–3 条防 Burnout 精选与场景锚定；③ §9.2 句子解析升级为 4 类高价值语块（固定搭配/短语/Frame/整句）+ 1–2 条同义替换 + 触发场景，推荐保持 `PROMPT_VERSION=2` 向后兼容零强制重扣费（对比备选独立 `\0chunk` 键）；④ 复用 `LearnTTS` 既有 `rate` 通路提供零重合成成本的 `0.8x` 慢速跟读与 §9.5 播客模式精选/场景连播；⑤ 提供「遮外文」主动回想 + 本地先行「换词套娃造 3 句 & 4 周独白提词墙」+ BYOK 可选自然度简评。含 4 项待裁定（D1–D4）与 3 套三形态可交互原型待拍板。 | **待评审（docs-only 提案 + scratch 原型，代码未动）** —— 见 §9.11 / §12；Linear `BEL-476` / `BEL-477` |
+| 2026-12-21（`BEL-477`） | belliedmonkey | **多学习方法论底座 + `M-01` Chunk（语块）学习法完整落地方案（新增 §9.11）**：① 引入本机偏好 `learnMode`（**D1 裁定：默认即为 `'chunk'` 语块模式**，保留顶栏/设置一键切回标准 `'srs'`，老用户 `sched`/`skills` 零损，为未来多人群方法论预留统一扩展点）；② 守住「句子为唯一采集/同步单元、多语种无关、本地免费路径完整」三条红线，以句卡可选子对象 `item.chunk`（`focus/focusDay/scene/cue/examples/updatedAt` LWW，**D2 裁定：随云端 `c` 行与 `.mtlearn` 同步**，约 `~160 KB/人/年`，不 bump `DB_VERSION`、不碰 `BEL-406` 50 MB `p` 行通道）承载每日 2–3 条防 Burnout 精选与场景锚定；③ §9.2 句子解析升级为 4 类高价值语块（固定搭配/短语/Frame/整句）+ 1–2 条同义替换 + 触发场景，**D3 裁定：方案 A1**（保持 `PROMPT_VERSION=2` 向后兼容零强制重扣费 + 可选手动刷新）；④ 复用 `LearnTTS` 既有 `rate` 通路提供零重合成成本的 `0.8x` 慢速跟读与 §9.5 播客模式精选/场景连播；⑤ **D4 裁定**：App 端离线 ASR 就绪时允许纯本机转写微输出造句（零音频离端），扩展端打字 + 本机录音回听；⑥ **交互方向拍板**：采用「今日精练（采集流 30 秒挑今日 2–3 句 + 单卡沉浸闭环）+ 场景库与电台（场景手账 + 播客连播 + 遮外文 + 4 周独白墙）」双子视图。 | **已评审通过（2026-12-21，用户拍板 D1–D4 与双子视图交互方向）** —— 进入 `BEL-478`~`BEL-481` 实施 |
 | 2026-12-18（`BEL-415B` Wave 1.4B Smart Turn BM12 上线） | belliedmonkey | **端侧全 12 语语义轮次检测控制器（`MT_DEVICE_SMART_TURN`：`smart-turn-v3.2-bm12.int8.onnx`，`9.80 MB`，`BSD-2-Clause`）**（用户 2026-12-18 批准 `domain-design.md` §2.4 Rule 11 + 端侧实装 + 上线）：复用已静态链接的 `onnxruntime.framework`（零新二进制），在 `app/native/smart-turn.swift` 实现 `Accelerate/cblas_sgemm` 精确 Whisper 80-mel 特征（强制 `do_normalize=True` + `tail=0ms`）与异步后台推理（Apple Silicon 2 线程 `~23 ms`），叠挂于 `MTUtteranceFinalizer` 之上（零改动 `BEL-408` 逐字节锁）：`Silero VAD v5` `250 ms` 静默处触发一次判别，完句（`p >= 0.50`）提前收口省约 `350 ms`，句中犹豫（`p < 0.50`）延窗至 `1,000 ms`（`1,250 ms` 总静默）防误切 `badCut`，绝不越过 `7 s` 软/`12 s` 硬上限，缺包/卸载/iOS 内存告警/能量兜底零回退回落 `BEL-408` 标准行为。`FLEURS test` 12/12 语全面胜出（clean AUC `0.821→0.969`、`vol38 0.731→0.924`、泰语 `0.713→0.953`），7/7 真语音全胜；不阻塞听译启动。 | **已评审通过（2026-12-18，用户批准）** —— 三源镜像（GH `device-models-3` / HF / ModelScope）与双域中继（`api.belliedmonkey.cc` + `api.belliedmonkey.com` + `hosted` PR #27）已现网部署并完成 4/4 Range 206 回读 |
 | 2026-12-18（`BEL-414` Wave 1.3 离线 TTS 升级） | belliedmonkey | **商用干净离线泰语 TTS（`MakHam Paradee 7.50 MB`，Apache-2.0，替代禁商用 `CC-BY-NC` `vits-mms-tha`）+ 原生直推 `OrtSession` 单句修复版 `Kokoro-zh-en`（零新增下载，M4 MER `34.95% → 9.29%`）**（用户 2026-12-18 批准 `domain-design.md` §2.4 Rule 10 + 实装 + 上线）：① 复用已静态链接的 `onnxruntime.framework`（`import onnxruntime`，零新二进制），在 `app/native/ort-tts.swift` 提供轻量直推引擎同时服务 `Paradee` 泰语（62,112 词条 DP Viterbi G2P + 泰语数字/货币/时间/叠词规范化，24 kHz、RTF `0.028–0.035`、`< 30 MB` RAM、20 句压力集 0 OOV）与单句 `Kokoro-zh-en`（修 `sid=3 zf_001` 中文女声、`sid=0` 纯英文、零依赖前端 TN、单句不拆段消除开头汉字 0.8s 电流噪、词典优先 + 屈折/复合词回退消除 `\U+025a` 丢音，`M4` 混读 MER `59.72% → 12.50%`、`tts-tr-num-en-01` `20.0% → 0.0%`）；② `SherpaOnnxC` 回退路径同步热修 `sid`、挂 `phone/date/number-zh.fst` 与 `en-gb`；③ `MT_DEVICE_TTS_MODELS` 泰语条目换为 `paradee-thai-int8-bel414-v1.zip`（`7,868,020 B`，`sha256: 4ff5f453...`），延续 `SYS-4` 单 Kokoro 驻留与 iOS 内存告警释放。 | **已评审通过（2026-12-18，用户批准）** —— 三源镜像与双域中继（`api.belliedmonkey.cc` + `api.belliedmonkey.com` 含 `?src=other`）已于客户端合入前现网部署并完成 Range 206 回读 |
 | 2026-12-18（`BEL-415` Wave 1.4A VAD 晋升） | belliedmonkey | **端侧 VAD 默认权重升级：`silero_vad.onnx`（v4 `644 KB`）→ `silero_vad_v5.onnx`（v5 `2.21 MB`，MIT）**（用户 2026-12-18 批准直替晋升）：新文件名 `silero_vad_v5.onnx`（`2,313,101 B`，`sha256: 6b99cbfd...`）彻底隔离 `bt_model_sources` 旧表行，保留现网旧 `silero_vad.onnx` 供老客户端兼容；`e1-sensevoice.swift` 与 `e1-whisper.swift` 优先读 v5 并平滑回退 v4。Apple Silicon 原生 `SherpaOnnxC 1.13.8` 14 轨道实测：10 语音工况平均 F1 `79.30% → 93.58%`（`+14.28pp`），`vol38 +15.7pp`、`vol28 +44.1pp`、`pink_5db +8.2pp`、`babble_10db +13.4pp`，纯静音/`-20 dB` 粉噪 FAR `0.0%`，`RTF 0.00305`；下游 12 轮 `SenseVoice v4` 消除 `vol58/vol38` 轮次黏连（`7/6 → 12/12`）并将 `vol28` MER 腰斩（`25.16% → 12.58%`）。 | **已评审通过（2026-12-18，用户批准）** —— 三源镜像与双域中继（`api.belliedmonkey.cc` + `api.belliedmonkey.com` 含 `?src=other`）已于客户端合入前现网部署并完成 `verify-model-urls --range` 22/22 通过 |
@@ -4547,10 +4547,10 @@ CLI 的卡片，反之亦然。
 `learn/chunk.js` 往返，调度 / 采集纯逻辑。新增 verification-spec 矩阵第 11 行（CLI）与一条
 `npm run test:cli` 端到端（默认 mock fetch）。
 
-## 9.11 多学习方法论底座与 Chunk（语块）学习法（M-01，2026-12-21，提案 · 待人评审）
+## 9.11 多学习方法论底座与 Chunk（语块）学习法（M-01，2026-12-21，已评审通过）
 
-> **状态**：`BEL-477` 领域设计提案（docs-only），配合 3 套三形态可交互原型提交人工评审；评审签字与原型拍板前不动任何生产代码。
-> 下游实施追踪：`BEL-476`（父 Epic）→ `BEL-478`（免费本地基座）/ `BEL-479`（声音绑定）/ `BEL-480`（BYOK 解析与微输出）/ `BEL-481`（全端音画验收）。
+> **状态**：已于 2026-12-21 获用户评审通过（锁死 D1–D4 与「今日精练 + 场景库与电台」双子视图交互方向）。
+> 实施追踪：`BEL-476`（父 Epic）→ `BEL-478`（免费本地基座）/ `BEL-479`（声音绑定）/ `BEL-480`（BYOK 解析与微输出）/ `BEL-481`（全端音画验收）。
 
 ### 9.11.1 为什么增加「方法论层」而不是另起一套学习库
 
@@ -4569,7 +4569,7 @@ CLI 的卡片，反之亦然。
 
 ### 9.11.3 数据模型、存储与同步契约
 
-- **方法论模式偏好 `learnMode`（本机配置，不同步）**：`'srs'`（默认值，老用户零感知、既有复习体验一字不动）| `'chunk'`（预留后续方法论枚举）。切换瞬时可逆，不迁移或破坏任何既有复习调度（`sched` / `skills` 照常保留）。
+- **方法论模式偏好 `learnMode`（本机配置，不同步）**：`'chunk'`（**默认，2026-12-21 用户裁定 D1**）| `'srs'`（随时一键切回既有标准全量 SRS，老用户既有 `sched` / `skills` 零损；预留后续方法论枚举）。切换瞬时可逆，不迁移或破坏任何既有复习调度。
 - **句卡轻量语块标注 `item.chunk`（可选子对象）**：只在用户主动加入精选、归场景或写触发画面/造句的少数句卡上存在，普通自动采集卡不写该字段（零膨胀）：
 
   ```js
@@ -4622,14 +4622,15 @@ CLI 的卡片，反之亦然。
 - 严格遵循唯一断点 `@media (min-width: 720px)` 覆盖 **窄（`<720px` iPhone/分屏）· 宽 iPad（`≥720px` 触控无 hover）· 宽 Mac（`≥720px` 指针）** 三形态，所有触控命中区 `≥ 44×44px`，深浅配色过 WCAG AA。
 - 隐私与遥测：本节零新增隐私 Gate（不新增数据去向、不改遥测白名单、无音频离端）；App 端若按 D4 启用本机离线 ASR 转写微输出，复用既有 Gate H 披露口径。中国版与国际版保持同一功能集（`AGENTS.md` 规则 10），零禁用品牌串过 `china-gate`。
 
-### 9.11.8 待人工拍板的 4 处领域决策（`BEL-477` 评审清单）
+### 9.11.8 领域裁定记录（2026-12-21 用户拍板）
 
-| 编号 | 决策点 | 推荐选项 | 备选选项 |
-|---|---|---|---|
-| **D1** | 默认学习模式 | 存量与新用户默认维持 `srs`，在复习页顶栏与设置提供一键切换 `Chunk 语块`（零惊扰、随时可逆） | 新用户首进复习面弹出「标准复习 vs Chunk 语块」二选一 |
-| **D2** | `item.chunk` 是否进跨设备同步 | **同步**（`updatedAt` LWW 随 `c` 行与 `.mtlearn` 走，约 `~160 KB/人/年`，手机与电脑场景/造句一致） | v1 仅存本机 IDB 不同步，后续版本再评估同步 |
-| **D3** | §9.2 语块解析缓存策略 | **方案 A1**（保 `PROMPT_VERSION=2`、新卡一次调用同出 `chunks[]`、老缓存零作废 + 可选手动刷新） | **方案 A2**（独立 `itemId+'\0chunk'` 键，完全解耦但同卡最多 2 次调用） |
-| **D4** | 本地微输出录音是否接 App 本机离线 ASR 转写 | **App 端在离线 ASR 就绪时允许纯本机转写**（零音频离端，直接落字进 `examples[]` 或送 BYOK 简评）；扩展端保持打字 + 本地录音回听（永不用浏览器 `SpeechRecognition`） | v1 两端微输出均只做打字 + 本地录音回听，不接转写 |
+| 编号 | 决策点 | 最终裁定 |
+|---|---|---|
+| **D1** | 默认学习模式 | **默认即为 `chunk`（语块模式）**；顶栏/设置保留一键切回标准 `srs`，老用户 `sched`/`skills` 零损 |
+| **D2** | `item.chunk` 是否进跨设备同步 | **同步**（`updatedAt` LWW 随 `c` 行与 `.mtlearn` 走，约 `~160 KB/人/年`，不碰 `BEL-406` `p` 行通道） |
+| **D3** | §9.2 语块解析缓存策略 | **方案 A1**（保 `PROMPT_VERSION=2`、新卡一次调用同出 `chunks[]`、老缓存零作废 + 可选手动刷新） |
+| **D4** | 本地微输出录音是否接 App 本机离线 ASR 转写 | **App 端在离线 ASR 就绪时允许纯本机转写**（零音频离端，直接落字进 `examples[]` 或送 BYOK 简评）；扩展端保持打字 + 本地录音回听（永不用浏览器 `SpeechRecognition`） |
+| **UX** | 主交互架构（三形态） | **「今日精练（采集流 30 秒挑今日 2–3 句 + 单卡沉浸闭环）+ 场景库与电台（场景手账 + 播客连播 + 遮外文 + 4 周独白墙）」**双子视图，严守 `@media (min-width: 720px)` 三形态与不增顶层 `<section>` |
 
 ## 10. Privacy statement changes — a release gate, not a follow-up
 
