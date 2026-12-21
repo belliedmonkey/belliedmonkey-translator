@@ -147,3 +147,15 @@ handle /models/qwen3-tts-06b-8bit-bel471-v1.zip {
 		header_up X-Real-IP {http.request.remote.host}
 	}
 }
+
+handle /models/punct-12lang-6l-v2-int8-bel472.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}
+
+handle /models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel473-v51.zip {
+	reverse_proxy bt-models:8000 {
+		header_up X-Real-IP {http.request.remote.host}
+	}
+}

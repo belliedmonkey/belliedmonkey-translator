@@ -13,16 +13,18 @@
 //             lid-probe {models} · lid-assets {models} · lid-pause · lid-resume
 //             vad-probe {models} · vad-assets {models} · vad-reset {models, req}
 //             turn-probe {models} · turn-assets {models} · se-probe {models} · se-assets {models}
-//             doclayout-probe {models} · doclayout-assets {models} · doclayout-analyze {req, dataUri, lines?} · network
+//             doclayout-probe {models} · doclayout-assets {models} · doclayout-analyze {req, dataUri, lines?}
+//             punct-probe {models} · punct-assets {models} · punct-segment {req, text, lang?, flush?} · network
 //   原生 → JS：stt-state {state: ready|unsupported|failed|ended, reason?, assets?, supported?, hwCaps?, req?}
 //             hw-caps {platform, ramGB, tier, isAppleSilicon, availableDiskBytes?, packDiskBytes?}
-//             assets-progress {kind: stt|tts|lid|vad|turn|denoise|doclayout, locale, fraction, state: downloading|installed|failed|missing|unsupported, reason?}
+//             assets-progress {kind: stt|tts|lid|vad|turn|denoise|doclayout|punct, locale, fraction, state: downloading|installed|failed|missing|unsupported, reason?}
 //             stt-partial {locale, text, conf, seg_id, lane, kind, range_quality, asr_pack}
 //             stt-final {locale, text, conf, t0, t1, range_quality, seg_id, lane, kind, asr_pack}
 //             tts-state {state: ready|assets|failed, langs, system?, systemLangs?, systemTiers?, ttsCapabilities?, installedPacks?, reason?} · tts-start {id} · tts-end {id} · tts-failed {id, reason} · tts-system-voices-open {ok, reason}
 //             lid-state {state: ready|assets|failed} · vad-state {state: ready|assets|failed, reason?} · vad-reset-done {req}
 //             turn-state {state: ready|assets|failed, reason?} · se-state {state: ready|assets|failed|unsupported, reason?}
-//             doclayout-state {state: ready|assets|failed, reason?} · doclayout-result {req, ok, lines?, blocks?, reason?} · network {kind}
+//             doclayout-state {state: ready|assets|failed, reason?} · doclayout-result {req, ok, lines?, blocks?, reason?}
+//             punct-state {state: ready|assets|failed|evicted, reason?} · punct-result {req, ok, segments?, tail?, holdTail?, tailHoldProb?, elapsedMs?, reason?} · network {kind}
 import WebKit
 import AVFoundation
 import CryptoKit
@@ -106,10 +108,20 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             if let r = reason, !r.isEmpty { msg["reason"] = r }
             self?.emit(msg)
         }
+        MTDevicePunct.shared.emitState = { [weak self] state, reason in
+            var msg: [String: Any] = ["type": "punct-state", "state": state]
+            if let r = reason, !r.isEmpty { msg["reason"] = r }
+            self?.emit(msg)
+        }
+        MTDevicePunct.shared.emitProgress = { [weak self] frac, state, reason in
+            var msg: [String: Any] = ["type": "assets-progress", "kind": "punct", "locale": "punct", "fraction": frac, "state": state]
+            if let r = reason, !r.isEmpty { msg["reason"] = r }
+            self?.emit(msg)
+        }
         // BEL-455：后台异步回收残留 .staging-* 临时目录及 7 天以上过期 Background Assets 收件箱，不阻塞主线程。
         DispatchQueue.global(qos: .utility).async {
             let appSup = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            let roots = ["mt-tts", "mt-lid", "mt-vad", "mt-smart-turn", "mt-denoise", "mt-doclayout", "mt-sensevoice", "mt-whisper", "mt-parakeet", "mt-qwen3-asr", "mt-asr-packs"]
+            let roots = ["mt-tts", "mt-lid", "mt-vad", "mt-smart-turn", "mt-denoise", "mt-doclayout", "mt-punct", "mt-sensevoice", "mt-whisper", "mt-parakeet", "mt-qwen3-asr", "mt-asr-packs"]
                 .map { appSup.appendingPathComponent($0, isDirectory: true) }
             MTStoragePreflight.gcOrphanStaging(in: roots)
             if let inbox = MTModelPreload.baInboxDirectory(appGroupId: MTVaultNames.group) {
@@ -263,6 +275,17 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             let dataUri = (body["dataUri"] as? String) ?? ""
             let ocrLines = (body["lines"] as? [[String: Any]]) ?? []
             MTDeviceDocLayout.shared.analyzeDataUrl(req: req, dataUrl: dataUri, ocrLines: ocrLines) { [weak self] res in
+                self?.emit(res)
+            }
+        // BEL-472：端侧 12+1 语流式标点与边界切分器（零字符改写，不可用时回落 streamCutter）。
+        case "punct-probe":  MTDevicePunct.shared.probe(models: body["models"])
+        case "punct-assets": MTDevicePunct.shared.install(models: body["models"])
+        case "punct-segment":
+            let req = (body["req"] as? String) ?? ""
+            let text = (body["text"] as? String) ?? ""
+            let lang = (body["lang"] as? String) ?? "en"
+            let flush = (body["flush"] as? Bool) ?? false
+            MTDevicePunct.shared.segment(req: req, text: text, lang: lang, flush: flush) { [weak self] res in
                 self?.emit(res)
             }
         case "network":    emit(["type": "network", "kind": netKind])

@@ -631,4 +631,41 @@ function mtDeviceDocLayoutFor(flavor) {
   });
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_KOKORO_PACK, MT_DEVICE_TTS_MODELS, MT_DEVICE_TTS_EU_MODELS, MT_MAC_FLAGSHIP_TTS_MODEL, mtDeviceTtsModelsFor, mtDeviceTtsEuModelsFor, mtMacFlagshipTtsFor, mtDeviceTtsAllModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor, MT_DEVICE_DENOISE, mtDeviceDenoiseFor, MT_DEVICE_DOCLAYOUT, mtDeviceDocLayoutFor };
+// ── BEL-472：端侧 12+1 语流式标点与边界切分器 v2（domain-design §2.4 Rule 15 + §2.9 Rule 5）──
+// 纯本机离线（$0，文字不离开设备；MIT 6L-H384 INT8 ONNX + 42k vocab.tsv，零字符改写硬不变量）。
+// D2 硬件分档：high_spec (≥8 GB) / desktop_pro 默认启用，standard (6 GB) 留开关且内存告警立即逐出回落 streamCutter。
+// hostedReady: false 锁定至三路镜像上线与双域 302 中继回读通过后再解锁。
+var MT_DEVICE_PUNCT = {
+  kind: 'punct',
+  dir: 'punct-12lang-v2',
+  model: 'punct_12lang_6l_v2_int8.onnx',
+  vocab: 'vocab.tsv',
+  tauHold: 0.26,
+  hostedReady: false,
+  defaultTiers: ['high_spec', 'desktop_pro'],
+  files: [{
+    path: 'punct-12lang-6l-v2-int8-bel472.zip',
+    size: 23063395,
+    sha256: 'a819db02a701a50fbef9e941e1c90830f408264e9775847a50afc5d7b7b332d9',
+    url: {
+      global: MT_MODEL_RELAY_GLOBAL + 'punct-12lang-6l-v2-int8-bel472.zip',
+      china: MT_MODEL_RELAY + 'punct-12lang-6l-v2-int8-bel472.zip',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'punct-12lang-6l-v2-int8-bel472.zip?src=other',
+      china: MT_MODEL_RELAY + 'punct-12lang-6l-v2-int8-bel472.zip?src=other',
+    },
+  }],
+};
+
+function mtDevicePunctFor(flavor) {
+  const f = flavor === 'china' ? 'china' : 'global';
+  return Object.assign({}, MT_DEVICE_PUNCT, {
+    files: MT_DEVICE_PUNCT.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
+  });
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_KOKORO_PACK, MT_DEVICE_TTS_MODELS, MT_DEVICE_TTS_EU_MODELS, MT_MAC_FLAGSHIP_TTS_MODEL, mtDeviceTtsModelsFor, mtDeviceTtsEuModelsFor, mtMacFlagshipTtsFor, mtDeviceTtsAllModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor, MT_DEVICE_DENOISE, mtDeviceDenoiseFor, MT_DEVICE_DOCLAYOUT, mtDeviceDocLayoutFor, MT_DEVICE_PUNCT, mtDevicePunctFor };
