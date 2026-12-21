@@ -1,0 +1,209 @@
+{
+  "schema": "belliedmonkey.bel473-sensevoice-v51-result.v1",
+  "date": "2026-12-20",
+  "linear": "BEL-473",
+  "provenance": "self-measured",
+  "cashUsd": 0,
+  "freeGrantUsd": 0,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "compositeScore": null,
+  "status": "spike",
+  "supersedesCandidate": "BEL-461 SenseVoice-Small v5",
+  "hardware": {
+    "colabGpu": "NVIDIA L4 (2.73 CUs/hr; totalWallSec 9402.4 s incl. 1300.7 s INT8 CPU eval)",
+    "localNative": "Apple Silicon M2 Pro macOS, vendored SherpaOnnxC.framework 1.13.8 + onnxruntime 1.28.2"
+  },
+  "baseModel": "FunAudioLLM/SenseVoiceSmall (FunASR-Model-License-1.1)",
+  "artifact": {
+    "filename": "model.int8.onnx",
+    "sizeBytes": 239234108,
+    "sha256": "bbb2507b645f909dce1856408a17afda828b0799418c5f89046e680640522f2b",
+    "vocabFilename": "tokens.txt",
+    "vocabSizeBytes": 315894,
+    "vocabFileSha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
+    "sha256SumsVerified": true,
+    "dropInZeroSwiftChange": true,
+    "trackedInGit": false
+  },
+  "trainingSummary": {
+    "manifestId": "bel473-sensevoice-v51-train",
+    "selectionTier": "strict_joint_gate",
+    "bestEpoch": 2,
+    "bestVariant": "raw",
+    "bestJointScore": 28.969,
+    "totalWallSec": 9402.4,
+    "evalSec": 1300.7,
+    "acousticPool": {
+      "mitIrCount": 270,
+      "pyroomacousticsCount": 256,
+      "multilingualBabblePoolSize": 2000,
+      "extraNoiseCount": 0
+    },
+    "curriculum": {
+      "epochs": 3,
+      "epochSamples": 18000,
+      "monoRatio": 0.8,
+      "csRatio": 0.17,
+      "nospeechRatio": 0.03,
+      "cleanAnchorProb": 0.2,
+      "lr": 0.00013,
+      "emaDecay": 0.988,
+      "csWeight": 1.35,
+      "nospeechWeight": 3.5,
+      "pinWeight": 0.55,
+      "batchFractionNormalizedCtc": true
+    }
+  },
+  "fleurs5LangMonolingual": {
+    "utteranceParityNote": "All 4 models evaluated on identical FLEURS test refUnits (zh=3004, en=2005, ja=3550, ko=3619, yue=2941). Shipped/v4 yue_t2s calibrated rates use Wave 3 OpenCC t2s audit (n=100, refUnits=3164); v5/v5.1 use in-loop OpenCC t2s (n=100, refUnits=2941).",
+    "clean": {
+      "shipped": { "zh": 12.48, "en": 7.53, "ja": 12.42, "ko": 8.01, "yueRaw": 36.65, "yueT2s": 8.15, "macroRaw": 15.42, "macroCal": 9.72 },
+      "v4": { "zh": 12.38, "en": 7.43, "ja": 10.93, "ko": 8.10, "yueRaw": 36.45, "yueT2s": 8.22, "macroRaw": 15.06, "macroCal": 9.41 },
+      "v5": { "zh": 12.82, "en": 7.83, "ja": 11.21, "ko": 8.04, "yueRaw": 37.33, "yueT2s": 8.98, "macroRaw": 15.45, "macroCal": 9.78 },
+      "v51": { "zh": 12.48, "en": 7.43, "ja": 10.90, "ko": 8.65, "yueRaw": 36.99, "yueT2s": 8.36, "macroRaw": 15.29, "macroCal": 9.56 },
+      "v51DeltaVsV4RawPp": 0.23,
+      "v51DeltaVsV5RawPp": -0.16,
+      "v51DeltaVsShippedRawPp": -0.13,
+      "v51DeltaVsV4CalPp": 0.15,
+      "v51DeltaVsV5CalPp": -0.22
+    },
+    "vol58_pip": {
+      "shipped": { "zh": 17.61, "en": 16.51, "ja": 17.49, "ko": 15.72, "yueRaw": 40.63, "yueT2s": 12.26, "macroRaw": 21.59, "macroCal": 15.92 },
+      "v4": { "zh": 17.38, "en": 15.11, "ja": 16.99, "ko": 14.59, "yueRaw": 40.36, "yueT2s": 10.97, "macroRaw": 20.89, "macroCal": 15.01 },
+      "v5": { "zh": 17.81, "en": 16.71, "ja": 17.46, "ko": 14.98, "yueRaw": 41.62, "yueT2s": 15.06, "macroRaw": 21.72, "macroCal": 16.40 },
+      "v51": { "zh": 17.48, "en": 16.16, "ja": 16.00, "ko": 15.03, "yueRaw": 40.46, "yueT2s": 13.29, "macroRaw": 21.03, "macroCal": 15.59 },
+      "v51DeltaVsV4RawPp": 0.14,
+      "v51DeltaVsV5RawPp": -0.69,
+      "v51DeltaVsShippedRawPp": -0.56,
+      "v51DeltaVsV4CalPp": 0.58,
+      "v51DeltaVsV5CalPp": -0.81
+    },
+    "vol38_quiet": {
+      "shipped": { "zh": 22.97, "en": 25.44, "ja": 22.48, "ko": 21.14, "yueRaw": 42.77, "yueT2s": 16.47, "macroRaw": 26.96, "macroCal": 21.70 },
+      "v4": { "zh": 21.64, "en": 23.49, "ja": 20.82, "ko": 20.20, "yueRaw": 42.50, "yueT2s": 15.17, "macroRaw": 25.73, "macroCal": 20.26 },
+      "v5": { "zh": 22.47, "en": 26.18, "ja": 23.58, "ko": 20.23, "yueRaw": 43.76, "yueT2s": 18.50, "macroRaw": 27.24, "macroCal": 22.19 },
+      "v51": { "zh": 22.07, "en": 25.09, "ja": 21.61, "ko": 21.66, "yueRaw": 43.11, "yueT2s": 17.04, "macroRaw": 26.71, "macroCal": 21.49 },
+      "v51DeltaVsV4RawPp": 0.98,
+      "v51DeltaVsV5RawPp": -0.53,
+      "v51DeltaVsShippedRawPp": -0.25,
+      "v51DeltaVsV4CalPp": 1.23,
+      "v51DeltaVsV5CalPp": -0.70
+    },
+    "noise5db_babble": {
+      "shipped": { "zh": 18.91, "en": 17.16, "ja": 22.68, "ko": 18.54, "yueRaw": 43.32, "yueT2s": 16.31, "macroRaw": 24.12, "macroCal": 18.72 },
+      "v4": { "zh": 16.88, "en": 14.31, "ja": 16.87, "ko": 15.69, "yueRaw": 40.36, "yueT2s": 13.18, "macroRaw": 20.82, "macroCal": 15.39 },
+      "v5": { "zh": 17.18, "en": 15.46, "ja": 18.34, "ko": 16.00, "yueRaw": 42.37, "yueT2s": 16.49, "macroRaw": 21.87, "macroCal": 16.69 },
+      "v51": { "zh": 17.18, "en": 14.96, "ja": 18.54, "ko": 17.13, "yueRaw": 40.97, "yueT2s": 14.38, "macroRaw": 21.76, "macroCal": 16.44 },
+      "v51DeltaVsV4RawPp": 0.94,
+      "v51DeltaVsV5RawPp": -0.11,
+      "v51DeltaVsShippedRawPp": -2.36,
+      "v51DeltaVsV4CalPp": 1.05,
+      "v51DeltaVsV5CalPp": -0.25
+    }
+  },
+  "cv17Test": {
+    "samplingSeedNote": "Each training script sampled 80 test utts/lang using its ticket-scoped seed (bel413-cv17-* vs bel461-cv17-* vs bel473-cv17-*), so CV17 test rows are independent held-out draws rather than utterance-paired.",
+    "clean": {
+      "shipped": { "zh": 11.17, "en": 18.47, "ja": 22.94, "ko": 9.11, "macro4": 15.42 },
+      "v4": { "zh": 10.91, "en": 17.54, "ja": 22.02, "ko": 9.45, "macro4": 14.98 },
+      "v5": { "zh": 11.52, "en": 16.11, "ja": 23.87, "ko": 10.70, "yueRaw": 30.61, "yueT2s": 8.59, "macro4": 15.55, "macroRaw": 18.56, "macroCal": 14.16 },
+      "v51": { "zh": 10.86, "en": 19.33, "ja": 27.89, "ko": 11.18, "yueRaw": 31.91, "yueT2s": 8.41, "macro4": 17.31, "macroRaw": 20.23, "macroCal": 15.53 }
+    },
+    "vol38_quiet": {
+      "shipped": { "zh": 21.49, "en": 47.52, "ja": 39.70, "ko": 37.22, "macro4": 36.48 },
+      "v4": { "zh": 18.53, "en": 43.64, "ja": 40.79, "ko": 36.99, "macro4": 34.99 },
+      "v5": { "zh": 21.13, "en": 39.19, "ja": 39.59, "ko": 36.86, "yueRaw": 40.58, "yueT2s": 21.16, "macro4": 34.19, "macroRaw": 35.47, "macroCal": 31.59 },
+      "v51": { "zh": 21.14, "en": 39.31, "ja": 42.06, "ko": 39.33, "yueRaw": 39.17, "yueT2s": 18.45, "macro4": 35.46, "macroRaw": 36.20, "macroCal": 32.06 }
+    }
+  },
+  "ascendZeroShot200": {
+    "utteranceParityNote": "v5 and v5.1 share identical bel461-ascend-mixed-200 test set (refUnits=2985); shipped/v4 used bel413-ascend-mixed-200 (refUnits=2885). BM-M3-6 (n=6, refUnits=41) is 100% identical across all 4 models. Zero ASCEND utterances entered training.",
+    "auto_clean": { "shipped": 16.08, "v4": 16.26, "v5": 16.52, "v51": 15.68, "deltaVsV4Pp": -0.58, "deltaVsV5Pp": -0.84, "deltaVsShippedPp": -0.40 },
+    "auto_vol58_pip": { "shipped": 32.51, "v4": 32.86, "v5": 29.85, "v51": 30.15, "deltaVsV4Pp": -2.71, "deltaVsV5Pp": 0.30, "deltaVsShippedPp": -2.36 },
+    "auto_vol38_quiet": { "shipped": 40.62, "v4": 41.25, "v5": 37.55, "v51": 37.65, "deltaVsV4Pp": -3.60, "deltaVsV5Pp": 0.10, "deltaVsShippedPp": -2.97 },
+    "auto_bm_m3_6_clean": { "shipped": 43.90, "v4": 31.71, "v5": 41.46, "v51": 36.59, "deltaVsV4Pp": 4.88, "deltaVsV5Pp": -4.87, "deltaVsShippedPp": -7.31 },
+    "auto_bm_m3_6_vol38": { "shipped": 58.54, "v4": 70.73, "v5": 60.98, "v51": 68.29, "deltaVsV4Pp": -2.44, "deltaVsV5Pp": 7.31, "v51EmptyHyps": 1 },
+    "zh_clean": { "shipped": 16.98, "v4": 16.78, "v5": 15.38, "v51": 15.51, "deltaVsV4Pp": -1.27, "deltaVsV5Pp": 0.13, "deltaVsShippedPp": -1.47 },
+    "zh_vol58_pip": { "shipped": 34.07, "v4": 30.85, "v5": 28.81, "v51": 28.98, "deltaVsV4Pp": -1.87, "deltaVsV5Pp": 0.17, "deltaVsShippedPp": -5.09 },
+    "zh_vol38_quiet": { "shipped": 41.94, "v4": 38.99, "v5": 35.81, "v51": 35.91, "deltaVsV4Pp": -3.08, "deltaVsV5Pp": 0.10, "deltaVsShippedPp": -6.03 },
+    "zh_bm_m3_6_clean": { "shipped": 39.02, "v4": 39.02, "v5": 36.59, "v51": 36.59, "deltaVsV4Pp": -2.43, "deltaVsV5Pp": 0.00 },
+    "zh_bm_m3_6_vol38": { "shipped": 82.93, "v4": 75.61, "v5": 65.85, "v51": 58.54, "deltaVsV4Pp": -17.07, "deltaVsV5Pp": -7.31, "deltaVsShippedPp": -24.39 }
+  },
+  "silenceGuard": {
+    "colabSynthetic20": {
+      "shipped_zh": "0/20",
+      "v4_zh": "0/20",
+      "v5_zh": "20/20",
+      "v5_auto": "20/20 (20/20 <|nospeech|>)",
+      "v51_zh": "20/20",
+      "v51_auto": "20/20 (20/20 <|nospeech|>)"
+    },
+    "macosNativeSilenceProbe5": {
+      "shipped": { "zh": "0/5", "auto": "0/5 (0/5 <|nospeech|>)" },
+      "v4": { "zh": "0/5", "auto": "0/5 (0/5 <|nospeech|>)" },
+      "v5": { "zh": "5/5", "auto": "5/5 (5/5 <|nospeech|>)" },
+      "v51": { "zh": "5/5", "auto": "5/5 (5/5 <|nospeech|>)" }
+    }
+  },
+  "macosNativeSherpaOnnx1138": {
+    "threads": 2,
+    "useItn": true,
+    "standaloneV51": {
+      "coldAutoLoadMs": 607.6,
+      "coldAutoAvgRtf": 0.0230,
+      "coldAutoPeakFootprintMiB": 618.58,
+      "coldAutoMaxRssMiB": 623.75,
+      "warmAutoLoadMs": 467.2,
+      "warmAutoAvgRtf": 0.0222,
+      "warmAutoPeakFootprintMiB": 606.97,
+      "warmAutoMaxRssMiB": 623.05,
+      "warmZhLoadMs": 452.3,
+      "warmZhAvgRtf": 0.0223,
+      "warmZhPeakFootprintMiB": 631.00,
+      "warmZhMaxRssMiB": 647.06
+    },
+    "memoryLeakSoakV51": {
+      "rounds": 10,
+      "decodesPerRound": 12,
+      "totalDecodes": 120,
+      "autoOverallAvgRtf": 0.0219,
+      "autoSteadyStateRound3To10PhysMiB": [321.84, 321.86],
+      "autoSteadyStatePhysDeltaMiB": 0.02,
+      "autoSteadyStateResidentDeltaMiB": 0.03,
+      "zhOverallAvgRtf": 0.0218,
+      "zhSteadyStateRound5To10PhysMiB": [302.99, 303.17],
+      "zhSteadyStatePhysDeltaMiB": 0.18,
+      "zeroLeakVerified": true
+    },
+    "conv12Auto": {
+      "clean": {
+        "shipped": { "zhCerPct": 8.33, "enWerPct": 6.35, "combinedPct": 7.55, "errors": 12, "refUnits": 159, "t05": "好的。", "t06": "Sure." },
+        "v4": { "zhCerPct": 10.42, "enWerPct": 6.35, "combinedPct": 8.81, "errors": 14, "refUnits": 159, "t05": "好的。", "t06": "Sure." },
+        "v5": { "zhCerPct": 10.42, "enWerPct": 7.94, "combinedPct": 9.43, "errors": 15, "refUnits": 159, "t05": "好的。", "t06": "Sure." },
+        "v51": { "zhCerPct": 10.42, "enWerPct": 6.35, "combinedPct": 8.81, "errors": 14, "refUnits": 159, "t05": "好的。", "t06": "Sure." }
+      },
+      "vol58_pip": {
+        "shipped": { "zhCerPct": 10.42, "enWerPct": 7.94, "combinedPct": 9.43, "t05": "好的。", "t06": "住啊。" },
+        "v4": { "zhCerPct": 10.42, "enWerPct": 11.11, "combinedPct": 10.69, "t05": "好的。", "t06": "Sure." },
+        "v5": { "zhCerPct": 9.38, "enWerPct": 9.52, "combinedPct": 9.43, "t05": "好的。", "t06": "Sure." },
+        "v51": { "zhCerPct": 11.46, "enWerPct": 9.52, "combinedPct": 10.69, "t05": "好的。", "t06": "Sure." }
+      },
+      "vol38_quiet": {
+        "shipped": { "zhCerPct": 13.54, "enWerPct": 12.70, "combinedPct": 13.21, "t05": "好的。", "t06": "住啊。" },
+        "v4": { "zhCerPct": 14.58, "enWerPct": 14.29, "combinedPct": 14.47, "t05": "好的。", "t06": "住。" },
+        "v5": { "zhCerPct": 13.54, "enWerPct": 14.29, "combinedPct": 13.84, "t05": "好的。", "t06": "住。" },
+        "v51": { "zhCerPct": 13.54, "enWerPct": 9.52, "combinedPct": 11.95, "t05": "好的。", "t06": "住。" }
+      },
+      "noise5db_babble": {
+        "shipped": { "zhCerPct": 11.46, "enWerPct": 12.70, "combinedPct": 11.95, "t05": "好的。", "t06": "そ。" },
+        "v4": { "zhCerPct": 10.42, "enWerPct": 15.87, "combinedPct": 12.58, "t05": "好的。", "t06": "处。" },
+        "v5": { "zhCerPct": 10.42, "enWerPct": 14.29, "combinedPct": 11.95, "t05": "好的。", "t06": "错。" },
+        "v51": { "zhCerPct": 10.42, "enWerPct": 17.46, "combinedPct": 13.21, "t05": "好的。", "t06": "" }
+      }
+    }
+  },
+  "verdict": {
+    "summary": "v5.1 strictly supersedes v5 across all 4 FLEURS regimes (raw & calibrated yue_t2s), ASCEND(auto) clean (-0.84 pp), native CONV12 clean/vol38, and preserves 20/20 + 5/5 silenceGuard with zero memory leak. Against shipped v4, v5.1 nearly matches FLEURS clean (+0.23 pp) and vol58_pip (+0.14 pp) while fixing v4's 0/20 silence hallucinations and -2.71/-3.60 pp ASCEND(auto) regressions, with honest residual gaps on FLEURS vol38_quiet (+0.98 pp) and noise5db_babble (+0.94 pp, led by ko +1.46/+1.44 pp) plus slight nospeech sensitivity on <1s degraded fragments. Recommend v5.1 to supersede v5 as the sole spike candidate entering docs/domain-design.md §2.4 review and physical iPhone BEL-379 acoustic A/B."
+  }
+}

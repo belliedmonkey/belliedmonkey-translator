@@ -1,0 +1,55 @@
+{
+  "schema": "belliedmonkey.experiment-manifest.v1",
+  "id": "bel473-sensevoice-v51-20261220",
+  "date": "2026-12-20",
+  "linear": "BEL-473",
+  "provenance": "self-measured",
+  "cashUsd": 0,
+  "freeGrantUsd": 0,
+  "cashApiCostUsd": 0,
+  "freeCreditSpendUsd": 0,
+  "semanticHumanReview": 0,
+  "qualityPass": false,
+  "compositeScore": null,
+  "licenseManifests": [
+    {
+      "path": "eval/colab/manifests/bel473-sensevoice-v51-train.json",
+      "id": "bel473-sensevoice-v51-train",
+      "target": "commercial_shippable",
+      "gate": "PASS (python3 eval/colab/check_license.py)"
+    },
+    {
+      "path": "eval/colab/manifests/bel461-ascend-eval.json",
+      "id": "bel461-ascend-eval",
+      "target": "research_eval_only",
+      "gate": "PASS (python3 eval/colab/check_license.py)"
+    }
+  ],
+  "modelArtifacts": {
+    "sensevoice_v51_int8": {
+      "filename": "model.int8.onnx",
+      "sizeBytes": 239234108,
+      "sha256": "bbb2507b645f909dce1856408a17afda828b0799418c5f89046e680640522f2b",
+      "vocabFilename": "tokens.txt",
+      "vocabSizeBytes": 315894,
+      "vocabFileSha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
+      "license": "FunASR-Model-License-1.1 (commercially-clean fine-tune; BEL-473)",
+      "target": "commercial_shippable",
+      "status": "spike",
+      "trackedInGit": false
+    }
+  },
+  "scripts": [
+    "eval/colab/bel461/train_sensevoice_v51_colab.py",
+    "eval/colab/sensevoice_asr/verify_macos_sherpa.swift"
+  ],
+  "reproduction": [
+    "python3 eval/colab/check_license.py eval/colab/manifests/bel473-sensevoice-v51-train.json",
+    "python3 eval/colab/bel461/train_sensevoice_v51_colab.py --out-dir ./out_bel473_sv_v51 --epochs 3 --epoch-samples 18000",
+    "(cd .local/out_v51/exported_v51 && shasum -a 256 -c SHA256SUMS)"
+  ],
+  "artifacts": [
+    "REPORT.md",
+    "result.json"
+  ]
+}

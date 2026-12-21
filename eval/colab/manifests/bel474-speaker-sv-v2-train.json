@@ -1,0 +1,56 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel474-speaker-sv-v2-train",
+  "linear": "BEL-474",
+  "mode": "train",
+  "target": "commercial_shippable",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "base_models": [
+    {
+      "name": "3D-Speaker CAM++ zh_en_advanced (iic/speech_campplus_sv_zh_en_16k-common_advanced, campplus_cn_en_common.pt)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    }
+  ],
+  "datasets": [
+    {
+      "name": "OpenSLR LibriSpeech train-clean-100 & train-clean-360 (openslr/librispeech_asr HF parquet; strictly speaker-disjoint from test-clean and dev-clean)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "OpenSLR LibriSpeech dev-clean (openslr/librispeech_asr HF parquet; validation-only split strictly speaker-disjoint from train and test-clean)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "Mozilla Common Voice 17.0 zh-CN train & dev (fsicoli/common_voice_17_0; strictly client_id-disjoint from zh-CN test)",
+      "license": "CC0-1.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "MIT Acoustical Reverberation Scene Statistics Survey (davidscripka/MIT_environmental_impulse_responses 16 kHz real room impulse responses)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "pyroomacoustics (LCAV/pyroomacoustics parametric shoebox RIR synthesis fallback & augmentation)",
+      "license": "MIT",
+      "source_type": "open_public"
+    },
+    {
+      "name": "Dynamic 2-5 Speaker Multilingual Babble (on-the-fly additive mix strictly from commercial-clean LibriSpeech & Common Voice 17.0 training speakers)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    }
+  ],
+  "reward_models": [],
+  "teachers": [
+    {
+      "name": "3D-Speaker CAM++ zh_en_advanced (frozen 3.0s clean-audio self-teacher for multi-crop 3.0s/1.5s cross-view cosine & relational Gram distillation)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    }
+  ]
+}

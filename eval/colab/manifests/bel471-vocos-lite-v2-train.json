@@ -1,0 +1,41 @@
+{
+  "schema": "belliedmonkey.colab-run-manifest.v1",
+  "id": "bel471-vocos-lite-v2-train",
+  "linear": "BEL-471",
+  "mode": "train",
+  "target": "commercial_shippable",
+  "china_compatible": true,
+  "contains_user_data": false,
+  "base_models": [
+    {
+      "name": "BelliedMonkey Paradee-Vocos-Lite v2 (zero-SineGen 80 Hz ConvNeXt1D + analytical Hann-windowed iSTFT student architecture, ~11.7M params, <=15 MiB INT8 ONNX, baked per-voice loudness calibration & 0.95 peak-safety limiter)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    }
+  ],
+  "teachers": [
+    {
+      "name": "hexgrad/Kokoro-82M-v1.1-zh (frozen zh/en bilingual teacher, voices af_maple + zf_001, PyTorch KModel via Python 3.13 misaki-free shim)",
+      "license": "Apache-2.0",
+      "source_type": "open_public"
+    }
+  ],
+  "datasets": [
+    {
+      "name": "FLEURS (google/fleurs cmn_hans_cn and en_us train splits only; dev/test and model-tts-public-v1.json strictly excluded)",
+      "license": "CC-BY-4.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "Common Voice 17 (fsicoli/common_voice_17_0 zh-CN and en train transcripts only; dev/test strictly excluded)",
+      "license": "CC0-1.0",
+      "source_type": "open_public"
+    },
+    {
+      "name": "BelliedMonkey v2 deterministic CC0-1.0 high-density zh-en code-switching, CamelCase, acronym, numeric, currency, scientific unit, and bilingual clause-switch prompts (1,850+ zh-en mixed + 250 en numeric; brand-free; strictly disjoint from model-tts-public-v1.json via exact and n-gram shingle anti-leakage gate)",
+      "license": "CC0-1.0",
+      "source_type": "synthetic_deterministic"
+    }
+  ],
+  "reward_models": []
+}
