@@ -889,36 +889,26 @@ export default function SettingsView() {
     const seq = ++ttsPreviewSeqRef.current;
     const isFlagship = packDir === 'qwen3-tts-06b';
     const voice = String(ttsFlagshipVoice || 'Vivian');
-    const samples = {
-      zh: '请先保存文件，并重新打开系统设置。',
-      en: 'Hello, this is what your local voice sounds like.',
-      ja: 'こんにちは、ローカル音声のテスト再生です。',
-      ko: '안녕하세요, 로컬 음성 테스트입니다.',
-      th: 'สวัสดีครับ ยินดีต้อนรับสู่การทดสอบเสียงออฟไลน์',
-      de: 'Guten Tag, schön Sie heute zu sehen.',
-      fr: "Bonjour, ravi de vous rencontrer aujourd'hui.",
-      es: 'Hola, qué gusto escucharte hoy.',
-      it: 'Buongiorno, felice di sentirti oggi.',
-      pt: 'Olá, que bom ouvir você hoje.',
-      ru: 'Добрый день, рад вас сегодня слышать.',
+    const locMap = {
+      zh: 'zh_CN', en: 'en', ja: 'ja', ko: 'ko', th: 'th',
+      de: 'de', fr: 'fr', es: 'es', pt: 'pt_BR', ru: 'ru',
+    };
+    const msgTable = (typeof window !== 'undefined' && window.MT_I18N_MESSAGES) || {};
+    const sampleFor = (code) => {
+      const loc = locMap[code];
+      const hit = loc && msgTable[loc] && msgTable[loc].tts_test_sample;
+      if (hit) return String(hit);
+      if (code === 'it') return 'Buongiorno, felice di sentirti oggi.';
+      return t('tts_test_sample', 'This is what your review cards will sound like.');
     };
     let sampleLang = (Array.isArray(langs) && langs[0]) || 'zh';
-    let sampleText = samples[sampleLang] || samples.en;
     if (isFlagship) {
-      if (voice === 'Ryan' || voice === 'Aiden') {
-        sampleLang = 'en';
-        sampleText = samples.en;
-      } else if (voice === 'Ono_Anna') {
-        sampleLang = 'ja';
-        sampleText = samples.ja;
-      } else if (voice === 'Sohee') {
-        sampleLang = 'ko';
-        sampleText = samples.ko;
-      } else {
-        sampleLang = 'zh';
-        sampleText = '你好，我是大肚猴翻译本地旗舰语音。';
-      }
+      if (voice === 'Ryan' || voice === 'Aiden') sampleLang = 'en';
+      else if (voice === 'Ono_Anna') sampleLang = 'ja';
+      else if (voice === 'Sohee') sampleLang = 'ko';
+      else sampleLang = 'zh';
     }
+    const sampleText = sampleFor(sampleLang);
     const prevCfg = Object.assign({}, LearnTTS.config);
     setTtsPreviewPack(packDir);
     setTtsPreviewPhase('synth');
