@@ -606,6 +606,8 @@ const BLOCKS = [
   { name: 'mt-smart-turn', src: 'smart-turn.swift', label: 'smart turn 12lang eot' },
   // BEL-470：端侧双分支流式语音降噪（GTCRN-2x C=32 v2，607 KB MIT，OA alpha=0.75 仅喂 VAD + Smart Turn）。
   { name: 'mt-denoise-gtcrn', src: 'denoise-gtcrn.swift', label: 'denoise gtcrn dual-branch' },
+  // BEL-474：端侧低音量说话人声纹分离与本机自声抑制（CAM++ v2 INT8，opt-in，易失 RAM 聚类 + 排除云备份自声纹）。
+  { name: 'mt-speaker-sv', src: 'speaker-sv.swift', label: 'speaker verification campplus v2' },
   // BEL-19 E1 SenseVoice VAD（SPEC-E1）：RecognizerFactory + B1 臂；紧跟 speech-bridge。
   { name: 'mt-e1-sensevoice', src: 'e1-sensevoice.swift', label: 'e1 sensevoice vad' },
   // BEL-413 Wave 1.2B Pack B Whisper 12-Lang（domain-design §2.4 Rule 9/12）：与其它离线 ASR 互斥驻留内存。

@@ -181,6 +181,13 @@
       "default": { "china": "cn", "global": "intl" },
       "other": { "china": "intl", "global": "cn" },
       "response": "302"
+    },
+    "campplus-zh-en-lowvol-v2-int8-bel474.zip": {
+      "kind": "speaker",
+      "handle": "/models/campplus-zh-en-lowvol-v2-int8-bel474.zip",
+      "default": { "china": "cn", "global": "intl" },
+      "other": { "china": "intl", "global": "cn" },
+      "response": "302"
     }
   }
 }

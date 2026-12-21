@@ -118,10 +118,23 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             if let r = reason, !r.isEmpty { msg["reason"] = r }
             self?.emit(msg)
         }
+        MTDeviceSpeaker.shared.emitState = { [weak self] state, reason, hasSelf in
+            var msg: [String: Any] = ["type": "speaker-state", "state": state, "hasSelf": hasSelf]
+            if let r = reason, !r.isEmpty { msg["reason"] = r }
+            self?.emit(msg)
+        }
+        MTDeviceSpeaker.shared.emitProgress = { [weak self] frac, state, reason in
+            var msg: [String: Any] = ["type": "assets-progress", "kind": "speaker", "locale": "speaker", "fraction": frac, "state": state]
+            if let r = reason, !r.isEmpty { msg["reason"] = r }
+            self?.emit(msg)
+        }
+        MTDeviceSpeaker.shared.emitEnroll = { [weak self] res in
+            self?.emit(res)
+        }
         // BEL-455：后台异步回收残留 .staging-* 临时目录及 7 天以上过期 Background Assets 收件箱，不阻塞主线程。
         DispatchQueue.global(qos: .utility).async {
             let appSup = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            let roots = ["mt-tts", "mt-lid", "mt-vad", "mt-smart-turn", "mt-denoise", "mt-doclayout", "mt-punct", "mt-sensevoice", "mt-whisper", "mt-parakeet", "mt-qwen3-asr", "mt-asr-packs"]
+            let roots = ["mt-tts", "mt-lid", "mt-vad", "mt-smart-turn", "mt-denoise", "mt-doclayout", "mt-punct", "mt-speaker", "mt-sensevoice", "mt-whisper", "mt-parakeet", "mt-qwen3-asr", "mt-asr-packs"]
                 .map { appSup.appendingPathComponent($0, isDirectory: true) }
             MTStoragePreflight.gcOrphanStaging(in: roots)
             if let inbox = MTModelPreload.baInboxDirectory(appGroupId: MTVaultNames.group) {
@@ -288,6 +301,17 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             MTDevicePunct.shared.segment(req: req, text: text, lang: lang, flush: flush) { [weak self] res in
                 self?.emit(res)
             }
+        // BEL-474：端侧说话人声纹分离与 opt-in 本机自声抑制（CAM++ v2，默认关闭，易失 RAM 聚类）。
+        case "speaker-probe":  MTDeviceSpeaker.shared.probe(models: body["models"])
+        case "speaker-assets": MTDeviceSpeaker.shared.install(models: body["models"])
+        case "speaker-config":
+            let on = (body["enabled"] as? Bool) ?? false
+            let sup = (body["selfSuppression"] as? Bool) ?? false
+            MTDeviceSpeaker.shared.configure(enabled: on, selfSuppression: sup)
+        case "speaker-enroll-start":  MTDeviceSpeaker.shared.startEnroll()
+        case "speaker-enroll-cancel": MTDeviceSpeaker.shared.cancelEnroll()
+        case "speaker-clear-self":    MTDeviceSpeaker.shared.clearSelfVoiceprint()
+        case "speaker-reset":         MTDeviceSpeaker.shared.resetSession()
         case "network":    emit(["type": "network", "kind": netKind])
         case "tts-speak":  if (body["backend"] as? String) == "system" { system.speak(body) } else { speech.speak(body) }
         case "tts-stop":   speech.stop(); system.stop()

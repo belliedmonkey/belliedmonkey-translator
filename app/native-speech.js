@@ -9,9 +9,9 @@ var NativeSpeech = (() => {
   const CHANNEL = 'mtSpeech';
 
   const PROTOCOL = {
-    toNative: ['stt-probe', 'stt-assets', 'hw-caps', 'asr-remove', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'tts-open-system-voices', 'tts-remove', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'vad-reset', 'turn-probe', 'turn-assets', 'se-probe', 'se-assets', 'doclayout-probe', 'doclayout-assets', 'doclayout-analyze', 'punct-probe', 'punct-assets', 'punct-segment', 'network',
+    toNative: ['stt-probe', 'stt-assets', 'hw-caps', 'asr-remove', 'stt-start', 'stt-stop', 'tts-probe', 'tts-assets', 'tts-speak', 'tts-stop', 'tts-open-system-voices', 'tts-remove', 'lid-probe', 'lid-assets', 'vad-probe', 'vad-assets', 'vad-reset', 'turn-probe', 'turn-assets', 'se-probe', 'se-assets', 'doclayout-probe', 'doclayout-assets', 'doclayout-analyze', 'punct-probe', 'punct-assets', 'punct-segment', 'speaker-probe', 'speaker-assets', 'speaker-config', 'speaker-enroll-start', 'speaker-enroll-cancel', 'speaker-clear-self', 'speaker-reset', 'network',
       'grok-stt-open', 'grok-stt-pcm', 'grok-stt-cut', 'grok-stt-close'],
-    fromNative: ['stt-state', 'hw-caps', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'tts-system-voices-open', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'vad-reset-done', 'turn-state', 'se-state', 'doclayout-state', 'doclayout-result', 'punct-state', 'punct-result', 'network',
+    fromNative: ['stt-state', 'hw-caps', 'assets-progress', 'stt-partial', 'stt-final', 'tts-state', 'tts-start', 'tts-end', 'tts-failed', 'tts-system-voices-open', 'lid-state', 'lid-result', 'lid-live', 'lid-trace', 'lid-paused', 'vad-state', 'vad-reset-done', 'turn-state', 'se-state', 'doclayout-state', 'doclayout-result', 'punct-state', 'punct-result', 'speaker-state', 'speaker-enroll-result', 'network',
       'grok-stt-event'],
   };
 
@@ -113,6 +113,10 @@ var NativeSpeech = (() => {
   let punctWaiters = [];
   const punctSegmentWaiters = new Map();
   let punctReqSeq = 0;
+  // BEL-474：端侧说话人声纹分离与 opt-in 自声抑制（CAM++ v2 INT8，易失 RAM 聚类）。
+  let speakerProbe = { ok: false, reason: 'no-bridge', hasSelf: false };
+  let speakerWaiters = [];
+  const speakerEnrollListeners = [];
   let netKind = 'unknown';
   let netWaiters = [];
   const netListeners = [];
@@ -273,6 +277,25 @@ var NativeSpeech = (() => {
           elapsedMs: typeof msg.elapsedMs === 'number' ? msg.elapsedMs : 0,
         });
       }
+      return;
+    }
+    if (t === 'speaker-state') {
+      speakerProbe = {
+        ok: msg.state === 'ready',
+        reason: msg.state === 'ready' ? '' : String(msg.reason || msg.state || 'assets'),
+        hasSelf: !!msg.hasSelf,
+      };
+      wake(speakerWaiters, speakerProbe);
+      return;
+    }
+    if (t === 'speaker-enroll-result') {
+      const ev = {
+        state: String(msg.state || ''),
+        ok: !!msg.ok,
+        hasSelf: !!msg.hasSelf,
+      };
+      speakerProbe = Object.assign({}, speakerProbe, { hasSelf: ev.hasSelf });
+      for (const fn of speakerEnrollListeners) { try { fn(ev); } catch (_) {} }
       return;
     }
     if (t === 'lid-result' || t === 'lid-live') {
@@ -650,6 +673,51 @@ var NativeSpeech = (() => {
     });
   }
   function docLayoutResult() { return docLayoutProbe; }
+
+  // ── 端侧说话人声纹分离与 opt-in 自声抑制（CAM++ v2，BEL-474）────────────────
+  function speakerProbeRun(model) {
+    if (!available()) { speakerProbe = { ok: false, reason: 'no-bridge', hasSelf: false }; return Promise.resolve(speakerProbe); }
+    return new Promise((resolve) => {
+      speakerWaiters.push(resolve);
+      if (!post({ type: 'speaker-probe', models: [model] })) { speakerProbe = { ok: false, reason: 'no-bridge', hasSelf: false }; wake(speakerWaiters, speakerProbe); }
+    });
+  }
+  function ensureSpeaker(model, onProgress) {
+    if (!available()) return Promise.reject({ reason: 'no-bridge' });
+    return new Promise((resolve, reject) => {
+      let failed = false, failReason = '';
+      const fn = (m) => {
+        if (m.kind !== 'speaker') return;
+        try { onProgress && onProgress(m); } catch (_) {}
+        if (m.state === 'failed') { failed = true; failReason = String(m.reason || 'download'); }
+      };
+      progressListeners.push(fn);
+      const finish = (r) => {
+        const i = progressListeners.indexOf(fn); if (i >= 0) progressListeners.splice(i, 1);
+        if (failed || !r.ok) reject({ reason: failed ? (failReason || 'download') : (r.reason || 'failed') }); else resolve(r);
+      };
+      speakerWaiters.push(finish);
+      if (!post({ type: 'speaker-assets', models: [model] })) { const i = progressListeners.indexOf(fn); if (i >= 0) progressListeners.splice(i, 1); reject({ reason: 'no-bridge' }); }
+    });
+  }
+  function speakerResult() { return speakerProbe; }
+  function speakerConfigure(opts) {
+    if (!available()) return false;
+    return post({
+      type: 'speaker-config',
+      enabled: !!(opts && opts.enabled),
+      selfSuppression: !!(opts && opts.selfSuppression),
+    });
+  }
+  function speakerEnrollStart() { return available() ? post({ type: 'speaker-enroll-start' }) : false; }
+  function speakerEnrollCancel() { return available() ? post({ type: 'speaker-enroll-cancel' }) : false; }
+  function speakerClearSelf() { return available() ? post({ type: 'speaker-clear-self' }) : false; }
+  function speakerReset() { return available() ? post({ type: 'speaker-reset' }) : false; }
+  function onSpeakerEnroll(fn) {
+    if (typeof fn !== 'function') return () => {};
+    speakerEnrollListeners.push(fn);
+    return () => { const i = speakerEnrollListeners.indexOf(fn); if (i >= 0) speakerEnrollListeners.splice(i, 1); };
+  }
   function docLayoutAnalyze(dataUri, lines, timeoutMs) {
     if (!available() || !dataUri) return Promise.resolve({ ok: false, reason: 'no-bridge', lines: [], blocks: [] });
     return new Promise((resolve) => {
@@ -905,5 +973,6 @@ var NativeSpeech = (() => {
     denoiseProbe: denoiseProbeRun, ensureDenoise, denoiseResult,
     docLayoutProbe: docLayoutProbeRun, ensureDocLayout, docLayoutResult, docLayoutAnalyze,
     punctProbe: punctProbeRun, ensurePunct, punctResult, punctSegment, punctDefaultEnabledForTier,
+    speakerProbe: speakerProbeRun, ensureSpeaker, speakerResult, speakerConfigure, speakerEnrollStart, speakerEnrollCancel, speakerClearSelf, speakerReset, onSpeakerEnroll,
     networkKind, onNetwork };
 })();
