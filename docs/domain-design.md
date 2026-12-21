@@ -527,6 +527,27 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
       alongside idle TTS engines. Both models download exclusively through our dual-domain
       relays (`api.belliedmonkey.cc` global / `api.belliedmonkey.com` china + `?src=other`)
       with build-pinned SHA-256 verification and zero vendor brand strings in `dist-china/`.
+    - **Amendment — `Kokoro K4b_shrink` Memory Diet, `BML1` Mmap Lexicon & 6 Commercial-Clean EU `Piper 1.5` Voices (`BEL-471` · 待人类领域设计评审 / Pending Human Review):**
+      Extends Rule 10 without adding any binary dependency (`onnxruntime.framework 1.28.2`):
+      1. **Mandatory Darwin ORT Memory Discipline (`Kokoro K4b`):** `OrtSession` MUST run with
+         CPU Arena **enabled** + `DisableMemPattern` + `memory.enable_memory_arena_shrinkage = "cpu:0"`
+         (`DisableCpuMemArena` is explicitly forbidden because Darwin `libmalloc` worsens Peak
+         Footprint by `+93.4 MiB` and slows synthesis `2.59×`). Shipped `kokoro-zh-en` migrates
+         to `K4b` (66 ALBERT `Identity` nodes stripped, `ConvTranspose` WOQ INT8, 2-voice slice,
+         plus zero-copy `BML1` mmap binary lexicon saving `-71.7 MiB` and `8.2×` cold-load time:
+         total assets `168.0 → 85.9 MiB`, long-text `phys_footprint` `875.7 → 502.2 MiB`
+         [`-42.6%`], speed `+18.6%`).
+      2. **6 Commercial-Clean EU `Piper 1.5` Offline Voices (`MIT`, `17.79 MiB` INT8/lang):**
+         registers `de` (`thorsten-medium`), `fr` (`siwis-medium`), `es` (`davefx-medium`),
+         `it` (`paola-medium`), `pt` (`faber-medium`), and `ru` (`dmitri-medium`) under
+         `MT_DEVICE_TTS_MODELS` (`type: 'piper'`, strict Single-Active-TTS-in-RAM + memory-warning
+         eviction invariant). Non-commercial / license-tainted candidates (`KittenTTS 2`,
+         `Supertonic`, `MeloTTS`, `lessac`, `irina`, `upmc`) remain permanently banned.
+      3. **Reserved `Paradee-zh-en` Vocos-lite Slot (`type: 'paradee-vocos'`, gated on v2):**
+         reserves the zero-SineGen Vocos-lite architecture (`19.20 MiB` total assets, `< 80 MiB`
+         Peak Footprint, `161×` RT, Apache-2.0) to eventually supersede `Kokoro K4b` on 4–6 GB
+         iPhones once `BEL-471` v2 closes mixed-reading MER (`≤ 14.8%`) and `+3.2 dB` loudness
+         calibration and passes physical iPhone Jetsam coexistence verification.
 
 11. **On-Device 12-Language Semantic End-of-Turn Controller (`Smart Turn v3.2 BM12`, 2026-12-18 已评审通过 · 用户批准，BEL-415B).**
     The host app's real-time listen / live-subtitles pipeline (`MTDeviceTranscriber` in
@@ -695,6 +716,36 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
         `app/model-sources.js` (`bt_model_sources`, zero upstream URLs in client binaries per
         `BAN-22`) and pass commercial license + China brand-free gates before promotion.
 
+13. **Dual-Branch Streaming Speech Enhancement (`GTCRN-2x C=32 v2`, `607 KB` MIT) & Optional Pre-Parakeet Gated AGC (`BEL-470` / `BEL-461` · 待人类领域设计评审 / Pending Human Review).**
+    Adds a zero-binary-upgrade streaming audio enhancement front-end inside the host app's
+    shared live-listen / live-subtitles capture path (`MTAudioBridge.shared.micSink`), backed
+    by the already-vendored `SherpaOnnxC.framework 1.13.8` (`SherpaOnnxOnlineSpeechDenoiser`):
+    - **Mandatory Dual-Branch Audio Topology (Never Feed Enhanced Audio to ASR or LID):**
+      16 kHz PCM splits into two parallel branches:
+      - **Branch A (Raw, unmodified):** feeds **ASR** (`SenseVoice`, `Whisper`, `Parakeet`,
+        `Qwen3-ASR`) and **`ECAPA 12-Lang LID`** directly, guaranteeing `0.00 pp` enhancement
+        artifact regression (single-branch SE was empirically disproven in `BEL-462`: feeding
+        enhanced audio directly regressed `SenseVoice v4` by `+0.90 pp` and `ECAPA 1.0s` by
+        `-3.06 pp`).
+      - **Branch B (Streaming SE + Observation Addition `OA α=0.75`):** runs our commercial-clean
+        from-scratch `gtcrn_clean_c32_v2.onnx` (`607,417 B`, `MIT`, `0-sample` algorithmic lag,
+        M2 Pro `P50 = 0.689 ms / 16 ms frame`, `+30 MiB` RSS) mixed as `0.75·enh + 0.25·raw`
+        and feeds **exclusively `Silero VAD v5` and `Smart Turn v3.2 BM12`** (`Silero v5`
+        `94.64%` `#1` overall / `10/10` win-or-tie; `Smart Turn` `+3.74 pp` Acc / `+8.63 pp` F1 /
+        `100%` `IncompSpec` zero false cuts). Upstream DNS/DEMAND weights (`gtcrn_simple.onnx`,
+        `dpdfnet_baseline.onnx`, `CC-BY-SA`) remain strictly forbidden in production.
+    - **Graceful Degradation & Memory Invariant:** the `607 KB` model may ship via dual-domain
+      relays (`api.belliedmonkey.cc` / `api.belliedmonkey.com` + `?src=other`) or as an in-bundle
+      micro-asset under the `< 100 MB` `.ipa` cap (`MT_DEVICE_DENOISE`). Download failure, load
+      failure, or iOS `didReceiveMemoryWarningNotification` eviction falls back immediately and
+      transparently to Branch A Raw without blocking listen startup.
+    - **Scoped Pre-Parakeet Gated AGC (`BEL-461` Track 1B):** a zero-cost linear segment gain
+      normalizer (`-45.0 < activeRMS < -18.0 dBFS → -18.0 dBFS`, proportional peak limiter `0.95`,
+      strictly bypassed on silence `≤ -45 dBFS` and nominal speech `≥ -18 dBFS`) MAY run ahead
+      of `Parakeet TDT 0.6B v3` (`SIL 5/5`, Mac `vol38 -1.22 pp`, Colab `ultraquiet` restored to
+      `4.81%`). It MUST NOT run ahead of `SenseVoice` or `ECAPA` (whose acoustic training assumes
+      un-normalized level cues).
+
 ### 2.5 文档翻译 — uploaded documents, one page at a time (核心约束 — do not break)
 
 Added 2026-09-11 (第九期, `docs/learning-design.md` §9.7). The user asked for PDF /
@@ -861,6 +912,39 @@ translate a page; never the whole document at once*.
      (`2`) so previously cached `.md` pages (`ir: 1` or untagged) re-parse once
      without invalidating cached PDF, DOCX, or plain-`.txt` pages. Inline Markdown
      formatting and Markdown pipe tables remain outside this rule.
+10. **On-Device Document & Screenshot Layout Analysis (`Docling Egret-Medium` + `XY-Cut++`, `BEL-469` · 待人类领域设计评审 / Pending Human Review).**
+    Adds a strictly local, offline (`$0`, zero pixel upload) 2D layout segmentation and reading-order
+    pass in the **host app only** between Apple Vision `.accurate` OCR (native macOS screenshot
+    `app/native/screen-ocr.swift` and native PDFKit page-image rendering for untagged multi-column /
+    image pages) and `HandoffCore` / `DocCore`. Browser extensions, Rule 2's cloud-OCR fallback,
+    Rule 4 ("open a page, translate a page"), Rule 6 (Gate G: free credit never recognizes images),
+    and `mt-docs` `DB_VERSION = 1` remain untouched.
+    - **Model & Compute-Unit Contract (`MT_DEVICE_DOCLAYOUT`):**
+      fine-tuned `ds4sd/docling-layout-egret-medium` (`Apache-2.0`, static
+      `DFineSinePositionEmbedding`, 17 layout classes, `CC0-1.0` training corpus).
+      - `iOS 18+ / macOS 15+`: CoreML `MLProgram` W8A16 per-channel linear (`19.35 MB`, M2 Pro
+        `P50 = 24.38 ms/page`) with **MANDATORY `MLComputeUnits.cpuAndGPU`** (ANE / `.all` is
+        forbidden due to `grid_sampler_2d` partition fallback causing 2×–7× slowdown).
+      - `iOS 16.4–17.x / macOS 13.3–14.x`: CoreML FP16 (`38.23 MB`, `cpuAndGPU`) or ONNX QInt8
+        (`20.97 MB`, `onnxruntime 1.28.2`). ONNX `QUInt8` (formula recall drop) and 8-bit
+        palettization (reading-order collapse) are explicitly forbidden.
+    - **`XY-Cut++` Reading Order & `UX-12` Zero-Body-Drop Invariants:**
+      - `XY-Cut++` orders OCR boxes using a `y`-band tolerance (`≥ 0.35 × median_line_height`)
+        plus nested-box NMS deduplication (closing the `BEL-465` `D2b P1` edge case).
+      - Running `page_header` / `page_footer` regions are filtered **only** when anchored inside
+        the top/bottom `11.5%` page margin (guaranteed `0.000%` body drop), governed by a
+        user-visible toggle (default on) so filtered headers/footers can always be restored.
+      - Detected `code` and `formula` boxes emit read-only non-translated IR blocks
+        (`{ kind: 'code' }` / `{ kind: 'formula' }`), reusing Rule 9's `<pre>` contract and §3's
+        `DomSegmenter` block-code exclusion — zero translation corruption, zero API spend, zero
+        review-card pollution.
+    - **Transient Memory Residency & Rollout Order:** the layout `MLModel` / `OrtSession` loads
+      lazily on demand and **MUST unload immediately on page/panel idle or
+      `didReceiveMemoryWarningNotification`** (never resident simultaneously with live-listen ASR).
+      When uninstalled or unavailable, recognition falls back seamlessly to Vision's existing 1D
+      line order. Distribution follows the mandatory cross-repo order (dual-domain relays
+      `api.belliedmonkey.cc` / `.com` + `?src=other` verified 200/302 first → `app/device-models.config.js`
+      → Swift wiring → physical iPhone/iPad/Mac `verify-app` audit).
 
 Module consequences are in §6 (`DocCore` / `DocReader` / `DocStore` / `DocView`); the
 learning-side contract (anchor kind `doc`, caps) is `docs/learning-design.md` §9.7.
@@ -922,7 +1006,12 @@ Interaction: canvas `design/system-translate/` (user-approved 2026-09-19, 12 rul
    exists in the native macOS host: Vision is on the device, free, offline, and measured
    at 100 % on Simplified Chinese, 94–98 % on English / Japanese, ~0.1–0.4 s per region.
    So the pixels **stay on the Mac**; only the recognised text follows the normal
-   translation path. If Vision finds nothing *and* the configured engine accepts images,
+   translation path. *(Amended `BEL-469` · 待人类领域设计评审: when the optional on-device
+   layout model in §2.5 Rule 10 is installed, `MTScreenShot.recognize` runs `Egret-Medium`
+   locally on the same in-memory `CGImage` [never written to disk, preserving invariant ①]
+   before `HandoffCore` paragraph assembly, fixing multi-column / dark IDE code reading order
+   and keeping detected `code` / `formula` blocks untranslated; fallback to raw Vision 1D order
+   when uninstalled.)* If Vision finds nothing *and* the configured engine accepts images,
    one explicit button sends that one screenshot to the user's own endpoint — never the
    relay, never silently. §2.5's rule is unchanged for documents.
 6. **The reader is a Renderer; capture is still a sink (§9).** The sheet and the panel
