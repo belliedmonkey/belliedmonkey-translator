@@ -1965,6 +1965,10 @@ Safari 上没有 `chrome.i18n.detectLanguage`，所以**在 Safari 里采集的�
   语音那条一样（`app/settings.js` 换引擎会重置 voice：「Voice names don't carry across
   engines」）。对有默认端点的条目，清空恰好回到一个能工作的配置；对必须自填的条目，本来
   就得重填。**不许静默清空**。
+- **密钥归属与免费额度令牌内联防呆（BEL-482，2026-12-21；覆盖全部三形态：窄 `< 720px` / 宽·iPad / 宽·Mac，App 与扩展同源共享 `engine-fields-view.jsx`）**：
+  - 当所选引擎为非免费额度引擎，而当前密钥框里仍是 `bmg_` 免费额度令牌，或已存 Key 的归属（`*KeyOwner`）指向另一个引擎时，密钥输入框下方立即展示 `.ef-field-note` 红字内联提示（与地址形状校验同源，不额外新增断点或弹窗）；重新粘贴并保存当前引擎的 Key 后立即清除；
+  - 实时字幕 / 对话听译遇到 `key_owner_mismatch`、`grant_token_wrong_engine`、`grant_token_wrong_endpoint`、`no_key_for_provider` 时，通过 `n26-session.js` 立即停泵并弹出具名停机卡（主按钮直达 `notes-provider`，免费额度令牌误用附带「去看额度」），避免实时字幕静默只出原文；
+  - `engine-test.js` 对上述预检码与 `output_truncated` 同样给出具名本地化提示，不再透出原始英文异常或归入 `other`。
 - **失败要分得开。** 「测试连接」在发请求之前做一次离线形状检查：地址缺协议头 ⇒
   `bad_url`；只有主机名没有路径 ⇒ `no_path`。这两条**只在自检里硬失败，运行时不拦**——
   逐字发送是承诺，而根路径端点虽罕见却合法。之所以要单独具名：缺路径造成的失败与 CORS

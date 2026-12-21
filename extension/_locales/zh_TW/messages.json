@@ -4977,5 +4977,44 @@
   },
   "asr_pref_auto": {
     "message": "自動匹配最佳模型（推薦）"
+  },
+  "engine_test_key_owner_mismatch": {
+    "message": "目前 API Key 屬於另一個引擎，請重新貼上並確認儲存目前引擎的 API Key"
+  },
+  "engine_test_grant_wrong_engine": {
+    "message": "目前填入的是免費額度權杖，不能用於此引擎 —— 請換成該引擎自己的 API Key，或改回免費額度"
+  },
+  "engine_test_grant_wrong_endpoint": {
+    "message": "免費額度權杖只能用於官方中繼位址 —— 請清空自訂介面位址，或改用自己的 API Key"
+  },
+  "engine_test_output_truncated": {
+    "message": "模型輸出被截斷 —— 請在「進階參數」中調高「單次最大輸出長度」，或換一個模型"
+  },
+  "ef_hint_grant_token_wrong_engine": {
+    "message": "目前是免費額度權杖，不能用於此引擎 —— 請替換為該引擎自己的 API Key"
+  },
+  "ef_hint_key_owner_mismatch": {
+    "message": "目前 API Key 屬於其他引擎，請重新貼上或儲存此引擎的 API Key"
+  },
+  "fail_key_owner_title": {
+    "message": "API Key 與目前引擎不相符"
+  },
+  "fail_key_owner_next": {
+    "message": "目前 API Key 屬於另一個引擎，請前往引擎設定重新貼上並儲存。"
+  },
+  "fail_grant_token_title": {
+    "message": "免費額度權杖不能用於此引擎"
+  },
+  "fail_grant_token_next": {
+    "message": "請前往引擎設定填入該引擎自己的 API Key，或切回免費額度。"
+  },
+  "fail_grant_endpoint_next": {
+    "message": "免費額度權杖只能用於官方中繼位址，請清空自訂介面位址或改用自己的 Key。"
+  },
+  "fail_no_key_title": {
+    "message": "尚未填寫 API Key"
+  },
+  "fail_no_key_next": {
+    "message": "目前引擎需要填寫 API Key 才能翻譯。"
   }
 }

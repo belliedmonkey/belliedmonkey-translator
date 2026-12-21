@@ -4976,5 +4976,44 @@
   },
   "asr_pref_auto": {
     "message": "Sélection automatique (Recommandé)"
+  },
+  "engine_test_key_owner_mismatch": {
+    "message": "Cette clé API appartient à un autre moteur — collez et enregistrez la clé du moteur sélectionné."
+  },
+  "engine_test_grant_wrong_engine": {
+    "message": "Ce jeton de crédit gratuit ne fonctionne pas avec ce moteur — saisissez votre propre clé API ou revenez au crédit gratuit."
+  },
+  "engine_test_grant_wrong_endpoint": {
+    "message": "Le jeton de crédit gratuit fonctionne uniquement avec le relais officiel — effacez l'URL personnalisée ou utilisez votre propre clé API."
+  },
+  "engine_test_output_truncated": {
+    "message": "La sortie du modèle a été tronquée — augmentez la longueur maximale dans Paramètres avancés ou changez de modèle."
+  },
+  "ef_hint_grant_token_wrong_engine": {
+    "message": "Ce jeton de crédit gratuit ne peut pas être utilisé avec ce moteur — remplacez-le par la clé API de ce moteur."
+  },
+  "ef_hint_key_owner_mismatch": {
+    "message": "Cette clé API appartient à un autre moteur — collez et enregistrez la clé de ce moteur."
+  },
+  "fail_key_owner_title": {
+    "message": "Clé API incompatible avec ce moteur"
+  },
+  "fail_key_owner_next": {
+    "message": "Cette clé API appartient à un autre moteur. Ouvrez les paramètres du moteur pour coller et enregistrer la bonne clé."
+  },
+  "fail_grant_token_title": {
+    "message": "Jeton de crédit gratuit inutilisable ici"
+  },
+  "fail_grant_token_next": {
+    "message": "Saisissez la clé API de ce moteur dans les paramètres ou revenez au crédit gratuit."
+  },
+  "fail_grant_endpoint_next": {
+    "message": "Les jetons de crédit gratuit fonctionnent uniquement avec le relais officiel. Effacez l'URL personnalisée ou utilisez votre propre clé."
+  },
+  "fail_no_key_title": {
+    "message": "Clé API manquante"
+  },
+  "fail_no_key_next": {
+    "message": "Saisissez une clé API pour le moteur sélectionné afin de traduire."
   }
 }

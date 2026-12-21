@@ -4976,5 +4976,44 @@
   },
   "asr_pref_auto": {
     "message": "Auto-select best model (Recommended)"
+  },
+  "engine_test_key_owner_mismatch": {
+    "message": "This API key belongs to a different engine — please paste and save the key for the selected engine."
+  },
+  "engine_test_grant_wrong_engine": {
+    "message": "This is a free-credit token and cannot be used with this engine — enter your own API key or switch back to free credit."
+  },
+  "engine_test_grant_wrong_endpoint": {
+    "message": "Free-credit tokens only work with the official relay — clear the custom endpoint URL or use your own API key."
+  },
+  "engine_test_output_truncated": {
+    "message": "The model output was truncated — increase max output length in Advanced settings or switch models."
+  },
+  "ef_hint_grant_token_wrong_engine": {
+    "message": "This is a free-credit token and cannot be used with this engine — replace it with this engine's own API key."
+  },
+  "ef_hint_key_owner_mismatch": {
+    "message": "This API key belongs to another engine — paste and save the key for this engine."
+  },
+  "fail_key_owner_title": {
+    "message": "API key does not match this engine"
+  },
+  "fail_key_owner_next": {
+    "message": "This API key belongs to another engine. Open Engine settings to paste and save the matching key."
+  },
+  "fail_grant_token_title": {
+    "message": "Free-credit token cannot be used here"
+  },
+  "fail_grant_token_next": {
+    "message": "Enter this engine's own API key in Engine settings, or switch back to free credit."
+  },
+  "fail_grant_endpoint_next": {
+    "message": "Free-credit tokens only work with the official relay. Clear the custom endpoint URL or use your own key."
+  },
+  "fail_no_key_title": {
+    "message": "API key missing"
+  },
+  "fail_no_key_next": {
+    "message": "Enter an API key for the selected engine to translate."
   }
 }

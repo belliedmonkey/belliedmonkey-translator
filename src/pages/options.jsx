@@ -934,6 +934,9 @@ function Options() {
         showToast(t('grant_manual_paste_blocked', '免费额度令牌由系统自动发放，不能手填到这里；请改用「一键」里的免费额度，或填入自己的 API Key。'), 3400);
         return;
       }
+      const hMap = { apiKey: chatCoreRef, ttsApiKey: ttsCoreHandleRef, notesApiKey: notesCoreHandleRef, sttApiKey: sttCoreHandleRef };
+      const h = hMap[key] && hMap[key].current;
+      if (h && h.setKeyOwner) h.setKeyOwner(owner, value);
     } catch (_) {
       showToast(t('toast_save_failed', '保存失败，请再试一次'));
       return;

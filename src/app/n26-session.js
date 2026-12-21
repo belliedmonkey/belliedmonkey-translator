@@ -17,6 +17,10 @@ export const TIMEOUT_STREAK_MAX = 5;
 
 export const HALT_IMMEDIATE = Object.freeze([
   'credit_exhausted', 'grant_unavailable', 'model_not_allowed', 'auth',
+  // BEL-482：本地凭证/归属预检失败属于确定性配置冲突，重试不会好；立刻停泵并具名引导去引擎设置，
+  // 避免实时字幕静默只出原文、用户不知原因。
+  'key_owner_mismatch', 'grant_token_wrong_engine', 'grant_token_wrong_endpoint',
+  'no_key_for_provider',
 ]);
 
 const HALT_IMMEDIATE_SET = new Set(HALT_IMMEDIATE);
@@ -153,6 +157,36 @@ export function failSurface(code, opts) {
       rowNote: t('fail_auth_title', '密钥无效'),
       primary: actionBtn(t('fail_go_engine', '去填 Key'), 'open', { landing: 'notes-provider' }),
       secondary: global ? actionBtn(t('fail_use_free', '改用免费通道'), 'open', { landing: 'grant-card' }) : null,
+    });
+  }
+  if (code === 'key_owner_mismatch') {
+    return Object.assign(common, {
+      halt: true,
+      title: t('fail_key_owner_title', 'API Key 与当前引擎不匹配'),
+      next: t('fail_key_owner_next', '当前 API Key 归属另一个引擎，请去引擎设置重新粘贴并保存。'),
+      rowNote: t('fail_key_owner_title', 'API Key 与当前引擎不匹配'),
+      primary: actionBtn(t('fail_go_engine', '去填 Key'), 'open', { landing: 'notes-provider' }),
+    });
+  }
+  if (code === 'grant_token_wrong_engine' || code === 'grant_token_wrong_endpoint') {
+    return Object.assign(common, {
+      halt: true,
+      title: t('fail_grant_token_title', '免费额度令牌不能用于此引擎'),
+      next: code === 'grant_token_wrong_endpoint'
+        ? t('fail_grant_endpoint_next', '免费额度令牌只能用于官方中继地址，请清空自定义接口地址或改用自己的 Key。')
+        : t('fail_grant_token_next', '请去引擎设置填入该引擎自己的 API Key，或切回免费额度。'),
+      rowNote: t('fail_grant_token_title', '免费额度令牌不能用于此引擎'),
+      primary: actionBtn(t('fail_go_engine', '去填 Key'), 'open', { landing: 'notes-provider' }),
+      secondary: actionBtn(t('fail_go_grant', '去看额度'), 'open', { landing: 'grant-card' }),
+    });
+  }
+  if (code === 'no_key_for_provider') {
+    return Object.assign(common, {
+      halt: true,
+      title: t('fail_no_key_title', '还没填 API Key'),
+      next: t('fail_no_key_next', '当前引擎需要填写 API Key 才能翻译。'),
+      rowNote: t('fail_no_key_title', '还没填 API Key'),
+      primary: actionBtn(t('fail_go_engine', '去填 Key'), 'open', { landing: 'notes-provider' }),
     });
   }
   if (code === 'timeout') {

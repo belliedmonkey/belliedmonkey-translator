@@ -4976,5 +4976,44 @@
   },
   "asr_pref_auto": {
     "message": "最適なモデルを自動選択（推奨）"
+  },
+  "engine_test_key_owner_mismatch": {
+    "message": "この API キーは別のエンジンに紐づいています。選択中のエンジンの API キーを貼り直して保存してください。"
+  },
+  "engine_test_grant_wrong_engine": {
+    "message": "無料クレジット用トークンはこのエンジンでは使えません。ご自身の API キーを入力するか、無料クレジットに戻してください。"
+  },
+  "engine_test_grant_wrong_endpoint": {
+    "message": "無料クレジット用トークンは公式リレー専用です。カスタムエンドポイント URL を空にするか、ご自身の API キーを使ってください。"
+  },
+  "engine_test_output_truncated": {
+    "message": "モデルの出力が途中で切れました。詳細設定で最大出力長を増やすか、別のモデルに変更してください。"
+  },
+  "ef_hint_grant_token_wrong_engine": {
+    "message": "無料クレジット用トークンはこのエンジンでは使えません。このエンジンの API キーに置き換えてください。"
+  },
+  "ef_hint_key_owner_mismatch": {
+    "message": "この API キーは別のエンジンに紐づいています。このエンジンの API キーを貼り直して保存してください。"
+  },
+  "fail_key_owner_title": {
+    "message": "API キーとエンジンが一致しません"
+  },
+  "fail_key_owner_next": {
+    "message": "この API キーは別のエンジン用です。エンジン設定で一致するキーを貼り直して保存してください。"
+  },
+  "fail_grant_token_title": {
+    "message": "無料クレジット用トークンは使えません"
+  },
+  "fail_grant_token_next": {
+    "message": "エンジン設定でこのエンジンの API キーを入力するか、無料クレジットに戻してください。"
+  },
+  "fail_grant_endpoint_next": {
+    "message": "無料クレジット用トークンは公式リレー専用です。カスタムエンドポイント URL を空にするか、ご自身のキーを使ってください。"
+  },
+  "fail_no_key_title": {
+    "message": "API キーが未入力です"
+  },
+  "fail_no_key_next": {
+    "message": "翻訳するには選択中のエンジンの API キーを入力してください。"
   }
 }
