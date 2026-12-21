@@ -24,7 +24,7 @@ const BRIDGE_SRC = read('app/native/speech-bridge.swift');
 const PUNCT_SRC = read('app/native/punct-seg.swift');
 
 describe('BEL-472 · MT_DEVICE_PUNCT 配置、双域合规与中继目标稿', () => {
-  test('MT_DEVICE_PUNCT 实值锚点、hostedReady=false 锁与双域中继隔离（BAN-22）', () => {
+  test('MT_DEVICE_PUNCT / MT_DEVICE_SENSEVOICE v5.1 实值锚点、hostedReady=true 解锁与双域中继隔离（BAN-22）', () => {
     const g = CFG.mtDevicePunctFor('global');
     const c = CFG.mtDevicePunctFor('china');
     eq(g.kind, 'punct');
@@ -32,8 +32,16 @@ describe('BEL-472 · MT_DEVICE_PUNCT 配置、双域合规与中继目标稿', (
     eq(g.model, 'punct_12lang_6l_v2_int8.onnx');
     eq(g.vocab, 'vocab.tsv');
     eq(g.tauHold, 0.26);
-    eq(g.hostedReady, false, '镜像上线回读前必须保持 hostedReady=false');
+    eq(g.hostedReady, true, '三路镜像与双域 302 中继回读验真后已解锁 hostedReady=true');
     eq(JSON.stringify(g.defaultTiers), JSON.stringify(['high_spec', 'desktop_pro']));
+
+    const svG = CFG.mtDeviceSenseVoiceFor('global');
+    const svC = CFG.mtDeviceSenseVoiceFor('china');
+    eq(svG.files[0].path, 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel473-v51.zip');
+    eq(svG.files[0].size, 160284411);
+    eq(svG.files[0].sha256, 'd4ccb57add2b548bcbadb57bacb40e0e46b8dfc13ddb84ca933030c81f04d994');
+    eq(svG.files[0].url, 'https://api.belliedmonkey.cc/models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel473-v51.zip');
+    eq(svC.files[0].url, 'https://api.belliedmonkey.com/models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel473-v51.zip');
 
     eq(g.files.length, 1);
     eq(g.files[0].path, 'punct-12lang-6l-v2-int8-bel472.zip');

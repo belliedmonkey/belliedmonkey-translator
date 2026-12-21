@@ -87,8 +87,8 @@ describe('模型下载地址不得明文进包（硬编码禁令 & BEL-433 双�
     eq(vadGlobal.urlAlt, RELAY_GLOBAL + 'silero_vad_v5.onnx?src=other');
 
     const svGlobal = M.mtDeviceSenseVoiceFor('global').files[0];
-    eq(svGlobal.url, RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip');
-    eq(svGlobal.urlAlt, RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel413-v4.zip?src=other');
+    eq(svGlobal.url, RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel473-v51.zip');
+    eq(svGlobal.urlAlt, RELAY_GLOBAL + 'sherpa-onnx-sense-voice-zh-en-ja-ko-yue-bel473-v51.zip?src=other');
 
     const whGlobal = M.mtDeviceWhisperFor('global').files[0];
     eq(whGlobal.url, RELAY_GLOBAL + 'sherpa-onnx-whisper-small-12lang-bel468-v3.1.zip');
@@ -113,6 +113,10 @@ describe('模型下载地址不得明文进包（硬编码禁令 & BEL-433 双�
     const dlGlobal = M.mtDeviceDocLayoutFor('global').files[0];
     eq(dlGlobal.url, RELAY_GLOBAL + 'doclayout-egret-medium-w8a16-bel469-v1.zip');
     eq(dlGlobal.urlAlt, RELAY_GLOBAL + 'doclayout-egret-medium-w8a16-bel469-v1.zip?src=other');
+
+    const punctGlobal = M.mtDevicePunctFor('global').files[0];
+    eq(punctGlobal.url, RELAY_GLOBAL + 'punct-12lang-6l-v2-int8-bel472.zip');
+    eq(punctGlobal.urlAlt, RELAY_GLOBAL + 'punct-12lang-6l-v2-int8-bel472.zip?src=other');
 
     // 未在 api.belliedmonkey.cc 白名单放行的 1 条保留 api.belliedmonkey.com
     const whisperGlobal = M.mtDeviceLidModelsFor('global', { engine: 'whisper' }).files[0];

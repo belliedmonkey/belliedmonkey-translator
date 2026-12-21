@@ -767,8 +767,21 @@ final class MTDevicePunct: @unchecked Sendable {
             guard let self else { return }
             if !self.installed(m) {
                 let d = self.root.appendingPathComponent(m.dir, isDirectory: true)
+                let preloadRoots = MTModelPreload.defaultSearchRoots(appGroupId: MTVaultNames.group)
                 for f in m.files {
                     do {
+                        if try MTModelPreload.seedArchiveIfAvailable(
+                            fileName: f.path,
+                            dirName: m.dir,
+                            expectedSha256: f.sha256,
+                            expectedSize: Int64(f.size),
+                            destinationDir: d,
+                            searchRoots: preloadRoots,
+                            appGroupId: MTVaultNames.group
+                        ) {
+                            DispatchQueue.main.async { self.emitProgress?(0.95, "downloading", nil) }
+                            continue
+                        }
                         let unpackedEst = max(Int64(f.size) * 2, 48 * 1024 * 1024)
                         try MTStoragePreflight.requireSpace(at: d, unpackedBytes: unpackedEst)
                         try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
@@ -808,6 +821,7 @@ final class MTDevicePunct: @unchecked Sendable {
                             atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path,
                             contents: Data()
                         )
+                        MTModelPreload.recordInstalledMirror(appGroupId: MTVaultNames.group, dirName: m.dir, sha256: f.sha256)
                     } catch {
                         let code = mtdlCode(error)
                         DispatchQueue.main.async {
