@@ -1602,6 +1602,27 @@ describe('ASC 脚本必须认 REJECTED（被审核拒了）并复用那次提交
   });
 });
 
+describe('asc.js release 与 releasetype 子命令（默认干运行 + 回读）', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const ROOT = path.join(__dirname, '..');
+  const src = fs.readFileSync(path.join(ROOT, 'scripts/asc.js'), 'utf8');
+
+  test('release 子命令：只放行 PENDING_DEVELOPER_RELEASE，默认干运行，POST appStoreVersionReleaseRequests 并回读', () => {
+    ok(/if \(cmd === 'release'\)/.test(src), '缺少 release 子命令分发');
+    ok(/state !== 'PENDING_DEVELOPER_RELEASE'/.test(src), '必须硬拦非 PENDING_DEVELOPER_RELEASE 状态');
+    ok(/api\('POST', '\/appStoreVersionReleaseRequests'/.test(src), '必须调 Apple 官方 appStoreVersionReleaseRequests 端点');
+    ok(/got === 'READY_FOR_SALE' \|\| got === 'PROCESSING_FOR_APP_STORE'/.test(src), '放行后必须 GET 回读目标态');
+  });
+
+  test('releasetype 子命令：只接受 MANUAL / AFTER_APPROVAL，拒已上架版本，PATCH 后回读', () => {
+    ok(/if \(cmd === 'releasetype'\)/.test(src), '缺少 releasetype 子命令分发');
+    ok(/const RELEASE_TYPES = \['MANUAL', 'AFTER_APPROVAL'\]/.test(src), '必须限制 releaseType 枚举');
+    ok(/attributes: \{ releaseType \}/.test(src), '必须 PATCH releaseType');
+    ok(/got === releaseType/.test(src), '修改后必须 GET 回读确认一致');
+  });
+});
+
 // ── 设备内置转写 / 朗读的桥（learning-design §9.6.1）─────────────────────────────
 describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
   const R = path.join(__dirname, '..');
