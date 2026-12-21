@@ -1728,7 +1728,7 @@
     "message": "اختر «إدارة الإضافات» وشغّل BelliedMonkey Translator"
   },
   "ob_ios_3": {
-    "message": "اضبط الأذونات على «سماح» لجميع المواقع"
+    "message": "اختر إذن المواقع: «السؤال» (لمواقع محددة فقط) أو «كل المواقع»"
   },
   "ob_browser_title": {
     "message": "أمران آخران، في المتصفح"
@@ -5423,5 +5423,29 @@
   },
   "tts_pack_preview_btn": {
     "message": "معاينة"
+  },
+  "ob_ios_perm_group": {
+    "message": "اختيار وضع أذونات Safari للمواقع"
+  },
+  "ob_ios_perm_ask_title": {
+    "message": "السؤال لكل موقع"
+  },
+  "ob_ios_perm_ask_badge": {
+    "message": "خصوصية أولاً"
+  },
+  "ob_ios_perm_ask_body": {
+    "message": "يعمل فقط على المواقع التي توافق عليها ولا يظهر في البريد أو البنوك."
+  },
+  "ob_ios_perm_all_title": {
+    "message": "كل المواقع"
+  },
+  "ob_ios_perm_all_badge": {
+    "message": "ترجمة بلمسة"
+  },
+  "ob_ios_perm_all_body": {
+    "message": "جاهز لأي مقال أو فيديو؛ يبقى متوقفًا دون إرسال أي بيانات حتى تضغط."
+  },
+  "ob_ios_perm_note": {
+    "message": "تبدأ الترجمة متوقفة في كل صفحة ولا تفحص شيئًا في الخلفية. يمكنك إخفاء الزر العائم في أي وقت من إعدادات الإضافة."
   }
 }

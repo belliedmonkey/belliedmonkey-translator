@@ -89,6 +89,10 @@ var DOMProcessor = (() => {
   // sits in an inline <span>) and the user wants broad coverage (ads already
   // translate). Controls are still handled by SKIP_ROLES + <button> exclusion.
   const SKIP_CLASS_PATTERNS = /\b(captcha|cookie-consent|cookie-banner|gdpr)\b/i;
+  // Standard anti-bot verification widget containers (BEL-485, domain-design §3):
+  // pruned as entire subtrees in isExcludedSubtree() so page translation never
+  // descends into or mutates embedded human-verification widgets.
+  const ANTIBOT_CLASS_PATTERNS = /\b(cf-turnstile|turnstile|h-captcha|g-recaptcha)\b/i;
 
   const TRANSLATION_CLASS = 'mt-translation';
   const PROCESSED_ATTR = 'data-mt-processed';
@@ -215,6 +219,8 @@ var DOMProcessor = (() => {
     const tag = el.tagName.toLowerCase();
     if (EXCLUDE_TAGS.has(tag)) return true;
     if (isMathSubtree(el)) return true;
+    const cls = el.className;
+    if (typeof cls === 'string' && ANTIBOT_CLASS_PATTERNS.test(cls)) return true;
     // Never re-collect our OWN injected translation (else a sibling translation
     // div gets translated again → an endless cascade of translated translations).
     if (el.classList && el.classList.contains(TRANSLATION_CLASS)) return true;

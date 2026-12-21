@@ -1728,7 +1728,7 @@
     "message": "“확장 프로그램 관리”를 선택하고 BelliedMonkey Translator 켜기"
   },
   "ob_ios_3": {
-    "message": "권한은 허용, 대상은 모든 웹사이트로"
+    "message": "웹사이트 권한 선택: “묻기”(허용한 사이트만) 또는 “모든 웹사이트”"
   },
   "ob_browser_title": {
     "message": "브라우저에서 할 일 두 가지"
@@ -5423,5 +5423,29 @@
   },
   "tts_pack_preview_btn": {
     "message": "미리 듣기"
+  },
+  "ob_ios_perm_group": {
+    "message": "Safari 웹사이트 권한 방식 선택"
+  },
+  "ob_ios_perm_ask_title": {
+    "message": "사이트마다 묻기(권장)"
+  },
+  "ob_ios_perm_ask_badge": {
+    "message": "개인정보 우선"
+  },
+  "ob_ios_perm_ask_body": {
+    "message": "허용한 사이트에서만 동작하며 웹메일이나 금융 사이트에는 나타나지 않습니다."
+  },
+  "ob_ios_perm_all_title": {
+    "message": "모든 웹사이트"
+  },
+  "ob_ios_perm_all_badge": {
+    "message": "원탭 번역"
+  },
+  "ob_ios_perm_all_body": {
+    "message": "기사와 영상에서 바로 사용할 수 있으며, 누르기 전에는 꺼짐 상태로 아무 내용도 전송하지 않습니다."
+  },
+  "ob_ios_perm_note": {
+    "message": "모든 페이지에서 번역은 기본 꺼짐 상태이며 백그라운드 스캔을 하지 않습니다. 플로팅 버튼은 확장 프로그램 설정에서 언제든 숨길 수 있습니다."
   }
 }

@@ -1729,7 +1729,7 @@
     "message": "选「管理扩展」，把「大肚猴翻译」打开"
   },
   "ob_ios_3": {
-    "message": "权限选「允许」，网站选「所有网站」"
+    "message": "按需选择网站权限：「询问」（仅你点允许的网站）或「所有网站」"
   },
   "ob_browser_title": {
     "message": "还有两件事在浏览器里做"
@@ -5424,5 +5424,29 @@
   },
   "tts_pack_preview_btn": {
     "message": "试听"
+  },
+  "ob_ios_perm_group": {
+    "message": "选择 Safari 网站权限方式"
+  },
+  "ob_ios_perm_ask_title": {
+    "message": "按网站询问（推荐）"
+  },
+  "ob_ios_perm_ask_badge": {
+    "message": "隐私优先"
+  },
+  "ob_ios_perm_ask_body": {
+    "message": "仅在你点允许的网站启用，绝不进入邮箱网页或网银。"
+  },
+  "ob_ios_perm_all_title": {
+    "message": "所有网站"
+  },
+  "ob_ios_perm_all_badge": {
+    "message": "一键即译"
+  },
+  "ob_ios_perm_all_body": {
+    "message": "打开文章和视频即可用；未点击翻译时保持关闭，零内容发送。"
+  },
+  "ob_ios_perm_note": {
+    "message": "每页默认关闭，不会在后台扫描内容；如不想看到悬浮按钮，可随时在扩展设置中关闭「显示悬浮按钮」。"
   }
 }

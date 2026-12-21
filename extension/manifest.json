@@ -85,6 +85,9 @@
       "matches": [
         "<all_urls>"
       ],
+      "exclude_matches": [
+        "*://challenges.cloudflare.com/*"
+      ],
       "js": [
         "content/media-probe.js"
       ],
