@@ -893,7 +893,7 @@ export default function SettingsView() {
       zh: 'zh_CN', en: 'en', ja: 'ja', ko: 'ko', th: 'th',
       de: 'de', fr: 'fr', es: 'es', pt: 'pt_BR', ru: 'ru',
     };
-    const msgTable = (typeof window !== 'undefined' && window.MT_I18N_MESSAGES) || {};
+    const msgTable = Registry.messages();
     const sampleFor = (code) => {
       const loc = locMap[code];
       const hit = loc && msgTable[loc] && msgTable[loc].tts_test_sample;
