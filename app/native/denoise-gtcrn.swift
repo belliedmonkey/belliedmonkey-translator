@@ -259,8 +259,23 @@ final class MTDeviceSpeechEnhancer: @unchecked Sendable {
             }
             let d = self.root.appendingPathComponent(m.dir, isDirectory: true)
             let total = max(m.files.reduce(0) { $0 + $1.size }, 1)
+            let preloadRoots = MTModelPreload.defaultSearchRoots(appGroupId: MTVaultNames.group)
             var done = 0
             for f in m.files {
+                let dst = d.appendingPathComponent(f.path)
+                if (try? MTModelPreload.seedRawFileIfAvailable(
+                    fileName: f.path,
+                    dirName: m.dir,
+                    expectedSha256: f.sha256,
+                    expectedSize: Int64(f.size),
+                    destinationFile: dst,
+                    stampDir: d,
+                    searchRoots: preloadRoots,
+                    appGroupId: MTVaultNames.group
+                )) == true {
+                    done += f.size
+                    continue
+                }
                 let urls = [f.url, f.urlAlt].compactMap { $0 }.compactMap { URL(string: $0) }
                 guard !urls.isEmpty else {
                     self.emitProgress?(0, "failed", "bad-url")
@@ -293,13 +308,13 @@ final class MTDeviceSpeechEnhancer: @unchecked Sendable {
                 }
                 do {
                     try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
-                    let dst = d.appendingPathComponent(f.path)
                     try? FileManager.default.removeItem(at: dst)
                     try FileManager.default.moveItem(at: verified, to: dst)
                     FileManager.default.createFile(
                         atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path,
                         contents: Data()
                     )
+                    MTModelPreload.recordInstalledMirror(appGroupId: MTVaultNames.group, dirName: m.dir, sha256: f.sha256)
                 } catch {
                     try? FileManager.default.removeItem(at: verified)
                     let code = mtdlCode(error)

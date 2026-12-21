@@ -573,3 +573,201 @@ enum MTStreamArchive {
         }
     }
 }
+
+// MARK: - BEL-455：零摩擦预装管线（Background Assets App Group 收件箱 + Bundle 预装目录）
+
+/// 统一预装投递器：
+///   1. 优先扫描 App Group Background Assets 收件箱（`<AppGroup>/mt-ba-inbox/`，消费后自动删除防双占空间）；
+///   2. 其次扫描 App Bundle 内置预装目录（`<Bundle>/mt-preload/`，如 Mac 直装 DMG 内置 Pack A 或 iOS <25 MB 轻基础件，只读不删）；
+///   3. 任何候选必须先通过 `MTStreamHash.verifyFile`（1 MiB 恒定内存流式 SHA-256 + 体积/报文头闸），校验不符静默跳过走网络兜底；
+///   4. 通过后以恒定内存流式解压/原子落盘，并向 App Group 写入 0 字节 `.installed-<sha256>` 镜像戳，供 `BADownloaderExtension` 在小版本更新时零重下跳过。
+enum MTModelPreload {
+    struct PreloadRoot {
+        let url: URL
+        let consumeOnUse: Bool
+    }
+
+    static let inboxDirName = "mt-ba-inbox"
+    static let installedMirrorDirName = "mt-ba-installed"
+    static let bundlePreloadDirName = "mt-preload"
+
+    static func appGroupContainerURL(appGroupId: String?) -> URL? {
+        guard let gid = appGroupId, !gid.isEmpty else { return nil }
+        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: gid)
+    }
+
+    static func baInboxDirectory(appGroupId: String?) -> URL? {
+        appGroupContainerURL(appGroupId: appGroupId)?
+            .appendingPathComponent(inboxDirName, isDirectory: true)
+    }
+
+    static func baInstalledMirrorDir(appGroupId: String?, dirName: String) -> URL? {
+        guard !dirName.isEmpty, !dirName.contains(".."), !dirName.contains("/") else { return nil }
+        return appGroupContainerURL(appGroupId: appGroupId)?
+            .appendingPathComponent(installedMirrorDirName, isDirectory: true)
+            .appendingPathComponent(dirName, isDirectory: true)
+    }
+
+    /// 供主 App 落盘模型后镜像 0 字节安装戳，让 `BADownloaderExtension` 后续更新直接跳过已装权重。
+    static func recordInstalledMirror(appGroupId: String?, dirName: String, sha256: String) {
+        let cleanSha = sha256.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !cleanSha.isEmpty, let dir = baInstalledMirrorDir(appGroupId: appGroupId, dirName: dirName) else { return }
+        let fm = FileManager.default
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        fm.createFile(atPath: dir.appendingPathComponent(".installed-" + cleanSha).path, contents: Data())
+    }
+
+    /// 供主 App 删包时同步清掉镜像戳。
+    static func clearInstalledMirror(appGroupId: String?, dirName: String) {
+        guard let dir = baInstalledMirrorDir(appGroupId: appGroupId, dirName: dirName) else { return }
+        try? FileManager.default.removeItem(at: dir)
+    }
+
+    static func defaultSearchRoots(appGroupId: String?, bundleResourceURL: URL? = Bundle.main.resourceURL) -> [PreloadRoot] {
+        var out: [PreloadRoot] = []
+        if let inbox = baInboxDirectory(appGroupId: appGroupId) {
+            out.append(PreloadRoot(url: inbox, consumeOnUse: true))
+        }
+        if let res = bundleResourceURL {
+            out.append(PreloadRoot(url: res.appendingPathComponent(bundlePreloadDirName, isDirectory: true), consumeOnUse: false))
+        }
+        return out
+    }
+
+    /// 按目录结构 `<root>/<dirName>/<fileName>` → 扁平 `<root>/<fileName>` 顺序查找预装候选。
+    static func findCandidate(fileName: String, dirName: String, in roots: [PreloadRoot]) -> (url: URL, consumeOnUse: Bool)? {
+        guard !fileName.isEmpty, !fileName.contains(".."), !fileName.contains("/") else { return nil }
+        let fm = FileManager.default
+        for r in roots {
+            if !dirName.isEmpty && !dirName.contains("..") && !dirName.contains("/") {
+                let nested = r.url.appendingPathComponent(dirName, isDirectory: true).appendingPathComponent(fileName)
+                if fm.fileExists(atPath: nested.path) {
+                    return (nested, r.consumeOnUse)
+                }
+            }
+            let flat = r.url.appendingPathComponent(fileName)
+            if fm.fileExists(atPath: flat.path) {
+                return (flat, r.consumeOnUse)
+            }
+        }
+        return nil
+    }
+
+    /// 若本地预装目录存在与 `expectedSha256` 逐字节吻合的 `.zip`/`.aar` 归档，则恒定内存流式解压并原子换入 `destinationDir`。
+    /// - Returns: `true` 表示已从本地预装完成（调用方可跳过网络下载）；`false` 表示无可用预装（或版本过期已自动清理），应走网络兜底。
+    @discardableResult
+    static func seedArchiveIfAvailable(
+        fileName: String,
+        dirName: String,
+        expectedSha256: String,
+        expectedSize: Int64,
+        destinationDir: URL,
+        searchRoots: [PreloadRoot],
+        appGroupId: String? = nil
+    ) throws -> Bool {
+        guard let hit = findCandidate(fileName: fileName, dirName: dirName, in: searchRoots) else {
+            return false
+        }
+        let fm = FileManager.default
+        do {
+            try MTStreamHash.verifyFile(hit.url, expectedSha256: expectedSha256, expectedSize: expectedSize)
+        } catch {
+            // 收件箱里的过期/残损归档立即清掉，改走网络下载新版本；只读 Bundle 绝不删。
+            if hit.consumeOnUse { try? fm.removeItem(at: hit.url) }
+            return false
+        }
+        let unpackedEst = max(expectedSize * 2, expectedSize)
+        try MTStoragePreflight.requireSpace(at: destinationDir, unpackedBytes: unpackedEst)
+        let parent = destinationDir.deletingLastPathComponent()
+        try fm.createDirectory(at: parent, withIntermediateDirectories: true)
+        let stage = parent.appendingPathComponent(".staging-" + UUID().uuidString, isDirectory: true)
+        do {
+            try MTStreamArchive.extract(fileAt: hit.url, archiveName: fileName, into: stage)
+            fm.createFile(
+                atPath: stage.appendingPathComponent(".installed-" + expectedSha256.lowercased()).path,
+                contents: Data()
+            )
+            if fm.fileExists(atPath: destinationDir.path) {
+                try? fm.removeItem(at: destinationDir)
+            }
+            try fm.moveItem(at: stage, to: destinationDir)
+        } catch {
+            try? fm.removeItem(at: stage)
+            throw error
+        }
+        if hit.consumeOnUse {
+            try? fm.removeItem(at: hit.url)
+        }
+        recordInstalledMirror(appGroupId: appGroupId, dirName: dirName, sha256: expectedSha256)
+        return true
+    }
+
+    /// 若本地预装目录存在与 `expectedSha256` 逐字节吻合的单文件模型（如 `.onnx`），则原子落盘并写 `.installed-<sha256>`。
+    @discardableResult
+    static func seedRawFileIfAvailable(
+        fileName: String,
+        dirName: String,
+        expectedSha256: String,
+        expectedSize: Int64,
+        destinationFile: URL,
+        stampDir: URL,
+        searchRoots: [PreloadRoot],
+        appGroupId: String? = nil
+    ) throws -> Bool {
+        guard let hit = findCandidate(fileName: fileName, dirName: dirName, in: searchRoots) else {
+            return false
+        }
+        let fm = FileManager.default
+        do {
+            try MTStreamHash.verifyFile(hit.url, expectedSha256: expectedSha256, expectedSize: expectedSize)
+        } catch {
+            if hit.consumeOnUse { try? fm.removeItem(at: hit.url) }
+            return false
+        }
+        try MTStoragePreflight.requireSpace(at: stampDir, unpackedBytes: max(expectedSize, 0))
+        try fm.createDirectory(at: stampDir, withIntermediateDirectories: true)
+        let stageFile = stampDir.appendingPathComponent(".staging-" + UUID().uuidString + "-" + fileName)
+        do {
+            if hit.consumeOnUse {
+                try fm.moveItem(at: hit.url, to: stageFile)
+            } else {
+                try fm.copyItem(at: hit.url, to: stageFile)
+            }
+            if fm.fileExists(atPath: destinationFile.path) {
+                try? fm.removeItem(at: destinationFile)
+            }
+            try fm.moveItem(at: stageFile, to: destinationFile)
+            fm.createFile(
+                atPath: stampDir.appendingPathComponent(".installed-" + expectedSha256.lowercased()).path,
+                contents: Data()
+            )
+        } catch {
+            try? fm.removeItem(at: stageFile)
+            throw error
+        }
+        recordInstalledMirror(appGroupId: appGroupId, dirName: dirName, sha256: expectedSha256)
+        return true
+    }
+
+    /// App 启动时清扫超过 `maxAgeSeconds`（默认 7 天）仍未被消费的过期收件箱残留文件。
+    @discardableResult
+    static func reapStaleInboxFiles(in inboxDir: URL, maxAgeSeconds: TimeInterval = 7 * 86400, now: Date = Date()) -> Int {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: inboxDir.path),
+              let en = fm.enumerator(at: inboxDir, includingPropertiesForKeys: [.isRegularFileKey, .contentModificationDateKey], options: [.skipsHiddenFiles]) else {
+            return 0
+        }
+        var removed = 0
+        for case let item as URL in en {
+            guard let vals = try? item.resourceValues(forKeys: [.isRegularFileKey, .contentModificationDateKey]),
+                  vals.isRegularFile == true else { continue }
+            let mtime = vals.contentModificationDate ?? Date.distantPast
+            if now.timeIntervalSince(mtime) >= maxAgeSeconds {
+                if (try? fm.removeItem(at: item)) != nil {
+                    removed += 1
+                }
+            }
+        }
+        return removed
+    }
+}

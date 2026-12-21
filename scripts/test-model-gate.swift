@@ -301,10 +301,102 @@ struct ModelGateTests {
     catch { badThrew = true }
     check(badThrew, "损坏 ZIP 必须抛错")
 
+    // 18) BEL-455 MTModelPreload：BA 收件箱 ZIP 预装 → 流式验签解包 + 消费删原文件
+    do {
+        let baInbox = workRoot.appendingPathComponent("ba-inbox", isDirectory: true)
+        let bundlePre = workRoot.appendingPathComponent("bundle-preload", isDirectory: true)
+        let nestedInboxDir = baInbox.appendingPathComponent("sherpa-onnx-sense-voice", isDirectory: true)
+        try fm.createDirectory(at: nestedInboxDir, withIntermediateDirectories: true)
+        try fm.createDirectory(at: bundlePre, withIntermediateDirectories: true)
+        let inboxZip = nestedInboxDir.appendingPathComponent("pack-a.zip")
+        try fm.copyItem(at: zipURL, to: inboxZip)
+        let zipSha = try MTStreamHash.sha256(fileAt: inboxZip)
+        let zipSz = ((try fm.attributesOfItem(atPath: inboxZip.path))[.size] as? NSNumber)?.int64Value ?? 0
+        let dstDir = workRoot.appendingPathComponent("seeded-pack-a", isDirectory: true)
+        let seeded = try MTModelPreload.seedArchiveIfAvailable(
+            fileName: "pack-a.zip",
+            dirName: "sherpa-onnx-sense-voice",
+            expectedSha256: zipSha,
+            expectedSize: zipSz,
+            destinationDir: dstDir,
+            searchRoots: [
+                MTModelPreload.PreloadRoot(url: baInbox, consumeOnUse: true),
+                MTModelPreload.PreloadRoot(url: bundlePre, consumeOnUse: false),
+            ]
+        )
+        check(seeded, "BA 收件箱合法 ZIP 应直接预装成功")
+        check(fm.fileExists(atPath: dstDir.appendingPathComponent(".installed-" + zipSha).path), "预装后应落 .installed-<sha256> 戳")
+        check(!fm.fileExists(atPath: inboxZip.path), "BA 收件箱归档消费后应立即删除防双占空间")
+        let gotBig = try Data(contentsOf: dstDir.appendingPathComponent("weights.bin"))
+        check(gotBig == blobData, "BA 预装解压内容应逐字节一致")
+    } catch { check(false, "场景 18 失败：\(error)") }
+
+    // 19) BEL-455 MTModelPreload：只读 Bundle 预装应保留源文件不删
+    do {
+        let roRoot = workRoot.appendingPathComponent("ro-bundle-preload", isDirectory: true)
+        let roNested = roRoot.appendingPathComponent("silero-vad", isDirectory: true)
+        try fm.createDirectory(at: roNested, withIntermediateDirectories: true)
+        let rawSrc = roNested.appendingPathComponent("silero_vad.onnx")
+        let rawBytes = Data(repeating: 0x42, count: 4096)
+        try rawBytes.write(to: rawSrc)
+        let rawSha = try MTStreamHash.sha256(fileAt: rawSrc)
+        let dstDir = workRoot.appendingPathComponent("seeded-vad", isDirectory: true)
+        let dstFile = dstDir.appendingPathComponent("silero_vad.onnx")
+        let seeded = try MTModelPreload.seedRawFileIfAvailable(
+            fileName: "silero_vad.onnx",
+            dirName: "silero-vad",
+            expectedSha256: rawSha,
+            expectedSize: Int64(rawBytes.count),
+            destinationFile: dstFile,
+            stampDir: dstDir,
+            searchRoots: [MTModelPreload.PreloadRoot(url: roRoot, consumeOnUse: false)]
+        )
+        check(seeded, "Bundle 只读单文件模型应预装成功")
+        check(fm.fileExists(atPath: rawSrc.path), "只读 Bundle 预装源文件绝不可被删除")
+        check(fm.fileExists(atPath: dstDir.appendingPathComponent(".installed-" + rawSha).path), "单文件预装应落 .installed 戳")
+        check((try? Data(contentsOf: dstFile)) == rawBytes, "单文件预装字节应一致")
+    } catch { check(false, "场景 19 失败：\(error)") }
+
+    // 20) BEL-455 MTModelPreload：SHA-256 过期/篡改的收件箱文件必须静默拒绝并清除，交网络兜底
+    do {
+        let staleInbox = workRoot.appendingPathComponent("stale-sha-inbox", isDirectory: true)
+        try fm.createDirectory(at: staleInbox, withIntermediateDirectories: true)
+        let badFile = staleInbox.appendingPathComponent("smart-turn.onnx")
+        try Data(repeating: 0x99, count: 1024).write(to: badFile)
+        let dstDir = workRoot.appendingPathComponent("seeded-turn", isDirectory: true)
+        let seeded = try MTModelPreload.seedRawFileIfAvailable(
+            fileName: "smart-turn.onnx",
+            dirName: "smart-turn-bm12",
+            expectedSha256: String(repeating: "a", count: 64),
+            expectedSize: 1024,
+            destinationFile: dstDir.appendingPathComponent("smart-turn.onnx"),
+            stampDir: dstDir,
+            searchRoots: [MTModelPreload.PreloadRoot(url: staleInbox, consumeOnUse: true)]
+        )
+        check(!seeded, "SHA 不匹配的收件箱文件必须返回 false 走网络兜底")
+        check(!fm.fileExists(atPath: badFile.path), "SHA 不匹配的收件箱脏文件应被顺手清除")
+    } catch { check(false, "场景 20 失败：\(error)") }
+
+    // 21) BEL-455 MTModelPreload：超期 7 天收件箱孤儿文件清理（保留新鲜文件）
+    do {
+        let gcDir = workRoot.appendingPathComponent("inbox-gc", isDirectory: true)
+        try fm.createDirectory(at: gcDir, withIntermediateDirectories: true)
+        let oldFile = gcDir.appendingPathComponent("old.zip")
+        let freshFile = gcDir.appendingPathComponent("fresh.zip")
+        try Data("old".utf8).write(to: oldFile)
+        try Data("fresh".utf8).write(to: freshFile)
+        let tenDaysAgo = Date().addingTimeInterval(-10 * 86400)
+        try fm.setAttributes([.modificationDate: tenDaysAgo], ofItemAtPath: oldFile.path)
+        let reaped = MTModelPreload.reapStaleInboxFiles(in: gcDir, maxAgeSeconds: 7 * 86400)
+        check(reaped == 1, "应回收 1 个过期文件，实测 \(reaped)")
+        check(!fm.fileExists(atPath: oldFile.path), "超期文件应被清除")
+        check(fm.fileExists(atPath: freshFile.path), "新鲜文件必须保留")
+    } catch { check(false, "场景 21 失败：\(error)") }
+
     if failures > 0 {
         FileHandle.standardError.write(("\(failures) check(s) failed\n").data(using: .utf8)!)
         exit(1)
     }
-    print("test-model-gate: 17 scenarios OK")
+    print("test-model-gate: 21 scenarios OK")
     }
 }

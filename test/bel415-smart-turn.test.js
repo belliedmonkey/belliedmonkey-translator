@@ -123,6 +123,8 @@ describe('BEL-415B · 端侧全 12 语 Smart Turn BM12 语义轮次检测（doma
       'enum MTStreamHash { static func verifyFile(_ url: URL, expectedSha256: String, expectedSize: Int64) throws {} }',
       'enum MTStoragePreflight { static func requireSpace(at dir: URL, unpackedBytes: Int64) throws {} }',
       'enum MTDeviceSpeech { static func fetch(_ url: URL, expectedSize: Int64, onProgress: @escaping (Double) -> Void) async throws -> URL { throw URLError(.unsupportedURL) } }',
+      'enum MTVaultNames { static let group = "group.com.belliedmonkeytranslator.test" }',
+      'enum MTModelPreload { struct PreloadRoot { let url: URL; let deleteAfterConsume: Bool }; static func defaultSearchRoots(appGroupId: String) -> [PreloadRoot] { [] }; static func seedRawFileIfAvailable(fileName: String, dirName: String, expectedSha256: String, expectedSize: Int64, destinationFile: URL, stampDir: URL, searchRoots: [PreloadRoot], appGroupId: String) throws -> Bool { false }; static func recordInstalledMirror(appGroupId: String, dirName: String, sha256: String) {} }',
       'func mtdlCode(_ error: Error) -> String { return "download" }',
     ].join('\n');
 

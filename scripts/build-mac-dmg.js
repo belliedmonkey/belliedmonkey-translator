@@ -58,6 +58,8 @@ const USAGE = `用法:
   --team <TEAM_ID>        Apple Development Team ID（默认自动从证书或 .local/keys.md 推导）
   --app-profile <name>    宿主 App MAC_APP_DIRECT 描述文件名（默认 "${DEFAULT_APP_PROFILE}"）
   --ext-profile <name>    扩展 MAC_APP_DIRECT 描述文件名（默认 "${DEFAULT_EXT_PROFILE}"）
+  --preload-dir <dir>     可选：将已校验的端侧模型目录打入 DMG 包内 mt-preload/（BEL-455 拖入即用）
+  --preload-pack-a        可选：自动从 .local/models-cache 预装 Pack A 与轻基础件进 DMG（等同 --preload-dir）
   --dry-run               只检查前置条件并打印计划，不执行归档与公证
   -h, --help              显示帮助`;
 
@@ -72,6 +74,8 @@ function parseArgs(argv, defaultRoot = ROOT) {
     team: null,
     appProfile: process.env.MT_MAC_DIRECT_APP_PROFILE || DEFAULT_APP_PROFILE,
     extProfile: process.env.MT_MAC_DIRECT_EXT_PROFILE || DEFAULT_EXT_PROFILE,
+    preloadDir: '',
+    preloadPackA: false,
     dryRun: false,
     help: false,
   };
@@ -86,6 +90,8 @@ function parseArgs(argv, defaultRoot = ROOT) {
     else if (a === '--team') { opts.team = argv[++i]; if (!opts.team) throw new Error('--team 缺少参数'); }
     else if (a === '--app-profile') { opts.appProfile = argv[++i]; if (!opts.appProfile) throw new Error('--app-profile 缺少参数'); }
     else if (a === '--ext-profile') { opts.extProfile = argv[++i]; if (!opts.extProfile) throw new Error('--ext-profile 缺少参数'); }
+    else if (a === '--preload-dir') { opts.preloadDir = path.resolve(argv[++i] || ''); if (!opts.preloadDir) throw new Error('--preload-dir 缺少参数'); }
+    else if (a === '--preload-pack-a') opts.preloadPackA = true;
     else if (a === '--dry-run') opts.dryRun = true;
     else if (a === '-h' || a === '--help') opts.help = true;
     else throw new Error(`未知参数：${a}`);
@@ -325,7 +331,16 @@ function main() {
     });
 
     console.log('\n▶ Step 2/6  同步宿主 App 资源（--direct-macos 渠道）+ 版本一致性校验…');
-    execFileSync(process.execPath, ['scripts/sync-app-assets.js', '--direct-macos'], {
+    const syncArgs = ['scripts/sync-app-assets.js', '--direct-macos'];
+    const effectivePreload = opts.preloadDir || (opts.preloadPackA ? path.join(mainLocalDir(workDir), 'models-cache') : '');
+    if (effectivePreload) {
+      if (!fs.existsSync(effectivePreload)) {
+        throw new Error(`--preload-pack-a / --preload-dir 目标不存在：${effectivePreload}`);
+      }
+      syncArgs.push('--preload-dir', effectivePreload);
+      console.log(`  预装模型目录：${effectivePreload}`);
+    }
+    execFileSync(process.execPath, syncArgs, {
       cwd: workDir, env: buildEnv, stdio: 'inherit',
     });
     patchedDirect = true;
