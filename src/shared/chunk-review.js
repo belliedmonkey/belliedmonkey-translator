@@ -511,6 +511,9 @@ export function createChunkView(opts) {
   }
 
   function buildChunkNotesSection(item) {
+    // Stage B fix (BEL-481): while maskForeign is active and this card has not been
+    // revealed yet, suppress cached foreign chunks/synonyms so active recall isn't spoiled.
+    if (state.maskForeign && !state.revealed.has(item.id)) return null;
     const rec = state.noteCache.get(item.id);
     const hasData = !!(rec && rec.data);
     // Strict capability gate (§9.2 / AGENTS.md Rule 2): no chat engine & no cached note => render nothing.

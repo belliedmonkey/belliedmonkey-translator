@@ -412,6 +412,16 @@ async function runHost(host) {
       need(!(await hidden('[data-chunk-alt="at the outset"]')), '语块解析后应渲染可朗读同义替换胶囊');
       await sweep('语块·解析与微输出', host.scope);
 
+      // BEL-481 Stage B 回归门：前文已点开遮外文并单卡揭示；先关闭再重新开启遮外文以验证未揭示前同步隐藏语块解析（零剧透）
+      await click('#chunk-mask-toggle');
+      await new Promise((r) => setTimeout(r, 150));
+      await click('#chunk-mask-toggle');
+      await new Promise((r) => setTimeout(r, 150));
+      need(await hidden('#chunk-notes-panel'), '开启遮外文且未揭示原文时，缓存的语块解析必须隐藏以防剧透');
+      await click('#chunk-mask-toggle');
+      await new Promise((r) => setTimeout(r, 150));
+      need(!(await hidden('#chunk-notes-panel')), '关闭遮外文后语块解析应恢复显示');
+
       await click('#chunk-ex-check');
       await new Promise((r) => setTimeout(r, 300));
       need((await text('#chunk-ex-feedback')).includes('自然'), '点击造句地道度检查后应显示反馈');

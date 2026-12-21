@@ -340,6 +340,9 @@ function sourceOptions() {
     { value: 'deck', label: sourceLabel('deck') },
     { value: 'focus', label: sourceLabel('focus') },
   ];
+  if (availableScenes.length || playSource === 'scene:all') {
+    opts.push({ value: 'scene:all', label: sourceLabel('scene:all') });
+  }
   for (const sc of availableScenes) {
     opts.push({ value: 'scene:' + sc, label: t('chunk_scene_label', '场景归类') + ' · ' + sourceLabel('scene:' + sc) });
   }
