@@ -20,10 +20,12 @@ the device plays, as a picture-in-picture window on iPhone or a floating bar on 
 conversation interpreter.
 
 Why I made it instead of using what's out there: the existing options on iOS are subscriptions
-that route the page text through their own servers. This one is GPL open source, has no
-account requirement, and no server of mine in the translation path when you use your own key.
-Google's free endpoint works with zero setup; or paste your own OpenAI / DeepSeek / GLM / Qwen
-key and use that. The only thing it reports is anonymous usage events (which features, never
+that route the page text through their own servers. This one is GPL-3.0 open source, with no
+subscription, and no server of mine in the translation path when you use your own key (browser
+extensions need no account; the iPhone/iPad/Mac app signs in once on first launch to activate
+starter free AI credit and on-device speech packs).
+Google's free endpoint works with zero setup; or paste your own OpenAI / DeepSeek / GLM / Qwen / Kimi
+key (or a local Ollama endpoint) and verify in DevTools that traffic goes straight to your provider. The only thing it reports is anonymous usage events (which features, never
 page content), and there's a switch for that. Honest comparison with the other options:
 https://belliedmonkey.cc/alternatives.html
 
