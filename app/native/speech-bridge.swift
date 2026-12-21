@@ -92,12 +92,15 @@ final class MTSpeechBridge: NSObject, WKScriptMessageHandler {
             if let r = reason, !r.isEmpty { msg["reason"] = r }
             self?.emit(msg)
         }
-        // BEL-455：后台异步回收残留 .staging-* 临时目录，不阻塞主线程。
+        // BEL-455：后台异步回收残留 .staging-* 临时目录及 7 天以上过期 Background Assets 收件箱，不阻塞主线程。
         DispatchQueue.global(qos: .utility).async {
             let appSup = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             let roots = ["mt-tts", "mt-lid", "mt-vad", "mt-smart-turn", "mt-denoise", "mt-doclayout", "mt-sensevoice", "mt-whisper", "mt-parakeet", "mt-qwen3-asr", "mt-asr-packs"]
                 .map { appSup.appendingPathComponent($0, isDirectory: true) }
             MTStoragePreflight.gcOrphanStaging(in: roots)
+            if let inbox = MTModelPreload.baInboxDirectory(appGroupId: MTVaultNames.group) {
+                MTModelPreload.reapStaleInboxFiles(in: inbox)
+            }
         }
         netMonitor.pathUpdateHandler = { [weak self] path in
             guard let self = self else { return }
@@ -2968,8 +2971,22 @@ final class MTDeviceVad {
             guard let self else { return }
             for m in self.models where !self.installed(m) {
                 let d = self.root.appendingPathComponent(m.dir, isDirectory: true)
+                let preloadRoots = MTModelPreload.defaultSearchRoots(appGroupId: MTVaultNames.group)
                 for f in m.files {
                     do {
+                        let dst = d.appendingPathComponent(f.path)
+                        if try MTModelPreload.seedRawFileIfAvailable(
+                            fileName: f.path,
+                            dirName: m.dir,
+                            expectedSha256: f.sha256,
+                            expectedSize: Int64(f.size),
+                            destinationFile: dst,
+                            stampDir: d,
+                            searchRoots: preloadRoots,
+                            appGroupId: MTVaultNames.group
+                        ) {
+                            continue
+                        }
                         try MTStoragePreflight.requireSpace(at: d, unpackedBytes: Int64(f.size))
                         try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
@@ -2988,11 +3005,11 @@ final class MTDeviceVad {
                             try? FileManager.default.removeItem(at: tmp)
                             throw error
                         }
-                        let dst = d.appendingPathComponent(f.path)
                         try? FileManager.default.removeItem(at: dst)
                         try FileManager.default.moveItem(at: tmp, to: dst)
                         // 哈希通过才落戳（LID/TTS 同一条 `.installed-<sha256>` 约定）。
                         FileManager.default.createFile(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path, contents: Data())
+                        MTModelPreload.recordInstalledMirror(appGroupId: MTVaultNames.group, dirName: m.dir, sha256: f.sha256)
                     } catch {
                         emit?(["type": "assets-progress", "kind": "vad", "locale": "vad", "fraction": 0, "state": "failed", "reason": mtdlCode(error)])
                         emit?(["type": "vad-state", "state": "failed", "reason": mtdlCode(error)])

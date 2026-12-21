@@ -153,6 +153,7 @@ final class MTE1SenseVoice {
     @discardableResult
     func removeInstalled() -> Bool {
         unload()
+        MTModelPreload.clearInstalledMirror(appGroupId: MTVaultNames.group, dirName: "sherpa-onnx-sense-voice")
         let fm = FileManager.default
         guard fm.fileExists(atPath: root.path) else { return true }
         return (try? fm.removeItem(at: root)) != nil
@@ -243,8 +244,22 @@ final class MTE1SenseVoice {
     private func downloadAndInstall(_ m: Model, progress: @escaping (Double) -> Void) async throws {
         let d = root.appendingPathComponent(m.dir, isDirectory: true)
         var staging: URL?
+        let preloadRoots = MTModelPreload.defaultSearchRoots(appGroupId: MTVaultNames.group)
         for f in m.files where f.path.hasSuffix(".zip") || f.path.hasSuffix(".aar") {
             do {
+                // BEL-455：优先消费 Background Assets App Group 收件箱或 Bundle 预装包（零流量、恒定内存流式解压）。
+                if try MTModelPreload.seedArchiveIfAvailable(
+                    fileName: f.path,
+                    dirName: m.dir,
+                    expectedSha256: f.sha256,
+                    expectedSize: Int64(f.size),
+                    destinationDir: d,
+                    searchRoots: preloadRoots,
+                    appGroupId: MTVaultNames.group
+                ) {
+                    progress(1.0)
+                    continue
+                }
                 let unpackedEst = Int64(max(f.size * 2, f.size))
                 try MTStoragePreflight.requireSpace(at: d, unpackedBytes: unpackedEst)
                 let candidates = [f.url, f.urlAlt].compactMap { $0 }.filter { !$0.isEmpty }
@@ -284,6 +299,7 @@ final class MTE1SenseVoice {
                 try FileManager.default.moveItem(at: stage, to: d)
                 staging = nil
                 try? FileManager.default.removeItem(at: tmp)
+                MTModelPreload.recordInstalledMirror(appGroupId: MTVaultNames.group, dirName: m.dir, sha256: f.sha256)
                 progress(1.0)
             } catch {
                 if let s = staging { try? FileManager.default.removeItem(at: s) }

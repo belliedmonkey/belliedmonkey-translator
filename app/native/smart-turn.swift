@@ -740,10 +740,24 @@ final class MTDeviceSmartTurn: @unchecked Sendable {
         loadLock.unlock()
         Task { [weak self] in
             guard let self else { return }
+            let preloadRoots = MTModelPreload.defaultSearchRoots(appGroupId: MTVaultNames.group)
             for m in parsed where !self.installed(m) {
                 let d = self.root.appendingPathComponent(m.dir, isDirectory: true)
                 for f in m.files {
                     do {
+                        let dst = d.appendingPathComponent(f.path)
+                        if try MTModelPreload.seedRawFileIfAvailable(
+                            fileName: f.path,
+                            dirName: m.dir,
+                            expectedSha256: f.sha256,
+                            expectedSize: Int64(f.size),
+                            destinationFile: dst,
+                            stampDir: d,
+                            searchRoots: preloadRoots,
+                            appGroupId: MTVaultNames.group
+                        ) {
+                            continue
+                        }
                         try MTStoragePreflight.requireSpace(at: d, unpackedBytes: Int64(f.size))
                         try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
                         guard let url = URL(string: f.url) else { throw URLError(.badURL) }
@@ -760,13 +774,13 @@ final class MTDeviceSmartTurn: @unchecked Sendable {
                             try? FileManager.default.removeItem(at: tmp)
                             throw error
                         }
-                        let dst = d.appendingPathComponent(f.path)
                         try? FileManager.default.removeItem(at: dst)
                         try FileManager.default.moveItem(at: tmp, to: dst)
                         FileManager.default.createFile(
                             atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path,
                             contents: Data()
                         )
+                        MTModelPreload.recordInstalledMirror(appGroupId: MTVaultNames.group, dirName: m.dir, sha256: f.sha256)
                     } catch {
                         let code = mtdlCode(error)
                         self.emitProgress?(0.0, "failed", code)

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Apple Background Assets 后台预装扩展（ExtensionKit）的 entitlements（BEL-455）。
+     由 scripts/sync-app-assets.js 复制进生成的工程；`__MT_APP_BUNDLE_ID__` 换成这个
+     flavor 的 App bundle id（国际版 com.belliedmonkeytranslator，中国版 …cn）。
+
+     **仅保留唯一必需的一项**：
+       · App Group  向 `<AppGroup>/mt-ba-inbox/` 原子投递预装权重，并读取 `<AppGroup>/mt-ba-installed/` 镜像戳跳过重下。
+     不含 Keychain、不含 applesignin、不含 translation-app。 -->
+<plist version="1.0">
+<dict>
+    <key>com.apple.security.application-groups</key>
+    <array>
+        <string>group.__MT_APP_BUNDLE_ID__</string>
+    </array>
+</dict>
+</plist>

@@ -31,6 +31,7 @@
 // Idempotent: safe to run repeatedly, and a no-op patch is reported as such.
 
 'use strict';
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -1083,9 +1084,40 @@ function patchPlistXml(src, keys) {
 
 function removePlistKeyXml(src, key) {
   const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp(`[ \\t]*<key>${escaped}<\\/key>\\s*<string>[^<]*<\\/string>[ \\t]*\\n?`, 'g');
-  const out = src.replace(re, '');
-  return { xml: out, removed: out !== src };
+  const keyRe = new RegExp(`[ \\t]*<key>${escaped}<\\/key>`, 'g');
+  let out = src;
+  let removed = false;
+  while (true) {
+    keyRe.lastIndex = 0;
+    const m = keyRe.exec(out);
+    if (!m) break;
+    const start = m.index;
+    let pos = m.index + m[0].length;
+    while (pos < out.length && /\s/.test(out[pos])) pos++;
+    const tagMatch = out.slice(pos).match(/^<(dict|array|string|integer|real|date|data|true|false)(\s*\/)?>/);
+    if (!tagMatch) break;
+    const tag = tagMatch[1];
+    const selfClose = !!tagMatch[2];
+    let end = pos + tagMatch[0].length;
+    if (!selfClose) {
+      let depth = 1;
+      const scanRe = new RegExp(`<(\\/?)${tag}(?:\\s*\\/)?>`, 'g');
+      scanRe.lastIndex = end;
+      let sm;
+      while (depth > 0 && (sm = scanRe.exec(out))) {
+        if (sm[0].endsWith('/>')) continue;
+        depth += sm[1] === '/' ? -1 : 1;
+        end = sm.index + sm[0].length;
+      }
+      if (depth !== 0) break;
+    }
+    while (end < out.length && (out[end] === ' ' || out[end] === '\t')) end++;
+    if (out[end] === '\r') end++;
+    if (out[end] === '\n') end++;
+    out = out.slice(0, start) + out.slice(end);
+    removed = true;
+  }
+  return { xml: out, removed };
 }
 
 // 跨面交接的自定义 scheme（learning-design §8.4.1.1）。
@@ -1192,11 +1224,33 @@ function patchDelegates(sharedDir) {
   return notes.length ? notes.join(' · ') : 'no delegates found';
 }
 
+// BEL-455：Apple Background Assets 宿主 Info.plist 键（仅 --with-ba-ext 开启时注入 iOS App，
+// 域名严格按 flavor 隔离：国际版仅 api.belliedmonkey.cc，中国版仅 api.belliedmonkey.com，零第三方上游域）。
+const BA_HOST_PLIST_KEYS = ['BAInitialDownloadRestrictions', 'BAManifestURL', 'BAMaxInstallSize'];
+const BA_DOWNLOAD_ALLOWANCE_BYTES = 268435456; // 256 MiB（涵盖 Pack A 153 MiB + 轻基础件 < 15 MiB）
+
+function baRelayHostFor(sharedDir) {
+  return /-china\b/.test(sharedDir) ? 'api.belliedmonkey.com' : 'api.belliedmonkey.cc';
+}
+
+function baRestrictionsXml(host) {
+  return '<dict>\n'
+    + '\t\t<key>BADownloadAllowance</key>\n'
+    + `\t\t<integer>${BA_DOWNLOAD_ALLOWANCE_BYTES}</integer>\n`
+    + '\t\t<key>BADownloadDomainAllowList</key>\n'
+    + '\t\t<array>\n'
+    + `\t\t\t<string>${host}</string>\n`
+    + '\t\t</array>\n'
+    + '\t</dict>';
+}
+
 function patchInfoPlists(sharedDir, opts) {
   const appRoot = path.dirname(sharedDir);   // …/<name>/, holding "iOS (App)" etc.
   const notes = [];
   const scheme = schemeFor(sharedDir);
   const directMacos = !!(opts && opts.directMacos && !/-china\b/.test(sharedDir));
+  const withBaExt = !!(opts && opts.withBaExt);
+  const baHost = baRelayHostFor(sharedDir);
   for (const entry of fs.readdirSync(appRoot)) {
     if (!/\(App\)$/.test(entry) || entry.startsWith('Shared')) continue;
     const plist = path.join(appRoot, entry, 'Info.plist');
@@ -1207,6 +1261,13 @@ function patchInfoPlists(sharedDir, opts) {
     if (directMacos && entry === 'macOS (App)') {
       keys.push({ key: 'MTDistributionChannel', xml: '<string>direct</string>' });
     }
+    if (withBaExt && entry === 'iOS (App)') {
+      keys.push(
+        { key: 'BAInitialDownloadRestrictions', xml: baRestrictionsXml(baHost) },
+        { key: 'BAManifestURL', xml: `<string>https://${baHost}/models/ba-manifest.json</string>` },
+        { key: 'BAMaxInstallSize', xml: `<integer>${BA_DOWNLOAD_ALLOWANCE_BYTES}</integer>` }
+      );
+    }
     const patched = patchPlistXml(fs.readFileSync(plist, 'utf8'), keys);
     if (/^✗/.test(patched.note)) { notes.push(`✗ ${entry}: ${patched.note.slice(2)}`); continue; }
     let xml = patched.xml;
@@ -1216,6 +1277,15 @@ function patchInfoPlists(sharedDir, opts) {
       if (cleaned.removed) {
         xml = cleaned.xml;
         note = note === 'already current' ? 'removed MTDistributionChannel' : note + ' · removed MTDistributionChannel';
+      }
+    }
+    if (!(withBaExt && entry === 'iOS (App)')) {
+      for (const bk of BA_HOST_PLIST_KEYS) {
+        const cleaned = removePlistKeyXml(xml, bk);
+        if (cleaned.removed) {
+          xml = cleaned.xml;
+          note = note === 'already current' ? `removed ${bk}` : note + ` · removed ${bk}`;
+        }
       }
     }
     fs.writeFileSync(plist, xml);
@@ -1455,7 +1525,7 @@ const OS_FLOOR = require(path.join(ROOT, 'build', 'os-floor.config.js'));
 // 那是有意的 —— App 照常装在更老的系统上，只是那些机器没有这个能力。按**值**认，因为
 // 这个替换是对整份 pbxproj 做的，认不出某一行属于哪个 target。
 function intentionalAbove(floor) {
-  return new Set([WIDGET_SPEC, TRANSLATE_EXT_SPEC]
+  return new Set([WIDGET_SPEC, TRANSLATE_EXT_SPEC, BA_EXT_SPEC]
     .map((s) => s.deploy)
     .filter((v) => OS_FLOOR.cmp(v, floor) > 0));
 }
@@ -1939,6 +2009,41 @@ const TRANSLATE_EXT_SPEC = {
   plain: [{ name: 'translate-ext.entitlements', from: 'app/native/entitlements/translate-ext.entitlements' }],
 };
 
+// BEL-455：Apple Background Assets 后台预装扩展（ExtensionKit，iOS 16.4+）。
+// needle 长度 27（0x1B），与 WIDGET_SPEC(16 / 0x10) 和 TRANSLATE_EXT_SPEC(23 / 0x17) 严格不碰撞。
+// 通过 `--with-ba-ext` / `MT_ENABLE_BA_EXT=1` 显式启用，避免在 Portal 新建 `<bundle>.MTBackgroundAssets` App ID
+// 与服务端上线 `ba-manifest.json` 之前破坏既有 TestFlight/ASC 签名归档。
+const BA_EXT_DIR = 'iOS (BackgroundAssets)';
+const BA_EXT_SPEC = {
+  needle: 'MT_BACKGROUND_ASSETS_TARGET',
+  label: 'bg assets ext',
+  dir: BA_EXT_DIR,
+  name: 'MTBackgroundAssets',
+  deploy: '16.4',
+  srcDir: 'bg-assets-ext',
+  srcs: ['BackgroundAssetsExt.swift'],
+  productType: 'com.apple.product-type.extensionkit-extension',
+  productFileType: 'wrapper.extensionkit-extension',
+  embed: EMBED_EXTENSIONKIT,
+  plist: '\t<key>EXAppExtensionAttributes</key>\n\t<dict>\n'
+    + '\t\t<key>EXExtensionPointIdentifier</key>\n'
+    + '\t\t<string>com.apple.background-asset-downloader-extension</string>\n'
+    + '\t\t<key>EXPrincipalClass</key>\n'
+    + '\t\t<string>$(PRODUCT_MODULE_NAME).MTBackgroundAssetsDownloader</string>\n'
+    + '\t</dict>\n'
+    + '\t<key>MTAppGroupIdentifier</key>\n'
+    + '\t<string>group.__MT_APP_BUNDLE_ID__</string>\n'
+    + '\t<key>MTBADownloadAllowedDomains</key>\n'
+    + '\t<array>\n'
+    + '\t\t<string>__MT_BA_RELAY_HOST__</string>\n'
+    + '\t</array>\n',
+  settings: {
+    CODE_SIGN_ENTITLEMENTS: `"${BA_EXT_DIR}/ba-ext.entitlements"`,
+    TARGETED_DEVICE_FAMILY: '"1,2"',
+  },
+  plain: [{ name: 'ba-ext.entitlements', from: 'app/native/entitlements/ba-ext.entitlements' }],
+};
+
 // pbxproj 的对象 id 是 24 位十六进制。用固定前缀 + 序号，**不随机** —— 随机 id 会让
 // 每次 app:sync 都产生一个不同的 pbxproj，幂等就无从谈起（也没法 diff）。
 // 前缀带上 needle 的长度 ⇒ 不同扩展的 id 天然不会撞。
@@ -2230,6 +2335,7 @@ function extSubs(sharedDir) {
   return {
     __MT_APP_BUNDLE_ID__: appBundleId(sharedDir),
     __MT_SCHEME__: schemeFor(sharedDir),
+    __MT_BA_RELAY_HOST__: baRelayHostFor(sharedDir),
   };
 }
 function applySubs(text, subs) {
@@ -2432,8 +2538,164 @@ function patchSafariExtension(sharedDir, opts) {
   return notes.join(' · ');
 }
 
+// BEL-455：可选包内模型预装（`mt-preload/`）与 iOS < 100 MB 包体守卫。
+//   · iOS App Store（非 --direct-macos）硬顶 25 MiB 预装预算，确保整包 .ipa 严格 < 100 MB（远低于 200 MB 蜂窝自动下载线）；
+//   · macOS 官网直装 DMG（--direct-macos）不受蜂窝门槛限制，可内置 Pack A (153 MiB) + 轻基础件做到拖入即用；
+//   · 所有预装文件必须与 `app/device-models.config.js` 的 SHA-256 逐字节吻合，拒绝任何未登记或篡改权重；
+//   · 未传 `--preload-dir` 时自动清理遗留 `mt-preload/`，防止 Mac DMG 大包泄漏进下次 MAS/iOS 归档。
+const IOS_MAX_PRELOAD_BYTES = 25 * 1024 * 1024;
+const MAC_DIRECT_MAX_PRELOAD_BYTES = 220 * 1024 * 1024;
+const PRELOAD_ID = (n) => 'MT455B000000' + String(n).padStart(12, '0');
+
+function stripPreloadFolderFromPbxproj(src) {
+  const id = 'MT455B000000[0-9A-F]{12}';
+  return src.replace(new RegExp('\\n[^\\n]*' + id + '[^\\n]*', 'g'), '');
+}
+
+function patchPbxprojPreloadFolder(src, present) {
+  const refId = PRELOAD_ID(1);
+  const bf1 = PRELOAD_ID(2);
+  const bf2 = PRELOAD_ID(3);
+  if (!present) {
+    const cleaned = stripPreloadFolderFromPbxproj(src);
+    return { src: cleaned, changed: cleaned !== src };
+  }
+  if (src.includes(refId)) return { src, changed: false };
+  const need = ['/* End PBXBuildFile section */', '/* End PBXFileReference section */'];
+  for (const n of need) if (!src.includes(n)) return { src, changed: false };
+  const groupRe = /(\t\t\t\t[0-9A-F]{24} \/\* Main\.html \*\/,\n)/;
+  const phaseRe = /(\t\t\t\t[0-9A-F]{24} \/\* Main\.html in Resources \*\/,\n)/g;
+  if (!groupRe.test(src)) return { src, changed: false };
+  const phases = (src.match(phaseRe) || []).length;
+  if (phases < 1) return { src, changed: false };
+
+  let out = src;
+  const bfLines = phases >= 2
+    ? `\t\t${bf1} /* mt-preload in Resources */ = {isa = PBXBuildFile; fileRef = ${refId} /* mt-preload */; };\n`
+      + `\t\t${bf2} /* mt-preload in Resources */ = {isa = PBXBuildFile; fileRef = ${refId} /* mt-preload */; };\n`
+    : `\t\t${bf1} /* mt-preload in Resources */ = {isa = PBXBuildFile; fileRef = ${refId} /* mt-preload */; };\n`;
+  out = out.replace('/* End PBXBuildFile section */', bfLines + '/* End PBXBuildFile section */');
+  out = out.replace('/* End PBXFileReference section */',
+    `\t\t${refId} /* mt-preload */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "mt-preload"; sourceTree = "<group>"; };\n`
+    + '/* End PBXFileReference section */');
+  out = out.replace(groupRe, `$1\t\t\t\t${refId} /* mt-preload */,\n`);
+  let idx = 0;
+  out = out.replace(phaseRe, (m) => m + `\t\t\t\t${idx++ === 0 ? bf1 : bf2} /* mt-preload in Resources */,\n`);
+  return { src: out, changed: out !== src };
+}
+
+function syncPreloadPbxproj(sharedDir, present) {
+  const appRoot = path.dirname(sharedDir);
+  const xcodeproj = fs.readdirSync(appRoot).find((n) => n.endsWith('.xcodeproj'));
+  if (!xcodeproj) return;
+  const f = path.join(appRoot, xcodeproj, 'project.pbxproj');
+  if (!fs.existsSync(f)) return;
+  const before = fs.readFileSync(f, 'utf8');
+  const r = patchPbxprojPreloadFolder(before, present);
+  if (r.changed) fs.writeFileSync(f, r.src);
+}
+
+function allowedPreloadManifestEntries(flavor) {
+  const { buildBaManifest } = require(path.join(ROOT, 'scripts', 'gen-ba-manifest.js'));
+  const m = buildBaManifest(flavor);
+  const byFile = new Map();
+  for (const a of m.assets) byFile.set(a.path, a);
+  return byFile;
+}
+
+function sha256FileHex(p) {
+  const h = crypto.createHash('sha256');
+  const fd = fs.openSync(p, 'r');
+  try {
+    const buf = Buffer.alloc(1048576);
+    let n;
+    while ((n = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
+      h.update(buf.subarray(0, n));
+    }
+  } finally {
+    fs.closeSync(fd);
+  }
+  return h.digest('hex');
+}
+
+function patchPreloadBundleAssets(sharedDir, opts) {
+  const preloadDir = (opts && opts.preloadDir) || '';
+  const directMacos = !!(opts && opts.directMacos);
+  const flavor = (opts && opts.flavor) || (/-china\b/.test(sharedDir) ? 'china' : 'global');
+  const dstRoot = path.join(sharedDir, 'Resources', 'mt-preload');
+  if (!preloadDir) {
+    syncPreloadPbxproj(sharedDir, false);
+    if (fs.existsSync(dstRoot)) {
+      fs.rmSync(dstRoot, { recursive: true, force: true });
+      return 'preload cleaned';
+    }
+    return 'preload none';
+  }
+  if (!fs.existsSync(preloadDir) || !fs.statSync(preloadDir).isDirectory()) {
+    return `✗ preload: 目录不存在 (${preloadDir})`;
+  }
+  const allowMap = allowedPreloadManifestEntries(flavor);
+  const maxBytes = directMacos ? MAC_DIRECT_MAX_PRELOAD_BYTES : IOS_MAX_PRELOAD_BYTES;
+  const staged = [];
+  let totalBytes = 0;
+
+  const scan = (cur) => {
+    for (const ent of fs.readdirSync(cur, { withFileTypes: true })) {
+      if (ent.name.startsWith('.')) continue;
+      const full = path.join(cur, ent.name);
+      if (ent.isDirectory()) {
+        const subErr = scan(full);
+        if (subErr) return subErr;
+        continue;
+      }
+      if (!ent.isFile()) continue;
+      const spec = allowMap.get(ent.name);
+      if (!spec) {
+        return `✗ preload: 未登记的模型文件 ${ent.name}（只允许 app/device-models.config.js 白名单资产）`;
+      }
+      const st = fs.statSync(full);
+      if (st.size !== spec.size) {
+        return `✗ preload: ${ent.name} 体积不符（实测 ${st.size} != 清单 ${spec.size}）`;
+      }
+      const actualSha = sha256FileHex(full);
+      if (actualSha !== spec.sha256) {
+        return `✗ preload: ${ent.name} SHA-256 校验失败`;
+      }
+      totalBytes += st.size;
+      staged.push({ src: full, dir: spec.dir, file: spec.path, size: st.size });
+    }
+    return '';
+  };
+  const err = scan(preloadDir);
+  if (err) return err;
+  if (!staged.length) return `✗ preload: ${preloadDir} 里没有匹配的白名单模型文件`;
+  if (totalBytes > maxBytes) {
+    return `✗ preload: 总体积 ${(totalBytes / 1048576).toFixed(2)} MiB 超过${directMacos ? ' Mac 直装' : ' iOS App Store'}预算 ${(maxBytes / 1048576).toFixed(0)} MiB（守住 200 MB 蜂窝门槛）`;
+  }
+  if (fs.existsSync(dstRoot)) fs.rmSync(dstRoot, { recursive: true, force: true });
+  for (const item of staged) {
+    const outDir = path.join(dstRoot, item.dir);
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.copyFileSync(item.src, path.join(outDir, item.file));
+  }
+  syncPreloadPbxproj(sharedDir, true);
+  return `preload staged (${staged.length} files, ${(totalBytes / 1048576).toFixed(2)} MiB)`;
+}
+
+function parseSyncArgs(argv) {
+  const out = { directMacos: false, withBaExt: process.env.MT_ENABLE_BA_EXT === '1', preloadDir: '' };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--direct-macos') out.directMacos = true;
+    else if (a === '--with-ba-ext') out.withBaExt = true;
+    else if (a === '--preload-dir') out.preloadDir = path.resolve(argv[++i] || '');
+  }
+  return out;
+}
+
 function main() {
-  const directMacos = process.argv.slice(2).includes('--direct-macos');
+  const cli = parseSyncArgs(process.argv.slice(2));
+  const { directMacos, withBaExt, preloadDir } = cli;
   let touched = 0;
   // Notes that start with ✗ are failures, and they used to disappear into the middle
   // of a ✓ line. For the §9.5 patches that is not survivable: a missing background
@@ -2503,7 +2765,7 @@ function main() {
       const vc = loud(proj, 'ViewController', patchViewController(shared));
       const bridgeFlavor = APP_SRC[proj].endsWith('-china') ? 'china' : 'global';
       const bridge = loud(proj, 'audio bridge', patchAudioBridge(shared, bridgeFlavor));
-      const plists = loud(proj, 'Info.plist', patchInfoPlists(shared, { directMacos })) + ' · ' + loud(proj, 'InfoPlist.strings', patchInfoPlistStrings(shared))
+      const plists = loud(proj, 'Info.plist', patchInfoPlists(shared, { directMacos, withBaExt })) + ' · ' + loud(proj, 'InfoPlist.strings', patchInfoPlistStrings(shared))
         + ' · ' + loud(proj, 'ServicesMenu.strings', patchServicesMenuStrings(shared));
       const dlg = loud(proj, 'delegates', patchDelegates(shared));
       // 灵动岛（§9.5）：只做 iOS，且只对已经带 iOS App target 的工程。macOS 没有灵动岛。
@@ -2518,8 +2780,14 @@ function main() {
         ? loud(proj, 'translate ext', patchExtensionFiles(shared, TRANSLATE_EXT_SPEC, { appSrc: SRC })) + ' · '
           + loud(proj, 'translate ext', patchExtensionTarget(shared, TRANSLATE_EXT_SPEC))
         : 'translate ext: 无 iOS App target，跳过';
+      // BEL-455：Apple Background Assets 扩展（显式 --with-ba-ext 启用；关闭时保持零侵入）
+      const baExt = hasIOS && withBaExt
+        ? loud(proj, 'bg assets ext', patchExtensionFiles(shared, BA_EXT_SPEC, { appSrc: SRC })) + ' · '
+          + loud(proj, 'bg assets ext', patchExtensionTarget(shared, BA_EXT_SPEC))
+        : 'bg assets ext: off';
+      const preload = loud(proj, 'preload', patchPreloadBundleAssets(shared, { preloadDir, directMacos, flavor: bridgeFlavor }));
       const safariExt = loud(proj, 'safari ext', patchSafariExtension(shared, { flavor: bridgeFlavor }));
-      console.log(`  ✓ ${proj}: 资源已灌入 · ViewController ${vc} · ${bridge} · ${safariExt} · ${widget} · ${transExt} · Info.plist ${plists} · ${dlg} · pbxproj ${patchPbxproj(shared)} · ${loud(proj, 'sherpa package', patchSwiftPackage(shared))} · ${patchChinaCompileFlag(shared)} · ${patchEntitlements(shared, { directMacos })} · ios-storyboard ${hasIOS ? patchIosWebViewStoryboard(path.dirname(shared)) : 'skip'} · storyboard ${patchMacWindow(shared)} · ${patchMacMenu(shared)} · ${patchAppIcon(shared)}`);
+      console.log(`  ✓ ${proj}: 资源已灌入 · ViewController ${vc} · ${bridge} · ${safariExt} · ${widget} · ${transExt} · ${baExt} · ${preload} · Info.plist ${plists} · ${dlg} · pbxproj ${patchPbxproj(shared)} · ${loud(proj, 'sherpa package', patchSwiftPackage(shared))} · ${patchChinaCompileFlag(shared)} · ${patchEntitlements(shared, { directMacos })} · ios-storyboard ${hasIOS ? patchIosWebViewStoryboard(path.dirname(shared)) : 'skip'} · storyboard ${patchMacWindow(shared)} · ${patchMacMenu(shared)} · ${patchAppIcon(shared)}`);
       touched++;
     }
   }
@@ -2547,7 +2815,9 @@ module.exports = {
   SERVICES_L10N, SERVICE_MESSAGE, SERVICE_TITLE_EN, servicesXml, servicesMenuStringsText, patchPbxprojStringsGroup, patchServicesMenuStrings,
   patchEntitlements, ENTITLEMENTS, patchChinaCompileFlag,
   patchWidgetTarget, patchExtensionTarget, WIDGET_SPEC, patchWidgetFiles, patchExtensionFiles,
-  EMBED_PLUGINS, EMBED_EXTENSIONKIT, TRANSLATE_EXT_SPEC, appBundleId, stripExtensionTarget, openUrlHosts, patchDelegates, DELEGATE_PATCHES,
+  EMBED_PLUGINS, EMBED_EXTENSIONKIT, TRANSLATE_EXT_SPEC, BA_EXT_SPEC, BA_HOST_PLIST_KEYS,
+  IOS_MAX_PRELOAD_BYTES, MAC_DIRECT_MAX_PRELOAD_BYTES, patchPreloadBundleAssets, patchPbxprojPreloadFolder, parseSyncArgs,
+  appBundleId, stripExtensionTarget, openUrlHosts, patchDelegates, DELEGATE_PATCHES,
   httpAllowlist, httpBridgeTemplate, patchHttpBridgeSwift, patchPbxproj, patchPbxprojText,
   patchSafariExtension, patchSafariHandlerSwift, patchSafariManifestJson, patchPbxprojSafariManifest,
 };
