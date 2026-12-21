@@ -163,7 +163,7 @@ export function boot() {
     // (never interrupt #app-drive lock-screen audio on visibilitychange).
     const rv = typeof document !== 'undefined' ? document.getElementById('review-view') : null;
     if (!rv || !rv.hidden) {
-      try { if (chunkView && chunkView.stopLoop) chunkView.stopLoop(); } catch (_) {}
+      try { if (chunkView && chunkView.cleanup) chunkView.cleanup(); } catch (_) {}
       try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
     }
   }
@@ -1360,16 +1360,37 @@ export function boot() {
       if ($('howto')) $('howto').hidden = true;
       $('chunk-root').hidden = false;
       $('progress').textContent = '';
+      let chunkTtsReady = false;
+      if (typeof LearnTTS !== 'undefined' && LearnTTS.engine && LearnTTS.engine()) {
+        const sample = items.find((x) => x && x.text && !(x.anchor && x.anchor.k === 'media'));
+        const av = await LearnTTS.available(
+          (sample && sample.lang) || 'en',
+          200,
+          (sample && sample.text) || 'hello'
+        ).catch(() => ({ ok: false }));
+        chunkTtsReady = !!(av && av.ok);
+      }
+      const micReady = !!(typeof LearnSpeech !== 'undefined' && LearnSpeech.micPresent && LearnSpeech.micPresent());
+      const localAsrReady = !!(AppLink.inApp()
+        && typeof NativeSpeech !== 'undefined'
+        && NativeSpeech.available && NativeSpeech.available()
+        && NativeSpeech.probeResult && NativeSpeech.probeResult().ok);
       ensureChunkView().update({
         items,
         sources,
         today: dayKey(now),
-        ttsReady: !!(typeof LearnTTS !== 'undefined' && LearnTTS.available && LearnTTS.available().ok),
+        ttsReady: chunkTtsReady,
         podcastReady: !!(AppLink.inApp() && typeof window !== 'undefined' && window.AppDriving && typeof window.AppDriving.start === 'function'),
+        notesCapable: !!(typeof LearnNotes !== 'undefined' && LearnNotes.capable && LearnNotes.capable()),
+        micReady,
+        localAsrReady,
       });
       return;
     }
-    if ($('chunk-root')) $('chunk-root').hidden = true;
+    if ($('chunk-root')) {
+      $('chunk-root').hidden = true;
+      try { if (chunkView && chunkView.cleanup) chunkView.cleanup(); } catch (_) {}
+    }
     if (!deck.length) {
       $('card').hidden = true; $('empty').hidden = true; $('nothing-due').hidden = false;
       // 标题按「他刚做完」还是「今天本来就没有」分开 —— 同一句话对两种人只有一种是真的。
@@ -1463,8 +1484,28 @@ export function boot() {
         const lang = (item.lang && item.lang !== 'und') ? item.lang : LearnTTS.scriptLang(item.text || '');
         try { return await LearnTTS.speak(item.text || '', lang, playOpts || {}); } catch (_) { return { ok: false }; }
       },
+      onPlayText: async (text, rawLang, playOpts) => {
+        if (!text || typeof LearnTTS === 'undefined' || !LearnTTS.speak) return { ok: false };
+        const lang = (rawLang && rawLang !== 'und') ? rawLang : LearnTTS.scriptLang(text);
+        try { return await LearnTTS.speak(text, lang, playOpts || {}); } catch (_) { return { ok: false }; }
+      },
       onStopAudio: () => {
         try { if (typeof LearnTTS !== 'undefined' && LearnTTS.stop) LearnTTS.stop(); } catch (_) {}
+      },
+      onGetCachedNote: (id) => (typeof LearnNotes !== 'undefined' && LearnNotes.cached ? LearnNotes.cached(id) : Promise.resolve(null)),
+      onFetchNote: (item, noteOpts) => LearnNotes.get(item, explainLang, noteOpts),
+      onReviewExamples: (item, examples) => LearnNotes.reviewExamples(item, examples, explainLang),
+      onStartMic: () => LearnSpeech.startRecording(),
+      onStartLocalAsr: (lang, onEvent) => {
+        const locales = lang ? [lang] : [];
+        return NativeSpeech.sttOpen({
+          locales,
+          onEvent: (kind, payload) => {
+            if (kind === 'partial' && payload && payload.text) onEvent('partial', payload.text);
+            else if (kind === 'final' && payload && payload.text) onEvent('final', payload.text);
+            else if (kind === 'error') onEvent('error', '');
+          },
+        });
       },
       onStartPodcast: (opts) => {
         if (typeof window === 'undefined' || !window.AppDriving || typeof window.AppDriving.start !== 'function') return;
@@ -1564,6 +1605,10 @@ export function boot() {
       PageI18n.applyI18n(document.getElementById('review-view') ? null : 'learn_title_full');
     }
     if (learnMode !== prevMode && !(AppLink.inApp() && $('review-view') && $('review-view').hidden)) {
+      await start();
+      return;
+    }
+    if (learnMode === 'chunk' && $('chunk-root') && !$('chunk-root').hidden) {
       await start();
       return;
     }

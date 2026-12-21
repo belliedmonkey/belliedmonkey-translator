@@ -283,6 +283,23 @@ var LearnModel = (() => {
     return { total, byScene, customScenes: Array.from(customSet).sort() };
   }
 
+  // §9.11.4 (BEL-480) — 4-week monologue prompt pool (pure, deterministic).
+  // Picks up to `limit` (default 20) annotated/focused chunks from the past `days`
+  // (default 28), falling back to the latest chunk items if fewer than 3 fall in
+  // the window so returning learners never face an empty wall.
+  function chunkMonologuePool(items, now, days, limit) {
+    const winDays = Number(days) > 0 ? Number(days) : 28;
+    const max = Number(limit) > 0 ? Number(limit) : 20;
+    const ts = Number(now) || Date.now();
+    const cutoff = ts - winDays * 86400000;
+    const all = (items || [])
+      .filter((it) => hasChunkContent(it))
+      .sort((a, b) => ((b.chunk && b.chunk.updatedAt) || b.lastSeenAt || 0)
+        - ((a.chunk && a.chunk.updatedAt) || a.lastSeenAt || 0));
+    const recent = all.filter((it) => ((it.chunk && it.chunk.updatedAt) || it.lastSeenAt || 0) >= cutoff);
+    return (recent.length >= 3 ? recent : all).slice(0, max);
+  }
+
   function mergeItem(existing, incoming, opts) {
     const accumulate = !opts || opts.accumulate !== false;
     const pick = accumulate
@@ -1007,7 +1024,7 @@ var LearnModel = (() => {
     CHUNK_SCENES, CHUNK_DAILY_GOAL, CHUNK_MAX_CUE, CHUNK_MAX_EXAMPLES, CHUNK_MAX_EXAMPLE_LEN, CHUNK_MAX_CUSTOM_SCENE,
     normText, hash16, itemId, sourceId, isDense, lengthScore,
     salience, shouldCapture, makeItem, mergeItem, mergeProgress, mergeSkills, touchedAt, progressTouchedAt,
-    normalizeScene, normalizeChunk, mergeChunk, withChunkPatch, hasChunkContent, chunkFocusItems, chunkPickerPool, chunkSceneSummary,
+    normalizeScene, normalizeChunk, mergeChunk, withChunkPatch, hasChunkContent, chunkFocusItems, chunkPickerPool, chunkSceneSummary, chunkMonologuePool,
     clozeFor, clozeCheck, contentWords, splitSentences, splitPair, alignByGroups,
     MAX_SPLIT_INPUT,
   };

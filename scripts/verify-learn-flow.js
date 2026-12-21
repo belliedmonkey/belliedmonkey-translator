@@ -293,9 +293,16 @@ async function runHost(host) {
             const w = (String(sent).match(/[A-Za-z][A-Za-z'-]{3,}/g) || ['durable']).pop();
             // 'durable' stays alongside it so the older steps that look for that marker
             // keep working: the gate needs ONE verbatim hit, and tolerates strays.
+            if (String(body).indexOf('speaking coach') >= 0) {
+              const fbPayload = { choices: [{ message: { content: '1. 很自然地道！' } }] };
+              return Promise.resolve({ ok: true, status: 200,
+                headers: { get: () => null },
+                json: async () => fbPayload, text: async () => JSON.stringify(fbPayload) });
+            }
             const notesPayload = { choices: [{ message: { content: JSON.stringify({
               words: [{ w, g: '持久的' }, { w: 'durable', g: '持久的' }],
-              phrases: [], grammar: '一般现在时表普遍真理。' }) } }] };
+              phrases: [], grammar: '一般现在时表普遍真理。',
+              chunks: [{ t: w, k: 'collocation', frame: w + ' at first', g: '起初很明显', cue: '谈论遗忘规律时', alts: ['at the outset'] }] }) } }] };
             return Promise.resolve({ ok: true, status: 200,
               headers: { get: () => null },
               json: async () => notesPayload, text: async () => JSON.stringify(notesPayload) });
@@ -387,16 +394,52 @@ async function runHost(host) {
       await new Promise((r) => setTimeout(r, 150));
       need(await hidden('[data-chunk-reveal="read1"]'), '点击揭示按钮后应显示原文');
 
+      // BEL-479: 0.8x slow shadowing toggle + single-sentence loop button
+      need(!(await hidden('#chunk-rate-toggle')), '配好语音后语块顶栏应显示 0.8x/1.0x 倍速切换');
+      need(!(await hidden('[data-chunk-loop="read1"]')), '非媒体卡应显示 0.8x 跟读循环按钮');
+
+      // BEL-480 门控负向断言：未配 chat 引擎时绝不出现语块解析或地道度检查按钮
+      need(await hidden('#chunk-notes-panel'), '未配 chat 引擎时 #chunk-notes-panel 必须隐藏');
+      need(await hidden('#chunk-ex-check'), '未配 chat 引擎时 #chunk-ex-check 必须隐藏');
+      need(!(await hidden('#chunk-mic-btn')), '零 API 条件下本地内存录音试说按钮应可见');
+
+      // 临时配置 chat 引擎验 BYOK 4 类语块解析 + 可朗读同义替换 + 地道度检查 + 4 周独白墙，测完还原
+      await ev(`new Promise((r) => chrome.storage.local.set({ provider: 'deepseek', apiKey: 'sk-chunk-test' }, () => r('ok')))`);
+      await new Promise((r) => setTimeout(r, 350));
+      need(!(await hidden('#chunk-notes-fetch')), '配好解析引擎后应渲染语块解析入口');
+      await click('#chunk-notes-fetch');
+      await new Promise((r) => setTimeout(r, 350));
+      need(!(await hidden('[data-chunk-alt="at the outset"]')), '语块解析后应渲染可朗读同义替换胶囊');
+      await sweep('语块·解析与微输出', host.scope);
+
+      await click('#chunk-ex-check');
+      await new Promise((r) => setTimeout(r, 300));
+      need((await text('#chunk-ex-feedback')).includes('自然'), '点击造句地道度检查后应显示反馈');
+
+      await click('#chunk-wall-toggle');
+      await new Promise((r) => setTimeout(r, 200));
+      need(!(await hidden('#chunk-wall-panel')), '点击独白墙后应展开 4 周独白提示墙');
+      need(!(await hidden('[data-wall-chip="read1"]')), '独白墙应包含已归类的 read1 语块');
+      await click('[data-wall-chip="read1"]');
+      await new Promise((r) => setTimeout(r, 150));
+      await sweep('语块·独白墙', host.scope);
+
       await click('#chunk-tab-scenes');
       await new Promise((r) => setTimeout(r, 200));
       need(!(await hidden('[data-scene-chip="work"]')), '场景库应展示已归类的职场场景胶囊');
+      if (host.isApp) need(!(await hidden('#chunk-radio-bar')), 'App 端场景库应展示语块播客电台条');
       await sweep('语块·场景库', host.scope);
+
+      // 还原临时 chat 配置与 read1 notes 缓存，保证后续 SRS 回归从原初无 key 状态起步
+      await ev(`new Promise((r) => chrome.storage.local.remove(['provider', 'apiKey'], () => r('ok')))`);
+      await ev(`LearnStore.open().then((db) => new Promise((res) => { const tx = db.transaction(['notes'], 'readwrite'); tx.objectStore('notes').delete('read1'); tx.oncomplete = () => res('ok'); }))`);
+      await new Promise((r) => setTimeout(r, 350));
 
       // 一键切回标准复习，下面全套 SRS 回归照常跑通
       await click('#mode-srs');
       await new Promise((r) => setTimeout(r, 400));
       need(await hidden('#chunk-root'), '切回标准复习后 #chunk-root 必须隐藏');
-      console.log('  chunk: M-01 默认语块模式 + 挑拣/场景/造句/遮外文 + 切回标准复习 通过');
+      console.log('  chunk: M-01 语块模式（BEL-478/479/480 全链路）+ 切回标准复习 通过');
     }
 
     // 老键里的两天必须出现在新键里，今天也在 —— 少一条就是「升级那天连续天数归零」。

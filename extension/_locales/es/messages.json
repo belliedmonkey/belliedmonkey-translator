@@ -5132,5 +5132,116 @@
   },
   "drive_rate_normal": {
     "message": "⚡ 1.0x Normal"
+  },
+  "chunk_kind_collocation": {
+    "message": "Colocación"
+  },
+  "chunk_kind_phrase": {
+    "message": "Frase"
+  },
+  "chunk_kind_frame": {
+    "message": "Estructura"
+  },
+  "chunk_kind_expression": {
+    "message": "Expresión"
+  },
+  "chunk_notes_title": {
+    "message": "Análisis de chunks"
+  },
+  "chunk_notes_loading": {
+    "message": "Analizando…"
+  },
+  "chunk_notes_upgrade": {
+    "message": "Actualizar a análisis de 4 tipos (1 llamada)"
+  },
+  "chunk_notes_frame_prefix": {
+    "message": "Patrón: "
+  },
+  "chunk_notes_cue_prefix": {
+    "message": "Situación: "
+  },
+  "chunk_notes_alts_label": {
+    "message": "Alternativas:"
+  },
+  "chunk_notes_fetch": {
+    "message": "Analizar chunks y alternativas"
+  },
+  "chunk_notes_cost": {
+    "message": "Usa tu API · 1 llamada, caché permanente"
+  },
+  "chunk_notes_err_credit": {
+    "message": "Crédito gratuito agotado. Añade tu propia clave API."
+  },
+  "chunk_notes_err": {
+    "message": "No se pudo analizar. Inténtalo de nuevo."
+  },
+  "chunk_mic_start": {
+    "message": "🎙 Grabar práctica"
+  },
+  "chunk_mic_stop": {
+    "message": "⏹ Detener"
+  },
+  "chunk_mic_play": {
+    "message": "▶ Escuchar grabación"
+  },
+  "chunk_mic_playing": {
+    "message": "⏹ Detener audio"
+  },
+  "chunk_mic_clear": {
+    "message": "Borrar"
+  },
+  "chunk_mic_privacy": {
+    "message": "Solo en memoria — nunca se guarda, sube ni sincroniza"
+  },
+  "chunk_mic_denied": {
+    "message": "Permiso de micrófono denegado. Actívalo en ajustes."
+  },
+  "chunk_mic_err": {
+    "message": "No se puede acceder al micrófono."
+  },
+  "chunk_asr_start": {
+    "message": "🗣️ Dictado sin conexión"
+  },
+  "chunk_asr_stop": {
+    "message": "⏹ Detener dictado"
+  },
+  "chunk_asr_listening": {
+    "message": "Transcribiendo en el dispositivo…"
+  },
+  "chunk_asr_err": {
+    "message": "Dictado local no disponible. Escribe o reproduce tu audio."
+  },
+  "chunk_ex_check": {
+    "message": "Revisar naturalidad (1 llamada)"
+  },
+  "chunk_ex_checking": {
+    "message": "Revisando…"
+  },
+  "chunk_ex_feedback_err": {
+    "message": "No se pudo revisar. Inténtalo de nuevo."
+  },
+  "chunk_wall_toggle": {
+    "message": "🗓 Monólogo"
+  },
+  "chunk_wall_title": {
+    "message": "Muro de monólogo de 1 min (4 semanas)"
+  },
+  "chunk_wall_checked": {
+    "message": "{n} chunks usados"
+  },
+  "chunk_wall_hint": {
+    "message": "Elige 3–5 chunks, graba 1 minuto hablando libremente y marca cada uno al usarlo."
+  },
+  "chunk_wall_rec_start": {
+    "message": "🎙 Grabar monólogo de 1 min"
+  },
+  "chunk_wall_rec_stop": {
+    "message": "⏹ Detener monólogo"
+  },
+  "chunk_wall_rec_play": {
+    "message": "▶ Reproducir monólogo"
+  },
+  "chunk_wall_empty": {
+    "message": "Aún no hay chunks de las últimas 4 semanas. Clasifica algunos en Enfoque de hoy."
   }
 }

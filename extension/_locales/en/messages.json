@@ -5132,5 +5132,116 @@
   },
   "drive_rate_normal": {
     "message": "⚡ 1.0x Normal"
+  },
+  "chunk_kind_collocation": {
+    "message": "Collocation"
+  },
+  "chunk_kind_phrase": {
+    "message": "Phrase"
+  },
+  "chunk_kind_frame": {
+    "message": "Frame"
+  },
+  "chunk_kind_expression": {
+    "message": "Expression"
+  },
+  "chunk_notes_title": {
+    "message": "Chunk Breakdown"
+  },
+  "chunk_notes_loading": {
+    "message": "Analyzing…"
+  },
+  "chunk_notes_upgrade": {
+    "message": "Upgrade to 4-type chunk breakdown (1 call)"
+  },
+  "chunk_notes_frame_prefix": {
+    "message": "Frame: "
+  },
+  "chunk_notes_cue_prefix": {
+    "message": "Trigger: "
+  },
+  "chunk_notes_alts_label": {
+    "message": "Alternatives:"
+  },
+  "chunk_notes_fetch": {
+    "message": "Analyze chunks & alternatives"
+  },
+  "chunk_notes_cost": {
+    "message": "Uses your configured API · 1 call, cached forever (never auto-batched)"
+  },
+  "chunk_notes_err_credit": {
+    "message": "Free credit used up. Add your own API key to continue."
+  },
+  "chunk_notes_err": {
+    "message": "Chunk analysis failed. Please try again."
+  },
+  "chunk_mic_start": {
+    "message": "🎙 Record practice"
+  },
+  "chunk_mic_stop": {
+    "message": "⏹ Stop recording"
+  },
+  "chunk_mic_play": {
+    "message": "▶ Play my recording"
+  },
+  "chunk_mic_playing": {
+    "message": "⏹ Stop playback"
+  },
+  "chunk_mic_clear": {
+    "message": "Clear recording"
+  },
+  "chunk_mic_privacy": {
+    "message": "In-memory playback only — never saved, uploaded, or synced"
+  },
+  "chunk_mic_denied": {
+    "message": "Microphone permission denied. Enable it in system or browser settings."
+  },
+  "chunk_mic_err": {
+    "message": "Cannot access microphone. Check permissions and try again."
+  },
+  "chunk_asr_start": {
+    "message": "🗣️ Offline dictate"
+  },
+  "chunk_asr_stop": {
+    "message": "⏹ Stop dictation"
+  },
+  "chunk_asr_listening": {
+    "message": "Listening offline on device…"
+  },
+  "chunk_asr_err": {
+    "message": "On-device offline transcription is unavailable. Type directly or use audio playback."
+  },
+  "chunk_ex_check": {
+    "message": "Check naturalness (1 call)"
+  },
+  "chunk_ex_checking": {
+    "message": "Checking…"
+  },
+  "chunk_ex_feedback_err": {
+    "message": "Naturalness check failed. Please try again."
+  },
+  "chunk_wall_toggle": {
+    "message": "🗓 Monologue"
+  },
+  "chunk_wall_title": {
+    "message": "4-Week Free Talk · 1-Min Monologue Wall"
+  },
+  "chunk_wall_checked": {
+    "message": "{n} chunks woven in"
+  },
+  "chunk_wall_hint": {
+    "message": "No memorization: pick 3–5 prompt chunks, record a 1-minute monologue on daily life, and tap each chunk as you use it."
+  },
+  "chunk_wall_rec_start": {
+    "message": "🎙 Record 1-min monologue"
+  },
+  "chunk_wall_rec_stop": {
+    "message": "⏹ Stop monologue"
+  },
+  "chunk_wall_rec_play": {
+    "message": "▶ Play monologue"
+  },
+  "chunk_wall_empty": {
+    "message": "No chunks from the last 4 weeks yet. Pick and tag a few in Today's Focus first."
   }
 }

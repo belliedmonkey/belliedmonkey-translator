@@ -5133,5 +5133,116 @@
   },
   "drive_rate_normal": {
     "message": "⚡ 1.0x 原速"
+  },
+  "chunk_kind_collocation": {
+    "message": "固定搭配"
+  },
+  "chunk_kind_phrase": {
+    "message": "短语块"
+  },
+  "chunk_kind_frame": {
+    "message": "框架块 Frame"
+  },
+  "chunk_kind_expression": {
+    "message": "整句表达"
+  },
+  "chunk_notes_title": {
+    "message": "语块深度解析"
+  },
+  "chunk_notes_loading": {
+    "message": "解析中…"
+  },
+  "chunk_notes_upgrade": {
+    "message": "升级为 4 类语块解析（1 次调用）"
+  },
+  "chunk_notes_frame_prefix": {
+    "message": "句型框架："
+  },
+  "chunk_notes_cue_prefix": {
+    "message": "触发时机："
+  },
+  "chunk_notes_alts_label": {
+    "message": "同义替换："
+  },
+  "chunk_notes_fetch": {
+    "message": "解析语块与同义替换"
+  },
+  "chunk_notes_cost": {
+    "message": "使用你配置的 API，一次调用永久缓存（不自动批量消耗）"
+  },
+  "chunk_notes_err_credit": {
+    "message": "免费额度已用完，填入自己的 API Key 即可继续解析。"
+  },
+  "chunk_notes_err": {
+    "message": "语块解析没能完成，请稍后重试。"
+  },
+  "chunk_mic_start": {
+    "message": "🎙 录音试说"
+  },
+  "chunk_mic_stop": {
+    "message": "⏹ 停止录音"
+  },
+  "chunk_mic_play": {
+    "message": "▶ 回放我的录音"
+  },
+  "chunk_mic_playing": {
+    "message": "⏹ 停止回放"
+  },
+  "chunk_mic_clear": {
+    "message": "清除录音"
+  },
+  "chunk_mic_privacy": {
+    "message": "录音仅在当前内存回放，不保存、不上传、不同步"
+  },
+  "chunk_mic_denied": {
+    "message": "麦克风权限被拒绝，可在系统或浏览器设置中开启。"
+  },
+  "chunk_mic_err": {
+    "message": "无法访问麦克风，请检查麦克风权限后重试。"
+  },
+  "chunk_asr_start": {
+    "message": "🗣️ 离线转写填入"
+  },
+  "chunk_asr_stop": {
+    "message": "⏹ 结束离线转写"
+  },
+  "chunk_asr_listening": {
+    "message": "正在本机离线听写…"
+  },
+  "chunk_asr_err": {
+    "message": "本机离线语音转写暂不可用，请直接打字或使用录音回放。"
+  },
+  "chunk_ex_check": {
+    "message": "检查造句地道度（1 次调用）"
+  },
+  "chunk_ex_checking": {
+    "message": "检查中…"
+  },
+  "chunk_ex_feedback_err": {
+    "message": "地道度检查没能完成，请稍后重试。"
+  },
+  "chunk_wall_toggle": {
+    "message": "🗓 独白墙"
+  },
+  "chunk_wall_title": {
+    "message": "4 周自由串联 · 1 分钟独白提示墙"
+  },
+  "chunk_wall_checked": {
+    "message": "已串联 {n} 个语块"
+  },
+  "chunk_wall_hint": {
+    "message": "不用背诵：挑 3–5 个提示语块，按生活话题录一段 1 分钟自由独白，说到哪个点亮哪个。"
+  },
+  "chunk_wall_rec_start": {
+    "message": "🎙 录 1 分钟独白"
+  },
+  "chunk_wall_rec_stop": {
+    "message": "⏹ 结束独白"
+  },
+  "chunk_wall_rec_play": {
+    "message": "▶ 回放独白"
+  },
+  "chunk_wall_empty": {
+    "message": "最近 4 周还没有归类的语块。先在「今日精练」挑选并标注几句语块，独白墙会自动汇总。"
   }
 }

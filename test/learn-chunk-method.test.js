@@ -94,4 +94,19 @@ describe('M-01 Chunk · 今日精选、挑拣池与场景统计', () => {
     eq(sum.byScene['custom:Coffee'], 1);
     deepEq(sum.customScenes, ['custom:Coffee']);
   });
+
+  test('chunkMonologuePool 优先取近 28 天语块，不足 3 条时平滑回退到最近语块', () => {
+    const day = 86400e3;
+    const now = 100 * day;
+    const many = [
+      { id: 'r1', text: 'a', tr: 'a', chunk: { focus: true, scene: 'work', updatedAt: now - 2 * day } },
+      { id: 'r2', text: 'b', tr: 'b', chunk: { focus: false, scene: 'daily', updatedAt: now - 10 * day } },
+      { id: 'r3', text: 'c', tr: 'c', chunk: { focus: false, scene: 'social', updatedAt: now - 20 * day } },
+      { id: 'old1', text: 'd', tr: 'd', chunk: { focus: false, scene: 'help', updatedAt: now - 50 * day } },
+      { id: 'plain', text: 'e', tr: 'e' },
+    ];
+    deepEq(M.chunkMonologuePool(many, now, 28, 20).map((x) => x.id), ['r1', 'r2', 'r3']);
+    // 窗口内不足 3 条时回退到最近语块（绝不出现空墙误导老用户）
+    deepEq(M.chunkMonologuePool([many[0], many[3], many[4]], now, 28, 20).map((x) => x.id), ['r1', 'old1']);
+  });
 });

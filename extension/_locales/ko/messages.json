@@ -5132,5 +5132,116 @@
   },
   "drive_rate_normal": {
     "message": "⚡ 1.0x 기본"
+  },
+  "chunk_kind_collocation": {
+    "message": "연어(Collocation)"
+  },
+  "chunk_kind_phrase": {
+    "message": "구문 청크"
+  },
+  "chunk_kind_frame": {
+    "message": "프레임 패턴"
+  },
+  "chunk_kind_expression": {
+    "message": "통문장 표현"
+  },
+  "chunk_notes_title": {
+    "message": "청크 심층 분석"
+  },
+  "chunk_notes_loading": {
+    "message": "분석 중…"
+  },
+  "chunk_notes_upgrade": {
+    "message": "4유형 청크 분석으로 업그레이드 (1회 호출)"
+  },
+  "chunk_notes_frame_prefix": {
+    "message": "문장 틀: "
+  },
+  "chunk_notes_cue_prefix": {
+    "message": "상황 트리거: "
+  },
+  "chunk_notes_alts_label": {
+    "message": "유사 표현:"
+  },
+  "chunk_notes_fetch": {
+    "message": "청크 및 유사 표현 분석"
+  },
+  "chunk_notes_cost": {
+    "message": "설정한 API 사용 · 1회 호출 영구 캐시 (자동 일괄 호출 없음)"
+  },
+  "chunk_notes_err_credit": {
+    "message": "무료 크레딧을 모두 사용했습니다. 본인 API 키를 입력해 주세요."
+  },
+  "chunk_notes_err": {
+    "message": "청크 분석에 실패했습니다. 다시 시도해 주세요."
+  },
+  "chunk_mic_start": {
+    "message": "🎙 말하기 녹음"
+  },
+  "chunk_mic_stop": {
+    "message": "⏹ 녹음 중지"
+  },
+  "chunk_mic_play": {
+    "message": "▶ 내 녹음 듣기"
+  },
+  "chunk_mic_playing": {
+    "message": "⏹ 재생 중지"
+  },
+  "chunk_mic_clear": {
+    "message": "녹음 지우기"
+  },
+  "chunk_mic_privacy": {
+    "message": "메모리에서만 재생 — 저장, 업로드, 동기화하지 않습니다"
+  },
+  "chunk_mic_denied": {
+    "message": "마이크 권한이 거부되었습니다. 설정에서 허용해 주세요."
+  },
+  "chunk_mic_err": {
+    "message": "마이크에 접근할 수 없습니다. 권한을 확인해 주세요."
+  },
+  "chunk_asr_start": {
+    "message": "🗣️ 오프라인 음성 입력"
+  },
+  "chunk_asr_stop": {
+    "message": "⏹ 음성 입력 종료"
+  },
+  "chunk_asr_listening": {
+    "message": "기기 내 오프라인 인식 중…"
+  },
+  "chunk_asr_err": {
+    "message": "기기 내 오프라인 인식을 사용할 수 없습니다. 직접 입력하거나 녹음 재생을 이용해 주세요."
+  },
+  "chunk_ex_check": {
+    "message": "자연스러움 검사 (1회)"
+  },
+  "chunk_ex_checking": {
+    "message": "검사 중…"
+  },
+  "chunk_ex_feedback_err": {
+    "message": "자연스러움 검사에 실패했습니다. 다시 시도해 주세요."
+  },
+  "chunk_wall_toggle": {
+    "message": "🗓 독백 보드"
+  },
+  "chunk_wall_title": {
+    "message": "4주 자유 연결 · 1분 독백 프롬프트 보드"
+  },
+  "chunk_wall_checked": {
+    "message": "{n}개 청크 연결됨"
+  },
+  "chunk_wall_hint": {
+    "message": "암기 없이 3–5개 청크를 골라 1분간 자유롭게 말하고 사용한 표현을 체크하세요."
+  },
+  "chunk_wall_rec_start": {
+    "message": "🎙 1분 독백 녹음"
+  },
+  "chunk_wall_rec_stop": {
+    "message": "⏹ 독백 종료"
+  },
+  "chunk_wall_rec_play": {
+    "message": "▶ 독백 재생"
+  },
+  "chunk_wall_empty": {
+    "message": "최근 4주간 정리된 청크가 없습니다. 먼저 오늘의 집중에서 분류해 보세요."
   }
 }

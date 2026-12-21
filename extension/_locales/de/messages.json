@@ -5132,5 +5132,116 @@
   },
   "drive_rate_normal": {
     "message": "⚡ 1.0x Normal"
+  },
+  "chunk_kind_collocation": {
+    "message": "Kollokation"
+  },
+  "chunk_kind_phrase": {
+    "message": "Phrase"
+  },
+  "chunk_kind_frame": {
+    "message": "Satzrahmen"
+  },
+  "chunk_kind_expression": {
+    "message": "Ausdruck"
+  },
+  "chunk_notes_title": {
+    "message": "Chunk-Analyse"
+  },
+  "chunk_notes_loading": {
+    "message": "Analysiere…"
+  },
+  "chunk_notes_upgrade": {
+    "message": "Auf 4-Typ-Chunk-Analyse aktualisieren (1 Aufruf)"
+  },
+  "chunk_notes_frame_prefix": {
+    "message": "Muster: "
+  },
+  "chunk_notes_cue_prefix": {
+    "message": "Auslöser: "
+  },
+  "chunk_notes_alts_label": {
+    "message": "Alternativen:"
+  },
+  "chunk_notes_fetch": {
+    "message": "Chunks & Alternativen analysieren"
+  },
+  "chunk_notes_cost": {
+    "message": "Nutzt deine API · 1 Aufruf, dauerhaft im Cache"
+  },
+  "chunk_notes_err_credit": {
+    "message": "Gratis-Guthaben aufgebraucht. Füge deinen eigenen API-Key hinzu."
+  },
+  "chunk_notes_err": {
+    "message": "Analyse fehlgeschlagen. Bitte erneut versuchen."
+  },
+  "chunk_mic_start": {
+    "message": "🎙 Sprechen aufnehmen"
+  },
+  "chunk_mic_stop": {
+    "message": "⏹ Aufnahme stoppen"
+  },
+  "chunk_mic_play": {
+    "message": "▶ Aufnahme anhören"
+  },
+  "chunk_mic_playing": {
+    "message": "⏹ Wiedergabe stoppen"
+  },
+  "chunk_mic_clear": {
+    "message": "Löschen"
+  },
+  "chunk_mic_privacy": {
+    "message": "Nur im Arbeitsspeicher — wird nie gespeichert oder hochgeladen"
+  },
+  "chunk_mic_denied": {
+    "message": "Mikrofonzugriff verweigert. Bitte in den Einstellungen erlauben."
+  },
+  "chunk_mic_err": {
+    "message": "Kein Mikrofonzugriff. Berechtigungen prüfen."
+  },
+  "chunk_asr_start": {
+    "message": "🗣️ Offline diktieren"
+  },
+  "chunk_asr_stop": {
+    "message": "⏹ Diktat beenden"
+  },
+  "chunk_asr_listening": {
+    "message": "Lokale Offline-Erkennung aktiv…"
+  },
+  "chunk_asr_err": {
+    "message": "Lokale Spracherkennung nicht verfügbar. Bitte tippen oder Aufnahme abspielen."
+  },
+  "chunk_ex_check": {
+    "message": "Natürlichkeit prüfen (1 Aufruf)"
+  },
+  "chunk_ex_checking": {
+    "message": "Prüfe…"
+  },
+  "chunk_ex_feedback_err": {
+    "message": "Prüfung fehlgeschlagen. Bitte erneut versuchen."
+  },
+  "chunk_wall_toggle": {
+    "message": "🗓 Monolog"
+  },
+  "chunk_wall_title": {
+    "message": "4-Wochen-Monologwand (1 Min.)"
+  },
+  "chunk_wall_checked": {
+    "message": "{n} Chunks eingebaut"
+  },
+  "chunk_wall_hint": {
+    "message": "Wähle 3–5 Chunks, sprich 1 Minute frei und hake genutzte Chunks ab."
+  },
+  "chunk_wall_rec_start": {
+    "message": "🎙 1-Min.-Monolog aufnehmen"
+  },
+  "chunk_wall_rec_stop": {
+    "message": "⏹ Monolog stoppen"
+  },
+  "chunk_wall_rec_play": {
+    "message": "▶ Monolog anhören"
+  },
+  "chunk_wall_empty": {
+    "message": "Noch keine Chunks aus den letzten 4 Wochen. Markiere zuerst einige unter Heute."
   }
 }

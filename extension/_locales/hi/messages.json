@@ -4965,5 +4965,116 @@
   },
   "drive_rate_normal": {
     "message": "⚡ 1.0x सामान्य"
+  },
+  "chunk_kind_collocation": {
+    "message": "कोलोकेशन"
+  },
+  "chunk_kind_phrase": {
+    "message": "वाक्यांश"
+  },
+  "chunk_kind_frame": {
+    "message": "वाक्य ढाँचा"
+  },
+  "chunk_kind_expression": {
+    "message": "पूर्ण अभिव्यक्ति"
+  },
+  "chunk_notes_title": {
+    "message": "चंक विश्लेषण"
+  },
+  "chunk_notes_loading": {
+    "message": "विश्लेषण जारी…"
+  },
+  "chunk_notes_upgrade": {
+    "message": "4-प्रकार चंक विश्लेषण में अपग्रेड करें (1 कॉल)"
+  },
+  "chunk_notes_frame_prefix": {
+    "message": "ढाँचा: "
+  },
+  "chunk_notes_cue_prefix": {
+    "message": "प्रसंग: "
+  },
+  "chunk_notes_alts_label": {
+    "message": "विकल्प:"
+  },
+  "chunk_notes_fetch": {
+    "message": "चंक और विकल्प विश्लेषित करें"
+  },
+  "chunk_notes_cost": {
+    "message": "आपके API से · 1 कॉल, स्थायी कैश"
+  },
+  "chunk_notes_err_credit": {
+    "message": "मुफ़्त क्रेडिट समाप्त। जारी रखने के लिए अपनी API कुंजी जोड़ें।"
+  },
+  "chunk_notes_err": {
+    "message": "विश्लेषण विफल रहा। कृपया पुनः प्रयास करें।"
+  },
+  "chunk_mic_start": {
+    "message": "🎙 अभ्यास रिकॉर्ड करें"
+  },
+  "chunk_mic_stop": {
+    "message": "⏹ रिकॉर्डिंग रोकें"
+  },
+  "chunk_mic_play": {
+    "message": "▶ मेरी रिकॉर्डिंग सुनें"
+  },
+  "chunk_mic_playing": {
+    "message": "⏹ रोकें"
+  },
+  "chunk_mic_clear": {
+    "message": "हटाएँ"
+  },
+  "chunk_mic_privacy": {
+    "message": "केवल मेमोरी में — कभी सहेजा या अपलोड नहीं होता"
+  },
+  "chunk_mic_denied": {
+    "message": "माइक्रोफ़ोन अनुमति अस्वीकृत। सेटिंग्स में अनुमति दें।"
+  },
+  "chunk_mic_err": {
+    "message": "माइक्रोफ़ोन उपलब्ध नहीं है।"
+  },
+  "chunk_asr_start": {
+    "message": "🗣️ ऑफ़लाइन बोलकर लिखें"
+  },
+  "chunk_asr_stop": {
+    "message": "⏹ डिक्टेशन रोकें"
+  },
+  "chunk_asr_listening": {
+    "message": "डिवाइस पर ऑफ़लाइन सुन रहा है…"
+  },
+  "chunk_asr_err": {
+    "message": "ऑफ़लाइन ट्रांसक्रिप्शन उपलब्ध नहीं है।"
+  },
+  "chunk_ex_check": {
+    "message": "स्वाभाविकता जाँचें (1 कॉल)"
+  },
+  "chunk_ex_checking": {
+    "message": "जाँच जारी…"
+  },
+  "chunk_ex_feedback_err": {
+    "message": "जाँच विफल रही। पुनः प्रयास करें।"
+  },
+  "chunk_wall_toggle": {
+    "message": "🗓 मोनोलॉग"
+  },
+  "chunk_wall_title": {
+    "message": "4 सप्ताह · 1 मिनट मुक्त बोलचाल वॉल"
+  },
+  "chunk_wall_checked": {
+    "message": "{n} चंक उपयोग किए"
+  },
+  "chunk_wall_hint": {
+    "message": "3–5 चंक चुनें, 1 मिनट मुक्त बोलें और उपयोग किए चंक पर टैप करें।"
+  },
+  "chunk_wall_rec_start": {
+    "message": "🎙 1 मिनट मोनोलॉग रिकॉर्ड करें"
+  },
+  "chunk_wall_rec_stop": {
+    "message": "⏹ मोनोलॉग रोकें"
+  },
+  "chunk_wall_rec_play": {
+    "message": "▶ मोनोलॉग सुनें"
+  },
+  "chunk_wall_empty": {
+    "message": "पिछले 4 सप्ताह में कोई चंक नहीं है। पहले आज के फ़ोकस में चुनें।"
   }
 }

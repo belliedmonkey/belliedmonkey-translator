@@ -5132,5 +5132,116 @@
   },
   "drive_rate_normal": {
     "message": "⚡ 1.0x عادي"
+  },
+  "chunk_kind_collocation": {
+    "message": "متلازمة لفظية"
+  },
+  "chunk_kind_phrase": {
+    "message": "عبارة"
+  },
+  "chunk_kind_frame": {
+    "message": "قالب جملة"
+  },
+  "chunk_kind_expression": {
+    "message": "تعبير كامل"
+  },
+  "chunk_notes_title": {
+    "message": "تحليل العبارات"
+  },
+  "chunk_notes_loading": {
+    "message": "جارٍ التحليل…"
+  },
+  "chunk_notes_upgrade": {
+    "message": "ترقية إلى تحليل 4 فئات (طلب واحد)"
+  },
+  "chunk_notes_frame_prefix": {
+    "message": "القالب: "
+  },
+  "chunk_notes_cue_prefix": {
+    "message": "الموقف: "
+  },
+  "chunk_notes_alts_label": {
+    "message": "بدائل طبيعية:"
+  },
+  "chunk_notes_fetch": {
+    "message": "تحليل العبارات والبدائل"
+  },
+  "chunk_notes_cost": {
+    "message": "عبر مفتاح API الخاص بك · طلب واحد ويُحفظ محلياً دائماً"
+  },
+  "chunk_notes_err_credit": {
+    "message": "انتهى الرصيد المجاني. أضف مفتاح API الخاص بك للمتابعة."
+  },
+  "chunk_notes_err": {
+    "message": "فشل التحليل. حاول مرة أخرى."
+  },
+  "chunk_mic_start": {
+    "message": "🎙 تسجيل التدريب"
+  },
+  "chunk_mic_stop": {
+    "message": "⏹ إيقاف التسجيل"
+  },
+  "chunk_mic_play": {
+    "message": "▶ تشغيل تسجيلي"
+  },
+  "chunk_mic_playing": {
+    "message": "⏹ إيقاف التشغيل"
+  },
+  "chunk_mic_clear": {
+    "message": "مسح التسجيل"
+  },
+  "chunk_mic_privacy": {
+    "message": "تشغيل في الذاكرة فقط — لا يُحفظ ولا يُرفع ولا يُزامن"
+  },
+  "chunk_mic_denied": {
+    "message": "تم رفض إذن الميكروفون. فعّله من الإعدادات."
+  },
+  "chunk_mic_err": {
+    "message": "تعذر الوصول إلى الميكروفون."
+  },
+  "chunk_asr_start": {
+    "message": "🗣️ إملاء محلي دون إنترنت"
+  },
+  "chunk_asr_stop": {
+    "message": "⏹ إنهاء الإملاء"
+  },
+  "chunk_asr_listening": {
+    "message": "جارٍ الاستماع محلياً…"
+  },
+  "chunk_asr_err": {
+    "message": "التعرف الصوتي المحلي غير متاح حالياً."
+  },
+  "chunk_ex_check": {
+    "message": "فحص طبيعية الجمل (طلب واحد)"
+  },
+  "chunk_ex_checking": {
+    "message": "جارٍ الفحص…"
+  },
+  "chunk_ex_feedback_err": {
+    "message": "فشل الفحص. حاول مرة أخرى."
+  },
+  "chunk_wall_toggle": {
+    "message": "🗓 المونولوج"
+  },
+  "chunk_wall_title": {
+    "message": "جدار عبارات 4 أسابيع · حديث حر لدقيقة"
+  },
+  "chunk_wall_checked": {
+    "message": "تم دمج {n} عبارات"
+  },
+  "chunk_wall_hint": {
+    "message": "اختر 3–5 عبارات وتحدث لمدة دقيقة بحرية وحدد كل عبارة تستخدمها."
+  },
+  "chunk_wall_rec_start": {
+    "message": "🎙 تسجيل مونولوج دقيقة"
+  },
+  "chunk_wall_rec_stop": {
+    "message": "⏹ إنهاء المونولوج"
+  },
+  "chunk_wall_rec_play": {
+    "message": "▶ تشغيل المونولوج"
+  },
+  "chunk_wall_empty": {
+    "message": "لا توجد عبارات خلال آخر 4 أسابيع بعد."
   }
 }
