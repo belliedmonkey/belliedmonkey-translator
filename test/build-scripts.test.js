@@ -1635,7 +1635,8 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
   const denoiseSwift = fs.readFileSync(path.join(R, 'app', 'native', 'denoise-gtcrn.swift'), 'utf8');
   const docLayoutSwift = fs.readFileSync(path.join(R, 'app', 'native', 'doc-layout.swift'), 'utf8');
   const punctSwift = fs.readFileSync(path.join(R, 'app', 'native', 'punct-seg.swift'), 'utf8');
-  test('native-speech.js 的 PROTOCOL 与 speech-bridge.swift + e1-sensevoice.swift + denoise-gtcrn.swift + doc-layout.swift + punct-seg.swift 逐字对表', () => mirror('native-speech.js', tpl + '\n' + e1Swift + '\n' + denoiseSwift + '\n' + docLayoutSwift + '\n' + punctSwift));
+  const speakerSwift = fs.readFileSync(path.join(R, 'app', 'native', 'speaker-sv.swift'), 'utf8');
+  test('native-speech.js 的 PROTOCOL 与 speech-bridge.swift + e1-sensevoice.swift + denoise-gtcrn.swift + doc-layout.swift + punct-seg.swift + speaker-sv.swift 逐字对表', () => mirror('native-speech.js', tpl + '\n' + e1Swift + '\n' + denoiseSwift + '\n' + docLayoutSwift + '\n' + punctSwift + '\n' + speakerSwift));
   test('native-audio.js 的 PROTOCOL 与 audio-bridge.swift 逐字对表', () => mirror('native-audio.js', audio));
 
   test('AVAudioSession only ever appears inside #if os(iOS)', () => {
@@ -1752,7 +1753,10 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       '"supportsMacFlagshipTts"', '"flagshipBundleReady"', '"macFlagshipReason"', '"macos"', '"not_macos"', '"intel_mac"', '"ram_below_16gb"', '"os_below_14"',
       '"installedPacks"', '"bytes"', '"optional"', '"qwen3_mlx"', '".bin"',
       // BEL-472 端侧标点与语义断句协议
-      '"punct-probe"', '"punct-assets"', '"punct-segment"', '"punct-state"', '"punct-result"', '"punct"', '"mt-punct"', '"flush"']);
+      '"punct-probe"', '"punct-assets"', '"punct-segment"', '"punct-state"', '"punct-result"', '"punct"', '"mt-punct"', '"flush"',
+      // BEL-474 端侧说话人声纹分离与 opt-in 自声抑制协议
+      '"speaker-probe"', '"speaker-assets"', '"speaker-config"', '"speaker-enroll-start"', '"speaker-enroll-cancel"', '"speaker-clear-self"', '"speaker-reset"',
+      '"speaker-state"', '"speaker-enroll-result"', '"speaker"', '"mt-speaker"', '"hasSelf"', '"enabled"', '"selfSuppression"']);
     for (const lit of strings) ok(allowed.has(lit), `原生侧出现了非协议字符串（可能是文案）：${lit}`);
   });
 

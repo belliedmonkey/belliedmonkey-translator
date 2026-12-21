@@ -669,4 +669,44 @@ function mtDevicePunctFor(flavor) {
   });
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_KOKORO_PACK, MT_DEVICE_TTS_MODELS, MT_DEVICE_TTS_EU_MODELS, MT_MAC_FLAGSHIP_TTS_MODEL, mtDeviceTtsModelsFor, mtDeviceTtsEuModelsFor, mtMacFlagshipTtsFor, mtDeviceTtsAllModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor, MT_DEVICE_DENOISE, mtDeviceDenoiseFor, MT_DEVICE_DOCLAYOUT, mtDeviceDocLayoutFor, MT_DEVICE_PUNCT, mtDevicePunctFor };
+// ── BEL-474：端侧低音量说话人声纹分离与本机自声抑制（CAM++ v2 · domain-design §2.4 Rule 16）──
+// 纯本机离线（$0，音频与声纹永不离开设备；Apache-2.0 + CC-BY-4.0 / CC0-1.0 / MIT，int8_sel_w8a32 单体产物）。
+// 默认关闭（optIn: true）；在线聚类向量仅存易失 RAM、会话结束立即清零；自声参考声纹仅存本地沙盒且排除 iCloud 同步、一键可删。
+// 三路镜像（GitHub Releases / HuggingFace / ModelScope）与双域 302 中继已上线并通过 4/4 回读验真（2026-12-21）。
+var MT_DEVICE_SPEAKER = {
+  kind: 'speaker',
+  dir: 'campplus-v2',
+  model: 'campplus_zh_en_lowvol_v2.int8_sel_w8a32.onnx',
+  dim: 192,
+  minWindowSec: 2.5,
+  enrollMinSec: 3.0,
+  tauJoin: 0.35,
+  tauSelf: 0.45,
+  optIn: true,
+  hostedReady: true,
+  files: [{
+    path: 'campplus-zh-en-lowvol-v2-int8-bel474.zip',
+    size: 7288846,
+    sha256: '3459d36d4a366bf7a035da058bdf9422a87b6209b38827f15e187419568b2c11',
+    url: {
+      global: MT_MODEL_RELAY_GLOBAL + 'campplus-zh-en-lowvol-v2-int8-bel474.zip',
+      china: MT_MODEL_RELAY + 'campplus-zh-en-lowvol-v2-int8-bel474.zip',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'campplus-zh-en-lowvol-v2-int8-bel474.zip?src=other',
+      china: MT_MODEL_RELAY + 'campplus-zh-en-lowvol-v2-int8-bel474.zip?src=other',
+    },
+  }],
+};
+
+function mtDeviceSpeakerFor(flavor) {
+  const f = flavor === 'china' ? 'china' : 'global';
+  return Object.assign({}, MT_DEVICE_SPEAKER, {
+    files: MT_DEVICE_SPEAKER.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
+  });
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_KOKORO_PACK, MT_DEVICE_TTS_MODELS, MT_DEVICE_TTS_EU_MODELS, MT_MAC_FLAGSHIP_TTS_MODEL, mtDeviceTtsModelsFor, mtDeviceTtsEuModelsFor, mtMacFlagshipTtsFor, mtDeviceTtsAllModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor, MT_DEVICE_DENOISE, mtDeviceDenoiseFor, MT_DEVICE_DOCLAYOUT, mtDeviceDocLayoutFor, MT_DEVICE_PUNCT, mtDevicePunctFor, MT_DEVICE_SPEAKER, mtDeviceSpeakerFor };

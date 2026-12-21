@@ -438,6 +438,7 @@ final class MTSelfHostedTranscriber {
             self.finalizer.reset()
             MTDeviceSmartTurn.shared.reset()
             MTDeviceSpeechEnhancer.shared.reset()
+            MTDeviceSpeaker.shared.resetSession()
             self.bufLock.unlock()
 
             MTAudioBridge.shared.micSink = { [weak self] buffer in
@@ -495,6 +496,7 @@ final class MTSelfHostedTranscriber {
         MTDeviceVad.shared.reset()
         MTDeviceSmartTurn.shared.reset()
         MTDeviceSpeechEnhancer.shared.reset()
+        MTDeviceSpeaker.shared.resetSession()
         emitGate?.flush { [weak self] kept in self?.emit?(kept) }
         emitGate?.cancel()
         decodeQueue.async { [weak self] in
@@ -515,6 +517,8 @@ final class MTSelfHostedTranscriber {
         let speech = MTDeviceVad.shared.accept(vadPcm, fallback: rms > vadLevel)
         let sileroSpeech = MTDeviceVad.shared.lastSileroSignal
         MTDeviceLid.shared.feed(pcm, speech: speech)
+        // BEL-474：自声录样同样严格只消费 Branch A Raw（仅在用户主动触发录样时接收，平时零开销）。
+        MTDeviceSpeaker.shared.captureEnrollFrame(pcm, speech: speech)
 
         let dtMs = Double(pcm.count) / 16.0
         var shouldFinalizeCut: Int64? = nil
@@ -701,6 +705,12 @@ final class MTSelfHostedTranscriber {
                 "asr_pack": plan.pack.rawValue,
             ]
             if !out.lang.isEmpty { payload["engine_lang"] = out.lang }
+            // BEL-474（规则 16）：可选增量说话人标签，仅消费 Branch A Raw `samples`（严禁 GTCRN Branch B），
+            // 未开启/未装/逐出/短于 2.5 s 硬门槛时省略字段，Collector 忽略。
+            if let spk = MTDeviceSpeaker.shared.identifyUtterance(rawPcm16: samples) {
+                payload["speakerId"] = spk.speakerId
+                payload["speakerConf"] = spk.speakerConf
+            }
             if let gate = self.emitGate {
                 gate.offer(payload) { [weak self] kept in self?.emit?(kept) }
             } else {

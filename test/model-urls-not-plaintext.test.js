@@ -118,6 +118,10 @@ describe('模型下载地址不得明文进包（硬编码禁令 & BEL-433 双�
     eq(punctGlobal.url, RELAY_GLOBAL + 'punct-12lang-6l-v2-int8-bel472.zip');
     eq(punctGlobal.urlAlt, RELAY_GLOBAL + 'punct-12lang-6l-v2-int8-bel472.zip?src=other');
 
+    const spkGlobal = M.mtDeviceSpeakerFor('global').files[0];
+    eq(spkGlobal.url, RELAY_GLOBAL + 'campplus-zh-en-lowvol-v2-int8-bel474.zip');
+    eq(spkGlobal.urlAlt, RELAY_GLOBAL + 'campplus-zh-en-lowvol-v2-int8-bel474.zip?src=other');
+
     // 未在 api.belliedmonkey.cc 白名单放行的 1 条保留 api.belliedmonkey.com
     const whisperGlobal = M.mtDeviceLidModelsFor('global', { engine: 'whisper' }).files[0];
     eq(whisperGlobal.url, RELAY_CN + 'sherpa-onnx-whisper-tiny.zip');
