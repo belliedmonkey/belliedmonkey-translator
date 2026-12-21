@@ -96,6 +96,8 @@ describe('BEL-471 v2 — 原生 Swift 分词、Apple 2.5.1 合规与硬件分档
       'removePack 必须严格校验单路径分量，防止目录穿越删除');
     ok(/MTOrtTtsManager\.shared\.evict\(dirPath:\s*targetDir\.path\)/.test(BRIDGE_CODE),
       'removePack 删除文件前必须先驱逐 MTOrtTtsManager 内存会话');
+    ok(/sess\.category != \.playAndRecord && sess\.category != \.playback/.test(BRIDGE_CODE),
+      'iOS 冷启直接试听或单卡朗读时必须将默认 .soloAmbient 升为 .playback（不破坏听译 .playAndRecord），防静音拨片吞声');
   });
 });
 

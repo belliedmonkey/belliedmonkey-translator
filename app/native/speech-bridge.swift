@@ -2219,8 +2219,13 @@ final class MTDeviceSpeech {
         if let p = player, let e = engine, e.isRunning, playerRate == rate { return p }
         engine?.stop()
 #if os(iOS)
-        // 会话类别由 MTAudioBridge 钉（听译一律 .playAndRecord + mixWithOthers）；这里只保证它是活的。
-        try AVAudioSession.sharedInstance().setActive(true)
+        // 会话类别在听译期由 MTAudioBridge 钉为 .playAndRecord；若冷启后直接点设置「试听一句」或单卡朗读，
+        // 默认 .soloAmbient 会被实体静音拨片吞声，故仅在非 .playAndRecord / .playback 时升为 .playback。
+        let sess = AVAudioSession.sharedInstance()
+        if sess.category != .playAndRecord && sess.category != .playback {
+            try? sess.setCategory(.playback, mode: .spokenAudio, options: [.mixWithOthers])
+        }
+        try sess.setActive(true)
 #endif
         let e = AVAudioEngine()
         let p = AVAudioPlayerNode()
@@ -2431,8 +2436,13 @@ final class MTSystemSpeech: NSObject {
         currentId = id
         synth.stopSpeaking(at: .immediate)   // 也终止在途的 write()（合成即刻停）
 #if os(iOS)
-        // 会话类别由 MTAudioBridge 钉（听译一律 .playAndRecord + mixWithOthers）；这里只保证它是活的。
-        try? AVAudioSession.sharedInstance().setActive(true)
+        // 会话类别在听译期由 MTAudioBridge 钉为 .playAndRecord；冷启直接点「试听一句」时若仍为默认
+        // .soloAmbient 会被实体静音拨片静音，故仅在非 .playAndRecord / .playback 时升为 .playback。
+        let sess = AVAudioSession.sharedInstance()
+        if sess.category != .playAndRecord && sess.category != .playback {
+            try? sess.setCategory(.playback, mode: .spokenAudio, options: [.mixWithOthers])
+        }
+        try? sess.setActive(true)
 #endif
         let u = AVSpeechUtterance(string: text)
         u.voice = voice
