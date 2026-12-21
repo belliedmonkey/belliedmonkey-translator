@@ -32,13 +32,12 @@ open-sourced it.
 
 **What it costs**
 
-The app and the extensions are free and GPL-licensed. Google translation works with no key. If you want an
+The app and the extensions are free and GPL-3.0 open source. Google translation works with no key. If you want an
 LLM (better with idioms and long sentences), you paste your own OpenAI / DeepSeek / Qwen /
-GLM key and pay your provider directly (roughly $0.0004 a page on a budget model) — nothing
-goes through a server of mine, and there's no account unless you want sync. It does send
+GLM / Kimi key — or even a local Ollama endpoint — and pay your provider directly (roughly $0.0004 a page on a budget model). Nothing
+goes through a server of mine with your own key. Browser extensions work with no account; the iPhone/iPad/Mac app signs in once on first launch to activate a small $0.20 starter credit I pay for and on-device speech packs (sync stays optional and off by default). It does send
 anonymous usage events (which features you used, never page content); one switch turns them
-off. If you sign in there's a small free credit I pay for, enough for a few hundred pages, to
-try an AI engine before you create any provider account.
+off.
 
 **Where**: iPhone/iPad/Mac (app + Safari extension, one App Store listing), Chrome, Firefox.
 Links in the first comment so this doesn't get filtered.

@@ -16,8 +16,9 @@ BelliedMonkey Translator shows the original paragraph with its translation right
 and adds dual subtitles to YouTube and any video or podcast with a transcript. The iPhone, iPad
 and Mac app adds Live Subtitles for whatever the device is playing and a live conversation
 interpreter. Sentences you actually read can become spaced-repetition cards. Free and GPL-3.0; Google translation works
-with no key, or bring your own OpenAI / DeepSeek / GLM / Qwen key (an optional $0.20 free credit
-after sign-in). No account required, no server of the author's in the translation path with your
+with no key, or bring your own OpenAI / DeepSeek / GLM / Qwen / Kimi key or local Ollama endpoint
+(browser extensions need no account; the Apple app signs in once for an optional $0.20 free credit
+and on-device speech packs). No server of the author's in the translation path with your
 own key; only anonymous usage events, with a switch to turn them off. iPhone, iPad, Mac (app +
 Safari), Chrome, Firefox.
 ```
@@ -58,9 +59,10 @@ spaced-repetition, open-source, privacy, live-subtitles, speech-to-text
 商店页链接已填对，但目前各商店评分数极低（0–3 条）、站外没有高权第三方引用带动深层爬取，导致外链库仅收录到抓取站/短链站（DA 4）。破局动作是按上表集中落地 **GitHub awesome PR + AlternativeTo/SaaSHub + V2EX/free.com.tw/dev.to/Show HN**，把 `belliedmonkey.cc` 先推到 DA 12–18。
 
 **SaaSHub / AlternativeTo 提交补充要点（直接复制）**：
-- **Pricing model**：Free & Open Source (GPL-3.0); BYOK (pay your own LLM provider directly) + optional $0.20 trial credit after sign-in.
-- **Platforms**：iOS (Safari + App), iPadOS (Safari + App), macOS (Safari + App), Chrome, Firefox (Desktop & Android).
+- **Pricing model**：Free & Open Source (GPL-3.0); BYOK (pay your own LLM provider directly, or local Ollama) + optional $0.20 trial credit after sign-in. Browser extensions require no account; the Apple app signs in once on first launch.
+- **Platforms**：iOS (Safari + App), iPadOS (Safari + App), macOS (Safari + App), Chrome, Firefox.
 - **Alternatives to**：Immersive Translate, Language Reactor, Trancy, DeepL Browser Extension.
+- **BYOK Trust / Self-Verification**：https://belliedmonkey.cc/guide.html#verify-byok （可顺带面向 `r/degoogle` / `r/SelfHosted` 说明 DevTools 直连抓包与本机 Ollama 零外发路径）
 
 **每个 PR 一行的格式**（按目标仓库调整）：
 ```

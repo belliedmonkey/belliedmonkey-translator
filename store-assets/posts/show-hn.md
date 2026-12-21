@@ -40,12 +40,13 @@ What it does:
   iPhone) — and a live conversation interpreter. On iOS 26 / macOS 26 the speech can be
   recognised on the device.
 
-What it deliberately doesn't do: no ads, no account required, no server of mine in the
-translation path when you use your own key. Translation goes straight from your browser to the
-engine you picked (Google's free endpoint with no key, or OpenAI / DeepSeek / GLM / Qwen / any
-OpenAI-compatible endpoint with yours). Keys stay on device. The only thing it phones home with
+What it deliberately doesn't do: no ads, no subscription, no server of mine in the
+translation path when you use your own key (browser extensions require no account; the iPhone/iPad/Mac
+app signs in once on first launch to activate starter free credit and on-device speech packs). Translation goes straight from your browser to the
+engine you picked (Google's free endpoint with no key, or OpenAI / DeepSeek / GLM / Qwen / Kimi / any
+OpenAI-compatible endpoint including local Ollama with yours). Keys stay on device. The only thing it phones home with
 is anonymous usage events (which features were used, never page content), and one switch turns
-them off. If you sign in there's an optional $0.20 credit I pay for, metered through a relay of
+them off. The optional $0.20 starter credit I pay for is metered through a relay of
 mine — that's the one path that sees your text, and it doesn't store it. GPL-3.0. Same codebase
 ships to iOS/macOS Safari, Chrome, Firefox.
 
@@ -60,7 +61,7 @@ you can give me.
 ## 常见追问的备答
 
 - **"How is this different from Immersive Translate?"** — Same reading model. Differences:
-  GPL open source, no subscription, no account, and with your own key no server of ours in the
+  GPL-3.0 open source, no subscription, extensions need no account, and with your own key no server of ours in the
   translation path. They have more site adapters and a hosted plan; we have neither.
   Longer version with a table: https://belliedmonkey.cc/alternatives.html
 - **"Why not just use Safari's built-in translation?"** — It replaces the page; this keeps
