@@ -1,0 +1,64 @@
+{
+  "schema": "belliedmonkey.experiment-manifest.v1",
+  "id": "bel471-vocos-lite-v2-20261220",
+  "date": "2026-12-20",
+  "linear": "BEL-471",
+  "track": "Tier 1C (BEL-466 Follow-up)",
+  "provenance": "self-measured",
+  "freeCreditSpendUsd": 0,
+  "cashApiCostUsd": 0,
+  "colabGpu": "Tesla T4",
+  "colabStage3ExportElapsedSec": 19.14,
+  "colabCuExactRecorded": false,
+  "mosHumanReview": 0,
+  "qualityPass": false,
+  "compositeScore": null,
+  "licenseGateStatus": "PASS",
+  "licenseManifests": [
+    "eval/colab/manifests/bel471-vocos-lite-v2-train.json"
+  ],
+  "modelArtifacts": [
+    {
+      "name": "paradee_zh_en_int8.onnx",
+      "format": "onnx-int8",
+      "sizeBytes": 14451857,
+      "sizeMiB": 13.78,
+      "sha256": "ca91636ab4cc5725d4464881545da00f7b75b6e09327d1ddc21412134e17e2f0",
+      "verified": true,
+      "committedToGit": false
+    },
+    {
+      "name": "paradee_zh_en_fp32.onnx",
+      "format": "onnx-fp32",
+      "sizeBytes": 51154208,
+      "sizeMiB": 48.78,
+      "sha256": "13a5b6797b90ca814ae49345c02ffca6f4aff19d8c9890c44faedf6272034116",
+      "verified": true,
+      "committedToGit": false
+    },
+    {
+      "name": "config_zh_en.json",
+      "format": "json",
+      "sizeBytes": 605,
+      "sha256": "d739aab9b8ae03eee1f3feb0bdafdf0dd2e4a260955e908bcb1ed0e51294a3e9",
+      "verified": true,
+      "committedToGit": false
+    }
+  ],
+  "reproductionCommands": [
+    "python3 eval/colab/check_license.py eval/colab/manifests/bel471-vocos-lite-v2-train.json",
+    "python3 eval/colab/bel466/train_paradee_vocos_v2_colab.py --lang zh_en --stage all",
+    "xcrun swiftc -O -F app/native/vendor/onnxruntime-libs/macos/onnxruntime.xcframework/macos-arm64_x86_64 -framework onnxruntime -lc++ app/native/ort-tts.swift eval/colab/bel466/bench_paradee_zh_en.swift -o .local/out_v2/bin/bench_paradee_zh_en",
+    "xcrun swiftc -O -F app/native/vendor/sherpa-onnx/macos/sherpa-onnx.xcframework/macos-arm64_x86_64 -F app/native/vendor/onnxruntime-libs/macos/onnxruntime.xcframework/macos-arm64_x86_64 -framework SherpaOnnxC -framework onnxruntime -lc++ eval/colab/bel466/score_asr.swift -o .local/out_v2/bin/score_asr",
+    "/usr/bin/time -l .local/out_v2/bin/bench_paradee_zh_en --model .local/out_v2/bel471-paradee-vocos-v2-zh_en/paradee_zh_en_int8.onnx --mode shrink --max-tokens 150 --threads 2 --stress-rounds 50 --out-dir .local/out_v2/bench_wavs_v2"
+  ],
+  "scripts": [
+    "eval/colab/bel466/train_paradee_vocos_v2_colab.py",
+    "eval/colab/bel466/bench_paradee_zh_en.swift",
+    "eval/colab/bel466/score_asr.swift"
+  ],
+  "artifacts": [
+    "REPORT.md",
+    "result.json"
+  ]
+}

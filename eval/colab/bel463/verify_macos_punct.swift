@@ -1,19 +1,21 @@
-// verify_macos_punct.swift — Native Apple Silicon ONNX Runtime 1.28.2 verifier & benchmark for BEL-463.
+// verify_macos_punct.swift — Native Apple Silicon ONNX Runtime 1.28.2 verifier & benchmark for BEL-463 / BEL-472.
 //
 // Compiles directly against vendored `onnxruntime.framework` (1.28.2, zero CocoaPods, zero Python at runtime):
 //   swiftc -O -parse-as-library \
-//     -module-cache-path /tmp/swift-modcache-bel463 \
+//     -module-cache-path /tmp/swift-modcache-bel472 \
 //     -F app/native/vendor/onnxruntime-libs/macos/onnxruntime.xcframework/macos-arm64_x86_64 \
 //     -framework onnxruntime -framework Foundation -lc++ \
 //     -Xlinker -rpath -Xlinker "$PWD/app/native/vendor/onnxruntime-libs/macos/onnxruntime.xcframework/macos-arm64_x86_64" \
 //     eval/colab/bel463/verify_macos_punct.swift \
-//     -o .local/w3t3-work/verify_macos_punct
+//     -o .local/out_v2/verify_macos_punct
 //
 // Modes:
-//   1. Full matrix benchmark + tokenizer self-test:
-//      verify_macos_punct --bench <model.onnx> [--vocab <vocab.tsv>] [--lengths 32,64,128] [--threads 1,2,4] [--warmup 15] [--iters 80] [--json-out <out.json>]
+//   1. Full matrix benchmark + tokenizer self-test + optional memory-leak probe:
+//      verify_macos_punct --bench <model.onnx> [--vocab <vocab.tsv>] [--lengths 32,64,128] [--threads 1,2,4] [--warmup 15] [--iters 80] [--leak-rounds 50] [--json-out <out.json>]
 //   2. Isolated single-session run (for clean `/usr/bin/time -l` Peak RSS & cold load measurement):
-//      verify_macos_punct --single <model.onnx> [--vocab <vocab.tsv>] --len 64 --threads 2 --warmup 10 --iters 60
+//      verify_macos_punct --single <model.onnx> [--vocab <vocab.tsv>] --len 64 --threads 2 --warmup 10 --iters 60 [--leak-rounds 50]
+//   3. End-to-end Swift vs Python ORT parity dump:
+//      verify_macos_punct --parity-in <samples.json> --parity-out <out.json> --bench <model.onnx> --vocab <vocab.tsv> --threads 2
 
 import Foundation
 import Darwin
@@ -49,7 +51,7 @@ final class SPUnigramTokenizer {
         var maxLen = 1
 
         var dict: [String: (id: Int32, score: Float)] = [:]
-        dict.reserveCapacity(32_768)
+        dict.reserveCapacity(48_000)
 
         content.enumerateLines { line, _ in
             guard !line.isEmpty else { return }
@@ -238,6 +240,17 @@ func currentLoadAvg1m() -> Double {
     return n >= 1 ? avgs[0] : -1.0
 }
 
+func currentPhysFootprintBytes() -> UInt64 {
+    var info = task_vm_info_data_t()
+    var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.stride / MemoryLayout<integer_t>.stride)
+    let kr: kern_return_t = withUnsafeMutablePointer(to: &info) { ptr in
+        ptr.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { intPtr in
+            task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), intPtr, &count)
+        }
+    }
+    return kr == KERN_SUCCESS ? info.phys_footprint : 0
+}
+
 // MARK: - 3. Direct ONNX Runtime 1.28.2 C-API Session
 
 final class MTPunctOrtSession {
@@ -346,9 +359,11 @@ final class MTPunctOrtSession {
         let finite: Bool
         let wallMs: Double
         let cpuMs: Double
+        let tokenLogits: [Float]?
+        let argmaxLabels: [Int]?
     }
 
-    func run(inputIds: [Int64], attentionMask: [Int64]) throws -> RunResult {
+    func run(inputIds: [Int64], attentionMask: [Int64], captureLogits: Bool = false) throws -> RunResult {
         let seqLen = inputIds.count
         precondition(attentionMask.count == seqLen)
         let a = api.pointee
@@ -454,12 +469,37 @@ final class MTPunctOrtSession {
                 if !tPtr[i].isFinite { allFinite = false; break }
             }
         }
+        var capturedLogits: [Float]? = nil
+        var capturedArgmax: [Int]? = nil
+        if captureLogits {
+            var logitsArr = [Float](repeating: 0, count: tokCount)
+            var argmaxArr = [Int](repeating: 0, count: seqLen)
+            for i in 0..<tokCount {
+                logitsArr[i] = tPtr[i]
+            }
+            for s in 0..<seqLen {
+                var bestC = 0
+                var bestV = tPtr[s * 6]
+                for c in 1..<6 {
+                    let v = tPtr[s * 6 + c]
+                    if v > bestV {
+                        bestV = v
+                        bestC = c
+                    }
+                }
+                argmaxArr[s] = bestC
+            }
+            capturedLogits = logitsArr
+            capturedArgmax = argmaxArr
+        }
         return RunResult(
             tokenLogitsCount: tokCount,
             tailHoldLogit: hPtr.pointee,
             finite: allFinite,
             wallMs: wallMs,
-            cpuMs: cpuMs
+            cpuMs: cpuMs,
+            tokenLogits: capturedLogits,
+            argmaxLabels: capturedArgmax
         )
     }
 }
@@ -486,7 +526,7 @@ func makeSyntheticInput(seqLen: Int, vocabSize: Int = 28_000) -> ([Int64], [Int6
     return (ids, mask)
 }
 
-func runTokenizerSelfTest(vocabPath: String) throws -> [String: Any] {
+func runTokenizerSelfTest(vocabPath: String) throws -> (SPUnigramTokenizer, [String: Any]) {
     let t0 = CFAbsoluteTimeGetCurrent()
     let tok = try SPUnigramTokenizer(tsvPath: vocabPath)
     let loadMs = (CFAbsoluteTimeGetCurrent() - t0) * 1000.0
@@ -537,11 +577,70 @@ func runTokenizerSelfTest(vocabPath: String) throws -> [String: Any] {
         ])
     }
 
-    return [
+    let report: [String: Any] = [
         "vocab_size": tok.vocabSize,
         "vocab_load_ms": (loadMs * 100).rounded() / 100,
         "avg_tokenize_us": (avgTokUs * 10).rounded() / 10,
         "samples": sampleReports,
+    ]
+    return (tok, report)
+}
+
+func runParityCheck(
+    sess: MTPunctOrtSession,
+    tok: SPUnigramTokenizer?,
+    parityInPath: String,
+    parityOutPath: String
+) throws -> [String: Any] {
+    let raw = try Data(contentsOf: URL(fileURLWithPath: parityInPath))
+    guard let items = try JSONSerialization.jsonObject(with: raw) as? [[String: Any]] else {
+        throw NSError(domain: "MTPunctOrt", code: 20, userInfo: [NSLocalizedDescriptionKey: "parity-in must be JSON array"])
+    }
+    var results: [[String: Any]] = []
+    results.reserveCapacity(items.count)
+    for item in items {
+        let id = item["id"] as? String ?? ""
+        let lang = item["lang"] as? String ?? ""
+        let text = item["text"] as? String ?? ""
+        let ids: [Int64]
+        let mask: [Int64]
+        var spansArr: [[Int]] = []
+        if let explicitIds = item["input_ids"] as? [Int] {
+            ids = explicitIds.map { Int64($0) }
+            mask = [Int64](repeating: 1, count: ids.count)
+        } else {
+            guard let t = tok else {
+                throw NSError(domain: "MTPunctOrt", code: 21, userInfo: [NSLocalizedDescriptionKey: "parity-in text requires --vocab"])
+            }
+            let enc = t.encode(text)
+            ids = enc.inputIds
+            mask = enc.attentionMask
+            spansArr = enc.scalarSpans.map { [$0.0, $0.1] }
+        }
+        let r = try sess.run(inputIds: ids, attentionMask: mask, captureLogits: true)
+        precondition(r.finite, "Non-finite output in parity sample \(id)")
+        results.append([
+            "id": id,
+            "lang": lang,
+            "seq_len": ids.count,
+            "input_ids": ids.map { Int($0) },
+            "spans": spansArr,
+            "tail_hold_logit": Double(r.tailHoldLogit),
+            "argmax_labels": r.argmaxLabels ?? [],
+            "token_logits": (r.tokenLogits ?? []).map { Double($0) },
+            "wall_ms": (r.wallMs * 1000).rounded() / 1000,
+        ])
+    }
+    let payload: [String: Any] = [
+        "ort_api_version": Int(ORT_API_VERSION),
+        "sample_count": results.count,
+        "results": results,
+    ]
+    let outData = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    try outData.write(to: URL(fileURLWithPath: parityOutPath))
+    return [
+        "sample_count": results.count,
+        "parity_out": parityOutPath,
     ]
 }
 
@@ -557,8 +656,11 @@ struct VerifyMacOSPunct {
             var threadsList = [1, 2, 4]
             var warmup = 15
             var iters = 80
+            var leakRounds = 0
             var allowSpinning = false
             var jsonOut = ""
+            var parityIn = ""
+            var parityOut = ""
 
             var i = 0
             while i < args.count {
@@ -593,6 +695,15 @@ struct VerifyMacOSPunct {
                 case "--iters":
                     i += 1
                     if i < args.count, let v = Int(args[i]) { iters = v }
+                case "--leak-rounds":
+                    i += 1
+                    if i < args.count, let v = Int(args[i]) { leakRounds = v }
+                case "--parity-in":
+                    i += 1
+                    if i < args.count { parityIn = args[i] }
+                case "--parity-out":
+                    i += 1
+                    if i < args.count { parityOut = args[i] }
                 case "--spin":
                     allowSpinning = true
                 case "--json-out":
@@ -605,7 +716,7 @@ struct VerifyMacOSPunct {
             }
 
             guard !modelPath.isEmpty else {
-                fputs("Usage: verify_macos_punct --bench|--single <model.onnx> [--vocab vocab.tsv] [--lengths 32,64,128] [--threads 1,2,4]\n", stderr)
+                fputs("Usage: verify_macos_punct --bench|--single <model.onnx> [--vocab vocab.tsv] [--lengths 32,64,128] [--threads 1,2,4] [--leak-rounds 50] [--parity-in in.json --parity-out out.json]\n", stderr)
                 exit(2)
             }
 
@@ -614,13 +725,26 @@ struct VerifyMacOSPunct {
             let fileMiB = Double(fileBytes) / (1024.0 * 1024.0)
             let hostLoad = currentLoadAvg1m()
 
+            var tokObj: SPUnigramTokenizer? = nil
             var tokReport: [String: Any]? = nil
             if !vocabPath.isEmpty {
-                tokReport = try runTokenizerSelfTest(vocabPath: vocabPath)
+                let (t, tr) = try runTokenizerSelfTest(vocabPath: vocabPath)
+                tokObj = t
+                tokReport = tr
+            }
+            let synthVocabSize = tokObj?.vocabSize ?? 28_000
+
+            if !parityIn.isEmpty && !parityOut.isEmpty {
+                let tThreads = Int32(threadsList.first ?? 2)
+                let sess = try MTPunctOrtSession(modelPath: modelPath, intraThreads: tThreads, allowSpinning: allowSpinning)
+                let info = try runParityCheck(sess: sess, tok: tokObj, parityInPath: parityIn, parityOutPath: parityOut)
+                print("PARITY_DUMP samples=\(info["sample_count"] ?? 0) loadWall=\(String(format: "%.2f", sess.loadMs))ms")
+                return
             }
 
             var cells: [[String: Any]] = []
             var loadByThreads: [String: Any] = [:]
+            var leakReport: [String: Any]? = nil
 
             for t in threadsList {
                 let sess = try MTPunctOrtSession(modelPath: modelPath, intraThreads: Int32(t), allowSpinning: allowSpinning)
@@ -629,7 +753,7 @@ struct VerifyMacOSPunct {
                     "cpu_ms": (sess.loadCpuMs * 100).rounded() / 100,
                 ]
                 for seqLen in lengths {
-                    let (ids, mask) = makeSyntheticInput(seqLen: seqLen)
+                    let (ids, mask) = makeSyntheticInput(seqLen: seqLen, vocabSize: synthVocabSize)
                     for _ in 0..<warmup {
                         let r = try sess.run(inputIds: ids, attentionMask: mask)
                         precondition(r.finite && r.tokenLogitsCount == seqLen * 6, "Invalid ORT output")
@@ -651,14 +775,16 @@ struct VerifyMacOSPunct {
                     let minMs = wallTimes.first ?? 0.0
                     let p50 = percentile(wallTimes, 0.50)
                     let p90 = percentile(wallTimes, 0.90)
+                    let p95 = percentile(wallTimes, 0.95)
                     let p99 = percentile(wallTimes, 0.99)
                     let mean = wallTimes.reduce(0.0, +) / Double(wallTimes.count)
                     let cpuP50 = percentile(cpuTimes, 0.50)
                     let cpuP90 = percentile(cpuTimes, 0.90)
+                    let cpuP95 = percentile(cpuTimes, 0.95)
                     print(String(
-                        format: "MODEL=%@ (%.2f MiB) T=%d L=%3d loadWall=%5.2fms loadCpu=%5.2fms | wall min=%5.2f P50=%5.2f P90=%5.2fms | cpu P50=%5.2f P90=%5.2fms | hold=%.4f",
+                        format: "MODEL=%@ (%.2f MiB) T=%d L=%3d loadWall=%5.2fms loadCpu=%5.2fms | wall min=%5.2f P50=%5.2f P90=%5.2f P95=%5.2fms | cpu P50=%5.2f P95=%5.2fms | hold=%.4f",
                         (modelPath as NSString).lastPathComponent, fileMiB, t, seqLen,
-                        sess.loadMs, sess.loadCpuMs, minMs, p50, p90, cpuP50, cpuP90, lastHold
+                        sess.loadMs, sess.loadCpuMs, minMs, p50, p90, p95, cpuP50, cpuP95, lastHold
                     ))
                     cells.append([
                         "threads": t,
@@ -668,12 +794,48 @@ struct VerifyMacOSPunct {
                         "wall_min_ms": (minMs * 1000).rounded() / 1000,
                         "wall_p50_ms": (p50 * 1000).rounded() / 1000,
                         "wall_p90_ms": (p90 * 1000).rounded() / 1000,
+                        "wall_p95_ms": (p95 * 1000).rounded() / 1000,
                         "wall_p99_ms": (p99 * 1000).rounded() / 1000,
                         "wall_mean_ms": (mean * 1000).rounded() / 1000,
                         "cpu_p50_ms": (cpuP50 * 1000).rounded() / 1000,
                         "cpu_p90_ms": (cpuP90 * 1000).rounded() / 1000,
+                        "cpu_p95_ms": (cpuP95 * 1000).rounded() / 1000,
                         "iters": iters,
                     ])
+                }
+
+                if leakRounds > 0 && (t == 2 || threadsList.count == 1) && leakReport == nil {
+                    let probeLen = lengths.contains(64) ? 64 : (lengths.first ?? 64)
+                    let (ids, mask) = makeSyntheticInput(seqLen: probeLen, vocabSize: synthVocabSize)
+                    for _ in 0..<10 {
+                        let r = try sess.run(inputIds: ids, attentionMask: mask)
+                        precondition(r.finite, "Leak warmup non-finite")
+                    }
+                    let beforeBytes = currentPhysFootprintBytes()
+                    for _ in 0..<leakRounds {
+                        let r = try sess.run(inputIds: ids, attentionMask: mask)
+                        precondition(r.finite, "Leak loop non-finite")
+                    }
+                    let afterBytes = currentPhysFootprintBytes()
+                    let deltaBytes = Int64(afterBytes) - Int64(beforeBytes)
+                    let beforeMiB = Double(beforeBytes) / (1024.0 * 1024.0)
+                    let afterMiB = Double(afterBytes) / (1024.0 * 1024.0)
+                    let deltaMiB = Double(deltaBytes) / (1024.0 * 1024.0)
+                    print(String(
+                        format: "LEAK_CHECK T=%d L=%d rounds=%d before=%.2fMiB after=%.2fMiB delta=%+.2fMiB (%+lldB)",
+                        t, probeLen, leakRounds, beforeMiB, afterMiB, deltaMiB, deltaBytes
+                    ))
+                    leakReport = [
+                        "threads": t,
+                        "seq_len": probeLen,
+                        "rounds": leakRounds,
+                        "before_bytes": beforeBytes,
+                        "after_bytes": afterBytes,
+                        "delta_bytes": deltaBytes,
+                        "before_mib": (beforeMiB * 100).rounded() / 100,
+                        "after_mib": (afterMiB * 100).rounded() / 100,
+                        "delta_mib": (deltaMiB * 100).rounded() / 100,
+                    ]
                 }
             }
 
@@ -689,7 +851,7 @@ struct VerifyMacOSPunct {
             if !jsonOut.isEmpty {
                 var payload: [String: Any] = [
                     "mode": mode,
-                    "model_path": modelPath,
+                    "model_file": (modelPath as NSString).lastPathComponent,
                     "model_bytes": fileBytes,
                     "model_mib": (fileMiB * 1000).rounded() / 1000,
                     "ort_api_version": Int(ORT_API_VERSION),
@@ -700,6 +862,9 @@ struct VerifyMacOSPunct {
                 ]
                 if let tr = tokReport {
                     payload["tokenizer"] = tr
+                }
+                if let lr = leakReport {
+                    payload["memory_leak_check"] = lr
                 }
                 let data = try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys])
                 try data.write(to: URL(fileURLWithPath: jsonOut))
