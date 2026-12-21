@@ -4976,5 +4976,44 @@
   },
   "asr_pref_auto": {
     "message": "Selección automática (Recomendado)"
+  },
+  "engine_test_key_owner_mismatch": {
+    "message": "Esta clave API pertenece a otro motor — pega y guarda la clave del motor seleccionado."
+  },
+  "engine_test_grant_wrong_engine": {
+    "message": "Este token de crédito gratuito no sirve para este motor — ingresa tu propia clave API o vuelve al crédito gratuito."
+  },
+  "engine_test_grant_wrong_endpoint": {
+    "message": "Los tokens de crédito gratuito solo funcionan con el relé oficial — borra la URL personalizada o usa tu propia clave API."
+  },
+  "engine_test_output_truncated": {
+    "message": "La salida del modelo se truncó — aumenta la longitud máxima en Parámetros avanzados o cambia de modelo."
+  },
+  "ef_hint_grant_token_wrong_engine": {
+    "message": "Este es un token de crédito gratuito y no sirve para este motor — reemplázalo con la clave API de este motor."
+  },
+  "ef_hint_key_owner_mismatch": {
+    "message": "Esta clave API pertenece a otro motor — pega y guarda la clave de este motor."
+  },
+  "fail_key_owner_title": {
+    "message": "La clave API no coincide con este motor"
+  },
+  "fail_key_owner_next": {
+    "message": "Esta clave API pertenece a otro motor. Abre la configuración del motor para pegar y guardar la clave correcta."
+  },
+  "fail_grant_token_title": {
+    "message": "El token de crédito gratuito no sirve aquí"
+  },
+  "fail_grant_token_next": {
+    "message": "Ingresa la clave API de este motor en la configuración o vuelve al crédito gratuito."
+  },
+  "fail_grant_endpoint_next": {
+    "message": "Los tokens de crédito gratuito solo funcionan con el relé oficial. Borra la URL personalizada o usa tu propia clave."
+  },
+  "fail_no_key_title": {
+    "message": "Falta la clave API"
+  },
+  "fail_no_key_next": {
+    "message": "Ingresa una clave API para el motor seleccionado para traducir."
   }
 }

@@ -90,7 +90,11 @@ const TRANSLATE_FAIL_CODES = ['timeout', 'network', 'http', 'reasoning_starved',
   'auth',
   'stalled',
   'relay_bad_json', 'relay_bad_messages', 'relay_bad_audio', 'relay_bad_input',
-  'cancelled'];
+  'cancelled',
+  // BEL-482（2026-12-21，用户已批）：补齐 RequestShape 本地凭证/归属预检失败码与输出截断码，
+  // 避免客户端白名单剥离 code 导致 translate_fail 落库成 NULL（1.23.4 境内 19/22 失盲事故）。
+  'key_owner_mismatch', 'grant_token_wrong_engine', 'grant_token_wrong_endpoint',
+  'no_key_for_provider', 'output_truncated'];
 
 // BEL-290（2026-11-17，产品定稿）：一键设定的三个归属面。ext_settings = 扩展设置页，
 // app_feature = App 设置页，onboard = 引导页。只回答「在哪一屏点的」，不是入口。
@@ -157,7 +161,10 @@ const EVENTS = {
       // 同一套。auth = 401/403 且带了真 key；model_not_allowed / credit_exhausted /
       // grant_unavailable = 中继的具名拒绝；stalled = 单单元 120 s 不落地。
       // 不写 serverMessage / 完整 URL / host / key —— engine-test 的隐私红线不变。
-      'auth', 'model_not_allowed', 'credit_exhausted', 'grant_unavailable', 'stalled'],
+      'auth', 'model_not_allowed', 'credit_exhausted', 'grant_unavailable', 'stalled',
+      // BEL-482（2026-12-21，用户已批）：补齐本地预检码与截断码，不再折叠成 other。
+      'key_owner_mismatch', 'grant_token_wrong_engine', 'grant_token_wrong_endpoint',
+      'no_key_for_provider', 'output_truncated'],
     // 四个失败字段（BEL-284）：都可缺；成功时不写。
     // http 是**这个错误**的 HTTP status，不是 code='http' 的布尔。注册表只有 'int'
     // 这一种整数规则（非负、≤10 位），服务端不校验 100–599；**范围闸门在客户端**
