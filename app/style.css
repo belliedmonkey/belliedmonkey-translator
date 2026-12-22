@@ -3215,3 +3215,176 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
   }
   :where(#app-listen) .listen-suppressed-restore:hover { color: var(--accent-hover); }
 }
+
+/* ── Apple StoreKit 2 托管额度续充 Sheet（BEL-499，Variant B+C 组合）──────── */
+.settings-quota-topup-wrap {
+  margin-top: 12px;
+}
+.settings-quota-topup {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: none;
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  font-size: 0.94rem;
+  font-weight: 700;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+.settings-quota-topup:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.iap-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.iap-sheet-panel {
+  width: 100%;
+  max-width: 500px;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  background: var(--card-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.iap-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.iap-sheet-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+.iap-sheet-close {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+}
+.iap-sheet-intro,
+.iap-sheet-foot {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.iap-pack-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.iap-pack-card {
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+}
+.iap-pack-card.selected {
+  border-color: var(--accent);
+  background: var(--section-bg);
+}
+.iap-pack-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.iap-pack-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.iap-pack-name {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.iap-pack-price {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--accent-deep);
+}
+.iap-pack-capacity {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.4;
+}
+.iap-pack-sub {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+.iap-sheet-status {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--section-bg);
+  color: var(--text);
+  font-size: 0.84rem;
+}
+.iap-sheet-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--section-bg);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-size: 0.84rem;
+}
+.iap-sheet-actions {
+  display: flex;
+}
+.iap-sheet-buy {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: none;
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+.iap-sheet-buy:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (min-width: 720px) {
+  .iap-sheet-backdrop {
+    align-items: center;
+  }
+  .iap-pack-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 720px) and (hover: hover) and (pointer: fine) {
+  .iap-pack-card:hover:not(:disabled) { border-color: var(--accent); }
+  .iap-sheet-buy:hover:not(:disabled),
+  .settings-quota-topup:hover:not(:disabled) { opacity: 0.92; }
+}

@@ -176,12 +176,15 @@ export function render(box, opts) {
   //
   // 下面这个函数只重画**跟着平台变**的两处（申请入口、隐私那句），换平台时调用。
   function paintPlatform() {
-    const ku = (current.chat && current.chat.keyUrl) || '';
+    const ku = opts.hideKeyLinks ? '' : ((current.chat && current.chat.keyUrl) || '');
     keyLink.hidden = !ku;
     if (ku) {
       keyLink.href = ku;
       keyLink.textContent = t('qs_get_key', '去 {p} 申请 Key')
         .replace('{p}', labelOf(current.chat, t));
+    } else {
+      keyLink.removeAttribute('href');
+      keyLink.textContent = '';
     }
     // 自定义平台（#421 C）：多一个地址框；按钮与隐私句都只说它真做得到的那一样。
     baseRow.hidden = !current.custom;

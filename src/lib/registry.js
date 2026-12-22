@@ -53,10 +53,11 @@ const Registry = (() => {
   const recommendedHosts = () => get('MT_RECOMMENDED_HOSTS') || [];
   // 目标语言的默认值（langs.gen.js 发射）。tryUrl() 认不出 targetLang 时拿它兜底。
   const defaultTargetLang = () => get('MT_DEFAULT_TARGET_LANG') || '';
+  const host = () => get('MT_HOST') || '';
 
   return { get, providers, palette, langs, messages, modelParams, version,
     grant, sttEngines, ttsEngines, backend, flavor, telemetryEnabled, telemetrySpec,
-    telemetryPrivacyUrl, recommendedHosts, defaultTargetLang };
+    telemetryPrivacyUrl, recommendedHosts, defaultTargetLang, host };
 })();
 
 export default Registry;

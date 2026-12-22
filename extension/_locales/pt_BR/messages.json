@@ -5588,5 +5588,62 @@
   },
   "speaker_enroll_later_btn": {
     "message": "Agora não"
+  },
+  "iap_open_sheet_cta": {
+    "message": "Adicionar crédito hospedado via App Store"
+  },
+  "iap_sheet_title": {
+    "message": "Pacotes avulsos de crédito hospedado"
+  },
+  "iap_sheet_close": {
+    "message": "Fechar"
+  },
+  "iap_sheet_intro": {
+    "message": "Compra única pela Apple App Store, sem renovação automática. O crédito fica vinculado à sua conta no iPhone, iPad e Mac."
+  },
+  "iap_pack_99_title": {
+    "message": "Pacote Inicial"
+  },
+  "iap_pack_99_capacity": {
+    "message": "~9.200 traduções ou ~2,5 h de transcrição na nuvem"
+  },
+  "iap_pack_once_note": {
+    "message": "Crédito avulso · sem renovação automática"
+  },
+  "iap_pack_499_title": {
+    "message": "Pacote Estendido"
+  },
+  "iap_pack_499_capacity": {
+    "message": "~47.000 traduções ou ~14 h de transcrição na nuvem"
+  },
+  "iap_pack_499_note": {
+    "message": "Crédito avulso · capacidade ~5×"
+  },
+  "iap_status_verifying": {
+    "message": "Confirmando com a Apple e aplicando o crédito…"
+  },
+  "iap_buy_busy": {
+    "message": "Confirmando compra…"
+  },
+  "iap_buy_cta": {
+    "message": "Comprar uma vez por {price} (sem renovação)"
+  },
+  "iap_sheet_foot": {
+    "message": "Voz offline no aparelho, endpoints gratuitos e endpoints personalizados continuam gratuitos."
+  },
+  "iap_credited_toast": {
+    "message": "Crédito aplicado · limite total ${limit}"
+  },
+  "iap_err_signin": {
+    "message": "Entre na sua conta primeiro para vincular o crédito comprado."
+  },
+  "iap_err_pending": {
+    "message": "Compra aguardando aprovação da Apple. Será aplicada automaticamente."
+  },
+  "iap_err_owner": {
+    "message": "Esta transação da Apple já está vinculada a outra conta."
+  },
+  "iap_err_verify": {
+    "message": "Não foi possível verificar o crédito agora. Se houve cobrança, a transação está segura e será reenviada automaticamente."
   }
 }

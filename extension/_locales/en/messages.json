@@ -5588,5 +5588,62 @@
   },
   "speaker_enroll_later_btn": {
     "message": "Not now"
+  },
+  "iap_open_sheet_cta": {
+    "message": "Add hosted credit via App Store"
+  },
+  "iap_sheet_title": {
+    "message": "One-time hosted credit packs"
+  },
+  "iap_sheet_close": {
+    "message": "Close"
+  },
+  "iap_sheet_intro": {
+    "message": "One-time purchase via Apple App Store. Never auto-renews. Credit is linked to your account across iPhone, iPad and Mac."
+  },
+  "iap_pack_99_title": {
+    "message": "Starter Pack"
+  },
+  "iap_pack_99_capacity": {
+    "message": "~9,200 translations or ~2.5 hrs cloud transcription"
+  },
+  "iap_pack_once_note": {
+    "message": "One-time hosted credit · never auto-renews"
+  },
+  "iap_pack_499_title": {
+    "message": "Extended Pack"
+  },
+  "iap_pack_499_capacity": {
+    "message": "~47,000 translations or ~14 hrs cloud transcription"
+  },
+  "iap_pack_499_note": {
+    "message": "One-time hosted credit · ~5× capacity"
+  },
+  "iap_status_verifying": {
+    "message": "Confirming with Apple and applying credit (transaction stays open until verified)…"
+  },
+  "iap_buy_busy": {
+    "message": "Confirming purchase…"
+  },
+  "iap_buy_cta": {
+    "message": "Buy once for {price} (no auto-renewal)"
+  },
+  "iap_sheet_foot": {
+    "message": "On-device speech & TTS, free translation endpoints and custom endpoints stay free and complete."
+  },
+  "iap_credited_toast": {
+    "message": "Credit added · total limit is now ${limit}"
+  },
+  "iap_err_signin": {
+    "message": "Please sign in first so purchased credit can be linked to your account."
+  },
+  "iap_err_pending": {
+    "message": "Purchase is pending Apple approval. Credit will apply automatically once approved."
+  },
+  "iap_err_owner": {
+    "message": "This Apple transaction is already linked to another account. Please switch back to that account."
+  },
+  "iap_err_verify": {
+    "message": "Could not verify the credit right now. If charged, your transaction is safe and will retry automatically when back online."
   }
 }

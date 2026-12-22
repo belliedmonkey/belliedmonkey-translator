@@ -23,6 +23,7 @@ describe('BOUNDARY — public tree', () => {
       'supabase/functions/bt-models/index.ts',
       'supabase/functions/bt-ingest/index.ts',
       'supabase/functions/bt-delete-account/index.ts',
+      'supabase/functions/bt-iap-verify/index.ts',
       'deploy/china/README.md',
       'deploy/china-relay/build-scf.sh',
       '.env',

@@ -26,6 +26,7 @@ const DENY = [
   { re: /^supabase\/functions\/bt-grant-ledger\//, why: 'hosted ledger implementation' },
   { re: /^supabase\/functions\/bt-models\//, why: 'hosted model-source implementation' },
   { re: /^supabase\/functions\/bt-delete-account\//, why: 'hosted account-deletion implementation' },
+  { re: /^supabase\/functions\/bt-iap-verify\//, why: 'hosted Apple IAP verification implementation' },
   { re: /^supabase\/functions\/bt-ingest\/(?!events\.gen\.json$)/, why: 'telemetry pipeline implementation (whitelist may stay)' },
   { re: /^deploy\/china\//, why: 'in-country deploy/filing runbooks (compliance repo)' },
   { re: /^deploy\/china-relay\//, why: 'SCF packaging for the hosted relay' },

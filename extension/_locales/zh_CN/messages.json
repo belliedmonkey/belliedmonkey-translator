@@ -5589,5 +5589,62 @@
   },
   "speaker_enroll_later_btn": {
     "message": "暂不录制"
+  },
+  "iap_open_sheet_cta": {
+    "message": "通过 App Store 续充托管额度"
+  },
+  "iap_sheet_title": {
+    "message": "一次性托管额度加油包"
+  },
+  "iap_sheet_close": {
+    "message": "关闭"
+  },
+  "iap_sheet_intro": {
+    "message": "通过 Apple App Store 一次性购买，买一次用一次、永不自动续费。已购额度绑定你的账号，在 iPhone、iPad 与 Mac 间共享。"
+  },
+  "iap_pack_99_title": {
+    "message": "轻享加油包"
+  },
+  "iap_pack_99_capacity": {
+    "message": "约 9,200 次翻译 或 ~2.5 小时云端转写"
+  },
+  "iap_pack_once_note": {
+    "message": "一次性托管额度 · 永不自动续费"
+  },
+  "iap_pack_499_title": {
+    "message": "长效加油包"
+  },
+  "iap_pack_499_capacity": {
+    "message": "约 47,000 次翻译 或 ~14 小时云端转写"
+  },
+  "iap_pack_499_note": {
+    "message": "一次性托管额度 · 约 5 倍容量"
+  },
+  "iap_status_verifying": {
+    "message": "正在通过 Apple 确认交易并入账（确认到账前不会完单，防止掉单）…"
+  },
+  "iap_buy_busy": {
+    "message": "正在确认购买…"
+  },
+  "iap_buy_cta": {
+    "message": "一次性购买 {price}（不自动续费）"
+  },
+  "iap_sheet_foot": {
+    "message": "本机离线语音识别与朗读、免费翻译端点及高级自定义端点始终免费完整。"
+  },
+  "iap_credited_toast": {
+    "message": "已到账，当前总额度 ${limit}"
+  },
+  "iap_err_signin": {
+    "message": "请先登录账号再购买，以便将额度绑定到你的账号。"
+  },
+  "iap_err_pending": {
+    "message": "交易等待 Apple 审批中，批准后将自动入账。"
+  },
+  "iap_err_owner": {
+    "message": "这笔 Apple 交易已绑定到另一个账号，请切换回原账号。"
+  },
+  "iap_err_verify": {
+    "message": "未能完成入账验证。如已扣款，交易不会丢失，网络恢复后会自动重发验单，也可稍后重试。"
   }
 }

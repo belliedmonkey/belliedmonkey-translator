@@ -469,6 +469,7 @@ function generateProviders(dir, flavor) {
     vendorLabel: BK.grant.vendorLabel || BK.grant.vendor,   // 披露文案里的 {vendor}
     limitUsd: BK.grant.limitUsd,
     claimUrl: BK.url + '/functions/v1/bt-grant',
+    iapVerifyUrl: BK.url + '/functions/v1/bt-iap-verify',
     // 三个槽各自钉住的模型 —— 客户端要把它们写进配置，否则用注册表默认会撞上
     // 服务端的 403 model_not_allowed。**这三个值必须与中继的 GRANT_MODELS 一致**，
     // 判据是 `npm run grant:status` 那一行（它读的是中继 /spec 的实际回值）。

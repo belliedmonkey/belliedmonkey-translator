@@ -5588,5 +5588,62 @@
   },
   "speaker_enroll_later_btn": {
     "message": "Ahora no"
+  },
+  "iap_open_sheet_cta": {
+    "message": "Añadir crédito alojado con App Store"
+  },
+  "iap_sheet_title": {
+    "message": "Paquetes puntuales de crédito alojado"
+  },
+  "iap_sheet_close": {
+    "message": "Cerrar"
+  },
+  "iap_sheet_intro": {
+    "message": "Compra única mediante Apple App Store, sin renovación automática. El crédito se vincula a tu cuenta en iPhone, iPad y Mac."
+  },
+  "iap_pack_99_title": {
+    "message": "Paquete Inicial"
+  },
+  "iap_pack_99_capacity": {
+    "message": "~9.200 traducciones o ~2,5 h de transcripción en la nube"
+  },
+  "iap_pack_once_note": {
+    "message": "Crédito puntual · sin renovación automática"
+  },
+  "iap_pack_499_title": {
+    "message": "Paquete Amplio"
+  },
+  "iap_pack_499_capacity": {
+    "message": "~47.000 traducciones o ~14 h de transcripción en la nube"
+  },
+  "iap_pack_499_note": {
+    "message": "Crédito puntual · capacidad ~5×"
+  },
+  "iap_status_verifying": {
+    "message": "Confirmando con Apple y aplicando el crédito…"
+  },
+  "iap_buy_busy": {
+    "message": "Confirmando compra…"
+  },
+  "iap_buy_cta": {
+    "message": "Comprar una vez por {price} (sin renovación)"
+  },
+  "iap_sheet_foot": {
+    "message": "El reconocimiento local, la lectura en voz alta y los endpoints gratuitos o personalizados siguen siendo gratuitos."
+  },
+  "iap_credited_toast": {
+    "message": "Crédito aplicado · límite total ${limit}"
+  },
+  "iap_err_signin": {
+    "message": "Inicia sesión primero para vincular el crédito a tu cuenta."
+  },
+  "iap_err_pending": {
+    "message": "Compra pendiente de aprobación de Apple. Se aplicará automáticamente."
+  },
+  "iap_err_owner": {
+    "message": "Esta transacción de Apple ya está vinculada a otra cuenta."
+  },
+  "iap_err_verify": {
+    "message": "No se pudo verificar el crédito ahora. Si hubo cargo, la transacción sigue segura y se reintentará automáticamente."
   }
 }

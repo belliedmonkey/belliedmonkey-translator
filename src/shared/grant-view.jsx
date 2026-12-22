@@ -26,6 +26,8 @@ export function GrantCard({
   onDetail,
   onAction,
   onRefresh,
+  showTopup = false,
+  onTopup,
   id = 'settings-quota',
   cardId = 'grant-card',
   boxId,
@@ -102,6 +104,19 @@ export function GrantCard({
             )}
           </div>
           {card.note ? <p className="settings-quota-note">{card.note}</p> : null}
+          {showTopup ? (
+            <div className="settings-quota-topup-wrap">
+              <button
+                type="button"
+                className="settings-quota-topup"
+                data-quota-link="topup"
+                disabled={!!busy}
+                onClick={() => { if (onTopup) onTopup(); else if (onAction) onAction('topup'); }}
+              >
+                {t('iap_open_sheet_cta', '通过 App Store 续充托管额度')}
+              </button>
+            </div>
+          ) : null}
         </>
       ) : (
         <>
@@ -112,6 +127,19 @@ export function GrantCard({
             </ol>
           ) : null}
           {card.note ? <p className="settings-quota-note">{card.note}</p> : null}
+          {showTopup ? (
+            <div className="settings-quota-topup-wrap">
+              <button
+                type="button"
+                className="settings-quota-topup"
+                data-quota-link="topup"
+                disabled={!!busy}
+                onClick={() => { if (onTopup) onTopup(); else if (onAction) onAction('topup'); }}
+              >
+                {t('iap_open_sheet_cta', '通过 App Store 续充托管额度')}
+              </button>
+            </div>
+          ) : null}
         </>
       )}
       {showLinks && (card.action || links.length > 0) ? (

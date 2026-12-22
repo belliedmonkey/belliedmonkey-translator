@@ -23,10 +23,8 @@ const ACCEPT_ATTR_RE = /\baccept\s*=\s*["']([^"']+)["']/i;
 const EXTERNAL_KEY_URL_RE = /(?:platform\.openai\.com\/api-keys|openrouter\.ai\/keys|console\.x\.ai|modelstudio\.console\.alibabacloud\.com|bailian\.console\.aliyun\.com|XAI_KEY_URL)/i;
 const PAID_UNLOCK_COPY_RE = /\b(?:buy|purchase)\s+(?:an?\s+)?api\s+key\b|\bapi\s+keys?\s+to\s+unlock\s+paid\b|\bunlock\s+paid\s+functionalit/i;
 
-// Ratchet allowlist for pre-PR-4 legacy lines in `src/app/` (expires when PR-4 removes iOS external key links).
-const LEGACY_APP_KEY_LINK_ALLOWLIST = new Set([
-  'src/app/settings-view.jsx:XAI_KEY_URL',
-]);
+// Zero legacy debt remaining after PR-4 removed all external third-party API key links from App host views.
+const LEGACY_APP_KEY_LINK_ALLOWLIST = new Set();
 
 function walkFiles(dir) {
   if (!fs.existsSync(dir)) return [];
