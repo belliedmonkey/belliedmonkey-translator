@@ -90,6 +90,11 @@ var SubtitleAdapter = (() => {
     const vpos = openDown
       ? `top:${Math.max(10, Math.round(r.bottom + 8))}px`
       : `bottom:${Math.max(10, Math.round(window.innerHeight - r.top + 8))}px`;
+    const prev = document.getElementById(id);
+    if (prev) {
+      try { if (prev._mtCleanup) prev._mtCleanup(); } catch (_) {}
+      prev.remove();
+    }
     const menu = document.createElement('div');
     menu.id = id;
     menu.setAttribute('translate', 'no');
@@ -98,6 +103,7 @@ var SubtitleAdapter = (() => {
       + `border:1px solid ${PAL.overlayMenuSep || 'rgba(255,255,255,.12)'};`
       + `border-radius:${PAL.overlayPanelRadius || '12px'};padding:6px 0;font-size:14px;`
       + `color:${PAL.overlayMenuText || '#eee'};box-shadow:0 8px 28px rgba(0,0,0,.65);`;
+    menu.addEventListener('click', (e) => e.stopPropagation());
     const rowEl = (row) => {
       const rr = document.createElement('div');
       rr.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;white-space:nowrap;'
@@ -132,12 +138,29 @@ var SubtitleAdapter = (() => {
       }
     }
     menuHostParent(btn).appendChild(menu);
-    setTimeout(() => {
-      const off = (e) => {
+    let closed = false;
+    let off = null;
+    let timer = null;
+    const cleanup = () => {
+      closed = true;
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      if (off) {
+        try { document.removeEventListener('click', off); } catch (_) {}
+        off = null;
+      }
+    };
+    menu._mtCleanup = cleanup;
+    timer = setTimeout(() => {
+      timer = null;
+      if (closed) return;
+      off = (e) => {
         const hitBtn = btn && (btn.contains ? btn.contains(e.target) : (e.target === btn || e.target.id === btn.id));
         if (!menu.contains(e.target) && !hitBtn) {
+          cleanup();
           closeMenu();
-          document.removeEventListener('click', off);
         }
       };
       document.addEventListener('click', off);
@@ -587,7 +610,12 @@ var SubtitleAdapter = (() => {
       const show = (active || spec.menuToggle !== false)
         && spec.hasMedia()
         && !(spec.showButton && !spec.showButton()); // mobile: the page FAB drives it
-      if (!show) { document.getElementById(ID.btn)?.remove(); closeMenu(); return; }
+      if (!show) {
+        document.getElementById(ID.btn)?.remove();
+        // 仅当本适配器的菜单确实挂在 DOM 上时才关闭，防止休眠适配器每 250ms 干扰其他适配器（BEL-502）。
+        if (document.getElementById(ID.menu)) closeMenu();
+        return;
+      }
       let btn = document.getElementById(ID.btn);
       if (!btn) {
         if (spec.splitControl) {
@@ -618,8 +646,12 @@ var SubtitleAdapter = (() => {
     // manifest 里的静态 IIFE 条目，openMenu 读到全局就用它，读不到/抛错就用
     // 内置纯 DOM 回退 —— 菜单不再依赖动态 import、WAR 或 scripting 权限。
     function closeMenu() {
-      try { const host = menuHost(); if (host && typeof host.close === 'function') host.close(); } catch (_) {}
-      document.getElementById(ID.menu)?.remove();   // 回退菜单 / host 半途失败的残留
+      try { const host = menuHost(); if (host && typeof host.close === 'function') host.close(ID.menu); } catch (_) {}
+      const el = document.getElementById(ID.menu);
+      if (el) {
+        try { if (el._mtCleanup) el._mtCleanup(); } catch (_) {}
+        el.remove();   // 回退菜单 / host 半途失败的残留
+      }
     }
     function toggleMenu(btn) {
       if (document.getElementById(ID.menu)) { closeMenu(); return; }
