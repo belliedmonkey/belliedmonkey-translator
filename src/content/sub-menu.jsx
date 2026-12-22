@@ -94,25 +94,46 @@ export function open({ id, btn, rows, closeMenu }) {
     + `border-radius:${PAL.overlayPanelRadius || '12px'};padding:6px 0;font-size:14px;`
     + `color:${PAL.overlayMenuText || '#eee'};box-shadow:0 8px 28px rgba(0,0,0,.65);`;
   draw(container, rows);
+  container.addEventListener('click', (e) => e.stopPropagation());
   menuHostParent(btn).appendChild(container);
-  live = { container };
-  // 点外关闭：与旧实现同一时序（setTimeout 0 后挂 document 级监听，命中即关并自摘）。
-  setTimeout(() => {
-    const off = (e) => {
+  let closed = false;
+  let off = null;
+  let timer = null;
+  const cleanup = () => {
+    closed = true;
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    if (off) {
+      try { document.removeEventListener('click', off); } catch (_) {}
+      off = null;
+    }
+  };
+  live = { id, container, cleanup };
+  // 点外关闭：与旧实现同一时序（setTimeout 0 后挂 document 级监听，避免吞掉本次打开点击），
+  // 若菜单在 timer 触发前已关闭则不挂监听；主动 close() 时一并清理避免残留孤儿监听（BEL-502）。
+  timer = setTimeout(() => {
+    timer = null;
+    if (closed) return;
+    off = (e) => {
       const hitBtn = btn && (btn.contains ? btn.contains(e.target) : (e.target === btn || e.target.id === btn.id));
       if (!container.contains(e.target) && !hitBtn) {
+        cleanup();
         closeMenu();
-        document.removeEventListener('click', off);
       }
     };
     document.addEventListener('click', off);
   }, 0);
 }
 
-export function close() {
+export function close(id) {
   if (!live) return;
-  const { container } = live;
+  // 多字幕适配器共享单例宿主：传入 id 时仅关闭归属自己的菜单，防止休眠适配器误杀（BEL-502）。
+  if (id && live.id !== id) return;
+  const { container, cleanup } = live;
   live = null;
+  try { if (cleanup) cleanup(); } catch (_) {}
   container.remove();
 }
 

@@ -363,7 +363,7 @@
   // discoverable, so decorative/hero videos never surface subtitle UI or a
   // 字幕不可用 notice.
   // 2026-09-11：媒体查找收敛到 MediaFinder（进 open shadow root）；规则本身不变。
-  const drivesPodcast = () => !isYouTube && !isTextOnlyPodcast && (
+  const drivesPodcast = () => !isYouTube && !isTwitter && !isTextOnlyPodcast && (
     isPodcastHost || MediaFinder.all().some((m) => m.tagName === 'AUDIO')
     || (MediaFinder.all().some((m) => m.tagName === 'VIDEO') && PodcastTranslator.hasTranscriptHint()));
 
@@ -470,9 +470,10 @@
   // The /api/timedtext interceptor lives in content/yt-hook.js (world:"MAIN").
   if (isYouTube) YouTubeTranslator.init(cfg);
 
-  // Podcast audio subtitles (non-YouTube): dormant until the FAB turns it on and
-  // the page has a media element + a timed transcript.
-  if (!isYouTube) PodcastTranslator.init(cfg);
+  // Podcast audio subtitles (non-YouTube, non-Twitter): dormant until the FAB turns it on
+  // and the page has a media element + a timed transcript. X/Twitter video subtitles are
+  // exclusively owned by TwitterTranslator (BEL-502).
+  if (!isYouTube && !isTwitter) PodcastTranslator.init(cfg);
 
   // ─── Listen for settings changes from popup ────────────────────────────
 
@@ -524,7 +525,7 @@
       WebpageTranslator.updateSettings(cfg);
       try { LearnCollector.updateSettings({ targetLang: cfg.targetLang }); } catch (_) {}
       if (isYouTube) YouTubeTranslator.updateSettings(cfg);
-      if (!isYouTube) PodcastTranslator.updateSettings(cfg);
+      if (!isYouTube && !isTwitter) PodcastTranslator.updateSettings(cfg);
       if (isTwitter) TwitterTranslator.updateSettings(cfg);
     }
   });

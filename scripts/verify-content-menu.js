@@ -13,6 +13,7 @@
 // 用法：node scripts/verify-content-menu.js   （先 node build.js 出 dist/）
 'use strict';
 
+const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { launchChrome } = require('../test/layout/chrome');
@@ -143,6 +144,87 @@ async function main() {
       throw new Error(`菜单行为不符：${JSON.stringify(v)}（期望 fallback / 4 行 / 勾号 / host 命中 / 关闭无残留）`);
     }
     console.log(`② host 优先 + DOM 回退 OK；③ 菜单开/关 OK（${v.rows} 个子节点、勾号在、关闭无残留）`);
+
+    // ④ BEL-502 真 Chrome 多适配器共存实测：加载真实编译产物 dist/content/sub-menu.bundle.js，
+    // 同时运行一个激活「译」按钮的适配器（模拟 TwitterTranslator）与一个休眠 menuToggle:false 适配器
+    // （模拟 PodcastTranslator），点击打开菜单后真实等待 850ms（覆盖 3+ 个 250ms tick），
+    // 断言菜单保持挂载且可见，点外部后彻底关闭。
+    const bundleSrc = fs.readFileSync(path.join(dist, 'content', 'sub-menu.bundle.js'), 'utf8');
+    const loadRes = await cdp.send('Runtime.evaluate', {
+      expression: bundleSrc,
+      contextId: extContextId,
+    }, sid);
+    if (loadRes.exceptionDetails) {
+      throw new Error(`加载 sub-menu.bundle.js 失败：${loadRes.exceptionDetails.exception?.description || loadRes.exceptionDetails.text}`);
+    }
+    const coex = await cdp.send('Runtime.evaluate', {
+      expression: `(async () => {
+        const A = window.SubtitleAdapter;
+        if (!window.MTSubMenuBundle || typeof window.MTSubMenuBundle.open !== 'function') {
+          throw new Error('MTSubMenuBundle missing after evaluating compiled bundle');
+        }
+        let podTicks = 0;
+        const tw = A.createSubtitleUI({
+          ids: { overlay: 'mt-coex-tw-ov', orig: 'o', trans: 't', btn: 'mt-coex-tw-btn', menu: 'mt-coex-tw-menu', meas: 'mt-coex-tw-m' },
+          hasMedia: () => true,
+          mediaKey: () => 'coex-tw',
+          getCurrentTime: () => 0,
+          acquire: async () => null,
+          placeOverlay: () => true,
+          fontPx: () => 18,
+          textWidth: () => 400,
+          translate: async (x) => x,
+          labels: { btnTitle: '视频字幕', subOn: '开启视频字幕翻译', subOff: '关闭视频字幕翻译' },
+        });
+        const pod = A.createSubtitleUI({
+          ids: { overlay: 'mt-coex-pod-ov', orig: 'po', trans: 'pt', btn: 'mt-coex-pod-btn', menu: 'mt-coex-pod-menu', meas: 'mt-coex-pod-m' },
+          menuToggle: false,
+          hasMedia: () => true,
+          mediaKey: () => 'coex-pod',
+          getCurrentTime: () => 0,
+          acquire: async () => null,
+          placeOverlay: () => true,
+          fontPx: () => 18,
+          textWidth: () => 400,
+          translate: async (x) => x,
+          onTick: () => { podTicks += 1; },
+          labels: { btnTitle: '关闭播客字幕翻译' },
+        });
+        tw.init({});
+        pod.init({});
+        tw.tick();
+        const btn = document.getElementById('mt-coex-tw-btn');
+        if (!btn) throw new Error('tw button did not mount');
+        btn.click();
+        const openedNow = !!document.getElementById('mt-coex-tw-menu');
+        await new Promise((r) => setTimeout(r, 850));
+        const menuAfter = document.getElementById('mt-coex-tw-menu');
+        const rect = menuAfter ? menuAfter.getBoundingClientRect() : null;
+        document.body.click();
+        const closedAfterOutside = !document.getElementById('mt-coex-tw-menu');
+        tw.disable();
+        pod.disable();
+        document.getElementById('mt-coex-tw-btn')?.remove();
+        return JSON.stringify({
+          openedNow,
+          podTicks,
+          survived850ms: !!(menuAfter && rect && rect.width > 100 && rect.height > 80),
+          rect: rect ? { w: Math.round(rect.width), h: Math.round(rect.height) } : null,
+          closedAfterOutside,
+        });
+      })()`,
+      contextId: extContextId,
+      awaitPromise: true,
+      returnByValue: true,
+    }, sid);
+    if (coex.exceptionDetails) {
+      throw new Error(`多适配器共存探测失败：${coex.exceptionDetails.exception?.description || coex.exceptionDetails.text}`);
+    }
+    const c = JSON.parse(coex.result.value);
+    if (!c.openedNow || c.podTicks < 3 || !c.survived850ms || !c.closedAfterOutside) {
+      throw new Error(`BEL-502 多适配器菜单防误杀失败：${JSON.stringify(c)}`);
+    }
+    console.log(`④ BEL-502 多适配器共存 OK（休眠适配器跑满 ${c.podTicks} 拍 / 850ms 后菜单仍在且可见 ${c.rect.w}×${c.rect.h}，点外关闭无残留）`);
     console.log('PASS: content-menu smoke');
   } finally {
     cdp.close();
