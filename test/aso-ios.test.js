@@ -45,7 +45,7 @@ describe('aso-ios.md —— 由 aso.md 生成，只多一节「系统翻译」',
   test('专属段过口径红线：不点名服务商、不说没有追踪、不说不加限定的完全免费、不说「不经过我们的服务器」', () => {
     for (const [loc, s] of Object.entries(SECTION)) {
       const t = s.heading + '\n' + s.body;
-      for (const list of [RED.NO_TRACKING, RED.FULLY_FREE, RED.NO_SERVER_OF_OURS]) eq(RED.firstHit(list, t), null, loc);
+      for (const list of [RED.NO_TRACKING, RED.FULLY_FREE, RED.NO_SERVER_OF_OURS, RED.FREE_CREDIT]) eq(RED.firstHit(list, t), null, loc);
       eq(t.match(RED.PROVIDER_BRANDS), null, loc + ' 点名了服务商');
       ok(/18\.4/.test(s.body), loc + ' 没写系统要求（iOS 18.4）—— 描述里提功能要紧跟要求');
     }

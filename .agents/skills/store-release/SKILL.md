@@ -386,6 +386,17 @@ node scripts/asc.js aso com.belliedmonkeytranslator.cn MAC_OS <版本> store-ass
 国际版与中国版的文案**不该相同**：中国版有它独有的修复，国际版没有那个 bug，
 写进去就是假的。
 
+### 7.5 提审前 6 项 App Review 自动预检清单（BEL-492）
+
+在进入 §8 提审之前，以下 6 项由 `npm test` + `scripts/asc.js` + `scripts/asc-submit.js` 机械兜底，任一未过禁止提交：
+
+1. **元数据字数 / 格式 / 红线 / 禁提「免费额度」（Guideline 2.3.7）**：`test/aso-copy.test.js` 与 `asc-submit.js` 同时校验全语种 `name≤30 / subtitle≤30 / keywords≤100 / promo≤170 / desc≤4000`、逗号两侧无空格、无竞品商标词，且全语种正则 `RED.FREE_CREDIT` 为 0 命中（免费额度只做 App 内首次体验，不进商店文案）。
+2. **截图集完整性 & 异步交付态全绿 & 防残缺高屏集覆盖**：`asc-submit.js` 逐 locale 校验所有截图 `assetDeliveryState.state === 'COMPLETE'`，并与 `asc-media.js` 清单对账；同时拦截未登记的残缺 `APP_IPHONE_67` / `APP_IPHONE_69` 集（如 2 张实验图盖掉 `APP_IPHONE_65` 9 张全套图）。
+3. **`whatsNew` / `privacyPolicyUrl` / `marketingUrl` / 隐私标签一致**：`asc-submit.js` 拦截任意空 `whatsNew` 与空 `keywords`/`description`，并检查 `marketingUrl`；`node scripts/asc.js privacy` 核对商店隐私政策 URL（国际 `.cc` / 中国 `.com`）；人工确认 ASC 隐私标签与 Gate D 一致。
+4. **权限弹窗 `<lproj>/InfoPlist.strings` 与系统版本诚实声明（Guideline 4 / 2.3）**：解包 `.xcarchive` 确认多语种 `lproj` 齐全（`REL-27`）；`test/review-prompt-compliance.test.js` 守卫含 Live Subtitles / System Translation 的商店文案均写明 `iOS 26 / macOS 26` 与 `iOS 18.4`。
+5. **评分弹窗合规守卫（Guideline 5.6.1）**：`test/review-prompt-compliance.test.js` 静态断言 `SKStoreReviewController.requestReview` 仅存在于 `review-bridge.swift`（Mac 直装跳过）、仅经 `MTFeedback.noteValueMoment` 在 First Win 之后触发（`≥3` 次、跨 `≥2` 天、`90` 天冷却）、且浏览器扩展无自定义评分弹窗。
+6. **双区合规、`bundleId` 精确匹配与不重置评分**：中国版 `build/china-gate.js` 0 命中；所有按 bundle id 筛选均精确相等（避免 `com.belliedmonkeytranslator` 前缀误命中 `.cn`）；`asc-submit.js` 显式提醒切勿勾选 `Reset iOS Summary Rating`。
+
 ### 8. 提审
 
 > ⚠️ **默认禁止提审**（见本文件开头「阶段闸门」，2026-10-12）。只有用户当次明确授权才能做这一步；

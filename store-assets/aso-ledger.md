@@ -69,3 +69,16 @@
    这一格留给 E1 与评分触发点。
 
 动之前：`npm run aso:rank` 至少再攒几天，取中位数；定下来的那一条拆成单独的 E 编号写进来。
+
+---
+
+### E3 · iOS & Mac · 国际版新增 `es-MX` 槽位 + 补齐 13 语种 `marketingUrl` · planned（1.25.0，BEL-492 Wave 1）
+
+- **改前**：国际版仅配置 15 语种（含 `es-ES`、无 `es-MX`），美区 App Store 实际索引的 10 个槽位缺 `es-MX`（空置 160 字符）；除 `en-US`/`zh-Hans` 外其余 13 语种 `marketingUrl` 为空。同步清理 `zh-Hant` / `ar-SA` 描述及中国版 `promotionalText` 残留的「免费额度」措辞（Guideline 2.3.7 排雷）。
+- **改后**：新增 `国际版 · es-MX`（自然墨西哥西语 `name`/`subtitle`/`description`/`promotionalText` + 原子化 US 英文 BYOK/隐私/对比/文档 `keywords` 96/100），补齐 13 语种 `marketingUrl = https://belliedmonkey.cc`；其余 9 个美区槽位本版不动，严守单变量与锁两版纪律。
+- **假设**：净增美区第 10 索引槽（+160 字符，零回归风险）将扩大 BYOK / open source / privacy / parallel / webpage / docx / ocr 长尾搜索曝光，提升 US 自然搜索曝光与首次下载。
+- **基线（2026-12-22 实测回读）**：
+  - 近 30 天（`11/22 → 12/21`）国际版搜索曝光 `15,344`（总曝光 `16,032`），其中 **US `12,841`（83.7%）**；国际版首次下载 `388`（**US `114`**）；US 评分 `3.00★ (2)`。
+  - 14 日名次中位数（`12/09 → 12/22`）：iOS US `youtube subtitle translator #52`（最新 `#24`）、`bilingual translation #69`、`bilingual pdf translator #79`（最新 `#29`）、`dual subtitles #92`、`bilingual subtitles #94`（最新 `#61`）、`safari extension translator #128`（最新 `#80`）、`youtube dual subtitles #132.5`（最新 `#71`）。
+- **改后读数**：（1.25.0 过审后 +7 天、+14 天回读 `asc:sources` + `installs` + `aso:rank`，锁两版后再启 Wave 2 调 `en-US`）
+- **结论**：planned

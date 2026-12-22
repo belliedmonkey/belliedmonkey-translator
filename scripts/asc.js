@@ -267,6 +267,10 @@ function diffLine(label, field, cur, want) {
 }
 
 const ASO_VERSION_FIELDS = ['keywords', 'description', 'promotionalText'];
+const MARKETING_URL = {
+  'com.belliedmonkeytranslator': 'https://belliedmonkey.cc',
+  'com.belliedmonkeytranslator.cn': 'https://belliedmonkey.com',
+};
 
 async function cmdAso(bundleId, platform, versionString, file, apply, promoOnly) {
   const app = (await apps()).find((a) => a.bundleId === bundleId);
@@ -288,8 +292,9 @@ async function cmdAso(bundleId, platform, versionString, file, apply, promoOnly)
   }
 
   const fields = promoOnly ? ['promotionalText'] : ASO_VERSION_FIELDS;
+  const wantMarketing = !promoOnly ? MARKETING_URL[bundleId] : null;
   const locs = await api('GET', `/appStoreVersions/${v.id}/appStoreVersionLocalizations`
-    + '?limit=50&fields[appStoreVersionLocalizations]=locale,keywords,description,promotionalText');
+    + '?limit=50&fields[appStoreVersionLocalizations]=locale,keywords,description,promotionalText,marketingUrl');
   let ok = true;
   for (const L of locs.data) {
     const locale = L.attributes.locale;
@@ -309,12 +314,17 @@ async function cmdAso(bundleId, platform, versionString, file, apply, promoOnly)
       console.log(d.line);
       if (!d.same) patch[f] = want[f];
     }
+    if (wantMarketing && String(L.attributes.marketingUrl || '').trim() !== wantMarketing) {
+      const d = diffLine(label, 'marketingUrl', L.attributes.marketingUrl, wantMarketing);
+      console.log(d.line);
+      patch.marketingUrl = wantMarketing;
+    }
     if (!apply || !Object.keys(patch).length) continue;
     await api('PATCH', `/appStoreVersionLocalizations/${L.id}`,
       { data: { type: 'appStoreVersionLocalizations', id: L.id, attributes: patch } });
     // 回读。PATCH 返回 204 无正文，「没报错」不等于「写进去了」。
     const back = await api('GET', `/appStoreVersionLocalizations/${L.id}`
-      + '?fields[appStoreVersionLocalizations]=locale,keywords,description,promotionalText');
+      + '?fields[appStoreVersionLocalizations]=locale,keywords,description,promotionalText,marketingUrl');
     for (const f of Object.keys(patch)) {
       const got = String(back.data.attributes[f] || '').trim();
       const same = got === String(patch[f]).trim();
@@ -342,6 +352,7 @@ async function cmdAso(bundleId, platform, versionString, file, apply, promoOnly)
       const label = `${app.name} [${platform}] ${locale}`;
       const attrs = { locale };
       for (const f of ASO_VERSION_FIELDS) if (want[f] !== undefined) attrs[f] = want[f];
+      if (wantMarketing) attrs.marketingUrl = wantMarketing;
       if (attrs.description === undefined) {
         console.log(`  ${label}: ✗ 新 locale 缺 description —— Apple 不接受空描述`);
         ok = false;
@@ -355,7 +366,7 @@ async function cmdAso(bundleId, platform, versionString, file, apply, promoOnly)
       } });
       // 回读。POST 返回 201 带 body，但那是**请求的回声**；再 GET 一次才是商店的状态。
       const back = await api('GET', `/appStoreVersionLocalizations/${made.data.id}`
-        + '?fields[appStoreVersionLocalizations]=locale,keywords,description,promotionalText');
+        + '?fields[appStoreVersionLocalizations]=locale,keywords,description,promotionalText,marketingUrl');
       let good = true;
       for (const f of Object.keys(attrs)) {
         if (String(back.data.attributes[f] || '').trim() !== String(attrs[f]).trim()) good = false;
@@ -572,10 +583,13 @@ async function cmdAsoAudit() {
     const vs = await api('GET', `/apps/${app.id}/appStoreVersions?limit=8`
       + '&fields[appStoreVersions]=versionString,platform,appStoreState');
     for (const v of (vs.data || []).filter(isEditable)) {
-      const locs = await api('GET', `/appStoreVersions/${v.id}/appStoreVersionLocalizations?limit=20`
-        + '&fields[appStoreVersionLocalizations]=locale,keywords,description,promotionalText');
+      const locs = await api('GET', `/appStoreVersions/${v.id}/appStoreVersionLocalizations?limit=50`
+        + '&fields[appStoreVersionLocalizations]=locale,keywords,description,promotionalText,marketingUrl');
       for (const L of locs.data) {
         const a = L.attributes;
+        if (!String(a.marketingUrl || '').trim()) {
+          console.log(`  [${v.attributes.platform} ${a.locale}] marketingUrl    ✗ 空 —— 建议补 ${MARKETING_URL[app.bundleId] || ''}`);
+        }
         for (const f of ASO_VERSION_FIELDS) {
           const v2 = a[f] || '';
           const n = [...v2].length;
