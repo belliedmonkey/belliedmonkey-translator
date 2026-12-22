@@ -1364,6 +1364,7 @@ main#app:has(> #app-listen:not([hidden])) { flex: 1 1 auto; min-height: 0; displ
 #app-listen.mode-subtitle #app-listen-actions.subs-actions-row #app-listen-toggle {
   flex: 1 1 0;
   background: var(--sage-strong, #56633f);
+  color: var(--cta-fg, #fff);
 }
 #app-listen.mode-subtitle #app-listen-actions.subs-actions-row #app-listen-end {
   flex: 1 1 0;

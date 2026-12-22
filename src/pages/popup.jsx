@@ -29,6 +29,7 @@ import SETTINGS_SCHEMA from '../store/schema.js';
 import SettingsStore from '../store/settings-store.js';
 import { useSettings, useSettingsStatus } from '../store/hooks.js';
 import { shouldNotePermDenied } from './popup-perm.js';
+import { syncBootTranslated } from './popup-status.js';
 import VaultPull from '../lib/vault-pull.js';
 
 // BEL-290：内容脚本没回应时，只有「http(s) 页面 + 权限明确 false」才是
@@ -89,6 +90,7 @@ function Popup() {
   const [pageStatus, setPageStatus] = useState(null);
   const [siteUrl, setSiteUrl] = useState('');
   const [pageTranslated, setPageTranslated] = useState(false);
+  const userToggledRef = useRef(false);
   const [due, setDue] = useState('');
   const [asrNote, setAsrNote] = useState(null);   // null = 走 iframe 派生默认
   const [busy, setBusy] = useState(false);        // 翻译按钮：内容脚本往返期间锁住
@@ -115,6 +117,7 @@ function Popup() {
       const st = await sendToPage('getPageStatus');
       if (!alive) return;
       setPageStatus(st);
+      setPageTranslated((prev) => syncBootTranslated(st, { userToggled: userToggledRef.current, current: prev }));
       // URL comes from the content script's own getPageStatus (the same url the
       // capture gate judged); chrome.tabs is the fallback for a page whose content
       // script predates this popup opening. A restricted url fails the https? check
@@ -380,6 +383,7 @@ function Popup() {
           await notePermDenied();
           showToast(t('msg_translate_failed_retry', '⚠️ 翻译失败——点按重试')); return;
         }
+        userToggledRef.current = true;
         setPageTranslated(false);
         showToast(t('toast_restored_original', '已恢复原文'));
       } else {
@@ -389,6 +393,7 @@ function Popup() {
           await notePermDenied();
           showToast(t('msg_translate_failed_retry', '⚠️ 翻译失败——点按重试')); return;
         }
+        userToggledRef.current = true;
         setPageTranslated(true);
       }
     } finally { setBusy(false); }
