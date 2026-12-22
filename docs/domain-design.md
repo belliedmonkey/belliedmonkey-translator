@@ -1889,6 +1889,8 @@ is a build-time concern, not a runtime one.
 > credentials and the terms risk live in the proxy on the user's own machine, exactly
 > like a corporate gateway. See [`docs/subscription-auth-research.md`](subscription-auth-research.md)
 > (2026-09-09) and the superseded [`docs/oauth-design.md`](oauth-design.md). Related: #149, #150.
+>
+> **App Store 渠道 BYOK 合规收敛（2026-12-22，BEL-499 已评审通过）。** 在 Apple App Store 分发渠道（国际版 iOS 与 MAS macOS；中国版、国际直装 Mac DMG、Chrome/Firefox/Safari 浏览器扩展保持不变）中：① 完整保留自带 Key（BYOK）与自定义兼容端点能力，绝不降级已有免费路径（`AGENTS.md` 规则 2 / 8 / 11）；② **禁止在 App Store 宿主 App 内渲染任何指向第三方商业 API 密钥申请/计费页的外链**（如 `keyUrl`、`XAI_KEY_URL`），改由 `npm test` 机械门禁守门；③ 设置页默认主路径为「托管额度（免费体验 + Apple StoreKit 2 消耗型加油包，`docs/learning-design.md` §8.10.3）」，自带 Key 配置收敛至折叠的「高级 · 自定义兼容端点」并清除付费/解锁语义文案，彻底消除 App Store Guideline 3.1.1 触发面。
 
 **Credential/endpoint pairing is enforced before `fetch` (BEL-257).** `content/request-shape.js`
 `build()` is the one place headers are constructed, so the check lives there: a `bmg_` grant
