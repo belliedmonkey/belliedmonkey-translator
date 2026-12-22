@@ -2058,8 +2058,8 @@ describe('sync-app-assets: 权限说明本地化（2026-09-18 国际 iOS 1.12.1 
   const fs2 = require('fs');
   // 审核原话：「权限请求的文案与 App 的本地化语言不一致」—— 审核机是英文 iPad，App 界面是英文，
   // 弹窗却是中文。判据不是「有翻译」，而是：Info.plist 的默认值是英文，且 App 界面支持的每个语种都有一份。
-  test('Info.plist 里三句权限说明的默认值是英文（CFBundleDevelopmentRegion = en 落到它）', () => {
-    for (const k of ['NSMicrophoneUsageDescription', 'NSSpeechRecognitionUsageDescription', 'NSAudioCaptureUsageDescription']) {
+  test('Info.plist 里四句权限说明的默认值是英文（CFBundleDevelopmentRegion = en 落到它）', () => {
+    for (const k of ['NSMicrophoneUsageDescription', 'NSSpeechRecognitionUsageDescription', 'NSAudioCaptureUsageDescription', 'NSCameraUsageDescription']) {
       const row = S.PLIST_KEYS.find((x) => x.key === k);
       ok(row, k);
       ok(!/[一-鿿]/.test(row.xml), `${k} 的 Info.plist 默认值不该含中文：${row.xml.slice(0, 40)}`);
@@ -2071,13 +2071,15 @@ describe('sync-app-assets: 权限说明本地化（2026-09-18 国际 iOS 1.12.1 
     const want = fs2.readdirSync(path.join(R, 'extension', '_locales')).filter((d) => !d.startsWith('.')).map((d) => map[d] || d).sort();
     deepEq(Object.keys(S.PLIST_L10N).sort(), want);
   });
-  test('每个语种三句都在、非空、不与英文相同（除 en）、zh-Hans 就是中文常量', () => {
+  test('每个语种四句都在、非空、不与英文相同（除 en）、zh-Hans 就是中文常量', () => {
+    const n = S.PLIST_L10N_KEYS.length;
+    eq(n, 4, 'PLIST_L10N_KEYS 应含 4 个权限键');
     for (const [l, rows] of Object.entries(S.PLIST_L10N)) {
-      eq(rows.length, 3, l);
+      eq(rows.length, n, l);
       for (const r of rows) ok(typeof r === 'string' && r.trim().length > 10, `${l} 有空句`);
-      if (l !== 'en') for (let i = 0; i < 3; i++) ok(rows[i] !== S.PLIST_L10N.en[i], `${l} 第 ${i} 句没翻，还是英文`);
+      if (l !== 'en') for (let i = 0; i < n; i++) ok(rows[i] !== S.PLIST_L10N.en[i], `${l} 第 ${i} 句没翻，还是英文`);
     }
-    ok(/实时字幕/.test(S.PLIST_L10N['zh-Hans'][0]) && /设备内置转写/.test(S.PLIST_L10N['zh-Hans'][1]), 'zh-Hans 是原来的中文文案');
+    ok(/实时字幕/.test(S.PLIST_L10N['zh-Hans'][0]) && /设备内置转写/.test(S.PLIST_L10N['zh-Hans'][1]) && /拍照/.test(S.PLIST_L10N['zh-Hans'][3]), 'zh-Hans 是原来的中文文案');
   });
   test('生成的 .strings 转义了引号，且是合法的老式 strings（plutil -lint）', () => {
     for (const l of Object.keys(S.PLIST_L10N)) {
