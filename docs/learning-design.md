@@ -18,6 +18,7 @@
 
 | 日期 | 评审人 | 范围 | 结论 |
 |---|---|---|---|
+| 2026-12-22（`BEL-499`） | belliedmonkey | **Apple StoreKit 2 消耗型托管额度加油包（§2.1 / §8.10.3）+ App Store 渠道 BYOK 合规收敛（`domain-design.md` §7）**：回应国际版 iOS 1.24.0 Guideline 3.1.1 拒审并承接 `BEL-494` 经济模型。① 仅面向国际版 **iOS + MAS macOS**（中国版、直装 Mac DMG、浏览器扩展不变）提供两档**消耗型一次性加油包**（永不自动续费）：`$0.99`（Apple 小企业 15% 后实收 `$0.84`，服务端 `bt_grants.limit_usd += $0.35`，保底毛利 58.3%）与 `$4.99`（实收 `$4.24`，`limit_usd += $1.80`，保底毛利 57.5%），402 硬熔断不亏穿；② 客户端 `app/native/iap-bridge.swift` 走 StoreKit 2，严格仅在 `bt-iap-verify` 验签并经 `bt_iap_transactions` 唯一 `transaction_id` 幂等入账返回 200 后才 `transaction.finish()`，启动监听 `Transaction.updates` 防掉单；③ 守住 `AGENTS.md` 规则 2/8/11（已有免费功能永不收费，自带 Key 与本地端侧能力完整保留），但在 App Store 渠道隐藏第三方购 Key 外链并将 BYOK 收敛至折叠「高级 · 自定义兼容端点」并清除付费/解锁语义文案；④ 同步增设 `NSCameraUsageDescription` 13 语本地化与 pstack `/correct` 审核红线机械门禁（PR-1）；⑤ PR-2 原型方向拍板为 **Variant B+C 组合**（统一续充 Sheet + 体感容量文案）。 | **已评审通过（2026-12-22，用户签字批准）** —— 依次推进 PR-3（私仓后端先部署）与 PR-4（公仓客户端落码） |
 | 2026-12-21（`BEL-471 v2`） | belliedmonkey | **朗读架构重构：苹果原生默认 + 音质升级双轨 + Mac / iPad / iPhone 分端管理（修订 §9.1 / `domain-design.md` §2.4 Rule 10）**：① 推翻 2026-10-01/10-03「首启默认钉死 `device` 朗读」设定，App 新装默认切回苹果原生 `AVSpeechSynthesizer`（`browser` / `MTSystemSpeech`，0 MB 首启下载、零 5 名额限制、2–5 ms 开口、零 Jetsam，绝不覆写老用户显式选择），首启屏 2 取消必下 140 MB Kokoro 朗读包；② `MTSystemSpeech` 实时回传各语种系统语音档位（`premium` / `enhanced` / `compact`）并在回到前台时自动重扫升档，macOS 提供一键官链直达系统设置「朗读内容」，iOS/iPadOS 严守 App Store 2.5.1 提供实时档位 + 2 步系统指引；③ 朗读引擎档位、音色与离线模型包严格**仅存本机、不跨设备同步**；④ 开放神经语音按端分级：Mac 旗舰 `Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit`（Apache-2.0，`1.88 GB`，门控 `Apple Silicon + ≥16 GB RAM + macOS 14+`），移动端/标准 Mac 轻量可选 `Kokoro K4b + Apple NLTokenizer(unit: .word)`（零体积根治「并重新」多音字翻车）+ 泰语 `Paradee` + 6 欧语 `Piper 1.5`；⑤ 交互采用已拍板的**方案 A（分层升级卡）** × 三形态。 | **已评审通过（2026-12-21，用户拍板架构、硬件门控与方案 A）** —— 进入 `BEL-471 v2` 分阶段生产实施 |
 | 2026-12-21（`BEL-477`） | belliedmonkey | **多学习方法论底座 + `M-01` Chunk（语块）学习法完整落地方案（新增 §9.11）**：① 引入本机偏好 `learnMode`（**D1 裁定：默认即为 `'chunk'` 语块模式**，保留顶栏/设置一键切回标准 `'srs'`，老用户 `sched`/`skills` 零损，为未来多人群方法论预留统一扩展点）；② 守住「句子为唯一采集/同步单元、多语种无关、本地免费路径完整」三条红线，以句卡可选子对象 `item.chunk`（`focus/focusDay/scene/cue/examples/updatedAt` LWW，**D2 裁定：随云端 `c` 行与 `.mtlearn` 同步**，约 `~160 KB/人/年`，不 bump `DB_VERSION`、不碰 `BEL-406` 50 MB `p` 行通道）承载每日 2–3 条防 Burnout 精选与场景锚定；③ §9.2 句子解析升级为 4 类高价值语块（固定搭配/短语/Frame/整句）+ 1–2 条同义替换 + 触发场景，**D3 裁定：方案 A1**（保持 `PROMPT_VERSION=2` 向后兼容零强制重扣费 + 可选手动刷新）；④ 复用 `LearnTTS` 既有 `rate` 通路提供零重合成成本的 `0.8x` 慢速跟读与 §9.5 播客模式精选/场景连播；⑤ **D4 裁定**：App 端离线 ASR 就绪时允许纯本机转写微输出造句（零音频离端），扩展端打字 + 本机录音回听；⑥ **交互方向拍板**：采用「今日精练（采集流 30 秒挑今日 2–3 句 + 单卡沉浸闭环）+ 场景库与电台（场景手账 + 播客连播 + 遮外文 + 4 周独白墙）」双子视图。 | **已评审通过（2026-12-21，用户拍板 D1–D4 与双子视图交互方向）** —— 进入 `BEL-478`~`BEL-481` 实施 |
 | 2026-12-18（`BEL-415B` Wave 1.4B Smart Turn BM12 上线） | belliedmonkey | **端侧全 12 语语义轮次检测控制器（`MT_DEVICE_SMART_TURN`：`smart-turn-v3.2-bm12.int8.onnx`，`9.80 MB`，`BSD-2-Clause`）**（用户 2026-12-18 批准 `domain-design.md` §2.4 Rule 11 + 端侧实装 + 上线）：复用已静态链接的 `onnxruntime.framework`（零新二进制），在 `app/native/smart-turn.swift` 实现 `Accelerate/cblas_sgemm` 精确 Whisper 80-mel 特征（强制 `do_normalize=True` + `tail=0ms`）与异步后台推理（Apple Silicon 2 线程 `~23 ms`），叠挂于 `MTUtteranceFinalizer` 之上（零改动 `BEL-408` 逐字节锁）：`Silero VAD v5` `250 ms` 静默处触发一次判别，完句（`p >= 0.50`）提前收口省约 `350 ms`，句中犹豫（`p < 0.50`）延窗至 `1,000 ms`（`1,250 ms` 总静默）防误切 `badCut`，绝不越过 `7 s` 软/`12 s` 硬上限，缺包/卸载/iOS 内存告警/能量兜底零回退回落 `BEL-408` 标准行为。`FLEURS test` 12/12 语全面胜出（clean AUC `0.821→0.969`、`vol38 0.731→0.924`、泰语 `0.713→0.953`），7/7 真语音全胜；不阻塞听译启动。 | **已评审通过（2026-12-18，用户批准）** —— 三源镜像（GH `device-models-3` / HF / ModelScope）与双域中继（`api.belliedmonkey.cc` + `api.belliedmonkey.com` + `hosted` PR #27）已现网部署并完成 4/4 Range 206 回读 |
@@ -177,6 +178,13 @@ least resistance.
 按规则 9 事先估算（§8.10）；（c）这条路处理什么**单独披露**（第 3 条照旧，§10 Gate F）；
 （d）本地 / 自带 key 的等价物早已出货且仍是默认（规则 11 通过）；（e）中继不跑模型、不存
 内容 —— 它转发、计量、停。「托管模型仍是付费可选或不上」对样品之外的一切照旧成立。
+
+**可选的托管额度加油包 —— 满足三条全部条件的付费路径（2026-12-22，`BEL-499` 已评审通过）。**
+国际版 iOS 与 MAS macOS 在 `$0.20` 免费样品之外，新增经 Apple StoreKit 2 购买的**一次性消耗型托管额度加油包**（`$0.99` / `$4.99`，详见 §8.10.3）。该路径与 §2.1 三条件及 `AGENTS.md` 规则 2 / 4 / 7 / 8 / 9 / 11 完全对齐：
+（1）用户主动按需付费购买真实的经常性托管算力成本，永不自动续费，且绝不将任何已免费出货的功能转为付费（规则 8 / `BAN-04`）；
+（2）本地端侧能力（离线 ASR/TTS/LID/VAD/复习/文档解析）与自带 Key 路径早已出货并完整保留，不付费用户仍拥有完整产品（规则 2 / 11）；
+（3）每档充值受服务端硬上限强制熔断（402），单位经济与毛利在写码前完成估算（规则 7 / 9）；
+（4）中继仅转发与计量、不保存/不记录原文译文，交易校验与隐私边界在客户端与官网隐私页单独披露（规则 4 / §10 Gate F）。
 
 > **披露的位置可以变，单独披露这件事不变（2026-10-09 改稿 D）。** 「对话 · 实时听译」的说明段
 > （含免费额度那条路「经我们的服务器转发」）与实时字幕的 Gate I 隐私段，**从听译页搬到了
@@ -2283,6 +2291,52 @@ flavor，境内后端就绪后中国版直接复用，DashScope 本来就没有 
 
 **判据**：登录前能看到出境告知且同意是一次单独动作；隐私页回读到境外接收方联系方式与行权
 方式。⚠️ 这一层动的是同意流程（交互）+ 对外文案，落地前建议取得一次专业意见。
+
+#### 8.10.3 Apple StoreKit 2 消耗型托管额度加油包（2026-12-22，`BEL-499` 已评审通过）
+
+> **动因**：① 国际版 iOS `1.24.0 (248)` 收到 App Store Guideline 3.1.1 拒信（指出 App 允许填入无法经 App Store IAP 购买的外部商业 API Key，且存在外链与易被误读为付费解锁的文案）；② 承接 `BEL-494` 实测经济模型，让不想折腾 API Key 的用户有一键合规的免配 Key 续充出口。**目标版本：`1.25.0`**。
+
+##### 1. 范围与产品原则红线
+
+| 维度 | 契约 |
+|---|---|
+| **覆盖渠道** | **仅国际版 iOS 与 MAS macOS**（`com.belliedmonkeytranslator`）；中国版（`.cn`）、国际版直装 Mac DMG、Chrome/Firefox/Safari 浏览器扩展**均不接 Apple IAP**，保持现状。 |
+| **商品形态** | 仅 **Consumable（消耗型一次性加油包）**，**不做自动续费订阅**，不设暗模式、不自动扣费。 |
+| **免费路径不变量** | `$0.20` 登录免费样品不变；自带 Key（BYOK）、免费 Google 端点、全部端侧离线 ASR/TTS/LID/VAD/复习/文档导出永久免费且不降级（守住 `AGENTS.md` 规则 2 / 8 / 11 与 `BAN-04`）。 |
+| **App Store 渠道 BYOK 收敛** | 配合 `docs/domain-design.md` §7：在 iOS 与 MAS macOS App Store 构建中隐藏所有指向第三方申请/购买 API Key 的外链（`keyUrl` / xAI 申请链），将自带 Key 收敛至折叠的「高级 · 自定义兼容端点」并移除付费/解锁语义文案。 |
+
+##### 2. 档位与规则 9 成本估算（基于 2026-12-22 现网 `qwen3.8-flash` / `qwen3-asr-flash` / `qwen3-tts-flash` 实价）
+
+| Product ID | 标价 | Apple 小企业 15% 后实收 | 服务端 `bt_grants.limit_usd` 增量 | 100% 用尽保底毛利 / 毛利率 | 按 50% 均耗预期毛利率 | 用户体感等价容量 |
+|---|---|---|---|---|---|---|
+| `com.belliedmonkeytranslator.credit.99` | **$0.99** | $0.84 | **+$0.3500** | $0.49（58.3%） | ~79% | 约 9,200 次翻译 **或** ~166 分钟云转写 |
+| `com.belliedmonkeytranslator.credit.499` | **$4.99** | $4.24 | **+$1.8000** | $2.44（57.5%） | ~79% | 约 47,000 次翻译 **或** ~14.3 小时云转写 |
+
+- **防亏穿不变量**：`bt-relay` 继续在每次转发前校验 `spent_usd < limit_usd`，触顶返回 `402 credit_exhausted`；单笔请求最大自然超支（几分钱）已被 ≥57.5% 的毛利缓冲完全吸收。
+- **理论敞口对账**：`scripts/grant-float.js` 的理论上限口径同步从 `grants * 0.2` 更新为 `sum(bt_grants.limit_usd)`，确保含充值账户在内的池子健康度真实可读。
+
+##### 3. 端到端验单与幂等充账契约（防掉单、防重放）
+
+1. **登录前提**：购买入口要求已登录账号（与免费额度共享同一个 `bt_grants.user_id` 与同一枚 `bmg_` 令牌，多设备共用余额，不另造第二套令牌或第三条传输管线）。若该账号尚未领取过 `bt_grants` 行，服务端验单事务内自动初始化基础行再叠加本次 `credit_usd`。
+2. **StoreKit 2 原生桥（`app/native/iap-bridge.swift`）**：
+   - `iap-products`：异步按需拉取两档本地化价格（绝不阻塞 App 冷启动）；
+   - `iap-purchase`：携带 `appAccountToken`（由 `user_id` UUID 直接绑定，便于 Apple 交易与账号对账）调用 `product.purchase(options:)`，拿到 `VerificationResult.verified(transaction)` 与原始 `jwsRepresentation`；
+   - **唯一可信完单铁律**：客户端将 `jwsRepresentation` 连同 Supabase JWT 提交至边缘函数 `bt-iap-verify`；**只有在服务端返回 HTTP `200`（明确已入账或已幂等重放命中）之后，原生桥才允许调用 `await transaction.finish()`**。网络中断或 5xx 绝不提前 `finish()`；
+   - **掉单自愈**：App 启动即挂载 `Transaction.updates` 与 `Transaction.currentEntitlements` / `Transaction.unfinished` 扫描，遇未 finish 交易自动补发 `bt-iap-verify` 并在确认后 `finish()`。
+3. **服务端验单与幂等台账（`bt-iap-verify` + `bt_topup_ledger`）**：
+   - 经 `GET /auth/v1/user` 解析调用者 `user_id`（绝不信任客户端自报 `user_id`）；
+   - 严格校验 Apple StoreKit 2 JWS 证书链（Apple Root CA - G3 锚点）、`bundleId === "com.belliedmonkeytranslator"`、`productId` 位于服务端白名单、`environment` 与部署开关一致；
+   - 在单一 PostgreSQL 事务内写入 `bt_topup_ledger`（唯一键 `(provider, external_tx_id)`，其中 `provider = 'apple_iap'`、`external_tx_id = String(transactionId)`），首次插入原子执行 `update bt_grants set limit_usd = limit_usd + credit_usd`；重复提交同一 `transactionId`（同一用户）直接幂等返回 `200 { ok: true, idempotent: true, limit_usd, spent_usd }` 且不二次加额；跨账号重放同一 `transactionId` 返回 `409 tx_owner_mismatch`。
+4. **退款 / 撤销处理**：收到 Apple 退款或撤销状态时，记录负向冲正流水并最多扣减该笔对应未消耗额度（`limit_usd = greatest(spent_usd, limit_usd - credit_usd)`），绝不删除用户本地学习语料或文档。
+
+##### 4. 隐私与同版披露（Gate F 延续）
+
+- 充值仅提高既有中继令牌的 `limit_usd` 上限，不改变中继「不保存原文/译文/音频」的数据承诺；`bt_topup_ledger` 仅记录 `user_id`、渠道、`transaction_id`、档位、金额与时间戳用于对账与防重放，不进入第三方分析。
+- 官网隐私页（国际站 / 中国站）须随 `1.25.0` 同版更新，补充说明 App Store 内购托管额度仅保存交易凭据号用于充账对账。
+
+##### 5. 跨仓顺序与验收判据
+
+- **硬顺序**：私仓部署 `bt-iap-verify` 与迁移并完成 Sandbox JWS 实测回读 → 公仓合入 StoreKit 2 原生桥与 UI → 物理 iPhone / iPad Sandbox 端到端闭环（购买 → 余额上涨 → 402 解封 → 重启不重复加额）+ `verify-app` 音画实录。
 
 ## 9. Module map additions
 
