@@ -23,7 +23,7 @@ const LIMITS = { name: 30, subtitle: 30, keywords: 100, promotionalText: 170, de
 
 // 竞品全称绝不能进 keywords —— Metadata Rejection 里最典型的一类。
 // 「沉浸式」是通用形容词，可以；「沉浸式翻译」是竞品全称，不行。
-const COMPETITORS = ['沉浸式翻译', '彩云小译', 'DeepL', 'Immersive Translate', '欧路', '有道'];
+const COMPETITORS = ['沉浸式翻译', '彩云小译', 'DeepL', 'Immersive Translate', 'Trancy', 'Language Reactor', '欧路', '有道'];
 
 function parseAso(md) {
   const out = {};
@@ -47,7 +47,7 @@ describe('ASO 文案 — store-assets/aso.md', () => {
   // 只查面向读者的三个字段 —— keywords 是索引词，name 是品牌名，都不是陈述句。
   const PROSE = ['subtitle', 'description', 'promotionalText'];
 
-  test('口径红线：不说「没有追踪 / 没有埋点」、不说不加限定的「完全免费」', () => {
+  test('口径红线：不说「没有追踪 / 没有埋点」、不说不加限定的「完全免费」、不提「免费额度」（Guideline 2.3.7）', () => {
     for (const g of GROUPS) {
       for (const f of PROSE) {
         const v = ASO[g][f] || '';
@@ -55,6 +55,8 @@ describe('ASO 文案 — store-assets/aso.md', () => {
         ok(!t, `${g} · ${f} 说了「没有追踪」类绝对话（命中 ${t}）—— 我们发匿名用量事件，只能说清楚发什么、怎么关`);
         const fr = RED.firstHit(RED.FULLY_FREE, v);
         ok(!fr, `${g} · ${f} 说了不加限定的「完全免费」（命中 ${fr}）—— 自带 key 付服务商的钱，免费额度有上限`);
+        const fc = RED.firstHit(RED.FREE_CREDIT, v);
+        ok(!fc, `${g} · ${f} 提到了「免费额度」（命中 ${fc}）—— Guideline 2.3.7 价格引用拒审红线，仅留 App 内体验`);
       }
     }
   });
@@ -90,7 +92,7 @@ describe('ASO 文案 — store-assets/aso.md', () => {
   // 是断的）。中国版只有 zh-Hans，那是它的储区决定的，不是漏了。
   const EXPECTED = [
     '国际版·en-US', '国际版·zh-Hans', '国际版·zh-Hant', '国际版·ja', '国际版·ko',
-    '国际版·de-DE', '国际版·fr-FR', '国际版·es-ES', '国际版·ru', '国际版·pt-BR', '国际版·ar-SA',
+    '国际版·de-DE', '国际版·fr-FR', '国际版·es-ES', '国际版·es-MX', '国际版·ru', '国际版·pt-BR', '国际版·ar-SA',
     // 2026-09-04 加的四个：**按下载数据选的，不是按产品自己的 i18n 语言选的**。
     // 实测 30 天里 IT 18 次（第 3 名）· TR 9 · VN 6 · PL 4 = 国际版的 21.5%，
     // 而这四个市场当时既没有商店文案也没有界面语言。
@@ -143,9 +145,10 @@ describe('ASO 文案 — store-assets/aso.md', () => {
     }
   });
 
-  test('繁简不是同一份', () => {
+  test('繁简不是同一份，es-MX 与 es-ES 不是同一份', () => {
     ok(ASO['国际版·zh-Hant'].description !== ASO['国际版·zh-Hans'].description, 'zh-Hant 与 zh-Hans 描述逐字相同');
     ok(/[複習網頁擴]/.test(ASO['国际版·zh-Hant'].description), 'zh-Hant 里没有繁体字形 —— 疑似简繁未转');
+    ok(ASO['国际版·es-MX'].description !== ASO['国际版·es-ES'].description, 'es-MX 与 es-ES 描述逐字相同 —— 需墨西哥西语本地化');
   });
 
   test('每个字段都在 Apple 的上限内', () => {

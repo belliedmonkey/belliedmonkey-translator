@@ -228,6 +228,21 @@ const PLAN = [
     screenshots: { APP_DESKTOP: frames(ORDER_MAC, (i) => g(`en-mac-${i}.png`)) },
     previews: {},
   },
+  // 2026-12-22（BEL-492 Wave 1）：美区索引 10 槽位补齐 es-MX（此前仅有 es-ES，美区漏掉 160 字符槽位）。
+  // 截图复用英文套（理由同其余拉丁语系本地化）。
+  {
+    id: 'global-ios-esmx', bundleId: 'com.belliedmonkeytranslator', platform: 'IOS', locale: 'es-MX',
+    screenshots: {
+      APP_IPHONE_65: frames(ORDER_APP_GLOBAL, (i) => g(`en-iphone-${i}.png`)),
+      APP_IPAD_PRO_3GEN_129: frames(ORDER_APP_GLOBAL, (i) => g(`en-ipad-${i}.png`)),
+    },
+    previews: {},
+  },
+  {
+    id: 'global-mac-esmx', bundleId: 'com.belliedmonkeytranslator', platform: 'MAC_OS', locale: 'es-MX',
+    screenshots: { APP_DESKTOP: frames(ORDER_MAC, (i) => g(`en-mac-${i}.png`)) },
+    previews: {},
+  },
   {
     id: 'global-ios-arsa', bundleId: 'com.belliedmonkeytranslator', platform: 'IOS', locale: 'ar-SA',
     screenshots: {

@@ -203,13 +203,13 @@ Safari 扩展在每段原文下方即时显示译文，边读边对照，不打�
 【关于账号与数据】
 翻译本身不需要账号：API Key 只保存在本机，翻译请求由你的设备直接发往你选择的服务商，不经过我们的服务器。实时字幕与设备内置转写都不录音；设备内置朗读（离线模型）首次使用时会下载一次模型文件（下载地址由我们的服务器给出，不含任何个人数据；模型目前托管在魔搭 ModelScope 的公开仓库）。App 内提供可选登录，仅用于在你自己的设备之间同步学习进度。无广告、无第三方统计、不收集你的浏览记录。
 
-需自备一个大模型服务的 API Key（部分服务商提供免费额度）。免费下载，完整开源，源码与常见问题见支持页面。
+需自备一个大模型服务的 API Key。免费下载，完整开源，源码与常见问题见支持页面。
 ```
 
 ## 中国版 · zh-Hans · promotionalText
 
 ```
-中国版也有了免费额度：登录后自动到账，不必先申请 key。首次打开改版：先登录、把语音包下好，之后直接用。
+首次打开改版：先登录、把语音包下好，之后直接用。实时字幕、对话听译、文档翻译、复习卡照旧。
 ```
 
 ---
@@ -377,10 +377,10 @@ YouTube、Podcast 與網頁影片逐句對齊雙語字幕；沒有字幕的影�
 真正讀完的句子依遺忘曲線回來：讀 / 聽 / 寫三檔練習，配句子解析與朗讀。可選用同步，電腦上讀、手機上複習。
 
 【引擎你自己選】
-填入你自己的 AI 服務金鑰，或任何相容的端點；登入後也可以先用我們提供的一小份免費額度。
+填入你自己的 AI 服務金鑰，或任何相容的端點。
 
 【隱私，說清楚】
-金鑰與設定只存在你的裝置上。用自己的金鑰時，文字直接送往你選的服務商；用免費額度時，經我們的中繼轉送，不保存。即時字幕與裝置內建轉寫都不錄音。我們會傳送匿名使用資料（用了哪些功能，不含網頁內容），可在設定裡關閉。沒有廣告，完整開放原始碼，免費下載。
+金鑰與設定只存在你的裝置上。用自己的金鑰時，文字直接送往你選的服務商，不保存。即時字幕與裝置內建轉寫都不錄音。我們會傳送匿名使用資料（用了哪些功能，不含網頁內容），可在設定裡關閉。沒有廣告，完整開放原始碼，免費下載。
 ```
 
 ## 国际版 · zh-Hant · promotionalText
@@ -568,6 +568,65 @@ Nuevo primer arranque: inicia sesión, se descargan los dos paquetes de voz y li
 
 ---
 
+## 国际版 · es-MX · name
+
+```
+BelliedMonkey Traductor
+```
+
+## 国际版 · es-MX · subtitle
+
+```
+Subtítulos dobles y lectura
+```
+
+## 国际版 · es-MX · keywords
+
+```
+byok,api,keys,open,source,privacy,local,offline,parallel,side,webpage,browser,word,docx,ocr,text
+```
+
+## 国际版 · es-MX · description
+
+```
+Reuniones, videos, documentos — traducidos mientras escuchas, procesados solo en tu dispositivo; las frases que realmente lees regresan como tarjetas de repaso.
+
+SUBTÍTULOS EN VIVO (APP)
+Subtítulos bilingües para todo lo que suena en tu dispositivo. En Mac, la app escucha el audio del sistema y muestra una barra de subtítulos flotante sobre cualquier app, incluso en video a pantalla completa (macOS 26 o posterior). En iPhone, reproduce un video o podcast por el altavoz en cualquier app y una ventana de imagen en imagen muestra original y traducción, frase por frase. El reconocimiento se hace en el dispositivo; los subtítulos en vivo requieren iOS 26 / macOS 26.
+
+CONVERSACIÓN · INTÉRPRETE EN VIVO (APP)
+Conversa más allá de la barrera del idioma. Ambas partes hablan libremente; cada frase se transcribe, se traduce y se puede leer en voz alta. La voz se reconoce en el dispositivo y el audio nunca sale de él. Requiere iOS 26 / macOS 26.
+
+TRADUCCIÓN RÁPIDA (APP PARA MAC)
+Selecciona texto en cualquier app y presiona ⌃⌥T, usa el menú Servicios del clic derecho o escribe; para texto que no se puede seleccionar, dibuja un recuadro en la pantalla (⌃⌥S). La traducción aparece en un panel pequeño junto al puntero sin quitar el foco. El texto en pantalla se reconoce en tu Mac y la captura no se guarda. Los atajos se pueden cambiar; la app vive en la barra de menús y se puede desactivar.
+
+PÁGINAS WEB BILINGÜES
+La extensión de Safari (también para Chrome y Firefox) conserva cada párrafo original con la traducción justo debajo, sin cambiar de pestaña ni perder tu lugar.
+
+SUBTÍTULOS DOBLES EN VIDEO
+YouTube, podcasts y video web obtienen subtítulos bilingües alineados frase por frase. ¿Sin subtítulos? Activa los subtítulos por transcripción con IA.
+
+TRADUCCIÓN DE DOCUMENTOS
+Abre un PDF, un archivo de Word o una imagen y lee página por página el original y la traducción lado a lado.
+
+LO QUE LEES SE QUEDA
+Las frases que realmente lees se convierten en tarjetas de repaso según la curva del olvido: lectura, escucha, escritura, notas de frase y lectura en voz alta. Sincronización opcional para repasar en tu teléfono lo que leíste en tu computadora.
+
+TU MOTOR, TU ELECCIÓN
+Agrega la clave de tu propio servicio de IA o cualquier endpoint compatible.
+
+PRIVACIDAD, CLARA
+Tus claves y ajustes permanecen en tu dispositivo. Con tu propia clave, el texto va directo al proveedor que elegiste y no se guarda. Los subtítulos en vivo y la transcripción en el dispositivo no graban audio. Enviamos datos de uso anónimos (qué funciones se usan, nunca el contenido de las páginas), desactivables en Ajustes. Sin anuncios. Toda la app es de código abierto y gratuita para descargar.
+```
+
+## 国际版 · es-MX · promotionalText
+
+```
+Nuevo primer inicio: inicia sesión, se descargan los dos paquetes de voz y listo. Subtítulos en vivo, interpretación, documentos y tarjetas siguen aquí.
+```
+
+---
+
 ## 国际版 · ru · name
 
 ```
@@ -731,10 +790,10 @@ BelliedMonkey مترجم
 تتحول الجُمل التي قرأتها فعلاً إلى بطاقات مراجعة وفق منحنى النسيان: قراءة واستماع وكتابة، مع شرح الجُمل والقراءة الصوتية. المزامنة اختيارية.
 
 محرّكك واختيارك
-أدخل مفتاح خدمة الذكاء الاصطناعي الخاصة بك أو أي نقطة نهاية متوافقة. وبعد تسجيل الدخول يمكنك تجربة رصيد مجاني صغير منّا.
+أدخل مفتاح خدمة الذكاء الاصطناعي الخاصة بك أو أي نقطة نهاية متوافقة.
 
 الخصوصية بوضوح
-تبقى مفاتيحك وإعداداتك على جهازك. مع مفتاحك يذهب النص مباشرةً إلى المزوّد الذي اخترته، ومع الرصيد المجاني يمرّ عبر خادم الترحيل لدينا ولا يُحفَظ. الترجمة المباشرة والتفريغ المدمج لا يسجّلان شيئًا. نرسل بيانات استخدام مجهولة (أي الميزات فقط، لا محتوى الصفحات) ويمكن إيقافها من الإعدادات. بلا إعلانات. التطبيق كله مفتوح المصدر وتنزيله مجاني.
+تبقى مفاتيحك وإعداداتك على جهازك. مع مفتاحك يذهب النص مباشرةً إلى المزوّد الذي اخترته ولا يُحفَظ. الترجمة المباشرة والتفريغ المدمج لا يسجّلان شيئًا. نرسل بيانات استخدام مجهولة (أي الميزات فقط، لا محتوى الصفحات) ويمكن إيقافها من الإعدادات. بلا إعلانات. التطبيق كله مفتوح المصدر وتنزيله مجاني.
 ```
 
 ## 国际版 · ar-SA · promotionalText

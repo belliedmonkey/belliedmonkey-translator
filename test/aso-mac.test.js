@@ -35,7 +35,7 @@ describe('aso-mac.md —— 由 aso.md 生成，只多一节', () => {
   test('多出来的那一节也过口径红线：不点名服务商、不说没有追踪、不说不加限定的完全免费', () => {
     for (const [loc, s] of Object.entries(SECTION)) {
       const t = s.heading + '\n' + s.body;
-      for (const list of [RED.NO_TRACKING, RED.FULLY_FREE, RED.NO_SERVER_OF_OURS]) eq(RED.firstHit(list, t), null, loc);
+      for (const list of [RED.NO_TRACKING, RED.FULLY_FREE, RED.NO_SERVER_OF_OURS, RED.FREE_CREDIT]) eq(RED.firstHit(list, t), null, loc);
       eq(t.match(RED.PROVIDER_BRANDS), null, loc + ' 点名了服务商');
     }
   });

@@ -33,6 +33,7 @@ const API = 'https://api.appstoreconnect.apple.com/v1';
 // （它被 require 时不连 ASC，见那边的 `require.main === module` 守卫。）
 const { expectedCounts } = require('./asc-media.js');
 const { assertReleaseMatrixReceipt } = require('./lib/release-gate.js');
+const RED = require('../test/lib/copy-redlines.js');
 
 function slot(name) {
   const m = new RegExp('^' + name + '[^\\S\\n]*=[^\\S\\n]*(\\S+)', 'm').exec(fs.readFileSync(KEYS, 'utf8'));
@@ -168,17 +169,28 @@ async function cancelReview(version, bundleIds, apply) {
       }
       let shots = 0;
       const gaps = [];
+      const badStates = [];
       for (const L of locs.data) {
         const loc = L.attributes.locale;
         const sets = await api('GET', `/appStoreVersionLocalizations/${L.id}/appScreenshotSets?limit=20`
           + '&fields[appScreenshotSets]=screenshotDisplayType');
+        const want65 = expect.get(`${loc}|APP_IPHONE_65`);
         for (const s of sets.data) {
           const dt = s.attributes.screenshotDisplayType;
-          const imgs = await api('GET', `/appScreenshotSets/${s.id}/appScreenshots?limit=20&fields[appScreenshots]=fileName`);
+          const imgs = await api('GET', `/appScreenshotSets/${s.id}/appScreenshots?limit=20&fields[appScreenshots]=fileName,assetDeliveryState`);
           shots += imgs.data.length;
+          for (const img of imgs.data) {
+            const ds = img.attributes && img.attributes.assetDeliveryState;
+            const st = ds && ds.state;
+            if (st && st !== 'COMPLETE') badStates.push(`${loc} ${dt} ${img.attributes.fileName}: ${st}`);
+          }
           const want = expect.get(`${loc}|${dt}`);
-          // 清单里没有的 (locale × 档) 不管 —— 门禁只对「我们自己声明要传」的那些负责。
-          if (want != null && imgs.data.length !== want) gaps.push(`${loc} ${dt}: 商店 ${imgs.data.length} 张，清单要 ${want} 张`);
+          if (want != null && imgs.data.length !== want) {
+            gaps.push(`${loc} ${dt}: 商店 ${imgs.data.length} 张，清单要 ${want} 张`);
+          } else if (want == null && /^APP_IPHONE_6[79]$/.test(dt) && want65 != null && imgs.data.length > 0 && imgs.data.length < want65) {
+            // BEL-492：2026-12-22 实抓到 en-US 的 APP_IPHONE_67 残留 2 张实验图，大屏 iPhone 会优先展示它而遮掉 APP_IPHONE_65 的 9 张完整截图。
+            gaps.push(`${loc} ${dt}: 存在未登记的残缺高屏集（${imgs.data.length} 张 < APP_IPHONE_65 的 ${want65} 张），会覆盖 6.5" 全套图`);
+          }
         }
         // 清单里有、商店上整组不存在 —— 比数量对不上更严重。
         const have = new Set(sets.data.map((s) => `${loc}|${s.attributes.screenshotDisplayType}`));
@@ -187,6 +199,10 @@ async function cancelReview(version, bundleIds, apply) {
         }
       }
       if (!shots) throw new Error(`${label}: 一张截图都没有`);
+      if (badStates.length) {
+        throw new Error(`${label}: 有截图未完成异步校验（非 COMPLETE）：\n`
+          + badStates.map((g) => '      · ' + g).join('\n'));
+      }
       if (gaps.length) {
         throw new Error(`${label}: 截图与 asc-media 的清单对不上 —— 先跑 \`node scripts/asc-media.js --apply\` 再提审\n`
           + gaps.map((g) => '      · ' + g).join('\n'));
@@ -217,12 +233,19 @@ async function cancelReview(version, bundleIds, apply) {
       // （中国版首提排过 40 天）。
       const emptyMeta = [];
       const wrongLang = [];
+      const redlineHits = [];
+      const emptyMarketing = [];
       for (const L of locs.data) {
         const full = await api('GET', `/appStoreVersionLocalizations/${L.id}`
-          + '?fields[appStoreVersionLocalizations]=locale,keywords,description');
+          + '?fields[appStoreVersionLocalizations]=locale,keywords,description,promotionalText,marketingUrl');
         const a = full.data.attributes;
         for (const f of ['keywords', 'description']) {
           if (!String(a[f] || '').trim()) emptyMeta.push(`${a.locale}/${f}`);
+        }
+        if (!String(a.marketingUrl || '').trim()) emptyMarketing.push(a.locale);
+        for (const f of ['description', 'promotionalText']) {
+          const fc = RED.firstHit(RED.FREE_CREDIT, String(a[f] || ''));
+          if (fc) redlineHits.push(`${a.locale}/${f} 命中 FREE_CREDIT (${fc})`);
         }
         // zh-* 的文案写成英文 —— 不报错、不被拒，只是安静地把一个市场清零。
         if (/^zh/.test(a.locale)) {
@@ -239,6 +262,12 @@ async function cancelReview(version, bundleIds, apply) {
       if (wrongLang.length) {
         throw new Error(`${label}: 中文 locale 下的文案写成了英文：${wrongLang.join(', ')}`
           + ' —— Apple 不会拒，但中文用户搜不到这条线');
+      }
+      if (redlineHits.length) {
+        throw new Error(`${label}: 商店文案命中 Guideline 2.3.7 免费额度红线：${redlineHits.join('; ')}`);
+      }
+      if (emptyMarketing.length) {
+        console.log(`  ⚠ ${label}: 这些 locale 的 marketingUrl 为空（建议跑 asc.js aso 补齐）：${emptyMarketing.join(', ')}`);
       }
 
       // subtitle 是 app 级的（appInfo，不分平台），30 字符、权重仅次于 name。
@@ -271,6 +300,7 @@ async function cancelReview(version, bundleIds, apply) {
     what: 'App Store 提审',
   });
 
+  console.log('\n  [预检提醒] 提审切勿勾选 Reset iOS Summary Rating（避免清零已积累评分权重）。');
   if (!apply) { console.log(`\n共 ${targets.length} 条线待提交。确认无误后加 --apply`); return; }
 
   for (const t of targets) {

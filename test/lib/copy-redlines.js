@@ -67,10 +67,28 @@ const NO_SERVER_OF_OURS = [
 // YouTube 不在此列 —— 那是被翻译的站点，不是引擎；国际版 keywords 里保留（aso.md 约束 2）。
 const PROVIDER_BRANDS = /\b(OpenAI|ChatGPT|Claude|Anthropic|Gemini|DeepSeek|GLM|Kimi|Google)\b|智谱|通义千问/;
 
+// ④ 「免费额度 / free credit」（App Store Guideline 2.3.7 价格引用拒审红线，2026-09-28 1.17.0 实踩；
+//    2026-12-22 BEL-492 审计发现 zh-Hant / ar-SA 描述与中国版 promotionalText 仍有残留）。
+//    免费额度只做 App 内首次体验 landing，不进 App Store 商店描述与促销语。
+const FREE_CREDIT = [
+  /免费额度|免費額度/,
+  /\b(free|small)\s+credit\b|\$0\.20?\b|\b0\.2\s*usd\b/i,
+  /無料クレジット|無料枠/,
+  /무료\s*크레딧/,
+  /crédit\s+gratuit/i,
+  /cr[eé]dito\s+gratuito/i,
+  /kostenloses?\s+Guthaben/i,
+  /бесплатн\S*\s+кредит/i,
+  /رصيد\s+مجاني|الرصيد\s+المجاني/,
+  /ücretsiz\s+kredi/i,
+  /tín\s+dụng\s+miễn\s+phí/i,
+  /darmow\S*\s+kredyt/i,
+];
+
 // 返回命中的第一条正则，没有则 null
 function firstHit(list, text) {
   for (const re of list) if (re.test(text)) return re;
   return null;
 }
 
-module.exports = { NO_TRACKING, FULLY_FREE, NO_SERVER_OF_OURS, PROVIDER_BRANDS, firstHit };
+module.exports = { NO_TRACKING, FULLY_FREE, NO_SERVER_OF_OURS, FREE_CREDIT, PROVIDER_BRANDS, firstHit };
