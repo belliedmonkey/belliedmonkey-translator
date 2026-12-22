@@ -97,7 +97,7 @@ describe('ASO 文案 — store-assets/aso.md', () => {
     // 实测 30 天里 IT 18 次（第 3 名）· TR 9 · VN 6 · PL 4 = 国际版的 21.5%，
     // 而这四个市场当时既没有商店文案也没有界面语言。
     // 现状会由 `node scripts/store-stats.js` 的「市场缺口」一节持续报出来。
-    '国际版·it', '国际版·tr', '国际版·vi', '国际版·pl',
+    '国际版·it', '国际版·tr', '国际版·vi', '国际版·pl', '国际版·th',
     '中国版·zh-Hans',
   ];
 
@@ -126,6 +126,7 @@ describe('ASO 文案 — store-assets/aso.md', () => {
     ko: /[가-힯]/,          // 谚文
     ru: /[Ѐ-ӿ]/,          // 西里尔
     'ar-SA': /[؀-ۿ]/,      // 阿拉伯文
+    th: /[\u0E00-\u0E7F]/,  // 泰文
     'zh-Hans': /[一-鿿]/,
     'zh-Hant': /[一-鿿]/,
   };

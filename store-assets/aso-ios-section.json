@@ -62,5 +62,9 @@
   "pl": {
     "heading": "TŁUMACZENIE SYSTEMOWE (IPHONE)",
     "body": "Zaznacz tekst w dowolnej aplikacji i stuknij „Przetłumacz” — BelliedMonkey odpowie wybranym przez ciebie silnikiem w małym oknie, bez wychodzenia z aplikacji. Raz wybierz BelliedMonkey jako domyślną aplikację do tłumaczenia w Ustawieniach. Zdania przetłumaczone w ten sposób mogą trafić prosto do twoich fiszek. Wymaga iOS 18.4 lub nowszego."
+  },
+  "th": {
+    "heading": "แปลจากระบบ (IPHONE)",
+    "body": "เลือกข้อความในแอปใดก็ได้แล้วแตะ “แปล” BelliedMonkey จะตอบกลับด้วยเอนจินที่คุณตั้งค่าไว้ในหน้าต่างเล็กๆ โดยไม่ต้องออกจากแอป ตั้งค่า BelliedMonkey เป็นแอปแปลเริ่มต้นหนึ่งครั้งใน การตั้งค่า › แอป › แปล ประโยคที่แปลด้วยวิธีนี้สามารถส่งเข้าชุดแฟลชการ์ดทบทวนได้ทันที ต้องใช้ iOS 18.4 ขึ้นไป"
   }
 }

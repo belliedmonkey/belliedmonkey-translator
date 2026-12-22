@@ -62,5 +62,9 @@
   "pl": {
     "heading": "SZYBKIE TŁUMACZENIE (APLIKACJA NA MACA)",
     "body": "Zaznacz tekst w dowolnej aplikacji i naciśnij ⌃⌥T, użyj menu Usługi pod prawym przyciskiem albo wpisz tekst; gdy tekstu nie da się zaznaczyć, zaznacz obszar na ekranie (⌃⌥S). Tłumaczenie pojawia się w małym panelu obok wskaźnika i nie przejmuje fokusu. Tekst z ekranu jest rozpoznawany na Macu, a zrzut nie jest zapisywany. Skróty można zmieniać; aplikacja działa w pasku menu i można ją wyłączyć."
+  },
+  "th": {
+    "heading": "แปลด่วน (แอป MAC)",
+    "body": "เลือกข้อความในแอปใดก็ได้แล้วกด ⌃⌥T ใช้เมนูบริการจากการคลิกขวา หรือพิมพ์โดยตรง หากเป็นข้อความที่เลือกไม่ได้ ให้ลากกรอบบนหน้าจอเพื่อแปลภาพหน้าจอ (⌃⌥S) คำแปลจะปรากฏในแผงเล็กๆ ข้างเคอร์เซอร์โดยไม่แย่งโฟกัส ระบบรู้จำข้อความบนหน้าจอทำงานบนเครื่อง Mac และไม่บันทึกภาพหน้าจอ ปรับปุ่มลัดได้ ทำงานบนแถบเมนูและปิดได้ทุกเมื่อ"
   }
 }
