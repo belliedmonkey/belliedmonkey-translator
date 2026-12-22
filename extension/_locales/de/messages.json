@@ -5588,5 +5588,62 @@
   },
   "speaker_enroll_later_btn": {
     "message": "Jetzt nicht"
+  },
+  "iap_open_sheet_cta": {
+    "message": "Hosted-Guthaben über den App Store aufladen"
+  },
+  "iap_sheet_title": {
+    "message": "Einmalige Hosted-Guthabenpakete"
+  },
+  "iap_sheet_close": {
+    "message": "Schließen"
+  },
+  "iap_sheet_intro": {
+    "message": "Einmalkauf über den Apple App Store, ohne automatische Verlängerung. Das Guthaben gilt kontoübergreifend auf iPhone, iPad und Mac."
+  },
+  "iap_pack_99_title": {
+    "message": "Starter-Paket"
+  },
+  "iap_pack_99_capacity": {
+    "message": "ca. 9.200 Übersetzungen oder ca. 2,5 Std. Cloud-Transkription"
+  },
+  "iap_pack_once_note": {
+    "message": "Einmaliges Guthaben · keine automatische Verlängerung"
+  },
+  "iap_pack_499_title": {
+    "message": "Großes Paket"
+  },
+  "iap_pack_499_capacity": {
+    "message": "ca. 47.000 Übersetzungen oder ca. 14 Std. Cloud-Transkription"
+  },
+  "iap_pack_499_note": {
+    "message": "Einmaliges Guthaben · ca. 5× Kapazität"
+  },
+  "iap_status_verifying": {
+    "message": "Transaktion wird mit Apple bestätigt und gutgeschrieben…"
+  },
+  "iap_buy_busy": {
+    "message": "Kauf wird bestätigt…"
+  },
+  "iap_buy_cta": {
+    "message": "Einmalig für {price} kaufen (keine Verlängerung)"
+  },
+  "iap_sheet_foot": {
+    "message": "Lokale Spracherkennung, Vorlesen, kostenlose Endpunkte und benutzerdefinierte Endpunkte bleiben kostenlos."
+  },
+  "iap_credited_toast": {
+    "message": "Guthaben aufgeladen · Gesamtlimit ${limit}"
+  },
+  "iap_err_signin": {
+    "message": "Bitte melden Sie sich zuerst an, damit das Guthaben Ihrem Konto gutgeschrieben wird."
+  },
+  "iap_err_pending": {
+    "message": "Kauf wartet auf Freigabe durch Apple und wird danach automatisch gutgeschrieben."
+  },
+  "iap_err_owner": {
+    "message": "Diese Apple-Transaktion ist bereits mit einem anderen Konto verknüpft."
+  },
+  "iap_err_verify": {
+    "message": "Guthaben konnte gerade nicht geprüft werden. Falls abgebucht wurde, geht die Transaktion nicht verloren und wird automatisch erneut geprüft."
   }
 }

@@ -3039,6 +3039,19 @@ App（iPhone / iPad / Mac）与浏览器扩展（桌面 Chrome / Firefox / Safar
 | **3. 听译与实时字幕 · 说话人标签、自声抑制与内存逐出兜底** | **说话人标签（`≥ 2.5 s` 硬窗长门）**：窄屏（`< 720px`）对话页将标签（`English · #1` / `中文 · #2`）置于句首元信息行与星标/换边钮同行（保留 `≥ 44pt` 触控命中区），正文与译文通栏 100% 宽度并折叠空半句占位槽，确保首条定稿的原文与中文译文在 393px 首屏免滚完整可读；短于 `2.5 s` 的发言诚实省略标签。**自声抑制（`speakerId === 'self'`，全表面统一称「过滤自声」）**：非手动按住说话且开关开启时，跳过翻译 API、不朗读、不写入复习库；**实时字幕大字舞台（`#app-subs-pip` 与悬浮条 / 画中画）彻底不展示自声**，历史列表压成单行浅灰折叠条（`.listen-row-suppressed`）配「翻译这句」一键还原防误杀。控制栏在已就绪且已录自声时露出「过滤自声」快捷胶囊（`#app-listen-selfsup-row`）。收到 iOS `evicted` 内存告警时顶部展示非阻塞轻条（`#app-listen-speaker-evict`）与「恢复」按钮，普通听译照常不中断。 | 宽屏左右双栏（左实时卡 + 右历史列表，说话人标签融入左侧 `.listen-who` 列零新增行高），快捷胶囊与折叠条恢复钮均保持 `≥ 44pt` 触控命中区、零 hover 依赖。 | 同宽版双栏布局；「翻译这句」与快捷胶囊提供指针 hover 态。 |
 | **4. 端侧 12+1 语零改写标点切分消费（BEL-472）** | `high_spec (≥ 8 GB)` / `desktop_pro` 后台静默预热 `MT_DEVICE_PUNCT`，非 LLM 断句路（实时字幕、Google / qwen-mt、LLM 降级回退）在会话启动时锁定路由一次（§2.9 规则 5）：经 `NativeSpeech.punctSegment` 做确定性零改写标点与边界切分，`holdTail` 留尾配 `1.8 s` 空闲冲刷与停麦即冲刷（防 UX-12 静默丢尾）；模型未就绪、逐出或零改写自检失败时静默回落 `streamCutter`，用户侧零感知、零丢字。 | 同规则（单源路由）。 | 同规则（`desktop_pro` 默认启用）。 |
 
+## App Store 国际版 StoreKit 2 托管额度续充 Sheet（Variant B+C 组合）与 BYOK 合规收敛（BEL-499 · 2026-12-22）
+
+**适用渠道（唯一真源）：** 仅国际版 App Store 渠道（`window.MT_HOST === 'app' && Registry.flavor() === 'global' && window.__mtDistributionChannel !== 'direct'`，即国际版 iOS App 与 Mac App Store 版）。官网直发 Mac DMG（`MTDistributionChannel = direct`）、中国版（`.cn`）及全部浏览器扩展**不展示**此续充入口与 Sheet，也不注入 `MTIapBridge`。
+
+唯一断点 **`720px`**（`@media (min-width: 720px)`），覆盖全部三形态：
+
+| 面与交互规则 | 窄（`< 720px`：iPhone / iPad 分屏 / Mac 缩窗） | 宽 · iPad（`≥ 720px` 触控） | 宽 · Mac（`≥ 720px` 指针） |
+|---|---|---|---|
+| **1. 托管额度卡片续充触发入口（`[data-quota-link="topup"]`）** | 在设置页与首页挂载的 `<GrantCard />`（`.settings-quota`）底部提供主按钮「通过 App Store 续充额度」（通栏 `width: 100%`，`min-height: 44px`），不额外占据常驻卡片高度；额度用尽或低余量时仍可直接点开续充 Sheet，同时保留「改用自带 API Key」自由路径。 | 按钮为行内紧凑主按钮（`min-height: 44px`），**不依赖 hover**；触控直接弹出居中 Sheet。 | 同宽版行内主按钮，在 `(hover: hover) and (pointer: fine)` 下提供主按钮亮度反馈。 |
+| **2. 统一续充 Sheet（`#iap-sheet`，Variant B+C 组合）** | 点击续充按钮后以底部上滑抽屉式 Sheet 呈现（`align-items: flex-end`，顶部圆角 `18px`，底边距含 `env(safe-area-inset-bottom)`）；遮罩打开时通过 `acquireModalInert()` 惰化背景内容且不写 `aria-modal`；单栏纵向排列两档一次性消耗型档位卡（`$0.99` 轻享加油包 ≈ `9,200 次翻译 或 ~2.5 小时云端转写`；`$4.99` 长效加油包 ≈ `47,000 次翻译 或 ~14 小时云端转写`），每张档位卡均直接展示具体可用容量与 StoreKit 2 本地货币价格，并附「一次性购买 · 不自动续费」与跨设备同步说明；全部按钮与关闭键命中区 `≥ 44px`。 | 视口 `≥ 720px` 时切换为居中对话框（`max-width: 560px`，全四角圆角 `18px`），两档位卡切换为 2 列网格（`.iap-pack-grid`）并列对比，按钮底对齐且命中区 `≥ 44px`，**不依赖 hover**。 | 同宽版 2 列居中对话框，支持 `Esc` 键关闭（购买进行中禁止误关），在 `(hover: hover) and (pointer: fine)` 下提供档位卡边框高亮。 |
+| **3. 购买态、取消态与异常态（UX-02 / UX-03 / UX-04）** | 点击任一档位卡后立即锁死双档按钮与关闭键（防连点），状态栏（`role="status"`）显示「正在等待 App Store 确认…」→「正在核验购买并入账…」；**严格保证仅在 `bt-iap-verify` 返回 HTTP 200 后才调用 StoreKit 2 `tx.finish()`**，网络失败或中途闪退时未结单交易留在 StoreKit 队列，重启 App 或再次打开 Sheet 自动补验入账，不丢钱也不重复记账。用户取消购买静默恢复可点状态；核验失败（含 `owner_mismatch` / 网络异常）在 Sheet 内以 `role="alert"` 展示具名原因与重试按钮；入账成功后关闭 Sheet、刷新 `<GrantCard />` 余额并经 `#settings-toast` 弹确认提示。 | 同规则。 | 同规则。 |
+| **4. App Store 渠道 BYOK 合规收敛（Guideline 3.1.1）** | 完整保留高级自定义模型与自有 API Key 配置能力（遵守 `AGENTS.md` 规则 2 / 8 / 11 与 `BAN-04`），但在 App Store 国际版渠道**隐藏所有第三方 API Key 获取外链**（`qs-key-link` 不渲染，`#thai-grok-key-url` 与硬编码厂商 Key 购买链接彻底移除），仅保留不涉及外部付费购买的开发者自带接口配置入口。 | 同规则。 | 同规则（Mac App Store 版隐藏外链；官网直发 DMG 与浏览器扩展不受此限制）。 |
+
 
 
 

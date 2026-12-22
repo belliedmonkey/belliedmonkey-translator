@@ -5588,5 +5588,62 @@
   },
   "speaker_enroll_later_btn": {
     "message": "今はしない"
+  },
+  "iap_open_sheet_cta": {
+    "message": "App Store でホストクレジットを追加"
+  },
+  "iap_sheet_title": {
+    "message": "買い切りホストクレジットパック"
+  },
+  "iap_sheet_close": {
+    "message": "閉じる"
+  },
+  "iap_sheet_intro": {
+    "message": "Apple App Store での買い切り購入です。自動更新は一切ありません。クレジットはアカウントに紐づき、iPhone・iPad・Mac で共有されます。"
+  },
+  "iap_pack_99_title": {
+    "message": "スターターパック"
+  },
+  "iap_pack_99_capacity": {
+    "message": "翻訳 約9,200回 または クラウド文字起こし 約2.5時間"
+  },
+  "iap_pack_once_note": {
+    "message": "買い切りホストクレジット・自動更新なし"
+  },
+  "iap_pack_499_title": {
+    "message": "大容量パック"
+  },
+  "iap_pack_499_capacity": {
+    "message": "翻訳 約47,000回 または クラウド文字起こし 約14時間"
+  },
+  "iap_pack_499_note": {
+    "message": "買い切りホストクレジット・約5倍容量"
+  },
+  "iap_status_verifying": {
+    "message": "Apple で取引を確認しクレジットを反映しています（反映完了まで取引を確定しません）…"
+  },
+  "iap_buy_busy": {
+    "message": "購入を確認中…"
+  },
+  "iap_buy_cta": {
+    "message": "{price} で買い切り購入（自動更新なし）"
+  },
+  "iap_sheet_foot": {
+    "message": "端末内オフライン音声認識・読み上げ、無料エンドポイント、カスタムエンドポイントは常に無料のままです。"
+  },
+  "iap_credited_toast": {
+    "message": "クレジットを反映しました・現在の上限 ${limit}"
+  },
+  "iap_err_signin": {
+    "message": "購入したクレジットをアカウントに紐づけるため、先にログインしてください。"
+  },
+  "iap_err_pending": {
+    "message": "Apple の承認待ちです。承認され次第自動で反映されます。"
+  },
+  "iap_err_owner": {
+    "message": "この Apple 取引は別のアカウントに紐づいています。元のアカウントに切り替えてください。"
+  },
+  "iap_err_verify": {
+    "message": "現在クレジットの検証を完了できませんでした。課金済みの場合も取引は失われず、通信回復後に自動で再試行されます。"
   }
 }

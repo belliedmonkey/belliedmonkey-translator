@@ -42,6 +42,7 @@
 | `supabase/functions/bt-models/` | `*-hosted` | 已迁出（按 IP 选源 + 模型清单） |
 | `supabase/functions/bt-ingest/`（真管道） | `*-hosted` | 已迁出；公仓留 `events.gen.json` 白名单 |
 | `supabase/functions/bt-delete-account/` | `*-hosted` | 已迁出 |
+| `supabase/functions/bt-iap-verify/` | `*-hosted` | 仅私仓（StoreKit 2 JWS 验签与额度入账） |
 | `deploy/china-relay/`（SCF 打包公网中继） | `*-hosted` | 已迁出 |
 | `build/china-gate.js` 的**区域策略实现**（host 白名单 / `MT_GRANT` 形状 / grantOnly 端点） | `*-compliance` | 已迁出；公仓只留品牌 + no-`*.supabase.co` 不变量 |
 | `deploy/china/`（备案/部署/审计 runbook） | `*-compliance` | 已迁出 |

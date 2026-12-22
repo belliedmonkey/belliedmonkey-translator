@@ -5588,5 +5588,62 @@
   },
   "speaker_enroll_later_btn": {
     "message": "Pas maintenant"
+  },
+  "iap_open_sheet_cta": {
+    "message": "Ajouter du crédit hébergé via l’App Store"
+  },
+  "iap_sheet_title": {
+    "message": "Packs de crédit hébergé ponctuels"
+  },
+  "iap_sheet_close": {
+    "message": "Fermer"
+  },
+  "iap_sheet_intro": {
+    "message": "Achat unique via l’Apple App Store, sans renouvellement automatique. Le crédit est lié à votre compte sur iPhone, iPad et Mac."
+  },
+  "iap_pack_99_title": {
+    "message": "Pack Découverte"
+  },
+  "iap_pack_99_capacity": {
+    "message": "~9 200 traductions ou ~2,5 h de transcription cloud"
+  },
+  "iap_pack_once_note": {
+    "message": "Crédit hébergé ponctuel · sans renouvellement"
+  },
+  "iap_pack_499_title": {
+    "message": "Pack Étendu"
+  },
+  "iap_pack_499_capacity": {
+    "message": "~47 000 traductions ou ~14 h de transcription cloud"
+  },
+  "iap_pack_499_note": {
+    "message": "Crédit hébergé ponctuel · capacité ~5×"
+  },
+  "iap_status_verifying": {
+    "message": "Confirmation auprès d’Apple et ajout du crédit en cours…"
+  },
+  "iap_buy_busy": {
+    "message": "Confirmation de l’achat…"
+  },
+  "iap_buy_cta": {
+    "message": "Acheter une fois pour {price} (sans renouvellement)"
+  },
+  "iap_sheet_foot": {
+    "message": "La reconnaissance vocale locale, la synthèse vocale, les moteurs gratuits et les points personnalisés restent gratuits."
+  },
+  "iap_credited_toast": {
+    "message": "Crédit ajouté · limite totale ${limit}"
+  },
+  "iap_err_signin": {
+    "message": "Veuillez d’abord vous connecter afin d’associer le crédit à votre compte."
+  },
+  "iap_err_pending": {
+    "message": "Achat en attente d’approbation Apple. Le crédit sera appliqué automatiquement."
+  },
+  "iap_err_owner": {
+    "message": "Cette transaction Apple est déjà liée à un autre compte."
+  },
+  "iap_err_verify": {
+    "message": "Impossible de vérifier le crédit pour le moment. En cas de débit, la transaction reste protégée et sera revérifiée automatiquement."
   }
 }

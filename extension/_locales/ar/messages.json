@@ -5588,5 +5588,62 @@
   },
   "speaker_enroll_later_btn": {
     "message": "ليس الآن"
+  },
+  "iap_open_sheet_cta": {
+    "message": "شحن الرصيد المستضاف عبر App Store"
+  },
+  "iap_sheet_title": {
+    "message": "باقات رصيد مستضاف لمرة واحدة"
+  },
+  "iap_sheet_close": {
+    "message": "إغلاق"
+  },
+  "iap_sheet_intro": {
+    "message": "شراء لمرة واحدة عبر Apple App Store دون تجديد تلقائي. يرتبط الرصيد بحسابك عبر iPhone وiPad وMac."
+  },
+  "iap_pack_99_title": {
+    "message": "الباقة الخفيفة"
+  },
+  "iap_pack_99_capacity": {
+    "message": "حوالي 9,200 ترجمة أو ~2.5 ساعة نسخ سحابي"
+  },
+  "iap_pack_once_note": {
+    "message": "رصيد لمرة واحدة · لا يتجدد تلقائياً"
+  },
+  "iap_pack_499_title": {
+    "message": "الباقة الممتدة"
+  },
+  "iap_pack_499_capacity": {
+    "message": "حوالي 47,000 ترجمة أو ~14 ساعة نسخ سحابي"
+  },
+  "iap_pack_499_note": {
+    "message": "رصيد لمرة واحدة · سعة ~5 أضعاف"
+  },
+  "iap_status_verifying": {
+    "message": "جارٍ التأكيد مع Apple وإضافة الرصيد…"
+  },
+  "iap_buy_busy": {
+    "message": "جارٍ تأكيد الشراء…"
+  },
+  "iap_buy_cta": {
+    "message": "شراء لمرة واحدة مقابل {price} (دون تجديد تلقائي)"
+  },
+  "iap_sheet_foot": {
+    "message": "تظل ميزات الصوت غير المتصلة ونقاط الترجمة المجانية والمخصصة مجانية بالكامل."
+  },
+  "iap_credited_toast": {
+    "message": "تمت إضافة الرصيد · الحد الإجمالي الآن ${limit}"
+  },
+  "iap_err_signin": {
+    "message": "يرجى تسجيل الدخول أولاً لربط الرصيد بحسابك."
+  },
+  "iap_err_pending": {
+    "message": "عملية الشراء بانتظار موافقة Apple وسيُضاف الرصيد تلقائياً."
+  },
+  "iap_err_owner": {
+    "message": "معاملة Apple هذه مرتبطة بالفعل بحساب آخر."
+  },
+  "iap_err_verify": {
+    "message": "تعذّر التحقق من الرصيد الآن. إذا تم الخصم، فمعاملتك آمنة وسيُعاد التحقق تلقائياً عند عودة الاتصال."
   }
 }

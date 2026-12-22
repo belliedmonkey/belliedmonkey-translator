@@ -5588,5 +5588,62 @@
   },
   "speaker_enroll_later_btn": {
     "message": "나중에"
+  },
+  "iap_open_sheet_cta": {
+    "message": "App Store로 호스팅 크레딧 충전"
+  },
+  "iap_sheet_title": {
+    "message": "일회성 호스팅 크레딧 팩"
+  },
+  "iap_sheet_close": {
+    "message": "닫기"
+  },
+  "iap_sheet_intro": {
+    "message": "Apple App Store 일회성 구매이며 자동 갱신되지 않습니다. 충전한 크레딧은 계정에 연결되어 iPhone, iPad, Mac에서 함께 사용됩니다."
+  },
+  "iap_pack_99_title": {
+    "message": "스타터 팩"
+  },
+  "iap_pack_99_capacity": {
+    "message": "번역 약 9,200회 또는 클라우드 전사 약 2.5시간"
+  },
+  "iap_pack_once_note": {
+    "message": "일회성 호스팅 크레딧 · 자동 갱신 없음"
+  },
+  "iap_pack_499_title": {
+    "message": "대용량 팩"
+  },
+  "iap_pack_499_capacity": {
+    "message": "번역 약 47,000회 또는 클라우드 전사 약 14시간"
+  },
+  "iap_pack_499_note": {
+    "message": "일회성 호스팅 크레딧 · 약 5배 용량"
+  },
+  "iap_status_verifying": {
+    "message": "Apple 거래를 확인하고 크레딧을 반영하는 중입니다(반영 전까지 거래를 종료하지 않습니다)…"
+  },
+  "iap_buy_busy": {
+    "message": "구매 확인 중…"
+  },
+  "iap_buy_cta": {
+    "message": "{price} 일회성 구매(자동 갱신 없음)"
+  },
+  "iap_sheet_foot": {
+    "message": "기기 내 오프라인 음성 인식·읽기, 무료 번역 엔드포인트 및 사용자 지정 엔드포인트는 항상 무료로 유지됩니다."
+  },
+  "iap_credited_toast": {
+    "message": "충전 완료 · 현재 총 한도 ${limit}"
+  },
+  "iap_err_signin": {
+    "message": "구매한 크레딧을 계정에 연결하려면 먼저 로그인하세요."
+  },
+  "iap_err_pending": {
+    "message": "Apple 승인 대기 중입니다. 승인되면 자동으로 반영됩니다."
+  },
+  "iap_err_owner": {
+    "message": "이 Apple 거래는 이미 다른 계정에 연결되어 있습니다. 원래 계정으로 전환해 주세요."
+  },
+  "iap_err_verify": {
+    "message": "지금 크레딧을 확인할 수 없습니다. 결제되었다면 거래는 안전하며 연결 복구 시 자동으로 다시 확인됩니다."
   }
 }

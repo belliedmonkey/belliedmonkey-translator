@@ -52,6 +52,8 @@ import * as LearnGrant from '../shared/grant.js';
 import * as Quota from '../shared/quota.js';
 import GrantCard from '../shared/grant-view.jsx';
 import * as SourcesView from '../shared/sources-view-view.jsx';
+import IapClient from './iap-client.js';
+import IapSheet from './iap-sheet.jsx';
 
 const $ = (id) => document.getElementById(id);
 
@@ -478,6 +480,11 @@ export default function SettingsView() {
   // BEL-424：国际版 Mac 直装 DMG 轻量版本检查状态（与首页横幅共享同一状态源）。
   const [macUpdate, setMacUpdate] = useState(() => MacUpdate.getUpdateState());
   const [macUpdateAuto, setMacUpdateAuto] = useState(() => MacUpdate.isAutoCheckEnabled());
+  const [iapOpen, setIapOpen] = useState(false);
+  const [iapBusy, setIapBusy] = useState(false);
+  const [iapPrices, setIapPrices] = useState({});
+  const [iapError, setIapError] = useState('');
+  const iapCtrlRef = useRef(null);
   useEffect(() => MacUpdate.subscribeUpdateState(setMacUpdate), []);
   const [packRetryCapped, setPackRetryCapped] = useState(() => packRetryShared().hasCappedPack(Date.now()));
   useEffect(() => packRetryShared().subscribe(() => {
@@ -1643,6 +1650,7 @@ export default function SettingsView() {
       replaceKeyTail: () => new Promise((res) => chrome.storage.local.get(['grantTail'], (v) => res((v && v.grantTail) || ''))),
       targetLang: resolvedTarget,
       disabled: typeof settingsModel.storeStatus === 'function' && settingsModel.storeStatus() === 'error',
+      hideKeyLinks: typeof IapClient !== 'undefined' && IapClient.isAppStoreIapChannel({ flavor: typeof Registry !== 'undefined' ? Registry.flavor() : undefined }),
       // BEL-290：setup_apply_* 的归属面 —— 这是 App 设置页。
       surface: 'app_feature',
       onApply: (plan) => applyQuickSetup(plan, session, say),
@@ -1864,8 +1872,8 @@ export default function SettingsView() {
 
 
   // 1.21.2 泰语 Grok BYOK：intl 显示；china 隐藏。Key 只走 AppSecureStore，不写 chrome.storage。
+  // App Store Guideline 3.1.1：不提供跳往第三方申请/购买 API Key 的外链。
   const THAI_GROK_KEY_ACCOUNT = 'thaiGrokSttApiKey';
-  const XAI_KEY_URL = 'https://console.x.ai/';
   let thaiGrokKeyPresent = false;
   let thaiGrokKeyDraft = '';   // 本页未保存的粘贴（不清空前留在 input；不落盘明文到 storage）
 
@@ -2307,12 +2315,6 @@ export default function SettingsView() {
     }
     if ($('thai-grok-key-clear')) {
       $('thai-grok-key-clear').addEventListener('click', () => { clearThaiGrokKey(); });
-    }
-    if ($('thai-grok-key-url')) {
-      $('thai-grok-key-url').addEventListener('click', () => {
-        const hooks = settingsModel.hooks();
-        if (hooks.openExternal) hooks.openExternal(XAI_KEY_URL);
-      });
     }
     $('doc-capture').addEventListener('change', () => { settingsModel.set({ docCapture: $('doc-capture').checked }); });
     // 快速翻译：这一块只在原生回了 quick-caps 时显示（macOS）；AppQuickHost 订阅设置总线，开关一变菜单栏就跟着变。
@@ -2959,7 +2961,74 @@ export default function SettingsView() {
     finally { grantBusy.current = false; }
   }
 
+  const appStoreIap = IapClient.isAppStoreIapChannel({ flavor: Registry.flavor() });
+
+  useEffect(() => {
+    if (!appStoreIap) return undefined;
+    const ctrl = IapClient.createIapController({
+      onProducts: (list) => {
+        const next = {};
+        for (const p of (list || [])) {
+          if (p && p.id && p.displayPrice) next[p.id] = p.displayPrice;
+        }
+        setIapPrices((prev) => Object.assign({}, prev, next));
+      },
+      onCredited: async (res) => {
+        try { await paintGrant(settingsModel.currentSession(), { force: true }); } catch (_) {}
+        try { await paintNow(); } catch (_) {}
+        const msg = tRef.current('iap_credited_toast', '已到账，当前总额度 ${limit}')
+          .replace('{limit}', Number((res && res.limitUsd) || 0).toFixed(2));
+        showToast(msg);
+      },
+    });
+    iapCtrlRef.current = ctrl;
+    ctrl.install();
+    if (settingsModel.currentSession()) ctrl.syncUnfinished();
+    return () => {
+      ctrl.uninstall();
+      if (iapCtrlRef.current === ctrl) iapCtrlRef.current = null;
+    };
+  }, [appStoreIap]);
+
+  function openIapSheet() {
+    if (!appStoreIap) return;
+    setIapError('');
+    setIapOpen(true);
+    if (iapCtrlRef.current) iapCtrlRef.current.loadProducts().catch(() => {});
+  }
+
+  async function handleIapPurchase(productId) {
+    if (iapBusy || !iapCtrlRef.current) return;
+    const session = settingsModel.currentSession();
+    if (!session) {
+      setIapError(t('iap_err_signin', '请先登录账号再购买，以便将额度绑定到你的账号。'));
+      return;
+    }
+    setIapBusy(true);
+    setIapError('');
+    try {
+      const uid = (session.user && session.user.id) || session.userId || '';
+      const res = await iapCtrlRef.current.purchase(productId, uid);
+      if (res && res.ok) {
+        setIapOpen(false);
+      } else if (res && res.cancelled) {
+        setIapError('');
+      } else if (res && res.pending) {
+        setIapError(t('iap_err_pending', '交易等待 Apple 审批中，批准后将自动入账。'));
+      } else if (res && res.code === 'session') {
+        setIapError(t('iap_err_signin', '请先登录账号再购买，以便将额度绑定到你的账号。'));
+      } else if (res && res.code === 'tx_owner_mismatch') {
+        setIapError(t('iap_err_owner', '这笔 Apple 交易已绑定到另一个账号，请切换回原账号。'));
+      } else {
+        setIapError(t('iap_err_verify', '未能完成入账验证。如已扣款，交易不会丢失，网络恢复后会自动重发验单，也可稍后重试。'));
+      }
+    } finally {
+      setIapBusy(false);
+    }
+  }
+
   async function handleGrantCardAction(id) {
+    if (id === 'topup') { openIapSheet(); return; }
     if (id === 'refresh') { await refreshQuota(); return; }
     if (id === 'byo') {
       // BEL-233 r3：先置界面意图，让一键卡在 rAF 滚动之前就挂上；取消时撤回。
@@ -3048,6 +3117,8 @@ export default function SettingsView() {
                 onDetail={openEngine}
                 onRefresh={refreshQuota}
                 onAction={handleGrantCardAction}
+                showTopup={appStoreIap}
+                onTopup={openIapSheet}
                 hidden={!grantVisible}
               />
             ) : null}
@@ -3579,6 +3650,8 @@ export default function SettingsView() {
             withDetailLink={false}
             onRefresh={refreshQuota}
             onAction={handleGrantCardAction}
+            showTopup={appStoreIap}
+            onTopup={openIapSheet}
             hidden={!grantVisible}
           />
         ) : null}
@@ -3965,11 +4038,6 @@ export default function SettingsView() {
               {t('thai_grok_nokey_scope', '只影响泰语识别，不中断整场听译')}
             </p>
             <p className="note" id="thai-grok-local-note">{t('thai_grok_local_note', '密钥只存在本机')}</p>
-            <p className="note">
-              <button id="thai-grok-key-url" type="button" className="link">
-                {t('thai_grok_key_url', '去 xAI 申请 Key')}
-              </button>
-            </p>
           </div>
         </div>
       </div>
@@ -4389,6 +4457,15 @@ export default function SettingsView() {
           </div>
         </div>
       )}
+      <IapSheet
+        open={iapOpen}
+        busy={iapBusy}
+        prices={iapPrices}
+        errorText={iapError}
+        t={t}
+        onClose={() => { if (!iapBusy) setIapOpen(false); }}
+        onPurchase={handleIapPurchase}
+      />
       <SettingsToast message={toastMsg} />
     </section>
   );
