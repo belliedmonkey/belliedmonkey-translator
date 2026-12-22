@@ -1729,7 +1729,7 @@
     "message": "選「管理擴充功能」，把「大肚猴翻譯」打開"
   },
   "ob_ios_3": {
-    "message": "權限選「允許」，網站選「所有網站」"
+    "message": "依需求選擇網站權限：「詢問」（僅限你允許的網站）或「所有網站」"
   },
   "ob_browser_title": {
     "message": "還有兩件事在瀏覽器裡做"
@@ -5424,5 +5424,29 @@
   },
   "tts_pack_preview_btn": {
     "message": "試聽"
+  },
+  "ob_ios_perm_group": {
+    "message": "選擇 Safari 網站權限方式"
+  },
+  "ob_ios_perm_ask_title": {
+    "message": "依網站詢問（推薦）"
+  },
+  "ob_ios_perm_ask_badge": {
+    "message": "隱私優先"
+  },
+  "ob_ios_perm_ask_body": {
+    "message": "僅在你點選允許的網站啟用，不會進入網頁信箱或網路銀行。"
+  },
+  "ob_ios_perm_all_title": {
+    "message": "所有網站"
+  },
+  "ob_ios_perm_all_badge": {
+    "message": "一鍵即譯"
+  },
+  "ob_ios_perm_all_body": {
+    "message": "開啟文章與影片即可使用；未點擊翻譯時保持關閉，不會傳送任何內容。"
+  },
+  "ob_ios_perm_note": {
+    "message": "每頁預設關閉，絕不在背景掃描頁面；若不想看到懸浮按鈕，可隨時在擴充功能設定中關閉「顯示懸浮按鈕」。"
   }
 }

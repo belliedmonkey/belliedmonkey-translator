@@ -308,6 +308,9 @@ Gemini and Meta are measured the same way before their entries ship.
    lightweight `all_frames` probe (`content/media-probe.js`, duration / playing /
    frame `href` only, never page content) so the popup can offer 「在新标签页打开播放器」;
    the probe never starts a session — the subtitle stack stays top-frame-only.
+   *(2026-12-21, BEL-485, user-approved):* `media-probe.js` excludes anti-bot challenge
+   iframes (`"exclude_matches": ["*://challenges.cloudflare.com/*"]` in `manifest.json`)
+   so no isolated script world is created inside Cloudflare Turnstile frames.
    The in-notice offer appears from the **first** failed acquire attempt (inside the
    `⏳ 字幕加载中…` line, ≈ 2.5 s) rather than after six; once acquisition settles the
    line is `字幕不可用` + offer as before. On YouTube the popup action dispatches to
@@ -1177,6 +1180,11 @@ outside nav chrome — see 2026-12-14 amendment below), and text heuristics (Uni
 `looksLikeCode`). **Zero site selectors.** Reddit's inline `SML.load([[…]])` is not
 translated because it lives in a non-rendered / hidden node and looks like code —
 a consequence of the generic rules, true on GitHub/Medium/any SPA alike.
+*(Amended 2026-12-21, BEL-485, user-approved):* Standard third-party anti-bot challenge
+widget containers (`cf-turnstile`, `turnstile`, `h-captcha`, `g-recaptcha`) are pruned
+as excluded subtrees in `isExcludedSubtree()` (alongside `EXCLUDE_TAGS` and `isMathSubtree`)
+so page translation never walks into or mutates embedded human-verification widgets.
+These are generic embedded-widget class names, not per-site rules.
 
 **Inline code is KEPT VERBATIM; block code is excluded.** `pre` and any
 `code`/`kbd`/`samp`/`var` whose computed display is block-level are never

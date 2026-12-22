@@ -1728,7 +1728,7 @@
     "message": "Wähle „Erweiterungen verwalten“ und aktiviere BelliedMonkey Translator"
   },
   "ob_ios_3": {
-    "message": "Berechtigung auf Erlauben, für alle Websites"
+    "message": "Website-Berechtigung wählen: „Fragen“ (pro Website) oder „Alle Websites“"
   },
   "ob_browser_title": {
     "message": "Noch zwei Dinge, im Browser"
@@ -5423,5 +5423,29 @@
   },
   "tts_pack_preview_btn": {
     "message": "Probehören"
+  },
+  "ob_ios_perm_group": {
+    "message": "Safari-Berechtigungsmodus wählen"
+  },
+  "ob_ios_perm_ask_title": {
+    "message": "Pro Website fragen"
+  },
+  "ob_ios_perm_ask_badge": {
+    "message": "Datenschutz"
+  },
+  "ob_ios_perm_ask_body": {
+    "message": "Läuft nur auf freigegebenen Websites — nie in Webmail oder Online-Banking."
+  },
+  "ob_ios_perm_all_title": {
+    "message": "Alle Websites"
+  },
+  "ob_ios_perm_all_badge": {
+    "message": "1-Tipp-Start"
+  },
+  "ob_ios_perm_all_body": {
+    "message": "Auf jedem Artikel oder Video bereit; bleibt aus und sendet nichts, bis Sie tippen."
+  },
+  "ob_ios_perm_note": {
+    "message": "Die Übersetzung ist auf jeder Seite standardmäßig aus und scannt nie im Hintergrund. Der schwebende Knopf lässt sich in den Erweiterungseinstellungen ausblenden."
   }
 }

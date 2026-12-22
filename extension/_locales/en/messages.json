@@ -1728,7 +1728,7 @@
     "message": "Choose “Manage Extensions” and turn on BelliedMonkey Translator"
   },
   "ob_ios_3": {
-    "message": "Set permissions to Allow, for All Websites"
+    "message": "Choose website permission: “Ask” (specific sites only) or “All Websites”"
   },
   "ob_browser_title": {
     "message": "Two more things, in the browser"
@@ -5423,5 +5423,29 @@
   },
   "tts_pack_preview_btn": {
     "message": "Preview"
+  },
+  "ob_ios_perm_group": {
+    "message": "Choose Safari website permission mode"
+  },
+  "ob_ios_perm_ask_title": {
+    "message": "Ask per site"
+  },
+  "ob_ios_perm_ask_badge": {
+    "message": "Privacy-first"
+  },
+  "ob_ios_perm_ask_body": {
+    "message": "Runs only on websites you approve — never injected on webmail or banking."
+  },
+  "ob_ios_perm_all_title": {
+    "message": "All Websites"
+  },
+  "ob_ios_perm_all_badge": {
+    "message": "1-tap reading"
+  },
+  "ob_ios_perm_all_body": {
+    "message": "Ready on any article or video; stays OFF with zero data sent until you tap."
+  },
+  "ob_ios_perm_note": {
+    "message": "Translation starts OFF on every page and never scans in the background. You can hide the floating button anytime in Extension Settings."
   }
 }

@@ -1728,7 +1728,7 @@
     "message": "Escolha “Gerenciar extensões” e ative o BelliedMonkey Translator"
   },
   "ob_ios_3": {
-    "message": "Permissões em Permitir, para todos os sites"
+    "message": "Escolha a permissão de sites: “Perguntar” (por site) ou “Todos os sites”"
   },
   "ob_browser_title": {
     "message": "Mais duas coisas, no navegador"
@@ -5423,5 +5423,29 @@
   },
   "tts_pack_preview_btn": {
     "message": "Ouvir"
+  },
+  "ob_ios_perm_group": {
+    "message": "Escolher o modo de permissão no Safari"
+  },
+  "ob_ios_perm_ask_title": {
+    "message": "Perguntar por site"
+  },
+  "ob_ios_perm_ask_badge": {
+    "message": "Privacidade"
+  },
+  "ob_ios_perm_ask_body": {
+    "message": "Funciona apenas nos sites que você aprovar — nunca aparece em webmail ou bancos."
+  },
+  "ob_ios_perm_all_title": {
+    "message": "Todos os sites"
+  },
+  "ob_ios_perm_all_badge": {
+    "message": "1 toque"
+  },
+  "ob_ios_perm_all_body": {
+    "message": "Pronto em qualquer artigo ou vídeo; fica desativado e não envia nada até você tocar."
+  },
+  "ob_ios_perm_note": {
+    "message": "A tradução começa desativada em todas as páginas e nunca lê nada em segundo plano. Você pode ocultar o botão flutuante nos ajustes da extensão."
   }
 }

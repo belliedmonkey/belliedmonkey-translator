@@ -3077,7 +3077,7 @@ export function bootShell() {
     return [
       { text: t('ob_ios_1', '在 Safari 里点地址栏左边的扩展图标'), art: 'app-art-1' },
       { text: t('ob_ios_2', '选「管理扩展」，把「大肚猴翻译」打开'), art: 'app-art-2' },
-      { text: t('ob_ios_3', '权限选「允许」，网站选「所有网站」'), art: 'app-art-3' },
+      { text: t('ob_ios_3', '按需选择网站权限：「询问」（仅你点允许的网站）或「所有网站」'), art: 'app-art-3', permCard: true },
     ];
   }
 
@@ -3295,11 +3295,79 @@ export function bootShell() {
     }
   }
 
-  // 吃字符串或 {text, art}。`art` 是 index.html 里一个 <template> 的 id —— 插图是
+  // BEL-485（Variant B）：步骤 3 内的双路径 Safari 权限选择卡。渲染在第 3 个 <li> 的
+  // .ob-step-body 内部，不增加 #ob-steps 直接子元素数量（保持 3 个 <li> 门禁不变）。
+  function buildPermCard() {
+    const wrap = document.createElement('div');
+    wrap.className = 'ob-perm-wrap';
+    const group = document.createElement('div');
+    group.className = 'ob-perm-choices';
+    group.setAttribute('role', 'radiogroup');
+    group.setAttribute('aria-label', t('ob_ios_perm_group', '选择 Safari 网站权限方式'));
+
+    const opts = [
+      {
+        id: 'ask',
+        title: t('ob_ios_perm_ask_title', '按网站询问（推荐）'),
+        badge: t('ob_ios_perm_ask_badge', '隐私优先'),
+        desc: t('ob_ios_perm_ask_body', '仅在你点允许的网站启用，绝不进入邮箱网页或网银。'),
+      },
+      {
+        id: 'all',
+        title: t('ob_ios_perm_all_title', '所有网站'),
+        badge: t('ob_ios_perm_all_badge', '一键即译'),
+        desc: t('ob_ios_perm_all_body', '打开文章和视频即可用；未点击翻译时保持关闭，零内容发送。'),
+      },
+    ];
+    let selected = 'ask';
+    const btns = [];
+    const sync = () => {
+      btns.forEach(({ id, btn }) => {
+        const on = id === selected;
+        btn.classList.toggle('is-selected', on);
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+    };
+    opts.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ob-perm-opt';
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('data-perm-mode', opt.id);
+      const head = document.createElement('span');
+      head.className = 'ob-perm-head';
+      const title = document.createElement('span');
+      title.className = 'ob-perm-title';
+      title.textContent = opt.title;
+      const badge = document.createElement('span');
+      badge.className = 'ob-perm-badge';
+      badge.textContent = opt.badge;
+      head.append(title, badge);
+      const desc = document.createElement('span');
+      desc.className = 'ob-perm-desc';
+      desc.textContent = opt.desc;
+      btn.append(head, desc);
+      btn.addEventListener('click', () => { selected = opt.id; sync(); });
+      btns.push({ id: opt.id, btn });
+      group.append(btn);
+    });
+    sync();
+
+    const note = document.createElement('p');
+    note.className = 'ob-perm-note';
+    note.textContent = t(
+      'ob_ios_perm_note',
+      '每页默认关闭，不会在后台扫描内容；如不想看到悬浮按钮，可随时在扩展设置中关闭「显示悬浮按钮」。',
+    );
+    wrap.append(group, note);
+    return wrap;
+  }
+
+  // 吃字符串或 {text, art, permCard}。`art` 是 index.html 里一个 <template> 的 id —— 插图是
   // 图形不是文案，里面一个要翻译的字都没有，所以克隆一份就行，不必进 i18n。
   //
-  // ⚠️ #ob-steps 必须恰好三个直接子元素（verify-app-bundle.js 的断言）。图画在 <li>
-  // 内部，不要因为想加一张图就多一个兄弟节点。
+  // ⚠️ #ob-steps 必须恰好三个直接子元素（verify-app-bundle.js 的断言）。图与选择卡都画在 <li>
+  // 内部，不要因为想加一张图或卡片就多一个兄弟节点。
   function obSteps(lines, container) {
     const ol = container || $('ob-steps');
     if (!ol) return;
@@ -3314,6 +3382,7 @@ export function bootShell() {
       body.append(sp);
       const tpl = item.art && $(item.art);
       if (tpl && tpl.content) body.append(tpl.content.cloneNode(true));
+      if (item.permCard) body.append(buildPermCard());
       li.append(b, body); ol.append(li);
     });
     ol.hidden = false;

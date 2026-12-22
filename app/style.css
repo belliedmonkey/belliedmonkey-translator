@@ -638,6 +638,43 @@ button.danger { background: none; color: var(--danger); border: 1.5px solid curr
   background: var(--accent-track); color: var(--accent-deep);
   font-size: 0.8rem; display: flex; align-items: center; justify-content: center;
 }
+/* BEL-485（Variant B）：步骤 3 内的双路径 Safari 权限选择卡。
+   三形态统一走 720px 断点；触控态 ≥44pt 命中区且零 hover 依赖。 */
+.ob-perm-wrap { display: flex; flex-direction: column; gap: 8px; }
+.ob-perm-choices { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.ob-perm-opt {
+  appearance: none; -webkit-appearance: none;
+  width: 100%; min-height: 44px; padding: 10px 12px;
+  text-align: start; font: inherit; color: var(--fg);
+  background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px;
+  display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+}
+.ob-perm-opt.is-selected {
+  border-color: var(--accent); background: var(--section-bg);
+}
+.ob-perm-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; width: 100%;
+}
+.ob-perm-title { font-weight: 600; font-size: 0.9rem; color: var(--fg); }
+.ob-perm-badge {
+  flex: none; font-size: 0.72rem; font-weight: 600; line-height: 1.2;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--sage-light); color: var(--sage-text);
+}
+.ob-perm-desc { font-size: 0.82rem; line-height: 1.4; color: var(--dim); }
+.ob-perm-note {
+  margin: 0; padding: 8px 10px; border-radius: 8px;
+  background: var(--sage-light); color: var(--fg);
+  border-inline-start: 3px solid var(--sage-strong);
+  font-size: 0.82rem; line-height: 1.45;
+}
+@media (min-width: 720px) {
+  .ob-perm-choices { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 720px) and (hover: hover) and (pointer: fine) {
+  .ob-perm-opt:hover { border-color: var(--accent); }
+}
 /* 第一屏的引擎名（画布板 B2）。只是一行「有哪些牌子」的提示，不可点 ——
    真正的选择在第 2 屏，这里点一下什么都不发生才是对的。 */
 .ob-chips { display: flex; flex-wrap: wrap; gap: 8px; }

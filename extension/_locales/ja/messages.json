@@ -1728,7 +1728,7 @@
     "message": "「機能拡張を管理」を選び、大肚猴翻訳をオンにする"
   },
   "ob_ios_3": {
-    "message": "権限は「許可」、対象は「すべての Web サイト」"
+    "message": "Webサイトの権限を選択：「確認」（許可したサイトのみ）または「すべてのWebサイト」"
   },
   "ob_browser_title": {
     "message": "ブラウザ側であと 2 つ"
@@ -5423,5 +5423,29 @@
   },
   "tts_pack_preview_btn": {
     "message": "試聴"
+  },
+  "ob_ios_perm_group": {
+    "message": "Safari の Webサイト権限モードを選択"
+  },
+  "ob_ios_perm_ask_title": {
+    "message": "サイトごとに確認（推奨）"
+  },
+  "ob_ios_perm_ask_badge": {
+    "message": "プライバシー優先"
+  },
+  "ob_ios_perm_ask_body": {
+    "message": "許可したサイトでのみ動作し、Webメールや銀行ページには入りません。"
+  },
+  "ob_ios_perm_all_title": {
+    "message": "すべてのWebサイト"
+  },
+  "ob_ios_perm_all_badge": {
+    "message": "ワンタップ翻訳"
+  },
+  "ob_ios_perm_all_body": {
+    "message": "記事や動画ですぐ使えます。タップするまで常にオフでデータは送信されません。"
+  },
+  "ob_ios_perm_note": {
+    "message": "すべてのページで翻訳は初期状態オフで、バックグラウンド監視はしません。フローティングボタンは拡張機能の設定でいつでも非表示にできます。"
   }
 }

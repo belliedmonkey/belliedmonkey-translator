@@ -1728,7 +1728,7 @@
     "message": "Choisissez « Gérer les extensions » et activez BelliedMonkey Translator"
   },
   "ob_ios_3": {
-    "message": "Permissions sur Autoriser, pour tous les sites"
+    "message": "Choisissez l’autorisation : « Demander » (par site) ou « Tous les sites web »"
   },
   "ob_browser_title": {
     "message": "Deux choses encore, dans le navigateur"
@@ -5423,5 +5423,29 @@
   },
   "tts_pack_preview_btn": {
     "message": "Écouter"
+  },
+  "ob_ios_perm_group": {
+    "message": "Choisir le mode d’autorisation Safari"
+  },
+  "ob_ios_perm_ask_title": {
+    "message": "Demander par site"
+  },
+  "ob_ios_perm_ask_badge": {
+    "message": "Confidentialité"
+  },
+  "ob_ios_perm_ask_body": {
+    "message": "Actif uniquement sur les sites approuvés — jamais sur votre messagerie web ou banque."
+  },
+  "ob_ios_perm_all_title": {
+    "message": "Tous les sites web"
+  },
+  "ob_ios_perm_all_badge": {
+    "message": "En un geste"
+  },
+  "ob_ios_perm_all_body": {
+    "message": "Prêt sur tout article ou vidéo ; reste désactivé sans aucun envoi tant que vous n’appuyez pas."
+  },
+  "ob_ios_perm_note": {
+    "message": "La traduction démarre désactivée sur chaque page et ne scanne jamais en arrière-plan. Vous pouvez masquer le bouton flottant dans les réglages de l’extension."
   }
 }
