@@ -309,6 +309,20 @@ const PLAN = [
     screenshots: { APP_DESKTOP: frames(ORDER_MAC, (i) => g(`en-mac-${i}.png`)) },
     previews: {},
   },
+  // BEL-493（2026-12-22）：补齐泰语（th）商店文案（客户端与泰语 STT 已就绪，零泰语商店页时已有自然下载），先复用英文截图。
+  {
+    id: 'global-ios-th', bundleId: 'com.belliedmonkeytranslator', platform: 'IOS', locale: 'th',
+    screenshots: {
+      APP_IPHONE_65: frames(ORDER_APP_GLOBAL, (i) => g(`en-iphone-${i}.png`)),
+      APP_IPAD_PRO_3GEN_129: frames(ORDER_APP_GLOBAL, (i) => g(`en-ipad-${i}.png`)),
+    },
+    previews: {},
+  },
+  {
+    id: 'global-mac-th', bundleId: 'com.belliedmonkeytranslator', platform: 'MAC_OS', locale: 'th',
+    screenshots: { APP_DESKTOP: frames(ORDER_MAC, (i) => g(`en-mac-${i}.png`)) },
+    previews: {},
+  },
   {
     id: 'global-ios-zhhant', bundleId: 'com.belliedmonkeytranslator', platform: 'IOS', locale: 'zh-Hant',
     screenshots: {
