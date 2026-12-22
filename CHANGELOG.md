@@ -3,6 +3,21 @@
 > **生成的文件，不要手改。** 来源是 `store-assets/release-notes-*.md`（App Store「新功能」栏的唯一真源）；
 > 改内容请改那里，然后跑 `node scripts/gen-changelog.js`。日期是该版发布说明首次进仓库的那天。
 
+## 1.25.0 — 2026-12-22
+
+- ```
+- Pure self-hosted on-device speech stack: removed Apple SpeechAnalyzer and the 5-language cap, switching to hardware-tiered offline ASR (SenseVoice v5.1, 12-language Whisper-small v3.1, and high-RAM tiers down to iOS 16.4 / macOS 13.3), plus on-device GTCRN noise suppression, 12+1-language punctuation restoration, and opt-in local self-voice suppression (voiceprint stays strictly on device). Live interpretation continues to be refined.
+- Layered offline voices: uses Apple native voices by default with a one-tap voice quality upgrade card; adds lightweight Kokoro K4b (
+
+<details><summary>中文</summary>
+
+- 自托管端侧语音栈全面换代：移除 Apple SpeechAnalyzer 与 5 语名额限制，全面切换为按硬件分档的自托管离线识别（SenseVoice v5.1、Whisper-small 12 语 v3.1 及高内存旗舰档，支持 iOS 16.4 / macOS 13.3 及以上），新增端侧 GTCRN 降噪、12+1 语智能标点恢复，以及可选的端侧「过滤自声」说话人分离（声纹纯本地存放、不上传）；听译仍在持续打磨。
+- 离线朗读分层升级：默认使用苹果系统原生音色并提供一键音质升级卡片，推出低内存 Kokoro K4b 中英离线神经语音、德/法/西/意/葡/俄 6 门欧语离线 Piper 语音包，以及 Apple 芯片 Mac（16 GB 内存、macOS 14+）可选隔离式 Qwen3-TTS 0.6B 旗舰插件。
+- 端侧文档版面分析与 M-01 语块学习：上线端侧版面引擎，改善多栏 PDF、表格与页眉页脚的原文译文对齐；复习页新增语块双视图、0.8 倍慢速跟读、单句循环、播客来源及纯本地微输出练习。
+- 引导与可靠性修复：重构 Safari 扩展双路径权限卡片并加固验证流程，补齐旧版升级自带密钥漂移自愈与前置诊断，改为非阻塞首页内联提示，并加固遥测队列串行去重。
+
+</details>
+
 ## 1.24.0 — 2026-12-19
 
 - ```
@@ -56,7 +71,7 @@
 
 </details>
 
-## 1.19.0 — 2026-10-03
+## 1.19.0 — 2026-09-30
 
 - App (iPhone / iPad / Mac) · New: First launch is now three steps — sign in, download the two speech packs to this device, then onboarding. Those packs used to download the first time you needed them, which meant a failure landed exactly when you had started using the app; now it happens at the door, with progress and a retry.
 - App (iPhone / iPad / Mac) · Changed: The app now requires signing in before it can be used — the engine arrives with your account and the two speech packs have to live on this device, so signing in is what "set up" means. The browser extension is unaffected: it still works signed-out with your own key.
@@ -82,7 +97,7 @@
 
 </details>
 
-## 1.18.0 — 2026-10-03
+## 1.18.0 — 2026-09-30
 
 - Browser extension · Fixed: When a YouTube transcript can't be fetched, the extension no longer retries the same request over and over — repeated requests are exactly what triggers YouTube's transcript blocking, which takes down even the native captions that still worked. At most 3 requests per video now, with a clear "subtitles unavailable" instead of a broken pipeline.
 - App & browser extension · Fixed: When the network keeps timing out, translation stops by itself after 5 consecutive timeouts instead of retrying forever — tap "Retry" to resume. No more endless spinning.
@@ -102,7 +117,7 @@
 
 </details>
 
-## 1.17.0 — 2026-10-03
+## 1.17.0 — 2026-09-30
 
 - App & browser extension · Improved: The line under translations no longer asks for a store rating. It now reads "Review the sentences you read today →" and takes you straight back to review — and it only appears after you have really used it a few days running, at most once a day.
 - App (iPhone / iPad / Mac) · Improved: Rating requests now happen at moments you actually got something — a review group finished, a live-translation or live-subtitle session that captured sentences, quick translations that came in handy, new sentences in the system-translation inbox — asked by the system's own prompt, never a custom popup.
@@ -128,7 +143,7 @@
 
 </details>
 
-## 1.16.0 — 2026-09-28
+## 1.16.0 — 2026-09-24
 
 - App (iPhone / iPad / Mac) & browser extension · New: Review now counts showing up — five cards make a group, finishing one is a real stopping point, and days with nothing due still count. You can see how many days in a row you have come back.
 - App (iPhone / iPad / Mac) · Improved: The first screen says one thing — you pick the model that translates. If you only want web page translation, there is a direct path right there.
@@ -146,7 +161,7 @@
 
 </details>
 
-## 1.15.0 — 2026-09-28
+## 1.15.0 — 2026-09-22
 
 - App (iPhone / iPad / Mac) · New: A shorter first-run guide — sign-in moves up to the second screen, signing in sets up free credit automatically, then you translate and hear a sentence right there; turning on the browser extension comes last.
 - App (iPhone / iPad / Mac) · New: “Set this up later” now means later, not never — next time, a “Finish setting up” card on the home screen picks up where you left off.
@@ -164,7 +179,7 @@
 
 </details>
 
-## 1.14.0 — 2026-09-28
+## 1.14.0 — 2026-09-21
 
 - iPhone / iPad · New: System translation — select text in any app, tap “Translate,” and it goes to the engine you configured, never through our servers. First choose BelliedMonkey in Settings › Apps › Translate › Default Translate App. Requires iOS 18.4 or later.
 - iPhone / iPad · New: A card on the home screen walks you through making BelliedMonkey your default translate app.
@@ -182,7 +197,7 @@
 
 </details>
 
-## 1.13.1 — 2026-09-28
+## 1.13.1 — 2026-09-19
 
 - Fixed: turning on subtitle translation before a YouTube video starts playing no longer gets stuck on “Subtitles unavailable”; subtitles appear normally once playback begins.
 
@@ -192,7 +207,7 @@
 
 </details>
 
-## 1.13.0 — 2026-09-28
+## 1.13.0 — 2026-09-19
 
 - New: Quick Translate (Mac) — select text in any app and press ⌃⌥T, use the right-click Services menu, or type; for text you can’t select, drag a box on screen (⌃⌥S). The translation appears in a small panel by the pointer without taking focus. On-screen text is recognised on your Mac and the screenshot is not saved. Shortcuts are configurable; it lives in the menu bar and can be turned off.
 - New: “Translate into” setting — choose the target language in the app; document translation and other features use it. It follows the interface language by default.
@@ -206,7 +221,7 @@
 
 </details>
 
-## 1.12.1 — 2026-09-28
+## 1.12.1 — 2026-09-18
 
 - On-device speech: the offline model's download address is now served by our server, with a backup address used automatically when the default is unreachable.
 - Conversation · live interpreter: the first words of English sentences are no longer dropped; starting again right after ending no longer occasionally stalls.
@@ -220,7 +235,7 @@
 
 </details>
 
-## 1.12.0 — 2026-09-28
+## 1.12.0 — 2026-09-17
 
 - Settings reorganized into four sections by purpose: Engines & keys · Features · Account & data · About. Each feature now shows which engines it depends on and whether they are set up, with a one-tap jump to fix it.
 - Conversation · live interpreter and Live Subtitles now always use on-device recognition, so audio never leaves your device. These two need iOS 26 / macOS 26.
@@ -236,7 +251,7 @@
 
 </details>
 
-## 1.11.0 — 2026-09-28
+## 1.11.0 — 2026-09-15
 
 - Live Subtitles: bilingual subtitles for whatever your device is playing. On Mac, a floating subtitle bar over any app and full-screen video (macOS 14.4 or later); on iPhone, a picture-in-picture window over any app.
 - Conversation · live interpreter: on iOS 26 and macOS 26 you can choose on-device transcription and speech, so the audio stays on your device.
@@ -252,7 +267,7 @@
 
 </details>
 
-## 1.10.0 — 2026-09-28
+## 1.10.0 — 2026-09-11
 
 - New "Document translation": upload a PDF, Word (.docx), plain text, or an image and read it page by page, original and translation side by side. Only the page you open is translated, with bounded concurrency — never the whole document at once, never the whole budget at once.
 - Scans and images are recognized by the multimodal engine you configured, then translated.
@@ -266,7 +281,7 @@
 
 </details>
 
-## 1.9.2 — 2026-09-28
+## 1.9.2 — 2026-09-11
 
 - The popup now has a "Live transcription + translation" row that starts with one tap whenever the page has a video or audio element (players inside web components included); when the player lives in an embedded frame it says so and offers a way in. The in-overlay entry no longer waits 15 seconds.
 - On Safari, starting from the popup shows a "Tap to start" button on the page — one more tap and capture begins (Safari only captures audio after a tap on the page itself).
@@ -280,7 +295,7 @@
 
 </details>
 
-## 1.9.1 — 2026-09-28
+## 1.9.1 — 2026-09-11
 
 - When a provider rejects your API key (401/403), translation now stops right away and tells you on the page to check that key in Settings — no more failing paragraph by paragraph.
 - The app's home screen now guides you to turn on the Safari extension: three illustrated steps, a one-tap jump to the check page, and an “I've turned it on” button to dismiss.
@@ -296,7 +311,7 @@
 
 </details>
 
-## 1.9.0 — 2026-09-28
+## 1.9.0 — 2026-09-10
 
 - New free allowance: sign in to claim a small allowance we provide — enough to translate a few hundred pages, usable for translation, read-aloud, and transcription. When it runs out, add your own API key or join the community. Prefer not to sign in? Nothing changes — bring your own key or use the free Google engine.
 - Fix: on the setup screen, tapping “Continue” right after pasting a key could drop the key in some cases; it now saves it before moving on.
@@ -310,7 +325,7 @@
 
 </details>
 
-## 1.8.0 — 2026-09-28
+## 1.8.0 — 2026-09-07
 
 - Two new things:
 - Podcasts and videos with no subtitles can now get bilingual subtitles. Tap "AI transcript subtitles" where it says subtitles are unavailable, and the audio goes to the transcription engine you configured (live streams show word-by-word on the video, with a full-sentence history beside it).
@@ -328,7 +343,7 @@
 
 </details>
 
-## 1.7.18 — 2026-09-28
+## 1.7.18 — 2026-09-07
 
 - Three fixes:
 - In the app, once you set up a speech engine, Podcast Mode and the card's "Listen" button now appear right away — no relaunch needed.
@@ -346,7 +361,7 @@
 
 </details>
 
-## 1.7.17 — 2026-09-28
+## 1.7.17 — 2026-09-06
 
 - Fix: in the app's Settings, "One key sets up all three" lost the API key — and the three
 - test rows — the moment you tapped the button. The key now stays put and each test reports
@@ -364,7 +379,7 @@
 
 </details>
 
-## 1.7.16 — 2026-09-28
+## 1.7.16 — 2026-09-05
 
 - Sign-in, redesigned: Apple and Google one-tap sign-in sit at the top; email is folded into
 - a single line and expands only when you need it. The code step now replaces the form
@@ -388,7 +403,7 @@
 
 </details>
 
-## 1.7.14 — 2026-09-28
+## 1.7.14 — 2026-09-05
 
 - Settings in the app now match the browser extension.
 - The Quick / Detailed split is in the app. One key used to configure translation,
@@ -420,7 +435,7 @@
 
 </details>
 
-## 1.7.12 — 2026-09-28
+## 1.7.12 — 2026-09-03
 
 - The big one: **no password to remember, no code to wait for.**
 - Sign in with Apple or Google, in one tap. Until now the only way in was an emailed
@@ -451,7 +466,7 @@
 
 </details>
 
-## 1.7.5 — 2026-09-28
+## 1.7.5 — 2026-09-03
 
 - This release finally connects the whole path: set it up, translate a page, keep what you read.
 - Rebuilt first-run setup. One API key now configures translation, read-aloud and
@@ -484,7 +499,7 @@
 
 </details>
 
-## 1.6.8 — 2026-09-28
+## 1.6.8 — 2026-08-29
 
 - The first launch now walks you through actually getting translation working: pick
 - your languages, set up an engine, enable the Safari extension, then translate a
@@ -514,7 +529,7 @@
 
 </details>
 
-## 1.6.7 — 2026-09-28
+## 1.6.7 — 2026-08-26
 
 - Podcast mode now works like a music app:
 - Playback keeps going when you leave the app, lock the phone, or switch away —
@@ -549,7 +564,7 @@
 
 </details>
 
-## 1.6.6 — 2026-09-28
+## 1.6.6 — 2026-08-24
 
 - Fixed: on React-rendered sites such as Substack, turning translation on made text
 - impossible to select and hyperlinks impossible to open.
@@ -582,7 +597,7 @@
 
 </details>
 
-## 1.6.5 — 2026-09-28
+## 1.6.5 — 2026-08-23
 
 - Podcast mode can now be taken offline. Tap Preload before you set out and the speech,
 - sentence notes and translations for today's deck are downloaded to your device, so a
@@ -612,7 +627,7 @@
 
 </details>
 
-## 1.6.4 — 2026-09-28
+## 1.6.4 — 2026-08-22
 
 - Reasoning models now translate long passages reliably. Some of them used to return a
 - successful response with no text in it — the paragraph just stayed blank, with no error
@@ -637,7 +652,7 @@
 
 </details>
 
-## 1.5.3 — 2026-09-28
+## 1.5.3 — 2026-08-19
 
 - Custom endpoints are now used exactly as you type them, with no exceptions. Failed
 - requests quote the server's own explanation instead of a generic message, and the
@@ -654,7 +669,7 @@
 
 </details>
 
-## 1.5.1 — 2026-09-28
+## 1.5.1 — 2026-08-15
 
 - 1.5.1 — Meet the BelliedMonkey
 - A full visual redesign:
@@ -674,7 +689,7 @@
 
 </details>
 
-## 1.5.0 — 2026-09-28
+## 1.5.0 — 2026-08-13
 
 - 1.5.0 — Listen, speak, read, write: every sentence, every skill
 - The learning module now trains all four skills:
