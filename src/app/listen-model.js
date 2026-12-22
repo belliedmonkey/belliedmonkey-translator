@@ -384,6 +384,9 @@ const listenModel = (() => {
           lidTrace: s.lidTrace === true,
           lidRewriteFix: s.lidRewriteFix !== false,   // 轻量修正（L-16 关掉做方向核实）
           thaiGrokStt: s.thaiGrokStt === true,   // 产品 BYOK 开关（schema 默认 false）
+          // BEL-474：端侧低音量说话人声纹分离与本机自声抑制（默认关闭，易失 RAM 聚类）。
+          listenSpeakerSep: s.listenSpeakerSep === true,
+          listenSelfSuppress: s.listenSelfSuppress === true,
           otherLang,
           lang: otherLang,   // 对方说的语言 = 「对方的语言」选择（进语料时的 lang）
           langs: Array.isArray(rules.langs) && rules.langs.length ? rules.langs : null,
@@ -1251,6 +1254,7 @@ const listenModel = (() => {
       const row = C.addFinal(session, item.source, now(), cfg, Object.assign({}, routeDeps, { who, pinned }));
       if (!row) continue;
       stampAsr(row, meta && meta.asr);
+      stampSpeaker(row, (meta && meta.speakerId) || (base ? lastSpeakerByBase[base] : ''));
       row.lat = { final: now(), engine: 'device', seg: 'model', pass: meta.ms != null ? meta.ms : 0,
         segFeedAt: meta.feedAt || 0, segSentAt: meta.sentAt || 0, segEmitAt: now() };
       row.tr = item.translation || ''; row.trErr = !row.tr; row.trBusy = false; row.trTemp = false;
@@ -1278,6 +1282,7 @@ const listenModel = (() => {
     const row = C.addFinal(session, text, now(), cfg, Object.assign({}, routeDeps, { who, pinned }));
     if (!row) return;
     stampAsr(row, meta && meta.asr);
+    stampSpeaker(row, (meta && meta.speakerId) || (base ? lastSpeakerByBase[base] : ''));
     row.lat = { final: now(), engine: 'device', seg: 'fallback' };
     row.srcLocale = (meta && meta.locale) || '';
     row.raw = row.text;   // 原句上屏，修正稿回来换正体 —— 与旧路 onFinal 的本机分支同形
@@ -1926,6 +1931,7 @@ const listenModel = (() => {
       }
       warmSmartTurn();
       warmDenoise();
+      warmPunct();
       if (!prep.assets.lid) {
         const lm = lidModel();
         if (lm && NativeSpeech.ensureLid) {
@@ -2172,6 +2178,13 @@ const listenModel = (() => {
     if ('rescued' in o) extra.rescued = !!o.rescued;
     if ('force' in o) extra.force = !!o.force;
     const feedOpts = C.asrOptsFromFinal(o, extra);
+    const feedBase = C.baseCode(locale);
+    if (typeof o.speakerId === 'string' && o.speakerId.indexOf('spk_') === 0 && diarizationActive()) {
+      feedOpts.speakerId = o.speakerId;
+      if (feedBase) lastSpeakerByBase[feedBase] = o.speakerId;
+    } else if (feedBase) {
+      delete lastSpeakerByBase[feedBase];
+    }
     if (seg && segRoute === 'model' && !segDegrade && mode === 'conv' && sock) seg.feed(locale, text, feedOpts);
     else if (cutter) cutter.add(locale, text, feedOpts);
     refreshPartial();
@@ -2198,6 +2211,7 @@ const listenModel = (() => {
     const m = meta || {};
     const feedOpts = C.asrOptsFromFinal(m, { waited: true, rescued: !!m.rescued });
     if (typeof m.conf === 'number') feedOpts.conf = m.conf;
+    if (typeof m.speakerId === 'string' && m.speakerId) feedOpts.speakerId = m.speakerId;
     feedRecognized(locale, text, feedOpts);
     refreshPartial();
   }
@@ -2410,6 +2424,175 @@ const listenModel = (() => {
       }
     })();
   }
+  // ── BEL-472：端侧 12+1 语零改写标点切分器 v2（§2.4 Rule 15 + §2.9 Rule 5）────
+  // D2 硬件分档：high_spec / desktop_pro 默认启用；内存告警逐出或零改写自检失败时静默回落 streamCutter。
+  let punctWarmStarted = false;
+  let punctReady = false;
+  let punctTierAllowed = false;
+  let punctSessionActive = false;
+  function punctModel() {
+    try {
+      if (typeof mtDevicePunctFor !== 'function') return null;
+      return mtDevicePunctFor(Registry.flavor() || 'global');
+    } catch (_) { return null; }
+  }
+  function resolvePunctTierAllowed() {
+    try {
+      if (typeof NativeSpeech === 'undefined' || !NativeSpeech) return false;
+      const caps = typeof NativeSpeech.hwCapsResult === 'function' ? NativeSpeech.hwCapsResult() : null;
+      const tier = (caps && caps.tier) || (isMacHost() ? 'desktop_pro' : 'standard');
+      if (typeof NativeSpeech.punctDefaultEnabledForTier === 'function') {
+        return !!NativeSpeech.punctDefaultEnabledForTier(tier);
+      }
+      return tier === 'high_spec' || tier === 'desktop_pro';
+    } catch (_) { return false; }
+  }
+  function warmPunct() {
+    if (punctWarmStarted) return;
+    const pm = punctModel();
+    if (!pm || !pm.hostedReady || typeof NativeSpeech === 'undefined' || !NativeSpeech || !NativeSpeech.punctProbe) return;
+    punctTierAllowed = resolvePunctTierAllowed();
+    punctWarmStarted = true;
+    (async () => {
+      try {
+        const pr = await NativeSpeech.punctProbe(pm);
+        if (pr && pr.ok) { punctReady = true; return; }
+        if (!punctTierAllowed || !NativeSpeech.ensurePunct) return;
+        if (typeof ModelSources !== 'undefined' && ModelSources && typeof ModelSources.run === 'function') {
+          await ModelSources.run([pm], Registry.flavor() || 'global', (spec) => NativeSpeech.ensurePunct(spec[0]));
+        } else {
+          await NativeSpeech.ensurePunct(pm);
+        }
+        const pr2 = await NativeSpeech.punctProbe(pm);
+        punctReady = !!(pr2 && pr2.ok);
+      } catch (_) {
+        // 失败不阻塞听译；静默回落 streamCutter。
+        punctReady = false;
+        punctWarmStarted = false;
+      }
+    })();
+  }
+
+  // ── BEL-474：端侧低音量说话人声纹分离与本机自声抑制（CAM++ v2 · §2.4 Rule 16 · B+）──
+  let speakerReady = false;
+  let speakerHasSelf = false;
+  let speakerEvicted = false;
+  let sessionSelfSuppress = false;
+  let lastSpeakerByBase = {};
+  function speakerModel() {
+    try {
+      if (typeof mtDeviceSpeakerFor !== 'function') return null;
+      return mtDeviceSpeakerFor(Registry.flavor() || 'global');
+    } catch (_) { return null; }
+  }
+  function applySpeakerStateSnap(st) {
+    if (!st || typeof st !== 'object') return;
+    speakerHasSelf = !!st.hasSelf;
+    if (st.state === 'evicted' || st.reason === 'memory') {
+      speakerEvicted = true;
+      speakerReady = false;
+    } else if (st.ok) {
+      speakerEvicted = false;
+      speakerReady = true;
+    } else {
+      speakerReady = false;
+    }
+    try { canvas.view('speaker'); canvas.view('history'); } catch (_) {}
+  }
+  function diarizationActive() {
+    return !!(cfg && cfg.listenSpeakerSep && speakerReady && !speakerEvicted);
+  }
+  function selfSuppressActive() {
+    return !!(diarizationActive() && sessionSelfSuppress && speakerHasSelf);
+  }
+  function stampSpeaker(row, spkId) {
+    if (!row || !diarizationActive()) return;
+    const id = String(spkId || '');
+    if (id.indexOf('spk_') === 0) row.speakerId = id;
+  }
+  function syncSpeakerBridge(c) {
+    const useCfg = c || cfg;
+    const enabled = !!(useCfg && useCfg.listenSpeakerSep);
+    sessionSelfSuppress = !!(useCfg && useCfg.listenSelfSuppress);
+    if (typeof NativeSpeech === 'undefined' || !NativeSpeech || !NativeSpeech.available || !NativeSpeech.available()) {
+      speakerReady = false;
+      return;
+    }
+    const sm = speakerModel();
+    if (!enabled) {
+      speakerEvicted = false;
+      try { if (NativeSpeech.speakerConfigure) NativeSpeech.speakerConfigure({ enabled: false, selfSuppression: false }); } catch (_) {}
+      canvas.view('speaker');
+      return;
+    }
+    (async () => {
+      try {
+        if (sm && NativeSpeech.speakerProbe) {
+          const pr = await NativeSpeech.speakerProbe(sm);
+          applySpeakerStateSnap(pr);
+          if (NativeSpeech.speakerConfigure) {
+            NativeSpeech.speakerConfigure({
+              enabled: !!(pr && pr.ok),
+              selfSuppression: !!(pr && pr.ok && sessionSelfSuppress && pr.hasSelf),
+            });
+          }
+        }
+      } catch (_) {}
+    })();
+  }
+  function reloadSpeaker() {
+    const sm = speakerModel();
+    if (!sm || typeof NativeSpeech === 'undefined' || !NativeSpeech || !NativeSpeech.speakerProbe) return;
+    speakerEvicted = false;
+    (async () => {
+      try {
+        const pr = await NativeSpeech.speakerProbe(sm);
+        applySpeakerStateSnap(pr);
+        if (pr && pr.ok && NativeSpeech.speakerConfigure) {
+          NativeSpeech.speakerConfigure({
+            enabled: !!(cfg && cfg.listenSpeakerSep),
+            selfSuppression: !!(cfg && cfg.listenSpeakerSep && sessionSelfSuppress && pr.hasSelf),
+          });
+        }
+      } catch (_) {}
+    })();
+  }
+  function setSelfSuppress(on) {
+    sessionSelfSuppress = !!on;
+    if (cfg) cfg.listenSelfSuppress = sessionSelfSuppress;
+    try { chrome.storage.local.set({ listenSelfSuppress: sessionSelfSuppress }); } catch (_) {}
+    try {
+      if (typeof NativeSpeech !== 'undefined' && NativeSpeech && NativeSpeech.speakerConfigure) {
+        NativeSpeech.speakerConfigure({
+          enabled: !!(cfg && cfg.listenSpeakerSep && speakerReady && !speakerEvicted),
+          selfSuppression: !!(cfg && cfg.listenSpeakerSep && sessionSelfSuppress && speakerHasSelf && speakerReady && !speakerEvicted),
+        });
+      }
+    } catch (_) {}
+    canvas.view('speaker');
+  }
+  function restoreSuppressedRow(row) {
+    if (!row || !row.selfSuppressed) return;
+    row.selfSuppressed = false;
+    row.speakerRestored = true;
+    canvas.view('history');
+    retranslate(row, false);
+  }
+  function speakerView() {
+    const enabled = !!(cfg && cfg.listenSpeakerSep);
+    const ready = !!(enabled && speakerReady && !speakerEvicted);
+    return {
+      enabled,
+      ready,
+      hasSelf: speakerHasSelf,
+      evicted: !!(enabled && speakerEvicted),
+      selfSuppress: !!sessionSelfSuppress,
+      quickToggleShown: !!(ready && speakerHasSelf),
+      pillLabel: t('listen_self_suppress_pill', '过滤自声'),
+      evictedText: t('speaker_evicted_listen', '内存吃紧：声纹标签已自动让位，听译照常进行'),
+      reloadLabel: t('speaker_evicted_reload', '恢复'),
+    };
+  }
   // SenseVoice 清单（BEL-19 E1）；只在 Debug 臂 e1_b1 时随 stt-start 下发。
   function senseVoiceModel() {
     try {
@@ -2509,10 +2692,128 @@ const listenModel = (() => {
     }
     const grokRoute = !!(nativeLocales && thaiLocale);
     const me = C.toLocale(cfg.myLang);
-    const cut = C.makeStreamCutter((locale, sent, info) => {
+    const rawCut = C.makeStreamCutter((locale, sent, info) => {
       if (myGen !== gen || cutter !== cut || !sock) return;
-      onFinal(sent, { who: locale === me ? 'me' : 'them', locale, asr: info && info.asr });
+      const base = C.baseCode(locale);
+      const spkId = (info && info.speakerId) || (base ? lastSpeakerByBase[base] : '');
+      onFinal(sent, { who: locale === me ? 'me' : 'them', locale, asr: info && info.asr, speakerId: spkId });
     });
+    // BEL-472（§2.4 Rule 15 + §2.9 Rule 5）：一条会话只选一次路。
+    // 非 LLM 模型断句路（实时字幕 / Google / qwen-mt / 降级回退）且 Punct v2 已就绪时，
+    // 经零改写端侧标点切分器确定性断句；逐出或失败则静默回落 rawCut（streamCutter），绝不丢字。
+    const punctAvail = !!(punctReady || (typeof NativeSpeech !== 'undefined' && NativeSpeech && NativeSpeech.punctResult && NativeSpeech.punctResult().ok));
+    const canUsePunct = !!(
+      !(segRoute === 'model' && seg && !segDegrade && mode === 'conv')
+      && punctAvail
+      && (punctTierAllowed || resolvePunctTierAllowed() || punctReady)
+      && typeof NativeSpeech !== 'undefined' && NativeSpeech && typeof NativeSpeech.punctSegment === 'function'
+    );
+    punctSessionActive = canUsePunct;
+    const cut = !canUsePunct ? rawCut : (() => {
+      let active = true;
+      const pendingByLoc = Object.create(null);
+      const metaByLoc = Object.create(null);
+      const timerByLoc = Object.create(null);
+      const chainByLoc = Object.create(null);
+      const IDLE_FLUSH_MS = 1800;
+
+      const emitText = (locale, segText, meta) => {
+        const s = String(segText || '').trim();
+        if (!s || myGen !== gen || cutter !== cut || !sock) return;
+        const base = C.baseCode(locale);
+        const spkId = (meta && meta.speakerId) || (base ? lastSpeakerByBase[base] : '');
+        onFinal(s, { who: locale === me ? 'me' : 'them', locale, asr: meta && meta.asr, speakerId: spkId });
+      };
+      const clearTimer = (locale) => {
+        if (timerByLoc[locale]) { clearTimeout(timerByLoc[locale]); delete timerByLoc[locale]; }
+      };
+      const fallbackRaw = (locale, text, meta) => {
+        active = false;
+        punctSessionActive = false;
+        clearTimer(locale);
+        const carry = pendingByLoc[locale] || '';
+        delete pendingByLoc[locale];
+        const joined = carry ? C.joinFrag(carry, text || '') : String(text || '');
+        if (joined) rawCut.add(locale, joined, meta || metaByLoc[locale] || {});
+      };
+      const runSegment = (locale, flush) => {
+        const prev = chainByLoc[locale] || Promise.resolve();
+        const next = prev.then(async () => {
+          if (myGen !== gen || cutter !== cut || !sock) return;
+          const text = String(pendingByLoc[locale] || '').trim();
+          const meta = metaByLoc[locale] || {};
+          if (!text) return;
+          if (!active) {
+            delete pendingByLoc[locale];
+            rawCut.add(locale, text, meta);
+            if (flush && rawCut.flush) rawCut.flush(locale);
+            return;
+          }
+          delete pendingByLoc[locale];
+          clearTimer(locale);
+          let res = null;
+          try {
+            res = await NativeSpeech.punctSegment(text, locale, !!flush, 1500);
+          } catch (_) { res = null; }
+          if (myGen !== gen || cutter !== cut || !sock) return;
+          if (!res || !res.ok) {
+            fallbackRaw(locale, text, meta);
+            if (flush && rawCut.flush) rawCut.flush(locale);
+            return;
+          }
+          const segs = Array.isArray(res.segments) ? res.segments : [];
+          for (const s of segs) emitText(locale, s, meta);
+          const tail = String(res.tail || '').trim();
+          if (tail) {
+            if (!flush && res.holdTail) {
+              pendingByLoc[locale] = pendingByLoc[locale] ? C.joinFrag(tail, pendingByLoc[locale]) : tail;
+              clearTimer(locale);
+              timerByLoc[locale] = setTimeout(() => { runSegment(locale, true); }, IDLE_FLUSH_MS);
+            } else {
+              emitText(locale, tail, meta);
+            }
+          }
+          refreshPartial();
+        });
+        chainByLoc[locale] = next.catch(() => {});
+        return chainByLoc[locale];
+      };
+      return {
+        add(locale, text, feedOpts) {
+          if (!active) { rawCut.add(locale, text, feedOpts); return; }
+          const t0 = String(text || '').trim();
+          if (!t0) return;
+          metaByLoc[locale] = feedOpts || {};
+          pendingByLoc[locale] = pendingByLoc[locale] ? C.joinFrag(pendingByLoc[locale], t0) : t0;
+          runSegment(locale, false);
+        },
+        flush(locale) {
+          if (!active) { if (rawCut.flush) rawCut.flush(locale); return; }
+          clearTimer(locale);
+          if (pendingByLoc[locale]) runSegment(locale, true);
+        },
+        flushAll() {
+          if (!active) { if (rawCut.flushAll) rawCut.flushAll(); return; }
+          for (const loc of Object.keys(pendingByLoc)) {
+            clearTimer(loc);
+            if (pendingByLoc[loc]) runSegment(loc, true);
+          }
+        },
+        cancel() {
+          for (const loc of Object.keys(timerByLoc)) clearTimer(loc);
+          for (const loc of Object.keys(pendingByLoc)) delete pendingByLoc[loc];
+          if (rawCut.cancel) rawCut.cancel();
+        },
+        pending(locale) {
+          if (!active) return rawCut.pending ? rawCut.pending(locale) : '';
+          if (locale) return pendingByLoc[locale] || '';
+          for (const loc of Object.keys(pendingByLoc)) {
+            if (pendingByLoc[loc]) return pendingByLoc[loc];
+          }
+          return '';
+        },
+      };
+    })();
     cutter = cut;
     const gate = C.makeFinalGate(Object.assign({}, routeDeps, {   // 低置信拉丁句头闸（唯一入口之内过）
       now: () => Date.now(), setTimeout: setTimeout, clearTimeout: clearTimeout, idleMs: C.SEG_IDLE_MS,
@@ -2591,6 +2892,7 @@ const listenModel = (() => {
         range_quality: s.ev && s.ev.range_quality,
         rescued: !!(s.ev && s.ev.rescued),
         waited: !!(s.ev && s.ev.waited),
+        speakerId: (s.ev && typeof s.ev.speakerId === 'string') ? s.ev.speakerId : undefined,
       });
     }
     function noteAbut(s) {
@@ -2759,6 +3061,30 @@ const listenModel = (() => {
         try { if (rescueObs) rescueObs.noteEcho(); } catch (_) {}
         clearPartial(base);
         return;
+      }
+      // BEL-474（§2.4 Rule 16 · B+）：opt-in 本机自声抑制命中 `speakerId === 'self'` 且非手动按住说话（!pttForce）时，
+      // 跳过翻译 API、不朗读、不写入复习/学习记忆层、绝不送进字幕大字舞台（subShow/subFinal），
+      // 仅在会话历史里留一条可一键「翻译这句」还原的折叠灰行，防止误杀时找不到刚才说的话。
+      const evSpeakerId = (typeof ev.speakerId === 'string' && ev.speakerId) ? ev.speakerId : '';
+      if (evSpeakerId === 'self' && selfSuppressActive() && !pttForce && textNow) {
+        clearPartial(base);
+        const sRow = C.addFinal(session, textNow, now(), cfg, Object.assign({}, routeDeps, { who: 'me', pinned: false }));
+        if (sRow) {
+          sRow.speakerId = 'self';
+          sRow.selfSuppressed = true;
+          sRow.raw = sRow.text;
+          sRow.srcLocale = ev.locale;
+          sRow.tr = '';
+          sRow.trBusy = false;
+          sRow.trErr = false;
+          canvas.view('history');
+        }
+        return;
+      }
+      if (evSpeakerId.indexOf('spk_') === 0 && diarizationActive()) {
+        lastSpeakerByBase[base] = evSpeakerId;
+      } else {
+        delete lastSpeakerByBase[base];
       }
       // BEL-346 (B-21): PTT 换边后若新侧已开始吐有效定稿，旧侧的换边宽限随之结束。
       if (ptt && pttSwitch && base === pttLangOf(ptt.side) && textNow && !C.crosstalkShape(textNow)) {
@@ -2938,6 +3264,7 @@ const listenModel = (() => {
         // R14：补救文字（from-partial）带着 rescued 进账本；去重按文字，区间只界定是不是同一句。
         const piece = C.asrOptsFromFinal(ev, { force: dec.force, rescued: !!ev.rescued });
         if (typeof ev.conf === 'number') piece.conf = ev.conf;
+        if (evSpeakerId.indexOf('spk_') === 0 && diarizationActive()) piece.speakerId = evSpeakerId;
         feedRecognized(ev.locale, tt, piece);
       }
       refreshPartial();
@@ -3105,6 +3432,7 @@ const listenModel = (() => {
     const row = C.addFinal(session, text, now(), cfg, deps);
     if (!row) return;
     stampAsr(row, meta && meta.asr);
+    stampSpeaker(row, meta && meta.speakerId);
     // 改稿 D：**收音是一整段**（点一下开始、再点一下停）—— 还在收音就绝不能撤强制语言。
     // 撤了的话下一句既没有判词（LID 被收音暂停着）又没有强制语言 ⇒ 归属闸整句丢
     // （2026-10-09 用户真机：中英两个键切换几次之后「不再转写+翻译」，就是这个）。
@@ -3753,8 +4081,8 @@ const listenModel = (() => {
         }
       }
     }
-    // BEL-415B：听译启动时后台静默探测/拉取 Smart Turn BM12（9.80 MB），绝不阻塞开麦。
-    if (!ptt && deviceBridge()) { warmSmartTurn(); warmDenoise(); }
+    // BEL-415B / BEL-470 / BEL-472：听译启动时后台静默探测/拉取 Smart Turn、GTCRN 降噪与 Punct v2，绝不阻塞开麦。
+    if (!ptt && deviceBridge()) { warmSmartTurn(); warmDenoise(); warmPunct(); }
     // 设备内置朗读（§9.6.1）：模型缺失 ⇒ 同一个 downloading 态先下载（与转写资产共用一种态）
     // 设备内置朗读（§9.6.1）：**自动识别换来的语言不在这里下朗读包**（`skipTts`）——
     // 用户什么都没点，不该因为 LID 听到一门新语言就悄悄下 105MB（2026-10-07 真机批 28：
@@ -4099,6 +4427,7 @@ const listenModel = (() => {
     gen++;
     if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
     session = null; phase = 'idle'; subLastFinalRid = 0;
+    speakerEvicted = false; lastSpeakerByBase = {}; punctSessionActive = false;
     if (!settleBg && seg) { try { seg.dispose(); } catch (_) {} }   // P1-1：清掉计时器，停掉旧会话的在途
     seg = null; segDegrade = false; segSpeakN = 0;
     try { GrantFirstValue.onCompanionFinished(); } catch (_) {}
@@ -4236,6 +4565,8 @@ const listenModel = (() => {
             subsCaptureVal = c.subtitleCapture !== false;
             canvas.view('mode');
             canvas.view('state');
+            syncSpeakerBridge(c);
+            warmPunct();
           });
         }
       });
@@ -4254,6 +4585,8 @@ const listenModel = (() => {
           canvas.view('mode');
           canvas.view('state');
           warmPacks();
+          syncSpeakerBridge(c);
+          warmPunct();
         });
       }
     });
@@ -5027,6 +5360,10 @@ const listenModel = (() => {
       ttsFallback: r.ttsFallback || '',
       starred: !!r.starred,
       starable,
+      // BEL-474（B+）：仅会话内存态说话人编号（#1 / #2）与自声折叠灰行；Collector 绝不触碰。
+      speakerId: r.speakerId || '',
+      speakerTag: (r.speakerId && r.speakerId.indexOf('spk_') === 0) ? ('#' + r.speakerId.slice(4)) : '',
+      selfSuppressed: !!r.selfSuppressed,
     }));
     // 唯一翻转点（架构短核钉2）：新鲜 map 数组上 reverse；不碰 session.rows。
     out.reverse();   // 展示：新→旧；rows[0] = 最新定稿
@@ -5055,6 +5392,8 @@ const listenModel = (() => {
       showOther: t('listen_show_other', '给对方看'),
       ttsFallbackText: (lang) => t('tts_device_lang_fallback', '用系统语音朗读（离线模型不含{lang}）').replace('{lang}', langLabel(lang)),
       starLabel: t('listen_star', '加星'),
+      suppressedBadge: t('speaker_suppressed_badge', '已过滤自声'),
+      restoreLabel: t('speaker_restore_translate', '翻译这句'),
     };
   }
   function copyText() { return t('listen_copy_all', '复制全文'); }
@@ -5139,6 +5478,9 @@ const listenModel = (() => {
       if (typeof NativeSpeech !== 'undefined' && NativeSpeech && typeof NativeSpeech.onNetwork === 'function') {
         NativeSpeech.onNetwork((kind) => { packRetry.resetForNetworkChange(kind); });
       }
+      if (typeof NativeSpeech !== 'undefined' && NativeSpeech && typeof NativeSpeech.onSpeakerState === 'function') {
+        NativeSpeech.onSpeakerState((st) => { applySpeakerStateSnap(st); });
+      }
     } catch (_) {}
     try {
       if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
@@ -5168,6 +5510,7 @@ const listenModel = (() => {
     // 视图动作（原 addEventListener 的 handler 们）
     toggle, flipRow, toggleShowRaw, openShow, closeShow, speakNow, speakShownRow, floatBtn,
     copyAll, langChange, noteTap, setAutoSpeak, setSubsCapture, setEphemeral,
+    setSelfSuppress, restoreSuppressedRow, reloadSpeaker, speakerView,
     retryPacks, resetPackRetryAndRetry,
     // BEL-451：零 5 名额限制，quotaView 恒返回空对象（保留导出避免外部只读探针报错）。
     quotaView,
@@ -5283,7 +5626,8 @@ const listenModel = (() => {
       n26: { halted: trHalt.halted, code: trHalt.code, streak: trHalt.streak },
       cameFrom, signedIn: signedInNow(),
       // 断句路读数（2026-10-10）：走的是模型断句还是旧串句器、降级没有、调用数、各路缓冲长度。
-      seg: Object.assign({ route: segRoute, degrade: segDegrade, diag: segDiag }, seg ? seg.state() : {}),
+      seg: Object.assign({ route: segRoute, degrade: segDegrade, diag: segDiag, punctActive: punctSessionActive, punctReady }, seg ? seg.state() : {}),
+      speaker: { enabled: !!(cfg && cfg.listenSpeakerSep), ready: speakerReady, hasSelf: speakerHasSelf, evicted: speakerEvicted, selfSuppress: sessionSelfSuppress },
       // 句头闸读数（2026-10-11 第九轮）：扣住（hold）**不等于**路由器扣住结果 —— 扣住的片还没进账本，
       // `seg.hold` 看不到它。D 节的端到端要断言「先扣住、还没出行」，只能从这里读。
       gateHeld: finalGate ? finalGate.heldLocales() : [],

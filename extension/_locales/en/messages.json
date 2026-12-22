@@ -5447,5 +5447,146 @@
   },
   "ob_ios_perm_note": {
     "message": "Translation starts OFF on every page and never scans in the background. You can hide the floating button anytime in Extension Settings."
+  },
+  "listen_self_suppress_pill": {
+    "message": "Filter my voice"
+  },
+  "speaker_evicted_listen": {
+    "message": "Low memory: speaker labels paused automatically; live translation continues normally."
+  },
+  "speaker_evicted_reload": {
+    "message": "Resume"
+  },
+  "speaker_suppressed_badge": {
+    "message": "My voice filtered"
+  },
+  "speaker_restore_translate": {
+    "message": "Translate this"
+  },
+  "speaker_ready_toast": {
+    "message": "On-device speaker model is ready"
+  },
+  "speaker_cleared_toast": {
+    "message": "Local voiceprint zeroed and deleted"
+  },
+  "speaker_enrolled_toast": {
+    "message": "Local self-voiceprint saved (excluded from cloud backup)"
+  },
+  "speaker_badge_downloading": {
+    "message": "Downloading {pct}%"
+  },
+  "speaker_badge_failed": {
+    "message": "Download failed"
+  },
+  "speaker_badge_evicted": {
+    "message": "Paused (low memory)"
+  },
+  "speaker_badge_off": {
+    "message": "Off by default"
+  },
+  "speaker_badge_ready_self": {
+    "message": "Ready · Self voice saved"
+  },
+  "speaker_badge_ready": {
+    "message": "Ready · 7.0 MB"
+  },
+  "speaker_section_title": {
+    "message": "On-device speaker separation (optional)"
+  },
+  "speaker_section_sub": {
+    "message": "Session voice embeddings wiped on stop · never enters review library"
+  },
+  "speaker_privacy_group": {
+    "message": "Privacy guarantees"
+  },
+  "speaker_priv_ram": {
+    "message": "RAM-only · zeroed on stop"
+  },
+  "speaker_priv_nocloud": {
+    "message": "Excluded from cloud backup"
+  },
+  "speaker_priv_wipe": {
+    "message": "One-tap zero-wipe"
+  },
+  "speaker_enable_label": {
+    "message": "Enable speaker labels (utterances ≥ 2.5 s)"
+  },
+  "speaker_downloading_note": {
+    "message": "Downloading on-device speaker model (7.0 MB, one-time offline download, audio never leaves your device)…"
+  },
+  "speaker_download_failed": {
+    "message": "Speaker model download failed ({why}) — normal interpreting and live subtitles are unaffected."
+  },
+  "speaker_retry_dl": {
+    "message": "Retry download (7.0 MB)"
+  },
+  "speaker_evicted_settings": {
+    "message": "Low system memory: speaker model unloaded automatically (~94 MB freed); normal live translation continues."
+  },
+  "speaker_self_title": {
+    "message": "Local self-voice reference"
+  },
+  "speaker_self_saved": {
+    "message": "Saved (local sandbox only · excluded from cloud backup)"
+  },
+  "speaker_self_absent": {
+    "message": "Not recorded · record ~3 s to filter your own voice in one tap"
+  },
+  "speaker_reenroll_btn": {
+    "message": "Re-record (3 s)"
+  },
+  "speaker_enroll_btn": {
+    "message": "Record (3 s)"
+  },
+  "speaker_clear_btn": {
+    "message": "Delete"
+  },
+  "speaker_clear_confirm_note": {
+    "message": "Zero-wipe and delete? Overwrites your local voiceprint with zeros, clears RAM, and turns off \"Filter my voice\"."
+  },
+  "speaker_clear_confirm_btn": {
+    "message": "Zero-wipe & delete"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "speaker_self_suppress_label": {
+    "message": "Filter my voice by default (toggle anytime in Listen)"
+  },
+  "speaker_mac_hint": {
+    "message": "Mac tip: during online meetings on speakers or system audio, turn on \"Filter my voice\" to avoid translating your own mic pickup."
+  },
+  "speaker_enroll_title": {
+    "message": "Record local self-voiceprint"
+  },
+  "speaker_enroll_progress": {
+    "message": "{sec} / 3.0 s"
+  },
+  "speaker_enroll_need_sec": {
+    "message": "~3 s needed"
+  },
+  "speaker_enroll_privacy": {
+    "message": "Read the line below in your normal speaking voice. Stored only in your local sandbox, excluded from cloud backup, never uploaded, and zero-wipeable anytime."
+  },
+  "speaker_enroll_sample": {
+    "message": "“Our afternoon meeting starts at three sharp, so please take a quick look at the document.”"
+  },
+  "speaker_enroll_denied": {
+    "message": "Microphone permission denied; cannot record local voiceprint."
+  },
+  "mic_perm_open_settings": {
+    "message": "Open Microphone Settings"
+  },
+  "speaker_enroll_failed": {
+    "message": "Voiceprint extraction did not finish. Please speak clearly near the mic for ~3 s and try again."
+  },
+  "speaker_enroll_cancel_mic": {
+    "message": "Cancel & release microphone"
+  },
+  "speaker_enroll_start_btn": {
+    "message": "Start 3 s recording"
+  },
+  "speaker_enroll_later_btn": {
+    "message": "Not now"
   }
 }

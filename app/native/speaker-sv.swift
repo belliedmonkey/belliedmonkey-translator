@@ -13,6 +13,7 @@
 
 import Foundation
 #if !MT_SPEAKER_TEST_ONLY
+import AVFoundation
 #if os(iOS)
 import UIKit
 #endif
@@ -338,6 +339,8 @@ final class MTDeviceSpeaker: @unchecked Sendable {
     private var enrolling: Bool = false
     private var enrollBuf: [Float] = []
     private var enrollTargetSamples: Int = MTSpeakerClusterPolicy.defaultEnrollMinSamples
+    private var lastEnrollProgressAt: TimeInterval = 0
+    private var enrollSpeechHangoverUntil: TimeInterval = 0
 #if canImport(SherpaOnnx)
     private var extractor: SherpaOnnxSpeakerEmbeddingExtractorWrapper?
 #endif
@@ -608,41 +611,127 @@ final class MTDeviceSpeaker: @unchecked Sendable {
         policy.resetSession()
         MTSpeakerClusterPolicy.zeroArray(&enrollBuf)
         enrolling = false
+        lastEnrollProgressAt = 0
+        enrollSpeechHangoverUntil = 0
         stateLock.unlock()
+        MTAudioBridge.shared.stopStandaloneEnrollMic()
     }
 
     func startEnroll() {
         stateLock.lock()
         MTSpeakerClusterPolicy.zeroArray(&enrollBuf)
         enrolling = true
+        lastEnrollProgressAt = 0
+        enrollSpeechHangoverUntil = 0
         stateLock.unlock()
-        emitEnroll?(["type": "speaker-enroll-result", "state": "recording", "ok": false])
+        emitEnroll?([
+            "type": "speaker-enroll-result",
+            "state": "recording",
+            "ok": false,
+            "progress": 0.0,
+            "seconds": 0.0,
+            "rms": 0.0,
+            "hasSelf": hasSelfVoiceprint,
+        ])
+        MTAudioBridge.shared.startStandaloneEnrollMic(
+            onBuffer: { [weak self] buffer in
+                guard let self else { return }
+                let nowSec = Date().timeIntervalSince1970
+                let rms = MTAudioBridge.rms(buffer)
+                let isSpeech: Bool
+                self.stateLock.lock()
+                if rms > 0.006 {
+                    self.enrollSpeechHangoverUntil = nowSec + 0.35
+                    isSpeech = true
+                } else {
+                    isSpeech = nowSec <= self.enrollSpeechHangoverUntil
+                }
+                self.stateLock.unlock()
+                guard let pcm = MTDeviceLid.shared.pcm16(buffer), !pcm.isEmpty else { return }
+                // BEL-474：设置页独立录样同样严格只消费 Branch A Raw 16 kHz PCM（绝不走 GTCRN Branch B）。
+                self.captureEnrollFrame(pcm, speech: isSpeech, rms: rms)
+            },
+            onDenied: { [weak self] in
+                guard let self else { return }
+                self.stateLock.lock()
+                self.enrolling = false
+                MTSpeakerClusterPolicy.zeroArray(&self.enrollBuf)
+                self.lastEnrollProgressAt = 0
+                self.enrollSpeechHangoverUntil = 0
+                self.stateLock.unlock()
+                DispatchQueue.main.async {
+                    self.emitEnroll?([
+                        "type": "speaker-enroll-result",
+                        "state": "denied",
+                        "ok": false,
+                        "reason": "denied",
+                        "hasSelf": self.hasSelfVoiceprint,
+                    ])
+                }
+            }
+        )
     }
 
     func cancelEnroll() {
         stateLock.lock()
         enrolling = false
         MTSpeakerClusterPolicy.zeroArray(&enrollBuf)
+        lastEnrollProgressAt = 0
+        enrollSpeechHangoverUntil = 0
         stateLock.unlock()
-        emitEnroll?(["type": "speaker-enroll-result", "state": "cancelled", "ok": false])
+        MTAudioBridge.shared.stopStandaloneEnrollMic()
+        emitEnroll?([
+            "type": "speaker-enroll-result",
+            "state": "cancelled",
+            "ok": false,
+            "hasSelf": hasSelfVoiceprint,
+        ])
     }
 
     /// 仅在用户主动触发自声录样时接收 Branch A Raw 有效语音帧，集满 ≥ 3.0 s 后本地计算并保存自声声纹。
-    func captureEnrollFrame(_ rawPcm16: [Float], speech: Bool) {
-        guard speech, !rawPcm16.isEmpty else { return }
+    func captureEnrollFrame(_ rawPcm16: [Float], speech: Bool, rms: Double = 0.05) {
+        guard !rawPcm16.isEmpty else { return }
         var finishedSamples: [Float]? = nil
+        var progressEmit: (Double, Double, Double)? = nil
+        let nowSec = Date().timeIntervalSince1970
         stateLock.lock()
         if enrolling {
-            enrollBuf.append(contentsOf: rawPcm16)
+            if speech {
+                enrollBuf.append(contentsOf: rawPcm16)
+            }
             if enrollBuf.count >= enrollTargetSamples {
                 finishedSamples = enrollBuf
                 MTSpeakerClusterPolicy.zeroArray(&enrollBuf)
                 enrolling = false
+                lastEnrollProgressAt = 0
+            } else if nowSec - lastEnrollProgressAt >= 0.16 {
+                lastEnrollProgressAt = nowSec
+                let sec = Double(enrollBuf.count) / Double(MTSpeakerClusterPolicy.sampleRate)
+                let frac = min(0.99, Double(enrollBuf.count) / Double(max(1, enrollTargetSamples)))
+                progressEmit = (frac, sec, rms)
             }
         }
         stateLock.unlock()
 
+        if let (frac, sec, level) = progressEmit {
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.emitEnroll?([
+                    "type": "speaker-enroll-result",
+                    "state": "recording",
+                    "ok": false,
+                    "progress": frac,
+                    "seconds": sec,
+                    "rms": level,
+                    "hasSelf": self.hasSelfVoiceprint,
+                ])
+            }
+        }
+
         if let samples = finishedSamples {
+            DispatchQueue.main.async {
+                MTAudioBridge.shared.stopStandaloneEnrollMic()
+            }
             inferQueue.async { [weak self] in
                 guard let self else { return }
                 let ok = self.enrollSelf(rawPcm16: samples)
@@ -653,6 +742,8 @@ final class MTDeviceSpeaker: @unchecked Sendable {
                         "type": "speaker-enroll-result",
                         "state": ok ? "enrolled" : "failed",
                         "ok": ok,
+                        "progress": ok ? 1.0 : 0.0,
+                        "seconds": ok ? Double(self.enrollTargetSamples) / Double(MTSpeakerClusterPolicy.sampleRate) : 0.0,
                         "hasSelf": self.hasSelfVoiceprint,
                     ])
                     self.emitState?(self.isReady ? "ready" : "assets", nil, self.hasSelfVoiceprint)
@@ -702,7 +793,10 @@ final class MTDeviceSpeaker: @unchecked Sendable {
         policy.resetSession()
         MTSpeakerClusterPolicy.zeroArray(&enrollBuf)
         enrolling = false
+        lastEnrollProgressAt = 0
+        enrollSpeechHangoverUntil = 0
         stateLock.unlock()
+        MTAudioBridge.shared.stopStandaloneEnrollMic()
         DispatchQueue.main.async {
             self.emitState?("evicted", "memory", self.hasSelfVoiceprint)
         }

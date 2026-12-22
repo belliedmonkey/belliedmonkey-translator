@@ -144,6 +144,10 @@ const SETTINGS_SCHEMA = (() => {
     listenMyLang:    { default: '',    surfaces: ['listen', 'app'], note: "'' = follow uiLang" },
     listenOtherLang: { default: 'en',  surfaces: ['listen', 'app'] },
     listenAutoSpeak: { default: true,  surfaces: ['listen', 'app'] },
+    // BEL-474：端侧低音量说话人声纹分离与本机自声抑制（CAM++ v2 · domain-design §2.4 Rule 16）。
+    // 默认关闭（opt-in）；仅存两枚本地布尔开关，任何声纹向量均不进入存储/同步层。
+    listenSpeakerSep:   { default: false, surfaces: ['listen', 'app'], note: 'BEL-474 opt-in on-device speaker separation (CAM++ v2)' },
+    listenSelfSuppress: { default: false, surfaces: ['listen', 'app'], note: 'BEL-474 opt-in local self-voice suppression (requires local self-voiceprint)' },
     // BEL-19 E1 历史键保留兼容；BEL-451 起默认纯自托管离线识别，由 asrPreferredPack 控制可选高阶大包。
     zhAsrE1:         { default: true,  surfaces: ['app', 'listen'] },
     asrPreferredPack:{ default: '',    surfaces: ['app', 'listen'], note: "''=auto | 'sensevoice_4lang' | 'whisper_12lang' | 'parakeet_tdt_eu' | 'qwen3_asr'" },

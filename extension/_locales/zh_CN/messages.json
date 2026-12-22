@@ -5448,5 +5448,146 @@
   },
   "ob_ios_perm_note": {
     "message": "每页默认关闭，不会在后台扫描内容；如不想看到悬浮按钮，可随时在扩展设置中关闭「显示悬浮按钮」。"
+  },
+  "listen_self_suppress_pill": {
+    "message": "过滤自声"
+  },
+  "speaker_evicted_listen": {
+    "message": "内存吃紧：声纹标签已自动让位，听译照常进行"
+  },
+  "speaker_evicted_reload": {
+    "message": "恢复"
+  },
+  "speaker_suppressed_badge": {
+    "message": "已过滤自声"
+  },
+  "speaker_restore_translate": {
+    "message": "翻译这句"
+  },
+  "speaker_ready_toast": {
+    "message": "端侧说话人模型已就绪"
+  },
+  "speaker_cleared_toast": {
+    "message": "已覆零并删除本机自声声纹"
+  },
+  "speaker_enrolled_toast": {
+    "message": "本机自声参考声纹已保存（已排除云备份）"
+  },
+  "speaker_badge_downloading": {
+    "message": "下载中 {pct}%"
+  },
+  "speaker_badge_failed": {
+    "message": "下载失败"
+  },
+  "speaker_badge_evicted": {
+    "message": "内存紧缺已暂停"
+  },
+  "speaker_badge_off": {
+    "message": "默认关闭"
+  },
+  "speaker_badge_ready_self": {
+    "message": "已就绪 · 已录自声"
+  },
+  "speaker_badge_ready": {
+    "message": "已就绪 · 7.0 MB"
+  },
+  "speaker_section_title": {
+    "message": "端侧说话人分离（可选）"
+  },
+  "speaker_section_sub": {
+    "message": "会话结束清空内存声纹，不进复习库"
+  },
+  "speaker_privacy_group": {
+    "message": "隐私保障"
+  },
+  "speaker_priv_ram": {
+    "message": "在线声纹仅占内存·停即覆零"
+  },
+  "speaker_priv_nocloud": {
+    "message": "不进云备份"
+  },
+  "speaker_priv_wipe": {
+    "message": "一键覆零删除"
+  },
+  "speaker_enable_label": {
+    "message": "启用说话人标签（≥2.5 秒发言）"
+  },
+  "speaker_downloading_note": {
+    "message": "正在下载端侧声纹模型（7.0 MB，仅首次离线下载，音频不离机）…"
+  },
+  "speaker_download_failed": {
+    "message": "声纹模型下载失败（{why}）—— 不影响正常听译与实时字幕。"
+  },
+  "speaker_retry_dl": {
+    "message": "重新下载（7.0 MB）"
+  },
+  "speaker_evicted_settings": {
+    "message": "系统内存吃紧，已自动释放声纹模型（回收约 94 MB）；普通听译照常进行。"
+  },
+  "speaker_self_title": {
+    "message": "本机自声参考声纹"
+  },
+  "speaker_self_saved": {
+    "message": "已录好（仅本机沙盒 · 已排除云备份）"
+  },
+  "speaker_self_absent": {
+    "message": "未录制 · 录制 3 秒即可在听译页一键过滤自声"
+  },
+  "speaker_reenroll_btn": {
+    "message": "重录 3 秒"
+  },
+  "speaker_enroll_btn": {
+    "message": "去录制（3 秒）"
+  },
+  "speaker_clear_btn": {
+    "message": "删除"
+  },
+  "speaker_clear_confirm_note": {
+    "message": "确认覆零删除？将以零字节覆写本机声纹并释放内存，同时关闭「过滤自声」。"
+  },
+  "speaker_clear_confirm_btn": {
+    "message": "确认覆零删除"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "speaker_self_suppress_label": {
+    "message": "默认过滤自声（听译页也可随时切）"
+  },
+  "speaker_mac_hint": {
+    "message": "Mac 提示：线上会议外放或走系统音频采集时，建议开启「过滤自声」以避免桌面麦克风回音触发重复翻译。"
+  },
+  "speaker_enroll_title": {
+    "message": "录制本机自声参考声纹"
+  },
+  "speaker_enroll_progress": {
+    "message": "{sec} / 3.0 秒"
+  },
+  "speaker_enroll_need_sec": {
+    "message": "需约 3 秒"
+  },
+  "speaker_enroll_privacy": {
+    "message": "按平时与人对话的音量朗读下面这句即可；仅存本机沙盒，不进云备份，不上传，随时可一键覆零删除。"
+  },
+  "speaker_enroll_sample": {
+    "message": "「今天下午的会议我们三点准时开始，请大家先看一下文档。」"
+  },
+  "speaker_enroll_denied": {
+    "message": "未获得麦克风权限，无法录制本机自声声纹。"
+  },
+  "mic_perm_open_settings": {
+    "message": "去系统设置打开麦克风"
+  },
+  "speaker_enroll_failed": {
+    "message": "声纹提取未完成，请靠近麦克风清晰朗读约 3 秒后再试。"
+  },
+  "speaker_enroll_cancel_mic": {
+    "message": "取消录制并释放麦克风"
+  },
+  "speaker_enroll_start_btn": {
+    "message": "开始 3 秒录音"
+  },
+  "speaker_enroll_later_btn": {
+    "message": "暂不录制"
   }
 }

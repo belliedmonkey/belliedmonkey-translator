@@ -5447,5 +5447,146 @@
   },
   "ob_ios_perm_note": {
     "message": "모든 페이지에서 번역은 기본 꺼짐 상태이며 백그라운드 스캔을 하지 않습니다. 플로팅 버튼은 확장 프로그램 설정에서 언제든 숨길 수 있습니다."
+  },
+  "listen_self_suppress_pill": {
+    "message": "내 목소리 필터"
+  },
+  "speaker_evicted_listen": {
+    "message": "메모리 부족으로 화자 라벨이 자동 일시중지되었습니다. 실시간 통역은 정상 계속됩니다."
+  },
+  "speaker_evicted_reload": {
+    "message": "재개"
+  },
+  "speaker_suppressed_badge": {
+    "message": "내 목소리 제외됨"
+  },
+  "speaker_restore_translate": {
+    "message": "이 문장 번역"
+  },
+  "speaker_ready_toast": {
+    "message": "온디바이스 화자 모델이 준비되었습니다"
+  },
+  "speaker_cleared_toast": {
+    "message": "로컬 성문을 0으로 덮어쓰고 삭제했습니다"
+  },
+  "speaker_enrolled_toast": {
+    "message": "로컬 본인 성문이 저장되었습니다(클라우드 백업 제외)"
+  },
+  "speaker_badge_downloading": {
+    "message": "다운로드 중 {pct}%"
+  },
+  "speaker_badge_failed": {
+    "message": "다운로드 실패"
+  },
+  "speaker_badge_evicted": {
+    "message": "메모리 부족 일시중지"
+  },
+  "speaker_badge_off": {
+    "message": "기본 꺼짐"
+  },
+  "speaker_badge_ready_self": {
+    "message": "준비됨 · 내 목소리 등록"
+  },
+  "speaker_badge_ready": {
+    "message": "준비됨 · 7.0 MB"
+  },
+  "speaker_section_title": {
+    "message": "온디바이스 화자 분리(선택)"
+  },
+  "speaker_section_sub": {
+    "message": "세션 종료 시 메모리 성문 즉시 삭제 · 복습에 저장되지 않음"
+  },
+  "speaker_privacy_group": {
+    "message": "개인정보 보호"
+  },
+  "speaker_priv_ram": {
+    "message": "RAM 전용 · 종료 시 0 덮어쓰기"
+  },
+  "speaker_priv_nocloud": {
+    "message": "클라우드 백업 제외"
+  },
+  "speaker_priv_wipe": {
+    "message": "원탭 0 덮어쓰기 삭제"
+  },
+  "speaker_enable_label": {
+    "message": "화자 라벨 사용(2.5초 이상 발화)"
+  },
+  "speaker_downloading_note": {
+    "message": "온디바이스 화자 모델 다운로드 중(7.0 MB, 최초 1회 오프라인 다운로드, 오디오는 기기 밖으로 나가지 않음)…"
+  },
+  "speaker_download_failed": {
+    "message": "화자 모델 다운로드 실패({why}) — 일반 통역과 실시간 자막에는 영향이 없습니다."
+  },
+  "speaker_retry_dl": {
+    "message": "다시 다운로드(7.0 MB)"
+  },
+  "speaker_evicted_settings": {
+    "message": "시스템 메모리 부족으로 화자 모델을 자동 해제했습니다(약 94 MB 확보). 일반 통역은 계속됩니다."
+  },
+  "speaker_self_title": {
+    "message": "로컬 본인 참고 성문"
+  },
+  "speaker_self_saved": {
+    "message": "저장됨(기기 샌드박스 전용 · 클라우드 백업 제외)"
+  },
+  "speaker_self_absent": {
+    "message": "미등록 · 약 3초 녹음하면 통역 화면에서 내 목소리를 원탭 필터링할 수 있습니다"
+  },
+  "speaker_reenroll_btn": {
+    "message": "3초 다시 녹음"
+  },
+  "speaker_enroll_btn": {
+    "message": "녹음하기(3초)"
+  },
+  "speaker_clear_btn": {
+    "message": "삭제"
+  },
+  "speaker_clear_confirm_note": {
+    "message": "0으로 덮어쓰고 삭제할까요? 로컬 성문 파일을 0으로 덮어쓰고 메모리를 해제하며 내 목소리 필터를 끕니다."
+  },
+  "speaker_clear_confirm_btn": {
+    "message": "0 덮어쓰기 삭제"
+  },
+  "cancel": {
+    "message": "취소"
+  },
+  "speaker_self_suppress_label": {
+    "message": "내 발화 기본 접기(통역 화면에서도 언제든 전환 가능)"
+  },
+  "speaker_mac_hint": {
+    "message": "Mac 팁: 화상 회의 스피커 재생이나 시스템 오디오 사용 시 「내 목소리 필터」를 켜면 본인 목소리 중복 번역을 줄일 수 있습니다."
+  },
+  "speaker_enroll_title": {
+    "message": "로컬 본인 참고 성문 녹음"
+  },
+  "speaker_enroll_progress": {
+    "message": "{sec} / 3.0초"
+  },
+  "speaker_enroll_need_sec": {
+    "message": "약 3초 필요"
+  },
+  "speaker_enroll_privacy": {
+    "message": "평소 대화 목소리로 아래 문장을 읽어주세요. 기기 샌드박스에만 저장되며 클라우드 백업·업로드 없이 언제든 0 덮어쓰기로 삭제할 수 있습니다."
+  },
+  "speaker_enroll_sample": {
+    "message": "“오늘 오후 회의는 3시 정각에 시작하니 먼저 문서를 확인해 주세요.”"
+  },
+  "speaker_enroll_denied": {
+    "message": "마이크 권한이 없어 로컬 성문을 녹음할 수 없습니다."
+  },
+  "mic_perm_open_settings": {
+    "message": "시스템 설정에서 마이크 허용"
+  },
+  "speaker_enroll_failed": {
+    "message": "성문 추출이 완료되지 않았습니다. 마이크 가까이에서 약 3초간 또렷하게 말한 뒤 다시 시도해 주세요."
+  },
+  "speaker_enroll_cancel_mic": {
+    "message": "녹음 취소 및 마이크 해제"
+  },
+  "speaker_enroll_start_btn": {
+    "message": "3초 녹음 시작"
+  },
+  "speaker_enroll_later_btn": {
+    "message": "나중에"
   }
 }

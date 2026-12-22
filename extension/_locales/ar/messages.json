@@ -5447,5 +5447,146 @@
   },
   "ob_ios_perm_note": {
     "message": "تبدأ الترجمة متوقفة في كل صفحة ولا تفحص شيئًا في الخلفية. يمكنك إخفاء الزر العائم في أي وقت من إعدادات الإضافة."
+  },
+  "listen_self_suppress_pill": {
+    "message": "تصفية صوتي"
+  },
+  "speaker_evicted_listen": {
+    "message": "الذاكرة منخفضة: تم إيقاف تسميات المتحدثين مؤقتًا؛ وتستمر الترجمة الفورية بشكل طبيعي."
+  },
+  "speaker_evicted_reload": {
+    "message": "استئناف"
+  },
+  "speaker_suppressed_badge": {
+    "message": "تمت تصفية صوتي"
+  },
+  "speaker_restore_translate": {
+    "message": "ترجمة هذه الجملة"
+  },
+  "speaker_ready_toast": {
+    "message": "نموذج تمييز المتحدثين على الجهاز جاهز"
+  },
+  "speaker_cleared_toast": {
+    "message": "تم تصفير وحذف بصمة الصوت المحلية"
+  },
+  "speaker_enrolled_toast": {
+    "message": "تم حفظ بصمة الصوت المحلية (مستبعدة من النسخ السحابي)"
+  },
+  "speaker_badge_downloading": {
+    "message": "جارٍ التنزيل {pct}%"
+  },
+  "speaker_badge_failed": {
+    "message": "فشل التنزيل"
+  },
+  "speaker_badge_evicted": {
+    "message": "متوقف (ذاكرة منخفضة)"
+  },
+  "speaker_badge_off": {
+    "message": "مغلق افتراضيًا"
+  },
+  "speaker_badge_ready_self": {
+    "message": "جاهز · تم حفظ صوتك"
+  },
+  "speaker_badge_ready": {
+    "message": "جاهز · 7.0 MB"
+  },
+  "speaker_section_title": {
+    "message": "فصل المتحدثين على الجهاز (اختياري)"
+  },
+  "speaker_section_sub": {
+    "message": "تُمسح متجهات الصوت من الذاكرة فور الإيقاف · لا تدخل مكتبة المراجعة"
+  },
+  "speaker_privacy_group": {
+    "message": "ضمانات الخصوصية"
+  },
+  "speaker_priv_ram": {
+    "message": "في الذاكرة فقط · يُصفَّر عند الإيقاف"
+  },
+  "speaker_priv_nocloud": {
+    "message": "مستبعد من النسخ السحابي"
+  },
+  "speaker_priv_wipe": {
+    "message": "حذف وتصفير بنقرة واحدة"
+  },
+  "speaker_enable_label": {
+    "message": "تفعيل تسميات المتحدثين (العبارات ≥ 2.5 ثانية)"
+  },
+  "speaker_downloading_note": {
+    "message": "جارٍ تنزيل نموذج المتحدثين المحلي (7.0 ميجابايت لمرة واحدة؛ لا يغادر الصوت جهازك أبدًا)…"
+  },
+  "speaker_download_failed": {
+    "message": "فشل تنزيل نموذج المتحدثين ({why}) — لا يؤثر ذلك على الترجمة الفورية والترجمة النصية."
+  },
+  "speaker_retry_dl": {
+    "message": "إعادة التنزيل (7.0 ميجابايت)"
+  },
+  "speaker_evicted_settings": {
+    "message": "ذاكرة النظام منخفضة: تم تفريغ نموذج المتحدثين تلقائيًا (تحرير ~94 ميجابايت)؛ وتستمر الترجمة بشكل طبيعي."
+  },
+  "speaker_self_title": {
+    "message": "بصمة صوتك المرجعية المحلية"
+  },
+  "speaker_self_saved": {
+    "message": "محفوظة (في الجهاز فقط · مستبعدة من النسخ السحابي)"
+  },
+  "speaker_self_absent": {
+    "message": "غير مسجلة · سجّل 3 ثوانٍ لتصفية صوتك بنقرة واحدة"
+  },
+  "speaker_reenroll_btn": {
+    "message": "إعادة التسجيل (3 ثوانٍ)"
+  },
+  "speaker_enroll_btn": {
+    "message": "تسجيل (3 ثوانٍ)"
+  },
+  "speaker_clear_btn": {
+    "message": "حذف"
+  },
+  "speaker_clear_confirm_note": {
+    "message": "تأكيد التصفير والحذف؟ سيتم استبدال الملف المحلي بالأصفار وتحرير الذاكرة وإيقاف تصفية صوتك."
+  },
+  "speaker_clear_confirm_btn": {
+    "message": "تصفير وحذف"
+  },
+  "cancel": {
+    "message": "إلغاء"
+  },
+  "speaker_self_suppress_label": {
+    "message": "طي كلامي افتراضيًا (يمكن التبديل أثناء الجلسة أيضًا)"
+  },
+  "speaker_mac_hint": {
+    "message": "نصيحة Mac: أثناء الاجتماعات عبر مكبر الصوت أو صوت النظام، فعّل «تصفية صوتي» لتجنب ترجمة صوتك."
+  },
+  "speaker_enroll_title": {
+    "message": "تسجيل بصمة صوتك المحلية"
+  },
+  "speaker_enroll_progress": {
+    "message": "{sec} / 3.0 ث"
+  },
+  "speaker_enroll_need_sec": {
+    "message": "يلزم ~3 ثوانٍ"
+  },
+  "speaker_enroll_privacy": {
+    "message": "اقرأ الجملة أدناه بصوتك المعتاد. تُحفظ محليًا فقط، ومستبعدة من النسخ السحابي، ولا تُرفع أبدًا، ويمكن تصفيرها وحذفها في أي وقت."
+  },
+  "speaker_enroll_sample": {
+    "message": "«يبدأ اجتماع بعد الظهر الساعة الثالثة تمامًا، يرجى الاطلاع على المستند أولًا.»"
+  },
+  "speaker_enroll_denied": {
+    "message": "تم رفض إذن الميكروفون؛ لا يمكن تسجيل بصمة الصوت المحلية."
+  },
+  "mic_perm_open_settings": {
+    "message": "فتح إعدادات الميكروفون"
+  },
+  "speaker_enroll_failed": {
+    "message": "لم يكتمل استخراج بصمة الصوت. تحدث بوضوح قرب الميكروفون لنحو 3 ثوانٍ وحاول مجددًا."
+  },
+  "speaker_enroll_cancel_mic": {
+    "message": "إلغاء وتحرير الميكروفون"
+  },
+  "speaker_enroll_start_btn": {
+    "message": "بدء التسجيل (3 ثوانٍ)"
+  },
+  "speaker_enroll_later_btn": {
+    "message": "ليس الآن"
   }
 }

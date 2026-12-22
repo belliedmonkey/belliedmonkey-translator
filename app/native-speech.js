@@ -114,8 +114,9 @@ var NativeSpeech = (() => {
   const punctSegmentWaiters = new Map();
   let punctReqSeq = 0;
   // BEL-474：端侧说话人声纹分离与 opt-in 自声抑制（CAM++ v2 INT8，易失 RAM 聚类）。
-  let speakerProbe = { ok: false, reason: 'no-bridge', hasSelf: false };
+  let speakerProbe = { ok: false, state: 'assets', reason: 'no-bridge', hasSelf: false };
   let speakerWaiters = [];
+  const speakerStateListeners = [];
   const speakerEnrollListeners = [];
   let netKind = 'unknown';
   let netWaiters = [];
@@ -282,19 +283,26 @@ var NativeSpeech = (() => {
     if (t === 'speaker-state') {
       speakerProbe = {
         ok: msg.state === 'ready',
+        state: String(msg.state || 'assets'),
         reason: msg.state === 'ready' ? '' : String(msg.reason || msg.state || 'assets'),
         hasSelf: !!msg.hasSelf,
       };
       wake(speakerWaiters, speakerProbe);
+      for (const fn of speakerStateListeners) { try { fn(speakerProbe); } catch (_) {} }
       return;
     }
     if (t === 'speaker-enroll-result') {
+      const nextHasSelf = (typeof msg.hasSelf === 'boolean') ? msg.hasSelf : !!speakerProbe.hasSelf;
       const ev = {
         state: String(msg.state || ''),
         ok: !!msg.ok,
-        hasSelf: !!msg.hasSelf,
+        hasSelf: nextHasSelf,
+        reason: String(msg.reason || ''),
+        progress: (typeof msg.progress === 'number') ? msg.progress : undefined,
+        seconds: (typeof msg.seconds === 'number') ? msg.seconds : undefined,
+        rms: (typeof msg.rms === 'number') ? msg.rms : undefined,
       };
-      speakerProbe = Object.assign({}, speakerProbe, { hasSelf: ev.hasSelf });
+      speakerProbe = Object.assign({}, speakerProbe, { hasSelf: nextHasSelf });
       for (const fn of speakerEnrollListeners) { try { fn(ev); } catch (_) {} }
       return;
     }
@@ -713,6 +721,11 @@ var NativeSpeech = (() => {
   function speakerEnrollCancel() { return available() ? post({ type: 'speaker-enroll-cancel' }) : false; }
   function speakerClearSelf() { return available() ? post({ type: 'speaker-clear-self' }) : false; }
   function speakerReset() { return available() ? post({ type: 'speaker-reset' }) : false; }
+  function onSpeakerState(fn) {
+    if (typeof fn !== 'function') return () => {};
+    speakerStateListeners.push(fn);
+    return () => { const i = speakerStateListeners.indexOf(fn); if (i >= 0) speakerStateListeners.splice(i, 1); };
+  }
   function onSpeakerEnroll(fn) {
     if (typeof fn !== 'function') return () => {};
     speakerEnrollListeners.push(fn);
@@ -973,6 +986,6 @@ var NativeSpeech = (() => {
     denoiseProbe: denoiseProbeRun, ensureDenoise, denoiseResult,
     docLayoutProbe: docLayoutProbeRun, ensureDocLayout, docLayoutResult, docLayoutAnalyze,
     punctProbe: punctProbeRun, ensurePunct, punctResult, punctSegment, punctDefaultEnabledForTier,
-    speakerProbe: speakerProbeRun, ensureSpeaker, speakerResult, speakerConfigure, speakerEnrollStart, speakerEnrollCancel, speakerClearSelf, speakerReset, onSpeakerEnroll,
+    speakerProbe: speakerProbeRun, ensureSpeaker, speakerResult, speakerConfigure, speakerEnrollStart, speakerEnrollCancel, speakerClearSelf, speakerReset, onSpeakerState, onSpeakerEnroll,
     networkKind, onNetwork };
 })();

@@ -5447,5 +5447,146 @@
   },
   "ob_ios_perm_note": {
     "message": "Die Übersetzung ist auf jeder Seite standardmäßig aus und scannt nie im Hintergrund. Der schwebende Knopf lässt sich in den Erweiterungseinstellungen ausblenden."
+  },
+  "listen_self_suppress_pill": {
+    "message": "Eigene Stimme filtern"
+  },
+  "speaker_evicted_listen": {
+    "message": "Wenig Speicher: Sprecher-Labels automatisch pausiert; Live-Übersetzung läuft normal weiter."
+  },
+  "speaker_evicted_reload": {
+    "message": "Fortsetzen"
+  },
+  "speaker_suppressed_badge": {
+    "message": "Eigene Stimme gefiltert"
+  },
+  "speaker_restore_translate": {
+    "message": "Übersetzen"
+  },
+  "speaker_ready_toast": {
+    "message": "On-Device-Sprechermodell ist bereit"
+  },
+  "speaker_cleared_toast": {
+    "message": "Lokales Stimmprofil genullt und gelöscht"
+  },
+  "speaker_enrolled_toast": {
+    "message": "Lokales Stimmprofil gespeichert (vom Cloud-Backup ausgeschlossen)"
+  },
+  "speaker_badge_downloading": {
+    "message": "Laden {pct}%"
+  },
+  "speaker_badge_failed": {
+    "message": "Download fehlgeschlagen"
+  },
+  "speaker_badge_evicted": {
+    "message": "Pausiert (wenig Speicher)"
+  },
+  "speaker_badge_off": {
+    "message": "Standardmäßig aus"
+  },
+  "speaker_badge_ready_self": {
+    "message": "Bereit · Stimmprofil aktiv"
+  },
+  "speaker_badge_ready": {
+    "message": "Bereit · 7.0 MB"
+  },
+  "speaker_section_title": {
+    "message": "On-Device-Sprechertrennung (optional)"
+  },
+  "speaker_section_sub": {
+    "message": "Sitzungs-Stimmvektoren werden beim Beenden gelöscht · nie in der Wiederholung"
+  },
+  "speaker_privacy_group": {
+    "message": "Datenschutzgarantien"
+  },
+  "speaker_priv_ram": {
+    "message": "Nur im RAM · bei Stopp genullt"
+  },
+  "speaker_priv_nocloud": {
+    "message": "Kein Cloud-Backup"
+  },
+  "speaker_priv_wipe": {
+    "message": "Ein-Tipp-Löschung"
+  },
+  "speaker_enable_label": {
+    "message": "Sprecher-Labels aktivieren (Äußerungen ≥ 2,5 s)"
+  },
+  "speaker_downloading_note": {
+    "message": "On-Device-Sprechermodell wird geladen (7,0 MB, einmalig offline, Audio verlässt das Gerät nie)…"
+  },
+  "speaker_download_failed": {
+    "message": "Download des Sprechermodells fehlgeschlagen ({why}) — Dolmetschen und Live-Untertitel laufen normal weiter."
+  },
+  "speaker_retry_dl": {
+    "message": "Erneut laden (7,0 MB)"
+  },
+  "speaker_evicted_settings": {
+    "message": "Wenig Systemspeicher: Sprechermodell automatisch entladen (~94 MB frei); normale Übersetzung läuft weiter."
+  },
+  "speaker_self_title": {
+    "message": "Lokales eigenes Stimmprofil"
+  },
+  "speaker_self_saved": {
+    "message": "Gespeichert (nur lokale Sandbox · kein Cloud-Backup)"
+  },
+  "speaker_self_absent": {
+    "message": "Nicht aufgenommen · 3 s aufnehmen, um die eigene Stimme per Tipp zu filtern"
+  },
+  "speaker_reenroll_btn": {
+    "message": "Neu aufnehmen (3 s)"
+  },
+  "speaker_enroll_btn": {
+    "message": "Aufnehmen (3 s)"
+  },
+  "speaker_clear_btn": {
+    "message": "Löschen"
+  },
+  "speaker_clear_confirm_note": {
+    "message": "Sicher löschen? Überschreibt die lokale Datei mit Nullen, gibt den Speicher frei und deaktiviert den Filter."
+  },
+  "speaker_clear_confirm_btn": {
+    "message": "Genullt löschen"
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "speaker_self_suppress_label": {
+    "message": "Eigene Sprache standardmäßig einklappen (auch live umschaltbar)"
+  },
+  "speaker_mac_hint": {
+    "message": "Mac-Tipp: Bei Online-Meetings über Lautsprecher oder Systemaudio „Eigene Stimme filtern“ aktivieren, um Doppelübersetzungen zu vermeiden."
+  },
+  "speaker_enroll_title": {
+    "message": "Lokales Stimmprofil aufnehmen"
+  },
+  "speaker_enroll_progress": {
+    "message": "{sec} / 3,0 s"
+  },
+  "speaker_enroll_need_sec": {
+    "message": "ca. 3 s nötig"
+  },
+  "speaker_enroll_privacy": {
+    "message": "Lies den Satz unten in normaler Lautstärke vor. Nur lokal gespeichert, kein Cloud-Backup, kein Upload, jederzeit sicher löschbar."
+  },
+  "speaker_enroll_sample": {
+    "message": "„Unser Nachmittagsmeeting beginnt pünktlich um drei, schaut bitte kurz in das Dokument.“"
+  },
+  "speaker_enroll_denied": {
+    "message": "Mikrofonzugriff verweigert; lokales Stimmprofil kann nicht aufgenommen werden."
+  },
+  "mic_perm_open_settings": {
+    "message": "Mikrofoneinstellungen öffnen"
+  },
+  "speaker_enroll_failed": {
+    "message": "Stimmprofil konnte nicht erstellt werden. Bitte ca. 3 s deutlich ins Mikrofon sprechen und erneut versuchen."
+  },
+  "speaker_enroll_cancel_mic": {
+    "message": "Abbrechen & Mikrofon freigeben"
+  },
+  "speaker_enroll_start_btn": {
+    "message": "3-Sek.-Aufnahme starten"
+  },
+  "speaker_enroll_later_btn": {
+    "message": "Jetzt nicht"
   }
 }

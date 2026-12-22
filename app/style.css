@@ -898,6 +898,9 @@ main#app:has(> #app-listen:not([hidden])) { flex: 1 1 auto; min-height: 0; displ
 :where(#app-listen) .listen-pair-arrow { color: var(--accent); font-weight: 600; padding: 0 2px;
   flex: none; white-space: nowrap; }
 :where(#app-listen) .listen-toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+/* BEL-474（Stage B 修复）：#app-subs-prep 含胶囊与提示段，展平使「过滤自声」与「字幕进复习」同基线、提示段左对齐通栏。 */
+:where(#app-listen) #app-subs-prep:not([hidden]) { display: contents; }
+:where(#app-listen) #app-subs-tip { flex: 1 0 100%; margin: 2px 0 0; }
 :where(#app-listen) .listen-tg { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 12px;
   min-height: 40px; border: 1px solid var(--border); border-radius: 999px; background: var(--card-bg);
   font-size: 0.9rem; cursor: pointer; }
@@ -2949,4 +2952,266 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
   #app-settings button.tts-apple-upgrade-btn:hover { background: var(--accent-hover); }
   .tts-flagship-card:not(.locked):hover { border-color: var(--accent); }
   #app-settings button.tts-pack-rm-btn:hover { border-color: var(--danger, #b54534); background: rgba(181, 69, 52, 0.08); }
+}
+
+/* ─── BEL-474（B+）· 端侧说话人分离与本机自声抑制（三形态响应式，纯共享 token）───
+   窄窗（<720px）：单栏通栏操作钮、底部升起录样抽屉、最小触控命中 ≥44pt。
+   宽窗 · iPad（≥720px，触控）：居中录样卡、保留触控开关尺寸、零 hover 依赖。
+   宽窗 · Mac（≥720px + hover: hover + pointer: fine）：指针 hover 反馈与 Mac 会议外放提示。 */
+.speaker-sv-card {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--section-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.speaker-sv-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.speaker-sv-title-wrap { min-width: 0; flex: 1 1 auto; }
+.speaker-sv-title { font-size: 0.96rem; color: var(--fg); display: block; }
+.speaker-sv-sub { margin: 2px 0 0; }
+.speaker-pill {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--dim);
+  border: 1px solid var(--line);
+}
+.speaker-pill.sage { background: var(--sage-light); color: var(--sage-text); border-color: transparent; }
+.speaker-pill.terra { background: var(--accent-track); color: var(--accent-deep); border-color: transparent; }
+.speaker-pill.danger { background: color-mix(in oklab, var(--danger) 12%, transparent); color: var(--danger); border-color: transparent; }
+.speaker-priv-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.speaker-priv-tag {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--sage-text);
+  background: var(--sage-light);
+  border-radius: 8px;
+  padding: 3px 8px;
+}
+.speaker-status-box { display: flex; flex-direction: column; gap: 8px; }
+.speaker-status-box progress { width: 100%; accent-color: var(--accent); }
+.speaker-evict-box,
+.listen-speaker-evict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--accent-track);
+  background: color-mix(in oklab, var(--accent-track) 45%, var(--card-bg));
+  color: var(--accent-deep);
+  font-size: 0.82rem;
+}
+.speaker-evict-box button.link,
+.listen-speaker-evict button.link { flex: none; min-height: 36px; padding: 4px 8px; font-weight: 600; }
+.speaker-self-box {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.speaker-self-head { display: flex; flex-direction: column; gap: 8px; }
+.speaker-self-title { font-size: 0.92rem; font-weight: 600; color: var(--fg); }
+.speaker-btn-row { display: flex; flex-direction: column; gap: 8px; }
+#app-settings .speaker-btn-row > button { width: 100%; min-height: 44px; }
+#app-settings button.speaker-danger-btn {
+  color: var(--danger);
+  border-color: color-mix(in oklab, var(--danger) 45%, transparent);
+}
+.speaker-confirm-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in oklab, var(--danger) 35%, transparent);
+  background: color-mix(in oklab, var(--danger) 8%, var(--card-bg));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.speaker-confirm-box .note { margin: 0; }
+.speaker-mac-hint { margin: 0; }
+
+/* B+ 3 秒引导录样抽屉（沿用 .listen-sheet 语言） */
+.speaker-sheet-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483001;
+  background: rgba(0, 0, 0, 0.42);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.speaker-sheet {
+  width: 100%;
+  max-width: 480px;
+  background: var(--card-bg);
+  color: var(--fg);
+  border-radius: 22px 22px 0 0;
+  padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.24);
+}
+.speaker-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.speaker-sheet-head h3 { margin: 0; font-size: 1.08rem; color: var(--fg); }
+.speaker-sample-quote {
+  background: var(--section-bg);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+.speaker-wave-row { display: flex; align-items: center; gap: 10px; }
+.speaker-wave-bars { display: flex; align-items: center; gap: 3px; height: 24px; flex: none; }
+.speaker-wave-bars span {
+  width: 4px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: transform 0.14s ease;
+}
+.speaker-enroll-bar { flex: 1 1 auto; accent-color: var(--accent); }
+.speaker-sheet-acts { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+#app-settings .speaker-sheet-acts > button { width: 100%; min-height: 46px; }
+
+/* 听译/实时字幕 B+：左列说话人编号、自声单行折叠灰条与会话快捷开关 */
+:where(#app-listen) .listen-who.spk-1 { color: var(--sage-text); font-weight: 700; min-width: 3.6em; }
+:where(#app-listen) .listen-who.spk-2 { color: var(--accent-deep); font-weight: 700; min-width: 3.6em; }
+:where(#app-listen) .listen-who.spk-n { color: var(--dim); font-weight: 700; min-width: 3.6em; }
+:where(#app-listen) .listen-row-suppressed {
+  align-items: center;
+  padding: 6px 10px;
+  margin: 4px 0;
+  border-top: 0;
+  border-radius: 10px;
+  background: var(--section-bg);
+  gap: 8px;
+}
+:where(#app-listen) .listen-suppressed-badge {
+  flex: none;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--dim);
+  white-space: nowrap;
+}
+:where(#app-listen) .listen-suppressed-snippet {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.82rem;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:where(#app-listen) .listen-suppressed-restore {
+  flex: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent-deep);
+  background: none;
+  border: 0;
+  padding: 4px 6px;
+  min-height: 36px;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+}
+:where(#app-listen) .listen-tg.on {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+
+/* BEL-474（Stage B 393px 窄屏修复）：
+   1. 窄屏对话页收起空半句槽位并去除与 body 重复累加的底部安全区，给「整句定稿」让出 +130px 视口；
+   2. 说话人标签（English · #1 等）放到句首轻元信息行、与星标/换边钮同行（保留 ≥44pt 命中区），
+      正文与译文通栏 100% 宽度，避免左列占宽把单句挤成 5 行导致译文被卡底截断。 */
+@media (max-width: 719px) {
+  :where(#app-listen):not(.mode-subtitle) {
+    gap: 10px;
+    padding-bottom: 84px;
+  }
+  :where(#app-listen):not(.mode-subtitle) #app-listen-now,
+  :where(#app-listen):not(.mode-subtitle) #app-listen-history-wrap {
+    padding: 12px 14px;
+  }
+  :where(#app-listen):not(.mode-subtitle) .listen-partial:empty,
+  :where(#app-listen):not(.mode-subtitle) .listen-partial-tr:empty {
+    display: none;
+  }
+  :where(#app-listen):not(.mode-subtitle) .listen-ctl-row {
+    gap: 8px 10px;
+  }
+  :where(#app-listen):not(.mode-subtitle) .listen-toggles {
+    margin-left: 0;
+    gap: 6px;
+  }
+  :where(#app-listen):not(.mode-subtitle) .listen-row:not(.listen-row-suppressed) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 4px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 4px 0 10px;
+  }
+  :where(#app-listen):not(.mode-subtitle) .listen-row:not(.listen-row-suppressed) > .listen-who {
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: 0;
+    min-width: 0;
+    line-height: 1.3;
+  }
+  :where(#app-listen):not(.mode-subtitle) .listen-row:not(.listen-row-suppressed) > .listen-swap {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  :where(#app-listen):not(.mode-subtitle) .listen-row:not(.listen-row-suppressed) > .listen-star {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  :where(#app-listen):not(.mode-subtitle) .listen-row:not(.listen-row-suppressed) > .listen-body {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: -4px;
+  }
+}
+
+@media (min-width: 720px) {
+  .speaker-self-head { flex-direction: row; align-items: center; justify-content: space-between; }
+  .speaker-btn-row { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  #app-settings .speaker-btn-row > button { width: auto; min-width: 0; padding-inline: 16px; }
+  .speaker-sheet-mask { align-items: center; padding: 24px; }
+  .speaker-sheet { border-radius: 20px; padding: 22px 24px 24px; }
+}
+@media (min-width: 720px) and (hover: hover) and (pointer: fine) {
+  #app-settings button.speaker-danger-btn:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--danger) 10%, transparent);
+  }
+  :where(#app-listen) .listen-suppressed-restore:hover { color: var(--accent-hover); }
 }
