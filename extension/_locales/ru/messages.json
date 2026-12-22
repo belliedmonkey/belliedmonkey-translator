@@ -5447,5 +5447,146 @@
   },
   "ob_ios_perm_note": {
     "message": "Перевод на каждой странице изначально выключен и не сканирует фон. Плавающую кнопку можно скрыть в настройках расширения."
+  },
+  "listen_self_suppress_pill": {
+    "message": "Скрыть мой голос"
+  },
+  "speaker_evicted_listen": {
+    "message": "Нехватка памяти: метки дикторов временно отключены; перевод продолжается как обычно."
+  },
+  "speaker_evicted_reload": {
+    "message": "Возобновить"
+  },
+  "speaker_suppressed_badge": {
+    "message": "Мой голос скрыт"
+  },
+  "speaker_restore_translate": {
+    "message": "Перевести"
+  },
+  "speaker_ready_toast": {
+    "message": "Локальная модель распознавания дикторов готова"
+  },
+  "speaker_cleared_toast": {
+    "message": "Локальный голосовой профиль затёрт нулями и удалён"
+  },
+  "speaker_enrolled_toast": {
+    "message": "Локальный голосовой профиль сохранён (исключён из облачного бэкапа)"
+  },
+  "speaker_badge_downloading": {
+    "message": "Загрузка {pct}%"
+  },
+  "speaker_badge_failed": {
+    "message": "Ошибка загрузки"
+  },
+  "speaker_badge_evicted": {
+    "message": "Пауза (мало памяти)"
+  },
+  "speaker_badge_off": {
+    "message": "Выкл. по умолчанию"
+  },
+  "speaker_badge_ready_self": {
+    "message": "Готово · Профиль записан"
+  },
+  "speaker_badge_ready": {
+    "message": "Готово · 7.0 MB"
+  },
+  "speaker_section_title": {
+    "message": "Локальное разделение дикторов (опционально)"
+  },
+  "speaker_section_sub": {
+    "message": "Векторы дикторов стираются из ОЗУ при завершении · не попадают в повторение"
+  },
+  "speaker_privacy_group": {
+    "message": "Гарантии приватности"
+  },
+  "speaker_priv_ram": {
+    "message": "Только в ОЗУ · стирается при стопе"
+  },
+  "speaker_priv_nocloud": {
+    "message": "Без облачного бэкапа"
+  },
+  "speaker_priv_wipe": {
+    "message": "Удаление затиранием в 1 нажатие"
+  },
+  "speaker_enable_label": {
+    "message": "Включить метки дикторов (фразы ≥ 2,5 с)"
+  },
+  "speaker_downloading_note": {
+    "message": "Загрузка локальной модели дикторов (7,0 МБ, разово; аудио не покидает устройство)…"
+  },
+  "speaker_download_failed": {
+    "message": "Не удалось загрузить модель дикторов ({why}) — обычный перевод и субтитры работают без изменений."
+  },
+  "speaker_retry_dl": {
+    "message": "Повторить загрузку (7,0 МБ)"
+  },
+  "speaker_evicted_settings": {
+    "message": "Мало памяти: модель дикторов выгружена (~94 МБ освобождено); обычный перевод продолжается."
+  },
+  "speaker_self_title": {
+    "message": "Локальный образец вашего голоса"
+  },
+  "speaker_self_saved": {
+    "message": "Записан (только локально · без облачного бэкапа)"
+  },
+  "speaker_self_absent": {
+    "message": "Не записан · запишите 3 с, чтобы скрывать свой голос в одно нажатие"
+  },
+  "speaker_reenroll_btn": {
+    "message": "Перезаписать (3 с)"
+  },
+  "speaker_enroll_btn": {
+    "message": "Записать (3 с)"
+  },
+  "speaker_clear_btn": {
+    "message": "Удалить"
+  },
+  "speaker_clear_confirm_note": {
+    "message": "Подтвердить удаление? Файл профиля будет затёрт нулями, память очищена, а фильтр отключён."
+  },
+  "speaker_clear_confirm_btn": {
+    "message": "Затереть и удалить"
+  },
+  "cancel": {
+    "message": "Отмена"
+  },
+  "speaker_self_suppress_label": {
+    "message": "Сворачивать мою речь по умолчанию (можно переключать на лету)"
+  },
+  "speaker_mac_hint": {
+    "message": "Совет для Mac: на онлайн-встречах через динамики или системный звук включите «Скрыть мой голос», чтобы не переводить себя."
+  },
+  "speaker_enroll_title": {
+    "message": "Запись локального голосового профиля"
+  },
+  "speaker_enroll_progress": {
+    "message": "{sec} / 3,0 с"
+  },
+  "speaker_enroll_need_sec": {
+    "message": "нужно ~3 с"
+  },
+  "speaker_enroll_privacy": {
+    "message": "Прочитайте фразу ниже обычным голосом. Профиль хранится только на устройстве, без облака и отправки, и удаляется затиранием в любой момент."
+  },
+  "speaker_enroll_sample": {
+    "message": "«Наша дневная встреча начнётся ровно в три, пожалуйста, посмотрите документ заранее.»"
+  },
+  "speaker_enroll_denied": {
+    "message": "Нет доступа к микрофону; невозможно записать голосовой профиль."
+  },
+  "mic_perm_open_settings": {
+    "message": "Открыть настройки микрофона"
+  },
+  "speaker_enroll_failed": {
+    "message": "Не удалось извлечь профиль. Говорите чётко рядом с микрофоном около 3 с и повторите."
+  },
+  "speaker_enroll_cancel_mic": {
+    "message": "Отменить и освободить микрофон"
+  },
+  "speaker_enroll_start_btn": {
+    "message": "Начать запись (3 с)"
+  },
+  "speaker_enroll_later_btn": {
+    "message": "Не сейчас"
   }
 }

@@ -5448,5 +5448,146 @@
   },
   "ob_ios_perm_note": {
     "message": "每頁預設關閉，絕不在背景掃描頁面；若不想看到懸浮按鈕，可隨時在擴充功能設定中關閉「顯示懸浮按鈕」。"
+  },
+  "listen_self_suppress_pill": {
+    "message": "過濾自聲"
+  },
+  "speaker_evicted_listen": {
+    "message": "記憶體吃緊：聲紋標籤已自動讓位，聽譯照常進行"
+  },
+  "speaker_evicted_reload": {
+    "message": "恢復"
+  },
+  "speaker_suppressed_badge": {
+    "message": "已過濾自聲"
+  },
+  "speaker_restore_translate": {
+    "message": "翻譯這句"
+  },
+  "speaker_ready_toast": {
+    "message": "端側說話人模型已就緒"
+  },
+  "speaker_cleared_toast": {
+    "message": "已覆零並刪除本機自聲聲紋"
+  },
+  "speaker_enrolled_toast": {
+    "message": "本機自聲參考聲紋已儲存（已排除雲端備份）"
+  },
+  "speaker_badge_downloading": {
+    "message": "下載中 {pct}%"
+  },
+  "speaker_badge_failed": {
+    "message": "下載失敗"
+  },
+  "speaker_badge_evicted": {
+    "message": "記憶體吃緊已暫停"
+  },
+  "speaker_badge_off": {
+    "message": "預設關閉"
+  },
+  "speaker_badge_ready_self": {
+    "message": "已就緒 · 已錄自聲"
+  },
+  "speaker_badge_ready": {
+    "message": "已就緒 · 7.0 MB"
+  },
+  "speaker_section_title": {
+    "message": "端側說話人分離（可選）"
+  },
+  "speaker_section_sub": {
+    "message": "工作階段結束即清空記憶體聲紋，不進複習庫"
+  },
+  "speaker_privacy_group": {
+    "message": "隱私保障"
+  },
+  "speaker_priv_ram": {
+    "message": "線上聲紋僅佔記憶體·停即覆零"
+  },
+  "speaker_priv_nocloud": {
+    "message": "不進雲端備份"
+  },
+  "speaker_priv_wipe": {
+    "message": "一鍵覆零刪除"
+  },
+  "speaker_enable_label": {
+    "message": "啟用說話人標籤（≥2.5 秒發言）"
+  },
+  "speaker_downloading_note": {
+    "message": "正在下載端側聲紋模型（7.0 MB，僅首次離線下載，音訊不離機）…"
+  },
+  "speaker_download_failed": {
+    "message": "聲紋模型下載失敗（{why}）—— 不影響正常聽譯與即時字幕。"
+  },
+  "speaker_retry_dl": {
+    "message": "重新下載（7.0 MB）"
+  },
+  "speaker_evicted_settings": {
+    "message": "系統記憶體吃緊，已自動釋放聲紋模型（回收約 94 MB）；普通聽譯照常進行。"
+  },
+  "speaker_self_title": {
+    "message": "本機自聲參考聲紋"
+  },
+  "speaker_self_saved": {
+    "message": "已錄好（僅本機沙盒 · 已排除雲端備份）"
+  },
+  "speaker_self_absent": {
+    "message": "未錄製 · 錄製 3 秒即可在聽譯頁一鍵過濾自聲"
+  },
+  "speaker_reenroll_btn": {
+    "message": "重錄 3 秒"
+  },
+  "speaker_enroll_btn": {
+    "message": "去錄製（3 秒）"
+  },
+  "speaker_clear_btn": {
+    "message": "刪除"
+  },
+  "speaker_clear_confirm_note": {
+    "message": "確認覆零刪除？將以零位元組覆寫本機聲紋並釋放記憶體，同時關閉「過濾自聲」。"
+  },
+  "speaker_clear_confirm_btn": {
+    "message": "確認覆零刪除"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "speaker_self_suppress_label": {
+    "message": "預設過濾自聲（聽譯頁也可隨時切）"
+  },
+  "speaker_mac_hint": {
+    "message": "Mac 提示：線上會議外放或使用系統音訊擷取時，建議開啟「過濾自聲」以避免桌面麥克風回音觸發重複翻譯。"
+  },
+  "speaker_enroll_title": {
+    "message": "錄製本機自聲參考聲紋"
+  },
+  "speaker_enroll_progress": {
+    "message": "{sec} / 3.0 秒"
+  },
+  "speaker_enroll_need_sec": {
+    "message": "需約 3 秒"
+  },
+  "speaker_enroll_privacy": {
+    "message": "按平時與人對話的音量朗讀下面這句即可；僅存本機沙盒，不進雲端備份，不上傳，隨時可一鍵覆零刪除。"
+  },
+  "speaker_enroll_sample": {
+    "message": "「今天下午的會議我們三點準時開始，請大家先看一下文件。」"
+  },
+  "speaker_enroll_denied": {
+    "message": "未獲得麥克風權限，無法錄製本機自聲聲紋。"
+  },
+  "mic_perm_open_settings": {
+    "message": "去系統設定開啟麥克風"
+  },
+  "speaker_enroll_failed": {
+    "message": "聲紋擷取未完成，請靠近麥克風清晰朗讀約 3 秒後再試。"
+  },
+  "speaker_enroll_cancel_mic": {
+    "message": "取消錄製並釋放麥克風"
+  },
+  "speaker_enroll_start_btn": {
+    "message": "開始 3 秒錄音"
+  },
+  "speaker_enroll_later_btn": {
+    "message": "暫不錄製"
   }
 }

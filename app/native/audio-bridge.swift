@@ -285,6 +285,7 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
         let _sp = MTPerfSpans.begin("audio.micStart")
         defer { MTPerfSpans.end(_sp, meta: system ? "system" : "mic") }
 #endif
+        standaloneEnrollActive = false
         micStop()
         let gen = currentMicGen()
         micRate = rate
@@ -531,6 +532,41 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
             self.micEngine = nil; self.micConverter = nil; self.micConverterIn = nil; self.micOutFormat = nil
             self.resetPreRoll()
             self.emit(["type": "mic-state", "state": "ended"])
+        }
+    }
+
+    private var standaloneEnrollActive = false
+
+    /// BEL-474：设置页独立 3 秒自声录样按需拉麦（仅在当前无活跃听译会话时启停引擎，绝不抢占活跃 micSink）。
+    func startStandaloneEnrollMic(onBuffer: @escaping (AVAudioPCMBuffer) -> Void, onDenied: @escaping () -> Void) {
+        sinkLock.lock()
+        let hasActiveConsumer = (sinkStore != nil) && !standaloneEnrollActive
+        sinkLock.unlock()
+        if hasActiveConsumer { return }
+        standaloneEnrollActive = true
+        micDeliverPcm = false
+        let gen = currentMicGen()
+        requestMicPermission { [weak self] granted in
+            guard let self else { return }
+            guard self.standaloneEnrollActive, gen == self.currentMicGen() else { return }
+            guard granted else {
+                self.standaloneEnrollActive = false
+                self.micSink = nil
+                onDenied()
+                return
+            }
+            self.micSink = onBuffer
+            self.micBegin(rate: 16000, gen: gen)
+        }
+    }
+
+    func stopStandaloneEnrollMic() {
+        guard standaloneEnrollActive else { return }
+        standaloneEnrollActive = false
+        audioQueue.async { [weak self] in
+            guard let self else { return }
+            self.micSink = nil
+            self.micStop()
         }
     }
 

@@ -5447,5 +5447,146 @@
   },
   "ob_ios_perm_note": {
     "message": "すべてのページで翻訳は初期状態オフで、バックグラウンド監視はしません。フローティングボタンは拡張機能の設定でいつでも非表示にできます。"
+  },
+  "listen_self_suppress_pill": {
+    "message": "自分の声を除外"
+  },
+  "speaker_evicted_listen": {
+    "message": "メモリ不足のため話者ラベルを一時停止しました。リアルタイム翻訳は通常どおり続きます。"
+  },
+  "speaker_evicted_reload": {
+    "message": "再開"
+  },
+  "speaker_suppressed_badge": {
+    "message": "自分の声を除外"
+  },
+  "speaker_restore_translate": {
+    "message": "これを翻訳"
+  },
+  "speaker_ready_toast": {
+    "message": "オンデバイス話者モデルの準備ができました"
+  },
+  "speaker_cleared_toast": {
+    "message": "ローカル声紋をゼロ上書きして削除しました"
+  },
+  "speaker_enrolled_toast": {
+    "message": "自分の参考声紋をローカル保存しました（クラウドバックアップ対象外）"
+  },
+  "speaker_badge_downloading": {
+    "message": "ダウンロード中 {pct}%"
+  },
+  "speaker_badge_failed": {
+    "message": "ダウンロード失敗"
+  },
+  "speaker_badge_evicted": {
+    "message": "メモリ不足で一時停止"
+  },
+  "speaker_badge_off": {
+    "message": "デフォルトオフ"
+  },
+  "speaker_badge_ready_self": {
+    "message": "準備完了 · 自声登録済"
+  },
+  "speaker_badge_ready": {
+    "message": "準備完了 · 7.0 MB"
+  },
+  "speaker_section_title": {
+    "message": "オンデバイス話者分離（任意）"
+  },
+  "speaker_section_sub": {
+    "message": "セッション終了時にメモリ声紋を即消去・復習には入りません"
+  },
+  "speaker_privacy_group": {
+    "message": "プライバシー保護"
+  },
+  "speaker_priv_ram": {
+    "message": "メモリ専用・終了時ゼロ消去"
+  },
+  "speaker_priv_nocloud": {
+    "message": "クラウドバックアップ除外"
+  },
+  "speaker_priv_wipe": {
+    "message": "ワンタップでゼロ削除"
+  },
+  "speaker_enable_label": {
+    "message": "話者ラベルを有効にする（2.5 秒以上の発話）"
+  },
+  "speaker_downloading_note": {
+    "message": "オンデバイス話者モデルをダウンロード中（7.0 MB・初回のみ・音声は端末外へ出ません）…"
+  },
+  "speaker_download_failed": {
+    "message": "話者モデルのダウンロードに失敗しました（{why}）。通常の通訳・リアルタイム字幕には影響しません。"
+  },
+  "speaker_retry_dl": {
+    "message": "再ダウンロード（7.0 MB）"
+  },
+  "speaker_evicted_settings": {
+    "message": "システムメモリ不足のため話者モデルを自動解放しました（約 94 MB 解放）。通常の聴訳は続きます。"
+  },
+  "speaker_self_title": {
+    "message": "自分の参考声紋（ローカル）"
+  },
+  "speaker_self_saved": {
+    "message": "登録済み（端末内のみ・クラウドバックアップ対象外）"
+  },
+  "speaker_self_absent": {
+    "message": "未登録・約 3 秒録音すると通訳画面で自分の声をワンタップ除外できます"
+  },
+  "speaker_reenroll_btn": {
+    "message": "3 秒再録音"
+  },
+  "speaker_enroll_btn": {
+    "message": "録音する（3 秒）"
+  },
+  "speaker_clear_btn": {
+    "message": "削除"
+  },
+  "speaker_clear_confirm_note": {
+    "message": "ゼロ上書き削除しますか？ローカル声紋ファイルをゼロで上書きしてメモリを解放し、自声フィルターをオフにします。"
+  },
+  "speaker_clear_confirm_btn": {
+    "message": "ゼロ上書きして削除"
+  },
+  "cancel": {
+    "message": "キャンセル"
+  },
+  "speaker_self_suppress_label": {
+    "message": "自分の発話をデフォルトで折りたたむ（通訳中も切替可）"
+  },
+  "speaker_mac_hint": {
+    "message": "Mac のヒント：オンライン会議でスピーカー再生やシステム音声を使う場合、「自分の声を除外」をオンにすると自分の声の誤訳を防げます。"
+  },
+  "speaker_enroll_title": {
+    "message": "自分の参考声紋を録音"
+  },
+  "speaker_enroll_progress": {
+    "message": "{sec} / 3.0 秒"
+  },
+  "speaker_enroll_need_sec": {
+    "message": "約 3 秒必要"
+  },
+  "speaker_enroll_privacy": {
+    "message": "普段の会話の声量で下の文を読んでください。端末内のみに保存され、クラウドバックアップ・送信は一切行わず、いつでもゼロ消去できます。"
+  },
+  "speaker_enroll_sample": {
+    "message": "「今日の午後の会議は3時ちょうどに始めますので、先に資料をご確認ください。」"
+  },
+  "speaker_enroll_denied": {
+    "message": "マイクの権限がないため、自分の声紋を録音できません。"
+  },
+  "mic_perm_open_settings": {
+    "message": "システム設定でマイクを許可"
+  },
+  "speaker_enroll_failed": {
+    "message": "声紋の抽出が完了しませんでした。マイクの近くで約 3 秒はっきりと話して再度お試しください。"
+  },
+  "speaker_enroll_cancel_mic": {
+    "message": "録音を中止してマイクを解放"
+  },
+  "speaker_enroll_start_btn": {
+    "message": "3 秒録音を開始"
+  },
+  "speaker_enroll_later_btn": {
+    "message": "今はしない"
   }
 }

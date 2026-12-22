@@ -34,6 +34,7 @@ import * as MacUpdate from './mac-update.js';
 import { deviceBridgeHost, DISCONNECT, PAIR_HINT, PAIR_LABEL } from './device-bridge-host.js';
 import LearnDialog from '../shared/dialog.jsx';
 import DepLineView from '../shared/dep-line-view.jsx';
+import { acquireModalInert } from '../shared/modal-inert.js';
 
 // §10.10：双端共享设置组件单源收口（SettingsShell / GrantCard / renderEngineFields /
 // AdvancedParams / CorpusDataSection），同一次编译进两宿主（§9.4 metafile 对账门）。
@@ -194,6 +195,248 @@ export default function SettingsView() {
   const [asrBusyPack, setAsrBusyPack] = useState('');
   const [asrPackPct, setAsrPackPct] = useState(0);
   const [asrPackErr, setAsrPackErr] = useState('');
+  // BEL-474（B+）：端侧低音量说话人声纹分离与本机自声抑制（CAM++ v2 · §2.4 Rule 16，默认关闭）。
+  const [speakerSep, setSpeakerSep] = useState(false);
+  const [selfSuppress, setSelfSuppress] = useState(false);
+  const [speakerState, setSpeakerState] = useState('absent'); // absent | downloading | ready | failed | evicted
+  const [speakerPct, setSpeakerPct] = useState(0);
+  const [speakerErr, setSpeakerErr] = useState('');
+  const [speakerHasSelf, setSpeakerHasSelf] = useState(false);
+  const [enrollSheetOpen, setEnrollSheetOpen] = useState(false);
+  const [enrollStatus, setEnrollStatus] = useState('idle'); // idle | recording | denied | failed
+  const [enrollSec, setEnrollSec] = useState(0);
+  const [enrollPct, setEnrollPct] = useState(0);
+  const [enrollRms, setEnrollRms] = useState(0);
+  const [confirmClearSelf, setConfirmClearSelf] = useState(false);
+  const speakerBusyRef = useRef(false);
+  const enrollSheetRef = useRef(null);
+  const speakerSepRef = useRef(false);
+  const selfSuppressRef = useRef(false);
+  useEffect(() => { speakerSepRef.current = speakerSep; }, [speakerSep]);
+  useEffect(() => { selfSuppressRef.current = selfSuppress; }, [selfSuppress]);
+
+  function getSpeakerManifest() {
+    try {
+      const flavor = (Registry.flavor && Registry.flavor()) || 'global';
+      return (typeof mtDeviceSpeakerFor === 'function') ? mtDeviceSpeakerFor(flavor) : null;
+    } catch (_) { return null; }
+  }
+
+  function applySpeakerBridgeSnap(st) {
+    if (!st || typeof st !== 'object') return;
+    setSpeakerHasSelf(!!st.hasSelf);
+    if (speakerBusyRef.current) return;
+    if (st.state === 'evicted' || st.reason === 'memory') {
+      setSpeakerState('evicted');
+      setSpeakerErr('');
+    } else if (st.ok) {
+      setSpeakerState('ready');
+      setSpeakerErr('');
+    } else if (st.state === 'failed') {
+      setSpeakerState('failed');
+      setSpeakerErr(String(st.reason || 'failed'));
+    } else {
+      setSpeakerState('absent');
+      setSpeakerErr('');
+    }
+  }
+
+  async function probeSpeakerModel(wantEnabled, wantSelfSup) {
+    if (typeof NativeSpeech === 'undefined' || !NativeSpeech || !NativeSpeech.available || !NativeSpeech.available()) return null;
+    const sm = getSpeakerManifest();
+    if (!sm || typeof NativeSpeech.speakerProbe !== 'function') return null;
+    try {
+      const pr = await NativeSpeech.speakerProbe(sm);
+      applySpeakerBridgeSnap(pr);
+      const en = (wantEnabled !== undefined) ? !!wantEnabled : speakerSepRef.current;
+      const sup = (wantSelfSup !== undefined) ? !!wantSelfSup : selfSuppressRef.current;
+      if (typeof NativeSpeech.speakerConfigure === 'function') {
+        NativeSpeech.speakerConfigure({
+          enabled: !!(en && pr && pr.ok),
+          selfSuppression: !!(en && pr && pr.ok && sup && pr.hasSelf),
+        });
+      }
+      return pr;
+    } catch (_) { return null; }
+  }
+
+  async function downloadSpeakerModel(autoEnable) {
+    const sm = getSpeakerManifest();
+    if (!sm || typeof NativeSpeech === 'undefined' || !NativeSpeech || typeof NativeSpeech.ensureSpeaker !== 'function') {
+      setSpeakerState('failed');
+      setSpeakerErr('no-bridge');
+      return false;
+    }
+    if (speakerBusyRef.current) return false;
+    speakerBusyRef.current = true;
+    setSpeakerState('downloading');
+    setSpeakerPct(0);
+    setSpeakerErr('');
+    const flavor = (Registry.flavor && Registry.flavor()) || 'global';
+    const onProg = (m) => {
+      if (m && typeof m.fraction === 'number') {
+        setSpeakerPct(Math.max(0, Math.min(100, Math.round(m.fraction * 100))));
+      }
+    };
+    try {
+      if (typeof ModelSources !== 'undefined' && ModelSources && typeof ModelSources.run === 'function') {
+        await ModelSources.run([sm], flavor, (spec) => NativeSpeech.ensureSpeaker(spec[0], onProg));
+      } else {
+        await NativeSpeech.ensureSpeaker(sm, onProg);
+      }
+      speakerBusyRef.current = false;
+      const pr = await probeSpeakerModel(autoEnable !== false, selfSuppressRef.current);
+      if (pr && pr.ok) {
+        setSpeakerPct(100);
+        setSpeakerState('ready');
+        showToast(t('speaker_ready_toast', '端侧说话人模型已就绪'));
+        return true;
+      }
+      setSpeakerState('failed');
+      setSpeakerErr(String((pr && pr.reason) || 'load'));
+      return false;
+    } catch (e) {
+      speakerBusyRef.current = false;
+      setSpeakerState('failed');
+      setSpeakerErr(String((e && e.reason) || 'download'));
+      return false;
+    }
+  }
+
+  async function toggleSpeakerSep(checked) {
+    const on = !!checked;
+    setSpeakerSep(on);
+    setConfirmClearSelf(false);
+    if (!on) {
+      setSelfSuppress(false);
+      await settingsModel.set({ listenSpeakerSep: false, listenSelfSuppress: false });
+      try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech.speakerConfigure) NativeSpeech.speakerConfigure({ enabled: false, selfSuppression: false }); } catch (_) {}
+      showToast(t('toast_saved', '已保存'));
+      return;
+    }
+    await settingsModel.set({ listenSpeakerSep: true });
+    if (speakerState === 'ready') {
+      try {
+        if (typeof NativeSpeech !== 'undefined' && NativeSpeech.speakerConfigure) {
+          NativeSpeech.speakerConfigure({ enabled: true, selfSuppression: !!(selfSuppressRef.current && speakerHasSelf) });
+        }
+      } catch (_) {}
+      showToast(t('toast_saved', '已保存'));
+      return;
+    }
+    const pr = await probeSpeakerModel(true, selfSuppressRef.current);
+    if (pr && pr.ok) {
+      showToast(t('toast_saved', '已保存'));
+      return;
+    }
+    await downloadSpeakerModel(true);
+  }
+
+  async function toggleSelfSuppress(checked) {
+    const on = !!(checked && speakerHasSelf);
+    setSelfSuppress(on);
+    await settingsModel.set({ listenSelfSuppress: on });
+    try {
+      if (typeof NativeSpeech !== 'undefined' && NativeSpeech.speakerConfigure) {
+        NativeSpeech.speakerConfigure({ enabled: !!(speakerSepRef.current && speakerState === 'ready'), selfSuppression: on });
+      }
+    } catch (_) {}
+    showToast(t('toast_saved', '已保存'));
+  }
+
+  function openEnrollSheet() {
+    setConfirmClearSelf(false);
+    setEnrollStatus('idle');
+    setEnrollSec(0);
+    setEnrollPct(0);
+    setEnrollRms(0);
+    setEnrollSheetOpen(true);
+  }
+
+  function startSpeakerEnroll() {
+    setEnrollStatus('recording');
+    setEnrollSec(0);
+    setEnrollPct(0);
+    setEnrollRms(0);
+    const ok = (typeof NativeSpeech !== 'undefined' && NativeSpeech && typeof NativeSpeech.speakerEnrollStart === 'function')
+      ? NativeSpeech.speakerEnrollStart()
+      : false;
+    if (!ok) setEnrollStatus('failed');
+  }
+
+  function closeEnrollSheet() {
+    if (enrollStatus === 'recording') {
+      try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech && NativeSpeech.speakerEnrollCancel) NativeSpeech.speakerEnrollCancel(); } catch (_) {}
+    }
+    setEnrollStatus('idle');
+    setEnrollSec(0);
+    setEnrollPct(0);
+    setEnrollRms(0);
+    setEnrollSheetOpen(false);
+  }
+
+  async function clearSelfVoiceprintConfirmed() {
+    try { if (typeof NativeSpeech !== 'undefined' && NativeSpeech && NativeSpeech.speakerClearSelf) NativeSpeech.speakerClearSelf(); } catch (_) {}
+    setSpeakerHasSelf(false);
+    setSelfSuppress(false);
+    setConfirmClearSelf(false);
+    await settingsModel.set({ listenSelfSuppress: false });
+    try {
+      if (typeof NativeSpeech !== 'undefined' && NativeSpeech && NativeSpeech.speakerConfigure) {
+        NativeSpeech.speakerConfigure({ enabled: !!(speakerSepRef.current && speakerState === 'ready'), selfSuppression: false });
+      }
+    } catch (_) {}
+    showToast(t('speaker_cleared_toast', '已覆零并删除本机自声声纹'));
+  }
+
+  useEffect(() => {
+    if (typeof NativeSpeech === 'undefined' || !NativeSpeech || !NativeSpeech.available || !NativeSpeech.available()) return;
+    const unsubs = [];
+    if (typeof NativeSpeech.onSpeakerState === 'function') {
+      unsubs.push(NativeSpeech.onSpeakerState((st) => { applySpeakerBridgeSnap(st); }));
+    }
+    if (typeof NativeSpeech.onSpeakerEnroll === 'function') {
+      unsubs.push(NativeSpeech.onSpeakerEnroll((ev) => {
+        if (!ev) return;
+        if (typeof ev.hasSelf === 'boolean') setSpeakerHasSelf(ev.hasSelf);
+        if (ev.state === 'recording') {
+          setEnrollStatus('recording');
+          if (typeof ev.seconds === 'number') setEnrollSec(Math.min(3.0, Math.max(0, ev.seconds)));
+          if (typeof ev.progress === 'number') setEnrollPct(Math.max(0, Math.min(100, Math.round(ev.progress * 100))));
+          if (typeof ev.rms === 'number') setEnrollRms(ev.rms);
+        } else if (ev.state === 'enrolled' && ev.ok) {
+          setEnrollStatus('idle');
+          setEnrollSec(3.0);
+          setEnrollPct(100);
+          setEnrollSheetOpen(false);
+          setSpeakerHasSelf(true);
+          setSelfSuppress(true);
+          settingsModel.set({ listenSelfSuppress: true }).catch(() => {});
+          try {
+            if (NativeSpeech.speakerConfigure) {
+              NativeSpeech.speakerConfigure({ enabled: true, selfSuppression: true });
+            }
+          } catch (_) {}
+          showToast(t('speaker_enrolled_toast', '本机自声参考声纹已保存（已排除云备份）'));
+        } else if (ev.state === 'denied') {
+          setEnrollStatus('denied');
+        } else if (ev.state === 'failed') {
+          setEnrollStatus('failed');
+        } else if (ev.state === 'cancelled') {
+          setEnrollStatus('idle');
+        } else if (ev.state === 'cleared') {
+          setSpeakerHasSelf(false);
+          setSelfSuppress(false);
+        }
+      }));
+    }
+    return () => { for (const u of unsubs) { try { u(); } catch (_) {} } };
+  }, []);
+
+  useEffect(() => {
+    if (!enrollSheetOpen || !enrollSheetRef.current) return;
+    return acquireModalInert(enrollSheetRef.current);
+  }, [enrollSheetOpen]);
   // BEL-471 v2：端侧 TTS 分层升级卡状态（仅当前设备生效，不跨设备同步）。
   const [ttsEngineId, setTtsEngineId] = useState('');
   const [ttsPreferredPack, setTtsPreferredPack] = useState('');
@@ -1795,6 +2038,12 @@ export default function SettingsView() {
     setDepsSettings(Object.assign({}, cur));
     $('listen-autospeak').checked = cur.listenAutoSpeak !== false;
     setAsrPreferred(String(cur.asrPreferredPack || ''));
+    const spkOn = cur.listenSpeakerSep === true;
+    const supOn = cur.listenSelfSuppress === true;
+    setSpeakerSep(spkOn);
+    setSelfSuppress(supOn);
+    setConfirmClearSelf(false);
+    probeSpeakerModel(spkOn, supOn);
     $('doc-capture').checked = cur.docCapture !== false;
     if ($('quick-enabled')) $('quick-enabled').checked = cur.quickEnabled !== false;
     $('doc-prefetch').checked = !!cur.docPrefetch;
@@ -3433,6 +3682,126 @@ export default function SettingsView() {
           </label>
           <p className="note" id="listen-autospeak-note">{t('listen_autospeak_note',
             '整句翻译完之后自动读出来。对方说的读给你听，你说的读给对方听。')}</p>
+          {/* BEL-474（B+ · domain-design §2.4 Rule 16）：端侧低音量说话人声纹分离与 opt-in 本机自声抑制（默认关闭）。 */}
+          {(listenModel.isMacHost() || listenModel.isIOSHost()) && (() => {
+            const spkManifest = getSpeakerManifest();
+            const spkHosted = !!(spkManifest && spkManifest.hostedReady);
+            const badgeText = speakerState === 'downloading'
+              ? t('speaker_badge_downloading', '下载中 {pct}%').replace('{pct}', String(speakerPct))
+              : speakerState === 'failed'
+                ? t('speaker_badge_failed', '下载失败')
+                : speakerState === 'evicted'
+                  ? t('speaker_badge_evicted', '内存紧缺已暂停')
+                  : !speakerSep
+                    ? t('speaker_badge_off', '默认关闭')
+                    : speakerHasSelf
+                      ? t('speaker_badge_ready_self', '已就绪 · 已录自声')
+                      : t('speaker_badge_ready', '已就绪 · 7.0 MB');
+            const badgeCls = speakerState === 'downloading' || speakerState === 'evicted'
+              ? ' terra'
+              : speakerState === 'failed'
+                ? ' danger'
+                : speakerSep && speakerState === 'ready'
+                  ? ' sage'
+                  : '';
+            return (
+              <div className="speaker-sv-card" id="speaker-sv-card">
+                <div className="speaker-sv-head">
+                  <div className="speaker-sv-title-wrap">
+                    <strong className="speaker-sv-title">{t('speaker_section_title', '端侧说话人分离（可选）')}</strong>
+                    <p className="note speaker-sv-sub">{t('speaker_section_sub', '会话结束清空内存声纹，不进复习库')}</p>
+                  </div>
+                  <span className={'speaker-pill' + badgeCls} id="speaker-sv-badge">{badgeText}</span>
+                </div>
+                <div className="speaker-priv-tags" aria-label={t('speaker_privacy_group', '隐私保障')}>
+                  <span className="speaker-priv-tag">{t('speaker_priv_ram', '在线声纹仅占内存·停即覆零')}</span>
+                  <span className="speaker-priv-tag">{t('speaker_priv_nocloud', '不进云备份')}</span>
+                  <span className="speaker-priv-tag">{t('speaker_priv_wipe', '一键覆零删除')}</span>
+                </div>
+                <label className="check speaker-check-row">
+                  <input id="listen-speaker-sep" type="checkbox" checked={speakerSep}
+                    disabled={speakerState === 'downloading' || (!spkHosted && speakerState !== 'ready')}
+                    onChange={(e) => toggleSpeakerSep(e.target.checked)} />
+                  <span id="listen-speaker-sep-label">{t('speaker_enable_label', '启用说话人标签（≥2.5 秒发言）')}</span>
+                </label>
+                {speakerSep && speakerState === 'downloading' && (
+                  <div className="speaker-status-box" id="speaker-dl-box">
+                    <p className="note">{t('speaker_downloading_note', '正在下载端侧声纹模型（7.0 MB，仅首次离线下载，音频不离机）…')}</p>
+                    <progress id="speaker-dl-progress" max="100" value={speakerPct}></progress>
+                  </div>
+                )}
+                {speakerSep && speakerState === 'failed' && (
+                  <div className="speaker-status-box" id="speaker-err-box" role="alert">
+                    <p className="note err">{t('speaker_download_failed', '声纹模型下载失败（{why}）—— 不影响正常听译与实时字幕。').replace('{why}', speakerErr || 'network')}</p>
+                    <div className="speaker-btn-row">
+                      <button type="button" id="speaker-retry-dl" className="secondary" onClick={() => downloadSpeakerModel(true)}>
+                        {t('speaker_retry_dl', '重新下载（7.0 MB）')}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {speakerSep && speakerState === 'evicted' && (
+                  <div className="speaker-evict-box" id="speaker-evict-box" role="status">
+                    <span>{t('speaker_evicted_settings', '系统内存吃紧，已自动释放声纹模型（回收约 94 MB）；普通听译照常进行。')}</span>
+                    <button type="button" id="speaker-reload-btn" className="link" onClick={() => probeSpeakerModel(true, selfSuppress)}>
+                      {t('speaker_evicted_reload', '恢复')}
+                    </button>
+                  </div>
+                )}
+                {speakerSep && speakerState === 'ready' && (
+                  <div className="speaker-self-box" id="speaker-self-box">
+                    <div className="speaker-self-head">
+                      <div>
+                        <div className="speaker-self-title">{t('speaker_self_title', '本机自声参考声纹')}</div>
+                        <p className="note" id="speaker-self-status">
+                          {speakerHasSelf
+                            ? t('speaker_self_saved', '已录好（仅本机沙盒 · 已排除云备份）')
+                            : t('speaker_self_absent', '未录制 · 录制 3 秒即可在听译页一键过滤自声')}
+                        </p>
+                      </div>
+                      <div className="speaker-btn-row">
+                        <button type="button" id="speaker-enroll-open" className={speakerHasSelf ? 'secondary' : ''} onClick={openEnrollSheet}>
+                          {speakerHasSelf ? t('speaker_reenroll_btn', '重录 3 秒') : t('speaker_enroll_btn', '去录制（3 秒）')}
+                        </button>
+                        {speakerHasSelf && (
+                          <button type="button" id="speaker-clear-ask" className="secondary speaker-danger-btn"
+                            onClick={() => setConfirmClearSelf(true)}>
+                            {t('speaker_clear_btn', '删除')}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    {confirmClearSelf && (
+                      <div className="speaker-confirm-box" id="speaker-clear-confirm-box" role="alert">
+                        <p className="note err">{t('speaker_clear_confirm_note', '确认覆零删除？将以零字节覆写本机声纹并释放内存，同时关闭「过滤自声」。')}</p>
+                        <div className="speaker-btn-row">
+                          <button type="button" id="speaker-clear-confirm" className="secondary speaker-danger-btn"
+                            onClick={clearSelfVoiceprintConfirmed}>
+                            {t('speaker_clear_confirm_btn', '确认覆零删除')}
+                          </button>
+                          <button type="button" id="speaker-clear-cancel" className="secondary"
+                            onClick={() => setConfirmClearSelf(false)}>
+                            {t('cancel', '取消')}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    <label className="check speaker-check-row">
+                      <input id="listen-self-suppress" type="checkbox" checked={selfSuppress && speakerHasSelf}
+                        disabled={!speakerHasSelf}
+                        onChange={(e) => toggleSelfSuppress(e.target.checked)} />
+                      <span id="listen-self-suppress-label">{t('speaker_self_suppress_label', '默认过滤自声（听译页也可随时切）')}</span>
+                    </label>
+                  </div>
+                )}
+                {listenModel.isMacHost() && (
+                  <p className="note speaker-mac-hint">
+                    {t('speaker_mac_hint', 'Mac 提示：线上会议外放或走系统音频采集时，建议开启「过滤自声」以避免桌面麦克风回音触发重复翻译。')}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
           {/* BEL-451 / BEL-452 / BEL-453 / BEL-455：C+B 混合离线语音模型管理（默认折叠，展开可看硬件分档、空间占用、一键删包与大包选项；零 5 名额限额）。 */}
           {(listenModel.isMacHost() || listenModel.isIOSHost()) && (() => {
             const tier = (asrCaps && asrCaps.tier) || (listenModel.isMacHost() ? 'desktop_pro' : 'standard');
@@ -3959,6 +4328,67 @@ export default function SettingsView() {
         </div>
       </div>
       </SettingsShell>
+      {/* BEL-474（B+）：3 秒本机自声录样引导抽屉（窄屏贴底升起，≥720 居中弹窗；完成/取消立即释放麦克风）。 */}
+      {enrollSheetOpen && (
+        <div className="speaker-sheet-mask" id="speaker-enroll-mask" onClick={closeEnrollSheet}>
+          <div className="speaker-sheet" id="speaker-enroll-sheet" ref={enrollSheetRef}
+            role="dialog" aria-labelledby="speaker-enroll-title"
+            onClick={(e) => e.stopPropagation()}>
+            <div className="speaker-sheet-head">
+              <h3 id="speaker-enroll-title">{t('speaker_enroll_title', '录制本机自声参考声纹')}</h3>
+              <span className="speaker-pill terra" id="speaker-enroll-timer">
+                {enrollStatus === 'recording'
+                  ? t('speaker_enroll_progress', '{sec} / 3.0 秒').replace('{sec}', enrollSec.toFixed(1))
+                  : t('speaker_enroll_need_sec', '需约 3 秒')}
+              </span>
+            </div>
+            <p className="note">
+              {t('speaker_enroll_privacy', '按平时与人对话的音量朗读下面这句即可；仅存本机沙盒，不进云备份，不上传，随时可一键覆零删除。')}
+            </p>
+            <div className="speaker-sample-quote" id="speaker-sample-quote">
+              {t('speaker_enroll_sample', '「今天下午的会议我们三点准时开始，请大家先看一下文档。」')}
+            </div>
+            {enrollStatus === 'recording' && (
+              <div className="speaker-wave-row" id="speaker-enroll-live" aria-live="polite">
+                <div className="speaker-wave-bars" aria-hidden="true">
+                  {[0.55, 0.85, 1.0, 0.65, 0.9, 0.7].map((w, idx) => {
+                    const amp = Math.min(1, Math.max(0.22, (enrollRms || 0.02) * 18 * w));
+                    return <span key={idx} style={{ transform: `scaleY(${amp.toFixed(2)})` }} />;
+                  })}
+                </div>
+                <progress className="speaker-enroll-bar" max="100" value={enrollPct}></progress>
+              </div>
+            )}
+            {enrollStatus === 'denied' && (
+              <div className="speaker-status-box" role="alert">
+                <p className="note err">{t('speaker_enroll_denied', '未获得麦克风权限，无法录制本机自声声纹。')}</p>
+                <button type="button" className="link" onClick={() => {
+                  try { if (typeof NativeAudio !== 'undefined' && NativeAudio && NativeAudio.micPermOpenSettings) NativeAudio.micPermOpenSettings(); } catch (_) {}
+                }}>{t('mic_perm_open_settings', '去系统设置打开麦克风')}</button>
+              </div>
+            )}
+            {enrollStatus === 'failed' && (
+              <p className="note err" role="alert">{t('speaker_enroll_failed', '声纹提取未完成，请靠近麦克风清晰朗读约 3 秒后再试。')}</p>
+            )}
+            <div className="speaker-sheet-acts">
+              {enrollStatus === 'recording' ? (
+                <button type="button" id="speaker-enroll-cancel" className="secondary" onClick={closeEnrollSheet}>
+                  {t('speaker_enroll_cancel_mic', '取消录制并释放麦克风')}
+                </button>
+              ) : (
+                <>
+                  <button type="button" id="speaker-enroll-start" onClick={startSpeakerEnroll}>
+                    {t('speaker_enroll_start_btn', '开始 3 秒录音')}
+                  </button>
+                  <button type="button" id="speaker-enroll-later" className="secondary" onClick={closeEnrollSheet}>
+                    {t('speaker_enroll_later_btn', '暂不录制')}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       <SettingsToast message={toastMsg} />
     </section>
   );

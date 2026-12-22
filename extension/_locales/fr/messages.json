@@ -5447,5 +5447,146 @@
   },
   "ob_ios_perm_note": {
     "message": "La traduction démarre désactivée sur chaque page et ne scanne jamais en arrière-plan. Vous pouvez masquer le bouton flottant dans les réglages de l’extension."
+  },
+  "listen_self_suppress_pill": {
+    "message": "Filtrer ma voix"
+  },
+  "speaker_evicted_listen": {
+    "message": "Mémoire faible : étiquettes de locuteur mises en pause ; la traduction continue normalement."
+  },
+  "speaker_evicted_reload": {
+    "message": "Reprendre"
+  },
+  "speaker_suppressed_badge": {
+    "message": "Ma voix filtrée"
+  },
+  "speaker_restore_translate": {
+    "message": "Traduire"
+  },
+  "speaker_ready_toast": {
+    "message": "Modèle de locuteur sur appareil prêt"
+  },
+  "speaker_cleared_toast": {
+    "message": "Empreinte vocale locale effacée à zéro et supprimée"
+  },
+  "speaker_enrolled_toast": {
+    "message": "Empreinte vocale locale enregistrée (exclue de la sauvegarde cloud)"
+  },
+  "speaker_badge_downloading": {
+    "message": "Téléchargement {pct}%"
+  },
+  "speaker_badge_failed": {
+    "message": "Échec du téléchargement"
+  },
+  "speaker_badge_evicted": {
+    "message": "En pause (mémoire faible)"
+  },
+  "speaker_badge_off": {
+    "message": "Désactivé par défaut"
+  },
+  "speaker_badge_ready_self": {
+    "message": "Prêt · Ma voix enregistrée"
+  },
+  "speaker_badge_ready": {
+    "message": "Prêt · 7.0 MB"
+  },
+  "speaker_section_title": {
+    "message": "Séparation des locuteurs sur appareil (optionnel)"
+  },
+  "speaker_section_sub": {
+    "message": "Vecteurs vocaux effacés en RAM à l’arrêt · jamais dans la révision"
+  },
+  "speaker_privacy_group": {
+    "message": "Garanties de confidentialité"
+  },
+  "speaker_priv_ram": {
+    "message": "RAM uniquement · remis à zéro"
+  },
+  "speaker_priv_nocloud": {
+    "message": "Hors sauvegarde cloud"
+  },
+  "speaker_priv_wipe": {
+    "message": "Suppression zéro en 1 clic"
+  },
+  "speaker_enable_label": {
+    "message": "Activer les étiquettes de locuteur (≥ 2,5 s)"
+  },
+  "speaker_downloading_note": {
+    "message": "Téléchargement du modèle local (7,0 Mo, une seule fois, l’audio ne quitte jamais l’appareil)…"
+  },
+  "speaker_download_failed": {
+    "message": "Échec du téléchargement du modèle ({why}) — la traduction et les sous-titres restent fonctionnels."
+  },
+  "speaker_retry_dl": {
+    "message": "Retélécharger (7,0 Mo)"
+  },
+  "speaker_evicted_settings": {
+    "message": "Mémoire système faible : modèle déchargé automatiquement (~94 Mo libérés) ; la traduction continue."
+  },
+  "speaker_self_title": {
+    "message": "Empreinte vocale locale"
+  },
+  "speaker_self_saved": {
+    "message": "Enregistrée (bac à sable local uniquement · hors cloud)"
+  },
+  "speaker_self_absent": {
+    "message": "Non enregistrée · enregistrez 3 s pour filtrer votre voix en un geste"
+  },
+  "speaker_reenroll_btn": {
+    "message": "Réenregistrer (3 s)"
+  },
+  "speaker_enroll_btn": {
+    "message": "Enregistrer (3 s)"
+  },
+  "speaker_clear_btn": {
+    "message": "Supprimer"
+  },
+  "speaker_clear_confirm_note": {
+    "message": "Confirmer l’effacement à zéro ? Écrase le fichier local par des zéros, libère la mémoire et désactive le filtre."
+  },
+  "speaker_clear_confirm_btn": {
+    "message": "Effacer à zéro et supprimer"
+  },
+  "cancel": {
+    "message": "Annuler"
+  },
+  "speaker_self_suppress_label": {
+    "message": "Replier ma propre voix par défaut (modifiable en direct)"
+  },
+  "speaker_mac_hint": {
+    "message": "Astuce Mac : lors des réunions sur haut-parleurs ou audio système, activez « Filtrer ma voix » pour éviter les traductions en double."
+  },
+  "speaker_enroll_title": {
+    "message": "Enregistrer votre empreinte vocale locale"
+  },
+  "speaker_enroll_progress": {
+    "message": "{sec} / 3,0 s"
+  },
+  "speaker_enroll_need_sec": {
+    "message": "env. 3 s"
+  },
+  "speaker_enroll_privacy": {
+    "message": "Lisez la phrase ci-dessous à volume normal. Stockée uniquement en local, exclue du cloud, jamais envoyée et effaçable à zéro à tout moment."
+  },
+  "speaker_enroll_sample": {
+    "message": "« Notre réunion commence à quinze heures précises, merci de jeter un œil au document. »"
+  },
+  "speaker_enroll_denied": {
+    "message": "Accès au micro refusé ; impossible d’enregistrer votre empreinte vocale."
+  },
+  "mic_perm_open_settings": {
+    "message": "Ouvrir les réglages du micro"
+  },
+  "speaker_enroll_failed": {
+    "message": "Extraction incomplète. Parlez clairement près du micro pendant ~3 s puis réessayez."
+  },
+  "speaker_enroll_cancel_mic": {
+    "message": "Annuler et libérer le micro"
+  },
+  "speaker_enroll_start_btn": {
+    "message": "Démarrer (3 s)"
+  },
+  "speaker_enroll_later_btn": {
+    "message": "Pas maintenant"
   }
 }

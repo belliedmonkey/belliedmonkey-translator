@@ -1115,6 +1115,7 @@ var ListenCore = (() => {
         if (src.range_unavailable) f.range_unavailable = true;
         if (src.dictation) f.dictation = true;
         if (src.asr === 'dictation') f.asr = 'dictation';
+        if (typeof src.speakerId === 'string' && src.speakerId) f.speakerId = src.speakerId;
         if (!f.text) return;
         if (consider(f)) return;
         // 乱码/噪声先扣一小段，等同一段上的另一路 final。可懂句直接进账本（不给每句加等待）。

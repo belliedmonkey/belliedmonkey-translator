@@ -1614,6 +1614,9 @@ validateManifest(DIST, isFirefox);
 //   4966573 → 5153445（保留 150KB BUDGET，未改 BUDGET）：新增 89 条语块学习法 i18n 键 × 13 语种进入
 //   extension/content/i18n-messages.js × 2 块（0 字节新增网页 content_scripts 逻辑；语块 UI 全部在 review 页面），
 //   加 BEL-482 合入增量合计超出旧 PIN+150KB 预算 33272 字节，显式重钉 PIN。
+// 2026-12-21 再钉 5370913（BEL-471 v2 Phase 1/2 端侧分层朗读 + BEL-474 B+ 端侧说话人分离与自声抑制 47 条 13 语 i18n 键）：
+//   5153445 → 5370913（保留 150KB BUDGET，未改 BUDGET）：0 字节新增网页 content_scripts 逻辑（UI 全在 App 设置/听译面），
+//   全部增量为 i18n-messages.js × 2 块正当多语文案累计，显式重钉 PIN。
 function contentSyncBytesGate(distDir) {
   const manifest = JSON.parse(fs.readFileSync(path.join(distDir, "manifest.json"), "utf8"));
   let total = 0;
@@ -1627,7 +1630,7 @@ function contentSyncBytesGate(distDir) {
       total += fs.statSync(p).size;
     }
   }
-  const PIN = 5153445;
+  const PIN = 5370913;
   const BUDGET = 150 * 1024;
   if (total > PIN + BUDGET) {
     throw new Error(`contentSyncBytesGate: 同步注入面 ${total} 字节 > 基线 ${PIN}+150KB。` +

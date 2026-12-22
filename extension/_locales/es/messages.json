@@ -5447,5 +5447,146 @@
   },
   "ob_ios_perm_note": {
     "message": "La traducción empieza desactivada en cada página y nunca escanea en segundo plano. Puedes ocultar el botón flotante en los ajustes de la extensión."
+  },
+  "listen_self_suppress_pill": {
+    "message": "Filtrar mi voz"
+  },
+  "speaker_evicted_listen": {
+    "message": "Memoria baja: etiquetas de hablante pausadas automáticamente; la traducción sigue normal."
+  },
+  "speaker_evicted_reload": {
+    "message": "Reanudar"
+  },
+  "speaker_suppressed_badge": {
+    "message": "Mi voz filtrada"
+  },
+  "speaker_restore_translate": {
+    "message": "Traducir"
+  },
+  "speaker_ready_toast": {
+    "message": "Modelo de hablante en el dispositivo listo"
+  },
+  "speaker_cleared_toast": {
+    "message": "Huella de voz local puesta a cero y eliminada"
+  },
+  "speaker_enrolled_toast": {
+    "message": "Huella de voz local guardada (excluida de copias en la nube)"
+  },
+  "speaker_badge_downloading": {
+    "message": "Descargando {pct}%"
+  },
+  "speaker_badge_failed": {
+    "message": "Error de descarga"
+  },
+  "speaker_badge_evicted": {
+    "message": "En pausa (poca memoria)"
+  },
+  "speaker_badge_off": {
+    "message": "Desactivado por defecto"
+  },
+  "speaker_badge_ready_self": {
+    "message": "Listo · Mi voz guardada"
+  },
+  "speaker_badge_ready": {
+    "message": "Listo · 7.0 MB"
+  },
+  "speaker_section_title": {
+    "message": "Separación de hablantes en el dispositivo (opcional)"
+  },
+  "speaker_section_sub": {
+    "message": "Vectores de voz borrados de RAM al terminar · nunca entran en repaso"
+  },
+  "speaker_privacy_group": {
+    "message": "Garantías de privacidad"
+  },
+  "speaker_priv_ram": {
+    "message": "Solo en RAM · borrado al parar"
+  },
+  "speaker_priv_nocloud": {
+    "message": "Sin copia en la nube"
+  },
+  "speaker_priv_wipe": {
+    "message": "Borrado seguro en 1 toque"
+  },
+  "speaker_enable_label": {
+    "message": "Activar etiquetas de hablante (frases ≥ 2,5 s)"
+  },
+  "speaker_downloading_note": {
+    "message": "Descargando modelo local de hablantes (7,0 MB, descarga única, el audio no sale del dispositivo)…"
+  },
+  "speaker_download_failed": {
+    "message": "Error al descargar el modelo de hablantes ({why}); la interpretación y subtítulos siguen funcionando."
+  },
+  "speaker_retry_dl": {
+    "message": "Reintentar descarga (7,0 MB)"
+  },
+  "speaker_evicted_settings": {
+    "message": "Memoria baja: modelo de hablantes descargado automáticamente (~94 MB liberados); la traducción sigue normal."
+  },
+  "speaker_self_title": {
+    "message": "Huella de voz propia local"
+  },
+  "speaker_self_saved": {
+    "message": "Guardada (solo almacenamiento local · sin copia en la nube)"
+  },
+  "speaker_self_absent": {
+    "message": "Sin grabar · graba 3 s para filtrar tu propia voz con un toque"
+  },
+  "speaker_reenroll_btn": {
+    "message": "Volver a grabar (3 s)"
+  },
+  "speaker_enroll_btn": {
+    "message": "Grabar (3 s)"
+  },
+  "speaker_clear_btn": {
+    "message": "Eliminar"
+  },
+  "speaker_clear_confirm_note": {
+    "message": "¿Confirmar borrado a cero? Sobrescribe el archivo local con ceros, libera memoria y desactiva el filtro."
+  },
+  "speaker_clear_confirm_btn": {
+    "message": "Borrar a cero y eliminar"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "speaker_self_suppress_label": {
+    "message": "Contraer mi propia voz por defecto (cambiable en directo)"
+  },
+  "speaker_mac_hint": {
+    "message": "Consejo en Mac: en reuniones con altavoces o audio del sistema, activa «Filtrar mi voz» para evitar traducirte a ti mismo."
+  },
+  "speaker_enroll_title": {
+    "message": "Grabar huella de voz local"
+  },
+  "speaker_enroll_progress": {
+    "message": "{sec} / 3,0 s"
+  },
+  "speaker_enroll_need_sec": {
+    "message": "unos 3 s"
+  },
+  "speaker_enroll_privacy": {
+    "message": "Lee la frase de abajo con tu voz normal. Se guarda solo en local, excluida de la nube, nunca se sube y puedes borrarla a cero cuando quieras."
+  },
+  "speaker_enroll_sample": {
+    "message": "«Nuestra reunión de la tarde empieza a las tres en punto, por favor revisad el documento.»"
+  },
+  "speaker_enroll_denied": {
+    "message": "Permiso de micrófono denegado; no se puede grabar tu huella de voz."
+  },
+  "mic_perm_open_settings": {
+    "message": "Abrir ajustes del micrófono"
+  },
+  "speaker_enroll_failed": {
+    "message": "No se pudo completar la huella de voz. Habla con claridad cerca del micrófono unos 3 s y reintenta."
+  },
+  "speaker_enroll_cancel_mic": {
+    "message": "Cancelar y liberar micrófono"
+  },
+  "speaker_enroll_start_btn": {
+    "message": "Iniciar grabación (3 s)"
+  },
+  "speaker_enroll_later_btn": {
+    "message": "Ahora no"
   }
 }

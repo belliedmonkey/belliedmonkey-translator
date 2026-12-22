@@ -5280,5 +5280,146 @@
   },
   "ob_ios_perm_note": {
     "message": "हर पेज पर अनुवाद डिफ़ॉल्ट रूप से बंद रहता है और बैकग्राउंड में कुछ नहीं पढ़ता। आप एक्सटेंशन सेटिंग्स में फ़्लोटिंग बटन कभी भी छिपा सकते हैं।"
+  },
+  "listen_self_suppress_pill": {
+    "message": "मेरी आवाज़ फ़िल्टर करें"
+  },
+  "speaker_evicted_listen": {
+    "message": "मेमोरी कम है: वक्ता लेबल अपने आप रोके गए; लाइव अनुवाद सामान्य रूप से जारी है।"
+  },
+  "speaker_evicted_reload": {
+    "message": "फिर शुरू करें"
+  },
+  "speaker_suppressed_badge": {
+    "message": "मेरी आवाज़ फ़िल्टर हुई"
+  },
+  "speaker_restore_translate": {
+    "message": "इसे अनुवाद करें"
+  },
+  "speaker_ready_toast": {
+    "message": "ऑन-डिवाइस वक्ता मॉडल तैयार है"
+  },
+  "speaker_cleared_toast": {
+    "message": "स्थानीय वॉइसप्रिंट शून्य करके हटाया गया"
+  },
+  "speaker_enrolled_toast": {
+    "message": "स्थानीय स्व-वॉइसप्रिंट सहेजा गया (क्लाउड बैकअप से बाहर)"
+  },
+  "speaker_badge_downloading": {
+    "message": "डाउनलोड हो रहा है {pct}%"
+  },
+  "speaker_badge_failed": {
+    "message": "डाउनलोड विफल"
+  },
+  "speaker_badge_evicted": {
+    "message": "रुका (कम मेमोरी)"
+  },
+  "speaker_badge_off": {
+    "message": "डिफ़ॉल्ट रूप से बंद"
+  },
+  "speaker_badge_ready_self": {
+    "message": "तैयार · स्व-आवाज़ सहेजी गई"
+  },
+  "speaker_badge_ready": {
+    "message": "तैयार · 7.0 MB"
+  },
+  "speaker_section_title": {
+    "message": "ऑन-डिवाइस वक्ता पृथक्करण (वैकल्पिक)"
+  },
+  "speaker_section_sub": {
+    "message": "सत्र समाप्त होते ही RAM वॉइसप्रिंट साफ़ · रिव्यू लाइब्रेरी में कभी नहीं जाता"
+  },
+  "speaker_privacy_group": {
+    "message": "गोपनीयता गारंटी"
+  },
+  "speaker_priv_ram": {
+    "message": "केवल RAM · रुकने पर शून्य"
+  },
+  "speaker_priv_nocloud": {
+    "message": "क्लाउड बैकअप से बाहर"
+  },
+  "speaker_priv_wipe": {
+    "message": "एक टैप में शून्य-हटाएँ"
+  },
+  "speaker_enable_label": {
+    "message": "वक्ता लेबल चालू करें (≥ 2.5 सेकंड के वाक्य)"
+  },
+  "speaker_downloading_note": {
+    "message": "ऑन-डिवाइस वक्ता मॉडल डाउनलोड हो रहा है (7.0 MB, एक बार ऑफ़लाइन, ऑडियो डिवाइस से बाहर नहीं जाता)…"
+  },
+  "speaker_download_failed": {
+    "message": "वक्ता मॉडल डाउनलोड विफल ({why}) — सामान्य अनुवाद और लाइव सबटाइटल प्रभावित नहीं होंगे।"
+  },
+  "speaker_retry_dl": {
+    "message": "फिर से डाउनलोड करें (7.0 MB)"
+  },
+  "speaker_evicted_settings": {
+    "message": "सिस्टम मेमोरी कम: वक्ता मॉडल अपने आप मुक्त किया गया (~94 MB मुक्त); सामान्य अनुवाद जारी है।"
+  },
+  "speaker_self_title": {
+    "message": "स्थानीय स्व-आवाज़ संदर्भ"
+  },
+  "speaker_self_saved": {
+    "message": "सहेजा गया (केवल स्थानीय सैंडबॉक्स · क्लाउड बैकअप से बाहर)"
+  },
+  "speaker_self_absent": {
+    "message": "रिकॉर्ड नहीं · अपनी आवाज़ एक टैप में फ़िल्टर करने के लिए 3 सेकंड रिकॉर्ड करें"
+  },
+  "speaker_reenroll_btn": {
+    "message": "फिर रिकॉर्ड करें (3 सेकंड)"
+  },
+  "speaker_enroll_btn": {
+    "message": "रिकॉर्ड करें (3 सेकंड)"
+  },
+  "speaker_clear_btn": {
+    "message": "हटाएँ"
+  },
+  "speaker_clear_confirm_note": {
+    "message": "शून्य करके हटाने की पुष्टि करें? स्थानीय फ़ाइल को शून्य से ओवरराइट कर मेमोरी मुक्त होगी और फ़िल्टर बंद होगा।"
+  },
+  "speaker_clear_confirm_btn": {
+    "message": "शून्य करें और हटाएँ"
+  },
+  "cancel": {
+    "message": "रद्द करें"
+  },
+  "speaker_self_suppress_label": {
+    "message": "मेरा बोलना डिफ़ॉल्ट रूप से संक्षिप्त रखें (लाइव भी बदल सकते हैं)"
+  },
+  "speaker_mac_hint": {
+    "message": "Mac सुझाव: स्पीकर या सिस्टम ऑडियो पर ऑनलाइन मीटिंग के दौरान अपनी आवाज़ के दोहरे अनुवाद से बचने के लिए \"मेरी आवाज़ फ़िल्टर करें\" चालू रखें।"
+  },
+  "speaker_enroll_title": {
+    "message": "स्थानीय स्व-वॉइसप्रिंट रिकॉर्ड करें"
+  },
+  "speaker_enroll_progress": {
+    "message": "{sec} / 3.0 सेकंड"
+  },
+  "speaker_enroll_need_sec": {
+    "message": "लगभग 3 सेकंड"
+  },
+  "speaker_enroll_privacy": {
+    "message": "नीचे दिया वाक्य अपनी सामान्य आवाज़ में पढ़ें। यह केवल आपके डिवाइस में सहेजा जाता है, क्लाउड बैकअप से बाहर रहता है और कभी भी शून्य-हटाया जा सकता है।"
+  },
+  "speaker_enroll_sample": {
+    "message": "“हमारी दोपहर की बैठक ठीक तीन बजे शुरू होगी, कृपया पहले दस्तावेज़ देख लें।”"
+  },
+  "speaker_enroll_denied": {
+    "message": "माइक्रोफ़ोन अनुमति अस्वीकृत; स्थानीय वॉइसप्रिंट रिकॉर्ड नहीं किया जा सकता।"
+  },
+  "mic_perm_open_settings": {
+    "message": "माइक्रोफ़ोन सेटिंग्स खोलें"
+  },
+  "speaker_enroll_failed": {
+    "message": "वॉइसप्रिंट पूरा नहीं हो सका। कृपया माइक के पास ~3 सेकंड स्पष्ट बोलें और पुनः प्रयास करें।"
+  },
+  "speaker_enroll_cancel_mic": {
+    "message": "रद्द करें और माइक मुक्त करें"
+  },
+  "speaker_enroll_start_btn": {
+    "message": "3 सेकंड रिकॉर्डिंग शुरू करें"
+  },
+  "speaker_enroll_later_btn": {
+    "message": "अभी नहीं"
   }
 }

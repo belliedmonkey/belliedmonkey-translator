@@ -230,7 +230,10 @@ function historyRowEqual(a, b) {
     && a.speaking === b.speaking
     && a.ttsFallback === b.ttsFallback
     && a.starred === b.starred
-    && a.starable === b.starable;
+    && a.starable === b.starable
+    && a.speakerId === b.speakerId
+    && a.speakerTag === b.speakerTag
+    && a.selfSuppressed === b.selfSuppressed;
 }
 
 function historyRowPropsEqual(prev, next) {
@@ -248,15 +251,34 @@ function historyRowPropsEqual(prev, next) {
     && a.swapToThem === b.swapToThem
     && a.swapToMe === b.swapToMe
     && a.starLabel === b.starLabel
+    && a.suppressedBadge === b.suppressedBadge
+    && a.restoreLabel === b.restoreLabel
     && historyRowEqual(prev.r, next.r);
 }
 
 const HistoryRow = memo(function HistoryRow({ r, hv }) {
+  // BEL-474（B+）：被本机自声抑制命中的发言压成单行浅灰折叠条，不调翻译、不进复习库、不刷字幕舞台，
+  // 留一个「翻译这句」按钮防误杀时一键还原。
+  if (r.selfSuppressed) {
+    return (
+      <div className="listen-row listen-row-suppressed" data-speaker="self">
+        <span className="listen-suppressed-badge">{hv.suppressedBadge}</span>
+        <span className="listen-suppressed-snippet">{r.text}</span>
+        <button type="button" className="listen-suppressed-restore"
+          onClick={(e) => { e.stopPropagation(); listenModel.restoreSuppressedRow(r.row); }}>
+          {hv.restoreLabel}
+        </button>
+      </div>
+    );
+  }
+  const spkCls = r.speakerId === 'spk_1' ? ' spk-1' : r.speakerId === 'spk_2' ? ' spk-2' : r.speakerTag ? ' spk-n' : '';
+  const whoBase = r.langLabel || (r.who === 'me' ? hv.whoMe : hv.whoThem);
+  const whoText = r.speakerTag ? (whoBase + ' · ' + r.speakerTag) : whoBase;
   return (
     <div className={'listen-row' + (r.who === 'me' ? ' me' : '') + (r.sameLang ? ' same-lang' : '')}>
-      {!hv.sub && (
-        <span className={'listen-who' + (r.guessed ? ' guessed' : '')} title={r.guessed ? r.whoTitle : undefined}>
-          {r.langLabel || (r.who === 'me' ? hv.whoMe : hv.whoThem)}
+      {(!hv.sub || r.speakerTag) && (
+        <span className={'listen-who' + (r.guessed ? ' guessed' : '') + spkCls} title={r.guessed ? r.whoTitle : undefined}>
+          {hv.sub ? r.speakerTag : whoText}
         </span>
       )}
       <div className="listen-body" role="button" onClick={hv.sub ? undefined : () => listenModel.openShow(r.row)}>
@@ -325,7 +347,9 @@ function historyViewEqual(prev, next) {
     || a.showOther !== b.showOther
     || a.swapToThem !== b.swapToThem
     || a.swapToMe !== b.swapToMe
-    || a.starLabel !== b.starLabel) return false;
+    || a.starLabel !== b.starLabel
+    || a.suppressedBadge !== b.suppressedBadge
+    || a.restoreLabel !== b.restoreLabel) return false;
   const ar = a.rows || [];
   const br = b.rows || [];
   if (ar.length !== br.length) return false;
@@ -375,7 +399,8 @@ function subtitleStageLines(nv, hv) {
   if (nv.partialTr || nv.partial) {
     return { tr: nv.partialTr || '', orig: nv.partial || '' };
   }
-  const rows = (hv && hv.rows) || [];
+  // BEL-474（B+）：字幕大字舞台绝不显示被过滤的自声行（仅展示对方有效发言）。
+  const rows = ((hv && hv.rows) || []).filter((x) => x && !x.selfSuppressed);
   if (rows.length) {
     const r = rows[0];
     return { tr: r.tr || '', orig: r.text || '' };
@@ -400,6 +425,7 @@ export function ListenView() {
   const pv = listenModel.pttView();
   const meter = listenModel.meterView();
   const fail = listenModel.failView();
+  const spkv = listenModel.speakerView();
   // BEL-273 方案 B：行内权限提示（不是卡）。字幕页画在「开始」上方；对话页画在双键上方。
   const iv = listenModel.permInlineView();
   const stage = mv.sub ? subtitleStageLines(nv, hv) : null;
@@ -514,6 +540,11 @@ export function ListenView() {
             </button>
           </span>
         </div>
+        {/* BEL-474（§2.4 Rule 16）：iOS 内存告警逐出声纹模型时的轻提示，主听译照常进行，可一键恢复。 */}
+        <div id="app-listen-speaker-evict" className="listen-speaker-evict" role="status" aria-live="polite" hidden={!spkv.evicted}>
+          <span>{spkv.evictedText}</span>
+          <button id="app-listen-speaker-reload" type="button" className="link" onClick={listenModel.reloadSpeaker}>{spkv.reloadLabel}</button>
+        </div>
         <div id="app-listen-history" className="listen-history"><HistoryRows hv={hv} /></div>
       </div>
       {/* 排队时说清还剩几句 —— 不说就成了「怎么读的不是刚才那句」 */}
@@ -580,6 +611,12 @@ export function ListenView() {
             <input id="app-listen-ephemeral" type="checkbox" checked={fv.ephemeral} disabled={ev.live} onChange={(e) => listenModel.setEphemeral(e.target.checked)} />
             <span className="listen-tg-ico" aria-hidden="true">○</span>
             <span id="app-listen-ephemeral-label">{t('listen_ephemeral_label', '这次不留记录')}</span>
+          </label>
+          {/* BEL-474（B+）：已开启声纹分离且已录本机自声时，露出「过滤自声」一键胶囊，会议/外放可随时切换。 */}
+          <label className={'listen-tg' + (spkv.selfSuppress ? ' on' : '')} id="app-listen-selfsup-row" hidden={!spkv.quickToggleShown}>
+            <input id="app-listen-selfsup" type="checkbox" checked={!!spkv.selfSuppress} onChange={(e) => listenModel.setSelfSuppress(e.target.checked)} />
+            <MicIcon />
+            <span id="app-listen-selfsup-label">{spkv.pillLabel}</span>
           </label>
           {/* 实时字幕（§9.8）：「字幕进复习」开关（与设置页同一份设置）+ 一句按平台的提示。 */}
           <div id="app-subs-prep" hidden={mv.prepHidden}>
