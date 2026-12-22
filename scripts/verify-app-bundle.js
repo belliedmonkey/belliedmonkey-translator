@@ -598,16 +598,21 @@ setTimeout(() => { console.log('\n✗ 超时（150s），没有结论'); process
           const patch = () => { try {
             // 默认两个设备包「就绪」（boot 落首页）。window.__mtPacksReady === false 时切到
             // 「未就绪」——首启包屏（屏 2）只有在未就绪时才画，包屏的语言下拉判据要那一次重载。
-            const ready = window.__mtPacksReady !== false;
-            if (window.NativeSpeech && window.NativeSpeech.probe) window.NativeSpeech.probe = () => Promise.resolve(window.__mtPacksReady !== false ? { ready: true, ok: true, assets: 'installed' } : { ready: false, ok: false, assets: 'missing' });
-            if (window.NativeSpeech && window.NativeSpeech.ensureAssets) window.NativeSpeech.ensureAssets = async () => ({ ok: true });
-            if (window.NativeSpeech && window.NativeSpeech.lidProbe) window.NativeSpeech.lidProbe = async () => ({ ok: window.__mtPacksReady !== false });
-            if (window.NativeSpeech && window.NativeSpeech.vadProbe) window.NativeSpeech.vadProbe = async () => ({ ok: window.__mtPacksReady !== false });
-            if (window.NativeSpeech && window.NativeSpeech.ensureLid) window.NativeSpeech.ensureLid = async () => ({ ok: true });
-            if (window.NativeSpeech && window.NativeSpeech.ensureVad) window.NativeSpeech.ensureVad = async () => ({ ok: true });
+            // BEL-471 v2 起默认使用 Apple 原生朗读（packKokoroOn=false），首启不再调用
+            // LearnTTS.ensureDeviceReady；按单元各自记录就绪态（asr/lid/vad/tts），
+            // 任何一项下载被跳过仍会让 probePacks() 拦截。
+            const baseReady = window.__mtPacksReady !== false;
+            const st = window.__mtPackMock || (window.__mtPackMock = { asr: false, lid: false, vad: false, tts: false });
+            const isReady = (k) => baseReady || !!st[k];
+            if (window.NativeSpeech && window.NativeSpeech.probe) window.NativeSpeech.probe = () => Promise.resolve(isReady('asr') ? { ready: true, ok: true, assets: 'installed' } : { ready: false, ok: false, assets: 'missing' });
+            if (window.NativeSpeech && window.NativeSpeech.ensureAssets) window.NativeSpeech.ensureAssets = async () => { st.asr = true; return { ok: true }; };
+            if (window.NativeSpeech && window.NativeSpeech.lidProbe) window.NativeSpeech.lidProbe = async () => ({ ok: isReady('lid') });
+            if (window.NativeSpeech && window.NativeSpeech.vadProbe) window.NativeSpeech.vadProbe = async () => ({ ok: isReady('vad') });
+            if (window.NativeSpeech && window.NativeSpeech.ensureLid) window.NativeSpeech.ensureLid = async () => { st.lid = true; return { ok: true }; };
+            if (window.NativeSpeech && window.NativeSpeech.ensureVad) window.NativeSpeech.ensureVad = async () => { st.vad = true; return { ok: true }; };
             if (window.NativeSpeech && window.NativeSpeech.networkKind) window.NativeSpeech.networkKind = async () => 'wifi';
-            if (window.LearnTTS && window.LearnTTS.deviceStatus) window.LearnTTS.deviceStatus = async () => (window.__mtPacksReady !== false ? { ready: true, langs: ['zh', 'en'] } : { ready: false, langs: [] });
-            if (window.LearnTTS && window.LearnTTS.ensureDeviceReady) window.LearnTTS.ensureDeviceReady = async () => { window.__mtPacksReady = true; return { ok: true, langs: ['zh', 'en'] }; };
+            if (window.LearnTTS && window.LearnTTS.deviceStatus) window.LearnTTS.deviceStatus = async (_eng, langs) => ((Array.isArray(langs) && langs.length === 0) || isReady('tts') ? { ready: true, langs: isReady('tts') ? ['zh', 'en'] : [] } : { ready: false, langs: [] });
+            if (window.LearnTTS && window.LearnTTS.ensureDeviceReady) window.LearnTTS.ensureDeviceReady = async () => { st.tts = true; return { ok: true, langs: ['zh', 'en'] }; };
             // 夹具会话是假 token：boot 的同步会 401，App 会自己登出并把会话删掉。
             // 门禁要测的不是登录，所以把 signOut 桩成空操作，让会话在场即可。
             // 直接在页面里把「当前会话」钉住：两个 flavor 的 auth 后端不同（global 直连
