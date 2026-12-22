@@ -833,74 +833,86 @@ const AUDIO_CAPTURE_TEXT = '「实时字幕」会在你点开始后识别这台 
 // 再给 App 界面支持的每个语种（与 extension/_locales 同一份清单）各出一份 <lproj>/InfoPlist.strings。
 // 中文原文仍是这三个常量（zh-Hans 那一行就是它们），别在别处再抄一份。
 const AUDIO_CAPTURE_KEY = 'NSAudioCaptureUsageDescription';
+const CAMERA_KEY = 'NSCameraUsageDescription';
 const MIC_TEXT_EN = 'Read-aloud practice, Conversation · Live Interpreter and iPhone Live Subtitles (listening to a video played out loud) need the microphone. Audio is recognized only on your device, or sent only to the transcription endpoint you configured, and discarded right after recognition. No recording is saved, and nothing is ever stored on or uploaded to our servers.';
 const SPEECH_TEXT_EN = 'On-device transcription recognizes speech on your device. Audio is never sent to any server.';
 const AUDIO_CAPTURE_TEXT_EN = 'Live Subtitles recognizes the audio this Mac is playing after you press Start. Audio is recognized only on this Mac or sent only to the transcription endpoint you configured; nothing is recorded or saved.';
+const CAMERA_TEXT = '「文档翻译」在你选择「拍照」时需要访问相机，以便拍摄页面或图片进行识别和翻译。照片仅保存在本机，或只在你打开翻译时发往你配置的翻译端点，绝不存储在我们的服务器上。';
+const CAMERA_TEXT_EN = 'Document translation uses the camera when you choose Take Photo to capture a page or image for recognition and translation. The photo stays on your device, or is sent only to the translation endpoint you configured when you open it, and is never stored on our servers.';
 
-// lproj 名 → 三句。键顺序：麦克风 / 语音识别 / macOS 系统录音。清单 = extension/_locales 的 13 个
-// （zh_CN→zh-Hans、zh_TW→zh-Hant、pt_BR→pt-BR，其余同名）；test/build-scripts.test.js 钉住两边一致。
+// lproj 名 → 四句。键顺序：麦克风 / 语音识别 / macOS 系统录音 / iOS 文档拍照。清单 = extension/_locales 的 13 个
+// （zh_CN→zh-Hans、zh_TW→zh-Hant、pt_BR→pt-BR，其余同名）；test/build-scripts.test.js 与 test/appstore-review-gates.test.js 钉住两边一致。
 const PLIST_L10N = {
-  en: [MIC_TEXT_EN, SPEECH_TEXT_EN, AUDIO_CAPTURE_TEXT_EN],
-  'zh-Hans': [MIC_TEXT, SPEECH_TEXT, AUDIO_CAPTURE_TEXT],
+  en: [MIC_TEXT_EN, SPEECH_TEXT_EN, AUDIO_CAPTURE_TEXT_EN, CAMERA_TEXT_EN],
+  'zh-Hans': [MIC_TEXT, SPEECH_TEXT, AUDIO_CAPTURE_TEXT, CAMERA_TEXT],
   'zh-Hant': [
     '朗讀練習、「對話 · 即時聽譯」與 iPhone「即時字幕」（聽外放的影片聲音）需要使用麥克風：聲音只在你的裝置上辨識，或只傳送到你自己設定的轉寫端點，辨識後立即捨棄，不保存任何錄音，絕不儲存或上傳到我們的伺服器。',
     '「裝置內建轉寫」在你的裝置上辨識語音，聲音不會傳送到任何伺服器。',
     '「即時字幕」會在你按下開始後辨識這台 Mac 正在播放的聲音；聲音只在本機辨識或只傳往你設定的轉寫端點，不錄音、不保存。',
+    '「文件翻譯」在你選擇「拍照」時需要使用相機，以便拍攝頁面或圖片進行辨識與翻譯。照片僅保存在本機，或只在你開啟翻譯時傳往你設定的翻譯端點，絕不儲存在我們的伺服器上。',
   ],
   ja: [
     '読み上げ練習、「会話 · リアルタイム通訳」、iPhone の「リアルタイム字幕」（外部再生中の動画音声を聞き取る）にマイクを使用します。音声は端末内でのみ認識するか、ご自身で設定した文字起こしエンドポイントにのみ送信し、認識後すぐに破棄します。録音は保存せず、当社のサーバーに保存・アップロードすることは一切ありません。',
     '「端末内文字起こし」は端末内で音声を認識します。音声はどのサーバーにも送信されません。',
     '「リアルタイム字幕」は開始後にこの Mac で再生中の音声を認識します。音声はこの Mac 上でのみ認識するか、設定した文字起こしエンドポイントにのみ送信し、録音も保存もしません。',
+    '「ドキュメント翻訳」で「写真を撮る」を選んだとき、ページや画像を撮影して認識・翻訳するためにカメラを使用します。写真は端末内にのみ保存されるか、翻訳を開いたときに設定済みの翻訳エンドポイントにのみ送信され、当社のサーバーに保存されることはありません。',
   ],
   ko: [
     '읽기 연습, 「대화 · 실시간 통역」, iPhone 「실시간 자막」(외부로 재생되는 동영상 소리 듣기)에 마이크가 필요합니다. 음성은 기기에서만 인식하거나 직접 설정한 전사 엔드포인트로만 전송되며 인식 후 즉시 삭제됩니다. 녹음은 저장하지 않으며 당사 서버에 저장하거나 업로드하지 않습니다.',
     '「기기 내장 전사」는 기기에서 음성을 인식합니다. 음성은 어떤 서버로도 전송되지 않습니다.',
     '「실시간 자막」은 시작을 누른 뒤 이 Mac에서 재생 중인 소리를 인식합니다. 소리는 이 Mac에서만 인식하거나 설정한 전사 엔드포인트로만 전송되며, 녹음하거나 저장하지 않습니다.',
+    '「문서 번역」에서 「사진 찍기」를 선택할 때 페이지나 이미지를 촬영해 인식하고 번역하기 위해 카메라가 필요합니다. 사진은 기기에만 보관되거나 번역을 열 때 설정한 번역 엔드포인트로만 전송되며, 당사 서버에 저장되지 않습니다.',
   ],
   fr: [
     'L\'entraînement à la lecture, « Conversation · interprète en direct » et les « Sous-titres en direct » sur iPhone (écoute d\'une vidéo diffusée à haute voix) ont besoin du micro. Le son est reconnu uniquement sur votre appareil, ou envoyé uniquement au point de transcription que vous avez configuré, puis supprimé aussitôt. Aucun enregistrement n\'est conservé ; rien n\'est jamais stocké ni envoyé sur nos serveurs.',
     '« Transcription sur l\'appareil » reconnaît la parole sur votre appareil ; le son n\'est envoyé à aucun serveur.',
     '« Sous-titres en direct » reconnaît le son que ce Mac est en train de lire après que vous avez appuyé sur Démarrer. Le son est reconnu uniquement sur ce Mac ou envoyé uniquement au point de transcription que vous avez configuré ; rien n\'est enregistré ni conservé.',
+    '« Traduction de documents » utilise l\'appareil photo lorsque vous choisissez Prendre une photo pour capturer une page ou une image à reconnaître et traduire. La photo reste sur votre appareil ou n\'est envoyée qu\'au point de traduction que vous avez configuré lorsque vous l\'ouvrez, et n\'est jamais stockée sur nos serveurs.',
   ],
   de: [
     'Vorleseübungen, „Gespräch · Live-Dolmetscher“ und „Live-Untertitel“ auf dem iPhone (Mithören eines laut abgespielten Videos) benötigen das Mikrofon. Ton wird nur auf Ihrem Gerät erkannt oder nur an den von Ihnen eingerichteten Transkriptions-Endpunkt gesendet und direkt nach der Erkennung verworfen. Es wird keine Aufnahme gespeichert; nichts wird je auf unseren Servern gespeichert oder dorthin hochgeladen.',
     '„Transkription auf dem Gerät“ erkennt Sprache auf Ihrem Gerät; Ton wird an keinen Server gesendet.',
     '„Live-Untertitel“ erkennt nach dem Start den Ton, den dieser Mac gerade wiedergibt. Ton wird nur auf diesem Mac erkannt oder nur an den von Ihnen eingerichteten Transkriptions-Endpunkt gesendet; nichts wird aufgenommen oder gespeichert.',
+    '„Dokumentübersetzung“ nutzt die Kamera, wenn Sie „Foto aufnehmen“ wählen, um eine Seite oder ein Bild zum Erkennen und Übersetzen aufzunehmen. Das Foto bleibt auf Ihrem Gerät oder wird beim Öffnen nur an den von Ihnen eingerichteten Übersetzungs-Endpunkt gesendet und niemals auf unseren Servern gespeichert.',
   ],
   es: [
     'La práctica de lectura, «Conversación · intérprete en directo» y los «Subtítulos en directo» en iPhone (escuchar un vídeo reproducido en voz alta) necesitan el micrófono. El audio se reconoce solo en tu dispositivo, o se envía solo al punto de transcripción que hayas configurado, y se descarta justo después. No se guarda ninguna grabación; nunca se almacena ni se sube nada a nuestros servidores.',
     '«Transcripción en el dispositivo» reconoce la voz en tu dispositivo; el audio no se envía a ningún servidor.',
     '«Subtítulos en directo» reconoce el sonido que este Mac está reproduciendo después de pulsar Iniciar. El audio se reconoce solo en este Mac o se envía solo al punto de transcripción que hayas configurado; no se graba ni se guarda nada.',
+    '«Traducción de documentos» usa la cámara cuando eliges Hacer foto para capturar una página o imagen para reconocerla y traducirla. La foto permanece en tu dispositivo o se envía solo al punto de traducción que hayas configurado al abrirla, y nunca se almacena en nuestros servidores.',
   ],
   ar: [
     'يحتاج تدريب القراءة بصوت عالٍ و«المحادثة · المترجم الفوري» و«الترجمة الفورية» على iPhone (الاستماع إلى فيديو يُشغَّل بصوت مسموع) إلى الميكروفون. يُعرَف الصوت على جهازك فقط، أو يُرسَل فقط إلى نقطة النسخ التي أعددتها بنفسك، ثم يُحذَف فور التعرّف عليه. لا يُحفَظ أي تسجيل، ولا يُخزَّن أو يُرفَع أي شيء إلى خوادمنا أبدًا.',
     'تتعرّف «النسخ على الجهاز» على الكلام على جهازك؛ لا يُرسَل الصوت إلى أي خادم.',
     'تتعرّف «الترجمة الفورية» على الصوت الذي يشغّله هذا الـ Mac بعد أن تضغط «بدء». يُعرَف الصوت على هذا الـ Mac فقط أو يُرسَل فقط إلى نقطة النسخ التي أعددتها؛ لا يُسجَّل ولا يُحفَظ شيء.',
+    'تستخدم «ترجمة المستندات» الكاميرا عند اختيار «التقاط صورة» لتصوير صفحة أو صورة للتعرّف عليها وترجمتها. تبقى الصورة على جهازك، أو تُرسَل فقط إلى نقطة الترجمة التي أعددتها عند فتحها، ولا تُخزَّن أبدًا على خوادمنا.',
   ],
   'pt-BR': [
     'A prática de leitura, "Conversa · intérprete ao vivo" e as "Legendas ao vivo" no iPhone (ouvir um vídeo tocado em voz alta) precisam do microfone. O áudio é reconhecido só no seu aparelho, ou enviado só para o endpoint de transcrição que você configurou, e descartado logo após o reconhecimento. Nenhuma gravação é salva; nada é armazenado ou enviado aos nossos servidores.',
     'A "Transcrição no aparelho" reconhece a fala no seu aparelho; o áudio não é enviado a nenhum servidor.',
     'As "Legendas ao vivo" reconhecem o som que este Mac está tocando depois que você toca em Iniciar. O áudio é reconhecido só neste Mac ou enviado só para o endpoint de transcrição que você configurou; nada é gravado nem salvo.',
+    'A "Tradução de documentos" usa a câmera quando você escolhe Tirar foto para capturar uma página ou imagem para reconhecimento e tradução. A foto fica no seu aparelho ou é enviada só para o endpoint de tradução que você configurou ao abri-la, e nunca é armazenada nos nossos servidores.',
   ],
   ru: [
     'Тренировка чтения, «Разговор · живой переводчик» и «Живые субтитры» на iPhone (прослушивание видео через динамик) используют микрофон. Звук распознаётся только на вашем устройстве или отправляется только на настроенную вами точку транскрипции и сразу после распознавания удаляется. Записи не сохраняются; ничего никогда не хранится на наших серверах и не загружается на них.',
     '«Распознавание на устройстве» распознаёт речь на вашем устройстве; звук не отправляется ни на какой сервер.',
     '«Живые субтитры» распознают звук, который воспроизводит этот Mac, после нажатия «Начать». Звук распознаётся только на этом Mac или отправляется только на настроенную вами точку транскрипции; ничего не записывается и не сохраняется.',
+    '«Перевод документов» использует камеру, когда вы выбираете «Снять фото», чтобы сфотографировать страницу или изображение для распознавания и перевода. Фото остаётся на вашем устройстве или отправляется только на настроенную вами точку перевода при открытии и никогда не хранится на наших серверах.',
   ],
   hi: [
     'पढ़ने का अभ्यास, «बातचीत · लाइव दुभाषिया» और iPhone पर «लाइव सबटाइटल» (लाउडस्पीकर पर चल रहे वीडियो को सुनना) के लिए माइक्रोफ़ोन चाहिए। आवाज़ केवल आपके डिवाइस पर पहचानी जाती है, या केवल आपके द्वारा सेट किए गए ट्रांसक्रिप्शन एंडपॉइंट को भेजी जाती है, और पहचान के तुरंत बाद हटा दी जाती है। कोई रिकॉर्डिंग सहेजी नहीं जाती; हमारे सर्वर पर कभी कुछ संग्रहीत या अपलोड नहीं किया जाता।',
     '«डिवाइस पर ट्रांसक्रिप्शन» आपके डिवाइस पर ही बोली पहचानता है; आवाज़ किसी सर्वर को नहीं भेजी जाती।',
     '«लाइव सबटाइटल» आपके «शुरू करें» दबाने के बाद इस Mac पर चल रही आवाज़ को पहचानता है। आवाज़ केवल इसी Mac पर पहचानी जाती है या केवल आपके सेट किए गए ट्रांसक्रिप्शन एंडपॉइंट को भेजी जाती है; कुछ भी रिकॉर्ड या सहेजा नहीं जाता।',
+    'जब आप «फ़ोटो लें» चुनते हैं, तो «दस्तावेज़ अनुवाद» किसी पृष्ठ या छवि को पहचानने और अनुवाद करने के लिए कैमरे का उपयोग करता है। फ़ोटो आपके डिवाइस पर ही रहती है, या खोलने पर केवल आपके द्वारा सेट किए गए अनुवाद एंडपॉइंट को भेजी जाती है, और हमारे सर्वर पर कभी संग्रहीत नहीं होती।',
   ],
-  // 2026-10-03：泰国语（临时加入，机翻）。三句与英文逐条对应：设备内识别 / 只发你配的端点 /
-  // 不录音不保存 —— 门禁要它们与英文不同且非空（test/build-scripts.test.js）。
   th: [
     'การฝึกอ่านออกเสียง บทสนทนา · ล่ามสด และคำบรรยายสดบน iPhone (การฟังวิดีโอที่เล่นออกเสียง) จำเป็นต้องใช้ไมโครโฟน เสียงจะถูกรู้จำเฉพาะบนอุปกรณ์ของคุณ หรือส่งเฉพาะไปยังปลายทางการถอดเสียงที่คุณกำหนดค่าไว้เท่านั้น และจะถูกลบทิ้งทันทีหลังการรู้จำ ไม่มีการบันทึกเสียงเก็บไว้ และจะไม่มีการจัดเก็บหรืออัปโหลดไปยังเซิร์ฟเวอร์ของเราเลย',
     'การถอดเสียงบนอุปกรณ์จะรู้จำคำพูดบนอุปกรณ์ของคุณ เสียงจะไม่ถูกส่งไปยังเซิร์ฟเวอร์ใด ๆ เลย',
     'คำบรรยายสดจะรู้จำเสียงที่ Mac เครื่องนี้กำลังเล่นอยู่หลังจากคุณกดเริ่ม เสียงจะถูกรู้จำเฉพาะบน Mac เครื่องนี้ หรือส่งเฉพาะไปยังปลายทางการถอดเสียงที่คุณกำหนดค่าไว้เท่านั้น ไม่มีการบันทึกหรือจัดเก็บสิ่งใด',
+    'การแปลเอกสารใช้กล้องเมื่อคุณเลือกถ่ายภาพเพื่อจับภาพหน้าเอกสารหรือรูปภาพสำหรับการรู้จำและแปล ภาพจะอยู่บนอุปกรณ์ของคุณเท่านั้น หรือส่งเฉพาะไปยังปลายทางการแปลที่คุณกำหนดค่าไว้เมื่อคุณเปิดใช้งาน และจะไม่ถูกจัดเก็บบนเซิร์ฟเวอร์ของเราเลย',
   ],
 };
-const PLIST_L10N_KEYS = [MIC_KEY, SPEECH_KEY, AUDIO_CAPTURE_KEY];
+const PLIST_L10N_KEYS = [MIC_KEY, SPEECH_KEY, AUDIO_CAPTURE_KEY, CAMERA_KEY];
 
 // ── 右键「服务」的菜单名 ───────────────────────────────────────────────────────────────────────
 // Info.plist 里 NSMenuItem.default 的值既是英文菜单名，也是 ServicesMenu.strings 的键。品牌名在中文里是
@@ -942,6 +954,9 @@ function servicesMenuStringsText(lproj) {
 const PLIST_KEYS = [
   { key: MIC_KEY, xml: `<string>${MIC_TEXT_EN}</string>` },
   { key: SPEECH_KEY, xml: `<string>${SPEECH_TEXT_EN}</string>` },
+  // iOS/iPadOS WKWebView `<input type="file" accept="...image/*">` automatically offers "Take Photo";
+  // missing NSCameraUsageDescription triggers an immediate TCC crash (Guideline 2.1(a), 1.24.0 iOS).
+  { key: CAMERA_KEY, only: 'iOS (App)', xml: `<string>${CAMERA_TEXT_EN}</string>` },
   { key: 'UIBackgroundModes', only: 'iOS (App)',
     xml: '<array>\n\t\t<string>audio</string>\n\t</array>' },
   // 灵动岛（§9.5）。没有这个键，ActivityKit 在运行时直接拒绝启动 Live Activity ——
