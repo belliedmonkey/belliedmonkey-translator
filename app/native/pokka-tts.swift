@@ -392,6 +392,15 @@ enum MTPokkaTextNormalizer {
                 return intToAr(a)
             }
 
+        case "zh":
+            // Stage-B 音画实录实抓（BEL-505）：中英混排紧跟拉丁词后的 ASCII 整数（如 React 19 / iOS 18）
+            // 经 pokka-core zh normalizer 会含混读歪；展开为中文基数（React 十九）消除混排数字乱读。
+            s = replaceRegex(s, pattern: "([A-Za-z][A-Za-z0-9._+-]*)\\s+(\\d{1,3})(?![.\\d%])") { m, ns in
+                let word = ns.substring(with: m.range(at: 1))
+                guard let num = Int(ns.substring(with: m.range(at: 2))) else { return nil }
+                return "\(word) \(intToZh(num))"
+            }
+
         default:
             break
         }
