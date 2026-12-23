@@ -151,6 +151,36 @@ struct AsrRoutingTests {
         let zh2 = stab.update("今天天气真不错，我们去散步")
         check(stab.committedPrefix == "今天天气真不错" && zh2 == "今天天气真不错，我们去散步", "中文字符级前缀应精确锁定")
 
+        // 8) BEL-504：无中文时的全角标点归一化（纯拉丁/英文句转半角；含任意 CJK 字符原样保留）
+        check(MTAsrRouter.cleanCjkSpaces("Hello，world。How are you？Fine！Note：A；B", lang: "en") == "Hello, world. How are you? Fine! Note: A; B",
+              "纯英文句中的全角中文标点应转为 ASCII 半角并规整空格")
+        check(MTAsrRouter.cleanCjkSpaces("Excuse me， could you help？", lang: "en") == "Excuse me, could you help?",
+              "全角标点后已有空格时不得产生双空格")
+        check(MTAsrRouter.cleanCjkSpaces("今天我们测试 WebSocket，延迟很低。", lang: "zh") == "今天我们测试 WebSocket，延迟很低。",
+              "含中文混排句必须保留中文全角标点")
+        check(MTAsrRouter.cleanCjkSpaces("次の新幹線は何番ホームですか？", lang: "ja") == "次の新幹線は何番ホームですか？",
+              "日语全角标点必须保留")
+
+        // 9) BEL-509：MTAsrIdleEvictor 空闲自动卸载定时器（续期防误杀 + 超时必触发 + cancel 不触发）
+        var evictCount = 0
+        let evLock = NSLock()
+        let sema = DispatchSemaphore(value: 0)
+        let ev = MTAsrIdleEvictor(timeoutSec: 0.08) {
+            evLock.withLock { evictCount += 1 }
+            sema.signal()
+        }
+        ev.touch()
+        usleep(45_000)
+        ev.touch() // 续期一次
+        usleep(45_000)
+        check(evLock.withLock { evictCount } == 0, "续期后不应提前触发空闲卸载")
+        let waited = sema.wait(timeout: .now() + 0.5)
+        check(waited == .success && evLock.withLock { evictCount } == 1, "超空闲窗口后应准确触发 1 次卸载")
+        ev.touch()
+        ev.cancel()
+        usleep(140_000)
+        check(evLock.withLock { evictCount } == 1, "cancel 后不得再次触发卸载")
+
         if failures > 0 {
             FileHandle.standardError.write(("\(failures) check(s) failed\n").data(using: .utf8)!)
             exit(1)

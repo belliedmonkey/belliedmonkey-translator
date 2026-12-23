@@ -239,7 +239,60 @@ enum MTAsrRouter {
             }
             text = String(String.UnicodeScalarView(out))
         }
-        return normalizeLatinArtifacts(text)
+        return normalizeLatinArtifacts(normalizeStrayFullwidthPunct(text))
+    }
+
+    /// BEL-504 零成本微规则：多语 ASR 在纯拉丁/英文句偶吐中文全角标点（`，。！？；：`）时，
+    /// 若整句不含任何 CJK（汉字/假名/谚文）字符，则归一化为 ASCII 半角标点并规整标点后空格，
+    /// 避免污染下游英文翻译与 TTS 断句；含任意 CJK 字符时原样保留。
+    static func normalizeStrayFullwidthPunct(_ s: String) -> String {
+        guard !s.isEmpty else { return "" }
+        for sc in s.unicodeScalars {
+            let v = sc.value
+            if (0x4E00...0x9FFF).contains(v)
+                || (0x3400...0x4DBF).contains(v)
+                || (0x3040...0x30FF).contains(v)
+                || (0xAC00...0xD7AF).contains(v) {
+                return s
+            }
+        }
+        var hasFullwidth = false
+        for ch in s {
+            if ch == "，" || ch == "。" || ch == "！" || ch == "？" || ch == "；" || ch == "：" {
+                hasFullwidth = true
+                break
+            }
+        }
+        guard hasFullwidth else { return s }
+        let scalars = Array(s.unicodeScalars)
+        var out = String()
+        out.reserveCapacity(s.count)
+        for i in 0..<scalars.count {
+            let sc = scalars[i]
+            let ascii: Character?
+            switch sc.value {
+            case 0xFF0C: ascii = ","
+            case 0x3002: ascii = "."
+            case 0xFF01: ascii = "!"
+            case 0xFF1F: ascii = "?"
+            case 0xFF1B: ascii = ";"
+            case 0xFF1A: ascii = ":"
+            default: ascii = nil
+            }
+            if let a = ascii {
+                out.append(a)
+                if i + 1 < scalars.count {
+                    let next = scalars[i + 1]
+                    if next != " " && next != "\t" && next != "\n"
+                        && next != "\"" && next != "'" && next != ")" && next != "]" {
+                        out.append(" ")
+                    }
+                }
+            } else {
+                out.unicodeScalars.append(sc)
+            }
+        }
+        return out
     }
 
     /// 修复 CTC/BPE 在拉丁语种滚动窗上偶发的两个伪影：
@@ -459,5 +512,54 @@ final class MTRollingDraftStabilizer {
             || (0x3400...0x4DBF).contains(v)
             || (0x3040...0x30FF).contains(v)
             || (0x0E00...0x0E7F).contains(v) // Thai
+    }
+}
+
+// MARK: - BEL-509：大包离线 ASR 空闲权重自动卸载定时器（压低停译常驻内存）
+
+/// 线程安全的可重置空闲驱逐器：每次识别/就绪调用 `touch()` 续期；
+/// 停译超 `timeoutSec`（默认 120s）未再调用时自动执行 `onEvict` 释放大模型会话。
+final class MTAsrIdleEvictor {
+    private let lock = NSLock()
+    private let queue: DispatchQueue
+    private let timeoutSec: Double
+    private let onEvict: () -> Void
+    private var workItem: DispatchWorkItem?
+    private var generation: UInt64 = 0
+
+    init(timeoutSec: Double = 120.0,
+         queue: DispatchQueue = DispatchQueue.global(qos: .utility),
+         onEvict: @escaping () -> Void) {
+        self.timeoutSec = max(0.01, timeoutSec)
+        self.queue = queue
+        self.onEvict = onEvict
+    }
+
+    func touch() {
+        let delay = timeoutSec
+        lock.withLock {
+            workItem?.cancel()
+            generation &+= 1
+            let gen = generation
+            let item = DispatchWorkItem { [weak self] in
+                guard let self else { return }
+                let shouldFire: Bool = self.lock.withLock {
+                    guard self.generation == gen else { return false }
+                    self.workItem = nil
+                    return true
+                }
+                if shouldFire { self.onEvict() }
+            }
+            workItem = item
+            queue.asyncAfter(deadline: .now() + delay, execute: item)
+        }
+    }
+
+    func cancel() {
+        lock.withLock {
+            generation &+= 1
+            workItem?.cancel()
+            workItem = nil
+        }
     }
 }

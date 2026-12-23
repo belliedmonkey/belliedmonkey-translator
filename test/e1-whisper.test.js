@@ -89,6 +89,16 @@ describe('BEL-451 / BEL-452 / BEL-453 · 全局四包 Single-Offline-ASR-in-RAM 
     eq((SWIFT_BIG.match(/didReceiveMemoryWarningNotification/g) || []).length, 2,
       'Parakeet 与 Qwen3-ASR 必须各自监听内存告警');
   });
+
+  test('BEL-504/BEL-509 · 无中文全角标点归一化与大包 120s 空闲自动卸载接线完整', () => {
+    ok(/static func normalizeStrayFullwidthPunct\(/.test(SWIFT_ROUTER), 'asr-routing.swift 缺 normalizeStrayFullwidthPunct');
+    ok(/normalizeLatinArtifacts\(normalizeStrayFullwidthPunct\(text\)\)/.test(SWIFT_ROUTER), 'cleanCjkSpaces 未串联 normalizeStrayFullwidthPunct');
+    ok(/final class MTAsrIdleEvictor/.test(SWIFT_ROUTER), 'asr-routing.swift 缺 MTAsrIdleEvictor');
+    eq((SWIFT_BIG.match(/MTAsrIdleEvictor\(timeoutSec:\s*120\.0\)/g) || []).length, 2,
+      'e1-bigpacks.swift 须为 Parakeet 与 Qwen3-ASR 各自挂接 120s 空闲卸载器');
+    ok((SWIFT_BIG.match(/idleEvictor\.touch\(\)/g) || []).length >= 6, 'e1-bigpacks.swift 须在 ensureReady/decode 中续期 idleEvictor');
+    eq((SWIFT_BIG.match(/idleEvictor\.cancel\(\)/g) || []).length, 2, 'e1-bigpacks.swift 须在 unload() 中取消 idleEvictor');
+  });
 });
 
 describe('BEL-413 Pack B / BEL-452 Parakeet / BEL-453 Qwen3-ASR 原生约束', () => {
