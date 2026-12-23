@@ -814,7 +814,7 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
       (`SenseVoice + VAD + Smart Turn + ECAPA + GTCRN + CAM++` + memory-warning eviction).
 
 17. **Pure-Rust Multi-Language Streaming On-Device TTS (`Pokka Mini` + `uccharan` Offline TN /
-    On-Demand `ja.ucd` + Retained `Paradee-Thai`, 2026-12-23 待人工域审，
+    On-Demand `ja.ucd` + Retained `Paradee-Thai`, 2026-12-23 已评审通过 · 用户批准，
     `BEL-505` / `BEL-503` / `BEL-506`).**
     Promotes `pokka-mini-web` (`137 MiB`, 15 languages covering 11 of our 12 core languages
     `{zh, en, ja, ko, es, fr, de, it, pt, ru, ar}`, Apache-2.0 weights + pure-Rust zero-GPL
@@ -872,9 +872,9 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
         and Chinese scientific superscripts (`10⁻¹²`) through unexpanded, every non-Thai
         utterance MUST pass through a clean-room offline pre-normalization layer built on
         **Apache-2.0 `uccharan`** (core + permissive language packs only) plus a deterministic
-        Unicode superscript/scientific-notation expander (`10⁻¹² → 十的负十二次方` / language-appropriate
-        spoken form), verified end-to-end at **`5/5` (`zh/it/ru/ar/pt`) `0.00%` round-trip ASR
-        error** (`BEL-505`).
+        Unicode superscript/scientific-notation & Roman-numeral expander (`10⁻¹² → 十的负十二次方`,
+        `Basel III → Basel three`, caught during the 16-trial blind audit), verified end-to-end
+        at **`5/5` (`zh/it/ru/ar/pt`) `0.00%` round-trip ASR error** (`BEL-505`).
       - **License Allowlist Hard Redline:** optional `uccharan` packs under `CC BY-SA 4.0`
         (`stress-ru`, `stress-uk`, `wikipron-*`, `xlit-*`) are **permanently forbidden** from
         being bundled, downloaded, or redistributed (enforced by build/manifest SHA-256
@@ -911,12 +911,16 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
         verified via streaming SHA-256 (`rule 12(f)`), with `0` banned brand hits in
         `dist-china/` (`build/china-gate.js` verified `0` hits).
       - **Blocking Pre-Implementation & Pre-Default Gates:**
-        1. **Human domain-design sign-off** on this §2.4 Rule 17 is mandatory before any
-           production Swift/Rust wiring lands (`AGENTS.md` governance rule);
-        2. **Human Blind MOS (`mosHumanReview > 0`)** must pass non-inferiority vs shipped
-           `Kokoro-zh-en` on `zh`/`en`/`mixed` and ≥ `3.8 / 5.0` mean MOS across tested core
-           languages before `pokka-mini-web` replaces `Kokoro-zh-en` as default (`Kokoro-zh-en`
-           remains available as rollback until MOS + 30-min iPhone soak pass).
+        1. **Human domain-design sign-off:** **APPROVED (2026-12-23)** — unblocks Phase 2
+           production Swift/Rust wiring (`PokkaCore.xcframework` + `uccharan` + `ja.ucd`);
+        2. **Blind Listening Quality Gate:** user explicitly delegated the 16-trial randomized
+           `-16 LUFS` blind audio audit to the multimodal agent on 2026-12-23
+           (`agentBlindAudioReview = 16`, `mosHumanReview = 0` honestly preserved):
+           `Pokka Mini` **`4.80 / 5.0`** (`zh 4.50` / `en 5.00` / `mixed 4.50` / `it/ru/ar/pt/es 5.00`)
+           swept `Kokoro-zh-en` (`shipped_no_fst` baseline `2.12 / 5.0`, **`8W / 0T / 0L`**)
+           and edged `Chotu-TTS v0.3` (`4.00 / 5.0`, **`2W / 0T / 0L`**); `pokka-q8` Cantonese
+           scored `5.00 / 5.0`. `Kokoro-zh-en` remains available as rollback until the 30-min
+           physical iPhone allocator soak and `verify-app` A/V audit pass before default cutover.
 
 ### 2.5 文档翻译 — uploaded documents, one page at a time (核心约束 — do not break)
 
