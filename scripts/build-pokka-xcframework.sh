@@ -36,7 +36,7 @@ name = "pokka_ffi"
 crate-type = ["staticlib"]
 
 [dependencies]
-pokka-core = { path = "$POKKA_REPO/rust/pokka-core", default-features = false, features = ["accelerate"] }
+pokka-core = { path = "$POKKA_REPO/rust/pokka-core", default-features = false, features = ["parallel"] }
 EOF
 
 TARGETS=("aarch64-apple-darwin" "aarch64-apple-ios" "aarch64-apple-ios-sim")
@@ -53,5 +53,21 @@ xcodebuild -create-xcframework \
   -library "$WORK/target/aarch64-apple-ios-sim/release/libpokka_ffi.a" -headers "$FFI_DIR/include" \
   -output "$XCFW"
 
-echo "OK: Built $XCFW"
+cat > "$OUT_DIR/Package.swift" <<'SWIFT'
+// swift-tools-version: 5.9
+// 由 scripts/build-pokka-xcframework.sh 生成 —— 别手改。纯 Rust CPU+AMX PokkaCore 本地静态包（零 Metal）。
+import PackageDescription
+let package = Package(
+  name: "pokka-core",
+  platforms: [.iOS(.v16), .macOS(.v13)],
+  products: [
+    .library(name: "pokka-core", targets: ["PokkaCore"]),
+  ],
+  targets: [
+    .binaryTarget(name: "PokkaCore", path: "PokkaCore.xcframework"),
+  ]
+)
+SWIFT
+
+echo "OK: Built $XCFW + $OUT_DIR/Package.swift"
 ls -lh "$XCFW"/*/libpokka_ffi.a

@@ -1500,6 +1500,8 @@ function patchEntitlements(sharedDir, opts) {
 // `packageReferences`。扩展 target 不链接 —— 扩展里没有朗读模型。
 const SPM_REF_ID = 'MT10D06CA57E0000000031';
 const SPM_DEP_ID = 'MT10D06CA57E0000000032';
+const POKKA_SPM_REF_ID = 'MT10D06CA57E0000000033';
+const POKKA_SPM_DEP_ID = 'MT10D06CA57E0000000034';
 function patchSwiftPackageText(src, relPath) {
   if (src.includes(SPM_REF_ID)) return { src, note: 'sherpa package already patched' };
   const vendorOk = fs.existsSync(path.join(ROOT, 'app', 'native', 'vendor', 'sherpa-onnx', 'Package.swift'));
@@ -1551,6 +1553,49 @@ function patchSwiftPackageText(src, relPath) {
   ].join('\n');
   out = out.replace(TAIL, objs + '\n' + TAIL);
   return { src: out, note: 'sherpa package patched (2 App targets)' };
+}
+
+// BEL-505 Phase 2b：可选链接本地纯 Rust PokkaCore.xcframework（仅当 app/native/vendor/pokka-core/Package.swift
+// 就位时注入两个 App target，不碰任何 Extension target；缺位时静默跳过，保证未编译 Rust 静态库的环境零破坏）。
+function patchPokkaSwiftPackageText(src, relPath, opts) {
+  if (src.includes(POKKA_SPM_REF_ID)) return { src, note: 'pokka-core already patched' };
+  const forcePresent = opts && opts.present === true;
+  const vendorOk = forcePresent || fs.existsSync(path.join(ROOT, 'app', 'native', 'vendor', 'pokka-core', 'Package.swift'));
+  if (!vendorOk) return { src, note: 'pokka-core skip (not vendored)' };
+  let out = src;
+  let hits = 0;
+  out = out.replace(/(name = "([^"]*) \((iOS|macOS)\)";\n\t\t\tpackageProductDependencies = \(\n)([\s\S]*?)(\t\t\t\);)/g, (m, head, base, plat, body, tail) => {
+    if (/Extension/.test(base)) return m;
+    hits += 1;
+    return head + body + `\t\t\t\t${POKKA_SPM_DEP_ID} /* pokka-core */,\n` + tail;
+  });
+  if (hits !== 2) return { src, note: `✗ pokka-core: App target packageProductDependencies 命中 ${hits} 处（期望 2）` };
+  if (out.includes('\t\t\tpackageReferences = (\n')) {
+    out = out.replace('\t\t\tpackageReferences = (\n', `\t\t\tpackageReferences = (\n\t\t\t\t${POKKA_SPM_REF_ID} /* XCLocalSwiftPackageReference "${relPath}" */,\n`);
+  } else {
+    return { src, note: '✗ pokka-core: PBXProject packageReferences 锚点缺失' };
+  }
+  const REF_END = '/* End XCLocalSwiftPackageReference section */';
+  const DEP_END = '/* End XCSwiftPackageProductDependency section */';
+  if (!out.includes(REF_END) || !out.includes(DEP_END)) {
+    return { src, note: '✗ pokka-core: XCLocalSwiftPackageReference/ProductDependency section 缺失' };
+  }
+  out = out.replace(REF_END, [
+    `\t\t${POKKA_SPM_REF_ID} /* XCLocalSwiftPackageReference "${relPath}" */ = {`,
+    '\t\t\tisa = XCLocalSwiftPackageReference;',
+    `\t\t\trelativePath = "${relPath}";`,
+    '\t\t};',
+    REF_END,
+  ].join('\n'));
+  out = out.replace(DEP_END, [
+    `\t\t${POKKA_SPM_DEP_ID} /* pokka-core */ = {`,
+    '\t\t\tisa = XCSwiftPackageProductDependency;',
+    `\t\t\tpackage = ${POKKA_SPM_REF_ID} /* XCLocalSwiftPackageReference "${relPath}" */;`,
+    '\t\t\tproductName = "pokka-core";',
+    '\t\t};',
+    DEP_END,
+  ].join('\n'));
+  return { src: out, note: 'pokka-core patched (2 App targets)' };
 }
 
 // 部署目标钉到 build/os-floor.config.js 的下限（2026-09-13 用户裁定 iOS 16.4 / macOS 13.3，为的是
@@ -1610,9 +1655,12 @@ function patchSwiftPackage(sharedDir) {
   const rel = path.relative(appRoot, path.join(ROOT, 'app', 'native', 'vendor', 'sherpa-onnx')).split(path.sep).join('/');
   const { src, note } = patchSwiftPackageText(fs.readFileSync(f, 'utf8'), rel);
   if (!/^✗/.test(note) && !/already/.test(note)) fs.writeFileSync(f, src);
+  const pokkaRel = path.relative(appRoot, path.join(ROOT, 'app', 'native', 'vendor', 'pokka-core')).split(path.sep).join('/');
+  const pk = patchPokkaSwiftPackageText(fs.readFileSync(f, 'utf8'), pokkaRel);
+  if (!/^✗/.test(pk.note) && !/already|skip/.test(pk.note)) fs.writeFileSync(f, pk.src);
   const dt = patchDeploymentTargets(fs.readFileSync(f, 'utf8'));
   if (!/already/.test(dt.note)) fs.writeFileSync(f, dt.src);
-  return note + ' · ' + dt.note;
+  return note + ' · ' + pk.note + ' · ' + dt.note;
 }
 
 // Pure helper (exported for unit tests): patch macOS App target sandbox build settings ONLY.
@@ -3114,7 +3162,7 @@ if (require.main === module) main();
 
 module.exports = {
   classifyProject, patchViewController, patchIosWebViewStoryboard, patchMacWindowXml, patchMacBootCurtainXml, patchMacStoryboardXml, patchMacMenuXml,
-  patchAudioBridgeSwift, patchMarkerBlockSwift, BLOCKS, patchSwiftPackageText, patchMacDeploymentTarget, patchDeploymentTargets,
+  patchAudioBridgeSwift, patchMarkerBlockSwift, BLOCKS, patchSwiftPackageText, patchPokkaSwiftPackageText, patchMacDeploymentTarget, patchDeploymentTargets,
   patchPlistXml, removePlistKeyXml, patchInfoPlists, PLIST_KEYS,
   PLIST_L10N, PLIST_L10N_KEYS, infoPlistStringsText, patchPbxprojInfoPlistStrings, patchInfoPlistStrings,
   SERVICES_L10N, SERVICE_MESSAGE, SERVICE_TITLE_EN, servicesXml, servicesMenuStringsText, patchPbxprojStringsGroup, patchServicesMenuStrings,

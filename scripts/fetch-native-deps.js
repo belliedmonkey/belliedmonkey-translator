@@ -22,6 +22,30 @@ const VENDOR = path.join(ROOT, 'app', 'native', 'vendor');
 const OS_FLOOR = require(path.join(ROOT, 'build', 'os-floor.config.js'));
 const SHERPA_VERSION = '1.13.8';
 const ORT_VERSION = '1.28.2';
+const POKKA_VERSION = '1.0.4-bel505';
+
+// BEL-505 Phase 2b：可选纯 Rust CPU+AMX 流式多语 TTS 静态 XCFramework（零 Metal / 含 pokka_synth_stream_ja）。
+// 传 `--pokka`（或 `MT_FETCH_POKKA=1`）即可免装 Rust 工具链一键拉取并校验 SHA-256。
+const POKKA_ARTIFACT = {
+  pkg: 'pokka-core',
+  name: 'PokkaCore.xcframework',
+  url: `https://github.com/belliedmonkey/belliedmonkey-translator/releases/download/device-models-3/PokkaCore-v${POKKA_VERSION}.xcframework.zip`,
+  sha256: '0a572229f4f2ea5f10ce72e4711751c1bc1f30e74231aefcf731c1675daa22a8',
+};
+const POKKA_PACKAGE_SWIFT = `// swift-tools-version: 5.9
+// 由 scripts/fetch-native-deps.js --pokka 生成 —— 别手改。纯 Rust CPU+AMX PokkaCore 本地静态包（零 Metal）。
+import PackageDescription
+let package = Package(
+  name: "pokka-core",
+  platforms: [.iOS(.v16), .macOS(.v13)],
+  products: [
+    .library(name: "pokka-core", targets: ["PokkaCore"]),
+  ],
+  targets: [
+    .binaryTarget(name: "PokkaCore", path: "PokkaCore.xcframework"),
+  ]
+)
+`;
 
 // SPM 的 checksum 就是 zip 的 sha256 —— 直接取自两家上游 Package.swift 里对应的 binaryTarget。
 const ARTIFACTS = [
@@ -99,9 +123,56 @@ function download(url, dst) {
   execFileSync('curl', ['-sSL', '--fail', '--max-time', '1800', '-o', dst, url], { stdio: 'inherit' });
 }
 
+function fetchPokkaCore(checkOnly, problems, vendorDir = VENDOR) {
+  const dir = path.join(vendorDir, POKKA_ARTIFACT.pkg);
+  const out = path.join(dir, POKKA_ARTIFACT.name);
+  const stamp = path.join(dir, '.sha256');
+  const pkgPath = path.join(dir, 'Package.swift');
+  if (fs.existsSync(out) && fs.existsSync(stamp) && fs.readFileSync(stamp, 'utf8').trim() === POKKA_ARTIFACT.sha256) {
+    console.log(`  ✓ ${POKKA_ARTIFACT.pkg}/${POKKA_ARTIFACT.name}（已就位）`);
+  } else if (checkOnly) {
+    problems.push(`${POKKA_ARTIFACT.pkg}/${POKKA_ARTIFACT.name} 缺失或校验和不符`);
+  } else {
+    const zip = path.join(dir, 'download.zip');
+    console.log(`  ↓ ${POKKA_ARTIFACT.url}`);
+    download(POKKA_ARTIFACT.url, zip);
+    const got = sha256(zip);
+    if (got !== POKKA_ARTIFACT.sha256) {
+      fs.unlinkSync(zip);
+      problems.push(`${POKKA_ARTIFACT.pkg}: sha256 不符 —— 期望 ${POKKA_ARTIFACT.sha256.slice(0, 12)}… 实得 ${got.slice(0, 12)}…`);
+      return;
+    }
+    fs.rmSync(out, { recursive: true, force: true });
+    execFileSync('unzip', ['-qo', zip, '-d', dir]);
+    fs.unlinkSync(zip);
+    if (!fs.existsSync(out)) { problems.push(`${POKKA_ARTIFACT.pkg}: 解压后没有 ${POKKA_ARTIFACT.name}`); return; }
+    fs.writeFileSync(stamp, POKKA_ARTIFACT.sha256 + '\n');
+    console.log(`  ✓ ${POKKA_ARTIFACT.pkg}/${POKKA_ARTIFACT.name}`);
+  }
+  if (!checkOnly) {
+    fs.mkdirSync(dir, { recursive: true });
+    if (!fs.existsSync(pkgPath) || fs.readFileSync(pkgPath, 'utf8') !== POKKA_PACKAGE_SWIFT) {
+      fs.writeFileSync(pkgPath, POKKA_PACKAGE_SWIFT);
+    }
+  } else if (!fs.existsSync(pkgPath) || fs.readFileSync(pkgPath, 'utf8') !== POKKA_PACKAGE_SWIFT) {
+    problems.push(`${POKKA_ARTIFACT.pkg}/Package.swift 缺失或过期`);
+  }
+}
+
 function main() {
   const checkOnly = process.argv.includes('--check');
+  const wantPokka = process.argv.includes('--pokka') || process.env.MT_FETCH_POKKA === '1';
+  const pokkaOnly = process.argv.includes('--pokka-only');
   const problems = [];
+  if (pokkaOnly) {
+    fetchPokkaCore(checkOnly, problems);
+    if (problems.length) {
+      console.error('✗ PokkaCore 原生依赖未就位：\n  - ' + problems.join('\n  - '));
+      process.exit(1);
+    }
+    console.log(`PokkaCore 就位：${POKKA_VERSION} → app/native/vendor/pokka-core/`);
+    return;
+  }
   for (const a of ARTIFACTS) {
     const dir = path.join(VENDOR, a.pkg, a.slice);
     const out = path.join(dir, a.name);
@@ -144,6 +215,7 @@ function main() {
     if (!checkOnly) { fs.mkdirSync(path.dirname(p), { recursive: true }); if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== text) fs.writeFileSync(p, text); }
     else if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== text) problems.push(`${pkg}/Package.swift 缺失或过期`);
   }
+  if (wantPokka) fetchPokkaCore(checkOnly, problems);
   if (problems.length) {
     console.error('✗ 原生依赖未就位：\n  - ' + problems.join('\n  - '));
     if (checkOnly) console.error('  跑 `node scripts/fetch-native-deps.js` 拉取');
@@ -250,4 +322,4 @@ function normalizeOneMacosFramework(fwDir, where, checkOnly, problems) {
 }
 
 if (require.main === module) main();
-module.exports = { ARTIFACTS, SHERPA_SWIFT, PACKAGE_SWIFT, VENDOR, SHERPA_VERSION, ORT_VERSION, normalizeIosMinOS, normalizeMacosBundleShape };
+module.exports = { ARTIFACTS, SHERPA_SWIFT, PACKAGE_SWIFT, POKKA_ARTIFACT, POKKA_PACKAGE_SWIFT, POKKA_VERSION, fetchPokkaCore, VENDOR, SHERPA_VERSION, ORT_VERSION, normalizeIosMinOS, normalizeMacosBundleShape };
