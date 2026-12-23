@@ -101,10 +101,40 @@ describe('BEL-505 · 原生接线、纯 CPU+AMX 零 Metal 与 SYS-4 互斥不变
     ok(!/ChatGPT|OpenAI|Claude|api\.openai|api\.anthropic/i.test(POKKA_SWIFT), '含中国合规禁词');
   });
 
-  test('Rust C-FFI 与 XCFramework 构建脚本强制纯 CPU+Accelerate 零克隆', () => {
+  test('Rust C-FFI 与 XCFramework 构建脚本强制纯 CPU+Accelerate 零克隆，且本地 SPM 接线幂等安全', () => {
     ok(/resolve_voice\(voice_s,\s*None\)/.test(POKKA_RS), 'Rust FFI 必须传 None 禁止任意声音克隆');
     ok(/pub extern "C" fn pokka_synth_stream_ja/.test(POKKA_RS) && /encode_japanese/.test(POKKA_RS), 'Rust FFI 必须暴露 pokka_synth_stream_ja 走 encode_japanese');
-    ok(/default-features = false, features = \["accelerate"\]/.test(POKKA_SH), 'XCFramework 构建必须仅开 accelerate 零 Metal');
+    ok(/default-features = false, features = \["parallel"\]/.test(POKKA_SH) && !/wgpu-gpu|wgpu-web/.test(POKKA_SH), 'XCFramework 构建必须纯 CPU+parallel（Apple 自动启 Accelerate AMX，零 wgpu/Metal）');
+    ok(/Package\.swift/.test(POKKA_SH) && /binaryTarget\(name: "PokkaCore"/.test(POKKA_SH), 'XCFramework 构建必须产出本地 SwiftPM Package.swift');
     ok(/aarch64-apple-ios/.test(POKKA_SH) && /aarch64-apple-darwin/.test(POKKA_SH), '必须覆盖 macOS + iOS 架构');
+
+    const syncMod = require('../scripts/sync-app-assets.js');
+    const mockPbx = [
+      '\t\t\tname = "BelliedMonkey Translator (iOS)";',
+      '\t\t\tpackageProductDependencies = (',
+      '\t\t\t\tMT10D06CA57E0000000032 /* sherpa-onnx */,',
+      '\t\t\t);',
+      '\t\t\tname = "BelliedMonkey Translator Extension (iOS)";',
+      '\t\t\tpackageProductDependencies = (',
+      '\t\t\t);',
+      '\t\t\tname = "BelliedMonkey Translator (macOS)";',
+      '\t\t\tpackageProductDependencies = (',
+      '\t\t\t\tMT10D06CA57E0000000032 /* sherpa-onnx */,',
+      '\t\t\t);',
+      '\t\t\tpackageReferences = (',
+      '\t\t\t\tMT10D06CA57E0000000031 /* XCLocalSwiftPackageReference "../../app/native/vendor/sherpa-onnx" */,',
+      '\t\t\t);',
+      '/* Begin XCLocalSwiftPackageReference section */',
+      '/* End XCLocalSwiftPackageReference section */',
+      '/* Begin XCSwiftPackageProductDependency section */',
+      '/* End XCSwiftPackageProductDependency section */',
+    ].join('\n');
+    const p1 = syncMod.patchPokkaSwiftPackageText(mockPbx, '../../app/native/vendor/pokka-core', { present: true });
+    eq(p1.note, 'pokka-core patched (2 App targets)');
+    ok((p1.src.match(/MT10D06CA57E0000000034 \/\* pokka-core \*\//g) || []).length === 3, '2 App targets + 1 dependency definition');
+    ok(!/Extension \(iOS\)";\n\t\t\tpackageProductDependencies = \(\n\t\t\t\tMT10D06CA57E0000000034/.test(p1.src), '严禁把 PokkaCore 注入 Extension target');
+    const p2 = syncMod.patchPokkaSwiftPackageText(p1.src, '../../app/native/vendor/pokka-core', { present: true });
+    eq(p2.note, 'pokka-core already patched');
+    eq(p2.src, p1.src);
   });
 });

@@ -711,8 +711,8 @@ function mtDeviceSpeakerFor(flavor) {
 
 // ── BEL-505 Phase 2：纯 Rust CPU+AMX 多语流式端侧 TTS（Pokka Mini 137 MiB + 按需 8.1 MB ja.ucd · §2.4 规则 17）──
 // 11 门核心语种共用一份无 Mimi 编码器的 pokka-mini-web（零声音克隆）；泰语（th）硬保留 7.50 MiB Paradee-Thai。
-// optIn / hostedReady=false：待归档包上传三路镜像与双域 302 中继并补全真机 30 分钟 soak 后再切默认；
-// 期间 MT_DEVICE_TTS_MODELS（Kokoro + Paradee）保持原样零破坏。
+// optIn（optional:true）且三路镜像（GH Release device-models-3 / HF / ModelScope）与双域 302 中继已现网回读 200（hostedReady=true）；
+// 期间默认 MT_DEVICE_TTS_MODELS（Kokoro + Paradee）保持原样零破坏，待真机浸泡与 verify-app 音画实录后再议切默认。
 var MT_POKKA_CORE_LANGS = ['zh', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'ar'];
 var MT_POKKA_FORBIDDEN_PACK_PREFIXES = ['stress-ru', 'stress-uk', 'wikipron-', 'xlit-'];
 var MT_POKKA_MINI_PACK = {
@@ -752,7 +752,7 @@ var MT_DEVICE_TTS_POKKA_MODELS = [
     tokens: 'tokenizer-v5.json',
     dataDir: 'voices',
     optional: true,
-    hostedReady: false,
+    hostedReady: true,
     files: lang === 'ja' ? [MT_POKKA_MINI_PACK, MT_POKKA_JA_DICT_PACK] : [MT_POKKA_MINI_PACK],
   })),
 ];
