@@ -36,7 +36,12 @@ describe('BEL-505 · Pokka Mini 清单、双域中继与许可红线（§2.4 规
     const ja = all.find((m) => m.lang === 'ja');
     eq(ja.type, 'pokka');
     eq(ja.files.length, 2, '日语条目必须按需附带 8.1 MB BSD-3 ja.ucd');
-    ok(ja.files.some((f) => /ja-ucd-bsd3/.test(f.path)), '日语条目缺 BSD-3 ja.ucd 包');
+    const jaDict = ja.files[1];
+    eq(jaDict.path, 'ja.ucd', '日语词典必须为单文件 ja.ucd（非 zip，避免 commitStagingDir 清空主包目录）');
+    ok(/pokka-ja-ucd-bsd3-bel505-v1\.ucd$/.test(jaDict.url), `日语词典远端名不符: ${jaDict.url}`);
+    for (const f of ja.files) {
+      ok(/^[0-9a-f]{64}$/.test(f.sha256) && !/^0+$/.test(f.sha256), `禁止全零占位 sha256: ${f.path}`);
+    }
     const zh = all.find((m) => m.lang === 'zh');
     eq(zh.files.length, 1, '非日语条目不得强绑日语词典');
   });

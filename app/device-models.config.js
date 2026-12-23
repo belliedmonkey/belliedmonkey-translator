@@ -717,8 +717,8 @@ var MT_POKKA_CORE_LANGS = ['zh', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'it', 'pt',
 var MT_POKKA_FORBIDDEN_PACK_PREFIXES = ['stress-ru', 'stress-uk', 'wikipron-', 'xlit-'];
 var MT_POKKA_MINI_PACK = {
   path: 'pokka-mini-web-bel505-v1.zip',
-  size: 143654912,
-  sha256: '0000000000000000000000000000000000000000000000000000000000000000',
+  size: 135163535,
+  sha256: '4fc0c94b793fcd582a7992d9b1ddbc989ac3f17684e562c7adb4da5efcad3564',
   url: {
     global: MT_MODEL_RELAY_GLOBAL + 'pokka-mini-web-bel505-v1.zip',
     china: MT_MODEL_RELAY + 'pokka-mini-web-bel505-v1.zip',
@@ -728,17 +728,18 @@ var MT_POKKA_MINI_PACK = {
     china: MT_MODEL_RELAY + 'pokka-mini-web-bel505-v1.zip?src=other',
   },
 };
+// 单文件非 zip 落盘为 pokka-mini-web/ja.ucd，避免第二次 commitStagingDir 清空主包目录。
 var MT_POKKA_JA_DICT_PACK = {
-  path: 'pokka-ja-ucd-bsd3-bel505-v1.zip',
-  size: 8493465,
-  sha256: '0000000000000000000000000000000000000000000000000000000000000000',
+  path: 'ja.ucd',
+  size: 8446227,
+  sha256: '5f37d145cdd39bbaf6515a262755305074f3b8aca3035fcc0b637edf963d7a06',
   url: {
-    global: MT_MODEL_RELAY_GLOBAL + 'pokka-ja-ucd-bsd3-bel505-v1.zip',
-    china: MT_MODEL_RELAY + 'pokka-ja-ucd-bsd3-bel505-v1.zip',
+    global: MT_MODEL_RELAY_GLOBAL + 'pokka-ja-ucd-bsd3-bel505-v1.ucd',
+    china: MT_MODEL_RELAY + 'pokka-ja-ucd-bsd3-bel505-v1.ucd',
   },
   urlAlt: {
-    global: MT_MODEL_RELAY_GLOBAL + 'pokka-ja-ucd-bsd3-bel505-v1.zip?src=other',
-    china: MT_MODEL_RELAY + 'pokka-ja-ucd-bsd3-bel505-v1.zip?src=other',
+    global: MT_MODEL_RELAY_GLOBAL + 'pokka-ja-ucd-bsd3-bel505-v1.ucd?src=other',
+    china: MT_MODEL_RELAY + 'pokka-ja-ucd-bsd3-bel505-v1.ucd?src=other',
   },
 };
 var MT_DEVICE_TTS_POKKA_MODELS = [
