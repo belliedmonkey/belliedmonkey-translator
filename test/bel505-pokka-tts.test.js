@@ -136,5 +136,12 @@ describe('BEL-505 · 原生接线、纯 CPU+AMX 零 Metal 与 SYS-4 互斥不变
     const p2 = syncMod.patchPokkaSwiftPackageText(p1.src, '../../app/native/vendor/pokka-core', { present: true });
     eq(p2.note, 'pokka-core already patched');
     eq(p2.src, p1.src);
+
+    const fetchMod = require('../scripts/fetch-native-deps.js');
+    eq(fetchMod.POKKA_ARTIFACT.pkg, 'pokka-core');
+    eq(fetchMod.POKKA_ARTIFACT.name, 'PokkaCore.xcframework');
+    ok(/^[0-9a-f]{64}$/.test(fetchMod.POKKA_ARTIFACT.sha256), 'POKKA_ARTIFACT sha256 必须为 64 位 hex');
+    ok(/releases\/download\/device-models-3\/PokkaCore-v/.test(fetchMod.POKKA_ARTIFACT.url), 'POKKA_ARTIFACT url 必须指向 device-models-3');
+    ok(/binaryTarget\(name: "PokkaCore"/.test(fetchMod.POKKA_PACKAGE_SWIFT), 'POKKA_PACKAGE_SWIFT 必须声明 binaryTarget');
   });
 });
