@@ -70,6 +70,11 @@
 | [Docling Layout Egret-Medium 微调版（19.35 MB CoreML W8A16 / 20.97 MB ONNX QInt8）](doclayout-egret-medium.md) | 文档版面分析与 2D 阅读顺序恢复（`XY-Cut++`） | 设备本机（CoreML `CPU_AND_GPU` `24.38 ms` / ONNX `QInt8` 备选） | 基座 Apache-2.0 · 合成语料 CC0-1.0 | `spike` | 2026-12-20 |
 | [Paradee-zh-en Vocos-lite v1/v2 超轻量离线 TTS（13.78 MiB + Kokoro K4b / 欧语 Piper 1.5 · BEL-466 / BEL-471）](tts-paradee-vocos-zh-en.md) | TTS · 端侧离线中英双语（及 6 欧语）超低内存朗读（24 kHz） | 设备本机（`onnxruntime` INT8，总资产 `19.20 MiB`） | 权重与教师 Apache-2.0 / MIT · 语料 CC-BY-4.0 / CC0-1.0 | `spike` | 2026-12-20 |
 | [NeuTTS Mini 1（Neuphonic，端侧 TTS 外部参照）](neutts-mini-1.md) | TTS · 端侧 9 语流式朗读（外部参照行） | 设备本机（GGML C++20 / 可选 ANE；无 WASM） | `NeuTTS Open License v1.1`（`$1M` 年营收受限，不兼容 GPL-3.0） | `rejected` | 2026-12-23 |
+| [Audar-ASR-V2-Edge（AudarAI，阿/英端侧 ASR 前沿参考锚点）](audar-asr-v2-edge.md) | ASR · 阿/英端侧识别（`benchmark-reference-only`） | Apple Silicon Mac MLX / CUDA | 受限研究快照（禁商用禁分发，含 `MASC`/`SADA`/`MGB-2`） | `rejected` | 2026-12-23 |
+| [ZONOS3-Small（Zyphra，61B-A3.9B 云端统一语音锚点）](zonos3-small.md) | TTS / ASR / 195 语 S2T / Omni（云端锚点） | 数据中心 GPU（1× H100 80 GB）/ Zyphra Cloud | Apache-2.0（`BYOK / self-hosted`） | `watch` | 2026-12-23 |
+| [Xing-Audio-DialectASR（星辰，~1.1B 粤语/方言 ASR）](xing-audio-dialectasr.md) | ASR · 普通话 + 10 大方言（重点粤语） | GPU / 桌面量化待测（PyTorch `.pt`） | Apache-2.0（**禁抓** `CC BY-NC` URL 索引） | `spike` | 2026-12-23 |
+| [Chotu-TTS v0.3（KingNish，1.25 MB 英文流式 ONNX）](chotu-tts-v03.md) | TTS · 英文超微流式（扩展/旧机兜底，BEL-506） | 设备本机（ORT `1.28.2` `34.5 MiB`）/ 扩展 WASM | Apache-2.0（禁带 `uccharan` `CC BY-SA` 包） | `candidate` | 2026-12-23 |
+| [Pokka 1.0 & Pokka Mini（bgub，137 MiB 15 语纯 Rust TTS）](pokka-tts.md) | TTS · 15/25 语端侧流式主力候选（BEL-503） | 设备本机（纯 Rust CPU `260.8 MiB` / Metal）/ WASM | Apache-2.0（无 Mimi 禁克隆，国区 0 禁词） | `candidate` | 2026-12-23 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 

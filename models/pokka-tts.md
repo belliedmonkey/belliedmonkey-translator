@@ -1,0 +1,14 @@
+# Pokka 1.0 & Pokka Mini（bgub）：137 MiB 15 语纯 Rust 端侧流式 TTS（BEL-503 实测）
+
+**来源**：2026-12-23 一手仓库核验与本机实测（[`bgub/pokka`](https://github.com/bgub/pokka)、[`huggingface.co/bgub/pokka`](https://huggingface.co/bgub/pokka)，`pokka-tts==1.0.4`）。
+**任务**：TTS · 端侧多语种真流式朗读（24 kHz 单声道）；`pokka-mini-web`（15 语，命中 12 核语中 11 语）搭现役 `7.50 MB` `Paradee-Thai` 覆满全 12 核语主力离线朗读候选，`pokka-q8`（25 语，含粤语）作 `desktop_pro` 候选
+**许可**：**Apache-2.0**（权重、纯 Rust 零 GPL 运行时及 `en/fr/ru/zh/yue` 词典均为 Apache-2.0 / MIT / BSD-2-Clause；40 内置真人音色为 CC0-1.0 / CC-BY-4.0 / Apache-2.0，须保留署名）；选用**无 Mimi 编码器的 `pokka-mini-web`** 彻底禁用任意声音克隆（零深度合成/版权红线）；国区 `build/china-gate.js` 扫描 **`0` 禁词**。
+**形态**：纯 Rust 统一运行时（`_native.abi3.so` `7.91 MiB`，Metal / CPU NEON / WebGPU / WASM），**零 PyTorch 依赖**。`pokka-mini-web` 磁盘 **`137 MiB`**（15 语，无 Mimi）；`pokka-q8` **`480 MiB`**（25 语，含 `yue`/`th`）。
+**跑在哪**：macOS / iOS（需补 Rust → Apple XCFramework 交叉编译，当前本机 `rustc 1.73.0` 低于 `Cargo.lock` v4 要求的 Rust ≥ 1.83+）及浏览器 WASM SIMD128 / WebGPU。
+**服务的面**：实时听译与语块/网页离线朗读主线候选（`137 MiB` + `7.50 MB` `Paradee-Thai` = `~145 MiB` 覆满 12 核语）；泰语**严禁**被 `pokka-q8` 替换（保留 `Paradee-Thai`）。
+**实测**：**`self-measured`（Apple M2 Pro 16 GB，2026-12-23，`$0.00` API / `$0.00` 免费额度，直听 4 段音轨抽检，`mosHumanReview = 0`，`qualityPass = false`）**：
+- **内存与流式延迟（`/usr/bin/time -l` `phys_footprint`，剥离 PyTorch 基线 `25.2 MiB`）**：`pokka-mini-web` CPU 冷启 `106.9–133.6 ms`、流式 TTFA **`68.7 ms`**（p95 `152.6`）、**`17.5× RT`**、峰值 `phys_footprint` **`260.8 MiB`（净 `~235 MiB`，比现役 `Kokoro-zh-en` `391.1 MiB` 省 `156 MiB`！）**；Metal TTFA **`19.1 ms`**（首次 shader 编译 `2.04 s`）、**`46.0× RT`**、峰值 `375.1 MiB`（净 `~350 MiB`）。`pokka-q8` Metal `943.9 MiB`（稳态 `789.1 MiB`）、CPU `652.0 MiB`、`56.3 ms` / `17.1× RT`。
+- **36 句全 12 核语 + 粤语 Round-Trip ASR（`Qwen3-ASR 0.6B` / `Parakeet TDT 0.6B`）**：Mini EN Clean-4 PK `1.14%`（`$29.99/33.3%/99.95%` 100% 精准）、ZH 除 `10⁻¹²` Q3 `0.00%`（CPU）/ `1.19%`（Metal，听感显著胜 Kokoro）；`mixed` 整句直喂 `lang="zh"`（CPU **`9.14%`**，0 跑飞，胜 Kokoro `13.87%`）；单语 `0` click / `0` 削波 / `0` 跑飞；`pokka-q8` 粤语听感极地道。
+- **实锤 3 大硬坑（`BEL-505` Phase 1 门禁）**：① `normalizer.rs:2291` 未展开 `it/ru/ar/pt/th` 数字与中文 `10⁻¹²` 上标（致 Full 泰语把 `199 บาท` 漏百位读成 `99 บาท`）——已验证 Apache-2.0 `uccharan` 12+1 语数字 TN + 4 行上标展开可根治；② 日语 `encode_japanese`（`frontend.rs:1191`）需外部回调（无 `98.5 MiB` Python `pyopenjtalk-plus` 时报错）——已验证 BSD-3 `uccharan ja.ucd` 仅 **`8.1 MB`** 可按需拉取；③ 中英混排短切分拼接（`mixed_seg_samevoice`）触发 EOS 失灵 19–58 s 复读跑飞（CER `44–59%`），生产路径**严禁短切分**。
+**结论**：**`candidate`**（`strong candidate`，`BEL-503` 实测通过；`pokka-q8` 为 `desktop_pro` 粤语可选大包候选）。下一步推进 `BEL-505` Phase 1（Rust 工具链升级 + Apple XCFramework + 实体 iPhone Jetsam/锁屏零 GPU + `uccharan` TN/日语按需字典 + CPU 先发声后台热编译 Metal 切流 + 与 `ZONOS3-Mini` 对照）。
+**治理**：暂不进入 `app/device-models.config.js` 或 `build/tts.config.js`；正式接入须先更新 `docs/domain-design.md` §2.4 并通过人工域审 + 实体 iPhone 与人类盲听 MOS（`BEL-503` / `BEL-505`）。严禁启用任意声音克隆。
