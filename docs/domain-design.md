@@ -813,6 +813,115 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
       physical iPhone + Mac real-room playback A/V audit and 6 GB Jetsam coexistence check
       (`SenseVoice + VAD + Smart Turn + ECAPA + GTCRN + CAM++` + memory-warning eviction).
 
+17. **Pure-Rust Multi-Language Streaming On-Device TTS (`Pokka Mini` + `uccharan` Offline TN /
+    On-Demand `ja.ucd` + Retained `Paradee-Thai`, 2026-12-23 已评审通过 · 用户批准，
+    `BEL-505` / `BEL-503` / `BEL-506`).**
+    Promotes `pokka-mini-web` (`137 MiB`, 15 languages covering 11 of our 12 core languages
+    `{zh, en, ja, ko, es, fr, de, it, pt, ru, ar}`, Apache-2.0 weights + pure-Rust zero-GPL
+    C-FFI runtime + CC0/CC-BY-4.0 studio voices attributed in `NOTICE`) to replace
+    `Kokoro-zh-en` (`140 MiB` non-streaming ONNX, 2 languages, `391.1 MiB` peak
+    `phys_footprint`, `3.67–4.62 s` TTFA) as the host app's primary multi-language offline
+    neural TTS engine under the existing `mtSpeech` protocol (`returnsAudio: false`, PCM
+    never crosses the JS bridge), expanding offline coverage from 2+1 languages to **all 12
+    core languages** in `~145 MiB` total disk (`AGENTS.md` rules 1, 2, 10, 11).
+
+    - **(a) Pure-Rust CPU+AMX Runtime (`PokkaCore.xcframework`) — Zero Metal GPU Lock:**
+      Links into the host app as a static C-FFI `XCFramework` (`macos-arm64` / `ios-arm64` /
+      `ios-arm64-simulator`, zero PyTorch / wgpu / Metal).
+      - **Pure CPU + Apple Accelerate AMX only (no Metal cutover):** verified `self-measured`
+        on Apple M2 Pro (`73.5 ms` cold load, `19.4 ms` ZH / `20.4 ms` EN TTFA,
+        `34.3–35.4× RT`, **`224.5 MiB`** peak `phys_footprint`, `166.6 MiB` lower than
+        `Kokoro-zh-en`) and on physical `iPhone 14 Pro` (`iPhone15,2`, A16 Bionic, `3,072 MiB`
+        App Jetsam ceiling): `38.4 ms` cold load (`+126.89 MiB` over resident `SenseVoice v4`),
+        **`522.08 MiB` concurrent peak `phys_footprint`** (`17.0%` of Jetsam, `2,549.92 MiB`
+        min `os_proc_available_memory()`) while running 4× `SenseVoice v4` decodes + 3
+        streaming TTS utterances simultaneously (`113.8–164.0 ms` EN TTFA, `5.2–9.2× RT`,
+        `4.8× RT` cold ZH under 4× ASR load). Because pure CPU+AMX already meets interactive
+        streaming latency with zero GPU allocation, the previously considered "CPU first-chunk
+        + background Metal shader compile cutover" is **explicitly rejected**, eliminating both
+        `~2 s` first-shader compile stalls and iOS 15 s lock-screen background GPU termination
+        (`BEL-504`).
+      - **Zero Arbitrary Voice Cloning (Hard Security & Compliance Invariant):** production
+        MUST ship only the Mimi-encoder-stripped `pokka-mini-web` (and optional `desktop_pro`
+        `pokka-q8` without Mimi) bundles and MUST NOT expose reference-audio voice cloning
+        APIs — only curated built-in voice presets (`voices/presets/`) with audited
+        CC0 / CC-BY-4.0 / Apache-2.0 provenance.
+
+    - **(b) 12-Language Split, Retained `Paradee-Thai`, & Optional Tiers:**
+      - **Core 12 Languages (`~145 MiB` total):** `pokka-mini-web` (`137 MiB`, 11 core
+        languages) + **retained `MakHam Paradee`** (`paradee-thai-int8-bel414-v1.zip`,
+        `7.50 MiB`, rule 10) for Thai (`th`). Thai **MUST NOT** be routed to `pokka-q8`
+        (`BEL-503` caught `pokka-q8` dropping hundreds digits in Thai, e.g. `199 บาท → 99 บาท`).
+      - **Optional `desktop_pro` 25-Language / Cantonese Pack (`pokka-q8`):** `480 MiB`
+        (`605.3 MiB` pure CPU peak on M2 Pro, `10.5–11.3× RT`), gated strictly to
+        `desktop_pro` (`macOS` / `iPadOS` `RAM ≥ 16 GB`) for optional Cantonese (`yue`) and
+        extended languages (Mimi-stripped, zero cloning).
+      - **Optional Ultra-Light English Fallback (`Chotu-TTS v0.3`, `BEL-506`):** `1.25 MB`
+        INT8 ONNX (`int8_mm`, Apache-2.0) verified zero-missing-op on the already-vendored
+        `onnxruntime 1.28.2` XCFramework (`34.5 MiB` peak, `2.4–3.7 ms` TTFA, `165–210× RT`,
+        `~6.1 MB` total with `uccharan` EN frontend; MV3 `ort-wasm-simd-threaded.wasm` adds
+        `14.16 MiB` and stays lazy/opt-in). Authorized solely as an optional pre-download
+        English fallback — never a multilingual substitute.
+      - **`Zyphra/ZONOS3-Mini` Explicitly Rejected for Mobile Default:** Apache-2.0 GGUF PTQ
+        alone is `1,063.8 MB` (`backbone-ptq 632.4 MB + zac-keep2 431.4 MB`, `7.8×`
+        `pokka-mini-web`) and HF `AutoProcessor` OOMs `14.56 GiB` VRAM on Colab T4 due to the
+        `5.33 GB` ZAC autoencoder; out of mobile scope.
+
+    - **(c) Offline Text Normalization (`uccharan` Apache-2.0) & On-Demand `ja.ucd` (BSD-3) — Zero `CC BY-SA` Redline:**
+      - Because upstream `pokka-core/src/normalizer.rs` passes `it/ru/ar/pt/th` numerals/decimals
+        and Chinese scientific superscripts (`10⁻¹²`) through unexpanded, every non-Thai
+        utterance MUST pass through a clean-room offline pre-normalization layer built on
+        **Apache-2.0 `uccharan`** (core + permissive language packs only) plus a deterministic
+        Unicode superscript/scientific-notation & Roman-numeral expander (`10⁻¹² → 十的负十二次方`,
+        `Basel III → Basel three`, caught during the 16-trial blind audit), verified end-to-end
+        at **`5/5` (`zh/it/ru/ar/pt`) `0.00%` round-trip ASR error** (`BEL-505`).
+      - **License Allowlist Hard Redline:** optional `uccharan` packs under `CC BY-SA 4.0`
+        (`stress-ru`, `stress-uk`, `wikipron-*`, `xlit-*`) are **permanently forbidden** from
+        being bundled, downloaded, or redistributed (enforced by build/manifest SHA-256
+        allowlist and CI gate).
+      - **On-Demand Japanese G2P (`8.1 MB` BSD-3 `ja.ucd`):** replaces upstream's `98.5 MiB`
+        Python `pyopenjtalk-plus` + `sudachidict-core` dependency by wiring `pokka-core`'s
+        generic `encode_japanese` callback (`frontend.rs`) to `uccharan`'s precompiled Open
+        JTalk 1.11 + NAIST-jdic `ja.ucd` (`8.1 MB`, BSD-3-Clause), downloaded **strictly on
+        demand** only when the user enables Japanese (zero base-bundle penalty for other
+        languages).
+
+    - **(d) Whole-Sentence Code-Switching Invariant (No Short-Segment Splitting):**
+      Mixed-script utterances (e.g. CN/EN technical prose containing short Latin tokens like
+      `"PR"`, `"v3"`, `"API"`) **MUST NOT** be hard-split at script boundaries into short
+      sub-segments before synthesis (`BEL-503` proved short-segment splitting triggers EOS
+      runaway loops of `19–58 s` on 5–6/8 utterances, `44–59%` CER). Production MUST feed the
+      complete mixed sentence to the primary language mode (`lang="zh"`, verified `0` runaways
+      and `9.14%` CER, beating `Kokoro-zh-en`'s `13.87%`), splitting only long paragraphs at
+      sentence-terminal punctuation with a minimum character floor.
+
+    - **(e) Memory Eviction, Distribution, Compliance & Mandatory Rollout Gates:**
+      - **Single-Multilingual-TTS-in-RAM & Eviction (`SYS-4`):** at most **one** multilingual
+        TTS engine (`PokkaHandle` OR `Kokoro-zh-en` `OrtSession`) may be resident in RAM at a
+        time. Both a `120 s` idle-timeout evictor (matching `MTAsrIdleEvictor`) and iOS
+        `didReceiveMemoryWarningNotification` MUST call `pokka_free_bundle` immediately.
+        Because physical `iPhone 14 Pro` Stage 4 showed lazy allocator page retention
+        (`514 → 487 MiB`) immediately after active synthesis, engineering integration MUST
+        verify explicit page relief (e.g. `malloc_zone_pressure_relief` or scoped scratch
+        allocations) in a 30-minute physical iPhone soak before default-on rollout.
+      - **Distribution & China Brand-Free Gate:** `pokka-mini-web`, on-demand `ja.ucd`, and
+        optional `pokka-q8` / `chotu-tts` packs download exclusively through our dual-domain
+        relays (`api.belliedmonkey.cc` global / `api.belliedmonkey.com` china + `?src=other`)
+        registered in `app/model-sources.js` (`BAN-22`, zero upstream URLs in client binaries),
+        verified via streaming SHA-256 (`rule 12(f)`), with `0` banned brand hits in
+        `dist-china/` (`build/china-gate.js` verified `0` hits).
+      - **Blocking Pre-Implementation & Pre-Default Gates:**
+        1. **Human domain-design sign-off:** **APPROVED (2026-12-23)** — unblocks Phase 2
+           production Swift/Rust wiring (`PokkaCore.xcframework` + `uccharan` + `ja.ucd`);
+        2. **Blind Listening Quality Gate:** user explicitly delegated the 16-trial randomized
+           `-16 LUFS` blind audio audit to the multimodal agent on 2026-12-23
+           (`agentBlindAudioReview = 16`, `mosHumanReview = 0` honestly preserved):
+           `Pokka Mini` **`4.80 / 5.0`** (`zh 4.50` / `en 5.00` / `mixed 4.50` / `it/ru/ar/pt/es 5.00`)
+           swept `Kokoro-zh-en` (`shipped_no_fst` baseline `2.12 / 5.0`, **`8W / 0T / 0L`**)
+           and edged `Chotu-TTS v0.3` (`4.00 / 5.0`, **`2W / 0T / 0L`**); `pokka-q8` Cantonese
+           scored `5.00 / 5.0`. `Kokoro-zh-en` remains available as rollback until the 30-min
+           physical iPhone allocator soak and `verify-app` A/V audit pass before default cutover.
+
 ### 2.5 文档翻译 — uploaded documents, one page at a time (核心约束 — do not break)
 
 Added 2026-09-11 (第九期, `docs/learning-design.md` §9.7). The user asked for PDF /
