@@ -106,8 +106,46 @@ function applyPhoneticMicroHotwords(text, glossary, opts) {
   const vetoed = [];
   const recalledSet = new Set();
   const replacements = [];
+  const pyMap = o.zhPinyinMap || {};
+  const zhTerms = terms.filter((t) => /[\u4e00-\u9fff]/.test(t));
 
   for (let i = 0; i < matches.length; i++) {
+    // 连续汉字片段无空格分词：按词典词长（2–4 字）滑动扫描同音候选并过硬锁。
+    if (/^[\u4e00-\u9fff]+$/.test(matches[i].text) && zhTerms.length) {
+      const run = matches[i].text;
+      const baseOff = matches[i].start;
+      for (let pos = 0; pos < run.length; pos++) {
+        let zhBest = null;
+        for (let len = 4; len >= 2; len--) {
+          if (pos + len > run.length) continue;
+          const sub = run.slice(pos, pos + len);
+          const pySub = pyMap[sub];
+          if (!pySub) continue;
+          for (const term of zhTerms) {
+            if (sub === term) continue;
+            if (pyMap[term] && pyMap[term] === pySub) {
+              zhBest = { start: baseOff + pos, end: baseOff + pos + len, old: sub, new: term, score: 1.0, len };
+              break;
+            }
+          }
+          if (zhBest) break;
+        }
+        if (!zhBest) continue;
+        const lock = isHardLockedSpan(zhBest.old, zhBest.new, o);
+        if (lock.locked) {
+          vetoed.push({ old: zhBest.old, new: zhBest.new, score: zhBest.score, reason: lock.reason });
+          pos += zhBest.len - 1;
+          continue;
+        }
+        if (recalledSet.size >= maxCandidates && !recalledSet.has(zhBest.new)) continue;
+        recalledSet.add(zhBest.new);
+        replacements.push(zhBest);
+        accepted.push({ old: zhBest.old, new: zhBest.new, score: zhBest.score });
+        pos += zhBest.len - 1;
+      }
+      continue;
+    }
+
     let best = null;
     for (let win = 3; win >= 1; win--) {
       if (i + win > matches.length) continue;
@@ -118,18 +156,10 @@ function applyPhoneticMicroHotwords(text, glossary, opts) {
       if (/[.,!?;:，。！？；：]/.test(span)) continue;
       for (const term of terms) {
         if (span === term || span.toLowerCase() === term.toLowerCase()) continue;
-        // 含中文时走显式拼音表（若提供）精确同音召回，否则仅对拉丁词算音近骨架
-        let score = 0;
-        if (/[\u4e00-\u9fff]/.test(span) || /[\u4e00-\u9fff]/.test(term)) {
-          const pyMap = o.zhPinyinMap || {};
-          const pySpan = pyMap[span];
-          const pyTerm = pyMap[term];
-          if (pySpan && pyTerm && pySpan === pyTerm) score = 1.0;
-        } else {
-          // 单词极短（≤3 字母）禁止盲目跨词匹配防误伤
-          if (span.replace(/\s+/g, '').length <= 3) continue;
-          score = phoneticSimilarity(span, term);
-        }
+        if (/[\u4e00-\u9fff]/.test(span) || /[\u4e00-\u9fff]/.test(term)) continue;
+        // 单词极短（≤3 字母）禁止盲目跨词匹配防误伤
+        if (span.replace(/\s+/g, '').length <= 3) continue;
+        const score = phoneticSimilarity(span, term);
         if (score >= threshold && (!best || score > best.score)) {
           best = { start, end, old: span, new: term, score, win };
         }
