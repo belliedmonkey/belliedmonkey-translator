@@ -82,9 +82,14 @@ struct TestPokkaTts {
         expect(jaToks2.contains("<ja:キ>") && jaToks2.contains("<ja:テ>") && jaToks2.contains("<ja:ン>"),
                "Japanese reading tokens failed for particle+kanji: \(jaToks2)")
 
-        // 9. 显式卸载安全（含 malloc_zone_pressure_relief）
+        // 9. Stage-B 音画实录实抓修复：中文混排拉丁词后紧跟整数（React 19 -> React 十九）
+        let zhMixNum = MTPokkaTextNormalizer.normalize("中英混排测试：React 19 发布了，精度达到 10⁻¹²。", lang: "zh")
+        expect(zhMixNum.contains("React 十九") && zhMixNum.contains("十的负十二次方"),
+               "zh mixed Latin+integer must expand cleanly, got: \(zhMixNum)")
+
+        // 10. 显式卸载安全（含 malloc_zone_pressure_relief）
         MTPokkaTtsManager.shared.unload()
 
-        print("OK: all BEL-505 Pokka TTS native unit tests passed (9/9)")
+        print("OK: all BEL-505 Pokka TTS native unit tests passed (10/10)")
     }
 }
