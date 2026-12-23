@@ -77,6 +77,8 @@ Install from a store — building from source is for contributors, not for using
 
 Then open the extension's settings and pick a translation engine. Nothing else is required.
 
+> **Zoom / Microsoft Teams / Google Meet on Mac?** If you need bot-free live bilingual subtitles and simultaneous earbud voice interpretation for live meetings on Apple Silicon Mac, check out our sibling native Mac app [**SideEar**](https://sideear.com/?utm_source=belliedmonkey&utm_campaign=oss_readme).
+
 Using it? Tell me what for, or what to change — [come say so on Discord](https://belliedmonkey.cc/discord), or [open a thread](https://github.com/belliedmonkey/belliedmonkey-translator/discussions). Any language.
 
 <details>
