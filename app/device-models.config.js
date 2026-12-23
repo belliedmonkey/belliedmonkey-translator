@@ -709,4 +709,61 @@ function mtDeviceSpeakerFor(flavor) {
   });
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_KOKORO_PACK, MT_DEVICE_TTS_MODELS, MT_DEVICE_TTS_EU_MODELS, MT_MAC_FLAGSHIP_TTS_MODEL, mtDeviceTtsModelsFor, mtDeviceTtsEuModelsFor, mtMacFlagshipTtsFor, mtDeviceTtsAllModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor, MT_DEVICE_DENOISE, mtDeviceDenoiseFor, MT_DEVICE_DOCLAYOUT, mtDeviceDocLayoutFor, MT_DEVICE_PUNCT, mtDevicePunctFor, MT_DEVICE_SPEAKER, mtDeviceSpeakerFor };
+// ── BEL-505 Phase 2：纯 Rust CPU+AMX 多语流式端侧 TTS（Pokka Mini 137 MiB + 按需 8.1 MB ja.ucd · §2.4 规则 17）──
+// 11 门核心语种共用一份无 Mimi 编码器的 pokka-mini-web（零声音克隆）；泰语（th）硬保留 7.50 MiB Paradee-Thai。
+// optIn / hostedReady=false：待归档包上传三路镜像与双域 302 中继并补全真机 30 分钟 soak 后再切默认；
+// 期间 MT_DEVICE_TTS_MODELS（Kokoro + Paradee）保持原样零破坏。
+var MT_POKKA_CORE_LANGS = ['zh', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'ar'];
+var MT_POKKA_FORBIDDEN_PACK_PREFIXES = ['stress-ru', 'stress-uk', 'wikipron-', 'xlit-'];
+var MT_POKKA_MINI_PACK = {
+  path: 'pokka-mini-web-bel505-v1.zip',
+  size: 143654912,
+  sha256: '0000000000000000000000000000000000000000000000000000000000000000',
+  url: {
+    global: MT_MODEL_RELAY_GLOBAL + 'pokka-mini-web-bel505-v1.zip',
+    china: MT_MODEL_RELAY + 'pokka-mini-web-bel505-v1.zip',
+  },
+  urlAlt: {
+    global: MT_MODEL_RELAY_GLOBAL + 'pokka-mini-web-bel505-v1.zip?src=other',
+    china: MT_MODEL_RELAY + 'pokka-mini-web-bel505-v1.zip?src=other',
+  },
+};
+var MT_POKKA_JA_DICT_PACK = {
+  path: 'pokka-ja-ucd-bsd3-bel505-v1.zip',
+  size: 8493465,
+  sha256: '0000000000000000000000000000000000000000000000000000000000000000',
+  url: {
+    global: MT_MODEL_RELAY_GLOBAL + 'pokka-ja-ucd-bsd3-bel505-v1.zip',
+    china: MT_MODEL_RELAY + 'pokka-ja-ucd-bsd3-bel505-v1.zip',
+  },
+  urlAlt: {
+    global: MT_MODEL_RELAY_GLOBAL + 'pokka-ja-ucd-bsd3-bel505-v1.zip?src=other',
+    china: MT_MODEL_RELAY + 'pokka-ja-ucd-bsd3-bel505-v1.zip?src=other',
+  },
+};
+var MT_DEVICE_TTS_POKKA_MODELS = [
+  MT_DEVICE_TTS_MODELS.find((m) => m.lang === 'th'),
+  ...MT_POKKA_CORE_LANGS.map((lang) => ({
+    lang,
+    dir: 'pokka-mini-web',
+    type: 'pokka',
+    model: 'model.safetensors',
+    tokens: 'tokenizer-v5.json',
+    dataDir: 'voices',
+    optional: true,
+    hostedReady: false,
+    files: lang === 'ja' ? [MT_POKKA_MINI_PACK, MT_POKKA_JA_DICT_PACK] : [MT_POKKA_MINI_PACK],
+  })),
+];
+
+function mtDeviceTtsPokkaModelsFor(flavor) {
+  const f = flavor === 'china' ? 'china' : 'global';
+  return MT_DEVICE_TTS_POKKA_MODELS.map((m) => Object.assign({}, m, {
+    files: m.files.map((x) => Object.assign({}, x, {
+      url: typeof x.url === 'string' ? x.url : x.url[f],
+      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
+    })),
+  }));
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_KOKORO_PACK, MT_DEVICE_TTS_MODELS, MT_DEVICE_TTS_EU_MODELS, MT_MAC_FLAGSHIP_TTS_MODEL, MT_POKKA_CORE_LANGS, MT_POKKA_FORBIDDEN_PACK_PREFIXES, MT_POKKA_MINI_PACK, MT_POKKA_JA_DICT_PACK, MT_DEVICE_TTS_POKKA_MODELS, mtDeviceTtsModelsFor, mtDeviceTtsEuModelsFor, mtMacFlagshipTtsFor, mtDeviceTtsAllModelsFor, mtDeviceTtsPokkaModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor, MT_DEVICE_DENOISE, mtDeviceDenoiseFor, MT_DEVICE_DOCLAYOUT, mtDeviceDocLayoutFor, MT_DEVICE_PUNCT, mtDevicePunctFor, MT_DEVICE_SPEAKER, mtDeviceSpeakerFor };

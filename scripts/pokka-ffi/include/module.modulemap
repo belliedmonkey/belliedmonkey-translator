@@ -1,0 +1,4 @@
+module PokkaCore {
+    header "pokka_ffi.h"
+    export *
+}

@@ -1686,7 +1686,7 @@ describe('sync-app-assets: speech bridge block (§9.6.1)', () => {
       '"text"', '"conf"', '"alts"', '"t0"', '"t1"', '"range_quality"', '"exact"', '"unavailable"', '"range_unavailable"', '"langs"', '"id"', '"lang"', '"rate"', '"models"', '"dir"', '"model"',
       '"tokens"', '"dataDir"', '"files"', '"path"', '"url"', '"sha256"', '"size"',
       // 引擎类型
-      '"vits"', '"kokoro"', '"paradee"', '"voices"', '"dictDir"', '"lexicon"', '"kokoroLang"', '","',
+      '"vits"', '"kokoro"', '"paradee"', '"pokka"', '"pokka-ja-dict"', '"voices"', '"dictDir"', '"lexicon"', '"kokoroLang"', '","',
       '"phone-zh.fst"', '"date-zh.fst"', '"number-zh.fst"',
       // 后台续传 + 错误码
       '"com.belliedmonkeytranslator.mt-speech.download"', '"mt.speech.download"',
