@@ -47,6 +47,10 @@ final class MTE1Parakeet {
     private var recognizer: SherpaOnnxOfflineRecognizer?
     private var loadedDir: String = ""
     private var downloading = false
+    /// BEL-509：停译空闲 120s 自动卸载 1.20 GB Parakeet 会话，释放常驻内存（macOS/iOS 均生效）。
+    private lazy var idleEvictor = MTAsrIdleEvictor(timeoutSec: 120.0) { [weak self] in
+        self?.unload()
+    }
 
     private init() {
 #if os(iOS)
@@ -83,6 +87,7 @@ final class MTE1Parakeet {
     }
 
     func unload() {
+        idleEvictor.cancel()
         stateLock.withLock {
             recognizer = nil
             loadedDir = ""
@@ -154,7 +159,10 @@ final class MTE1Parakeet {
         }
         let d = root.appendingPathComponent(m.dir, isDirectory: true)
         let alreadyReady = stateLock.withLock { recognizer != nil && loadedDir == d.path }
-        if alreadyReady { return true }
+        if alreadyReady {
+            idleEvictor.touch()
+            return true
+        }
         guard installed(m) else {
             reason = .modelNotReady
             return false
@@ -182,6 +190,7 @@ final class MTE1Parakeet {
             recognizer = rec
             loadedDir = d.path
         }
+        idleEvictor.touch()
         return true
     }
 
@@ -292,6 +301,7 @@ final class MTE1Parakeet {
     func decode(samples: [Float]) -> (text: String, lang: String)? {
         let rec = stateLock.withLock { recognizer }
         guard let rec, !samples.isEmpty else { return nil }
+        idleEvictor.touch()
         let prepared = MTE1Parakeet.applyScopedGatedAgc(samples)
         let res = rec.decode(samples: prepared, sampleRate: Int(MTE1VadLock.sampleRate))
         let txt = res.text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -324,6 +334,10 @@ final class MTE1Qwen3Asr {
     private var recognizer: SherpaOnnxOfflineRecognizer?
     private var loadedDir: String = ""
     private var downloading = false
+    /// BEL-509：停译空闲 120s 自动卸载 1.20 GB Parakeet 会话，释放常驻内存（macOS/iOS 均生效）。
+    private lazy var idleEvictor = MTAsrIdleEvictor(timeoutSec: 120.0) { [weak self] in
+        self?.unload()
+    }
 
     private init() {
 #if os(iOS)
@@ -360,6 +374,7 @@ final class MTE1Qwen3Asr {
     }
 
     func unload() {
+        idleEvictor.cancel()
         stateLock.withLock {
             recognizer = nil
             loadedDir = ""
@@ -436,7 +451,10 @@ final class MTE1Qwen3Asr {
         }
         let d = root.appendingPathComponent(m.dir, isDirectory: true)
         let alreadyReady = stateLock.withLock { recognizer != nil && loadedDir == d.path }
-        if alreadyReady { return true }
+        if alreadyReady {
+            idleEvictor.touch()
+            return true
+        }
         guard installed(m) else {
             reason = .modelNotReady
             return false
@@ -467,6 +485,7 @@ final class MTE1Qwen3Asr {
             recognizer = rec
             loadedDir = d.path
         }
+        idleEvictor.touch()
         return true
     }
 
@@ -529,6 +548,7 @@ final class MTE1Qwen3Asr {
     func decode(samples: [Float]) -> (text: String, lang: String)? {
         let rec = stateLock.withLock { recognizer }
         guard let rec, !samples.isEmpty else { return nil }
+        idleEvictor.touch()
         // VAD 8s 硬上限保护：单次送入上限 10s（160,000 samples），避免 max_total_len=512 溢出与 footprint 飙升。
         let capped = samples.count > 160_000 ? Array(samples.suffix(160_000)) : samples
         let res = rec.decode(samples: capped, sampleRate: Int(MTE1VadLock.sampleRate))
