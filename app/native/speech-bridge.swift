@@ -2238,6 +2238,35 @@ final class MTDeviceSpeech {
             // 切回轻量离线包时主动释放 Mac 旗舰模型统一内存。
             MTMacFlagshipTts.shared.unload()
             let d = root.appendingPathComponent(m.dir, isDirectory: true)
+            // BEL-505（domain-design §2.4 规则 17）：纯 Rust CPU+AMX 流式多语 TTS（Pokka Mini 137 MiB）。
+            // 硬内存不变量（SYS-4）：装载 Pokka 前必先驱逐 Kokoro / SherpaOnnx 驻留实例，严守单多语 TTS 驻留上限。
+            if m.type == "pokka" {
+                for k in Array(loaded.keys) { loaded.removeValue(forKey: k) }
+#if canImport(onnxruntime)
+                MTOrtTtsManager.shared.unloadKokoro()
+#endif
+                guard let box = self.prepareBox(id: id, sampleRate: 24000.0) else { return }
+                let sharedDict = root.appendingPathComponent("pokka-ja-dict", isDirectory: true)
+                let outcome = MTPokkaTtsManager.shared.synthesize(
+                    dir: d,
+                    lang: lang,
+                    text: text,
+                    sharedDictDir: sharedDict,
+                    isCancelled: { [weak self] in self?.cancelled ?? true }
+                ) { ptr, count in
+                    box.schedule(ptr, count)
+                }
+                switch outcome {
+                case .ok(let totalN):
+                    self.finishBox(box, id: id, n: totalN)
+                case .unavailable, .missingJaDict, .unsupportedLang, .failed:
+                    MTAudioBridge.shared.muteInput = false
+                    DispatchQueue.main.async { self.emit?(["type": "tts-failed", "id": id, "reason": "load"]) }
+                }
+                return
+            }
+            // SYS-4：切换到非 Pokka 多语后端（Kokoro / Sherpa）前先卸载 PokkaHandle。
+            MTPokkaTtsManager.shared.unload()
 #if canImport(onnxruntime)
             // BEL-414（domain-design §2.4 Rule 10）：Paradee 泰语（Apache-2.0 7.5 MB）直推 onnxruntime。
             if m.type == "paradee" {
