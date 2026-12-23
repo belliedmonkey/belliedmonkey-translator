@@ -5645,5 +5645,11 @@
   },
   "iap_err_verify": {
     "message": "Guthaben konnte gerade nicht geprüft werden. Falls abgebucht wurde, geht die Transaktion nicht verloren und wird automatisch erneut geprüft."
+  },
+  "tts_pack_pokka_title": {
+    "message": "Pokka Mini · 11-Sprachen-Offlinepaket"
+  },
+  "tts_pack_pokka_desc": {
+    "message": "Apache-2.0 reine CPU-Streaming-Stimme für 11 Kernsprachen (u. a. Chinesisch, Englisch, Japanisch, Deutsch, Französisch, Arabisch) inkl. Sperrbildschirm-Wiedergabe."
   }
 }

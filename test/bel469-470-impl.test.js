@@ -203,11 +203,11 @@ describe('BEL-469 · 端侧版面（Docling Egret-Medium CoreML + XY-Cut++ + App
   });
 });
 
-describe('BEL-469/470 与 BEL-471 v2 Phase 2 TTS 协同校验', () => {
-  test('Kokoro 已晋升 K4b（62.4 MB BML1），且 6 欧语 Piper 与 Mac 旗舰 Qwen3 走独立可选表不污染默认下载', () => {
-    const zh = CFG.MT_DEVICE_TTS_MODELS.find((m) => m.lang === 'zh');
-    const en = CFG.MT_DEVICE_TTS_MODELS.find((m) => m.lang === 'en');
-    ok(zh && en, '缺少 zh / en Kokoro 条目');
+describe('BEL-469/470 与 BEL-471/BEL-518 TTS 协同校验', () => {
+  test('Kokoro K4b（62.4 MB BML1）保留一键回退位，默认 Pokka 11 语 + Paradee-Thai 不污染可选大包', () => {
+    const zh = CFG.MT_DEVICE_TTS_KOKORO_MODELS.find((m) => m.lang === 'zh');
+    const en = CFG.MT_DEVICE_TTS_KOKORO_MODELS.find((m) => m.lang === 'en');
+    ok(zh && en, '缺少 zh / en Kokoro 回退条目');
     eq(zh.files[0].path, 'kokoro-zh-en-k4b-bel471-v1.zip');
     eq(zh.files[0].size, 65464127);
     eq(en.files[0].path, 'kokoro-zh-en-k4b-bel471-v1.zip');

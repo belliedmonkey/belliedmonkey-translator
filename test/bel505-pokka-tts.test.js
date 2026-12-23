@@ -62,12 +62,13 @@ describe('BEL-505 · Pokka Mini 清单、双域中继与许可红线（§2.4 规
     }
   });
 
-  test('CC BY-SA 4.0 黑名单前缀完整声明，且默认 MT_DEVICE_TTS_MODELS 零破坏', () => {
+  test('CC BY-SA 4.0 黑名单前缀完整声明，且默认 Pokka + Paradee-Thai 与 Kokoro 一键回退位共存', () => {
     for (const bad of ['stress-ru', 'stress-uk', 'wikipron-', 'xlit-']) {
       ok(M.MT_POKKA_FORBIDDEN_PACK_PREFIXES.includes(bad), `缺少 CC BY-SA 禁包前缀 ${bad}`);
     }
-    ok(M.MT_DEVICE_TTS_MODELS.some((m) => m.lang === 'zh' && m.type === 'kokoro'), '默认 Kokoro 回退位必须保留');
-    ok(M.MT_DEVICE_TTS_MODELS.some((m) => m.lang === 'th' && m.type === 'paradee'), '默认 Paradee-Thai 必须保留');
+    ok(M.MT_DEVICE_TTS_MODELS.some((m) => m.lang === 'zh' && m.type === 'pokka'), '默认多语必须为 Pokka Mini（BEL-518）');
+    ok(M.MT_DEVICE_TTS_MODELS.some((m) => m.lang === 'th' && m.type === 'paradee'), '默认 Paradee-Thai 必须硬保留');
+    ok(M.MT_DEVICE_TTS_KOKORO_MODELS.some((m) => m.lang === 'zh' && m.type === 'kokoro' && m.optional), 'Kokoro 一键回退位必须保留');
   });
 });
 

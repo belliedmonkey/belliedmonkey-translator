@@ -488,11 +488,11 @@ describe('设备内置朗读条目（learning-design §9.6.1）', () => {
     ok(typeof zh.files[0].url === 'string', '按 flavor 解开成字符串');
   });
 
-  // 2026-10-03（#557 高质量语音）：Kokoro 不是 vits 那一套 —— 多出来的字段必须有，
-  // 而且**原生侧要真读它**（清单加了、Swift 没读，就是「装好了但不出声」，且不报错）。
-  test('Kokoro 条目：带 voices/dictDir/lexicon/kokoroLang，且 speech-bridge 真的按 type 分支', () => {
-    const kok = M.MT_DEVICE_TTS_MODELS.filter((m) => m.type === 'kokoro');
-    ok(kok.length > 0, '一条 Kokoro 条目都没有 —— 版本回退了？');
+  // 2026-10-03（#557 高质量语音）/ 2026-12-24（BEL-518 Pokka 默认 + Kokoro 一键回退）：
+  // Kokoro 回退条目保留全部必填字段，且原生侧按 type 分支真读它。
+  test('Kokoro 回退条目：带 voices/dictDir/lexicon/kokoroLang，且 speech-bridge 真的按 type 分支', () => {
+    const kok = M.MT_DEVICE_TTS_KOKORO_MODELS.filter((m) => m.type === 'kokoro');
+    ok(kok.length > 0, '一条 Kokoro 回退条目都没有 —— 一键回退位丢失');
     for (const m of kok) {
       for (const k of ['voices', 'lexicon', 'kokoroLang']) ok(typeof m[k] === 'string' && m[k], m.lang + ' 缺 ' + k);
       ok(typeof m.dictDir === 'string', m.lang + ' 缺 dictDir 字段（K4b 允许为空串）');
@@ -500,7 +500,7 @@ describe('设备内置朗读条目（learning-design §9.6.1）', () => {
     }
     // 中英共用同一个 dir + 同一个包：原生按 dir 里的安装戳判「装过没有」⇒ 只下一次。
     const dirs = new Set(kok.map((m) => m.dir));
-    eq(dirs.size, 1, 'Kokoro 的中英两条应共用同一个 dir（否则 140 MB 会下两遍）');
+    eq(dirs.size, 1, 'Kokoro 的中英两条应共用同一个 dir（否则会下两遍）');
     const paths = new Set(kok.map((m) => m.files[0].path));
     eq(paths.size, 1, 'Kokoro 的中英两条应共用同一个包文件');
 

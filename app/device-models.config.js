@@ -35,9 +35,9 @@ var MT_MODEL_RELAY_GLOBAL = 'https://api.belliedmonkey.cc/models/';
 function mtModelRelayFor(flavor) {
   return flavor === 'china' ? MT_MODEL_RELAY : MT_MODEL_RELAY_GLOBAL;
 }
-// 2026-12-21（BEL-471 v2 Phase 2）：升级至 Kokoro K4b 精简中英包（62.4 MB，较旧包减重 55%）。
-// 去除 Sherpa 旧路径冗余的 espeak-ng-data / jieba dict，改为原生零堆 mmap BML1 词典（lexicon_zh_en.bin）
-// + 系统零体积 NLTokenizer 词切分 + 7 声线 voices_7spk.bin；老版本客户端安装戳含旧 sha256，升级后按需自动换新。
+// 2026-12-24（BEL-518 / domain-design §2.4 规则 17）：默认多语离线 TTS 晋升为纯 Rust CPU+AMX Pokka Mini
+// （11 门核心语种共用 129 MiB pokka-mini-web + 日语按需 8.1 MiB BSD-3 ja.ucd，零 Metal GPU / 零声音克隆 / 锁屏可续播）；
+// 泰语（th）硬保留 7.50 MiB Apache-2.0 Paradee-Thai；Kokoro K4b（62.4 MiB）保留于 MT_DEVICE_TTS_KOKORO_MODELS 作为一键回退位。
 var MT_KOKORO_PACK = {
   path: 'kokoro-zh-en-k4b-bel471-v1.zip', size: 65464127,
   sha256: 'cb4db3d11b5a494667919c83eee493cf0ff2ee987f69e93851ed0109d475b9c3',
@@ -50,34 +50,77 @@ var MT_KOKORO_PACK = {
     china: MT_MODEL_RELAY + 'kokoro-zh-en-k4b-bel471-v1.zip?src=other',
   },
 };
-var MT_DEVICE_TTS_MODELS = [
-  {
-    // BEL-414（2026-12-18 商用干净离线泰语 TTS）：MakHam Paradee INT8（Apache-2.0 权重 + FastThaiG2P
-    // Apache-2.0 62k 词典 + CC-BY-4.0 数据集署名），7.50 MB zip 替代禁商用 CC-BY-NC vits-mms-tha（100.3 MB）。
-    // 原生经 app/native/ort-tts.swift 直推 onnxruntime（24 kHz、RTF 0.027–0.035、< 30 MB 内存、0 OOV）。
-    lang: 'th', dir: 'paradee-thai', type: 'paradee', dataDir: '',
-    model: 'model.int8.onnx', tokens: 'config.json', lexicon: 'thai-lexicon.tsv',
-    files: [{
-      path: 'paradee-thai-int8-bel414-v1.zip', size: 7868020,
-      sha256: '4ff5f453552de4c72026b4042d6b0d9afe6c8d09c8dcbc82e42b1cc93e8e7292',
-      url: {
-        global: MT_MODEL_RELAY_GLOBAL + 'paradee-thai-int8-bel414-v1.zip',
-        china: MT_MODEL_RELAY + 'paradee-thai-int8-bel414-v1.zip',
-      },
-      urlAlt: {
-        global: MT_MODEL_RELAY_GLOBAL + 'paradee-thai-int8-bel414-v1.zip?src=other',
-        china: MT_MODEL_RELAY + 'paradee-thai-int8-bel414-v1.zip?src=other',
-      },
-    }],
+var MT_POKKA_CORE_LANGS = ['zh', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'ar'];
+var MT_POKKA_FORBIDDEN_PACK_PREFIXES = ['stress-ru', 'stress-uk', 'wikipron-', 'xlit-'];
+var MT_POKKA_MINI_PACK = {
+  path: 'pokka-mini-web-bel505-v1.zip',
+  size: 135163535,
+  sha256: '4fc0c94b793fcd582a7992d9b1ddbc989ac3f17684e562c7adb4da5efcad3564',
+  url: {
+    global: MT_MODEL_RELAY_GLOBAL + 'pokka-mini-web-bel505-v1.zip',
+    china: MT_MODEL_RELAY + 'pokka-mini-web-bel505-v1.zip',
   },
+  urlAlt: {
+    global: MT_MODEL_RELAY_GLOBAL + 'pokka-mini-web-bel505-v1.zip?src=other',
+    china: MT_MODEL_RELAY + 'pokka-mini-web-bel505-v1.zip?src=other',
+  },
+};
+// 单文件非 zip 落盘为 pokka-mini-web/ja.ucd，避免第二次 commitStagingDir 清空主包目录。
+var MT_POKKA_JA_DICT_PACK = {
+  path: 'ja.ucd',
+  size: 8446227,
+  sha256: '5f37d145cdd39bbaf6515a262755305074f3b8aca3035fcc0b637edf963d7a06',
+  url: {
+    global: MT_MODEL_RELAY_GLOBAL + 'pokka-ja-ucd-bsd3-bel505-v1.ucd',
+    china: MT_MODEL_RELAY + 'pokka-ja-ucd-bsd3-bel505-v1.ucd',
+  },
+  urlAlt: {
+    global: MT_MODEL_RELAY_GLOBAL + 'pokka-ja-ucd-bsd3-bel505-v1.ucd?src=other',
+    china: MT_MODEL_RELAY + 'pokka-ja-ucd-bsd3-bel505-v1.ucd?src=other',
+  },
+};
+var MT_PARADEE_THAI_MODEL = {
+  // BEL-414（2026-12-18 商用干净离线泰语 TTS）：MakHam Paradee INT8（Apache-2.0 权重 + FastThaiG2P
+  // Apache-2.0 62k 词典 + CC-BY-4.0 数据集署名），7.50 MB zip 替代禁商用 CC-BY-NC vits-mms-tha（100.3 MB）。
+  // 原生经 app/native/ort-tts.swift 直推 onnxruntime（24 kHz、RTF 0.027–0.035、< 30 MB 内存、0 OOV）。
+  lang: 'th', dir: 'paradee-thai', type: 'paradee', dataDir: '',
+  model: 'model.int8.onnx', tokens: 'config.json', lexicon: 'thai-lexicon.tsv',
+  files: [{
+    path: 'paradee-thai-int8-bel414-v1.zip', size: 7868020,
+    sha256: '4ff5f453552de4c72026b4042d6b0d9afe6c8d09c8dcbc82e42b1cc93e8e7292',
+    url: {
+      global: MT_MODEL_RELAY_GLOBAL + 'paradee-thai-int8-bel414-v1.zip',
+      china: MT_MODEL_RELAY + 'paradee-thai-int8-bel414-v1.zip',
+    },
+    urlAlt: {
+      global: MT_MODEL_RELAY_GLOBAL + 'paradee-thai-int8-bel414-v1.zip?src=other',
+      china: MT_MODEL_RELAY + 'paradee-thai-int8-bel414-v1.zip?src=other',
+    },
+  }],
+};
+var MT_DEVICE_TTS_MODELS = [
+  MT_PARADEE_THAI_MODEL,
+  ...MT_POKKA_CORE_LANGS.map((lang) => ({
+    lang,
+    dir: 'pokka-mini-web',
+    type: 'pokka',
+    model: 'model.safetensors',
+    tokens: 'tokenizer-v5.json',
+    dataDir: 'voices',
+    hostedReady: true,
+    files: lang === 'ja' ? [MT_POKKA_MINI_PACK, MT_POKKA_JA_DICT_PACK] : [MT_POKKA_MINI_PACK],
+  })),
+];
+// BEL-518：Kokoro K4b（62.4 MB，零堆 mmap BML1 词典 + NLTokenizer + 7 声线）保留为中英双语一键回退包。
+var MT_DEVICE_TTS_KOKORO_MODELS = [
   {
-    lang: 'zh', dir: 'kokoro-zh-en', type: 'kokoro', kokoroLang: 'cmn',
+    lang: 'zh', dir: 'kokoro-zh-en', type: 'kokoro', kokoroLang: 'cmn', optional: true,
     model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: '',
     voices: 'voices_7spk.bin', dictDir: '', lexicon: 'lexicon_zh_en.bin',
     files: [MT_KOKORO_PACK],
   },
   {
-    lang: 'en', dir: 'kokoro-zh-en', type: 'kokoro', kokoroLang: 'en-gb',
+    lang: 'en', dir: 'kokoro-zh-en', type: 'kokoro', kokoroLang: 'en-gb', optional: true,
     model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: '',
     voices: 'voices_7spk.bin', dictDir: '', lexicon: 'lexicon_zh_en.bin',
     files: [MT_KOKORO_PACK],
@@ -226,9 +269,14 @@ function mtResolveModelList(list, flavor) {
   }));
 }
 
-// 给原生的形状：核心轻量包（Paradee Thai + Kokoro K4b），不含可选大包，防默认路径误下 2+ GB。
+// 给原生的形状：默认核心 12 语离线包（Paradee-Thai + 11 语 Pokka Mini），不含可选回退/大包，防默认路径误下 2+ GB。
 function mtDeviceTtsModelsFor(flavor) {
   return mtResolveModelList(MT_DEVICE_TTS_MODELS, flavor);
+}
+
+// BEL-518：Kokoro K4b 中英双语回退包（optional:true，支持设置页一键切回）。
+function mtDeviceTtsKokoroModelsFor(flavor) {
+  return mtResolveModelList(MT_DEVICE_TTS_KOKORO_MODELS, flavor);
 }
 
 function mtDeviceTtsEuModelsFor(flavor) {
@@ -239,10 +287,10 @@ function mtMacFlagshipTtsFor(flavor) {
   return mtResolveModelList([MT_MAC_FLAGSHIP_TTS_MODEL], flavor)[0];
 }
 
-// 全量离线朗读包清单（核心 + 6 欧语 Piper + Mac 旗舰 Qwen3），用于探测已装体积与按包定向下载。
+// 全量离线朗读包清单（默认 12 语 Paradee+Pokka + Kokoro K4b 回退 + 6 欧语 Piper + Mac 旗舰 Qwen3），用于探测已装体积与按包定向下载。
 function mtDeviceTtsAllModelsFor(flavor) {
   return mtResolveModelList(
-    MT_DEVICE_TTS_MODELS.concat(MT_DEVICE_TTS_EU_MODELS, [MT_MAC_FLAGSHIP_TTS_MODEL]),
+    MT_DEVICE_TTS_MODELS.concat(MT_DEVICE_TTS_KOKORO_MODELS, MT_DEVICE_TTS_EU_MODELS, [MT_MAC_FLAGSHIP_TTS_MODEL]),
     flavor
   );
 }
@@ -709,62 +757,11 @@ function mtDeviceSpeakerFor(flavor) {
   });
 }
 
-// ── BEL-505 Phase 2：纯 Rust CPU+AMX 多语流式端侧 TTS（Pokka Mini 137 MiB + 按需 8.1 MB ja.ucd · §2.4 规则 17）──
-// 11 门核心语种共用一份无 Mimi 编码器的 pokka-mini-web（零声音克隆）；泰语（th）硬保留 7.50 MiB Paradee-Thai。
-// optIn（optional:true）且三路镜像（GH Release device-models-3 / HF / ModelScope）与双域 302 中继已现网回读 200（hostedReady=true）；
-// 期间默认 MT_DEVICE_TTS_MODELS（Kokoro + Paradee）保持原样零破坏，待真机浸泡与 verify-app 音画实录后再议切默认。
-var MT_POKKA_CORE_LANGS = ['zh', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'ar'];
-var MT_POKKA_FORBIDDEN_PACK_PREFIXES = ['stress-ru', 'stress-uk', 'wikipron-', 'xlit-'];
-var MT_POKKA_MINI_PACK = {
-  path: 'pokka-mini-web-bel505-v1.zip',
-  size: 135163535,
-  sha256: '4fc0c94b793fcd582a7992d9b1ddbc989ac3f17684e562c7adb4da5efcad3564',
-  url: {
-    global: MT_MODEL_RELAY_GLOBAL + 'pokka-mini-web-bel505-v1.zip',
-    china: MT_MODEL_RELAY + 'pokka-mini-web-bel505-v1.zip',
-  },
-  urlAlt: {
-    global: MT_MODEL_RELAY_GLOBAL + 'pokka-mini-web-bel505-v1.zip?src=other',
-    china: MT_MODEL_RELAY + 'pokka-mini-web-bel505-v1.zip?src=other',
-  },
-};
-// 单文件非 zip 落盘为 pokka-mini-web/ja.ucd，避免第二次 commitStagingDir 清空主包目录。
-var MT_POKKA_JA_DICT_PACK = {
-  path: 'ja.ucd',
-  size: 8446227,
-  sha256: '5f37d145cdd39bbaf6515a262755305074f3b8aca3035fcc0b637edf963d7a06',
-  url: {
-    global: MT_MODEL_RELAY_GLOBAL + 'pokka-ja-ucd-bsd3-bel505-v1.ucd',
-    china: MT_MODEL_RELAY + 'pokka-ja-ucd-bsd3-bel505-v1.ucd',
-  },
-  urlAlt: {
-    global: MT_MODEL_RELAY_GLOBAL + 'pokka-ja-ucd-bsd3-bel505-v1.ucd?src=other',
-    china: MT_MODEL_RELAY + 'pokka-ja-ucd-bsd3-bel505-v1.ucd?src=other',
-  },
-};
-var MT_DEVICE_TTS_POKKA_MODELS = [
-  MT_DEVICE_TTS_MODELS.find((m) => m.lang === 'th'),
-  ...MT_POKKA_CORE_LANGS.map((lang) => ({
-    lang,
-    dir: 'pokka-mini-web',
-    type: 'pokka',
-    model: 'model.safetensors',
-    tokens: 'tokenizer-v5.json',
-    dataDir: 'voices',
-    optional: true,
-    hostedReady: true,
-    files: lang === 'ja' ? [MT_POKKA_MINI_PACK, MT_POKKA_JA_DICT_PACK] : [MT_POKKA_MINI_PACK],
-  })),
-];
+// ── BEL-505/518 兼容别名：MT_DEVICE_TTS_POKKA_MODELS 已晋升为默认 MT_DEVICE_TTS_MODELS ──
+var MT_DEVICE_TTS_POKKA_MODELS = MT_DEVICE_TTS_MODELS;
 
 function mtDeviceTtsPokkaModelsFor(flavor) {
-  const f = flavor === 'china' ? 'china' : 'global';
-  return MT_DEVICE_TTS_POKKA_MODELS.map((m) => Object.assign({}, m, {
-    files: m.files.map((x) => Object.assign({}, x, {
-      url: typeof x.url === 'string' ? x.url : x.url[f],
-      ...(x.urlAlt ? { urlAlt: typeof x.urlAlt === 'string' ? x.urlAlt : x.urlAlt[f] } : {}),
-    })),
-  }));
+  return mtDeviceTtsModelsFor(flavor);
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_KOKORO_PACK, MT_DEVICE_TTS_MODELS, MT_DEVICE_TTS_EU_MODELS, MT_MAC_FLAGSHIP_TTS_MODEL, MT_POKKA_CORE_LANGS, MT_POKKA_FORBIDDEN_PACK_PREFIXES, MT_POKKA_MINI_PACK, MT_POKKA_JA_DICT_PACK, MT_DEVICE_TTS_POKKA_MODELS, mtDeviceTtsModelsFor, mtDeviceTtsEuModelsFor, mtMacFlagshipTtsFor, mtDeviceTtsAllModelsFor, mtDeviceTtsPokkaModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor, MT_DEVICE_DENOISE, mtDeviceDenoiseFor, MT_DEVICE_DOCLAYOUT, mtDeviceDocLayoutFor, MT_DEVICE_PUNCT, mtDevicePunctFor, MT_DEVICE_SPEAKER, mtDeviceSpeakerFor };
+if (typeof module !== 'undefined' && module.exports) module.exports = { MT_MODEL_RELAY, MT_MODEL_RELAY_GLOBAL, mtModelRelayFor, MT_KOKORO_PACK, MT_PARADEE_THAI_MODEL, MT_DEVICE_TTS_MODELS, MT_DEVICE_TTS_KOKORO_MODELS, MT_DEVICE_TTS_EU_MODELS, MT_MAC_FLAGSHIP_TTS_MODEL, MT_POKKA_CORE_LANGS, MT_POKKA_FORBIDDEN_PACK_PREFIXES, MT_POKKA_MINI_PACK, MT_POKKA_JA_DICT_PACK, MT_DEVICE_TTS_POKKA_MODELS, mtDeviceTtsModelsFor, mtDeviceTtsKokoroModelsFor, mtDeviceTtsEuModelsFor, mtMacFlagshipTtsFor, mtDeviceTtsAllModelsFor, mtDeviceTtsPokkaModelsFor, MT_DEVICE_LID, mtDeviceLidModelsFor, MT_DEVICE_VAD, mtDeviceVadFor, MT_DEVICE_SENSEVOICE, mtDeviceSenseVoiceFor, MT_DEVICE_WHISPER, mtDeviceWhisperFor, MT_DEVICE_SMART_TURN, mtDeviceSmartTurnFor, MT_DEVICE_PARAKEET, mtDeviceParakeetFor, MT_DEVICE_QWEN3_ASR, mtDeviceQwen3AsrFor, MT_DEVICE_DENOISE, mtDeviceDenoiseFor, MT_DEVICE_DOCLAYOUT, mtDeviceDocLayoutFor, MT_DEVICE_PUNCT, mtDevicePunctFor, MT_DEVICE_SPEAKER, mtDeviceSpeakerFor };

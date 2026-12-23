@@ -801,7 +801,10 @@ var LearnTTS = (() => {
         }
       }
       if (NativeSpeech.ttsLangs().indexOf(base) < 0) {
-        const rd = await ensureDeviceReady(opts && opts.onProgress, undefined, base);
+        const pref = String(cfg.preferredPack || '').trim();
+        const rd = (pref === 'kokoro-zh-en' && (base === 'zh' || base === 'en'))
+          ? await downloadDevicePack('kokoro-zh-en', opts && opts.onProgress)
+          : await ensureDeviceReady(opts && opts.onProgress, undefined, base);
         if (stale()) return { ok: false, reason: 'superseded' };
         if (!rd.ok) return { ok: false, reason: rd.reason || 'assets', why: rd.why };
       }

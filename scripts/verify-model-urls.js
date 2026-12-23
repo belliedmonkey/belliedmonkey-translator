@@ -10,7 +10,7 @@
 'use strict';
 const https = require('https');
 const crypto = require('crypto');
-const { MT_DEVICE_TTS_MODELS, MT_DEVICE_LID, MT_DEVICE_VAD, MT_DEVICE_SENSEVOICE, MT_DEVICE_WHISPER, MT_DEVICE_SMART_TURN } = require('../app/device-models.config.js');
+const { MT_DEVICE_TTS_MODELS, MT_DEVICE_TTS_KOKORO_MODELS, MT_DEVICE_LID, MT_DEVICE_VAD, MT_DEVICE_SENSEVOICE, MT_DEVICE_WHISPER, MT_DEVICE_SMART_TURN } = require('../app/device-models.config.js');
 const ranged = process.argv.includes('--range');
 
 function request(url, opts, hops = 0) {
@@ -76,7 +76,8 @@ const getRange = (url, bytes, hops = 0) => new Promise((resolve) => {
 
 (async () => {
   let bad = 0, checked = 0;
-  for (const m of [...MT_DEVICE_TTS_MODELS, MT_DEVICE_LID, MT_DEVICE_VAD, MT_DEVICE_SENSEVOICE, MT_DEVICE_WHISPER, MT_DEVICE_SMART_TURN]) {
+  const seenUrls = new Set();
+  for (const m of [...MT_DEVICE_TTS_MODELS, ...MT_DEVICE_TTS_KOKORO_MODELS, MT_DEVICE_LID, MT_DEVICE_VAD, MT_DEVICE_SENSEVOICE, MT_DEVICE_WHISPER, MT_DEVICE_SMART_TURN]) {
     for (const f of m.files) {
       // BEL-328：urlAlt 也是要真下得到的地址（VAD 与 LID 同形）；默认与备源都探。
       const urls = ['global', 'china']
@@ -86,6 +87,8 @@ const getRange = (url, bytes, hops = 0) => new Promise((resolve) => {
         ])
         .filter(([, u]) => typeof u === 'string' && u);
       for (const [tag, u] of urls) {
+        if (seenUrls.has(u)) continue;
+        seenUrls.add(u);
         checked++;
         let r = await head(u);
         if (r.status !== 200 || r.len !== f.size) r = await probe(u);

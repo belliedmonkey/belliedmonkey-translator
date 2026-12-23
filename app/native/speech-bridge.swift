@@ -1803,7 +1803,9 @@ final class MTDeviceSpeech {
         let langs: [String]
         let files: [(path: String, url: String, sha256: String, size: Int)]
     }
-    private var models: [String: Model] = [:]          // lang → 清单
+    private struct ModelKey: Hashable { let lang: String; let dir: String }
+    private var modelsByKey: [ModelKey: Model] = [:]
+    private var modelOrder: [ModelKey] = []
 #if canImport(SherpaOnnx)
     private var loaded: [String: SherpaOnnxOfflineTtsWrapper] = [:]
 #endif
@@ -1815,6 +1817,37 @@ final class MTDeviceSpeech {
     private var currentId = ""
     private var cancelled = false
     private var diskBytesCache: [String: Int64] = [:]
+
+    private func registerModels(_ list: [Model]) {
+        for m in list {
+            let k = ModelKey(lang: m.lang, dir: m.dir)
+            if modelsByKey[k] == nil { modelOrder.append(k) }
+            modelsByKey[k] = m
+        }
+    }
+
+    private func allModels() -> [Model] {
+        modelOrder.compactMap { modelsByKey[$0] }
+    }
+
+    /// BEL-518：同语种多包路由（Paradee 泰语硬优先；显式 requestedPack 优先；自动默认 Pokka > Kokoro 回退 > Piper）。
+    private func resolveModel(lang: String, requestedPack: String) -> Model? {
+        let candidates = allModels().filter { $0.lang == lang && $0.type != "qwen3_mlx" && installed($0) }
+        guard !candidates.isEmpty else { return nil }
+        if !requestedPack.isEmpty, let exact = candidates.first(where: { $0.dir == requestedPack }) {
+            return exact
+        }
+        let rank: (String) -> Int = { t in
+            switch t {
+            case "paradee": return 0
+            case "pokka": return 1
+            case "kokoro": return 2
+            case "vits": return 3
+            default: return 4
+            }
+        }
+        return candidates.min(by: { rank($0.type) < rank($1.type) })
+    }
 
     /// BEL-471 v2：设备本地 TTS 能力分档（Mac 旗舰 Qwen3-TTS 0.6B 严守 Apple Silicon + ≥16 GB + macOS 14+ 门禁）。
     static func ttsCapabilities() -> [String: Any] {
@@ -1863,10 +1896,10 @@ final class MTDeviceSpeech {
         return total
     }
 
-    /// 汇总已知 TTS 模型包的本机安装态与实际磁盘占用（按 dir 去重合并多语共享包，如 kokoro-zh-en / qwen3-tts-06b）。
+    /// 汇总已知 TTS 模型包的本机安装态与实际磁盘占用（按 dir 去重合并多语共享包，如 pokka-mini-web / kokoro-zh-en / qwen3-tts-06b）。
     func installedPacks() -> [[String: Any]] {
         var byDir: [String: (type: String, langs: Set<String>, installed: Bool)] = [:]
-        for m in models.values {
+        for m in allModels() {
             let inst = installed(m)
             let covered = (m.type == "qwen3_mlx" && !m.langs.isEmpty) ? m.langs : [m.lang]
             if var cur = byDir[m.dir] {
@@ -1901,7 +1934,8 @@ final class MTDeviceSpeech {
         }
         stop()
         let targetDir = root.appendingPathComponent(pack, isDirectory: true)
-        let affectedLangs = models.values.filter { $0.dir == pack }.map { $0.lang }
+        let affectedLangs = Array(Set(allModels().filter { $0.dir == pack }.map { $0.lang }))
+        let isPokkaPack = allModels().contains { $0.dir == pack && $0.type == "pokka" } || allModels().isEmpty
         queue.async { [weak self] in
             guard let self else {
                 DispatchQueue.main.async { completion(false) }
@@ -1914,6 +1948,9 @@ final class MTDeviceSpeech {
 #if canImport(onnxruntime)
             MTOrtTtsManager.shared.evict(dirPath: targetDir.path)
 #endif
+            if isPokkaPack {
+                MTPokkaTtsManager.shared.unload()
+            }
             MTMacFlagshipTts.shared.evict(dirPath: targetDir.path)
             self.diskBytesCache.removeValue(forKey: pack)
             var removed = true
@@ -1961,18 +1998,23 @@ final class MTDeviceSpeech {
         }
     }
 
+    private func fileInstalled(_ f: (path: String, url: String, sha256: String, size: Int), in d: URL) -> Bool {
+        let fm = FileManager.default
+        if f.path.hasSuffix(".zip") || f.path.hasSuffix(".aar") {
+            return fm.fileExists(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path)
+        }
+        let p = d.appendingPathComponent(f.path)
+        guard let attrs = try? fm.attributesOfItem(atPath: p.path), (attrs[.size] as? Int) == f.size else { return false }
+        return true
+    }
+
     /// zip 条目（清单里 path 以 .zip 结尾）解到目录后留一个以 sha256 命名的安装戳；普通文件按大小判。
     /// 三个必需路径（模型 / tokens / 数据目录）也必须在 —— 半个模型等于没有。
     private func installed(_ m: Model) -> Bool {
         let d = root.appendingPathComponent(m.dir, isDirectory: true)
         let fm = FileManager.default
         for f in m.files {
-            if f.path.hasSuffix(".zip") || f.path.hasSuffix(".aar") {
-                guard fm.fileExists(atPath: d.appendingPathComponent(".installed-" + f.sha256.lowercased()).path) else { return false }
-                continue
-            }
-            let p = d.appendingPathComponent(f.path)
-            guard let attrs = try? fm.attributesOfItem(atPath: p.path), (attrs[.size] as? Int) == f.size else { return false }
+            if !fileInstalled(f, in: d) { return false }
         }
         guard !m.files.isEmpty else { return false }
         let dataOk = m.dataDir.isEmpty || fm.fileExists(atPath: d.appendingPathComponent(m.dataDir).path)
@@ -1998,7 +2040,7 @@ final class MTDeviceSpeech {
         defer { MTPerfSpans.end(_sp) }
 #endif
         let list = parse(v)
-        for m in list { models[m.lang] = m }
+        registerModels(list)
         let caps = MTDeviceSpeech.ttsCapabilities()
         let packs = installedPacks()
 #if canImport(SherpaOnnx)
@@ -2006,8 +2048,15 @@ final class MTDeviceSpeech {
         let checkList = requiredList.isEmpty ? list : requiredList
         let requiredReady = !checkList.isEmpty && checkList.allSatisfy { installed($0) }
         let langs = loadedLangs()
+        var langInstalled: [String: Bool] = [:]
+        var langOrder: [String] = []
         for m in list {
-            emit?(["type": "assets-progress", "kind": "tts", "locale": m.lang, "fraction": installed(m) ? 1 : 0, "state": installed(m) ? "installed" : "missing"])
+            if langInstalled[m.lang] == nil { langOrder.append(m.lang) }
+            langInstalled[m.lang] = (langInstalled[m.lang] ?? false) || installed(m)
+        }
+        for l in langOrder {
+            let ok = langInstalled[l] ?? false
+            emit?(["type": "assets-progress", "kind": "tts", "locale": l, "fraction": ok ? 1 : 0, "state": ok ? "installed" : "missing"])
         }
         emit?([
             "type": "tts-state",
@@ -2037,7 +2086,7 @@ final class MTDeviceSpeech {
     /// 逐文件下载 + sha256 校验；任何一个不符 ⇒ 删掉、报 failed，绝不留半个模型。
     func download(models v: Any?) {
         let list = parse(v)
-        for m in list { models[m.lang] = m }
+        registerModels(list)
         Task { [weak self] in
             guard let self else { return }
             for m in list where !installed(m) {
@@ -2045,6 +2094,10 @@ final class MTDeviceSpeech {
                 var done = 0
                 let total = max(m.files.reduce(0) { $0 + $1.size }, 1)
                 for f in m.files {
+                    if self.fileInstalled(f, in: d) {
+                        done += f.size
+                        continue
+                    }
                     let dst = d.appendingPathComponent(f.path)
                     do {
                         let unpackedEst = Int64(max(f.size * 2, f.size))
@@ -2125,7 +2178,7 @@ final class MTDeviceSpeech {
     private func loadedLangs() -> [String] {
         var out = Set<String>()
         let flagshipAvail = MTMacFlagshipTts.isRuntimeAvailable()
-        for m in models.values where installed(m) {
+        for m in allModels() where installed(m) {
             if m.type == "qwen3_mlx" {
                 if flagshipAvail {
                     let covered = m.langs.isEmpty ? Array(MTMacFlagshipTts.supportedLangs) : m.langs
@@ -2180,10 +2233,10 @@ final class MTDeviceSpeech {
         let requestedVoice = (body["voice"] as? String) ?? ""
 #if canImport(SherpaOnnx)
         // BEL-471 v2 Phase 2：Mac 旗舰 Qwen3-TTS 0.6B（Apple Silicon + ≥16 GB + macOS 14+，独立加载插件 MTQwen3TTS.bundle）。
-        if let qm = models.values.first(where: { $0.type == "qwen3_mlx" && installed($0) }),
+        if let qm = allModels().first(where: { $0.type == "qwen3_mlx" && installed($0) }),
            MTMacFlagshipTts.isRuntimeAvailable() {
             let coversLang = qm.langs.contains(lang) || MTMacFlagshipTts.supportedLangs.contains(lang)
-            let hasLightForLang = (models[lang].map { $0.type != "qwen3_mlx" && installed($0) } ?? false)
+            let hasLightForLang = resolveModel(lang: lang, requestedPack: "") != nil
             let useFlagship = coversLang && (requestedPack == qm.dir || (requestedPack.isEmpty && !hasLightForLang))
             if useFlagship {
                 cancelled = false
@@ -2230,7 +2283,7 @@ final class MTDeviceSpeech {
             }
         }
 
-        guard let m = models[lang], installed(m) else { emit?(["type": "tts-failed", "id": id, "reason": "lang"]); return }
+        guard let m = resolveModel(lang: lang, requestedPack: requestedPack) else { emit?(["type": "tts-failed", "id": id, "reason": "lang"]); return }
         cancelled = false
         currentId = id
         emit?(["type": "tts-debug", "id": id, "step": "speak"])
@@ -2238,14 +2291,15 @@ final class MTDeviceSpeech {
             // 切回轻量离线包时主动释放 Mac 旗舰模型统一内存。
             MTMacFlagshipTts.shared.unload()
             let d = root.appendingPathComponent(m.dir, isDirectory: true)
-            // BEL-505（domain-design §2.4 规则 17）：纯 Rust CPU+AMX 流式多语 TTS（Pokka Mini 137 MiB）。
+            // BEL-505 / BEL-518（domain-design §2.4 规则 17）：纯 Rust CPU+AMX 流式多语 TTS（Pokka Mini 129 MiB）。
             // 硬内存不变量（SYS-4）：装载 Pokka 前必先驱逐 Kokoro / SherpaOnnx 驻留实例，严守单多语 TTS 驻留上限。
             if m.type == "pokka" {
                 for k in Array(loaded.keys) { loaded.removeValue(forKey: k) }
 #if canImport(onnxruntime)
                 MTOrtTtsManager.shared.unloadKokoro()
 #endif
-                guard let box = self.prepareBox(id: id, sampleRate: 24000.0) else { return }
+                let clampedSpeed = Float(max(0.5, min(2.0, rate)))
+                guard let box = self.prepareBox(id: id, sampleRate: 24000.0, playbackSpeed: clampedSpeed) else { return }
                 let sharedDict = root.appendingPathComponent("pokka-ja-dict", isDirectory: true)
                 let outcome = MTPokkaTtsManager.shared.synthesize(
                     dir: d,
