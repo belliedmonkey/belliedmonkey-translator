@@ -47,14 +47,14 @@ let package = Package(
 )
 `;
 
-// SPM 的 checksum 就是 zip 的 sha256 —— 直接取自两家上游 Package.swift 里对应的 binaryTarget。
+// BEL-525 Route A：零 espeak-ng / 零 GPL-3.0 静态编译版（-DSHERPA_ONNX_ENABLE_TTS=OFF，由 scripts/build-sherpa-no-espeak.sh 产出并经 --strict-binary 实测 0 espeak 符号）。
 const ARTIFACTS = [
   { pkg: 'sherpa-onnx', slice: 'ios', name: 'sherpa-onnx.xcframework',
-    url: `https://github.com/k2-fsa/sherpa-onnx/releases/download/xcframework/sherpa-onnx-v${SHERPA_VERSION}-ios-static.xcframework.zip`,
-    sha256: '6b8e769cb153343270fdccbe92e3b3db0d1c421d67fa0989ab01fdf5b2fcf2de' },
+    url: `https://deps.belliedmonkey.cc/sherpa-onnx/v${SHERPA_VERSION}-no-tts/sherpa-onnx-v${SHERPA_VERSION}-no-tts-ios-static.xcframework.zip`,
+    sha256: '272ea71bfba7cc33aac80a9c9e4ec16e7fa3ae052b56008288c8c33ef2bdc69c' },
   { pkg: 'sherpa-onnx', slice: 'macos', name: 'sherpa-onnx.xcframework',
-    url: `https://github.com/k2-fsa/sherpa-onnx/releases/download/xcframework/sherpa-onnx-v${SHERPA_VERSION}-macos-static.xcframework.zip`,
-    sha256: '93f7a064abe99e0d6185a88c5b36ce18c4bff35cd0d5e4e81f81151de8e3e7e5' },
+    url: `https://deps.belliedmonkey.cc/sherpa-onnx/v${SHERPA_VERSION}-no-tts/sherpa-onnx-v${SHERPA_VERSION}-no-tts-macos-static.xcframework.zip`,
+    sha256: '064493e7fe31a79084a60fd1f3a5693e03cc3dad75aab5f7224ca36ee064b1ea' },
   { pkg: 'onnxruntime-libs', slice: 'ios', name: 'onnxruntime.xcframework',
     url: `https://github.com/csukuangfj/onnxruntime-libs/releases/download/v${ORT_VERSION}/onnxruntime-ios-static-xcframework-${ORT_VERSION}.xcframework.zip`,
     // 2026-09-28：上游在 09-17 重打了同名 asset（tag 不动、包重传，内容同为 1.28.2 xcframework，
@@ -64,10 +64,10 @@ const ARTIFACTS = [
     url: `https://github.com/csukuangfj/onnxruntime-libs/releases/download/v${ORT_VERSION}/onnxruntime-macos-static-xcframework-${ORT_VERSION}.xcframework.zip`,
     sha256: 'cb0b0bec912c77229517c463e28a3fac9674c521f9599919efff1ef2b42f3da0' },
 ];
-// 上游的 Swift 包装（一个文件，把 C API 包成 Swift 类）。同样钉住。
+// 去 TTS 版 Swift 包装（由 scripts/build-sherpa-no-espeak.sh 产出，对应零 espeak 静态库）。同样钉住。
 const SHERPA_SWIFT = {
-  url: `https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v${SHERPA_VERSION}/swift-api-examples/SherpaOnnx.swift`,
-  sha256: 'a7ff8bbc35fc27017dc4f47271592054a2138b6e716c2abb5d8b5bdcbcf49ffd',
+  url: `https://deps.belliedmonkey.cc/sherpa-onnx/v${SHERPA_VERSION}-no-tts/SherpaOnnx-no-tts.swift`,
+  sha256: '8a62b915b92ba106fbe466728dd3343b2fc24c36410da0466aabb83badac4984',
   dst: path.join(VENDOR, 'sherpa-onnx', 'Sources', 'SherpaOnnx', 'SherpaOnnx.swift'),
 };
 
