@@ -21,7 +21,7 @@ import Darwin.malloc
 #if os(iOS)
 import UIKit
 #endif
-#if canImport(PokkaCore)
+#if canImport(PokkaCore) && arch(arm64)
 import PokkaCore
 #endif
 
@@ -482,7 +482,7 @@ final class MTPokkaTtsManager {
     private let lock = NSLock()
     private var idleEvictor: MTAsrIdleEvictor!
     private var loadedDirPath: String = ""
-#if canImport(PokkaCore)
+#if canImport(PokkaCore) && arch(arm64)
     private var handle: OpaquePointer?
 #endif
 
@@ -502,7 +502,7 @@ final class MTPokkaTtsManager {
     }
 
     static var isRuntimeLinked: Bool {
-#if canImport(PokkaCore)
+#if canImport(PokkaCore) && arch(arm64)
         return true
 #else
         return false
@@ -527,7 +527,7 @@ final class MTPokkaTtsManager {
     func unload() {
         idleEvictor.cancel()
         lock.lock()
-#if canImport(PokkaCore)
+#if canImport(PokkaCore) && arch(arm64)
         if let h = handle {
             pokka_free_bundle(h)
             handle = nil
@@ -553,7 +553,7 @@ final class MTPokkaTtsManager {
         if normLang == "ja" && !MTPokkaTtsManager.hasJapaneseDict(bundleDir: dir, sharedDictDir: sharedDictDir) {
             return .missingJaDict
         }
-#if canImport(PokkaCore)
+#if canImport(PokkaCore) && arch(arm64)
         lock.lock()
         if handle == nil || loadedDirPath != dir.path {
             if let old = handle {
