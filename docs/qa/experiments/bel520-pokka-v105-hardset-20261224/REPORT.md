@@ -4,7 +4,7 @@
 - **Linear**: `BEL-520` (related: `BEL-503`, `BEL-505`, `BEL-518`)
 - **Upstream Pin**: `bgub/pokka` commit `cc510aed41cac4375d09ba1226493b75f26af56d` (`pokka-core 1.0.5`, `NORMALIZER_VERSION = "5.0.2"`, Apache-2.0)
 - **Live Bundle Tested**: `pokka-mini-web-bel505-v1.zip` (`135,163,535 B`, SHA-256 `4fc0c94b793fcd582a7992d9b1ddbc989ac3f17684e562c7adb4da5efcad3564`, `has_mimi: false`, `frontend-pin.json` `normalizer_version: "5.0.2"`) — **loaded directly with zero modifications and zero re-upload**.
-- **Cost & Honesty**: `$0.00` cloud API / `$0.00` free credit / `0.00 CUs`; `self-measured` on Apple M2 Pro (16 GB), `compositeScore = null`, `mosHumanReview = 0`, `qualityPass = false`. Physical iPhone Jetsam re-run was not repeated in this Mac-only worktree session (baseline remains `BEL-518` `510.86 MiB` concurrent w/ `SenseVoice v4`).
+- **Cost & Honesty**: `$0.00` cloud API / `$0.00` free credit / `0.00 CUs`; `self-measured` on Apple M2 Pro (16 GB) & physical iPhone 14 Pro (`iPhone15,2`, A16 Bionic, `3,072 MiB` Jetsam), `compositeScore = null`, `mosHumanReview = 0`, `qualityPass = false`.
 
 ---
 
@@ -19,13 +19,17 @@ Comparing `pokka-core 1.0.4` vs `1.0.5` (`diff -rq --exclude=normalizer --exclud
 | `ios-arm64-simulator/libpokka_ffi.a` | `28,041,520` (`26.74`) | `29,229,872` (`27.88`) | `+1,188,352` (`+1.13 MiB`) | PASS |
 | `PokkaCore-v1.0.5-bel520.xcframework.zip` | `28,641,198` (`27.31`) | `29,887,246` (`28.50`) | `+1,246,048` (`+1.19 MiB`) | PASS |
 
-- `PokkaCore-v1.0.5-bel520.xcframework.zip` SHA-256: `9b8b8ec4ba41c57e4746cf445d38b97f4e77231f0f8f0efb9ef149f88d7c17d8` *(local build artifact; `scripts/fetch-native-deps.js` stays pinned to uploaded `device-models-3` asset until Release upload is authorized).*
+- `PokkaCore-v1.0.5-bel520.xcframework.zip` SHA-256: `9b8b8ec4ba41c57e4746cf445d38b97f4e77231f0f8f0efb9ef149f88d7c17d8` — uploaded to GitHub Release `device-models-3`, wired into `scripts/fetch-native-deps.js` (`POKKA_VERSION = '1.0.5-bel520'`), and read-back verified via `node scripts/fetch-native-deps.js --pokka`.
 - Symbol audit (`nm -g ios-arm64/libpokka_ffi.a | grep -iE 'MTLCreate|wgpu|mimi_encode|encode_ref'`): **`0` hits**.
 - 3× interleaved load & memory parity on Mac (`bench_v104` vs `bench_v105`, live host load avg `19.04`):
   - `after_load_mib`: `v1.0.4` `143.0–143.6 MiB` vs `v1.0.5` `143.3–143.8 MiB` (`+0.2 ~ +0.5 MiB`).
   - `peak_mib` (4-item short probe): `v1.0.4` `226.1–228.7 MiB` vs `v1.0.5` `231.1–243.4 MiB` (`+3.8 ~ +14.7 MiB`, lazy `OnceLock` regex tables).
   - `peak_mib` (200-item Gradium run): `v1.0.4` `196.4 MiB` (`after_infer 189.5 MiB`) vs `v1.0.5` `207.8 MiB` (`after_infer 205.7 MiB`).
   - Round 3 quiet latency (`v1.0.5`): cold load `25.7 ms`, Item 0 TTFA `17.6 ms` (`24.5× RT`), Item 1 `26.1 ms` (`25.0× RT`), 12.48s numeric English `65.2 ms` (`23.9× RT`).
+- **Physical iPhone 14 Pro (`iPhone15,2`, A16 Bionic, `3,072 MiB` Jetsam) Concurrent Soak (`PokkaCore 1.0.5` + `SenseVoice v4`, pure CPU+AMX, zero Metal)**:
+  - Cold load on top of `SenseVoice v4` (`327.35 MiB`): **`35.4 ms`**, `+127.20 MiB` (`454.55 MiB`, vs `1.0.4` `38.4 ms` / `+126.89 MiB`).
+  - Stage 3 concurrent 4× `SenseVoice v4` + 4 streaming TTS (incl. `pt_hard_v105` `"O total é R$ 4.999,50 em 01/01/2027 com 33%."` at **`90.0 ms` TTFA / `11.0× RT`**): peak `phys_footprint` **`527.39 MiB`** (`17.17%` of Jetsam, min headroom **`2,544.61 MiB`**; `en_short` `112.2 ms` / `9.5× RT`).
+  - Stage 6 15-cycle load → synth (`en` + `ja` FFI) → `pokka_free_bundle` + `malloc_zone_pressure_relief` soak: **`15/15` OK**, settled `fp_loaded = 190.53 MiB` / `fp_freed = 175.67 MiB` (`cycle 14→15: +0.00 MiB` zero leak), `ja` TTFA **`72.5 ms` (`11.2× RT`)**.
 
 ---
 
@@ -110,4 +114,4 @@ Scored separately with `Qwen3-ASR 0.6B` (plus `Parakeet` cross-check on `it/ru`)
 ## 6. Third-Party Anchors & Next Steps
 
 - Recorded `third-party (Hugging Face Open TTS Leaderboard, 2026-12-23, 198 evals)` anchors in [`models/pokka-tts.md`](../../../models/pokka-tts.md) and [`docs/benchmarks.md`](../../benchmarks.md) with commercial license decoupling (`OmniVoice` / `Drama-3` / `phonon-40m-de/es` marked `benchmark-reference-only · non-commercial`).
-- **Pending user authorization**: upload `PokkaCore-v1.0.5-bel520.xcframework.zip` (`29,887,246 B`, SHA-256 `9b8b8ec4...`) to Release `device-models-3` and bump `scripts/fetch-native-deps.js`, re-run physical iPhone Jetsam soak before release, and review multi-channel draft posts.
+- **Follow-up tracked**: `BEL-529` tracks the `zh v3.10`, `ja ¥1,234 / 07:05 / -3.5°C`, and `ko 07:05` TN gaps caught by the companion suite.

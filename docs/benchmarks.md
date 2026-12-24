@@ -111,7 +111,7 @@ To keep offline TTS text normalization honest on real structured inputs, `BM-Ben
 
 #### Self-Measured: `PokkaCore 1.0.4 → 1.0.5` on Live Shipped `pokka-mini-web-bel505-v1.zip` (`135,163,535 B`, `$0.00`, `mosHumanReview = 0`)
 
-- Pure CPU + Apple Accelerate AMX (zero Metal, zero Mimi cloning); XCFramework zip `+1.19 MiB` (`28.64 → 29.89 MB`, inside `<= +5 MB` gate); zero model re-upload needed.
+- Pure CPU + Apple Accelerate AMX (zero Metal, zero Mimi cloning); XCFramework zip `+1.19 MiB` (`28.64 → 29.89 MB`, inside `<= +5 MB` gate, live on `device-models-3`); zero model re-upload needed; physical iPhone 14 Pro concurrent soak w/ `SenseVoice v4` + `pt_hard_v105` (`90.0 ms` TTFA / `11.0× RT`): **`527.39 MiB`** peak (`17.17%` Jetsam, `2,544.61 MiB` headroom), 15-cycle soak `175.67 MiB` steady (`+0.00 MiB` leak), `ja` TTFA **`72.5 ms` (`11.2× RT`)**.
 - **Spoken-Form Normalized WER (`SF-WER`, `Parakeet TDT 0.6B v3`, ↓)** — both `ref` and `hyp` normalized with `pokka-core 1.0.5` (`NORMALIZER_VERSION = "5.0.2"`) to eliminate raw-digit vs spelled-word length distortion (self-normalizer circularity noted):
 
 | Language (`n=40` each) | `v1.0.4` `SF-WER` | `v1.0.5` `SF-WER` | Delta (`pp`) | Note |
