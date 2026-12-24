@@ -448,11 +448,17 @@ function Options() {
   }
   const setupNoteShown = !!setupNote;
 
+  const hostedQuotaPool = Registry.hostedOnly()
+    ? LearnGrant.resolveQuotaPoolState(grantState && grantState.balance)
+    : null;
   const engineSummary = EngineFields.engineSummaryStatus(s, {
     t,
     lastTestFailed,
     grantActive,
     grantLeftUsd: LearnGrant.leftUsd(grantState && grantState.balance),
+    grantPct: hostedQuotaPool && hostedQuotaPool.effectiveLimitUsd > 0
+      ? hostedQuotaPool.remainingPct
+      : null,
     quickRep: ready ? QuickSetup.represents(s) : null,
     needsSetup,
   });

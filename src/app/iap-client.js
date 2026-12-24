@@ -123,6 +123,37 @@ export function isBoostProductId(productId) {
     || IAP_BOOST_PRODUCTS.china.some((p) => p.id === id);
 }
 
+// Compute localized monthly equivalent from StoreKit 2's live `displayPrice`
+// (e.g., "¥198.00" -> "¥16.50", "US$29.99" -> "US$2.50", "€34,99" -> "€2,92"),
+// preventing cross-currency mismatches on non-USD storefronts.
+export function formatMonthlyEquiv(displayPrice, fallback = '') {
+  const raw = String(displayPrice || '').trim();
+  if (!raw) return fallback;
+  const m = raw.match(/^([^\d]*?)(\d[\d,\s\u00a0.]*)([^\d]*)$/);
+  if (!m) return fallback;
+  const prefix = m[1];
+  const numStr = m[2].replace(/[\s\u00a0]/g, '');
+  const suffix = m[3];
+  const lastComma = numStr.lastIndexOf(',');
+  const lastDot = numStr.lastIndexOf('.');
+  let useCommaDec = false;
+  let normalized = numStr;
+  if (lastComma > lastDot && numStr.length - lastComma - 1 <= 2) {
+    useCommaDec = true;
+    normalized = numStr.replace(/\./g, '').replace(',', '.');
+  } else {
+    normalized = numStr.replace(/,/g, '');
+  }
+  const amount = Number(normalized);
+  if (!Number.isFinite(amount) || amount <= 0) return fallback;
+  const monthly = amount / 12;
+  const hasDecimals = useCommaDec ? lastComma >= 0 : lastDot >= 0;
+  const digits = hasDecimals || monthly < 10 ? 2 : 1;
+  let formatted = monthly.toFixed(digits);
+  if (useCommaDec) formatted = formatted.replace('.', ',');
+  return `${prefix}${formatted}${suffix}`;
+}
+
 // Backwards-compatible default product catalog export.
 export const IAP_PRODUCTS = allProductsFor('global');
 
@@ -516,6 +547,7 @@ export default {
   boostProductsFor,
   allProductsFor,
   isBoostProductId,
+  formatMonthlyEquiv,
   isAppStoreIapChannel,
   hasNativeIapBridge,
   resolveVerifyUrl,

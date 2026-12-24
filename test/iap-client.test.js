@@ -482,4 +482,34 @@ describe('BEL-524 — Variant C Paywall & Hosted Experiential Quota Card renderi
     ok(capHtml.includes('查看离线模式或加量'), 'cap state must offer Offline mode or Boost entry');
     ok(!/\$1\.80/.test(capHtml), 'cap state must never expose raw USD cap');
   });
+
+  test('formatMonthlyEquiv computes localized monthly price from StoreKit displayPrice (BEL-524 Stage-B polish)', () => {
+    const IapClient = loadIapClient();
+    eq(IapClient.formatMonthlyEquiv('¥198.00', '$2.50'), '¥16.50');
+    eq(IapClient.formatMonthlyEquiv('US$29.99', '$2.50'), 'US$2.50');
+    eq(IapClient.formatMonthlyEquiv('¥128.00', '¥10.7'), '¥10.67');
+    eq(IapClient.formatMonthlyEquiv('¥128', '¥10.7'), '¥10.7');
+    eq(IapClient.formatMonthlyEquiv('€34,99', '$2.50'), '€2,92');
+    eq(IapClient.formatMonthlyEquiv('', '$2.50'), '$2.50');
+
+    // Verify rendered yearly card uses ¥16.50/月 when StoreKit returns ¥198.00 (no $2.50 mismatch)
+    const t = (_k, fb) => fb;
+    const html = renderComponentToHtml('src/app/iap-sheet.jsx', 'default', {
+      open: true,
+      mode: 'paywall',
+      flavor: 'global',
+      prices: {
+        'com.belliedmonkeytranslator.pro.yearly': '¥198.00',
+        'com.belliedmonkeytranslator.pro.monthly': '¥38.00',
+      },
+      t,
+    });
+    ok(html.includes('折合 ¥16.50/月'), 'non-USD storefront must compute localized monthly equivalent');
+    ok(!html.includes('$2.50'), 'non-USD storefront must not leak hardcoded USD monthly equivalent');
+
+    const ef = loadSrc('src/shared/engine-fields.js', 'engineFields').engineFields;
+    const pctRes = ef.engineSummaryStatus({}, { grantActive: true, grantLeftUsd: 0.18, grantPct: 89 });
+    eq(pctRes.text, '免费额度 · 剩 89%');
+    ok(!/\$0\.\d{2}/.test(pctRes.text), 'hosted row badge must not leak raw $0.18');
+  });
 });

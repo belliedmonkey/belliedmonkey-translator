@@ -2907,6 +2907,9 @@ export default function SettingsView() {
         lastTestFailed,
         grantActive,
         grantLeftUsd: quotaLeft,
+        grantPct: (appStoreIap || Registry.hostedOnly()) && quotaPool.effectiveLimitUsd > 0
+          ? quotaPool.remainingPct
+          : null,
         quickRep,
         needsSetup,
       });
