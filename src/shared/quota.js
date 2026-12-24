@@ -199,11 +199,22 @@ export function refresh(opts) {
     }
     if (stale()) return noopResult(null, 'account_changed');
     const bal = { spentUsd: spent, limitUsd: limit, at: now() };
-    if (body && body.plan_tier) bal.planTier = String(body.plan_tier);
-    if (body && body.subscription_status) bal.subscriptionStatus = String(body.subscription_status);
-    if (body && body.period_end) bal.periodEnd = String(body.period_end);
+    if (body && body.plan_tier) {
+      bal.planTier = String(body.plan_tier);
+      if (body.subscription_status) bal.subscriptionStatus = String(body.subscription_status);
+      if (body.period_end) bal.periodEnd = String(body.period_end);
+    } else if (prev && prev.planTier && prev.periodEnd) {
+      const endMs = Date.parse(prev.periodEnd);
+      if (Number.isFinite(endMs) && endMs > now()) {
+        bal.planTier = prev.planTier;
+        if (prev.subscriptionStatus) bal.subscriptionStatus = prev.subscriptionStatus;
+        bal.periodEnd = prev.periodEnd;
+      }
+    }
     if (body && body.topup_remaining_usd != null && Number.isFinite(Number(body.topup_remaining_usd))) {
       bal.topupRemainingUsd = Number(body.topup_remaining_usd);
+    } else if (prev && prev.topupRemainingUsd != null && !Object.prototype.hasOwnProperty.call(body || {}, 'topup_remaining_usd')) {
+      bal.topupRemainingUsd = prev.topupRemainingUsd;
     }
     await write(storage, { grantBalance: bal });
     if (stale()) return noopResult(null, 'account_changed');
