@@ -1,0 +1,4114 @@
+{
+  "schema": "belliedmonkey.bm-bench-tts-hard-dataset.v1",
+  "version": "1.0.0",
+  "frozenOn": "2026-12-24",
+  "linear": "BEL-520",
+  "datasetTrack": "Track-P",
+  "compositeScore": null,
+  "reportingRule": "Per-language breakdown mandatory; never blend 5-lang Gradium CC-BY-4.0 mean with 8-lang CC0-1.0 companion suite.",
+  "gradiumSource": {
+    "repo": "hf-audio/gradium-hard-sentences-202610",
+    "upstream": "gradium/tts-hard-sentences-202610",
+    "commit": "2911a3d7e55a5b069ff279091ec9691e22aec9da",
+    "license": "CC-BY-4.0",
+    "fullSplitCount": {
+      "en": 500,
+      "fr": 500,
+      "es": 500,
+      "pt": 500,
+      "de": 500
+    },
+    "categories": 20,
+    "samplePerCategoryPerLang": 2,
+    "totalSampleItems": 200,
+    "attribution": "Gradium (2026), TTS Hard Cases — Structured Data, CC BY 4.0; reformatted by hf-audio/open-tts-leaderboard."
+  },
+  "companion8LangSource": {
+    "langs": [
+      "zh",
+      "ja",
+      "ko",
+      "it",
+      "ru",
+      "ar",
+      "th",
+      "yue"
+    ],
+    "itemsPerLang": 4,
+    "totalItems": 32,
+    "license": "CC0-1.0",
+    "note": "Covers Pokka 1.0.5 gaps (it/ru/ar/th/ja/ko + zh superscript/Roman/mixed) and Thai Paradee-Thai / Cantonese pokka-q8 policies."
+  },
+  "gradiumItemsSha256": "848556c771f31163b9f768530d3a9377ec4ace998b44cbc227a42f347c51caf2",
+  "companionItemsSha256": "4424199972b86b26d2cd67d9acbbd45bd198d46f938f7f9a8084cc95da6fd3e8",
+  "gradiumItems": [
+    {
+      "id": "ghs-en-sd_abbreviations_04dec2db",
+      "sourceId": "sd_abbreviations_04dec2db",
+      "lang": "en",
+      "category": "abbreviations",
+      "text": "Prof. Nguyen teaches on Mondays.",
+      "entities": [
+        "Prof."
+      ],
+      "entitySpans": [
+        [
+          0,
+          5
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_abbreviations_1d65c765",
+      "sourceId": "sd_abbreviations_1d65c765",
+      "lang": "en",
+      "category": "abbreviations",
+      "text": "Delivery Mon.-Fri., 8am to 6pm.",
+      "entities": [
+        "Mon.-Fri.",
+        "8am",
+        "6pm"
+      ],
+      "entitySpans": [
+        [
+          9,
+          18
+        ],
+        [
+          20,
+          23
+        ],
+        [
+          27,
+          30
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_alnum_codes_0c13c70d",
+      "sourceId": "sd_alnum_codes_0c13c70d",
+      "lang": "en",
+      "category": "alnum_codes",
+      "text": "The licence plate is KT-738-RP.",
+      "entities": [
+        "KT-738-RP"
+      ],
+      "entitySpans": [
+        [
+          21,
+          30
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_alnum_codes_3ec4e2dc",
+      "sourceId": "sd_alnum_codes_3ec4e2dc",
+      "lang": "en",
+      "category": "alnum_codes",
+      "text": "Your membership ID is MB-11-4820.",
+      "entities": [
+        "ID",
+        "MB-11-4820"
+      ],
+      "entitySpans": [
+        [
+          16,
+          18
+        ],
+        [
+          22,
+          32
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_currency_0d927682",
+      "sourceId": "sd_currency_0d927682",
+      "lang": "en",
+      "category": "currency",
+      "text": "The company is valued at €12bn.",
+      "entities": [
+        "€12bn"
+      ],
+      "entitySpans": [
+        [
+          25,
+          30
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_currency_1fe1b256",
+      "sourceId": "sd_currency_1fe1b256",
+      "lang": "en",
+      "category": "currency",
+      "text": "Shares closed at $0.07.",
+      "entities": [
+        "$0.07"
+      ],
+      "entitySpans": [
+        [
+          17,
+          22
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_files_urls_00f4a8cb",
+      "sourceId": "sd_files_urls_00f4a8cb",
+      "lang": "en",
+      "category": "files_urls",
+      "text": "The page is example.com/account/orders.",
+      "entities": [
+        "example.com/account/orders"
+      ],
+      "entitySpans": [
+        [
+          12,
+          38
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_files_urls_0a22f69a",
+      "sourceId": "sd_files_urls_0a22f69a",
+      "lang": "en",
+      "category": "files_urls",
+      "text": "The export is saved as sales_2026-Q3.xlsx.",
+      "entities": [
+        "sales_2026-Q3.xlsx"
+      ],
+      "entitySpans": [
+        [
+          23,
+          41
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_hash_numbers_0042e210",
+      "sourceId": "sd_hash_numbers_0042e210",
+      "lang": "en",
+      "category": "hash_numbers",
+      "text": "Invoice #2026-0417 is overdue.",
+      "entities": [
+        "#2026-0417"
+      ],
+      "entitySpans": [
+        [
+          8,
+          18
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_hash_numbers_085c0cbb",
+      "sourceId": "sd_hash_numbers_085c0cbb",
+      "lang": "en",
+      "category": "hash_numbers",
+      "text": "Order #773102 left the warehouse.",
+      "entities": [
+        "#773102"
+      ],
+      "entitySpans": [
+        [
+          6,
+          13
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_math_symbols_00b95545",
+      "sourceId": "sd_math_symbols_00b95545",
+      "lang": "en",
+      "category": "math_symbols",
+      "text": "Price × quantity = total.",
+      "entities": [
+        "×",
+        "="
+      ],
+      "entitySpans": [
+        [
+          6,
+          7
+        ],
+        [
+          17,
+          18
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_math_symbols_033b7ab1",
+      "sourceId": "sd_math_symbols_033b7ab1",
+      "lang": "en",
+      "category": "math_symbols",
+      "text": "The error was ±0.5%.",
+      "entities": [
+        "±0.5%"
+      ],
+      "entitySpans": [
+        [
+          14,
+          19
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_mixed_fields_045e2d3d",
+      "sourceId": "sd_mixed_fields_045e2d3d",
+      "lang": "en",
+      "category": "mixed_fields",
+      "text": "Ticket #4471 was opened on 2026-10-11 at 09:12.",
+      "entities": [
+        "#4471",
+        "2026-10-11",
+        "09:12"
+      ],
+      "entitySpans": [
+        [
+          7,
+          12
+        ],
+        [
+          27,
+          37
+        ],
+        [
+          41,
+          46
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_mixed_fields_1d029527",
+      "sourceId": "sd_mixed_fields_1d029527",
+      "lang": "en",
+      "category": "mixed_fields",
+      "text": "Case CS-2026-0813 is at step 3 of 7.",
+      "entities": [
+        "CS-2026-0813",
+        "3",
+        "7"
+      ],
+      "entitySpans": [
+        [
+          5,
+          17
+        ],
+        [
+          29,
+          30
+        ],
+        [
+          34,
+          35
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_order_numbers_0aaecf05",
+      "sourceId": "sd_order_numbers_0aaecf05",
+      "lang": "en",
+      "category": "order_numbers",
+      "text": "The transaction ID is 7718 2093 4451.",
+      "entities": [
+        "ID",
+        "7718 2093 4451"
+      ],
+      "entitySpans": [
+        [
+          16,
+          18
+        ],
+        [
+          22,
+          36
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_order_numbers_1fdd450a",
+      "sourceId": "sd_order_numbers_1fdd450a",
+      "lang": "en",
+      "category": "order_numbers",
+      "text": "Your case ID is 2026-77-10543.",
+      "entities": [
+        "ID",
+        "2026-77-10543"
+      ],
+      "entitySpans": [
+        [
+          10,
+          12
+        ],
+        [
+          16,
+          29
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_ordinals_0b854535",
+      "sourceId": "sd_ordinals_0b854535",
+      "lang": "en",
+      "category": "ordinals",
+      "text": "The 5th of May is a holiday.",
+      "entities": [
+        "5th of May"
+      ],
+      "entitySpans": [
+        [
+          4,
+          14
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_ordinals_1d4e6e98",
+      "sourceId": "sd_ordinals_1d4e6e98",
+      "lang": "en",
+      "category": "ordinals",
+      "text": "Turn to the 23rd page.",
+      "entities": [
+        "23rd"
+      ],
+      "entitySpans": [
+        [
+          12,
+          16
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_percents_04ab46ca",
+      "sourceId": "sd_percents_04ab46ca",
+      "lang": "en",
+      "category": "percents",
+      "text": "The share price dropped 2%.",
+      "entities": [
+        "2%"
+      ],
+      "entitySpans": [
+        [
+          24,
+          26
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_percents_066d5690",
+      "sourceId": "sd_percents_066d5690",
+      "lang": "en",
+      "category": "percents",
+      "text": "The CPU is at 100%.",
+      "entities": [
+        "100%"
+      ],
+      "entitySpans": [
+        [
+          14,
+          18
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_phones_0054885e",
+      "sourceId": "sd_phones_0054885e",
+      "lang": "en",
+      "category": "phones",
+      "text": "The clinic is on 01632 960 420.",
+      "entities": [
+        "01632 960 420"
+      ],
+      "entitySpans": [
+        [
+          17,
+          30
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_phones_0ba83b19",
+      "sourceId": "sd_phones_0ba83b19",
+      "lang": "en",
+      "category": "phones",
+      "text": "The PIN is 4471.",
+      "entities": [
+        "4471"
+      ],
+      "entitySpans": [
+        [
+          11,
+          15
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_plain_dates_00fef7f0",
+      "sourceId": "sd_plain_dates_00fef7f0",
+      "lang": "en",
+      "category": "plain_dates",
+      "text": "The course starts on Monday, 5 January.",
+      "entities": [
+        "5 January"
+      ],
+      "entitySpans": [
+        [
+          29,
+          38
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_plain_dates_20e9d40d",
+      "sourceId": "sd_plain_dates_20e9d40d",
+      "lang": "en",
+      "category": "plain_dates",
+      "text": "The meeting is on Tuesday the 17th.",
+      "entities": [
+        "17th"
+      ],
+      "entitySpans": [
+        [
+          30,
+          34
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_quantities_0ff2d35d",
+      "sourceId": "sd_quantities_0ff2d35d",
+      "lang": "en",
+      "category": "quantities",
+      "text": "The hotel has 120 rooms.",
+      "entities": [
+        "120"
+      ],
+      "entitySpans": [
+        [
+          14,
+          17
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_quantities_16bc82e7",
+      "sourceId": "sd_quantities_16bc82e7",
+      "lang": "en",
+      "category": "quantities",
+      "text": "The parcel contains 3 shirts and 1 jacket.",
+      "entities": [
+        "3",
+        "1"
+      ],
+      "entitySpans": [
+        [
+          20,
+          21
+        ],
+        [
+          33,
+          34
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_ranges_0868438c",
+      "sourceId": "sd_ranges_0868438c",
+      "lang": "en",
+      "category": "ranges",
+      "text": "The 2019-2023 figures are in the second table.",
+      "entities": [
+        "2019-2023"
+      ],
+      "entitySpans": [
+        [
+          4,
+          13
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_ranges_1626999b",
+      "sourceId": "sd_ranges_1626999b",
+      "lang": "en",
+      "category": "ranges",
+      "text": "Pages 12-18 are missing from the PDF.",
+      "entities": [
+        "12-18"
+      ],
+      "entitySpans": [
+        [
+          6,
+          11
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_short_replies_0f19f69b",
+      "sourceId": "sd_short_replies_0f19f69b",
+      "lang": "en",
+      "category": "short_replies",
+      "text": "Yes, v2.4.",
+      "entities": [
+        "v2.4"
+      ],
+      "entitySpans": [
+        [
+          5,
+          9
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_short_replies_1008d017",
+      "sourceId": "sd_short_replies_1008d017",
+      "lang": "en",
+      "category": "short_replies",
+      "text": "Code 7X-19.",
+      "entities": [
+        "7X-19"
+      ],
+      "entitySpans": [
+        [
+          5,
+          10
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_slashed_dates_03e693fe",
+      "sourceId": "sd_slashed_dates_03e693fe",
+      "lang": "en",
+      "category": "slashed_dates",
+      "text": "The ticket is valid until 30/06/2026.",
+      "entities": [
+        "30/06/2026"
+      ],
+      "entitySpans": [
+        [
+          26,
+          36
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_slashed_dates_0c937eaa",
+      "sourceId": "sd_slashed_dates_0c937eaa",
+      "lang": "en",
+      "category": "slashed_dates",
+      "text": "Shipped on 09/10/2026, arriving 12/10.",
+      "entities": [
+        "09/10/2026",
+        "12/10"
+      ],
+      "entitySpans": [
+        [
+          11,
+          21
+        ],
+        [
+          32,
+          37
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_temperature_06b66219",
+      "sourceId": "sd_temperature_06b66219",
+      "lang": "en",
+      "category": "temperature",
+      "text": "The sea is 16°C, a bit cold for swimming.",
+      "entities": [
+        "16°C"
+      ],
+      "entitySpans": [
+        [
+          11,
+          15
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_temperature_09bbc89f",
+      "sourceId": "sd_temperature_09bbc89f",
+      "lang": "en",
+      "category": "temperature",
+      "text": "The thermostat is set to 19.5°C.",
+      "entities": [
+        "19.5°C"
+      ],
+      "entitySpans": [
+        [
+          25,
+          31
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_times_062d00ee",
+      "sourceId": "sd_times_062d00ee",
+      "lang": "en",
+      "category": "times",
+      "text": "The webinar is at 17:00 CET.",
+      "entities": [
+        "17:00 CET"
+      ],
+      "entitySpans": [
+        [
+          18,
+          27
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_times_31cf13f0",
+      "sourceId": "sd_times_31cf13f0",
+      "lang": "en",
+      "category": "times",
+      "text": "Kick-off is at 20:45.",
+      "entities": [
+        "20:45"
+      ],
+      "entitySpans": [
+        [
+          15,
+          20
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_units_0228fe47",
+      "sourceId": "sd_units_0228fe47",
+      "lang": "en",
+      "category": "units",
+      "text": "The room is 3.5 m by 4.2 m.",
+      "entities": [
+        "3.5 m",
+        "4.2 m"
+      ],
+      "entitySpans": [
+        [
+          12,
+          17
+        ],
+        [
+          21,
+          26
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_units_082732d5",
+      "sourceId": "sd_units_082732d5",
+      "lang": "en",
+      "category": "units",
+      "text": "The flight is 1,050 km.",
+      "entities": [
+        "1,050 km"
+      ],
+      "entitySpans": [
+        [
+          14,
+          22
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_versions_021b8b15",
+      "sourceId": "sd_versions_021b8b15",
+      "lang": "en",
+      "category": "versions",
+      "text": "The library moved from 0.9 to 1.0.",
+      "entities": [
+        "0.9",
+        "1.0"
+      ],
+      "entitySpans": [
+        [
+          23,
+          26
+        ],
+        [
+          30,
+          33
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-en-sd_versions_1dc4402b",
+      "sourceId": "sd_versions_1dc4402b",
+      "lang": "en",
+      "category": "versions",
+      "text": "Patch 2.0.3 rolls out tonight.",
+      "entities": [
+        "2.0.3"
+      ],
+      "entitySpans": [
+        [
+          6,
+          11
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_abbreviations_04dec2db",
+      "sourceId": "sd_abbreviations_04dec2db",
+      "lang": "fr",
+      "category": "abbreviations",
+      "text": "Le Pr Nguyen enseigne le lundi.",
+      "entities": [
+        "Pr"
+      ],
+      "entitySpans": [
+        [
+          3,
+          5
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_abbreviations_1d65c765",
+      "sourceId": "sd_abbreviations_1d65c765",
+      "lang": "fr",
+      "category": "abbreviations",
+      "text": "Livraison lun.-ven., de 8 h à 18 h.",
+      "entities": [
+        "lun.-ven.",
+        "8 h",
+        "18 h"
+      ],
+      "entitySpans": [
+        [
+          10,
+          19
+        ],
+        [
+          24,
+          27
+        ],
+        [
+          30,
+          34
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_alnum_codes_0c13c70d",
+      "sourceId": "sd_alnum_codes_0c13c70d",
+      "lang": "fr",
+      "category": "alnum_codes",
+      "text": "La plaque d'immatriculation est KT-738-RP.",
+      "entities": [
+        "KT-738-RP"
+      ],
+      "entitySpans": [
+        [
+          32,
+          41
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_alnum_codes_3ec4e2dc",
+      "sourceId": "sd_alnum_codes_3ec4e2dc",
+      "lang": "fr",
+      "category": "alnum_codes",
+      "text": "Votre numéro d'adhérent est MB-11-4820.",
+      "entities": [
+        "MB-11-4820"
+      ],
+      "entitySpans": [
+        [
+          28,
+          38
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_currency_0d927682",
+      "sourceId": "sd_currency_0d927682",
+      "lang": "fr",
+      "category": "currency",
+      "text": "L'entreprise est valorisée à 12 Md€.",
+      "entities": [
+        "12 Md€"
+      ],
+      "entitySpans": [
+        [
+          29,
+          35
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_currency_1fe1b256",
+      "sourceId": "sd_currency_1fe1b256",
+      "lang": "fr",
+      "category": "currency",
+      "text": "L'action a clôturé à 0,07 $.",
+      "entities": [
+        "0,07 $"
+      ],
+      "entitySpans": [
+        [
+          21,
+          27
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_files_urls_00f4a8cb",
+      "sourceId": "sd_files_urls_00f4a8cb",
+      "lang": "fr",
+      "category": "files_urls",
+      "text": "La page est example.com/account/orders.",
+      "entities": [
+        "example.com/account/orders"
+      ],
+      "entitySpans": [
+        [
+          12,
+          38
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_files_urls_0a22f69a",
+      "sourceId": "sd_files_urls_0a22f69a",
+      "lang": "fr",
+      "category": "files_urls",
+      "text": "L'export est enregistré sous sales_2026-Q3.xlsx.",
+      "entities": [
+        "sales_2026-Q3.xlsx"
+      ],
+      "entitySpans": [
+        [
+          29,
+          47
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_hash_numbers_0042e210",
+      "sourceId": "sd_hash_numbers_0042e210",
+      "lang": "fr",
+      "category": "hash_numbers",
+      "text": "La facture n° 2026-0417 est en retard de paiement.",
+      "entities": [
+        "n° 2026-0417"
+      ],
+      "entitySpans": [
+        [
+          11,
+          23
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_hash_numbers_085c0cbb",
+      "sourceId": "sd_hash_numbers_085c0cbb",
+      "lang": "fr",
+      "category": "hash_numbers",
+      "text": "La commande n° 773102 a quitté l'entrepôt.",
+      "entities": [
+        "n° 773102"
+      ],
+      "entitySpans": [
+        [
+          12,
+          21
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_math_symbols_00b95545",
+      "sourceId": "sd_math_symbols_00b95545",
+      "lang": "fr",
+      "category": "math_symbols",
+      "text": "Prix × quantité = total.",
+      "entities": [
+        "×",
+        "="
+      ],
+      "entitySpans": [
+        [
+          5,
+          6
+        ],
+        [
+          16,
+          17
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_math_symbols_033b7ab1",
+      "sourceId": "sd_math_symbols_033b7ab1",
+      "lang": "fr",
+      "category": "math_symbols",
+      "text": "L'erreur était de ±0,5 %.",
+      "entities": [
+        "±0,5 %"
+      ],
+      "entitySpans": [
+        [
+          18,
+          24
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_mixed_fields_045e2d3d",
+      "sourceId": "sd_mixed_fields_045e2d3d",
+      "lang": "fr",
+      "category": "mixed_fields",
+      "text": "Le ticket #4471 a été ouvert le 2026-10-11 à 09:12.",
+      "entities": [
+        "#4471",
+        "2026-10-11",
+        "09:12"
+      ],
+      "entitySpans": [
+        [
+          10,
+          15
+        ],
+        [
+          32,
+          42
+        ],
+        [
+          45,
+          50
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_mixed_fields_1d029527",
+      "sourceId": "sd_mixed_fields_1d029527",
+      "lang": "fr",
+      "category": "mixed_fields",
+      "text": "Le dossier CS-2026-0813 en est à l'étape 3 sur 7.",
+      "entities": [
+        "CS-2026-0813",
+        "3",
+        "7"
+      ],
+      "entitySpans": [
+        [
+          11,
+          23
+        ],
+        [
+          41,
+          42
+        ],
+        [
+          47,
+          48
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_order_numbers_0aaecf05",
+      "sourceId": "sd_order_numbers_0aaecf05",
+      "lang": "fr",
+      "category": "order_numbers",
+      "text": "L'identifiant de transaction est 7718 2093 4451.",
+      "entities": [
+        "7718 2093 4451"
+      ],
+      "entitySpans": [
+        [
+          33,
+          47
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_order_numbers_1fdd450a",
+      "sourceId": "sd_order_numbers_1fdd450a",
+      "lang": "fr",
+      "category": "order_numbers",
+      "text": "Votre numéro de dossier est le 2026-77-10543.",
+      "entities": [
+        "2026-77-10543"
+      ],
+      "entitySpans": [
+        [
+          31,
+          44
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_ordinals_0b854535",
+      "sourceId": "sd_ordinals_0b854535",
+      "lang": "fr",
+      "category": "ordinals",
+      "text": "Le 5 mai est un jour férié.",
+      "entities": [
+        "5 mai"
+      ],
+      "entitySpans": [
+        [
+          3,
+          8
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_ordinals_1d4e6e98",
+      "sourceId": "sd_ordinals_1d4e6e98",
+      "lang": "fr",
+      "category": "ordinals",
+      "text": "Rendez-vous à la 23e page.",
+      "entities": [
+        "23e"
+      ],
+      "entitySpans": [
+        [
+          17,
+          20
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_percents_04ab46ca",
+      "sourceId": "sd_percents_04ab46ca",
+      "lang": "fr",
+      "category": "percents",
+      "text": "Le cours de l'action a baissé de 2 %.",
+      "entities": [
+        "2 %"
+      ],
+      "entitySpans": [
+        [
+          33,
+          36
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_percents_066d5690",
+      "sourceId": "sd_percents_066d5690",
+      "lang": "fr",
+      "category": "percents",
+      "text": "Le CPU est à 100 %.",
+      "entities": [
+        "100 %"
+      ],
+      "entitySpans": [
+        [
+          13,
+          18
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_phones_0054885e",
+      "sourceId": "sd_phones_0054885e",
+      "lang": "fr",
+      "category": "phones",
+      "text": "La clinique est au 03 26 96 04 20.",
+      "entities": [
+        "03 26 96 04 20"
+      ],
+      "entitySpans": [
+        [
+          19,
+          33
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_phones_0ba83b19",
+      "sourceId": "sd_phones_0ba83b19",
+      "lang": "fr",
+      "category": "phones",
+      "text": "Le code PIN est 4471.",
+      "entities": [
+        "4471"
+      ],
+      "entitySpans": [
+        [
+          16,
+          20
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_plain_dates_00fef7f0",
+      "sourceId": "sd_plain_dates_00fef7f0",
+      "lang": "fr",
+      "category": "plain_dates",
+      "text": "Le cours commence le lundi 5 janvier.",
+      "entities": [
+        "5 janvier"
+      ],
+      "entitySpans": [
+        [
+          27,
+          36
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_plain_dates_20e9d40d",
+      "sourceId": "sd_plain_dates_20e9d40d",
+      "lang": "fr",
+      "category": "plain_dates",
+      "text": "La réunion a lieu mardi 17.",
+      "entities": [
+        "17"
+      ],
+      "entitySpans": [
+        [
+          24,
+          26
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_quantities_0ff2d35d",
+      "sourceId": "sd_quantities_0ff2d35d",
+      "lang": "fr",
+      "category": "quantities",
+      "text": "L'hôtel compte 120 chambres.",
+      "entities": [
+        "120"
+      ],
+      "entitySpans": [
+        [
+          15,
+          18
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_quantities_16bc82e7",
+      "sourceId": "sd_quantities_16bc82e7",
+      "lang": "fr",
+      "category": "quantities",
+      "text": "Le colis contient 3 chemises et 1 veste.",
+      "entities": [
+        "3",
+        "1"
+      ],
+      "entitySpans": [
+        [
+          18,
+          19
+        ],
+        [
+          32,
+          33
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_ranges_0868438c",
+      "sourceId": "sd_ranges_0868438c",
+      "lang": "fr",
+      "category": "ranges",
+      "text": "Les chiffres 2019-2023 sont dans le deuxième tableau.",
+      "entities": [
+        "2019-2023"
+      ],
+      "entitySpans": [
+        [
+          13,
+          22
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_ranges_1626999b",
+      "sourceId": "sd_ranges_1626999b",
+      "lang": "fr",
+      "category": "ranges",
+      "text": "Les pages 12-18 manquent dans le PDF.",
+      "entities": [
+        "12-18"
+      ],
+      "entitySpans": [
+        [
+          10,
+          15
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_short_replies_0f19f69b",
+      "sourceId": "sd_short_replies_0f19f69b",
+      "lang": "fr",
+      "category": "short_replies",
+      "text": "Oui, v2.4.",
+      "entities": [
+        "v2.4"
+      ],
+      "entitySpans": [
+        [
+          5,
+          9
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_short_replies_1008d017",
+      "sourceId": "sd_short_replies_1008d017",
+      "lang": "fr",
+      "category": "short_replies",
+      "text": "Code 7X-19.",
+      "entities": [
+        "7X-19"
+      ],
+      "entitySpans": [
+        [
+          5,
+          10
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_slashed_dates_03e693fe",
+      "sourceId": "sd_slashed_dates_03e693fe",
+      "lang": "fr",
+      "category": "slashed_dates",
+      "text": "Le billet est valable jusqu'au 30/06/2026.",
+      "entities": [
+        "30/06/2026"
+      ],
+      "entitySpans": [
+        [
+          31,
+          41
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_slashed_dates_0c937eaa",
+      "sourceId": "sd_slashed_dates_0c937eaa",
+      "lang": "fr",
+      "category": "slashed_dates",
+      "text": "Expédié le 09/10/2026, arrivée le 12/10.",
+      "entities": [
+        "09/10/2026",
+        "12/10"
+      ],
+      "entitySpans": [
+        [
+          11,
+          21
+        ],
+        [
+          34,
+          39
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_temperature_06b66219",
+      "sourceId": "sd_temperature_06b66219",
+      "lang": "fr",
+      "category": "temperature",
+      "text": "La mer est à 16 °C, un peu froide pour se baigner.",
+      "entities": [
+        "16 °C"
+      ],
+      "entitySpans": [
+        [
+          13,
+          18
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_temperature_09bbc89f",
+      "sourceId": "sd_temperature_09bbc89f",
+      "lang": "fr",
+      "category": "temperature",
+      "text": "Le thermostat est réglé sur 19,5 °C.",
+      "entities": [
+        "19,5 °C"
+      ],
+      "entitySpans": [
+        [
+          28,
+          35
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_times_062d00ee",
+      "sourceId": "sd_times_062d00ee",
+      "lang": "fr",
+      "category": "times",
+      "text": "Le webinaire a lieu à 17:00 CET.",
+      "entities": [
+        "17:00 CET"
+      ],
+      "entitySpans": [
+        [
+          22,
+          31
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_times_31cf13f0",
+      "sourceId": "sd_times_31cf13f0",
+      "lang": "fr",
+      "category": "times",
+      "text": "Le coup d'envoi est à 20:45.",
+      "entities": [
+        "20:45"
+      ],
+      "entitySpans": [
+        [
+          22,
+          27
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_units_0228fe47",
+      "sourceId": "sd_units_0228fe47",
+      "lang": "fr",
+      "category": "units",
+      "text": "La pièce fait 3,5 m sur 4,2 m.",
+      "entities": [
+        "3,5 m",
+        "4,2 m"
+      ],
+      "entitySpans": [
+        [
+          14,
+          19
+        ],
+        [
+          24,
+          29
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_units_082732d5",
+      "sourceId": "sd_units_082732d5",
+      "lang": "fr",
+      "category": "units",
+      "text": "Le vol fait 1 050 km.",
+      "entities": [
+        "1 050 km"
+      ],
+      "entitySpans": [
+        [
+          12,
+          20
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_versions_021b8b15",
+      "sourceId": "sd_versions_021b8b15",
+      "lang": "fr",
+      "category": "versions",
+      "text": "La bibliothèque est passée de la 0.9 à la 1.0.",
+      "entities": [
+        "0.9",
+        "1.0"
+      ],
+      "entitySpans": [
+        [
+          33,
+          36
+        ],
+        [
+          42,
+          45
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-fr-sd_versions_1dc4402b",
+      "sourceId": "sd_versions_1dc4402b",
+      "lang": "fr",
+      "category": "versions",
+      "text": "Le correctif 2.0.3 est déployé ce soir.",
+      "entities": [
+        "2.0.3"
+      ],
+      "entitySpans": [
+        [
+          13,
+          18
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_abbreviations_04dec2db",
+      "sourceId": "sd_abbreviations_04dec2db",
+      "lang": "es",
+      "category": "abbreviations",
+      "text": "El Prof. Nguyen da clase los lunes.",
+      "entities": [
+        "Prof."
+      ],
+      "entitySpans": [
+        [
+          3,
+          8
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_abbreviations_1d65c765",
+      "sourceId": "sd_abbreviations_1d65c765",
+      "lang": "es",
+      "category": "abbreviations",
+      "text": "Reparto lun.-vie., de 8:00 a 18:00.",
+      "entities": [
+        "lun.-vie.",
+        "8:00",
+        "18:00"
+      ],
+      "entitySpans": [
+        [
+          8,
+          17
+        ],
+        [
+          22,
+          26
+        ],
+        [
+          29,
+          34
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_alnum_codes_0c13c70d",
+      "sourceId": "sd_alnum_codes_0c13c70d",
+      "lang": "es",
+      "category": "alnum_codes",
+      "text": "La matrícula es 7381 KRP.",
+      "entities": [
+        "7381"
+      ],
+      "entitySpans": [
+        [
+          16,
+          20
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_alnum_codes_3ec4e2dc",
+      "sourceId": "sd_alnum_codes_3ec4e2dc",
+      "lang": "es",
+      "category": "alnum_codes",
+      "text": "Su ID de socio es MB-11-4820.",
+      "entities": [
+        "ID",
+        "MB-11-4820"
+      ],
+      "entitySpans": [
+        [
+          3,
+          5
+        ],
+        [
+          18,
+          28
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_currency_0d927682",
+      "sourceId": "sd_currency_0d927682",
+      "lang": "es",
+      "category": "currency",
+      "text": "La empresa está valorada en 12.000 M€.",
+      "entities": [
+        "12.000 M€"
+      ],
+      "entitySpans": [
+        [
+          28,
+          37
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_currency_1fe1b256",
+      "sourceId": "sd_currency_1fe1b256",
+      "lang": "es",
+      "category": "currency",
+      "text": "Las acciones cerraron a 0,07 $.",
+      "entities": [
+        "0,07 $"
+      ],
+      "entitySpans": [
+        [
+          24,
+          30
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_files_urls_00f4a8cb",
+      "sourceId": "sd_files_urls_00f4a8cb",
+      "lang": "es",
+      "category": "files_urls",
+      "text": "La página es example.com/account/orders.",
+      "entities": [
+        "example.com/account/orders"
+      ],
+      "entitySpans": [
+        [
+          13,
+          39
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_files_urls_0a22f69a",
+      "sourceId": "sd_files_urls_0a22f69a",
+      "lang": "es",
+      "category": "files_urls",
+      "text": "La exportación se guarda como sales_2026-Q3.xlsx.",
+      "entities": [
+        "sales_2026-Q3.xlsx"
+      ],
+      "entitySpans": [
+        [
+          30,
+          48
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_hash_numbers_0042e210",
+      "sourceId": "sd_hash_numbers_0042e210",
+      "lang": "es",
+      "category": "hash_numbers",
+      "text": "La factura n.º 2026-0417 está vencida.",
+      "entities": [
+        "n.º 2026-0417"
+      ],
+      "entitySpans": [
+        [
+          11,
+          24
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_hash_numbers_085c0cbb",
+      "sourceId": "sd_hash_numbers_085c0cbb",
+      "lang": "es",
+      "category": "hash_numbers",
+      "text": "El pedido n.º 773102 ya ha salido del almacén.",
+      "entities": [
+        "n.º 773102"
+      ],
+      "entitySpans": [
+        [
+          10,
+          20
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_math_symbols_00b95545",
+      "sourceId": "sd_math_symbols_00b95545",
+      "lang": "es",
+      "category": "math_symbols",
+      "text": "Precio × cantidad = total.",
+      "entities": [
+        "×",
+        "="
+      ],
+      "entitySpans": [
+        [
+          7,
+          8
+        ],
+        [
+          18,
+          19
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_math_symbols_033b7ab1",
+      "sourceId": "sd_math_symbols_033b7ab1",
+      "lang": "es",
+      "category": "math_symbols",
+      "text": "El error fue de ±0,5 %.",
+      "entities": [
+        "±0,5 %"
+      ],
+      "entitySpans": [
+        [
+          16,
+          22
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_mixed_fields_045e2d3d",
+      "sourceId": "sd_mixed_fields_045e2d3d",
+      "lang": "es",
+      "category": "mixed_fields",
+      "text": "La incidencia #4471 se abrió el 11/10/2026 a las 09:12.",
+      "entities": [
+        "#4471",
+        "11/10/2026",
+        "09:12"
+      ],
+      "entitySpans": [
+        [
+          14,
+          19
+        ],
+        [
+          32,
+          42
+        ],
+        [
+          49,
+          54
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_mixed_fields_1d029527",
+      "sourceId": "sd_mixed_fields_1d029527",
+      "lang": "es",
+      "category": "mixed_fields",
+      "text": "El caso CS-2026-0813 está en el paso 3 de 7.",
+      "entities": [
+        "CS-2026-0813",
+        "3",
+        "7"
+      ],
+      "entitySpans": [
+        [
+          8,
+          20
+        ],
+        [
+          37,
+          38
+        ],
+        [
+          42,
+          43
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_order_numbers_0aaecf05",
+      "sourceId": "sd_order_numbers_0aaecf05",
+      "lang": "es",
+      "category": "order_numbers",
+      "text": "El identificador de la transacción es 7718 2093 4451.",
+      "entities": [
+        "7718 2093 4451"
+      ],
+      "entitySpans": [
+        [
+          38,
+          52
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_order_numbers_1fdd450a",
+      "sourceId": "sd_order_numbers_1fdd450a",
+      "lang": "es",
+      "category": "order_numbers",
+      "text": "Su número de caso es 2026-77-10543.",
+      "entities": [
+        "2026-77-10543"
+      ],
+      "entitySpans": [
+        [
+          21,
+          34
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_ordinals_0b854535",
+      "sourceId": "sd_ordinals_0b854535",
+      "lang": "es",
+      "category": "ordinals",
+      "text": "El 5 de mayo es festivo.",
+      "entities": [
+        "5 de mayo"
+      ],
+      "entitySpans": [
+        [
+          3,
+          12
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_ordinals_1d4e6e98",
+      "sourceId": "sd_ordinals_1d4e6e98",
+      "lang": "es",
+      "category": "ordinals",
+      "text": "Vaya a la 23.ª página.",
+      "entities": [
+        "23.ª"
+      ],
+      "entitySpans": [
+        [
+          10,
+          14
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_percents_04ab46ca",
+      "sourceId": "sd_percents_04ab46ca",
+      "lang": "es",
+      "category": "percents",
+      "text": "La cotización cayó un 2 %.",
+      "entities": [
+        "2 %"
+      ],
+      "entitySpans": [
+        [
+          22,
+          25
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_percents_066d5690",
+      "sourceId": "sd_percents_066d5690",
+      "lang": "es",
+      "category": "percents",
+      "text": "La CPU está al 100 %.",
+      "entities": [
+        "100 %"
+      ],
+      "entitySpans": [
+        [
+          15,
+          20
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_phones_0054885e",
+      "sourceId": "sd_phones_0054885e",
+      "lang": "es",
+      "category": "phones",
+      "text": "El teléfono de la clínica es el 963 960 420.",
+      "entities": [
+        "963 960 420"
+      ],
+      "entitySpans": [
+        [
+          32,
+          43
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_phones_0ba83b19",
+      "sourceId": "sd_phones_0ba83b19",
+      "lang": "es",
+      "category": "phones",
+      "text": "El PIN es 4471.",
+      "entities": [
+        "4471"
+      ],
+      "entitySpans": [
+        [
+          10,
+          14
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_plain_dates_00fef7f0",
+      "sourceId": "sd_plain_dates_00fef7f0",
+      "lang": "es",
+      "category": "plain_dates",
+      "text": "El curso empieza el lunes 5 de enero.",
+      "entities": [
+        "5 de enero"
+      ],
+      "entitySpans": [
+        [
+          26,
+          36
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_plain_dates_20e9d40d",
+      "sourceId": "sd_plain_dates_20e9d40d",
+      "lang": "es",
+      "category": "plain_dates",
+      "text": "La reunión es el martes 17.",
+      "entities": [
+        "17"
+      ],
+      "entitySpans": [
+        [
+          24,
+          26
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_quantities_0ff2d35d",
+      "sourceId": "sd_quantities_0ff2d35d",
+      "lang": "es",
+      "category": "quantities",
+      "text": "El hotel tiene 120 habitaciones.",
+      "entities": [
+        "120"
+      ],
+      "entitySpans": [
+        [
+          15,
+          18
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_quantities_16bc82e7",
+      "sourceId": "sd_quantities_16bc82e7",
+      "lang": "es",
+      "category": "quantities",
+      "text": "El paquete contiene 3 camisas y 1 chaqueta.",
+      "entities": [
+        "3",
+        "1"
+      ],
+      "entitySpans": [
+        [
+          20,
+          21
+        ],
+        [
+          32,
+          33
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_ranges_0868438c",
+      "sourceId": "sd_ranges_0868438c",
+      "lang": "es",
+      "category": "ranges",
+      "text": "Las cifras de 2019-2023 están en la segunda tabla.",
+      "entities": [
+        "2019-2023"
+      ],
+      "entitySpans": [
+        [
+          14,
+          23
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_ranges_1626999b",
+      "sourceId": "sd_ranges_1626999b",
+      "lang": "es",
+      "category": "ranges",
+      "text": "Faltan las páginas 12-18 en el PDF.",
+      "entities": [
+        "12-18"
+      ],
+      "entitySpans": [
+        [
+          19,
+          24
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_short_replies_0f19f69b",
+      "sourceId": "sd_short_replies_0f19f69b",
+      "lang": "es",
+      "category": "short_replies",
+      "text": "Sí, v2.4.",
+      "entities": [
+        "v2.4"
+      ],
+      "entitySpans": [
+        [
+          4,
+          8
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_short_replies_1008d017",
+      "sourceId": "sd_short_replies_1008d017",
+      "lang": "es",
+      "category": "short_replies",
+      "text": "Código 7X-19.",
+      "entities": [
+        "7X-19"
+      ],
+      "entitySpans": [
+        [
+          7,
+          12
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_slashed_dates_03e693fe",
+      "sourceId": "sd_slashed_dates_03e693fe",
+      "lang": "es",
+      "category": "slashed_dates",
+      "text": "El billete es válido hasta el 30/06/2026.",
+      "entities": [
+        "30/06/2026"
+      ],
+      "entitySpans": [
+        [
+          30,
+          40
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_slashed_dates_0c937eaa",
+      "sourceId": "sd_slashed_dates_0c937eaa",
+      "lang": "es",
+      "category": "slashed_dates",
+      "text": "Enviado el 09/10/2026, llega el 12/10.",
+      "entities": [
+        "09/10/2026",
+        "12/10"
+      ],
+      "entitySpans": [
+        [
+          11,
+          21
+        ],
+        [
+          32,
+          37
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_temperature_06b66219",
+      "sourceId": "sd_temperature_06b66219",
+      "lang": "es",
+      "category": "temperature",
+      "text": "El mar está a 16 °C, un poco frío para bañarse.",
+      "entities": [
+        "16 °C"
+      ],
+      "entitySpans": [
+        [
+          14,
+          19
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_temperature_09bbc89f",
+      "sourceId": "sd_temperature_09bbc89f",
+      "lang": "es",
+      "category": "temperature",
+      "text": "El termostato está puesto a 19,5 °C.",
+      "entities": [
+        "19,5 °C"
+      ],
+      "entitySpans": [
+        [
+          28,
+          35
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_times_062d00ee",
+      "sourceId": "sd_times_062d00ee",
+      "lang": "es",
+      "category": "times",
+      "text": "El webinar es a las 17:00 CET.",
+      "entities": [
+        "17:00 CET"
+      ],
+      "entitySpans": [
+        [
+          20,
+          29
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_times_31cf13f0",
+      "sourceId": "sd_times_31cf13f0",
+      "lang": "es",
+      "category": "times",
+      "text": "El partido empieza a las 20:45.",
+      "entities": [
+        "20:45"
+      ],
+      "entitySpans": [
+        [
+          25,
+          30
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_units_0228fe47",
+      "sourceId": "sd_units_0228fe47",
+      "lang": "es",
+      "category": "units",
+      "text": "La habitación mide 3,5 m por 4,2 m.",
+      "entities": [
+        "3,5 m",
+        "4,2 m"
+      ],
+      "entitySpans": [
+        [
+          19,
+          24
+        ],
+        [
+          29,
+          34
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_units_082732d5",
+      "sourceId": "sd_units_082732d5",
+      "lang": "es",
+      "category": "units",
+      "text": "El vuelo es de 1050 km.",
+      "entities": [
+        "1050 km"
+      ],
+      "entitySpans": [
+        [
+          15,
+          22
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_versions_021b8b15",
+      "sourceId": "sd_versions_021b8b15",
+      "lang": "es",
+      "category": "versions",
+      "text": "La biblioteca pasó de la 0.9 a la 1.0.",
+      "entities": [
+        "0.9",
+        "1.0"
+      ],
+      "entitySpans": [
+        [
+          25,
+          28
+        ],
+        [
+          34,
+          37
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-es-sd_versions_1dc4402b",
+      "sourceId": "sd_versions_1dc4402b",
+      "lang": "es",
+      "category": "versions",
+      "text": "El parche 2.0.3 se publica esta noche.",
+      "entities": [
+        "2.0.3"
+      ],
+      "entitySpans": [
+        [
+          10,
+          15
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_abbreviations_04dec2db",
+      "sourceId": "sd_abbreviations_04dec2db",
+      "lang": "pt",
+      "category": "abbreviations",
+      "text": "O Prof. Nguyen dá aula às segundas.",
+      "entities": [
+        "Prof."
+      ],
+      "entitySpans": [
+        [
+          2,
+          7
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_abbreviations_1d65c765",
+      "sourceId": "sd_abbreviations_1d65c765",
+      "lang": "pt",
+      "category": "abbreviations",
+      "text": "Entregas seg.-sex., das 8h às 18h.",
+      "entities": [
+        "seg.-sex.",
+        "8h",
+        "18h"
+      ],
+      "entitySpans": [
+        [
+          9,
+          18
+        ],
+        [
+          24,
+          26
+        ],
+        [
+          30,
+          33
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_alnum_codes_0c13c70d",
+      "sourceId": "sd_alnum_codes_0c13c70d",
+      "lang": "pt",
+      "category": "alnum_codes",
+      "text": "A placa do carro é KTR7A38.",
+      "entities": [
+        "KTR7A38"
+      ],
+      "entitySpans": [
+        [
+          19,
+          26
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_alnum_codes_3ec4e2dc",
+      "sourceId": "sd_alnum_codes_3ec4e2dc",
+      "lang": "pt",
+      "category": "alnum_codes",
+      "text": "O seu ID de associado é MB-11-4820.",
+      "entities": [
+        "ID",
+        "MB-11-4820"
+      ],
+      "entitySpans": [
+        [
+          6,
+          8
+        ],
+        [
+          24,
+          34
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_currency_0d927682",
+      "sourceId": "sd_currency_0d927682",
+      "lang": "pt",
+      "category": "currency",
+      "text": "A empresa está avaliada em R$ 12 bi.",
+      "entities": [
+        "R$ 12"
+      ],
+      "entitySpans": [
+        [
+          27,
+          32
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_currency_1fe1b256",
+      "sourceId": "sd_currency_1fe1b256",
+      "lang": "pt",
+      "category": "currency",
+      "text": "As ações fecharam a R$ 0,07.",
+      "entities": [
+        "R$ 0,07"
+      ],
+      "entitySpans": [
+        [
+          20,
+          27
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_files_urls_00f4a8cb",
+      "sourceId": "sd_files_urls_00f4a8cb",
+      "lang": "pt",
+      "category": "files_urls",
+      "text": "A página é example.com/account/orders.",
+      "entities": [
+        "example.com/account/orders"
+      ],
+      "entitySpans": [
+        [
+          11,
+          37
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_files_urls_0a22f69a",
+      "sourceId": "sd_files_urls_0a22f69a",
+      "lang": "pt",
+      "category": "files_urls",
+      "text": "A exportação é salva como sales_2026-Q3.xlsx.",
+      "entities": [
+        "sales_2026-Q3.xlsx"
+      ],
+      "entitySpans": [
+        [
+          26,
+          44
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_hash_numbers_0042e210",
+      "sourceId": "sd_hash_numbers_0042e210",
+      "lang": "pt",
+      "category": "hash_numbers",
+      "text": "A fatura nº 2026-0417 está vencida.",
+      "entities": [
+        "nº 2026-0417"
+      ],
+      "entitySpans": [
+        [
+          9,
+          21
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_hash_numbers_085c0cbb",
+      "sourceId": "sd_hash_numbers_085c0cbb",
+      "lang": "pt",
+      "category": "hash_numbers",
+      "text": "O pedido nº 773102 saiu do armazém.",
+      "entities": [
+        "nº 773102"
+      ],
+      "entitySpans": [
+        [
+          9,
+          18
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_math_symbols_00b95545",
+      "sourceId": "sd_math_symbols_00b95545",
+      "lang": "pt",
+      "category": "math_symbols",
+      "text": "Preço × quantidade = total.",
+      "entities": [
+        "×",
+        "="
+      ],
+      "entitySpans": [
+        [
+          6,
+          7
+        ],
+        [
+          19,
+          20
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_math_symbols_033b7ab1",
+      "sourceId": "sd_math_symbols_033b7ab1",
+      "lang": "pt",
+      "category": "math_symbols",
+      "text": "O erro foi de ±0,5%.",
+      "entities": [
+        "±0,5%"
+      ],
+      "entitySpans": [
+        [
+          14,
+          19
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_mixed_fields_045e2d3d",
+      "sourceId": "sd_mixed_fields_045e2d3d",
+      "lang": "pt",
+      "category": "mixed_fields",
+      "text": "O chamado #4471 foi aberto em 11/10/2026 às 09:12.",
+      "entities": [
+        "#4471",
+        "11/10/2026",
+        "09:12"
+      ],
+      "entitySpans": [
+        [
+          10,
+          15
+        ],
+        [
+          30,
+          40
+        ],
+        [
+          44,
+          49
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_mixed_fields_1d029527",
+      "sourceId": "sd_mixed_fields_1d029527",
+      "lang": "pt",
+      "category": "mixed_fields",
+      "text": "O caso CS-2026-0813 está na etapa 3 de 7.",
+      "entities": [
+        "CS-2026-0813",
+        "3",
+        "7"
+      ],
+      "entitySpans": [
+        [
+          7,
+          19
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          39,
+          40
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_order_numbers_0aaecf05",
+      "sourceId": "sd_order_numbers_0aaecf05",
+      "lang": "pt",
+      "category": "order_numbers",
+      "text": "O código da transação é 7718 2093 4451.",
+      "entities": [
+        "7718 2093 4451"
+      ],
+      "entitySpans": [
+        [
+          24,
+          38
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_order_numbers_1fdd450a",
+      "sourceId": "sd_order_numbers_1fdd450a",
+      "lang": "pt",
+      "category": "order_numbers",
+      "text": "Seu número de protocolo é 2026-77-10543.",
+      "entities": [
+        "2026-77-10543"
+      ],
+      "entitySpans": [
+        [
+          26,
+          39
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_ordinals_0b854535",
+      "sourceId": "sd_ordinals_0b854535",
+      "lang": "pt",
+      "category": "ordinals",
+      "text": "O dia 5 de maio é feriado.",
+      "entities": [
+        "5 de maio"
+      ],
+      "entitySpans": [
+        [
+          6,
+          15
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_ordinals_1d4e6e98",
+      "sourceId": "sd_ordinals_1d4e6e98",
+      "lang": "pt",
+      "category": "ordinals",
+      "text": "Vá para a 23ª página.",
+      "entities": [
+        "23ª"
+      ],
+      "entitySpans": [
+        [
+          10,
+          13
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_percents_04ab46ca",
+      "sourceId": "sd_percents_04ab46ca",
+      "lang": "pt",
+      "category": "percents",
+      "text": "O preço da ação caiu 2%.",
+      "entities": [
+        "2%"
+      ],
+      "entitySpans": [
+        [
+          21,
+          23
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_percents_066d5690",
+      "sourceId": "sd_percents_066d5690",
+      "lang": "pt",
+      "category": "percents",
+      "text": "A CPU está em 100%.",
+      "entities": [
+        "100%"
+      ],
+      "entitySpans": [
+        [
+          14,
+          18
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_phones_0054885e",
+      "sourceId": "sd_phones_0054885e",
+      "lang": "pt",
+      "category": "phones",
+      "text": "A clínica atende no (31) 3296-0420.",
+      "entities": [
+        "(31) 3296-0420"
+      ],
+      "entitySpans": [
+        [
+          20,
+          34
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_phones_0ba83b19",
+      "sourceId": "sd_phones_0ba83b19",
+      "lang": "pt",
+      "category": "phones",
+      "text": "O PIN é 4471.",
+      "entities": [
+        "4471"
+      ],
+      "entitySpans": [
+        [
+          8,
+          12
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_plain_dates_00fef7f0",
+      "sourceId": "sd_plain_dates_00fef7f0",
+      "lang": "pt",
+      "category": "plain_dates",
+      "text": "O curso começa na segunda-feira, 5 de janeiro.",
+      "entities": [
+        "5 de janeiro"
+      ],
+      "entitySpans": [
+        [
+          33,
+          45
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_plain_dates_20e9d40d",
+      "sourceId": "sd_plain_dates_20e9d40d",
+      "lang": "pt",
+      "category": "plain_dates",
+      "text": "A reunião é na terça, dia 17.",
+      "entities": [
+        "17"
+      ],
+      "entitySpans": [
+        [
+          26,
+          28
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_quantities_0ff2d35d",
+      "sourceId": "sd_quantities_0ff2d35d",
+      "lang": "pt",
+      "category": "quantities",
+      "text": "O hotel tem 120 quartos.",
+      "entities": [
+        "120"
+      ],
+      "entitySpans": [
+        [
+          12,
+          15
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_quantities_16bc82e7",
+      "sourceId": "sd_quantities_16bc82e7",
+      "lang": "pt",
+      "category": "quantities",
+      "text": "O pacote contém 3 camisas e 1 jaqueta.",
+      "entities": [
+        "3",
+        "1"
+      ],
+      "entitySpans": [
+        [
+          16,
+          17
+        ],
+        [
+          28,
+          29
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_ranges_0868438c",
+      "sourceId": "sd_ranges_0868438c",
+      "lang": "pt",
+      "category": "ranges",
+      "text": "Os números de 2019-2023 estão na segunda tabela.",
+      "entities": [
+        "2019-2023"
+      ],
+      "entitySpans": [
+        [
+          14,
+          23
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_ranges_1626999b",
+      "sourceId": "sd_ranges_1626999b",
+      "lang": "pt",
+      "category": "ranges",
+      "text": "As páginas 12-18 estão faltando no PDF.",
+      "entities": [
+        "12-18"
+      ],
+      "entitySpans": [
+        [
+          11,
+          16
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_short_replies_0f19f69b",
+      "sourceId": "sd_short_replies_0f19f69b",
+      "lang": "pt",
+      "category": "short_replies",
+      "text": "Sim, v2.4.",
+      "entities": [
+        "v2.4"
+      ],
+      "entitySpans": [
+        [
+          5,
+          9
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_short_replies_1008d017",
+      "sourceId": "sd_short_replies_1008d017",
+      "lang": "pt",
+      "category": "short_replies",
+      "text": "Código 7X-19.",
+      "entities": [
+        "7X-19"
+      ],
+      "entitySpans": [
+        [
+          7,
+          12
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_slashed_dates_03e693fe",
+      "sourceId": "sd_slashed_dates_03e693fe",
+      "lang": "pt",
+      "category": "slashed_dates",
+      "text": "O ingresso é válido até 30/06/2026.",
+      "entities": [
+        "30/06/2026"
+      ],
+      "entitySpans": [
+        [
+          24,
+          34
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_slashed_dates_0c937eaa",
+      "sourceId": "sd_slashed_dates_0c937eaa",
+      "lang": "pt",
+      "category": "slashed_dates",
+      "text": "Enviado em 09/10/2026, com chegada em 12/10.",
+      "entities": [
+        "09/10/2026",
+        "12/10"
+      ],
+      "entitySpans": [
+        [
+          11,
+          21
+        ],
+        [
+          38,
+          43
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_temperature_06b66219",
+      "sourceId": "sd_temperature_06b66219",
+      "lang": "pt",
+      "category": "temperature",
+      "text": "O mar está a 16 °C, meio frio para nadar.",
+      "entities": [
+        "16 °C"
+      ],
+      "entitySpans": [
+        [
+          13,
+          18
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_temperature_09bbc89f",
+      "sourceId": "sd_temperature_09bbc89f",
+      "lang": "pt",
+      "category": "temperature",
+      "text": "O termostato está regulado em 19,5 °C.",
+      "entities": [
+        "19,5 °C"
+      ],
+      "entitySpans": [
+        [
+          30,
+          37
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_times_062d00ee",
+      "sourceId": "sd_times_062d00ee",
+      "lang": "pt",
+      "category": "times",
+      "text": "O webinar é às 17:00 CET.",
+      "entities": [
+        "17:00 CET"
+      ],
+      "entitySpans": [
+        [
+          15,
+          24
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_times_31cf13f0",
+      "sourceId": "sd_times_31cf13f0",
+      "lang": "pt",
+      "category": "times",
+      "text": "O pontapé inicial é às 20:45.",
+      "entities": [
+        "20:45"
+      ],
+      "entitySpans": [
+        [
+          23,
+          28
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_units_0228fe47",
+      "sourceId": "sd_units_0228fe47",
+      "lang": "pt",
+      "category": "units",
+      "text": "O quarto tem 3,5 m por 4,2 m.",
+      "entities": [
+        "3,5 m",
+        "4,2 m"
+      ],
+      "entitySpans": [
+        [
+          13,
+          18
+        ],
+        [
+          23,
+          28
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_units_082732d5",
+      "sourceId": "sd_units_082732d5",
+      "lang": "pt",
+      "category": "units",
+      "text": "O voo tem 1.050 km.",
+      "entities": [
+        "1.050 km"
+      ],
+      "entitySpans": [
+        [
+          10,
+          18
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_versions_021b8b15",
+      "sourceId": "sd_versions_021b8b15",
+      "lang": "pt",
+      "category": "versions",
+      "text": "A biblioteca passou da 0.9 para a 1.0.",
+      "entities": [
+        "0.9",
+        "1.0"
+      ],
+      "entitySpans": [
+        [
+          23,
+          26
+        ],
+        [
+          34,
+          37
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-pt-sd_versions_1dc4402b",
+      "sourceId": "sd_versions_1dc4402b",
+      "lang": "pt",
+      "category": "versions",
+      "text": "O patch 2.0.3 sai hoje à noite.",
+      "entities": [
+        "2.0.3"
+      ],
+      "entitySpans": [
+        [
+          8,
+          13
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_abbreviations_04dec2db",
+      "sourceId": "sd_abbreviations_04dec2db",
+      "lang": "de",
+      "category": "abbreviations",
+      "text": "Prof. Nguyen unterrichtet montags.",
+      "entities": [
+        "Prof."
+      ],
+      "entitySpans": [
+        [
+          0,
+          5
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_abbreviations_1d65c765",
+      "sourceId": "sd_abbreviations_1d65c765",
+      "lang": "de",
+      "category": "abbreviations",
+      "text": "Lieferung Mo.-Fr., 8 bis 18 Uhr.",
+      "entities": [
+        "Mo.-Fr.",
+        "8",
+        "18 Uhr"
+      ],
+      "entitySpans": [
+        [
+          10,
+          17
+        ],
+        [
+          19,
+          20
+        ],
+        [
+          25,
+          31
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_alnum_codes_0c13c70d",
+      "sourceId": "sd_alnum_codes_0c13c70d",
+      "lang": "de",
+      "category": "alnum_codes",
+      "text": "Das Kennzeichen lautet M-KT 738.",
+      "entities": [
+        "M-KT 738"
+      ],
+      "entitySpans": [
+        [
+          23,
+          31
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_alnum_codes_3ec4e2dc",
+      "sourceId": "sd_alnum_codes_3ec4e2dc",
+      "lang": "de",
+      "category": "alnum_codes",
+      "text": "Ihre Mitglieds-ID lautet MB-11-4820.",
+      "entities": [
+        "MB-11-4820"
+      ],
+      "entitySpans": [
+        [
+          25,
+          35
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_currency_0d927682",
+      "sourceId": "sd_currency_0d927682",
+      "lang": "de",
+      "category": "currency",
+      "text": "Das Unternehmen wird mit 12 Mrd. € bewertet.",
+      "entities": [
+        "12 Mrd. €"
+      ],
+      "entitySpans": [
+        [
+          25,
+          34
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_currency_1fe1b256",
+      "sourceId": "sd_currency_1fe1b256",
+      "lang": "de",
+      "category": "currency",
+      "text": "Die Aktie schloss bei 0,07 $.",
+      "entities": [
+        "0,07 $"
+      ],
+      "entitySpans": [
+        [
+          22,
+          28
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_files_urls_00f4a8cb",
+      "sourceId": "sd_files_urls_00f4a8cb",
+      "lang": "de",
+      "category": "files_urls",
+      "text": "Die Seite lautet example.com/account/orders.",
+      "entities": [
+        "example.com/account/orders"
+      ],
+      "entitySpans": [
+        [
+          17,
+          43
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_files_urls_0a22f69a",
+      "sourceId": "sd_files_urls_0a22f69a",
+      "lang": "de",
+      "category": "files_urls",
+      "text": "Der Export ist als sales_2026-Q3.xlsx gespeichert.",
+      "entities": [
+        "sales_2026-Q3.xlsx"
+      ],
+      "entitySpans": [
+        [
+          19,
+          37
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_hash_numbers_0042e210",
+      "sourceId": "sd_hash_numbers_0042e210",
+      "lang": "de",
+      "category": "hash_numbers",
+      "text": "Rechnung Nr. 2026-0417 ist überfällig.",
+      "entities": [
+        "Nr. 2026-0417"
+      ],
+      "entitySpans": [
+        [
+          9,
+          22
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_hash_numbers_085c0cbb",
+      "sourceId": "sd_hash_numbers_085c0cbb",
+      "lang": "de",
+      "category": "hash_numbers",
+      "text": "Bestellung Nr. 773102 hat das Lager verlassen.",
+      "entities": [
+        "Nr. 773102"
+      ],
+      "entitySpans": [
+        [
+          11,
+          21
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_math_symbols_00b95545",
+      "sourceId": "sd_math_symbols_00b95545",
+      "lang": "de",
+      "category": "math_symbols",
+      "text": "Preis × Menge = Gesamtbetrag.",
+      "entities": [
+        "×",
+        "="
+      ],
+      "entitySpans": [
+        [
+          6,
+          7
+        ],
+        [
+          14,
+          15
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_math_symbols_033b7ab1",
+      "sourceId": "sd_math_symbols_033b7ab1",
+      "lang": "de",
+      "category": "math_symbols",
+      "text": "Der Fehler lag bei ±0,5 %.",
+      "entities": [
+        "±0,5 %"
+      ],
+      "entitySpans": [
+        [
+          19,
+          25
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_mixed_fields_045e2d3d",
+      "sourceId": "sd_mixed_fields_045e2d3d",
+      "lang": "de",
+      "category": "mixed_fields",
+      "text": "Ticket #4471 wurde am 2026-10-11 um 09:12 Uhr eröffnet.",
+      "entities": [
+        "#4471",
+        "2026-10-11",
+        "09:12 Uhr"
+      ],
+      "entitySpans": [
+        [
+          7,
+          12
+        ],
+        [
+          22,
+          32
+        ],
+        [
+          36,
+          45
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_mixed_fields_1d029527",
+      "sourceId": "sd_mixed_fields_1d029527",
+      "lang": "de",
+      "category": "mixed_fields",
+      "text": "Fall CS-2026-0813 ist bei Schritt 3 von 7.",
+      "entities": [
+        "CS-2026-0813",
+        "3",
+        "7"
+      ],
+      "entitySpans": [
+        [
+          5,
+          17
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          40,
+          41
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_order_numbers_0aaecf05",
+      "sourceId": "sd_order_numbers_0aaecf05",
+      "lang": "de",
+      "category": "order_numbers",
+      "text": "Die Transaktions-ID lautet 7718 2093 4451.",
+      "entities": [
+        "7718 2093 4451"
+      ],
+      "entitySpans": [
+        [
+          27,
+          41
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_order_numbers_1fdd450a",
+      "sourceId": "sd_order_numbers_1fdd450a",
+      "lang": "de",
+      "category": "order_numbers",
+      "text": "Ihre Vorgangsnummer lautet 2026-77-10543.",
+      "entities": [
+        "2026-77-10543"
+      ],
+      "entitySpans": [
+        [
+          27,
+          40
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_ordinals_0b854535",
+      "sourceId": "sd_ordinals_0b854535",
+      "lang": "de",
+      "category": "ordinals",
+      "text": "Der 5. Mai ist ein Feiertag.",
+      "entities": [
+        "5. Mai"
+      ],
+      "entitySpans": [
+        [
+          4,
+          10
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_ordinals_1d4e6e98",
+      "sourceId": "sd_ordinals_1d4e6e98",
+      "lang": "de",
+      "category": "ordinals",
+      "text": "Schlagen Sie die 23. Seite auf.",
+      "entities": [
+        "23."
+      ],
+      "entitySpans": [
+        [
+          17,
+          20
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_percents_04ab46ca",
+      "sourceId": "sd_percents_04ab46ca",
+      "lang": "de",
+      "category": "percents",
+      "text": "Der Aktienkurs ist um 2 % gefallen.",
+      "entities": [
+        "2 %"
+      ],
+      "entitySpans": [
+        [
+          22,
+          25
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_percents_066d5690",
+      "sourceId": "sd_percents_066d5690",
+      "lang": "de",
+      "category": "percents",
+      "text": "Die CPU ist bei 100 %.",
+      "entities": [
+        "100 %"
+      ],
+      "entitySpans": [
+        [
+          16,
+          21
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_phones_0054885e",
+      "sourceId": "sd_phones_0054885e",
+      "lang": "de",
+      "category": "phones",
+      "text": "Die Praxis ist unter 0221 9604200 erreichbar.",
+      "entities": [
+        "0221 9604200"
+      ],
+      "entitySpans": [
+        [
+          21,
+          33
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_phones_0ba83b19",
+      "sourceId": "sd_phones_0ba83b19",
+      "lang": "de",
+      "category": "phones",
+      "text": "Die PIN ist 4471.",
+      "entities": [
+        "4471"
+      ],
+      "entitySpans": [
+        [
+          12,
+          16
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_plain_dates_00fef7f0",
+      "sourceId": "sd_plain_dates_00fef7f0",
+      "lang": "de",
+      "category": "plain_dates",
+      "text": "Der Kurs beginnt am Montag, 5. Januar.",
+      "entities": [
+        "5. Januar"
+      ],
+      "entitySpans": [
+        [
+          28,
+          37
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_plain_dates_20e9d40d",
+      "sourceId": "sd_plain_dates_20e9d40d",
+      "lang": "de",
+      "category": "plain_dates",
+      "text": "Die Besprechung ist am Dienstag, den 17.",
+      "entities": [
+        "17"
+      ],
+      "entitySpans": [
+        [
+          37,
+          39
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_quantities_0ff2d35d",
+      "sourceId": "sd_quantities_0ff2d35d",
+      "lang": "de",
+      "category": "quantities",
+      "text": "Das Hotel hat 120 Zimmer.",
+      "entities": [
+        "120"
+      ],
+      "entitySpans": [
+        [
+          14,
+          17
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_quantities_16bc82e7",
+      "sourceId": "sd_quantities_16bc82e7",
+      "lang": "de",
+      "category": "quantities",
+      "text": "Das Paket enthält 3 Hemden und 1 Jacke.",
+      "entities": [
+        "3",
+        "1"
+      ],
+      "entitySpans": [
+        [
+          18,
+          19
+        ],
+        [
+          31,
+          32
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_ranges_0868438c",
+      "sourceId": "sd_ranges_0868438c",
+      "lang": "de",
+      "category": "ranges",
+      "text": "Die Zahlen für 2019-2023 stehen in der zweiten Tabelle.",
+      "entities": [
+        "2019-2023"
+      ],
+      "entitySpans": [
+        [
+          15,
+          24
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_ranges_1626999b",
+      "sourceId": "sd_ranges_1626999b",
+      "lang": "de",
+      "category": "ranges",
+      "text": "Im PDF fehlen die Seiten 12-18.",
+      "entities": [
+        "12-18"
+      ],
+      "entitySpans": [
+        [
+          25,
+          30
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_short_replies_0f19f69b",
+      "sourceId": "sd_short_replies_0f19f69b",
+      "lang": "de",
+      "category": "short_replies",
+      "text": "Ja, v2.4.",
+      "entities": [
+        "v2.4"
+      ],
+      "entitySpans": [
+        [
+          4,
+          8
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_short_replies_1008d017",
+      "sourceId": "sd_short_replies_1008d017",
+      "lang": "de",
+      "category": "short_replies",
+      "text": "Code 7X-19.",
+      "entities": [
+        "7X-19"
+      ],
+      "entitySpans": [
+        [
+          5,
+          10
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_slashed_dates_03e693fe",
+      "sourceId": "sd_slashed_dates_03e693fe",
+      "lang": "de",
+      "category": "slashed_dates",
+      "text": "Das Ticket ist bis zum 30.06.2026 gültig.",
+      "entities": [
+        "30.06.2026"
+      ],
+      "entitySpans": [
+        [
+          23,
+          33
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_slashed_dates_0c937eaa",
+      "sourceId": "sd_slashed_dates_0c937eaa",
+      "lang": "de",
+      "category": "slashed_dates",
+      "text": "Versandt am 09.10.2026, Ankunft am 12.10.",
+      "entities": [
+        "09.10.2026",
+        "12.10"
+      ],
+      "entitySpans": [
+        [
+          12,
+          22
+        ],
+        [
+          35,
+          40
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_temperature_06b66219",
+      "sourceId": "sd_temperature_06b66219",
+      "lang": "de",
+      "category": "temperature",
+      "text": "Das Meer hat 16 °C, etwas kalt zum Schwimmen.",
+      "entities": [
+        "16 °C"
+      ],
+      "entitySpans": [
+        [
+          13,
+          18
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_temperature_09bbc89f",
+      "sourceId": "sd_temperature_09bbc89f",
+      "lang": "de",
+      "category": "temperature",
+      "text": "Das Thermostat ist auf 19,5 °C eingestellt.",
+      "entities": [
+        "19,5 °C"
+      ],
+      "entitySpans": [
+        [
+          23,
+          30
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_times_062d00ee",
+      "sourceId": "sd_times_062d00ee",
+      "lang": "de",
+      "category": "times",
+      "text": "Das Webinar ist um 17:00 Uhr MEZ.",
+      "entities": [
+        "17:00 Uhr"
+      ],
+      "entitySpans": [
+        [
+          19,
+          28
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_times_31cf13f0",
+      "sourceId": "sd_times_31cf13f0",
+      "lang": "de",
+      "category": "times",
+      "text": "Anstoß ist um 20:45 Uhr.",
+      "entities": [
+        "20:45 Uhr"
+      ],
+      "entitySpans": [
+        [
+          14,
+          23
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_units_0228fe47",
+      "sourceId": "sd_units_0228fe47",
+      "lang": "de",
+      "category": "units",
+      "text": "Der Raum ist 3,5 m mal 4,2 m groß.",
+      "entities": [
+        "3,5 m",
+        "4,2 m"
+      ],
+      "entitySpans": [
+        [
+          13,
+          18
+        ],
+        [
+          23,
+          28
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_units_082732d5",
+      "sourceId": "sd_units_082732d5",
+      "lang": "de",
+      "category": "units",
+      "text": "Die Flugstrecke beträgt 1.050 km.",
+      "entities": [
+        "1.050 km"
+      ],
+      "entitySpans": [
+        [
+          24,
+          32
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_versions_021b8b15",
+      "sourceId": "sd_versions_021b8b15",
+      "lang": "de",
+      "category": "versions",
+      "text": "Die Bibliothek ist von 0.9 auf 1.0 gewechselt.",
+      "entities": [
+        "0.9",
+        "1.0"
+      ],
+      "entitySpans": [
+        [
+          23,
+          26
+        ],
+        [
+          31,
+          34
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    },
+    {
+      "id": "ghs-de-sd_versions_1dc4402b",
+      "sourceId": "sd_versions_1dc4402b",
+      "lang": "de",
+      "category": "versions",
+      "text": "Patch 2.0.3 wird heute Nacht ausgerollt.",
+      "entities": [
+        "2.0.3"
+      ],
+      "entitySpans": [
+        [
+          6,
+          11
+        ]
+      ],
+      "license": "CC-BY-4.0 (hf-audio/gradium-hard-sentences-202610 / gradium/tts-hard-sentences-202610)"
+    }
+  ],
+  "companion8LangItems": [
+    {
+      "id": "cmp-zh-01",
+      "lang": "zh",
+      "category": "scientific_superscript",
+      "text": "现代实验已将等效原理验证至10⁻¹²的精度，相对误差低于0.05%。",
+      "entities": [
+        "10⁻¹²",
+        "0.05%"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-zh-02",
+      "lang": "zh",
+      "category": "roman_mixed",
+      "text": "请把 Basel III 和 Phase II 的合规报告在 14:30 前发给团队。",
+      "entities": [
+        "Basel III",
+        "Phase II",
+        "14:30"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-zh-03",
+      "lang": "zh",
+      "category": "latin_trailing_int",
+      "text": "中英混排测试：React 19 正式发布，iOS 18 用户请升级至 v3.10。",
+      "entities": [
+        "React 19",
+        "iOS 18",
+        "v3.10"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-zh-04",
+      "lang": "zh",
+      "category": "currency_date",
+      "text": "2026-12-24 结算金额为 ¥1,234.56，同比下降 15.5%，气温 -3.5°C。",
+      "entities": [
+        "2026-12-24",
+        "¥1,234.56",
+        "15.5%",
+        "-3.5°C"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ja-01",
+      "lang": "ja",
+      "category": "currency_date",
+      "text": "2026年12月24日の合計金額は¥1,234で、15%割引になります。",
+      "entities": [
+        "2026年12月24日",
+        "¥1,234",
+        "15%"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ja-02",
+      "lang": "ja",
+      "category": "time_platform",
+      "text": "次の新幹線は07:05に3番ホームから出発します。",
+      "entities": [
+        "07:05",
+        "3番"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ja-03",
+      "lang": "ja",
+      "category": "version_code",
+      "text": "バージョン3.10でログインの不具合が修正されました。",
+      "entities": [
+        "3.10"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ja-04",
+      "lang": "ja",
+      "category": "temperature_unit",
+      "text": "現在の気温は-3.5°Cで、荷物の重さは2.4 kgです。",
+      "entities": [
+        "-3.5°C",
+        "2.4 kg"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ko-01",
+      "lang": "ko",
+      "category": "currency_date",
+      "text": "2026년 12월 24일 결제 금액은 15,000원이며 15% 할인이 적용됩니다.",
+      "entities": [
+        "2026년 12월 24일",
+        "15,000원",
+        "15%"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ko-02",
+      "lang": "ko",
+      "category": "time_platform",
+      "text": "기차는 오전 07:05에 3번 승강장에서 출발합니다.",
+      "entities": [
+        "07:05",
+        "3번"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ko-03",
+      "lang": "ko",
+      "category": "version_code",
+      "text": "버전 3.10 업데이트에서 로그인 오류가 수정되었습니다.",
+      "entities": [
+        "3.10"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ko-04",
+      "lang": "ko",
+      "category": "temperature_unit",
+      "text": "현재 기온은 영하 3.5°C이고 소포 무게는 2.4 kg입니다.",
+      "entities": [
+        "3.5°C",
+        "2.4 kg"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-it-01",
+      "lang": "it",
+      "category": "year_percent",
+      "text": "Nel 2026 il sistema riduce la latenza del 50%.",
+      "entities": [
+        "2026",
+        "50%"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-it-02",
+      "lang": "it",
+      "category": "decimal_percent",
+      "text": "Lo sconto sale al 12,5% per ordini superiori a 45 euro.",
+      "entities": [
+        "12,5%",
+        "45"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-it-03",
+      "lang": "it",
+      "category": "units_kmh",
+      "text": "Il limite è di 90 km/h e la temperatura è 18 gradi.",
+      "entities": [
+        "90 km/h",
+        "18"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-it-04",
+      "lang": "it",
+      "category": "quantity_code",
+      "text": "Hai ordinato 3 articoli e 2 sono disponibili oggi.",
+      "entities": [
+        "3",
+        "2"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ru-01",
+      "lang": "ru",
+      "category": "prepositional_year_pct",
+      "text": "В 2026 году скорость обработки выросла на 40%.",
+      "entities": [
+        "2026",
+        "40%"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ru-02",
+      "lang": "ru",
+      "category": "percent_singular",
+      "text": "Скидка составляет 21% и действует до 15 дней.",
+      "entities": [
+        "21%",
+        "15"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ru-03",
+      "lang": "ru",
+      "category": "units_kmh",
+      "text": "Скорость поезда 120 km/h, платформа номер 3.",
+      "entities": [
+        "120 km/h",
+        "3"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ru-04",
+      "lang": "ru",
+      "category": "year_ordinal_gap",
+      "text": "В 2024 году компания выпустила 3 обновления и снизила задержку на 22%.",
+      "entities": [
+        "2024",
+        "3",
+        "22%"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ar-01",
+      "lang": "ar",
+      "category": "year_percent",
+      "text": "ارتفعت الكفاءة بنسبة 35% في عام 2026.",
+      "entities": [
+        "35%",
+        "2026"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ar-02",
+      "lang": "ar",
+      "category": "quantity_platform",
+      "text": "يغادر القطار السريع من الرصيف رقم 3 بعد 15 دقيقة.",
+      "entities": [
+        "3",
+        "15"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ar-03",
+      "lang": "ar",
+      "category": "percent_discount",
+      "text": "يبلغ الخصم اليوم 20% على جميع الطلبات الجديدة.",
+      "entities": [
+        "20%"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-ar-04",
+      "lang": "ar",
+      "category": "year_quantity",
+      "text": "تم إطلاق 4 ميزات جديدة في عام 2025.",
+      "entities": [
+        "4",
+        "2025"
+      ],
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cmp-th-01",
+      "lang": "th",
+      "category": "currency_percent",
+      "text": "ในปี 2026 ราคาแพ็กเกจลดลง 25% เหลือ 199 บาท",
+      "entities": [
+        "2026",
+        "25%",
+        "199 บาท"
+      ],
+      "license": "CC0-1.0",
+      "enginePolicy": "paradee-thai-only"
+    },
+    {
+      "id": "cmp-th-02",
+      "lang": "th",
+      "category": "platform_time",
+      "text": "รถไฟด่วนออกที่ชานชาลาหมายเลข 3 เวลา 07:05 น.",
+      "entities": [
+        "3",
+        "07:05"
+      ],
+      "license": "CC0-1.0",
+      "enginePolicy": "paradee-thai-only"
+    },
+    {
+      "id": "cmp-th-03",
+      "lang": "th",
+      "category": "quantity",
+      "text": "คุณสั่งสินค้าทั้งหมด 3 ชิ้น และมีในคลัง 2 ชิ้น",
+      "entities": [
+        "3",
+        "2"
+      ],
+      "license": "CC0-1.0",
+      "enginePolicy": "paradee-thai-only"
+    },
+    {
+      "id": "cmp-th-04",
+      "lang": "th",
+      "category": "temperature_unit",
+      "text": "พัสดุหนัก 2.4 กิโลกรัม และอุณหภูมิห้องอยู่ที่ 25 องศา",
+      "entities": [
+        "2.4",
+        "25"
+      ],
+      "license": "CC0-1.0",
+      "enginePolicy": "paradee-thai-only"
+    },
+    {
+      "id": "cmp-yue-01",
+      "lang": "yue",
+      "category": "currency_hk",
+      "text": "呢個方案而家只需 HK$198，平咗 25%。",
+      "entities": [
+        "HK$198",
+        "25%"
+      ],
+      "license": "CC0-1.0",
+      "enginePolicy": "pokka-q8-desktop-pro-optional"
+    },
+    {
+      "id": "cmp-yue-02",
+      "lang": "yue",
+      "category": "time_platform",
+      "text": "機場快綫喺 07:05 由 3 號月台開出。",
+      "entities": [
+        "07:05",
+        "3"
+      ],
+      "license": "CC0-1.0",
+      "enginePolicy": "pokka-q8-desktop-pro-optional"
+    },
+    {
+      "id": "cmp-yue-03",
+      "lang": "yue",
+      "category": "year_date",
+      "text": "2026-12-24 之前登記可以免費試用 14 日。",
+      "entities": [
+        "2026-12-24",
+        "14"
+      ],
+      "license": "CC0-1.0",
+      "enginePolicy": "pokka-q8-desktop-pro-optional"
+    },
+    {
+      "id": "cmp-yue-04",
+      "lang": "yue",
+      "category": "colloquial_d",
+      "text": "唔該講慢d，今日氣溫係 18°C，風速有 25km/h。",
+      "entities": [
+        "慢d",
+        "18°C",
+        "25km/h"
+      ],
+      "license": "CC0-1.0",
+      "enginePolicy": "pokka-q8-desktop-pro-optional"
+    }
+  ]
+}

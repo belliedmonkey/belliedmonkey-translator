@@ -30,21 +30,29 @@ struct TestPokkaTts {
         let enPronoun = MTPokkaTextNormalizer.normalize("I think I will upgrade to Version IV.", lang: "en")
         expect(enPronoun == "I think I will upgrade to Version four.", "English pronoun I must stay intact, got: \(enPronoun)")
 
-        // 3. 意 / 俄（含前置格年份）/ 阿 / 葡 数字与小数百分比离线展开（5/5 修复复验）
-        let itOut = MTPokkaTextNormalizer.normalize("Nel 2026 il sistema riduce la latenza del 50%.", lang: "it")
-        expect(itOut.contains("duemilaventisei") && itOut.contains("cinquanta per cento"), "Italian TN failed: \(itOut)")
+        // 3. 意 / 俄（含前置格年份）/ 阿 离线数字与百分比展开（pokka-core 1.0.5 仍未覆盖）；
+        //    同时校验 en/fr/es/pt/de 难句结构化标记原样透传给上游 Rust 1.0.5，避免双重展开或破坏千分位/日期。
+        let itOut = MTPokkaTextNormalizer.normalize("Nel 2026 il sistema riduce la latenza del 50% a 90 km/h.", lang: "it")
+        expect(itOut.contains("duemilaventisei") && itOut.contains("cinquanta per cento") && itOut.contains("km/h"), "Italian TN failed: \(itOut)")
 
-        let ruOut = MTPokkaTextNormalizer.normalize("В 2026 году скорость выросла на 40%.", lang: "ru")
-        expect(ruOut.contains("две тысячи двадцать шестом году") && ruOut.contains("сорок процентов"), "Russian prepositional year TN failed: \(ruOut)")
+        let ruOut = MTPokkaTextNormalizer.normalize("В 2026 году скорость выросла на 40% (120 km/h).", lang: "ru")
+        expect(ruOut.contains("две тысячи двадцать шестом году") && ruOut.contains("сорок процентов") && ruOut.contains("km/h"), "Russian prepositional year TN failed: \(ruOut)")
 
         let arOut = MTPokkaTextNormalizer.normalize("ارتفعت الكفاءة بنسبة 35% في عام 2026.", lang: "ar")
         expect(arOut.contains("خمسة وثلاثون بالمئة") && arOut.contains("ألفان وستة وعشرون"), "Arabic TN failed: \(arOut)")
 
-        let ptOut = MTPokkaTextNormalizer.normalize("O plano caiu de 29,99 para 19,99 em 2026 com 33%.", lang: "pt")
-        expect(ptOut.contains("vinte e nove vírgula noventa e nove")
-               && ptOut.contains("dezenove vírgula noventa e nove")
-               && ptOut.contains("dois mil e vinte e seis")
-               && ptOut.contains("trinta e três por cento"), "Portuguese TN failed: \(ptOut)")
+        let ptPassthrough = "O total é de R$ 1.234,56 em 14/03/2026 às 10:00 (v2.4.1, 33%)."
+        expectEq(MTPokkaTextNormalizer.normalize(ptPassthrough, lang: "pt"), ptPassthrough,
+                 "Portuguese structured text must pass through to pokka-core 1.0.5 untouched")
+        let frPassthrough = "La commande 48213907 coûte 12,50 € le 14/03 à -3,5 °C (15 m²)."
+        expectEq(MTPokkaTextNormalizer.normalize(frPassthrough, lang: "fr"), frPassthrough,
+                 "French structured text (incl. m²) must pass through to pokka-core 1.0.5 untouched")
+        let esPassthrough = "El pedido 48213907 vale 1.234,56 € el 14/03 (v3.10, 15 %)."
+        expectEq(MTPokkaTextNormalizer.normalize(esPassthrough, lang: "es"), esPassthrough,
+                 "Spanish structured text must pass through to pokka-core 1.0.5 untouched")
+        let dePassthrough = "Bestellung 48213907 am 14.03. für 1.234,56 € (+49 30 79460018)."
+        expectEq(MTPokkaTextNormalizer.normalize(dePassthrough, lang: "de"), dePassthrough,
+                 "German structured text must pass through to pokka-core 1.0.5 untouched")
 
         // 4. 规则 17(d) 中英混排整句直喂不变量（绝不按脚本边界拆出短词 PR / v3）
         let mixedSent = "请把 WebSocket 的 heartbeat 超时时间从 15 秒调整到 30 秒，并重新跑一次 CI 流水线。"
@@ -87,9 +95,28 @@ struct TestPokkaTts {
         expect(zhMixNum.contains("React 十九") && zhMixNum.contains("十的负十二次方"),
                "zh mixed Latin+integer must expand cleanly, got: \(zhMixNum)")
 
-        // 10. 显式卸载安全（含 malloc_zone_pressure_relief）
+        // 10. 全语种幂等性守卫（确保二次调用零双重展开）
+        let idempotencySamples: [(String, String)] = [
+            ("zh", "中英混排测试：React 19 与 Basel III 发布，精度达 10⁻¹²，误差 0.05%，2026-12-24。"),
+            ("en", "Version IV runs at 10⁻³ latency on 14/03/2026 for $1,234.56 (15% off, 12 m²)."),
+            ("fr", "La commande 48213907 coûte 12,50 € le 14/03 à -3,5 °C (15 m/s²)."),
+            ("es", "El total asciende a 1.234,56 € el 14/03/2026 (n.º 1, 3.er intento)."),
+            ("pt", "O total é R$ 4.999,50 em 01/01/2027 com 33% e 100º cliente."),
+            ("de", "Tel. +49 30 79460018, Preis 1.234,56 €, Version 2.4.1 am 14.03."),
+            ("it", "Nel 2026 lo sconto sale al 12,5% a 90 km/h con 3 articoli."),
+            ("ru", "В 2026 году скорость выросла на 40% (120 km/h, 3 обновления)."),
+            ("ar", "ارتفعت الكفاءة بنسبة 35% في عام 2026 مع 4 ميزات."),
+            ("yue", "請把 Phase II 同 10⁻⁶ 誤差發畀團隊，HK$198。"),
+        ]
+        for (lang, sample) in idempotencySamples {
+            let once = MTPokkaTextNormalizer.normalize(sample, lang: lang)
+            let twice = MTPokkaTextNormalizer.normalize(once, lang: lang)
+            expectEq(twice, once, "normalize must be idempotent for lang=\(lang)")
+        }
+
+        // 11. 显式卸载安全（含 malloc_zone_pressure_relief）
         MTPokkaTtsManager.shared.unload()
 
-        print("OK: all BEL-505 Pokka TTS native unit tests passed (10/10)")
+        print("OK: all BEL-505/BEL-520 Pokka TTS native unit tests passed (11/11)")
     }
 }

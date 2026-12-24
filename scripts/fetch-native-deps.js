@@ -22,15 +22,15 @@ const VENDOR = path.join(ROOT, 'app', 'native', 'vendor');
 const OS_FLOOR = require(path.join(ROOT, 'build', 'os-floor.config.js'));
 const SHERPA_VERSION = '1.13.8';
 const ORT_VERSION = '1.28.2';
-const POKKA_VERSION = '1.0.4-bel505';
+const POKKA_VERSION = '1.0.5-bel520';
 
-// BEL-505 Phase 2b：可选纯 Rust CPU+AMX 流式多语 TTS 静态 XCFramework（零 Metal / 含 pokka_synth_stream_ja）。
+// BEL-505/BEL-520：可选纯 Rust CPU+AMX 流式多语 TTS 静态 XCFramework（1.0.5 NORMALIZER_VERSION=5.0.2 / 零 Metal / 含 pokka_synth_stream_ja）。
 // 传 `--pokka`（或 `MT_FETCH_POKKA=1`）即可免装 Rust 工具链一键拉取并校验 SHA-256。
 const POKKA_ARTIFACT = {
   pkg: 'pokka-core',
   name: 'PokkaCore.xcframework',
   url: `https://github.com/belliedmonkey/belliedmonkey-translator/releases/download/device-models-3/PokkaCore-v${POKKA_VERSION}.xcframework.zip`,
-  sha256: '0a572229f4f2ea5f10ce72e4711751c1bc1f30e74231aefcf731c1675daa22a8',
+  sha256: '9b8b8ec4ba41c57e4746cf445d38b97f4e77231f0f8f0efb9ef149f88d7c17d8',
 };
 const POKKA_PACKAGE_SWIFT = `// swift-tools-version: 5.9
 // 由 scripts/fetch-native-deps.js --pokka 生成 —— 别手改。纯 Rust CPU+AMX PokkaCore 本地静态包（零 Metal）。
