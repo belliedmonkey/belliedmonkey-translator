@@ -5646,5 +5646,11 @@
   },
   "iap_err_verify": {
     "message": "未能完成入帳驗證。如已扣款，交易不會遺失，網路恢復後會自動重送驗單，也可稍後重試。"
+  },
+  "tts_pack_pokka_title": {
+    "message": "Pokka Mini · 11 語離線語音包"
+  },
+  "tts_pack_pokka_desc": {
+    "message": "Apache-2.0 純 CPU 串流多語離線神經語音，涵蓋中/英/日/韓及多門歐語/阿語，支援鎖屏續播。"
   }
 }

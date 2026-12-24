@@ -5645,5 +5645,11 @@
   },
   "iap_err_verify": {
     "message": "지금 크레딧을 확인할 수 없습니다. 결제되었다면 거래는 안전하며 연결 복구 시 자동으로 다시 확인됩니다."
+  },
+  "tts_pack_pokka_title": {
+    "message": "Pokka Mini · 11개 언어 오프라인 음성 팩"
+  },
+  "tts_pack_pokka_desc": {
+    "message": "Apache-2.0 CPU 전용 스트리밍 다국어 신경망 음성으로 한·중·영·일 및 유럽어·아랍어를 지원하며 잠금 화면 재생이 가능합니다."
   }
 }

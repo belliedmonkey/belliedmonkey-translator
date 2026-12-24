@@ -1234,12 +1234,12 @@ export function bootShell() {
   function packSurfaceNow() {
     return packsManage ? 'settings_packs' : 'first_run_packs';
   }
-  // 朗读包的实际下载单元：中英共用一行（一个包），泰语一行。locale 用短码，共享包写 zh-en。
+  // 朗读包的实际下载单元：11 语 Pokka Mini 共用一行（一个包 + 按需日语词典），泰语一行。共享包沿用冻结遥测 id（tts_zh_en / zh-en）。
   function ttsUnitDefs(s) {
     const langs = firstRunLocales(s).map((x) => FirstRun.baseCode(x));
     const units = [];
-    const kokoro = langs.filter((c) => c === 'zh' || c === 'en');
-    if (kokoro.length) units.push({ pack_id: 'tts_zh_en', locale: 'zh-en', langs: kokoro });
+    const shared = langs.filter((c) => FirstRun.POKKA_CORE_LANGS.indexOf(c) >= 0);
+    if (shared.length) units.push({ pack_id: 'tts_zh_en', locale: 'zh-en', langs: shared });
     if (langs.indexOf('th') >= 0) units.push({ pack_id: 'tts_th', locale: 'th', langs: ['th'] });
     return units;
   }
@@ -1712,11 +1712,22 @@ export function bootShell() {
     const out = { kokoro: 0, thai: 0, base: 0 };
     try {
       if (typeof mtDeviceTtsModelsFor === 'function') {
+        const needJa = packLangs.indexOf('ja') >= 0;
+        const sharedSeen = new Set();
+        let sharedTotal = 0;
         for (const m of mtDeviceTtsModelsFor(flavorNow())) {
-          const sz = (m.files || []).reduce((n, f) => n + (Number(f.size) || 0), 0);
-          if (m.lang === 'th') out.thai += sz;
-          else if (m.lang === 'zh' || m.lang === 'en') out.kokoro = Math.max(out.kokoro, sz);
+          if (m.lang === 'th') {
+            out.thai += (m.files || []).reduce((n, f) => n + (Number(f.size) || 0), 0);
+          } else if (m.lang === 'zh' || m.lang === 'en' || (needJa && m.lang === 'ja')) {
+            for (const f of (m.files || [])) {
+              const key = String(f.path || f.sha256 || '');
+              if (key && sharedSeen.has(key)) continue;
+              if (key) sharedSeen.add(key);
+              sharedTotal += Number(f.size) || 0;
+            }
+          }
         }
+        out.kokoro = sharedTotal;
       }
       const lid = lidSpec();
       if (lid) out.base += (lid.files || []).reduce((n, f) => n + (Number(f.size) || 0), 0);
@@ -1731,7 +1742,8 @@ export function bootShell() {
     // 已经在设备上的不计进「还要下」。勾选一变，这一数就跟着变。
     if (!(packLidReady && packVadReady)) n += sz.base;
     const kokoroOn = FirstRun.kokoroChecked(packLangs, packKokoroOn);
-    const kokoroInstalled = packTtsReady && packTtsProbeLangs.some((c) => c === 'zh' || c === 'en');
+    const sharedSel = packLangs.filter((c) => FirstRun.POKKA_CORE_LANGS.indexOf(c) >= 0);
+    const kokoroInstalled = packTtsReady && sharedSel.length > 0 && sharedSel.every((c) => packTtsProbeLangs.indexOf(c) >= 0);
     if (kokoroOn && !kokoroInstalled) n += sz.kokoro;
     const thaiInstalled = packTtsReady && packTtsProbeLangs.indexOf('th') >= 0;
     if (packThaiTts && packLangs.indexOf('th') >= 0 && !thaiInstalled) n += sz.thai;
@@ -1922,8 +1934,9 @@ export function bootShell() {
       try {
         const kokoroOn = FirstRun.kokoroChecked(packLangs, packKokoroOn);
         if (packTtsReady && kokoroOn) {
-          if (packLangs.indexOf('zh') >= 0) speakNames.push(endonym('zh'));
-          if (packLangs.indexOf('en') >= 0) speakNames.push(endonym('en'));
+          for (const c of packLangs) {
+            if (FirstRun.POKKA_CORE_LANGS.indexOf(c) >= 0) speakNames.push(endonym(c));
+          }
         }
         if (packTtsReady && packThaiTts && packLangs.indexOf('th') >= 0 && packTtsProbeLangs.indexOf('th') >= 0) {
           speakNames.push(endonym('th'));
@@ -2178,13 +2191,14 @@ export function bootShell() {
     detailBody.className = 'packs-details-body';
     const sizes = packByteSizes();
     const kokoroOn = FirstRun.kokoroChecked(packLangs, packKokoroOn);
-    const kokoroLangs = packLangs.filter((c) => c === 'zh' || c === 'en');
+    const sharedLangs = packLangs.filter((c) => FirstRun.POKKA_CORE_LANGS.indexOf(c) >= 0);
+    const hasCoreInCatalog = FirstRun.POKKA_CORE_LANGS.some((c) => !!byCode[c]);
     const appendDetail = (row) => { detailBody.appendChild(row); };
-    if (byCode.zh || byCode.en) {
-      const label = kokoroLangs.length ? kokoroLangs.map(endonym).join(' + ') : [endonym('zh'), endonym('en')].join(' + ');
+    if (hasCoreInCatalog) {
+      const label = sharedLangs.length ? sharedLangs.map(endonym).join(' + ') : [endonym('zh'), endonym('en')].join(' + ');
       appendDetail(makeRow({
         id: 'tts-zh-en', kind: 'tts', name: t('firstrun_packs_tts_shared', '朗读 · {langs}').replace('{langs}', label),
-        checked: kokoroOn, disabled: locked || kokoroLangs.length === 0,
+        checked: kokoroOn, disabled: locked || sharedLangs.length === 0,
         dim: dlPhase && !kokoroOn,
         sub: dlPhase ? '' : (t('firstrun_packs_tts_shared_note', '默认不勾（苹果系统语音已开箱即用）；勾选后下载离线神经语音包')
           + ' · ' + t('firstrun_packs_optional', '约 {size} · 可选').replace('{size}', mbLabel(sizes.kokoro))),
@@ -2233,7 +2247,7 @@ export function bootShell() {
       if (packLangs.indexOf(code) < 0) packLangs.push(code);
     } else {
       packLangs = packLangs.filter((c) => c !== code);
-      if (packLangs.indexOf('zh') < 0 && packLangs.indexOf('en') < 0) packKokoroOn = false;
+      if (!packLangs.some((c) => FirstRun.POKKA_CORE_LANGS.indexOf(c) >= 0)) packKokoroOn = false;
       if (code === 'th') packThaiTts = false;
     }
     persistSelection();

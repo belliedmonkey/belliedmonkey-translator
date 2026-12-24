@@ -17,8 +17,11 @@ export const READY_INPUTS = ['loggedIn', 'engine', 'asrPack', 'ttsPack', 'basePa
 /** 首启语言列表默认展开的四门（其余收进「其他 N 种语言」）。 */
 export const PINNED_LANGS = ['zh', 'en', 'th', 'ja'];
 
-/** 中英共用的那一个朗读包覆盖的两门。 */
+/** 中英共用的回退朗读包覆盖的两门（兼容既有测试引用）。 */
 export const KOKORO_LANGS = ['zh', 'en'];
+
+/** BEL-518：默认多语离线朗读包（Pokka Mini）覆盖的 11 门核心语种（泰语独立走 Paradee-Thai）。 */
+export const POKKA_CORE_LANGS = ['zh', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'ar'];
 
 /** 首启场景分流可选目标（BEL-441 方案 B：场景先导；flavor 无关）。 */
 export const INTENT_GOALS = ['read', 'listen'];
@@ -65,10 +68,10 @@ export function defaultLangSelection(systemLang) {
   return out;
 }
 
-/** BEL-471 v2：苹果系统语音开箱即用，首启默认 0 MB 强制下载离线朗读包；仅在勾了中文或 English 且显式勾选（override === true）时才带上。 */
+/** BEL-471 v2 / BEL-518：苹果系统语音开箱即用，首启默认 0 MB 强制下载离线朗读包；仅在勾了 11 门核心语种之一且显式勾选（override === true）时才带上多语离线朗读包（Pokka Mini）。 */
 export function kokoroChecked(selectedLangs, kokoroOverride) {
   const sel = (selectedLangs || []).map(baseCode);
-  const has = sel.indexOf('zh') >= 0 || sel.indexOf('en') >= 0;
+  const has = sel.some((c) => POKKA_CORE_LANGS.indexOf(c) >= 0);
   if (!has) return false;
   return kokoroOverride === true;
 }
@@ -81,8 +84,9 @@ export function ttsLangsFor(selectedLangs, thaiTts, kokoroOverride) {
   const sel = (selectedLangs || []).map(baseCode);
   const out = [];
   if (kokoroChecked(sel, kokoroOverride)) {
-    if (sel.indexOf('zh') >= 0) out.push('zh');
-    if (sel.indexOf('en') >= 0) out.push('en');
+    for (const c of sel) {
+      if (POKKA_CORE_LANGS.indexOf(c) >= 0 && out.indexOf(c) < 0) out.push(c);
+    }
   }
   if (thaiTts && sel.indexOf('th') >= 0 && out.indexOf('th') < 0) out.push('th');
   return out;
@@ -118,10 +122,10 @@ export function readiness(assets, need) {
     const code = baseCode(lang);
     if (code && ttsLangs.indexOf(code) < 0) ttsLangs.push(code);
   }
-  const kokoro = ttsLangs.filter((c) => c === 'zh' || c === 'en');
-  if (kokoro.length) {
-    const ready = kokoro.every((c) => !!ttsMap[c]);
-    items.push({ id: 'tts:zh-en', kind: 'tts', langs: kokoro.slice(), ready, pending: !ready });
+  const shared = ttsLangs.filter((c) => POKKA_CORE_LANGS.indexOf(c) >= 0);
+  if (shared.length) {
+    const ready = shared.every((c) => !!ttsMap[c]);
+    items.push({ id: 'tts:zh-en', kind: 'tts', langs: shared.slice(), ready, pending: !ready });
   }
   if (ttsLangs.indexOf('th') >= 0) {
     const ready = !!ttsMap.th;

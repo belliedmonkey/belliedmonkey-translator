@@ -5645,5 +5645,11 @@
   },
   "iap_err_verify": {
     "message": "No se pudo verificar el crédito ahora. Si hubo cargo, la transacción sigue segura y se reintentará automáticamente."
+  },
+  "tts_pack_pokka_title": {
+    "message": "Pokka Mini · Paquete sin conexión de 11 idiomas"
+  },
+  "tts_pack_pokka_desc": {
+    "message": "Voz neuronal Apache-2.0 en streaming solo por CPU para 11 idiomas principales (chino, inglés, japonés, español, árabe y más), compatible con pantalla bloqueada."
   }
 }

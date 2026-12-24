@@ -75,7 +75,8 @@ describe('模型下载地址不得明文进包（硬编码禁令 & BEL-433 双�
     const ttsGlobal = M.mtDeviceTtsModelsFor('global');
     for (const m of ttsGlobal) {
       for (const f of m.files) {
-        eq(f.url, RELAY_GLOBAL + f.path, `global TTS ${f.path} 应走 api.belliedmonkey.cc`);
+        const expectName = f.path === 'ja.ucd' ? 'pokka-ja-ucd-bsd3-bel505-v1.ucd' : f.path;
+        eq(f.url, RELAY_GLOBAL + expectName, `global TTS ${f.path} 应走 api.belliedmonkey.cc`);
       }
     }
     const lidGlobal = M.mtDeviceLidModelsFor('global').files[0];

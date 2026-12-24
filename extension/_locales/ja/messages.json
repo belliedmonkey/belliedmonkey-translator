@@ -5645,5 +5645,11 @@
   },
   "iap_err_verify": {
     "message": "現在クレジットの検証を完了できませんでした。課金済みの場合も取引は失われず、通信回復後に自動で再試行されます。"
+  },
+  "tts_pack_pokka_title": {
+    "message": "Pokka Mini · 11言語オフライン音声パック"
+  },
+  "tts_pack_pokka_desc": {
+    "message": "Apache-2.0 純CPUストリーミング多言語ニューラル音声。日中英韓・欧州言語・アラビア語に対応し、ロック画面再生も可能です。"
   }
 }

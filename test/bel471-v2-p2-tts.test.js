@@ -35,11 +35,12 @@ const P2_LOCALE_KEYS = [
   'tts_pack_preview_btn',
 ];
 
-describe('BEL-471 v2 Phase 2 — 模型清单、双域中继与防误下大包门禁', () => {
-  test('★ Kokoro K4b 精简包（65,464,127 B · voices_7spk.bin · lexicon_zh_en.bin）双域 url/urlAlt 完备且 china 无 .cc', () => {
-    const zhG = CFG.mtDeviceTtsModelsFor('global').find((m) => m.lang === 'zh');
-    const enC = CFG.mtDeviceTtsModelsFor('china').find((m) => m.lang === 'en');
+describe('BEL-471 v2 Phase 2 / BEL-518 — 模型清单、双域中继与防误下大包门禁', () => {
+  test('★ Kokoro K4b 精简回退包（65,464,127 B · voices_7spk.bin · lexicon_zh_en.bin）双域 url/urlAlt 完备且 china 无 .cc', () => {
+    const zhG = CFG.mtDeviceTtsKokoroModelsFor('global').find((m) => m.lang === 'zh');
+    const enC = CFG.mtDeviceTtsKokoroModelsFor('china').find((m) => m.lang === 'en');
     ok(zhG && enC);
+    eq(zhG.optional, true);
     eq(zhG.files[0].path, 'kokoro-zh-en-k4b-bel471-v1.zip');
     eq(zhG.files[0].size, 65464127);
     eq(zhG.files[0].sha256, 'cb4db3d11b5a494667919c83eee493cf0ff2ee987f69e93851ed0109d475b9c3');
@@ -54,9 +55,9 @@ describe('BEL-471 v2 Phase 2 — 模型清单、双域中继与防误下大包�
     ok(!enC.files[0].urlAlt.includes('belliedmonkey.cc'));
   });
 
-  test('★ 6 门欧语 Piper 1.5（de/fr/es/it/pt/ru）与 Mac 旗舰 Qwen3-TTS 0.6B 均为 optional:true 且不污染默认清单', () => {
+  test('★ 默认核心 12 语（th Paradee + 11 语 Pokka）不含可选大包；Kokoro 回退 + 6 欧语 Piper + Mac 旗舰 Qwen3 均为 optional:true', () => {
     const core = CFG.mtDeviceTtsModelsFor('global');
-    eq(core.length, 3, '默认清单只能含 th + zh + en 三条核心轻量包');
+    eq(core.length, 12, '默认清单含 th Paradee-Thai + 11 语 Pokka Mini');
     ok(core.every((m) => !m.optional));
 
     const euG = CFG.mtDeviceTtsEuModelsFor('global');
@@ -91,7 +92,7 @@ describe('BEL-471 v2 Phase 2 — 模型清单、双域中继与防误下大包�
     ok(!qwC.files[0].url.includes('belliedmonkey.cc'));
 
     const all = CFG.mtDeviceTtsAllModelsFor('global');
-    eq(all.length, 10, '全量清单 = 3 核心 + 6 欧语 + 1 Mac 旗舰');
+    eq(all.length, 21, '全量清单 = 12 核心（Paradee + 11 Pokka）+ 2 Kokoro 回退 + 6 欧语 + 1 Mac 旗舰');
   });
 });
 

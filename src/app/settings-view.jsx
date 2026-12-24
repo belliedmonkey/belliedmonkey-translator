@@ -1166,7 +1166,7 @@ export default function SettingsView() {
     try {
       LearnTTS.configure(Object.assign({}, prevCfg, {
         engineId: 'device',
-        preferredPack: isFlagship ? packDir : '',
+        preferredPack: packDir,
         flagshipVoice: voice,
       }));
       const r = await LearnTTS.speak(sampleText, sampleLang);
@@ -1187,10 +1187,10 @@ export default function SettingsView() {
       }
     } finally {
       if (LearnTTS.config && LearnTTS.config.engineId === 'device'
-          && LearnTTS.config.preferredPack === (isFlagship ? packDir : '')
+          && LearnTTS.config.preferredPack === packDir
           && prevCfg.engineId !== 'device') {
         LearnTTS.configure(prevCfg);
-      } else if (prevCfg.engineId === 'device' && prevCfg.preferredPack !== (isFlagship ? packDir : '')) {
+      } else if (prevCfg.engineId === 'device' && prevCfg.preferredPack !== packDir) {
         LearnTTS.configure(Object.assign({}, LearnTTS.config, { preferredPack: prevCfg.preferredPack }));
       }
       if (ttsPreviewSeqRef.current === seq) {
@@ -3237,7 +3237,8 @@ export default function SettingsView() {
           const isAppleActive = ttsEngineId === 'browser';
           const isDeviceActive = ttsEngineId === 'device';
           const isFlagshipActive = isDeviceActive && ttsPreferredPack === 'qwen3-tts-06b';
-          const isLightDeviceActive = isDeviceActive && ttsPreferredPack !== 'qwen3-tts-06b';
+          const isKokoroFallbackActive = isDeviceActive && ttsPreferredPack === 'kokoro-zh-en';
+          const isLightDeviceActive = isDeviceActive && !isFlagshipActive;
           const packMap = {};
           for (const p of (ttsInstalledPacks || [])) {
             if (p && p.dir) packMap[p.dir] = p;
@@ -3246,8 +3247,18 @@ export default function SettingsView() {
             ? mtDeviceTtsAllModelsFor(Registry.flavor())
             : ((typeof mtDeviceTtsModelsFor === 'function') ? mtDeviceTtsModelsFor(Registry.flavor()) : []);
           const manifestSize = (dir) => {
-            const m = allManifestModels.find((x) => x && x.dir === dir);
-            return m ? (m.files || []).reduce((n, f) => n + (Number(f.size) || 0), 0) : 0;
+            const seen = new Set();
+            let total = 0;
+            for (const x of allManifestModels) {
+              if (!x || x.dir !== dir) continue;
+              for (const f of (x.files || [])) {
+                const k = String(f.path || f.sha256 || '');
+                if (k && seen.has(k)) continue;
+                if (k) seen.add(k);
+                total += Number(f.size) || 0;
+              }
+            }
+            return total;
           };
           const flagshipManifest = (typeof mtMacFlagshipTtsFor === 'function')
             ? mtMacFlagshipTtsFor(Registry.flavor()) : null;
@@ -3274,11 +3285,12 @@ export default function SettingsView() {
           };
           const neuralPacks = [
             {
-              dir: 'kokoro-zh-en',
-              langs: ['zh', 'en'],
-              title: t('tts_pack_kokoro_title', 'Kokoro · 中英双语离线包'),
-              desc: t('tts_pack_kokoro_desc', 'Apache-2.0 轻量离线模型，断网可用；已集成系统词边界切分修复多音字。'),
-              estBytes: manifestSize('kokoro-zh-en') || 65464127,
+              dir: 'pokka-mini-web',
+              langs: ['zh', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'ar'],
+              title: t('tts_pack_pokka_title', 'Pokka Mini · 11 语离线语音包'),
+              desc: t('tts_pack_pokka_desc', 'Apache-2.0 纯 CPU 流式多语离线神经语音，覆盖中/英/日/韩及多门欧语/阿语，支持锁屏续播。'),
+              estBytes: manifestSize('pokka-mini-web') || 143609762,
+              preferredOnUse: '',
             },
             {
               dir: 'paradee-thai',
@@ -3286,6 +3298,15 @@ export default function SettingsView() {
               title: t('tts_pack_paradee_title', 'Paradee · 泰语离线包'),
               desc: t('tts_pack_paradee_desc', 'Apache-2.0 轻量泰语离线模型，零延迟高自然度泰语朗读。'),
               estBytes: manifestSize('paradee-thai') || 7868020,
+              preferredOnUse: '',
+            },
+            {
+              dir: 'kokoro-zh-en',
+              langs: ['zh', 'en'],
+              title: t('tts_pack_kokoro_title', 'Kokoro · 中英双语离线包'),
+              desc: t('tts_pack_kokoro_desc', 'Apache-2.0 轻量离线模型，断网可用；已集成系统词边界切分修复多音字。'),
+              estBytes: manifestSize('kokoro-zh-en') || 65464127,
+              preferredOnUse: 'kokoro-zh-en',
             },
           ];
           const euModels = (typeof mtDeviceTtsEuModelsFor === 'function')
@@ -3298,6 +3319,7 @@ export default function SettingsView() {
             estBytes: (m.files || []).reduce((n, f) => n + (Number(f.size) || 0), 0) || 22300000,
           }));
           const euInstalledCount = euPacks.filter((p) => !!(packMap[p.dir] && packMap[p.dir].installed)).length;
+          const pokkaInstalled = !!(packMap['pokka-mini-web'] && packMap['pokka-mini-web'].installed);
           const renderPackCard = (p) => {
             const info = packMap[p.dir];
             const installed = !!(info && info.installed);
@@ -3306,7 +3328,14 @@ export default function SettingsView() {
             const downloading = busy && ttsCardBusyKind === 'download';
             const deleting = busy && ttsCardBusyKind === 'delete';
             const previewing = ttsPreviewPack === p.dir;
-            const activeCard = installed && isLightDeviceActive;
+            const activeCard = installed && isLightDeviceActive && (
+              p.dir === 'kokoro-zh-en'
+                ? (isKokoroFallbackActive || !pokkaInstalled)
+                : p.dir === 'pokka-mini-web'
+                  ? !isKokoroFallbackActive
+                  : true
+            );
+            const targetPreferred = p.preferredOnUse !== undefined ? p.preferredOnUse : '';
             return (
               <div key={p.dir} className={'asr-pack-card tts-pack-card' + (installed ? ' installed' : '') + (activeCard ? ' is-active-pack' : '')} id={'tts-pack-' + p.dir}>
                 <div className="asr-pack-head">
@@ -3335,9 +3364,9 @@ export default function SettingsView() {
                 <div className="asr-pack-acts tts-pack-acts">
                   {installed ? (
                     <>
-                      {!isLightDeviceActive ? (
+                      {!activeCard ? (
                         <button type="button" className="secondary asr-pack-btn" id={'tts-pack-use-' + p.dir}
-                          disabled={!!ttsCardBusyPack || !!ttsPreviewPack} onClick={() => switchTtsEngineQuick('device', '')}>
+                          disabled={!!ttsCardBusyPack || !!ttsPreviewPack} onClick={() => switchTtsEngineQuick('device', targetPreferred)}>
                           {t('tts_pack_use_btn', '设为当前语音')}
                         </button>
                       ) : null}
