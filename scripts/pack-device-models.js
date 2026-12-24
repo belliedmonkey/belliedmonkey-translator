@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// 把一个离线朗读模型目录打成 App 能下载的 zip，并打印 extension/learn/device-models.config.js 要的那一行
-// （sha256 / size）。模型不进仓库、不进包：托管在 GitHub Release（全球）与 belliedmonkey.com（中国版）。
+// 把一个离线朗读模型目录打成 App 能下载的 zip，并打印 app/device-models.config.js 要的那一行
+// （sha256 / size）。模型不进仓库、不进包：经自家中继（api.belliedmonkey.cc / .com）分发。
 //
-//   node scripts/pack-device-models.js piper-zh <模型目录> <model.onnx 文件名>
-//   node scripts/pack-device-models.js piper-en <模型目录> <model.onnx 文件名>
+//   node scripts/pack-device-models.js kokoro-zh-en-k4b <模型目录> <model.int8.onnx>
+//   node scripts/pack-device-models.js paradee-thai <模型目录> <model.int8.onnx>
 //
-// zip 里只放三样：模型、tokens.txt、espeak-ng-data/（sherpa-onnx 的 vits 需要的全部）。
-// 布局扁平（不带顶层目录），App 解到 Application Support/mt-speech/<dir>/ 下。
+// BEL-525 零 GPL/espeak 纪律：禁止打包任何 espeak-ng 数据目录。
+// 现行离线 TTS 均走零 espeak 后端：Pokka Mini（Rust CPU+AMX）、Paradee-Thai（ORT）与
+// Kokoro K4b（ORT + 零堆 mmap BML1 词典）。布局扁平，App 解到 Application Support/mt-speech/<dir>/。
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -14,27 +15,40 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
 const [name, srcDir, modelFile] = process.argv.slice(2);
-if (!name || !srcDir || !modelFile) { console.error('usage: pack-device-models.js <name> <dir> <model.onnx>'); process.exit(1); }
+if (!name || !srcDir || !modelFile) {
+  console.error('usage: pack-device-models.js <name> <dir> <model.onnx>');
+  process.exit(1);
+}
+
+const FORBIDDEN_GPL_ENTRY_RE = /^espeak[-_]ng/i;
+function assertNoGplAssets(dir) {
+  for (const entry of fs.readdirSync(dir)) {
+    if (FORBIDDEN_GPL_ENTRY_RE.test(entry)) {
+      console.error(`✗ 拒绝打包 GPL-3.0 资产：${entry}（BEL-525 零 espeak 门禁）`);
+      process.exit(1);
+    }
+  }
+}
+
+assertNoGplAssets(srcDir);
+
 const OUT = path.join(__dirname, '..', '.local', 'device-models');
 fs.mkdirSync(OUT, { recursive: true });
 const zip = path.join(OUT, name + '.zip');
 
-// Kokoro 多语包不是 vits 那三样：模型 + voices.bin + 三本词典 + 中文三个 fst + jieba dict/ +
-// espeak-ng-data/。**全部打进去** —— 少一样在设备上就是「装好了但念不出来」，
-// 而那种失败在真机上只表现为「某个语言不出声」，不报错（2026-10-03 接入时定）。
-const KOKORO = [
-  modelFile, 'voices.bin', 'tokens.txt',
-  'lexicon-gb-en.txt', 'lexicon-us-en.txt', 'lexicon-zh.txt',
-  'date-zh.fst', 'number-zh.fst', 'phone-zh.fst',
-  'dict', 'espeak-ng-data', 'LICENSE',
-];
+// Kokoro K4b 精简包（BEL-471 v2 / BEL-518）：零 espeak、零 jieba dict，仅含量化权重 + 7 声线 + BML1 词典。
+const KOKORO_K4B = [modelFile, 'voices_7spk.bin', 'tokens.txt', 'lexicon_zh_en.bin'];
+// Paradee-Thai（BEL-414）：Apache-2.0 权重 + config.json + FastThaiG2P 62k 词典。
+const PARADEE = [modelFile, 'config.json', 'thai-lexicon.tsv'];
+
 const isKokoro = /^kokoro/.test(name);
-// MMS-TTS（facebook/mms-tts-*，VITS 形状）：只有 model.onnx + tokens.txt，
-// **没有 espeak-ng-data**（Python 实测 data_dir 传空即可正常合成泰语，2026-10-04）。
-const isMms = /^vits-mms/.test(name);
-const want = isKokoro ? KOKORO : isMms ? [modelFile, 'tokens.txt'] : [modelFile, 'tokens.txt', 'espeak-ng-data'];
+const isParadee = /^paradee/.test(name);
+const want = isKokoro ? KOKORO_K4B : isParadee ? PARADEE : [modelFile, 'tokens.txt'];
 for (const f of want) {
-  if (!fs.existsSync(path.join(srcDir, f))) { console.error('✗ 缺 ' + f); process.exit(1); }
+  if (!fs.existsSync(path.join(srcDir, f))) {
+    console.error('✗ 缺 ' + f);
+    process.exit(1);
+  }
 }
 fs.rmSync(zip, { force: true });
 // -X 去掉 macOS 的扩展属性；-r 递归；在源目录里打，路径才是扁平的
@@ -42,10 +56,21 @@ execFileSync('zip', ['-q', '-r', '-X', zip, ...want], { cwd: srcDir, stdio: 'inh
 const buf = fs.readFileSync(zip);
 const sha = crypto.createHash('sha256').update(buf).digest('hex');
 const row = {
-  file: name + '.zip', size: buf.length, sha256: sha,
-  type: isKokoro ? 'kokoro' : 'vits',
-  model: modelFile, tokens: 'tokens.txt', dataDir: isMms ? '' : 'espeak-ng-data',
+  file: name + '.zip',
+  size: buf.length,
+  sha256: sha,
+  type: isKokoro ? 'kokoro' : isParadee ? 'paradee' : 'vits',
+  model: modelFile,
+  tokens: isParadee ? 'config.json' : 'tokens.txt',
+  dataDir: '',
 };
-if (isKokoro) { row.voices = 'voices.bin'; row.dictDir = 'dict'; row.lexicon = 'lexicon-us-en.txt,lexicon-zh.txt'; }
+if (isKokoro) {
+  row.voices = 'voices_7spk.bin';
+  row.dictDir = '';
+  row.lexicon = 'lexicon_zh_en.bin';
+}
+if (isParadee) {
+  row.lexicon = 'thai-lexicon.tsv';
+}
 console.log(JSON.stringify(row, null, 2));
 console.log('→ ' + path.relative(process.cwd(), zip));
