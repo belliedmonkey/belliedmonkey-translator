@@ -13,6 +13,7 @@
 // 零裸 hex：全部颜色通过 Organic 共享 CSS 变量。
 
 import { cardFor, officialCard, leftUsd, fresh } from './grant.js';
+import Registry from '../lib/registry.js';
 
 export function GrantCard({
   t: tProp,
@@ -22,6 +23,7 @@ export function GrantCard({
   busy = false,
   flavor,
   keyUrl,
+  hostedOnly: hostedOnlyProp,
   withDetailLink = false,
   onDetail,
   onAction,
@@ -35,9 +37,12 @@ export function GrantCard({
   hidden,
 }) {
   const t = tProp || ((k, fb) => fb);
+  const reg = typeof Registry !== 'undefined' && Registry ? Registry : null;
+  const hostedOnly = hostedOnlyProp !== undefined ? !!hostedOnlyProp : !!(reg && reg.hostedOnly && reg.hostedOnly());
+  const isAppHost = !!(reg && reg.host && reg.host() === 'app');
   const card = givenCard !== undefined
     ? givenCard
-    : (cardFor(status, { t, balance }) || officialCard({ t, flavor, keyUrl }));
+    : (cardFor(status, { t, balance, hostedOnly }) || officialCard({ t, flavor, keyUrl }));
   const bal = balance || null;
   const rawLeft = leftUsd(bal);
   const left = rawLeft != null
@@ -54,19 +59,22 @@ export function GrantCard({
   const showLinks = !!(card && (!withDetailLink || isExhausted || !showProgress));
 
   // 进度卡（active / low / exhausted）在展开面或用尽态给出 byo + community 双出口；
-  // 非进度卡（none / signed_out / unclaimed / replaced / unavailable / 中国版 officialCard）
-  // 严格按 card.links 渲染（含真 <a href> 外链）。
+  // BEL-519 国际版 App Store 托管模式（hostedOnly）彻底过滤 byo 出口。
   let links = [];
   if (showLinks) {
     if (showProgress) {
-      links = [
-        { id: 'byo', text: t('grant_byo', '用自己的 key') },
-        { id: 'community', text: t('settings_quota_community', '加入社群') },
-      ];
+      links = hostedOnly
+        ? [{ id: 'community', text: t('settings_quota_community', '加入社群') }]
+        : [
+            { id: 'byo', text: t('grant_byo', '用自己的 key') },
+            { id: 'community', text: t('settings_quota_community', '加入社群') },
+          ];
     } else if (Array.isArray(card.links)) {
-      links = card.links.map((l) => (l.id === 'community'
-        ? Object.assign({}, l, { text: t('settings_quota_community', '加入社群') })
-        : l));
+      links = card.links
+        .filter((l) => !(hostedOnly && l && l.id === 'byo'))
+        .map((l) => (l.id === 'community'
+          ? Object.assign({}, l, { text: t('settings_quota_community', '加入社群') })
+          : l));
     }
   }
 
@@ -95,7 +103,13 @@ export function GrantCard({
                 </button>
               </>
             ) : isExhausted ? (
-              <span>{t('grant_body_exhausted_short', '免费额度已用完。填入自己的 API Key 即可继续。')}</span>
+              <span>
+                {hostedOnly
+                  ? (isAppHost
+                    ? t('grant_body_exhausted_hosted', '托管额度已用完。通过 App Store 购买一次性加油包即可继续使用，永不自动续费。')
+                    : t('grant_body_exhausted_hosted_ext', '托管额度已用完。请打开大肚猴翻译 App，前往「设置 → 翻译与额度」通过 App Store 购买一次性加油包续充。'))
+                  : t('grant_body_exhausted_short', '免费额度已用完。填入自己的 API Key 即可继续。')}
+              </span>
             ) : (
               <span>
                 {t('settings_quota_left_once', '剩余 {left} · 每账号一次性额度')
@@ -116,7 +130,9 @@ export function GrantCard({
                 {t('iap_open_sheet_cta', '通过 App Store 续充托管额度')}
               </button>
             </div>
-          ) : null}
+          ) : (hostedOnly && !isAppHost ? (
+            <p className="settings-quota-note">{t('ext_hosted_topup_hint', '需要更多额度？请打开大肚猴翻译 App，在「设置 → 翻译与额度」中通过 App Store 购买一次性加油包，额度自动跨设备同步。')}</p>
+          ) : null)}
         </>
       ) : (
         <>
@@ -139,7 +155,9 @@ export function GrantCard({
                 {t('iap_open_sheet_cta', '通过 App Store 续充托管额度')}
               </button>
             </div>
-          ) : null}
+          ) : (hostedOnly && !isAppHost ? (
+            <p className="settings-quota-note">{t('ext_hosted_topup_hint', '需要更多额度？请打开大肚猴翻译 App，在「设置 → 翻译与额度」中通过 App Store 购买一次性加油包，额度自动跨设备同步。')}</p>
+          ) : null)}
         </>
       )}
       {showLinks && (card.action || links.length > 0) ? (

@@ -614,6 +614,11 @@ Rules:
 
   // ─── Provider adapters (all go through apiFetch → uniform error/timeout) ─
   async function translateGoogle(text, targetLang, ctx) {
+    if (typeof window !== 'undefined' && window.MT_HOSTED_ONLY === true) {
+      const e = new Error('google translation is disabled in App Store hosted-only build');
+      e.status = 0; e.code = 'unknown_provider'; e.retryable = false;
+      throw e;
+    }
     const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
     const resp = await apiFetch(url, {}, 'Google', undefined, undefined, ctx);
     const meta = responseMeta.get(resp) || {};

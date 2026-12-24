@@ -79,7 +79,16 @@ const COPY_KEYS = [
 // PLIST_L10N 同一张对照，理由也一样：`Locale.preferredLanguages` 给的是后者。
 const LPROJ = { zh_CN: 'zh-Hans', zh_TW: 'zh-Hant', pt_BR: 'pt-BR' };
 
-function buildExtCopy(outDir, log) {
+// BEL-519: App Store hosted-only build substitutes BYOK-free error copy in ExtCopy.json
+// so the iOS System Translation overlay never tells users to enter a third-party API key.
+const HOSTED_COPY_OVERRIDES = {
+  grant_err_exhausted: 'grant_err_exhausted_hosted',
+  grant_err_unavailable: 'grant_err_unavailable_hosted',
+  grant_err_misconfigured: 'grant_err_misconfigured_hosted',
+};
+
+function buildExtCopy(outDir, log, opts) {
+  const hostedOnly = !!(opts && opts.hostedOnly);
   const root = path.join(ROOT, 'extension', '_locales');
   const out = {};
   const missing = [];
@@ -90,8 +99,9 @@ function buildExtCopy(outDir, log) {
     const lang = LPROJ[dir] || dir;
     const rows = {};
     for (const k of COPY_KEYS) {
-      const v = m[k] && m[k].message;
-      if (!v) { missing.push(`${dir}/${k}`); continue; }
+      const srcKey = (hostedOnly && HOSTED_COPY_OVERRIDES[k]) || k;
+      const v = m[srcKey] && m[srcKey].message;
+      if (!v) { missing.push(`${dir}/${srcKey}`); continue; }
       rows[k] = v;
     }
     out[lang] = rows;
@@ -144,7 +154,7 @@ function buildExtBundle(outDir, log, opts) {
   const out = parts.join('\n');
   fs.writeFileSync(path.join(outDir, 'ExtEngine.js'), out);
   if (log) log(`  ✓ ExtEngine.js（${MODULES.length} 个模块，${Math.round(out.length / 1024)} KB）`);
-  buildExtCopy(outDir, log);
+  buildExtCopy(outDir, log, opts);
   return out.length;
 }
 

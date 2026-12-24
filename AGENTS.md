@@ -44,6 +44,15 @@ these in order when designing anything new:
    用不了的功能入口摆在同一屏）。**浏览器扩展不受影响**：它仍然免登录、自带 key 可用，所以
    「免费路径不依赖我们的服务端」这条承重线没有动 —— 免费路径的家仍在扩展侧。
    代价如实写：App 的未登录用户不再有完整产品。这与规则 3 的旧措辞直接冲突，见那条的注。
+   *(Note 2026-12-24 — `BEL-519` 国际版 App Store 严格 Guideline 3.1.1 合规。)* 1.24.0 (`248`) 与
+   1.25.0 (`252`) 连续两次因 Apple Guideline 3.1.1（App 内不可使用无法在 App Store 通过 IAP 购买的
+   第三方 API Key 解锁/启用功能）被拒审。经用户 2026-12-24 明确拍板，**国际版 App Store 分发渠道**
+   （iOS + MAS macOS 的主 App 与内嵌 Safari 扩展 `MTTranslateExt.appex`，由编译期 `node build.js --appstore`
+   产出 `MT_HOSTED_ONLY = true`）彻底移除全部第三方商业 API Key 入口与免费 Google 翻译端点，仅保留
+   **本机纯端侧离线 ASR / Apple 系统原生与离线 TTS + 官方免费体验额度（`$0.20`）+ Apple StoreKit 2 消耗型
+   加油包（`$0.99 / $4.99`）**。**Chrome / Firefox 浏览器扩展、国际版 Mac Direct DMG 与中国版（`.cn`）**
+   不受此限，完整保留 BYOK 自带 Key 与既有免费路径 —— 代价如实写：国际版 App Store 渠道的云端翻译/解析/云语音
+   不再提供 BYOK 或 Google 免费直译，免费 BYOK 路径的家保留在非 App Store 分发面。
 3. **Accounts and sync are free.** The server carries only what genuinely cannot work
    without it — and the product must be complete for a signed-out user.
    *(Note 2026-09-08:)* 免费额度是**登录的附带权益**，不是登录换来的功能。用户裁定
@@ -424,6 +433,7 @@ is in [`docs/device-verification.md`](docs/device-verification.md).
 | No synchronous `await ...finalize(through:)` inside an `AsyncStream` `.yield(...)` audio-feed loop / pre-finish stream, and no `SpeechAnalyzer.finalize*()` raced inside `withTaskGroup` (ignores cancellation); non-daemon `run_command` carries default `NotificationTimeoutSeconds` | `app/native/speech-bridge.swift`, `eval/bench/runners/sa-batch-mac.swift`, `scripts/check-swift-sa-finalize.js`, `.agents/hooks.json` | `test/swift-sa-deadlock-gate.test.js` + `scripts/check-swift-sa-finalize.js` + `.agents/hooks.json` (`PreToolUse` `pstack-deadlock-guard`) |
 | Any App UI image-accepting `<input type="file">` (triggers iOS WKWebView "Take Photo") has English `NSCameraUsageDescription` in `Info.plist` + all 13 `<lproj>/InfoPlist.strings` (Guideline 2.1(a) + 4) | `scripts/sync-app-assets.js` (`PLIST_KEYS`, `PLIST_L10N`, `PLIST_L10N_KEYS`) | `test/appstore-review-gates.test.js` (G1) + `test/build-scripts.test.js` (`plutil -lint`) |
 | App Store host sources (`src/app/`, `app/`) carry zero third-party API key steering links and zero 3.1.1 paid-unlock copy (Guideline 3.1.1; zero allowlist) | `src/app/`, `app/`, `extension/_locales/en/messages.json` | `test/appstore-review-gates.test.js` (G2) + `test/iap-client.test.js` |
+| App Store international `--appstore` builds (`dist-appstore/` + `dist-app-appstore/`, iOS + MAS macOS host App & Safari extension) strip Google free translate, all third-party commercial/custom API key engines, cloud TTS/STT keys, xAI Grok STT, and third-party `keyUrl`/MaaS hosts (`MT_HOSTED_ONLY=true`; Guideline 3.1.1 strict compliance) | `build.js` (`--appstore`), `build/app-bundle.js`, `build/ext-bundle.js`, `scripts/sync-app-assets.js`, `src/lib/registry.js` | `build.js` (`appStoreHostedOnlyGate`) + `test/appstore-review-gates.test.js` (G3) |
 
 ### Agent Workflow & Context Hygiene (`pstack` / BEL-377)
 

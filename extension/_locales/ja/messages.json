@@ -5651,5 +5651,56 @@
   },
   "tts_pack_pokka_desc": {
     "message": "Apache-2.0 純CPUストリーミング多言語ニューラル音声。日中英韓・欧州言語・アラビア語に対応し、ロック画面再生も可能です。"
+  },
+  "opt_sec_engines_hosted": {
+    "message": "翻訳とクレジット"
+  },
+  "grant_privacy_hosted": {
+    "message": "サインインすると、翻訳・文の解説・クラウド音声に使える無料のホストクレジットを受け取れます。リクエストは当社サーバー経由でモデル提供元（{vendor}）に転送され、原文・訳文・音声は一切保存・記録せず使用量のみ集計します。使い切ると停止し自動課金はなく、必要に応じて App Store で買い切りパックを追加購入できます。サインアウトするとこの端末で無効になり、アカウント削除時に記録も消去されます。"
+  },
+  "grant_body_exhausted_hosted": {
+    "message": "ホストクレジットを使い切りました。App Store で買い切りパックを追加購入すると続けて利用できます（自動更新なし）。"
+  },
+  "grant_body_exhausted_hosted_ext": {
+    "message": "ホストクレジットを使い切りました。大肚猴翻訳アプリを開き、「設定 → 翻訳とクレジット」から App Store で買い切りパックを購入してください。"
+  },
+  "grant_err_exhausted_hosted": {
+    "message": "ホストクレジットを使い切りました。「設定 → 翻訳とクレジット」から App Store で買い切りパックを追加購入してください。"
+  },
+  "grant_err_unavailable_hosted": {
+    "message": "ホストクレジットサービスが一時的に混雑・補充中です。しばらくしてからお試しください。"
+  },
+  "grant_err_misconfigured_hosted": {
+    "message": "ホストクレジットサービスが一時的に利用できません。問題は記録済みです。しばらくしてからお試しください。"
+  },
+  "doc_ocr_exhausted_hosted": {
+    "message": "ホストクレジットを使い切りました。「設定 → 翻訳とクレジット」から App Store で追加購入すると画像認識と翻訳を続けられます。"
+  },
+  "app_set_tts_note_hosted": {
+    "message": "言語不明のカードは上で選んだ音声で読み上げます。システム音声および端末内オフライン音声は無料で、音声は端末外へ送信されません。"
+  },
+  "ext_hosted_topup_hint": {
+    "message": "クレジットを追加するには、大肚猴翻訳アプリを開き「設定 → 翻訳とクレジット」から App Store で買い切りパックを購入してください。残高は端末間で同期されます。"
+  },
+  "ext_hosted_sync_btn": {
+    "message": "アプリからサインイン済みアカウントとホストクレジットを同期"
+  },
+  "iap_sheet_foot_hosted": {
+    "message": "端末内のオフライン音声認識・読み上げはずっと無料。サインインすると公式の無料体験クレジットが付与されます。"
+  },
+  "popup_qs_desc_hosted": {
+    "message": "サインインして公式の無料 AI クレジットを受け取ればすぐ翻訳できます。使い切ったらアプリ内で必要な分だけチャージできます。"
+  },
+  "popup_qs_desc_safari_hosted": {
+    "message": "BelliedMonkey アプリでログイン済みですか？下をタップすると無料 AI クレジットを自動同期でき、再ログイン不要です。"
+  },
+  "ob_fork_title_hosted": {
+    "message": "無料 AI クレジットを受け取る"
+  },
+  "ob_fork_sub_hosted": {
+    "message": "サインインするだけで、Webページや動画字幕の翻訳を始められます。"
+  },
+  "ob_fork_grant_desc_hosted": {
+    "message": "サインインで公式の無料クレジットを付与。数百段落のWeb記事や字幕に十分使え、使い切ったらアプリ内で必要な分だけ補充できます。"
   }
 }

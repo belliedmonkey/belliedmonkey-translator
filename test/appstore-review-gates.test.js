@@ -200,4 +200,102 @@ describe('App Store Review mechanical gates (G1 2.1(a)/4 · G2 3.1.1)', () => {
     const violations = auditReviewCopy(en);
     eq(violations.join('\n'), '', violations.join('\n'));
   });
+
+  test('G3 (BEL-519): App Store hosted-only native allowlists drop all third-party key consoles and MaaS hosts', () => {
+    const hostedOpen = SYNC.openUrlHosts('global', { hostedOnly: true });
+    eq(JSON.stringify(hostedOpen), JSON.stringify(['belliedmonkey.cc', 'belliedmonkey.com', 'apps.apple.com', 'github.com']));
+    const directOpen = SYNC.openUrlHosts('global');
+    ok(directOpen.includes('platform.openai.com'), 'direct/non-hosted global build must keep existing keyUrl hosts');
+
+    const hostedHttp = SYNC.httpAllowlist('global', { hostedOnly: true });
+    ok(!hostedHttp.some((r) => r.host === 'maas.qwencloudapi.com'),
+      'hosted-only native HTTP allowlist must omit maas.qwencloudapi.com');
+    const directHttp = SYNC.httpAllowlist('global');
+    ok(directHttp.some((r) => r.host === 'maas.qwencloudapi.com'),
+      'direct global build must keep maas.qwencloudapi.com');
+  });
+
+  test('G3 (BEL-519): App Store hosted-only build artifacts strip Google, all third-party API key engines, and Grok STT', () => {
+    const distAppStore = path.join(ROOT, 'dist-appstore');
+    const distAppAppStore = path.join(ROOT, 'dist-app-appstore');
+    if (!fs.existsSync(path.join(distAppStore, 'content', 'providers.gen.js'))) {
+      // Allow pure-logic runs without prior `--appstore` build by verifying build.js flag contract + runtime modules.
+      const buildSrc = fs.readFileSync(path.join(ROOT, 'build.js'), 'utf8');
+      ok(buildSrc.includes("argv.includes('--appstore')"), 'build.js must support --appstore flag');
+      ok(buildSrc.includes('window.MT_HOSTED_ONLY'), 'build.js must emit window.MT_HOSTED_ONLY');
+      return;
+    }
+    const vm = require('vm');
+    const pCtx = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(distAppStore, 'content', 'providers.gen.js'), 'utf8'), pCtx);
+    eq(pCtx.window.MT_HOSTED_ONLY, true, 'dist-appstore MT_HOSTED_ONLY must be true');
+    eq(JSON.stringify((pCtx.window.MT_PROVIDERS || []).map((p) => p.id)), JSON.stringify(['grant']));
+    eq((pCtx.window.MT_RECOMMENDED_HOSTS || []).length, 0);
+    eq((pCtx.window.MT_MODEL_PARAMS || []).length, 0);
+
+    const tCtx = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(distAppStore, 'content', 'tts.gen.js'), 'utf8'), tCtx);
+    eq(JSON.stringify((tCtx.window.MT_TTS_ENGINES || []).map((e) => e.id)), JSON.stringify(['browser', 'device', 'grant_speech']));
+
+    const sCtx = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(distAppStore, 'content', 'stt.gen.js'), 'utf8'), sCtx);
+    eq(JSON.stringify((sCtx.window.MT_STT_ENGINES || []).map((e) => e.id)), JSON.stringify(['grant_stt']));
+
+    const bg = fs.readFileSync(path.join(distAppStore, 'background.js'), 'utf8');
+    ok(/provider:\s*'grant'/.test(bg), 'dist-appstore/background.js default provider must be grant');
+
+    const appScript = fs.readFileSync(path.join(distAppAppStore, 'Script.js'), 'utf8');
+    ok(appScript.includes('window.MT_HOSTED_ONLY = true;'), 'dist-app-appstore/Script.js must declare MT_HOSTED_ONLY = true');
+    ok(!/api\.x\.ai|grok-stt-start/i.test(appScript), 'dist-app-appstore/Script.js must peel Grok STT');
+
+    const extCopy = JSON.parse(fs.readFileSync(path.join(distAppAppStore, 'ExtCopy.json'), 'utf8'));
+    for (const [lang, rows] of Object.entries(extCopy)) {
+      for (const k of ['grant_err_exhausted', 'grant_err_unavailable', 'grant_err_misconfigured']) {
+        ok(!/api\s*key|自己的\s*key|自有.*key/i.test(rows[k] || ''),
+          `dist-app-appstore/ExtCopy.json[${lang}].${k} must not steer users to third-party API keys: "${rows[k]}"`);
+      }
+    }
+  });
+
+  test('G3 (BEL-519): hosted-only runtime suppresses BYOK links/copy and auto-resolves legacy Google/DeepSeek to grant', () => {
+    const { loadSrc, loadModule } = require('./harness');
+    const hostedProviders = [{
+      id: 'grant', type: 'chat-compat', grantOnly: true, needsKey: true,
+      defaultEndpoint: 'https://example.invalid/functions/v1/bt-relay/chat/completions',
+      defaultModel: 'qwen3.8-flash',
+    }];
+    const engEnv = loadModule('content/engine-state.js', {
+      window: { MT_PROVIDERS: hostedProviders, MT_HOSTED_ONLY: true },
+    });
+    eq(engEnv.EngineState.resolve('google'), 'grant', 'legacy google must resolve to grant');
+    eq(engEnv.EngineState.resolve('deepseek'), 'grant', 'legacy deepseek must resolve to grant');
+
+    const notesEnv = loadModule('learn/notes.js', {
+      window: { MT_PROVIDERS: hostedProviders, MT_HOSTED_ONLY: true },
+    });
+    const cfg = notesEnv.LearnNotes.resolveConfig({
+      provider: 'grant', apiKey: 'bmg_test',
+      notesProvider: 'deepseek', notesApiKey: 'sk-old',
+    });
+    eq(cfg.provider, 'grant', 'hosted-only LearnNotes must ignore legacy third-party notesProvider');
+
+    const grantCtx = loadSrc('src/shared/grant.js', 'LearnGrant', {
+      window: {
+        MT_HOST: 'app',
+        MT_HOSTED_ONLY: true,
+        MT_GRANT: { enabled: true, limitUsd: 0.2, vendorLabel: 'Qwen' },
+        MT_PROVIDERS: hostedProviders,
+      },
+    });
+    const grantMod = grantCtx.LearnGrant;
+    const t = (_k, fb) => fb;
+    for (const st of ['active', 'low', 'exhausted', 'unavailable']) {
+      const card = grantMod.cardFor(st, { t, hostedOnly: true, balance: { limitUsd: 0.2, spentUsd: st === 'exhausted' ? 0.2 : 0.05 } });
+      ok(card, `cardFor(${st}) must return a card`);
+      ok(!(card.links || []).some((l) => l.id === 'byo'), `cardFor(${st}) must omit byo link in hostedOnly`);
+      ok(!/API Key|自己的\s*key/i.test(card.body || ''), `cardFor(${st}) body must not mention own API key: ${card.body}`);
+    }
+    const failPool = grantMod.grantFailureView({ code: 'unavailable', status: 503, poolEmpty: true }, t, { hostedOnly: true });
+    ok(!/自己的\s*key|API Key/i.test(failPool.copy), `grantFailureView(poolEmpty) must not mention own key: ${failPool.copy}`);
+  });
 });

@@ -528,9 +528,13 @@ function Popup() {
         </p>
         <p className="qs-desc" id="qs-desc">
           {vaultAvail && grantCapable
-            ? t('popup_qs_desc_safari', '已在大肚猴 App 登录？点下方自动同步免费 AI 额度，无需二次登录或填 Key。')
+            ? (Registry.hostedOnly()
+              ? t('popup_qs_desc_safari_hosted', '已在大肚猴 App 登录？点下方自动同步免费 AI 额度，无需二次登录。')
+              : t('popup_qs_desc_safari', '已在大肚猴 App 登录？点下方自动同步免费 AI 额度，无需二次登录或填 Key。'))
             : (grantCapable
-              ? t('popup_qs_desc_grant', '免费 AI 额度由服务端提供，登录即可开翻，无需自己申请 API Key。')
+              ? (Registry.hostedOnly()
+                ? t('popup_qs_desc_hosted', '登录即可领取官方免费 AI 额度，开箱即译，额度用完可在 App 内按需续充。')
+                : t('popup_qs_desc_grant', '免费 AI 额度由服务端提供，登录即可开翻，无需自己申请 API Key。'))
               : t('popup_qs_desc_key', '前往设置页填一把 API Key 即可开始翻译网页与视频字幕。'))}
         </p>
         <button className="btn-primary qs-btn" id="btn-qs-grant" type="button" disabled={qsBusy} onClick={onQuickGrant}>
@@ -541,10 +545,11 @@ function Popup() {
               : t('popup_qs_btn_open_settings', '去设置页配好引擎 →'))}
         </button>
         <button className="btn-secondary qs-btn" id="btn-qs-free" type="button"
-          hidden={!freeProvider} disabled={qsBusy} onClick={onQuickFree}>
+          hidden={Registry.hostedOnly() || !freeProvider} disabled={qsBusy} onClick={onQuickFree}>
           {t('popup_qs_btn_free_try', '先用免费直译试一下本页')}
         </button>
-        <button className="qs-link" id="btn-qs-key" type="button" onClick={goSettingsAndClose}>
+        <button className="qs-link" id="btn-qs-key" type="button"
+          hidden={Registry.hostedOnly()} onClick={goSettingsAndClose}>
           {t('popup_qs_link_byok', '已有 API Key？去设置页填写 →')}
         </button>
       </div>

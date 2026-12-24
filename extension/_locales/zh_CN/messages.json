@@ -5652,5 +5652,56 @@
   },
   "tts_pack_pokka_desc": {
     "message": "Apache-2.0 纯 CPU 流式多语离线神经语音，覆盖中/英/日/韩及多门欧语/阿语，支持锁屏续播。"
+  },
+  "opt_sec_engines_hosted": {
+    "message": "翻译与额度"
+  },
+  "grant_privacy_hosted": {
+    "message": "登录即可获得官方免费体验额度，用于翻译、句子解析与云端语音。请求经我们的服务器转发至模型提供方（{vendor}），不保存、不记录任何原文、译文或音频，仅记录消费计量；额度用完即停，不会自动扣费，可按需通过 App Store 购买一次性加油包续充。退出登录时本机额度停用；删除账号将同步清除额度记录。"
+  },
+  "grant_body_exhausted_hosted": {
+    "message": "托管额度已用完。通过 App Store 购买一次性加油包即可继续使用，永不自动续费。"
+  },
+  "grant_body_exhausted_hosted_ext": {
+    "message": "托管额度已用完。请打开大肚猴翻译 App，前往「设置 → 翻译与额度」通过 App Store 购买一次性加油包续充。"
+  },
+  "grant_err_exhausted_hosted": {
+    "message": "托管额度已用完。请前往「设置 → 翻译与额度」通过 App Store 购买一次性加油包续充。"
+  },
+  "grant_err_unavailable_hosted": {
+    "message": "托管额度服务暂时繁忙，正在补充中，请稍后再试。"
+  },
+  "grant_err_misconfigured_hosted": {
+    "message": "托管额度服务暂时不可用，我们已记录此问题，请稍后再试。"
+  },
+  "doc_ocr_exhausted_hosted": {
+    "message": "托管额度已用完，请前往「设置 → 翻译与额度」通过 App Store 续充后继续识图与翻译。"
+  },
+  "app_set_tts_note_hosted": {
+    "message": "语言未知的卡片将使用上面选定的朗读语音；默认使用苹果系统语音或本机离线神经语音，完全免费且音频不出设备。"
+  },
+  "ext_hosted_topup_hint": {
+    "message": "需要更多额度？请打开大肚猴翻译 App，在「设置 → 翻译与额度」中通过 App Store 购买一次性加油包，额度自动跨设备同步。"
+  },
+  "ext_hosted_sync_btn": {
+    "message": "从大肚猴 App 同步已登录账号与托管额度"
+  },
+  "iap_sheet_foot_hosted": {
+    "message": "本机离线语音识别与朗读始终免费，官方免费体验额度可先用后买。"
+  },
+  "popup_qs_desc_hosted": {
+    "message": "登录即可领取官方免费 AI 额度，开箱即译，额度用完可在 App 内按需续充。"
+  },
+  "popup_qs_desc_safari_hosted": {
+    "message": "已在大肚猴 App 登录？点下方自动同步免费 AI 额度，无需二次登录。"
+  },
+  "ob_fork_title_hosted": {
+    "message": "领取免费 AI 额度"
+  },
+  "ob_fork_sub_hosted": {
+    "message": "登录后即可开始翻译网页与视频字幕。"
+  },
+  "ob_fork_grant_desc_hosted": {
+    "message": "登录即可领取官方免费额度，够日常读几百段网页和字幕，用完后可在 App 内按需续充。"
   }
 }

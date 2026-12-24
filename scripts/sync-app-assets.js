@@ -56,10 +56,14 @@ function newestMtime(roots) {
 }
 
 const APP_SRC = {
-  'safari-project': 'dist-app',
+  'safari-project': 'dist-app-appstore',
   'safari-project-china': 'dist-app-china',
-  'safari-project-macos': 'dist-app',
+  'safari-project-macos': 'dist-app-appstore',
 };
+function appSrcDir(proj, directMacos) {
+  if (proj === 'safari-project-china') return 'dist-app-china';
+  return directMacos ? 'dist-app' : (APP_SRC[proj] || 'dist-app-appstore');
+}
 // 宿主 App 包里必须有的东西。ExtEngine.js 是系统翻译扩展的引擎（§9.9 / I-5）——
 // 它也走这条过期守卫：装进扩展的引擎比 App 旧，症状是「Mac 上好好的，弹层里少一个字段」，
 // 而那不会有任何一行输出说。
@@ -96,8 +100,10 @@ function classifyProject(projRoot) {
 // open-url 桥的 https 放行名单（v4，2026-09-13）：我们自己的出口 + 注册表里**这个 flavor**
 // 每一条 keyUrl 的主机。按 flavor 取：境外平台的地址不进中国版的二进制。导出给测试 ——
 // 名单必须覆盖注册表全部 keyUrl，新加一家服务商而这里没跟上，就是这次报障的原样重演。
-function openUrlHosts(flavor) {
+function openUrlHosts(flavor, opts) {
   const out = ['belliedmonkey.cc', 'belliedmonkey.com', 'apps.apple.com', 'github.com'];
+  // BEL-519: App Store international hosted-only builds allow ZERO third-party API key console hosts.
+  if (opts && opts.hostedOnly) return out;
   for (const p of require(path.join(ROOT, 'build', 'providers.config.js'))) {
     if (!p || !p.keyUrl || (Array.isArray(p.flavors) && !p.flavors.includes(flavor))) continue;
     const u = typeof p.keyUrl === 'string' ? p.keyUrl : p.keyUrl[flavor];
@@ -113,18 +119,20 @@ function openUrlHosts(flavor) {
 // Two categories of host have no `Access-Control-Allow-Origin`: the QwenCloud MaaS
 // host (chat/tts/stt) and the TTS OSS result host. The native bridge is allowed to
 // reach exactly those, by flavor:
-//   global — maas (POST) + OSS result regex (GET)
-//   china  — OSS result regex only; `maas` must never enter a China build
+//   global (direct/dev) — maas (POST) + OSS result regex (GET)
+//   global (appstore)   — OSS result regex only (BEL-519: no third-party BYOK MaaS host)
+//   china               — OSS result regex only; `maas` must never enter a China build
 //
 // The same JSON is embedded in the Swift bridge and in http-shim.js, so the page's
 // first-line check and the native authority cannot drift. Exported for tests.
-function httpAllowlist(flavor) {
+function httpAllowlist(flavor, opts) {
   // OSS result host shape from the TTS probe: dashscope-result-sgp.
   // oss-ap-southeast-1.aliyuncs.com. The regex covers other regions without
   // opening up *.aliyuncs.com (which would be the origin boundary removal C5 forbids).
   const oss = '^dashscope-result-[a-z0-9-]+\\.oss-[a-z0-9-]+\\.aliyuncs\\.com$';
   const rules = [{ re: oss, methods: ['GET'] }];
-  if (flavor !== 'china') rules.unshift({ host: 'maas.qwencloudapi.com', methods: ['POST'] });
+  const hostedOnly = !!(opts && opts.hostedOnly);
+  if (flavor !== 'china' && !hostedOnly) rules.unshift({ host: 'maas.qwencloudapi.com', methods: ['POST'] });
   return rules;
 }
 
@@ -133,8 +141,8 @@ const HTTP_BRIDGE_PATH = path.join(ROOT, 'app', 'native', 'http-bridge.swift');
 
 // Read the shim, substitute the allowlist, embed it base64 into the Swift template.
 // Everything is generated from repo files on every sync — no hand-edited copies.
-function httpBridgeTemplate(flavor) {
-  const allowJson = JSON.stringify(httpAllowlist(flavor));
+function httpBridgeTemplate(flavor, opts) {
+  const allowJson = JSON.stringify(httpAllowlist(flavor, opts));
   const shim = fs.readFileSync(HTTP_SHIM_PATH, 'utf8')
     .split('__MT_HTTP_ALLOW_JSON__').join(allowJson);
   const shimB64 = Buffer.from(shim, 'utf8').toString('base64');
@@ -144,13 +152,14 @@ function httpBridgeTemplate(flavor) {
 }
 
 // Named entry for the tests: insert/replace the marker block in a ViewController.
-function patchHttpBridgeSwift(src, flavor) {
-  return patchMarkerBlockSwift(src, httpBridgeTemplate(flavor || 'global'), {
+function patchHttpBridgeSwift(src, flavor, opts) {
+  return patchMarkerBlockSwift(src, httpBridgeTemplate(flavor || 'global', opts), {
     name: 'mt-http-bridge', src: 'http-bridge.swift', label: 'http bridge',
   });
 }
 
-function patchViewController(sharedDir) {
+function patchViewController(sharedDir, opts) {
+  const hostedOnly = !!(opts && opts.hostedOnly);
   const f = path.join(sharedDir, 'ViewController.swift');
   if (!fs.existsSync(f)) return 'no ViewController.swift';
   let src = fs.readFileSync(f, 'utf8');
@@ -496,7 +505,7 @@ function patchViewController(sharedDir) {
   const V2_MARK = '// MT_OPEN_URL v2 — patched by scripts/sync-app-assets.js';
   const V3_MARK = '// MT_OPEN_URL v3 — patched by scripts/sync-app-assets.js';
   const V4_MARK = '// MT_OPEN_URL v4 — patched by scripts/sync-app-assets.js';
-  const hosts = openUrlHosts(/-china\b/.test(sharedDir) ? 'china' : 'global');
+  const hosts = openUrlHosts(/-china\b/.test(sharedDir) ? 'china' : 'global', { hostedOnly });
   const block = V4_MARK + '\n'
     + '        if let s = message.body as? String, s.hasPrefix("open-url:") {\n'
     + '            let raw = String(s.dropFirst("open-url:".count))\n'
@@ -724,7 +733,7 @@ function patchAudioBridgeSwift(src, tpl) {
   return patchMarkerBlockSwift(src, tpl, BLOCKS[0]);
 }
 
-function patchAudioBridge(sharedDir, flavor) {
+function patchAudioBridge(sharedDir, flavor, opts) {
   const fl = flavor === 'china' ? 'china' : 'global';
   const f = path.join(sharedDir, 'ViewController.swift');
   if (!fs.existsSync(f)) return '✗ bridges: no ViewController.swift';
@@ -734,7 +743,7 @@ function patchAudioBridge(sharedDir, flavor) {
     if (!fs.existsSync(tplPath)) { notes.push(`✗ ${cfg.label}: app/native/${cfg.src} 不存在`); continue; }
     // 原生 HTTP 桥的模板要先注入这个 flavor 的 allowlist + 页面 shim；其余块原样。
     const tpl = cfg.name === 'mt-http-bridge'
-      ? httpBridgeTemplate(fl)
+      ? httpBridgeTemplate(fl, opts)
       : fs.readFileSync(tplPath, 'utf8');
     const { swift, note } = patchMarkerBlockSwift(fs.readFileSync(f, 'utf8'), tpl, cfg);
     if (!/^✗/.test(note)) fs.writeFileSync(f, swift);
@@ -3060,15 +3069,17 @@ function main() {
     if (state === 'absent') { console.log(`  – ${proj}: 未生成，跳过`); continue; }
     // 源目录按工程决定，且**缺了就停**，不回落到另一个 flavor 的包 —— 回落正是上一版
     // 出问题的形状：中国版工程拿到了国际版资源，而全程没有一行警告。
-    const SRC = path.join(ROOT, APP_SRC[proj]);
+    const appSrcName = appSrcDir(proj, directMacos);
+    const SRC = path.join(ROOT, appSrcName);
     if (!fs.existsSync(SRC)) {
-      console.error(`✗ ${proj} 需要 ${APP_SRC[proj]}/，但它不存在`);
-      console.error(`  跑 node build.js${APP_SRC[proj].endsWith('-china') ? ' --flavor china' : ''} 先出这个 flavor 的宿主 App 包`);
+      const flag = appSrcName.endsWith('-china') ? ' --flavor china' : (appSrcName.endsWith('-appstore') ? ' --appstore' : '');
+      console.error(`✗ ${proj} 需要 ${appSrcName}/，但它不存在`);
+      console.error(`  跑 node build.js${flag} 先出这个 flavor 的宿主 App 包`);
       process.exit(1);
     }
     for (const f of FILES) {
       if (!fs.existsSync(path.join(SRC, f))) {
-        console.error(`✗ ${APP_SRC[proj]}/${f} 缺失 —— 宿主 App 包没构建完整`);
+        console.error(`✗ ${appSrcName}/${f} 缺失 —— 宿主 App 包没构建完整`);
         process.exit(1);
       }
     }
@@ -3082,8 +3093,8 @@ function main() {
     ]);
     const oldestBuilt = Math.min(...FILES.map((f) => fs.statSync(path.join(SRC, f)).mtimeMs));
     if (newestSrc > oldestBuilt) {
-      const flag = APP_SRC[proj].endsWith('-china') ? ' --flavor china' : '';
-      console.error(`✗ ${APP_SRC[proj]}/ 比源码旧 —— 灌进去的会是过期资源`);
+      const flag = appSrcName.endsWith('-china') ? ' --flavor china' : (appSrcName.endsWith('-appstore') ? ' --appstore' : '');
+      console.error(`✗ ${appSrcName}/ 比源码旧 —— 灌进去的会是过期资源`);
       console.error(`  源码最新改动：${new Date(newestSrc).toLocaleString()}`);
       console.error(`  包体构建时间：${new Date(oldestBuilt).toLocaleString()}`);
       console.error(`  修法：node build.js${flag}   然后再跑 app:sync`);
@@ -3109,9 +3120,10 @@ function main() {
       fs.copyFileSync(path.join(SRC, 'Main.html'), path.join(lproj, 'Main.html'));
       fs.copyFileSync(path.join(SRC, 'Script.js'), path.join(res, 'Script.js'));
       fs.copyFileSync(path.join(SRC, 'Style.css'), path.join(res, 'Style.css'));
-      const vc = loud(proj, 'ViewController', patchViewController(shared));
-      const bridgeFlavor = APP_SRC[proj].endsWith('-china') ? 'china' : 'global';
-      const bridge = loud(proj, 'audio bridge', patchAudioBridge(shared, bridgeFlavor));
+      const isHostedOnly = appSrcName.endsWith('-appstore');
+      const vc = loud(proj, 'ViewController', patchViewController(shared, { hostedOnly: isHostedOnly }));
+      const bridgeFlavor = appSrcName.endsWith('-china') ? 'china' : 'global';
+      const bridge = loud(proj, 'audio bridge', patchAudioBridge(shared, bridgeFlavor, { hostedOnly: isHostedOnly }));
       const plists = loud(proj, 'Info.plist', patchInfoPlists(shared, { directMacos, withBaExt })) + ' · ' + loud(proj, 'InfoPlist.strings', patchInfoPlistStrings(shared))
         + ' · ' + loud(proj, 'ServicesMenu.strings', patchServicesMenuStrings(shared));
       const dlg = loud(proj, 'delegates', patchDelegates(shared));

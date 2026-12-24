@@ -5651,5 +5651,56 @@
   },
   "tts_pack_pokka_desc": {
     "message": "Apache-2.0 CPU-only streaming neural voice covering Chinese, English, Japanese, Korean, European languages, and Arabic, with lock-screen playback."
+  },
+  "opt_sec_engines_hosted": {
+    "message": "Translation & Credits"
+  },
+  "grant_privacy_hosted": {
+    "message": "Sign in to receive free hosted credits for translation, sentence explanations, and cloud speech. Requests are forwarded via our server to the model provider ({vendor}); we never store or log your text or audio—only usage totals. Credits stop when exhausted with no auto-renewal, and optional one-time top-up packs are available via App Store In-App Purchase. Signing out disables credits on this device; deleting your account erases credit records."
+  },
+  "grant_body_exhausted_hosted": {
+    "message": "Your hosted credits are used up. Top up with a one-time pack via the App Store to continue—no auto-renewal."
+  },
+  "grant_body_exhausted_hosted_ext": {
+    "message": "Your hosted credits are used up. Open the BelliedMonkey Translator app and go to Settings → Translation & Credits to top up via the App Store."
+  },
+  "grant_err_exhausted_hosted": {
+    "message": "Your hosted credits are used up. Go to Settings → Translation & Credits to top up with a one-time pack via the App Store."
+  },
+  "grant_err_unavailable_hosted": {
+    "message": "The hosted credit pool is temporarily unavailable and being replenished. Please try again shortly."
+  },
+  "grant_err_misconfigured_hosted": {
+    "message": "The hosted credit service is temporarily unavailable. We have logged this issue—please try again later."
+  },
+  "doc_ocr_exhausted_hosted": {
+    "message": "Your hosted credits are used up. Top up via the App Store in Settings → Translation & Credits to continue."
+  },
+  "app_set_tts_note_hosted": {
+    "message": "Cards with an unknown language use the selected voice above. System voices and on-device offline voices are free and keep audio on your device."
+  },
+  "ext_hosted_topup_hint": {
+    "message": "Need more credits? Open the BelliedMonkey Translator app and go to Settings → Translation & Credits to buy a one-time pack via the App Store. Credits sync across devices."
+  },
+  "ext_hosted_sync_btn": {
+    "message": "Sync signed-in account & hosted credits from the BelliedMonkey App"
+  },
+  "iap_sheet_foot_hosted": {
+    "message": "On-device offline speech recognition and text-to-speech are always free, and official starter credits are included upon sign-in."
+  },
+  "popup_qs_desc_hosted": {
+    "message": "Sign in to claim official free AI credits and start translating right away. Top up on demand in the app anytime."
+  },
+  "popup_qs_desc_safari_hosted": {
+    "message": "Already signed in to the BelliedMonkey app? Tap below to sync your free AI credits automatically without signing in again."
+  },
+  "ob_fork_title_hosted": {
+    "message": "Claim free AI credits"
+  },
+  "ob_fork_sub_hosted": {
+    "message": "Sign in once to start translating web pages and video subtitles."
+  },
+  "ob_fork_grant_desc_hosted": {
+    "message": "Sign in to claim official free credits — enough for hundreds of web paragraphs and subtitles. Top up in the app whenever you need more."
   }
 }

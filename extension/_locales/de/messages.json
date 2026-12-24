@@ -5651,5 +5651,56 @@
   },
   "tts_pack_pokka_desc": {
     "message": "Apache-2.0 reine CPU-Streaming-Stimme für 11 Kernsprachen (u. a. Chinesisch, Englisch, Japanisch, Deutsch, Französisch, Arabisch) inkl. Sperrbildschirm-Wiedergabe."
+  },
+  "opt_sec_engines_hosted": {
+    "message": "Übersetzung & Guthaben"
+  },
+  "grant_privacy_hosted": {
+    "message": "Melden Sie sich an, um kostenloses Hosted-Guthaben für Übersetzungen, Satzerklärungen und Cloud-Sprache zu erhalten. Anfragen werden über unseren Server an den Modellanbieter ({vendor}) weitergeleitet; wir speichern oder protokollieren niemals Text oder Audio, sondern nur die Verbrauchssumme. Nach Aufbrauch stoppt die Nutzung ohne automatische Verlängerung; optionale Einmal-Pakete sind über den App Store erhältlich. Beim Abmelden wird das Guthaben auf diesem Gerät deaktiviert; beim Löschen des Kontos werden die Einträge entfernt."
+  },
+  "grant_body_exhausted_hosted": {
+    "message": "Ihr Hosted-Guthaben ist aufgebraucht. Laden Sie per Einmal-Paket über den App Store auf, um fortzufahren – keine automatische Verlängerung."
+  },
+  "grant_body_exhausted_hosted_ext": {
+    "message": "Ihr Hosted-Guthaben ist aufgebraucht. Öffnen Sie die BelliedMonkey Translator-App unter Einstellungen → Übersetzung & Guthaben, um über den App Store aufzuladen."
+  },
+  "grant_err_exhausted_hosted": {
+    "message": "Ihr Hosted-Guthaben ist aufgebraucht. Öffnen Sie Einstellungen → Übersetzung & Guthaben, um ein Einmal-Paket über den App Store aufzuladen."
+  },
+  "grant_err_unavailable_hosted": {
+    "message": "Der Hosted-Guthaben-Pool ist vorübergehend nicht verfügbar und wird aufgefüllt. Bitte versuchen Sie es in Kürze erneut."
+  },
+  "grant_err_misconfigured_hosted": {
+    "message": "Der Hosted-Guthaben-Dienst ist vorübergehend nicht verfügbar. Das Problem wurde protokolliert – bitte versuchen Sie es später erneut."
+  },
+  "doc_ocr_exhausted_hosted": {
+    "message": "Ihr Hosted-Guthaben ist aufgebraucht. Laden Sie unter Einstellungen → Übersetzung & Guthaben über den App Store auf, um fortzufahren."
+  },
+  "app_set_tts_note_hosted": {
+    "message": "Karten mit unbekannter Sprache verwenden die oben gewählte Stimme. Systemstimmen und lokale Offline-Stimmen sind kostenlos und behalten Audio auf Ihrem Gerät."
+  },
+  "ext_hosted_topup_hint": {
+    "message": "Mehr Guthaben benötigt? Öffnen Sie die BelliedMonkey Translator-App unter Einstellungen → Übersetzung & Guthaben, um ein Einmal-Paket über den App Store zu kaufen. Guthaben wird geräteübergreifend synchronisiert."
+  },
+  "ext_hosted_sync_btn": {
+    "message": "Angemeldetes Konto & Hosted-Guthaben aus der App synchronisieren"
+  },
+  "iap_sheet_foot_hosted": {
+    "message": "Offline-Spracherkennung und -Vorlesen auf dem Gerät bleiben immer kostenlos; offizielle Startguthaben sind nach dem Anmelden enthalten."
+  },
+  "popup_qs_desc_hosted": {
+    "message": "Melde dich an, um offizielles kostenloses KI-Guthaben zu erhalten und sofort zu übersetzen. Bei Bedarf in der App aufladen."
+  },
+  "popup_qs_desc_safari_hosted": {
+    "message": "Bereits in der BelliedMonkey-App angemeldet? Unten tippen, um das kostenlose KI-Guthaben automatisch zu synchronisieren."
+  },
+  "ob_fork_title_hosted": {
+    "message": "Kostenloses KI-Guthaben sichern"
+  },
+  "ob_fork_sub_hosted": {
+    "message": "Einmal anmelden und sofort Webseiten sowie Videountertitel übersetzen."
+  },
+  "ob_fork_grant_desc_hosted": {
+    "message": "Melde dich an, um offizielles kostenloses Guthaben für Hunderte Absätze und Untertitel zu erhalten. Bei Bedarf jederzeit in der App aufladen."
   }
 }

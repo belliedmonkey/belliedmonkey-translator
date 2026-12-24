@@ -14,6 +14,7 @@
 // 把差集钉死，谁一边改了另一边没改就红。
 
 import { ownerFor } from '../shared/owner.js';
+import Registry from '../lib/registry.js';
 
 // saveNow() 实写的全部键（原 saveAll 映射表的键域，33 个）。顺序无语义，集合
 // 才有 —— 单测拿它对账 schema。
@@ -138,8 +139,12 @@ export function syncError(e, t) {
   // ── 免费额度（§8.10）。中继与提供方都会回 402，含义相反，所以码必须分开、
   // 话也必须分开：「你用完了」给的是继续用下去的两条路；「我们的池子空了」
   // 头一句必须先说**不是你的问题**，否则用户会去查自己的账户，查一晚上也查不出来。
-  if (code === 'credit_exhausted') return t('grant_err_exhausted', '免费额度已经用完了。你可以填一把自己的 key 继续用（一把通吃翻译、朗读、转写），或者到社群里问问。');
-  if (code === 'grant_unavailable') return t('grant_err_unavailable', '不是你用完了 —— 是我们这边的免费额度池空了，正在补。先用自己的 key，或者稍后再来。');
+  if (code === 'credit_exhausted') return Registry.hostedOnly()
+    ? t('grant_err_exhausted_hosted', '托管额度已用完。请前往「设置 → 翻译与额度」通过 App Store 购买一次性加油包续充。')
+    : t('grant_err_exhausted', '免费额度已经用完了。你可以填一把自己的 key 继续用（一把通吃翻译、朗读、转写），或者到社群里问问。');
+  if (code === 'grant_unavailable') return Registry.hostedOnly()
+    ? t('grant_err_unavailable_hosted', '托管额度服务暂时繁忙，正在补充中，请稍后再试。')
+    : t('grant_err_unavailable', '不是你用完了 —— 是我们这边的免费额度池空了，正在补。先用自己的 key，或者稍后再来。');
   if (code === 'grant_misconfigured') return t('grant_err_misconfigured', '免费额度这条路我们这边配错了，已经记下。这不是你的问题；先用自己的 key。');
   if (code === 'grant_revoked') return t('grant_err_revoked', '这份免费额度已经停用了（退出登录或删除账号会停用它）。重新登录同一个账号就会回来，余额不变。');
   if (code === 'grant_invalid') return t('grant_err_invalid', '这份免费额度认不出来了。到设置里重新领一次。');

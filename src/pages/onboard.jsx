@@ -393,9 +393,10 @@ function Onboard() {
   // 由 forkLanded 状态机负责。若这里读活快照，到账瞬间 fork 块会整个消失、直接跳去
   // 普通 engine 屏，「额度已到账」那句一帧都显示不出来，1500ms 的停顿也没了着落。
   // （lazy ref init：ready 后第一次渲染冻结一次，之后不再更新。）
+  const hostedOnly = Registry.hostedOnly();
   const bootSnap = useRef(null);
   if (ready && bootSnap.current === null) bootSnap.current = readSnapshot(ONBOARD_KEYS);
-  const forkOpen = forkPick !== 'key'
+  const forkOpen = (hostedOnly || forkPick !== 'key')
     && LearnGrant.enabled()
     && !String((bootSnap.current && bootSnap.current.grantTail) || '').trim();
   const fork = step === 'engine' && forkOpen;
@@ -440,8 +441,12 @@ function Onboard() {
     //
     // 这**不是多一屏**：OB 数组、进度条、现有 id 全不动，只是 engine 屏多了一个前置态。
     // 选②之后的一切逐字不变。
-    title = T('ob_fork_title', '你想怎么开始？');
-    text = T('ob_fork_sub', '两条路都能用，之后随时能换。');
+    title = hostedOnly
+      ? T('ob_fork_title_hosted', '领取免费 AI 额度')
+      : T('ob_fork_title', '你想怎么开始？');
+    text = hostedOnly
+      ? T('ob_fork_sub_hosted', '登录后即可开始翻译网页与视频字幕。')
+      : T('ob_fork_sub', '两条路都能用，之后随时能换。');
   } else if (step === 'engine') {
     // 不再按「有没有免费通道」分支。2026-09-01 裁定：决策不为免费通道开特例，
     // 第一优先级是一键配置 —— 原来那句「免费通道零配置就能用」正是在劝人别配。
@@ -535,9 +540,9 @@ function Onboard() {
     finish();
   }
 
-  const grantBoxHidden = step !== 'engine' || fork || manualMode || !grantShown;
-  const quickBoxHidden = step !== 'engine' || fork || manual;
-  const manualBoxHidden = step !== 'engine' || fork || !manual;
+  const grantBoxHidden = step !== 'engine' || fork || (!hostedOnly && manualMode) || !grantShown;
+  const quickBoxHidden = hostedOnly || step !== 'engine' || fork || manual;
+  const manualBoxHidden = hostedOnly || step !== 'engine' || fork || !manual;
 
   return (
     <div className="page">
@@ -594,11 +599,14 @@ function Onboard() {
                     <span className="ob-fork-badge" id="ob-fork-grant-badge">{T('ob_fork_grant_badge', '推荐')}</span>
                   </span>
                   <span className="ob-fork-desc" id="ob-fork-grant-desc">
-                    {T('ob_fork_grant_desc', '不用申请 API key，登录一下就能翻。够日常读几百段网页和字幕。')}
+                    {hostedOnly
+                      ? T('ob_fork_grant_desc_hosted', '登录即可领取官方免费额度，够日常读几百段网页和字幕，用完后可在 App 内按需续充。')
+                      : T('ob_fork_grant_desc', '不用申请 API key，登录一下就能翻。够日常读几百段网页和字幕。')}
                   </span>
                   <span className="ob-fork-cta" id="ob-fork-grant-cta">{T('ob_fork_grant_cta', '免费开始 →')}</span>
                 </button>
                 <button id="ob-fork-key" type="button" className="ob-fork-card"
+                  hidden={hostedOnly}
                   onClick={() => flushSync(() => setForkPick('key'))}>
                   <span className="ob-fork-head">
                     <span className="ob-fork-title" id="ob-fork-key-title">{T('ob_fork_key_title', '我有自己的 API key')}</span>
@@ -608,7 +616,7 @@ function Onboard() {
                   </span>
                   <span className="ob-fork-cta ob-fork-cta-quiet" id="ob-fork-key-cta">{T('ob_fork_key_cta', '去配置 →')}</span>
                 </button>
-                <p id="ob-fork-foot" className="hint">{T('ob_fork_foot', '额度用完了随时能换成自己的 key —— 设置里一步。')}</p>
+                <p id="ob-fork-foot" className="hint" hidden={hostedOnly}>{T('ob_fork_foot', '额度用完了随时能换成自己的 key —— 设置里一步。')}</p>
               </div>
               {/* 领取在**设置页**发生（引导页不加载 auth.js：两个页面同时备 PKCE
                   verifier 会互相覆盖）。所以这一档不是干等 —— 领到会往
@@ -623,6 +631,7 @@ function Onboard() {
                 <button id="ob-fork-reopen" type="button" className="secondary" hidden={forkLanded}
                   onClick={openGrantPage}>{T('ob_fork_reopen', '重新打开领取页')}</button>
                 <button id="ob-fork-fallback" type="button" className="link"
+                  hidden={hostedOnly}
                   onClick={() => flushSync(() => setForkPick('key'))}>{T('ob_fork_key_title', '我有自己的 API key')}</button>
               </div>
             </div>
@@ -632,7 +641,7 @@ function Onboard() {
                 在下面改了引擎，上面那张卡显示的状态就成了谎话。形状照设置页的
                 #mode-tabs，不新造一套。 */}
             <div id="ob-modes" className="mode-tabs" role="tablist"
-              hidden={step !== 'engine' || fork}>
+              hidden={hostedOnly || step !== 'engine' || fork}>
               <button id="ob-mode-quick" type="button" role="tab"
                 aria-selected={String(!manual)} onClick={() => flushSync(() => setManualMode(false))}>
                 {T('extob_mode_quick', '一键配置')}
@@ -652,10 +661,10 @@ function Onboard() {
             {ready && <GrantIsland t={t} onShown={setGrantShown} hidden={grantBoxHidden} />}
 
             {/* 一把 key 配好全部（QuickSetup） */}
-            {ready && <QuickIsland t={t} onApplied={() => setEpoch((e) => e + 1)} hidden={quickBoxHidden} />}
+            {ready && !hostedOnly && <QuickIsland t={t} onApplied={() => setEpoch((e) => e + 1)} hidden={quickBoxHidden} />}
 
             {/* 三引擎分别配（renderEngineFields ×3） */}
-            {ready && <ManualIsland t={t} visible={!manualBoxHidden} epoch={epoch} />}
+            {ready && !hostedOnly && <ManualIsland t={t} visible={!manualBoxHidden} epoch={epoch} />}
 
           </div>
           {/* 行动键全部在吸底页脚。#ob-cta 原来在 #ob-body 里，于是「现在翻一页看看」
