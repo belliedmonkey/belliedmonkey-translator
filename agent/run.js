@@ -119,14 +119,6 @@ const PORT_CODES = {
   server_error: 'network_unavailable',
 };
 
-// Provider wire for stdio. capture_to_study is a local write, not this
-// transport. start_live_subtitles stays off this wire.
-const HOST_BILLABLE = new Set([
-  'translate_page',
-  'translate_video_captions',
-  'explain_or_drill',
-]);
-
 function preconditions(action, ctx) {
   const query = ctx.query || {};
   const scheme = ctx.scheme;
@@ -150,10 +142,8 @@ function preconditions(action, ctx) {
   if (r.network === false && ENGINE_ACTIONS.has(action)) return fail('network_unavailable');
 
   if (action === 'start_live_subtitles') {
-    // No host key, no BYOK, no grant, and the engine is known missing:
-    // send the user to their own key. Do not make login the only door.
-    if (!engineReady(cred) && r.engine === false) return fail('quota_or_key');
     if (!runsWithoutAccount(cred) && r.login === false) return fail('need_login');
+    if (!engineReady(cred) && r.engine === false) return fail('quota_or_key');
     if (r.packs === false) return fail('need_packs');
     if (r.os === false) return fail('need_os');
     if (r.mic === false) return fail('need_permission_mic');
@@ -161,6 +151,7 @@ function preconditions(action, ctx) {
   }
   if (action === 'translate_page' || action === 'translate_video_captions') {
     if (r.ext !== true) return fail('need_ext');
+    if (!runsWithoutAccount(cred) && r.login === false) return fail('need_login');
     if (!engineReady(cred) && r.engine === false) return fail('quota_or_key');
     if (action === 'translate_video_captions' && typeof ctx.siteSupported === 'function') {
       const host = hostnameOf(query.url);
@@ -181,6 +172,7 @@ function preconditions(action, ctx) {
     if (query.mode && !EXPLAIN_MODES.has(String(query.mode))) {
       return fail('bad_request');
     }
+    if (!runsWithoutAccount(cred) && r.login === false) return fail('need_login');
     if (!engineReady(cred) && r.engine === false) return fail('need_engine');
     const text = suppliedText(query, null);
     if (text && codePoints(text) > TEXT_MAX) return fail('bad_request', { bad: copy.MESSAGES.textTooLong });
@@ -288,35 +280,10 @@ async function runAgentAction(action, ctx) {
   }
 
   const cred = credentialOf(ctx);
-  const billedText = suppliedText(query, confirmed);
-  // The caller segments. One charge is one shot, and it is the same text.
+  const supplied = suppliedText(query, confirmed);
   if ((action === 'translate_page' || action === 'translate_video_captions')
-      && billedText && codePoints(billedText) > TEXT_MAX) {
+      && supplied && codePoints(supplied) > TEXT_MAX) {
     return { receipt: receipt(action, 'bad_request', copy.MESSAGES.textTooLong, {}) };
-  }
-  let chargedOk = false;
-  if (HOST_BILLABLE.has(action)
-      && (cred.kind === 'host_subscription' || cred.kind === 'host_key')
-      && typeof ctx.charge === 'function') {
-    let billed = null;
-    try {
-      billed = await ctx.charge({
-        action,
-        cred: publicAuth(cred),
-        env: ctx.env || {},
-        text: billedText,
-      });
-    } catch (_) {
-      billed = { ok: false, code: 'network_unavailable' };
-    }
-    if (billed && billed.quota && typeof ctx.observeQuota === 'function') {
-      try { ctx.observeQuota(billed.quota); } catch (_) {}
-    }
-    if (!billed || billed.ok !== true) {
-      const code = billed && CODE_SET.has(billed.code) ? billed.code : 'quota_or_key';
-      return { receipt: receipt(action, code, messageFor(code, {}), fixFor(code, scheme, source)) };
-    }
-    chargedOk = true;
   }
 
   let fn = portFor(action, ctx.ports);
@@ -327,9 +294,6 @@ async function runAgentAction(action, ctx) {
     fn = () => ctx.deviceBridge.register({ confirm: true });
   }
   if (typeof fn !== 'function') {
-    if (chargedOk) {
-      return { receipt: receipt(action, 'ok', successMessage(action, query), {}), grants: nextGrants };
-    }
     const code = missingCode(action);
     return { receipt: receipt(action, code, messageFor(code, {}), fixFor(code, scheme, source)) };
   }

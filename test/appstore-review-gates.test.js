@@ -298,4 +298,49 @@ describe('App Store Review mechanical gates (G1 2.1(a)/4 · G2 3.1.1)', () => {
     const failPool = grantMod.grantFailureView({ code: 'unavailable', status: 503, poolEmpty: true }, t, { hostedOnly: true });
     ok(!/自己的\s*key|API Key/i.test(failPool.copy), `grantFailureView(poolEmpty) must not mention own key: ${failPool.copy}`);
   });
+
+  test('G4 (BEL-523): Chrome Web Extension keeps full BYOK, Safari/App/DMG have zero BYOK backdoors, and agent/credentials.js has zero BYOK paths', () => {
+    const vm = require('vm');
+
+    // 1. Chrome Web Extension (dist/) preserves MT_HOSTED_ONLY === false + full BYOK providers
+    const distProviders = path.join(ROOT, 'dist', 'content', 'providers.gen.js');
+    if (fs.existsSync(distProviders)) {
+      const cCtx = { window: {} };
+      vm.runInNewContext(fs.readFileSync(distProviders, 'utf8'), cCtx);
+      eq(cCtx.window.MT_HOSTED_ONLY, false, 'dist/ (Chrome Web Extension) MT_HOSTED_ONLY must stay false');
+      const ids = (cCtx.window.MT_PROVIDERS || []).map((p) => p.id);
+      for (const reqId of ['google', 'openai', 'deepseek', 'custom_chat', 'grant']) {
+        ok(ids.includes(reqId), `dist/ (Chrome Web Extension) must keep BYOK provider ${reqId}`);
+      }
+      ok((cCtx.window.MT_RECOMMENDED_HOSTS || []).length > 0, 'dist/ must keep MT_RECOMMENDED_HOSTS');
+      ok((cCtx.window.MT_MODEL_PARAMS || []).length > 0, 'dist/ must keep MT_MODEL_PARAMS');
+    }
+
+    // 2. Safari + Intl iOS/macOS App (including build-mac-dmg.js) have zero MT_DIRECT_MACOS BYOK backdoor
+    const safariSh = fs.readFileSync(path.join(ROOT, 'build-safari.sh'), 'utf8');
+    const dmgJs = fs.readFileSync(path.join(ROOT, 'scripts', 'build-mac-dmg.js'), 'utf8');
+    ok(!/MT_DIRECT_MACOS/.test(safariSh), 'build-safari.sh must not keep MT_DIRECT_MACOS BYOK backdoor');
+    ok(!/MT_DIRECT_MACOS/.test(dmgJs), 'scripts/build-mac-dmg.js must not set MT_DIRECT_MACOS BYOK backdoor');
+    eq(SYNC.appSrcDir('safari-project', true), 'dist-app-appstore', 'sync-app-assets must keep safari-project on dist-app-appstore even with --direct-macos');
+    eq(SYNC.appSrcDir('safari-project', false), 'dist-app-appstore');
+    eq(SYNC.appSrcDir('safari-project-china', false), 'dist-app-china');
+
+    // 3. China flavor compile-time hosted-only switch wired for BEL-524 (defaults false until CNY IAP ships)
+    const buildSrc = fs.readFileSync(path.join(ROOT, 'build.js'), 'utf8');
+    ok(buildSrc.includes("argv.includes('--hosted-only')"), 'build.js must support --hosted-only for --flavor china');
+    ok(buildSrc.includes('MT_CHINA_HOSTED_ONLY'), 'build.js must support MT_CHINA_HOSTED_ONLY env switch');
+
+    // 4. agent/credentials.js has 0 OPENAI_API_KEY / DEEPSEEK_API_KEY / byok paths
+    const credPath = path.join(ROOT, 'agent', 'credentials.js');
+    const credSrc = fs.readFileSync(credPath, 'utf8');
+    ok(!/OPENAI_API_KEY|DEEPSEEK_API_KEY|OPENAI_ACCESS_TOKEN|CODEX_ACCESS_TOKEN|CODEX_API_KEY|DEEPSEEK_AUTH_TOKEN|\bbyok\b/i.test(credSrc),
+      'agent/credentials.js must have zero OPENAI_API_KEY / DEEPSEEK_API_KEY / byok paths');
+    const creds = require('../agent/credentials.js');
+    eq(creds.resolveCredential({
+      env: { OPENAI_API_KEY: 'sk-1', DEEPSEEK_API_KEY: 'sk-2', OPENAI_ACCESS_TOKEN: 'tok-3' },
+      readiness: { byok: true, engine: true, grant: false },
+    }).kind, 'none');
+    eq(creds.resolveCredential({ readiness: { grant: true } }).kind, 'grant');
+    eq(creds.runsWithoutAccount({ kind: 'grant' }), false);
+  });
 });

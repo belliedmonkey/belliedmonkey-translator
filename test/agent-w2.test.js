@@ -145,21 +145,21 @@ describe('agent W1 parse + confirm + receipt', () => {
     eq(f.need_ext.secondary, '复制给 AI 的说明');
     eq(f.site_unsupported.line, '当前网站暂不支持视频双语字幕');
     eq(f.site_unsupported.primary, '改用实时字幕');
-    eq(f.need_engine.line, '还没配置翻译引擎');
-    eq(f.need_engine.primary, '去配置引擎与密钥');
+    eq(f.need_engine.line, '本机翻译额度未就绪');
+    eq(f.need_engine.primary, '去查看额度与订阅');
     eq(f.need_app.line, '尚未检测到本机「大肚猴翻译」。请先安装或打开 App，再重试。');
     eq(f.need_app.primary, '去安装 / 打开 App');
     eq(f.need_app.secondary, '打开安装说明');
     eq(f.need_login.line, '需要登录');
     eq(f.need_login.primary, '去登录');
-    eq(f.grant_or_key_unavailable.line, '本机额度或密钥不可用');
-    eq(f.grant_or_key_unavailable.primary, '去配置引擎与密钥');
-    eq(f.grant_or_key_unavailable.footnote, '亦可在宿主配置自有 Key 或订阅');
+    eq(f.grant_or_key_unavailable.line, '本机托管额度暂不可用');
+    eq(f.grant_or_key_unavailable.primary, '去查看额度与订阅');
+    eq(f.grant_or_key_unavailable.footnote, '请在 App 内登录账号查看可用额度或订阅');
     eq(f.network_unavailable.line, '网络暂时不可用');
     eq(f.network_unavailable.primary, '重试');
     eq(f.network_unavailable.secondary, '取消');
     eq(copy.FAILURE_TITLE, '还差一步');
-    eq(copy.HOST_KEY_HONEST, '宿主可用自有订阅或 API Key · 大肚猴额度不是唯一路径');
+    eq(copy.HOST_KEY_HONEST, '登录大肚猴账号即可使用官方托管额度与订阅');
     deepEq(Object.keys(copy.ACTIONS).sort(), ['capture_to_study', 'open_setup', 'pair_device', 'start_live_subtitles']);
     ok(!JSON.stringify(copy.ACTIONS).includes('整页双语'));
     ok(!JSON.stringify(copy.ACTIONS).includes('译网页'));
@@ -398,65 +398,86 @@ describe('BEL-151 inbound open_setup confirm', () => {
   });
 });
 
-describe('BEL-104 appendix cards and host key', () => {
+describe('BEL-523 hosted-only credentials and failure cards', () => {
   const SECRET = 'sk-host-secret-should-not-leak';
+  const credentials = require('../agent/credentials');
 
-  test('host API key runs a tool with login off and engine off', async () => {
-    let seen = null;
-    const out = await run.runAgentAction('start_live_subtitles', {
+  test('BEL-523 anti-regression: env keys, host subscriptions, and readiness.byok are all ignored; only grant is accepted', () => {
+    eq(credentials.HOST_SUBSCRIPTION, undefined);
+    eq(credentials.HOST_KEYS, undefined);
+    const rejectedInputs = [
+      { env: { OPENAI_API_KEY: SECRET }, readiness: {} },
+      { env: { DEEPSEEK_API_KEY: SECRET }, readiness: {} },
+      { env: { CODEX_API_KEY: SECRET }, readiness: {} },
+      { env: { OPENAI_ACCESS_TOKEN: SECRET }, readiness: {} },
+      { env: { CODEX_ACCESS_TOKEN: SECRET }, readiness: {} },
+      { env: { DEEPSEEK_AUTH_TOKEN: SECRET }, readiness: {} },
+      { env: {}, readiness: { byok: true } },
+      { env: {}, readiness: { engine: true, grant: false } },
+      { env: { OPENAI_API_KEY: SECRET, DEEPSEEK_API_KEY: SECRET, OPENAI_ACCESS_TOKEN: SECRET }, readiness: { byok: true, grant: false } },
+    ];
+    for (const input of rejectedInputs) {
+      const cred = credentials.resolveCredential(input);
+      deepEq(cred, { kind: 'none', via: '', host: '', provider: '' });
+      eq(credentials.engineReady(cred), false);
+      eq(credentials.runsWithoutAccount(cred), false);
+    }
+    const granted = credentials.resolveCredential({
+      env: { OPENAI_API_KEY: SECRET, DEEPSEEK_API_KEY: SECRET, OPENAI_ACCESS_TOKEN: SECRET },
+      readiness: { byok: true, grant: true },
+    });
+    deepEq(granted, { kind: 'grant', via: 'grant', host: '', provider: '' });
+    eq(credentials.engineReady(granted), true);
+    eq(credentials.runsWithoutAccount(granted), false);
+  });
+
+  test('third-party env keys and readiness.byok do not bypass login on cloud actions', async () => {
+    let calls = 0;
+    const subOut = await run.runAgentAction('start_live_subtitles', {
       scheme: 'belliedmonkey',
       sourceFallback: 'mcp',
       hostConnected: true,
-      env: { OPENAI_API_KEY: SECRET },
-      readiness: { login: false, engine: false, packs: true, os: true, mic: true, grant: false, byok: false },
+      env: { OPENAI_API_KEY: SECRET, OPENAI_ACCESS_TOKEN: SECRET },
+      readiness: { login: false, engine: false, packs: true, os: true, mic: true, grant: false, byok: true },
       confirmed: { allow: true },
-      ports: { enterSubtitle(req) { seen = req; return { ok: true }; } },
+      ports: { enterSubtitle() { calls++; return { ok: true }; } },
     });
-    eq(out.receipt.code, 'ok');
-    eq(seen.auth.kind, 'host_key');
-    eq(seen.auth.via, 'OPENAI_API_KEY');
-    eq(seen.auth.host, 'codex');
-    ok(!JSON.stringify(out.receipt).includes(SECRET));
-    ok(!JSON.stringify(seen).includes(SECRET));
-  });
+    eq(calls, 0);
+    eq(subOut.receipt.code, 'need_login');
+    ok(!JSON.stringify(subOut.receipt).includes(SECRET));
 
-  test('host subscription outranks a host API key and the grant', async () => {
-    let seen = null;
-    const out = await run.runAgentAction('explain_or_drill', {
+    const explainOut = await run.runAgentAction('explain_or_drill', {
       scheme: 'belliedmonkey',
       sourceFallback: 'mcp',
       hostConnected: true,
       env: { DEEPSEEK_AUTH_TOKEN: SECRET, DEEPSEEK_API_KEY: 'other-secret' },
       query: { text: 'hi', mode: 'explain' },
-      readiness: { login: false, engine: false, grant: true },
+      readiness: { login: false, engine: false, grant: true, byok: true },
       confirmed: { allow: true },
-      ports: { explain(req) { seen = req; return { ok: true }; } },
+      ports: { explain() { calls++; return { ok: true }; } },
     });
-    eq(out.receipt.code, 'ok');
-    eq(seen.auth.kind, 'host_subscription');
-    eq(seen.auth.via, 'DEEPSEEK_AUTH_TOKEN');
-    ok(!JSON.stringify(out.receipt).includes(SECRET));
-    ok(!JSON.stringify(seen).includes('other-secret'));
-  });
+    eq(calls, 0);
+    eq(explainOut.receipt.code, 'need_login');
+    ok(!JSON.stringify(explainOut.receipt).includes(SECRET));
+    ok(!JSON.stringify(explainOut.receipt).includes('other-secret'));
 
-  test('in-app BYOK outranks the grant and does not ask for login', async () => {
-    let seen = null;
-    const out = await run.runAgentAction('capture_to_study', {
+    const capOut = await run.runAgentAction('capture_to_study', {
       scheme: 'belliedmonkey',
       sourceFallback: 'deeplink',
       hostConnected: true,
-      env: {},
+      env: { OPENAI_API_KEY: SECRET },
       query: { text: 'hi' },
       readiness: { login: false, byok: true, grant: true, studyCapture: true },
       confirmed: { allow: true },
-      ports: { capture(req) { seen = req; return { ok: true }; } },
+      ports: { capture() { calls++; return { ok: true }; } },
     });
-    eq(out.receipt.code, 'ok');
-    eq(seen.auth.kind, 'byok');
+    eq(calls, 0);
+    eq(capOut.receipt.code, 'need_login');
   });
 
-  test('grant alone can run, and a missing engine without any key opens key setup', async () => {
+  test('authenticated grant succeeds, and missing grant reports hosted-only quota card', async () => {
     let calls = 0;
+    let seen = null;
     const granted = await run.runAgentAction('start_live_subtitles', {
       scheme: 'belliedmonkey',
       sourceFallback: 'mcp',
@@ -464,32 +485,34 @@ describe('BEL-104 appendix cards and host key', () => {
       env: {},
       readiness: { login: true, grant: true, engine: false, packs: true, os: true, mic: true },
       confirmed: { allow: true },
-      ports: { enterSubtitle() { calls++; return { ok: true }; } },
+      ports: { enterSubtitle(req) { calls++; seen = req; return { ok: true }; } },
     });
     eq(granted.receipt.code, 'ok');
     eq(calls, 1);
+    deepEq(seen.auth, { kind: 'grant', via: 'grant', host: '', provider: '' });
+
     const missing = await run.runAgentAction('start_live_subtitles', {
       scheme: 'belliedmonkey',
       sourceFallback: 'mcp',
       hostConnected: true,
-      env: { OPENAI_API_KEY: '   ' },
-      readiness: { login: false, engine: false, grant: false, byok: false, packs: true, os: true, mic: true },
+      env: { OPENAI_API_KEY: SECRET, DEEPSEEK_API_KEY: SECRET },
+      readiness: { login: true, engine: false, grant: false, byok: true, packs: true, os: true, mic: true },
       confirmed: { allow: true },
       ports: { enterSubtitle() { calls++; return { ok: true }; } },
     });
     eq(missing.receipt.code, 'quota_or_key');
-    eq(missing.receipt.message, '本机额度或密钥不可用');
+    eq(missing.receipt.message, '本机托管额度暂不可用');
     eq(missing.receipt.fix.open_setup, 'belliedmonkey://agent/v1/open_setup?step=engine&source=mcp');
-    ok(!missing.receipt.fix.open_setup.includes('step=login'));
     eq(calls, 1);
     const card = confirm.failureCard('quota_or_key');
     eq(card.code, 'grant_or_key_unavailable');
-    eq(card.primary, '去配置引擎与密钥');
+    eq(card.primary, '去查看额度与订阅');
     eq(card.footnote, copy.HOST_KEY_NOTE);
     eq(card.title, '还差一步');
+    ok(!/API\s*Key|自有\s*Key|密钥/i.test(JSON.stringify(card)));
   });
 
-  test('capture still asks for login when no host key and no BYOK', async () => {
+  test('capture asks for login when unauthenticated', async () => {
     const out = await run.runAgentAction('capture_to_study', {
       scheme: 'belliedmonkey',
       sourceFallback: 'mcp',
@@ -515,7 +538,7 @@ describe('BEL-104 appendix cards and host key', () => {
       sourceFallback: 'mcp',
       hostConnected: true,
       env: { OPENAI_API_KEY: SECRET },
-      readiness: { ext: true, engine: true, network: false },
+      readiness: { ext: true, login: true, grant: true, engine: true, network: false },
       confirmed: { allow: true },
       ports: { translatePage() { calls++; return { ok: true }; } },
     });
@@ -527,7 +550,7 @@ describe('BEL-104 appendix cards and host key', () => {
     eq(card.primary, '重试');
     eq(card.secondary, '取消');
     eq(card.footnote, '');
-    ok(!JSON.stringify(card).includes('去配置引擎与密钥'));
+    ok(!JSON.stringify(card).includes('去查看额度与订阅'));
     ok(!JSON.stringify(out.receipt.fix).includes('engine'));
     ok(!JSON.stringify(out.receipt.fix).includes('login'));
   });
@@ -539,7 +562,7 @@ describe('BEL-104 appendix cards and host key', () => {
       hostConnected: true,
       env: { CODEX_API_KEY: SECRET },
       query: { text: 'hi' },
-      readiness: { engine: true },
+      readiness: { login: true, grant: true, engine: true },
       confirmed: { allow: true },
       ports: {},
     });
@@ -553,19 +576,19 @@ describe('BEL-104 appendix cards and host key', () => {
       sourceFallback: 'mcp',
       hostConnected: true,
       env: {},
-      readiness: { ext: true, engine: true },
+      readiness: { ext: true, login: true, grant: true, engine: true },
       confirmed: { allow: true },
       ports: { translatePage() { return { ok: false, code: 'grant_or_key_unavailable' }; } },
     });
     eq(aliased.receipt.code, 'quota_or_key');
-    eq(aliased.receipt.message, '本机额度或密钥不可用');
+    eq(aliased.receipt.message, '本机托管额度暂不可用');
     eq(aliased.receipt.ok, false);
     const unknown = await run.runAgentAction('translate_page', {
       scheme: 'belliedmonkey',
       sourceFallback: 'mcp',
       hostConnected: true,
       env: {},
-      readiness: { ext: true, engine: true },
+      readiness: { ext: true, login: true, grant: true, engine: true },
       confirmed: { allow: true },
       ports: { translatePage() { return { ok: false, code: 'not_a_code' }; } },
     });

@@ -6,16 +6,9 @@
 
 Remote MCP is published at https://mcp.belliedmonkey.com/mcp/v1 (OAuth). Local stdio is still the daily entry point. 不要把本进程说成已上架云 MCP。Remote 复用同一份 tool schema。
 
-宿主可用自有订阅或 API Key · 大肚猴额度不是唯一路径。宿主订阅或宿主 API Key 就能跑这些工具。大肚猴额度是可选的备用，不是唯一条件。
+登录大肚猴账号即可使用官方托管额度与订阅。CLI / Agent / MCP 仅接受已登录大肚猴账号的官方托管额度或订阅，不读取第三方环境变量密钥或宿主订阅令牌。
 
-| 宿主 | 订阅（任一非空即可） | API Key（任一非空即可） |
-| --- | --- | --- |
-| Codex | `OPENAI_ACCESS_TOKEN`、`CODEX_ACCESS_TOKEN` | `OPENAI_API_KEY`、`CODEX_API_KEY` |
-| dsh | `DEEPSEEK_AUTH_TOKEN` | `DEEPSEEK_API_KEY` |
-
-宿主 API Key 会按注册表向提供方发请求。用量记在配额观测里，不进回执，回执也不带变量的值。宿主订阅令牌走同一条请求。提供方不肯为这枚令牌代付时，回执码是 `subscription_cannot_pay`（用户看见的卡仍是 `grant_or_key_unavailable`）。这条失败不会改走大肚猴额度假装成功。环境变量非空本身不是成功，也不是额度。`capture_to_study` 不走这条传输，不会把句子发给提供方。`start_live_subtitles` 的计费不在这条线上。
-
-`grant_or_key_unavailable` 的主按钮是「去配置引擎与密钥」，脚注是「亦可在宿主配置自有 Key 或订阅」。
+`grant_or_key_unavailable` 的主按钮是「去查看额度与订阅」，脚注是「请在 App 内登录账号查看可用额度或订阅」。
 
 本包装不包含 Grok 或 Muse 的本地插件。
 
@@ -65,5 +58,3 @@ dsh --profile <profile> --patch "$PWD/agent/hosts/dsh/repo-mcp.patch.yml"
 `ready.check` · `open_setup` · `start_live_subtitles` · `translate_page` · `translate_video_captions` · `capture_to_study` · `explain_or_drill`
 
 敏感工具先在本机确认。回执是 JSON，不是一条深链。细节在 W2 规格 `architecture/SPEC-AGENT-W2-MCP-IMPL-2026-10-26.md` 和 skill 里。确认卡 / 失败卡文案以 `agent/copy.js` 的锁文为准。
-
-Empty text on translate_page and translate_video_captions is a billing probe; with text it is host page MT. Probe success is not a full page done.

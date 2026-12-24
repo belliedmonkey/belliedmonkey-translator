@@ -326,9 +326,9 @@ function main() {
 
   let patchedDirect = false;
   try {
-    // Step 1: 复用既有国际版构建链（绝不走 --macos-only 扁平树；MT_DIRECT_MACOS=1 保留完整 BYOK + Google）
+    // Step 1: 复用既有国际版构建链（绝不走 --macos-only 扁平树；BEL-523 全端收口后 macOS App 同样恒走 hosted-only，不再重开 BYOK）
     console.log('\n▶ Step 1/6  构建扩展 + 更新双平台 Safari Xcode 工程…');
-    const bsEnv = Object.assign({}, buildEnv, { MT_DIRECT_MACOS: '1' });
+    const bsEnv = Object.assign({}, buildEnv);
     if (opts.buildNumber) bsEnv.BUILD_NUMBER = String(opts.buildNumber);
     execFileSync('bash', ['build-safari.sh', 'global', 'macos'], {
       cwd: workDir, env: bsEnv, input: 'n\n', stdio: ['pipe', 'inherit', 'inherit'],

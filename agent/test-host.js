@@ -16,6 +16,7 @@ function create(logPath) {
       login: true,
       packs: true,
       engine: true,
+      grant: true,
       os: true,
       ext: true,
       mic: true,

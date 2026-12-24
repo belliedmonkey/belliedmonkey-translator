@@ -50,6 +50,7 @@ function rewriteCredentialsSource(src) {
 
 // esbuild 给每个输入文件留一行 `// path` 横幅。只改 credentials 那一段：
 // 同一份 Script.js 里别处的品牌词必须仍然撞门，不能被这次改写一起抹掉。
+// BEL-523 收口后，agent/credentials.js 本身已不含任何第三方品牌字面量；若该段本就干净则原样放行。
 function rewriteBundledCredentials(script) {
   const startMark = '// agent/credentials.js\n';
   const start = String(script).indexOf(startMark);
@@ -59,9 +60,10 @@ function rewriteBundledCredentials(script) {
   const next = rest.search(/\n\/\/ \S/);
   const end = next < 0 ? rest.length : next;
   const section = rest.slice(0, end);
+  if (!hits(section)) return script;
   const rewritten = rewriteCredentialsSource(section);
-  if (rewritten === section) {
-    throw new Error('china host literal: credentials section had nothing to rewrite');
+  if (rewritten === section || hits(rewritten)) {
+    throw new Error('china host literal: credentials section still hits the compliance gate after rewrite');
   }
   return script.slice(0, from) + rewritten + rest.slice(end);
 }
