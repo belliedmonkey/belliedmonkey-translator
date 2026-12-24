@@ -2001,6 +2001,25 @@ is a build-time concern, not a runtime one.
 >
 > **App Store 渠道合规收口（2026-12-22 `BEL-499` → 2026-12-24 `BEL-519` 用户裁定修订）。** 1.25.0 (`252`) 仅隐藏第三方购 Key 外链仍因 Apple Guideline 3.1.1（第三方商业 API Key 未经 App Store IAP 购买）被拒。经 2026-12-24 用户拍板，**国际版 App Store 分发渠道**（iOS + MAS macOS 的主 App 与内嵌 Safari 扩展，由编译期 `node build.js --appstore` 输出 `dist-appstore/` + `dist-app-appstore/` 并写死 `window.MT_HOSTED_ONLY = true`）实行**编译期彻底隔离**：① `MT_PROVIDERS` 仅保留 `[grant]`（完全移除 `google` 与所有第三方商业/自定义 API Key 引擎），`MT_RECOMMENDED_HOSTS = []`；② `MT_TTS_ENGINES` 仅保留无外部密钥的本机引擎（`browser`、`device`）与 `grant_speech`，`MT_STT_ENGINES` 仅保留 `grant_stt`（实时听译与字幕走纯端侧离线 ASR），彻底移除第三方云端 TTS/STT 及 `#thai-grok-block`（xAI Grok Key）；③ 原生 `openUrlHosts` 移除全部第三方 `keyUrl` 域名；④ 老用户升级时自动将原存的第三方/Google 引擎自愈迁移至 `grant` + 本机语音，402 用尽出口仅指向 StoreKit 2 加油包（主 App 内直拉 `#iap-sheet`，Safari 扩展引导至主 App 续充）。**Chrome / Firefox 扩展、国际版 Mac Direct DMG（`--direct-macos` 仍使用 `dist/` + `dist-app/`）与中国版（`dist-china/` + `dist-app-china/`）**完全保持原样，零影响。
 
+### 7.1 `v1.26.0` 渠道能力矩阵与 `agent/` CLI / MCP 凭证收敛（2026-12-24，`BEL-522` / `BEL-523` / `BEL-524` / `BEL-526`）
+
+在 `BEL-519`（`1.25.0` 国际版救急过审）基础上，`v1.26.0` 将 BYOK 边界、分发渠道与 `agent/` 宿主契约统一收敛如下。**渠道能力仍完全由编译期产物决定，严禁运行时按地区/商店切换。**
+
+| 分发面 | `v1.26.0` 状态 | 编译期模式 | 翻译 / 语音 / 计费能力边界 |
+|---|---|---|---|
+| **Chrome Web 扩展（CWS）** | 活跃（**唯一 BYOK 面**） | `MT_HOSTED_ONLY = false` | 完整保留 BYOK 自带 API Key、免费 `google` 端点与官方托管体验额度（`grant`）；保持 `build/providers.config.js` 全量注册表与免登录可用路径。 |
+| **Safari 扩展（iOS / macOS · 国际版 & 中国版）** | 活跃 | `MT_HOSTED_ONLY = true` | **Hosted + On-Device Only**：零第三方 API Key、零 `google` 免费直译；仅走官方托管 `grant` / 订阅配额（与宿主 App 共享同一账号与 `bmg_` 令牌，扩展内不挂载原生 StoreKit 桥）。 |
+| **iOS App（国际版 & 中国版）** | 活跃 | `MT_HOSTED_ONLY = true` | **Hosted + On-Device Only**：纯本机离线 ASR / 苹果原生与离线 TTS / LID / VAD + 官方免费体验 + StoreKit 2 自动续费订阅（主推）与超限加量包（兜底）。**中国版硬耦合不变量**：中国版 App 移除 BYOK 必须与中国区人民币 IAP 验单跑通（`api.belliedmonkey.com` 境内独立架构，零 `*.supabase.co`）在同一版本切入；存量升级用户原存的第三方引擎自动自愈收敛至 `grant` + 本机语音。 |
+| **macOS App（MAS 国际版 & 中国版）** | 活跃（Mac 唯一正式分发口） | `MT_HOSTED_ONLY = true` | 同 iOS App，100% 复用 StoreKit 2 原生订阅与体验体系。**暂停 Mac Direct DMG（`BEL-526`）**：抢先体验统一使用 TestFlight 公开链接，不再维护独立的直装 DMG 分发与第二套支付/更新管线。 |
+| **`agent/` CLI / MCP 宿主** | 活跃（瘦协议壳） | **Hosted + On-Device Only** | 彻底移除 BYOK、宿主 API Key 与宿主订阅探测，仅接受已登录账号的有效托管 `grant` / 订阅凭证（见下）。 |
+| **Firefox AMO** | **正式退役（`BEL-526`）** | 停止构建与发布 | 从发版矩阵、商店上传脚本与验收矩阵中移除。 |
+
+**`agent/` CLI / MCP 凭证与能力契约修订（`BEL-523`，同步覆盖 §2.7 的 v1 CLI 自带 Key 约定中面向 `agent/` 的部分）：**
+
+1. **移除宿主密钥与 BYOK 分支（`agent/credentials.js`）**：删除 `HOST_SUBSCRIPTION`（`OPENAI_ACCESS_TOKEN` / `CODEX_ACCESS_TOKEN` / `DEEPSEEK_AUTH_TOKEN`）、`HOST_KEYS`（`OPENAI_API_KEY` / `CODEX_API_KEY` / `DEEPSEEK_API_KEY`）以及 `readiness.byok` 回落分支；`resolveCredential()` 仅认已登录账号的有效官方托管态（`kind: 'grant'`，覆盖新人免费体验、订阅月度配额与加量包），无有效登录/额度时返回 `kind: 'none'` 并由 `agent/contract.js` 返回具名错误（`need_login` / `quota_or_key`）。`runsWithoutAccount()` 对所有云端工具返回 `false`；历史错误码 `subscription_cannot_pay` 随宿主订阅探测一并退役。
+2. **MCP 能力面聚焦产品独有优势**：对外 MCP / Skill 协议壳（`agent/mcp-stdio.js` + `agent/contract.js`）不再以「裸文本直连翻译」作为主卖点（通用大模型本身已内置纯文本翻译），而聚焦大模型无法独立完成的**个人跨端学习记忆库**（`capture_to_study`、`explain_or_drill`、`learn.open_review`）与**本机实时听译 / 实时字幕 / 宿主控制**（`start_live_subtitles`、`listen.start`、`subtitle.export`、`ready.check`、`open_setup`）。协议壳不引入第二张 provider 表，也不读取或透传任何第三方模型 API Key。
+3. **双区合规与边界门禁不变**：中国版 `MT_HOSTED_ONLY = true` 产物继续强制通过 `build/china-gate.js`（零境外品牌词、零 `*.supabase.co`），且国际版与中国版维持两套独立 bundle id（`com.belliedmonkeytranslator` vs `com.belliedmonkeytranslator.cn`）与两套独立后端。
+
 **Credential/endpoint pairing is enforced before `fetch` (BEL-257).** `content/request-shape.js`
 `build()` is the one place headers are constructed, so the check lives there: a `bmg_` grant
 token may go only to a grant engine id (`grant` / `grant_speech` / `grant_stt`) and to a host

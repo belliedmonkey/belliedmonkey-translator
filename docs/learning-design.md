@@ -18,6 +18,7 @@
 
 | 日期 | 评审人 | 范围 | 结论 |
 |---|---|---|---|
+| 2026-12-24（`BEL-523` / `BEL-524`） | belliedmonkey | **`v1.26.0` 全端 BYOK 收口（仅留 Chrome）+ 消费级订阅制主路径与中区 CNY IAP 契约（新增 `domain-design.md` §7.1、`learning-design.md` §8.10.4、`interaction-spec.md` `v1.26.0` 节及 `AGENTS.md` 原则 2/3/8/11 注记）**：① BYOK 唯一边界收敛至 Chrome Web 扩展；Safari 扩展、双区 iOS / MAS macOS App 与 `agent/` CLI / MCP 统一收敛为 Hosted + On-Device Only（`agent/credentials.js` 移除 `HOST_KEYS` / `HOST_SUBSCRIPTION` / `byok`，MCP 聚焦个人学习记忆与本机听译/字幕控制）；Firefox AMO 退役、Mac Direct DMG 暂停（`BEL-526`）；② App Store 双区主付费墙升级为自动续费订阅制（国际 `$4.99/月` · `$29.99/年`，国区 `¥18/月` · `¥128/年`），配合按月刷新 Fair-Use 硬上限与年度累计封顶锁死 ≥57.5% 保底毛利，既有消耗型加油包（`BEL-499`）退居超限兜底；③ 明确 StoreKit 2 `Product.SubscriptionInfo`、`originalTransactionId` 幂等、App Store Server Notifications V2（`DID_RENEW` / `EXPIRED` / `REFUND` / `REVOKE`）与绝不删本地学习数据不变量；④ 强制中国版 BYOK 移除与人民币 IAP 验单跑通（`api.belliedmonkey.com` 境内独立，零 `*.supabase.co`）同版切换；⑤ UI 全面去技术化，按体感容量展示剩余可用量并补齐三形态付费墙规范。 | **待评审（docs-only 领域设计 PR，按 2026-12-24 用户拍板方案起草）** |
 | 2026-12-24（`BEL-519`） | belliedmonkey | **国际版 App Store 严格 Guideline 3.1.1 合规收口（修订 `BEL-499` / `domain-design.md` §7 / §8.10.3 / `AGENTS.md` 原则 2 注记）**：回应 iOS `1.25.0 (252)` 仍因第三方 API Key 被 3.1.1 拒审。① 新增编译期渠道参数 `node build.js --appstore`（输出 `dist-appstore/` + `dist-app-appstore/`，`window.MT_HOSTED_ONLY = true`），覆盖国际版 App Store 双端（iOS + MAS macOS）的**主 App + 内嵌 Safari 扩展**；② 彻底从国际版 App Store 产物中移除全部第三方 API Key 引擎（含翻译、解析、云 TTS/STT、xAI 泰语 Grok Key）与免费 Google 翻译，仅保留纯本机离线 ASR/TTS + 官方免费额度（`$0.20`）+ Apple StoreKit 2 消耗型加油包（`$0.99 / $4.99`），原生 `openUrlHosts` 清零第三方 `keyUrl` 域名；③ 存量用户升级自动收敛至 `grant` 与本机语音，402 枯竭态出口仅指向 Apple IAP 续充；④ Chrome / Firefox 扩展、国际版 Mac Direct DMG（`--direct-macos`）与中国版保持完整原样不受影响。 | **已评审通过（2026-12-24，用户拍板批准）** —— 直接推进代码、机械门禁与验收 |
 | 2026-12-22（`BEL-499`） | belliedmonkey | **Apple StoreKit 2 消耗型托管额度加油包（§2.1 / §8.10.3）+ App Store 渠道 BYOK 合规收敛（`domain-design.md` §7）**：回应国际版 iOS 1.24.0 Guideline 3.1.1 拒审并承接 `BEL-494` 经济模型。① 仅面向国际版 **iOS + MAS macOS**（中国版、直装 Mac DMG、浏览器扩展不变）提供两档**消耗型一次性加油包**（永不自动续费）：`$0.99`（Apple 小企业 15% 后实收 `$0.84`，服务端 `bt_grants.limit_usd += $0.35`，保底毛利 58.3%）与 `$4.99`（实收 `$4.24`，`limit_usd += $1.80`，保底毛利 57.5%），402 硬熔断不亏穿；② 客户端 `app/native/iap-bridge.swift` 走 StoreKit 2，严格仅在 `bt-iap-verify` 验签并经 `bt_iap_transactions` 唯一 `transaction_id` 幂等入账返回 200 后才 `transaction.finish()`，启动监听 `Transaction.updates` 防掉单；③ 守住 `AGENTS.md` 规则 2/8/11（已有免费功能永不收费，自带 Key 与本地端侧能力完整保留），但在 App Store 渠道隐藏第三方购 Key 外链并将 BYOK 收敛至折叠「高级 · 自定义兼容端点」并清除付费/解锁语义文案；④ 同步增设 `NSCameraUsageDescription` 13 语本地化与 pstack `/correct` 审核红线机械门禁（PR-1）；⑤ PR-2 原型方向拍板为 **Variant B+C 组合**（统一续充 Sheet + 体感容量文案）。 | **已评审通过（2026-12-22，用户签字批准）** —— 依次推进 PR-3（私仓后端先部署）与 PR-4（公仓客户端落码） |
 | 2026-12-21（`BEL-471 v2`） | belliedmonkey | **朗读架构重构：苹果原生默认 + 音质升级双轨 + Mac / iPad / iPhone 分端管理（修订 §9.1 / `domain-design.md` §2.4 Rule 10）**：① 推翻 2026-10-01/10-03「首启默认钉死 `device` 朗读」设定，App 新装默认切回苹果原生 `AVSpeechSynthesizer`（`browser` / `MTSystemSpeech`，0 MB 首启下载、零 5 名额限制、2–5 ms 开口、零 Jetsam，绝不覆写老用户显式选择），首启屏 2 取消必下 140 MB Kokoro 朗读包；② `MTSystemSpeech` 实时回传各语种系统语音档位（`premium` / `enhanced` / `compact`）并在回到前台时自动重扫升档，macOS 提供一键官链直达系统设置「朗读内容」，iOS/iPadOS 严守 App Store 2.5.1 提供实时档位 + 2 步系统指引；③ 朗读引擎档位、音色与离线模型包严格**仅存本机、不跨设备同步**；④ 开放神经语音按端分级：Mac 旗舰 `Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit`（Apache-2.0，`1.88 GB`，门控 `Apple Silicon + ≥16 GB RAM + macOS 14+`），移动端/标准 Mac 轻量可选 `Kokoro K4b + Apple NLTokenizer(unit: .word)`（零体积根治「并重新」多音字翻车）+ 泰语 `Paradee` + 6 欧语 `Piper 1.5`；⑤ 交互采用已拍板的**方案 A（分层升级卡）** × 三形态。 | **已评审通过（2026-12-21，用户拍板架构、硬件门控与方案 A）** —— 进入 `BEL-471 v2` 分阶段生产实施 |
@@ -186,6 +187,8 @@ least resistance.
 （2）本地端侧能力（离线 ASR/TTS/LID/VAD/复习/文档解析）与自带 Key 路径早已出货并完整保留，不付费用户仍拥有完整产品（规则 2 / 11）；
 （3）每档充值受服务端硬上限强制熔断（402），单位经济与毛利在写码前完成估算（规则 7 / 9）；
 （4）中继仅转发与计量、不保存/不记录原文译文，交易校验与隐私边界在客户端与官网隐私页单独披露（规则 4 / §10 Gate F）。
+
+**`v1.26.0` 消费级订阅制主路径与双区收口（2026-12-24，`BEL-523` / `BEL-524`）。** 自 `v1.26.0` 起，国际版与中国版 App Store（iOS + MAS macOS）在保留免费体验与纯本机端侧离线能力的基础上，将主商业化形态升级为 **Apple StoreKit 2 自动续费订阅**（月卡 + 年卡主推，后端以按月刷新的高 Fair-Use 硬上限与年度累计封顶锁死 ≥57.5% 保底毛利），原有一次性消耗加油包退居超限兜底（详见 §8.10.4）。同期，BYOK 路径收窄并固定于 Chrome Web 扩展单一面（见 `AGENTS.md` 规则 2 / 3 / 8 / 11 的 `2026-12-24` 修订注记与 `domain-design.md` §7.1）；中继不保存原文译文音频与本地学习语料绝不因过期/退款删除的不变量继续严格保持。
 
 > **披露的位置可以变，单独披露这件事不变（2026-10-09 改稿 D）。** 「对话 · 实时听译」的说明段
 > （含免费额度那条路「经我们的服务器转发」）与实时字幕的 Gate I 隐私段，**从听译页搬到了
@@ -2338,6 +2341,74 @@ flavor，境内后端就绪后中国版直接复用，DashScope 本来就没有 
 ##### 5. 跨仓顺序与验收判据
 
 - **硬顺序**：私仓部署 `bt-iap-verify` 与迁移并完成 Sandbox JWS 实测回读 → 公仓合入 StoreKit 2 原生桥与 UI → 物理 iPhone / iPad Sandbox 端到端闭环（购买 → 余额上涨 → 402 解封 → 重启不重复加额）+ `verify-app` 音画实录。
+
+#### 8.10.4 `v1.26.0` 消费级订阅制主路径与中国区 IAP 契约（2026-12-24，`BEL-523` / `BEL-524`）
+
+> **承接关系**：延续 §8.10.2（出境告知与境内隔离）与 §8.10.3（`BEL-499` StoreKit 2 验单底座 + `BEL-519` 严格 3.1.1 托管模式），将 `1.25.0` 的「仅国际版消耗型加油包」升级为面向大众消费者的**双区自动续费订阅制为主 + 超限加量包兜底**，并锁定中国区同版去 BYOK 的硬切换约束。**目标版本：`1.26.0`**。
+
+##### 1. 商业形态与渠道边界
+
+| 维度 | `v1.26.0` 契约 |
+|---|---|
+| **覆盖渠道** | **国际版（`com.belliedmonkeytranslator`，USD）与中国版（`com.belliedmonkeytranslator.cn`，CNY）的 iOS App + MAS macOS App**。内嵌 Safari 扩展与宿主 App 共享同一登录账号及订阅权益（扩展内不挂载 StoreKit 原生桥，超限时引导至主 App 完成订阅/加量）。 |
+| **主付费形态** | **Apple StoreKit 2 Auto-Renewable Subscription（自动续费订阅）为主**：极简双选（畅享月卡 + 畅享年卡主推），消除按量余额递减带来的点击焦虑，同时以服务端月度刷新 Fair-Use 硬上限防范算力成本倒挂。 |
+| **超限加量兜底** | 既有 `BEL-499` 的 `$4.99`（国区对应 `¥30`）一次性消耗包退居为**月度高速配额用满后的极罕见按需加量兜底（永不过期）**，不在主付费墙与月/年卡并列分散决策。 |
+| **非订阅 / 独立面边界** | **Chrome Web 扩展**保持唯一 BYOK + 免费体验路径不变；**`agent/` CLI / MCP** 改为仅走已登录账号的托管 `grant` / 订阅（`domain-design.md` §7.1）；**Firefox AMO** 正式退役、**Mac Direct DMG** 暂停分发（`BEL-526`）。 |
+
+##### 2. 双区定价与规则 9 成本 / 保底毛利核算
+
+按 Apple App Store 小企业计划 15% 抽成（实收 85%）及现网中继模型均价（国际 `qwen3.8-flash` / `qwen3-asr-flash` / `qwen3-tts-flash`，境内对应模型实价）核算：
+
+**国际版（USD，`com.belliedmonkeytranslator`）**
+
+| 商品类型 | 标价 | Apple 15% 后实收 | 服务端 Fair-Use 成本硬上限 | 100% 满额保底毛利 / 毛利率 | 预期均耗毛利率 | 用户体感表述 |
+|---|---:|---:|---|---:|---:|---|
+| **畅享月卡（主力）** | **$4.99 / 月** | $4.24 | 每月刷新 **$1.80 / 月**（≈ 4.7 万次翻译或 ~14h 云听译） | **$2.44（57.5%）** | 78%–88% | 看外语视频、刷海外网页、出国听译随心用，随时取消 |
+| **畅享年卡（主推 · 省 50%）** | **$29.99 / 年**（折 $2.50/月） | $25.49 | 每月刷新 **$1.10 / 月**（≈ 2.9 万次翻译/月），叠加**年度累计硬封顶 ≤ $10.50 / 年**（见下注） | **$14.99（≥ 58.8%）** | 82%–90% | 全年安心用，多设备通用 |
+| **超限加量兜底（隐藏于超限态）** | **$4.99 一次性**（复用 `BEL-499`） | $4.24 | +$1.80（永不过期，不随账期清零） | **$2.44（57.5%）** | ~79% | 当月高速额度用满后按需加量，永不过期 |
+
+> **规则 9 算术注记（年卡双上限锁毛利）**：国际年卡实收 `$25.49`。若仅设月度 `$1.10/月` 而无年度累计封顶，12 个月连续 100% 顶格刷满的极端理论成本为 `12 × $1.10 = $13.20`（保底毛利 `$12.29` / `48.2%`）；因此服务端对国际年卡同时强制**月度峰值刷新 `$1.10/月` + 12 个月累计硬上限 `$10.50/年`**，既允许普通用户在出国/考试高峰月短时冲高至 `$1.10`，又在数据库层把全年极端成本锁死在 `≤ $10.50`，数学上严格保证 `≥ 58.8%`（`$14.99`）最坏保底毛利。
+
+**中国版（CNY，`com.belliedmonkeytranslator.cn`）**
+
+| 商品类型 | 人民币标价 | Apple 15% 后实收（约） | 服务端 Fair-Use 成本硬上限 | 100% 满额保底毛利 / 毛利率 |
+|---|---:|---:|---|---:|
+| **畅享月卡（主力）** | **¥18 / 月** | ¥15.30 | 每月刷新 **¥6.30 / 月** | **¥9.00（58.8%）** |
+| **畅享年卡（主推）** | **¥128 / 年**（折 ¥10.7/月） | ¥108.80 | 每月刷新 **¥3.80 / 月**（全年 12 期累计 ≤ ¥45.60） | **¥63.20（58.1%）** |
+| **超限加量兜底（隐藏于超限态）** | **¥30 一次性** | ¥25.50 | +¥10.50（永不过期） | **¥15.00（58.8%）** |
+
+##### 3. StoreKit 2 自动续费订阅验单与生命周期契约
+
+1. **客户端原生桥扩展（`app/native/iap-bridge.swift`）**：
+   - 使用 StoreKit 2 `Product.SubscriptionInfo` 读取订阅组商品、周期、本地化价格与当前订阅状态；
+   - 发起购买时携带 `appAccountToken`（绑定已登录 `user_id` UUID），拿到 `VerificationResult.verified(transaction)` 与原始 `jwsRepresentation` 后提交至服务端验单接口；
+   - **完单不变量（延续 `BEL-499`）**：严格仅在服务端验单返回 HTTP `200`（明确入账或幂等重放命中）之后才调用 `await transaction.finish()`；冷启动与回前台监听 `Transaction.updates` 及 `Transaction.currentEntitlements` 自愈补验，防止断网掉单；
+   - 原生暴露 `iap-restore`（`AppStore.sync()` 恢复购买）与 `iap-manage`（`AppStore.showManageSubscriptions` 系统管理订阅页），满足 App Store Guideline 3.1.2 必检项。
+2. **服务端幂等账本与 `bt_grants` 分池结算**：
+   - **身份与防重放**：以 `originalTransactionId` 绑定账号订阅状态行（同一 `originalTransactionId` 只能归属单一 `user_id`，跨账号提交返回 `409 tx_owner_mismatch`）；以 `(provider, external_tx_id)`（每期唯⼀ `transactionId`）作幂等键，重复提交同一期续费返回 `200 { ok: true, idempotent: true }`，绝不重复刷新配额；
+   - **三池分离与扣费优先级**：`bt_grants` 区分「新人免费体验池」「当期订阅月度 Fair-Use 池（附 `period_start` / `period_end` 与年卡 `annual_spent` / `annual_limit`）」「永不过期的一次性加量池（`topup_remaining`）」。中继扣费严格遵循 **`当期订阅月度池（或免费体验池） → 永不过期加量池`** 顺序；当期刷新仅重置月度订阅池，**绝不吞没或清零用户已购的永不过期加量余额**。
+3. **App Store Server Notifications V2 生命周期回调**：
+   - 服务端接收并验签 Apple Server Notifications V2 JWS 载荷（校验 Apple Root CA - G3 证书链、对应 flavor 的 `bundleId` 与环境开关），处理四类核心事件：
+     - **`SUBSCRIBED` / `DID_RENEW`**：推进订阅账期，将当期订阅月度池刷新至对应档位上限（年卡同时按自然月触发月度刷新，且扣减受年度累计硬上限约束）；
+     - **`EXPIRED` / `GRACE_PERIOD_EXPIRED`**：将当期订阅状态标记过期并归零当期未用订阅月度池，用户立即平滑回落至「纯本机离线免费能力 + 剩余永不过期加量池 / 续订入口」；
+     - **`REFUND` / `REVOKE`**：写入负向冲正流水，立即收回该期尚未消耗的订阅配额（已耗不倒扣为负，不锁账号）；
+     - **零数据损毁红线（规则 7）**：订阅到期、取消、退款或撤销**绝不删除、锁定或清空用户的本地学习语料、复习进度、离线模型或历史云同步数据**。
+
+##### 4. 中国版同版切换硬约束（China Same-Release Cutover Invariant）
+
+- **同版耦合门禁**：中国版 App（`com.belliedmonkeytranslator.cn`）移除 BYOK（切入 `MT_HOSTED_ONLY = true`）**必须与中国区人民币 IAP 验单、App Store Server Notifications V2 回调及境内账本跑通在同一版本发布**；禁止出现先移除 BYOK、后补人民币 IAP 的空窗版本。
+- **境内物理隔离**：中国区 IAP 验单入口、Apple V2 回调入口、订阅账本与中继 100% 落在境内独立后端（`api.belliedmonkey.com`），**零 `*.supabase.co`、零跨区共享账本、零境外品牌词**（受 `build/china-gate.js` 构建门禁强校验）。
+- **存量平滑收敛**：中国版老用户升级 `v1.26.0` 时，原存的第三方 BYOK 引擎自动收敛至官方托管 `grant` + 本机离线语音，不弹出失效 API Key 报错，也不丢弃任何既有学习数据。
+
+##### 5. 去技术化体感容量展示契约（Non-Tech Experiential Quota Display）
+
+- **底层精确、界面体感**：服务端台账与 402 熔断继续按精确 USD / CNY 浮点数值结算（不改精度）；客户端面向普通消费者的 App 与 Safari 界面**全面禁止展示 `$0.xx` / `¥x.xx` 内部算力余数，以及 `API Key` / `BYOK` / `Token` / `LLM` / `Endpoint` / `托管中继` / `自定义模型` 等技术术语**。
+- **换算规则**：客户端依据当前有效剩余池与实测均价动态折算为人类可感知容量（例如「还可看约 X 小时双语视频」「还可翻译约 Y 篇长网页」「还可听译约 Z 小时对话」，附小字「按常规长度估算」），并在月度高速配额触顶时温和提示切换本机离线免费使用或按需加量。
+
+##### 6. 隐私与同版披露（Gate F 延续）
+
+- 两站隐私页（`belliedmonkey.cc` / `belliedmonkey.com`）与客户端订阅页须随 `v1.26.0` 同版更新：明确自动续费周期、取消途径（Apple 订阅管理），并披露服务端仅保存 Apple `originalTransactionId` / `transactionId` 与账期状态用于核验订阅与防重放，**不保存、不记录用户的原文、译文或音频**。
+- **跨仓部署顺序不变**：私仓先部署双区订阅验单、V2 回调与数据库迁移并完成 Sandbox 续费/过期/退款回读 → 再合入客户端 StoreKit 2 订阅桥与 UI → 完成物理设备 Sandbox 闭环与 `verify-app` 音画实录。
 
 ## 9. Module map additions
 

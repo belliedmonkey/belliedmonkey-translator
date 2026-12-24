@@ -53,6 +53,18 @@ these in order when designing anything new:
    加油包（`$0.99 / $4.99`）**。**Chrome / Firefox 浏览器扩展、国际版 Mac Direct DMG 与中国版（`.cn`）**
    不受此限，完整保留 BYOK 自带 Key 与既有免费路径 —— 代价如实写：国际版 App Store 渠道的云端翻译/解析/云语音
    不再提供 BYOK 或 Google 免费直译，免费 BYOK 路径的家保留在非 App Store 分发面。
+   *(Note 2026-12-24 — `v1.26.0` 全端 BYOK 收口与渠道精简裁定，`BEL-522` / `BEL-523` / `BEL-526`。)*
+   在 `BEL-519` 救急过审之后，用户同日拍板面向 `v1.26.0` 的全端边界收敛：
+   ① **BYOK 单一保留面**：自 `v1.26.0` 起，**自带 API Key（BYOK）仅在 Chrome Web 扩展保留**。
+   Safari 扩展（iOS / macOS）、iOS / macOS 宿主 App（国际版与中国版 —— 其中中国版 App 在人民币
+   IAP 验单跑通的同一版本移除 BYOK）以及 CLI / Agent（`agent/`）全面移除 BYOK 与第三方 API Key，
+   统一收敛为开箱即用的「官方托管（新人免费体验 + 订阅 / 加量兜底）+ 本机端侧离线能力」消费级形态
+   （渠道能力矩阵见 `docs/domain-design.md` §7.1）；
+   ② **渠道收口（`BEL-526`）**：Firefox AMO 正式退役；Mac Direct DMG 暂停分发，macOS 分发统一收口至
+   Mac App Store（抢先体验走 TestFlight 公开链接）。
+   代价如实写：「免费自带 Key、浏览器 → 提供方直连」这条承重线自 `v1.26.0` 起进一步收窄为**仅 Chrome
+   Web 扩展一处**；Safari 扩展、双区 iOS / macOS App 与 `agent/` 不再向未付费且不使用官方托管额度的
+   用户提供自带 Key 通道。纯本机端侧能力（离线 ASR / 苹果原生与离线 TTS / 本地复习与导出）仍全端永久免费。
 3. **Accounts and sync are free.** The server carries only what genuinely cannot work
    without it — and the product must be complete for a signed-out user.
    *(Note 2026-09-08:)* 免费额度是**登录的附带权益**，不是登录换来的功能。用户裁定
@@ -64,6 +76,11 @@ these in order when designing anything new:
    首页只会把人引向一堆用不了的入口。服务器仍然只承担真正无法在本机完成的事；账号与同步仍然
    免费；**不付费仍然完整** —— 变的只是「不登录」。三屏序列与判据见
    `docs/interaction-spec.md`「App 首屏三段式」。
+   *(Note 2026-12-24 — `v1.26.0`，`BEL-522` / `BEL-523` / `BEL-526`。)* 自 `v1.26.0` 起，
+   「未登录也拥有完整产品」**仅对 Chrome Web 扩展成立**（Firefox AMO 退役；Safari 扩展随宿主 App
+   统一收敛至托管形态；`agent/` CLI / MCP 亦改为要求已登录账号的托管 `grant` / 订阅）。账号注册与
+   跨端学习记忆同步仍保持免费；代价如实写：在 App Store 与 `agent/` 分发面上，云端翻译与云语音既需要
+   登录，也在免费体验用完后依赖付费订阅或一次性加量包，不再存在「不登录也不付费的完整云端路径」。
 4. **No tracking, no content, no third-party audience data — and server-side
    computation only as a paid, opt-in exception.** The product sends **anonymous
    usage events** (`docs/telemetry-design.md`): a fixed whitelist of event names, a
@@ -133,6 +150,14 @@ these in order when designing anything new:
    *(Note 2026-09-08:)* 固定的每人样品额度（0.2 美元，`docs/learning-design.md` §8.10）
    是我们**选择**承担、按设计封顶（账号级硬上限 + 日领取上限 + 小池子）的成本，不是收费
    的前奏：它永远是自带 key 之外的附加，用完的出口是「自带 key」与「社群」，不是付费。
+   *(Note 2026-12-24 — `v1.26.0` 消费级订阅制主路径，`BEL-524`。)* 自 `v1.26.0` 起，App Store
+   渠道（国际版 USD 与中国版 CNY）从纯消耗型加油包升级为**自动续费订阅制为主**（国际版 `$4.99/月`、
+   `$29.99/年`；中国版 `¥18/月`、`¥128/年`），后台以按月刷新的高 Fair-Use 硬上限（年卡叠加年度累计
+   硬封顶）保证最坏情况下保底毛利 `≥ 57.5%`（`docs/learning-design.md` §8.10.4）；既有一次性消耗包
+   （`BEL-499`）退居为月度高速配额用满后的极罕见加量兜底。我们定价的是持续发生的云端模型推理成本，
+   已免费出货的纯本机端侧能力与学习同步仍永久免费，Chrome Web 扩展的免费 BYOK 路径亦完整保留。代价如实写：
+   2026-09-08 注记中「不是收费的前奏、用完出口不是付费」的承诺在 App Store 与 `agent/` 面正式失效，
+   付费订阅成为面向大众的主续用路径。
 9. **Cost is estimated before it is incurred.** Before introducing any server-side
    storage, write the bytes-per-user-per-year estimate **and its assumptions** into
    the design doc. (`docs/learning-design.md` §8.2 is the worked example.)
@@ -155,6 +180,12 @@ these in order when designing anything new:
     *(Note 2026-09-08:)* 免费额度（服务端中继 + 计量）**是**这条规则管的那种东西，而它
     通过：本地等价物（自带 key 的翻译 / 朗读 / 转写）早已出货且仍是默认；发布判据照样成立
     —— 不登录不付费的人有完整产品，额度只是让第一次翻译不必先去申请 key。
+    *(Note 2026-12-24 — `v1.26.0` 发布判据按产品族收窄，`BEL-522` / `BEL-523` / `BEL-524`。)*
+    本条「托管能力不可先于本地等价物出货」仍按**产品族**严格执行（端侧离线 ASR / TTS / LID / VAD /
+    复习在全端优先沉淀；云端翻译的免登录自带 Key 等价路径继续在 Chrome Web 扩展完整维护），但**不再要求
+    App Store（Safari / iOS / MAS macOS）或 `agent/` 单端同时提供 BYOK**。代价如实写：原发布检查
+    「不登录不付费的人能否在任意分发面用上全部云端能力」在 `v1.26.0` 起仅对 Chrome Web 扩展全量成立；
+    App Store 与 `agent/` 面则以「纯本机离线能力永久免费 + 新人免费体验 + 消费级订阅」作为完整交付边界。
 
 
 ## Interaction / UX constraints
