@@ -30,12 +30,13 @@ var MTFeedback = (() => {
   //   2. 顺带能量到点击（Vercel Web Analytics，2026-09-20 起）。
   //   跳转用 307 不是 308：308 会被浏览器永久缓存，而这个目标**一定会换**。
   //
-  // 中国版留在 Discussions：Discord 大陆打不开，给他们一个白屏比不给更糟。微信/QQ 群
-  // 建好之后换掉这一行即可（.local/TODO.md 里记着）。
+  // 中国版走自有域名 307 短链（https://belliedmonkey.com/community，docs/growth-spec.md §3）：
+  // 不把 GitHub Discussions 或第三方群链接硬编码进二进制，避免公开仓库归档/关闭后老包 404，
+  // 后续切换微信/QQ 群或说明页只需改 belliedmonkey-com 重定向配置，无需重新发版过审。
   //
   // 改这里就够了：四个面的「讨论」按钮（popup / 设置页 / 引导页 / 宿主 App）都读它。
   const COMMUNITY_URL_GLOBAL = 'https://belliedmonkey.cc/discord';
-  const COMMUNITY_URL_CHINA = 'https://github.com/belliedmonkey/belliedmonkey-translator/discussions';
+  const COMMUNITY_URL_CHINA = 'https://belliedmonkey.com/community';
   // Chrome Web Store 条目 id。options.js 的「未打包安装」提示也读它 —— 同一个 id 只写一处。
   const CWS_ID = 'ilnmffeejeohomjelipejdldhkjeoinf';
   // AMO 的 slug 是中文名（大肚猴翻译），URL 里必须是编码后的形式。
@@ -131,8 +132,7 @@ var MTFeedback = (() => {
   }
 
   function communityUrl() {
-    if (flavor() === 'china') return COMMUNITY_URL_CHINA; // GitHub Discussions：非我方 host，不打 UTM
-    const url = COMMUNITY_URL_GLOBAL;
+    const url = flavor() === 'china' ? COMMUNITY_URL_CHINA : COMMUNITY_URL_GLOBAL;
     try {
       if (typeof MTUtm !== 'undefined' && MTUtm && typeof MTUtm.withUtm === 'function') {
         return MTUtm.withUtm(url, 'discuss');

@@ -1,6 +1,6 @@
 ---
 name: store-release
-description: 把一个版本发到六个商店面（Apple iOS/macOS × 国际版/中国版、Chrome Web Store、Firefox AMO、GitHub Release、官网）。出包 → 上传 → 挂 build → 真机验证 → 素材 → 发布说明 → 提审，每一步都有可跑的命令和可读回的判据。任何一次发版都跑它；跳过任何一步的代价在下面「陷阱索引」里逐条写了。
+description: 把一个版本发到现行商店面（Apple iOS/macOS × 国际版/中国版、Chrome Web Store、官网；Firefox AMO 已于 2026-12-24 永久退役，Mac Direct DMG 已于 2026-12-24 暂停）。出包 → 上传 → 挂 build → 真机验证 → 素材 → 发布说明 → 提审，每一步都有可跑的命令和可读回的判据。任何一次发版都跑它；跳过任何一步的代价在下面「陷阱索引」里逐条写了。
 ---
 
 # store-release —— 发布的每一步都要能读回来
@@ -16,8 +16,8 @@ description: 把一个版本发到六个商店面（Apple iOS/macOS × 国际版
 | 3 | Apple iOS · 中国版 | 同上（`--flavor china`） | 同上 | 同上 |
 | 4 | Apple macOS · 中国版 | 同上 | 同上 | 同上 |
 | 5 | Chrome Web Store | `scripts/cws-publish.js` | `cws_client_id` `cws_client_secret` `cws_refresh_token` `cws_item_id` | `--check` / `--upload` / `--publish` |
-| 6 | Firefox AMO | `scripts/amo-publish.js` | `amo_jwt_issuer` `amo_jwt_secret` `amo_addon_id` | 同上 |
-| 7 | Mac DMG · 国际版（直装） | `scripts/build-mac-dmg.js` + `scripts/gh-release.js --dmg` | Developer ID Application（钥匙串）+ ASC notarytool API Key | 默认 dry-run |
+| 6 | Firefox AMO *(⛔ 已退役 2026-12-24，BEL-526)* | `scripts/amo-publish.js`（仅留档） | — | 永久退役（低流量/ROI，扩展仅发 CWS + Safari） |
+| 7 | Mac DMG · 国际版直装 *(⏸️ 已暂停 2026-12-24，BEL-526)* | `scripts/build-mac-dmg.js` + `scripts/gh-release.js --dmg`（暂停待命） | Developer ID Application + ASC notarytool API Key | 已暂停（收拢至 MAS + TestFlight 公开预览；仅当独立 Web 计费成立时重启） |
 | 8 | GitHub Release（ZIP + Mac DMG）+ 官网 | `scripts/gh-release.js` + `belliedmonkey.cc` | GitHub 登录态 | 默认 dry-run / 禁止 push |
 
 凭证唯一入口是 `.local/keys.md`（gitignored）。**一个都不要回显、不要提交、不要写进
@@ -303,7 +303,7 @@ node scripts/release-matrix.js run-auto --tag v<版本> [--worktree <干净发�
 # 3. 逐行补齐 R1..R10 真机/实录证据（每行必须指向真实非空日志/截图/av-report.json）
 node scripts/release-matrix.js record --tag v<版本> --row <ROW_ID> --status verified-live --evidence <路径1,路径2> [--bel374-checked] --notes "<实测摘要>"
 
-# 4. 终审收据（全绿才允许进入阶段二；A0 严禁写 na；Row 8 Windows 11 已按 2026-12-19 用户裁定退役；确需特批须用户当次确认并显式加 --allow-matrix-waiver）
+# 4. 终审收据（全绿才允许进入阶段二；A0 严禁写 na；Row 5 Firefox AMO 已于 2026-12-24 退役，Row 8 Windows 11 已于 2026-12-19 退役；确需特批须用户当次确认并显式加 --allow-matrix-waiver）
 node scripts/release-matrix.js check --tag v<版本> [--worktree <干净发版树>]
 ```
 
@@ -438,7 +438,9 @@ node scripts/asc-submit.js 1.6.4 --cancel com.belliedmonkeytranslator --apply
 `POST /appScreenshotSets` 会被 409 `Can't Create Screenshot Set while In Review` 拒。
 好消息是它**拒得很干净**，状态不受影响 —— 所以那是安全的死路，可以先试再决定要不要撤。
 
-### 10. 扩展两面：CWS 与 AMO
+### 10. 扩展商店：Chrome Web Store（Firefox AMO 已于 2026-12-24 永久退役，BEL-526）
+
+> **渠道裁定（2026-12-24，BEL-526）**：**Firefox AMO 已永久退役**（低流量 / 低 ROI）；浏览器扩展正式发版仅面向 **Chrome Web Store + Safari**（Safari 随 App Store 出货）。下方 AMO 命令仅作历史留档，发版时**不再执行**。
 
 > ⚠️ **默认禁止传浏览器扩展 / 提审**（见本文件开头「阶段闸门」，2026-10-12）。只有用户当次明确
 > 授权才能上传或提审；下面的命令只作知识保留。
@@ -515,7 +517,9 @@ node scripts/gh-release.js --apply --clobber       # 替换已存在的同名资
 （307 临时重定向）指向 `releases/latest/download/belliedmonkey-translator-macos.dmg`。资产名是
 **契约**，改名等于把下载按钮变成 404，所以脚本把它钉成了常量。
 
-#### 11.1 国际版 Mac DMG 直装（出包 → 公证 → 上传 → 回读）
+#### 11.1 国际版 Mac DMG 直装（⏸️ 已于 2026-12-24 暂停，BEL-526）
+
+> **渠道裁定（2026-12-24，BEL-526）**：国际版 Mac Direct DMG 渠道**已暂停**，macOS 分发统一收拢至 **Mac App Store + TestFlight 公开预览**；仅当未来引入独立 Web 计费且具备明确 ROI 时重启。以下脚本与校验门禁保留待命。
 
 仅出**国际版**（`com.belliedmonkeytranslator`，Universal `arm64 + x86_64`，`MAC_APP_DIRECT` Developer ID 签名 + Apple 公证装订）；**不出中国版 DMG**。
 

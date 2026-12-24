@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// [已退役 · 2026-12-24 BEL-526] Firefox AMO 渠道已按用户裁定永久退役（低流量 / 低 ROI；
+// 浏览器扩展发版仅面向 Chrome Web Store 与 Safari），本脚本留档备查，不再作为发版步骤。
+//
 // scripts/amo-publish.js — 用 AMO（addons.mozilla.org）API 传包 / 建版本。
 //
 // 用法：

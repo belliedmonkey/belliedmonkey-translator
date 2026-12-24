@@ -89,7 +89,7 @@ describe('发版全矩阵回归门禁（release-matrix gate）', () => {
     try {
       const fx = makeHealthyFixtures(dir);
       const receipt = path.join(dir, 'partial.json');
-      // 模拟当天只跑了单特性 Mac + iPhone、缺 A0 / Safari / Chrome / Firefox / R9 / R10 且未核 BEL-374
+      // 模拟当天只跑了单特性 Mac + iPhone、缺 A0 / Safari / Chrome / R9 / R10 且未核 BEL-374
       writeFile(receipt, JSON.stringify({
         schema: RG.RELEASE_MATRIX_SCHEMA,
         version: '1.24.0',
@@ -118,12 +118,12 @@ describe('发版全矩阵回归门禁（release-matrix gate）', () => {
         'R2_ipad_safari',
         'R3_macos_safari',
         'R4_macos_chrome',
-        'R5_macos_firefox',
         'R9_ios_translate_ext',
         'R10_macos_quick_translate',
       ]) {
         ok(res.missingRows.includes(mustMiss), `未报缺失行 ${mustMiss}`);
       }
+      ok(!RG.RELEASE_MATRIX_ROWS.some((r) => r.id === 'R5_macos_firefox'), 'R5 macOS Firefox 已于 2026-12-24 退役，不应再出现在 RELEASE_MATRIX_ROWS');
       ok(!RG.RELEASE_MATRIX_ROWS.some((r) => r.id === 'R8_windows11_browsers'), 'R8 Windows 11 已于 2026-12-19 退役，不应再出现在 RELEASE_MATRIX_ROWS');
       ok(res.errors.some((e) => e.includes('BEL-374')), '未拦 R6 缺少 bel374Checked');
     } finally {
@@ -217,7 +217,7 @@ describe('发版全矩阵回归门禁（release-matrix gate）', () => {
       doc.rows.R2_ipad_safari = { status: 'verified-live', evidence: [path.join(dir, 'ghost.png')] };
       doc.rows.R3_macos_safari = { status: 'verified-live', evidence: [emptyFile] };
       doc.rows.R4_macos_chrome = { status: 'verified-live', evidence: [emptyDir] };
-      doc.rows.R5_macos_firefox = { status: 'verified-live', evidence: [badAvOk] };
+      doc.rows.R9_ios_translate_ext = { status: 'verified-live', evidence: [badAvOk] };
       doc.rows.R7_macos_host_app = { status: 'verified-live', evidence: [badAvFlag] };
 
       const receipt = path.join(dir, 'bad-ev.json');
@@ -236,7 +236,7 @@ describe('发版全矩阵回归门禁（release-matrix gate）', () => {
       ok(res.errors.some((e) => e.includes('R2_ipad_safari') && e.includes('不存在')));
       ok(res.errors.some((e) => e.includes('R3_macos_safari') && e.includes('为空')));
       ok(res.errors.some((e) => e.includes('R4_macos_chrome') && e.includes('目录为空')));
-      ok(res.errors.some((e) => e.includes('R5_macos_firefox') && e.includes('ok=false')));
+      ok(res.errors.some((e) => e.includes('R9_ios_translate_ext') && e.includes('ok=false')));
       ok(res.errors.some((e) => e.includes('R7_macos_host_app') && e.includes('audio_clipped')));
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });

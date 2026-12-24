@@ -586,7 +586,7 @@ Every recurring release/verification lesson must stay paired with its structural
 | Same version tag must match shipped bytes | `assertVersionIntegrity` (`scripts/lib/release-gate.js`) | `test/backend-inject-gate.test.js` |
 | No placeholder / wrong-flavor `MT_BACKEND` in artifacts | `assertBackendInjected` (`scripts/lib/release-gate.js`) | `test/backend-inject-gate.test.js`, `test/build-scripts.test.js` |
 | Direct macOS DMG must be Universal, signed, notarized, stapled | `assertMacDmgShippable` (`scripts/lib/release-gate.js`) | `test/gh-release-dmg.test.js` |
-| Full-matrix regression receipt (`A0` + `R1`–`R7`, `R9`–`R11`; Row 8 Windows 11 retired 2026-12-19; `BEL-124`/`125`/`374`) required before external submit/publish (`asc-submit` / `cws-publish` / `amo-publish` / `gh-release`) | `assertReleaseMatrixReceipt` (`scripts/lib/release-gate.js`) + `scripts/release-matrix.js` | `test/release-matrix-gate.test.js` |
+| Full-matrix regression receipt (`A0` + `R1`–`R4`, `R6`–`R7`, `R9`–`R11`; Row 5 Firefox AMO retired 2026-12-24; Row 8 Windows 11 retired 2026-12-19; Mac Direct DMG paused 2026-12-24; `BEL-124`/`125`/`374`) required before external submit/publish (`asc-submit` / `cws-publish` / `gh-release`) | `assertReleaseMatrixReceipt` (`scripts/lib/release-gate.js`) + `scripts/release-matrix.js` | `test/release-matrix-gate.test.js` |
 | Public repo never leaks private paths, emails, or secrets | `scripts/check-boundary.js` + `.gitleaks.toml` | `npm run boundary` + CI gitleaks |
 
 ## Conventions

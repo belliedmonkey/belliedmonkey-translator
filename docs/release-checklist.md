@@ -90,7 +90,7 @@ BEL-123～126 防丢闸继续。发版前另查：公仓无旁仓引用 / 无闭
 按 [`verification-spec.md`](verification-spec.md) §0：**全矩阵，每次**。
 从 2026-12-19 起，这项约束不再仅靠文档自觉，已下沉为共享代码门禁（`scripts/lib/release-gate.js` 的 `assertReleaseMatrixReceipt`，配合 `scripts/release-matrix.js` 跑盘与 `test/release-matrix-gate.test.js` 单测守卫）：`scripts/asc-submit.js`、`scripts/cws-publish.js`、`scripts/amo-publish.js` 与 `scripts/gh-release.js`（非 `--prerelease`）在对外写操作前都会**强制校验当前 tag 的全矩阵收据**（`.local/release-matrix/v<ver>-<sha8>.json`）。
 
-- **A0 自动化浏览器/App 门禁（`A0_auto_browser_gates`）禁止标 `na`**：没跑必红；若当次确实无法运行其他矩阵行，必须经用户当次确认后登记带到期日的 `waived` 并在发布命令显式传 `--allow-matrix-waiver`（不会冒充全绿）。第 8 行 Windows 11（`/win-matrix`）已于 2026-12-19 经用户裁定永久退役（不再纳入发版矩阵与代码门禁）。
+- **A0 自动化浏览器/App 门禁（`A0_auto_browser_gates`）禁止标 `na`**：没跑必红；若当次确实无法运行其他矩阵行，必须经用户当次确认后登记带到期日的 `waived` 并在发布命令显式传 `--allow-matrix-waiver`（不会冒充全绿）。第 5 行 macOS Firefox / Firefox AMO 已于 2026-12-24 经用户裁定永久退役（BEL-526，低流量/ROI，扩展仅保留 Chrome Web Store + Safari），第 8 行 Windows 11（`/win-matrix`）已于 2026-12-19 经用户裁定永久退役（两行均不再纳入发版矩阵与代码门禁）。
 - **单特性 / 旧 SHA 收据不认**：收据内的 `version` 与 40 位 `tagSha` 必须严格等于当前发布 tag；每条 `verified-live` 必须指向磁盘真实非空证据（含 `av-report.json` 时自动校验 `ok === true && flags.length === 0`）；触及 `src/app/`、`src/shared/settings/` 或 `app/style.css` 时强制校验 `R6_ios_host_app.bel374Checked === true`。
 
 大版本提审合裁（[`docs/quality/TEMPLATE-QD-JUDGE-submit.md`](quality/TEMPLATE-QD-JUDGE-submit.md) 硬门第 9–11 行）同时必须显式填写以下三项回执槽位，**静默略过即 `BLOCKED`**：
@@ -178,7 +178,9 @@ node -e 'const {api,apps}=require("./scripts/lib/asc-client.js");(async()=>{
 | Mac 快速翻译（learning-design §9.9）· **随 1.13.0** | **Gate J-1** —— 新披露面「你在别的 App 里、或从屏幕上交给我们的文字」，新增一段不改口：README ×2、cc 站隐私 ×12 + llms.txt + **重生成语言页**、com 站同步、产品内文案 ×12（`quick_enh_explain_*`、`quick_shot_perm_*`、`quick_shot_cloud_note`、`quick_clip_concealed` —— 录屏与「增强取词」**没有**系统的用途说明键，披露全靠这几句，缺一个语种 = 1.12.1 那次被拒的同一类问题）、`ServicesMenu.strings` ×12、ASC 隐私标签复核（手填）、**macOS 两线的审核备注三条**（增强取词默认关且用的是系统的请求接口、不引导手动添加；截图只截框选的区域、本机识别、不保存；常驻菜单栏为了全局快捷键、可关）、商店「新功能」只在 Mac 两线提；`build.js`：产物用到 `quick_enh_explain_does` ⇒ README ×2 含「快速翻译」词干、12 份 locale 齐、`NSServices` 含 `NSRequiredContext`。**真机回读**：签名包里 `plutil -extract NSServices` 有 `NSRequiredContext`、`NSPortName` 已展开成 App 名、12 份 `ServicesMenu.strings` 在包里 |
 | iPhone 系统翻译（learning-design §9.9）· **未出货，随 iPhone 线 I-8** | **Gate J-2** —— **新增一段**，不改 J-1 的口：README ×2、两站隐私 ×12 + llms.txt、产品内 `sys_disclose_*` ×12、ASC 隐私标签复核；`build.js`：产物用到 `sys_disclose_direct` ⇒ README ×2 含「系统翻译」词干、12 份 locale 齐、联网键在 iOS App 的 plist 而**不在**扩展的。**首次带这个功能出包**：归档要用 Xcode 登录态（新增了 `DEFAULT_TRANSLATION_APP` 与 `APP_GROUPS` 两项能力；带 API key 三参数会报认证失败）；三个产物各跑一次 `codesign -d --entitlements` 回读 |
 
-## 2.5 国际版 Mac Direct DMG（GitHub Release + 国际官网）
+## 2.5 国际版 Mac Direct DMG（⏸️ 已于 2026-12-24 暂停，BEL-526）
+
+> **渠道裁定（2026-12-24，BEL-526）**：国际版 Mac Direct DMG 分发渠道**已暂停**，macOS 分发统一收拢至 **Mac App Store + TestFlight 公开预览**；仅当未来引入独立 Web 计费且具备明确 ROI 时重启。以下门禁与跨仓契约保留待命。
 
 仅面向**国际版**（`com.belliedmonkeytranslator`，Universal `arm64 + x86_64`，Developer ID 签名 + Apple 公证装订）；中国版（`com.belliedmonkeytranslator.cn`）仅走 Mac App Store，不发直装 DMG。
 
