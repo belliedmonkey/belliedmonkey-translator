@@ -71,6 +71,10 @@ COMMON_CMAKE_FLAGS=(
   -DCMAKE_BUILD_TYPE=Release
   -DBUILD_SHARED_LIBS=OFF
   -DSHERPA_ONNX_ENABLE_TTS=OFF
+  -DBUILD_PIPER_PHONMIZE_EXE=OFF
+  -DBUILD_PIPER_PHONMIZE_TESTS=OFF
+  -DBUILD_ESPEAK_NG_EXE=OFF
+  -DBUILD_ESPEAK_NG_TESTS=OFF
   -DSHERPA_ONNX_ENABLE_SPEAKER_DIARIZATION=ON
   -DSHERPA_ONNX_ENABLE_C_API=ON
   -DSHERPA_ONNX_ENABLE_BINARY=OFF
@@ -83,6 +87,26 @@ COMMON_CMAKE_FLAGS=(
   -DSHERPA_ONNX_ENABLE_CHECK=OFF
   -DSHERPA_ONNX_ENABLE_GPU=OFF
 )
+
+# Resolve vendored onnxruntime.xcframework (iOS + macOS) so sherpa-onnx CMake never tries
+# to download an unsupported iOS tarball. Falls back to main repo vendor dir when run from a worktree.
+ORT_VENDOR="${SHERPA_ORT_VENDOR:-}"
+if [ -z "$ORT_VENDOR" ]; then
+  if [ -d "$ROOT/app/native/vendor/onnxruntime-libs" ]; then
+    ORT_VENDOR="$ROOT/app/native/vendor/onnxruntime-libs"
+  else
+    MAIN_ROOT="$(git -C "$ROOT" rev-parse --git-common-dir 2>/dev/null | sed 's|/\.git$||' || true)"
+    if [ -n "$MAIN_ROOT" ] && [ -d "$MAIN_ROOT/app/native/vendor/onnxruntime-libs" ]; then
+      ORT_VENDOR="$MAIN_ROOT/app/native/vendor/onnxruntime-libs"
+    fi
+  fi
+fi
+ORT_IOS_XCFW="${ORT_VENDOR}/ios/onnxruntime.xcframework"
+ORT_MACOS_XCFW="${ORT_VENDOR}/macos/onnxruntime.xcframework"
+if [ ! -d "$ORT_IOS_XCFW" ] || [ ! -d "$ORT_MACOS_XCFW" ]; then
+  echo "ERROR: onnxruntime.xcframework not found under $ORT_VENDOR (run node scripts/fetch-native-deps.js first)" >&2
+  exit 1
+fi
 
 # Merge all sherpa-onnx static archives for a single build dir into one static library,
 # excluding onnxruntime (linked separately via onnxruntime-libs SwiftPM package) and
@@ -121,19 +145,21 @@ merge_slice_archive() {
 
 build_ios_slice() {
   local name="$1"
-  local sdk="$2"
-  local arch="$3"
+  local platform_flag="$2"   # OS64 | SIMULATORARM64 | SIMULATOR64
+  local ort_slice="$3"       # ios-arm64 | ios-arm64_x86_64-simulator
   local bdir="$WORK_DIR/build-${name}"
-  local sysroot
-  sysroot="$(xcrun --sdk "$sdk" --show-sdk-path)"
 
-  echo "==> Building iOS slice: ${name} (sdk=${sdk}, arch=${arch}, minOS=${IOS_MIN_OS})..."
+  echo "==> Building iOS slice: ${name} (PLATFORM=${platform_flag}, minOS=${IOS_MIN_OS})..."
+  SHERPA_ONNXRUNTIME_LIB_DIR="${ORT_IOS_XCFW}/${ort_slice}" \
+  SHERPA_ONNXRUNTIME_INCLUDE_DIR="${ORT_IOS_XCFW}/${ort_slice}/onnxruntime.framework/Headers" \
   cmake -S "$SRC_DIR" -B "$bdir" \
     "${COMMON_CMAKE_FLAGS[@]}" \
-    -DCMAKE_SYSTEM_NAME=iOS \
-    -DCMAKE_OSX_SYSROOT="$sysroot" \
-    -DCMAKE_OSX_ARCHITECTURES="$arch" \
-    -DCMAKE_OSX_DEPLOYMENT_TARGET="$IOS_MIN_OS" \
+    -DCMAKE_TOOLCHAIN_FILE="$SRC_DIR/toolchains/ios.toolchain.cmake" \
+    -DPLATFORM="$platform_flag" \
+    -DENABLE_BITCODE=0 \
+    -DENABLE_ARC=1 \
+    -DENABLE_VISIBILITY=0 \
+    -DDEPLOYMENT_TARGET="$IOS_MIN_OS" \
     -DCMAKE_INSTALL_PREFIX="$bdir/install"
 
   cmake --build "$bdir" --parallel "$JOBS" --target sherpa-onnx-c-api
@@ -148,6 +174,8 @@ build_macos_slice() {
   sysroot="$(xcrun --sdk macosx --show-sdk-path)"
 
   echo "==> Building macOS slice: ${name} (arch=${arch}, minOS=${MACOS_MIN_OS})..."
+  SHERPA_ONNXRUNTIME_LIB_DIR="${ORT_MACOS_XCFW}/macos-arm64_x86_64" \
+  SHERPA_ONNXRUNTIME_INCLUDE_DIR="${ORT_MACOS_XCFW}/macos-arm64_x86_64/onnxruntime.framework/Headers" \
   cmake -S "$SRC_DIR" -B "$bdir" \
     "${COMMON_CMAKE_FLAGS[@]}" \
     -DCMAKE_OSX_SYSROOT="$sysroot" \
@@ -225,9 +253,9 @@ PLIST
 }
 
 echo "==> [2/6] Compiling static libraries with -DSHERPA_ONNX_ENABLE_TTS=OFF..."
-build_ios_slice "ios-arm64" "iphoneos" "arm64"
-build_ios_slice "ios-sim-arm64" "iphonesimulator" "arm64"
-build_ios_slice "ios-sim-x86_64" "iphonesimulator" "x86_64"
+build_ios_slice "ios-arm64" "OS64" "ios-arm64"
+build_ios_slice "ios-sim-arm64" "SIMULATORARM64" "ios-arm64_x86_64-simulator"
+build_ios_slice "ios-sim-x86_64" "SIMULATOR64" "ios-arm64_x86_64-simulator"
 build_macos_slice "macos-arm64" "arm64"
 build_macos_slice "macos-x86_64" "x86_64"
 
