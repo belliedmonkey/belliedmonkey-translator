@@ -5679,5 +5679,17 @@
   },
   "engine_keys_status_quota_tier": {
     "message": "{label} · {left} शेष"
+  },
+  "learn_habit_week": {
+    "message": "पिछले 7 दिन: {days} दिन सक्रिय · {captured} वाक्य सहेजे · {reviewed} दोहराए · केवल लोकल"
+  },
+  "learn_habit_copy": {
+    "message": "साप्ताहिक सारांश कॉपी करें"
+  },
+  "learn_habit_copied": {
+    "message": "कॉपी हो गया ✓"
+  },
+  "learn_habit_copy_text": {
+    "message": "पिछले 7 दिनों का सारांश: {days} सक्रिय दिन, {captured} वाक्य सहेजे गए, {reviewed} दोहराए गए (पूरी तरह लोकल गणना)।"
   }
 }

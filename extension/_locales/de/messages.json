@@ -5846,5 +5846,17 @@
   },
   "engine_keys_status_quota_tier": {
     "message": "{label} · {left} übrig"
+  },
+  "learn_habit_week": {
+    "message": "Letzte 7 Tage: {days} T. aktiv · {captured} erfasst · {reviewed} wiederholt · nur lokal"
+  },
+  "learn_habit_copy": {
+    "message": "Wochenübersicht kopieren"
+  },
+  "learn_habit_copied": {
+    "message": "Kopiert ✓"
+  },
+  "learn_habit_copy_text": {
+    "message": "Letzte 7 Tage: {days} aktive Tage, {captured} Sätze erfasst, {reviewed} wiederholt (rein lokal gezählt)."
   }
 }

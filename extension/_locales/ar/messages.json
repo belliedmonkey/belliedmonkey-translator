@@ -5846,5 +5846,17 @@
   },
   "engine_keys_status_quota_tier": {
     "message": "{label} · المتبقي {left}"
+  },
+  "learn_habit_week": {
+    "message": "آخر 7 أيام: {days} أيام نشاط · {captured} جمل محفوظة · {reviewed} مراجعة · محليًا فقط"
+  },
+  "learn_habit_copy": {
+    "message": "نسخ ملخص الأسبوع"
+  },
+  "learn_habit_copied": {
+    "message": "تم النسخ ✓"
+  },
+  "learn_habit_copy_text": {
+    "message": "ملخص آخر 7 أيام: {days} أيام نشاط، {captured} جمل محفوظة، {reviewed} مراجعة (إحصاء محلي بالكامل)."
   }
 }

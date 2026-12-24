@@ -1571,6 +1571,20 @@ app 最大卡点」。
     - **宽 · iPad（`≥ 720px`，触控）**：两张选择卡双栏并排（`grid-template-columns: 1fr 1fr`），命中区 `min-height: 44px`，**零 hover 依赖**，选中态由显式边框与底色令牌表达。
     - **宽 · Mac（`≥ 720px` + `hover: hover` + `pointer: fine`）**：沿用双栏布局，仅在该媒体查询下启用指针悬浮边框反馈（Mac 端引导以直达 Safari 扩展设置为入口，此样式同步兜底窄/宽缩窗与通用步骤容器）。
 
+- **App 复习空态 1 步直达扩展自检 + 习惯条近 7 天纯本机小结（2026-12-24，BEL-517，用户拍板方案 A）**：
+  - **App 空复习态 `#empty-app-ext`**（初始 `hidden`，仅 App 宿主由 `paintAppEmptyState()` 控制；浏览器扩展侧永远隐藏）：
+    - 出现判据：`#empty-other` 未显示（非异账号空库）、`extBannerDone` 为假（复用 `extBannerDoneAt`，遵守「问过不再问」）、且 macOS 原生 `extState.enabled !== true`。
+    - 动作与平台差异：
+      - **iOS / iPadOS（`!canOpenPrefs`）**：填色主按钮「在 Safari 里打开扩展 →」（走原生桥开 `setup.html?utm_campaign=review_empty_setup` 并落 `extBannerDoneAt` 收起）+ 次级文字钮「我已打开」（落 `extBannerDoneAt` 收起）；设置页既有「在首页重新显示『打开扩展』提示」复位后两者同步恢复。严守「每屏至多一个填色按钮」。
+      - **macOS（`canOpenPrefs`）**：填色主按钮「打开 Safari 扩展设置」（调 `openSafariPrefs()`），不显示「我已打开」（由 `getStateOfSafariExtension` 实时判定）；扩展已启用时整块隐藏。
+  - **习惯条近 7 天纯本机小结（`#habit-week` / `#group-habit-week`）**：
+    - 在 `#nothing-due` 与 `#group-done` 既有 `#habit-days` 7 天打卡条正下方追加 1 行内联小结（仅当近 7 个本地日历日 `captured > 0 || reviewed > 0` 时显示），数据全部源自本机 `reviewDays` 与本地库 `items.createdAt` / `reviews.at`，**零网络请求、零新增遥测、零句子正文读取或复制**。
+    - 附 1 个轻量「复制周小结」按钮，复制纯数字中文/多语文本后短暂切为「已复制 ✓」（1.8s 恢复）。
+  - **三形态断点规范（唯一断点 `720px`，`extension/learn/review.css`）**：
+    - **窄（`< 720px`，iPhone / iPad 分屏 / Mac 缩窗）**：`#empty-app-ext` 主次按钮全宽竖排、`#habit-week` 文案与复制钮竖排，全部可点击控件 `min-height: 44px`，无 hover 依赖。
+    - **宽 · iPad（`≥ 720px`，触控）**：`#empty-app-ext` 与 `#habit-week` 切为单行横排（`flex-direction: row`），命中区 `min-height: 44px`，**零 hover 依赖**。
+    - **宽 · Mac（`≥ 720px` + `hover: hover` + `pointer: fine`）**：沿用横排布局，仅在此媒体查询下启用指针悬浮态，空态直达原生 Safari 扩展设置。
+
 ### 迎新页意图分叉（2026-09-28 提案 → **2026-10-02 用户裁定改向**）
 
 **2026-10-02 裁定（现行，issue #547）**：这一屏**不再给选项** —— 模型 chips 与用途三分全部撤掉。

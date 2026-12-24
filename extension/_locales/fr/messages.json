@@ -5846,5 +5846,17 @@
   },
   "engine_keys_status_quota_tier": {
     "message": "{label} · {left} restant"
+  },
+  "learn_habit_week": {
+    "message": "7 derniers jours : {days} j actifs · {captured} capturées · {reviewed} révisées · local"
+  },
+  "learn_habit_copy": {
+    "message": "Copier le bilan"
+  },
+  "learn_habit_copied": {
+    "message": "Copié ✓"
+  },
+  "learn_habit_copy_text": {
+    "message": "Bilan des 7 derniers jours : {days} jours actifs, {captured} phrases capturées, {reviewed} révisées (comptage local uniquement)."
   }
 }

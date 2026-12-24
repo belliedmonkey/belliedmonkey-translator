@@ -5847,5 +5847,17 @@
   },
   "engine_keys_status_quota_tier": {
     "message": "{label} · 剩 {left}"
+  },
+  "learn_habit_week": {
+    "message": "近 7 天活跃 {days} 天 · 采集 {captured} 句 · 复习 {reviewed} 句 · 纯本机"
+  },
+  "learn_habit_copy": {
+    "message": "复制周小结"
+  },
+  "learn_habit_copied": {
+    "message": "已复制 ✓"
+  },
+  "learn_habit_copy_text": {
+    "message": "近 7 天学习小结：活跃 {days} 天，采集 {captured} 句，复习 {reviewed} 句（全部本机统计）。"
   }
 }

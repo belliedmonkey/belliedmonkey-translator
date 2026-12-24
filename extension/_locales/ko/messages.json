@@ -5846,5 +5846,17 @@
   },
   "engine_keys_status_quota_tier": {
     "message": "{label} · {left} 남음"
+  },
+  "learn_habit_week": {
+    "message": "최근 7일: {days}일 활동 · {captured}문장 수집 · {reviewed}회 복습 · 로컬 전용"
+  },
+  "learn_habit_copy": {
+    "message": "주간 요약 복사"
+  },
+  "learn_habit_copied": {
+    "message": "복사됨 ✓"
+  },
+  "learn_habit_copy_text": {
+    "message": "최근 7일 학습 요약: {days}일 활동, {captured}문장 수집, {reviewed}회 복습(모두 기기 내 집계)."
   }
 }

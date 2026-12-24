@@ -5846,5 +5846,17 @@
   },
   "engine_keys_status_quota_tier": {
     "message": "{label} · {left} left"
+  },
+  "learn_habit_week": {
+    "message": "Last 7 days: {days}d active · {captured} captured · {reviewed} reviewed · local only"
+  },
+  "learn_habit_copy": {
+    "message": "Copy weekly summary"
+  },
+  "learn_habit_copied": {
+    "message": "Copied ✓"
+  },
+  "learn_habit_copy_text": {
+    "message": "Last 7 days summary: {days} active days, {captured} sentences captured, {reviewed} reviewed (all counted locally)."
   }
 }

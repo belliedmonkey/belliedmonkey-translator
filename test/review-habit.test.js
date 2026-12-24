@@ -32,7 +32,8 @@ const H = (() => {
     "  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };",
     extract('streakOf'),
     extract('lastSeven'),
-    'return { dayKey, streakOf, lastSeven };',
+    extract('weeklyLocalStats'),
+    'return { dayKey, streakOf, lastSeven, weeklyLocalStats };',
   ].join('\n');
   // eslint-disable-next-line no-new-func
   return new Function(body)();
@@ -83,5 +84,37 @@ describe('习惯条 · lastSeven —— 6 天前到今天，来过的填色', ()
   test('窗口外的日子不进来（8 天前来过也不显示）', () => {
     const cells = H.lastSeven([K(2026, 9, 16), K(2026, 9, 22)], D(2026, 9, 24));
     deepEq(cells, [false, false, false, false, true, false, false]);
+  });
+});
+
+describe('习惯条 · weeklyLocalStats（BEL-517 方案 A 纯本机近 7 天统计）', () => {
+  test('只统计近 7 个本地日历日内的采集与复习，且与 lastSeven 活跃天数同窗', () => {
+    const now = D(2026, 9, 24);
+    const items = [
+      { createdAt: D(2026, 9, 17) }, // 7 天前 → 窗外
+      { createdAt: D(2026, 9, 18) }, // 6 天前 → 窗内
+      { createdAt: D(2026, 9, 24) }, // 今天 → 窗内
+      { createdAt: 0 },              // 缺时间戳 → 忽略
+    ];
+    const reviews = [
+      { at: D(2026, 9, 16) }, // 窗外
+      { at: D(2026, 9, 20) }, // 窗内
+      { at: D(2026, 9, 24) }, // 窗内
+      { at: D(2026, 9, 24) }, // 同日多次复习都计
+    ];
+    const days = [K(2026, 9, 15), K(2026, 9, 20), K(2026, 9, 24)];
+    deepEq(H.weeklyLocalStats(items, reviews, days, now), {
+      activeDays: 2,
+      captured: 2,
+      reviewed: 3,
+    });
+  });
+
+  test('空表 / 脏输入返回全 0 且不抛', () => {
+    deepEq(H.weeklyLocalStats(null, undefined, [], D(2026, 9, 24)), {
+      activeDays: 0,
+      captured: 0,
+      reviewed: 0,
+    });
   });
 });

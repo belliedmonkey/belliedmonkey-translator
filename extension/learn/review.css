@@ -191,15 +191,55 @@ button:hover { border-color: var(--accent); }
 .howto button { margin-top: 8px; }
 .cap-hint { font-size: 13px; }
 
-/* 习惯条（#386）。一行字 + 最近 7 天，克制到不像一个功能：不催、不罚、不庆祝。 */
-#habit { margin: 10px 0 14px; }
-#habit-line { margin: 0 0 8px; font-size: 14px; color: var(--text); }
+/* 习惯条（#386）与 BEL-517 方案 A 纯本机 7 天小结（不催、不罚、不上传）。 */
+#habit, #group-habit { margin: 10px 0 14px; }
+#habit-line, #group-habit-line { margin: 0 0 8px; font-size: 14px; color: var(--text); }
 .habit-days { display: flex; gap: 6px; }
 .habit-days span {
   flex: 1; height: 22px; border-radius: 6px;
   background: var(--card-bg); border: 1px dashed var(--border);
 }
 .habit-days span.on { background: var(--sage); border-color: var(--sage); }
+
+.habit-week {
+  margin-top: 10px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+}
+.habit-week-meta {
+  font-size: 13px; color: var(--text-secondary); line-height: 1.5;
+}
+.habit-week-copy {
+  min-height: 44px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid var(--border);
+  background: transparent; color: var(--text-secondary);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* BEL-517 方案 A：App 复习空态 1 步直达 Safari 扩展自检（三形态唯一断点 720px） */
+.empty-app-ext {
+  margin-top: 14px;
+  display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+}
+.empty-app-ext .reveal { margin-top: 0; min-height: 44px; }
+.empty-app-ext-link {
+  min-height: 44px; padding: 0 14px;
+  border: 0; background: transparent; color: var(--text-secondary);
+  font-size: 14px; font-weight: 500; cursor: pointer;
+}
+@media (min-width: 720px) {
+  .habit-week {
+    flex-direction: row; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .empty-app-ext {
+    flex-direction: row; align-items: center; gap: 12px;
+  }
+  .empty-app-ext .reveal { width: auto; padding: 11px 22px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .habit-week-copy:hover { border-color: var(--accent); color: var(--text); }
+  .empty-app-ext-link:hover { color: var(--text); text-decoration: underline; }
+}
 
 /* 一组做完了（#386 板 B）。两个按钮竖排：「再来一组」是可选的，不是默认动作 —— 
    所以它在上面但不抢眼，「今天就到这儿」同样是一条正经的路，不是放弃。 */

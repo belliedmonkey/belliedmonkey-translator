@@ -5846,5 +5846,17 @@
   },
   "engine_keys_status_quota_tier": {
     "message": "{label} · quedan {left}"
+  },
+  "learn_habit_week": {
+    "message": "Últimos 7 días: {days} d. activos · {captured} guardadas · {reviewed} repasadas · solo local"
+  },
+  "learn_habit_copy": {
+    "message": "Copiar resumen semanal"
+  },
+  "learn_habit_copied": {
+    "message": "Copiado ✓"
+  },
+  "learn_habit_copy_text": {
+    "message": "Resumen de los últimos 7 días: {days} días activos, {captured} frases guardadas y {reviewed} repasadas (solo en el dispositivo)."
   }
 }

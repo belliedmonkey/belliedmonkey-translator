@@ -95,6 +95,34 @@ export function boot() {
     for (let i = 0; i < 7; i++) { out.push(set.has(dayKey(d))); d.setDate(d.getDate() + 1); }
     return out;
   }
+  // BEL-517 方案 A：纯本机滚动 7 天学习统计（与 lastSeven 共用同一本地日历窗口：6 天前到今天）。
+  // 只读本地 items / reviews 时间戳与 visitDays，不发网络、不进遥测、不读任何句子正文。
+  function weeklyLocalStats(items, reviews, days, now) {
+    const win = new Set();
+    const d = new Date(now || Date.now());
+    d.setDate(d.getDate() - 6);
+    for (let i = 0; i < 7; i++) { win.add(dayKey(d)); d.setDate(d.getDate() + 1); }
+    const activeDays = lastSeven(days, now).filter(Boolean).length;
+    let captured = 0;
+    if (Array.isArray(items)) {
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const ts = it && Number(it.createdAt || 0);
+        if (ts > 0 && win.has(dayKey(ts))) captured++;
+      }
+    }
+    let reviewed = 0;
+    if (Array.isArray(reviews)) {
+      for (let i = 0; i < reviews.length; i++) {
+        const rv = reviews[i];
+        const ts = rv && Number(rv.at || 0);
+        if (ts > 0 && win.has(dayKey(ts))) reviewed++;
+      }
+    }
+    return { activeDays, captured, reviewed };
+  }
+  let latestItems = [];
+  let latestReviews = [];
   // 两个面板都要显示同一条（没有到期卡那一屏、一组做完那一屏），所以容器 id 可传。
   function paintHabit(now, prefix) {
     const p = prefix || 'habit';
@@ -112,6 +140,41 @@ export function boot() {
       const sp = document.createElement('span');
       if (on) sp.className = 'on';
       row.append(sp);
+    }
+    const wk = $(p + '-week');
+    const wkMeta = $(p + '-week-meta');
+    const wkCopy = $(p + '-week-copy');
+    if (wk && wkMeta && wkCopy) {
+      const st = weeklyLocalStats(latestItems, latestReviews, visitDays, now);
+      if (st.captured > 0 || st.reviewed > 0) {
+        wk.hidden = false;
+        wkMeta.textContent = t('learn_habit_week', '近 7 天活跃 {days} 天 · 采集 {captured} 句 · 复习 {reviewed} 句 · 纯本机')
+          .replace('{days}', String(st.activeDays))
+          .replace('{captured}', String(st.captured))
+          .replace('{reviewed}', String(st.reviewed));
+        wkCopy.textContent = t('learn_habit_copy', '复制周小结');
+        wkCopy.onclick = async () => {
+          const summary = t('learn_habit_copy_text', '近 7 天学习小结：活跃 {days} 天，采集 {captured} 句，复习 {reviewed} 句（全部本机统计）。')
+            .replace('{days}', String(st.activeDays))
+            .replace('{captured}', String(st.captured))
+            .replace('{reviewed}', String(st.reviewed));
+          try {
+            if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(summary);
+            } else {
+              const ta = document.createElement('textarea');
+              ta.value = summary; ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.select();
+              document.execCommand('copy'); ta.remove();
+            }
+            wkCopy.textContent = t('learn_habit_copied', '已复制 ✓');
+            setTimeout(() => { wkCopy.textContent = t('learn_habit_copy', '复制周小结'); }, 1800);
+          } catch (_) {}
+        };
+      } else {
+        wk.hidden = true;
+      }
     }
   }
 
@@ -1025,7 +1088,7 @@ export function boot() {
     // dailyNew, the last systematic cross-device count divergence).
 
     doneThisRun++;
-    if (!practicing) { sess.graded++; inGroup++; }
+    if (!practicing) { sess.graded++; inGroup++; latestReviews = latestReviews.concat([{ at: now }]); }
     const deltaApplied = applyCountDelta(prevState, prevDue, item, now);
 
     // §5.4 — a second stale skill re-renders the SAME card once more before the
@@ -1307,6 +1370,8 @@ export function boot() {
       markVisit(now),
     ]);
     await refreshCounts(items);
+    latestItems = items;
+    latestReviews = reviews;
     poolItems = items;   // §9.3 — local distractor/foil material for the variants
     const sources = new Map(srcList.map((s) => [s.id, s]));
 
@@ -1344,6 +1409,8 @@ export function boot() {
       if (on) on.hidden = other || !capOn;
       if (off) off.hidden = other || capOn;
       if (row) row.hidden = other || capOn;
+      const appExt = $('empty-app-ext');
+      if (appExt && other) appExt.hidden = true;
       $('progress').textContent = '';
       return;
     }
@@ -1668,7 +1735,7 @@ export function boot() {
     $('cap-hint').textContent = '';
   });
 
-  window.LearnReview = { start, reloadSettings, leave, _habit: { dayKey, streakOf, lastSeven } };
+  window.LearnReview = { start, reloadSettings, leave, _habit: { dayKey, streakOf, lastSeven, weeklyLocalStats } };
 
   // ─── Boot ────────────────────────────────────────────────────────────────
 

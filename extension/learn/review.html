@@ -61,6 +61,13 @@
            结构上不采集（材料只经同步进来），一个「去把扩展配好」的按钮在那里是死链。
            App 侧由 paintAppEmptyState() 负责隐藏 —— 见 src/app/shell-model.js。 -->
       <p id="empty-onboard-row" hidden><a href="#" id="empty-onboard" data-i18n="extob_reonboard">重看开始使用引导</a></p>
+      <!-- BEL-517 方案 A（App 侧最小减法入口）：初始 hidden，仅 App 宿主由 paintAppEmptyState()
+           在未点过「我已打开」且扩展未就绪时露出 1 个填色主按钮直达 setup.html 绿灯自检或
+           macOS 原生扩展设置；扩展侧永远不显示。 -->
+      <div id="empty-app-ext" class="empty-app-ext" hidden>
+        <button id="empty-app-ext-go" type="button" class="reveal"></button>
+        <button id="empty-app-ext-done" type="button" class="empty-app-ext-link"></button>
+      </div>
     </section>
 
     <!-- One-time explainer (interaction-spec 复习: first visit, three sentences,
@@ -83,6 +90,11 @@
       <div id="habit" hidden>
         <p id="habit-line"></p>
         <div id="habit-days" class="habit-days" aria-hidden="true"></div>
+        <!-- BEL-517 方案 A：纯本机 7 天学习小结（基于本地 reviewDays + 本地库时间戳，零上传、零遥测） -->
+        <div id="habit-week" class="habit-week" hidden>
+          <span id="habit-week-meta" class="habit-week-meta"></span>
+          <button id="habit-week-copy" type="button" class="habit-week-copy"></button>
+        </div>
       </div>
       <p id="next-due"></p>
       <!-- The daily-new cap has a setting; a wall nobody can see the dial for reads
@@ -98,6 +110,10 @@
       <div id="group-habit" hidden>
         <p id="group-habit-line"></p>
         <div id="group-habit-days" class="habit-days" aria-hidden="true"></div>
+        <div id="group-habit-week" class="habit-week" hidden>
+          <span id="group-habit-week-meta" class="habit-week-meta"></span>
+          <button id="group-habit-week-copy" type="button" class="habit-week-copy"></button>
+        </div>
       </div>
       <p id="group-left"></p>
       <button id="group-more" type="button"></button>

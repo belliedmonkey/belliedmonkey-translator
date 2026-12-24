@@ -5846,5 +5846,17 @@
   },
   "engine_keys_status_quota_tier": {
     "message": "{label} · осталось {left}"
+  },
+  "learn_habit_week": {
+    "message": "За 7 дней: {days} дн. · {captured} сохр. · {reviewed} повтор. · локально"
+  },
+  "learn_habit_copy": {
+    "message": "Копировать итог недели"
+  },
+  "learn_habit_copied": {
+    "message": "Скопировано ✓"
+  },
+  "learn_habit_copy_text": {
+    "message": "Итог за 7 дней: {days} активных дней, {captured} фраз сохранено, {reviewed} повторений (подсчёт только на устройстве)."
   }
 }

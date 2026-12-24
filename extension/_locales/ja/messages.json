@@ -5846,5 +5846,17 @@
   },
   "engine_keys_status_quota_tier": {
     "message": "{label} · 残り {left}"
+  },
+  "learn_habit_week": {
+    "message": "直近7日間：{days}日利用・{captured}文収集・{reviewed}回復習・ローカル集計"
+  },
+  "learn_habit_copy": {
+    "message": "週間まとめをコピー"
+  },
+  "learn_habit_copied": {
+    "message": "コピーしました ✓"
+  },
+  "learn_habit_copy_text": {
+    "message": "直近7日間の学習まとめ：{days}日利用、{captured}文収集、{reviewed}回復習（すべて端末内集計）。"
   }
 }

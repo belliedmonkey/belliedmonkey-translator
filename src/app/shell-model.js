@@ -800,15 +800,62 @@ export function bootShell() {
     const obRow = $('empty-onboard-row');
     if (obRow) obRow.hidden = true;
     const link = $('empty-settings');
-    if (!link) return;
-    // 降级成纯文本：iOS 没有跳到 Safari 扩展设置的深链，给一句能照做的话，
-    // 比给一个跳到死路的链接强。（macOS 有 SFSafariApplication 深链，但那要新增
-    // 一条 native 消息，属于另一件事。）
-    const how = document.createElement('span');
-    how.id = 'empty-settings';
-    how.textContent = t('app_empty_how',
-      '在 iOS「设置 → Safari → 扩展」里启用大肚猴翻译，打开采集，然后照常浏览、照常翻译。');
-    link.replaceWith(how);
+    if (link && link.tagName === 'A') {
+      // 降级成纯文本：iOS 没有跳到 Safari 扩展设置的深链，给一句能照做的话，
+      // 比给一个跳到死路的链接强。
+      const how = document.createElement('span');
+      how.id = 'empty-settings';
+      how.textContent = t('app_empty_how',
+        '在 iOS「设置 → Safari → 扩展」里启用大肚猴翻译，打开采集，然后照常浏览、照常翻译。');
+      link.replaceWith(how);
+    } else if (link) {
+      link.textContent = t('app_empty_how',
+        '在 iOS「设置 → Safari → 扩展」里启用大肚猴翻译，打开采集，然后照常浏览、照常翻译。');
+    }
+    // BEL-517 方案 A：App 复习空态补 1 步直达 Safari 扩展自检（每屏至多一填色按钮 + 问过不再问）。
+    // 使用容器 subtree 查找避免在未注入 #review-view 时对不存在 id 直接解引用。
+    const emptySec = document.getElementById('empty');
+    const appExt = emptySec && emptySec.querySelector('#empty-app-ext');
+    if (appExt) {
+      const otherEl = emptySec.querySelector('#empty-other');
+      const otherShown = !!(otherEl && !otherEl.hidden);
+      const macReady = !!(extState && extState.enabled === true);
+      const showAction = !otherShown && !extBannerDone && !macReady;
+      appExt.hidden = !showAction;
+      if (showAction) {
+        const goBtn = appExt.querySelector('#empty-app-ext-go');
+        const doneBtn = appExt.querySelector('#empty-app-ext-done');
+        const canPrefs = !!(extState && extState.canOpenPrefs);
+        if (goBtn) {
+          goBtn.textContent = canPrefs
+            ? t('app_ext_open_prefs', '打开 Safari 扩展设置')
+            : t('app_ext_open_safari', '在 Safari 里打开扩展 →');
+          goBtn.onclick = () => {
+            if (canPrefs) {
+              openSafariPrefs();
+              return;
+            }
+            extBannerTrack('setup');
+            extBannerDone = true;
+            try { chrome.storage.local.set({ [EXT_DONE]: Date.now() }, () => {}); } catch (_) {}
+            openExternal(withUtm(setupPageUrl(), 'review_empty_setup'));
+            paintExtBanner(extState);
+            paintAppEmptyState();
+          };
+        }
+        if (doneBtn) {
+          doneBtn.hidden = canPrefs;
+          doneBtn.textContent = t('app_ext_done', '我已打开');
+          doneBtn.onclick = () => {
+            extBannerDone = true;
+            extBannerTrack('done');
+            try { chrome.storage.local.set({ [EXT_DONE]: Date.now() }, () => {}); } catch (_) {}
+            paintExtBanner(extState);
+            paintAppEmptyState();
+          };
+        }
+      }
+    }
   }
 
   async function paintCounts() {
@@ -3029,6 +3076,7 @@ export function bootShell() {
     // 推送先画，早于 show()）。判据直接读事实：没登录 ⇒ 屏 1（只有登录）；
     // 已登录但屏 2 在场 ⇒ 资源包。2026-10-01 模拟器实测：不让位时这张横幅把首屏整屏占满。
     const firstRunActive = !currentSession || firstRunScreen === 'packs' || firstRunScreen === 'intent';
+    paintAppEmptyState();
     if (away || (browserSideOk && !ios) || extBannerDone || onboardIntent === 'listen' || firstRunActive) { sec.hidden = true; collapseExtPanel(); syncReview(); paintSysBanner(); return; }
     // 引导进行中不挂横幅：引导第 3 屏本身就是这件事，两个一起显示会把同一句话
     // 一字不差地说两遍（2026-08-28 模拟器实测看到的，自动化断言看不出来 ——
@@ -4503,6 +4551,7 @@ export function bootShell() {
     const done = $('extb-done');
     done.textContent = t('extb_done', '已恢复 —— 回到首页就能看到那张提示。');
     done.hidden = false;
+    paintAppEmptyState();
   });
 
   $('ext-banner-act').addEventListener('click', openSafariPrefs);

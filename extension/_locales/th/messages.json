@@ -5659,5 +5659,17 @@
   },
   "engine_keys_status_quota_tier": {
     "message": "{label} · เหลือ {left}"
+  },
+  "learn_habit_week": {
+    "message": "7 วันล่าสุด: ใช้งาน {days} วัน · เก็บ {captured} ประโยค · ทบทวน {reviewed} ครั้ง · เฉพาะในเครื่อง"
+  },
+  "learn_habit_copy": {
+    "message": "คัดลอกสรุปรายสัปดาห์"
+  },
+  "learn_habit_copied": {
+    "message": "คัดลอกแล้ว ✓"
+  },
+  "learn_habit_copy_text": {
+    "message": "สรุป 7 วันล่าสุด: ใช้งาน {days} วัน เก็บ {captured} ประโยค ทบทวน {reviewed} ครั้ง (นับในเครื่องเท่านั้น)"
   }
 }

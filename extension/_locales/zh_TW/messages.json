@@ -5847,5 +5847,17 @@
   },
   "engine_keys_status_quota_tier": {
     "message": "{label} · 剩 {left}"
+  },
+  "learn_habit_week": {
+    "message": "近 7 天活躍 {days} 天 · 採集 {captured} 句 · 複習 {reviewed} 句 · 純本機"
+  },
+  "learn_habit_copy": {
+    "message": "複製週小結"
+  },
+  "learn_habit_copied": {
+    "message": "已複製 ✓"
+  },
+  "learn_habit_copy_text": {
+    "message": "近 7 天學習小結：活躍 {days} 天，採集 {captured} 句，複習 {reviewed} 句（全部本機統計）。"
   }
 }
