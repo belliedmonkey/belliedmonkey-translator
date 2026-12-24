@@ -595,7 +595,7 @@ const BLOCKS = [
   { name: 'mt-apple-signin', src: 'apple-signin-bridge.swift', label: 'apple sign-in bridge' },
   // 系统评分弹窗（SKStoreReviewController）。无 attach：它不持有 webView。
   { name: 'mt-review-bridge', src: 'review-bridge.swift', label: 'review bridge' },
-  // StoreKit 2 消耗型托管额度 IAP 桥（BEL-499，仅国际版 iOS + MAS macOS；#if !CHINA）。
+  // StoreKit 2 双区订阅 + 加量 IAP 桥（BEL-499 / BEL-524，覆盖国际版与中国版 iOS + MAS macOS）。
   { name: 'mt-iap-bridge', src: 'iap-bridge.swift', label: 'storekit2 iap bridge' },
   // macOS 的 <input type=file>（§9.7 文档翻译 D5）：没有 runOpenPanel 就是死按钮。attach 见下。
   { name: 'mt-file-panel', src: 'file-panel-bridge.swift', label: 'file panel bridge' },
@@ -797,7 +797,7 @@ function patchAudioBridge(sharedDir, flavor, opts) {
     }
   } else notes.push('apple attach already current');
 
-  // StoreKit 2 IAP（BEL-499）：仅国际版 App Store 渠道挂载（#if !CHINA + MTDistributionChannel != direct）。
+  // StoreKit 2 IAP（BEL-499 / BEL-524）：双区 App Store 渠道挂载（MTDistributionChannel != direct）。
   const IAP_ATTACH = 'MTIapBridge.attach(self.webView)';
   vc = fs.readFileSync(f, 'utf8');
   if (!vc.includes(IAP_ATTACH)) {
@@ -805,12 +805,10 @@ function patchAudioBridge(sharedDir, flavor, opts) {
     if (!vc.includes(anchor)) notes.push('✗ iap attach: navigationDelegate 锚点缺失');
     else {
       vc = vc.replace(anchor, anchor + '\n\n'
-        + '        // Patched by scripts/sync-app-assets.js — StoreKit 2 消耗型托管额度 IAP 桥（BEL-499）。\n'
-        + '        #if !CHINA\n'
+        + '        // Patched by scripts/sync-app-assets.js — StoreKit 2 双区订阅 + 加量 IAP 桥（BEL-499 / BEL-524）。\n'
         + '        if #available(iOS 15.0, macOS 12.0, *) {\n'
         + '            ' + IAP_ATTACH + '\n'
-        + '        }\n'
-        + '        #endif');
+        + '        }');
       fs.writeFileSync(f, vc);
       notes.push('iap attach patched');
     }

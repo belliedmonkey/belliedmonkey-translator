@@ -5693,5 +5693,152 @@
   },
   "ob_fork_grant_desc_hosted": {
     "message": "Connectez-vous pour recevoir des crédits gratuits officiels, suffisants pour des centaines de paragraphes et sous-titres. Rechargez ensuite dans l’app si besoin."
+  },
+  "iap_sub_period_year": {
+    "message": "{price}/an"
+  },
+  "iap_sub_period_month": {
+    "message": "{price}/mois"
+  },
+  "iap_sub_status_restoring": {
+    "message": "Restauration de vos abonnements depuis Apple…"
+  },
+  "iap_sub_status_verifying": {
+    "message": "Confirmation auprès d’Apple et activation de votre offre…"
+  },
+  "iap_cap_sheet_title": {
+    "message": "Quota mensuel haute vitesse atteint"
+  },
+  "iap_sub_sheet_title": {
+    "message": "Passer à BelliedMonkey Pro"
+  },
+  "iap_sub_sheet_subtitle": {
+    "message": "Vidéos bilingues, pages web et écoute en direct sans coupure"
+  },
+  "iap_cap_reassure": {
+    "message": "Renouvelé automatiquement au prochain cycle. L’écoute hors ligne, les voix locales et la révision restent toujours gratuites."
+  },
+  "iap_cap_continue_offline": {
+    "message": "Continuer en mode hors ligne gratuit"
+  },
+  "iap_boost_section_label": {
+    "message": "Besoin de la traduction cloud rapide maintenant ?"
+  },
+  "iap_boost_title": {
+    "message": "Recharge ponctuelle"
+  },
+  "iap_boost_capacity": {
+    "message": "~200 longues pages · ~32 h de vidéo · ~6 h d’écoute en direct"
+  },
+  "iap_boost_once_note": {
+    "message": "Achat unique · N’expire jamais · Sans renouvellement auto"
+  },
+  "iap_sub_yearly_title": {
+    "message": "Pro Annuel"
+  },
+  "iap_sub_monthly_title": {
+    "message": "Pro Mensuel"
+  },
+  "iap_sub_yearly_equiv": {
+    "message": "Soit {price}/mois"
+  },
+  "iap_sub_monthly_note": {
+    "message": "Mensuel · Annulable à tout moment"
+  },
+  "iap_sub_save_pct": {
+    "message": "-{pct}%"
+  },
+  "iap_sub_benefit_1": {
+    "message": "Sous-titres bilingues vidéo et traduction web en un geste"
+  },
+  "iap_sub_benefit_2": {
+    "message": "Écoute en direct et notes de phrases pour vos révisions"
+  },
+  "iap_sub_benefit_3": {
+    "message": "Partagé sur iPhone, iPad et Mac · Mode local toujours gratuit"
+  },
+  "iap_sub_buy_busy": {
+    "message": "Confirmation en cours…"
+  },
+  "iap_boost_buy_cta": {
+    "message": "Acheter la recharge · {price} (Unique)"
+  },
+  "iap_sub_buy_cta": {
+    "message": "S’abonner · {price}"
+  },
+  "iap_sub_auto_renew_note": {
+    "message": "Renouvellement automatique via votre compte Apple sauf annulation 24 h avant l’échéance. L’annulation ne supprime jamais votre historique local."
+  },
+  "iap_sub_restore_btn": {
+    "message": "Restaurer les achats"
+  },
+  "iap_sub_manage_btn": {
+    "message": "Gérer l’abonnement"
+  },
+  "iap_sub_privacy_link": {
+    "message": "Confidentialité"
+  },
+  "iap_sub_terms_link": {
+    "message": "Conditions"
+  },
+  "quota_tier_pro_yearly": {
+    "message": "Pro Annuel"
+  },
+  "quota_tier_pro_monthly": {
+    "message": "Pro Mensuel"
+  },
+  "quota_tier_trial": {
+    "message": "Essai gratuit"
+  },
+  "quota_exp_est_listen_hrs": {
+    "message": "~{n} h d’écoute"
+  },
+  "quota_exp_est_listen_min": {
+    "message": "~{n} min d’écoute"
+  },
+  "quota_exp_renew_date": {
+    "message": "Prochain renouvellement : {date}"
+  },
+  "quota_exp_remaining_pct": {
+    "message": "~{pct}% restant"
+  },
+  "quota_exp_est_pages": {
+    "message": "~{n} longues pages"
+  },
+  "quota_exp_est_video": {
+    "message": "~{n} h de vidéo"
+  },
+  "quota_exp_est_footnote": {
+    "message": "Estimation indicative · inclut les recharges sans expiration"
+  },
+  "quota_exp_est_footnote_plain": {
+    "message": "Estimation indicative"
+  },
+  "quota_exp_cap_reached": {
+    "message": "Quota mensuel atteint ; renouvelé au prochain cycle. Continuez gratuitement hors ligne ou ajoutez une recharge ponctuelle."
+  },
+  "quota_exp_trial_exhausted": {
+    "message": "Essai gratuit terminé. Passez à Pro pour continuer la traduction cloud ; les voix locales et la révision restent gratuites."
+  },
+  "quota_exp_boost_cta": {
+    "message": "Mode hors ligne ou recharge"
+  },
+  "quota_exp_upgrade_cta": {
+    "message": "Passer à Pro"
+  },
+  "quota_exp_ext_upgrade_hint": {
+    "message": "Besoin de plus ? Ouvrez l’app BelliedMonkey Translator dans Réglages → Traduction et offre pour passer à Pro."
+  },
+  "iap_boost_activated_toast": {
+    "message": "Recharge ponctuelle ajoutée (sans expiration)"
+  },
+  "iap_sub_activated_toast": {
+    "message": "BelliedMonkey Pro est activé"
+  },
+  "iap_sub_restored_toast": {
+    "message": "Votre abonnement Pro a été restauré"
+  },
+  "iap_sub_restore_empty": {
+    "message": "Aucun abonnement actif trouvé sur ce compte Apple."
   }
 }

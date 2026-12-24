@@ -5693,5 +5693,152 @@
   },
   "ob_fork_grant_desc_hosted": {
     "message": "Войдите, чтобы получить официальный бесплатный кредит — хватит на сотни абзацев и субтитров. Пополняйте в приложении по мере необходимости."
+  },
+  "iap_sub_period_year": {
+    "message": "{price}/год"
+  },
+  "iap_sub_period_month": {
+    "message": "{price}/мес"
+  },
+  "iap_sub_status_restoring": {
+    "message": "Восстановление подписок из Apple…"
+  },
+  "iap_sub_status_verifying": {
+    "message": "Подтверждение подписки в Apple и активация…"
+  },
+  "iap_cap_sheet_title": {
+    "message": "Месячный скоростной лимит исчерпан"
+  },
+  "iap_sub_sheet_title": {
+    "message": "Перейти на BelliedMonkey Pro"
+  },
+  "iap_sub_sheet_subtitle": {
+    "message": "Видео с двойными субтитрами, веб-страницы и живой перевод без пауз"
+  },
+  "iap_cap_reassure": {
+    "message": "Лимит обновится автоматически в новом периоде. Офлайн-распознавание на устройстве, локальная озвучка и повторение остаются бесплатными."
+  },
+  "iap_cap_continue_offline": {
+    "message": "Продолжить бесплатно офлайн"
+  },
+  "iap_boost_section_label": {
+    "message": "Нужен быстрый облачный перевод прямо сейчас?"
+  },
+  "iap_boost_title": {
+    "message": "Разовый пакет доп. объёма"
+  },
+  "iap_boost_capacity": {
+    "message": "~200 длинных страниц · ~32 ч видео · ~6 ч живого перевода"
+  },
+  "iap_boost_once_note": {
+    "message": "Разовая покупка · Без срока действия · Без автопродления"
+  },
+  "iap_sub_yearly_title": {
+    "message": "Pro Годовой"
+  },
+  "iap_sub_monthly_title": {
+    "message": "Pro Месячный"
+  },
+  "iap_sub_yearly_equiv": {
+    "message": "Всего {price}/мес"
+  },
+  "iap_sub_monthly_note": {
+    "message": "Помесячно · Отмена в любой момент"
+  },
+  "iap_sub_save_pct": {
+    "message": "Выгода {pct}%"
+  },
+  "iap_sub_benefit_1": {
+    "message": "Двойные субтитры к видео и перевод страниц в один клик"
+  },
+  "iap_sub_benefit_2": {
+    "message": "Живой перевод речи в поездках и разбор фраз для повторения"
+  },
+  "iap_sub_benefit_3": {
+    "message": "Общий доступ на iPhone, iPad и Mac · Офлайн-режим навсегда бесплатен"
+  },
+  "iap_sub_buy_busy": {
+    "message": "Подтверждение подписки…"
+  },
+  "iap_boost_buy_cta": {
+    "message": "Купить доп. пакет · {price} (Разово)"
+  },
+  "iap_sub_buy_cta": {
+    "message": "Подписаться · {price}"
+  },
+  "iap_sub_auto_renew_note": {
+    "message": "Автопродление через Apple Account, если не отменить за 24 ч до конца периода. Отмена не удаляет ваши локальные учебные записи."
+  },
+  "iap_sub_restore_btn": {
+    "message": "Восстановить покупки"
+  },
+  "iap_sub_manage_btn": {
+    "message": "Управление подпиской"
+  },
+  "iap_sub_privacy_link": {
+    "message": "Конфиденциальность"
+  },
+  "iap_sub_terms_link": {
+    "message": "Условия"
+  },
+  "quota_tier_pro_yearly": {
+    "message": "Pro Годовой"
+  },
+  "quota_tier_pro_monthly": {
+    "message": "Pro Месячный"
+  },
+  "quota_tier_trial": {
+    "message": "Бесплатный старт"
+  },
+  "quota_exp_est_listen_hrs": {
+    "message": "~{n} ч живого перевода"
+  },
+  "quota_exp_est_listen_min": {
+    "message": "~{n} мин живого перевода"
+  },
+  "quota_exp_renew_date": {
+    "message": "Следующее обновление: {date}"
+  },
+  "quota_exp_remaining_pct": {
+    "message": "Осталось около {pct}%"
+  },
+  "quota_exp_est_pages": {
+    "message": "~{n} длинных страниц"
+  },
+  "quota_exp_est_video": {
+    "message": "~{n} ч видео"
+  },
+  "quota_exp_est_footnote": {
+    "message": "Примерная оценка · с учётом бессрочного доп. пакета"
+  },
+  "quota_exp_est_footnote_plain": {
+    "message": "Примерная оценка"
+  },
+  "quota_exp_cap_reached": {
+    "message": "Месячный лимит исчерпан; обновится в следующем периоде. Можно продолжить бесплатно офлайн или добавить разовый пакет."
+  },
+  "quota_exp_trial_exhausted": {
+    "message": "Стартовый объём исчерпан. Перейдите на Pro для облачного перевода; локальная озвучка и повторение всегда бесплатны."
+  },
+  "quota_exp_boost_cta": {
+    "message": "Офлайн-режим или доп. пакет"
+  },
+  "quota_exp_upgrade_cta": {
+    "message": "Перейти на Pro"
+  },
+  "quota_exp_ext_upgrade_hint": {
+    "message": "Нужно больше? Откройте приложение BelliedMonkey Translator (Настройки → Перевод и тариф) для перехода на Pro."
+  },
+  "iap_boost_activated_toast": {
+    "message": "Разовый доп. пакет зачислен (без срока действия)"
+  },
+  "iap_sub_activated_toast": {
+    "message": "BelliedMonkey Pro активирован"
+  },
+  "iap_sub_restored_toast": {
+    "message": "Подписка Pro восстановлена"
+  },
+  "iap_sub_restore_empty": {
+    "message": "Активных подписок для этого Apple Account не найдено."
   }
 }

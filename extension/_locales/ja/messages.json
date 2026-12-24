@@ -5693,5 +5693,152 @@
   },
   "ob_fork_grant_desc_hosted": {
     "message": "サインインで公式の無料クレジットを付与。数百段落のWeb記事や字幕に十分使え、使い切ったらアプリ内で必要な分だけ補充できます。"
+  },
+  "iap_sub_period_year": {
+    "message": "{price}/年"
+  },
+  "iap_sub_period_month": {
+    "message": "{price}/月"
+  },
+  "iap_sub_status_restoring": {
+    "message": "Apple から購読情報を復元しています…"
+  },
+  "iap_sub_status_verifying": {
+    "message": "Apple で購読を確認して有効化しています（確認完了まで安全に保持されます）…"
+  },
+  "iap_cap_sheet_title": {
+    "message": "今月の高速クラウド上限に達しました"
+  },
+  "iap_sub_sheet_title": {
+    "message": "BelliedMonkey Pro にアップグレード"
+  },
+  "iap_sub_sheet_subtitle": {
+    "message": "動画・ウェブ・リアルタイム聴訳を途切れず快適に"
+  },
+  "iap_cap_reassure": {
+    "message": "次回の請求期間に自動で回復します。端末内のオフライン聴訳・音声読み上げ・ローカル復習は引き続き無料で使えます。"
+  },
+  "iap_cap_continue_offline": {
+    "message": "無料のオフラインモードで続ける"
+  },
+  "iap_boost_section_label": {
+    "message": "今すぐ高速クラウド翻訳を続けたいですか？"
+  },
+  "iap_boost_title": {
+    "message": "買い切り追加パック"
+  },
+  "iap_boost_capacity": {
+    "message": "長いウェブ約 200 ページ · 動画字幕約 32 時間 · 聴訳約 6 時間"
+  },
+  "iap_boost_once_note": {
+    "message": "1 回限りの購入 · 有効期限なし · 自動更新なし"
+  },
+  "iap_sub_yearly_title": {
+    "message": "年額プラン"
+  },
+  "iap_sub_monthly_title": {
+    "message": "月額プラン"
+  },
+  "iap_sub_yearly_equiv": {
+    "message": "月額換算 {price}"
+  },
+  "iap_sub_monthly_note": {
+    "message": "月払い · いつでも解約可能"
+  },
+  "iap_sub_save_pct": {
+    "message": "{pct}% お得"
+  },
+  "iap_sub_benefit_1": {
+    "message": "外国語動画の二言語字幕とウェブページのワンタップ対訳"
+  },
+  "iap_sub_benefit_2": {
+    "message": "旅行・会話のリアルタイム聴訳と文解説・復習"
+  },
+  "iap_sub_benefit_3": {
+    "message": "iPhone・iPad・Mac で共有 · オフライン機能は永久無料"
+  },
+  "iap_sub_buy_busy": {
+    "message": "購読を確認中…"
+  },
+  "iap_boost_buy_cta": {
+    "message": "追加パックを購入 · {price}（自動更新なし）"
+  },
+  "iap_sub_buy_cta": {
+    "message": "今すぐ購読 · {price}"
+  },
+  "iap_sub_auto_renew_note": {
+    "message": "Apple Account を通じて自動更新されます。期間終了の 24 時間前までに設定の「サブスクリプション」からいつでも解約でき、学習履歴は削除されません。"
+  },
+  "iap_sub_restore_btn": {
+    "message": "購入を復元"
+  },
+  "iap_sub_manage_btn": {
+    "message": "サブスクリプション管理"
+  },
+  "iap_sub_privacy_link": {
+    "message": "プライバシー"
+  },
+  "iap_sub_terms_link": {
+    "message": "利用規約"
+  },
+  "quota_tier_pro_yearly": {
+    "message": "Pro 年額"
+  },
+  "quota_tier_pro_monthly": {
+    "message": "Pro 月額"
+  },
+  "quota_tier_trial": {
+    "message": "初回無料体験"
+  },
+  "quota_exp_est_listen_hrs": {
+    "message": "聴訳 約 {n} 時間"
+  },
+  "quota_exp_est_listen_min": {
+    "message": "聴訳 約 {n} 分"
+  },
+  "quota_exp_renew_date": {
+    "message": "次回更新日：{date}"
+  },
+  "quota_exp_remaining_pct": {
+    "message": "残り約 {pct}%"
+  },
+  "quota_exp_est_pages": {
+    "message": "長いページ 約 {n} 件"
+  },
+  "quota_exp_est_video": {
+    "message": "動画 約 {n} 時間"
+  },
+  "quota_exp_est_footnote": {
+    "message": "標準的な長さでの目安 · 無期限の追加分を含む"
+  },
+  "quota_exp_est_footnote_plain": {
+    "message": "標準的な長さでの目安"
+  },
+  "quota_exp_cap_reached": {
+    "message": "今月の高速クラウド上限に達しました。次回更新時に回復します。無料のオフラインモードまたは追加パックをご利用ください。"
+  },
+  "quota_exp_trial_exhausted": {
+    "message": "無料体験を使い切りました。Pro にアップグレードするとクラウド翻訳を続けられます。オフライン機能と復習は常に無料です。"
+  },
+  "quota_exp_boost_cta": {
+    "message": "オフラインまたは追加パック"
+  },
+  "quota_exp_upgrade_cta": {
+    "message": "Pro にアップグレード"
+  },
+  "quota_exp_ext_upgrade_hint": {
+    "message": "さらに利用するには BelliedMonkey アプリの「設定 → 翻訳とプラン」から Pro へアップグレードしてください。全端末で自動同期されます。"
+  },
+  "iap_boost_activated_toast": {
+    "message": "買い切り追加パックを反映しました（無期限）"
+  },
+  "iap_sub_activated_toast": {
+    "message": "BelliedMonkey Pro が有効になりました"
+  },
+  "iap_sub_restored_toast": {
+    "message": "Pro サブスクリプションを復元しました"
+  },
+  "iap_sub_restore_empty": {
+    "message": "この Apple Account に有効なサブスクリプションは見つかりませんでした。"
   }
 }

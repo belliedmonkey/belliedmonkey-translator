@@ -5506,5 +5506,152 @@
   },
   "ob_fork_grant_desc_hosted": {
     "message": "ลงชื่อเข้าใช้เพื่อรับเครดิตฟรีอย่างเป็นทางการ เพียงพอสำหรับหลายร้อยย่อหน้าและคำบรรยาย เติมเพิ่มได้ในแอปเมื่อต้องการ"
+  },
+  "iap_sub_period_year": {
+    "message": "{price}/ปี"
+  },
+  "iap_sub_period_month": {
+    "message": "{price}/เดือน"
+  },
+  "iap_sub_status_restoring": {
+    "message": "กำลังกู้คืนการสมัครสมาชิกจาก Apple…"
+  },
+  "iap_sub_status_verifying": {
+    "message": "กำลังยืนยันการสมัครสมาชิกกับ Apple และเปิดใช้งาน…"
+  },
+  "iap_cap_sheet_title": {
+    "message": "ใช้โควตาความเร็วสูงประจำเดือนครบแล้ว"
+  },
+  "iap_sub_sheet_title": {
+    "message": "อัปเกรดเป็น BelliedMonkey Pro"
+  },
+  "iap_sub_sheet_subtitle": {
+    "message": "ดูวิดีโอสองภาษา แปลเว็บ และแปลเสียงสดได้ต่อเนื่องไม่มีสะดุด"
+  },
+  "iap_cap_reassure": {
+    "message": "โควตาจะรีเซ็ตอัตโนมัติในรอบบิลถัดไป โหมดฟังแปลออฟไลน์ เสียงในเครื่อง และการทบทวนยังคงใช้ฟรีได้ตามปกติ"
+  },
+  "iap_cap_continue_offline": {
+    "message": "ใช้งานโหมดออฟไลน์ฟรีต่อ"
+  },
+  "iap_boost_section_label": {
+    "message": "ต้องการแปลคลาวด์ความเร็วสูงต่อทันทีไหม?"
+  },
+  "iap_boost_title": {
+    "message": "แพ็กเพิ่มปริมาณแบบครั้งเดียว"
+  },
+  "iap_boost_capacity": {
+    "message": "เว็บยาวราว 200 หน้า · ซับวิดีโอราว 32 ชม. · ฟังแปลสดราว 6 ชม."
+  },
+  "iap_boost_once_note": {
+    "message": "ซื้อครั้งเดียว · ไม่มีวันหมดอายุ · ไม่ต่ออายุอัตโนมัติ"
+  },
+  "iap_sub_yearly_title": {
+    "message": "Pro รายปี"
+  },
+  "iap_sub_monthly_title": {
+    "message": "Pro รายเดือน"
+  },
+  "iap_sub_yearly_equiv": {
+    "message": "เฉลี่ยเพียง {price}/เดือน"
+  },
+  "iap_sub_monthly_note": {
+    "message": "รายเดือน · ยกเลิกได้ทุกเมื่อ"
+  },
+  "iap_sub_save_pct": {
+    "message": "ประหยัด {pct}%"
+  },
+  "iap_sub_benefit_1": {
+    "message": "ซับสองภาษาในวิดีโอและแปลหน้าเว็บในแตะเดียว"
+  },
+  "iap_sub_benefit_2": {
+    "message": "ฟังแปลสนทนาสดและบันทึกประโยคไว้ทบทวน"
+  },
+  "iap_sub_benefit_3": {
+    "message": "ใช้ร่วมกันบน iPhone, iPad และ Mac · โหมดออฟไลน์ฟรีตลอดไป"
+  },
+  "iap_sub_buy_busy": {
+    "message": "กำลังยืนยันการสมัคร…"
+  },
+  "iap_boost_buy_cta": {
+    "message": "ซื้อแพ็กเพิ่มปริมาณ · {price} (ครั้งเดียว)"
+  },
+  "iap_sub_buy_cta": {
+    "message": "สมัครสมาชิก · {price}"
+  },
+  "iap_sub_auto_renew_note": {
+    "message": "ต่ออายุอัตโนมัติผ่านบัญชี Apple เว้นแต่ยกเลิกอย่างน้อย 24 ชม. ก่อนครบรอบ การยกเลิกจะไม่ลบประวัติการเรียนในเครื่อง"
+  },
+  "iap_sub_restore_btn": {
+    "message": "กู้คืนการซื้อ"
+  },
+  "iap_sub_manage_btn": {
+    "message": "จัดการการสมัคร"
+  },
+  "iap_sub_privacy_link": {
+    "message": "ความเป็นส่วนตัว"
+  },
+  "iap_sub_terms_link": {
+    "message": "ข้อกำหนด"
+  },
+  "quota_tier_pro_yearly": {
+    "message": "Pro รายปี"
+  },
+  "quota_tier_pro_monthly": {
+    "message": "Pro รายเดือน"
+  },
+  "quota_tier_trial": {
+    "message": "ทดลองใช้ฟรีสำหรับผู้ใช้ใหม่"
+  },
+  "quota_exp_est_listen_hrs": {
+    "message": "ฟังแปลสดราว {n} ชม."
+  },
+  "quota_exp_est_listen_min": {
+    "message": "ฟังแปลสดราว {n} นาที"
+  },
+  "quota_exp_renew_date": {
+    "message": "รีเซ็ตครั้งถัดไป: {date}"
+  },
+  "quota_exp_remaining_pct": {
+    "message": "เหลือประมาณ {pct}%"
+  },
+  "quota_exp_est_pages": {
+    "message": "หน้าเว็บยาวราว {n} หน้า"
+  },
+  "quota_exp_est_video": {
+    "message": "วิดีโอราว {n} ชม."
+  },
+  "quota_exp_est_footnote": {
+    "message": "ประมาณการตามความยาวทั่วไป · รวมแพ็กเสริมไม่หมดอายุ"
+  },
+  "quota_exp_est_footnote_plain": {
+    "message": "ประมาณการตามความยาวทั่วไป"
+  },
+  "quota_exp_cap_reached": {
+    "message": "ใช้โควตาความเร็วสูงประจำเดือนครบแล้ว จะรีเซ็ตในรอบถัดไป ใช้โหมดออฟไลน์ฟรีต่อหรือเพิ่มแพ็กแบบครั้งเดียวได้"
+  },
+  "quota_exp_trial_exhausted": {
+    "message": "ใช้สิทธิ์ทดลองฟรีครบแล้ว อัปเกรดเป็น Pro เพื่อแปลคลาวด์ต่อ เสียงออฟไลน์และการทบทวนยังคงฟรี"
+  },
+  "quota_exp_boost_cta": {
+    "message": "โหมดออฟไลน์หรือเพิ่มปริมาณ"
+  },
+  "quota_exp_upgrade_cta": {
+    "message": "อัปเกรดเป็น Pro"
+  },
+  "quota_exp_ext_upgrade_hint": {
+    "message": "ต้องการเพิ่มไหม? เปิดแอป BelliedMonkey Translator ไปที่ การตั้งค่า → การแปลและแพ็กเกจ เพื่ออัปเกรดเป็น Pro"
+  },
+  "iap_boost_activated_toast": {
+    "message": "เพิ่มแพ็กเสริมแบบครั้งเดียวแล้ว (ไม่มีวันหมดอายุ)"
+  },
+  "iap_sub_activated_toast": {
+    "message": "เปิดใช้งาน BelliedMonkey Pro แล้ว"
+  },
+  "iap_sub_restored_toast": {
+    "message": "กู้คืนการสมัครสมาชิก Pro เรียบร้อยแล้ว"
+  },
+  "iap_sub_restore_empty": {
+    "message": "ไม่พบการสมัครสมาชิกที่ใช้งานอยู่สำหรับบัญชี Apple นี้"
   }
 }

@@ -483,9 +483,12 @@ export default function SettingsView() {
   const [macUpdate, setMacUpdate] = useState(() => MacUpdate.getUpdateState());
   const [macUpdateAuto, setMacUpdateAuto] = useState(() => MacUpdate.isAutoCheckEnabled());
   const [iapOpen, setIapOpen] = useState(false);
+  const [iapMode, setIapMode] = useState('paywall');
   const [iapBusy, setIapBusy] = useState(false);
+  const [iapBusyAction, setIapBusyAction] = useState('');
   const [iapPrices, setIapPrices] = useState({});
   const [iapError, setIapError] = useState('');
+  const [iapStatus, setIapStatus] = useState('');
   const iapCtrlRef = useRef(null);
   useEffect(() => MacUpdate.subscribeUpdateState(setMacUpdate), []);
   const [packRetryCapped, setPackRetryCapped] = useState(() => packRetryShared().hasCappedPack(Date.now()));
@@ -2964,6 +2967,7 @@ export default function SettingsView() {
   const quotaCard = grantState && grantState.card;
   const quotaBal = (grantState && grantState.balance) || null;
   const quotaLeft = LearnGrant.leftUsd(quotaBal);
+  const quotaPool = LearnGrant.resolveQuotaPoolState(quotaBal);
 
   async function refreshQuota() {
     if (grantBusy.current) return;
@@ -2977,6 +2981,7 @@ export default function SettingsView() {
   useEffect(() => {
     if (!appStoreIap) return undefined;
     const ctrl = IapClient.createIapController({
+      flavor: Registry.flavor(),
       onProducts: (list) => {
         const next = {};
         for (const p of (list || [])) {
@@ -2984,11 +2989,14 @@ export default function SettingsView() {
         }
         setIapPrices((prev) => Object.assign({}, prev, next));
       },
-      onCredited: async (res) => {
+      onCredited: async (res, ev) => {
         try { await paintGrant(settingsModel.currentSession(), { force: true }); } catch (_) {}
         try { await paintNow(); } catch (_) {}
-        const msg = tRef.current('iap_credited_toast', '已到账，当前总额度 ${limit}')
-          .replace('{limit}', Number((res && res.limitUsd) || 0).toFixed(2));
+        if (ev && ev.isRestore) return;
+        const pid = (res && res.productId) || (ev && ev.productId) || '';
+        const msg = IapClient.isBoostProductId(pid)
+          ? tRef.current('iap_boost_activated_toast', '一次性加量包已到账（永不过期）')
+          : tRef.current('iap_sub_activated_toast', '大肚猴畅享版已生效');
         showToast(msg);
       },
     });
@@ -3001,11 +3009,29 @@ export default function SettingsView() {
     };
   }, [appStoreIap]);
 
-  function openIapSheet() {
+  function openIapSheet(modeOverride) {
     if (!appStoreIap) return;
+    const nextMode = modeOverride === 'cap_reached' || modeOverride === 'paywall'
+      ? modeOverride
+      : (quotaPool.poolState === 'pro_cap_reached' ? 'cap_reached' : 'paywall');
+    setIapMode(nextMode);
     setIapError('');
+    setIapStatus('');
     setIapOpen(true);
     if (iapCtrlRef.current) iapCtrlRef.current.loadProducts().catch(() => {});
+  }
+
+  function mapIapError(res) {
+    if (res && res.pending) {
+      return t('iap_err_pending', '交易等待 Apple 审批中，批准后将自动入账。');
+    }
+    if (res && res.code === 'session') {
+      return t('iap_err_signin', '请先登录账号再购买，以便将额度绑定到你的账号。');
+    }
+    if (res && res.code === 'tx_owner_mismatch') {
+      return t('iap_err_owner', '这笔 Apple 交易已绑定到另一个账号，请切换回原账号。');
+    }
+    return t('iap_err_verify', '未能完成入账验证。如已扣款，交易不会丢失，网络恢复后会自动重发验单，也可稍后重试。');
   }
 
   async function handleIapPurchase(productId) {
@@ -3016,7 +3042,9 @@ export default function SettingsView() {
       return;
     }
     setIapBusy(true);
+    setIapBusyAction('purchase');
     setIapError('');
+    setIapStatus('');
     try {
       const uid = (session.user && session.user.id) || session.userId || '';
       const res = await iapCtrlRef.current.purchase(productId, uid);
@@ -3024,22 +3052,55 @@ export default function SettingsView() {
         setIapOpen(false);
       } else if (res && res.cancelled) {
         setIapError('');
-      } else if (res && res.pending) {
-        setIapError(t('iap_err_pending', '交易等待 Apple 审批中，批准后将自动入账。'));
-      } else if (res && res.code === 'session') {
-        setIapError(t('iap_err_signin', '请先登录账号再购买，以便将额度绑定到你的账号。'));
-      } else if (res && res.code === 'tx_owner_mismatch') {
-        setIapError(t('iap_err_owner', '这笔 Apple 交易已绑定到另一个账号，请切换回原账号。'));
       } else {
-        setIapError(t('iap_err_verify', '未能完成入账验证。如已扣款，交易不会丢失，网络恢复后会自动重发验单，也可稍后重试。'));
+        setIapError(mapIapError(res));
       }
     } finally {
       setIapBusy(false);
+      setIapBusyAction('');
     }
+  }
+
+  async function handleIapRestore() {
+    if (iapBusy || !iapCtrlRef.current) return;
+    const session = settingsModel.currentSession();
+    if (!session) {
+      setIapError(t('iap_err_signin', '请先登录账号再购买，以便将额度绑定到你的账号。'));
+      return;
+    }
+    setIapBusy(true);
+    setIapBusyAction('restore');
+    setIapError('');
+    setIapStatus('');
+    try {
+      const res = await iapCtrlRef.current.restoreSubscriptions();
+      if (res && res.ok && res.restored > 0) {
+        setIapOpen(false);
+        showToast(t('iap_sub_restored_toast', '已恢复你的畅享版订阅'));
+      } else if (res && res.ok && res.empty) {
+        setIapStatus(t('iap_sub_restore_empty', '未找到当前 Apple 账户下生效中的订阅记录。'));
+      } else {
+        setIapError(mapIapError(res));
+      }
+    } finally {
+      setIapBusy(false);
+      setIapBusyAction('');
+    }
+  }
+
+  async function handleIapManage() {
+    if (iapBusy) return;
+    if (iapCtrlRef.current) {
+      const res = await iapCtrlRef.current.manageSubscriptions();
+      if (res && res.ok) return;
+    }
+    const h = settingsModel.hooks();
+    if (h.openExternal) h.openExternal(IapClient.MANAGE_SUBSCRIPTIONS_URL);
   }
 
   async function handleGrantCardAction(id) {
     if (id === 'topup') { openIapSheet(); return; }
+    if (id === 'manage') { await handleIapManage(); return; }
     if (id === 'refresh') { await refreshQuota(); return; }
     if (id === 'byo') {
       if (Registry.hostedOnly()) { openIapSheet(); return; }
@@ -3134,6 +3195,7 @@ export default function SettingsView() {
                 onAction={handleGrantCardAction}
                 showTopup={appStoreIap}
                 onTopup={openIapSheet}
+                onManage={handleIapManage}
                 hidden={!grantVisible}
               />
             ) : null}
@@ -3673,6 +3735,7 @@ export default function SettingsView() {
             onAction={handleGrantCardAction}
             showTopup={appStoreIap}
             onTopup={openIapSheet}
+            onManage={handleIapManage}
             hidden={!grantVisible}
           />
         ) : null}
@@ -4482,12 +4545,23 @@ export default function SettingsView() {
       )}
       <IapSheet
         open={iapOpen}
+        mode={iapMode}
+        flavor={Registry.flavor()}
         busy={iapBusy}
+        busyAction={iapBusyAction}
         prices={iapPrices}
         errorText={iapError}
+        statusText={iapStatus}
+        isSubscribed={quotaPool.isPro}
         t={t}
         onClose={() => { if (!iapBusy) setIapOpen(false); }}
         onPurchase={handleIapPurchase}
+        onRestore={handleIapRestore}
+        onManageSubscriptions={handleIapManage}
+        onOpenExternal={(url) => {
+          const h = settingsModel.hooks();
+          if (h.openExternal) h.openExternal(url);
+        }}
       />
       <SettingsToast message={toastMsg} />
     </section>

@@ -5694,5 +5694,152 @@
   },
   "ob_fork_grant_desc_hosted": {
     "message": "登入即可領取官方免費額度，夠日常讀幾百段網頁和字幕，用完後可在 App 內按需續充。"
+  },
+  "iap_sub_period_year": {
+    "message": "{price}/年"
+  },
+  "iap_sub_period_month": {
+    "message": "{price}/月"
+  },
+  "iap_sub_status_restoring": {
+    "message": "正在從 Apple 恢復你的訂閱記錄…"
+  },
+  "iap_sub_status_verifying": {
+    "message": "正在透過 Apple 確認訂閱並同步權益（入帳前不會完單，防止掉單）…"
+  },
+  "iap_cap_sheet_title": {
+    "message": "本月高速雲端額度已用滿"
+  },
+  "iap_sub_sheet_title": {
+    "message": "升級大肚猴暢享版"
+  },
+  "iap_sub_sheet_subtitle": {
+    "message": "不中斷目前使用，隨心看外語影片、瀏覽網頁與聽譯"
+  },
+  "iap_cap_reassure": {
+    "message": "下個帳期自動恢復。純本機離線聽譯、系統與離線朗讀、本地複習不受影響，始終免費可用。"
+  },
+  "iap_cap_continue_offline": {
+    "message": "繼續免費使用本機離線模式"
+  },
+  "iap_boost_section_label": {
+    "message": "需要立刻繼續高速雲端翻譯？"
+  },
+  "iap_boost_title": {
+    "message": "一次性加量包"
+  },
+  "iap_boost_capacity": {
+    "message": "約 200 篇長網頁 · 約 32 小時影片字幕 · 約 6 小時聽譯"
+  },
+  "iap_boost_once_note": {
+    "message": "一次性購買 · 永不過期 · 絕不自動續訂"
+  },
+  "iap_sub_yearly_title": {
+    "message": "暢享年卡"
+  },
+  "iap_sub_monthly_title": {
+    "message": "暢享月卡"
+  },
+  "iap_sub_yearly_equiv": {
+    "message": "折合 {price}/月"
+  },
+  "iap_sub_monthly_note": {
+    "message": "按月續訂 · 隨時取消"
+  },
+  "iap_sub_save_pct": {
+    "message": "省 {pct}%"
+  },
+  "iap_sub_benefit_1": {
+    "message": "看外語影片雙語字幕 · 瀏覽海外網頁一鍵對照"
+  },
+  "iap_sub_benefit_2": {
+    "message": "出國即時聽譯 · 句子解析隨時複習"
+  },
+  "iap_sub_benefit_3": {
+    "message": "iPhone、iPad 與 Mac 共享 · 本機離線永久免費"
+  },
+  "iap_sub_buy_busy": {
+    "message": "正在確認訂閱…"
+  },
+  "iap_boost_buy_cta": {
+    "message": "購買加量包 · {price}（不自動續訂）"
+  },
+  "iap_sub_buy_cta": {
+    "message": "立即訂閱 · {price}"
+  },
+  "iap_sub_auto_renew_note": {
+    "message": "透過 Apple 帳號自動續訂，可在到期前 24 小時隨時於系統「訂閱項目」中取消；取消後本地學習記錄完整保留。"
+  },
+  "iap_sub_restore_btn": {
+    "message": "恢復購買"
+  },
+  "iap_sub_manage_btn": {
+    "message": "管理訂閱"
+  },
+  "iap_sub_privacy_link": {
+    "message": "隱私政策"
+  },
+  "iap_sub_terms_link": {
+    "message": "使用條款"
+  },
+  "quota_tier_pro_yearly": {
+    "message": "暢享年卡"
+  },
+  "quota_tier_pro_monthly": {
+    "message": "暢享月卡"
+  },
+  "quota_tier_trial": {
+    "message": "新人免費體驗"
+  },
+  "quota_exp_est_listen_hrs": {
+    "message": "約 {n} 小時聽譯"
+  },
+  "quota_exp_est_listen_min": {
+    "message": "約 {n} 分鐘聽譯"
+  },
+  "quota_exp_renew_date": {
+    "message": "下次配額刷新：{date}"
+  },
+  "quota_exp_remaining_pct": {
+    "message": "目前剩餘約 {pct}%"
+  },
+  "quota_exp_est_pages": {
+    "message": "約 {n} 篇長網頁"
+  },
+  "quota_exp_est_video": {
+    "message": "約 {n} 小時雙語影片"
+  },
+  "quota_exp_est_footnote": {
+    "message": "依常規長度估算 · 含永不過期加量餘量"
+  },
+  "quota_exp_est_footnote_plain": {
+    "message": "依常規長度估算"
+  },
+  "quota_exp_cap_reached": {
+    "message": "本月高速雲端額度已用滿，下個帳期自動恢復。可繼續免費使用本機離線模式，或按需加量。"
+  },
+  "quota_exp_trial_exhausted": {
+    "message": "新人體驗已用完。升級暢享版即可隨心使用；本機離線聽譯、朗讀與複習始終免費。"
+  },
+  "quota_exp_boost_cta": {
+    "message": "查看離線模式或加量"
+  },
+  "quota_exp_upgrade_cta": {
+    "message": "升級暢享版"
+  },
+  "quota_exp_ext_upgrade_hint": {
+    "message": "需要更多用量？請開啟大肚猴翻譯 App，前往「設定 → 翻譯與額度」升級暢享版，權益自動跨裝置同步。"
+  },
+  "iap_boost_activated_toast": {
+    "message": "一次性加量包已到帳（永不過期）"
+  },
+  "iap_sub_activated_toast": {
+    "message": "大肚猴暢享版已生效"
+  },
+  "iap_sub_restored_toast": {
+    "message": "已恢復你的暢享版訂閱"
+  },
+  "iap_sub_restore_empty": {
+    "message": "未找到目前 Apple 帳號下生效中的訂閱記錄。"
   }
 }

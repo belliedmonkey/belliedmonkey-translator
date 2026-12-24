@@ -66,6 +66,12 @@ export function normalize(raw) {
   if (raw.stale === true) out.stale = true;
   if (raw.staleReason) out.staleReason = String(raw.staleReason);
   if (raw.staleAt) out.staleAt = Number(raw.staleAt) || 0;
+  if (raw.planTier) out.planTier = String(raw.planTier);
+  if (raw.subscriptionStatus) out.subscriptionStatus = String(raw.subscriptionStatus);
+  if (raw.periodEnd) out.periodEnd = String(raw.periodEnd);
+  if (raw.topupRemainingUsd != null && Number.isFinite(Number(raw.topupRemainingUsd))) {
+    out.topupRemainingUsd = Number(raw.topupRemainingUsd);
+  }
   return Object.keys(out).length ? out : null;
 }
 
@@ -193,6 +199,12 @@ export function refresh(opts) {
     }
     if (stale()) return noopResult(null, 'account_changed');
     const bal = { spentUsd: spent, limitUsd: limit, at: now() };
+    if (body && body.plan_tier) bal.planTier = String(body.plan_tier);
+    if (body && body.subscription_status) bal.subscriptionStatus = String(body.subscription_status);
+    if (body && body.period_end) bal.periodEnd = String(body.period_end);
+    if (body && body.topup_remaining_usd != null && Number.isFinite(Number(body.topup_remaining_usd))) {
+      bal.topupRemainingUsd = Number(body.topup_remaining_usd);
+    }
     await write(storage, { grantBalance: bal });
     if (stale()) return noopResult(null, 'account_changed');
     notify(bal, { source: 'refresh' });

@@ -5526,5 +5526,152 @@
   },
   "ob_fork_grant_desc_hosted": {
     "message": "आधिकारिक मुफ़्त क्रेडिट पाने के लिए साइन इन करें — सैकड़ों वेब पैराग्राफ़ और सबटाइटल के लिए पर्याप्त। ज़रूरत होने पर ऐप में टॉप-अप करें।"
+  },
+  "iap_sub_period_year": {
+    "message": "{price}/वर्ष"
+  },
+  "iap_sub_period_month": {
+    "message": "{price}/माह"
+  },
+  "iap_sub_status_restoring": {
+    "message": "Apple से आपकी सदस्यता पुनर्स्थापित की जा रही है…"
+  },
+  "iap_sub_status_verifying": {
+    "message": "Apple के साथ सदस्यता की पुष्टि और सक्रियण जारी है…"
+  },
+  "iap_cap_sheet_title": {
+    "message": "मासिक हाई-स्पीड सीमा पूरी हो गई"
+  },
+  "iap_sub_sheet_title": {
+    "message": "BelliedMonkey Pro में अपग्रेड करें"
+  },
+  "iap_sub_sheet_subtitle": {
+    "message": "वीडियो, वेब पेज और लाइव लिसनिंग बिना रुकावट जारी रखें"
+  },
+  "iap_cap_reassure": {
+    "message": "अगले बिलिंग चक्र में स्वतः रीसेट होगा। ऑफ़लाइन लाइव लिसनिंग, डिवाइस वॉइस और स्थानीय रिव्यू हमेशा मुफ़्त रहते हैं।"
+  },
+  "iap_cap_continue_offline": {
+    "message": "मुफ़्त ऑफ़लाइन मोड में जारी रखें"
+  },
+  "iap_boost_section_label": {
+    "message": "क्या अभी हाई-स्पीड क्लाउड अनुवाद चाहिए?"
+  },
+  "iap_boost_title": {
+    "message": "वन-टाइम बूस्ट पैक"
+  },
+  "iap_boost_capacity": {
+    "message": "~200 लंबे पेज · ~32 घंटे वीडियो · ~6 घंटे लाइव लिसनिंग"
+  },
+  "iap_boost_once_note": {
+    "message": "एक बार की खरीद · कभी समाप्त नहीं · ऑटो-रिन्यू नहीं"
+  },
+  "iap_sub_yearly_title": {
+    "message": "Pro वार्षिक"
+  },
+  "iap_sub_monthly_title": {
+    "message": "Pro मासिक"
+  },
+  "iap_sub_yearly_equiv": {
+    "message": "केवल {price}/माह"
+  },
+  "iap_sub_monthly_note": {
+    "message": "मासिक योजना · कभी भी रद्द करें"
+  },
+  "iap_sub_save_pct": {
+    "message": "{pct}% बचाएं"
+  },
+  "iap_sub_benefit_1": {
+    "message": "वीडियो पर द्विभाषी उपशीर्षक और एक-टैप वेब अनुवाद"
+  },
+  "iap_sub_benefit_2": {
+    "message": "लाइव बातचीत अनुवाद और रिव्यू के लिए वाक्य नोट्स"
+  },
+  "iap_sub_benefit_3": {
+    "message": "iPhone, iPad व Mac पर साझा · ऑफ़लाइन मोड हमेशा मुफ़्त"
+  },
+  "iap_sub_buy_busy": {
+    "message": "सदस्यता की पुष्टि हो रही है…"
+  },
+  "iap_boost_buy_cta": {
+    "message": "बूस्ट पैक खरीदें · {price} (एक बार)"
+  },
+  "iap_sub_buy_cta": {
+    "message": "सदस्यता लें · {price}"
+  },
+  "iap_sub_auto_renew_note": {
+    "message": "अवधि समाप्त होने से 24 घंटे पहले रद्द न करने पर Apple खाते से स्वतः नवीनीकृत होता है। रद्द करने से आपका स्थानीय अध्ययन इतिहास नहीं मिटता।"
+  },
+  "iap_sub_restore_btn": {
+    "message": "खरीद पुनर्स्थापित करें"
+  },
+  "iap_sub_manage_btn": {
+    "message": "सदस्यता प्रबंधित करें"
+  },
+  "iap_sub_privacy_link": {
+    "message": "गोपनीयता"
+  },
+  "iap_sub_terms_link": {
+    "message": "शर्तें"
+  },
+  "quota_tier_pro_yearly": {
+    "message": "Pro वार्षिक"
+  },
+  "quota_tier_pro_monthly": {
+    "message": "Pro मासिक"
+  },
+  "quota_tier_trial": {
+    "message": "निःशुल्क शुरुआती अनुभव"
+  },
+  "quota_exp_est_listen_hrs": {
+    "message": "~{n} घंटे लाइव लिसनिंग"
+  },
+  "quota_exp_est_listen_min": {
+    "message": "~{n} मिनट लाइव लिसनिंग"
+  },
+  "quota_exp_renew_date": {
+    "message": "अगला रीफ़्रेश: {date}"
+  },
+  "quota_exp_remaining_pct": {
+    "message": "लगभग {pct}% शेष"
+  },
+  "quota_exp_est_pages": {
+    "message": "~{n} लंबे पेज"
+  },
+  "quota_exp_est_video": {
+    "message": "~{n} घंटे वीडियो"
+  },
+  "quota_exp_est_footnote": {
+    "message": "सामान्य लंबाई के अनुसार अनुमान · स्थायी बूस्ट सहित"
+  },
+  "quota_exp_est_footnote_plain": {
+    "message": "सामान्य लंबाई के अनुसार अनुमान"
+  },
+  "quota_exp_cap_reached": {
+    "message": "मासिक सीमा पूरी हुई; अगले चक्र में स्वतः रीसेट होगी। मुफ़्त ऑफ़लाइन मोड जारी रखें या वन-टाइम बूस्ट जोड़ें।"
+  },
+  "quota_exp_trial_exhausted": {
+    "message": "शुरुआती अनुभव समाप्त। क्लाउड अनुवाद के लिए Pro में अपग्रेड करें; ऑफ़लाइन वॉइस और रिव्यू हमेशा मुफ़्त हैं।"
+  },
+  "quota_exp_boost_cta": {
+    "message": "ऑफ़लाइन मोड या बूस्ट"
+  },
+  "quota_exp_upgrade_cta": {
+    "message": "Pro में अपग्रेड करें"
+  },
+  "quota_exp_ext_upgrade_hint": {
+    "message": "अधिक उपयोग चाहिए? BelliedMonkey Translator ऐप खोलें और सेटिंग्स → अनुवाद व प्लान में जाकर Pro में अपग्रेड करें।"
+  },
+  "iap_boost_activated_toast": {
+    "message": "वन-टाइम बूस्ट पैक जुड़ गया (कभी समाप्त नहीं)"
+  },
+  "iap_sub_activated_toast": {
+    "message": "BelliedMonkey Pro अब सक्रिय है"
+  },
+  "iap_sub_restored_toast": {
+    "message": "आपकी Pro सदस्यता पुनर्स्थापित हो गई है"
+  },
+  "iap_sub_restore_empty": {
+    "message": "इस Apple खाते पर कोई सक्रिय सदस्यता नहीं मिली।"
   }
 }

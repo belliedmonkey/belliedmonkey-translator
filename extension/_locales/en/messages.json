@@ -5693,5 +5693,152 @@
   },
   "ob_fork_grant_desc_hosted": {
     "message": "Sign in to claim official free credits — enough for hundreds of web paragraphs and subtitles. Top up in the app whenever you need more."
+  },
+  "iap_sub_period_year": {
+    "message": "{price}/yr"
+  },
+  "iap_sub_period_month": {
+    "message": "{price}/mo"
+  },
+  "iap_sub_status_restoring": {
+    "message": "Restoring your subscriptions from Apple…"
+  },
+  "iap_sub_status_verifying": {
+    "message": "Confirming with Apple and activating your plan (transaction stays safe until verified)…"
+  },
+  "iap_cap_sheet_title": {
+    "message": "Monthly high-speed quota reached"
+  },
+  "iap_sub_sheet_title": {
+    "message": "Upgrade to BelliedMonkey Pro"
+  },
+  "iap_sub_sheet_subtitle": {
+    "message": "Stay in flow across foreign videos, web pages, and live listening"
+  },
+  "iap_cap_reassure": {
+    "message": "Refreshes automatically next billing cycle. Free on-device live listening, offline voices, and local review keep working uninterrupted."
+  },
+  "iap_cap_continue_offline": {
+    "message": "Continue Free On-Device Mode"
+  },
+  "iap_boost_section_label": {
+    "message": "Need high-speed cloud translation right now?"
+  },
+  "iap_boost_title": {
+    "message": "One-Time Boost Pack"
+  },
+  "iap_boost_capacity": {
+    "message": "~200 long pages · ~32 hrs video subtitles · ~6 hrs live listen"
+  },
+  "iap_boost_once_note": {
+    "message": "One-time purchase · Never expires · Never auto-renews"
+  },
+  "iap_sub_yearly_title": {
+    "message": "Pro Yearly"
+  },
+  "iap_sub_monthly_title": {
+    "message": "Pro Monthly"
+  },
+  "iap_sub_yearly_equiv": {
+    "message": "Just {price}/mo"
+  },
+  "iap_sub_monthly_note": {
+    "message": "Monthly plan · Cancel anytime"
+  },
+  "iap_sub_save_pct": {
+    "message": "Save {pct}%"
+  },
+  "iap_sub_benefit_1": {
+    "message": "Bilingual video subtitles & one-tap web translation"
+  },
+  "iap_sub_benefit_2": {
+    "message": "Live conversation listening & sentence notes for review"
+  },
+  "iap_sub_benefit_3": {
+    "message": "Shared across iPhone, iPad & Mac · On-device mode stays free"
+  },
+  "iap_sub_buy_busy": {
+    "message": "Confirming subscription…"
+  },
+  "iap_boost_buy_cta": {
+    "message": "Buy Boost Pack · {price} (One-time)"
+  },
+  "iap_sub_buy_cta": {
+    "message": "Subscribe · {price}"
+  },
+  "iap_sub_auto_renew_note": {
+    "message": "Auto-renews via your Apple Account unless canceled at least 24 hours before period end. Manage anytime in Apple Subscriptions; canceling never deletes your local study history."
+  },
+  "iap_sub_restore_btn": {
+    "message": "Restore Purchases"
+  },
+  "iap_sub_manage_btn": {
+    "message": "Manage Subscription"
+  },
+  "iap_sub_privacy_link": {
+    "message": "Privacy"
+  },
+  "iap_sub_terms_link": {
+    "message": "Terms"
+  },
+  "quota_tier_pro_yearly": {
+    "message": "Pro Yearly"
+  },
+  "quota_tier_pro_monthly": {
+    "message": "Pro Monthly"
+  },
+  "quota_tier_trial": {
+    "message": "Free Starter Experience"
+  },
+  "quota_exp_est_listen_hrs": {
+    "message": "~{n} hrs live listen"
+  },
+  "quota_exp_est_listen_min": {
+    "message": "~{n} min live listen"
+  },
+  "quota_exp_renew_date": {
+    "message": "Next refresh: {date}"
+  },
+  "quota_exp_remaining_pct": {
+    "message": "~{pct}% remaining"
+  },
+  "quota_exp_est_pages": {
+    "message": "~{n} long pages"
+  },
+  "quota_exp_est_video": {
+    "message": "~{n} hrs video"
+  },
+  "quota_exp_est_footnote": {
+    "message": "Estimated at typical length · includes never-expiring boost"
+  },
+  "quota_exp_est_footnote_plain": {
+    "message": "Estimated at typical length"
+  },
+  "quota_exp_cap_reached": {
+    "message": "Monthly high-speed quota reached; refreshes next cycle. Keep using free on-device mode or add a one-time boost."
+  },
+  "quota_exp_trial_exhausted": {
+    "message": "Starter experience finished. Upgrade to Pro to continue cloud translation; on-device voice and review stay free."
+  },
+  "quota_exp_boost_cta": {
+    "message": "Offline mode or Boost"
+  },
+  "quota_exp_upgrade_cta": {
+    "message": "Upgrade to Pro"
+  },
+  "quota_exp_ext_upgrade_hint": {
+    "message": "Need more? Open the BelliedMonkey Translator app and go to Settings → Translation & Plan to upgrade to Pro. Your plan syncs across devices."
+  },
+  "iap_boost_activated_toast": {
+    "message": "One-time boost pack added (never expires)"
+  },
+  "iap_sub_activated_toast": {
+    "message": "BelliedMonkey Pro is now active"
+  },
+  "iap_sub_restored_toast": {
+    "message": "Your Pro subscription has been restored"
+  },
+  "iap_sub_restore_empty": {
+    "message": "No active subscription found for this Apple Account."
   }
 }

@@ -5693,5 +5693,152 @@
   },
   "ob_fork_grant_desc_hosted": {
     "message": "Entre para receber créditos oficiais gratuitos — suficientes para centenas de parágrafos e legendas. Recarregue no app quando precisar."
+  },
+  "iap_sub_period_year": {
+    "message": "{price}/ano"
+  },
+  "iap_sub_period_month": {
+    "message": "{price}/mês"
+  },
+  "iap_sub_status_restoring": {
+    "message": "Restaurando suas assinaturas da Apple…"
+  },
+  "iap_sub_status_verifying": {
+    "message": "Confirmando com a Apple e ativando seu plano…"
+  },
+  "iap_cap_sheet_title": {
+    "message": "Limite mensal de alta velocidade atingido"
+  },
+  "iap_sub_sheet_title": {
+    "message": "Assinar BelliedMonkey Pro"
+  },
+  "iap_sub_sheet_subtitle": {
+    "message": "Traduza vídeos, páginas da web e conversas ao vivo sem interrupções"
+  },
+  "iap_cap_reassure": {
+    "message": "Renova automaticamente no próximo ciclo. A escuta offline, vozes no dispositivo e revisão local continuam sempre grátis."
+  },
+  "iap_cap_continue_offline": {
+    "message": "Continuar no modo offline grátis"
+  },
+  "iap_boost_section_label": {
+    "message": "Precisa continuar a tradução rápida na nuvem agora?"
+  },
+  "iap_boost_title": {
+    "message": "Pacote extra avulso"
+  },
+  "iap_boost_capacity": {
+    "message": "~200 páginas longas · ~32 h de vídeo · ~6 h de escuta ao vivo"
+  },
+  "iap_boost_once_note": {
+    "message": "Compra única · Nunca expira · Sem renovação automática"
+  },
+  "iap_sub_yearly_title": {
+    "message": "Pro Anual"
+  },
+  "iap_sub_monthly_title": {
+    "message": "Pro Mensal"
+  },
+  "iap_sub_yearly_equiv": {
+    "message": "Equivalente a {price}/mês"
+  },
+  "iap_sub_monthly_note": {
+    "message": "Plano mensal · Cancele quando quiser"
+  },
+  "iap_sub_save_pct": {
+    "message": "Economize {pct}%"
+  },
+  "iap_sub_benefit_1": {
+    "message": "Legendas bilíngues em vídeos e tradução web em um toque"
+  },
+  "iap_sub_benefit_2": {
+    "message": "Escuta ao vivo em viagens e notas de frases para revisar"
+  },
+  "iap_sub_benefit_3": {
+    "message": "Compartilhado no iPhone, iPad e Mac · Modo offline sempre grátis"
+  },
+  "iap_sub_buy_busy": {
+    "message": "Confirmando assinatura…"
+  },
+  "iap_boost_buy_cta": {
+    "message": "Comprar pacote extra · {price} (Único)"
+  },
+  "iap_sub_buy_cta": {
+    "message": "Assinar agora · {price}"
+  },
+  "iap_sub_auto_renew_note": {
+    "message": "Renova automaticamente pela Conta Apple, salvo cancelamento 24 h antes do fim do período. Cancelar nunca apaga seu histórico local."
+  },
+  "iap_sub_restore_btn": {
+    "message": "Restaurar compras"
+  },
+  "iap_sub_manage_btn": {
+    "message": "Gerenciar assinatura"
+  },
+  "iap_sub_privacy_link": {
+    "message": "Privacidade"
+  },
+  "iap_sub_terms_link": {
+    "message": "Termos"
+  },
+  "quota_tier_pro_yearly": {
+    "message": "Pro Anual"
+  },
+  "quota_tier_pro_monthly": {
+    "message": "Pro Mensal"
+  },
+  "quota_tier_trial": {
+    "message": "Experiência inicial grátis"
+  },
+  "quota_exp_est_listen_hrs": {
+    "message": "~{n} h de escuta ao vivo"
+  },
+  "quota_exp_est_listen_min": {
+    "message": "~{n} min de escuta ao vivo"
+  },
+  "quota_exp_renew_date": {
+    "message": "Próxima renovação: {date}"
+  },
+  "quota_exp_remaining_pct": {
+    "message": "~{pct}% restante"
+  },
+  "quota_exp_est_pages": {
+    "message": "~{n} páginas longas"
+  },
+  "quota_exp_est_video": {
+    "message": "~{n} h de vídeo"
+  },
+  "quota_exp_est_footnote": {
+    "message": "Estimativa aproximada · inclui pacote extra sem validade"
+  },
+  "quota_exp_est_footnote_plain": {
+    "message": "Estimativa aproximada"
+  },
+  "quota_exp_cap_reached": {
+    "message": "Limite mensal atingido; renova no próximo ciclo. Continue grátis no modo offline ou adicione um pacote extra."
+  },
+  "quota_exp_trial_exhausted": {
+    "message": "Experiência inicial concluída. Assine o Pro para continuar na nuvem; voz local e revisão continuam grátis."
+  },
+  "quota_exp_boost_cta": {
+    "message": "Modo offline ou pacote extra"
+  },
+  "quota_exp_upgrade_cta": {
+    "message": "Assinar Pro"
+  },
+  "quota_exp_ext_upgrade_hint": {
+    "message": "Precisa de mais? Abra o app BelliedMonkey Translator em Ajustes → Tradução e plano para assinar o Pro."
+  },
+  "iap_boost_activated_toast": {
+    "message": "Pacote extra adicionado (nunca expira)"
+  },
+  "iap_sub_activated_toast": {
+    "message": "BelliedMonkey Pro está ativo"
+  },
+  "iap_sub_restored_toast": {
+    "message": "Sua assinatura Pro foi restaurada"
+  },
+  "iap_sub_restore_empty": {
+    "message": "Nenhuma assinatura ativa encontrada nesta Conta Apple."
   }
 }
