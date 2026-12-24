@@ -53,8 +53,8 @@ const ARTIFACTS = [
     url: `https://deps.belliedmonkey.cc/sherpa-onnx/v${SHERPA_VERSION}-no-tts/sherpa-onnx-v${SHERPA_VERSION}-no-tts-ios-static.xcframework.zip`,
     sha256: '272ea71bfba7cc33aac80a9c9e4ec16e7fa3ae052b56008288c8c33ef2bdc69c' },
   { pkg: 'sherpa-onnx', slice: 'macos', name: 'sherpa-onnx.xcframework',
-    url: `https://deps.belliedmonkey.cc/sherpa-onnx/v${SHERPA_VERSION}-no-tts/sherpa-onnx-v${SHERPA_VERSION}-no-tts-macos-static.xcframework.zip`,
-    sha256: '064493e7fe31a79084a60fd1f3a5693e03cc3dad75aab5f7224ca36ee064b1ea' },
+    url: `https://deps.belliedmonkey.cc/sherpa-onnx/v${SHERPA_VERSION}-no-tts/sherpa-onnx-v${SHERPA_VERSION}-no-tts-macos-static-v2.xcframework.zip`,
+    sha256: '396259d8630b70a705054c16a2b9d85e0bf11c30abfc4776102b139e99474c02' },
   { pkg: 'onnxruntime-libs', slice: 'ios', name: 'onnxruntime.xcframework',
     url: `https://github.com/csukuangfj/onnxruntime-libs/releases/download/v${ORT_VERSION}/onnxruntime-ios-static-xcframework-${ORT_VERSION}.xcframework.zip`,
     // 2026-09-28：上游在 09-17 重打了同名 asset（tag 不动、包重传，内容同为 1.28.2 xcframework，
@@ -66,8 +66,8 @@ const ARTIFACTS = [
 ];
 // 去 TTS 版 Swift 包装（由 scripts/build-sherpa-no-espeak.sh 产出，对应零 espeak 静态库）。同样钉住。
 const SHERPA_SWIFT = {
-  url: `https://deps.belliedmonkey.cc/sherpa-onnx/v${SHERPA_VERSION}-no-tts/SherpaOnnx-no-tts.swift`,
-  sha256: '8a62b915b92ba106fbe466728dd3343b2fc24c36410da0466aabb83badac4984',
+  url: `https://deps.belliedmonkey.cc/sherpa-onnx/v${SHERPA_VERSION}-no-tts/SherpaOnnx-no-tts-v2.swift`,
+  sha256: '93f62911144a6a1a142bec92133d271aa48e9f8b64f0821251d881f1568619ab',
   dst: path.join(VENDOR, 'sherpa-onnx', 'Sources', 'SherpaOnnx', 'SherpaOnnx.swift'),
 };
 

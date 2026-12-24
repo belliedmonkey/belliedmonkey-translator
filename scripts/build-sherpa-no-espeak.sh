@@ -250,6 +250,21 @@ MODULEMAP
 </plist>
 PLIST
   plutil -lint "$fw_dir/Info.plist" >/dev/null
+
+  # macOS frameworks require a versioned bundle (Versions/A/... + symlinks);
+  # shallow bundles fail Xcode Validate and Mac App Store submission.
+  if [ "$platform" = "macos" ]; then
+    mkdir -p "$fw_dir/Versions/A/Resources"
+    mv "$fw_dir/Headers" "$fw_dir/Versions/A/Headers"
+    mv "$fw_dir/Modules" "$fw_dir/Versions/A/Modules"
+    mv "$fw_dir/Info.plist" "$fw_dir/Versions/A/Resources/Info.plist"
+    mv "$fw_dir/SherpaOnnxC" "$fw_dir/Versions/A/SherpaOnnxC"
+    ln -s A "$fw_dir/Versions/Current"
+    ln -s Versions/Current/Headers "$fw_dir/Headers"
+    ln -s Versions/Current/Modules "$fw_dir/Modules"
+    ln -s Versions/Current/Resources "$fw_dir/Resources"
+    ln -s Versions/Current/SherpaOnnxC "$fw_dir/SherpaOnnxC"
+  fi
 }
 
 echo "==> [2/6] Compiling static libraries with -DSHERPA_ONNX_ENABLE_TTS=OFF..."
@@ -314,34 +329,28 @@ lines = src.splitlines(keepends=True)
 out = []
 i = 0
 n = len(lines)
-tts_decl_re = re.compile(
-    r'^\s*(?:public\s+)?(?:class|struct|func|typealias)\s+'
-    r'(?:SherpaOnnxOfflineTts\w*|sherpaOnnxOfflineTts\w*|SherpaOnnxGeneratedAudio\w*|TtsCallback\w*)\b'
-)
+# Strip the entire `// offline tts` section up to `// spoken language identification`
+# so multi-line function parameter lists and TTS callback typedefs are removed cleanly.
+in_tts_section = False
 while i < n:
     line = lines[i]
-    if tts_decl_re.match(line):
-        # Skip single-line typealias or brace-balanced block.
-        depth = line.count('{') - line.count('}')
-        has_brace = '{' in line
+    if re.match(r'^\s*//\s*offline tts\b', line, re.I):
+        in_tts_section = True
         i += 1
-        while i < n and (not has_brace and depth == 0 and lines[i - 1].rstrip().endswith('(')):
-            depth += lines[i].count('{') - lines[i].count('}')
-            has_brace = has_brace or ('{' in lines[i])
-            i += 1
-        while i < n and (depth > 0 or (not has_brace and '{' not in lines[i - 1] and ')' in lines[i] and 'typealias' not in line)):
-            depth += lines[i].count('{') - lines[i].count('}')
-            has_brace = has_brace or ('{' in lines[i])
-            i += 1
-            if has_brace and depth <= 0:
-                break
+        continue
+    if in_tts_section:
+        if re.match(r'^\s*//\s*spoken language identification\b', line, re.I):
+            in_tts_section = False
+            out.append(line)
+        i += 1
         continue
     out.append(line)
     i += 1
 
 cleaned = ''.join(out)
-if re.search(r'SherpaOnnxOfflineTts|sherpaOnnxOfflineTts', cleaned):
-    sys.stderr.write('WARNING: residual OfflineTts reference detected in SherpaOnnx-no-tts.swift; verify manually.\n')
+if re.search(r'SherpaOnnxOfflineTts|sherpaOnnxOfflineTts|SherpaOnnxGeneratedAudio|TtsCallback', cleaned):
+    sys.stderr.write('ERROR: residual OfflineTts reference detected in SherpaOnnx-no-tts.swift.\n')
+    sys.exit(1)
 
 with open(dst_path, 'w', encoding='utf-8') as f:
     f.write(cleaned)
