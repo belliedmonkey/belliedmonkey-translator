@@ -5397,15 +5397,6 @@
   "tts_flagship_voice_label": {
     "message": "플래그십 음성"
   },
-  "tts_eu_packs_summary": {
-    "message": "유럽어 오프라인 팩 더 보기 (독 / 불 / 스 / 이 / 포 / 러)"
-  },
-  "tts_eu_packs_installed_count": {
-    "message": "{n}개 설치됨"
-  },
-  "tts_pack_piper_desc": {
-    "message": "오픈소스 경량 오프라인 신경망 음성(Piper 1.5), 오프라인 사용 가능."
-  },
   "tts_flagship_bundle_missing": {
     "message": "이 빌드에는 플래그십 추론 플러그인이 포함되어 있지 않습니다"
   },

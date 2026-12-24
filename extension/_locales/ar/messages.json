@@ -5397,15 +5397,6 @@
   "tts_flagship_voice_label": {
     "message": "الصوت الرائد"
   },
-  "tts_eu_packs_summary": {
-    "message": "حزم أوروبية إضافية دون اتصال (DE / FR / ES / IT / PT / RU)"
-  },
-  "tts_eu_packs_installed_count": {
-    "message": "تم تثبيت {n}"
-  },
-  "tts_pack_piper_desc": {
-    "message": "صوت عصبي خفيف مفتوح المصدر (Piper 1.5)، يعمل دون اتصال."
-  },
   "tts_flagship_bundle_missing": {
     "message": "إضافة الاستدلال الرائدة غير مضمّنة في هذا الإصدار"
   },

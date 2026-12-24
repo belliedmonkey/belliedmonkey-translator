@@ -2894,46 +2894,6 @@ html.quick-mode #app, html.quick-mode #status { display: none !important; }
   cursor: default;
   user-select: none;
 }
-.tts-eu-details {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 12px;
-  background: var(--section-bg);
-}
-.tts-eu-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 36px;
-  cursor: pointer;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--text);
-  list-style: none;
-}
-.tts-eu-summary::-webkit-details-marker { display: none; }
-.tts-eu-summary::after {
-  content: '▾';
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  margin-left: auto;
-}
-.tts-eu-details[open] > .tts-eu-summary::after {
-  content: '▴';
-}
-.tts-eu-count-pill {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--sage-light);
-  color: var(--sage-text);
-  white-space: nowrap;
-}
-.tts-eu-grid {
-  margin-top: 10px;
-}
 @media (min-width: 720px) {
   .tts-layer-head { min-height: 44px; }
   .tts-layer-switch-btn { width: auto; }

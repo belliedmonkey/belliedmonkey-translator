@@ -3324,16 +3324,6 @@ export default function SettingsView() {
               preferredOnUse: 'kokoro-zh-en',
             },
           ];
-          const euModels = (typeof mtDeviceTtsEuModelsFor === 'function')
-            ? mtDeviceTtsEuModelsFor(Registry.flavor()) : [];
-          const euPacks = euModels.map((m) => ({
-            dir: m.dir,
-            langs: [m.lang],
-            title: endonymOf(m.lang) + ' · Piper 1.5',
-            desc: t('tts_pack_piper_desc', '开源轻量离线神经语音（Piper 1.5），断网可用。'),
-            estBytes: (m.files || []).reduce((n, f) => n + (Number(f.size) || 0), 0) || 22300000,
-          }));
-          const euInstalledCount = euPacks.filter((p) => !!(packMap[p.dir] && packMap[p.dir].installed)).length;
           const pokkaInstalled = !!(packMap['pokka-mini-web'] && packMap['pokka-mini-web'].installed);
           const renderPackCard = (p) => {
             const info = packMap[p.dir];
@@ -3572,22 +3562,6 @@ export default function SettingsView() {
                   <div className="tts-pack-grid" id="tts-pack-grid">
                     {neuralPacks.map(renderPackCard)}
                   </div>
-
-                  {euPacks.length ? (
-                    <details className="tts-eu-details" id="tts-eu-packs-block">
-                      <summary className="tts-eu-summary">
-                        <span>{t('tts_eu_packs_summary', '更多欧语离线包（德 / 法 / 西 / 意 / 葡 / 俄）')}</span>
-                        {euInstalledCount > 0 ? (
-                          <span className="tts-eu-count-pill">
-                            {t('tts_eu_packs_installed_count', '已装 {n} 门').replace('{n}', String(euInstalledCount))}
-                          </span>
-                        ) : null}
-                      </summary>
-                      <div className="tts-pack-grid tts-eu-grid" id="tts-eu-pack-grid">
-                        {euPacks.map(renderPackCard)}
-                      </div>
-                    </details>
-                  ) : null}
                 </div>
               </div>
             </div>

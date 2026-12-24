@@ -507,10 +507,12 @@ describe('设备内置朗读条目（learning-design §9.6.1）', () => {
     const swift = require('fs').readFileSync(
       require('path').join(__dirname, '..', 'app', 'native', 'speech-bridge.swift'), 'utf8');
     ok(/type == "kokoro"/.test(swift), 'speech-bridge.swift 没有按 type 分支 —— 清单里的 Kokoro 字段没人读');
-    ok(/sherpaOnnxOfflineTtsKokoroModelConfig\(/.test(swift), 'speech-bridge.swift 没有构造 Kokoro 配置');
-    ok(/voices:/.test(swift) && /lexicon:/.test(swift) && /dictDir:/.test(swift), '四个 Kokoro 字段没有全部透传');
-    // 内存封顶：一个引擎峰值 RSS ≈460 MB，两个语言同时驻留会被 jetsam 杀。
-    ok(/loaded\.removeValue\(forKey: k\)/.test(swift), '引擎缓存没有封顶 —— 中英同时驻留会占约 0.9 GB');
+    ok(/MTOrtTtsManager\.shared\.synthesizeKokoro\(/.test(swift), 'speech-bridge.swift 没有走纯 ORT Kokoro 合成');
+    ok(/voicesFile:\s*m\.voices/.test(swift) && /lexiconFiles:\s*m\.lexicon/.test(swift), 'Kokoro voices/lexicon 字段没有透传给 MTOrtTtsManager');
+    ok(!/\bSherpaOnnxOfflineTts|\bsherpaOnnxOfflineTts/i.test(swift), 'speech-bridge.swift 不得再残留 SherpaOnnxOfflineTts 回退');
+    // 内存封顶（SYS-4）：单多语神经 TTS 驻留上限，切换前显式驱逐。
+    ok(/MTOrtTtsManager\.shared\.unloadKokoro\(\)/.test(swift) && /MTPokkaTtsManager\.shared\.unload\(\)/.test(swift),
+      '引擎缓存没有按 SYS-4 互斥卸载');
   });
 });
 

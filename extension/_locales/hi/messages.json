@@ -5230,15 +5230,6 @@
   "tts_flagship_voice_label": {
     "message": "फ्लैगशिप आवाज़"
   },
-  "tts_eu_packs_summary": {
-    "message": "अतिरिक्त यूरोपीय ऑफ़लाइन पैक (DE / FR / ES / IT / PT / RU)"
-  },
-  "tts_eu_packs_installed_count": {
-    "message": "{n} इंस्टॉल"
-  },
-  "tts_pack_piper_desc": {
-    "message": "ओपन-सोर्स हल्की ऑफ़लाइन न्यूरल आवाज़ (Piper 1.5), बिना इंटरनेट काम करती है।"
-  },
   "tts_flagship_bundle_missing": {
     "message": "इस बिल्ड में फ्लैगशिप इन्फ़रेंस प्लग-इन शामिल नहीं है"
   },

@@ -5210,15 +5210,6 @@
   "tts_flagship_voice_label": {
     "message": "เสียงระดับเรือธง"
   },
-  "tts_eu_packs_summary": {
-    "message": "แพ็กเสียงออฟไลน์ภาษายุโรปเพิ่มเติม (DE / FR / ES / IT / PT / RU)"
-  },
-  "tts_eu_packs_installed_count": {
-    "message": "ติดตั้งแล้ว {n} ภาษา"
-  },
-  "tts_pack_piper_desc": {
-    "message": "เสียงประสาทเทียมโอเพนซอร์สขนาดเบา (Piper 1.5) ใช้งานออฟไลน์ได้"
-  },
   "tts_flagship_bundle_missing": {
     "message": "บิลด์นี้ไม่ได้รวมปลั๊กอินประมวลผลเสียงระดับเรือธง"
   },

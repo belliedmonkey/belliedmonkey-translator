@@ -60,17 +60,19 @@ describe('BEL-362 P0-1 — speech-bridge.swift 主线程冻结治理 + SYS-4 Kok
     ok(/MTPerfSpans\.begin\("speech\.sttProbe"\)/.test(fn), 'sttProbe 必须保留 MTPerfSpans 探针');
   });
 
-  test('★ SYS-4: Kokoro 按 modelDir (m.dir) 共享单驻留实例，且装载新 Kokoro 前先驱逐旧实例（硬 RSS 不变量 ≤1）', () => {
+  test('★ SYS-4: 端侧神经 TTS 严守单实例驻留上限（Pokka / Kokoro-ORT / Mac Qwen3 切换互斥驱逐，零 SherpaOnnxOfflineTts 残留）', () => {
     const speak = sliceBetween(CODE, 'func speak(_ body: [String: Any])', 'func stop()');
-    ok(/m\.type == "kokoro"\s*\?\s*m\.dir\s*:\s*lang/.test(speak)
-      || /\(m\.type == "kokoro"\)\s*\?\s*m\.dir\s*:\s*lang/.test(speak),
-      'Kokoro 应按 m.dir（如 kokoro-zh-en）作为 loaded 键，使 zh↔en 复用同一实例');
-    ok(/if let t = loaded\[loadKey\]/.test(speak), 'loaded 查找必须使用 loadKey（不再按 lang 拆分 Kokoro）');
-    ok(/loaded\[loadKey\] = t/.test(speak), 'loaded 写入必须使用 loadKey');
-    const evictIdx = speak.indexOf('loaded.removeValue(forKey: k)');
-    const createIdx = speak.indexOf('SherpaOnnxOfflineTtsWrapper(config: &cfg)');
-    ok(evictIdx > 0 && createIdx > 0 && evictIdx < createIdx,
-      '硬 RSS 不变量：装载新 Kokoro 实例前必须先驱逐旧实例，防止双份 ~460MB 瞬时叠峰');
+    ok(!/SherpaOnnxOfflineTtsWrapper/.test(speak), 'BEL-525 Phase 2 严禁再残留 SherpaOnnxOfflineTtsWrapper');
+    const unloadKokoroIdx = speak.indexOf('MTOrtTtsManager.shared.unloadKokoro()');
+    const synthPokkaIdx = speak.indexOf('MTPokkaTtsManager.shared.synthesize(');
+    ok(unloadKokoroIdx > 0 && synthPokkaIdx > 0 && unloadKokoroIdx < synthPokkaIdx,
+      '硬 RSS 不变量：装载 Pokka 前必须先驱逐 Kokoro-ORT 实例，防止双多语 TTS 叠峰');
+    const unloadPokkaIdx = speak.indexOf('MTPokkaTtsManager.shared.unload()', synthPokkaIdx);
+    const synthKokoroIdx = speak.indexOf('MTOrtTtsManager.shared.synthesizeKokoro(');
+    ok(unloadPokkaIdx > 0 && synthKokoroIdx > 0 && unloadPokkaIdx < synthKokoroIdx,
+      '硬 RSS 不变量：切回 Kokoro-ORT 前必须先卸载 PokkaHandle');
+    ok(/MTOrtTtsManager\.shared\.unloadAll\(\)/.test(speak) && /MTMacFlagshipTts\.shared\.unload\(\)/.test(speak),
+      '硬 RSS 不变量：Mac 旗舰与轻量端侧 TTS 切换必须双向互斥卸载');
   });
 });
 

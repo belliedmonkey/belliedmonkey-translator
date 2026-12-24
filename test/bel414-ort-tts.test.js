@@ -72,13 +72,11 @@ describe('BEL-414 · 原生直推 OrtSession 接线与 SYS-4 内存不变量', (
     ok(ortIdx < spIdx, 'ort-tts.swift 必须在 speech-bridge.swift 之前贴入');
   });
 
-  test('speech-bridge.swift 接入 Paradee 与单句 Kokoro，回退 Sherpa 前必卸载直推 Kokoro（SYS-4）', () => {
+  test('speech-bridge.swift 接入 Paradee 与单句 Kokoro 纯 ORT 直推，零 SherpaOnnxOfflineTts 回退且严守 SYS-4', () => {
     ok(/MTOrtTtsManager\.shared\.synthesizeParadee/.test(BRIDGE), '缺 Paradee 直推入口');
     ok(/MTOrtTtsManager\.shared\.synthesizeKokoro/.test(BRIDGE), '缺 Kokoro 单句直推入口');
-    ok(/MTOrtTtsManager\.shared\.unloadKokoro\(\)/.test(BRIDGE), '缺回退 Sherpa 前卸载直推 Kokoro（违反 SYS-4）');
-    ok(/phone-zh\.fst.*date-zh\.fst.*number-zh\.fst/.test(BRIDGE), 'Sherpa 回退路径缺 FST 挂载');
-    ok(/MTKokoroFrontEnd\.speakerId\(text: text, lang: lang\)/.test(BRIDGE), 'Sherpa 回退路径缺语言感知 sid');
-    ok(!/let sid:\s*Int32\b/.test(BRIDGE), 'SherpaOnnxOfflineTtsWrapper.generateWithCallbackWithArg 的 sid 必须是 Swift Int，不能标 Int32');
+    ok(/MTOrtTtsManager\.shared\.unloadKokoro\(\)/.test(BRIDGE), '缺单实例驱逐 unloadKokoro（违反 SYS-4）');
+    ok(!/\bSherpaOnnxOfflineTts|\bsherpaOnnxOfflineTts/i.test(BRIDGE), 'BEL-525 Phase 2 已退役 SherpaOnnxOfflineTts 回退');
   });
 
   test('ort-tts.swift 包含泰语 DP Viterbi G2P、中英前端 TN、sid=3/0 与 iOS 内存告警驱逐', () => {
