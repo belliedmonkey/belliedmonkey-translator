@@ -1234,15 +1234,12 @@ export function bootShell() {
   function packSurfaceNow() {
     return packsManage ? 'settings_packs' : 'first_run_packs';
   }
-  // 朗读包的实际下载单元：11 语 Pokka Mini 共用一行（一个包 + 按需日语词典），泰语一行。locale 用短码，共享包写 zh-en 或 multi。
+  // 朗读包的实际下载单元：11 语 Pokka Mini 共用一行（一个包 + 按需日语词典），泰语一行。共享包沿用冻结遥测 id（tts_zh_en / zh-en）。
   function ttsUnitDefs(s) {
     const langs = firstRunLocales(s).map((x) => FirstRun.baseCode(x));
     const units = [];
     const shared = langs.filter((c) => FirstRun.POKKA_CORE_LANGS.indexOf(c) >= 0);
-    if (shared.length) {
-      const loc = shared.every((c) => c === 'zh' || c === 'en') ? 'zh-en' : (shared.length <= 2 ? shared.join('-') : 'multi');
-      units.push({ pack_id: 'tts_zh_en', locale: loc, langs: shared });
-    }
+    if (shared.length) units.push({ pack_id: 'tts_zh_en', locale: 'zh-en', langs: shared });
     if (langs.indexOf('th') >= 0) units.push({ pack_id: 'tts_th', locale: 'th', langs: ['th'] });
     return units;
   }
