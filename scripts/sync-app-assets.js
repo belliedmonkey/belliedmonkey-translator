@@ -57,13 +57,13 @@ function newestMtime(roots) {
 
 const APP_SRC = {
   'safari-project': 'dist-app-appstore',
-  'safari-project-china': 'dist-app-china',
+  'safari-project-china': 'dist-app-china-appstore',
   'safari-project-macos': 'dist-app-appstore',
 };
 function appSrcDir(proj) {
-  if (proj === 'safari-project-china') return 'dist-app-china';
-  // BEL-523: Safari + international iOS/macOS App ALWAYS use hosted-only dist-app-appstore
-  // (even if --direct-macos is passed); BYOK is preserved exclusively in Chrome Web Extension.
+  // BEL-523: Safari + iOS/macOS App (both Intl and China) ALWAYS use hosted-only
+  // appstore bundles (`dist-app-appstore` / `dist-app-china-appstore`); BYOK is
+  // preserved exclusively in Chrome Web Extension.
   return APP_SRC[proj] || 'dist-app-appstore';
 }
 // 宿主 App 包里必须有的东西。ExtEngine.js 是系统翻译扩展的引擎（§9.9 / I-5）——
@@ -2841,7 +2841,7 @@ function patchSafariManifestJson(raw) {
 function patchPbxprojSafariManifest(pbx) {
   const localRe = /(\/\*\s*manifest\.json\s*\*\/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]*?)path\s*=\s*manifest\.json;/;
   if (localRe.test(pbx)) return { pbx, note: 'pbxproj manifest already local' };
-  const extRe = /(\/\*\s*manifest\.json\s*\*\/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]*?)path\s*=\s*"?(?:\.\.\/)+dist(?:-china|-appstore)?\/manifest\.json"?;/;
+  const extRe = /(\/\*\s*manifest\.json\s*\*\/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]*?)path\s*=\s*"?(?:\.\.\/)+dist(?:-china(?:-appstore)?|-appstore)?\/manifest\.json"?;/;
   if (!extRe.test(pbx)) return { pbx, note: '✗ safari manifest: pbxproj 找不到 manifest.json 引用' };
   return { pbx: pbx.replace(extRe, '$1path = manifest.json;'), note: 'pbxproj manifest repointed to Shared (Extension)/manifest.json' };
 }
@@ -2872,7 +2872,10 @@ function patchSafariExtension(sharedDir, opts) {
     // safari-web-extension-converter 默认不拷扩展资源，pbxproj 直接指向 ../../../dist[-china]/manifest.json。
     // 为保证 Chrome/Firefox 产物与源码 manifest.json 零改动（绝不引入 nativeMessaging 权限弹窗），
     // 在 Shared (Extension)/manifest.json 生成 Safari 专属副本并把 pbxproj 的 manifest.json 引用指向它。
-    const distDir = (opts && opts.distDir) || path.join(ROOT, (opts && opts.flavor === 'china') ? 'dist-china' : ((opts && opts.hostedOnly) ? 'dist-appstore' : 'dist'));
+    const distDir = (opts && opts.distDir) || path.join(ROOT,
+      (opts && opts.flavor === 'china')
+        ? ((opts && opts.hostedOnly) ? 'dist-china-appstore' : 'dist-china')
+        : ((opts && opts.hostedOnly) ? 'dist-appstore' : 'dist'));
     const srcManifest = path.join(distDir, 'manifest.json');
     if (!fs.existsSync(srcManifest)) return `✗ safari manifest: 找不到源 ${path.relative(ROOT, srcManifest)}`;
     const r = patchSafariManifestJson(fs.readFileSync(srcManifest, 'utf8'));
@@ -3072,7 +3075,8 @@ function main() {
     const appSrcName = appSrcDir(proj, directMacos);
     const SRC = path.join(ROOT, appSrcName);
     if (!fs.existsSync(SRC)) {
-      const flag = appSrcName.endsWith('-china') ? ' --flavor china' : (appSrcName.endsWith('-appstore') ? ' --appstore' : '');
+      const flag = appSrcName === 'dist-app-china-appstore' ? ' --flavor china --hosted-only'
+        : (appSrcName.endsWith('-china') ? ' --flavor china' : (appSrcName.endsWith('-appstore') ? ' --appstore' : ''));
       console.error(`✗ ${proj} 需要 ${appSrcName}/，但它不存在`);
       console.error(`  跑 node build.js${flag} 先出这个 flavor 的宿主 App 包`);
       process.exit(1);
@@ -3093,7 +3097,8 @@ function main() {
     ]);
     const oldestBuilt = Math.min(...FILES.map((f) => fs.statSync(path.join(SRC, f)).mtimeMs));
     if (newestSrc > oldestBuilt) {
-      const flag = appSrcName.endsWith('-china') ? ' --flavor china' : (appSrcName.endsWith('-appstore') ? ' --appstore' : '');
+      const flag = appSrcName === 'dist-app-china-appstore' ? ' --flavor china --hosted-only'
+        : (appSrcName.endsWith('-china') ? ' --flavor china' : (appSrcName.endsWith('-appstore') ? ' --appstore' : ''));
       console.error(`✗ ${appSrcName}/ 比源码旧 —— 灌进去的会是过期资源`);
       console.error(`  源码最新改动：${new Date(newestSrc).toLocaleString()}`);
       console.error(`  包体构建时间：${new Date(oldestBuilt).toLocaleString()}`);
@@ -3123,7 +3128,7 @@ function main() {
       const isHostedOnly = appSrcName.endsWith('-appstore')
         || fs.readFileSync(path.join(SRC, 'Script.js'), 'utf8').includes('window.MT_HOSTED_ONLY = true;');
       const vc = loud(proj, 'ViewController', patchViewController(shared, { hostedOnly: isHostedOnly }));
-      const bridgeFlavor = appSrcName.endsWith('-china') ? 'china' : 'global';
+      const bridgeFlavor = appSrcName.includes('-china') ? 'china' : 'global';
       const bridge = loud(proj, 'audio bridge', patchAudioBridge(shared, bridgeFlavor, { hostedOnly: isHostedOnly }));
       const plists = loud(proj, 'Info.plist', patchInfoPlists(shared, { directMacos, withBaExt })) + ' · ' + loud(proj, 'InfoPlist.strings', patchInfoPlistStrings(shared))
         + ' · ' + loud(proj, 'ServicesMenu.strings', patchServicesMenuStrings(shared));

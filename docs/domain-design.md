@@ -2008,8 +2008,8 @@ is a build-time concern, not a runtime one.
 | 分发面 | `v1.26.0` 状态 | 编译期模式 | 翻译 / 语音 / 计费能力边界 |
 |---|---|---|---|
 | **Chrome Web 扩展（CWS）** | 活跃（**唯一 BYOK 面**） | `MT_HOSTED_ONLY = false` | 完整保留 BYOK 自带 API Key、免费 `google` 端点与官方托管体验额度（`grant`）；保持 `build/providers.config.js` 全量注册表与免登录可用路径。 |
-| **Safari 扩展（iOS / macOS · 国际版 & 中国版）** | 活跃 | `MT_HOSTED_ONLY = true` | **Hosted + On-Device Only**：零第三方 API Key、零 `google` 免费直译；仅走官方托管 `grant` / 订阅配额（与宿主 App 共享同一账号与 `bmg_` 令牌，扩展内不挂载原生 StoreKit 桥）。 |
-| **iOS App（国际版 & 中国版）** | 活跃 | `MT_HOSTED_ONLY = true` | **Hosted + On-Device Only**：纯本机离线 ASR / 苹果原生与离线 TTS / LID / VAD + 官方免费体验 + StoreKit 2 自动续费订阅（主推）与超限加量包（兜底）。**中国版硬耦合不变量**：中国版 App 移除 BYOK 必须与中国区人民币 IAP 验单跑通（`api.belliedmonkey.com` 境内独立架构，零 `*.supabase.co`）在同一版本切入；存量升级用户原存的第三方引擎自动自愈收敛至 `grant` + 本机语音。 |
+| **Safari 扩展（iOS / macOS · 国际版 & 中国版）** | 活跃 | `MT_HOSTED_ONLY = true` | **Hosted + On-Device Only**：国际版由 `node build.js --appstore` 输出 `dist-appstore/` + `dist-app-appstore/`，中国版由 `node build.js --flavor china --hosted-only`（`bash build-safari.sh china` 默认）输出 `dist-china-appstore/` + `dist-app-china-appstore/`；零第三方 API Key、零 `google` 免费直译；仅走官方托管 `grant` / 订阅配额（与宿主 App 共享同一账号与 `bmg_` 令牌，扩展内不挂载原生 StoreKit 桥）。 |
+| **iOS App（国际版 & 中国版）** | 活跃 | `MT_HOSTED_ONLY = true` | **Hosted + On-Device Only**：纯本机离线 ASR / 苹果原生与离线 TTS / LID / VAD + 官方免费体验 + StoreKit 2 自动续费订阅（主推）与超限加量包（兜底）。**中国版 BYOK 退场与硬耦合不变量（`BEL-523` / `BEL-524`）**：中国版 App / Safari 已随 `--flavor china --hosted-only` 切换至 `dist-china-appstore/` + `dist-app-china-appstore/`（移除全部国内第三方 API Key 入口与自定义端点表单，中国区 Chrome Web 扩展 `dist-china/` 继续保留国内 BYOK）；发版合入硬门控与中国区人民币 StoreKit 2 Sandbox E2E 验单跑通（`api.belliedmonkey.com` 境内独立架构，零 `*.supabase.co`）绑定在同一版本切入；存量升级用户原存的第三方引擎自动自愈收敛至 `grant` + 本机语音。 |
 | **macOS App（MAS 国际版 & 中国版）** | 活跃（Mac 唯一正式分发口） | `MT_HOSTED_ONLY = true` | 同 iOS App，100% 复用 StoreKit 2 原生订阅与体验体系。**暂停 Mac Direct DMG（`BEL-526`）**：抢先体验统一使用 TestFlight 公开链接，不再维护独立的直装 DMG 分发与第二套支付/更新管线。 |
 | **`agent/` CLI / MCP 宿主** | 活跃（瘦协议壳） | **Hosted + On-Device Only** | 彻底移除 BYOK、宿主 API Key 与宿主订阅探测，仅接受已登录账号的有效托管 `grant` / 订阅凭证（见下）。 |
 | **Firefox AMO** | **正式退役（`BEL-526`）** | 停止构建与发布 | 从发版矩阵、商店上传脚本与验收矩阵中移除。 |
@@ -2371,10 +2371,11 @@ proxying, as defence in depth. Owner keys (`apiKeyOwner`, `ttsKeyOwner`, `sttKey
     DeepSeek, GLM, Qwen, QwenCloud, Kimi, OpenRouter + custom (`custom_chat`).
     International endpoints (`api.z.ai`, `dashscope-intl…`, `api.moonshot.ai`).
     **Not available in China.**
-  - **china** (`dist-china/`, `com.belliedmonkeytranslator.cn`): DeepSeek, GLM
+  - **china** (`dist-china/` Chrome Web Extension keeps domestic BYOK; `dist-china-appstore/` + `dist-app-china-appstore/` for `com.belliedmonkeytranslator.cn` App + Safari Extension is `MT_HOSTED_ONLY = true` per §7.1 / `BEL-523`): Chrome extension ships DeepSeek, GLM
     (智谱), Qwen (通义千问), Kimi + brand-free custom endpoint (`custom_chat`,
-    Chat Completions format, user-supplied URL). Domestic endpoints
-    (`open.bigmodel.cn`, `dashscope.aliyuncs.com`, `api.moonshot.cn`). **No
+    Chat Completions format, user-supplied URL) with domestic endpoints
+    (`open.bigmodel.cn`, `dashscope.aliyuncs.com`, `api.moonshot.cn`); China App + Safari
+    ships hosted-only `[grant]` + on-device TTS/ASR (`api.belliedmonkey.com`). **No
     Google/OpenAI, and no vendor brand strings anywhere in UI or metadata.**
 
 - **Why two binaries (not runtime storefront gating).** An App Store app record

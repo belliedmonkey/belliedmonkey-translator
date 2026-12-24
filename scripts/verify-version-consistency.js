@@ -28,7 +28,7 @@ found.push(['extension/manifest.json', JSON.parse(read('extension/manifest.json'
   const m = gen.match(/window\.MT_VERSION = "([^"]*)"/);
   found.push(['providers.gen.js MT_VERSION', m ? m[1] : null]);
 }
-for (const d of ['dist', 'dist-appstore', 'dist-china', 'dist-firefox']) {
+for (const d of ['dist', 'dist-appstore', 'dist-china', 'dist-china-appstore', 'dist-firefox']) {
   const p = path.join(ROOT, d, 'manifest.json');
   if (fs.existsSync(p)) found.push([`${d}/manifest.json`, JSON.parse(fs.readFileSync(p, 'utf8')).version]);
 }

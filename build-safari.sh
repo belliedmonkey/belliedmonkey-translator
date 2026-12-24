@@ -59,16 +59,12 @@ DISPLAY_NAME="大肚猴翻译"              # 主屏/程序坞显示名(两个 f
 APP_CATEGORY="public.app-category.utilities"
 
 if [ "$FLAVOR" = "china" ]; then
+  # BEL-523 / BEL-524: All China Safari + iOS/macOS App builds use the strict
+  # hosted-only build (dist-china-appstore/ + dist-app-china-appstore/); zero BYOK on Safari/App.
   APP_NAME="BelliedMonkey Translator CN"
   BUNDLE_ID="com.belliedmonkeytranslator.cn"
-  DIST="$(pwd)/dist-china"
-  # BEL-523 / BEL-524: China defaults to non-hosted-only until China CNY IAP ships
-  # in the same release; MT_CHINA_HOSTED_ONLY=1 flips it atomically at cutover.
-  if [ "${MT_CHINA_HOSTED_ONLY:-}" = "1" ]; then
-    BUILD_CMD="node build.js --flavor china --hosted-only"
-  else
-    BUILD_CMD="node build.js --flavor china"
-  fi
+  DIST="$(pwd)/dist-china-appstore"
+  BUILD_CMD="node build.js --flavor china --hosted-only"
   PROJ_BASE="$(pwd)/safari-project-china"
 else
   # BEL-519 / BEL-523: All international Safari + iOS/macOS App builds use the strict

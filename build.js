@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // build.js — Build and package the extension
 // Usage:
-//   node build.js                    → Chrome/Safari build, GLOBAL flavor (dist/)
-//   node build.js --flavor china     → Chrome/Safari build, CHINA flavor (dist-china/)
-//   node build.js firefox            → Firefox build (dist-firefox/)
+//   node build.js                              → Chrome build, GLOBAL flavor (dist/)
+//   node build.js --appstore                   → Safari/App build, GLOBAL hosted-only (dist-appstore/)
+//   node build.js --flavor china               → Chrome build, CHINA flavor with BYOK (dist-china/)
+//   node build.js --flavor china --hosted-only → Safari/App build, CHINA hosted-only (dist-china-appstore/)
+//   node build.js firefox                      → Firefox build (dist-firefox/)
 //
 // Flavor: GLOBAL ships Google/OpenAI/DeepSeek/GLM/Qwen/QwenCloud/Kimi/OpenRouter + custom.
 // CHINA ships domestic only (DeepSeek/GLM/Qwen/Kimi + brand-free custom endpoint)
@@ -59,10 +61,10 @@ if (APPSTORE && (FLAVOR === 'china' || TARGET === 'firefox')) {
   err('--appstore is only valid for global App Store builds (iOS + MAS macOS), not china or firefox');
   process.exit(1);
 }
-// BEL-523 / BEL-524: optional compile-time hosted-only switch for China App Store
-// builds (`--flavor china --hosted-only` or `MT_CHINA_HOSTED_ONLY=1`). Defaults to
-// false until China CNY IAP ships in the same release (BEL-524 same-release cutover
-// invariant); testable now without altering the default China build.
+// BEL-523 / BEL-524: compile-time hosted-only build for China App Store
+// (iOS + MAS macOS host App AND embedded Safari extension, `--flavor china --hosted-only`
+// or `MT_CHINA_HOSTED_ONLY=1` → `dist-china-appstore/` + `dist-app-china-appstore/`).
+// China Chrome Web Extension (`node build.js --flavor china` → `dist-china/`) keeps BYOK.
 const HOSTED_ONLY_FLAG = argv.includes('--hosted-only');
 if (HOSTED_ONLY_FLAG && FLAVOR !== 'china') {
   err('--hosted-only is only valid with --flavor china (use --appstore for global App Store builds)');
@@ -76,14 +78,16 @@ const ROOT = __dirname;
 const SRC = path.join(ROOT, 'extension');
 const DIST = path.join(ROOT,
   TARGET === 'firefox' ? 'dist-firefox'
-    : (FLAVOR === 'china' ? 'dist-china' : (APPSTORE ? 'dist-appstore' : 'dist')));
+    : (CHINA_HOSTED_ONLY ? 'dist-china-appstore'
+      : (FLAVOR === 'china' ? 'dist-china' : (APPSTORE ? 'dist-appstore' : 'dist'))));
 const ZIP = path.join(ROOT,
   TARGET === 'firefox' ? 'belliedmonkeytranslator-firefox.xpi'
     : (FLAVOR === 'china' ? 'belliedmonkeytranslator-china.zip' : 'belliedmonkeytranslator.zip'));
 // The host-app bundle is a second emission path (BEL-197). Its directory name is
 // needed by the BEL-259 marker writer as well as by the app-bundle block below.
-const APP_OUT_NAME = FLAVOR === 'china' ? 'dist-app-china'
-  : (APPSTORE ? 'dist-app-appstore' : 'dist-app');
+const APP_OUT_NAME = CHINA_HOSTED_ONLY ? 'dist-app-china-appstore'
+  : (FLAVOR === 'china' ? 'dist-app-china'
+    : (APPSTORE ? 'dist-app-appstore' : 'dist-app'));
 
 // BEL-172 (P0 scrub): backend host / anon key are build-time values. The source carries
 // inert placeholders; this installs the injected config into the require cache so every
@@ -1554,7 +1558,7 @@ if (FLAVOR === 'china') {
   const bgPath = path.join(DIST, 'background.js');
   if (CHINA_HOSTED_ONLY) {
     fs.writeFileSync(bgPath, rewriteDefaultProvider(
-      fs.readFileSync(bgPath, 'utf8'), 'dist-china/background.js', 'grant'));
+      fs.readFileSync(bgPath, 'utf8'), 'dist-china-appstore/background.js', 'grant'));
     log('China flavor (hosted-only): default provider google → grant');
   } else {
     fs.writeFileSync(bgPath, rewriteDefaultProvider(
@@ -1725,7 +1729,7 @@ contentSyncBytesGate(DIST);
 cwsReadabilityGate(DIST, path.basename(DIST));
 
 // China compliance gate (after all DIST content is final)
-if (FLAVOR === 'china') complianceGateChina(DIST);
+if (FLAVOR === 'china') complianceGateChina(DIST, path.basename(DIST));
 
 // Store-description gate (global builds only — see the function comment)
 if (FLAVOR !== 'china') descriptionBrandGate(DIST);
@@ -1832,7 +1836,7 @@ nameLengthGate(DIST);
     if (!appScript.includes('window.MT_HOSTED_ONLY = true;')) {
       err(`${APP_OUT}/Script.js missing MT_HOSTED_ONLY = true`); process.exit(1);
     }
-    if (/api\.x\.ai|grok-stt-start|platform\.openai\.com\/api-keys|openrouter\.ai\/keys/i.test(appScript)) {
+    if (/api\.x\.ai|grok-stt-start|platform\.openai\.com\/api-keys|openrouter\.ai\/keys|bailian\.console\.aliyun\.com|modelstudio\.console\.alibabacloud\.com/i.test(appScript)) {
       err(`${APP_OUT}/Script.js leaked forbidden 3.1.1 third-party key/Grok reference`); process.exit(1);
     }
     log(`App Store strict 3.1.1 hosted-only gate OK (${path.basename(DIST)} + ${APP_OUT})`);
@@ -1883,8 +1887,8 @@ if (SKIP_ZIP) {
   }
 }
 
-// Zip (Firefox .xpi is just a zip; --appstore is for Safari Xcode only, no Chrome zip)
-if (APPSTORE) {
+// Zip (Firefox .xpi is just a zip; hosted-only builds are for Safari Xcode only, no Chrome zip)
+if (HOSTED_ONLY) {
   log(`${path.basename(DIST)}/ + ${APP_OUT_NAME}/ ready for App Store Safari Xcode build.`);
 } else if (SKIP_ZIP) {
   log(`\x1b[33mNOT packaged — ${SKIP_ZIP}.\x1b[0m`);

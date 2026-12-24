@@ -594,6 +594,7 @@ export function officialCard(opts) {
   const o = opts || {};
   const t = o.t || ((k, d) => d);
   if (enabled()) return null;                        // 有我们自己的额度时不出这张
+  if (o.hostedOnly || Registry.hostedOnly()) return null; // BEL-523: hosted-only builds never surface BYOK console onboarding
   if (o.flavor !== 'china') return null;
   if (!o.keyUrl) return null;                        // 没有可去的地址就不画一张点不动的卡
   return {

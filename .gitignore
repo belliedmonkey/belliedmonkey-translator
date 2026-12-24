@@ -2,6 +2,7 @@ dist/
 dist-china/
 dist-firefox/
 dist-appstore/
+dist-china-appstore/
 safari-project/
 safari-project-china/
 safari-project-macos/
@@ -42,6 +43,7 @@ dist-app/
 # `node build.js --flavor china` 都会弄脏工作树，还带着 1MB 生成物进版本库。
 dist-app-china/
 dist-app-appstore/
+dist-app-china-appstore/
 
 # 本地凭证（scripts/local-keys.js 生成，永不提交）
 .local/

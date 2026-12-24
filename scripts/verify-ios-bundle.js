@@ -32,8 +32,8 @@ for (let i = 0; i < ARGV.length; i++) {
   }
   if (!ARGV[i].startsWith('--')) POSITIONAL.push(ARGV[i]);
 }
-const DIST_NAME = FLAVOR === 'china' ? 'dist-china' : 'dist';
-const APP_OUT_NAME = FLAVOR === 'china' ? 'dist-app-china' : 'dist-app';
+const DIST_NAME = FLAVOR === 'china' ? 'dist-china-appstore' : 'dist-appstore';
+const APP_OUT_NAME = FLAVOR === 'china' ? 'dist-app-china-appstore' : 'dist-app-appstore';
 const dd = POSITIONAL[0] || '/tmp/bt-dd';
 
 function walk(dir, base = dir, out = new Set()) {
@@ -243,7 +243,7 @@ function main() {
 
   const distDir = path.join(ROOT, DIST_NAME);
   if (!fs.existsSync(distDir)) {
-    console.error(`✗ no ${DIST_NAME}/ — run \`node build.js${FLAVOR === 'china' ? ' --flavor china' : ''}\` first`);
+    console.error(`✗ no ${DIST_NAME}/ — run \`node build.js${FLAVOR === 'china' ? ' --flavor china --hosted-only' : ' --appstore'}\` first`);
     process.exit(1);
   }
   const appex = findAppex(dd);

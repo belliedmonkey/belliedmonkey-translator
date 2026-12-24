@@ -73,7 +73,7 @@ function trackedFiles() {
       for (const e of fs.readdirSync(path.join(ROOT, rel), { withFileTypes: true })) {
         const p = rel ? rel + '/' + e.name : e.name;
         if (e.isDirectory()) {
-          if (['.git', 'node_modules', 'dist', 'dist-appstore', 'dist-app-appstore', 'dist-china', 'dist-firefox', 'out-reg'].includes(e.name)) continue;
+          if (['.git', 'node_modules', 'dist', 'dist-appstore', 'dist-app-appstore', 'dist-china', 'dist-china-appstore', 'dist-app-china-appstore', 'dist-firefox', 'out-reg'].includes(e.name)) continue;
           if (/^safari-project/.test(e.name)) continue;
           walk(p);
         } else out.push(p);

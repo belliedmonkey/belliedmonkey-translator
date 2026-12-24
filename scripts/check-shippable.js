@@ -26,7 +26,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const ARTIFACT_DIRS = ['dist', 'dist-app', 'dist-appstore', 'dist-app-appstore', 'dist-china', 'dist-app-china', 'dist-firefox'];
+const ARTIFACT_DIRS = ['dist', 'dist-app', 'dist-appstore', 'dist-app-appstore', 'dist-china', 'dist-app-china', 'dist-china-appstore', 'dist-app-china-appstore', 'dist-firefox'];
 const MARKER = '.not-shippable';
 // BEL-280: `MT_TEST_400=<reason>` injects this header into grant requests. It is a
 // TEST-BUILD-ONLY probe (the relay honours it only for an allowlisted token hash),
