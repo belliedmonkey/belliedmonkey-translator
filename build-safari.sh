@@ -62,17 +62,17 @@ if [ "$FLAVOR" = "china" ]; then
   APP_NAME="BelliedMonkey Translator CN"
   BUNDLE_ID="com.belliedmonkeytranslator.cn"
   DIST="$(pwd)/dist-china"
-  BUILD_CMD="node build.js --flavor china"
+  # BEL-523 / BEL-524: China defaults to non-hosted-only until China CNY IAP ships
+  # in the same release; MT_CHINA_HOSTED_ONLY=1 flips it atomically at cutover.
+  if [ "${MT_CHINA_HOSTED_ONLY:-}" = "1" ]; then
+    BUILD_CMD="node build.js --flavor china --hosted-only"
+  else
+    BUILD_CMD="node build.js --flavor china"
+  fi
   PROJ_BASE="$(pwd)/safari-project-china"
-elif [ "${MT_DIRECT_MACOS:-}" = "1" ]; then
-  APP_NAME="BelliedMonkey Translator"
-  BUNDLE_ID="com.belliedmonkeytranslator"
-  DIST="$(pwd)/dist"
-  BUILD_CMD="node build.js"
-  PROJ_BASE="$(pwd)/safari-project"
 else
-  # BEL-519: International App Store builds (iOS + MAS macOS) use the strict 3.1.1
-  # hosted-only build (dist-appstore/ + dist-app-appstore/) for both host App and Safari extension.
+  # BEL-519 / BEL-523: All international Safari + iOS/macOS App builds use the strict
+  # hosted-only build (dist-appstore/ + dist-app-appstore/); zero BYOK on Safari/App.
   APP_NAME="BelliedMonkey Translator"
   BUNDLE_ID="com.belliedmonkeytranslator"
   DIST="$(pwd)/dist-appstore"

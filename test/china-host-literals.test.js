@@ -1,12 +1,9 @@
-// test/china-host-literals.test.js — 中国版 App 包不得带着宿主字面量过合规门。
-//
-// 源文件 agent/credentials.js 仍是 Node 宿主与国际版的字面量。中国版只在 esbuild
-// 进 Script.js 之前改写。两组都要在：不改写的包必须还能被门打红（门还活着），
-// 改写后的包必须绿，而且 resolveCredential 的表与优先级与源文件逐字相同。
+// test/china-host-literals.test.js — BEL-523 后 agent/credentials.js 本身零第三方品牌词，
+// 同时保留 china-host-literals.js 对合成段内改写与段外拦截的防回潮守卫。
 
 const fs = require('fs');
 const path = require('path');
-const { describe, test, ok, deepEq } = require('./harness');
+const { describe, test, ok, eq, deepEq } = require('./harness');
 const G = require('../build/china-gate.js');
 const { rewriteCredentialsSource, rewriteBundledCredentials } = require('../build/china-host-literals.js');
 const { buildOptions } = require('../build/run-esbuild.js');
@@ -36,52 +33,40 @@ function scan(text) {
   return G.scan([{ name: 'Script.js', text }], { grantHost: '' });
 }
 
-describe('中国版 App：宿主字面量改写', () => {
+describe('中国版 App：agent/credentials.js 零第三方字面量与改写器守卫', () => {
   const source = fs.readFileSync(SRC_PATH, 'utf8');
   const original = loadCjs(source);
-  const rewrittenSrc = rewriteCredentialsSource(source);
-  const rewritten = loadCjs(rewrittenSrc);
 
-  test('不改写时合规门仍然打得红', () => {
+  test('BEL-523：agent/credentials.js 原生零第三方品牌词，直接通过中国合规门', () => {
     const bare = bundle();
-    ok(scan(bare).length >= 2, '未改写的 credentials 包没有撞门 —— 门或字面量丢了');
-    ok(bare.includes('OPENAI_API_KEY'), '国际版要留下的 env 名不在未改写的包里');
-    ok(bare.includes('OPENAI_ACCESS_TOKEN'), '未改写的包里没有订阅 env 名');
+    eq(scan(bare).length, 0, 'agent/credentials.js 仍携带中国合规门禁词:\n' + scan(bare).join('\n'));
+    ok(!/OPENAI_API_KEY|DEEPSEEK_API_KEY|OPENAI_ACCESS_TOKEN|CODEX_ACCESS_TOKEN|CODEX_API_KEY|DEEPSEEK_AUTH_TOKEN|\bbyok\b/i.test(source),
+      'agent/credentials.js 不得残留第三方密钥环境变量或 byok 分支');
+    eq(rewriteBundledCredentials(bare), bare, '本就干净的 credentials 段应原样放行');
   });
 
-  test('改写后的包过门，运行时的表与源文件相同', () => {
-    ok(scan(rewrittenSrc).length === 0, '改写后的源文本仍撞门:\n' + scan(rewrittenSrc).join('\n'));
-    const packed = rewriteBundledCredentials(bundle());
-    ok(scan(packed).length === 0, '改写后的包仍撞门:\n' + scan(packed).join('\n'));
-    ok(!packed.includes('OPENAI_API_KEY'), '改写后的包里还有 env 名整词');
-    ok(!packed.includes('OPENAI_ACCESS_TOKEN'), '改写后的包里还有订阅 env 名整词');
-    const packedMod = loadCjs(packed);
-    deepEq(packedMod.HOST_SUBSCRIPTION, original.HOST_SUBSCRIPTION);
-    deepEq(packedMod.HOST_KEYS, original.HOST_KEYS);
-    deepEq(rewritten.HOST_SUBSCRIPTION, original.HOST_SUBSCRIPTION);
-    deepEq(rewritten.HOST_KEYS, original.HOST_KEYS);
-  });
-
-  test('credentials 段以外的品牌词仍留给合规门', () => {
-    const planted = bundle() + '\n// agent/after.js\nvar leak = "api.openai.com";\n';
-    const out = rewriteBundledCredentials(planted);
+  test('改写器仍能改写合成的 credentials 品牌字面量，并保留段外泄漏给合规门', () => {
+    const synthetic = '// agent/credentials.js\nvar synthetic = "OPENAI_API_KEY";\n// agent/after.js\nvar leak = "api.openai.com";\n';
+    const out = rewriteBundledCredentials(synthetic);
     const hits = scan(out);
-    ok(hits.length === 1, '段外泄漏被改写抹掉了，或 credentials 段没改干净:\n' + hits.join('\n'));
+    eq(hits.length, 1, '段外泄漏应保留给合规门，段内合成字面量应被改写:\n' + hits.join('\n'));
     ok(hits[0].includes('api.openai.com'), '留下的不是段外那条泄漏');
+    const cleanOnly = rewriteCredentialsSource('var a = "OPENAI_API_KEY";');
+    eq(scan(cleanOnly).length, 0);
   });
 
-  test('优先级仍是 host_subscription → host_key → byok → grant', () => {
+  test('BEL-523：resolveCredential 仅认 readiness.grant === true，忽略一切第三方 env 与 byok', () => {
     const cases = [
-      [{ env: { OPENAI_ACCESS_TOKEN: 's', OPENAI_API_KEY: 'k' }, readiness: { byok: true, grant: true } },
-        { kind: 'host_subscription', via: 'OPENAI_ACCESS_TOKEN', host: 'codex', provider: 'openai' }],
+      [{ env: { OPENAI_ACCESS_TOKEN: 's', OPENAI_API_KEY: 'k' }, readiness: { byok: true, grant: false } },
+        { kind: 'none', via: '', host: '', provider: '' }],
       [{ env: { OPENAI_API_KEY: 'k' }, readiness: { byok: true, grant: true } },
-        { kind: 'host_key', via: 'OPENAI_API_KEY', host: 'codex', provider: 'openai' }],
+        { kind: 'grant', via: 'grant', host: '', provider: '' }],
       [{ env: { CODEX_ACCESS_TOKEN: 's' }, readiness: {} },
-        { kind: 'host_subscription', via: 'CODEX_ACCESS_TOKEN', host: 'codex', provider: 'openai' }],
-      [{ env: { DEEPSEEK_API_KEY: 'k' }, readiness: { grant: true } },
-        { kind: 'host_key', via: 'DEEPSEEK_API_KEY', host: 'dsh', provider: 'deepseek' }],
-      [{ env: { OPENAI_API_KEY: '   ' }, readiness: { byok: true, grant: true } },
-        { kind: 'byok', via: 'app', host: '', provider: '' }],
+        { kind: 'none', via: '', host: '', provider: '' }],
+      [{ env: { DEEPSEEK_API_KEY: 'k' }, readiness: { engine: true, grant: false } },
+        { kind: 'none', via: '', host: '', provider: '' }],
+      [{ env: {}, readiness: { byok: true } },
+        { kind: 'none', via: '', host: '', provider: '' }],
       [{ env: {}, readiness: { grant: true } },
         { kind: 'grant', via: 'grant', host: '', provider: '' }],
       [{ env: {}, readiness: {} },
@@ -89,7 +74,7 @@ describe('中国版 App：宿主字面量改写', () => {
     ];
     for (const [input, want] of cases) {
       deepEq(original.resolveCredential(input), want);
-      deepEq(rewritten.resolveCredential(input), want);
+      eq(original.runsWithoutAccount(want), false);
     }
   });
 
@@ -98,7 +83,7 @@ describe('中国版 App：宿主字面量改写', () => {
     const bundleJs = fs.readFileSync(path.join(ROOT, 'build/app-bundle.js'), 'utf8');
     const call = buildJs.slice(buildJs.lastIndexOf('buildAppBundle('));
     ok(/rewriteHostLiterals: true/.test(call), 'build.js 的中国版没有打开 rewriteHostLiterals');
-    ok(/: \{\}/.test(call), '国际版 buildAppBundle 不再是空选项 —— 改写会漏进国际包');
+    ok(/: \{\}/.test(call), '国际版选项结构异常');
     ok(/if \(opts\.rewriteHostLiterals\) script = rewriteBundledCredentials\(script\)/.test(bundleJs),
       'app-bundle.js 没有把改写限定在 rewriteHostLiterals 上');
   });

@@ -60,9 +60,11 @@ const APP_SRC = {
   'safari-project-china': 'dist-app-china',
   'safari-project-macos': 'dist-app-appstore',
 };
-function appSrcDir(proj, directMacos) {
+function appSrcDir(proj) {
   if (proj === 'safari-project-china') return 'dist-app-china';
-  return directMacos ? 'dist-app' : (APP_SRC[proj] || 'dist-app-appstore');
+  // BEL-523: Safari + international iOS/macOS App ALWAYS use hosted-only dist-app-appstore
+  // (even if --direct-macos is passed); BYOK is preserved exclusively in Chrome Web Extension.
+  return APP_SRC[proj] || 'dist-app-appstore';
 }
 // 宿主 App 包里必须有的东西。ExtEngine.js 是系统翻译扩展的引擎（§9.9 / I-5）——
 // 它也走这条过期守卫：装进扩展的引擎比 App 旧，症状是「Mac 上好好的，弹层里少一个字段」，
@@ -3120,7 +3122,8 @@ function main() {
       fs.copyFileSync(path.join(SRC, 'Main.html'), path.join(lproj, 'Main.html'));
       fs.copyFileSync(path.join(SRC, 'Script.js'), path.join(res, 'Script.js'));
       fs.copyFileSync(path.join(SRC, 'Style.css'), path.join(res, 'Style.css'));
-      const isHostedOnly = appSrcName.endsWith('-appstore');
+      const isHostedOnly = appSrcName.endsWith('-appstore')
+        || fs.readFileSync(path.join(SRC, 'Script.js'), 'utf8').includes('window.MT_HOSTED_ONLY = true;');
       const vc = loud(proj, 'ViewController', patchViewController(shared, { hostedOnly: isHostedOnly }));
       const bridgeFlavor = appSrcName.endsWith('-china') ? 'china' : 'global';
       const bridge = loud(proj, 'audio bridge', patchAudioBridge(shared, bridgeFlavor, { hostedOnly: isHostedOnly }));
@@ -3183,7 +3186,7 @@ module.exports = {
   EMBED_PLUGINS, EMBED_EXTENSIONKIT, TRANSLATE_EXT_SPEC, BA_EXT_SPEC, BA_HOST_PLIST_KEYS,
   IOS_MAX_PRELOAD_BYTES, MAC_DIRECT_MAX_PRELOAD_BYTES, patchPreloadBundleAssets, patchPbxprojPreloadFolder, parseSyncArgs,
   MAC_QWEN3_BUNDLE_SPEC, patchMacQwen3BundleFiles, patchMacQwen3BundleTarget, patchMacQwen3BundleText,
-  appBundleId, stripExtensionTarget, openUrlHosts, patchDelegates, DELEGATE_PATCHES,
+  appBundleId, appSrcDir, stripExtensionTarget, openUrlHosts, patchDelegates, DELEGATE_PATCHES,
   httpAllowlist, httpBridgeTemplate, patchHttpBridgeSwift, patchPbxproj, patchPbxprojText,
   patchSafariExtension, patchSafariHandlerSwift, patchSafariManifestJson, patchPbxprojSafariManifest,
 };

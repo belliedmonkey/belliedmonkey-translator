@@ -59,6 +59,18 @@ if (APPSTORE && (FLAVOR === 'china' || TARGET === 'firefox')) {
   err('--appstore is only valid for global App Store builds (iOS + MAS macOS), not china or firefox');
   process.exit(1);
 }
+// BEL-523 / BEL-524: optional compile-time hosted-only switch for China App Store
+// builds (`--flavor china --hosted-only` or `MT_CHINA_HOSTED_ONLY=1`). Defaults to
+// false until China CNY IAP ships in the same release (BEL-524 same-release cutover
+// invariant); testable now without altering the default China build.
+const HOSTED_ONLY_FLAG = argv.includes('--hosted-only');
+if (HOSTED_ONLY_FLAG && FLAVOR !== 'china') {
+  err('--hosted-only is only valid with --flavor china (use --appstore for global App Store builds)');
+  process.exit(1);
+}
+const CHINA_HOSTED_ONLY = FLAVOR === 'china'
+  && (HOSTED_ONLY_FLAG || envTruthy(process.env.MT_CHINA_HOSTED_ONLY));
+const HOSTED_ONLY = APPSTORE || CHINA_HOSTED_ONLY;
 
 const ROOT = __dirname;
 const SRC = path.join(ROOT, 'extension');
@@ -1531,15 +1543,21 @@ if (FLAVOR === 'china') {
   fs.writeFileSync(cfgPath, limitProviders(fs.readFileSync(cfgPath, 'utf8'),
     'dist-china/learn/backend.config.js', ['apple']));
   log('China flavor: providers → [apple]（Google 在大陆连不上）');
-  generateProviders(DIST, 'china'); // overwrite providers.gen.js with the China set
-  generateTts(DIST, 'china');       // …and tts.gen.js with the China speech set
-  generateStt(DIST, 'china');       // …and stt.gen.js with the China transcription set
+  generateProviders(DIST, 'china', { hostedOnly: CHINA_HOSTED_ONLY }); // overwrite providers.gen.js with the China set
+  generateTts(DIST, 'china', { hostedOnly: CHINA_HOSTED_ONLY });       // …and tts.gen.js with the China speech set
+  generateStt(DIST, 'china', { hostedOnly: CHINA_HOSTED_ONLY });       // …and stt.gen.js with the China transcription set
 
   // 默认引擎:google 只在 global 注册表里,中国版必须换成本 flavor 有的那个。
   const bgPath = path.join(DIST, 'background.js');
-  fs.writeFileSync(bgPath, rewriteDefaultProvider(
-    fs.readFileSync(bgPath, 'utf8'), 'dist-china/background.js', 'deepseek'));
-  log('China flavor: default provider google → deepseek');
+  if (CHINA_HOSTED_ONLY) {
+    fs.writeFileSync(bgPath, rewriteDefaultProvider(
+      fs.readFileSync(bgPath, 'utf8'), 'dist-china/background.js', 'grant'));
+    log('China flavor (hosted-only): default provider google → grant');
+  } else {
+    fs.writeFileSync(bgPath, rewriteDefaultProvider(
+      fs.readFileSync(bgPath, 'utf8'), 'dist-china/background.js', 'deepseek'));
+    log('China flavor: default provider google → deepseek');
+  }
 }
 
 if (APPSTORE) {
@@ -1569,7 +1587,7 @@ if (APPSTORE) {
 }
 
 // 默认引擎门禁——放在 flavor 覆写之后,查的是**出货目录**里的那份。
-defaultProviderGate(DIST, path.basename(DIST), FLAVOR, { hostedOnly: APPSTORE });
+defaultProviderGate(DIST, path.basename(DIST), FLAVOR, { hostedOnly: HOSTED_ONLY });
 defaultLocaleGate(DIST, path.basename(DIST), TARGET === 'firefox' ? 'global' : FLAVOR);
 
 // Firefox-specific patches
@@ -1764,14 +1782,14 @@ nameLengthGate(DIST);
   // 品牌词与合规判据一个都不能少（AGENTS 规则 10）。
   const { buildExtBundle } = require("./build/ext-bundle.js");
   buildExtBundle(path.join(ROOT, APP_OUT), log,
-    FLAVOR === 'china' ? { genRoot: DIST }
+    FLAVOR === 'china' ? { genRoot: DIST, hostedOnly: CHINA_HOSTED_ONLY }
       : (APPSTORE ? { genRoot: DIST, hostedOnly: true } : {}));
   legacyBrandGate(path.join(ROOT, APP_OUT), APP_OUT, [path.join(ROOT, "app")]
     .concat(fs.existsSync(path.join(ROOT, 'src')) ? [path.join(ROOT, 'src')] : []));
   if (FLAVOR === 'china') complianceGateChina(path.join(ROOT, APP_OUT), APP_OUT);
-  if (APPSTORE) {
-    // BEL-519: App Store international strict 3.1.1 gate — verify zero third-party API key engines,
-    // zero Google free translate, and zero Grok STT leaked into dist-appstore or dist-app-appstore.
+  if (HOSTED_ONLY) {
+    // BEL-519 / BEL-523: App Store strict 3.1.1 hosted-only gate — verify zero third-party API key engines,
+    // zero Google free translate, and zero Grok STT leaked into hosted-only artifacts.
     const vm = require('vm');
     const checkReg = (filePath, label) => {
       const ctx = { window: {} };
@@ -1792,18 +1810,20 @@ nameLengthGate(DIST);
         err(`${label}: MT_MODEL_PARAMS must be empty`); process.exit(1);
       }
     };
-    checkReg(path.join(DIST, 'content', 'providers.gen.js'), 'dist-appstore/providers.gen.js');
+    checkReg(path.join(DIST, 'content', 'providers.gen.js'), `${path.basename(DIST)}/providers.gen.js`);
     const ttsCtx = { window: {} };
     vm.runInNewContext(fs.readFileSync(path.join(DIST, 'content', 'tts.gen.js'), 'utf8'), ttsCtx);
     const ttsIds = (ttsCtx.window.MT_TTS_ENGINES || []).map((e) => e.id);
-    if (JSON.stringify(ttsIds) !== JSON.stringify(['browser', 'device', 'grant_speech'])) {
-      err(`dist-appstore/tts.gen.js: unexpected engines ${JSON.stringify(ttsIds)}`); process.exit(1);
+    const wantTts = FLAVOR === 'china' ? ['browser', 'device'] : ['browser', 'device', 'grant_speech'];
+    if (JSON.stringify(ttsIds) !== JSON.stringify(wantTts)) {
+      err(`${path.basename(DIST)}/tts.gen.js: unexpected engines ${JSON.stringify(ttsIds)}, expected ${JSON.stringify(wantTts)}`); process.exit(1);
     }
     const sttCtx = { window: {} };
     vm.runInNewContext(fs.readFileSync(path.join(DIST, 'content', 'stt.gen.js'), 'utf8'), sttCtx);
     const sttIds = (sttCtx.window.MT_STT_ENGINES || []).map((e) => e.id);
-    if (JSON.stringify(sttIds) !== JSON.stringify(['grant_stt'])) {
-      err(`dist-appstore/stt.gen.js: unexpected engines ${JSON.stringify(sttIds)}`); process.exit(1);
+    const wantStt = FLAVOR === 'china' ? [] : ['grant_stt'];
+    if (JSON.stringify(sttIds) !== JSON.stringify(wantStt)) {
+      err(`${path.basename(DIST)}/stt.gen.js: unexpected engines ${JSON.stringify(sttIds)}, expected ${JSON.stringify(wantStt)}`); process.exit(1);
     }
     const appScript = fs.readFileSync(path.join(ROOT, APP_OUT, 'Script.js'), 'utf8');
     if (!appScript.includes('window.MT_HOSTED_ONLY = true;')) {
@@ -1823,7 +1843,7 @@ nameLengthGate(DIST);
 // 只看解析期（运行时 API 有特性检测，grep 会误报）。下限抬高时表里的老条目自动不再报。
 {
   const OSF = require('./build/os-floor.config.js');
-  const APP_OUT = FLAVOR === 'china' ? 'dist-app-china' : 'dist-app';
+  const APP_OUT = APP_OUT_NAME;
   const files = [];
   const walk = (d) => { for (const n of fs.readdirSync(d)) { const q = path.join(d, n); if (fs.statSync(q).isDirectory()) walk(q); else if (/\.(m?js)$/.test(n)) files.push(q); } };
   walk(DIST); walk(path.join(ROOT, APP_OUT));

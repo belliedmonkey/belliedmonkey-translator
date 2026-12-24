@@ -25,10 +25,10 @@ const ORIGIN_PREFIX = '来自：';
 const ORIGIN_KNOWN = '已识别助手';
 const ORIGIN_UNKNOWN = '深链 / MCP（无法确认助手身份）';
 
-// t291u. Host subscription or API key is a first-class path. The in-app grant
-// is auxiliary. P-01…P-04 carry HOST_KEY_HONEST. P-14b carries HOST_KEY_NOTE.
-const HOST_KEY_HONEST = '宿主可用自有订阅或 API Key · 大肚猴额度不是唯一路径';
-const HOST_KEY_NOTE = '亦可在宿主配置自有 Key 或订阅';
+// BEL-523: Agent / MCP surfaces use the signed-in BelliedMonkey hosted grant &
+// subscription only (zero third-party API key or host subscription paths).
+const HOST_KEY_HONEST = '登录大肚猴账号即可使用官方托管额度与订阅';
+const HOST_KEY_NOTE = '请在 App 内登录账号查看可用额度或订阅';
 
 function deviceAllow(shortName) {
   return '本机始终允许（' + shortName + '）';
@@ -66,7 +66,7 @@ const ACTIONS = {
   'capture_to_study': {
     name: '收进复习',
     short: '收进复习',
-    touches: ['写入学习库', '使用选中句子', '不上传 Key'],
+    touches: ['写入学习库', '使用选中句子', '仅同步所选内容'],
   },
 };
 
@@ -107,8 +107,8 @@ const FAILURES = {
     secondary: '关闭',
   },
   need_engine: {
-    line: '还没配置翻译引擎',
-    primary: '去配置引擎与密钥',
+    line: '本机翻译额度未就绪',
+    primary: '去查看额度与订阅',
     secondary: '取消',
   },
   need_app: {
@@ -123,8 +123,8 @@ const FAILURES = {
   },
   // Receipt wire codes quota_or_key and subscription_cannot_pay. The card code is this key.
   grant_or_key_unavailable: {
-    line: '本机额度或密钥不可用',
-    primary: '去配置引擎与密钥',
+    line: '本机托管额度暂不可用',
+    primary: '去查看额度与订阅',
     secondary: '取消',
     footnote: HOST_KEY_NOTE,
   },
@@ -154,8 +154,8 @@ function failureRow(code) {
   };
 }
 
-// Clipboard body for F3's secondary. No page text, no key, no store install link.
-const EXT_NOTE_FOR_AI = '需要浏览器扩展。请在本机安装扩展后再试。不要把密钥发给助手。';
+// Clipboard body for F3's secondary. No page text, no store install link.
+const EXT_NOTE_FOR_AI = '需要浏览器扩展。请在本机安装扩展后再试。';
 
 const PASTE_PROMPT = '贴上要收进复习的句子';
 
