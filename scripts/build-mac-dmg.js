@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// [已暂停 · 2026-12-24 BEL-526] 国际版 Mac Direct DMG 分发渠道已按用户裁定暂停：
+// macOS 分发统一收拢至 Mac App Store + TestFlight 公开预览；仅当未来引入独立 Web 计费且
+// 具备明确 ROI 时重启。本脚本与 assertMacDmgShippable 门禁保留待命。
+//
 // scripts/build-mac-dmg.js — 自动化国际版 macOS Developer ID 直装 DMG 打包、公证与装订。
 //
 // 仅面向国际版（com.belliedmonkeytranslator），复用现有双平台 Safari 工程链，绝不另起平行工程：

@@ -142,6 +142,7 @@
 - DEV-17 取景器必须是活的：两帧之间故意改变手机画面，两帧 md5 必须不同；一样就是镜像冻了，拔插数据线重来 —— 来源「.agents/skills/preview-video/SKILL.md:114-118」
 - DEV-18 录预览片前手机上必须先配好翻译引擎（TestFlight 新装容器是空的，而 runner 一上来就点「以后再设置」跳过引导 ⇒ 每句「译文失败」）；一键卡里没有 DeepSeek、其默认 OpenRouter 境内对默认模型 403；可用组合是「详细」档 DeepSeek + 凭证 —— 来源「.agents/skills/preview-video/SKILL.md:129-137」
 - DEV-19 Windows 验收行（原矩阵第 8 行 `/win-matrix`）已于 **2026-12-19 经用户裁定永久退役**：Chrome / Firefox 在 Windows 与 macOS 上实测差异极小，今后全矩阵不再包含此行（`scripts/win-matrix/` 与历史读数仅留档备查，不再作为发版回归门禁） —— 来源「docs/verification-spec.md §1」「scripts/lib/release-gate.js」
+- DEV-19b **Firefox AMO / macOS Firefox（原矩阵第 5 行）已于 2026-12-24 经用户裁定永久退役（BEL-526）**：低流量 / 低 ROI，浏览器扩展仅保留 Chrome Web Store + Safari，全矩阵与 `RELEASE_MATRIX_ROWS` 不再包含 `R5_macos_firefox`（`scripts/amo-*.js` 留档备查）；同日裁定 **Mac Direct DMG 暂停**（macOS 收拢至 Mac App Store + TestFlight 公开预览，仅当未来引入独立 Web 计费并具备 ROI 时重启） —— 来源「docs/verification-spec.md §1」「scripts/lib/release-gate.js」
 - DEV-20 每一条在 Mac 上跑的 node 命令都要清掉代理变量（否则连 192.168.x 的请求都会被送去代理、换回 503 / 空 body、报 bad json）；curl 同理加不绕过代理的参数 —— 来源「.agents/skills/win-matrix/SKILL.md:41-48」
 - DEV-21 YouTube 字幕读数只有在带广告状态时才有效；要按当前 video 参数过滤字幕资源计时条目；「译」开着时绝不用肉眼判断原生字幕（扩展用注入样式把它藏了），要读字幕段元素 —— 来源「docs/verification-spec.md:1535-1542」
 - DEV-22 全屏是一等公民、必须验证：任何触碰视频字幕的改动，每个桌面浏览器 × 每个视频站点进入原生全屏都是必检项；iOS（iPhone/iPad）全屏 = 不适用、绝不许报告成通过 —— 来源「docs/verification-spec.md:748-765」「docs/interaction-spec.md:331-339」
@@ -152,7 +153,7 @@
 ## 5. 发版和 TestFlight（REL）
 
 - REL-01 任何发布前过 `docs/release-checklist.md`；它装的是构建门禁看不见的东西（跨仓库或跨账号），另一边是商店脚本（名称略）；清单弱于门禁，能变成门禁的项都要搬进构建脚本并从清单删除 —— 来源「AGENTS.md:195-199」「docs/release-checklist.md:3-14」
-- REL-02 发版流程走 `/store-release`：六面顺序为 Apple iOS 国际版 → Apple macOS 国际版 → Apple iOS 中国版 → Apple macOS 中国版 → Chrome Web Store → Firefox AMO → GitHub Release + 官网 —— 来源「.agents/skills/store-release/SKILL.md:8-20」
+- REL-02 发版流程走 `/store-release`：现行主面顺序为 Apple iOS 国际版 → Apple macOS 国际版 → Apple iOS 中国版 → Apple macOS 中国版 → Chrome Web Store → 官网（**Firefox AMO 已于 2026-12-24 永久退役，Mac Direct DMG 已于 2026-12-24 暂停**，BEL-526） —— 来源「.agents/skills/store-release/SKILL.md:8-22」
 - REL-03 一条铁律：只信回读，不信「没报错」；这条流程里每一个「成功」都可能是假的（查询显示未挂、上传停在 UPLOAD_COMPLETE、PATCH 返回 204 无正文），判据没过就是这一步没做完 —— 来源「.agents/skills/store-release/SKILL.md:45-56」
 - REL-04 build 号只有 App Store Connect 知道、问商店不问仓库；iOS 与 macOS 各自独立自增且同在一个 app 下；新 build 号 = 该平台当前最大值 + 1，别用「取最新那条」—— 来源「.agents/skills/store-release/SKILL.md:71-84」
 - REL-05 改版本号两处都要改（包清单与扩展清单），构建脚本有版本漂移门禁同时校验两者；Safari 工程每次重生成会静默重置三样：MARKETING_VERSION / CURRENT_PROJECT_VERSION、扩展 target 的 bundle id 大小写、DEVELOPMENT_TEAM —— 来源「.agents/skills/store-release/SKILL.md:94-95」「docs/release-checklist.md:207-216」
@@ -170,7 +171,7 @@
 - REL-17 发布说明要带齐历史版本：先从各自发布分支取回缺的说明、再生成、后提交；判据是 CHANGELOG 里本版下面紧邻上一版、不跳号，且生成脚本的检查绿 —— 来源「docs/release-checklist.md:160-176」
 - REL-18 `whatsNew` 每个本地化一处都不能空，否则提审报「version is not in valid state」（API 里没有它让你去看的关联错误）；提审脚本先干运行（五道前置：状态可提交 / 挂了 build / build 是 VALID / 有截图 / 每个本地化有更新说明）—— 来源「.agents/skills/store-release/SKILL.md:352-373」
 - REL-19 撤审命令必须明确点名 bundle id，不接受「撤全部」（排队位置清零，中国版上次首提排了 40 天）；撤审后的状态是 `DEVELOPER_REJECTED`（是开发者自己撤回，不是被审核拒了）；提交集合不允许 DELETE，重试前先复用没有条目的空壳 —— 来源「.agents/skills/store-release/SKILL.md:378-395」
-- REL-20 CWS 上一版在审时什么都做不了；撞到「在审」先请用户去开发者后台点取消审核（API 没有撤回提交的端点），不要挂每 10 分钟重试的循环；AMO 体检要带 `filter=all_with_unlisted`，否则看不见刚提交的那一版 —— 来源「.agents/skills/store-release/SKILL.md:428-460」
+- REL-20 CWS 上一版在审时什么都做不了；撞到「在审」先请用户去开发者后台点取消审核（API 没有撤回提交的端点），不要挂每 10 分钟重试的循环；（历史留档：Firefox AMO 已于 2026-12-24 永久退役，原 AMO 体检须带 `filter=all_with_unlisted`） —— 来源「.agents/skills/store-release/SKILL.md:441-505」
 - REL-21 GitHub Release 是真正的发布面、与 CWS / AMO 平级：官网首页下载按钮直链最新 Release 的下载资产，资产名是契约，改名等于把下载按钮变成 404 —— 来源「.agents/skills/store-release/SKILL.md:473-475」
 - REL-22 三条路共用一道版本完整性门禁：包内版本必须有同名标签、HEAD 必须就在那个标签上、源码目录必须干净；走 worktree 是通过检查不是跳过，不用允许脏树的逃生参数 —— 来源「.agents/skills/store-release/SKILL.md:416-426」「.agents/skills/store-release/SKILL.md:477-488」
 - REL-23 改过任何一份官网 i18n 文件之后，必须重新生成 11 套语言页，否则搜索引擎索引到的是旧文案；`llms.txt` 不在字典里、每次要单独改 —— 来源「.agents/skills/store-release/SKILL.md:523-539」

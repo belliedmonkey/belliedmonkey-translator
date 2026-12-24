@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // scripts/release-matrix.js — 发版全矩阵回归跑盘器与机器收据管理（pstack /correct，2026-12-19）。
 //
-// 单一真源：收据格式与校验逻辑全部在 scripts/lib/release-gate.js，四条对外入口
-// （asc-submit / cws-publish / amo-publish / gh-release）都校验同一份 JSON 收据。
+// 单一真源：收据格式与校验逻辑全部在 scripts/lib/release-gate.js，对外入口
+// （asc-submit / cws-publish / gh-release；amo-publish 已随 Firefox AMO 2026-12-24 退役留档）都校验同一份 JSON 收据。
 //
 // 用法：
 //   node scripts/release-matrix.js init     --tag v1.24.0 --base v1.23.6 [--worktree <dir>] [--receipt <path>]
@@ -46,7 +46,11 @@ function usage() {
   node scripts/release-matrix.js check    --tag v<ver> [--worktree <dir>] [--receipt <path>] [--allow-matrix-waiver]
 
 矩阵行 ID：
-${RELEASE_MATRIX_ROWS.map((r) => `  ${r.id.padEnd(26)} ${r.label}${r.allowNa ? '' : ' [禁止 na]'}`).join('\n')}`);
+${RELEASE_MATRIX_ROWS.map((r) => `  ${r.id.padEnd(26)} ${r.label}${r.allowNa ? '' : ' [禁止 na]'}`).join('\n')}
+
+已退役行（不纳入全矩阵收据）：
+  R5_macos_firefox           5 · macOS Firefox 扩展 / Firefox AMO（2026-12-24 永久退役，BEL-526）
+  R8_windows11_browsers      8 · Windows 11 Chrome / Edge / Firefox（2026-12-19 永久退役）`);
 }
 
 function parseArgs(argv) {

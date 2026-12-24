@@ -141,7 +141,7 @@ ${style}
 </nav>
 
 <h1>Changelog</h1>
-<p class="lede">What changed in each version of BelliedMonkey Translator, newest first. The same text goes to the App Store, Chrome Web Store and Firefox Add-ons; the source of every release is on <a href="https://github.com/belliedmonkey/belliedmonkey-translator/releases" rel="noopener">GitHub Releases</a>.</p>
+<p class="lede">What changed in each version of BelliedMonkey Translator, newest first. The same text goes to the App Store and Chrome Web Store.</p>
 ${items}
 
 <footer>

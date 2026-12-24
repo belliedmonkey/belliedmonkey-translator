@@ -12,7 +12,7 @@ import Registry from '../lib/registry.js';
 
 export const MAC_LATEST_URL = 'https://belliedmonkey.cc/mac-latest.json';
 export const MAC_DOWNLOAD_URL = 'https://belliedmonkey.cc/download/mac';
-export const MAC_RELEASES_URL = 'https://github.com/belliedmonkey/belliedmonkey-translator/releases';
+export const MAC_RELEASES_URL = 'https://belliedmonkey.cc/changelog.html';
 
 export const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 export const FETCH_TIMEOUT_MS = 10000;

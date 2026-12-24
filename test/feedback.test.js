@@ -58,6 +58,45 @@ describe('MTFeedback.rateUrl — 评分链接跟宿主走', () => {
   });
 });
 
+describe('MTFeedback.communityUrl / discussUrl — 社区入口按 flavor 走自有域名短链（BEL-526）', () => {
+  test('国际版走 belliedmonkey.cc/discord，中国版走 belliedmonkey.com/community（不硬编码 GitHub）', () => {
+    const g = load({ flavor: 'global', ua: CHROME_MAC }).F;
+    const cn = load({ flavor: 'china', ua: SAFARI_IPHONE }).F;
+    eq(g.communityUrl(), 'https://belliedmonkey.cc/discord');
+    eq(g.discussUrl(), 'https://belliedmonkey.cc/discord');
+    eq(cn.communityUrl(), 'https://belliedmonkey.com/community');
+    eq(cn.discussUrl(), 'https://belliedmonkey.com/community');
+    ok(!cn.communityUrl().includes('github.com'));
+  });
+  test('有 MTUtm 时，国际版与中国版社区短链均经 withUtm(url, "discuss") 打标', () => {
+    const calls = [];
+    const fakeUtm = {
+      withUtm(url, content) {
+        calls.push([url, content]);
+        return url + '?utm_content=' + content;
+      },
+    };
+    const ctxGlobal = loadModule(['learn/app-link.js', 'learn/feedback.js'], {
+      window: { MT_FLAVOR: 'global' },
+      navigator: { userAgent: CHROME_MAC, platform: 'MacIntel' },
+      chrome: {},
+      MTUtm: fakeUtm,
+    });
+    const ctxChina = loadModule(['learn/app-link.js', 'learn/feedback.js'], {
+      window: { MT_FLAVOR: 'china' },
+      navigator: { userAgent: SAFARI_IPHONE, platform: 'iPhone' },
+      chrome: {},
+      MTUtm: fakeUtm,
+    });
+    eq(ctxGlobal.MTFeedback.communityUrl(), 'https://belliedmonkey.cc/discord?utm_content=discuss');
+    eq(ctxChina.MTFeedback.communityUrl(), 'https://belliedmonkey.com/community?utm_content=discuss');
+    eq(JSON.stringify(calls), JSON.stringify([
+      ['https://belliedmonkey.cc/discord', 'discuss'],
+      ['https://belliedmonkey.com/community', 'discuss'],
+    ]));
+  });
+});
+
 describe('MTFeedback.mailtoUrl — 主题是路标，不是数据', () => {
   test('版本 · 宿主 · 设备 · 面，且只有这些', () => {
     const u = load({ ua: SAFARI_IPHONE }).F.mailtoUrl('popup');

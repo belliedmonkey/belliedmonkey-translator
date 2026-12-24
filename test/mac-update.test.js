@@ -60,12 +60,13 @@ describe('BEL-424 · 国际版 Mac 直装 DMG 轻量版本检查（纯逻辑）'
     eq(valid.version, '1.24.0');
     eq(valid.downloadUrl, 'https://belliedmonkey.cc/download/mac');
 
-    // notesUrl 省略时回退到官方 releases 页
+    // notesUrl 省略时回退到自有域名更新日志页（BEL-526：不硬编码 GitHub 仓库地址）
     const minimal = M.validateManifest({
       version: '1.24.0',
       downloadUrl: 'https://belliedmonkey.cc/download/mac',
     });
     ok(minimal);
+    eq(M.MAC_RELEASES_URL, 'https://belliedmonkey.cc/changelog.html');
     eq(minimal.notesUrl, M.MAC_RELEASES_URL);
 
     // 拒绝非法清单
