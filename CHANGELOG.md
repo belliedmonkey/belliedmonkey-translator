@@ -3,6 +3,22 @@
 > **生成的文件，不要手改。** 来源是 `store-assets/release-notes-*.md`（App Store「新功能」栏的唯一真源）；
 > 改内容请改那里，然后跑 `node scripts/gen-changelog.js`。日期是该版发布说明首次进仓库的那天。
 
+## 1.26.0
+
+- Ready out of the box: sign in to start translating webpages, bilingual video subtitles, documents, and live speech right away—no complex manual setup required.
+- Introducing BelliedMonkey Pro: subscribe yearly or monthly via the App Store to share cloud translation across iPhone, iPad, and Mac. Pure on-device offline speech, offline reading, and review stay available anytime.
+- Clearer everyday usage display: your plan card now shows simple remaining capacity estimates—webpages, hours of bilingual video, and live listening time—with one-tap Manage and Restore controls.
+- Cleaner on-device speech engine & reliability polish: streamlined native voice dependencies for leaner builds and hardened subscription verification so entitlements activate promptly and never drop. Live interpretation continues to be refined.
+
+<details><summary>中文</summary>
+
+- 开箱即用全面升级：登录后即可直接使用双语网页翻译、视频字幕、文档翻译与实时听译，移除复杂的手动配置项，设置页更简洁专注。
+- 推出「大肚猴畅享版」订阅：支持按年或按月通过 App Store 订阅，iPhone、iPad 与 Mac 共享畅享体验；纯本机离线听译、离线朗读与复习始终免费可用。
+- 直观的体验进度条：用量卡片不再展示晦涩参数，改为清晰呈现剩余百分比及估算可翻网页篇数、双语视频与听译时长，随时可一键管理或恢复订阅。
+- 端侧语音组件精简与稳定性提升：重构端侧语音引擎依赖以减小包体并提升兼容性，优化订阅入账防掉单与即时生效体验；听译仍在持续打磨。
+
+</details>
+
 ## 1.25.0 — 2026-12-22
 
 - ```
