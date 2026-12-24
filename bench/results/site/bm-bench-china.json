@@ -121,7 +121,7 @@
       "provenance": "self-measured",
       "measuredDate": "2026-12-16",
       "humanAuditCount": 56,
-      "summary": "24 组境内直连端点探针（5 家境内 Host：DeepSeek / 通义百炼 DashScope / 智谱 BigModel / 月之暗面 Moonshot / 火山引擎 Ark）；M2 境内 4 款主力模型应用契约实测（deepseek-v4-flash 网页段 P_PAGE 98.1% @ 979ms、流式分句 P_SEG 100%；qwen3.8-max P_PAGE 96.3%、entity-check 失误 2.8%；qwen3.8-flash P_PAGE 96.3%、约 $0.0011/万字；qwen-plus 综合 76.9%）；M2b 非 FLEURS 同音噪声对照（deepseek-v4-flash 100.0% @ 692ms、qwen3.8-max 100.0% @ 2193ms、qwen-plus 83.3%）；M4 语音合成实测发现 DashScope 旧版 qwen-tts 返回 HTTP 404，已切换并实测验证 qwen3-tts-flash 13/13 音色 HTTP 200。",
+      "summary": "27 组境内直连端点探针（5 家境内 Host：DeepSeek / 通义百炼 DashScope / 智谱 BigModel / 月之暗面 Moonshot / 火山引擎 Ark）；M2 境内 4 款主力模型应用契约实测（deepseek-v4-flash 网页段 P_PAGE 98.1% @ 979ms、流式分句 P_SEG 100%；qwen3.8-max P_PAGE 96.3%、entity-check 失误 2.8%；qwen3.8-flash P_PAGE 96.3%、约 $0.0011/万字；qwen-plus 综合 76.9%）；M2b 非 FLEURS 同音噪声对照（deepseek-v4-flash 100.0% @ 692ms、qwen3.8-max 100.0% @ 2193ms、qwen-plus 83.3%）；M4 语音合成实测发现 DashScope 旧版 qwen-tts 返回 HTTP 404，已切换并实测验证 qwen3-tts-flash 13/13 音色 HTTP 200。",
       "limitations": [
         "M2 语义人工复核 semanticHumanReview=40（口径 draft-derived-human-approved：40 条盲评草稿经负责人终裁，双评委一致率 90.0%，配合 entity-check.js 缺陷召回率 87.5%）。",
         "M2b 非 FLEURS 对照采用合成同音噪声（asrSource=synthetic-sa-homophone-noise，semanticHumanReview=0），存在天花板效应；真实非 FLEURS 音频录测排入后续阶段。",
@@ -267,7 +267,7 @@
     }
   },
   "perfLedger": {
-    "totalRows": 24,
+    "totalRows": 27,
     "hostCount": 5,
     "hosts": [
       "api.deepseek.com",
@@ -278,8 +278,8 @@
     ],
     "verdicts": {
       "adopted": 9,
-      "rejected": 5,
-      "reachable": 4,
+      "rejected": 6,
+      "reachable": 6,
       "inferred": 1,
       "unreachable": 5
     },
@@ -560,6 +560,42 @@
         "date": "2026-08-30",
         "verdict": "reachable",
         "baselineMs": 351,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-audio-3.1-asr-flash",
+        "date": "2026-12-24",
+        "verdict": "reachable",
+        "baselineMs": 739,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen-audio-3.1-asr-flash-message",
+        "date": "2026-12-24",
+        "verdict": "rejected",
+        "baselineMs": 500,
+        "tunedMs": null,
+        "baselineThinkTokens": null,
+        "tunedThinkTokens": null,
+        "speedup": null,
+        "adoptedParams": null
+      },
+      {
+        "host": "dashscope.aliyuncs.com",
+        "model": "qwen3-asr-flash",
+        "date": "2026-12-24",
+        "verdict": "reachable",
+        "baselineMs": 1461,
         "tunedMs": null,
         "baselineThinkTokens": null,
         "tunedThinkTokens": null,
@@ -1859,9 +1895,9 @@
         "host": "dashscope.aliyuncs.com",
         "capability": "transcribe",
         "axis": "default",
-        "model": "qwen-audio-3.0-asr-flash",
+        "model": "qwen-audio-3.1-asr-flash",
         "basis": "default",
-        "why": "注册表的 defaultModel，也是这个平台上唯一实测通的转写模型。真宿主实测 351–488ms，wav 与 m4a（iOS Safari 实际产出的容器）都逐字转对。"
+        "why": "注册表的 defaultModel（2026-12-24 BEL-532 由 qwen-audio-3.0-asr-flash 升级）。同端点 transcribe-dashscope 实测 wav（1170ms）与 iOS Safari m4a（739–999ms）均 200，FLEURS 8 条均误 3.30%（优 3.0 的 4.05%）、均延迟 1594ms、遵守 system 术语表且静音 0 回声、按 token 计费更省。**不要换成 `qwen-audio-3.1-asr-flash-message`** —— 实测拒内联 base64 音频（HTTP 400 url error）。"
       },
       {
         "platform": "qianwen",

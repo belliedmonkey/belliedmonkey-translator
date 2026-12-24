@@ -75,7 +75,10 @@ module.exports = [
     needsKey: true, supportsKey: true, supportsBaseUrl: true, supportsModel: true, requiresEndpoint: false,
     defaultEndpoint: 'https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation',
     placeholder: null,
-    defaultModel: 'qwen-audio-3.0-asr-flash',
+    // 2026-12-24（BEL-532）：由 qwen-audio-3.0-asr-flash 升级。同端点 transcribe-dashscope
+    // 实测 wav（1170ms）与 m4a（739–999ms）均 200，FLEURS 8 条均误 3.30%（优 3.0 的 4.05%），
+    // 遵守 system 术语且静音 0 回声，按 token 计费更省；不要换 -message（拒内联 base64 报 400）。
+    defaultModel: 'qwen-audio-3.1-asr-flash',
     labelKey: null, label: '通义千问 · 语音转写',
     hintKey: 'stt_hint',
   },

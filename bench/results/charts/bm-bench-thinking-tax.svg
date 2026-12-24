@@ -3,7 +3,7 @@
   <rect x="28" y="20" width="96" height="22" rx="11" fill="#2F1F16" stroke="#C67139" stroke-width="1"/>
   <text x="76" y="35" text-anchor="middle" fill="#E89B63" font-size="11" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BM-MODEL M1</text>
   <text x="136" y="36" fill="#F4EFEA" font-size="17" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Hidden Thinking-Token Tax Across Live Translation APIs</text>
-  <text x="28" y="61" fill="#A89E96" font-size="12" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Same 870-char paragraph across 79 live probes (15 API hosts). Untuned defaults starve output budget or stall for 20-120s.</text>
+  <text x="28" y="61" fill="#A89E96" font-size="12" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Same 870-char paragraph across 82 live probes (15 API hosts). Untuned defaults starve output budget or stall for 20-120s.</text>
   <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
     <rect x="286" y="74" width="10" height="10" rx="2" fill="#E06C5A" opacity="0.85"/>
     <text x="302" y="83" fill="#C7BEB6" font-size="11">Default API Call (Untuned)</text>
@@ -93,5 +93,5 @@
     <text x="772" y="19" text-anchor="middle" fill="#F2B88C" font-size="10" font-weight="700">9.5x faster</text>
   </g>
   </g>
-  <text x="28" y="498" fill="#857B74" font-size="10.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Source: build/perf-ledger.config.js (22 adopted · 34 rejected · 14 reachable) · Full ledger: docs/model-recommendations.md</text>
+  <text x="28" y="498" fill="#857B74" font-size="10.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Source: build/perf-ledger.config.js (22 adopted · 35 rejected · 16 reachable) · Full ledger: docs/model-recommendations.md</text>
 </svg>

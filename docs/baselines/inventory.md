@@ -66,7 +66,7 @@
 | `qwen` 的 `defaultModel: 'qwen-plus'` | `build/providers.config.js` | 自带 key 选这个条目且不改模型时的默认 |
 | `chat: 'qwen3.7-plus'` | `build/grant-models.config.js` | 免费额度对话档 |
 | `stt` / `tts` 同文件 | 同上 | 额度转写档与朗读档 |
-| `qwen_asr` 的 `qwen-audio-3.0-asr-flash` | `build/stt.config.js` | 中国版注册的整段转写条目，不是听译默认臂 |
+| `qwen_asr` 的 `qwen-audio-3.1-asr-flash` | `build/stt.config.js` | 中国版注册的整段转写条目，不是听译默认臂 |
 | 四条提示 | `P_CORRECT` `P_SEG_PROMPT` `P_PAGE` `P_OCR` | 修正+翻译、断句+翻译、页译、识图 |
 
 听译实际发出的模型是当场 `cfg.tr.model`。空字符串表示走该 provider 的默认。水位文件里的 “qwen plus” 是历史快照，不能代替这个规则。实时音频对话助手不是听译，也不是实时字幕。本对照提交是 `1d786562`（#763），其历史上含 #761、#760、#759 与 #758。#758 不改文档解析。这次不重测听译。#754 与 #755 的边界仍按本页后文。仍未合并的登记变更不写成现网能力。pdf.js 只在结构节点带有属主为 Table 的 ColSpan/RowSpan（整数大于 1，且不超过 256）时给出 `colSpan` / `rowSpan`，阅读器照抄，且不改写这份真实跨度。整张表都没有这些属性时，短行可以按非空白墨迹补 colspan；对不齐保持 1。推出来的数不写回结构节点。无标记画线 PDF 仍没有几何回退。这不是质量通过。
