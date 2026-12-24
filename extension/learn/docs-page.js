@@ -63,6 +63,7 @@
     const view = DocView.mount($('docs-root'), {
       t, pickFile, readSettings, blobToDataUrl, saveExport,
       hostKind: 'ext',
+      hostedOnly: window.MT_HOSTED_ONLY === true,
       langs: window.MT_LANGS || [],
       store: DocStore,
       pdfjs: () => PdfJsLoader.load(),

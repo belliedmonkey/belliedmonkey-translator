@@ -130,7 +130,9 @@ function subpageTitle(page, t) {
   if (page === 'sec-language') return t('settings_group_language', '语言');
   if (page === 'sec-langpacks') return t('settings_group_speech', '朗读与复习');
   if (page === 'sec-features') return t('opt_sec_features', '功能');
-  if (page === 'sec-engines') return t('opt_sec_engines', '引擎与密钥');
+  if (page === 'sec-engines') return Registry.hostedOnly()
+    ? t('opt_sec_engines_hosted', '翻译与额度')
+    : t('opt_sec_engines', '引擎与密钥');
   if (page === 'sec-account') return t('opt_sec_account', '账号与数据');
   if (page === 'sec-about') return t('options_about_section', '关于');
   return t('options_title', '大肚猴翻译 · 设置');
@@ -439,7 +441,7 @@ function Options() {
   } else if (readFailed) {
     setupNote = T('settings_read_failed', '读不到已保存的设置，下面显示的是默认值——请不要在此保存，否则会覆盖掉你原来的配置。（{why}）')
       .replace('{why}', readFailWhy || '');
-  } else if (needsSetup) {
+  } else if (needsSetup && !Registry.hostedOnly()) {
     setupNote = EngineState.needsKey({ provider: prov, apiKey: s.apiKey })
       ? T('setup_need_key', '这个引擎需要 API Key。填入下面的 Key 之后翻译才会工作。')
       : T('setup_not_configured', '还没配过翻译引擎。用上面的一键配置，或切到「分项」里选一个引擎并填上 Key。');
@@ -1123,6 +1125,11 @@ function Options() {
       showTry: true,
     });
     quickRef.current.hidden = detail || !quickAvail;
+    if (Registry.hostedOnly()) {
+      setQuickAvail(false);
+      setDetailState(false);
+      return;
+    }
     if (!quickRef.current.children.length) {
       setQuickAvail(false);
       setDetailState(true);
@@ -1376,11 +1383,13 @@ function Options() {
   };
 
   const setDetailMode = (on) => {
-    setDetailState(on);
-    try { chrome.storage.local.set({ [DETAIL_KEY]: !!on }); } catch (_) {}
+    const next = Registry.hostedOnly() ? false : !!on;
+    setDetailState(next);
+    try { chrome.storage.local.set({ [DETAIL_KEY]: next }); } catch (_) {}
   };
 
   const requestDetailMode = async (on) => {
+    if (Registry.hostedOnly() && on) return;
     if (!!on === !!detail) return;
     if (on) {
       const ok = await LearnDialog.confirm(
@@ -1581,12 +1590,18 @@ function Options() {
       return (m && m.native) || TARGET_ENDONYMS[c] || c;
     }).join(' · ')
     : T('learn_langs_all', '全部语言');
+  const hostedOnly = Registry.hostedOnly();
   const grantHoldsQuickSlot = !grantCardHidden && !keyMode
-    && (grantActive || (Registry.flavor() === 'china' && !!(grantState && grantState.card)));
-  const showGrantOnEngines = !quickOnlyHidden && !grantCardHidden && !keyMode
-    && (grantHoldsQuickSlot || (grantState && ['exhausted', 'unclaimed', 'unavailable'].includes(grantState.status)));
-  const showQuickCard = !quickOnlyHidden && !grantHoldsQuickSlot && (!showGrantOnEngines || keyMode);
-  const canReturnToGrant = keyMode && (grantActive || (Registry.flavor() === 'china' && !!(grantState && grantState.card)));
+    && (grantActive || hostedOnly || (Registry.flavor() === 'china' && !!(grantState && grantState.card)));
+  const showGrantOnEngines = hostedOnly
+    ? !grantCardHidden
+    : (!quickOnlyHidden && !grantCardHidden && !keyMode
+      && (grantHoldsQuickSlot || (grantState && ['exhausted', 'unclaimed', 'unavailable'].includes(grantState.status))));
+  const showQuickCard = hostedOnly
+    ? false
+    : (!quickOnlyHidden && !grantHoldsQuickSlot && (!showGrantOnEngines || keyMode));
+  const canReturnToGrant = !hostedOnly && keyMode && (grantActive || (Registry.flavor() === 'china' && !!(grantState && grantState.card)));
+  const enginesRowLabel = hostedOnly ? T('opt_sec_engines_hosted', '翻译与额度') : T('engine_keys_row', '引擎与密钥');
 
   // 窄屏主屏：1 张共享额度卡 + BEL-231 五组入口（与 App 同源布局）。
   const homeContent = (
@@ -1621,7 +1636,7 @@ function Options() {
       </SettingsGroup>
 
       <SettingsGroup id="settings-group-features" title={T('opt_sec_features', '功能')}>
-        <SettingsRow id="engine_keys_row" label={T('engine_keys_row', '引擎与密钥')}
+        <SettingsRow id="engine_keys_row" label={enginesRowLabel}
           value={engineSummary.text} tone={engineSummary.tone}
           onClick={() => goPage('sec-engines')} />
         <SettingsRow label={T('options_style_section', '显示样式')} onClick={() => goPage('sec-features')} />
@@ -1799,7 +1814,7 @@ function Options() {
                 </div>
               </section>
 
-              <section className="card" id="stt-card">
+              <section className="card" id="stt-card" hidden={hostedOnly}>
                 <h2>{T('stt_section', '整段转写')}</h2>
                 <p className="hint">{T('stt_section_use', '说题 · 转写整段音视频')}</p>
                 <div id="stt-core" ref={sttCoreRef} />
@@ -1820,7 +1835,7 @@ function Options() {
               </div>
 
               <SettingsGroup title="">
-                <SettingsRow id="wide-engine-keys-row" label={T('engine_keys_row', '引擎与密钥')}
+                <SettingsRow id="wide-engine-keys-row" label={enginesRowLabel}
                   value={engineSummary.text} tone={engineSummary.tone}
                   onClick={() => goPage('sec-engines')} />
               </SettingsGroup>
@@ -1913,8 +1928,8 @@ function Options() {
             {/* ── 引擎与密钥（功能组下钻页，宽窗侧栏高亮「功能」）──────────── */}
             <div className="sec settings-pane" id="sec-engines" hidden={page !== 'sec-engines'}>
               <div className="sec-head sec-head--tabs">
-                <div className="sec-title"><h2>{T('opt_sec_engines', '引擎与密钥')}</h2></div>
-                <div className="mode-tabs" id="mode-tabs" role="tablist" hidden={!quickAvail}>
+                <div className="sec-title"><h2>{hostedOnly ? T('opt_sec_engines_hosted', '翻译与额度') : T('opt_sec_engines', '引擎与密钥')}</h2></div>
+                <div className="mode-tabs" id="mode-tabs" role="tablist" hidden={hostedOnly || !quickAvail}>
                   <button id="mode-quick" type="button" role="tab" aria-selected={String(!detail)}
                     className={!detail ? '' : 'mode-tab-muted'}
                     onClick={() => requestDetailMode(false)}>
@@ -1949,11 +1964,13 @@ function Options() {
 
               <p className="hint" id="vault-sync-row" hidden={!vaultAvail}>
                 <button type="button" className="link-btn" id="vault-sync-btn" disabled={vaultBusy} onClick={syncFromAppVault}>
-                  {T('options_vault_sync_btn', '从大肚猴 App 同步已登录引擎 / 免费额度')}
+                  {hostedOnly
+                    ? T('ext_hosted_sync_btn', '从大肚猴 App 同步已登录账号与托管额度')
+                    : T('options_vault_sync_btn', '从大肚猴 App 同步已登录引擎 / 免费额度')}
                 </button>
               </p>
 
-              <section className="card quick-only" id="quick-setup-card" hidden={!showQuickCard}>
+              <section className="card quick-only" id="quick-setup-card" hidden={hostedOnly || !showQuickCard}>
                 <h2>{T('qs_title', '用一把 key 配好全部')}</h2>
                 <p className="hint" hidden={!canReturnToGrant}>
                   <button type="button" className="link-btn" id="quick-switch-free" onClick={() => setKeyMode(false)}>
@@ -1967,7 +1984,7 @@ function Options() {
                 <button type="button" className="link-btn" id="adv-hint-go" onClick={advHintGo}>{T('opt_adv_hint', '一键配置在「一键」里 →')}</button>
               </p>
 
-              <section className="card adv-only" id="engine-card" hidden={!detail}>
+              <section className="card adv-only" id="engine-card" hidden={hostedOnly || !detail}>
                 <h2>{T('options_engine_section', '翻译引擎')}</h2>
                 <div id="engine-core" ref={engineCoreRef} />
                 <template id="engine-extras" ref={extrasRef}>

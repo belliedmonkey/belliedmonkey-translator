@@ -28,7 +28,8 @@ var LearnNotes = (() => {
   // with an endpoint it was never issued for.
   function resolveConfig(s) {
     s = s || {};
-    if (s.notesProvider) {
+    const hostedOnly = typeof window !== 'undefined' && window.MT_HOSTED_ONLY === true;
+    if (s.notesProvider && (!hostedOnly || s.notesProvider === 'grant')) {
       return { provider: s.notesProvider, apiKey: s.notesApiKey || '',
         keyOwner: s.notesKeyOwner || '',
         baseUrl: s.notesBaseUrl || '', model: s.notesModel || '' };

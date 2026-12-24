@@ -322,9 +322,9 @@ function main() {
 
   let patchedDirect = false;
   try {
-    // Step 1: 复用既有国际版构建链（绝不走 --macos-only 扁平树）
+    // Step 1: 复用既有国际版构建链（绝不走 --macos-only 扁平树；MT_DIRECT_MACOS=1 保留完整 BYOK + Google）
     console.log('\n▶ Step 1/6  构建扩展 + 更新双平台 Safari Xcode 工程…');
-    const bsEnv = Object.assign({}, buildEnv);
+    const bsEnv = Object.assign({}, buildEnv, { MT_DIRECT_MACOS: '1' });
     if (opts.buildNumber) bsEnv.BUILD_NUMBER = String(opts.buildNumber);
     execFileSync('bash', ['build-safari.sh', 'global', 'macos'], {
       cwd: workDir, env: bsEnv, input: 'n\n', stdio: ['pipe', 'inherit', 'inherit'],
@@ -451,7 +451,10 @@ function main() {
     unregisterTempApps([tmpDD, tmpArchive, tmpExport, tmpStage]);
     fs.rmSync(tmpRoot, { recursive: true, force: true });
     if (patchedDirect) {
-      // 恢复工作树内 safari-project 为标准 MAS 模式，避免下次商店构建误带 direct 配置
+      // 恢复工作树内 safari-project 为标准 MAS 模式（dist-appstore + dist-app-appstore），避免下次商店构建误带 direct 配置
+      spawnSync(process.execPath, ['build.js', '--appstore'], {
+        cwd: workDir, env: buildEnv, stdio: 'ignore',
+      });
       spawnSync(process.execPath, ['scripts/sync-app-assets.js'], {
         cwd: workDir, env: buildEnv, stdio: 'ignore',
       });

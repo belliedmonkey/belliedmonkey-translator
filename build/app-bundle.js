@@ -230,7 +230,8 @@ const DEBUG_ONLY_MODULES = INTL_GROK_MODULES;
 
 function modulesFor(opts) {
   opts = opts || {};
-  const omitGrok = !!(opts.omitGrokStt || opts.genRoot || opts.flavor === 'china');
+  const isChina = opts.flavor ? opts.flavor === 'china' : !!opts.genRoot;
+  const omitGrok = !!(opts.omitGrokStt || isChina);
   if (omitGrok) return MODULES.slice();
   // 插在 native-speech / secure-store 之后，听译路由假定 GrokStt 在 NativeSpeech 之后定义。
   const out = MODULES.slice();
@@ -352,12 +353,12 @@ function buildAppBundle(outDir, log, opts) {
     if (rel === 'extension/learn/backend.config.js') {
       text = backendInject.apply(text, backendInject.resolve(ROOT));
     }
-    // 中国 / omitGrok：剥 native-speech 里的 grok-stt-* 字面量（见 peelGrokSttFromNativeSpeech）。
-    // modulesFor 已省略 grok-stt.js；源码 PROTOCOL 仍在，不剥则 APP_OUT 绊 china-gate。
-    if (rel === 'app/native-speech.js' && !!(opts.omitGrokStt || opts.genRoot || opts.flavor === 'china')) {
+    const isChina = opts.flavor ? opts.flavor === 'china' : !!opts.genRoot;
+    // 中国 / omitGrok（含国际版 App Store 严格 3.1.1）：剥 native-speech 里的 grok-stt-* 字面量。
+    if (rel === 'app/native-speech.js' && !!(opts.omitGrokStt || isChina)) {
       text = peelGrokSttFromNativeSpeech(text);
     }
-    if (rel === 'app/device-models.config.js' && !!(opts.genRoot || opts.flavor === 'china')) {
+    if (rel === 'app/device-models.config.js' && isChina) {
       text = peelGlobalModelRelayForChina(text);
     }
     // MT_SYNC=on: the bundle concatenates backend.config.js from SOURCE, so the

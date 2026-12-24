@@ -393,6 +393,7 @@ const listenModel = (() => {
           registry: Registry.langs(),
           label: sub ? SUBTITLE_LABEL() : SOURCE_LABEL(),
         };
+        if (Registry.hostedOnly()) out.thaiGrokStt = false;
         // Key 只在开关开时再取（开关关时不碰 Keychain / 存储，STT 路径与基线同形）。
         if (out.thaiGrokStt !== true) { grokVaultKey = ''; resolve(out); return; }
         (async () => {

@@ -105,7 +105,9 @@ function subpageTitle(page, t) {
     case 'sec-learn-lang': return t('learn_langs_label', '学习语言');
     case 'sec-langpacks': return t('settings_group_speech', '朗读与复习');
     case 'sec-features': return t('opt_sec_features', '功能');
-    case 'sec-engines': return t('opt_sec_engines', '引擎与密钥');
+    case 'sec-engines': return Registry.hostedOnly()
+      ? t('opt_sec_engines_hosted', '翻译与额度')
+      : t('opt_sec_engines', '引擎与密钥');
     case 'sec-listen': return t('listen_settings_title', '对话 · 实时听译');
     case 'sec-subtitles': return t('subtitle_title', '实时字幕');
     case 'sec-quick': return t('quick_title', '快速翻译');
@@ -144,7 +146,7 @@ export default function SettingsView() {
   const [busGen, setBusGen] = useState(0);
   const [corpusTick, setCorpusTick] = useState(0);
   const [detail, setDetailState] = useState(false);
-  const [quickAvail, setQuickAvail] = useState(true);
+  const [quickAvail, setQuickAvail] = useState(() => !Registry.hostedOnly());
   const [grantVisible, setGrantVisible] = useState(false);
   const [lastTestFailed, setLastTestFailed] = useState(false);
   // BEL-233 r3：**chat 槽**是否正在用免费额度。判据从 LearnGrant.active（任一路）
@@ -1600,6 +1602,12 @@ export default function SettingsView() {
   }
 
   async function setupQuickCard(session, say, opts) {
+    if (typeof Registry !== 'undefined' && Registry && Registry.hostedOnly && Registry.hostedOnly()) {
+      setQuickAvail(false);
+      detailRef.current = false;
+      setDetailState(false);
+      return;
+    }
     const forceQuick = !!(opts && opts.forceQuick);
     if (!$('quick-setup')) return;
     // **已经挂上的卡不重画。** paintNow 在每次写盘之后都会跑一遍（一键配好 → 写盘 → 重画
@@ -1895,7 +1903,7 @@ export default function SettingsView() {
   async function paintThaiGrok(cur) {
     const block = $('thai-grok-block');
     if (!block) return;
-    if (isChinaFlavor()) { block.hidden = true; return; }
+    if (isChinaFlavor() || Registry.hostedOnly()) { block.hidden = true; return; }
     block.hidden = false;
     if ($('thai-grok-enable')) $('thai-grok-enable').checked = cur.thaiGrokStt === true;
     thaiGrokKeyPresent = false;
@@ -2899,13 +2907,16 @@ export default function SettingsView() {
         quickRep,
         needsSetup,
       });
+      const engineRowLabel = Registry.hostedOnly()
+        ? t('opt_sec_engines_hosted', '翻译与额度')
+        : t('engine_keys_row', '引擎与密钥');
       if (wideRows) {
         rows.push(<SettingsRow key="engine" id="wide-engine-keys-row"
-          label={t('engine_keys_row', '引擎与密钥')} value={engineSummary.text}
+          label={engineRowLabel} value={engineSummary.text}
           tone={engineSummary.tone} onClick={openEngine} />);
       } else {
         rows.push(<SettingsRow key="engine" id="engine_keys_row"
-          label={t('engine_keys_row', '引擎与密钥')} value={engineSummary.text}
+          label={engineRowLabel} value={engineSummary.text}
           tone={engineSummary.tone} onClick={openEngine} />);
       }
       add('listen', t('listen_settings_title', '对话 · 实时听译'),
@@ -3031,6 +3042,7 @@ export default function SettingsView() {
     if (id === 'topup') { openIapSheet(); return; }
     if (id === 'refresh') { await refreshQuota(); return; }
     if (id === 'byo') {
+      if (Registry.hostedOnly()) { openIapSheet(); return; }
       // BEL-233 r3：先置界面意图，让一键卡在 rAF 滚动之前就挂上；取消时撤回。
       setKeyMode(true);
       const moved = await grantAction('byo', settingsModel.currentSession());
@@ -3045,8 +3057,10 @@ export default function SettingsView() {
       .replace('{why}', storeError || '')
     : '';
 
+  const hostedOnly = Registry.hostedOnly();
   const showGrantCard = grantVisible && !keyMode && (
     grantActive
+    || hostedOnly
     || (grantState && (grantState.status === 'unclaimed' || grantState.status === 'unavailable' || grantState.status === 'signed_out'))
     || (Registry.flavor() === 'china' && !!quotaCard)
   );
@@ -3113,6 +3127,7 @@ export default function SettingsView() {
                 balance={quotaBal}
                 busy={grantBusy.current}
                 flavor={Registry.flavor()}
+                hostedOnly={hostedOnly}
                 withDetailLink
                 onDetail={openEngine}
                 onRefresh={refreshQuota}
@@ -3612,9 +3627,11 @@ export default function SettingsView() {
             <button id="btn-tts-test" type="button"></button>
           </label>
           <p className="note" id="test-tts-note"></p>
-          <p className="note" id="tts-note">{t('app_set_tts_note', '语言未知的卡（例如在 Safari 里采集的 —— 那里没有语言检测）只用上面选定的朗读语音；不选则这类卡无法朗读。语音 API Key 与句子解析的密钥一样：只存这台设备、不随账号同步，本机明文保存。')}</p>
+          <p className="note" id="tts-note">{hostedOnly
+            ? t('app_set_tts_note_hosted', '语言未知的卡片将使用上面选定的朗读语音；默认使用苹果系统语音或本机离线神经语音，完全免费且音频不出设备。')
+            : t('app_set_tts_note', '语言未知的卡（例如在 Safari 里采集的 —— 那里没有语言检测）只用上面选定的朗读语音；不选则这类卡无法朗读。语音 API Key 与句子解析的密钥一样：只存这台设备、不随账号同步，本机明文保存。')}</p>
         </div>
-        <div className="sgroup" id="g-stt">
+        <div className="sgroup" id="g-stt" hidden={hostedOnly}>
           <h3 id="stt-title">{t('stt_engine', '转写引擎')}</h3>
           <div id="stt-core" ref={sttCoreRef} />
           <label className="field">
@@ -3650,9 +3667,9 @@ export default function SettingsView() {
 
       <div className="sec settings-pane" id="sec-engines" hidden={page !== 'sec-engines'}>
         <div className="sec-head sec-head--tabs">
-          <div className="sec-title"><h3>{t('opt_sec_engines', '引擎与密钥')}</h3></div>
+          <div className="sec-title"><h3>{hostedOnly ? t('opt_sec_engines_hosted', '翻译与额度') : t('opt_sec_engines', '引擎与密钥')}</h3></div>
           {/* 引擎子页自己的 segmented：宽窗与标题同行（与扩展一致），窄窗仅留 tab。 */}
-          <div className="mode-tabs" id="mode-tabs" role="tablist" hidden={!quickAvail}>
+          <div className="mode-tabs" id="mode-tabs" role="tablist" hidden={hostedOnly || !quickAvail}>
             <button id="mode-quick" type="button" role="tab" aria-selected={!detail}
               className={!detail ? '' : 'mode-tab-muted'}>
               {!wide && !detail ? '✓ ' : ''}{t('opt_mode_quick', '一键')}
@@ -3676,6 +3693,7 @@ export default function SettingsView() {
             balance={quotaBal}
             busy={grantBusy.current}
             flavor={Registry.flavor()}
+            hostedOnly={hostedOnly}
             withDetailLink={false}
             onRefresh={refreshQuota}
             onAction={handleGrantCardAction}
@@ -3716,9 +3734,9 @@ export default function SettingsView() {
         </section>
 
         {/* 永不同屏，但路必须有：详细档顶上一行指回快速档 */}
-        <p className="note adv-only" id="app-adv-hint" hidden={!detail}><button type="button" className="link" id="app-adv-hint-go">{t('opt_adv_hint', '一键配置在「一键」里 →')}</button></p>
+        <p className="note adv-only" id="app-adv-hint" hidden={hostedOnly || !detail}><button type="button" className="link" id="app-adv-hint-go">{t('opt_adv_hint', '一键配置在「一键」里 →')}</button></p>
 
-        <div className="sgroup adv-only" id="g-notes" hidden={!detail}>
+        <div className="sgroup adv-only" id="g-notes" hidden={hostedOnly || !detail}>
           <h3 id="notes-title">{t('app_set_notes_title', '翻译与句子解析')}</h3>
           <div id="notes-core" ref={notesCoreRef} />
           <label className="field adv-only" hidden={!detail}>
@@ -4043,7 +4061,8 @@ export default function SettingsView() {
               </details>
             );
           })()}
-          {/* 1.21.2 泰语 Grok BYOK（Pencil B-01/02/03）。china flavor 整块隐藏。 */}
+          {/* 1.21.2 泰语 Grok BYOK（Pencil B-01/02/03）。china flavor 与 BEL-519 App Store 托管模式整块不渲染。 */}
+          {!hostedOnly ? (
           <div id="thai-grok-block" hidden>
             <h4 id="thai-grok-title">{t('thai_grok_section', '泰语识别（Grok）')}</h4>
             <label className="check">
@@ -4068,6 +4087,7 @@ export default function SettingsView() {
             </p>
             <p className="note" id="thai-grok-local-note">{t('thai_grok_local_note', '密钥只存在本机')}</p>
           </div>
+          ) : null}
         </div>
       </div>
 

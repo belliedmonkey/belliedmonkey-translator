@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import acquireModalInert from '../shared/modal-inert.js';
+import Registry from '../lib/registry.js';
 import { IAP_PRODUCTS } from './iap-client.js';
 
 export default function IapSheet({
@@ -134,7 +135,9 @@ export default function IapSheet({
         </div>
 
         <p className="note iap-sheet-foot">
-          {t('iap_sheet_foot', '本机离线语音识别与朗读、免费翻译端点及高级自定义端点始终免费完整。')}
+          {(typeof Registry !== 'undefined' && Registry && Registry.hostedOnly && Registry.hostedOnly())
+            ? t('iap_sheet_foot_hosted', '本机离线语音识别与朗读始终免费，官方免费体验额度可先用后买。')
+            : t('iap_sheet_foot', '本机离线语音识别与朗读、免费翻译端点及高级自定义端点始终免费完整。')}
         </p>
       </div>
     </div>

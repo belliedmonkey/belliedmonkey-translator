@@ -5651,5 +5651,56 @@
   },
   "tts_pack_pokka_desc": {
     "message": "Voz neural Apache-2.0 em streaming apenas por CPU para 11 idiomas principais (chinês, inglês, japonês, português, árabe e mais), com reprodução em tela bloqueada."
+  },
+  "opt_sec_engines_hosted": {
+    "message": "Tradução e créditos"
+  },
+  "grant_privacy_hosted": {
+    "message": "Entre para receber créditos hospedados gratuitos para tradução, explicações de frases e voz na nuvem. As solicitações passam pelo nosso servidor até o provedor do modelo ({vendor}); nunca armazenamos nem registramos seu texto ou áudio, apenas o consumo total. Os créditos param ao acabar sem renovação automática, e pacotes avulsos opcionais estão disponíveis na App Store. Sair desativa os créditos neste dispositivo; excluir sua conta apaga os registros."
+  },
+  "grant_body_exhausted_hosted": {
+    "message": "Seus créditos hospedados acabaram. Recarregue com um pacote avulso pela App Store para continuar, sem renovação automática."
+  },
+  "grant_body_exhausted_hosted_ext": {
+    "message": "Seus créditos hospedados acabaram. Abra o app BelliedMonkey Translator e vá em Ajustes → Tradução e créditos para recarregar pela App Store."
+  },
+  "grant_err_exhausted_hosted": {
+    "message": "Seus créditos hospedados acabaram. Vá em Ajustes → Tradução e créditos para comprar um pacote avulso pela App Store."
+  },
+  "grant_err_unavailable_hosted": {
+    "message": "O saldo do serviço de créditos hospedados está temporariamente indisponível e sendo reposto. Tente novamente em breve."
+  },
+  "grant_err_misconfigured_hosted": {
+    "message": "O serviço de créditos hospedados está temporariamente indisponível. Registramos o problema — tente novamente mais tarde."
+  },
+  "doc_ocr_exhausted_hosted": {
+    "message": "Seus créditos hospedados acabaram. Recarregue pela App Store em Ajustes → Tradução e créditos para continuar."
+  },
+  "app_set_tts_note_hosted": {
+    "message": "Cartões com idioma desconhecido usam a voz selecionada acima. As vozes do sistema e offline são gratuitas e mantêm o áudio no seu dispositivo."
+  },
+  "ext_hosted_topup_hint": {
+    "message": "Precisa de mais créditos? Abra o app BelliedMonkey Translator em Ajustes → Tradução e créditos para comprar um pacote avulso pela App Store. Os créditos sincronizam entre dispositivos."
+  },
+  "ext_hosted_sync_btn": {
+    "message": "Sincronizar conta e créditos hospedados do app BelliedMonkey"
+  },
+  "iap_sheet_foot_hosted": {
+    "message": "O reconhecimento de voz e a leitura offline no dispositivo são sempre gratuitos, e créditos oficiais iniciais são incluídos ao entrar."
+  },
+  "popup_qs_desc_hosted": {
+    "message": "Entre para resgatar créditos oficiais gratuitos de IA e traduzir na hora. Recarregue quando precisar no app."
+  },
+  "popup_qs_desc_safari_hosted": {
+    "message": "Já entrou no app BelliedMonkey? Toque abaixo para sincronizar automaticamente seus créditos gratuitos de IA."
+  },
+  "ob_fork_title_hosted": {
+    "message": "Resgatar créditos gratuitos de IA"
+  },
+  "ob_fork_sub_hosted": {
+    "message": "Entre uma vez para começar a traduzir páginas da web e legendas de vídeo."
+  },
+  "ob_fork_grant_desc_hosted": {
+    "message": "Entre para receber créditos oficiais gratuitos — suficientes para centenas de parágrafos e legendas. Recarregue no app quando precisar."
   }
 }

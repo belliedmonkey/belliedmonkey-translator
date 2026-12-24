@@ -5652,5 +5652,56 @@
   },
   "tts_pack_pokka_desc": {
     "message": "Apache-2.0 純 CPU 串流多語離線神經語音，涵蓋中/英/日/韓及多門歐語/阿語，支援鎖屏續播。"
+  },
+  "opt_sec_engines_hosted": {
+    "message": "翻譯與額度"
+  },
+  "grant_privacy_hosted": {
+    "message": "登入即可獲得官方免費體驗額度，用於翻譯、句子解析與雲端語音。請求經由我們的伺服器轉發至模型提供方（{vendor}），不保存、不記錄任何原文、譯文或音訊，僅記錄消費計量；額度用完即停，不會自動扣費，可按需透過 App Store 購買一次性加油包續充。登出時本機額度停用；刪除帳號將同步清除額度記錄。"
+  },
+  "grant_body_exhausted_hosted": {
+    "message": "託管額度已用完。透過 App Store 購買一次性加油包即可繼續使用，永不自動續訂。"
+  },
+  "grant_body_exhausted_hosted_ext": {
+    "message": "託管額度已用完。請打開大肚猴翻譯 App，前往「設定 → 翻譯與額度」透過 App Store 購買一次性加油包續充。"
+  },
+  "grant_err_exhausted_hosted": {
+    "message": "託管額度已用完。請前往「設定 → 翻譯與額度」透過 App Store 購買一次性加油包續充。"
+  },
+  "grant_err_unavailable_hosted": {
+    "message": "託管額度服務暫時繁忙，正在補充中，請稍後再試。"
+  },
+  "grant_err_misconfigured_hosted": {
+    "message": "託管額度服務暫時無法使用，我們已記錄此問題，請稍後再試。"
+  },
+  "doc_ocr_exhausted_hosted": {
+    "message": "託管額度已用完，請前往「設定 → 翻譯與額度」透過 App Store 續充後繼續辨識圖片與翻譯。"
+  },
+  "app_set_tts_note_hosted": {
+    "message": "語言未知的卡片將使用上方選定的朗讀語音；預設使用 Apple 系統語音或本機離線神經語音，完全免費且音訊不離開裝置。"
+  },
+  "ext_hosted_topup_hint": {
+    "message": "需要更多額度？請打開大肚猴翻譯 App，在「設定 → 翻譯與額度」中透過 App Store 購買一次性加油包，額度將自動跨裝置同步。"
+  },
+  "ext_hosted_sync_btn": {
+    "message": "從大肚猴 App 同步已登入帳號與託管額度"
+  },
+  "iap_sheet_foot_hosted": {
+    "message": "本機離線語音辨識與朗讀始終免費，官方免費體驗額度可先用後買。"
+  },
+  "popup_qs_desc_hosted": {
+    "message": "登入即可領取官方免費 AI 額度，開箱即譯，額度用完可在 App 內按需續充。"
+  },
+  "popup_qs_desc_safari_hosted": {
+    "message": "已在大肚猴 App 登入？點下方自動同步免費 AI 額度，無需二次登入。"
+  },
+  "ob_fork_title_hosted": {
+    "message": "領取免費 AI 額度"
+  },
+  "ob_fork_sub_hosted": {
+    "message": "登入後即可開始翻譯網頁與影片字幕。"
+  },
+  "ob_fork_grant_desc_hosted": {
+    "message": "登入即可領取官方免費額度，夠日常讀幾百段網頁和字幕，用完後可在 App 內按需續充。"
   }
 }

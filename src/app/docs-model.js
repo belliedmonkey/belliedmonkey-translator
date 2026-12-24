@@ -129,6 +129,7 @@ function ensureView() {
   view = DocView.mount($('app-docs-root'), {
     t, pickFile, readSettings, saveExport,
     hostKind: 'app',
+    hostedOnly: Registry.hostedOnly(),
     analyzePageLayout,
     exportDrawer: DocExportDrawer,
     blobToDataUrl: (file, maxPx) => DocReader.openImage(file, maxPx).then((r) => r.imageOf(1)),
@@ -165,7 +166,12 @@ function ensureView() {
     },
     confirm: (msg) => LearnDialog.confirm(msg, { danger: true }),
     // 「去设置」：先离开文档页（openSettings 只收首页），再落到 App 设置页对应的控件。
-    openSettings: (hash) => { leave(); if (opts.openSettings) opts.openSettings(hash === '#quick' ? 'quick-setup-card' : 'notes-provider'); },
+    openSettings: (hash) => {
+      leave();
+      if (opts.openSettings) {
+        opts.openSettings(Registry.hostedOnly() ? 'grant-card' : (hash === '#quick' ? 'quick-setup-card' : 'notes-provider'));
+      }
+    },
     track: (name, props) => { try { if (typeof MTTelemetry !== 'undefined') MTTelemetry.track(name, props); } catch (_) {} },
   });
   return view;

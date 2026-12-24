@@ -49,17 +49,29 @@ function readFlavor() {
   return kv ? kv.split('=')[1] : 'global';
 }
 const FLAVOR = readFlavor() === 'china' ? 'china' : 'global';
+// BEL-519: App Store international strict 3.1.1 hosted-only channel (`--appstore`).
+// Covers iOS + MAS macOS host App AND embedded Safari extension (`dist-appstore/` +
+// `dist-app-appstore/`): removes all third-party API key engines, Google free translate,
+// cloud TTS/STT keys, and xAI Grok STT; retains on-device ASR/TTS + official hosted
+// free credit + Apple StoreKit 2 consumable top-ups.
+const APPSTORE = argv.includes('--appstore');
+if (APPSTORE && (FLAVOR === 'china' || TARGET === 'firefox')) {
+  err('--appstore is only valid for global App Store builds (iOS + MAS macOS), not china or firefox');
+  process.exit(1);
+}
 
 const ROOT = __dirname;
 const SRC = path.join(ROOT, 'extension');
 const DIST = path.join(ROOT,
-  TARGET === 'firefox' ? 'dist-firefox' : (FLAVOR === 'china' ? 'dist-china' : 'dist'));
+  TARGET === 'firefox' ? 'dist-firefox'
+    : (FLAVOR === 'china' ? 'dist-china' : (APPSTORE ? 'dist-appstore' : 'dist')));
 const ZIP = path.join(ROOT,
   TARGET === 'firefox' ? 'belliedmonkeytranslator-firefox.xpi'
     : (FLAVOR === 'china' ? 'belliedmonkeytranslator-china.zip' : 'belliedmonkeytranslator.zip'));
 // The host-app bundle is a second emission path (BEL-197). Its directory name is
 // needed by the BEL-259 marker writer as well as by the app-bundle block below.
-const APP_OUT_NAME = FLAVOR === 'china' ? 'dist-app-china' : 'dist-app';
+const APP_OUT_NAME = FLAVOR === 'china' ? 'dist-app-china'
+  : (APPSTORE ? 'dist-app-appstore' : 'dist-app');
 
 // BEL-172 (P0 scrub): backend host / anon key are build-time values. The source carries
 // inert placeholders; this installs the injected config into the require cache so every
@@ -235,15 +247,18 @@ function rewriteDefaultProvider(text, what, providerId) {
 
 // 门禁:两个 flavor 都查。**一个 flavor 的默认值指向它自己注册表里没有的引擎,是错误**,
 // 而这种错误在构建期完全看得见——上面那个 bug 出货了才被真机发现,不该再有第二次。
-function defaultProviderGate(dir, label, flavor) {
+function defaultProviderGate(dir, label, flavor, opts) {
+  const hostedOnly = !!(opts && opts.hostedOnly);
   const bg = fs.readFileSync(path.join(dir, 'background.js'), 'utf8');
   const m = /provider:\s*'([a-z_]+)'/.exec(bg);
   if (!m) { err(`${label}: 在 background.js 里找不到默认 provider`); return; }
   const want = m[1];
   const reg = require('./build/providers.config.js');
-  const ids = reg.filter((p) => p.flavors.includes(flavor)).map((p) => p.id);
+  const ids = reg
+    .filter((p) => p.flavors.includes(flavor) && (!hostedOnly || p.grantOnly === true))
+    .map((p) => p.id);
   if (!ids.includes(want)) {
-    err(`${label}: 默认引擎 '${want}' 不在 ${flavor} 注册表里(${ids.join(', ')})`
+    err(`${label}: 默认引擎 '${want}' 不在 ${flavor}${hostedOnly ? ' (appstore)' : ''} 注册表里(${ids.join(', ')})`
       + ' —— 运行时会静默落到 translateGoogle');
   }
 }
@@ -327,11 +342,12 @@ function pickFlavor(flavor) {
   return (v) => (v && typeof v === 'object' && !Array.isArray(v)) ? (v[flavor] ?? null) : (v ?? null);
 }
 
-function generateProviders(dir, flavor) {
+function generateProviders(dir, flavor, opts) {
+  const hostedOnly = !!(opts && opts.hostedOnly);
   const CONFIG = require('./build/providers.config.js');
   const pick = pickFlavor(flavor);
   const providers = CONFIG
-    .filter((p) => p.flavors.includes(flavor))
+    .filter((p) => p.flavors.includes(flavor) && (!hostedOnly || p.grantOnly === true))
     .map((p) => ({
       id: p.id, type: p.type, label: pick(p.label), labelKey: p.labelKey || null,
       defaultEndpoint: pick(p.defaultEndpoint), placeholder: p.placeholder || null,
@@ -346,7 +362,7 @@ function generateProviders(dir, flavor) {
       // 配不成功的选项。生成器漏掉这个字段的话，运行时那道判断永远读到 undefined。
       grantOnly: !!p.grantOnly,
       // 「去哪儿申请这把 key」。按 flavor 取，同 defaultEndpoint / label。
-      keyUrl: pick(p.keyUrl) || null,
+      keyUrl: hostedOnly ? null : (pick(p.keyUrl) || null),
       // 识图能力（§9.7）：true / false / { global, china } / 缺省=未知。缺省时不发这个键。
       ...(p.vision === undefined ? {} : { vision: !!pick(p.vision) }),
       // 一键卡是否列出这个平台（1.23.4，BEL-236）。缺省 true；只有显式 false 才发键，
@@ -376,7 +392,7 @@ function generateProviders(dir, flavor) {
   //     which is exactly the distinction this table exists to carry. JSON.stringify
   //     drops `undefined` keys, which is precisely the encoding we want.
   const PARAMS = require('./build/model-params.config.js');
-  const params = PARAMS
+  const params = hostedOnly ? [] : PARAMS
     .filter((e) => e.flavors.includes(flavor))
     .map((e) => ({
       id: e.id,
@@ -481,6 +497,7 @@ function generateProviders(dir, flavor) {
     },
   };
   let body = `window.MT_GRANT = ${JSON.stringify(grantCfg)};\n`
+    + `window.MT_HOSTED_ONLY = ${JSON.stringify(hostedOnly)};\n`
     + `window.MT_FLAVOR = ${JSON.stringify(flavor)};\n`
     + `window.MT_VERSION = ${JSON.stringify(require('./package.json').version)};\n`
     + `window.MT_TELEMETRY = ${JSON.stringify(telemetry)};\n`
@@ -497,8 +514,10 @@ function generateProviders(dir, flavor) {
   // 只发 host，不发平台名/模型/理由：排序只需要 host，多发的每一个字段都是一块
   // 会漂的副本，也是中国包里多一分品牌词面。
   const recHosts = [];
-  for (const r of require('./build/recommend.config.js').PICKS) {
-    if (r.host && recHosts.indexOf(r.host) < 0) recHosts.push(r.host);
+  if (!hostedOnly) {
+    for (const r of require('./build/recommend.config.js').PICKS) {
+      if (r.host && recHosts.indexOf(r.host) < 0) recHosts.push(r.host);
+    }
   }
   body += `window.MT_RECOMMENDED_HOSTS = ${JSON.stringify(recHosts)};\n`;
   fs.writeFileSync(path.join(dir, 'content', 'providers.gen.js'), banner + body);
@@ -791,10 +810,14 @@ function complianceGateChina(dir, label) {
 // and same rules as generateProviders() above — a second capability, a second
 // registry, never a hardcoded list at a call site.
 
-function generateTts(dir, flavor) {
+function generateTts(dir, flavor, opts) {
+  const hostedOnly = !!(opts && opts.hostedOnly);
   const CONFIG = require('./build/tts.config.js');
   const pick = pickFlavor(flavor);
-  const engines = CONFIG.filter((e) => e.flavors.includes(flavor)).map((e) => ({
+  const engines = CONFIG
+    .filter((e) => e.flavors.includes(flavor)
+      && (!hostedOnly || e.grantOnly === true || (!e.needsKey && !e.supportsKey && !e.requiresEndpoint)))
+    .map((e) => ({
     id: e.id, type: e.type, label: pick(e.label), labelKey: e.labelKey || null,
     grantOnly: !!e.grantOnly,                    // §8.10，同 providers 那一份的理由
     defaultEndpoint: pick(e.defaultEndpoint), placeholder: e.placeholder || null,
@@ -816,10 +839,13 @@ function generateTts(dir, flavor) {
 // (learning-design §9.4). Same shape and rules as generateTts() above — a third
 // capability, a third registry, never a hardcoded list at a call site.
 
-function generateStt(dir, flavor) {
+function generateStt(dir, flavor, opts) {
+  const hostedOnly = !!(opts && opts.hostedOnly);
   const CONFIG = require('./build/stt.config.js');
   const pick = pickFlavor(flavor);
-  const engines = CONFIG.filter((e) => e.flavors.includes(flavor)).map((e) => ({
+  const engines = CONFIG
+    .filter((e) => e.flavors.includes(flavor) && (!hostedOnly || e.grantOnly === true))
+    .map((e) => ({
     id: e.id, type: e.type, label: pick(e.label), labelKey: e.labelKey || null,
     grantOnly: !!e.grantOnly,                    // §8.10，同 providers 那一份的理由
     defaultEndpoint: pick(e.defaultEndpoint), placeholder: e.placeholder || null,
@@ -1516,6 +1542,16 @@ if (FLAVOR === 'china') {
   log('China flavor: default provider google → deepseek');
 }
 
+if (APPSTORE) {
+  generateProviders(DIST, 'global', { hostedOnly: true });
+  generateTts(DIST, 'global', { hostedOnly: true });
+  generateStt(DIST, 'global', { hostedOnly: true });
+  const bgPath = path.join(DIST, 'background.js');
+  fs.writeFileSync(bgPath, rewriteDefaultProvider(
+    fs.readFileSync(bgPath, 'utf8'), 'dist-appstore/background.js', 'grant'));
+  log('App Store hosted-only: providers=[grant], tts=[browser,device,grant_speech], stt=[grant_stt], default provider google → grant');
+}
+
 // ─── UI bundles（React，domain-design §10）──────────────────────────────────
 // 产物覆盖 DIST 内同名文件，随后的每一道门禁扫的都是 bundle 之后的出货目录。
 // 清单（build/ui-entries.config.js）为空时这里是严格 no-op —— 连 esbuild 都不 require。
@@ -1533,7 +1569,7 @@ if (FLAVOR === 'china') {
 }
 
 // 默认引擎门禁——放在 flavor 覆写之后,查的是**出货目录**里的那份。
-defaultProviderGate(DIST, path.basename(DIST), FLAVOR);
+defaultProviderGate(DIST, path.basename(DIST), FLAVOR, { hostedOnly: APPSTORE });
 defaultLocaleGate(DIST, path.basename(DIST), TARGET === 'firefox' ? 'global' : FLAVOR);
 
 // Firefox-specific patches
@@ -1618,6 +1654,8 @@ validateManifest(DIST, isFirefox);
 // 2026-12-21 再钉 5370913（BEL-471 v2 Phase 1/2 端侧分层朗读 + BEL-474 B+ 端侧说话人分离与自声抑制 47 条 13 语 i18n 键）：
 //   5153445 → 5370913（保留 150KB BUDGET，未改 BUDGET）：0 字节新增网页 content_scripts 逻辑（UI 全在 App 设置/听译面），
 //   全部增量为 i18n-messages.js × 2 块正当多语文案累计，显式重钉 PIN。
+// 2026-12-24 再钉 5532897（BEL-519 国际版 App Store 3.1.1 严格合规托管模式：17 条 13 语 hosted-only 专属文案键
+//   进 extension/content/i18n-messages.js × 2 块 + translation-api.js 2 行 MT_HOSTED_ONLY 守卫，保留 150KB BUDGET）。
 function contentSyncBytesGate(distDir) {
   const manifest = JSON.parse(fs.readFileSync(path.join(distDir, "manifest.json"), "utf8"));
   let total = 0;
@@ -1631,7 +1669,7 @@ function contentSyncBytesGate(distDir) {
       total += fs.statSync(p).size;
     }
   }
-  const PIN = 5370913;
+  const PIN = 5532897;
   const BUDGET = 150 * 1024;
   if (total > PIN + BUDGET) {
     throw new Error(`contentSyncBytesGate: 同步注入面 ${total} 字节 > 基线 ${PIN}+150KB。` +
@@ -1698,9 +1736,12 @@ nameLengthGate(DIST);
   // concatenates it as-is.
   // 中国版从 dist-china/ 取生成物（那里才是 flavor 过滤后的注册表）。
   buildAppBundle(path.join(ROOT, APP_OUT), log,
-    FLAVOR === 'china' ? { genRoot: DIST, limitProviders,
+    FLAVOR === 'china' ? { genRoot: DIST, flavor: 'china', omitGrokStt: true, limitProviders,
       rewriteHostLiterals: true, sentryFlavor: 'china',
-      switchBackend: chinaBackendReady() ? (text, what) => switchBackend(text, what, chinaBackend()) : null } : { sentryFlavor: 'global' });
+      switchBackend: chinaBackendReady() ? (text, what) => switchBackend(text, what, chinaBackend()) : null }
+      : (APPSTORE
+        ? { genRoot: DIST, flavor: 'global', omitGrokStt: true, sentryFlavor: 'global' }
+        : { flavor: 'global', sentryFlavor: 'global' }));
   // BEL-259: mark the host-app tree as soon as it exists (preview / E2E builds
   // must not leave an unmarked dist-app* behind if a later gate fails).
   if (SKIP_ZIP) fs.writeFileSync(path.join(ROOT, APP_OUT, '.not-shippable'), SKIP_ZIP + '\n');
@@ -1722,10 +1763,57 @@ nameLengthGate(DIST);
   // 中国版从 dist-china/ 取生成物。它也要过下面那两道门 —— 同一份传输代码，
   // 品牌词与合规判据一个都不能少（AGENTS 规则 10）。
   const { buildExtBundle } = require("./build/ext-bundle.js");
-  buildExtBundle(path.join(ROOT, APP_OUT), log, FLAVOR === "china" ? { genRoot: DIST } : {});
+  buildExtBundle(path.join(ROOT, APP_OUT), log,
+    FLAVOR === 'china' ? { genRoot: DIST }
+      : (APPSTORE ? { genRoot: DIST, hostedOnly: true } : {}));
   legacyBrandGate(path.join(ROOT, APP_OUT), APP_OUT, [path.join(ROOT, "app")]
     .concat(fs.existsSync(path.join(ROOT, 'src')) ? [path.join(ROOT, 'src')] : []));
   if (FLAVOR === 'china') complianceGateChina(path.join(ROOT, APP_OUT), APP_OUT);
+  if (APPSTORE) {
+    // BEL-519: App Store international strict 3.1.1 gate — verify zero third-party API key engines,
+    // zero Google free translate, and zero Grok STT leaked into dist-appstore or dist-app-appstore.
+    const vm = require('vm');
+    const checkReg = (filePath, label) => {
+      const ctx = { window: {} };
+      vm.runInNewContext(fs.readFileSync(filePath, 'utf8'), ctx);
+      const w = ctx.window;
+      if (w.MT_HOSTED_ONLY !== true) { err(`${label}: MT_HOSTED_ONLY must be true`); process.exit(1); }
+      const pIds = (w.MT_PROVIDERS || []).map((p) => p.id);
+      if (JSON.stringify(pIds) !== JSON.stringify(['grant'])) {
+        err(`${label}: MT_PROVIDERS must be ["grant"], got ${JSON.stringify(pIds)}`); process.exit(1);
+      }
+      if ((w.MT_PROVIDERS || []).some((p) => p.keyUrl)) {
+        err(`${label}: MT_PROVIDERS must not carry any keyUrl`); process.exit(1);
+      }
+      if ((w.MT_RECOMMENDED_HOSTS || []).length !== 0) {
+        err(`${label}: MT_RECOMMENDED_HOSTS must be empty`); process.exit(1);
+      }
+      if ((w.MT_MODEL_PARAMS || []).length !== 0) {
+        err(`${label}: MT_MODEL_PARAMS must be empty`); process.exit(1);
+      }
+    };
+    checkReg(path.join(DIST, 'content', 'providers.gen.js'), 'dist-appstore/providers.gen.js');
+    const ttsCtx = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(DIST, 'content', 'tts.gen.js'), 'utf8'), ttsCtx);
+    const ttsIds = (ttsCtx.window.MT_TTS_ENGINES || []).map((e) => e.id);
+    if (JSON.stringify(ttsIds) !== JSON.stringify(['browser', 'device', 'grant_speech'])) {
+      err(`dist-appstore/tts.gen.js: unexpected engines ${JSON.stringify(ttsIds)}`); process.exit(1);
+    }
+    const sttCtx = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(DIST, 'content', 'stt.gen.js'), 'utf8'), sttCtx);
+    const sttIds = (sttCtx.window.MT_STT_ENGINES || []).map((e) => e.id);
+    if (JSON.stringify(sttIds) !== JSON.stringify(['grant_stt'])) {
+      err(`dist-appstore/stt.gen.js: unexpected engines ${JSON.stringify(sttIds)}`); process.exit(1);
+    }
+    const appScript = fs.readFileSync(path.join(ROOT, APP_OUT, 'Script.js'), 'utf8');
+    if (!appScript.includes('window.MT_HOSTED_ONLY = true;')) {
+      err(`${APP_OUT}/Script.js missing MT_HOSTED_ONLY = true`); process.exit(1);
+    }
+    if (/api\.x\.ai|grok-stt-start|platform\.openai\.com\/api-keys|openrouter\.ai\/keys/i.test(appScript)) {
+      err(`${APP_OUT}/Script.js leaked forbidden 3.1.1 third-party key/Grok reference`); process.exit(1);
+    }
+    log(`App Store strict 3.1.1 hosted-only gate OK (${path.basename(DIST)} + ${APP_OUT})`);
+  }
 }
 
 // ─── 系统下限的解析期语法门（build/os-floor.config.js）────────────────────
@@ -1772,8 +1860,10 @@ if (SKIP_ZIP) {
   }
 }
 
-// Zip (Firefox .xpi is just a zip)
-if (SKIP_ZIP) {
+// Zip (Firefox .xpi is just a zip; --appstore is for Safari Xcode only, no Chrome zip)
+if (APPSTORE) {
+  log(`${path.basename(DIST)}/ + ${APP_OUT_NAME}/ ready for App Store Safari Xcode build.`);
+} else if (SKIP_ZIP) {
   log(`\x1b[33mNOT packaged — ${SKIP_ZIP}.\x1b[0m`);
   log(`${path.basename(DIST)}/ is loadable unpacked for testing only.`);
 } else try {

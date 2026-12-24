@@ -64,11 +64,19 @@ if [ "$FLAVOR" = "china" ]; then
   DIST="$(pwd)/dist-china"
   BUILD_CMD="node build.js --flavor china"
   PROJ_BASE="$(pwd)/safari-project-china"
-else
+elif [ "${MT_DIRECT_MACOS:-}" = "1" ]; then
   APP_NAME="BelliedMonkey Translator"
   BUNDLE_ID="com.belliedmonkeytranslator"
   DIST="$(pwd)/dist"
   BUILD_CMD="node build.js"
+  PROJ_BASE="$(pwd)/safari-project"
+else
+  # BEL-519: International App Store builds (iOS + MAS macOS) use the strict 3.1.1
+  # hosted-only build (dist-appstore/ + dist-app-appstore/) for both host App and Safari extension.
+  APP_NAME="BelliedMonkey Translator"
+  BUNDLE_ID="com.belliedmonkeytranslator"
+  DIST="$(pwd)/dist-appstore"
+  BUILD_CMD="node build.js --appstore"
   PROJ_BASE="$(pwd)/safari-project"
 fi
 

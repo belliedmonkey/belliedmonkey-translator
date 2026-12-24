@@ -39,6 +39,9 @@ const Registry = (() => {
   // 构建期 flavor 名。原样透传不兜底：onboard 把它喂给 renderGrant，与旧版传
   // window.MT_FLAVOR 的 undefined 语义逐字相同（grant.js 自己决定 undefined 走哪张卡）。
   const flavor = () => get('MT_FLAVOR');
+  // BEL-519: 国际版 App Store 严格 3.1.1 托管模式（由 `node build.js --appstore` 编译期写入）。
+  // true 时：仅官方免费额度 + Apple IAP 加油包 + 本机端侧 ASR/TTS；零第三方 API Key、零 Google 翻译。
+  const hostedOnly = () => get('MT_HOSTED_ONLY') === true;
   // 遥测开关。两个 flavor 在 MT_TELEMETRY 有 URL 时都亮（BEL-135）；null 才藏。
   // !! 归一 —— src/ 的字符串字面量过不了 src-boundaries 的 MT_ 门，收口在这里。
   const telemetryEnabled = () => !!get('MT_TELEMETRY');
@@ -56,7 +59,7 @@ const Registry = (() => {
   const host = () => get('MT_HOST') || '';
 
   return { get, providers, palette, langs, messages, modelParams, version,
-    grant, sttEngines, ttsEngines, backend, flavor, telemetryEnabled, telemetrySpec,
+    grant, sttEngines, ttsEngines, backend, flavor, hostedOnly, telemetryEnabled, telemetrySpec,
     telemetryPrivacyUrl, recommendedHosts, defaultTargetLang, host };
 })();
 

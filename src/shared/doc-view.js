@@ -564,7 +564,7 @@ const DocView = (() => {
         gotoPage(n);
       });
       acts.append(goBtn);
-      if (deps.openSettings) {
+      if (deps.openSettings && !deps.hostedOnly) {
         const byokBtn = el('button', 'secondary', t('doc_vision_use_byok', '改用自带 API Key'));
         byokBtn.id = 'docv-vision-byok'; byokBtn.type = 'button';
         byokBtn.addEventListener('click', () => deps.openSettings('#quick'));
@@ -636,7 +636,11 @@ const DocView = (() => {
           } catch (e) {
             if (epoch !== state.epoch) return null;
             if (!isPrefetch) {
-              if (e && (e.status === 402 || e.code === 'credit_exhausted')) pageMessage(t('doc_ocr_exhausted', '免费额度已用完，填入自己的 API Key 即可继续识图与翻译。'), true, '#quick');
+              if (e && (e.status === 402 || e.code === 'credit_exhausted')) {
+                pageMessage(deps.hostedOnly
+                  ? t('doc_ocr_exhausted_hosted', '托管额度已用完，请前往「设置 → 翻译与额度」通过 App Store 续充后继续识图与翻译。')
+                  : t('doc_ocr_exhausted', '免费额度已用完，填入自己的 API Key 即可继续识图与翻译。'), true, '#quick');
+              }
               else if (e && e.status === 429) pageMessage(t('doc_ocr_busy', '识图请求太频繁，请稍等片刻再翻回本页重试。'), true);
               else if (e && e.code === 'vision_unsupported') pageMessage(t('doc_no_vision', '当前引擎不支持识别图片 · 去设置换模型'), true, '#engine');
               else pageMessage(t('doc_ocr_failed', '识别失败：') + ((e && e.message) || ''), true);

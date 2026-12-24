@@ -389,8 +389,13 @@ export function cardFor(status, opts) {
   // 远好过少说一件事。
   const sp0 = spec() || {};
   const vend = sp0.vendorLabel || sp0.vendor || '';
+  const hostedOnly = o.hostedOnly !== undefined ? !!o.hostedOnly : Registry.hostedOnly();
+  const isExtHost = o.surface === 'ext' || Registry.host() !== 'app';
   const priv = vend
-    ? t('grant_privacy', '免费额度（可选）。登录并领取后，你可以用我们出的 0.2 美元额度翻译、朗读、转写。这条路上，你的文本会经过我们的服务器转发到模型提供方（{vendor}），我们不保存、不记录内容，只记录每次花了多少；额度用完即停，不会自动收费。自带 key 的路径不变：文本仍从你的浏览器直接发往提供方，我们看不到。退出登录时额度在这台设备上停用；删除账号会一并删除额度记录。').replace('{vendor}', vend)
+    ? (hostedOnly
+      ? t('grant_privacy_hosted', '登录即可获得官方免费体验额度，用于翻译、句子解析与云端语音。请求经我们的服务器转发至模型提供方（{vendor}），不保存、不记录任何原文、译文或音频，仅记录消费计量；额度用完即停，不会自动扣费，可按需通过 App Store 购买一次性加油包续充。退出登录时本机额度停用；删除账号将同步清除额度记录。')
+      : t('grant_privacy', '免费额度（可选）。登录并领取后，你可以用我们出的 0.2 美元额度翻译、朗读、转写。这条路上，你的文本会经过我们的服务器转发到模型提供方（{vendor}），我们不保存、不记录内容，只记录每次花了多少；额度用完即停，不会自动收费。自带 key 的路径不变：文本仍从你的浏览器直接发往提供方，我们看不到。退出登录时额度在这台设备上停用；删除账号会一并删除额度记录。')
+    ).replace('{vendor}', vend)
     : '';
 
   const base = { title: t('grant_title', '免费额度'), action: null, links: [], progress: null, note: '' };
@@ -423,34 +428,42 @@ export function cardFor(status, opts) {
     case 'active':
     case 'low':
       return Object.assign({}, base, {
-        body: status === 'low'
-          ? t('grant_body_low', '免费额度快用完了。用完之后可以填一把自己的 key 继续。')
-          : t('grant_body_active', '免费额度正在用。用完之后可以填一把自己的 key 继续。'),
+        body: hostedOnly
+          ? priv
+          : (status === 'low'
+            ? t('grant_body_low', '免费额度快用完了。用完之后可以填一把自己的 key 继续。')
+            : t('grant_body_active', '免费额度正在用。用完之后可以填一把自己的 key 继续。')),
         // 数字与对话 / 字幕的额度条同源、同口径：spent / limit。
         // left 只留给进度条的宽度，不再参与文案。
         progress: left == null ? null : {
           left, limit, spent: Number(o.balance.spentUsd || 0),
           text: spentText(o.balance, { t, now: o.now }) || (money(left) + ' / ' + money(limit)),
         },
-        links: [byo],
+        links: hostedOnly ? [] : [byo],
       });
     case 'exhausted':
       return Object.assign({}, base, {
-        body: t('grant_body_exhausted', '免费额度已经用完了。填一把自己的 key 就能继续 —— 一把通吃翻译、朗读、转写。'),
+        body: hostedOnly
+          ? (isExtHost
+            ? t('grant_body_exhausted_hosted_ext', '托管额度已用完。请打开大肚猴翻译 App，前往「设置 → 翻译与额度」通过 App Store 购买一次性加油包续充。')
+            : t('grant_body_exhausted_hosted', '托管额度已用完。通过 App Store 购买一次性加油包即可继续使用，永不自动续费。'))
+          : t('grant_body_exhausted', '免费额度已经用完了。填一把自己的 key 就能继续 —— 一把通吃翻译、朗读、转写。'),
         progress: {
           left: 0, limit, spent: Number((o.balance && o.balance.spentUsd) || limit),
           text: spentText(o.balance, { t, now: o.now }) || (money(limit) + ' / ' + money(limit)),
         },
         // BEL-355（2026-12-12 选项 1 裁定）：彻底移除误导性的「重新领取」按钮与解释句，
-        // 换号/重登已由 BEL-230/BEL-354 自动清理并领取；用尽态只留两个真实出口。
-        links: [byo, community],
+        // 换号/重登已由 BEL-230/BEL-354 自动清理并领取；BEL-519 托管模式移除 byo 出口。
+        links: hostedOnly ? [community] : [byo, community],
       });
     case 'unavailable':
       // **头一句先说不是你的问题。** 不说的话，用户会去查自己的账户 —— 查一晚上也
       // 查不出来，因为那边根本没有问题。
       return Object.assign({}, base, {
-        body: t('grant_body_unavailable', '不是你用完了 —— 是我们这边的免费额度池空了，正在补。先用自己的 key，或者稍后再来。'),
-        links: [byo, community],
+        body: hostedOnly
+          ? t('grant_err_unavailable_hosted', '托管额度服务暂时繁忙，正在补充中，请稍后再试。')
+          : t('grant_body_unavailable', '不是你用完了 —— 是我们这边的免费额度池空了，正在补。先用自己的 key，或者稍后再来。'),
+        links: hostedOnly ? [community] : [byo, community],
       });
     case 'replaced':
       return Object.assign({}, base, {
@@ -560,20 +573,25 @@ export function classifyGrantFailure(err) {
   return { code, status, reason, poolEmpty, transient, retryable: transient };
 }
 
-export function grantFailureView(err, tFn) {
+export function grantFailureView(err, tFn, opts) {
   const t = typeof tFn === 'function' ? tFn : ((k, fb) => fb);
+  const hostedOnly = (opts && opts.hostedOnly !== undefined) ? !!opts.hostedOnly : Registry.hostedOnly();
   const f = classifyGrantFailure(err);
   const code = f.code;
   let copy;
   if (f.poolEmpty) {
-    copy = t('grant_err_unavailable', '不是你用完了 —— 是我们这边的免费额度池空了，正在补。先用自己的 key，或者稍后再来。');
+    copy = hostedOnly
+      ? t('grant_err_unavailable_hosted', '托管额度服务暂时繁忙，正在补充中，请稍后再试。')
+      : t('grant_err_unavailable', '不是你用完了 —— 是我们这边的免费额度池空了，正在补。先用自己的 key，或者稍后再来。');
   } else if (f.reason === 'network' || (f.reason === 'server' && f.status >= 500)) {
     copy = t('app_offline', '连不上服务器，检查网络后重试。');
   } else if (f.reason === 'revoked') {
     copy = t('grant_err_revoked', '这份免费额度已经停用了（退出登录或删除账号会停用它）。重新登录同一个账号就会回来，余额不变。');
   } else if (code === 'grant_misconfigured' || code === 'misconfigured'
       || (code === 'grant_unavailable' && f.status === 0)) {
-    copy = t('grant_err_misconfigured', '免费额度这条路我们这边配错了，已经记下。这不是你的问题；先用自己的 key。');
+    copy = hostedOnly
+      ? t('grant_err_misconfigured_hosted', '托管额度服务暂时不可用，我们已记录此问题，请稍后再试。')
+      : t('grant_err_misconfigured', '免费额度这条路我们这边配错了，已经记下。这不是你的问题；先用自己的 key。');
   } else if (code === 'grant_invalid' || code === 'invalid') {
     copy = t('grant_err_invalid', '这份免费额度认不出来了。到设置里重新领一次。');
   } else if (f.reason === 'busy') {
