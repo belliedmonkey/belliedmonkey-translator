@@ -18,6 +18,7 @@ import Registry from '../lib/registry.js';
 import {
   subscriptionProductsFor,
   boostProductsFor,
+  formatMonthlyEquiv,
 } from './iap-client.js';
 
 function legalHostFor(flavor) {
@@ -186,7 +187,10 @@ export default function IapSheet({
                   ? t('iap_sub_yearly_title', '畅享年卡')
                   : t('iap_sub_monthly_title', '畅享月卡');
                 const subNote = isYearly
-                  ? t('iap_sub_yearly_equiv', '折合 {price}/月').replace('{price}', p.perMonthEquiv)
+                  ? t('iap_sub_yearly_equiv', '折合 {price}/月').replace(
+                      '{price}',
+                      formatMonthlyEquiv(priceOf(p), p.perMonthEquiv)
+                    )
                   : t('iap_sub_monthly_note', '按月续订 · 随时取消');
                 return (
                   <button
