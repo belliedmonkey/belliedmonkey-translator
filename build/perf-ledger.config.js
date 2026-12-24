@@ -611,7 +611,26 @@ module.exports = [
     host: 'dashscope.aliyuncs.com', model: 'qwen-audio-3.0-asr-flash', date: '2026-08-30',
     baseline: { ms: 351, thinkTokens: null, outChars: 17, finish: 'stop' },
     verdict: 'reachable',
-    why: '转写可达性（真 Chrome 扩展页）：351–488ms，wav 与 m4a 都逐字转对。走 transcribe-dashscope 形状（JSON + base64 data URI）。**参数层面没扫过**。',
+    why: '转写可达性（真 Chrome 扩展页）：351–488ms，wav 与 m4a 都逐字转对。走 transcribe-dashscope 形状（JSON + base64 data URI）。2026-12-24（BEL-532）对照实测 FLEURS 8 条均误 4.05% / 1736ms，且无视 inline system 术语表；默认已升级为 qwen-audio-3.1-asr-flash。**参数层面没扫过**。',
+  },
+  {
+    host: 'dashscope.aliyuncs.com', model: 'qwen-audio-3.1-asr-flash', date: '2026-12-24',
+    baseline: { ms: 739, thinkTokens: null, outChars: 42, finish: 'stop',
+      note: 'transcribe-dashscope 真实客户端载荷：m4a(format=mp4) 739ms / m4a(format=m4a) 999ms / wav 1170ms 均 HTTP 200（usage.input_tokens=91–92, ~13.2 in_tok/s）；FLEURS 8 条均误 3.30%（优 3.0 的 4.05%）、均延迟 1594ms、静音 0 回声' },
+    verdict: 'reachable',
+    why: '2026-12-24（BEL-532）替换中国版默认 qwen-audio-3.0-asr-flash：完全兼容现役 transcribe-dashscope（wav 与 iOS Safari m4a 均 200 且自带词级时间戳），FLEURS 8 条均误 3.30%（-0.75 pp，韩语 9.1%→3.0%）、延迟 1594ms（快于 3.0 的 1736ms）、Token 计费更省，且遵守 inline system 术语表同时静音零回声（瑕疵：1 条混语样本偶发吞句首）。**参数层面没扫过**。',
+  },
+  {
+    host: 'dashscope.aliyuncs.com', model: 'qwen-audio-3.1-asr-flash-message', date: '2026-12-24',
+    baseline: { ms: 500, thinkTokens: null, outChars: 0, finish: 'error' },
+    verdict: 'rejected',
+    why: '2026-12-24（BEL-532）北京与国际端点实测对内联 data:audio/wav;base64,… 均返回 HTTP 400 url error，要求公网 URL，不适用于扩展/App 免上传音频路径，明确不选用。',
+  },
+  {
+    host: 'dashscope.aliyuncs.com', model: 'qwen3-asr-flash', date: '2026-12-24',
+    baseline: { ms: 1461, thinkTokens: null, outChars: 42, finish: 'stop' },
+    verdict: 'reachable',
+    why: '2026-12-24（BEL-532）FLEURS 8 条均误 2.84% / 1461ms、术语命中强，但实网 100% 复现纯静音输入原文复读全部 14 个 system 术语回声；带词表使用前必须绑定 BEL-533 非语音回声守卫。**参数层面没扫过**。',
   },
   {
     host: 'dashscope.aliyuncs.com', model: 'qwen-tts', date: '2026-12-16',

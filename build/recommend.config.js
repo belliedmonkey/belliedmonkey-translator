@@ -121,8 +121,8 @@ const PICKS = [
   },
   {
     platform: 'qianwen', host: 'dashscope.aliyuncs.com', capability: 'transcribe', axis: 'default',
-    model: 'qwen-audio-3.0-asr-flash', basis: 'default',
-    why: '注册表的 defaultModel，也是这个平台上唯一实测通的转写模型。真宿主实测 351–488ms，wav 与 m4a（iOS Safari 实际产出的容器）都逐字转对。',
+    model: 'qwen-audio-3.1-asr-flash', basis: 'default',
+    why: '注册表的 defaultModel（2026-12-24 BEL-532 由 qwen-audio-3.0-asr-flash 升级）。同端点 transcribe-dashscope 实测 wav（1170ms）与 iOS Safari m4a（739–999ms）均 200，FLEURS 8 条均误 3.30%（优 3.0 的 4.05%）、均延迟 1594ms、遵守 system 术语表且静音 0 回声、按 token 计费更省。**不要换成 `qwen-audio-3.1-asr-flash-message`** —— 实测拒内联 base64 音频（HTTP 400 url error）。',
   },
   {
     platform: 'qianwen', host: 'dashscope.aliyuncs.com', capability: 'speech', axis: 'default',

@@ -176,7 +176,7 @@
     "P_GRANT": { "path": "build/grant-models.config.js", "excerpt": "chat: 'qwen3.8-flash'" },
     "P_GRANT_STT": { "path": "build/grant-models.config.js", "excerpt": "stt: 'qwen3-asr-flash'" },
     "P_GRANT_TTS": { "path": "build/grant-models.config.js", "excerpt": "tts: 'qwen3-tts-flash'" },
-    "P_STT_QWEN": { "path": "build/stt.config.js", "excerpt": "defaultModel: 'qwen-audio-3.0-asr-flash'" },
+    "P_STT_QWEN": { "path": "build/stt.config.js", "excerpt": "defaultModel: 'qwen-audio-3.1-asr-flash'" },
     "P_WATER": { "path": "docs/benchmark-waterlevel.md", "excerpt": "Period / 期次：**2026-11**", "note": "Historical monthly snapshot only. Not remeasured under this protocol." }
   },
   "modelPins": ["P_QWEN", "P_GRANT", "P_GRANT_STT", "P_GRANT_TTS", "P_STT_QWEN", "P_E1", "P_THAI"],

@@ -69,7 +69,7 @@
 
 | 轴 | 模型 | 依据 | 为什么 |
 |---|---|---|---|
-| default | `qwen-audio-3.0-asr-flash` | default | 注册表的 defaultModel，也是这个平台上唯一实测通的转写模型。真宿主实测 351–488ms，wav 与 m4a（iOS Safari 实际产出的容器）都逐字转对。 |
+| default | `qwen-audio-3.1-asr-flash` | default | 注册表的 defaultModel（2026-12-24 BEL-532 由 qwen-audio-3.0-asr-flash 升级）。同端点 transcribe-dashscope 实测 wav（1170ms）与 iOS Safari m4a（739–999ms）均 200，FLEURS 8 条均误 3.30%（优 3.0 的 4.05%）、均延迟 1594ms、遵守 system 术语表且静音 0 回声、按 token 计费更省。**不要换成 `qwen-audio-3.1-asr-flash-message`** —— 实测拒内联 base64 音频（HTTP 400 url error）。 |
 
 **朗读**
 
@@ -102,7 +102,7 @@
 
 ## 实测台账（全部）
 
-共 79 行。结局的含义见 `build/perf-ledger.config.js` 的文件头。
+共 82 行。结局的含义见 `build/perf-ledger.config.js` 的文件头。
 
 ### `api.openai.com`
 
@@ -148,7 +148,10 @@
 | `qwen-mt-uni` | 2026-12-16 | ⚠️ 打不到 | — | — | 2026-12-16 在 DashScope /v1/models 目录中存在，但走 translate-compat（translation_options）直接 HTTP 400：InvalidParameter: missing required field: input.target_lang —— 与现行 translate-compat 请求形状不兼容。 |
 | `qwen-audio-3.0-asr-flash-streaming` | 2026-09-07 | 🔵 可达（参数未扫） | 基线 1558ms | — | 流式转写（ws-duplex：wss://dashscope.aliyuncs.com/api-ws/v1/inference，run-task/duplex 协议，pcm 16k 二进制帧，result-generated 逐句、sentence_end 定稿）：英文 12 分钟滞后 p50 1.20s / p90 1.56s / max 1.81s、WER 3.6%、100% 句子以标点闭合、0 断流；中文 12 分钟 p50 1.03s / p90 1.42s / max 1.72s、CER 5.2%、98.1%、0 断流。ms 记英文 p90 滞后。厂商按停顿切「句」（平均 36–50 token，常含两三句），中间态是累计文本带标点 ⇒ 产品侧用 interimCutter 提前放句。鉴权：握手 URL `?api_key=` 通过，`?apikey=`、`?Authorization=`、子协议各种写法都被拒；真 Chrome 页面源握手 + task-started 成功（scripts/asr-cors-probe.js）。**参数层面没扫过**（language_hints / 热词 / 标点参数未试）。 |
 | `qwen3.8-max` | 2026-08-30 | 🔵 可达（参数未扫） | 基线 1978ms | — | 能力探针（短句）：1.9–2.0 秒 / 131 出参 tok。长正文的**参数层面没扫过** —— 但它落在 dashscope 通行行里，会收到 enable_thinking:false（那一行由 glm-4.6 等四个模型的实测支撑）。 |
-| `qwen-audio-3.0-asr-flash` | 2026-08-30 | 🔵 可达（参数未扫） | 基线 351ms | — | 转写可达性（真 Chrome 扩展页）：351–488ms，wav 与 m4a 都逐字转对。走 transcribe-dashscope 形状（JSON + base64 data URI）。**参数层面没扫过**。 |
+| `qwen-audio-3.0-asr-flash` | 2026-08-30 | 🔵 可达（参数未扫） | 基线 351ms | — | 转写可达性（真 Chrome 扩展页）：351–488ms，wav 与 m4a 都逐字转对。走 transcribe-dashscope 形状（JSON + base64 data URI）。2026-12-24（BEL-532）对照实测 FLEURS 8 条均误 4.05% / 1736ms，且无视 inline system 术语表；默认已升级为 qwen-audio-3.1-asr-flash。**参数层面没扫过**。 |
+| `qwen-audio-3.1-asr-flash` | 2026-12-24 | 🔵 可达（参数未扫） | 基线 739ms | — | 2026-12-24（BEL-532）替换中国版默认 qwen-audio-3.0-asr-flash：完全兼容现役 transcribe-dashscope（wav 与 iOS Safari m4a 均 200 且自带词级时间戳），FLEURS 8 条均误 3.30%（-0.75 pp，韩语 9.1%→3.0%）、延迟 1594ms（快于 3.0 的 1736ms）、Token 计费更省，且遵守 inline system 术语表同时静音零回声（瑕疵：1 条混语样本偶发吞句首）。**参数层面没扫过**。 |
+| `qwen-audio-3.1-asr-flash-message` | 2026-12-24 | ⬜ 测过不写 | 基线 500ms | — | 2026-12-24（BEL-532）北京与国际端点实测对内联 data:audio/wav;base64,… 均返回 HTTP 400 url error，要求公网 URL，不适用于扩展/App 免上传音频路径，明确不选用。 |
+| `qwen3-asr-flash` | 2026-12-24 | 🔵 可达（参数未扫） | 基线 1461ms | — | 2026-12-24（BEL-532）FLEURS 8 条均误 2.84% / 1461ms、术语命中强，但实网 100% 复现纯静音输入原文复读全部 14 个 system 术语回声；带词表使用前必须绑定 BEL-533 非语音回声守卫。**参数层面没扫过**。 |
 | `qwen-tts` | 2026-12-16 | ⚠️ 打不到 | — | — | 2026-12-16（BEL-388）现网实测 HTTP 404（232ms），服务端原话 `InvalidParameter`: `Model not exist.` —— 旧型号已从 DashScope 下架，不再可用（历史记录：2026-08-30 曾实测 2004ms / 148844B WAV 可达；默认已迁至同端点 `qwen3-tts-flash`）。 |
 | `qwen3-tts-flash` | 2026-12-16 | 🔵 可达（参数未扫） | 基线 678ms | — | 2026-12-16（BEL-388）替换已 404 的 `qwen-tts`：两步链路（`output.audio.url` 回 `http://` 升 `https://` 可直接下载 24kHz mono 16-bit WAV），API 678–812ms、含下载总计 1019–1473ms，参考目录价约 ¥0.8/万字符（本次探针 13 音色含中英完整下载合计 128 字符 ≈ $0.0014）；13 个音色（Cherry/Serena/Ethan/Chelsie/Jennifer/Ono Anna/Sohee/Emilien/Lenn/Sonrisa/Dolce/Alek/Andre）逐一实测 HTTP 200。**参数层面没扫过**。 |
 | `glm-4.6` | 2026-08-30 | ✅ 采纳 | 基线 68902ms · 思考 3623tok · 降档后 4161ms | `{"enable_thinking":false}` | 这一轮最贵的一条：一段 870 字正文基线要 **68.9 秒**、思考 3623 tok；enable_thinking:false 之后 4.2 秒、思考归零，译文长度不变 —— **快 17 倍**。六种拼法里只有这一种有效，其余五种要么被无视、要么让它思考得更多。教程讲的正是「一个千问 Key 打多厂商模型」，用户一旦手动换到 glm-4.6 就会撞上这 68 秒，而没有任何地方会告诉他为什么慢。 |
