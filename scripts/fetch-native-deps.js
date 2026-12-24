@@ -29,7 +29,7 @@ const POKKA_VERSION = '1.0.5-bel520';
 const POKKA_ARTIFACT = {
   pkg: 'pokka-core',
   name: 'PokkaCore.xcframework',
-  url: `https://github.com/belliedmonkey/belliedmonkey-translator/releases/download/device-models-3/PokkaCore-v${POKKA_VERSION}.xcframework.zip`,
+  url: `https://deps.belliedmonkey.cc/PokkaCore-v${POKKA_VERSION}.xcframework.zip`,
   sha256: '9b8b8ec4ba41c57e4746cf445d38b97f4e77231f0f8f0efb9ef149f88d7c17d8',
 };
 const POKKA_PACKAGE_SWIFT = `// swift-tools-version: 5.9
