@@ -74,7 +74,7 @@
 | [ZONOS3-Small（Zyphra，61B-A3.9B 云端统一语音锚点）](zonos3-small.md) | TTS / ASR / 195 语 S2T / Omni（云端锚点） | 数据中心 GPU（1× H100 80 GB）/ Zyphra Cloud | Apache-2.0（`BYOK / self-hosted`） | `watch` | 2026-12-23 |
 | [Xing-Audio-DialectASR（星辰，~1.1B 粤语/方言 ASR）](xing-audio-dialectasr.md) | ASR · 普通话 + 10 大方言（重点粤语） | GPU（Colab T4 `4.49 GiB` VRAM，RTF `0.32–0.60`） | Apache-2.0（**禁抓** `CC BY-NC` URL 索引） | `watch` | 2026-12-23 |
 | [Chotu-TTS v0.3（KingNish，1.25 MB 英文流式 ONNX）](chotu-tts-v03.md) | TTS · 英文超微流式（扩展/旧机兜底，BEL-506） | 设备本机（ORT `1.28.2` `34.5 MiB`）/ 扩展 WASM | Apache-2.0（禁带 `uccharan` `CC BY-SA` 包） | `candidate` | 2026-12-23 |
-| [Pokka 1.0 & Pokka Mini（bgub，137 MiB 15 语纯 Rust TTS）](pokka-tts.md) | TTS · 15/25 语端侧流式主力候选（BEL-503 / BEL-505） | 设备本机（纯 Rust XCFramework CPU `224.5 MiB` / `19.4 ms`，零 Metal）/ WASM | Apache-2.0（无 Mimi 禁克隆，国区 0 禁词） | `candidate` | 2026-12-23 |
+| [Pokka 1.0 & Pokka Mini（bgub，137 MiB 15 语纯 Rust TTS）](pokka-tts.md) | TTS · 15/25 语端侧流式主力（BEL-503 / BEL-505 / BEL-520） | 设备本机（纯 Rust XCFramework `1.0.5` CPU，零 Metal）/ WASM | Apache-2.0（无 Mimi 禁克隆，国区 0 禁词） | `candidate` | 2026-12-24 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 

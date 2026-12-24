@@ -5,8 +5,9 @@
 //   2. 仅使用无 Mimi 编码器的 pokka-mini-web（137 MiB / 11 核语）及可选 desktop_pro pokka-q8（480 MiB / 粤语），
 //      绝不暴露任意参考音频声音克隆接口，仅允许经许可审计的内置音色预设。
 //   3. 泰语（th）硬禁止走 Pokka，继续由 7.50 MiB Apache-2.0 MakHam Paradee（ort-tts.swift）独享。
-//   4. 离线前端预归一化（MTPokkaTextNormalizer）：补齐 pokka-core/src/normalizer.rs 未展开的 it/ru/ar/pt 数字、
-//      中文科学上标（10⁻¹²）与罗马数字（Basel III），严守中英混排整句直喂不变量（严禁按脚本边界短切分）。
+//   4. 离线前端预归一化（MTPokkaTextNormalizer）：PokkaCore 1.0.5（NORMALIZER_VERSION = "5.0.2"）已接管
+//      en/fr/es/pt/de 难句 TN；Swift 层严守 it/ru（含前置格）/ar 数字与 zh（10⁻¹² / Basel III / React 19）
+//      及 en/yue 罗马数字增量，严禁双重展开，并保持中英混排整句直喂不变量（严禁按脚本边界短切分）。
 //   5. 许可红线（MTPokkaLicenseGuard）：永久拒绝 CC BY-SA 4.0 可选词典包（stress-ru/stress-uk/wikipron-*/xlit-*）；
 //      日语 G2P 仅按需检查 8.1 MB BSD-3 ja.ucd 词典。
 //   6. 单多语 TTS 驻留互斥（SYS-4）+ 120s 空闲驱逐（复用 MTAsrIdleEvictor）+ iOS 内存告警驱逐 +
@@ -181,36 +182,6 @@ enum MTPokkaTextNormalizer {
         return String(n)
     }
 
-    // MARK: - 葡萄牙语数字展开（补齐 normalizer.rs 透传）
-
-    static func intToPt(_ n: Int) -> String {
-        if n < 0 { return "menos " + intToPt(-n) }
-        let units = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove",
-                     "dez", "onze", "doze", "treze", "catorze", "quinze", "dezesseis",
-                     "dezessete", "dezoito", "dezenove"]
-        let tens = ["", "", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta", "noventa"]
-        let hundreds = ["", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos",
-                        "seiscentos", "setecentos", "oitocentos", "novecentos"]
-        if n < 20 { return units[n] }
-        if n < 100 {
-            let t = n / 10, u = n % 10
-            return u == 0 ? tens[t] : "\(tens[t]) e \(units[u])"
-        }
-        if n == 100 { return "cem" }
-        if n < 1000 {
-            let h = n / 100, r = n % 100
-            return r == 0 ? hundreds[h] : "\(hundreds[h]) e \(intToPt(r))"
-        }
-        if n < 1_000_000 {
-            let th = n / 1000, r = n % 1000
-            let thStr = (th == 1) ? "mil" : "\(intToPt(th)) mil"
-            if r == 0 { return thStr }
-            let sep = (r < 100 || r % 100 == 0) ? " e " : " "
-            return thStr + sep + intToPt(r)
-        }
-        return String(n)
-    }
-
     // MARK: - 俄语数字展开（含前置格年份 `в 2026 году` → `в две тысячи двадцать шестом году`）
 
     static func intToRu(_ n: Int, feminine: Bool = false) -> String {
@@ -307,21 +278,23 @@ enum MTPokkaTextNormalizer {
         return out
     }
 
-    /// 针对不同语种执行离线预归一化（补齐 pokka-core/src/normalizer.rs 的非中英透传与科学上标/罗马数字缺陷）。
+    /// 针对不同语种执行离线预归一化（职责边界：en/fr/es/pt/de 难句由 pokka-core 1.0.5 模块化 TN 处理；
+    /// Swift 仅保留上游未覆全的 it/ru/ar 数字、zh 科学上标/罗马数字/混排拉丁尾随整数及 en/yue 罗马数字）。
     static func normalize(_ raw: String, lang: String) -> String {
         let l = lang.lowercased()
         var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if s.isEmpty { return "" }
 
-        // 1. Unicode 上标（10⁻¹² 等）
+        // 1. Unicode 上标（10⁻¹² 等；不触碰 m²/m³/s² 等字母底数单位，留给 pokka-core 1.0.5）
         s = expandSuperscripts(s, lang: l)
 
-        // 2. 常见专名罗马数字（Basel III 等，盲听 P08 实抓）
+        // 2. 常见专名罗马数字（Basel III 等，盲听 P08 实抓；pokka-core 1.0.5 亦未展开）
         if l == "zh" || l == "en" || l == "yue" {
             s = expandRomanNumerals(s)
         }
 
-        // 3. it / ru / ar / pt 离线数字、小数与百分比展开
+        // 3. 仅保留 pokka-core 1.0.5 未覆盖的语种增量（it/ru/ar + zh 混排尾随整数）；
+        //    en/fr/es/pt/de 交由 Rust 1.0.5 normalizer，防止破坏千分位/日期/货币/版本号。
         switch l {
         case "it":
             s = replaceRegex(s, pattern: "(\\d+),(\\d+)%") { m, ns in
@@ -341,26 +314,6 @@ enum MTPokkaTextNormalizer {
             s = replaceRegex(s, pattern: "\\b(\\d{1,6})\\b") { m, ns in
                 guard let a = Int(ns.substring(with: m.range(at: 1))) else { return nil }
                 return intToIt(a)
-            }
-
-        case "pt":
-            s = replaceRegex(s, pattern: "(\\d+),(\\d+)%") { m, ns in
-                guard let a = Int(ns.substring(with: m.range(at: 1))),
-                      let b = Int(ns.substring(with: m.range(at: 2))) else { return nil }
-                return "\(intToPt(a)) vírgula \(intToPt(b)) por cento"
-            }
-            s = replaceRegex(s, pattern: "(\\d+)%") { m, ns in
-                guard let a = Int(ns.substring(with: m.range(at: 1))) else { return nil }
-                return "\(intToPt(a)) por cento"
-            }
-            s = replaceRegex(s, pattern: "(\\d+),(\\d+)") { m, ns in
-                guard let a = Int(ns.substring(with: m.range(at: 1))),
-                      let b = Int(ns.substring(with: m.range(at: 2))) else { return nil }
-                return "\(intToPt(a)) vírgula \(intToPt(b))"
-            }
-            s = replaceRegex(s, pattern: "\\b(\\d{1,6})\\b") { m, ns in
-                guard let a = Int(ns.substring(with: m.range(at: 1))) else { return nil }
-                return intToPt(a)
             }
 
         case "ru":

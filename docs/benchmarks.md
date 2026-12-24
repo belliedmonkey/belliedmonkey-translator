@@ -105,6 +105,43 @@ We ran **Soniox (`stt-rt-v6`)**, **Google Gemini Live (`gemini-live-1` & `gemini
 - **Full reproducible report & ledger**: [`docs/qa/experiments/bm-bench-realtime-big3-20261218/REPORT.md`](qa/experiments/bm-bench-realtime-big3-20261218/REPORT.md) · [`bench/results/models/realtime-big3-v1.json`](../bench/results/models/realtime-big3-v1.json)
 - **Ready-to-post bilingual growth kit (X / HN / V2EX / 知乎)**: [`docs/growth/bench-launch-kit/10-realtime-voice-big3-head-to-head.md`](growth/bench-launch-kit/10-realtime-voice-big3-head-to-head.md)
 
+### 3.5 Offline TTS Hard-Sentence Regression & HF Open TTS Leaderboard Anchors (`BM-Bench Track-P`, `BEL-520`, 2026-12-24)
+
+To keep offline TTS text normalization honest on real structured inputs, `BM-Bench Track-P` now freezes [`eval/bench/datasets/tts-hard-sentences-v1.json`](../eval/bench/datasets/tts-hard-sentences-v1.json) — **200 parallel items** (`2` per category × `20` categories × `5` langs `en/fr/es/pt/de`) sampled from [`hf-audio/gradium-hard-sentences-202610`](https://huggingface.co/datasets/hf-audio/gradium-hard-sentences-202610) (`CC BY 4.0`, attribution: Gradium 2026), paired with a **separate 32-item `CC0-1.0` 8-language companion set** (`zh/ja/ko/it/ru/ar/th/yue`) so 5-lang averages never mask non-covered languages.
+
+#### Self-Measured: `PokkaCore 1.0.4 → 1.0.5` on Live Shipped `pokka-mini-web-bel505-v1.zip` (`135,163,535 B`, `$0.00`, `mosHumanReview = 0`)
+
+- Pure CPU + Apple Accelerate AMX (zero Metal, zero Mimi cloning); XCFramework zip `+1.19 MiB` (`28.64 → 29.89 MB`, inside `<= +5 MB` gate); zero model re-upload needed.
+- **Spoken-Form Normalized WER (`SF-WER`, `Parakeet TDT 0.6B v3`, ↓)** — both `ref` and `hyp` normalized with `pokka-core 1.0.5` (`NORMALIZER_VERSION = "5.0.2"`) to eliminate raw-digit vs spelled-word length distortion (self-normalizer circularity noted):
+
+| Language (`n=40` each) | `v1.0.4` `SF-WER` | `v1.0.5` `SF-WER` | Delta (`pp`) | Note |
+|---|---:|---:|---:|---|
+| **`en`** | `23.88%` | **`5.22%`** | **`-18.66`** | Raw WER rose `65.92% → 74.16%` purely from spelling out dates/numbers |
+| **`es`** | `39.77%` | **`8.60%`** | **`-31.17`** | `n.º 2026-0417` fixed (`84.6% → 0.0%`) |
+| **`de`** | `38.19%` | **`11.37%`** | **`-26.82`** | `0,07 $` (`100% → 0%`), `09.10.2026` (`111% → 11%`) |
+| **`fr`** | `27.53%` | **`14.76%`** | **`-12.77`** | `±0,5 %` & digit-by-digit phones fixed |
+| **`pt` (raw → `1.0.5`)** | `36.00%` | **`16.22%`** | **`-19.78`** | Removing Swift `case "pt":` beat old Swift ablation **`24.67% → 16.22%`** (`-8.45 pp`, `17W/20T/3L`) |
+| **5-lang Overall (`200`)** | **`32.95%`** | **`11.40%`** | **`-21.55`** | Paired **`117W / 76T / 7L`**; `currency/plain_dates/quantities/units` **`0.00%`** |
+
+- **Separate 8-lang Companion Suite (`CC0-1.0`, never blended)**: `it/ru/ar` pass cleanly via Swift TN + Rust `1.0.5` `km/h`; `zh` fixes `10⁻¹²` & `React 19` (`v3.10` caught as `"V 三雕式"`); `ja` flags `¥1,234 / 07:05 / -3.5°C` follow-up gaps; `th` remains hard-refused (permanently `Paradee-Thai`); `yue` targets optional `desktop_pro` `pokka-q8`. Full report: [`bel520-pokka-v105-hardset-20261224/REPORT.md`](qa/experiments/bel520-pokka-v105-hardset-20261224/REPORT.md).
+
+#### Third-Party Reference Anchors: Hugging Face Open TTS Leaderboard (`third-party`, 2026-12-23, 198 evals, built-in voices / no cloning)
+
+*(Benchmark inclusion is decoupled from commercial shipping eligibility per project governance.)*
+
+| Model | 10-Lang Err ↓ | A100 TTFA ↓ | EN (Apache-2.0) ↓ | 5-Lang Hard ↓ | License / Shipping Status |
+|---|---:|---:|---:|---:|---|
+| **Pokka** (421M) | **`3.03%` (#1)** | `13.5 ms` (#3) | **`1.44%` (#1)** | **`6.25%` (#1)** | Apache-2.0 · optional `desktop_pro` (`yue #1: 1.08%`, `th #3: 3.06%`) |
+| **Pokka Mini** (120M) | **`3.09%` (#2)** | **`5.1 ms` (#1)** | **`1.50%` (#2)** | **`6.83%` (#2)** | Apache-2.0 · default 11-lang offline TTS (no Mimi) |
+| **OmniVoice** (0.6B) | `3.51%` (#3) | — | — | — | `benchmark-reference-only · non-commercial` (CC BY-NC 4.0) |
+| **Drama-3** (35B) | `4.43%` (#4) | — | — | — | `benchmark-reference-only · non-commercial` (35B server-class) |
+| **VoxCPM2** (2B) | `5.26%` (#5) | — | — | `18.21%` (#4) | Apache-2.0 · server/desktop anchor |
+| **Qwen3-TTS 1.7B** | `5.59%` (#7) | `22.0 ms` (#7) | — | — | Apache-2.0 · server/desktop anchor |
+| **ZONOS3-Mini** | — | `12.1 ms` (#2) | `2.48%` (#6) | `14.22%` (#3) | Apache-2.0 · comparison anchor (`1.06 GB` GGUF excluded from mobile default) |
+| **Paradee-8M-v1.3** (8.5 MB, 4-lang) | — | — | `1.93%` (#4) | — | Apache-2.0 · ultra-light English comparison anchor |
+| **`phonon-40m-de` / `phonon-40m-es`** | — | — | — | — | `benchmark-reference-only · non-commercial` (CC BY-NC 4.0; DE `1.98%` #1, ES `1.90%` #1) |
+| **`neutts-mini-1`** (9-lang) | — | — | — | — | `benchmark-reference-only · $1M ARR cap` (ES `2.12%` #2 vs Pokka Mini `2.30%` #3) |
+
 ---
 
 ## 4. Scientific Eval Lessons Baked Into `BM-Bench`
