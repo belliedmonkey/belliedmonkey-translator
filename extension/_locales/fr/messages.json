@@ -5397,15 +5397,6 @@
   "tts_flagship_voice_label": {
     "message": "Voix phare"
   },
-  "tts_eu_packs_summary": {
-    "message": "Autres packs hors ligne européens (DE / FR / ES / IT / PT / RU)"
-  },
-  "tts_eu_packs_installed_count": {
-    "message": "{n} installé(s)"
-  },
-  "tts_pack_piper_desc": {
-    "message": "Voix neurale hors ligne légère open source (Piper 1.5), utilisable sans réseau."
-  },
   "tts_flagship_bundle_missing": {
     "message": "Le module d’inférence phare n’est pas inclus dans cette version"
   },

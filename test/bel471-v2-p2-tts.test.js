@@ -24,9 +24,6 @@ const stripComments = (src) => src.split('\n').filter((l) => !l.trim().startsWit
 
 const P2_LOCALE_KEYS = [
   'tts_flagship_voice_label',
-  'tts_eu_packs_summary',
-  'tts_eu_packs_installed_count',
-  'tts_pack_piper_desc',
   'tts_flagship_bundle_missing',
   'tts_pack_deleting',
   'tts_pack_active_by_lang',
@@ -55,27 +52,14 @@ describe('BEL-471 v2 Phase 2 / BEL-518 — 模型清单、双域中继与防误�
     ok(!enC.files[0].urlAlt.includes('belliedmonkey.cc'));
   });
 
-  test('★ 默认核心 12 语（th Paradee + 11 语 Pokka）不含可选大包；Kokoro 回退 + 6 欧语 Piper + Mac 旗舰 Qwen3 均为 optional:true', () => {
+  test('★ 默认核心 12 语（th Paradee + 11 语 Pokka）不含可选大包；欧语 Piper 已退役（零 espeak）；Kokoro 回退 + Mac 旗舰 Qwen3 均为 optional:true', () => {
     const core = CFG.mtDeviceTtsModelsFor('global');
     eq(core.length, 12, '默认清单含 th Paradee-Thai + 11 语 Pokka Mini');
     ok(core.every((m) => !m.optional));
 
-    const euG = CFG.mtDeviceTtsEuModelsFor('global');
-    const euC = CFG.mtDeviceTtsEuModelsFor('china');
-    deepEq(euG.map((m) => m.lang), ['de', 'fr', 'es', 'it', 'pt', 'ru']);
-    for (const m of euG) {
-      eq(m.type, 'vits');
-      eq(m.optional, true);
-      eq(m.dataDir, 'espeak-ng-data');
-      ok(/^[0-9a-f]{64}$/.test(m.files[0].sha256));
-      ok(m.files[0].size > 20_000_000 && m.files[0].size < 30_000_000);
-      ok(m.files[0].url.startsWith('https://api.belliedmonkey.cc/models/'));
-      ok(m.files[0].urlAlt.endsWith('?src=other'));
-    }
-    for (const m of euC) {
-      ok(m.files[0].url.startsWith('https://api.belliedmonkey.com/models/'));
-      ok(!m.files[0].url.includes('belliedmonkey.cc'));
-    }
+    // BEL-525 Phase 2：原 6 欧语 Piper（依赖 GPL-3.0 espeak-ng-data）已由默认 11 语 Pokka Mini 全覆盖并彻底退役。
+    eq(CFG.MT_DEVICE_TTS_EU_MODELS, undefined, '旧欧语 Piper 清单 MT_DEVICE_TTS_EU_MODELS 必须已退役');
+    eq(CFG.mtDeviceTtsEuModelsFor, undefined, '旧欧语 Piper 导出函数 mtDeviceTtsEuModelsFor 必须已退役');
 
     const qwG = CFG.mtMacFlagshipTtsFor('global');
     const qwC = CFG.mtMacFlagshipTtsFor('china');
@@ -92,7 +76,8 @@ describe('BEL-471 v2 Phase 2 / BEL-518 — 模型清单、双域中继与防误�
     ok(!qwC.files[0].url.includes('belliedmonkey.cc'));
 
     const all = CFG.mtDeviceTtsAllModelsFor('global');
-    eq(all.length, 21, '全量清单 = 12 核心（Paradee + 11 Pokka）+ 2 Kokoro 回退 + 6 欧语 + 1 Mac 旗舰');
+    eq(all.length, 15, '全量清单 = 12 核心（Paradee + 11 Pokka）+ 2 Kokoro 回退 + 1 Mac 旗舰（欧语 Piper 已退役）');
+    ok(all.every((m) => !/espeak/i.test(String(m.dataDir || ''))), '全量 TTS 清单严禁出现 espeak-ng-data');
   });
 });
 
@@ -255,11 +240,11 @@ describe('BEL-471 v2 Phase 2 — LearnTTS 定向按包下载、Qwen3/欧语直�
       btoa: (s) => Buffer.from(s, 'binary').toString('base64'),
     });
     const TTS = ctx.LearnTTS;
-    const dlRes = await TTS.downloadDevicePack('piper-de-thorsten');
+    const dlRes = await TTS.downloadDevicePack('paradee-thai');
     eq(dlRes.ok, true);
     eq(calls.assets.length, 1);
     eq(calls.assets[0].length, 1);
-    eq(calls.assets[0][0].dir, 'piper-de-thorsten');
+    eq(calls.assets[0][0].dir, 'paradee-thai');
 
     TTS.configure({ engineId: 'device', rate: 1.1, preferredPack: 'qwen3-tts-06b', flagshipVoice: 'Ryan' });
     const sp = await TTS.speak('Guten Morgen', 'de');
@@ -275,12 +260,12 @@ describe('BEL-471 v2 Phase 2 — 设置页激活、Stage B 4 项打磨与 13 语
   const VIEW = read('src/app/settings-view.jsx');
   const CSS = read('app/style.css');
 
-  test('★ Mac 旗舰激活下载/9 音色/启用/删除 + 6 欧语折叠区 + 语速脚注归位 + 删除按钮视觉区分', () => {
+  test('★ Mac 旗舰激活下载/9 音色/启用/删除 + 欧语 Piper 折叠区已退役 + 语速脚注归位 + 删除按钮视觉区分', () => {
     ok(/id="tts-flagship-voice"/.test(VIEW), '缺少 Mac 旗舰 9 音色选择器 #tts-flagship-voice');
     ok(/id="tts-pack-dl-qwen3-tts-06b"/.test(VIEW), '缺少 Mac 旗舰下载按钮');
     ok(/id="tts-pack-use-qwen3-tts-06b"/.test(VIEW), '缺少 Mac 旗舰启用按钮');
     ok(/id="tts-pack-rm-qwen3-tts-06b"/.test(VIEW), '缺少 Mac 旗舰删除按钮');
-    ok(/id="tts-eu-packs-block"/.test(VIEW), '缺少 6 欧语 Piper 折叠区 #tts-eu-packs-block');
+    ok(!/id="tts-eu-packs-block"/.test(VIEW), 'BEL-525 Phase 2 已由 Pokka Mini 全覆盖，不得再展示欧语 Piper 折叠区 #tts-eu-packs-block');
     // Phase 1 Stage B annoyance: speech-hint 必须在 #g-speech-read 后面、#tts-upgrade-group 前面
     const readIdx = VIEW.indexOf('id="g-speech-read"');
     const hintIdx = VIEW.indexOf('id="speech-hint"');

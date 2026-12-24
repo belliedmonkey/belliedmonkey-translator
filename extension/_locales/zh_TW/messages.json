@@ -5398,15 +5398,6 @@
   "tts_flagship_voice_label": {
     "message": "旗艦音色"
   },
-  "tts_eu_packs_summary": {
-    "message": "更多歐語離線包（德/法/西/意/葡/俄）"
-  },
-  "tts_eu_packs_installed_count": {
-    "message": "已安裝 {n} 門"
-  },
-  "tts_pack_piper_desc": {
-    "message": "開源輕量離線神經語音（Piper 1.5），斷網可用。"
-  },
   "tts_flagship_bundle_missing": {
     "message": "目前建置未包含旗艦推論外掛"
   },

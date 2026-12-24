@@ -78,7 +78,7 @@ const SETTINGS_SCHEMA = (() => {
     ttsVoice:        { default: '',    surfaces: ['options', 'review', 'onboard', 'app'] },
     ttsRate:         { default: 1,     surfaces: ['options', 'review', 'app'] },
     // BEL-471 v2 Phase 2：设备本地朗读偏好包（仅当前设备生效，不跨设备同步）与 Mac 旗舰 Qwen3-TTS 音色。
-    ttsPreferredPack:{ default: '',       surfaces: ['app', 'listen', 'review'], note: "''=auto | 'qwen3-tts-06b' | 'kokoro-zh-en' | 'paradee-thai' | 'piper-*'" },
+    ttsPreferredPack:{ default: '',       surfaces: ['app', 'listen', 'review'], note: "''=auto | 'qwen3-tts-06b' | 'kokoro-zh-en' | 'paradee-thai'" },
     ttsFlagshipVoice:{ default: 'Vivian', surfaces: ['app', 'listen', 'review'], note: 'Mac flagship Qwen3-TTS 0.6B CustomVoice speaker' },
     // ── speech: STT ───────────────────────────────────────────────────────
     // popup reads the first three read-only (「配了没有实时接口」行), never writes them.

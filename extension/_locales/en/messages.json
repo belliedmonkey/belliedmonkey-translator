@@ -5397,15 +5397,6 @@
   "tts_flagship_voice_label": {
     "message": "Flagship voice"
   },
-  "tts_eu_packs_summary": {
-    "message": "More European offline packs (DE / FR / ES / IT / PT / RU)"
-  },
-  "tts_eu_packs_installed_count": {
-    "message": "{n} installed"
-  },
-  "tts_pack_piper_desc": {
-    "message": "Open-source lightweight offline neural voice (Piper 1.5), works offline."
-  },
   "tts_flagship_bundle_missing": {
     "message": "Flagship inference plug-in not included in this build"
   },

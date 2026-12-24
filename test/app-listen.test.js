@@ -365,12 +365,13 @@ describe('ListenCore — 回声闸（朗读被自己录回去）', () => {
       'beginPipeline 的 ensureDeviceReady 没传 deviceLocales(cfg) —— 全量探测会把包屏按对省下的泰语在进场时补下');
   });
 
-  test('★ vits 的 dataDir 为空必须传空串 — 传目录会被当 espeak 数据目录校验 phontab 而拒载（#567 真凶，2026-10-06 sherpa stderr 实锤）', () => {
-    // 后果链：vits 在任何包里都没装载成功过（tts-failed reason:load）⇒ 泰语全靠系统语音兜底
-    // ⇒ iOS 没装泰语系统语音 ⇒ 真机泰语全哑。Mac 压测：修复前 12/12 必败，修复后 24/24 全绿。
+  test('★ 遗留 SherpaOnnxOfflineTts / vits espeak 路径已退役（BEL-525 Phase 2），端侧 TTS 纯走 Pokka / ORT / MLX', () => {
+    // 历史 #567 真凶（vits + espeak-ng-data 拒载）现已随 BEL-525 Phase 2 彻底退役 SherpaOnnxOfflineTts 而根除。
     const swift = read('app/native/speech-bridge.swift');
-    ok(/dataDir: m\.dataDir\.isEmpty \? "" : d\.appendingPathComponent\(m\.dataDir\)\.path/.test(swift),
-      'vits dataDir 没有按「空即传空串」处理 —— appendingPathComponent("") 会把模型目录传成 espeak 数据目录，sherpa 找不到 phontab 直接拒载');
+    ok(!/\bSherpaOnnxOfflineTts|\bsherpaOnnxOfflineTts/i.test(swift),
+      'speech-bridge.swift 不得再残留 SherpaOnnxOfflineTts / vits 回退路径');
+    ok(/MTPokkaTtsManager\.shared\.synthesize/.test(swift) && /MTOrtTtsManager\.shared\.synthesizeParadee/.test(swift),
+      'speech-bridge.swift 必须保持 Pokka Mini + Paradee-Thai 纯原生离线 TTS 管线完整');
   });
 
   test('★ 登录进行中 = 入口全部锁定（2026-10-06 用户裁定）', () => {

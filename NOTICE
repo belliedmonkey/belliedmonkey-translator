@@ -28,14 +28,18 @@ the shipped bundle:
 | SpeechBrain ECAPA VoxLingua107 (CoreML) | Apache-2.0 (model); training set VoxLingua107 is CC-BY-4.0 and is not redistributed | language identification |
 | OpenAI Whisper tiny (ONNX) | MIT | optional LID engine |
 | Silero VAD (ONNX) | MIT | voice activity detection |
-| Kokoro-82M | Apache-2.0 | on-device TTS |
+| Pokka Mini (11-lang default TTS; optional `ja.ucd`) | Apache-2.0 (`ja.ucd`: BSD-3-Clause) | on-device default TTS (pure Rust CPU+AMX) |
+| MakHam Paradee-Thai (ONNX INT8) | Apache-2.0 (training corpus attribution: CC-BY-4.0) | on-device Thai TTS (pure ORT) |
+| Kokoro-82M K4b (ONNX INT8 + `BML1`) | Apache-2.0 | optional on-device zh/en fallback TTS (pure ORT) |
+| Qwen3-TTS 0.6B (8-bit MLX) | Apache-2.0 | optional Mac flagship TTS (`MTQwen3TTS.bundle`) |
 
 ## Native build dependencies (fetched, not vendored here)
 
 | Component | License | Note |
 |---|---|---|
-| sherpa-onnx | Apache-2.0 | fetched by `scripts/fetch-native-deps.js` with pinned version + sha256 |
-| ONNX Runtime | MIT | same |
+| sherpa-onnx | Apache-2.0 | ASR / VAD / Denoise / Speaker Embedding / optional SLID only (NOT TTS); for zero-GPL third-party compliance **must be built with `-DSHERPA_ONNX_ENABLE_TTS=OFF`** (0 `espeak-ng` / `ucd-tools`, reproducible via `scripts/build-sherpa-no-espeak.sh`) |
+| PokkaCore | Apache-2.0 | pure Rust CPU+AMX TTS runtime (`scripts/build-pokka-xcframework.sh`) |
+| ONNX Runtime | MIT | fetched by `scripts/fetch-native-deps.js` with pinned version + sha256 |
 
 ## Offline video ASR (BEL-103)
 

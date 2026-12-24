@@ -5397,15 +5397,6 @@
   "tts_flagship_voice_label": {
     "message": "フラッグシップ音声"
   },
-  "tts_eu_packs_summary": {
-    "message": "欧州言語オフラインパック（独 / 仏 / 西 / 伊 / 葡 / 露）"
-  },
-  "tts_eu_packs_installed_count": {
-    "message": "{n} 言語インストール済み"
-  },
-  "tts_pack_piper_desc": {
-    "message": "オープンソース軽量オフライン音声（Piper 1.5）、オフライン再生対応。"
-  },
   "tts_flagship_bundle_missing": {
     "message": "このビルドにはフラッグシップ推論プラグインが含まれていません"
   },

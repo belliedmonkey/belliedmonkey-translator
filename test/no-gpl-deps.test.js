@@ -228,20 +228,68 @@ describe('BEL-525 · 源码/清单/许可文档扫描红绿对照', () => {
   });
 });
 
-describe('BEL-525 · 当前仓库实跑门禁（默认路径零 espeak + 精确追踪遗留可选欧语 Piper 债务）', () => {
-  test('默认核心 TTS、Kokoro K4b、pack-device-models.js、非遗留 Swift 与 THIRD-PARTY/NOTICE 零错误', () => {
-    const report = GATE.runAudit({ root: ROOT });
-    eq(report.ok, true, '当前仓库默认门禁应通过（无核心路径/打包脚本/许可文档错误）');
-    eq(report.source.errorCount, 0, '核心路径源码/清单/打包脚本不得有 espeak 错误');
-    eq(report.license.errorCount, 0, 'THIRD-PARTY.md / NOTICE 不得有未批准 GPL/AGPL 条目');
-
-    // Confirm tracked transitional legacy debt is explicitly surfaced (6 optional EU Piper packs + speech-bridge SherpaOnnxOfflineTts fallback)
-    const legacyPiper = report.source.findings.filter((f) => f.rule === 'device-models-espeak' && f.severity === 'legacy');
-    eq(legacyPiper.length, 6, '应精确追踪 6 个遗留可选欧语 Piper 包的 espeak-ng-data 债务');
-
-    // Under --strict-source, tracked legacy debt MUST flip to errors (proving the strict gate catches remaining debt)
+describe('BEL-525 · 当前仓库实跑门禁（--strict-source 强制零 espeak / 零 SherpaOnnxOfflineTts 回归 + 零 GPL 构建脚本）', () => {
+  test('★ 强制 --strict-source 退出 0：源码、模型清单、Swift 原生层与许可文档全部零错误、零遗留债务', () => {
     const strictReport = GATE.runAudit({ root: ROOT, strictSource: true });
-    eq(strictReport.ok, false, '--strict-source 必须在全部遗留 Piper/SherpaOnnxOfflineTts 清除前保持拦截');
-    ok(strictReport.source.errorCount >= 6);
+    eq(strictReport.ok, true, '当前仓库在 --strict-source 下必须全绿（零 espeak-ng-data、零 SherpaOnnxOfflineTts）');
+    eq(strictReport.source.errorCount, 0, '核心及可选路径源码/清单/Swift/打包脚本不得有任何 espeak 或 SherpaOnnxOfflineTts 错误');
+    eq(strictReport.source.legacyCount, 0, 'BEL-525 Phase 2 已清零全部遗留债务，不得残留 legacy 项');
+    eq(strictReport.license.errorCount, 0, 'THIRD-PARTY.md / NOTICE 不得有未批准 GPL/AGPL 条目');
+
+    // CLI --strict-source exit code 0 check
+    const cliOut = execFileSync(process.execPath, [
+      path.join(ROOT, 'scripts', 'verify-no-gpl-deps.js'),
+      '--strict-source', '--json',
+    ], { encoding: 'utf8' });
+    const cliJson = JSON.parse(cliOut);
+    eq(cliJson.ok, true, 'CLI --strict-source 必须退出码 0 且 ok=true');
+    eq(cliJson.source.errorCount, 0);
+    eq(cliJson.source.legacyCount, 0);
+    eq(cliJson.license.errorCount, 0);
+
+    // Confirm THIRD-PARTY.md & NOTICE explicitly document -DSHERPA_ONNX_ENABLE_TTS=OFF
+    const tp = fs.readFileSync(path.join(ROOT, 'THIRD-PARTY.md'), 'utf8');
+    const notice = fs.readFileSync(path.join(ROOT, 'NOTICE'), 'utf8');
+    ok(/-DSHERPA_ONNX_ENABLE_TTS=OFF/.test(tp), 'THIRD-PARTY.md 必须明示 sherpa-onnx 零 GPL 构建需 -DSHERPA_ONNX_ENABLE_TTS=OFF');
+    ok(/-DSHERPA_ONNX_ENABLE_TTS=OFF/.test(notice), 'NOTICE 必须明示 sherpa-onnx 零 GPL 构建需 -DSHERPA_ONNX_ENABLE_TTS=OFF');
+  });
+
+  test('★ 红绿防回归：重新引入 EU Piper (espeak-ng-data) 或 SherpaOnnxOfflineTtsWrapper 立即拦截', () => {
+    const tmp = makeTmpDir('bel525-reg-');
+    try {
+      writeFile(path.join(tmp, 'app/device-models.config.js'), `
+        var MT_DEVICE_TTS_EU_MODELS = [{
+          lang: 'de', dir: 'piper-de-thorsten', type: 'vits', optional: true,
+          model: 'model.int8.onnx', tokens: 'tokens.txt', dataDir: 'espeak-ng-data',
+          files: [{ path: 'piper-de.zip', size: 100, sha256: '${'c'.repeat(64)}', url: { global: 'https://api.belliedmonkey.cc/models/p.zip', china: 'https://api.belliedmonkey.com/models/p.zip' } }]
+        }];
+        module.exports = { MT_DEVICE_TTS_EU_MODELS };
+      `);
+      writeFile(path.join(tmp, 'app/native/speech-bridge.swift'), `
+        final class MTDeviceSpeech {
+          private var loaded: [String: SherpaOnnxOfflineTtsWrapper] = [:]
+        }
+      `);
+      const redDefault = GATE.runAudit({ root: tmp });
+      const redStrict = GATE.runAudit({ root: tmp, strictSource: true });
+      eq(redDefault.ok, false, '即使非 strict 模式，重新引入 EU Piper 或 SherpaOnnxOfflineTts 也必须直接失败');
+      eq(redStrict.ok, false, '--strict-source 必须拦截重新引入的 EU Piper 与 SherpaOnnxOfflineTts');
+      ok(redStrict.source.findings.some((f) => f.rule === 'device-models-espeak' && f.severity === 'error'));
+      ok(redStrict.source.findings.some((f) => f.rule === 'swift-sherpa-offline-tts' && f.severity === 'error'));
+    } finally {
+      rmDir(tmp);
+    }
+  });
+
+  test('★ 零 espeak 构建脚本 scripts/build-sherpa-no-espeak.sh 语法正确、钉死 TTS=OFF 并内置 --strict-binary 门禁', () => {
+    const scriptPath = path.join(ROOT, 'scripts', 'build-sherpa-no-espeak.sh');
+    ok(fs.existsSync(scriptPath), '缺少 scripts/build-sherpa-no-espeak.sh');
+    const src = fs.readFileSync(scriptPath, 'utf8');
+    ok(/-DSHERPA_ONNX_ENABLE_TTS=OFF/.test(src), '构建脚本必须强制 -DSHERPA_ONNX_ENABLE_TTS=OFF');
+    ok(/-DSHERPA_ONNX_ENABLE_C_API=ON/.test(src), '构建脚本必须保留 -DSHERPA_ONNX_ENABLE_C_API=ON');
+    ok(/-DSHERPA_ONNX_ENABLE_SPEAKER_DIARIZATION=ON/.test(src), '构建脚本必须保留 CAM++ 说话人嵌入开关');
+    ok(/SHERPA_VERSION="\$\{SHERPA_VERSION:-1\.13\.8\}"/.test(src), '构建脚本必须钉住 sherpa-onnx v1.13.8');
+    ok(/verify-no-gpl-deps\.js[\s\S]*--binary-only[\s\S]*--strict-binary/.test(src), '构建脚本退出前必须运行 --binary-only --strict-binary 零符号门禁');
+    execFileSync('bash', ['-n', scriptPath], { stdio: 'pipe' });
   });
 });

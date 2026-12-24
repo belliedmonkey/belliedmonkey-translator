@@ -17,16 +17,20 @@
 | **SpeechBrain ECAPA VoxLingua107**（`speechbrain-ecapa-voxlingua107.zip`） | 语种识别（LID，§9.6.1.3 默认引擎） | **Apache-2.0** | 模型 `speechbrain/lang-id-voxlingua107-ecapa`；CoreML 版 `aufklarer/SpeechBrain-ECAPA-VoxLingua107-21M-CoreML`。**训练集 VoxLingua107 是 CC-BY-4.0**（数据集仅用于训练，不再随本产品分发） |
 | **OpenAI Whisper tiny**（`sherpa-onnx-whisper-tiny.zip`） | 语种识别（LID，开发开关 `lidEngine='whisper'` 时才下载） | **MIT** | 模型 `openai/whisper`；ONNX 版 `csukuangfj/sherpa-onnx-whisper-tiny` |
 | **Silero VAD**（`silero_vad.onnx`） | 判"这段是不是人在说话"，只把话音喂给 LID | **MIT** | `snakers4/silero-vad` |
-| **Kokoro-82M**（`kokoro-zh-en.zip`） | 设备内置朗读（中英，`type: 'kokoro'`） | **Apache-2.0** | `hexgrad/Kokoro-82M`；sherpa-onnx 转换/词表见 `k2-fsa/sherpa-onnx` |
-| ~~**VITS MMS-tha**（`vits-mms-tha.zip`）~~ | ~~泰语朗读~~ | ~~**CC-BY-NC-4.0**~~ | **2026-10-04 已撤下**：非商用许可不适合作为正式默认包，行已在 `bt_model_sources` 置 `active=false`、中国版回落到系统语音。要换上需先做 ONNX 导出 + 两段式运行时（见 `app/device-models.config.js` 那段说明） |
+| **Pokka Mini**（`pokka-mini-web-bel505-v1.zip` + 日语按需 `pokka-ja-ucd-bsd3-bel505-v1.ucd`） | 默认 11 语离线朗读（纯 Rust CPU+AMX，零 Metal） | **Apache-2.0**（模型与运行时）/ **BSD-3-Clause**（可选日语词典 `ja.ucd`） | `bgub/pokka`（`pokka-core`） |
+| **MakHam Paradee-Thai**（`paradee-thai-int8-bel414-v1.zip`） | 泰语离线朗读（纯 ONNX Runtime 直推） | **Apache-2.0**（权重与 FastThaiG2P 词典；训练集署名 CC-BY-4.0） | MakHam Paradee INT8 |
+| **Kokoro-82M K4b**（`kokoro-zh-en-k4b-bel471-v1.zip`） | 中英双语离线朗读一键回退包（纯 ONNX Runtime + 零堆 mmap `BML1` 词典） | **Apache-2.0** | `hexgrad/Kokoro-82M` |
+| **Qwen3-TTS 0.6B**（`qwen3-tts-06b-8bit-bel471-v1.zip`） | Mac 旗舰离线朗读（仅 Apple Silicon ≥16 GB Mac 独立插件 `MTQwen3TTS.bundle`） | **Apache-2.0** | `Qwen/Qwen3-TTS`（8-bit MLX） |
+| ~~**VITS MMS-tha**（`vits-mms-tha.zip`）~~ | ~~泰语朗读~~ | ~~**CC-BY-NC-4.0**~~ | **2026-10-04 已撤下**：非商用许可不适合作为正式默认包，行已在 `bt_model_sources` 置 `active=false`、中国版回落到系统语音。已由 Apache-2.0 Paradee-Thai 替代 |
 
 ## 端上运行时（App）
 
 | 组件 | 用途 | 许可 | 来源 |
 |---|---|---|---|
-| **sherpa-onnx** | 离线 TTS / VAD / 语种识别的推理封装 | **Apache-2.0** | `k2-fsa/sherpa-onnx`（本地 SwiftPM 包，`scripts/fetch-native-deps.js` 钉版本 + sha256） |
-| **ONNX Runtime** | 上面那个的推理后端 | **MIT** | `microsoft/onnxruntime`（同上） |
-| **Apple Core ML / SpeechAnalyzer** | 系统框架（不是第三方） | Apple SDK 条款 | 随 Xcode 提供，不重新分发 |
+| **sherpa-onnx** | 离线 ASR / VAD / 降噪 / 声纹嵌入 / 可选 SLID 的推理封装（不用于 TTS） | **Apache-2.0** | `k2-fsa/sherpa-onnx`（本地 SwiftPM 包；零 GPL 合规构建**必须**以 `-DSHERPA_ONNX_ENABLE_TTS=OFF` 编译，彻底排除 `espeak-ng` 与 `ucd-tools`，见 `scripts/build-sherpa-no-espeak.sh`） |
+| **PokkaCore** | 默认 11 语纯 Rust CPU+AMX 流式离线 TTS 运行时 | **Apache-2.0** | `bgub/pokka`（`scripts/build-pokka-xcframework.sh` / `scripts/fetch-native-deps.js --pokka`） |
+| **ONNX Runtime** | 上述离线识别、Paradee/Kokoro TTS、ECAPA LID、Smart Turn 与标点切分的推理后端 | **MIT** | `microsoft/onnxruntime`（同上） |
+| **Apple Core ML / NaturalLanguage / Vision** | 系统框架（不是第三方） | Apple SDK 条款 | 随 Xcode 提供，不重新分发 |
 
 ## 浏览器扩展（打包进分发物）
 
@@ -44,4 +48,4 @@
 
 ---
 
-*最后更新：2026-10-08（新增 SpeechBrain ECAPA VoxLingua107，语种识别默认引擎）。*
+*最后更新：2026-12-24（BEL-525 Phase 2：退役遗留欧语 Piper 与 `SherpaOnnxOfflineTts`，登记 Pokka Mini / Paradee-Thai / Qwen3-TTS，并明确 `sherpa-onnx` 零 GPL 构建必须启用 `-DSHERPA_ONNX_ENABLE_TTS=OFF`）。*

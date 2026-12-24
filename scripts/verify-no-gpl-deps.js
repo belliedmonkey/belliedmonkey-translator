@@ -31,16 +31,9 @@ const { execFileSync } = require('child_process');
 
 const DEFAULT_ROOT = path.join(__dirname, '..');
 
-// Exact 6 optional EU Piper 1.5 packs currently tracked as transitional legacy debt (covered by
-// default Pokka Mini in BEL-518; retirement tracked in BEL-525 / docs/status/bel525-espeak-de-gpl-audit.md).
-const TRACKED_LEGACY_PIPER_DIRS = new Set([
-  'piper-de-thorsten',
-  'piper-fr-siwis',
-  'piper-es-davefx',
-  'piper-it-paola',
-  'piper-pt-faber',
-  'piper-ru-dmitri',
-]);
+// All legacy optional EU Piper packs (BEL-471) have been retired in BEL-525 Phase 2
+// (superseded by default 11-lang Pokka Mini in BEL-518). Zero transitional exemptions remain.
+const TRACKED_LEGACY_PIPER_DIRS = new Set();
 
 // ─── Comment stripping & pattern helpers ────────────────────────────────────
 
@@ -272,18 +265,15 @@ function scanSourceTree(rootDir, opts = {}) {
             detail: 'Forbidden direct espeak/espeak-ng reference in Swift code',
           });
         }
-        // SherpaOnnxOfflineTts usage: tracked legacy fallback in speech-bridge.swift only; forbidden elsewhere.
+        // SherpaOnnxOfflineTts is permanently retired (BEL-525 Phase 2) — unconditionally forbidden everywhere.
         if (/\bSherpaOnnxOfflineTts|\bsherpaOnnxOfflineTts/i.test(line)) {
-          const isLegacyBridge = rel === 'app/native/speech-bridge.swift';
           findings.push({
-            severity: isLegacyBridge && !strictSource ? 'legacy' : 'error',
+            severity: 'error',
             file: rel,
             line: idx + 1,
             rule: 'swift-sherpa-offline-tts',
             match: line.trim().slice(0, 120),
-            detail: isLegacyBridge
-              ? 'Tracked legacy SherpaOnnxOfflineTts fallback (retire after optional EU Piper removal & custom -DSHERPA_ONNX_ENABLE_TTS=OFF xcframework)'
-              : 'New SherpaOnnxOfflineTts callsite forbidden outside tracked legacy fallback',
+            detail: 'SherpaOnnxOfflineTts is retired (BEL-525 Phase 2); TTS must use PokkaCore / pure ORT / MLXAudioTTS / Apple system speech',
           });
         }
       });
@@ -308,6 +298,8 @@ const ALLOWED_SELF_LICENSE_PATTERNS = [
   /A scan for GNU GPL license text outside the project's own `LICENSE` found no third-party/i,
   /outside the project's own `LICENSE` found no third-party\s+GPL-only source/i,
   /本分支为\s*GPL-3\.0-or-later/,
+  /SHERPA_ONNX_ENABLE_TTS=OFF.*(?:0|零|no|without|排除|不含).*(?:espeak-ng|ucd-tools|GPL)/i,
+  /(?:零\s*GPL|zero-GPL).*SHERPA_ONNX_ENABLE_TTS=OFF/i,
 ];
 
 const UNAPPROVED_LICENSE_RE = /\b(A?GPL(?:v?[23](?:\.\d)?)?(?:-or-later|-only)?|LGPL(?:v?[23](?:\.\d)?)?|SSPL|CC-BY-NC(?:-[0-9.]+)?|espeak-ng|ucd-tools)\b/i;
