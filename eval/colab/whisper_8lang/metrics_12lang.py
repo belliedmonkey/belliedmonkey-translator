@@ -51,7 +51,7 @@ def tokenize_for_lang(lang: str, text: str) -> list[str]:
                 i += 1
             elif ch.isalnum():
                 j = i + 1
-                while j < n and (s[j].isalnum() or s[j] == "'"):
+                while j < n and not _CJK_RE.match(s[j]) and (s[j].isalnum() or s[j] == "'"):
                     j += 1
                 out.append(s[i:j])
                 i = j
@@ -68,7 +68,7 @@ def tokenize_for_lang(lang: str, text: str) -> list[str]:
                 i += 1
             elif ch.isalnum():
                 j = i + 1
-                while j < n and (s[j].isalnum() or s[j] == "'"):
+                while j < n and not _THAI_CHAR_RE.match(s[j]) and (s[j].isalnum() or s[j] == "'"):
                     j += 1
                 out.append(s[i:j])
                 i = j
