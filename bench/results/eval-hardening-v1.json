@@ -1,0 +1,809 @@
+{
+  "schema": "belliedmonkey.bm-bench-eval-hardening.v1",
+  "generatedOn": "2026-12-24",
+  "issue": "BEL-530",
+  "provenance": "self-measured-offline-replay",
+  "compositeScore": null,
+  "freeCreditSpendUsd": 0,
+  "apiSpendUsd": 0,
+  "protocolsAdopted": {
+    "releaseGate": "7-dimension all-pass binary checklist + $0 deterministic entity-check.js (one-strike veto; never blended 1-5 mean)",
+    "subjectiveTieBreaker": "Post-gate blind Pairwise comparison with mandatory A/B order swap (minConsistency >= 85%, position-biased flips discarded)",
+    "reliabilityMetric": "Pass^k (all k repeats passing per item) reported alongside mean passRate +/- SE and N=100 session snowball risk 1-(1-p)^100",
+    "judgeCalibration": "Stratified bidirectional audit reporting both ground-truth (False-Pass on defects, False-Fail on passes) and verdict-stratum error rates",
+    "corpusHygiene": "eval/bench/datasets/quarantined-items.json machine-checked by eval/bench/validate.js",
+    "harnessAblationGate": "Single-variable ablation at fixed model/corpus; reject_harness_tax if costRatio > 1.5x and deltaPassPowK < +5 pp"
+  },
+  "m2_9ModelPassPow3Replay": {
+    "sourceLedger": "bench/results/models/model-mt-v1.json",
+    "datasetId": "model-mt-public-v1",
+    "repeatsPerItem": 3,
+    "provenance": "self-measured-offline-replay",
+    "rankByMeanPassRate": [
+      "openrouter-gemini-3.7-flash",
+      "openrouter-gemini-helium",
+      "dashscope-qwen-plus",
+      "dashscope-qwen3.8-max",
+      "dashscope-qwen3.8-flash",
+      "deepseek-v4-flash",
+      "openrouter-gemini-3.1-flash-lite",
+      "qwencloud-qwen3.7-plus",
+      "openrouter-gpt-5-mini"
+    ],
+    "rankByPassPowK": [
+      "openrouter-gemini-3.7-flash",
+      "openrouter-gemini-helium",
+      "dashscope-qwen-plus",
+      "dashscope-qwen3.8-max",
+      "dashscope-qwen3.8-flash",
+      "deepseek-v4-flash",
+      "qwencloud-qwen3.7-plus",
+      "openrouter-gemini-3.1-flash-lite",
+      "openrouter-gpt-5-mini"
+    ],
+    "rankChangedUnderPassPowK": true,
+    "maxGapMeanMinusPassPowKPp": 10.1852,
+    "models": [
+      {
+        "id": "deepseek-v4-flash",
+        "label": "deepseek-v4-flash (DeepSeek)",
+        "items": 36,
+        "repeats": 3,
+        "meanPassRatePct": 74.1,
+        "recordedMeanPassRatePct": 74.1,
+        "passPowKPct": 69.4,
+        "passAtKPct": 77.8,
+        "gapMeanMinusPassPowKPp": 4.6297,
+        "unstableCount": 3,
+        "pageP50Ms": 979,
+        "costUsdPer10kChars": 0.004494,
+        "entityFailRatePct": 2.78,
+        "formatCompliancePct": 100,
+        "page100ParagraphFailureProbPct": 85.3,
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "meanPassRatePct": 98.1,
+            "passPowKPct": 94.4,
+            "passAtKPct": 100
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "meanPassRatePct": 25,
+            "passPowKPct": 16.7,
+            "passAtKPct": 33.3
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "meanPassRatePct": 100,
+            "passPowKPct": 100,
+            "passAtKPct": 100
+          }
+        },
+        "sixTupleCard": {
+          "taskSuccessPct": 74.1,
+          "consecutivePassPowKPct": 69.4,
+          "unitCostUsdPer10kChars": 0.004494,
+          "latencyPageP50Ms": 979,
+          "sideEffects": {
+            "entityFailRatePct": 2.78,
+            "formatCompliancePct": 100,
+            "reasoningTokens": 0
+          },
+          "humanFallbackNote": "semanticHumanReview=40 (draft-derived-human-approved)"
+        }
+      },
+      {
+        "id": "openrouter-gpt-5-mini",
+        "label": "gpt-5-mini (OpenRouter)",
+        "items": 36,
+        "repeats": 3,
+        "meanPassRatePct": 68.5,
+        "recordedMeanPassRatePct": 68.5,
+        "passPowKPct": 63.9,
+        "passAtKPct": 72.2,
+        "gapMeanMinusPassPowKPp": 4.6296,
+        "unstableCount": 3,
+        "pageP50Ms": 3722,
+        "costUsdPer10kChars": 0.039107,
+        "entityFailRatePct": 3.03,
+        "formatCompliancePct": 86.11,
+        "page100ParagraphFailureProbPct": 85.3,
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "meanPassRatePct": 98.1,
+            "passPowKPct": 94.4,
+            "passAtKPct": 100
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "meanPassRatePct": 16.7,
+            "passPowKPct": 8.3,
+            "passAtKPct": 25
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "meanPassRatePct": 83.3,
+            "passPowKPct": 83.3,
+            "passAtKPct": 83.3
+          }
+        },
+        "sixTupleCard": {
+          "taskSuccessPct": 68.5,
+          "consecutivePassPowKPct": 63.9,
+          "unitCostUsdPer10kChars": 0.039107,
+          "latencyPageP50Ms": 3722,
+          "sideEffects": {
+            "entityFailRatePct": 3.03,
+            "formatCompliancePct": 86.11,
+            "reasoningTokens": 29094
+          },
+          "humanFallbackNote": "semanticHumanReview=40 (draft-derived-human-approved)"
+        }
+      },
+      {
+        "id": "dashscope-qwen3.8-flash",
+        "label": "qwen3.8-flash (DashScope)",
+        "items": 36,
+        "repeats": 3,
+        "meanPassRatePct": 75,
+        "recordedMeanPassRatePct": 75,
+        "passPowKPct": 69.4,
+        "passAtKPct": 80.6,
+        "gapMeanMinusPassPowKPp": 5.5556,
+        "unstableCount": 4,
+        "pageP50Ms": 1670,
+        "costUsdPer10kChars": 0.001079,
+        "entityFailRatePct": 8.33,
+        "formatCompliancePct": 100,
+        "page100ParagraphFailureProbPct": 97.7,
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "meanPassRatePct": 96.3,
+            "passPowKPct": 88.9,
+            "passAtKPct": 100
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "meanPassRatePct": 44.4,
+            "passPowKPct": 41.7,
+            "passAtKPct": 50
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "meanPassRatePct": 72.2,
+            "passPowKPct": 66.7,
+            "passAtKPct": 83.3
+          }
+        },
+        "sixTupleCard": {
+          "taskSuccessPct": 75,
+          "consecutivePassPowKPct": 69.4,
+          "unitCostUsdPer10kChars": 0.001079,
+          "latencyPageP50Ms": 1670,
+          "sideEffects": {
+            "entityFailRatePct": 8.33,
+            "formatCompliancePct": 100,
+            "reasoningTokens": 0
+          },
+          "humanFallbackNote": "semanticHumanReview=40 (draft-derived-human-approved)"
+        }
+      },
+      {
+        "id": "dashscope-qwen3.8-max",
+        "label": "qwen3.8-max (DashScope)",
+        "items": 36,
+        "repeats": 3,
+        "meanPassRatePct": 75.9,
+        "recordedMeanPassRatePct": 75.9,
+        "passPowKPct": 69.4,
+        "passAtKPct": 83.3,
+        "gapMeanMinusPassPowKPp": 6.4815,
+        "unstableCount": 5,
+        "pageP50Ms": 3071,
+        "costUsdPer10kChars": 0.011632,
+        "entityFailRatePct": 2.78,
+        "formatCompliancePct": 100,
+        "page100ParagraphFailureProbPct": 97.7,
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "meanPassRatePct": 96.3,
+            "passPowKPct": 94.4,
+            "passAtKPct": 100
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "meanPassRatePct": 47.2,
+            "passPowKPct": 33.3,
+            "passAtKPct": 58.3
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "meanPassRatePct": 72.2,
+            "passPowKPct": 66.7,
+            "passAtKPct": 83.3
+          }
+        },
+        "sixTupleCard": {
+          "taskSuccessPct": 75.9,
+          "consecutivePassPowKPct": 69.4,
+          "unitCostUsdPer10kChars": 0.011632,
+          "latencyPageP50Ms": 3071,
+          "sideEffects": {
+            "entityFailRatePct": 2.78,
+            "formatCompliancePct": 100,
+            "reasoningTokens": 0
+          },
+          "humanFallbackNote": "semanticHumanReview=40 (draft-derived-human-approved)"
+        }
+      },
+      {
+        "id": "qwencloud-qwen3.7-plus",
+        "label": "qwen3.7-plus (QwenCloud)",
+        "items": 36,
+        "repeats": 3,
+        "meanPassRatePct": 73.1,
+        "recordedMeanPassRatePct": 73.1,
+        "passPowKPct": 66.7,
+        "passAtKPct": 80.6,
+        "gapMeanMinusPassPowKPp": 6.4814,
+        "unstableCount": 5,
+        "pageP50Ms": 3119,
+        "costUsdPer10kChars": 0.009948,
+        "entityFailRatePct": 11.11,
+        "formatCompliancePct": 95.37,
+        "page100ParagraphFailureProbPct": 99.7,
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "meanPassRatePct": 94.4,
+            "passPowKPct": 94.4,
+            "passAtKPct": 94.4
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "meanPassRatePct": 41.7,
+            "passPowKPct": 25,
+            "passAtKPct": 58.3
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "meanPassRatePct": 72.2,
+            "passPowKPct": 66.7,
+            "passAtKPct": 83.3
+          }
+        },
+        "sixTupleCard": {
+          "taskSuccessPct": 73.1,
+          "consecutivePassPowKPct": 66.7,
+          "unitCostUsdPer10kChars": 0.009948,
+          "latencyPageP50Ms": 3119,
+          "sideEffects": {
+            "entityFailRatePct": 11.11,
+            "formatCompliancePct": 95.37,
+            "reasoningTokens": 0
+          },
+          "humanFallbackNote": "semanticHumanReview=40 (draft-derived-human-approved)"
+        }
+      },
+      {
+        "id": "openrouter-gemini-3.7-flash",
+        "label": "gemini-3.7-flash (OpenRouter)",
+        "items": 36,
+        "repeats": 3,
+        "meanPassRatePct": 89.8,
+        "recordedMeanPassRatePct": 89.8,
+        "passPowKPct": 86.1,
+        "passAtKPct": 94.4,
+        "gapMeanMinusPassPowKPp": 3.7037,
+        "unstableCount": 3,
+        "pageP50Ms": 2494,
+        "costUsdPer10kChars": 0.031556,
+        "entityFailRatePct": 7.41,
+        "formatCompliancePct": 99.07,
+        "page100ParagraphFailureProbPct": 100,
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "meanPassRatePct": 92.6,
+            "passPowKPct": 88.9,
+            "passAtKPct": 100
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "meanPassRatePct": 80.6,
+            "passPowKPct": 75,
+            "passAtKPct": 83.3
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "meanPassRatePct": 100,
+            "passPowKPct": 100,
+            "passAtKPct": 100
+          }
+        },
+        "sixTupleCard": {
+          "taskSuccessPct": 89.8,
+          "consecutivePassPowKPct": 86.1,
+          "unitCostUsdPer10kChars": 0.031556,
+          "latencyPageP50Ms": 2494,
+          "sideEffects": {
+            "entityFailRatePct": 7.41,
+            "formatCompliancePct": 99.07,
+            "reasoningTokens": 3759
+          },
+          "humanFallbackNote": "semanticHumanReview=40 (draft-derived-human-approved)"
+        }
+      },
+      {
+        "id": "dashscope-qwen-plus",
+        "label": "qwen-plus (DashScope)",
+        "items": 36,
+        "repeats": 3,
+        "meanPassRatePct": 76.9,
+        "recordedMeanPassRatePct": 76.9,
+        "passPowKPct": 69.4,
+        "passAtKPct": 83.3,
+        "gapMeanMinusPassPowKPp": 7.4075,
+        "unstableCount": 5,
+        "pageP50Ms": 3317,
+        "costUsdPer10kChars": 0.002461,
+        "entityFailRatePct": 5.56,
+        "formatCompliancePct": 100,
+        "page100ParagraphFailureProbPct": 100,
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "meanPassRatePct": 90.7,
+            "passPowKPct": 88.9,
+            "passAtKPct": 94.4
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "meanPassRatePct": 47.2,
+            "passPowKPct": 33.3,
+            "passAtKPct": 58.3
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "meanPassRatePct": 94.4,
+            "passPowKPct": 83.3,
+            "passAtKPct": 100
+          }
+        },
+        "sixTupleCard": {
+          "taskSuccessPct": 76.9,
+          "consecutivePassPowKPct": 69.4,
+          "unitCostUsdPer10kChars": 0.002461,
+          "latencyPageP50Ms": 3317,
+          "sideEffects": {
+            "entityFailRatePct": 5.56,
+            "formatCompliancePct": 100,
+            "reasoningTokens": 0
+          },
+          "humanFallbackNote": "semanticHumanReview=40 (draft-derived-human-approved)"
+        }
+      },
+      {
+        "id": "openrouter-gemini-helium",
+        "label": "gemini-helium (OpenRouter)",
+        "items": 36,
+        "repeats": 3,
+        "meanPassRatePct": 79.6,
+        "recordedMeanPassRatePct": 79.6,
+        "passPowKPct": 75,
+        "passAtKPct": 83.3,
+        "gapMeanMinusPassPowKPp": 4.6296,
+        "unstableCount": 3,
+        "pageP50Ms": 1767,
+        "costUsdPer10kChars": 0.053713,
+        "entityFailRatePct": 5.56,
+        "formatCompliancePct": 100,
+        "page100ParagraphFailureProbPct": 100,
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "meanPassRatePct": 90.7,
+            "passPowKPct": 83.3,
+            "passAtKPct": 94.4
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "meanPassRatePct": 61.1,
+            "passPowKPct": 58.3,
+            "passAtKPct": 66.7
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "meanPassRatePct": 83.3,
+            "passPowKPct": 83.3,
+            "passAtKPct": 83.3
+          }
+        },
+        "sixTupleCard": {
+          "taskSuccessPct": 79.6,
+          "consecutivePassPowKPct": 75,
+          "unitCostUsdPer10kChars": 0.053713,
+          "latencyPageP50Ms": 1767,
+          "sideEffects": {
+            "entityFailRatePct": 5.56,
+            "formatCompliancePct": 100,
+            "reasoningTokens": 0
+          },
+          "humanFallbackNote": "semanticHumanReview=0 (calibrated dual judges; incremental 2026-12-19)"
+        }
+      },
+      {
+        "id": "openrouter-gemini-3.1-flash-lite",
+        "label": "gemini-3.1-flash-lite (OpenRouter)",
+        "items": 36,
+        "repeats": 3,
+        "meanPassRatePct": 74.1,
+        "recordedMeanPassRatePct": 74.1,
+        "passPowKPct": 63.9,
+        "passAtKPct": 80.6,
+        "gapMeanMinusPassPowKPp": 10.1852,
+        "unstableCount": 6,
+        "pageP50Ms": 1786,
+        "costUsdPer10kChars": 0.02526,
+        "entityFailRatePct": 6.48,
+        "formatCompliancePct": 96.3,
+        "page100ParagraphFailureProbPct": 100,
+        "byContract": {
+          "P_PAGE": {
+            "items": 18,
+            "meanPassRatePct": 87,
+            "passPowKPct": 83.3,
+            "passAtKPct": 88.9
+          },
+          "P_CORRECT": {
+            "items": 12,
+            "meanPassRatePct": 47.2,
+            "passPowKPct": 33.3,
+            "passAtKPct": 58.3
+          },
+          "P_SEG_PROMPT": {
+            "items": 6,
+            "meanPassRatePct": 88.9,
+            "passPowKPct": 66.7,
+            "passAtKPct": 100
+          }
+        },
+        "sixTupleCard": {
+          "taskSuccessPct": 74.1,
+          "consecutivePassPowKPct": 63.9,
+          "unitCostUsdPer10kChars": 0.02526,
+          "latencyPageP50Ms": 1786,
+          "sideEffects": {
+            "entityFailRatePct": 6.48,
+            "formatCompliancePct": 96.3,
+            "reasoningTokens": 26291
+          },
+          "humanFallbackNote": "semanticHumanReview=40 (draft-derived-human-approved)"
+        }
+      }
+    ]
+  },
+  "m2b_nonFleursV2PassPow2Replay": {
+    "sourceLedger": "bench/results/models/model-mt-nonfleurs-v2.json",
+    "datasetId": "p-correct-nonfleurs-v2",
+    "repeatsPerItem": 2,
+    "provenance": "self-measured-offline-replay",
+    "rankByMeanPassRate": [
+      "openrouter-gemini-3.7-flash",
+      "dashscope-qwen3.8-max",
+      "dashscope-qwen-plus",
+      "deepseek-v4-flash"
+    ],
+    "rankByPassPowK": [
+      "openrouter-gemini-3.7-flash",
+      "dashscope-qwen3.8-max",
+      "dashscope-qwen-plus",
+      "deepseek-v4-flash"
+    ],
+    "rankChangedUnderPassPowK": false,
+    "models": [
+      {
+        "id": "openrouter-gemini-3.7-flash",
+        "label": "gemini-3.7-flash (OpenRouter)",
+        "items": 16,
+        "repeats": 2,
+        "meanPassRatePct": 93.8,
+        "passPowKPct": 87.5,
+        "passAtKPct": 100,
+        "gapMeanMinusPassPowKPp": 6.25,
+        "unstableCount": 2,
+        "unstableItems": [
+          "nf-en-05",
+          "nf-en-07"
+        ],
+        "latencyP50Ms": 2737,
+        "costUsdPer10kChars": 0.070398,
+        "entityFailRatePct": 0,
+        "session100FailureProbPct": 99.8,
+        "sixTupleCard": {
+          "taskSuccessPct": 93.8,
+          "consecutivePassPowKPct": 87.5,
+          "unitCostUsdPer10kChars": 0.070398,
+          "latencyP50Ms": 2737,
+          "sideEffects": {
+            "entityFailRatePct": 0,
+            "formatOkPct": 100,
+            "thinkingTokensTotal": 3458
+          },
+          "humanFallbackNote": "semanticHumanReview=0 (calibrated dual judges; blind human audit pending)"
+        }
+      },
+      {
+        "id": "dashscope-qwen3.8-max",
+        "label": "qwen3.8-max (DashScope)",
+        "items": 16,
+        "repeats": 2,
+        "meanPassRatePct": 87.5,
+        "passPowKPct": 81.3,
+        "passAtKPct": 93.8,
+        "gapMeanMinusPassPowKPp": 6.25,
+        "unstableCount": 2,
+        "unstableItems": [
+          "nf-zh-04",
+          "nf-zh-05"
+        ],
+        "latencyP50Ms": 2391,
+        "costUsdPer10kChars": 0.01834,
+        "entityFailRatePct": 6.25,
+        "session100FailureProbPct": 100,
+        "sixTupleCard": {
+          "taskSuccessPct": 87.5,
+          "consecutivePassPowKPct": 81.3,
+          "unitCostUsdPer10kChars": 0.01834,
+          "latencyP50Ms": 2391,
+          "sideEffects": {
+            "entityFailRatePct": 6.25,
+            "formatOkPct": 100,
+            "thinkingTokensTotal": 0
+          },
+          "humanFallbackNote": "semanticHumanReview=0 (calibrated dual judges; blind human audit pending)"
+        }
+      },
+      {
+        "id": "dashscope-qwen-plus",
+        "label": "qwen-plus (DashScope)",
+        "items": 16,
+        "repeats": 2,
+        "meanPassRatePct": 81.3,
+        "passPowKPct": 81.3,
+        "passAtKPct": 81.3,
+        "gapMeanMinusPassPowKPp": 0,
+        "unstableCount": 0,
+        "unstableItems": [],
+        "latencyP50Ms": 2774,
+        "costUsdPer10kChars": 0.003876,
+        "entityFailRatePct": 0,
+        "session100FailureProbPct": 100,
+        "sixTupleCard": {
+          "taskSuccessPct": 81.3,
+          "consecutivePassPowKPct": 81.3,
+          "unitCostUsdPer10kChars": 0.003876,
+          "latencyP50Ms": 2774,
+          "sideEffects": {
+            "entityFailRatePct": 0,
+            "formatOkPct": 100,
+            "thinkingTokensTotal": 0
+          },
+          "humanFallbackNote": "semanticHumanReview=0 (calibrated dual judges; blind human audit pending)"
+        }
+      },
+      {
+        "id": "deepseek-v4-flash",
+        "label": "deepseek-v4-flash (DeepSeek)",
+        "items": 16,
+        "repeats": 2,
+        "meanPassRatePct": 75,
+        "passPowKPct": 68.8,
+        "passAtKPct": 81.3,
+        "gapMeanMinusPassPowKPp": 6.25,
+        "unstableCount": 2,
+        "unstableItems": [
+          "nf-zh-05",
+          "nf-zh-06"
+        ],
+        "latencyP50Ms": 717,
+        "costUsdPer10kChars": 0.00683,
+        "entityFailRatePct": 6.25,
+        "session100FailureProbPct": 100,
+        "sixTupleCard": {
+          "taskSuccessPct": 75,
+          "consecutivePassPowKPct": 68.8,
+          "unitCostUsdPer10kChars": 0.00683,
+          "latencyP50Ms": 717,
+          "sideEffects": {
+            "entityFailRatePct": 6.25,
+            "formatOkPct": 100,
+            "thinkingTokensTotal": 0
+          },
+          "humanFallbackNote": "semanticHumanReview=0 (calibrated dual judges; blind human audit pending)"
+        }
+      }
+    ]
+  },
+  "judgeCalibrationBidirectional40": {
+    "sourceCsv": "docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/human-audit.csv",
+    "provenance": "draft-derived-human-approved",
+    "semanticHumanReview": 40,
+    "evaluators": {
+      "dualBlindJudges": {
+        "total": 40,
+        "tp": 13,
+        "fn": 3,
+        "fp": 1,
+        "tn": 23,
+        "trueDefects": 16,
+        "truePasses": 24,
+        "judgePassCount": 26,
+        "judgeFailCount": 14,
+        "overallAgreement": 0.9,
+        "defectRecall": 0.8125,
+        "falsePassRateOnDefects": 0.1875,
+        "falseFailRateOnPasses": 0.041667,
+        "judgePassErrorRate": 0.115385,
+        "judgeFailErrorRate": 0.071429
+      },
+      "dualJudgesOrEntityCheck": {
+        "total": 40,
+        "tp": 14,
+        "fn": 2,
+        "fp": 2,
+        "tn": 22,
+        "trueDefects": 16,
+        "truePasses": 24,
+        "judgePassCount": 24,
+        "judgeFailCount": 16,
+        "overallAgreement": 0.9,
+        "defectRecall": 0.875,
+        "falsePassRateOnDefects": 0.125,
+        "falseFailRateOnPasses": 0.083333,
+        "judgePassErrorRate": 0.083333,
+        "judgeFailErrorRate": 0.125
+      },
+      "judgeAAlone": {
+        "total": 40,
+        "tp": 6,
+        "fn": 10,
+        "fp": 0,
+        "tn": 24,
+        "trueDefects": 16,
+        "truePasses": 24,
+        "judgePassCount": 34,
+        "judgeFailCount": 6,
+        "overallAgreement": 0.75,
+        "defectRecall": 0.375,
+        "falsePassRateOnDefects": 0.625,
+        "falseFailRateOnPasses": 0,
+        "judgePassErrorRate": 0.294118,
+        "judgeFailErrorRate": 0
+      },
+      "judgeBAlone": {
+        "total": 40,
+        "tp": 13,
+        "fn": 3,
+        "fp": 1,
+        "tn": 23,
+        "trueDefects": 16,
+        "truePasses": 24,
+        "judgePassCount": 26,
+        "judgeFailCount": 14,
+        "overallAgreement": 0.9,
+        "defectRecall": 0.8125,
+        "falsePassRateOnDefects": 0.1875,
+        "falseFailRateOnPasses": 0.041667,
+        "judgePassErrorRate": 0.115385,
+        "judgeFailErrorRate": 0.071429
+      }
+    }
+  },
+  "realtime100UtteranceSnowball": {
+    "sourceLedger": "bench/results/v1.23.6.json",
+    "turnsAssumed": 100,
+    "note": "Even low single-utterance rates compound over a 100-utterance live session via 1 - (1 - p)^100.",
+    "projections": [
+      {
+        "metric": "dropRatePct",
+        "label": "Silent/emitted utterance drop",
+        "perUtteranceBeforePct": 4.08,
+        "perUtteranceAfterPct": 0.76,
+        "session100FailProbBeforePct": 98.4,
+        "session100FailProbAfterPct": 53.4,
+        "deltaSession100Pp": -45.079
+      },
+      {
+        "metric": "badCutRatePct",
+        "label": "Premature mid-clause bad cut",
+        "perUtteranceBeforePct": 5.26,
+        "perUtteranceAfterPct": 0,
+        "session100FailProbBeforePct": 99.5,
+        "session100FailProbAfterPct": 0,
+        "deltaSession100Pp": -99.5499
+      },
+      {
+        "metric": "fallbackRatePct",
+        "label": "Unrepaired fallback",
+        "perUtteranceBeforePct": 10.53,
+        "perUtteranceAfterPct": 1.33,
+        "session100FailProbBeforePct": 100,
+        "session100FailProbAfterPct": 73.8,
+        "deltaSession100Pp": -26.2113
+      },
+      {
+        "metric": "dupRatePct",
+        "label": "Duplicate utterance emission",
+        "perUtteranceBeforePct": 0,
+        "perUtteranceAfterPct": 0,
+        "session100FailProbBeforePct": 0,
+        "session100FailProbAfterPct": 0,
+        "deltaSession100Pp": 0
+      }
+    ]
+  },
+  "harnessAblationGate": {
+    "gateRule": "Fix model + corpus and toggle ONE prompt/harness/skill change. Reject if Pass^k regresses OR cost > 1.5x with Pass^k gain < +5 pp.",
+    "measuredBel386PrefixFix": {
+      "evidenceDoc": "docs/qa/experiments/bel386-provider-fixes-20261216/REPORT.md",
+      "result": {
+        "verdict": "adopt_cost_win",
+        "reason": "Cut cost to 0.439516x with non-negative Pass^k delta (0 pp)",
+        "deltaPassPowKPp": 0,
+        "deltaScorePp": 0,
+        "costRatio": 0.439516,
+        "latencyRatio": 0.679731,
+        "thresholds": {
+          "maxCostRatio": 1.5,
+          "minPassPowKGainPp": 5,
+          "highGainOverridePp": 10
+        }
+      }
+    },
+    "syntheticHarnessTaxGuardCheck": {
+      "provenance": "unit-guard-example",
+      "result": {
+        "verdict": "reject_harness_tax",
+        "reason": "Cost ratio 2.1x exceeds 1.5x while Pass^k gain (2 pp) is below 5 pp",
+        "deltaPassPowKPp": 2,
+        "deltaScorePp": 2,
+        "costRatio": 2.1,
+        "latencyRatio": 2.1,
+        "thresholds": {
+          "maxCostRatio": 1.5,
+          "minPassPowKGainPp": 5,
+          "highGainOverridePp": 10
+        }
+      }
+    }
+  },
+  "quarantinedItemsSummary": {
+    "registryPath": "eval/bench/datasets/quarantined-items.json",
+    "entryCount": 3,
+    "entries": [
+      {
+        "id": "Q-01",
+        "datasetId": "model-mt-public-v1",
+        "status": "quarantined-overlap-caveat",
+        "itemCount": 8
+      },
+      {
+        "id": "Q-02",
+        "datasetId": "model-mt-public-v1",
+        "status": "amended-glossary-pinned",
+        "itemCount": 1
+      },
+      {
+        "id": "Q-03",
+        "datasetId": "p-correct-nonfleurs-v1",
+        "status": "superseded-by-v2",
+        "itemCount": 12
+      }
+    ]
+  }
+}

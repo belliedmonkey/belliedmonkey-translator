@@ -16,10 +16,11 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const EXP_DIR = path.join(ROOT, 'docs', 'qa', 'experiments', 'bm-bench-m2-mt-pareto-20261216');
+const ReproAgg = require(path.join(ROOT, 'docs', 'qa', 'checks', 'repro-aggregate.js'));
 
 function resolveMainRepoRoot() {
   if (fs.existsSync(path.join(ROOT, '.local', 'bm-bench-m2-cache', 'human-audit-key.json'))) return ROOT;
-  for (const sub of ['.local', '.agents']) {
+  for (const sub of ['.local', '.agents', '.claude']) {
     const idx = ROOT.indexOf(`${path.sep}${sub}${path.sep}worktrees${path.sep}`);
     if (idx > 0) {
       const mainRoot = ROOT.slice(0, idx);
@@ -151,20 +152,25 @@ function pct(num, den) {
 function renderMarkdown(stats, { isDraft, csvRel }) {
   const totalDefects = stats.dual.tp + stats.dual.fn;
   const totalPasses = stats.dual.tn + stats.dual.fp;
+  const stratumStr = (b) => {
+    const jp = b.tn + b.fn;
+    const jf = b.tp + b.fp;
+    return `${b.fn}/${jp} (${pct(b.fn, jp)}) / ${b.fp}/${jf} (${pct(b.fp, jf)})`;
+  };
   const L = [
     `# BM-Bench M2 40-Item Blind Audit Calibration (${isDraft ? 'Blind Draft — `semanticHumanReview=0`' : 'Human-Confirmed'})`,
     '',
     `- **Input CSV**: \`${csvRel}\` (${stats.total} items)`,
     `- **Provenance**: ${isDraft ? '`blind-ai-draft-reviewer` (read-only access to `human-audit-worksheet.md` ONLY — zero access to model names, judge verdicts, or `.local` blinding keys). **Human confirmation pending (`semanticHumanReview = 0`).**' : '`draft-derived-human-approved` (2026-12-16: strictly blind 40-item draft reviewed & approved by human owner with `AUD-26` glossary override `空中铁匠 = Aerosmith` -> `PASS`; mirrors `e2e-b1c` provenance discipline; `semanticHumanReview = ' + stats.total + '`)'}`,
     '',
-    '## 1. Judge Calibration Metrics vs. 40-Item Blind Audit',
+    '## 1. Judge Calibration Metrics vs. 40-Item Blind Audit (Bidirectional FP/FN Stratified)',
     '',
-    '| Evaluator | Overall Agreement | Defect Recall (TPR) | False Fail Rate (FPR) |',
-    '|---|---:|---:|---:|',
-    `| **Dual Blind Judges (\`judge-a\` AND \`judge-b\`)** | **${stats.dualAgree}/${stats.total} (${pct(stats.dualAgree, stats.total)})** | ${stats.dual.tp}/${totalDefects} (${pct(stats.dual.tp, totalDefects)}) | ${stats.dual.fp}/${totalPasses} (${pct(stats.dual.fp, totalPasses)}) |`,
-    `| **Dual Judges OR \`$0\` \`entity-check.js\`** | — | **${stats.dualOrEntity.tp}/${totalDefects} (${pct(stats.dualOrEntity.tp, totalDefects)})** | ${stats.dualOrEntity.fp}/${totalPasses} (${pct(stats.dualOrEntity.fp, totalPasses)}) |`,
-    `| \`judge-a\` (\`openai/gpt-4.1-mini\` alone) | ${stats.judgeAAgree}/${stats.total} (${pct(stats.judgeAAgree, stats.total)}) | ${stats.judgeA.tp}/${totalDefects} (${pct(stats.judgeA.tp, totalDefects)}) | ${stats.judgeA.fp}/${totalPasses} (${pct(stats.judgeA.fp, totalPasses)}) |`,
-    `| \`judge-b\` (\`qwen/qwen3-235b-a22b-2507\` alone) | ${stats.judgeBAgree}/${stats.total} (${pct(stats.judgeBAgree, stats.total)}) | ${stats.judgeB.tp}/${totalDefects} (${pct(stats.judgeB.tp, totalDefects)}) | ${stats.judgeB.fp}/${totalPasses} (${pct(stats.judgeB.fp, totalPasses)}) |`,
+    '| Evaluator | Overall Agreement | Defect Recall (TPR) | False-Pass / 误放 (FN / Defects) | False-Fail / 误杀 (FP / Passes) | Verdict-Stratum Error (Pass-Err / Fail-Err) |',
+    '|---|---:|---:|---:|---:|---:|',
+    `| **Dual Blind Judges (\`judge-a\` AND \`judge-b\`)** | **${stats.dualAgree}/${stats.total} (${pct(stats.dualAgree, stats.total)})** | ${stats.dual.tp}/${totalDefects} (${pct(stats.dual.tp, totalDefects)}) | ${stats.dual.fn}/${totalDefects} (${pct(stats.dual.fn, totalDefects)}) | ${stats.dual.fp}/${totalPasses} (${pct(stats.dual.fp, totalPasses)}) | ${stratumStr(stats.dual)} |`,
+    `| **Dual Judges OR \`$0\` \`entity-check.js\`** | ${stats.dualOrEntity.tp + stats.dualOrEntity.tn}/${stats.total} (${pct(stats.dualOrEntity.tp + stats.dualOrEntity.tn, stats.total)}) | **${stats.dualOrEntity.tp}/${totalDefects} (${pct(stats.dualOrEntity.tp, totalDefects)})** | **${stats.dualOrEntity.fn}/${totalDefects} (${pct(stats.dualOrEntity.fn, totalDefects)})** | ${stats.dualOrEntity.fp}/${totalPasses} (${pct(stats.dualOrEntity.fp, totalPasses)}) | ${stratumStr(stats.dualOrEntity)} |`,
+    `| \`judge-a\` (\`openai/gpt-4.1-mini\` alone) | ${stats.judgeAAgree}/${stats.total} (${pct(stats.judgeAAgree, stats.total)}) | ${stats.judgeA.tp}/${totalDefects} (${pct(stats.judgeA.tp, totalDefects)}) | ${stats.judgeA.fn}/${totalDefects} (${pct(stats.judgeA.fn, totalDefects)}) | ${stats.judgeA.fp}/${totalPasses} (${pct(stats.judgeA.fp, totalPasses)}) | ${stratumStr(stats.judgeA)} |`,
+    `| \`judge-b\` (\`qwen/qwen3-235b-a22b-2507\` alone) | ${stats.judgeBAgree}/${stats.total} (${pct(stats.judgeBAgree, stats.total)}) | ${stats.judgeB.tp}/${totalDefects} (${pct(stats.judgeB.tp, totalDefects)}) | ${stats.judgeB.fn}/${totalDefects} (${pct(stats.judgeB.fn, totalDefects)}) | ${stats.judgeB.fp}/${totalPasses} (${pct(stats.judgeB.fp, totalPasses)}) | ${stratumStr(stats.judgeB)} |`,
     '',
     '### Key Instrument Findings',
     `- **Independent replication of \`e2e-b1c\`**: \`judge-a\` (\`gpt-4.1-mini\`) alone is far too lenient (Defect TPR \`${pct(stats.judgeA.tp, totalDefects)}\`); \`judge-b\` (\`qwen3-235b\`) carries most defect detection (\`${pct(stats.judgeB.tp, totalDefects)}\`).`,
@@ -205,5 +211,5 @@ function main(argv) {
   console.log(`Wrote ${path.relative(ROOT, outPath)} (${stats.dualAgree}/${stats.total} dual agreement, ${stats.disagreements.length} disagreements)`);
 }
 
-module.exports = { parseCsvLine, loadAuditCsv, reconcile, renderMarkdown };
+module.exports = { parseCsvLine, loadAuditCsv, reconcile, renderMarkdown, resolveMainRepoRoot };
 if (require.main === module) main(process.argv.slice(2));

@@ -16,6 +16,7 @@
 2. **Keep negative results and self-corrections / 否定结果与更正永久留档**：被否决的模型（如 `Gemini 4 Live Translate`、`Gemini Transcribe Live 1`、`gemini-3.5-transcribe-live`、免费档中的 `DeepSeek Flash`）以及我们自己查出的评测脚本缺陷（如 B1 漏发 `enable_thinking:false`、B1b 提示词框架偏差、B2c 证实服务端无视 `seed`）一律如实留档，不删不美化。
 3. **Never conflate component / research runs with product E2E / 不混口径**：研究脚本时延 ≠ 产品真机时延；组件分 ≠ 端到端通过；自动分（chrF2/BLEU/WER/CER/LLM Judge）≠ 语义人审（`semanticHumanReview=0` 与 `qualityPass=false` 必须明写）。
 4. **Enforced by CI, not memory / 门禁守住索引**：`test/evaluations-index.test.js`、`test/models-index.test.js` 与 `test/perf-ledger.test.js` 在每次 `npm test` 校验索引完整、链接不死、台账与出货配置一致。规约正文见 [`AGENTS.md`](../AGENTS.md)「公开评测与实验台账」与 [`docs/conventions-digest.md`](conventions-digest.md)（`SUP-13`）。
+5. **Reliability, Bidirectional Judge Audit & Anti-HarnessTax Gates / 连续稳定性、裁判双向审计与消融门禁（`BEL-530`）**：上线门禁固定为 7 维全通二元清单 + `$0` `entity-check.js`（严禁 1–5 均分掩盖硬伤）；仅在通过硬伤门禁的候选间做主观择优时启用盲评 Pairwise + **A/B 换序一致性复核**（`≥ 85%`，丢弃位置偏好翻转）。多轮复跑同时汇报均值 `passRate`、连续全通 **`Pass^k`** 与 100 句会话雪崩概率（`1 − (1−p)^100`）；裁判校对拆分汇报 **误放（False-Pass）与误杀（False-Fail）**；泄漏或过时题统一登记在 [`eval/bench/datasets/quarantined-items.json`](../eval/bench/datasets/quarantined-items.json) 并由 `bench:validate` 校验；提示词/脚手架改动须在固定模型与预算下过单变量消融门禁（成本 `> 1.5×` 且 `Pass^k` 涨幅 `< +5 pp` 直接拒绝）。零成本回放台账见 [`bench/results/eval-hardening-v1.json`](../bench/results/eval-hardening-v1.json)。
 
 ---
 

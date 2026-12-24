@@ -1298,6 +1298,87 @@ function validateModelSimulLedger(m5, rootDir = ROOT) {
   return errors;
 }
 
+const VALID_QUARANTINE_STATUS = new Set([
+  'quarantined-overlap-caveat',
+  'amended-glossary-pinned',
+  'superseded-by-v2',
+  'retired',
+]);
+
+function validateQuarantineRegistry(reg, rootDir = ROOT) {
+  const errors = [];
+  const fail = (msg) => errors.push(`quarantined-items: ${msg}`);
+  if (!reg || typeof reg !== 'object' || Array.isArray(reg)) {
+    return ['quarantined-items: must be a JSON object'];
+  }
+  if (reg.schema !== 'belliedmonkey.bm-bench-quarantine.v1') fail('invalid schema');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(reg.updatedOn || '')) fail('updatedOn must be YYYY-MM-DD');
+  if (!Array.isArray(reg.entries) || reg.entries.length === 0) {
+    fail('entries must be a non-empty array');
+  } else {
+    const seen = new Set();
+    for (const e of reg.entries) {
+      if (!e.id || seen.has(e.id)) fail(`missing or duplicate entry id: ${e.id}`);
+      seen.add(e.id);
+      if (!e.datasetId || !e.datasetVersion) fail(`${e.id}: missing datasetId/datasetVersion`);
+      if (!VALID_QUARANTINE_STATUS.has(e.status)) fail(`${e.id}: invalid status "${e.status}"`);
+      if (!Array.isArray(e.itemIds) || e.itemIds.length === 0) fail(`${e.id}: itemIds must be non-empty`);
+      if (!e.reason || !e.mitigation) fail(`${e.id}: missing reason/mitigation`);
+      if (!e.evidenceDoc || !fs.existsSync(path.join(rootDir, e.evidenceDoc))) {
+        fail(`${e.id}: missing evidenceDoc "${e.evidenceDoc}"`);
+      }
+    }
+  }
+  errors.push(...checkTextHygiene(JSON.stringify(reg), 'quarantined-items'));
+  return errors;
+}
+
+function validateEvalHardeningLedger(h, rootDir = ROOT) {
+  const errors = [];
+  const fail = (msg) => errors.push(`eval-hardening-v1: ${msg}`);
+  if (!h || typeof h !== 'object' || Array.isArray(h)) {
+    return ['eval-hardening-v1: must be a JSON object'];
+  }
+  if (h.schema !== 'belliedmonkey.bm-bench-eval-hardening.v1') fail('invalid schema');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(h.generatedOn || '')) fail('generatedOn must be YYYY-MM-DD');
+  if (h.compositeScore !== null) fail('compositeScore must stay null');
+  if (h.freeCreditSpendUsd !== 0) fail('freeCreditSpendUsd must be 0');
+  if (h.apiSpendUsd !== 0) fail('apiSpendUsd must be 0 for offline replay');
+  if (!h.m2b_nonFleursV2PassPow2Replay || !Array.isArray(h.m2b_nonFleursV2PassPow2Replay.models) || h.m2b_nonFleursV2PassPow2Replay.models.length < 4) {
+    fail('m2b_nonFleursV2PassPow2Replay missing or incomplete');
+  }
+  if (!h.m2_9ModelPassPow3Replay || !Array.isArray(h.m2_9ModelPassPow3Replay.models) || h.m2_9ModelPassPow3Replay.models.length !== 9) {
+    fail('m2_9ModelPassPow3Replay must cover all 9 M2 models');
+  } else {
+    for (const m of h.m2_9ModelPassPow3Replay.models) {
+      if (typeof m.passPowKPct !== 'number' || typeof m.meanPassRatePct !== 'number') {
+        fail(`M2 model ${m.id}: numeric passPowKPct and meanPassRatePct required`);
+      }
+      if (m.passPowKPct > m.meanPassRatePct + 0.1) {
+        fail(`M2 model ${m.id}: passPowKPct (${m.passPowKPct}) cannot exceed meanPassRatePct (${m.meanPassRatePct})`);
+      }
+      if (!m.sixTupleCard) fail(`M2 model ${m.id}: missing sixTupleCard`);
+    }
+  }
+  if (!h.judgeCalibrationBidirectional40 || !h.judgeCalibrationBidirectional40.evaluators || !h.judgeCalibrationBidirectional40.evaluators.dualBlindJudges) {
+    fail('judgeCalibrationBidirectional40 missing dualBlindJudges');
+  } else {
+    const dual = h.judgeCalibrationBidirectional40.evaluators.dualBlindJudges;
+    if (dual.total !== 40) fail(`judgeCalibrationBidirectional40 total must be 40 (got ${dual.total})`);
+    if (typeof dual.falsePassRateOnDefects !== 'number' || typeof dual.falseFailRateOnPasses !== 'number') {
+      fail('judgeCalibrationBidirectional40 missing stratified FP/FN rates');
+    }
+  }
+  if (!h.realtime100UtteranceSnowball || !Array.isArray(h.realtime100UtteranceSnowball.projections) || h.realtime100UtteranceSnowball.projections.length < 3) {
+    fail('realtime100UtteranceSnowball missing projections');
+  }
+  if (!h.quarantinedItemsSummary || !fs.existsSync(path.join(rootDir, h.quarantinedItemsSummary.registryPath))) {
+    fail('quarantinedItemsSummary missing or points to non-existent registryPath');
+  }
+  errors.push(...checkTextHygiene(JSON.stringify(h), 'eval-hardening-v1'));
+  return errors;
+}
+
 module.exports = {
   ROOT,
   VALID_SUITES,
@@ -1323,4 +1404,6 @@ module.exports = {
   validateOcrQuickLedger,
   validateDocsV2Ledger,
   validateModelSimulLedger,
+  validateQuarantineRegistry,
+  validateEvalHardeningLedger,
 };

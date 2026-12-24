@@ -1,25 +1,25 @@
 'use strict';
-// Aggregation for repeated-sample translation runs.
+// Aggregation, reliability (Pass^k), session snowball risk, bidirectional judge
+// calibration (FP/FN), order-swapped pairwise ranking, and single-variable
+// harness ablation gates for BM-Bench (e2e-b2c + BEL-530).
 //
-// Why this exists: on 2026-11-18 the translation endpoint was measured with 6
-// repeats per item at temperature 0 and with an explicit `seed`. It returned 2
-// to 5 distinct outputs per item in every condition; `seed` is accepted (HTTP
-// 200) but not honoured, and the response carries no `system_fingerprint`. The
-// judges, by contrast, were stable at item level across 4 repeats on the same
-// text (12 of 12 item/judge cells). So run-to-run noise lives in the
-// translation, not in the verdict.
-//
-// The consequence: a single sample is one draw. Near a judge threshold the
-// same item passes in one run and fails in the next. This module turns N
-// samples into one reported number plus an explicit stability flag, instead of
-// pretending the draw is the truth.
+// Why repeated sampling exists: on 2026-11-18 the translation endpoint was
+// measured with 6 repeats per item at temperature 0 and with an explicit
+// `seed`. It returned 2 to 5 distinct outputs per item in every condition;
+// `seed` is accepted (HTTP 200) but not honoured, and the response carries no
+// `system_fingerprint`. The judges, by contrast, were stable at item level
+// across 4 repeats on the same text (12 of 12 item/judge cells). So run-to-run
+// noise lives in the translation, not in the verdict.
 //
 // Contract:
 //   - a sample counts only when both judges returned a complete verdict
 //   - a sample passes only when every dimension passed for both judges
 //   - an item's score is its sample pass rate, not a binary vote
 //   - an item with 0 < passCount < judged is `unstable` and must be reported
+//   - `passPowK` requires every judged repeat on an item to pass (consecutive k/k)
 //   - a run's score is the unweighted mean of item pass rates
+//   - release gates stay binary checklist + hard veto; pairwise + A/B order swap
+//     is reserved for post-gate subjective tie-breaking
 //
 // No dependencies, no network. Pure functions so the test suite pins them.
 
@@ -66,6 +66,8 @@ function aggregateItem(samples, opts) {
     passCount,
     failCount: n - passCount,
     passRate,
+    passPowK: n > 0 ? passCount === n : null,
+    passAtK: n > 0 ? passCount > 0 : null,
     enoughSamples: n >= minJudged,
     // Unstable means the draw decides the verdict: some samples pass, some fail.
     unstable: n > 0 && passCount > 0 && passCount < n,
@@ -103,16 +105,28 @@ function wilson(k, n, z) {
   };
 }
 
-// items: array of aggregateItem() results.
-// score: unweighted mean of item pass rates over items with at least one judged
-// sample. se: standard error of that mean under the per-item binomial model —
-// it is the expected run-to-run spread, which is exactly what a comparison
-// against another system has to beat.
+// items: array of aggregateItem() results (or pre-aggregated item objects carrying
+// passRate / judged / passCount).
+// score: unweighted mean of item pass rates.
+// passPowK: fraction of items passing ALL judged repeats (consecutive k/k).
+// passAtK: fraction of items passing AT LEAST ONE judged repeat (>=1/k).
 function aggregateRun(items) {
   const usable = (items || []).filter((it) => it && typeof it.passRate === 'number');
   const nItems = usable.length;
   if (!nItems) {
-    return { items: 0, score: null, se: null, ci95: null, unstableItems: [], unanimousItems: 0 };
+    return {
+      items: 0,
+      score: null,
+      se: null,
+      ci95: null,
+      passPowK: null,
+      passAtK: null,
+      passPowKCount: 0,
+      passAtKCount: 0,
+      meanRepeats: null,
+      unstableItems: [],
+      unanimousItems: 0,
+    };
   }
   const score = usable.reduce((s, it) => s + it.passRate, 0) / nItems;
   const variance = usable.reduce((s, it) => {
@@ -120,11 +134,32 @@ function aggregateRun(items) {
     return s + (p * (1 - p)) / Math.max(1, it.judged);
   }, 0) / (nItems * nItems);
   const se = Math.sqrt(variance);
+
+  const isPassPowK = (it) => (typeof it.passPowK === 'boolean'
+    ? it.passPowK
+    : (typeof it.passCount === 'number' && typeof it.judged === 'number' && it.judged > 0
+      ? it.passCount === it.judged
+      : it.passRate === 1));
+  const isPassAtK = (it) => (typeof it.passAtK === 'boolean'
+    ? it.passAtK
+    : (typeof it.passCount === 'number'
+      ? it.passCount > 0
+      : it.passRate > 0));
+
+  const passPowKCount = usable.filter(isPassPowK).length;
+  const passAtKCount = usable.filter(isPassAtK).length;
+  const meanRepeats = usable.reduce((s, it) => s + (Number(it.judged) || 0), 0) / nItems;
+
   return {
     items: nItems,
     score: round6(score),
     se: round6(se),
     ci95: { low: round6(Math.max(0, score - 1.959963984540054 * se)), high: round6(Math.min(1, score + 1.959963984540054 * se)) },
+    passPowK: round6(passPowKCount / nItems),
+    passAtK: round6(passAtKCount / nItems),
+    passPowKCount,
+    passAtKCount,
+    meanRepeats: round6(meanRepeats),
     unstableItems: usable.filter((it) => it.unstable).map((it) => it.itemId).filter(Boolean),
     unanimousItems: usable.filter((it) => it.unanimous).length,
   };
@@ -140,6 +175,198 @@ function requiredSamples(nItems, unstableShare, targetSe, perItemVariance) {
   return Math.max(1, n);
 }
 
+// Long-session compounding failure probability: 1 - (1 - p)^N.
+// Even a 1% per-segment fatal error rate produces 63.4% chance of >=1 visible
+// failure over a 100-utterance live session.
+function sessionSnowballRisk(perUnitErrorRate, turns) {
+  const n = turns === undefined ? 100 : Number(turns);
+  const p = Number(perUnitErrorRate);
+  if (!Number.isFinite(p) || p < 0 || p > 1 || !Number.isInteger(n) || n < 1) {
+    throw new Error(`Invalid sessionSnowballRisk input: rate=${perUnitErrorRate}, turns=${turns}`);
+  }
+  const survivalProb = Math.pow(1 - p, n);
+  return {
+    perUnitErrorRate: round6(p),
+    turns: n,
+    survivalProb: round6(survivalProb),
+    atLeastOneFailureProb: round6(1 - survivalProb),
+    expectedFailures: round6(p * n),
+  };
+}
+
+// Bidirectional judge calibration audit (BEL-530).
+// Defect is the positive class (refFail = !refPass, judgeFail = !judgePass):
+//   - tp: true defect caught by judge
+//   - fn: true defect missed by judge (Judge False-Pass / 误放)
+//   - fp: true pass rejected by judge (Judge False-Fail / 误杀)
+//   - tn: true pass accepted by judge
+// Reports BOTH ground-truth rates (falsePassRateOnDefects, falseFailRateOnPasses)
+// AND verdict-stratum error rates (judgePassErrorRate, judgeFailErrorRate).
+function auditJudgeBidirectional(records) {
+  const list = Array.isArray(records) ? records : [];
+  let tp = 0; let fn = 0; let fp = 0; let tn = 0;
+  for (const r of list) {
+    if (!r || typeof r.refPass !== 'boolean' || typeof r.judgePass !== 'boolean') {
+      throw new Error('auditJudgeBidirectional requires boolean refPass and judgePass on every record');
+    }
+    const refFail = !r.refPass;
+    const judgeFail = !r.judgePass;
+    if (refFail && judgeFail) tp++;
+    else if (refFail && !judgeFail) fn++;
+    else if (!refFail && judgeFail) fp++;
+    else tn++;
+  }
+  const total = tp + fn + fp + tn;
+  const trueDefects = tp + fn;
+  const truePasses = tn + fp;
+  const judgePassCount = tn + fn;
+  const judgeFailCount = tp + fp;
+  return {
+    total,
+    tp,
+    fn,
+    fp,
+    tn,
+    trueDefects,
+    truePasses,
+    judgePassCount,
+    judgeFailCount,
+    overallAgreement: total ? round6((tp + tn) / total) : null,
+    defectRecall: trueDefects ? round6(tp / trueDefects) : null,
+    falsePassRateOnDefects: trueDefects ? round6(fn / trueDefects) : null,
+    falseFailRateOnPasses: truePasses ? round6(fp / truePasses) : null,
+    judgePassErrorRate: judgePassCount ? round6(fn / judgePassCount) : null,
+    judgeFailErrorRate: judgeFailCount ? round6(fp / judgeFailCount) : null,
+  };
+}
+
+// Order-swapped blind pairwise aggregation (BEL-530).
+// Reserve pairwise ranking strictly for candidates that ALREADY passed the
+// binary hard-defect checklist. Each item runs twice:
+//   - forward: presents (A, B) -> forwardPick in {'first','second','tie'}
+//   - swapped: presents (B, A) -> swappedPick in {'first','second','tie'}
+// Position-biased flips (e.g., always picking 'first') are discarded.
+function aggregatePairwiseSwap(pairs, opts) {
+  const minConsistency = (opts && typeof opts.minConsistency === 'number') ? opts.minConsistency : 0.85;
+  const valid = new Set(['first', 'second', 'tie']);
+  const mapForward = (pick) => (pick === 'first' ? 'A' : (pick === 'second' ? 'B' : 'tie'));
+  const mapSwapped = (pick) => (pick === 'first' ? 'B' : (pick === 'second' ? 'A' : 'tie'));
+
+  let winsA = 0; let winsB = 0; let ties = 0;
+  let positionBiasFirst = 0; let positionBiasSecond = 0; let inconsistentOther = 0;
+  const details = [];
+
+  for (const p of (pairs || [])) {
+    if (!p || !valid.has(p.forwardPick) || !valid.has(p.swappedPick)) {
+      throw new Error(`Invalid pairwise pick on ${p && p.id}: expected 'first'|'second'|'tie'`);
+    }
+    const f = mapForward(p.forwardPick);
+    const s = mapSwapped(p.swappedPick);
+    let outcome;
+    if (f === s) {
+      if (f === 'A') { winsA++; outcome = 'consistent-A'; }
+      else if (f === 'B') { winsB++; outcome = 'consistent-B'; }
+      else { ties++; outcome = 'consistent-tie'; }
+    } else if (p.forwardPick === 'first' && p.swappedPick === 'first') {
+      positionBiasFirst++;
+      outcome = 'discard-position-bias-first';
+    } else if (p.forwardPick === 'second' && p.swappedPick === 'second') {
+      positionBiasSecond++;
+      outcome = 'discard-position-bias-second';
+    } else {
+      inconsistentOther++;
+      outcome = 'discard-inconsistent';
+    }
+    details.push({ id: p.id || null, forwardCandidate: f, swappedCandidate: s, outcome });
+  }
+
+  const total = details.length;
+  const consistentCount = winsA + winsB + ties;
+  const positionBiasCount = positionBiasFirst + positionBiasSecond;
+  const discardedCount = total - consistentCount;
+  const decisiveCount = winsA + winsB;
+  const consistencyRate = total ? round6(consistentCount / total) : null;
+
+  return {
+    total,
+    consistentCount,
+    discardedCount,
+    consistencyRate,
+    positionBiasCount,
+    positionBiasFirst,
+    positionBiasSecond,
+    inconsistentOther,
+    positionBiasRate: total ? round6(positionBiasCount / total) : null,
+    winsA,
+    winsB,
+    ties,
+    decisiveWinRateA: decisiveCount ? round6(winsA / decisiveCount) : null,
+    minConsistency,
+    gatePass: total > 0 && consistencyRate >= minConsistency,
+    details,
+  };
+}
+
+// Single-variable component / harness ablation gate (anti-HarnessTax, BEL-530).
+// Fix model + corpus and toggle ONE prompt/harness/skill change at a time.
+function evaluateHarnessAblation(baseline, candidate, opts) {
+  const maxCostRatio = (opts && typeof opts.maxCostRatio === 'number') ? opts.maxCostRatio : 1.5;
+  const minGainPp = (opts && typeof opts.minPassPowKGainPp === 'number') ? opts.minPassPowKGainPp : 5;
+  const highGainOverridePp = (opts && typeof opts.highGainOverridePp === 'number') ? opts.highGainOverridePp : 10;
+
+  if (!baseline || !candidate || typeof baseline.passPowK !== 'number' || typeof candidate.passPowK !== 'number') {
+    throw new Error('evaluateHarnessAblation requires numeric passPowK on baseline and candidate');
+  }
+  const deltaPassPowKPp = round6((candidate.passPowK - baseline.passPowK) * 100);
+  const deltaScorePp = (typeof baseline.score === 'number' && typeof candidate.score === 'number')
+    ? round6((candidate.score - baseline.score) * 100)
+    : null;
+  const costRatio = (typeof baseline.costUsd === 'number' && baseline.costUsd > 0 && typeof candidate.costUsd === 'number')
+    ? round6(candidate.costUsd / baseline.costUsd)
+    : null;
+  const latencyRatio = (typeof baseline.latencyMs === 'number' && baseline.latencyMs > 0 && typeof candidate.latencyMs === 'number')
+    ? round6(candidate.latencyMs / baseline.latencyMs)
+    : null;
+
+  let verdict;
+  let reason;
+  if (deltaPassPowKPp < 0) {
+    verdict = 'reject_regression';
+    reason = `Pass^k regressed by ${deltaPassPowKPp} pp`;
+  } else if (costRatio !== null && costRatio > maxCostRatio && deltaPassPowKPp < minGainPp) {
+    verdict = 'reject_harness_tax';
+    reason = `Cost ratio ${costRatio}x exceeds ${maxCostRatio}x while Pass^k gain (${deltaPassPowKPp} pp) is below ${minGainPp} pp`;
+  } else if (costRatio !== null && costRatio < 0.85 && deltaPassPowKPp >= 0) {
+    verdict = 'adopt_cost_win';
+    reason = `Cut cost to ${costRatio}x with non-negative Pass^k delta (${deltaPassPowKPp} pp)`;
+  } else if (deltaPassPowKPp >= highGainOverridePp || (deltaPassPowKPp >= minGainPp && (costRatio === null || costRatio <= maxCostRatio))) {
+    verdict = 'adopt';
+    reason = `Net Pass^k gain +${deltaPassPowKPp} pp within acceptable cost ratio (${costRatio === null ? 'n/a' : costRatio + 'x'})`;
+  } else {
+    verdict = 'park_marginal';
+    reason = `Marginal Pass^k gain (+${deltaPassPowKPp} pp < ${minGainPp} pp); avoid adding harness maintenance debt`;
+  }
+
+  return {
+    verdict,
+    reason,
+    deltaPassPowKPp,
+    deltaScorePp,
+    costRatio,
+    latencyRatio,
+    thresholds: { maxCostRatio, minPassPowKGainPp: minGainPp, highGainOverridePp },
+  };
+}
+
 module.exports = {
-  DIMS, judgeSample, aggregateItem, aggregateRun, wilson, requiredSamples,
+  DIMS,
+  judgeSample,
+  aggregateItem,
+  aggregateRun,
+  wilson,
+  requiredSamples,
+  sessionSnowballRisk,
+  auditJudgeBidirectional,
+  aggregatePairwiseSwap,
+  evaluateHarnessAblation,
 };

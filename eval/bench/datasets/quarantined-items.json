@@ -1,0 +1,71 @@
+{
+  "schema": "belliedmonkey.bm-bench-quarantine.v1",
+  "updatedOn": "2026-12-24",
+  "issue": "BEL-530",
+  "policy": "Static benchmarks decay through contamination, ambiguity, and upstream drift. Every discovered leakage or defective item is recorded here with immutable dataset traceability rather than silently dropped or buried in prose.",
+  "entries": [
+    {
+      "id": "Q-01",
+      "datasetId": "model-mt-public-v1",
+      "datasetVersion": "2026-12-16-v1.0-frozen",
+      "scope": "P_CORRECT FLEURS-derived subset (corr-en-01..04, corr-zh-01..04)",
+      "itemIds": [
+        "corr-en-01",
+        "corr-en-02",
+        "corr-en-03",
+        "corr-en-04",
+        "corr-zh-01",
+        "corr-zh-02",
+        "corr-zh-03",
+        "corr-zh-04"
+      ],
+      "status": "quarantined-overlap-caveat",
+      "detectedOn": "2026-12-16",
+      "detectedBy": "BEL-384 (M2b v1) & BEL-397 (M2b v2 Real-SA)",
+      "reason": "Phase 1 FLEURS P_CORRECT showed a +33.4 pp lead for gemini-3.7-flash over runner-up, whereas zero-FLEURS real-SA control (p-correct-nonfleurs-v2) measured only +6.3 pp (93.8% vs 87.5%), implicating training-corpus overlap with Google FLEURS.",
+      "mitigation": "Retained in frozen v1 archive for reproducibility; all noisy-ASR repair model decisions MUST gate on zero-FLEURS p-correct-nonfleurs-v2 instead of FLEURS P_CORRECT.",
+      "evidenceDoc": "docs/qa/experiments/bm-bench-r2-subtitles-20261216/REPORT.md"
+    },
+    {
+      "id": "Q-02",
+      "datasetId": "model-mt-public-v1",
+      "datasetVersion": "2026-12-16-v1.0-frozen",
+      "scope": "AUD-26 / seg-en-03 Aerosmith Chinese band-name alias",
+      "itemIds": [
+        "seg-en-03"
+      ],
+      "status": "amended-glossary-pinned",
+      "detectedOn": "2026-12-16",
+      "detectedBy": "BEL-383 40-item human calibration audit",
+      "reason": "Blind draft reviewer initially flagged '空中铁匠乐队' for 'Aerosmith' as a defect, whereas both FLEURS cmn_hans_cn/1679 and glossary-reviewed-36.json accept '空中铁匠'.",
+      "mitigation": "Pinned 'Aerosmith -> 空中铁匠 / 空中铁匠乐队' in human-audit.csv and glossary-reviewed-36.json; human-confirmed override logged explicitly in AUDIT-CALIBRATION-HUMAN.md.",
+      "evidenceDoc": "docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/AUDIT-CALIBRATION-HUMAN.md"
+    },
+    {
+      "id": "Q-03",
+      "datasetId": "p-correct-nonfleurs-v1",
+      "datasetVersion": "2026-12-16-v1.0-frozen",
+      "scope": "All 12 synthetic-homophone items (synthetic ceiling)",
+      "itemIds": [
+        "nf-en-01",
+        "nf-en-02",
+        "nf-en-03",
+        "nf-en-04",
+        "nf-en-05",
+        "nf-en-06",
+        "nf-zh-01",
+        "nf-zh-02",
+        "nf-zh-03",
+        "nf-zh-04",
+        "nf-zh-05",
+        "nf-zh-06"
+      ],
+      "status": "superseded-by-v2",
+      "detectedOn": "2026-12-16",
+      "detectedBy": "BEL-397 M2b Real-SA v2 follow-up",
+      "reason": "Hand-crafted synthetic homophone noise hit a 3-way 100.0% ceiling (gemini-3.7-flash, deepseek-v4-flash, qwen3.8-max tied), lacking discriminative power for real acoustic errors.",
+      "mitigation": "Superseded by p-correct-nonfleurs-v2 (16 zero-FLEURS items processed through real on-device Apple SpeechAnalyzer at 12-15 dB noise, breaking the ceiling to 93.8% / 87.5% / 81.3% / 75.0%).",
+      "evidenceDoc": "docs/qa/experiments/bm-bench-r2-subtitles-20261216/REPORT.md"
+    }
+  ]
+}

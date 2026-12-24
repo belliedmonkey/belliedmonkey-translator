@@ -5,6 +5,7 @@
 const { describe, test, ok, eq, deepEq } = require('./harness');
 const {
   DIMS, judgeSample, aggregateItem, aggregateRun, wilson, requiredSamples,
+  sessionSnowballRisk, auditJudgeBidirectional, aggregatePairwiseSwap, evaluateHarnessAblation,
 } = require('../docs/qa/checks/repro-aggregate.js');
 
 function verdict(failedDims) {
@@ -128,6 +129,116 @@ test('repro: sample count needed for a 36-item score target', () => {
   eq(requiredSamples(36, 1 / 6, 0.02), 3);
   ok(requiredSamples(36, 1 / 6, 0.005) > 12);
   eq(requiredSamples(36, 0, 0.01), 1);
+});
+
+test('repro (BEL-530): Pass^k requires all k repeats to pass while Pass@k needs >=1', () => {
+  const itAll = aggregateItem(allPass());
+  const itSplit = aggregateItem([sample(pass(), pass()), sample(pass(), pass()), sample(pass(), failOn(['meaning']))]);
+  const itFail = aggregateItem([sample(pass(), failOn(['meaning'])), sample(pass(), failOn(['meaning'])), sample(pass(), failOn(['meaning']))]);
+  eq(itAll.passPowK, true);
+  eq(itAll.passAtK, true);
+  eq(itSplit.passPowK, false);
+  eq(itSplit.passAtK, true);
+  eq(itFail.passPowK, false);
+  eq(itFail.passAtK, false);
+
+  const run = aggregateRun([itAll, itSplit, itFail]);
+  // mean passRate = (1 + 2/3 + 0)/3 = 5/9 = 0.555556
+  // Pass^3 = 1/3 = 0.333333 (itSplit drops out!)
+  // Pass@3 = 2/3 = 0.666667
+  eq(run.score, round6(5 / 9));
+  eq(run.passPowK, round6(1 / 3));
+  eq(run.passAtK, round6(2 / 3));
+  eq(run.passPowKCount, 1);
+  eq(run.passAtKCount, 2);
+  eq(run.meanRepeats, 3);
+});
+
+test('repro (BEL-530): sessionSnowballRisk computes 1 - (1 - p)^N accurately', () => {
+  const r = sessionSnowballRisk(0.01, 100);
+  eq(r.atLeastOneFailureProb, 0.633968);
+  eq(r.survivalProb, 0.366032);
+  eq(r.expectedFailures, 1);
+  eq(sessionSnowballRisk(0, 100).atLeastOneFailureProb, 0);
+  eq(sessionSnowballRisk(1, 100).atLeastOneFailureProb, 1);
+  let threw = false;
+  try { sessionSnowballRisk(-0.01, 100); } catch (_) { threw = true; }
+  ok(threw, 'negative error rate must throw');
+});
+
+test('repro (BEL-530): auditJudgeBidirectional separates False-Pass (误放) and False-Fail (误杀) across both strata', () => {
+  // 40-item shape: 13 caught defects (tp), 3 slipped defects (fn = False-Pass), 1 false fail (fp), 23 true passes (tn)
+  const recs = [
+    ...Array.from({ length: 13 }, () => ({ refPass: false, judgePass: false })),
+    ...Array.from({ length: 3 }, () => ({ refPass: false, judgePass: true })),
+    ...Array.from({ length: 1 }, () => ({ refPass: true, judgePass: false })),
+    ...Array.from({ length: 23 }, () => ({ refPass: true, judgePass: true })),
+  ];
+  const a = auditJudgeBidirectional(recs);
+  eq(a.total, 40);
+  eq(a.overallAgreement, 0.9);
+  eq(a.defectRecall, 0.8125);
+  eq(a.falsePassRateOnDefects, 0.1875);
+  eq(a.falseFailRateOnPasses, round6(1 / 24));
+  eq(a.judgePassErrorRate, round6(3 / 26));
+  eq(a.judgeFailErrorRate, round6(1 / 14));
+});
+
+test('repro (BEL-530): aggregatePairwiseSwap discards position-biased flips and enforces minConsistency', () => {
+  const clean = aggregatePairwiseSwap([
+    { id: '1', forwardPick: 'first', swappedPick: 'second' },  // consistent A
+    { id: '2', forwardPick: 'second', swappedPick: 'first' },  // consistent B
+    { id: '3', forwardPick: 'first', swappedPick: 'second' },  // consistent A
+    { id: '4', forwardPick: 'tie', swappedPick: 'tie' },       // consistent tie
+    { id: '5', forwardPick: 'first', swappedPick: 'second' },  // consistent A
+    { id: '6', forwardPick: 'first', swappedPick: 'second' },  // consistent A
+    { id: '7', forwardPick: 'first', swappedPick: 'first' },   // pure first-position bias -> discard!
+  ]);
+  eq(clean.total, 7);
+  eq(clean.consistentCount, 6);
+  eq(clean.positionBiasFirst, 1);
+  eq(clean.discardedCount, 1);
+  eq(clean.winsA, 4);
+  eq(clean.winsB, 1);
+  eq(clean.ties, 1);
+  eq(clean.decisiveWinRateA, 0.8);
+  eq(clean.gatePass, true); // 6/7 = 85.7% >= 85%
+
+  const biased = aggregatePairwiseSwap([
+    { id: '1', forwardPick: 'first', swappedPick: 'first' },
+    { id: '2', forwardPick: 'second', swappedPick: 'second' },
+    { id: '3', forwardPick: 'first', swappedPick: 'second' },
+  ]);
+  eq(biased.consistentCount, 1);
+  eq(biased.positionBiasCount, 2);
+  eq(biased.gatePass, false); // 33.3% < 85%
+});
+
+test('repro (BEL-530): evaluateHarnessAblation blocks HarnessTax and Pass^k regressions', () => {
+  eq(evaluateHarnessAblation(
+    { passPowK: 0.75, costUsd: 0.01 },
+    { passPowK: 0.77, costUsd: 0.021 },
+  ).verdict, 'reject_harness_tax');
+
+  eq(evaluateHarnessAblation(
+    { passPowK: 0.75, costUsd: 0.01 },
+    { passPowK: 0.72, costUsd: 0.01 },
+  ).verdict, 'reject_regression');
+
+  eq(evaluateHarnessAblation(
+    { passPowK: 0.75, costUsd: 0.0248 },
+    { passPowK: 0.75, costUsd: 0.0109 },
+  ).verdict, 'adopt_cost_win');
+
+  eq(evaluateHarnessAblation(
+    { passPowK: 0.70, costUsd: 0.01 },
+    { passPowK: 0.78, costUsd: 0.012 },
+  ).verdict, 'adopt');
+
+  eq(evaluateHarnessAblation(
+    { passPowK: 0.70, costUsd: 0.01 },
+    { passPowK: 0.72, costUsd: 0.011 },
+  ).verdict, 'park_marginal');
 });
 
 });

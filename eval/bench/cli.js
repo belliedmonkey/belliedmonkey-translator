@@ -3,7 +3,15 @@
 
 const fs = require('fs');
 const path = require('path');
-const { ROOT, validateLedger, validateModelSimulLedger, checkTextHygiene, resolveActiveLedgerPath } = require('./validate.js');
+const {
+  ROOT,
+  validateLedger,
+  validateModelSimulLedger,
+  validateQuarantineRegistry,
+  validateEvalHardeningLedger,
+  checkTextHygiene,
+  resolveActiveLedgerPath,
+} = require('./validate.js');
 const { buildCharts, summarizePerfLedger } = require('./report/build-scorecards.js');
 const DiffVersions = require('./report/diff-versions.js');
 const ExportSiteData = require('./report/export-site-data.js');
@@ -64,6 +72,18 @@ function cmdValidate(rootDir = ROOT) {
   if (fs.existsSync(m5Path)) {
     const m5 = JSON.parse(fs.readFileSync(m5Path, 'utf8'));
     errors.push(...validateModelSimulLedger(m5, rootDir));
+  }
+
+  const quarantinePath = path.join(rootDir, 'eval', 'bench', 'datasets', 'quarantined-items.json');
+  if (fs.existsSync(quarantinePath)) {
+    const q = JSON.parse(fs.readFileSync(quarantinePath, 'utf8'));
+    errors.push(...validateQuarantineRegistry(q, rootDir));
+  }
+
+  const hardeningPath = path.join(rootDir, 'bench', 'results', 'eval-hardening-v1.json');
+  if (fs.existsSync(hardeningPath)) {
+    const h = JSON.parse(fs.readFileSync(hardeningPath, 'utf8'));
+    errors.push(...validateEvalHardeningLedger(h, rootDir));
   }
 
   // Check dual-site JSON bundles freshness & strict China compliance
