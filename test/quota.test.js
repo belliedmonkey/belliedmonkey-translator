@@ -150,6 +150,31 @@ describe('P1-1 刷新 — 成功同源，失败保留旧值并标注', () => {
     eq(Q.spentText(storage.data.grantBalance, { t, now: NOW }), '$0.14 / $0.20');
   });
 
+  test('BEL-524：/balance 缺 plan_tier 时保留未过期的订阅态，过期则清除', async () => {
+    const futureIso = new Date(NOW + 86400_000).toISOString();
+    const pastIso = new Date(NOW - 86400_000).toISOString();
+    const storage = makeStorage({
+      grantTail: 'tail1234', apiKey: 'bmg-token-tail1234',
+      grantBalance: {
+        spentUsd: 0.01, limitUsd: 0.74, at: NOW - 60_000,
+        planTier: 'pro_yearly', subscriptionStatus: 'active', periodEnd: futureIso,
+      },
+    });
+    const Q = loadQuota({
+      storage,
+      fetch: async () => ({ ok: true, status: 200, json: async () => ({ spent_usd: 0.02, limit_usd: 0.74 }) }),
+    });
+    let r = await Q.refresh({ force: true, now: () => NOW });
+    eq(r.ok, true);
+    eq(storage.data.grantBalance.planTier, 'pro_yearly', '未过期订阅态应保留');
+    eq(storage.data.grantBalance.periodEnd, futureIso);
+
+    storage.data.grantBalance.periodEnd = pastIso;
+    r = await Q.refresh({ force: true, now: () => NOW });
+    eq(r.ok, true);
+    eq(storage.data.grantBalance.planTier, undefined, '已过期订阅态不应继续保留');
+  });
+
   test('没有额度规格 / 不是额度槽：不发请求，不写存储', async () => {
     const storage = makeStorage({ grantTail: '', apiKey: 'sk-mine' });
     let calls = 0;

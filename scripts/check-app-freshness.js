@@ -41,11 +41,13 @@ if (!fs.existsSync(appPath)) {
 
 const SRC = path.join(
   ROOT,
-  flavor === 'china' ? 'dist-app-china'
+  (flavor === 'china' || flavor === 'china-appstore') ? 'dist-app-china-appstore'
     : (flavor === 'appstore' ? 'dist-app-appstore' : 'dist-app')
 );
 if (!fs.existsSync(SRC)) {
-  console.error(`没有 ${path.relative(ROOT, SRC)}/ —— 先跑 node build.js${flavor === 'china' ? ' --flavor china' : (flavor === 'appstore' ? ' --appstore' : '')}`);
+  const hint = (flavor === 'china' || flavor === 'china-appstore') ? ' --flavor china --hosted-only'
+    : (flavor === 'appstore' ? ' --appstore' : '');
+  console.error(`没有 ${path.relative(ROOT, SRC)}/ —— 先跑 node build.js${hint}`);
   process.exit(2);
 }
 
@@ -109,7 +111,9 @@ if (bad) {
   console.error('');
   console.error(`✗ ${bad} 处不新鲜 —— **不要**装机、更不要用它下结论。`);
   console.error('  重来一遍（三步缺一不可，且**不要**把输出重定向掉）：');
-  console.error(`    node build.js${flavor === 'china' ? ' --flavor china' : ''} && npm run app:sync && rm -rf <DerivedData> && xcodebuild …`);
+  const rebuildFlag = (flavor === 'china' || flavor === 'china-appstore') ? ' --flavor china --hosted-only'
+    : (flavor === 'appstore' ? ' --appstore' : '');
+  console.error(`    node build.js${rebuildFlag} && npm run app:sync && rm -rf <DerivedData> && xcodebuild …`);
   console.error('  注：`npm run app:sync` 的非零退出码是**真的**要处理（例如 dist-app-china 比源码旧），');
   console.error('      它常出现在链中间，吞掉输出就等于让 simctl 装上一份旧包（#536）。');
   process.exit(1);

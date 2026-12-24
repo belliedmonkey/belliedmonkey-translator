@@ -316,19 +316,27 @@ describe('App Store Review mechanical gates (G1 2.1(a)/4 · G2 3.1.1)', () => {
       ok((cCtx.window.MT_MODEL_PARAMS || []).length > 0, 'dist/ must keep MT_MODEL_PARAMS');
     }
 
-    // 2. Safari + Intl iOS/macOS App (including build-mac-dmg.js) have zero MT_DIRECT_MACOS BYOK backdoor
+    // 2. Safari + Intl/China iOS/macOS App (including build-mac-dmg.js) have zero BYOK backdoors
     const safariSh = fs.readFileSync(path.join(ROOT, 'build-safari.sh'), 'utf8');
     const dmgJs = fs.readFileSync(path.join(ROOT, 'scripts', 'build-mac-dmg.js'), 'utf8');
     ok(!/MT_DIRECT_MACOS/.test(safariSh), 'build-safari.sh must not keep MT_DIRECT_MACOS BYOK backdoor');
     ok(!/MT_DIRECT_MACOS/.test(dmgJs), 'scripts/build-mac-dmg.js must not set MT_DIRECT_MACOS BYOK backdoor');
+    ok(!/MT_CHINA_HOSTED_ONLY/.test(safariSh), 'build-safari.sh must unconditionally build China Safari/App hosted-only (no BYOK fallback)');
+    ok(safariSh.includes('BUILD_CMD="node build.js --flavor china --hosted-only"'),
+      'build-safari.sh china branch must build --flavor china --hosted-only');
+    ok(safariSh.includes('DIST="$(pwd)/dist-china-appstore"'),
+      'build-safari.sh china branch must point DIST at dist-china-appstore');
     eq(SYNC.appSrcDir('safari-project', true), 'dist-app-appstore', 'sync-app-assets must keep safari-project on dist-app-appstore even with --direct-macos');
     eq(SYNC.appSrcDir('safari-project', false), 'dist-app-appstore');
-    eq(SYNC.appSrcDir('safari-project-china', false), 'dist-app-china');
+    eq(SYNC.appSrcDir('safari-project-china', false), 'dist-app-china-appstore',
+      'sync-app-assets must point safari-project-china at hosted-only dist-app-china-appstore');
 
-    // 3. China flavor compile-time hosted-only switch wired for BEL-524 (defaults false until CNY IAP ships)
+    // 3. China flavor compile-time hosted-only switch wired in build.js (while China Chrome ext keeps BYOK in dist-china/)
     const buildSrc = fs.readFileSync(path.join(ROOT, 'build.js'), 'utf8');
     ok(buildSrc.includes("argv.includes('--hosted-only')"), 'build.js must support --hosted-only for --flavor china');
     ok(buildSrc.includes('MT_CHINA_HOSTED_ONLY'), 'build.js must support MT_CHINA_HOSTED_ONLY env switch');
+    ok(buildSrc.includes("'dist-china-appstore'"), 'build.js must emit China hosted-only ext into dist-china-appstore');
+    ok(buildSrc.includes("'dist-app-china-appstore'"), 'build.js must emit China hosted-only app into dist-app-china-appstore');
 
     // 4. agent/credentials.js has 0 OPENAI_API_KEY / DEEPSEEK_API_KEY / byok paths
     const credPath = path.join(ROOT, 'agent', 'credentials.js');
@@ -342,5 +350,97 @@ describe('App Store Review mechanical gates (G1 2.1(a)/4 · G2 3.1.1)', () => {
     }).kind, 'none');
     eq(creds.resolveCredential({ readiness: { grant: true } }).kind, 'grant');
     eq(creds.runsWithoutAccount({ kind: 'grant' }), false);
+  });
+
+  test('G5 (BEL-523): China App + Safari hosted-only strips all BYOK & third-party key hosts while China Chrome extension keeps BYOK', () => {
+    const vm = require('vm');
+    const { loadSrc } = require('./harness');
+
+    // 1. Native allowlists for China hosted-only drop all third-party key consoles (including Aliyun Bailian) and MaaS hosts
+    const cnHostedOpen = SYNC.openUrlHosts('china', { hostedOnly: true });
+    eq(JSON.stringify(cnHostedOpen), JSON.stringify(['belliedmonkey.cc', 'belliedmonkey.com', 'apps.apple.com', 'github.com']));
+    const cnDirectOpen = SYNC.openUrlHosts('china');
+    ok(cnDirectOpen.includes('bailian.console.aliyun.com'), 'non-hosted china registry still carries bailian keyUrl for Chrome ext');
+    const cnHostedHttp = SYNC.httpAllowlist('china', { hostedOnly: true });
+    ok(!cnHostedHttp.some((r) => r.host === 'maas.qwencloudapi.com'), 'china hosted-only HTTP allowlist must omit maas.qwencloudapi.com');
+
+    // 2. Safari manifest pbxproj patcher recognizes dist-china-appstore/manifest.json
+    const pbx = '/* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "../../../dist-china-appstore/manifest.json"; sourceTree = "<group>"; };';
+    const patched = SYNC.patchPbxprojSafariManifest(pbx);
+    ok(!/^✗/.test(patched.note), `patchPbxprojSafariManifest must accept dist-china-appstore: ${patched.note}`);
+    ok(patched.pbx.includes('path = manifest.json;'), 'patchPbxprojSafariManifest must repoint to local manifest.json');
+
+    // 3. officialCard (legacy Aliyun BYOK onboarding) is suppressed when hostedOnly === true
+    const grantCtx = loadSrc('src/shared/grant.js', 'LearnGrant', {
+      window: {
+        MT_HOST: 'app',
+        MT_FLAVOR: 'china',
+        MT_HOSTED_ONLY: true,
+        MT_GRANT: null,
+        MT_PROVIDERS: [],
+      },
+    });
+    eq(grantCtx.LearnGrant.officialCard({
+      t: (_k, fb) => fb,
+      flavor: 'china',
+      keyUrl: 'https://bailian.console.aliyun.com/cn-beijing?tab=model#/api-key',
+      hostedOnly: true,
+    }), null, 'officialCard must return null in China hosted-only builds');
+
+    // 4. China Chrome Web Extension (dist-china/, when present) preserves BYOK
+    const distChinaProviders = path.join(ROOT, 'dist-china', 'content', 'providers.gen.js');
+    if (fs.existsSync(distChinaProviders)) {
+      const cCtx = { window: {} };
+      vm.runInNewContext(fs.readFileSync(distChinaProviders, 'utf8'), cCtx);
+      eq(cCtx.window.MT_HOSTED_ONLY, false, 'dist-china/ (China Chrome Web Extension) MT_HOSTED_ONLY must stay false');
+      const ids = (cCtx.window.MT_PROVIDERS || []).map((p) => p.id);
+      for (const reqId of ['deepseek', 'glm', 'qwen', 'custom_chat', 'grant']) {
+        ok(ids.includes(reqId), `dist-china/ (China Chrome Web Extension) must keep domestic BYOK provider ${reqId}`);
+      }
+    }
+
+    // 5. China App Store hosted-only artifacts (dist-china-appstore/ + dist-app-china-appstore/, when present)
+    const distCnAppStore = path.join(ROOT, 'dist-china-appstore');
+    const distAppCnAppStore = path.join(ROOT, 'dist-app-china-appstore');
+    if (fs.existsSync(path.join(distCnAppStore, 'content', 'providers.gen.js'))) {
+      const pCtx = { window: {} };
+      vm.runInNewContext(fs.readFileSync(path.join(distCnAppStore, 'content', 'providers.gen.js'), 'utf8'), pCtx);
+      eq(pCtx.window.MT_FLAVOR, 'china', 'dist-china-appstore MT_FLAVOR must be china');
+      eq(pCtx.window.MT_HOSTED_ONLY, true, 'dist-china-appstore MT_HOSTED_ONLY must be true');
+      eq(JSON.stringify((pCtx.window.MT_PROVIDERS || []).map((p) => p.id)), JSON.stringify(['grant']));
+      eq((pCtx.window.MT_RECOMMENDED_HOSTS || []).length, 0);
+      eq((pCtx.window.MT_MODEL_PARAMS || []).length, 0);
+      ok(pCtx.window.MT_GRANT && /\/functions\/v1\/bt-iap-verify$/.test(pCtx.window.MT_GRANT.iapVerifyUrl || ''),
+        'dist-china-appstore MT_GRANT.iapVerifyUrl must point at China backend bt-iap-verify');
+      ok(!/supabase\.co/i.test(pCtx.window.MT_GRANT.iapVerifyUrl || ''),
+        'dist-china-appstore MT_GRANT.iapVerifyUrl must never point at *.supabase.co');
+
+      const tCtx = { window: {} };
+      vm.runInNewContext(fs.readFileSync(path.join(distCnAppStore, 'content', 'tts.gen.js'), 'utf8'), tCtx);
+      eq(JSON.stringify((tCtx.window.MT_TTS_ENGINES || []).map((e) => e.id)), JSON.stringify(['browser', 'device']));
+
+      const sCtx = { window: {} };
+      vm.runInNewContext(fs.readFileSync(path.join(distCnAppStore, 'content', 'stt.gen.js'), 'utf8'), sCtx);
+      eq(JSON.stringify((sCtx.window.MT_STT_ENGINES || []).map((e) => e.id)), JSON.stringify([]));
+
+      const bg = fs.readFileSync(path.join(distCnAppStore, 'background.js'), 'utf8');
+      ok(/provider:\s*'grant'/.test(bg), 'dist-china-appstore/background.js default provider must be grant');
+
+      const appScript = fs.readFileSync(path.join(distAppCnAppStore, 'Script.js'), 'utf8');
+      ok(appScript.includes('window.MT_HOSTED_ONLY = true;'), 'dist-app-china-appstore/Script.js must declare MT_HOSTED_ONLY = true');
+      ok(appScript.includes('window.MT_FLAVOR = "china";'), 'dist-app-china-appstore/Script.js must declare MT_FLAVOR = "china"');
+      ok(!/bailian\.console\.aliyun\.com|modelstudio\.console\.alibabacloud\.com|api\.x\.ai|grok-stt-start/i.test(appScript),
+        'dist-app-china-appstore/Script.js must carry zero BYOK console URLs or Grok STT');
+      ok(!/[a-z0-9-]+\.supabase\.co/i.test(stripComments(appScript)),
+        'dist-app-china-appstore/Script.js must carry zero *.supabase.co hosts');
+
+      const extCopy = JSON.parse(fs.readFileSync(path.join(distAppCnAppStore, 'ExtCopy.json'), 'utf8'));
+      for (const [lang, rows] of Object.entries(extCopy)) {
+        for (const k of ['grant_err_exhausted', 'grant_err_unavailable', 'grant_err_misconfigured']) {
+          ok(!/api\s*key|自己的\s*key|自有.*key/i.test(rows[k] || ''),
+            `dist-app-china-appstore/ExtCopy.json[${lang}].${k} must not steer users to third-party API keys: "${rows[k]}"`);
+        }
+      }
+    }
   });
 });

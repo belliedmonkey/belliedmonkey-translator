@@ -2993,6 +2993,25 @@ export default function SettingsView() {
         setIapPrices((prev) => Object.assign({}, prev, next));
       },
       onCredited: async (res, ev) => {
+        if (res && Number(res.limitUsd) > 0) {
+          try {
+            const cur = await settingsModel.get(['grantBalance']);
+            const prev = (cur && cur.grantBalance && typeof cur.grantBalance === 'object') ? cur.grantBalance : {};
+            const nextBal = Object.assign({}, prev, {
+              limitUsd: Number(res.limitUsd),
+              spentUsd: Number(res.spentUsd || 0),
+              at: Date.now(),
+            });
+            delete nextBal.stale;
+            delete nextBal.staleReason;
+            delete nextBal.staleAt;
+            if (res.planTier) nextBal.planTier = String(res.planTier);
+            if (res.subscriptionStatus) nextBal.subscriptionStatus = String(res.subscriptionStatus);
+            if (res.periodEnd) nextBal.periodEnd = String(res.periodEnd);
+            if (res.topupRemainingUsd != null) nextBal.topupRemainingUsd = Number(res.topupRemainingUsd);
+            await settingsModel.set({ grantBalance: nextBal });
+          } catch (_) {}
+        }
         try { await paintGrant(settingsModel.currentSession(), { force: true }); } catch (_) {}
         try { await paintNow(); } catch (_) {}
         if (ev && ev.isRestore) return;

@@ -464,7 +464,7 @@ is in [`docs/device-verification.md`](docs/device-verification.md).
 | No synchronous `await ...finalize(through:)` inside an `AsyncStream` `.yield(...)` audio-feed loop / pre-finish stream, and no `SpeechAnalyzer.finalize*()` raced inside `withTaskGroup` (ignores cancellation); non-daemon `run_command` carries default `NotificationTimeoutSeconds` | `app/native/speech-bridge.swift`, `eval/bench/runners/sa-batch-mac.swift`, `scripts/check-swift-sa-finalize.js`, `.agents/hooks.json` | `test/swift-sa-deadlock-gate.test.js` + `scripts/check-swift-sa-finalize.js` + `.agents/hooks.json` (`PreToolUse` `pstack-deadlock-guard`) |
 | Any App UI image-accepting `<input type="file">` (triggers iOS WKWebView "Take Photo") has English `NSCameraUsageDescription` in `Info.plist` + all 13 `<lproj>/InfoPlist.strings` (Guideline 2.1(a) + 4) | `scripts/sync-app-assets.js` (`PLIST_KEYS`, `PLIST_L10N`, `PLIST_L10N_KEYS`) | `test/appstore-review-gates.test.js` (G1) + `test/build-scripts.test.js` (`plutil -lint`) |
 | App Store host sources (`src/app/`, `app/`) carry zero third-party API key steering links and zero 3.1.1 paid-unlock copy (Guideline 3.1.1; zero allowlist) | `src/app/`, `app/`, `extension/_locales/en/messages.json` | `test/appstore-review-gates.test.js` (G2) + `test/iap-client.test.js` |
-| App Store international `--appstore` builds (`dist-appstore/` + `dist-app-appstore/`, iOS + MAS macOS host App & Safari extension) strip Google free translate, all third-party commercial/custom API key engines, cloud TTS/STT keys, xAI Grok STT, and third-party `keyUrl`/MaaS hosts (`MT_HOSTED_ONLY=true`; Guideline 3.1.1 strict compliance) | `build.js` (`--appstore`), `build/app-bundle.js`, `build/ext-bundle.js`, `scripts/sync-app-assets.js`, `src/lib/registry.js` | `build.js` (`appStoreHostedOnlyGate`) + `test/appstore-review-gates.test.js` (G3) |
+| App Store hosted-only builds — Intl `--appstore` (`dist-appstore/` + `dist-app-appstore/`) and China `--flavor china --hosted-only` (`dist-china-appstore/` + `dist-app-china-appstore/`, default in `build-safari.sh china`) for iOS + MAS macOS host App & Safari extension — strip Google free translate, all third-party commercial/custom API key engines, cloud TTS/STT keys, xAI Grok STT, and third-party `keyUrl`/MaaS hosts (`MT_HOSTED_ONLY=true`; Guideline 3.1.1 & `BEL-523`), while Chrome Web Extension (`dist/` & `dist-china/`) keeps BYOK | `build.js` (`--appstore`, `--flavor china --hosted-only`), `build-safari.sh`, `build/app-bundle.js`, `build/ext-bundle.js`, `scripts/sync-app-assets.js`, `src/lib/registry.js` | `build.js` (`appStoreHostedOnlyGate` + `complianceGateChina`) + `test/appstore-review-gates.test.js` (G3–G5) |
 
 ### Agent Workflow & Context Hygiene (`pstack` / BEL-377)
 
@@ -495,11 +495,13 @@ checklist is weaker than a gate.
 ## Build & run
 
 ```bash
-node build.js                     # global Chrome/Safari build → dist/ (+ belliedmonkeytranslator.zip)
-node build.js --flavor china      # china build → dist-china/ (+ -china.zip); runs the compliance gate
+node build.js                     # global Chrome build (BYOK intact) → dist/ (+ belliedmonkeytranslator.zip)
+node build.js --appstore          # global Safari/App hosted-only → dist-appstore/ + dist-app-appstore/
+node build.js --flavor china      # china Chrome build (BYOK intact) → dist-china/ (+ -china.zip); runs the compliance gate
+node build.js --flavor china --hosted-only  # china Safari/App hosted-only → dist-china-appstore/ + dist-app-china-appstore/
 node build.js firefox             # Firefox build → dist-firefox/ + .xpi
-bash build-safari.sh              # global Safari iOS Xcode project (needs FULL Xcode)
-bash build-safari.sh china        # china Safari iOS Xcode project (bundle id …​.cn)
+bash build-safari.sh              # global Safari iOS Xcode project (hosted-only; needs FULL Xcode)
+bash build-safari.sh china        # china Safari iOS Xcode project (hosted-only; bundle id …​.cn)
 bash build-safari.sh global macos # global Safari macOS — the SAME tree as iOS (see below)
 BUILD_NUMBER=11 bash build-safari.sh global macos   # also set the upload build number
 ```
