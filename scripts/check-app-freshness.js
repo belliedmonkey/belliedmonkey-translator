@@ -39,9 +39,13 @@ if (!fs.existsSync(appPath)) {
   process.exit(2);
 }
 
-const SRC = path.join(ROOT, flavor === 'china' ? 'dist-app-china' : 'dist-app');
+const SRC = path.join(
+  ROOT,
+  flavor === 'china' ? 'dist-app-china'
+    : (flavor === 'appstore' ? 'dist-app-appstore' : 'dist-app')
+);
 if (!fs.existsSync(SRC)) {
-  console.error(`没有 ${path.relative(ROOT, SRC)}/ —— 先跑 node build.js${flavor === 'china' ? ' --flavor china' : ''}`);
+  console.error(`没有 ${path.relative(ROOT, SRC)}/ —— 先跑 node build.js${flavor === 'china' ? ' --flavor china' : (flavor === 'appstore' ? ' --appstore' : '')}`);
   process.exit(2);
 }
 

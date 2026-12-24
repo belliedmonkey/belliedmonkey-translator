@@ -2841,7 +2841,7 @@ function patchSafariManifestJson(raw) {
 function patchPbxprojSafariManifest(pbx) {
   const localRe = /(\/\*\s*manifest\.json\s*\*\/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]*?)path\s*=\s*manifest\.json;/;
   if (localRe.test(pbx)) return { pbx, note: 'pbxproj manifest already local' };
-  const extRe = /(\/\*\s*manifest\.json\s*\*\/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]*?)path\s*=\s*"?(?:\.\.\/)+dist(?:-china)?\/manifest\.json"?;/;
+  const extRe = /(\/\*\s*manifest\.json\s*\*\/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]*?)path\s*=\s*"?(?:\.\.\/)+dist(?:-china|-appstore)?\/manifest\.json"?;/;
   if (!extRe.test(pbx)) return { pbx, note: '✗ safari manifest: pbxproj 找不到 manifest.json 引用' };
   return { pbx: pbx.replace(extRe, '$1path = manifest.json;'), note: 'pbxproj manifest repointed to Shared (Extension)/manifest.json' };
 }
@@ -2872,7 +2872,7 @@ function patchSafariExtension(sharedDir, opts) {
     // safari-web-extension-converter 默认不拷扩展资源，pbxproj 直接指向 ../../../dist[-china]/manifest.json。
     // 为保证 Chrome/Firefox 产物与源码 manifest.json 零改动（绝不引入 nativeMessaging 权限弹窗），
     // 在 Shared (Extension)/manifest.json 生成 Safari 专属副本并把 pbxproj 的 manifest.json 引用指向它。
-    const distDir = (opts && opts.distDir) || path.join(ROOT, (opts && opts.flavor === 'china') ? 'dist-china' : 'dist');
+    const distDir = (opts && opts.distDir) || path.join(ROOT, (opts && opts.flavor === 'china') ? 'dist-china' : ((opts && opts.hostedOnly) ? 'dist-appstore' : 'dist'));
     const srcManifest = path.join(distDir, 'manifest.json');
     if (!fs.existsSync(srcManifest)) return `✗ safari manifest: 找不到源 ${path.relative(ROOT, srcManifest)}`;
     const r = patchSafariManifestJson(fs.readFileSync(srcManifest, 'utf8'));
@@ -3145,7 +3145,7 @@ function main() {
           + loud(proj, 'bg assets ext', patchExtensionTarget(shared, BA_EXT_SPEC))
         : 'bg assets ext: off';
       const preload = loud(proj, 'preload', patchPreloadBundleAssets(shared, { preloadDir, directMacos, flavor: bridgeFlavor }));
-      const safariExt = loud(proj, 'safari ext', patchSafariExtension(shared, { flavor: bridgeFlavor }));
+      const safariExt = loud(proj, 'safari ext', patchSafariExtension(shared, { flavor: bridgeFlavor, hostedOnly: isHostedOnly }));
       const sherpaNote = loud(proj, 'sherpa package', patchSwiftPackage(shared));
       const hasMac = fs.existsSync(path.join(path.dirname(shared), 'macOS (App)'));
       const macQwen3 = hasMac
