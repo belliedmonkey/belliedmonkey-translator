@@ -1,18 +1,24 @@
-// shared/grant-view.jsx — 免费额度卡的**唯一**渲染实现（BEL-357 / Wave 0B 选项 1）。
+// shared/grant-view.jsx — 免费额度与消费级体感容量卡的**唯一**渲染实现（BEL-357 / BEL-524）。
 //
 // 提供两套同源出口：
-//   1. <GrantCard /> React 组件：App 设置页与扩展选项页同源渲染，废除 App 侧重复的
-//      renderQuotaCard()；完整落实 Wave 0B BEL-355 选项 1 裁定：
-//        · 正常态：$spent 已用 / $limit + 剩余 · 每账号一次性额度；
-//        · stale 态：上次已知余额 · 未刷新 + 「刷新余额」（data-quota-link="refresh"）；
-//        · 用尽态：诚实提示 + 「用自己的 key」「加入社群」双出口；
-//        · 中国版：官方免费额度卡（officialCard，真 <a href> 外部链接）。
-//   2. render(box, opts) 命令式孤岛出口：供引导页 onboard.jsx 复用，同步落实选项 1
-//      口径与 stale 刷新余额入口。
+//   1. <GrantCard /> React 组件：App 设置页与扩展选项页同源渲染：
+//      · 非托管模式（hostedOnly=false，Chrome Web 扩展 BYOK）：保留 Wave 0B 选项 1 精确口径
+//        （$spent 已用 / $limit + 剩余 · 每账号一次性额度 + byo/community 双出口）；
+//      · 托管消费模式（hostedOnly=true，iOS / MAS macOS App & 内嵌 Safari 扩展，BEL-524）：
+//        去技术化体感容量卡（身份徽标 + 剩余进度条 + 长网页/双语视频/听译人类估算 + 零 $0.xx/Token/API 黑话），
+//        支持 trial / pro_active / pro_cap_reached / trial_exhausted 四态与管理订阅/升级/超限加量入口。
+//   2. render(box, opts) 命令式孤岛出口：供引导页 onboard.jsx 复用。
 //
 // 零裸 hex：全部颜色通过 Organic 共享 CSS 变量。
 
-import { cardFor, officialCard, leftUsd, fresh } from './grant.js';
+import {
+  cardFor,
+  officialCard,
+  leftUsd,
+  fresh,
+  formatExperientialCapacity,
+  resolveQuotaPoolState,
+} from './grant.js';
 import Registry from '../lib/registry.js';
 
 export function GrantCard({
@@ -30,6 +36,7 @@ export function GrantCard({
   onRefresh,
   showTopup = false,
   onTopup,
+  onManage,
   id = 'settings-quota',
   cardId = 'grant-card',
   boxId,
@@ -40,9 +47,10 @@ export function GrantCard({
   const reg = typeof Registry !== 'undefined' && Registry ? Registry : null;
   const hostedOnly = hostedOnlyProp !== undefined ? !!hostedOnlyProp : !!(reg && reg.hostedOnly && reg.hostedOnly());
   const isAppHost = !!(reg && reg.host && reg.host() === 'app');
+  const effFlavor = flavor || (reg && reg.flavor ? reg.flavor() : 'global');
   const card = givenCard !== undefined
     ? givenCard
-    : (cardFor(status, { t, balance, hostedOnly }) || officialCard({ t, flavor, keyUrl }));
+    : (cardFor(status, { t, balance, hostedOnly }) || officialCard({ t, flavor: effFlavor, keyUrl }));
   const bal = balance || null;
   const rawLeft = leftUsd(bal);
   const left = rawLeft != null
@@ -58,8 +66,34 @@ export function GrantCard({
   const showProgress = !!(card && card.progress && left != null);
   const showLinks = !!(card && (!withDetailLink || isExhausted || !showProgress));
 
+  // BEL-524 托管消费模式（hostedOnly）：计算三池状态与人类体感容量估算。
+  const pool = hostedOnly && typeof resolveQuotaPoolState === 'function'
+    ? resolveQuotaPoolState(bal || (showProgress ? { limitUsd: limit, spentUsd: spent } : null))
+    : null;
+  const expCap = hostedOnly && pool && typeof formatExperientialCapacity === 'function'
+    ? formatExperientialCapacity(pool.effectiveRemainingUsd, effFlavor)
+    : null;
+
+  const tierLabel = pool
+    ? (pool.planTier === 'pro_yearly'
+      ? t('quota_tier_pro_yearly', '畅享年卡')
+      : (pool.planTier === 'pro_monthly'
+        ? t('quota_tier_pro_monthly', '畅享月卡')
+        : t('quota_tier_trial', '新人免费体验')))
+    : '';
+
+  const formatDate = (raw) => {
+    if (!raw) return '';
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return String(raw);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  };
+
   // 进度卡（active / low / exhausted）在展开面或用尽态给出 byo + community 双出口；
-  // BEL-519 国际版 App Store 托管模式（hostedOnly）彻底过滤 byo 出口。
+  // BEL-519 / BEL-524 托管模式（hostedOnly）彻底过滤 byo 出口。
   let links = [];
   if (showLinks) {
     if (showProgress) {
@@ -78,62 +112,156 @@ export function GrantCard({
     }
   }
 
-  const inner = card ? (
-    <>
-      {showProgress ? (
-        <>
-          <div className="settings-quota-amount">
-            <span className="settings-quota-left">{'$' + Number(spent).toFixed(2)}</span>
-            <span className="settings-quota-total">
-              {t('settings_quota_used_of', '已用 / {limit}')
-                .replace('{limit}', '$' + Number(limit).toFixed(2))}
-            </span>
-          </div>
-          <div className="settings-quota-bar">
-            <div className="settings-quota-fill" style={{ width: pct + '%' }} />
-          </div>
+  const renderHostedExperiential = () => {
+    const capReached = pool && pool.poolState === 'pro_cap_reached';
+    const trialDone = pool && pool.poolState === 'trial_exhausted';
+    const remainingPct = pool ? pool.remainingPct : Math.max(0, 100 - Math.round(pct));
+    const listenText = expCap && !expCap.empty
+      ? (expCap.listenMinutes >= 60
+        ? t('quota_exp_est_listen_hrs', '约 {n} 小时听译').replace('{n}', String(expCap.listenHours))
+        : t('quota_exp_est_listen_min', '约 {n} 分钟听译').replace('{n}', String(expCap.listenMinutes)))
+      : '';
+    const renewText = pool && pool.isPro && pool.periodEnd
+      ? t('quota_exp_renew_date', '下次配额刷新：{date}').replace('{date}', formatDate(pool.periodEnd))
+      : '';
+
+    return (
+      <div className="quota-exp-wrap" data-pool-state={pool ? pool.poolState : 'trial'}>
+        <div className="quota-exp-summary">
+          <span className="quota-exp-pct">
+            {t('quota_exp_remaining_pct', '当前剩余约 {pct}%').replace('{pct}', String(remainingPct))}
+          </span>
+          {renewText ? <span className="quota-exp-renew">{renewText}</span> : null}
+        </div>
+        <div className="settings-quota-bar">
+          <div className="settings-quota-fill quota-exp-fill" style={{ width: remainingPct + '%' }} />
+        </div>
+
+        {expCap && !expCap.empty ? (
+          <>
+            <div className="quota-exp-grid">
+              <span className="quota-exp-chip">
+                {t('quota_exp_est_pages', '约 {n} 篇长网页').replace('{n}', String(expCap.webpages))}
+              </span>
+              <span className="quota-exp-chip">
+                {t('quota_exp_est_video', '约 {n} 小时双语视频').replace('{n}', String(expCap.videoHours))}
+              </span>
+              <span className="quota-exp-chip">{listenText}</span>
+            </div>
+            <p className="quota-exp-footnote">
+              {pool && pool.hasTopup
+                ? t('quota_exp_est_footnote', '按常规长度估算 · 含永不过期加量余量')
+                : t('quota_exp_est_footnote_plain', '按常规长度估算')}
+            </p>
+          </>
+        ) : (
+          <p className="settings-quota-body quota-exp-empty-msg">
+            {capReached
+              ? t('quota_exp_cap_reached', '本月高速云端额度已用满，下个账期自动恢复。可继续免费使用本机离线模式，或按需加量。')
+              : (trialDone || isExhausted
+                ? t('quota_exp_trial_exhausted', '新人体验已用完。升级畅享版即可随心使用；本机离线听译、朗读与复习始终免费。')
+                : (card && card.body) || '')}
+          </p>
+        )}
+
+        {stale ? (
           <div className="settings-quota-foot">
-            {stale ? (
-              <>
-                <span className="settings-quota-stale">{t('grant_balance_stale', '上次已知余额 · 未刷新')}</span>
-                <button type="button" className="settings-quota-link settings-quota-refresh"
-                  data-quota-link="refresh" disabled={!!busy}
-                  onClick={() => { if (onRefresh) onRefresh(); else if (onAction) onAction('refresh'); }}>
-                  {t('grant_refresh_balance', '刷新余额')}
-                </button>
-              </>
-            ) : isExhausted ? (
-              <span>
-                {hostedOnly
-                  ? (isAppHost
-                    ? t('grant_body_exhausted_hosted', '托管额度已用完。通过 App Store 购买一次性加油包即可继续使用，永不自动续费。')
-                    : t('grant_body_exhausted_hosted_ext', '托管额度已用完。请打开大肚猴翻译 App，前往「设置 → 翻译与额度」通过 App Store 购买一次性加油包续充。'))
-                  : t('grant_body_exhausted_short', '免费额度已用完。填入自己的 API Key 即可继续。')}
-              </span>
-            ) : (
-              <span>
-                {t('settings_quota_left_once', '剩余 {left} · 每账号一次性额度')
-                  .replace('{left}', '$' + Number(left).toFixed(2))}
-              </span>
-            )}
+            <span className="settings-quota-stale">{t('grant_balance_stale', '上次已知余额 · 未刷新')}</span>
+            <button type="button" className="settings-quota-link settings-quota-refresh"
+              data-quota-link="refresh" disabled={!!busy}
+              onClick={() => { if (onRefresh) onRefresh(); else if (onAction) onAction('refresh'); }}>
+              {t('grant_refresh_balance', '刷新余额')}
+            </button>
           </div>
-          {card.note ? <p className="settings-quota-note">{card.note}</p> : null}
-          {showTopup ? (
-            <div className="settings-quota-topup-wrap">
+        ) : null}
+
+        {showTopup ? (
+          <div className="settings-quota-topup-wrap">
+            {pool && pool.poolState === 'pro_active' ? (
+              <button
+                type="button"
+                className="secondary settings-quota-manage"
+                data-quota-link="manage"
+                disabled={!!busy}
+                onClick={() => { if (onManage) onManage(); else if (onAction) onAction('manage'); }}
+              >
+                {t('iap_sub_manage_btn', '管理订阅')}
+              </button>
+            ) : (
               <button
                 type="button"
                 className="settings-quota-topup"
                 data-quota-link="topup"
                 disabled={!!busy}
-                onClick={() => { if (onTopup) onTopup(); else if (onAction) onAction('topup'); }}
+                onClick={() => { if (onTopup) onTopup(capReached ? 'cap_reached' : 'paywall'); else if (onAction) onAction('topup'); }}
               >
-                {t('iap_open_sheet_cta', '通过 App Store 续充托管额度')}
+                {capReached
+                  ? t('quota_exp_boost_cta', '查看离线模式或加量')
+                  : t('quota_exp_upgrade_cta', '升级畅享版')}
               </button>
+            )}
+          </div>
+        ) : (!isAppHost ? (
+          <p className="settings-quota-note">
+            {t('quota_exp_ext_upgrade_hint', '需要更多用量？请打开大肚猴翻译 App，前往「设置 → 翻译与额度」升级畅享版，权益自动跨设备同步。')}
+          </p>
+        ) : null)}
+      </div>
+    );
+  };
+
+  const inner = card ? (
+    <>
+      {showProgress ? (
+        hostedOnly ? renderHostedExperiential() : (
+          <>
+            <div className="settings-quota-amount">
+              <span className="settings-quota-left">{'$' + Number(spent).toFixed(2)}</span>
+              <span className="settings-quota-total">
+                {t('settings_quota_used_of', '已用 / {limit}')
+                  .replace('{limit}', '$' + Number(limit).toFixed(2))}
+              </span>
             </div>
-          ) : (hostedOnly && !isAppHost ? (
-            <p className="settings-quota-note">{t('ext_hosted_topup_hint', '需要更多额度？请打开大肚猴翻译 App，在「设置 → 翻译与额度」中通过 App Store 购买一次性加油包，额度自动跨设备同步。')}</p>
-          ) : null)}
-        </>
+            <div className="settings-quota-bar">
+              <div className="settings-quota-fill" style={{ width: pct + '%' }} />
+            </div>
+            <div className="settings-quota-foot">
+              {stale ? (
+                <>
+                  <span className="settings-quota-stale">{t('grant_balance_stale', '上次已知余额 · 未刷新')}</span>
+                  <button type="button" className="settings-quota-link settings-quota-refresh"
+                    data-quota-link="refresh" disabled={!!busy}
+                    onClick={() => { if (onRefresh) onRefresh(); else if (onAction) onAction('refresh'); }}>
+                    {t('grant_refresh_balance', '刷新余额')}
+                  </button>
+                </>
+              ) : isExhausted ? (
+                <span>
+                  {t('grant_body_exhausted_short', '免费额度已用完。填入自己的 API Key 即可继续。')}
+                </span>
+              ) : (
+                <span>
+                  {t('settings_quota_left_once', '剩余 {left} · 每账号一次性额度')
+                    .replace('{left}', '$' + Number(left).toFixed(2))}
+                </span>
+              )}
+            </div>
+            {card.note ? <p className="settings-quota-note">{card.note}</p> : null}
+            {showTopup ? (
+              <div className="settings-quota-topup-wrap">
+                <button
+                  type="button"
+                  className="settings-quota-topup"
+                  data-quota-link="topup"
+                  disabled={!!busy}
+                  onClick={() => { if (onTopup) onTopup('paywall'); else if (onAction) onAction('topup'); }}
+                >
+                  {t('quota_exp_upgrade_cta', '升级畅享版')}
+                </button>
+              </div>
+            ) : null}
+          </>
+        )
       ) : (
         <>
           <p className="settings-quota-body">{card.body}</p>
@@ -150,13 +278,13 @@ export function GrantCard({
                 className="settings-quota-topup"
                 data-quota-link="topup"
                 disabled={!!busy}
-                onClick={() => { if (onTopup) onTopup(); else if (onAction) onAction('topup'); }}
+                onClick={() => { if (onTopup) onTopup('paywall'); else if (onAction) onAction('topup'); }}
               >
-                {t('iap_open_sheet_cta', '通过 App Store 续充托管额度')}
+                {t('quota_exp_upgrade_cta', '升级畅享版')}
               </button>
             </div>
           ) : (hostedOnly && !isAppHost ? (
-            <p className="settings-quota-note">{t('ext_hosted_topup_hint', '需要更多额度？请打开大肚猴翻译 App，在「设置 → 翻译与额度」中通过 App Store 购买一次性加油包，额度自动跨设备同步。')}</p>
+            <p className="settings-quota-note">{t('quota_exp_ext_upgrade_hint', '需要更多用量？请打开大肚猴翻译 App，前往「设置 → 翻译与额度」升级畅享版，权益自动跨设备同步。')}</p>
           ) : null)}
         </>
       )}
@@ -190,7 +318,14 @@ export function GrantCard({
     <section className={'settings-quota-card' + (className ? ' ' + className : '')}
       id={id} hidden={hidden || !card}>
       <div className="settings-quota-head">
-        <span className="settings-quota-title">{card ? card.title : t('grant_title', '免费额度')}</span>
+        <div className="settings-quota-head-left">
+          <span className="settings-quota-title">{card ? card.title : t('grant_title', '免费额度')}</span>
+          {hostedOnly && showProgress && tierLabel ? (
+            <span className={'quota-tier-pill' + (pool && pool.isPro ? ' quota-tier-pill--pro' : '')}>
+              {tierLabel}
+            </span>
+          ) : null}
+        </div>
         {withDetailLink ? (
           <button type="button" className="settings-quota-link settings-quota-detail"
             onClick={onDetail}>

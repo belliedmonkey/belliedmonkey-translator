@@ -1,14 +1,36 @@
-// app/native/iap-bridge.swift — Apple StoreKit 2 consumable IAP bridge (BEL-499).
-// Finish only after JS confirms bt-iap-verify HTTP 200.
+// app/native/iap-bridge.swift — Apple StoreKit 2 subscription + boost IAP bridge (BEL-499 / BEL-524).
+// Supports both International (USD) and China (CNY) App Store builds (iOS + MAS macOS).
+// Ironclad invariant: NEVER call tx.finish() until JS confirms bt-iap-verify HTTP 200.
 
-#if !CHINA
 import Foundation
 import StoreKit
 import WebKit
+#if canImport(UIKit)
+import UIKit
+#endif
+#if canImport(AppKit)
+import AppKit
+#endif
 
 @available(iOS 15.0, macOS 12.0, *)
 final class MTIapBridge: NSObject, WKScriptMessageHandler {
     static let shared = MTIapBridge()
+    private static let manageSubscriptionsUrl = URL(string: "https://apps.apple.com/account/subscriptions")!
+
+    // Canonical dual-flavor StoreKit 2 product IDs (BEL-524 §8.10.4):
+    //   Intl:  com.belliedmonkeytranslator.pro.monthly, com.belliedmonkeytranslator.pro.yearly,
+    //          com.belliedmonkeytranslator.credit.499
+    //   China: com.belliedmonkeytranslator.cn.pro.monthly, com.belliedmonkeytranslator.cn.pro.yearly,
+    //          com.belliedmonkeytranslator.cn.credit.30
+    static let defaultProductIds: [String] = [
+        "com.belliedmonkeytranslator.pro.yearly",
+        "com.belliedmonkeytranslator.pro.monthly",
+        "com.belliedmonkeytranslator.credit.499",
+        "com.belliedmonkeytranslator.cn.pro.yearly",
+        "com.belliedmonkeytranslator.cn.pro.monthly",
+        "com.belliedmonkeytranslator.cn.credit.30",
+    ]
+
     private weak var webView: WKWebView?
     private var updatesTask: Task<Void, Never>?
     private var cachedProducts: [String: Product] = [:]
@@ -39,7 +61,7 @@ final class MTIapBridge: NSObject, WKScriptMessageHandler {
         updatesTask = Task.detached(priority: .background) { [weak self] in
             for await result in StoreKit.Transaction.updates {
                 guard let self = self else { return }
-                await self.handleVerificationResult(result, fromUpdate: true)
+                await self.handleVerificationResult(result, fromUpdate: true, isRestore: false)
             }
         }
     }
@@ -60,8 +82,32 @@ final class MTIapBridge: NSObject, WKScriptMessageHandler {
             Task { await self.finishTransaction(transactionId: txId) }
         case "sync_unfinished":
             Task { await self.syncUnfinished() }
+        case "iap-restore", "restore":
+            Task { await self.restoreSubscriptions() }
+        case "iap-manage-subscriptions", "manage", "manage_subscriptions":
+            Task { await self.manageSubscriptions() }
         default:
             break
+        }
+    }
+
+    private func productTypeString(_ t: Product.ProductType) -> String {
+        switch t {
+        case .autoRenewable: return "autoRenewable"
+        case .consumable: return "consumable"
+        case .nonConsumable: return "nonConsumable"
+        case .nonRenewable: return "nonRenewable"
+        default: return "unknown"
+        }
+    }
+
+    private func periodUnitString(_ u: Product.SubscriptionPeriod.Unit) -> String {
+        switch u {
+        case .day: return "day"
+        case .week: return "week"
+        case .month: return "month"
+        case .year: return "year"
+        @unknown default: return "unknown"
         }
     }
 
@@ -75,12 +121,21 @@ final class MTIapBridge: NSObject, WKScriptMessageHandler {
             var out: [[String: Any]] = []
             for p in list {
                 cachedProducts[p.id] = p
-                out.append([
+                var row: [String: Any] = [
                     "id": p.id,
                     "displayPrice": p.displayPrice,
                     "displayName": p.displayName,
                     "description": p.description,
-                ])
+                    "productType": productTypeString(p.type),
+                ]
+                if let sub = p.subscription {
+                    row["subscription"] = [
+                        "subscriptionGroupID": sub.subscriptionGroupID,
+                        "periodUnit": periodUnitString(sub.subscriptionPeriod.unit),
+                        "periodValue": sub.subscriptionPeriod.value,
+                    ]
+                }
+                out.append(row)
             }
             deliver(["type": "products", "products": out])
         } catch {
@@ -115,7 +170,7 @@ final class MTIapBridge: NSObject, WKScriptMessageHandler {
             let result = try await product.purchase(options: options)
             switch result {
             case .success(let verification):
-                await handleVerificationResult(verification, fromUpdate: false)
+                await handleVerificationResult(verification, fromUpdate: false, isRestore: false)
             case .userCancelled:
                 deliver(["type": "cancelled", "productId": productId])
             case .pending:
@@ -128,23 +183,30 @@ final class MTIapBridge: NSObject, WKScriptMessageHandler {
         }
     }
 
-    private func handleVerificationResult(_ verification: VerificationResult<StoreKit.Transaction>, fromUpdate: Bool) async {
+    private func handleVerificationResult(_ verification: VerificationResult<StoreKit.Transaction>, fromUpdate: Bool, isRestore: Bool) async {
         switch verification {
         case .verified(let tx):
             let txId = String(tx.id)
             pendingTransactions[txId] = tx
-            deliver([
+            var payload: [String: Any] = [
                 "type": "purchased",
                 "productId": tx.productID,
                 "transactionId": txId,
                 "originalTransactionId": String(tx.originalID),
                 "jws": verification.jwsRepresentation,
                 "unfinished": fromUpdate,
-            ])
+                "isRestore": isRestore,
+                "productType": productTypeString(tx.productType),
+            ]
+            if let exp = tx.expirationDate {
+                payload["expirationDateMs"] = Int64(exp.timeIntervalSince1970 * 1000)
+            }
+            deliver(payload)
         case .unverified(_, let err):
             deliver([
                 "type": "error",
                 "code": "unverified",
+                "isRestore": isRestore,
                 "message": err.localizedDescription,
             ])
         }
@@ -168,8 +230,70 @@ final class MTIapBridge: NSObject, WKScriptMessageHandler {
 
     private func syncUnfinished() async {
         for await result in StoreKit.Transaction.unfinished {
-            await handleVerificationResult(result, fromUpdate: true)
+            await handleVerificationResult(result, fromUpdate: true, isRestore: false)
         }
+    }
+
+    private func restoreSubscriptions() async {
+        do {
+            try await AppStore.sync()
+            var seen = Set<String>()
+            var count = 0
+            for await result in StoreKit.Transaction.currentEntitlements {
+                if case .verified(let tx) = result {
+                    let txId = String(tx.id)
+                    if seen.insert(txId).inserted {
+                        count += 1
+                        await handleVerificationResult(result, fromUpdate: true, isRestore: true)
+                    }
+                }
+            }
+            for await result in StoreKit.Transaction.unfinished {
+                if case .verified(let tx) = result {
+                    let txId = String(tx.id)
+                    if seen.insert(txId).inserted {
+                        count += 1
+                        await handleVerificationResult(result, fromUpdate: true, isRestore: true)
+                    }
+                }
+            }
+            deliver(["type": "restore_complete", "count": count])
+        } catch {
+            deliver([
+                "type": "restore_error",
+                "code": "restore_failed",
+                "message": error.localizedDescription,
+            ])
+        }
+    }
+
+    private func manageSubscriptions() async {
+        #if os(iOS)
+        let scene: UIWindowScene? = await MainActor.run {
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            return scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first
+        }
+        if let activeScene = scene {
+            do {
+                try await AppStore.showManageSubscriptions(in: activeScene)
+                deliver(["type": "manage_complete", "ok": true])
+                return
+            } catch {
+                // Fall back to Apple manage subscriptions URL below.
+            }
+        }
+        await MainActor.run {
+            UIApplication.shared.open(Self.manageSubscriptionsUrl, options: [:], completionHandler: nil)
+        }
+        deliver(["type": "manage_complete", "ok": true, "fallbackUrl": Self.manageSubscriptionsUrl.absoluteString])
+        #elseif os(macOS)
+        let opened: Bool = await MainActor.run {
+            NSWorkspace.shared.open(Self.manageSubscriptionsUrl)
+        }
+        deliver(["type": "manage_complete", "ok": opened, "fallbackUrl": Self.manageSubscriptionsUrl.absoluteString])
+        #else
+        deliver(["type": "manage_complete", "ok": false, "code": "unsupported_platform"])
+        #endif
     }
 
     private func deliver(_ payload: [String: Any]) {
@@ -181,4 +305,3 @@ final class MTIapBridge: NSObject, WKScriptMessageHandler {
         }
     }
 }
-#endif

@@ -5693,5 +5693,152 @@
   },
   "ob_fork_grant_desc_hosted": {
     "message": "Melde dich an, um offizielles kostenloses Guthaben für Hunderte Absätze und Untertitel zu erhalten. Bei Bedarf jederzeit in der App aufladen."
+  },
+  "iap_sub_period_year": {
+    "message": "{price}/Jahr"
+  },
+  "iap_sub_period_month": {
+    "message": "{price}/Monat"
+  },
+  "iap_sub_status_restoring": {
+    "message": "Abonnements werden von Apple wiederhergestellt…"
+  },
+  "iap_sub_status_verifying": {
+    "message": "Abo wird bei Apple bestätigt und aktiviert…"
+  },
+  "iap_cap_sheet_title": {
+    "message": "Monatliches Highspeed-Kontingent erreicht"
+  },
+  "iap_sub_sheet_title": {
+    "message": "Auf BelliedMonkey Pro upgraden"
+  },
+  "iap_sub_sheet_subtitle": {
+    "message": "Ohne Unterbrechung Videos, Webseiten und Live-Hören übersetzen"
+  },
+  "iap_cap_reassure": {
+    "message": "Wird im nächsten Abrechnungszeitraum automatisch aufgefüllt. Offline-Live-Hören, lokale Stimmen und Wiederholen bleiben immer kostenlos."
+  },
+  "iap_cap_continue_offline": {
+    "message": "Kostenlos im Offline-Modus weiterarbeiten"
+  },
+  "iap_boost_section_label": {
+    "message": "Sofort weiter mit Highspeed-Cloud-Übersetzung?"
+  },
+  "iap_boost_title": {
+    "message": "Einmaliges Zusatzpaket"
+  },
+  "iap_boost_capacity": {
+    "message": "~200 lange Seiten · ~32 Std. Video · ~6 Std. Live-Hören"
+  },
+  "iap_boost_once_note": {
+    "message": "Einmalkauf · Verfällt nie · Keine automatische Verlängerung"
+  },
+  "iap_sub_yearly_title": {
+    "message": "Pro Jährlich"
+  },
+  "iap_sub_monthly_title": {
+    "message": "Pro Monatlich"
+  },
+  "iap_sub_yearly_equiv": {
+    "message": "Nur {price}/Monat"
+  },
+  "iap_sub_monthly_note": {
+    "message": "Monatlich · Jederzeit kündbar"
+  },
+  "iap_sub_save_pct": {
+    "message": "{pct}% sparen"
+  },
+  "iap_sub_benefit_1": {
+    "message": "Zweisprachige Videountertitel & Webseiten mit einem Tipp"
+  },
+  "iap_sub_benefit_2": {
+    "message": "Live-Gesprächsübersetzung & Satznotizen zum Wiederholen"
+  },
+  "iap_sub_benefit_3": {
+    "message": "Auf iPhone, iPad & Mac nutzbar · Offline-Modus bleibt kostenlos"
+  },
+  "iap_sub_buy_busy": {
+    "message": "Abo wird bestätigt…"
+  },
+  "iap_boost_buy_cta": {
+    "message": "Zusatzpaket kaufen · {price} (Einmalig)"
+  },
+  "iap_sub_buy_cta": {
+    "message": "Jetzt abonnieren · {price}"
+  },
+  "iap_sub_auto_renew_note": {
+    "message": "Automatische Verlängerung über deinen Apple Account, sofern nicht 24 Std. vor Ablauf gekündigt. Lokale Lerndaten werden nie gelöscht."
+  },
+  "iap_sub_restore_btn": {
+    "message": "Käufe wiederherstellen"
+  },
+  "iap_sub_manage_btn": {
+    "message": "Abo verwalten"
+  },
+  "iap_sub_privacy_link": {
+    "message": "Datenschutz"
+  },
+  "iap_sub_terms_link": {
+    "message": "Nutzungsbedingungen"
+  },
+  "quota_tier_pro_yearly": {
+    "message": "Pro Jährlich"
+  },
+  "quota_tier_pro_monthly": {
+    "message": "Pro Monatlich"
+  },
+  "quota_tier_trial": {
+    "message": "Kostenloser Einstieg"
+  },
+  "quota_exp_est_listen_hrs": {
+    "message": "~{n} Std. Live-Hören"
+  },
+  "quota_exp_est_listen_min": {
+    "message": "~{n} Min. Live-Hören"
+  },
+  "quota_exp_renew_date": {
+    "message": "Nächste Auffüllung: {date}"
+  },
+  "quota_exp_remaining_pct": {
+    "message": "Ca. {pct}% übrig"
+  },
+  "quota_exp_est_pages": {
+    "message": "~{n} lange Seiten"
+  },
+  "quota_exp_est_video": {
+    "message": "~{n} Std. Video"
+  },
+  "quota_exp_est_footnote": {
+    "message": "Geschätzt nach typischer Länge · inkl. unbefristetem Zusatzpaket"
+  },
+  "quota_exp_est_footnote_plain": {
+    "message": "Geschätzt nach typischer Länge"
+  },
+  "quota_exp_cap_reached": {
+    "message": "Monatliches Highspeed-Kontingent erreicht; füllt sich im nächsten Zyklus automatisch auf. Nutze kostenlos den Offline-Modus oder ein Zusatzpaket."
+  },
+  "quota_exp_trial_exhausted": {
+    "message": "Einstiegskontingent aufgebraucht. Upgrade auf Pro für Cloud-Übersetzung; Offline-Stimmen und Wiederholen bleiben kostenlos."
+  },
+  "quota_exp_boost_cta": {
+    "message": "Offline-Modus oder Zusatzpaket"
+  },
+  "quota_exp_upgrade_cta": {
+    "message": "Auf Pro upgraden"
+  },
+  "quota_exp_ext_upgrade_hint": {
+    "message": "Mehr benötigt? Öffne die BelliedMonkey App unter Einstellungen → Übersetzung & Abo für das Pro-Upgrade."
+  },
+  "iap_boost_activated_toast": {
+    "message": "Zusatzpaket gutgeschrieben (verfällt nie)"
+  },
+  "iap_sub_activated_toast": {
+    "message": "BelliedMonkey Pro ist jetzt aktiv"
+  },
+  "iap_sub_restored_toast": {
+    "message": "Dein Pro-Abo wurde wiederhergestellt"
+  },
+  "iap_sub_restore_empty": {
+    "message": "Kein aktives Abo für diesen Apple Account gefunden."
   }
 }

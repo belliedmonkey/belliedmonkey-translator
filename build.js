@@ -486,11 +486,14 @@ function generateProviders(dir, flavor, opts) {
   // 中国版：方案 C（§8.10.1）。只在 grant.china.ready 且地址合法时才有；领取与翻译都打
   // 境内中继（中继代转领取），产物里一个东京的额度路径都没有 —— 合规门按这一条验。
   const cnGrant = flavor === 'china' ? chinaGrant() : null;
+  const cnBase = (flavor === 'china' && chinaBackendReady())
+    ? String(chinaBackend().url).replace(/\/+$/, '') : '';
   const grantCfg = cnGrant ? {
     vendor: cnGrant.vendor,
     vendorLabel: cnGrant.vendorLabel,
     limitUsd: BK.grant.limitUsd,
     claimUrl: cnGrant.relayUrl + '/claim',
+    ...(cnBase ? { iapVerifyUrl: cnBase + '/functions/v1/bt-iap-verify' } : {}),
     models: { chat: (providers.find((p) => p.id === 'grant') || {}).defaultModel || '' },
   } : (flavor === 'china' || !BK.grant || !BK.grant.enabled) ? null : {
     vendor: BK.grant.vendor,

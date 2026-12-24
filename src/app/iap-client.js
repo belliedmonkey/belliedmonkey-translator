@@ -1,29 +1,130 @@
-// src/app/iap-client.js — Apple StoreKit 2 consumable IAP controller (BEL-499).
+// src/app/iap-client.js — Apple StoreKit 2 subscription + boost IAP controller (BEL-499 / BEL-524).
 //
-// Pure-JS boundary that coordinates the native `mtIap` bridge (`app/native/iap-bridge.swift`)
+// Pure-JS boundary coordinating the native `mtIap` bridge (`app/native/iap-bridge.swift`)
 // and the server-side verifier (`bt-iap-verify`).
-// Invariant: `finish` is posted to StoreKit ONLY after `bt-iap-verify` returns HTTP 200 with `ok: true`.
+// Invariants:
+//   1. `finish` is posted to StoreKit ONLY after `bt-iap-verify` returns HTTP 200 with `ok: true`.
+//   2. Primary paywall offers ONLY Auto-Renewable Subscriptions (Yearly default + Monthly).
+//   3. One-time Boost Pack is over-cap fallback ONLY (hidden on primary paywall).
 
 import Registry from '../lib/registry.js';
 
-export const IAP_PRODUCTS = [
-  {
-    id: 'com.belliedmonkeytranslator.credit.99',
-    defaultPrice: '$0.99',
-    creditUsd: 0.35,
-    titleKey: 'iap_pack_99_title',
-    capacityKey: 'iap_pack_99_capacity',
-    subKey: 'iap_pack_once_note',
-  },
-  {
-    id: 'com.belliedmonkeytranslator.credit.499',
-    defaultPrice: '$4.99',
-    creditUsd: 1.80,
-    titleKey: 'iap_pack_499_title',
-    capacityKey: 'iap_pack_499_capacity',
-    subKey: 'iap_pack_499_note',
-  },
-];
+export const MANAGE_SUBSCRIPTIONS_URL = 'https://apps.apple.com/account/subscriptions';
+
+export const IAP_SUBSCRIPTION_PRODUCTS = {
+  global: [
+    {
+      id: 'com.belliedmonkeytranslator.pro.yearly',
+      flavor: 'global',
+      kind: 'subscription',
+      period: 'yearly',
+      defaultPrice: '$29.99',
+      perMonthEquiv: '$2.50',
+      savingsPct: 50,
+      monthlyLimitUsd: 1.10,
+      annualLimitUsd: 10.50,
+      recommended: true,
+      titleKey: 'iap_sub_yearly_title',
+      periodKey: 'iap_sub_period_year',
+      badgeKey: 'iap_sub_save_pct',
+      subKey: 'iap_sub_yearly_equiv',
+    },
+    {
+      id: 'com.belliedmonkeytranslator.pro.monthly',
+      flavor: 'global',
+      kind: 'subscription',
+      period: 'monthly',
+      defaultPrice: '$4.99',
+      savingsPct: 0,
+      monthlyLimitUsd: 1.80,
+      recommended: false,
+      titleKey: 'iap_sub_monthly_title',
+      periodKey: 'iap_sub_period_month',
+      subKey: 'iap_sub_monthly_note',
+    },
+  ],
+  china: [
+    {
+      id: 'com.belliedmonkeytranslator.cn.pro.yearly',
+      flavor: 'china',
+      kind: 'subscription',
+      period: 'yearly',
+      defaultPrice: '¥128',
+      perMonthEquiv: '¥10.7',
+      savingsPct: 41,
+      monthlyLimitCny: 3.80,
+      annualLimitCny: 45.60,
+      recommended: true,
+      titleKey: 'iap_sub_yearly_title',
+      periodKey: 'iap_sub_period_year',
+      badgeKey: 'iap_sub_save_pct',
+      subKey: 'iap_sub_yearly_equiv',
+    },
+    {
+      id: 'com.belliedmonkeytranslator.cn.pro.monthly',
+      flavor: 'china',
+      kind: 'subscription',
+      period: 'monthly',
+      defaultPrice: '¥18',
+      savingsPct: 0,
+      monthlyLimitCny: 6.30,
+      recommended: false,
+      titleKey: 'iap_sub_monthly_title',
+      periodKey: 'iap_sub_period_month',
+      subKey: 'iap_sub_monthly_note',
+    },
+  ],
+};
+
+// Over-cap fallback packs ONLY — never surfaced on the primary subscription paywall.
+export const IAP_BOOST_PRODUCTS = {
+  global: [
+    {
+      id: 'com.belliedmonkeytranslator.credit.499',
+      flavor: 'global',
+      kind: 'consumable',
+      defaultPrice: '$4.99',
+      creditUsd: 1.80,
+      titleKey: 'iap_boost_title',
+      capacityKey: 'iap_boost_capacity',
+      subKey: 'iap_boost_once_note',
+    },
+  ],
+  china: [
+    {
+      id: 'com.belliedmonkeytranslator.cn.credit.30',
+      flavor: 'china',
+      kind: 'consumable',
+      defaultPrice: '¥30',
+      creditCny: 10.50,
+      creditUsd: 1.80,
+      titleKey: 'iap_boost_title',
+      capacityKey: 'iap_boost_capacity',
+      subKey: 'iap_boost_once_note',
+    },
+  ],
+};
+
+export function subscriptionProductsFor(flavor) {
+  return flavor === 'china' ? IAP_SUBSCRIPTION_PRODUCTS.china : IAP_SUBSCRIPTION_PRODUCTS.global;
+}
+
+export function boostProductsFor(flavor) {
+  return flavor === 'china' ? IAP_BOOST_PRODUCTS.china : IAP_BOOST_PRODUCTS.global;
+}
+
+export function allProductsFor(flavor) {
+  return subscriptionProductsFor(flavor).concat(boostProductsFor(flavor));
+}
+
+export function isBoostProductId(productId) {
+  const id = String(productId || '');
+  return IAP_BOOST_PRODUCTS.global.some((p) => p.id === id)
+    || IAP_BOOST_PRODUCTS.china.some((p) => p.id === id);
+}
+
+// Backwards-compatible default product catalog export.
+export const IAP_PRODUCTS = allProductsFor('global');
 
 export function isAppStoreIapChannel(opts) {
   const o = opts || {};
@@ -33,7 +134,11 @@ export function isAppStoreIapChannel(opts) {
   const direct = o.direct != null
     ? !!o.direct
     : !!(g && g.__mtDistributionChannel === 'direct');
-  return host === 'app' && flavor === 'global' && !direct;
+  const hostedOnly = o.hostedOnly != null ? !!o.hostedOnly : Registry.hostedOnly();
+  if (host !== 'app' || direct) return false;
+  if (flavor === 'global') return true;
+  if (flavor === 'china') return hostedOnly;
+  return false;
 }
 
 export function hasNativeIapBridge(gObj) {
@@ -80,7 +185,7 @@ export async function verifyIapJws({ jws, authToken, verifyUrl, anonKey, fetchFn
     return { ok: false, status: res.status, code };
   }
 
-  return {
+  const out = {
     ok: true,
     applied: !!body.applied,
     idempotent: !!body.idempotent,
@@ -90,17 +195,25 @@ export async function verifyIapJws({ jws, authToken, verifyUrl, anonKey, fetchFn
     spentUsd: Number(body.spent_usd || 0),
     token: body.token ? String(body.token) : '',
   };
+  if (body.topup_remaining_usd != null) out.topupRemainingUsd = Number(body.topup_remaining_usd);
+  if (body.plan_tier) out.planTier = String(body.plan_tier);
+  if (body.subscription_status) out.subscriptionStatus = String(body.subscription_status);
+  if (body.period_end) out.periodEnd = String(body.period_end);
+  return out;
 }
 
 export function createIapController(deps) {
   const d = deps || {};
   const g = d.global || (typeof globalThis !== 'undefined' ? globalThis : {});
+  const flavor = (d.flavor || Registry.flavor() || 'global') === 'china' ? 'china' : 'global';
   const post = d.postMessage || ((msg) => {
     if (hasNativeIapBridge(g)) g.webkit.messageHandlers.mtIap.postMessage(msg);
   });
 
   let busy = false;
   let pendingPurchase = null;
+  let pendingRestore = null;
+  let pendingManage = null;
   let pendingProducts = null;
   const inflightTx = new Set();
   const productMeta = new Map();
@@ -141,6 +254,29 @@ export function createIapController(deps) {
     }
   }
 
+  function settlePurchase(cur, payload) {
+    if (!cur || pendingPurchase !== cur) return;
+    if (cur.timer) clearTimeout(cur.timer);
+    pendingPurchase = null;
+    busy = false;
+    cur.resolve(payload);
+  }
+
+  function settleRestore(cur, payload) {
+    if (!cur || pendingRestore !== cur) return;
+    if (cur.timer) clearTimeout(cur.timer);
+    pendingRestore = null;
+    busy = false;
+    cur.resolve(payload);
+  }
+
+  function settleManage(cur, payload) {
+    if (!cur || pendingManage !== cur) return;
+    if (cur.timer) clearTimeout(cur.timer);
+    pendingManage = null;
+    cur.resolve(payload);
+  }
+
   function handleNativeEvent(ev) {
     if (!ev || typeof ev !== 'object') return;
     if (ev.type === 'products' && Array.isArray(ev.products)) {
@@ -149,6 +285,7 @@ export function createIapController(deps) {
       }
       if (pendingProducts) {
         const resolve = pendingProducts.resolve;
+        if (pendingProducts.timer) clearTimeout(pendingProducts.timer);
         pendingProducts = null;
         resolve(Array.from(productMeta.values()));
       }
@@ -158,28 +295,84 @@ export function createIapController(deps) {
     if (ev.type === 'products_error') {
       if (pendingProducts) {
         const resolve = pendingProducts.resolve;
+        if (pendingProducts.timer) clearTimeout(pendingProducts.timer);
         pendingProducts = null;
         resolve([]);
       }
       return;
     }
     if (ev.type === 'purchased') {
+      if (pendingRestore && ev.isRestore) {
+        const curRestore = pendingRestore;
+        const p = verifyAndFinish(ev);
+        curRestore.promises.push(p);
+        return;
+      }
       const cur = pendingPurchase;
       verifyAndFinish(ev).then((res) => {
-        if (cur && pendingPurchase === cur) {
-          pendingPurchase = null;
-          busy = false;
-          cur.resolve(res);
-        }
+        settlePurchase(cur, res);
       });
       return;
     }
+    if (ev.type === 'restore_complete') {
+      const curRestore = pendingRestore;
+      if (!curRestore) return;
+      Promise.all(curRestore.promises).then((results) => {
+        const okResults = results.filter((r) => r && r.ok);
+        const failResult = results.find((r) => !r || !r.ok);
+        if (failResult && okResults.length === 0) {
+          settleRestore(curRestore, {
+            ok: false,
+            code: failResult.code || 'verify_failed',
+            restored: 0,
+            results,
+          });
+          return;
+        }
+        settleRestore(curRestore, {
+          ok: true,
+          restored: okResults.length,
+          empty: okResults.length === 0,
+          results,
+        });
+      });
+      return;
+    }
+    if (ev.type === 'restore_error') {
+      if (pendingRestore) {
+        settleRestore(pendingRestore, {
+          ok: false,
+          code: ev.code || 'restore_failed',
+          message: ev.message || '',
+          restored: 0,
+          results: [],
+        });
+      }
+      return;
+    }
+    if (ev.type === 'manage_complete') {
+      if (pendingManage) {
+        settleManage(pendingManage, {
+          ok: ev.ok !== false,
+          code: ev.code || '',
+          fallbackUrl: ev.fallbackUrl || '',
+        });
+      }
+      return;
+    }
     if (ev.type === 'cancelled' || ev.type === 'pending' || ev.type === 'error') {
+      if (pendingRestore && ev.isRestore) {
+        settleRestore(pendingRestore, {
+          ok: false,
+          code: ev.code || ev.type,
+          message: ev.message || '',
+          restored: 0,
+          results: [],
+        });
+        return;
+      }
       if (pendingPurchase) {
-        const cur = pendingPurchase;
-        pendingPurchase = null;
-        busy = false;
-        cur.resolve({
+        settlePurchase(pendingPurchase, {
           ok: false,
           cancelled: ev.type === 'cancelled',
           pending: ev.type === 'pending',
@@ -198,17 +391,18 @@ export function createIapController(deps) {
     if (g.__mtIapEvent === handleNativeEvent) delete g.__mtIapEvent;
   }
 
-  function loadProducts() {
+  function loadProducts(ids) {
     if (!hasNativeIapBridge(g) && !d.postMessage) return Promise.resolve([]);
+    const list = Array.isArray(ids) && ids.length ? ids : allProductsFor(flavor).map((p) => p.id);
     return new Promise((resolve) => {
-      pendingProducts = { resolve };
-      post({ action: 'products', ids: IAP_PRODUCTS.map((p) => p.id) });
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         if (pendingProducts && pendingProducts.resolve === resolve) {
           pendingProducts = null;
           resolve(Array.from(productMeta.values()));
         }
       }, d.productsTimeoutMs || 8000);
+      pendingProducts = { resolve, timer };
+      post({ action: 'products', ids: list });
     });
   }
 
@@ -224,7 +418,13 @@ export function createIapController(deps) {
     }
     busy = true;
     return new Promise((resolve) => {
-      pendingPurchase = { resolve, productId };
+      const cur = { resolve, productId, timer: null };
+      if (d.purchaseTimeoutMs > 0) {
+        cur.timer = setTimeout(() => {
+          settlePurchase(cur, { ok: false, code: 'timeout' });
+        }, d.purchaseTimeoutMs);
+      }
+      pendingPurchase = cur;
       post({
         action: 'purchase',
         productId,
@@ -233,28 +433,94 @@ export function createIapController(deps) {
     });
   }
 
+  function restoreSubscriptions() {
+    if (busy) return Promise.resolve({ ok: false, code: 'busy', restored: 0, results: [] });
+    if (!hasNativeIapBridge(g) && !d.postMessage) {
+      return Promise.resolve({ ok: false, code: 'bridge_unavailable', restored: 0, results: [] });
+    }
+    busy = true;
+    return new Promise((resolve) => {
+      const cur = { resolve, promises: [], timer: null };
+      cur.timer = setTimeout(() => {
+        settleRestore(cur, { ok: false, code: 'timeout', restored: 0, results: [] });
+      }, d.restoreTimeoutMs || 20000);
+      pendingRestore = cur;
+      post({ action: 'iap-restore' });
+    });
+  }
+
+  function manageSubscriptions() {
+    if (!hasNativeIapBridge(g) && !d.postMessage) {
+      return Promise.resolve({
+        ok: false,
+        code: 'bridge_unavailable',
+        url: MANAGE_SUBSCRIPTIONS_URL,
+      });
+    }
+    return new Promise((resolve) => {
+      const cur = { resolve, timer: null };
+      cur.timer = setTimeout(() => {
+        settleManage(cur, { ok: true, fallbackUrl: MANAGE_SUBSCRIPTIONS_URL });
+      }, d.manageTimeoutMs || 3000);
+      pendingManage = cur;
+      post({ action: 'iap-manage-subscriptions' });
+    });
+  }
+
+  const catalog = allProductsFor('global').concat(allProductsFor('china'));
+
   return {
+    flavor,
     install,
     uninstall,
     loadProducts,
     syncUnfinished,
     purchase,
+    restoreSubscriptions,
+    manageSubscriptions,
     handleNativeEvent,
     isBusy: () => busy,
     priceOf: (id) => {
       const m = productMeta.get(id);
       if (m && m.displayPrice) return m.displayPrice;
-      const def = IAP_PRODUCTS.find((p) => p.id === id);
+      const def = catalog.find((p) => p.id === id);
       return def ? def.defaultPrice : '';
     },
   };
 }
 
+export function restoreSubscriptions(controller) {
+  if (controller && typeof controller.restoreSubscriptions === 'function') {
+    return controller.restoreSubscriptions();
+  }
+  return Promise.resolve({ ok: false, code: 'bridge_unavailable', restored: 0, results: [] });
+}
+
+export function manageSubscriptions(controller) {
+  if (controller && typeof controller.manageSubscriptions === 'function') {
+    return controller.manageSubscriptions();
+  }
+  return Promise.resolve({
+    ok: false,
+    code: 'bridge_unavailable',
+    url: MANAGE_SUBSCRIPTIONS_URL,
+  });
+}
+
 export default {
+  MANAGE_SUBSCRIPTIONS_URL,
+  IAP_SUBSCRIPTION_PRODUCTS,
+  IAP_BOOST_PRODUCTS,
   IAP_PRODUCTS,
+  subscriptionProductsFor,
+  boostProductsFor,
+  allProductsFor,
+  isBoostProductId,
   isAppStoreIapChannel,
   hasNativeIapBridge,
   resolveVerifyUrl,
   verifyIapJws,
   createIapController,
+  restoreSubscriptions,
+  manageSubscriptions,
 };

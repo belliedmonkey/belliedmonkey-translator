@@ -5693,5 +5693,152 @@
   },
   "ob_fork_grant_desc_hosted": {
     "message": "سجّل الدخول للحصول على رصيد مجاني رسمي يكفي لمئات الفقرات وترجمات الفيديو، مع إمكانية الشحن من التطبيق عند الحاجة."
+  },
+  "iap_sub_period_year": {
+    "message": "{price}/سنة"
+  },
+  "iap_sub_period_month": {
+    "message": "{price}/شهر"
+  },
+  "iap_sub_status_restoring": {
+    "message": "جارٍ استعادة اشتراكاتك من Apple…"
+  },
+  "iap_sub_status_verifying": {
+    "message": "جارٍ تأكيد الاشتراك مع Apple وتفعيل خطتك…"
+  },
+  "iap_cap_sheet_title": {
+    "message": "تم بلوغ الحد الشهري للسرعة العالية"
+  },
+  "iap_sub_sheet_title": {
+    "message": "الترقية إلى BelliedMonkey Pro"
+  },
+  "iap_sub_sheet_subtitle": {
+    "message": "استمتع بترجمة الفيديو والويب والاستماع الفوري دون انقطاع"
+  },
+  "iap_cap_reassure": {
+    "message": "يتجدد تلقائياً في الدورة القادمة. يظل الاستماع دون اتصال والأصوات المحلية والمراجعة مجانية دائماً."
+  },
+  "iap_cap_continue_offline": {
+    "message": "المتابعة بالوضع المحلي المجاني"
+  },
+  "iap_boost_section_label": {
+    "message": "هل تحتاج إلى الترجمة السحابية السريعة الآن؟"
+  },
+  "iap_boost_title": {
+    "message": "حزمة إضافية لمرة واحدة"
+  },
+  "iap_boost_capacity": {
+    "message": "نحو 200 صفحة طويلة · نحو 32 ساعة فيديو · نحو 6 ساعات استماع فوري"
+  },
+  "iap_boost_once_note": {
+    "message": "شراء لمرة واحدة · لا تنتهي صلاحيتها · دون تجديد تلقائي"
+  },
+  "iap_sub_yearly_title": {
+    "message": "Pro سنوي"
+  },
+  "iap_sub_monthly_title": {
+    "message": "Pro شهري"
+  },
+  "iap_sub_yearly_equiv": {
+    "message": "يعادل {price}/شهر"
+  },
+  "iap_sub_monthly_note": {
+    "message": "اشتراك شهري · إلغاء في أي وقت"
+  },
+  "iap_sub_save_pct": {
+    "message": "وفّر {pct}%"
+  },
+  "iap_sub_benefit_1": {
+    "message": "ترجمة ثنائية للفيديو وترجمة صفحات الويب بلمسة واحدة"
+  },
+  "iap_sub_benefit_2": {
+    "message": "ترجمة فورية للمحادثات وملاحظات جمل للمراجعة"
+  },
+  "iap_sub_benefit_3": {
+    "message": "يعمل عبر iPhone وiPad وMac · الوضع المحلي مجاني دائماً"
+  },
+  "iap_sub_buy_busy": {
+    "message": "جارٍ تأكيد الاشتراك…"
+  },
+  "iap_boost_buy_cta": {
+    "message": "شراء الحزمة الإضافية · {price} (لمرة واحدة)"
+  },
+  "iap_sub_buy_cta": {
+    "message": "اشترك الآن · {price}"
+  },
+  "iap_sub_auto_renew_note": {
+    "message": "يتجدد تلقائياً عبر حساب Apple ما لم يُلغَ قبل 24 ساعة من نهاية الفترة. لا يؤدي الإلغاء أبداً إلى حذف سجل تعلمك المحلي."
+  },
+  "iap_sub_restore_btn": {
+    "message": "استعادة المشتريات"
+  },
+  "iap_sub_manage_btn": {
+    "message": "إدارة الاشتراك"
+  },
+  "iap_sub_privacy_link": {
+    "message": "الخصوصية"
+  },
+  "iap_sub_terms_link": {
+    "message": "الشروط"
+  },
+  "quota_tier_pro_yearly": {
+    "message": "Pro سنوي"
+  },
+  "quota_tier_pro_monthly": {
+    "message": "Pro شهري"
+  },
+  "quota_tier_trial": {
+    "message": "تجربة مجانية للبداية"
+  },
+  "quota_exp_est_listen_hrs": {
+    "message": "نحو {n} ساعة استماع"
+  },
+  "quota_exp_est_listen_min": {
+    "message": "نحو {n} دقيقة استماع"
+  },
+  "quota_exp_renew_date": {
+    "message": "التجديد القادم: {date}"
+  },
+  "quota_exp_remaining_pct": {
+    "message": "المتبقي نحو {pct}%"
+  },
+  "quota_exp_est_pages": {
+    "message": "نحو {n} صفحة طويلة"
+  },
+  "quota_exp_est_video": {
+    "message": "نحو {n} ساعة فيديو"
+  },
+  "quota_exp_est_footnote": {
+    "message": "تقدير وفق الطول المعتاد · يشمل الرصيد الإضافي الدائم"
+  },
+  "quota_exp_est_footnote_plain": {
+    "message": "تقدير وفق الطول المعتاد"
+  },
+  "quota_exp_cap_reached": {
+    "message": "تم بلوغ الحد الشهري؛ يتجدد في الدورة القادمة. واصل بالوضع المحلي المجاني أو أضف حزمة لمرة واحدة."
+  },
+  "quota_exp_trial_exhausted": {
+    "message": "انتهت التجربة المجانية. قم بالترقية إلى Pro لمتابعة الترجمة السحابية؛ تظل الأصوات المحلية والمراجعة مجانية."
+  },
+  "quota_exp_boost_cta": {
+    "message": "الوضع المحلي أو الحزمة الإضافية"
+  },
+  "quota_exp_upgrade_cta": {
+    "message": "الترقية إلى Pro"
+  },
+  "quota_exp_ext_upgrade_hint": {
+    "message": "تحتاج إلى المزيد؟ افتح تطبيق BelliedMonkey Translator وانتقل إلى الإعدادات ← الترجمة والخطة للترقية إلى Pro."
+  },
+  "iap_boost_activated_toast": {
+    "message": "تمت إضافة الحزمة الإضافية (لا تنتهي صلاحيتها)"
+  },
+  "iap_sub_activated_toast": {
+    "message": "تم تفعيل BelliedMonkey Pro"
+  },
+  "iap_sub_restored_toast": {
+    "message": "تمت استعادة اشتراك Pro الخاص بك"
+  },
+  "iap_sub_restore_empty": {
+    "message": "لم يتم العثور على اشتراك نشط لحساب Apple هذا."
   }
 }

@@ -236,6 +236,109 @@ export function leftUsd(bal) {
   return Math.max(0, Math.round((l - sp2) * 10000) / 10000);
 }
 
+// ── BEL-524：去技术化体感容量估算 + 三池分账状态（docs/learning-design.md §8.10.4）──
+//
+// 换算基准（按 qwen3.8-flash / qwen3-asr-flash 实测均耗，确定性纯函数）：
+//   $1.00 ≈ 120 篇长网页 · 18 小时双语视频字幕 · 210 分钟（3.5 小时）实时听译。
+//   UI 层只展示人类可感知量级，零 $0.xx / ¥x.xx / Token / API / LLM 术语。
+export const EXPERIENTIAL_RATES = {
+  webpagesPerUsd: 120,
+  videoHoursPerUsd: 18,
+  listenMinutesPerUsd: 210,
+};
+
+export function formatExperientialCapacity(remainingUsd, flavor) {
+  const f = flavor === 'china' ? 'china' : 'global';
+  const raw = Number(remainingUsd);
+  const rem = (Number.isFinite(raw) && raw > 0) ? Math.round(raw * 10000) / 10000 : 0;
+  if (rem <= 0) {
+    return {
+      empty: true,
+      remainingUsd: 0,
+      flavor: f,
+      webpages: 0,
+      videoHours: 0,
+      listenMinutes: 0,
+      listenHours: 0,
+    };
+  }
+  const webpages = Math.max(1, Math.round(rem * EXPERIENTIAL_RATES.webpagesPerUsd));
+  const rawVideoHrs = rem * EXPERIENTIAL_RATES.videoHoursPerUsd;
+  const videoHours = rawVideoHrs >= 10
+    ? Math.round(rawVideoHrs)
+    : Math.max(0.5, Math.round(rawVideoHrs * 2) / 2);
+  const listenMinutes = Math.max(1, Math.round(rem * EXPERIENTIAL_RATES.listenMinutesPerUsd));
+  const listenHours = Math.round((listenMinutes / 60) * 10) / 10;
+  return {
+    empty: false,
+    remainingUsd: rem,
+    flavor: f,
+    webpages,
+    videoHours,
+    listenMinutes,
+    listenHours,
+  };
+}
+
+// 三池状态推导：
+//   · trial           —— 新人免费体验池仍有余量
+//   · trial_exhausted —— 新人免费体验池已用尽
+//   · pro_active      —— 畅享版订阅生效中且当期高速池（或永不过期加量池）有余量
+//   · pro_cap_reached —— 畅享版订阅生效中但当期高速池与加量池均已触顶（本机离线仍免费可用）
+export function resolveQuotaPoolState(bal, opts) {
+  const o = opts || {};
+  const b = (bal && typeof bal === 'object') ? bal : {};
+  const tierRaw = String(b.planTier || b.plan_tier || o.planTier || '').toLowerCase();
+  const subStatus = String(b.subscriptionStatus || b.subscription_status || o.subscriptionStatus || '').toLowerCase();
+  const isPro = tierRaw === 'pro_monthly' || tierRaw === 'pro_yearly'
+    || subStatus === 'active' || subStatus === 'grace';
+  const planTier = isPro
+    ? (tierRaw === 'pro_yearly' ? 'pro_yearly' : 'pro_monthly')
+    : 'trial';
+
+  const limitRaw = Number(b.limitUsd);
+  const spentRaw = Number(b.spentUsd || 0);
+  const baseLimit = (Number.isFinite(limitRaw) && limitRaw > 0) ? limitRaw : 0;
+  const baseSpent = (Number.isFinite(spentRaw) && spentRaw > 0) ? spentRaw : 0;
+  const baseLeft = baseLimit > 0
+    ? Math.max(0, Math.round((baseLimit - baseSpent) * 10000) / 10000)
+    : 0;
+  const topupRaw = Number(b.topupRemainingUsd != null ? b.topupRemainingUsd : (b.topup_remaining_usd || 0));
+  const topupLeft = (Number.isFinite(topupRaw) && topupRaw > 0)
+    ? Math.round(topupRaw * 10000) / 10000
+    : 0;
+
+  const effectiveRemainingUsd = Math.round((baseLeft + topupLeft) * 10000) / 10000;
+  const effectiveLimitUsd = Math.round((baseLimit + topupLeft) * 10000) / 10000;
+  const remainingRatio = effectiveLimitUsd > 0
+    ? Math.max(0, Math.min(1, effectiveRemainingUsd / effectiveLimitUsd))
+    : 0;
+  const remainingPct = Math.round(remainingRatio * 100);
+
+  let poolState;
+  if (isPro) {
+    poolState = effectiveRemainingUsd > 0 ? 'pro_active' : 'pro_cap_reached';
+  } else {
+    poolState = effectiveRemainingUsd > 0 ? 'trial' : 'trial_exhausted';
+  }
+
+  return {
+    poolState,
+    planTier,
+    isPro,
+    subscriptionStatus: subStatus || (isPro ? 'active' : ''),
+    periodEnd: String(b.periodEnd || b.period_end || ''),
+    baseLimitUsd: baseLimit,
+    baseLeftUsd: baseLeft,
+    topupRemainingUsd: topupLeft,
+    hasTopup: topupLeft > 0,
+    effectiveLimitUsd,
+    effectiveRemainingUsd,
+    remainingRatio,
+    remainingPct,
+  };
+}
+
 // 两个界面（设置页的额度卡 / 对话与字幕的额度条）共用这一个 formatter。
 //
 // 2026-11-04 P1-1 的根因：设置页画的是「剩余 / 上限」，对话条画的是「已用 / 上限」。
@@ -636,5 +739,6 @@ export async function claimWithRetry(opts) {
 export default {
   spec, enabled, claim, claimWithRetry, classifyGrantFailure, grantFailureView,
   plan, platform, status, active, activeIn,
-  fresh, leftUsd, spentText, clearOnSignOut, clearForAccountSwitch, migrateOwners, healGrantOwners, tail, cardFor, officialCard, popupRow, toastKey, CACHE_MS, LOW_USD,
+  fresh, leftUsd, EXPERIENTIAL_RATES, formatExperientialCapacity, resolveQuotaPoolState,
+  spentText, clearOnSignOut, clearForAccountSwitch, migrateOwners, healGrantOwners, tail, cardFor, officialCard, popupRow, toastKey, CACHE_MS, LOW_USD,
 };
