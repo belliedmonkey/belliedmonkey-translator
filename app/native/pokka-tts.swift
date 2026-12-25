@@ -7,7 +7,9 @@
 //   3. 泰语（th）硬禁止走 Pokka，继续由 7.50 MiB Apache-2.0 MakHam Paradee（ort-tts.swift）独享。
 //   4. 离线前端预归一化（MTPokkaTextNormalizer）：PokkaCore 1.0.5（NORMALIZER_VERSION = "5.0.2"）已接管
 //      en/fr/es/pt/de 难句 TN；Swift 层严守 it/ru（含前置格）/ar 数字与 zh（10⁻¹² / Basel III / React 19）
-//      及 en/yue 罗马数字增量，严禁双重展开，并保持中英混排整句直喂不变量（严禁按脚本边界短切分）。
+//      及 en/yue 罗马数字增量，严禁双重展开，并保持中英混排整句直喂不变量（严禁按脚本边界短切分）；
+//      同时对无句末标点输入自动补齐句号（Layer 1），并对孤立短词流式输出启用 220 ms 话后静音截断守卫
+//      （MTPokkaShortWordSilenceGuard，Layer 2，BEL-538），彻底消除孤立词 EOS 漏检幻觉续说。
 //   5. 许可红线（MTPokkaLicenseGuard）：永久拒绝 CC BY-SA 4.0 可选词典包（stress-ru/stress-uk/wikipron-*/xlit-*）；
 //      日语 G2P 仅按需检查 8.1 MB BSD-3 ja.ucd 词典。
 //   6. 单多语 TTS 驻留互斥（SYS-4）+ 120s 空闲驱逐（复用 MTAsrIdleEvictor）+ iOS 内存告警驱逐 +
@@ -358,7 +360,80 @@ enum MTPokkaTextNormalizer {
             break
         }
 
+        // 4. Layer 1（BEL-538）：为缺少句末标点的输入幂等补齐句末标点（CJK 用 "。"，其余用 "."），
+        //    消除 Pokka 自回归解码器在孤立英文短词（hi / east / Pooh / Henny 等）上的 EOS 漏检胡言乱语。
+        s = ensureTerminalPunctuation(s, lang: l)
+
         return s
+    }
+
+    private static let terminalPunctuation: Set<Character> = [".", "!", "?", "。", "！", "？", "…", "؟", "۔"]
+    private static let closingDelimiters: Set<Character> = ["\"", "'", "”", "’", "」", "』", "》", "）", "】", ")", "]", "}"]
+    private static let clausePausePunctuation: Set<Character> = [",", "，", "、", ";", "；", ":", "：", "\n"]
+
+    /// Layer 1（BEL-538）：幂等补齐句末终止标点（跳过尾部右引号/右括号判断是否已有终结标点）。
+    /// 注意：日语（ja）走 `pokka_synth_stream_ja`（`encode_japanese` + `<ja:/>` 韵律边界），
+    /// 实测人工追加 `"。"` 会破坏短词首音节声学条件（如「こんにちは」→ 乱读），故 ja 不追加人工句号、由 Layer 2 守卫兜底。
+    static func ensureTerminalPunctuation(_ raw: String, lang: String) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return "" }
+        let l = lang.lowercased()
+        if l == "ja" { return trimmed }
+        let chars = Array(trimmed)
+        var idx = chars.count - 1
+        while idx >= 0 && closingDelimiters.contains(chars[idx]) {
+            idx -= 1
+        }
+        guard idx >= 0 else { return trimmed }
+        if terminalPunctuation.contains(chars[idx]) {
+            return trimmed
+        }
+        let isCjk = (l == "zh" || l == "yue")
+        return trimmed + (isCjk ? "。" : ".")
+    }
+
+    /// Layer 2 激活判据（BEL-538）：仅对孤立短词/极短词组开启话后静音截断；
+    /// 任何含句中停顿标点（逗号/顿号/分号/冒号/换行）、多句文本或正常句子一律返回 false，永不误切自然停顿。
+    static func isShortIsolatedUtterance(_ raw: String, lang: String) -> Bool {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        if trimmed.contains(where: { clausePausePunctuation.contains($0) }) { return false }
+
+        let stripSet = terminalPunctuation.union(closingDelimiters).union(
+            Set<Character>(["(", "[", "{", "（", "【", "「", "『", "《", "“", "‘", "¡", "¿"])
+        )
+        var chars = Array(trimmed)
+        while let first = chars.first, stripSet.contains(first) || first.isWhitespace {
+            chars.removeFirst()
+        }
+        while let last = chars.last, stripSet.contains(last) || last.isWhitespace {
+            chars.removeLast()
+        }
+        guard !chars.isEmpty else { return false }
+        let core = String(chars)
+
+        for i in 0..<chars.count {
+            if terminalPunctuation.contains(chars[i]) {
+                let hasTrailingSpace = (i + 1 < chars.count) && chars[i + 1].isWhitespace
+                let isCjkTerm = (chars[i] == "。" || chars[i] == "！" || chars[i] == "？")
+                if hasTrailingSpace || isCjkTerm { return false }
+            }
+        }
+
+        let l = lang.lowercased()
+        let hasCjkOrKanaOrHangul = core.unicodeScalars.contains { scalar in
+            let v = scalar.value
+            return (0x4E00...0x9FFF).contains(v) || (0x3400...0x4DBF).contains(v)
+                || (0x3040...0x30FF).contains(v) || (0xAC00...0xD7AF).contains(v)
+        }
+        if hasCjkOrKanaOrHangul {
+            let nonSpaceCount = core.filter { !$0.isWhitespace }.count
+            let limit = (l == "ja" || l == "ko") ? 6 : 4
+            return nonSpaceCount <= limit
+        }
+
+        let words = core.split { $0.isWhitespace }
+        return words.count >= 1 && words.count <= 2 && core.count <= 18
     }
 
     /// 规则 17(d) 中英混排整句直喂不变量：
@@ -444,6 +519,161 @@ enum MTPokkaTextNormalizer {
             }
         }
         return tokens
+    }
+}
+
+// MARK: - 2.5 孤立短词话后静音截断守卫（BEL-538 Layer 2 · 纯 Swift 零权重）
+
+/// 针对多语孤立短词（如 zh `"走"` / `"你好"`、fr `"oui"` / `"eau"`、de `"ja"` / `"gut"`、ko `"네"`）
+/// 在补齐句号后仍可能出现「主词清晰读完 → 停顿 0.5–1.0s → 幻觉续说」的问题，按 20 ms（480 样本 @ 24 kHz）
+/// 子帧实时监测能量：在累计检出 ≥ 100 ms 有声能量（RMS ≥ 0.015）后，若连续出现 ≥ 220 ms 低能量静音
+/// （RMS < 0.008），立即于子帧边界平滑半余弦淡出（5 ms）并截断后续全部 PCM 块，绝不向播放器送出幻觉续说。
+final class MTPokkaShortWordSilenceGuard {
+    enum CutReason: Equatable {
+        case none
+        case postSpeechSilence
+        case hardCap
+    }
+
+    static let sampleRate: Int = 24_000
+    static let defaultFrameSamples: Int = 480        // 20 ms @ 24 kHz
+    static let defaultMinVoicedSamples: Int = 2_400  // 100 ms
+    static let defaultQuietCutoffSamples: Int = 5_280 // 220 ms
+    static let defaultSingleWordCapSamples: Int = 43_200 // 1.8 s 安全上限
+    static let defaultTwoWordCapSamples: Int = 52_800    // 2.2 s 双词/假名安全上限
+    static let defaultSpeechRmsThreshold: Float = 0.015
+    static let defaultSilenceRmsThreshold: Float = 0.008
+    static let defaultSilenceFadeSamples: Int = 120  // 5 ms
+    static let defaultHardCapFadeSamples: Int = 240  // 10 ms
+
+    let frameSamples: Int
+    let minVoicedSamples: Int
+    let quietCutoffSamples: Int
+    let hardCapSamples: Int
+    let speechRmsThreshold: Float
+    let silenceRmsThreshold: Float
+    let silenceFadeSamples: Int
+    let hardCapFadeSamples: Int
+
+    private(set) var isCut: Bool = false
+    private(set) var cutReason: CutReason = .none
+    private(set) var emittedSamples: Int = 0
+    private var voicedSamples: Int = 0
+    private var consecutiveQuietSamples: Int = 0
+
+    init(
+        frameSamples: Int = MTPokkaShortWordSilenceGuard.defaultFrameSamples,
+        minVoicedSamples: Int = MTPokkaShortWordSilenceGuard.defaultMinVoicedSamples,
+        quietCutoffSamples: Int = MTPokkaShortWordSilenceGuard.defaultQuietCutoffSamples,
+        hardCapSamples: Int = MTPokkaShortWordSilenceGuard.defaultSingleWordCapSamples,
+        speechRmsThreshold: Float = MTPokkaShortWordSilenceGuard.defaultSpeechRmsThreshold,
+        silenceRmsThreshold: Float = MTPokkaShortWordSilenceGuard.defaultSilenceRmsThreshold,
+        silenceFadeSamples: Int = MTPokkaShortWordSilenceGuard.defaultSilenceFadeSamples,
+        hardCapFadeSamples: Int = MTPokkaShortWordSilenceGuard.defaultHardCapFadeSamples
+    ) {
+        self.frameSamples = max(1, frameSamples)
+        self.minVoicedSamples = max(0, minVoicedSamples)
+        self.quietCutoffSamples = max(1, quietCutoffSamples)
+        self.hardCapSamples = max(1, hardCapSamples)
+        self.speechRmsThreshold = speechRmsThreshold
+        self.silenceRmsThreshold = silenceRmsThreshold
+        self.silenceFadeSamples = max(0, silenceFadeSamples)
+        self.hardCapFadeSamples = max(0, hardCapFadeSamples)
+    }
+
+    static func recommendedHardCapSamples(for text: String, lang: String) -> Int {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let l = lang.lowercased()
+        if l == "ja" || l == "ko" {
+            return trimmed.count > 4 ? defaultTwoWordCapSamples : defaultSingleWordCapSamples
+        }
+        let words = trimmed.split { $0.isWhitespace }
+        return words.count >= 2 ? defaultTwoWordCapSamples : defaultSingleWordCapSamples
+    }
+
+    /// 过滤一个流式 PCM 块并转发给播放器，返回本次实际发出的样本数。
+    /// 未触发截断时零拷贝直推原始指针；触发截断时仅拷贝截断前有效样本并施加半余弦淡出。
+    @discardableResult
+    func filterChunk(
+        _ ptr: UnsafePointer<Float>,
+        count: Int,
+        emit: (UnsafePointer<Float>, Int) -> Void
+    ) -> Int {
+        guard !isCut, count > 0 else { return 0 }
+
+        var offset = 0
+        while offset < count {
+            let remainingCap = hardCapSamples - (emittedSamples + offset)
+            if remainingCap <= 0 {
+                return finishWithFade(ptr, keepCount: offset, fadeLen: hardCapFadeSamples, reason: .hardCap, emit: emit)
+            }
+            let subLen = min(frameSamples, min(count - offset, remainingCap))
+            let rms = Self.computeRms(ptr.advanced(by: offset), count: subLen)
+
+            if voicedSamples < minVoicedSamples {
+                if rms >= speechRmsThreshold {
+                    voicedSamples += subLen
+                }
+            } else {
+                if rms < silenceRmsThreshold {
+                    consecutiveQuietSamples += subLen
+                    if consecutiveQuietSamples >= quietCutoffSamples {
+                        let keepCount = offset + subLen
+                        return finishWithFade(ptr, keepCount: keepCount, fadeLen: silenceFadeSamples, reason: .postSpeechSilence, emit: emit)
+                    }
+                } else {
+                    consecutiveQuietSamples = 0
+                }
+            }
+
+            offset += subLen
+            if emittedSamples + offset >= hardCapSamples {
+                return finishWithFade(ptr, keepCount: offset, fadeLen: hardCapFadeSamples, reason: .hardCap, emit: emit)
+            }
+        }
+
+        emittedSamples += count
+        emit(ptr, count)
+        return count
+    }
+
+    private func finishWithFade(
+        _ ptr: UnsafePointer<Float>,
+        keepCount: Int,
+        fadeLen: Int,
+        reason: CutReason,
+        emit: (UnsafePointer<Float>, Int) -> Void
+    ) -> Int {
+        isCut = true
+        cutReason = reason
+        guard keepCount > 0 else { return 0 }
+        var buf = Array(UnsafeBufferPointer(start: ptr, count: keepCount))
+        let n = min(fadeLen, keepCount)
+        if n > 0 {
+            let start = keepCount - n
+            for i in 0..<n {
+                let t = Float(i + 1) / Float(n)
+                let gain = 0.5 * (1.0 + cosf(Float.pi * t))
+                buf[start + i] *= gain
+            }
+        }
+        emittedSamples += keepCount
+        buf.withUnsafeBufferPointer { bp in
+            if let base = bp.baseAddress {
+                emit(base, keepCount)
+            }
+        }
+        return keepCount
+    }
+
+    private static func computeRms(_ ptr: UnsafePointer<Float>, count: Int) -> Float {
+        guard count > 0 else { return 0 }
+        var sumSq: Float = 0
+        for i in 0..<count {
+            let v = ptr[i]
+            sumSq += v * v
+        }
+        return sqrtf(sumSq / Float(count))
     }
 }
 
@@ -582,17 +812,40 @@ final class MTPokkaTtsManager {
 
         final class StreamCtx {
             let isCancelled: () -> Bool
+            let silenceGuard: MTPokkaShortWordSilenceGuard?
             let onChunk: (UnsafePointer<Float>, Int) -> Void
             var samples = 0
-            init(isCancelled: @escaping () -> Bool, onChunk: @escaping (UnsafePointer<Float>, Int) -> Void) {
+            init(
+                isCancelled: @escaping () -> Bool,
+                silenceGuard: MTPokkaShortWordSilenceGuard?,
+                onChunk: @escaping (UnsafePointer<Float>, Int) -> Void
+            ) {
                 self.isCancelled = isCancelled
+                self.silenceGuard = silenceGuard
                 self.onChunk = onChunk
+            }
+            func handleChunk(_ ptr: UnsafePointer<Float>, _ len: Int) {
+                if isCancelled() { return }
+                if let guardObj = silenceGuard {
+                    if guardObj.isCut { return }
+                    samples += guardObj.filterChunk(ptr, count: len, emit: onChunk)
+                } else {
+                    samples += len
+                    onChunk(ptr, len)
+                }
             }
         }
 
-        for para in paragraphs {
+        for rawPara in paragraphs {
             if isCancelled() { break }
-            let ctx = StreamCtx(isCancelled: isCancelled, onChunk: onChunk)
+            let para = MTPokkaTextNormalizer.ensureTerminalPunctuation(rawPara, lang: normLang)
+            let guardObj: MTPokkaShortWordSilenceGuard? =
+                (paragraphs.count == 1 && MTPokkaTextNormalizer.isShortIsolatedUtterance(para, lang: normLang))
+                ? MTPokkaShortWordSilenceGuard(
+                    hardCapSamples: MTPokkaShortWordSilenceGuard.recommendedHardCapSamples(for: para, lang: normLang)
+                  )
+                : nil
+            let ctx = StreamCtx(isCancelled: isCancelled, silenceGuard: guardObj, onChunk: onChunk)
             let userPtr = Unmanaged.passUnretained(ctx).toOpaque()
             var stats = PokkaStats(steps: 0, total_samples: 0, prefill_ms: 0, ttfa_ms: 0, total_ms: 0)
             let rc: Int32
@@ -622,9 +875,7 @@ final class MTPokkaTtsManager {
                     { ptr, len, ud in
                         guard let ptr, let ud, len > 0 else { return }
                         let c = Unmanaged<StreamCtx>.fromOpaque(ud).takeUnretainedValue()
-                        if c.isCancelled() { return }
-                        c.samples += Int(len)
-                        c.onChunk(ptr, Int(len))
+                        c.handleChunk(ptr, Int(len))
                     },
                     userPtr,
                     &stats
@@ -640,15 +891,14 @@ final class MTPokkaTtsManager {
                     { ptr, len, ud in
                         guard let ptr, let ud, len > 0 else { return }
                         let c = Unmanaged<StreamCtx>.fromOpaque(ud).takeUnretainedValue()
-                        if c.isCancelled() { return }
-                        c.samples += Int(len)
-                        c.onChunk(ptr, Int(len))
+                        c.handleChunk(ptr, Int(len))
                     },
                     userPtr,
                     &stats
                 )
             }
-            if rc != 0 && !isCancelled() {
+            let cutByGuard = ctx.silenceGuard?.isCut ?? false
+            if rc != 0 && !isCancelled() && !cutByGuard {
                 lock.unlock()
                 return .failed("synth")
             }

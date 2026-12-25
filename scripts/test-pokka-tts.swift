@@ -114,9 +114,116 @@ struct TestPokkaTts {
             expectEq(twice, once, "normalize must be idempotent for lang=\(lang)")
         }
 
-        // 11. 显式卸载安全（含 malloc_zone_pressure_relief）
+        // 11. BEL-538 Layer 1：无句末标点自动补句号（含引号/括号边界、阿语问号与全语种幂等）
+        expectEq(MTPokkaTextNormalizer.normalize("hi", lang: "en"), "hi.", "en bare short word must append '.'")
+        expectEq(MTPokkaTextNormalizer.normalize("east", lang: "en"), "east.", "en bare word must append '.'")
+        expectEq(MTPokkaTextNormalizer.normalize("Hello (world)", lang: "en"), "Hello (world).", "trailing paren without terminal punct must append '.'")
+        expectEq(MTPokkaTextNormalizer.normalize("He said \"hi.\"", lang: "en"), "He said \"hi.\"", "terminal punct inside quotes must not double")
+        expectEq(MTPokkaTextNormalizer.normalize("走", lang: "zh"), "走。", "zh bare char must append '。'")
+        expectEq(MTPokkaTextNormalizer.normalize("你好", lang: "zh"), "你好。", "zh bare word must append '。'")
+        expectEq(MTPokkaTextNormalizer.normalize("他说「你好。」", lang: "zh"), "他说「你好。」", "zh terminal punct inside CJK quotes must not double")
+        expectEq(MTPokkaTextNormalizer.normalize("こんにちは", lang: "ja"), "こんにちは", "ja bare greeting must NOT append synthetic '。' (encode_japanese <ja:/> boundary)")
+        expectEq(MTPokkaTextNormalizer.normalize("네", lang: "ko"), "네.", "ko bare word must append '.'")
+        expectEq(MTPokkaTextNormalizer.normalize("oui", lang: "fr"), "oui.", "fr bare word must append '.'")
+        expectEq(MTPokkaTextNormalizer.normalize("مرحبا؟", lang: "ar"), "مرحبا؟", "ar question mark must not append extra '.'")
+        expectEq(MTPokkaTextNormalizer.ensureTerminalPunctuation("hi.", lang: "en"), "hi.", "ensureTerminalPunctuation must be idempotent")
+
+        // 12. BEL-538 Layer 2 激活判据：仅孤立短词触发，正常长句/多子句绝不误伤
+        let shouldActivate: [(String, String)] = [
+            ("hi.", "en"), ("east.", "en"), ("Pooh.", "en"), ("Henny.", "en"),
+            ("entrepreneur.", "en"), ("ubiquitous.", "en"), ("ice cream.", "en"),
+            ("走。", "zh"), ("你好。", "zh"), ("银行。", "zh"), ("人工智能。", "zh"),
+            ("こんにちは。", "ja"), ("はい。", "ja"), ("네.", "ko"), ("안녕하세요.", "ko"),
+            ("oui.", "fr"), ("eau.", "fr"), ("ja.", "de"), ("gut.", "de"),
+        ]
+        for (txt, lang) in shouldActivate {
+            expect(MTPokkaTextNormalizer.isShortIsolatedUtterance(txt, lang: lang),
+                   "Expected short isolated utterance guard ON for \(lang): \(txt)")
+        }
+        let mustNotActivate: [(String, String)] = [
+            ("Hello, how are you today?", "en"),
+            ("Please update the WebSocket heartbeat timeout from 15 seconds to 30 seconds.", "en"),
+            ("Wait, really?", "en"),
+            ("Hi. Bye.", "en"),
+            ("这是一段正常的中文翻译句子。", "zh"),
+            ("你好，世界。", "zh"),
+            ("internationalization.", "en"),
+            ("   ", "en"),
+        ]
+        for (txt, lang) in mustNotActivate {
+            expect(!MTPokkaTextNormalizer.isShortIsolatedUtterance(txt, lang: lang),
+                   "Expected short isolated utterance guard OFF for \(lang): \(txt)")
+        }
+
+        // 13. BEL-538 Layer 2 流式静音截断状态机：前导静音忽略、话后 220 ms 精确子帧截断 + 淡出 + 丢弃幻觉续说
+        do {
+            let guardObj = MTPokkaShortWordSilenceGuard()
+            // 构造 24 kHz 合成波形：80 ms 前导静音 + 300 ms 正常语音(0.2) + 400 ms 静音 + 500 ms 幻觉续说(0.25)
+            var pcm: [Float] = []
+            pcm.append(contentsOf: [Float](repeating: 0.0, count: 1_920))     // 0..80 ms leading silence
+            pcm.append(contentsOf: [Float](repeating: 0.2, count: 7_200))     // 80..380 ms target word
+            pcm.append(contentsOf: [Float](repeating: 0.001, count: 9_600))   // 380..780 ms post-speech pause
+            pcm.append(contentsOf: [Float](repeating: 0.25, count: 12_000))   // 780..1280 ms hallucinated babble
+
+            var emitted: [Float] = []
+            let chunkSize = 3_840 // 160 ms (= PokkaCore chunk_frames=2)
+            var pos = 0
+            while pos < pcm.count {
+                let end = min(pos + chunkSize, pcm.count)
+                let slice = Array(pcm[pos..<end])
+                slice.withUnsafeBufferPointer { bp in
+                    if let base = bp.baseAddress {
+                        guardObj.filterChunk(base, count: slice.count) { outPtr, outLen in
+                            emitted.append(contentsOf: UnsafeBufferPointer(start: outPtr, count: outLen))
+                        }
+                    }
+                }
+                pos = end
+            }
+            expect(guardObj.isCut && guardObj.cutReason == .postSpeechSilence,
+                   "Silence guard must trigger .postSpeechSilence, got isCut=\(guardObj.isCut) reason=\(guardObj.cutReason)")
+            // 预期在 80 ms + 300 ms + 220 ms = 600 ms（14,400 样本）处精确截断，绝不泄漏 780 ms 后的 0.25 幻觉段
+            expect(emitted.count == 14_400, "Expected exact cutoff at 14400 samples (600ms), got \(emitted.count)")
+            expect(emitted.last == 0.0, "Fade-out tail must end smoothly at 0.0, got \(emitted.last ?? -1)")
+            expect(emitted.suffix(480).allSatisfy { abs($0) < 0.01 }, "Zero hallucinated babble samples may leak after cutoff")
+        }
+
+        // 14. BEL-538 Layer 2 边界保护：词内短停顿（160 ms < 220 ms）绝不误切 + 连续无静音跑飞受硬上限兜底
+        do {
+            // 词内 160 ms 停顿（如长词多音节清辅音间隙）：不得触发截断
+            let guardIntact = MTPokkaShortWordSilenceGuard()
+            var wordPcm: [Float] = []
+            wordPcm.append(contentsOf: [Float](repeating: 0.18, count: 4_800)) // 200 ms syllable 1
+            wordPcm.append(contentsOf: [Float](repeating: 0.0, count: 3_840))  // 160 ms < 220 ms gap
+            wordPcm.append(contentsOf: [Float](repeating: 0.18, count: 4_800)) // 200 ms syllable 2
+            var outCount = 0
+            wordPcm.withUnsafeBufferPointer { bp in
+                if let base = bp.baseAddress {
+                    guardIntact.filterChunk(base, count: wordPcm.count) { _, n in outCount += n }
+                }
+            }
+            expect(!guardIntact.isCut && outCount == wordPcm.count,
+                   "160 ms internal gap must NOT prematurely cut a word, isCut=\(guardIntact.isCut) out=\(outCount)")
+
+            // 连续无静音跑飞（3.0s 持续有声）：硬上限 1.8s（43,200 样本）平滑截断
+            let guardCap = MTPokkaShortWordSilenceGuard(hardCapSamples: MTPokkaShortWordSilenceGuard.defaultSingleWordCapSamples)
+            let runaway = [Float](repeating: 0.2, count: 72_000)
+            var capOut: [Float] = []
+            runaway.withUnsafeBufferPointer { bp in
+                if let base = bp.baseAddress {
+                    guardCap.filterChunk(base, count: runaway.count) { p, n in
+                        capOut.append(contentsOf: UnsafeBufferPointer(start: p, count: n))
+                    }
+                }
+            }
+            expect(guardCap.isCut && guardCap.cutReason == .hardCap && capOut.count == 43_200,
+                   "Continuous runaway must stop at hardCap (43200), got cut=\(guardCap.isCut) reason=\(guardCap.cutReason) n=\(capOut.count)")
+            expect(capOut.last == 0.0, "Hard-cap fade-out must end at 0.0, got \(capOut.last ?? -1)")
+        }
+
+        // 15. 显式卸载安全（含 malloc_zone_pressure_relief）
         MTPokkaTtsManager.shared.unload()
 
-        print("OK: all BEL-505/BEL-520 Pokka TTS native unit tests passed (11/11)")
+        print("OK: all BEL-505/BEL-520/BEL-538 Pokka TTS native unit tests passed (15/15)")
     }
 }
