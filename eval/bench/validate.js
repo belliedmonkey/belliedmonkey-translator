@@ -2,6 +2,15 @@
 
 const fs = require('fs');
 const path = require('path');
+const {
+  AUTHORSHIP_MANIFEST_REL,
+  AUTHORSHIP_SCHEMA,
+  VALID_AUTHORSHIP,
+  validateSuiteAuthorshipGate,
+  validateDatasetAuthorshipEntry,
+  validateAuthorshipManifest,
+  evaluateInstructionRewriteDelta,
+} = require('./lib/eval-alignment.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const VALID_SUITES = ['BM-Model', 'BM-Realtime', 'BM-Web', 'BM-Docs', 'BM-UX'];
@@ -137,6 +146,7 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     }
   }
 
+  errors.push(...validateSuiteAuthorshipGate(ledger, 'ledger'));
   errors.push(...checkTextHygiene(JSON.stringify(ledger), 'ledger'));
 
   const mtPath = path.join(rootDir, 'bench', 'results', 'models', 'model-mt-v1.json');
@@ -1386,11 +1396,18 @@ module.exports = {
   VALID_PROVENANCE,
   VALID_EXTERNAL_PROVENANCE,
   VALID_REGION_SCOPE,
+  AUTHORSHIP_MANIFEST_REL,
+  AUTHORSHIP_SCHEMA,
+  VALID_AUTHORSHIP,
   RAW_DEVICE_UDID_RE,
   checkTextHygiene,
   compareSemver,
   resolveActiveLedgerPath,
   validateLedger,
+  validateSuiteAuthorshipGate,
+  validateDatasetAuthorshipEntry,
+  validateAuthorshipManifest,
+  evaluateInstructionRewriteDelta,
   validateCompetitiveVendorDossier,
   validateCompetitiveWebLedger,
   validateCompetitiveRealtimeLedger,

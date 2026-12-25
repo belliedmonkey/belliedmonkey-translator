@@ -1,0 +1,7 @@
+689aad803f9ca3e657fe9035dce28a548e11bf3064ab96a8867e66b2aeb35576  docs/qa/experiments/bel550-rewrite-delta-20261225/MANIFEST.json
+c9ade7dfd1d147ddb44f2c9ed41abc6f04392a4048c3594adc9ae2b4d75f5ac8  docs/qa/experiments/bel550-rewrite-delta-20261225/REPORT.md
+4ee80781ee44e73e6c3d873626cb169a091d883c2b9d79c210ab151a5efda5c8  docs/qa/experiments/bel550-rewrite-delta-20261225/human-anchor-sheet-20.md
+07520500120ee6c09a9e1913019d5e3390fa7c23a30123e00e343d4b1b120d4f  docs/qa/experiments/bel550-rewrite-delta-20261225/result.json
+ccedbf7735cd71da5d401661f0de27336ee8b3f78388764c82747597f7a45dc2  eval/bench/datasets/authorship.manifest.json
+31c260ed32b4187100fa5df3375ab67398754c59c1075443e9f0d325bbffda2f  eval/bench/lib/eval-alignment.js
+c67113566643ff5dbcc8ad87d278aa8afdc71ba90695afcf462bb16610258389  eval/bench/runners/rewrite-delta-probe.js

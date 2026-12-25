@@ -1,0 +1,314 @@
+{
+  "schema": "belliedmonkey.bm-bench-authorship-manifest.v1",
+  "version": "1.0.0",
+  "updatedOn": "2026-12-25",
+  "policy": "BEL-550: Frozen dataset files remain byte-immutable to preserve historical SHA256SUMS archives. Every active dataset in eval/bench/datasets/*.json MUST have a SHA-256-locked entry here (or matching inline authorship fields for new datasets). Any dataset marked ai_synthetic_unreviewed is mechanically blocked from qualityPass=true or productionAdmissionAllowed=true.",
+  "datasets": [
+    {
+      "datasetFile": "eval/bench/datasets/bel417-4slice-v1.json",
+      "datasetSha256": "5576d59e68db09afe431cc0b48a660ef99e6dbee78e86a910789436132620026",
+      "authorship": "ai_synthetic_unreviewed",
+      "humanLockedCriteria": {
+        "locked": false,
+        "summary": "Zero-shot 4-slice diagnostic corpus (CC0-1.0 + 10 Wikipedia anchors); criteria drafted programmatically without pre-build human preference lock.",
+        "criteriaRef": null,
+        "lockedBy": null,
+        "lockedOn": null
+      },
+      "failureExemplars": {
+        "count": 0,
+        "sourceKind": "none-locked-yet",
+        "refs": []
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "BEL-417 Phase 1 stopped at diagnostic baseline (semanticHumanReview=0); retained for cloud prompt diagnostics only."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/competitive-docs-learn-v1.json",
+      "datasetSha256": "70f00a7e55d40bd26543e48483591c272d24daaf9e86a00bb001fc6a293f5b60",
+      "authorship": "ai_synthetic_unreviewed",
+      "humanLockedCriteria": {
+        "locked": false,
+        "summary": "Scenario matrix linked to UK OGL v3.0 docs and learn-public-v1; no pre-locked human failure rubric recorded.",
+        "criteriaRef": null,
+        "lockedBy": null,
+        "lockedOn": null
+      },
+      "failureExemplars": {
+        "count": 0,
+        "sourceKind": "none-locked-yet",
+        "refs": []
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "BM-Comp C1.4/C1.5 structural comparison matrix (semanticHumanReview=0, pending manual browser capture)."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/competitive-realtime-v1.json",
+      "datasetSha256": "975d13341e4b6e24ce85708d4539e7180a3fc2958df06f749a7fb05b2ea5d1a0",
+      "authorship": "ai_synthetic_unreviewed",
+      "humanLockedCriteria": {
+        "locked": false,
+        "summary": "16-scenario matrix linked to model-asr-public-v1; human room capture and preference lock pending.",
+        "criteriaRef": null,
+        "lockedBy": null,
+        "lockedOn": null
+      },
+      "failureExemplars": {
+        "count": 0,
+        "sourceKind": "none-locked-yet",
+        "refs": []
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "BM-Comp C1.2/C1.3 comparison matrix (semanticHumanReview=0, pending daytime acoustic capture)."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/competitive-web-v1.json",
+      "datasetSha256": "83cfb10e7e6c98842395934d18010bdc382dd179bab56298c06fa1febe1bc67a",
+      "authorship": "ai_synthetic_unreviewed",
+      "humanLockedCriteria": {
+        "locked": false,
+        "summary": "Original synthetic public-HTML fixtures for C1.1 DOM/layout probes; no pre-locked human semantic rubric.",
+        "criteriaRef": null,
+        "lockedBy": null,
+        "lockedOn": null
+      },
+      "failureExemplars": {
+        "count": 0,
+        "sourceKind": "none-locked-yet",
+        "refs": []
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "Deterministic layout/DOM checks only; semanticHumanReview=0."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/learn-public-v1.json",
+      "datasetSha256": "3e7cc968d2c85861f6f395e0752aed6af2e3801b62533ba7503deafe8409a344",
+      "authorship": "ai_synthetic_unreviewed",
+      "humanLockedCriteria": {
+        "locked": false,
+        "summary": "Synthetic & public-domain adversarial foreign-language learning corpus (CC0-1.0); mechanical guards verified, human semantic/pedagogical preference criteria pending BEL-550 20-item anchor sign-off.",
+        "criteriaRef": null,
+        "lockedBy": null,
+        "lockedOn": null
+      },
+      "failureExemplars": {
+        "count": 0,
+        "sourceKind": "synthetic-adversarial-pending-human-anchor",
+        "refs": []
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "Explicitly flagged by BEL-550: BEL-549 L1.2 ran 24 noteSentences with humanAuditCount=0; cannot claim qualityPass=true or production admission until human anchor criteria are locked."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/model-asr-public-v1.json",
+      "datasetSha256": "e37d11a9e99e779879f82b886d7ac46feacc79891c19453e89831cfefb5abb53",
+      "authorship": "human_locked_ai_expanded",
+      "humanLockedCriteria": {
+        "locked": true,
+        "summary": "Real human speech corpora (FLEURS CC-BY-4.0, ASCEND CC-BY-SA-4.0) anchored to 36 ear-checked baseline items with explicit WER/CER/MER rules and deterministic-tts-synthetic sub-bucket tagged separately.",
+        "criteriaRef": "docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md",
+        "lockedBy": "owner",
+        "lockedOn": "2026-11-13"
+      },
+      "failureExemplars": {
+        "count": 36,
+        "sourceKind": "ear-checked-public-speech-baseline",
+        "refs": [
+          "docs/qa/experiments/sa-sv-36-llm-judge-20261113/INDEX.md",
+          "docs/qa/experiments/e2e-b1c-judge-gold-20261118/REPORT.md"
+        ]
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "Audio substrate includes human-recorded corpora plus explicitly tagged synthetic TTS/noise-ladder augmentations; downstream M3 MT semanticHumanReview remains 0 so productionAdmissionAllowed stays false."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/model-mt-public-v1.json",
+      "datasetSha256": "c7137aca97b7bbc5b6e635ac1d7107dfea6d0da1542d0fe65775b8141a15caff",
+      "authorship": "human_locked_ai_expanded",
+      "humanLockedCriteria": {
+        "locked": true,
+        "summary": "36 public CC items (Wikipedia/FLEURS/ASCEND) calibrated post-hoc by 40-item blinded draft-derived-human-approved audit with AUD-26 Aerosmith glossary override; P_CORRECT FLEURS subset quarantined in quarantined-items.json (Q-01).",
+        "criteriaRef": "docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/AUDIT-CALIBRATION-HUMAN.md",
+        "lockedBy": "owner",
+        "lockedOn": "2026-12-16"
+      },
+      "failureExemplars": {
+        "count": 16,
+        "sourceKind": "draft-derived-human-approved-audit-defects",
+        "refs": [
+          "docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/human-audit.csv",
+          "docs/qa/experiments/e2e-b1c-judge-gold-20261118/REPORT.md"
+        ]
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "Disclosure: 40-item audit was draft-derived-human-approved (post-hoc calibration, not pre-build independent blind authoring). FLEURS overlap caveat Q-01 requires gating noisy-ASR decisions on zero-FLEURS controls."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/model-simul-v1.json",
+      "datasetSha256": "aadcc8c08dd7f213705616689928dba1e5e4b87278061d5ac3a339ddd03ad979",
+      "authorship": "ai_synthetic_unreviewed",
+      "humanLockedCriteria": {
+        "locked": false,
+        "summary": "Original 24-sentence CC0-1.0 6-pair M5 benchmark set; zh-TW purity checked deterministically, semanticHumanReview=0.",
+        "criteriaRef": null,
+        "lockedBy": null,
+        "lockedOn": null
+      },
+      "failureExemplars": {
+        "count": 0,
+        "sourceKind": "none-locked-yet",
+        "refs": []
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "Automated dual-judge + zh-TW deterministic purity only; pending human semantic review."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/model-tts-public-v1.json",
+      "datasetSha256": "443a29a71e59e4f4ad9d226e0137c2e26ead4c2c34ac04d03825e748257ef215",
+      "authorship": "ai_synthetic_unreviewed",
+      "humanLockedCriteria": {
+        "locked": false,
+        "summary": "24-item Track-S TTS suite (CC0-1.0 / CC BY-SA 4.0); mosHumanReview=0 (AI-audio MOS is not human review).",
+        "criteriaRef": null,
+        "lockedBy": null,
+        "lockedOn": null
+      },
+      "failureExemplars": {
+        "count": 0,
+        "sourceKind": "none-locked-yet",
+        "refs": []
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "Automated RT-ASR & dual-blind AI-audio MOS only; mosHumanReview remains 0."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/ocr-quick-v1.json",
+      "datasetSha256": "bc21ff5fbe506a2155a2387f978f8e39ed79556831a1bae73308486d43fc6be3",
+      "authorship": "ai_synthetic_unreviewed",
+      "humanLockedCriteria": {
+        "locked": false,
+        "summary": "20 synthetic reproducible OCR fixture PNGs + UK OGL v3.0 excerpts; deterministic WER/CER/order verified, semanticHumanReview=0.",
+        "criteriaRef": null,
+        "lockedBy": null,
+        "lockedOn": null
+      },
+      "failureExemplars": {
+        "count": 0,
+        "sourceKind": "none-locked-yet",
+        "refs": []
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "Pinned by bm-bench-d2-ocr-quick-20261217/SHA256SUMS; synthetic rendered fixtures rather than real-world phone camera photos."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/p-correct-nonfleurs-v1.json",
+      "datasetSha256": "0a07695544985932b8fedcfd2771ea5ee68c94171b8d161d6d2a1366dea2442a",
+      "authorship": "ai_synthetic_unreviewed",
+      "humanLockedCriteria": {
+        "locked": false,
+        "summary": "12 non-FLEURS items with synthetic-sa-homophone-noise; superseded by v2 due to 3-way 100% synthetic ceiling (quarantine Q-03).",
+        "criteriaRef": null,
+        "lockedBy": null,
+        "lockedOn": null
+      },
+      "failureExemplars": {
+        "count": 0,
+        "sourceKind": "superseded-synthetic-ceiling",
+        "refs": []
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "Explicitly quarantined as Q-03 in quarantined-items.json; retained only for Phase 2 SHA-256 reproducibility."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/p-correct-nonfleurs-v2.json",
+      "datasetSha256": "dc86ca76106bec6524d7b0eb49f8583add9fe266c793c8ebea3d1022b2cf913f",
+      "authorship": "ai_synthetic_unreviewed",
+      "humanLockedCriteria": {
+        "locked": false,
+        "summary": "16 zero-FLEURS items processed through real on-device Apple SpeechAnalyzer (deterministic-tts-to-sa); breaks v1 ceiling, semanticHumanReview=0.",
+        "criteriaRef": null,
+        "lockedBy": null,
+        "lockedOn": null
+      },
+      "failureExemplars": {
+        "count": 0,
+        "sourceKind": "none-locked-yet",
+        "refs": []
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "Audio generated via deterministic TTS into real Apple SA; human semantic review pending."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/tts-hard-sentences-v1.json",
+      "datasetSha256": "a032a536e1e12f0eb7e8b318af36986f2b5c68c0c41fc373b15b9abb7902998e",
+      "authorship": "ai_synthetic_unreviewed",
+      "humanLockedCriteria": {
+        "locked": false,
+        "summary": "200 Gradium CC-BY-4.0 structured-data sentences + 32 original CC0-1.0 companion items; mosHumanReview=0.",
+        "criteriaRef": null,
+        "lockedBy": null,
+        "lockedOn": null
+      },
+      "failureExemplars": {
+        "count": 0,
+        "sourceKind": "none-locked-yet",
+        "refs": []
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "BEL-520 frozen TTS stress suite; pending human MOS/pronunciation lock."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/web-context-public-v1.json",
+      "datasetSha256": "c003b7bf1f48d7ae28ce78cc3737847a59c1afef64ce65fb33c96044155e1db7",
+      "authorship": "ai_synthetic_unreviewed",
+      "humanLockedCriteria": {
+        "locked": false,
+        "summary": "12 Wikipedia CC BY-SA 4.0 articles paired with offline 60s subtitle tracks; deterministic simulator verified, no pre-locked human semantic rubric.",
+        "criteriaRef": null,
+        "lockedBy": null,
+        "lockedOn": null
+      },
+      "failureExemplars": {
+        "count": 0,
+        "sourceKind": "none-locked-yet",
+        "refs": []
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "Used for deterministic BM-Web v1 simulator & terminology anchors; semanticHumanReview=0."
+    },
+    {
+      "datasetFile": "eval/bench/datasets/web-quality-v2.json",
+      "datasetSha256": "8d9b55cb121040ac04fc55478f7e435c741498fd36b4f6fea7ec724b60985ef0",
+      "authorship": "ai_synthetic_unreviewed",
+      "humanLockedCriteria": {
+        "locked": false,
+        "summary": "10 original synthetic HTML slices + 5 multi-source subtitle streams (CC0-1.0); deterministic DOM/UX-13/14 checks verified, semanticHumanReview=0.",
+        "criteriaRef": null,
+        "lockedBy": null,
+        "lockedOn": null
+      },
+      "failureExemplars": {
+        "count": 0,
+        "sourceKind": "none-locked-yet",
+        "refs": []
+      },
+      "productionAdmissionAllowed": false,
+      "qualityPass": false,
+      "notes": "BM-Web W2 quality matrix; human semantic review pending."
+    }
+  ]
+}

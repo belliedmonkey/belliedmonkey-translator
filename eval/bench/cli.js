@@ -9,6 +9,7 @@ const {
   validateModelSimulLedger,
   validateQuarantineRegistry,
   validateEvalHardeningLedger,
+  validateAuthorshipManifest,
   checkTextHygiene,
   resolveActiveLedgerPath,
 } = require('./validate.js');
@@ -90,12 +91,16 @@ function cmdValidate(rootDir = ROOT) {
   const siteErrors = ExportSiteData.checkSiteData(rootDir);
   errors.push(...siteErrors);
 
+  // Check dataset authorship provenance manifest & ai_synthetic_unreviewed gate (BEL-550)
+  const authorshipErrors = validateAuthorshipManifest(rootDir);
+  errors.push(...authorshipErrors);
+
   if (errors.length) {
     for (const e of errors) console.error('✗', e);
     console.error(`BM-Bench validation failed (${errors.length} error(s))`);
     process.exit(1);
   }
-  console.log(`✓ BM-Bench ledger, history baseline, SVG charts & dual-site bundles valid (${path.relative(rootDir, ledgerPath)})`);
+  console.log(`✓ BM-Bench ledger, dataset authorship manifest, history baseline, SVG charts & dual-site bundles valid (${path.relative(rootDir, ledgerPath)})`);
 }
 
 function cmdBuild(rootDir = ROOT) {
