@@ -5840,5 +5840,11 @@
   },
   "iap_sub_restore_empty": {
     "message": "Kein aktives Abo für diesen Apple Account gefunden."
+  },
+  "grant_title_pro": {
+    "message": "Cloud-Guthaben"
+  },
+  "engine_keys_status_quota_tier": {
+    "message": "{label} · {left} übrig"
   }
 }

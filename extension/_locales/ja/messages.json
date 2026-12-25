@@ -5840,5 +5840,11 @@
   },
   "iap_sub_restore_empty": {
     "message": "この Apple Account に有効なサブスクリプションは見つかりませんでした。"
+  },
+  "grant_title_pro": {
+    "message": "クラウドクレジット"
+  },
+  "engine_keys_status_quota_tier": {
+    "message": "{label} · 残り {left}"
   }
 }

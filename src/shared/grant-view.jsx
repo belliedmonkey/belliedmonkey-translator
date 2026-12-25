@@ -81,6 +81,11 @@ export function GrantCard({
         ? t('quota_tier_pro_monthly', '畅享月卡')
         : t('quota_tier_trial', '新人免费体验')))
     : '';
+  const defaultTitle = t('grant_title', '免费额度');
+  const rawTitle = card && card.title ? card.title : defaultTitle;
+  const cardTitle = (hostedOnly && pool && pool.isPro && rawTitle === defaultTitle)
+    ? t('grant_title_pro', '云端额度')
+    : rawTitle;
 
   const formatDate = (raw) => {
     if (!raw) return '';
@@ -319,7 +324,7 @@ export function GrantCard({
       id={id} hidden={hidden || !card}>
       <div className="settings-quota-head">
         <div className="settings-quota-head-left">
-          <span className="settings-quota-title">{card ? card.title : t('grant_title', '免费额度')}</span>
+          <span className="settings-quota-title">{cardTitle}</span>
           {hostedOnly && showProgress && tierLabel ? (
             <span className={'quota-tier-pill' + (pool && pool.isPro ? ' quota-tier-pill--pro' : '')}>
               {tierLabel}

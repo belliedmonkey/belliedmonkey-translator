@@ -235,8 +235,11 @@ export function fresh(bal, now) {
 export function leftUsd(bal) {
   if (!bal) return null;
   const l = Number(bal.limitUsd), sp2 = Number(bal.spentUsd || 0);
-  if (!(l > 0)) return null;
-  return Math.max(0, Math.round((l - sp2) * 10000) / 10000);
+  const topupRaw = Number(bal.topupRemainingUsd != null ? bal.topupRemainingUsd : (bal.topup_remaining_usd || 0));
+  const topupLeft = (Number.isFinite(topupRaw) && topupRaw > 0) ? Math.round(topupRaw * 10000) / 10000 : 0;
+  if (!(l > 0)) return topupLeft > 0 ? topupLeft : null;
+  const baseLeft = Math.max(0, Math.round((l - sp2) * 10000) / 10000);
+  return Math.round((baseLeft + topupLeft) * 10000) / 10000;
 }
 
 // ── BEL-524：去技术化体感容量估算 + 三池分账状态（docs/learning-design.md §8.10.4）──
@@ -504,7 +507,11 @@ export function cardFor(status, opts) {
     ).replace('{vendor}', vend)
     : '';
 
-  const base = { title: t('grant_title', '免费额度'), action: null, links: [], progress: null, note: '' };
+  const pool0 = hostedOnly ? resolveQuotaPoolState(o.balance) : null;
+  const title = (pool0 && pool0.isPro)
+    ? t('grant_title_pro', '云端额度')
+    : t('grant_title', '免费额度');
+  const base = { title, action: null, links: [], progress: null, note: '' };
   const byo = { id: 'byo', text: t('grant_byo', '用自己的 key') };
   const community = { id: 'community', text: t('grant_community', '加入社群问问') };
 

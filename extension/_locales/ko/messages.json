@@ -5840,5 +5840,11 @@
   },
   "iap_sub_restore_empty": {
     "message": "이 Apple 계정에서 활성 구독을 찾지 못했습니다."
+  },
+  "grant_title_pro": {
+    "message": "클라우드 크레딧"
+  },
+  "engine_keys_status_quota_tier": {
+    "message": "{label} · {left} 남음"
   }
 }

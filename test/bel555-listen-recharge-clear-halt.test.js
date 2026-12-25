@@ -566,4 +566,42 @@ describe('BEL-555 — App Store hostedOnly 构建停机卡与额度条绝不露�
     eq(s.secondary, null, 'Safari hostedOnly 扩展不得渲染「填自己的 Key」次按钮');
     ok(!/key|byok/i.test(s.next + ' ' + s.primary.label), 'Safari hostedOnly 扩展文案不应含 Key：' + JSON.stringify(s));
   });
+
+  test('升级畅享版后配额卡标题与引擎摘要切换为付费口径，且加量包 topupRemainingUsd 计入 leftUsd / popupRow', () => {
+    const t = (_k, fb) => fb;
+    const G = loadSrc('src/shared/grant.js', 'LearnGrant', {
+      window: {
+        MT_HOSTED_ONLY: true,
+        MT_GRANT: { vendor: 'qwen', vendorLabel: 'Qwen', limitUsd: 0.2, claimUrl: 'https://b.invalid/grant', models: { chat: 'qwen3.8-flash' } },
+      },
+      URL,
+    }).LearnGrant;
+
+    const trialCard = G.cardFor('active', {
+      t, hostedOnly: true,
+      balance: { spentUsd: 0.05, limitUsd: 0.2, at: T0 },
+    });
+    eq(trialCard.title, '免费额度', '新人体验态卡标题保留免费额度');
+
+    const proMonthlyBal = { spentUsd: 0, limitUsd: 1.8, planTier: 'pro_monthly', subscriptionStatus: 'active', at: T0 };
+    const proCard = G.cardFor('active', { t, hostedOnly: true, balance: proMonthlyBal });
+    eq(proCard.title, '云端额度', '升级畅享版后卡标题应切换为云端额度而非免费额度');
+
+    const boostBal = { spentUsd: 1.8, limitUsd: 1.8, topupRemainingUsd: 1.5, planTier: 'pro_yearly', subscriptionStatus: 'active', at: T0 };
+    eq(G.leftUsd(boostBal), 1.5, '月度触顶后有加量包时 leftUsd 必须计入 topupRemainingUsd');
+    const pop = G.popupRow({
+      grant: { hash: 'h1' }, grantTail: GRANT_TAIL, apiKey: GRANT_TOKEN, grantBalance: boostBal,
+    }, { t, pinnedModel: 'qwen3.8-flash' });
+    eq(pop, null, '有加量包余量时 popupRow 不应报免费额度已用完');
+
+    const ef = loadSrc('src/shared/engine-fields.js', 'engineFields').engineFields;
+    const proRow = ef.engineSummaryStatus({}, {
+      t, grantActive: true, grantLeftUsd: 1.8, grantPct: 100, grantLabel: '畅享年卡',
+    });
+    eq(proRow.text, '畅享年卡 · 剩 100%', '畅享版设置行摘要应展示对应档位而非免费额度');
+    const trialRow = ef.engineSummaryStatus({}, {
+      t, grantActive: true, grantLeftUsd: 0.16, grantPct: 80,
+    });
+    eq(trialRow.text, '免费额度 · 剩 80%', '试用期默认摘要保持不变');
+  });
 });

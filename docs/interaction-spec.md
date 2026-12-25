@@ -2418,7 +2418,7 @@ original + provisional translation), **finalized sentences** below.
 翻译槽正在用免费额度、并且本机缓存里有 `grantBalance.spentUsd` 与 `limitUsd` 时，现在卡里多一行「免费额度」加 `$x.xx / $y.yy`（非托管 BYOK 构建）。不读段数、不读日限额、不读别的余额字段。用完时这行挪到失败面上，数字同样是那两个字段（用完的样子是 `$0.20 / $0.20`，零花费是 `$0.00 / $0.20`）。
 
 - **App Store 托管构建（`MT_HOSTED_ONLY = true`，BEL-523 / BEL-524 / BEL-555）**：
-  - 额度条不展示 `$0.xx / $y.yy` 内部成本数字，改展示当前身份徽标（「新人免费体验」/「畅享月卡」/「畅享年卡」）+ 体感剩余百分比（`当前剩余约 {pct}%`，刷新失败时附加「上次已知余额 · 未刷新」）。
+  - 额度条不展示 `$0.xx / $y.yy` 内部成本数字，改展示当前身份徽标（「新人免费体验」/「畅享月卡」/「畅享年卡」）+ 体感剩余百分比（`当前剩余约 {pct}%`，刷新失败时附加「上次已知余额 · 未刷新」）。升级畅享版（`isPro === true`）后，设置页配额卡左上角标题切换为「云端额度」（不再继续标成「免费额度」），设置页「翻译与额度」行摘要同步显示「畅享月卡 / 畅享年卡 · 剩 {pct}%」；一次性加量包（`topupRemainingUsd > 0`）一并计入有效余量与百分比。
   - `credit_exhausted` 停泵失败面不渲染「填自己的 Key」次按钮（设置页 `#g-notes` 在托管构建已隐藏），也不展示 `$0.xx` 金额；新人体验用尽提示「升级畅享版」、畅享版月度触顶提示「查看离线模式或加量」，主按钮唯一落点为设置页 `grant-card`。`auth` / `timeout` 同样不出现指向 `notes-provider` 或「改免费通道」的按钮。Safari 托管扩展 `fail-surface.js` 同口径隐藏「填自己的 Key」次按钮。
 - **充值 / 续订 / 加量后自动解泵清卡（BEL-555）**：
   - 在实时听译或实时字幕触发 `credit_exhausted` 后，用户前往设置完成订阅、一次性加量包（含 `topupRemainingUsd > 0`）或跨端恢复购买，无论经 `resumeFromSettings()` 返回、或经 `Quota.subscribe` / `storage.onChanged` / `Quota.refresh` 收到新的非 `stale` 有效正余额，停泵闸立即复位、`#app-listen-fail` 停机卡与全部按钮立即消失、当前会话此前因 402 失败的未译行自动静默重译、后续新句恢复翻译。

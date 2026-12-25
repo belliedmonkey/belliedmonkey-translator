@@ -2902,6 +2902,11 @@ export default function SettingsView() {
           needsSetup = EngineState.needsSetup(s);
         }
       } catch (_) {}
+      const quotaTierLabel = (appStoreIap || Registry.hostedOnly()) && quotaPool.isPro
+        ? (quotaPool.planTier === 'pro_yearly'
+          ? t('quota_tier_pro_yearly', '畅享年卡')
+          : t('quota_tier_pro_monthly', '畅享月卡'))
+        : '';
       const engineSummary = EngineFields.engineSummaryStatus(s, {
         t,
         lastTestFailed,
@@ -2910,6 +2915,7 @@ export default function SettingsView() {
         grantPct: (appStoreIap || Registry.hostedOnly()) && quotaPool.effectiveLimitUsd > 0
           ? quotaPool.remainingPct
           : null,
+        grantLabel: quotaTierLabel,
         quickRep,
         needsSetup,
       });
@@ -2993,13 +2999,13 @@ export default function SettingsView() {
         setIapPrices((prev) => Object.assign({}, prev, next));
       },
       onCredited: async (res, ev) => {
-        if (res && Number(res.limitUsd) > 0) {
+        if (res && (Number(res.limitUsd) > 0 || Number(res.topupRemainingUsd) > 0)) {
           try {
             const cur = await settingsModel.get(['grantBalance']);
             const prev = (cur && cur.grantBalance && typeof cur.grantBalance === 'object') ? cur.grantBalance : {};
             const nextBal = Object.assign({}, prev, {
-              limitUsd: Number(res.limitUsd),
-              spentUsd: Number(res.spentUsd || 0),
+              limitUsd: Number(res.limitUsd) > 0 ? Number(res.limitUsd) : Number(prev.limitUsd || 0),
+              spentUsd: res.spentUsd != null ? Number(res.spentUsd || 0) : Number(prev.spentUsd || 0),
               at: Date.now(),
             });
             delete nextBal.stale;

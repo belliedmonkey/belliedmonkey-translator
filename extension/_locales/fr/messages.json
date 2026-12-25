@@ -5840,5 +5840,11 @@
   },
   "iap_sub_restore_empty": {
     "message": "Aucun abonnement actif trouvé sur ce compte Apple."
+  },
+  "grant_title_pro": {
+    "message": "Crédit cloud"
+  },
+  "engine_keys_status_quota_tier": {
+    "message": "{label} · {left} restant"
   }
 }

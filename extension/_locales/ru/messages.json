@@ -5840,5 +5840,11 @@
   },
   "iap_sub_restore_empty": {
     "message": "Активных подписок для этого Apple Account не найдено."
+  },
+  "grant_title_pro": {
+    "message": "Облачный лимит"
+  },
+  "engine_keys_status_quota_tier": {
+    "message": "{label} · осталось {left}"
   }
 }

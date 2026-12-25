@@ -5673,5 +5673,11 @@
   },
   "iap_sub_restore_empty": {
     "message": "इस Apple खाते पर कोई सक्रिय सदस्यता नहीं मिली।"
+  },
+  "grant_title_pro": {
+    "message": "क्लाउड क्रेडिट"
+  },
+  "engine_keys_status_quota_tier": {
+    "message": "{label} · {left} शेष"
   }
 }

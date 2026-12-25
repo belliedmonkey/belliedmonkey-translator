@@ -451,6 +451,11 @@ function Options() {
   const hostedQuotaPool = Registry.hostedOnly()
     ? LearnGrant.resolveQuotaPoolState(grantState && grantState.balance)
     : null;
+  const hostedTierLabel = hostedQuotaPool && hostedQuotaPool.isPro
+    ? (hostedQuotaPool.planTier === 'pro_yearly'
+      ? T('quota_tier_pro_yearly', '畅享年卡')
+      : T('quota_tier_pro_monthly', '畅享月卡'))
+    : '';
   const engineSummary = EngineFields.engineSummaryStatus(s, {
     t,
     lastTestFailed,
@@ -459,6 +464,7 @@ function Options() {
     grantPct: hostedQuotaPool && hostedQuotaPool.effectiveLimitUsd > 0
       ? hostedQuotaPool.remainingPct
       : null,
+    grantLabel: hostedTierLabel,
     quickRep: ready ? QuickSetup.represents(s) : null,
     needsSetup,
   });

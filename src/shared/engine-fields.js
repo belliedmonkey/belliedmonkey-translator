@@ -266,8 +266,13 @@ export function engineSummaryStatus(s, opts) {
   if (o.grantActive) {
     if (o.grantPct != null && Number.isFinite(Number(o.grantPct))) {
       const pct = Math.max(0, Math.min(100, Math.round(Number(o.grantPct))));
-      const text = t('engine_keys_status_grant', '免费额度 · 剩 {left}')
-        .replace('{left}', pct + '%');
+      const label = String(o.grantLabel || '').trim();
+      const text = label
+        ? t('engine_keys_status_quota_tier', '{label} · 剩 {left}')
+            .replace('{label}', label)
+            .replace('{left}', pct + '%')
+        : t('engine_keys_status_grant', '免费额度 · 剩 {left}')
+            .replace('{left}', pct + '%');
       return { kind: 'grant', tone: 'grant', text };
     }
     const left = o.grantLeftUsd;

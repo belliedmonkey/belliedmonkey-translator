@@ -5841,5 +5841,11 @@
   },
   "iap_sub_restore_empty": {
     "message": "未找到目前 Apple 帳號下生效中的訂閱記錄。"
+  },
+  "grant_title_pro": {
+    "message": "雲端額度"
+  },
+  "engine_keys_status_quota_tier": {
+    "message": "{label} · 剩 {left}"
   }
 }

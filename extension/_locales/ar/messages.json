@@ -5840,5 +5840,11 @@
   },
   "iap_sub_restore_empty": {
     "message": "لم يتم العثور على اشتراك نشط لحساب Apple هذا."
+  },
+  "grant_title_pro": {
+    "message": "رصيد سحابي"
+  },
+  "engine_keys_status_quota_tier": {
+    "message": "{label} · المتبقي {left}"
   }
 }
