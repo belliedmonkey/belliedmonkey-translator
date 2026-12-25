@@ -422,6 +422,14 @@ function extractNumbers(text) {
   }
   const roman = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
   for (const m of String(text).matchAll(/\b([A-Z][a-z]+)\s+(I|II|III|IV|V|VI|VII|VIII|IX|X)\b/g)) out.push(String(roman[m[2]]));
+  // BEL-542: CJK-adjacent Roman numerals (e.g., 《巴塞尔协议III》《巴塞尔协议II》《巴塞尔协议I》, 光合系统II)
+  // prevent False-Fail retries on faithful EN->ZH translations of Basel III / Photosystem II.
+  for (const m of String(text).matchAll(/([\u4e00-\u9fff])\s*(II|III|IV|VI|VII|VIII|IX|X)(?![A-Za-z])/g)) {
+    out.push(String(roman[m[2]]));
+  }
+  for (const m of String(text).matchAll(/(?:协议|系统|阶段|期|代|型|级|版|卷|部|章|号|世)\s*(I|V)(?![A-Za-z])/g)) {
+    out.push(String(roman[m[1]]));
+  }
 
   // Ratios first, then remove them so their parts are not counted twice.
   const ratios = [];
