@@ -1,0 +1,50 @@
+{
+  "schema": "belliedmonkey.experiment-manifest.v1",
+  "id": "bel550-rewrite-delta-20261225",
+  "linear": "BEL-550",
+  "date": "2026-12-25",
+  "provenance": "self-measured",
+  "humanGoldProvenance": "draft-derived-human-approved",
+  "semanticHumanReview": 0,
+  "anchorSheetReview": {
+    "reviewed": 20,
+    "total": 20,
+    "provenance": "draft-derived-human-approved",
+    "signedOffBy": "owner",
+    "signedOffOn": "2026-12-25"
+  },
+  "qualityPass": false,
+  "model": "deepseek-flash",
+  "sourceDataset": "docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/human-audit-worksheet.md",
+  "runner": "eval/bench/runners/rewrite-delta-probe.js",
+  "evaluator": "eval/bench/lib/eval-alignment.js",
+  "itemCount": 20,
+  "roundsPerItem": 3,
+  "totalCalls": 120,
+  "validVerdicts": 120,
+  "costUsd": {
+    "total": 0.035535,
+    "cap": 0.1,
+    "freeCredit": 0
+  },
+  "headline": {
+    "verbosePassRatePct": 88.33,
+    "concisePassRatePct": 65,
+    "deltaPp": -23.33,
+    "verdict": "leaky_leading_instruction",
+    "flippedItems": 5,
+    "roundFlips": 16,
+    "verboseAgreementPct": 60,
+    "conciseAgreementPct": 85,
+    "verboseDefectTprPct": 20,
+    "conciseDefectTprPct": 70,
+    "verboseFalseFailPct": 0,
+    "conciseFalseFailPct": 0
+  },
+  "artifacts": [
+    "REPORT.md",
+    "result.json",
+    "human-anchor-sheet-20.md",
+    "SHA256SUMS"
+  ]
+}

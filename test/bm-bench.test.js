@@ -4,7 +4,15 @@
 const fs = require('fs');
 const path = require('path');
 const { describe, test, ok, eq } = require('./harness');
-const { validateLedger, checkTextHygiene, resolveActiveLedgerPath } = require('../eval/bench/validate.js');
+const {
+  validateLedger,
+  validateSuiteAuthorshipGate,
+  validateDatasetAuthorshipEntry,
+  validateAuthorshipManifest,
+  evaluateInstructionRewriteDelta,
+  checkTextHygiene,
+  resolveActiveLedgerPath,
+} = require('../eval/bench/validate.js');
 const { buildCharts } = require('../eval/bench/report/build-scorecards.js');
 const ModelMt = require('../eval/bench/runners/model-mt.js');
 
@@ -163,5 +171,152 @@ describe('BM-Bench M2 — frozen Track-P dataset & model-mt runner (BEL-383)', (
     const ws = fs.readFileSync(path.join(expDir, 'human-audit-worksheet.md'), 'utf8');
     ok(!/deepseek-v4-flash|gpt-5-mini|gemini-3\.7-flash|qwen3\.8-max/.test(ws),
       'blind human audit worksheet must never leak model names');
+  });
+});
+
+describe('BEL-550 — dataset authorship provenance gate & instruction rewrite-delta helper', () => {
+  test('authorship.manifest.json covers all active datasets 1:1 with matching SHA-256 and passes hygiene', () => {
+    const errs = validateAuthorshipManifest(ROOT);
+    ok(errs.length === 0, errs.join('\n'));
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'eval', 'bench', 'datasets', 'authorship.manifest.json'), 'utf8'));
+    eq(manifest.schema, 'belliedmonkey.bm-bench-authorship-manifest.v1');
+    ok(manifest.datasets.length >= 15, `expected >= 15 dataset entries, got ${manifest.datasets.length}`);
+    const learnRow = manifest.datasets.find((d) => d.datasetFile === 'eval/bench/datasets/learn-public-v1.json');
+    ok(learnRow, 'missing learn-public-v1.json authorship row');
+    eq(learnRow.authorship, 'ai_synthetic_unreviewed');
+    eq(learnRow.productionAdmissionAllowed, false);
+    eq(learnRow.qualityPass, false);
+  });
+
+  test('validator hard-blocks ai_synthetic_unreviewed from qualityPass=true or production admission', () => {
+    const badQuality = {
+      datasetFile: 'eval/bench/datasets/example.json',
+      datasetSha256: '0'.repeat(64),
+      authorship: 'ai_synthetic_unreviewed',
+      humanLockedCriteria: { locked: false, summary: 'draft', criteriaRef: null, lockedBy: null, lockedOn: null },
+      failureExemplars: { count: 0, sourceKind: 'none', refs: [] },
+      productionAdmissionAllowed: false,
+      qualityPass: true,
+    };
+    ok(validateDatasetAuthorshipEntry(badQuality, 'badQuality', ROOT, { checkFiles: false }).some((e) => e.includes('qualityPass=true')),
+      'must reject ai_synthetic_unreviewed with qualityPass=true');
+
+    const badAdmit = { ...badQuality, qualityPass: false, productionAdmissionAllowed: true };
+    ok(validateDatasetAuthorshipEntry(badAdmit, 'badAdmit', ROOT, { checkFiles: false }).some((e) => e.includes('productionAdmissionAllowed=true')),
+      'must reject ai_synthetic_unreviewed with productionAdmissionAllowed=true');
+
+    const badEnum = { ...badQuality, authorship: 'llm_magic', qualityPass: false };
+    ok(validateDatasetAuthorshipEntry(badEnum, 'badEnum', ROOT, { checkFiles: false }).some((e) => e.includes('invalid authorship')),
+      'must reject unknown authorship enum');
+
+    const badExpanded = {
+      ...badQuality,
+      authorship: 'human_locked_ai_expanded',
+      qualityPass: false,
+      humanLockedCriteria: { locked: false, summary: 'missing lock', criteriaRef: null, lockedBy: null, lockedOn: null },
+      failureExemplars: { count: 0, sourceKind: 'none', refs: [] },
+    };
+    const expErrs = validateDatasetAuthorshipEntry(badExpanded, 'badExpanded', ROOT, { checkFiles: false });
+    ok(expErrs.some((e) => e.includes('locked=true')), 'must require locked=true for human_locked_ai_expanded');
+    ok(expErrs.some((e) => e.includes('failureExemplars.count >= 1')), 'must require failure exemplars for human_locked_ai_expanded');
+
+    // Suite-level gate inside validateLedger
+    const base = JSON.parse(fs.readFileSync(LEDGER_PATH, 'utf8'));
+    const badLedger = JSON.parse(JSON.stringify(base));
+    badLedger.suites['BM-Model'].authorship = 'ai_synthetic_unreviewed';
+    badLedger.suites['BM-Model'].productionAdmission = 'pass';
+    ok(validateLedger(badLedger, ROOT).some((e) => e.includes('productionAdmission="pass"')),
+      'validateLedger must reject ai_synthetic_unreviewed suite claiming productionAdmission=pass');
+
+    // Direct suite gate helper
+    ok(validateSuiteAuthorshipGate({ authorship: 'ai_synthetic_unreviewed', qualityPass: true }, 's').length > 0);
+  });
+
+  test('evaluateInstructionRewriteDelta computes ΔpassRate, flips, rank flips, verdicts & human gold metrics', () => {
+    const base = {
+      label: 'ai_verbose_leading',
+      promptSha256: 'aaa',
+      items: [
+        { id: 'i1', group: 'hard', rounds: [1, 1, 1] },
+        { id: 'i2', group: 'hard', rounds: [1, 1, 0] },
+        { id: 'i3', group: 'easy', rounds: [1, 1, 1] },
+        { id: 'i4', group: 'easy', rounds: [0, 0, 0] },
+      ],
+    };
+    const rewritten = {
+      label: 'human_concise_spec',
+      promptSha256: 'bbb',
+      items: [
+        { id: 'i1', group: 'hard', rounds: [0, 0, 0] }, // pass -> fail
+        { id: 'i2', group: 'hard', rounds: [0, 0, 0] }, // pass -> fail
+        { id: 'i3', group: 'easy', rounds: [1, 1, 1] },
+        { id: 'i4', group: 'easy', rounds: [1, 1, 1] }, // fail -> pass
+      ],
+    };
+    const gold = { i1: 0, i2: 0, i3: 1, i4: 1 };
+    const d = evaluateInstructionRewriteDelta(base, rewritten, { thresholdPp: 5, noisePp: 2, humanGold: gold });
+    // base mean = (3+2+3+0)/12 = 8/12 = 66.67%, rewritten = 6/12 = 50.00%, delta = -16.67pp
+    eq(d.itemCount, 4);
+    eq(d.roundsPerItem, 3);
+    ok(Math.abs(d.deltaPp - (-16.67)) < 0.02, `expected deltaPp -16.67, got ${d.deltaPp}`);
+    eq(d.flippedItems.length, 3);
+    eq(d.passToFailCount, 2);
+    eq(d.failToPassCount, 1);
+    eq(d.bidirectionalItemFlips, true);
+    eq(d.rankDirectionFlipped, true);
+    eq(d.leakageDetected, true);
+    eq(d.verdict, 'leaky_leading_instruction');
+    eq(d.humanGoldCalibration.rewritten.agreement, 1);
+    eq(d.humanGoldCalibration.rewritten.defectTpr, 1);
+    eq(d.humanGoldCalibration.rewritten.falseFailRate, 0);
+    eq(d.humanGoldCalibration.baseline.agreement, 0.25);
+
+    const stable = evaluateInstructionRewriteDelta(
+      { items: Array.from({ length: 10 }, (_, k) => ({ id: `x${k}`, rounds: [k < 5 ? 1 : 0, k < 5 ? 1 : 0, k < 5 ? 1 : 0] })) },
+      { items: Array.from({ length: 10 }, (_, k) => ({ id: `x${k}`, rounds: [k < 5 ? 1 : 0, k < 5 ? 1 : 0, k < 5 ? 1 : 0] })) }
+    );
+    eq(stable.deltaPp, 0);
+    eq(stable.leakageDetected, false);
+    eq(stable.verdict, 'stable_aligned');
+
+    const borderline = evaluateInstructionRewriteDelta(
+      { items: Array.from({ length: 25 }, (_, k) => ({ id: `b${k}`, pass: k < 15 })) }, // 60%
+      { items: Array.from({ length: 25 }, (_, k) => ({ id: `b${k}`, pass: k < 14 })) }  // 56% (-4pp)
+    );
+    eq(borderline.leakageDetected, false);
+    eq(borderline.verdict, 'watch_borderline');
+  });
+
+  test('bel550-rewrite-delta-20261225 archive passes SHA256SUMS, budget <= $0.10, $0 free credit & anchor sheet honesty', () => {
+    const crypto = require('crypto');
+    const expDir = path.join(ROOT, 'docs', 'qa', 'experiments', 'bel550-rewrite-delta-20261225');
+    for (const f of ['REPORT.md', 'MANIFEST.json', 'result.json', 'human-anchor-sheet-20.md', 'SHA256SUMS']) {
+      const abs = path.join(expDir, f);
+      ok(fs.existsSync(abs), `missing BEL-550 archive file ${f}`);
+      ok(checkTextHygiene(fs.readFileSync(abs, 'utf8'), f).length === 0, `${f} failed hygiene check`);
+    }
+    const manifest = JSON.parse(fs.readFileSync(path.join(expDir, 'MANIFEST.json'), 'utf8'));
+    eq(manifest.freeCredit ?? manifest.costUsd.freeCredit, 0);
+    ok(manifest.costUsd.total <= 0.10, `BEL-550 spend must stay <= $0.10, got ${manifest.costUsd.total}`);
+    eq(manifest.semanticHumanReview, 0);
+    eq(manifest.anchorSheetReview.reviewed, 20);
+    eq(manifest.anchorSheetReview.total, 20);
+    eq(manifest.anchorSheetReview.provenance, 'draft-derived-human-approved');
+
+    const anchor = fs.readFileSync(path.join(expDir, 'human-anchor-sheet-20.md'), 'utf8');
+    ok(anchor.includes('`20` / 20') && anchor.includes('draft-derived-human-approved'), 'anchor sheet must record signed-off 20/20 draft-derived-human-approved status');
+    const anchorRows = (anchor.match(/^\|\s*\d+\s*\|\s*`(note-|ff-)/gm) || []).length;
+    eq(anchorRows, 20, `expected 20 human anchor rows (10 BEL-549 + 10 BEL-548), got ${anchorRows}`);
+
+    const sums = fs.readFileSync(path.join(expDir, 'SHA256SUMS'), 'utf8').trim().split(/\r?\n/).filter(Boolean);
+    ok(sums.length >= 4, 'SHA256SUMS must pin BEL-550 artifacts');
+    for (const ln of sums) {
+      const m = /^([0-9a-f]{64})\s{2}(.+)$/.exec(ln);
+      ok(m, `malformed SHA256SUMS line: ${ln}`);
+      const target = path.resolve(ROOT, m[2]);
+      ok(fs.existsSync(target), `SHA256SUMS target missing: ${m[2]}`);
+      const actual = crypto.createHash('sha256').update(fs.readFileSync(target)).digest('hex');
+      eq(actual, m[1], `SHA256 mismatch on ${m[2]}`);
+    }
   });
 });

@@ -96,6 +96,11 @@ Every community model benchmark PR **must** satisfy all seven non-negotiable rul
    - Explicitly declare `semanticHumanReview` (`0` unless human-audited) and `mosHumanReview` (`0` for TTS unless MOS-audited) plus concrete limitations.
 7. **Region & Compliance Separation**:
    - Never leak global-only foreign providers into China-flavor bundles or `bench/results/site/bm-bench-china.json`. Run `npm run bench:site-data && npm run bench:validate` after any ledger update.
+8. **Dataset Authorship Provenance, Prompt vs. Eval Spec & Anti-Reverse-GEPA (`BEL-550`)**:
+   - **Authorship manifest required**: Every new dataset added under `eval/bench/datasets/*.json` must carry an entry in `eval/bench/datasets/authorship.manifest.json` (and matching inline fields for new unpinned sets) specifying `authorship` (`human_authored` / `human_locked_ai_expanded` / `ai_synthetic_unreviewed`), `humanLockedCriteria`, and `failureExemplars`. `npm run bench:validate` blocks any `ai_synthetic_unreviewed` suite from setting `qualityPass = true` or `productionAdmissionAllowed = true`.
+   - **Human-locked criteria first → AI bounded expansion**: Lock success/failure boundaries and real failure exemplars by hand *before* letting an LLM expand controlled variants. Never generate prompts, reference labels, and paired pass/fail samples in one self-certifying LLM turn.
+   - **Prompt vs. Eval Spec**: Production prompts aim to *help* the model succeed; eval specs and judge prompts aim to *measure* whether the model can succeed unassisted. Keep judge/eval instructions concise, direct, and free of coaching ("avoid nitpicking", repeated "CRITICAL", etc.). Whenever rewriting a judge/eval instruction, run `evaluateInstructionRewriteDelta` (`eval/bench/lib/eval-alignment.js`) on the **same model and frozen items (`N ≥ 3` interleaved)**; `|ΔpassRate| ≥ 5 pp` or ranking-direction flip flags `leaky_leading_instruction`.
+   - **No Reverse GEPA**: Never manufacture "hard" tasks by stripping required context or injecting irrelevant junk until a model fails on an otherwise trivial item.
 
 ---
 
@@ -131,5 +136,10 @@ npm run bench:model -- --candidate deepseek-v4-flash --dry-run   # 新模型 0 �
 5. **严禁使用免费额度中继**：`freeCreditSpendUsd` 必须严格为 `0`（脚本已硬拦截 `grant` / `bt-relay` / `bmg_`）。
 6. **诚实口径、绝不混拼总分**：如实标注 `provenance`（社区提交写 `third-party`）、`costUsd`、`semanticHumanReview`（未人工盲审写 `0`）、`limitations`，保持 `compositeScore === null`。
 7. **双站合规隔离**：涉及更新结果台账或推荐表后，运行 `npm run bench:build && npm run bench:site-data && npm run bench:validate`，确保中国站数据包 `bench/results/site/bm-bench-china.json` 零海外禁词泄漏。
+8. **评测集 `authorship` 溯源与人类对齐规范（`BEL-550`）**：
+   - 新增 `eval/bench/datasets/*.json` 必须在 `eval/bench/datasets/authorship.manifest.json` 登记（新文件可同时内嵌同名字段）`authorship`（`human_authored` / `human_locked_ai_expanded` / `ai_synthetic_unreviewed`）、`humanLockedCriteria` 与 `failureExemplars`；`ai_synthetic_unreviewed` 严禁标为 `qualityPass = true` 或 `productionAdmissionAllowed = true`（由 `npm run bench:validate` 强制拦截）。
+   - **区分 Prompt（帮模型赢）与 Eval Spec（测模型行不行）**：裁判与评测题面须精简直给，去掉引导/宽容暗示措辞；改写前后须用同一模型同集 `N ≥ 3` 交错跑 `evaluateInstructionRewriteDelta`（`|ΔpassRate| ≥ 5 pp` 或方向翻转即判泄题）。
+   - **人类先锁标准与真实失败样例 → AI 仅做有界扩题**；禁止 AI 同回合自出题自写正负样本自证。
+   - **禁止 Reverse GEPA**：严禁在模型已满分的题上人为删上下文或塞无关干扰硬造伪难题。
 
 提交 PR 时请使用模板 [`.github/PULL_REQUEST_TEMPLATE/model-benchmark.md`](../.github/PULL_REQUEST_TEMPLATE/model-benchmark.md)。
