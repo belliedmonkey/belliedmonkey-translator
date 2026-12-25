@@ -216,7 +216,10 @@ export function status(s, opts) {
   if (!active(st)) return 'replaced';               // 领过，但三槽都换成别的 key 了
   const bal = st.grantBalance || o.balance || null;
   if (bal && Number(bal.limitUsd) > 0) {
-    const left = Number(bal.limitUsd) - Number(bal.spentUsd || 0);
+    const baseLeft = Math.max(0, Number(bal.limitUsd) - Number(bal.spentUsd || 0));
+    const topupRaw = Number(bal.topupRemainingUsd != null ? bal.topupRemainingUsd : (bal.topup_remaining_usd || 0));
+    const topupLeft = (Number.isFinite(topupRaw) && topupRaw > 0) ? topupRaw : 0;
+    const left = baseLeft + topupLeft;
     if (left <= 0) return 'exhausted';
     if (left < LOW_USD) return 'low';
   }
