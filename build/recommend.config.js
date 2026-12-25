@@ -132,8 +132,8 @@ const PICKS = [
   // ─────────────────────────────── DeepSeek（国际版 / 中国版都有，自带 key）
   {
     platform: 'deepseek', host: 'api.deepseek.com', capability: 'chat', axis: 'default',
-    model: 'deepseek-v4-flash', basis: 'default',
-    why: '注册表的 defaultModel，也是全仓验证基线。关思考后思考 0。2026-12-16 BM-Bench M2 实测：**网页段落 P_PAGE 98.1%（并列第一）**、**流式分句 P_SEG 100.0%（第一）**、**P50 979ms（全场最快）**、`entity-check` 失败率 2.8%、`威廉一世` 忠实度 3/3，约 $0.0045/万字；但对重度错字 ASR 纠错 `P_CORRECT` 偏弱（25.0%）。',
+    model: 'deepseek-flash', basis: 'default',
+    why: '注册表的 defaultModel（2026-12-25 BEL-536 按现网 GET /v1/models 升级为官方规范名 `deepseek-flash`，旧名 `deepseek-v4-flash` 由上游路由至同一底座；现网实测原生支持 `image_url` 识图 136ms、关思考后思考 0）。2026-12-16 BM-Bench M2 实测：**网页段落 P_PAGE 98.1%（并列第一）**、**流式分句 P_SEG 100.0%（第一）**、**P50 979ms（全场最快）**、`entity-check` 失败率 2.8%、`威廉一世` 忠实度 3/3，约 $0.0045/万字；但对重度错字 ASR 纠错 `P_CORRECT` 偏弱（25.0%）。',
   },
   {
     platform: 'deepseek', host: 'api.deepseek.com', capability: 'chat', axis: 'fast',
@@ -142,8 +142,8 @@ const PICKS = [
   },
   {
     platform: 'deepseek', host: 'api.deepseek.com', capability: 'notes', axis: 'default',
-    model: 'deepseek-v4-flash', basis: 'default',
-    why: '注册表的 defaultModel，也是 2026-12-16 BM-Learn L1.2（`bm-bench-l1-learn-20261216`，6 模型 × 24 条 EN/JA/ZH 冻结句 = 144 实测卡，`humanAuditCount=0`）实测**速度 / 成本 / 扎根率综合帕累托最优**：P50 **1,682ms**（P90 2,644ms，比 `qwen-plus` 快 **3.95×**）、按公开目录价约 **$0.164/千卡**、严格原文扎根卡率 **75.0%（18/24）** / 词条率 **93.8%（198/211）**、JSON 首通率 100%、Safari `und` 错边 0/6（全场 0/36）、思考 0。国际版与中国版均可通过独立配置 `notesProvider = deepseek` 选用。',
+    model: 'deepseek-flash', basis: 'default',
+    why: '注册表的 defaultModel（2026-12-25 BEL-536 同步官方规范名 `deepseek-flash`），也是 2026-12-16 BM-Learn L1.2（`bm-bench-l1-learn-20261216`，6 模型 × 24 条 EN/JA/ZH 冻结句 = 144 实测卡，`humanAuditCount=0`）实测**速度 / 成本 / 扎根率综合帕累托最优**：P50 **1,682ms**（P90 2,644ms，比 `qwen-plus` 快 **3.95×**）、按公开目录价约 **$0.164/千卡**、严格原文扎根卡率 **75.0%（18/24）** / 词条率 **93.8%（198/211）**、JSON 首通率 100%、Safari `und` 错边 0/6（全场 0/36）、思考 0。国际版与中国版均可通过独立配置 `notesProvider = deepseek` 选用。',
   },
   {
     platform: 'deepseek', host: 'api.deepseek.com', capability: 'notes', axis: 'fast',

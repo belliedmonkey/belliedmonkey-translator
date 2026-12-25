@@ -115,6 +115,30 @@ module.exports = [
 
   // ── api.deepseek.com ─────────────────────────────────────────────────
   {
+    host: 'api.deepseek.com', model: 'deepseek-flash', date: '2026-12-25',
+    baseline: { ms: 112, thinkTokens: 607, outChars: 285, finish: 'stop',
+      note: 'BEL-536 870 字维基正文 3 遍实测：思考 607 / 341 / 879 tok（中位 607），153 / 112 / 91 ms，正文 285 / 274 / 284 字；GET /v1/models 现网仅列 deepseek-flash 与 deepseek-v4-pro' },
+    tried: [
+      { params: { thinking: { type: 'disabled' } }, ms: 165, thinkTokens: 0, outChars: 287,
+        note: '3 遍全 200、思考 0 tok（165 / 153 / 167 ms，正文 287 / 292 / 281 字）；同期实测带 image_url 原生识图 136 ms / 200 / 思考 0、数字与英中文字 100% 还原' },
+      { params: { reasoning_effort: 'none' }, ms: 174, thinkTokens: 0, outChars: 288,
+        note: '3 遍亦全 200、思考 0 tok（174 / 175 / 89 ms），但沿用现有 host 通行行 thinking:{type:"disabled"} 以与同域型号一致' },
+    ],
+    verdict: 'adopted', adopted: { thinking: { type: 'disabled' } },
+    why: '**注册表新默认模型**（DeepSeek V4.1 Flash 1214 官方规范名）。不关思考默认每段思考 341–879 tok；沿用 host 通行行 thinking:{type:"disabled"} 后思考归零，并通过 deepseek-chat 安全性检查与原生 image_url 识图实测（136 ms）。',
+  },
+  {
+    host: 'api.deepseek.com', model: 'deepseek-chat', date: '2026-12-25',
+    baseline: { ms: 139, thinkTokens: 0, outChars: 293, finish: 'stop',
+      note: 'BEL-536 安全性检查对象（3 遍：139 / 95 / 144 ms，服务端回包 model=deepseek-flash，默认思考 0）' },
+    tried: [
+      { params: { thinking: { type: 'disabled' } }, ms: 123, thinkTokens: 0, outChars: 290,
+        note: '3 遍全 200、思考 0 tok（142 / 123 / 107 ms），证明 host 通行行不会打断旧别名' },
+    ],
+    verdict: 'adopted', adopted: { thinking: { type: 'disabled' } },
+    why: '旧别名安全性检查：本身默认不思考，带上 api.deepseek.com 通行行 thinking:{type:"disabled"} 照常 200 且思考 0。',
+  },
+  {
     host: 'api.deepseek.com', model: 'deepseek-v4-flash', date: '2026-08-20',
     baseline: { ms: 3549, thinkTokens: 278, outChars: 123, finish: 'stop' },
     tried: [{ params: { thinking: { type: 'disabled' } }, ms: 1126, thinkTokens: 0, outChars: 111 }],

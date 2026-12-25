@@ -358,6 +358,183 @@ function evaluateHarnessAblation(baseline, candidate, opts) {
   };
 }
 
+// ─── BEL-543: Effective Cost per Clean Unit, Harness Spec & Behavioral Regressions ───
+
+const DEEPSEEK_FLASH_RATES = Object.freeze({
+  off_peak: Object.freeze({ inputMissUsd: 0.15, inputCacheHitUsd: 0.003, outputUsd: 0.60 }),
+  peak: Object.freeze({ inputMissUsd: 0.30, inputCacheHitUsd: 0.006, outputUsd: 1.20 }),
+});
+
+const REQUIRED_HARNESS_FIELDS = Object.freeze([
+  'endpointHost', 'model', 'stream', 'maxTokens', 'reasoningParams',
+  'concurrency', 'retryBudget', 'pricingWindow',
+]);
+
+const ALLOWED_PRICING_WINDOWS = new Set(['off_peak', 'peak', 'flat', 'local_free']);
+
+function computeEffectiveCostPerCleanUnit(params) {
+  if (!params || typeof params !== 'object') {
+    throw new Error('computeEffectiveCostPerCleanUnit requires params object');
+  }
+  const pricingWindow = params.pricingWindow || 'off_peak';
+  if (!ALLOWED_PRICING_WINDOWS.has(pricingWindow)) {
+    throw new Error('Invalid pricingWindow: ' + pricingWindow);
+  }
+  const rates = params.ratesPer1M
+    || (pricingWindow === 'local_free'
+      ? { inputMissUsd: 0, inputCacheHitUsd: 0, outputUsd: 0 }
+      : (DEEPSEEK_FLASH_RATES[pricingWindow] || DEEPSEEK_FLASH_RATES.off_peak));
+
+  const promptTokens = Math.max(0, Number(params.promptTokens || 0));
+  const cacheHitTokens = Math.min(promptTokens, Math.max(0, Number(params.cacheHitTokens || 0)));
+  const cacheMissTokens = Math.max(0, promptTokens - cacheHitTokens);
+  const completionTokens = Math.max(0, Number(params.completionTokens || 0));
+  const totalAttempts = Math.max(1, Number(params.totalAttempts || 1));
+  const cleanPassedAttempts = Math.min(totalAttempts, Math.max(0, Number(params.cleanPassedAttempts != null ? params.cleanPassedAttempts : totalAttempts)));
+  const totalSourceChars = Math.max(0, Number(params.totalSourceChars || 0));
+  const cleanSourceChars = Math.min(totalSourceChars, Math.max(0, Number(params.cleanSourceChars != null ? params.cleanSourceChars : Math.round(totalSourceChars * (cleanPassedAttempts / totalAttempts)))));
+
+  const rawCostUsd =
+    (cacheMissTokens / 1e6) * rates.inputMissUsd +
+    (cacheHitTokens / 1e6) * rates.inputCacheHitUsd +
+    (completionTokens / 1e6) * rates.outputUsd;
+
+  const noCacheInCost = (promptTokens / 1e6) * rates.inputMissUsd;
+  const actualInCost = (cacheMissTokens / 1e6) * rates.inputMissUsd + (cacheHitTokens / 1e6) * rates.inputCacheHitUsd;
+  const cacheSavingsUsd = Math.max(0, noCacheInCost - actualInCost);
+  const cacheHitRatePct = promptTokens > 0 ? Math.round((cacheHitTokens / promptTokens) * 1000) / 10 : 0;
+
+  const cleanPassRate = cleanPassedAttempts / totalAttempts;
+  const wastedSpendUsd = params.wastedSpendUsd !== undefined
+    ? Math.max(0, Math.min(rawCostUsd, Number(params.wastedSpendUsd)))
+    : rawCostUsd * (1 - cleanPassRate);
+  const wastedSpendRatioPct = rawCostUsd > 0 ? Math.round((wastedSpendUsd / rawCostUsd) * 1000) / 10 : 0;
+
+  const effectiveCostPer10kCleanCharsUsd = cleanSourceChars > 0
+    ? round6((rawCostUsd / cleanSourceChars) * 10000) : null;
+  const effectiveCostPer1kCleanCardsUsd = cleanPassedAttempts > 0
+    ? round6((rawCostUsd / cleanPassedAttempts) * 1000) : null;
+
+  return {
+    pricingWindow,
+    ratesPer1M: Object.assign({}, rates),
+    promptTokens,
+    cacheHitTokens,
+    cacheMissTokens,
+    completionTokens,
+    cacheHitRatePct,
+    totalAttempts,
+    cleanPassedAttempts,
+    cleanPassRatePct: Math.round(cleanPassRate * 1000) / 10,
+    rawCostUsd: round6(rawCostUsd),
+    cacheSavingsUsd: round6(cacheSavingsUsd),
+    wastedSpendUsd: round6(wastedSpendUsd),
+    wastedSpendRatioPct,
+    effectiveCostPer10kCleanCharsUsd,
+    effectiveCostPer1kCleanCardsUsd,
+  };
+}
+
+function validateHarnessSpec(spec) {
+  const missingFields = [];
+  const invalidFields = [];
+  if (!spec || typeof spec !== 'object') {
+    return { pass: false, missingFields: REQUIRED_HARNESS_FIELDS.slice(), invalidFields: [] };
+  }
+  for (const field of REQUIRED_HARNESS_FIELDS) {
+    if (spec[field] === undefined || spec[field] === null || spec[field] === '') {
+      missingFields.push(field);
+    }
+  }
+  if (spec.stream !== undefined && typeof spec.stream !== 'boolean') invalidFields.push('stream');
+  if (spec.maxTokens !== undefined && (!Number.isInteger(spec.maxTokens) || spec.maxTokens <= 0)) invalidFields.push('maxTokens');
+  if (spec.concurrency !== undefined && (!Number.isInteger(spec.concurrency) || spec.concurrency <= 0)) invalidFields.push('concurrency');
+  if (spec.retryBudget !== undefined && (!Number.isInteger(spec.retryBudget) || spec.retryBudget < 0)) invalidFields.push('retryBudget');
+  if (spec.pricingWindow !== undefined && !ALLOWED_PRICING_WINDOWS.has(spec.pricingWindow)) invalidFields.push('pricingWindow');
+  return { pass: missingFields.length === 0 && invalidFields.length === 0, missingFields, invalidFields };
+}
+
+const THINK_OR_META_RE = /<\/?think>|<\/?glossary>|^(?:here(?:'s|\s+is)\s+the\s+translation|translation\s*:|\u8bd1\u6587\s*[\uff1a:])/i;
+const CJK_RE = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+
+function maxExpansionFor(src, out) {
+  const sCjk = CJK_RE.test(src);
+  const oCjk = CJK_RE.test(out);
+  if (sCjk && !oCjk) return 4.8;
+  if (!sCjk && oCjk) return 2.0;
+  return 2.5;
+}
+
+function auditBehavioralRegressions(samples) {
+  const list = Array.isArray(samples) ? samples : [];
+  let protocolTagLeakCount = 0;
+  let emptyOrTruncatedCount = 0;
+  let lengthBlowupCount = 0;
+  let errorCount = 0;
+  let cleanSamples = 0;
+  let totalCostUsd = 0;
+  let wastedCostUsd = 0;
+  const flagged = [];
+
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i] || {};
+    const id = s.id || ('sample_' + (i + 1));
+    const contract = String(s.contract || 'P_PAGE');
+    const src = String(s.sourceText || '').trim();
+    const out = String(s.outputText || '').trim();
+    const cost = Math.max(0, Number(s.costUsd || 0));
+    totalCostUsd += cost;
+
+    const reasons = [];
+    if (s.error) { errorCount++; reasons.push('error'); }
+    if (!out || String(s.finishReason || '').toLowerCase() === 'length') {
+      emptyOrTruncatedCount++;
+      reasons.push(!out ? 'empty_output' : 'finish_reason_length');
+    }
+
+    let protoBad = false;
+    if (s.hadThinkLeak === true || (out && THINK_OR_META_RE.test(out))) protoBad = true;
+    if (!protoBad && out && (contract === 'P_SEG_PROMPT' || contract === 'BM_LEARN')) {
+      try {
+        const cleaned = out.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+        const parsed = JSON.parse(cleaned);
+        if (!parsed || typeof parsed !== 'object') protoBad = true;
+      } catch (_) { protoBad = true; }
+    }
+    if (!protoBad && out && contract === 'P_CORRECT') {
+      if (!/(?:^|\n)T\s*[:\uff1a]/m.test(out) || !/(?:^|\n)X\s*[:\uff1a]/m.test(out)) protoBad = true;
+    }
+    if (protoBad) { protocolTagLeakCount++; reasons.push('protocol_tag_leak'); }
+
+    if (contract === 'P_PAGE' && src.length >= 16 && out.length > 0) {
+      const limit = maxExpansionFor(src, out);
+      if (out.length / src.length > limit) {
+        lengthBlowupCount++;
+        reasons.push('length_blowup');
+      }
+    }
+
+    if (reasons.length === 0) cleanSamples++;
+    else { wastedCostUsd += cost; flagged.push({ id, reasons }); }
+  }
+
+  const totalSamples = list.length;
+  const wastedCallCount = totalSamples - cleanSamples;
+  return {
+    totalSamples,
+    cleanSamples,
+    errorCount,
+    protocolTagLeakCount,
+    emptyOrTruncatedCount,
+    lengthBlowupCount,
+    wastedCallCount,
+    wastedCallRatioPct: totalSamples > 0 ? Math.round((wastedCallCount / totalSamples) * 1000) / 10 : 0,
+    wastedSpendRatioPct: totalCostUsd > 0 ? Math.round((wastedCostUsd / totalCostUsd) * 1000) / 10 : 0,
+    regressionFree: wastedCallCount === 0,
+    flagged,
+  };
+}
+
 module.exports = {
   DIMS,
   judgeSample,
@@ -369,4 +546,9 @@ module.exports = {
   auditJudgeBidirectional,
   aggregatePairwiseSwap,
   evaluateHarnessAblation,
+  DEEPSEEK_FLASH_RATES,
+  REQUIRED_HARNESS_FIELDS,
+  computeEffectiveCostPerCleanUnit,
+  validateHarnessSpec,
+  auditBehavioralRegressions,
 };

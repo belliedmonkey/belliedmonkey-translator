@@ -6,6 +6,7 @@ const { describe, test, ok, eq, deepEq } = require('./harness');
 const {
   DIMS, judgeSample, aggregateItem, aggregateRun, wilson, requiredSamples,
   sessionSnowballRisk, auditJudgeBidirectional, aggregatePairwiseSwap, evaluateHarnessAblation,
+  computeEffectiveCostPerCleanUnit, validateHarnessSpec, auditBehavioralRegressions,
 } = require('../docs/qa/checks/repro-aggregate.js');
 
 function verdict(failedDims) {
@@ -239,6 +240,71 @@ test('repro (BEL-530): evaluateHarnessAblation blocks HarnessTax and Pass^k regr
     { passPowK: 0.70, costUsd: 0.01 },
     { passPowK: 0.72, costUsd: 0.011 },
   ).verdict, 'park_marginal');
+});
+
+test('BEL-543: computeEffectiveCostPerCleanUnit accounts for cache-hit, Off-Peak/Peak, and wasted spend', () => {
+  const clean = computeEffectiveCostPerCleanUnit({
+    promptTokens: 20000,
+    cacheHitTokens: 17200,
+    completionTokens: 12000,
+    pricingWindow: 'off_peak',
+    totalAttempts: 36,
+    cleanPassedAttempts: 36,
+    totalSourceChars: 10000,
+  });
+  eq(clean.cacheHitRatePct, 86);
+  eq(clean.wastedSpendRatioPct, 0);
+  ok(clean.effectiveCostPer10kCleanCharsUsd > 0 && clean.effectiveCostPer10kCleanCharsUsd < 0.01);
+  ok(clean.cacheSavingsUsd > 0);
+
+  const wasted = computeEffectiveCostPerCleanUnit({
+    promptTokens: 20000,
+    cacheHitTokens: 0,
+    completionTokens: 12000,
+    pricingWindow: 'peak',
+    totalAttempts: 10,
+    cleanPassedAttempts: 7,
+    totalSourceChars: 10000,
+  });
+  eq(wasted.wastedSpendRatioPct, 30);
+  ok(wasted.effectiveCostPer10kCleanCharsUsd > wasted.rawCostUsd);
+});
+
+test('BEL-543: validateHarnessSpec requires full parallel harness constraints next to $/task', () => {
+  const good = validateHarnessSpec({
+    endpointHost: 'api.deepseek.com',
+    model: 'deepseek-flash',
+    stream: false,
+    maxTokens: 2000,
+    reasoningParams: { thinking: { type: 'disabled' } },
+    concurrency: 3,
+    retryBudget: 1,
+    pricingWindow: 'off_peak',
+  });
+  eq(good.pass, true);
+
+  const bad = validateHarnessSpec({ endpointHost: 'api.deepseek.com', maxTokens: -1, pricingWindow: 'invalid' });
+  eq(bad.pass, false);
+  ok(bad.missingFields.includes('reasoningParams'));
+  ok(bad.invalidFields.includes('maxTokens'));
+  ok(bad.invalidFields.includes('pricingWindow'));
+});
+
+test('BEL-543: auditBehavioralRegressions catches think leaks, broken JSON/T:X:, truncation, and blowups', () => {
+  const res = auditBehavioralRegressions([
+    { id: 'ok-page', contract: 'P_PAGE', sourceText: 'Rendered obsolete in 1906 by HMS Dreadnought.', outputText: '1906年因无畏号战列舰的出现而过时。', finishReason: 'stop', costUsd: 0.001 },
+    { id: 'think-leak', contract: 'P_PAGE', sourceText: 'Rendered obsolete in 1906.', outputText: '<think>hmm</think>1906年过时。', finishReason: 'stop', costUsd: 0.001 },
+    { id: 'starved', contract: 'P_PAGE', sourceText: 'Long paragraph text for test.', outputText: '截断...', finishReason: 'length', costUsd: 0.001 },
+    { id: 'bad-json', contract: 'P_SEG_PROMPT', sourceText: 'Hello world.', outputText: 'not-json', finishReason: 'stop', costUsd: 0.001 },
+    { id: 'bad-tx', contract: 'P_CORRECT', sourceText: 'Hello world.', outputText: 'Only one line without X', finishReason: 'stop', costUsd: 0.001 },
+    { id: 'blowup', contract: 'P_PAGE', sourceText: 'Audio never leaves your laptop.', outputText: 'Audio never leaves your laptop. '.repeat(6), finishReason: 'stop', costUsd: 0.001 },
+  ]);
+  eq(res.regressionFree, false);
+  eq(res.cleanSamples, 1);
+  eq(res.protocolTagLeakCount, 3);
+  eq(res.emptyOrTruncatedCount, 1);
+  eq(res.lengthBlowupCount, 1);
+  eq(res.wastedCallCount, 5);
 });
 
 });
