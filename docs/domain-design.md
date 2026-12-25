@@ -800,11 +800,17 @@ key carve-outs). Module consequences are in §6. Per-surface expectations are na
         & iCloud sync), deletable in one tap, and NEVER transmitted over any network. Privacy
         disclosure (`docs/release-checklist.md` §2) MUST ship in the same version.
     - **Audio Input & Mandatory `≥ 2.5–3.0 s` Window Guard:** consumes **Branch A Raw** 16 kHz
-      PCM (never GTCRN-enhanced audio). New speaker cluster creation and centroid updates MUST
-      enforce a hard **`≥ 2.5–3.0 s` active speech duration floor** (empirically required
-      because `1.5 s` fragments incur `70%` EN `vol38` over-splitting and `+0.80–0.94 pp` ZH EER
-      regression); shorter bursts `< 2.5 s` accumulate via rolling ring buffer or inherit the
-      active speaker without spawning new clusters.
+      PCM (never GTCRN-enhanced audio; empirically re-confirmed in `BEL-546` on Apple M2 Pro at
+      `N=36` real speakers across 6 languages / 1,260 imposter pairs per condition: routing
+      `CAM++ v2` to Branch B `GTCRN-2x v2 α=0.75` regressed `vol38_quiet` `self@0.45` recall
+      `88.9% → 72.2%` (`-16.7 pp`) and `EER` `5.28% → 5.99%`, regressed `pink_0db` / `pink_-3db`
+      stationary noise `EER` `5.40% → 8.33%` (`+2.93 pp`) and `5.56% → 11.11%` (`+5.55 pp`), and
+      degraded `vol58_pip` `same_cos` `0.6312 → 0.5967`, while yielding only `-0.16–0.28 pp` on
+      babble — overriding the quantized `N=6` pilot). New speaker cluster creation and centroid
+      updates MUST enforce a hard **`≥ 2.5–3.0 s` active speech duration floor** (empirically
+      required because `1.5 s` fragments incur `70%` EN `vol38` over-splitting and `+0.80–0.94 pp`
+      ZH EER regression); shorter bursts `< 2.5 s` accumulate via rolling ring buffer or inherit
+      the active speaker without spawning new clusters.
     - **Additive `stt-final` Contract & Collector Isolation:** `stt-final` MAY include optional
       session-scoped fields `speakerId?: string` (`"self" | "spk_1" | ...`, reset every session)
       and `speakerConf?: number` (`[0, 1]`). Omitted whenever disabled, uninstalled, memory-evicted,
