@@ -42,6 +42,7 @@ const DeviceModels = require(path.join(ROOT, 'app', 'device-models.config.js'));
 const AsrScore = require(path.join(ROOT, 'eval', 'baselines', 'asr', 'score.js'));
 const CodeSwitchScore = require(path.join(ROOT, 'eval', 'baselines', 'asr', 'codeswitch-score.js'));
 const EntityCheck = require(path.join(ROOT, 'docs', 'qa', 'checks', 'entity-check.js'));
+const TtsDualMetrics = require(path.join(ROOT, 'eval', 'bench', 'lib', 'tts-roundtrip-metrics.js'));
 const ModelTtsV1 = require(path.join(ROOT, 'eval', 'bench', 'runners', 'model-tts.js'));
 const MosKit = require(path.join(ROOT, 'eval', 'bench', 'runners', 'tts-mos-kit.js'));
 
@@ -446,6 +447,7 @@ function scoreRoundTrip(item, hypothesis) {
 
   const totalExpected = expectedNumbers.length + expectedEntities.length;
   const totalMatched = numMatched.length + entMatched.length;
+  const dualWer = lang === 'en' ? TtsDualMetrics.scoreTtsDualWer(item.text, hyp, { locale: 'en-US' }) : null;
 
   return {
     metric,
@@ -453,6 +455,14 @@ function scoreRoundTrip(item, hypothesis) {
     length,
     errorRate: Math.round(rate * 10000) / 10000,
     errorRatePct: Math.round(rate * 10000) / 100,
+    rawWerPct: dualWer ? dualWer.rawWer.ratePct : null,
+    semanticWerPct: dualWer ? dualWer.semanticWer.ratePct : null,
+    surfaceNoiseErrorsRemoved: dualWer ? dualWer.surfaceNoiseErrorsRemoved : null,
+    realDefects: dualWer ? dualWer.realDefects : [],
+    currencyIntact: dualWer ? dualWer.currencyIntact : null,
+    percentIntact: dualWer ? dualWer.percentIntact : null,
+    acronymDefects: dualWer ? dualWer.acronymDefects : [],
+    noiseOnlyDifference: dualWer ? dualWer.noiseOnlyDifference : null,
     hypothesis: hyp,
     numbersMatched: numMatched.length,
     numbersTotal: expectedNumbers.length,
