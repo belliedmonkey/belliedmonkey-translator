@@ -75,6 +75,9 @@
 | [Xing-Audio-DialectASR（星辰，~1.1B 粤语/方言 ASR）](xing-audio-dialectasr.md) | ASR · 普通话 + 10 大方言（重点粤语） | GPU（Colab T4 `4.49 GiB` VRAM，RTF `0.32–0.60`） | Apache-2.0（**禁抓** `CC BY-NC` URL 索引） | `watch` | 2026-12-23 |
 | [Chotu-TTS v0.3（KingNish，1.25 MB 英文流式 ONNX）](chotu-tts-v03.md) | TTS · 英文超微流式（扩展/旧机兜底，BEL-506） | 设备本机（ORT `1.28.2` `34.5 MiB`）/ 扩展 WASM | Apache-2.0（禁带 `uccharan` `CC BY-SA` 包） | `candidate` | 2026-12-23 |
 | [Pokka 1.0 & Pokka Mini（bgub，137 MiB 15 语纯 Rust TTS）](pokka-tts.md) | TTS · 15/25 语端侧流式主力（BEL-503 / BEL-505 / BEL-520） | 设备本机（纯 Rust XCFramework `1.0.5` CPU，零 Metal）/ WASM | Apache-2.0（无 Mimi 禁克隆，国区 0 禁词） | `candidate` | 2026-12-24 |
+| [Darian Clear（AustinAWay，756K MIT 纯 C++17 / 0.91 MiB WASM）](darian-clear-tts.md) | TTS · 英文超微流式（扩展不引模型·仅留 App 极低内存储备，BEL-551） | 原生 App（arm64 `2.13 MiB`；WASM `0.914 MiB` 仅留档不进扩展） | MIT + CMUdict（零 `espeak`、零 ORT） | `parked` | 2026-12-25 |
+| [nano-edge-tts-standalone v2.4（drmhse，3.27M 英文 ONNX）](nano-edge-tts-v24.md) | TTS · 英文高自然度可选包（BEL-551） | 设备本机（ORT `1.28.2` 分块 `64–73 MiB`） | Apache-2.0（**禁带 `espeak-*.tsv.gz`**，改接 `uccharan`） | `candidate` | 2026-12-25 |
+| [erogol Small CPU TTS 47 榜参考锚点（9 款，BEL-551）](tts-erogol-cpu-bench-anchors.md) | TTS · 外部纯 CPU 基准参照（`benchmark-reference-only`） | `x86_64-avx2-fma` 外部榜（不随包） | GPL-3.0 / PolyForm-NC / CC-BY-NC / Apache-2.0（分列） | `rejected` | 2026-12-25 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 
