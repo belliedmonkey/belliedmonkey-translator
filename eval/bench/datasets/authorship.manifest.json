@@ -102,7 +102,7 @@
       },
       "productionAdmissionAllowed": false,
       "qualityPass": false,
-      "notes": "Explicitly flagged by BEL-550: BEL-549 L1.2 ran 24 noteSentences with humanAuditCount=0; cannot claim qualityPass=true or production admission until human anchor criteria are locked."
+      "notes": "Explicitly flagged by BEL-550: 10 LearnNotes preference criteria signed off on 2026-12-25 in docs/qa/experiments/bel550-rewrite-delta-20261225/human-anchor-sheet-20.md (draft-derived-human-approved), while historical BEL-549 L1.2 model outputs remain humanAuditCount=0; dataset stays ai_synthetic_unreviewed until full output audit."
     },
     {
       "datasetFile": "eval/bench/datasets/model-asr-public-v1.json",

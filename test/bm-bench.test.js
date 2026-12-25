@@ -299,9 +299,12 @@ describe('BEL-550 — dataset authorship provenance gate & instruction rewrite-d
     eq(manifest.freeCredit ?? manifest.costUsd.freeCredit, 0);
     ok(manifest.costUsd.total <= 0.10, `BEL-550 spend must stay <= $0.10, got ${manifest.costUsd.total}`);
     eq(manifest.semanticHumanReview, 0);
+    eq(manifest.anchorSheetReview.reviewed, 20);
+    eq(manifest.anchorSheetReview.total, 20);
+    eq(manifest.anchorSheetReview.provenance, 'draft-derived-human-approved');
 
     const anchor = fs.readFileSync(path.join(expDir, 'human-anchor-sheet-20.md'), 'utf8');
-    ok(anchor.includes('semanticHumanReview = 0') && anchor.includes('`0` / 20'), 'anchor sheet must honestly keep semanticHumanReview = 0');
+    ok(anchor.includes('`20` / 20') && anchor.includes('draft-derived-human-approved'), 'anchor sheet must record signed-off 20/20 draft-derived-human-approved status');
     const anchorRows = (anchor.match(/^\|\s*\d+\s*\|\s*`(note-|ff-)/gm) || []).length;
     eq(anchorRows, 20, `expected 20 human anchor rows (10 BEL-549 + 10 BEL-548), got ${anchorRows}`);
 

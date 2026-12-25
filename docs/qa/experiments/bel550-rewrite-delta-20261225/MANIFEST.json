@@ -6,6 +6,13 @@
   "provenance": "self-measured",
   "humanGoldProvenance": "draft-derived-human-approved",
   "semanticHumanReview": 0,
+  "anchorSheetReview": {
+    "reviewed": 20,
+    "total": 20,
+    "provenance": "draft-derived-human-approved",
+    "signedOffBy": "owner",
+    "signedOffOn": "2026-12-25"
+  },
   "qualityPass": false,
   "model": "deepseek-flash",
   "sourceDataset": "docs/qa/experiments/bm-bench-m2-mt-pareto-20261216/human-audit-worksheet.md",

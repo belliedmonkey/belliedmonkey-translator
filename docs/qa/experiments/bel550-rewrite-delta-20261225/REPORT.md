@@ -3,7 +3,7 @@
 - **实验 ID**：`bel550-rewrite-delta-20261225`
 - **日期**：2026-12-25
 - **关联议题**：`BEL-550`
-- **来源口径（Provenance）**：全部新测数字为 **`self-measured`**（2026-12-25）；20 条参考锚点标签取自 `bm-bench-m2-mt-pareto-20261216/human-audit.csv`（**`draft-derived-human-approved`**，非独立双盲从零手写）；20 条新增人工偏好锚点表（`human-anchor-sheet-20.md`）诚实保持 **`semanticHumanReview = 0`**（待确认）。
+- **来源口径（Provenance）**：全部新测数字为 **`self-measured`**（2026-12-25）；20 条参考锚点标签取自 `bm-bench-m2-mt-pareto-20261216/human-audit.csv`（**`draft-derived-human-approved`**）；本轮 120 次改写对照判决保持 **`semanticHumanReview = 0`**，配套 20 条人工偏好锚点表（`human-anchor-sheet-20.md`）已于 `2026-12-25` 获创始人全量签收（**`20 / 20` · `draft-derived-human-approved`**）。
 - **经费台账**：DeepSeek BYOK（`deepseek-flash`，`thinking: { type: "disabled" }`）保守峰价估算 **`$0.035535`**（硬顶 `≤ $0.10`）；免费额度消耗 **`$0.00`**；`reasoningTokens = 0`。
 
 > **核心结论**：在**同一模型（`deepseek-flash`）、同一 20 条冻结 M2 样本（10 PASS / 10 FAIL）、`N = 3` 轮交错对照（120/120 有效判决，0 解析错误）**下，AI 初拟冗长反复强调/隐性引导版裁判提示（`ai_verbose_leading`）相比人工去提示精简直给版 Eval Spec（`human_concise_spec` = `unified-v1`）**将通过率虚高了 `+23.33 pp`**（`ΔpassRate = concise − verbose = −23.33 pp`，`|Δ| = 23.33 pp ≥ 5 pp` 门限），判定 **`leaky_leading_instruction`**。去引导瘦身后，`human_fail` 缺陷召回率（TPR）从 **`20.0% (2/10)` 跃升至 `70.0% (7/10)`（`+50.0 pp`）**，与人工核准标签一致率从 **`60.0% → 85.0%`（`+25.0 pp`）**，且 **`human_pass` 误杀率（FPR）保持 `0.0% (0/10)`**，3 轮跨轮方差归零（`SE = 0.00 pp`）。
@@ -71,5 +71,5 @@
 
 1. **非 strawman 但属显式宽容引导**：`ai_verbose_leading` 模拟的是常见 AI 初拟的“好心务实型”裁判提示（含避免吹毛求疵与聚焦重大错误的软引导），本轮证实的是**此类软引导足以使缺陷召回暴跌 50 pp**；未单独测试“冗长但严苛型”提示词。
 2. **单一裁判模型**：本轮只测 `deepseek-flash`（硬顶 `≤ $0.10`）；后续若将 `human_concise_spec` 迁移至其它裁判模型（如零输出裁判评估），需按 `evaluateInstructionRewriteDelta` 重测。
-3. **锚点待人签收**：[`human-anchor-sheet-20.md`](human-anchor-sheet-20.md) 收录了 10 条 `BEL-549` `LearnNotes` 语块 + 10 条 `BEL-548` 假朋友词种子，当前 **`semanticHumanReview = 0`**，待创始人 15 分钟确认后方可把新集标为 `human_locked_ai_expanded`。
+3. **锚点已签收锁定**：[`human-anchor-sheet-20.md`](human-anchor-sheet-20.md) 收录的 10 条 `BEL-549` `LearnNotes` 语块 + 10 条 `BEL-548` 假朋友词种子已于 `2026-12-25` 获创始人签收（`20 / 20` · `draft-derived-human-approved`），可直接作为 `BEL-548` 新建回归集的 `human_locked_ai_expanded` 锁定标准；既有 `learn-public-v1.json` 仍诚实保持 `ai_synthetic_unreviewed` 直至其模型输出单独抽审。
 4. **公仓 `authorship` 门禁已生效**：全部 15 份数据集已通过 [`eval/bench/datasets/authorship.manifest.json`](../../../../eval/bench/datasets/authorship.manifest.json) 钉死 SHA-256 与作者等级（保持既有冻结档案 `SHA256SUMS` 字节零改动），`npm run bench:validate` 已机械拦截 `ai_synthetic_unreviewed` 误标 `qualityPass=true` 或生产准入。
