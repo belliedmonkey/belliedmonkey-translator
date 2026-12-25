@@ -83,14 +83,14 @@
 
 | 轴 | 模型 | 依据 | 为什么 |
 |---|---|---|---|
-| default | `deepseek-v4-flash` | default | 注册表的 defaultModel，也是全仓验证基线。关思考后思考 0。2026-12-16 BM-Bench M2 实测：**网页段落 P_PAGE 98.1%（并列第一）**、**流式分句 P_SEG 100.0%（第一）**、**P50 979ms（全场最快）**、`entity-check` 失败率 2.8%、`威廉一世` 忠实度 3/3，约 $0.0045/万字；但对重度错字 ASR 纠错 `P_CORRECT` 偏弱（25.0%）。 |
+| default | `deepseek-flash` | default | 注册表的 defaultModel（2026-12-25 BEL-536 按现网 GET /v1/models 升级为官方规范名 `deepseek-flash`，旧名 `deepseek-v4-flash` 由上游路由至同一底座；现网实测原生支持 `image_url` 识图 136ms、关思考后思考 0）。2026-12-16 BM-Bench M2 实测：**网页段落 P_PAGE 98.1%（并列第一）**、**流式分句 P_SEG 100.0%（第一）**、**P50 979ms（全场最快）**、`entity-check` 失败率 2.8%、`威廉一世` 忠实度 3/3，约 $0.0045/万字；但对重度错字 ASR 纠错 `P_CORRECT` 偏弱（25.0%）。 |
 | fast | `deepseek-v4-flash` | latency | **对话·实时听译的「修正 + 翻译」一次调用（T:/X: 两行契约，不是 870 字正文）**上量的：Mac p50 112 / p90 180 ms，标签合规 100%，本机转写修正后 zh CER 12.7% → 6.2%（有声书）、17.8% → 10.0%（对话），en WER 2.7% → 1.9% —— 2026-09-12 横扫 16 个候选里**最快也最准**。真机（iPhone 14 Pro，家用 Wi-Fi 无代理）同一调用 p50 811–941 ms，仍是手机上能连到的候选里最快的：dashscope qwen3.8-flash 960、qwen-plus 1125、OpenRouter mistral-small 1215、豆包 1842、glm-4-flash 2732 ms；OpenRouter 的 gemini-3.1-flash-lite / gpt-5-nano 对手机答 403「not available in your region」，Gemini / OpenAI 直连从手机根本连不上。专用翻译模型 qwen-mt-turbo 从手机 312 ms，但它做不了修正（不收 system 消息），只能当并行的临时译文腿。 |
 
 **句子解析 / AI 题包（notesProvider / notesModel）**
 
 | 轴 | 模型 | 依据 | 为什么 |
 |---|---|---|---|
-| default | `deepseek-v4-flash` | default | 注册表的 defaultModel，也是 2026-12-16 BM-Learn L1.2（`bm-bench-l1-learn-20261216`，6 模型 × 24 条 EN/JA/ZH 冻结句 = 144 实测卡，`humanAuditCount=0`）实测**速度 / 成本 / 扎根率综合帕累托最优**：P50 **1,682ms**（P90 2,644ms，比 `qwen-plus` 快 **3.95×**）、按公开目录价约 **$0.164/千卡**、严格原文扎根卡率 **75.0%（18/24）** / 词条率 **93.8%（198/211）**、JSON 首通率 100%、Safari `und` 错边 0/6（全场 0/36）、思考 0。国际版与中国版均可通过独立配置 `notesProvider = deepseek` 选用。 |
+| default | `deepseek-flash` | default | 注册表的 defaultModel（2026-12-25 BEL-536 同步官方规范名 `deepseek-flash`），也是 2026-12-16 BM-Learn L1.2（`bm-bench-l1-learn-20261216`，6 模型 × 24 条 EN/JA/ZH 冻结句 = 144 实测卡，`humanAuditCount=0`）实测**速度 / 成本 / 扎根率综合帕累托最优**：P50 **1,682ms**（P90 2,644ms，比 `qwen-plus` 快 **3.95×**）、按公开目录价约 **$0.164/千卡**、严格原文扎根卡率 **75.0%（18/24）** / 词条率 **93.8%（198/211）**、JSON 首通率 100%、Safari `und` 错边 0/6（全场 0/36）、思考 0。国际版与中国版均可通过独立配置 `notesProvider = deepseek` 选用。 |
 | fast | `deepseek-v4-flash` | latency | 2026-12-16 BM-Learn L1.2（`bm-bench-l1-learn-20261216`）实测全场最快句子解析 P50：**1,682ms**（P90 2,644ms，比 `qwen3.8-flash` 的 2,701ms 快 1.61×、比 `qwen3.8-max` 的 5,314ms 快 3.16×、比 `qwen-plus` 的 6,637ms 快 **3.95×**），JSON 首通率 100%、思考 0、严格原文扎根卡率 75.0%（18/24）/ 词条率 93.8%（198/211）、约 $0.164/千卡。 |
 
 ## 质量实测状态与我们**尚未**测过的
@@ -102,7 +102,7 @@
 
 ## 实测台账（全部）
 
-共 79 行。结局的含义见 `build/perf-ledger.config.js` 的文件头。
+共 81 行。结局的含义见 `build/perf-ledger.config.js` 的文件头。
 
 ### `api.openai.com`
 
@@ -119,6 +119,8 @@
 
 | 模型 | 日期 | 结局 | 数字 | 采纳的参数 | 说明 |
 |---|---|---|---|---|---|
+| `deepseek-flash` | 2026-12-25 | ✅ 采纳 | 基线 112ms · 思考 607tok · 降档后 165ms | `{"thinking":{"type":"disabled"}}` | **注册表新默认模型**（DeepSeek V4.1 Flash 1214 官方规范名）。不关思考默认每段思考 341–879 tok；沿用 host 通行行 thinking:{type:"disabled"} 后思考归零，并通过 deepseek-chat 安全性检查与原生 image_url 识图实测（136 ms）。 |
+| `deepseek-chat` | 2026-12-25 | ✅ 采纳 | 基线 139ms · 思考 0tok · 降档后 123ms | `{"thinking":{"type":"disabled"}}` | 旧别名安全性检查：本身默认不思考，带上 api.deepseek.com 通行行 thinking:{type:"disabled"} 照常 200 且思考 0。 |
 | `deepseek-v4-flash` | 2026-08-20 | ✅ 采纳 | 基线 3549ms · 思考 278tok · 降档后 1126ms | `{"thinking":{"type":"disabled"}}` | **注册表默认模型**，也是我们的验证基线 —— 它一直在为每个段落思考。关掉快 3.2 倍 |
 | `deepseek-reasoner` | 2026-08-20 | ✅ 采纳 | 基线 3506ms · 思考 226tok · 降档后 1296ms | `{"thinking":{"type":"disabled"}}` | 同 host 通行；reasoning_effort 在这里无效，只有 thinking 开关有用 |
 

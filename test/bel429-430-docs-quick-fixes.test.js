@@ -431,14 +431,14 @@ describe('PROD-D2-01 (P1) — HandoffCore.assembleLines two-column gutter split'
 describe('PROD-D2-02 (P1) — EngineState.visionOf model-level support & China DashScope qwen', () => {
   const PROVIDERS = require(path.join(ROOT, 'build', 'providers.config.js'));
 
-  test('build/providers.config.js enables vision on China DashScope qwen while keeping deepseek & China grant false', () => {
+  test('build/providers.config.js enables vision on China DashScope qwen & DeepSeek while keeping China grant false', () => {
     const pick = (v, flavor) => (v && typeof v === 'object' && !Array.isArray(v)) ? v[flavor] : v;
     const qwen = PROVIDERS.find((p) => p.id === 'qwen');
     const ds = PROVIDERS.find((p) => p.id === 'deepseek');
     const grant = PROVIDERS.find((p) => p.id === 'grant');
     ok(qwen && qwen.flavors.includes('china'), 'qwen must ship in China flavor');
     eq(pick(qwen.vision, 'china'), true, 'qwen (DashScope) must declare vision:true so China users are not blocked');
-    eq(pick(ds.vision, 'china'), false, 'deepseek remains vision:false');
+    eq(pick(ds.vision, 'china'), true, 'deepseek (deepseek-flash) declares vision:true after BEL-536 2026-12-25 live vision probe');
     eq(pick(grant.vision, 'china'), false, 'China grant (free credit) must remain vision:false');
     eq(pick(grant.vision, 'global'), true, 'Global grant enables vision (BEL-442 W4b)');
     const chinaVisionCount = PROVIDERS.filter((p) => p.flavors.includes('china') && pick(p.vision, 'china') === true).length;
@@ -461,7 +461,7 @@ describe('PROD-D2-02 (P1) — EngineState.visionOf model-level support & China D
 
     // 1-arg backward compat
     eq(ES.visionOf('qwen'), true);
-    eq(ES.visionOf('deepseek'), false);
+    eq(ES.visionOf('deepseek'), true);
     eq(ES.visionOf('glm'), false);
     eq(ES.visionOf('custom_chat'), null);
     eq(ES.visionOf('grant'), false);
@@ -474,7 +474,7 @@ describe('PROD-D2-02 (P1) — EngineState.visionOf model-level support & China D
     eq(ES.visionOf('glm', 'glm-4.5v'), true);
     eq(ES.visionOf('glm', 'glm-4-flash'), false);
     eq(ES.visionOf('kimi', 'moonshot-v1-8k-vision-preview'), true);
-    eq(ES.visionOf('deepseek', 'deepseek-v4-flash'), false);
+    eq(ES.visionOf('deepseek', 'deepseek-flash'), true);
     eq(ES.visionOf('custom_chat', 'doubao-1.5-vision-pro'), true);
 
     // Hard policy & format guards

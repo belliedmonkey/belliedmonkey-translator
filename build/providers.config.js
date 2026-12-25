@@ -80,11 +80,15 @@ const LIST = [
     oneClick: false,   // 1.23.4：一键卡只留 QwenCloud 这一条自助路（同 host 三档全藏）
   },
   {
+    // 2026-12-25（BEL-536）现网实测（api.deepseek.com）：GET /v1/models 当前仅列
+    // deepseek-flash 与 deepseek-v4-pro（旧名 deepseek-v4-flash / deepseek-chat 均回落至
+    // deepseek-flash）；实测原生支持 chat-compat image_url 多模态识图（136ms / 200 / 思考 0），
+    // 默认思考 341–879 tok，由 model-params 通行行 thinking:{type:'disabled'} 归零。
     id: 'deepseek', type: 'chat-compat', flavors: ['global', 'china'],
-    vision: false,
+    vision: true,
     needsKey: true, supportsBaseUrl: true, supportsModel: true,
     defaultEndpoint: 'https://api.deepseek.com/v1/chat/completions', placeholder: null,
-    defaultModel: 'deepseek-v4-flash', label: 'DeepSeek', hintKey: 'hint_deepseek',
+    defaultModel: 'deepseek-flash', label: 'DeepSeek', hintKey: 'hint_deepseek',
   },
   {
     id: 'glm', type: 'chat-compat', flavors: ['global', 'china'],

@@ -119,10 +119,10 @@ describe('TranslationAPI — guards & Google', () => {
 // ─────────────────────────────────────────────────────────────────────────
 describe('TranslationAPI — OpenAI-compatible providers', () => {
   // URLs/models mirror the global-flavor registry (build/providers.config.js):
-  // GLM's global endpoint is Z.ai; DeepSeek's default model is deepseek-v4-flash.
+  // GLM's global endpoint is Z.ai; DeepSeek's default model is deepseek-flash.
   const cases = [
     { provider: 'openai',   url: 'https://api.openai.com/v1/chat/completions',            model: 'gpt-4o-mini' },
-    { provider: 'deepseek', url: 'https://api.deepseek.com/v1/chat/completions',          model: 'deepseek-v4-flash' },
+    { provider: 'deepseek', url: 'https://api.deepseek.com/v1/chat/completions',          model: 'deepseek-flash' },
     { provider: 'glm',      url: 'https://api.z.ai/api/paas/v4/chat/completions',         model: 'glm-4-flash' },
   ];
   for (const c of cases) {

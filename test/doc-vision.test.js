@@ -50,7 +50,7 @@ describe('生成物：vision 只在注册表写了时才发射；国际版额度
     const window = {};
     loadModule([path.relative(path.join(__dirname, '..', 'extension'), f)], { window });
     const by = Object.fromEntries(window.MT_PROVIDERS.map((p) => [p.id, p]));
-    eq(by.openai.vision, true); eq(by.openrouter.vision, true); eq(by.deepseek.vision, false);
+    eq(by.openai.vision, true); eq(by.openrouter.vision, true); eq(by.deepseek.vision, true, 'deepseek-flash 原生支持 image_url 识图（BEL-536 2026-12-25 实测 136ms）');
     ok(!('vision' in by.custom_chat), 'custom_chat 缺省 = 未知，不发键');
     if (by.grant) eq(by.grant.vision, true, '国际版免费额度支持识图（BEL-442 W4b）');
   });

@@ -32,7 +32,7 @@ describe('BEL-406 Item 4 — Independent AI Sentence-Notes Recommendations & Chi
 
     const dsDef = find('deepseek', 'default');
     ok(dsDef, 'missing deepseek/notes/default');
-    eq(dsDef.model, 'deepseek-v4-flash');
+    eq(dsDef.model, 'deepseek-flash');
     eq(dsDef.basis, 'default');
     ok(dsDef.why.includes('1,682') && dsDef.why.includes('$0.164') && dsDef.why.includes('75.0%') && dsDef.why.includes('93.8%'));
 

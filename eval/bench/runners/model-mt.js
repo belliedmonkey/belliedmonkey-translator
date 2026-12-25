@@ -55,7 +55,8 @@ const LIST_PRICE_PER_M = {
   'qwen-mt-flash': { in: 0.10, out: 0.30, note: 'DashScope CN qwen-mt-flash reference rate (replaced qwen-mt-turbo in BEL-386)' },
   'qwen-mt-lite': { in: 0.05, out: 0.15, note: 'DashScope CN qwen-mt-lite reference rate' },
   'qwen-mt-plus': { in: 0.30, out: 0.90, note: 'DashScope CN qwen-mt-plus reference rate' },
-  'deepseek-v4-flash': { in: 0.28, out: 0.42, note: 'DeepSeek direct API reference rate' },
+  'deepseek-flash': { in: 0.15, out: 0.60, cacheHit: 0.003, peakIn: 0.30, peakOut: 1.20, peakCacheHit: 0.006, note: 'DeepSeek V4.1 Flash (1214) official Off-Peak rate (14:00-22:00 UTC + weekends/CN holidays; Peak 2x)' },
+  'deepseek-v4-flash': { in: 0.28, out: 0.42, note: 'DeepSeek direct API legacy alias reference rate (routes to deepseek-flash)' },
   'glm-4.6': { in: 0.50, out: 2.00, note: 'Zhipu / Z.ai glm-4.6 reference rate' },
   'kimi-k2.6': { in: 0.60, out: 2.50, note: 'Moonshot AI kimi-k2.6 reference rate' },
   'gpt-5-mini': { in: 0.25, out: 2.00, note: 'OpenAI direct API public list price' },
@@ -133,6 +134,19 @@ const CANDIDATES = [
     model: 'qwen-mt-flash',
     keySlot: 'key_chat_qwen_mt_china',
     contracts: ['P_PAGE'], // translate-compat rejects system role; cannot run P_CORRECT / P_SEG_PROMPT
+  },
+  {
+    id: 'deepseek-flash',
+    label: 'deepseek-flash (DeepSeek V4.1 Flash 1214)',
+    provider: 'deepseek',
+    platform: 'deepseek',
+    role: 'byok-fast-default-vision',
+    flavor: 'both',
+    format: 'chat-compat',
+    url: 'https://api.deepseek.com/v1/chat/completions',
+    model: 'deepseek-flash',
+    keySlot: 'key_chat_deepseek',
+    contracts: ['P_PAGE', 'P_CORRECT', 'P_SEG_PROMPT'],
   },
   {
     id: 'deepseek-v4-flash',
@@ -1454,8 +1468,49 @@ async function main() {
   process.exit(1);
 }
 
+// BEL-536: Fireworks Specialized Intelligence Index (Dec 2026) third-party reference anchors.
+// Decoupled from GPL-3.0 client shipping: all rankable models are recorded with explicit provenance & license tags.
+const SII_202612_REFERENCE_ANCHORS = Object.freeze([
+  {
+    id: 'deepseek-v4.1-flash-1214',
+    name: 'DeepSeek V4.1 Flash (1214 / deepseek-flash)',
+    provenance: 'third-party (Fireworks SII Dec 2026)',
+    licenseStatus: 'shippable-api · MIT weights + Commercial API (global & China direct)',
+    highlights: 'DeepSWE #1 (80.0%, $0.16/task vs $6.98), PWNBench #3 overall/#1 open ($5.28 vs $300.89), native vision, Off-Peak $0.15/$0.003/$0.60 per 1M',
+  },
+  {
+    id: 'inkling-2-small',
+    name: 'Inkling 2 Small (Thinking Machines Lab, 594B/18B active)',
+    provenance: 'third-party (Fireworks SII Dec 2026)',
+    licenseStatus: 'shippable-api-ref · Apache-2.0 open weights + Commercial API (server-scale, not bundled)',
+    highlights: 'APEX Corporate Law #1, VulnTriageBench #1, DeepSWE pass@3 #2/19; caveat: 55/384 timeouts without hard stop guard',
+  },
+  {
+    id: 'muse-spark-open',
+    name: 'Muse Spark Open (Meta, 816B/42B active)',
+    provenance: 'third-party (Fireworks SII Dec 2026)',
+    licenseStatus: 'benchmark-reference-only · Custom Muse Model License (GPL-3.0 incompatible, never bundled)',
+    highlights: 'LiveQA #1, Big Finance #4 (within 1.4 pp of #1 at 64% lower cost)',
+  },
+  {
+    id: 'kimi-k3.1-pro',
+    name: 'Kimi K3.1 Pro (Moonshot AI)',
+    provenance: 'third-party (Fireworks SII Dec 2026)',
+    licenseStatus: 'benchmark-reference-only · Custom Kimi K3.1-Pro License (API BYOK ref only, never bundled)',
+    highlights: 'tau3-Banking #1, CorporateBench #4, Senior-SWE engineering quality gate 47% vs DeepSeek 37%',
+  },
+  {
+    id: 'minimax-m4',
+    name: 'MiniMax M4 (MiniMax)',
+    provenance: 'third-party (Fireworks SII Dec 2026)',
+    licenseStatus: 'benchmark-reference-only · Proprietary API (API BYOK ref only, requires <think> stripping)',
+    highlights: 'Harvey Contracts #2 (13.3% vs DeepSeek 3.7%), WARC-Bench #5, CorporateBench #6',
+  },
+]);
+
 module.exports = {
   CANDIDATES,
+  SII_202612_REFERENCE_ANCHORS,
   JUDGE_MODELS,
   LIST_PRICE_PER_M,
   paramsFor,
