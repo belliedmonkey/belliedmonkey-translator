@@ -158,4 +158,119 @@ test('entity-check: empty inputs do not throw', () => {
   eq(checkPair({ source: '', translation: '' }).status, 'ok');
   deepEq(extractNumbers(null), []);
 });
+
+test('entity-check: cnNumber extended magnitudes and decimals (BEL-540)', () => {
+  eq(cnNumber('一百万'), 1000000);
+  eq(cnNumber('一亿五千万'), 150000000);
+  eq(cnNumber('一万亿'), 1e12);
+  eq(cnNumber('十二点五'), 12.5);
+  eq(cnNumber('零点五'), 0.5);
+  eq(cnNumber('三万五千'), 35000);
+  eq(cnNumber('万'), null);
+  eq(cnNumber('亿'), null);
+});
+
+test('entity-check: BLE bidirectional sensitivity suite — positives (anti-FN) & negatives (anti-FP) (BEL-540)', () => {
+  // Positive equivalent pairs (EN->ZH & ZH->EN): must ALL pass (0 FN).
+  const positives = [
+    ['$1,000,000', '100万美元'],
+    ['$420,000', '42万美元'],
+    ['100,000', '10万'],
+    ['1.5 billion', '15亿'],
+    ['2.5 million', '250万'],
+    ['50%', '百分之五十'],
+    ['100万', '1 million'],
+    ['100万', '1,000,000'],
+    ['1.5亿', '150 million'],
+    ['1.5亿', '150,000,000'],
+    ['3.2 billion', '32亿'],
+    ['32亿', '3.2 billion'],
+    ['$2.5 million', '250万美元'],
+    ['250万美元', '$2.5 million'],
+    ['10万', '100,000'],
+    ['10万', 'one hundred thousand'],
+    ['一百万', '1,000,000'],
+    ['一百万', 'a million'],
+    ['一亿五千万', '150 million'],
+    ['1亿5千万', '150 million'],
+    ['2亿3000万', '230 million'],
+    ['1万2千5百', '12,500'],
+    ['三万五千', '35,000'],
+    ['1.5 trillion', '1.5万亿'],
+    ['1.5万亿', '1.5 trillion'],
+    ['10 billion', '100亿'],
+    ['1,500', '1.5 thousand'],
+    ['1.5 thousand', '1,500'],
+    ['2千', '2,000'],
+    ['2百', '200'],
+    ['12.5%', '百分之十二点五'],
+    ['百分之十二点五', '12.5%'],
+    ['0.5%', '百分之零点五'],
+    ['100%', '百分之一百'],
+    ['100%', 'one hundred percent'],
+    ['50%', '50 percent'],
+    ['50%', 'fifty percent'],
+    ['50%', '50％'],
+    ['10–20%', '10%至20%'],
+    ['10–20%', '百分之十到二十'],
+    ['two and a half million', '250万'],
+    ['一点五亿', '150 million'],
+    ['1,500 million', '15亿'],
+    ['2025年，公司营收1.5亿美元（增长50%）', 'In 2025, revenue reached 150 million USD (up fifty percent).'],
+    ['威廉一世', 'William I'],
+  ];
+
+  for (const [source, translation] of positives) {
+    const r = checkPair({ source, translation });
+    eq(r.status, 'ok', `FN positive failed: ${source} -> ${translation} (missing=${r.missingNumbers.join(',')})`);
+    deepEq(r.missingNumbers, []);
+  }
+
+  // Negative single-point corruptions (EN->ZH & ZH->EN): must ALL fail (0 FP).
+  const negatives = [
+    ['$420,000', '4.2万美元'],
+    ['$420,000', '420万美元'],
+    ['$420,000', '0美元'],
+    ['$420,000', '金额变为0'],
+    ['$1,000,000', '10万美元'],
+    ['$1,000,000', '1000万美元'],
+    ['100,000', '1万'],
+    ['100,000', '100万'],
+    ['1.5 billion', '1.5亿'],
+    ['1.5 billion', '150亿'],
+    ['2.5 million', '25万'],
+    ['2.5 million', '2500万'],
+    ['2.5 million', '2.5'],
+    ['1.5 billion', '1.5'],
+    ['100万', '100 thousand'],
+    ['100万', '1 billion'],
+    ['100万', '0万'],
+    ['1.5亿', '15 million'],
+    ['1.5亿', '1.5 billion'],
+    ['1.5万亿', '1.5 billion'],
+    ['50%', '百分之五'],
+    ['50%', '5%'],
+    ['50%', '50倍'],
+    ['50%', '50'],
+    ['10–20%', '10%至30%'],
+    ['10^-12', '10^12'],
+    ['目前实验已证实精度在 10⁻¹² 以内。', '实验已将精度证实至 10的12次方。'],
+    ['威廉一世', 'William III'],
+    ['King William I founded a dynasty.', '威廉三世建立了一个王朝。'],
+  ];
+
+  for (const [source, translation] of negatives) {
+    const r = checkPair({ source, translation });
+    eq(r.status, 'fail', `FP negative missed: ${source} -> ${translation} (status=${r.status})`);
+    ok(r.missingNumbers.length > 0, `expected missingNumbers for: ${source} -> ${translation}`);
+  }
+
+  // Idioms, fractions, and boundary guards.
+  for (const nonNum of ['千万别迟到', '万一出错了', '百般刁难', '十分感谢', '千方百计', '一千万分之一', '一百万分之一']) {
+    deepEq(nums(nonNum), [], `non-numeric phrase should yield []: ${nonNum}`);
+  }
+  deepEq(nums('100万200万'), ['1000000', '2000000']);
+  deepEq(nums('10–20%'), ['10%', '20%']);
+  deepEq(nums('10−12.'), ['10^-12']);
+});
 });

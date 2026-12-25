@@ -22,16 +22,21 @@
 const MEASURES = [
   '个', '名', '位', '条', '次', '倍', '年', '月', '日', '天', '小时', '分钟', '秒',
   '米', '公里', '英寸', '英尺', '州', '种', '份', '张', '块', '页', '章', '人', '岁',
-  '美元', '元', '度', '成', '万', '亿',
+  '美元', '元', '度', '成',
 ];
 
-const EN_ONES = {
+const EN_SMALL = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
   ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
   seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
-  sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000, million: 1e6,
-  billion: 1e9, dozen: 12,
+  sixty: 60, seventy: 70, eighty: 80, ninety: 90,
 };
+
+const EN_SCALE = {
+  hundred: 100, thousand: 1000, million: 1e6, billion: 1e9, trillion: 1e12,
+};
+
+const EN_ONES = Object.assign({}, EN_SMALL, EN_SCALE, { dozen: 12 });
 
 const EN_EXP_WORDS = {
   one: 1, first: 1, two: 2, second: 2, three: 3, third: 3, four: 4, fourth: 4,
@@ -59,23 +64,296 @@ function parseEnExponent(raw) {
 }
 
 const CN_DIGIT = { 零: 0, 〇: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+const CN_UNIT = { 十: 10, 百: 100, 千: 1000, 万: 1e4, 亿: 1e8 };
 
 const STOP_CAP = new Set(('The A An In It Its This That These Those He She They We I His Her Their Our Your My As At On For With But And Or If When While Although Because During After Before From To Of By Not No All Some Many Most Other Such Then There Here What Who Which How Why').split(' '));
 
-function round(v) { return Math.round(v * 1e6) / 1e6; }
+function round(v) {
+  if (Math.abs(v) >= 1e9) return Math.round(v);
+  return Math.round(v * 1e6) / 1e6;
+}
 
-// Chinese numerals: 十 / 十三 / 二十四 / 一百零五 / 两千.
+function cnScaleMultiplier(units) {
+  let mult = 1;
+  for (const ch of units) {
+    if (!(ch in CN_UNIT)) return null;
+    mult *= CN_UNIT[ch];
+  }
+  return mult;
+}
+
+// Chinese numerals: 十 / 十三 / 二十四 / 一百零五 / 两千 / 一百万 / 一亿五千万 / 一万亿 / 十二点五.
 function cnNumber(s) {
-  let total = 0, section = 0, digit = 0, seen = false;
+  if (typeof s !== 'string' || !s) return null;
+  if (s.includes('点')) {
+    const m = /^([零〇一二两三四五六七八九十百千万亿]+)点([零〇一二两三四五六七八九]+)$/.exec(s);
+    if (!m) return null;
+    const intVal = cnNumber(m[1]);
+    if (intVal == null) return null;
+    let fracStr = '';
+    for (const ch of m[2]) fracStr += String(CN_DIGIT[ch]);
+    return round(intVal + Number('0.' + fracStr));
+  }
+  let grandTotal = 0, total = 0, section = 0, digit = 0, seen = false;
   for (const ch of s) {
     if (ch in CN_DIGIT) { digit = CN_DIGIT[ch]; seen = true; }
     else if (ch === '十') { section += (digit || 1) * 10; digit = 0; seen = true; }
     else if (ch === '百') { section += (digit || 1) * 100; digit = 0; seen = true; }
     else if (ch === '千') { section += (digit || 1) * 1000; digit = 0; seen = true; }
-    else if (ch === '万') { total += (section + digit) * 10000; section = 0; digit = 0; seen = true; }
-    else return null;
+    else if (ch === '万') {
+      const base = total + section + digit;
+      if (base === 0) return null;
+      total = base * 10000;
+      section = 0;
+      digit = 0;
+      seen = true;
+    } else if (ch === '亿') {
+      const base = total + section + digit;
+      if (base === 0) return null;
+      grandTotal += base * 1e8;
+      total = 0;
+      section = 0;
+      digit = 0;
+      seen = true;
+    } else return null;
   }
-  return seen ? total + section + digit : null;
+  return seen ? round(grandTotal + total + section + digit) : null;
+}
+
+function parseCnOrArabicValue(raw) {
+  return /^\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : cnNumber(raw);
+}
+
+// Parse a single Arabic/Chinese magnitude term at offset `pos` in `text`.
+// Returns { value, unitScale, isDecimal, end, skip } or null (`skip` means a
+// valid numeral run followed by "分之", so caller should jump past it).
+function matchMagnitudeTerm(text, pos, requireMagChar) {
+  const slice = text.slice(pos);
+  // 1) Arabic number + Chinese unit chain (e.g. "100万", "1.5万亿", "2千", "2百", "5千万").
+  const arM = /^(\d+(?:\.\d+)?)[ \t]*([十百千万亿]+)/.exec(slice);
+  if (arM && /[百千万亿]/.test(arM[2])) {
+    if (/^\s*分\s*之/.test(slice.slice(arM[0].length))) {
+      return { skip: true, end: pos + arM[0].length };
+    }
+    const mult = cnScaleMultiplier(arM[2]);
+    if (mult != null) {
+      return {
+        value: round(Number(arM[1]) * mult),
+        unitScale: mult,
+        isDecimal: arM[1].includes('.'),
+        end: pos + arM[0].length,
+      };
+    }
+  }
+  // 2) Pure-Chinese decimal + unit chain (e.g. "一点五亿", "三点二万").
+  const cdM = /^([零〇一二两三四五六七八九十百千万亿]+点[零〇一二两三四五六七八九]+)[ \t]*([十百千万亿]+)/.exec(slice);
+  if (cdM && /[百千万亿]/.test(cdM[2])) {
+    if (/^\s*分\s*之/.test(slice.slice(cdM[0].length))) {
+      return { skip: true, end: pos + cdM[0].length };
+    }
+    const base = cnNumber(cdM[1]);
+    const mult = cnScaleMultiplier(cdM[2]);
+    if (base != null && mult != null) {
+      return {
+        value: round(base * mult),
+        unitScale: mult,
+        isDecimal: true,
+        end: pos + cdM[0].length,
+      };
+    }
+  }
+  // 3) Pure-Chinese integer magnitude (e.g. "一百万", "一亿五千万", "三万五千", "两千").
+  // Leading digit/十 prevents idioms like "千万别" / "万一" / "百般" from matching.
+  const cnM = /^([零〇一二两三四五六七八九十][零〇一二两三四五六七八九十百千万亿]*)/.exec(slice);
+  if (cnM) {
+    const raw = cnM[1];
+    if (/^\s*分\s*之/.test(slice.slice(raw.length))) {
+      return { skip: true, end: pos + raw.length };
+    }
+    const hasTopMag = /[千万亿]/.test(raw);
+    const hasAnyMag = /[百千万亿]/.test(raw);
+    if (hasTopMag || (!requireMagChar && hasAnyMag)) {
+      const val = cnNumber(raw);
+      if (val != null) {
+        const tailUnits = /[十百千万亿]+$/.exec(raw);
+        const unitScale = tailUnits ? (cnScaleMultiplier(tailUnits[0]) || 1) : 1;
+        return { value: val, unitScale, isDecimal: false, end: pos + raw.length };
+      }
+    }
+  }
+  return null;
+}
+
+// Replace Arabic/Chinese magnitude runs (including compound "1亿5千万", "1万2千",
+// "2亿3000万") with spaces and collect their exact numeric values.
+function extractCnMagnitudes(text) {
+  const values = [];
+  let out = '';
+  let i = 0;
+  while (i < text.length) {
+    // Do not start a term inside the middle of a longer numeric/Chinese run.
+    const prev = i > 0 ? text[i - 1] : '';
+    const midArabic = /\d/.test(prev) || (prev === '.' && i > 1 && /\d/.test(text[i - 2]));
+    const midCn = /[零〇一二两三四五六七八九十]/.test(prev);
+    const term = (!midArabic && !midCn) ? matchMagnitudeTerm(text, i, true) : null;
+    if (!term) {
+      out += text[i];
+      i += 1;
+      continue;
+    }
+    if (term.skip) {
+      out += text.slice(i, term.end);
+      i = term.end;
+      continue;
+    }
+    let total = term.value;
+    let prevScale = term.unitScale;
+    let allowMore = !term.isDecimal;
+    let end = term.end;
+    while (allowMore && end < text.length) {
+      const next = matchMagnitudeTerm(text, end, false);
+      if (!next || next.skip || next.value >= prevScale) break;
+      total += next.value;
+      prevScale = next.unitScale;
+      allowMore = !next.isDecimal;
+      end = next.end;
+    }
+    values.push(String(round(total)));
+    out += ' ';
+    i = end;
+  }
+  return { text: out, values };
+}
+
+// Extract spelled-out English word numbers (including multi-word scales such as
+// "one hundred thousand", "a million", "twenty-five", and "fifty percent").
+function extractEnWordNumbers(text) {
+  const values = [];
+  const percents = [];
+  const tokens = [...text.matchAll(/[A-Za-z]+|\d+(?:\.\d+)?|[-]|[^\sA-Za-z0-9-]+/g)].map((m) => ({
+    raw: m[0],
+    lower: m[0].toLowerCase(),
+    start: m.index,
+    end: m.index + m[0].length,
+  }));
+
+  const isEnSmall = (w) => w in EN_SMALL;
+  const isEnScale = (w) => w in EN_SCALE;
+  const isTens = (w) => ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'].includes(w);
+  const isOnes1to9 = (w) => ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'].includes(w);
+
+  const isPercentAt = (idx) => {
+    if (idx >= tokens.length) return 0;
+    const t0 = tokens[idx];
+    if (t0.raw === '%' || t0.raw === '％' || t0.lower === 'percent' || t0.lower === 'pct') return 1;
+    if (t0.lower === 'per' && idx + 1 < tokens.length && tokens[idx + 1].lower === 'cent') return 2;
+    return 0;
+  };
+
+  let i = 0;
+  while (i < tokens.length) {
+    const tk = tokens[i];
+    // Handle "a/an <scale>" (e.g. "a million", "a billion", "a hundred").
+    const isArticleScale = (tk.lower === 'a' || tk.lower === 'an')
+      && i + 1 < tokens.length && isEnScale(tokens[i + 1].lower);
+    if (tk.lower === 'dozen') {
+      values.push('12');
+      i += 1;
+      continue;
+    }
+    if (!isArticleScale && !isEnSmall(tk.lower) && !isEnScale(tk.lower)) {
+      i += 1;
+      continue;
+    }
+
+    let j = i;
+    let total = 0;
+    let current = 0;
+    let prevKind = null; // 'article' | 'small' | 'tens' | 'hundred' | 'bigscale'
+    let lastBigScale = Infinity;
+    let wordCount = 0;
+
+    while (j < tokens.length) {
+      const cur = tokens[j];
+      const w = cur.lower;
+      // Allow single hyphen between tens and ones (e.g. "twenty-five").
+      if (w === '-' && j + 1 < tokens.length && prevKind === 'tens' && isOnes1to9(tokens[j + 1].lower)
+          && cur.start === tokens[j - 1].end && tokens[j + 1].start === cur.end) {
+        j += 1;
+        continue;
+      }
+      // Allow "and" only when followed by a smaller number word after a scale word.
+      if (w === 'and' && (prevKind === 'hundred' || prevKind === 'bigscale') && j + 1 < tokens.length
+          && (isEnSmall(tokens[j + 1].lower) || isEnScale(tokens[j + 1].lower))) {
+        j += 1;
+        continue;
+      }
+      if (wordCount === 0 && (w === 'a' || w === 'an') && j + 1 < tokens.length && isEnScale(tokens[j + 1].lower)) {
+        current = 1;
+        prevKind = 'article';
+        wordCount += 1;
+        j += 1;
+        continue;
+      }
+      if (isEnSmall(w)) {
+        const val = EN_SMALL[w];
+        if (wordCount === 0) {
+          current = val;
+        } else if (prevKind === 'tens' && isOnes1to9(w)) {
+          current += val;
+        } else if (prevKind === 'hundred' || prevKind === 'bigscale') {
+          current += val;
+        } else {
+          break; // separate adjacent number words (e.g. "two three")
+        }
+        prevKind = isTens(w) ? 'tens' : 'small';
+        wordCount += 1;
+        j += 1;
+        continue;
+      }
+      if (w === 'hundred') {
+        if (wordCount > 0 && prevKind === 'hundred') break;
+        current = (current || 1) * 100;
+        prevKind = 'hundred';
+        wordCount += 1;
+        j += 1;
+        continue;
+      }
+      if (isEnScale(w)) {
+        const scale = EN_SCALE[w];
+        if (scale >= lastBigScale && current === 0) break;
+        total += (current || 1) * scale;
+        current = 0;
+        lastBigScale = scale;
+        prevKind = 'bigscale';
+        wordCount += 1;
+        j += 1;
+        continue;
+      }
+      break;
+    }
+
+    const startChar = tokens[i].start;
+    const endChar = tokens[j - 1].end;
+    const before = text.slice(Math.max(0, startChar - 14), startChar);
+    const after = text.slice(endChar, endChar + 10);
+    // Keep existing pronoun guard for standalone "one" ("no one", "one of").
+    if (wordCount === 1 && tk.lower === 'one'
+        && (/\b(no|any|every|some|each)\s+$/i.test(before) || /^\s+of\b/i.test(after))) {
+      i = j;
+      continue;
+    }
+    const finalVal = round(total + current);
+    const pctLen = isPercentAt(j);
+    if (pctLen > 0) {
+      percents.push(String(finalVal) + '%');
+      i = j + pctLen;
+    } else {
+      values.push(String(finalVal));
+      i = j;
+    }
+  }
+  return { values, percents };
 }
 
 // Every numeric value the text asserts. Ratios stay whole ("3:2") because 3 and
@@ -114,7 +392,10 @@ function extractNumbers(text) {
     }
   );
   t = t.replace(/10\s*\^\s*[({]\s*-\s*(\d+)\s*[)}]/g, (m, e) => { exponents.push('10^-' + e); return ' '; });
-  t = t.replace(/10\s*\^?\s*-\s*(\d+)/g, (m, e) => { exponents.push('10^-' + e); return ' '; });
+  t = t.replace(/10\s*\^\s*-\s*(\d+)/g, (m, e) => { exponents.push('10^-' + e); return ' '; });
+  // Bare "10-12" / "10−12" matches negative exponents unless it is a percentage
+  // range like "10–20%" or "10–20.5%".
+  t = t.replace(/10\s*-\s*(\d+)(?![\d]|\.\d|\s*[%％])/g, (m, e) => { exponents.push('10^-' + e); return ' '; });
 
   // Normalise composed fractions and mixed fractions to decimals.
   // Chinese fractions: 29又四分之三, 24有二分之一.
@@ -150,33 +431,94 @@ function extractNumbers(text) {
   });
 
   // Plain decimals, with thousands separators.
-  const plain = t.replace(/(?<=\d),(?=\d{3}\b)/g, '');
-  for (const m of plain.matchAll(/\d+(?:\.\d+)?/g)) out.push(m[0]);
+  t = t.replace(/(?<=\d),(?=\d{3}\b)/g, '');
+
+  // Percentages (BEL-540): normalize Arabic, English, and Chinese percentage forms
+  // to "<value>%" so "50%" <-> "百分之五十" <-> "50 percent" <-> "fifty percent" match,
+  // while "50%" vs "50倍" or "50%" vs "50" still fail honestly.
+  const percents = [];
+  const CN_OR_AR_NUM = '(\\d+(?:\\.\\d+)?|[零〇一二两三四五六七八九十百千万亿]+(?:点[零〇一二两三四五六七八九]+)?)';
+  t = t.replace(
+    new RegExp('百分之\\s*' + CN_OR_AR_NUM + '\\s*(?:[-~]|到|至)\\s*(?!百分之)' + CN_OR_AR_NUM, 'g'),
+    (m, a, b) => {
+      const va = parseCnOrArabicValue(a);
+      const vb = parseCnOrArabicValue(b);
+      if (va == null || vb == null) return m;
+      percents.push(String(round(va)) + '%', String(round(vb)) + '%');
+      return ' ';
+    }
+  );
+  t = t.replace(
+    new RegExp('百分之\\s*' + CN_OR_AR_NUM, 'g'),
+    (m, a) => {
+      const v = parseCnOrArabicValue(a);
+      if (v == null) return m;
+      percents.push(String(round(v)) + '%');
+      return ' ';
+    }
+  );
+  t = t.replace(
+    /(\d+(?:\.\d+)?)\s*(?:[%％])?\s*(?:[-~]|\bto\b|至|到)\s*(\d+(?:\.\d+)?)\s*[%％]/gi,
+    (m, a, b) => {
+      percents.push(String(round(Number(a))) + '%', String(round(Number(b))) + '%');
+      return ' ';
+    }
+  );
+  t = t.replace(
+    /(\d+(?:\.\d+)?)(?:\s*[%％]|\s+(?:per\s+cent|percent|pct)\b)/gi,
+    (m, a) => {
+      percents.push(String(round(Number(a))) + '%');
+      return ' ';
+    }
+  );
+
+  // English digits + scale word(s) (BEL-540): "1.5 billion", "2.5 million", "100 thousand".
+  const scaled = [];
+  t = t.replace(
+    /\b(\d+(?:\.\d+)?)((?:[ \t\-]+(?:hundred|thousand|million|billion|trillion)\b)+)(\s*(?:[%％]|(?:per\s+cent|percent|pct)\b))?/gi,
+    (m, num, scaleRun, pctSuffix) => {
+      let val = Number(num);
+      for (const sm of scaleRun.matchAll(/(hundred|thousand|million|billion|trillion)/gi)) {
+        val *= EN_SCALE[sm[1].toLowerCase()];
+      }
+      if (pctSuffix) percents.push(String(round(val)) + '%');
+      else scaled.push(String(round(val)));
+      return ' ';
+    }
+  );
+
+  // Arabic/Chinese magnitude runs (BEL-540): "100万美元", "1.5亿", "1.5万亿",
+  // "1亿5千万", "一百万", "三万五千", "一点五亿".
+  const magRes = extractCnMagnitudes(t);
+  t = magRes.text;
+  for (const v of magRes.values) scaled.push(v);
+
+  for (const m of t.matchAll(/\d+(?:\.\d+)?/g)) out.push(m[0]);
 
   for (const r of ratios) out.push(r);
   for (const e of exponents) out.push(e);
+  for (const p of percents) out.push(p);
+  for (const s of scaled) out.push(s);
 
-  // English number words.
-  for (const m of t.matchAll(/\b([A-Za-z]+)\b/g)) {
-    const w = m[1].toLowerCase();
-    if (!(w in EN_ONES)) continue;
-    const before = t.slice(Math.max(0, m.index - 14), m.index);
-    const after = t.slice(m.index + m[1].length, m.index + m[1].length + 10);
-    if (/\d\s*$/.test(before)) continue; // "3 hundred" already counted
-    if (w === 'one' && (/\b(no|any|every|some|each)\s+$/i.test(before) || /^\s+of\b/i.test(after))) continue;
-    out.push(String(EN_ONES[w]));
-  }
+  // English number words (including compound phrases and "<word> percent").
+  const enWords = extractEnWordNumbers(t);
+  for (const v of enWords.values) out.push(v);
+  for (const p of enWords.percents) out.push(p);
 
   // Chinese numerals, only when a measure word or unit follows, to keep 一些 and
   // 第一 out of the set.
-  const cnRe = new RegExp('([零〇一二两三四五六七八九十百千万]{1,8})\\s*(?:' + MEASURES.join('|') + ')', 'g');
+  const cnRe = new RegExp('([零〇一二两三四五六七八九十百千万亿]{1,8})\\s*(?:' + MEASURES.join('|') + ')', 'g');
   for (const m of t.matchAll(cnRe)) {
     if (m[1] === '一') continue; // 一张 / 一个 = an indefinite article, not the number 1
     const v = cnNumber(m[1]);
     if (v != null) out.push(String(round(v)));
   }
 
-  return [...new Set(out.map((x) => (x.includes(':') || x.includes('^') ? x : String(round(Number(x))))))];
+  return [...new Set(out.map((x) => {
+    if (x.includes(':') || x.includes('^')) return x;
+    if (x.endsWith('%')) return String(round(Number(x.slice(0, -1)))) + '%';
+    return String(round(Number(x)));
+  }))];
 }
 
 function extractLatinTokens(text) {
@@ -237,7 +579,8 @@ function checkPair(pair) {
   });
 
   // "a card" / "一张卡" / "one of" all assert the value 1 without a digit.
-  const regnalSource = /[一二三四五六七八九十]{1,3}世(?!纪)/.test(source);
+  const regnalSource = /[一二三四五六七八九十]{1,3}世(?!纪)/.test(source)
+    || /\b[A-Z][a-z]+\s+(?:I|II|III|IV|V|VI|VII|VIII|IX|X)\b/.test(source);
   if (!regnalSource && missingNumbers.includes('1') && /(一个|一名|一项|一种|一张|一位|一条|\bone\b|\ba\b|\ban\b)/i.test(translation)) {
     missingNumbers = missingNumbers.filter((n) => n !== '1');
   }
