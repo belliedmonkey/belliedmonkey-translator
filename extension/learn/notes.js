@@ -270,25 +270,17 @@ var LearnNotes = (() => {
     return text;
   }
 
-  async function callEngine(item, explainLang) {
-    const user = 'Sentence (' + (item.lang || 'und') + '): ' + item.text
-      + '\nTranslation: ' + item.tr;
-    const text = await chat(buildPrompt(explainLang), user);
-    const parsed = parseNotes(text);
-    // Both gates share the user-facing code, so the console line is the only
-    // place that says WHICH gate rejected and what the model actually sent —
-    // without it every bad_output is an identical dead end.
-    if (!parsed) {
-      try { console.error('[learn/notes] bad_output (unparsable):', String(text).slice(0, 500)); } catch (_) {}
-      const e = new Error('unusable model output'); e.code = 'bad_output'; throw e;
+  function retryHintFor(reason) {
+    if (reason === 'unparsable') {
+      return 'Your previous reply was not valid JSON. Respond with ONLY one valid JSON object matching the exact schema, with no markdown fences or extra text.';
     }
-    if (!notesMatchSentence(parsed, item.text)) {
-      try { console.error('[learn/notes] bad_output (not from sentence):', JSON.stringify(parsed).slice(0, 500), '| sentence:', String(item.text).slice(0, 200)); } catch (_) {}
-      const e = new Error('notes not from the sentence'); e.code = 'bad_output'; throw e;
-    }
+    return 'Your previous reply picked entries from the Translation instead of the Sentence. Pick every word, phrase, and chunk `t` verbatim ONLY from the Sentence line, never from the Translation.';
+  }
+
+  function sanitizeNotes(parsed, tr) {
     // Guard against translation bleed into chunk alternative phrasings.
-    if (Array.isArray(parsed.chunks) && item.tr) {
-      const trNorm = String(item.tr).trim().toLowerCase();
+    if (Array.isArray(parsed.chunks) && tr) {
+      const trNorm = String(tr).trim().toLowerCase();
       for (const ch of parsed.chunks) {
         if (Array.isArray(ch.alts)) {
           ch.alts = ch.alts.filter((alt) => String(alt).trim().toLowerCase() !== trNorm);
@@ -297,6 +289,55 @@ var LearnNotes = (() => {
       }
     }
     return parsed;
+  }
+
+  function validateNotes(text, sentence) {
+    const parsed = parseNotes(text);
+    if (!parsed) return { ok: false, reason: 'unparsable', parsed: null };
+    if (!notesMatchSentence(parsed, sentence)) return { ok: false, reason: 'wrong_side', parsed };
+    return { ok: true, reason: '', parsed };
+  }
+
+  async function callEngine(item, explainLang) {
+    const system = buildPrompt(explainLang);
+    const user = 'Sentence (' + (item.lang || 'und') + '): ' + item.text
+      + '\nTranslation: ' + item.tr;
+    // Transport, HTTP, auth, grant, and empty_output errors from chat() propagate
+    // immediately without retry. Only deterministic schema or wrong-side failures
+    // trigger at most ONE targeted corrective retry before surfacing bad_output.
+    const text = await chat(system, user);
+    const first = validateNotes(text, item.text);
+    if (first.ok) return sanitizeNotes(first.parsed, item.tr);
+
+    try {
+      const snippet = first.reason === 'unparsable'
+        ? String(text).slice(0, 500)
+        : JSON.stringify(first.parsed).slice(0, 500) + ' | sentence: ' + String(item.text).slice(0, 200);
+      console.error('[learn/notes] bad_output (' + first.reason + ', retrying once):', snippet);
+    } catch (_) {}
+
+    const retryUser = user + '\n\n[Correction: ' + retryHintFor(first.reason) + ']';
+    let retryText;
+    try {
+      retryText = await chat(system, retryUser);
+    } catch (retryErr) {
+      if (retryErr && retryErr.grant) throw retryErr;
+      const e = new Error(first.reason === 'unparsable' ? 'unusable model output' : 'notes not from the sentence');
+      e.code = 'bad_output';
+      throw e;
+    }
+    const second = validateNotes(retryText, item.text);
+    if (second.ok) return sanitizeNotes(second.parsed, item.tr);
+
+    try {
+      const snippet = second.reason === 'unparsable'
+        ? String(retryText).slice(0, 500)
+        : JSON.stringify(second.parsed).slice(0, 500) + ' | sentence: ' + String(item.text).slice(0, 200);
+      console.error('[learn/notes] bad_output (' + second.reason + ' after 1 retry):', snippet);
+    } catch (_) {}
+    const e = new Error(second.reason === 'unparsable' ? 'unusable model output' : 'notes not from the sentence');
+    e.code = 'bad_output';
+    throw e;
   }
 
   // Mechanical enforcement of the prompt's core rule — the prompt alone is an

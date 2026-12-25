@@ -39,6 +39,7 @@ const NOTES_CAP_RATIO = 0.80; // Keep L1.2 <= $0.16 at $0.20 cap so STT control 
 
 // Public list prices (USD / 1M tokens) when an endpoint does not return usage.cost.
 const LIST_PRICE_PER_M = {
+  'deepseek-flash': { in: 0.30, out: 1.20 },
   'deepseek-v4-flash': { in: 0.28, out: 0.42 },
   'qwen3.8-flash': { in: 0.04, out: 0.14 },
   'qwen3.8-max': { in: 0.40, out: 1.60 },
@@ -55,6 +56,15 @@ const STT_PRICE_PER_MIN_USD = {
 };
 
 const NOTES_CANDIDATES = [
+  {
+    id: 'deepseek-flash',
+    label: 'deepseek-flash (DeepSeek V4.1 Flash)',
+    provider: 'deepseek',
+    flavor: 'both',
+    url: 'https://api.deepseek.com/v1/chat/completions',
+    model: 'deepseek-flash',
+    keySlot: 'key_chat_deepseek',
+  },
   {
     id: 'deepseek-v4-flash',
     label: 'deepseek-v4-flash (DeepSeek)',

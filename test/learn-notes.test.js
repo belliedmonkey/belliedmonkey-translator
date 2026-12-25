@@ -455,3 +455,102 @@ describe('LearnNotes — BEL-480 D3 方案 A1：4 类语块解析、老缓存兼
     eq(calls.fetch.length, 2, 'reviewExamples 仅单次调用');
   });
 });
+
+describe('LearnNotes — BEL-549 确定性校验有界 1 次定向重试', () => {
+  test('首次 JSON 无法解析时自动附纠正提示重试 1 次并成功缓存', async () => {
+    let n = 0;
+    const { N, notesDb, calls } = setup({
+      fetch: async (url, init) => {
+        n++;
+        calls.fetch.push({ url, body: JSON.parse(init.body) });
+        const content = n === 1
+          ? 'Sure, here is an explanation without JSON.'
+          : '{"words":[{"w":"curve","g":"曲线"}],"phrases":[{"p":"over time","g":"随时间"}],"grammar":"一般现在时"}';
+        return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content } }] }) };
+      },
+    });
+    N.configure({ provider: 'chat1', apiKey: 'k' });
+    const res = await N.get(ITEM, 'zh-CN');
+    eq(calls.fetch.length, 2, '仅应重试 1 次');
+    ok(/valid JSON/i.test(calls.fetch[1].body.messages[1].content), '重试消息必须指明 JSON 纠正指令');
+    eq(res.cached, false);
+    eq(res.data.words[0].w, 'curve');
+    eq(notesDb.size, 1, '修复成功后应落盘缓存');
+  });
+
+  test('首次取错侧（0 命中原句）时自动附原句约束重试 1 次并修复', async () => {
+    let n = 0;
+    const { N, notesDb, calls } = setup({
+      fetch: async (url, init) => {
+        n++;
+        calls.fetch.push({ url, body: JSON.parse(init.body) });
+        const content = n === 1
+          ? '{"words":[{"w":"曲线","g":"curve"}],"phrases":[],"grammar":"中文"}'
+          : '{"words":[{"w":"curve","g":"曲线"}],"phrases":[{"p":"over time","g":"随时间"}],"grammar":"一般现在时"}';
+        return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content } }] }) };
+      },
+    });
+    N.configure({ provider: 'chat1', apiKey: 'k' });
+    const res = await N.get(ITEM, 'zh-CN');
+    eq(calls.fetch.length, 2, '取错侧应精确重试 1 次');
+    ok(/Sentence line/i.test(calls.fetch[1].body.messages[1].content), '重试消息必须指明取自原句而非译文');
+    eq(res.data.words[0].w, 'curve');
+    eq(notesDb.size, 1);
+  });
+
+  test('两次都坏时严格止步于第 2 次、抛 bad_output 且绝不缓存', async () => {
+    const { N, notesDb, calls } = setup({
+      fetch: async (url, init) => {
+        calls.fetch.push({ url, body: JSON.parse(init.body) });
+        return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'still broken' } }] }) };
+      },
+    });
+    N.configure({ provider: 'chat1', apiKey: 'k' });
+    let code = '';
+    try { await N.get(ITEM, 'zh-CN'); } catch (e) { code = e.code; }
+    eq(code, 'bad_output');
+    eq(calls.fetch.length, 2, '有界重试绝不得超过 2 次调用');
+    eq(notesDb.size, 0, '失败绝不缓存');
+  });
+
+  test('empty_output / HTTP 500 / network 传输类错误严格零重试', async () => {
+    for (const mode of ['empty', 'http', 'network']) {
+      const { N, calls } = setup({
+        fetch: async (url) => {
+          calls.fetch.push({ url });
+          if (mode === 'network') throw new TypeError('Load failed');
+          if (mode === 'http') return { ok: false, status: 500, text: async () => 'err' };
+          return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '', reasoning_content: 'thinking...' } }] }) };
+        },
+      });
+      N.configure({ provider: 'chat1', apiKey: 'k' });
+      let code = '';
+      try { await N.get(ITEM, 'zh-CN'); } catch (e) { code = e.code; }
+      eq(calls.fetch.length, 1, mode + ' 必须零重试');
+      eq(code, mode === 'empty' ? 'empty_output' : mode);
+    }
+  });
+
+  test('重试命中免费额度耗尽（grant 错误）时原样透传，绝不伪装成 bad_output', async () => {
+    let n = 0;
+    const { N, calls } = setup({
+      fetch: async (url) => {
+        n++;
+        calls.fetch.push({ url });
+        if (n === 1) {
+          return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'not json' } }] }) };
+        }
+        return {
+          ok: false, status: 402,
+          text: async () => JSON.stringify({ error: 'credit_exhausted' }),
+        };
+      },
+    });
+    N.configure({ provider: 'chat1', apiKey: 'k' });
+    let err = null;
+    try { await N.get(ITEM, 'zh-CN'); } catch (e) { err = e; }
+    eq(calls.fetch.length, 2);
+    eq(err && err.code, 'credit_exhausted');
+    eq(err && err.grant, true);
+  });
+});
