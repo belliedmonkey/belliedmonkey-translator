@@ -18,9 +18,52 @@ describe('扩展端发布面（X 组）', () => {
     eq(code, 0, '清单差异门判红：\n' + out.slice(-600));
   });
 
-  test('X2 版本号处处一致（dist × package.json × 两个 Safari 工程）', () => {
+  test('X2 版本号处处一致（dist × package.json × package-lock × inventory × Safari 工程）', () => {
     const out = sh('node', ['scripts/verify-version-consistency.js']);
     ok(/✓ 都等于/.test(out), '版本号不一致：\n' + out);
+    for (const label of [
+      'package-lock.json',
+      'package-lock.json packages[""]',
+      'providers.gen.js MT_VERSION',
+      'eval/baselines/inventory.json',
+    ]) {
+      ok(out.includes(label), `X2 输出缺少必检项：${label}\n${out}`);
+    }
+  });
+
+  test('X2b 变异验证：任一源码版本文件漂移或缺失均必须判红（BEL-545）', () => {
+    const os = require('os');
+    const { collectVersionChecks } = require('../scripts/verify-version-consistency.js');
+    const mkTree = (overrides = {}) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-x2-mut-'));
+      const files = Object.assign({
+        'package.json': JSON.stringify({ version: '1.26.0' }),
+        'package-lock.json': JSON.stringify({ version: '1.26.0', packages: { '': { version: '1.26.0' } } }),
+        'extension/manifest.json': JSON.stringify({ version: '1.26.0' }),
+        'extension/content/providers.gen.js': 'window.MT_VERSION = "1.26.0";\n',
+        'eval/baselines/inventory.json': JSON.stringify({ sourceVersion: '1.26.0' }),
+      }, overrides);
+      for (const [rel, content] of Object.entries(files)) {
+        if (content === null) continue;
+        const abs = path.join(dir, rel);
+        fs.mkdirSync(path.dirname(abs), { recursive: true });
+        fs.writeFileSync(abs, content);
+      }
+      return dir;
+    };
+    const runCheck = (overrides) => {
+      const dir = mkTree(overrides);
+      try { return collectVersionChecks(dir); }
+      finally { fs.rmSync(dir, { recursive: true, force: true }); }
+    };
+
+    eq(runCheck().bad, 0, '基线对齐树应 0 失败');
+    ok(runCheck({ 'extension/manifest.json': JSON.stringify({ version: '1.25.0' }) }).bad > 0, 'manifest 漂移必红');
+    ok(runCheck({ 'extension/content/providers.gen.js': 'window.MT_VERSION = "1.25.0";\n' }).bad > 0, 'providers.gen.js 漂移必红');
+    ok(runCheck({ 'extension/content/providers.gen.js': '// missing MT_VERSION\n' }).bad > 0, 'providers.gen.js 缺 MT_VERSION 必红');
+    ok(runCheck({ 'package-lock.json': JSON.stringify({ version: '1.25.0', packages: { '': { version: '1.26.0' } } }) }).bad > 0, 'package-lock 根版本漂移必红');
+    ok(runCheck({ 'package-lock.json': JSON.stringify({ version: '1.26.0', packages: { '': { version: '1.25.0' } } }) }).bad > 0, 'package-lock packages[""] 漂移必红');
+    ok(runCheck({ 'eval/baselines/inventory.json': JSON.stringify({ sourceVersion: '1.25.0' }) }).bad > 0, 'inventory.json sourceVersion 漂移必红');
   });
 
   test('X9 没有任何脚本会提审（R-01）', () => {

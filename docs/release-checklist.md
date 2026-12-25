@@ -263,7 +263,7 @@ plutil -p "<app>/en.lproj/InfoPlist.strings" | head -3              # 三个键�
 
 ### 发 TestFlight 的完整命令
 
-营销号不要在 xcodebuild 上另覆，环境里也不要留同名变量。`verify-version-consistency.js` 非 0 就停，不要上传。
+营销号不要在 xcodebuild 上另覆，环境里也不要留同名变量。`verify-version-consistency.js` 非 0 就停，不要上传（已同时校验 `package.json`、`package-lock.json` 根与 `packages[""]`、`extension/manifest.json`、`extension/content/providers.gen.js`、`eval/baselines/inventory.json` 及 `dist*` / Safari 工程；升版时顺手同步 `docs/baselines/README.md` 版本说明）。
 
 ```bash
 node build.js                       # 工程直接引用 ../../../dist/，必须先重建

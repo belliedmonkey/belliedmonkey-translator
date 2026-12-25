@@ -106,7 +106,8 @@ describe('agent H1 Codex packaging', () => {
     eq(rootMcp.mcpServers.belliedmonkey.url, REMOTE);
 
     const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
-    eq(pkg.version, '1.25.0');
+    ok(/^\d+\.\d+\.\d+$/.test(pkg.version), 'package.json version must be semver: ' + pkg.version);
+    eq(pkg.version, JSON.parse(read(path.join(ROOT, 'extension/manifest.json'))).version);
     eq(pkg.scripts['agent:mcp'], 'node agent/mcp-stdio.js');
   });
 

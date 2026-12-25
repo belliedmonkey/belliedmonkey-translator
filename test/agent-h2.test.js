@@ -120,7 +120,10 @@ describe('agent H2 dsh packaging', () => {
     deepEq(pkg.dsh, { bundle: { patch: './cordis.patch.yml' } });
     ok(pkg.dependencies == null, 'dsh package must not depend on a second schema');
     // 产品版本。上面的 dsh 包 version 是另一条轨，不跟这里对齐。
-    eq(JSON.parse(read(path.join(ROOT, 'package.json'))).version, '1.25.0');
+    const prodVersion = JSON.parse(read(path.join(ROOT, 'package.json'))).version;
+    ok(/^\d+\.\d+\.\d+$/.test(prodVersion), 'package.json version must be semver: ' + prodVersion);
+    eq(prodVersion, JSON.parse(read(path.join(ROOT, 'extension/manifest.json'))).version);
+    ok(prodVersion !== pkg.version, 'dsh package track must stay decoupled from product version');
 
     const bundle = read(BUNDLE_PATCH);
     const repo = read(REPO_PATCH);
