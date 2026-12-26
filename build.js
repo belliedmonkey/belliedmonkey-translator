@@ -1456,7 +1456,7 @@ generatePalette(SRC);
 // models.chat). Global flavor probes `<url><grant.relayPath>/spec` when building for
 // release (`MT_RELEASE=1` or `MT_VERIFY_RELAY=1`, non-placeholder) so offline dev/CI
 // builds stay deterministic while release builds enforce live /spec on both flavors.
-if (FLAVOR === 'china') {
+if (FLAVOR === 'china' && !ALLOW_PLACEHOLDER) {
   const cn = chinaGrant();
   if (cn) {
     try {
@@ -1468,6 +1468,8 @@ if (FLAVOR === 'china') {
   } else {
     log('CN relay spec gate skipped — grant.china.ready=false，本 flavor 不带额度');
   }
+} else if (FLAVOR === 'china') {
+  log('CN relay spec gate skipped — placeholder/CI smoke build');
 } else if (!ALLOW_PLACEHOLDER && (process.env.MT_RELEASE === '1' || process.env.MT_VERIFY_RELAY === '1')) {
   const BK = require('./extension/learn/backend.config.js');
   if (BK.grant && BK.grant.enabled && BK.url) {
