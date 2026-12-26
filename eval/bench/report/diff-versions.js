@@ -11,7 +11,7 @@
 // Usage:
 //   node eval/bench/report/diff-versions.js [--from <path-or-ver>] [--to <path-or-ver>]
 //     [--format md|json] [--svg <outPath>] [--out <outPath>]
-//     [--from-models <path>] [--to-models <path>]
+//     [--from-models <path>] [--to-models <path>] [--fail-on-regression]
 
 const fs = require('fs');
 const path = require('path');
@@ -671,6 +671,104 @@ function renderDiffSvg(diff) {
 `;
 }
 
+function isActionableRegression(entry) {
+  return Boolean(
+    entry
+    && entry.trend === 'regressed'
+    && (entry.significance === 'SIGNIFICANT' || entry.significance === 'DETERMINISTIC')
+  );
+}
+
+function collectActionableRegressions(diff) {
+  const regressions = [];
+  if (!diff || typeof diff !== 'object') return regressions;
+
+  for (const h of (diff.highlights || [])) {
+    if (isActionableRegression(h)) {
+      regressions.push({
+        section: 'highlights',
+        id: h.id || h.label || 'unknown',
+        label: h.label || h.id || 'unknown',
+        suite: h.suite || null,
+        from: h.from,
+        to: h.to,
+        delta: h.delta,
+        significance: h.significance,
+        trend: h.trend,
+      });
+    }
+  }
+
+  for (const s of (diff.suites || [])) {
+    for (const m of ((s && s.metrics) || [])) {
+      if (isActionableRegression(m)) {
+        regressions.push({
+          section: 'suites',
+          id: `${s.id}.${m.metric}`,
+          label: `${s.id}.${m.metric}`,
+          suite: s.id,
+          metric: m.metric,
+          from: m.from,
+          to: m.to,
+          delta: m.delta,
+          significance: m.significance,
+          trend: m.trend,
+        });
+      }
+    }
+  }
+
+  for (const m of (diff.models || [])) {
+    if (!m || typeof m !== 'object') continue;
+    if (isActionableRegression(m.overall)) {
+      regressions.push({
+        section: 'models',
+        id: `${m.id}.overall`,
+        label: m.label || m.id,
+        metric: 'overall',
+        from: m.overall.from,
+        to: m.overall.to,
+        delta: m.overall.delta,
+        significance: m.overall.significance,
+        trend: m.overall.trend,
+      });
+    } else if (!m.overall && isActionableRegression(m)) {
+      regressions.push({
+        section: 'models',
+        id: m.id || m.label || 'unknown',
+        label: m.label || m.id || 'unknown',
+        metric: 'overall',
+        from: m.from,
+        to: m.to,
+        delta: m.delta,
+        significance: m.significance,
+        trend: m.trend,
+      });
+    }
+    for (const [contract, cRow] of Object.entries(m.byContract || {})) {
+      if (isActionableRegression(cRow)) {
+        regressions.push({
+          section: 'models',
+          id: `${m.id}.${contract}`,
+          label: `${m.label || m.id} (${contract})`,
+          metric: contract,
+          from: cRow.from,
+          to: cRow.to,
+          delta: cRow.delta,
+          significance: cRow.significance,
+          trend: cRow.trend,
+        });
+      }
+    }
+  }
+
+  return regressions;
+}
+
+function hasActionableRegression(diff) {
+  return collectActionableRegressions(diff).length > 0;
+}
+
 function parseArgs(argv) {
   const opts = {
     from: null,
@@ -680,6 +778,7 @@ function parseArgs(argv) {
     out: null,
     fromModels: null,
     toModels: null,
+    failOnRegression: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -697,6 +796,7 @@ function parseArgs(argv) {
     else if (a.startsWith('--from-models=')) opts.fromModels = a.slice(14);
     else if (a === '--to-models') opts.toModels = argv[++i];
     else if (a.startsWith('--to-models=')) opts.toModels = a.slice(12);
+    else if (a === '--fail-on-regression') opts.failOnRegression = true;
   }
   return opts;
 }
@@ -731,6 +831,18 @@ function main(argv = process.argv.slice(2), rootDir = ROOT) {
   } else {
     process.stdout.write(output);
   }
+
+  if (opts.failOnRegression) {
+    const regressions = collectActionableRegressions(diff);
+    if (regressions.length > 0) {
+      const summary = regressions
+        .slice(0, 8)
+        .map((r) => `${r.section}:${r.id} (${r.from}→${r.to}, ${r.significance})`)
+        .join('; ');
+      process.stderr.write(`✗ BM-Bench regression gate failed: ${regressions.length} actionable regression(s): ${summary}\n`);
+      process.exit(1);
+    }
+  }
   return diff;
 }
 
@@ -743,6 +855,9 @@ module.exports = {
   classifySignificance,
   compareScalar,
   diffLedgers,
+  collectActionableRegressions,
+  hasActionableRegression,
+  parseArgs,
   renderDiffMarkdown,
   renderDiffSvg,
   main,

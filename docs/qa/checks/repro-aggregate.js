@@ -27,6 +27,13 @@ const DIMS = ['meaning', 'entities_numbers', 'negation', 'omission', 'hallucinat
 
 function round6(v) { return Math.round(v * 1e6) / 1e6; }
 
+function populationStd(values) {
+  if (!Array.isArray(values) || values.length === 0) return null;
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  const variance = values.reduce((s, v) => s + (v - mean) * (v - mean), 0) / values.length;
+  return round6(Math.sqrt(variance));
+}
+
 // One sample: { 'judge-a': {dimensions}, 'judge-b': {dimensions} }.
 // Returns { complete, pass, failed } where failed maps judge -> failed dims.
 function judgeSample(judges, dims) {
@@ -60,7 +67,13 @@ function aggregateItem(samples, opts) {
   const passCount = judged.filter((s) => s.pass).length;
   const n = judged.length;
   const passRate = n ? round6(passCount / n) : null;
-  return {
+  const explicitScores = (opts && Array.isArray(opts.sampleScores))
+    ? opts.sampleScores.filter((v) => typeof v === 'number' && Number.isFinite(v))
+    : null;
+  const scoreValues = explicitScores && explicitScores.length
+    ? explicitScores
+    : judged.map((s) => (typeof s.score === 'number' && Number.isFinite(s.score) ? s.score : (s.pass ? 1 : 0)));
+  const item = {
     samples: (samples || []).length,
     judged: n,
     passCount,
@@ -68,6 +81,9 @@ function aggregateItem(samples, opts) {
     passRate,
     passPowK: n > 0 ? passCount === n : null,
     passAtK: n > 0 ? passCount > 0 : null,
+    passAllK: n > 0 && passCount === n ? 1 : 0,
+    passPowKContinuous: n > 0 ? round6(Math.pow(passCount / n, n)) : null,
+    scoreStd: scoreValues.length > 0 ? populationStd(scoreValues) : null,
     enoughSamples: n >= minJudged,
     // Unstable means the draw decides the verdict: some samples pass, some fail.
     unstable: n > 0 && passCount > 0 && passCount < n,
@@ -76,6 +92,10 @@ function aggregateItem(samples, opts) {
     ci95: n ? wilson(passCount, n) : null,
     failedDims: mergeFailedDims(judged),
   };
+  if (opts && typeof opts.toolSequenceConsistent === 'boolean') {
+    item.toolSequenceConsistent = opts.toolSequenceConsistent;
+  }
+  return item;
 }
 
 function mergeFailedDims(judged) {
@@ -121,9 +141,17 @@ function aggregateRun(items) {
       ci95: null,
       passPowK: null,
       passAtK: null,
+      passAllK: null,
+      passPowKContinuous: null,
       passPowKCount: 0,
       passAtKCount: 0,
       meanRepeats: null,
+      minRepeats: null,
+      maxRepeats: null,
+      flakyRate: null,
+      consistentRate: null,
+      meanScoreStd: null,
+      toolConsistencyRate: null,
       unstableItems: [],
       unanimousItems: 0,
     };
@@ -142,13 +170,47 @@ function aggregateRun(items) {
       : it.passRate === 1));
   const isPassAtK = (it) => (typeof it.passAtK === 'boolean'
     ? it.passAtK
-    : (typeof it.passCount === 'number'
-      ? it.passCount > 0
-      : it.passRate > 0));
+    : (typeof it.passAtK === 'number'
+      ? it.passAtK > 0
+      : (typeof it.passCount === 'number'
+        ? it.passCount > 0
+        : it.passRate > 0)));
+  const isPassAllK = (it) => (typeof it.passAllK === 'number'
+    ? it.passAllK > 0
+    : (typeof it.passAllK === 'boolean' ? it.passAllK : isPassPowK(it)));
+  const isUnstable = (it) => (typeof it.unstable === 'boolean'
+    ? it.unstable
+    : (it.passRate > 0 && it.passRate < 1));
+  const isUnanimous = (it) => (typeof it.unanimous === 'boolean'
+    ? it.unanimous
+    : (it.passRate === 0 || it.passRate === 1));
+  const itemPassPowKContinuous = (it) => {
+    if (typeof it.passPowKContinuous === 'number' && Number.isFinite(it.passPowKContinuous)) {
+      return it.passPowKContinuous;
+    }
+    const k = Number(it.judged) || 0;
+    return k > 0 ? Math.pow(it.passRate, k) : it.passRate;
+  };
+  const itemScoreStd = (it) => {
+    if (typeof it.scoreStd === 'number' && Number.isFinite(it.scoreStd)) return it.scoreStd;
+    return Math.sqrt(Math.max(0, it.passRate * (1 - it.passRate)));
+  };
 
   const passPowKCount = usable.filter(isPassPowK).length;
   const passAtKCount = usable.filter(isPassAtK).length;
-  const meanRepeats = usable.reduce((s, it) => s + (Number(it.judged) || 0), 0) / nItems;
+  const passAllKCount = usable.filter(isPassAllK).length;
+  const repeats = usable.map((it) => Number(it.judged) || 0);
+  const meanRepeats = repeats.reduce((s, r) => s + r, 0) / nItems;
+  const minRepeats = Math.min(...repeats);
+  const maxRepeats = Math.max(...repeats);
+  const flakyCount = usable.filter(isUnstable).length;
+  const unanimousItems = usable.filter(isUnanimous).length;
+  const passPowKContinuous = usable.reduce((s, it) => s + itemPassPowKContinuous(it), 0) / nItems;
+  const meanScoreStd = usable.reduce((s, it) => s + itemScoreStd(it), 0) / nItems;
+  const toolTracked = usable.filter((it) => typeof it.toolSequenceConsistent === 'boolean');
+  const toolConsistencyRate = toolTracked.length > 0
+    ? round6(toolTracked.filter((it) => it.toolSequenceConsistent).length / toolTracked.length)
+    : null;
 
   return {
     items: nItems,
@@ -157,11 +219,123 @@ function aggregateRun(items) {
     ci95: { low: round6(Math.max(0, score - 1.959963984540054 * se)), high: round6(Math.min(1, score + 1.959963984540054 * se)) },
     passPowK: round6(passPowKCount / nItems),
     passAtK: round6(passAtKCount / nItems),
+    passAllK: round6(passAllKCount / nItems),
+    passPowKContinuous: round6(passPowKContinuous),
     passPowKCount,
     passAtKCount,
     meanRepeats: round6(meanRepeats),
-    unstableItems: usable.filter((it) => it.unstable).map((it) => it.itemId).filter(Boolean),
-    unanimousItems: usable.filter((it) => it.unanimous).length,
+    minRepeats,
+    maxRepeats,
+    flakyRate: round6(flakyCount / nItems),
+    consistentRate: round6(unanimousItems / nItems),
+    meanScoreStd: round6(meanScoreStd),
+    toolConsistencyRate,
+    unstableItems: usable.filter(isUnstable).map((it) => it.itemId).filter(Boolean),
+    unanimousItems,
+  };
+}
+
+// Suite-level stability gate (BEL-556): enforces minRepeats >= 2 so a single-run
+// (N=1) evaluation can never pass a stability check, plus at least one concrete
+// stability threshold (minPassPowK, minPassAllK, minPassPowKContinuous,
+// maxFlakyRate, or minToolConsistency).
+function checkMinStability(runSummary, opts) {
+  const cfg = opts && typeof opts === 'object' ? opts : {};
+  const reasons = [];
+  const requestedMinRepeats = cfg.minRepeats === undefined ? 2 : cfg.minRepeats;
+  if (!Number.isInteger(requestedMinRepeats) || requestedMinRepeats < 2) {
+    reasons.push(`invalid minRepeats=${requestedMinRepeats}: stability gates require integer minRepeats >= 2`);
+  }
+  const requiredMinRepeats = Number.isInteger(requestedMinRepeats) && requestedMinRepeats >= 2
+    ? requestedMinRepeats
+    : 2;
+
+  const thresholdKeys = [
+    'minPassPowK',
+    'minPassAllK',
+    'minPassPowKContinuous',
+    'maxFlakyRate',
+    'minToolConsistency',
+  ];
+  const configuredThresholds = {};
+  for (const key of thresholdKeys) {
+    if (cfg[key] !== undefined && cfg[key] !== null) {
+      if (typeof cfg[key] !== 'number' || !Number.isFinite(cfg[key]) || cfg[key] < 0 || cfg[key] > 1) {
+        reasons.push(`invalid threshold ${key}=${cfg[key]}: expected number in [0, 1]`);
+      } else {
+        configuredThresholds[key] = cfg[key];
+      }
+    }
+  }
+  if (Object.keys(configuredThresholds).length === 0) {
+    reasons.push('at least one stability threshold is required (minPassPowK, minPassAllK, minPassPowKContinuous, maxFlakyRate, or minToolConsistency)');
+  }
+
+  if (!runSummary || typeof runSummary !== 'object' || !runSummary.items) {
+    reasons.push('runSummary has no evaluated items');
+    return {
+      pass: false,
+      reasons,
+      thresholds: Object.assign({ minRepeats: requiredMinRepeats }, configuredThresholds),
+      observed: null,
+    };
+  }
+
+  const observedMinRepeats = typeof runSummary.minRepeats === 'number'
+    ? runSummary.minRepeats
+    : (typeof runSummary.meanRepeats === 'number' ? runSummary.meanRepeats : 0);
+
+  if (observedMinRepeats < requiredMinRepeats) {
+    reasons.push(`minRepeats ${observedMinRepeats} < required ${requiredMinRepeats} (repeats must be >= 2 to prove stability)`);
+  }
+
+  if (configuredThresholds.minPassPowK !== undefined) {
+    if (typeof runSummary.passPowK !== 'number' || runSummary.passPowK < configuredThresholds.minPassPowK) {
+      reasons.push(`passPowK ${runSummary.passPowK} < minPassPowK ${configuredThresholds.minPassPowK}`);
+    }
+  }
+
+  if (configuredThresholds.minPassAllK !== undefined) {
+    const val = typeof runSummary.passAllK === 'number' ? runSummary.passAllK : runSummary.passPowK;
+    if (typeof val !== 'number' || val < configuredThresholds.minPassAllK) {
+      reasons.push(`passAllK ${val} < minPassAllK ${configuredThresholds.minPassAllK}`);
+    }
+  }
+
+  if (configuredThresholds.minPassPowKContinuous !== undefined) {
+    if (typeof runSummary.passPowKContinuous !== 'number' || runSummary.passPowKContinuous < configuredThresholds.minPassPowKContinuous) {
+      reasons.push(`passPowKContinuous ${runSummary.passPowKContinuous} < minPassPowKContinuous ${configuredThresholds.minPassPowKContinuous}`);
+    }
+  }
+
+  if (configuredThresholds.maxFlakyRate !== undefined) {
+    if (typeof runSummary.flakyRate !== 'number' || runSummary.flakyRate > configuredThresholds.maxFlakyRate) {
+      reasons.push(`flakyRate ${runSummary.flakyRate} > maxFlakyRate ${configuredThresholds.maxFlakyRate}`);
+    }
+  }
+
+  if (configuredThresholds.minToolConsistency !== undefined) {
+    if (typeof runSummary.toolConsistencyRate !== 'number' || runSummary.toolConsistencyRate < configuredThresholds.minToolConsistency) {
+      reasons.push(`toolConsistencyRate ${runSummary.toolConsistencyRate} < minToolConsistency ${configuredThresholds.minToolConsistency}`);
+    }
+  }
+
+  return {
+    pass: reasons.length === 0,
+    reasons,
+    thresholds: Object.assign({ minRepeats: requiredMinRepeats }, configuredThresholds),
+    observed: {
+      items: runSummary.items,
+      minRepeats: observedMinRepeats,
+      maxRepeats: runSummary.maxRepeats !== undefined ? runSummary.maxRepeats : observedMinRepeats,
+      passPowK: runSummary.passPowK,
+      passAllK: runSummary.passAllK !== undefined ? runSummary.passAllK : runSummary.passPowK,
+      passPowKContinuous: runSummary.passPowKContinuous !== undefined ? runSummary.passPowKContinuous : null,
+      flakyRate: runSummary.flakyRate !== undefined ? runSummary.flakyRate : null,
+      consistentRate: runSummary.consistentRate !== undefined ? runSummary.consistentRate : null,
+      meanScoreStd: runSummary.meanScoreStd !== undefined ? runSummary.meanScoreStd : null,
+      toolConsistencyRate: runSummary.toolConsistencyRate !== undefined ? runSummary.toolConsistencyRate : null,
+    },
   };
 }
 
@@ -540,6 +714,8 @@ module.exports = {
   judgeSample,
   aggregateItem,
   aggregateRun,
+  checkMinStability,
+  populationStd,
   wilson,
   requiredSamples,
   sessionSnowballRisk,
