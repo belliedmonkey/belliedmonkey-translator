@@ -3,6 +3,11 @@
 const fs = require('fs');
 const path = require('path');
 const { resolveActiveLedgerPath } = require('../validate.js');
+const {
+  analyzeRepoLedgers,
+  renderDegradationHeatmapSvg,
+  renderRepoHeadroomAndHeatmapSvg,
+} = require('../headroom-and-heatmap.js');
 
 const ROOT = path.join(__dirname, '..', '..', '..');
 
@@ -419,6 +424,12 @@ function buildCharts(rootDir = ROOT, { write = true } = {}) {
     charts['bm-realtime-big3-pitfalls.svg'] = renderRealtimeBig3PitfallsSvg(big3Ledger);
   }
 
+  const headroomAnalysis = analyzeRepoLedgers(rootDir);
+  const heatmapSvg = renderRepoHeadroomAndHeatmapSvg(headroomAnalysis);
+  if (heatmapSvg) {
+    charts['bm-bench-degradation-heatmap.svg'] = heatmapSvg;
+  }
+
   if (write) {
     const outDir = path.join(rootDir, 'bench', 'results', 'charts');
     fs.mkdirSync(outDir, { recursive: true });
@@ -432,4 +443,6 @@ function buildCharts(rootDir = ROOT, { write = true } = {}) {
 module.exports = {
   summarizePerfLedger,
   buildCharts,
+  renderDegradationHeatmapSvg,
+  renderRepoHeadroomAndHeatmapSvg,
 };

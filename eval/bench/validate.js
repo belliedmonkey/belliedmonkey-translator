@@ -390,6 +390,15 @@ function validateLedger(ledger, rootDir = ROOT, opts = {}) {
     errors.push(...checkTextHygiene(svg, 'bm-model-m5-simul.svg'));
   }
 
+  const hmSvgPath = path.join(rootDir, 'bench', 'results', 'charts', 'bm-bench-degradation-heatmap.svg');
+  if (fs.existsSync(hmSvgPath)) {
+    const svg = fs.readFileSync(hmSvgPath, 'utf8');
+    if (!svg.startsWith('<svg ') || !svg.trim().endsWith('</svg>')) {
+      fail('bm-bench-degradation-heatmap.svg: invalid SVG document');
+    }
+    errors.push(...checkTextHygiene(svg, 'bm-bench-degradation-heatmap.svg'));
+  }
+
   return errors;
 }
 
@@ -1379,6 +1388,17 @@ function validateEvalHardeningLedger(h, rootDir = ROOT) {
   return errors;
 }
 
+function auditSaturationSummary(rootDir = ROOT) {
+  const { analyzeRepoLedgers } = require('./headroom-and-heatmap.js');
+  const analysis = analyzeRepoLedgers(rootDir);
+  return {
+    summary: analysis.saturationSummary,
+    audit: analysis.saturationAudit,
+    activeSaturated: analysis.saturationAudit.filter((s) => s.saturated && !s.historical),
+    historicalSaturated: analysis.saturationAudit.filter((s) => s.saturated && s.historical),
+  };
+}
+
 module.exports = {
   ROOT,
   VALID_SUITES,
@@ -1406,4 +1426,5 @@ module.exports = {
   validateModelSimulLedger,
   validateQuarantineRegistry,
   validateEvalHardeningLedger,
+  auditSaturationSummary,
 };

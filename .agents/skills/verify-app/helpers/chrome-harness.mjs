@@ -12,6 +12,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { appendInputEvent } from './verify-admission.mjs';
 
 const require = createRequire(import.meta.url);
 const SCRIPT_REAL = fs.realpathSync(fileURLToPath(import.meta.url));
@@ -530,8 +531,12 @@ async function cmdStart(opts) {
       mockPid: fixture?.pid || null,
       mockPort: fixture?.port || null,
       auth: { mode: opts.auth, signedIn: false },
+      inputEventsPath: path.join(opts.out, 'input-events.jsonl'),
       startedAt: new Date().toISOString(),
     };
+    if (!fs.existsSync(session.inputEventsPath)) {
+      fs.writeFileSync(session.inputEventsPath, '', 'utf8');
+    }
     fs.writeFileSync(sessionPath, JSON.stringify(session, null, 2));
 
     if (opts.auth !== 'none') {
@@ -624,6 +629,14 @@ async function cmdNavigate(opts) {
     await cdp.send('Page.navigate', { url: targetUrl }, sessionId);
     const ready = await waitForPageReady(cdp, sessionId, targetUrl, isYouTubeVideoUrl(targetUrl) ? 15000 : 8000);
     const title = await evalInTarget(cdp, sessionId, 'document.title').catch(() => '');
+    appendInputEvent(opts.out, {
+      surface: 'chrome',
+      pid: s.pid,
+      action: 'navigate',
+      target: opts.page || targetUrl,
+      method: 'cdp-navigate',
+      ok: true,
+    });
     console.log(JSON.stringify({ ok: true, url: targetUrl, title, ...ready }, null, 2));
   } finally {
     cdp.close();
