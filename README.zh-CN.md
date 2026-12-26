@@ -452,7 +452,7 @@ Mock `fetch()` 的单测全绿不代表线上没坑。把 `BM-Bench` 打向真�
 所以这里把标准的 MV3 架构倒了过来：**所有服务商的 `fetch()` 都在 content script 里执行**
 （[`extension/content/translation-api.js`](extension/content/translation-api.js)），
 content script 直接从 `chrome.storage.local` 读设置，而不是去问 worker。
-[`extension/background.js`](extension/background.js) 只有 549 行，负责默认值、角标、清缓存和
+[`extension/background.js`](extension/background.js) 只有 668 行，负责默认值、角标、清缓存和
 尽力而为的匿名遥测转发（BEL-277：页面 CSP 能拦住内容脚本的 `fetch`，所以 ingest 的 POST 由
 worker 代发）—— 它从不在翻译的关键路径上。
 

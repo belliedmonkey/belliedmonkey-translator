@@ -139,6 +139,15 @@ function Popup() {
   useEffect(() => {
     SettingsStore.init(SETTINGS_SCHEMA.keysFor('popup'));
   }, []);
+  useEffect(() => {
+    if (!ready || !Registry.hostedOnly()) return;
+    if (typeof EngineState === 'undefined' || !EngineState.hostedSanitizePatch) return;
+    const clean = EngineState.hostedSanitizePatch(s, {
+      ttsEngines: Registry.ttsEngines(),
+      sttEngines: Registry.sttEngines(),
+    });
+    if (Object.keys(clean).length) SettingsStore.setMany(clean).catch(() => {});
+  }, [ready, s.provider, s.apiKey, s.apiModel, s.apiKeyOwner, s.engineChosen, s.sttEngine, s.sttApiKey]);
   // BEL-440：Safari 扩展首次打开且尚未配置时，静默从宿主 App MTVault 拉取一次（免费额度 / BYOK）。
   const vaultTriedRef = useRef(false);
   useEffect(() => {

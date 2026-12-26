@@ -250,37 +250,12 @@ async function ensureDefaults() {
   // 不动。ownerFix257 让整段只跑一次；patch 为空的那次也要落标记，否则每次
   // 启动都会重扫。标记走 raw storage —— 它不是设置，不进 SETTINGS_SCHEMA。
   Object.assign(patch, ownerCorrectionPatch(cur));
-  // BEL-519: App Store 国际版严格 3.1.1 托管模式下，存量用户升级若原存第三方/Google 引擎
-  // 或非 bmg_ Key，自动收敛至 grant 与本机语音，避免残留旧配置触发第三方直连或假已配好态。
-  if (Registry.hostedOnly()) {
-    const prov = String(cur.provider || '').trim();
-    const key = String(cur.apiKey || '').trim();
-    if (prov && prov !== 'grant') {
-      patch.provider = 'grant';
-      patch.apiBaseUrl = '';
-      patch.apiModel = '';
-      if (key && !/^bmg_/i.test(key)) { patch.apiKey = ''; patch.apiKeyOwner = ''; }
-    } else if (key && !/^bmg_/i.test(key)) {
-      patch.apiKey = '';
-      patch.apiKeyOwner = '';
-    }
-    const validTts = new Set((Registry.ttsEngines() || []).map((e) => e && e.id).filter(Boolean));
-    if (cur.ttsEngine && !validTts.has(cur.ttsEngine)) {
-      patch.ttsEngine = validTts.has('browser') ? 'browser' : '';
-      patch.ttsApiKey = '';
-      patch.ttsKeyOwner = '';
-      patch.ttsBaseUrl = '';
-      patch.ttsModel = '';
-    }
-    const validStt = new Set((Registry.sttEngines() || []).map((e) => e && e.id).filter(Boolean));
-    if (cur.sttEngine && !validStt.has(cur.sttEngine)) {
-      patch.sttEngine = '';
-      patch.sttApiKey = '';
-      patch.sttKeyOwner = '';
-      patch.sttBaseUrl = '';
-      patch.sttModel = '';
-    }
-    if (cur.thaiGrokStt === true) patch.thaiGrokStt = false;
+  if (Registry.hostedOnly() && typeof EngineState !== 'undefined' && EngineState && EngineState.hostedSanitizePatch) {
+    Object.assign(patch, EngineState.hostedSanitizePatch(cur, {
+      hostedOnly: true,
+      ttsEngines: Registry.ttsEngines(),
+      sttEngines: Registry.sttEngines(),
+    }));
   }
   if (Object.keys(patch).length) await set(patch);
 }
@@ -522,7 +497,7 @@ async function claimAndApply(opts) {
   // BEL-230：换号时三槽已在 claim 之前清空，replaceKeyTail 由调用方显式带旧尾号
   // 进来，plan() 仍按「这是上一枚额度令牌」处理（而不是把它当用户自己的 key）。
   const plan = LearnGrant.plan(claimed, cur, window, {
-    overwrite: !!o.overwrite,
+    overwrite: !!o.overwrite || Registry.hostedOnly(),
     replaceKeyTail: o.replaceKeyTail != null ? o.replaceKeyTail : undefined,
   });
   // writes + marks 一笔落盘：拆成两次 set 会在中间留下「槽写了、grantTail 还没写」

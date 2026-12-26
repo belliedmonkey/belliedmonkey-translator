@@ -88,14 +88,16 @@ function defaultProviders() {
   try { return Registry.providers() || []; } catch (_) { return []; }
 }
 
-function defaultNeedsSetup(cur, providers) {
+function defaultNeedsSetup(cur, providers, hostedOnly) {
   try {
     if (typeof EngineState !== 'undefined' && EngineState && typeof EngineState.needsSetup === 'function') {
-      return EngineState.needsSetup(cur);
+      return EngineState.needsSetup(cur, hostedOnly !== undefined ? { hostedOnly } : undefined);
     }
   } catch (_) {}
   const s = cur || {};
-  if (String(s.apiKey || '').trim()) return false;
+  const k = String(s.apiKey || '').trim();
+  if (hostedOnly) return !/^bmg_/i.test(k);
+  if (k) return false;
   const list = providers || defaultProviders();
   const p = list.find((x) => x && x.id === s.provider) || list[0] || null;
   if (!p) return false;
@@ -114,8 +116,9 @@ function tail8(v) {
 export function buildPatch(snap, currentSettings, opts) {
   const o = opts || {};
   const cur = currentSettings || {};
+  const hostedOnly = o.hostedOnly !== undefined ? !!o.hostedOnly : Registry.hostedOnly();
   const providers = o.providers || defaultProviders();
-  const needsSetupFn = o.needsSetup || ((s) => defaultNeedsSetup(s, providers));
+  const needsSetupFn = o.needsSetup || ((s) => defaultNeedsSetup(s, providers, hostedOnly));
 
   if (!o.force && !needsSetupFn(cur)) return null;
   if (!snap || snap.ok !== true || snap.empty) return null;
@@ -129,6 +132,7 @@ export function buildPatch(snap, currentSettings, opts) {
   if (!rawProvider) return null;
 
   const isGrant = /^bmg_/i.test(apiKey);
+  if (hostedOnly && !isGrant) return null;
   const targetProvider = isGrant ? 'grant' : rawProvider;
   const entry = providers.find((p) => p && p.id === targetProvider) || null;
   if (!entry) return null;
@@ -194,10 +198,11 @@ function trackVaultPull(result, trackFn) {
 
 export async function hydrate(opts) {
   const o = opts || {};
+  const hostedOnly = o.hostedOnly !== undefined ? !!o.hostedOnly : Registry.hostedOnly();
   const read = o.readSettings || (() => defaultRead(READ_KEYS));
   const write = o.writeSettings || defaultWrite;
   const providers = o.providers || defaultProviders();
-  const needsSetupFn = o.needsSetup || ((s) => defaultNeedsSetup(s, providers));
+  const needsSetupFn = o.needsSetup || ((s) => defaultNeedsSetup(s, providers, hostedOnly));
 
   const cur = await read();
   if (!o.force && !needsSetupFn(cur)) {
@@ -216,7 +221,9 @@ export async function hydrate(opts) {
     return { ok: true, hydrated: false, empty: true, reason: 'empty' };
   }
 
-  const patch = buildPatch(snap, cur, { force: !!o.force, providers, needsSetup: needsSetupFn, now: o.now });
+  const patch = buildPatch(snap, cur, {
+    force: !!o.force, hostedOnly, providers, needsSetup: needsSetupFn, now: o.now,
+  });
   if (!patch) {
     trackVaultPull('err', o.track);
     return { ok: true, hydrated: false, reason: 'invalid_snapshot' };
@@ -240,10 +247,13 @@ export async function hydrate(opts) {
  */
 export async function reconcileGrantAuthError(opts) {
   const o = opts || {};
+  const hostedOnly = o.hostedOnly !== undefined ? !!o.hostedOnly : Registry.hostedOnly();
   const read = o.readSettings || (() => defaultRead(READ_KEYS));
   const write = o.writeSettings || defaultWrite;
   const cur = await read();
-  if (!/^bmg_/i.test(String(cur.apiKey || '').trim())) {
+  const curKey = String(cur.apiKey || '').trim();
+  const curIsGrant = /^bmg_/i.test(curKey);
+  if (!curIsGrant && !hostedOnly) {
     return { ok: true, action: 'noop' };
   }
   if (!o.sendNative && !isAvailable()) {
@@ -252,18 +262,38 @@ export async function reconcileGrantAuthError(opts) {
   const snap = await pullNative({ sendNative: o.sendNative, retryDelayMs: o.retryDelayMs });
   if (!snap.ok) return { ok: false, action: 'native_err' };
   if (snap.empty) {
-    await write({
+    const clearPatch = {
       apiKey: '',
       apiKeyOwner: '',
+      apiBaseUrl: '',
+      apiModel: '',
       grantTail: '',
       engineChosen: false,
       vaultSyncedAt: o.now ? o.now() : Date.now(),
-    });
+    };
+    if (hostedOnly) clearPatch.provider = 'grant';
+    await write(clearPatch);
     return { ok: true, action: 'cleared' };
   }
   const nextKey = String((snap.secret && snap.secret.apiKey) || '').trim();
-  if (nextKey && nextKey !== String(cur.apiKey || '').trim()) {
-    const patch = buildPatch(snap, cur, { force: true, providers: o.providers, now: o.now });
+  if (hostedOnly && !/^bmg_/i.test(nextKey)) {
+    if (!curIsGrant && curKey) {
+      await write({
+        provider: 'grant',
+        apiKey: '',
+        apiKeyOwner: '',
+        apiBaseUrl: '',
+        apiModel: '',
+        grantTail: '',
+        engineChosen: false,
+        vaultSyncedAt: o.now ? o.now() : Date.now(),
+      });
+      return { ok: true, action: 'cleared' };
+    }
+    return { ok: true, action: 'unchanged' };
+  }
+  if (nextKey && nextKey !== curKey) {
+    const patch = buildPatch(snap, cur, { force: true, hostedOnly, providers: o.providers, now: o.now });
     if (patch) {
       await write(patch);
       return { ok: true, action: 'refreshed' };

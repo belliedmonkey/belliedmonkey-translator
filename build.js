@@ -261,6 +261,16 @@ function rewriteDefaultProvider(text, what, providerId) {
   return text.replace(NEEDLE, `provider: '${providerId}', // CHINA build: google is not in this flavor's registry (build.js)`);
 }
 
+function rewriteHostedOnly(text, what) {
+  const NEEDLE = 'const HOSTED_ONLY = false;';
+  const first = text.indexOf(NEEDLE);
+  if (first < 0 || text.indexOf(NEEDLE, first + 1) >= 0) {
+    console.error(`✗ hosted-only rewrite: expected exactly one \`${NEEDLE}\` in ${what}`);
+    process.exit(1);
+  }
+  return text.replace(NEEDLE, 'const HOSTED_ONLY = true; // App Store hosted-only build (build.js)');
+}
+
 // 门禁:两个 flavor 都查。**一个 flavor 的默认值指向它自己注册表里没有的引擎,是错误**,
 // 而这种错误在构建期完全看得见——上面那个 bug 出货了才被真机发现,不该再有第二次。
 function defaultProviderGate(dir, label, flavor, opts) {
@@ -1557,9 +1567,11 @@ if (FLAVOR === 'china') {
   // 默认引擎:google 只在 global 注册表里,中国版必须换成本 flavor 有的那个。
   const bgPath = path.join(DIST, 'background.js');
   if (CHINA_HOSTED_ONLY) {
-    fs.writeFileSync(bgPath, rewriteDefaultProvider(
-      fs.readFileSync(bgPath, 'utf8'), 'dist-china-appstore/background.js', 'grant'));
-    log('China flavor (hosted-only): default provider google → grant');
+    let bg = rewriteDefaultProvider(
+      fs.readFileSync(bgPath, 'utf8'), 'dist-china-appstore/background.js', 'grant');
+    bg = rewriteHostedOnly(bg, 'dist-china-appstore/background.js');
+    fs.writeFileSync(bgPath, bg);
+    log('China flavor (hosted-only): default provider google → grant, HOSTED_ONLY → true');
   } else {
     fs.writeFileSync(bgPath, rewriteDefaultProvider(
       fs.readFileSync(bgPath, 'utf8'), 'dist-china/background.js', 'deepseek'));
@@ -1572,9 +1584,11 @@ if (APPSTORE) {
   generateTts(DIST, 'global', { hostedOnly: true });
   generateStt(DIST, 'global', { hostedOnly: true });
   const bgPath = path.join(DIST, 'background.js');
-  fs.writeFileSync(bgPath, rewriteDefaultProvider(
-    fs.readFileSync(bgPath, 'utf8'), 'dist-appstore/background.js', 'grant'));
-  log('App Store hosted-only: providers=[grant], tts=[browser,device,grant_speech], stt=[grant_stt], default provider google → grant');
+  let bg = rewriteDefaultProvider(
+    fs.readFileSync(bgPath, 'utf8'), 'dist-appstore/background.js', 'grant');
+  bg = rewriteHostedOnly(bg, 'dist-appstore/background.js');
+  fs.writeFileSync(bgPath, bg);
+  log('App Store hosted-only: providers=[grant], tts=[browser,device,grant_speech], stt=[grant_stt], default provider google → grant, HOSTED_ONLY → true');
 }
 
 // ─── UI bundles（React，domain-design §10）──────────────────────────────────
@@ -1835,6 +1849,10 @@ nameLengthGate(DIST);
     const appScript = fs.readFileSync(path.join(ROOT, APP_OUT, 'Script.js'), 'utf8');
     if (!appScript.includes('window.MT_HOSTED_ONLY = true;')) {
       err(`${APP_OUT}/Script.js missing MT_HOSTED_ONLY = true`); process.exit(1);
+    }
+    const bgHosted = fs.readFileSync(path.join(DIST, 'background.js'), 'utf8');
+    if (!bgHosted.includes('const HOSTED_ONLY = true;')) {
+      err(`${path.basename(DIST)}/background.js missing HOSTED_ONLY = true`); process.exit(1);
     }
     if (/api\.x\.ai|grok-stt-start|platform\.openai\.com\/api-keys|openrouter\.ai\/keys|bailian\.console\.aliyun\.com|modelstudio\.console\.alibabacloud\.com/i.test(appScript)) {
       err(`${APP_OUT}/Script.js leaked forbidden 3.1.1 third-party key/Grok reference`); process.exit(1);

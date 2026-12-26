@@ -38,6 +38,18 @@
   // 「翻译中…」永不结束就是同一族）。超时 = 空设置 = 和原来的 `s || {}` 同一个方向。
   const settings = await RequestShape.storageGet(SETTINGS_KEYS, {});
 
+  if (typeof EngineState !== 'undefined' && EngineState.hostedSanitizePatch) {
+    const cleanPatch = EngineState.hostedSanitizePatch(settings);
+    if (Object.keys(cleanPatch).length) {
+      Object.assign(settings, cleanPatch);
+      try {
+        chrome.storage.local.set(cleanPatch, () => {
+          try { RequestShape.refresh(); } catch (_) {}
+        });
+      } catch (_) {}
+    }
+  }
+
   // 存着的引擎 id 本次构建不认识 ⇒ **就地改正存储**，不只是运行时兜一下。
   //
   // 只兜运行时会留下一个更坏的状态：设置页的 <select> 里没有那一项，浏览器强制显示

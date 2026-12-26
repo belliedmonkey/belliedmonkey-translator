@@ -950,6 +950,11 @@ var RequestShape = (() => {
       }
     }
     if (!key && o.needsKey) throw preflightError('no_key_for_provider', 'no API key for this provider');
+    // 必须排在下面 owner 门之前：未迁移 BYOK key 的 owner 为空会被下条放行，但绝不许发往中继。
+    if (role === 'byok' && (GRANT_IDS.indexOf(pid) >= 0 || isGrantEndpoint(o.url))) {
+      throw preflightError('key_owner_mismatch',
+        'non-grant API key cannot be sent to relay engine "' + (pid || '(relay)') + '"');
+    }
     // byok 归属门：A 的 key 不许发给 B。owner 为空 = 旧配置还没迁移 —— 不判，
     // 由迁移补上 owner 后从下一次请求开始生效（不阻断已有用户）。
     if (role === 'byok' && owner && pid && owner !== pid) {

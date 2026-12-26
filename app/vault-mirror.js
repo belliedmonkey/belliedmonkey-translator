@@ -111,13 +111,16 @@
     // 引擎 id 先过注册表。**过期的 id 不许静默回落**到某个默认引擎 —— 那会让用户
     // 在弹层里用上一个他没选过的引擎（可能还是要花钱的那个），而界面上看不出来。
     // 认不出来就整份快照当作「没配」，扩展那边出未配置态、给「打开大肚猴翻译」。
-    const known = (typeof EngineState !== 'undefined' && EngineState.byId)
-      ? !!EngineState.byId(tr.provider) : !!tr.provider;
+    const isHosted = (typeof EngineState !== 'undefined' && EngineState.hostedOnly)
+      ? EngineState.hostedOnly() : (root.MT_HOSTED_ONLY === true);
+    const keyValid = !isHosted || /^bmg_/i.test(String(tr.apiKey || '').trim());
+    const known = keyValid && ((typeof EngineState !== 'undefined' && EngineState.byId)
+      ? !!EngineState.byId(tr.provider) : !!tr.provider);
     const rules = (s.learnRules && typeof s.learnRules === 'object') ? s.learnRules : {};
 
     const nonSecret = {
       provider: known ? tr.provider : '',
-      baseUrl: known ? (tr.baseUrl || '') : '',
+      baseUrl: (known && !isHosted) ? (tr.baseUrl || '') : '',
       model: known ? (tr.model || '') : '',
       targetLang: s.targetLang || '',
       uiLang: s.uiLang || '',
@@ -140,7 +143,7 @@
       // 哪个 flavor：**按注册表实际内容判定，不按名字**（同 app.js 485 行那条纪律）。
       // 中国版的注册表里没有 google —— 那是 global-only 的免费通道，也是未配置态里
       // 「领免费额度」那个主按钮存在的前提。注册表哪天变了，这里自动跟着变。
-      flavor: flavor || (hasFreeChannel() ? 'global' : 'china'),
+      flavor: flavor || ((isHosted && root.MT_FLAVOR) ? root.MT_FLAVOR : (hasFreeChannel() ? 'global' : 'china')),
       schema: 1,
     };
     // undefined 不进快照：JSON 里它会整个消失，而「没有这个键」与「键在但值是
