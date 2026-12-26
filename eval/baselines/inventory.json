@@ -1,6 +1,6 @@
 {
   "schema": "belliedmonkey.baseline-inventory.v1",
-  "sourceVersion": "1.26.0",
+  "sourceVersion": "1.26.1",
   "readOn": "2026-12-01",
   "comparedTo": "1d786562cf4f8fc431e66d256038fcde74c13d36",
   "inventoryKind": "wiring-refresh",
