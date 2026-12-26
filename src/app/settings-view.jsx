@@ -54,6 +54,7 @@ import GrantCard from '../shared/grant-view.jsx';
 import * as SourcesView from '../shared/sources-view-view.jsx';
 import IapClient from './iap-client.js';
 import IapSheet from './iap-sheet.jsx';
+import * as TelemetrySession from './telemetry-session.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -490,6 +491,11 @@ export default function SettingsView() {
   const [iapError, setIapError] = useState('');
   const [iapStatus, setIapStatus] = useState('');
   const iapCtrlRef = useRef(null);
+  const iapPricesRef = useRef({});
+  const iapOpenSeqRef = useRef(0);
+  const iapSessionRef = useRef(null);
+  const iapActivePurchaseRef = useRef(false);
+  useEffect(() => { iapPricesRef.current = iapPrices; }, [iapPrices]);
   useEffect(() => MacUpdate.subscribeUpdateState(setMacUpdate), []);
   const [packRetryCapped, setPackRetryCapped] = useState(() => packRetryShared().hasCappedPack(Date.now()));
   useEffect(() => packRetryShared().subscribe(() => {
@@ -3022,10 +3028,31 @@ export default function SettingsView() {
         try { await paintNow(); } catch (_) {}
         if (ev && ev.isRestore) return;
         const pid = (res && res.productId) || (ev && ev.productId) || '';
+        if (!iapActivePurchaseRef.current) {
+          try {
+            TelemetrySession.purchaseOk({
+              productId: pid,
+              surface: 'unfinished_sync',
+              idempotent: !!(res && res.idempotent),
+              ms: (res && res.verifyMs != null) ? res.verifyMs : undefined,
+            });
+          } catch (_) {}
+        }
         const msg = IapClient.isBoostProductId(pid)
           ? tRef.current('iap_boost_activated_toast', '一次性加量包已到账（永不过期）')
           : tRef.current('iap_sub_activated_toast', '大肚猴畅享版已生效');
         showToast(msg);
+      },
+      onUnfinishedFailed: (res, ev) => {
+        if (iapActivePurchaseRef.current || (ev && ev.isRestore)) return;
+        try {
+          TelemetrySession.purchaseFail({
+            productId: (ev && ev.productId) || '',
+            surface: 'unfinished_sync',
+            res,
+            ms: (res && res.verifyMs != null) ? res.verifyMs : undefined,
+          });
+        } catch (_) {}
       },
     });
     iapCtrlRef.current = ctrl;
@@ -3037,16 +3064,114 @@ export default function SettingsView() {
     };
   }, [appStoreIap]);
 
-  function openIapSheet(modeOverride) {
+  function emitPaywallViewIfNeeded(session, productsLoaded) {
+    if (!session || session.viewEmitted) return;
+    session.viewEmitted = true;
+    const loaded = TelemetrySession.classifyProductsLoaded(productsLoaded);
+    const send = (isFirst) => {
+      try {
+        TelemetrySession.paywallView({
+          source: session.source,
+          mode: session.mode,
+          planState: session.planState,
+          firstSeen: isFirst,
+          productsLoaded: loaded,
+        });
+      } catch (_) {}
+    };
+    if (typeof session.firstSeen === 'boolean') {
+      send(session.firstSeen);
+    } else if (session.firstSeenPromise) {
+      session.firstSeenPromise.then(send, () => send(false));
+    } else {
+      send(false);
+    }
+  }
+
+  function dismissIapSheet(action, closeSheet) {
+    const session = iapSessionRef.current;
+    if (closeSheet) setIapOpen(false);
+    if (!session || session.succeeded || session.dismissEmitted) return;
+    session.dismissEmitted = true;
+    if (closeSheet) session.open = false;
+    const emitDismiss = () => {
+      try {
+        TelemetrySession.paywallDismiss({
+          mode: session.mode,
+          action,
+          selectedSkuKind: session.selectedSkuKind,
+          toggledPlan: session.toggledPlan,
+        });
+      } catch (_) {}
+    };
+    if (!session.viewEmitted) {
+      session.viewEmitted = true;
+      const loaded = Object.keys(iapPricesRef.current || {}).length > 0 ? 'ok' : 'empty';
+      const emitBoth = (isFirst) => {
+        try {
+          TelemetrySession.paywallView({
+            source: session.source,
+            mode: session.mode,
+            planState: session.planState,
+            firstSeen: isFirst,
+            productsLoaded: loaded,
+          });
+        } catch (_) {}
+        emitDismiss();
+      };
+      if (typeof session.firstSeen === 'boolean') emitBoth(session.firstSeen);
+      else if (session.firstSeenPromise) session.firstSeenPromise.then(emitBoth, () => emitBoth(false));
+      else emitBoth(false);
+      return;
+    }
+    emitDismiss();
+  }
+
+  function openIapSheet(modeOverride, sourceOverride) {
     if (!appStoreIap) return;
     const nextMode = modeOverride === 'cap_reached' || modeOverride === 'paywall'
       ? modeOverride
       : (quotaPool.poolState === 'pro_cap_reached' ? 'cap_reached' : 'paywall');
+    const source = (sourceOverride === 'settings_home' || sourceOverride === 'settings_quota'
+      || sourceOverride === 'safari_handoff' || sourceOverride === 'feature_halt')
+      ? sourceOverride
+      : (pageRef.current === 'home' ? 'settings_home' : 'settings_quota');
+    const planState = TelemetrySession.resolvePaywallPlanState(grantState, quotaPool);
+    const seq = ++iapOpenSeqRef.current;
+    const session = {
+      seq,
+      open: true,
+      mode: nextMode,
+      source,
+      planState,
+      firstSeen: null,
+      firstSeenPromise: null,
+      viewEmitted: false,
+      dismissEmitted: false,
+      succeeded: false,
+      selectedSkuKind: nextMode === 'cap_reached' ? 'pack_large' : 'sub_yearly',
+      toggledPlan: false,
+    };
+    session.firstSeenPromise = TelemetrySession.consumePaywallFirstSeen()
+      .then((v) => { session.firstSeen = !!v; return !!v; })
+      .catch(() => { session.firstSeen = false; return false; });
+    iapSessionRef.current = session;
     setIapMode(nextMode);
     setIapError('');
     setIapStatus('');
     setIapOpen(true);
-    if (iapCtrlRef.current) iapCtrlRef.current.loadProducts().catch(() => {});
+
+    const ctrl = iapCtrlRef.current;
+    const prodPromise = ctrl
+      ? ctrl.loadProducts().catch(() => ({ ok: false, status: 'error', count: 0, error: 'load_failed' }))
+      : Promise.resolve({ ok: false, status: 'error', count: 0, error: 'bridge_unavailable' });
+    Promise.all([session.firstSeenPromise, prodPromise]).then(([, prodRes]) => {
+      if (iapOpenSeqRef.current !== seq || iapSessionRef.current !== session) return;
+      emitPaywallViewIfNeeded(session, prodRes);
+    }, () => {
+      if (iapOpenSeqRef.current !== seq || iapSessionRef.current !== session) return;
+      emitPaywallViewIfNeeded(session, 'error');
+    });
   }
 
   function mapIapError(res) {
@@ -3064,8 +3189,17 @@ export default function SettingsView() {
 
   async function handleIapPurchase(productId) {
     if (iapBusy || !iapCtrlRef.current) return;
+    const sheetSession = iapSessionRef.current;
+    const surface = (sheetSession && sheetSession.mode) || iapMode || 'paywall';
+    if (sheetSession && !sheetSession.viewEmitted) {
+      emitPaywallViewIfNeeded(sheetSession, Object.keys(iapPricesRef.current || {}).length > 0 ? 'ok' : 'empty');
+    }
     const session = settingsModel.currentSession();
     if (!session) {
+      try {
+        TelemetrySession.purchaseStart({ productId, surface });
+        TelemetrySession.purchaseFail({ productId, surface, res: { ok: false, code: 'session' }, ms: 0 });
+      } catch (_) {}
       setIapError(t('iap_err_signin', '请先登录账号再购买，以便将额度绑定到你的账号。'));
       return;
     }
@@ -3073,17 +3207,39 @@ export default function SettingsView() {
     setIapBusyAction('purchase');
     setIapError('');
     setIapStatus('');
+    const startedAt = Date.now();
+    try { TelemetrySession.purchaseStart({ productId, surface }); } catch (_) {}
+    iapActivePurchaseRef.current = true;
     try {
       const uid = (session.user && session.user.id) || session.userId || '';
       const res = await iapCtrlRef.current.purchase(productId, uid);
+      const ms = Math.max(0, Date.now() - startedAt);
       if (res && res.ok) {
+        if (sheetSession) {
+          sheetSession.succeeded = true;
+          sheetSession.open = false;
+        }
+        try {
+          TelemetrySession.purchaseOk({
+            productId: res.productId || productId,
+            surface,
+            idempotent: !!res.idempotent,
+            ms,
+          });
+        } catch (_) {}
         setIapOpen(false);
-      } else if (res && res.cancelled) {
-        setIapError('');
       } else {
-        setIapError(mapIapError(res));
+        try {
+          TelemetrySession.purchaseFail({ productId, surface, res, ms });
+        } catch (_) {}
+        if (res && res.cancelled) {
+          setIapError('');
+        } else {
+          setIapError(mapIapError(res));
+        }
       }
     } finally {
+      iapActivePurchaseRef.current = false;
       setIapBusy(false);
       setIapBusyAction('');
     }
@@ -3091,8 +3247,10 @@ export default function SettingsView() {
 
   async function handleIapRestore() {
     if (iapBusy || !iapCtrlRef.current) return;
+    const sheetSession = iapSessionRef.current;
     const session = settingsModel.currentSession();
     if (!session) {
+      try { TelemetrySession.restorePurchase({ result: 'fail', reason: 'unauthenticated', ms: 0 }); } catch (_) {}
       setIapError(t('iap_err_signin', '请先登录账号再购买，以便将额度绑定到你的账号。'));
       return;
     }
@@ -3100,14 +3258,23 @@ export default function SettingsView() {
     setIapBusyAction('restore');
     setIapError('');
     setIapStatus('');
+    const startedAt = Date.now();
     try {
       const res = await iapCtrlRef.current.restoreSubscriptions();
+      const ms = Math.max(0, Date.now() - startedAt);
       if (res && res.ok && res.restored > 0) {
+        if (sheetSession) {
+          sheetSession.succeeded = true;
+          sheetSession.open = false;
+        }
+        try { TelemetrySession.restorePurchase({ result: 'restored', ms }); } catch (_) {}
         setIapOpen(false);
         showToast(t('iap_sub_restored_toast', '已恢复你的畅享版订阅'));
       } else if (res && res.ok && res.empty) {
+        try { TelemetrySession.restorePurchase({ result: 'empty', ms }); } catch (_) {}
         setIapStatus(t('iap_sub_restore_empty', '未找到当前 Apple 账户下生效中的订阅记录。'));
       } else {
+        try { TelemetrySession.restorePurchase({ result: 'fail', res, ms }); } catch (_) {}
         setIapError(mapIapError(res));
       }
     } finally {
@@ -3222,7 +3389,7 @@ export default function SettingsView() {
                 onRefresh={refreshQuota}
                 onAction={handleGrantCardAction}
                 showTopup={appStoreIap}
-                onTopup={openIapSheet}
+                onTopup={(m) => openIapSheet(m, 'settings_home')}
                 onManage={handleIapManage}
                 hidden={!grantVisible}
               />
@@ -3762,7 +3929,7 @@ export default function SettingsView() {
             onRefresh={refreshQuota}
             onAction={handleGrantCardAction}
             showTopup={appStoreIap}
-            onTopup={openIapSheet}
+            onTopup={(m) => openIapSheet(m, 'settings_quota')}
             onManage={handleIapManage}
             hidden={!grantVisible}
           />
@@ -4582,10 +4749,24 @@ export default function SettingsView() {
         statusText={iapStatus}
         isSubscribed={quotaPool.isPro}
         t={t}
-        onClose={() => { if (!iapBusy) setIapOpen(false); }}
+        onClose={() => { if (!iapBusy) dismissIapSheet('close', true); }}
+        onContinueOffline={() => { if (!iapBusy) dismissIapSheet('continue_offline', true); }}
+        onSelectPlan={(productId) => {
+          const s = iapSessionRef.current;
+          if (!s || s.mode === 'cap_reached') return;
+          const nextKind = TelemetrySession.skuKindOf(productId);
+          if (nextKind && nextKind !== s.selectedSkuKind) {
+            s.selectedSkuKind = nextKind;
+            s.toggledPlan = true;
+          }
+        }}
         onPurchase={handleIapPurchase}
         onRestore={handleIapRestore}
-        onManageSubscriptions={handleIapManage}
+        onManageSubscriptions={() => {
+          if (iapBusy) return;
+          dismissIapSheet('manage_sub', false);
+          handleIapManage();
+        }}
         onOpenExternal={(url) => {
           const h = settingsModel.hooks();
           if (h.openExternal) h.openExternal(url);

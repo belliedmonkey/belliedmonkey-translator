@@ -322,7 +322,9 @@
         "chat",
         "tts",
         "stt"
-      ]
+      ],
+      "cost_micros": "int",
+      "model": "id"
     },
     "grant_debit_fail": {
       "surface": [
@@ -979,6 +981,134 @@
         "fail_skip",
         "os_below_min"
       ]
+    },
+    "paywall_view": {
+      "launch_id": "id",
+      "source": [
+        "settings_home",
+        "settings_quota",
+        "safari_handoff",
+        "feature_halt"
+      ],
+      "mode": [
+        "paywall",
+        "cap_reached"
+      ],
+      "plan_state": [
+        "trial",
+        "trial_exhausted",
+        "pro_active",
+        "pro_cap_reached",
+        "unclaimed",
+        "unknown"
+      ],
+      "first_seen": [
+        "true",
+        "false"
+      ],
+      "products_loaded": [
+        "ok",
+        "empty",
+        "error"
+      ]
+    },
+    "paywall_dismiss": {
+      "launch_id": "id",
+      "mode": [
+        "paywall",
+        "cap_reached"
+      ],
+      "action": [
+        "close",
+        "continue_offline",
+        "manage_sub"
+      ],
+      "selected_sku_kind": [
+        "sub_yearly",
+        "sub_monthly",
+        "pack_large"
+      ],
+      "toggled_plan": [
+        "true",
+        "false"
+      ]
+    },
+    "purchase_start": {
+      "launch_id": "id",
+      "sku_kind": [
+        "sub_monthly",
+        "sub_yearly",
+        "pack_small",
+        "pack_large"
+      ],
+      "surface": [
+        "paywall",
+        "cap_reached"
+      ]
+    },
+    "purchase_ok": {
+      "launch_id": "id",
+      "sku_kind": [
+        "sub_monthly",
+        "sub_yearly",
+        "pack_small",
+        "pack_large"
+      ],
+      "surface": [
+        "paywall",
+        "cap_reached",
+        "unfinished_sync"
+      ],
+      "idempotent": [
+        "true",
+        "false"
+      ],
+      "ms": "int"
+    },
+    "purchase_fail": {
+      "launch_id": "id",
+      "sku_kind": [
+        "sub_monthly",
+        "sub_yearly",
+        "pack_small",
+        "pack_large"
+      ],
+      "surface": [
+        "paywall",
+        "cap_reached",
+        "unfinished_sync"
+      ],
+      "reason": [
+        "cancelled",
+        "pending",
+        "product_not_found",
+        "unauthenticated",
+        "owner_mismatch",
+        "network",
+        "verify_http",
+        "storekit",
+        "unknown"
+      ],
+      "http": "int",
+      "ms": "int"
+    },
+    "restore_purchase": {
+      "launch_id": "id",
+      "result": [
+        "restored",
+        "empty",
+        "fail"
+      ],
+      "reason": [
+        "network",
+        "verify_http",
+        "owner_mismatch",
+        "storekit",
+        "unauthenticated",
+        "timeout",
+        "unknown"
+      ],
+      "ms": "int"
     },
     "telemetry_off": {}
   },

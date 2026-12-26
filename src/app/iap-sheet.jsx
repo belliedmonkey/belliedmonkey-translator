@@ -42,6 +42,7 @@ export default function IapSheet({
   onManageSubscriptions,
   onOpenExternal,
   onContinueOffline,
+  onSelectPlan,
 }) {
   const t = tProp || ((_k, fb) => fb);
   const flavor = flavorProp || (typeof Registry !== 'undefined' && Registry && Registry.flavor ? Registry.flavor() : 'global');
@@ -202,7 +203,12 @@ export default function IapSheet({
                     role="radio"
                     aria-checked={active ? 'true' : 'false'}
                     disabled={!!busy}
-                    onClick={() => setSelectedId(p.id)}
+                    onClick={() => {
+                      if (p.id !== selectedId) {
+                        setSelectedId(p.id);
+                        if (onSelectPlan) onSelectPlan(p.id, p.period);
+                      }
+                    }}
                   >
                     <div className="iap-plan-opt-top">
                       <span className="iap-plan-name">{title}</span>

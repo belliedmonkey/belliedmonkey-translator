@@ -105,6 +105,24 @@ const ENGINE_TEST_SURFACES = SURFACES.concat(['setup_quick', 'setup_fields', 'se
 // app_feature 是 App 侧三个入口，ext_settings 是扩展设置页；不猜屏就不带这个键。
 const SETTINGS_SURFACES = ['app_home', 'app_onboard', 'app_feature', 'ext_settings'];
 
+// BEL-282 v2（2026-12-27 用户已批，§3.21）：国际版 App StoreKit 2 订阅 / 加量付费漏斗闭枚举。
+const IAP_SKU_KINDS = ['sub_monthly', 'sub_yearly', 'pack_small', 'pack_large'];
+const IAP_DISMISS_SKU_KINDS = ['sub_yearly', 'sub_monthly', 'pack_large'];
+const IAP_MODES = ['paywall', 'cap_reached'];
+const IAP_PURCHASE_SURFACES = ['paywall', 'cap_reached', 'unfinished_sync'];
+const IAP_PAYWALL_SOURCES = ['settings_home', 'settings_quota', 'safari_handoff', 'feature_halt'];
+const IAP_PLAN_STATES = ['trial', 'trial_exhausted', 'pro_active', 'pro_cap_reached', 'unclaimed', 'unknown'];
+const IAP_PRODUCTS_LOADED = ['ok', 'empty', 'error'];
+const IAP_DISMISS_ACTIONS = ['close', 'continue_offline', 'manage_sub'];
+const IAP_PURCHASE_FAIL_REASONS = [
+  'cancelled', 'pending', 'product_not_found', 'unauthenticated', 'owner_mismatch',
+  'network', 'verify_http', 'storekit', 'unknown',
+];
+const IAP_RESTORE_RESULTS = ['restored', 'empty', 'fail'];
+const IAP_RESTORE_FAIL_REASONS = [
+  'network', 'verify_http', 'owner_mismatch', 'storekit', 'unauthenticated', 'timeout', 'unknown',
+];
+
 const EVENTS = {
   installed: {},
   heartbeat: {},
@@ -273,10 +291,12 @@ const EVENTS = {
   // 事件正文仍守规则 4：没有 user_id / 邮箱 / 凭证 / 原文 / URL。user_id 只进第一方
   // bt_auth_ok（BEL-222）；该表的 install_id 与这里的事件可对上（仅支持与滥用排查，不进第三方）。
   //
-  // 免费额度记账（BEL-224）：只在 hosted `bt_grant_charge` 写成功 / 写失败时各记一条，
+  // 免费额度记账（BEL-224 / BEL-264 A2）：只在 hosted `bt_grant_charge` 写成功 / 写失败时各记一条，
   // 不按请求重试次数记。`kind` 与 bt_grant_usage.kind 同源；`surface` 是这次花费落在
-  // 哪个功能面（BEL-223 五值）。失败事件不另造错误枚举 —— 区分「成功/失败」靠事件名。
-  grant_debited: { surface: SURFACES, kind: ['chat', 'tts', 'stt'] },
+  // 哪个功能面（BEL-223 五值）。2026-12-27 用户已批 BEL-264 方案 A2：`grant_debited` 新增
+  // `cost_micros: int`（单次微美元花费整数）与 `model: id`（规范化短模型 slug），财务对账真源仍为
+  // `bt_grant_usage.cost_usd`。`grant_debit_fail` 记账未落定，维持 `{ surface, kind }` 不变。
+  grant_debited: { surface: SURFACES, kind: ['chat', 'tts', 'stt'], cost_micros: 'int', model: 'id' },
   grant_debit_fail: { surface: SURFACES, kind: ['chat', 'tts', 'stt'] },
   // 冷启（BEL-225）：登录墙**之前**也记，所以必须能分开已登录/未登录。`launch_id` 是
   // 一次进程启动的**32 位小写十六进制**（同一次冷启里的事件可串起来；不是安装 id，也不是账号）。
@@ -561,6 +581,49 @@ const EVENTS = {
   // BEL-446 W5.1（2026-12-18，用户评审通过，§3.20）：Safari MTVault 桥接结局 & App 语音包跳过分流。
   vault_pull: { result: ['ok', 'empty', 'err'] },
   packs_skip: { reason: ['user_skip', 'fail_skip', 'os_below_min'] },
+  // BEL-282 v2（2026-12-27，用户评审通过，§3.21）：v1.26 国际版 App 订阅 / 加量付费漏斗（6 事件，仅 App）。
+  // 零 PII / 零收据 JWS / 零交易号 / 零本地化价格 / 零自由文本错误消息；http 由客户端限 100–599。
+  paywall_view: {
+    launch_id: 'id',
+    source: IAP_PAYWALL_SOURCES,
+    mode: IAP_MODES,
+    plan_state: IAP_PLAN_STATES,
+    first_seen: ['true', 'false'],
+    products_loaded: IAP_PRODUCTS_LOADED,
+  },
+  paywall_dismiss: {
+    launch_id: 'id',
+    mode: IAP_MODES,
+    action: IAP_DISMISS_ACTIONS,
+    selected_sku_kind: IAP_DISMISS_SKU_KINDS,
+    toggled_plan: ['true', 'false'],
+  },
+  purchase_start: {
+    launch_id: 'id',
+    sku_kind: IAP_SKU_KINDS,
+    surface: IAP_MODES,
+  },
+  purchase_ok: {
+    launch_id: 'id',
+    sku_kind: IAP_SKU_KINDS,
+    surface: IAP_PURCHASE_SURFACES,
+    idempotent: ['true', 'false'],
+    ms: 'int',
+  },
+  purchase_fail: {
+    launch_id: 'id',
+    sku_kind: IAP_SKU_KINDS,
+    surface: IAP_PURCHASE_SURFACES,
+    reason: IAP_PURCHASE_FAIL_REASONS,
+    http: 'int',
+    ms: 'int',
+  },
+  restore_purchase: {
+    launch_id: 'id',
+    result: IAP_RESTORE_RESULTS,
+    reason: IAP_RESTORE_FAIL_REASONS,
+    ms: 'int',
+  },
   telemetry_off: {},       // 服务端收到即删该 install_id 的全部行，不落这一条
 };
 
@@ -794,6 +857,31 @@ const SEAMS = {
     { host: 'ext', none: '扩展没有 App 的离线语言包首启下载屏（BEL-446 W5.1）' },
     { host: 'app', file: 'src/app/shell-model.js', match: "track('packs_skip'" },
   ],
+  // BEL-282 v2（2026-12-27）：App Store StoreKit 2 付费墙 / 购买 / 恢复漏斗仅在宿主 App。
+  paywall_view: [
+    { host: 'ext', none: 'App Store StoreKit 2 订阅付费墙只在宿主 App；浏览器扩展没有内购流程（BEL-282）' },
+    { host: 'app', file: 'src/app/telemetry-session.js', match: "track('paywall_view'" },
+  ],
+  paywall_dismiss: [
+    { host: 'ext', none: 'App Store StoreKit 2 订阅付费墙只在宿主 App；浏览器扩展没有内购流程（BEL-282）' },
+    { host: 'app', file: 'src/app/telemetry-session.js', match: "track('paywall_dismiss'" },
+  ],
+  purchase_start: [
+    { host: 'ext', none: 'App Store StoreKit 2 购买只在宿主 App；浏览器扩展没有内购流程（BEL-282）' },
+    { host: 'app', file: 'src/app/telemetry-session.js', match: "track('purchase_start'" },
+  ],
+  purchase_ok: [
+    { host: 'ext', none: 'App Store StoreKit 2 购买入账只在宿主 App；浏览器扩展没有内购流程（BEL-282）' },
+    { host: 'app', file: 'src/app/telemetry-session.js', match: "track('purchase_ok'" },
+  ],
+  purchase_fail: [
+    { host: 'ext', none: 'App Store StoreKit 2 购买失败只在宿主 App；浏览器扩展没有内购流程（BEL-282）' },
+    { host: 'app', file: 'src/app/telemetry-session.js', match: "track('purchase_fail'" },
+  ],
+  restore_purchase: [
+    { host: 'ext', none: 'App Store StoreKit 2 恢复购买只在宿主 App；浏览器扩展没有内购流程（BEL-282）' },
+    { host: 'app', file: 'src/app/telemetry-session.js', match: "track('restore_purchase'" },
+  ],
   telemetry_off: SHARED('extension/learn/telemetry.js'),
 };
 
@@ -803,4 +891,10 @@ const FORBIDDEN_KEY_WORDS = ['url', 'href', 'text', 'title', 'email', 'user', 'u
 
 const LIMITS = { batch: 50, eventBytes: 1024, bodyBytes: 64 * 1024, perMinute: 60, strMax: 64 };
 
-module.exports = { COMMON, EVENTS, SEAMS, FORBIDDEN_KEY_WORDS, LIMITS, TRANSLATE_KINDS, SURFACES, PACK_SURFACES, PACK_KINDS, PACK_SOURCES, PACK_FAIL_REASONS, PACK_TIERS, PACK_DETAILS };
+module.exports = {
+  COMMON, EVENTS, SEAMS, FORBIDDEN_KEY_WORDS, LIMITS,
+  TRANSLATE_KINDS, SURFACES, PACK_SURFACES, PACK_KINDS, PACK_SOURCES, PACK_FAIL_REASONS, PACK_TIERS, PACK_DETAILS,
+  IAP_SKU_KINDS, IAP_DISMISS_SKU_KINDS, IAP_MODES, IAP_PURCHASE_SURFACES, IAP_PAYWALL_SOURCES,
+  IAP_PLAN_STATES, IAP_PRODUCTS_LOADED, IAP_DISMISS_ACTIONS, IAP_PURCHASE_FAIL_REASONS,
+  IAP_RESTORE_RESULTS, IAP_RESTORE_FAIL_REASONS,
+};

@@ -48,7 +48,8 @@ describe('telemetry registry — 白名单是唯一登记处', () => {
     // 2026-12-07：+listen_rescue_obs ⇒ 43→44（救援路径旁证；不合入前仍是提案登记）。
     // t1217u：+translate_req ⇒ 44→45。
     // BEL-446 W5.1（2026-12-18）：+vault_pull / +packs_skip ⇒ 45→47。
-    eq(Object.keys(cfg.EVENTS).length, 47);
+    // BEL-282 v2（2026-12-27）：+paywall_view / +paywall_dismiss / +purchase_start / +purchase_ok / +purchase_fail / +restore_purchase ⇒ 47→53。
+    eq(Object.keys(cfg.EVENTS).length, 53);
     eq(cfg.EVENTS.setup_apply_ok.surface.join(','), 'ext_settings,app_feature,onboard');
     eq(cfg.EVENTS.setup_apply_ok.wrote.join(','), 'none,any');
     eq(cfg.EVENTS.setup_apply_ok.replaced.join(','), 'none,grant');
@@ -118,6 +119,61 @@ describe('telemetry registry — 白名单是唯一登记处', () => {
     eq(cfg.EVENTS.vault_pull.result.join(','), 'ok,empty,err');
     eq(Object.keys(cfg.EVENTS.packs_skip).join(','), 'reason');
     eq(cfg.EVENTS.packs_skip.reason.join(','), 'user_skip,fail_skip,os_below_min');
+  });
+
+  test('BEL-264 A2：grant_debited 新增 cost_micros / model，grant_debit_fail 不变', () => {
+    eq(cfg.EVENTS.grant_debited.cost_micros, 'int');
+    eq(cfg.EVENTS.grant_debited.model, 'id');
+    eq(Object.keys(cfg.EVENTS.grant_debit_fail).join(','), 'surface,kind');
+  });
+
+  test('BEL-282 v2：六条国际版 App 订阅/加量付费漏斗事件与闭枚举逐字钉死', () => {
+    const pv = cfg.EVENTS.paywall_view;
+    eq(Object.keys(pv).join(','), 'launch_id,source,mode,plan_state,first_seen,products_loaded');
+    eq(pv.launch_id, 'id');
+    eq(pv.source.join(','), 'settings_home,settings_quota,safari_handoff,feature_halt');
+    eq(pv.mode.join(','), 'paywall,cap_reached');
+    eq(pv.plan_state.join(','), 'trial,trial_exhausted,pro_active,pro_cap_reached,unclaimed,unknown');
+    eq(pv.first_seen.join(','), 'true,false');
+    eq(pv.products_loaded.join(','), 'ok,empty,error');
+
+    const pd = cfg.EVENTS.paywall_dismiss;
+    eq(Object.keys(pd).join(','), 'launch_id,mode,action,selected_sku_kind,toggled_plan');
+    eq(pd.launch_id, 'id');
+    eq(pd.mode.join(','), 'paywall,cap_reached');
+    eq(pd.action.join(','), 'close,continue_offline,manage_sub');
+    eq(pd.selected_sku_kind.join(','), 'sub_yearly,sub_monthly,pack_large');
+    eq(pd.toggled_plan.join(','), 'true,false');
+
+    const ps = cfg.EVENTS.purchase_start;
+    eq(Object.keys(ps).join(','), 'launch_id,sku_kind,surface');
+    eq(ps.launch_id, 'id');
+    eq(ps.sku_kind.join(','), 'sub_monthly,sub_yearly,pack_small,pack_large');
+    eq(ps.surface.join(','), 'paywall,cap_reached');
+
+    const po = cfg.EVENTS.purchase_ok;
+    eq(Object.keys(po).join(','), 'launch_id,sku_kind,surface,idempotent,ms');
+    eq(po.launch_id, 'id');
+    eq(po.sku_kind.join(','), 'sub_monthly,sub_yearly,pack_small,pack_large');
+    eq(po.surface.join(','), 'paywall,cap_reached,unfinished_sync');
+    eq(po.idempotent.join(','), 'true,false');
+    eq(po.ms, 'int');
+
+    const pf = cfg.EVENTS.purchase_fail;
+    eq(Object.keys(pf).join(','), 'launch_id,sku_kind,surface,reason,http,ms');
+    eq(pf.launch_id, 'id');
+    eq(pf.sku_kind.join(','), 'sub_monthly,sub_yearly,pack_small,pack_large');
+    eq(pf.surface.join(','), 'paywall,cap_reached,unfinished_sync');
+    eq(pf.reason.join(','), 'cancelled,pending,product_not_found,unauthenticated,owner_mismatch,network,verify_http,storekit,unknown');
+    eq(pf.http, 'int');
+    eq(pf.ms, 'int');
+
+    const rp = cfg.EVENTS.restore_purchase;
+    eq(Object.keys(rp).join(','), 'launch_id,result,reason,ms');
+    eq(rp.launch_id, 'id');
+    eq(rp.result.join(','), 'restored,empty,fail');
+    eq(rp.reason.join(','), 'network,verify_http,owner_mismatch,storekit,unauthenticated,timeout,unknown');
+    eq(rp.ms, 'int');
   });
 });
 

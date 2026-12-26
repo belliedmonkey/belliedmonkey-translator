@@ -213,7 +213,7 @@ export async function verifyIapJws({ jws, authToken, verifyUrl, anonKey, fetchFn
   const body = await res.json().catch(() => ({}));
   if (!res.ok || !body || body.ok !== true) {
     const code = (body && body.error) || (res.status === 401 ? 'session' : 'server');
-    return { ok: false, status: res.status, code };
+    return { ok: false, status: res.status, httpStatus: res.status, code };
   }
 
   const out = {
@@ -264,6 +264,7 @@ export function createIapController(deps) {
     if (inflightTx.has(txId)) return { ok: false, code: 'inflight' };
     inflightTx.add(txId);
     try {
+      const startedAt = Date.now();
       const token = await getAuthToken();
       const bk = d.backend || Registry.backend() || {};
       const res = await verifyIapJws({
@@ -273,6 +274,7 @@ export function createIapController(deps) {
         anonKey: bk.anonKey || '',
         fetchFn: d.fetch,
       });
+      res.verifyMs = Math.max(0, Date.now() - startedAt);
       if (!res.ok) return res;
       // Strict invariant: finish StoreKit transaction ONLY after server confirms HTTP 200.
       post({ action: 'finish', transactionId: txId });
@@ -314,13 +316,20 @@ export function createIapController(deps) {
       for (const p of ev.products) {
         if (p && p.id) productMeta.set(p.id, p);
       }
+      const list = Array.from(productMeta.values());
       if (pendingProducts) {
         const resolve = pendingProducts.resolve;
         if (pendingProducts.timer) clearTimeout(pendingProducts.timer);
         pendingProducts = null;
-        resolve(Array.from(productMeta.values()));
+        resolve({
+          ok: true,
+          status: list.length > 0 ? 'ok' : 'empty',
+          count: list.length,
+          products: list,
+          error: '',
+        });
       }
-      if (typeof d.onProducts === 'function') d.onProducts(Array.from(productMeta.values()));
+      if (typeof d.onProducts === 'function') d.onProducts(list);
       return;
     }
     if (ev.type === 'products_error') {
@@ -328,7 +337,13 @@ export function createIapController(deps) {
         const resolve = pendingProducts.resolve;
         if (pendingProducts.timer) clearTimeout(pendingProducts.timer);
         pendingProducts = null;
-        resolve([]);
+        resolve({
+          ok: false,
+          status: 'error',
+          count: 0,
+          products: [],
+          error: String(ev.code || 'products_error'),
+        });
       }
       return;
     }
@@ -341,7 +356,11 @@ export function createIapController(deps) {
       }
       const cur = pendingPurchase;
       verifyAndFinish(ev).then((res) => {
-        settlePurchase(cur, res);
+        if (cur) {
+          settlePurchase(cur, res);
+        } else if (res && !res.ok && res.code !== 'inflight' && !ev.isRestore && typeof d.onUnfinishedFailed === 'function') {
+          try { d.onUnfinishedFailed(res, ev); } catch (_) {}
+        }
       });
       return;
     }
@@ -352,9 +371,11 @@ export function createIapController(deps) {
         const okResults = results.filter((r) => r && r.ok);
         const failResult = results.find((r) => !r || !r.ok);
         if (failResult && okResults.length === 0) {
+          const failHttp = failResult.httpStatus != null ? failResult.httpStatus : failResult.status;
           settleRestore(curRestore, {
             ok: false,
             code: failResult.code || 'verify_failed',
+            ...(failHttp != null ? { status: failHttp, httpStatus: failHttp } : {}),
             restored: 0,
             results,
           });
@@ -423,13 +444,41 @@ export function createIapController(deps) {
   }
 
   function loadProducts(ids) {
-    if (!hasNativeIapBridge(g) && !d.postMessage) return Promise.resolve([]);
+    if (!hasNativeIapBridge(g) && !d.postMessage) {
+      return Promise.resolve({
+        ok: false,
+        status: 'error',
+        count: 0,
+        products: [],
+        error: 'bridge_unavailable',
+      });
+    }
     const list = Array.isArray(ids) && ids.length ? ids : allProductsFor(flavor).map((p) => p.id);
+    if (pendingProducts) {
+      const prev = pendingProducts;
+      if (prev.timer) clearTimeout(prev.timer);
+      pendingProducts = null;
+      const cached = Array.from(productMeta.values());
+      prev.resolve({
+        ok: true,
+        status: cached.length > 0 ? 'ok' : 'empty',
+        count: cached.length,
+        products: cached,
+        error: '',
+      });
+    }
     return new Promise((resolve) => {
       const timer = setTimeout(() => {
         if (pendingProducts && pendingProducts.resolve === resolve) {
           pendingProducts = null;
-          resolve(Array.from(productMeta.values()));
+          const cached = Array.from(productMeta.values());
+          resolve({
+            ok: true,
+            status: cached.length > 0 ? 'ok' : 'empty',
+            count: cached.length,
+            products: cached,
+            error: cached.length > 0 ? '' : 'timeout',
+          });
         }
       }, d.productsTimeoutMs || 8000);
       pendingProducts = { resolve, timer };

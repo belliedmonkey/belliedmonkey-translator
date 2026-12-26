@@ -54,6 +54,7 @@ const K = {
   packAttempts: 'tm:packAttempts',
   packDownloaded: 'tm:packDownloaded',
   authSeen: 'tm:authSeen',
+  paywallSeen: 'tm:paywallSeen',
 };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -1293,6 +1294,296 @@ export function grantCompanion(info) {
   });
 }
 
+// ── BEL-282 v2：App StoreKit 2 订阅 / 加量付费漏斗（仅 App，6 事件）────────────
+// 严格零 PII / 零 JWS / 零交易号 / 零本地化价格 / 零自由文本错误消息。
+// 枚举与 build/telemetry.config.js 同源，确保任何未知/非法输入不会让事件被静默剥键。
+const IAP_SKU_KINDS = ['sub_monthly', 'sub_yearly', 'pack_small', 'pack_large'];
+const IAP_DISMISS_SKU_KINDS = ['sub_yearly', 'sub_monthly', 'pack_large'];
+const IAP_MODES = ['paywall', 'cap_reached'];
+const IAP_PURCHASE_SURFACES = ['paywall', 'cap_reached', 'unfinished_sync'];
+const IAP_PAYWALL_SOURCES = ['settings_home', 'settings_quota', 'safari_handoff', 'feature_halt'];
+const IAP_PLAN_STATES = ['trial', 'trial_exhausted', 'pro_active', 'pro_cap_reached', 'unclaimed', 'unknown'];
+const IAP_PRODUCTS_LOADED = ['ok', 'empty', 'error'];
+const IAP_DISMISS_ACTIONS = ['close', 'continue_offline', 'manage_sub'];
+const IAP_PURCHASE_FAIL_REASONS = [
+  'cancelled', 'pending', 'product_not_found', 'unauthenticated', 'owner_mismatch',
+  'network', 'verify_http', 'storekit', 'unknown',
+];
+const IAP_RESTORE_RESULTS = ['restored', 'empty', 'fail'];
+const IAP_RESTORE_FAIL_REASONS = [
+  'network', 'verify_http', 'owner_mismatch', 'storekit', 'unauthenticated', 'timeout', 'unknown',
+];
+
+const SKU_KIND_MAP = Object.assign(Object.create(null), {
+  'com.belliedmonkeytranslator.pro.yearly': 'sub_yearly',
+  'com.belliedmonkeytranslator.cn.pro.yearly': 'sub_yearly',
+  'com.belliedmonkeytranslator.pro.monthly': 'sub_monthly',
+  'com.belliedmonkeytranslator.cn.pro.monthly': 'sub_monthly',
+  'com.belliedmonkeytranslator.credit.499': 'pack_large',
+  'com.belliedmonkeytranslator.cn.credit.30': 'pack_large',
+  'com.belliedmonkeytranslator.credit.99': 'pack_small',
+  'com.belliedmonkeytranslator.cn.credit.6': 'pack_small',
+  sub_yearly: 'sub_yearly',
+  sub_monthly: 'sub_monthly',
+  pack_large: 'pack_large',
+  pack_small: 'pack_small',
+});
+
+export function skuKindOf(productId) {
+  const key = String(productId == null ? '' : productId).trim().toLowerCase();
+  return SKU_KIND_MAP[key] || '';
+}
+
+function dismissSkuKindOf(skuOrProductId, mode) {
+  if (mode === 'cap_reached') return 'pack_large';
+  const k = skuKindOf(skuOrProductId);
+  return IAP_DISMISS_SKU_KINDS.indexOf(k) >= 0 ? k : 'sub_yearly';
+}
+
+function iapMsValue(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(Math.round(n), 9999999999);
+}
+
+export function iapHttpStatus(res) {
+  if (!res || typeof res !== 'object') return null;
+  const vals = [res.http, res.httpStatus, res.status];
+  for (const v of vals) {
+    if (typeof v === 'number' && Number.isInteger(v) && v >= 100 && v <= 599) return v;
+  }
+  return null;
+}
+
+export function classifyProductsLoaded(res) {
+  if (typeof res === 'string') {
+    const s = res.trim().toLowerCase();
+    if (IAP_PRODUCTS_LOADED.indexOf(s) >= 0) return s;
+  }
+  if (Array.isArray(res)) return res.length > 0 ? 'ok' : 'empty';
+  if (res && typeof res === 'object') {
+    const st = String(res.status || '').trim().toLowerCase();
+    if (IAP_PRODUCTS_LOADED.indexOf(st) >= 0) return st;
+    if (res.ok === false || res.error) return 'error';
+    if (typeof res.count === 'number' && Number.isFinite(res.count)) return res.count > 0 ? 'ok' : 'empty';
+    if (Array.isArray(res.products)) return res.products.length > 0 ? 'ok' : 'empty';
+  }
+  return 'error';
+}
+
+export function resolvePaywallPlanState(grantState, quotaPool) {
+  if (typeof grantState === 'string') {
+    const direct = grantState.trim().toLowerCase();
+    return IAP_PLAN_STATES.indexOf(direct) >= 0 ? direct : 'unknown';
+  }
+  const gs = (grantState && typeof grantState === 'object') ? grantState : null;
+  if (!gs) return 'unknown';
+  if (gs.status === 'unclaimed') return 'unclaimed';
+  const qp = (quotaPool && typeof quotaPool === 'object') ? quotaPool : null;
+  if (qp && (qp.isPro || qp.effectiveLimitUsd > 0 || gs.balance || gs.status === 'exhausted')) {
+    const ps = String(qp.poolState || '').trim().toLowerCase();
+    if (IAP_PLAN_STATES.indexOf(ps) >= 0) return ps;
+  }
+  return 'unknown';
+}
+
+export function mapPurchaseFailReason(res) {
+  if (typeof res === 'string') {
+    const direct = res.trim().toLowerCase();
+    if (IAP_PURCHASE_FAIL_REASONS.indexOf(direct) >= 0) return direct;
+    res = { code: direct };
+  }
+  const r = (res && typeof res === 'object') ? res : {};
+  const given = String(r.reason || '').trim().toLowerCase();
+  if (IAP_PURCHASE_FAIL_REASONS.indexOf(given) >= 0) return given;
+  const code = String(r.code || '').trim().toLowerCase();
+  const http = iapHttpStatus(r);
+  if (r.cancelled === true || code === 'cancelled' || code === 'canceled' || code === 'user_cancelled') return 'cancelled';
+  if (r.pending === true || code === 'pending') return 'pending';
+  if (code === 'product_not_found' || code === 'missing_product') return 'product_not_found';
+  if (code === 'session' || code === 'unauthenticated' || code === 'signed_out' || http === 401) return 'unauthenticated';
+  if (code === 'tx_owner_mismatch' || code === 'account_mismatch' || code === 'owner_mismatch') return 'owner_mismatch';
+  if (code === 'network' || code === 'timeout' || code === 'offline' || code === 'no_fetch') return 'network';
+  if (
+    code === 'bridge_unavailable' || code === 'unverified' || code === 'purchase_failed'
+    || code === 'missing_jws' || code === 'busy' || code === 'inflight' || code === 'storekit'
+  ) return 'storekit';
+  if (
+    code === 'verify_http' || code === 'server' || code === 'verify_failed'
+    || code === 'invalid_jws' || code === 'untrusted_root' || code === 'cert_expired'
+    || code === 'bundle_mismatch' || code === 'unknown_product'
+    || code === 'subscription_expired' || code === 'tx_revoked' || code === 'revoked'
+    || code === 'iap_misconfigured' || code === 'sandbox_disabled'
+    || (http !== null && http >= 400 && http <= 599)
+  ) return 'verify_http';
+  return 'unknown';
+}
+
+export function mapRestoreFailReason(res) {
+  if (typeof res === 'string') {
+    const direct = res.trim().toLowerCase();
+    if (IAP_RESTORE_FAIL_REASONS.indexOf(direct) >= 0) return direct;
+    res = { code: direct };
+  }
+  const r = (res && typeof res === 'object') ? res : {};
+  const given = String(r.reason || '').trim().toLowerCase();
+  if (IAP_RESTORE_FAIL_REASONS.indexOf(given) >= 0) return given;
+  const code = String(r.code || '').trim().toLowerCase();
+  const http = iapHttpStatus(r);
+  if (code === 'timeout') return 'timeout';
+  if (code === 'session' || code === 'unauthenticated' || code === 'signed_out' || http === 401) return 'unauthenticated';
+  if (code === 'tx_owner_mismatch' || code === 'account_mismatch' || code === 'owner_mismatch') return 'owner_mismatch';
+  if (code === 'network' || code === 'offline' || code === 'no_fetch') return 'network';
+  if (
+    code === 'restore_failed' || code === 'bridge_unavailable' || code === 'unverified'
+    || code === 'missing_jws' || code === 'busy' || code === 'inflight'
+    || code === 'cancelled' || code === 'canceled' || code === 'storekit'
+  ) return 'storekit';
+  if (
+    code === 'verify_http' || code === 'verify_failed' || code === 'server'
+    || code === 'invalid_jws' || code === 'untrusted_root' || code === 'cert_expired'
+    || code === 'bundle_mismatch' || code === 'unknown_product'
+    || code === 'subscription_expired' || code === 'tx_revoked' || code === 'revoked'
+    || code === 'iap_misconfigured' || code === 'sandbox_disabled'
+    || (http !== null && http >= 400 && http <= 599)
+  ) return 'verify_http';
+  return 'unknown';
+}
+
+let paywallSeenChain = Promise.resolve();
+export function consumePaywallFirstSeen() {
+  const run = paywallSeenChain.then(async () => {
+    try {
+      const r = await sget([K.paywallSeen]);
+      if (r[K.paywallSeen]) return false;
+      await sset({ [K.paywallSeen]: 1 });
+      return true;
+    } catch (_) { return false; }
+  });
+  paywallSeenChain = run.catch(() => {});
+  return run;
+}
+
+export function paywallView(info) {
+  const o = (info && typeof info === 'object') ? info : {};
+  const source = IAP_PAYWALL_SOURCES.indexOf(o.source) >= 0 ? o.source : 'settings_quota';
+  const mode = IAP_MODES.indexOf(o.mode) >= 0 ? o.mode : 'paywall';
+  const planRaw = o.planState !== undefined ? o.planState : o.plan_state;
+  const plan_state = IAP_PLAN_STATES.indexOf(planRaw) >= 0 ? planRaw : 'unknown';
+  const prodRaw = o.productsLoaded !== undefined ? o.productsLoaded : o.products_loaded;
+  const products_loaded = classifyProductsLoaded(prodRaw);
+  const rawFirst = o.firstSeen !== undefined ? o.firstSeen : o.first_seen;
+  const base = {
+    launch_id: LAUNCH_ID,
+    source,
+    mode,
+    plan_state,
+    products_loaded,
+  };
+  if (rawFirst === true || rawFirst === 'true') {
+    base.first_seen = 'true';
+    return track('paywall_view', base);
+  }
+  if (rawFirst === false || rawFirst === 'false') {
+    base.first_seen = 'false';
+    return track('paywall_view', base);
+  }
+  return consumePaywallFirstSeen().then((isFirst) => track('paywall_view', Object.assign({}, base, {
+    first_seen: isFirst ? 'true' : 'false',
+  })));
+}
+
+export function paywallDismiss(info) {
+  const o = (info && typeof info === 'object') ? info : {};
+  const mode = IAP_MODES.indexOf(o.mode) >= 0 ? o.mode : 'paywall';
+  const action = IAP_DISMISS_ACTIONS.indexOf(o.action) >= 0 ? o.action : 'close';
+  const skuRaw = o.selectedSkuKind !== undefined
+    ? o.selectedSkuKind
+    : (o.selected_sku_kind !== undefined ? o.selected_sku_kind : o.productId);
+  const selected_sku_kind = dismissSkuKindOf(skuRaw, mode);
+  const rawToggled = o.toggledPlan !== undefined ? o.toggledPlan : o.toggled_plan;
+  const toggled_plan = mode === 'cap_reached'
+    ? 'false'
+    : ((rawToggled === true || rawToggled === 'true') ? 'true' : 'false');
+  return track('paywall_dismiss', {
+    launch_id: LAUNCH_ID,
+    mode,
+    action,
+    selected_sku_kind,
+    toggled_plan,
+  });
+}
+
+export function purchaseStart(info) {
+  const o = (info && typeof info === 'object') ? info : {};
+  const surface = IAP_MODES.indexOf(o.surface) >= 0 ? o.surface : 'paywall';
+  const sku = skuKindOf(o.skuKind !== undefined ? o.skuKind : (o.sku_kind !== undefined ? o.sku_kind : o.productId));
+  const p = {
+    launch_id: LAUNCH_ID,
+    surface,
+  };
+  if (sku && IAP_SKU_KINDS.indexOf(sku) >= 0) p.sku_kind = sku;
+  return track('purchase_start', p);
+}
+
+export function purchaseOk(info) {
+  const o = (info && typeof info === 'object') ? info : {};
+  const surface = IAP_PURCHASE_SURFACES.indexOf(o.surface) >= 0 ? o.surface : 'paywall';
+  const sku = skuKindOf(o.skuKind !== undefined ? o.skuKind : (o.sku_kind !== undefined ? o.sku_kind : o.productId));
+  const p = {
+    launch_id: LAUNCH_ID,
+    surface,
+    idempotent: (o.idempotent === true || o.idempotent === 'true') ? 'true' : 'false',
+  };
+  if (sku && IAP_SKU_KINDS.indexOf(sku) >= 0) p.sku_kind = sku;
+  if (o.ms !== undefined && o.ms !== null) p.ms = iapMsValue(o.ms);
+  const queued = track('purchase_ok', p);
+  flushAfterTrack(queued);
+  return queued;
+}
+
+export function purchaseFail(info) {
+  const o = (info && typeof info === 'object') ? info : {};
+  const surface = IAP_PURCHASE_SURFACES.indexOf(o.surface) >= 0 ? o.surface : 'paywall';
+  const sku = skuKindOf(o.skuKind !== undefined ? o.skuKind : (o.sku_kind !== undefined ? o.sku_kind : o.productId));
+  const src = o.res !== undefined ? o.res : (o.reason !== undefined ? o.reason : o);
+  const p = {
+    launch_id: LAUNCH_ID,
+    surface,
+    reason: mapPurchaseFailReason(src),
+  };
+  if (sku && IAP_SKU_KINDS.indexOf(sku) >= 0) p.sku_kind = sku;
+  const http = iapHttpStatus(o.res !== undefined ? o.res : o);
+  if (http !== null) p.http = http;
+  if (o.ms !== undefined && o.ms !== null) p.ms = iapMsValue(o.ms);
+  const queued = track('purchase_fail', p);
+  flushAfterTrack(queued);
+  return queued;
+}
+
+export function restorePurchase(info) {
+  const o = (info && typeof info === 'object') ? info : {};
+  let result = IAP_RESTORE_RESULTS.indexOf(o.result) >= 0 ? o.result : '';
+  if (!result && o.res && typeof o.res === 'object') {
+    if (o.res.ok && Number(o.res.restored) > 0) result = 'restored';
+    else if (o.res.ok && o.res.empty) result = 'empty';
+    else result = 'fail';
+  }
+  if (!result) result = 'fail';
+  const p = {
+    launch_id: LAUNCH_ID,
+    result,
+  };
+  if (result === 'fail') {
+    const src = o.res !== undefined ? o.res : (o.reason !== undefined ? o.reason : o);
+    p.reason = mapRestoreFailReason(src);
+  }
+  if (o.ms !== undefined && o.ms !== null) p.ms = iapMsValue(o.ms);
+  const queued = track('restore_purchase', p);
+  flushAfterTrack(queued);
+  return queued;
+}
+
 // 测试/调试出口（不进产物面）：不改变线上行为。
 export const _KEYS = K;
 export const _track = track;
@@ -1319,4 +1610,5 @@ export const _resetForTest = () => {
     packs_pending: false,
   };
   homeProbeWaiters.length = 0;
+  paywallSeenChain = Promise.resolve();
 };
