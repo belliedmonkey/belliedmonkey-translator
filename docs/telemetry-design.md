@@ -1,7 +1,7 @@
 # Telemetry design — anonymous usage events（匿名用量事件）
 
 > Status: **design approved 2026-09-05; backend (PR-D1) live; client + copy (PR-D2/D3) implemented the same day.**
-> **2026-12-26 proposal（BEL-282 / BEL-264 / BEL-265，待人评审，docs-only 提案）**：① `BEL-282` 提议为 `v1.26` App 订阅 / 加量付费漏斗新增 5 条纯闭枚举匿名事件（`paywall_view` / `purchase_start` / `purchase_ok` / `purchase_fail` / `restore_purchase`，仅 App，中国 ≡ 国际，零收据原文/价格自造/账号标识），未评审前**不**写入 `build/telemetry.config.js` 或 `events.gen.json`；② `BEL-265` 明确中继 `grant_debited` / `grant_debit_fail` 信封去 `0.0.0`（缺省/非法统一落 `unknown`）、支持 URL 查询参数归因与境内窄口 `/event` 对齐（非扩白名单缺陷修复）；③ `BEL-264` 明确 `bt_events` 不加顶层 `surface` 列（统一读 `props->>'surface'`），并就 `cost` / `model` 给出 A1（维持 `bt_grant_usage` 为计费真源，零扩表）与 A2（增 `cost_micros` + `model`）二选一待拍板。详见 §3.21。
+> **2026-12-27 proposal v2（BEL-282 待人评审；BEL-264 A2 & BEL-265 2026-12-27 用户已批，docs-only 先行修订 · 国际版 / 东京单线收口）**：① **战略范围收口**：2026-12-27 裁定中国 App（`com.belliedmonkeytranslator.cn`）与 `belliedmonkey.com` 进入日落（sunset），后续订阅遥测与后端发布全面聚焦**国际版 / 东京单线**；② `BEL-282` v2 提议为 `v1.26` 国际版 App 订阅 / 加量付费漏斗新增 6 条纯闭枚举匿名事件（`paywall_view` / `paywall_dismiss` / `purchase_start` / `purchase_ok` / `purchase_fail` / `restore_purchase`，支持评审二选一：全量 6 条或裁去 `paywall_dismiss` 的 5 条最小集；仅国际 App，零收据原文/价格自造/账号标识），修正 v1 的三处缺陷（`paywall_view.source` 改配真实调用面、`paywall_view` 增 `products_loaded`、`purchase_fail.reason` 拆分 `product_not_found`），未评审前**不**写入 `build/telemetry.config.js` 或 `events.gen.json`；③ `BEL-264` **A2 已由用户批准（2026-12-27）**：`bt_events` 不加顶层 `surface` 列（统一读 `props->>'surface'`），`grant_debited` 新增 `cost_micros: int` 与 `model: id`（同步修订 §2 原则 7 有界例外；待东京服务端部署回读后再合入公仓生成物与注册表）；④ `BEL-265` **已由用户批准随东京发版同发**：中继 `grant_debited` / `grant_debit_fail` 信封去 `0.0.0` 落 `unknown` 并支持 URL 查询参数归因。详见 §3.21。
 > **2026-12-21 amendment（BEL-482，用户已批）**：`translate_fail.code`（含共用该码表的 `translate_req.code`）与 `engine_test.code` 增补 5 个已由 `RequestShape` / `TranslationAPI` 抛出的封闭失败码：`key_owner_mismatch`、`grant_token_wrong_engine`、`grant_token_wrong_endpoint`、`no_key_for_provider`、`output_truncated`。原因：1.23.4 境内 `translate_fail` 有 19/22 条因未知码被客户端白名单剥离 `code` 成 `NULL`，1.24.0 `engine_test` 把预检失败折叠成 `other`。纯错误枚举，不含任何原文、URL、账号或密钥，中国 ≡ 国际；按跨仓顺序先同步并部署 `hosted/bt-ingest`（东京 + 境内），再合入公仓客户端。
 > **2026-12-18 amendment（BEL-446 W5.1，用户已批）**：注册表新增 2 条纯闭枚举匿名事件 `vault_pull { result: ok | empty | err }`（仅扩展侧 `src/lib/vault-pull.js`）与 `packs_skip { reason: user_skip | fail_skip | os_below_min }`（仅 App 侧 `src/app/shell-model.js`）。中国 ≡ 国际同一事件名与枚举；不含原文、URL、账号或密钥，不扩大 Gate D 披露范围。按跨仓顺序先部署并回读 `hosted/bt-ingest`，再合入公仓客户端。
 > **2026-12-08 amendment（BEL-330）**：解冻扩展宿主对匿名事件 `auth_ok` 的发送（Safari / Chrome / Firefox）；字段语义与 App 一致；匿名事件仍不带 `user_id`；第一方 `bt_auth_ok` 仍记 `user_id`↔`install_id`，且 `host` 为实际扩展宿主。中国站 ≡ 国际站同一事件名与属性集。补齐测量 ≠ 已证明扩展登录转化率；旧窗 0 条不得回填。不解冻 `live_gate` / `grant_claim_fail` / `app_open` / `pack_*` 等其它 ext 冻结事件。本修订是客户端白名单与落码；**不是**生产 ingest 部署、现网隐私发布或合入授权。
@@ -107,10 +107,15 @@ If a proposed event does not serve one of these rows, it does not go in.
    `#ob-telemetry` 与设置里的同一开关。
    境内 ingest 现网部署+回读（Phase B）另批；未回读不得宣称「已对齐上线」。
    诊断上报仍是单独披露的通道（见「诊断上报」）：随机安装 id + 事件名 + 计数，**原文与译文一律不发**。
-7. **台账 ≠ 遥测**（2026-09-08，免费额度；**2026-11-08 修订**）。`bt_grants` / `bt_grant_usage`
+7. **台账 ≠ 遥测**（2026-09-08，免费额度；**2026-11-08 修订**；**2026-12-27 BEL-264 A2 有界例外已批**）。`bt_grants` / `bt_grant_usage`
    记的是账号 ↔ 花费（kind、cost、ms，**没有内容列**）—— 账号级数据，归 learning-design
-   §8.7/§8.10 管；中继转发的文本不进任何表、不进日志。遥测这边只多两个**匿名**事件
-   （领了 / 用完了），不带金额。**2026-11-08 起 `bt_grant_usage` 带 `install_id`，`bt_auth_ok`
+   §8.7/§8.10 管；中继转发的文本不进任何表、不进日志。客户端遥测仍不带金额（`grant_claimed` /
+   `grant_exhausted` 无属性）；**2026-12-27 用户裁定通过 `BEL-264` 方案 A2 有界例外**：仅**服务端**记账事件
+   `grant_debited` 允许携带单次请求花费微美元整数 `cost_micros: int`（`Math.round(cost_usd * 1e6)`，
+   非负整数）与规范化短模型 slug `model: id`（`[a-z0-9_-]{1,32}`，同 `translate_req.model` 规则），
+   用于单表漏斗与成本归因观测；事件体仍**零 `user_id`、零原文/译文/音频/URL、零账号余额或累计账单**，
+   且 **`bt_grant_usage.cost_usd` 仍是唯一的财务对账真源**（`bt_events.props->>'cost_micros'` 仅作观测口径，
+   不作结算或财务对账依据）。**2026-11-08 起 `bt_grant_usage` 带 `install_id`，`bt_auth_ok`
    把 `user_id` 与 `install_id` 写进同一张第一方表** —— 匿名事件的 `install_id` 与账号
    **可连接**；这不是「不可连接」，是「只在自有库、仅用于支持与滥用排查，不进第三方」。
    关掉遥测会删该 install 的 `bt_auth_ok` 行（关联消失），但 `bt_grant_usage` 计费流水
@@ -166,7 +171,7 @@ from `MTFeedback.device()`) · `ui` (UI language, coarse: `zh`, `en`, …) ·
 | `translate_req` | `provider` `model` `kind` `surface` `op_id` `result: ok\|fail` `chars` `units` `est_tokens` `in_tok` `out_tok` `tok_src: provider\|estimate\|none` `total_ms` `queue_ms` `net_ms` `recv_ms` `ttft_ms`（可缺） `think: unknown\|none\|reported` `think_tok`（可缺） `stream: none\|sse` `attempt` `fallback: none\|route\|retry` `code` `status` `route` `timeout_ms` | **每次真正发出的整句翻译请求一条**（t1217u，§3.18）。只发计数/枚举/毫秒；非流式下 `ttft_ms` 整键省略，`think` 当前一律 `unknown`；provider 返回 usage 时 `tok_src=provider`，否则估算并标 `estimate` | `extension/content/translation-api.js` `emitTranslateReq`（`callChatAPI` 成功 / `translate()` 最终失败 / `translateGoogle`）；`opts.telemetry` 由 page / subtitle / doc / quick 四条用户路径显式打开 |
 | `telemetry_off` | — | the user turns the switch off | settings switch `change` |
 | `offline_video_asr_task` | `result: ok \| fail \| cancelled` · `code`（失败或取消时，见 §3.15；成功不带 `code`） | Mac App 一条完整视频离线字幕任务结束。**不是**听译漏斗，扩展不发 | `app/offline-video-asr.js`（只发 `result` 与 `code`） |
-| `grant_debited` | `surface: listen \| live_caption \| quick \| doc \| web_caption` · `kind: chat \| tts \| stt` | 免费额度**记账成功**时记一条（BEL-224）：回答「哪个功能面、哪一档真的花掉了额度」。只在 `bt_grant_charge` 写成功那一步记，不按请求或重试记；不带金额、模型、内容 | hosted `bt_grant_charge` 调用点（`functions/bt-relay`；P0 落码，P1 客户端补 `install_id` / `surface`） |
+| `grant_debited` | `surface: listen \| live_caption \| quick \| doc \| web_caption` · `kind: chat \| tts \| stt` · `cost_micros: int`（2026-12-27 BEL-264 A2 已批，待东京先行部署后合入注册表） · `model: id`（同上） | 免费额度**记账成功**时记一条（BEL-224 / BEL-264 A2）：回答「哪个功能面、哪一档、哪个模型真的花掉了多少额度」。只在 `bt_grant_charge` 写成功那一步记，不按请求或重试记；`cost_micros` 为单次请求微美元整数，`model` 为短 slug，仍零 `user_id`、零内容；财务对账真源仍为 `bt_grant_usage.cost_usd` | hosted `bt_grant_charge` 调用点（`functions/bt-relay`；BEL-265 同步修信封去 `0.0.0`） |
 | `grant_debit_fail` | `surface: listen \| live_caption \| quick \| doc \| web_caption` · `kind: chat \| tts \| stt` | 免费额度**记账失败**时记一条（BEL-224）：把「花了但没记上」与「没花」分开。失败不另造错误枚举，靠事件名区分；不带金额、内容 | hosted `bt_grant_charge` 调用点（同上；P0 落码，P1 客户端补 `install_id` / `surface`） |
 | `app_open` | `launch_id`（id 型，32-hex，一次冷启一个）· `surface: login \| packs \| app_home`（打开时落在哪一屏，可缺；旧五面 `listen \| live_caption \| quick \| doc \| web_caption` 仍照收）· `auth_state: signed_in \| signed_out \| unknown` | App 冷启、**登录墙之前**也记（BEL-225）：回答「谁打开了 App、打开时是否已登录、落在哪一屏」。`launch_id` 把同一次启动的事件串起来，不是安装 id，也不是账号；`unknown` 只给启动瞬间会话还没读出来（不带 `surface`）；quick 面板不是这三屏也不带 | P1 `src/app` 冷启 init 之后（P0 只登记白名单） |
 | `auth_ok` | `surface: login`（旧五面照收）· `launch_id` · `provider: apple \| google \| email \| phone \| unknown` · `method: signup \| signin` | 一次**登录成功**（BEL-223 / BEL-330）：**App + 扩展（safari / chrome / firefox）**均发送；把 signup 与 signin 分开，回答「哪个登录方式真的成功」。匿名事件不带 user_id；user_id 只进第一方 `bt_auth_ok`（BEL-222），该表的 `install_id` 与事件、用量行可对上（仅支持与滥用排查，不进第三方）；扩展侧 `bt_auth_ok.host` 为实际扩展宿主。中国 ≡ 国际。补齐测量 ≠ 已证明扩展登录转化率；旧窗 0 条不得回填 | `src/app/telemetry-session.js` `noteAuthOk`（App）· `extension/learn/auth.js` `authOk`（扩展三宿主；refresh 不发）· hosted `bt-auth-ok` |
@@ -179,40 +184,52 @@ from `MTFeedback.device()`) · `ui` (UI language, coarse: `zh`, `en`, …) ·
 | `vault_pull` | `result: ok \| empty \| err` | Safari 扩展向宿主 App 原生 `MTVault` 拉取只读快照的结局（BEL-446 W5.1，§3.20）。仅在真实执行 `pullNative()` 后记 1 条；已配置跳过（`already_configured`）或非 Safari 原生环境（`native_unavailable`）不发。中国 ≡ 国际，不含 key/令牌/域名 | `src/lib/vault-pull.js` `hydrate()`（唯一出口，覆盖 background / popup / onboard）；App 不发 |
 | `packs_skip` | `reason: user_skip \| fail_skip \| os_below_min` | App 首启跳过语音包下载直接进首页的原因分流（BEL-446 W5.1，§3.20）：`user_skip` = 方案 B 场景先导选「网页与文档翻译」；`fail_skip` = 下载失败后点「稍后补包，先进入」（`#packs-skip`）；`os_below_min` = 预留给 `< iOS 26` 自动免拦路径。中国 ≡ 国际 | `src/app/shell-model.js` `pick === 'read'`（`user_skip`）与 `onPacksSkip()`（`fail_skip`）；扩展与 CLI 不发 |
 
-### 3.21 2026-12-26（**提案，待人评审** · `BEL-282` / `BEL-264` / `BEL-265`）：`v1.26` App 订阅付费漏斗与 `grant_debited` 权威口径
+### 3.21 2026-12-27（v2 · 国际版 / 东京单线收口 · `BEL-282` 待人评审；`BEL-264` A2 & `BEL-265` 用户已批）：`v1.26` App 订阅付费漏斗与 `grant_debited` 权威口径
 
-> **状态**：**docs-only 领域设计提案，待人类评审签字。** 按 `AGENTS.md` 规则 4，评审通过前**不**改动 `build/telemetry.config.js`、`supabase/functions/bt-ingest/events.gen.json` 或客户端埋点代码；过审后须严格按跨仓顺序先在私有后端部署并回读 `bt-ingest`（东京 + 境内），再合入公仓生成物与客户端落码。
+> **状态与 2026-12-27 用户裁定**：
+> - **战略收口（国际版 / 东京单线）**：中国 App（`com.belliedmonkeytranslator.cn`）与 `belliedmonkey.com` 已裁定进入日落（sunset），后续订阅付费漏斗、中继部署与官网隐私页同版同步一律聚焦**国际版（`flavor='global'`）与东京后端**，不再为中国版新开 IAP 遥测或 `.com` 隐私同步项。
+> - **`BEL-264` 方案 A2（已批）与 `BEL-265`（已批）**：用户已明确选定 **A2**（`grant_debited` 增 `cost_micros: int` 与 `model: id`，并同步修订 §2 原则 7 有界例外），且同意将 `BEL-265` 打包进即将发布的东京后端版本。本 PR 为 **docs-only**，遵循跨仓顺序，待东京私有后端先部署并回读后再同步公仓 `build/telemetry.config.js` 与 `supabase/functions/bt-ingest/events.gen.json`。
+> - **`BEL-282` v2（待人评审签字）**：修订 v1 检出的三处真实代码缺口并给出拟增第 6 条事件 `paywall_dismiss`（支持评审裁定采用**完整 6 事件 v2**，或裁去 `paywall_dismiss` 采用**5 事件最小集**）。过审前**不**修改 `build/telemetry.config.js`、`events.gen.json` 或客户端埋点代码。
 
-#### A. `BEL-282`：`v1.26` App 订阅 / 加量付费漏斗（5 条拟增事件）
+#### A. `BEL-282` v2：`v1.26` 国际版 App 订阅 / 加量付费漏斗（6 条拟增事件；可裁为 5 条最小集）
 
-**起因**：`v1.26.0`（`BEL-523` / `BEL-524`，见 `docs/learning-design.md` §8.10.4 与 `docs/interaction-spec.md` `v1.26.0` 节）已在国际版（USD）与中国版（CNY）的 iOS / MAS macOS App 上线 Variant C 消费级订阅付费墙（年卡主推 + 月卡 + 超限一次性加量包兜底）及「恢复购买」闭环。现行白名单有 47 条事件，尚无一条覆盖付费墙曝光、发起购买、入账成功、失败归因或恢复购买，导致只能依赖 ASC 滞后汇总，无法回答「看到付费墙后卡在哪一步、哪个 SKU 转化高、恢复购买失败率是多少」。
+**起因**：`v1.26.0`（`BEL-523` / `BEL-524`，见 `docs/learning-design.md` §8.10.4 与 `docs/interaction-spec.md` `v1.26.0` 节）已在国际版（USD）iOS / iPadOS / MAS macOS App 上线 Variant C 消费级订阅付费墙（年卡主推 + 月卡 + 超限一次性加量包兜底）及「恢复购买」闭环。现行白名单有 47 条事件，尚无一条覆盖付费墙曝光、商品加载健康度、关闭流失、发起购买、入账成功、失败归因或恢复购买，导致只能依赖 ASC 滞后汇总，无法回答「StoreKit 商品有没有加载失败、看到付费墙后卡在哪一步、哪个 SKU 转化高、恢复购买失败率是多少」。
+
+**v1 → v2 修正的三处代码核实缺口**：
+1. **`paywall_view.source` 对齐真实 `v1.26` 调用点**：实查 `src/app/settings-view.jsx`，当前全仓仅有两处真实入口触发 `openIapSheet()`——设置首页 `<GrantCard />`（`page === 'home'` → `settings_home`）与设置「翻译与额度」页 `<GrantCard />`（`page === 'sec-engines'` → `settings_quota`）。v2 删除 v1 虚构的 5 个值（`listen_halt` / `live_caption_halt` / `doc_halt` / `quick_halt` / `home_banner`），收窄为 `settings_home | settings_quota | safari_handoff | feature_halt`（明确标注目前仅前两项在 `src/app/settings-view.jsx` 接线，后两项为未来直达付费墙深链预留）。
+2. **`paywall_view` 新增 `products_loaded: ok | empty | error`**：`src/app/iap-sheet.jsx` 在 StoreKit `Product.products(for:)` 返回空数组、超时或报错（`products_error`）时会静默回退到硬编码默认价（`defaultPrice`），用户仍能看到抽屉但点购买会撞 `product_not_found`。新增 `products_loaded` 让线上 StoreKit 商品拉取异常一眼可见，不再被静默兜底掩盖。
+3. **`purchase_fail.reason` 将 `product_not_found` 从 `storekit` 拆出**：`app/native/iap-bridge.swift` 在商品未配置 / ASC 未过审 / 店面同步延迟时显式回报 `code: 'product_not_found'`，与原生桥异常或本地校验失败（`storekit`）根因完全不同，拆为独立枚举以便直接定位配置事故。
+4. **拟增第 6 条事件 `paywall_dismiss`（评审可选）**：无该事件时，`paywall_view - purchase_start` 只能看到总体未购买，分不清用户是直接关闭、在 `cap_reached` 点「继续免费使用本机离线模式」还是点「管理订阅」，也看不到是否切过年/月卡。评审时可直接批准**完整 6 事件 v2**，或裁去 `paywall_dismiss` 落地**5 事件最小集**。
 
 **边界与不变式**：
-- **仅 App 宿主发送**（国际版 `com.belliedmonkeytranslator` + 中国版 `com.belliedmonkeytranslator.cn`，iOS / iPad / MAS macOS；中国 ≡ 国际同一白名单）。Safari / Chrome 扩展与 CLI 不挂载 StoreKit 2 原生桥，`SEAMS` 中 `ext` 统一登记 `none`。
-- **零 PII、零收据原文、零客户端自造金额**：绝不发送 Apple JWS、`transactionId`、`originalTransactionId`、`appAccountToken`、卡号、用户邮箱、`user_id`、StoreKit / 系统自由文本报错（`ev.message` / `localizedDescription`）或本地化价格/币种串。收入与币种对账以服务端 `bt_iap_transactions` / `bt_subscriptions` 及商店回执为唯一真源；区服（USD / CNY）已由公共信封 `flavor`（`global` / `china`）表达，端形态由 `device`（`iPhone` / `iPad` / `Mac`）表达，不在 `props` 中重复造键。
+- **仅国际版 App 宿主发送**（`com.belliedmonkeytranslator`，iOS / iPadOS / MAS macOS，`flavor='global'`，东京后端；中国版 App 已进入日落）。Safari / Chrome 扩展与 CLI 不挂载 StoreKit 2 原生桥，`SEAMS` 中 `ext` 统一登记 `none`。
+- **零 PII、零收据原文、零客户端自造金额**：绝不发送 Apple JWS、`transactionId`、`originalTransactionId`、`appAccountToken`、卡号、用户邮箱、`user_id`、StoreKit / 系统自由文本报错（`ev.message` / `localizedDescription`）或本地化价格/币种串。收入与币种对账以东京服务端 `bt_iap_transactions` / `bt_subscriptions` 及商店回执为唯一真源；端形态已由公共信封 `device`（`iPhone` / `iPad` / `Mac`）表达，不在 `props` 中重复造键。
 - **不新增 `trial_*` 事件**：`v1.26` 未启用 Apple Introductory Offer 免费试用；「新人免费体验」即既有 `$0.20` 免费体验额度，已由 `grant_claimed` → `grant_debited` → `grant_exhausted` 完整观测。若未来上线 Apple 试用期优惠，再另起增补提案。
 - **所有属性键通过 `FORBIDDEN_KEY_WORDS` 检查**，所有类型严格落在白名单允许集合（`int` / `id` / 闭枚举 `≤32` 字符）。
 
-**拟新增 5 条事件与闭枚举定义**（过审后并入 §3 总表、`build/telemetry.config.js` 与 `events.gen.json`）：
+**拟新增 6 条事件与闭枚举定义**（过审后并入 §3 总表、`build/telemetry.config.js` 与 `events.gen.json`；如评审裁选 5 事件最小集则去掉 `paywall_dismiss` 一行）：
 
 | 状态 | 事件名 | 拟定属性与值类型 | 触发时机与语义 | 拟定 Seam（App 侧唯一出口） |
 |---|---|---|---|---|
-| 待评审 | `paywall_view` | `launch_id: id` · `source: settings_home \| settings_quota \| listen_halt \| live_caption_halt \| doc_halt \| quick_halt \| home_banner` · `trigger: upgrade_cta \| cap_cta \| exhausted_redirect \| manual` · `mode: paywall \| cap_reached` · `plan_state: trial \| trial_exhausted \| pro_active \| pro_cap_reached \| unclaimed \| unknown` · `first_seen: true \| false` | `openIapSheet()` 将 `<IapSheet />` 从关切到开时记 1 条（不因切换年/月卡或价格回填重复记）。`mode` 与 `IapSheet` `data-iap-mode` 同源；`plan_state` 与 `resolveQuotaPoolState().poolState` 同源；`first_seen` 由本机标记 `tm:paywallSeen` 判首次/复访 | `src/app/telemetry-session.js` `paywallView()` ← `src/app/settings-view.jsx` `openIapSheet()`；`ext: none` |
+| 待评审 | `paywall_view` | `launch_id: id` · `source: settings_home \| settings_quota \| safari_handoff \| feature_halt` · `trigger: upgrade_cta \| cap_cta \| exhausted_redirect \| manual` · `mode: paywall \| cap_reached` · `plan_state: trial \| trial_exhausted \| pro_active \| pro_cap_reached \| unclaimed \| unknown` · `products_loaded: ok \| empty \| error` · `first_seen: true \| false` | `openIapSheet()` 将 `<IapSheet />` 从关切到开时记 1 条（不因切换年/月卡或价格回填重复记）。`source` 当前仅 `settings_home`（`page === 'home'` 额度卡）与 `settings_quota`（`page === 'sec-engines'` 额度卡）在 `src/app/settings-view.jsx` 真实接线，`safari_handoff` 与 `feature_halt` 预留给后续直达付费墙深链；`mode` 与 `IapSheet` `data-iap-mode` 同源；`plan_state` 与 `resolveQuotaPoolState().poolState` 同源；`products_loaded` 在 `loadProducts()` 首次返回/出错或复用已缓存 StoreKit 商品后定值（`ok`=拿回非空实时商品、`empty`=返回空数组或超时无商品、`error`=`products_error` 或桥不可用），用于捕捉静默回退 `defaultPrice` 的线上故障；`first_seen` 由本机标记 `tm:paywallSeen` 判首次/复访 | `src/app/telemetry-session.js` `paywallView()` ← `src/app/settings-view.jsx` `openIapSheet()`；`ext: none` |
+| 待评审（可选第 6 条） | `paywall_dismiss` | `launch_id: id` · `mode: paywall \| cap_reached` · `action: close \| continue_offline \| manage_sub` · `selected_sku_kind: sub_yearly \| sub_monthly \| pack_large` · `toggled_plan: true \| false` | 用户未完成购买离开 `<IapSheet />` 时记 1 条：`close`（关闭按钮 / 遮罩 / Esc）、`continue_offline`（`cap_reached` 下点「继续免费使用本机离线模式」）、`manage_sub`（点「管理订阅」）。`selected_sku_kind` 记离开时当前选中档位（`cap_reached` 固定 `pack_large`）；`toggled_plan` 记本次打开期间是否切换过年/月卡（`cap_reached` 固定 `false`）。评审可批准完整 6 事件 v2，或裁去本条采用 5 事件最小集 | `src/app/telemetry-session.js` `paywallDismiss()` ← `src/app/settings-view.jsx` `<IapSheet />` 的 `onClose` / `onContinueOffline` / `onManageSubscriptions`；`ext: none` |
 | 待评审 | `purchase_start` | `launch_id: id` · `sku_kind: sub_monthly \| sub_yearly \| pack_small \| pack_large` · `surface: paywall \| cap_reached \| unfinished_sync` | 用户在 `<IapSheet />` 点击购买 CTA（`handleIapPurchase()`）时记 1 条。`surface` 区分主订阅抽屉（`paywall`）与月度超限加量抽屉（`cap_reached`）；后台 `syncUnfinished()` 自愈不伪造用户点击，不发 `purchase_start` | `src/app/telemetry-session.js` `purchaseStart()` ← `src/app/settings-view.jsx` `handleIapPurchase()`；`ext: none` |
 | 待评审 | `purchase_ok` | `launch_id: id` · `sku_kind: sub_monthly \| sub_yearly \| pack_small \| pack_large` · `surface: paywall \| cap_reached \| unfinished_sync` · `idempotent: true \| false` · `ms: int`（可缺） | **仅在 `bt-iap-verify` 返回 HTTP 200 且 `ok: true` 之后**（调用 `tx.finish()` 同刻）记 1 条；仅点完系统付款框不记。`ev.isRestore === true` 不走此事件（归 `restore_purchase`）。`idempotent` 区分首次入账与幂等补单；`ms` 量从点击购买到入账落定的毫秒数（`unfinished_sync` 仅量验单耗时或省略） | `src/app/telemetry-session.js` `purchaseOk()` ← `src/app/settings-view.jsx` `handleIapPurchase()` / `onCredited`（非 restore）；`ext: none` |
-| 待评审 | `purchase_fail` | `launch_id: id` · `sku_kind: sub_monthly \| sub_yearly \| pack_small \| pack_large` · `surface: paywall \| cap_reached \| unfinished_sync` · `reason: cancelled \| pending \| network \| verify_http \| owner_mismatch \| storekit \| unauthenticated \| unknown` · `http: int`（可缺，仅 100–599） · `ms: int`（可缺） | 购买未入账落定时记 1 条并触发 `flushAfterTrack`（同 `pack_download_fail`，避免失败后立刻关抽屉/退 App 丢数）。`reason` 覆盖全部真实失败分支（见下表）；禁止传任何自由文本错误消息 | `src/app/telemetry-session.js` `purchaseFail()` ← `src/app/settings-view.jsx` `handleIapPurchase()`；`ext: none` |
+| 待评审 | `purchase_fail` | `launch_id: id` · `sku_kind: sub_monthly \| sub_yearly \| pack_small \| pack_large` · `surface: paywall \| cap_reached \| unfinished_sync` · `reason: cancelled \| pending \| network \| verify_http \| owner_mismatch \| product_not_found \| storekit \| unauthenticated \| unknown` · `http: int`（可缺，仅 100–599） · `ms: int`（可缺） | 购买未入账落定时记 1 条并触发 `flushAfterTrack`（同 `pack_download_fail`，避免失败后立刻关抽屉/退 App 丢数）。`reason` 覆盖全部真实失败分支（见下表，已将 `product_not_found` 从 `storekit` 独立拆出）；禁止传任何自由文本错误消息 | `src/app/telemetry-session.js` `purchaseFail()` ← `src/app/settings-view.jsx` `handleIapPurchase()`；`ext: none` |
 | 待评审 | `restore_purchase` | `launch_id: id` · `result: restored \| empty \| fail` · `reason: network \| verify_http \| owner_mismatch \| storekit \| unauthenticated \| timeout \| unknown`（仅 `result='fail'` 时带，其余省略） · `ms: int` | 用户点击「恢复购买」（`handleIapRestore()`）落定时记 1 条：`restored`（`ok && restored > 0`）、`empty`（`ok && empty`，当前 Apple 账号无生效订阅）、`fail`（未登录 / `AppStore.sync()` 失败 / 验单失败） | `src/app/telemetry-session.js` `restorePurchase()` ← `src/app/settings-view.jsx` `handleIapRestore()`；`ext: none` |
 
-**SKU → `sku_kind` 确定性映射表**（与 `src/app/iap-client.js` 及服务端 `IAP_SKUS` 逐项对应）：
+**SKU → `sku_kind` 确定性映射表**（国际版现行，与 `src/app/iap-client.js` 及服务端 `IAP_SKUS` 逐项对应）：
 
-| StoreKit 2 Product ID | 对应区服 | `sku_kind` | 说明 |
+| StoreKit 2 Product ID | 区服 / 状态 | `sku_kind` | 说明 |
 |---|---|---|---|
-| `com.belliedmonkeytranslator.pro.monthly` / `.cn.pro.monthly` | 国际 / 中国 | `sub_monthly` | `v1.26` 畅享月卡（`$4.99/月` · `¥18/月`） |
-| `com.belliedmonkeytranslator.pro.yearly` / `.cn.pro.yearly` | 国际 / 中国 | `sub_yearly` | `v1.26` 畅享年卡主推（`$29.99/年` · `¥128/年`） |
-| `com.belliedmonkeytranslator.credit.499` / `.cn.credit.30` | 国际 / 中国 | `pack_large` | `v1.26` 超限一次性加量包（`$4.99` · `¥30`，仅 `cap_reached` 露出） |
-| `com.belliedmonkeytranslator.credit.99` | 国际（历史） | `pack_small` | `BEL-499` 小额包（保留兼容历史未结单补验及未来小包） |
+| `com.belliedmonkeytranslator.pro.yearly` | 国际（现行） | `sub_yearly` | `v1.26` 畅享年卡主推（`$29.99/年`） |
+| `com.belliedmonkeytranslator.pro.monthly` | 国际（现行） | `sub_monthly` | `v1.26` 畅享月卡（`$4.99/月`） |
+| `com.belliedmonkeytranslator.credit.499` | 国际（现行） | `pack_large` | `v1.26` 超限一次性加量包（`$4.99`，仅 `cap_reached` 露出） |
+| `com.belliedmonkeytranslator.credit.99` | 国际（历史兼容） | `pack_small` | `BEL-499` 小额包（保留兼容历史未结单补验及未来小包） |
 
-**`purchase_fail.reason` 与真实错误码的映射表**（覆盖 `iap-bridge.swift` / `iap-client.js` / `bt-iap-verify` / `settings-view.jsx` 全部路径）：
+> 注：历史中国区 SKU（`.cn.pro.yearly` / `.cn.pro.monthly` / `.cn.credit.30`）随 2026-12-27 中国 App 日落决策不再纳入新增漏斗验收范围。
+
+**`purchase_fail.reason` 与真实错误码的映射表**（覆盖 `app/native/iap-bridge.swift` / `src/app/iap-client.js` / `bt-iap-verify` / `src/app/settings-view.jsx` 全部路径）：
 
 | reason 值 | 来源错误码 / 条件 | 说明 |
 |---|---|---|
@@ -222,33 +239,40 @@ from `MTFeedback.device()`) · `ui` (UI language, coarse: `zh`, `en`, …) ·
 | owner_mismatch | `code === 'tx_owner_mismatch'` / `code === 'account_mismatch'` | Apple 交易已绑定至另一账号（409/403） |
 | network | `code === 'network'` / `code === 'timeout'` | 验单网络不可达或超时（未调用 `finish()`，后续自愈） |
 | verify_http | 其余 `bt-iap-verify` 非 200（`server` / `invalid_jws` / `untrusted_root` / `cert_expired` / `bundle_mismatch` / `unknown_product` / `subscription_expired` / `tx_revoked` / `revoked` / `iap_misconfigured` / `sandbox_disabled`） | 服务端验单拒绝或异常；同时在 100–599 范围内写 `http` |
-| storekit | `bridge_unavailable` / `product_not_found` / `unverified` / `purchase_failed` / `missing_jws` / `busy` / `inflight` | 原生 StoreKit 2 桥或商品加载/本地校验失败 |
+| product_not_found | `code === 'product_not_found'` | StoreKit `Product.products(for:)` 找不到目标 SKU（ASC 未绑定 / 未过审 / 店面未生效），从 `storekit` 独立拆出以直指配置事故 |
+| storekit | `bridge_unavailable` / `unverified` / `purchase_failed` / `missing_jws` / `busy` / `inflight` | 其余原生 StoreKit 2 桥异常、并发占锁或本地签名校验失败 |
 | unknown | 其余未分类异常 | 兜底值；原始错误文本永不入事件 |
 
-#### B. `BEL-264` / `BEL-265`：`grant_debited` / `grant_debit_fail` 信封与权威字段口径
+#### B. `BEL-264` A2 & `BEL-265`（**2026-12-27 用户已批**）：`grant_debited` / `grant_debit_fail` 信封与权威字段口径
 
-1. **信封缺陷修复（`BEL-265`，不扩白名单）**：
-   - **现状问题**：`bt-relay` 历史实现在缺少 `x-mt-v` 时向 `bt_events.v` 写入伪版本号 `'0.0.0'`，且归因读取未覆盖 URL 查询参数、未对 `host` / `surface` / `flavor` / `ui` 做大小写与语言基码归一；同时境内窄口 `bt-grant-ledger` `/event` 仅认 `SEMVER_RE`，无法接收 `'unknown'`。
-   - **修复口径**：`bt-relay` 归因按 `header > query > body > form` 提取（支持 `x-mt-*` 与查询短名）；`bt_events.v` 遇缺省、非法或字面 `'0.0.0'` 一律写 `'unknown'`（兼容前导 `v`，如 `v1.26.1` → `1.26.1`），**绝不再写入 `'0.0.0'`**；`host` / `surface` / `flavor` / `ui` 归一后再按既定白名单收窄，缺失 `surface` 仍省略键；`bt-grant-ledger` `/event` 同步接受非零 semver 或 `'unknown'` 并拒绝 `'0.0.0'`，保证东京直写与境内窄口完全同构。
-2. **字段存放位置与 `cost` / `model` 权威口径（`BEL-264`，待人类拍板）**：
+1. **信封缺陷修复（`BEL-265`，已批随东京发版同发；不扩白名单）**：
+   - **现状问题**：`bt-relay` 历史实现在缺少 `x-mt-v` 时向 `bt_events.v` 写入伪版本号 `'0.0.0'`，且归因读取未覆盖 URL 查询参数、未对 `host` / `surface` / `flavor` / `ui` 做大小写与语言基码归一；`bt-grant-ledger` `/event` 此前仅认 `SEMVER_RE`，无法接收 `'unknown'`。
+   - **已批落码口径**：`bt-relay` 归因按 `header > query > body > form` 提取（支持 `x-mt-*` 与查询短名）；`bt_events.v` 遇缺省、非法或字面 `'0.0.0'` 一律写 `'unknown'`（兼容前导 `v`，如 `v1.26.1` → `1.26.1`），**绝不再写入 `'0.0.0'`**；`host` / `surface` / `flavor` / `ui` 归一后再按既定白名单收窄，缺失 `surface` 仍省略键；`bt-grant-ledger` `/event` 同步接受非零 semver 或 `'unknown'` 并拒绝 `'0.0.0'`，保持后端契约与单测一致。
+2. **字段存放位置与 `cost_micros` / `model` 权威口径（`BEL-264`，锁定 **A2 · 2026-12-27 用户已批**）**：
    - **`surface` 存放位置（锁定，不改表结构）**：`bt_events` 全表统一**不设**顶层 `surface` 列（与 `translate_ok` / `asr_entry` / `live_gate` / `app_open` 一致），所有看板与 SQL 必须读 `props->>'surface'`；计费明细表 `bt_grant_usage` 则读顶层列 `surface`。
-   - **`cost` 与 `model` 归属（请评审在 A1 / A2 间二选一）**：
-     - **方案 A1（推荐默认，零白名单扩张）**：坚守 §2 原则 7「台账 ≠ 遥测：遥测不带金额」，`grant_debited` `props` 保持 `{ kind, surface? }` 不变；以 `bt_grant_usage`（已含 `install_id` / `host` / `surface` / `kind` / `model` / `cost_usd` / `ms` / `at`）作为金额与精确模型名的唯一权威查询源，需要按行为漏斗看花费时在自有库内按 `install_id` 关联 `bt_grant_usage` 与 `bt_events`。
-     - **方案 A2（若要求 `bt_events` / PostHog 单表自包含成本与模型）**：向 `grant_debited` 白名单新增 2 个有界属性 —— `cost_micros: int`（微美元 `Math.round(cost_usd * 1e6)`，因注册表无浮点类型且单次请求 `< $1`，非负整数精确覆盖 `10^-6 USD`）与 `model: id`（同 `translate_req.model` 的 `modelSlug` 归一规则：小写 `[a-z0-9_-]{1,32}`，例如 `qwen3_8_flash` / `gemini_3_1_flash_lite`）。采用 A2 时须同步修订 §2 原则 7 注记（明确仅服务端记账事件带微美元单次花费、仍无账号列与文本）、先部署 `bt-grant-ledger` + `bt-relay` + `bt-ingest` 再查数，并声明 `bt_grant_usage.cost_usd` 仍为财务对账唯一真源。
-   - **附注（`BEL-267` 遗留面缺口）**：既有 `SURFACES`（5 值）不含网页正文翻译与独立朗读，因此网页正文翻译与朗读扣费目前省略 `props.surface`；是否增补 `web_page` / `tts` 枚举属另行评审项，不与 `BEL-282` / `BEL-265` 混绑。
+   - **`grant_debited` 方案 A2（已批锁定）**：向服务端 `grant_debited` 白名单新增 2 个有界属性（`grant_debit_fail` 记账未落定，维持 `{ kind, surface? }` 不变）：
+     - `cost_micros: int` — 单次请求花费的微美元非负整数（`Math.round(cost_usd * 1e6)`，落在 `[0, 1e10)`；若非法或为负则整键省略），无需在白名单引入浮点类型即可精确表达 `10^-6 USD`。
+     - `model: id` — 与客户端 `translate_req.model`（`extension/content/translation-api.js` `modelSlug`）完全同规则的规范化短 slug：`String(m).toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32)`（须通过 `/^[a-z0-9_-]{1,32}$/` 且不含 `http` / `@`，为空或非法则整键省略；例如 `qwen3.8-flash` → `qwen3_8-flash`，`google/gemini-3.1-flash-lite` → `google_gemini-3_1-flash-lite`）。
+     - **治理边界（见 §2 原则 7 修订注）**：仍严格零 `user_id`、零原文/译文/音频/URL、零账号余额或累计消费；**`bt_grant_usage.cost_usd` 仍为唯一的财务对账真源**；东京 `bt-relay` 直写 `bt_events`，同时更新东京 `bt-ingest/events.gen.json`（及 `bt-grant-ledger` 校验器）保证全链路白名单一致。
+   - **附注（`BEL-267` 遗留面缺口）**：既有 `SURFACES`（5 值）不含网页正文翻译与独立朗读，因此网页正文翻译与朗读扣费目前省略 `props.surface`；是否增补 `web_page` / `tts` 枚举属另行评审项，不与 `BEL-282` / `BEL-264` / `BEL-265` 混绑。
 
-#### C. 隐私页影响审计（`belliedmonkey.cc` / `belliedmonkey.com`）与同版同步项
+#### C. 隐私页影响审计（仅 `belliedmonkey.cc` 13 语种；`belliedmonkey.com` 已日落）
 
-- **`BEL-282` 本身的隐私边界**：5 条事件均属匿名功能用量（付费页展示、发起/结果、恢复结果与耗时），不含支付方式、卡号、收据原文、价格、邮箱或 `user_id`；完全受设置页「分享匿名用量数据」开关控制，关闭即经 `bt_forget_install` 原子删除，原始行 180 天清理，**不扩大 Gate D 的数据类别或第三方边界**。
-- **同版必须补齐的现网隐私页漂移（实读两站 `privacy.html` 检出，上次更新仍停在 2026-10-30）**：
-  1. 两站 `privacy.html#usage`（`.cc` 含 13 语种 + `.com` 简体中文）在 `BEL-282` 上线同一版本补充一句「订阅/升级与恢复购买流程结局（不含支付信息或收据原文）」，并同步把两站仍停留在 2026-10-30 的旧版不可关联表述更新为 §6 Gate D 现行口径（披露第一方 `bt_auth_ok` 账号↔安装 id 关联、关闭遥测原子忘记该关联、`bt_grant_usage` 90 天计费保留期）。
-  2. 按 `docs/learning-design.md` §8.10.4 第 6 项，同版在两站补充 `v1.26.0` App Store 自动续费订阅 / 一次性加量包核验披露（仅保存 Apple `originalTransactionId` / `transactionId` 与账期状态用于核验与防重放，不保存原文、译文或音频），并修正中国站第 5 节关于中国版托管额度的过时表述。
+- **范围收口**：因 2026-12-27 裁定中国 App 与 `belliedmonkey.com` 日落，本次及后续同版隐私同步**仅覆盖 `belliedmonkey.cc`（13 语种：`en` / `zh-CN` / `zh-TW` / `ja` / `ko` / `fr` / `de` / `es` / `hi` / `ar` / `pt` / `ru` / `th`）**，不再对 `belliedmonkey.com` 追加改造。
+- **`belliedmonkey.cc` `origin/main` 实态基线（已核实更新至 2026-12-24，提交 `0eb16a0` / `bb2b263`）**：
+  - `privacy.html` 与全套 13 份 `i18n/*.json` 已于 **2026-12-24** 更新（并非停在旧版 2026-10-30）；
+  - `privacy.usageAuthOk` 已披露第一方 `bt_auth_ok` 账号↔安装 id 关联（仅用于支持与滥用排查，关掉遥测即删除对应行）；
+  - `privacy.grantP` 与 `privacy.iapH` / `privacy.iapP` 已披露国际 App Store 托管额度模式及 Apple StoreKit 2 JWS 经 `bt-iap-verify` 服务端验单与账本入账。
+- **`BEL-282` / `BEL-264` A2 / `v1.26` 上线时，`belliedmonkey.cc`（13 语种）实际需同版补齐的 3 处增量**：
+  1. **`#usage`（`privacy.usageLi1`）**：补充一句披露匿名付费墙/订阅升级与恢复购买流程结局事件（不含支付方式、卡号或收据原文），以及服务端记账事件记录单次调用的微美元花费与模型短名（`BEL-264` A2，仍不含账号或任何文本内容）；两类均受「分享匿名用量数据」开关控制、180 天清理原始行，不扩大 Gate D 第三方边界。
+  2. **`#usage`（`privacy.usageLi2` / `privacy.usageLi3`）**：将其尚沿用的旧概览句（旧版「账号不可关联 / 关掉删除全部」措辞）与同页 `privacy.usageAuthOk` 及 §6 Gate D 现行口径拉齐，明确说明关闭遥测会原子删除该安装事件及 `bt_auth_ok` 关联行，而 `bt_grant_usage` 计费流水为对账与防滥用仍按 90 天保留。
+  3. **第 6 节与 IAP 披露（`privacy.grantP` / `privacy.iapP`）**：将 2026-12-24 的 `BEL-519` 旧措辞（「仅一次性消耗包、绝不自动续费」）升级为 `v1.26` Variant C 自动续费订阅（年卡 / 月卡）+ 超限可选一次性加量包，明确披露服务端仅存 `originalTransactionId` / `transactionId` 与订阅账期状态用于核验与防重放，不保存原文、译文或音频。
 
-#### D. 过审后的跨仓交付顺序
+#### D. 过审后的跨仓交付顺序（东京单线）
 
-1. **评审签字**：确认 `BEL-282` 5 条事件/枚举及 `BEL-264` 方案 A1 或 A2。
-2. **私仓先行部署与回读**：同步 `events.gen.json` → 部署并回读东京 + 境内 `bt-ingest`（及 `BEL-265` 的 `bt-relay` / `bt-grant-ledger`；若选 A2 则同步放行 `cost_micros` / `model`）。
-3. **公仓落码与四端验收**：更新 `build/telemetry.config.js` + `node scripts/gen-telemetry.js` + `src/app/telemetry-session.js` + `src/app/iap-client.js` + `src/app/settings-view.jsx` + `test/telemetry-registry.test.js` + IAP 遥测单测；同步两站 `privacy.html`；在四端（国际/中国 × iOS/macOS）各完成一次 Sandbox 购买与恢复购买回读。
+1. **东京后端先行部署 `BEL-265` + `BEL-264` A2（已批）**：将托管仓库 `bt-relay` + `bt-ingest/events.gen.json`（含 `bt-grant-ledger` 契约对齐）随即将到来的东京发版一并部署并回读 `bt_events` 验证 `v` 无 `0.0.0`、`cost_micros` 与 `model` 落库准确；随后同步更新公仓 `build/telemetry.config.js` 与 `events.gen.json`。
+2. **`BEL-282` v2 人类评审签字**：拍板采用完整 6 事件 v2（含 `paywall_dismiss`）或 5 事件最小集。
+3. **东京 `bt-ingest` 先行 + 公仓落码与国际双端验收**：先部署更新后的 `events.gen.json` 至东京 `bt-ingest` 并回读，再合入公仓 `build/telemetry.config.js` + `node scripts/gen-telemetry.js` + `src/app/telemetry-session.js` + `src/app/iap-client.js` + `src/app/settings-view.jsx` + `src/app/iap-sheet.jsx` + 单测；同版同步 `belliedmonkey.cc` 13 语种 `privacy.html`；在国际版 iOS / MAS macOS 双端完成 Sandbox 购买、取消、失败与恢复购买实测回读。
 
 ### 3.20 2026-12-18（BEL-446 W5.1）：跨端桥接与语音包跳过（`vault_pull` / `packs_skip`）
 
