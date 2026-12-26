@@ -178,6 +178,21 @@ function replaceOnce(text, from, to, label) {
   return parts[0] + to + parts[1];
 }
 
+// BEL-192: grant.china.relayUrl may be either the BEL-172 placeholder (`https://relay.invalid`)
+// or a pinned live HTTPS URL (SCF or api.belliedmonkey.com/functions/v1/bt-relay). Support
+// overriding both cleanly via MT_CHINA_RELAY_URL while keeping exact-1-match fail-closed safety.
+function replaceChinaRelay(text, to) {
+  if (text.includes(SENTINEL.chinaRelay)) {
+    return replaceOnce(text, SENTINEL.chinaRelay, to, 'MT_CHINA_RELAY_URL');
+  }
+  const re = /^(\s*china:\s*\{\s*ready:\s*(?:true|false),\s*relayUrl:\s*)'([^']*)'/gm;
+  const matches = text.match(re) || [];
+  if (matches.length !== 1) {
+    throw new Error(`backend-inject: MT_CHINA_RELAY_URL target appears ${matches.length} time(s), expected exactly 1`);
+  }
+  return text.replace(re, `$1'${to}'`);
+}
+
 function apply(text, values) {
   let out = text;
   const pairs = [
@@ -185,11 +200,11 @@ function apply(text, values) {
     [SENTINEL.anonKey, values.anonKey, 'MT_BACKEND_ANON_KEY'],
     [SENTINEL.chinaUrl, values.chinaUrl, 'MT_CHINA_BACKEND_URL'],
     [SENTINEL.chinaAnonKey, values.chinaAnonKey, 'MT_CHINA_BACKEND_ANON_KEY'],
-    [SENTINEL.chinaRelay, values.chinaRelay, 'MT_CHINA_RELAY_URL'],
   ];
   for (const [from, to, label] of pairs) {
     if (to) out = replaceOnce(out, from, to, label);
   }
+  if (values.chinaRelay) out = replaceChinaRelay(out, values.chinaRelay);
   return out;
 }
 

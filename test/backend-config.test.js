@@ -236,32 +236,40 @@ describe('build.js — 两条路都要在', () => {
 describe('backend.config.js — build-time injection (BEL-172)', () => {
   const INJECT = require('../build/backend-inject.js');
 
-  test('源码里没有真 JWT / 真后端主机（CN 中继是唯一例外，且必须是现网入口）', () => {
+  test('源码里没有真 JWT / 真后端主机（CN 中继是唯一例外，且必须是现网 SCF 或 BEL-192 稳定域名入口）', () => {
     ok(!/eyJ[A-Za-z0-9_-]{10,}\.eyJ/.test(CFG_SRC), 'backend.config.js 又出现了 JWT 字面量');
     // Comments may *name* the gate (e.g. "must not be *.supabase.co"); only code lines
     // are the contract. A comment cannot route traffic.
     const code = CFG_SRC.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
-    for (const host of ['supabase.co', 'api.belliedmonkey.com']) {
-      ok(!code.includes(host), `backend.config.js 又写死了 ${host}`);
+    ok(!code.includes('supabase.co'), 'backend.config.js 又写死了 supabase.co');
+    const cnRelayStr = String(CFG.grant.china.relayUrl || '').replace(/\/+$/, '');
+    const cnRelay = new URL(cnRelayStr);
+    const ALLOWED_RELAYS = [
+      'https://1320551096-7zvs1q2ggu.ap-beijing.tencentscf.com',
+      'https://api.belliedmonkey.com/functions/v1/bt-relay',
+    ];
+    ok(ALLOWED_RELAYS.includes(cnRelayStr),
+      `backend.config.js grant.china.relayUrl 不在允许的现网/稳定域名列表内：${cnRelayStr}`);
+    // 除 grant.china.relayUrl 外，源码其它行（顶层 url / china.url）不得硬编码真实后端主机。
+    const codeWithoutRelay = code.replace(cnRelayStr, '');
+    for (const host of ['api.belliedmonkey.com', 'tencentscf.com']) {
+      ok(!codeWithoutRelay.includes(host),
+        `backend.config.js 在非 relayUrl 位置写死了 ${host}`);
     }
-    // BEL-188: this CN release branch intentionally pins the live relay host. It is a
-    // public SCF endpoint, not a secret; intl keeps the BEL-172 placeholder + injection.
-    const cnRelay = new URL(CFG.grant.china.relayUrl);
-    eq(cnRelay.hostname, '1320551096-7zvs1q2ggu.ap-beijing.tencentscf.com');
-    ok(!code.replace(cnRelay.hostname, '').includes('tencentscf.com'),
-      'backend.config.js 出现了非现网入口的 tencentscf.com 主机');
   });
 
-  test('占位符是惰性的：*.invalid + 非 JWT；CN 中继钉在现网入口', () => {
+  test('占位符是惰性的：*.invalid + 非 JWT；CN 中继钉在现网 SCF 或稳定自定义域名入口', () => {
     eq(new URL(CFG.url).hostname, 'backend.invalid');
     eq(new URL(CFG.china.url).hostname, 'cn.backend.invalid');
     ok(!/^eyJ/.test(CFG.anonKey), 'anonKey 占位符不该长得像真 key');
     ok(!/^eyJ/.test(CFG.china.anonKey));
-    eq(new URL(CFG.grant.china.relayUrl).hostname, '1320551096-7zvs1q2ggu.ap-beijing.tencentscf.com');
+    const cnRelay = new URL(CFG.grant.china.relayUrl);
+    ok(cnRelay.protocol === 'https:', 'CN 中继必须是 https');
+    ok(!/\.supabase\.co$/i.test(cnRelay.hostname), 'CN 中继不能指到 supabase.co');
   });
 
-  test('apply() 注入后占位符消失', () => {
-    // chinaRelay 在 CN 发布分支是字面值（BEL-188），没有占位符可替换；其余四项照常注入。
+  test('apply() 注入后占位符消失，且支持用 MT_CHINA_RELAY_URL 覆盖已钉死的 CN 中继地址（BEL-192）', () => {
+    // 未传 chinaRelay 时保留源码字面值；其余四项照常注入。
     const values = {
       url: 'https://real.example', anonKey: 'sb_publishable_real',
       chinaUrl: 'https://cn.real.example', chinaAnonKey: 'sb_publishable_cn',
@@ -272,8 +280,13 @@ describe('backend.config.js — build-time injection (BEL-172)', () => {
       if (s === INJECT.SENTINEL.chinaRelay) continue;   // pinned on this branch
       ok(!out.includes(s), `占位符 ${s} 还在`);
     }
-    ok(out.includes('https://1320551096-7zvs1q2ggu.ap-beijing.tencentscf.com'),
-      'CN 中继字面值被注入覆盖或丢失');
+    ok(out.includes(CFG.grant.china.relayUrl), 'CN 中继字面值被注入意外覆盖或丢失');
+
+    // 显式传入 chinaRelay 时（如切到 api.belliedmonkey.com/functions/v1/bt-relay），必须能干净覆盖！
+    const stableRelay = 'https://api.belliedmonkey.com/functions/v1/bt-relay';
+    const outOverride = INJECT.apply(CFG_SRC, Object.assign({}, values, { chinaRelay: stableRelay }));
+    ok(outOverride.includes(`relayUrl: '${stableRelay}'`),
+      'MT_CHINA_RELAY_URL 没能覆盖源码里已钉死的 grant.china.relayUrl');
   });
 
   test('service_role / 非 https / 同后端 一律拒绝注入', () => {

@@ -141,6 +141,18 @@ describe('MTTelemetry — relayHeaders 只给自家中继带归因头（BEL-224/
     ok(Object.keys(h).length >= 7, 'CN 中继应带齐归因头');
   });
 
+  test('BEL-192：CN 稳定域名（api.belliedmonkey.com/functions/v1/bt-relay/chat/completions）⇒ 命中 relayHeaders，带齐 x-mt-*', async () => {
+    const STABLE_EP = 'https://api.belliedmonkey.com/functions/v1/bt-relay/chat/completions';
+    const { T } = load({ providers: [{ id: 'grant', grantOnly: true, defaultEndpoint: STABLE_EP }] });
+    const { id } = await T.installId();
+    const h = await T.relayHeaders(STABLE_EP, 'listen');
+    eq(h['x-mt-install-id'], id);
+    eq(h['x-mt-v'], '9.9.9');
+    eq(h['x-mt-host'], 'safari');
+    eq(h['x-mt-surface'], 'listen');
+    ok(Object.keys(h).length >= 7, '稳定域名 CN 中继应带齐全部 7 个 x-mt-* 归因头');
+  });
+
   test('vendor 主机（注册表里另有 CN grant）⇒ {} —— 零头', async () => {
     const { T } = load({ providers: CN_PROVIDERS });
     await T.installId();

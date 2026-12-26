@@ -76,6 +76,7 @@ curl -s https://addons.mozilla.org/api/v5/addons/addon/mobiletranslator@belliedm
 npm test                 # 纯逻辑
 npm run test:layout      # 真实 headless Chrome，36+ fixture（含行为 phase：选区/交互）
 npm run boundary         # 公仓/旁仓边界（BOUNDARY.md §2；CI 也跑）
+npm run verify:relay     # 线上中继 /spec 探活（HTTP 200 + JSON models.chat，global & china；发布构建 MT_RELEASE=1 也会在出包前强制执行）
 node build.js            # Chrome/Safari；含全部构建期闸门
 node build.js firefox    # Firefox
 ```

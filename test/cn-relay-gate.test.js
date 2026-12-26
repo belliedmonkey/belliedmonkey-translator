@@ -9,13 +9,18 @@
 // 旧主机名在这里**故意拆开写**，否则这个测试自己就会成为全仓 grep 的那一条命中。
 
 const fs = require('fs');
+const http = require('http');
 const path = require('path');
+const { execFile } = require('child_process');
 const { describe, test, ok, eq, match } = require('./harness');
-const { assertCnRelaySpec, specUrl } = require('../build/cn-relay-gate.js');
+const gate = require('../build/cn-relay-gate.js');
+const { assertCnRelaySpec, specUrl } = gate;
 
 const ROOT = path.join(__dirname, '..');
 const CFG = require('../extension/learn/backend.config.js');
 const PROD_RELAY = 'https://1320551096-7zvs1q2ggu.ap-beijing.tencentscf.com';
+const STABLE_DOMAIN_RELAY = 'https://api.belliedmonkey.com/functions/v1/bt-relay';
+const ALLOWED_CN_RELAYS = [PROD_RELAY, STABLE_DOMAIN_RELAY];
 const OLD_TOKEN = '0kh88' + 'p4r7e'; // 不写成连续串：见文件头
 
 function walk(dir, out = []) {
@@ -44,8 +49,8 @@ describe('CN relay — 现网入口常量', () => {
       const inject = fs.readFileSync(path.join(ROOT, 'build/backend-inject.js'), 'utf8');
       match(inject, /chinaRelay:\s*'MT_CHINA_RELAY_URL'/, '注入模块不再认 MT_CHINA_RELAY_URL');
     } else {
-      eq(relay, PROD_RELAY,
-        `CN relay 不是 2026-11-04 的新入口：${relay}`);
+      ok(ALLOWED_CN_RELAYS.includes(relay),
+        `CN relay 不是合法的现网 SCF 或 BEL-192 稳定自定义域名入口：${relay}`);
     }
   });
 
@@ -121,5 +126,109 @@ describe('CN relay — /spec 构建闸', () => {
       '构建闸不在 CN flavor 分支里');
     ok(i < build.indexOf('copyDir(SRC, DIST)'),
       '构建闸排在产物写入之后 —— 失败时已经留下半成品');
+  });
+
+  test('BEL-192：specUrl 支持带路径前缀的稳定自定义域名（api.belliedmonkey.com/functions/v1/bt-relay）', () => {
+    eq(specUrl(STABLE_DOMAIN_RELAY), STABLE_DOMAIN_RELAY + '/spec');
+    eq(specUrl(STABLE_DOMAIN_RELAY + '/'), STABLE_DOMAIN_RELAY + '/spec');
+  });
+
+  test('BEL-192：/spec 必须校验 JSON 正文（防 Caddy 未命中路由返回 HTTP 200 空体假绿）', () => {
+    eq(typeof gate.assertRelaySpec, 'function', 'build/cn-relay-gate.js 缺少通用 assertRelaySpec');
+    eq(typeof gate.parseSpecBody, 'function', 'build/cn-relay-gate.js 缺少 parseSpecBody');
+
+    const okRes = assertCnRelaySpec(STABLE_DOMAIN_RELAY, {
+      fetchSpec: () => ({ status: 200, body: JSON.stringify({ models: { chat: 'qwen-plus' }, float_min_usd: 5 }) }),
+      log: () => {},
+    });
+    eq(okRes.status, 200);
+    eq(okRes.spec.models.chat, 'qwen-plus');
+
+    const mustFail = (label, body, extraOpts = {}) => {
+      let err = null;
+      try {
+        assertCnRelaySpec(STABLE_DOMAIN_RELAY, Object.assign({
+          fetchSpec: () => ({ status: 200, body }),
+          log: () => {},
+        }, extraOpts));
+      } catch (e) { err = e; }
+      ok(err, `${label} 竟被 200 放行`);
+    };
+    mustFail('200 空体（Caddy 未命中路径）', '');
+    mustFail('200 HTML 错页', '<html><body>OK</body></html>');
+    mustFail('200 JSON 缺少 models.chat', JSON.stringify({ float_min_usd: 5 }));
+    mustFail('200 JSON models.chat 为空串', JSON.stringify({ models: { chat: '' } }));
+    mustFail('200 JSON models.chat 与期望不符', JSON.stringify({ models: { chat: 'wrong-model' } }), {
+      expectedModels: { chat: 'qwen-plus' },
+    });
+  });
+
+  test('BEL-192：scripts/verify-relay-live.js 对真实本地 mock HTTP 服务逐状态验真（红/绿）', async () => {
+    const script = path.join(ROOT, 'scripts', 'verify-relay-live.js');
+    ok(fs.existsSync(script), '缺少 scripts/verify-relay-live.js');
+
+    let mode = 'ok';
+    const srv = http.createServer((req, res) => {
+      if (req.url !== '/functions/v1/bt-relay/spec') {
+        res.writeHead(404); res.end('not found'); return;
+      }
+      if (mode === 'ok') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ models: { chat: 'qwen-plus' }, float_min_usd: 5 }));
+      } else if (mode === 'empty200') {
+        res.writeHead(200); res.end('');
+      } else if (mode === '405') {
+        res.writeHead(405, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'method not allowed' }));
+      } else if (mode === '503') {
+        res.writeHead(503, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'grant_misconfigured' }));
+      } else if (mode === 'wrongModel') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ models: { chat: 'unexpected-model' }, float_min_usd: 5 }));
+      }
+    });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const port = srv.address().port;
+    const base = `http://127.0.0.1:${port}/functions/v1/bt-relay`;
+
+    const runCli = (args) => new Promise((resolve) => {
+      execFile(process.execPath, [script].concat(args), {
+        cwd: ROOT, encoding: 'utf8',
+      }, (err, stdout, stderr) => {
+        if (!err) resolve({ code: 0, out: String(stdout || '') + String(stderr || '') });
+        else resolve({ code: typeof err.code === 'number' ? err.code : 1, out: String(stdout || '') + String(stderr || '') });
+      });
+    });
+
+    try {
+      mode = 'ok';
+      const pass = await runCli(['--url', base, '--expect-chat', 'qwen-plus', '--allow-http-localhost']);
+      eq(pass.code, 0, `合法 /spec 应返回 0：\n${pass.out}`);
+      match(pass.out, /spec 200/i);
+
+      mode = 'empty200';
+      const empty = await runCli(['--url', base, '--allow-http-localhost']);
+      ok(empty.code !== 0, '200 空体必须失败');
+
+      mode = '405';
+      const m405 = await runCli(['--url', base, '--allow-http-localhost']);
+      ok(m405.code !== 0, '405 必须失败');
+      match(m405.out, /405/);
+
+      mode = '503';
+      const m503 = await runCli(['--url', base, '--allow-http-localhost']);
+      ok(m503.code !== 0, '503 必须失败');
+
+      mode = 'wrongModel';
+      const wrong = await runCli(['--url', base, '--expect-chat', 'qwen-plus', '--allow-http-localhost']);
+      ok(wrong.code !== 0, '模型不匹配必须失败');
+
+      // 非回环 http:// 即使带 --allow-http-localhost 也必须拒绝
+      const nonLocalHttp = await runCli(['--url', 'http://api.belliedmonkey.com/functions/v1/bt-relay', '--allow-http-localhost']);
+      ok(nonLocalHttp.code !== 0, '非回环 http:// 必须拒绝');
+    } finally {
+      await new Promise((r) => srv.close(r));
+    }
   });
 });

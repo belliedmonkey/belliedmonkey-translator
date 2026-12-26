@@ -1448,12 +1448,14 @@ generateStt(SRC, 'global');
 generateLangs(SRC);
 generatePalette(SRC);
 
-// CN relay liveness gate — BEFORE any artifact is written.
+// Relay /spec liveness gate — BEFORE any artifact is written.
 //
-// A deleted SCF function keeps the old hostname compiling and signing perfectly; the
-// failure only shows up when a user taps translate (BEL-188, CN 141/142). The CN
-// flavor therefore probes `<grant.china.relayUrl>/spec` and refuses to build unless
-// it answers 200. intl is untouched: this branch only runs for `--flavor china`.
+// A deleted SCF function or broken Caddy route keeps the old hostname compiling and
+// signing perfectly; the failure only shows up when a user taps translate (BEL-188,
+// BEL-192). CN flavor always probes `<grant.china.relayUrl>/spec` (HTTP 200 + JSON
+// models.chat). Global flavor probes `<url><grant.relayPath>/spec` when building for
+// release (`MT_RELEASE=1` or `MT_VERIFY_RELAY=1`, non-placeholder) so offline dev/CI
+// builds stay deterministic while release builds enforce live /spec on both flavors.
 if (FLAVOR === 'china') {
   const cn = chinaGrant();
   if (cn) {
@@ -1465,6 +1467,17 @@ if (FLAVOR === 'china') {
     }
   } else {
     log('CN relay spec gate skipped — grant.china.ready=false，本 flavor 不带额度');
+  }
+} else if (!ALLOW_PLACEHOLDER && (process.env.MT_RELEASE === '1' || process.env.MT_VERIFY_RELAY === '1')) {
+  const BK = require('./extension/learn/backend.config.js');
+  if (BK.grant && BK.grant.enabled && BK.url) {
+    const relayBase = String(BK.url).replace(/\/+$/, '') + String(BK.grant.relayPath || '/functions/v1/bt-relay');
+    try {
+      require('./build/cn-relay-gate.js').assertRelaySpec(relayBase, { label: 'Global relay', log });
+    } catch (e) {
+      err(e.message);
+      process.exit(1);
+    }
   }
 }
 
