@@ -294,9 +294,9 @@ function makePng(w, h) {
     const tr5 = await ev(`[...document.querySelectorAll('#docv-page .tr')].map(x => x.textContent).join('|')`);
     if (!/【译】/.test(tr5)) fail('⑤ 图片页译文没渲染'); else pass('⑤ 图片页译文已渲染');
 
-    // ⑧ vision:false 引擎（deepseek）→ 上传图片即说明 + 0 请求
+    // ⑧ vision:false 引擎（glm；deepseek 已在 BEL-536 启用原生 vision）→ 上传图片即说明 + 0 请求
     console.log('⑧ 引擎不识图');
-    await storageSet({ provider: 'deepseek', apiKey: 'sk-x', apiBaseUrl: '', apiModel: '' });
+    await storageSet({ provider: 'glm', apiKey: 'sk-x', apiBaseUrl: '', apiModel: '' });
     await reload();
     const before8 = calls.length;
     await upload(PNG);
