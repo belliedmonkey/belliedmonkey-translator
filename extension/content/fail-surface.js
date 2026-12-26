@@ -19,6 +19,11 @@ var FailSurface = (() => {
     try { return window.MT_FLAVOR === 'china' ? 'cn' : 'global'; } catch (_) { return 'global'; }
   }
 
+  function hostedOnlyOf(o) {
+    if (o && o.hostedOnly !== undefined) return !!o.hostedOnly;
+    try { return window.MT_HOSTED_ONLY === true; } catch (_) { return false; }
+  }
+
   function actionBtn(label, action, extra) {
     return Object.assign({ label: label, action: action, anchor: '' }, extra || {});
   }
@@ -26,7 +31,8 @@ var FailSurface = (() => {
   function surface(code, opts) {
     const o = opts || {};
     const global = (o.region || regionOf()) !== 'cn';
-    const anchor = (code === 'auth') ? '#engine'
+    const hostedOnly = hostedOnlyOf(o);
+    const anchor = (code === 'auth') ? (hostedOnly ? '#grant' : '#engine')
       : (code === 'no_base') ? '#engine-base'
         : (code === 'provider_402') ? '#engine-balance'
           : (code === 'streak') ? '#engine-streak'
@@ -44,6 +50,17 @@ var FailSurface = (() => {
       secondary: null,
     };
     if (code === 'credit_exhausted') {
+      if (hostedOnly) {
+        return Object.assign(common, {
+          halt: true,
+          anchor: '#grant',
+          title: t('fail_credit_title', '免费额度用完'),
+          next: t('quota_exp_trial_exhausted', '新人体验已用完。升级畅享版即可随心使用；本机离线听译、朗读与复习始终免费。'),
+          rowNote: t('fail_credit_title', '免费额度用完'),
+          primary: actionBtn(t('quota_exp_upgrade_cta', '升级畅享版'), 'open', { anchor: '#grant' }),
+          secondary: null,
+        });
+      }
       return Object.assign(common, {
         halt: true,
         anchor: anchor,
@@ -115,6 +132,17 @@ var FailSurface = (() => {
       });
     }
     if (code === 'auth') {
+      if (hostedOnly) {
+        return Object.assign(common, {
+          halt: true,
+          anchor: '#grant',
+          title: t('fail_grant_title', '池子暂不可用'),
+          next: t('fail_grant_next', '不是你用完了，稍后再试或去看额度。'),
+          rowNote: t('fail_grant_title', '池子暂不可用'),
+          primary: actionBtn(t('fail_go_grant', '去看额度'), 'open', { anchor: '#grant' }),
+          secondary: null,
+        });
+      }
       return Object.assign(common, {
         halt: true,
         anchor: anchor,
@@ -126,17 +154,18 @@ var FailSurface = (() => {
       });
     }
     if (code === 'timeout') {
+      const offerFree = global && !hostedOnly;
       return Object.assign(common, {
         halt: true,
         anchor: '',
         title: t('fail_timeout_title', '连不上，已暂停'),
-        next: global
+        next: offerFree
           ? t('fail_timeout_next', '已暂停自动重试；网络好了再点重试，或改免费通道。')
           : t('fail_timeout_next_cn', '已暂停自动重试。网络好了再点重试。'),
         footnote: t('fail_timeout_footnote', '连续 5 次超时才暂停；单次超时不会停机'),
         rowNote: t('fail_timeout_title', '连不上，已暂停'),
         primary: actionBtn(t('fail_retry', '重试'), 'retry'),
-        secondary: global ? actionBtn(t('fail_switch_free', '改免费通道'), 'open', { anchor: '#grant' }) : null,
+        secondary: offerFree ? actionBtn(t('fail_switch_free', '改免费通道'), 'open', { anchor: '#grant' }) : null,
       });
     }
     return Object.assign(common, {

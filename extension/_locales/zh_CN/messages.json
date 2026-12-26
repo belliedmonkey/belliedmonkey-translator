@@ -5841,5 +5841,11 @@
   },
   "iap_sub_restore_empty": {
     "message": "未找到当前 Apple 账户下生效中的订阅记录。"
+  },
+  "grant_title_pro": {
+    "message": "云端额度"
+  },
+  "engine_keys_status_quota_tier": {
+    "message": "{label} · 剩 {left}"
   }
 }

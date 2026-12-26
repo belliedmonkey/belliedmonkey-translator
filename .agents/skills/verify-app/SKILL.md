@@ -20,6 +20,7 @@ Governing repo specs: `docs/verification-spec.md` (single source of truth, inclu
 > - **DEV-01 / §0.4.0:** Physical iPhone verification uses XCUITest `testDrive` + QuickTime live viewfinder (Mic = None) + Mac A/V recording + frame/audio audit — never fall back to a single end-state screenshot.
 > - **PIT-28:** Prefix every `node` / `npm` command with `env -u NODE_OPTIONS` so stale host preloads cannot crash child scripts.
 > - **SUP-08:** Unmute host audio only for the duration of A/V capture (because `screencapture -A` records silent `-91 dB` while muted), then restore `output volume 88` + `output muted true` on teardown.
+> - **REPRO-BEFORE-FIX (2026-12-26, pstack `/correct`):** Never fix a bug from code reading alone. Reproduce it first on the pre-fix baseline (or stop and submit the root-cause analysis + fix plan for explicit human review when unreproducible). For any bug touching interaction, visuals, layout, or audio, record **BOTH** a pre-fix baseline reproduction video (`--before-dir`) AND a post-fix comparison video (`--after-dir`) on the same surface/flow and pass `env -u NODE_OPTIONS node scripts/check-repro-gate.js`.
 
 ---
 
@@ -341,6 +342,19 @@ Audit against the **6-Category Sensory Rubric** and write the completed report t
 | 6 | **Cleanup & Interference** | Audio continues playing after clicking Stop/Close; floating bar steals keyboard focus from video (M27); host webpage links/buttons/selection broken after translation (UX-15) |
 
 Log **every** anomaly with `[blocker | annoyance | polish] [mm:ss–mm:ss] [visual | audio | av-sync] observation + frame/report pointer`. A run is **NOT clean** if any `blocker` or unacknowledged `annoyance` is spotted in Stage B — even if every Stage A assertion passed.
+
+### Step 4: Paired Before/After Gate for Bug Fixes (`scripts/check-repro-gate.js`)
+
+For every bug fix touching interactive/visual/audio surfaces, verify the pre-fix baseline reproduction clip and post-fix clip together before declaring done:
+
+```bash
+env -u NODE_OPTIONS node scripts/check-repro-gate.js \
+  --mode reproduced --interactive-visual \
+  --before-dir "$BEFORE_OUT_ABS" --before-ref "<pre-fix-sha-or-md5>" \
+  --after-dir "$AFTER_OUT_ABS" --after-ref "<post-fix-sha-or-md5>"
+```
+
+If a bug genuinely cannot be reproduced before fixing, stop before editing production code, get explicit user review of the proposed fix plan, and record `--mode human-reviewed-plan --unreproducible-reason "..." --human-plan-approval "..."`.
 
 ---
 

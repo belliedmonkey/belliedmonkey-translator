@@ -40,7 +40,9 @@ import { makeListenRescueObs } from './listen-rescue-obs.js'; // 听译救援旁
 import { reportPackUnit, packFailCode, packSourceFromSpec, packSizeFromSpec, packTierFromAttempts, createVadRepairBudget } from './pack-unit.js';   // BEL-290：两处裸 ensureVad 的 start→ok/fail；BEL-328：VAD 换源 tier
 import { packRetryShared, packFailureReason, isPackRetryCapCode } from './pack-retry-policy.js';   // BEL-326 / BEL-434：冷却/24h 上限与自助解封
 import * as PackPending from './pack-pending.js';   // BEL-269：跳过包屏后入口必须说「包未就绪」
-import { createHalt, meterText, failSurface } from './n26-session.js';
+import {
+  createHalt, meterText, meterLabel, failSurface, effectiveRemainingUsd, hasRemainingQuota,
+} from './n26-session.js';
 import * as Quota from '../shared/quota.js';   // P1-1：余额的唯一运行时来源（刷新 / stale / 同口径）
 import { showOnlySection } from './sections.js';
 import {
@@ -714,6 +716,7 @@ const listenModel = (() => {
   // model_not_allowed / auth 一次即停；timeout 连续 5 次才停；http / network / 429
   // 只留在行上。停的是翻译请求，不是麦克风（phase 不动）。
   let trHalt = createHalt();
+  let creditHaltMeta = null;
   let grantBalance = null;
   let grantOn = false;
   let openSettingsFn = null;
@@ -735,7 +738,7 @@ const listenModel = (() => {
     return e;
   }
   function n26Opts() {
-    return { t, region: n26Region(), grantBalance };
+    return { t, region: n26Region(), grantBalance, hostedOnly: Registry.hostedOnly() };
   }
   function haltRowNote() {
     if (!trHalt.blocksPump()) return '';
@@ -750,11 +753,48 @@ const listenModel = (() => {
     canvas.view('history');
     subFinal(row);
   }
+  // BEL-555：额度耗尽（credit_exhausted）后在设置页充值（订阅/加量包）或跨端刷新回来时，
+  // apiKey（bmg_ 令牌）与 provider（grant）不变；只要收到非 stale 的有效正余额，立即解泵、
+  // 收起停机卡并重试此前失败行。防误清：若 402 时本机缓存还留着停机前旧正余额，要求新快照
+  // 时间戳严格更新（at > balAt）或有效余量严格增加，避免旧缓存 / 离线 stale 误解除停机。
+  function maybeClearCreditHalt(bal) {
+    if (!trHalt.blocksPump() || trHalt.code !== 'credit_exhausted') return false;
+    if (!grantOn) return false;
+    if (!hasRemainingQuota(bal)) return false;
+    const nextRem = effectiveRemainingUsd(bal);
+    if (creditHaltMeta && creditHaltMeta.balRemainingUsd > 0) {
+      const nextAt = Number(bal && bal.at) || 0;
+      if (!(nextAt > creditHaltMeta.balAt) && !(nextRem > creditHaltMeta.balRemainingUsd)) {
+        return false;
+      }
+    }
+    trHalt.retry();
+    creditHaltMeta = null;
+    if (noteGo === 'grant-card') note('');
+    const rows = session ? session.rows.filter((r) => r.trErr && !r.tr) : [];
+    batchView(() => {
+      canvas.view('history');
+      canvas.view('meter');
+      canvas.view('state');
+    });
+    for (const row of rows) retranslate(row, true);
+    return true;
+  }
   // 本代际的失败才进闸。旧会话的迟到回执不能把新一场停掉。
   function notePumpFailure(err, myGen) {
     if (myGen != null && myGen !== gen) return trHalt.blocksPump();
+    const wasHalted = trHalt.blocksPump();
     const snap = trHalt.noteFailure(err);
-    if (snap.halted) canvas.view('history');
+    if (snap.halted) {
+      if (!wasHalted && snap.code === 'credit_exhausted') {
+        creditHaltMeta = {
+          at: now(),
+          balAt: Number(grantBalance && grantBalance.at) || 0,
+          balRemainingUsd: effectiveRemainingUsd(grantBalance),
+        };
+      }
+      canvas.view('history');
+    }
     return snap.halted;
   }
   function notePumpSuccess(myGen) {
@@ -3807,6 +3847,7 @@ const listenModel = (() => {
     // 新账号的同一场会话上 —— 这就是 2026-11-27 用户实测到的残留。
     const wasHalted = trHalt.blocksPump();
     trHalt = createHalt();
+    creditHaltMeta = null;
     // 停机时挂过的那条「额度用完，点此看怎么继续」也属于上一账号；其它行内提示不动。
     if (wasHalted && noteGo === 'grant-card') note('');
     // 余额同样是账号级缓存：先清掉，等 refreshAccountConfig() 按新账号重读。留着 A 的
@@ -3895,6 +3936,7 @@ const listenModel = (() => {
     if (!micPermCanStart({ kind: 'start' })) return;
     gen++;
     trHalt = createHalt();
+    creditHaltMeta = null;
     lastAsrNativeCode = '';
     pttAbort();            // 新一场：按住态与强制语言清零（含原生「恢复判定」）
     cfg = await readCfg();
@@ -4428,6 +4470,8 @@ const listenModel = (() => {
     gen++;
     if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
     session = null; phase = 'idle'; subLastFinalRid = 0;
+    trHalt = createHalt();
+    creditHaltMeta = null;
     speakerEvicted = false; lastSpeakerByBase = {}; punctSessionActive = false;
     if (!settleBg && seg) { try { seg.dispose(); } catch (_) {} }   // P1-1：清掉计时器，停掉旧会话的在途
     seg = null; segDegrade = false; segSpeakN = 0;
@@ -4458,7 +4502,9 @@ const listenModel = (() => {
       Quota.refresh({ force: !!force }).then((r) => {
         if (r && r.balance) {
           grantBalance = r.balance;
-          try { canvas.view('meter'); } catch (_) {}
+          if (!maybeClearCreditHalt(grantBalance)) {
+            try { canvas.view('meter'); } catch (_) {}
+          }
         }
       }).catch(() => {});
     } catch (_) {}
@@ -4488,12 +4534,14 @@ const listenModel = (() => {
       autoSpeakVal = nextCfg.rawAutoSpeak !== false;
       subsCaptureVal = nextCfg.subtitleCapture !== false;
     }
+    const clearedByQuota = maybeClearCreditHalt(grantBalance);
     refreshGrantBalance(true);
     const nextKey = (cfg && cfg.tr && cfg.tr.apiKey) || '';
     const nextProv = (cfg && cfg.tr && cfg.tr.provider) || '';
     const engineChanged = nextKey !== prevKey || nextProv !== prevProv;
-    if (trHalt.blocksPump() && (engineChanged || (!grantOn && nextKey))) {
+    if (!clearedByQuota && trHalt.blocksPump() && (engineChanged || (!grantOn && nextKey))) {
       trHalt.retry();
+      creditHaltMeta = null;
       note('');
       const rows = session ? session.rows.filter((r) => r.trErr && !r.tr) : [];
       for (const row of rows) retranslate(row, true);
@@ -4514,6 +4562,8 @@ const listenModel = (() => {
     gen++;
     if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
     session = null; phase = 'idle'; subLastFinalRid = 0;
+    trHalt = createHalt();
+    creditHaltMeta = null;
     if (seg) { try { seg.dispose(); } catch (_) {} }
     seg = null; segDegrade = false; segSpeakN = 0;
     if ($('app-listen')) $('app-listen').hidden = true;
@@ -4526,6 +4576,8 @@ const listenModel = (() => {
     mode = m === 'subtitle' ? 'subtitle' : 'conv';
     // BEL-273：新一次进入重新走权限门；保留已读到的真实状态，只清解释/待重放。
     if (!session) {
+      trHalt = createHalt();
+      creditHaltMeta = null;
       micPerm = Object.assign(MicPerm.initial(), { state: micPerm.state });
       micPermPending = null;
       micPermFirstHint = false;
@@ -5282,11 +5334,12 @@ const listenModel = (() => {
   // 免费额度条：只在翻译槽正在用额度、且缓存里有 spentUsd/limitUsd 时出现。
   // 用完那张失败面自己带同一行数字，这里就不再重复。
   function meterView() {
-    const text = grantOn ? meterText(grantBalance, { t }) : '';
+    const hostedOnly = Registry.hostedOnly();
+    const text = grantOn ? meterText(grantBalance, { t, hostedOnly }) : '';
     if (!text || (trHalt.blocksPump() && trHalt.code === 'credit_exhausted')) {
       return { shown: false, label: '', text: '' };
     }
-    return { shown: true, label: t('fail_quota_label', '免费额度'), text };
+    return { shown: true, label: meterLabel(grantBalance, { t, hostedOnly }), text };
   }
   function failView() {
     if (!trHalt.blocksPump()) {
@@ -5313,6 +5366,7 @@ const listenModel = (() => {
     if (!btn) return;
     if (btn.action === 'retry') {
       trHalt.retry();
+      creditHaltMeta = null;
       const rows = session ? session.rows.filter((r) => r.trErr && !r.tr) : [];
       canvas.view('history');
       for (const row of rows) retranslate(row, true);
@@ -5436,7 +5490,9 @@ const listenModel = (() => {
     try {
       Quota.subscribe((bal) => {
         grantBalance = bal || null;
-        try { canvas.view('meter'); } catch (_) {}
+        if (!maybeClearCreditHalt(grantBalance)) {
+          try { canvas.view('meter'); } catch (_) {}
+        }
       });
     } catch (_) {}
     // 「换引擎」就地入口（2026-10-04）：shell 拥有 openSettings，所以由它注入 —— 与
@@ -5456,7 +5512,7 @@ const listenModel = (() => {
           try {
             chrome.storage.local.get(READ_KEYS.concat(['grantBalance', 'grantTail']), (st) => {
               applyGrant(st);
-              canvas.view('meter');
+              if (!maybeClearCreditHalt(grantBalance)) canvas.view('meter');
             });
           } catch (_) {}
         }

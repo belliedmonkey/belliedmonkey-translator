@@ -5653,5 +5653,11 @@
   },
   "iap_sub_restore_empty": {
     "message": "ไม่พบการสมัครสมาชิกที่ใช้งานอยู่สำหรับบัญชี Apple นี้"
+  },
+  "grant_title_pro": {
+    "message": "เครดิตคลาวด์"
+  },
+  "engine_keys_status_quota_tier": {
+    "message": "{label} · เหลือ {left}"
   }
 }

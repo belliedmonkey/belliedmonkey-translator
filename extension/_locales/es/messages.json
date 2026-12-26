@@ -5840,5 +5840,11 @@
   },
   "iap_sub_restore_empty": {
     "message": "No se encontró ninguna suscripción activa en esta Cuenta de Apple."
+  },
+  "grant_title_pro": {
+    "message": "Crédito en la nube"
+  },
+  "engine_keys_status_quota_tier": {
+    "message": "{label} · quedan {left}"
   }
 }

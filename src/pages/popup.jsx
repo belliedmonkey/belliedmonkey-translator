@@ -191,6 +191,10 @@ function Popup() {
   const quotaPct = useMemo(() => {
     if (!onGrant) return null;
     const b = s.grantBalance;
+    if (b && typeof LearnGrant !== 'undefined' && typeof LearnGrant.resolveQuotaPoolState === 'function') {
+      const pool = LearnGrant.resolveQuotaPoolState(b);
+      if (pool.effectiveLimitUsd > 0) return pool.remainingPct;
+    }
     if (b && Number(b.limitUsd) > 0) {
       const left = Math.max(0, Number(b.limitUsd) - Number(b.spentUsd || 0));
       return Math.max(0, Math.min(100, Math.round((left / Number(b.limitUsd)) * 100)));

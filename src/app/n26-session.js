@@ -11,7 +11,8 @@
 // stay on the row. The meter reads grantBalance.spentUsd and limitUsd only
 // and prints `$spent / $limit` (F-A02: `$0.00 / $0.20`, exhausted `$0.20 / $0.20`).
 
-import { spentText } from '../shared/grant.js';
+import { spentText, fresh, resolveQuotaPoolState } from '../shared/grant.js';
+import Registry from '../lib/registry.js';
 
 export const TIMEOUT_STREAK_MAX = 5;
 
@@ -89,10 +90,51 @@ export function createHalt() {
   };
 }
 
+function isHostedOnly(opts) {
+  if (opts && opts.hostedOnly !== undefined) return !!opts.hostedOnly;
+  try { return !!(Registry && Registry.hostedOnly && Registry.hostedOnly()); }
+  catch (_) { return false; }
+}
+
+// 有效剩余额度（含当期基础池 + 永不过期一次性加量池）。
+export function effectiveRemainingUsd(bal) {
+  if (!bal || typeof bal !== 'object') return 0;
+  const pool = resolveQuotaPoolState(bal);
+  return pool.effectiveRemainingUsd;
+}
+
+// 非 stale 且有效余量 > 0：用于判定充值/续订后是否已脱离用尽态（BEL-555）。
+export function hasRemainingQuota(bal) {
+  if (!bal || typeof bal !== 'object' || bal.stale === true) return false;
+  return effectiveRemainingUsd(bal) > 0;
+}
+
 // F-A02 signed meter: `$spent / $limit` —— 与设置页的额度卡共用 grant.js 的
 // spentText()，两处不再各解释一遍字段。stale 的旧值由它统一追加「未刷新」。
+// BEL-524 / BEL-555：hostedOnly（App Store 消费级托管构建）不露 $0.xx，改用体感剩余百分比。
 export function meterText(grantBalance, opts) {
+  const o = opts || {};
+  if (isHostedOnly(o)) {
+    if (!grantBalance || typeof grantBalance !== 'object') return '';
+    const pool = resolveQuotaPoolState(grantBalance);
+    if (!(pool.effectiveLimitUsd > 0)) return '';
+    const t = o.t || ((k, d) => d);
+    let text = t('quota_exp_remaining_pct', '当前剩余约 {pct}%').replace('{pct}', String(pool.remainingPct));
+    const stale = grantBalance.stale === true || !fresh(grantBalance, o.now);
+    if (stale) text += ' · ' + t('grant_balance_stale', '上次已知余额 · 未刷新');
+    return text;
+  }
   return spentText(grantBalance, opts);
+}
+
+export function meterLabel(grantBalance, opts) {
+  const o = opts || {};
+  const t = o.t || ((k, d) => d);
+  if (!isHostedOnly(o)) return t('fail_quota_label', '免费额度');
+  const pool = resolveQuotaPoolState(grantBalance);
+  if (pool.planTier === 'pro_yearly') return t('quota_tier_pro_yearly', '畅享年卡');
+  if (pool.planTier === 'pro_monthly') return t('quota_tier_pro_monthly', '畅享月卡');
+  return t('quota_tier_trial', '新人免费体验');
 }
 
 function actionBtn(label, action, extra) {
@@ -106,8 +148,9 @@ export function failSurface(code, opts) {
   const o = opts || {};
   const t = o.t || ((k, d) => d);
   const global = o.region !== 'cn';
+  const hostedOnly = isHostedOnly(o);
   const exhausted = code === 'credit_exhausted';
-  const meter = exhausted ? meterText(o.grantBalance, { t: t }) : '';
+  const meter = exhausted && !hostedOnly ? meterText(o.grantBalance, { t: t, hostedOnly: false }) : '';
   const common = {
     code: code || 'unknown',
     halt: false,
@@ -116,12 +159,36 @@ export function failSurface(code, opts) {
     next: '',
     footnote: '',
     meter: meter,
-    meterLabel: t('fail_quota_label', '免费额度'),
+    meterLabel: meterLabel(o.grantBalance, { t: t, hostedOnly: hostedOnly }),
     rowNote: '',
     primary: null,
     secondary: null,
   };
   if (code === 'credit_exhausted') {
+    if (hostedOnly) {
+      const pool = resolveQuotaPoolState(o.grantBalance);
+      const capReached = pool.isPro;
+      return Object.assign(common, {
+        halt: true,
+        title: capReached
+          ? t('iap_cap_sheet_title', '本月高速云端额度已用满')
+          : t('fail_credit_title', '免费额度用完'),
+        next: capReached
+          ? t('quota_exp_cap_reached', '本月高速云端额度已用满，下个账期自动恢复。可继续免费使用本机离线模式，或按需加量。')
+          : t('quota_exp_trial_exhausted', '新人体验已用完。升级畅享版即可随心使用；本机离线听译、朗读与复习始终免费。'),
+        rowNote: capReached
+          ? t('iap_cap_sheet_title', '本月高速云端额度已用满')
+          : t('fail_credit_title', '免费额度用完'),
+        primary: actionBtn(
+          capReached
+            ? t('quota_exp_boost_cta', '查看离线模式或加量')
+            : t('quota_exp_upgrade_cta', '升级畅享版'),
+          'open',
+          { landing: 'grant-card' }
+        ),
+        secondary: null,
+      });
+    }
     return Object.assign(common, {
       halt: true,
       title: t('fail_credit_title', '免费额度用完'),
@@ -150,6 +217,16 @@ export function failSurface(code, opts) {
     });
   }
   if (code === 'auth') {
+    if (hostedOnly) {
+      return Object.assign(common, {
+        halt: true,
+        title: t('fail_grant_title', '池子暂不可用'),
+        next: t('fail_grant_next', '不是你用完了，稍后再试或去看额度。'),
+        rowNote: t('fail_grant_title', '池子暂不可用'),
+        primary: actionBtn(t('fail_go_grant', '去看额度'), 'open', { landing: 'grant-card' }),
+        secondary: null,
+      });
+    }
     return Object.assign(common, {
       halt: true,
       title: t('fail_auth_title', '密钥无效'),
@@ -160,6 +237,15 @@ export function failSurface(code, opts) {
     });
   }
   if (code === 'key_owner_mismatch') {
+    if (hostedOnly) {
+      return Object.assign(common, {
+        halt: true,
+        title: t('fail_grant_title', '池子暂不可用'),
+        next: t('fail_grant_next', '不是你用完了，稍后再试或去看额度。'),
+        rowNote: t('fail_grant_title', '池子暂不可用'),
+        primary: actionBtn(t('fail_go_grant', '去看额度'), 'open', { landing: 'grant-card' }),
+      });
+    }
     return Object.assign(common, {
       halt: true,
       title: t('fail_key_owner_title', 'API Key 与当前引擎不匹配'),
@@ -169,6 +255,15 @@ export function failSurface(code, opts) {
     });
   }
   if (code === 'grant_token_wrong_engine' || code === 'grant_token_wrong_endpoint') {
+    if (hostedOnly) {
+      return Object.assign(common, {
+        halt: true,
+        title: t('fail_grant_title', '池子暂不可用'),
+        next: t('fail_grant_next', '不是你用完了，稍后再试或去看额度。'),
+        rowNote: t('fail_grant_title', '池子暂不可用'),
+        primary: actionBtn(t('fail_go_grant', '去看额度'), 'open', { landing: 'grant-card' }),
+      });
+    }
     return Object.assign(common, {
       halt: true,
       title: t('fail_grant_token_title', '免费额度令牌不能用于此引擎'),
@@ -181,6 +276,15 @@ export function failSurface(code, opts) {
     });
   }
   if (code === 'no_key_for_provider') {
+    if (hostedOnly) {
+      return Object.assign(common, {
+        halt: true,
+        title: t('fail_grant_title', '池子暂不可用'),
+        next: t('fail_grant_next', '不是你用完了，稍后再试或去看额度。'),
+        rowNote: t('fail_grant_title', '池子暂不可用'),
+        primary: actionBtn(t('fail_go_grant', '去看额度'), 'open', { landing: 'grant-card' }),
+      });
+    }
     return Object.assign(common, {
       halt: true,
       title: t('fail_no_key_title', '还没填 API Key'),
@@ -190,16 +294,17 @@ export function failSurface(code, opts) {
     });
   }
   if (code === 'timeout') {
+    const offerFree = global && !hostedOnly;
     return Object.assign(common, {
       halt: true,
       title: t('fail_timeout_title', '连不上，已暂停'),
-      next: global
+      next: offerFree
         ? t('fail_timeout_next', '已暂停自动重试；网络好了再点重试，或改免费通道。')
         : t('fail_timeout_next_cn', '已暂停自动重试。网络好了再点重试。'),
       footnote: t('fail_timeout_footnote', '连续 5 次超时才暂停；单次超时不会停机'),
       rowNote: t('fail_timeout_title', '连不上，已暂停'),
       primary: actionBtn(t('fail_retry', '重试'), 'retry'),
-      secondary: global ? actionBtn(t('fail_switch_free', '改免费通道'), 'open', { landing: 'grant-card' }) : null,
+      secondary: offerFree ? actionBtn(t('fail_switch_free', '改免费通道'), 'open', { landing: 'grant-card' }) : null,
     });
   }
   return Object.assign(common, {

@@ -5840,5 +5840,11 @@
   },
   "iap_sub_restore_empty": {
     "message": "Nenhuma assinatura ativa encontrada nesta Conta Apple."
+  },
+  "grant_title_pro": {
+    "message": "Crédito na nuvem"
+  },
+  "engine_keys_status_quota_tier": {
+    "message": "{label} · resta {left}"
   }
 }
