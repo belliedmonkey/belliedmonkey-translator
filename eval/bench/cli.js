@@ -9,10 +9,12 @@ const {
   validateModelSimulLedger,
   validateQuarantineRegistry,
   validateEvalHardeningLedger,
+  auditSaturationSummary,
   checkTextHygiene,
   resolveActiveLedgerPath,
 } = require('./validate.js');
 const { buildCharts, summarizePerfLedger } = require('./report/build-scorecards.js');
+const HeadroomAndHeatmap = require('./headroom-and-heatmap.js');
 const DiffVersions = require('./report/diff-versions.js');
 const ExportSiteData = require('./report/export-site-data.js');
 const MarketingKit = require('./report/build-marketing-kit.js');
@@ -30,7 +32,7 @@ function loadCurrentLedger(rootDir = ROOT) {
   };
 }
 
-function cmdValidate(rootDir = ROOT) {
+function cmdValidate(rootDir = ROOT, args = []) {
   const { ledger, ledgerPath } = loadCurrentLedger(rootDir);
   const errors = validateLedger(ledger, rootDir);
 
@@ -90,6 +92,18 @@ function cmdValidate(rootDir = ROOT) {
   // Check dual-site JSON bundles freshness & strict China compliance
   const siteErrors = ExportSiteData.checkSiteData(rootDir);
   errors.push(...siteErrors);
+
+  if (args.includes('--check-saturation') || args.includes('--strict-saturation')) {
+    const sat = auditSaturationSummary(rootDir);
+    if (sat.historicalSaturated.length > 0) {
+      console.log(`ℹ saturation audit: ${sat.historicalSaturated.length} historical ceiling slice(s) flagged (${sat.historicalSaturated.map((s) => s.suiteId).join(', ')})`);
+    }
+    if (sat.activeSaturated.length > 0) {
+      const msg = `saturation audit: ${sat.activeSaturated.length} active suite(s) saturated (${sat.activeSaturated.map((s) => s.suiteId).join(', ')})`;
+      if (args.includes('--strict-saturation')) errors.push(msg);
+      else console.log(`⚠ ${msg}`);
+    }
+  }
 
   if (errors.length) {
     for (const e of errors) console.error('✗', e);
@@ -170,16 +184,21 @@ function cmdStatus(rootDir = ROOT) {
 async function runCli(argv = process.argv.slice(2), rootDir = ROOT) {
   const cmd = argv[0] || 'status';
   const rest = argv.slice(1);
-  if (cmd === 'validate') return cmdValidate(rootDir);
+  if (cmd === 'validate') return cmdValidate(rootDir, rest);
   if (cmd === 'build') return cmdBuild(rootDir);
   if (cmd === 'status') return cmdStatus(rootDir);
+  if (cmd === 'headroom') {
+    const code = HeadroomAndHeatmap.main(rest, rootDir);
+    if (code !== 0) process.exit(code);
+    return;
+  }
   if (cmd === 'diff') return DiffVersions.main(rest, rootDir);
   if (cmd === 'site-data') return ExportSiteData.main(rest, rootDir);
   if (cmd === 'marketing') return MarketingKit.main(rest, rootDir);
   if (cmd === 'model') return CandidateModel.main(rest, rootDir);
   if (cmd === 'export-png') return ExportPng.main(rest);
   if (cmd === 'preflight') return Preflight.main(rest, rootDir);
-  console.error('Usage: node eval/bench/cli.js <validate|build|status|diff|site-data|marketing|model|export-png|preflight> [options]');
+  console.error('Usage: node eval/bench/cli.js <validate|build|status|headroom|diff|site-data|marketing|model|export-png|preflight> [options]');
   process.exit(2);
 }
 

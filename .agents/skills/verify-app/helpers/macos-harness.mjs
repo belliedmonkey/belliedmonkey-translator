@@ -15,6 +15,11 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  appendInputEvent,
+  classifyBridgeExpression,
+  hashSettingsObject,
+} from './verify-admission.mjs';
 
 const SCRIPT_REAL = fs.realpathSync(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(path.dirname(SCRIPT_REAL), '../../../..');
@@ -57,7 +62,7 @@ function usage() {
   macos-harness.mjs resize             --out <dir> (--preset wide-mac|wide-ipad|narrow | --width <w> --height <h>) [--x <x>] [--y <y>] [--screenshot <path>] [--delay-ms 450]
   macos-harness.mjs sweep-breakpoints  --out <dir> [--presets wide-mac,wide-ipad,narrow] [--x <x>] [--y <y>] [--delay-ms 500]
   macos-harness.mjs click              --out <dir> (--token <snap:row> | --query <ax-query> [--roles <r1,r2>] | --selector <css> | --x <n> --y <n> [--logical]) [--delivery auto|background|foreground] [--screenshot-out <png>]
-  macos-harness.mjs eval               --out <dir> (--js <expr> | --file <path>)
+  macos-harness.mjs eval               --out <dir> (--js <expr> | --file <path>) [--readonly]
   macos-harness.mjs stop               --out <dir> [--keep-app] [--no-mute-restore]
 
 Presets:
@@ -117,6 +122,7 @@ function parseArgs(argv) {
     delivery: 'auto',
     js: null,
     file: null,
+    readonly: false,
     keepApp: false,
     noMuteRestore: false,
   };
@@ -154,6 +160,7 @@ function parseArgs(argv) {
     else if (a === '--delivery') opts.delivery = argv[++i] || 'auto';
     else if (a === '--js') opts.js = argv[++i] ?? '';
     else if (a === '--file') opts.file = path.resolve(argv[++i] || '');
+    else if (a === '--readonly') opts.readonly = true;
     else if (a === '--keep-app') opts.keepApp = true;
     else if (a === '--no-mute-restore') opts.noMuteRestore = true;
     else throw new Error(`Unknown argument: ${a}`);
@@ -842,6 +849,52 @@ async function cmdStart(opts) {
       writeSession(opts.out, session);
     }
 
+    // Capture deterministic initial-state fingerprint (`initial-state.json`, Principle 2) without secrets (BAN-21)
+    let bridgeSnapshot = null;
+    if (session.bridgeUrl) {
+      try {
+        bridgeSnapshot = await evalMacBridge(session.bridgeUrl, `(() => {
+          const ids = ['signed-in', 'signed-out', 'review-view', 'app-listen', 'app-docs', 'app-drive', 'app-settings'];
+          const visibleIds = ids.filter((id) => {
+            const el = document.getElementById(id);
+            if (!el) return false;
+            const cs = getComputedStyle(el);
+            return !el.hidden && cs.display !== 'none' && cs.visibility !== 'hidden';
+          });
+          const safeKeys = ['mt:uiLang', 'mt:targetLang', 'mt:sourceLang', 'mt:theme', 'mt:provider', 'mt:listenMode'];
+          const safeSettings = {};
+          for (const k of safeKeys) safeSettings[k] = localStorage.getItem(k);
+          return {
+            visibleTopLevelViews: visibleIds.length,
+            activeViewId: visibleIds[0] || null,
+            uiLang: localStorage.getItem('mt:uiLang') || null,
+            safeSettings,
+          };
+        })()`);
+      } catch {}
+    }
+    const initialState = {
+      schemaVersion: 1,
+      flavor: session.flavor,
+      bundleId: session.bundleId,
+      pid: session.pid,
+      wid: session.wid,
+      bridgePort: session.bridgePort,
+      windowBounds: session.bounds,
+      visibleTopLevelViews: Number.isInteger(bridgeSnapshot?.visibleTopLevelViews) ? bridgeSnapshot.visibleTopLevelViews : null,
+      activeViewId: bridgeSnapshot?.activeViewId || null,
+      uiLang: bridgeSnapshot?.uiLang || null,
+      keySettingsHash: hashSettingsObject(bridgeSnapshot?.safeSettings || null),
+      timestamp: new Date().toISOString(),
+    };
+    const initialStatePath = path.join(opts.out, 'initial-state.json');
+    fs.writeFileSync(initialStatePath, JSON.stringify(initialState, null, 2));
+    const inputEventsPath = path.join(opts.out, 'input-events.jsonl');
+    if (!fs.existsSync(inputEventsPath)) fs.writeFileSync(inputEventsPath, '', 'utf8');
+    session.initialStatePath = initialStatePath;
+    session.inputEventsPath = inputEventsPath;
+    writeSession(opts.out, session);
+
     console.log(JSON.stringify(session, null, 2));
   } catch (err) {
     if (launchedPid && pidCommand(launchedPid).includes(meta.executablePath)) {
@@ -952,6 +1005,15 @@ async function cmdResize(opts) {
   });
   s.bounds = res.bounds;
   writeSession(opts.out, s);
+  appendInputEvent(opts.out, {
+    surface: 'macos',
+    pid: s.pid,
+    windowId: s.wid,
+    action: 'resize',
+    target: opts.preset || `${width}x${height}`,
+    method: 'cua-driver',
+    ok: true,
+  }, { scrub });
   console.log(JSON.stringify({ ok: true, preset: opts.preset || null, ...res }, null, 2));
 }
 
@@ -972,6 +1034,15 @@ async function cmdSweepBreakpoints(opts) {
       screenshotPath: shotPath,
       delayMs: opts.delayMs,
     });
+    appendInputEvent(opts.out, {
+      surface: 'macos',
+      pid: s.pid,
+      windowId: s.wid,
+      action: 'resize',
+      target: key,
+      method: 'cua-driver',
+      ok: true,
+    }, { scrub });
     results.push({ preset: key, ...res });
   }
   if (results.length) {
@@ -998,6 +1069,16 @@ async function cmdClick(opts) {
       session: s.cuaSession,
       ...(opts.delivery === 'background' ? { delivery_mode: 'background' } : {}),
     });
+    appendInputEvent(opts.out, {
+      surface: 'macos',
+      pid: s.pid,
+      windowId: s.wid,
+      action: 'click',
+      target: opts.token,
+      method: 'element_token',
+      deliveryMode: opts.delivery === 'background' ? 'background' : 'auto',
+      ok: true,
+    }, { scrub });
     console.log(JSON.stringify({ ok: true, method: 'element_token', token: opts.token, result: res }, null, 2));
     return;
   }
@@ -1075,6 +1156,16 @@ async function cmdClick(opts) {
         ...(captureId ? { capture_id: captureId } : {}),
         session: s.cuaSession,
       });
+      appendInputEvent(opts.out, {
+        surface: 'macos',
+        pid: s.pid,
+        windowId: s.wid,
+        action: 'click',
+        target: opts.selector,
+        method: 'selector-pointer',
+        deliveryMode,
+        ok: true,
+      }, { scrub });
       console.log(JSON.stringify({
         ok: true,
         method: 'selector-pointer',
@@ -1102,6 +1193,16 @@ async function cmdClick(opts) {
           session: s.cuaSession,
           ...(opts.delivery === 'background' ? { delivery_mode: 'background' } : {}),
         });
+        appendInputEvent(opts.out, {
+          surface: 'macos',
+          pid: s.pid,
+          windowId: s.wid,
+          action: 'click',
+          target: hit.label || hit.title || opts.query || hit.element_token,
+          method: 'ax-token',
+          deliveryMode: opts.delivery === 'background' ? 'background' : 'auto',
+          ok: true,
+        }, { scrub });
         console.log(JSON.stringify({
           ok: true,
           method: 'ax-token',
@@ -1122,6 +1223,16 @@ async function cmdClick(opts) {
         ...(captureId ? { capture_id: captureId } : {}),
         session: s.cuaSession,
       });
+      appendInputEvent(opts.out, {
+        surface: 'macos',
+        pid: s.pid,
+        windowId: s.wid,
+        action: 'click',
+        target: hit.label || hit.title || opts.query || 'ax-element',
+        method: 'ax-frame-foreground-pointer',
+        deliveryMode: 'foreground',
+        ok: true,
+      }, { scrub });
       console.log(JSON.stringify({
         ok: true,
         method: 'ax-frame-foreground-pointer',
@@ -1148,9 +1259,20 @@ async function cmdClick(opts) {
       ...(captureId ? { capture_id: captureId } : {}),
       session: s.cuaSession,
     });
+    const method = opts.logical ? 'logical-scaled-pointer' : 'screenshot-px-pointer';
+    appendInputEvent(opts.out, {
+      surface: 'macos',
+      pid: s.pid,
+      windowId: s.wid,
+      action: 'click',
+      target: `${pt.x},${pt.y}`,
+      method,
+      deliveryMode,
+      ok: true,
+    }, { scrub });
     console.log(JSON.stringify({
       ok: true,
-      method: opts.logical ? 'logical-scaled-pointer' : 'screenshot-px-pointer',
+      method,
       deliveryMode,
       scale: { scaleX, scaleY },
       point: pt,
@@ -1170,8 +1292,32 @@ async function cmdEval(opts) {
     fail('MTTestBridge is not listening on 127.0.0.1:8790-8799 for this session');
   }
   const jsExpr = opts.file ? fs.readFileSync(opts.file, 'utf8') : opts.js;
+  const cls = classifyBridgeExpression(jsExpr);
+  if (opts.readonly && !cls.readonly) {
+    appendInputEvent(opts.out, {
+      surface: 'macos',
+      pid: s.pid,
+      windowId: s.wid,
+      action: 'eval',
+      target: `rejected-mutating-expr(${String(jsExpr || '').length} chars)`,
+      method: 'bridge-mutating-eval',
+      ok: false,
+      meta: { classification: cls.classification, reasons: cls.reasons, blockedByReadonly: true },
+    }, { scrub });
+    fail(`--readonly rejected mutating MTTestBridge expression (${cls.reasons.join(', ')})`);
+  }
   const result = await evalMacBridge(bridgeUrl, jsExpr);
-  console.log(scrub(JSON.stringify({ ok: true, bridgeUrl, result }, null, 2)));
+  appendInputEvent(opts.out, {
+    surface: 'macos',
+    pid: s.pid,
+    windowId: s.wid,
+    action: 'eval',
+    target: `expr(${String(jsExpr || '').length} chars)`,
+    method: cls.readonly ? 'bridge-readonly-eval' : 'bridge-mutating-eval',
+    ok: true,
+    meta: { classification: cls.classification, reasons: cls.reasons },
+  }, { scrub });
+  console.log(scrub(JSON.stringify({ ok: true, bridgeUrl, classification: cls.classification, result }, null, 2)));
 }
 
 // ── Subcommand: stop ──────────────────────────────────────────────────────────

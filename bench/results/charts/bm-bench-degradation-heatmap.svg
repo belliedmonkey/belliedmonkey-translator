@@ -1,0 +1,276 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="740" viewBox="0 0 940 740" role="img" aria-label="BM-Bench Degradation Heatmaps, Saturation Audit, and Shrinking Time-Budget Pareto">
+  <defs>
+    <linearGradient id="bg-all" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#191513"/>
+      <stop offset="100%" stop-color="#120F0E"/>
+    </linearGradient>
+  </defs>
+  <rect width="940" height="740" rx="14" fill="url(#bg-all)" stroke="#2E2723" stroke-width="1.2"/>
+  <rect x="28" y="20" width="142" height="22" rx="11" fill="#2F1F16" stroke="#C67139" stroke-width="1"/>
+  <text x="99" y="35" text-anchor="middle" fill="#E89B63" font-size="10.5" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">BM-BENCH HEADROOM</text>
+  <text x="182" y="36" fill="#F4EFEA" font-size="16.5" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Degradation Heatmaps &amp; Shrinking Time-Budget Pareto (Zero-Cash Replay)</text>
+  <text x="28" y="61" fill="#A89E96" font-size="11.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Replayed from frozen self-measured BM-Bench ledgers ($0.00 API / $0.00 free credit). Exposes acoustic cliffs, contract drops &amp; latency crossovers.</text>
+
+  <!-- Panel 1: M3 ASR Degradation Heatmap -->
+  <rect x="28" y="82" width="556" height="310" rx="10" fill="#1C1815" stroke="#2B2420" stroke-width="1"/>
+  <text x="40" y="102" fill="#E7DDD5" font-size="11.5" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">M3 ASR Noise &amp; Duration Ladder (EN/ZH Error % ↓)</text>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+    
+      <text x="252" y="132" text-anchor="middle" fill="#BDB3AB" font-size="9.5" font-weight="600">Clean</text>
+      
+      <text x="309" y="132" text-anchor="middle" fill="#BDB3AB" font-size="9.5" font-weight="600">20 dB</text>
+      
+      <text x="366" y="132" text-anchor="middle" fill="#BDB3AB" font-size="9.5" font-weight="600">10 dB</text>
+      
+      <text x="423" y="132" text-anchor="middle" fill="#BDB3AB" font-size="9.5" font-weight="600">5 dB</text>
+      <rect x="463" y="108" width="34" height="12" rx="6" fill="#3E1C1C" stroke="#B94A48" stroke-width="0.7"/>
+      <text x="480" y="117" text-anchor="middle" fill="#FCA5A5" font-size="7.5" font-weight="700">SAT</text>
+      <text x="480" y="132" text-anchor="middle" fill="#BDB3AB" font-size="9.5" font-weight="600">vol58</text>
+      
+      <text x="537" y="132" text-anchor="middle" fill="#BDB3AB" font-size="9.5" font-weight="600">&gt;10m</text>
+    
+      <text x="40" y="158" fill="#F4EFEA" font-size="10.2" font-weight="700">Gemini-3.5-Transc</text>
+      <text x="218" y="158" text-anchor="end" fill="#8E847C" font-size="8.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">cloud</text>
+      <rect x="226" y="144" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="252" y="158" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3.0%</text>
+      <rect x="283" y="144" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="309" y="158" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3.3%</text>
+      <rect x="340" y="144" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="366" y="158" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1.7%</text>
+      <rect x="397" y="144" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="423" y="158" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1.7%</text>
+      <rect x="454" y="144" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="480" y="158" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">4.1%</text>
+      <rect x="511" y="144" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="537" y="158" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">2.3%</text>
+      <text x="40" y="186" fill="#F4EFEA" font-size="10.2" font-weight="700">Qwen-ASR (CN)</text>
+      <text x="218" y="186" text-anchor="end" fill="#8E847C" font-size="8.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">cloud</text>
+      <rect x="226" y="172" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="252" y="186" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3.0%</text>
+      <rect x="283" y="172" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="309" y="186" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1.8%</text>
+      <rect x="340" y="172" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="366" y="186" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">2.2%</text>
+      <rect x="397" y="172" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="423" y="186" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3.0%</text>
+      <rect x="454" y="172" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="480" y="186" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0%</text>
+      <rect x="511" y="172" width="52" height="21" rx="4" fill="#211C19" stroke="#342C27" stroke-width="0.9"/>
+      <text x="537" y="186" text-anchor="middle" fill="#7A7068" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">—</text>
+      <text x="40" y="214" fill="#F4EFEA" font-size="10.2" font-weight="700">GPT-4o-mini-Transc</text>
+      <text x="218" y="214" text-anchor="end" fill="#8E847C" font-size="8.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">cloud</text>
+      <rect x="226" y="200" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="252" y="214" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">2.7%</text>
+      <rect x="283" y="200" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="309" y="214" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3.5%</text>
+      <rect x="340" y="200" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="366" y="214" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3.3%</text>
+      <rect x="397" y="200" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="423" y="214" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">5.4%</text>
+      <rect x="454" y="200" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="480" y="214" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0%</text>
+      <rect x="511" y="200" width="52" height="21" rx="4" fill="#211C19" stroke="#342C27" stroke-width="0.9"/>
+      <text x="537" y="214" text-anchor="middle" fill="#7A7068" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">—</text>
+      <text x="40" y="242" fill="#F4EFEA" font-size="10.2" font-weight="500">Qwen3-ASR 0.6B MLX</text>
+      <text x="218" y="242" text-anchor="end" fill="#8E847C" font-size="8.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">local</text>
+      <rect x="226" y="228" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="252" y="242" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">2.2%</text>
+      <rect x="283" y="228" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="309" y="242" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">2.2%</text>
+      <rect x="340" y="228" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="366" y="242" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">6.1%</text>
+      <rect x="397" y="228" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="423" y="242" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">5.7%</text>
+      <rect x="454" y="228" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="480" y="242" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0%</text>
+      <rect x="511" y="228" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="537" y="242" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">6.9%</text>
+      <text x="40" y="270" fill="#F4EFEA" font-size="10.2" font-weight="500">Qwen3-ASR (Global)</text>
+      <text x="218" y="270" text-anchor="end" fill="#8E847C" font-size="8.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">cloud</text>
+      <rect x="226" y="256" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="252" y="270" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">5.1%</text>
+      <rect x="283" y="256" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="309" y="270" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">5.1%</text>
+      <rect x="340" y="256" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="366" y="270" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">5.5%</text>
+      <rect x="397" y="256" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="423" y="270" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">7.5%</text>
+      <rect x="454" y="256" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="480" y="270" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.0%</text>
+      <rect x="511" y="256" width="52" height="21" rx="4" fill="#211C19" stroke="#342C27" stroke-width="0.9"/>
+      <text x="537" y="270" text-anchor="middle" fill="#7A7068" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">—</text>
+      <text x="40" y="298" fill="#F4EFEA" font-size="10.2" font-weight="500">Apple SA (Mac $0)</text>
+      <text x="218" y="298" text-anchor="end" fill="#8E847C" font-size="8.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">local</text>
+      <rect x="226" y="284" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="252" y="298" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3.9%</text>
+      <rect x="283" y="284" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="309" y="298" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">6.3%</text>
+      <rect x="340" y="284" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="366" y="298" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">9.4%</text>
+      <rect x="397" y="284" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="423" y="298" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">11.5%</text>
+      <rect x="454" y="284" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="480" y="298" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">6.8%</text>
+      <rect x="511" y="284" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="537" y="298" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">8.7%</text>
+      <text x="40" y="326" fill="#F4EFEA" font-size="10.2" font-weight="500">Whisper-1 (OR)</text>
+      <text x="218" y="326" text-anchor="end" fill="#8E847C" font-size="8.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">cloud</text>
+      <rect x="226" y="312" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="252" y="326" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">7.0%</text>
+      <rect x="283" y="312" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="309" y="326" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">6.8%</text>
+      <rect x="340" y="312" width="52" height="21" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="366" y="326" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">8.9%</text>
+      <rect x="397" y="312" width="52" height="21" rx="4" fill="#38211A" stroke="#7C3E2A" stroke-width="0.9"/>
+      <text x="423" y="326" text-anchor="middle" fill="#FDBA74" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">13.1%</text>
+      <rect x="454" y="312" width="52" height="21" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="480" y="326" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">2.3%</text>
+      <rect x="511" y="312" width="52" height="21" rx="4" fill="#211C19" stroke="#342C27" stroke-width="0.9"/>
+      <text x="537" y="326" text-anchor="middle" fill="#7A7068" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">—</text>
+      <text x="40" y="354" fill="#F4EFEA" font-size="10.2" font-weight="500">Sherpa Zipformer ($0)</text>
+      <text x="218" y="354" text-anchor="end" fill="#8E847C" font-size="8.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">local</text>
+      <rect x="226" y="340" width="52" height="21" rx="4" fill="#38211A" stroke="#7C3E2A" stroke-width="0.9"/>
+      <text x="252" y="354" text-anchor="middle" fill="#FDBA74" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">19.0%</text>
+      <rect x="283" y="340" width="52" height="21" rx="4" fill="#3E1C1C" stroke="#993333" stroke-width="0.9"/>
+      <text x="309" y="354" text-anchor="middle" fill="#FCA5A5" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">27.2%</text>
+      <rect x="340" y="340" width="52" height="21" rx="4" fill="#3E1C1C" stroke="#993333" stroke-width="0.9"/>
+      <text x="366" y="354" text-anchor="middle" fill="#FCA5A5" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">34.9%</text>
+      <rect x="397" y="340" width="52" height="21" rx="4" fill="#38211A" stroke="#7C3E2A" stroke-width="0.9"/>
+      <text x="423" y="354" text-anchor="middle" fill="#FDBA74" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">24.9%</text>
+      <rect x="454" y="340" width="52" height="21" rx="4" fill="#3E1C1C" stroke="#993333" stroke-width="0.9"/>
+      <text x="480" y="354" text-anchor="middle" fill="#FCA5A5" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">48.6%</text>
+      <rect x="511" y="340" width="52" height="21" rx="4" fill="#3E1C1C" stroke="#993333" stroke-width="0.9"/>
+      <text x="537" y="354" text-anchor="middle" fill="#FCA5A5" font-size="9.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">29.4%</text>
+  </g>
+
+  <!-- Panel 2: M2 App-Contract Degradation Heatmap -->
+  <rect x="596" y="82" width="316" height="310" rx="10" fill="#1C1815" stroke="#2B2420" stroke-width="1"/>
+  <text x="608" y="102" fill="#E7DDD5" font-size="11.5" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">M2 Contract Cliff (Pass % ↑)</text>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+    <text x="777" y="128" text-anchor="middle" fill="#BDB3AB" font-size="9.5" font-weight="600">PAGE</text>
+      <text x="827" y="128" text-anchor="middle" fill="#BDB3AB" font-size="9.5" font-weight="600">SEG</text>
+      <text x="877" y="128" text-anchor="middle" fill="#BDB3AB" font-size="9.5" font-weight="600">CORR</text>
+    
+      <text x="608" y="151" fill="#F4EFEA" font-size="9.6" font-weight="700">gemini-3.7-flash</text>
+      <rect x="754" y="138" width="46" height="19" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="777" y="151" text-anchor="middle" fill="#6EE7B7" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">92.6%</text>
+      <rect x="804" y="138" width="46" height="19" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="827" y="151" text-anchor="middle" fill="#6EE7B7" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100.0%</text>
+      <rect x="854" y="138" width="46" height="19" rx="4" fill="#243021" stroke="#46613A" stroke-width="0.9"/>
+      <text x="877" y="151" text-anchor="middle" fill="#BEF264" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">80.6%</text>
+      <text x="608" y="177" fill="#F4EFEA" font-size="9.6" font-weight="700">gemini-helium</text>
+      <rect x="754" y="164" width="46" height="19" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="777" y="177" text-anchor="middle" fill="#6EE7B7" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">90.7%</text>
+      <rect x="804" y="164" width="46" height="19" rx="4" fill="#243021" stroke="#46613A" stroke-width="0.9"/>
+      <text x="827" y="177" text-anchor="middle" fill="#BEF264" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">83.3%</text>
+      <rect x="854" y="164" width="46" height="19" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="877" y="177" text-anchor="middle" fill="#FCD34D" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">61.1%</text>
+      <text x="608" y="203" fill="#F4EFEA" font-size="9.6" font-weight="500">qwen-plus</text>
+      <rect x="754" y="190" width="46" height="19" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="777" y="203" text-anchor="middle" fill="#6EE7B7" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">90.7%</text>
+      <rect x="804" y="190" width="46" height="19" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="827" y="203" text-anchor="middle" fill="#6EE7B7" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">94.4%</text>
+      <rect x="854" y="190" width="46" height="19" rx="4" fill="#38211A" stroke="#7C3E2A" stroke-width="0.9"/>
+      <text x="877" y="203" text-anchor="middle" fill="#FDBA74" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">47.2%</text>
+      <text x="608" y="229" fill="#F4EFEA" font-size="9.6" font-weight="500">qwen3.8-max</text>
+      <rect x="754" y="216" width="46" height="19" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="777" y="229" text-anchor="middle" fill="#6EE7B7" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">96.3%</text>
+      <rect x="804" y="216" width="46" height="19" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="827" y="229" text-anchor="middle" fill="#FCD34D" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">72.2%</text>
+      <rect x="854" y="216" width="46" height="19" rx="4" fill="#38211A" stroke="#7C3E2A" stroke-width="0.9"/>
+      <text x="877" y="229" text-anchor="middle" fill="#FDBA74" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">47.2%</text>
+      <text x="608" y="255" fill="#F4EFEA" font-size="9.6" font-weight="500">qwen3.8-flash</text>
+      <rect x="754" y="242" width="46" height="19" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="777" y="255" text-anchor="middle" fill="#6EE7B7" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">96.3%</text>
+      <rect x="804" y="242" width="46" height="19" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="827" y="255" text-anchor="middle" fill="#FCD34D" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">72.2%</text>
+      <rect x="854" y="242" width="46" height="19" rx="4" fill="#38211A" stroke="#7C3E2A" stroke-width="0.9"/>
+      <text x="877" y="255" text-anchor="middle" fill="#FDBA74" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">44.4%</text>
+      <text x="608" y="281" fill="#F4EFEA" font-size="9.6" font-weight="500">deepseek-v4-flash</text>
+      <rect x="754" y="268" width="46" height="19" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="777" y="281" text-anchor="middle" fill="#6EE7B7" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">98.1%</text>
+      <rect x="804" y="268" width="46" height="19" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="827" y="281" text-anchor="middle" fill="#6EE7B7" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100.0%</text>
+      <rect x="854" y="268" width="46" height="19" rx="4" fill="#3E1C1C" stroke="#993333" stroke-width="0.9"/>
+      <text x="877" y="281" text-anchor="middle" fill="#FCA5A5" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">25.0%</text>
+      <text x="608" y="307" fill="#F4EFEA" font-size="9.6" font-weight="500">gemini-3.1-lite</text>
+      <rect x="754" y="294" width="46" height="19" rx="4" fill="#243021" stroke="#46613A" stroke-width="0.9"/>
+      <text x="777" y="307" text-anchor="middle" fill="#BEF264" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">87.0%</text>
+      <rect x="804" y="294" width="46" height="19" rx="4" fill="#243021" stroke="#46613A" stroke-width="0.9"/>
+      <text x="827" y="307" text-anchor="middle" fill="#BEF264" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">88.9%</text>
+      <rect x="854" y="294" width="46" height="19" rx="4" fill="#38211A" stroke="#7C3E2A" stroke-width="0.9"/>
+      <text x="877" y="307" text-anchor="middle" fill="#FDBA74" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">47.2%</text>
+      <text x="608" y="333" fill="#F4EFEA" font-size="9.6" font-weight="500">qwen3.7-plus</text>
+      <rect x="754" y="320" width="46" height="19" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="777" y="333" text-anchor="middle" fill="#6EE7B7" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">94.4%</text>
+      <rect x="804" y="320" width="46" height="19" rx="4" fill="#332917" stroke="#6B5122" stroke-width="0.9"/>
+      <text x="827" y="333" text-anchor="middle" fill="#FCD34D" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">72.2%</text>
+      <rect x="854" y="320" width="46" height="19" rx="4" fill="#38211A" stroke="#7C3E2A" stroke-width="0.9"/>
+      <text x="877" y="333" text-anchor="middle" fill="#FDBA74" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">41.7%</text>
+      <text x="608" y="359" fill="#F4EFEA" font-size="9.6" font-weight="500">gpt-5-mini (OR)</text>
+      <rect x="754" y="346" width="46" height="19" rx="4" fill="#1B3426" stroke="#2E5E42" stroke-width="0.9"/>
+      <text x="777" y="359" text-anchor="middle" fill="#6EE7B7" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">98.1%</text>
+      <rect x="804" y="346" width="46" height="19" rx="4" fill="#243021" stroke="#46613A" stroke-width="0.9"/>
+      <text x="827" y="359" text-anchor="middle" fill="#BEF264" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">83.3%</text>
+      <rect x="854" y="346" width="46" height="19" rx="4" fill="#3E1C1C" stroke="#993333" stroke-width="0.9"/>
+      <text x="877" y="359" text-anchor="middle" fill="#FCA5A5" font-size="9" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">16.7%</text>
+  </g>
+
+  <!-- Panel 3: M2b Real-SA v2 Shrinking Time-Budget Pareto -->
+  <rect x="28" y="406" width="884" height="248" rx="10" fill="#1C1815" stroke="#2B2420" stroke-width="1"/>
+  <text x="42" y="428" fill="#E7DDD5" font-size="11.8" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">M2b Real-SA v2 Shrinking Time-Budget Pareto (128 Live Calls, Pass Within Latency Cutoff ↑)</text>
+  <text x="42" y="443" fill="#9E948C" font-size="9.8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Pareto crossovers: deepseek-v4-flash -&gt; dashscope-qwen3.8-max @ 3500ms · dashscope-qwen3.8-max -&gt; openrouter-gemini-3.7-flash @ Unlimited</text>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+    <line x1="92" y1="610" x2="584" y2="610" stroke="#26211E" stroke-width="1"/>
+      <text x="84" y="613" text-anchor="end" fill="#8E847C" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0%</text>
+      <line x1="92" y1="571" x2="584" y2="571" stroke="#26211E" stroke-width="1"/>
+      <text x="84" y="574" text-anchor="end" fill="#8E847C" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">25%</text>
+      <line x1="92" y1="531" x2="584" y2="531" stroke="#26211E" stroke-width="1"/>
+      <text x="84" y="534" text-anchor="end" fill="#8E847C" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">50%</text>
+      <line x1="92" y1="492" x2="584" y2="492" stroke="#26211E" stroke-width="1"/>
+      <text x="84" y="495" text-anchor="end" fill="#8E847C" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">75%</text>
+      <line x1="92" y1="452" x2="584" y2="452" stroke="#26211E" stroke-width="1"/>
+      <text x="84" y="455" text-anchor="end" fill="#8E847C" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">100%</text>
+    <line x1="92" y1="452" x2="92" y2="610" stroke="#221D1A" stroke-width="1"/>
+      <text x="92" y="626" text-anchor="middle" fill="#9E948C" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">800ms</text>
+      <line x1="174" y1="452" x2="174" y2="610" stroke="#221D1A" stroke-width="1"/>
+      <text x="174" y="626" text-anchor="middle" fill="#9E948C" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1200ms</text>
+      <line x1="256" y1="452" x2="256" y2="610" stroke="#221D1A" stroke-width="1"/>
+      <text x="256" y="626" text-anchor="middle" fill="#9E948C" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1500ms</text>
+      <line x1="338" y1="452" x2="338" y2="610" stroke="#221D1A" stroke-width="1"/>
+      <text x="338" y="626" text-anchor="middle" fill="#9E948C" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">2000ms</text>
+      <line x1="420" y1="452" x2="420" y2="610" stroke="#221D1A" stroke-width="1"/>
+      <text x="420" y="626" text-anchor="middle" fill="#9E948C" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">2500ms</text>
+      <line x1="502" y1="452" x2="502" y2="610" stroke="#221D1A" stroke-width="1"/>
+      <text x="502" y="626" text-anchor="middle" fill="#9E948C" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3500ms</text>
+      <line x1="584" y1="452" x2="584" y2="610" stroke="#221D1A" stroke-width="1"/>
+      <text x="584" y="626" text-anchor="middle" fill="#9E948C" font-size="9.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Unlimited</text>
+    <rect x="92" y="452" width="492" height="158" fill="none" stroke="#3A312C" stroke-width="1"/>
+    <polyline fill="none" stroke="#6EE7B7" stroke-width="2.2" points="92,610 174,610 256,610 338,605 420,575 502,501 584,462"/>
+      <circle cx="92" cy="610" r="3.6" fill="#6EE7B7" stroke="#161311" stroke-width="1.2"/><circle cx="174" cy="610" r="3.6" fill="#6EE7B7" stroke="#161311" stroke-width="1.2"/><circle cx="256" cy="610" r="3.6" fill="#6EE7B7" stroke="#161311" stroke-width="1.2"/><circle cx="338" cy="605" r="3.6" fill="#6EE7B7" stroke="#161311" stroke-width="1.2"/><circle cx="420" cy="575" r="3.6" fill="#6EE7B7" stroke="#161311" stroke-width="1.2"/><circle cx="502" cy="501" r="3.6" fill="#6EE7B7" stroke="#161311" stroke-width="1.2"/><circle cx="584" cy="462" r="3.6" fill="#6EE7B7" stroke="#161311" stroke-width="1.2"/>
+      <polyline fill="none" stroke="#F59E0B" stroke-width="2.2" points="92,610 174,610 256,605 338,566 420,521 502,477 584,472"/>
+      <circle cx="92" cy="610" r="3.6" fill="#F59E0B" stroke="#161311" stroke-width="1.2"/><circle cx="174" cy="610" r="3.6" fill="#F59E0B" stroke="#161311" stroke-width="1.2"/><circle cx="256" cy="605" r="3.6" fill="#F59E0B" stroke="#161311" stroke-width="1.2"/><circle cx="338" cy="566" r="3.6" fill="#F59E0B" stroke="#161311" stroke-width="1.2"/><circle cx="420" cy="521" r="3.6" fill="#F59E0B" stroke="#161311" stroke-width="1.2"/><circle cx="502" cy="477" r="3.6" fill="#F59E0B" stroke="#161311" stroke-width="1.2"/><circle cx="584" cy="472" r="3.6" fill="#F59E0B" stroke="#161311" stroke-width="1.2"/>
+      <polyline fill="none" stroke="#60A5FA" stroke-width="2.2" points="92,610 174,610 256,600 338,590 420,561 502,492 584,482"/>
+      <circle cx="92" cy="610" r="3.6" fill="#60A5FA" stroke="#161311" stroke-width="1.2"/><circle cx="174" cy="610" r="3.6" fill="#60A5FA" stroke="#161311" stroke-width="1.2"/><circle cx="256" cy="600" r="3.6" fill="#60A5FA" stroke="#161311" stroke-width="1.2"/><circle cx="338" cy="590" r="3.6" fill="#60A5FA" stroke="#161311" stroke-width="1.2"/><circle cx="420" cy="561" r="3.6" fill="#60A5FA" stroke="#161311" stroke-width="1.2"/><circle cx="502" cy="492" r="3.6" fill="#60A5FA" stroke="#161311" stroke-width="1.2"/><circle cx="584" cy="482" r="3.6" fill="#60A5FA" stroke="#161311" stroke-width="1.2"/>
+      <polyline fill="none" stroke="#E06C5A" stroke-width="2.2" points="92,541 174,511 256,501 338,496 420,492 502,492 584,492"/>
+      <circle cx="92" cy="541" r="3.6" fill="#E06C5A" stroke="#161311" stroke-width="1.2"/><circle cx="174" cy="511" r="3.6" fill="#E06C5A" stroke="#161311" stroke-width="1.2"/><circle cx="256" cy="501" r="3.6" fill="#E06C5A" stroke="#161311" stroke-width="1.2"/><circle cx="338" cy="496" r="3.6" fill="#E06C5A" stroke="#161311" stroke-width="1.2"/><circle cx="420" cy="492" r="3.6" fill="#E06C5A" stroke="#161311" stroke-width="1.2"/><circle cx="502" cy="492" r="3.6" fill="#E06C5A" stroke="#161311" stroke-width="1.2"/><circle cx="584" cy="492" r="3.6" fill="#E06C5A" stroke="#161311" stroke-width="1.2"/>
+    
+      <rect x="604" y="459" width="10" height="10" rx="2" fill="#6EE7B7"/>
+      <text x="620" y="468" fill="#F4EFEA" font-size="10.2" font-weight="600">gemini-3.7-flash (think-on)</text>
+      <text x="620" y="482" fill="#9E948C" font-size="8.6" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">P50 2737ms · 1.5s 0.0% · 2.5s 21.9% · Max 93.8%</text>
+      <rect x="604" y="493" width="10" height="10" rx="2" fill="#F59E0B"/>
+      <text x="620" y="502" fill="#F4EFEA" font-size="10.2" font-weight="600">qwen3.8-max (think-off)</text>
+      <text x="620" y="516" fill="#9E948C" font-size="8.6" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">P50 2391ms · 1.5s 3.1% · 2.5s 56.3% · Max 87.5%</text>
+      <rect x="604" y="527" width="10" height="10" rx="2" fill="#60A5FA"/>
+      <text x="620" y="536" fill="#F4EFEA" font-size="10.2" font-weight="600">qwen-plus (think-off)</text>
+      <text x="620" y="550" fill="#9E948C" font-size="8.6" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">P50 2774ms · 1.5s 6.3% · 2.5s 31.3% · Max 81.3%</text>
+      <rect x="604" y="561" width="10" height="10" rx="2" fill="#E06C5A"/>
+      <text x="620" y="570" fill="#F4EFEA" font-size="10.2" font-weight="600">deepseek-v4-flash (think-off)</text>
+      <text x="620" y="584" fill="#9E948C" font-size="8.6" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">P50 717ms · 1.5s 68.8% · 2.5s 75.0% · Max 75.0%</text>
+  </g>
+
+  <!-- Bottom Saturation Audit Bar -->
+  <rect x="28" y="668" width="884" height="34" rx="8" fill="#211C19" stroke="#302824" stroke-width="1"/>
+  <text x="42" y="689" fill="#E5DCD5" font-size="10.2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"><tspan fill="#FCA5A5" font-weight="700">SATURATION AUDIT:</tspan> Flagged 5/17 audited slices (M2b_v1_synthetic, m3-asr-noise-degradation:vol58, M4_TTS_v2_enWer, M4_TTS_v2_frWer, M4_TTS_v2_ja…)</text>
+  <text x="28" y="722" fill="#857B74" font-size="9.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">Provenance: self-measured · Sources: model-asr-v1.json, model-mt-v1.json, model-mt-nonfleurs-v1/v2.json, model-tts-v2.json · No composite score · BEL-557</text>
+</svg>
