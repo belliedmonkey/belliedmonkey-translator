@@ -3,7 +3,19 @@
 > **生成的文件，不要手改。** 来源是 `store-assets/release-notes-*.md`（App Store「新功能」栏的唯一真源）；
 > 改内容请改那里，然后跑 `node scripts/gen-changelog.js`。日期是该版发布说明首次进仓库的那天。
 
-## 1.26.0
+## 1.26.1
+
+- Fixed an issue where upgrading over an older installation could cause Safari webpage translation to report an invalid key despite remaining cloud allowance; legacy configuration is now cleaned automatically on upgrade.
+- Improved reliability of cloud translation recovery and subscription status sync.
+
+<details><summary>中文</summary>
+
+- 修复老版本覆盖升级后 Safari 网页翻译偶发提示「密钥无效」的问题：升级后自动清理历史残留配置并自动衔接当前账号的云端翻译额度。
+- 提升实时听译与订阅续期状态同步的稳定性。
+
+</details>
+
+## 1.26.0 — 2026-12-24
 
 - Ready out of the box: sign in to start translating webpages, bilingual video subtitles, documents, and live speech right away—no complex manual setup required.
 - Introducing BelliedMonkey Pro: subscribe yearly or monthly via the App Store to share cloud translation across iPhone, iPad, and Mac. Pure on-device offline speech, offline reading, and review stay available anytime.
