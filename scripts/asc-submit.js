@@ -33,6 +33,7 @@ const API = 'https://api.appstoreconnect.apple.com/v1';
 // （它被 require 时不连 ASC，见那边的 `require.main === module` 守卫。）
 const { expectedCounts } = require('./asc-media.js');
 const { assertReleaseMatrixReceipt } = require('./lib/release-gate.js');
+const { fetchAppBillingState, planBillingGate, targetKey } = require('./lib/asc-billing-gate.js');
 const RED = require('../test/lib/copy-redlines.js');
 
 function slot(name) {
@@ -75,12 +76,16 @@ async function cancelReview(version, bundleIds, apply) {
       + '&fields[reviewSubmissions]=state,platform,submittedDate')).data
       .filter((r) => ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(r.attributes.state));
     for (const sub of subs) {
-      const items = await api('GET', `/reviewSubmissions/${sub.id}/items?limit=10&include=appStoreVersion`);
+      const items = await api('GET', `/reviewSubmissions/${sub.id}/items?limit=25&include=appStoreVersion`);
       const vers = (items.included || []).filter((x) => x.type === 'appStoreVersions'
         && x.attributes.versionString === version);
       if (!vers.length) { console.log(`  跳过 ${app.attributes.name} [${sub.attributes.platform}]：不含 ${version}`); continue; }
+      const itemCount = (items.data || []).length;
       console.log(`  ${apply ? '撤回' : '将撤回'} ${app.attributes.name} [${sub.attributes.platform}] ${version}`
-        + `  (${sub.attributes.state}, 提交于 ${String(sub.attributes.submittedDate).slice(0, 16)})`);
+        + `  (${sub.attributes.state}, items=${itemCount}, 提交于 ${String(sub.attributes.submittedDate).slice(0, 16)})`);
+      if (itemCount > 1) {
+        console.log(`    \x1b[33m⚠ 该提交包含 ${itemCount} 项（含首提内购/订阅），撤回后对应 SKU 将退回 READY_TO_SUBMIT，重提时务必加 --attach-pending-iaps。\x1b[0m`);
+      }
       if (!apply) continue;
       await api('PATCH', `/reviewSubmissions/${sub.id}`, {
         data: { type: 'reviewSubmissions', id: sub.id, attributes: { canceled: true } },
@@ -109,8 +114,13 @@ async function cancelReview(version, bundleIds, apply) {
     return;
   }
   if (!version) {
-    console.log('用法: node scripts/asc-submit.js <版本号> [--only <bundleId>]… [--tag <tag>] [--worktree <目录>] [--receipt <路径>] [--allow-matrix-waiver] [--apply]');
+    console.log('用法: node scripts/asc-submit.js <版本号> [--only <bundleId>]… [--attach-pending-iaps | --allow-unattached-iaps] [--tag <tag>] [--worktree <目录>] [--receipt <路径>] [--allow-matrix-waiver] [--apply]');
     process.exit(1);
+  }
+  const attachPendingIaps = argv.includes('--attach-pending-iaps');
+  const allowUnattachedIaps = argv.includes('--allow-unattached-iaps');
+  if (attachPendingIaps && allowUnattachedIaps) {
+    throw new Error('--attach-pending-iaps 与 --allow-unattached-iaps 互斥，不能同时传入');
   }
   console.log(apply ? '\x1b[1m模式：真的提交审核（不可逆）\x1b[0m' : '模式：只打印计划（加 --apply 才提交）');
 
@@ -285,7 +295,28 @@ async function cancelReview(version, bundleIds, apply) {
       if (noSub.length) throw new Error(`${label}: 这些 locale 的副标题是空的：${noSub.join(', ')}`);
 
       console.log(`  ${label} · build ${b.data.attributes.version} · 截图 ${shots} 张`);
-      targets.push({ appId: app.id, versionId: v.id, platform: plat, label });
+      targets.push({ appId: app.id, appName: app.attributes.name, versionId: v.id, platform: plat, label });
+    }
+  }
+
+  // 首次内购/订阅漏挂门禁（BEL-519 / BEL-522，2026-12-26）：
+  // 任何待提审 app 若仍有 READY_TO_SUBMIT 的首次 IAP/订阅，默认直接阻断裸提，
+  // 除非加 --attach-pending-iaps 自动附带挂载或显式 --allow-unattached-iaps 豁免。
+  const billingByAppId = new Map();
+  for (const appId of new Set(targets.map((t) => t.appId))) {
+    billingByAppId.set(appId, await fetchAppBillingState(api, appId));
+  }
+  const { attachmentsByTargetKey, warnings: billingWarnings } = planBillingGate({
+    targets,
+    billingByAppId,
+    attachPendingIaps,
+    allowUnattachedIaps,
+  });
+  for (const w of billingWarnings) console.log(`\x1b[33m  ${w}\x1b[0m`);
+  for (const t of targets) {
+    const extra = attachmentsByTargetKey.get(targetKey(t)) || [];
+    if (extra.length) {
+      console.log(`  + ${t.label} 将附带挂载 ${extra.length} 项内购/订阅：${extra.map((x) => `${x.kind}:${x.label}`).join(', ')}`);
     }
   }
 
@@ -357,12 +388,37 @@ async function cancelReview(version, bundleIds, apply) {
         relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } },
           appStoreVersion: { data: { type: 'appStoreVersions', id: t.versionId } } } },
     });
+    // ②' 附带挂载首次内购/订阅与订阅组（幂等跳过已在当前提交中的 version ID）
+    const extraItems = attachmentsByTargetKey.get(targetKey(t)) || [];
+    if (extraItems.length) {
+      const existing = await api('GET', `/reviewSubmissions/${sub.id}/items?limit=50&include=inAppPurchaseVersion,subscriptionVersion,subscriptionGroupVersion`);
+      const alreadyIds = new Set((existing.included || []).map((x) => x.id));
+      for (const bi of extraItems) {
+        if (alreadyIds.has(bi.id)) continue;
+        await api('POST', '/reviewSubmissionItems', {
+          data: {
+            type: 'reviewSubmissionItems',
+            relationships: {
+              reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } },
+              [bi.rel]: { data: { type: bi.type, id: bi.id } },
+            },
+          },
+        });
+        console.log(`    + 已挂载 ${bi.kind} ${bi.label} (${bi.id})`);
+      }
+    }
     // ③ 递出去
     await api('PATCH', `/reviewSubmissions/${sub.id}`, {
       data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } },
     });
     // 回读。PATCH 成功不等于状态到位 —— 同 asc.js bind 那条规矩。
     const back = await api('GET', `/reviewSubmissions/${sub.id}?fields[reviewSubmissions]=state,submittedDate`);
-    console.log(`  ✓ ${t.label} → ${back.data.attributes.state}`);
+    const backItems = await api('GET', `/reviewSubmissions/${sub.id}/items?limit=50&fields[reviewSubmissionItems]=state`);
+    const gotItems = (backItems.data || []).filter((it) => !it.attributes || it.attributes.state !== 'REMOVED').length;
+    const expectedMinItems = 1 + extraItems.length;
+    if (gotItems < expectedMinItems) {
+      throw new Error(`${t.label}: 提审回读条目数不足（实际 ${gotItems} < 预期 ${expectedMinItems}）`);
+    }
+    console.log(`  ✓ ${t.label} → ${back.data.attributes.state} (items=${gotItems})`);
   }
 })().catch((e) => { console.error('\n✗ ' + ((e && e.message) || e)); process.exit(1); });
