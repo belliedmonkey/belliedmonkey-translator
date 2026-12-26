@@ -18,6 +18,7 @@ const ExportSiteData = require('./report/export-site-data.js');
 const MarketingKit = require('./report/build-marketing-kit.js');
 const ExportPng = require('./report/export-png.js');
 const CandidateModel = require('./runners/candidate-model.js');
+const Preflight = require('./preflight.js');
 
 function loadCurrentLedger(rootDir = ROOT) {
   const pkgVersion = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')).version;
@@ -177,7 +178,8 @@ async function runCli(argv = process.argv.slice(2), rootDir = ROOT) {
   if (cmd === 'marketing') return MarketingKit.main(rest, rootDir);
   if (cmd === 'model') return CandidateModel.main(rest, rootDir);
   if (cmd === 'export-png') return ExportPng.main(rest);
-  console.error('Usage: node eval/bench/cli.js <validate|build|status|diff|site-data|marketing|model|export-png> [options]');
+  if (cmd === 'preflight') return Preflight.main(rest, rootDir);
+  console.error('Usage: node eval/bench/cli.js <validate|build|status|diff|site-data|marketing|model|export-png|preflight> [options]');
   process.exit(2);
 }
 
