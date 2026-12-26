@@ -73,6 +73,31 @@ but say so.
 
 为什么切换：静态设计稿看不出动态交互与听觉体感问题（点击顿挫、缺加载/禁用态、浮层压住真实 `<audio>`/`<video>` 控件、TTS 截断/叠音/回声、窄宽切换闪跳）。适用于 App（iOS / macOS）、浏览器扩展与官网交互改动。
 
+### 0.1.0 修前必复现与交互视觉前后双录闸（pstack `/correct`，强制；2026-12-26 用户裁定）
+
+> **必须先复现问题才能修复问题；客观无法复现时，必须先停止改码、把排查依据与方案交由用户 review 拍板。凡涉及交互或视觉的 Bug 修复，必须用修复前代码打包录视频复现，再用修复后代码录视频对照验证。**
+
+为什么强制：2026-12-25 `BEL-555`（实时听译充值返回后残留停泵卡与双按钮）首轮未在真机先跑修前包复现就直接看代码改码，直到用户叫停补录 `b01c2ae5`（修前）vs `70bd2727`（修后）真机对照视频才把真实界面现象完全坐实。仅靠读代码推理或修后单边录屏，无法证明修前现象与猜想一致，也容易漏掉真实布局挤压与跨页残留细节。
+
+执行口径（由 `scripts/check-repro-gate.js` 与 `test/repro-before-after-gate.test.js` 机械校验）：
+
+1. **修前必复现（默认路径 `--mode reproduced`）**：
+   - 接到任何 Bug 反馈，**改写生产代码前**必须先在对应真实运行面（或对纯逻辑缺陷，先在修前基线上跑出可复现红灯）复现出问题本身。
+   - **禁止直接凭读代码猜测跳过复现直接修完交付。**
+2. **无法复现必须先停下来给用户 review 方案（兜底路径 `--mode human-reviewed-plan`）**：
+   - 若受硬件、生产偶发条件或外部依赖限制确实无法复现，**立即停止进入实现**；写清已尝试的复现步骤、具体卡点（`--unreproducible-reason`）、根因假设与修复方案，待用户明确 review 确认（`--human-plan-approval`）后才允许动手改码。
+3. **涉及交互 / 视觉 / 音画问题必须前后双录视频（`--interactive-visual`）**：
+   - **修前录屏（`--before-dir` + `--before-ref`）**：用修复前基线（如 `origin/main` 独立 worktree）打包构建并实录复现视频（`review.mp4` + `av-report.json` + `frames/frame_0000.png` + `contact-sheet.png`，`ok: true` 且 `motionDetected: true`）；
+   - **修后录屏（`--after-dir` + `--after-ref`）**：用修复后代码打包构建，在**同一表面、同一路径**实录对照视频并完成独立 Stage B 感官审计（`sensory-audit.md`）；
+   - **机械核验**：`beforeRef !== afterRef` 且两份录屏目录/时间戳严格独立，跑通过：
+     ```bash
+     env -u NODE_OPTIONS node scripts/check-repro-gate.js \
+       --mode reproduced --interactive-visual \
+       --before-dir "<BEFORE_OUT>" --before-ref "<PRE_FIX_SHA_OR_MD5>" \
+       --after-dir "<AFTER_OUT>" --after-ref "<POST_FIX_SHA_OR_MD5>"
+     ```
+   - 未过此闸（只有修后单边视频，或未复现又未经用户 review 方案），**不得宣布修复完成或提 PR**。
+
 ### 0.1.1 落码前：可交互抛弃原型选型（非平凡交互）
 
 - **多方案可点原型（`Prototype` playbook / `exhaust-the-design-space`）**：凡新增界面、改布局、改状态流或影响操作体感的改动，先在隔离的 scratch 目录里做出 **2–3 个不同方向的抛弃式交互原型**（放入同一切换器，覆盖窄 `<720px` / 宽·iPad / 宽·Mac 三形态，以及加载态、失败态、空态），配截图/录屏和取舍说明，交由用户拍板方向。
