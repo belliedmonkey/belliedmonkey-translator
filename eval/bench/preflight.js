@@ -381,7 +381,7 @@ function coerceCliValue(raw) {
 }
 
 function parseCliArgs(argv, rootDir = ROOT) {
-  const opts = { json: false, specPath: null, inline: {} };
+  const opts = { json: false, specPath: null, inline: {}, cliErrors: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') opts.json = true;
@@ -413,7 +413,11 @@ function parseCliArgs(argv, rootDir = ROOT) {
         const k = kv.slice(0, eqIdx);
         const v = kv.slice(eqIdx + 1);
         opts.inline.overrides[k] = coerceCliValue(v);
+      } else {
+        opts.cliErrors.push(`invalid --override "${kv || ''}" (expected key=value)`);
       }
+    } else {
+      opts.cliErrors.push(`unknown CLI argument "${a}" (strict preflight rejects CLI typos)`);
     }
   }
   let spec = opts.inline;
@@ -422,12 +426,16 @@ function parseCliArgs(argv, rootDir = ROOT) {
     const loaded = JSON.parse(fs.readFileSync(abs, 'utf8'));
     spec = Object.assign({}, loaded, opts.inline);
   }
-  return { json: opts.json, spec };
+  return { json: opts.json, spec, cliErrors: opts.cliErrors };
 }
 
 function main(argv = process.argv.slice(2), rootDir = ROOT) {
-  const { json, spec } = parseCliArgs(argv, rootDir);
+  const { json, spec, cliErrors } = parseCliArgs(argv, rootDir);
   const res = validateRunSpec(spec, { rootDir });
+  if (cliErrors && cliErrors.length) {
+    res.errors = [...cliErrors, ...res.errors];
+    res.ok = false;
+  }
   if (json) {
     process.stdout.write(JSON.stringify(res, null, 2) + '\n');
   } else if (res.ok) {

@@ -469,5 +469,15 @@ describe('BEL-556 Deliverable 4 — Pre-Run Schema Validation (eval/bench/prefli
     ], { cwd: ROOT, encoding: 'utf8' });
     eq(failRun.status, 1, 'expected preflight exit 1 on repeats<2 + typo override');
     ok(failRun.stderr.includes('temprature') && failRun.stderr.includes('repeats >= 2'));
+
+    const badCliFlag = spawnSync(process.execPath, [
+      cli, 'preflight',
+      '--suite', 'BM-Model',
+      '--target', 'P_PAGE',
+      '--unknown-flag',
+      '--override', 'bad_no_equals',
+    ], { cwd: ROOT, encoding: 'utf8' });
+    eq(badCliFlag.status, 1, 'expected preflight exit 1 on unknown CLI flag and malformed --override');
+    ok(badCliFlag.stderr.includes('unknown CLI argument "--unknown-flag"') && badCliFlag.stderr.includes('invalid --override'));
   });
 });
