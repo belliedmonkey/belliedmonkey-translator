@@ -297,7 +297,7 @@ function Options() {
       });
       if (res && res.hydrated) {
         showToast(t('options_vault_sync_done', '已从大肚猴 App 同步引擎配置'));
-        refreshGrant(true).catch(() => {});
+        paintGrant({ force: true }).catch(() => {});
       } else {
         showToast(t('options_vault_sync_empty', '大肚猴 App 侧尚无可用引擎配置，请先打开 App 登录'));
       }
@@ -588,7 +588,7 @@ function Options() {
       const rd = await PageSettings.read(READ_KEYS);
       if (!rd || !rd.ok) throw Object.assign(new Error(rd && rd.error || 'settings_unreadable'), { code: 'storage' });
       const cur = rd.data || {};
-      const plan = LearnGrant.plan(claimed, cur, window, { overwrite: id === 'restore' });
+      const plan = LearnGrant.plan(claimed, cur, window, { overwrite: id === 'restore' || Registry.hostedOnly() });
       await applyQuickSetup(plan);
       try { chrome.storage.local.set(plan.marks); } catch (_) {}
       showToast(LearnGrant.toastKey(plan) === 'grant_claimed_toast'
@@ -617,10 +617,15 @@ function Options() {
       const rd = await PageSettings.read(READ_KEYS);
       if (!rd || !rd.ok || myEpoch !== accountEpochRef.current) return;
       const cur = rd.data || {};
-      if (LearnGrant.active(cur)) return;
+      let marks = {};
+      try {
+        marks = await new Promise((res) => chrome.storage.local.get(['grantTail'], (v) => res(v || {})));
+      } catch (_) {}
+      const curWithTail = Object.assign({}, cur, marks);
+      if (LearnGrant.active(curWithTail)) return;
       const claimed = await LearnGrant.claimWithRetry({ path: 'auto' });
       if (myEpoch !== accountEpochRef.current) return;
-      const plan = LearnGrant.plan(claimed, cur, window, { overwrite: false });
+      const plan = LearnGrant.plan(claimed, curWithTail, window, { overwrite: false });
       await applyQuickSetup(plan);
       if (myEpoch !== accountEpochRef.current) return;
       try { chrome.storage.local.set(plan.marks); } catch (_) {}
@@ -1215,6 +1220,17 @@ function Options() {
       }
       if (!alive) return;
       const s0 = readSnapshot(READ_KEYS);
+      if (typeof EngineState !== 'undefined' && EngineState.hostedSanitizePatch) {
+        const cleanPatch = EngineState.hostedSanitizePatch(s0, {
+          ttsEngines: Registry.ttsEngines(),
+          sttEngines: Registry.sttEngines(),
+        });
+        if (Object.keys(cleanPatch).length) {
+          await SettingsStore.setMany(cleanPatch);
+          Object.assign(s0, cleanPatch);
+          try { if (typeof RequestShape !== 'undefined' && RequestShape.refresh) RequestShape.refresh(); } catch (_) {}
+        }
+      }
       bootSnapRef.current = s0;
       quickShowsRef.current = QuickSetup.represents(s0);
       const cur = SettingsStore.get('provider');
@@ -1230,6 +1246,7 @@ function Options() {
       } catch (_) {}
       if (!quickShowsRef.current && String(s0.apiKey || '').trim() && !LearnGrant.activeIn(s0, 'chat')) d = true;
       if (!s0 || readFailed) d = true;
+      if (Registry.hostedOnly()) d = false;
       setDetailState(d);
 
       try { setVersion('v' + chrome.runtime.getManifest().version); } catch (_) { setVersion(''); }

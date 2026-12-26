@@ -2840,7 +2840,7 @@ export default function SettingsView() {
     setPage(id);
     try {
       const ae = document.activeElement;
-      if (ae && ae.classList && ae.classList.contains('settings-nav-item') && ae.dataset && ae.dataset.sec !== railGroupOf(id)) {
+      if (ae && ae.classList && ae.classList.contains('settings-nav-item') && ae.dataset && ae.dataset.sec !== railForPage(id)) {
         ae.blur();
       }
     } catch (_) {}

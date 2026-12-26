@@ -42,6 +42,119 @@ var EngineState = (() => {
   // 归一化之后的那个注册表条目。注册表还没加载时是 null。
   function entry(settings) { return byId(resolve(settings && settings.provider)); }
 
+  const GRANT_PREFIX = /^bmg_/i;
+  function isGrantToken(v) { return GRANT_PREFIX.test(String(v == null ? '' : v).trim()); }
+  function hostedOnly(opts) {
+    if (opts && opts.hostedOnly !== undefined) return !!opts.hostedOnly;
+    return typeof window !== 'undefined' && window.MT_HOSTED_ONLY === true;
+  }
+
+  // Pure & idempotent App Store 3.1.1 convergence patch.
+  // Clears legacy BYOK credentials so upgrades never leak non-bmg_ keys to the relay or show false-green state.
+  function hostedSanitizePatch(cur, opts) {
+    if (!hostedOnly(opts)) return {};
+    const s = cur || {};
+    const p = {};
+    const prov = String(s.provider || '').trim();
+    const key = String(s.apiKey || '').trim();
+    const keyIsGrant = isGrantToken(key);
+    const grantProv = byId('grant');
+    const grantModel = (grantProv && typeof grantProv.defaultModel === 'string')
+      ? grantProv.defaultModel.trim() : '';
+
+    if (prov && prov !== 'grant') p.provider = 'grant';
+    if (key && !keyIsGrant) {
+      p.provider = 'grant';
+      p.apiKey = '';
+      if (s.apiKeyOwner !== '') p.apiKeyOwner = '';
+      if (s.apiBaseUrl) p.apiBaseUrl = '';
+      if (s.apiModel) p.apiModel = '';
+      if (s.engineChosen) p.engineChosen = false;
+    } else if (keyIsGrant) {
+      if (s.provider !== 'grant') p.provider = 'grant';
+      if (s.apiKeyOwner !== 'grant') p.apiKeyOwner = 'grant';
+      if (s.apiBaseUrl) p.apiBaseUrl = '';
+      if (grantModel && s.apiModel && String(s.apiModel).trim() !== grantModel) p.apiModel = grantModel;
+    } else {
+      if (s.apiKeyOwner) p.apiKeyOwner = '';
+      if (s.apiBaseUrl) p.apiBaseUrl = '';
+      if (s.apiModel) p.apiModel = '';
+      if (s.engineChosen) p.engineChosen = false;
+    }
+
+    const hasTtsList = !!(opts && 'ttsEngines' in opts)
+      || (typeof window !== 'undefined' && Array.isArray(window.MT_TTS_ENGINES));
+    const ttsList = hasTtsList
+      ? ((opts && 'ttsEngines' in opts ? opts.ttsEngines : window.MT_TTS_ENGINES) || [])
+      : null;
+    let ttsInvalid = false;
+    if (Array.isArray(ttsList) && ttsList.length > 0 && s.ttsEngine) {
+      const validTts = new Set(ttsList.map((e) => e && e.id).filter(Boolean));
+      if (!validTts.has(s.ttsEngine)) {
+        ttsInvalid = true;
+        p.ttsEngine = validTts.has('browser') ? 'browser' : '';
+        if (s.ttsApiKey) p.ttsApiKey = '';
+        if (s.ttsKeyOwner) p.ttsKeyOwner = '';
+        if (s.ttsBaseUrl) p.ttsBaseUrl = '';
+        if (s.ttsModel) p.ttsModel = '';
+      }
+    }
+    if (!ttsInvalid && s.ttsApiKey) {
+      if (!isGrantToken(s.ttsApiKey)) {
+        p.ttsApiKey = '';
+        if (s.ttsKeyOwner !== '') p.ttsKeyOwner = '';
+        if (s.ttsBaseUrl) p.ttsBaseUrl = '';
+        if (s.ttsModel) p.ttsModel = '';
+      } else {
+        if (s.ttsBaseUrl) p.ttsBaseUrl = '';
+        if (s.ttsKeyOwner !== undefined && s.ttsKeyOwner !== 'grant_speech') p.ttsKeyOwner = 'grant_speech';
+      }
+    }
+
+    const hasSttList = !!(opts && 'sttEngines' in opts)
+      || (typeof window !== 'undefined' && Array.isArray(window.MT_STT_ENGINES));
+    const sttList = hasSttList
+      ? ((opts && 'sttEngines' in opts ? opts.sttEngines : window.MT_STT_ENGINES) || [])
+      : null;
+    let sttInvalid = false;
+    if (Array.isArray(sttList) && s.sttEngine) {
+      const validStt = new Set(sttList.map((e) => e && e.id).filter(Boolean));
+      if (!validStt.has(s.sttEngine)) {
+        sttInvalid = true;
+        p.sttEngine = '';
+        if (s.sttApiKey) p.sttApiKey = '';
+        if (s.sttKeyOwner) p.sttKeyOwner = '';
+        if (s.sttBaseUrl) p.sttBaseUrl = '';
+        if (s.sttModel) p.sttModel = '';
+      }
+    }
+    if (!sttInvalid && s.sttApiKey) {
+      if (!isGrantToken(s.sttApiKey)) {
+        p.sttApiKey = '';
+        if (s.sttKeyOwner !== '') p.sttKeyOwner = '';
+        if (s.sttBaseUrl) p.sttBaseUrl = '';
+        if (s.sttModel) p.sttModel = '';
+      } else {
+        if (s.sttBaseUrl) p.sttBaseUrl = '';
+        if (s.sttKeyOwner !== undefined && s.sttKeyOwner !== 'grant_stt') p.sttKeyOwner = 'grant_stt';
+      }
+    }
+
+    if ((s.notesProvider && s.notesProvider !== 'grant') || (s.notesApiKey && !isGrantToken(s.notesApiKey))) {
+      if (s.notesProvider) p.notesProvider = '';
+      if (s.notesApiKey) p.notesApiKey = '';
+      if (s.notesKeyOwner) p.notesKeyOwner = '';
+      if (s.notesBaseUrl) p.notesBaseUrl = '';
+      if (s.notesModel) p.notesModel = '';
+    } else if (s.notesApiKey && isGrantToken(s.notesApiKey)) {
+      if (s.notesBaseUrl) p.notesBaseUrl = '';
+      if (s.notesKeyOwner !== undefined && s.notesKeyOwner !== 'grant') p.notesKeyOwner = 'grant';
+    }
+
+    if (s.thaiGrokStt === true) p.thaiGrokStt = false;
+    return p;
+  }
+
   // 「配好了没有」。
   //
   // 2026-09-01 用户裁定：**决策不再为免费通道开特例**，第一优先级是一键配置。
@@ -51,9 +164,11 @@ var EngineState = (() => {
   // 但不能只写 `!has(apiKey)`：那样**故意选了免费引擎的人永远满足不了它**，悬浮球会
   // 一直把他弹回引导页。所以第二个出口是 engineChosen —— 用户**主动点选过**引擎。
   // 出厂默认不算选择，用户自己点的才算，这正是这次要区分开的那件事。
-  function needsSetup(settings) {
+  function needsSetup(settings, opts) {
     const s = settings || {};
-    if (String(s.apiKey || '').trim()) return false;      // 配过 key
+    const k = String(s.apiKey || '').trim();
+    if (hostedOnly(opts)) return !isGrantToken(k);
+    if (k) return false;                                  // 配过 key
     const p = entry(s);
     if (!p) return false;                                 // 注册表还没加载 ⇒ 不拦
     // 主动选过一个不需要 key 的引擎 ⇒ 那是一次选择，不是「还没配」。
@@ -106,7 +221,10 @@ var EngineState = (() => {
     return p.vision === undefined ? null : !!p.vision;
   }
 
-  return { byId, defaultId, resolve, entry, needsSetup, needsKey, visionOf };
+  return {
+    byId, defaultId, resolve, entry, needsSetup, needsKey, visionOf,
+    isGrantToken, hostedOnly, hostedSanitizePatch,
+  };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = EngineState;

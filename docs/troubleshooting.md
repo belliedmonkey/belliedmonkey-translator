@@ -376,6 +376,16 @@ update public.bt_model_sources set active = false, updated_at = now()
 **回读**：修复后 401 前 `device-sessions/heartbeat` 能从 0 条变成 1 条；401 后
 `device_cred` 清空、Keychain `mcp_access` 消失、status 显示「需重新允许连接此设备」。
 
+### 3.2 Safari 托管版升级后报「密钥无效 / 池子暂不可用」但账号仍有额度（2026-12-26，BEL-559）
+
+**症状**：老用户从 BYOK 版本升级到 App Store 托管版（`MT_HOSTED_ONLY=true`）后，设置页显示免费额度正常（如剩余 70%），但网页翻译对每段请求都报 401（`grant_invalid`），服务端日志显示 `bt-relay/chat/completions` 返回 401（45 字节 gzipped）且 `bt_grant_check` 调用 0 次。
+
+**判据（快速定位）**：
+- 若 `bt-relay` 返回 HTTP 401 且数据库里无对应的 `bt_grant_check` 记录，说明客户端发出的 `Authorization` 头**不以 `bmg_` 开头**（中继入口直接拒绝），典型原因是旧版残留的 BYOK key（如 `sk-...`）留在 `apiKey` 槽里而 `provider` 已归一化为 `grant`。
+- 历史成因（`v1.26.0`）：BYOK 清理逻辑只写在宿主 App 的 `settings-model.js`，扩展侧未做同源清洗；`LearnGrant.plan` 在 `overwrite: false` 下跳过非空 `apiKey` 只写了 `ttsApiKey`，而 `LearnGrant.active` 按 `chat || tts || stt` 误报假绿；`RequestShape.build` 当时只拦 `bmg_ → 第三方`，未反向拦截 `非 bmg_ → 中继`。
+
+**结构化封堵（已转门禁）**：所有规则均已落进 `EngineState.hostedSanitizePatch` / `RequestShape.build` / `background.js proxyFetch` / `LearnGrant` / `VaultPull` 并由 `test/bel559-hosted-upgrade-statechart.test.js`（6×4 存储升级矩阵 + 144×6 状态机穷举 + 静态未定义符号门）常驻守护。
+
 ---
 
 ## 4. 不要做的事

@@ -152,13 +152,14 @@ export function plan(claimed, settings, reg, opts) {
   if (!sp || !p || !key) return { writes: {}, skipped: [], replaced: [], tests: [], marks: {} };
 
   const s = settings || {};
+  const hostedOnly = (opts && opts.hostedOnly !== undefined) ? !!opts.hostedOnly : Registry.hostedOnly();
   const replaceTail = (opts && opts.replaceKeyTail != null)
     ? tail(opts.replaceKeyTail) : tail(s.grantTail);
   const out = qsPlan({
     platform: p, key, settings: s,
     pinModel: true,                 // 中继按白名单放行，留空会撞 403
     replaceKeyTail: replaceTail,
-    overwrite: !!(opts && opts.overwrite),
+    overwrite: !!(opts && opts.overwrite) || hostedOnly,
   });
   return Object.assign({}, out, {
     // 这三个键**不进** SETTINGS_KEYS（同 optDetailMode 的先例）：宿主 saveAll()
@@ -191,14 +192,22 @@ export function toastKey(plan) {
 //
 // 判据是**尾号命中**，不是「provider 等于 grant」：用户可能只把翻译换成了自己的
 // key 而朗读还留着额度，那时两个答案不一样，而扣费看的是每一路各自用了什么。
-export function activeIn(s, slot) {
+export function activeIn(s, slot, opts) {
   const t = tail((s || {}).grantTail);
   if (!t) return false;
   const keyOf = { chat: 'apiKey', tts: 'ttsApiKey', stt: 'sttApiKey' }[slot];
-  return !!keyOf && tail((s || {})[keyOf]) === t;
+  if (!keyOf) return false;
+  const val = String((s || {})[keyOf] || '').trim();
+  const hostedOnly = (opts && opts.hostedOnly !== undefined) ? !!opts.hostedOnly : Registry.hostedOnly();
+  if (hostedOnly && !/^bmg_/i.test(val)) return false;
+  return tail(val) === t;
 }
-export function active(s) {
-  return activeIn(s, 'chat') || activeIn(s, 'tts') || activeIn(s, 'stt');
+export function active(s, opts) {
+  const hostedOnly = (opts && opts.hostedOnly !== undefined) ? !!opts.hostedOnly : Registry.hostedOnly();
+  if (hostedOnly) return activeIn(s, 'chat', { hostedOnly });
+  return activeIn(s, 'chat', { hostedOnly: false })
+    || activeIn(s, 'tts', { hostedOnly: false })
+    || activeIn(s, 'stt', { hostedOnly: false });
 }
 
 // ── 状态机 ─────────────────────────────────────────────────────────────
@@ -211,9 +220,10 @@ export function status(s, opts) {
   if (!enabled()) return 'none';
   if (o.unavailable) return 'unavailable';
   const st = s || {};
+  const hostedOnly = o.hostedOnly !== undefined ? !!o.hostedOnly : Registry.hostedOnly();
   if (!o.signedIn) return st.grant ? 'signed_out' : 'none';
   if (!st.grant) return 'unclaimed';
-  if (!active(st)) return 'replaced';               // 领过，但三槽都换成别的 key 了
+  if (!active(st, { hostedOnly })) return hostedOnly ? 'unclaimed' : 'replaced';
   const bal = st.grantBalance || o.balance || null;
   if (bal && Number(bal.limitUsd) > 0) {
     const baseLeft = Math.max(0, Number(bal.limitUsd) - Number(bal.spentUsd || 0));
@@ -579,6 +589,13 @@ export function cardFor(status, opts) {
         links: hostedOnly ? [community] : [byo, community],
       });
     case 'replaced':
+      if (hostedOnly) {
+        return Object.assign({}, base, {
+          body: t('grant_body_unclaimed', '你还没领这份免费额度。够翻几百页，翻译、朗读、转写都能用。'),
+          action: { id: 'claim', text: t('grant_claim', '领取') },
+          note: priv,
+        });
+      }
       return Object.assign({}, base, {
         body: t('grant_body_replaced', '你现在用的是自己的 key。免费额度还留着，随时可以换回来。'),
         action: { id: 'restore', text: t('grant_restore', '改回免费额度') },
@@ -635,7 +652,7 @@ export function popupRow(settings, opts) {
   const t = o.t || ((k, d) => d);
   if (!enabled()) return null;
   const s = settings || {};
-  if (!active(s)) return null;                 // 没在用额度：这一行不归它管
+  if (!active(s, o)) return null;              // 没在用额度：这一行不归它管
   // 模型被改（会撞 403 model_not_allowed）。**排在余额之前** —— 余额再多，
   // 模型不对也是一次都翻不出来，而后者是用户自己改出来的、也只有他能改回去。
   const pinned = String(o.pinnedModel || '');

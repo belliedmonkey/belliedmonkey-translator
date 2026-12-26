@@ -37,6 +37,8 @@ function resolveInstallTargetLang() {
   return defaultTargetLangForLocale(loc);
 }
 
+const HOSTED_ONLY = false;
+
 const DEFAULT_SETTINGS = {
   enabled: false,
   targetLang: 'zh-CN',
@@ -50,6 +52,76 @@ const DEFAULT_SETTINGS = {
   bilingualMode: 'below'
 };
 
+const HOSTED_SANITIZE_KEYS = [
+  'provider', 'apiKey', 'apiKeyOwner', 'apiBaseUrl', 'apiModel', 'engineChosen',
+  'ttsEngine', 'ttsApiKey', 'ttsKeyOwner', 'ttsBaseUrl', 'ttsModel',
+  'sttEngine', 'sttApiKey', 'sttKeyOwner', 'sttBaseUrl', 'sttModel',
+  'notesProvider', 'notesApiKey', 'notesKeyOwner', 'notesBaseUrl', 'notesModel',
+  'thaiGrokStt',
+];
+
+function isGrantTok(v) { return /^bmg_/i.test(String(v == null ? '' : v).trim()); }
+
+function hostedCleanPatch(cur) {
+  if (!HOSTED_ONLY) return {};
+  const s = cur || {};
+  const p = {};
+  const prov = String(s.provider || '').trim();
+  const key = String(s.apiKey || '').trim();
+  if (prov && prov !== 'grant') p.provider = 'grant';
+  if (key && !isGrantTok(key)) {
+    p.provider = 'grant';
+    p.apiKey = '';
+    if (s.apiKeyOwner !== '') p.apiKeyOwner = '';
+    if (s.apiBaseUrl) p.apiBaseUrl = '';
+    if (s.apiModel) p.apiModel = '';
+    if (s.engineChosen) p.engineChosen = false;
+  } else if (key && isGrantTok(key)) {
+    if (s.provider !== 'grant') p.provider = 'grant';
+    if (s.apiKeyOwner !== 'grant') p.apiKeyOwner = 'grant';
+    if (s.apiBaseUrl) p.apiBaseUrl = '';
+  } else {
+    if (s.apiKeyOwner) p.apiKeyOwner = '';
+    if (s.apiBaseUrl) p.apiBaseUrl = '';
+    if (s.apiModel) p.apiModel = '';
+    if (s.engineChosen) p.engineChosen = false;
+  }
+  if (s.ttsApiKey) {
+    if (!isGrantTok(s.ttsApiKey)) {
+      p.ttsApiKey = '';
+      if (s.ttsKeyOwner !== '') p.ttsKeyOwner = '';
+      if (s.ttsBaseUrl) p.ttsBaseUrl = '';
+      if (s.ttsModel) p.ttsModel = '';
+    } else {
+      if (s.ttsBaseUrl) p.ttsBaseUrl = '';
+      if (s.ttsKeyOwner !== undefined && s.ttsKeyOwner !== 'grant_speech') p.ttsKeyOwner = 'grant_speech';
+    }
+  }
+  if (s.sttApiKey) {
+    if (!isGrantTok(s.sttApiKey)) {
+      p.sttApiKey = '';
+      if (s.sttKeyOwner !== '') p.sttKeyOwner = '';
+      if (s.sttBaseUrl) p.sttBaseUrl = '';
+      if (s.sttModel) p.sttModel = '';
+    } else {
+      if (s.sttBaseUrl) p.sttBaseUrl = '';
+      if (s.sttKeyOwner !== undefined && s.sttKeyOwner !== 'grant_stt') p.sttKeyOwner = 'grant_stt';
+    }
+  }
+  if ((s.notesProvider && s.notesProvider !== 'grant') || (s.notesApiKey && !isGrantTok(s.notesApiKey))) {
+    if (s.notesProvider) p.notesProvider = '';
+    if (s.notesApiKey) p.notesApiKey = '';
+    if (s.notesKeyOwner) p.notesKeyOwner = '';
+    if (s.notesBaseUrl) p.notesBaseUrl = '';
+    if (s.notesModel) p.notesModel = '';
+  } else if (s.notesApiKey && isGrantTok(s.notesApiKey)) {
+    if (s.notesBaseUrl) p.notesBaseUrl = '';
+    if (s.notesKeyOwner !== undefined && s.notesKeyOwner !== 'grant') p.notesKeyOwner = 'grant';
+  }
+  if (s.thaiGrokStt === true) p.thaiGrokStt = false;
+  return p;
+}
+
 // Service worker lifecycle (Chrome/Safari only — Firefox uses background scripts)
 if (typeof self !== 'undefined' && self.addEventListener) {
   self.addEventListener('install', () => self.skipWaiting?.());
@@ -57,13 +129,19 @@ if (typeof self !== 'undefined' && self.addEventListener) {
 }
 
 chrome.runtime.onInstalled.addListener((details) => {
-  chrome.storage.local.get([...Object.keys(DEFAULT_SETTINGS), 'ytTextColor', 'colorMigrated2026', 'learnEnabled'], (existing) => {
+  const readKeys = HOSTED_ONLY
+    ? [...new Set([...Object.keys(DEFAULT_SETTINGS), 'ytTextColor', 'colorMigrated2026', 'learnEnabled', ...HOSTED_SANITIZE_KEYS])]
+    : [...Object.keys(DEFAULT_SETTINGS), 'ytTextColor', 'colorMigrated2026', 'learnEnabled'];
+  chrome.storage.local.get(readKeys, (existing) => {
     const have = existing || {};          // Safari hands callbacks undefined
     const toSet = {};
     for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
       if (have[k] === undefined) {
         toSet[k] = k === 'targetLang' ? resolveInstallTargetLang() : v;
       }
+    }
+    if (existing && HOSTED_ONLY) {
+      Object.assign(toSet, hostedCleanPatch(have));
     }
     // 采集默认**开着** —— 但只对**全新安装**（2026-09-02 用户裁定）。
     //
@@ -103,9 +181,12 @@ chrome.runtime.onInstalled.addListener((details) => {
     // which a `type: module` service worker cannot load. It runs on the settings pages
     // instead, where both facts are comfortable.
 
-    if (Object.keys(toSet).length > 0) chrome.storage.local.set(toSet);
-    // BEL-440：Safari 侧首装或更新后若仍未配置，静默向宿主 App 只读拉取 MTVault 快照（350ms 退避重试）。
-    try { hydrateFromAppVault(false); } catch (_) {}
+    const finishInstall = () => {
+      // BEL-440：Safari 侧首装或更新后若仍未配置，静默向宿主 App 只读拉取 MTVault 快照（350ms 退避重试）。
+      try { hydrateFromAppVault(false); } catch (_) {}
+    };
+    if (Object.keys(toSet).length > 0) chrome.storage.local.set(toSet, finishInstall);
+    else finishInstall();
   });
 
   // First run only: put a dot on the toolbar icon so the user looks at the popup
@@ -182,13 +263,16 @@ function hostOfUrl(url) {
     // 是不是死了」——真死了的话每段都要干等 20 秒。探针是纯本地 IPC，毫秒级。
     if (msg && msg.action === 'ping') { sendResponse({ ok: true }); return; }
     if (!msg || msg.action !== 'proxyFetch') return;
-    // **在 fetch 之前**判。没有中继 host 列表 = fail-closed（老内容脚本/缓存页在
-    // 升级窗口里会看到一次具名失败，但令牌不会外发；刷新页面即恢复）。
-    if (headerCarriesGrant(msg.init && msg.init.headers)) {
-      const host = hostOfUrl(msg.url);
-      const allowed = Array.isArray(msg.relayHosts)
-        ? msg.relayHosts.map((h) => String(h || '').toLowerCase()).filter(Boolean) : [];
+    // 在 fetch 之前 fail-closed：bmg_ 只能去 relayHosts，去 relayHosts 也必须带 bmg_。
+    const host = hostOfUrl(msg.url);
+    const allowed = Array.isArray(msg.relayHosts)
+      ? msg.relayHosts.map((h) => String(h || '').toLowerCase()).filter(Boolean) : [];
+    const carriesGrant = headerCarriesGrant(msg.init && msg.init.headers);
+    if (carriesGrant) {
       if (!host || allowed.indexOf(host) < 0) { sendResponse({ error: 'grant_token_wrong_endpoint' }); return; }
+    } else if (host && allowed.indexOf(host) >= 0) {
+      sendResponse({ error: 'key_owner_mismatch', code: 'key_owner_mismatch' });
+      return;
     }
     (async () => {
       const ctrl = new AbortController();
@@ -496,27 +580,62 @@ async function pullVaultSnapshotWithRetry() {
 }
 
 async function hydrateFromAppVault(reconcileOnly) {
+  const keys = HOSTED_ONLY
+    ? [...new Set([...HOSTED_SANITIZE_KEYS, 'targetLang', 'uiLang'])]
+    : ['provider', 'apiKey', 'engineChosen', 'targetLang', 'uiLang'];
   const cur = await new Promise((res) => {
     try {
-      chrome.storage.local.get(['provider', 'apiKey', 'engineChosen', 'targetLang', 'uiLang'], (v) => res(v || {}));
+      chrome.storage.local.get(keys, (v) => res(v || {}));
     } catch (_) { res({}); }
   });
-  const hasKey = !!String(cur.apiKey || '').trim();
+  if (HOSTED_ONLY) {
+    const clean = hostedCleanPatch(cur);
+    if (Object.keys(clean).length) {
+      Object.assign(cur, clean);
+      await new Promise((res) => chrome.storage.local.set(clean, res));
+    }
+  }
+  const curKey = String(cur.apiKey || '').trim();
+  const curIsGrant = isGrantTok(curKey);
   if (reconcileOnly) {
-    if (!/^bmg_/i.test(String(cur.apiKey || '').trim())) return { ok: true, action: 'noop' };
+    if (!curIsGrant && !HOSTED_ONLY) return { ok: true, action: 'noop' };
     const snap = await pullVaultSnapshotWithRetry();
     if (!snap) return { ok: false, action: 'unavailable' };
     if (snap.empty) {
-      await new Promise((res) => chrome.storage.local.set({ apiKey: '', apiKeyOwner: '', grantTail: '', engineChosen: false }, res));
+      if (curKey || cur.engineChosen) {
+        await new Promise((res) => chrome.storage.local.set({ apiKey: '', apiKeyOwner: '', grantTail: '', engineChosen: false }, res));
+      }
       return { ok: true, action: 'cleared' };
+    }
+    const nextKey = String((snap.secret && snap.secret.apiKey) || '').trim();
+    const nextIsGrant = isGrantTok(nextKey);
+    if (HOSTED_ONLY && !nextIsGrant) {
+      return { ok: true, action: 'unchanged' };
+    }
+    if (nextKey && nextKey !== curKey && nextIsGrant) {
+      const patch = {
+        provider: 'grant',
+        apiKey: nextKey,
+        apiBaseUrl: '',
+        apiModel: String((snap.nonSecret && snap.nonSecret.model) || ''),
+        apiKeyOwner: 'grant',
+        grantTail: String((snap.nonSecret && snap.nonSecret.grantTail) || '') || nextKey.slice(-8),
+        engineChosen: true,
+        vaultSyncedAt: Date.now(),
+        vaultSource: 'app',
+      };
+      await new Promise((res) => chrome.storage.local.set(patch, res));
+      return { ok: true, action: 'refreshed' };
     }
     return { ok: true, action: 'unchanged' };
   }
-  if (hasKey || cur.engineChosen) return { ok: true, hydrated: false };
+  const configured = HOSTED_ONLY ? curIsGrant : (!!curKey || !!cur.engineChosen);
+  if (configured) return { ok: true, hydrated: false };
   const snap = await pullVaultSnapshotWithRetry();
   if (!snap || snap.empty || !snap.nonSecret || !snap.nonSecret.provider) return { ok: true, hydrated: false };
   const apiKey = String((snap.secret && snap.secret.apiKey) || '').trim();
-  const isGrant = /^bmg_/i.test(apiKey);
+  const isGrant = isGrantTok(apiKey);
+  if (HOSTED_ONLY && !isGrant) return { ok: true, hydrated: false };
   const provider = isGrant ? 'grant' : String(snap.nonSecret.provider).trim();
   if (!provider || (provider !== 'google' && !apiKey)) return { ok: true, hydrated: false };
   const patch = {

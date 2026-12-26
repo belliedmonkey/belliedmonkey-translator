@@ -341,16 +341,25 @@ function Onboard() {
 
   // ── boot ────────────────────────────────────────────────────────────────────
   useEffect(() => {
-    SettingsStore.init(ONBOARD_KEYS);
     const id = setTimeout(() => setInitTimedOut(true), 3000);
-    // BEL-440：Safari 引导页打开时若本地未配，静默向宿主 App 拉取 MTVault 快照，避免二次登录/重填 key。
-    VaultPull.hydrate({
-      writeSettings: async (patch) => {
-        await writePatch(patch);
-        setEpoch((n) => n + 1);
-        return true;
-      },
-    }).catch(() => {});
+    (async () => {
+      await SettingsStore.init(ONBOARD_KEYS);
+      if (Registry.hostedOnly() && typeof EngineState !== 'undefined' && EngineState.hostedSanitizePatch) {
+        const clean = EngineState.hostedSanitizePatch(readSnapshot(ONBOARD_KEYS), {
+          ttsEngines: Registry.ttsEngines(),
+          sttEngines: Registry.sttEngines(),
+        });
+        if (Object.keys(clean).length) await SettingsStore.setMany(clean);
+      }
+      // BEL-440：Safari 引导页打开时若本地未配，静默向宿主 App 拉取 MTVault 快照，避免二次登录/重填 key。
+      await VaultPull.hydrate({
+        writeSettings: async (patch) => {
+          await writePatch(patch);
+          setEpoch((n) => n + 1);
+          return true;
+        },
+      });
+    })().catch(() => {});
     return () => clearTimeout(id);
   }, []);
   // 原版 applyI18n 只在启动跑一次 —— 引导页开着时 uiLang 不会变（这页没人改它）。
@@ -396,9 +405,14 @@ function Onboard() {
   const hostedOnly = Registry.hostedOnly();
   const bootSnap = useRef(null);
   if (ready && bootSnap.current === null) bootSnap.current = readSnapshot(ONBOARD_KEYS);
+  const bootGrantReady = hostedOnly
+    ? (typeof EngineState !== 'undefined' && EngineState.isGrantToken
+      ? EngineState.isGrantToken(bootSnap.current && bootSnap.current.apiKey)
+      : /^bmg_/i.test(String((bootSnap.current && bootSnap.current.apiKey) || '').trim()))
+    : !!String((bootSnap.current && bootSnap.current.grantTail) || '').trim();
   const forkOpen = (hostedOnly || forkPick !== 'key')
     && LearnGrant.enabled()
-    && !String((bootSnap.current && bootSnap.current.grantTail) || '').trim();
+    && !bootGrantReady;
   const fork = step === 'engine' && forkOpen;
   const waiting = fork && forkPick === 'grant';
 
@@ -407,16 +421,21 @@ function Onboard() {
   // 不存在了，manual 只剩用户选的 tab 一个来源。
   const manual = manualMode;
 
-  // grantTail 到账：领取在设置页发生，但人不必自己走回来。只认**从空变非空**
-  // （onChanged 也会因为别的写入触发；首帧的初始读不算「变化」）。
-  const prevTail = useRef(undefined);
+  // grant 到账：领取在设置页发生，但人不必自己走回来。只认**从空/未就绪变就绪**
+  // （hostedOnly 下看 apiKey 是否为 bmg_，避免旧 ttsApiKey 留下的 grantTail 阻塞或误判）。
+  const liveGrantReady = hostedOnly
+    ? (typeof EngineState !== 'undefined' && EngineState.isGrantToken
+      ? EngineState.isGrantToken(s.apiKey)
+      : /^bmg_/i.test(String(s.apiKey || '').trim()))
+    : !!s.grantTail;
+  const prevGrantReady = useRef(undefined);
   useEffect(() => {
-    const prev = prevTail.current;
-    prevTail.current = s.grantTail;
-    if (prev === undefined || prev || !s.grantTail) return;
+    const prev = prevGrantReady.current;
+    prevGrantReady.current = liveGrantReady;
+    if (prev === undefined || prev || !liveGrantReady) return;
     if (forkPick !== 'grant' || forkLanded) return;
     setForkLanded(true);
-  }, [s.grantTail, forkPick, forkLanded]);
+  }, [liveGrantReady, forkPick, forkLanded]);
   // 到账后的自动前进：让人看见「到账」再走，否则屏幕闪一下就换了，没人知道
   // 刚才发生了什么。1500ms 内用户已手动走掉（屏变了）就不再代点。
   useEffect(() => {

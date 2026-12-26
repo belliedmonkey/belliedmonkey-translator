@@ -63,6 +63,7 @@ Each feature file starts with an H1 title and one paragraph describing user-visi
 - [macOS Quick Translate & Screenshot OCR](./macos-quick-ocr.md) — macOS floating `NSPanel` (`#quick-root`, Matrix Row 10), `#sec-quick` settings, global hotkeys (`⌃⌥T` / `⌃⌥S`), non-destructive 16 MiB clipboard snapshot, Vision/cloud OCR, and `#quick` boot hygiene (0 IDB / 0 silent catalog fetches).
 - [App Podcast Mode, iOS Live Activity & System Translation](./podcast-live-activity.md) — App Podcast Mode (`#app-drive`, read-only player, zero-duplicate preload cache, paused-only `#app-drive-explain`), iOS Dynamic Island Live Activity (`MTPodcastActivity`), and Matrix Row 9 iOS System Default Translation Extension (`#sec-systrans` / `TranslateExt`).
 - [Web Media ASR & Learning Sync / Backup / Wipe](./web-asr-and-sync.md) — Extension Popup Tier-A ASR 5-state offer (`#asr-section`, `3-A` `blob:`/`manifest` pre-gate, `#asr-app-row`), multi-device learning sync (50MB quota progress-only sync), `.mtlearn` backup export/import, cache clear, and readback-verified full device wipe (`CorpusDataSection`).
+- [Safari / App Store Hosted-Only Upgrade & Credential Isolation](./safari-hosted-upgrade.md) — legacy BYOK-to-hosted-only (`dist-appstore/` / `dist-china-appstore/`) storage convergence, zero-leak bidirectional relay guards, `#grant` auto-claim recovery, and webpage bilingual translation verification (`BEL-559`).
 
 ## Additional User-Facing Surfaces (Not Yet Mapped to Standalone Feature Recipes)
 
