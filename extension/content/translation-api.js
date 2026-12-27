@@ -516,18 +516,23 @@ Rules:
       msg = raw.replace(/<[^>]*>/g, ' ');
     }
     msg = String(msg || '').replace(/\s+/g, ' ').trim();
-    // BEL-571: scrub query-string tokens, Bearer headers, and vendor/grant keys
-    // so raw credentials never surface in diagnostics or UI error banners.
-    if (typeof UpstreamCooldown !== 'undefined' && UpstreamCooldown && typeof UpstreamCooldown.sanitizeUpstreamError === 'function') {
-      msg = UpstreamCooldown.sanitizeUpstreamError(msg, { stripUrls: false });
-    } else {
-      msg = msg
-        .replace(/(https?:\/\/[^\s"'<>?]+)\?[^\s"'<>]+/gi, '$1?[redacted]')
-        .replace(/([?&](?:key|api_key|apikey|token|access_token|secret)=)[^&\s"'<>]+/gi, '$1[redacted]')
-        .replace(/\bBearer\s+[A-Za-z0-9._~+/-]+=*/gi, 'Bearer [redacted]')
-        .replace(/\b(?:sk-or-v1-|sk-proj-|sk-|bmg_|AIza)[A-Za-z0-9._-]{4,}/g, '[redacted-key]');
-    }
     return msg.length > SERVER_MSG_MAX ? msg.slice(0, SERVER_MSG_MAX) + '…' : msg;
+  }
+
+  // BEL-571: scrub query-string tokens, Bearer headers, and vendor/grant keys
+  // for user-facing/diagnostic logging without breaking BEL-284 raw serverSays().
+  function sanitizeError(raw, opts) {
+    if (typeof UpstreamCooldown !== 'undefined' && UpstreamCooldown && typeof UpstreamCooldown.sanitizeUpstreamError === 'function') {
+      return UpstreamCooldown.sanitizeUpstreamError(raw, opts);
+    }
+    const stripUrls = !opts || opts.stripUrls !== false;
+    let out = String(raw == null ? '' : raw);
+    if (stripUrls) out = out.replace(/https?:\/\/[^\s"'<>]+/gi, '[url]');
+    else out = out.replace(/(https?:\/\/[^\s"'<>?]+)\?[^\s"'<>]+/gi, '$1?[redacted]');
+    return out
+      .replace(/([?&](?:key|api_key|apikey|token|access_token|secret)=)[^&\s"'<>]+/gi, '$1[redacted]')
+      .replace(/\bBearer\s+[A-Za-z0-9._~+/-]+=*/gi, 'Bearer [redacted]')
+      .replace(/\b(?:sk-or-v1-|sk-proj-|sk-|bmg_|AIza)[A-Za-z0-9._-]{4,}/g, '[redacted-key]');
   }
 
   function isOutputTruncated(d) {
@@ -1022,5 +1027,5 @@ Rules:
     });
   }
 
-  return { translate, ocr, listenPass, detectLanguage, parseLangCode, DETECT_SYSTEM, defaultProvider, resolveProvider, needsKey, serverSays, sentRealKey, LANG_NAMES, OCR_SYSTEM };
+  return { translate, ocr, listenPass, detectLanguage, parseLangCode, DETECT_SYSTEM, defaultProvider, resolveProvider, needsKey, serverSays, sanitizeError, sentRealKey, LANG_NAMES, OCR_SYSTEM };
 })();

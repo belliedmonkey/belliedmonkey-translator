@@ -135,7 +135,7 @@ describe('BEL-572: Zero-cash deterministic fake-provider statechart suite', () =
     eq(duck.targetVolume(now + 101), 1.0);
   });
 
-  test('Scenario 4: Zero-key error sanitization across UpstreamCooldown & TranslationAPI.serverSays', () => {
+  test('Scenario 4: Zero-key error sanitization across UpstreamCooldown & TranslationAPI.sanitizeError', () => {
     const apiCode = fs.readFileSync(path.join(ROOT, 'extension', 'content', 'translation-api.js'), 'utf8');
     const ctx = {
       console, Date, Math, Map, Set, WeakMap, Promise, Error, URL, setTimeout, clearTimeout,
@@ -150,10 +150,11 @@ describe('BEL-572: Zero-cash deterministic fake-provider statechart suite', () =
         message: 'Upstream https://gateway.example/v1/chat?api_key=AIzaSySecretBEL572Key rejected Bearer sk-or-v1-deadbeef12345678 and bmg_secret_token_99',
       },
     });
-    const out = ctx.TranslationAPI.serverSays(secretPayload);
-    ok(!out.includes('AIzaSySecretBEL572Key'), 'AIza key leaked in serverSays: ' + out);
-    ok(!out.includes('sk-or-v1-deadbeef'), 'sk key leaked in serverSays: ' + out);
-    ok(!out.includes('bmg_secret_token_99'), 'bmg token leaked in serverSays: ' + out);
+    const rawMsg = ctx.TranslationAPI.serverSays(secretPayload);
+    const out = ctx.TranslationAPI.sanitizeError(rawMsg, { stripUrls: false });
+    ok(!out.includes('AIzaSySecretBEL572Key'), 'AIza key leaked in sanitizeError: ' + out);
+    ok(!out.includes('sk-or-v1-deadbeef'), 'sk key leaked in sanitizeError: ' + out);
+    ok(!out.includes('bmg_secret_token_99'), 'bmg token leaked in sanitizeError: ' + out);
     ok(out.includes('[redacted'), 'redaction marker present: ' + out);
   });
 
