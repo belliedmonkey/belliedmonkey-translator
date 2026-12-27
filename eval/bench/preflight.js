@@ -21,6 +21,7 @@ const fs = require('fs');
 const path = require('path');
 const { performance } = require('perf_hooks');
 const { checkTextHygiene } = require('./validate.js');
+const { validateDeploymentTuple, evaluateThermalReadiness } = require('./lib/pipette-thermal-tuple.js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -80,6 +81,8 @@ const ALLOWED_SPEC_KEYS = new Set([
   'pricingWindow',
   'overrides',
   'dryRun',
+  'deploymentTuple',
+  'thermalReadiness',
 ]);
 
 const ALLOWED_OVERRIDE_KEYS = new Set([
@@ -359,6 +362,24 @@ function validateRunSpec(spec, opts = {}) {
 
   if (spec.overrides !== undefined) {
     validateOverrides(spec.overrides, errors);
+  }
+
+  if (spec.deploymentTuple !== undefined) {
+    const dtRes = validateDeploymentTuple(spec.deploymentTuple);
+    if (!dtRes.valid) {
+      for (const e of dtRes.errors) errors.push(e);
+    }
+  }
+
+  if (spec.thermalReadiness !== undefined) {
+    if (!isPlainObject(spec.thermalReadiness)) {
+      errors.push('thermalReadiness must be a plain JSON object');
+    } else {
+      const trRes = evaluateThermalReadiness(spec.thermalReadiness);
+      if (!trRes.gatePassed) {
+        errors.push(`thermalReadiness gate failed: ${trRes.pollutionReason}`);
+      }
+    }
   }
 
   const elapsedMs = Math.round((performance.now() - t0) * 1000) / 1000;

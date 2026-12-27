@@ -79,6 +79,8 @@
 | [nano-edge-tts-standalone v2.4（drmhse，3.27M 英文 ONNX）](nano-edge-tts-v24.md) | TTS · 英文高自然度可选包（BEL-551） | 设备本机（ORT `1.28.2` 分块 `64–73 MiB`） | Apache-2.0（**禁带 `espeak-*.tsv.gz`**，改接 `uccharan`） | `candidate` | 2026-12-25 |
 | [erogol Small CPU TTS 47 榜参考锚点（9 款，BEL-551）](tts-erogol-cpu-bench-anchors.md) | TTS · 外部纯 CPU 基准参照（`benchmark-reference-only`） | `x86_64-avx2-fma` 外部榜（不随包） | GPL-3.0 / PolyForm-NC / CC-BY-NC / Apache-2.0（分列） | `rejected` | 2026-12-25 |
 | [Telegram TinyASR（INT4-g64 75 语 ASR）& `tinylid`（3.88 MiB / 78 语 LID · BEL-561）](telegram-tinyasr.md) | ASR（非 Cohere 语种选装备选）+ LID（78 语，不替 ECAPA） | 原生 App 本机纯 CPU（`libtinyasr.a` `30–38 MiB`/包，禁进扩展 WASM） | GPL-3.0-or-later（`TelegramMessenger` §7 版权主体待澄清 + `YODAS v3` `CC BY 3.0` 署名） | `parked` | 2026-12-27 |
+| [Liquid AI LFM3 端侧模型族（`LFM3-1.7B` / `LFM3-Audio-2B` / `LFM3-VL-2B` · BEL-576）](liquid-lfm3.md) | 端侧离线 MT / `L1.2` / 多语 ASR / `D2a` 20 图 OCR（仅 `VL-2B` 留作非 GPL 桌面备选观察） | Apple Silicon Mac 本机 Metal（`llama.cpp 1.2.0`，禁进扩展 WASM 与 GPL-3.0 仓） | `LFM Open License v1.0`（`<$10M` 年营收门槛，不兼容公仓 GPL-3.0） | `parked` | 2026-12-28 |
+| [Liquid AI `d1-omni-600M` & `d1-Omni-2B`（零输出单次前向裁判 · BEL-576）](liquid-d1.md) | 本地 `$0` 离线评测裁判（`eval/` Pairwise 预筛观察，不替 Layer-1） | 研发机 Apple Silicon Mac Metal（`/v1/systemone`，绝不入客户端） | `LFM Open License v1.0`（仅限内部离线研发，禁随包分发） | `parked` | 2026-12-28 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 
