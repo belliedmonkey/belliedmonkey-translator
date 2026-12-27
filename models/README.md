@@ -78,6 +78,7 @@
 | [Darian Clear（AustinAWay，756K MIT 纯 C++17 / 0.91 MiB WASM）](darian-clear-tts.md) | TTS · 英文超微流式（扩展不引模型·仅留 App 极低内存储备，BEL-551） | 原生 App（arm64 `2.13 MiB`；WASM `0.914 MiB` 仅留档不进扩展） | MIT + CMUdict（零 `espeak`、零 ORT） | `parked` | 2026-12-25 |
 | [nano-edge-tts-standalone v2.4（drmhse，3.27M 英文 ONNX）](nano-edge-tts-v24.md) | TTS · 英文高自然度可选包（BEL-551） | 设备本机（ORT `1.28.2` 分块 `64–73 MiB`） | Apache-2.0（**禁带 `espeak-*.tsv.gz`**，改接 `uccharan`） | `candidate` | 2026-12-25 |
 | [erogol Small CPU TTS 47 榜参考锚点（9 款，BEL-551）](tts-erogol-cpu-bench-anchors.md) | TTS · 外部纯 CPU 基准参照（`benchmark-reference-only`） | `x86_64-avx2-fma` 外部榜（不随包） | GPL-3.0 / PolyForm-NC / CC-BY-NC / Apache-2.0（分列） | `rejected` | 2026-12-25 |
+| [Telegram TinyASR（INT4-g64 75 语 ASR）& `tinylid`（3.88 MiB / 78 语 LID · BEL-561）](telegram-tinyasr.md) | ASR（非 Cohere 语种选装备选）+ LID（78 语，不替 ECAPA） | 原生 App 本机纯 CPU（`libtinyasr.a` `30–38 MiB`/包，禁进扩展 WASM） | GPL-3.0-or-later（`TelegramMessenger` §7 版权主体待澄清 + `YODAS v3` `CC BY 3.0` 署名） | `parked` | 2026-12-27 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 
