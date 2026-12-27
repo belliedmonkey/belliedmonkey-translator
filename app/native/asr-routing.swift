@@ -70,6 +70,18 @@ struct MTHardwareCaps: Equatable {
         return resolve(platform: plat, ramBytes: ProcessInfo.processInfo.physicalMemory, isAppleSilicon: arm)
     }
 
+    /// BEL-562：查询 Apple Silicon 性能核数（`hw.perflevel0.physicalcpu`），避免混入 E-Core 拖尾；
+    /// 实测 M2 Pro（8P+4E）ORT 1.28.2 下必须再按引擎架构上限封顶（`MTAsrRouter.recommendedOrtThreads`），
+    /// 严禁直接把全部物理核（12）甚至全部性能核（8）喂给单句 batch=1 ORT 线程池。
+    static func performanceCoreCount() -> Int {
+        var val: Int32 = 0
+        var size = MemoryLayout<Int32>.size
+        if sysctlbyname("hw.perflevel0.physicalcpu", &val, &size, nil, 0) == 0, val > 0 {
+            return Int(val)
+        }
+        return max(1, ProcessInfo.processInfo.activeProcessorCount)
+    }
+
     /// 跨桥发给 JS 的硬件与磁盘能力快照（零隐私字段，无机型序列号/UDID）。
     func toDictionary(availableDiskBytes: Int64? = nil, packDiskBytes: [String: Int64] = [:]) -> [String: Any] {
         var d: [String: Any] = [
@@ -190,6 +202,25 @@ enum MTAsrRouter {
 
         // 4) Pack B：含任意 th/ar/ru/fr/de/es/pt/it（全 12 语回放，单驻留零切包卡顿）
         return MTAsrRoutePlan(pack: .packBWhisper, engineLang: singleBase ?? "", activeBases: bases, isFastRolling: false)
+    }
+
+    /// BEL-562（M2 Pro 8P+4E 5 轮交叉实测编码）：
+    /// 为 ORT / SherpaOnnxC 推荐单句推理线程数，严格以 `hw.perflevel0.physicalcpu` 为硬上界（杜绝 E-Core 拖尾）
+    /// 并叠加架构封顶（CTC=2，桌面大包=4），规避 ORT 1.28.2 超过 4 线程时的 intra-op 屏障争抢退化。
+    static func recommendedOrtThreads(pack: MTAsrPackKind, tier: MTHardwareTier, pCores: Int = MTHardwareCaps.performanceCoreCount()) -> Int {
+        let safeP = max(1, pCores)
+        let archCap: Int
+        switch pack {
+        case .packASenseVoice:
+            archCap = 2
+        case .packBWhisper:
+            archCap = (tier == .desktopPro) ? 4 : 2
+        case .euParakeet:
+            archCap = (tier == .desktopPro) ? 4 : 2
+        case .flagshipQwen3:
+            archCap = 4
+        }
+        return min(archCap, safeP)
     }
 
     /// 将当前会话 locale 列表映射到缺失需要下载的最小 ASR 包集合（顺序固定）。
@@ -356,18 +387,48 @@ struct MTRollingDraftPolicy: Equatable {
     let minSpeechSec: Double
     let intervalSec: Double
     let maxWindowSec: Double
+    let maxBackoffIntervalSec: Double
+    let degradeThresholdSec: Double
+    let degradeConsecutive: Int
 
-    static let fast = MTRollingDraftPolicy(minSpeechSec: 0.60, intervalSec: 0.55, maxWindowSec: 8.0)
-    static let autoregressive = MTRollingDraftPolicy(minSpeechSec: 2.50, intervalSec: 1.60, maxWindowSec: 10.0)
+    init(minSpeechSec: Double,
+         intervalSec: Double,
+         maxWindowSec: Double,
+         maxBackoffIntervalSec: Double = 4.0,
+         degradeThresholdSec: Double = 1.2,
+         degradeConsecutive: Int = 2) {
+        self.minSpeechSec = minSpeechSec
+        self.intervalSec = intervalSec
+        self.maxWindowSec = maxWindowSec
+        self.maxBackoffIntervalSec = max(intervalSec, maxBackoffIntervalSec)
+        self.degradeThresholdSec = degradeThresholdSec
+        self.degradeConsecutive = max(1, degradeConsecutive)
+    }
+
+    static let fast = MTRollingDraftPolicy(minSpeechSec: 0.60, intervalSec: 0.55, maxWindowSec: 8.0, maxBackoffIntervalSec: 4.0, degradeThresholdSec: 1.2, degradeConsecutive: 2)
+    static let autoregressive = MTRollingDraftPolicy(minSpeechSec: 2.50, intervalSec: 1.60, maxWindowSec: 10.0, maxBackoffIntervalSec: 5.0, degradeThresholdSec: 3.0, degradeConsecutive: 2)
 
     static func forPack(_ pack: MTAsrPackKind) -> MTRollingDraftPolicy {
         pack.isFastRolling ? .fast : .autoregressive
     }
 
-    func shouldFire(speechSec: Double, elapsedSinceLastSec: Double, isBusy: Bool, finalPending: Bool) -> Bool {
+    /// BEL-562 自适应 2x 墙钟退避：单次草稿解码偏慢时把间隔拉大至 `2 * lastDecodeWallSec`（上限 `maxBackoffIntervalSec`），
+    /// 从结构上将草稿重解码 CPU 占空比封顶在 <= 50%。
+    func effectiveIntervalSec(lastDecodeWallSec: Double) -> Double {
+        let w = max(0.0, lastDecodeWallSec)
+        return min(maxBackoffIntervalSec, max(intervalSec, w * 2.0))
+    }
+
+    func shouldFire(speechSec: Double,
+                    elapsedSinceLastSec: Double,
+                    isBusy: Bool,
+                    finalPending: Bool,
+                    lastDecodeWallSec: Double = 0.0,
+                    consecutiveSlowCount: Int = 0) -> Bool {
         guard !isBusy && !finalPending else { return false }
+        guard consecutiveSlowCount < degradeConsecutive else { return false }
         guard speechSec >= minSpeechSec else { return false }
-        return elapsedSinceLastSec >= intervalSec
+        return elapsedSinceLastSec >= effectiveIntervalSec(lastDecodeWallSec: lastDecodeWallSec)
     }
 }
 

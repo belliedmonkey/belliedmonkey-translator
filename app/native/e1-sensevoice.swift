@@ -353,6 +353,8 @@ final class MTSelfHostedTranscriber {
     private var draftBusy = false
     private var finalPending = false
     private var lastDraftAt: Double = 0
+    private var lastDraftWallSec: Double = 0
+    private var consecutiveSlowDrafts: Int = 0
     private var segSeq: Int = 0
     private var lockedLang: String? = nil
 
@@ -488,6 +490,8 @@ final class MTSelfHostedTranscriber {
         preRoll.removeAll(keepingCapacity: false)
         draftBusy = false
         finalPending = false
+        lastDraftWallSec = 0
+        consecutiveSlowDrafts = 0
         bufLock.unlock()
 
         MTAudioBridge.shared.micSink = nil
@@ -571,7 +575,9 @@ final class MTSelfHostedTranscriber {
                 speechSec: speechSec,
                 elapsedSinceLastSec: now - lastDraftAt,
                 isBusy: draftBusy,
-                finalPending: finalPending
+                finalPending: finalPending,
+                lastDecodeWallSec: lastDraftWallSec,
+                consecutiveSlowCount: consecutiveSlowDrafts
             ) {
                 draftBusy = true
                 lastDraftAt = now
@@ -610,7 +616,17 @@ final class MTSelfHostedTranscriber {
             // 与定稿一致在尾部补 160 ms 静音，避免 CTC 在截断音节上吐出半词/复读伪影（如 Termin / terminalminal）。
             var padded = samples
             padded.append(contentsOf: repeatElement(Float(0), count: 2560))
+            let tDec0 = ProcessInfo.processInfo.systemUptime
             guard let out = self.decodeWithPlan(plan, samples: padded) else { return }
+            let wallSec = max(0.0, ProcessInfo.processInfo.systemUptime - tDec0)
+            self.bufLock.lock()
+            self.lastDraftWallSec = wallSec
+            if wallSec >= self.draftPolicy.degradeThresholdSec {
+                self.consecutiveSlowDrafts += 1
+            } else if wallSec <= self.draftPolicy.degradeThresholdSec * 0.7 {
+                self.consecutiveSlowDrafts = 0
+            }
+            self.bufLock.unlock()
 
             // 推理返回后再次检查 epoch，杜绝旧草稿覆写已定稿句子。
             self.bufLock.lock()
@@ -656,6 +672,8 @@ final class MTSelfHostedTranscriber {
             return
         }
         finalPending = true
+        lastDraftWallSec = 0
+        consecutiveSlowDrafts = 0
         segSeq += 1
         let sid = "sh-\(segSeq)"
         let plan = activePlan
