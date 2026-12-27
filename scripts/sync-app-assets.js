@@ -620,6 +620,8 @@ const BLOCKS = [
   { name: 'mt-speech-bridge', src: 'speech-bridge.swift', label: 'speech bridge' },
   // BEL-415B：端侧全 12 语语义轮次检测控制器（domain-design §2.4 Rule 11）；紧跟 speech-bridge。
   { name: 'mt-smart-turn', src: 'smart-turn.swift', label: 'smart turn 12lang eot' },
+  // BEL-569：原生 App 扬声器文本级自回声过滤（≥600ms 真打断 + ≥2/3 词重叠判回声）与 0.8s/1.5s 语义切句器。
+  { name: 'mt-echo-turn-guard', src: 'echo-turn-guard.swift', label: 'echo filter & semantic turn committer (BEL-569)' },
   // BEL-470：端侧双分支流式语音降噪（GTCRN-2x C=32 v2，607 KB MIT，OA alpha=0.75 仅喂 VAD + Smart Turn）。
   { name: 'mt-denoise-gtcrn', src: 'denoise-gtcrn.swift', label: 'denoise gtcrn dual-branch' },
   // BEL-474：端侧低音量说话人声纹分离与本机自声抑制（CAM++ v2 INT8，opt-in，易失 RAM 聚类 + 排除云备份自声纹）。
