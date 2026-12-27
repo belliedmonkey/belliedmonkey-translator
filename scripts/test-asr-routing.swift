@@ -124,6 +124,18 @@ struct AsrRoutingTests {
         check(!slowPol.shouldFire(speechSec: 2.0, elapsedSinceLastSec: 2.0, isBusy: false, finalPending: false), "Whisper 短句 <2.5s 直接等 final")
         check(slowPol.shouldFire(speechSec: 2.6, elapsedSinceLastSec: 1.7, isBusy: false, finalPending: false), "Whisper 长句 ≥2.5s 低频触发")
 
+        // 6b) BEL-562 自适应 2x 墙钟耗时退避与 P-Core 架构封顶策略
+        check(abs(fastPol.effectiveIntervalSec(lastDecodeWallSec: 0.1) - 0.55) < 1e-6, "快解码应保持 base 0.55s")
+        check(abs(fastPol.effectiveIntervalSec(lastDecodeWallSec: 0.5) - 1.0) < 1e-6, "0.5s 慢解码应拉大至 2x = 1.0s")
+        check(!fastPol.shouldFire(speechSec: 2.0, elapsedSinceLastSec: 0.8, isBusy: false, finalPending: false, lastDecodeWallSec: 0.5), "2x 退避期间应抑制提前重解码")
+        check(fastPol.shouldFire(speechSec: 2.0, elapsedSinceLastSec: 1.05, isBusy: false, finalPending: false, lastDecodeWallSec: 0.5), "满 2x 退避后应放行")
+        check(!fastPol.shouldFire(speechSec: 4.0, elapsedSinceLastSec: 5.0, isBusy: false, finalPending: false, lastDecodeWallSec: 1.5, consecutiveSlowCount: 2), "连续 2 次超载应自动降级草稿通道")
+        check(MTHardwareCaps.performanceCoreCount() >= 1, "performanceCoreCount 应 >= 1")
+        check(MTAsrRouter.recommendedOrtThreads(pack: .packASenseVoice, tier: .desktopPro, pCores: 8) == 2, "SenseVoice 8P 仍应封顶 2 线程防 ORT 争抢")
+        check(MTAsrRouter.recommendedOrtThreads(pack: .euParakeet, tier: .desktopPro, pCores: 8) == 4, "Parakeet desktopPro 应封顶 4 线程")
+        check(MTAsrRouter.recommendedOrtThreads(pack: .packBWhisper, tier: .desktopPro, pCores: 8) == 4, "Whisper desktopPro 应封顶 4 线程")
+        check(MTAsrRouter.recommendedOrtThreads(pack: .euParakeet, tier: .highSpec, pCores: 2) == 2, "2P 移动设备不得超过 P-Core 数")
+
         // 7) LocalAgreement-2 稳定前缀防抖（英文词边界 + 中文字符边界 + 抖动不倒退）
         let stab = MTRollingDraftStabilizer()
         check(stab.update("We can shi") == "We can shi", "首帧直接透出")

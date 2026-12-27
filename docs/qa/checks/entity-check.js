@@ -23,6 +23,7 @@ const MEASURES = [
   '个', '名', '位', '条', '次', '倍', '年', '月', '日', '天', '小时', '分钟', '秒',
   '米', '公里', '英寸', '英尺', '州', '种', '份', '张', '块', '页', '章', '人', '岁',
   '美元', '元', '度', '成',
+  '円', '欧元', '英镑', '日元', '港元', '台币', 'ユーロ', 'ドル', '回', '件', '本', '台',
 ];
 
 const EN_SMALL = {
@@ -356,11 +357,115 @@ function extractEnWordNumbers(text) {
   return { values, percents };
 }
 
+// Spelled-out Italian / French / German spoken numerals (BEL-562 spoken numeral zero-drop guard).
+// Consumes matched spans in descending magnitude order (millions -> compound thousands ->
+// standalone mille/tausend -> compound hundreds) so phrases like "quatre mille" never double-count.
+const IT_WORD_NUM = {
+  un: 1, uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9,
+  dieci: 10, undici: 11, dodici: 12, tredici: 13, quattordici: 14, quindici: 15, sedici: 16,
+  diciassette: 17, diciotto: 18, diciannove: 19, venti: 20, venticinque: 25, trenta: 30,
+  quaranta: 40, cinquanta: 50, sessanta: 60, settanta: 70, ottanta: 80, novanta: 90,
+  cento: 100, duecento: 200, trecento: 300, quattrocento: 400, cinquecento: 500,
+  seicento: 600, settecento: 700, ottocento: 800, novecento: 900,
+};
+const FR_WORD_NUM = {
+  un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9,
+  dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16,
+  vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, cent: 100,
+  'deux cents': 200, 'deux cent': 200, 'trois cents': 300, 'trois cent': 300,
+  'quatre cents': 400, 'quatre cent': 400, 'cinq cents': 500, 'cinq cent': 500,
+};
+const DE_WORD_NUM = {
+  ein: 1, eine: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, fuenf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9,
+  zehn: 10, elf: 11, zwölf: 12, zwoelf: 12, fünfzehn: 15, fuenfzehn: 15,
+  zwanzig: 20, dreißig: 30, dreissig: 30, vierzig: 40, fünfzig: 50, fuenfzig: 50,
+  sechzig: 60, siebzig: 70, achtzig: 80, neunzig: 90, hundert: 100,
+  zweihundert: 200, dreihundert: 300, vierhundert: 400, fünfhundert: 500, fuenfhundert: 500,
+};
+
+function extractEuWordNumbers(text) {
+  const values = [];
+  let t = String(text || '');
+
+  // 1) Millions (IT / FR / DE)
+  t = t.replace(/\b(un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|venti|cinquanta|cento)\s+milion[ei]\b/gi, (_, p) => {
+    const v = IT_WORD_NUM[p.toLowerCase()];
+    if (v != null) { values.push(String(round(v * 1e6))); return ' '; }
+    return _;
+  });
+  t = t.replace(/\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|vingt|cinquante|cent)[\s\-]+millions?\b/gi, (_, p) => {
+    const v = FR_WORD_NUM[p.toLowerCase()];
+    if (v != null) { values.push(String(round(v * 1e6))); return ' '; }
+    return _;
+  });
+  t = t.replace(/\b(eine|zwei|drei|vier|fünf|fuenf|sechs|sieben|acht|neun|zehn|zwanzig|fünfzig|hundert)\s+million(?:en)?\b/gi, (_, p) => {
+    const v = DE_WORD_NUM[p.toLowerCase()];
+    if (v != null) { values.push(String(round(v * 1e6))); return ' '; }
+    return _;
+  });
+
+  // 2) Compound thousands (IT "<prefix>mila", FR "<prefix> mille", DE "<prefix>tausend")
+  t = t.replace(
+    /\b(due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove|venti|venticinque|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta|cento|duecento|trecento|quattrocento|cinquecento|seicento|settecento|ottocento|novecento)mila\b/gi,
+    (_, p) => {
+      const v = IT_WORD_NUM[p.toLowerCase()];
+      if (v != null) { values.push(String(round(v * 1000))); return ' '; }
+      return _;
+    }
+  );
+  t = t.replace(
+    /\b(deux[\s\-]cents?|trois[\s\-]cents?|quatre[\s\-]cents?|cinq[\s\-]cents?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|cent)[\s\-]+mille\b/gi,
+    (_, p) => {
+      const key = p.toLowerCase().replace(/-/g, ' ').replace(/\s+/g, ' ');
+      const v = FR_WORD_NUM[key];
+      if (v != null) { values.push(String(round(v * 1000))); return ' '; }
+      return _;
+    }
+  );
+  t = t.replace(
+    /\b(ein|zwei|drei|vier|fünf|fuenf|sechs|sieben|acht|neun|zehn|elf|zwölf|zwoelf|fünfzehn|fuenfzehn|zwanzig|dreißig|dreissig|vierzig|fünfzig|fuenfzig|sechzig|siebzig|achtzig|neunzig|hundert|zweihundert|dreihundert|vierhundert|fünfhundert|fuenfhundert)?tausend\b/gi,
+    (_, p) => {
+      const v = p ? DE_WORD_NUM[p.toLowerCase()] : 1;
+      if (v != null) { values.push(String(round(v * 1000))); return ' '; }
+      return _;
+    }
+  );
+
+  // 3) Standalone IT/FR "mille" (= 1000)
+  t = t.replace(/\bmille\b/gi, () => {
+    values.push('1000');
+    return ' ';
+  });
+
+  // 4) Compound hundreds (IT "<prefix>cento", FR "<prefix> cent(s)", DE "<prefix>hundert")
+  t = t.replace(/\b(due|tre|quattro|cinque|sei|sette|otto|nove)cento\b/gi, (_, p) => {
+    const v = IT_WORD_NUM[p.toLowerCase()];
+    if (v != null) { values.push(String(round(v * 100))); return ' '; }
+    return _;
+  });
+  t = t.replace(/\b(deux|trois|quatre|cinq|six|sept|huit|neuf)[\s\-]+cents?\b/gi, (_, p) => {
+    const v = FR_WORD_NUM[p.toLowerCase()];
+    if (v != null) { values.push(String(round(v * 100))); return ' '; }
+    return _;
+  });
+  t = t.replace(/\b(ein|zwei|drei|vier|fünf|fuenf|sechs|sieben|acht|neun)hundert\b/gi, (_, p) => {
+    const v = DE_WORD_NUM[p.toLowerCase()];
+    if (v != null) { values.push(String(round(v * 100))); return ' '; }
+    return _;
+  });
+
+  return { text: t, values };
+}
+
 // Every numeric value the text asserts. Ratios stay whole ("3:2") because 3 and
 // 2 on their own are not numbers the translation has to repeat.
 function extractNumbers(text) {
   const out = [];
   let t = String(text == null ? '' : text);
+
+  // Fullwidth ASCII digits (０-９) and fullwidth thousands comma (，) in CJK/JA transcripts (BEL-562).
+  t = t.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFF10 + 48))
+    .replace(/(?<=\d)，(?=\d{3}\b)/g, ',');
 
   // Superscript digits and the unicode minus appear in science text.
   t = t.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (c) => '0123456789'['⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)])
@@ -438,8 +543,14 @@ function extractNumbers(text) {
     return ' ';
   });
 
-  // Plain decimals, with thousands separators.
+  // Plain decimals, with thousands separators (EN/ZH/JA commas, IT/DE dots, FR NBSP/NNBSP/space).
   t = t.replace(/(?<=\d),(?=\d{3}\b)/g, '');
+  t = t.replace(/(?<![vV.\d])(\d{1,3}(?:\.\d{3}){2,})(?![.\d])/g, (m) => m.replace(/\./g, ''));
+  t = t.replace(/(?<![vV.\d])([1-9]\d{0,2})\.000(?![.\d])/g, '$1000');
+  t = t.replace(/(?<![vV.\d])([1-9]\d{0,2})\.(\d{3})(?=\s*(?:€|EUR\b|euros?\b|Euro\b|CHF\b|Franken\b|Dollar\b|USD\b|Personen\b|persone\b))/g, '$1$2');
+  t = t.replace(/(?<![.\d])([1-9]\d{0,2})((?:[\u00A0\u202F]\d{3})+)(?![.\d])/g, (m) => m.replace(/[\u00A0\u202F]/g, ''));
+  t = t.replace(/(?<![.\d])([1-9]\d{0,2})((?: 000)+)(?![.\d])/g, (m) => m.replace(/ /g, ''));
+  t = t.replace(/(?<![.\d])([1-9]\d{0,2}) (\d{3})(?=\s*(?:€|EUR\b|euros?\b|francs?\b|dollars?\b|USD\b|personnes?\b))/gi, '$1$2');
 
   // Percentages (BEL-540): normalize Arabic, English, and Chinese percentage forms
   // to "<value>%" so "50%" <-> "百分之五十" <-> "50 percent" <-> "fifty percent" match,
@@ -500,6 +611,17 @@ function extractNumbers(text) {
   const magRes = extractCnMagnitudes(t);
   t = magRes.text;
   for (const v of magRes.values) scaled.push(v);
+
+  // Bare Japanese currency magnitudes ("百円"=100, "千円"=1000, "万円"=10000).
+  t = t.replace(/(?<![零〇一二两三四五六七八九十百千万亿\d])(百|千|万)\s*円/g, (_, u) => {
+    scaled.push(String(CN_UNIT[u]));
+    return ' 円';
+  });
+
+  // Spelled-out Italian / French / German spoken numerals (BEL-562).
+  const euWords = extractEuWordNumbers(t);
+  t = euWords.text;
+  for (const v of euWords.values) scaled.push(v);
 
   for (const m of t.matchAll(/\d+(?:\.\d+)?/g)) out.push(m[0]);
 
@@ -564,9 +686,65 @@ function hasToken(haystack, needle) {
   return String(haystack).includes(n);
 }
 
+function isExactPowerOf10(ratio) {
+  if (!Number.isFinite(ratio) || ratio < 10 - 1e-9) return 0;
+  for (const p of [10, 100, 1000, 10000, 1e5, 1e6]) {
+    if (Math.abs(ratio - p) / p < 1e-9) return p;
+  }
+  return 0;
+}
+
+// Detect factor-of-10 spoken numeral zero-drop / zero-inflation (e.g. 4,000 -> 400, 20,000 -> 2,000).
+function detectNumeralZeroDrop(source, target) {
+  const srcNums = extractNumbers(source);
+  const tgtNums = extractNumbers(target);
+  const srcSet = new Set(srcNums);
+  const tgtSet = new Set(tgtNums);
+  const missingNumbers = srcNums.filter((n) => !tgtSet.has(n));
+  const plainNum = (x) => (/^\d+(?:\.\d+)?$/.test(x) ? Number(x) : null);
+  const tgtPlain = tgtNums.map((s) => ({ raw: s, val: plainNum(s) })).filter((x) => x.val != null && x.val > 0);
+  const drops = [];
+
+  for (const rawExpected of missingNumbers) {
+    const expVal = plainNum(rawExpected);
+    if (expVal == null || expVal <= 0) continue;
+    for (const obs of tgtPlain) {
+      if (srcSet.has(obs.raw)) continue;
+      const downFactor = isExactPowerOf10(expVal / obs.val);
+      if (downFactor > 0) {
+        drops.push({
+          expected: rawExpected,
+          observed: obs.raw,
+          factor: downFactor,
+          direction: 'zero_dropped',
+        });
+        break;
+      }
+      const upFactor = isExactPowerOf10(obs.val / expVal);
+      if (upFactor > 0) {
+        drops.push({
+          expected: rawExpected,
+          observed: obs.raw,
+          factor: upFactor,
+          direction: 'zero_inflated',
+        });
+        break;
+      }
+    }
+  }
+
+  return {
+    hasZeroDrop: drops.length > 0,
+    drops,
+    missingNumbers,
+    sourceNumbers: srcNums,
+    targetNumbers: tgtNums,
+  };
+}
+
 /**
  * @param {{source:string, translation:string, targetLang?:string, glossary?:Array<string|{term:string,accept?:string[]}>}} pair
- * @returns {{status:'ok'|'warn'|'fail', missingNumbers:string[], missingTerms:string[], infoNames:string[], checked:{numbers:number, terms:number}}}
+ * @returns {{status:'ok'|'warn'|'fail', missingNumbers:string[], zeroDrops:Array<{expected:string,observed:string,factor:number,direction:string}>, missingTerms:string[], infoNames:string[], checked:{numbers:number, terms:number}}}
  */
 function checkPair(pair) {
   const source = pair.source || '';
@@ -650,13 +828,16 @@ function checkPair(pair) {
   if (fabricated.length && status === 'ok') {
     // do not change status here; surfaced separately below
   }
+  const zeroDropCheck = missingNumbers.length ? detectNumeralZeroDrop(source, translation) : { drops: [] };
+
   return {
     status: status === 'ok' && fabricated.length ? 'warn' : status,
     missingNumbers,
+    zeroDrops: zeroDropCheck.drops,
     missingTerms: missingTerms.concat(fabricated.length ? ['unexplained-latin:' + [...new Set(fabricated)].join(',')] : []),
     infoNames,
     checked: { numbers: srcNums.length, terms: checkedTerms },
   };
 }
 
-module.exports = { checkPair, extractNumbers, extractLatinTokens, extractProperish, cnNumber };
+module.exports = { checkPair, extractNumbers, extractLatinTokens, extractProperish, cnNumber, detectNumeralZeroDrop };
