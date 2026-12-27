@@ -636,7 +636,8 @@ final class MTSelfHostedTranscriber {
 
             let resolvedBase = self.resolveBaseLang(locked: locked, plan: plan, engineLang: out.lang)
             let cleaned = MTAsrRouter.cleanCjkSpaces(out.text, lang: resolvedBase)
-            let sanitized = self.sanitize(cleaned)
+            let deduped = MTRepetitionLoopGuard.sanitizeRepeatedText(cleaned, lang: resolvedBase).text
+            let sanitized = self.sanitize(deduped)
             guard !sanitized.isEmpty else { return }
 
             let stableText = self.stabilizer.update(sanitized)
@@ -703,7 +704,8 @@ final class MTSelfHostedTranscriber {
             guard let out = self.decodeWithPlan(plan, samples: padded) else { return }
             let resolvedBase = self.resolveBaseLang(locked: locked, plan: plan, engineLang: out.lang)
             let cleaned = MTAsrRouter.cleanCjkSpaces(out.text, lang: resolvedBase)
-            let text = self.sanitize(cleaned)
+            let deduped = MTRepetitionLoopGuard.sanitizeRepeatedText(cleaned, lang: resolvedBase).text
+            let text = self.sanitize(deduped)
             guard !text.isEmpty else { return }
 
             let loc = self.localeFor(resolvedBase)

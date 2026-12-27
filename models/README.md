@@ -79,6 +79,9 @@
 | [nano-edge-tts-standalone v2.4（drmhse，3.27M 英文 ONNX）](nano-edge-tts-v24.md) | TTS · 英文高自然度可选包（BEL-551） | 设备本机（ORT `1.28.2` 分块 `64–73 MiB`） | Apache-2.0（**禁带 `espeak-*.tsv.gz`**，改接 `uccharan`） | `candidate` | 2026-12-25 |
 | [erogol Small CPU TTS 47 榜参考锚点（9 款，BEL-551）](tts-erogol-cpu-bench-anchors.md) | TTS · 外部纯 CPU 基准参照（`benchmark-reference-only`） | `x86_64-avx2-fma` 外部榜（不随包） | GPL-3.0 / PolyForm-NC / CC-BY-NC / Apache-2.0（分列） | `rejected` | 2026-12-25 |
 | [Telegram TinyASR（INT4-g64 75 语 ASR）& `tinylid`（3.88 MiB / 78 语 LID · BEL-561）](telegram-tinyasr.md) | ASR（非 Cohere 语种选装备选）+ LID（78 语，不替 ECAPA） | 原生 App 本机纯 CPU（`libtinyasr.a` `30–38 MiB`/包，禁进扩展 WASM） | GPL-3.0-or-later（`TelegramMessenger` §7 版权主体待澄清 + `YODAS v3` `CC BY 3.0` 署名） | `parked` | 2026-12-27 |
+| [VibeVoice ASR BitNet（1.58-bit `VibeASR.cpp` · BEL-574 / BEL-575）](vibevoice-asr-bitnet.md) | ASR · 离线批处理（`<4 min` 上限，非流式） | 桌面纯 CPU（`1.58 GB`；5m 66 GB RSS 失控，禁进移动/扩展） | MIT | `rejected` | 2026-12-27 |
+| [VibeVoice ASR Streaming（1.5B / 7B GPU 流式多说话人 · BEL-574）](vibevoice-asr-streaming.md) | ASR · 多说话人流式（10 语，8m 上限） | 自托管 GPU / `vLLM`（`3.5 s` 首包，不可端侧跑） | MIT | `parked` | 2026-12-27 |
+| [VibeVoice Realtime 0.5B（MIT GPU 英文流式 TTS · BEL-574）](vibevoice-realtime-0.5b.md) | TTS · 英文单语流式（无中文） | GPU（`0.5B`、`200–300 ms` TTFA，弱于纯 CPU `Pokka Mini 1.0.5`） | MIT | `rejected` | 2026-12-27 |
 
 ## 每条必须有的字段（`test/models-index.test.js` 会拦）
 

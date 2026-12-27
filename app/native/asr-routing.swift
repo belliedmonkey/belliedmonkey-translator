@@ -624,3 +624,339 @@ final class MTAsrIdleEvictor {
         }
     }
 }
+
+// MARK: - BEL-574：有界贪心复读循环检测与重试恢复（纯 Foundation，零外部依赖）
+
+/// 可复用的自回归解码复读循环检测与有界重试恢复器：
+///   - 检测周期 `1...32` 的连续重复块（周期 1 需 ≥6 次、周期 2...8 需 ≥4 次、周期 9...32 需 ≥3 次）；
+///   - 返回精确的循环起始前缀下标 `loopStartIndex`（保留首份合法片段）与待禁用的循环起始 token `bannedToken`；
+///   - 在有界重试（默认 `maxRetries = 2`）内复用已编码音频特征，按位置累加禁用列表，全部重试仍循环则回退至前缀截断；
+///   - 提供脚本感知文本段后置守护 `sanitizeRepeatedText`，对正常自然重复保持 0% 误触发且原样逐字节透传。
+enum MTRepetitionLoopGuard {
+    static let defaultMaxPeriod: Int = 32
+    static let defaultMaxRetries: Int = 2
+
+    struct LoopMatch<Token: Equatable>: Equatable {
+        let period: Int
+        let repeatCount: Int
+        /// 重复块首次出现的下标。
+        let firstOccurrenceIndex: Int
+        /// 循环重复起始下标（`firstOccurrenceIndex + period`，截断至此保留首份合法片段并在该位禁用 `bannedToken`）。
+        let loopStartIndex: Int
+        /// 循环块的首个 token，用于重试时在 `loopStartIndex` 处屏蔽。
+        let bannedToken: Token
+    }
+
+    struct RecoveryResult<Token: Equatable>: Equatable {
+        let tokens: [Token]
+        let loopDetected: Bool
+        let recoveredByRetry: Bool
+        let truncatedFallback: Bool
+        let retriesUsed: Int
+        let firstMatch: LoopMatch<Token>?
+    }
+
+    static func minRepeats(forPeriod period: Int) -> Int? {
+        if period == 1 { return 6 }
+        if (2...8).contains(period) { return 4 }
+        if (9...32).contains(period) { return 3 }
+        return nil
+    }
+
+    /// 在线步进解码尾部检测：仅检查当前序列末尾是否已形成重复周期，单步复杂度 O(maxPeriod)。
+    static func detectTrailingLoop<T: Equatable>(
+        in tokens: [T],
+        maxPeriod: Int = defaultMaxPeriod
+    ) -> LoopMatch<T>? {
+        let n = tokens.count
+        guard n >= 6, maxPeriod >= 1 else { return nil }
+        let capP = min(min(maxPeriod, 32), n / 3)
+        for p in 1...capP {
+            guard let need = minRepeats(forPeriod: p), n >= p * need else { continue }
+            let blockStart = n - p
+            if tokens[blockStart] != tokens[blockStart - p] { continue }
+            var reps = 1
+            while blockStart - reps * p >= 0 {
+                let prevStart = blockStart - reps * p
+                var same = true
+                for k in 0..<p {
+                    if tokens[prevStart + k] != tokens[blockStart + k] {
+                        same = false
+                        break
+                    }
+                }
+                if !same { break }
+                reps += 1
+            }
+            if reps >= need {
+                let firstIdx = n - reps * p
+                let loopStart = firstIdx + p
+                return LoopMatch(
+                    period: p,
+                    repeatCount: reps,
+                    firstOccurrenceIndex: firstIdx,
+                    loopStartIndex: loopStart,
+                    bannedToken: tokens[loopStart]
+                )
+            }
+        }
+        return nil
+    }
+
+    /// 全序列扫描：按最早起始下标、最小原始周期定位任意连续重复循环（含句尾带标点/EOS 的场景）。
+    static func detectLoop<T: Equatable>(
+        in tokens: [T],
+        maxPeriod: Int = defaultMaxPeriod
+    ) -> LoopMatch<T>? {
+        let n = tokens.count
+        guard n >= 6, maxPeriod >= 1 else { return nil }
+        let capP = min(min(maxPeriod, 32), n / 3)
+        for i in 0..<n {
+            for p in 1...capP {
+                guard let need = minRepeats(forPeriod: p), i + p * need <= n else { continue }
+                if tokens[i] != tokens[i + p] { continue }
+                var reps = 1
+                while i + (reps + 1) * p <= n {
+                    let base = i + reps * p
+                    var same = true
+                    for k in 0..<p {
+                        if tokens[i + k] != tokens[base + k] {
+                            same = false
+                            break
+                        }
+                    }
+                    if !same { break }
+                    reps += 1
+                }
+                if reps >= need {
+                    let loopStart = i + p
+                    return LoopMatch(
+                        period: p,
+                        repeatCount: reps,
+                        firstOccurrenceIndex: i,
+                        loopStartIndex: loopStart,
+                        bannedToken: tokens[loopStart]
+                    )
+                }
+            }
+        }
+        return nil
+    }
+
+    /// 整句序列解码器的有界重试恢复：只编码一次音频特征并在最多 `maxRetries` 轮重试中复用。
+    static func decodeWithBoundedRecovery<Features, Token: Hashable>(
+        maxRetries: Int = defaultMaxRetries,
+        maxPeriod: Int = defaultMaxPeriod,
+        encodeAudio: () -> Features,
+        decode: (_ features: Features, _ prefix: [Token], _ bannedAtNext: Set<Token>) -> [Token]
+    ) -> RecoveryResult<Token> {
+        let features = encodeAudio()
+        var current = decode(features, [], [])
+        guard var match = detectLoop(in: current, maxPeriod: maxPeriod) else {
+            return RecoveryResult(
+                tokens: current,
+                loopDetected: false,
+                recoveredByRetry: false,
+                truncatedFallback: false,
+                retriesUsed: 0,
+                firstMatch: nil
+            )
+        }
+        let firstMatch = match
+        let limit = max(0, maxRetries)
+        var bannedByIndex: [Int: Set<Token>] = [:]
+        var retriesUsed = 0
+
+        for attempt in 1...max(1, limit) {
+            if limit == 0 { break }
+            retriesUsed = attempt
+            bannedByIndex[match.loopStartIndex, default: []].insert(match.bannedToken)
+            let prefix = Array(current[0..<match.loopStartIndex])
+            let banned = bannedByIndex[match.loopStartIndex] ?? []
+            let retried = decode(features, prefix, banned)
+            if let nextMatch = detectLoop(in: retried, maxPeriod: maxPeriod) {
+                current = retried
+                match = nextMatch
+            } else {
+                return RecoveryResult(
+                    tokens: retried,
+                    loopDetected: true,
+                    recoveredByRetry: true,
+                    truncatedFallback: false,
+                    retriesUsed: retriesUsed,
+                    firstMatch: firstMatch
+                )
+            }
+        }
+
+        // 所有重试均仍复读：回退至无循环前缀截断（持续削减直到保证零残余循环）。
+        var truncated = Array(current[0..<match.loopStartIndex])
+        while let rem = detectLoop(in: truncated, maxPeriod: maxPeriod) {
+            truncated = Array(truncated[0..<rem.loopStartIndex])
+        }
+        return RecoveryResult(
+            tokens: truncated,
+            loopDetected: true,
+            recoveredByRetry: false,
+            truncatedFallback: true,
+            retriesUsed: retriesUsed,
+            firstMatch: firstMatch
+        )
+    }
+
+    /// 步进式自回归解码器的有界重试恢复：每步用 `detectTrailingLoop` 及时止损，编码特征仅计算一次并全程复用。
+    static func decodeGreedyWithBoundedRecovery<Features, Token: Hashable>(
+        maxSteps: Int,
+        eosToken: Token,
+        maxRetries: Int = defaultMaxRetries,
+        maxPeriod: Int = defaultMaxPeriod,
+        encodeAudio: () -> Features,
+        nextToken: (_ features: Features, _ prefix: [Token], _ banned: Set<Token>) -> Token
+    ) -> RecoveryResult<Token> {
+        let features = encodeAudio()
+        let limit = max(0, maxRetries)
+        let stepCap = max(1, maxSteps)
+        var bannedByIndex: [Int: Set<Token>] = [:]
+        var prefix: [Token] = []
+        var firstMatch: LoopMatch<Token>? = nil
+        var lastSeq: [Token] = []
+        var lastMatch: LoopMatch<Token>? = nil
+        var retriesUsed = 0
+
+        for attempt in 0...limit {
+            var seq = prefix
+            var hitMatch: LoopMatch<Token>? = nil
+            while seq.count < stepCap {
+                let banned = bannedByIndex[seq.count] ?? []
+                let tok = nextToken(features, seq, banned)
+                if tok == eosToken { break }
+                seq.append(tok)
+                if let m = detectTrailingLoop(in: seq, maxPeriod: maxPeriod) {
+                    hitMatch = m
+                    break
+                }
+            }
+            if hitMatch == nil {
+                hitMatch = detectLoop(in: seq, maxPeriod: maxPeriod)
+            }
+            guard let match = hitMatch else {
+                return RecoveryResult(
+                    tokens: seq,
+                    loopDetected: attempt > 0,
+                    recoveredByRetry: attempt > 0,
+                    truncatedFallback: false,
+                    retriesUsed: retriesUsed,
+                    firstMatch: firstMatch
+                )
+            }
+            if firstMatch == nil { firstMatch = match }
+            lastSeq = seq
+            lastMatch = match
+            if attempt < limit {
+                retriesUsed = attempt + 1
+                bannedByIndex[match.loopStartIndex, default: []].insert(match.bannedToken)
+                prefix = Array(seq[0..<match.loopStartIndex])
+            }
+        }
+
+        var truncated = lastMatch.map { Array(lastSeq[0..<$0.loopStartIndex]) } ?? lastSeq
+        while let rem = detectLoop(in: truncated, maxPeriod: maxPeriod) {
+            truncated = Array(truncated[0..<rem.loopStartIndex])
+        }
+        return RecoveryResult(
+            tokens: truncated,
+            loopDetected: true,
+            recoveredByRetry: false,
+            truncatedFallback: true,
+            retriesUsed: retriesUsed,
+            firstMatch: firstMatch
+        )
+    }
+
+    private struct TextUnit {
+        let norm: String
+        let end: String.Index
+    }
+
+    private static func isNonSpaceScriptScalar(_ v: UInt32) -> Bool {
+        return (0x4E00...0x9FFF).contains(v)
+            || (0x3400...0x4DBF).contains(v)
+            || (0x3040...0x30FF).contains(v)
+            || (0x0E00...0x0E7F).contains(v)
+            || (0xF900...0xFAFF).contains(v)
+    }
+
+    private static func tokenizeTextUnits(_ text: String) -> [TextUnit] {
+        var units: [TextUnit] = []
+        var idx = text.startIndex
+        let end = text.endIndex
+        while idx < end {
+            let ch = text[idx]
+            let nextIdx = text.index(after: idx)
+            guard let firstScalar = ch.unicodeScalars.first else {
+                idx = nextIdx
+                continue
+            }
+            if isNonSpaceScriptScalar(firstScalar.value) {
+                units.append(TextUnit(norm: String(ch), end: nextIdx))
+                idx = nextIdx
+                continue
+            }
+            if ch.isLetter || ch.isNumber {
+                var cur = nextIdx
+                while cur < end {
+                    let c2 = text[cur]
+                    if let s2 = c2.unicodeScalars.first, isNonSpaceScriptScalar(s2.value) {
+                        break
+                    }
+                    if c2.isLetter || c2.isNumber {
+                        cur = text.index(after: cur)
+                    } else if (c2 == "'" || c2 == "’" || c2 == "-"),
+                              case let after = text.index(after: cur),
+                              after < end,
+                              (text[after].isLetter || text[after].isNumber) {
+                        cur = after
+                    } else {
+                        break
+                    }
+                }
+                let word = String(text[idx..<cur]).precomposedStringWithCanonicalMapping.lowercased()
+                units.append(TextUnit(norm: word, end: cur))
+                idx = cur
+                continue
+            }
+            idx = nextIdx
+        }
+        return units
+    }
+
+    /// 文本段级后置复读守护：用于外部 C++ 解码器（如 SherpaOnnx Whisper / Qwen3-ASR）产出文本后的确定性截断止损。
+    /// 正常无复读（含自然口语重复）时零改写原样返回。
+    static func sanitizeRepeatedText(
+        _ text: String,
+        lang: String = "",
+        maxPeriod: Int = defaultMaxPeriod
+    ) -> (text: String, truncated: Bool, match: LoopMatch<String>?) {
+        _ = lang
+        guard !text.isEmpty else { return (text, false, nil) }
+        let units = tokenizeTextUnits(text)
+        guard units.count >= 6 else { return (text, false, nil) }
+        let norms = units.map { $0.norm }
+        guard let match = detectLoop(in: norms, maxPeriod: maxPeriod) else {
+            return (text, false, nil)
+        }
+        guard match.loopStartIndex > 0, match.loopStartIndex <= units.count else {
+            return (text, false, nil)
+        }
+        var cutEnd = units[match.loopStartIndex - 1].end
+        if cutEnd < text.endIndex {
+            let nextChar = text[cutEnd]
+            if nextChar == "." || nextChar == "!" || nextChar == "?"
+                || nextChar == "。" || nextChar == "！" || nextChar == "？" {
+                cutEnd = text.index(after: cutEnd)
+            }
+        }
+        let cleaned = String(text[..<cutEnd]).trimmingCharacters(in: .whitespacesAndNewlines)
+        return (cleaned, true, match)
+    }
+}

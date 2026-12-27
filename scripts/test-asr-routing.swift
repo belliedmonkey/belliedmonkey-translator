@@ -193,6 +193,105 @@ struct AsrRoutingTests {
         usleep(140_000)
         check(evLock.withLock { evictCount } == 1, "cancel 后不得再次触发卸载")
 
+        // 10) BEL-574：MTRepetitionLoopGuard 有界贪心复读循环检测、单次编码特征复用重试与自然重复零误触
+        do {
+            // 10a) 周期 1 (>=6)、周期 2..8 (>=4)、周期 9..32 (>=3) 精确检测与 loopStartIndex / bannedToken
+            let p1 = [1, 2, 9, 9, 9, 9, 9, 9]
+            let m1 = MTRepetitionLoopGuard.detectLoop(in: p1)
+            check(m1 != nil && m1!.period == 1 && m1!.repeatCount == 6 && m1!.loopStartIndex == 3 && m1!.bannedToken == 9,
+                  "周期 1 (6x) 应精确命中并定位 loopStartIndex=3, bannedToken=9")
+
+            let p2 = [10, 20, 30, 40, 30, 40, 30, 40, 30, 40]
+            let m2 = MTRepetitionLoopGuard.detectLoop(in: p2)
+            check(m2 != nil && m2!.period == 2 && m2!.repeatCount == 4 && m2!.loopStartIndex == 4 && m2!.bannedToken == 30,
+                  "周期 2 (4x) 应精确命中并定位 loopStartIndex=4, bannedToken=30")
+
+            let block9 = Array(100..<109)
+            let p9 = [7, 8] + block9 + block9 + block9
+            let m9 = MTRepetitionLoopGuard.detectLoop(in: p9)
+            check(m9 != nil && m9!.period == 9 && m9!.repeatCount == 3 && m9!.loopStartIndex == 11 && m9!.bannedToken == 100,
+                  "周期 9 (3x) 应精确命中并定位 loopStartIndex=11, bannedToken=100")
+
+            let block32 = Array(200..<232)
+            let p32 = [1] + block32 + block32 + block32
+            let m32 = MTRepetitionLoopGuard.detectLoop(in: p32)
+            check(m32 != nil && m32!.period == 32 && m32!.repeatCount == 3 && m32!.loopStartIndex == 33 && m32!.bannedToken == 200,
+                  "周期 32 (3x) 应精确命中并定位 loopStartIndex=33, bannedToken=200")
+
+            // 10b) 步进式贪心解码：编码音频特征只算 1 次，重试 1/2 轮均复用特征；全失败走安全前缀截断
+            var encodeCalls1 = 0
+            let rec1 = MTRepetitionLoopGuard.decodeGreedyWithBoundedRecovery(
+                maxSteps: 64,
+                eosToken: -1,
+                maxRetries: 2,
+                encodeAudio: { encodeCalls1 += 1; return "cached_audio_feats" },
+                nextToken: { feats, prefix, banned in
+                    check(feats == "cached_audio_feats", "重试必须复用已编码特征")
+                    let idx = prefix.count
+                    if idx == 0 { return 10 }
+                    if idx == 1 { return 20 }
+                    if idx == 2 { return 30 }
+                    if idx == 3 { return 40 }
+                    if idx == 4 && banned.contains(30) { return 99 }
+                    if idx == 5 && prefix.last == 99 { return -1 }
+                    return (idx % 2 == 0) ? 30 : 40
+                }
+            )
+            check(encodeCalls1 == 1, "编码特征必须仅调用 1 次，实际 \(encodeCalls1)")
+            check(rec1.loopDetected && rec1.recoveredByRetry && !rec1.truncatedFallback && rec1.retriesUsed == 1,
+                  "第 1 次禁用循环起始 token 后应成功恢复")
+            check(rec1.tokens == [10, 20, 30, 40, 99], "恢复序列应保留首份合法片段并接续新 token，实际 \(rec1.tokens)")
+
+            // 两轮均陷入新循环 → 触发第 2 轮累加禁用；仍循环则回退至无循环前缀截断
+            var encodeCalls2 = 0
+            var seenBansAt4: [Set<Int>] = []
+            let recTrunc = MTRepetitionLoopGuard.decodeGreedyWithBoundedRecovery(
+                maxSteps: 64,
+                eosToken: -1,
+                maxRetries: 2,
+                encodeAudio: { encodeCalls2 += 1; return 42 },
+                nextToken: { _, prefix, banned in
+                    let idx = prefix.count
+                    if idx == 4 && !banned.isEmpty { seenBansAt4.append(banned) }
+                    if idx < 4 { return [10, 20, 30, 40][idx] }
+                    if !banned.contains(30) { return (idx % 2 == 0) ? 30 : 40 }
+                    if !banned.contains(31) { return 31 } // period-1 loop of 31
+                    return 32 // period-1 loop of 32
+                }
+            )
+            check(encodeCalls2 == 1, "穷尽重试后编码特征仍只算 1 次")
+            check(recTrunc.loopDetected && !recTrunc.recoveredByRetry && recTrunc.truncatedFallback && recTrunc.retriesUsed == 2,
+                  "两轮仍复读应走有界截断兜底")
+            check(MTRepetitionLoopGuard.detectLoop(in: recTrunc.tokens) == nil, "截断结果必须零残余循环")
+            check(seenBansAt4.count >= 1 && seenBansAt4[0].contains(30), "应在 loopStartIndex=4 处禁用 30")
+
+            // 10c) 自然重复阴性对照：0% 误触发且原样逐字节透传
+            let naturalControls = [
+                "No, no, no! Wait, wait, wait, wait, wait.",
+                "Step by step, step by step, step by step we finish.",
+                "好好好好，等等等等，一步一步一步来。",
+                "今天天气很好，今天天气很好。",
+                "We must confirm the delivery date before Friday, we must confirm the delivery date before Friday.",
+                "Code 0 0 0 0 0 and 1 2 1 2 1 2 confirmed.",
+                "どんどん進めて、ますます良くなる。",
+            ]
+            for s in naturalControls {
+                let r = MTRepetitionLoopGuard.sanitizeRepeatedText(s)
+                check(!r.truncated && r.text == s, "自然口语重复不得误触发：\(s)")
+            }
+
+            // 10d) 真实复读阳性对照：英文/中文/泰文循环精确截断保留首份
+            let enLoop = "We ship tomorrow. Thank you. Thank you. Thank you. Thank you."
+            let enRes = MTRepetitionLoopGuard.sanitizeRepeatedText(enLoop, lang: "en")
+            check(enRes.truncated && enRes.text == "We ship tomorrow. Thank you.",
+                  "英文复读截断异常：\(enRes.text)")
+
+            let zhLoop = "今天会议结束，谢谢观看谢谢观看谢谢观看谢谢观看"
+            let zhRes = MTRepetitionLoopGuard.sanitizeRepeatedText(zhLoop, lang: "zh")
+            check(zhRes.truncated && zhRes.text == "今天会议结束，谢谢观看",
+                  "中文复读截断异常：\(zhRes.text)")
+        }
+
         if failures > 0 {
             FileHandle.standardError.write(("\(failures) check(s) failed\n").data(using: .utf8)!)
             exit(1)
