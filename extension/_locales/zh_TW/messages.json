@@ -487,8 +487,11 @@
   "tts_hint_local": {
     "message": "跑在你自己的機器或區域網路上的語音服務，按輸入框裡的範例填完整位址。合成結果會快取在本機，同一句只花一次代價。"
   },
+  "tts_engine_openai": {
+    "message": "OpenAI 語音（2027-01-06 停服）"
+  },
   "tts_hint_openai": {
-    "message": "用你自己的 API Key。合成結果會快取在本機，同一句只花一次錢。"
+    "message": "OpenAI 將於 2027-01-06 停服 /v1/audio/speech（tts-1、tts-1-hd、gpt-4o-mini-tts）。請提前改用裝置內建語音（免費 · 離線）、QwenCloud、OpenRouter 或本機自建語音端點；本機已快取音訊仍可繼續播放。"
   },
   "tts_base_url": {
     "message": "語音端點位址"
@@ -555,6 +558,9 @@
   },
   "tts_http": {
     "message": "語音服務回傳了錯誤"
+  },
+  "tts_retired": {
+    "message": "該語音模型或端點已被服務商停服 —— 請在「設定 › 朗讀」中換用裝置內建語音或其他語音引擎"
   },
   "tts_failed": {
     "message": "這句暫時讀不出來"

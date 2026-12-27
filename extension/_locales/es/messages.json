@@ -486,8 +486,11 @@
   "tts_hint_local": {
     "message": "Un servidor de voz en tu equipo o red local: escribe la dirección completa siguiendo el ejemplo del campo. La síntesis se guarda en caché localmente, así que una frase solo cuesta una vez."
   },
+  "tts_engine_openai": {
+    "message": "OpenAI Speech (se retira el 2027-01-06)"
+  },
   "tts_hint_openai": {
-    "message": "Usa tu propia clave API. El audio sintetizado se cachea localmente: cada frase se paga una sola vez."
+    "message": "OpenAI retirará /v1/audio/speech (tts-1, tts-1-hd, gpt-4o-mini-tts) el 2027-01-06. Cambia a la voz integrada del dispositivo (gratis · sin conexión), QwenCloud, OpenRouter o un punto de voz local. El audio en caché en este dispositivo seguirá funcionando."
   },
   "tts_base_url": {
     "message": "URL del endpoint de voz"
@@ -554,6 +557,9 @@
   },
   "tts_http": {
     "message": "El servicio de voz devolvió un error"
+  },
+  "tts_retired": {
+    "message": "Este modelo o punto de voz fue retirado por su proveedor: cambia a la voz integrada del dispositivo u otro motor de voz en Ajustes › Lectura en voz alta."
   },
   "tts_failed": {
     "message": "Esta frase no se puede leer ahora mismo"

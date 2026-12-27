@@ -486,8 +486,11 @@
   "tts_hint_local": {
     "message": "Un serveur vocal sur votre machine ou votre réseau local — saisissez l’adresse complète, en suivant l’exemple affiché dans le champ. La synthèse est mise en cache localement : une phrase ne coûte qu’une fois."
   },
+  "tts_engine_openai": {
+    "message": "OpenAI Speech (arrêt le 2027-01-06)"
+  },
   "tts_hint_openai": {
-    "message": "Utilise votre propre clé API. L'audio synthétisé est mis en cache localement : une phrase n'est payée qu'une fois."
+    "message": "OpenAI arrêtera /v1/audio/speech (tts-1, tts-1-hd, gpt-4o-mini-tts) le 2027-01-06. Passez à la voix intégrée de l'appareil (gratuit · hors ligne), à QwenCloud, OpenRouter ou à un point vocal local. L'audio déjà mis en cache reste lisible."
   },
   "tts_base_url": {
     "message": "URL du point d'accès vocal"
@@ -554,6 +557,9 @@
   },
   "tts_http": {
     "message": "Le service vocal a renvoyé une erreur"
+  },
+  "tts_retired": {
+    "message": "Ce modèle ou point vocal a été arrêté par son fournisseur : passez à la voix intégrée de l'appareil ou à un autre moteur vocal dans Paramètres › Lecture audio."
   },
   "tts_failed": {
     "message": "Cette phrase ne peut pas être lue pour l'instant"

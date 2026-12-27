@@ -404,6 +404,41 @@ var LearnTTS = (() => {
     return true;
   }
 
+  // BEL-571：从上游 JSON 错误正文里抽出可读说明（供 EngineTest.serverLine 原样展示）。
+  // 不回传 HTML 错误页，长度封顶 240 字。
+  function extractServerMessage(raw) {
+    const s = String(raw || '').trim();
+    if (!s || s[0] !== '{') return '';
+    try {
+      const j = JSON.parse(s);
+      const msg = (j && j.error && typeof j.error.message === 'string' && j.error.message)
+        || (j && typeof j.message === 'string' && j.message)
+        || (j && typeof j.detail === 'string' && j.detail)
+        || '';
+      return msg ? msg.trim().slice(0, 240) : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  // BEL-571：识别已被上游停服的语音端点/模型（HTTP 410；已标 deprecated 引擎的 404 或
+  // 400 模型不存在；或 400/404 响应明确声明 deprecated/retired/shut down/sunset/no longer
+  // supported）。免费额度具名错误（gcode）始终优先；未标 deprecated 引擎的普通 404
+  // 保持 'http'，避免把用户手输错模型名误报成服务端停服。
+  const RETIRED_SPEECH_RE = /\b(?:deprecated|retired|shut\s*down|sunset|discontinued|decommissioned|no longer (?:supported|available))\b/i;
+  const MISSING_MODEL_RE = /\b(?:model[_\s-]*not[_\s-]*found|model not exist|does not exist)\b/i;
+  function isRetiredSpeechError(status, raw, entry, gcode) {
+    if (gcode) return false;
+    if (status === 410) return true;
+    if (status === 404 && entry && entry.deprecated) return true;
+    if ((status === 400 || status === 404) && raw) {
+      const text = String(raw);
+      if (RETIRED_SPEECH_RE.test(text)) return true;
+      if (entry && entry.deprecated && MISSING_MODEL_RE.test(text)) return true;
+    }
+    return false;
+  }
+
   // ─── speech-compat transport ─────────────────────────────────────────────
   async function fetchAudio(text, lang) {
     const e = engine();
@@ -499,12 +534,16 @@ var LearnTTS = (() => {
           continue;
         }
       }
+      const retired = isRetiredSpeechError(resp.status, raw, e, gcode);
       const err = new Error('speech ' + resp.status);
       err.status = resp.status;
       // 免费额度中继的具名错误优先（§8.10）。朗读比翻译更容易先烧完额度，
-      // 所以这条路径上「用完了」是常态而不是边角。
-      err.code = gcode || 'http';
+      // 所以这条路径上「用完了」是常态而不是边角。其次识别已停服端点/模型（BEL-571）。
+      err.code = gcode || (retired ? 'speech_retired' : 'http');
       if (gcode) { err.grant = true; err.retryable = false; }
+      if (retired) { err.retryable = false; }
+      const serverMsg = extractServerMessage(raw);
+      if (serverMsg) err.serverMessage = serverMsg;
       err.url = url;
       throw err;
     }
@@ -1177,6 +1216,7 @@ var LearnTTS = (() => {
       case 'no_base': return t('tts_no_base', '还没填语音端点地址');
       case 'no_key': return t('tts_no_key', '还没填语音 API Key');
       case 'blocked': return t('tts_blocked', '浏览器拦下了自动播放，点一下播放');
+      case 'speech_retired': return t('tts_retired', '该语音模型或端点已被服务商停服 —— 请在「设置 › 朗读」中换用设备内置语音或其他语音引擎');
       case 'http': return t('tts_http', '语音服务返回了错误');
       // 这三条是 1.6.5 加的失败码，此前一直落到下面那句「暂时读不出来」。
       // 补上不是锦上添花：删掉屏幕上的原始异常之后，不具名它们等于把这些失败

@@ -486,8 +486,11 @@
   "tts_hint_local": {
     "message": "A speech server on your own machine or LAN — enter the complete address, following the example shown in the field. Synthesis is cached locally, so a sentence costs you only once."
   },
+  "tts_engine_openai": {
+    "message": "OpenAI Speech (retiring 2027-01-06)"
+  },
   "tts_hint_openai": {
-    "message": "Uses your own API key. Synthesized audio is cached locally so a card is only paid for once."
+    "message": "OpenAI is retiring /v1/audio/speech (tts-1, tts-1-hd, gpt-4o-mini-tts) on 2027-01-06. Switch to Built-in device voice (free · offline), QwenCloud, OpenRouter, or a local speech endpoint. Cached audio on this device stays playable."
   },
   "tts_base_url": {
     "message": "Speech endpoint URL"
@@ -554,6 +557,9 @@
   },
   "tts_http": {
     "message": "The speech service returned an error"
+  },
+  "tts_retired": {
+    "message": "This speech model or endpoint has been retired by its provider — switch to Built-in device voice or another speech engine in Settings › Read-aloud."
   },
   "tts_failed": {
     "message": "This sentence cannot be spoken right now"

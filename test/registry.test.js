@@ -53,7 +53,10 @@ const KNOWN_KEYS = {
     'oneClick'],
   tts: ['id', 'type', 'flavors', 'needsKey', 'supportsKey', 'supportsBaseUrl', 'supportsModel',
     'requiresEndpoint', 'defaultEndpoint', 'placeholder', 'defaultModel', 'voices',
-    'returnsAudio', 'label', 'labelKey', 'hintKey', 'grantOnly', 'oneClick'],
+    'returnsAudio', 'label', 'labelKey', 'hintKey', 'grantOnly', 'oneClick',
+    // BEL-571：已宣布停服日期的上游语音端点（ISO 日期，如 '2027-01-06'），
+    // 用于设置页高亮迁移提醒与运行时 404/410 具名停服提示。
+    'deprecated'],
   stt: ['id', 'type', 'flavors', 'needsKey', 'supportsKey', 'supportsBaseUrl', 'supportsModel',
     'requiresEndpoint', 'defaultEndpoint', 'placeholder', 'defaultModel', 'label',
     'labelKey', 'hintKey',

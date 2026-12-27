@@ -598,6 +598,14 @@
   background: var(--card-bg);
   color: var(--danger);
 }
+/* BEL-571：已宣布停服的上游语音引擎迁移提醒（双端共享 #tts-engine-hint，零裸 hex，不覆写 display） */
+.options-shell #tts-engine-hint.tts-engine-hint--warn,
+#app-settings #tts-engine-hint.tts-engine-hint--warn {
+  margin: 8px 0 12px;
+  color: var(--danger);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
 
 /* ─── 11b. 共享子块（4 槽「解析这句（可选）」等），窄宽同形 ────────────────── */
 #app-settings .subblock,

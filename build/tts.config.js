@@ -194,14 +194,23 @@ module.exports = [
     // GLOBAL ONLY. Its label, defaultEndpoint and hint key all carry a brand the China
     // bundle may not ship; `flavors` is what keeps it out. Without this field the
     // China compliance gate fails the build — which is how the omission was caught.
+    //
+    // BEL-571 (verified 2026-12-27): OpenAI retires `/v1/audio/speech` models (`tts-1`,
+    // `tts-1-hd`, `gpt-4o-mini-tts`) on 2027-01-06; the replacement (`gpt-realtime-2.1-mini`)
+    // is WebSocket/WebRTC Realtime-only and is not supported on `/v1/audio/speech`.
+    // Keep the entry in the global registry with `deprecated: '2027-01-06'` so existing
+    // profiles with `ttsEngine: 'openai_speech'` never hit a blank select / `unknown_provider`,
+    // while surfacing a localized retirement warning in Settings and naming 404/410 failures
+    // as `speech_retired` instead of a generic URL typo.
     id: 'openai_speech', type: 'speech-compat', flavors: ['global'],
     needsKey: true, supportsBaseUrl: true, supportsModel: true, requiresEndpoint: false,
     defaultEndpoint: 'https://api.openai.com/v1/audio/speech', placeholder: null,
     defaultModel: 'gpt-4o-mini-tts',
     voices: ['alloy', 'ash', 'ballad', 'coral', 'echo', 'fable', 'nova', 'onyx', 'sage', 'shimmer'],
     returnsAudio: true,
-    labelKey: null, label: 'OpenAI Speech',
+    labelKey: 'tts_engine_openai', label: 'OpenAI Speech (retiring 2027-01-06)',
     hintKey: 'tts_hint_openai',
+    deprecated: '2027-01-06',
     oneClick: false,   // 1.23.4：与 OpenAI 的 chat/stt 一起从一键卡撤下
   },
   // 免费额度的中继 · 朗读档（§8.10）。同 chat 那条：grantOnly，不进下拉。

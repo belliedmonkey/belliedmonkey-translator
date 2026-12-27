@@ -3495,7 +3495,7 @@
           "shimmer"
         ],
         "returnsAudio": true,
-        "label": "OpenAI Speech"
+        "label": "OpenAI Speech (retiring 2027-01-06)"
       }
     ],
     "limitations": [

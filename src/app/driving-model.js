@@ -234,6 +234,7 @@ function ttsReason(reason) {
     case 'no_base': return t('tts_no_base', '还没填语音端点地址');
     case 'no_key': return t('tts_no_key', '还没填语音 API Key');
     case 'blocked': return t('tts_blocked', '浏览器拦下了自动播放，点一下继续');
+    case 'speech_retired': return t('tts_retired', '该语音模型或端点已被服务商停服 —— 请在「设置 › 朗读」中换用设备内置语音或其他语音引擎');
     case 'http': return t('tts_http', '语音服务返回了错误');
     default: return t('tts_failed', '这句暂时读不出来');
   }
@@ -640,6 +641,7 @@ function noteFor(code, src) {
       case 'blocked': return t('drive_tts_blocked', '系统拦下了自动播放，点一下继续');
       case 'not_configured': return t('tts_not_configured', '还没配语音引擎 —— 到「设置 › 朗读」里选一个');
       case 'unsupported': return t('drive_tts_unsupported', '这台设备上没有可用的语音引擎');
+      case 'speech_retired': return t('tts_retired', '该语音模型或端点已被服务商停服 —— 请在「设置 › 朗读」中换用设备内置语音或其他语音引擎');
       default: return t('drive_tts_unreachable',
         '连不上语音引擎，这一轮读不出声。已经预载过的卡才能离线播放（设置 → 预载离线资源）');
     }

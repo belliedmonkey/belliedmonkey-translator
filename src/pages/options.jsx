@@ -423,6 +423,7 @@ function Options() {
   const ttsEngineById = (id) => Registry.ttsEngines().find((e) => e.id === id) || null;
   const ttsEntry = ttsEngineById(s.ttsEngine);
   const ttsEngineHint = (ttsEntry && ttsEntry.hintKey) ? t(ttsEntry.hintKey, '') : '';
+  const ttsEngineDeprecated = !!(ttsEntry && ttsEntry.deprecated);
   const sttEntry = Registry.sttEngines().find((x) => x.id === s.sttEngine) || null;
   const notesVisible = !!s.notesProvider;
 
@@ -1829,7 +1830,8 @@ function Options() {
                 <p className="hint">{T('tts_section_hint', '把复习卡当成听力材料。默认使用你设备自带的语音，不联网、不花钱；也可以指向你自己搭的语音服务。')}</p>
                 <div id="tts-config">
                   <div id="tts-core" ref={ttsCoreRef} />
-                  <p className="hint" id="tts-engine-hint">{ttsEngineHint}</p>
+                  <p className={ttsEngineDeprecated ? 'hint tts-engine-hint--warn' : 'hint'} id="tts-engine-hint"
+                    role={ttsEngineDeprecated ? 'alert' : undefined} hidden={!ttsEngineHint}>{ttsEngineHint}</p>
                   <div className="field">
                     <label htmlFor="tts-voice">{T('settings_row_tts_voice', '音色')}</label>
                     <select id="tts-voice" value={s.ttsVoice || ''} disabled={!voiceOpts.length}

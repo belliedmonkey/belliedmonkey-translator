@@ -486,8 +486,11 @@
   "tts_hint_local": {
     "message": "Um servidor de voz na sua máquina ou rede local — informe o endereço completo, seguindo o exemplo mostrado no campo. A síntese fica em cache local, então uma frase custa apenas uma vez."
   },
+  "tts_engine_openai": {
+    "message": "OpenAI Speech (encerra em 2027-01-06)"
+  },
   "tts_hint_openai": {
-    "message": "Usa sua própria chave de API. O áudio sintetizado fica em cache local: cada frase só custa uma vez."
+    "message": "A OpenAI encerrará /v1/audio/speech (tts-1, tts-1-hd, gpt-4o-mini-tts) em 2027-01-06. Mude para a voz integrada do aparelho (grátis · offline), QwenCloud, OpenRouter ou um endpoint local de voz. O áudio já em cache continua funcionando."
   },
   "tts_base_url": {
     "message": "URL do endpoint de voz"
@@ -554,6 +557,9 @@
   },
   "tts_http": {
     "message": "O serviço de voz retornou um erro"
+  },
+  "tts_retired": {
+    "message": "Este modelo ou endpoint de voz foi encerrado pelo provedor — mude para a voz integrada do aparelho ou outro motor de voz em Configurações › Leitura em voz alta."
   },
   "tts_failed": {
     "message": "Esta frase não pode ser lida agora"

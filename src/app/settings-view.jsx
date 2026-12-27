@@ -767,6 +767,19 @@ export default function SettingsView() {
     h.paint({ hiddenAll: off });
   }
 
+  function updateTtsEngineHint(engineId) {
+    const el = $('tts-engine-hint');
+    if (!el) return;
+    const e = settingsModel.engineById(engineId);
+    const text = (e && e.hintKey) ? t(e.hintKey, '') : '';
+    const warn = !!(e && e.deprecated);
+    el.textContent = text;
+    el.classList.toggle('tts-engine-hint--warn', warn);
+    if (warn) el.setAttribute('role', 'alert');
+    else el.removeAttribute('role');
+    el.hidden = (!detailRef.current && pageRef.current !== 'sec-langpacks') || !text;
+  }
+
   function updateTtsPackVisibility(engineId) {
     const row = $('tts-offline-row');
     if (!row) return;
@@ -777,6 +790,7 @@ export default function SettingsView() {
 
   function paintTtsFieldLayout(engineId) {
     paintSlotHandle(ttsCoreHandleRef);
+    updateTtsEngineHint(engineId);
     updateTtsPackVisibility(engineId);
   }
 
@@ -3847,6 +3861,7 @@ export default function SettingsView() {
           <h3 id="tts-title">{t('tts_engine', '语音引擎')}</h3>
           <DepLineView id="dep-review" {...depProps} slots={['tts', 'notes']} />
           <div id="tts-core" ref={ttsCoreRef} />
+          <p className="note" id="tts-engine-hint" hidden></p>
           {/* 离线模型行（learning-design §9.1.1，2026-09-17）：只在选了「设备内置朗读」时出现。 */}
           <div className="field" id="tts-offline-row" hidden>
             <span id="tts-offline-label">{t('tts_pack_label', '离线朗读')}</span>

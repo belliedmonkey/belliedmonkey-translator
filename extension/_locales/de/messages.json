@@ -486,8 +486,11 @@
   "tts_hint_local": {
     "message": "Ein Sprachserver auf Ihrem Rechner oder im LAN — geben Sie die vollständige Adresse ein, wie im Beispiel im Feld. Die Synthese wird lokal zwischengespeichert, ein Satz kostet also nur einmal."
   },
+  "tts_engine_openai": {
+    "message": "OpenAI Speech (wird am 2027-01-06 eingestellt)"
+  },
   "tts_hint_openai": {
-    "message": "Nutzt Ihren eigenen API-Schlüssel. Synthetisiertes Audio wird lokal zwischengespeichert, ein Satz kostet also nur einmal."
+    "message": "OpenAI stellt /v1/audio/speech (tts-1, tts-1-hd, gpt-4o-mini-tts) am 2027-01-06 ein. Wechseln Sie zur geräteeigenen Stimme (kostenlos · offline), zu QwenCloud, OpenRouter oder einem lokalen Sprachendpunkt. Bereits zwischengespeichertes Audio bleibt abspielbar."
   },
   "tts_base_url": {
     "message": "URL des Sprach-Endpunkts"
@@ -554,6 +557,9 @@
   },
   "tts_http": {
     "message": "Der Sprachdienst hat einen Fehler zurückgegeben"
+  },
+  "tts_retired": {
+    "message": "Dieses Sprachmodell oder dieser Endpunkt wurde vom Anbieter eingestellt — wechseln Sie unter Einstellungen › Vorlesen zur geräteeigenen Stimme oder einer anderen Sprach-Engine."
   },
   "tts_failed": {
     "message": "Dieser Satz kann gerade nicht gesprochen werden"
