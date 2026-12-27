@@ -1165,6 +1165,153 @@ final class MTAudioBridge: NSObject, WKScriptMessageHandler {
 #if os(macOS)
 import CoreAudio
 
+// MARK: - BEL-574 stereo phase guard
+
+struct MTStereoDownmixStats: Equatable {
+    let nonzero: Bool
+    let phaseCancelled: Bool
+    /// -1: average/mono/multi-channel pass-through; 0: left fallback; 1: right fallback.
+    let selectedChannel: Int
+    let correlation: Double
+    let lossDb: Double
+}
+
+/// Pure-DSP stereo phase-cancellation guard for realtime Core Audio downmix (zero allocations, zero user copy).
+/// When 2-channel stereo suffers severe anti-phase cancellation (`corr < -0.5` and `lossDb > 6.0` above energy floor),
+/// falls back to the higher-energy channel (`E_L >= E_R ? L : R`) instead of outputting cancelled silence.
+enum MTStereoPhaseGuard {
+    static let energyFloorPerSample: Double = 1e-8
+    static let correlationThreshold: Double = -0.5
+    static let lossDbThreshold: Double = 6.0
+    static let eps: Double = 1e-12
+
+    @inline(__always)
+    static func downmixToMono(
+        channelData: UnsafePointer<UnsafeMutablePointer<Float>>,
+        channels: Int,
+        frameCount: Int,
+        interleaved: Bool,
+        destination: UnsafeMutablePointer<Float>
+    ) -> MTStereoDownmixStats {
+        guard frameCount > 0, channels > 0 else {
+            return MTStereoDownmixStats(nonzero: false, phaseCancelled: false, selectedChannel: -1, correlation: 0, lossDb: 0)
+        }
+        if channels == 1 {
+            let src0 = channelData[0]
+            var nonzero = false
+            for i in 0..<frameCount {
+                let v = src0[i]
+                destination[i] = v
+                if v != 0 { nonzero = true }
+            }
+            return MTStereoDownmixStats(nonzero: nonzero, phaseCancelled: false, selectedChannel: -1, correlation: 1.0, lossDb: 0)
+        }
+        if channels == 2 {
+            var eL = 0.0
+            var eR = 0.0
+            var dot = 0.0
+            var eM = 0.0
+            var nonzero = false
+
+            if interleaved {
+                let src = channelData[0]
+                for i in 0..<frameCount {
+                    let base = i &* 2
+                    let l = Double(src[base])
+                    let r = Double(src[base &+ 1])
+                    let m = 0.5 * (l + r)
+                    let mf = Float(m)
+                    destination[i] = mf
+                    if mf != 0 { nonzero = true }
+                    eL += l * l
+                    eR += r * r
+                    dot += l * r
+                    eM += m * m
+                }
+            } else {
+                let left = channelData[0]
+                let right = channelData[1]
+                for i in 0..<frameCount {
+                    let l = Double(left[i])
+                    let r = Double(right[i])
+                    let m = 0.5 * (l + r)
+                    let mf = Float(m)
+                    destination[i] = mf
+                    if mf != 0 { nonzero = true }
+                    eL += l * l
+                    eR += r * r
+                    dot += l * r
+                    eM += m * m
+                }
+            }
+
+            let maxE = max(eL, eR)
+            guard maxE / Double(frameCount) >= energyFloorPerSample else {
+                return MTStereoDownmixStats(nonzero: nonzero, phaseCancelled: false, selectedChannel: -1, correlation: 0, lossDb: 0)
+            }
+
+            let corr: Double
+            if eL > eps && eR > eps {
+                let denom = (eL * eR).squareRoot()
+                corr = denom > 0 ? min(1.0, max(-1.0, dot / denom)) : 0.0
+            } else {
+                corr = 0.0
+            }
+            let lossDb = 10.0 * log10(maxE / max(eM, eps))
+
+            if corr < correlationThreshold && lossDb > lossDbThreshold {
+                let useLeft = eL >= eR
+                var fallbackNonzero = false
+                if interleaved {
+                    let src = channelData[0]
+                    let offset = useLeft ? 0 : 1
+                    for i in 0..<frameCount {
+                        let v = src[i &* 2 &+ offset]
+                        destination[i] = v
+                        if v != 0 { fallbackNonzero = true }
+                    }
+                } else {
+                    let chosen = useLeft ? channelData[0] : channelData[1]
+                    for i in 0..<frameCount {
+                        let v = chosen[i]
+                        destination[i] = v
+                        if v != 0 { fallbackNonzero = true }
+                    }
+                }
+                return MTStereoDownmixStats(
+                    nonzero: fallbackNonzero,
+                    phaseCancelled: true,
+                    selectedChannel: useLeft ? 0 : 1,
+                    correlation: corr,
+                    lossDb: lossDb
+                )
+            }
+
+            return MTStereoDownmixStats(
+                nonzero: nonzero,
+                phaseCancelled: false,
+                selectedChannel: -1,
+                correlation: corr,
+                lossDb: lossDb
+            )
+        }
+
+        let k = Float(channels)
+        var nonzero = false
+        for i in 0..<frameCount {
+            var acc: Float = 0
+            for c in 0..<channels {
+                acc += interleaved ? channelData[0][i * channels + c] : channelData[c][i]
+            }
+            destination[i] = acc / k
+            if acc != 0 { nonzero = true }
+        }
+        return MTStereoDownmixStats(nonzero: nonzero, phaseCancelled: false, selectedChannel: -1, correlation: 0, lossDb: 0)
+    }
+}
+
+// MARK: - END BEL-574 stereo phase guard
+
 /// Mac 系统声音采集（learning-design §9.8）：Core Audio process tap（全系统、排除本进程）+ 私有聚合设备 + IOProc。
 /// IOProc 里降混成单声道 Float32，交给 MTAudioBridge 的同一个出口 micDeliver。
 /// 权限是「仅系统录音」（NSAudioCaptureUsageDescription），不是屏幕录制（尖刺 S1 截图为证）。
@@ -1284,15 +1431,14 @@ final class MTSystemTap {
                   let d = dst.floatChannelData?[0] else { return }
             let n = Int(src.frameLength)
             dst.frameLength = src.frameLength
-            let k = Float(max(channels, 1))
-            var nonzero = false
-            for i in 0..<n {
-                var acc: Float = 0
-                for c in 0..<channels { acc += interleaved ? s[0][i * channels + c] : s[c][i] }
-                d[i] = acc / k
-                if acc != 0 { nonzero = true }
-            }
-            self.noteFrames(nonzero: nonzero)
+            let stats = MTStereoPhaseGuard.downmixToMono(
+                channelData: s,
+                channels: channels,
+                frameCount: n,
+                interleaved: interleaved,
+                destination: d
+            )
+            self.noteFrames(nonzero: stats.nonzero)
             sink(dst)
         }
         guard st == noErr, let proc = proc else { return st == noErr ? OSStatus(-1) : st }
