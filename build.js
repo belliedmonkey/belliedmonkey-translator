@@ -884,6 +884,7 @@ function generateStt(dir, flavor, opts) {
     supportsBaseUrl: !!e.supportsBaseUrl,
     supportsModel: !!e.supportsModel, requiresEndpoint: !!e.requiresEndpoint,
     hintKey: e.hintKey || null,
+    ...(e.deprecated ? { deprecated: e.deprecated } : {}),
     ...(e.oneClick === false ? { oneClick: false } : {}),
     // §2.4 / §2.5: stored address for the large-file upload (Gemini Files API). The live*
     // socket fields that sat here 2026-09-06 → 09-17 are gone with the cloud live tier —
@@ -1711,6 +1712,10 @@ validateManifest(DIST, isFirefox);
 //   全部增量为 i18n-messages.js × 2 块正当多语文案累计，显式重钉 PIN。
 // 2026-12-24 再钉 5532897（BEL-519 国际版 App Store 3.1.1 严格合规托管模式：17 条 13 语 hosted-only 专属文案键
 //   进 extension/content/i18n-messages.js × 2 块 + translation-api.js 2 行 MT_HOSTED_ONLY 守卫，保留 150KB BUDGET）。
+// 2026-12-27 再钉 5736711（BEL-571 音频停服多语预警 + upstream-cooldown.js 接入运行时：
+//   5532897 → 5736711，保留 150KB BUDGET：前期多单累计使基线升至 5679111 仅余 7.2KB 余量；本单新增
+//   content/upstream-cooldown.js × 2 块 ≈ +21.9KB、7 条停服/迁移 13 语 i18n 键进 i18n-messages.js × 2 块
+//   ≈ +32.8KB、translation-core.js 429 冷却接线与 stt.gen.js deprecated 元数据 × 2 块 ≈ +2.9KB，显式重钉 PIN）。
 function contentSyncBytesGate(distDir) {
   const manifest = JSON.parse(fs.readFileSync(path.join(distDir, "manifest.json"), "utf8"));
   let total = 0;
@@ -1724,7 +1729,7 @@ function contentSyncBytesGate(distDir) {
       total += fs.statSync(p).size;
     }
   }
-  const PIN = 5532897;
+  const PIN = 5736711;
   const BUDGET = 150 * 1024;
   if (total > PIN + BUDGET) {
     throw new Error(`contentSyncBytesGate: 同步注入面 ${total} 字节 > 基线 ${PIN}+150KB。` +

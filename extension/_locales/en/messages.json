@@ -492,6 +492,12 @@
   "tts_hint_openai": {
     "message": "OpenAI is retiring /v1/audio/speech (tts-1, tts-1-hd, gpt-4o-mini-tts) on 2027-01-06. Switch to Built-in device voice (free · offline), QwenCloud, OpenRouter, or a local speech endpoint. Cached audio on this device stays playable."
   },
+  "tts_engine_openrouter_audio": {
+    "message": "OpenRouter · audio model (retiring 2027-01-20)"
+  },
+  "tts_hint_openrouter_audio": {
+    "message": "The default model openai/gpt-audio-mini retires on 2027-01-20. Switch to Built-in device voice (free · offline), QwenCloud, OpenRouter · speech, or enter a newer model such as openai/gpt-audio-1.5. Cached audio on this device stays playable."
+  },
   "tts_base_url": {
     "message": "Speech endpoint URL"
   },
@@ -1280,6 +1286,21 @@
   "stt_http": {
     "message": "The transcription service returned an error",
     "description": "Speak exercise / transcription engine (§9.4)"
+  },
+  "stt_engine_openai": {
+    "message": "OpenAI Transcribe (retiring 2027-02-26)"
+  },
+  "stt_hint_openai": {
+    "message": "OpenAI is retiring whisper-1, gpt-4o-transcribe, and gpt-4o-mini-transcribe on 2027-02-26. Switch to QwenCloud, Gemini Transcribe, or a local transcription endpoint."
+  },
+  "stt_engine_openrouter": {
+    "message": "OpenRouter · transcription (retiring 2027-02-26)"
+  },
+  "stt_hint_openrouter": {
+    "message": "The default model openai/gpt-4o-mini-transcribe retires on 2027-02-26. Switch to QwenCloud, Gemini Transcribe, or a local transcription endpoint."
+  },
+  "stt_retired": {
+    "message": "This transcription model or endpoint has been retired by its provider — switch to another transcription engine or a local endpoint in Settings › Transcription."
   },
   "stt_empty": {
     "message": "No speech recognized — try again",

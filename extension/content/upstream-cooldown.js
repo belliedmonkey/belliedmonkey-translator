@@ -10,6 +10,7 @@
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.UpstreamCooldown = api;
+  if (typeof window !== 'undefined') window.UpstreamCooldown = api;
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this), function () {
   'use strict';
 

@@ -492,6 +492,12 @@
   "tts_hint_openai": {
     "message": "OpenAI stellt /v1/audio/speech (tts-1, tts-1-hd, gpt-4o-mini-tts) am 2027-01-06 ein. Wechseln Sie zur geräteeigenen Stimme (kostenlos · offline), zu QwenCloud, OpenRouter oder einem lokalen Sprachendpunkt. Bereits zwischengespeichertes Audio bleibt abspielbar."
   },
+  "tts_engine_openrouter_audio": {
+    "message": "OpenRouter · Audiomodell (wird am 2027-01-20 eingestellt)"
+  },
+  "tts_hint_openrouter_audio": {
+    "message": "Das Standardmodell openai/gpt-audio-mini wird am 2027-01-20 eingestellt. Wechseln Sie zur geräteeigenen Stimme (kostenlos · offline), zu QwenCloud, OpenRouter · speech oder geben Sie ein neueres Modell wie openai/gpt-audio-1.5 ein. Bereits zwischengespeichertes Audio bleibt abspielbar."
+  },
   "tts_base_url": {
     "message": "URL des Sprach-Endpunkts"
   },
@@ -1280,6 +1286,21 @@
   "stt_http": {
     "message": "Der Transkriptionsdienst meldete einen Fehler",
     "description": "Speak exercise / transcription engine (§9.4)"
+  },
+  "stt_engine_openai": {
+    "message": "OpenAI Transcribe (wird am 2027-02-26 eingestellt)"
+  },
+  "stt_hint_openai": {
+    "message": "OpenAI stellt whisper-1, gpt-4o-transcribe und gpt-4o-mini-transcribe am 2027-02-26 ein. Wechseln Sie zu QwenCloud, Gemini Transcribe oder einem lokalen Transkriptions-Endpunkt."
+  },
+  "stt_engine_openrouter": {
+    "message": "OpenRouter · Transkription (wird am 2027-02-26 eingestellt)"
+  },
+  "stt_hint_openrouter": {
+    "message": "Das Standardmodell openai/gpt-4o-mini-transcribe wird am 2027-02-26 eingestellt. Wechseln Sie zu QwenCloud, Gemini Transcribe oder einem lokalen Transkriptions-Endpunkt."
+  },
+  "stt_retired": {
+    "message": "Dieses Transkriptionsmodell oder dieser Endpunkt wurde vom Anbieter eingestellt — wechseln Sie unter Einstellungen › Transkription zu einer anderen Engine oder einem lokalen Endpunkt."
   },
   "stt_empty": {
     "message": "Keine Sprache erkannt — versuch es erneut",

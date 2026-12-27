@@ -232,7 +232,7 @@ describe('BEL-571 — 双端设置页 #tts-engine-hint 一致性与播客模式�
     ok(/updateTtsEngineHint\(engineId\)/.test(app),
       'settings-view.jsx paintTtsFieldLayout 未调用 updateTtsEngineHint');
 
-    const warnRule = css.match(/#tts-engine-hint\.tts-engine-hint--warn\s*\{([^}]*)\}/);
+    const warnRule = css.match(/#tts-engine-hint\.tts-engine-hint--warn[^{]*\{([^}]*)\}/);
     ok(warnRule, 'src/shared/settings/settings.css 缺少 #tts-engine-hint.tts-engine-hint--warn 样式');
     ok(/var\(--danger\)/.test(warnRule[1]), '停服提醒必须走 Organic var(--danger)');
     ok(!/\bdisplay\s*:/.test(warnRule[1]), '停服提醒样式禁止声明 display（否则会压掉 hidden）');

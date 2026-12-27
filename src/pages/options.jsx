@@ -425,6 +425,8 @@ function Options() {
   const ttsEngineHint = (ttsEntry && ttsEntry.hintKey) ? t(ttsEntry.hintKey, '') : '';
   const ttsEngineDeprecated = !!(ttsEntry && ttsEntry.deprecated);
   const sttEntry = Registry.sttEngines().find((x) => x.id === s.sttEngine) || null;
+  const sttEngineHint = (sttEntry && sttEntry.hintKey && sttEntry.hintKey !== 'stt_hint') ? t(sttEntry.hintKey, '') : '';
+  const sttEngineDeprecated = !!(sttEntry && sttEntry.deprecated);
   const notesVisible = !!s.notesProvider;
 
   const followCode = resolveFollowTarget();
@@ -1849,6 +1851,8 @@ function Options() {
                 <h2>{T('stt_section', '整段转写')}</h2>
                 <p className="hint">{T('stt_section_use', '说题 · 转写整段音视频')}</p>
                 <div id="stt-core" ref={sttCoreRef} />
+                <p className={sttEngineDeprecated ? 'hint tts-engine-hint--warn' : 'hint'} id="stt-engine-hint"
+                  role={sttEngineDeprecated ? 'alert' : undefined} hidden={!sttEngineHint}>{sttEngineHint}</p>
                 <div id="stt-config" hidden={!sttEntry}>
                   <div className="field">
                     <button id="btn-test-stt" type="button" disabled={isBusy('btn-test-stt')} onClick={btnTestStt}>{T('engine_test', '测试连接')}</button>

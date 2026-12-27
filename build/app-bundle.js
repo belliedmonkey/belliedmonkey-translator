@@ -67,6 +67,7 @@ const MODULES = [
                                          // App 里每次补译文都抛 `EngineState is not defined`，
                                          // 被 driving.js 收成一句 translate_failed —— 整条
                                          // 补译文在 App 上是死的，而扩展那边一切正常。
+  'extension/content/upstream-cooldown.js', // UpstreamCooldown — 5 类上游限流冷却 / 脱敏（BEL-571）
   'extension/content/translation-core.js', // TranslationCore —— createEngine（文档阅读器按页驱动它，§9.7）
   'extension/content/wire-format.js',    // WireFormat — endpoint resolution + wire shape.
                                          // After providers.gen.js only for readability;

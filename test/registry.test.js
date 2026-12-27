@@ -63,7 +63,10 @@ const KNOWN_KEYS = {
     // docs/domain-design.md §2.4 / §7: the live-transcription socket and the large-file
     // upload are STORED addresses (complete URLs, used verbatim), never derived.
     'uploadEndpoint',
-    'grantOnly', 'oneClick'],
+    'grantOnly', 'oneClick',
+    // BEL-571：已宣布停服日期的上游转写端点（ISO 日期，如 '2027-02-26'），
+    // 用于设置页高亮迁移提醒与运行时 404/410 具名停服提示。
+    'deprecated'],
   'model-params': ['id', 'flavors', 'hosts', 'models', 'temperature', 'budget',
     'systemRole', 'reasoning', 'note'],
 };

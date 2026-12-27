@@ -491,6 +491,12 @@
   "tts_hint_openai": {
     "message": "OpenAI 2027-01-06 को /v1/audio/speech (tts-1, tts-1-hd, gpt-4o-mini-tts) बंद कर रहा है। डिवाइस की अंतर्निहित आवाज़ (मुफ़्त · ऑफ़लाइन), QwenCloud, OpenRouter या लोकल वाक् एंडपॉइंट पर स्विच करें। इस डिवाइस पर पहले से कैश किया गया ऑडियो चलता रहेगा।"
   },
+  "tts_engine_openrouter_audio": {
+    "message": "OpenRouter · ऑडियो मॉडल (2027-01-20 को बंद)"
+  },
+  "tts_hint_openrouter_audio": {
+    "message": "डिफ़ॉल्ट मॉडल openai/gpt-audio-mini 2027-01-20 को बंद हो रहा है। डिवाइस की अंतर्निहित आवाज़ (मुफ़्त · ऑफ़लाइन), QwenCloud, OpenRouter · speech पर स्विच करें या openai/gpt-audio-1.5 जैसा नया मॉडल दर्ज करें। पहले से कैश किया गया ऑडियो चलता रहेगा।"
+  },
   "tts_base_url": {
     "message": "वाक् एंडपॉइंट URL"
   },
@@ -1219,6 +1225,21 @@
   },
   "stt_http": {
     "message": "ट्रांसक्रिप्शन सेवा ने एक त्रुटि लौटाई"
+  },
+  "stt_engine_openai": {
+    "message": "OpenAI Transcribe (2027-02-26 को बंद)"
+  },
+  "stt_hint_openai": {
+    "message": "OpenAI 2027-02-26 को whisper-1, gpt-4o-transcribe और gpt-4o-mini-transcribe बंद कर रहा है। QwenCloud, Gemini Transcribe या लोकल ट्रांसक्रिप्शन एंडपॉइंट पर स्विच करें।"
+  },
+  "stt_engine_openrouter": {
+    "message": "OpenRouter · ट्रांसक्रिप्शन (2027-02-26 को बंद)"
+  },
+  "stt_hint_openrouter": {
+    "message": "डिफ़ॉल्ट मॉडल openai/gpt-4o-mini-transcribe 2027-02-26 को बंद हो रहा है। QwenCloud, Gemini Transcribe या लोकल ट्रांसक्रिप्शन एंडपॉइंट पर स्विच करें।"
+  },
+  "stt_retired": {
+    "message": "इस ट्रांसक्रिप्शन मॉडल या एंडपॉइंट को प्रदाता द्वारा बंद कर दिया गया है — सेटिंग्स › ट्रांसक्रिप्शन में किसी अन्य इंजन या लोकल एंडपॉइंट पर स्विच करें।"
   },
   "stt_empty": {
     "message": "कोई भाषण पहचाना नहीं गया — फिर से प्रयास करें"

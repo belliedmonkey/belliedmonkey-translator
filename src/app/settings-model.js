@@ -265,6 +265,7 @@ async function ensureDefaults() {
 // 回落会让「未配置」在界面上显示成「已选 browser」，而用户从没做过那个选择。
 // 未配置返回 null，调用方各自处理（三处都已能吃 null）。
 const engineById = (id) => (Registry.ttsEngines() || []).find((e) => e.id === id) || null;
+const sttEngineById = (id) => (Registry.sttEngines() || []).find((e) => e.id === id) || null;
 
 // 对话模式的语言对（§9.6）。两个下拉从语言注册表填 —— 视图不重述语言列表。
 // 用 Registry.langs() 而不是界面语言那张表：归属判断要读它的 scripts 字段，而界面语言表没有。
@@ -586,7 +587,7 @@ function writeStoredDetail(on) {
 }
 
 export default {
-  KEYS, DETAIL_KEY, initStore, storeStatus, storeError, has, get, set, ensureDefaults, engineById, sttSupportedBases, myLangOf,
+  KEYS, DETAIL_KEY, initStore, storeStatus, storeError, has, get, set, ensureDefaults, engineById, sttEngineById, sttSupportedBases, myLangOf,
   priceText, tallyText, writeRules, liveTtsConfigure, syncLiveTts, markEngineChosen, trackEngineSet,
   claimAndApply, classifyGrantFailure, grantFailureView, applyQuickSetup,
   keyOwnerPatch, withKeyOwner, saveModelKey, isManualGrantPaste, correctKeyOwners,

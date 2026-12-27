@@ -1346,7 +1346,23 @@ export default function SettingsView() {
   }
 
   // §9.4 / §10.10 — 同一条规则，同一个 renderEngineFields 孤岛组件。
-  function paintSttFields() { paintSlotHandle(sttCoreHandleRef); }
+  function updateSttEngineHint(engineId) {
+    const el = $('stt-engine-hint');
+    if (!el) return;
+    const id = engineId !== undefined ? engineId : ($('stt-engine') ? $('stt-engine').value : '');
+    const e = settingsModel.sttEngineById(id);
+    const text = (e && e.hintKey && e.hintKey !== 'stt_hint') ? t(e.hintKey, '') : '';
+    const warn = !!(e && e.deprecated);
+    el.textContent = text;
+    el.classList.toggle('tts-engine-hint--warn', warn);
+    if (warn) el.setAttribute('role', 'alert');
+    else el.removeAttribute('role');
+    el.hidden = (!detailRef.current && pageRef.current !== 'sec-langpacks') || !text;
+  }
+  function paintSttFields(engineId) {
+    paintSlotHandle(sttCoreHandleRef);
+    updateSttEngineHint(engineId);
+  }
   function paintNotesFields() { paintSlotHandle(notesCoreHandleRef); }
   function paintExplainFields() { paintSlotHandle(explainCoreHandleRef); }
 
@@ -2048,6 +2064,7 @@ export default function SettingsView() {
     setTtsPreferredPack(String(cur.ttsPreferredPack || ''));
     setTtsFlagshipVoice(String(cur.ttsFlagshipVoice || 'Vivian'));
     paintTtsFields($('tts-engine').value);
+    paintSttFields($('stt-engine') ? $('stt-engine').value : '');
     $('tts-auto').checked = !!cur.ttsAutoPlay;
     $('tts-rate').value = cur.ttsRate != null ? cur.ttsRate : 1;
     $('tts-rate-out').textContent = Number($('tts-rate').value).toFixed(1) + '×';
@@ -3880,6 +3897,7 @@ export default function SettingsView() {
         <div className="sgroup" id="g-stt" hidden={hostedOnly}>
           <h3 id="stt-title">{t('stt_engine', '转写引擎')}</h3>
           <div id="stt-core" ref={sttCoreRef} />
+          <p className="note" id="stt-engine-hint" hidden></p>
           <label className="field">
             <button id="btn-test-stt" type="button">{t('engine_test', '测试连接')}</button>
           </label>

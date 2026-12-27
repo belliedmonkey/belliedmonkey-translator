@@ -3470,7 +3470,7 @@
           "cedar"
         ],
         "returnsAudio": true,
-        "label": "OpenRouter · audio model"
+        "label": "OpenRouter · audio model (retiring 2027-01-20)"
       },
       {
         "id": "openai_speech",

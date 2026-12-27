@@ -40,6 +40,7 @@ const MODULES = [
   'app/target-lang.js',
   'extension/content/wire-format.js',
   'extension/content/request-shape.js',
+  'extension/content/upstream-cooldown.js',
   'extension/content/translation-api.js',
   'app/ext-entry.js',
 ];

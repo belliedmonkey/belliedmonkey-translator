@@ -493,6 +493,12 @@
   "tts_hint_openai": {
     "message": "OpenAI 将于 2027-01-06 停服 /v1/audio/speech（tts-1、tts-1-hd、gpt-4o-mini-tts）。请提前改用设备内置语音（免费 · 离线）、QwenCloud、OpenRouter 或本地自建语音端点；本机已缓存音频仍可继续播放。"
   },
+  "tts_engine_openrouter_audio": {
+    "message": "OpenRouter · 音频对话模型（2027-01-20 停服）"
+  },
+  "tts_hint_openrouter_audio": {
+    "message": "默认模型 openai/gpt-audio-mini 将于 2027-01-20 停服。请提前改用设备内置语音（免费 · 离线）、QwenCloud、OpenRouter · speech，或填写更新的模型名（如 openai/gpt-audio-1.5）；本机已缓存音频仍可继续播放。"
+  },
   "tts_base_url": {
     "message": "语音端点地址"
   },
@@ -1281,6 +1287,21 @@
   "stt_http": {
     "message": "转写服务返回了错误",
     "description": "Speak exercise / transcription engine (§9.4)"
+  },
+  "stt_engine_openai": {
+    "message": "OpenAI 转写（2027-02-26 停服）"
+  },
+  "stt_hint_openai": {
+    "message": "OpenAI 将于 2027-02-26 停服 whisper-1、gpt-4o-transcribe 与 gpt-4o-mini-transcribe。请提前改用 QwenCloud、Gemini Transcribe 或本地自建转写端点。"
+  },
+  "stt_engine_openrouter": {
+    "message": "OpenRouter · 转写（2027-02-26 停服）"
+  },
+  "stt_hint_openrouter": {
+    "message": "默认模型 openai/gpt-4o-mini-transcribe 将于 2027-02-26 停服。请提前改用 QwenCloud、Gemini Transcribe 或本地自建转写端点。"
+  },
+  "stt_retired": {
+    "message": "该转写模型或端点已被服务商停服 —— 请在「设置 › 整段转写」中换用其他转写引擎或本地自建端点"
   },
   "stt_empty": {
     "message": "没有识别到语音，再试一次",

@@ -492,6 +492,12 @@
   "tts_hint_openai": {
     "message": "OpenAI retirará /v1/audio/speech (tts-1, tts-1-hd, gpt-4o-mini-tts) el 2027-01-06. Cambia a la voz integrada del dispositivo (gratis · sin conexión), QwenCloud, OpenRouter o un punto de voz local. El audio en caché en este dispositivo seguirá funcionando."
   },
+  "tts_engine_openrouter_audio": {
+    "message": "OpenRouter · modelo de audio (se retira el 2027-01-20)"
+  },
+  "tts_hint_openrouter_audio": {
+    "message": "El modelo predeterminado openai/gpt-audio-mini se retira el 2027-01-20. Cambia a la voz integrada del dispositivo (gratis · sin conexión), QwenCloud, OpenRouter · speech o indica un modelo más reciente como openai/gpt-audio-1.5. El audio en caché seguirá funcionando."
+  },
   "tts_base_url": {
     "message": "URL del endpoint de voz"
   },
@@ -1280,6 +1286,21 @@
   "stt_http": {
     "message": "El servicio de transcripción devolvió un error",
     "description": "Speak exercise / transcription engine (§9.4)"
+  },
+  "stt_engine_openai": {
+    "message": "OpenAI Transcribe (se retira el 2027-02-26)"
+  },
+  "stt_hint_openai": {
+    "message": "OpenAI retirará whisper-1, gpt-4o-transcribe y gpt-4o-mini-transcribe el 2027-02-26. Cambia a QwenCloud, Gemini Transcribe o un punto de transcripción local."
+  },
+  "stt_engine_openrouter": {
+    "message": "OpenRouter · transcripción (se retira el 2027-02-26)"
+  },
+  "stt_hint_openrouter": {
+    "message": "El modelo predeterminado openai/gpt-4o-mini-transcribe se retira el 2027-02-26. Cambia a QwenCloud, Gemini Transcribe o un punto de transcripción local."
+  },
+  "stt_retired": {
+    "message": "Este modelo o punto de transcripción fue retirado por su proveedor: cambia a otro motor de transcripción o a un servidor local en Ajustes › Transcripción."
   },
   "stt_empty": {
     "message": "No se reconoció voz — inténtalo de nuevo",

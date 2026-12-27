@@ -492,6 +492,12 @@
   "tts_hint_openai": {
     "message": "OpenAI отключает /v1/audio/speech (tts-1, tts-1-hd, gpt-4o-mini-tts) 2027-01-06. Перейдите на встроенный голос устройства (бесплатно · офлайн), QwenCloud, OpenRouter или локальный голосовой сервер. Уже кэшированное аудио останется доступным."
   },
+  "tts_engine_openrouter_audio": {
+    "message": "OpenRouter · аудиомодель (отключается 2027-01-20)"
+  },
+  "tts_hint_openrouter_audio": {
+    "message": "Модель по умолчанию openai/gpt-audio-mini отключается 2027-01-20. Перейдите на встроенный голос устройства (бесплатно · офлайн), QwenCloud, OpenRouter · speech или укажите новую модель, например openai/gpt-audio-1.5. Уже кэшированное аудио останется доступным."
+  },
   "tts_base_url": {
     "message": "Адрес конечной точки синтеза"
   },
@@ -1280,6 +1286,21 @@
   "stt_http": {
     "message": "Сервис транскрипции вернул ошибку",
     "description": "Speak exercise / transcription engine (§9.4)"
+  },
+  "stt_engine_openai": {
+    "message": "OpenAI Transcribe (отключается 2027-02-26)"
+  },
+  "stt_hint_openai": {
+    "message": "OpenAI отключает whisper-1, gpt-4o-transcribe и gpt-4o-mini-transcribe 2027-02-26. Перейдите на QwenCloud, Gemini Transcribe или локальный сервер транскрипции."
+  },
+  "stt_engine_openrouter": {
+    "message": "OpenRouter · транскрипция (отключается 2027-02-26)"
+  },
+  "stt_hint_openrouter": {
+    "message": "Модель по умолчанию openai/gpt-4o-mini-transcribe отключается 2027-02-26. Перейдите на QwenCloud, Gemini Transcribe или локальный сервер транскрипции."
+  },
+  "stt_retired": {
+    "message": "Эта модель или конечная точка транскрипции отключена поставщиком — переключитесь на другой движок или локальный сервер в Настройках › Транскрипция."
   },
   "stt_empty": {
     "message": "Речь не распознана — попробуйте ещё раз",

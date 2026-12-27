@@ -1892,24 +1892,25 @@ the browser extension, like capture — with one dated exception:
   visible loading state the old silent handling would read as a loading line that
   vanished into nothing. *(The pre-2026-08-09 rule kept auto-blocked silent; that
   predates the loading state.)*
-- **Deprecated upstream speech endpoints warn before shutdown and fail by name**
+- **Deprecated upstream speech & transcription endpoints warn before shutdown and fail by name**
   *(2026-12-27, BEL-571)*:
-  - A speech registry entry carrying `deprecated` (e.g. `openai_speech` retiring
-    `2027-01-06`) stays selectable for existing saved profiles so no user hits a
-    blank dropdown or `unknown_provider`, while its dropdown label (`labelKey`)
-    carries the retirement date and its hint (`hintKey`) guides migration to
-    Built-in device voice or another speech engine.
+  - Speech (`build/tts.config.js`) and transcription (`build/stt.config.js`) registry entries
+    carrying `deprecated` (`openai_speech` `2027-01-06`, `openrouter_audio` `2027-01-20`,
+    `openai_transcribe` `2027-02-26`, `openrouter_transcribe` `2027-02-26`) stay selectable
+    for existing saved profiles so no user hits a blank dropdown or `unknown_provider`, while
+    their dropdown labels (`labelKey`) carry the retirement date and their hints (`hintKey`)
+    guide migration to surviving engines or local endpoints.
   - **Dual-host parity**: both Extension Options (`src/pages/options.jsx`) and
-    App Settings (`src/app/settings-view.jsx`) render `#tts-engine-hint` directly
-    below `#tts-core`, applying `.tts-engine-hint--warn` (`var(--danger)`,
+    App Settings (`src/app/settings-view.jsx`) render `#tts-engine-hint` below `#tts-core`
+    and `#stt-engine-hint` below `#stt-core`, applying `.tts-engine-hint--warn` (`var(--danger)`,
     `role="alert"`) whenever the selected engine declares `deprecated`, and
     repainting live on engine change, detail-mode toggle, and UI language change.
-  - **Runtime retirement naming (`speech_retired`)**: HTTP `410`, HTTP `404` on
+  - **Runtime retirement naming (`speech_retired` / `stt_retired`)**: HTTP `410`, HTTP `404` on
     a `deprecated` engine, or HTTP `400/404` carrying explicit retirement/deprecation
-    wording resolves as `speech_retired` (`tts_retired`, brand-free in both
-    flavors) across `LearnTTS.reason`, `EngineTest.reason` (with verbatim
-    `serverMessage`), Review, Listen, and Podcast mode (`driving-model.js`),
-    instead of misreporting a retired endpoint as a generic URL/model typo.
+    wording resolves as `speech_retired` (`tts_retired`) or `stt_retired` (`stt_retired`, both
+    brand-free in both flavors) across `LearnTTS.reason`, `LearnSpeech`, `EngineTest.reason`
+    (with verbatim `serverMessage`), Review (`sttReasonText`), Listen, and Podcast mode
+    (`driving-model.js`), instead of misreporting a retired endpoint as a generic URL/model typo.
     Named grant errors (`WireFormat.grantError`) still take precedence, and plain
     `404` responses on non-deprecated engines remain `'http'`.
 - **Autoplay is a setting, and never blocks anything.** If the browser refuses it,

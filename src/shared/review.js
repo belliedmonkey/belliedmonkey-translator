@@ -645,6 +645,7 @@ export function boot() {
       case 'network': return t('stt_network', '连不上转写端点——检查地址是否可达；自建服务还需允许跨域访问（CORS）');
       case 'no_mic': return t('stt_no_mic', '这个浏览器拿不到麦克风');
       case 'mic_denied': return t('stt_mic_denied', '麦克风权限被拒绝——本次会话改用其他题型');
+      case 'stt_retired': return t('stt_retired', '该转写模型或端点已被服务商停服 —— 请在「设置 › 整段转写」中换用其他转写引擎或本地自建端点');
       case 'http': return t('stt_http', '转写服务返回了错误');
       case 'empty_transcript': return t('stt_empty', '没有识别到语音，再试一次');
       case 'unsupported': return t('stt_unsupported', '这个浏览器不支持录音');

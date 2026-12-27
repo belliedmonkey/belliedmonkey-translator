@@ -55,6 +55,7 @@ var EngineTest = (() => {
       case 'bad_output': return t('engine_test_bad_output', '端点通了，但返回的内容无法解析');
       case 'empty_audio': return t('engine_test_empty_audio', '端点通了，但没有返回音频');
       case 'speech_retired': return t('tts_retired', '该语音模型或端点已被服务商停服 —— 请在「设置 › 朗读」中换用设备内置语音或其他语音引擎') + serverLine(e, t);
+      case 'stt_retired': return t('stt_retired', '该转写模型或端点已被服务商停服 —— 请在「设置 › 整段转写」中换用其他转写引擎或本地自建端点') + serverLine(e, t);
       // 我们的提示是**猜**，服务端那句话是**事实** —— 所以两句都给，事实单起一行。
       case 'http': return t('engine_test_http', 'HTTP {n} —— {hint}')
         .replace('{n}', String(e.status || '?'))

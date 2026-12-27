@@ -105,6 +105,41 @@ var LearnSpeech = (() => {
     return readTranscript(resp, extract);
   }
 
+  // BEL-571：从上游 JSON 错误正文里抽出可读说明（供 EngineTest.serverLine 原样展示）。
+  // 不回传 HTML 错误页，长度封顶 240 字。
+  function extractServerMessage(raw) {
+    const s = String(raw || '').trim();
+    if (!s || s[0] !== '{') return '';
+    try {
+      const j = JSON.parse(s);
+      const msg = (j && j.error && typeof j.error.message === 'string' && j.error.message)
+        || (j && typeof j.message === 'string' && j.message)
+        || (j && typeof j.detail === 'string' && j.detail)
+        || '';
+      return msg ? msg.trim().slice(0, 240) : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  // BEL-571：识别已被上游停服的转写端点/模型（HTTP 410；已标 deprecated 引擎的 404 或
+  // 400 模型不存在；或 400/404 响应明确声明 deprecated/retired/shut down/sunset/no longer
+  // supported）。免费额度具名错误（gcode）始终优先；未标 deprecated 引擎的普通 404
+  // 保持 'http'，避免把用户手输错模型名误报成服务端停服。
+  const RETIRED_STT_RE = /\b(?:deprecated|retired|shut\s*down|sunset|discontinued|decommissioned|no longer (?:supported|available))\b/i;
+  const MISSING_STT_MODEL_RE = /\b(?:model[_\s-]*not[_\s-]*found|model not exist|does not exist)\b/i;
+  function isRetiredSttError(status, raw, entry, gcode) {
+    if (gcode) return false;
+    if (status === 410) return true;
+    if (status === 404 && entry && entry.deprecated) return true;
+    if ((status === 400 || status === 404) && raw) {
+      const text = String(raw);
+      if (RETIRED_STT_RE.test(text)) return true;
+      if (entry && entry.deprecated && MISSING_STT_MODEL_RE.test(text)) return true;
+    }
+    return false;
+  }
+
   // 传输本身。transcribe 与 test 共用它 —— 「测试」若自己另写一遍请求，
   // 测的就不是真正要跑的那条路了。
   async function postAudio(blob, ext, lang) {
@@ -192,9 +227,13 @@ var LearnSpeech = (() => {
       const raw = typeof resp.text === 'function' ? await resp.text().catch(() => '') : '';
       const gcode = (typeof WireFormat !== 'undefined' && WireFormat.grantError)
         ? WireFormat.grantError(resp.status, raw) : '';
+      const retired = isRetiredSttError(resp.status, raw, eng, gcode);
       const e = new Error('HTTP ' + resp.status);
-      e.code = gcode || 'http'; e.status = resp.status; e.url = url;   // 免费额度（§8.10）优先
+      e.code = gcode || (retired ? 'stt_retired' : 'http'); e.status = resp.status; e.url = url;   // 免费额度（§8.10）优先，其次停服（BEL-571）
       if (gcode) { e.grant = true; e.retryable = false; }
+      if (retired) { e.retryable = false; }
+      const serverMsg = extractServerMessage(raw);
+      if (serverMsg) e.serverMessage = serverMsg;
       throw e;
     }
     return { resp, extract: req.extract };

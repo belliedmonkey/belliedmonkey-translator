@@ -105,23 +105,32 @@ module.exports = [
     // defaultModel 选 gpt-4o-mini-transcribe：实测（2026-08-30，系统语音念
     // 「The quick brown fox…」）它与 gpt-4o-transcribe 都逐字转对，而 whisper-large-v3
     // 虽然便宜十倍却把 The 听成了 a。转写喂给「说」这一档评分，错一个词就是错一分。
+    // BEL-571 (verified 2026-12-27): OpenAI retires `gpt-4o-mini-transcribe` on 2027-02-26;
+    // keep `defaultModel` unchanged until a surviving OpenRouter STT model passes `/perf-tune`,
+    // surface a localized retirement warning in Settings, and classify 404/410 as `stt_retired`.
     id: 'openrouter_transcribe', type: 'transcribe-compat', flavors: ['global'],
     needsKey: true, supportsKey: true, supportsBaseUrl: true, supportsModel: true, requiresEndpoint: false,
     defaultEndpoint: 'https://openrouter.ai/api/v1/audio/transcriptions', placeholder: null,
     defaultModel: 'openai/gpt-4o-mini-transcribe',
-    labelKey: null, label: 'OpenRouter · transcription',
-    hintKey: 'stt_hint',
+    labelKey: 'stt_engine_openrouter', label: 'OpenRouter · transcription (retiring 2027-02-26)',
+    hintKey: 'stt_hint_openrouter',
+    deprecated: '2027-02-26',
     oneClick: false,   // 1.23.4：与 OpenRouter 的 chat/tts 一起从一键卡撤下
   },
   {
     // GLOBAL ONLY: label and defaultEndpoint carry a brand the China bundle may not
     // ship; `flavors` keeps it out and the compliance gate enforces that.
+    // BEL-571 (verified 2026-12-27): OpenAI retires `whisper-1`, `gpt-4o-transcribe`, and
+    // `gpt-4o-mini-transcribe` on 2027-02-26 (`gpt-transcribe` rejects `verbose_json` segment
+    // timestamps so it is not a drop-in swap). Keep selectable with `deprecated: '2027-02-26'`
+    // so saved profiles warn ahead of shutdown and classify 404/410 as `stt_retired`.
     id: 'openai_transcribe', type: 'transcribe-compat', flavors: ['global'],
     needsKey: true, supportsBaseUrl: true, supportsModel: true, requiresEndpoint: false,
     defaultEndpoint: 'https://api.openai.com/v1/audio/transcriptions', placeholder: null,
     defaultModel: 'whisper-1',
-    labelKey: null, label: 'OpenAI Transcribe',
-    hintKey: 'stt_hint',
+    labelKey: 'stt_engine_openai', label: 'OpenAI Transcribe (retiring 2027-02-26)',
+    hintKey: 'stt_hint_openai',
+    deprecated: '2027-02-26',
     oneClick: false,   // 1.23.4：与 OpenAI 的 chat/tts 一起从一键卡撤下
   },
   {

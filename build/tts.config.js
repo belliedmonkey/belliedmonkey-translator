@@ -180,6 +180,11 @@ module.exports = [
     // 这个）—— 读页面下结论，而不是把该打的那条路打一遍。
     //
     // voices 是**服务端自己报的**：给一个不存在的音色，它列出全部 13 个允许值。
+    //
+    // BEL-571 (verified 2026-12-27): OpenAI retires `gpt-audio-mini` (`openai/gpt-audio-mini`)
+    // on 2027-01-20; replacement `openai/gpt-audio-1.5` awaits `/perf-tune` verification before
+    // any `defaultModel` swap. Keep selectable with `deprecated: '2027-01-20'` so saved profiles
+    // warn ahead of shutdown and classify 404/410 failures as `speech_retired`.
     id: 'openrouter_audio', type: 'speech-audio-chat', flavors: ['global'],
     needsKey: true, supportsKey: true, supportsBaseUrl: true, supportsModel: true, requiresEndpoint: false,
     defaultEndpoint: 'https://openrouter.ai/api/v1/chat/completions',
@@ -187,8 +192,9 @@ module.exports = [
     voices: ['alloy', 'echo', 'fable', 'onyx', 'nova', 'shimmer', 'coral',
       'verse', 'ballad', 'ash', 'sage', 'marin', 'cedar'],
     returnsAudio: true,
-    labelKey: null, label: 'OpenRouter · audio model',
-    hintKey: 'tts_hint_local',
+    labelKey: 'tts_engine_openrouter_audio', label: 'OpenRouter · audio model (retiring 2027-01-20)',
+    hintKey: 'tts_hint_openrouter_audio',
+    deprecated: '2027-01-20',
   },
   {
     // GLOBAL ONLY. Its label, defaultEndpoint and hint key all carry a brand the China

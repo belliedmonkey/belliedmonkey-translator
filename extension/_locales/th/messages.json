@@ -491,6 +491,12 @@
   "tts_hint_openai": {
     "message": "OpenAI จะยุติให้บริการ /v1/audio/speech (tts-1, tts-1-hd, gpt-4o-mini-tts) ในวันที่ 2027-01-06 กรุณาเปลี่ยนไปใช้เสียงในอุปกรณ์ (ฟรี · ออฟไลน์), QwenCloud, OpenRouter หรือจุดเชื่อมต่อเสียงแบบโลคัล เสียงที่แคชไว้ในเครื่องยังคงเล่นได้"
   },
+  "tts_engine_openrouter_audio": {
+    "message": "OpenRouter · โมเดลเสียง (ยุติให้บริการ 2027-01-20)"
+  },
+  "tts_hint_openrouter_audio": {
+    "message": "โมเดลเริ่มต้น openai/gpt-audio-mini จะยุติให้บริการในวันที่ 2027-01-20 กรุณาเปลี่ยนไปใช้เสียงในอุปกรณ์ (ฟรี · ออฟไลน์), QwenCloud, OpenRouter · speech หรือระบุโมเดลใหม่เช่น openai/gpt-audio-1.5 เสียงที่แคชไว้ยังคงเล่นได้"
+  },
   "tts_base_url": {
     "message": "URL ปลายทางเสียง"
   },
@@ -1219,6 +1225,21 @@
   },
   "stt_http": {
     "message": "บริการถอดเสียงส่งข้อผิดพลาดกลับมา"
+  },
+  "stt_engine_openai": {
+    "message": "OpenAI Transcribe (ยุติให้บริการ 2027-02-26)"
+  },
+  "stt_hint_openai": {
+    "message": "OpenAI จะยุติให้บริการ whisper-1, gpt-4o-transcribe และ gpt-4o-mini-transcribe ในวันที่ 2027-02-26 กรุณาเปลี่ยนไปใช้ QwenCloud, Gemini Transcribe หรือจุดเชื่อมต่อถอดเสียงแบบโลคัล"
+  },
+  "stt_engine_openrouter": {
+    "message": "OpenRouter · ถอดเสียง (ยุติให้บริการ 2027-02-26)"
+  },
+  "stt_hint_openrouter": {
+    "message": "โมเดลเริ่มต้น openai/gpt-4o-mini-transcribe จะยุติให้บริการในวันที่ 2027-02-26 กรุณาเปลี่ยนไปใช้ QwenCloud, Gemini Transcribe หรือจุดเชื่อมต่อถอดเสียงแบบโลคัล"
+  },
+  "stt_retired": {
+    "message": "ผู้ให้บริการได้ยุติโมเดลถอดเสียงหรือจุดเชื่อมต่อนี้แล้ว กรุณาเปลี่ยนไปใช้เอนจินถอดเสียงอื่นหรือเซิร์ฟเวอร์โลคัลใน การตั้งค่า › การถอดเสียง"
   },
   "stt_empty": {
     "message": "ไม่รู้จำเสียงพูด — ลองอีกครั้ง"

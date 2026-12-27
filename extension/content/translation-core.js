@@ -771,10 +771,29 @@ var TranslationCore = (() => {
             noteFail(e, code);
           } else {
             // Single Retry Owner (domain-design §4, 2026-12-14 2-A): respect Retry-After
-            // (capped at 30 s) or bounded jitter over RETRY_GAP_MS before freeing _fetching.
+            // (capped at 30 s) or BEL-571 5-class 429 cooldown (also capped at 30 s) /
+            // bounded jitter over RETRY_GAP_MS before freeing _fetching.
+            let classified = null;
+            if (e && e.status === 429 && typeof UpstreamCooldown !== 'undefined'
+                && UpstreamCooldown && typeof UpstreamCooldown.classifyUpstreamTrouble === 'function') {
+              try {
+                classified = UpstreamCooldown.classifyUpstreamTrouble(
+                  e.status,
+                  (e.serverMessage || e.message || ''),
+                  e.retryAfter != null ? e.retryAfter : null,
+                  Date.now(),
+                  it._tries
+                );
+                if (classified && classified.kind) e.troubleKind = classified.kind;
+              } catch (_) {}
+            }
             const ra = e && Number.isFinite(e.retryAfter) && e.retryAfter >= 0 ? Math.min(e.retryAfter, 30000) : null;
+            const ucDelay = (ra == null && classified && Number.isFinite(classified.cooldownMs) && classified.cooldownMs > 0)
+              ? Math.min(classified.cooldownMs, 30000) : null;
             retryDelayMs = ra != null ? ra
-              : (win.RETRY_GAP_MS >= 100 ? win.RETRY_GAP_MS + Math.floor(Math.random() * 200) : win.RETRY_GAP_MS);
+              : (win.RETRY_GAP_MS >= 100
+                ? (ucDelay != null ? Math.max(win.RETRY_GAP_MS, ucDelay) : win.RETRY_GAP_MS + Math.floor(Math.random() * 200))
+                : win.RETRY_GAP_MS);
           } // exhausted → error UI
         }).finally(() => {
           clearTrackedTimer(stallTimer);

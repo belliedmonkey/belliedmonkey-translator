@@ -492,6 +492,12 @@
   "tts_hint_openai": {
     "message": "OpenAI가 2027-01-06에 /v1/audio/speech(tts-1, tts-1-hd, gpt-4o-mini-tts)를 종료합니다. 기기 내장 음성(무료 · 오프라인), QwenCloud, OpenRouter 또는 로컬 음성 엔드포인트로 전환하세요. 이 기기에 캐시된 오디오는 계속 재생할 수 있습니다."
   },
+  "tts_engine_openrouter_audio": {
+    "message": "OpenRouter · 오디오 모델 (2027-01-20 종료)"
+  },
+  "tts_hint_openrouter_audio": {
+    "message": "기본 모델 openai/gpt-audio-mini가 2027-01-20에 종료됩니다. 기기 내장 음성(무료 · 오프라인), QwenCloud, OpenRouter · speech로 전환하거나 openai/gpt-audio-1.5 같은 새 모델을 입력하세요. 캐시된 오디오는 계속 재생할 수 있습니다."
+  },
   "tts_base_url": {
     "message": "음성 엔드포인트 주소"
   },
@@ -1280,6 +1286,21 @@
   "stt_http": {
     "message": "전사 서비스가 오류를 반환했습니다",
     "description": "Speak exercise / transcription engine (§9.4)"
+  },
+  "stt_engine_openai": {
+    "message": "OpenAI Transcribe (2027-02-26 종료)"
+  },
+  "stt_hint_openai": {
+    "message": "OpenAI가 2027-02-26에 whisper-1, gpt-4o-transcribe, gpt-4o-mini-transcribe를 종료합니다. QwenCloud, Gemini Transcribe 또는 로컬 전사 엔드포인트로 전환하세요."
+  },
+  "stt_engine_openrouter": {
+    "message": "OpenRouter · 전사 (2027-02-26 종료)"
+  },
+  "stt_hint_openrouter": {
+    "message": "기본 모델 openai/gpt-4o-mini-transcribe가 2027-02-26에 종료됩니다. QwenCloud, Gemini Transcribe 또는 로컬 전사 엔드포인트로 전환하세요."
+  },
+  "stt_retired": {
+    "message": "이 전사 모델 또는 엔드포인트는 제공업체에서 종료되었습니다. 설정 › 전사에서 다른 전사 엔진이나 로컬 엔드포인트로 전환하세요."
   },
   "stt_empty": {
     "message": "음성이 인식되지 않았습니다 — 다시 시도하세요",
