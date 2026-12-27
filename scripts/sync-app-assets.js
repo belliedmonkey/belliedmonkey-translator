@@ -612,6 +612,8 @@ const BLOCKS = [
   // BEL-505：纯 Rust CPU+AMX 流式多语端侧 TTS（Pokka Mini 137 MiB + 离线前端 TN + 按需 8.1 MB ja.ucd）。
   // 必须在 speech-bridge 之前贴入 —— MTDeviceSpeech.speak() 按 type=="pokka" 调度 MTPokkaTtsManager。
   { name: 'mt-pokka-tts', src: 'pokka-tts.swift', label: 'pokka pure-rust streaming tts (BEL-505)' },
+  // BEL-570：原生 App TTS 时长跑飞/早停看门狗、断句无缝续播与 Live-Gated 原音闪避状态机。
+  { name: 'mt-tts-playback-guard', src: 'tts-playback-guard.swift', label: 'tts duration watchdog & live-gated ducking (BEL-570)' },
   // BEL-471 v2 Phase 2：Mac 旗舰 Qwen3-TTS 0.6B 懒加载桥（仅 macOS 14+ arm64 运行时动态加载 MTQwen3TTS.bundle，零主 App MLX 链接）。
   // 必须在 speech-bridge 之前贴入 —— MTDeviceSpeech 引用 MTMacFlagshipTts。
   { name: 'mt-mac-flagship-tts', src: 'mac-flagship-tts.swift', label: 'mac flagship tts bridge' },
