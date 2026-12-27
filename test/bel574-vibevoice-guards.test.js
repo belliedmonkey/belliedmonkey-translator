@@ -598,16 +598,21 @@ describe('BEL-574 · Deliverable 3c: MeetEval cpWER/cpCER 与 D0→Dfin 流式�
 describe('BEL-574 · Deliverable 4: 公开候选模型台账登记与去敏核验', () => {
   test('三份 VibeVoice 候选记录已落仓、状态精确且零敏感泄漏', () => {
     const expected = [
-      ['vibevoice-asr-bitnet.md', 'rejected'],
-      ['vibevoice-asr-streaming.md', 'parked'],
-      ['vibevoice-realtime-0.5b.md', 'rejected'],
+      ['vibevoice-asr-bitnet.md', 'rejected', true],
+      ['vibevoice-asr-streaming.md', 'parked', false],
+      ['vibevoice-realtime-0.5b.md', 'rejected', false],
     ];
-    for (const [file, status] of expected) {
+    for (const [file, status, isSelfMeasured] of expected) {
       const p = path.join(ROOT, 'models', file);
       ok(fs.existsSync(p), `缺少 models/${file}`);
       const txt = fs.readFileSync(p, 'utf8');
       ok(txt.includes('`' + status + '`'), `models/${file} 缺少状态 \`${status}\``);
-      ok(/self-measured\s*=\s*0/.test(txt), `models/${file} 须如实标注 self-measured = 0`);
+      if (isSelfMeasured) {
+        ok(txt.includes('self-measured') && txt.includes('12,787.9 MB') && txt.includes('qualityPass = false'),
+          `models/${file} 须如实记录 BEL-575 本机 self-measured 实测与 qualityPass = false`);
+      } else {
+        ok(/self-measured\s*=\s*0/.test(txt), `models/${file} 须如实标注 self-measured = 0`);
+      }
       ok(!/\/workspace\/|\bAIza[0-9A-Za-z_-]{20,}\b|\bsk-[A-Za-z0-9]{20,}\b/.test(txt), `models/${file} 含越界路径或疑似密钥`);
     }
   });
