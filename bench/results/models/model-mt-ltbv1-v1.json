@@ -1,0 +1,2132 @@
+{
+  "schema": "belliedmonkey.bm-bench-model-mt-ltbv1.v1",
+  "generatedOn": "2026-12-28",
+  "issue": "BEL-579",
+  "suite": "BM-Model",
+  "subSuite": "M2_ltbv1AntiSaturation",
+  "track": "Track-P",
+  "provenance": "self-measured",
+  "compositeScore": null,
+  "qualityPass": false,
+  "semanticHumanReview": 0,
+  "freeCreditSpendUsd": 0,
+  "apiSpendUsd": 0.057992,
+  "spendByRouteUsd": {
+    "deepseek-flash": 0.0397449,
+    "dashscope-qwen3.8-max": 0.0050088,
+    "dashscope-qwen-plus": 0.01323829
+  },
+  "capUsd": 0.095,
+  "callsByStage": {
+    "calibration": 0,
+    "translation": 0,
+    "verification": 0,
+    "cacheHits": 837,
+    "errors": 0
+  },
+  "dataset": {
+    "id": "ltbv1-bm-slice-v1",
+    "setVersion": "2026-12-28-v1.0-frozen",
+    "itemCount": 51,
+    "totalRuleCount": 74,
+    "itemsSha256": "819bf50bc80eb869977494e49a4c1fbbb73ecfc0175d71e8b4bc6ebd7d5898de",
+    "calibrationCount": 120,
+    "calibrationSha256": "a85f1ef3bee2ba518d537efeb9832d913e2b319de053ff21417a0cd67c7ded45",
+    "sourceFileSha256": "99fa3d547530b64b45fa3181811fba11281a013c53b9959091f770a5f6594b9f",
+    "dataLicense": "CC-BY-4.0",
+    "codeLicense": "MIT",
+    "clientBundled": false,
+    "verifiedLabelProvenance": "ltbv1-released-verifier:gemini-3.1-pro-preview (per official MIT scripts/03a-prepare_release.py:145 — NOT raw per-rule human verification labels; human-authored reference translations and human-written peer-reviewed verification_rules are included)."
+  },
+  "bfe": {
+    "answerStatus": "known-before-run",
+    "taskScopeBand": "band-1-static-known",
+    "levelRange": "L2",
+    "verifierModality": "binary-rules",
+    "knownCutoff": "2026-09-01",
+    "taxonomyReference": "Clean-room structural band metadata inspired conceptually by BFE 1.1 (arXiv:2612.02337); zero CC BY-NC-SA 4.0 text or figures copied."
+  },
+  "corpusOverlapStats": {
+    "ltbv1Total": 3456,
+    "ltbv1EvalTotal": 911,
+    "ltbv1MediaAll": {
+      "none": 3244,
+      "image": 164,
+      "audio": 47,
+      "video": 1
+    },
+    "bmLooseBoth": 1130,
+    "bmLooseMedia": {
+      "none": 1057,
+      "image": 51,
+      "audio": 22
+    },
+    "bmLooseEval": 248,
+    "bmStrictBoth": 1056,
+    "bmStrictMedia": {
+      "none": 991,
+      "image": 50,
+      "audio": 15
+    },
+    "bmStrictEval": 225,
+    "bmStrictRuleJudgmentsTrue": 18456,
+    "bmStrictRuleJudgmentsFalse": 36091,
+    "bmStrictEvalPairs": {
+      "en->de": 20,
+      "en->fr": 20,
+      "es->en": 20,
+      "zh-CN->en": 20,
+      "en->it": 19,
+      "en->zh-CN": 19,
+      "fr->en": 18,
+      "ar->en": 18,
+      "fr->de": 16,
+      "ru->en": 13,
+      "ja->en": 13,
+      "it->en": 12,
+      "de->en": 11,
+      "ko->en": 5,
+      "en->zh-TW": 1
+    },
+    "bmStrictImagePairs": {
+      "zh-CN->en": 13,
+      "de->en": 13,
+      "en->de": 7,
+      "en->zh-CN": 5,
+      "ar->en": 4,
+      "th->en": 1,
+      "it->en": 1,
+      "it->es": 1,
+      "fr->en": 1,
+      "en->it": 1,
+      "zh-CN->de": 1,
+      "ru->en": 1,
+      "ja->zh-CN": 1
+    },
+    "bmStrictAudioPairs": {
+      "zh-CN->en": 9,
+      "de->en": 2,
+      "en->zh-CN": 2,
+      "fr->en": 1,
+      "it->en": 1
+    },
+    "bmStrictSpecialLangCounts": {
+      "zh-TW": 4,
+      "zh-HK": 13,
+      "yue": 6,
+      "th": 1,
+      "pt": 2
+    }
+  },
+  "verifierCalibration": {
+    "deepseek-flash": {
+      "total": 120,
+      "parsedOk": 120,
+      "parseFail": 0,
+      "tp": 53,
+      "tn": 56,
+      "fp": 4,
+      "fn": 7,
+      "agreementPct": 90.8,
+      "falsePassCount": 4,
+      "falsePassRateOnRefFailsPct": 6.7,
+      "falseFailCount": 7,
+      "falseFailRateOnRefPassesPct": 11.7,
+      "precisionPct": 93,
+      "recallPct": 88.3,
+      "f1Pct": 90.6,
+      "cohenKappa": 0.8167,
+      "byPair": [
+        {
+          "key": "zh-CN->en",
+          "total": 18,
+          "agreementPct": 94.4,
+          "tp": 9,
+          "tn": 8,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "en->zh-CN",
+          "total": 17,
+          "agreementPct": 82.4,
+          "tp": 8,
+          "tn": 6,
+          "fp": 2,
+          "fn": 1
+        },
+        {
+          "key": "es->en",
+          "total": 12,
+          "agreementPct": 100,
+          "tp": 9,
+          "tn": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "ar->en",
+          "total": 9,
+          "agreementPct": 66.7,
+          "tp": 4,
+          "tn": 2,
+          "fp": 1,
+          "fn": 2
+        },
+        {
+          "key": "ko->en",
+          "total": 9,
+          "agreementPct": 100,
+          "tp": 3,
+          "tn": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "yue->en",
+          "total": 8,
+          "agreementPct": 100,
+          "tp": 6,
+          "tn": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "en->it",
+          "total": 7,
+          "agreementPct": 85.7,
+          "tp": 3,
+          "tn": 3,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "en->de",
+          "total": 6,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 5,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "en->fr",
+          "total": 6,
+          "agreementPct": 100,
+          "tp": 0,
+          "tn": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "fr->en",
+          "total": 6,
+          "agreementPct": 100,
+          "tp": 2,
+          "tn": 4,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "de->en",
+          "total": 4,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "en->zh-TW",
+          "total": 4,
+          "agreementPct": 75,
+          "tp": 2,
+          "tn": 1,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "zh-CN->zh-TW",
+          "total": 4,
+          "agreementPct": 75,
+          "tp": 3,
+          "tn": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        {
+          "key": "ja->en",
+          "total": 3,
+          "agreementPct": 100,
+          "tp": 0,
+          "tn": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "ru->en",
+          "total": 3,
+          "agreementPct": 66.7,
+          "tp": 0,
+          "tn": 2,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "fr->pt",
+          "total": 2,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "zh-TW->en",
+          "total": 2,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      ],
+      "topLinguistics": [
+        {
+          "key": "Semantic/Lexical",
+          "total": 114,
+          "agreementPct": 91.2,
+          "tp": 51,
+          "tn": 53,
+          "fp": 3,
+          "fn": 7
+        },
+        {
+          "key": "Pragmatic",
+          "total": 59,
+          "agreementPct": 91.5,
+          "tp": 26,
+          "tn": 28,
+          "fp": 2,
+          "fn": 3
+        },
+        {
+          "key": "Polysemy",
+          "total": 49,
+          "agreementPct": 89.8,
+          "tp": 23,
+          "tn": 21,
+          "fp": 2,
+          "fn": 3
+        },
+        {
+          "key": "Conventions",
+          "total": 32,
+          "agreementPct": 90.6,
+          "tp": 16,
+          "tn": 13,
+          "fp": 1,
+          "fn": 2
+        },
+        {
+          "key": "Cultural Artifact",
+          "total": 29,
+          "agreementPct": 82.8,
+          "tp": 11,
+          "tn": 13,
+          "fp": 1,
+          "fn": 4
+        },
+        {
+          "key": "Slang",
+          "total": 28,
+          "agreementPct": 100,
+          "tp": 16,
+          "tn": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "Syntactic",
+          "total": 28,
+          "agreementPct": 75,
+          "tp": 12,
+          "tn": 9,
+          "fp": 2,
+          "fn": 5
+        },
+        {
+          "key": "Variant Specifics",
+          "total": 25,
+          "agreementPct": 88,
+          "tp": 16,
+          "tn": 6,
+          "fp": 1,
+          "fn": 2
+        },
+        {
+          "key": "Target Gap: Words to Phrases",
+          "total": 21,
+          "agreementPct": 90.5,
+          "tp": 8,
+          "tn": 11,
+          "fp": 1,
+          "fn": 1
+        },
+        {
+          "key": "Collocation",
+          "total": 15,
+          "agreementPct": 93.3,
+          "tp": 9,
+          "tn": 5,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "Metaphor",
+          "total": 15,
+          "agreementPct": 93.3,
+          "tp": 6,
+          "tn": 8,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "Wordplay",
+          "total": 14,
+          "agreementPct": 85.7,
+          "tp": 7,
+          "tn": 5,
+          "fp": 0,
+          "fn": 2
+        }
+      ],
+      "humanSubsetAgreementPct": 93.3,
+      "mtSubsetAgreementPct": 90.5
+    },
+    "dashscope-qwen-plus": {
+      "total": 120,
+      "parsedOk": 120,
+      "parseFail": 0,
+      "tp": 37,
+      "tn": 57,
+      "fp": 3,
+      "fn": 23,
+      "agreementPct": 78.3,
+      "falsePassCount": 3,
+      "falsePassRateOnRefFailsPct": 5,
+      "falseFailCount": 23,
+      "falseFailRateOnRefPassesPct": 38.3,
+      "precisionPct": 92.5,
+      "recallPct": 61.7,
+      "f1Pct": 74,
+      "cohenKappa": 0.5667,
+      "byPair": [
+        {
+          "key": "zh-CN->en",
+          "total": 18,
+          "agreementPct": 83.3,
+          "tp": 7,
+          "tn": 8,
+          "fp": 0,
+          "fn": 3
+        },
+        {
+          "key": "en->zh-CN",
+          "total": 17,
+          "agreementPct": 82.4,
+          "tp": 7,
+          "tn": 7,
+          "fp": 1,
+          "fn": 2
+        },
+        {
+          "key": "es->en",
+          "total": 12,
+          "agreementPct": 50,
+          "tp": 3,
+          "tn": 3,
+          "fp": 0,
+          "fn": 6
+        },
+        {
+          "key": "ar->en",
+          "total": 9,
+          "agreementPct": 66.7,
+          "tp": 4,
+          "tn": 2,
+          "fp": 1,
+          "fn": 2
+        },
+        {
+          "key": "ko->en",
+          "total": 9,
+          "agreementPct": 88.9,
+          "tp": 2,
+          "tn": 6,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "yue->en",
+          "total": 8,
+          "agreementPct": 87.5,
+          "tp": 5,
+          "tn": 2,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "en->it",
+          "total": 7,
+          "agreementPct": 57.1,
+          "tp": 1,
+          "tn": 3,
+          "fp": 0,
+          "fn": 3
+        },
+        {
+          "key": "en->de",
+          "total": 6,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 5,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "en->fr",
+          "total": 6,
+          "agreementPct": 100,
+          "tp": 0,
+          "tn": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "fr->en",
+          "total": 6,
+          "agreementPct": 83.3,
+          "tp": 1,
+          "tn": 4,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "de->en",
+          "total": 4,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "en->zh-TW",
+          "total": 4,
+          "agreementPct": 25,
+          "tp": 0,
+          "tn": 1,
+          "fp": 0,
+          "fn": 3
+        },
+        {
+          "key": "zh-CN->zh-TW",
+          "total": 4,
+          "agreementPct": 75,
+          "tp": 3,
+          "tn": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        {
+          "key": "ja->en",
+          "total": 3,
+          "agreementPct": 100,
+          "tp": 0,
+          "tn": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "ru->en",
+          "total": 3,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "fr->pt",
+          "total": 2,
+          "agreementPct": 50,
+          "tp": 0,
+          "tn": 1,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "zh-TW->en",
+          "total": 2,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      ],
+      "topLinguistics": [
+        {
+          "key": "Semantic/Lexical",
+          "total": 114,
+          "agreementPct": 77.2,
+          "tp": 35,
+          "tn": 53,
+          "fp": 3,
+          "fn": 23
+        },
+        {
+          "key": "Pragmatic",
+          "total": 59,
+          "agreementPct": 76.3,
+          "tp": 15,
+          "tn": 30,
+          "fp": 0,
+          "fn": 14
+        },
+        {
+          "key": "Polysemy",
+          "total": 49,
+          "agreementPct": 77.6,
+          "tp": 17,
+          "tn": 21,
+          "fp": 2,
+          "fn": 9
+        },
+        {
+          "key": "Conventions",
+          "total": 32,
+          "agreementPct": 78.1,
+          "tp": 11,
+          "tn": 14,
+          "fp": 0,
+          "fn": 7
+        },
+        {
+          "key": "Cultural Artifact",
+          "total": 29,
+          "agreementPct": 79.3,
+          "tp": 9,
+          "tn": 14,
+          "fp": 0,
+          "fn": 6
+        },
+        {
+          "key": "Slang",
+          "total": 28,
+          "agreementPct": 71.4,
+          "tp": 9,
+          "tn": 11,
+          "fp": 1,
+          "fn": 7
+        },
+        {
+          "key": "Syntactic",
+          "total": 28,
+          "agreementPct": 60.7,
+          "tp": 6,
+          "tn": 11,
+          "fp": 0,
+          "fn": 11
+        },
+        {
+          "key": "Variant Specifics",
+          "total": 25,
+          "agreementPct": 60,
+          "tp": 9,
+          "tn": 6,
+          "fp": 1,
+          "fn": 9
+        },
+        {
+          "key": "Target Gap: Words to Phrases",
+          "total": 21,
+          "agreementPct": 76.2,
+          "tp": 5,
+          "tn": 11,
+          "fp": 1,
+          "fn": 4
+        },
+        {
+          "key": "Collocation",
+          "total": 15,
+          "agreementPct": 66.7,
+          "tp": 6,
+          "tn": 4,
+          "fp": 1,
+          "fn": 4
+        },
+        {
+          "key": "Metaphor",
+          "total": 15,
+          "agreementPct": 93.3,
+          "tp": 6,
+          "tn": 8,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "Wordplay",
+          "total": 14,
+          "agreementPct": 64.3,
+          "tp": 4,
+          "tn": 5,
+          "fp": 0,
+          "fn": 5
+        }
+      ],
+      "humanSubsetAgreementPct": 73.3,
+      "mtSubsetAgreementPct": 79
+    },
+    "dual-and": {
+      "total": 120,
+      "parsedOk": 120,
+      "parseFail": 0,
+      "tp": 36,
+      "tn": 59,
+      "fp": 1,
+      "fn": 24,
+      "agreementPct": 79.2,
+      "falsePassCount": 1,
+      "falsePassRateOnRefFailsPct": 1.7,
+      "falseFailCount": 24,
+      "falseFailRateOnRefPassesPct": 40,
+      "precisionPct": 97.3,
+      "recallPct": 60,
+      "f1Pct": 74.2,
+      "cohenKappa": 0.5833,
+      "byPair": [
+        {
+          "key": "zh-CN->en",
+          "total": 18,
+          "agreementPct": 83.3,
+          "tp": 7,
+          "tn": 8,
+          "fp": 0,
+          "fn": 3
+        },
+        {
+          "key": "en->zh-CN",
+          "total": 17,
+          "agreementPct": 88.2,
+          "tp": 7,
+          "tn": 8,
+          "fp": 0,
+          "fn": 2
+        },
+        {
+          "key": "es->en",
+          "total": 12,
+          "agreementPct": 50,
+          "tp": 3,
+          "tn": 3,
+          "fp": 0,
+          "fn": 6
+        },
+        {
+          "key": "ar->en",
+          "total": 9,
+          "agreementPct": 77.8,
+          "tp": 4,
+          "tn": 3,
+          "fp": 0,
+          "fn": 2
+        },
+        {
+          "key": "ko->en",
+          "total": 9,
+          "agreementPct": 88.9,
+          "tp": 2,
+          "tn": 6,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "yue->en",
+          "total": 8,
+          "agreementPct": 87.5,
+          "tp": 5,
+          "tn": 2,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "en->it",
+          "total": 7,
+          "agreementPct": 57.1,
+          "tp": 1,
+          "tn": 3,
+          "fp": 0,
+          "fn": 3
+        },
+        {
+          "key": "en->de",
+          "total": 6,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 5,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "en->fr",
+          "total": 6,
+          "agreementPct": 100,
+          "tp": 0,
+          "tn": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "fr->en",
+          "total": 6,
+          "agreementPct": 83.3,
+          "tp": 1,
+          "tn": 4,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "de->en",
+          "total": 4,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "en->zh-TW",
+          "total": 4,
+          "agreementPct": 25,
+          "tp": 0,
+          "tn": 1,
+          "fp": 0,
+          "fn": 3
+        },
+        {
+          "key": "zh-CN->zh-TW",
+          "total": 4,
+          "agreementPct": 75,
+          "tp": 3,
+          "tn": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        {
+          "key": "ja->en",
+          "total": 3,
+          "agreementPct": 100,
+          "tp": 0,
+          "tn": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "ru->en",
+          "total": 3,
+          "agreementPct": 66.7,
+          "tp": 0,
+          "tn": 2,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "fr->pt",
+          "total": 2,
+          "agreementPct": 50,
+          "tp": 0,
+          "tn": 1,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "zh-TW->en",
+          "total": 2,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      ],
+      "topLinguistics": [
+        {
+          "key": "Semantic/Lexical",
+          "total": 114,
+          "agreementPct": 78.1,
+          "tp": 34,
+          "tn": 55,
+          "fp": 1,
+          "fn": 24
+        },
+        {
+          "key": "Pragmatic",
+          "total": 59,
+          "agreementPct": 76.3,
+          "tp": 15,
+          "tn": 30,
+          "fp": 0,
+          "fn": 14
+        },
+        {
+          "key": "Polysemy",
+          "total": 49,
+          "agreementPct": 79.6,
+          "tp": 17,
+          "tn": 22,
+          "fp": 1,
+          "fn": 9
+        },
+        {
+          "key": "Conventions",
+          "total": 32,
+          "agreementPct": 78.1,
+          "tp": 11,
+          "tn": 14,
+          "fp": 0,
+          "fn": 7
+        },
+        {
+          "key": "Cultural Artifact",
+          "total": 29,
+          "agreementPct": 75.9,
+          "tp": 8,
+          "tn": 14,
+          "fp": 0,
+          "fn": 7
+        },
+        {
+          "key": "Slang",
+          "total": 28,
+          "agreementPct": 75,
+          "tp": 9,
+          "tn": 12,
+          "fp": 0,
+          "fn": 7
+        },
+        {
+          "key": "Syntactic",
+          "total": 28,
+          "agreementPct": 57.1,
+          "tp": 5,
+          "tn": 11,
+          "fp": 0,
+          "fn": 12
+        },
+        {
+          "key": "Variant Specifics",
+          "total": 25,
+          "agreementPct": 64,
+          "tp": 9,
+          "tn": 7,
+          "fp": 0,
+          "fn": 9
+        },
+        {
+          "key": "Target Gap: Words to Phrases",
+          "total": 21,
+          "agreementPct": 81,
+          "tp": 5,
+          "tn": 12,
+          "fp": 0,
+          "fn": 4
+        },
+        {
+          "key": "Collocation",
+          "total": 15,
+          "agreementPct": 73.3,
+          "tp": 6,
+          "tn": 5,
+          "fp": 0,
+          "fn": 4
+        },
+        {
+          "key": "Metaphor",
+          "total": 15,
+          "agreementPct": 86.7,
+          "tp": 5,
+          "tn": 8,
+          "fp": 0,
+          "fn": 2
+        },
+        {
+          "key": "Wordplay",
+          "total": 14,
+          "agreementPct": 64.3,
+          "tp": 4,
+          "tn": 5,
+          "fp": 0,
+          "fn": 5
+        }
+      ]
+    },
+    "dual-or": {
+      "total": 120,
+      "parsedOk": 120,
+      "parseFail": 0,
+      "tp": 54,
+      "tn": 54,
+      "fp": 6,
+      "fn": 6,
+      "agreementPct": 90,
+      "falsePassCount": 6,
+      "falsePassRateOnRefFailsPct": 10,
+      "falseFailCount": 6,
+      "falseFailRateOnRefPassesPct": 10,
+      "precisionPct": 90,
+      "recallPct": 90,
+      "f1Pct": 90,
+      "cohenKappa": 0.8,
+      "byPair": [
+        {
+          "key": "zh-CN->en",
+          "total": 18,
+          "agreementPct": 94.4,
+          "tp": 9,
+          "tn": 8,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "en->zh-CN",
+          "total": 17,
+          "agreementPct": 76.5,
+          "tp": 8,
+          "tn": 5,
+          "fp": 3,
+          "fn": 1
+        },
+        {
+          "key": "es->en",
+          "total": 12,
+          "agreementPct": 100,
+          "tp": 9,
+          "tn": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "ar->en",
+          "total": 9,
+          "agreementPct": 55.6,
+          "tp": 4,
+          "tn": 1,
+          "fp": 2,
+          "fn": 2
+        },
+        {
+          "key": "ko->en",
+          "total": 9,
+          "agreementPct": 100,
+          "tp": 3,
+          "tn": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "yue->en",
+          "total": 8,
+          "agreementPct": 100,
+          "tp": 6,
+          "tn": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "en->it",
+          "total": 7,
+          "agreementPct": 85.7,
+          "tp": 3,
+          "tn": 3,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "en->de",
+          "total": 6,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 5,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "en->fr",
+          "total": 6,
+          "agreementPct": 100,
+          "tp": 0,
+          "tn": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "fr->en",
+          "total": 6,
+          "agreementPct": 100,
+          "tp": 2,
+          "tn": 4,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "de->en",
+          "total": 4,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "en->zh-TW",
+          "total": 4,
+          "agreementPct": 75,
+          "tp": 2,
+          "tn": 1,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "key": "zh-CN->zh-TW",
+          "total": 4,
+          "agreementPct": 75,
+          "tp": 3,
+          "tn": 0,
+          "fp": 1,
+          "fn": 0
+        },
+        {
+          "key": "ja->en",
+          "total": 3,
+          "agreementPct": 100,
+          "tp": 0,
+          "tn": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "ru->en",
+          "total": 3,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "fr->pt",
+          "total": 2,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "zh-TW->en",
+          "total": 2,
+          "agreementPct": 100,
+          "tp": 1,
+          "tn": 1,
+          "fp": 0,
+          "fn": 0
+        }
+      ],
+      "topLinguistics": [
+        {
+          "key": "Semantic/Lexical",
+          "total": 114,
+          "agreementPct": 90.4,
+          "tp": 52,
+          "tn": 51,
+          "fp": 5,
+          "fn": 6
+        },
+        {
+          "key": "Pragmatic",
+          "total": 59,
+          "agreementPct": 91.5,
+          "tp": 26,
+          "tn": 28,
+          "fp": 2,
+          "fn": 3
+        },
+        {
+          "key": "Polysemy",
+          "total": 49,
+          "agreementPct": 87.8,
+          "tp": 23,
+          "tn": 20,
+          "fp": 3,
+          "fn": 3
+        },
+        {
+          "key": "Conventions",
+          "total": 32,
+          "agreementPct": 90.6,
+          "tp": 16,
+          "tn": 13,
+          "fp": 1,
+          "fn": 2
+        },
+        {
+          "key": "Cultural Artifact",
+          "total": 29,
+          "agreementPct": 86.2,
+          "tp": 12,
+          "tn": 13,
+          "fp": 1,
+          "fn": 3
+        },
+        {
+          "key": "Slang",
+          "total": 28,
+          "agreementPct": 96.4,
+          "tp": 16,
+          "tn": 11,
+          "fp": 1,
+          "fn": 0
+        },
+        {
+          "key": "Syntactic",
+          "total": 28,
+          "agreementPct": 78.6,
+          "tp": 13,
+          "tn": 9,
+          "fp": 2,
+          "fn": 4
+        },
+        {
+          "key": "Variant Specifics",
+          "total": 25,
+          "agreementPct": 84,
+          "tp": 16,
+          "tn": 5,
+          "fp": 2,
+          "fn": 2
+        },
+        {
+          "key": "Target Gap: Words to Phrases",
+          "total": 21,
+          "agreementPct": 85.7,
+          "tp": 8,
+          "tn": 10,
+          "fp": 2,
+          "fn": 1
+        },
+        {
+          "key": "Collocation",
+          "total": 15,
+          "agreementPct": 86.7,
+          "tp": 9,
+          "tn": 4,
+          "fp": 1,
+          "fn": 1
+        },
+        {
+          "key": "Metaphor",
+          "total": 15,
+          "agreementPct": 100,
+          "tp": 7,
+          "tn": 8,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "key": "Wordplay",
+          "total": 14,
+          "agreementPct": 85.7,
+          "tp": 7,
+          "tn": 5,
+          "fp": 0,
+          "fn": 2
+        }
+      ]
+    }
+  },
+  "publishedBaselinesOnSlice": [
+    {
+      "model": "human",
+      "items": 51,
+      "itemPassed": 51,
+      "itemPassPct": 100,
+      "rulePassed": 74,
+      "ruleTotal": 74,
+      "rulePassPct": 100,
+      "provenance": "ltbv1-human-reference (scored by released Gemini 3.1 Pro verifier)"
+    },
+    {
+      "model": "Gemini 3.1 Pro",
+      "items": 51,
+      "itemPassed": 5,
+      "itemPassPct": 9.8,
+      "rulePassed": 22,
+      "ruleTotal": 74,
+      "rulePassPct": 29.7,
+      "provenance": "ltbv1-released-verifier:gemini-3.1-pro-preview"
+    },
+    {
+      "model": "GPT-5.6 Sol",
+      "items": 51,
+      "itemPassed": 3,
+      "itemPassPct": 5.9,
+      "rulePassed": 19,
+      "ruleTotal": 74,
+      "rulePassPct": 25.7,
+      "provenance": "ltbv1-released-verifier:gemini-3.1-pro-preview"
+    },
+    {
+      "model": "Qwen 3.7 Plus",
+      "items": 51,
+      "itemPassed": 3,
+      "itemPassPct": 5.9,
+      "rulePassed": 17,
+      "ruleTotal": 74,
+      "rulePassPct": 23,
+      "provenance": "ltbv1-released-verifier:gemini-3.1-pro-preview"
+    },
+    {
+      "model": "Qwen 3.7 Flash",
+      "items": 51,
+      "itemPassed": 0,
+      "itemPassPct": 0,
+      "rulePassed": 11,
+      "ruleTotal": 74,
+      "rulePassPct": 14.9,
+      "provenance": "ltbv1-released-verifier:gemini-3.1-pro-preview"
+    },
+    {
+      "model": "Deepseek V4 Pro",
+      "items": 51,
+      "itemPassed": 3,
+      "itemPassPct": 5.9,
+      "rulePassed": 19,
+      "ruleTotal": 74,
+      "rulePassPct": 25.7,
+      "provenance": "ltbv1-released-verifier:gemini-3.1-pro-preview"
+    },
+    {
+      "model": "Gemini 3.5 Flash Lite",
+      "items": 51,
+      "itemPassed": 1,
+      "itemPassPct": 2,
+      "rulePassed": 10,
+      "ruleTotal": 74,
+      "rulePassPct": 13.5,
+      "provenance": "ltbv1-released-verifier:gemini-3.1-pro-preview"
+    },
+    {
+      "model": "Claude Sonnet 4.5",
+      "items": 51,
+      "itemPassed": 3,
+      "itemPassPct": 5.9,
+      "rulePassed": 16,
+      "ruleTotal": 74,
+      "rulePassPct": 21.6,
+      "provenance": "ltbv1-released-verifier:gemini-3.1-pro-preview"
+    }
+  ],
+  "models": [
+    {
+      "id": "deepseek-flash",
+      "label": "deepseek-flash (DeepSeek V4.1 Flash)",
+      "provider": "deepseek",
+      "vendorFamily": "deepseek",
+      "crossVendorVerifier": "dashscope-qwen-plus",
+      "callsOk": 51,
+      "callsTotal": 51,
+      "latencyMs": {
+        "p50": 395,
+        "p90": 634
+      },
+      "thinkingTokensTotal": 0,
+      "translationCostUsd": 0.00357,
+      "priceBasis": "DeepSeek V4.1 Flash conservative Peak list price ($0.30/$1.20 per 1M)",
+      "byVerifier": {
+        "deepseek-flash": {
+          "itemsComplete": 51,
+          "itemPassed": 3,
+          "itemPassPct": 5.9,
+          "rulePassed": 18,
+          "ruleTotal": 74,
+          "rulePassPct": 24.3
+        },
+        "dashscope-qwen-plus": {
+          "itemsComplete": 51,
+          "itemPassed": 4,
+          "itemPassPct": 7.8,
+          "rulePassed": 17,
+          "ruleTotal": 74,
+          "rulePassPct": 23
+        },
+        "crossVendorOnly": {
+          "itemsComplete": 51,
+          "itemPassed": 4,
+          "itemPassPct": 7.8,
+          "rulePassed": 17,
+          "ruleTotal": 74,
+          "rulePassPct": 23
+        },
+        "dualAndStrict": {
+          "itemsComplete": 51,
+          "itemPassed": 2,
+          "itemPassPct": 3.9,
+          "rulePassed": 15,
+          "ruleTotal": 74,
+          "rulePassPct": 20.3
+        }
+      },
+      "itemPassPct": 3.9,
+      "byPair": {
+        "zh-CN->en": {
+          "total": 7,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "en->zh-CN": {
+          "total": 7,
+          "dualAndPassed": 1,
+          "crossPassed": 2
+        },
+        "en->zh-TW": {
+          "total": 1,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "zh-CN->zh-TW": {
+          "total": 1,
+          "dualAndPassed": 0,
+          "crossPassed": 1
+        },
+        "zh-TW->en": {
+          "total": 1,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "yue->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "fr->pt": {
+          "total": 1,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "en->de": {
+          "total": 4,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "en->fr": {
+          "total": 4,
+          "dualAndPassed": 1,
+          "crossPassed": 1
+        },
+        "en->it": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "de->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "fr->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "es->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "ja->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "ko->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "ar->en": {
+          "total": 2,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "ru->en": {
+          "total": 2,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        }
+      },
+      "sampleFailures": [
+        {
+          "itemId": "ltb-2513",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Polysemy",
+            "Slang",
+            "Metaphor"
+          ],
+          "failedRulesDualAnd": [
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-3163",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Induced Confusion",
+            "Polysemy",
+            "Wordplay"
+          ],
+          "failedRulesDualAnd": [
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-3471",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Internet Cultural Artifact",
+            "Named Entity",
+            "Domain Preservation"
+          ],
+          "failedRulesDualAnd": [
+            0,
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-1304",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Cultural Artifact",
+            "Target Gap: Words to Phrases",
+            "Lexical Gradation"
+          ],
+          "failedRulesDualAnd": [
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-1536",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Internet Cultural Artifact",
+            "Metaphor",
+            "Style Preservation"
+          ],
+          "failedRulesDualAnd": [
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-1564",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Internet Cultural Artifact",
+            "Slang",
+            "Metaphor"
+          ],
+          "failedRulesDualAnd": [
+            0
+          ]
+        },
+        {
+          "itemId": "ltb-2787",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "NEW:Zero Anaphora",
+            "Syntactic",
+            "Pragmatic"
+          ],
+          "failedRulesDualAnd": [
+            0
+          ]
+        },
+        {
+          "itemId": "ltb-3049",
+          "pair": "en->zh-CN",
+          "linguistics": [
+            "Wordplay",
+            "Polysemy",
+            "Semantic/Lexical"
+          ],
+          "failedRulesDualAnd": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dashscope-qwen3.8-max",
+      "label": "qwen3.8-max (DashScope)",
+      "provider": "qwen",
+      "vendorFamily": "qwen",
+      "crossVendorVerifier": "deepseek-flash",
+      "callsOk": 51,
+      "callsTotal": 51,
+      "latencyMs": {
+        "p50": 1018,
+        "p90": 1939
+      },
+      "thinkingTokensTotal": 0,
+      "translationCostUsd": 0.005009,
+      "priceBasis": "DashScope CN qwen3.8-max reference rate ($0.40/$1.60 per 1M)",
+      "byVerifier": {
+        "deepseek-flash": {
+          "itemsComplete": 51,
+          "itemPassed": 6,
+          "itemPassPct": 11.8,
+          "rulePassed": 17,
+          "ruleTotal": 74,
+          "rulePassPct": 23
+        },
+        "dashscope-qwen-plus": {
+          "itemsComplete": 51,
+          "itemPassed": 4,
+          "itemPassPct": 7.8,
+          "rulePassed": 12,
+          "ruleTotal": 74,
+          "rulePassPct": 16.2
+        },
+        "crossVendorOnly": {
+          "itemsComplete": 51,
+          "itemPassed": 6,
+          "itemPassPct": 11.8,
+          "rulePassed": 17,
+          "ruleTotal": 74,
+          "rulePassPct": 23
+        },
+        "dualAndStrict": {
+          "itemsComplete": 51,
+          "itemPassed": 2,
+          "itemPassPct": 3.9,
+          "rulePassed": 9,
+          "ruleTotal": 74,
+          "rulePassPct": 12.2
+        }
+      },
+      "itemPassPct": 3.9,
+      "byPair": {
+        "zh-CN->en": {
+          "total": 7,
+          "dualAndPassed": 0,
+          "crossPassed": 1
+        },
+        "en->zh-CN": {
+          "total": 7,
+          "dualAndPassed": 1,
+          "crossPassed": 2
+        },
+        "en->zh-TW": {
+          "total": 1,
+          "dualAndPassed": 0,
+          "crossPassed": 1
+        },
+        "zh-CN->zh-TW": {
+          "total": 1,
+          "dualAndPassed": 1,
+          "crossPassed": 1
+        },
+        "zh-TW->en": {
+          "total": 1,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "yue->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "fr->pt": {
+          "total": 1,
+          "dualAndPassed": 0,
+          "crossPassed": 1
+        },
+        "en->de": {
+          "total": 4,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "en->fr": {
+          "total": 4,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "en->it": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "de->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "fr->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "es->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "ja->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "ko->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "ar->en": {
+          "total": 2,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "ru->en": {
+          "total": 2,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        }
+      },
+      "sampleFailures": [
+        {
+          "itemId": "ltb-2513",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Polysemy",
+            "Slang",
+            "Metaphor"
+          ],
+          "failedRulesDualAnd": [
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-3163",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Induced Confusion",
+            "Polysemy",
+            "Wordplay"
+          ],
+          "failedRulesDualAnd": [
+            0,
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-3471",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Internet Cultural Artifact",
+            "Named Entity",
+            "Domain Preservation"
+          ],
+          "failedRulesDualAnd": [
+            0,
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-1304",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Cultural Artifact",
+            "Target Gap: Words to Phrases",
+            "Lexical Gradation"
+          ],
+          "failedRulesDualAnd": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "itemId": "ltb-1536",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Internet Cultural Artifact",
+            "Metaphor",
+            "Style Preservation"
+          ],
+          "failedRulesDualAnd": [
+            0,
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-1564",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Internet Cultural Artifact",
+            "Slang",
+            "Metaphor"
+          ],
+          "failedRulesDualAnd": [
+            0
+          ]
+        },
+        {
+          "itemId": "ltb-2787",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "NEW:Zero Anaphora",
+            "Syntactic",
+            "Pragmatic"
+          ],
+          "failedRulesDualAnd": [
+            0
+          ]
+        },
+        {
+          "itemId": "ltb-3049",
+          "pair": "en->zh-CN",
+          "linguistics": [
+            "Wordplay",
+            "Polysemy",
+            "Semantic/Lexical"
+          ],
+          "failedRulesDualAnd": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dashscope-qwen-plus",
+      "label": "qwen-plus (DashScope)",
+      "provider": "qwen",
+      "vendorFamily": "qwen",
+      "crossVendorVerifier": "deepseek-flash",
+      "callsOk": 51,
+      "callsTotal": 51,
+      "latencyMs": {
+        "p50": 723,
+        "p90": 1781
+      },
+      "thinkingTokensTotal": 0,
+      "translationCostUsd": 0.001162,
+      "priceBasis": "DashScope CN qwen-plus reference rate ($0.11/$0.28 per 1M)",
+      "byVerifier": {
+        "deepseek-flash": {
+          "itemsComplete": 51,
+          "itemPassed": 1,
+          "itemPassPct": 2,
+          "rulePassed": 10,
+          "ruleTotal": 74,
+          "rulePassPct": 13.5
+        },
+        "dashscope-qwen-plus": {
+          "itemsComplete": 51,
+          "itemPassed": 3,
+          "itemPassPct": 5.9,
+          "rulePassed": 11,
+          "ruleTotal": 74,
+          "rulePassPct": 14.9
+        },
+        "crossVendorOnly": {
+          "itemsComplete": 51,
+          "itemPassed": 1,
+          "itemPassPct": 2,
+          "rulePassed": 10,
+          "ruleTotal": 74,
+          "rulePassPct": 13.5
+        },
+        "dualAndStrict": {
+          "itemsComplete": 51,
+          "itemPassed": 1,
+          "itemPassPct": 2,
+          "rulePassed": 9,
+          "ruleTotal": 74,
+          "rulePassPct": 12.2
+        }
+      },
+      "itemPassPct": 2,
+      "byPair": {
+        "zh-CN->en": {
+          "total": 7,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "en->zh-CN": {
+          "total": 7,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "en->zh-TW": {
+          "total": 1,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "zh-CN->zh-TW": {
+          "total": 1,
+          "dualAndPassed": 1,
+          "crossPassed": 1
+        },
+        "zh-TW->en": {
+          "total": 1,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "yue->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "fr->pt": {
+          "total": 1,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "en->de": {
+          "total": 4,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "en->fr": {
+          "total": 4,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "en->it": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "de->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "fr->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "es->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "ja->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "ko->en": {
+          "total": 3,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "ar->en": {
+          "total": 2,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        },
+        "ru->en": {
+          "total": 2,
+          "dualAndPassed": 0,
+          "crossPassed": 0
+        }
+      },
+      "sampleFailures": [
+        {
+          "itemId": "ltb-2513",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Polysemy",
+            "Slang",
+            "Metaphor"
+          ],
+          "failedRulesDualAnd": [
+            0,
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-3163",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Induced Confusion",
+            "Polysemy",
+            "Wordplay"
+          ],
+          "failedRulesDualAnd": [
+            0,
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-3471",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Internet Cultural Artifact",
+            "Named Entity",
+            "Domain Preservation"
+          ],
+          "failedRulesDualAnd": [
+            0,
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-1304",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Cultural Artifact",
+            "Target Gap: Words to Phrases",
+            "Lexical Gradation"
+          ],
+          "failedRulesDualAnd": [
+            0,
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-1536",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Internet Cultural Artifact",
+            "Metaphor",
+            "Style Preservation"
+          ],
+          "failedRulesDualAnd": [
+            0,
+            1
+          ]
+        },
+        {
+          "itemId": "ltb-1564",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "Internet Cultural Artifact",
+            "Slang",
+            "Metaphor"
+          ],
+          "failedRulesDualAnd": [
+            0
+          ]
+        },
+        {
+          "itemId": "ltb-2787",
+          "pair": "zh-CN->en",
+          "linguistics": [
+            "NEW:Zero Anaphora",
+            "Syntactic",
+            "Pragmatic"
+          ],
+          "failedRulesDualAnd": [
+            0
+          ]
+        },
+        {
+          "itemId": "ltb-3049",
+          "pair": "en->zh-CN",
+          "linguistics": [
+            "Wordplay",
+            "Polysemy",
+            "Semantic/Lexical"
+          ],
+          "failedRulesDualAnd": [
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "saturationAudit": {
+    "dualAndStrict": {
+      "thresholdPct": 95,
+      "minSpreadPct": 15,
+      "maxModelPassPct": 3.9,
+      "minModelPassPct": 2,
+      "liveSpreadPp": 1.9,
+      "breaksCeiling": true,
+      "exposesMinSpreadAmongLive": false,
+      "headroomVsHumanPp": 96.1,
+      "exposesMinSpreadVsHuman": true
+    },
+    "crossVendorOnly": {
+      "thresholdPct": 95,
+      "minSpreadPct": 15,
+      "maxModelPassPct": 11.8,
+      "minModelPassPct": 2,
+      "liveSpreadPp": 9.8,
+      "breaksCeiling": true,
+      "exposesMinSpreadAmongLive": false,
+      "headroomVsHumanPp": 88.2,
+      "exposesMinSpreadVsHuman": true
+    },
+    "deepseekFlashVerifier": {
+      "thresholdPct": 95,
+      "minSpreadPct": 15,
+      "maxModelPassPct": 11.8,
+      "minModelPassPct": 2,
+      "liveSpreadPp": 9.8,
+      "breaksCeiling": true,
+      "exposesMinSpreadAmongLive": false,
+      "headroomVsHumanPp": 88.2,
+      "exposesMinSpreadVsHuman": true
+    },
+    "qwenPlusVerifier": {
+      "thresholdPct": 95,
+      "minSpreadPct": 15,
+      "maxModelPassPct": 7.8,
+      "minModelPassPct": 5.9,
+      "liveSpreadPp": 1.9,
+      "breaksCeiling": true,
+      "exposesMinSpreadAmongLive": false,
+      "headroomVsHumanPp": 92.2,
+      "exposesMinSpreadVsHuman": true
+    }
+  },
+  "ruling": {
+    "decision": "adopt-with-caveat",
+    "criteria": {
+      "strictEvalItemsGe30": true,
+      "strictEvalItems": 225,
+      "breaksCeiling95Pct": true,
+      "bestCalAgreementPct": 90.8,
+      "dualAndSpreadPp": 1.9,
+      "dualAndHeadroomVsHumanPp": 96.1,
+      "crossVendorSpreadPp": 9.8,
+      "deepseekVerifierSpreadPp": 9.8,
+      "liveSpreadMaxPp": 9.8,
+      "liveSpreadGe15Pp": false,
+      "headroomVsHumanGe15Pp": true
+    },
+    "caveats": [
+      "Official MIT scripts/03a-prepare_release.py:145 confirms LTBv1 released translations[].verified are automated Gemini 3.1 Pro verifier outputs, NOT raw per-rule human verification labels; human-written verification_rules and human reference translations remain peer-reviewed.",
+      "Inter-model spread on the 3 tested routes stayed below 15 pp (9.8 pp under best-calibrated deepseek-flash verifier; 1.9 pp under harsh dual-AND; headroom vs. human is 88.2–96.1 pp) due to floor compression on the hardest tail of LTBv1-eval; recommend expanding v2 slice to include mid-difficulty items (10%–70% published pass rate) or all 225 strict LTBv1-eval items.",
+      "All newly generated BelliedMonkey model outputs carry semanticHumanReview=0 (no fresh blind human audit yet).",
+      "Thai has 0 text-only items in LTBv1 (only 1 image item ID=96); multimodal image/audio slices are counted but not run on text-only P_PAGE.",
+      "N=1 repeat per model to stay strictly under the <= $0.10 BYOK budget cap (multi-repeat variance noted; e2e-b2c noise floor applies).",
+      "DeepSeek costs are computed at conservative Peak rate ($0.30/$1.20 per 1M); Off-Peak is 50% lower."
+    ]
+  }
+}

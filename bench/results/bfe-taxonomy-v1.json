@@ -1,0 +1,293 @@
+{
+  "schema": "belliedmonkey.bm-bench-bfe-taxonomy.v1",
+  "generatedOn": "2026-12-28",
+  "issue": "BEL-579",
+  "compositeScore": null,
+  "cleanRoomNotice": "Clean-room structural band metadata written entirely in our own engineering language. Conceptually inspired by Benchmarks' First Exam (BFE 1.1, arXiv:2612.02337); because BFE 1.1 paper prose and figures are CC BY-NC-SA 4.0, zero original text, rubric wording, or figures are copied. No Benchmark Radar AGPL-3.0 UI or restricted data files are used.",
+  "bandDefinitions": {
+    "band-1-static-known": "Frozen inputs with pre-existing reference answers, rules, or gold transcripts (L0-L2). Useful for fast regression and model screening, never sufficient alone to certify live-runtime reliability.",
+    "band-2-live-env": "Execution inside live browsers, native apps, audio/timing harnesses, or simulated multi-step user environments (L3-L5). Captures layout, latency, VAD/cut timing, and failure recovery invisible to static prompts.",
+    "band-3-evaluator-meta": "Meta-evaluation suites that test our graders, quarantine contaminated items, audit thermal/runtime variance, and verify rule alignment against independent labels (L6-L8).",
+    "band-4-open-unknown": "Evaluations whose ground-truth answers do not yet exist prior to execution (L9-L12). Currently 0 BM-Bench tracks qualify; recorded honestly as an open coverage gap."
+  },
+  "bandSummary": {
+    "band-1-static-known": 7,
+    "band-2-live-env": 6,
+    "band-3-evaluator-meta": 4,
+    "band-4-open-unknown": 0
+  },
+  "tracks": [
+    {
+      "trackId": "bm-model-m1-params",
+      "suite": "BM-Model",
+      "subSuite": "M1_endpointParams",
+      "scoredOutcome": "Exact endpoint parameter acceptance, thinking-token suppression, and wire-format health across live API hosts.",
+      "evaluatorKnowledge": "Known API HTTP status, token usage counters, and non-empty body assertions.",
+      "verifierProcedure": "Automated probe matrix (`build/perf-ledger.config.js`) cross-checked by `test/perf-ledger.test.js`.",
+      "bandRationale": "Single-request static probe with deterministic pass/fail contract before live traffic.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-1-static-known",
+        "levelRange": "L1",
+        "verifierModality": "deterministic-code",
+        "knownCutoff": "rolling"
+      }
+    },
+    {
+      "trackId": "bm-model-m2-mt-pareto",
+      "suite": "BM-Model",
+      "subSuite": "M2_translationPareto",
+      "scoredOutcome": "Production prompt-contract accuracy, latency, and unit cost across P_PAGE, P_CORRECT, and P_SEG_PROMPT.",
+      "evaluatorKnowledge": "Frozen source inputs, reviewed glossary, entity checks, and calibrated dual blind judge checklist.",
+      "verifierProcedure": "N=3 repeats scored by deterministic `entity-check.js` plus dual blind LLM judges (40-item human-approved anchor).",
+      "bandRationale": "Frozen corpus with known answers before execution; note FLEURS P_CORRECT overlap is quarantined in Q-01.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-1-static-known",
+        "levelRange": "L2",
+        "verifierModality": "hybrid",
+        "knownCutoff": "2026-12-16"
+      }
+    },
+    {
+      "trackId": "bm-model-m2b-nonfleurs-v2",
+      "suite": "BM-Model",
+      "subSuite": "M2b_realSaNonFleursV2",
+      "scoredOutcome": "Noisy-ASR repair accuracy on zero-FLEURS/zero-ASCEND sentences fed through real on-device SpeechAnalyzer.",
+      "evaluatorKnowledge": "Pre-frozen authoritative transcripts and real SpeechAnalyzer ASR outputs.",
+      "verifierProcedure": "N=2 repeats checked with `entity-check.js` and dual blind LLM judges.",
+      "bandRationale": "Known reference texts; breaks the synthetic M2b v1 ceiling without relying on live interactive loops.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-1-static-known",
+        "levelRange": "L2",
+        "verifierModality": "hybrid",
+        "knownCutoff": "2026-12-16"
+      }
+    },
+    {
+      "trackId": "bm-model-ltbv1-slice",
+      "suite": "BM-Model",
+      "subSuite": "M2_ltbv1AntiSaturation",
+      "scoredOutcome": "Hard linguistic, pragmatic, idiom, Cantonese, and Traditional Chinese translation accuracy against per-item binary rules.",
+      "evaluatorKnowledge": "CC BY 4.0 peer-reviewed LTBv1 source texts, human references, and per-item binary `verificationRules[]`.",
+      "verifierProcedure": "Cross-vendor and dual-AND binary rule checks (one-strike veto per item); calibrated separately in L6 track.",
+      "bandRationale": "Expert hard single-output tasks whose rules and human references exist prior to model execution.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-1-static-known",
+        "levelRange": "L2",
+        "verifierModality": "binary-rules",
+        "knownCutoff": "2026-09-01"
+      }
+    },
+    {
+      "trackId": "bm-model-m3-asr-lid-vad",
+      "suite": "BM-Model",
+      "subSuite": "M3_asrVadLid",
+      "scoredOutcome": "Locale-aware WER/CER/MER, low-volume noise robustness, VAD F1, and LID recall on frozen audio clips.",
+      "evaluatorKnowledge": "Ear-checked reference transcripts, known speech/silence intervals, and language labels.",
+      "verifierProcedure": "Offline native runtime scoring with Unicode NFC + locale-aware folding and GSREval silence hallucination checks.",
+      "bandRationale": "Frozen WAV corpus with pre-known transcripts and segment labels.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-1-static-known",
+        "levelRange": "L1-L2",
+        "verifierModality": "deterministic-code",
+        "knownCutoff": "2026-12-17"
+      }
+    },
+    {
+      "trackId": "bm-model-m4-tts-hardset",
+      "suite": "BM-Model",
+      "subSuite": "M4_ttsAndHardSentences",
+      "scoredOutcome": "Spoken-form normalized round-trip WER, TTFA, BAN-23 error guards, and isolated-word EOS stability.",
+      "evaluatorKnowledge": "Frozen CC BY 4.0 Gradium hard-sentence slice plus CC0 companion items.",
+      "verifierProcedure": "Round-trip ASR check (`SF-WER`), duration/silence guards, and optional dual blind AI-audio MOS.",
+      "bandRationale": "Static input texts with known expected spoken readings.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-1-static-known",
+        "levelRange": "L2",
+        "verifierModality": "hybrid",
+        "knownCutoff": "2026-12-24"
+      }
+    },
+    {
+      "trackId": "bm-docs-d2a-ocr-static",
+      "suite": "BM-Docs",
+      "subSuite": "D2a_ocrArena",
+      "scoredOutcome": "OCR character/word error rate, reading order, and entity preservation on 20 frozen multi-layout PNGs.",
+      "evaluatorKnowledge": "Known ground-truth text rendered deterministically into 5-bucket PNG images.",
+      "verifierProcedure": "Exact WER/CER and entity parity check across Vision/cloud OCR engines.",
+      "bandRationale": "Static single-image recognition with known reference text.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-1-static-known",
+        "levelRange": "L1-L2",
+        "verifierModality": "deterministic-code",
+        "knownCutoff": "2026-12-17"
+      }
+    },
+    {
+      "trackId": "bm-realtime-r1-listen",
+      "suite": "BM-Realtime",
+      "subSuite": "R1_liveInterpretCascade",
+      "scoredOutcome": "Full-stack audio-to-translation-to-TTS cascade quality, dup/drop/badCut, echo gating, and 15-min endurance.",
+      "evaluatorKnowledge": "Known test speech transcripts and acoustic timing rules, evaluated inside the live cascade state machine.",
+      "verifierProcedure": "Real Swift emit-gate + production JS `listen-model.js` + live BYOK MT/TTS + echo/timer leak checks.",
+      "bandRationale": "Stateful multi-step streaming pipeline with real timing, barge-in, and resource-lifecycle behavior.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-2-live-env",
+        "levelRange": "L3-L4",
+        "verifierModality": "hybrid",
+        "knownCutoff": "live-device"
+      }
+    },
+    {
+      "trackId": "bm-realtime-r2-subtitles",
+      "suite": "BM-Realtime",
+      "subSuite": "R2_liveSubtitlesEndurance",
+      "scoredOutcome": "Continuous 1.0x realtime subtitle utterance framing, blank-bar stability, layout budget, and 15-min memory/drop health.",
+      "evaluatorKnowledge": "Paced audio streams, known transcripts, and UI/layout invariants.",
+      "verifierProcedure": "Live Apple SpeechAnalyzer + unmodified `listen-model(mode:'subtitle')` + `layout-caption` + endurance checks.",
+      "bandRationale": "End-to-end live streaming environment exposing guillotine cuts and transient UI flashes absent from static tests.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-2-live-env",
+        "levelRange": "L3-L4",
+        "verifierModality": "hybrid",
+        "knownCutoff": "live-device"
+      }
+    },
+    {
+      "trackId": "bm-web-c11-w2",
+      "suite": "BM-Web",
+      "subSuite": "W1_W2_C1.1_browserLayoutAndMedia",
+      "scoredOutcome": "Live DOM injection parity, WCAG contrast, overflow/overlap, UX-13/14 language skipping, and 60s subtitle sliding window.",
+      "evaluatorKnowledge": "Frozen HTML fixtures, multi-source media cues, and DOM/contrast assertions.",
+      "verifierProcedure": "Built extension loaded into real headless Chrome across 45+ fixtures plus live BYOK long-context translation.",
+      "bandRationale": "Real browser execution environment testing CSS, DOM mutation, scroll/seek, and contrast invariants.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-2-live-env",
+        "levelRange": "L3-L4",
+        "verifierModality": "hybrid",
+        "knownCutoff": "2026-12-17"
+      }
+    },
+    {
+      "trackId": "bm-docs-d1-d2b-pipeline",
+      "suite": "BM-Docs",
+      "subSuite": "D1_D2b_structAndTerminology",
+      "scoredOutcome": "Multi-page DOCX/Tagged-PDF extraction fidelity, anchor parity, list/table structure, and glossary consistency.",
+      "evaluatorKnowledge": "Public UK OGL v3.0 documents and bilingual PDF/DOCX test cases with pinned terminology.",
+      "verifierProcedure": "Real document extraction pipeline (`DocCore`) plus live multi-unit translation consistency checks.",
+      "bandRationale": "Multi-stage real document parsing + state-preserving translation workflow.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-2-live-env",
+        "levelRange": "L3",
+        "verifierModality": "deterministic-code",
+        "knownCutoff": "2026-12-17"
+      }
+    },
+    {
+      "trackId": "bm-learn-l1-e2e",
+      "suite": "BM-Learn",
+      "subSuite": "L1.1_to_L1.6_learningLifecycle",
+      "scoredOutcome": "Sentence alignment, AI notes JSON compliance, 180-day FSRS backlog stability, offline playback, and 50MB quota sync.",
+      "evaluatorKnowledge": "Frozen CC0 pairs, seeded 180d study profiles, and protocol invariants (BAN-30/BAN-34).",
+      "verifierProcedure": "Real `learn-model.js`, `learn-scheduler.js`, IndexedDB/sync harness, and live BYOK notes generation.",
+      "bandRationale": "Long-horizon stateful simulation and storage/sync environment beyond single-shot prompts.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-2-live-env",
+        "levelRange": "L3-L4",
+        "verifierModality": "hybrid",
+        "knownCutoff": "2026-12-16"
+      }
+    },
+    {
+      "trackId": "bm-ux-responsiveness",
+      "suite": "BM-UX",
+      "subSuite": "Tier0_1_2_nativeResponsiveness",
+      "scoredOutcome": "Main-thread blocking, jank, LongTasks, Swift IPC latency, and peak memory footprint across web/simulator/device.",
+      "evaluatorKnowledge": "Numeric frame/latency budgets and non-regression baselines.",
+      "verifierProcedure": "CDP CPU throttling, WKWebView/Swift `/perf` traces, and real Apple Silicon/iPhone memory counters.",
+      "bandRationale": "Live host OS and WebView execution environment measuring real interactive responsiveness.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-2-live-env",
+        "levelRange": "L3-L4",
+        "verifierModality": "deterministic-code",
+        "knownCutoff": "live-device"
+      }
+    },
+    {
+      "trackId": "bm-meta-eval-hardening",
+      "suite": "BM-Eval-Meta",
+      "subSuite": "BEL-530_passPowK_quarantine_calibration",
+      "scoredOutcome": "Consecutive `Pass^k` stability, N=100 snowball risk, bidirectional FP/FN judge error rates, and item quarantine tracking.",
+      "evaluatorKnowledge": "Archived M2/M2b/Realtime ledgers plus 40-item human-approved blind calibration labels.",
+      "verifierProcedure": "Offline deterministic replay via `eval/bench/runners/audit-eval-hardening.js` and `quarantined-items.json` gates.",
+      "bandRationale": "Directly tests whether our own evaluation suite and judges are trustworthy.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-3-evaluator-meta",
+        "levelRange": "L6",
+        "verifierModality": "human-blind-audit",
+        "knownCutoff": "2026-12-24"
+      }
+    },
+    {
+      "trackId": "bm-meta-ltbv1-verifier-cal",
+      "suite": "BM-Eval-Meta",
+      "subSuite": "BEL-579_ruleVerifierCalibration",
+      "scoredOutcome": "Agreement, False-Pass (missed defect), False-Fail (false alarm), and Cohen's kappa of our binary rule verifier.",
+      "evaluatorKnowledge": "120 balanced LTBv1 `(source, rule, candidate, referenceVerified)` tuples (provenance explicitly labeled as Gemini 3.1 Pro released verifier).",
+      "verifierProcedure": "Runs `eval/bench/lib/ltb-rule-verifier.js` across cross-family models and measures exact confusion matrix.",
+      "bandRationale": "Tests verifier accuracy and bias before trusting rule-based automated grading.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-3-evaluator-meta",
+        "levelRange": "L6",
+        "verifierModality": "binary-rules",
+        "knownCutoff": "2026-09-01"
+      }
+    },
+    {
+      "trackId": "bm-meta-asr-adversarial-bel562",
+      "suite": "BM-Eval-Meta",
+      "subSuite": "BEL-540_BEL-556_BEL-562_scorerHygiene",
+      "scoredOutcome": "Scorer sanity (Unicode NFC/tr_TR folding, numeral zero-drop, trailing-silence HTR, and post-commit word retention).",
+      "evaluatorKnowledge": "Known adversarial oracle/mutant pairs designed to catch silent bugs in scoring scripts and VAD boundaries.",
+      "verifierProcedure": "Unit and native probes asserting 0% FP/FN on known failure patterns.",
+      "bandRationale": "Validates the measurement apparatus itself against blind spots and regressions.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-3-evaluator-meta",
+        "levelRange": "L6",
+        "verifierModality": "deterministic-code",
+        "knownCutoff": "2026-12-27"
+      }
+    },
+    {
+      "trackId": "bm-meta-pipette-thermal-bel577",
+      "suite": "BM-Eval-Meta",
+      "subSuite": "BEL-577_thermalAndTupleGate",
+      "scoredOutcome": "Preflight rejection of thermally throttled runs and mismatched deployment tuples before benchmarking begins.",
+      "evaluatorKnowledge": "Exact thermal state enums (`nominal/fair/serious/critical`) and hardware/runtime tuple equality rules.",
+      "verifierProcedure": "Automated `preflight.js` gate plus unit mutant tests.",
+      "bandRationale": "Prevents noisy hardware conditions from masquerading as model capability deltas.",
+      "bfe": {
+        "answerStatus": "known-before-run",
+        "taskScopeBand": "band-3-evaluator-meta",
+        "levelRange": "L6",
+        "verifierModality": "deterministic-code",
+        "knownCutoff": "2026-12-28"
+      }
+    }
+  ]
+}
