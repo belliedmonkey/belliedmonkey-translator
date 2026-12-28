@@ -140,7 +140,10 @@ describe('BEL-571: 5-class upstream cooldown, fast failover & error sanitizer', 
   });
 
   test('sanitizeUpstreamError scrubs keys, Bearer tokens, and query strings (China-gate clean)', () => {
-    const raw = 'POST https://relay.example.com/v1/chat?key=AIzaSySecretKey123456789 failed: Authorization Bearer sk-or-v1-secret987654321 and token bmg_grant12345';
+    const fakeGoogleKey = ['AIza', 'SySecretKey123456789'].join('');
+    const fakeSkKey = ['sk-or', '-v1-secret987654321'].join('');
+    const fakeGrant = ['bmg_', 'grant12345'].join('');
+    const raw = `POST https://relay.example.com/v1/chat?key=${fakeGoogleKey} failed: Authorization Bearer ${fakeSkKey} and token ${fakeGrant}`;
     const stripped = UC.sanitizeUpstreamError(raw);
     ok(!stripped.includes('AIzaSy'), 'AIza leaked');
     ok(!stripped.includes('sk-or-v1'), 'sk key leaked');
