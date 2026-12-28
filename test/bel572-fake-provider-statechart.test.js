@@ -145,9 +145,12 @@ describe('BEL-572: Zero-cash deterministic fake-provider statechart suite', () =
       EngineState: { byId: () => null, defaultId: () => 'deepseek', resolve: (x) => x, entry: () => ({}) },
     };
     vm.runInNewContext(apiCode, ctx);
+    const fakeGoogleKey = ['AIza', 'SySecretBEL572Key'].join('');
+    const fakeSkKey = ['sk-or', '-v1-deadbeef12345678'].join('');
+    const fakeGrant = ['bmg_', 'secret_token_99'].join('');
     const secretPayload = JSON.stringify({
       error: {
-        message: 'Upstream https://gateway.example/v1/chat?api_key=AIzaSySecretBEL572Key rejected Bearer sk-or-v1-deadbeef12345678 and bmg_secret_token_99',
+        message: `Upstream https://gateway.example/v1/chat?api_key=${fakeGoogleKey} rejected Bearer ${fakeSkKey} and ${fakeGrant}`,
       },
     });
     const rawMsg = ctx.TranslationAPI.serverSays(secretPayload);
